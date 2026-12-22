@@ -55,6 +55,12 @@ V = {
     'KING CRAB': ('en-AU-WilliamMultilingualNeural', '+4%', '+10Hz', None),        # *
     'THE MARKET MONKEY': ('en-NZ-MitchellNeural', '+14%', '+45Hz', None),          # * (en-IN-Prabhat was not being served)
     'THE MONSOON FROG': ('en-US-GuyNeural', '-16%', '-34Hz', None),                # *
+    'THE GRUMPY SNOWMAN': ('en-US-AndrewNeural', '-10%', '-26Hz', None),            # * (the Christmas levels)
+    'SANTA CLAWS': ('en-US-RogerNeural', '+6%', '+30Hz', None),                    # the Raccoon King's own voice
+    'THE CONDUCTOR': ('en-US-EricNeural', '+12%', '+6Hz', None), 'THE FOREMAN': ('en-US-GuyNeural', '+2%', '-12Hz', None),   # Shad's picks (audio/vo2)
+    'THE MOOSE': ('en-US-GuyNeural', '-15%', '-30Hz', None), 'THE GOALIE': ('en-CA-LiamNeural', '-10%', '-20Hz', None),
+    'MR. TALLMAN': ('en-US-AnaNeural', '+10%', '+22Hz', None), 'A NAUGHTY ELF': ('en-US-AnaNeural', '+14%', '+34Hz', None),   # * the Christmas villains
+    'THE HUMBUG': ('en-US-ChristopherNeural', '-6%', '-22Hz', None), 'THE BLIZZARD WIZARD': ('en-GB-OliverNeural', '-8%', '-22Hz', None),   # *
     'THE SNOW MONKEY': ('en-US-EricNeural', '+12%', '+45Hz', None),                # *
     'THE SAMURAI ARMOUR': ('en-GB-ThomasNeural', '-12%', '-26Hz', 'echo'),         # *
     'THE GIANT AXOLOTL': ('en-GB-MaisieNeural', '+0%', '+15Hz', None),             # *
@@ -70,9 +76,17 @@ def dur(p):
 
 def finish(raw, dst, fx):
     """effect (if any), mono 32 kbps, then cut the trailing silence to 0.25 s"""
-    # only the END's silence: reversed, the trailing silence is at the start (a stop_periods trim would cut at the first pause)
-    af = (FX[fx] + ',' if fx else '') + 'areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,apad=pad_dur=0.25'
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', raw, '-af', af, '-ac', '1', '-ar', '24000', '-b:a', '32k', dst], check=True)
+    # 2026-12-22 (Shad: "they didn't go when they should have gone"): both ends are trimmed. The voice service puts 0.2 s of
+    # silence before the first word, and the old clips were up to 18 dB apart in loudness; every new one is set to -18 LUFS.
+    cut = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02'
+    af = (FX[fx] + ',' if fx else '') + cut + ',areverse,' + cut + ',areverse'
+    wav = dst + '.wav'
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', raw, '-af', af, '-ac', '1', '-ar', '24000', wav], check=True)
+    # (padded for the measuring: the loudness meter needs 0.4 s of sound, a "BOOP!" is shorter)
+    e = subprocess.run(['ffmpeg', '-hide_banner', '-stream_loop', '3', '-i', wav, '-af', 'ebur128=framelog=quiet', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    lufs = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', e)[-1])
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-af', f'volume={-18 - lufs:.2f}dB,alimiter=limit=0.84:level=false,apad=pad_dur=0.2', '-ac', '1', '-ar', '24000', '-b:a', '48k', dst], check=True)
+    os.remove(wav)
 
 made, skipped, failed = 0, 0, []
 todo = [l for l in lines if not os.path.exists(os.path.join(out, l['hash'] + '.mp3'))]

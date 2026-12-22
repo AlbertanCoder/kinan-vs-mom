@@ -16,11 +16,13 @@
   var ID_RE = /^([1-9]|1[0-5])-([1-8]|fort|secret|castle)$/;   /* worlds 1-15 (Season 2: 12 India, 13 Japan, 14 Mexico, 15 France) */
   /* Season 2 (2026-11-10): test levels that are never on the map (levels/lab/, not in the manifest; ?lab=<name> plays one) */
   var LAB_RE = /^lab-[a-z0-9-]{1,30}$/;
+  /* THE CHRISTMAS LEVELS (2026-12): levels/xmas/, played from their own screen (index.html xmasScreen), never on the world map */
+  var XMAS_RE = /^xmas-([1-9]|1[0-9]|2[0-4])$/;   /* six to a Christmas world */
   var MAX_UP = 45;   /* Season 2: a tall level has up to 45 extra rows above the usual 15 (four screens tall) */
   var TOY_KEYS = ['gift', 'brick', 'spring', 'shelf', 'board', 'crack', 'crate'];   /* board: a wooden taekwondo board, only a KICK breaks it (2026-10-28) · crack, crate: only a BUTT SLAM breaks them (2026-10-29) */
   /* what a gift block can pop (index.html hitGift/giveItem); 'gold' marks the
      golden-candle block — its reward is not wired yet (ER-6), it pops nothing */
-  var GIFT_PRIZES = ['candle', 'popper', 'cake', 'heart', 'hat', 'lasso', 'umbrella', 'gold'];
+  var GIFT_PRIZES = ['candle', 'popper', 'cake', 'heart', 'hat', 'lasso', 'umbrella', 'tree', 'gold'];
   /* B1 boss arenas (docs/LEVEL-AUTHORING.md §4.7): the bosses index.html knows (ARENA_KINDS) */
   var ARENA_BOSSES = ['mom', 'principal', 'neighbour', 'goalie',
     'moose', 'foreman', 'conductor', 'chenoa', 'barker', 'bronco',   /* B2: Worlds 3-5 */
@@ -30,6 +32,7 @@
     'hunter-drone', 'firewall',   /* World 9: the hunter drone (9-fort), Annie's Firewall (9-castle) */
     'grandmas', 'mom-final',   /* World 10: the Grandmothers' Picnic (10-fort), Mom's Last Inspection (10-castle) */
     'brick-rex', 'droid-commander', 'alpha-rex', 'mirror-kinan',   /* World 11: the realm guardians (11-2 .. 11-5) */
+    'xmas-magpies', 'xmas-king', 'xmas-mom', 'xmas-goalie', 'xmas-conductor', 'xmas-moose', 'xmas-elves', 'xmas-humbug', 'xmas-wizard', 'xmas-chenoa', 'xmas-foreman', 'xmas-rex',   /* the Christmas levels: the same bosses, new lines (index.html "THE CHRISTMAS CAST") */
     'core-guardian', 'glitchy-last'];   /* World 11: the Core Guardian (11-fort), Glitchy's Last Stand (11-castle) */
   /* the six family pets (index.html PET_DEFS): cat1 Ginger, dog1 Chikastino, cat2 Vader, dog2 Hunter, cat3 Duchess, cat4 Tuxedo */
   var PET_IDS = ['cat1', 'dog1', 'cat2', 'dog2', 'cat3', 'cat4'];
@@ -42,12 +45,14 @@
   function isCell(c) { return Array.isArray(c) && c.length >= 2 && isInt(c[0]) && isInt(c[1]); }
   function areasOf(def) { return Array.isArray(def.areas) ? def.areas : [def]; }
   function kindOf(id) {
+    if (XMAS_RE.test(id || '')) return 'xmas';
     var m = ID_RE.exec(id || '');
     if (!m) return null;
     return /^[1-8]$/.test(m[2]) ? 'level' : m[2];
   }
   /* the file a level must live in: levels/w01/l05.js for 1-5, w01/fort.js for 1-fort */
   function fileFor(id) {
+    if (XMAS_RE.test(id || '')) return 'xmas/l' + ('0' + id.slice(5)).slice(-2) + '.js';
     var m = ID_RE.exec(id || '');
     if (!m) return null;
     var w = 'w' + (m[1].length === 1 ? '0' : '') + m[1];
@@ -59,9 +64,9 @@
   function problemsOf(def) {
     var out = [];
     if (!def || typeof def !== 'object') return ['the level must be an object'];
-    var lab = LAB_RE.test(def.id || '');
+    var lab = LAB_RE.test(def.id || ''), xmas = XMAS_RE.test(def.id || '');
     var m = ID_RE.exec(def.id || '');
-    if (!m && !lab) out.push('id "' + def.id + '" must look like 1-5, 1-fort, 1-secret or 1-castle (worlds 1-15), or lab-<name> for a test level');
+    if (!m && !lab && !xmas) out.push('id "' + def.id + '" must look like 1-5, 1-fort, 1-secret or 1-castle (worlds 1-15), xmas-1 for a Christmas level, or lab-<name> for a test level');
     else if (m && def.world !== Number(m[1])) out.push('world must be ' + m[1] + ' to match id ' + def.id);
     if (m && def.kind != null && def.kind !== kindOf(def.id)) out.push('kind must be "' + kindOf(def.id) + '" for id ' + def.id);
     if (!lab && (!isInt(def.slot) || def.slot < 1 || def.slot > 11)) out.push('slot (its stop on the world map trail) must be 1-11');
@@ -132,6 +137,9 @@
         pets++;
         if (!a.pet || typeof a.pet !== 'object' || PET_IDS.indexOf(a.pet.id) < 0 || !inside([a.pet.col, a.pet.row])) out.push(tag + 'pet must be { id: ' + PET_IDS.join(' | ') + ', col, row } inside the area');
       }
+      (a.cast || []).forEach(function (c) {   /* the Christmas levels: who stands where (index.html "THE CHRISTMAS CAST") */
+        if (!inside(c) || typeof c[2] !== 'string' || !c[2] || (c[3] != null && typeof c[3] !== 'object')) out.push(tag + 'cast ' + JSON.stringify(c) + " must be [col, row, 'who', { options }?] inside the area");
+      });
       (a.talk || []).forEach(function (t) {   /* World 6: a story line as Kinan passes a column (LEVEL-AUTHORING §4.4) */
         if (!Array.isArray(t) || !isInt(t[0]) || t[0] < 0 || t[0] >= a.cols || typeof t[1] !== 'string' || !t[1] || typeof t[2] !== 'string' || !t[2] || t[2].length > 140 || (t[3] != null && !(typeof t[3] === 'number' && t[3] > 0 && t[3] <= 8)) ||
             (t[4] != null && ['wheeze', 'laugh', 'walkoff', 'hold'].indexOf(t[4]) < 0)) {   /* t[4]: Dad's wheeze-laugh, Mom laughs, Mom walks off (2026-10-29); 'hold': Kinan stands still for the line (2026-11-04) */
@@ -217,7 +225,7 @@
       var any = false; for (var c = s * SCREEN; c < Math.min(cols, (s + 1) * SCREEN); c++) if (toys[c]) { any = true; break; }
       if (!any) out.push('screen ' + (s + 1) + ' (cols ' + s * SCREEN + '-' + (Math.min(cols, (s + 1) * SCREEN) - 1) + ') has no toy (Contract §2.4: bounce, break or discover)');
     }
-    if (kindOf(def.id) === 'level' && !def.noSecrets) {
+    if ((kindOf(def.id) === 'level' || kindOf(def.id) === 'xmas') && !def.noSecrets) {
       var secrets = [], golden = 0;
       list.forEach(function (a) { secrets = secrets.concat(a.secrets || []); if (a.goldenCandle) golden++; });
       if (secrets.length !== 3) out.push('a regular level hides exactly 3 secrets (found ' + secrets.length + ') — or set noSecrets: "<why>"');
@@ -246,6 +254,7 @@
     lint: lint,
     kindOf: kindOf,
     isLab: function (id) { return LAB_RE.test(id || ''); },
+    isXmas: function (id) { return XMAS_RE.test(id || ''); },
     MAX_UP: MAX_UP,
     fileFor: fileFor,
     ready: false,

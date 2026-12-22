@@ -58,8 +58,8 @@ class Act:
         if kind is None: kind = self.rand.choice(W['fly'] if fly else W['walk'])
         if r is None: r = 7 if kind in W['fly'] else GROUND - 1
         self.foes.append([c, r, kind])
-    def say(self, col, who, text, secs=None, hold=False):
-        self.talk.append([col, who, text] + ([None, 'hold'] if hold else []))   # (the game times each line: len / 15 s, 2.4-6 s; see Level.place_talk)
+    def say(self, col, who, text, secs=None, hold=False, fx=None):   # fx: 'wheeze' | 'laugh' | 'walkoff' (never with hold)
+        self.talk.append([col, who, text] + ([None, 'hold'] if hold else [None, fx] if fx else []))   # (the game times each line: len / 15 s, 2.4-6 s; see Level.place_talk)
 
     # ---------------- beats ----------------
     @beat
@@ -225,8 +225,14 @@ class Act:
 
     def js(self):
         H = [224] * self.c
+        for c0, c1 in self.extra.get('floor', []):   # (the hidden steps are filled in under the floor)
+            self.solid += [[c, 14, c, 14] for c in (c0 - 1, c1 + 1) if c < self.c]
         sol = [[a, GROUND, b, 13] for a, b in self.ground] + self.solid
-        a = {'id': self.id, 'name': self.name, 'cols': self.c, 'heights': '@H%d' % self.c}
+        for c0, c1 in self.extra.get('floor', []):   # real ground at row 12 (a boss arena): a hidden step at each end
+            for c in range(c0, c1 + 1): H[c] = 192
+            H[c0 - 1] = None
+            if c1 + 1 < self.c: H[c1 + 1] = None
+        a = {'id': self.id, 'name': self.name, 'cols': self.c, 'heights': H if self.extra.get('floor') else '@H%d' % self.c}
         if self.extra.get('dark'): a['dark'] = self.extra['dark']
         a['s2checkpoints'] = self.cps
         if self.talk: a['talk'] = self.talk
@@ -241,6 +247,8 @@ class Act:
         if self.secrets: a['secrets'] = self.secrets
         a['candles'] = self.candles; a['foes'] = self.foes
         if self.boss: a['s2boss'] = self.boss
+        for k in ('arena', 'cast', 'ice', 'wind', 'lowGrav', 'belts', 'hands'):
+            if self.extra.get(k): a[k] = self.extra[k]
         if self.goal: a['goal'] = self.goal
         return a
 
@@ -257,14 +265,15 @@ class Level:
         skips a line once Kinan is 48 columns past it, unless its conversation has started (lines within 3 columns of each
         other). So: lines written close together (within 15 columns) become one conversation, and a conversation that would
         still be waiting when a fast runner (12 columns a second) is 40 columns past it moves on to where the one before ends."""
-        RUN = 8.0   # columns a second: a kid who keeps running (2026-11-11: the recorded voices take about 11 letters a second,
+        cap = getattr(self, 'talk_max', None)   # (the Christmas levels: a line never leaves its spot by more than this, nor passes a boss)
+        RUN = getattr(self, 'talk_run', 8.0)   # columns a second: a kid who keeps running (2026-11-11: the recorded voices take about 11 letters a second,
                     # so a line is 5-12 s; a flat-out sprint (15 a second) outruns the talk, and the game drops a line 48 columns late)
         def secs(t, who=None):   # how long the game keeps a line up: its reading time, or its recording + 0.4 s when that is longer
             read = max(2.4, min(6.0, len(t) / 15.0)); clip = CLIPS.get(talk_hash(who, t)) if who else None
             return (max(read, clip + 0.4) if clip else read) + 0.6
         base = 0; lines = []
         for a in self.acts:
-            for t in a.talk: lines.append([base + t[0], t[1], t[2], a, base, len(t) > 4])
+            for t in a.talk: lines.append([base + t[0], t[1], t[2], a, base, len(t) > 4 and t[4] == 'hold', t[4] if len(t) > 4 else None])
             base += a.c
         lines.sort(key=lambda l: l[0])
         groups = []
@@ -277,6 +286,7 @@ class Level:
         if groups and groups[0][0][0] <= 3 and groups[0][0][4] == 0:   # the level's opening conversation starts the moment the level does
             for l in groups[0]: l[0] = 1                                 # (Kinan stands at column 2: a line there waited for his first step)
         self.talk_moves = []
+        home = {id(g): g[0][0] for g in groups}
         # (2026-11-14, Shad: nobody talks over a rope or a ring gap) the swing gaps, in level columns: a conversation that would
         # start just before one (within ~3 s at a kid's pace) or on it starts just after it instead (inside its act)
         swings = []; b = 0
@@ -306,6 +316,9 @@ class Level:
                     continue
                 if free > (c + 28) / RUN + wait:   # it would be skipped: start it where the queue is free (inside its act)
                     nc = min(b0 + a.c - 4, int((free - wait) * RUN) - 20)
+                    if cap is not None:
+                        nc = min(nc, home[id(g)] + cap); ar = a.extra.get('arena')
+                        if ar and c < b0 + ar['col']: nc = min(nc, b0 + ar['col'] - 8)
                     if nc > c:
                         self.talk_moves.append((g[0][1], c - b0, nc - b0, ' / '.join(l[1] + ': ' + l[2][:40] for l in g)))
                         for k, l in enumerate(g): l[0] = nc + k
@@ -315,9 +328,27 @@ class Level:
         for g in groups:   # (a check: what the queue moved back over a swing gap)
             c = g[0][0]
             if not any(l[5] for l in g) and any(s0 - 24 <= c <= s1 for s0, s1, a, b0 in swings): print('  %s: NOTE talk over a swing gap at col %d: %s' % (self.id, c, g[0][2][:40]))
+        for g in groups:   # Dad's wheeze-laugh: whoever finishes the joke for him answers right away (the same column)
+            for k in range(1, len(g)):
+                if g[k - 1][6] == 'wheeze': g[k][0] = g[k - 1][0]
         for a in self.acts: a.talk = []
-        for l in lines: l[3].talk.append([l[0] - l[4], l[1], l[2]] + ([None, 'hold'] if l[5] else []))
+        for l in lines: l[3].talk.append([l[0] - l[4], l[1], l[2]] + ([None, l[6]] if l[6] else []))
         for mv in self.talk_moves: print('  %s: col %d -> %d  %s' % (self.id, mv[1], mv[2], mv[3]))
+
+    def follow_talk(self):
+        """the cast (the Christmas levels): place_talk can move a conversation, so whoever says it stands where it is said"""
+        for a in self.acts:
+            cast = a.extra.get('cast', [])
+            for m in cast:
+                at = [t[0] for t in a.talk if t[1].split(' (')[0].lower() == m[2] and '(on the phone)' not in t[2]]
+                if not at or any(-3 <= m[0] - c <= 14 for c in at): continue
+                def ok(c):
+                    return (any(g0 <= c - 1 and c + 1 <= g1 for g0, g1 in a.ground) and not any(r[0] - 1 <= c <= r[2] + 1 and r[1] < GROUND for r in a.solid)
+                            and not any(abs(l[0] - c) <= 2 for l in a.ladders + a.vines) and not any(h[0] - 1 <= c <= h[2] + 1 for h in a.hazards)
+                            and not any(o is not m and abs(o[0] - c) <= 2 for o in cast) and c < a.c - 6)   # (never in front of the way out)
+                spot = next((c for c in list(range(at[0] + 4, at[0] + 14)) + [at[0] + 3, at[0] + 2, at[0] + 1, at[0], at[0] - 1, at[0] - 2, at[0] - 3] if ok(c)), None)
+                print('  %s: %s %s: the line is at col %d, stood at %d -> %s' % (self.id, a.name, m[2], at[0], m[0], spot))
+                if spot is not None: m[0] = spot
 
     def act(self, name):
         a = Act(self, 'a%d' % (len(self.acts) + 1), name); self.acts.append(a); return a
@@ -347,7 +378,7 @@ class Level:
                 cands = sorted([(c, a) for (c, a) in ground if sc <= c < sc + 27 and not any(r[0] <= c - sum(x.c for x in self.acts[:self.acts.index(a)]) <= r[2] and r[1] <= 8 <= r[3] for r in a.solid)], key=lambda t: abs(t[0] - (sc + 13)))
             if cands:
                 c, a = cands[0]; b0 = sum(x.c for x in self.acts[:self.acts.index(a)]); a.tile('gift', c - b0, 8, 'candle'); toys.add(c)
-        self.place_talk()
+        self.place_talk(); self.follow_talk()
         d['areas'] = [a.js() for a in self.acts]
         s = json.dumps(d, indent=None, separators=(', ', ': '))
         s = s.replace('"@H', '@H')

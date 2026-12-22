@@ -34,7 +34,7 @@ function sandbox() {
 /* the same rule as tools/levels-manifest.mjs: every *.js in levels/wNN/ except _drafts */
 function filesOnDisk(): string[] {
   return readdirSync(LEVELS, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && /^w\d\d$/.test(d.name)).map((d) => d.name).sort()
+    .filter((d) => d.isDirectory() && /^(w\d\d|xmas)$/.test(d.name)).map((d) => d.name).sort()
     .flatMap((w) => readdirSync(join(LEVELS, w)).filter((f) => f.endsWith('.js') && !f.startsWith('_')).sort().map((f) => `${w}/${f}`));
 }
 function manifestFiles(): string[] {
@@ -197,5 +197,24 @@ describe('wiring: the page and the service worker see every level', () => {
     expect(sw).toContain("'./levels/registry.js'");
     expect(sw).toContain("(self.KINAN_LEVEL_FILES || []).map((f) => './levels/' + f)");
     expect(sw).not.toMatch(/kinan-vs-mom-v(3[0-4]|[12]\d|\d)'/);   /* v35: engine pass A changed index.html and levels/w01/l04.js */
+  });
+});
+
+describe('the Christmas levels (levels/xmas/)', () => {
+  const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  it('four worlds of six levels, each on the Christmas screen by its own name, with foes, a treat and a song the game knows', () => {
+    const s = sandbox();
+    const files = manifestFiles().filter((f) => f.startsWith('xmas/'));
+    expect(files).toEqual(Array.from({ length: 24 }, (_, k) => 'l' + String(k + 1).padStart(2, '0')).map((f) => `xmas/${f}.js`));
+    for (const f of files) s.run(f);
+    for (const id of s.K.list()) {
+      const d = s.K.get(id)! as Def & { song: string; treat: string; theme: number };
+      expect(html).toContain(`['${id}', `);
+      expect(html).toContain(`'${d.name}', `);
+      expect(html).toContain(`    ${d.song}: {\n      bpm:`);
+      expect(html).toContain(`kind === '${d.treat}'`);
+      expect(html).toContain(`    ${d.theme}: L(`);
+      for (const a of d.areas!) for (const foe of a.foes || []) expect(html, `${id}: ${foe[2]}`).toMatch(new RegExp(`^  ${foe[2]}: ?\\{ ?beh:`, 'm'));
+    }
   });
 });

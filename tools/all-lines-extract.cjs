@@ -10,7 +10,7 @@ const [root, out] = process.argv.slice(2);
 const hash = (who, text) => { let h = 0x811c9dc5; const s = who + '|' + text; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); };
 /* what the voice reads: no tags, stage directions or emoji. 2026-11-11 (Season 2): a word in CAPITALS is read as a word, never
    spelled out (GOZAIMASU, WHOLE), and the creature noises are written the way they sound */
-const SOUNDS = [[/\bh+s{2,}\b/gi, 'hisss'], [/\bg+r{2,}\b/gi, 'grrrr'], [/\bhm\b/gi, 'hmm'], [/\bkiii\b/gi, 'kee'], [/\bcrude-ly\b/gi, 'crudely']];
+const SOUNDS = [[/\bh+s{2,}\b/gi, 'hisss'], [/\bg+r{2,}\b/gi, 'grrrr'], [/\bhm\b/gi, 'hmm'], [/\bkiii\b/gi, 'kee'], [/\bcrude-ly\b/gi, 'crudely'], [/\bkakakak\b/gi, 'caw caw caw'], [/\bkak\b/gi, 'caw']];
 const spokenOf = (t) => {
   let x = String(t).replace(/<[^>]+>/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/[—–]/g, ', ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, ' ').replace(/\s+/g, ' ').trim();
   if (process.env.SPOKEN_KEEP_CAPS === '1') return x;   /* (the first recordings were made from the words as written) */
@@ -27,7 +27,7 @@ const add = (who, text, where, own) => {
   const h = hash(who, text);
   if (own) { recorded.own++; return; }
   if (process.env.ALL_LINES !== "1" && talk[h]) { recorded.talk++; return; }
-  const spoken = spokenOf(text);
+  const spoken = spokenOf(text).replace(/\b(t)oque(s?)\b/gi, (m, t, e) => t + 'uke' + e);   // said "tuke": the voices read "toque" as "toke"
   if (!/[A-Za-z0-9]/.test(spoken)) return;   // a stage direction only: nothing to say
   if (!lines.has(h)) lines.set(h, { hash: h, who, text, spoken, where });
 };
@@ -46,7 +46,7 @@ while ((m = re.exec(html))) {
   add(d[0], d[1], 'index.html ' + id, own);
 }
 /* 3. level talk bubbles */
-for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^w\d\d$/.test(x))) {
+for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^(w\d\d|xmas)$/.test(x))) {
   for (const f of fs.readdirSync(path.join(root, 'levels', w)).filter((x) => x.endsWith('.js'))) {
     const defs = []; const c = { self: {}, window: {} };
     c.self.KinanLevels = c.window.KinanLevels = c.KinanLevels = { add: (d) => defs.push(d), register: (d) => defs.push(d) };
@@ -58,6 +58,8 @@ for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^w\d\d$
 /* 4. Season 2 (Worlds 12-15): the lines said in the moment (index.html s2Say: they find a recording by speaker + words too) */
 const lit = (name) => { const m = new RegExp('const ' + name + ' = (\\{[\\s\\S]*?\\n\\});').exec(html); return m ? vm.runInContext('(' + m[1] + ')', vm.createContext({})) : {}; };
 const POP = lit('S2_POPPERS'), SUM = lit('S2_SUMMITS'), RISE = lit('S2_RISES');
+{ const m = /Object\.assign\(S2_POPPERS, (\{[\s\S]*?\n\})\);/.exec(html), X = m ? vm.runInContext('(' + m[1] + ')', vm.createContext({})) : {};   /* the Christmas snowman: his helper is Shad */
+  for (const k of Object.keys(X)) { const p = X[k]; for (const [who, text] of [[p.who, p.start], [p.helper, p.tip], [p.who, p.friend], [p.helper, p.sab], [p.helper, 'Jump ON his head! Land right on top of him!']]) add(who, text, 'xmas popper ' + k); } }
 for (const k of Object.keys(POP)) { const p = POP[k]; add(p.who, p.start, 's2 popper ' + k); add('GLITCHY', p.tip, 's2 popper ' + k); add(p.who, p.friend, 's2 popper ' + k); add('SABUMNIM', p.sab, 's2 popper ' + k); }
 for (const k of Object.keys(SUM)) { add(SUM[k].who, SUM[k].start, 's2 summit ' + k); add(SUM[k].who, SUM[k].friend, 's2 summit ' + k); }
 for (const k of Object.keys(RISE)) add(RISE[k].say[0], RISE[k].say[1], 's2 rise ' + k);
@@ -74,7 +76,7 @@ const S2_SAID = [   /* said from the code: the tips, the chase's own lines, and 
 ];
 for (const [who, text] of S2_SAID) add(who, cleanSaid(text), 's2 said');
 { const m = /const S2_ROPE_TIP = '([^']*)'/.exec(html); if (m) add('GLITCHY', m[1], 's2 rope tip'); }   /* Glitchy's rope tip (2026-11-14) */
-for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^w1[2-9]$|^lab$/.test(x))) {
+for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^w1[2-9]$|^lab$|^xmas$/.test(x))) {
   for (const f of fs.readdirSync(path.join(root, 'levels', w)).filter((x) => x.endsWith('.js'))) {
     const defs = []; const c = { self: {}, window: {}, URLSearchParams, location: { search: '' } };
     c.self.KinanLevels = c.window.KinanLevels = c.KinanLevels = { add: (d) => defs.push(d), register: (d) => defs.push(d) };
@@ -87,6 +89,11 @@ for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^w1[2-9
     }
   }
 }
+/* 5. the Christmas special: the cast's shouts, the present scenes */
+{ const m = /const XCAST_SAYS = (\{[^\n]*\});/.exec(html), SAYS = m ? vm.runInContext('(' + m[1] + ')', vm.createContext({})) : {};
+  for (const f of fs.readdirSync(path.join(root, 'levels', 'xmas'))) { const defs = [], c = { self: {}, window: {} }; c.self.KinanLevels = c.window.KinanLevels = c.KinanLevels = { add: (d) => defs.push(d), register: (d) => defs.push(d) }; vm.createContext(c); vm.runInContext(fs.readFileSync(path.join(root, 'levels', 'xmas', f), 'utf8'), c);
+    for (const d of defs) for (const a of d.areas || [d]) for (const t of a.cast || []) if (t[3] && t[3].bark && SAYS[t[2]]) add(SAYS[t[2]], t[3].bark, 'shout ' + d.id); }
+  for (const n of ['XPRESENT', 'XPRESENT2', 'XPRESENTF', 'XPRESENT3']) { const q = new RegExp('const ' + n + ' = (\\[[\\s\\S]*?\\n\\]);').exec(html); for (const s of vm.runInContext(q[1], vm.createContext({}))) add(s.who, s.voice || (s.card ? 'Merry Christmas, bud! Love, your big bro.' : s.say), 'present ' + n); } }
 const list = [...lines.values()];
 fs.writeFileSync(out, JSON.stringify(list, null, 1));
 const by = {}; for (const l of list) by[l.who] = (by[l.who] || 0) + 1;

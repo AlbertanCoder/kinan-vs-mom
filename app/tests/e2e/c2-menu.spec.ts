@@ -71,7 +71,7 @@ test.describe('C2 · one menu button, nothing scattered', () => {
     const noneOf = async (where: string) => { for (const id of gone) await expect(page.locator(id), `${where}: ${id}`).toHaveCount(0); };
     /* the title: PLAY / CONTINUE, Start over and Menu, nothing else */
     await expect(page.locator('#startBtn')).toContainText('CONTINUE');
-    await expect(page.locator('#screen button')).toHaveCount(3);
+    await expect(page.locator('#screen button:not(#xmasBtn)')).toHaveCount(3);   /* (the Christmas button is there only in the season) */
     await expect(page.locator('#newBtn')).toBeVisible();
     await expect(page.locator('#titleMenuBtn')).toBeVisible();
     await expect(page.locator('#snd')).toBeHidden();   /* the sound switch lives in Settings now */
@@ -96,7 +96,7 @@ test.describe('C2 · one menu button, nothing scattered', () => {
     const errors = watchErrors(page);
     await boot(page);
     await expect(page.locator('#startBtn')).toContainText('PLAY');
-    await expect(page.locator('#screen button')).toHaveCount(2);
+    await expect(page.locator('#screen button:not(#xmasBtn)')).toHaveCount(2);
     await expect(page.locator('#newBtn')).toHaveCount(0);
     await page.locator('#titleMenuBtn').click();
     await expect(page.locator('#menu')).toBeVisible();

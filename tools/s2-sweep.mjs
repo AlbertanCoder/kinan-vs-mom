@@ -380,6 +380,13 @@ function pageInstall() {
       }
       if (cxp > (m.far || -1e9) + 6 || (m.mode === 'shaft' && fy < (m.farY || 1e9) - 6) || prog && hits > 0) { m.far = Math.max(m.far || -1e9, cxp); if (m.mode === 'shaft') m.farY = Math.min(m.farY || 1e9, fy); m.farF = m.f; }
       if (m.noProg >= GIVE_UP_ || m.f - (m.farF || 0) > 2 * GIVE_UP_) { m.gaveUp = true; m.gaveUpWhy = m.noProg >= GIVE_UP_ ? 'no progress' : 'keeps falling back (no new ground for ' + Math.round(2 * GIVE_UP_ / 60) + ' s)'; break; }
+      if (L.arena && !P.dead && (L.arena.state === 'fight' || L.arena.state === 'friend')) {   /* a boss arena (the Christmas levels): the game's own arena bot fights it */
+        const h0 = P.hp; k.arenaBot(10); m.f += 9; m.modes.arena = (m.modes.arena || 0) + 1; m.noProg = 0; m.farF = m.f;
+        const p1 = G().P; if (p1.hp < h0) m.hearts += h0 - p1.hp;
+        m.arenaTries = L.arena.tries;
+        if (m.f >= MAX_FRAMES_) break;
+        continue;
+      }
       let dir;
       if (m.recover) {   /* stuck: try something else for a while (back off and take a run-up, jump the other way, let go) */
         const r = m.noProg - STUCK_FRAMES_, kind = Math.floor(r / 150) % 4, t = r % 150;
@@ -438,7 +445,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PAIRS = [['cat2', 'dog1'], ['cat3', 'dog2'], ['cat4', 'dog1'], ['cat2', 'dog2']];
 
 async function main() {
-  const all = levelIds();
+  const all = levelIds().concat(Array.from({ length: 24 }, (_, k) => 'xmas-' + (k + 1)).filter((id) => (argVal('--levels') || '').split(',').includes(id)));   /* the Christmas levels: only when asked for by name */
   const only = argVal('--levels') ? argVal('--levels').split(',') : null;
   const shotsDir = argVal('--shots') ? resolve(argVal('--shots')) : null;
   const OUT = resolve(argVal('--out') || (only ? join(OUT_DIR, 'sweep-partial.json') : DEFAULT_OUT));
