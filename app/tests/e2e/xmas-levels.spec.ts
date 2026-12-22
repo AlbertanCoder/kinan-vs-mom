@@ -67,7 +67,7 @@ test('level 6 ends with the present: every step, the card from Shad, and a toque
   expect(errors).toEqual([]);
 });
 
-for (const [w, last, title, gift, hat] of [[2, 'xmas-12', 'The Case of the Lost Sleigh', 'gift2', 'antlers'], [3, 'xmas-18', 'The Case of the Stolen Midnight', 'gift3', 'topper']] as const) test(`World ${w}: the board turns to it, and its last level gives its own present`, async ({ page }) => {
+for (const [w, last, title, gift, hat] of [[2, 'xmas-12', 'The Case of the Lost Sleigh', 'gift2', 'antlers'], [3, 'xmas-18', 'The Case of the Frozen Festival', 'gift3', 'wizard'], [4, 'xmas-24', 'The Case of the Stolen Midnight', 'gift4', 'topper']] as const) test(`World ${w}: the board turns to it, and its last level gives its own present`, async ({ page }) => {
   const errors = watch(page);
   await open(page);
   await expect(page.locator('[data-xmas]')).toHaveCount(6);
@@ -86,5 +86,37 @@ for (const [w, last, title, gift, hat] of [[2, 'xmas-12', 'The Case of the Lost 
   const p = await page.evaluate(() => (window as unknown as Win).__k11.progress());
   expect(p.xmas).toEqual({ [last]: 1, [gift]: 1 });
   expect(p.hat).toBe(hat);
+  expect(errors).toEqual([]);
+});
+
+/* 2026-12-22: the voices (every line recorded, fetched before it is needed, heard at once) and the Christmas powers */
+test('voices: a level\'s clips are ready as it starts, and a line is heard within a third of a second', async ({ page }) => {
+  const errors = watch(page);
+  await open(page);
+  await page.locator('[data-xmas="xmas-1"]').click();
+  type Vo = { kept: number; starts: [string, number, boolean][] };
+  const vo = () => page.evaluate(() => (window as unknown as { __k11: { storyInfo: () => { vo: Vo } } }).__k11.storyInfo().vo);
+  await expect.poll(async () => (await vo()).kept, { timeout: 20_000 }).toBeGreaterThan(10);
+  await page.keyboard.down('ArrowRight');
+  await expect.poll(async () => (await vo()).starts.filter((s) => s[2]).length, { timeout: 30_000 }).toBeGreaterThan(1);
+  await page.keyboard.up('ArrowRight');
+  for (const s of (await vo()).starts.filter((x) => x[2])) expect(s[1], s[0]).toBeLessThan(330);
+  expect(errors).toEqual([]);
+});
+
+test('the Christmas powers: snowballs fly, the tree power bonks a foe and runs out, the tinsel lasso is on', async ({ page }) => {
+  const errors = watch(page);
+  await open(page);
+  type Pw = { giveItem: (k: string) => string; hero: () => { orb: number; lasso: boolean; power: string | null; blasts: number; foes: number; walker: number } };
+  await page.evaluate(() => { const k = (window as unknown as { __k11: { playLevel: (id: string) => void } }).__k11; k.playLevel('xmas-13'); });
+  await page.waitForFunction(() => (window as unknown as Win).__k11.levelInfo().id === 'xmas-13');
+  const give = (kind: string) => page.evaluate((k) => (window as unknown as { __k11: Pw }).__k11.giveItem(k), kind);
+  const hero = () => page.evaluate(() => (window as unknown as { __k11: Pw }).__k11.hero());
+  await give('popper'); await give('lasso'); await give('tree');
+  const h = await hero();
+  expect(h.power).toBe('popper'); expect(h.lasso).toBe(true); expect(h.orb).toBeGreaterThan(600);
+  await page.evaluate((x) => (window as unknown as Win).__k11.teleport(x - 34), h.walker);   /* right beside a foe: the ornaments reach it first */
+  await expect.poll(async () => (await hero()).foes, { timeout: 15_000 }).toBeLessThan(h.foes);
+  await expect.poll(async () => (await hero()).orb, { timeout: 30_000 }).toBe(0);
   expect(errors).toEqual([]);
 });

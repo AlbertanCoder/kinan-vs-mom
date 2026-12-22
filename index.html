@@ -1432,10 +1432,36 @@ const VO_WHO = {
   'PUMPJACK PETE': 'f', "THE NEIGHBOUR'S WIFE": 'm', 'THE RACCOON KING': 'br', 'BRICK-REX': 'mech', 'MIRROR KINAN': 'k', SABUMNIM: 'sb', EVERYONE: 'k', 'SHAD AND CHENOA': 's',
   /* 2026-11-11 (Shad: "the voices are all the same"): Season 2's creatures, each its own kind of voice */
   'MR. MOLE': 'f', 'KING CRAB': 'cd', 'THE MARKET MONKEY': 'br', 'THE SNOW MONKEY': 'ps', 'THE GIANT AXOLOTL': 'lg', 'THE PIGEON KING': 'cd',
-  'THE MONSOON FROG': 'dz', 'THE SAMURAI ARMOUR': 'lj', 'THE LAVA IGUANA': 'n', 'THE STONE GARGOYLE': 'dz', 'THE GRUMPY SNOWMAN': 'f', 'SANTA CLAWS': 'br'
+  'THE MONSOON FROG': 'dz', 'THE SAMURAI ARMOUR': 'lj', 'THE LAVA IGUANA': 'n', 'THE STONE GARGOYLE': 'dz', 'THE GRUMPY SNOWMAN': 'f', 'SANTA CLAWS': 'br',
+  'THE CONDUCTOR': 'cd', 'THE MOOSE': 'lj', 'THE FOREMAN': 'f', 'THE GOALIE': 'lg', 'MR. TALLMAN': 'ps', 'A NAUGHTY ELF': 'ps', 'THE HUMBUG': 'lj', 'THE BLIZZARD WIZARD': 'dz'
 };
 const whoOfVoice = (name) => VO_WHO[String(name || '').trim().toUpperCase()] || null;
 const VO = {
+  /* 2026-12-22 (Shad: "they didn't go when they should have gone"): a line used to start loading at the moment it was said,
+     so on a phone it began late, and the next line cut it off. warm() fetches a level's clips as the level starts and keeps
+     them in memory; playFile() plays the kept copy. pre: path -> its copy. now: the path being played. */
+  pre: {}, now: null, warmN: 0, barkOn: null, barkAt: 0, starts: [], askedAt: 0,   /* starts: [clip, ms from asked to heard, was it kept ready], for the tests */
+  warm(list) {
+    const want = Array.from(new Set((list || []).filter(Boolean))), n = ++VO.warmN;
+    for (const k of Object.keys(VO.pre)) if (want.indexOf(k) < 0 && k !== VO.now) { try { URL.revokeObjectURL(VO.pre[k]); } catch (e) {} delete VO.pre[k]; }
+    if (typeof fetch !== 'function' || !/^http/.test(location.protocol)) return;
+    const todo = want.filter((k) => !VO.pre[k]);
+    const next = () => {
+      const k = todo.shift(); if (!k || n !== VO.warmN) return;
+      fetch(k).then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b && n === VO.warmN) VO.pre[k] = URL.createObjectURL(b); }).catch(() => {}).then(next);
+    };
+    for (let k = 0; k < 4; k++) next();
+  },
+  /* the one voice player: the music steps back while somebody talks, and comes up again after */
+  mk() {
+    const a = new Audio(); a.preload = 'auto';
+    const mix = (low) => { if (Music.ducked || !AudioSys.music || !AudioSys.ctx) return; const g = AudioSys.music.gain, t = AudioSys.ctx.currentTime; g.cancelScheduledValues(t); g.linearRampToValueAtTime(low ? 0.12 : 0.26, t + (low ? 0.12 : 0.4)); };
+    a.addEventListener('playing', () => { if (!VO.now) return; mix(true); if (VO.askedAt) { VO.starts.push([VO.now, Math.round(performance.now() - VO.askedAt), !!VO.pre[VO.now]]); VO.askedAt = 0; if (VO.starts.length > 200) VO.starts.shift(); } });
+    for (const ev of ['ended', 'pause', 'error']) a.addEventListener(ev, () => mix(false));
+    return a;
+  },
+  /* the clip being said is still sounding (a slow start, a long word): the next line waits for it */
+  busy(src) { const a = VO.audio; return !!(src && a && VO.now === src && !a.paused && !a.ended); },
   clips: null, clipsP: null, voices: [], tok: 0,
   loadClips() {
     if (!VO.clipsP) {
@@ -1549,8 +1575,8 @@ const VO = {
       const file = VO.clips && (VO.clips[html] || VO.clips[text]);
       if (file) {   /* the recorded voice — always first, never needs the device voice */
         if (window.speechSynthesis) speechSynthesis.cancel();
-        if (!VO.audio) VO.audio = new Audio();
-        VO.audio.src = VO_DIR + file;
+        if (!VO.audio) VO.audio = VO.mk();
+        VO.now = VO_DIR + file; VO.audio.src = VO_DIR + file;
         VO.audio.volume = vol;
         VO.audio.play().catch(() => {});
         return;
@@ -1570,13 +1596,15 @@ const VO = {
       if (!vol) return false;
       const tok = ++VO.tok;   /* a classic line still waiting for its clip list never talks over this one */
       if (window.speechSynthesis) speechSynthesis.cancel();
-      if (!VO.audio) VO.audio = new Audio();
+      if (!VO.audio) VO.audio = VO.mk();
+      if (!src) VO.now = null;
       if (!src) {   /* nothing recorded for this line: the clip before it stops first, so two voices never talk at once */
         try { VO.audio.pause(); } catch (e) {}
         if (alt) VO.sayText(alt.html, alt.who);
         return false;
       }
-      VO.audio.src = src;
+      VO.now = src; VO.askedAt = performance.now();
+      VO.audio.src = VO.pre[src] || src;
       VO.audio.volume = vol;
       /* a clip that cannot load (a missing file, a dropped mobile connection) must not be a silent subtitle:
          play() rejects on some browsers and only fires "error" on others, so watch both - once (2026-10-31) */
@@ -1605,7 +1633,7 @@ const VO = {
     if (VO.unlocked) return;
     VO.unlocked = true;
     try {
-      if (!VO.audio) VO.audio = new Audio();
+      if (!VO.audio) VO.audio = VO.mk();
       const a = VO.audio;
       if (a.src && !a.ended && a.paused && !a.currentTime) { a.play().catch(() => {}); return; }   /* the held-back line */
       if (a.src && !a.paused) return;   /* already talking: nothing to unlock */
@@ -3050,7 +3078,10 @@ const FOE = {
   gingerbread: {beh: "walker", kind: "gingerbread", color: "#b8713a", spd: 0.9},
   toysoldier: {beh: "walker", kind: "toysoldier", color: "#d8342c", spd: 0.7},
   bauble: {beh: "flyer", kind: "bauble", color: "#e8364b"},
-  jumpgift: {beh: "hopper", kind: "jumpgift", color: "#2f9a4a", spd: 0.7}
+  jumpgift: {beh: "hopper", kind: "jumpgift", color: "#2f9a4a", spd: 0.7},
+  elf: {beh: "walker", kind: "elf", color: "#2f9a4a", spd: 1.15},
+  coal: {beh: "hopper", kind: "coal", color: "#3a3440", spd: 0.6},
+  snowflake: {beh: "flyer", kind: "snowflake", color: "#9fdcff"}
 };
 /* Worlds 12-15 foes (docs/WORLDS-12-15-PLAN.md): local creatures, drawn as small pixel sprites facing right */
 const S2_FOE_ART = {
@@ -3074,6 +3105,9 @@ const S2_FOE_ART = {
   snail: { map: {"b": "#c08a4a", "s": "#e8c890", "g": "#9aa86a", "e": "#1b1220", "k": "#1b1220"}, rows: [".........k.k", ".........k.k", "...kkkk..kek", "..kbbbbk.kgk", ".kbsssbbkkgk", ".kbskksbkggk", ".kbssbsbkggk", ".kkbbbbkgggk", "kggggggggggk", ".kkkkkkkkkk.", "............", "............"] },
   bee: { map: {"y": "#f6c445", "w": "#e6f7ff", "e": "#1b1220", "k": "#1b1220"}, rows: ["....kk.kk...", "...kwwkwwk..", "...kwwkwwk..", "....kkkkk...", "..kyykyykk..", ".kyykyykyek.", ".kyykyykyyk.", "..kyykyykk..", "...kkkkk....", "............", "............", "............"] },
   goat: { map: {"w": "#f4f1e8", "g": "#c9c2b8", "h": "#8a7a6a", "e": "#1b1220", "k": "#1b1220"}, rows: [".........kk.", "........khk.", ".......kkwkk", ".......kwwek", "kk..kkkkwwk.", "kwkkwwwwwwkk", ".kwwwwwwwwk.", ".kwwgwwwwwk.", ".kwwwwwwwk..", "..kgk..kgk..", "..kk....kk..", "............"] },
+  elf: { map: {"g": "#2f9a4a", "r": "#e8364b", "f": "#f0c090", "e": "#1b1220", "y": "#f6c445", "w": "#ffffff", "k": "#1b1220"}, rows: ["......kkk...", "..kkkkgggk..", ".kykggggggk.", "..kkwwwwwwk.", ".kfkffeffek.", "..kkffffffk.", "...kfrrrfk..", "..kgggggggk.", ".kfgyyyyygfk", "..krrkkkrrk.", ".kgggk.kgggk", "..kkk...kkk."] },
+  coal: { map: {"c": "#3a3440", "d": "#5a5266", "e": "#f6c445", "r": "#e8364b", "k": "#1b1220"}, rows: ["............", "....kkkk....", "..kkcddckk..", ".kcddccccck.", "kcccccccccck", "kcceeccceeck", "kcceeccceeck", "kccccccccccd", ".kccrrrrcck.", ".kcccccccck.", "..kkcccckk..", "....kkkk...."] },
+  snowflake: { map: {"b": "#9fdcff", "w": "#ffffff", "e": "#1b1220", "k": "#3a78b8"}, rows: [".....kk.....", "..k..bb..k..", ".kbk.bb.kbk.", "..kbbwwbbk..", "...bwwwwb...", "kbbwewwewbbk", "kbbwwwwwwbbk", "...bweewb...", "..kbbwwbbk..", ".kbk.bb.kbk.", "..k..bb..k..", ".....kk....."] },
   gingerbread: { map: {"b": "#b8713a", "w": "#ffffff", "e": "#1b1220", "r": "#e8364b", "g": "#44c55a", "k": "#1b1220"}, rows: ["....kkkk....", "...kbbbbk...", "...kbebek...", "...kbbbbk...", "...kbwwbk...", ".kkkkbbkkkk.", "kbwbbrrbbwbk", ".kkkbbbbkkk.", "...kbggbk...", "...kbbbbk...", "..kbwkkwbk..", "..kkk..kkk.."] },
   toysoldier: { map: {"h": "#2a2440", "y": "#f6c445", "s": "#f0c8a0", "r": "#d8342c", "w": "#ffffff", "b": "#2a5bd7", "e": "#1b1220", "k": "#1b1220"}, rows: ["....kkkk....", "...khhhhk...", "...khyyhk...", "...khhhhk...", "...ksesek...", "...kssssk...", "..krrwwrrk..", ".krrryyrrrk.", ".kskrwwrksk.", "..kkbbbbkk..", "...kbkkbk...", "...kkkkkk..."] },
   bauble: { map: {"y": "#f6c445", "r": "#e8364b", "l": "#ff9aa6", "w": "#ffffff", "e": "#1b1220", "k": "#1b1220"}, rows: [".....kk.....", "....kyyk....", "...kkyykk...", "..krrrrrrk..", ".krllrrrrrk.", "krllrrrrrrrk", "krrrrerrerrk", "kwywywywywyk", "krrrrrrrrrrk", ".krrreerrrk.", "..krrrrrrk..", "...kkkkkk..."] },
@@ -3081,6 +3115,7 @@ const S2_FOE_ART = {
   rat: { map: {"g": "#8a8f96", "p": "#ff9bb0", "w": "#ffffff", "e": "#1b1220", "k": "#1b1220"}, rows: ["......kkkk..", "......kwwwk.", ".....kwwwwk.", "......kkkk..", "......kpkk..", "kk..kkggekk.", ".k.kgggggpk.", "..kggggggk..", ".kggggggk...", "..kgk.kgk...", "..kk..kk....", "............"] }
 };
 const S2_FOE_IMG = {};
+function s2FoeImg(k) { const A = S2_FOE_ART[k]; return S2_FOE_IMG[k] || (S2_FOE_IMG[k] = bakeMap(A.rows, A.map)); }
 function s2FoeDraw(f, x, y, w, h) {
   const A = S2_FOE_ART[f.def.kind];
   const im = S2_FOE_IMG[f.def.kind] || (S2_FOE_IMG[f.def.kind] = bakeMap(A.rows, A.map));
@@ -3226,6 +3261,10 @@ const S2_LOOKS = (() => {
     408: L('The Night Train North', ['#0a1030', '#33406e'], '#5a4a3e', '#e8eef6', '#8a2a38', '#f6c445', [['stars', { n: 60 }], ['moon'], ['mountains', { c: '#26305c', h: 50, snow: true }], ['xtrain'], ['snowfall', { n: 60 }]], { dark: true }),
     409: L('Gingerbread Country', ['#f0b8c8', '#fde4d8'], '#a86a3a', '#fff4f0', '#a8323e', '#f6c445', [['xcandy'], ['snowfall', { n: 24 }]]),
     410: L('Above the Clouds', ['#1a1a52', '#7a6ab8'], '#9aa8d8', '#f8faff', '#5a5aa0', '#f6c445', [['stars', { n: 80 }], ['moon'], ['aurora'], ['sleigh', { y: 46 }], ['xclouds']], { dark: true }),
+    417: L('The Big Winter Festival', ['#141a4a', '#5a4a90'], '#7a94b8', '#f4f8fc', '#a8323e', '#f6c445', [['stars', { n: 50 }], ['moon'], ['xcity'], ['xfest'], ['snowfall', { n: 40 }]], { dark: true }),
+    418: L('The Ice Palace', ['#1c4a7a', '#8fd0ee'], '#6fa8d0', '#f0faff', '#4a88c0', '#f6c445', [['xice']], {}),
+    419: L("The Humbug's Burrow", ['#2a1a14', '#4a3020'], '#4a3020', '#8a6a44', '#6a4a2a', '#f6c445', [['xburrow']], { dark: true }),
+    420: L('Blizzard Mountain', ['#1a2a5a', '#7a9ad0'], '#7a9ac0', '#ffffff', '#4a6aa0', '#f6c445', [['aurora'], ['mountains', { c: '#3a5490', h: 100, snow: true }], ['mountains', { c: '#4f6fae', h: 64, snow: true }], ['xtower'], ['firs', { h: 34, span: 80 }], ['snowfall', { n: 110 }]], { dark: true }),
     412: L('The Clock Shop', ['#2e2030', '#5a3e3a'], '#4a3024', '#b8864a', '#7a4a2a', '#f6c445', [['xclocks']], { dark: true }),
     413: L("Shad's Job Site at Night", ['#101a40', '#4a5a8a'], '#5a5a64', '#f0f4fa', '#e8923a', '#f6c445', [['stars', { n: 50 }], ['moon'], ['xcity'], ['xsite'], ['snowfall', { n: 40 }]], { dark: true }),
     414: L('The Museum at Night', ['#14202e', '#2e4452'], '#4a4a50', '#c9b88a', '#5a4a3a', '#f6c445', [['xbones']], { dark: true }),
@@ -3272,6 +3311,21 @@ function lineSecs(d) {
   /* no clip of its own, or a talk recording named in its 4th place (World 10's exit lines): the recording's length */
   const h = (!own || own.indexOf('audio/talk/') === 0) && self.KINAN_TALK_CLIPS ? self.KINAN_TALK_CLIPS[talkHash(d[0], d[1])] : 0;
   return h ? Math.max(d[2], h + 0.4) : d[2];
+}
+/* every recording one level can need: its talk, its boss, its rising floor, its cast's shouts */
+function voWarmLevel(def) {
+  try {
+    const out = [], add = (who, text) => out.push(lineClip([who, text]));
+    for (const a of def.areas || [def]) {
+      for (const t of a.talk || []) add(t[1], t[2]);
+      for (const c of a.cast || []) if (c[3] && c[3].bark && XCAST_SAYS[c[2]]) add(XCAST_SAYS[c[2]], c[3].bark);
+      const b = a.s2boss; if (b) { for (const t of [b.say, b.done].concat(b.after || [])) if (t) add(t[0], t[1]); const p = S2_POPPERS[b.kind] || S2_POPPERS[b.look]; if (p) { add(p.who, p.start); add(p.helper || 'GLITCHY', p.tip); add(p.who, p.friend); } }
+      const K = a.arena && ARENA_KINDS[a.arena.boss], ids = [];
+      if (K && K.lines) { const q = K.lines; ids.push(...(q.intro || []), ...(q.retry || []), ...(q.phase || []), ...(q.phaseMore || []), ...(q.defeat || []), ...Object.values(q.first || {})); }
+      for (const id of ids) { const d = id && ARENA_LINES[id]; if (d) out.push(d[3] ? lineClip([d[0], d[1]]) : 'audio/voice/' + id + '.mp3'); }
+    }
+    VO.warm(out);
+  } catch (e) {}
 }
 function talkHash(who, text) { let h = 0x811c9dc5; const s = who + '|' + text; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
 function buildLevel(def) {
@@ -3442,7 +3496,7 @@ function prizeKinds(prize) {
   const out = [];
   for (const w of p.split(/[^a-z]+/)) {
     const k = w === 'candle' || w === 'candles' ? 'candles' : w;
-    if (['heart', 'hat', 'cake', 'popper', 'lasso', 'umbrella', 'candles'].indexOf(k) >= 0 && out.indexOf(k) < 0) out.push(k);
+    if (['heart', 'hat', 'cake', 'popper', 'lasso', 'umbrella', 'tree', 'candles'].indexOf(k) >= 0 && out.indexOf(k) < 0) out.push(k);
   }
   return out;
 }
@@ -3494,6 +3548,7 @@ function playLevel(idOrDef) {
   running = true; run(); draw(); paused = false; last = 0; acc = 0;
   const powers = petPowersLine();
   toast('<b>' + escAttr(levelTag(def.id) + ' · ' + def.name) + '</b>' + (powers ? '<br>' + powers : ''), powers ? 3200 : 1700);
+  voWarmLevel(def);   /* this level's voices, fetched before anybody needs them */
   storyLevelStart(def.id);   /* V1: the level's opener (block "STORY LINES") */
   return { id: def.id, cols: C.len, spawn: { x: spawn.x, y: spawn.y }, goal: C.goal };
 }
@@ -3524,7 +3579,7 @@ function levelReturn() {
    tools/season2/xmas.py), on their own screen: the title's 🎄 button (in the season), Menu › More games (always),
    or the link ?xmas=1. All open from the start and off the world map: they never touch the main story's progress.
    progress.xmas { 'xmas-1': 1, ... }: the ones he has finished; gift: he has opened his present (the Christmas toque).
-   Three whodunnits (the Missing Presents, the Lost Sleigh, the Stolen Midnight), six levels each. The cast, the clues, the Christmas boss fights and the
+   Four whodunnits (the Missing Presents, the Lost Sleigh, the Frozen Festival, the Stolen Midnight), six levels each. The cast, the clues, the Christmas boss fights and the
    present are in the block "THE CHRISTMAS CAST".
    ============================================================ */
 const isXmas = (id) => !!(window.KinanLevels && KinanLevels.isXmas && KinanLevels.isXmas(id));
@@ -3542,18 +3597,25 @@ const XMAS_LEVELS = [
   ['xmas-10', '🍭', 'GINGERBREAD COUNTRY', 'Somebody has been nibbling the houses', 'It was Chenoa. The hoofprints go UP'],
   ['xmas-11', '☁️', 'THE LADDER TO THE CLOUDS', 'The trail goes straight up', 'One hoof, one bell, one red light ahead'],
   ['xmas-12', '🛷', 'THE LOST SLEIGH', 'Who has been steering that thing?!', 'Case closed. He is a MOOSE'],
-  ['xmas-13', '🕚', 'ELEVEN FIFTY-NINE', "New Year's Eve, and every clock has stopped", 'Clue: one fuzzy grey mitten'],
-  ['xmas-14', '🕰️', 'THE CLOCK SHOP', 'A hundred clocks, all stuck. Suspect: Chenoa', 'Clue: cookie crumbs in the cuckoo'],
-  ['xmas-15', '🏗️', 'THE NIGHT SHIFT', 'Suspect: somebody with tools', 'Clue: a chewed carpenter pencil'],
-  ['xmas-16', '🦖', 'THE MUSEUM AT NIGHT', 'Suspect: somebody with very tiny arms', 'Clue: a clamp from a hydro vac'],
-  ['xmas-17', '🔔', 'THE BIG CLOCK TOWER', 'Something is jamming the gears up there', 'Solved! It was... EVERYBODY?!'],
-  ['xmas-18', '🎆', 'MIDNIGHT', 'Run home. There is one minute left', 'Case closed. Happy New Year!']
+  ['xmas-13', '🎪', 'THE BIG WINTER FESTIVAL', 'The best day of the year. Then the lights go out', 'Clue: one tiny shoe with a bell on it'],
+  ['xmas-14', '🧝', 'THE NAUGHTY ELVES', 'Suspect: one very tall man in a very long coat', 'He was three elves. Somebody HIRED them'],
+  ['xmas-15', '🏰', 'THE ICE PALACE', 'Who carved all this? And why so many ribbons?', 'Clue: forty ribbons. All second place'],
+  ['xmas-16', '🪲', 'THE HUMBUG', 'Suspect: a grump with six slippers', 'He only wanted a nap. Clue: a pointy hat'],
+  ['xmas-17', '🏔️', 'BLIZZARD MOUNTAIN', 'Follow the frost to the top', 'A light is on up there. Tap, tap, tap'],
+  ['xmas-18', '🧙', 'THE BLIZZARD WIZARD', 'Forty years of second place. Who came FIRST?', 'Case closed. It was GRANDMA?!'],
+  ['xmas-19', '🕚', 'ELEVEN FIFTY-NINE', "New Year's Eve, and every clock has stopped", 'Clue: one fuzzy grey mitten'],
+  ['xmas-20', '🕰️', 'THE CLOCK SHOP', 'A hundred clocks, all stuck. Suspect: Chenoa', 'Clue: cookie crumbs in the cuckoo'],
+  ['xmas-21', '🏗️', 'THE NIGHT SHIFT', 'Suspect: somebody with tools', 'Clue: a chewed carpenter pencil'],
+  ['xmas-22', '🦖', 'THE MUSEUM AT NIGHT', 'Suspect: somebody with very tiny arms', 'Clue: a clamp from a hydro vac'],
+  ['xmas-23', '🔔', 'THE BIG CLOCK TOWER', 'Something is jamming the gears up there', 'Solved! It was... EVERYBODY?!'],
+  ['xmas-24', '🎆', 'MIDNIGHT', 'Run home. There is one minute left', 'Case closed. Happy New Year!']
 ];
 /* six levels to a Christmas world: its title, its opening words, its present (progress.xmas flag), its last words */
 const XMAS_WORLDS = [
   { name: 'The Case of the Missing Presents', open: 'Christmas is coming, and every single present has VANISHED. The whole family is on the case, and Kinan is the detective!', gift: 'gift', done: 'You solved the whole case! I made this just for you, bud. Love, your big bro <b>Shad</b>. 🎁' },
   { name: 'The Case of the Lost Sleigh', open: 'Christmas morning. The box under the tree goes BEEP... and a sleigh has been flying in circles all night.', gift: 'gift2', done: 'The sleigh is found, and so is the MOOSE. Best detective in Canada, bud. Love, <b>Shad</b>. 🛷' },
-  { name: 'The Case of the Stolen Midnight', open: "New Year's Eve. Every clock in the city has stopped at 11:59. No midnight, no New Year! Who would steal a MINUTE?", gift: 'gift3', done: 'Three cases, three solved. Happy New Year, bud! Come back soon. Love, <b>Shad</b>. 🎆' }
+  { name: 'The Case of the Frozen Festival', open: 'The big winter festival has frozen SOLID! Naughty elves are on the loose, and somebody in a pointy hat is behind it.', gift: 'gift3', done: 'The festival is saved, and the wizard got FIRST place. So did you, bud. Love, <b>Shad</b>. 🧙' },
+  { name: 'The Case of the Stolen Midnight', open: "New Year's Eve. Every clock in the city has stopped at 11:59. No midnight, no New Year! Who would steal a MINUTE?", gift: 'gift4', done: 'Four cases, four solved. Happy New Year, bud! Come back soon. Love, <b>Shad</b>. 🎆' }
 ];
 const xmasWorldOf = (id) => Math.floor((Number(String(id).slice(5)) - 1) / 6);
 const xmasDone = () => XMAS_LEVELS.filter(([id]) => (progress.xmas || {})[id]).length;
@@ -3567,6 +3629,7 @@ function xmasBeaten(id, candlesGot) {
 }
 function xmasScreen(o) {
   o = o || {};
+  Story.q = []; if (!o.won) Story.stop();   /* the board is quiet: the last line of a level may finish, nothing else is said */
   owLeave();
   const X = progress.xmas || {}, firstOpen = XMAS_LEVELS.find(([id]) => !X[id]);
   const w = o.world != null ? o.world : o.won ? xmasWorldOf(o.won) : firstOpen ? xmasWorldOf(firstOpen[0]) : XMAS_WORLDS.length - 1;   /* the world he is in */
@@ -3952,6 +4015,7 @@ const Story = {
     const sa = S2SAY_AT[id];
     if (sa) return !(L && L.levelId === sa.lvl && !L.cleared && !el.stage.hidden) && !sa.last;   /* Season 2: a boss's or helper's line is for its level only */
     const ta = TALK_AT[id];
+    if (ta && L && L.levelId === ta.lvl && isXmas(ta.lvl) && L.arena && (L.arena.state === 'friend' || L.arena.state === 'open') && ta.x < L.arena.gateL * T) return true;   /* (2026-12-22: "do not wake up Mom" is no use once Mom's fight is over) */
     if (!ta || Story.started[ta.group]) return false;
     const here = !!(L && L.levelId === ta.lvl && !L.cleared && !el.stage.hidden);
     if (!here) return !ta.last;
@@ -3963,6 +4027,7 @@ const Story = {
     if (Story.blocked()) { Story.poll = setTimeout(Story.pump, 250); return; }
     while (Story.q.length && Story.stale(Story.q[0].id)) { Story.late.push(Story.q.shift().id); if (Story.late.length > 300) Story.late.shift(); }
     if (!Story.q.length) return;
+    if (VO.barkOn && VO.now === VO.barkOn && VO.busy(VO.barkOn) && Date.now() - VO.barkAt < 3500) { Story.poll = setTimeout(Story.pump, 120); return; }   /* somebody's shout finishes first */
     const it = Story.q.shift(), d = Story.line(it.id), fx = (STORY.fx && STORY.fx[it.id]) || null;
     if (TALK_AT[it.id]) Story.started[TALK_AT[it.id].group] = true;
     Story.cur = { id: it.id, kind: it.kind, d: d, fx: fx };
@@ -3974,7 +4039,10 @@ const Story = {
     VO.playFile(lineClip(d), { html: '<b>' + escAttr(d[0]) + ':</b> ' + escAttr(d[1]), who: whoOfVoice(d[0]) });
     Story.render();
     clearTimeout(Story.timer);
-    Story.timer = setTimeout(Story.done, Math.round(Math.max(1.2, lineSecs(d)) * 1000) + 300);
+    /* (2026-12-22: a clip that started late finishes first, 4 s at most: it used to be cut off by the next line) */
+    const clip = lineClip(d); let more = 0;
+    const end = () => { if (Story.cur && Story.cur.id === it.id && VO.busy(clip) && more++ < 16) { Story.timer = setTimeout(end, 250); return; } Story.done(); };
+    Story.timer = setTimeout(end, Math.round(Math.max(1.2, lineSecs(d)) * 1000) + 300);
   },
   done() {
     const c = Story.cur;
@@ -4001,7 +4069,7 @@ const Story = {
     Story.hush(c);
     Story.render();
   },
-  hush(c) { try { if (c && c.d[3] && VO.audio && VO.audio.src.indexOf(c.d[3]) >= 0) VO.audio.pause(); } catch (e) {} },
+  hush(c) { try { const f = c && lineClip(c.d); if (f && VO.audio && VO.now === f) VO.audio.pause(); } catch (e) {} },   /* (2026-12-22: also the talk recordings, which kept talking over the next voice after a skip) */
   /* the subtitle; a wheeze, a laugh or a walk-off shows the speaker's face doing it (STORY.fx, block "WHEEZE-LAUGH") */
   text() {
     const c = Story.cur;
@@ -6073,7 +6141,7 @@ const W11_BORROW = {
 const ARENA_PHASE_KEYS = ['walk', 'windup', 'rest', 'tired', 'pattern', 'n', 'speed', 'feint', 'predict', 'minions', 'heal', 'bounce', 'platforms', 'calm', 'throwN', 'lanes', 'bolts', 'umbrella', 'reroute',
   'safe', 'delay', 'flare', 'gapOpen', 'gapShut', 'need', 'grabs'];   /* World 11 */
 /* B2: the size of each rolling thing [w, h] (the floor rollers and the blower's roller) */
-const ARENA_ROLLERS = { gnome: [10, 12], laundry: [14, 10], bell: [10, 9], ball: [10, 9], log: [18, 9], pipe: [16, 8], car: [16, 11], trolley: [14, 10], prize: [10, 10], pinwheel: [10, 10], gear: [10, 10], trinket: [8, 8], slimesplash: [12, 8], puddle: [14, 7], bin: [14, 14], inkblob: [10, 8], scanbot: [10, 8], shock: [10, 7], cane: [14, 6] };   /* cane: World 10's, in the Last Stand */
+const ARENA_ROLLERS = { xsnow: [15, 15], xcoal: [11, 11], xbauble: [11, 11], gnome: [10, 12], laundry: [14, 10], bell: [10, 9], ball: [10, 9], log: [18, 9], pipe: [16, 8], car: [16, 11], trolley: [14, 10], prize: [10, 10], pinwheel: [10, 10], gear: [10, 10], trinket: [8, 8], slimesplash: [12, 8], puddle: [14, 7], bin: [14, 14], inkblob: [10, 8], scanbot: [10, 8], shock: [10, 7], cane: [14, 6] };   /* cane: World 10's, in the Last Stand */
 /* buildLevel(): the arena declared by one area of a level (cols are that area's own) */
 function makeArena(d, base, H, set) {
   const kind = ARENA_KINDS[d.boss] ? d.boss : 'mom', K = ARENA_KINDS[kind];
@@ -6152,7 +6220,7 @@ function arenaLines(A) {
   if (A.lineT > 0 && --A.lineT === 0) {
     /* 2026-11-03 audit: a boss line's recording can run longer than its written seconds (w01_mom_07: 3.8 s of voice,
        2.5 s on screen): the next line waited for nothing and cut it off. Hold the line while its clip still plays (3 s at most). */
-    const a = VO.audio, playing = a && !a.paused && !a.ended && A.line && String(a.src).indexOf(A.line) >= 0;
+    const a = VO.audio, playing = a && !a.paused && !a.ended && A.line && (String(VO.now).indexOf(A.line) >= 0 || (ARENA_LINES[A.line] && VO.now === lineClip([ARENA_LINES[A.line][0], ARENA_LINES[A.line][1]])));
     if (playing && (A.lineHold = (A.lineHold || 0) + 1) < 180) A.lineT = 1;
     else { A.lineHold = 0; A.line = null; if (box) box.hidden = true; }
   }
@@ -8506,9 +8574,9 @@ function loadProgress() {
   /* pass A: golden candles per authored level id, and levels a secret exit unlocked (1-7 -> '1-secret') */
   const levelIdOk = (k) => typeof k === 'string' && /^\d{1,2}-(\d{1,2}|fort|secret|castle)$/.test(k);
   out.xmas = {};
-  if (p.xmas && typeof p.xmas === 'object' && !Array.isArray(p.xmas)) for (const k in p.xmas) if (/^(xmas-([1-9]|1[0-8])|gift[23]?)$/.test(k) && p.xmas[k]) out.xmas[k] = 1;
+  if (p.xmas && typeof p.xmas === 'object' && !Array.isArray(p.xmas)) for (const k in p.xmas) if (/^(xmas-([1-9]|1[0-9]|2[0-4])|gift[234]?)$/.test(k) && p.xmas[k]) out.xmas[k] = 1;
   out.goldenCandles = {};
-  if (p.goldenCandles && typeof p.goldenCandles === 'object' && !Array.isArray(p.goldenCandles)) for (const k in p.goldenCandles) if ((levelIdOk(k) || /^xmas-([1-9]|1[0-8])$/.test(k)) && p.goldenCandles[k]) out.goldenCandles[k] = 1;
+  if (p.goldenCandles && typeof p.goldenCandles === 'object' && !Array.isArray(p.goldenCandles)) for (const k in p.goldenCandles) if ((levelIdOk(k) || /^xmas-([1-9]|1[0-9]|2[0-4])$/.test(k)) && p.goldenCandles[k]) out.goldenCandles[k] = 1;
   out.unlockedLevels = Array.isArray(p.unlockedLevels) ? p.unlockedLevels.filter((id, k, a) => levelIdOk(id) && a.indexOf(id) === k) : [];
   /* the overworld map: an old save starts the new map fresh at World 1 (its candles, golden candles and pets stay) */
   out.levelsBeaten = {};
@@ -10281,7 +10349,7 @@ function hurt(from) {
   }
   if (P.power) {
     P.power = null; P.inv = 90; P.vy = -3.2; P.cuttable = false;
-    SFX.hurt(); toast('Lost the <b>Party Popper</b>!', 1100); updHud();
+    SFX.hurt(); toast(L && isXmas(L.levelId) ? 'Lost the <b>Snowball Launcher</b>!' : 'Lost the <b>Party Popper</b>!', 1100); updHud();
     sparks(P.x + 5, P.y + 8, 10, ['#ff6fae', '#f6c445']);
     return;
   }
@@ -10529,7 +10597,12 @@ function breakBrick(tx, ty) {
   for (const f of foes) if (f.alive && f.x + f.w > x && f.x < x + T && Math.abs(f.y + f.h - y) < 5) killFoe(f, 'BONK');
 }
 function giveItem(kind) {
-  if (kind === 'popper') { P.power = 'popper'; SFX.power(); toast('🎉 <b>PARTY POPPER!</b> Tap POW to shoot confetti!', 2400); }
+  const xm = !!(L && isXmas(L.levelId));   /* the Christmas levels dress the powers up, and add the tree */
+  if (kind === 'tree') { P.orb = 780; SFX.power(); flashScreen(); toast('🎄 <b>CHRISTMAS TREE POWER!</b> Ornaments spin around you and bonk everybody!', 2600); }
+  else if (xm && kind === 'popper') { P.power = 'popper'; SFX.power(); toast('❄️ <b>SNOWBALL LAUNCHER!</b> Tap POW to throw snowballs!', 2400); }
+  else if (xm && kind === 'cake') { P.rush = 500; SFX.power(); toast('☕ <b>HOT COCOA RUSH!</b> Super fast and unstoppable!', 2400); flashScreen(); }
+  else if (xm && kind === 'lasso') { P.lasso = true; SFX.power(); toast('✨ <b>TINSEL LASSO!</b> Candy canes fly to you from far away!', 2400); }
+  else if (kind === 'popper') { P.power = 'popper'; SFX.power(); toast('🎉 <b>PARTY POPPER!</b> Tap POW to shoot confetti!', 2400); }
   else if (kind === 'cake') { P.rush = 500; SFX.power(); toast('🍰 <b>SUGAR RUSH!</b> Super fast and unstoppable!', 2400); flashScreen(); }
   else if (kind === 'heart') {
     P.max = Math.min(5, Math.max(P.max, P.hp + 1));
@@ -12491,6 +12564,7 @@ Object.assign(S2_POPPERS, {
 });
 Object.assign(S2_RISES, {
   cocoa: { say: ['SHAD', 'The hot cocoa is rising, bud! CLIMB!'], fill: 'rgba(122,68,34,.8)', top: 'rgba(255,240,222,.95)', bits: ['#ffffff', '#c98a5a'] },   /* the toy workshop's cocoa vats */
+  frost: { say: ['ANNIE', 'The frost is rising! CLIMB!'], fill: 'rgba(70,150,220,.75)', top: 'rgba(235,250,255,.95)', bits: ['#ffffff', '#9fdcff'] },   /* the Blizzard Wizard's freeze */
   confetti: { say: ['DAD', 'The confetti machine is stuck ON, bud! CLIMB!'], fill: 'rgba(190,70,130,.8)', top: 'rgba(255,240,170,.95)', bits: ['#6fc8ff', '#f6c445'] },   /* the party's confetti, all of it at once */
   stardust: { say: ['ANNIE', 'The storm cloud is rising! CLIMB, Kinan!'], fill: 'rgba(120,130,190,.8)', top: 'rgba(240,244,255,.95)', bits: ['#ffe08a', '#ffffff'] },   /* the storm under the clouds */
   laundry: { say: ['MOM', 'The laundry is rising! CLIMB, Kinan!'], fill: 'rgba(120,104,170,.95)', top: '#f4f1e8', bits: ['#ff6fae', '#6fc8ff'] }   /* the bottomless laundry pile */
@@ -12829,7 +12903,7 @@ function s2MoleTick(B) {
       } else { B.state = 'hidden'; B.t = 60; s2Banner(['', B.cr.smart[0], B.cr.smart[1], 'ONE MORE STOMP!'][B.hits]); }
       return;
     } else if (hit === -1 && !B.bumpSaid && P.onGround) {   /* touching him from the side does nothing (no push, no hurt): only a stomp from above counts */
-      B.bumpSaid = true; s2Say(B.cr.helper || 'GLITCHY', 'Jump ON his head, Kinan! Land on top of him!', 2.6);
+      B.bumpSaid = true; s2Say(B.cr.helper || 'GLITCHY', L && isXmas(L.levelId) ? 'Jump ON his head! Land right on top of him!' : 'Jump ON his head, Kinan! Land on top of him!', 2.6);
     }
     if (B.t <= 0 && ph >= 1) {   /* phase 2+: his dive shakes rocks loose from the ceiling: marked first (dust and a red !), then they fall */
       const n = ph >= 3 ? 3 : 2, span = B.x1 - B.x0 - 4 * T;
@@ -13594,7 +13668,7 @@ function updateShots() {
 
   for (const b of blasts) {
     b.x += b.vx; b.life--;
-    if (Math.random() < 0.6) part(b.x + 3, b.y + 3, { vx: -b.vx * 0.2, vy: rand(-0.6, 0.6), life: 14, size: 2, color: pick(['#ff6fae', '#f6c445', '#fff']), glow: true, g: 0 });
+    if (Math.random() < 0.6) part(b.x + 3, b.y + 3, { vx: -b.vx * 0.2, vy: rand(-0.6, 0.6), life: 14, size: 2, color: L && isXmas(L.levelId) ? pick(['#ffffff', '#c9e4ff']) : pick(['#ff6fae', '#f6c445', '#fff']), glow: true, g: 0 });
     const btx = Math.floor((b.x + 3) / T), bty = Math.floor((b.y + 3) / T);
     if (solid(btx, bty)) {
       b.life = 0;
@@ -15385,7 +15459,10 @@ function drawKinanHat(x, y, kind, c) {
   c = c || ctx;
   /* braid1's forehead starts on row 2 and his brows are row 3: the party hat and the ninja band sit one
      row higher than they did on his first sprite so they never cover his brows */
-  if (kind === 'topper') {   /* a sparkly midnight-blue top hat with a gold band */
+  if (kind === 'wizard') {   /* the Blizzard Wizard's own blue hat, frost on the brim, a star at the tip */
+    c.fillStyle = '#1b1220'; c.fillRect(x - 1, y - 1, 18, 3); c.fillStyle = '#2f62c8'; c.fillRect(x, y - 1, 16, 2); c.fillRect(x + 2, y - 4, 12, 3); c.fillRect(x + 4, y - 7, 9, 3); c.fillRect(x + 6, y - 10, 6, 3); c.fillRect(x + 9, y - 13, 4, 3);
+    c.fillStyle = '#e8f4ff'; c.fillRect(x, y - 1, 16, 1); c.fillRect(x + 5, y - 5, 2, 2); c.fillRect(x + 10, y - 8, 1, 1); c.fillStyle = Math.floor(frame / 16) % 2 ? '#fff3b0' : '#f6c445'; c.fillRect(x + 12, y - 15, 3, 3);
+  } else if (kind === 'topper') {   /* a sparkly midnight-blue top hat with a gold band */
     c.fillStyle = '#1b1220'; c.fillRect(x, y - 1, 16, 4); c.fillRect(x + 2, y - 10, 12, 10);
     c.fillStyle = '#3a4fb8'; c.fillRect(x + 1, y, 14, 2); c.fillRect(x + 3, y - 9, 10, 9); c.fillStyle = '#f6c445'; c.fillRect(x + 3, y - 3, 10, 2);
     c.fillStyle = '#ffffff'; const q = Math.floor(frame / 14) % 3; c.fillRect(x + [4, 9, 6][q], y - [8, 6, 5][q], 1, 1);
@@ -16190,6 +16267,7 @@ function drawArenaDrawn(A, b, bsx, sqX, sqY) {
   if (A.K.draw === 'grandmas') { w10DrawGrans(A); return; }   /* World 10: the two Grandmas, their picnic, Grandpa in his lawn chair */
   if (A.K.draw === 'momfinal') { w10DrawMom(A, b, bsx, sqX, sqY); return; }   /* World 10: Mom, her chores, the party */
   if (A.K.task) { drawArenaW11Boss(A, b, bsx, sqX, sqY); return; }   /* World 11: the guardians and Glitchy */
+  if (A.K.xface) { ctx.save(); const bt = Math.round(b.y + b.h), mx = bsx + b.w / 2; ctx.translate(mx, bt); ctx.scale(sqX, sqY); ctx.translate(-mx, -bt); xFace(A.K.xface, mx, bt, b.face, b.state); ctx.restore(); return; }   /* the Christmas villains */
   const K = A.K, bottom = Math.round(b.y + b.h), bcx = bsx + b.w / 2;
   const pose = { w: b.w, h: b.h, face: b.face, vx: b.vx, onGround: true, kind: K.draw === 'bull' ? 'bronco' : K.draw,
     state: b.state === 'charge' ? 'charge' : 'pose' };
@@ -16506,6 +16584,7 @@ function drawArenaShots() {
 /* B2: the throws, rollers and shockwaves of the World 3-5 bosses */
 function drawArenaShotB2(s, sx, sy, spin) {
   const k = s.kind;
+  if (X_SHOTS[k]) { xShotDraw(k, s, sx, sy); return; }
   if (k === 'clod') {   /* a mud clod the moose kicks up */
     ctx.fillStyle = '#5a3a24'; ctx.beginPath(); ctx.arc(sx + 4, sy + 4, 4, 0, 6.284); ctx.fill();
     ctx.fillStyle = '#7a5236'; ctx.fillRect(sx + 2 + spin, sy + 2, 2, 2);
@@ -17950,6 +18029,7 @@ function drawShots() {
   }
   for (const b of blasts) {
     const sx = Math.round(b.x - camX), sy = Math.round(b.y);
+    if (L && isXmas(L.levelId)) { ctx.fillStyle = '#6f94bd'; ctx.beginPath(); ctx.arc(sx + 3, sy + 3, 4.6, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(sx + 3, sy + 3, 3.6, 0, 6.284); ctx.fill(); ctx.fillStyle = '#c9dcf0'; ctx.fillRect(sx + 3, sy + 4, 3, 1); continue; }
     ctx.fillStyle = ['#ff6fae', '#f6c445', '#fff'][Math.floor(frame / 15) % 3];
     ctx.fillRect(sx, sy, 3, 3); ctx.fillRect(sx + 3, sy + 1, 2, 2);
     glowDisc(sx + 3, sy + 3, 8, 'rgba(255,120,180,.6)', 0.6);
@@ -18422,7 +18502,8 @@ const HATS = [
   { id: 'party', name: 'Party Hat', icon: '🎉', need: 3 },
   { id: 'toque', name: 'Christmas Toque', icon: '🎅', need: 0, gift: 'gift' },   /* the present at the end of Christmas World 1 */
   { id: 'antlers', name: 'Reindeer Antlers', icon: '🦌', need: 0, gift: 'gift2' },   /* and of Christmas World 2 */
-  { id: 'topper', name: 'Midnight Top Hat', icon: '🎩', need: 0, gift: 'gift3' },   /* and of Christmas World 3 */
+  { id: 'topper', name: 'Midnight Top Hat', icon: '🎩', need: 0, gift: 'gift4' },   /* and of Christmas World 4 */
+  { id: 'wizard', name: "The Wizard's Hat", icon: '🧙', need: 0, gift: 'gift3' },   /* and of Christmas World 3 */
   { id: 'ninja', name: 'Ninja Band', icon: '🥷', need: 9 },
   { id: 'crown', name: 'Crown', icon: '👑', need: 18 },
   { id: 'halo', name: 'Halo', icon: '😇', need: 27 },
@@ -23143,7 +23224,7 @@ Object.assign(W2BG, W12BG);   /* Worlds 12-15's scenes join the same table */   
    A clue is picked up by walking past it: { clue: 'A BLACK FEATHER' }.
    ============================================================ */
 const XCAST_PEOPLE = { mom: 'm', dad: 'd', shad: 's', chenoa: 'c', annie: 'annie', grandma: 'gh', nana: 'go', grandpa: 'gp' };
-const XCAST_BIG = { clock: 1, sleigh: 1, truck: 1, tree: 1, presents: 1, fire: 1, couch: 1 };
+const XCAST_BIG = { statue: 1, clock: 1, sleigh: 1, truck: 1, tree: 1, presents: 1, fire: 1, couch: 1 };
 function xcastOf() {
   if (!L || !L.levelDef || !isXmas(L.levelId)) return null;
   if (L.xcast) return L.xcast;
@@ -23154,9 +23235,77 @@ function xcastOf() {
   }
   return L.xcast;
 }
+/* CHRISTMAS TREE POWER: four ornaments fly round Kinan; they bonk foes and pop whatever is thrown at him */
+const xOrb = (k) => { const t = frame / 11 + k * 1.571; return { x: P.x + P.w / 2 + Math.cos(t) * 23 - 5, y: P.y + P.h / 2 + Math.sin(t) * 17 - 5, w: 10, h: 10 }; };
+function xOrbTick() {
+  if (!(P.orb > 0)) return;
+  if (--P.orb === 0) { SFX.pop(); return; }
+  const A = L.arena, shut = (s) => s.friendly || s.roll || s.kind === 'wave';
+  for (let k = 0; k < 4; k++) {
+    const o = xOrb(k);
+    for (const f of foes) if (f.alive && !f.hidden && !f.def.tough && overlap(o, f)) killFoe(f, 'JINGLE!');
+    for (const s of shots) if (!s.gone && !shut(s) && overlap(o, s)) { s.gone = true; SFX.pop(); sparks(s.x + 3, s.y + 3, 6, ['#f6c445', '#fff']); }
+    if (A && A.shots) for (const s of A.shots) if (!s.gone && !shut(s) && !s.swoop && overlap(o, s)) { s.gone = true; SFX.pop(); sparks(s.x + 3, s.y + 3, 6, ['#f6c445', '#fff']); }
+  }
+}
+function xOrbDraw() {
+  if (!(P.orb > 0) || P.dead || (P.orb < 120 && frame % 10 < 4)) return;
+  const x = Math.round(P.x + P.w / 2 - camX), y = Math.round(P.y + P.h), R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
+  ctx.globalAlpha = 0.32;   /* (see-through: Kinan stays easy to see inside it) */
+  for (let q = 0; q < 5; q++) { R('#1b5a30', -4 - q * 3, -30 + q * 6, 8 + q * 6, 6); R('#2f9a4a', -3 - q * 3, -30 + q * 6, 6 + q * 6, 4); }
+  ctx.globalAlpha = 1;
+  R('#f6c445', -2, -36, 4, 6); R('#fff3b0', -1, -35, 2, 3);
+  for (let k = 0; k < 4; k++) { const o = xOrb(k), ox = Math.round(o.x - camX) + 5, oy = Math.round(o.y) + 5, c = ['#e8364b', '#f6c445', '#6fc8ff', '#ff6fae'][k]; glowDisc(ox, oy, 9, c, 0.5); ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(ox, oy, 5, 0, 6.284); ctx.fill(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(ox, oy, 4, 0, 6.284); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(ox - 2, oy - 2, 2, 1); ctx.fillStyle = '#c99a1e'; ctx.fillRect(ox - 1, oy - 6, 2, 2); }
+}
+/* who a cast member is when he says his word or two out loud (only when nobody else is talking) */
+const XCAST_SAYS = { mom: 'MOM', dad: 'DAD', shad: 'SHAD', chenoa: 'CHENOA', annie: 'ANNIE', grandma: 'GRANDMA (EDMONTON)', grandpa: 'GRANDPA', king: 'SANTA CLAWS', snowman: 'THE GRUMPY SNOWMAN', moose: 'THE MOOSE', elf: 'A NAUGHTY ELF', humbug: 'THE HUMBUG', wizard: 'THE BLIZZARD WIZARD' };
+function xcastSay(c) {
+  const who = XCAST_SAYS[c.who]; if (!who || Story.cur || Story.q.length || Story.blocked() || VO.busy(VO.now)) return;
+  const clip = lineClip([who, c.o.bark]); if (clip && VO.playFile(clip, null)) { VO.barkOn = clip; VO.barkAt = Date.now(); }
+}
+/* THE NEW FACES: the naughty elves (three of them in one coat), the Humbug, the Blizzard Wizard. cx: the middle, y: the ground */
+function xFace(kind, cx, y, f, st) {
+  st = st || ''; f = f < 0 ? -1 : 1;
+  const R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(cx + (f > 0 ? a : -a - w)), Math.round(y + b), w, h); }, up = st === 'windup', low = st === 'tired' || st === 'dizzy', step = Math.floor(frame / 9) % 2;
+  if (kind === 'xelves') {   /* MR. TALLMAN: definitely one person */
+    const w = low ? Math.round(Math.sin(frame / 5) * 4) : up ? Math.round(Math.sin(frame / 2)) : 0;
+    R('#1b1220', -8, -3 - step, 6, 3 + step); R('#1b1220', 3, -4 + step, 6, 4 - step); R('#2f9a4a', -7, -2 - step, 5, 2); R('#2f9a4a', 4, -3 + step, 5, 2);
+    R('#1b1220', -10 + Math.round(w / 2), -33, 20, 31); R('#a87a48', -9 + Math.round(w / 2), -32, 18, 28); R('#8a5f34', -1 + Math.round(w / 2), -32, 2, 28); R('#c99a62', -9 + Math.round(w / 2), -32, 18, 3); for (const b of [-26, -12]) R('#1b1220', 3 + Math.round(w / 2), b, 2, 2);
+    R('#1b1220', -5 + Math.round(w / 2), -24, 10, 9); R('#f0c090', -4 + Math.round(w / 2), -23, 8, 7); R('#1b1220', -2 + Math.round(w / 2), -21, 1, 2); R('#1b1220', 2 + Math.round(w / 2), -21, 1, 2); if (low) R('#e8364b', -1 + Math.round(w / 2), -18, 3, 1);
+    R('#1b1220', 8 + Math.round(w / 2), up ? -38 : -28, 5, 14); R('#a87a48', 9 + Math.round(w / 2), up ? -37 : -27, 3, 12);
+    R('#1b1220', -6 + w, -43, 12, 12); R('#f0c090', -5 + w, -42, 10, 10); R('#1b1220', -1 + w, -39, 2, 2); R('#1b1220', 3 + w, -39, 2, 2); R('#4a2a18', -2 + w, -36, 8, 2); R('#f0c090', -8 + w, -40, 3, 3);
+    R('#1b1220', -8 + w, -46, 16, 4); R('#4a4a5a', -7 + w, -45, 14, 2); R('#1b1220', -5 + w, -52, 10, 7); R('#4a4a5a', -4 + w, -51, 8, 6); R('#2f9a4a', -4 + w, -47, 8, 2); if (low) { R('#e8364b', -3 + w, -56, 3, 5); R('#f6c445', -4 + w, -58, 3, 3); }
+  } else if (kind === 'xhumbug') {   /* the Humbug: a very tired beetle in a nightcap */
+    const d = low ? 3 : up ? -2 : 0; for (const q of [-10, -2, 6]) R('#1b1220', q + (step ? 1 : 0), -4, 3, 4);
+    ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.ellipse(cx - f * 2, y - 12 + d, 16, 12, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#4f7a34'; ctx.beginPath(); ctx.ellipse(cx - f * 2, y - 12 + d, 15, 11, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#6f9f48'; ctx.beginPath(); ctx.ellipse(cx - f * 4, y - 16 + d, 9, 5, 0, 0, 6.284); ctx.fill();
+    R('#35561f', -3, -23 + d, 1, 21); for (const [a, b] of [[-11, -14], [-7, -8], [2, -18]]) R('#35561f', a, b + d, 3, 3);
+    R('#1b1220', 7, -19 + d, 13, 14); R('#d8c49a', 8, -18 + d, 11, 12); R('#1b1220', 10, -14 + d, 2, low ? 1 : 3); R('#1b1220', 15, -14 + d, 2, low ? 1 : 3); R('#4a3018', 9, -17 + d, 4, 2); R('#4a3018', 14, -17 + d, 4, 2); R('#8a3a3a', 11, -9 + d, 6, 1); R('#a88a5a', 13, -12 + d, 3, 2);
+    R('#e8364b', 6, -7 + d, 13, 4); R('#ffffff', 9, -7 + d, 2, 4); R('#ffffff', 14, -7 + d, 2, 4); R('#1b1220', 6, -24 + d, 14, 6); R('#6a78c8', 7, -23 + d, 12, 5); R('#6a78c8', 3, -27 + d, 9, 5); R('#ffffff', 0, -27 + d, 4, 4); R('#ffffff', 7, -19 + d, 12, 2);
+    if (low && frame % 70 < 46) { ctx.fillStyle = '#fff'; ctx.font = 'bold 8px monospace'; ctx.textAlign = 'center'; ctx.fillText('Z', cx + f * 22, y - 26 - (frame % 70) / 5); }
+  } else {   /* the Blizzard Wizard: a very long beard, a very pointy hat, a staff with a snowflake on it */
+    const d = low ? 4 : 0;
+    R('#1b1220', -10, -28 + d, 20, 28 - d); R('#2f62c8', -9, -27 + d, 18, 26 - d); R('#24509f', -9, -5, 18, 4); R('#e8f4ff', -9, -2, 18, 2); for (const [a, b] of [[-7, -12], [5, -16], [-5, -20], [6, -7]]) R('#bfe4ff', a, b, 2, 2);
+    R('#1b1220', -6, -38 + d, 13, 12); R('#f0c8a8', -5, -37 + d, 11, 8); R('#1b1220', 0, -35 + d, 2, low ? 1 : 2); R('#1b1220', 4, -35 + d, 2, low ? 1 : 2); R('#ffffff', -1, -37 + d, 3, 1); R('#ffffff', 4, -37 + d, 3, 1); R('#e89a8a', 6, -34 + d, 3, 3);
+    R('#ffffff', -5, -31 + d, 12, 9); R('#ffffff', -3, -22 + d, 9, 5); R('#dce8f4', -1, -17 + d, 5, 4);
+    R('#1b1220', -11, -41 + d, 23, 4); R('#2f62c8', -10, -40 + d, 21, 2); R('#e8f4ff', -10, -39 + d, 21, 1); R('#2f62c8', -7, -45 + d, 14, 5); R('#2f62c8', -5, -50 + d, 10, 5); R('#2f62c8', -5, -55 + d, 6, 5); R('#2f62c8', -8, -58 + d, 6, 4); R('#f6c445', -10, -60 + d, 4, 4); R('#f6c445', -7, -43 + d, 14, 2);
+    const sy = up ? -14 : 0; R('#7a4a2a', 12, -36 + sy + d, 3, 36 - sy - d); if (up) glowDisc(Math.round(cx + f * 13), Math.round(y - 42 + sy), 16, 'rgba(150,220,255,.9)', 0.8);
+    R('#bfe9ff', 12, -46 + sy + d, 3, 11); R('#bfe9ff', 8, -42 + sy + d, 11, 3); R('#ffffff', 9, -45 + sy + d, 2, 2); R('#ffffff', 16, -45 + sy + d, 2, 2); R('#ffffff', 9, -38 + sy + d, 2, 2); R('#ffffff', 16, -38 + sy + d, 2, 2); R('#2f62c8', 7, -24 + (up ? -8 : 0) + d, 7, 5);
+  }
+}
+/* what they throw */
+const X_SHOTS = { xbauble: 1, xcoal: 1, xicicle: 1, xsnow: 1, xflake: 1 };
+function xShotDraw(k, s, sx, sy) {
+  const cx = sx + (s.w || 8) / 2, cy = sy + (s.h || 8) / 2, D = (c, r) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.284); ctx.fill(); };
+  if (k === 'xbauble') { D('#1b1220', 5.4); D('#e8364b', 4.4); ctx.fillStyle = '#f6c445'; ctx.fillRect(cx - 1, cy - 7, 3, 3); ctx.fillStyle = '#fff'; ctx.fillRect(cx - 2, cy - 2, 2, 2); }
+  else if (k === 'xcoal') { D('#1b1220', 5.4); D('#4a4454', 4.4); ctx.fillStyle = '#7a7288'; ctx.fillRect(cx - 2, cy - 3, 3, 2); ctx.fillStyle = '#ff8a3d'; ctx.fillRect(cx + 1, cy + 1, 1, 1); }
+  else if (k === 'xicicle') { ctx.fillStyle = '#2f6aa8'; ctx.beginPath(); ctx.moveTo(cx - 5, cy - 7); ctx.lineTo(cx + 5, cy - 7); ctx.lineTo(cx, cy + 8); ctx.fill(); ctx.fillStyle = '#cfeeff'; ctx.beginPath(); ctx.moveTo(cx - 3, cy - 6); ctx.lineTo(cx + 3, cy - 6); ctx.lineTo(cx, cy + 5); ctx.fill(); }
+  else if (k === 'xsnow') { const r = (s.w || 14) / 2; D('#6f94bd', r); D('#f4f8fc', r - 1); ctx.fillStyle = '#c9dcf0'; const a = s.spin / 9 * (s.vx < 0 ? -1 : 1); ctx.fillRect(cx + Math.cos(a) * r * 0.5 - 1, cy + Math.sin(a) * r * 0.5 - 1, 3, 2); ctx.fillRect(cx - Math.cos(a) * r * 0.5 - 1, cy - Math.sin(a) * r * 0.5 - 1, 2, 2); }
+  else { ctx.save(); ctx.translate(cx, cy); ctx.rotate(s.spin / 10); for (const [c, w, l] of [['#2f6aa8', 3, 13], ['#e8f8ff', 1, 11]]) { ctx.fillStyle = c; for (let q = 0; q < 3; q++) { ctx.fillRect(-w / 2, -l / 2, w, l); ctx.rotate(1.0472); } } ctx.restore(); }
+}
 function xcastTick() {
   const list = xcastOf();
   if (!list || P.dead) return;
+  xOrbTick();
   for (const c of list) {
     c.t++; if (c.cd > 0) c.cd--; if (c.hop > 0) c.hop--;
     if (c.gone) continue;
@@ -23178,7 +23327,7 @@ function xcastTick() {
     }
     if (c.cd === 0 && c.o.bark) {
       c.cd = 420; c.hop = 26;
-      popIn(c.x + c.dx - c.o.bark.length * 2.6, c.y - (pet ? 20 : 30), c.o.bark, 80, pet ? '#ffd27a' : '#fff');
+      popIn(c.x + c.dx - c.o.bark.length * 2.6, c.y - (pet ? 20 : 30), c.o.bark, 80, pet ? '#ffd27a' : '#fff'); xcastSay(c);
       if (pet) { if (petDef(c.who).kind === 'dog') SFX.woof(); else SFX.meow(); }
       if (c.who === 'dog1') for (const f of foes) if (f.alive && !f.def.tough && Math.abs(f.x - c.x) < 150) { f.stun = Math.max(f.stun || 0, 90); popIn(f.x - 8, f.y - 10, 'WOOF! STUNNED', 40, '#7be3a3'); }   /* Chikastino's own trick */
     }
@@ -23200,6 +23349,12 @@ function xcastDraw(c, x, y) {
     R('#f6e8a0', 39, -17, 4, 5); R('#c9c9cf', -42, -8, 86, 3); R('#ffffff', 1, -33, 28, 3); R('#ffffff', -41, -22, 40, 2);
     for (const w of [-28, 26]) { ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(x + w, y - 5, 7, 0, 6.284); ctx.fill(); ctx.fillStyle = '#c9c9cf'; ctx.beginPath(); ctx.arc(x + w, y - 5, 3, 0, 6.284); ctx.fill(); }
     return;
+  }
+  if (c.who === 'elf') { const im = s2FoeImg('elf'), h = c.hop > 0 ? Math.round(Math.sin(c.hop / 26 * 3.14) * 7) : 0; ctx.save(); ctx.translate(x, 0); if (c.face < 0) ctx.scale(-1, 1); ctx.drawImage(im, -9, y - 18 - h, 18, 18); ctx.restore(); return; }
+  if (c.who === 'humbug' || c.who === 'wizard') { xFace(c.who === 'humbug' ? 'xhumbug' : 'xwizard', x, y - (c.hop > 0 ? Math.round(Math.sin(c.hop / 26 * 3.14) * 6) : 0), c.face, ''); return; }
+  if (c.who === 'statue') {   /* the winning sculpture: an ice dog as big as a house, with a ribbon */
+    glowDisc(x, y - 30, 44, 'rgba(150,220,255,.6)', 0.6); R('#ffffff', -30, -6, 60, 6); R('#6fa8d8', -22, -34, 40, 20); R('#6fa8d8', -20, -16, 8, 11); R('#6fa8d8', 8, -16, 8, 11); R('#6fa8d8', 10, -54, 22, 22); R('#6fa8d8', 30, -44, 8, 9); R('#6fa8d8', 8, -52, 5, 16); R('#6fa8d8', -28, -44, 7, 16);
+    R('#cfeeff', -20, -33, 36, 8); R('#cfeeff', 12, -53, 18, 8); R('#cfeeff', -26, -43, 3, 10); R('#2f6aa8', 24, -46, 3, 3); R('#2f6aa8', 35, -44, 4, 3); if (frame % 50 < 12) R('#ffffff', 14 - frame % 3 * 12, -40, 3, 3); R('#f6c445', -4, -28, 12, 12); R('#e8364b', -2, -17, 3, 8); R('#e8364b', 4, -17, 3, 8); R('#1b1220', 1, -26, 2, 8); return;
   }
   if (c.who === 'clock') {   /* a tall grandfather clock: 11:59, or ticking again */
     const run = !!c.o.runs, sw = run ? Math.sin(frame / 14) * 4 : 0;
@@ -23289,6 +23444,7 @@ function xNose(x, top, face) {
 function drawXcast() {
   const list = xcastOf();
   if (!list) return;
+  xOrbDraw();
   for (const c of list) {
     if (c.gone || c.o.act === 'slam' || c.o.act === 'vac') continue;
     if (PET_SPRITES[c.who] && !c.o.act && hasPet(c.who)) continue;   /* this one is already walking beside Kinan */
@@ -23297,7 +23453,7 @@ function drawXcast() {
   }
 }
 /* the Christmas toque Kinan gets at the end (progress.hat 'toque', and World 2's 'antlers'): it pulls nearby candles in, in every level */
-function toquePull() { if ((progress.hat === 'toque' || progress.hat === 'antlers' || progress.hat === 'topper') && !P.dead) for (const v of candles) if (!v.got && !(v.vader > 0) && Math.abs(v.x - P.x) < 56 && Math.abs(v.y - P.y) < 56) v.vader = 40; }
+function toquePull() { if ((progress.hat === 'toque' || progress.hat === 'antlers' || progress.hat === 'topper' || progress.hat === 'wizard') && !P.dead) for (const v of candles) if (!v.got && !(v.vader > 0) && Math.abs(v.x - P.x) < 56 && Math.abs(v.y - P.y) < 56) v.vader = 40; }
 
 /* the Christmas boss fights: the real bosses with new lines, a notch gentler than on the main road */
 Object.assign(ARENA_LINES, {
@@ -23322,7 +23478,7 @@ Object.assign(ARENA_LINES, {
   t_x_king_k2: ['KINAN', '...That is actually really nice.', 2.6, true],
   t_x_king_d2: ['SANTA CLAWS', 'I SAW your thief! Big. Round. No feet. It went north, to the toy workshop!', 4.8, true],
   t_x_king_dd: ['DAD', "Big, round and no feet? Well, that clears me. I've got feet.", 4.2, true],
-  t_x_mom_01: ['MOM', 'Kinan. It is MIDNIGHT. Why are you out of bed?', 3.4, true],
+  t_x_mom_01: ['MOM', 'Mister. It is MIDNIGHT. Why are you out of bed?', 3.4, true],
   t_x_mom_k1: ['KINAN', "I'm solving a CRIME, Mom!", 2.6, true],
   t_x_mom_02: ['MOM', 'The only crime here is bare feet on a cold floor. SOCKS. ON.', 4, true],
   t_x_mom_t: ['MOM', 'Here is the left one! And HERE is the right one!', 3.2, true],
@@ -23331,10 +23487,38 @@ Object.assign(ARENA_LINES, {
   t_x_mom_p3: ['MOM', 'And for the LAST time. Where. Is. Your. TOQUE?!', 3.8, true],
   t_x_mom_d1: ['MOM', "Whew. What time is it? ...12:01. Well, look at that. It's Christmas.", 4.8, true],
   t_x_mom_d2: ['MOM', 'You got every present back, for everybody. Come here, detective. I am so proud of you.', 5.6, true],
+  t_x_elf_01: ['MR. TALLMAN', 'Good day! I am a tall man. One man. With a normal amount of legs.', 4.6, true],
+  t_x_elf_k1: ['KINAN', 'You are three elves in a trench coat.', 2.8, true],
+  t_x_elf_02: ['MR. TALLMAN', 'NO! ...Shh, stop giggling, middle! ...I am MR. TALLMAN, and I pay TAXES!', 5, true],
+  t_x_elf_t: ['MR. TALLMAN', 'Have an ornament, fellow adult!', 2.6, true],
+  t_x_elf_p2: ['MR. TALLMAN', 'Left foot! No, your OTHER left foot! Call for backup!', 3.8, true],
+  t_x_elf_d1: ['MR. TALLMAN', 'Okay, okay! We are elves! I told you we needed a fourth guy!', 4.2, true],
+  t_x_elf_k2: ['KINAN', 'Who told you to do all this?', 2.4, true],
+  t_x_elf_d2: ['MR. TALLMAN', 'The Humbug! He lives in the burrow. He pays in MARSHMALLOWS! We are only little!', 5, true],
+  t_x_hum_01: ['THE HUMBUG', 'BAH! Jingle, jingle, jingle! It has been JINGLING since NOVEMBER!', 4.6, true],
+  t_x_hum_k1: ['KINAN', 'Wait. You are an actual BUG?', 2.6, true],
+  t_x_hum_02: ['THE HUMBUG', 'I am a beetle! We sleep ALL WINTER! Do YOU know what a jingle bell sounds like to a beetle?!', 5.6, true],
+  t_x_hum_c: ['THE HUMBUG', 'GET! OFF! MY! LAWN!', 2.4, true],
+  t_x_hum_t: ['THE HUMBUG', 'Coal for you! And coal for YOU!', 2.6, true],
+  t_x_hum_p2: ['THE HUMBUG', 'I have been awake for SIXTY DAYS! Everything is loud! SNOW is loud!', 4.6, true],
+  t_x_hum_d1: ['THE HUMBUG', '...I am so tired. The wizard said if I helped him freeze the bells, it would be quiet.', 5.4, true],
+  t_x_hum_m1: ['MOM', 'Oh, you poor thing. Here. Earplugs, and a warm blanket. I always carry two.', 4.8, true],
+  t_x_hum_d2: ['THE HUMBUG', 'For ME? That is the nicest thing anybody ever... zzz.', 4, true],
+  t_x_hum_k2: ['KINAN', 'Shhh. Everybody tiptoe. ...What wizard?', 3, true],
+  t_x_wiz_01: ['THE BLIZZARD WIZARD', 'WHO DARES? I am the BLIZZARD WIZARD! I froze your festival, and I will freeze your... your EARS!', 6, true],
+  t_x_wiz_k1: ['KINAN', 'My mom has been saying that about my ears all week.', 3.4, true],
+  t_x_wiz_02: ['THE BLIZZARD WIZARD', 'If I cannot win, then NOBODY gets a festival! BEHOLD! WEATHER!', 4.6, true],
+  t_x_wiz_b: ['THE BLIZZARD WIZARD', 'Feel the WIND! I have been saving it since OCTOBER!', 3.6, true],
+  t_x_wiz_p2: ['THE BLIZZARD WIZARD', 'FORTY YEARS! Forty beautiful sculptures! And always SECOND PLACE!', 4.8, true],
+  t_x_wiz_p3: ['THE BLIZZARD WIZARD', 'My swan had FEATHERS! Every single one! Do you know how hard FEATHERS are?!', 5, true],
+  t_x_wiz_s1: ['SHAD', 'I built you some platforms, bud! Get up out of the wind!', 3.6, true],
+  t_x_wiz_d1: ['THE BLIZZARD WIZARD', 'Enough... I am sorry, kid. I did not want to be mean. I only wanted somebody to like my swan.', 6, true],
+  t_x_wiz_k2: ['KINAN', 'I saw your palace. It is the coolest thing I have EVER seen. And I saw a lot of things this week.', 5.4, true],
+  t_x_wiz_d2: ['THE BLIZZARD WIZARD', '...You really think so?', 2.6, true],
   t_x_che_01: ['CHENOA', 'Little bro! Okay. This looks bad. But I did NOT touch those clocks!', 4, true],
   t_x_che_k1: ['KINAN', 'Then what is that behind your back?', 2.6, true],
   t_x_che_02: ['CHENOA', "The LAST COOKIE of the year! And if you want it, you'll have to get past ME!", 4.4, true],
-  t_x_che_p2: ['CHENOA', 'Okay, you got fast. Shad built you platforms?! SHAD! Whose side are you on?', 4.2, true],
+  t_x_che_p2: ['CHENOA', 'Okay, you got fast. Somebody built you PLATFORMS?! Hey! Whose side are you on?', 4.2, true],
   t_x_che_p3: ['CHENOA', 'Last rush of the year! ORDER UP!', 2.8, true],
   t_x_che_d1: ['CHENOA', 'Ha! You win, little bro. We split it. Half and half.', 3.8, true],
   t_x_che_k2: ['KINAN', 'Your half is WAY bigger.', 2.4, true],
@@ -23345,7 +23529,7 @@ Object.assign(ARENA_LINES, {
   t_x_for_p3: ['THE FOREMAN', 'Safety first! Safety SECOND! Safety THIRD!', 3.2, true],
   t_x_for_d1: ['THE FOREMAN', 'Phew. Good footwork, kid. I saw somebody go up the big clock tower. With TOOLS. Good tools!', 5.6, true],
   t_x_for_d2: ['SHAD', 'Ha ha! Weird! Who could THAT be? Anyway, bud! Let us go look somewhere else!', 4.8, true],
-  t_x_for_k2: ['KINAN', '...Shad? Why are you sweating? It is minus thirty.', 3.4, true],
+  t_x_for_k2: ['KINAN', '...Big bro? Why are you sweating? It is minus thirty.', 3.4, true],
   t_x_rex_01: ['ROBO-REX', 'RAWR! NO MIDNIGHT! NO NAP! REX HAS BEEN AWAKE SO LONG!', 4.2, true],
   t_x_rex_k1: ['KINAN', 'His bedtime is midnight! And it never CAME!', 3, true],
   t_x_rex_s1: ['SHAD', "He's overtired, bud. That's all. Jump his stomps, stay away from the tail, and fix a wire when he cools down!", 5.8, true],
@@ -23394,6 +23578,44 @@ Object.assign(ARENA_KINDS, {
     lines: { intro: ['t_x_king_01', 't_x_king_k1', 't_x_king_02', 't_x_king_s1'], retry: ['t_x_king_01'], phase: [null, 't_x_king_p2', 't_x_king_p3'],
       first: { grab: 't_x_king_g', toss: 't_x_king_t', roll: 't_x_king_r', charge: 't_x_king_c' }, defeat: ['t_x_king_d1', 't_x_king_k2', 't_x_king_d2', 't_x_king_dd'] },
     phases: ARENA_KINDS['raccoon-king'].phases.map((p, k) => Object.assign({}, p, { windup: [56, 48, 42][k], rest: [42, 34, 28][k], tired: [180, 160, 140][k] }))
+  }),
+  'xmas-elves': Object.assign({}, ARENA_KINDS.barker, {
+    base: 'barker', name: 'MR. TALLMAN (A NORMAL ADULT)', who: 'MR. TALLMAN', w: 20, h: 40, scale: 1, sprite: null, draw: 'xface', xface: 'xelves',
+    shot: 'xbauble', rainShot: 'xbauble', roller: 'xsnow', minion: 'elf', bonk: 'WOBBLE!', hugWord: 'OKAY, OKAY!',
+    hint: 'Dodge the bouncing ornaments. When the coat starts to WOBBLE, <b>STOMP!</b>',
+    smarter: ['They FAKE a throw now and aim where you are GOING. Ornaments fall on the shadows, and two more elves run in!'],
+    friend: '🧝 <b>THREE VERY SORRY ELVES!</b> They hand back the marshmallows. Most of them.',
+    lines: { intro: ['t_x_elf_01', 't_x_elf_k1', 't_x_elf_02'], retry: ['t_x_elf_01'], phase: [null, 't_x_elf_p2'], first: { toss: 't_x_elf_t' }, defeat: ['t_x_elf_d1', 't_x_elf_k2', 't_x_elf_d2'] },
+    phases: [
+      { walk: 0.55, windup: 64, rest: 60, tired: 175, pattern: ['toss', 'roll'], n: 2, speed: 1.1, bounce: true },
+      { walk: 0.8, windup: 52, rest: 50, tired: 145, pattern: ['rain', 'toss', 'roll'], n: 3, throwN: 2, speed: 1.25, bounce: true, feint: true, minions: 2 }
+    ]
+  }),
+  'xmas-humbug': Object.assign({}, ARENA_KINDS.moose, {
+    base: 'moose', name: 'THE HUMBUG', who: 'THE HUMBUG', w: 30, h: 24, draw: 'xface', xface: 'xhumbug',
+    shot: 'xcoal', rainShot: 'xcoal', roller: 'xcoal', wave: 'shock', minion: 'coal', pat: 'STOMP', bonk: 'BAH!', hugWord: 'GOOD NIGHT!',
+    soon: 'NOT YET! WAIT TILL HE NODS OFF',
+    hint: 'Jump his charge, jump his shockwaves, dodge the coal. When he nods off, <b>STOMP</b> to wake him up!',
+    smarter: ['He FAKES a charge now, and coal falls on the shadows. Two lumps of coal hop in!'],
+    friend: '🪲 <b>THE HUMBUG IS FAST ASLEEP!</b> Earplugs in, blanket on. Tiptoe, everybody.',
+    lines: { intro: ['t_x_hum_01', 't_x_hum_k1', 't_x_hum_02'], retry: ['t_x_hum_01'], phase: [null, 't_x_hum_p2'], first: { charge: 't_x_hum_c', toss: 't_x_hum_t' }, defeat: ['t_x_hum_d1', 't_x_hum_m1', 't_x_hum_d2', 't_x_hum_k2'] },
+    phases: [
+      { walk: 0.5, windup: 66, rest: 62, tired: 180, pattern: ['toss', 'charge', 'wave'], n: 1, speed: 1.1 },
+      { walk: 0.75, windup: 54, rest: 50, tired: 150, pattern: ['rain', 'charge', 'wave', 'toss'], n: 3, throwN: 2, speed: 1.25, feint: true, minions: 2 }
+    ]
+  }),
+  'xmas-wizard': Object.assign({}, ARENA_KINDS.foreman, {
+    base: 'foreman', name: 'THE BLIZZARD WIZARD', who: 'THE BLIZZARD WIZARD', w: 20, h: 40, scale: 1, sprite: null, draw: 'xface', xface: 'xwizard',
+    shot: 'xflake', rainShot: 'xicicle', roller: 'xsnow', wave: 'shock', minion: 'snowball', hugWord: 'I AM SORRY!', platforms: [[3, 3, 3], [18, 3, 3]],
+    hint: 'Icicles fall on the shadows, and giant snowballs roll. When his magic runs out, <b>STOMP!</b>',
+    smarter: ['Now he blows a BLIZZARD that pushes you back, and he FAKES. Your big brother built you two platforms!', 'He aims where you are GOING, and his staff sends shockwaves both ways. Keep moving!'],
+    friend: '🧙 <b>THE BLIZZARD WIZARD PUTS DOWN HIS STAFF!</b> The ice begins to melt.',
+    lines: { intro: ['t_x_wiz_01', 't_x_wiz_k1', 't_x_wiz_02'], retry: ['t_x_wiz_01'], phase: [null, 't_x_wiz_p2', 't_x_wiz_p3'], phaseMore: [null, 't_x_wiz_s1'], first: { blow: 't_x_wiz_b' }, defeat: ['t_x_wiz_d1', 't_x_wiz_k2', 't_x_wiz_d2'] },
+    phases: [
+      { walk: 0.55, windup: 64, rest: 60, tired: 175, pattern: ['rain', 'roll', 'toss'], n: 3, throwN: 1, speed: 1.1 },
+      { walk: 0.8, windup: 52, rest: 50, tired: 150, pattern: ['blow', 'rain', 'toss'], n: 3, throwN: 2, speed: 1.25, feint: true, platforms: true, minions: 2 },
+      { walk: 1, windup: 46, rest: 42, tired: 130, pattern: ['wave', 'rain', 'blow', 'toss'], n: 4, throwN: 2, speed: 1.35, feint: true, predict: true }
+    ]
   }),
   'xmas-chenoa': Object.assign({}, ARENA_KINDS.chenoa, {
     base: 'chenoa', name: "CHENOA'S LAST COOKIE", xhat: true,
@@ -23464,6 +23686,24 @@ Object.assign(S2BG_LAYERS, {
     for (let q = 0; q < 14; q++) { ctx.fillStyle = ['#e8364b', '#f6c445', '#44c55a', '#6fc8ff'][(q + Math.floor(frame / 22)) % 4]; ctx.fillRect(x - 3 + q * 8, y + 22 + (q % 2), 2, 3); }
   }); },
   /* inside Shad's house, very late: striped wallpaper, snow at the window, the pets' portraits, garlands */
+  /* the festival: striped tents, a big wheel all lit up, lights on every string */
+  xfest(o, p1, p2) { s2bgRep(p1, 300, (x) => { const cx = x + 190, cy = 88, a0 = frame / 260; ctx.strokeStyle = '#c9d4f0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 48, 0, 6.284); ctx.stroke(); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - 26, 164); ctx.moveTo(cx, cy); ctx.lineTo(cx + 26, 164); ctx.stroke();
+      for (let q = 0; q < 10; q++) { const a = a0 + q * 0.6283, gx = Math.round(cx + Math.cos(a) * 48), gy = Math.round(cy + Math.sin(a) * 48); ctx.strokeStyle = 'rgba(201,212,240,.5)'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(gx, gy); ctx.stroke(); ctx.fillStyle = ['#e8364b', '#f6c445', '#44c55a', '#6fc8ff', '#ff6fae'][q % 5]; ctx.fillRect(gx - 5, gy, 10, 8); ctx.fillStyle = '#fff3b0'; ctx.fillRect(gx - 3, gy + 2, 6, 3); } });
+    s2bgRep(p2, 92, (x, k) => { const c = ['#c2323e', '#2f7a4a', '#3a5ab0', '#8a4aa8'][s2bgH(k, 4)]; ctx.fillStyle = '#4a3424'; ctx.fillRect(x + 8, 128, 60, 44); ctx.fillStyle = '#ffdf9a'; ctx.fillRect(x + 14, 132, 48, 18); ctx.fillStyle = '#7a5434'; ctx.fillRect(x + 6, 150, 64, 5); for (let q = 0; q < 8; q++) { ctx.fillStyle = q % 2 ? '#f8f4ec' : c; ctx.beginPath(); ctx.moveTo(x + 38, 100); ctx.lineTo(x + 2 + q * 9, 128); ctx.lineTo(x + 11 + q * 9, 128); ctx.fill(); ctx.fillRect(x + 2 + q * 9, 128, 9, 4); } ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 35, 98, 6, 3);
+      for (let q = 0; q < 3; q++) { ctx.fillStyle = ['#e8364b', '#c98a5a', '#f8f4ec'][(q + k + 30) % 3]; ctx.fillRect(x + 20 + q * 14, 143, 6, 7); }
+      for (let q = 0; q < 12; q++) { ctx.fillStyle = ['#e8364b', '#f6c445', '#44c55a', '#6fc8ff'][(q + Math.floor(frame / 20)) % 4]; ctx.fillRect(x + q * 8, 70 + Math.round(Math.sin(q / 11 * 3.14) * 12), 3, 4); } }); },
+  /* inside a palace carved out of ice */
+  xice(o, p1, p2) { s2bgRep(p1, 120, (x) => { ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(x + 20, 34, 60, 142); ctx.beginPath(); ctx.arc(x + 50, 36, 30, Math.PI, 0); ctx.fill(); ctx.fillStyle = 'rgba(20,60,120,.28)'; ctx.fillRect(x + 28, 44, 44, 132); ctx.beginPath(); ctx.arc(x + 50, 46, 22, Math.PI, 0); ctx.fill(); });
+    s2bgRep(p2, 150, (x, k) => { ctx.fillStyle = '#7ab8e0'; ctx.fillRect(x, 14, 18, 162); ctx.fillStyle = '#d8f2ff'; ctx.fillRect(x + 3, 14, 4, 162); ctx.fillStyle = '#a8dcf4'; ctx.fillRect(x - 5, 14, 28, 7); ctx.fillRect(x - 4, 166, 26, 8); for (let q = 0; q < 6; q++) { const l = 8 + s2bgH(k * 7 + q, 5) * 4; ctx.fillStyle = '#d8f2ff'; ctx.beginPath(); ctx.moveTo(x + 26 + q * 20, 0); ctx.lineTo(x + 36 + q * 20, 0); ctx.lineTo(x + 31 + q * 20, l + 8); ctx.fill(); }
+      const m = s2bgH(k, 3); ctx.fillStyle = '#5a98c8'; ctx.fillRect(x + 62, 146, 44, 28); ctx.fillStyle = '#e8364b'; ctx.fillRect(x + 80, 152, 8, 8); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 83, 154, 2, 4); ctx.fillStyle = '#c4ecff';
+      if (m === 0) { ctx.beginPath(); ctx.ellipse(x + 84, 136, 18, 9, 0, 0, 6.284); ctx.fill(); ctx.fillRect(x + 94, 112, 5, 22); ctx.fillRect(x + 94, 110, 12, 6); ctx.fillStyle = '#f6c445'; ctx.fillRect(x + 106, 112, 4, 3); } else if (m === 1) { ctx.fillRect(x + 68, 122, 32, 24); for (const q of [66, 80, 94]) ctx.fillRect(x + q, 112, 8, 34); ctx.fillStyle = '#5a98c8'; ctx.fillRect(x + 81, 134, 7, 12); } else { ctx.fillRect(x + 68, 126, 26, 12); ctx.fillRect(x + 70, 136, 5, 10); ctx.fillRect(x + 87, 136, 5, 10); ctx.fillRect(x + 88, 114, 14, 14); ctx.fillRect(x + 62, 118, 5, 12); }
+      if ((frame + k * 40) % 130 < 12) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 84, 118, 1, 7); ctx.fillRect(x + 81, 121, 7, 1); } }); },
+  /* the Humbug's home: roots, tiny shelves, a sign, one very small bed */
+  xburrow(o, p1, p2) { s2bgRep(p1, 70, (x, k) => { ctx.fillStyle = '#3a2418'; ctx.beginPath(); ctx.ellipse(x + 35, 176, 46, 60 + s2bgH(k, 4) * 8, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#6a4a2a'; for (let q = 0; q < 3; q++) ctx.fillRect(x + 8 + q * 22, 0, 3, 14 + s2bgH(k * 3 + q, 5) * 7); });
+    s2bgRep(p2, 190, (x, k) => { glowDisc(x + 96, 92, 52, 'rgba(255,190,100,.4)', 0.7); ctx.fillStyle = '#1b1220'; ctx.fillRect(x + 95, 60, 2, 20); ctx.fillStyle = '#f6c445'; ctx.fillRect(x + 91, 80, 10, 9); ctx.fillStyle = '#fff3b0'; ctx.fillRect(x + 94, 82, 4, 5); ctx.fillStyle = '#7a5434'; ctx.fillRect(x + 10, 112, 60, 4); ctx.fillRect(x + 10, 90, 60, 4); for (let q = 0; q < 5; q++) { ctx.fillStyle = ['#f4f8fc', '#c98a5a', '#a8c4e0', '#e8364b', '#6a9a48'][(q + k + 40) % 5]; ctx.fillRect(x + 14 + q * 11, 102, 7, 10); ctx.fillRect(x + 14 + q * 11, 81, 7, 9); }
+      ctx.fillStyle = '#5a3a24'; ctx.fillRect(x + 118, 146, 52, 8); ctx.fillRect(x + 116, 134, 5, 30); ctx.fillRect(x + 168, 142, 5, 22); ctx.fillStyle = '#6a78c8'; ctx.fillRect(x + 132, 140, 36, 8); ctx.fillStyle = '#f4f8fc'; ctx.fillRect(x + 121, 139, 11, 7); ctx.fillStyle = '#c9a26a'; ctx.fillRect(x + 122, 100, 46, 18); ctx.fillStyle = '#4a2c1a'; ctx.font = 'bold 6px monospace'; ctx.textAlign = 'center'; ctx.fillText('NO', x + 145, 108); ctx.fillText('JINGLING', x + 145, 115); }); },
+  /* the wizard's tower, one window lit */
+  xtower(o, p1) { s2bgRep(p1 * 0.6, 420, (x) => { const c = x + 250; ctx.fillStyle = '#26407a'; ctx.fillRect(c, 62, 26, 90); ctx.fillStyle = '#3a5aa0'; ctx.fillRect(c - 4, 58, 34, 7); ctx.beginPath(); ctx.moveTo(c - 6, 58); ctx.lineTo(c + 13, 18); ctx.lineTo(c + 32, 58); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(c + 6, 33); ctx.lineTo(c + 13, 18); ctx.lineTo(c + 20, 33); ctx.fill(); glowDisc(c + 13, 80, 20, 'rgba(255,215,120,.6)', 0.7); ctx.fillStyle = '#ffdf8a'; ctx.fillRect(c + 9, 74, 8, 12); }); },
   /* a wall of clocks, every one of them at 11:59 */
   xclocks(o, p1, p2) { s2bgRep(p2, 22, (x) => { ctx.fillStyle = 'rgba(255,255,255,.03)'; ctx.fillRect(x, 0, 11, 176); }); ctx.fillStyle = '#7a4a2a'; for (const y of [82, 136]) ctx.fillRect(0, y, W, 4);
     s2bgRep(p2, 132, (x, k) => { for (let q = 0; q < 7; q++) { const cx = x + 12 + (q % 4) * 33, cy = q < 4 ? 58 + s2bgH(k * 7 + q, 3) * 4 : 114, r = 8 + s2bgH(k * 3 + q, 3) * 2; ctx.fillStyle = ['#8a5a34', '#a8323e', '#35604a', '#3a5a88'][(q + s2bgH(k, 4)) % 4]; ctx.beginPath(); ctx.arc(cx, cy, r + 3, 0, 6.284); ctx.fill(); if (q % 3 === 0) ctx.fillRect(cx - 5, cy + r, 10, 10); ctx.fillStyle = '#efe8d4'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.284); ctx.fill(); ctx.fillStyle = '#1b1220'; ctx.fillRect(cx - 1, cy - r + 2, 1, r - 2); ctx.fillRect(cx, cy - r + 4, 1, r - 4); } ctx.fillStyle = '#ffe0a0'; ctx.fillRect(x + 118, 20, 8, 5); ctx.fillStyle = '#2a1a14'; ctx.fillRect(x + 121, 0, 2, 20); glowDisc(x + 122, 26, 34, 'rgba(255,210,130,.35)', 0.6); }); },
@@ -23518,9 +23758,9 @@ Object.assign(S2BG_LAYERS, {
 /* ---- KINAN'S PRESENT (the end of xmas-6, and any time after from the Christmas screen): shake it, open it, and see ---- */
 const XPRESENT = [
   { who: 'SHAD', say: "There it is, bud. The very last present. It's got your name on it. ...Why is it purring?", btn: '🎁 Shake it' },
-  { who: 'MOM', say: 'Kinan! Do NOT shake it! It could be breakable!', btn: '🎁 Shake it one more time', fx: 'shake' },
+  { who: 'MOM', say: 'Mister! Do NOT shake it! It could be breakable!', btn: '🎁 Shake it one more time', fx: 'shake' },
   { who: 'DAD', say: "Mrrrow? Well, it's either a cat, bud... or one very angry sweater.", btn: '🎀 Pull the ribbon!', fx: 'meow' },
-  { who: 'KINAN', say: 'VADER?! You were asleep in my present this WHOLE time?!', btn: '🐈‍⬛ Look under the cat', fx: 'open' },
+  { who: 'KINAN', say: 'The CAT?! You were asleep in my present this WHOLE time?!', btn: '🐈‍⬛ Look under the cat', fx: 'open' },
   { who: 'MOM', say: "It's a TOQUE! Now you have no excuse, mister. Not one.", btn: '🎅 Put it on', fx: 'toque' },
   { who: 'KINAN', say: '...Okay. I love it. Nobody tell Mom I said that.', btn: '💌 Read the card', fx: 'wear' },
   { who: 'SHAD', card: true, btn: '🎄 Merry Christmas!', fx: 'card' },
@@ -23529,32 +23769,44 @@ const XPRESENT = [
 /* the end of Christmas World 2: there is a second box, from S. C. */
 const XPRESENT2 = [
   { who: 'SHAD', say: "Hey bud, there's ANOTHER box under the tree. Snow all over it. And hoofprints.", btn: '🎁 Shake it' },
-  { who: 'MOM', say: 'Kinan! What did I say about shaking?!', btn: '🎁 Shake it anyway', fx: 'shake' },
+  { who: 'MOM', say: 'Mister! What did I say about shaking?!', btn: '🎁 Shake it anyway', fx: 'shake' },
   { who: 'DAD', say: "It meowed. Bud, I think I know how this one ends.", btn: '🎀 Pull the ribbon!', fx: 'meow' },
-  { who: 'KINAN', say: 'VADER! AGAIN?! How do you keep getting IN there?!', btn: '🐈‍⬛ Look under the cat', fx: 'open' },
+  { who: 'KINAN', say: 'The CAT! AGAIN?! How do you keep getting IN there?!', btn: '🐈‍⬛ Look under the cat', fx: 'open' },
   { who: 'CHENOA', say: 'Real reindeer antlers! With bells! Little bro, you are never sneaking up on anyone again.', btn: '🦌 Put them on', fx: 'hat' },
   { who: 'MOM', say: 'Very handsome. The toque goes on OVER them, right?', btn: '💌 Read the note', fx: 'wear' },
-  { who: 'KINAN', card: 'Dear Kinan,<br>Thank you for finding my beeper. I would still be going around in circles over Edmonton.<br>The moose says hi. He says he is a reindeer.<br><b>Yours, S. C.</b>', voice: 'Thank you for finding my beeper. The moose says hi. Yours, S. C.', btn: '🎄 Merry Christmas!', fx: 'card' }
+  { who: 'KINAN', card: 'Dear Kinan,<br>Thank you for finding my beeper. I would still be going around in circles over the city.<br>The moose says hi. He says he is a reindeer.<br><b>Yours, S. C.</b>', voice: 'Thank you for finding my beeper. The moose says hi. Yours, S. C.', btn: '🎄 Merry Christmas!', fx: 'card' }
 ];
-/* the end of Christmas World 3: this time it is NOT the cat */
+/* the end of Christmas World 3: a chilly box, from a wizard */
+const XPRESENTF = [
+  { who: 'SHAD', say: 'A box from the wizard, bud! It is so cold my mitten is stuck to it.', btn: '🎁 Shake it' },
+  { who: 'MOM', say: 'I am not even going to say it anymore.', btn: '🎁 Shake it (Mom gave up!)', fx: 'shake' },
+  { who: 'DAD', say: "It's giggling, bud. Presents don't giggle. ...Do they?", btn: '🎀 Pull the ribbon!', fx: 'giggle' },
+  { who: 'KINAN', say: 'An ELF?! At least it is not the cat this time.', btn: '🧝 Look under the elf', fx: 'open' },
+  { who: 'CHENOA', say: "The wizard's very own hat! Little bro, do NOT turn me into a frog.", btn: '🧙 Put it on', fx: 'hat' },
+  { who: 'MOM', say: 'That is a hat, but it is not a TOQUE. Your ears are still out, mister.', btn: '💌 Read the note', fx: 'wear' },
+  { who: 'KINAN', card: 'Dear Kinan,<br>I came second forty times. Then I came first, with friends, and it was a hundred times better.<br>Please say hello to your grandma. She is terrifying.<br><b>Yours, the Blizzard Wizard</b>', voice: 'I came second forty times. Then I came first, with friends, and it was a hundred times better.', btn: '🎄 Merry Christmas!', fx: 'card' }
+];
+/* the end of Christmas World 4: this time it is NOT the cat */
 const XPRESENT3 = [
-  { who: 'ANNIE', say: 'One last box, Kinan! From everybody. I scanned it. It is NOT Vader. Vader is right there.', btn: '🎁 Shake it' },
+  { who: 'ANNIE', say: 'One last box, detective! From everybody. I scanned it. It is NOT the cat. The cat is right there.', btn: '🎁 Shake it' },
   { who: 'MOM', say: 'Oh, go ahead and shake it. It is a holiday.', btn: '🎁 Shake it (allowed!)', fx: 'shake' },
   { who: 'DAD', say: "It's barking, bud. I'd say this present is a little... RUFF.", btn: '🎀 Pull the ribbon!', fx: 'bark' },
-  { who: 'KINAN', say: 'CHIKASTINO?! You too?! Who keeps putting PETS in my PRESENTS?!', btn: '🐕 Look under the dog', fx: 'open' },
+  { who: 'KINAN', say: 'The DOG?! You too?! Who keeps putting PETS in my PRESENTS?!', btn: '🐕 Look under the dog', fx: 'open' },
   { who: 'SHAD', say: 'A top hat for midnight. Every big detective needs one, bud.', btn: '🎩 Put it on', fx: 'hat' },
-  { who: 'MOM', say: 'Kinan... where is your TOQUE?', btn: '💌 Read the card', fx: 'wear' },
-  { who: 'KINAN', card: 'Dear Kinan,<br>Three cases, three solved. The clocks can start again now.<br>We will keep your spot on the couch warm. (Vader is already on it.)<br><b>Come back soon. Love, everybody</b>', voice: 'Three cases, three solved. Come back soon. Love, everybody.', btn: '🎆 Happy New Year!', fx: 'card' }
+  { who: 'MOM', say: 'Mister... where is your TOQUE?', btn: '💌 Read the card', fx: 'wear' },
+  { who: 'KINAN', card: 'Dear Kinan,<br>Four cases, four solved. The clocks can start again now.<br>We will keep your spot on the couch warm. (Vader is already on it.)<br><b>Come back soon. Love, everybody</b>', voice: 'Four cases, four solved. Come back soon. Love, everybody.', btn: '🎆 Happy New Year!', fx: 'card' }
 ];
 /* each world's present: its steps, the hat in it, the words under it, who was asleep in the box */
 const XGIFTS = [
   { steps: XPRESENT, hat: 'toque', first: '🎁 The last present', pet: 'cat2', wish: '🎄 Merry Christmas, Kinan!', words: '🎅 <b>THE CHRISTMAS TOQUE</b> is yours, and 100 candles! It pulls nearby candles' },
   { steps: XPRESENT2, hat: 'antlers', first: '🎁 One more box', pet: 'cat2', wish: '🎄 Merry Christmas, Kinan!', words: '🦌 <b>THE REINDEER ANTLERS</b> are yours, and 100 candles! They pull nearby candles' },
+  { steps: XPRESENTF, hat: 'wizard', first: '🎁 A very cold box', pet: 'elf', wish: '🎄 Merry Christmas, Kinan!', words: "🧙 <b>THE WIZARD'S HAT</b> is yours, and 100 candles! It pulls nearby candles" },
   { steps: XPRESENT3, hat: 'topper', first: '🎁 A box from everybody', pet: 'dog1', wish: '🎆 Happy New Year, Kinan!', words: '🎩 <b>THE MIDNIGHT TOP HAT</b> is yours, and 100 candles! It pulls nearby candles' }
 ];
 let xpLoop = 0;
 function xmasPresent(world) {
   world = world || 0;
+  Story.stop();   /* (2026-12-22: a level line still waiting used to talk over the present) */
   const G = XGIFTS[world], STEPS = G.steps, hat = G.hat, flag = XMAS_WORLDS[world].gift;
   owLeave();
   let step = 0, t = 0, bits = [];
@@ -23562,6 +23814,7 @@ function xmasPresent(world) {
     '<div class="xpwrap"><canvas id="xpCanvas" class="xpcanvas" width="260" height="124" role="img" aria-label="Kinan\'s present under the tree"></canvas>' +
     '<div class="xpsay" id="xpSay" aria-live="polite"></div><button class="btn go titlebtn" id="xpBtn" type="button"></button></div>');
   Music.play('jingle');
+  VO.warm(STEPS.map((s) => lineClip([s.who, s.voice || (s.card ? 'Merry Christmas, bud! Love, your big bro.' : s.say)])));
   curScreen = 'xmaspresent';
   el.stageLbl.textContent = gameLabel() + ' · CHRISTMAS';
   const cv = $('#xpCanvas'), g = cv.getContext('2d'), btn = $('#xpBtn'), say = $('#xpSay'), id = ++xpLoop;
@@ -23570,7 +23823,8 @@ function xmasPresent(world) {
     if (s.fx === 'shake') { SFX.thud(); }
     else if (s.fx === 'meow') { SFX.thud(); SFX.meow(); SFX.wheeze(); }
     else if (s.fx === 'bark') { SFX.thud(); SFX.woof(); }
-    else if (s.fx === 'open') { SFX.win(); if (G.pet === 'dog1') SFX.woof(); else SFX.meow(); for (let k = 0; k < 90; k++) bits.push({ x: 130, y: 70, vx: rand(-3.4, 3.4), vy: rand(-5, -1), c: pick(['#e8364b', '#f6c445', '#44c55a', '#6fc8ff', '#ff6fae', '#fff']) }); }
+    else if (s.fx === 'giggle') { SFX.thud(); AudioSys.tone(1180, 0.06, { type: 'triangle', vol: 0.1 }); AudioSys.tone(1480, 0.06, { type: 'triangle', vol: 0.1, at: 0.09 }); AudioSys.tone(1320, 0.08, { type: 'triangle', vol: 0.1, at: 0.18 }); }
+    else if (s.fx === 'open') { SFX.win(); if (G.pet === 'dog1') SFX.woof(); else if (G.pet !== 'elf') SFX.meow(); for (let k = 0; k < 90; k++) bits.push({ x: 130, y: 70, vx: rand(-3.4, 3.4), vy: rand(-5, -1), c: pick(['#e8364b', '#f6c445', '#44c55a', '#6fc8ff', '#ff6fae', '#fff']) }); }
     else if (s.fx === 'toque' || s.fx === 'hat') { SFX.power(); }
     else if (s.fx === 'wear') {   /* it is his now, to wear in every level (Backpack › Hats takes it off) */
       SFX.heart(); progress.xmas = progress.xmas || {};
@@ -23582,8 +23836,9 @@ function xmasPresent(world) {
       ? '<div class="xpcard">' + (typeof s.card === 'string' ? s.card : 'Dear Kinan,<br>Merry Christmas, bud! I made this whole adventure just for you, because you are the best little brother in the world.<br><b>Love, your big bro Shad</b>') + '</div>'
       : '<b>' + s.who + ':</b> ' + escAttr(s.say) + (s.fx === 'wear' ? '<br><small>' + G.words + ' to you in every level. (Backpack › Hats changes it.)</small>' : '');
     btn.textContent = s.btn;
-    $('#xpTitle').textContent = step >= 5 ? G.wish : step >= 3 ? (G.pet === 'dog1' ? '🐕' : '🐈‍⬛') + ' Case closed!' : G.first;
-    VO.playFile(null, { html: '<b>' + s.who + ':</b> ' + (s.voice || (s.card ? 'Merry Christmas, Kinan! Love, your big bro Shad.' : s.say)), who: whoOfVoice(s.who) });
+    $('#xpTitle').textContent = step >= 5 ? G.wish : step >= 3 ? (G.pet === 'dog1' ? '🐕' : G.pet === 'elf' ? '🧝' : '🐈‍⬛') + ' Case closed!' : G.first;
+    const said = s.voice || (s.card ? 'Merry Christmas, bud! Love, your big bro.' : s.say);
+    VO.playFile(lineClip([s.who, said]), { html: '<b>' + s.who + ':</b> ' + said, who: whoOfVoice(s.who) });
   };
   btn.addEventListener('click', () => { AudioSys.init(); if (step >= STEPS.length - 1) { SFX.click(); xmasScreen({ world: world }); return; } step++; show(); });
   const tick = () => {
@@ -23603,13 +23858,13 @@ function xmasPresent(world) {
       if (!open) { B('#1b1220', -3, -5, 30, 6); B('#4f94c8', -2, -4, 28, 5); B('#f6c445', 10, -4, 4, 5); B('#f6c445', 4, -10, 7, 6); B('#f6c445', 13, -10, 7, 6); B('#c99a1e', 10, -8, 4, 4); }
       else {
         g.save(); g.translate(bx + 34, by + 20); g.rotate(1.2); g.fillStyle = '#4f94c8'; g.fillRect(-14, -3, 28, 5); g.fillStyle = '#f6c445'; g.fillRect(-2, -3, 4, 5); g.restore();
-        if (step === 3) { const img = PET_SPRITES[G.pet], up = Math.min(12, t); g.drawImage(img, bx + 12 - img.width / 2, by - up); B('#3a78a8', 0, 0, 24, 6); B('#f6c445', 10, 0, 4, 6); }
-        else { const img = PET_SPRITES[G.pet]; g.drawImage(img, 92, 116 - img.height); }
+        if (step === 3) { const img = G.pet === 'elf' ? s2FoeImg('elf') : PET_SPRITES[G.pet], up = Math.min(12, t); g.drawImage(img, bx + 12 - img.width / 2, by - up); B('#3a78a8', 0, 0, 24, 6); B('#f6c445', 10, 0, 4, 6); }
+        else { const img = G.pet === 'elf' ? s2FoeImg('elf') : PET_SPRITES[G.pet]; g.drawImage(img, 92, 116 - img.height); }
         if (step === 4 && world) drawKinanHat(bx + 4, by - 12 - Math.min(10, t / 2) + Math.sin(t / 14) * 2, hat, g);
         else if (step === 4) xToque(bx + 12, by - 12 - Math.min(10, t / 2) + Math.sin(t / 14) * 2, 1.4);
         if (step === 7) { const u = Math.min(6, t / 4); B('#6a3ab8', 5, -u, 14, u); if (t > 20 && t % 60 < 50) { B('#ffffff', 9, -u + 1, 6, 4); B('#1b1220', 11 + (t % 120 < 60 ? 0 : 2), -u + 2, 2, 2); } }   /* who could THAT be? */
       }
-      if (world === 2 && step < 3) { const img = PET_SPRITES.cat2; g.drawImage(img, 92, 116 - img.height); }   /* (Vader, for once, is outside it) */
+      if (world === 3 && step < 3) { const img = PET_SPRITES.cat2; g.drawImage(img, 92, 116 - img.height); }   /* (Vader, for once, is outside it) */
       const KS = kinanSprites(progress.outfit), kid = step >= 3 && step < 7 && t % 40 < 18 ? KS.kJump : KS.kStand;
       g.drawImage(outlined(kid), 144, 98 - (kid === KS.kJump ? 5 : 0)); if (step >= 5) drawKinanHat(145, 99 - (kid === KS.kJump ? 5 : 0), hat, g);
       bits.forEach((b) => { b.x += b.vx; b.y += b.vy; b.vy += 0.12; b.vx *= 0.98; g.fillStyle = b.c; g.fillRect(b.x, b.y, 3, 2); }); bits = bits.filter((b) => b.y < 130);
@@ -26057,7 +26312,16 @@ function outlined(img) {
 }
 /* the item pictures, shared with the story's gift-block items */
 function drawPickup(kind, sx, sy, bob) {
-  if (kind === 'umbrella') {   /* a red umbrella with a yellow stripe and a hooked handle */
+  const xm = !!(L && L.levelId && isXmas(L.levelId)), Q = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(sx + x, sy + y + bob, w, h); };
+  if (kind === 'tree') {   /* a little Christmas tree */
+    Q('#1b5a30', 5, 0, 2, 2); Q('#2f9a4a', 4, 2, 4, 2); Q('#2f9a4a', 3, 4, 6, 2); Q('#2f9a4a', 1, 6, 10, 3); Q('#2f9a4a', 0, 9, 12, 2); Q('#7a4a2a', 5, 11, 2, 2); Q('#f6c445', 5, -2, 2, 3); Q('#e8364b', 4, 5, 1, 1); Q('#6fc8ff', 7, 7, 1, 1); Q('#ff6fae', 3, 9, 1, 1);
+  } else if (xm && kind === 'popper') {   /* three snowballs in a stack */
+    ctx.fillStyle = '#f4f8fc'; for (const [x, y] of [[3, 10], [9, 10], [6, 5]]) { ctx.beginPath(); ctx.arc(sx + x, sy + y + bob, 3.6, 0, 6.284); ctx.fill(); } Q('#a8c4e0', 2, 12, 3, 1); Q('#a8c4e0', 8, 12, 3, 1); Q('#a8c4e0', 5, 7, 3, 1);
+  } else if (xm && kind === 'cake') {   /* a mug of cocoa with marshmallows */
+    Q('#1b1220', 0, 3, 10, 10); Q('#e8364b', 1, 4, 8, 8); Q('#5a2f1a', 1, 4, 8, 2); Q('#ffffff', 2, 3, 2, 2); Q('#ffffff', 5, 2, 3, 3); Q('#1b1220', 10, 5, 3, 5); Q('#8fd0f8', 10, 6, 1, 3); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(sx + 3 + Math.round(Math.sin(frame / 9)), sy - 2 + bob, 1, 3); ctx.fillRect(sx + 7 - Math.round(Math.sin(frame / 9)), sy - 3 + bob, 1, 3);
+  } else if (xm && kind === 'lasso') {   /* a coil of tinsel */
+    ctx.lineWidth = 2; for (let q = 0; q < 12; q++) { const t = q * 0.5236; ctx.fillStyle = ['#f6c445', '#ffffff', '#e8364b', '#c9c9cf'][(q + Math.floor(frame / 8)) % 4]; ctx.fillRect(Math.round(sx + 5 + Math.cos(t) * 5), Math.round(sy + 6 + Math.sin(t) * 5 + bob), 3, 3); } ctx.lineWidth = 1;
+  } else if (kind === 'umbrella') {   /* a red umbrella with a yellow stripe and a hooked handle */
     ctx.fillStyle = '#e8364b'; ctx.beginPath(); ctx.moveTo(sx, sy + 7 + bob); ctx.quadraticCurveTo(sx + 6, sy - 3 + bob, sx + 12, sy + 7 + bob); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#f6c445'; ctx.beginPath(); ctx.moveTo(sx + 4, sy + 7 + bob); ctx.quadraticCurveTo(sx + 6, sy - 1 + bob, sx + 8, sy + 7 + bob); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#2b2f45'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx + 6, sy + 7 + bob); ctx.lineTo(sx + 6, sy + 13 + bob); ctx.quadraticCurveTo(sx + 6, sy + 15 + bob, sx + 4, sy + 14 + bob); ctx.stroke();
@@ -30694,7 +30958,8 @@ window.__k11 = window.__k11DevOnly() ? {
         onGround: !!f.onGround, dizzy: f.dizzy || 0, stun: f.stun || 0, hidden: !!f.hidden, flee: !!f.flee, arena: !!f.arena,
         near: !!P && Math.abs(f.x - P.x) <= W * 2.5, inSolid: !!L && inSolid(f) })) };
   },
-  giveItem: (kind) => { giveItem(kind); return P.power; },   /* taekwondo tests: the Confetti Blaster ('popper') */
+  giveItem: (kind) => { giveItem(kind); return P.power; },
+  hero: () => ({ orb: P.orb || 0, lasso: !!P.lasso, power: P.power, blasts: blasts.length, foes: foes.filter((f) => f.alive).length, walker: (foes.find((f) => f.alive && f.def.beh === 'walker') || { x: 0 }).x }),   /* the Christmas powers' tests */   /* taekwondo tests: the Confetti Blaster ('popper') */
   addFoe: (type, tx, ty) => { foes.push(makeFoe({ type: type, tx: tx, ty: ty })); return foes.length - 1; },   /* taekwondo tests: one foe of a type on a tile */
   addCandles: (n) => { addCandle(n); },
   advance: () => { if (advance) advance(); },
@@ -30905,7 +31170,7 @@ window.__k11 = window.__k11DevOnly() ? {
     return { cur: Story.cur ? Story.cur.id : null, kind: Story.cur ? Story.cur.kind : null, queue: Story.q.map((x) => x.id), hold: Story.holding(),
       log: Story.log.map((x) => Object.assign({}, x)), late: Story.late.slice(), heard: Object.keys(progress.storyHeard || {}), mapWorld: Story.mapWorld,
       levelSub: storyBox && !storyBox.hidden ? storyBox.textContent : '', mapSub: m && !m.hidden && m.isConnected ? m.textContent : '',
-      voSrc: VO.audio ? VO.audio.src : null, loaded: !!STORY,
+      voSrc: VO.audio ? VO.audio.src : null, vo: { now: VO.now, busy: VO.busy(VO.now), kept: Object.keys(VO.pre).length, starts: VO.starts, bark: VO.barkOn }, loaded: !!STORY,
       fx: Story.cur ? Story.cur.fx || null : null, wheezes: Story.wheezes, skipped: Story.skipped,
       face: (storyBox && !storyBox.hidden && storyBox.querySelector('.fxface') ? storyBox.querySelector('.fxface').className : '') || (m && !m.hidden && m.querySelector('.fxface') ? m.querySelector('.fxface').className : '') };
   },
@@ -31023,6 +31288,13 @@ window.__k11 = window.__k11DevOnly() ? {
   arenaLines: () => Object.keys(ARENA_LINES).map((id) => ({ id: id, who: ARENA_LINES[id][0], text: ARENA_LINES[id][1], seconds: ARENA_LINES[id][2], clip: !ARENA_LINES[id][3] })),
   arenaKinds: () => Object.keys(ARENA_KINDS).map((k) => ({ kind: k, name: ARENA_KINDS[k].name, phases: ARENA_KINDS[k].phases.length, lines: JSON.parse(JSON.stringify(ARENA_KINDS[k].lines)) })),
   freeze: (on) => { paused = !!on; pausedByUser = !!on; input.left = input.right = input.jump = false; return paused; },   /* hold one frame (screenshots) */
+  arenaPilot: () => {   /* the fight's robot at the game's own speed, till the exit gate opens (the voice playthrough) */
+    const go = () => {
+      const A = L && L.arena; if (!A || A.state === 'open') { input.left = input.right = input.jump = input.runHeld = false; return; }
+      if (arenaLive()) arenaBotInput(); else if (A.state === 'friend') input.left = input.right = input.jump = false; else { input.left = false; input.right = true; input.jump = false; }
+      requestAnimationFrame(go);
+    }; go();
+  },
   arenaBot: (n) => {
     for (let k = 0; k < n; k++) {
       if (!(L && L.arena)) break;

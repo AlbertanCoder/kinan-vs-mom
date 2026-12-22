@@ -1,11 +1,12 @@
-"""THE CHRISTMAS LEVELS (levels/xmas/, 2026-12): three worlds of six, a gift for Kinan's Christmas visit.
+"""THE CHRISTMAS LEVELS (levels/xmas/, 2026-12): four worlds of six, a gift for Kinan's Christmas visit.
 python3 tools/season2/xmas.py rewrites them. Off the world map, on their own screen (index.html "THE CHRISTMAS LEVELS"; the
 cast, the clues, the Christmas boss fights and the present are in "THE CHRISTMAS CAST"). Each one can be a player's first
 level with Season 2's moves, so every new move is taught by a line that holds Kinan still.
 The mystery: all the presents vanish from the truck. The magpies (they took the star), Santa Claws (the Raccoon King: he was
 GIVING presents), then the snowy trail to the Grumpy Snowman, who had never had one. One is still missing, Kinan's: Vader is
 asleep in it (the hints: 3 he is covered in wrapping paper, 6 the present is warm, and purring). Running gag: the TOQUE.
-World 2 (7-12) THE LOST SLEIGH: a beeper, then hoofprints, then a MOOSE pulling it. World 3 (13-18) THE STOLEN MIDNIGHT:
+World 2 (7-12) THE LOST SLEIGH: a beeper, then hoofprints, then a MOOSE pulling it. World 3 (13-18) THE FROZEN FESTIVAL:
+naughty elves, the Humbug, the Blizzard Wizard. World 4 (19-24) THE STOLEN MIDNIGHT:
 everybody stopped a clock, so that the holiday would not end.
 After a change: node tools/levels-manifest.mjs"""
 import os, sys
@@ -17,15 +18,22 @@ def world(walk, fly): return {'n': 25, 'treat': 'candycane', 'walk': walk, 'fly'
 SNOW = world(['gingerbread', 'snowball', 'penguin'], ['bauble'])
 CITY = world(['snowball', 'gopher', 'penguin'], ['magpie', 'bauble'])
 ROOF = world(['raccoon', 'snowball', 'gingerbread'], ['bauble', 'pigeon'])
-SHOP = world(['toysoldier', 'gingerbread', 'jumpgift'], ['bauble'])
+SHOP = world(['toysoldier', 'elf', 'jumpgift'], ['bauble'])
 HOME = world(['sock', 'roomba', 'jumpgift'], ['bauble', 'plane'])
 
 def lv(W, n, name, theme, song, tier, hazard):
     W = dict(W, n=25 + (n - 1) // 6)   # (each Christmas world has its own number, so no two levels claim one slot)
     L = Level(W, 'xmas-%d' % n, (n - 1) % 6 + 1, name, theme, hazard=hazard, flags={'crawl': True, 'song': song})
     L.tier = tier          # how wide the gaps are and how busy the runs (lvgen.py)
+    L.talk_run, L.talk_max = 4.2, 14   # how fast he really gets along (robot runs: 3.7 columns a second), and how far a line may be moved
     L.rope_rd_max = 0.0    # the easy rope gaps: two ropes, close together
     return L
+
+_hb, _pw = Act.highblock, [0]
+def highblock(self, gift=None):   # every high block holds a Christmas power: snowballs, the tree, cocoa, the tinsel lasso, in turn
+    if gift is None: gift = ['popper', 'tree', 'cake', 'lasso'][_pw[0] % 4]; _pw[0] += 1
+    _hb(self, gift=gift)
+Act.highblock = highblock
 
 def cast(a, col, who, row=GROUND, **o):   # somebody (or something, or a clue) standing at a column
     a.extra.setdefault('cast', []).append([col, row, who] + ([o] if o else []))
@@ -41,8 +49,8 @@ def boss_room(a, boss, cols=24):
 # ---- 1 SNOW DAY IN SASKATOON: the truck is empty ----
 L = lv(SNOW, 1, 'SNOW DAY IN SASKATOON', 400, 'jingle', 0.1, 'snow')
 a = L.act('THE SNOWY STREET')
-a.say(2, 'SHAD', 'Merry Christmas, bud! Everybody is coming to my place in Edmonton. Pack the truck, and bring the PRESENTS!')
-a.say(12, 'MOM', 'Kinan! Where is your toque?! It is minus thirty out there!')
+a.say(2, 'SHAD', 'Merry Christmas, bud! Everybody is coming to my place. Pack the truck, and bring the PRESENTS!')
+a.say(12, 'MOM', 'Mister! Where is your toque?! It is minus thirty out there!')
 a.say(13, 'KINAN', "It's... around.")
 a.run(14); cast(a, 11, 'mom', bark='ZIP UP THAT COAT!'); a.gap(3)
 a.run(12, hidden=True); cast(a, a.c - 4, 'cat1', bark='MEOW!', gift=3); a.stairs()
@@ -66,16 +74,16 @@ x = a.c; a.run(34, foes=0)
 cast(a, x + 9, 'dad'); cast(a, x + 15, 'truck'); cast(a, x + 21, 'mom'); cast(a, x + 23, 'chenoa'); cast(a, x + 6, 'dog2', bark='WOOF?')
 a.say(x + 5, 'KINAN', 'The truck is EMPTY! All the presents are GONE!')
 a.say(x + 6, 'DAD', "Well... that's what I call a clean getaway.")
-a.say(x + 7, 'MOM', 'Robin. NOT now.')
+a.say(x + 7, 'MOM', 'Honey. NOT now.')
 a.say(x + 8, 'KINAN', 'Nobody move! I am on the case. And everybody is a suspect. Even you, Mom.', hold=True)
 clue(a, x + 27, 'A black feather. Very shiny. Smells like garbage.')
-a.say(x + 28, 'CHENOA', 'A black feather? Those are Edmonton magpies, little bro. To Edmonton!')
+a.say(x + 28, 'CHENOA', 'A black feather? Those are big city magpies, little bro. To the city!')
 L.write(OUT + 'l01.js', HD)
 
 # ---- 2 THE MAGPIE JOB: the frozen river valley, downtown, the magpies in tinsel ----
 L = lv(CITY, 2, 'THE MAGPIE JOB', 403, 'deck', 0.2, 'snow')
 a = L.act('THE FROZEN RIVER')
-a.say(2, 'SHAD', "Welcome to Edmonton, bud! It's minus thirty. So, basically T-shirt weather.")
+a.say(2, 'SHAD', "Welcome to the big city, bud! It's minus thirty. So, basically T-shirt weather.")
 a.run(16); cast(a, 11, 'shad', bark='HEY, BUD!'); a.gap(3); a.run(12)
 a.say(a.c - 3, 'SHAD', 'The river is frozen solid, so I brought the toboggan. Hold on, and JUMP the cracks!', hold=True)
 a.skatest(46, gaps=2); a.run(12)
@@ -83,7 +91,7 @@ cast(a, a.c - 5, 'grandma', bark='COME HERE, YOU!', gift='heart')
 a.say(a.c - 8, 'GRANDMA (EDMONTON)', 'There is my sweetheart! Oh, you are so SKINNY! And where is your TOQUE?!')
 a.say(a.c - 7, 'KINAN', 'How does EVERYBODY know about the toque?!')
 a = L.act('DOWNTOWN')
-a.say(3, 'ANNIE', 'Kinan! My scanner found the trail. Shiny things are missing ALL over the city. Chalo! (Let\'s go!)')
+a.say(3, 'ANNIE', 'Detective! My scanner found the trail. Shiny things are missing ALL over the city. Chalo! (Let\'s go!)')
 a.run(16, fly=True); cast(a, 11, 'annie', bark='BEEP... BEEP...'); a.stairs(); a.gap(3); a.run(10); a.highblock(); a.run(10)
 a.say(a.c, 'DAD', 'I tried to catch the fog on the river this morning, bud. I MIST.')
 a.say(a.c + 1, 'MOM', "Ha! ...Don't tell him I laughed.", fx='laugh')
@@ -107,9 +115,9 @@ a.highblock(); a.run(12); cast(a, a.c - 5, 'dad', bark='GET IT?'); a.gap(3); a.r
 a.say(a.c - 2, 'SHAD', 'Rope of Christmas lights! Jump on, press ◀ ▶ with the swing to go higher, and JUMP to let go.', hold=True)
 a.ropes(10, practice=True); a.run(14, foes=0)
 cast(a, a.c - 6, 'cat2', bark='...MEOW.', act='dash')
-a.say(a.c - 9, 'KINAN', 'Vader?! What are YOU doing up here? And why are you covered in wrapping paper?')
+a.say(a.c - 9, 'KINAN', 'You silly cat! What are YOU doing up here? And why are you covered in wrapping paper?')
 a = L.act('THE CHIMNEYS')
-a.say(3, 'MOM', 'Kinan, why can I hear WIND on the phone? Are you on a ROOF?')
+a.say(3, 'MOM', 'Sweetie, why can I hear WIND on the phone? Are you on a ROOF?')
 a.say(4, 'KINAN', 'No, Mom! I am just on... a very high floor.')
 a.run(14, foes=2); a.tower('ladder', visible='heart'); a.gap(3); a.run(12); a.ropes(10); a.run(12, fly=True)
 a.say(a.c, 'SHAD', 'Snowballs with FACES, bud! A whole gang! I am coming up. CONSTRUCTION SLAM!')
@@ -119,7 +127,7 @@ a = L.act('SANTA... CLAWS?')
 a.say(3, 'KINAN', 'Red hat. Big sack. Black mask. Hold on. Santa does not have a TAIL.')
 a.run(14, hidden=True); a.gap(3); a.run(12); boss_room(a, 'xmas-king')
 x = a.c; a.run(30, foes=0); cast(a, x + 9, 'dad'); clue(a, x + 15, 'A trail in the snow. Big, round... and no footprints at all.')
-a.say(x + 16, 'ANNIE', 'The trail goes north, Kinan. To a toy workshop. My scanner says our thief is very, VERY cold.')
+a.say(x + 16, 'ANNIE', 'The trail goes north, detective. To a toy workshop. My scanner says our thief is very, VERY cold.')
 L.write(OUT + 'l03.js', HD)
 
 # ---- 4 THE TOY WORKSHOP: the saddest gift tag, and the cocoa machine boils over ----
@@ -138,11 +146,11 @@ a.run(14, foes=2); cast(a, 11, 'dad'); a.shelves(visible='cake'); a.gap(3); a.ru
 a.say(a.c - 3, 'SHAD', 'Wooden boards! You know what to do, bud. KICK!')
 a.boards(); a.run(12); cast(a, a.c - 5, 'cat4', bark='MEOW!', gift=3); a.spring(); a.run(10)
 a = L.act('THE COCOA KITCHEN')
-a.say(3, 'MOM', 'Is that all you do, Robin? Tell jokes? I am going to go look at the gingerbread.', fx='walkoff')
+a.say(3, 'MOM', 'Is that all you do, honey? Tell jokes? I am going to go look at the gingerbread.', fx='walkoff')
 a.say(4, 'DAD', "...I'll be here all week! Tough cookie.")
 a.run(16, fly=True); cast(a, 10, 'mom'); cast(a, 13, 'dad'); a.gap(3); a.run(8); a.stairs(); a.gap(3); a.run(10, foes=2); a.tunnel(9, golden=True); a.gap(3); a.run(12)
 a.say(a.c - 5, 'ANNIE', "Fingerprints on the wrapping machine! ...No. Not fingers. TWIGS. Hai Rabba!")
-cast(a, a.c - 4, 'annie', bark='TWIGS?!')
+cast(a, a.c - 4, 'annie', bark='TWIGS AND A CARROT?!')
 a.run(10)
 a = L.act('THE COCOA MACHINE')
 a.say(3, 'DAD', "Uh, bud? I may have pushed a button. The button said 'DO NOT PUSH.' I thought it was a joke.")
@@ -154,23 +162,23 @@ L.write(OUT + 'l04.js', HD)
 # ---- 5 THE NORTH POLE EXPRESS: the blizzard, then the Grumpy Snowman ----
 L = lv(SNOW, 5, 'THE NORTH POLE EXPRESS', 402, 'jingle', 0.42, 'snow')
 a = L.act('THE NORTHERN LIGHTS')
-a.say(2, 'ANNIE', 'The northern lights! They are dancing for you, Kinan. Shabash!')
+a.say(2, 'ANNIE', 'The northern lights! They are dancing for you, detective. Shabash!')
 a.say(12, 'KINAN', 'Is that... a SLEIGH up there?!')
 a.run(16); cast(a, 12, 'annie', bark='SO PRETTY!'); a.gap(3); a.run(10, fly=True); a.tower('ladder', visible='heart'); a.gap(3); a.run(10, hidden=True); a.tunnel(8)
 a.say(a.c, 'DAD', 'What do you call an old snowman, bud? W... hee... WAT... HAHAHA...', fx='wheeze')
-a.say(a.c, 'GRANDPA', '(on the phone) Water. Two out of ten, Robin. That one was old when I was a snowman.')
+a.say(a.c, 'GRANDPA', '(on the phone) Water. Two out of ten, son. That one was old when I was a snowman.')
 a.run(14); cast(a, a.c - 6, 'dad'); a.highblock(); a.gap(3); a.run(12); cast(a, a.c - 5, 'dog2', bark='WOOF!', gift='heart')
 a = L.act('THE BLIZZARD')
-a.say(4, 'DAD', 'Kinan? That big white cloud behind you... I do not think it is a cloud.')
+a.say(4, 'DAD', 'Bud? That big white cloud behind you... I do not think it is a cloud.')
 a.run(14); a.gap(3); a.run(10); a.stairs(); a.run(8); a.gap(3); a.run(10); a.highblock(); a.run(8); a.gap(3); a.run(10)
 a.tunnel(7, golden=True); a.run(8); a.gap(3); a.run(16)
 a.boss = {'kind': 'chase', 'look': 'snow', 'startCol': 8, 'col1': a.c - 12, 'spd': 2.1,
-          'say': ['SHAD', 'BLIZZARD! Run, bud, RUN! Do not look back!'], 'done': ['MOM', 'It stopped! Kinan, you were SO fast. Now zip up that coat.']}
+          'say': ['SHAD', 'BLIZZARD! Run, bud, RUN! Do not look back!'], 'done': ['MOM', 'It stopped! Bud, you were SO fast. Now zip up that coat.']}
 a = L.act('THE GRUMPY SNOWMAN')
 a.say(2, 'CHENOA', 'The trail stops here, little bro. Big. Round. No feet. ...Oh. OH.')
 a.run(16, foes=0); cast(a, 11, 'chenoa', bark='BIG. ROUND. NO FEET.'); arena(a, 'snowman')
 x = a.c; a.run(44, foes=0)
-cast(a, x + 6, 'snowman', bark='SORRY.'); cast(a, x + 10, 'presents'); cast(a, x + 14, 'presents'); cast(a, x + 18, 'mom', bark='MERRY CHRISTMAS, DEAR.'); cast(a, x + 21, 'annie'); cast(a, x + 24, 'shad')
+cast(a, x + 6, 'snowman', bark='I AM SORRY ABOUT THAT.'); cast(a, x + 10, 'presents'); cast(a, x + 14, 'presents'); cast(a, x + 18, 'mom', bark='MERRY CHRISTMAS, DEAR.'); cast(a, x + 21, 'annie'); cast(a, x + 24, 'shad')
 a.say(x + 3, 'MOM', 'Nobody goes without a present. Not near THIS family. Here you go, dear. I made it myself.')
 a.say(x + 4, 'KINAN', 'HE gets a toque?!')
 a.say(x + 5, 'MOM', 'HE wears it.', hold=True)
@@ -194,7 +202,7 @@ a = L.act('THE LAUNDRY ROOM')
 a.say(3, 'KINAN', 'Lava? No. Worse. LAUNDRY.')
 a.run(14, foes=2); a.gap(3); a.run(10); a.shelves(); a.gap(3); a.run(12)
 clue(a, a.c - 5, 'Shredded wrapping paper... and one black cat hair.')
-a.say(a.c - 4, 'ANNIE', '(on the phone) I am scanning for your present, Kinan. It is close. It is warm. It is... PURRING?')
+a.say(a.c - 4, 'ANNIE', '(on the phone) I am scanning for your present, detective. It is close. It is warm. It is... PURRING?')
 a.boards(); a.run(10, foes=2); a.gap(3); a.run(12); a.spring(); a.run(8); a.tunnel(9, golden=True); a.gap(3); a.run(12)
 cast(a, a.c - 6, 'grandma', bark='SHHH! COOKIE.', gift='heart')
 a.say(a.c - 8, 'GRANDMA (EDMONTON)', '(whispering) Sweetheart! Where is your toque?')
@@ -207,12 +215,12 @@ x = a.c; a.run(80, foes=0)
 for k, who in enumerate(['grandpa', 'grandma', 'chenoa']): cast(a, x + 8 + k * 3, who, bark=['TEN OUT OF TEN.', 'EAT SOMETHING!', 'WE SAVED YOU A COOKIE.'][k])
 cast(a, x + 17, 'fire'); cast(a, x + 21, 'cat1', bark='MEOW!'); cast(a, x + 23, 'dog1', bark='WOOF!'); cast(a, x + 25, 'cat3', bark='PURRRR.')
 cast(a, x + 28, 'magpie', bark='KAK!'); cast(a, x + 32, 'king', bark='HO HO HO!'); cast(a, x + 37, 'snowman', bark='NOT TOO CLOSE TO THE FIRE!')
-cast(a, x + 41, 'dog2', bark='WOOF!'); cast(a, x + 43, 'cat4', bark='MEOW!'); cast(a, x + 46, 'dad', bark='MISTLETOE!'); cast(a, x + 48, 'mom', bark='OH, ROBIN.'); cast(a, x + 53, 'annie', bark='SHABASH, KINAN!'); cast(a, x + 56, 'shad', bark='LOVE YOU, BUD.')
+cast(a, x + 41, 'dog2', bark='WOOF!'); cast(a, x + 43, 'cat4', bark='MEOW!'); cast(a, x + 46, 'dad', bark='MISTLETOE!'); cast(a, x + 48, 'mom', bark='OH, HONEY.'); cast(a, x + 53, 'annie', bark='SHABASH, DETECTIVE!'); cast(a, x + 56, 'shad', bark='LOVE YOU, BUD.')
 cast(a, x + 61, 'tree'); cast(a, x + 65, 'presents')
 a.say(x + 30, 'KINAN', "Everybody's here! Even the SUSPECTS!")
 a.say(x + 31, 'DAD', "Of course they are, bud. It wouldn't be Christmas without a few familiar FELONS.")
 a.say(x + 47, 'KINAN', 'MISTLETOE?! Ew! Come ON, you guys, STOP!')
-a.say(x + 54, 'SHAD', 'You did it, bud. I made this one just for you. Merry Christmas, Kinan. Love you, little bro.', hold=True)
+a.say(x + 54, 'SHAD', 'You did it, bud. I made this one just for you. Merry Christmas, bud. Love you, little bro.', hold=True)
 a.goal = {'col': x + 67, 'row': GROUND - 1}
 L.write(OUT + 'l06.js', HD)
 
@@ -221,7 +229,7 @@ L.write(OUT + 'l06.js', HD)
 # beeper. Red herrings: Annie's scanner, the smoke alarm. The driver's helper is a MOOSE with a red nose tied on with string.
 RINK = world(['snowball', 'penguin', 'gopher'], ['magpie', 'bauble'])
 TRAIN = world(['jumpgift', 'snowball', 'raccoon'], ['bauble', 'pigeon'])
-CANDY = world(['gingerbread', 'toysoldier', 'jumpgift'], ['bauble'])
+CANDY = world(['gingerbread', 'elf', 'jumpgift'], ['bauble'])
 CLOUD = world(['snowball', 'gingerbread', 'penguin'], ['bauble', 'plane'])
 
 # ---- 7 THE BEEPING BOX ----
@@ -230,7 +238,7 @@ a = L.act('CHRISTMAS MORNING')
 a.say(2, 'KINAN', 'Beep. Beep. BEEP. It has been doing that since SIX in the morning!')
 a.say(3, 'DAD', "Not the smoke alarm, bud. I checked. Then your mom made toast, and THEN it was the smoke alarm.")
 a.run(16); cast(a, 12, 'dad', bark='MORNING, BUD!'); a.gap(3); a.run(12); a.stairs()
-a.say(a.c + 2, 'MOM', 'Kinan, who left ALL this wrapping paper on the floor? ...Robin?')
+a.say(a.c + 2, 'MOM', 'Sweetie, who left ALL this wrapping paper on the floor? ...Honey?')
 a.say(a.c + 3, 'DAD', 'It was already a wrap when I got here.')
 a.run(14, hidden=True); cast(a, a.c - 6, 'mom', bark='BREAKFAST FIRST!', gift='heart'); a.gap(3); a.run(10); a.tunnel(8); a.run(10)
 a = L.act('SUSPECT: THE SCANNER')
@@ -279,7 +287,7 @@ a.say(a.c + 1, 'MOM', 'You drove it for ONE ride. At the zoo.')
 a.run(14, hidden=True); cast(a, a.c - 8, 'dad'); cast(a, a.c - 5, 'mom'); a.gap(3); a.run(10)
 a = L.act('THE BAGGAGE CAR')
 a.run(14, foes=2); a.boards(); a.run(10); a.shelves(visible='cake'); a.gap(3); a.run(10); a.tunnel(9, golden=True); a.run(8)
-a.say(a.c - 3, 'KINAN', 'Vader?! Are you in the LUGGAGE?')
+a.say(a.c - 3, 'KINAN', 'Is that the CAT? Are you in the LUGGAGE?')
 a.run(12, foes=1); cast(a, a.c - 6, 'cat2', bark='...MEOW.', act='dash'); a.gap(3); a.run(8); a.spring(); a.run(10); cast(a, a.c - 5, 'cat3', bark='PURRRR.', gift='heart')
 a = L.act('THE CONDUCTOR')
 a.run(14); a.gap(3); a.run(12); boss_room(a, 'xmas-conductor')
@@ -296,11 +304,11 @@ a.say(a.c + 1, 'CHENOA', "Somebody has been nibbling these houses! It's a CRIME!
 a.run(14, hidden=True); cast(a, a.c - 6, 'chenoa', bark='CRUNCH.', gift=5); a.highblock(); a.gap(3); a.run(12); a.tower('ladder', visible='heart'); a.run(10)
 a = L.act('THE COOKIE ROOFS')
 a.say(3, 'DAD', "Why did the gingerbread man go to the doctor? He felt... hee... he felt CRUM... HAHAHA...", fx='wheeze')
-a.say(3, 'GRANDPA', '(on the phone) Crumby. Three out of ten, Robin. You are getting better.')
+a.say(3, 'GRANDPA', '(on the phone) Crumby. Three out of ten, son. You are getting better.')
 a.run(14); cast(a, 11, 'dad', bark='THREE!'); a.gap(3); a.run(10); a.ropes(10); a.run(12)
 a.shelves(); a.run(10, foes=2); a.gap(3); a.run(10); a.stairs(); a.tunnel(8, golden=True); a.run(12); cast(a, a.c - 5, 'dog2', bark='WOOF!', gift=3)
 a = L.act('THE ICING SUGAR AVALANCHE')
-a.say(3, 'MOM', 'Kinan? Do not sneeze. There is a LOT of icing sugar up on that hill.')
+a.say(3, 'MOM', 'Sweetie? Do not sneeze. There is a LOT of icing sugar up on that hill.')
 a.run(14); a.gap(3); a.run(10); a.highblock(); a.run(8); a.gap(3); a.run(10); a.stairs(); a.run(8); a.gap(3); a.run(12); a.tunnel(7); a.run(8); a.gap(3); a.run(20)
 a.boss = {'kind': 'chase', 'look': 'snow', 'startCol': 8, 'col1': a.c - 14, 'spd': 2.1,
           'say': ['DAD', 'Ah... ah... AH-CHOO! ...Oops. Run, bud! RUN!'], 'done': ['KINAN', 'DAD! She said do NOT sneeze!']}
@@ -311,10 +319,10 @@ L.write(OUT + 'l10.js', HD)
 # ---- 11 THE LADDER TO THE CLOUDS ----
 L = lv(CLOUD, 11, 'THE LADDER TO THE CLOUDS', 410, 'deck', 0.42, 'snow'); L.up = 32
 a = L.act('THE FOOTHILLS')
-a.say(2, 'ANNIE', 'Clouds you can STAND on! Do not ask me how, Kinan. I am a scientist, and I am not asking.')
+a.say(2, 'ANNIE', 'Clouds you can STAND on! Do not ask me how, detective. I am a scientist, and I am not asking.')
 a.run(16); cast(a, 11, 'annie', bark='FLUFFY!'); a.gap(3); a.run(10, fly=True); a.stairs(); a.gap(3); a.run(12, hidden=True); a.tower('ladder', visible='heart'); a.run(10); a.tunnel(8, golden=True); a.run(10)
 a = L.act('THE STORM CLOUD')
-a.say(3, 'MOM', '(on the phone) Kinan, WHERE are you? I can hear wind. Again.')
+a.say(3, 'MOM', '(on the phone) sweetie, WHERE are you? I can hear wind. Again.')
 a.say(4, 'KINAN', "I'm... upstairs, Mom!")
 a.run(16, foes=0)
 shaft(a, 'stardust', None, floors=4, say=['SHAD', 'That storm is coming UP, bud! CLIMB!'],
@@ -333,16 +341,139 @@ a = L.act("THE LEAD 'REINDEER'")
 a.run(16, foes=1); a.gap(3); a.run(12, foes=0); boss_room(a, 'xmas-moose')
 x = a.c; a.run(74, foes=0)
 cast(a, x + 8, 'moose', bark='I AM KEEPING THE NOSE.'); cast(a, x + 14, 'magpie', bark='KAK!'); cast(a, x + 19, 'king', bark='NOW THAT IS A RED HAT!'); cast(a, x + 24, 'snowman', bark='I LIKE IT UP HERE!')
-cast(a, x + 28, 'cat1', bark='MEOW!'); cast(a, x + 30, 'dog1', bark='WOOF!'); cast(a, x + 33, 'chenoa', bark='WAVE, LITTLE BRO!'); cast(a, x + 36, 'annie', bark='SHABASH, KINAN!'); cast(a, x + 40, 'mom', bark='ZIP UP THAT COAT!')
+cast(a, x + 28, 'cat1', bark='MEOW!'); cast(a, x + 30, 'dog1', bark='WOOF!'); cast(a, x + 33, 'chenoa', bark='WAVE, LITTLE BRO!'); cast(a, x + 36, 'annie', bark='SHABASH, DETECTIVE!'); cast(a, x + 40, 'mom', bark='ZIP UP THAT COAT!')
 cast(a, x + 43, 'dad', bark='SLEIGH IT AGAIN!'); cast(a, x + 47, 'shad', bark='PROUD OF YOU, BUD.'); cast(a, x + 55, 'sleigh', bark='HO HO HO!')
 a.say(x + 37, 'DAD', "He's been driving in circles all night. You could say he got a little... SLEIGH-ED off course.")
-a.say(x + 38, 'MOM', 'Robin. Not in front of the big man.')
+a.say(x + 38, 'MOM', 'Honey. Not in front of the big man.')
 a.say(x + 50, 'KINAN', 'Here is your beeper, sir. Please do not lose it. AGAIN.', hold=True)
 a.say(x + 58, 'SHAD', 'You found a lost SLEIGH, bud. Nobody else in the world can say that. Come on. There is one more box under the tree.', hold=True)
 a.goal = {'col': x + 64, 'row': GROUND - 1}
 L.write(OUT + 'l12.js', HD)
 
-# ============ CHRISTMAS WORLD 3: THE CASE OF THE STOLEN MIDNIGHT ============
+# ============ CHRISTMAS WORLD 3: THE CASE OF THE FROZEN FESTIVAL ============
+# The big winter festival freezes solid. The trail: a tiny shoe with a bell (the naughty elves), a pay slip in marshmallows (the
+# Humbug, a bug who only wants to SLEEP), a pointy hat (the Blizzard Wizard). Why: forty years of SECOND PLACE in the ice
+# sculpture contest, and who came first? Grandma. All of these characters are made up for this game.
+FEST = world(['elf', 'snowball', 'gingerbread'], ['snowflake', 'bauble'])
+MIDWAY = world(['elf', 'jumpgift', 'coal'], ['bauble', 'snowflake'])
+ICE = world(['penguin', 'elf', 'snowball'], ['snowflake'])
+BURROW = world(['coal', 'elf', 'toysoldier'], ['bauble'])
+PEAK = world(['snowball', 'elf', 'penguin'], ['snowflake', 'bauble'])
+
+# ---- 13 THE BIG WINTER FESTIVAL ----
+L = lv(FEST, 13, 'THE BIG WINTER FESTIVAL', 417, 'jingle', 0.24, 'cocoa')
+a = L.act('THE FESTIVAL GATE')
+a.say(2, 'SHAD', 'The Winter Festival, bud! Ice slides, hot chocolate, a million lights! Best day of the YEAR!')
+a.say(3, 'MOM', 'Everybody stay together! And where is your toque, mister?')
+a.run(18); cast(a, 10, 'shad', bark='HOT CHOCOLATE FIRST!'); cast(a, 14, 'mom', bark='MITTENS ON!'); a.gap(3); a.run(12, fly=True); a.highblock(gift='popper'); a.run(10)
+a.say(a.c, 'SHAD', 'That gift had a snowball launcher in it, bud! Tap POW to throw one!')
+a.run(16, foes=3); a.gap(3); a.run(12, hidden=True); a.stairs(); a.run(10)
+a = L.act('LIGHTS OUT')
+a.say(3, 'CHENOA', 'Uh, little bro? Why did all the lights just go out?')
+a.run(16, foes=2); cast(a, 11, 'chenoa', bark='NOT IT!'); a.shelves(visible='heart'); a.gap(3); a.run(12)
+a.say(a.c, 'DAD', "Why are elves such good singers, bud? They always start with the ELF-abet.")
+a.say(a.c + 1, 'MOM', 'I am going to stand over THERE now.', fx='walkoff')
+a.run(14); cast(a, a.c - 7, 'dad', bark='ELF-ABET!'); cast(a, a.c - 4, 'mom'); a.gap(3); a.run(10, foes=2); a.tower('ladder'); a.run(12); cast(a, a.c - 5, 'dog1', bark='WOOF!', gift=3); a.tunnel(8, golden=True); a.run(8)
+a = L.act('THE FROZEN FOUNTAIN')
+a.run(14, foes=2); a.gap(3); a.run(10); a.spring(); a.run(8); a.gap(3)
+x = a.c; a.run(36, foes=0); cast(a, x + 8, 'elf', bark='TEE HEE HEE!', act='dash'); clue(a, x + 13, 'A tiny pointy shoe. With a BELL on it.'); cast(a, x + 19, 'annie', bark='FROZEN SOLID!'); cast(a, x + 24, 'grandma', bark='HOW STRANGE, DEAR.')
+a.say(x + 7, 'KINAN', 'HEY! That was an ELF! That elf just stole a whole bag of marshmallows!')
+a.say(x + 14, 'ANNIE', 'The fountain, the slides, even the hot chocolate! Everything is FROZEN. This is not normal ice.')
+a.say(x + 15, 'KINAN', 'Somebody froze the festival. And I know where to start. Follow that elf!', hold=True)
+L.write(OUT + 'l13.js', HD)
+
+# ---- 14 THE NAUGHTY ELVES ----
+L = lv(MIDWAY, 14, 'THE NAUGHTY ELVES', 417, 'deck', 0.32, 'cocoa')
+a = L.act('ELF MISCHIEF')
+a.say(2, 'KINAN', 'They tied all the mittens together! They put a carrot on EVERYTHING! These elves are so naughty.')
+a.say(3, 'KINAN', '...I kind of love them.')
+a.run(18, foes=2); a.gap(3); a.run(12, fly=True); a.highblock(gift='tree'); a.run(14, foes=3); a.gap(3); a.run(10)
+a.say(a.c, 'GRANDPA', '(on the phone) An elf tied my shoelaces together. Nine out of ten. Good knots.')
+a.run(12, hidden=True); a.stairs(); a.run(12); cast(a, a.c - 5, 'cat1', bark='MEOW!', gift='heart')
+a = L.act('THE MARSHMALLOW TRAIL')
+a.say(3, 'SHAD', 'Marshmallows, bud! A whole trail of them! Do NOT eat the evidence. ...Okay, one.')
+a.run(16, foes=2); cast(a, 11, 'shad', bark='MMF. WHAT?'); a.gap(3); a.run(10); a.shelves(visible='heart'); a.gap(3); a.run(10, foes=2); a.boards(); a.run(10); a.tunnel(8, golden=True); a.run(12); cast(a, a.c - 5, 'dog2', bark='WOOF!', gift=3)
+a = L.act('ONE VERY TALL MAN')
+a.run(14); a.gap(3); a.run(12); boss_room(a, 'xmas-elves')
+x = a.c; a.run(32, foes=0); clue(a, x + 11, 'A pay slip: ONE HUNDRED MARSHMALLOWS. Signed, THE HUMBUG.'); cast(a, x + 17, 'chenoa', bark='WHO IS THE HUMBUG?'); cast(a, x + 21, 'elf', bark='SORRY!')
+a.say(x + 12, 'KINAN', 'So the elves were HIRED. By somebody called the Humbug. Down we go!')
+L.write(OUT + 'l14.js', HD)
+
+# ---- 15 THE ICE PALACE ----
+L = lv(ICE, 15, 'THE ICE PALACE', 418, 'jingle', 0.4, 'snow')
+a = L.act('THE FRONT HALL')
+a.say(2, 'KINAN', 'WHOA. A whole palace made of ice! Somebody carved EVERY bit of this!')
+a.run(16); a.gap(3); a.run(12, fly=True); a.highblock(gift='lasso'); a.gap(3); a.run(10, foes=2); a.stairs(); a.run(10)
+a.say(a.c, 'DAD', "What's an ice palace's favourite kind of music, bud? COOL... hee... cool jazz... HAHAHA...", fx='wheeze')
+a.say(a.c, 'KINAN', "He's sliding. Mom! Dad is laughing AND sliding!")
+a.run(14, hidden=True); cast(a, a.c - 6, 'dad', bark='WHOOOOPS!', act='dash'); a.gap(3); a.run(10)
+a = L.act('THE HALL OF STATUES')
+a.say(3, 'ANNIE', 'So many ice sculptures! Swans, castles, a very good dog. And EVERY one has a ribbon. Second place.')
+a.run(16, foes=2); cast(a, 11, 'annie', bark='SECOND PLACE?'); a.shelves(visible='heart'); a.gap(3); a.run(12); a.spring(); a.run(10)
+cast(a, a.c - 4, 'shad', act='slam'); a.run(20, foes=4); a.gap(3); a.run(10); a.tower('ladder'); a.run(10); a.tunnel(9, golden=True); a.run(10); cast(a, a.c - 4, 'cat3', bark='PURRRR.', gift=3)
+a = L.act('THE TROPHY ROOM')
+a.run(14, foes=2); a.gap(3); a.run(10); a.highblock(gift='cake'); a.run(8); a.gap(3)
+x = a.c; a.run(36, foes=0); clue(a, x + 11, 'Forty ribbons on one wall. ALL of them say SECOND PLACE.'); cast(a, x + 18, 'grandma', bark='OH DEAR. LOOK AT THE TIME.'); cast(a, x + 24, 'mom', bark='MOTHER?')
+a.say(x + 12, 'KINAN', 'Forty years of SECOND place. That is a motive! So... who kept coming FIRST?')
+a.say(x + 17, 'GRANDMA (EDMONTON)', 'Oh, who could remember that, sweetheart. Was that a noise? In that burrow? Go look!', hold=True)
+L.write(OUT + 'l15.js', HD)
+
+# ---- 16 THE HUMBUG ----
+L = lv(BURROW, 16, 'THE HUMBUG', 419, 'deck', 0.42, 'cocoa')
+a = L.act('THE LONG BURROW')
+a.say(2, 'KINAN', "A door in the ground. It says: GO AWAY. And under that: NO JINGLING.")
+a.run(16); a.gap(3); a.run(12, foes=2); a.tunnel(8); a.run(12, fly=True); a.highblock(gift='popper'); a.gap(3); a.run(10)
+a.say(a.c, 'CHENOA', "Somebody lives down here. Look, tiny slippers! SIX of them!")
+a.run(14, hidden=True); cast(a, a.c - 6, 'chenoa', bark='SIX SLIPPERS!'); a.stairs(); a.run(10)
+a = L.act('THE PANTRY')
+a.say(3, 'DAD', "Careful of the bug, bud. I hear he's a real pest. HUMBUG? I'd say he's more of a... GRUMP-bug.")
+a.run(16, foes=2); cast(a, 11, 'dad', bark='GRUMP-BUG!'); a.shelves(visible='heart'); a.gap(3); a.run(10); a.boards(); a.run(10, foes=2); a.gap(3); a.run(10); a.tower('ladder'); a.run(12); a.tunnel(9, golden=True); a.run(12); cast(a, a.c - 5, 'dog1', bark='WOOF!', gift='heart')
+a = L.act('BAH!')
+a.run(14); a.gap(3); a.run(12); boss_room(a, 'xmas-humbug')
+x = a.c; a.run(32, foes=0); clue(a, x + 11, 'A blue pointy hat, covered in frost.'); cast(a, x + 17, 'annie', bark='BRRR! IT IS FREEZING!'); cast(a, x + 22, 'mom', bark='THAT POOR BUG.')
+a.say(x + 12, 'KINAN', 'A pointy hat. A mountain of snow. This was no ordinary grump. This was a WIZARD.')
+L.write(OUT + 'l16.js', HD)
+
+# ---- 17 BLIZZARD MOUNTAIN ----
+L = lv(PEAK, 17, 'BLIZZARD MOUNTAIN', 420, 'jingle', 0.46, 'snow'); L.up = 32
+a = L.act('UP THE MOUNTAIN')
+a.say(2, 'SHAD', '(on the phone) Dress warm, bud! And if the snow starts to GLOW, run!')
+a.run(16); a.gap(3); a.run(12, fly=True); a.highblock(gift='tree'); a.gap(3); a.run(10, foes=2); a.stairs(); a.gap(3); a.run(12)
+a.say(a.c, 'DAD', 'What do you call a wizard in a snowstorm? LOST, bud. He is just... he is lost. So am I.')
+a.run(14, hidden=True); cast(a, a.c - 6, 'dad', bark='IS THIS THE PARKADE?'); a.shelves(visible='heart'); a.gap(3); a.run(12); cast(a, a.c - 5, 'elf', bark='GO GET HIM!', gift=5); a.tunnel(8, golden=True); a.run(10)
+a = L.act('THE WIZARD\'S STAIRS')
+a.say(3, 'ANNIE', "The ice is climbing up the stairs! It will freeze ANYTHING it touches. Go, go, go!")
+a.run(16, foes=0); cast(a, 11, 'annie', bark='CHALO, CHALO!')
+shaft(a, 'frost', None, floors=4, say=['ANNIE', 'The frost is rising! CLIMB!'],
+      done=['KINAN', 'I made it! And there is a light on up there. Somebody is... carving something?'], spd=0.62)
+L.write(OUT + 'l17.js', HD)
+
+# ---- 18 THE BLIZZARD WIZARD ----
+L = lv(PEAK, 18, 'THE BLIZZARD WIZARD', 420, 'deck', 0.48, 'snow')
+a = L.act('THE LAST STORM')
+a.say(2, 'KINAN', 'One wizard. One frozen festival. One kid with a LOT of snowballs. Let us go!')
+a.run(16, foes=2); a.gap(3); a.run(12, fly=True); a.highblock(gift='popper'); a.gap(3); a.run(12, foes=2, hidden=True); a.shelves(visible='heart'); a.gap(3); a.run(12)
+cast(a, a.c - 4, 'dad', act='vac'); a.run(20, foes=4); a.tunnel(8, golden=True); a.run(10); cast(a, a.c - 4, 'cat2', bark='...MEOW.', gift='heart')
+a = L.act('SECOND PLACE')
+a.run(16, foes=1); a.gap(3); a.run(12, foes=0); boss_room(a, 'xmas-wizard')
+x = a.c; a.run(92, foes=0)
+cast(a, x + 8, 'wizard', bark='FORTY YEARS!'); cast(a, x + 13, 'grandma', bark='A HOT SPOON, DEAR.')
+a.say(x + 9, 'KINAN', 'So who beat you? Who came first, forty years in a row?')
+a.say(x + 10, 'GRANDMA (EDMONTON)', '...It was me, sweetheart. I use a hot spoon.')
+a.say(x + 11, 'MOM', 'MOTHER!')
+a.say(x + 12, 'KINAN', 'Grandma?! You were the CHAMPION this whole time?!', hold=True)
+a.say(x + 30, 'GRANDMA (EDMONTON)', 'You carve beautifully, young man. How about this year, we make one TOGETHER?')
+a.say(x + 31, 'THE BLIZZARD WIZARD', 'Together? Nobody ever asked me together. ...I have something in my eye. It is an icicle.')
+a.say(x + 32, 'KINAN', 'Un-freeze the festival, and you can stand right beside us. Deal?', hold=True)
+for k, (who, bark) in enumerate([('elf', 'ALL THE GLOVES ARE FIXED!'), ('humbug', 'EARPLUGS! BEST GIFT EVER.'), ('elf', 'TEE HEE!'), ('chenoa', 'HOT CHOCOLATE IS BACK!'), ('annie', 'SHABASH!'), ('dad', 'THAT WAS VERY ICE OF THEM.'), ('mom', 'NOBODY LICK THE STATUE.'), ('shad', 'WAY TO GO, BUD!')]): cast(a, x + 32 + k * 5, who, bark=bark)
+cast(a, x + 71, 'statue'); cast(a, x + 75, 'cat1', bark='MEOW!'); cast(a, x + 77, 'dog1', bark='WOOF!')
+a.say(x + 56, 'DAD', "That's one cool sculpture, bud. You could say they really... broke the ICE.")
+a.say(x + 57, 'MOM', '...That one was actually good. Do not tell him.')
+a.say(x + 68, 'THE BLIZZARD WIZARD', 'FIRST PLACE! WE GOT FIRST PLACE! Kid, there is a box for you under your tree. Careful. It is chilly.', hold=True)
+a.goal = {'col': x + 82, 'row': GROUND - 1}
+L.write(OUT + 'l18.js', HD)
+
+# ============ CHRISTMAS WORLD 4: THE CASE OF THE STOLEN MIDNIGHT ============
 # New Year's Eve: every clock stops at 11:59. One clue a level: a mitten (Grandma), crumbs (Chenoa), a chewed pencil (Shad), a hose
 # clamp (Dad), and in the tower's gears all of those, plus a sock (Mom) and a scanner battery (Annie). EVERYBODY did it: when the
 # holiday ends, Kinan goes home, and nobody wanted that. The toque gag ends here too: it is under the hat.
@@ -351,28 +482,28 @@ SITE = world(['snowball', 'raccoon', 'gopher'], ['pigeon', 'bauble'])
 MUSE = world(['babydino', 'jumpgift', 'toysoldier'], ['plane', 'bauble'])
 TOWER = world(['toysoldier', 'raccoon', 'jumpgift'], ['pigeon', 'plane'])
 
-# ---- 13 ELEVEN FIFTY-NINE ----
-L = lv(HOME, 13, 'ELEVEN FIFTY-NINE', 405, 'deck', 0.28, 'laundry')
+# ---- 19 ELEVEN FIFTY-NINE ----
+L = lv(HOME, 19, 'ELEVEN FIFTY-NINE', 405, 'deck', 0.28, 'laundry')
 a = L.act('THE PARTY')
 a.say(2, 'SHAD', "Happy New Year's Eve, bud! One minute to midnight! Get ready to count down!")
 a.say(3, 'KINAN', 'TEN! NINE! EIGHT! ...Wait. The clock is not moving.')
-a.run(18); cast(a, 9, 'clock'); cast(a, 14, 'shad', bark='ANY SECOND NOW!'); a.gap(3); a.run(12, fly=True); a.stairs()
+a.run(18); cast(a, 9, 'clock'); cast(a, 20, 'shad', bark='ANY SECOND NOW!'); a.gap(3); a.run(12, fly=True); a.stairs()
 a.say(a.c + 2, 'DAD', "I'd tell you a joke about a broken clock, bud, but this isn't the TIME.")
 a.run(14, hidden=True); cast(a, a.c - 6, 'dad', bark='TICK... TICK...'); a.gap(3); a.run(12); a.tunnel(8); a.run(10)
 a = L.act('EVERY SINGLE CLOCK')
-a.say(3, 'ANNIE', 'The oven clock, the car clock, my PHONE! All 11:59! Somebody has stolen midnight, Kinan!')
+a.say(3, 'ANNIE', 'The oven clock, the car clock, my PHONE! All 11:59! Somebody has stolen midnight, detective!')
 a.run(16, foes=2); cast(a, 11, 'annie', bark='EVEN MY PHONE!'); a.shelves(visible='heart'); a.gap(3); a.run(12); cast(a, a.c - 5, 'clock'); a.tower('ladder'); a.gap(3); a.run(12); cast(a, a.c - 5, 'cat3', bark='PURRRR.', gift=3)
 a.boards(); a.run(12); a.tunnel(9, golden=True); a.run(10)
 a = L.act('THE FIRST CLUE')
 a.run(14, foes=2); a.gap(3); a.run(10); a.spring(); a.run(8); a.gap(3); a.run(12)
-x = a.c; a.run(34, foes=0); cast(a, x + 6, 'clock'); clue(a, x + 11, 'A fuzzy grey mitten, stuck in the clock. It smells like cookies.'); cast(a, x + 17, 'grandma', bark='WHAT MITTEN?', gift='heart'); cast(a, x + 22, 'mom', bark='BEDTIME... EVENTUALLY.')
+x = a.c; a.run(34, foes=0); cast(a, x + 6, 'clock'); clue(a, x + 11, 'A fuzzy grey mitten, stuck in the clock. It smells like cookies.'); cast(a, x + 17, 'grandma', bark='WHAT MITTEN, DEAR?', gift='heart'); cast(a, x + 22, 'mom', bark='BEDTIME... EVENTUALLY.')
 a.say(x + 12, 'KINAN', 'Grandma? Is this YOUR mitten?')
 a.say(x + 13, 'GRANDMA (EDMONTON)', 'Me? Oh, sweetheart. I am just an old lady. Have a cookie! Look over THERE!')
-a.say(x + 14, 'KINAN', 'No midnight, no New Year. Detective Kinan is back on the case!', hold=True)
-L.write(OUT + 'l13.js', HD)
+a.say(x + 14, 'KINAN', 'No midnight, no New Year. The detective is back on the case!', hold=True)
+L.write(OUT + 'l19.js', HD)
 
-# ---- 14 THE CLOCK SHOP ----
-L = lv(SHOPC, 14, 'THE CLOCK SHOP', 412, 'jingle', 0.34, 'cocoa')
+# ---- 20 THE CLOCK SHOP ----
+L = lv(SHOPC, 20, 'THE CLOCK SHOP', 412, 'jingle', 0.34, 'cocoa')
 a = L.act('A HUNDRED CLOCKS')
 a.say(2, 'KINAN', 'A hundred clocks. And not ONE tick. This is the creepiest shop EVER.')
 a.run(16); a.gap(3); a.run(12, fly=True); a.highblock()
@@ -380,16 +511,16 @@ a.say(a.c + 1, 'DAD', 'Did you hear about the hungry clock, bud? It went back FO
 a.say(a.c + 1, 'KINAN', '...Four seconds. It went back for seconds. Dad. Please.')
 a.run(14, hidden=True); cast(a, a.c - 6, 'dad', bark='FOUR SECONDS!'); a.gap(3); a.run(10); a.tower('ladder', visible='heart'); a.run(12)
 a = L.act('THE CUCKOO ROOM')
-a.say(3, 'MOM', 'Kinan, do not touch ANYTHING in here. Robin, that means you too.')
+a.say(3, 'MOM', 'Sweetie, do not touch ANYTHING in here. Honey, that means you too.')
 a.run(14); cast(a, 11, 'mom', bark='HANDS IN POCKETS!'); a.shelves(); a.gap(3); a.run(10, foes=2); a.stairs(); a.gap(3); a.run(12); cast(a, a.c - 5, 'clock'); a.tunnel(9, golden=True); a.run(8); a.spring(); a.run(12); cast(a, a.c - 5, 'dog2', bark='WOOF!', gift=3)
 a = L.act('THE LAST COOKIE')
 a.run(14); a.gap(3); a.run(12); boss_room(a, 'xmas-chenoa')
 x = a.c; a.run(30, foes=0); clue(a, x + 11, 'Cookie crumbs INSIDE the cuckoo clock. Fresh ones.'); cast(a, x + 17, 'annie', bark='VERY FRESH!')
 a.say(x + 12, 'KINAN', 'A mitten AND crumbs. So there were TWO of them...')
-L.write(OUT + 'l14.js', HD)
+L.write(OUT + 'l20.js', HD)
 
-# ---- 15 THE NIGHT SHIFT ----
-L = lv(SITE, 15, 'THE NIGHT SHIFT', 413, 'deck', 0.4, 'snow')
+# ---- 21 THE NIGHT SHIFT ----
+L = lv(SITE, 21, 'THE NIGHT SHIFT', 413, 'deck', 0.4, 'snow')
 a = L.act('THE JOB SITE')
 a.say(2, 'SHAD', 'My job site! Nothing to see here, bud! No clues at all! Great! Let us go home!')
 a.run(16); cast(a, 11, 'shad', bark='NOTHING HERE!'); a.gap(3); a.run(12, fly=True); a.tower('ladder', visible='heart'); a.gap(3); a.run(12)
@@ -403,10 +534,10 @@ a = L.act('THE FOREMAN')
 a.run(14); a.gap(3); a.run(12); boss_room(a, 'xmas-foreman')
 x = a.c; a.run(30, foes=0); clue(a, x + 11, 'A carpenter pencil. Chewed. Somebody was NERVOUS.'); cast(a, x + 17, 'shad', bark='LOTS OF GUYS CHEW PENCILS!')
 a.say(x + 12, 'KINAN', 'A mitten. Crumbs. A pencil. How many people steal ONE minute?!')
-L.write(OUT + 'l15.js', HD)
+L.write(OUT + 'l21.js', HD)
 
-# ---- 16 THE MUSEUM AT NIGHT ----
-L = lv(MUSE, 16, 'THE MUSEUM AT NIGHT', 414, 'jingle', 0.44, 'cocoa')
+# ---- 22 THE MUSEUM AT NIGHT ----
+L = lv(MUSE, 22, 'THE MUSEUM AT NIGHT', 414, 'jingle', 0.44, 'cocoa')
 a = L.act('AFTER CLOSING')
 a.say(2, 'KINAN', '(whispering) The museum. At night. With ALL the dinosaurs. This is the best clue EVER.')
 a.run(16); a.gap(3); a.run(12, fly=True); a.stairs(); a.gap(3); a.run(12); a.shelves(visible='heart')
@@ -415,18 +546,18 @@ a.say(a.c + 1, 'MOM', "Ha! ...No. I did not laugh. That was a cough.", fx='laugh
 a.run(14, hidden=True); cast(a, a.c - 7, 'dad'); cast(a, a.c - 4, 'mom'); a.gap(3); a.run(10)
 a = L.act('THE BONE HALL')
 a.say(3, 'ANNIE', 'Something BIG is awake in here. My scanner says it is VERY grumpy. Chalo... slowly.')
-a.run(14, foes=2); cast(a, 11, 'annie', bark='SHHH!'); a.highblock(); a.gap(3); a.run(10); a.boards(); a.run(10); a.tower('ladder'); a.gap(3); a.run(12)
+a.run(14, foes=2); cast(a, 11, 'annie', bark='QUIET, PLEASE!'); a.highblock(); a.gap(3); a.run(10); a.boards(); a.run(10); a.tower('ladder'); a.gap(3); a.run(12)
 cast(a, a.c - 6, 'cat2', bark='...MEOW.', act='dash')
-a.say(a.c - 8, 'KINAN', 'Vader?! ...You know what? I am not even surprised.')
+a.say(a.c - 8, 'KINAN', 'The cat?! ...You know what? I am not even surprised.')
 a.tunnel(9, golden=True); a.run(12); cast(a, a.c - 5, 'cat4', bark='MEOW!', gift='heart')
 a = L.act('WAY PAST BEDTIME')
 a.run(14); a.gap(3); a.run(12); boss_room(a, 'xmas-rex')
-x = a.c; a.run(30, foes=0); clue(a, x + 11, "A hose clamp. The kind that goes on a HYDRO VAC."); cast(a, x + 17, 'dad', bark='NEVER SEEN IT.'); cast(a, x + 21, 'mom', bark='ROBIN...')
+x = a.c; a.run(30, foes=0); clue(a, x + 11, "A hose clamp. The kind that goes on a HYDRO VAC."); cast(a, x + 17, 'dad', bark='NEVER SEEN IT.'); cast(a, x + 21, 'mom', bark='HONEY...')
 a.say(x + 12, 'KINAN', "Dad?! No. It can't be. Unless... unless it was ALL of them.")
-L.write(OUT + 'l16.js', HD)
+L.write(OUT + 'l22.js', HD)
 
-# ---- 17 THE BIG CLOCK TOWER ----
-L = lv(TOWER, 17, 'THE BIG CLOCK TOWER', 415, 'deck', 0.48, 'snow'); L.up = 32
+# ---- 23 THE BIG CLOCK TOWER ----
+L = lv(TOWER, 23, 'THE BIG CLOCK TOWER', 415, 'deck', 0.48, 'snow'); L.up = 32
 a = L.act('THE STUCK GEARS')
 a.say(2, 'KINAN', 'The biggest clock in the city. If I can start THIS one, midnight has to come back!')
 a.run(16); a.gap(3); a.run(12, fly=True); a.highblock(); a.gap(3); a.run(10, foes=2); a.tower('ladder', visible='heart'); a.gap(3); a.run(12)
@@ -438,10 +569,10 @@ a.say(3, 'DAD', "Bud, before you go up... the confetti machine is up there. And 
 a.run(16, foes=0); cast(a, 11, 'dad', bark='OOPS. AGAIN.')
 shaft(a, 'confetti', None, floors=4, say=['DAD', 'It is ALL coming out, bud! CLIMB!'],
       done=['KINAN', "The gears are JAMMED! A mitten, a cookie, a pencil, a clamp, a battery... and MOM'S SOCK?! They ALL did it!"], spd=0.62)
-L.write(OUT + 'l17.js', HD)
+L.write(OUT + 'l23.js', HD)
 
-# ---- 18 MIDNIGHT: everybody did it ----
-L = lv(CITY, 18, 'MIDNIGHT', 416, 'jingle', 0.42, 'snow')
+# ---- 24 MIDNIGHT: everybody did it ----
+L = lv(CITY, 24, 'MIDNIGHT', 416, 'jingle', 0.42, 'snow')
 a = L.act('ONE MINUTE LEFT')
 a.say(2, 'KINAN', 'The clock is ticking again! ONE minute! I have to get home and hear the whole confession!')
 a.run(16); a.gap(3); a.run(12, hidden=True); a.shelves(visible='heart'); a.gap(3); a.run(12)
@@ -454,19 +585,19 @@ a.boss = {'kind': 'chase', 'look': 'snow', 'startCol': 8, 'col1': a.c - 12, 'spd
           'say': ['CHENOA', 'SNOW! So much snow! RUN, little bro!'], 'done': ['KINAN', 'Made it! And there they are. ALL the suspects. In ONE room.']}
 a = L.act('THE CONFESSION')
 x = 0; a.run(112, foes=0)
-cast(a, 9, 'clock', runs=True); cast(a, 15, 'grandma', bark='THE MITTEN WAS MINE.'); cast(a, 18, 'chenoa', bark='THE CRUMBS TOO.'); cast(a, 21, 'annie', bark='MY BATTERY!'); cast(a, 24, 'dad', bark='MY CLAMP.'); cast(a, 27, 'mom', bark='MY SOCK.'); cast(a, 31, 'shad', bark='MY PENCIL.')
+cast(a, 9, 'clock', runs=True); cast(a, 21, 'grandma', bark='THE MITTEN WAS MINE.'); cast(a, 24, 'chenoa', bark='THE CRUMBS TOO.'); cast(a, 21, 'annie', bark='MY BATTERY!'); cast(a, 24, 'dad', bark='MY CLAMP.'); cast(a, 27, 'mom', bark='MY SOCK.'); cast(a, 31, 'shad', bark='MY PENCIL.')
 a.say(12, 'KINAN', "I have solved it. Who stole midnight? You. And you. And you. It was EVERYBODY!")
 a.say(13, 'MOM', "...All right. It's true. We each stopped a clock. Just a LITTLE bit.")
 a.say(14, 'KINAN', 'But WHY?!', hold=True)
 a.say(30, 'SHAD', "Because when the holidays end, you go home, bud. And nobody wanted that part.")
 a.say(31, 'KINAN', '...You guys. You know I can just come BACK, right?')
 a.say(32, 'DAD', "Huh. We did not think of that. ...Well, that's a load off my MINUTE.", hold=True)
-for k, (who, bark) in enumerate([('grandpa', 'ELEVEN OUT OF TEN.'), ('magpie', 'KAK!'), ('king', 'HAPPY NEW SACK!'), ('snowman', 'I GOT INVITED!'), ('moose', 'REINDEER.')]): cast(a, 44 + k * 6, who, bark=bark)
+for k, (who, bark) in enumerate([('grandpa', 'ELEVEN OUT OF TEN.'), ('magpie', 'KAK!'), ('king', 'BOTTLE CAPS FOR EVERYBODY!'), ('snowman', 'I GOT INVITED!'), ('moose', 'REINDEER.'), ('elf', 'TEE HEE HEE!'), ('humbug', 'BAH. FINE. ONE PARTY.'), ('wizard', 'HAPPY NEW ICE!')]): cast(a, 38 + k * 4, who, bark=bark)
 cast(a, 73, 'cat1', bark='MEOW!'); cast(a, 75, 'dog1', bark='WOOF!'); cast(a, 77, 'cat3', bark='PURRRR.'); cast(a, 79, 'dog2', bark='WOOF!'); cast(a, 84, 'fire'); cast(a, 91, 'tree'); cast(a, 97, 'clock', runs=True)
 a.say(80, 'KINAN', 'FIVE! FOUR! THREE! TWO! ONE!')
 a.say(81, 'DAD', "HAPPY NEW YEAR! I haven't told you a joke since LAST year, bud!")
 a.say(82, 'KINAN', 'DAD!')
 a.say(98, 'SHAD', 'Best Christmas ever, bud. Come back any time. Well. Any time but 11:59.', hold=True)
 a.goal = {'col': 104, 'row': GROUND - 1}
-L.write(OUT + 'l18.js', HD)
+L.write(OUT + 'l24.js', HD)
 print('xmas written')

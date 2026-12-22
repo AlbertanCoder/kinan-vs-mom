@@ -17,12 +17,12 @@
   /* Season 2 (2026-11-10): test levels that are never on the map (levels/lab/, not in the manifest; ?lab=<name> plays one) */
   var LAB_RE = /^lab-[a-z0-9-]{1,30}$/;
   /* THE CHRISTMAS LEVELS (2026-12): levels/xmas/, played from their own screen (index.html xmasScreen), never on the world map */
-  var XMAS_RE = /^xmas-([1-9]|1[0-8])$/;   /* six to a Christmas world */
+  var XMAS_RE = /^xmas-([1-9]|1[0-9]|2[0-4])$/;   /* six to a Christmas world */
   var MAX_UP = 45;   /* Season 2: a tall level has up to 45 extra rows above the usual 15 (four screens tall) */
   var TOY_KEYS = ['gift', 'brick', 'spring', 'shelf', 'board', 'crack', 'crate'];   /* board: a wooden taekwondo board, only a KICK breaks it (2026-10-28) · crack, crate: only a BUTT SLAM breaks them (2026-10-29) */
   /* what a gift block can pop (index.html hitGift/giveItem); 'gold' marks the
      golden-candle block — its reward is not wired yet (ER-6), it pops nothing */
-  var GIFT_PRIZES = ['candle', 'popper', 'cake', 'heart', 'hat', 'lasso', 'umbrella', 'gold'];
+  var GIFT_PRIZES = ['candle', 'popper', 'cake', 'heart', 'hat', 'lasso', 'umbrella', 'tree', 'gold'];
   /* B1 boss arenas (docs/LEVEL-AUTHORING.md §4.7): the bosses index.html knows (ARENA_KINDS) */
   var ARENA_BOSSES = ['mom', 'principal', 'neighbour', 'goalie',
     'moose', 'foreman', 'conductor', 'chenoa', 'barker', 'bronco',   /* B2: Worlds 3-5 */
@@ -32,7 +32,7 @@
     'hunter-drone', 'firewall',   /* World 9: the hunter drone (9-fort), Annie's Firewall (9-castle) */
     'grandmas', 'mom-final',   /* World 10: the Grandmothers' Picnic (10-fort), Mom's Last Inspection (10-castle) */
     'brick-rex', 'droid-commander', 'alpha-rex', 'mirror-kinan',   /* World 11: the realm guardians (11-2 .. 11-5) */
-    'xmas-magpies', 'xmas-king', 'xmas-mom', 'xmas-goalie', 'xmas-conductor', 'xmas-moose', 'xmas-chenoa', 'xmas-foreman', 'xmas-rex',   /* the Christmas levels: the same bosses, new lines (index.html "THE CHRISTMAS CAST") */
+    'xmas-magpies', 'xmas-king', 'xmas-mom', 'xmas-goalie', 'xmas-conductor', 'xmas-moose', 'xmas-elves', 'xmas-humbug', 'xmas-wizard', 'xmas-chenoa', 'xmas-foreman', 'xmas-rex',   /* the Christmas levels: the same bosses, new lines (index.html "THE CHRISTMAS CAST") */
     'core-guardian', 'glitchy-last'];   /* World 11: the Core Guardian (11-fort), Glitchy's Last Stand (11-castle) */
   /* the six family pets (index.html PET_DEFS): cat1 Ginger, dog1 Chikastino, cat2 Vader, dog2 Hunter, cat3 Duchess, cat4 Tuxedo */
   var PET_IDS = ['cat1', 'dog1', 'cat2', 'dog2', 'cat3', 'cat4'];

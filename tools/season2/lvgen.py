@@ -265,7 +265,8 @@ class Level:
         skips a line once Kinan is 48 columns past it, unless its conversation has started (lines within 3 columns of each
         other). So: lines written close together (within 15 columns) become one conversation, and a conversation that would
         still be waiting when a fast runner (12 columns a second) is 40 columns past it moves on to where the one before ends."""
-        RUN = 8.0   # columns a second: a kid who keeps running (2026-11-11: the recorded voices take about 11 letters a second,
+        cap = getattr(self, 'talk_max', None)   # (the Christmas levels: a line never leaves its spot by more than this, nor passes a boss)
+        RUN = getattr(self, 'talk_run', 8.0)   # columns a second: a kid who keeps running (2026-11-11: the recorded voices take about 11 letters a second,
                     # so a line is 5-12 s; a flat-out sprint (15 a second) outruns the talk, and the game drops a line 48 columns late)
         def secs(t, who=None):   # how long the game keeps a line up: its reading time, or its recording + 0.4 s when that is longer
             read = max(2.4, min(6.0, len(t) / 15.0)); clip = CLIPS.get(talk_hash(who, t)) if who else None
@@ -285,6 +286,7 @@ class Level:
         if groups and groups[0][0][0] <= 3 and groups[0][0][4] == 0:   # the level's opening conversation starts the moment the level does
             for l in groups[0]: l[0] = 1                                 # (Kinan stands at column 2: a line there waited for his first step)
         self.talk_moves = []
+        home = {id(g): g[0][0] for g in groups}
         # (2026-11-14, Shad: nobody talks over a rope or a ring gap) the swing gaps, in level columns: a conversation that would
         # start just before one (within ~3 s at a kid's pace) or on it starts just after it instead (inside its act)
         swings = []; b = 0
@@ -314,6 +316,9 @@ class Level:
                     continue
                 if free > (c + 28) / RUN + wait:   # it would be skipped: start it where the queue is free (inside its act)
                     nc = min(b0 + a.c - 4, int((free - wait) * RUN) - 20)
+                    if cap is not None:
+                        nc = min(nc, home[id(g)] + cap); ar = a.extra.get('arena')
+                        if ar and c < b0 + ar['col']: nc = min(nc, b0 + ar['col'] - 8)
                     if nc > c:
                         self.talk_moves.append((g[0][1], c - b0, nc - b0, ' / '.join(l[1] + ': ' + l[2][:40] for l in g)))
                         for k, l in enumerate(g): l[0] = nc + k
