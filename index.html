@@ -871,11 +871,14 @@ html .modebtn #saveNote{white-space:normal;overflow:visible;text-overflow:clip}
    cards, short screens sit in the middle */
 @media (min-width:900px) and (min-height:560px){
   .app{max-width:max(880px,min(1600px,calc((100dvh - 200px) * 1.8)))}
-  html.menus .app{max-width:max(880px,min(1680px,calc((100dvh - 40px) * 1.8)))}
+  .stage.s2play .bossline{font-size:15px;padding:4px 11px}
+  html.menus:not(.fsdesk) .app{max-width:max(880px,min(1680px,calc((100dvh - 40px) * 1.8)))}
   html.menus .scrc{width:min(1180px,100%);margin:0 auto}
   html.menus .screen.owmode .scrc{width:100%}
   html.menus .tiny{font-size:14px}html.menus .eyebrow{font-size:13px}
 }
+/* a level on a computer: as big as the window lets it be (no thumb buttons to leave room for) */
+@media (min-width:900px) and (min-height:560px) and (hover:hover) and (pointer:fine){html:not(.fsdesk):not(.menus) .app{max-width:max(880px,min(1680px,calc((100dvh - 122px) * 1.8)))}html:not(.fsdesk):not(.menus) .stage{max-width:calc((100dvh - 122px) * 1.8)}}
 .screen.scened{padding:0;background:#17215a}
 .titlecv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 .screen.scened>.scrv{z-index:1}.screen.scened>.scrfoot{z-index:1}
@@ -4041,6 +4044,10 @@ function owPlay(n, i, s) {
   if (!playLevel(s.id)) worldMapScreen();   /* a level that can't load says why (toast) and the map comes back */
 }
 function owLeave() {
+  if (owXmas) {   /* what is said on the Christmas map stays on the map: it talked over a level's own first line (2026-12-22) */
+    Story.q = Story.q.filter((x) => !XMAP_LINES[x.id]);
+    if (Story.cur && XMAP_LINES[Story.cur.id]) { XMAP_SAY[xmapWorld || 1].forEach((id) => { progress.storyHeard = progress.storyHeard || {}; progress.storyHeard[id] = 1; }); save(); const q = Story.q; Story.stop(); Story.q = q; }
+  }
   owXmas = false;
   cutAbort();   /* a cutscene stops when something else takes the screen (not while it opens the map itself) */
   if (!owOn) return;
@@ -10327,11 +10334,11 @@ function updatePlayer() {
     if (Math.abs(P.vx) < 0.08) P.vx = 0;
     if (ice && Math.abs(P.vx) > 1 && frame % 4 === 0) part(P.x + 5, P.y + P.h, { vx: -P.vx * 0.2, vy: -0.3, life: 14, size: 1, color: '#ffffff', g: 0 });
   }
-  if (L.wind && boss === 'off' && (frame % 300) < 90) {   /* the Calgary Tower: a gust of wind pushes you back */
+  if (L.wind && !(isXmas(L.levelId) && P.x < 12 * T) && boss === 'off' && (frame % 300) < 90) {   /* the Calgary Tower: a gust of wind pushes you back */
     P.vx = Math.max(-F.RUN_MAX, P.vx - 0.12);
     if (frame % 300 === 0) toast('💨 <b>WIND!</b> Keep running!', 1200);
   }
-  if (L.tw && L.tw.gust > 0) {   /* World 7: a warned gust pushes Kinan back: weaker in the air, never past a slow walk, never off a ledge he stands on */
+  if (L.tw && L.tw.gust > 0 && !(isXmas(L.levelId) && P.x < 12 * T)) {   /* World 7: a warned gust pushes Kinan back: weaker in the air, never past a slow walk, never off a ledge he stands on */
     const g = L.tw.gust * (P.onGround ? 0.12 : 0.05), bx = Math.floor((P.x - 4) / T), fy = Math.floor((P.y + P.h + 2) / T);
     if (!P.onGround || solid(bx, fy) || tileAt(bx, fy) === 7 || isSlope(tileAt(bx, fy)) || isSlope(tileAt(bx, fy - 1))) P.vx = P.vx < -1.2 ? P.vx : Math.max(-1.2, P.vx - g);
   }
@@ -24025,6 +24032,15 @@ function xmasPresent(world) {
   curScreen = 'xmaspresent';
   el.stageLbl.textContent = gameLabel() + ' · CHRISTMAS';
   const cv = $('#xpCanvas'), g = cv.getContext('2d'), btn = $('#xpBtn'), say = $('#xpSay'), id = ++xpLoop;
+  /* the picture gives way to the words: a long card used to push the button off the bottom of the screen */
+  const fit = () => {
+    cv.style.width = '';
+    if (matchMedia('(orientation:landscape) and (max-height:500px)').matches) return;   /* sideways the words are beside it */
+    const v = el.screen.querySelector('.scrv') || el.screen;
+    for (let k = 0; k < 5; k++) { const over = v.scrollHeight - v.clientHeight; if (over <= 0 || cv.offsetWidth <= 160) break; cv.style.width = Math.max(160, Math.floor(cv.offsetWidth - (over + 2) * 260 / 124)) + 'px'; }
+  };
+  const onSize = () => { if (cv.isConnected) fit(); else window.removeEventListener('resize', onSize); };
+  window.addEventListener('resize', onSize);
   const show = () => {
     const s = STEPS[step]; t = 0;
     if (s.fx === 'shake') { SFX.thud(); }
@@ -24044,6 +24060,7 @@ function xmasPresent(world) {
       : '<b>' + s.who + ':</b> ' + escAttr(s.say) + (s.fx === 'wear' ? '<br><small>' + G.words + ' to you in every level. (Backpack › Hats changes it.)</small>' : '');
     btn.textContent = s.btn;
     $('#xpTitle').textContent = step >= 5 ? G.wish : step >= 3 ? (G.pet === 'dog1' ? '🐕' : G.pet === 'elf' ? '🧝' : '🐈‍⬛') + ' Case closed!' : G.first;
+    fit();
     const said = s.voice || (s.card ? 'Merry Christmas, bud! Love, your big bro.' : s.say);
     VO.playFile(lineClip([s.who, said]), { html: '<b>' + s.who + ':</b> ' + said, who: whoOfVoice(s.who) });
   };
@@ -24421,7 +24438,7 @@ function titleScene(xmas) {
     ['#0b1038', '#101848', '#17215a', '#20306e', '#2c4284', '#3d5798'].forEach((c, k) => R(c, 0, VH * k / 6, VW, VH / 6 + 1));
     for (let k = 0; k < 70; k++) if ((Math.floor(t / 500) + k * 7) % 9) R(k % 4 ? '#8fa2dc' : '#ffffff', hash(k) * VW, hash(k + 90) * VH * 0.62, 1, 1);
     if (xmas) for (let k = 0; k < 3; k++) { g.fillStyle = ['rgba(90,255,170,.13)', 'rgba(120,190,255,.12)', 'rgba(230,130,255,.09)'][k]; g.beginPath(); g.moveTo(0, 20 + k * 10); for (let x = 0; x <= VW; x += 8) g.lineTo(x, 22 + k * 11 + Math.sin(x / 40 + t / 1900 + k) * 9); for (let x = VW; x >= 0; x -= 8) g.lineTo(x, 60 + k * 11 + Math.sin(x / 46 + t / 1500 + k) * 8); g.fill(); }
-    g.fillStyle = '#f7efc8'; g.beginPath(); g.arc(VW - 24, 24, 10, 0, 6.284); g.fill(); g.fillStyle = '#e4d9a4'; g.fillRect(VW - 28, 20, 4, 3); g.fillRect(VW - 21, 27, 3, 2);
+    if (VW > VH) { g.fillStyle = '#f7efc8'; g.beginPath(); g.arc(VW - 24, 24, 10, 0, 6.284); g.fill(); g.fillStyle = '#e4d9a4'; g.fillRect(VW - 28, 20, 4, 3); g.fillRect(VW - 21, 27, 3, 2); }   /* (upright it would sit behind the name) */
     const far = xmas ? '#5f78b8' : '#24405c', near = xmas ? '#a9bfe6' : '#2c5a3c', top = xmas ? '#eef4ff' : '#4f9a4a';
     for (const [c, y, a, q] of [[far, 34, 12, 61], [near, 18, 8, 43]]) { g.fillStyle = c; g.beginPath(); g.moveTo(0, VH); for (let x = 0; x <= VW + 6; x += 6) g.lineTo(x, fy - y + Math.sin(x / q + y) * a * 0.6); g.lineTo(VW, VH); g.fill(); }
     for (let k = 0; k < Math.ceil(VW / 26); k++) { const x = k * 26 + hash(k) * 16, y = fy - 14 + hash(k + 5) * 8, h = 20 + hash(k + 9) * 12; g.fillStyle = xmas ? '#2b5a6e' : '#1f4a34'; for (let q = 0; q < 3; q++) { g.beginPath(); g.moveTo(x - 8 + q * 1.6, y - q * h / 4); g.lineTo(x, y - q * h / 4 - h / 2); g.lineTo(x + 8 - q * 1.6, y - q * h / 4); g.fill(); } if (xmas) R('#dfeaff', x - 2, y - h - 1, 4, 2); }

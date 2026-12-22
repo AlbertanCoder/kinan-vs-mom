@@ -95,14 +95,16 @@ test.describe('QA fix: a 1920 x 1080 screen gets a big game, not an 880 px colum
     expect(errors).toEqual([]);
   });
 
-  test('a 1280 x 720 window keeps today\'s layout (the 880 px column)', async ({ browser }, testInfo) => {
+  test('a 1280 x 720 window: the title uses the width, nothing scrolls (2026-12-22: it was an 880 px column)', async ({ browser }, testInfo) => {
     /* the touch-tablet project's browser counts as a touch device, whose sideways layout uses the whole width by design */
     test.skip(testInfo.project.name === 'touch-tablet-chromium', 'a touch tablet gets the sideways layout (full width), not the desktop column');
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     const page = await ctx.newPage();
     await page.goto(BASE);
     const app = (await page.locator('.app').boundingBox())!;
-    expect(Math.round(app.width)).toBeLessThanOrEqual(880);
+    expect(app.width).toBeGreaterThan(1100);
+    expect(inside(app, 1280, 720)).toBe(true);
+    await noScroll(page);
     await ctx.close();
   });
 });

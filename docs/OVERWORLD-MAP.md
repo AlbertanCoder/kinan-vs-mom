@@ -45,6 +45,17 @@ the train east to Montreal: `CUT_ESCAPE_RIDE` in `index.html`; World 6's is the 
 plane). A save standing in an unreleased world lands on the furthest open stop. Tests reach the later worlds' maps with
 `__k11.owRelease(n)` (developer mode only, kept for the tab's session).
 
+### The Christmas maps (2026-12-22, `map/worlds/xmas.js`, index.html `xmasScreen`)
+
+Four worlds of six stops in `KINAN.X`, never in `KINAN.W`: the main trail does not know them. `KINAN.mount(host, { set: 'xmas' })`
+picks them. Stop i of world n plays `xmas-((n-1)*6+i+1)`; the next stop opens when the one before is beaten; every world's first
+stop is always open through JUMP; the way on to the next world opens when the sixth level is beaten. Saved: `progress.xmap { w, at }`
+and `progress.xmas`. Extra world fields: `tag`, `shut`, `end`, `night`, `glow`, `cast`, `path: 'candy'`. The words between the
+buttons come from `opts.words(stop, world)` (both maps). On a phone held upright the picture is 300 wide and up to 400 tall.
+
+Every script is asked for with the build number (`?v=NN`): bump `KV_BUILD`, the script tags and the `sw.js` cache together
+(levels-registry.test.ts checks). Without it a browser can keep an old level list for ten minutes after an update.
+
 ### Jump to a level (2026-11-10, index.html block "JUMP TO A LEVEL")
 **JUMP** beside the map's PLAY, or Menu › **🧭 Jump to a level**, lists the worlds Kinan has reached (each with how many of
 its levels are beaten); tap one, then any of its levels that is beaten or open, and Kinan lands on that stop (the saved
