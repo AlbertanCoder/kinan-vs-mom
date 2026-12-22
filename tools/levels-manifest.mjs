@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Writes levels/manifest.js: the list of level files index.html loads and
-   sw.js precaches. Every *.js under levels/wNN/ is a level, except names
+   sw.js precaches. Every *.js under levels/wNN/ or levels/xmas/ is a level, except names
    starting with "_" (drafts / templates).
      node tools/levels-manifest.mjs          rewrite the manifest
      node tools/levels-manifest.mjs --check  exit 1 if the manifest is stale
@@ -15,7 +15,7 @@ const OUT = join(LEVELS, 'manifest.js');
 
 export function levelFiles() {
   return readdirSync(LEVELS, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && /^w\d\d$/.test(d.name))
+    .filter((d) => d.isDirectory() && /^(w\d\d|xmas)$/.test(d.name))
     .map((d) => d.name)
     .sort()
     .flatMap((w) => readdirSync(join(LEVELS, w))

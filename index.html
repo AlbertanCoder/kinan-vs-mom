@@ -826,6 +826,7 @@ html.sideways .hud .iconbtn.menubtn{width:auto;min-width:76px;font-size:13px}
 /* the title (2026-10-28): PLAY / CONTINUE, then Start over and Menu side by side */
 .titlego{display:flex;flex-direction:column;gap:10px;width:min(480px,100%);margin:10px 0 4px}
 .titlerow{display:flex;gap:10px}
+.titlego .xmasbtn{width:100%;min-height:46px;font-size:16px;background:#a8232e;color:#fff;border-color:var(--edge)}
 .titlerow .titlebtn{flex:1 1 0;min-height:48px;font-size:16px}
 @media (orientation:landscape) and (max-height:500px){.titlego{margin:4px 0 0;gap:8px}.titlerow .titlebtn{min-height:42px}}
 /* the title screen (Shad, 2026-10-29): Kinan's picture, the title, PLAY, Start over / Menu and the golden-candle line,
@@ -1061,6 +1062,7 @@ html.nosubs #storyLine,html.nosubs #storyLineMap,html.nosubs #bossLine,html.nosu
     <div class="mpage" id="menuParty" hidden>
       <h2 class="mtitle">More games</h2>
       <div class="mgrid">
+        <button class="mitem" id="xmasMenuBtn" type="button">🎄 Christmas levels</button>
         <button class="mitem" id="smashBtn" type="button">🥊 Family Brawl</button>
         <button class="mitem" id="kartBtn" type="button">🏎️ Family Kart</button>
         <button class="mitem" id="buildBtn" type="button">🧱 Builder</button>
@@ -1407,7 +1409,7 @@ const VO_WHO = {
   'PUMPJACK PETE': 'f', "THE NEIGHBOUR'S WIFE": 'm', 'THE RACCOON KING': 'br', 'BRICK-REX': 'mech', 'MIRROR KINAN': 'k', SABUMNIM: 'sb', EVERYONE: 'k', 'SHAD AND CHENOA': 's',
   /* 2026-11-11 (Shad: "the voices are all the same"): Season 2's creatures, each its own kind of voice */
   'MR. MOLE': 'f', 'KING CRAB': 'cd', 'THE MARKET MONKEY': 'br', 'THE SNOW MONKEY': 'ps', 'THE GIANT AXOLOTL': 'lg', 'THE PIGEON KING': 'cd',
-  'THE MONSOON FROG': 'dz', 'THE SAMURAI ARMOUR': 'lj', 'THE LAVA IGUANA': 'n', 'THE STONE GARGOYLE': 'dz'
+  'THE MONSOON FROG': 'dz', 'THE SAMURAI ARMOUR': 'lj', 'THE LAVA IGUANA': 'n', 'THE STONE GARGOYLE': 'dz', 'THE GRUMPY SNOWMAN': 'f'
 };
 const whoOfVoice = (name) => VO_WHO[String(name || '').trim().toUpperCase()] || null;
 const VO = {
@@ -1610,6 +1612,21 @@ const Music = {
       lead: [72, 0, 76, 0, 79, 0, 76, 79, 74, 0, 77, 0, 81, 0, 77, 0, 72, 0, 76, 0, 79, 0, 84, 79, 77, 0, 76, 0, 74, 0, 71, 0],
       arp: [0, 1, 2, 1, 3, 1, 2, 1], drums: 'pop'
     },
+    /* the Christmas levels: two old carols anyone may use (Jingle Bells, 1857; Deck the Halls, traditional), 8 bars each */
+    jingle: {
+      bpm: 176,
+      chords: [[48, 52, 55, 60], [48, 52, 55, 60], [48, 52, 55, 60], [48, 52, 55, 60], [41, 45, 48, 53], [48, 52, 55, 60], [50, 54, 57, 60], [43, 47, 50, 55]],
+      lead: [76, 0, 76, 0, 76, 0, 0, 0, 76, 0, 76, 0, 76, 0, 0, 0, 76, 0, 79, 0, 72, 0, 0, 74, 76, 0, 0, 0, 0, 0, 0, 0,
+        77, 0, 77, 0, 77, 0, 0, 77, 77, 0, 76, 0, 76, 0, 76, 76, 76, 0, 74, 0, 74, 0, 76, 0, 74, 0, 0, 0, 79, 0, 0, 0],
+      arp: [0, 1, 2, 1, 3, 1, 2, 1], drums: 'pop'
+    },
+    deck: {
+      bpm: 150,
+      chords: [[48, 52, 55, 60], [48, 52, 55, 60], [43, 47, 50, 55], [48, 52, 55, 60], [43, 47, 50, 55], [48, 52, 55, 60], [48, 52, 55, 60], [43, 47, 50, 55]],
+      lead: [79, 0, 0, 77, 76, 0, 74, 0, 72, 0, 74, 0, 76, 0, 72, 0, 74, 76, 77, 74, 76, 0, 0, 74, 72, 0, 71, 0, 72, 0, 0, 0,
+        74, 0, 0, 76, 77, 0, 74, 0, 76, 0, 0, 77, 79, 0, 74, 0, 76, 78, 79, 0, 81, 83, 84, 0, 83, 0, 81, 0, 79, 0, 0, 0],
+      arp: [0, 2, 1, 2, 3, 2, 1, 2], drums: 'pop'
+    },
     boss: {
       bpm: 152,
       chords: [[45, 48, 52, 55], [41, 45, 48, 52], [43, 47, 50, 53], [40, 43, 47, 50]],
@@ -1655,13 +1672,13 @@ const Music = {
     if (this.next < c.currentTime - 0.5) this.next = c.currentTime + 0.05;
     let guard = 0;
     while (this.next < c.currentTime + 0.16 && guard++ < 12) {
-      const s = this.step, bar = Math.floor(s / 8) % 4, ch = tr.chords[bar];
+      const s = this.step, bar = Math.floor(s / 8) % tr.chords.length, ch = tr.chords[bar];
       const at = Math.max(0, this.next - c.currentTime);
       const dest = AudioSys.music;
       if (s % 2 === 0) AudioSys.tone(MIDI(ch[0] - 12), spb * 1.7, { type: 'triangle', vol: 0.20, at: at, dest: dest });
       const arpNote = ch[tr.arp[s % 8]] + 12;
       AudioSys.tone(MIDI(arpNote), spb * 0.85, { type: 'square', vol: 0.055, at: at, dest: dest });
-      if (tr.lead && tr.lead[s % 32]) AudioSys.tone(MIDI(tr.lead[s % 32] + (this.name === 'final' ? 0 : 0)), spb * 0.9, { type: 'square', vol: 0.085, at: at, dest: dest });
+      if (tr.lead && tr.lead[s % tr.lead.length]) AudioSys.tone(MIDI(tr.lead[s % tr.lead.length] + (this.name === 'final' ? 0 : 0)), spb * 0.9, { type: 'square', vol: 0.085, at: at, dest: dest });
       if (tr.drums === 'hard' || tr.drums === 'pop') {
         if (s % 4 === 0) AudioSys.tone(120, 0.11, { type: 'sine', vol: 0.22, at: at, slide: 55, dest: dest });
         if (s % 2 === 1) AudioSys.noise(0.035, { freq: 6500, vol: tr.drums === 'hard' ? 0.055 : 0.04, at: at, dest: dest });
@@ -3005,7 +3022,12 @@ const FOE = {
   snail: {beh: "walker", kind: "snail", color: "#c08a4a", spd: 0.3},
   bee: {beh: "flyer", kind: "bee", color: "#f6c445"},
   goat: {beh: "charger", kind: "goat", color: "#f4f1e8"},
-  rat: {beh: "walker", kind: "rat", color: "#8a8f96", spd: 1.1}
+  rat: {beh: "walker", kind: "rat", color: "#8a8f96", spd: 1.1},
+  /* the Christmas levels */
+  gingerbread: {beh: "walker", kind: "gingerbread", color: "#b8713a", spd: 0.9},
+  toysoldier: {beh: "walker", kind: "toysoldier", color: "#d8342c", spd: 0.7},
+  bauble: {beh: "flyer", kind: "bauble", color: "#e8364b"},
+  jumpgift: {beh: "hopper", kind: "jumpgift", color: "#2f9a4a", spd: 0.7}
 };
 /* Worlds 12-15 foes (docs/WORLDS-12-15-PLAN.md): local creatures, drawn as small pixel sprites facing right */
 const S2_FOE_ART = {
@@ -3029,6 +3051,10 @@ const S2_FOE_ART = {
   snail: { map: {"b": "#c08a4a", "s": "#e8c890", "g": "#9aa86a", "e": "#1b1220", "k": "#1b1220"}, rows: [".........k.k", ".........k.k", "...kkkk..kek", "..kbbbbk.kgk", ".kbsssbbkkgk", ".kbskksbkggk", ".kbssbsbkggk", ".kkbbbbkgggk", "kggggggggggk", ".kkkkkkkkkk.", "............", "............"] },
   bee: { map: {"y": "#f6c445", "w": "#e6f7ff", "e": "#1b1220", "k": "#1b1220"}, rows: ["....kk.kk...", "...kwwkwwk..", "...kwwkwwk..", "....kkkkk...", "..kyykyykk..", ".kyykyykyek.", ".kyykyykyyk.", "..kyykyykk..", "...kkkkk....", "............", "............", "............"] },
   goat: { map: {"w": "#f4f1e8", "g": "#c9c2b8", "h": "#8a7a6a", "e": "#1b1220", "k": "#1b1220"}, rows: [".........kk.", "........khk.", ".......kkwkk", ".......kwwek", "kk..kkkkwwk.", "kwkkwwwwwwkk", ".kwwwwwwwwk.", ".kwwgwwwwwk.", ".kwwwwwwwk..", "..kgk..kgk..", "..kk....kk..", "............"] },
+  gingerbread: { map: {"b": "#b8713a", "w": "#ffffff", "e": "#1b1220", "r": "#e8364b", "g": "#44c55a", "k": "#1b1220"}, rows: ["....kkkk....", "...kbbbbk...", "...kbebek...", "...kbbbbk...", "...kbwwbk...", ".kkkkbbkkkk.", "kbwbbrrbbwbk", ".kkkbbbbkkk.", "...kbggbk...", "...kbbbbk...", "..kbwkkwbk..", "..kkk..kkk.."] },
+  toysoldier: { map: {"h": "#2a2440", "y": "#f6c445", "s": "#f0c8a0", "r": "#d8342c", "w": "#ffffff", "b": "#2a5bd7", "e": "#1b1220", "k": "#1b1220"}, rows: ["....kkkk....", "...khhhhk...", "...khyyhk...", "...khhhhk...", "...ksesek...", "...kssssk...", "..krrwwrrk..", ".krrryyrrrk.", ".kskrwwrksk.", "..kkbbbbkk..", "...kbkkbk...", "...kkkkkk..."] },
+  bauble: { map: {"y": "#f6c445", "r": "#e8364b", "l": "#ff9aa6", "w": "#ffffff", "e": "#1b1220", "k": "#1b1220"}, rows: [".....kk.....", "....kyyk....", "...kkyykk...", "..krrrrrrk..", ".krllrrrrrk.", "krllrrrrrrrk", "krrrrerrerrk", "kwywywywywyk", "krrrrrrrrrrk", ".krrreerrrk.", "..krrrrrrk..", "...kkkkkk..."] },
+  jumpgift: { map: {"g": "#2f9a4a", "y": "#f6c445", "w": "#ffffff", "e": "#1b1220", "k": "#1b1220"}, rows: ["..kkk..kkk..", ".kyyykkyyyk.", ".kkyyyyyykk.", "kkkkkyykkkkk", "kggggyyggggk", "kkkkkkkkkkkk", ".kggwyywggk.", ".kggeyyeggk.", ".kgggyygggk.", ".kggkkkkggk.", ".kgggyygggk.", ".kkkkkkkkkk."] },
   rat: { map: {"g": "#8a8f96", "p": "#ff9bb0", "w": "#ffffff", "e": "#1b1220", "k": "#1b1220"}, rows: ["......kkkk..", "......kwwwk.", ".....kwwwwk.", "......kkkk..", "......kpkk..", "kk..kkggekk.", ".k.kgggggpk.", "..kggggggk..", ".kggggggk...", "..kgk.kgk...", "..kk..kk....", "............"] }
 };
 const S2_FOE_IMG = {};
@@ -3165,6 +3191,10 @@ const S2_LOOKS = (() => {
     348: L('Chichen Itza at Dawn', ['#f0a0a0', '#fde0c0'], '#7a6a4a', '#a8946a', '#a8743a', '#f6c445', [['sun', { x: 90, y: 120, r: 26, c: 'rgba(255,200,120,.95)' }], ['pyramid', { c: '#9a8a6a' }], ['jungle']]),
     349: L('The Volcano', ['#3a1a1a', '#8a3a2a'], '#3a2a2a', '#7a4a3a', '#ff6a2a', '#f6c445', [['volcano'], ['mountains', { c: '#4a2a2a', h: 50 }]], { dark: true }),
     350: L("The Crater's Heart", ['#2a0a0a', '#6a1a0a'], '#3a2020', '#8a3a2a', '#ff6a2a', '#f6c445', [['cave', { c: '#3a1a14' }]], { dark: true }),
+    /* the Christmas levels (levels/xmas/) */
+    400: L('A Snowy Street in Saskatoon', ['#1c2a5a', '#8a7ab0'], '#6a7a9a', '#f4f8fc', '#a8323e', '#f6c445', [['stars', { n: 26 }], ['moon'], ['firs', { far: true, c: '#3a4a7a', snow: '#a8b4d8', lift: 6, h: 54 }], ['snowhouses'], ['bulbs'], ['snowfall', { n: 46 }]], { dark: true }),
+    401: L('The Toy Workshop', ['#3a2418', '#5a3a26'], '#5a3a26', '#d8a868', '#a8323e', '#f6c445', [['bricks', { c: '#38241a' }], ['toyshelves'], ['bulbs']], { dark: true }),
+    402: L('The North Pole', ['#081230', '#2a4a7a'], '#5a7aa0', '#f4f8fc', '#3a78a8', '#f6c445', [['stars', { n: 60 }], ['aurora'], ['mountains', { c: '#3a4f80', h: 60, snow: true }], ['sleigh'], ['firs'], ['snowfall', { n: 60 }]], { dark: true }),
     360: L('Paris Streets', ['#8fc8f0', '#f4f0e8'], '#5a5a60', '#c9c4b8', '#3a5ab8', '#f6c445', [['clouds'], ['eiffel', { x: 340 }], ['paris'], ['awnings']]),
     361: L('The Seine', ['#9ad0f0', '#f8f4e8'], '#5a5a50', '#b8b0a0', '#3a5ab8', '#f6c445', [['clouds'], ['eiffel', { x: 120 }], ['paris', { c: '#e8e0cc' }], ['water', { y: 150, c: '#4a7a9a' }]]),
     362: L('The Catacomb Tunnels', ['#1a1a20', '#3a3a40'], '#3a3434', '#7a7068', '#a8a090', '#f6c445', [['cave', { c: '#2a2624' }], ['arches']], { dark: true }),
@@ -3351,7 +3381,7 @@ function buildLevel(def) {
      between two acts stands on the first solid tile from the top at its column, not on the floor line */
   if (s2.moves) for (const sm of seams) for (let y = -up; y < ROWS; y++) if (g[(y + up) * w + sm.x] === 1) { sm.ty = y - 1; break; }
   return {
-    i: 0, g, w, foes, candles, gifts, checkpoint, petSpot: null, petCrate, talk,
+    i: 0, g, w, foes, candles, gifts, checkpoint, song: def.song || null, petSpot: null, petCrate, talk,
     arenaX: w + 4, arenaW: 28, len: cols, buildPads: [], ice: false, wind: false, up: up,   /* no arena: the boss gate can never fire; up: Season 2's tall levels */
     startT: [sp.col, sp.row], newWorld: true, th: levelTheme(def.theme),
     src: { name: def.id + ' ' + def.name },
@@ -3404,6 +3434,7 @@ function secretExitFound() {
 /* a level's id in words: '1-5' stays '1-5'; '1-castle' / '1-fort' / '1-secret' read WORLD 1 CASTLE / FORT / SECRET (QA 2026-10-28) */
 function levelTag(id) {
   if (/^lab-/.test(String(id))) return 'TEST LEVEL';   /* Season 2: ?lab=... test levels */
+  if (isXmas(id)) return 'CHRISTMAS LEVEL ' + String(id).slice(5);
   const m = /^(\d+)-(fort|secret|castle)$/.exec(String(id));
   return m ? 'WORLD ' + m[1] + ' ' + m[2].toUpperCase() : String(id);
 }
@@ -3446,10 +3477,54 @@ function levelReturn() {
   running = false; Music.stop();
   /* Season 2: a lab level (?lab=...) is a test: it saves nothing and goes back to the map as it was */
   if (window.KinanLevels && KinanLevels.isLab && KinanLevels.isLab(L.levelId)) { if (L.s2) s2Card(); else worldMapScreen({ notice: 'PLAYGROUND DONE!' }); return; }   /* the end-of-level card (Season 2) */
+  if (isXmas(L.levelId)) { xmasBeaten(L.levelId, got); xmasScreen({ won: L.levelId }); return; }   /* the Christmas levels have their own screen */
   /* back to the SMW overworld map (Producer ruling 2026-10-27): the level counts as beaten there and the next stop opens */
   worldMapScreen(owLevelBeaten(L.levelId, got, L.secretExitTo || null));
 }
 
+/* ============================================================
+   THE CHRISTMAS LEVELS (2026-12-22: a gift for Kinan's Christmas visit). Three levels, levels/xmas/ (made by
+   tools/season2/xmas.py), on their own screen: the title's 🎄 button (in the season), Menu › More games (always),
+   or the link ?xmas=1. All open from the start and off the world map: they never touch the main story's progress.
+   progress.xmas { 'xmas-1': 1, ... }: the ones he has finished.
+   ============================================================ */
+const isXmas = (id) => !!(window.KinanLevels && KinanLevels.isXmas && KinanLevels.isXmas(id));
+const XMAS_LEVELS = [['xmas-1', '🏠', 'SNOW DAY IN SASKATOON'], ['xmas-2', '🧸', 'THE TOY WORKSHOP'], ['xmas-3', '⛄', 'THE NORTH POLE EXPRESS']];
+const xmasDone = () => XMAS_LEVELS.filter(([id]) => (progress.xmas || {})[id]).length;
+/* the title's button shows from mid-November to mid-January */
+function xmasSeason(d) { d = d || new Date(); const m = d.getMonth(), day = d.getDate(); return m === 11 || (m === 10 && day >= 15) || (m === 0 && day <= 15); }
+function xmasBeaten(id, candlesGot) {
+  progress.xmas = progress.xmas || {}; progress.xmas[id] = 1;
+  const add = Math.max(0, Math.floor(Number(candlesGot) || 0));
+  progress.wallet = (progress.wallet || 0) + add; progress.totalCandles = (progress.totalCandles || 0) + add;
+  save();
+}
+function xmasScreen(o) {
+  o = o || {};
+  owLeave();
+  const n = xmasDone(), all = n === XMAS_LEVELS.length, next = XMAS_LEVELS.find(([id]) => !(progress.xmas || {})[id]);
+  showScreen(
+    '<p class="eyebrow">' + (o.won ? '🎉 Level clear!' : '🎁 A Christmas present from Shad') + '</p>' +
+    '<h1 class="title"><span class="t2">🎄 ' + (all ? 'Merry Christmas, Kinan!' : 'Christmas Levels') + '</span></h1>' +
+    '<p class="lede">' + (all ? 'You beat all three! I made these just for you, bud. Love, your big bro <b>Shad</b>. 🎁' : 'Three brand-new levels, just for you. Play them in any order!') + '</p>' +
+    '<div class="titlego xmasgo">' + XMAS_LEVELS.map(([id, ico, name], k) => {
+      const done = !!(progress.xmas || {})[id];
+      return '<button class="modebtn' + (next && next[0] === id ? ' go' : '') + '" type="button" data-xmas="' + id + '"><span class="mico">' + ico + '</span><span class="mt"><b>' + (k + 1) + ' · ' + name + '</b><small>' +
+        (done ? '✅ Beaten' + (goldenHas(id) ? ' · golden candle found!' : ' · there is still a golden candle hiding!') : 'Press to play') + '</small></span></button>';
+    }).join('') +
+    '<div class="titlerow"><button class="btn titlebtn" id="xmasBack" type="button">◀ Title screen</button></div></div>'
+  );
+  Music.play('jingle');
+  curScreen = 'xmas';
+  el.stageLbl.textContent = gameLabel() + ' · CHRISTMAS';
+  refreshMenuCounters();
+  $$('[data-xmas]', el.screen).forEach((b) => b.addEventListener('click', () => {
+    AudioSys.init(); SFX.click();
+    const go = () => { if (curScreen === 'xmas' && !playLevel(b.dataset.xmas)) xmasScreen(); };
+    if (window.KinanLevels) KinanLevels.whenReady(go);
+  }));
+  $('#xmasBack').addEventListener('click', () => { SFX.click(); titleScreen(); });
+}
 /* ============================================================
    THE OVERWORLD MAP (Contract §9 ruling 2026-10-27; docs/OVERWORLD-MAP.md).
    Title → PLAY → the map at the saved spot → a stop launches its level
@@ -8261,6 +8336,7 @@ const DEFAULT_PROGRESS = { unlocked: 1, beaten: [], stars: {}, bestScore: {}, to
   subtitles: true, voices: true,   /* fixes run 2: Settings "Subtitles" and "Voices" switches (both ON unless he turns one off) */
   autoRun: true,   /* V2: Kinan runs by himself; holding SHIFT or X walks. Off = classic hold-to-run (wantRun()) */
   storyHeard: {},   /* V1: the story lines already heard to the end (each is said once) */
+  xmas: {},   /* the Christmas levels he has finished { 'xmas-1': 1 } */
   goldenCandles: {}, unlockedLevels: [],   /* authored levels (pass A): golden candle per level id; levels a secret exit opened */
   levelsBeaten: {}, wmap: null,   /* the overworld map (2026-10-27): levels finished by id; where Kinan stands { w, at } */
   introSeen: false, escapes: {},   /* CUTSCENES (2026-10-28): the opening was shown; worlds whose castle escape played { 1: 1 } */
@@ -8354,8 +8430,10 @@ function loadProgress() {
   out.hintRun = p.hintRun === true;   /* the one-time starter hint (round-2 P10) */
   /* pass A: golden candles per authored level id, and levels a secret exit unlocked (1-7 -> '1-secret') */
   const levelIdOk = (k) => typeof k === 'string' && /^\d{1,2}-(\d{1,2}|fort|secret|castle)$/.test(k);
+  out.xmas = {};
+  if (p.xmas && typeof p.xmas === 'object' && !Array.isArray(p.xmas)) for (const k in p.xmas) if (/^xmas-[1-9]$/.test(k) && p.xmas[k]) out.xmas[k] = 1;
   out.goldenCandles = {};
-  if (p.goldenCandles && typeof p.goldenCandles === 'object' && !Array.isArray(p.goldenCandles)) for (const k in p.goldenCandles) if (levelIdOk(k) && p.goldenCandles[k]) out.goldenCandles[k] = 1;
+  if (p.goldenCandles && typeof p.goldenCandles === 'object' && !Array.isArray(p.goldenCandles)) for (const k in p.goldenCandles) if ((levelIdOk(k) || /^xmas-[1-9]$/.test(k)) && p.goldenCandles[k]) out.goldenCandles[k] = 1;
   out.unlockedLevels = Array.isArray(p.unlockedLevels) ? p.unlockedLevels.filter((id, k, a) => levelIdOk(id) && a.indexOf(id) === k) : [];
   /* the overworld map: an old save starts the new map fresh at World 1 (its candles, golden candles and pets stay) */
   out.levelsBeaten = {};
@@ -8937,7 +9015,7 @@ function refreshMenuCounters() {
    level: this level's golden candle (0/1); in a legacy stage: its 3 puzzle-room golden candles;
    on the menus: every golden candle found so far. */
 const goldenHas = (id) => !!(progress.goldenCandles && progress.goldenCandles[id]);
-const goldenTotal = () => Object.keys(progress.goldenCandles || {}).length;
+const goldenTotal = () => Object.keys(progress.goldenCandles || {}).filter((k) => !/^xmas-/.test(k)).length;   /* the main game's: a Christmas level's is shown on its own screen */
 function hudGold(menu) {
   let txt;
   if (!menu && L && L.authored) txt = L.golden ? (goldenHas(L.levelId) ? '1/1' : '0/1') : String(goldenTotal());
@@ -9212,7 +9290,7 @@ $('#voicesBtn').addEventListener('click', () => {
 applySubsVoices();
 /* captions for the soundtrack: one label whenever the music changes */
 const musicPlay0 = Music.play.bind(Music);
-Music.play = (name) => { if (name && name !== Music.name) caption('(♪ ' + ({ title: 'menu theme', stage: 'stage theme', boss: 'boss theme', final: 'finale theme' }[name] || name + ' music') + ')'); return musicPlay0(name); };
+Music.play = (name) => { if (name && name !== Music.name) caption('(♪ ' + ({ title: 'menu theme', stage: 'stage theme', boss: 'boss theme', final: 'finale theme', jingle: 'Jingle Bells', deck: 'Deck the Halls' }[name] || name + ' music') + ')'); return musicPlay0(name); };
 $('#restartBtn').addEventListener('click', () => {
   setPaused(false); SFX.click();
   if (smash) { smashRematch(); return; }
@@ -9231,6 +9309,7 @@ $('#mapBtnP').addEventListener('click', () => {
   if (smash) { const online = smash.online; endSmash(); if (online) netLeave(); smashMenu(); return; }
   if (kart) { const online = kart.online; endKart(); if (online) netLeave(); kartMenu(); return; }
   if (L && L.custom) { builderMenu(); return; }
+  if (L && L.authored && isXmas(L.levelId)) { xmasScreen(); return; }
   if (L && L.authored) { worldMapScreen(); return; }   /* a level from the overworld map goes back to it */
   mapScreen();
 });
@@ -9669,6 +9748,7 @@ function galleryOpen() { return import('./3d/js/gallery.js').then((m) => m.openG
 $('#galleryBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); galleryOpen(); });
 $('#smashBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (inGame()) leaveGame(); smashMenu(); });
 $('#kartBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (inGame()) leaveGame(); kartMenu(); });
+$('#xmasMenuBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (inGame()) leaveGame(); else menuShow(false); xmasScreen(); });
 $('#buildBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (inGame()) leaveGame(); builderMenu(); });
 /* the classic 11 stages (the legacy build), kept for old saves: a classic stage left half-played resumes, otherwise the old stage map */
 $('#classicBtn').addEventListener('click', () => {
@@ -9771,7 +9851,7 @@ function startStage(i, silent, custom) {
   camY = custom && custom.up ? clamp(Math.round(spawn.y - H * 0.55), -custom.up * T, 0) : 0;
   const bb = $('#bBackBtn'); if (bb) bb.hidden = !(custom && custom.opts && custom.opts.editor);   /* 🔨 back to building, in a test play */
   el.stageLbl.textContent = custom ? (custom.authored ? levelBarName(custom.levelId) + ' · ' + custom.levelName : 'BUILDER · ' + custom.src.name.toUpperCase()) : stageLabel(i);
-  $('#mapBtnP').textContent = custom && !custom.authored ? 'My levels' : custom && custom.authored ? '🗺️ World map' : 'Stage map';
+  $('#mapBtnP').textContent = custom && !custom.authored ? 'My levels' : custom && custom.authored ? (isXmas(custom.levelId) ? '🎄 Christmas levels' : '🗺️ World map') : 'Stage map';
   updHud();
   Music.play(custom && custom.song ? custom.song : (LV[i].song || (LV[i].final || LV[i].final2 ? 'final' : 'stage')));
   if (!silent) toast('<b>' + stageName(i).toUpperCase() + '</b> · ' + LV[i].place + ' · ' + LV[i].clock, 1700);
@@ -10388,7 +10468,7 @@ function giveItem(kind) {
     const id = L && L.authored && !lab ? L.levelId : null, fresh = !!id && !goldenHas(id);
     if (fresh) { progress.goldenCandles = progress.goldenCandles || {}; progress.goldenCandles[id] = 1; save(); }
     SFX.win(); flashScreen();
-    toast('<i class="candle-ico gold"></i> <b>GOLDEN CANDLE!</b> ' + (fresh ? 'Saved: ' + goldenTotal() + ' found so far.' : 'You already found this one.'), 2600);
+    toast('<i class="candle-ico gold"></i> <b>GOLDEN CANDLE!</b> ' + (fresh ? (isXmas(id) ? 'You found the Christmas one!' : 'Saved: ' + goldenTotal() + ' found so far.') : 'You already found this one.'), 2600);
     if (id) Story.bark('golden');   /* V1: Kinan, when nobody else is talking (authored levels) */
   }
   updHud();
@@ -12325,6 +12405,14 @@ const S2_RISES = {
   tide: { say: ['MOM', 'The tide is coming in fast! Kinan, stay close... and CLIMB!'], fill: 'rgba(46,130,214,.55)', top: 'rgba(230,247,255,.95)', bits: ['#bfe8ff', '#2f6fd8'] },
   gargoyle: { say: ['CHENOA', 'Little bro! That gargoyle is coming up the tower after you. CLIMB!'], fill: 'rgba(60,56,72,.35)', top: 'rgba(160,156,170,.8)', bits: ['#8a8698', '#c9c4d6'] }
 };
+/* the Christmas levels' boss and hazard (levels/xmas/), beside Worlds 12-15's */
+Object.assign(S2_POPPERS, {
+  snowman: { who: 'THE GRUMPY SNOWMAN', helper: 'SHAD', start: 'HMPH! Nobody EVER builds me a friend. So NO Christmas for ANYBODY!', tip: 'He hides in the snow piles, bud! When one wobbles, get ready to jump on his hat!',
+    smart: ['THE SNOWMAN IS GETTING FROSTIER!', 'HE IS EVEN FROSTIER NOW!'], friend: 'You came all this way... to play with ME? Best Christmas ever. The way is open, friend!', sab: 'He comes up on YOUR floor. Run to him and jump on his hat!' }
+});
+Object.assign(S2_RISES, {
+  cocoa: { say: ['SHAD', 'The hot cocoa is rising, bud! CLIMB!'], fill: 'rgba(122,68,34,.8)', top: 'rgba(255,240,222,.95)', bits: ['#ffffff', '#c98a5a'] }   /* the toy workshop's cocoa vats */
+});
 /* ---- THE AVALANCHE (a chase from the left: run!) ---- */
 function s2ChaseTick(B) {
   if (L.s2.freeze) return;
@@ -12344,7 +12432,7 @@ function s2ChaseTick(B) {
       hurt({ x: B.wallX, y: P.y + P.h / 2 });
       if (!P.dead) { P.vy = Math.min(P.vy, -3); P.cuttable = false; B.wallX -= 190; }   /* a bump and the snow backs off (never a shove into a gap) */
     }
-    if (P.x >= B.endX) { B.state = 'done'; Music.play('stage'); s2Say(B.done[0], B.done[1], 2.8); SFX.win(); }
+    if (P.x >= B.endX) { B.state = 'done'; Music.play(L.song || 'stage'); s2Say(B.done[0], B.done[1], 2.8); SFX.win(); }
   }
   if (B.state === 'done') B.wallX -= 3;
 }
@@ -12403,15 +12491,23 @@ function s2PopperDraw(look, x, y, friend) {
   } else if (look === 'pigeon') {
     R('#1b1220', -1, -1, 24, 20); R('#8a96aa', 0, 0, 22, 19); R('#4fae8a', 0, 12, 22, 3); R('#9b5de5', 0, 15, 22, 2); R('#f39a3a', 21, 7, 5, 3);
     R('#1b1220', 14, 5, 3, 3); R('#ff8a3d', 15, 5, 1, 1); R('#f6c445', 3, -5, 16, 5); R('#f6c445', 3, -8, 3, 3); R('#f6c445', 9, -8, 3, 3); R('#f6c445', 15, -8, 3, 3);
+  } else if (look === 'snowman') {   /* the Grumpy Snowman: a big snow head, coal eyes with cross brows, a carrot nose, a top hat with holly, a red scarf */
+    R('#1b1220', -2, -1, 26, 20); R('#f4f8fc', -1, 0, 24, 18); R('#c9d8ea', -1, 13, 24, 5); R('#ffffff', 2, 1, 9, 3);
+    R('#1b1220', 5, 6, 3, 3); R('#1b1220', 14, 6, 3, 3);
+    if (!friend) { R('#1b1220', 4, 3, 3, 1); R('#1b1220', 6, 4, 3, 1); R('#1b1220', 15, 3, 3, 1); R('#1b1220', 13, 4, 3, 1); }
+    R('#c9581a', 10, 9, 9, 3); R('#ff8a3d', 10, 9, 8, 2);
+    for (let k = 0; k < 5; k++) R('#1b1220', 5 + k * 3, (friend ? 13 : 15) + (k === 0 || k === 4 ? (friend ? 0 : 1) : (friend ? 1 : 0)), 2, 1);
+    R('#d8342c', -2, 17, 26, 3); R('#ffffff', 3, 17, 3, 3); R('#ffffff', 13, 17, 3, 3);
+    R('#1b1220', -2, -3, 26, 3); R('#2a2440', 4, -13, 14, 10); R('#d8342c', 4, -5, 14, 2); R('#44c55a', 13, -8, 4, 3); R('#e8364b', 14, -9, 2, 2);
   } else {
     R('#1b1220', -1, -1, 24, 20); R('#7a5236', 0, 0, 22, 19); R('#9b6e4c', 4, 8, 14, 10); R('#f6c445', 1, -4, 20, 5); R('#fff3b0', 9, -6, 4, 3);
     R('#1b1220', 6, 4, 2, 2); R('#1b1220', 14, 4, 2, 2); R('#ff9bb0', 9, 6, 4, 3); R('#e8d8c0', -2, 12, 4, 3); R('#e8d8c0', 20, 12, 4, 3);
   }
   if (friend) { ctx.fillStyle = '#ff6fae'; ctx.fillRect(x + 8, y - 14, 2, 2); ctx.fillRect(x + 12, y - 14, 2, 2); ctx.fillRect(x + 9, y - 12, 4, 2); }
 }
-const S2_POP_HOLES = { mole: ['#5b3a1e', '#3a2412', '#8a6a4a', '#c9a27a'], monkey: ['#a8743a', '#6a4422', '#c08a4a', '#f0c070'], snowmonkey: ['#dfe8f0', '#9fb4c8', '#f4f8fc', '#ffffff'],
+const S2_POP_HOLES = { mole: ['#5b3a1e', '#3a2412', '#8a6a4a', '#c9a27a'], monkey: ['#a8743a', '#6a4422', '#c08a4a', '#f0c070'], snowmonkey: ['#dfe8f0', '#9fb4c8', '#f4f8fc', '#ffffff'], snowman: ['#dfe8f0', '#9fb4c8', '#f4f8fc', '#ffffff'],
   axolotl: ['#2f6fd8', '#1b3f8a', '#6fc8ff', '#d6f0ff'], pigeon: ['#a8423a', '#5a2420', '#c9c4d6', '#ffffff'] };
-const S2_POP_ROCKS = { mole: ['#9a8a7a', '#c4b4a2'], monkey: ['#f39a3a', '#ffd06a'], snowmonkey: ['#e8eef6', '#ffffff'], axolotl: ['#6fc8ff', '#e6f7ff'], pigeon: ['#c9a26a', '#f4e0b0'] };
+const S2_POP_ROCKS = { mole: ['#9a8a7a', '#c4b4a2'], monkey: ['#f39a3a', '#ffd06a'], snowmonkey: ['#e8eef6', '#ffffff'], snowman: ['#c9d8ea', '#ffffff'], axolotl: ['#6fc8ff', '#e6f7ff'], pigeon: ['#c9a26a', '#f4e0b0'] };
 /* the summit creatures (the crab's fight) */
 function s2SummitDraw(look, c, x, y, tell) {
   const R = (col, a, b, w, h) => { ctx.fillStyle = col; ctx.fillRect(x + a, y + b, w, h); };
@@ -12470,6 +12566,7 @@ function s2TreatDraw(kind, sx, y) {
   else if (kind === 'dango') { R('#5b3a1e', 2, -2, 1, 11); R('#1b1220', -1, -2, 7, 3); for (const [c, k] of [['#ff9ac0', 0], ['#f4f1e8', 1], ['#7ad06a', 2]]) { R('#1b1220', 0, k * 3 - 1, 5, 4); R(c, 0, k * 3 - 1, 4, 3); } }
   else if (kind === 'churro') { R('#1b1220', 0, -2, 4, 11); R('#d8963a', 1, -2, 2, 10); R('#fff3c4', 1, -1, 1, 1); R('#fff3c4', 2, 3, 1, 1); R('#fff3c4', 1, 6, 1, 1); }
   else if (kind === 'sushi') { R('#1b1220', -2, 1, 10, 7); R('#f4f1e8', -1, 4, 8, 3); R('#ff8a4a', -1, 2, 8, 3); R('#ffc49a', 0, 2, 2, 1); R('#ffc49a', 4, 3, 2, 1); R('#2a3a2a', 2, 2, 2, 5); }
+  else if (kind === 'candycane') { R('#1b1220', 0, -3, 7, 5); R('#1b1220', 0, -1, 4, 10); R('#1b1220', 4, 0, 3, 3); R('#ffffff', 1, -2, 5, 2); R('#ffffff', 1, 0, 2, 8); R('#e8364b', 3, -2, 2, 2); R('#e8364b', 1, 1, 2, 2); R('#e8364b', 1, 5, 2, 2); R('#e8364b', 5, 0, 1, 2); }
   else if (kind === 'croissant') { R('#1b1220', -2, 2, 10, 6); R('#e8b04a', -1, 3, 8, 4); R('#c47a2a', 1, 3, 1, 4); R('#c47a2a', 4, 3, 1, 4); R('#ffe08a', 2, 3, 1, 1); }
 }
 /* the avalanche: a wall of snow from the left edge of the screen to its front, tumbling snowballs at the front */
@@ -12590,7 +12687,7 @@ function s2MoleTick(B) {
   /* 2026-11-11 (the owner: "a little challenge, getting harder as you go"): each Season 2 world's popper shakes his hole and
      rests 5% quicker than the last. His time up (the stomp window) stays the same: shortening it too made World 15's fight
      three times as long (2026-11-14 check: 80 s and a lost fight, against 25 s), not a little harder */
-  const wq = 1 - 0.05 * Math.max(0, Math.min(3, ((L && L.levelWorld) | 0) - 12));
+  const wq = L && isXmas(L.levelId) ? 1.1 : 1 - 0.05 * Math.max(0, Math.min(3, ((L && L.levelWorld) | 0) - 12));   /* (the Christmas snowman is a little gentler) */
   const ph = Math.min(3, B.hits), TELL = Math.round([50, 42, 36, 32][ph] * wq), UP = [118, 96, 80, 68][ph], REST = Math.round([40, 32, 26, 22][ph] * wq);   /* 4 stomps, quicker each time (Shad: "too easy") */
   for (const d of B.drops || []) {
     d.t++;
@@ -12605,7 +12702,7 @@ function s2MoleTick(B) {
   if (B.state === 'wait') {
     if (P.x > B.x0 + 2 * T && P.x < B.x1 - 2 * T && !P.dead) {
       B.state = 'hidden'; B.t = 90; s2Gate(B.gateL, B.rTop, B.rBot, true); s2Gate(B.gateR, B.rTop, B.rBot, true);   /* both walls shut for the fight */
-      Music.play('boss'); s2SayAll([[B.cr.who, B.cr.start], ['GLITCHY', B.cr.tip]]);
+      Music.play('boss'); s2SayAll([[B.cr.who, B.cr.start], [B.cr.helper || 'GLITCHY', B.cr.tip]]);
     }
     return;
   }
@@ -12643,21 +12740,21 @@ function s2MoleTick(B) {
       B.hits++; B.hitCd = 30; P.vy = -6.6; P.cuttable = false; SFX.stomp(); flashScreen();
       pop(B.hole.x - 12, B.hole.y - 34, 'BONK!', 40, '#f6c445'); sparks(B.hole.x, B.hole.y - 20, 12, ['#f6c445', '#fff']);
       if (B.hits >= 4) {
-        B.state = 'friend'; B.t = 180; s2Gate(B.gateR, B.rTop, B.rBot, false); s2Gate(B.gateL, B.rTop, B.rBot, false); Music.play('stage');
+        B.state = 'friend'; B.t = 180; s2Gate(B.gateR, B.rTop, B.rBot, false); s2Gate(B.gateL, B.rTop, B.rBot, false); Music.play(L.song || 'stage');
         s2Say(B.cr.who, B.cr.friend, 3.4); SFX.win();
         for (let k = 0; k < 6; k++) part(B.hole.x + rand(-10, 10), B.hole.y - 24, { vx: rand(-0.4, 0.4), vy: -0.6, life: 50, size: 2, color: '#ff6fae', glow: true, g: 0 });
         addCandle(10); pop(P.x, P.y - 20, '+10', 50, null, true);
       } else { B.state = 'hidden'; B.t = 60; s2Banner(['', B.cr.smart[0], B.cr.smart[1], 'ONE MORE STOMP!'][B.hits]); }
       return;
     } else if (hit === -1 && !B.bumpSaid && P.onGround) {   /* touching him from the side does nothing (no push, no hurt): only a stomp from above counts */
-      B.bumpSaid = true; s2Say('GLITCHY', 'Jump ON his head, Kinan! Land on top of him!', 2.6);
+      B.bumpSaid = true; s2Say(B.cr.helper || 'GLITCHY', 'Jump ON his head, Kinan! Land on top of him!', 2.6);
     }
     if (B.t <= 0 && ph >= 1) {   /* phase 2+: his dive shakes rocks loose from the ceiling: marked first (dust and a red !), then they fall */
       const n = ph >= 3 ? 3 : 2, span = B.x1 - B.x0 - 4 * T;
       for (let k = 0; k < n; k++) { const x = B.x0 + 2 * T + ((k + 0.5) / n) * span + rand(-20, 20); B.drops = B.drops || []; B.drops.push({ x: x, y: (B.rTop + 1) * T, t: 0, vy: 0, fall: false }); }
       AudioSys.noise(0.4, { filter: 'lowpass', freq: 300, vol: 0.09 }); shakeIt(1.5);
     }
-    if (B.t <= 0) { B.state = 'hidden'; B.t = REST; B.misses = (B.misses || 0) + 1; if (B.misses === 3 && !B.hits) s2Say('SABUMNIM', B.cr.sab, 3.4); }
+    if (B.t <= 0) { B.state = 'hidden'; B.t = REST; B.misses = (B.misses || 0) + 1; if (B.misses === 3 && !B.hits) s2Say(B.cr.helper || 'SABUMNIM', B.cr.sab, 3.4); }
   }
 }
 /* ---- THE GLITCH TIDE AND KING CRAB ---- */
@@ -12675,7 +12772,7 @@ function s2TideTick(B) {
     if (B.state === 'rise') {
       const k = clamp((B.bottom - B.tideY) / Math.max(1, B.bottom - B.stopY), 0, 1);
       B.tideY = Math.max(B.stopY, B.tideY - (0.56 + 0.26 * k) * (B.spd || 1));   /* about 20 s floor to summit: a steady climber stays ahead; a long stop and it catches up */
-      if (P.onGround && P.y + P.h <= B.summitY + 1 && inShaft) { if (B.summit) { B.state = 'crab'; B.t = 0; s2CrabStart(B); } else { B.state = 'friend'; Music.play('stage'); SFX.win(); B.talkIds = B.done ? [s2Say(B.done[0], B.done[1], 3)] : []; s2AfterLines(B); } }
+      if (P.onGround && P.y + P.h <= B.summitY + 1 && inShaft) { if (B.summit) { B.state = 'crab'; B.t = 0; s2CrabStart(B); } else { B.state = 'friend'; Music.play(L.song || 'stage'); SFX.win(); B.talkIds = B.done ? [s2Say(B.done[0], B.done[1], 3)] : []; s2AfterLines(B); } }
     }
     if (inShaft && P.y + P.h > B.tideY + 5 && !P.dead) {   /* it stings and pops him up; it never drowns him */
       if (P.inv <= 0) { hurt({ x: P.x + P.w / 2, y: P.y + P.h }); sparks(P.x + 5, B.tideY, 10, S2_RISES[B.look].bits.concat('#fff')); }
@@ -12728,7 +12825,7 @@ function s2CrabTick(B) {
     B.hits++; B.hitCd = 30; P.vy = -7; P.cuttable = false; SFX.stomp(); flashScreen();
     pop(c.x, B.summitY - c.h - 18, 'BONK!', 40, '#f6c445');
     if (B.hits >= 4) {
-      B.state = 'friend'; c.st = 'friend'; s2Gate(B.gateCol, B.gateTop, Math.round(B.summitY / T) - 1, false); Music.play('stage'); SFX.win();
+      B.state = 'friend'; c.st = 'friend'; s2Gate(B.gateCol, B.gateTop, Math.round(B.summitY / T) - 1, false); Music.play(L.song || 'stage'); SFX.win();
       B.talkIds = [s2Say(S2_SUMMITS[B.summit].who, S2_SUMMITS[B.summit].friend, 3.4)]; s2AfterLines(B);
       addCandle(15); pop(P.x, P.y - 20, '+15', 50, null, true);
     } else { c.st = 'walk'; c.t = 54; c.x = clamp(c.x - toK * 20, lo, hi); s2Banner(['', S2_SUMMITS[B.summit].smart[0], S2_SUMMITS[B.summit].smart[1], 'ONE MORE STOMP!'][B.hits]); }
@@ -12751,10 +12848,10 @@ function s2Respawn() {
       spot = { x: B.x0 + T + 3, y: B.summitY - P.h };
       continue;
     }
-    if (B.kind === 'chase') { B.state = 'wait'; B.wallX = -999; Music.play('stage'); continue; }
+    if (B.kind === 'chase') { B.state = 'wait'; B.wallX = -999; Music.play(L.song || 'stage'); continue; }
     if (B.kind === 'mole') { s2Gate(B.gateL, B.rTop, B.rBot, false); s2Gate(B.gateR, B.rTop, B.rBot, false); B.state = 'wait'; B.hits = 0; B.rocks = []; B.drops = []; B.hole = null; }
     else { if (B.crab) s2Gate(B.gateCol, B.gateTop, Math.round(B.summitY / T) - 1, false); B.state = 'wait'; B.hits = 0; B.crab = null; B.bubbles = []; B.waves = []; B.tideY = B.bottom + 40; }
-    Music.play('stage');
+    Music.play(L.song || 'stage');
   }
   return spot;
 }
@@ -22894,6 +22991,40 @@ const S2BG_LAYERS = {
   hedges(o, p1, p2, p3) { s2bgRep(p3 * 0.9, 50, (x, k) => { ctx.fillStyle = '#2f6a3a'; ctx.fillRect(x + 4, 156, 40, 20); ctx.fillStyle = '#3f7a4a'; ctx.fillRect(x + 4, 156, 40, 3); ctx.fillStyle = '#2f6a3a'; ctx.beginPath(); ctx.arc(x + 24, 146, 8, 0, 6.284); ctx.fill(); }); },
   frames(o, p1, p2) { s2bgRep(p2, 90, (x, k) => { ctx.fillStyle = '#c9a240'; ctx.fillRect(x + 14, 60, 56, 46); ctx.fillStyle = ['#3a5ab8', '#f6c445', '#44c55a', '#e8364b'][s2bgH(k, 4)]; ctx.fillRect(x + 18, 64, 48, 38); ctx.fillStyle = 'rgba(255,255,255,.45)'; const t = Math.sin((frame + k * 30) / 30) * 6; ctx.beginPath(); ctx.arc(x + 42 + t, 82, 8, 0, 6.284); ctx.fill(); ctx.fillStyle = '#2a2420'; ctx.fillRect(x + 36, 130, 12, 40); }); }
 };
+/* the Christmas levels' own layers */
+Object.assign(S2BG_LAYERS, {
+  /* a snowy street: gabled houses with snow on the roofs, lit windows, a wreath on the door and a string of lights */
+  snowhouses(o, p1, p2) { s2bgRep(p2, 84, (x, k) => {
+    const h = 44 + s2bgH(k, 3) * 7, y = 176 - h; ctx.fillStyle = ['#7a3b45', '#3f5a86', '#5d7a55', '#8a6a48'][s2bgH(k, 4)]; ctx.fillRect(x + 6, y, 64, h);
+    ctx.fillStyle = '#f4f8fc'; ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x + 38, y - 24); ctx.lineTo(x + 76, y + 2); ctx.fill(); ctx.fillStyle = '#c9d8ea'; ctx.fillRect(x, y + 1, 76, 3);
+    ctx.fillStyle = '#5a4038'; ctx.fillRect(x + 54, y - 26, 8, 14); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 53, y - 28, 10, 3);
+    for (const wx of [13, 49]) { ctx.fillStyle = '#ffe08a'; ctx.fillRect(x + wx, y + 14, 13, 12); ctx.fillStyle = '#5a4038'; ctx.fillRect(x + wx + 6, y + 14, 1, 12); ctx.fillRect(x + wx, y + 19, 13, 1); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + wx - 1, y + 26, 15, 2); }
+    ctx.fillStyle = '#4a2a24'; ctx.fillRect(x + 32, 152, 12, 24); ctx.fillStyle = '#2f8a3c'; ctx.fillRect(x + 35, 157, 6, 6); ctx.fillStyle = '#e8364b'; ctx.fillRect(x + 37, 162, 2, 2);
+    for (let q = 0; q < 9; q++) { ctx.fillStyle = ['#e8364b', '#f6c445', '#44c55a', '#6fc8ff'][(q + Math.floor(frame / 24)) % 4]; ctx.fillRect(x + 4 + q * 8, y + 5 + (q % 2), 2, 3); }
+  }); },
+  /* snowy fir trees; every third one is decorated with twinkling lights and a star */
+  firs(o, p1, p2) { s2bgRep(o.far ? p1 * 0.7 : p2, o.span || 52, (x, k) => {
+    const h = (o.h || 46) + s2bgH(k, 4) * 6, b = 176 - (o.lift || 0), cx = x + 24; ctx.fillStyle = '#4a3020'; ctx.fillRect(cx - 2, b - 8, 4, 8);
+    for (let t = 0; t < 3; t++) { const w = 18 - t * 4, y = b - 6 - t * h * 0.27; ctx.fillStyle = o.c || '#1f5a3a'; ctx.beginPath(); ctx.moveTo(cx - w, y); ctx.lineTo(cx, y - h * 0.42); ctx.lineTo(cx + w, y); ctx.fill(); ctx.fillStyle = o.snow || '#eaf2fa'; ctx.fillRect(cx - w + 2, y - 2, w * 0.7, 2); ctx.fillRect(cx + w * 0.4, y - 2, w * 0.5, 2); }
+    if (!o.far && s2bgH(k, 3) === 0) { for (let q = 0; q < 8; q++) { ctx.fillStyle = ['#e8364b', '#f6c445', '#6fc8ff', '#ff6fae'][(q + Math.floor(frame / 20)) % 4]; ctx.fillRect(Math.round(cx - 9 + (q * 7) % 18), Math.round(b - 11 - q * h * 0.08), 2, 2); } ctx.fillStyle = '#ffe08a'; ctx.fillRect(cx - 3, Math.round(b - 6 - h * 0.96) - 2, 7, 2); ctx.fillRect(cx - 1, Math.round(b - 6 - h * 0.96) - 5, 3, 7); }
+  }); },
+  /* the northern lights */
+  aurora(o, p1) { for (let r = 0; r < 3; r++) { ctx.fillStyle = ['rgba(90,240,170,.13)', 'rgba(110,200,255,.11)', 'rgba(190,120,255,.10)'][r]; for (let x = 0; x < W; x += 6) { const y = 26 + r * 15 + Math.sin((x + p1 * 0.2 + frame * 0.35) / 42 + r * 2) * 11; ctx.fillRect(x, y, 6, 34 + Math.sin((x + frame) / 23 + r) * 9); } } },
+  /* the sleigh crossing the sky: three reindeer, a red sleigh and its sack */
+  sleigh(o) { const x = ((frame * 0.6) % (W + 420)) - 130, y = (o.y || 52) + Math.sin(frame / 40) * 7, R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + a), Math.round(y + b), w, h); };
+    R('#8a2430', 0, 6, 26, 9); R('#e8364b', 1, 5, 24, 8); R('#f6c445', -3, 17, 32, 2); R('#a8743a', 0, -4, 12, 10); R('#e8364b', 15, -3, 7, 9); R('#f0c8a0', 17, -7, 5, 4); R('#ffffff', 17, -4, 5, 4); R('#e8364b', 16, -10, 6, 3); R('#f6c445', 28, 9, 78, 1);
+    for (let k = 0; k < 3; k++) { const a = 42 + k * 24, g = Math.floor(frame / 8 + k) % 2; R('#8a5a34', a, 5, 13, 6); R('#8a5a34', a + 11, 0, 5, 6); R('#5a3a1e', a + 1 + g, 11, 2, 5); R('#5a3a1e', a + 10 - g, 11, 2, 5); R('#c9a26a', a + 10, -4, 1, 4); R('#c9a26a', a + 14, -4, 1, 4); R(k === 2 ? '#ff3040' : '#1b1220', a + 16, 2, 2, 2); } },
+  /* inside the toy workshop: shelves of toys, frosted windows, candy-cane posts */
+  toyshelves(o, p1, p2) { s2bgRep(p2, 128, (x, k) => {
+    ctx.fillStyle = '#4a2c1a'; ctx.fillRect(x + 4, 40, 76, 130); ctx.fillStyle = '#6b4226'; for (const y of [72, 104, 136]) ctx.fillRect(x + 4, y, 76, 4);
+    for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) { const tx = x + 9 + q * 18, ty = 72 + r * 32, c = ['#a8323e', '#b8923a', '#35804a', '#3a78a8', '#a85a80'][(q + r * 2 + s2bgH(k, 5)) % 5]; ctx.fillStyle = c;
+      if ((q + r + s2bgH(k, 3)) % 3 === 0) { ctx.beginPath(); ctx.arc(tx + 6, ty - 6, 6, 0, 6.284); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(tx, ty - 7, 12, 2); }
+      else if ((q + r + s2bgH(k, 3)) % 3 === 1) { ctx.fillRect(tx, ty - 12, 12, 12); ctx.fillStyle = 'rgba(255,240,190,.6)'; ctx.fillRect(tx + 5, ty - 12, 2, 12); ctx.fillRect(tx, ty - 7, 12, 2); }
+      else { ctx.fillRect(tx, ty - 8, 14, 5); ctx.fillRect(tx + 3, ty - 12, 6, 4); ctx.fillStyle = '#1b1220'; ctx.fillRect(tx + 1, ty - 3, 3, 3); ctx.fillRect(tx + 9, ty - 3, 3, 3); } }
+    ctx.fillStyle = '#20305a'; ctx.fillRect(x + 90, 56, 28, 40); ctx.fillStyle = '#ffffff'; for (let q = 0; q < 6; q++) ctx.fillRect(x + 92 + (q * 11 + (frame >> 3)) % 25, 58 + (q * 13 + (frame >> 2)) % 36, 1, 1); ctx.fillStyle = '#8a5a34'; ctx.fillRect(x + 88, 54, 32, 3); ctx.fillRect(x + 88, 95, 32, 4); ctx.fillRect(x + 103, 56, 2, 40); ctx.fillStyle = '#eaf2fa'; ctx.fillRect(x + 88, 93, 32, 2);
+    for (let y = 30; y < 176; y += 10) { ctx.fillStyle = '#d8ccc8'; ctx.fillRect(x + 82, y, 4, 5); ctx.fillStyle = '#a8323e'; ctx.fillRect(x + 82, y + 5, 4, 5); }
+  }); }
+});
 const W12BG = {
   s2scene(th, p1, p2, p3) { for (const [k, o] of th.layers || []) { const f = S2BG_LAYERS[k]; if (f) f(o || {}, p1, p2, p3); } }
 };
@@ -23200,6 +23331,7 @@ function titleScreen() {
     '</div><div class="titleside">' +
     '<div class="titlego">' +
     '<button class="modebtn go btnbeat" id="startBtn" type="button"><span class="mico">🎂</span><span class="mt"><b>PLAY · ' + (mapGo ? 'CONTINUE' : 'START') + '</b><small id="saveNote">' + escAttr(playSub) + '</small></span></button>' +
+    (xmasSeason() ? '<button class="btn titlebtn xmasbtn" id="xmasBtn" type="button">🎄 Christmas levels' + (xmasDone() ? ' · ' + xmasDone() + '/' + XMAS_LEVELS.length : ' · NEW!') + '</button>' : '') +
     '<div class="titlerow">' +
     (cont || mapGo || hasGameToStartOver() ? '<button class="btn titlebtn" id="newBtn" type="button">🔄 Start over</button>' : '') +
     '<button class="btn titlebtn" id="titleMenuBtn" type="button" aria-haspopup="dialog" aria-controls="menu">☰ Menu</button>' +
@@ -23210,6 +23342,7 @@ function titleScreen() {
   { const sc = el.screen.querySelector('.scrc'); if (sc) sc.classList.add('titlescr'); }
   curScreen = 'title';
   $('#startBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); playEntry(); });
+  { const xb = $('#xmasBtn'); if (xb) xb.addEventListener('click', () => { AudioSys.init(); SFX.click(); xmasScreen(); }); }
   $('#titleMenuBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); menuShow(true); });
   const nb = $('#newBtn');
   if (nb) nb.addEventListener('click', () => { AudioSys.init(); SFX.click(); startOverScreen(); });
@@ -29715,6 +29848,8 @@ function worldLinkOpen() {
   if (!running && el.stage.hidden && !Cut.on && !menuIsOpen()) worldMapScreen();
 }
 if (WORLD_LINK && window.KinanLevels) KinanLevels.whenReady(worldLinkOpen);
+/* ?xmas=1 opens straight onto the Christmas levels */
+try { if (new URLSearchParams(location.search).get('xmas') === '1') xmasScreen(); } catch (e) { /* the title screen it is */ }
 /* a shared room link (…?smash=ABCD) opens the join screen with the code filled in */
 const SMASH_LINK = (new URLSearchParams(location.search).get('smash') || '').toUpperCase().replace(/[^A-Z]/g, '');
 if (SMASH_LINK.length === 4) smashOnlineScreen(SMASH_LINK);

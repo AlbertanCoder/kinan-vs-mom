@@ -438,7 +438,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PAIRS = [['cat2', 'dog1'], ['cat3', 'dog2'], ['cat4', 'dog1'], ['cat2', 'dog2']];
 
 async function main() {
-  const all = levelIds();
+  const all = levelIds().concat(['xmas-1', 'xmas-2', 'xmas-3'].filter((id) => (argVal('--levels') || '').split(',').includes(id)));   /* the Christmas levels: only when asked for by name */
   const only = argVal('--levels') ? argVal('--levels').split(',') : null;
   const shotsDir = argVal('--shots') ? resolve(argVal('--shots')) : null;
   const OUT = resolve(argVal('--out') || (only ? join(OUT_DIR, 'sweep-partial.json') : DEFAULT_OUT));

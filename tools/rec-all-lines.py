@@ -55,6 +55,7 @@ V = {
     'KING CRAB': ('en-AU-WilliamMultilingualNeural', '+4%', '+10Hz', None),        # *
     'THE MARKET MONKEY': ('en-NZ-MitchellNeural', '+14%', '+45Hz', None),          # * (en-IN-Prabhat was not being served)
     'THE MONSOON FROG': ('en-US-GuyNeural', '-16%', '-34Hz', None),                # *
+    'THE GRUMPY SNOWMAN': ('en-US-AndrewNeural', '-10%', '-26Hz', None),            # * (the Christmas levels)
     'THE SNOW MONKEY': ('en-US-EricNeural', '+12%', '+45Hz', None),                # *
     'THE SAMURAI ARMOUR': ('en-GB-ThomasNeural', '-12%', '-26Hz', 'echo'),         # *
     'THE GIANT AXOLOTL': ('en-GB-MaisieNeural', '+0%', '+15Hz', None),             # *

@@ -66,6 +66,7 @@ describe('the overworld map data (map/worlds)', () => {
   it('every level file sits on the stop of its world and slot, with the same kind and number', () => {
     expect(levels.length).toBeGreaterThan(0);
     for (const d of levels) {
+      if (/^xmas-/.test(d.id)) continue;   /* the Christmas levels have their own screen, not a map stop */
       /* World 12 has two maps: the 3D sneak peek (w12.js) and Season 2's 2D India (w12i.js, flat): the level files belong to the 2D one */
       const w = worlds.find((v) => v.n === d.world && !v.travel && (d.world !== 12 || v.flat));
       expect(w, d.id).toBeTruthy();
