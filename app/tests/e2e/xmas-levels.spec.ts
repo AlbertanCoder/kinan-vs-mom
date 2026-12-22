@@ -66,3 +66,25 @@ test('level 6 ends with the present: every step, the card from Shad, and a toque
   expect(p.levelsBeaten).toEqual({});
   expect(errors).toEqual([]);
 });
+
+test('World 2: the board turns to it, its last level gives the antlers, and World 1 is still there', async ({ page }) => {
+  const errors = watch(page);
+  await open(page);
+  await expect(page.locator('[data-xmas]')).toHaveCount(6);
+  await page.locator('#xmasWorld').click();
+  await expect(page.locator('#screen')).toContainText('The Case of the Lost Sleigh');
+  await page.locator('[data-xmas="xmas-12"]').click();
+  await page.waitForFunction(() => (window as unknown as Win).__k11.levelInfo().id === 'xmas-12');
+  await page.evaluate(() => { const k = (window as unknown as Win).__k11; k.godMode(); k.teleport((k.levelInfo().goal.tx - 2) * 16); });
+  await page.keyboard.down('ArrowRight');
+  await expect(page.locator('#xpBtn')).toBeVisible({ timeout: 60_000 });
+  await page.keyboard.up('ArrowRight');
+  for (let k = 0; k < 7; k++) await page.locator('#xpBtn').click();
+  await expect(page.locator('#xmasGift')).toBeInViewport({ ratio: 1 });
+  await page.reload();
+  await page.waitForFunction(() => !!(window as unknown as Win).__k11);
+  const p = await page.evaluate(() => (window as unknown as Win).__k11.progress());
+  expect(p.xmas).toEqual({ 'xmas-12': 1, gift2: 1 });
+  expect(p.hat).toBe('antlers');
+  expect(errors).toEqual([]);
+});
