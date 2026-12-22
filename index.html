@@ -1444,11 +1444,11 @@ const VO = {
   warm(list) {
     const want = Array.from(new Set((list || []).filter(Boolean))), n = ++VO.warmN;
     for (const k of Object.keys(VO.pre)) if (want.indexOf(k) < 0 && k !== VO.now) { try { URL.revokeObjectURL(VO.pre[k]); } catch (e) {} delete VO.pre[k]; }
-    if (typeof fetch !== 'function' || !/^http/.test(location.protocol)) return;
+    if (typeof fetch !== 'function' || !/^http/.test(location.protocol) || navigator.onLine === false) return;   /* offline: a clip kept by sw.js plays by itself */
     const todo = want.filter((k) => !VO.pre[k]);
     const next = () => {
       const k = todo.shift(); if (!k || n !== VO.warmN) return;
-      fetch(k).then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b && n === VO.warmN) VO.pre[k] = URL.createObjectURL(b); }).catch(() => {}).then(next);
+      fetch(k).then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b && n === VO.warmN) VO.pre[k] = URL.createObjectURL(b); }).catch(() => { todo.length = 0; }).then(next);
     };
     for (let k = 0; k < 4; k++) next();
   },
@@ -23540,7 +23540,7 @@ Object.assign(ARENA_LINES, {
   t_x_goal_01: ['THE GOALIE', "Halt! Nobody crosses my ice! I have been guarding this net since YESTERDAY!", 4.4, true],
   t_x_goal_k1: ['KINAN', 'Did you see who dropped a little beeping thing?', 3, true],
   t_x_goal_02: ['THE GOALIE', 'Score on me, and I tell you EVERYTHING. That is the law of the rink!', 4, true],
-  t_x_goal_p2: ['THE GOALIE', 'Lucky bounce! LUCKY BOUNCE! Best two out of... whatever this is!', 4, true],
+  t_x_goal_p2: ['THE GOALIE', 'Okay. Now I am AWAKE. Heads up! Pucks, coming from EVERYWHERE!', 4, true],
   t_x_goal_d1: ['THE GOALIE', 'Good game, kid. A sleigh flew over last night. Then it flew over AGAIN. Same way. In circles!', 5.4, true],
   t_x_goal_d2: ['DAD', "Going in circles without asking for directions? I like this fella already.", 4.4, true],
   t_x_goal_d3: ['KINAN', 'The sleigh is LOST! And I have got its beeper!', 3.4, true],
