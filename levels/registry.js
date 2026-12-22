@@ -268,20 +268,57 @@
   }
   root.KinanLevels = api;
 
-  /* ---- LOADER (page only): every file in levels/manifest.js, in order.
-     async=false keeps the order; the game reads levels only after ready. */
-  var files = root.KINAN_LEVEL_FILES || [];
+  /* ---- LOADER (page only): every file in levels/manifest.js, in order. async=false keeps the order; the game reads
+     levels only after ready.
+     2026-12-22 (Shad: "it said none of the levels will load"): each file is asked for by this build's number (?v=, window.KV_BUILD),
+     so a browser that kept last week's list or level can never hand it to this week's page; a file that does not arrive is
+     asked for again (4 tries); and recover() fetches the list fresh and loads whatever is still missing. */
   var doc = root.document;
   if (!doc || !doc.createElement) { done(); return; }
-  if (!files.length) { done(); return; }
-  var left = files.length;
-  var finish = function () { if (--left === 0) done(); };
-  files.forEach(function (f) {
-    var s = doc.createElement('script');
-    s.async = false;
-    s.src = 'levels/' + f;
-    s.onload = finish;
-    s.onerror = function () { problems.push(f + ': failed to load'); say(f + ': failed to load'); finish(); };
-    (doc.head || doc.documentElement).appendChild(s);
-  });
+  var build = '?v=' + (root.KV_BUILD || '0'), WAIT = [300, 900, 2000];
+  function script(f, fresh, cb) {
+    var tries = 0;
+    (function go() {
+      var s = doc.createElement('script'), n = tries++;
+      s.async = false;
+      s.src = 'levels/' + f + build + (fresh || n ? '&r=' + (fresh ? Date.now() : n) : '');
+      s.onload = function () { cb(true); };
+      s.onerror = function () {
+        if (s.parentNode) s.parentNode.removeChild(s);
+        if (n < WAIT.length) { setTimeout(go, WAIT[n]); return; }
+        cb(false);
+      };
+      (doc.head || doc.documentElement).appendChild(s);
+    })();
+  }
+  function loadAll(list, fresh, cb) {
+    var left = list.length;
+    if (!left) { cb(); return; }
+    list.forEach(function (f) {
+      script(f, fresh, function (ok) {
+        if (!ok) { problems.push(f + ': failed to load'); say(f + ': failed to load'); }
+        if (--left === 0) {
+          var at = {}; (root.KINAN_LEVEL_FILES || []).forEach(function (q, i) { at[q] = i; });
+          order.sort(function (a, b) { return at[fileFor(a)] - at[fileFor(b)]; });   /* a file that came on its second try keeps its place */
+          cb();
+        }
+      });
+    });
+  }
+  var mending = null;
+  /* a level the page expects is not here: the list fetched fresh, then every file still missing; cb(everything arrived) */
+  api.recover = function (cb) {
+    if (mending) { mending.push(cb); return; }
+    mending = [cb];
+    script('manifest.js', true, function () {
+      var miss = (root.KINAN_LEVEL_FILES || []).filter(function (f) { return !order.some(function (id) { return fileFor(id) === f; }); });
+      problems = problems.filter(function (m) { return !/failed to load$/.test(m); });
+      loadAll(miss, true, function () {
+        var q = mending, ok = !!order.length && !problems.length; mending = null;
+        q.forEach(function (fn) { try { fn(ok); } catch (e) { say('recover: ' + e); } });
+      });
+    });
+  };
+  if ((root.KINAN_LEVEL_FILES || []).length) loadAll(root.KINAN_LEVEL_FILES, false, done);
+  else script('manifest.js', true, function () { loadAll(root.KINAN_LEVEL_FILES || [], false, done); });   /* the list itself did not arrive */
 })(typeof self !== 'undefined' ? self : this);

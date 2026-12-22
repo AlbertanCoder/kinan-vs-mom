@@ -8,7 +8,6 @@ type Dev = { teleport: (x: number) => void; godMode: () => void; levelInfo: () =
 type Win = Window & { __k11: Dev; KinanLevels: { ready: boolean } };
 
 test.setTimeout(100_000);
-const IDS = ['xmas-1', 'xmas-2', 'xmas-3', 'xmas-4', 'xmas-5', 'xmas-6'];
 function watch(page: Page) {
   const errors: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -19,81 +18,84 @@ async function open(page: Page) {
   await page.goto(URL);
   await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
 }
-async function finish(page: Page, id: string) {   /* start it from the case board, walk in at the goal */
-  await page.locator(`[data-xmas="${id}"]`).click();
+/* 2026-12-22: the button list became four maps Kinan walks (map/worlds/xmas.js), like the main game's */
+type MapState = { mounted: boolean; busy: boolean; world: number | null; at: number; walking: boolean };
+const mapState = (page: Page) => page.evaluate(() => (window as unknown as { KINAN?: { state: () => MapState } }).KINAN?.state() ?? null);
+async function onMap(page: Page, world: number, at: number) {   /* the map shows, Kinan stands on that stop, nothing is moving */
+  await expect.poll(async () => { const s = await mapState(page); return s && s.mounted && !s.busy && !s.walking ? `${s.world}:${s.at}` : 'busy'; }, { timeout: 45_000 }).toBe(`${world}:${at}`);
+  await expect(page.locator('#owHost .km-canvas')).toBeVisible();
+}
+async function jump(page: Page, world: number) {   /* JUMP: every world's first stop is always open */
+  await page.locator('#owJump').click();
+  await page.locator(`#jumpBody button[data-w="${world}"]`).click();
+  await page.locator('#jumpBody button[data-at="0"]').click();
+  await onMap(page, world, 0);
+}
+async function play(page: Page, id: string) {
+  await page.locator('#owPlay').click();
   await page.waitForFunction((want) => (window as unknown as Win).__k11.levelInfo().id === want, id);
+}
+async function toGoal(page: Page, last: boolean) {
   await page.evaluate(() => { const k = (window as unknown as Win).__k11; k.godMode(); k.teleport((k.levelInfo().goal.tx - 2) * 16); });
   await page.keyboard.down('ArrowRight');
-  await expect(page.locator(id === 'xmas-6' ? '#xpBtn' : '[data-xmas="xmas-1"]')).toBeVisible({ timeout: 45_000 });   /* (level 6 holds Kinan still for Shad's last line) */
+  await expect(page.locator(last ? '#xpBtn' : '#owHost .km-canvas')).toBeVisible({ timeout: 60_000 });   /* (the last level holds Kinan still for the closing lines) */
   await page.keyboard.up('ArrowRight');
 }
 
-test('a fresh save finishes the first five; they are saved and the main story is untouched', async ({ page }) => {
-  const errors = watch(page);
+const GIFTS = [['gift', 'toque', 'Love, your big bro Shad'], ['gift2', 'antlers', ''], ['gift3', 'wizard', ''], ['gift4', 'topper', '']] as const;
+for (const w of [1, 2, 3, 4]) test(`World ${w}: walk the map stop by stop, beat all six, open the present`, async ({ page }) => {
+  test.setTimeout(300_000);
+  const errors = watch(page), [gift, hat, card] = GIFTS[w - 1], first = (w - 1) * 6 + 1;
   await open(page);
-  for (const id of IDS.slice(0, 5)) await finish(page, id);
-  await expect(page.locator('#xmasGift')).toHaveCount(0);   /* no peeking: the present opens after level 6 */
+  await onMap(page, 1, 0);
+  if (w > 1) await jump(page, w);
+  await page.keyboard.press('ArrowRight');   /* the next stop is shut until this one is beaten */
+  await onMap(page, w, 0);
+  for (let k = 0; k < 6; k++) {
+    await onMap(page, w, k);
+    await expect(page.locator('#xmasGift')).toBeHidden();   /* no peeking: the present opens after level 6 */
+    await play(page, `xmas-${first + k}`);
+    await toGoal(page, k === 5);
+    if (k < 5) { await onMap(page, w, k); await page.locator('#owNext').click(); }
+  }
+  const before = await page.evaluate(() => (window as unknown as Win).__k11.progress().wallet), seen: string[] = [];
+  const openIt = async () => {
+    for (let k = 0; k < 9 && await page.locator('#xpBtn').isVisible(); k++) { seen.push(await page.locator('#xpSay').innerText()); await expect(page.locator('#xpBtn')).toBeInViewport({ ratio: 1 }); await page.locator('#xpBtn').click(); }
+    await onMap(page, w, 5);
+    await expect(page.locator('#xmasGift')).toBeInViewport({ ratio: 1 });
+  };
+  await openIt();
+  expect(seen.join(' ')).toContain(card);
+  await page.locator('#xmasGift').click();   /* opening it again is allowed, but pays nothing */
+  await openIt();
+  if (w < 4) { await page.locator('#owNext').click(); await onMap(page, w + 1, 0); }   /* the case is solved: the way on is open */
   await page.reload();
   await page.waitForFunction(() => !!(window as unknown as Win).__k11);
   const p = await page.evaluate(() => (window as unknown as Win).__k11.progress());
-  expect(p.xmas).toEqual({ 'xmas-1': 1, 'xmas-2': 1, 'xmas-3': 1, 'xmas-4': 1, 'xmas-5': 1 });
-  expect(p.levelsBeaten).toEqual({});
+  expect(p.xmas).toEqual({ ...Object.fromEntries(Array.from({ length: 6 }, (_, k) => [`xmas-${first + k}`, 1])), [gift]: 1 });
+  expect(p.hat).toBe(hat);
+  expect(p.wallet).toBe(before + 100);
+  expect(p.levelsBeaten).toEqual({});   /* the main story is untouched */
   expect(p.wmap).toBeNull();
   expect(errors).toEqual([]);
 });
 
-test('level 6 ends with the present: every step, the card from Shad, and a toque that is kept (given once)', async ({ page }) => {
-  const errors = watch(page);
+test('a level that did not download is fetched when it is played, never a "can\'t load" message', async ({ page }) => {
+  let shut = true;
+  await page.route('**/levels/xmas/l01.js*', (r) => (shut ? r.abort() : r.continue()));
   await open(page);
-  await finish(page, 'xmas-6');
-  const before = await page.evaluate(() => (window as unknown as Win).__k11.progress().wallet);
-  const seen: string[] = [];
-  const openIt = async () => {
-    for (let k = 0; k < 8; k++) { seen.push(await page.locator('#xpSay').innerText()); await expect(page.locator('#xpBtn')).toBeInViewport({ ratio: 1 }); await page.locator('#xpBtn').click(); }
-    await expect(page.locator('#xmasGift')).toBeVisible();
-  };
-  await openIt();
-  expect(seen.join(' ')).toContain('Love, your big bro Shad');
-  expect(seen[7]).toContain('BEEP');
-  await page.locator('#xmasGift').click();   /* opening it again is allowed, but pays nothing */
-  await openIt();
-  await page.reload();
-  await page.waitForFunction(() => !!(window as unknown as Win).__k11);
-  const p = await page.evaluate(() => (window as unknown as Win).__k11.progress());
-  expect(p.xmas).toEqual({ 'xmas-6': 1, gift: 1 });
-  expect(p.hat).toBe('toque');
-  expect(p.wallet).toBe(before + 100);
-  expect(p.levelsBeaten).toEqual({});
-  expect(errors).toEqual([]);
-});
-
-for (const [w, last, title, gift, hat] of [[2, 'xmas-12', 'The Case of the Lost Sleigh', 'gift2', 'antlers'], [3, 'xmas-18', 'The Case of the Frozen Festival', 'gift3', 'wizard'], [4, 'xmas-24', 'The Case of the Stolen Midnight', 'gift4', 'topper']] as const) test(`World ${w}: the board turns to it, and its last level gives its own present`, async ({ page }) => {
-  const errors = watch(page);
-  await open(page);
-  await expect(page.locator('[data-xmas]')).toHaveCount(6);
-  for (let k = 1; k < w; k++) await page.locator('#xmasWorld').click();
-  await expect(page.locator('#screen')).toContainText(title);
-  await page.locator(`[data-xmas="${last}"]`).click();
-  await page.waitForFunction((id) => (window as unknown as Win).__k11.levelInfo().id === id, last);
-  await page.evaluate(() => { const k = (window as unknown as Win).__k11; k.godMode(); k.teleport((k.levelInfo().goal.tx - 2) * 16); });
-  await page.keyboard.down('ArrowRight');
-  await expect(page.locator('#xpBtn')).toBeVisible({ timeout: 60_000 });
-  await page.keyboard.up('ArrowRight');
-  for (let k = 0; k < 7; k++) await page.locator('#xpBtn').click();
-  await expect(page.locator('#xmasGift')).toBeInViewport({ ratio: 1 });
-  await page.reload();
-  await page.waitForFunction(() => !!(window as unknown as Win).__k11);
-  const p = await page.evaluate(() => (window as unknown as Win).__k11.progress());
-  expect(p.xmas).toEqual({ [last]: 1, [gift]: 1 });
-  expect(p.hat).toBe(hat);
-  expect(errors).toEqual([]);
+  await onMap(page, 1, 0);
+  shut = false;
+  await play(page, 'xmas-1');
+  await expect(page.locator('body')).not.toContainText("can't load");
 });
 
 /* 2026-12-22: the voices (every line recorded, fetched before it is needed, heard at once) and the Christmas powers */
 test('voices: a level\'s clips are ready as it starts, and a line is heard within a third of a second', async ({ page }) => {
   const errors = watch(page);
   await open(page);
-  await page.locator('[data-xmas="xmas-1"]').click();
+  await onMap(page, 1, 0);
+  await play(page, 'xmas-1');
   type Vo = { kept: number; starts: [string, number, boolean][] };
   const vo = () => page.evaluate(() => (window as unknown as { __k11: { storyInfo: () => { vo: Vo } } }).__k11.storyInfo().vo);
   await expect.poll(async () => (await vo()).kept, { timeout: 20_000 }).toBeGreaterThan(10);

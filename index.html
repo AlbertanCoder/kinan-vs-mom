@@ -827,27 +827,19 @@ html.sideways .hud .iconbtn.menubtn{width:auto;min-width:76px;font-size:13px}
 /* the title (2026-10-28): PLAY / CONTINUE, then Start over and Menu side by side */
 .titlego{display:flex;flex-direction:column;gap:10px;width:min(480px,100%);margin:10px 0 4px}
 .titlerow{display:flex;gap:10px}
-.titlego .xmasbtn{width:100%;min-height:46px;font-size:16px;background:#a8232e;color:#fff;border-color:var(--edge)}
+.titlego .xmasbtn{background:#b3202e;color:#fff;border-color:var(--edge);box-shadow:inset 0 0 0 2px #b3202e,inset 0 0 0 4px #e8626e,3px 3px 0 var(--shadow)}
 .titlerow .titlebtn{flex:1 1 0;min-height:48px;font-size:16px}
-/* the Christmas case board (six levels) and Kinan's present */
-.titlego.xmasgo{display:grid;grid-template-columns:1fr 1fr;width:min(860px,100%)}
-.xmasgo .titlerow{grid-column:1/-1}
-.xmasgo .titlerow .btn{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px}.xmasgo .modebtn{min-width:0}
-html .xmasgo .modebtn small{white-space:normal;overflow:visible;text-overflow:clip}
+/* Kinan's present */
 .xpwrap{display:grid;gap:8px;width:min(620px,100%)}
 .xpcanvas{width:min(620px,100%,calc(42vh * 260 / 124));height:auto;display:block;image-rendering:pixelated;border:3px solid var(--edge);border-radius:8px}
 .xpsay{min-height:74px;font-size:18px;line-height:1.35}
 .xpwrap .titlebtn{width:100%;min-height:48px;font-size:16px}
 .xpcard{background:#fff8e8;color:#3a2418;border:3px solid #a8232e;border-radius:8px;padding:10px 14px}
-@media (max-width:640px) and (orientation:portrait){.titlego.xmasgo{grid-template-columns:minmax(0,1fr)}.xmasgo .titlerow .btn{font-size:13px}}
-@media (max-width:640px) and (orientation:portrait){.xpsay{min-height:104px;font-size:16px}.titlego.xmasgo{gap:7px}html .xmasgo .modebtn{min-height:58px;padding:5px 8px}html .xmasgo .modebtn small{font-size:11px}.xmaslede{font-size:15px!important;margin:4px 0 8px!important}}
+@media (max-width:640px) and (orientation:portrait){.xpsay{min-height:104px;font-size:16px}}
 @media (orientation:landscape) and (max-height:500px){
   .xpeye{display:none}
   .xpwrap{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);width:100%;gap:6px 14px;align-items:end}
   .xpwrap .xpcanvas{grid-row:1/3;width:min(100%,calc(56vh * 260 / 124))}.xpsay{font-size:14px;min-height:0;align-self:center}.xpcard{padding:6px 10px}
-  .titlego.xmasgo{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px}
-  html .xmasgo .modebtn{padding:4px 8px;min-height:62px}html .xmasgo .modebtn b{font-size:12.5px;white-space:normal}html .xmasgo .modebtn small{font-size:10.5px}
-  .xmaslede{font-size:14px!important;margin:2px 0 4px!important}
 }
 /* a real boss arena in a Season 2 style level (the Christmas ones): the boss's line sits at the bottom, clear of its health bar */
 .stage.s2play.bossmode .bossline{top:auto!important;bottom:6px!important}
@@ -874,6 +866,35 @@ html .modebtn #saveNote{white-space:normal;overflow:visible;text-overflow:clip}
   .titleside{gap:8px}
   .titleside .titlego{width:100%}
 }
+/* THE UI PASS (2026-12-22, Shad: "The bar is small ... all the buttons open on the corner of the screen ... cleaner, easier to
+   navigate, and more professional"): the menus and maps use the whole window on a computer, the title is a picture with two big
+   cards, short screens sit in the middle */
+@media (min-width:900px) and (min-height:560px){
+  .app{max-width:max(880px,min(1600px,calc((100dvh - 200px) * 1.8)))}
+  html.menus .app{max-width:max(880px,min(1680px,calc((100dvh - 40px) * 1.8)))}
+  html.menus .scrc{width:min(1180px,100%);margin:0 auto}
+  html.menus .screen.owmode .scrc{width:100%}
+  html.menus .tiny{font-size:14px}html.menus .eyebrow{font-size:13px}
+}
+.screen.scened{padding:0;background:#17215a}
+.titlecv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.screen.scened>.scrv{z-index:1}.screen.scened>.scrfoot{z-index:1}
+.scened .titlescr{align-content:start;padding:clamp(14px,5vh,54px) 16px 0;min-height:100%}
+.scened h1.title .t1{text-shadow:3px 3px 0 var(--maroon),0 0 0 #000,0 5px 18px rgba(6,10,40,.7)}
+.scened h1.title .t2,.scened .eyebrow{color:#fff;text-shadow:0 2px 6px rgba(6,10,40,.9)}
+.scened .titletip{background:rgba(11,14,44,.78);border-radius:99px;padding:5px 14px;color:#fff}
+.titlego.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(860px,100%)!important}
+.titlego.two .titlerow{grid-column:1/-1;width:min(560px,100%);margin:0 auto}
+.titlego .modebtn{min-height:84px}.titlego .modebtn b{font-size:23px}.titlego .modebtn small{font-size:15px;opacity:1}.titlego .modebtn .mico{font-size:40px;width:54px}
+.titlewrap{width:min(900px,100%)}
+@media (min-width:900px) and (min-height:560px){.scened .titlehead .logo{display:none!important}.scened h1.title .t1{font-size:clamp(64px,13vh,120px);white-space:nowrap}}
+@media (orientation:portrait) and (max-width:640px){.titlego.two{grid-template-columns:minmax(0,1fr);gap:10px}.titlego .modebtn{min-height:72px}.titlego .modebtn b{font-size:20px}.scened .titlescr{padding-top:clamp(12px,4vh,40px)}html .screen .titlescr .logo{display:none}}
+@media (orientation:landscape) and (max-height:500px){html .scened h1.title,html .scened .titlehead{text-align:center;justify-items:center;justify-content:center}.titlego.two{gap:8px}html .titlego .modebtn{min-height:62px}html .titlego .modebtn b{font-size:18px}html .titlego .modebtn small{font-size:13px;white-space:normal}html .titlego .modebtn .mico{font-size:28px;width:36px}.scened .titlescr{padding:8px 14px 0}html .screen .titlescr .logo{display:none}html .screen .titlescr .titletip{display:none}}
+.scrc.midscr{min-height:100%;align-content:center;justify-items:center;text-align:center}
+.scrc.midscr .title{text-align:center}.scrc.midscr .xpwrap{width:min(860px,100%)}.scrc.midscr .xpcanvas{width:min(860px,100%,calc((100dvh - 385px) * 260 / 124));margin:0 auto}.scrc.midscr .xpsay{font-size:clamp(17px,2.6vh,24px)}
+@media (orientation:landscape) and (max-height:500px){.scrc.midscr .xpwrap{width:100%}.scrc.midscr .xpcanvas{width:min(100%,calc(58vh * 260 / 124))}.scrc.midscr .xpsay{font-size:15px}}
+.mendbox{display:grid;gap:14px;justify-items:center;text-align:center;margin:auto;padding:6vh 0}.mendico{font-size:56px;margin:0}
+.km-jump.km-new{background:#f6c445;animation:beat 1.6s ease-in-out infinite}
 /* CUTSCENES: the opening's bedroom fills the screen at 432:240; over the map only the subtitle and SKIP show */
 .cut{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:#05060f;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
 .cut.onmap{background:transparent}
@@ -1104,14 +1125,19 @@ html.nosubs #storyLine,html.nosubs #storyLineMap,html.nosubs #bossLine,html.nosu
 </div>
 <!-- M4b: levels as files (docs/LEVEL-AUTHORING.md). manifest.js lists every level
      file; registry.js holds the data contract and loads them (window.KinanLevels). -->
-<script src="levels/manifest.js"></script>
-<script src="levels/registry.js"></script>
+<!-- KV_BUILD: this build's number, the same as sw.js CACHE (app/tests/unit/levels-registry.test.ts checks). Every script is
+     asked for with ?v=KV_BUILD, so an old copy kept by the browser is never mixed with a new page. Bump both together. -->
+<script>window.KV_BUILD='91';
+/* a script of the page that did not arrive is asked for again, three times */
+window.kvAgain=function(s,n){n=n||1;if(n>3)return;setTimeout(function(){var t=document.createElement('script');t.src=s.src.replace(/&r=.*$/,'')+'&r='+n;t.onerror=function(){window.kvAgain(t,n+1);};document.head.appendChild(t);},400*n);};</script>
+<script src="levels/manifest.js?v=91" onerror="kvAgain(this)"></script>
+<script src="levels/registry.js?v=91" onerror="kvAgain(this)"></script>
 <!-- V1: the Worlds 1-5 story lines (GENERATED by tools/story-lines.mjs; block "STORY LINES" plays them) -->
-<script src="audio/lines/lines.js"></script>
-<script src="audio/dad-lines.js"></script>
-<script src="audio/story-fixes.js"></script>
-<script src="audio/talk/clips.js"></script>
-<script src="audio/talk/clips-all.js"></script>
+<script src="audio/lines/lines.js?v=91" onerror="kvAgain(this)"></script>
+<script src="audio/dad-lines.js?v=91" onerror="kvAgain(this)"></script>
+<script src="audio/story-fixes.js?v=91" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips.js?v=91" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips-all.js?v=91" onerror="kvAgain(this)"></script>
 <script>
 /* ============================================================
    M1 QUARANTINE — legacy 3D experiment (reference only)
@@ -3539,11 +3565,34 @@ function levelTag(id) {
 const levelBarName = (id) => (/^\d+-\d+$/.test(String(id)) ? 'LEVEL ' + id : levelTag(id));
 /* play one registered level (by id) or an unregistered draft object (dev);
    null + a toast when it can't load — the reason is in lastLevelProblems */
-let lastLevelProblems = [];
+let lastLevelProblems = [], mendTok = 0;
+/* A LEVEL THAT DID NOT ARRIVE (2026-12-22, Shad: "it said none of the levels will load"): the game fetches a fresh list of
+   levels and the missing files by itself, then plays the level. Only if that fails too (no internet) does the player see
+   anything: one plain screen with a button that clears the old copy and starts clean. */
+function levelMend(id) {
+  const tok = ++mendTok;
+  toast('🎁 Getting the level ready…', 6000);
+  const fin = () => {
+    if (tok !== mendTok || inGame()) return;
+    if (window.KinanLevels && KinanLevels.get(id)) { playLevel(id); return; }
+    showScreen('<div class="mendbox"><p class="mendico">📡</p><h1 class="title"><span class="t2">Almost there!</span></h1><p class="lede">This level has not finished downloading. Check the internet, then press the button.</p>' +
+      '<button class="btn go" id="mendBtn" type="button">🔄 Try again</button><button class="btn" id="mendBack" type="button">◀ Back</button></div>');
+    $('#mendBtn').addEventListener('click', () => { $('#mendBtn').disabled = true; freshStart(isXmas(id)); });
+    $('#mendBack').addEventListener('click', () => { SFX.click(); if (isXmas(id)) xmasScreen(); else titleScreen(); });
+  };
+  if (window.KinanLevels && KinanLevels.recover) KinanLevels.recover(fin); else levelsReady().then(fin);
+}
+/* the kept copy of the game is thrown away (never the save, which is in localStorage) and the page opens again */
+function freshStart(xmas) {
+  const go = () => location.replace(location.pathname + '?fresh=' + Date.now() + (xmas ? '&xmas=1' : ''));
+  const old = window.caches && navigator.onLine !== false ? caches.keys().then((ks) => Promise.all(ks.filter((k) => /^kinan-vs-mom/.test(k)).map((k) => caches.delete(k)))) : Promise.resolve();
+  old.then(go, go);
+}
 function playLevel(idOrDef) {
   const K = window.KinanLevels;
   const def = typeof idOrDef === 'string' ? (K ? K.get(idOrDef) : null) : idOrDef;
   lastLevelProblems = !def ? ['no level "' + idOrDef + '" is registered'] : (K ? K.validate(def) : []);
+  if (!def && typeof idOrDef === 'string') { levelMend(idOrDef); return null; }   /* it did not arrive: fetch it now, then play it */
   if (lastLevelProblems.length) {
     toast('🚧 Level <b>' + escAttr(String(def && def.id ? def.id : idOrDef)) + '</b> can\'t load: ' + escAttr(lastLevelProblems[0]), 4000);
     return null;
@@ -3634,38 +3683,126 @@ function xmasBeaten(id, candlesGot) {
   progress.wallet = (progress.wallet || 0) + add; progress.totalCandles = (progress.totalCandles || 0) + add;
   save();
 }
+/* THE CHRISTMAS MAPS (2026-12-22, Shad: "you should be able to walk through the worlds in a mini world. That's how you go to
+   the different levels"): the button list is gone. The same map engine as the main game (KINAN.mount with set: 'xmas') over
+   map/worlds/xmas.js: walk with ◀ ▶, PLAY on a stop, the next stop opens when a level is beaten, the train, the sleigh and
+   Dad's truck carry him on to the next case once one is solved. Every case's FIRST stop is always open, through JUMP: Kinan is
+   here for a few days, so nobody has to finish one case to see the next. progress.xmap { w, at }: where he stands. */
+const XMAP_FILES = ['map/worlds/xmas.js'];
+let xmapP = null, owXmas = false;
+function curXmas() { return owXmas && owOn; }   /* the Christmas map is on the screen */
+function xmapNeed() {
+  if (!xmapP) xmapP = owNeedEngine().then(() => (window.KINAN.X.length ? null : owScripts(XMAP_FILES))).catch((e) => { xmapP = null; throw e; });
+  return xmapP;
+}
+const xmasIdAt = (n, i) => 'xmas-' + ((n - 1) * 6 + i + 1);
+function xmapAnnotate(W) {
+  const X = progress.xmas || {};
+  W.forEach((w) => {
+    let open = true;
+    w.stops.forEach((s, i) => {
+      s.id = xmasIdAt(w.n, i); s.built = true;
+      s.state = X[s.id] ? 'beaten' : open ? 'open' : 'locked';
+      if (!X[s.id]) open = false;
+    });
+    w.done = !!X[xmasIdAt(w.n, 5)];
+  });
+}
+function xmapSpot() {
+  const X = progress.xmas || {}, m = progress.xmap;
+  const ok = (w, at) => at === 0 || !!X[xmasIdAt(w, at)] || Array.from({ length: at }, (_, k) => xmasIdAt(w, k)).every((id) => X[id]);
+  if (m && m.w >= 1 && m.w <= XMAS_WORLDS.length && m.at >= 0 && m.at < 6 && ok(m.w, m.at)) return { w: m.w, at: m.at };
+  const next = XMAS_LEVELS.find(([id]) => !X[id]), id = next ? next[0] : 'xmas-1', w = xmasWorldOf(id) + 1;
+  return { w: w, at: (Number(id.slice(5)) - 1) % 6 };
+}
+/* the family standing about on the map, and what is said there */
+function xmapCast(g, w, t) {
+  const keep = ctx, f0 = frame, p0 = P, c0 = camX; ctx = g; frame = Math.floor(t / 16.7); camX = 0; if (!P) P = { x: 0, y: 0, vx: 0, vy: 0, face: 1 };
+  try { (w.cast || []).forEach(([who, x, y, face], k) => { g.save(); g.translate(x, y); g.scale(0.92, 0.92); g.translate(-x, -y); xcastDraw({ who: who, o: {}, face: face, seed: k * 5, hop: Math.floor(t / 26 + k * 137) % 420 < 26 ? 26 - Math.floor(t / 26 + k * 137) % 420 : 0 }, x, y); g.restore(); }); }
+  catch (e) { console.warn('[map] cast', e); }   /* a drawing that fails must never close the map */
+  finally { ctx = keep; frame = f0; P = p0; camX = c0; }
+}
+const XMAP_LINES = {
+  xm_1a: ['SHAD', "Every present is GONE, bud! Follow the candy cane road. The clues are out there.", 5],
+  xm_1b: ['KINAN', 'Detective Kinan is on the case!', 2.4],
+  xm_1c: ['DAD', "I looked under the tree, bud. All I found was the floor. It was a real LET DOWN.", 5.2],
+  xm_2a: ['KINAN', 'That box under the tree. It just went BEEP.', 3],
+  xm_2b: ['MOM', 'Mister, if it is beeping, it is NOT breakfast. Put your boots on first.', 4.4],
+  xm_2c: ['DAD', "A sleigh going in circles? I'd say Santa's a little... ROUND, bud.", 4.4],
+  xm_3a: ['CHENOA', 'The whole festival just froze, little bro. Even the hot chocolate. This is serious.', 5],
+  xm_3b: ['DAD', "Everybody stay calm! And stay COOL. Well... we don't have a choice, bud.", 4.8],
+  xm_4a: ['ANNIE', 'Every clock in the city stopped at eleven fifty-nine. My scanner says: somebody took a minute.', 6],
+  xm_4b: ['DAD', "Who steals a minute? Somebody with too much time on their HANDS, bud!", 4.6],
+  xm_4c: ['KINAN', 'Dad. The clocks are frozen and you are STILL going.', 3.2]
+};
+const XMAP_SAY = { 1: ['xm_1a', 'xm_1b', 'xm_1c'], 2: ['xm_2a', 'xm_2b', 'xm_2c'], 3: ['xm_3a', 'xm_3b'], 4: ['xm_4a', 'xm_4b', 'xm_4c'] };
+let xmapWorld = 0;
+function xmapArrive(n) {
+  if (n === xmapWorld) return;
+  xmapWorld = n;
+  if (!STORY) return;
+  Object.assign(STORY.lines, XMAP_LINES);
+  VO.warm(XMAP_SAY[n].map((id) => lineClip(XMAP_LINES[id])));
+  Story.add(XMAP_SAY[n], 'story');
+}
+/* what the bar under the map says about a stop: the level's name, then its clue */
+function xmapWords(s, w) {
+  const E = XMAS_LEVELS.find(([id]) => id === s.id); if (!E) return ['', ''];
+  return [E[2], s.state === 'beaten' ? '✅ ' + E[4] + (goldenHas(s.id) ? '' : ' · a golden candle is still hiding!') : s.state === 'locked' ? '🔒 Solve the one before it first' : '🔍 ' + E[3]];
+}
 function xmasScreen(o) {
   o = o || {};
-  Story.q = []; if (!o.won) Story.stop();   /* the board is quiet: the last line of a level may finish, nothing else is said */
-  owLeave();
-  const X = progress.xmas || {}, firstOpen = XMAS_LEVELS.find(([id]) => !X[id]);
-  const w = o.world != null ? o.world : o.won ? xmasWorldOf(o.won) : firstOpen ? xmasWorldOf(firstOpen[0]) : XMAS_WORLDS.length - 1;   /* the world he is in */
-  const WD = XMAS_WORLDS[w], list = XMAS_LEVELS.slice(w * 6, w * 6 + 6), n = list.filter(([id]) => X[id]).length;
-  const all = n === list.length, gift = !!X[WD.gift], last = !!X['xmas-' + (w * 6 + 6)], next = list.find(([id]) => !X[id]), other = (w + 1) % XMAS_WORLDS.length;
-  showScreen(
-    '<p class="eyebrow">' + (o.won ? '🎉 Level clear!' : '🎁 A Christmas present from Shad') + ' · World ' + (w + 1) + ' of ' + XMAS_WORLDS.length + '</p>' +
-    '<h1 class="title"><span class="t2">🎄 ' + (all && w === 0 ? 'Merry Christmas, Kinan!' : WD.name) + '</span></h1>' +
-    '<p class="lede xmaslede">' + (all ? WD.done : n ? 'Good work, detective! ' + (list.length - n) + ' more to go. Keep following the clues!' : WD.open) + '</p>' +
-    '<div class="titlego xmasgo">' +
-    list.map(([id, ico, name, before, after], k) => {
-      const done = !!(progress.xmas || {})[id];
-      return '<button class="modebtn' + (next && next[0] === id ? ' go' : '') + '" type="button" data-xmas="' + id + '"><span class="mico">' + ico + '</span><span class="mt"><b>' + (k + 1) + ' · ' + name + '</b><small>' +
-        (done ? '✅ ' + after + (goldenHas(id) ? ' · 🌟 golden candle found' : ' · a golden candle is still hiding!') : '🔍 ' + before) + '</small></span></button>';
-    }).join('') +
-    '<div class="titlerow"><button class="btn titlebtn" id="xmasBack" type="button">◀ Title</button>' + (last ? '<button class="btn titlebtn' + (gift ? '' : ' go') + '" id="xmasGift" type="button">🎁 ' + (gift ? 'Present' : 'OPEN IT!') + '</button>' : '') + '<button class="btn titlebtn' + (all && !X['xmas-' + (other * 6 + 6)] ? ' go' : '') + '" id="xmasWorld" type="button">🎄 World ' + (other + 1) + ' ▶</button></div></div>'
-  );
+  const wonId = o.won || null, wonW = wonId ? xmasWorldOf(wonId) + 1 : 0, wonAt = wonId ? (Number(wonId.slice(5)) - 1) % 6 : 0;
+  if (!wonId) Story.stop(); else Story.q = [];   /* the last line of a level may finish on the map, nothing else is said over it */
+  if (wonId) { progress.xmap = { w: wonW, at: wonAt }; save(); }
+  else if (o.world != null) { progress.xmap = { w: o.world + 1, at: o.at || 0 }; if (o.at == null && (progress.xmas || {})[xmasIdAt(o.world + 1, 5)]) progress.xmap.at = 5; save(); }
+  showScreen('<div class="owscr" id="owHost" role="region" aria-label="Christmas map"><p class="owload">🎄 Loading the map…</p></div>');
+  el.screen.classList.add('owmode');
+  owOn = true; owXmas = true;
+  const tok = ++owToken;
   Music.play('jingle');
   curScreen = 'xmas';
   el.stageLbl.textContent = gameLabel() + ' · CHRISTMAS';
   refreshMenuCounters();
-  $$('[data-xmas]', el.screen).forEach((b) => b.addEventListener('click', () => {
-    AudioSys.init(); SFX.click();
-    const go = () => { if (curScreen === 'xmas' && !playLevel(b.dataset.xmas)) xmasScreen(); };
-    if (window.KinanLevels) KinanLevels.whenReady(go);
-  }));
-  { const g = $('#xmasGift'); if (g) g.addEventListener('click', () => { AudioSys.init(); SFX.click(); xmasPresent(w); }); }
-  $('#xmasWorld').addEventListener('click', () => { SFX.click(); xmasScreen({ world: other }); });
-  $('#xmasBack').addEventListener('click', () => { SFX.click(); titleScreen(); });
+  Promise.all([xmapNeed(), levelsReady()]).then(() => {
+    const host = $('#owHost');
+    if (tok !== owToken || !owOn || !host || el.screen.hidden) return;
+    host.textContent = '';
+    const spot = xmapSpot(), all = xmasDone() === XMAS_LEVELS.length;
+    window.KINAN.mount(host, {
+      set: 'xmas', world: spot.w, at: spot.at, annotate: xmapAnnotate, words: xmapWords, cast: xmapCast,
+      onMove: (n, at) => { progress.xmap = { w: n, at: at }; save(); xmapArrive(n); xmapGift(n); },
+      onPlay: (n, i, s) => { progress.xmap = { w: n, at: i }; save(); AudioSys.init(); if (!playLevel(s.id)) xmasScreen(); },
+      candles: () => progress.wallet || 0,
+      celebrate: wonId && wonAt < 5 && !(progress.xmas || {})[xmasIdAt(wonW, wonAt + 1)] ? wonAt + 1 : null,
+      notice: o.notice || (wonId ? (wonAt < 5 ? 'CLEAR!  THE NEXT CLUE IS OPEN!' : 'CASE SOLVED!') : o.after ? (all ? 'ALL FOUR CASES SOLVED!' : 'CASE SOLVED!  THE WAY ON IS OPEN!') : null)
+    });
+    const r = host.querySelector('.km-r');
+    if (r) {
+      const gift = document.createElement('button'), jump = document.createElement('button');
+      gift.type = jump.type = 'button'; gift.className = jump.className = 'km-btn km-jump';
+      gift.id = 'xmasGift'; gift.textContent = '🎁'; gift.setAttribute('aria-label', 'Open the present'); gift.hidden = true;
+      gift.addEventListener('click', () => { AudioSys.init(); SFX.click(); xmasPresent((progress.xmap || spot).w - 1); });
+      jump.id = 'owJump'; jump.textContent = 'JUMP'; jump.setAttribute('aria-label', 'Jump to a Christmas world or level');
+      jump.addEventListener('click', () => { SFX.click(); jumpWorld = 0; menuShow(true, 'jump'); });
+      r.insertBefore(jump, r.firstChild); r.insertBefore(gift, jump);
+    }
+    xmapGift(spot.w); xmapWorld = 0; xmapArrive(spot.w);
+    Story.render();
+  }).catch((e) => {
+    console.warn('[map] could not open the Christmas map', e);
+    const host = $('#owHost');
+    if (host && tok === owToken) {
+      host.innerHTML = '<p class="owload">The map could not load. Check the connection and try again.</p><p class="owload"><button class="btn go" type="button" id="owRetry">Try again</button></p>';
+      $('#owRetry').onclick = () => xmasScreen();
+    }
+  });
+}
+/* the present button: there once this world's case is solved, gold until the present is opened */
+function xmapGift(n) {
+  const g = $('#xmasGift'); if (!g) return;
+  const X = progress.xmas || {};
+  g.hidden = !X[xmasIdAt(n, 5)]; g.classList.toggle('km-new', !X[XMAS_WORLDS[n - 1].gift]);
 }
 /* ============================================================
    THE OVERWORLD MAP (Contract §9 ruling 2026-10-27; docs/OVERWORLD-MAP.md).
@@ -3732,12 +3869,23 @@ try { if (window.__k11DevOnly && window.__k11DevOnly()) owBonusFull = sessionSto
 /* the 3D bonus is the sneak peek (its four stops, the SNEAK PEEK sign) unless a developer opened all of it */
 const owPeek12 = () => !owBonusFull;
 function owScripts(list) {
-  return Promise.all(list.map((src) => new Promise((resolve, reject) => {
+  /* one after the other is not needed: inserted scripts keep their order (async = false); one that fails is asked for again */
+  const one = (src, n) => new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = src; s.async = false;   /* inserted scripts keep their order: the engine runs before the worlds */
-    s.onload = () => resolve(); s.onerror = () => reject(new Error('could not load ' + src));
+    s.src = src + '?v=' + window.KV_BUILD + (n ? '&r=' + n : ''); s.async = false;
+    s.onload = () => resolve(); s.onerror = () => { s.remove(); if (n < 3) setTimeout(() => one(src, n + 1).then(resolve, reject), 400 * (n + 1)); else reject(new Error('could not load ' + src)); };
     document.body.appendChild(s);
-  })));
+  });
+  /* the engine first, by itself: a world file that arrives before it would have nowhere to go */
+  if (/engine\.js$/.test(list[0])) return one(list[0], 0).then(() => Promise.all(list.slice(1).map((src) => one(src, 0))));
+  return Promise.all(list.map((src) => one(src, 0)));
+}
+/* the level files are in (window.KinanLevels itself may come on its second try) */
+function levelsReady() {
+  return new Promise((resolve) => {
+    let n = 0;
+    (function look() { if (window.KinanLevels) window.KinanLevels.whenReady(resolve); else if (++n > 80) resolve(); else setTimeout(look, 100); })();
+  });
 }
 function owNeedEngine() {
   if (!owEngineP) owEngineP = (window.KINAN && window.KINAN.mount ? Promise.resolve() : owScripts(OW_FILES)).then(owBonusSetup).catch((e) => { owEngineP = null; throw e; });
@@ -3861,6 +4009,13 @@ function owLevelBeaten(id, candlesGot, secretTo) {
   }
   return res;
 }
+/* the bar under the map: the stop's name, and what is there */
+function owWords(s) {
+  const k = owKind(s); if (k === 'travel') return ['', ''];
+  const parts = String(s.name || '').split('  -  '), nm = parts[0].replace(/^(\d+-\d+|FORT|CASTLE|SECRET|BONUS)\s+/, '');
+  const what = k === 'boss' ? 'The castle' : k === 'fort' ? 'The fort' : k === 'secret' ? 'A secret level' : k === 'bonus' ? 'The 3D bonus' : 'Level ' + (s.id || '');
+  return [nm, what + (s.state === 'locked' ? ' · 🔒 beat the one before it first' : s.built === false ? ' · coming soon' : s.state === 'beaten' ? ' · ✅ beaten' + (goldenHas(s.id) || k !== 'level' ? '' : ', a golden candle is still hiding') : ' · ready to play')];
+}
 function owMoved(n, at, b) {
   progress.wmap = b != null ? { w: n, at: at, b: b } : { w: n, at: at };   /* b: Kinan is in the 3D bonus, at its stop b (n / at: the bonus stop) */
   save();
@@ -3886,6 +4041,7 @@ function owPlay(n, i, s) {
   if (!playLevel(s.id)) worldMapScreen();   /* a level that can't load says why (toast) and the map comes back */
 }
 function owLeave() {
+  owXmas = false;
   cutAbort();   /* a cutscene stops when something else takes the screen (not while it opens the map itself) */
   if (!owOn) return;
   owOn = false; owToken++;
@@ -3902,8 +4058,7 @@ function worldMapScreen(o) {
   el.stageLbl.textContent = gameLabel() + ' · WORLD MAP';
   applyGameName();
   refreshMenuCounters();
-  const levelsReady = new Promise((resolve) => { if (window.KinanLevels) window.KinanLevels.whenReady(resolve); else resolve(); });
-  Promise.all([owNeedEngine(), levelsReady]).then(() => {
+  Promise.all([owNeedEngine(), levelsReady()]).then(() => {
     const host = $('#owHost');
     if (tok !== owToken || !owOn || !host || el.screen.hidden) return;
     host.textContent = '';
@@ -3914,7 +4069,7 @@ function worldMapScreen(o) {
     const due = !o.replay && !o.escape && !o.ending && !Cut.on ? beltPending() : null;
     if (due) o = Object.assign({}, o, { beltNotice: o.notice, notice: null });
     window.KINAN.mount(host, {
-      world: spot.w, at: spot.at, bonus: spot.b, annotate: owAnnotate, onMove: o.replay ? () => {} : owMoved, onPlay: owPlay, need3D: owNeed3D,
+      world: spot.w, at: spot.at, bonus: spot.b, annotate: owAnnotate, words: owWords, onMove: o.replay ? () => {} : owMoved, onPlay: owPlay, need3D: owNeed3D,
       candles: () => progress.wallet || 0, celebrate: o.celebrate, notice: o.escape || o.ending ? null : o.notice,
       belt: () => { const r = beltRank(), b = beltOf(r); return { label: beltLabel(r).toUpperCase().replace(' · ', '  '), color: b.color, dark: b.dark, tip: b.tip || null, stripes: b.stripes }; }   /* taekwondo: the belt in the top bar */
     });
@@ -9457,7 +9612,7 @@ $('#restartBtn').addEventListener('click', () => {
 });
 $('#mapBtnP').addEventListener('click', () => {
   SFX.click();
-  if (!inGame()) { if (owOn) menuShow(false); else worldMapScreen(); return; }   /* THE MENU outside a game: the map (already there: just close) */
+  if (!inGame()) { if (owOn && !owXmas) menuShow(false); else worldMapScreen(); return; }   /* THE MENU outside a game: the map (already there: just close) */
   if (L && L.explorer) { setPaused(false); return; }   /* already on the world map: close the pause (round-2 M1) */
   setPaused(false); running = false; Music.stop();
   if (smash) { const online = smash.online; endSmash(); if (online) netLeave(); smashMenu(); return; }
@@ -9601,7 +9756,12 @@ function settingsRefresh() {
 let jumpWorld = 0;   /* 0: the world list; n: World n's levels */
 const jumpAllowed = () => !(typeof Cut !== 'undefined' && Cut.on) && (!inGame() || !!(L && L.authored));
 /* the worlds with a stop Kinan can stand on (beaten or open, built), each with those stops, from the save */
+const jumpXmas = () => curXmas() || !!(inGame() && L && L.authored && isXmas(L.levelId));   /* on the Christmas maps, or in one of their levels */
 function jumpWorlds() {
+  if (jumpXmas()) {
+    const W = window.KINAN.X.slice().sort((a, b) => a.n - b.n); xmapAnnotate(W);
+    return W.map((w) => { const all = w.stops.map((s, i) => ({ s, i, k: 'level' })); return { w, all, stops: all.filter((q) => q.s.state !== 'locked') }; });
+  }
   const W = window.KINAN.W.slice().sort((a, b) => a.n - b.n);
   owAnnotate(W);
   return W.filter((w) => !w.travel && !w.soon && !w.bonus).map((w) => {   /* (the 3D bonus is reached from its stop on the map) */
@@ -9610,7 +9770,7 @@ function jumpWorlds() {
     return { w, all, stops: all.filter((o) => o.s.state !== 'locked') };
   }).filter((o) => o.stops.length);
 }
-function jumpCode(o) { return o.k === 'boss' ? 'CASTLE' : o.k === 'fort' ? 'FORT' : o.k === 'secret' ? 'SECRET' : String(o.s.id || ''); }
+function jumpCode(o) { return jumpXmas() ? 'Level ' + (o.i + 1) : o.k === 'boss' ? 'CASTLE' : o.k === 'fort' ? 'FORT' : o.k === 'secret' ? 'SECRET' : String(o.s.id || ''); }
 function jumpName(o) {
   const n = String(o.s.name || '').split('  -  ')[0].replace(/^(\d+-\d+|FORT|CASTLE|SECRET)\s+/, '').trim();
   return o.k === 'level' && o.s.id === '1-1' && /^kinan vs/i.test(n) ? 'HOME' : n;   /* 1-1's stop is named after the game */
@@ -9619,12 +9779,11 @@ function jumpWorldName(w) { return String(w.hud || '').replace(/^WORLD \d+\s*-\s
 function jumpRefresh() {
   const box = $('#jumpBody');
   if (!window.KINAN || !window.KINAN.W || !(window.KinanLevels && window.KinanLevels.ready)) box.innerHTML = '<p class="tiny jtip">Loading the map…</p>';
-  const levelsReady = new Promise((resolve) => { if (window.KinanLevels) window.KinanLevels.whenReady(resolve); else resolve(); });
-  Promise.all([owNeedEngine(), levelsReady]).then(() => { if (menuIsOpen() && menuPage === 'jump') jumpDraw(); })
+  Promise.all([jumpXmas() ? xmapNeed() : owNeedEngine(), levelsReady()]).then(() => { if (menuIsOpen() && menuPage === 'jump') jumpDraw(); })
     .catch(() => { box.innerHTML = '<p class="tiny jtip">The map could not load. Check the connection and try again.</p>'; });
 }
 function jumpDraw() {
-  const box = $('#jumpBody'), list = jumpWorlds(), here = progress.wmap || {};
+  const box = $('#jumpBody'), list = jumpWorlds(), here = (jumpXmas() ? progress.xmap : progress.wmap) || {};
   const pick = jumpWorld ? list.find((o) => o.w.n === jumpWorld) : null;
   if (!pick) {
     jumpWorld = 0;
@@ -9633,10 +9792,10 @@ function jumpDraw() {
       '<div class="mgrid jgrid">' + list.map((o) => {
         const beat = o.all.filter((q) => q.s.state === 'beaten').length;
         return '<button class="mitem' + (o.w.n === here.w ? ' here' : '') + (beat === o.all.length ? ' beat' : '') + '" type="button" data-w="' + o.w.n + '">' +
-          '<b>World ' + o.w.n + '</b><span>' + escAttr(jumpWorldName(o.w)) + '</span><small>' + (beat === o.all.length ? '✓ all ' + beat + ' beaten' : beat + ' of ' + o.all.length + ' beaten') + (o.w.n === here.w ? ' · 📍 here' : '') + '</small></button>';
+          '<b>' + (jumpXmas() ? 'Christmas ' : 'World ') + o.w.n + '</b><span>' + escAttr(jumpWorldName(o.w)) + '</span><small>' + (beat === o.all.length ? '✓ all ' + beat + ' beaten' : beat + ' of ' + o.all.length + ' beaten') + (o.w.n === here.w ? ' · 📍 here' : '') + '</small></button>';
       }).join('') + '</div>';
   } else {
-    $('#jumpTitle').textContent = 'World ' + pick.w.n + ' · ' + jumpWorldName(pick.w);
+    $('#jumpTitle').textContent = (jumpXmas() ? 'Christmas ' : 'World ') + pick.w.n + ' · ' + jumpWorldName(pick.w);
     box.innerHTML = '<div class="mgrid jgrid">' + pick.stops.map((o) => {
       const beat = o.s.state === 'beaten', isHere = here.w === pick.w.n && here.at === o.i;
       return '<button class="mitem ' + (beat ? 'beat' : 'open') + (isHere ? ' here' : '') + '" type="button" data-w="' + pick.w.n + '" data-at="' + o.i + '">' +
@@ -9650,6 +9809,7 @@ function jumpTo(n, at) {
   if (!jumpAllowed()) return;
   const o = jumpWorlds().find((q) => q.w.n === n), st = o && o.stops.find((q) => q.i === at);
   if (!st) return;   /* locked or gone: never skips ahead */
+  if (jumpXmas()) { jumpWorld = 0; if (inGame()) { setPaused(false); running = false; Music.stop(); } xmasScreen({ world: n - 1, at: at, notice: 'JUMPED TO LEVEL ' + (at + 1) }); return; }
   progress.wmap = { w: n, at: at };
   save();
   jumpWorld = 0;
@@ -9902,7 +10062,7 @@ function galleryOpen() { return import('./3d/js/gallery.js').then((m) => m.openG
 $('#galleryBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); galleryOpen(); });
 $('#smashBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (inGame()) leaveGame(); smashMenu(); });
 $('#kartBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (inGame()) leaveGame(); kartMenu(); });
-$('#xmasMenuBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (inGame()) leaveGame(); else menuShow(false); xmasScreen(); });
+$('#xmasMenuBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (inGame()) leaveGame(); else menuShow(false); if (!curXmas()) xmasScreen(); });
 $('#buildBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (inGame()) leaveGame(); builderMenu(); });
 /* the classic 11 stages (the legacy build), kept for old saves: a classic stage left half-played resumes, otherwise the old stage map */
 $('#classicBtn').addEventListener('click', () => {
@@ -18270,6 +18430,7 @@ function drawCallWindow() {
    ============================================================ */
 function showGame(on) {
   if (on) owLeave();   /* a level or a party mode takes over: the world map stops drawing */
+  document.documentElement.classList.toggle('menus', !on);
   el.stage.hidden = !on;
   el.pad.hidden = !on || !touchFirst();   /* a mouse-and-keyboard computer gets the keys line, not touch buttons */
   el.screen.hidden = on;
@@ -23858,6 +24019,7 @@ function xmasPresent(world) {
   showScreen('<p class="eyebrow xpeye">🔍 ' + (world ? 'Case closed. Mostly' : 'Case closed... almost') + '</p><h1 class="title"><span class="t2" id="xpTitle">🎁</span></h1>' +
     '<div class="xpwrap"><canvas id="xpCanvas" class="xpcanvas" width="260" height="124" role="img" aria-label="Kinan\'s present under the tree"></canvas>' +
     '<div class="xpsay" id="xpSay" aria-live="polite"></div><button class="btn go titlebtn" id="xpBtn" type="button"></button></div>');
+  { const sc = el.screen.querySelector('.scrc'); if (sc) sc.classList.add('midscr'); }
   Music.play('jingle');
   VO.warm(STEPS.map((s) => lineClip([s.who, s.voice || (s.card ? 'Merry Christmas, bud! Love, your big bro.' : s.say)])));
   curScreen = 'xmaspresent';
@@ -23885,7 +24047,7 @@ function xmasPresent(world) {
     const said = s.voice || (s.card ? 'Merry Christmas, bud! Love, your big bro.' : s.say);
     VO.playFile(lineClip([s.who, said]), { html: '<b>' + s.who + ':</b> ' + said, who: whoOfVoice(s.who) });
   };
-  btn.addEventListener('click', () => { AudioSys.init(); if (step >= STEPS.length - 1) { SFX.click(); xmasScreen({ world: world }); return; } step++; show(); });
+  btn.addEventListener('click', () => { AudioSys.init(); if (step >= STEPS.length - 1) { SFX.click(); xmasScreen({ world: world, after: true }); return; } step++; show(); });
   const tick = () => {
     if (id !== xpLoop || curScreen !== 'xmaspresent' || !cv.isConnected) return;
     t++; frame++;
@@ -24213,15 +24375,16 @@ function titleScreen() {
   /* Shad, 2026-10-29 (phone screenshots, upright and sideways): the same things both ways (sideways had lost Kinan's
      picture and the golden-candle line), the PLAY line never cut short, and the screen filled: centred upright;
      sideways the title row on top and the buttons stretched wide below (Shad's suggestion) */
+  const xs = xmasSeason();
   showScreen(
     '<div class="titlewrap"><div class="titlehead">' +
     '<img class="logo" src="apple-touch-icon.png" alt="' + gameName() + ' icon">' +
-    '<p class="eyebrow titleeye">A birthday game from Shad · Saskatoon, Saskatchewan</p>' +
+    '<p class="eyebrow titleeye">' + (xs ? 'A Christmas present from Shad' : 'A birthday game from Shad · Saskatoon, Saskatchewan') + '</p>' +
     '<h1 class="title"><span class="t1">' + gameName() + '</span><span class="t2">Birthday Remaster</span></h1>' +
     '</div><div class="titleside">' +
-    '<div class="titlego">' +
+    '<div class="titlego' + (xs ? ' two' : '') + '">' +
     '<button class="modebtn go btnbeat" id="startBtn" type="button"><span class="mico">🎂</span><span class="mt"><b>PLAY · ' + (mapGo ? 'CONTINUE' : 'START') + '</b><small id="saveNote">' + escAttr(playSub) + '</small></span></button>' +
-    (xmasSeason() ? '<button class="btn titlebtn xmasbtn" id="xmasBtn" type="button">🎄 Christmas levels' + (xmasDone() ? ' · ' + xmasDone() + '/' + XMAS_LEVELS.length : ' · NEW!') + '</button>' : '') +
+    (xs ? '<button class="modebtn xmasbtn" id="xmasBtn" type="button"><span class="mico">🎄</span><span class="mt"><b>CHRISTMAS SPECIAL</b><small>' + (xmasDone() ? xmasDone() + ' of ' + XMAS_LEVELS.length + ' levels solved' : '4 mysteries · ' + XMAS_LEVELS.length + ' new levels') + '</small></span></button>' : '') +
     '<div class="titlerow">' +
     (cont || mapGo || hasGameToStartOver() ? '<button class="btn titlebtn" id="newBtn" type="button">🔄 Start over</button>' : '') +
     '<button class="btn titlebtn" id="titleMenuBtn" type="button" aria-haspopup="dialog" aria-controls="menu">☰ Menu</button>' +
@@ -24229,6 +24392,7 @@ function titleScreen() {
     '<p class="tiny titletip" id="goldTip">' + goldenTipHTML() + '</p>' +
     '</div></div>'
   );
+  titleScene(xs);
   { const sc = el.screen.querySelector('.scrc'); if (sc) sc.classList.add('titlescr'); }
   curScreen = 'title';
   $('#startBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); playEntry(); });
@@ -24238,6 +24402,51 @@ function titleScreen() {
   if (nb) nb.addEventListener('click', () => { AudioSys.init(); SFX.click(); startOverScreen(); });
   /* the golden-candle tip names the total once the level files are in */
   if (window.KinanLevels && !window.KinanLevels.ready) window.KinanLevels.whenReady(() => { const t = $('#goldTip'); if (t) t.innerHTML = goldenTipHTML(); });
+}
+/* THE TITLE'S PICTURE (2026-12-22, Shad: "cleaner, easier to navigate, and more professional"): the family in front of the house,
+   behind the buttons, drawn with the game's own sprites; at Christmas it snows, the tree is lit and everybody has a toque */
+let titleTok = 0;
+function titleScene(xmas) {
+  const cv = document.createElement('canvas'); cv.className = 'titlecv'; cv.id = 'titleCv'; cv.setAttribute('aria-hidden', 'true');
+  el.screen.insertBefore(cv, el.screen.firstChild); el.screen.classList.add('scened');
+  const g = cv.getContext('2d'), tok = ++titleTok, still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let VW = 0, VH = 0, last = -99;
+  const hash = (n) => { const v = Math.sin(n * 127.1) * 43758.5; return v - Math.floor(v); };
+  const paint = (t) => {
+    const bw = el.screen.clientWidth, bh = el.screen.clientHeight; if (!bw || !bh) return;
+    const s = Math.max(1.6, Math.min(4, bh / 210, bw / 185)), nw = Math.ceil(bw / s), nh = Math.ceil(bh / s), d = Math.min(3, Math.max(1, Math.round(s * Math.min(2, window.devicePixelRatio || 1))));
+    if (nw !== VW || nh !== VH) { VW = nw; VH = nh; cv.width = VW * d; cv.height = VH * d; }
+    g.setTransform(d, 0, 0, d, 0, 0); g.imageSmoothingEnabled = false;
+    const fy = VH - 15, cx = Math.round(VW / 2), R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+    ['#0b1038', '#101848', '#17215a', '#20306e', '#2c4284', '#3d5798'].forEach((c, k) => R(c, 0, VH * k / 6, VW, VH / 6 + 1));
+    for (let k = 0; k < 70; k++) if ((Math.floor(t / 500) + k * 7) % 9) R(k % 4 ? '#8fa2dc' : '#ffffff', hash(k) * VW, hash(k + 90) * VH * 0.62, 1, 1);
+    if (xmas) for (let k = 0; k < 3; k++) { g.fillStyle = ['rgba(90,255,170,.13)', 'rgba(120,190,255,.12)', 'rgba(230,130,255,.09)'][k]; g.beginPath(); g.moveTo(0, 20 + k * 10); for (let x = 0; x <= VW; x += 8) g.lineTo(x, 22 + k * 11 + Math.sin(x / 40 + t / 1900 + k) * 9); for (let x = VW; x >= 0; x -= 8) g.lineTo(x, 60 + k * 11 + Math.sin(x / 46 + t / 1500 + k) * 8); g.fill(); }
+    g.fillStyle = '#f7efc8'; g.beginPath(); g.arc(VW - 24, 24, 10, 0, 6.284); g.fill(); g.fillStyle = '#e4d9a4'; g.fillRect(VW - 28, 20, 4, 3); g.fillRect(VW - 21, 27, 3, 2);
+    const far = xmas ? '#5f78b8' : '#24405c', near = xmas ? '#a9bfe6' : '#2c5a3c', top = xmas ? '#eef4ff' : '#4f9a4a';
+    for (const [c, y, a, q] of [[far, 34, 12, 61], [near, 18, 8, 43]]) { g.fillStyle = c; g.beginPath(); g.moveTo(0, VH); for (let x = 0; x <= VW + 6; x += 6) g.lineTo(x, fy - y + Math.sin(x / q + y) * a * 0.6); g.lineTo(VW, VH); g.fill(); }
+    for (let k = 0; k < Math.ceil(VW / 26); k++) { const x = k * 26 + hash(k) * 16, y = fy - 14 + hash(k + 5) * 8, h = 20 + hash(k + 9) * 12; g.fillStyle = xmas ? '#2b5a6e' : '#1f4a34'; for (let q = 0; q < 3; q++) { g.beginPath(); g.moveTo(x - 8 + q * 1.6, y - q * h / 4); g.lineTo(x, y - q * h / 4 - h / 2); g.lineTo(x + 8 - q * 1.6, y - q * h / 4); g.fill(); } if (xmas) R('#dfeaff', x - 2, y - h - 1, 4, 2); }
+    R(top, 0, fy, VW, VH - fy); R(xmas ? '#c3d3f0' : '#3a7a38', 0, fy + 7, VW, VH - fy); R('#ffffff', 0, fy, xmas ? VW : 0, 2);
+    /* home */
+    const hx = Math.round(cx - Math.min(VW * 0.46, 168)); R('#1b1220', hx - 1, fy - 45, 74, 46); R('#c98a5a', hx, fy - 44, 72, 44); R('#b4764a', hx, fy - 4, 72, 4);
+    g.fillStyle = '#1b1220'; g.beginPath(); g.moveTo(hx - 8, fy - 43); g.lineTo(hx + 36, fy - 76); g.lineTo(hx + 80, fy - 43); g.fill(); g.fillStyle = xmas ? '#f4f8ff' : '#a8323e'; g.beginPath(); g.moveTo(hx - 5, fy - 44); g.lineTo(hx + 36, fy - 74); g.lineTo(hx + 77, fy - 44); g.fill(); if (xmas) { g.fillStyle = '#a8323e'; g.beginPath(); g.moveTo(hx + 6, fy - 44); g.lineTo(hx + 36, fy - 66); g.lineTo(hx + 66, fy - 44); g.fill(); }
+    [[8, -34], [48, -34], [48, -18]].forEach(([a, b]) => { R('#1b1220', hx + a - 1, fy + b - 1, 17, 13); R('#ffd98a', hx + a, fy + b, 15, 11); R('#8a5a34', hx + a + 7, fy + b, 1, 11); }); R('#1b1220', hx + 23, fy - 23, 15, 23); R('#7a3024', hx + 24, fy - 22, 13, 22); R('#f6c445', hx + 34, fy - 12, 2, 2);
+    const keep = ctx, f0 = frame; ctx = g; frame = Math.floor(t / 16.7);
+    try {
+      glowDisc(hx + 56, fy - 24, 34, 'rgba(255,205,120,.45)', 0.5);
+      if (xmas) { for (let q = 0; q < 17; q++) R(['#e8364b', '#f6c445', '#44c55a', '#6fc8ff'][(q + Math.floor(t / 360)) % 4], hx - 4 + q * 5, fy - 42 + (q % 2), 3, 3); xcastDraw({ who: 'tree', o: {} }, Math.round(cx + Math.min(VW * 0.40, 142)), fy + 1); }
+      const fam = [['grandpa', -92], ['grandma', -74], ['dad', -52], ['mom', -31], ['cat2', -14], ['dog1', 24], ['shad', 42], ['annie', 62], ['chenoa', 82]], sp = Math.min(1, VW / 215);
+      fam.forEach(([w, x], k) => xcastDraw({ who: w, o: { hat: xmas ? undefined : false }, face: x < 0 ? 1 : -1, seed: k * 3, hop: Math.floor(t / 17 + k * 97) % 380 < 26 ? 26 - Math.floor(t / 17 + k * 97) % 380 : 0 }, Math.round(cx + x * sp), fy + 5));
+      const im = kinanSprites(progress.outfit).kStand, kb = Math.floor(t / 440) % 2; g.save(); g.translate(cx + 5, fy + 9); g.scale(1.35, 1.35); g.drawImage(im, -im.width / 2, -im.height + kb); if (xmas) xToque(1, -im.height + 1 + kb, 0.9, -1); g.restore();
+      if (xmas) { g.save(); g.translate(Math.round(cx + Math.min(VW * 0.40, 142)) + 2, fy + 8); g.scale(0.7, 0.7); xcastDraw({ who: 'presents', o: {} }, 0, 0); g.restore(); }
+    } finally { ctx = keep; frame = f0; }
+    if (xmas) for (let k = 0; k < 80; k++) { const v = 0.012 + hash(k) * 0.016; R('rgba(255,255,255,.9)', (hash(k + 3) * VW + Math.sin(t / 1100 + k) * 7 + VW) % VW, (hash(k + 7) * VH + t * v) % VH, k % 4 ? 1 : 2, k % 4 ? 1 : 2); }
+  };
+  const tick = (t) => {
+    if (tok !== titleTok || !cv.isConnected) return;
+    if (t - last > 32 && !el.screen.hidden) { last = t; paint(t); }
+    if (!still) requestAnimationFrame(tick); else setTimeout(() => tick(performance.now()), 600);
+  };
+  tick(performance.now());
 }
 /* PLAY: a new save (never on the map, nothing beaten, the opening not seen yet) watches the opening cutscene first,
    which lands on World 1, stop 1 (block "CUTSCENES"); everyone else goes straight to the map at the saved spot */

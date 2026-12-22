@@ -41,8 +41,13 @@ function checkLayout(l: Awaited<ReturnType<typeof layout>>, side: 'beside' | 'un
   expect(scroll.w, 'no sideways scroll').toBeLessThanOrEqual(scroll.iw + 1);
   expect(scroll.h, 'no page scroll').toBeLessThanOrEqual(scroll.ih + 1);
   expect(inside(canvas, vp.width, vp.height), 'the whole map picture is on screen').toBe(true);
-  expect(canvas.width / canvas.height).toBeGreaterThan(1.7);   /* 432:240, never squashed */
-  expect(canvas.width / canvas.height).toBeLessThan(1.9);
+  if (vp.width < 700 && vp.height > vp.width) {   /* 2026-12-22: a phone upright gets a tall picture (300 wide), not a thin strip */
+    expect(canvas.width / canvas.height).toBeGreaterThan(0.7);
+    expect(canvas.width / canvas.height).toBeLessThan(1.3);
+  } else {
+    expect(canvas.width / canvas.height).toBeGreaterThan(1.7);   /* 432:240, never squashed */
+    expect(canvas.width / canvas.height).toBeLessThan(1.9);
+  }
   expect(canvas.width, 'a usefully big picture').toBeGreaterThanOrEqual(Math.min(vp.width, vp.height * 1.8) * 0.45);
   for (const b of btns) {
     expect(inside(b.box, vp.width, vp.height), `${b.id} on screen`).toBe(true);

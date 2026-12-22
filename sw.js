@@ -1,5 +1,5 @@
 /* Kinan vs. Mom - offline cache */
-const CACHE = 'kinan-vs-mom-v90';   /* v89 (2026-12-22): four Christmas worlds, every line recorded, recorded talk from the kept copy first; World 1, The Case of the Missing Presents: six levels, the whole family, and a present to open; v88 (2026-12-22): the Christmas levels; v87 (2026-11-14): the floating d-pad, ropes pushed with ◀ ▶, no slam on a rope, the talk line at the top, less talk in Japan; v86 (2026-11-14): the Season 2 d-pad (one cross, ▲ ▼ glow when useful, no extra slam circle); v85 (2026-11-14): on a rope the phone's buttons are ◀ [▲ over ▼] ▶; v84 (2026-11-14): the real rope in Japan (pump, climb, let go with the swing, harder gaps, a practice rope), the Old Montreal carriage stays on the street, fair fort bosses, the 3D page's tab icon; v83 (2026-11-12): Season 2 joins the main game: Worlds 12-15 after World 11 for everyone, the new end of World 11, 3D Saskatoon a bonus stop past the 11-castle with its own progress, ?world=12-15 links, the 15-world title; and Shad and Annie's playtest fixes (no shaking, slow bendy ropes, shorter castle-top waits, summit fights, 14-castle, the LISTEN bubble); v82 (2026-11-12): Season 2 test fixes: arrow + JUMP climbs a ladder (and a hint says how), a trench fall goes back to the ground before it, no black ball from 12-5's flashlight, no two enemies on one tile, CHECKPOINT! under the phone's top bar and the upright map fits, fish and walkers out of walls and trenches, the umbrella folds in water, pets off ladder tops and out of the castle flood; v81 (2026-11-11): one pet brain everywhere (cat and dog walk Kinan's footsteps, wait at gaps, never through walls, poof back when stuck); boss fights no longer shake the screen; v80 (2026-11-11): the kid playthrough of Season 2: easy ropes and hook, kid-proof bars, the safe glide, every candle reachable, harder as you go; v79 (2026-11-11): the Season 2 title screen, the opening line starts with the level; v78 (2026-11-11): Season 2's voices: all 267 lines recorded in the cast's voices, the talk spaced by them; crawl pose, pets leap wide gaps, no foe at an act's start; v77 (2026-11-11): Season 2 audit: pets with gravity, act gates on the ground, one line at a time, the rope let-go; v76 (2026-11-10): ?season2=1&world=13 opens Japan straight away; v75 (2026-11-10): Annie's arigato gozaimasu; v74 (2026-11-10): Japan: Annie the superfan, sushi, her kimono, Himeji and the Samurai Armour; v73 (2026-11-10): Season 2 test: Worlds 14 Mexico and 15 France, the Season 2 finale; v72: Worlds 12 India and 13 Japan (new moves, foes, looks, bosses); v71 (2026-11-10): the Season 2 test (?season2=1): the new World 11 ending and the 2D maps of India, Japan, Mexico and France; v70 (2026-11-10): Season 2 levels always bring a cat and a dog (Vader and Chikastino when none is picked); v69 (2026-11-10): Shad's second run: the mine dark again, 4-stomp bosses, ceiling rocks, pets walk Kinan's path (swim, climb), foes swim, a slammed prize lands on ledges, no ledge hang; v68 (2026-11-10): the girlfriend's playtest video: a fair Mr. Mole (he comes up where you can stomp him, touching him never hurts, a gold arrow, a lit arena, ladders away from his holes); v67 (2026-11-10): Shad's first results: the adventure v2 (harder, a shorter Act 3, rarer hearts), KICK goes into pipes and doors with a bubble that says so, the ledge grab only when you reach for it; v66 (2026-11-10): Shad's playtest: forgiving wall jumps (a kick carries him across, the far wall grips him), narrower chimneys, the page never moves under the thumbs during a level; v65 (2026-11-10): test levels: Menu › I'm done: send feedback (stop early, say why, still send the results); v64 (2026-11-10): the test levels' feedback questions and the results message to send Shad; v63 (2026-11-10): the ?lab=adventure test level: act checkpoints, the dark mine, Mr. Mole, the glitch tide and King Crab, the end card; v62 (2026-11-10): Season 2 poses (climbing from behind, hanging, swimming, the wall kick) and sounds; v61 (2026-11-10): Season 2 moves: ladders, vines, water, pipes, chutes, doors, wall jump, ledge grab; v60 (2026-11-10): Season 2 step 1, tall levels (up) and the ?lab=playground test level; v59 (2026-11-10): Jump to a level (Menu and the map's JUMP button); v58 (2026-11-09): no more Passer-by, his jokes are Robin's and Grandpa's, the Montreal greetings are the family's (Shad); v57 (2026-11-03): the audit follow-ups: World 6 talks, look-alike names, no family surname; v56: the deep audit: every line voiced, story fixes, the joke-off, touch layout, captions off */
+const CACHE = 'kinan-vs-mom-v91';   /* the same number as index.html KV_BUILD. v91 (2026-12-22): every script is asked for by build number and re-checked when kept, so an update never mixes old and new files; the Christmas maps; v89 (2026-12-22): four Christmas worlds, every line recorded, recorded talk from the kept copy first; World 1, The Case of the Missing Presents: six levels, the whole family, and a present to open; v88 (2026-12-22): the Christmas levels; v87 (2026-11-14): the floating d-pad, ropes pushed with ◀ ▶, no slam on a rope, the talk line at the top, less talk in Japan; v86 (2026-11-14): the Season 2 d-pad (one cross, ▲ ▼ glow when useful, no extra slam circle); v85 (2026-11-14): on a rope the phone's buttons are ◀ [▲ over ▼] ▶; v84 (2026-11-14): the real rope in Japan (pump, climb, let go with the swing, harder gaps, a practice rope), the Old Montreal carriage stays on the street, fair fort bosses, the 3D page's tab icon; v83 (2026-11-12): Season 2 joins the main game: Worlds 12-15 after World 11 for everyone, the new end of World 11, 3D Saskatoon a bonus stop past the 11-castle with its own progress, ?world=12-15 links, the 15-world title; and Shad and Annie's playtest fixes (no shaking, slow bendy ropes, shorter castle-top waits, summit fights, 14-castle, the LISTEN bubble); v82 (2026-11-12): Season 2 test fixes: arrow + JUMP climbs a ladder (and a hint says how), a trench fall goes back to the ground before it, no black ball from 12-5's flashlight, no two enemies on one tile, CHECKPOINT! under the phone's top bar and the upright map fits, fish and walkers out of walls and trenches, the umbrella folds in water, pets off ladder tops and out of the castle flood; v81 (2026-11-11): one pet brain everywhere (cat and dog walk Kinan's footsteps, wait at gaps, never through walls, poof back when stuck); boss fights no longer shake the screen; v80 (2026-11-11): the kid playthrough of Season 2: easy ropes and hook, kid-proof bars, the safe glide, every candle reachable, harder as you go; v79 (2026-11-11): the Season 2 title screen, the opening line starts with the level; v78 (2026-11-11): Season 2's voices: all 267 lines recorded in the cast's voices, the talk spaced by them; crawl pose, pets leap wide gaps, no foe at an act's start; v77 (2026-11-11): Season 2 audit: pets with gravity, act gates on the ground, one line at a time, the rope let-go; v76 (2026-11-10): ?season2=1&world=13 opens Japan straight away; v75 (2026-11-10): Annie's arigato gozaimasu; v74 (2026-11-10): Japan: Annie the superfan, sushi, her kimono, Himeji and the Samurai Armour; v73 (2026-11-10): Season 2 test: Worlds 14 Mexico and 15 France, the Season 2 finale; v72: Worlds 12 India and 13 Japan (new moves, foes, looks, bosses); v71 (2026-11-10): the Season 2 test (?season2=1): the new World 11 ending and the 2D maps of India, Japan, Mexico and France; v70 (2026-11-10): Season 2 levels always bring a cat and a dog (Vader and Chikastino when none is picked); v69 (2026-11-10): Shad's second run: the mine dark again, 4-stomp bosses, ceiling rocks, pets walk Kinan's path (swim, climb), foes swim, a slammed prize lands on ledges, no ledge hang; v68 (2026-11-10): the girlfriend's playtest video: a fair Mr. Mole (he comes up where you can stomp him, touching him never hurts, a gold arrow, a lit arena, ladders away from his holes); v67 (2026-11-10): Shad's first results: the adventure v2 (harder, a shorter Act 3, rarer hearts), KICK goes into pipes and doors with a bubble that says so, the ledge grab only when you reach for it; v66 (2026-11-10): Shad's playtest: forgiving wall jumps (a kick carries him across, the far wall grips him), narrower chimneys, the page never moves under the thumbs during a level; v65 (2026-11-10): test levels: Menu › I'm done: send feedback (stop early, say why, still send the results); v64 (2026-11-10): the test levels' feedback questions and the results message to send Shad; v63 (2026-11-10): the ?lab=adventure test level: act checkpoints, the dark mine, Mr. Mole, the glitch tide and King Crab, the end card; v62 (2026-11-10): Season 2 poses (climbing from behind, hanging, swimming, the wall kick) and sounds; v61 (2026-11-10): Season 2 moves: ladders, vines, water, pipes, chutes, doors, wall jump, ledge grab; v60 (2026-11-10): Season 2 step 1, tall levels (up) and the ?lab=playground test level; v59 (2026-11-10): Jump to a level (Menu and the map's JUMP button); v58 (2026-11-09): no more Passer-by, his jokes are Robin's and Grandpa's, the Montreal greetings are the family's (Shad); v57 (2026-11-03): the audit follow-ups: World 6 talks, look-alike names, no family surname; v56: the deep audit: every line voiced, story fixes, the joke-off, touch layout, captions off */
 /* every level file: levels/manifest.js (generated by tools/levels-manifest.mjs) sets self.KINAN_LEVEL_FILES */
 importScripts('./levels/manifest.js');
 /* the Worlds 1-5 story lines: audio/lines/lines.js (generated by tools/story-lines.mjs) sets self.KINAN_STORY_FILES:
@@ -14,7 +14,7 @@ const MAP_FILES = [
   './map/engine.js',
   './map/worlds/w01.js', './map/worlds/w02.js', './map/worlds/w03.js', './map/worlds/w04.js', './map/worlds/w05.js',
   './map/worlds/w06.js', './map/worlds/w06t.js', './map/worlds/w07.js', './map/worlds/w08.js', './map/worlds/w09.js',
-  './map/worlds/w09t.js', './map/worlds/w10.js', './map/worlds/w11.js', './map/worlds/w12.js', './map/worlds/w12i.js', './map/worlds/w13.js', './map/worlds/w14.js', './map/worlds/w15.js',
+  './map/worlds/w09t.js', './map/worlds/w10.js', './map/worlds/w11.js', './map/worlds/w12.js', './map/worlds/w12i.js', './map/worlds/w13.js', './map/worlds/w14.js', './map/worlds/w15.js', './map/worlds/xmas.js',
   './map/worlds/w12_3d.js', './map/worlds/w12_models.js',
   './map/worlds/vendor/three-0.160.0/build/three.module.js',
   './map/worlds/vendor/three-0.160.0/examples/jsm/environments/RoomEnvironment.js',
@@ -55,10 +55,25 @@ const ASSETS = [
 /* big files that only change with a new cache version: served from the cache first (no 7 MB refetch on a phone) */
 const BIG = /\/(map\/worlds\/w12_models\.js|map\/worlds\/vendor\/.*|3d\/assets\/models\.js|fonts\/.*)$/;
 
+/* the offline copy: every file re-checked with the server ('no-cache': the browser's own kept copy may be from the version
+   before), eight at a time, each asked for up to three times */
+function keepOne(cache, u, n) {
+  return fetch(new Request(u, { cache: 'no-cache' })).then((res) => {
+    if (!res.ok) throw new Error(u + ' ' + res.status);
+    return cache.put(u, res);
+  }).catch((e) => { if (n >= 2) throw e; return new Promise((r) => setTimeout(r, 500 * (n + 1))).then(() => keepOne(cache, u, n + 1)); });
+}
+function keepAll(cache, list) {
+  const next = () => { const u = list.shift(); return u ? keepOne(cache, u, 0).then(next) : null; };
+  return Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map(next));
+}
+/* the name a file is kept under: without the build number (?v=91) or the try (&r=1) */
+const plain = (req) => { const u = new URL(req.url); return /^\?v=\d+(&r=\d+)?$/.test(u.search) ? u.origin + u.pathname : req; };
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
+      .then((cache) => keepAll(cache, ASSETS.slice()))
       .then(() => self.skipWaiting())
   );
 });
@@ -102,10 +117,10 @@ self.addEventListener('fetch', (event) => {
   /* World 12's big packed models, three.js and the fonts: cache first */
   if (url.origin === location.origin && BIG.test(url.pathname)) {
     event.respondWith(
-      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      caches.match(plain(req)).then((hit) => hit || fetch(req).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy));
+          caches.open(CACHE).then((cache) => cache.put(plain(req), copy));
         }
         return res;
       }).catch(() => Response.error()))
@@ -138,14 +153,18 @@ self.addEventListener('fetch', (event) => {
   const path = url.pathname;
   const fresh = /\.(js|json|mp3)$/.test(path) || ['script', 'audio', 'json', 'worker'].indexOf(req.destination) >= 0;
   if (fresh) {
+    const own = url.origin === location.origin, key = own ? plain(req) : req;
+    /* a script the page asks for is re-checked with the server; a server error (503) falls back to the kept copy like no internet does */
+    const ask = own && /\.(js|json)$/.test(path) && req.mode !== 'navigate' ? fetch(req, { cache: 'no-cache' }) : fetch(req);
     event.respondWith(
-      fetch(req).then((res) => {
-        if (res && res.ok && new URL(req.url).origin === location.origin) {
+      ask.then((res) => {
+        if (res && res.ok && own) {
           const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy));
+          caches.open(CACHE).then((cache) => cache.put(key, copy));
         }
+        if (res && res.status >= 500) return caches.match(key).then((hit) => hit || res);
         return res;
-      }).catch(() => caches.match(req).then((hit) => hit || Response.error()))   /* offline and not cached: a clean network error */
+      }).catch(() => caches.match(key).then((hit) => hit || Response.error()))   /* offline and not cached: a clean network error */
     );
     return;
   }

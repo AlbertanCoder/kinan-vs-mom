@@ -18,7 +18,8 @@
 const cv=document.createElement('canvas');cv.width=1296;cv.height=720;cv.className='km-canvas';cv.tabIndex=0;
 cv.setAttribute('aria-label','Playable pixel art world map. Use the arrow keys or the arrow buttons to walk Kinan along the path between levels, and Enter or PLAY to play.');
 const x=cv.getContext('2d');
-const VW=432,VH=240,SC=3; /* the map is drawn at 432x240 pixels, the screen at 3x so words stay sharp */
+const SC=3; /* the screen at 3x so words stay sharp */
+let VW=432,VH=240; /* the map is drawn at 432x240 pixels; on a phone held upright the picture is taller (VIEW: fit() below, 2026-12-22) */
 const PAL={u:'#7a3f26',h:'#4a2c1a',s:'#d9a27a',k:'#1b1220',r:'#c2414f',m:'#7d1f33',y:'#f6c445',j:'#3f63a8',t:'#b88a3e',P:'#f39ac0',w:'#f4f1e8',d:'#3b2618',S:'#c98d63',R:'#e8364b',J:'#2b2f45'};
 /* the game's own Kinan sprite (index.html KINAN + LEGS) */
 const KINAN=['....kkkkkkkk....','...khhhhhhhhk...','..khhsssssshhk..','..khsddssddshk..','.kSssskssksssSk.','.kSssssssssssSk.','.hksssussusssk..','.dhksssuusssk...','.hkrrrrrrrrrrk..','dkrrrrryyrrrrrk.','hkrrrrrwwrrrrrk.','Rsrrrrrwwrrrrrsk','ksrrrrmmmrrrrrsk','..kjjjjjjjjjjk..','..kjjjj..jjjjk..'];
@@ -251,7 +252,8 @@ const A={
 
 /* ================= THE 12 WORLDS =================
    Each world lives in worlds/wNN.js and registers itself with KINAN.W.push({...}). */
-const W=[];
+const MAIN=[],XM=[]; /* the main game's worlds (KINAN.W) and the Christmas worlds (KINAN.X, map/worlds/xmas.js) */
+let W=MAIN; /* the set on the screen: mount() picks it (opts.set) */
 const homes=(list)=>list.map(([a,b,c])=>['home',a,b,c]);
 /* ================= BUILD A WORLD MAP ================= */
 const CLIFF=12;
@@ -322,7 +324,7 @@ function onBridge(w,X,Y){return (w.bridgeBoxes||[]).some(([a,b,c,d])=>X>=a&&X<=c
 function drawPath(w,g){G=g;g.lineJoin='round';g.lineCap='round';
   const stroke=(pts,c,wd,dash)=>{if(pts.length<2)return;g.strokeStyle=c;g.lineWidth=wd;g.setLineDash(dash||[]);g.beginPath();pts.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.stroke();g.setLineDash([]);};
   /* Shad: one solid trail per world. tan = the warm yellow trail of the real cities */
-  const PS={tan:['#7a5420','#f0cf6a','#fff0b0'],gravel:['#4a3a2a','#b8ac94','#d8cfba'],sand:['#8a6420','#f4dca8','#fff1c8'],brick:['#1b1220','#f6c445','#ffe58a'],metal:['#2b2f45','#c9d0dc','#ffffff'],snow:['#6b7090','#eef2fa','#ffffff']};
+  const PS={tan:['#7a5420','#f0cf6a','#fff0b0'],gravel:['#4a3a2a','#b8ac94','#d8cfba'],sand:['#8a6420','#f4dca8','#fff1c8'],brick:['#1b1220','#f6c445','#ffe58a'],metal:['#2b2f45','#c9d0dc','#ffffff'],snow:['#6b7090','#eef2fa','#ffffff'],candy:['#7d1f33','#ffffff','#e8364b']};
   const onRoad=(X,Y)=>(w.roads||[]).some(r=>polyDist(r,X,Y)<9);
   w.E.forEach(e=>{if(e.road)return; /* on a road, the road IS the path */
     const style=e.style||w.path||'tan';const floating=style==='neon'||style==='glass'||style==='rainbow';
@@ -331,7 +333,7 @@ function drawPath(w,g){G=g;g.lineJoin='round';g.lineCap='round';
       if(style==='rainbow'){['#9b2d6b','#2a5bd7','#44c55a','#f6c445','#ff8a3d','#e8364b'].forEach((c,i)=>stroke(r,c,12-i*2));}
       else if(style==='neon'){stroke(r,'#3a1070',9);stroke(r,'#ff3df0',6,[22,5]);stroke(r,'#00ffd0',3,[14,9,4,6]);}
       else if(style==='glass'){stroke(r,'rgba(120,220,255,.28)',14);stroke(r,'rgba(190,240,255,.55)',8);stroke(r,'rgba(255,255,255,.9)',2);stroke(r,'rgba(255,255,255,.7)',1,[2,7]);}
-      else{const c=PS[style]||PS.tan;stroke(r,c[0],9);stroke(r,c[1],7);stroke(r,c[2],2);}}});
+      else{const c=PS[style]||PS.tan;stroke(r,c[0],9);stroke(r,c[1],7);if(style==='candy'){g.lineCap='butt';stroke(r,c[2],7,[6,6]);g.lineCap='round';}else stroke(r,c[2],2);}}});
   G=x;}
 function drawBridge(w,bx,by,kind,dir){const M=w.M;let t,b;
   if(dir==='h'){let Y=by;let l=-1,r=-1;for(let X=0;X<w.WW;X++){if(!M(X,Y)&&l<0)l=X-2;if(l>=0&&!M(X,Y))r=X+2;}t=l;b=r;}
@@ -389,9 +391,11 @@ function refresh(){W.forEach(w=>w.stops.forEach(s=>{s.kind=kindOf(s);}));if(opts
 /* a secret spur that is still locked (or has no level yet) is walked past, never onto */
 const skip=s=>s.kind==='secret'&&(s.state==='locked'||s.built===false);
 const worldDone=w=>!!(w.travel||w.done);
-function arrived(){const w=cur();if(w.travel||!opts.onMove)return;if(w.bonus&&bonusFrom){opts.onMove(W[bonusFrom.wi].n,bonusFrom.at,at);return;}opts.onMove(w.n,at);}   /* in the 3D bonus: its stop is saved with the bonus stop it hangs off */
+function arrived(){fit();const w=cur();if(w.travel||!opts.onMove)return;if(w.bonus&&bonusFrom){opts.onMove(W[bonusFrom.wi].n,bonusFrom.at,at);return;}opts.onMove(w.n,at);}   /* in the 3D bonus: its stop is saved with the bonus stop it hangs off */
+/* what a world is called on the map: 'WORLD 4', or its own tag ('CHRISTMAS 1') */
+const wName=w=>w.tag||'WORLD '+w.n;
 function hint(txt){notice={t:0,txt,dur:1600};}
-const label=s=>s.kind==='bonus'?'THE BONUS':s.kind==='fort'?'THE FORT':s.kind==='boss'?'THE CASTLE':s.kind==='secret'?'THE SECRET LEVEL':s.name.split('  ')[0];
+const label=s=>cur().tag?s.name.replace(/^\d+\s+/,''):s.kind==='bonus'?'THE BONUS':s.kind==='fort'?'THE FORT':s.kind==='boss'?'THE CASTLE':s.kind==='secret'?'THE SECRET LEVEL':s.name.split('  ')[0];
 /* ---- World 12: the 3D map, loaded on demand ---- */
 function need3D(){return window.KINAN3D?Promise.resolve():(opts.need3D?opts.need3D():Promise.reject(new Error('no 3D loader')));}
 function k3opts(w12,stop){return {at:stop||0,
@@ -416,12 +420,13 @@ function enterBonus(){const j=bonusIdx(),from={wi,at};if(j<0||!mounted)return;bu
   need3D().then(()=>{busy=false;if(!mounted||wi!==from.wi||at!==from.at)return;const wb=W[j];ensure(wb);bonusFrom=from;
     KINAN3D.transitionFrom2D(cv,wb,Object.assign(k3opts(wb,0),{done:()=>{wi=j;at=0;arrived();}}));})
     .catch(e=>{busy=false;console.warn('[map] the 3D world could not load',e);hint('THE 3D WORLD COULD NOT LOAD');});}
-function goWorld(i,stop){wi=i;ensure(cur());const w=cur();at=stop==='last'?lastStop(w):Math.max(0,Math.min(w.stops.length-1,stop||0));walk=null;cross=null;snapCam();fade=1;
+function goWorld(i,stop){const was3=is3D(cur());wi=i;ensure(cur());const w=cur();at=stop==='last'?lastStop(w):Math.max(0,Math.min(w.stops.length-1,stop||0));walk=null;cross=null;snapCam();fade=1;
   const k3=window.KINAN3D;
   if(is3D(w)){
     if(!k3){busy=true;need3D().then(()=>{busy=false;if(mounted&&cur()===w)goWorld(i,stop);}).catch(e=>{busy=false;console.warn('[map] the 3D world could not load',e);hint('THE 3D WORLD COULD NOT LOAD');});return;}
     cv.classList.remove('three');cv.style.visibility='hidden';k3.mount(scr,w,k3opts(w,at));}
   else{if(k3&&k3.active)k3.unmount();cv.style.visibility='';cv.classList.toggle('three',is3D(w));}
+  if(was3!==is3D(w))fit();
   arrived();}
 /* a world the game has not released yet (the game marks it soon in opts.annotate): the next real world after this one
    stays behind a "COMING SOON" sign at this world's way out, Glitchy waving beside it (Shad, 2026-10-28) */
@@ -457,7 +462,8 @@ function go(dir){if(!mounted||busy)return;if(window.KINAN3D&&KINAN3D.active){KIN
   if(walk||banner||cross)return;const w=cur();let ni=at+dir;
   while(ni>=0&&ni<w.stops.length&&skip(w.stops[ni]))ni+=dir;
   if(ni>=w.stops.length){
-    if(!worldDone(w)){hint('BEAT THE CASTLE TO OPEN THE WAY ON');return;}
+    if(!worldDone(w)){hint(w.shut||'BEAT THE CASTLE TO OPEN THE WAY ON');return;}
+    if(w.end&&!W[wi+1]){hint(w.end);return;}
     const g=gateAhead();if(g&&!g.peek){banner={t:0,txt:'WORLD '+g.n+' COMING SOON!',sub:g.n===12?'Saskatoon in 3D! Its levels are on the way.':'Glitchy is waiting there. Its levels are on the way!',ok:false,soon:true,dur:2600};return;}   /* World 12: Glitchy is on the team by then */
     if(canCross(1)){startCross(1);return;}
     /* Season 2 (docs/STORY-BIBLE.md): a world the game marks fly ('INDIA', 'JAPAN' ...) ends at its airport: the plane takes the family to the next country */
@@ -586,37 +592,49 @@ addEventListener('keydown',e=>{if(!mounted||!cv.isConnected||e.ctrlKey||e.metaKe
   else if(k==='Enter'||k===' '){if(document.activeElement&&document.activeElement.tagName==='BUTTON'&&!document.activeElement.classList.contains('km-btn'))return;play();e.preventDefault();}});
 /* ---- the host: the map picture plus big thumb buttons (◀ ▶ beside or under it, PLAY on the right) ---- */
 function css(){if(document.getElementById('km-style'))return;const s=document.createElement('style');s.id='km-style';s.textContent=
-  '.km-root{display:grid;grid-template-areas:"scr scr" "l r";grid-template-columns:1fr auto;grid-template-rows:minmax(0,1fr) auto;gap:10px;width:100%;height:100%;min-height:0}'+
+  '.km-root{display:grid;grid-template-areas:"scr scr scr" "l cap r";grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;gap:10px;width:100%;height:100%;min-height:0}'+
   '.km-stage{grid-area:scr;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}'+
   '.km-screen{position:relative;flex:none;border:3px solid #3a3f86;border-radius:6px;background:#000;overflow:hidden;box-shadow:0 6px 0 #0b0c22;perspective:700px;width:100%;aspect-ratio:432/240}'+
   '.km-canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;outline:none;transition:transform 1.2s ease;transform-origin:50% 70%}'+
   '.km-canvas.three{transform:rotateX(40deg) scale(.9)}'+
+  '.km-cap{grid-area:cap;margin:0;min-width:0;display:grid;align-content:center;gap:2px;text-align:center;line-height:1.2;visibility:hidden}.km-cap.on{visibility:visible}'+
+  '.km-cap b{font-family:"Pixelify Sans",ui-monospace,monospace;font-size:22px;color:#f6c445;overflow-wrap:anywhere}.km-cap span{font-size:16px;color:#eef0ff}'+
   '.km-side{display:flex;gap:12px;align-items:center}.km-l{grid-area:l}.km-r{grid-area:r;justify-content:flex-end}'+
   '.km-btn{font-family:"Pixelify Sans",ui-monospace,monospace;font-weight:700;font-size:24px;min-width:72px;height:60px;border-radius:12px;border:3px solid #0b0c22;background:#282d63;color:#f4f1e8;box-shadow:0 4px 0 #0b0c22;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}'+
   '.km-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0c22}.km-btn:focus-visible{outline:3px solid #f6c445;outline-offset:2px}'+
   '.km-play{background:#e8364b;min-width:120px;border-radius:30px;font-size:22px}'+
   '@media (orientation:landscape) and (max-height:560px){.km-root{grid-template-areas:"l scr r";grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);gap:8px}'+
   '.km-l{flex-direction:column;justify-content:center}.km-r{flex-direction:column;justify-content:center}.km-btn{min-width:64px;height:64px}.km-play{min-width:88px;height:88px;border-radius:50%}}'+
-  '@media (orientation:portrait) and (max-width:700px){.km-root{gap:12px}.km-btn{min-width:76px;height:66px;font-size:28px}.km-play{min-width:112px}}';
+  '.km-cap:empty{display:none}@media (orientation:landscape) and (max-height:560px){.km-cap{display:none}}'+
+  '@media (orientation:portrait) and (max-width:700px){.km-root{gap:10px;grid-template-areas:"scr scr" "cap cap" "l r";grid-template-columns:1fr auto;grid-template-rows:minmax(0,1fr) auto auto}.km-cap b{font-size:19px}.km-cap span{font-size:15px}.km-btn{min-width:76px;height:66px;font-size:28px}.km-play{min-width:112px}}';
   document.head.appendChild(s);}
-/* the picture keeps its 432:240 shape and is as big as the space allows */
+/* the picture is as big as the space allows. VIEW (2026-12-22): 432x240 everywhere but on a phone held upright, where a wide picture
+   left two thirds of the screen empty: there it is 300 wide and as tall as the space (up to 400), so Kinan and the towns are bigger too.
+   The 3D bonus map keeps 432x240 (its camera is made for it). */
 function fit(){if(!scr||!root)return;const box=scr.parentNode;const bw=box.clientWidth,bh=box.clientHeight;if(!bw||!bh)return;
-  let w=bw,h=w*240/432;if(h>bh){h=bh;w=h*432/240;}scr.style.width=Math.floor(w)+'px';scr.style.height=Math.floor(h)+'px';}
-function mount(host,o){unmount();opts=o||{};W.sort((a,b)=>(a.bonus?1:0)-(b.bonus?1:0)||a.n-b.n);css();   /* the 3D bonus after every trail world */
+  const w0=cur(),up=bh>bw*.8&&!(w0&&(is3D(w0)||kindOf(w0.stops[at]||w0.stops[0])==='bonus'));const nw=up?300:432,nh=up?Math.min(400,Math.floor(300*bh/bw)):240;
+  if(nw!==VW||nh!==VH){VW=nw;VH=nh;cv.width=VW*SC;cv.height=VH*SC;scr.style.aspectRatio=VW+'/'+VH;if(w0&&w0.base)snapCam();}
+  let w=bw,h=w*VH/VW;if(h>bh){h=bh;w=h*VW/VH;}scr.style.width=Math.floor(w)+'px';scr.style.height=Math.floor(h)+'px';}
+/* the words between the buttons: which stop this is and what is there (opts.words(stop, world) -> [title, line]) */
+let said='';
+function words(){const c=root&&root.querySelector('.km-cap');if(!c||!opts.words)return;const w=cur(),s=w.stops[walk?walk.to:at];const q=cross?[crossLabel(W[cross.other],cross.dir),'']:fly?['','']:opts.words(s,w)||['',''];
+  const k=q.join('|');if(k===said)return;said=k;c.textContent='';const b=document.createElement('b'),i=document.createElement('span');b.textContent=q[0];i.textContent=q[1]||'';c.appendChild(b);c.appendChild(i);c.classList.toggle('on',!!q[0]);}
+function mount(host,o){unmount();opts=o||{};W=opts.set==='xmas'?XM:MAIN;said='';wi=0;at=0;W.sort((a,b)=>(a.bonus?1:0)-(b.bonus?1:0)||a.n-b.n);css();   /* the 3D bonus after every trail world */
   root=document.createElement('div');root.className='km-root';
   root.innerHTML='<div class="km-side km-l"><button type="button" class="km-btn" id="owPrev" aria-label="Walk back to the last stop">◀</button><button type="button" class="km-btn" id="owNext" aria-label="Walk on to the next stop">▶</button></div>'+
     '<div class="km-stage"><div class="km-screen"></div></div>'+
+    '<p class="km-cap" aria-live="polite"></p>'+
     '<div class="km-side km-r"><button type="button" class="km-btn km-play" id="owPlay">PLAY</button></div>';
   scr=root.querySelector('.km-screen');scr.appendChild(cv);host.appendChild(root);
   root.querySelector('#owPrev').addEventListener('click',()=>go(-1));root.querySelector('#owNext').addEventListener('click',()=>go(1));root.querySelector('#owPlay').addEventListener('click',()=>play());
-  if(window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(scr.parentNode);}fit();
+  if(window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(scr.parentNode);}
   mounted=true;busy=false;banner=null;notice=null;cross=null;walk=null;celebrate=null;refresh();
   let i=idxOf(opts.world||1);if(i<0||W[i].travel)i=0;
   /* opts.bonus: Kinan was in the 3D bonus (stop opts.bonus), entered from the bonus stop at opts.world / opts.at */
   const bi=bonusIdx(),hs=W[i].stops[opts.at||0];bonusFrom=null;
   if(opts.bonus!=null&&bi>=0&&hs&&kindOf(hs)==='bonus'){bonusFrom={wi:i,at:opts.at||0};goWorld(bi,opts.bonus);}
   else goWorld(i,opts.at||0);
-  fade=0;
+  fit();fade=0;
   if(opts.celebrate!=null&&W[i].stops[opts.celebrate])celebrate={k:opts.celebrate,t:0};
   if(opts.notice)notice={t:0,txt:opts.notice,dur:2600};
   last=0;raf=requestAnimationFrame(frame);
@@ -624,6 +642,16 @@ function mount(host,o){unmount();opts=o||{};W.sort((a,b)=>(a.bonus?1:0)-(b.bonus
 function unmount(){if(!mounted&&!root)return;mounted=false;busy=false;if(raf)cancelAnimationFrame(raf);raf=0;
   if(window.KINAN3D&&KINAN3D.active)KINAN3D.unmount();
   if(ro){ro.disconnect();ro=null;}if(root&&root.parentNode)root.parentNode.removeChild(root);root=null;scr=null;banner=null;walk=null;cross=null;fly=null;}
+
+/* A WINTER EVENING (2026-12-22, the Christmas worlds): w.night darkens the picture ('rgba(...)'), w.glow = [[x,y,r,'r,g,b'],...]
+   are the lamps, windows and trees that shine through it; w.cast = [[who,x,y,face],...] is the family standing about, drawn by
+   the game (opts.cast) */
+const DISC={};
+function disc(c){if(DISC[c])return DISC[c];const d=document.createElement('canvas');d.width=d.height=64;const g=d.getContext('2d'),r=g.createRadialGradient(32,32,1,32,32,32);r.addColorStop(0,'rgba('+c+',.5)');r.addColorStop(.4,'rgba('+c+',.22)');r.addColorStop(1,'rgba('+c+',0)');g.fillStyle=r;g.fillRect(0,0,64,64);return DISC[c]=d;}
+function dusk(w,ox,oy,t){if(!w.night)return;const X0=Math.round(camX)-ox,Y0=Math.round(camY)-oy,a=Math.max(0,X0),b=Math.max(0,Y0),c=Math.min(w.WW,X0+VW),d=Math.min(w.WH,Y0+VH);
+  if(c<=a||d<=b)return;G.save();G.globalCompositeOperation='multiply';G.fillStyle=w.night;G.fillRect(a,b,c-a,d-b);G.restore();G.save();G.globalCompositeOperation='lighter';
+  (w.glow||[]).forEach(([X,Y,r,k],i)=>{if(X+r<X0||X-r>X0+VW||Y+r<Y0||Y-r>Y0+VH)return;const q=r*(1+Math.sin(t/420+i*1.7)*.06);G.drawImage(disc(k||'255,205,120'),X-q,Y-q,q*2,q*2);});G.restore();}
+function castOf(w,t){if(w.cast&&opts.cast)opts.cast(G,w,t);}
 
 /* vehicles Kinan rides on long trips between worlds */
 function drawRide(kind,X,Y,f,t,rider){const g=G;g.save();g.translate(Math.round(X),Math.round(Y));if(f<0)g.scale(-1,1);const wh=Math.floor(t/90)%2;
@@ -636,6 +664,10 @@ function drawRide(kind,X,Y,f,t,rider){const g=G;g.save();g.translate(Math.round(
   else if(kind==='van'){box('#f4f1e8',-16,-18,32,15);px('#2a5bd7',-16,-10,32,3);box('#cfeeff',6,-16,8,5);box('#cfeeff',-12,-16,14,5);head(-5,-15);wheel(-10);wheel(10);}
   else if(kind==='bus'){box('#f6c445',-20,-19,40,16);px('#2a5bd7',-20,-9,40,2);for(let i=0;i<5;i++)box('#cfeeff',-17+i*7,-17,5,5);head(-10,-15);wheel(-13);wheel(13);}
   else if(kind==='train'){box('#2b3f8f',-22,-17,44,14);px('#f6c445',-22,-9,44,2);for(let i=0;i<5;i++)box('#cfeeff',-18+i*8,-15,5,4);box('#2b3f8f',16,-21,8,6);head(-2,-14);for(const a of[-16,-6,6,16])wheel(a);}
+  else if(kind==='sleigh'){const b=-16+Math.round(Math.sin(t/260)*2);   /* the Christmas worlds: a red sleigh, a moose in front, sparkles behind */
+    box('#6a4020',18,b-2,16,7);px('#6a4020',20,b+5,2,5);px('#6a4020',30,b+5,2,5);box('#6a4020',31,b-8,8,7);px('#d8c8a8',29,b-14,3,6);px('#d8c8a8',36,b-14,3,6);px('#d8c8a8',27,b-14,14,2);px('#ff3040',39,b-4,3,3);px('#f6c445',8,b+2,12,1);
+    head(-6,b);box('#c2323e',-20,b,28,9);px('#ff8a9a',-20,b,28,2);box('#c2323e',-22,b-8,6,9);px('#f6c445',-22,b+12,34,2);px('#f6c445',-14,b+9,2,3);px('#f6c445',2,b+9,2,3);
+    for(let i=0;i<6;i++){const a=((t/700)+i/6)%1;px(i%2?'#ffe58a':'#ffffff',-24-a*26,b+6+Math.sin(i*3+t/200)*4,2,2);}}
   else if(kind==='boat'){g.fillStyle='#1b1220';g.beginPath();g.moveTo(-20,-6);g.lineTo(20,-6);g.lineTo(14,2);g.lineTo(-16,2);g.fill();g.fillStyle='#2a5bd7';g.beginPath();g.moveTo(-19,-5);g.lineTo(19,-5);g.lineTo(13,1);g.lineTo(-15,1);g.fill();box('#f4f1e8',-10,-14,18,8);box('#cfeeff',-7,-12,4,3);box('#cfeeff',0,-12,4,3);head(-1,-14);if(Math.sin(t/200)>0)px('#ffffff',-22,0,4,1);}
   else if(kind==='plane'){const b=-24+Math.round(Math.sin(t/300));box('#f4f1e8',-18,b,36,8);box('#e8364b',-20,b-6,6,8);box('#dfe5ee',-4,b+2,14,4);box('#dfe5ee',-4,b-4,10,4);for(let i=0;i<4;i++)box('#7ec8ff',2+i*4,b+2,2,2);head(10,b+1);}
   else if(kind==='cargo'){const b=-24+Math.round(Math.sin(t/300));   /* World 7's escape: a grey cargo plane flying east; in its open cargo door, the parcel Glitchy hides in, his eye peeking out */
@@ -657,10 +689,10 @@ function overBox(w,c,y){const d=c.getContext('2d').getImageData(0,0,c.width,c.he
 function drawOvers(w,p){for(const o of (w.overs||[]))if(p[1]<o.y){x.drawImage(o.c,0,0);drawWorldText(o);}}
 function drawWorldText(w){for(const [s0,X,Y,c,sz,b,m] of (w.texts||[])){G.save();G.transform(m[0],m[1],m[2],m[3],m[4],m[5]);bfDraw(G,s0,X,Y,c,sz);G.restore();}
   for(const l of (w.labels||[]))P.label(...l);}
-function plaque(name){const w=bfWidth(name,10)+28,X=Math.round((VW-w)/2),Y=212;
-  G=x;px('#1b1220',X-2,Y-2,w+4,24);px('#c9922f',X-1,Y-1,w+2,22);px('#ffe58a',X-1,Y-1,w+2,1);px('#141632',X+1,Y+1,w-2,18);bfDraw(x,name,X+14,Y+7,'#f6c445',10);}
-function crossLabel(o,d){return o.travel?o.hud:(d>0?'ON TO ':'BACK TO ')+'WORLD '+o.n+'  '+o.hud;}
-function hud(){G=x;const hw=(cross&&cross.d>cross.len/2)?W[cross.other]:cur();const s=hw.travel?hw.hud:'WORLD '+hw.n+'   '+hw.hud;const w=bfWidth(s,9)+14;px('rgba(17,19,43,.86)',6,6,w,18);px('#3a3f86',6,6,w,1);px('#3a3f86',6,23,w,1);txt(s,12,11,'#f6c445',9,1);
+function plaque(name){if(bfWidth(name,10)+34>VW)name=name.split('  -  ')[0];const sz=bfWidth(name,10)+34>VW?8:10,w=bfWidth(name,sz)+28,X=Math.round((VW-w)/2),Y=VH-28;
+  G=x;px('#1b1220',X-2,Y-2,w+4,24);px('#c9922f',X-1,Y-1,w+2,22);px('#ffe58a',X-1,Y-1,w+2,1);px('#141632',X+1,Y+1,w-2,18);bfDraw(x,name,X+14,Y+(sz===8?8:7),'#f6c445',sz);}
+function crossLabel(o,d){return o.travel?o.hud:(d>0?'ON TO ':'BACK TO ')+wName(o)+'  '+o.hud;}
+function hud(){G=x;const hw=(cross&&cross.d>cross.len/2)?W[cross.other]:cur();const s=hw.travel?hw.hud:wName(hw)+(VW<432?'':'   '+hw.hud);const w=bfWidth(s,9)+14;px('rgba(17,19,43,.86)',6,6,w,18);px('#3a3f86',6,6,w,1);px('#3a3f86',6,23,w,1);txt(s,12,11,'#f6c445',9,1);
   const cs='CANDLES  '+(opts.candles?opts.candles():0),cw=Math.max(82,bfWidth(cs,8)+16),cx0=VW-6-cw;px('rgba(17,19,43,.86)',cx0,6,cw,18);px('#3a3f86',cx0,6,cw,1);px('#3a3f86',cx0,23,cw,1);txt(cs,cx0+8,11,'#eef0ff',8,0);
   /* taekwondo (2026-10-28): Kinan's belt, a small belt icon + "BLUE BELT  2 STRIPES", left of the candles (under them when the world name is long) */
   const b=opts.belt?opts.belt():null;if(!b)return;
@@ -691,7 +723,7 @@ function fx(t,atX){const w=cur();let kind=w.fx;
 let last=0;
 /* one animation frame; the loop stops by itself once the map leaves the page */
 function frame(t){raf=0;if(!mounted)return;if(!cv.isConnected){unmount();return;}
-  try{draw(t);}catch(e){console.error('[map]',e);unmount();throw e;}
+  try{draw(t);words();}catch(e){console.error('[map]',e);unmount();throw e;}
   if(mounted)raf=requestAnimationFrame(frame);}
 function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();
   if(window.KINAN3D&&KINAN3D.active&&is3D(w))return;   /* the 3D map draws itself */
@@ -711,14 +743,15 @@ function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();
   x.save();x.translate(-cx,-cy);G=x;
   const wat=WATER[w.water];for(let i=0;i<150;i++){const X=Math.round((hash(i,1)*w.WW+t*0.012*(i%3+1))%w.WW),Y=Math.round(hash(i,2)*w.WH);if(!w.M(X,Y)&&!w.M(X,Y-CLIFF)&&!w.M(X,Y-5)&&!onBridge(w,X,Y)&&Math.sin(t/300+i)>0)px(wat.sh,X,Y,w.water==='space'||w.water==='void'?1:3,1);}
   for(const a of (w.anim||[]))A[a[0]](t,...a.slice(1));
-  w.stops.forEach(s=>node(s,t));drawCelebrate(w,t,dt);drawWorldText(w);drawGate(w,t,!walk&&!cross);
-  if(cross){const o=W[cross.other];x.save();x.translate(cross.off[0],cross.off[1]);for(const a of (o.anim||[]))A[a[0]](t,...a.slice(1));o.stops.forEach(s=>node(s,t));drawWorldText(o);x.restore();}
+  dusk(w,0,0,t);w.stops.forEach(s=>node(s,t));drawCelebrate(w,t,dt);castOf(w,t);drawWorldText(w);drawGate(w,t,!walk&&!cross);
+  if(cross){const o=W[cross.other];x.save();x.translate(cross.off[0],cross.off[1]);for(const a of (o.anim||[]))A[a[0]](t,...a.slice(1));dusk(o,cross.off[0],cross.off[1],t);castOf(o,t);o.stops.forEach(s=>node(s,t));drawWorldText(o);x.restore();}
   if(w.travel&&!cross){drawRide(w.ride||'bus',p[0],p[1],face,t);drawOvers(w,p);x.restore();G=x;fx(t);hud();plaque(w.hud);overlays(dt);return;}
   if(cross&&cross.ride){drawRide(cross.ride,p[0],p[1],face,t);x.restore();G=x;fx(t);hud();plaque(crossLabel(W[cross.other],cross.dir));overlays(dt);return;}
   const moving=!!walk||!!cross,step=moving?Math.floor(t/130)%2:0,bob=moving&&step?-1:0;const S=1.25;
   const kx=p[0]-8*S,ky=p[1]-18*S+2+bob;
   G.fillStyle='rgba(0,0,0,.38)';G.beginPath();G.ellipse(p[0]+.5,p[1]+3,9,3,0,0,Math.PI*2);G.fill();
   spr(KINAN,kx,ky,PAL,S,face<0);spr(moving&&step?LEGS.walk:LEGS.stand,kx,ky+15*S,PAL,S,face<0);
+  if(w.tag){const hx=p[0]-(face<0?-1:1);px('#1b1220',hx-9,ky-1,18,6);px('#1b1220',hx-7,ky-6,14,6);px('#d8342c',hx-6,ky-5,12,5);px('#1b1220',hx-5,ky-10,9,5);px('#d8342c',hx-4,ky-9,7,5);px('#ffffff',hx-8,ky,16,4);px('#1b1220',hx-5,ky-14,8,6);px('#ffffff',hx-4,ky-13,6,5);}
   drawOvers(w,p);
   x.restore();G=x;
   fx(t);if(banner&&banner.glitch)glitchFx(t,true);hud();
@@ -732,9 +765,9 @@ function overlays(dt){
   if(notice){notice.t+=dt;const a=Math.min(1,notice.t/150)*(notice.t>notice.dur-250?Math.max(0,(notice.dur-notice.t)/250):1);
     if(notice.t>=notice.dur)notice=null;else{x.globalAlpha=a;const tw=bfWidth(notice.txt,8)+20,X=Math.round((VW-tw)/2);px('#1b1220',X-1,29,tw+2,18);px('#2b2f6a',X,30,tw,16);px('#f6c445',X,30,tw,1);txt(notice.txt,X+10,35,'#ffffff',8,1);x.globalAlpha=1;}}
   if(banner){banner.t+=dt;const D=banner.dur||2000,F=Math.min(300,D/4);const a=Math.min(1,banner.t/200)*(banner.t>D-F?Math.max(0,1-(banner.t-(D-F))/F):1);
-    x.fillStyle='rgba(10,10,30,'+(0.55*a)+')';x.fillRect(0,0,VW,VH);x.globalAlpha=a;x.font="700 12px 'Pixelify Sans', monospace";const bw=x.measureText(banner.txt).width+30;
+    x.fillStyle='rgba(10,10,30,'+(0.55*a)+')';x.fillRect(0,0,VW,VH);x.globalAlpha=a;let bf=12;x.font="700 12px 'Pixelify Sans', monospace";while(bf>7&&x.measureText(banner.txt).width+34>VW){bf--;x.font='700 '+bf+"px 'Pixelify Sans', monospace";}const bw=x.measureText(banner.txt).width+30;
     px('#1b1220',(VW-bw)/2-2,96,bw+4,32);px(banner.glitch?'#5a2fa0':banner.soon?'#2a7fd0':banner.ok?'#e8364b':'#6b6f7a',(VW-bw)/2,98,bw,28);x.fillStyle='#ffffff';x.textBaseline='middle';x.fillText(banner.txt,(VW-bw)/2+15,112.5);
-    x.font="400 9px 'Pixelify Sans', monospace";x.fillStyle='#eef0ff';const sub=banner.sub||'';if(sub)x.fillText(sub,VW/2-x.measureText(sub).width/2,140);x.globalAlpha=1;
+    let sf=9;x.font="400 9px 'Pixelify Sans', monospace";x.fillStyle='#eef0ff';const sub=banner.sub||'';while(sf>6&&x.measureText(sub).width+8>VW){sf--;x.font='400 '+sf+"px 'Pixelify Sans', monospace";}if(sub)x.fillText(sub,VW/2-x.measureText(sub).width/2,140);x.globalAlpha=1;
     if(banner.t>D){const th=banner.then;banner=null;if(th)th();}}}
 window.__maps=(only)=>W.filter(w=>!only||only.includes(w.n)).map(w=>{ensure(w);const c=document.createElement('canvas');c.width=w.WW;c.height=w.WH;const g=c.getContext('2d');g.drawImage(w.base,0,0);G=g;for(const a of (w.anim||[]))A[a[0]](1000,...a.slice(1));w.stops.forEach(s=>node(s,1000));drawWorldText(w);G=x;return c.toDataURL();});
 const api={
@@ -751,6 +784,10 @@ const api={
   /* developer tools: drop Kinan on a world's stop */
   warp:(n,k)=>{if(n==='bonus'){const j=bonusIdx(),h=bonusHost();if(j<0||!h||!mounted)return null;bonusFrom=h;goWorld(j,k||0);return api.state();}   /* 'bonus': into the 3D bonus, as if from its stop */
     const i=idxOf(n);if(i<0||!mounted)return null;goWorld(i,k||0);return api.state();},
+  view:()=>[VW,VH],
+  /* developer tools: the whole of every map in the set on the screen, evening light and all */
+  full:()=>{const c0=[VW,VH,camX,camY];const r=W.map(w=>{ensure(w);const c=document.createElement('canvas');c.width=w.WW;c.height=w.WH;const q=c.getContext('2d');q.drawImage(w.base,0,0);G=q;VW=w.WW;VH=w.WH;camX=camY=0;
+    for(const a of (w.anim||[]))A[a[0]](1000,...a.slice(1));dusk(w,0,0,1000);w.stops.forEach(s=>node(s,1000));castOf(w,1000);drawWorldText(w);return c.toDataURL();});[VW,VH,camX,camY]=c0;G=x;return r;},
   speed:(v)=>{speed=Math.max(0.25,Math.min(12,Number(v)||1));return speed;},
   /* cutscenes (see CUTSCENES above): fly('intro'|'escape', {onEvent, onDone}) -> started?; flySkip() ends one now */
   fly:(kind,o)=>fly1(kind,o),flySkip:()=>{if(!fly)return false;flyEnd(true);return true;},
@@ -758,5 +795,5 @@ const api={
   worlds:()=>W.slice().sort((a,b)=>(a.bonus?1:0)-(b.bonus?1:0)||a.n-b.n).map(w=>({n:w.n,travel:!!w.travel,bonus:!!w.bonus,hud:w.hud,stops:w.stops.map(s=>({name:s.name,st:s.st,kind:kindOf(s)}))}))
 };
 /* world files register with KINAN.W.push({...}) and use the drawing helpers below */
-window.KINAN=Object.assign(api,{textW:bfWidth,W,P,A,GROUND,RIM,LINE,CLIFFS,WATER,px,box,shadow,spr,txt,hash,poly,polyDist,homes,mapleLeaf,g:()=>G,start:()=>{},goWorld,cur:()=>cur(),KINAN_SPRITE:KINAN,LEGS,PAL});
+window.KINAN=Object.assign(api,{textW:bfWidth,W:MAIN,X:XM,P,A,GROUND,RIM,LINE,CLIFFS,WATER,px,box,shadow,spr,txt,hash,poly,polyDist,homes,mapleLeaf,g:()=>G,start:()=>{},goWorld,cur:()=>cur(),KINAN_SPRITE:KINAN,LEGS,PAL});
 })();

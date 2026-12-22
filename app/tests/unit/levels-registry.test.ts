@@ -184,12 +184,21 @@ describe('wiring: the page and the service worker see every level', () => {
   const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
   const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
   it('index.html loads the manifest, then the registry, before the game script', () => {
-    const m = html.indexOf('<script src="levels/manifest.js"></script>');
-    const r = html.indexOf('<script src="levels/registry.js"></script>');
+    const m = html.search(/<script src="levels\/manifest\.js\?v=\d+" onerror="kvAgain\(this\)"><\/script>/);
+    const r = html.search(/<script src="levels\/registry\.js\?v=\d+" onerror="kvAgain\(this\)"><\/script>/);
     const game = html.indexOf("'use strict';");
     expect(m).toBeGreaterThan(0);
     expect(r).toBeGreaterThan(m);
     expect(game).toBeGreaterThan(r);
+  });
+  /* 2026-12-22: "none of the levels will load": a browser kept the OLD levels/manifest.js for ten minutes after an update.
+     Every script the page asks for now carries the build number, so a new page can never get an old list */
+  it('the build number is the same everywhere: the page, its script tags and the service worker', () => {
+    const build = /KV_BUILD\s*=\s*'(\d+)'/.exec(html)![1];
+    expect(sw).toContain(`kinan-vs-mom-v${build}'`);
+    const tags = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
+    expect(tags.length).toBeGreaterThan(3);
+    for (const t of tags) expect(t).toMatch(new RegExp(`\\?v=${build}$`));
   });
   it('sw.js precaches the registry, the manifest and every manifest file (cache version bumped)', () => {
     expect(sw).toContain("importScripts('./levels/manifest.js')");

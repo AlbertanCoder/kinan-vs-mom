@@ -55,7 +55,7 @@ describe('the level talk bubbles speak (Dad and Grandpa)', () => {
 
   it('the game and sw.js use the same key and load the list; the whole offline cache with the voices stays under 30 MB', () => {
     const html = readFileSync(join(ROOT, 'index.html'), 'utf8'), sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
-    expect(html).toContain('<script src="audio/talk/clips.js"></script>');
+    expect(html).toMatch(/<script src="audio\/talk\/clips\.js\?v=\d+"/);
     expect(html).toContain("'audio/talk/' + talkHash(t[1], t[2]) + '.mp3'");
     expect(sw).toContain("importScripts('./audio/talk/clips.js');");
     expect(sw).toContain(".concat((self.KINAN_TALK_FILES || []).map((f) => './' + f))");
