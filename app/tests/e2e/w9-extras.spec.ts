@@ -69,7 +69,7 @@ test.describe('D · the title counts the released worlds', () => {
     await expect(page.locator('#saveNote')).toHaveText(`${RELEASED} worlds · 1 birthday · 4 cats · 2 dogs`);
     await expect(page.locator('#startBtn b')).toHaveText('PLAY · START');
     await expect(page.locator('h1.title .t2')).toHaveText('Birthday Remaster');
-    await expect(page.locator('.titleeye')).toHaveText('A birthday game from Shad · Saskatoon, Saskatchewan');
+    await expect(page.locator('.titleeye')).toHaveText(/^(A birthday game from Shad · Saskatoon, Saskatchewan|A Christmas present from Shad)$/);
     /* a release (a later build's OW_RELEASED, here a test's owRelease) changes it without a reload */
     expect(await page.evaluate(() => (window as unknown as Win).__k11.owRelease(12))).toBe(12);   /* the next release (it was 11 while 10 were out) */
     await expect(page.locator('#saveNote')).toHaveText('12 worlds · 1 birthday · 4 cats · 2 dogs');

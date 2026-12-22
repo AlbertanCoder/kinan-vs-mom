@@ -71,6 +71,7 @@ for (const w of [1, 2, 3, 4]) test(`World ${w}: walk the map stop by stop, beat 
   if (w < 4) { await page.locator('#owNext').click(); await onMap(page, w + 1, 0); }   /* the case is solved: the way on is open */
   await page.reload();
   await page.waitForFunction(() => !!(window as unknown as Win).__k11);
+  await onMap(page, w < 4 ? w + 1 : 4, w < 4 ? 0 : 5);   /* he stands where he stopped */
   const p = await page.evaluate(() => (window as unknown as Win).__k11.progress());
   expect(p.xmas).toEqual({ ...Object.fromEntries(Array.from({ length: 6 }, (_, k) => [`xmas-${first + k}`, 1])), [gift]: 1 });
   expect(p.hat).toBe(hat);

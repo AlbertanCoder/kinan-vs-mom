@@ -36,7 +36,7 @@ test.describe('legacy game regression (real game, no downgrade)', () => {
     await openTitle(page);
     await expect(page.locator('#startBtn')).toBeVisible();
     await expect(page.locator('#titleMenuBtn')).toBeVisible();
-    await expect(page.locator('#screen img.logo')).toBeVisible();
+    await expect(page.locator('#titleCv')).toBeVisible();   /* 2026-12-22: the title is a picture of the family; the small icon stays only for narrow layouts */
     await page.locator('#menuBtn').click();
     for (const id of ['#howBtn', '#shopBtn', '#petsBtnP', '#settingsBtn', '#introBtn']) await expect(page.locator(id), `${id} must be in the menu`).toBeVisible();
     await page.locator('#partyBtn').click();
