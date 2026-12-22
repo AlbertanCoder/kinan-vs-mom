@@ -247,6 +247,18 @@ function pageInstall() {
       /* the castle's summit after the fight: the goal (behind the gate) */
       if (L.goal) tx = Math.max(tx, (L.goal.tx + 1) * T);
     }
+    /* the Christmas present-box puzzles: a shut wall of boxes, or a bridge that is not there yet: go and bonk the switch before it */
+    if (L.tw && L.tw.circuit && mode === 'run') {
+      const near = (c) => c > col && c - col < 12;
+      const shut = L.tw.onB.concat(L.tw.offB).filter(([c, r]) => near(c) && r < 12 && solid(c, r)).map((b) => b[0]);
+      const gone = L.tw.onB.concat(L.tw.offB).filter(([c, r]) => near(c) && r === 12 && !solid(c, r)).map((b) => b[0]);
+      const at = Math.min(...shut, ...gone);
+      if (at < 1e9) {
+        const walls = L.tw.onB.concat(L.tw.offB).filter(([c, r]) => r < 12 && c < col && solid(c, r)).map((b) => b[0]), back = Math.max(-1, ...walls);
+        const sw = Object.keys(L.tw.swAt).map((q) => q % L.w).filter((c) => c < at && c > back && at - c < 14).sort((a, b) => b - a)[0];
+        if (sw != null) { tx = sw * T + T / 2; if (Math.abs(tx - cx) <= 4) { still = true; wantJump = true; holdN = 18; } }
+      }
+    }
     let dir = still ? 0 : tx > cx + 3 ? 1 : tx < cx - 3 ? -1 : 0;
     m.dbg = { tx: Math.round(tx), dir, mode, feet: Math.round(feet), climbTo: m.climbTo ? [m.climbTo.x / T, m.climbTo.top / T, m.climbTo.bot / T] : null };
     /* ---- held by something ---- */

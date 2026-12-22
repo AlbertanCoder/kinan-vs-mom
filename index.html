@@ -3081,6 +3081,7 @@ const FOE = {
   jumpgift: {beh: "hopper", kind: "jumpgift", color: "#2f9a4a", spd: 0.7},
   elf: {beh: "walker", kind: "elf", color: "#2f9a4a", spd: 1.15},
   coal: {beh: "hopper", kind: "coal", color: "#3a3440", spd: 0.6},
+  snowman: {beh: "walker", kind: "snowman", color: "#ffffff", spd: 0.7, split: true},   /* bonk him: he rolls apart into two little snowballs */
   snowflake: {beh: "flyer", kind: "snowflake", color: "#9fdcff"}
 };
 /* Worlds 12-15 foes (docs/WORLDS-12-15-PLAN.md): local creatures, drawn as small pixel sprites facing right */
@@ -3106,6 +3107,7 @@ const S2_FOE_ART = {
   bee: { map: {"y": "#f6c445", "w": "#e6f7ff", "e": "#1b1220", "k": "#1b1220"}, rows: ["....kk.kk...", "...kwwkwwk..", "...kwwkwwk..", "....kkkkk...", "..kyykyykk..", ".kyykyykyek.", ".kyykyykyyk.", "..kyykyykk..", "...kkkkk....", "............", "............", "............"] },
   goat: { map: {"w": "#f4f1e8", "g": "#c9c2b8", "h": "#8a7a6a", "e": "#1b1220", "k": "#1b1220"}, rows: [".........kk.", "........khk.", ".......kkwkk", ".......kwwek", "kk..kkkkwwk.", "kwkkwwwwwwkk", ".kwwwwwwwwk.", ".kwwgwwwwwk.", ".kwwwwwwwk..", "..kgk..kgk..", "..kk....kk..", "............"] },
   elf: { map: {"g": "#2f9a4a", "r": "#e8364b", "f": "#f0c090", "e": "#1b1220", "y": "#f6c445", "w": "#ffffff", "k": "#1b1220"}, rows: ["......kkk...", "..kkkkgggk..", ".kykggggggk.", "..kkwwwwwwk.", ".kfkffeffek.", "..kkffffffk.", "...kfrrrfk..", "..kgggggggk.", ".kfgyyyyygfk", "..krrkkkrrk.", ".kgggk.kgggk", "..kkk...kkk."] },
+  snowman: { map: {"w": "#f8fbff", "b": "#b9cbe2", "e": "#1b1220", "o": "#ff8a3d", "h": "#2a2440", "r": "#e8364b", "t": "#7a4a2a", "k": "#3a4a6a"}, rows: [".....kkkkkk.....", ".....khhhhk.....", ".....krrrrk.....", "...kkhhhhhhkk...", "....kwwwwwwk....", "...kwwewwewwk...", "...kwwwwwooook..", "...kwweeeewwk...", "....krrrrrrk....", ".t.kwwwwrrwwk.t.", "..tkwwwewrwwkt..", "..kttwwwwwwttk..", "..kwwwwewwwwwk..", "..kwwwwwwwwwwk..", "..kbwwwewwwwbk..", "..kbbwwwwwwbbk..", "...kbbbbbbbbk...", "....kkkkkkkk...."] },
   coal: { map: {"c": "#2e2a38", "d": "#6a6278", "e": "#fff3b0", "r": "#ff8a3d", "k": "#ff9a4a"}, rows: ["............", "....kkkk....", "..kkcddckk..", ".kcddccccck.", "kcccccccccck", "kcceeccceeck", "kcceeccceeck", "kccccccccccd", ".kccrrrrcck.", ".kcccccccck.", "..kkcccckk..", "....kkkk...."] },
   snowflake: { map: {"b": "#9fdcff", "w": "#ffffff", "e": "#1b1220", "k": "#3a78b8"}, rows: [".....kk.....", "..k..bb..k..", ".kbk.bb.kbk.", "..kbbwwbbk..", "...bwwwwb...", "kbbwewwewbbk", "kbbwwwwwwbbk", "...bweewb...", "..kbbwwbbk..", ".kbk.bb.kbk.", "..k..bb..k..", ".....kk....."] },
   gingerbread: { map: {"b": "#b8713a", "w": "#ffffff", "e": "#1b1220", "r": "#e8364b", "g": "#44c55a", "k": "#1b1220"}, rows: ["....kkkk....", "...kbbbbk...", "...kbebek...", "...kbbbbk...", "...kbwwbk...", ".kkkkbbkkkk.", "kbwbbrrbbwbk", ".kkkbbbbkkk.", "...kbggbk...", "...kbbbbk...", "..kbwkkwbk..", "..kkk..kkk.."] },
@@ -3120,6 +3122,11 @@ function s2FoeDraw(f, x, y, w, h) {
   const A = S2_FOE_ART[f.def.kind];
   const im = S2_FOE_IMG[f.def.kind] || (S2_FOE_IMG[f.def.kind] = bakeMap(A.rows, A.map));
   const bob = (f.onGround || f.def.beh === 'flyer') && Math.floor((frame + (f.idx || 0) * 7) / 8) % 2 ? 1 : 0;
+  if (f.def.kind === 'snowman') {   /* the snowman monster stands taller than the rest; bonked, his two halves are snowballs with faces */
+    if (f.mini) ctx.drawImage(s2FoeImg('snowball'), x + Math.round((w - 10) / 2), y + h - 10 - bob, 10, 10);
+    else ctx.drawImage(im, x + Math.round((w - 20) / 2), y + h - 22 - bob, 20, 22 + bob);
+    return;
+  }
   ctx.drawImage(im, x + Math.round((w - 12) / 2), y + h - 12 - bob);
 }
 /* ============================================================
@@ -4004,6 +4011,10 @@ const Story = {
   holdTick() {
     if (!Story.holdOn()) { Story.holdF = 0; Story.holdMax = 0; return false; }
     if (!Story.holdF) {   /* (Season 2 audit: the lines still ahead of the 'hold' line count too, or he walked on before it was said) */
+      if (isXmas(L.levelId)) {   /* (2026-12-22: a fast kid left lines behind him, and stood still while every one of them was said: only this scene's lines hold him) */
+        const hs = [Story.cur].concat(Story.q).map((x) => x && TALK_AT[x.id]).filter((t) => t && t.hold), from = Math.min(...hs.map((t) => t.x)) - 14 * T;
+        Story.q = Story.q.filter((x) => { const t = TALK_AT[x.id], keep = t ? t.hold || t.x >= from || !!Story.started[t.group] : !S2SAY_AT[x.id]; if (!keep) Story.late.push(x.id); return keep; });
+      }
       const all = [Story.cur].concat(Story.q); let lastHold = -1;
       all.forEach((x, k) => { const ta = x && TALK_AT[x.id]; if (ta && ta.hold) lastHold = k; });
       Story.holdMax = 90; for (let k = 0; k <= lastHold; k++) if (all[k]) Story.holdMax += Math.round(Math.max(1.2, lineSecs(Story.line(all[k].id))) * 60) + 20;
@@ -19472,7 +19483,8 @@ function flipCircuit() {   /* a circuit switch: the red blocks and the blue bloc
   for (const [c, r] of tw.onB) put(c, r, tw.sw === 0);
   for (const [c, r] of tw.offB) put(c, r, tw.sw === 1);
   SFX.power(); shakeIt(1);
-  if (tw.build) toast(tw.sw ? '🧱 <b>CLICK-CLACK!</b> The wall comes apart and the bricks snap into a bridge!' : '🧱 <b>CLICK!</b> The bridge comes apart into a wall again', 1600);
+  if (L.levelId && isXmas(L.levelId)) toast(tw.sw ? '🎁 <b>CLICK!</b> Blue presents IN, red presents OUT' : '🎁 <b>CLICK!</b> Red presents IN, blue presents OUT', 1300);
+  else if (tw.build) toast(tw.sw ? '🧱 <b>CLICK-CLACK!</b> The wall comes apart and the bricks snap into a bridge!' : '🧱 <b>CLICK!</b> The bridge comes apart into a wall again', 1600);
   else toast(tw.sw ? '🔵 <b>CLICK!</b> Blue blocks on, red blocks off' : '🔴 <b>CLICK!</b> Red blocks on, blue blocks off', 1200);
 }
 function twistsPost() {   /* after the foes: slug slime, the seawall waves, the bridge sway, the signs */
@@ -19749,7 +19761,9 @@ function drawTwists() {   /* in the level, before the foes and Kinan */
   drawTwists9(cx, k0, k1);   /* World 9: zip lines, escalators, firewall walls */
   drawTwists10(cx, k0, k1);   /* World 10: water curtains */
   if (tw.circuit) {   /* red and blue blocks: solid ones are bright, the others are dashed outlines */
+    const gifts = !!(L.levelId && isXmas(L.levelId));   /* Christmas: the blocks are presents, the switch is a big light bulb */
     const block = (c, r, color, dim) => {
+      if (gifts && tileAt(c, r) === 5) { const x = c * T - cx, y = r * T; if (x < -T || x > W) return; ctx.fillStyle = '#1b1220'; ctx.fillRect(x, y, T, T); ctx.fillStyle = color; ctx.fillRect(x + 1, y + 1, T - 2, T - 2); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(x + 1, y + 1, T - 2, 2); ctx.fillStyle = color === '#e8364b' ? '#f6c445' : '#ffffff'; ctx.fillRect(x + 7, y + 1, 3, T - 2); ctx.fillRect(x + 1, y + 7, T - 2, 3); ctx.fillRect(x + 5, y + 5, 2, 2); ctx.fillRect(x + 10, y + 5, 2, 2); return; }
       const x = c * T - cx, y = r * T; if (x < -T || x > W) return;
       if (tileAt(c, r) === 5) { ctx.fillStyle = color; ctx.fillRect(x, y, T, T); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(x + 1, y + 1, T - 2, 2); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(x, y + T - 2, T, 2); ctx.fillRect(x + 6, y + 6, 4, 4); }
       else { ctx.strokeStyle = dim; ctx.setLineDash([3, 3]); ctx.strokeRect(x + 1.5, y + 1.5, T - 3, T - 3); ctx.setLineDash([]); }
@@ -19758,6 +19772,13 @@ function drawTwists() {   /* in the level, before the foes and Kinan */
     for (const [c, r] of tw.offB) block(c, r, '#3f8ef0', 'rgba(63,142,240,.8)');
     for (const key in tw.swAt) {   /* the switch: a grey box, its lamp the colour that is on, a lightning bolt */
       const c = key % L.w, r = Math.floor(key / L.w), x = c * T - cx, y = r * T; if (x < -T || x > W) continue;
+      if (gifts) {
+        const col = tw.sw ? '#3f8ef0' : '#e8364b', g = ctx.createRadialGradient(x + 8, y + 8, 2, x + 8, y + 8, 22); g.addColorStop(0, tw.sw ? 'rgba(63,142,240,.6)' : 'rgba(232,54,75,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(x - 14, y - 14, 44, 44);
+        ctx.fillStyle = '#1b1220'; ctx.fillRect(x + 1, y + 1, 14, 14); ctx.fillStyle = '#2f7a4a'; ctx.fillRect(x + 5, y, 6, 4); ctx.fillStyle = col; ctx.fillRect(x + 3, y + 4, 10, 10); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 5, y + 5, 2, 4);
+        const up2 = Math.floor(frame / 14) % 2; ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 7, y + 19 + up2, 2, 5); ctx.fillRect(x + 5, y + 21 + up2, 6, 1); ctx.fillRect(x + 6, y + 20 + up2, 4, 1);
+        if (tw.swCd > 0) { ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(x, y, T, T); }
+        continue;
+      }
       ctx.fillStyle = '#5a5f6a'; ctx.fillRect(x, y, T, T); ctx.fillStyle = tw.sw ? '#3f8ef0' : '#e8364b'; ctx.fillRect(x + 2, y + 2, T - 4, T - 4);
       ctx.fillStyle = '#f6c445'; ctx.fillRect(x + 7, y + 3, 3, 5); ctx.fillRect(x + 6, y + 7, 3, 1); ctx.fillRect(x + 6, y + 8, 3, 5);
       if (tw.swCd > 0) { ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(x, y, T, T); }
@@ -31010,7 +31031,8 @@ window.__k11 = window.__k11DevOnly() ? {
   s2audit: () => {
     if (!L || !L.s2) return null;
     const S = L.s2, up = L.up | 0, W2 = L.len, out = { unreach: [], issues: [] };
-    const sol = (x, y) => solid(x, y), tl = (x, y) => tileAt(x, y);
+    const swap = L.tw && L.tw.circuit ? new Set(L.tw.onB.concat(L.tw.offB).filter(([, r]) => r > GROUND).map((b) => b[0] + ',' + b[1])) : new Set();   /* a bridge of blocks a switch puts there */
+    const sol = (x, y) => solid(x, y) || swap.has(x + ',' + y), tl = (x, y) => tileAt(x, y);
     const inHaz = (x, y) => S.hazards.some((Z) => x * T + 8 > Z.x0 && x * T + 8 < Z.x1 && y * T + 8 > Z.y0);
     const inWater = (x, y) => S.water.some((r) => x * T + 8 > r.x0 && x * T + 8 < r.x1 && y * T + 8 > r.y0 && y * T + 8 < r.y1);
     const stand = (x, y) => !sol(x, y) && !inHaz(x, y) && (sol(x, y + 1) || tl(x, y + 1) === 7 || tl(x, y + 1) === 6);
