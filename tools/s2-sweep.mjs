@@ -242,6 +242,8 @@ function pageInstall() {
       }
       if (best) { tx = best.x + T / 2; m.climbTo = best; if (Math.abs(tx - cx) < 4 && P.onGround) { still = true; wantJump = true; } }
       else tx = (B.x0 + B.x1) / 2;
+      /* the tallest tree: a nut rolling at him on his own branch: jump it */
+      for (const n of (B.tree && B.tree.nuts) || []) if (!n.fall && !n.hold && P.onGround && Math.abs(n.y - feet) < 14 && (cx - n.x) * n.vx > 0 && Math.abs(n.x - cx) < 38) { wantJump = true; still = false; holdN = 20; }
     }
     if (!S.bosses.length || mode === 'run') {
       /* the castle's summit after the fight: the goal (behind the gate) */
@@ -457,7 +459,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PAIRS = [['cat2', 'dog1'], ['cat3', 'dog2'], ['cat4', 'dog1'], ['cat2', 'dog2']];
 
 async function main() {
-  const all = levelIds().concat(Array.from({ length: 24 }, (_, k) => 'xmas-' + (k + 1)).filter((id) => (argVal('--levels') || '').split(',').includes(id)));   /* the Christmas levels: only when asked for by name */
+  const all = levelIds().concat(Array.from({ length: 25 }, (_, k) => 'xmas-' + (k + 1)).filter((id) => (argVal('--levels') || '').split(',').includes(id)));   /* the Christmas levels: only when asked for by name */
   const only = argVal('--levels') ? argVal('--levels').split(',') : null;
   const shotsDir = argVal('--shots') ? resolve(argVal('--shots')) : null;
   const OUT = resolve(argVal('--out') || (only ? join(OUT_DIR, 'sweep-partial.json') : DEFAULT_OUT));

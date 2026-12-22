@@ -47,6 +47,9 @@ plane). A save standing in an unreleased world lands on the furthest open stop. 
 
 ### The Christmas maps (2026-12-22, `map/worlds/xmas.js`, index.html `xmasScreen`)
 
+World 1 has a seventh stop, the bonus climb THE TALLEST TREE (`xmas-25`, a `secret` stop off stop 2): it opens when `xmas-2` is
+beaten and never holds up a case. `XMAP_IDS` in index.html lists each map's levels in walking order.
+
 Four worlds of six stops in `KINAN.X`, never in `KINAN.W`: the main trail does not know them. `KINAN.mount(host, { set: 'xmas' })`
 picks them. Stop i of world n plays `xmas-((n-1)*6+i+1)`; the next stop opens when the one before is beaten; every world's first
 stop is always open through JUMP; the way on to the next world opens when the sixth level is beaten. Saved: `progress.xmap { w, at }`

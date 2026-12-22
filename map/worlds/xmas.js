@@ -97,7 +97,9 @@
     rivers:[{pts:[[470,-20],[452,90],[474,200],[446,330],[470,440],[450,590]],w:20}],
     zones:[{k:'x_town',e:[130,180,130,74]},{k:'x_town',e:[300,360,110,60]},{k:'x_town',e:[590,390,110,52]},{k:'x_town',e:[890,420,110,60]}],
     bridges:[[460,392,'wood','h']],
-    stops:[{at:[134,196],name:'1  SNOW DAY IN SASKATOON',st:'open'},{at:[316,150],name:'2  THE MAGPIE JOB',st:'lock',via:[[210,216],[262,170]]},{at:[300,382],name:'3  SANTA CLAWS',st:'lock',via:[[372,190],[380,290],[330,340]]},{at:[580,404],name:'4  THE TOY WORKSHOP',st:'lock',via:[[360,412],[430,392],[490,392]]},{at:[716,232],name:'5  THE NORTH POLE EXPRESS',st:'lock',via:[[652,404],[640,300],[664,244]]},{at:[886,430],name:'6  THE LAST PRESENT',st:'boss',via:[[800,232],[812,330],[830,410]]}],
+    stops:[{at:[134,196],name:'1  SNOW DAY IN SASKATOON',st:'open'},{at:[316,150],name:'2  THE MAGPIE JOB',st:'lock',via:[[210,216],[262,170]]},{at:[402,112],name:'BONUS  THE TALLEST TREE',st:'secret'},{at:[300,382],name:'3  SANTA CLAWS',st:'lock'},{at:[580,404],name:'4  THE TOY WORKSHOP',st:'lock',via:[[360,412],[430,392],[490,392]]},{at:[716,232],name:'5  THE NORTH POLE EXPRESS',st:'lock',via:[[652,404],[640,300],[664,244]]},{at:[886,430],name:'6  THE LAST PRESENT',st:'boss',via:[[800,232],[812,330],[830,410]]}],
+    /* (the bonus climb hangs off stop 2, beside the park's tree) */
+    edges:[[0,1,[[210,216],[262,170]]],[1,2,[[352,150],[384,134]]],[1,3,[[372,190],[380,290],[330,340]]],[3,4,[[360,412],[430,392],[490,392]]],[4,5,[[652,404],[640,300],[664,244]]],[5,6,[[800,232],[812,330],[830,410]]]],
     exitPath:{to:[1000,440],via:[[940,440]],ride:'train'},
     props:[['x_shadhouse',60,178],['x_starpark',316,136],['x_chimneys',240,362],['x_toyshop',536,384],['x_track',716,170,62,30],['x_station',688,176,'NORTH POLE EXPRESS'],['x_shadhouse',842,406],['x_tree',952,410,.55],
       ['x_house',30,300,'#2f5a8a'],['x_house',84,322,'#2f7a4a'],['x_house',150,300,'#c2323e'],['x_house',26,420,'#6a4a8a'],['x_house',96,440,'#c2323e'],['x_house',560,100,'#2f7a4a'],['x_house',604,126,'#2f5a8a'],['x_house',900,120,'#c2323e'],['x_house',850,96,'#6a4a8a'],['x_house',560,500,'#2f5a8a'],['x_house',640,520,'#c2323e'],
@@ -105,7 +107,7 @@
     glow:[[104,150,60,LAMP],[316,90,56,GRN],[316,48,26,GLD],[292,340,54,LAMP],[582,360,64,LAMP],[716,166,56,LAMP],[886,378,64,LAMP],[952,385,30,GRN],...[[43,290],[97,312],[163,290],[39,410],[109,430],[573,90],[617,116],[913,110],[863,86],[573,490],[653,510]].map(([a,b])=>[a,b,26,LAMP]),...lampGlow(L1)],
     scatter:[{k:'snowpine',n:120,zone:'x_snow'}],
     cast:[['dad',98,222,1],['shad',118,226,1],['cat2',168,224,-1],['king',356,392,-1],['annie',628,424,-1],['mom',930,424,-1],['chenoa',846,448,1]],
-    anim:[['x_smoke',131,108],['x_smoke',913,336],['x_twinkle',316,136,1],['x_twinkle',952,410,.55],['x_train',716,170,62,30,1500],['x_bulbs',150,250,9],['x_bulbs',560,330,9],['x_snowglint',0,0,1000,560]]}));
+    anim:[['x_smoke',131,108],['x_smoke',913,336],['x_twinkle',952,410,.55],['x_train',716,170,62,30,1500],['x_bulbs',150,250,9],['x_bulbs',560,330,9],['x_snowglint',0,0,1000,560]]}));
   const L2=[[70,420],[196,372],[350,330],[504,440],[690,300]];
   K.X.push(Object.assign({},base,{n:2,tag:'CHRISTMAS 2',hud:'THE LOST SLEIGH',name:'The Case of the Lost Sleigh',size:[1000,560],shut:'SOLVE THE CASE TO OPEN THE WAY ON',night:'#7b8edc',
     rivers:[{pts:[[-20,250],[120,232],[240,214],[360,180],[470,110],[520,-20]],w:15}],

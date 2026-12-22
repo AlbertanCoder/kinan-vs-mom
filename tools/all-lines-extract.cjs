@@ -62,6 +62,8 @@ const POP = lit('S2_POPPERS'), SUM = lit('S2_SUMMITS'), RISE = lit('S2_RISES');
   for (const k of Object.keys(X)) { const p = X[k]; for (const [who, text] of [[p.who, p.start], [p.helper, p.tip], [p.who, p.friend], [p.helper, p.sab], [p.helper, 'Jump ON his head! Land right on top of him!']]) add(who, text, 'xmas popper ' + k); } }
 for (const k of Object.keys(POP)) { const p = POP[k]; add(p.who, p.start, 's2 popper ' + k); add('GLITCHY', p.tip, 's2 popper ' + k); add(p.who, p.friend, 's2 popper ' + k); add('SABUMNIM', p.sab, 's2 popper ' + k); }
 for (const k of Object.keys(SUM)) { add(SUM[k].who, SUM[k].start, 's2 summit ' + k); add(SUM[k].who, SUM[k].friend, 's2 summit ' + k); }
+{ const m = /Object\.assign\(S2_SUMMITS, (\{[\s\S]*?\n\})\);/.exec(html), X = m ? vm.runInContext('(' + m[1] + ')', vm.createContext({})) : {};   /* the tallest tree's squirrel */
+  for (const k of Object.keys(X)) { add(X[k].who, X[k].start, 'xmas summit ' + k); add(X[k].who, X[k].friend, 'xmas summit ' + k); } }
 for (const k of Object.keys(RISE)) add(RISE[k].say[0], RISE[k].say[1], 's2 rise ' + k);
 const cleanSaid = (t) => String(t).replace(/<[^>]+>/g, '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, '').replace(/\s*\+\d+\s*$/, '').replace(/\s+/g, ' ').trim();   /* = index.html s2CleanSaid */
 const S2_SAID = [   /* said from the code: the tips, the chase's own lines, and the helpers' messages (toast) as they are said in a Season 2 level */
@@ -86,6 +88,7 @@ for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^w1[2-9
       const b = a.s2boss; if (!b) continue;
       if (b.say) add(b.say[0], b.say[1], 's2 level ' + d.id); if (b.done) add(b.done[0], b.done[1], 's2 level ' + d.id);
       for (const t of b.after || []) add(t[0], t[1], 's2 level ' + d.id);
+      for (const t of (b.tree && b.tree.say) || []) add(t[1], t[2], 's2 tree ' + d.id);
     }
   }
 }

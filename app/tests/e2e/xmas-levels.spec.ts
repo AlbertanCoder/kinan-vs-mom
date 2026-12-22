@@ -51,17 +51,19 @@ for (const w of [1, 2, 3, 4]) test(`World ${w}: walk the map stop by stop, beat 
   if (w > 1) await jump(page, w);
   await page.keyboard.press('ArrowRight');   /* the next stop is shut until this one is beaten */
   await onMap(page, w, 0);
+  const at = (k: number) => (w === 1 && k > 1 ? k + 1 : k);   /* World 1's third stop is the bonus climb, open once level 2 is beaten */
   for (let k = 0; k < 6; k++) {
-    await onMap(page, w, k);
+    if (w === 1 && k === 2) { await onMap(page, 1, 2); await expect(page.locator('#owHost')).toContainText('THE TALLEST TREE'); await page.locator('#owNext').click(); }
+    await onMap(page, w, at(k));
     await expect(page.locator('#xmasGift')).toBeHidden();   /* no peeking: the present opens after level 6 */
     await play(page, `xmas-${first + k}`);
     await toGoal(page, k === 5);
-    if (k < 5) { await onMap(page, w, k); await page.locator('#owNext').click(); }
+    if (k < 5) { await onMap(page, w, at(k)); await page.locator('#owNext').click(); }
   }
   const before = await page.evaluate(() => (window as unknown as Win).__k11.progress().wallet), seen: string[] = [];
   const openIt = async () => {
     for (let k = 0; k < 9 && await page.locator('#xpBtn').isVisible(); k++) { seen.push(await page.locator('#xpSay').innerText()); await expect(page.locator('#xpBtn')).toBeInViewport({ ratio: 1 }); await page.locator('#xpBtn').click(); }
-    await onMap(page, w, 5);
+    await onMap(page, w, at(5));
     await expect(page.locator('#xmasGift')).toBeInViewport({ ratio: 1 });
   };
   await openIt();
@@ -121,5 +123,39 @@ test('the Christmas powers: snowballs fly, the tree power bonks a foe and runs o
   await page.evaluate((x) => (window as unknown as Win).__k11.teleport(x - 34), h.walker);   /* right beside a foe: the ornaments reach it first */
   await expect.poll(async () => (await hero()).foes, { timeout: 15_000 }).toBeLessThan(h.foes);
   await expect.poll(async () => (await hero()).orb, { timeout: 30_000 }).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+type Tree = { top: number; at: number; starT: number; nuts: unknown[]; tiers: { y: number; x0: number; x1: number }[]; cx: number };
+type Boss = { state: string; hits: number; summitY: number; tree: Tree; crab: { x: number; st: string; t: number; up?: number } | null };
+type PW = { __k11: { playLevel: (id: string) => void; godMode: () => void; petWorld: () => { P: { x: number; y: number; h: number; vy: number; hp: number; inv: number; prevBottom: number; onGround: boolean }; L: { s2: { bosses: Boss[] } } } } };
+test('THE TALLEST TREE: branches light up, a lost climb goes on from the highest lit branch, the squirrel is befriended and the star goes up', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = watch(page);
+  await open(page);
+  await page.evaluate(() => (window as unknown as PW).__k11.playLevel('xmas-25'));
+  await page.waitForFunction(() => (window as unknown as Win).__k11.levelInfo().id === 'xmas-25');
+  const stand = (k: number) => page.evaluate((q) => { const { P, L } = (window as unknown as PW).__k11.petWorld(), t = L.s2.bosses[0].tree, r = t.tiers[q]; P.x = t.cx - 60; P.y = r.y - P.h - 1; P.vy = 0; P.inv = 90; }, k);
+  const tree = () => page.evaluate(() => { const { P, L } = (window as unknown as PW).__k11.petWorld(), B = L.s2.bosses[0]; return { state: B.state, top: B.tree.top, nuts: B.tree.nuts.length, starT: B.tree.starT, st: B.crab?.st ?? '', feet: P.y + P.h, y: B.tree.tiers.map((t) => t.y) }; });
+  await page.evaluate(() => { const { P, L } = (window as unknown as PW).__k11.petWorld(), t = L.s2.bosses[0].tree; P.x = t.tiers[6].x0 + 48; P.y = 160; });
+  await expect.poll(async () => (await tree()).state).toBe('rise');
+  await stand(2);
+  await expect.poll(async () => (await tree()).top).toBe(2);
+  await expect.poll(async () => (await tree()).nuts, { timeout: 15_000 }).toBeGreaterThan(0);
+  await page.evaluate(() => { const { P } = (window as unknown as PW).__k11.petWorld(); P.hp = 1; P.inv = 0; P.y = 40 * 16; });   /* his last heart, lost */
+  await expect.poll(async () => { const t = await tree(); return Math.abs(t.feet - t.y[2]) < 4 && t.top === 2; }, { timeout: 15_000 }).toBe(true);
+  await page.evaluate(() => (window as unknown as PW).__k11.godMode());
+  await stand(6);
+  await expect.poll(async () => (await tree()).state).toBe('crab');
+  for (let h = 1; h <= 4; h++) {   /* four stomps while he is dizzy */
+    await page.waitForTimeout(700);
+    await page.evaluate(() => { const { P, L } = (window as unknown as PW).__k11.petWorld(), B = L.s2.bosses[0], c = B.crab!; c.st = 'tired'; c.t = 60; c.up = 0; P.x = c.x + 10; P.y = B.summitY - 70; P.vy = 2; P.prevBottom = P.y + P.h; });
+    await expect.poll(() => page.evaluate(() => (window as unknown as PW).__k11.petWorld().L.s2.bosses[0].hits)).toBe(h);
+  }
+  await expect.poll(async () => (await tree()).state).toBe('friend');
+  await expect.poll(async () => (await tree()).starT, { timeout: 45_000 }).toBeGreaterThan(480);   /* the star, then the whole tree over the city */
+  await page.keyboard.down('ArrowRight');
+  await expect(page.locator('#owHost .km-canvas')).toBeVisible({ timeout: 60_000 });
+  await page.keyboard.up('ArrowRight');
   expect(errors).toEqual([]);
 });

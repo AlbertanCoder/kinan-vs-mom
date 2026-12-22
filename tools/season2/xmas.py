@@ -687,4 +687,56 @@ a.say(82, 'KINAN', 'DAD!')
 a.say(98, 'SHAD', 'Best Christmas ever, bud. Come back any time. Well. Any time but 11:59.', hold=True)
 a.goal = {'col': 104, 'row': GROUND - 1}
 L.write(OUT + 'l24.js', HD)
+
+# ---- 25 THE TALLEST TREE: the bonus climb beside level 2 (he has the star back). A real tree, nuts rolling down it, and Sir
+# Chestnut in the nest: he thought the light bulbs were nuts. index.html "THE TALLEST TREE" ----
+def tree(a, half, say, start, after):
+    a.route.append(['shaft', a.c, ['tree', 'squirrel', len(half), 30], {}])
+    x = a.c; w = 30; a.g(x, x + w + 3)
+    L0, R0, c, n = x + 1, x + w, x + 15, len(half); S = GROUND - 6 * (n + 1)
+    a.sol(x, S - 9, x, 8); a.sol(x + w + 1, S - 9, x + w + 1, 11)      # the candy cane poles
+    lad = []; prev = GROUND
+    for k in range(n + 1):
+        row = GROUND - 6 * (k + 1); h = half[min(k, n - 1)]; right = k % 2 == 0
+        lo, hi = (c - h + 1, c + h) if k < n else (L0, R0)
+        for q in range(lo, hi + 1): a.tile('shelf', q, row)
+        cc = c + h - 2 if right else c - h + 3
+        a.ladders.append([cc, row, prev - 1]); lad.append(cc); prev = row
+        if k < n: a.cand([[c - 3, row - 1], [c, row - 1], [c + 3, row - 1]]); a.cand([[c + (1 if not right else 0) - 5 * (1 if right else -1), row - 4]])
+    a.boss = {'kind': 'rise', 'look': 'tree', 'col0': L0, 'col1': R0, 'startCol': L0 + 1, 'stopRow': S + 2, 'summitRow': S, 'spd': 1,
+              'summit': 'squirrel', 'crab': [L0 + 1, R0 - 5], 'gateCol': R0 - 3, 'say': start, 'after': after,
+              'tree': {'c': c, 'half': half, 'lad': lad, 'say': say}}
+    a.cps = [[2, GROUND]]; a.goal = {'col': R0 - 1, 'row': S - 1}
+    a.c = x + w + 4
+    return S, c
+L = lv(SNOW, 25, 'THE TALLEST TREE', 421, 'jingle', 0.3, 'snow'); L.up = 45
+a = L.act('THE DARK TREE')
+a.say(2, 'KINAN', 'That is the TALLEST Christmas tree I have ever seen. Why is it all dark?')
+a.run(16); cast(a, 11, 'annie', bark='NOT ONE LIGHT!'); a.gap(3); a.run(12, fly=True)
+a.say(a.c - 2, 'ANNIE', 'Somebody unscrewed the bulbs, Kinan. Ten thousand of them! My scanner found tooth marks. Very SMALL tooth marks.')
+a.highblock(); a.gap(3); a.run(12, hidden=True); cast(a, a.c - 5, 'dad')
+a.say(a.c - 3, 'DAD', "I tried to put the star up myself, bud. But the job had its ups and downs. Mostly DOWNS.")
+a.shelves(visible='heart'); a.gap(3); a.run(12); cast(a, a.c - 5, 'mom', bark='HOLD ON TIGHT!'); a.stairs(); a.run(8)
+a = L.act('THE PRESENTS UNDERNEATH')
+a.say(3, 'CHENOA', 'Presents as big as HOUSES, little bro! They are only decorations. I checked. Twice.')
+a.run(14); cast(a, 11, 'chenoa', bark='I SHOOK THEM ALL!'); lock(a); a.run(8); a.gap(3); a.run(10, foes=2); a.tower('ladder'); a.spring(); boxbridge(a)
+a.say(a.c, 'SHAD', "That's a big climb, bud. Three points of contact on the ladder, and don't look down till you're proud.")
+a.run(12); cast(a, a.c - 5, 'shad', bark='YOU GOT THIS!', gift='heart')
+a = L.act('UP THE TALLEST TREE')
+a.say(3, 'KINAN', 'Okay, star. You and me. All the way to the top.')
+a.run(14, foes=0); cast(a, 10, 'clue', clue='A nutshell. And another one. They go all the way UP.')
+S, c = tree(a, [13, 12, 11, 10, 9, 8],
+    say=[[1, 'CHENOA', 'Every branch you reach lights up! I can see you from HERE, little bro!'],
+         [3, 'DAD', "How do you catch a squirrel, bud? Climb a tree and act like a NUT!"],
+         [4, 'MOM', '(on the phone) sweetie, I can see a tiny person in that tree. Please tell me it is not you.'],
+         [5, 'KINAN', "It's... a very brave decoration, Mom!"]],
+    start=['KINAN', 'Whoa! NUTS are rolling down the branches! JUMP over them!'],
+    after=[['KINAN', "They're LIGHT BULBS, sir! But Grandma always cooks too much. You're ALL coming for dinner!", 4],
+           ['SHAD', '(on the phone) The whole city is looking up, bud. Go on. Put up the STAR!', 4],
+           ['DAD', "(on the phone) Thirteen squirrels for dinner? I hope they don't SHELL out for seconds, bud!", 3.6],
+           ['MOM', "(on the phone) Oh, sweetie. It's beautiful. ...Now come down from there. SLOWLY.", 3.6]])
+a.golden = {'col': c - 11, 'row': GROUND - 18 - 1}; a.secrets.append({'kind': 'hidden', 'col': c - 11, 'row': GROUND - 18 - 1, 'prize': 'GOLDEN CANDLE'})
+a.golden['col'] = a.secrets[-1]['col'] = c - 10
+for k, kind in ((1, 'heart'), (4, 'heart')): a.tile('gift', c + 5, GROUND - 6 * (k + 1) - 4, kind)
+L.write(OUT + 'l25.js', HD)
 print('xmas written')
