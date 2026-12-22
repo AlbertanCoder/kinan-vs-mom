@@ -169,5 +169,8 @@ self.KINAN_LEVEL_FILES = [
   'w15/secret.js',
   'xmas/l01.js',
   'xmas/l02.js',
-  'xmas/l03.js'
+  'xmas/l03.js',
+  'xmas/l04.js',
+  'xmas/l05.js',
+  'xmas/l06.js'
 ];

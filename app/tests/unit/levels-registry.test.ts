@@ -202,15 +202,15 @@ describe('wiring: the page and the service worker see every level', () => {
 
 describe('the Christmas levels (levels/xmas/)', () => {
   const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
-  it('three levels, each on the Christmas screen by its own name, with foes, a treat and a song the game knows', () => {
+  it('six levels, each on the Christmas screen by its own name, with foes, a treat and a song the game knows', () => {
     const s = sandbox();
     const files = manifestFiles().filter((f) => f.startsWith('xmas/'));
-    expect(files).toEqual(['xmas/l01.js', 'xmas/l02.js', 'xmas/l03.js']);
+    expect(files).toEqual(['l01', 'l02', 'l03', 'l04', 'l05', 'l06'].map((f) => `xmas/${f}.js`));
     for (const f of files) s.run(f);
     for (const id of s.K.list()) {
       const d = s.K.get(id)! as Def & { song: string; treat: string; theme: number };
       expect(html).toContain(`['${id}', `);
-      expect(html).toContain(`'${d.name}']`);
+      expect(html).toContain(`'${d.name}', '`);
       expect(html).toContain(`    ${d.song}: {\n      bpm:`);
       expect(html).toContain(`kind === '${d.treat}'`);
       expect(html).toContain(`    ${d.theme}: L(`);

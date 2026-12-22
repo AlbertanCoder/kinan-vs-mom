@@ -32,6 +32,7 @@
     'hunter-drone', 'firewall',   /* World 9: the hunter drone (9-fort), Annie's Firewall (9-castle) */
     'grandmas', 'mom-final',   /* World 10: the Grandmothers' Picnic (10-fort), Mom's Last Inspection (10-castle) */
     'brick-rex', 'droid-commander', 'alpha-rex', 'mirror-kinan',   /* World 11: the realm guardians (11-2 .. 11-5) */
+    'xmas-magpies', 'xmas-king', 'xmas-mom',   /* the Christmas levels: the same bosses, new lines (index.html "THE CHRISTMAS CAST") */
     'core-guardian', 'glitchy-last'];   /* World 11: the Core Guardian (11-fort), Glitchy's Last Stand (11-castle) */
   /* the six family pets (index.html PET_DEFS): cat1 Ginger, dog1 Chikastino, cat2 Vader, dog2 Hunter, cat3 Duchess, cat4 Tuxedo */
   var PET_IDS = ['cat1', 'dog1', 'cat2', 'dog2', 'cat3', 'cat4'];
@@ -136,6 +137,9 @@
         pets++;
         if (!a.pet || typeof a.pet !== 'object' || PET_IDS.indexOf(a.pet.id) < 0 || !inside([a.pet.col, a.pet.row])) out.push(tag + 'pet must be { id: ' + PET_IDS.join(' | ') + ', col, row } inside the area');
       }
+      (a.cast || []).forEach(function (c) {   /* the Christmas levels: who stands where (index.html "THE CHRISTMAS CAST") */
+        if (!inside(c) || typeof c[2] !== 'string' || !c[2] || (c[3] != null && typeof c[3] !== 'object')) out.push(tag + 'cast ' + JSON.stringify(c) + " must be [col, row, 'who', { options }?] inside the area");
+      });
       (a.talk || []).forEach(function (t) {   /* World 6: a story line as Kinan passes a column (LEVEL-AUTHORING §4.4) */
         if (!Array.isArray(t) || !isInt(t[0]) || t[0] < 0 || t[0] >= a.cols || typeof t[1] !== 'string' || !t[1] || typeof t[2] !== 'string' || !t[2] || t[2].length > 140 || (t[3] != null && !(typeof t[3] === 'number' && t[3] > 0 && t[3] <= 8)) ||
             (t[4] != null && ['wheeze', 'laugh', 'walkoff', 'hold'].indexOf(t[4]) < 0)) {   /* t[4]: Dad's wheeze-laugh, Mom laughs, Mom walks off (2026-10-29); 'hold': Kinan stands still for the line (2026-11-04) */
