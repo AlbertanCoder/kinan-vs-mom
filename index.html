@@ -3997,7 +3997,8 @@ function owLevelBeaten(id, candlesGot, secretTo) {
   for (const w of after.W) {
     if (!w.travel && w.done && !before.out['w' + w.n]) {
       const nx = after.W.find((v) => !v.travel && v.n > w.n);
-      res.notice = nx && nx.soon ? 'WORLD ' + nx.n + ' COMING SOON!' : nx && nx.peek ? 'WORLD ' + nx.n + ' SNEAK PEEK IS OPEN!' : 'THE WAY ON TO THE NEXT WORLD IS OPEN!';
+      res.notice = !nx ? 'YOU BEAT ALL ' + w.n + ' WORLDS!'   /* (2026-12-22: the last world has no next world to promise; the finale already says what is coming) */
+        : nx.soon ? 'WORLD ' + nx.n + ' COMING SOON!' : nx.peek ? 'WORLD ' + nx.n + ' SNEAK PEEK IS OPEN!' : 'THE WAY ON TO THE NEXT WORLD IS OPEN!';
       return res;
     }
     for (let i = 0; i < w.stops.length; i++) {
@@ -12929,6 +12930,83 @@ function s2AfterLines(B) {
   B.talkIds = B.talkIds || [];
   (B.after || []).forEach((t) => { if (L === lv && L.s2) B.talkIds.push(s2Say(t[0], t[1], t[2], true)); });   /* in order, after the creature's own line */
 }
+/* GLITCHY AT THE CASTLE TOP (2026-12-22, the release play-through's story note 1: the lines up here talk about Glitchy,
+   the glowing globe and the portal, and none of them was drawn). Glitchy waits on the summit behind the shut gate, between
+   it and the flag (his "(from the top) Kinan!"); once the creature is a friend he hops. The rescue line that names the
+   globe or the portal opens the World 11 ending's portal above him (the glowing globe in a ring of magenta and cyan bits,
+   as in the 's2globe' cut), and the line that says it is "pulling" him draws him up into it, shrinking; then it shuts.
+   France (a "closing" line): the portal core hangs over him from the start and tugs at him; that line shuts it and he
+   drops, free, and stays. The cues come from the words, so they follow the lines. Only castles where Glitchy speaks after
+   the fight. Drawing only: the fight, the gate, the goal and the talk are untouched */
+function s2TopGlitchyCues(B) {
+  if (B.glCue !== undefined) return B.glCue;
+  const A = B.after || [], at = (re) => A.findIndex((t) => re.test(t[1]));
+  if (!B.summit || !B.lockGoal || !A.some((t) => t[0] === 'GLITCHY')) return (B.glCue = null);
+  const close = at(/closing/i), open = at(/globe|portal/i), pull = at(/pulling/i);
+  return (B.glCue = close >= 0 ? { free: true, close: close } : { open: open, pull: pull >= 0 ? pull : open });
+}
+/* has rescue line i begun (or been said, or tapped through)? talkIds[0] is the creature's own line */
+function s2AfterReached(B, i) {
+  if (i < 0 || B.state !== 'friend' || !B.talkIds || B.talkIds.length < 2 + i) return false;
+  const id = B.talkIds[1 + i];
+  return !id || !Story.has(id) || !!(Story.cur && Story.cur.id === id);
+}
+/* where the portal hangs: the globe's opens after the fight, above the goal's landmark (its arch is about 49 px tall); the
+   France core is there during the fight too, when the summit sits higher in the picture, so it hangs lower, right over him */
+const s2TopPortalAt = (B) => ({ x: (B.gateCol + 1.5) * T, y: B.summitY - (B.glCue && B.glCue.free ? 62 : 84) });
+function s2TopGlitchyTick(B) {
+  const q = s2TopGlitchyCues(B);
+  if (!q || B.state !== 'friend') return;
+  const g = B.gl || (B.gl = { st: q.free ? 'tug' : 'happy', t: 0, h: 0, vy: 0 }), go = (st) => { g.st = st; g.t = 0; }, pt = s2TopPortalAt(B);
+  g.t++;
+  if (q.free) {
+    if (g.st === 'tug' && s2AfterReached(B, q.close)) { go('close'); g.h = 12; g.vy = -1; }
+    else if (g.st === 'close') {
+      g.vy += 0.22; g.h = Math.max(0, g.h - g.vy); if (!g.h) g.vy = 0;
+      if (g.t === 45) sparks(pt.x, pt.y, 14, ['#ff3df0', '#00ffd0', '#ffffff']);
+      if (g.t >= 60 && !g.h) go('free');
+    }
+  } else if (g.st === 'happy' && s2AfterReached(B, q.open)) go('open');
+  else if (g.st === 'open' && g.t >= 50 && s2AfterReached(B, q.pull)) go('pull');
+  else if (g.st === 'pull' && g.t >= 90) { go('shut'); sparks(pt.x, pt.y, 14, ['#ff3df0', '#00ffd0', '#ffffff']); }
+  else if (g.st === 'shut' && g.t >= 40) go('gone');
+}
+/* the portal at p (0 shut .. 1 open): the World 11 ending's look, with Shad's glowing globe in it (globe) or the core's swirl */
+function s2PortalDraw(x, y, p, globe) {
+  const R = 30 * p, gr = ctx.createRadialGradient(x, y, 2, x, y, 18 + R);
+  gr.addColorStop(0, globe ? 'rgba(126,232,255,.55)' : 'rgba(255,61,240,.45)'); gr.addColorStop(1, 'rgba(126,232,255,0)');
+  ctx.fillStyle = gr; ctx.fillRect(x - 60, y - 60, 120, 120);
+  ctx.fillStyle = 'rgba(60,20,110,' + (0.55 * p).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(x, y, R * 0.62, 0, 6.284); ctx.fill();
+  for (let i = 0; i < 24; i++) { const a = frame / 7 + i * 0.26, r = R * (0.3 + (i % 6) / 8); ctx.fillStyle = i % 2 ? '#ff3df0' : '#00ffd0'; ctx.fillRect(Math.round(x + Math.cos(a) * r) - 1, Math.round(y + Math.sin(a) * r) - 1, 3, 3); }
+  if (!globe) return;
+  const r = Math.max(1, Math.round(10 * p));
+  ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(x, y, r + 1, 0, 6.284); ctx.fill(); ctx.fillStyle = '#2a7fd0'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.284); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.284); ctx.clip(); ctx.fillStyle = '#4fbf6a';
+  [[-6, -4, 6, 5], [2, -8, 5, 4], [0, 2, 7, 5], [-8, 4, 4, 3]].forEach(([u, v, w, h]) => { const sx = (((u + frame / 4) % 24) + 24) % 24 - 12; ctx.fillRect(Math.round(x + sx * p), Math.round(y + v * p), Math.ceil(w * p), Math.ceil(h * p)); });
+  ctx.restore();
+}
+function s2TopGlitchyDraw(B, ox) {
+  const q = s2TopGlitchyCues(B);
+  if (!q) return;
+  const g = B.gl, pt = s2TopPortalAt(B), px = pt.x - ox, py = pt.y, gx = px, gy = B.summitY;
+  if (gx < -70 || gx > W + 70) return;
+  const st = g ? g.st : q.free ? 'tug' : 'held', bob = (d, n) => Math.round(Math.abs(Math.sin(frame / d)) * n), o = { t: frame };
+  let portal = 0, sx = gx, sy = gy, s = 1.25, pulled = false;
+  if (st === 'held') { sy = gy - ((frame >> 4) % 2 ? 2 : 0); o.panic = B.state === 'crab'; }
+  else if (st === 'happy' || st === 'free') { sy = gy - bob(8, 6); o.calm = true; o.wave = true; }
+  else if (st === 'open') { portal = Math.min(1, g.t / 45); sy = gy - Math.round(portal * 6) - bob(5, 3); o.panic = true; pulled = true; }
+  else if (st === 'pull') { const u = Math.min(1, g.t / 90), e = u * u * (3 - 2 * u); portal = 1; sx = gx + (px - gx) * e; sy = gy - 6 + (py + 8 - (gy - 6)) * e; s = 1.25 * (1 - e) + 0.05; o.panic = true; }
+  else if (st === 'shut') portal = 1 - Math.min(1, g.t / 40);
+  else if (st === 'tug') { portal = 1; sy = gy - 8 - bob(9, 8); o.panic = true; pulled = true; }
+  else if (st === 'close') { portal = 1 - Math.min(1, g.t / 45); sy = gy - Math.round(g.h); o.panic = portal > 0; pulled = portal > 0.4; }
+  if (portal > 0) s2PortalDraw(px, py, portal, !q.free);
+  if (pulled) for (let i = 0; i < 5; i++) {   /* the portal's pull: bits streaming up from him to it */
+    const f = (frame / 40 + i / 5) % 1, bx = sx + (px - sx) * f, by = sy - 10 + (py - (sy - 10)) * f;
+    ctx.fillStyle = i % 2 ? '#ff3df0' : '#00ffd0'; ctx.fillRect(Math.round(bx), Math.round(by), 2, 2);
+  }
+  if (st === 'shut' && g.t < 12) { ctx.fillStyle = 'rgba(255,255,255,' + (0.8 * (1 - g.t / 12)).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(px, py, 34, 0, 6.284); ctx.fill(); }
+  if (st !== 'shut' && st !== 'gone' && s > 0.08) drawGlitchyCreature(ctx, Math.round(sx), Math.round(sy), s, o);
+}
 function s2GargoyleChaser(B, ox) {
   const x = Math.round(clamp(P.x + P.w / 2, B.x0 + 20, B.x1 - 20) - ox) - 18, y = Math.round(B.tideY) - 8, f = Math.floor(frame / 6) % 2;
   ctx.fillStyle = '#1b1220'; ctx.fillRect(x + 8, y - 1, 22, 18);
@@ -13117,6 +13195,7 @@ function s2TideTick(B) {
   }
   if (B.state === 'crab') s2CrabTick(B);
   if (B.state === 'friend') B.tideY = Math.min(B.bottom + 40, B.tideY + 2.2);
+  s2TopGlitchyTick(B);   /* Glitchy at the castle top: freed, then pulled on (or, in France, free for good) */
 }
 function s2CrabStart(B, again) {
   B.crab = { x: B.cx1 - 40, w: 30, h: 20, dir: -1, st: 'enter', t: 70, rise: 0 };
@@ -13249,6 +13328,7 @@ function drawS2Bosses() {
         for (const wv of B.waves) { ctx.fillStyle = '#ffd36a'; ctx.fillRect(wv.x - ox - 3, B.summitY - 8, 6, 8); ctx.fillStyle = '#fff'; ctx.fillRect(wv.x - ox - 1, B.summitY - 10, 2, 3); }
         if (c.st !== 'friend') s2Pips(B, 4);
       }
+      s2TopGlitchyDraw(B, ox);   /* Glitchy (and the globe's portal) at the castle top */
     }
   }
   /* a dark mine: a pool of light round Kinan (his hard-hat lamp) */
