@@ -3944,10 +3944,39 @@ function playLevel(idOrDef) {
   storyLevelStart(def.id);   /* V1: the level's opener (block "STORY LINES") */
   return { id: def.id, cols: C.len, spawn: { x: spawn.x, y: spawn.y }, goal: C.goal };
 }
+/* HIS FLAG IS KEPT (2026-12-23, Christmas levels only). A phone or a tablet throws a page away when it needs the room (he answers a call,
+   another app opens), and he came back to the start of a level of five minutes. The last flag he reached is in the save now: opened from the
+   map again within two days, the level goes on there, with the candy canes and the boots he had. Restart starts over; a finished level
+   forgets it. A flag behind a boss's door is not kept: the boss he has beaten would be missing (he comes back in front of the door) */
+const xFlagSpot = (F) => { const c = L.s2.cps.find((q) => Math.abs(q.x - F.x) < 2), r = (L.s2.pz || []).find((R) => Math.abs(R.c0 * T + PZ_COLS * T - 40 - F.x) < 2); return !!(c || r); };
+function xFlagKeep() {
+  if (!cpHit || L.cleared || P.dead || spawn.x < 8 * T || !isXmas(L.levelId)) return;
+  const key = Math.round(spawn.x) + '_' + Math.round(spawn.y); if (L.xKept === key) return; L.xKept = key;
+  if (L.arena && spawn.x > (L.arena.gateL - 1) * T) return;
+  const F = { id: L.levelId, x: Math.round(spawn.x), y: Math.round(spawn.y), got: got, c: candles.map((c, k) => (c.got ? k : -1)).filter((k) => k >= 0), boots: !!P.boots, power: P.power || null, lasso: !!P.lasso, hat: !!P.hat, t: stageTime, d: deaths, h: heartsLost, when: Date.now() };
+  if (xFlagSpot(F)) { progress.xflag = F; save(); }
+}
+function xFlagDrop(id) { if (progress.xflag && progress.xflag.id === id) { delete progress.xflag; save(); } }
+function xFlagBack(id) {   /* right after playLevel(id), from the map */
+  const F = progress.xflag, num = (v) => Number.isFinite(v);
+  if (!F || F.id !== id || !L || L.levelId !== id || !L.s2) return false;
+  if (!num(F.x) || !num(F.y) || !(Date.now() - F.when < 2 * 864e5) || F.x > L.goal.x || !xFlagSpot(F)) { xFlagDrop(id); return false; }
+  if (L.s2.pz && L.s2.pz.length && !L.pzAt) pzSet();
+  for (const c of L.s2.cps) if (c.x <= F.x) c.hit = true;
+  for (const R of L.s2.pz || []) if (R.x0 < F.x) { R.state = 'open'; R.open = 60; for (let r = R.fr - 4; r < R.fr; r++) pzTile(R.c0 + PZ_COLS - 1, r, 0); }
+  for (const k of Array.isArray(F.c) ? F.c : []) if (candles[k]) candles[k].got = true;
+  for (const t of L.talk || []) if (t.x < F.x - 2 * T) t.done = true;
+  got = Math.max(0, Math.floor(F.got) || 0); const ev = (L.levelDef && L.levelDef.heartEvery) || 25; while (nextHeartAt <= got) nextHeartAt += ev;
+  stageTime = F.t | 0; deaths = F.d | 0; heartsLost = F.h | 0; P.power = F.power || null; P.lasso = !!F.lasso; P.hat = !!F.hat; if (F.boots) P.boots = true;
+  cpHit = true; spawn = { x: F.x, y: F.y }; P.x = F.x; P.y = F.y; P.vx = P.vy = 0; P.inv = 110; lastSafe = { x: P.x, y: P.y }; L.xKept = Math.round(F.x) + '_' + Math.round(F.y);
+  s2CamSnap(); camX = clamp(Math.round(P.x - W * 0.42), 0, Math.min(L.w * T - W, (L.arenaX + L.arenaW + 1) * T - W)); petsReset(); updHud();
+  toastHold = 0; toast('🚩 <b>BACK AT YOUR FLAG!</b> (Menu, then Restart: from the start)', 3400, true);
+  return true;
+}
 /* the goal: a non-blocking banner while Kinan keeps moving (Contract §4.1 —
    no results screen), a short victory lap, then back to the map */
 function levelClear(banner) {
-  L.cleared = true; L.clearT = 0;
+  L.cleared = true; L.clearT = 0; if (isXmas(L.levelId)) xFlagDrop(L.levelId);
   P.inv = Math.max(P.inv, LEVEL_CLEAR_FRAMES + 30);   /* nothing can hurt him on the victory lap */
   SFX.win();
   sparks(P.x + 5, P.y, 18, ['#f6c445', '#fff', '#ff6fae']);
@@ -4239,7 +4268,7 @@ function xmasScreen(o) {
     window.KINAN.mount(host, {
       set: 'xmas', world: spot.w, at: spot.at, annotate: xmapAnnotate, words: xmapWords, cast: xmapCast,
       onMove: (n, at) => { progress.xmap = { w: n, at: at }; save(); xmapArrive(n); xmapGift(n); },
-      onPlay: (n, i, s) => { progress.xmap = { w: n, at: i }; save(); AudioSys.init(); if (!playLevel(s.id)) xmasScreen(); },
+      onPlay: (n, i, s) => { progress.xmap = { w: n, at: i }; save(); AudioSys.init(); if (!playLevel(s.id)) xmasScreen(); else xFlagBack(s.id); },
       candles: () => progress.wallet || 0, cane: true,
       celebrate: wonId && wonAt < wonLast && !(progress.xmas || {})[xmasIdAt(wonW, wonAt + 1)] ? wonAt + 1 : spot.w === 4 && (o.after || wonId === 'xmas-24') && julyOpen() && !(progress.xmas || {})['xmas-29'] ? 7 : null,
       notice: o.notice || (wonId ? (isXBonus(wonId) ? XMAS_BONI[wonId].clear : xBonusAfter(wonId) && !(progress.xmas || {})[xBonusAfter(wonId)] ? 'CLEAR!  A BONUS CLIMB IS OPEN TOO!' : wonAt < wonLast ? 'CLEAR!  THE NEXT CLUE IS OPEN!' : 'CASE SOLVED!') : o.after ? (all ? (spot.w === 4 && !(progress.xmas || {})['xmas-29'] ? 'ALL SOLVED!  ...WAIT.  IS THAT THE SUN?!' : 'ALL FOUR CASES SOLVED!') : 'CASE SOLVED!  THE WAY ON IS OPEN!') : null)
@@ -10254,7 +10283,7 @@ $('#restartBtn').addEventListener('click', () => {
   if (smash) { smashRematch(); return; }
   if (kart) { kartRestart(); return; }
   if (L && L.explorer) { startExplorer(L.explorer, true); return; }   /* the world map: walk it again */
-  if (L && L.authored) { playLevel(L.levelDef); return; }   /* an authored level (M4b) starts over itself, not legacy stage 0 */
+  if (L && L.authored) { if (isXmas(L.levelId)) xFlagDrop(L.levelId); playLevel(L.levelDef); return; }   /* an authored level (M4b) starts over itself, not legacy stage 0 */
   if (L && L.custom) { playCustom(L.src, L.opts); return; }
   if (L) dropSave(L.i);
   startStage(L ? L.i : 0, true);
@@ -16986,6 +17015,7 @@ function s2After() {
   toy1Tick();   /* TOYS OF CHRISTMAS WORLD 1 */
   t4Tick();   /* the toys of Christmas World 4 */
   if (L.tw && L.tw.toys2) toys2Tick();
+  xFlagKeep();
   for (const B of S.bosses) { if (P.slow > 0 && frame % 3 && !(B.crab && B.state === 'crab' && !xSlowFar(B.crab))) continue; if (B.kind === 'mole') s2MoleTick(B); else if (B.C) xcTick(B); else if (B.kind === 'chase') s2ChaseTick(B); else s2TideTick(B); }
 }
 function s2BoxHit(box) {   /* 1 = a stomp from above, -1 = bumped into it, 0 = no touch */
@@ -40976,6 +41006,7 @@ window.__k11 = window.__k11DevOnly() ? {
     grandmas: L && LV[L.i].boss ? !!LV[L.i].boss.grandmas : false, momBoss: L && LV[L.i].boss ? LV[L.i].boss.kind === 'mom' : false,
     finalWorld: L ? (LV[L.i].finalWorld || 0) : 0, pending: progress.pendingCutscene || null }),
   /* everybody's front and back, big, side by side (pictures and tests); and how somebody is drawn right now */
+  xflag: (f) => { if (f !== undefined) { if (f) progress.xflag = f; else delete progress.xflag; } return progress.xflag || null; }, xflagBack: (id) => xFlagBack(id),   /* the flag that is kept */
   talker: () => { xTalkAt = -1; return xTalker(); },
   alive: (cv2, z) => {   /* every face as it is, eyes shut, talking, and the four steps, front and back */
     if (!SP.gpStand) { SP.gpStand = bake(legs(GRANDPA, LEGS.stand, 'q')); SP.gpSit = bake(GRANDPA); }
