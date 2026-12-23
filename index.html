@@ -9435,7 +9435,7 @@ function mergeWins(o) {
   for (const k in o.gold) (p.gold = p.gold || {})[k] = (p.gold[k] || 0) | o.gold[k];
   p.pets.ids = Array.from(new Set(p.pets.ids.concat(o.pets.ids)));
   p.bonus3d = { beaten: Object.assign({}, o.bonus3d.beaten, p.bonus3d.beaten), unlocked: Array.from(new Set(p.bonus3d.unlocked.concat(o.bonus3d.unlocked))) };
-  p.builds = (p.builds || []).concat(o.builds.filter((b) => !(p.builds || []).some((q) => q.name === b.name))).slice(0, 50);
+  p.builds = (p.builds || []).concat(o.builds.filter((b) => !(p.builds || []).some((q) => (q.id || q.name) === (b.id || b.name)))).slice(0, 50);
   for (const k of ['worldsName', 'glitchyTeam', 'endingSeen', 'introSeen', 's2FinalSeen', 'xmasOpen', 'xrem']) if (o[k]) p[k] = o[k];
   if (!(p.clearDue || []).length) p.clearDue = o.clearDue;
 }
