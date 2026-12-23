@@ -10,7 +10,7 @@ const ready = (page: Page) => page.waitForFunction(() => { const w = window as u
 /* how many pages, and does everything stand inside the board? */
 const see = (page: Page, must: string[]) => page.evaluate((m) => {
   const v = (document.querySelector('.scrv') as HTMLElement).getBoundingClientRect(), pg = [...document.querySelectorAll('.pgn')].find((e) => (e as HTMLElement).offsetParent);
-  return { pages: pg ? pg.textContent : 'one', out: m.filter((q) => { const e = document.querySelector(q) as HTMLElement | null; if (!e || !e.offsetParent) return true; const r = e.getBoundingClientRect(); return r.top < v.top - 2 || r.bottom > v.bottom + 3 || r.left < 0 || r.right > innerWidth; }) };
+  return { pages: pg ? pg.textContent : 'one', out: m.filter((q) => { const e = document.querySelector(q) as HTMLElement | null; if (!e || !e.offsetParent) return true; const r = e.getBoundingClientRect(); return r.top < v.top - 2 || r.bottom > v.bottom + 3 || r.left < v.left - 1 || r.right > v.right + 1; }) };
 }, must);
 const seed = (page: Page) => page.addInitScript(() => {
   if (localStorage.getItem('seeded')) return; localStorage.setItem('seeded', '1'); localStorage.setItem('kinan-xmas-open-v1', '1');
