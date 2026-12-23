@@ -26207,7 +26207,7 @@ function xcastTick() {
   xOrbTick();
   for (const c of list) {
     c.t++; if (c.cd > 0) c.cd--; if (c.hop > 0) c.hop--;
-    if (c.gone || (dad && c.who === 'dad')) continue;   /* (he is running in to help: never two Dads) */
+    if (c.gone || (dad && c.who === (dad.mom ? 'mom' : 'dad'))) continue;   /* (he is running in to help: never two Dads, or two Moms) */
     const d = P.x + P.w / 2 - (c.x + c.dx), near = Math.abs(d) < 34 && Math.abs(P.y + P.h - c.y) < 44, pet = PET_SPRITES[c.who];
     if (c.o.act === 'slam' || c.o.act === 'vac') {   /* the family runs in to help, the way they always do */
       if (!c.used && d > 0 && d < 160) { c.used = true; if (c.o.act === 'slam') callBro(); else callDad('special'); }
@@ -26350,7 +26350,7 @@ function drawXcast() {
   if (!list) return;
   xOrbDraw();
   for (const c of list) {
-    if (c.gone || c.o.act === 'slam' || c.o.act === 'vac' || (dad && c.who === 'dad')) continue;
+    if (c.gone || c.o.act === 'slam' || c.o.act === 'vac' || (dad && c.who === (dad.mom ? 'mom' : 'dad'))) continue;
     if (L.arena && L.arena.K.twin === c.who) {   /* the boss waits further on: only once the one in the ring is out of the picture */
       const b = L.arena.boss, off = b.x + b.w + 30 < camX || b.x - 30 > camX + W; if (L.arena.xf && L.arena.xf.gone) c.fade = 1; c.fade = clamp((c.fade || 0) + (off ? 0.05 : -0.05), 0, 1); if (!c.fade) continue;
     }
