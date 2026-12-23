@@ -3954,23 +3954,26 @@ function levelClear(banner) {
   toastHold = 0;   /* the clear banner always wins over a prize message still showing */
   toast(banner || ('🎉 <b>LEVEL CLEAR!</b> ' + escAttr(levelTag(L.levelId) + ' · ' + L.levelName) + ' · ' + got + ' candles'), Math.round(LEVEL_CLEAR_FRAMES * 1000 / 60), true);
   storyLevelClear();   /* V1: who joins / the memory gift found here, or Kinan's bark */
-  if (!(KinanLevels.isLab && KinanLevels.isLab(L.levelId))) { clearBank(); progress.clearDue = { id: L.levelId, got: got, to: L.secretExitTo || null }; save(); }
+  if (!(KinanLevels.isLab && KinanLevels.isLab(L.levelId))) { progress.clearDue = clearOther(L.levelId).concat({ id: L.levelId, got: got, to: L.secretExitTo || null }); save(); }
 }
 /* A FINISHED LEVEL IS HIS FROM THE BANNER ON (2026-12-23): it was saved only when the victory lap was over (2 seconds; at a castle up
    to a minute of talk), so closing the page then, or Menu > World map, Restart or Title screen, lost it. Now it waits in the save
-   (clearDue), and the next map that opens counts it, with the same party. xmas: only a Christmas one (true), only the others (false) */
-function clearBank(xmas) {
-  const c = progress.clearDue, x = !!c && isXmas(c.id);
-  if (!c || (xmas != null && x !== xmas)) return null;
-  delete progress.clearDue;
-  const n = L && L.cleared && !L.returned && L.levelId === c.id ? got : c.got;   /* (candles picked up on the lap count) */
-  if (x) { xmasBeaten(c.id, n); return { won: c.id }; }
-  const r = owLevelBeaten(c.id, n, c.to);
-  if (r.escape && !(progress.wmap && progress.wmap.w === r.escape)) delete r.escape;   /* he has jumped to another world: no escape scene over the wrong castle */
+   (clearDue), and its own map (x: the Christmas one) counts it when it opens, with the same party. Won again after a Restart, the new
+   win takes the old one's place */
+const dueX = (id) => /^xmas-/.test(id), clearOther = (id) => (progress.clearDue || []).filter((c) => c.id !== id);   /* (the name alone: isXmas needs the level list) */
+function clearBank(x) {
+  let r = null;
+  for (const c of (progress.clearDue || []).filter((q) => dueX(q.id) === x)) {
+    progress.clearDue = clearOther(c.id);
+    const n = L && L.cleared && !L.returned && L.levelId === c.id ? got : c.got;   /* (candles picked up on the lap count) */
+    if (x) { xmasBeaten(c.id, n); r = { won: c.id }; continue; }
+    r = owLevelBeaten(c.id, n, c.to);
+    if (r.escape && !(progress.wmap && progress.wmap.w === r.escape)) delete r.escape;   /* he has jumped to another world: no escape scene over the wrong castle */
+  }
   return r;
 }
 function levelReturn() {
-  L.returned = true; delete progress.clearDue;
+  L.returned = true; progress.clearDue = clearOther(L.levelId);
   toastHold = 0;   /* the lap is over: menus may speak again */
   running = false; Music.stop();
   /* Season 2: a lab level (?lab=...) is a test: it saves nothing and goes back to the map as it was */
@@ -9336,8 +9339,8 @@ function loadProgress() {
   out.jokes = {}; if (p.jokes && typeof p.jokes === 'object' && !Array.isArray(p.jokes)) for (const k in p.jokes) if (/^xj\d\d$/.test(k) && p.jokes[k]) out.jokes[k] = 1;
   out.goldenCandles = {};
   if (p.goldenCandles && typeof p.goldenCandles === 'object' && !Array.isArray(p.goldenCandles)) for (const k in p.goldenCandles) if ((levelIdOk(k) || /^xmas-([1-9]|1[0-9]|2[0-9])$/.test(k)) && p.goldenCandles[k]) out.goldenCandles[k] = 1;
-  const cd = p.clearDue && typeof p.clearDue === 'object' ? p.clearDue : {};   /* a level finished, its victory lap not (clearBank) */
-  if (levelIdOk(cd.id) || /^xmas-([1-9]|1[0-9]|2[0-9])$/.test(cd.id)) out.clearDue = { id: String(cd.id), got: Math.max(0, Math.floor(Number(cd.got)) || 0), to: levelIdOk(cd.to) ? cd.to : null }; else delete out.clearDue;
+  out.clearDue = (Array.isArray(p.clearDue) ? p.clearDue : []).filter((c) => c && (levelIdOk(c.id) || /^xmas-([1-9]|1[0-9]|2[0-9])$/.test(c.id)))   /* levels finished, their victory lap not (clearBank) */
+    .slice(0, 9).map((c) => ({ id: String(c.id), got: Math.max(0, Math.floor(Number(c.got)) || 0), to: levelIdOk(c.to) ? c.to : null }));
   out.unlockedLevels = Array.isArray(p.unlockedLevels) ? p.unlockedLevels.filter((id, k, a) => levelIdOk(id) && a.indexOf(id) === k) : [];
   /* the overworld map: an old save starts the new map fresh at World 1 (its candles, golden candles and pets stay) */
   out.levelsBeaten = {};
@@ -9434,7 +9437,7 @@ function mergeWins(o) {
   p.bonus3d = { beaten: Object.assign({}, o.bonus3d.beaten, p.bonus3d.beaten), unlocked: Array.from(new Set(p.bonus3d.unlocked.concat(o.bonus3d.unlocked))) };
   p.builds = (p.builds || []).concat(o.builds.filter((b) => !(p.builds || []).some((q) => q.name === b.name))).slice(0, 50);
   for (const k of ['worldsName', 'glitchyTeam', 'endingSeen', 'introSeen', 's2FinalSeen', 'xmasOpen', 'xrem']) if (o[k]) p[k] = o[k];
-  if (o.clearDue && !p.clearDue) p.clearDue = o.clearDue;
+  if (!(p.clearDue || []).length) p.clearDue = o.clearDue;
 }
 /* Backup the previous valid current record and verify it BEFORE replacing current.
    A failed backup aborts the commit; a failed current write leaves that backup intact. */

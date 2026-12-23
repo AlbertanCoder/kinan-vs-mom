@@ -42,6 +42,10 @@ test('LEVEL CLEAR is kept: the page closed, or the menu used, before the victory
     const s = await saved(page); expect([id, how, id[0] === 'x' ? s.xmas[id] : s.levelsBeaten[id]]).toEqual([id, how, 1]);
     expect(s.wallet).toBeGreaterThanOrEqual(20);
   }
+  /* one of the game and one of the special can both be waiting; each is counted on its own map */
+  await clear(page, '1-3'); await press(page, '#menuBtn'); await press(page, '#titleBtnP'); await clear(page, 'xmas-3'); await page.reload(); await ready(page);
+  await page.evaluate(() => (window as unknown as Win).__k11.worldMap()); expect((await saved(page)).levelsBeaten['1-3']).toBe(1);
+  await press(page, '#menuBtn'); await press(page, '#xmasMenuBtn'); expect((await saved(page)).xmas['xmas-3']).toBe(1);
 });
 
 test('two tabs at once: the levels finished in one are never lost by a save in the other', async ({ page, context }) => {
