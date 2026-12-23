@@ -27002,9 +27002,13 @@ Object.assign(ARENA_LINES, {
   t_x_wiz_d2: ['THE BLIZZARD WIZARD', '...You really think so?', 2.6, true],
   t_x_che_01: ['CHENOA', 'Little bro! Okay. This looks bad. But I did NOT touch those clocks!', 4, true],
   t_x_che_k1: ['KINAN', 'Then what is that behind your back?', 2.6, true],
-  t_x_che_02: ['CHENOA', "The LAST COOKIE of the year! And if you want it, you'll have to get past ME!", 4.4, true],
-  t_x_che_p2: ['CHENOA', 'Okay, you got fast. Somebody built you PLATFORMS?! Hey! Whose side are you on?', 4.2, true],
-  t_x_che_p3: ['CHENOA', 'Last rush of the year! ORDER UP!', 2.8, true],
+  t_x_che_02: ['CHENOA', "The LAST COOKIE of the year! You want it? Then you will have to FIND it.", 4.4, true],
+  t_x_che_w: ['CHENOA', 'Under here it goes. Eyes on the lid, little bro!', 3, true],
+  t_x_che_s: ['CHENOA', 'Oops. Slippery cookie!', 2, true],
+  t_x_che_n: ['CHENOA', 'Nope! Hot plates, coming through!', 2.6, true],
+  t_x_che_dd: ['DAD', "My sock! I have been looking everywhere for that. Do NOT smell it, bud. It has a PAST.", 5, true],
+  t_x_che_p2: ['CHENOA', 'Okay, detective eyes. But I do this with twelve plates every Friday night.', 4.2, true],
+  t_x_che_p3: ['CHENOA', 'FOUR lids! Last order of the year! ORDER UP!', 3.2, true],
   t_x_che_d1: ['CHENOA', 'Ha! You win, little bro. We split it. Half and half.', 3.8, true],
   t_x_che_k2: ['KINAN', 'Your half is WAY bigger.', 2.4, true],
   t_x_che_d2: ['CHENOA', 'I am six foot three. It is SCIENCE. ...Why are you looking at my crumbs like that?', 5, true],
@@ -27071,7 +27075,8 @@ function xfArrow(x, y, word, c) {
   ctx.fillStyle = c || '#f6c445'; ctx.beginPath(); ctx.moveTo(x - 5, y - 7 + bob); ctx.lineTo(x + 5, y - 7 + bob); ctx.lineTo(x, y + bob); ctx.fill();
   if (!word) return;
   const hw = word.length * 2.2 + 4, tx = clamp(x, hw, W - hw);
-  ctx.textAlign = 'center'; ctx.font = 'bold 7px monospace'; ctx.fillStyle = '#1b1220'; ctx.fillText(word, tx + 1, y - 9 + bob); ctx.fillStyle = '#fff3b0'; ctx.fillText(word, tx, y - 10 + bob); ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(17,14,30,.82)'; ctx.fillRect(Math.round(tx - hw), y - 18 + bob, Math.round(hw * 2), 10);   /* (a dark plate: the word is read over clocks, windows and lights) */
+  ctx.textAlign = 'center'; ctx.font = 'bold 7px monospace'; ctx.fillStyle = '#fff3b0'; ctx.fillText(word, tx, y - 10 + bob); ctx.textAlign = 'left';
 }
 function xfBox(x, y, w, h, c, r) { ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = c; ctx.fillRect(x, y, w, h); if (r) { ctx.fillStyle = r; ctx.fillRect(x + (w >> 1) - 1, y, 2, h); ctx.fillRect(x, y + (h >> 1) - 1, w, 2); ctx.fillRect(x + (w >> 1) - 3, y - 3, 2, 2); ctx.fillRect(x + (w >> 1) + 1, y - 3, 2, 2); } }
 const XF_BULB = ['#ff5a5a', '#ffd34a', '#5ad06a', '#5ab8ff', '#ff8ad0'];
@@ -27420,6 +27425,162 @@ const XF = {
     info: (X) => ({ block: X.block ? { x: Math.round(X.block.x), st: X.block.st, cut: X.block.cut, need: X.block.need, kind: X.block.kind } : null, done: X.done.map((d) => d.k), chips: X.chips, shield: X.shield || 0 })
   }
 };
+/* ---------- Chenoa's last cookie: three silver lids, one cookie, watch closely (2026-12-23) ----------
+   'lids': she shows which lid the cookie goes under, then shuffles them; hop on the right one (or kick it). A wrong lid shows
+   what silly thing it hid, she throws her plates, and shuffles again: a guess costs time, looking costs nothing. Round 2 the
+   cookie also slips from one lid to the next (you see it go); round 3 has four lids, and somebody has taken a bite. */
+XF.lids = {
+  GAP: [0, 0, 0, 78, 66], TOP: 24,
+  SILLY: [['pickle', 'A PICKLE!'], ['sock', "DAD'S SOCK!"], ['chick', 'SQUEAK!'], ['steam', 'JUST STEAM!']],
+  fresh: () => ({ phase: 0, st: 'off', t: 0, lids: [], cookie: 0, moves: [], mv: null, cut: 0, opened: null, miss: 0, picks: 0, tossT: 0, silly: 0, won: null, bit: false }),
+  slot(A, k, n) { return (xfLo(A) + xfHi(A)) / 2 + (k - (n - 1) / 2) * this.GAP[n]; },
+  soft(A) { const X = A.xf; return (A.helped || tough().soft ? 1 : 0) + Math.min(2, X.miss); },
+  /* the moves of one shuffle: swaps of neighbours or of any two; 'slip': the cookie runs to the lid next door */
+  plan(A, ph, X) {
+    const n = X.lids.length, many = Math.max(2, ph.swaps - this.soft(A) + tough().more * 2), out = []; let last = '';
+    for (let k = 0; k < many; k++) {
+      let a, b, key; do { a = Math.floor(Math.random() * n); b = Math.floor(Math.random() * n); key = Math.min(a, b) + '' + Math.max(a, b); } while (a === b || key === last || (Math.abs(a - b) > 1 && n > 3));
+      last = key; out.push({ k: 'swap', a: Math.min(a, b), b: Math.max(a, b), up: k % 2 });
+    }
+    for (let k = 0; k < (ph.slips || 0) + (ph.slips && tough().more ? 1 : 0); k++) out.splice(1 + Math.floor(Math.random() * (out.length - 1)), 0, { k: 'slip' });
+    return out;
+  },
+  start(A, ph, X) {
+    const n = ph.lids; X.lids = []; X.opened = null; X.mv = null; X.st = 'bring'; X.t = 0; X.miss = 0; X.bit = A.boss.phase === 3;
+    for (let k = 0; k < n; k++) X.lids.push({ slot: k, x: this.slot(A, k, n), y: 0, up: 1, tilt: 0, s: 1, ding: 0, k: k });
+    X.cookie = Math.floor(Math.random() * n); arenaLog(A, 'lids', { n: n });
+  },
+  at(X, slot) { return X.lids.find((l) => l.slot === slot); },
+  tick(A, b, ph, X) {
+    const lo = xfLo(A) + 6, hi = xfHi(A) - b.w - 6, pc = xfPc(), bc = b.x + b.w / 2, mid = (xfLo(A) + xfHi(A)) / 2;
+    xfClock(b); X.t++;
+    const walk = (x, v) => { const d = clamp(x - b.w / 2, lo, hi) - b.x; b.vx = Math.abs(d) < v ? 0 : sign(d) * v; b.x += b.vx; if (b.vx) b.face = sign(b.vx); return !b.vx; };
+    for (const l of X.lids) { if (l.ding > 0) l.ding--; const open = X.st === 'bring' || (X.st === 'show' && X.t < 46 && l.k === X.cookie) || (X.opened && (l === X.opened || (X.t > 52 && l.k === X.cookie))); l.up = clamp(l.up + (open ? 0.09 : -0.14), 0, 1); if (l.up === 0 && l.was > 0) { SFX.click(); AudioSys.tone(1180, 0.09, { type: 'triangle', vol: 0.07 }); l.ding = 8; } l.was = l.up; }
+    if (b.state === 'intro') { b.face = sign(pc - bc) || -1; if (b.t <= 0) b.state = 'pace'; return; }
+    if (b.state === 'hurt') { if (b.t <= 0) b.state = 'pace'; return; }
+    if (X.phase !== b.phase) { X.phase = b.phase; this.start(A, ph, X); }
+    if (X.st === 'bring') { walk(mid, 2.2); if (X.t > 66) { X.st = 'show'; X.t = 0; SFX.jump(); } return; }   /* everybody look: nothing under the others */
+    if (X.st === 'show') {   /* the lid comes down over the cookie */
+      walk(this.at(X, X.lids[X.cookie].slot).x, 2); if (X.t === 14 && !A.said.watch) { A.said.watch = 1; arenaSay(A, A.K.lines.first.watch); }
+      if (X.t > 92) { X.st = 'mix'; X.t = 0; X.moves = this.plan(A, ph, X); X.mv = null; } return;
+    }
+    if (X.st === 'mix') {
+      const dur = Math.round(ph.mix * (1 + 0.28 * this.soft(A)) * (tough().more ? 0.78 : 1));
+      if (!X.mv) {
+        const m = X.moves.shift(); if (!m) { X.st = 'pick'; X.t = 0; X.tossT = Math.round((ph.first || 150) * (tough().more ? 0.35 : 1)); SFX.gift(); arenaLog(A, 'pick'); return; }
+        X.mv = Object.assign({ t: 0, d: m.k === 'slip' ? Math.max(44, dur) : dur }, m);
+        if (m.k === 'swap') { X.mv.A = this.at(X, m.a); X.mv.B = this.at(X, m.b); AudioSys.tone(260 + 40 * m.a, 0.05, { type: 'square', vol: 0.035 }); }
+        else { const c = X.lids[X.cookie], near = X.lids.filter((l) => Math.abs(l.slot - c.slot) === 1); X.mv.A = c; X.mv.B = near[Math.floor(Math.random() * near.length)]; SFX.spring(); if (!A.said.slip) { A.said.slip = 1; arenaSay(A, A.K.lines.first.slip); } }
+      }
+      const m = X.mv, n = X.lids.length, u0 = ++m.t / m.d, u = u0 * u0 * (3 - 2 * u0), xa = this.slot(A, m.k === 'swap' ? m.a : m.A.slot, n), xb = this.slot(A, m.k === 'swap' ? m.b : m.B.slot, n);
+      if (m.k === 'swap') {
+        const c = (xa + xb) / 2, r = (xb - xa) / 2, s = Math.sin(u * Math.PI);
+        m.A.x = c - Math.cos(u * Math.PI) * r; m.B.x = c + Math.cos(u * Math.PI) * r; const f = m.up ? 1 : -1; m.A.y = s * (f > 0 ? 3 : -9); m.B.y = s * (f > 0 ? -9 : 3); m.A.s = 1 + f * s * 0.12; m.B.s = 1 - f * s * 0.12;
+        m.A.tilt = s * 0.06; m.B.tilt = -s * 0.06; walk(c, 2.6); if (m.t % 5 === 0) dust(m.up ? m.A.x : m.B.x, A.floorY, 1, 'rgba(255,255,255,.5)');
+        if (m.t >= m.d) { m.A.slot = m.b; m.B.slot = m.a; m.A.x = xb; m.B.x = xa; for (const l of [m.A, m.B]) { l.y = 0; l.s = 1; l.tilt = 0; } X.mv = null; }
+      } else {
+        const d = sign(xb - xa), tip = Math.sin(Math.min(1, u0) * Math.PI); m.A.tilt = -d * tip * 0.34; m.B.tilt = d * tip * 0.34; m.x = lerp(xa, xb, clamp((u0 - 0.2) / 0.6, 0, 1)); walk(xa, 2);
+        if (m.t % 4 === 0 && u0 > 0.2 && u0 < 0.8) part(m.x, A.floorY - 3, { vx: rand(-0.3, 0.3), vy: -0.6, g: 0.08, life: 26, size: 1, color: '#d89a50' });
+        if (m.t >= m.d) { m.A.tilt = m.B.tilt = 0; X.cookie = m.B.k; X.mv = null; }
+      }
+      return;
+    }
+    if (X.st === 'pick') {   /* she steps aside and keeps him busy with her plates */
+      const side = X.side || (X.side = pc > mid ? -1 : 1);
+      if (b.state === 'windup') { b.face = sign(pc - bc) || b.face; if (b.t <= 0) arenaAttack(b, ph, A); }
+      else if (b.state === 'recover') { if (b.t <= 0) b.state = 'pace'; }
+      else { if (walk(side > 0 ? xfHi(A) - 20 : xfLo(A) + 20, 2.4)) b.face = sign(pc - bc) || b.face; if (--X.tossT <= 0) { X.tossT = Math.round((ph.every || 150) * (tough().more ? 0.6 : this.soft(A) ? 1.35 : 1)); b.cur = ph.pattern[b.atk++ % ph.pattern.length]; b.state = 'windup'; b.t = arenaWind(A, ph); } }
+      if (!P.dead && P.vy > 0) for (const l of X.lids) { const f = P.y + P.h, top = A.floorY - this.TOP; if (Math.abs(pc - l.x) < 19 && f >= top - 1 && f - P.vy <= top + 5) { P.y = top - P.h; P.vy = -5; P.squash = 5; P.cuttable = false; this.choose(A, l); return; } }
+      return;
+    }
+    if (X.st === 'wrong') {   /* the silly thing, then the lid that had it, then she shuffles again */
+      if (b.state === 'windup') { if (b.t <= 0) arenaAttack(b, ph, A); }
+      else if (b.state === 'recover') { if (b.t <= 0) b.state = 'pace'; }
+      else if (X.t === 20) { b.cur = 'toss'; b.state = 'windup'; b.t = arenaWind(A, ph); b.face = sign(pc - bc) || b.face; }
+      if (X.t === 54) SFX.gift();
+      if (X.t > 150 && b.state === 'pace') { X.st = 'show'; X.t = 46; X.opened = null; X.side = 0; }
+    }
+  },
+  choose(A, l) {
+    const X = A.xf, b = A.boss; if (A.state !== 'fight' || X.st !== 'pick' || b.state === 'hurt') return;
+    X.picks++; X.opened = l; X.t = 0; l.ding = 14; hitStop = 3; SFX.hit(); AudioSys.tone(1568, 0.25, { type: 'triangle', vol: 0.12 });
+    if (l.k === X.cookie) {
+      X.st = 'won'; X.won = { x: l.x, t: 0, bit: X.bit }; sparks(l.x, A.floorY - 26, 20, ['#fff3b0', '#f6c445', '#ffffff']); arenaLog(A, 'found', { n: X.picks });
+      arenaHit(b, A, { x: l.x, xf: true, word: X.bit ? 'FOUND IT! ...HEY!' : ['GOT IT!', 'SHARP EYES!', 'FOUND IT!'][b.phase - 1] });
+      return;
+    }
+    const s = this.SILLY[X.silly++ % this.SILLY.length]; l.silly = s[0]; X.st = 'wrong'; X.miss++; popIn(l.x - s[1].length * 2.5, A.floorY - 62, s[1], 80, '#ffffff'); if (s[0] === 'chick') SFX.spring(); else SFX.pop(); arenaLog(A, 'wrong', { what: s[0] });
+    if (s[0] === 'sock' && !A.said.sock) { A.said.sock = 1; arenaSay(A, A.K.lines.first.sock); } else if (!A.said.wrong) { A.said.wrong = 1; arenaSay(A, A.K.lines.first.wrong); }
+  },
+  kick(A, box) { const X = A.xf; if (!X || X.st !== 'pick' || X.kick === P.kicks) return; const l = X.lids.find((q) => overlap(box, { x: q.x - 15, y: A.floorY - 22, w: 30, h: 22 })); if (l) { X.kick = P.kicks; this.choose(A, l); } },
+  /* pictures: the lid (kept once painted), the cookie, what else was under there */
+  lid(x, y, s, tilt, shine) {
+    const im = picKeep('silverlid', 38, 24, () => {
+      const R = (c, a, d, w, h) => { ctx.fillStyle = c; ctx.fillRect(a, d, w, h); };
+      for (let q = 0; q < 17; q++) { const hw = Math.round(16 * Math.sqrt(1 - Math.pow((16 - q) / 17, 2))) + 1; R('#1b1220', 19 - hw - 1, 5 + q, hw * 2 + 2, 1); }
+      for (let q = 1; q < 17; q++) { const hw = Math.round(16 * Math.sqrt(1 - Math.pow((16 - q) / 17, 2))); R('#aebdd0', 19 - hw, 5 + q, hw * 2, 1); R('#7d8ea8', 19 + Math.round(hw * 0.45), 5 + q, Math.max(0, hw - Math.round(hw * 0.45)), 1); R('#dbe6f2', 19 - Math.round(hw * 0.8), 5 + q, Math.round(hw * 0.5), 1); if (q > 2 && q < 13) R('#ffffff', 19 - Math.round(hw * 0.68), 5 + q, 2, 1); }
+      R('#1b1220', 0, 19, 38, 5); R('#e9f1fa', 1, 20, 36, 1); R('#aebdd0', 1, 21, 36, 1); R('#7d8ea8', 1, 22, 36, 1);
+      R('#1b1220', 16, 0, 6, 6); R('#f6c445', 17, 1, 4, 4); R('#fff3b0', 17, 1, 2, 2);
+    });
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (tilt) ctx.rotate(tilt); if (s !== 1) ctx.scale(s, s); ctx.drawImage(im, -19, -24); if (shine) { ctx.globalAlpha *= 0.5; ctx.fillStyle = '#ffffff'; ctx.fillRect(-14, -22, 28, 20); } ctx.restore();
+  },
+  cookie(x, y, bit, half) {
+    const im = picKeep('lastcookie' + (bit ? 'b' : '') + (half || ''), 18, 16, () => {
+      const R = (c, a, d, w, h) => { ctx.fillStyle = c; ctx.fillRect(a, d, w, h); }, rows = [[5, 8], [3, 12], [2, 14], [1, 16], [1, 16], [0, 18], [0, 18], [0, 18], [0, 18], [1, 16], [1, 16], [2, 14], [3, 12], [5, 8]];
+      rows.forEach(([a, w], q) => R('#1b1220', a, q + 1, w, 1)); rows.slice(1, 13).forEach(([a, w], q) => { R('#d89a50', a + 1, q + 2, w - 2, 1); R('#b8763a', a + w - 4, q + 2, 3, 1); if (q < 5) R('#eebb78', a + 2, q + 2, 4, 1); });
+      for (const [a, d, c] of [[5, 5, '#5a3320'], [11, 4, '#5a3320'], [8, 8, '#5a3320'], [4, 10, '#5a3320'], [12, 10, '#5a3320'], [8, 3, '#e8364b'], [13, 7, '#2fa84a'], [3, 7, '#2fa84a'], [9, 12, '#e8364b']]) R(c, a, d, 2, 2);
+      const cut = (a, d, r) => { for (let y0 = -r; y0 <= r; y0++) for (let x0 = -r; x0 <= r; x0++) if (x0 * x0 + y0 * y0 <= r * r + 1) ctx.clearRect(a + x0, d + y0, 1, 1); };
+      if (bit) { cut(17, 2, 4); cut(12, 0, 2); cut(18, 7, 2); } if (half === 'L') ctx.clearRect(7, 0, 11, 16); if (half === 'R') ctx.clearRect(0, 0, 7, 16);
+    });
+    ctx.drawImage(im, Math.round(x) - 9, Math.round(y) - 14);
+  },
+  silly(k, x, y) {
+    const R = (c, a, d, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x) + a, Math.round(y) + d, w, h); };
+    if (k === 'pickle') { R('#1b1220', -9, -9, 18, 9); R('#3f8a3a', -8, -8, 16, 7); R('#6fc05a', -7, -7, 12, 2); for (const a of [-5, 0, 5]) R('#a8e08a', a, -4, 1, 1); }
+    else if (k === 'sock') { R('#1b1220', -7, -16, 9, 13); R('#1b1220', -7, -7, 17, 7); R('#d8d2c0', -6, -15, 7, 11); R('#d8d2c0', -6, -6, 15, 5); R('#e8364b', -6, -13, 7, 2); R('#1b1220', 5, -5, 2, 2); if (frame % 40 < 20) { ctx.fillStyle = '#8ac04a'; for (const [a, d] of [[-4, -21], [1, -24], [5, -20]]) ctx.fillRect(Math.round(x) + a, Math.round(y) + d, 1, 3); } }
+    else if (k === 'chick') { R('#1b1220', -6, -18, 12, 18); R('#ffd34a', -5, -17, 10, 16); R('#e8364b', -3, -21, 6, 4); R('#ff8a3d', 5, -13, 5, 3); R('#1b1220', 1, -14, 2, 2); R('#fff3b0', -4, -8, 4, 5); }
+    else if (frame % 5 === 0) part(x + rand(-6, 6), y - 6, { vx: rand(-0.2, 0.2), vy: -0.8, g: 0, life: 40, size: 3, color: 'rgba(240,245,255,.7)' });
+  },
+  back() {},
+  front() {},
+  tells(A, cx) {   /* (drawn after Chenoa and before Kinan) */
+    const X = A.xf, f = A.floorY, m = X.mv, b = A.boss;
+    if (A.state === 'friend' || A.state === 'open') { this.share(A, cx); return; }
+    const all = X.lids.slice().sort((p, q) => p.y - q.y);
+    for (const l of all) {
+      const x = l.x - cx, y = f + Math.round(l.y * 0.6), has = l.k === X.cookie && !(m && m.k === 'slip');
+      ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(Math.round(x - 19), f - 1 + Math.round(l.y * 0.6), 38, 3);
+      if (l.up > 0.02) { ctx.fillStyle = '#1b1220'; ctx.fillRect(Math.round(x) - 17, y - 3, 34, 3); ctx.fillStyle = '#f4f8ff'; ctx.fillRect(Math.round(x) - 16, y - 3, 32, 2); if (has && !(X.won && X.st === 'won')) { glowDisc(Math.round(x), y - 9, 22, 'rgba(255,220,130,.6)', 0.8); this.cookie(x, y - 1, X.bit); } else if (l === X.opened && l.silly && X.st === 'wrong') this.silly(l.silly, x, y - 3); }
+      const lift = l.up * l.up * (3 - 2 * l.up) * 34; this.lid(x + lift * 0.18, y - lift, l.s, l.tilt + l.up * 0.12, l.ding > 6);
+    }
+    if (m && m.k === 'slip' && m.x != null) this.cookie(m.x - cx, f - 1, X.bit);
+    if (X.won && X.st === 'won') { const w = X.won, u = Math.min(1, ++w.t / 24), y = f - 10 - 44 * (1 - Math.pow(1 - u, 3)); glowDisc(Math.round(w.x - cx), Math.round(y) - 6, 30, 'rgba(255,225,130,.8)', 1); this.cookie(w.x - cx, y, w.bit); }
+    if (A.state !== 'fight' || b.state === 'hurt') return;
+    if (X.st === 'show') { const l = X.lids[X.cookie]; xfArrow(l.x - cx, f - 44 - l.up * 26, 'WATCH IT!'); }
+    if (X.st === 'pick') for (const l of X.lids) { const y = f - 32 + Math.round(Math.sin(frame / 9 + l.slot) * 2); ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#1b1220'; for (const [a, d] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) ctx.fillText('?', Math.round(l.x - cx) + a, y + d); ctx.fillStyle = '#ffe27a'; ctx.fillText('?', Math.round(l.x - cx), y); ctx.textAlign = 'left'; }
+    if (X.st === 'wrong' && X.t > 60 && X.t < 150) xfArrow(X.lids[X.cookie].x - cx, f - 74, 'IT WAS HERE!');
+  },
+  /* the end: half and half, says Chenoa */
+  share(A, cx) {
+    const X = A.xf, w = X.won; if (!w) return; const b = A.boss, t = A.state === 'open' ? 999 : A.wonT, f = A.floorY;
+    if (t < 150) { const y = f - 54 + Math.sin(frame / 14) * 2; glowDisc(Math.round(w.x - cx), Math.round(y) - 6, 30, 'rgba(255,225,130,.8)', 1); this.cookie(w.x - cx, y, true); return; }
+    if (t === 150) { SFX.click(); sparks(w.x, f - 58, 10, ['#d89a50', '#eebb78']); }
+    const u = clamp((t - 150) / 60, 0, 1), e = u * u * (3 - 2 * u), hb = b.x + b.w / 2 - cx, hk = xfPc() - cx;
+    if (u < 1) this.cookie(lerp(w.x - cx, hk, e), lerp(f - 54, P.y - 4, e), true, 'L');
+    if (t < 420) this.cookie(lerp(w.x - cx, hb + b.face * 9, e), lerp(f - 54, b.y + 18, e), true, 'R');
+    else if (t < 470 && frame % 6 === 0) part(hb + cx + b.face * 6, b.y + 12, { vx: b.face * rand(0.1, 0.6), vy: -0.6, g: 0.1, life: 30, size: 1, color: '#d89a50' });
+  },
+  bot(A) {
+    const X = A.xf, b = A.boss, pc = xfPc(); let dir = 0, jump = false;
+    const m = A.shots.find((s) => !s.friendly && !s.roll && s.tx != null && Math.abs(s.tx + 4 - pc) < 24 && s.y > A.floorY - 120), roll = A.shots.some((s) => s.roll && Math.abs(s.x + s.w / 2 - pc) < 40 && sign(pc - s.x) === sign(s.vx));
+    const l = X.st === 'pick' ? X.lids[X.cookie] : null, go = l ? l.x : (xfLo(A) + xfHi(A)) / 2 + 60, d = go - pc;
+    dir = Math.abs(d) > 3 ? sign(d) : 0; if (l && P.onGround && Math.abs(d) < 46 && Math.abs(d) > 12) jump = true; else if (l && P.onGround && Math.abs(d) <= 12) { dir = pc > (xfLo(A) + xfHi(A)) / 2 ? -1 : 1; }
+    if (m && P.onGround && !(l && Math.abs(d) < 50)) dir = sign(pc - m.tx - 4) || 1; if (roll) jump = true;
+    if (pc < xfLo(A) + 12) dir = 1; if (pc > xfHi(A) - 12) dir = -1;
+    return { dir: dir, jump: jump };
+  },
+  info: (X) => ({ st: X.st, t: X.t, lids: X.lids.map((l) => ({ x: Math.round(l.x), slot: l.slot, up: +l.up.toFixed(2) })), cookie: X.cookie, picks: X.picks, miss: X.miss, moves: X.moves.length })
+};
 /* the dev robot: a plan from the fight, then the same keys as everywhere else */
 function xfBot(A) {
   const q = XF[A.K.xf].bot(A);
@@ -27482,11 +27643,16 @@ Object.assign(ARENA_KINDS, {
     ]
   }),
   'xmas-chenoa': Object.assign({}, ARENA_KINDS.chenoa, {
-    base: 'chenoa', name: "CHENOA'S LAST COOKIE", xhat: true,
-    hint: 'Dodge the plates and jump the shockwaves. When she stops to catch her breath, <b>STOMP!</b>',
+    base: 'chenoa', xf: 'lids', name: "CHENOA'S LAST COOKIE", xhat: true, hugWord: 'HALF AND HALF!',
+    hint: 'The last cookie is under ONE silver lid. <b>WATCH IT</b>, then hop on that lid!',
+    smarter: ['Now the cookie can SLIP from one lid to the next. Watch the crumbs!', 'FOUR lids! Never mind the plates. Keep your eyes on the cookie.'],
     friend: '🍪 <b>CHENOA SPLITS THE COOKIE!</b> She says it is even. It is not even.',
-    lines: { intro: ['t_x_che_01', 't_x_che_k1', 't_x_che_02'], retry: ['t_x_che_01'], phase: [null, 't_x_che_p2', 't_x_che_p3'], first: {}, defeat: ['t_x_che_d1', 't_x_che_k2', 't_x_che_d2'] },
-    phases: ARENA_KINDS.chenoa.phases.map((p, k) => Object.assign({}, p, { windup: [66, 54, 46][k], rest: [58, 50, 42][k], tired: [180, 155, 132][k], n: 2 }))
+    lines: { intro: ['t_x_che_01', 't_x_che_k1', 't_x_che_02'], retry: ['t_x_che_01'], phase: [null, 't_x_che_p2', 't_x_che_p3'], first: { watch: 't_x_che_w', slip: 't_x_che_s', wrong: 't_x_che_n', sock: 't_x_che_dd' }, defeat: ['t_x_che_d1', 't_x_che_k2', 't_x_che_d2'] },
+    phases: [
+      { walk: 1, windup: 64, rest: 50, tired: 150, pattern: ['toss'], n: 1, speed: 1.05, lids: 3, swaps: 4, mix: 42, first: 150, every: 150 },
+      { walk: 1, windup: 54, rest: 44, tired: 150, pattern: ['toss', 'toss', 'roll'], n: 2, speed: 1.2, lids: 3, swaps: 5, slips: 1, mix: 35, first: 100, every: 120 },
+      { walk: 1, windup: 46, rest: 38, tired: 150, pattern: ['toss', 'roll'], n: 3, speed: 1.3, lids: 4, swaps: 6, slips: 1, mix: 30, first: 70, every: 100 }
+    ]
   }),
   'xmas-foreman': Object.assign({}, ARENA_KINDS.foreman, {
     base: 'foreman', name: 'THE NIGHT SHIFT FOREMAN',

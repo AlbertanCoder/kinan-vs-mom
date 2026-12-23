@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
    out of index.html and proves, by trying everything, that a deal can always be solved and that he can never get stuck in one. */
 type S = Record<string, unknown> & { done?: boolean };
 type Kind = { make: (r: () => number, lv: number) => S; act: (s: S, k: unknown, r?: () => number) => string; back: (s: S) => void; next?: (s: S) => unknown; moves?: (s: S) => unknown[]; key?: (s: S) => string };
-type Rules = { kinds: Record<string, Kind> & { socks: { fits: (s: S) => unknown[] }; elves: { can: (s: S) => number[] }; clocks: { next5: (r: number[]) => number[] }; bake: { left: (s: S) => number[][] }; beam: { trace: (s: S) => { hit: boolean } } };
+type Rules = { kinds: Record<string, Kind> & { socks: Kind & { fits: (s: S) => unknown[] }; elves: Kind & { can: (s: S) => number[] }; clocks: Kind & { next5: (r: number[]) => number[] }; bake: Kind & { left: (s: S) => number[][] }; beam: Kind & { trace: (s: S) => { hit: boolean } } };
   way: (k: string, s: S) => unknown[] | null; next: (k: string, s: S) => unknown; copy: (s: S) => S; all: string[] };
 const html = readFileSync(join(process.cwd(), '..', 'index.html'), 'utf8');
 const part = /\/\* PZ RULES START \*\/([\s\S]*?)\/\* PZ RULES END \*\//.exec(html);
