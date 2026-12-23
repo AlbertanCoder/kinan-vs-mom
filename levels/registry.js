@@ -17,7 +17,7 @@
   /* Season 2 (2026-11-10): test levels that are never on the map (levels/lab/, not in the manifest; ?lab=<name> plays one) */
   var LAB_RE = /^lab-[a-z0-9-]{1,30}$/;
   /* THE CHRISTMAS LEVELS (2026-12): levels/xmas/, played from their own screen (index.html xmasScreen), never on the world map */
-  var XMAS_RE = /^xmas-([1-9]|1[0-9]|2[0-8])$/;   /* six to a Christmas world; 25 to 28 are the bonus climbs */
+  var XMAS_RE = /^xmas-([1-9]|1[0-9]|2[0-9])$/;   /* six to a Christmas world; 25 to 28 are the bonus climbs, 29 the secret one */
   var MAX_UP = 70;   /* Season 2: a tall level has up to 45 extra rows above the usual 15 (four screens tall); the big Christmas climbs up to 70 */
   var TOY_KEYS = ['gift', 'brick', 'spring', 'shelf', 'board', 'crack', 'crate'];   /* board: a wooden taekwondo board, only a KICK breaks it (2026-10-28) · crack, crate: only a BUTT SLAM breaks them (2026-10-29) */
   /* what a gift block can pop (index.html hitGift/giveItem); 'gold' marks the

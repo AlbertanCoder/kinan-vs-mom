@@ -60,6 +60,20 @@ describe('the puzzle rooms', () => {
     }
   });
 
+  it('the dinner rush (the July level, none of the twelve): every plate has one table, and whoever remembers gets there', () => {
+    const K = PZ.kinds.rush as Kind & { shut: (s: S) => boolean }; expect(PZ.all).not.toContain('rush');
+    for (const lv of LEVELS) for (let i = 0; i < DEALS; i++) {
+      const r = rng(i * 23 + lv), s = K.make(r, lv) as S & { n: number; want: number[]; seat: number[]; plates: number[]; at: number; fed: boolean[]; swap: number[] | null };
+      let served = 0, wrong = 0, swaps = 0;
+      for (let n = 0; n < 60 && !s.done; n++) {
+        expect(new Set(s.want).size).toBe(s.n); expect(s.want[0]).toBe(0);   /* (Dad: just water) */
+        const k = K.next!(s) as number; expect(k).toBeGreaterThanOrEqual(0); expect(s.fed[s.seat[k]]).toBe(false);
+        const other = s.seat.findIndex((c, t) => t !== k && !s.fed[c]); if (other >= 0) { const was = JSON.stringify(s); expect(K.act(s, other, r)).toBe('wrong'); expect(JSON.stringify(s)).toBe(was); wrong++; }
+        expect(['go', 'round', 'done']).toContain(K.act(s, k, r)); served++; if (s.swap) { swaps++; expect(s.swap.every((t) => !s.fed[s.seat[t]])).toBe(true); }
+      }
+      expect(s.done).toBe(true); expect(served).toBe(s.n * 3); expect(wrong).toBeGreaterThan(0); expect(swaps).toBeGreaterThan(0);
+    }
+  });
   it('the stockings: the cards allow exactly one order, and every card is needed', () => {
     for (const lv of LEVELS) for (let i = 0; i < DEALS; i++) {
       const s = PZ.kinds.socks.make(rng(i * 11 + lv), lv), cards = s.cards as unknown[];

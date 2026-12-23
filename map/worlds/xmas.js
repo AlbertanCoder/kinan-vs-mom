@@ -88,6 +88,30 @@
   P.x_mountain=function(X,Y,w,h){tri('#8a98c4',X,Y,X+w/2,Y-h,X+w,Y);const G=g();G.fillStyle='#6a78a8';G.beginPath();G.moveTo(X+w/2,Y-h);G.lineTo(X+w,Y);G.lineTo(X+w*.58,Y);G.fill();G.fillStyle='#ffffff';G.beginPath();G.moveTo(X+w/2,Y-h);G.lineTo(X+w*.28,Y-h*.56);G.lineTo(X+w*.38,Y-h*.62);G.lineTo(X+w*.46,Y-h*.48);G.lineTo(X+w*.56,Y-h*.62);G.lineTo(X+w*.64,Y-h*.5);G.lineTo(X+w*.72,Y-h*.56);G.fill();};
   P.x_wizard=function(X,Y){shadow(X,Y+3,22,5);box('#5a6ab8',X-13,Y-64,26,64);px('#8a9ae0',X-13,Y-64,4,64);px('#3f4c94',X+8,Y-64,5,64);for(let i=0;i<5;i++)px('#4a589e',X-6+(i%2)*8,Y-58+i*12,7,3);box('#5a6ab8',X-17,Y-76,34,13);tri('#7a3fc0',X-22,Y-75,X+3,Y-122,X+22,Y-75);[[-8,-84],[4,-94],[-1,-106],[9,-80]].forEach(([a,b])=>{px('#ffe07a',X+a,Y+b,3,3);});px('#ffffff',X-20,Y-76,40,3);[[-5,-50],[-5,-28]].forEach(([a,b])=>box('#a9f0ff',X+a,Y+b,9,11));box('#3a2450',X-5,Y-13,10,13);oval('#ffe07a',X+4,Y-124,3,3);};
   A.x_blizzard=function(t,X,Y,w,h){for(let i=0;i<46;i++){const cx=X+w-((t*.12+hash(i,1)*w*3)%w),cy=Y+((hash(i,2)*h+t*.03)%h);px('rgba(255,255,255,.85)',cx,cy,i%3?3:5,1);}};
+  /* the secret stop of World 4 (engine.js: day): one warm bite out of the winter. Grass, sand, a lake, a dock, and the sun over it all */
+  let JUL=null;
+  function julyPatch(){const c=document.createElement('canvas');c.width=176;c.height=150;const q=c.getContext('2d');
+    const edge=(a,k)=>k+Math.sin(a*3+1)*.05+Math.sin(a*7)*.035;
+    for(let Y=0;Y<150;Y++)for(let X=0;X<176;X++){const dx=(X-88)/84,dy=(Y-80)/66,a=Math.atan2(dy,dx),r=Math.hypot(dx,dy);let k=null;const h=hash(X>>1,Y>>1);
+      const lx=(X-116)/40,ly=(Y-98)/25,la=Math.atan2(ly,lx),l=Math.hypot(lx,ly)/(1+Math.sin(la*3)*.07);
+      if(l<1)k=l>.93?'#eafaff':l>.84?'#7fdcf0':((X+Y*2)%23<2&&h>.45)?'#bff2ff':l>.5?'#3fb4e0':'#2c96cc';
+      else if(l<1.36)k=h>.93?'#fff6d0':h<.06?'#d8b468':'#f4dc9a';
+      else if(r<edge(a,.8))k=h>.95?'#c8f07a':h<.05?'#4a9a34':((X+Y)>>3)%5===0?'#74c84a':'#66bb42';
+      else if(r<edge(a,.88))k=(X+Y)%2?'#8fd060':'#b8dc8a';
+      else if(r<edge(a,.97)&&(X*3+Y*5)%7<3)k='#b8dc8a';
+      if(k){q.fillStyle=k;q.fillRect(X,Y,1,1);}}
+    const R=(k,a,b,w,h)=>{q.fillStyle=k;q.fillRect(a,b,w,h);};
+    R('#1b1220',92,88,30,6);for(let i=0;i<7;i++)R(i===4?'#3fb4e0':i%2?'#b98048':'#c99258',93+i*4,89,3,4);R('#1b1220',96,94,2,4);R('#1b1220',116,94,2,4);   /* Shad's dock (one plank short) */
+    for(const[a,b,s]of [[22,62,1],[36,44,.8],[58,30,.7],[14,88,.8],[148,56,.8],[134,40,.7]]){R('#1b1220',a-1,b-4*s,3,6*s);for(let i=0;i<3;i++){const w=(11-i*3)*s,y=b-4*s-i*6*s;q.fillStyle='#1b1220';q.beginPath();q.moveTo(a-w-1,y+1);q.lineTo(a+.5,y-11*s);q.lineTo(a+w+2,y+1);q.fill();q.fillStyle=i%2?'#2f8a3c':'#37994a';q.beginPath();q.moveTo(a-w,y);q.lineTo(a+.5,y-9*s);q.lineTo(a+w+1,y);q.fill();}}
+    R('#1b1220',60,84,2,22);q.fillStyle='#1b1220';q.beginPath();q.arc(61,86,14,Math.PI,0);q.fill();for(let i=0;i<6;i++){q.fillStyle=i%2?'#ffffff':'#e8364b';q.beginPath();q.moveTo(61,86);q.arc(61,86,12.6,Math.PI+i*Math.PI/6,Math.PI+(i+1)*Math.PI/6);q.fill();}   /* the parasol */
+    R('#1b1220',46,102,12,5);R('#f4f8fc',47,103,10,3);R('#ff8a3d',51,102,4,2);R('#1b1220',45,98,8,4);R('#2a2440',46,96,6,4);   /* somebody's snowman, very relaxed */
+    return c;}
+  A.x_july=function(t,X,Y){const G=g();if(!JUL)JUL=julyPatch();G.save();G.globalCompositeOperation='lighter';const o=G.createRadialGradient(X,Y,20,X,Y,112);o.addColorStop(0,'rgba(255,214,120,.55)');o.addColorStop(1,'rgba(255,190,90,0)');G.fillStyle=o;G.fillRect(X-112,Y-112,224,224);G.restore();
+    G.drawImage(JUL,X-88,Y-80);
+    const sx=X+34,sy=Y-52;G.save();G.translate(sx,sy);G.rotate(t/3000);for(let i=0;i<12;i++){G.rotate(Math.PI/6);G.fillStyle=i%2?'rgba(255,226,120,.75)':'rgba(255,196,70,.6)';const l=(i%2?22:28)+Math.sin(t/300+i)*2;G.beginPath();G.moveTo(-2.4,-11);G.lineTo(0,-l);G.lineTo(2.4,-11);G.fill();}G.restore();
+    oval('#ffd93d',sx,sy,10,10,'#c8741e');px('#fff6c8',sx-6,sy-6,4,3);px('#7a3a10',sx-4,sy-1,2,3);px('#7a3a10',sx+3,sy-1,2,3);px('#7a3a10',sx-4,sy+2,1,2);px('#7a3a10',sx+4,sy+2,1,2);px('#7a3a10',sx-3,sy+4,7,1);
+    for(let i=0;i<5;i++)if(Math.sin(t/260+i*2)>.2)px('#ffffff',X+8+hash(i,3)*50,Y+6+hash(i,5)*26,3,1);
+    const dx=Math.sin(t/1600)*9;px('#1b1220',X+40+dx,Y+20,9,5);px('#ffd93d',X+41+dx,Y+21,7,3);px('#1b1220',X+46+dx,Y+16,5,5);px('#ffd93d',X+47+dx,Y+17,3,3);px('#ff8a3d',X+50+dx,Y+18,2,1);};
   A.x_magic=function(t,X,Y,c){for(let i=0;i<9;i++){const a=t/900+i*.7,r=20+Math.sin(t/500+i)*6;px(i%2?(c||'#a9f0ff'):'#ffffff',X+Math.cos(a)*r,Y+Math.sin(a)*r*.45,2,2);}};
   /* ---- World 4 ---- */
   P.x_shop=function(X,Y,c,n){shadow(X+20,Y+2,24,3);box('#7a4a5a',X,Y-34,40,34);px('#96606f',X,Y-34,40,3);px('#ffffff',X-2,Y-38,44,4);for(let i=0;i<8;i++)px(i%2?'#ffffff':c,X+i*5,Y-20,5,5);box('#ffe9a8',X+4,Y-14,13,10);box('#ffe9a8',X+23,Y-14,13,10);px('#5a3024',X+17,Y-13,6,13);box('#ffd98a',X+6,Y-31,7,7);box('#ffd98a',X+27,Y-31,7,7);if(n)txt(n,X+20-K.textW(n,6)/2,Y-29,'#ffffff',6,1);};
@@ -159,7 +183,8 @@
   K.X.push(Object.assign({},base,{n:4,tag:'CHRISTMAS 4',hud:'THE STOLEN MIDNIGHT',name:'The Case of the Stolen Midnight',size:[1000,560],end:'ALL FOUR CASES SOLVED! HAPPY NEW YEAR!',shut:'ONE MORE CASE TO SOLVE, DETECTIVE',night:'#7082d2',
     rivers:[{pts:[[-20,130],[140,150],[300,120],[470,140],[640,100],[760,30],[800,-20]],w:18}],
     zones:[{k:'x_town',f:(X,Y)=>Y>190+Math.sin(X/60)*16&&Y<480+Math.sin(X/45)*14&&X<800},{k:'x_town',e:[892,190,100,70]}],
-    stops:[{at:[128,412],name:'1  ELEVEN FIFTY-NINE',st:'open'},{at:[290,288],name:'2  THE CLOCK SHOP',st:'lock',via:[[210,424],[244,330]]},{at:[276,418],name:'BONUS  THE MIDNIGHT ROCKET',st:'secret',via:[[272,350]]},{at:[466,424],name:'3  THE NIGHT SHIFT',st:'lock',via:[[322,456],[400,450]]},{at:[620,276],name:'4  THE MUSEUM AT NIGHT',st:'lock',via:[[546,440],[572,320]]},{at:[790,404],name:'5  THE BIG CLOCK TOWER',st:'lock',via:[[690,290],[716,390]]},{at:[900,208],name:'6  MIDNIGHT',st:'boss',via:[[856,380],[850,270]]}],
+    stops:[{at:[128,412],name:'1  ELEVEN FIFTY-NINE',st:'open'},{at:[290,288],name:'2  THE CLOCK SHOP',st:'lock',via:[[210,424],[244,330]]},{at:[276,418],name:'BONUS  THE MIDNIGHT ROCKET',st:'secret',via:[[272,350]]},{at:[466,424],name:'3  THE NIGHT SHIFT',st:'lock',via:[[322,456],[400,450]]},{at:[620,276],name:'4  THE MUSEUM AT NIGHT',st:'lock',via:[[546,440],[572,320]]},{at:[790,404],name:'5  THE BIG CLOCK TOWER',st:'lock',via:[[690,290],[716,390]]},{at:[900,208],name:'6  MIDNIGHT',st:'boss',via:[[856,380],[850,270]]},{at:[934,338],name:"OOPS!  IT'S JULY",st:'secret',hide:true,sun:true,via:[[966,262]]}],
+    day:[['x_july',932,342]],
     entryPath:{from:[0,430],via:[[60,430]],ride:'truck'},
     props:[['x_shop',40,390,'#c2323e','TEA'],['x_shop',92,384,'#2f7a4a','TOYS'],['x_shop',146,390,'#3a5ab0','SOUP'],['x_shop',30,300,'#9b5de5'],['x_shop',84,290,'#c2323e'],['x_shop',146,300,'#2f7a4a'],['x_clockshop',264,268],['x_shop',338,260,'#c2323e','PIE'],['x_site',432,398],['x_museum',620,254],['x_bigclock',790,384],['x_shadhouse',856,186],['x_tree',972,190,.6],
       ['tower',400,250,18,74,'#4a5a8a','#ffd98a'],['tower',424,250,20,96,'#3f4c7c','#ffe9a8'],['tower',452,250,18,64,'#5a6a9a','#ffd98a'],['tower',500,250,22,86,'#46558a','#ffe9a8'],['tower',528,250,18,58,'#5a6a9a','#ffd98a'],['tower',690,460,20,60,'#46558a','#ffe9a8'],['tower',640,470,20,80,'#3f4c7c','#ffd98a'],['tower',600,466,18,54,'#5a6a9a','#ffe9a8'],

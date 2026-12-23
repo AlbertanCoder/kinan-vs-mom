@@ -194,5 +194,6 @@ self.KINAN_LEVEL_FILES = [
   'xmas/l25.js',
   'xmas/l26.js',
   'xmas/l27.js',
-  'xmas/l28.js'
+  'xmas/l28.js',
+  'xmas/l29.js'
 ];
