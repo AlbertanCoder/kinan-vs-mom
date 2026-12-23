@@ -447,7 +447,7 @@ cast(a, x + 5, 'couch'); clue(a, x + 11, "A tag on the beeper: 'PROPERTY OF S. C
 a.say(x + 12, 'KINAN', 'S. C. ...Santa Claws? The Raccoon King?')
 a.say(x + 13, 'CHENOA', 'Think BIGGER, little bro. Who else wears a red hat and works ONE night a year?')
 a.say(x + 14, 'KINAN', 'Oh. OH! We have to give this BACK!', hold=True)
-t2.calm(L); L.write(OUT + 'l07.js', HD)
+crowd(L, 4.5); t2.calm(L); L.write(OUT + 'l07.js', HD)
 
 # ---- 8 THE BACKYARD RINK ----
 L = lv(RINK, 8, 'THE BACKYARD RINK', 407, 'jingle', 0.28, 'snow')
@@ -581,7 +581,7 @@ a.say(x + 38, 'MOM', 'Honey. Not in front of the big man.')
 a.say(x + 50, 'KINAN', 'Here is your beeper, sir. Please do not lose it. AGAIN.', hold=True)
 a.say(x + 58, 'SHAD', 'You found a lost SLEIGH, bud. Nobody else in the world can say that. Come on. There is one more box under the tree.', hold=True)
 a.goal = {'col': x + 64, 'row': GROUND - 1}
-t2.calm(L); L.write(OUT + 'l12.js', HD)
+crowd(L, 5.3); t2.calm(L); L.write(OUT + 'l12.js', HD)
 
 # ============ CHRISTMAS WORLD 3: THE CASE OF THE FROZEN FESTIVAL ============
 # The big winter festival freezes solid. The trail: a tiny shoe with a bell (the naughty elves), a pay slip in marshmallows (the
