@@ -373,7 +373,7 @@ function pageInstall() {
         m.cplB = B; m.cpl = [];
         for (let r = Math.round(B.summitY / T); r < 12; r++) { let run = null; for (let c = Math.floor(B.x0 / T); c <= Math.floor(B.x1 / T); c++) { const t = L.g[(r + up) * L.w + c], k = t === 7 ? 1 : t === 6 ? 2 : 0; if (run && run.k !== k) { m.cpl.push(run); run = null; } if (k && !run) run = { k, y: r * T, x0: c * T, x1: 0 }; if (run) run.x1 = (c + 1) * T; } if (run) m.cpl.push(run); }
       }
-      const pads = L.tw.movers.filter((q) => q.kind === 'pad' && !q.off && q.look !== 'arrow').map((q) => ({ y: q.y + q.dy * 14, x0: q.x + q.dx * 22, x1: q.x + q.w + q.dx * 22, pad: q }));
+      const pads = L.tw.movers.filter((q) => q.kind === 'pad' && !q.ride && !q.off && q.look !== 'arrow').map((q) => ({ y: q.y + q.dy * 14, x0: q.x + q.dx * 22, x1: q.x + q.w + q.dx * 22, pad: q }));
       const gap = (q) => Math.max(q.x0 + 8 - cx, cx - q.x1 + 8, 0);
       if (P.onGround) {
         const wt = B.look === 'wheel' ? B.C.w && !B.C.w[0].v ? B.C.tiers[1].y : B.C.w && !B.C.w[1].fixed && B.C.at >= 2 && !(B.C.w[1].v && Math.abs(feet - B.C.tiers[3].y) < 24) ? B.C.tiers[3].y : null : null;   /* the frozen wheel: never past a motor that still has to be cracked */

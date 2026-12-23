@@ -18034,7 +18034,7 @@ function xSkinTile(th, t, tx, ty, x, y) {
     if (u) { F('#efe6cc', 0, 0, T, 4); F('#ffffff', 0, 0, T, 1); F('#c9a240', 0, 4, T, 2); F('#7a5a1a', 0, 6, T, 1); }
     if (thin && !l && !r && h % 3 === 0) { F('#efe6cc', 6, 8, 4, 3); F('#4c4a46', 7, 9, 1, 1); }   /* (a tiny skull in the frieze) */
   } else if (K === 'steel' && thin) {   /* one row high: a girder */
-    F('#7a3f10', 0, 0, T, T); F('#e8923a', 0, 2, T, 3); F('#e8923a', 0, T - 4, T, 3); F('#ffc987', 0, 2, T, 1); ctx.strokeStyle = '#c9742a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 1, y + 11); ctx.lineTo(x + 8, y + 5); ctx.lineTo(x + 15, y + 11); ctx.stroke(); F('#5a2c0a', 7, 12, 2, 2); F('#f0f4fa', 0, 0, T, 2); if (h % 3 === 0) F('#f0f4fa', 4, 2, 4, 1); if (l) F('#5a2c0a', 0, 2, 1, 14); if (r) F('#5a2c0a', T - 1, 2, 1, 14);
+    F('#7a3f10', 0, 0, T, T); F('#e8923a', 0, 2, T, 3); F('#e8923a', 0, T - 4, T, 3); F('#ffc987', 0, 2, T, 1); for (let q = 0; q < 8; q++) { F('#c9742a', q, 10 - Math.round(q * 0.75), 1, 2); F('#c9742a', 15 - q, 10 - Math.round(q * 0.75), 1, 2); } F('#5a2c0a', 7, 12, 2, 2); F('#f0f4fa', 0, 0, T, 2); if (h % 3 === 0) F('#f0f4fa', 4, 2, 4, 1); if (l) F('#5a2c0a', 0, 2, 1, 14); if (r) F('#5a2c0a', T - 1, 2, 1, 14);
   } else if (K === 'steel') {
     F('#5e6069', 0, 0, T, T); F('rgba(255,255,255,.06)', 0, 0, T, 7); F('rgba(0,0,0,.18)', 0, T - 1, T, 1); if (tx % 3 === 0) F('rgba(0,0,0,.20)', 0, 0, 1, T); F('rgba(0,0,0,.22)', 4, 10, 2, 2); F('rgba(255,255,255,.10)', 3 + h % 9, 4 + h % 7, 1, 1); if (l) F('#a0522d', 0, 5, 2, 2); if (r) F('rgba(0,0,0,.22)', T - 1, 0, 1, T);
     if (u) { F('#f0f4fa', 0, 0, T, 5); F('#ffffff', 0, 0, T, 1); F('#c2cad8', 0, 5, T, 1); if ((tx + ty) % 2) F('#f6c445', 0, 7, T, 2); else F('#2a2a30', 0, 7, T, 2); }
