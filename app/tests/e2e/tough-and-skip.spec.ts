@@ -104,6 +104,7 @@ test('a summit boss gets slower and sleepier from the third lost try, three step
       out[t] = [];
       for (let k = 0; k < 7; k++) {
         for (let n = 0; b.state !== 'crab' && n < 200; n++) { b.state = 'rise'; P.hp = 5; P.x = b.x0 + 30; P.y = b.summitY - (P.h as number) - 1; P.vy = 0; q.step(3, {}); }
+        q.storyStop(); q.step(12, {}); q.step(2, { left: false, right: true }); q.step(1, { left: false, right: false });   /* (after a lost try the game waits, safe, until he moves again) */
         const had = b.losses || 0;
         for (let n = 0; (b.losses || 0) === had && n < 400; n++) {   /* his last heart, and one of the squirrel's own snowballs right on him */
           if (!P.dead) { P.inv = 0; P.hp = 1; b.bubbles.push({ x: (P.x as number) + 5, y: (P.y as number) + 8, vx: 0, vy: 0, t: 0 }); }
