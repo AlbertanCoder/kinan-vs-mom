@@ -86,3 +86,19 @@ def puffs(a, prize='heart'):   # three of them, each higher than the last: puff,
 def plug(a):   # two chimneys on one pipe, and a wall too high for either: stuff a present in the first, and the second one puffs for two. The golden cane is at the very top of that puff
     x = a.c; a.g(x, x + 27); level(a, x, x + 27); toy(a, 'chim', x + 7, 9, w=2, h=2, up=4, id='a', gift=-3); a.sol(x + 7, 10, x + 8, 11); chim(a, x + 13, 10, up=5, ph=.5, plug='a', big=17)
     a.sol(x + 15, 0, x + 21, 11); a.sol(x + 22, 5, x + 24, 11); gold(a, x + 14, -8); a.cand([[x + 13, 4], [x + 14, 2], [x + 13, 0], [x + 14, -2], [x + 17, -1], [x + 19, -1], [x + 23, 4], [x + 26, 9]]); a.c += 28
+
+# ---- 4 the wrapper
+def on_belt(a, c0, c1, spd): a.extra.setdefault('belts', []).append([c0, c1, 12, spd])
+def wrapped(a):   # the wrapping machine: in goes Kinan, out comes a present. A belt carries him past the gang, through the door for presents only, to the big scissors
+    x = a.c; a.g(x, x + 33); level(a, x, x + 33); toy(a, 'wrap', x + 5); on_belt(a, x + 11, x + 21, .8); toy(a, 'pdoor', x + 23, h=8); toy(a, 'snip', x + 28)
+    for k in (13, 16, 19): a.foe(x + k)
+    a.cand([[x + k, 10] for k in (12, 14, 16, 18, 20)] + [[x + 25, 10], [x + 26, 10], [x + 31, 10]]); a.c += 34
+def claws(a, w=16):   # a claw that only picks up presents, over a pit nobody can jump
+    x = a.c; g = x + 16; a.g(x, g - 1); level(a, x, g + w + 9); toy(a, 'wrap', x + 3); toy(a, 'claw', g - 3, to=w + 4, up=8); a.hazards.append([g, 13, g + w - 1, 14]); a.g(g + w, g + w + 9); toy(a, 'snip', g + w + 6)
+    a.foe(x + 11); a.foe(g + w + 4); a.cand([[g + 1 + 2 * k, 6 + k % 2] for k in range(w // 2)]); a.c = g + w + 10
+def surprise(a):   # a present in the middle of a whole gang: KICK! And who goes back to the tube finds where the lost presents went: the golden cane
+    x = a.c; a.g(x, x + 37); level(a, x, x + 37); toy(a, 'tube', x + 3, up=11, dx=3, legs=[4, 9], cells=[[k, -11] for k in range(2, 10)])
+    for k in range(6, 13): a.tile('shelf', x + k, 1)
+    gold(a, x + 11, 0); a.cand([[x + 8, 0], [x + 9, 0], [x + 10, 0], [x + 17, 10], [x + 19, 10], [x + 33, 10], [x + 35, 10]]); toy(a, 'wrap', x + 9)
+    for k in (18, 21, 24, 26, 28): a.foe(x + k)
+    toy(a, 'snip', x + 32); a.c += 38

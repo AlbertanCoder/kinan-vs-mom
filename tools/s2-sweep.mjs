@@ -311,6 +311,13 @@ function pageInstall() {
         if (on && h > 4) still();
         else if (P.onGround && h > 4 && cx > t.x && feet > t.y + 2 && cx - t.x < 6 * T && t.y - feet > -5 * T) { q.dir = -1; q.jump = cx - t.x < t.w / 2 + 22; q.holdN = 20; }   /* beside it, in front of a wall too high: back up on it */
       }
+      if (L.t1.box && q.fire && !L.t1.box.by) { let n = 0; for (const f of m.foesNow || []) if (f.alive && Math.abs(f.x - cx) < 70 && Math.abs(f.y - P.y) < 40) n++; q.fire = false; if (n > 2 && L.s2.toy1.every((p) => (p.k !== 'pdoor' && p.k !== 'claw') || Math.abs(p.c * T - cx) > 26 * T)) q.fire = true; }
+      if ((t.k === 'claw' || t.k === 'pdoor') && Math.abs(t.c * T - cx) < 26 * T) {
+        const M = L.s2.toy1.filter((p) => p.k === 'wrap' && p.c < t.c).pop(), end = (t.c + 1) * T + 6;
+        if (!L.t1.box && !t.free && M && cx > M.x + 12 && cx < end && !t.has) { q.dir = -1; q.jump = q.jump && cx - M.x > 60; }   /* not wrapped up: back to the machine */
+        else if (t.k === 'claw' && L.t1.box && P.onGround && Math.abs(cx - t.x0) < 30) { q.dir = Math.abs(cx - t.x0) < 12 ? 0 : Math.sign(t.x0 - cx); q.jump = false; }
+        else if (t.k === 'claw' && t.has) q.jump = false;
+      }
       if (t.k === 'fort' && t.left && P.onGround && L.t1.bricks.has((Math.floor((feet - 1) / T) + (L.up | 0)) * L.w + Math.floor((q.dir > 0 ? P.x + P.w + 3 : P.x - 3) / T))) { q.fire = true; q.jump = false; }   /* no ball at hand: kick a brick out */
     }
   }
