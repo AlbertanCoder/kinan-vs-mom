@@ -651,6 +651,9 @@ function disc(c){if(DISC[c])return DISC[c];const d=document.createElement('canva
 function dusk(w,ox,oy,t){if(!w.night)return;const X0=Math.round(camX)-ox,Y0=Math.round(camY)-oy,a=Math.max(0,X0),b=Math.max(0,Y0),c=Math.min(w.WW,X0+VW),d=Math.min(w.WH,Y0+VH);
   if(c<=a||d<=b)return;G.save();G.globalCompositeOperation='multiply';G.fillStyle=w.night;G.fillRect(a,b,c-a,d-b);G.restore();G.save();G.globalCompositeOperation='lighter';
   (w.glow||[]).forEach(([X,Y,r,k],i)=>{if(X+r<X0||X-r>X0+VW||Y+r<Y0||Y-r>Y0+VH)return;const q=r*(1+Math.sin(t/420+i*1.7)*.06);G.drawImage(disc(k||'255,205,120'),X-q,Y-q,q*2,q*2);});G.restore();}
+/* the evening picture at the map's own size (see draw) */
+let LOW=null;
+function lowPic(){if(!LOW)LOW=document.createElement('canvas').getContext('2d',{alpha:false});const c=LOW.canvas;if(c.width!==VW||c.height!==VH){c.width=VW;c.height=VH;}LOW.setTransform(1,0,0,1,0,0);LOW.imageSmoothingEnabled=false;return LOW;}
 function castOf(w,t){if(w.cast&&opts.cast)opts.cast(G,w,t);}
 
 /* vehicles Kinan rides on long trips between worlds */
@@ -716,7 +719,7 @@ function fx(t,atX){const w=cur();let kind=w.fx;
   if(w.weather){const px0=atX!=null?atX:pos()[0];const z=w.weather.find(z=>px0>=z[0]&&px0<z[1]);kind=z?z[2]:null;}
   if(kind==='rain')rainFx(t,false);
   if(kind==='storm')rainFx(t,true);
-  if(kind==='snow'){x.fillStyle='rgba(230,240,255,.08)';x.fillRect(0,0,VW,VH);for(let i=0;i<100;i++){const X=(hash(i,5)*VW+Math.sin(t/900+i)*8+t*0.008)%VW,Y=(hash(i,6)*VH+t*0.04)%VH;x.fillStyle='rgba(255,255,255,.92)';x.fillRect(Math.round(X),Math.round(Y),2,2);}}
+  if(kind==='snow'){if(!w.night||w.weather||w.travel){x.fillStyle='rgba(230,240,255,.08)';x.fillRect(0,0,VW,VH);}for(let i=0;i<100;i++){const X=(hash(i,5)*VW+Math.sin(t/900+i)*8+t*0.008)%VW,Y=(hash(i,6)*VH+t*0.04)%VH;x.fillStyle='rgba(255,255,255,.92)';x.fillRect(Math.round(X),Math.round(Y),2,2);}}
   if(kind==='fog'){x.fillStyle='rgba(220,226,235,.3)';x.fillRect(0,0,VW,VH);}
   if(kind==='glitch')glitchFx(t,false,w.n===11?glitchLevel():0.15);}
 
@@ -738,13 +741,21 @@ function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();
   if(cross){const n=along(cross.pts,Math.min(cross.len,cross.d+4));if(Math.abs(n[0]-p[0])>0.2)face=n[0]>p[0]?1:-1;}
   const tx=cross?p[0]-VW/2:Math.max(0,Math.min(w.WW-VW,p[0]-VW/2)),ty=cross?p[1]-VH*0.55:Math.max(0,Math.min(w.WH-VH,p[1]-VH*0.55));camX+=(tx-camX)*0.08;camY+=(ty-camY)*0.08;
   const cx=Math.round(camX),cy=Math.round(camY);
-  x.fillStyle=WATER[w.water].a;x.fillRect(0,0,VW,VH);x.drawImage(w.base,-cx,-cy);
-  if(cross){const o=W[cross.other];x.drawImage(o.base,cross.off[0]-cx,cross.off[1]-cy);}
-  x.save();x.translate(-cx,-cy);G=x;
+  /* an evening map (2026-12-23): the ground, what moves on it, the evening tint, the lamps and the mist are all made of map pixels, so
+     they are put together at the map's own size and blown up once. On the 3x picture the tint alone was half of the whole frame, and
+     the Christmas maps were the slowest screens in the game. Stops, people and words still go on the sharp 3x picture */
+  const ev=!!w.night&&!w.travel,D=ev?lowPic():x;
+  D.fillStyle=WATER[w.water].a;D.fillRect(0,0,VW,VH);D.drawImage(w.base,-cx,-cy);
+  if(cross){const o=W[cross.other];D.drawImage(o.base,cross.off[0]-cx,cross.off[1]-cy);}
+  x.save();x.translate(-cx,-cy);D.save();if(ev)D.translate(-cx,-cy);G=D;
   const wat=WATER[w.water];for(let i=0;i<150;i++){const X=Math.round((hash(i,1)*w.WW+t*0.012*(i%3+1))%w.WW),Y=Math.round(hash(i,2)*w.WH);if(!w.M(X,Y)&&!w.M(X,Y-CLIFF)&&!w.M(X,Y-5)&&!onBridge(w,X,Y)&&Math.sin(t/300+i)>0)px(wat.sh,X,Y,w.water==='space'||w.water==='void'?1:3,1);}
   for(const a of (w.anim||[]))A[a[0]](t,...a.slice(1));
-  dusk(w,0,0,t);w.stops.forEach(s=>node(s,t));drawCelebrate(w,t,dt);castOf(w,t);drawWorldText(w);drawGate(w,t,!walk&&!cross);
-  if(cross){const o=W[cross.other];x.save();x.translate(cross.off[0],cross.off[1]);for(const a of (o.anim||[]))A[a[0]](t,...a.slice(1));dusk(o,cross.off[0],cross.off[1],t);castOf(o,t);o.stops.forEach(s=>node(s,t));drawWorldText(o);x.restore();}
+  dusk(w,0,0,t);
+  if(ev){if(cross){const o=W[cross.other];D.save();D.translate(cross.off[0],cross.off[1]);for(const a of (o.anim||[]))A[a[0]](t,...a.slice(1));dusk(o,cross.off[0],cross.off[1],t);D.restore();}
+    if(w.fx==='snow'&&!w.weather){D.fillStyle='rgba(230,240,255,.08)';D.fillRect(cx,cy,VW,VH);}}
+  D.restore();G=x;if(ev)x.drawImage(D.canvas,cx,cy);
+  w.stops.forEach(s=>node(s,t));drawCelebrate(w,t,dt);castOf(w,t);drawWorldText(w);drawGate(w,t,!walk&&!cross);
+  if(cross){const o=W[cross.other];x.save();x.translate(cross.off[0],cross.off[1]);if(!ev){for(const a of (o.anim||[]))A[a[0]](t,...a.slice(1));dusk(o,cross.off[0],cross.off[1],t);}castOf(o,t);o.stops.forEach(s=>node(s,t));drawWorldText(o);x.restore();}
   if(w.travel&&!cross){drawRide(w.ride||'bus',p[0],p[1],face,t);drawOvers(w,p);x.restore();G=x;fx(t);hud();plaque(w.hud);overlays(dt);return;}
   if(cross&&cross.ride){drawRide(cross.ride,p[0],p[1],face,t);x.restore();G=x;fx(t);hud();plaque(crossLabel(W[cross.other],cross.dir));overlays(dt);return;}
   const moving=!!walk||!!cross,step=moving?Math.floor(t/130)%2:0,bob=moving&&step?-1:0;const S=1.25;
