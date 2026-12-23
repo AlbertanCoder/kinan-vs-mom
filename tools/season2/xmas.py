@@ -8,7 +8,7 @@ asleep in it (the hints: 3 he is covered in wrapping paper, 6 the present is war
 World 2 (7-12) THE LOST SLEIGH: a beeper, then hoofprints, then a MOOSE pulling it. World 3 (13-18) THE FROZEN FESTIVAL:
 naughty elves, the Humbug, the Blizzard Wizard. World 4 (19-24) THE STOLEN MIDNIGHT:
 everybody stopped a clock, so that the holiday would not end.
-25 and up are the bonus climbs, one to a world: 25 the tallest tree, 26 the snoring hill (climb() below).
+25 and up are the bonus climbs, one to a world: 25 the tallest tree, 26 the snoring hill, 27 the frozen wheel (climb() below).
 After a change: node tools/levels-manifest.mjs"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +26,7 @@ HOME = world(['sock', 'roomba', 'jumpgift'], ['bauble', 'plane'])
 # the challenge builds up, level by level and world by world (the owner, 2026-12-23: "progressive, getting harder"): L.tier is how
 # wide the gaps are (0.45: 4 tiles, 0.8: 5; he clears 6; 15 is all ice, so its gaps stay 3) and how busy the runs (0.55: one monster more, 0.75: fliers too)
 RAMP = {1: .10, 2: .16, 3: .22, 4: .28, 5: .34, 6: .40,   7: .36, 8: .42, 9: .46, 10: .50, 11: .53, 12: .56,
-        13: .50, 14: .55, 15: .44, 16: .62, 17: .66, 18: .70,   19: .62, 20: .68, 21: .74, 22: .78, 23: .82, 24: .76,   25: .30, 26: .44}   # 25 and up: the bonus climbs
+        13: .50, 14: .55, 15: .44, 16: .62, 17: .66, 18: .70,   19: .62, 20: .68, 21: .74, 22: .78, 23: .82, 24: .76,   25: .30, 26: .44, 27: .57}   # 25 and up: the bonus climbs
 CLIMB = {4: .6, 11: .68, 17: .76, 23: .84}   # how fast what rises comes up behind him
 def lv(W, n, name, theme, song, tier, hazard):
     W = dict(W, n=25 + (n - 1) // 6)   # (each Christmas world has its own number, so no two levels claim one slot)
@@ -822,4 +822,39 @@ a.cand([[c + 9, -31], [c + 9, -33], [c + 3, -37], [c + 5, -37], [c + 7, -37], [c
 a.tile('gift', c - 10, -4, 'heart'); a.tile('gift', c - 4, -31, 'heart')
 a.golden = {'col': c - 11, 'row': -1}; a.secrets.append({'kind': 'hidden', 'col': c - 11, 'row': -1, 'prize': 'GOLDEN CANDLE'})
 L.write(OUT + 'l26.js', HD)
+
+# ==== 27 THE FROZEN WHEEL (World 3's bonus climb, after the elves): the festival's giant double wheel, and one very fluffy yak ====
+L = lv(MIDWAY, 27, 'THE FROZEN WHEEL', 417, 'jingle', 0.57, 'cocoa'); L.up = 57
+a = L.act('THE QUIET END OF THE FAIR')
+a.say(2, 'KINAN', 'That is the BIGGEST wheel I have ever seen. Why is nobody on it?')
+a.run(14, foes=2); cast(a, 10, 'elf', bark='BRRR!'); a.gap(4); a.run(12, foes=3)
+a.say(a.c - 2, 'A NAUGHTY ELF', 'The blizzard froze it solid! We were going to fix it. Then there was a snowball. We got distracted.')
+icewall(a); a.gap(3); a.run(12, fly=True); cast(a, a.c - 5, 'chenoa', bark='YOU GO FIRST!')
+a.say(a.c - 3, 'CHENOA', 'I will hold your mitts. You go first. That is what little brothers are FOR.')
+a.gap(4); a.run(12, foes=3); a.highblock(); a.stairs(); a.run(8)
+a = L.act('TICKETS, PLEASE')
+a.say(3, 'MOM', 'One ride. ONE. And you sit properly, mister. I have seen how you sit on a couch.')
+a.run(14, foes=2); cast(a, 11, 'mom', bark='SIT PROPERLY!'); a.gap(4); a.run(10, foes=2); sky(a); a.boards(); a.run(12, hidden=True)
+a.say(a.c, 'GRANDPA', '(on the phone) I got stuck at the top of one of those once. Best nap of my life.')
+a.gap(4); a.run(12, fly=True); a.shelves(visible='heart'); a.gap(3); a.run(12, foes=3); cast(a, a.c - 5, 'dad', bark='WHEEL-Y SORE!', gift='heart')
+a.say(a.c - 3, 'DAD', "I'd go up with you, bud, but I have a WHEEL-y bad back.")
+a.run(8)
+a = L.act('UP THE FROZEN WHEEL')
+a.say(3, 'KINAN', 'It is frozen solid. Okay. Up the cabins, to the motor in the middle.')
+a.run(14, foes=0); cast(a, 10, 'clue', clue='A ticket stub, chewed at one corner. It says: GOOD FOR ONE MORE TURN.')
+c = climb(a, 'wheel', None, [[8, [[-5, 6]]], [-5, [[-3, 4]]], [-17, [[-12, 13]]], [-30, [[-3, 4]]]], -42, 8,
+    ['SHAD', '(on the phone) See the motor box in the middle, bud? Three good KICKS. That is how we fix everything at work.'],
+    [[1, 'KINAN', 'One frozen motor. Three good kicks, coming right UP!'],
+     [2, 'MOM', '(on the phone) sweetie, why can I see you from the PARKING LOT?'],
+     [3, 'ANNIE', '(on the phone) This motor froze too! Same trick, Kinan: three good kicks!']],
+    [['KINAN', 'She was never mad at anybody. She just wanted one more turn!', 3.4],
+     ['A NAUGHTY ELF', 'The lights! The lights are ON! Everybody, get ON!', 3.4],
+     ['DAD', '(on the phone) See, bud? What goes around comes a-ROUND!', 3.4],
+     ['MOM', '(on the phone) fine. One turn. ...Okay, TWO.', 3]])
+a.cand([[c - 3, 7], [c - 1, 7], [c + 2, 7], [c + 4, 7], [c - 4, 3], [c + 5, 3], [c - 10, -2], [c + 11, -2], [c - 4, -6], [c + 5, -6]])
+a.cand([[c + 11, -6], [c + 11, -8], [c + 10, -11], [c + 7, -14], [c - 9, -18], [c - 5, -18], [c + 6, -18], [c + 10, -18]])
+a.cand([[c - 5, -22], [c - 9, -25], [c - 10, -28], [c - 4, -31], [c + 5, -31], [c - 10, -32], [c - 9, -36], [c - 6, -39]])
+a.tile('gift', c - 12, -12, 'heart'); a.tile('gift', c + 12, -24, 'heart')
+a.golden = {'col': c + 11, 'row': -34}; a.secrets.append({'kind': 'hidden', 'col': c + 11, 'row': -34, 'prize': 'GOLDEN CANDLE'})
+L.write(OUT + 'l27.js', HD)
 print('xmas written')

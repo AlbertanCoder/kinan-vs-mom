@@ -248,10 +248,11 @@ function pageInstall() {
         const can = m.cpl.filter((q) => q.k === 1).concat(pads).filter((q) => q.pad !== P.rideM && q.y < feet - 8 && feet - q.y <= reach);
         let best = null; for (const q of can) if (!best || (gap(q) < 84) > (gap(best) < 84) || ((gap(q) < 84) === (gap(best) < 84) && (q.y < best.y - 4 || (Math.abs(q.y - best.y) <= 4 && gap(q) < gap(best))))) best = q;
         if (B.look === 'giant' && B.C.at === 4 && !P.rideM) { best = null; tx = B.C.cx + 60; still = Math.abs(tx - cx) < 8; }   /* on his nose: wait for the sneeze */
+        if (B.look === 'wheel' && B.C.w && (B.C.at === 1 || B.C.at === 3) && !P.rideM && !B.C.w[B.C.at === 3 ? 1 : 0].v) { best = null; tx = B.C.cx; if (Math.abs(cx - tx) < 16 && m.f - (m.lastPress || 0) > 30) { wantJump = true; holdN = 12; } still = !wantJump && Math.abs(cx - tx) < 10; }   /* a frozen motor: land on it */
         m.ctgt = best;
         if (best) { tx = Math.max(best.x0 + 12, Math.min(best.x1 - 12, cx)); if (P.rideM && gap(best) > 84) tx = P.rideM.x + P.rideM.w / 2; else if (gap(best) < 60) { wantJump = true; holdN = 26; } else if (P.rideM) { tx = P.rideM.x + P.rideM.w / 2; } }
         else if (P.rideM) tx = P.rideM.x + P.rideM.w / 2;
-        else { const sp = m.cpl.filter((q) => q.k === 2 && Math.abs(q.y - feet) < 4).sort((a, b) => gap(a) - gap(b))[0]; if (sp) tx = (sp.x0 + sp.x1) / 2; else if (!(B.look === 'giant' && B.C.at === 4)) still = true; }
+        else { const sp = m.cpl.filter((q) => q.k === 2 && Math.abs(q.y - feet) < 4).sort((a, b) => gap(a) - gap(b))[0]; if (sp) tx = (sp.x0 + sp.x1) / 2; else if (!(B.look === 'giant' && B.C.at === 4) && !(B.look === 'wheel' && wantJump) && Math.abs(tx - cx) < 8) still = true; }
       } else {
         if (P.vy < -9.6 && !m.cflung) { m.cflung = true; const hi = m.cpl.filter((q) => q.k === 1 && q.y < feet - 40 && feet - q.y < 190).sort((a, b) => a.y - b.y)[0]; m.ctgt = hi || m.ctgt; }
         const q = m.ctgt; if (q) { const p = q.pad ? { x0: q.pad.x, x1: q.pad.x + q.pad.w, y: q.pad.y } : q; tx = Math.max(p.x0 + 10, Math.min(p.x1 - 10, cx)); if (P.airJumps > 0 && P.vy > -0.6 && feet > p.y - 14 && feet - p.y < 60 && m.f - (m.lastPress || 0) > 10) press(m, input, 22); } else still = true;
@@ -270,6 +271,11 @@ function pageInstall() {
           const spots = [0, 30, -30, 60, -60, 92, -92, 124, -124].map((d) => cx + d).filter((x) => x > wl && x < wr && f.eggs.every((e) => Math.abs(e.x - x) > 17));
           tx = f.eggs.length ? (spots[0] == null ? cx : spots[0]) : Math.max(wl + 20, Math.min(wr - 20, ax + (cx < ax ? -80 : 80))); if (Math.abs(tx - cx) < 5) still = true;
         }
+      }
+      if (B.look === 'wheel') {   /* stand on the cracked ice (or in the middle of a panel); when she leaps, off it */
+        const pk = f.pan.findIndex((q) => q === 1), k = pk >= 0 ? pk : Math.max(0, Math.min(5, Math.floor((cx - B.x0) / 72))), mid = B.x0 + k * 72 + 36;
+        if (f.st === 'air') { const d = cx < f.aim ? -1 : 1, t2 = f.aim + d * 56; tx = t2 < wl || t2 > wr ? f.aim - d * 56 : t2; }
+        else { tx = Math.max(wl + 8, Math.min(wr - 8, mid)); if (Math.abs(tx - cx) < 6) still = true; }
       }
       for (const wv of B.waves) if (Math.abs(wv.x - cx) < 32 && (cx - wv.x) * wv.vx > 0 && P.onGround && !P.rideM) { wantJump = true; holdN = 16; }
     } else if (mode === 'shaft') {
