@@ -73,12 +73,12 @@ test('THE HOT ENGINE: a jump into the red ball drops snow; under it the engine c
     /* behind the buffers, engine and wagon going by, left and right */
     const hp = hero().hp; for (const x of [(A.gateL + 1) * 16 + 4, A.gateR * 16 - 14]) { const P = hero(); P.x = x; P.y = A.floorY - P.h; P.inv = 0; k.step(1300, w.OFF); }
     out.safe = [hp - hero().hp, A.xf.runs > 6, !!A.xf.wag].join(' ');
-    /* lost in the middle: everything back where it was */
+    /* lost in the middle: every ball back on its cord, and the points he had stay (one cool-down done: round two, with the wagon) */
     const t0 = A.tries; for (let n = 0; n < 2500 && A.tries === t0; n++) { const P = hero(); if (A.state === 'fight' && !P.dead) { P.inv = 0; P.hp = 1; P.y = 300; } k.step(1, { ...w.OFF, right: A.state === 'wait' && !P.dead }); }
-    out.again = [A.tries - t0, A.boss.phase, A.boss.hp, A.xf.hot, A.xf.wag, A.xf.cords.map((q) => q.st).join()].join(' ');
+    out.again = [A.tries - t0, A.boss.phase, A.boss.hp, A.xf.hot, !!A.xf.wag, A.xf.cords.map((q) => q.st).join()].join(' ');
     return out;
   });
-  expect(r).toEqual({ heap: '1 1 3 true true fill', cool: '1 2 2 2 hurt', safe: '0 true true', again: '1 1 3 3  ready,ready,ready' });
+  expect(r).toEqual({ heap: '1 1 3 true true fill', cool: '1 2 2 2 hurt', safe: '0 true true', again: '1 2 2 2 true ready,ready,ready' });
   expect(errors).toEqual([]);
 });
 

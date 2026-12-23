@@ -25,7 +25,7 @@ const kick = (page: Page) => page.evaluate(() => {
   P.x = l.x - 24 - P.w / 2; P.y = L.arena.floorY - P.h; P.vy = 0; P.face = 1; k.step(2, { left: false, right: true, jump: false }); k.step(16, { right: false, tapFire: true }); return { st: X.st, hp: L.arena.boss.hp };
 });
 
-test('the last cookie: a wrong lid shuffles again, the right one counts, KICK works too, and a lost fight starts fresh', async ({ page }) => {
+test('the last cookie: a wrong lid shuffles again, the right one counts, KICK works too, and a lost fight keeps the points he had', async ({ page }) => {
   test.setTimeout(120_000);
   const errors: string[] = []; page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); }); page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(URL); await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
@@ -39,12 +39,12 @@ test('the last cookie: a wrong lid shuffles again, the right one counts, KICK wo
   expect(await toPick(page)).toMatchObject({ st: 'pick', n: 3, hp: 2 });
   expect(await kick(page)).toMatchObject({ hp: 1 });
   expect(await toPick(page)).toMatchObject({ st: 'pick', n: 4, hp: 1, slots: '0,1,2,3' });
-  /* out of hearts in round 3: the whole fight stands ready again, no lid left open */
+  /* out of hearts in round 3: he is back in round 3 (every Christmas boss keeps the points he made), nothing picked yet */
   const again = await page.evaluate(() => {
     const k = (window as unknown as Win).__k11; for (let i = 0; i < 9 && k.petWorld().L.arena.state === 'fight'; i++) { k.petWorld().P.hp = 1; k.hurtMe(); k.step(30, { left: false, right: false, jump: false }); }
     for (let i = 0; i < 900 && k.petWorld().P.dead; i++) k.step(1, {}); for (let i = 0; i < 400 && k.petWorld().L.arena.state !== 'fight'; i++) k.step(1, { right: true });
     const A = k.petWorld().L.arena; return { dead: !!k.petWorld().P.dead, hp: A.boss?.hp ?? 3, picks: A.xf?.picks ?? 0 };
   });
-  expect(again).toMatchObject({ dead: false, hp: 3, picks: 0 });
+  expect(again).toMatchObject({ dead: false, hp: 1, picks: 0 });
   expect(errors).toEqual([]);
 });
