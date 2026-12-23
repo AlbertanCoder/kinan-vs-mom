@@ -1,0 +1,45 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/* The crash hunt (2026-12-23): rude hands, two tabs, damaged saves, a page closed at the wrong moment. One test for every bug it found. */
+const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
+type Hold = { left?: boolean; right?: boolean; jump?: boolean; tapJump?: boolean };
+type World = { P: { x: number; y: number; h: number; hp: number; inv: number; dead: number }; L: { goal: { x: number }; cleared?: boolean; returned?: boolean; arena?: { state: string } } };
+type Save = { levelsBeaten: Record<string, number>; xmas: Record<string, number>; wallet: number; pets: { ids: string[] } };
+type Dev = { teleport: (x: number) => void; playLevel: (id: string) => void; storyStop: () => void; step: (n: number, h: Hold) => void; petWorld: () => World; progress: () => Save; beatLevel: (id: string) => void; worldMap: () => void; state: () => { paused: boolean; running: boolean } };
+type Win = Window & { __k11: Dev; KinanLevels: { ready: boolean } };
+const KEY = 'kinan-remaster-v1';
+const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, pets: { ids: ['cat1'] }, xmas: { 'xmas-1': 1 }, beltSeen: 0, bonus3dMoved: true, wmap: { w: 1, at: 1 } };
+
+test.setTimeout(150_000);
+let errors: string[] = [];
+const ready = (page: Page) => page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
+async function open(page: Page, save: unknown = SAVE, backup: unknown = save) {
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(([k, a, b]) => { if (!localStorage.getItem('seeded')) { localStorage.setItem('seeded', '1'); localStorage.setItem(k, a); localStorage.setItem(k + '-backup', b); } }, [KEY, JSON.stringify(save), JSON.stringify(backup)]);
+  await page.goto(BASE); await ready(page);
+}
+const press = (page: Page, q: string) => page.evaluate((s) => (document.querySelector(s) as HTMLElement).click(), q);
+const saved = (page: Page): Promise<Save> => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), KEY);
+test.beforeEach(() => { errors = []; });
+test.afterEach(() => { expect(errors).toEqual([]); });
+
+/* walk to the goal: the LEVEL CLEAR banner is up, the victory lap has only begun */
+const clear = (page: Page, id: string) => page.evaluate((lv) => {
+  const k = (window as unknown as Win).__k11; k.playLevel(lv); k.storyStop();
+  const L = k.petWorld().L; if (L.arena) L.arena.state = 'open'; k.teleport(L.goal.x - 6);
+  for (let i = 0; i < 100 && !k.petWorld().L.cleared; i++) { k.petWorld().P.x = Math.max(k.petWorld().P.x, L.goal.x - 6); k.step(1, { right: true }); }
+  return [!!k.petWorld().L.cleared, !!k.petWorld().L.returned];
+}, id);
+
+test('LEVEL CLEAR is kept: the page closed, or the menu used, before the victory lap is over', async ({ page }) => {
+  await open(page);
+  for (const id of ['1-2', 'xmas-2']) for (const how of ['reload', '#mapBtnP', '#titleBtnP', '#restartBtn']) {
+    await page.evaluate(([k, s]) => { localStorage.setItem(k, s); localStorage.setItem(k + '-backup', s); }, [KEY, JSON.stringify(SAVE)]); await page.reload(); await ready(page);
+    expect(await clear(page, id)).toEqual([true, false]);
+    if (how === 'reload') { await page.reload(); await ready(page); } else { await press(page, '#menuBtn'); await press(page, how); }
+    if (how === '#restartBtn') { await press(page, '#menuBtn'); await press(page, '#mapBtnP'); }
+    else if (how !== '#mapBtnP') await page.evaluate((x) => { const k = (window as unknown as Win).__k11; if (!x) { k.worldMap(); return; } (document.querySelector('#menuBtn') as HTMLElement).click(); (document.querySelector('#xmasMenuBtn') as HTMLElement).click(); }, id[0] === 'x');
+    const s = await saved(page); expect([id, how, id[0] === 'x' ? s.xmas[id] : s.levelsBeaten[id]]).toEqual([id, how, 1]);
+    expect(s.wallet).toBeGreaterThanOrEqual(20);
+  }
+});

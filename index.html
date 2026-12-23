@@ -3934,9 +3934,23 @@ function levelClear(banner) {
   toastHold = 0;   /* the clear banner always wins over a prize message still showing */
   toast(banner || ('🎉 <b>LEVEL CLEAR!</b> ' + escAttr(levelTag(L.levelId) + ' · ' + L.levelName) + ' · ' + got + ' candles'), Math.round(LEVEL_CLEAR_FRAMES * 1000 / 60), true);
   storyLevelClear();   /* V1: who joins / the memory gift found here, or Kinan's bark */
+  if (!(KinanLevels.isLab && KinanLevels.isLab(L.levelId))) { clearBank(); progress.clearDue = { id: L.levelId, got: got, to: L.secretExitTo || null }; save(); }
+}
+/* A FINISHED LEVEL IS HIS FROM THE BANNER ON (2026-12-23): it was saved only when the victory lap was over (2 seconds; at a castle up
+   to a minute of talk), so closing the page then, or Menu > World map, Restart or Title screen, lost it. Now it waits in the save
+   (clearDue), and the next map that opens counts it, with the same party. xmas: only a Christmas one (true), only the others (false) */
+function clearBank(xmas) {
+  const c = progress.clearDue, x = !!c && isXmas(c.id);
+  if (!c || (xmas != null && x !== xmas)) return null;
+  delete progress.clearDue;
+  const n = L && L.cleared && !L.returned && L.levelId === c.id ? got : c.got;   /* (candles picked up on the lap count) */
+  if (x) { xmasBeaten(c.id, n); return { won: c.id }; }
+  const r = owLevelBeaten(c.id, n, c.to);
+  if (r.escape && !(progress.wmap && progress.wmap.w === r.escape)) delete r.escape;   /* he has jumped to another world: no escape scene over the wrong castle */
+  return r;
 }
 function levelReturn() {
-  L.returned = true;
+  L.returned = true; delete progress.clearDue;
   toastHold = 0;   /* the lap is over: menus may speak again */
   running = false; Music.stop();
   /* Season 2: a lab level (?lab=...) is a test: it saves nothing and goes back to the map as it was */
@@ -4099,6 +4113,7 @@ function xmapWords(s, w) {
 }
 function xmasScreen(o) {
   o = o || {};
+  { const c = clearBank(true); if (c && !o.won && o.world == null) o.won = c.won; }
   const wonId = o.won || null, wonW = wonId ? xmasWorldOf(wonId) + 1 : 0, wonAt = wonId ? XMAP_IDS[wonW - 1].indexOf(wonId) : 0;
   if (!wonId) Story.stop(); else Story.q = [];   /* the last line of a level may finish on the map, nothing else is said over it */
   if (wonId) { progress.xmap = { w: wonW, at: wonAt }; save(); }
@@ -4401,6 +4416,7 @@ function owLeave() {
 }
 function worldMapScreen(o) {
   o = o || {};
+  if (!o.replay) o = Object.assign({}, clearBank(false), o);
   /* the picture and its own ◀ ▶ PLAY buttons only: the title, Pets, the Shop and How to play are in THE MENU (2026-10-28) */
   showScreen('<div class="owscr" id="owHost" role="region" aria-label="World map"><p class="owload">Loading the map…</p></div>');
   el.screen.classList.add('owmode');
@@ -9182,6 +9198,8 @@ function loadProgress() {
   out.jokes = {}; if (p.jokes && typeof p.jokes === 'object' && !Array.isArray(p.jokes)) for (const k in p.jokes) if (/^xj\d\d$/.test(k) && p.jokes[k]) out.jokes[k] = 1;
   out.goldenCandles = {};
   if (p.goldenCandles && typeof p.goldenCandles === 'object' && !Array.isArray(p.goldenCandles)) for (const k in p.goldenCandles) if ((levelIdOk(k) || /^xmas-([1-9]|1[0-9]|2[0-9])$/.test(k)) && p.goldenCandles[k]) out.goldenCandles[k] = 1;
+  const cd = p.clearDue && typeof p.clearDue === 'object' ? p.clearDue : {};   /* a level finished, its victory lap not (clearBank) */
+  if (levelIdOk(cd.id) || /^xmas-([1-9]|1[0-9]|2[0-9])$/.test(cd.id)) out.clearDue = { id: String(cd.id), got: Math.max(0, Math.floor(Number(cd.got)) || 0), to: levelIdOk(cd.to) ? cd.to : null }; else delete out.clearDue;
   out.unlockedLevels = Array.isArray(p.unlockedLevels) ? p.unlockedLevels.filter((id, k, a) => levelIdOk(id) && a.indexOf(id) === k) : [];
   /* the overworld map: an old save starts the new map fresh at World 1 (its candles, golden candles and pets stay) */
   out.levelsBeaten = {};
@@ -30782,6 +30800,7 @@ function startOverScreen() {
   $('#startOverYes').addEventListener('click', () => { SFX.click(); startOver(); titleScreen(); toast('🔄 <b>A brand-new game!</b> Press PLAY to start at World ' + (GUEST ? 9 : 1) + '.', 2600); });
 }
 function startOver() {
+  clearBank(true);
   const gold = {}; for (const id in progress.goldenCandles || {}) if (isXmas(id)) gold[id] = progress.goldenCandles[id];
   const keep = { builds: progress.builds || [], bTour: progress.bTour,   /* his own levels are his */
     xmas: progress.xmas || {}, xmap: progress.xmap, jokes: progress.jokes, goldenCandles: gold,   /* and Christmas is a game of its own: its levels, jokes, puzzle pieces, golden canes and presents stay */
