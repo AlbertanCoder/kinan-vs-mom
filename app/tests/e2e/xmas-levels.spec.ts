@@ -60,7 +60,7 @@ for (const w of [1, 2, 3, 4]) test(`World ${w}: walk the map stop by stop, beat 
     await expect(page.locator('#xmasGift')).toBeHidden();   /* no peeking: the present opens after level 6 */
     await play(page, `xmas-${first + k}`);
     await toGoal(page, k === 5);
-    if (k < 5) { await onMap(page, w, at(k)); await page.locator('#owNext').click(); }
+    if (k < 5) await onMap(page, w, at(k) + 1);   /* a level won for the first time: the map puts him on the next stop (2026-12-23) */
   }
   const before = await page.evaluate(() => (window as unknown as Win).__k11.progress().wallet), seen: string[] = [];
   const openIt = async () => {
