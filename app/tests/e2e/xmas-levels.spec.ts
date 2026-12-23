@@ -341,3 +341,87 @@ for (const id of ['xmas-25', '12-castle', '13-castle', '14-castle', '15-castle']
     expect(after.hp, ways[h]).toBe(5);
   }
 });
+
+/* 2026-12-23: the three finales are each won in a way no other fight in the game is (index.html "THE THREE FINALES"),
+   and never by landing on anybody. The built-in robot plays each one to the end in real time after the checks. */
+type Fight = { state: string; hp: number; floorY: number; gateL: number; gateR: number; boss: { x: number; y: number; w: number; h: number; hp: number; phase: number; state: string }; log: { ev: string; xf?: string }[];
+  xf: { present: { x: number; y: number } | null; carry: boolean; hidden: boolean; seen: number; caught: number; hide: number[]; loops: number; held: boolean; block: { x: number; st: string; cut: number; need: number } | null; done: string[] } };
+type FW = { __k11: { arenaInfo: () => Fight; arenaPilot: () => void; arenaSetHp: (n: number) => number; petWorld: () => { P: Record<string, number>; L: { arena: { boss: Record<string, number | string>; xf: Record<string, unknown> } } } } };
+const fightNow = (page: Page) => page.evaluate(() => (window as unknown as FW).__k11.arenaInfo());
+const put = (page: Page, x: number, up = 0) => page.evaluate(([px, u]) => { const k = (window as unknown as FW).__k11, { P } = k.petWorld(); P.x = px - P.w / 2; P.y = k.arenaInfo().floorY - P.h - u; P.vx = 0; P.vy = 0; }, [x, up]);
+async function startFinale(page: Page, id: string) {
+  await open(page);
+  await page.evaluate((i) => (window as unknown as CW).__k11.playLevel(i), id);
+  await page.waitForFunction((i) => (window as unknown as Win).__k11.levelInfo().id === i, id);
+  await page.evaluate(() => { const k = (window as unknown as FW & Win).__k11 as unknown as { teleport: (x: number) => void; arenaInfo: () => Fight }; k.teleport((k.arenaInfo().gateL + 5) * 16); });
+  await expect.poll(async () => (await fightNow(page)).state).toBe('fight');
+  await expect.poll(async () => (await fightNow(page)).boss.state, { timeout: 8000 }).not.toBe('intro');
+}
+/* landing on them is only a bounce: the meter does not move */
+async function stompDoesNothing(page: Page) {
+  const f = await fightNow(page), hp = f.boss.hp;
+  await page.evaluate(() => { const { P, L } = (window as unknown as FW).__k11.petWorld(), b = L.arena.boss as Record<string, number>; P.inv = 0; P.x = b.x + b.w / 2 - P.w / 2; P.y = b.y - P.h - 14; P.vx = 0; P.vy = 2; });
+  await page.waitForTimeout(500);
+  expect((await fightNow(page)).boss.hp).toBe(hp);
+  await page.evaluate(() => (window as unknown as FW).__k11.arenaSetHp(3));
+}
+async function finish(page: Page, kind: string) {
+  await page.evaluate(() => { (window as unknown as FW).__k11.arenaSetHp(5); (window as unknown as FW).__k11.arenaPilot(); });
+  await expect.poll(async () => (await fightNow(page)).boss.state, { timeout: 100_000 }).toBe('friend');
+  const hits = (await fightNow(page)).log.filter((e) => e.ev === 'hit');
+  expect(hits.length).toBe(3);
+  expect(hits.every((h) => h.xf === kind)).toBe(true);   /* all three the new way */
+}
+test("MOM'S MIDNIGHT PATROL: the flashlight takes the present back, the couch hides him, and she is never stomped", async ({ page }) => {
+  test.setTimeout(170_000);
+  const errors = watch(page);
+  await startFinale(page, 'xmas-6');
+  const home = await page.evaluate(() => ((window as unknown as FW).__k11.petWorld().L.arena.xf.home as { x: number }).x);
+  await put(page, home);
+  await expect.poll(async () => (await fightNow(page)).xf.carry).toBe(true);
+  /* right in her light: she sees him, and the present goes back where it was */
+  await page.evaluate(() => { const { P, L } = (window as unknown as FW).__k11.petWorld(), A = L.arena, b = A.boss as Record<string, number | string>; A.xf.calm = 0; b.state = 'pace'; b.dir = -1; b.face = -1; b.x = (A.xf.hide as { x: number }[])[1].x + 112; P.x = (b.x as number) - 62; P.vx = 0; });
+  await expect.poll(async () => (await fightNow(page)).xf.caught, { timeout: 5000 }).toBe(1);
+  await expect.poll(async () => { const f = await fightNow(page); return f.xf.carry ? 'carry' : f.xf.present ? Math.round(f.xf.present.x) : 'none'; }).toBe(Math.round(home));
+  /* behind the couch she walks right by */
+  await expect.poll(async () => (await fightNow(page)).boss.state, { timeout: 12_000 }).toBe('pace');
+  await page.evaluate(() => { const { P, L } = (window as unknown as FW).__k11.petWorld(), A = L.arena, b = A.boss as Record<string, number | string>, c = (A.xf.hide as { x: number }[])[1].x; A.xf.calm = 0; P.inv = 0; b.dir = -1; b.face = -1; b.state = 'pace'; b.x = c + 50; P.x = c - P.w / 2; P.y = (b.y as number) + (b.h as number) - P.h; P.vx = 0; P.vy = 0; });
+  await expect.poll(async () => (await fightNow(page)).xf.hidden).toBe(true);
+  await page.waitForTimeout(1600);
+  const f = await fightNow(page);
+  expect(f.xf.caught).toBe(1); expect(f.xf.seen).toBe(0); expect(f.xf.hidden).toBe(true);
+  await stompDoesNothing(page);
+  await finish(page, 'patrol');
+  expect(errors).toEqual([]);
+});
+test("THE 'REINDEER': with the loose end in his hand, every jump over him takes a loop off; a stomp does nothing", async ({ page }) => {
+  test.setTimeout(170_000);
+  const errors = watch(page);
+  await startFinale(page, 'xmas-12');
+  await stompDoesNothing(page);
+  const over = () => page.evaluate(() => { const { P, L } = (window as unknown as FW).__k11.petWorld(), b = L.arena.boss as Record<string, number | string>, m = (b.x as number) + (b.w as number) / 2, s = P.x < m ? 1 : -1; b.state = 'puff'; b.t = 200; P.inv = 0; P.x = m - s * 5 - P.w / 2; P.y = (b.y as number) - 44; P.vx = s * 2.6; P.vy = -1; });
+  const loops = async () => (await fightNow(page)).xf.loops;
+  const n = await loops();
+  await over(); await page.waitForTimeout(700);
+  expect(await loops()).toBe(n);   /* nothing in his hand: nothing unwinds */
+  await page.evaluate(() => { const { P, L } = (window as unknown as FW).__k11.petWorld(), A = L.arena, b = A.boss as Record<string, number | string>, e = A.xf.end as { x: number; y: number }; b.state = 'puff'; b.t = 200; P.inv = 0; P.x = e.x - P.w / 2; P.y = (b.y as number) + (b.h as number) - P.h; P.vx = 0; P.vy = 0; });
+  await expect.poll(async () => (await fightNow(page)).xf.held).toBe(true);
+  await over();
+  await expect.poll(loops, { timeout: 4000 }).toBe(n - 1);
+  await finish(page, 'lights');
+  expect(errors).toEqual([]);
+});
+test('THE BLIZZARD WIZARD: a KICK carves his ice block, three statues, and the swan comes first', async ({ page }, info) => {
+  test.setTimeout(170_000);
+  const errors = watch(page);
+  await startFinale(page, 'xmas-18');
+  await stompDoesNothing(page);
+  await expect.poll(async () => (await fightNow(page)).xf.block?.st, { timeout: 8000 }).toBe('set');
+  const touch = /touch|phone|mobile|tablet/.test(info.project.name);
+  await page.evaluate(() => { const { P, L } = (window as unknown as FW).__k11.petWorld(), A = L.arena, B = A.xf.block as { x: number }; P.inv = 200; P.face = 1; P.x = B.x - 20; P.vx = 0; });
+  if (touch) await page.locator('#powBtn').tap(); else await page.keyboard.press('x', { delay: 60 });
+  await expect.poll(async () => { const f = await fightNow(page); return f.xf.done.length ? 9 : f.xf.block?.cut ?? 0; }, { timeout: 5000 }).toBeGreaterThan(0);
+  await finish(page, 'statues');
+  expect((await fightNow(page)).xf.done).toEqual(['snowman', 'moose', 'swan']);
+  expect(errors).toEqual([]);
+});

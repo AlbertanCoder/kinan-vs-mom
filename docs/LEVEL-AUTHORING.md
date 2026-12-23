@@ -198,6 +198,17 @@ arena: { col: 58, cols: 24, boss: 'goalie', phases: 2, checkpoint: { col: 54, ro
 `at(a, rows)` before each part (`xmas-9`, the night train). `tools/season2/shapes.py` holds 3-4 shapes of every repeated piece, taken
 in turn (`v=0` picks one), and the rides `zipline`, `lift`, `sled`. Level key `ride: [c0, c1]`: a moving train between two columns.
 
+**The three Christmas finales** (`xmas-6`, `xmas-12`, `xmas-18`; index.html "THE THREE FINALES") are never stomped. `xf` on
+the boss's kind names the fight:
+
+| `xf` | Boss | How it is won |
+|---|---|---|
+| `patrol` | Mom's Midnight Patrol | carry three presents to the tree; stand still behind the furniture when her flashlight comes. Seen with a present: it goes back where it was. Rubber ducks squeak. |
+| `lights` | the 'reindeer' | hold the loose end of the Christmas lights and jump over him, back and forth: 2, then 3, then 4 loops |
+| `statues` | the Blizzard Wizard | KICK his own ice block: 3 kicks a snowman, 5 a moose, 6 the swan. What he throws breaks on the block. |
+
+Their numbers sit in `phases` (`beam`, `see`, `look`; `loops`; `cuts`).
+
 ## 5. The rules (the gate enforces the ones marked ⚙)
 
 1. **The feel table (Contract §1.1) is LOCKED. Change the level, never a number.** If a jump is too hard, move the platform.
