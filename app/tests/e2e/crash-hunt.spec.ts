@@ -61,3 +61,20 @@ test('a save with one broken field and no good backup: the finished levels are s
     const p = await page.evaluate(() => (window as unknown as Win).__k11.progress()); expect([k, p.levelsBeaten, p.xmas]).toEqual([k, { '1-1': 1 }, { 'xmas-1': 1 }]);
   }
 });
+
+test('the level list, or one level file, that does not arrive: a Try again button and a PLAY that works, never COMING SOON', async ({ page }) => {
+  await open(page); const dead = new Set<string>();
+  await page.route(/\/levels\/(manifest|registry|w01\/l02)\.js/, (r) => ([...dead].some((d) => r.request().url().includes(d)) ? r.abort() : r.continue()));
+  const map = () => page.evaluate(() => (window as unknown as Win).__k11.worldMap());
+  for (const file of ['manifest.js', 'registry.js']) {
+    dead.add(file); await page.goto(BASE); await page.waitForFunction(() => !!(window as unknown as Win).__k11); await map();
+    await expect(page.locator('#owRetry'), file).toBeVisible({ timeout: 40_000 }); dead.clear(); await press(page, '#owRetry');
+    if (file === 'registry.js') { await page.waitForURL(/fresh=/); await page.goto(BASE); await ready(page); await map(); }
+    await expect(page.locator('.km-play, .km-btn', { hasText: 'PLAY' }).first(), file).toBeVisible({ timeout: 20_000 }); await expect(page.locator('#owHost'), file).not.toContainText('coming soon');
+  }
+  dead.add('w01/l02.js'); await page.goto(BASE); await ready(page); await map();
+  await expect(page.locator('#owHost')).toContainText('PLAY', { timeout: 20_000 }); await page.waitForTimeout(600); dead.clear();
+  await page.locator('.km-btn', { hasText: 'PLAY' }).first().click();
+  await page.waitForFunction(() => (window as unknown as Win).__k11.state().running, null, { timeout: 30_000 });
+  expect(await page.evaluate(() => ((window as unknown as Win).__k11.petWorld().L as unknown as { levelId: string }).levelId)).toBe('1-2');
+});

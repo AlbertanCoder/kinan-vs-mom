@@ -4268,6 +4268,14 @@ function owNeed3D() {
   if (!ow3DP) ow3DP = (window.KINAN3D ? Promise.resolve() : owScripts(OW_3D_FILES)).catch((e) => { ow3DP = null; throw e; });
   return ow3DP;
 }
+/* the world map needs the levels (2026-12-23): when their list never arrived, every stop said COMING SOON and PLAY did nothing, for good.
+   It is fetched once more; still nothing: "The map could not load", with its Try again button */
+function levelsHere() {
+  const some = () => !!window.KinanLevels && KinanLevels.list().length > 0;
+  return levelsReady().then(() => some() || new Promise((r) => { if (window.KinanLevels) KinanLevels.recover(r); else r(); })).then(() => { if (!some()) throw new Error('the level list did not arrive'); });
+}
+/* a level of this build whose file did not arrive: its stop is no COMING SOON; PLAY fetches it (levelMend) */
+const owLate = (id) => !!window.KinanLevels && KinanLevels.ready && (window.KINAN_LEVEL_FILES || []).indexOf(KinanLevels.fileFor(id)) >= 0;
 /* the level file for a map stop: same world, slot = stop number (docs/LEVEL-AUTHORING.md §1) */
 function owDef(n, slot) {
   const K = window.KinanLevels;
@@ -4301,7 +4309,7 @@ function owAnnotate(W) {
       const def = threeD ? null : owDef(w.n, i + 1);
       s.id = def ? def.id : own;
       s.d3 = threeD;   /* owPlay: a 3D level page */
-      s.built = threeD ? !!OW_3D_LEVELS[s.id] && (!w.peek || W12_PREVIEW.indexOf(s.id) >= 0) : !!def;   /* the sneak peek builds only its four stops; the rest are "coming soon" */
+      s.built = threeD ? !!OW_3D_LEVELS[s.id] && (!w.peek || W12_PREVIEW.indexOf(s.id) >= 0) : !!def || owLate(own);   /* the sneak peek builds only its four stops; the rest are "coming soon" */
       const done = !!(threeD ? beaten3d : beaten)[s.id];
       if (kind === 'secret') {   /* a side trip: only a secret exit opens it, and it never blocks the trail */
         s.state = !open ? 'locked' : done ? 'beaten' : (!s.built || (threeD ? secrets3d : secrets).indexOf(s.id) >= 0) ? 'open' : 'locked';
@@ -4437,7 +4445,7 @@ function worldMapScreen(o) {
   el.stageLbl.textContent = gameLabel() + ' · WORLD MAP';
   applyGameName();
   refreshMenuCounters();
-  Promise.all([owNeedEngine(), levelsReady()]).then(() => {
+  Promise.all([owNeedEngine(), levelsHere()]).then(() => {
     const host = $('#owHost');
     if (tok !== owToken || !owOn || !host || el.screen.hidden) return;
     host.textContent = '';
@@ -4479,7 +4487,7 @@ function worldMapScreen(o) {
       host.innerHTML = '<p class="owload">The map could not load. Check the connection and try again.</p>' +
         '<p class="owload"><button class="btn go" type="button" id="owRetry">Try again</button></p>';
       const again = $('#owRetry');
-      if (again) again.onclick = () => { again.disabled = true; again.textContent = 'Trying...'; worldMapScreen(); };
+      if (again) again.onclick = () => { again.disabled = true; again.textContent = 'Trying...'; if (window.KinanLevels || navigator.onLine === false) worldMapScreen(); else freshStart(); };   /* (without the registry only a new page helps) */
     }
   });
 }
