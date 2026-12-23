@@ -363,26 +363,54 @@ x = a.c; a.run(30, foes=0); cast(a, x + 7, 'dad', bark='SHOOTS! SCORES!'); clue(
 a.say(x + 14, 'MOM', 'A train? In THIS cold? Then you are bringing a snack. And your toque.')
 L.write(OUT + 'l08.js', HD)
 
-# ---- 9 THE NIGHT TRAIN ----
+# ---- 9 THE NIGHT TRAIN ---- (2026-12-23: he rides on the roofs. Every car has its own height; the train pulls out when he is on board and
+# rolls into the last station for the Conductor)
+def at(a, h): a.__dict__.setdefault('lay', []).append([a.c, h])      # from here on the ground is h rows up
+def car(a, h, n): at(a, h); a.extra.setdefault('trainCars', []).append([a.c, a.c + n - 1]); return a.c
+def pit(a, w):                                                       # a pit exactly this wide
+    x = a.c; a.hazards.append([x, 13, x + w - 1, 14]); a.arc(x, w, 8); a.route.append(['gap', x, [w], {}, x + w]); a.c += w
+def cable(a, c): a.extra.setdefault('signs', []).append([c, 'jump'])
+def low(a, c): a.extra.setdefault('signs', []).append([c, 'duck'])
 L = lv(TRAIN, 9, 'THE NIGHT TRAIN', 408, 'deck', 0.34, 'snow')
 a = L.act('ALL ABOARD')
 a.say(2, 'CHENOA', 'The beeper is getting LOUDER, little bro. North! Follow the train!')
-a.run(16); cast(a, 11, 'chenoa', bark='CHOO CHOO!'); a.gap(3); a.run(10, fly=True); a.stairs(); a.gap(3); a.run(12); a.highblock(); sky(a, 'heart'); a.run(10)
+at(a, 0); a.run(16); cast(a, 11, 'chenoa', bark='CHOO CHOO!')
+at(a, 1); a.run(9, foes=0); cast(a, a.c - 5, 'shad', bark='ALL ABOARD, BUD!')
+a.say(a.c - 7, 'SHAD', 'We are riding on the ROOF, bud! JUMP over the low cables. And under a sign, stay LOW: no jumping!', hold=True)
+ride0 = a.c; pit(a, 2)
+x = car(a, 1, 17); a.g(x, x + 16); a.sol(x + 3, 10, x + 4, 11); a.sol(x + 7, 8, x + 8, 11); a.sol(x + 9, 10, x + 10, 11)          # a flatcar full of crates
+a.cand([[x + 3, 9], [x + 5, 7], [x + 7, 7], [x + 10, 9], [x + 13, 10], [x + 14, 10]]); a.tile('gift', x + 10, 6, NEW[XW(9)]); a.foe(x + 5); a.foe(x + 13); a.c += 17
+pit(a, 3); x = car(a, 3, 18); a.run(18, foes=2, fly=True); cable(a, x + 11)
+pit(a, 3); x = car(a, 3, 19); a.g(x, x + 18); a.sol(x + 5, 10, x + 12, 11); a.sol(x + 7, 9, x + 10, 9)                               # the dome car
+a.cand([[x + 3, 10], [x + 6, 9], [x + 8, 8], [x + 9, 8], [x + 11, 9], [x + 15, 10], [x + 16, 10]]); a.foe(x + 9, r=8); a.foe(x + 15); a.c += 19
 a.say(a.c, 'DAD', "I used to be a train driver, bud. But I got SIDE-TRACKED.")
 a.say(a.c + 1, 'MOM', 'You drove it for ONE ride. At the zoo.')
-a.run(14, hidden=True); cast(a, a.c - 8, 'dad'); cast(a, a.c - 5, 'mom'); a.gap(3); a.run(10)
+pit(a, 3); x = car(a, 1, 18); a.run(18, hidden=True); cast(a, a.c - 10, 'dad'); cast(a, a.c - 7, 'mom')                              # down onto another flatcar
+pit(a, 3); x = car(a, 3, 24); sky(a, 'heart'); a.run(10); low(a, x + 18)
 a = L.act('THE BAGGAGE CAR')
-a.run(14, foes=2); a.boards(); a.run(10); a.shelves(visible='cake'); a.gap(3); a.run(10); a.tunnel(9, golden=True); a.run(8)
-a.say(a.c - 3, 'KINAN', 'Is that the CAT? Are you in the LUGGAGE?')
-a.run(12, foes=1); cast(a, a.c - 6, 'cat2', bark='...MEOW.', act='dash'); a.gap(3); a.run(8); a.spring(); a.run(10); cast(a, a.c - 5, 'cat3', bark='PURRRR.', gift='heart')
+x = car(a, 3, 20); a.run(8, foes=0); a.run(12, foes=2); cable(a, x + 10)
+pit(a, 3); x = car(a, 1, 24); a.g(x, x + 23); a.sol(x + 1, 7, x + 22, 7); a.extra.setdefault('skins', []).append(['xcarin', x + 1, 8, x + 22, 11])   # over the baggage car, or right through it
+a.sol(x + 7, 10, x + 8, 11); a.sol(x + 13, 11, x + 13, 11); a.sol(x + 14, 10, x + 15, 11); a.sol(x + 16, 9, x + 16, 11)
+a.cand([[x + 3, 11], [x + 5, 10], [x + 8, 9], [x + 11, 11], [x + 19, 11], [x + 21, 11], [x + 4, 6], [x + 8, 6], [x + 12, 6], [x + 16, 6], [x + 20, 6]])
+a.golden = {'col': x + 18, 'row': 8}; a.secrets.append({'kind': 'hidden', 'col': x + 18, 'row': 8, 'prize': 'GOLDEN CANDLE'}); a.foe(x + 11); a.foe(x + 14, r=6)
+cast(a, x + 10, 'cat2', bark='...MEOW.', act='dash'); a.say(x + 2, 'KINAN', 'Is that the CAT? Are you in the LUGGAGE?'); a.c += 24
+pit(a, 3); x = car(a, 2, 16); a.run(16, foes=1); cast(a, a.c - 5, 'cat3', bark='PURRRR.', gift='heart')
 a.say(a.c, 'DAD', 'I told my suitcase there is no holiday this year, bud. Now I have to deal with its emotional BAGGAGE.')
-a.run(10)
+pit(a, 3); x = car(a, 3, 17); a.run(17, foes=1); cable(a, x + 9); pit(a, 3); y = car(a, 3, 15); a.run(15, foes=2); a.sol(x + 1, -6, y + 12, 7)      # through the mountain: mind your head
+pit(a, 4); x = car(a, 3, 15); a.spring(visible='cake', v=1); a.run(3, foes=0)                                                                      # a signal bridge over the track
+pit(a, 3); x = car(a, 3, 32)
 a.say(a.c, 'ANNIE', 'A puzzle lock! Every switch changes ALL the boxes. Think first, detective. THEN bonk.')
 airlock(a); a.run(8)
 a = L.act('THE CONDUCTOR')
-a.run(14); a.gap(3); a.run(12); boss_room(a, 'xmas-conductor')
+x = car(a, 3, 14); a.run(14, foes=1, fly=True); low(a, x + 9)
+pit(a, 3); x = car(a, 2, 18); a.g(x, x + 17)                                                                                        # the coal car
+for k, (r, w) in enumerate(((11, 9), (10, 7), (9, 5), (8, 2))): a.sol(x + 1 + k + (k == 3), r, x + w + k + (k == 3), r)
+a.cand([[x + 2, 10], [x + 4, 8], [x + 5, 7], [x + 6, 7], [x + 8, 8]]); a.foe(x + 6, r=7); a.c += 18
+pit(a, 3); x = car(a, 3, 16); a.run(16, foes=1); a.sol(x + 8, 9, x + 9, 11); cable(a, x + 13); ride1 = a.c - 2                        # the engine
+at(a, 0); a.run(9, foes=0); boss_room(a, 'xmas-conductor')
 x = a.c; a.run(30, foes=0); clue(a, x + 12, 'Hoofprints on the roof. Way too BIG for a reindeer.'); cast(a, x + 17, 'annie', bark='SO BIG!')
 a.say(x + 13, 'ANNIE', 'These hooves are HUGE. Reindeer feet are this small. These are... Hai Rabba. What IS it?')
+L.flags = dict(L.flags or {}, ride=[ride0, L.acts[0].c + L.acts[1].c + ride1])
 L.write(OUT + 'l09.js', HD)
 
 # ---- 10 GINGERBREAD COUNTRY ----

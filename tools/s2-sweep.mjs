@@ -306,6 +306,7 @@ function pageInstall() {
         if (sw != null) { tx = sw * T + T / 2; if (Math.abs(tx - cx) <= 4) { still = true; wantJump = true; holdN = 18; } }
       }
     }
+    for (const s of (L.tw && L.tw.signs) || []) if (s.kind === 'jump' && P.onGround && s.x - (P.x + P.w) > -2 && s.x - (P.x + P.w) < 20) { wantJump = true; holdN = 12; }   /* a low cable: hop over it */
     let dir = still ? 0 : tx > cx + 3 ? 1 : tx < cx - 3 ? -1 : 0;
     m.dbg = { tx: Math.round(tx), dir, mode, feet: Math.round(feet), climbTo: m.climbTo ? [m.climbTo.x / T, m.climbTo.top / T, m.climbTo.bot / T] : null };
     /* ---- held by something ---- */

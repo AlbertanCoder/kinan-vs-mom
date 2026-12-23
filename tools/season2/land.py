@@ -93,6 +93,13 @@ def land(a, E0, down):
         d = rnd.randint(1, 3) if kind != 'hills' else rnd.randint(1, 2)
         if kind == 'climb' and up < 0: d = top
         return int(min(maxup, top - e, d)) if up > 0 else -int(min(maxdown, e, d))
+    if getattr(a, 'lay', None):   # laid by hand: a.lay = [[from this column on, rows up], ...]
+        for c0, h in a.lay:
+            for c in range(c0, n): E[c] = h
+        for c in range(1, n):
+            if ground[c] and ground[c - 1] and E[c] != E[c - 1]: cliff.add(c if E[c] > E[c - 1] else c - 1)
+        assert not any(lock[c] and lock[c][1] and E[c] for c in range(n)), a.L.id + ' ' + a.name + ': a boss floor is laid at 0'
+        c = n
     while c < n:
         if lock[c] is not None:
             k, f = lock[c]
@@ -185,6 +192,7 @@ def land(a, E0, down):
     for b in a.extra.get('belts', []): b[2] -= iv(b[0])
     for h in a.extra.get('hands', []): h[1] -= iv(h[0])
     for c in a.extra.get('iceblocks', []): c[1] -= iv(c[0])
+    for k in a.extra.get('skins', []): e = iv(k[1]); k[2] -= e; k[4] -= e
     for col in ('switches', 'red', 'blue'):
         for c in (a.extra.get('circuit') or {}).get(col, []): c[1] -= iv(c[0])
     for s in a.secrets: s['row'] -= iv(s['col'])
