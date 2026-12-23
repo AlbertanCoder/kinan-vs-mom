@@ -356,6 +356,7 @@ a.say(3, 'DAD', "Uh, bud? I may have pushed a button. The button said 'DO NOT PU
 a.run(14, foes=0); cast(a, 11, 'dad', bark='OOPS.')
 shaft(a, 'cocoa', None, floors=3, say=['SHAD', "The hot cocoa is rising, bud! CLIMB! And no, there's no time for marshmallows!"],
       done=['KINAN', 'Snow on the roof hatch. Twigs. And carrot crumbs! The thief went NORTH!'], spd=CLIMB[L.xn])
+a.boss['hop'] = True   # (2026-12-23: who is caught by the cocoa is thrown up a floor and it sinks back, like the other climbs)
 L.write(OUT + 'l04.js', HD)
 
 # ---- 5 THE NORTH POLE EXPRESS: the blizzard, then the Grumpy Snowman. The toy: sleeping lanterns; a lit one unrolls a road of northern lights ----
