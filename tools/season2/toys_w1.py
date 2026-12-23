@@ -105,7 +105,7 @@ def surprise(a):   # a present in the middle of a whole gang: KICK! And who goes
 
 # ---- 6 the sleeper
 def nap_dad(a):   # Dad asleep in his armchair, and three old boards in front of him: CREAK! One eye opens. Freeze!
-    x = a.c; a.g(x, x + 27); level(a, x, x + 27); toy(a, 'nap', x + 16, who='dad', boards=[[-5, -3], [4, 5]], back=-9, to=9); a.cand([[x + 7, 10], [x + 9, 10], [x + 22, 10], [x + 24, 10]]); a.c += 28
+    x = a.c; a.g(x, x + 27); level(a, x, x + 27); toy(a, 'nap', x + 16, who='dad', boards=[[-5, -3], [4, 5]], back=-9, to=11); a.cand([[x + 7, 10], [x + 9, 10], [x + 22, 10], [x + 24, 10]]); a.c += 28
 def nap_mom(a, prize='heart'):   # Mom snores in turns: walk while it is loud, stand still while it is quiet. Two laundry baskets in the way
     x = a.c; a.g(x, x + 39); level(a, x, x + 39); toy(a, 'nap', x + 19, who='mom', snore=1, boards=[[-14, -8], [-5, 5], [8, 15]], back=-16, to=17)
     a.sol(x + 12, 10, x + 13, 11); a.sol(x + 25, 9, x + 26, 11); seen(a, x + 30, 7, prize); a.cand([[x + 6, 10], [x + 8, 10], [x + 10, 10], [x + 12, 8], [x + 13, 8], [x + 17, 10], [x + 21, 10], [x + 25, 7], [x + 26, 7], [x + 33, 10]]); a.c += 40
