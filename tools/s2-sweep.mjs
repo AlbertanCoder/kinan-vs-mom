@@ -411,6 +411,7 @@ function pageInstall() {
     progress.pets.equippedCat = a.cat; progress.pets.equippedDog = a.dog; progress.pets.soloCat = false; progress.pets.soloDog = false;
     seed(a.seed);
     k.storyStop();
+    if (a.tough) k.tough(a.tough);   /* --tough easy | medium | hard */
     const info = k.playLevel(a.id);
     if (!info) return { error: 'level did not load: ' + JSON.stringify(k.levelProblems()) };
     k.freeze(true);
@@ -563,7 +564,7 @@ async function main() {
       for (const god of args.includes('--god') ? [true] : [false, true]) {
         cur = id;
         const t1 = Date.now();
-        const s = await page.evaluate((a) => window.__s2bot.start(a), { id, cat: pair[0], dog: pair[1], seed: 2000 + all.indexOf(id) + SEED_ * 1000, god, trace: args.includes('--trace'), clumsy: args.includes('--clumsy') });
+        const s = await page.evaluate((a) => window.__s2bot.start(a), { id, cat: pair[0], dog: pair[1], seed: 2000 + all.indexOf(id) + SEED_ * 1000, god, trace: args.includes('--trace'), clumsy: args.includes('--clumsy'), tough: args.includes('--tough') ? args[args.indexOf('--tough') + 1] : null });
         if (s.error) throw new Error(`${id}: ${s.error}`);
         let r, guard = 0, shots = [];
         do {

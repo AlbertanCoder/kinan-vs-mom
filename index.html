@@ -825,6 +825,20 @@ html.sideways .hud .iconbtn.menubtn{width:auto;min-width:76px;font-size:13px}
 @media (max-height:500px){.menubox{padding:10px 12px 8px}.mtitle{font-size:22px;margin-bottom:8px}.mitem{min-height:44px;font-size:14px;padding:4px 8px}.mcol{gap:5px}.mcol .mitem{min-height:36px}.menu .arow{min-height:26px}.menu .btnrow{margin-top:6px}.menu .mcredits{margin-top:6px}}
 @media (orientation:landscape) and (max-height:500px){.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.msplit{grid-template-columns:1fr 1fr}}
 /* the title (2026-10-28): PLAY / CONTINUE, then Start over and Menu side by side */
+/* HOW TOUGH? easy, medium, hard: one row on the title and in the Settings (2026-12-23) */
+.toughrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;width:100%}
+.titlego .toughrow{grid-column:1/-1;justify-self:center;width:min(480px,100%)}
+.toughq,.toughsay{grid-column:1/-1;text-align:center;font-size:12.5px;line-height:1.2}
+.toughq{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.toughsay{color:#e6e4f6;text-shadow:0 1px 2px #0b0d20;min-height:1.2em}
+.toughb{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:4px 6px;font:700 15px/1 var(--body);letter-spacing:.04em;color:var(--text);background:#11132b;border:3px solid var(--panel2);border-radius:8px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.45);touch-action:manipulation}
+.toughb i{font-style:normal;font-size:17px;line-height:1}
+.toughb:hover{background:var(--panel2)}.toughb:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.toughb:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.toughb.on{color:var(--night);border-color:var(--edge)}
+.toughb.on.t-easy{background:var(--mint)}.toughb.on.t-medium{background:var(--gold)}.toughb.on.t-hard{background:#ff7d5c}
+.mcol .toughrow{gap:5px;margin-bottom:2px}.mcol .toughb{min-height:42px;font-size:13.5px;padding:3px 4px;gap:4px;border-width:2px}.mcol .toughq{position:static;width:auto;height:auto;clip-path:none;text-align:left;font-weight:700}.mcol .toughsay{font-size:12px;text-align:left;color:var(--dim)}
+@media (max-height:500px){.toughb{min-height:40px;font-size:13.5px}.toughsay{font-size:11.5px}.mcol .toughb{min-height:36px}}
 .titlego{display:flex;flex-direction:column;gap:10px;width:min(480px,100%);margin:10px 0 4px}
 .titlerow{display:flex;gap:10px}
 .titlego .xmasbtn{background:#b3202e;color:#fff;border-color:var(--edge);box-shadow:inset 0 0 0 2px #b3202e,inset 0 0 0 4px #e8626e,3px 3px 0 var(--shadow)}
@@ -1062,6 +1076,7 @@ html.nosubs #storyLine,html.nosubs #storyLineMap,html.nosubs #bossLine,html.nosu
           <label class="arow check"><input type="checkbox" id="volNarr"> Device voice for lines with no recording (English only)</label>
         </div>
         <div class="mcol">
+          <div class="toughrow" id="toughSet" role="radiogroup" aria-label="How tough?"></div>
           <button class="mitem mtoggle" id="subsBtn" type="button" aria-pressed="true" title="The words of the story lines at the bottom of the picture">Subtitles: ON</button>
           <button class="mitem mtoggle" id="voicesBtn" type="button" aria-pressed="true" title="Every spoken line (the Voices slider sets how loud)">Voices: ON</button>
           <button class="mitem mtoggle" id="autoRunBtn" type="button" title="On: Kinan runs by himself (hold SHIFT or X to walk). Off: hold SHIFT to run">Auto-run: ON</button>
@@ -2075,7 +2090,19 @@ function clearPetLoadout() {
   progress.pets.soloCat = ownsKind('cat'); progress.pets.soloDog = ownsKind('dog');   /* "Go solo" with no pet yet does not stop the first rescue joining */
   save();
 }
-const maxHearts = () => 3;
+/* HOW TOUGH? (2026-12-23, Shad: "pick the easy, hard, and medium settings ... in the settings or in the beginning of the game. Also put it in
+   the original"). One switch for the whole game, the Christmas special too. MEDIUM is the game exactly as it was built and tested. EASY: five
+   hearts, a fall costs nothing, a third of the monsters stay home and the rest dawdle, bosses warn longer and rest longer, what climbs after
+   him climbs slower, Glitchy offers help sooner. HARD: quicker monsters and bosses, a shorter safe moment, no hearts above three. Never cruel:
+   every attack is still shown at least 0.6 s before (ARENA_TELL_MIN), and no level changes its shape, so all of it can be finished on each. */
+const TOUGH = {
+  easy: { name: 'EASY', icon: '🧸', hearts: 5, cap: 5, safe: 1.5, fall: false, foe: 0.78, thin: 3, help: 3, tell: 1.25, rest: 1.35, boss: 0.4, rise: 0.8, soft: true, more: 0, say: 'Five hearts, sleepy monsters, falls are free.' },
+  medium: { name: 'MEDIUM', icon: '🎂', hearts: 3, cap: 5, safe: 1, fall: true, foe: 1, thin: 0, help: 5, tell: 1, rest: 1, boss: 1, rise: 1, soft: false, more: 0, say: 'Just right. The way Shad built it.' },
+  hard: { name: 'HARD', icon: '🌶️', hearts: 3, cap: 3, safe: 0.7, fall: true, foe: 1.28, thin: 0, help: 5, tell: 0.85, rest: 0.75, boss: 1.3, rise: 1.12, soft: false, more: 1, say: 'Fast monsters, cranky bosses. Mom is worried.' }
+};
+const TOUGH_IDS = ['easy', 'medium', 'hard'];
+const tough = () => TOUGH[progress && progress.tough] || TOUGH.medium;
+const maxHearts = () => tough().hearts;
 const imgOf = (c, scale) => '<img alt="" width="' + c.width * (scale || 4) + '" src="' + c.toDataURL() + '">';
 /* ============================================================
    WORLDS — same story, brighter paint
@@ -6533,7 +6560,7 @@ function arenaFloorAt(A, x) {
   return A.floorY;
 }
 function arenaPace(b, ph, A) {
-  b.state = 'pace'; b.t = Math.round(ph.rest * (A.helped ? 1.5 : 1)); b.cur = null;
+  b.state = 'pace'; b.t = Math.round(ph.rest * (A.helped ? 1.5 : 1) * tough().rest); b.cur = null;
   if (ph.calm && b.atk === 0 && !A.note && !A.noteGot) arenaNoteSpawn(A, ph);   /* B2: a fresh pattern, fresh music */
 }
 /* B2 calm: the music floats in on the side away from the boss (up high from phase 2: a jump away) */
@@ -6570,7 +6597,7 @@ function arenaUnbuild(A) {
   for (const [tx, ty] of A.built) L.g[(ty + (L.up | 0)) * L.w + tx] = 0;
   A.built = null;
 }
-function arenaWind(A, ph) { return Math.max(ARENA_TELL_MIN, Math.round(ph.windup * (A.helped ? 1.3 : 1))); }
+function arenaWind(A, ph) { return Math.max(ARENA_TELL_MIN, Math.round(ph.windup * (A.helped ? 1.3 : 1) * tough().tell)); }
 /* World 6 (rowFit): a row of n shadows `gap` px apart, centred on aim, slides as a whole to fit between lo and hi,
    so the shadows never pile up on one spot against a gate where Kinan is cornered (there is always a gap between
    two of them to stand in). Bosses without rowFit (Worlds 1-5) keep their rows exactly as they were: shift 0. */
@@ -6781,7 +6808,7 @@ function arenaNext(b, ph, A) {
   else arenaPace(b, ph, A);
 }
 function arenaTired(b, ph, A, how) {
-  b.state = how; b.t = Math.round(ph.tired * (A.helped ? 1.4 : 1)) + (how === 'dizzy' ? 20 : 0); b.vx = 0;
+  b.state = how; b.t = Math.round(ph.tired * (A.helped ? 1.4 : 1) * (tough().soft ? 1.3 : 1)) + (how === 'dizzy' ? 20 : 0); b.vx = 0;
   A.marks = []; A.ring = null;
   if (ph.calm) { A.noteGot = false; for (let k = 0; k < 6; k++) part(b.x + b.w / 2 + rand(-12, 12), b.y + rand(-4, 8), { vx: rand(-0.4, 0.4), vy: rand(-1, -0.4), g: -0.01, life: 70, max: 70, size: 3, color: '#f6c445', type: 'heart' }); }   /* the music worked: he settles */
   if (A.kind === 'goalie') { b.h = 14; b.y = A.floorY - b.h; }
@@ -7400,9 +7427,9 @@ function arenaRide(A) {
    ============================================================ */
 const W10_BUB = ['WEAR A JACKET!', "YOU'RE TOO SKINNY!", 'DID YOU EAT?', "IT'S COLD OUT!", 'CALL YOUR GRANDMA!', 'SIT UP STRAIGHT!'];
 const W10_LAND = [-96, 70, -40, 112, -128, 24];   /* Mom's toy box: where each toy or sock lands (from the middle) */
-const w10Tell = (A, f) => Math.max(ARENA_TELL_MIN, Math.round(f * (A.helped ? 1.3 : 1)));
+const w10Tell = (A, f) => Math.max(ARENA_TELL_MIN, Math.round(f * (A.helped ? 1.3 : 1) * tough().tell));
 const w10Spd = (A, ph) => (ph.speed || 1) * (A.helped ? 0.8 : 1);
-const w10Rest = (A, ph) => Math.round(ph.rest * (A.helped ? 1.5 : 1));
+const w10Rest = (A, ph) => Math.round(ph.rest * (A.helped ? 1.5 : 1) * tough().rest);
 function w10Make(K, gateL, gateR, floorY) {
   const lo = (gateL + 1) * T, hi = gateR * T, mid = Math.round((lo + hi) / 2);
   const S = { kind: K.custom, lo: lo, hi: hi, mid: mid, t: 0, haz: [], next: 0, atk: 0, cp: 1, brk: 0, done: 0, tells: [], gotK: 0,
@@ -8684,6 +8711,7 @@ const DEFAULT_PROGRESS = { unlocked: 1, beaten: [], stars: {}, bestScore: {}, to
   wallet: 0, owned: [], outfit: 'classic', trail: 'none', costumes: {}, gold: {}, smashItems: true, wonWorlds: [], builds: [], buildCoins: {}, bossLosses: {},
   vol: { music: 100, sfx: 100, vo: 100 }, deviceVoice: true, captions: false,   /* 2026-10-31 (Shad: "a lot of the characters' voices don't work"): ON by default. 41% of the written dialog lines have no recording (Annie and Grandpa have none at all, Glitchy has 2), and the device voice is what fills those in. A recorded clip always wins; the Settings switch still turns this off for good. */
   subtitles: true, voices: true,   /* fixes run 2: Settings "Subtitles" and "Voices" switches (both ON unless he turns one off) */
+  tough: 'medium', toughSet: false,   /* HOW TOUGH? easy, medium or hard; toughSet: he has picked one himself */
   autoRun: true,   /* V2: Kinan runs by himself; holding SHIFT or X walks. Off = classic hold-to-run (wantRun()) */
   storyHeard: {},   /* V1: the story lines already heard to the end (each is said once) */
   xmap: null, xmas: {},   /* where he stands on the Christmas maps; the Christmas levels he has finished { 'xmas-1': 1 } */
@@ -8826,6 +8854,7 @@ function loadProgress() {
      save - which stored the old default of false - comes back with the voices working. */
   out.deviceVoice = p.deviceVoiceSet === 1 ? p.deviceVoice === true : true;
   delete out.narration;
+  out.tough = TOUGH_IDS.indexOf(p.tough) >= 0 ? p.tough : 'medium'; out.toughSet = p.toughSet === true;
   out.autoRun = p.autoRun !== false;   /* V2: on unless switched off (old saves too) */
   out.storyHeard = {};
   if (p.storyHeard && typeof p.storyHeard === 'object' && !Array.isArray(p.storyHeard)) for (const k in p.storyHeard) if (/^[a-z0-9_]{1,40}$/.test(k) && p.storyHeard[k]) out.storyHeard[k] = 1;
@@ -10143,6 +10172,7 @@ function makeFoe(f) {
   if (f.type === 'bully') { o.h = 17; o.w = 11; o.y -= 4; }
   if (def.beh === 'charger') o.face = -1;
   if (def.beh === 'peeker') o.vx = 0;
+  o.vx *= tough().foe;
   return o;
 }
 
@@ -10158,7 +10188,8 @@ function startStage(i, silent, custom) {
   unlockFriendsForStage(i);
   pieces = custom ? [] : findPieces(L); pieceCool = pieces.map(() => 0);
   stageTime = 0; score = 0; combo = 0; comboT = 0; bestCombo = 0; deaths = 0; heartsLost = 0;
-  foes = L.foes.map((f, k) => Object.assign(makeFoe(f), { idx: k }));   /* idx: which stage enemy this is, for saves */
+  foes = L.foes.map((f, k) => Object.assign(makeFoe(f), { idx: k })).filter((f) => !(tough().thin && f.idx % tough().thin === 1));   /* EASY: every third one stays home */
+    /* idx: which stage enemy this is, for saves */
   candles = L.candles.filter((c) => !solid(c.tx, c.ty)).map((c) => ({ x: c.tx * T + 5, y: c.ty * T + 4, w: 6, h: 10, got: false }));
   totalCandles = candles.length;
   for (const k in L.gifts) if (L.gifts[k] === 'candle') totalCandles++;
@@ -10192,7 +10223,7 @@ function startStage(i, silent, custom) {
     if (!pets.cats.length) pets.cats.push({ id: 'cat2', def: petDef('cat2'), x: P.x - 18, y: P.y + 7, face: 1 });
     if (!pets.dogs.length) pets.dogs.push({ id: 'dog1', def: petDef('dog1'), x: P.x - 40, y: P.y + 6, t: ri(0, 120), warn: 0, dash: null, face: 1 });
   }
-  P.max = 3;
+  P.max = maxHearts();
   P.hp = P.max;
   P.airJumps = 0;   /* 2D plays like 2D Mario: one jump (Ginger makes it higher instead of a double jump) */
   const nextPet = !custom && PET_STAGE[i] && owned.indexOf(PET_STAGE[i]) < 0 ? PET_STAGE[i] : null;
@@ -10527,7 +10558,7 @@ function updatePlayer() {
     P.cleanLandings = 0;
     const fellAt = P.x, trench = !!P.s2trench; P.s2trench = false;
     L.falls = (L.falls || 0) + 1;
-    if (!L.noHurt && !(P.hp <= 1 && hunterSave())) { P.hp = Math.max(0, P.hp - 1); heartsLost++; SFX.hurt(); flashScreen(); }   /* the Builder's can't-get-hurt switch; Hunter catches a last-heart fall */
+    if (!L.noHurt && tough().fall && !(P.hp <= 1 && hunterSave())) { P.hp = Math.max(0, P.hp - 1); heartsLost++; SFX.hurt(); flashScreen(); }   /* the Builder's can't-get-hurt switch; Hunter catches a last-heart fall */
     if (P.hp <= 0) { P.dead = 1; P.vy = -5; L.deathX = fellAt; return; }
     /* a Season 2 trench (glitch, lava, flood): back to the safe ground before it, not to the act's flag (2026-11-11 play-test:
        the flag stands on the start spot, so a fall at column 49 of 12-1 sent him back to column 2) */
@@ -10575,7 +10606,7 @@ function hurt(from) {
   }
   if (P.hp <= 1 && hunterSave()) return;   /* Hunter: the last heart stays, once per level */
   const tux = hasPet('cat4') ? PET_POWER.TUX_KNOCKBACK : 1;   /* Tuxedo shrugs off hits */
-  P.hp -= 1; heartsLost++; P.inv = F.INVULN; P.vy = F.HURT_VY * tux; P.cuttable = false; buzz(45);
+  P.hp -= 1; heartsLost++; P.inv = Math.round(F.INVULN * tough().safe); P.vy = F.HURT_VY * tux; P.cuttable = false; buzz(45);
   if (F.HURT_HITSTOP > 0) hitStop = F.HURT_HITSTOP;   /* §1.3 justice: 6-frame freeze on hurt (new game) */
   P.vx = (from != null ? (P.x < from ? -F.HURT_VX : F.HURT_VX) : 0) * tux;
   if (tux < 1) popIn(P.x - 12, P.y - 14, 'TUXEDO: SHRUG!', 40, '#c9c9cf');
@@ -10598,7 +10629,7 @@ function hurt(from) {
    poof. No: play goes on and he asks again only after 5 more. The question freezes play, its
    two buttons (or Y / N, Enter / Esc) always answer it, and a restart clears it — no softlock.
    ============================================================ */
-const HELP_AFTER = 5, HELP_SPOT = 3 * 16;
+const HELP_SPOT = 3 * 16;
 let glitchyOffer = null;   /* the spot Glitchy is asking about while the yes/no box is up */
 function noteDeathSpot(x) {
   if (!L || !L.authored || !Number.isFinite(x)) return null;
@@ -10610,7 +10641,7 @@ function noteDeathSpot(x) {
   return sp;
 }
 function maybeOfferHelp(sp) {
-  if (!sp || sp.n < HELP_AFTER || glitchyOffer || L.cleared || !running) return;
+  if (!sp || sp.n < tough().help || glitchyOffer || L.cleared || !running) return;
   glitchyOffer = sp;
   input.left = input.right = input.jump = false; input.jumpBuf = 0;
   /* B1: at a boss's door the offer is a different kind of help (keep it simple: a pest and a heart) */
@@ -10618,9 +10649,9 @@ function maybeOfferHelp(sp) {
   const heart = atBoss && L.arena.K.heartOffer;   /* World 11: the Last Stand offers an extra heart instead */
   if (heart && L.arena.extraHeart) { glitchyOffer = null; return; }   /* already given: it lasts the whole fight */
   if (tt) tt.textContent = heart ? 'An extra heart for the Last Stand?' : atBoss ? 'Glitchy can help with this boss' : 'Glitchy can show you the way';
-  if (tp) tp.textContent = heart ? "Glitchy's panic got you 5 times. Want an extra heart for the rest of this fight?"
-    : atBoss ? 'This boss got you 5 times. Want Glitchy to bug ' + (L.arena.K.she === 'SHE' ? 'her' : L.arena.K.she === 'THEY' ? 'them' : 'him') + ' (slower tricks, longer naps) and give you an extra heart?'
-    : 'This part got you 5 times. Want Glitchy to fly ahead and make a safe path?';
+  if (tp) tp.textContent = heart ? "Glitchy's panic got you " + tough().help + " times. Want an extra heart for the rest of this fight?"
+    : atBoss ? 'This boss got you ' + tough().help + ' times. Want Glitchy to bug ' + (L.arena.K.she === 'SHE' ? 'her' : L.arena.K.she === 'THEY' ? 'them' : 'him') + ' (slower tricks, longer naps) and give you an extra heart?'
+    : 'This part got you ' + tough().help + ' times. Want Glitchy to fly ahead and make a safe path?';
   if (heart) arenaLog(L.arena, 'heartoffer');
   const box = $('#glitchyAsk'); if (box) box.hidden = false;
   SFX.click();
@@ -10760,7 +10791,7 @@ function addCandle(n) {
   got += n;
   addScore(10 * n);
   if (got >= nextHeartAt) {
-    const LD = L && L.levelDef, every = (LD && LD.heartEvery) || 25, cap = (LD && LD.maxHearts) || 5;   /* Season 2: a level may make candle hearts rarer */
+    const LD = L && L.levelDef, every = (LD && LD.heartEvery) || 25, cap = Math.min(tough().cap, (LD && LD.maxHearts) || 5);   /* Season 2: a level may make candle hearts rarer */
     nextHeartAt += every;
     if (P.hp >= cap) { updHud(); return; }
     P.max = Math.min(cap, Math.max(P.max, P.hp + 1));
@@ -12812,7 +12843,7 @@ function s2ChaseTick(B) {
   if (B.state === 'run') {
     B.t++;
     const run = feel().RUN_MAX || 2.6, gap = P.x - B.wallX;
-    B.wallX += Math.min(B.spd || run * 0.82, gap > 300 ? run * 1.05 : 99);   /* it never falls more than a screen behind */
+    B.wallX += Math.min((B.spd || run * 0.82) * tough().rise, gap > 300 ? run * 1.05 : 99);   /* it never falls more than a screen behind */
     if (frame % 40 === 0) shakeIt(0.8);
     if (P.x < B.wallX + 6 && !P.dead) {
       hurt({ x: B.wallX, y: P.y + P.h / 2 });
@@ -14209,7 +14240,7 @@ function s2TideTick(B) {
     if (B.state === 'rise') {
       const k = clamp((B.bottom - B.tideY) / Math.max(1, B.bottom - B.stopY), 0, 1);
       if (B.tree) { B.tideY = B.bottom + 400; s2TreeTick(B); }
-      else B.tideY = Math.max(B.stopY, B.tideY - (0.56 + 0.26 * k) * (B.spd || 1));   /* about 20 s floor to summit: a steady climber stays ahead; a long stop and it catches up */
+      else B.tideY = Math.max(B.stopY, B.tideY - (0.56 + 0.26 * k) * (B.spd || 1) * tough().rise);   /* about 20 s floor to summit: a steady climber stays ahead; a long stop and it catches up */
       if (P.onGround && P.y + P.h <= B.summitY + 1 && inShaft) { if (B.summit) { if (B.tree) { B.tree.nuts = []; s2TreeLight(B, B.tree.tiers.length - 1); Music.play('boss'); } B.state = 'crab'; B.t = 0; s2CrabStart(B); } else { B.state = 'friend'; Music.play(L.song || 'stage'); SFX.win(); B.talkIds = B.done ? [s2Say(B.done[0], B.done[1], 3)] : []; s2AfterLines(B); } }
     }
     if (inShaft && P.y + P.h > B.tideY + 5 && !P.dead) {   /* it stings and pops him up; it never drowns him */
@@ -14230,7 +14261,7 @@ function s2CrabStart(B, again) {
 }
 function s2CrabBox(B) { const c = B.crab; return { x: c.x, y: B.summitY - c.h - (c.up || 0) + (c.st === 'enter' ? Math.round(c.h * (c.t / 70)) : 0), w: c.w, h: c.h }; }
 function s2CrabTick(B) {
-  const c = B.crab, ph = Math.min(3, B.hits), TELL = [46, 40, 36, 34][ph], SPD = [2.7, 3.2, 3.7, 4.1][ph], TIRED = [84, 70, 58, 50][ph];   /* 4 stomps (Shad: "too easy") */
+  const c = B.crab, ph = Math.min(3, B.hits), TELL = Math.max(34, Math.round([46, 40, 36, 34][ph] * tough().tell)), SPD = [2.7, 3.2, 3.7, 4.1][ph] * (tough().soft ? 0.86 : tough().more ? 1.1 : 1), TIRED = Math.round([84, 70, 58, 50][ph] * (tough().soft ? 1.35 : tough().more ? 0.88 : 1));   /* 4 stomps (Shad: "too easy") */
   /* (2026-11-12, Shad's answer 37: it could not reach the summit's far-left tile, nor the tile by the shut gate, so standing
      there won every fight. Now it walks and charges from wall to gate; a charge is still shown first, and a jump clears it) */
   const lo = B.x0 + 1, hi = B.gateCol * T - c.w - 1;
@@ -14824,7 +14855,7 @@ function updateFoes() {
       const dx = P.x - f.x;
       f.face = sign(dx);
       f.vy = Math.min(6, f.vy + 0.3); moveY(f);
-      if (!f.tele && Math.abs(dx) < 170 && Math.abs(P.y - f.y) < 70 && f.t % 130 === 0) f.tele = 26;
+      if (!f.tele && Math.abs(dx) < 170 && Math.abs(P.y - f.y) < 70 && f.t % Math.round(130 / tough().foe) === 0) f.tele = Math.round(26 * tough().tell);
       if (f.tele) {
         f.tele--;
         if (f.tele === 0) {
@@ -14843,7 +14874,7 @@ function updateFoes() {
       if (beh === 'charger') {
         const dx = P.x - f.x;
         if (f.charge > 0) {
-          f.charge--; f.vx = (f.dir || -1) * 2.8;
+          f.charge--; f.vx = (f.dir || -1) * 2.8 * tough().foe;
           if (f.charge % 4 === 0) dust(f.x + 6, f.y + f.h, 1);
         } else {
           f.vx = f.baseVx != null ? f.baseVx : f.vx;
@@ -20132,7 +20163,7 @@ function bossTough(i) {
 }
 /* what the toughness does. A helping hand (after 3 losses in a row) brings back the original fight. */
 function bossRules(i) {
-  const t = L && L.helped ? 0 : bossTough(i);
+  const t = L && L.helped ? 0 : bossTough(i) * tough().boss;
   return {
     tough: t,
     extraHp: Math.min(4, Math.round(t * 0.75)),   /* more stomps to win (never more than 4 extra) */
@@ -25018,7 +25049,7 @@ const XF = {
     hidden: (X) => X.hid >= 5,
     beamHalf: (d) => 5 + Math.max(0, d) * 0.24,
     tick(A, b, ph, X) {
-      const lo = xfLo(A), hi = xfHi(A) - b.w, pc = xfPc(), slow = A.helped ? 0.75 : 1;
+      const lo = xfLo(A), hi = xfHi(A) - b.w, pc = xfPc(), slow = A.helped || tough().soft ? 0.75 : tough().more ? 1.15 : 1;
       xfClock(b); X.t++; if (X.calm > 0) X.calm--;
       if (X.phase !== b.phase && b.state !== 'hurt' && b.state !== 'intro') {   /* a new minute: the next present, more squeaky toys on the floor */
         X.phase = b.phase; X.carry = false;
@@ -25044,12 +25075,12 @@ const XF = {
         if (b.state === 'pace' || b.state === 'turn' || b.state === 'peek') { b.state = 'look'; b.t = 34; b.vx = 0; X.peek = false; X.to = sign(q.x - (b.x + b.w / 2)) || 1; }
       }
       const bc = b.x + b.w / 2, dx = pc - bc, ad = dx * b.face, cy = A.floorY - 20;
-      X.beam = b.state === 'hurt' || b.state === 'intro' ? 0 : Math.round(ph.beam * (A.helped ? 0.8 : 1));
+      X.beam = b.state === 'hurt' || b.state === 'intro' ? 0 : Math.round(ph.beam * (A.helped || tough().soft ? 0.8 : tough().more ? 1.12 : 1));
       const near = overlap(P, b), lit = X.beam > 0 && ad > 0 && ad < X.beam;   /* a jump does not help: she tips the flashlight up after him */
       const up = lit && !hidden && P.y + P.h < cy ? cy - (P.y + 8) : 0; X.tilt = lerp(X.tilt || 0, clamp(up, 0, 90), 0.25);
       const sees = (lit || near) && !hidden && !P.dead && X.calm <= 0 && (X.carry || P.inv <= 0) && (b.state === 'pace' || b.state === 'turn' || b.state === 'look' || b.state === 'peek');
       X.seen = sees ? X.seen + (near ? 8 : ad < 54 ? 2 : 1) : Math.max(0, X.seen - 1.5);
-      X.max = Math.round(ph.see * (A.helped ? 1.6 : 1));
+      X.max = Math.round(ph.see * (A.helped || tough().soft ? 1.6 : tough().more ? 0.8 : 1));
       if (hidden && !X.eyes && Math.abs(dx) < 26 && b.state === 'pace') { X.eyes = true; arenaSay(A, A.K.lines.first.eyes); }   /* she walks right past him */
       if (X.seen >= X.max) {   /* found! she winds up, and here come the socks */
         X.seen = 0; X.caught++; b.cur = ph.pattern[(X.caught - 1) % ph.pattern.length]; b.state = 'windup'; b.t = arenaWind(A, ph); b.vx = 0; b.face = sign(dx) || b.face;
@@ -25164,7 +25195,7 @@ const XF = {
       const lo = xfLo(A), hi = xfHi(A) - b.w, pc = xfPc(), mid = (xfLo(A) + xfHi(A)) / 2;
       xfClock(b);
       const dx = pc - (b.x + b.w / 2), faceK = () => { if (Math.abs(dx) > 2) b.face = sign(dx); };
-      if (X.phase !== b.phase && b.state !== 'hurt') { X.phase = b.phase; X.need = X.loops = Math.max(1, ph.loops - (A.helped ? 1 : 0)); X.held = false; X.end = { x: b.x + b.w / 2, y: A.floorY - 20 }; arenaLog(A, 'tangled', { n: X.loops }); }
+      if (X.phase !== b.phase && b.state !== 'hurt') { X.phase = b.phase; X.need = X.loops = Math.max(1, ph.loops - (A.helped || tough().soft ? 1 : 0) + tough().more); X.held = false; X.end = { x: b.x + b.w / 2, y: A.floorY - 20 }; arenaLog(A, 'tangled', { n: X.loops }); }
       switch (b.state) {
         case 'intro': faceK(); if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * 1.2); } break;
         case 'pace': faceK(); b.vx = (Math.abs(dx) < 76 ? -sign(dx) : Math.abs(dx) > 150 ? sign(dx) : 0) * ph.walk; b.x = clamp(b.x + b.vx, lo, hi);
@@ -25179,7 +25210,7 @@ const XF = {
         case 'charge': b.vx = b.dir * 2.4 * (ph.speed || 1); b.x += b.vx; b.face = b.dir; if (frame % 4 === 0) dust(b.x + (b.dir > 0 ? 0 : b.w), A.floorY, 1);
           if (b.x <= lo || b.x >= hi) { b.x = clamp(b.x, lo, hi); b.vx = 0; SFX.thud(); shakeIt(2); sparks(b.x + (b.dir > 0 ? b.w : 0), b.y + 6, 10, ['#f6c445', '#fff']); b.state = 'bump'; b.t = 30; }
           break;
-        case 'bump': if (b.t <= 0) { b.state = 'puff'; b.t = Math.round(ph.tired * (A.helped ? 1.3 : 1)); arenaLog(A, 'puff'); } break;
+        case 'bump': if (b.t <= 0) { b.state = 'puff'; b.t = Math.round(ph.tired * (A.helped || tough().soft ? 1.3 : 1)); arenaLog(A, 'puff'); } break;
         case 'puff': {   /* puffed out: he trots back to the middle and stands there, harmless (contact is a gentle push) */
           const m = mid - (b.x + b.w / 2); b.vx = Math.abs(m) > 14 ? sign(m) * 1.3 : 0; b.x = clamp(b.x + b.vx, lo, hi); if (b.vx) b.face = sign(b.vx); else faceK();
           if (frame % 16 === 0) part(b.x + b.w / 2 + b.face * 20, b.y + 14, { vx: b.face * 0.5, vy: -0.3, g: -0.005, life: 26, size: 3, color: 'rgba(255,255,255,.7)' });
@@ -25273,7 +25304,7 @@ const XF = {
       if (X.phase !== b.phase && b.state !== 'hurt' && b.state !== 'intro') {   /* his magic goes wrong: a big block of ice comes down (never on Kinan) */
         X.phase = b.phase; let best = lo, bs = -1e9;
         for (let x = lo + 24; x <= hi - 24; x += 8) { const s = Math.min(Math.abs(x - bc), 90) + Math.min(Math.abs(x - pc), 60) * 1.5 - Math.abs(x - pc) * 0.3; if (s > bs) { bs = s; best = x; } }
-        X.block = { x: best, y: -40, vx: 0, t: 0, st: 'mark', cut: 0, need: Math.max(2, ph.cuts - (A.helped ? 1 : 0)), kind: this.KIND[b.phase - 1], cool: 0 }; arenaLog(A, 'ice', { x: Math.round(best) });
+        X.block = { x: best, y: -40, vx: 0, t: 0, st: 'mark', cut: 0, need: Math.max(2, ph.cuts - (A.helped || tough().soft ? 1 : 0) + tough().more), kind: this.KIND[b.phase - 1], cool: 0 }; arenaLog(A, 'ice', { x: Math.round(best) });
       }
       for (const s of A.shots) if (s.roll && !s.seen0) { s.seen0 = 1; if (s.kind === A.K.roller) s.drop = 66; }   /* a snowball drops out of his storm, then rolls */
       if (frame % 3 === 0) part(bc + rand(-14, 14), b.y + b.h + rand(-2, 6), { vx: rand(-0.8, 0.8), vy: rand(0, 0.7), g: 0, life: 24, size: 2, color: 'rgba(225,240,255,.85)' });
@@ -26061,6 +26092,7 @@ function titleScreen() {
     '<div class="titlego' + (xs ? ' two' : '') + '">' +
     '<button class="modebtn go btnbeat" id="startBtn" type="button"><span class="mico">🎂</span><span class="mt"><b>PLAY · ' + (mapGo ? 'CONTINUE' : 'START') + '</b><small id="saveNote">' + escAttr(playSub) + '</small></span></button>' +
     (xs ? '<button class="modebtn xmasbtn" id="xmasBtn" type="button"><span class="mico">🎄</span><span class="mt"><b>CHRISTMAS SPECIAL</b><small>' + (xmasDone() ? xmasDone() + ' of ' + XMAS_LEVELS.length + ' levels solved' : '4 mysteries · ' + XMAS_LEVELS.filter(([id]) => !isXBonus(id)).length + ' new levels + ' + Object.keys(XMAS_BONI).length + ' big climbs') + '</small></span></button>' : '') +
+    '<div class="toughrow" id="toughTitle" role="radiogroup" aria-label="How tough?"></div>' +
     '<div class="titlerow">' +
     (cont || mapGo || hasGameToStartOver() ? '<button class="btn titlebtn" id="newBtn" type="button">🔄 Start over</button>' : '') +
     '<button class="btn titlebtn" id="titleMenuBtn" type="button" aria-haspopup="dialog" aria-controls="menu">☰ Menu</button>' +
@@ -26068,7 +26100,7 @@ function titleScreen() {
     '<p class="tiny titletip" id="goldTip">' + goldenTipHTML() + '</p>' +
     '</div></div>'
   );
-  titleScene(xs);
+  titleScene(xs); toughPaint();
   { const sc = el.screen.querySelector('.scrc'); if (sc) sc.classList.add('titlescr'); }
   curScreen = 'title';
   $('#startBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); playEntry(); });
@@ -27238,6 +27270,27 @@ function toggleAutoRun() {
   save(); applyAutoRun(); SFX.click();
 }
 $('#autoRunBtn').addEventListener('click', toggleAutoRun);
+/* HOW TOUGH? the same three buttons on the title, in the Settings and on the Christmas map (see TOUGH) */
+function toughPaint() {
+  for (const box of document.querySelectorAll('.toughrow')) {
+    if (!box.firstChild) {
+      box.innerHTML = '<span class="toughq">How tough?</span>' + TOUGH_IDS.map((k) => '<button type="button" class="toughb t-' + k + '" role="radio" data-tough="' + k + '" title="' + escAttr(TOUGH[k].say) + '"><i aria-hidden="true">' + TOUGH[k].icon + '</i>' + TOUGH[k].name + '</button>').join('') + '<small class="toughsay" aria-live="polite"></small>';
+      box.addEventListener('click', (e) => { const b = e.target.closest('[data-tough]'); if (b) { AudioSys.init(); SFX.click(); setTough(b.dataset.tough); } });
+      box.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); e.stopPropagation(); setTough(TOUGH_IDS[clamp(TOUGH_IDS.indexOf(progress.tough) + d, 0, 2)]); const b = box.querySelector('[aria-checked="true"]'); if (b) b.focus(); });
+    }
+    for (const b of box.querySelectorAll('[data-tough]')) { const on = b.dataset.tough === (TOUGH[progress.tough] ? progress.tough : 'medium'); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle('on', on); }
+    box.querySelector('.toughsay').textContent = tough().say;
+  }
+}
+function setTough(k) {
+  if (!TOUGH[k]) return;
+  const was = tough(); progress.tough = k; progress.toughSet = true; save(); toughPaint();
+  if (P && running && L) {   /* in the middle of a level: easier helps right away; harder waits for the next try */
+    if (maxHearts() > P.max) { P.max = maxHearts(); P.hp = P.max; }
+    const q = tough().foe / was.foe; if (q !== 1) for (const f of foes) { f.vx *= q; if (f.baseVx != null) f.baseVx *= q; if (f.perchVx) f.perchVx *= q; }
+    updHud();
+  } else if (el.screen && !el.screen.hidden) setHearts(maxHearts(), maxHearts());
+}
 $('#buzzBtn').addEventListener('click', () => {
   progress.buzz = progress.buzz === false; save(); SFX.click();
   $('#buzzBtn').textContent = 'Vibration: ' + (progress.buzz === false ? 'OFF' : 'ON'); buzz(40);
@@ -32883,6 +32936,7 @@ window.__k11 = window.__k11DevOnly() ? {
   warpBoss: () => { P.x = (L.arenaX + 4) * T; P.y = (GROUND - 1) * T; },
   killBosses: () => { bosses.forEach((b) => { b.inv = 0; if (!b.out) damage(b, b.hp); }); },
   godMode: () => { P.inv = 9e9; },
+  tough: (k) => { if (k) setTough(k); return Object.assign({ id: progress.tough }, tough()); },   /* easy, medium, hard */
   give: (kind) => giveItem(kind),
   xcWin: () => xcWin(xcBoss()),
   hurtMe: () => { P.inv = 0; hurt(P.x + 1); },
