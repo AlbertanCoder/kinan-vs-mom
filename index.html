@@ -1030,7 +1030,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .menu .jgrid .mitem.beat small{color:var(--mint)}.menu .jgrid .mitem.open small{color:var(--gold)}
 .menu .jgrid .mitem.here{border-image-source:var(--pxl)}
 .bktabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}
-.menu .bktab{flex-direction:column;gap:1px;min-height:52px}.bktab b{font-size:16px}.bktab span{font:700 13px/1.1 var(--read);letter-spacing:0;opacity:.95}.menu .bktab:not(.on){--c:#232757;color:#cfd2ee}.menu .bktab.on{--c:var(--gold);color:#241a05}
+.menu .bktab{flex-direction:column;gap:1px;min-height:52px}.bktab b{font-size:16px}.bktab span{font:700 13px/1.1 var(--read);letter-spacing:0;opacity:.95}.bktab:not(.on){--c:#232757;color:#cfd2ee}.bktab.on{--c:var(--gold);color:#241a05}.howtabs{grid-template-columns:repeat(5,minmax(0,1fr));margin:0 0 10px}.screen .bktab{min-height:48px}
 .bksay{flex:none;display:grid;place-items:center;min-height:58px;margin:0;padding:6px 12px;font:700 16px/1.3 var(--read);text-align:center;color:#fff;background:rgba(0,0,0,.28);border:3px solid var(--signb)}
 .bkgrid{display:grid;gap:7px;flex:1 1 auto;min-height:0}
 .bk-jokes{grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr)}.bk-pieces{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(56px,1fr)}.bk-canes{grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(46px,1fr)}
@@ -1115,11 +1115,12 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .settab.pi::before{width:27px;height:27px}.menu .settab:not(.on){--c:#232757;color:#cfd2ee}.menu .settab.on{--c:var(--gold);color:#241a05}
 .setgrid{display:block;align-content:start}.setgrp,.setgrp[data-grp=save]{display:none}.setgrp.on{display:grid;gap:9px}.setsign{display:none}
 }
-@media (max-width:640px){.bk-jokes{grid-template-columns:repeat(6,minmax(0,1fr))}.bk-pieces{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-canes{gap:4px}.menu .bk-canes .bk b{font-size:12.5px}.menu .bk-canes .bk small{font-size:11px}.settab{flex-direction:column;gap:1px;min-height:58px;font-size:13.5px}.setgrp.on{grid-template-columns:minmax(0,1fr)}.menu .mcol .mitem{min-height:50px}}
+@media (min-width:900px) and (min-height:600px){.howto li{font-size:19px;padding:18px;gap:14px}.howto li .uipic{width:48px;height:auto;image-rendering:pixelated}.howto{gap:14px;margin-top:8px}}
+@media (max-width:640px){.howtabs{grid-template-columns:repeat(3,minmax(0,1fr))}.bk-jokes{grid-template-columns:repeat(6,minmax(0,1fr))}.bk-pieces{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-canes{gap:4px}.menu .bk-canes .bk b{font-size:12.5px}.menu .bk-canes .bk small{font-size:11px}.settab{flex-direction:column;gap:1px;min-height:58px;font-size:13.5px}.setgrp.on{grid-template-columns:minmax(0,1fr)}.menu .mcol .mitem{min-height:50px}}
 @media (orientation:landscape) and (max-height:560px){   /* a phone sideways: the board fills the screen, everything on one page */
 .menu{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom))}
 .menuwrap{width:min(860px,100%)}.menubox,.sheetbox{border-width:10px;border-image-width:10px}.menubox{height:100%;max-height:420px}
-.menu .bktab{flex-direction:row;gap:8px;min-height:44px}.bktab b{font-size:15px}.bksay{min-height:44px;font-size:14px;line-height:1.2;padding:3px 10px}.bkgrid{gap:5px}.bk-jokes{grid-auto-rows:minmax(40px,1fr)}.bk-pieces{grid-auto-rows:minmax(44px,1fr)}.bk-canes{grid-auto-rows:minmax(38px,1fr)}
+.howtabs{margin:0 0 6px}.screen .bktab{min-height:44px}#howAutoRun{display:none}.menu .bktab{flex-direction:row;gap:8px;min-height:44px}.bktab b{font-size:15px}.bksay{min-height:44px;font-size:14px;line-height:1.2;padding:3px 10px}.bkgrid{gap:5px}.bk-jokes{grid-auto-rows:minmax(40px,1fr)}.bk-pieces{grid-auto-rows:minmax(44px,1fr)}.bk-canes{grid-auto-rows:minmax(38px,1fr)}
 .mpage{padding:12px 10px 6px;gap:7px}.mbunt{height:10px;background-size:60px 10px}.sheetx{top:8px;right:6px;width:46px;height:44px}
 .mhead,.scrhead{min-height:44px}.mtitle,.scrhead h1.title .t2,.askscr h1.title .t2{font-size:22px;padding:4px 16px 5px;border-width:3px}
 :is(.menu,.screen) .mback{min-height:44px;font-size:16px}
@@ -27622,57 +27623,40 @@ function startOver() {
 function scrHead(id, title, right, back) {
   return '<div class="scrhead"><button class="btn mback" id="' + id + '" type="button">◀ ' + (back || 'Back') + '</button><h1 class="title"><span class="t2">' + title + '</span></h1><div class="scrright">' + (right || '') + '</div></div>';
 }
-function howToScreen(back) {   /* back: where Back goes (the title by default, or the world map) */
-  Music.play('title');
-  showScreen(
-    scrHead('backBtn', 'How to play <small>The story and the moves</small>') +
-    '<ul class="howto">' +
-    '<li>' + uiImg('shoe') + '<span><b>Kinan runs by himself</b> (Auto-run). Keyboard: hold <b>SHIFT</b> or <b>X</b> to walk slowly in tight spots. The big gaps (4 and 5 tiles wide) need a running jump. Turn Auto-run off for classic controls: hold SHIFT to run (a gamepad\'s B runs too). On a phone or tablet Kinan always runs. <button class="mitem mtoggle autorun" id="howAutoRun" type="button">Auto-run: ON</button></span></li>' +
-    '<li>' + uiImg('star') + '<span><b>Jump on enemies</b> to bonk them. Chain bonks without landing for a <b>combo multiplier</b>.</span></li>' +
-    '<li>' + uiImg('spring') + '<span><b>Tap jump</b> for a quick hop, <b>hold</b> for a big jump. Land on shelves, gift blocks, and enemies.</span></li>' +
-    '<li>' + uiImg('candle') + '<span>Collect <b>candles</b> and spend them in the <b>Party Shop</b>. Every <b>25 candles</b> = an extra heart. Every numbered level hides <b>3 secrets</b> and one <b>golden candle</b>; some secret blocks are invisible until you bump them, so look for a tiny glint.</span></li>' +
-    '<li>' + uiImg('gift') + '<span>Hit <b>gift blocks</b> from below for candles and powers: 🎉 <b>Party Popper</b> (then tap <b>POW</b>), 🍰 <b>Sugar Rush</b>, ❤ extra hearts (up to 5). Bump <b>bricks</b> from below to break them. Trampolines launch you sky-high.</span></li>' +
-    '<li>' + uiImg('belt') + '<span>Kinan does <b>taekwondo</b>: tap <b>KICK</b> (X on a keyboard) to kick, even in the air. It breaks wooden <b>boards</b> (candles and secrets hide behind them), knocks small enemies back <b>dizzy</b> (then stomp them) and bats thrown things back. Bosses are never kicked: you calm them down. Every castle earns the next <b>belt</b>, from purple all the way to black.</span></li>' +
-    '<li>' + uiImg('flag') + '<span><b>No game over, ever.</b> Lose your last heart and you go back to the last checkpoint flag with full hearts and all your candles. Stuck on one spot? After 5 tries, <b>Glitchy</b> offers to show you the way.</span></li>' +
-    '<li>' + '<img class="uipic" alt="" width="36" src="' + PET_SPRITES.cat1.toDataURL() + '">' + '<span><b>4 cats and 2 dogs</b> hide in glowing crates in Worlds 1 to 5. Walk into a crate to rescue the pet. Open <b>Pets</b> to take one cat and one dog along (or go solo): their powers work all by themselves.</span></li>' +
-    '<li>' + uiImg('crown') + '<span>Every world ends in a <b>castle boss</b>, with a fort mini-boss on the way. Bosses start out silly and get <b>smarter</b> every time you bounce on them. A red <b>!</b> always warns you before an attack; stomp (or give a gentle pat) when the gold <b>▼</b> arrow shows.</span></li>' +
-    '<li>' + uiImg('map') + '<span>Walk the <b>world map</b> with ◀ ▶ and press <b>PLAY</b> on a stop. The game saves itself after every level.</span></li>' +
-    '<li>' + uiImg('menu') + '<span>The <b>MENU</b> button in the top corner pauses a level and has everything else: the map, Pets, the Shop, Settings (sound, Auto-run, install the app), this page, the intro again, more games and the title screen.</span></li>' +
-    '<li>' + uiImg('hat') + '<span><b>Shad</b> drops in at checkpoints and boss fights: his slam clears the screen and gives you a <b>hard hat</b> that blocks one hit.</span></li>' +
-    '<li>' + uiImg('glove') + '<span><b>Family Brawl:</b> pick a family member and knock everyone else off the stage (here hearts are <b>lives</b> — a KO off the stage costs one). <b>👊</b> (Z) attacks: tap for quick hits, hold for a big one. <b>✨</b> (X) is a special move (hold ▲ or ▼ for two more), and a full meter makes it a SUPER. <b>🛡</b> (C) blocks. Grab the <b>birthday items</b> that float down (🍰 🎉 ❤ ⛑️ 🎈 ⭐ 🍭). Beat story stages to unlock more arenas, sinking stages too.</span></li>' +
-    '<li>' + uiImg('brick') + '<span><b>Builder:</b> make your own levels with ground, bricks, gift blocks, shelves, trampolines, candles and enemies (or start from a copy of a story stage), put down a start and a 🚩, and play them. Make them long and up to 3 screens tall. Up to 50 levels are kept on this device.</span></li>' +
-    '<li>' + uiImg('kart') + '<span><b>Family Kart:</b> race the family in their real rides. Steer with ◀ ▶; hold <b>HOP</b> while turning to drift, let go after the sparks for a boost; <b>ITEM</b> uses what a gift box gave you. Beat story stages to unlock more tracks.</span></li>' +
-    '</ul>' +
-    '<p class="tiny">Phone or tablet: turn it sideways; the picture fills the screen and big see-through buttons sit in the bottom corners. Keyboard: ← → move (Kinan runs by himself; hold SHIFT or X to walk) · SPACE jump · X kick (pow with a Party Popper) · Esc or P opens the menu. Gamepad works too (B runs).</p>' +
-    '<p class="eyebrow">The story</p>' +
-    '<p class="lede">It\'s Kinan\'s <b>11th birthday</b> in <b>Saskatoon</b>. In his bedroom sits a present from big bro <b>Shad</b>, and its card says: "Don\'t open this until I get there!" Kinan peeks, and a scared little glitch named <b>Glitchy</b> bursts out of the box and out of the window. Everything he touches goes wild: walking socks, toy-brick monsters, candles everywhere. Chase him across Canada, world by world, with your family and your pets. First stop, home, where <b>Mom</b> is the boss: she\'s home ALL DAY and she sees EVERYTHING.</p>' +
-    '<p class="eyebrow">Who\'s who · the family</p>' +
-    '<ul class="credits">' +
-    '<li><b>Kinan</b> · the birthday boy, LV 11. Builder, puzzle-solver, very good at jumping on things.</li>' +
-    '<li><b>Mom</b> · stay-at-home boss. Home all day, sees everything, runs the house, and today she is running something else too.</li>' +
-    '<li><b>Big Sis (Chenoa)</b> · 6\'3", restaurant supervisor. Plates, a ground pound, and a promise she is trying very hard to keep.</li>' +
-    '<li><b>Dad</b> · hydro vac operator in the oilfield. Works out of town, home "for the weekend", shows up with burgers when you need him.</li>' +
-    '<li><b>Big Bro (Shad)</b> · carpenter apprentice. Builds the stage, drops in with a Construction Slam, made this game.</li>' +
-    '<li><b>The 4 cats and 2 dogs</b> · hiding in crates from home to the Stampede. Each one gives you a power.</li>' +
-    '</ul>' +
-    '<p class="eyebrow">Who\'s who · the troublemakers</p>' +
-    '<ul class="credits">' +
-    '<li><b>Socks & teddies</b> · laundry day went wrong. The socks have been plotting since 2019.</li>' +
-    '<li><b>Toy bricks & robots</b> · Kinan\'s own builds. Built well. Too well.</li>' +
-    '<li><b>The robot vacuum</b> · on patrol. Recruits toys. Rude.</li>' +
-    '<li><b>Eggs & toast</b> · breakfast fought back.</li>' +
-    '<li><b>Paper planes</b> · folded by Shad. Sharp.</li>' +
-    '<li><b>Bunnies & cameras</b> · the photo-shoot crew would like you to SMILE.</li>' +
-    '<li><b>Squirrels, balls & newspapers</b> · the backyard crew. The squirrels own the Meewasin Trail, apparently.</li>' +
-    '<li><b>Paint & brushes</b> · Chenoa\'s decorating supplies, escaped.</li>' +
-    '<li><b>Teachers & big kids</b> · a normal school day, except for the pencils.</li>' +
-    '<li><b>Broccoli & carrots</b> · the vegetable army. Mom\'s secret weapon.</li>' +
-    '<li><b>Sheep & ghosts</b> · bedtime stories that got out of the book.</li>' +
-    '<li><b>Sparklers & cupcakes</b> · party supplies. Excited. VERY excited.</li>' +
-    '<li><b>The Nosy Neighbour, the Big Kid, the Mega-Mech</b> · not family. All three end up at the party anyway.</li>' +
-    '</ul>'
-  );
+const HOW_TABS = [['moves', 'Moves'], ['treasure', 'Treasure'], ['family', 'Family'], ['games', 'Games'], ['story', 'Story']];
+function howToScreen(back, tab) {   /* back: where Back goes (the title by default, or the world map). 2026-12-23: five short pages, it was one wall of text (ten screens on a phone) */
+  Music.play('title'); tab = tab || 'moves';
+  const li = (pic, words) => '<li>' + pic + '<span>' + words + '</span></li>', P1 = {
+    moves: () => '<ul class="howto">' +
+      li(uiImg('shoe'), '<b>Kinan runs by himself.</b> On a keyboard, hold SHIFT or X to walk. <button class="mitem mtoggle autorun" id="howAutoRun" type="button">Auto-run: ON</button>') +
+      li(uiImg('spring'), '<b>Tap jump</b> for a hop. <b>Hold</b> it for a big jump.') +
+      li(uiImg('star'), '<b>Jump on monsters</b> to bonk them. Bonk another one before you land: combo!') +
+      li(uiImg('belt'), '<b>KICK</b> (X) breaks wooden boards and makes small monsters dizzy. Bosses are never kicked: you calm them down.') +
+      li(uiImg('gift'), 'Hit <b>gift blocks</b> from below: candles, powers and hearts are inside.') +
+      li(uiImg('flag'), '<b>No game over, ever.</b> Out of hearts? You are back at the last checkpoint flag. Stuck? <b>Glitchy</b> shows you the way.') + '</ul>',
+    treasure: () => '<ul class="howto">' +
+      li(uiImg('candle'), 'Every <b>25 candles</b> is an extra heart. Spend them in the <b>Shop</b>, too.') +
+      li(uiImg('spark'), 'Every numbered level hides <b>3 secrets</b> and one <b>golden candle</b>. Look for a tiny glint.') +
+      li('<img class="uipic" alt="" width="36" src="' + PET_SPRITES.cat1.toDataURL() + '">', '<b>4 cats and 2 dogs</b> wait in glowing crates in Worlds 1 to 5. Their powers work all by themselves.') +
+      li(uiImg('crown'), 'Every world ends with a <b>castle boss</b>. They get smarter every time. Jump when you see the gold <b>▼</b>.') +
+      li(uiImg('map'), 'Walk along the <b>world map</b> and press <b>PLAY</b>. The game saves itself after every level.') +
+      li(uiImg('hat'), '<b>Shad</b> drops in with a Construction Slam, and leaves you a <b>hard hat</b> that blocks one hit.') + '</ul>',
+    family: () => '<ul class="howto">' + [['k', 'Kinan', 'The birthday boy. Builder, puzzle-solver, very good at jumping on things.'], ['m', 'Mom', 'Home all day, sees EVERYTHING. The first boss. Bakes, too.'], ['c', 'Chenoa', "Big sister. 6'3&quot;, runs a restaurant, and the dinner rush does not scare her."],
+      ['d', 'Dad', 'Works on the hydro vac truck in the oilfield. Shows up with burgers. Never runs out of jokes.'], ['s', 'Shad', 'Big brother, carpenter apprentice. Builds the stages, and he made this game.']].map(([k, n, w]) => li('<img class="uipic" alt="" width="36" src="' + SP[k + 'Stand'].toDataURL() + '">', '<b>' + n + '.</b> ' + w)).join('') +
+      li('<img class="uipic" alt="" width="36" src="' + PET_SPRITES.dog1.toDataURL() + '">', '<b>And the troublemakers.</b> Plotting socks, a rude robot vacuum, toast that fights back, and a whole army of broccoli.') + '</ul>',
+    games: () => '<ul class="howto">' +
+      li(uiImg('glove'), '<b>Family Brawl:</b> knock everybody else off the stage. 👊 (Z) hits, ✨ (X) is a special move, 🛡 (C) blocks.') +
+      li(uiImg('kart'), '<b>Family Kart:</b> race the family. Hold <b>HOP</b> in a corner to drift, and let go when it sparks: boost! <b>ITEM</b> uses what a gift box gave you.') +
+      li(uiImg('brick'), '<b>Builder:</b> make your own levels, up to 3 screens tall, and play them. It keeps 50.') +
+      li(uiImg('menu'), 'They are all in <b>Menu</b>, under <b>More games</b>. Beat more levels to open more stages and tracks.') + '</ul>' +
+      '<p class="tiny">Phone or tablet: turn it sideways, the big buttons are in the corners. Keyboard: ← → move · SPACE jump · X kick · Esc or P opens the menu. A gamepad works too (B runs).</p>',
+    story: () => "<p class='lede'>It's Kinan's <b>11th birthday</b> in <b>Saskatoon</b>. In his bedroom sits a present from big bro <b>Shad</b>, and the card says: &quot;Don't open this until I get there!&quot;</p>" +
+      "<p class='lede'>Kinan peeks. A scared little glitch named <b>Glitchy</b> bursts out of the box and out of the window, and everything he touches goes wild: walking socks, toy-brick monsters, candles everywhere.</p>" +
+      "<p class='lede'>Chase him across Canada, world by world, with your family and your pets. First stop: home. <b>Mom</b> is the boss there, and she sees EVERYTHING.</p>" };
+  showScreen(scrHead('backBtn', 'How to play <small>The story and the moves</small>') +
+    '<div class="bktabs howtabs" role="tablist" aria-label="How to play">' + HOW_TABS.map(([k, n]) => '<button class="mitem bktab' + (k === tab ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (k === tab) + '" data-how="' + k + '"><b>' + n + '</b></button>').join('') + '</div>' + P1[tab]());
   $('#backBtn').addEventListener('click', () => { SFX.click(); (back || titleScreen)(); });
+  $$('.howtabs [data-how]').forEach((b) => b.addEventListener('click', () => { SFX.click(); howToScreen(back, b.dataset.how); if (keyboardSeen) { const f = $('.howtabs .on'); if (f) f.focus({ preventScroll: true }); } }));
   const ar = $('#howAutoRun'); if (ar) { ar.addEventListener('click', toggleAutoRun); applyAutoRun(); }   /* V2 */
 }
 function fmtTime(frames) {

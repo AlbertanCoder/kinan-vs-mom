@@ -126,10 +126,6 @@ test.describe('V2 · auto-run', () => {
     await page.locator('#howBtn').click();
     await expect(page.locator('.howto')).toContainText('Kinan runs by himself');
     await expect(page.locator('#howAutoRun')).toHaveText(/Auto-run: ON/);
-    if (testInfo.project.name === 'desktop-chromium') {   /* page 2 of How to play holds the switch */
-      await page.locator('.scrfoot button', { hasText: '▶' }).first().click();
-      await page.waitForTimeout(400);
-    }
     if (testInfo.project.name === 'desktop-chromium') await page.screenshot({ path: fileURLToPath(new URL('../../v2-shots/how-to-auto-run.png', import.meta.url)) });
     await page.locator('#howAutoRun').click();
     await expect(page.locator('#howAutoRun')).toHaveText(/Auto-run: OFF/);
