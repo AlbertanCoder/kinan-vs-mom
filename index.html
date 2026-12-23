@@ -25143,7 +25143,7 @@ const XF = {
         jump = roll;
       } else {
         const ahead = d * b.face > -8, dist = Math.abs(d), look = b.state === 'look' && X.to === sign(d);
-        const danger = X.calm <= 6 && ((ahead && dist < X.beam + 62) || look || (b.state === 'turn' && dist < X.beam + 62));
+        const danger = X.calm <= 6 && ((ahead && dist < X.beam + 62) || look || ((b.state === 'turn' || b.state === 'peek') && dist < X.beam + 62));   /* (a look behind her is no chance to run past: she turns back) */
         const between = (goal - pc) * (bc - pc) > 0 && Math.abs(goal - pc) > dist - 26;   /* she is between him and where he is going */
         if (danger) { const side = (h) => (h.x - pc) * (bc - pc) > 0 ? Math.abs(h.x - pc) * 1.6 + (Math.abs(h.x - bc) < X.beam ? 60 : 0) : Math.abs(h.x - pc); go(X.hide.slice().sort((p, q) => side(p) - side(q))[0].x, 4); }
         else if (X.gift && Math.abs(bc - X.gift.x) < (b.face > 0 ? 64 : 150) && pc > X.gift.x + 40) go(X.hide[Math.abs(bc - X.hide[0].x) < 30 ? 1 : 0].x, 4);   /* she is right by the present: wait behind something */
