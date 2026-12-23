@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lvgen import *
 import shapes   # each piece in four shapes, taken in turn
 import climbs   # the three rising climbs that are not ladders (11, 17, 23)
+import toys_w2 as t2   # World 2's toys (7-12), one to a level
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'levels', 'xmas') + '/'
 HD = 'THE CHRISTMAS LEVELS: made by tools/season2/xmas.py. Candles are candy canes.'
 def world(walk, fly): return {'n': 25, 'treat': 'candycane', 'walk': walk, 'fly': fly}
@@ -546,15 +547,15 @@ L.write(OUT + 'l10.js', HD)
 L = lv(CLOUD, 11, 'THE LADDER TO THE CLOUDS', 410, 'deck', 0.42, 'snow'); L.up = 48
 a = L.act('THE FOOTHILLS')
 a.say(2, 'ANNIE', 'Clouds you can STAND on! Do not ask me how, detective. I am a scientist, and I am not asking.')
-a.say(28, 'KINAN', 'I can jump SO HIGH up here! It is like the moon, but fluffy!')
-a.run(16); cast(a, 11, 'annie', bark='FLUFFY!'); a.gap(3); power(a); a.run(10, fly=True); a.stairs(); a.gap(3); a.run(12, hidden=True); a.tower('ladder', visible='heart'); a.run(10); a.tunnel(8, golden=True); a.run(10)
-a.say(a.c, 'DAD', "(on the phone) I'd climb up there too, bud, but my head is already in the CLOUDS.")
-a.say(a.c + 1, 'GRANDPA', '(on the phone) Four out of ten, son. It floated right past me.')
-a.run(14); room(a, 'stars')
-zone(a, 'lowGrav'); a = L.act('THE STORM CLOUD')
+a.run(16); cast(a, 11, 'annie', bark='FLUFFY!'); t2.cloud_wall(a); a.gap(3); a.run(12, fly=True, hidden=True); t2.cloud_boat(a)
+a.say(a.c - 6, 'DAD', "(on the phone) I'd climb up there too, bud, but my head is already in the CLOUDS.")
+a.say(a.c - 5, 'GRANDPA', '(on the phone) Four out of ten, son. It floated right past me.')
+a.run(14, foes=2); t2.cloud_rain(a); a.run(10); room(a, 'stars')
+a = L.act('THE STORM CLOUD')
 a.say(3, 'MOM', '(on the phone) Sweetie, WHERE are you? I can hear wind. Again.')
 a.say(4, 'KINAN', "I'm... upstairs, Mom!")
-a.run(16, foes=0)
+a.say(5, 'KINAN', 'I can jump SO HIGH up here! It is like the moon, but fluffy!')
+a.run(6, foes=0); power(a)
 climbs.storm(a, say=['SHAD', 'That storm is coming UP, bud! CLIMB!'],
       done=['KINAN', 'I can see a red light! It is the sleigh! ...It is a really BIG reindeer.'], spd=CLIMB[L.xn])
 zone(a, 'lowGrav')

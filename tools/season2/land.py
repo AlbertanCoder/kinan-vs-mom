@@ -31,6 +31,7 @@ def locks(a, down=False):
     for f0, f1 in a.extra.get('floor', []): add(f0, f1, 2, True)
     if a.boss and 'col0' in a.boss: add(a.boss['col0'], a.boss['col1'], 3, True)
     for key in getattr(a, 'level_keys', []): add(key[0], key[1], 1)
+    for key in getattr(a, 'flat0', []): add(key[0], key[1], 1, True)   # (toys_w2.py)
     for c in a.cps: add(c[0], c[0], 2)
     if a.goal: add(a.goal['col'], a.goal['col'], 3)
     if a.golden: add(a.golden['col'], a.golden['col'], 1)

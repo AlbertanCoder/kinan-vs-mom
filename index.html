@@ -11081,6 +11081,7 @@ function updatePlayer() {
   if (head && tileAt(head.tx, head.ty) === 3) hitGift(head.tx, head.ty);
   else if (head && tileAt(head.tx, head.ty) === 2 && L.authored && !L.toyBricks) breakBrick(head.tx, head.ty);
   else if (head && L.tw && L.tw.swAt[head.ty * L.w + head.tx]) flipCircuit(head.tx, head.ty);   /* World 7: a circuit switch */
+  else if (head && L.tw && L.tw.toys2 && toys2Bonk(head.tx, head.ty)) { /* a toy of Christmas World 2 */ }
   else if (head && L.pzAt) pzBonk(head.tx, head.ty);   /* a puzzle room */
   if (!wasGround && P.onGround) {
     P.landT = 7; P.squash = 6;
@@ -11116,7 +11117,7 @@ function updatePlayer() {
   if (input.fireBuf > 0) input.fireBuf--;
   /* fixes run 2 (Shad: "when I have the party popper equipped I can't kick... I can't open a box"): with the Confetti
      Blaster, POW right beside a wooden board he faces is a KICK (it breaks the board); anywhere else it shoots */
-  const kickTheBoard = input.fireBuf > 0 && P.power === 'popper' && (boardAhead() || shootoutOn());   /* and in the hockey shootout it always is */
+  const kickTheBoard = input.fireBuf > 0 && P.power === 'popper' && (boardAhead() || shootoutOn() || toys2Near());   /* and in the hockey shootout it always is */
   if (input.fireBuf > 0 && P.power === 'popper' && !kickTheBoard && P.fireCd === 0 && blasts.length < 4) {
     blasts.push({ x: P.x + (P.face > 0 ? P.w : -6), y: P.y + 6, w: 6, h: 6, vx: P.face * 4.4, life: 55 });
     P.fireCd = 11; input.fireBuf = 0; SFX.pew();
@@ -16025,6 +16026,7 @@ function s2After() {
   if (L.areas) { const k = L.areas.findIndex((a) => P.x >= a.from * T && P.x < a.to * T); if (k >= 0 && S.stats.actT[k] == null) S.stats.actT[k] = stageTime; }
   if (S.hazards.length) s2HazardTick();
   xIceTick(); pzTick(); julTick();
+  if (L.tw && L.tw.toys2) toys2Tick();
   for (const B of S.bosses) { if (P.slow > 0 && frame % 3 && !(B.crab && B.state === 'crab' && !xSlowFar(B.crab))) continue; if (B.kind === 'mole') s2MoleTick(B); else if (B.C) xcTick(B); else if (B.kind === 'chase') s2ChaseTick(B); else s2TideTick(B); }
 }
 function s2BoxHit(box) {   /* 1 = a stomp from above, -1 = bumped into it, 0 = no touch */
@@ -21707,6 +21709,7 @@ function draw() {
   drawDinoFriend();
   drawVaderScout();
   xIceDraw(); julDraw(); pzDraw(); whRoomFloor();
+  if (L.tw && L.tw.toys2) toys2Draw();
   drawXcast();   /* the Christmas levels: the family, the pets and the guests */
   drawGoal();
   if (L.arena) drawArena();   /* B1: gates, floor marks, the boss and its tells */
@@ -22820,6 +22823,7 @@ function twistsOf(def, a, base, tw, w, set) {
     tw.on = true;
   }
   rideBuild(a, base, tw);   /* the Christmas places' own moving footholds */
+  if (a.toys2) toys2Build(a, base, tw);   /* TOYS OF CHRISTMAS WORLD 2 */
   if (a.spray) { tw.spray = true; tw.on = true; }   /* the wind's warning and gust are the falls' SPRAY: mist and droplets, not rain streaks (10-2) */
   for (const m of tw.movers) if (m.x == null) { m.x = m.x0; m.y = m.y0; m.dx = 0; m.dy = 0; }
   if (tw.movers.length || tw.circuit || tw.magnets.length || tw.signCols.length) tw.on = true;
@@ -22926,6 +22930,160 @@ function rideBacks(cx) {   /* the wheels, the rods and the chains, behind everyt
     }
   }
 }
+/* ============================================================ */
+/* ===== TOYS OF CHRISTMAS WORLD 2 ===== */
+/* (2026-12-23, an outside check: "the ideas are far better than the running and jumping between them".) One toy to a level, in
+   no other level, used three times: safe, with a consequence, and in a clever way. The level files (tools/season2/toys_w2.py)
+   say `toys2: [[kind, col, lift, {...}], ...]`; rows inside are as on the flat floor (12) and go up with `lift`.
+     7 'truck'  a remote-control truck: bonk its remote          8 'stone'  a curling stone he kicks along the ice
+     9 'cart'   a coupling: kick it, and a wagon rolls up        10 'cookie', 'cube' cookie he can eat, a sugar cube that melts
+     11 'cloud' a cloud he kicks through the sky (and rain)      12 'lamp'  platforms that are there only in the red light
+   Nothing gets lost: a toy that is kicked away comes back by itself. */
+const TOY2 = {};
+function toys2Build(a, base, tw) {
+  for (const [k, c, e, q] of a.toys2) {
+    const o = Object.assign({ k: k, base: base, e: e, c: c }, q);
+    o.X = (col) => (base + col) * T; o.Y = (row) => (row + e) * T;
+    (tw.toys2 || (tw.toys2 = [])).push(o); tw.on = true; TOY2[k].build(o, tw);
+  }
+}
+/* a foothold of a toy: a mover he lands on from above (the reach check reads `path`: everywhere it can be) */
+function toy2Pad(tw, o, w, f, path, more) { const m = Object.assign({ kind: 'pad', toy2: o, w: w, h: 6, x: 0, y: 0, dx: 0, dy: 0, f: f, path: path }, more); path(m, 0); m.dx = m.dy = 0; tw.movers.push(m); return m; }
+const toy2Set = (c, r, v) => { L.g[(r + (L.up | 0)) * L.w + c] = v; };
+const toy2On = (m) => !!(P && P.rideM === m && P.onGround && !P.dead);
+/* a kick that is in the air and has not touched this toy yet (each kick counts once for a toy); up: how far over his head it still counts */
+function toy2Kick(o, x, y, w, h, up) {
+  if (!(P.kickT > 0) || o.kn === P.kicks || P.dead) return false;
+  const age = KICK_F - P.kickT, b = kickBox(); if (age < KICK_ON0 || age > KICK_ON1) return false;
+  if (!(b.x - 12 < x + w && b.x + b.w + 12 > x && b.y - (up || 0) < y + h && b.y + b.h > y)) return false;
+  o.kn = P.kicks; return true;
+}
+function toys2Near() {   /* with the snowball launcher the button still kicks a toy he stands at */
+  if (!L || !L.tw || !L.tw.toys2) return false;
+  for (const o of L.tw.toys2) { const n = TOY2[o.k].near; if (n && n(o)) return true; }
+  return false;
+}
+function toys2Bonk(tx, ty) { for (const o of L.tw.toys2) { const b = TOY2[o.k].bonk; if (b && b(o, tx, ty)) return true; } return false; }
+function toys2Tick() {   /* after Kinan has moved */
+  const all = L.tw.toys2;
+  if (!L.tw.toys2In) { L.tw.toys2In = true; for (const o of all) if (TOY2[o.k].init) TOY2[o.k].init(o); }
+  for (const o of all) TOY2[o.k].tick(o);
+}
+function toys2Draw() { const ox = Math.round(camX); for (const o of L.tw.toys2) TOY2[o.k].draw(o, ox); }
+function toys2See() { return !L || !L.tw || !L.tw.toys2 ? [] : L.tw.toys2.map((o) => Object.assign({ k: o.k }, TOY2[o.k].see(o))); }
+const toy2Boof = (v) => { AudioSys.noise(0.16, { filter: 'lowpass', freq: 520, vol: v || 0.12 }); AudioSys.tone(150, 0.12, { type: 'sine', vol: 0.1, slide: 90 }); };
+/* a little white bubble with a picture in it: what to do here, without a word (it goes away once he has done it) */
+const TOY2_BOOT = ['..rrrr......', '..rrrr......', '..RRRR......', '..RRRR......', '..RRRRRR..y.', '..RRRRRRRRyy', '..RRRRRRRR.y', '..kkkkkkkkyy', '..kk.kkkk...'];
+const TOY2_INK = { r: '#ffffff', R: '#d8342c', k: '#3a2430', y: '#f6a53a' };
+function toy2Hint(x, y, what, dir) {
+  const b = Math.round(Math.sin(frame / 9) * 2), q = Math.floor(frame / 8) % 3; x = Math.round(x) - 14; y = Math.round(y) - 20 + b;
+  ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 1, y, 30, 17); ctx.fillRect(x, y - 1, 28, 19); ctx.fillRect(x + 11, y + 18, 6, 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, 28, 17); ctx.fillRect(x + 12, y + 17, 4, 2);
+  if (what === 'kick') {   /* a boot, a star where it hits, an arrow */
+    const f = dir < 0;
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 12; c++) { const k = TOY2_BOOT[r][c]; if (k !== '.') { ctx.fillStyle = k === 'r' ? '#c9d2e0' : TOY2_INK[k]; ctx.fillRect(x + (f ? 25 - c - q : 2 + c + q), y + 4 + r, 1, 1); } }
+    ctx.fillStyle = '#2f9a4a'; for (let k = 0; k < 4; k++) ctx.fillRect(f ? x + 4 + k : x + 22 - k + 1, y + 8 - k, 2, 1 + k * 2);
+  } else if (what === 'bonk') {
+    ctx.fillStyle = '#f6c445'; ctx.fillRect(x + 9, y + 2, 10, 5); ctx.fillStyle = '#8a5a14'; ctx.fillRect(x + 9, y + 6, 10, 1); ctx.fillStyle = '#2f9a4a';
+    ctx.fillRect(x + 13, y + 11 - q, 2, 5); for (let k = 0; k < 3; k++) ctx.fillRect(x + 13 - k, y + 9 + k - q, 2 + k * 2, 1);
+  } else if (what === 'drop') {
+    ctx.fillStyle = '#3f8fe0'; for (const [a, w, r] of [[13, 2, 3], [12, 4, 5], [11, 6, 7], [10, 8, 9], [11, 6, 13]]) ctx.fillRect(x + a, y + r, w, r === 9 ? 4 : 2); ctx.fillStyle = '#cfe8ff'; ctx.fillRect(x + 12, y + 9, 2, 2);
+  }
+}
+/* ---- 11: A CLOUD. A kick sends it gliding; on its back, a kick paddles it along. {c, r, w, a, b: how far it may go,
+   max: kicks before it is used up (it gets smaller with each one), rain: a grey one, a hop on it makes it rain,
+   sun: [c0, c1] a sunbeam, bow: [c0, c1, rise] rain in the sunbeam makes a rainbow to walk on, pot: [c, top] a thirsty flower} */
+TOY2.cloud = {
+  build(o, tw) {
+    o.w0 = o.w * T; o.hx = o.X(o.c); o.x = o.hx; o.y = o.Y(o.r); o.xa = o.X(o.a); o.xb = o.X(o.b + 1); o.vx = 0; o.n = 0; o.sq = 0; o.idle = 0; o.gone = 0; o.wet = 0; o.bowT = 0; o.bowN = 0; o.grow = 0;
+    o.m = toy2Pad(tw, o, o.w0, () => this.move(o), (q, t) => { q.x = o.xa + (o.xb - o.w0 - o.xa) * Math.min(1, t / 990); q.y = o.y; });
+    o.m.x = o.x;
+    if (o.bow) { const [c0, c1, up] = o.bow, x0 = o.X(c0), w = o.X(c1 + 1) - x0; o.by = o.Y(12); o.bx = x0; o.bw = w; o.bup = up;
+      o.bm = toy2Pad(tw, o, w, (m) => { m.off = !(o.bowT > 0); m.x = x0; m.y = this.arch(o, P ? P.x + P.w / 2 : x0); }, (q, t) => { q.x = x0; q.y = t < 500 ? o.by : o.by - up; }, { off: true }); }
+    if (o.pot) { const [c, top] = o.pot; o.px = o.X(c) - 8; o.pt = o.Y(top); o.pb = o.Y(12) - 14;
+      o.pm = toy2Pad(tw, o, 32, (m) => { m.x = o.px; m.y = o.pb + (o.pt - o.pb) * o.grow; m.off = o.grow < 0.1; }, (q, t) => { q.x = o.px; q.y = o.pb + (o.pt - o.pb) * Math.min(1, t / 990); }, { off: true }); }
+  },
+  arch(o, x) { const u = clamp((x - o.bx) / o.bw, 0, 1); return o.by - Math.sin(u * Math.PI) * o.bup; },
+  move(o) {
+    const m = o.m, on = toy2On(m), ww = o.max ? o.w0 - 9 * o.n : o.w0;
+    if (o.gone > 0) { if (--o.gone === 0) { o.x = o.hx; o.vx = 0; o.n = 0; m.off = false; m.w = o.w0; sparks(o.x + o.w0 / 2, o.y + 6, 8, ['#ffffff', '#cfe0ff']); SFX.pop(); } m.x = o.x; m.y = o.y; return; }
+    if (m.w !== ww) { o.x += (m.w - ww) / 2; m.w = ww; }
+    o.vx *= 0.965; if (Math.abs(o.vx) < 0.06) o.vx = 0;
+    o.x += o.vx;
+    if (o.x < o.xa || o.x + ww > o.xb) { o.x = clamp(o.x, o.xa, o.xb - ww); if (Math.abs(o.vx) > 0.8) { toy2Boof(0.07); o.sq = 1; } o.vx = 0; }   /* it docks there */
+    const far = Math.abs(o.x - o.hx) > 12, wants = P && P.x < o.hx + 30 && P.x + 40 > o.xa - 90;   /* he waits where it started: it comes back soon; else after ten seconds */
+    if (on || o.vx || !far) o.idle = 0; else o.idle++;
+    if (o.idle > (wants && !o.rain ? 50 : 600)) { const d = o.hx - o.x; o.x += clamp(d, -1.6, 1.6); if (Math.abs(d) < 2) { o.x = o.hx; o.n = 0; o.idle = 0; } }
+    o.sq = on ? Math.min(1, o.sq + 0.25) : Math.max(0, o.sq - 0.08);
+    m.x = o.x; m.y = o.y + Math.round(o.sq * 3);
+  },
+  near(o) { const b = kickBox(); return !o.gone && (P.rideM === o.m || b.x - 12 < o.m.x + o.m.w && b.x + b.w + 12 > o.m.x && b.y - 34 < o.m.y + 14 && b.y + b.h > o.m.y); },
+  tick(o) {
+    const m = o.m, on = toy2On(m);
+    if (!o.gone && toy2Kick(o, m.x, m.y - (on ? 24 : 0), m.w, on ? 60 : 14, 34)) {
+      if (o.max && o.n >= o.max) {   /* used up: a puff, and a new one where it started */
+        o.gone = 90; m.off = true; toy2Boof(0.14); for (let k = 0; k < 14; k++) part(m.x + rand(0, m.w), m.y + rand(0, 10), { vx: rand(-1, 1), vy: rand(-1, 0.4), g: -0.01, life: 34, size: 3, color: k % 2 ? '#ffffff' : '#cfdcff' }); pop(m.x + m.w / 2 - 12, m.y - 12, 'POOF!', 40, '#ffffff');
+      } else {
+        o.n++; o.did = true; o.vx = clamp(o.vx + P.face * (on ? 3.3 : o.rain ? 2.9 : 4.2), -5.4, 5.4); o.sq = 1; toy2Boof();
+        for (let k = 0; k < 7; k++) part(P.face > 0 ? m.x : m.x + m.w, m.y + rand(2, 12), { vx: -P.face * rand(0.4, 1.8), vy: rand(-0.4, 0.4), g: 0, life: 24, size: 3, color: k % 2 ? '#ffffff' : '#cfdcff' });
+      }
+    }
+    if (on && !o.was) { toy2Boof(0.06); o.did = o.did || !!o.rain && o.did; if (o.rain) { if (!(o.wet > 0)) { AudioSys.noise(1.6, { filter: 'highpass', freq: 3800, vol: 0.05 }); pop(m.x + m.w / 2 - 14, m.y - 26, 'SPLOOSH!', 40, '#8fd0ff'); } o.wet = 210; } }
+    o.was = on;
+    if (o.wet > 0) {
+      o.wet--; const cx = o.x + m.w / 2;
+      if (o.pot && Math.abs(cx - o.px - 16) < 30 && o.grow < 1) { if (!o.grow) SFX.power(); o.grow = Math.min(1, o.grow + 0.011); if (o.grow === 1) { SFX.flag(); pop(o.px - 6, o.pt - 22, 'THANK YOU!', 60, '#ffe27a'); sparks(o.px + 16, o.pt, 12, ['#ffe27a', '#ff9bc8', '#fff']); } }
+      if (o.sun && cx > o.X(o.sun[0]) - 6 && cx < o.X(o.sun[1] + 1) + 6) { if (!(o.bowT > 0)) { [523, 587, 659, 784, 880, 1047].forEach((f, i) => AudioSys.tone(f, 0.2, { type: 'triangle', vol: 0.08, at: i * 0.07 })); pop(o.bx + 10, o.by - 40, 'RAINBOW!', 70, '#ffe27a'); o.bowN = 0; o.bows = (o.bows || 0) + 1; } o.bowT = 1020; }
+    }
+    if (o.bowT > 0) { o.bowT--; if (o.bowN < 1) o.bowN = Math.min(1, o.bowN + 0.03); if (o.bowT < 200 && toy2On(o.bm)) o.bowT = 200; }
+    if (o.bow && !o.bows && P.x > o.X(o.sun[0]) - 60 && P.x < o.bx + 20) { o.think = (o.think || 0) + 1; if (o.think % 900 === 500) toast('🌧️ + ☀️ = 🌈', 3200); }
+  },
+  see(o) { return { x: o.m.x, y: o.m.y, w: o.m.w, vx: o.vx, off: !!o.m.off, on: toy2On(o.m), xa: o.xa, xb: o.xb, n: o.n, max: o.max || 0, rain: !!o.rain, wet: o.wet, bow: o.bow ? o.bowT : -1, onBow: !!(o.bm && toy2On(o.bm)), bx: o.bx, bw: o.bw, sun: o.sun ? o.X(o.sun[0]) + 24 : 0, grow: o.grow, z0: o.xa - 5 * T, z1: o.end ? o.X(o.end) : o.xb }; },
+  draw(o, ox) {
+    const m = o.m, cy0 = camY;
+    if (o.sun) {   /* the sun's beam: a stripe of light, and a sleepy sun at its top */
+      const x0 = o.X(o.sun[0]) - ox, x1 = o.X(o.sun[1] + 1) - ox, gy = o.Y(12), sx = x1 + 34, sy = cy0 + 22;
+      if (x1 > -80 && x0 < W + 80) {
+        ctx.globalAlpha = 0.2 + 0.05 * Math.sin(frame / 22); ctx.fillStyle = '#fff2a8'; ctx.beginPath(); ctx.moveTo(sx - 9, sy); ctx.lineTo(sx + 9, sy + 6); ctx.lineTo(x1, gy); ctx.lineTo(x0, gy); ctx.fill(); ctx.globalAlpha = 0.5; ctx.fillRect(x0, gy - 2, x1 - x0, 2); ctx.globalAlpha = 1;
+        ctx.fillStyle = '#f39a3a'; for (let k = 0; k < 8; k++) { const an = k * 0.7854 + frame / 160; ctx.fillRect(Math.round(sx + Math.cos(an) * 17) - 2, Math.round(sy + Math.sin(an) * 17) - 2, 4, 4); }
+        ctx.beginPath(); ctx.arc(sx, sy, 13, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(sx, sy, 11, 0, 6.284); ctx.fill();
+        ctx.fillStyle = '#7a4a14'; ctx.fillRect(sx - 6, sy - 2, 3, o.bowT > 0 ? 1 : 3); ctx.fillRect(sx + 3, sy - 2, 3, o.bowT > 0 ? 1 : 3); ctx.fillRect(sx - 3, sy + 4, 6, 1); ctx.fillRect(sx - 4, sy + 3, 1, 1); ctx.fillRect(sx + 3, sy + 3, 1, 1); ctx.fillStyle = '#ff9a6a'; ctx.fillRect(sx - 9, sy + 2, 3, 2); ctx.fillRect(sx + 6, sy + 2, 3, 2);
+      }
+    }
+    if (o.bow && o.bowT > 0) {
+      const x0 = o.bx - ox, dim = o.bowT < 150 && Math.floor(o.bowT / 8) % 2; ctx.globalAlpha = dim ? 0.45 : 0.92;
+      const a = Math.max(0, -x0), b = Math.min(o.bw * o.bowN, W - x0), C = ['#ff5a5f', '#ff9a3a', '#ffe04a', '#54c96a', '#4a9cf0', '#9a6cf0'];
+      for (let q = 0; q < 6; q++) { ctx.fillStyle = C[q]; for (let x = a - a % 4; x < b; x += 4) ctx.fillRect(Math.round(x0 + x), Math.round(this.arch(o, o.bx + x + 2)) + q * 3, 4, 3); }
+      ctx.fillStyle = '#ffffff'; for (let x = a - a % 4; x < b; x += 4) if ((x + frame) % 40 < 12) ctx.fillRect(Math.round(x0 + x), Math.round(this.arch(o, o.bx + x + 2)), 4, 1); ctx.globalAlpha = 1;
+    }
+    if (o.pot) this.flower(o, ox);
+    const x = Math.round(m.x - ox), y = Math.round(m.y + (toy2On(m) ? 0 : Math.sin(frame / 26 + o.c) * 1.4)), w = m.w;
+    if (o.gone > 0 || x > W + 30 || x + w < -30) return;
+    const C = o.rain ? ['#93a0c8', '#c6cfe8', '#5d6896'] : ['#e9f1ff', '#ffffff', '#93a6da'], n = Math.max(3, Math.round(w / 12)), st = w / n, sq = o.sq * 1.6;
+    if (o.wet > 0) { const gy = o.Y(12); ctx.fillStyle = 'rgba(150,205,255,.85)'; for (let k = 0; k < w / 4; k++) { const len = gy - y - 14, q = (frame * 5 + k * 47) % len; ctx.fillRect(x + 2 + k * 4, Math.round(y + 14 + q), 1, 5); } ctx.fillStyle = '#dff1ff'; for (let k = 0; k < 4; k++) ctx.fillRect(x + (k * 13 + frame * 3) % w, gy - 2 - (frame + k) % 3, 2, 1); }
+    ctx.fillStyle = C[2]; for (let k = 0; k < n; k++) { ctx.beginPath(); ctx.arc(x + st * (k + 0.5), y + 9 - sq * 0.4, st * 0.66 + (k % 2) * 2, 0, 6.284); ctx.fill(); }
+    ctx.fillStyle = C[0]; for (let k = 0; k < n; k++) { ctx.beginPath(); ctx.arc(x + st * (k + 0.5), y + 7 - sq * 0.4, st * 0.62 + (k % 2) * 2, 0, 6.284); ctx.fill(); }
+    ctx.fillStyle = C[1]; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - 1, y, w + 2, 6, 3); else ctx.rect(x, y, w, 6); ctx.fill();
+    const fx = x + (w >> 1), big = o.sq > 0.5; ctx.fillStyle = '#39406a';   /* its face: asleep, till somebody hops on */
+    if (big) { ctx.fillRect(fx - 7, y + 6, 2, 3); ctx.fillRect(fx + 5, y + 6, 2, 3); ctx.fillRect(fx - 2, y + 10, 4, 2); } else { ctx.fillRect(fx - 8, y + 8, 4, 1); ctx.fillRect(fx + 4, y + 8, 4, 1); ctx.fillRect(fx - 1, y + 11, 3, 1); }
+    ctx.fillStyle = '#ff9bb8'; ctx.fillRect(fx - 11, y + 10, 3, 2); ctx.fillRect(fx + 8, y + 10, 3, 2);
+    if (o.max && o.n >= o.max && frame % 16 < 8) { ctx.globalAlpha = 0.5; ctx.fillStyle = '#ff9a9a'; ctx.fillRect(x, y, w, 5); ctx.globalAlpha = 1; }   /* the last push is used up */
+    if (!o.did && Math.abs(P.x - m.x - w / 2) < 110) toy2Hint(fx, y - 14 - (toy2On(m) ? 26 : 0), 'kick', 1);
+    else if (o.rain && !o.wet && !o.bowT && Math.abs(o.x + w / 2 - o.X(o.sun[0]) - 24) < 30 && !toy2On(m)) toy2Hint(fx, y - 14, 'drop');
+  },
+  flower(o, ox) {   /* a flower in a pot: thirsty (a drop over it) until it rains on it; then it shoots up, with a leaf on top to stand on */
+    const x = Math.round(o.px + 16 - ox), g = o.Y(12), top = Math.round(o.pb + (o.pt - o.pb) * o.grow); if (x < -40 || x > W + 40) return;
+    ctx.fillStyle = '#8a3a24'; ctx.fillRect(x - 8, g - 11, 16, 11); ctx.fillStyle = '#c9603a'; ctx.fillRect(x - 7, g - 10, 14, 9); ctx.fillStyle = '#e8875a'; ctx.fillRect(x - 9, g - 13, 18, 4);
+    if (!o.grow) {
+      const s = Math.round(Math.sin(frame / 30)); ctx.fillStyle = '#7f8a3a'; ctx.fillRect(x - 1, g - 22, 2, 10); ctx.fillRect(x + 1, g - 24, 5, 2); ctx.fillStyle = '#c99a6a'; ctx.fillRect(x + 5 + s, g - 25, 7, 8); ctx.fillStyle = '#a8743f'; ctx.fillRect(x + 7 + s, g - 23, 3, 3);
+      if (Math.abs(P.x - o.px) < 200) toy2Hint(x + 2, g - 30, 'drop'); return;
+    }
+    ctx.fillStyle = '#2f7d3a'; for (let y = top + 6; y < g - 12; y += 3) ctx.fillRect(x - 2 + Math.round(Math.sin(y / 11 + frame / 50) * 2), y, 4, 3);
+    ctx.fillStyle = '#5cc46a'; for (let y = g - 26, k = 0; y > top + 18; y -= 22, k++) { ctx.beginPath(); ctx.ellipse(x + (k % 2 ? 9 : -9), y, 8, 3, k % 2 ? -0.4 : 0.4, 0, 6.284); ctx.fill(); }
+    ctx.fillStyle = '#e8568a'; for (let k = 0; k < 8; k++) { const an = k * 0.7854; ctx.beginPath(); ctx.arc(x + Math.cos(an) * 12, top + 8 + Math.sin(an) * 5, 5, 0, 6.284); ctx.fill(); }
+    ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.ellipse(x, top + 6, 14, 6, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#fff1a8'; ctx.fillRect(x - 13, top, 26, 3);
+    ctx.fillStyle = '#7a4a14'; ctx.fillRect(x - 5, top + 5, 2, 2); ctx.fillRect(x + 3, top + 5, 2, 2); ctx.fillRect(x - 2, top + 8, 4, 1);
+  }
+};
 function twistsPre() {   /* before Kinan moves: the movers move (and carry him), the gust clock, the magnets */
   const tw = L.tw; tw.t++;
   if (tw.ride) { const on = P.x > tw.ride[0] * T && P.x < tw.ride[1] * T; tw.rideV = clamp(tw.rideV + (on ? 0.03 : -0.05), 0, 5); tw.rideX += tw.rideV; }   /* xmas-9: the train pulls out when he is on board, and rolls into the last station */
@@ -37951,6 +38109,7 @@ window.__k11 = window.__k11DevOnly() ? {
   },
   audio: () => (AudioSys.ctx ? AudioSys.ctx.state : 'none'),
   drawInfo: () => (window.__k11Draw ? Object.assign({}, window.__k11Draw) : null),
+  toys2: () => toys2See(),
   puz: () => pzInfo(), pzNext: () => { const R = pzNow(); return R && R.state === 'live' ? PZ.next(R.kind, R.s) : null; },   /* (the answer: for the tests and the pictures only) */
   puzzle: () => (puzzle ? { kind: puzzle.kind, stage: puzzle.stage, j: puzzle.j, solved: puzzle.solved, step: puzzle.step, lamps: puzzle.lamps.slice(), order: puzzle.order.slice(),
     ents: puzzle.ents.map((e) => ({ x: e.x, on: !!e.on })), gold: puzzle.gold ? Object.assign({}, puzzle.gold) : null } : null),

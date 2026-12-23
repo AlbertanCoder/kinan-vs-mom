@@ -265,6 +265,57 @@ function pageInstall() {
     },
     art: (v) => pzWay(v.t, String, ['left', 'right', 'up', 'down'], (t2, d) => { const h = t2.indexOf(5), x = h % 3, y = Math.floor(h / 3), [a, b] = { left: [x + 1, y], right: [x - 1, y], up: [x, y + 1], down: [x, y - 1] }[d]; if (a < 0 || a > 2 || b < 0 || b > 1) return null; const n = t2.slice(); n[h] = n[b * 3 + a]; n[b * 3 + a] = 5; return n; }, (t2) => String(t2) === '0,1,2,3,4,5')
   };
+  /* ===== TOYS OF CHRISTMAS WORLD 2 =====: what each toy looks like comes from __k11.toys2() (what a player sees); how to use it is
+     worked out here. Each one gives the keys of this frame: {to: where to go (px), jump: hold frames, fire, face, still} or null (run on as usual) */
+  const T2 = {
+    hop(g, m, q, x0, x1, y) {   /* onto a small foothold from the ground: from where he stands, a jump and steer to its middle */
+      const { P } = g, cx = P.x + P.w / 2, mid = (x0 + x1) / 2, d = mid - cx;
+      if (P.onGround) return Math.abs(d) < 44 ? { to: mid, jump: 20 } : { to: mid - Math.sign(d) * 30 };
+      return { to: Math.max(x0 + 8, Math.min(x1 - 8, cx)) };
+    },
+    cloud(g, m, q) {
+      const { P, T } = g, cx = P.x + P.w / 2, feet = P.y + P.h; if (q.off) return { still: true };
+      if (q.rain) {
+        if (q.onBow) return { to: cx + 60 };
+        if (q.bow > 260 && P.onGround) return { to: cx + 60 };
+        if (q.bow > 0) return q.on ? { to: cx + 60 } : { still: P.onGround };
+        const mid = q.x + q.w / 2; if (q.on) return Math.abs(mid - q.sun) < 26 ? { still: true } : q.wet ? { to: mid - 40 } : { still: true };
+        if (Math.abs(q.vx) > 0.3) return { still: true };
+        if (Math.abs(mid - q.sun) > 26) return Math.abs(cx - (q.x - 4)) > 10 ? { to: q.x - 4 } : { fire: true, face: 1 };
+        return T2.hop(g, m, q, q.x, q.x + q.w, q.y);
+      }
+      if (cx > q.xb - 4 && P.onGround && !q.on) return null;
+      if (q.on) {
+        if (q.xb - q.x - q.w < 6) return Math.abs(q.y + 0 - 192) < 6 ? { to: cx + 60 } : cx < q.x + q.w - 14 ? { to: cx + 40 } : { to: cx + 60, jump: 24 };
+        const mid = q.x + q.w / 2; if (Math.abs(q.vx) < 0.5) return { fire: true, face: 1 };
+        return Math.abs(mid - cx) > 5 ? { to: mid } : { still: true };
+      }
+      if (q.x + q.w < cx - 60 && P.onGround) return { still: true };   /* gone without him: it comes back */
+      if (!P.onGround) return { to: q.xb - q.x - q.w < 6 && feet < q.y + 4 ? cx + 40 : Math.max(q.x + 8, Math.min(q.x + q.w - 8, cx + 12)) };
+      if (Math.abs(q.y - 192) < 6) return cx < q.xa - 14 || q.x > q.xa + 24 && cx < q.xa - 8 ? { to: q.x < q.xa + 24 ? q.x + 20 : q.xa - 12 } : { to: q.x + q.w / 2 };
+      return T2.hop(g, m, q, q.x, q.x + q.w, q.y);
+    },
+  };
+  function toyKeys(g, m) {
+    if (!k.toys2 || !g.L.tw || !g.L.tw.toys2) return null;
+    const { P, input } = g, cx = P.x + P.w / 2;
+    if (P.dead) return null;
+    for (const q of k.toys2()) {
+      if (cx < q.z0 || cx > q.z1 || !T2[q.k]) continue;
+      const a = T2[q.k](g, m, q); if (!a) continue;
+      if (a0.clumsy && P.onGround && (a.jump || a.fire) && !(m.t2w > m.f)) { if (!m.t2w || m.f - m.t2w > 24) { m.t2w = m.f + 6 + Math.floor(Math.random() * 40); } }   /* (he looks first) */
+      if (m.t2w > m.f) { a.jump = 0; a.fire = false; a.still = true; }
+      m.mode = 'toy'; m.noProg = Math.min(m.noProg, 300); m.dbg = { toy: q.k, a };
+      let dir = a.still || a.to == null ? 0 : a.to > cx + 3 ? 1 : a.to < cx - 3 ? -1 : 0;
+      if (a.fire) { if (a.face && P.face !== a.face) dir = a.face; else if (m.f - (m.lastFire || 0) > 26) { input.fireBuf = 10; m.lastFire = m.f; } }
+      if (a.jump && P.onGround && m.f - (m.lastPress || 0) > 10) press(m, input, a0.clumsy ? a.jump - 4 + Math.floor(Math.random() * 6) : a.jump);
+      if (dir && P.onGround && !P.rideM && !a.push) { const fx = Math.floor((dir > 0 ? P.x + P.w + 4 : P.x - 5) / g.T), fr = Math.floor((P.y + P.h - 1) / g.T); if (g.solid(fx, fr) && !g.solid(fx, fr - 3) && m.f - (m.lastPress || 0) > 10) press(m, input, 16); }   /* a low step on the way */
+      input.jump = m.hold > 0; if (m.hold > 0) m.hold--;
+      input.left = dir < 0; input.right = dir > 0; input.down = !!a.down; input.fireHeld = false; input.runHeld = false;
+      return { dir };
+    }
+    return null;
+  }
   /* one frame's keys */
   function decide(g, m) {
     const { P, L, input, solid, tileAt, T } = g, S = L.s2;
@@ -477,6 +528,7 @@ function pageInstall() {
       }
       m.dbg = { tx: Math.round(tx), dir: still ? 0 : Math.sign(tx - cx), mode, kind: Z0.kind, move: m.pzK };
     }
+    if (mode === 'run') { const t2 = toyKeys(g, m); if (t2) return t2.dir; }   /* TOYS OF CHRISTMAS WORLD 2 */
     for (const s of (L.tw && L.tw.signs) || []) if (s.kind === 'jump' && P.onGround && s.x - (P.x + P.w) > -2 && s.x - (P.x + P.w) < 20) { wantJump = true; holdN = 12; }   /* a low cable: hop over it */
     let dir = still ? 0 : tx > cx + 3 ? 1 : tx < cx - 3 ? -1 : 0;
     m.dbg = { tx: Math.round(tx), dir, mode, feet: Math.round(feet), climbTo: m.climbTo ? [m.climbTo.x / T, m.climbTo.top / T, m.climbTo.bot / T] : null };
