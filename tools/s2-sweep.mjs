@@ -253,6 +253,10 @@ function pageInstall() {
       if (k !== 'alone' && s.side[k] !== s.at) return null; const side = s.side.slice(); if (k !== 'alone') side[k] = 1 - s.at;
       return v.bad.some(([a, b]) => side[a] === s.at && side[b] === s.at) ? null : { at: 1 - s.at, side };
     }, (s) => s.side.every(Boolean)),
+    stars(v) {   /* one line through every star picture: the first star of a way that uses up all the lines, or a fresh sky when there is none from here */
+      const trail = (at, left) => { if (!left.length) return []; for (const q of left) if (q.includes(at)) { const to = q[0] === at ? q[1] : q[0], w = trail(to, left.filter((z) => z !== q)); if (w) return [to, ...w]; } return null; };
+      if (v.at < 0) return [0, 1, 2, 3, 4].find((k2) => trail(k2, v.left)); const w = trail(v.at, v.left); return w ? w[0] : 'reset';
+    },
     case(v) {
       if (v.round === 0) return v.row.indexOf(v.clue);   /* (he knows his own family) */
       if (v.round === 2) { const k = v.mark.indexOf(false); return k < 0 ? 'try' : k; }   /* six owners: everybody */

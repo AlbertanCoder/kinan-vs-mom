@@ -13,7 +13,7 @@ const html = readFileSync(join(process.cwd(), '..', 'index.html'), 'utf8');
 const part = /\/\* PZ RULES START \*\/([\s\S]*?)\/\* PZ RULES END \*\//.exec(html);
 const PZ = new Function(`${part ? part[1] : ''};return PZ`)() as Rules;
 const rng = (a: number) => () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const LEVELS = [0, 1, 2], DEALS = 60, SEARCHED = ['scale', 'socks', 'puck', 'train', 'lights', 'beam', 'crane', 'art', 'jugs', 'ferry'];
+const LEVELS = [0, 1, 2], DEALS = 60, SEARCHED = ['scale', 'socks', 'puck', 'train', 'lights', 'beam', 'crane', 'art', 'jugs', 'ferry', 'stars'];
 
 /* walk through EVERY position he can bring a deal into, then back from the solved ones: what is left over is a dead end */
 function stuckIn(kind: string, s: S): string[] {
@@ -33,7 +33,7 @@ function stuckIn(kind: string, s: S): string[] {
 }
 
 describe('the puzzle rooms', () => {
-  it('there are fifteen different ones', () => expect(PZ.all).toEqual(['song', 'scale', 'socks', 'puck', 'train', 'bake', 'lights', 'beam', 'elves', 'clocks', 'crane', 'art', 'jugs', 'ferry', 'case']));
+  it('there are sixteen different ones', () => expect(PZ.all).toEqual(['song', 'scale', 'socks', 'puck', 'train', 'bake', 'lights', 'beam', 'elves', 'clocks', 'crane', 'art', 'jugs', 'ferry', 'case', 'stars']));
 
   for (const kind of SEARCHED) it(`${kind}: every deal can be solved, from every position he can bring it into`, () => {
     const K = PZ.kinds[kind], seen = new Set<string>();
@@ -47,7 +47,7 @@ describe('the puzzle rooms', () => {
       const t = PZ.copy(s); for (const m of w!) { expect(t.done).toBeFalsy(); K.act(t, m); }
       expect(t.done).toBe(true);
       if (i < 25) expect(stuckIn(kind, s), `${kind} ${lv} ${i}: positions with no way out`).toEqual([]);
-      const b = PZ.copy(s); for (const m of w!.slice(0, -1)) K.act(b, m); K.back(b); expect(K.key!(b)).toBe(kind === 'jugs' ? '1:0,0' : K.key!(s));   /* the reset really is the start again (the cocoa: of the round he is in) */
+      const b = PZ.copy(s); for (const m of w!.slice(0, -1)) K.act(b, m); K.back(b); expect(K.key!(b)).toBe(kind === 'jugs' ? '1:0,0' : kind === 'stars' ? `${lv > 1 ? 2 : 1}:-1,0` : K.key!(s));   /* the reset really is the start again (the cocoa and the star pictures: of the round he is in) */
     }
     expect(seen.size, 'different deals').toBeGreaterThan(kind === 'crane' ? 16 : 24);   /* (three beams on three spots: 27 ways in all); dealt anew: not the same few over and over */
   }, 30_000);
@@ -61,7 +61,7 @@ describe('the puzzle rooms', () => {
     }
   });
 
-  it('the dinner rush (the July level, none of the fifteen): every plate has one table, and whoever remembers gets there', () => {
+  it('the dinner rush (the July level, none of the sixteen): every plate has one table, and whoever remembers gets there', () => {
     const K = PZ.kinds.rush as Kind & { shut: (s: S) => boolean }; expect(PZ.all).not.toContain('rush');
     for (const lv of LEVELS) for (let i = 0; i < DEALS; i++) {
       const r = rng(i * 23 + lv), s = K.make(r, lv) as S & { n: number; want: number[]; seat: number[]; plates: number[]; at: number; fed: boolean[]; swap: number[] | null };
@@ -100,6 +100,22 @@ describe('the puzzle rooms', () => {
       expect(K.act(s, 'try'), 'nobody').toBe('wrong');
       for (let k = 0; k < 6; k++) { expect(s.done).toBeFalsy(); K.act(s, (k + i) % 6); if (k < 5) { expect(K.act(s, 'try'), 'not all of them').toBe('wrong'); expect(s.mark[s.miss]).toBe(false); } }
       expect(K.act(s, 'try')).toBe('done');
+    }
+  });
+  it("Santa's house in one line: the first star can not go wrong, the house only from its two bottom corners, and a dead end starts over by itself", () => {
+    type Pic = [number, number][]; const K = PZ.kinds.stars as Kind & { odd: (p: Pic) => number[]; trail: (p: Pic, at: number, on: number) => number[] | null };
+    for (const lv of LEVELS) for (let i = 0; i < DEALS; i++) {
+      const r = rng(i * 19 + lv), s = K.make(r, lv) as S & { pics: Pic[]; at: number; on: number; round: number }; expect(s.pics.length).toBe([2, 2, 3][lv]);
+      s.pics.forEach((p, n) => {
+        expect(new Set(p.map((q) => [...q].sort().join())).size, 'no line twice').toBe(p.length); expect(p.length).toBe([5, 8, 9][n]);
+        const good = [0, 1, 2, 3, 4].filter((k) => K.trail(p, k, 0)), odd = K.odd(p); expect(good).toEqual(odd.length ? odd : [0, 1, 2, 3, 4]);
+        expect(odd.length).toBe(n ? 2 : 0); if (n === 1) expect(odd).toEqual([1, 3]); if (n === 2) expect(odd).not.toEqual([1, 3]);
+      });
+      const any = (left: number[]) => left[Math.floor(r() * left.length)];   /* the warm-up: whatever he draws, it works */
+      K.act(s, any([0, 1, 2, 3, 4])); for (let n = 0; n < 5; n++) { const p = s.pics[0], to = p.filter((q, j) => !(s.on >> j & 1) && q.includes(s.at)).map((q) => (q[0] === s.at ? q[1] : q[0])); expect(K.act(s, any(to))).toBe(n < 4 ? 'go' : 'round'); }
+      for (const k of [2, 0, 4]) expect(K.act(s, k)).toBe('go'); const was = K.key!(s); expect([K.act(s, 0), K.act(s, 4), K.act(s, 3)].slice(0, 2), 'used, or he is there already').toEqual(['no', 'no']);
+      expect(K.key!(s)).not.toBe(was); K.back(s); for (const k of [2, 0, 4]) K.act(s, k); expect(PZ.next('stars', s), 'no way on from here: the arrow points at the fresh start').toBe('back');
+      expect(K.act(s, 2), 'stuck at the top').toBe('wrong'); expect([s.at, s.on, s.round]).toEqual([-1, 0, 1]);
     }
   });
   it('the cable car: a trip that would leave trouble behind never happens, and one passenger has to come back (not on easy)', () => {

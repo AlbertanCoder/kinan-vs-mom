@@ -161,6 +161,9 @@ PZ_SAY = {
     'ferry': ('dad', ['DAD', "There is ONE seat beside you, bud. Take everybody across, and watch who you leave ALONE together!"],
               ['DAD', "First trip, bud: who can you take, so that the ones you LEAVE get along? And later, you may bring somebody BACK."],
               ['DAD', "I used to be scared of cable cars, bud. But now I am OVER it."]),
+    'stars': ('annie', ['ANNIE', "Draw the star picture in ONE go, detective! Bonk one star after the other, and never use a line TWICE."],
+              ['ANNIE', "It matters where you START, detective. Count the lines at every star. Two of the stars are special!"],
+              ['DAD', "Santa's house has a special room for this, bud. The DRAWING room!"]),
     # the last level's own case. The rest of its lines are in index.html (CASE_SAY)
     'case': (None, ['KINAN', "Six clues in bags. Six suspects in a row. Whose is whose? Bonk the block under the right one!"],
              ['GRANDPA', "(on the phone) Read EVERY word on that board, kiddo. And when you think you have the thief... count the clues again."],
@@ -547,7 +550,7 @@ a.say(28, 'KINAN', 'I can jump SO HIGH up here! It is like the moon, but fluffy!
 a.run(16); cast(a, 11, 'annie', bark='FLUFFY!'); a.gap(3); power(a); a.run(10, fly=True); a.stairs(); a.gap(3); a.run(12, hidden=True); a.tower('ladder', visible='heart'); a.run(10); a.tunnel(8, golden=True); a.run(10)
 a.say(a.c, 'DAD', "(on the phone) I'd climb up there too, bud, but my head is already in the CLOUDS.")
 a.say(a.c + 1, 'GRANDPA', '(on the phone) Four out of ten, son. It floated right past me.')
-a.run(14)
+a.run(14); room(a, 'stars')
 zone(a, 'lowGrav'); a = L.act('THE STORM CLOUD')
 a.say(3, 'MOM', '(on the phone) Sweetie, WHERE are you? I can hear wind. Again.')
 a.say(4, 'KINAN', "I'm... upstairs, Mom!")

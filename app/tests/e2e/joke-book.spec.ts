@@ -47,7 +47,7 @@ test('the Christmas book: three pages, the joke read again by a tap, nothing to 
   await expect(page.locator('#bookSay')).toContainText('toilet paper');
   await expect(page.locator('[data-j="xj02"]')).toBeDisabled();
   await page.locator('.bktab[data-tab="pieces"]').click();
-  await expect(page.locator('#bookBody .bk')).toHaveCount(15);
+  await expect(page.locator('#bookBody .bk')).toHaveCount(16);
   await expect(page.locator('#bookBody .bk.got')).toHaveText(/SINGING CHIMNEYS/);
   await page.locator('.bktab[data-tab="canes"]').click();
   await expect(page.locator('#bookBody .bk')).toHaveCount(28);

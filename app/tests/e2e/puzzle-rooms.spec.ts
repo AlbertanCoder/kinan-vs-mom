@@ -8,7 +8,7 @@ type Room = { kind: string; state: string; shut: boolean; x0: number; busy: bool
 type Dev = { teleport: (x: number) => void; playLevel: (id: string) => void; tough: (k: string) => unknown; storyStop?: () => void; puz: () => Room | null; pzNext: () => string | number | null; progress: () => { xmas: Record<string, number> };
   petWorld: () => { P: { x: number; w: number; vx: number; hp: number; onGround: boolean }; L: { pzAt?: unknown; arena?: { state: string } | null; s2: { pz?: { x0: number }[] } } } };
 type Win = Window & { __k11: Dev; KinanLevels: { ready: boolean } };
-const ROOMS: [number, string][] = [[3, 'song'], [4, 'scale'], [6, 'socks'], [8, 'puck'], [9, 'train'], [10, 'bake'], [13, 'lights'], [14, 'elves'], [15, 'beam'], [16, 'jugs'], [17, 'ferry'], [20, 'clocks'], [21, 'crane'], [22, 'art'], [24, 'case']];
+const ROOMS: [number, string][] = [[3, 'song'], [4, 'scale'], [6, 'socks'], [8, 'puck'], [9, 'train'], [10, 'bake'], [11, 'stars'], [13, 'lights'], [14, 'elves'], [15, 'beam'], [16, 'jugs'], [17, 'ferry'], [20, 'clocks'], [21, 'crane'], [22, 'art'], [24, 'case']];
 
 test.setTimeout(120_000);
 class Hands {   /* Kinan's hands: the keyboard, or a finger on the game's own cross and JUMP button */
@@ -83,7 +83,7 @@ for (const [level, kind] of ROOMS) test(`${kind} (Christmas ${level}): a wrong t
   let n = 0, off = 0;
   for (; n < 80; n++) { z = (await h.room())!; if (!z || z.state !== 'live') break; if (!z.on) { off++; await h.press('?'); continue; }   /* (a new round: the arrow is off again) */
     if (z.arrow == null) { await page.waitForTimeout(120); continue; } await h.press(z.arrow); }
-  expect(n).toBeLessThan(80); if (['case', 'jugs', 'song', 'clocks'].includes(kind)) expect(off, 'every new round starts without the arrow').toBeGreaterThan(0);
+  expect(n).toBeLessThan(80); if (['case', 'jugs', 'song', 'clocks', 'stars'].includes(kind)) expect(off, 'every new round starts without the arrow').toBeGreaterThan(0);
   await h.leave();
   expect((await h.at()).hp).toBe(hearts); expect(await piece(page, kind), 'no gold piece with the arrow').toBe(0); expect(h.errors).toEqual([]);
 });
@@ -128,4 +128,25 @@ for (const [level, kind] of [[16, 'jugs'], [17, 'ferry'], [24, 'case']] as [numb
     await h.press((await page.evaluate(() => (window as unknown as Win).__k11.pzNext()))!);
   }
   await h.leave(); expect(await piece(page, kind)).toBe(1); if (kind === 'case') expect(early).toBe(true); expect(h.errors).toEqual([]);
+});
+
+/* SANTA'S HOUSE IN ONE LINE (Christmas 11): what a kid does: a star, then the house from the top (that never works), then from the bottom */
+test("stars: a line that is not there costs nothing, a dead end starts over by itself, the house from the bottom corner opens the door: the sixteenth gold piece", async ({ page }, info) => {
+  type See = { round: number; at: number; left: [number, number][] };
+  await page.addInitScript(() => {   /* a save from before this room was built: all fifteen pieces */
+    if (localStorage.getItem('stars-seed')) return; localStorage.setItem('stars-seed', '1'); const xmas: Record<string, number> = {}; for (let i = 1; i < 11; i++) xmas['xmas-' + i] = 1;
+    for (const k of ['song', 'scale', 'socks', 'puck', 'train', 'bake', 'lights', 'beam', 'elves', 'clocks', 'crane', 'art', 'jugs', 'ferry', 'case']) xmas['pz_' + k] = 1;
+    const s = JSON.stringify({ unlocked: 3, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, pets: { ids: ['cat1'] }, xmas, goldenCandles: {}, voices: false }); localStorage.setItem('kinan-remaster-v1', s); localStorage.setItem('kinan-remaster-v1-backup', s);
+  });
+  const h = new Hands(page, isTouch(info.project.name)); await h.enter(11); const see = async () => (await h.room())!.see as See;
+  const hearts = (await h.at()).hp; expect((await see()).left.length).toBe(5);
+  await h.press(1); await h.press(0); expect((await see()).at, 'no line from there to there: he is where he was').toBe(1); expect((await h.room())!.tries).toBe(0);
+  for (const k of [2, 3, 0, 4, 1]) await h.press(k); expect(await see()).toMatchObject({ round: 1, at: -1 }); expect((await see()).left.length).toBe(8);
+  for (const k of [2, 0, 4, 2]) await h.press(k);
+  let z = (await h.room())!; expect(z.tries).toBe(1); expect(z.state).toBe('live'); expect(await see()).toMatchObject({ round: 1, at: -1 }); expect((await see()).left.length, 'a fresh sky').toBe(8);
+  await h.press(1); await h.press(0); await h.press('reset'); expect((await see()).left.length, 'the block does the same').toBe(8);
+  for (const k of [1, 0, 2, 4, 0, 3, 4, 1, 3]) await h.press(k);
+  z = (await h.room())!; expect(['won', 'open']).toContain(z.state); await expect(page.locator('#toast')).toContainText('16 of 16'); await h.leave();
+  expect((await h.at()).hp).toBeGreaterThanOrEqual(hearts); expect(await piece(page, 'stars')).toBe(1);
+  await page.reload(); await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready); expect(await piece(page, 'stars'), 'and it is in the save').toBe(1); expect(h.errors).toEqual([]);
 });

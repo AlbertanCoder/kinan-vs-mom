@@ -9170,7 +9170,7 @@ function loadProgress() {
   /* pass A: golden candles per authored level id, and levels a secret exit unlocked (1-7 -> '1-secret') */
   const levelIdOk = (k) => typeof k === 'string' && /^\d{1,2}-(\d{1,2}|fort|secret|castle)$/.test(k);
   out.xmas = {};
-  if (p.xmas && typeof p.xmas === 'object' && !Array.isArray(p.xmas)) for (const k in p.xmas) if (/^(xmas-([1-9]|1[0-9]|2[0-9])|gift[234]?|pz_(song|scale|socks|puck|train|bake|lights|beam|elves|clocks|crane|art|jugs|ferry|case))$/.test(k) && p.xmas[k]) out.xmas[k] = 1;
+  if (p.xmas && typeof p.xmas === 'object' && !Array.isArray(p.xmas)) for (const k in p.xmas) if (/^(xmas-([1-9]|1[0-9]|2[0-9])|gift[234]?|pz_(song|scale|socks|puck|train|bake|lights|beam|elves|clocks|crane|art|jugs|ferry|case|stars))$/.test(k) && p.xmas[k]) out.xmas[k] = 1;
   { const m = p.xmap; out.xmap = m && typeof m === 'object' && m.w >= 1 && m.w <= 4 && m.at >= 0 && m.at < 8 ? { w: Math.floor(m.w), at: Math.floor(m.at) } : null; }   /* where he stands on the Christmas maps (xmapSpot checks it is open) */
   out.jokes = {}; if (p.jokes && typeof p.jokes === 'object' && !Array.isArray(p.jokes)) for (const k in p.jokes) if (/^xj\d\d$/.test(k) && p.jokes[k]) out.jokes[k] = 1;
   out.goldenCandles = {};
@@ -10433,7 +10433,7 @@ $('#jumpBtnP').addEventListener('click', () => { SFX.click(); jumpWorld = 0; men
 let bookTab = 'jokes';
 const bookGold = () => XMAS_LEVELS.map(([id]) => id).filter((id) => goldenHas(id));
 const bookAt = (id) => { const n = Number(id.slice(5)); return n > 24 ? ['Christmas ' + (n - 24), 'climb'] : ['Christmas ' + (((n - 1) / 6 | 0) + 1), 'level ' + ((n - 1) % 6 + 1)]; };
-const BOOK_ROOMS = { song: 3, scale: 4, socks: 6, puck: 8, train: 9, bake: 10, lights: 13, elves: 14, beam: 15, jugs: 16, ferry: 17, clocks: 20, crane: 21, art: 22, case: 24 };
+const BOOK_ROOMS = { song: 3, scale: 4, socks: 6, puck: 8, train: 9, bake: 10, stars: 11, lights: 13, elves: 14, beam: 15, jugs: 16, ferry: 17, clocks: 20, crane: 21, art: 22, case: 24 };
 function bookDraw() {
   const J = progress.jokes || {}, G = bookGold(), rooms = Object.keys(BOOK_ROOMS), say = $('#bookSay'), body = $('#bookBody');
   $('#bookTabs').innerHTML = [['jokes', "Dad's jokes", xjN(), xjKeys.length], ['pieces', 'Puzzle pieces', pzPieces(), rooms.length], ['canes', 'Golden canes', G.length, xmasShown().length]].map(([k, n, a, b]) =>
@@ -13577,7 +13577,7 @@ function xPowerBar(sx, sy) {   /* over his head: how long the hot chocolate or t
   if (P.warm > 0) glowDisc(sx + 8, sy + 8, 30, 'rgba(255,170,90,.5)', 0.6);
 }
 /* ============================================================
-   THE PUZZLE ROOMS (2026-12-23, Shad: "he likes puzzles... mostly gravitating towards puzzles"): fifteen rooms in the Christmas
+   THE PUZZLE ROOMS (2026-12-23, Shad: "he likes puzzles... mostly gravitating towards puzzles"): sixteen rooms in the Christmas
    levels, one idea each, dealt anew on every play. First the plain rules (PZ: no drawing, no sound; app/tests/unit/
    puzzle-rooms.test.ts takes them out of this file and proves every deal can be solved), then the frame every room shares
    (the hint block, the door, the camera), then what each room looks like (PZV).
@@ -13881,6 +13881,31 @@ const PZ = (() => {
         s.miss = s.mark.indexOf(false); if (s.miss >= 0) return 'wrong'; s.done = true; return 'done';   /* everybody. A little bit */
       },
       next(s) { if (s.round < 2) return s.row.indexOf(s.clues[s.at]); const k = s.mark.indexOf(false); return k < 0 ? 'try' : k; }, back(s) { s.mark = seq(6).map(() => false); }
+    },
+    /* 16. SANTA'S HOUSE IN ONE LINE: five stars, dotted lines between them; draw every line once and no line twice, without lifting
+       the pencil. The stars hang in the same places in every picture: 0 left, 1 bottom left, 2 top, 3 bottom right, 4 right (so are the
+       blocks). A star with an odd number of lines can only be the start or the end: the house has two of those, at the bottom.
+       at: where the pencil is (-1: not on the paper yet); on: the lines he has drawn, one bit each */
+    stars: {
+      STAR: [[0, 3], [3, 2], [2, 1], [1, 4], [4, 0]], HOUSE: [[1, 0], [0, 2], [2, 4], [4, 3], [3, 1], [0, 4], [0, 3], [1, 4]],
+      make(r, lv) {   /* hard: a third picture, every line there is but one: other stars are the special ones now */
+        const pics = [R.stars.STAR, R.stars.HOUSE].map(copy);
+        if (lv > 1) { const all = seq(5).flatMap((a) => seq(5).filter((b) => b > a).map((b) => [a, b])), gone = mix(r, all.filter((q) => q.join() !== '1,3'))[0]; pics.push(all.filter((q) => q !== gone)); }
+        return { col: mix(r, seq(5)), pics: pics, round: 0, at: -1, on: 0 };
+      },
+      left: (p, at, on) => seq(p.length).filter((i) => !(on >> i & 1) && p[i].indexOf(at) >= 0), to: (q, at) => q[0] === at ? q[1] : q[0],
+      odd: (p) => seq(5).filter((k) => p.filter((q) => q.indexOf(k) >= 0).length % 2),
+      trail(p, at, on) { if (on === (1 << p.length) - 1) return []; for (const i of R.stars.left(p, at, on)) { const w = R.stars.trail(p, R.stars.to(p[i], at), on | 1 << i); if (w) return [R.stars.to(p[i], at)].concat(w); } return null; },
+      moves: () => seq(5), key: (s) => s.round + ':' + s.at + ',' + s.on + (s.done ? '!' : ''),
+      act(s, k) {
+        const p = s.pics[s.round]; if (s.at < 0) { s.at = k; return 'go'; }
+        const i = R.stars.left(p, s.at, s.on).find((q) => R.stars.to(p[q], s.at) === k); if (i == null) return 'no';
+        s.on |= 1 << i; s.at = k;
+        if (s.on === (1 << p.length) - 1) { if (s.round + 1 === s.pics.length) { s.done = true; return 'done'; } s.round++; R.stars.back(s); return 'round'; }
+        if (R.stars.left(p, k, s.on).length) return 'go'; R.stars.back(s); return 'wrong';   /* no line left to go: a fresh sky, by itself */
+      },
+      next(s) { const p = s.pics[s.round]; if (s.at < 0) return seq(5).find((k) => R.stars.trail(p, k, 0)); const w = R.stars.trail(p, s.at, s.on); return w ? w[0] : 'back'; },
+      back(s) { s.at = -1; s.on = 0; }
     }
   };
   /* help, in every room (2026-12-23: thinking must never cost the prize). What comes by itself is WORDS, and later the offer of an
@@ -13896,7 +13921,7 @@ const PZ = (() => {
   };
   return { kinds: R, way: way, reach: reach, next: next, copy: copy, help: help, all: Object.keys(R) };
 })();
-/* one more, that is none of the fifteen (OOPS, IT'S JULY; it has no gold piece): THE DINNER RUSH. Whose plate is this? Who sits where
+/* one more, that is none of the sixteen (OOPS, IT'S JULY; it has no gold piece): THE DINNER RUSH. Whose plate is this? Who sits where
    is all he has to remember; from round 2 the bubbles close (easy: round 3), and then two of them swap chairs */
 PZ.kinds.rush = {
   shut: (s) => s.round >= (s.lv ? 1 : 2), swaps: (s) => (s.lv > 1 ? s.round > 0 : s.round === (s.lv ? 2 : 1)),
@@ -13921,7 +13946,7 @@ PZ.kinds.rush = {
    and a door. He can always walk out to the left again. A wrong answer never costs a heart. A level says
    { puzzles: [{ kind, col, light: one step easier, who, say: { in: [WHO, words], hint: [...], done: [...] } }] }; the ground under it is flat. */
 const PZ_COLS = 27, PZ_UP = 13, PZ_NAMES = { song: 'THE SINGING CHIMNEYS', scale: 'THE PRESENT SCALE', socks: 'THE MIXED-UP STOCKINGS', puck: 'THE LONG SLIDE SHOT', train: 'THE TURNTABLE', bake: "MOM'S SECRET COOKIE",
-  lights: 'LIGHTS OUT', beam: 'THE LANTERN AND THE MIRRORS', elves: 'WHICH ELF FIBS?', clocks: 'WHAT TIME COMES NEXT?', crane: "SHAD'S CRANE", art: 'THE MIXED-UP PAINTING', jugs: 'TOO MUCH COCOA', ferry: 'ONE SEAT LEFT', case: 'WHO DID IT?' };
+  lights: 'LIGHTS OUT', beam: 'THE LANTERN AND THE MIRRORS', elves: 'WHICH ELF FIBS?', clocks: 'WHAT TIME COMES NEXT?', crane: "SHAD'S CRANE", art: 'THE MIXED-UP PAINTING', jugs: 'TOO MUCH COCOA', ferry: 'ONE SEAT LEFT', case: 'WHO DID IT?', stars: "SANTA'S HOUSE IN ONE LINE" };
 const PZ_LINES = {   /* (the shape the voice script reads) */
   tell: ['KINAN', "One more bonk and an ARROW shows me the way. But then I get no gold puzzle piece this time.", 5],
 };
@@ -13999,7 +14024,7 @@ function pzWin(R) {
   SFX.win(); flashScreen();
   for (let k = 0; k < 5; k++) sparks(R.x0 + 60 + k * 78, R.fy - 120 + (k % 2) * 20, 9, ['#e8364b', '#f6c445', '#44c55a', '#6fc8ff', '#ff6fae']);
   const had = pzHas(R.kind);
-  if (PZ.all.indexOf(R.kind) < 0) { toastHold = 0; toast('🛎️ <b>EVERYBODY IS FED!</b> The tip jar is all yours.', 3000, true); if (P.hp < P.max) { P.hp++; SFX.heart(); } addCandle(R.clean ? 10 : 5); }   /* (THE DINNER RUSH: none of the fifteen) */
+  if (PZ.all.indexOf(R.kind) < 0) { toastHold = 0; toast('🛎️ <b>EVERYBODY IS FED!</b> The tip jar is all yours.', 3000, true); if (P.hp < P.max) { P.hp++; SFX.heart(); } addCandle(R.clean ? 10 : 5); }   /* (THE DINNER RUSH: none of the sixteen) */
   else if (R.clean) {
     if (!had) { if (!progress.xmas) progress.xmas = {}; progress.xmas['pz_' + R.kind] = 1; save(); }
     toastHold = 0; toast('🧩 <b>' + (had ? 'SOLVED AGAIN!' : 'GOLD PUZZLE PIECE!') + '</b> ' + pzPieces() + ' of ' + PZ.all.length + (had ? '' : '. All by yourself!'), 3400, true);
@@ -14094,6 +14119,11 @@ const PZ_WALLS = {
   station(R, B) { B('#2a2436', 0, -232, 432, 232); for (let q = 0; q < 9; q++) { B('#342d44', q * 48 + 2, -190, 44, 152); B('#17223e', q * 48 + 8, -184, 32, 60); B('#f6e8a0', q * 48 + 12, -170 + (q * 13) % 30, 2, 2); B('#4a4260', q * 48 + 23, -184, 2, 60); } B('#4a2f22', 0, -40, 432, 40); for (let q = 0; q < 27; q++) B('#5c3b2b', q * 16, -38, 15, 36); B('#8a6238', 0, -42, 432, 3); },
   candy(R, B) { B('#8a4a2a', 0, -232, 432, 232); for (let q = 0; q < 14; q++) for (let r = 0; r < 8; r++) B((q + r) % 2 ? '#99562f' : '#8f4d2b', q * 32, -232 + r * 30, 31, 29); for (let q = 0; q < 28; q++) { B('#ffffff', q * 16, -44, 12, 4); B('#ffffff', q * 16 + 2, -40, 8, 3); } B('#7a3f24', 0, -36, 432, 36); for (let q = 0; q < 11; q++) B(['#e8364b', '#44c55a', '#f6c445', '#ff8ac0'][q % 4], q * 40 + 14, -24, 8, 8); },
   night(R, B) { const g = ctx.createLinearGradient(0, R.fy - 232, 0, R.fy); g.addColorStop(0, '#0b1230'); g.addColorStop(1, '#27336a'); ctx.fillStyle = g; ctx.fillRect(Math.round(R.x0 - camX), R.fy - 232, 432, 232); for (let q = 0; q < 34; q++) B((q + Math.floor(frame / 20)) % 7 ? '#a9b9e6' : '#ffffff', (q * 71) % 430, -226 + (q * 53) % 170, 1, 1); for (let q = 0; q < 9; q++) { const h = 34 + (q * 29) % 34; B('#151d40', q * 50 - 4, -h, 44, h); for (let k = 0; k < 6; k++) if ((q * 3 + k * 5) % 4) B('#e8c860', q * 50 + 2 + (k % 3) * 13, -h + 8 + Math.floor(k / 3) * 13, 5, 6); } },
+  sky(R, B) {
+    const x0 = Math.round(R.x0 - camX), g = ctx.createLinearGradient(0, R.fy - 232, 0, R.fy); g.addColorStop(0, '#120f36'); g.addColorStop(0.6, '#2c2468'); g.addColorStop(1, '#5a4a9c'); ctx.fillStyle = g; ctx.fillRect(x0, R.fy - 232, 432, 232);
+    for (let q = 0; q < 30; q++) { const sx = (q * 71) % 430; if (sx > 116 && sx < 300) continue; B((q + Math.floor(frame / 24)) % 7 ? '#8f8ad0' : '#ffffff', sx, -226 + (q * 53) % 150, 1, 1); }   /* (no small stars where the picture is) */
+    for (const [y, c, s, v] of [[-26, '#6f62b8', 17, 0.05], [-14, '#8f86d0', 15, 0.09], [-3, '#c2bcec', 13, 0.14]]) for (let q = 0; q < 15; q++) { const x = ((q * 33 + frame * v) % 480 + 480) % 480 - 24; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x0 + x, R.fy + y + (q * 7) % 5, s + (q * 5) % 5, 0, 6.284); ctx.fill(); }
+  },
   ice(R, B) { B('#2a5a8e', 0, -232, 432, 232); for (let q = 0; q < 10; q++) for (let r = 0; r < 6; r++) { B((q * 3 + r) % 4 ? '#3468a0' : '#3d77b2', q * 48 + (r % 2) * 24 - 24, -232 + r * 40, 46, 38); B('#5a94cc', q * 48 + (r % 2) * 24 - 24, -232 + r * 40, 46, 2); } for (let q = 0; q < 18; q++) { ctx.fillStyle = '#bfe4ff'; ctx.beginPath(); const x = Math.round(R.x0 - camX) + q * 25, h = 10 + (q * 7) % 12; ctx.moveTo(x, R.fy - 204); ctx.lineTo(x + 9, R.fy - 204); ctx.lineTo(x + 4, R.fy - 204 + h); ctx.fill(); } B('#1f4a7a', 0, -26, 432, 26); B('#8fc8f4', 0, -28, 432, 2); },
   tent(R, B) { for (let q = 0; q < 14; q++) B(q % 2 ? '#7a2438' : '#c8b48a', q * 32 - 8, -232, 32, 232); ctx.fillStyle = 'rgba(20,8,24,.45)'; ctx.fillRect(Math.round(R.x0 - camX), R.fy - 232, 432, 232); B('#3a1c28', 0, -30, 432, 30); B('#f6c445', 0, -32, 432, 2); },
   clocks(R, B) { B('#2e2134', 0, -232, 432, 232); for (let q = 0; q < 14; q++) B(q % 2 ? '#35273d' : '#30233a', q * 32, -232, 31, 232); for (let q = 0; q < 12; q++) { const x = Math.round(R.x0 - camX) + 18 + q * 38, y = R.fy - 186 + (q * 17) % 22; ctx.fillStyle = '#4b3850'; ctx.beginPath(); ctx.arc(x, y, 8, 0, 6.284); ctx.fill(); ctx.fillStyle = '#5b4660'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.284); ctx.fill(); B('#2e2134', 18 + q * 38 - 1, -186 + (q * 17) % 22 - 5, 1, 5); } B('#4a2a22', 0, -36, 432, 36); B('#6b4030', 0, -38, 432, 3); for (let q = 0; q < 14; q++) B('#55322a', q * 32 + 3, -32, 26, 28); },
@@ -14168,7 +14198,7 @@ function pzInfo() {   /* for the test robot: only what a player sees (never the 
   const V = PZV[R.kind];
   return { kind: R.kind, state: R.state, shut: R.open < 40, x0: R.x0, fy: R.fy, busy: R.lock > 0 || !!(V.busy && V.busy(R)), hint: R.h.hint, on: R.h.on, told: R.h.told, offer: R.h.offer, tries: R.tries, moves: R.moves, clean: R.clean, ctl: R.ctl.map((b) => ({ k: b.k, x: R.x0 + (b.c + 1) * T, pad: b.pad })), see: V.see(R), cards: L.pzCards, arrow: R.arrow ? R.arrow.k : null };
 }
-/* --- the fifteen rooms: what each looks like, where its things hang, and what a wrong answer does -------------------------
+/* --- the sixteen rooms: what each looks like, where its things hang, and what a wrong answer does -------------------------
    ctl: [column, move, land on it?]; board: over the blocks; key: one block; did: after a move; see: what a player can see */
 const PZ_GIFTS = [['#e8364b', '#f6c445'], ['#3f8fe0', '#ffffff'], ['#35a04f', '#f6c445'], ['#9b5de5', '#ffffff'], ['#f08a24', '#ffffff'], ['#e85aa0', '#fff3b0']];
 const PZ_FOOD = ['choc', 'cane', 'ginger', 'marsh', 'berry', 'mint'];
@@ -14646,6 +14676,90 @@ PZV.ferry = {
     const here = R.s.side[b.k] === R.s.at && !pzOver(R) && !R.ride; pzBlock(x, y, here ? '#3f8fe0' : '#5a6684', here ? '#a8d4ff' : '#7a88a8', here ? '#285f9c' : '#3f4a64'); ctx.globalAlpha = here ? 1 : 0.4; ferPic(R.s.set, R.s.who[b.k], x + 16, y + 13, 1); ctx.globalAlpha = 1;
   },
   see: (R) => ({ n: R.s.who.length, bad: R.s.bad, at: R.s.at, side: R.s.side })
+};
+/* SANTA'S HOUSE IN ONE LINE: the five stars hang in the sky over their five blocks; each has its own colour and its own number of points */
+const STAR_P = [[-88, -126], [-64, -87], [0, -159], [64, -87], [88, -126]], STAR_CX = 208, STAR_TUNE = [294, 392, 392, 440, 392, 370, 330, 330, 330];   /* (We Wish You a Merry Christmas, one note a line) */
+const STAR_C = [['#ffd93d', '#fff6b8', '#b8862a', 5, 0.48], ['#5fb8ff', '#d4eeff', '#285f9c', 4, 0.42], ['#5fe07a', '#d4ffdc', '#237a3a', 6, 0.56], ['#ff6a6a', '#ffd0d0', '#9c2a34', 8, 0.66], ['#d58aff', '#f4dcff', '#6f3a9c', 3, 0.5]];
+function starPic(i, x, y, r, col, rim, turn) {   /* star number i; r: how big */
+  const [c, , , n, q] = STAR_C[i], path = (s) => { ctx.beginPath(); for (let k = 0; k < n * 2; k++) { const a = -1.5708 + (turn || 0) + k * Math.PI / n, d = (k % 2 ? r * q : r) + s; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } ctx.closePath(); };
+  ctx.lineJoin = 'round'; ctx.strokeStyle = rim || '#1b1220'; ctx.lineWidth = 3; path(0); ctx.stroke(); ctx.fillStyle = col || c; ctx.fill(); ctx.lineWidth = 1; ctx.lineJoin = 'miter';
+}
+const STAR_DEER = ['......1.1...', '.....1.1.1..', '......111...', '.....1111...', '1....11.....', '.1111111....', '..111111....', '..1.1.1.1...', '..1.1.1.1...'];
+PZV.stars = {
+  wall: 'sky', wait: 40, quiet: true, trim: '#8f86d0', stone: '#5a4a9c', stone2: '#6f62b8', NAMES: ['A STAR', 'THE HOUSE', 'SNOWFLAKE'],
+  ctl: () => [[4, 0], [8, 1], [12, 2], [16, 3], [20, 4]],
+  init(R) { R.lit = 0; R.fails = 0; R.roundAt = 0; R.show = 0; R.house = 0; }, busy: (R) => R.lock > 0,
+  did(R, k, res, was, b) {
+    const p = was.pics[was.round], S = PZ.kinds.stars, name = (n) => ['ONE LINE!', 'AND BACK!', 'ZIP!', 'SWISH!'][n % 4];
+    if (res === 'no') {   /* nothing lost: a soft "nope" and a wobble */
+      AudioSys.tone(240, 0.1, { type: 'triangle', vol: 0.1 }); AudioSys.tone(190, 0.16, { type: 'triangle', vol: 0.1, at: 0.1 }); R.wob = [k, 26];
+      const gone = p.some((q, i) => was.on >> i & 1 && q.indexOf(k) >= 0 && q.indexOf(was.at) >= 0); R.note = [k === was.at ? 'YOU ARE HERE!' : gone ? 'THAT LINE IS USED!' : 'NO LINE THERE!', '#ffe9a0', 60]; return;
+    }
+    const n = was.at < 0 ? 0 : 1 + p.filter((_, i) => was.on >> i & 1).length;
+    if (!n) { AudioSys.tone(588, 0.16, { type: 'sine', vol: 0.12 }); R.note = ['START!', '#d4ffdc', 40]; sparks(R.x0 + STAR_CX + STAR_P[k][0], R.fy + STAR_P[k][1], 6, [STAR_C[was.col[k]][0], '#fff']); return; }
+    const i = p.findIndex((q, j) => !(was.on >> j & 1) && q.indexOf(k) >= 0 && q.indexOf(was.at) >= 0), on = was.on | 1 << i, f = STAR_TUNE[n - 1];
+    AudioSys.tone(f, 0.26, { type: 'triangle', vol: 0.15 }); AudioSys.tone(f * 2, 0.2, { type: 'sine', vol: 0.06, at: 0.02 }); R.fx = { from: was.at, to: k, i: i, t: 0 }; R.lock = 14; R.note = null;
+    if (res === 'go') { if (n % 3 === 2) R.note = [name(n), '#fff', 34]; return; }
+    R.keep = { p: p, on: on, at: k, round: was.round, t: 0, all: res !== 'wrong' };
+    if (res === 'wrong') { R.fails++; R.lock = 96; const m = p.length - n; R.note = [m === 1 ? 'SO CLOSE! ONE LINE LEFT!' : 'STUCK! TRY ANOTHER WAY!', '#ffd0d0', 96]; for (const [q, a] of [[330, 0.2], [294, 0.36], [262, 0.52]]) AudioSys.tone(q, 0.18, { type: 'triangle', vol: 0.1, at: a }); }
+    else { R.note = [['A STAR IN ONE LINE!', "SANTA'S HOUSE!", 'THE WHOLE SNOWFLAKE!'][was.round], '#7dff9a', 110]; if (res === 'round') R.lock = was.round ? 130 : 74; if (was.round === 1) R.house = 1; if (res === 'done') R.show = 1; for (const [x, y] of STAR_P) sparks(R.x0 + STAR_CX + x, R.fy + y, 4, ['#ffd93d', '#fff', '#5fe07a']); }
+  },
+  back(R) { R.keep = R.fx = null; R.note = ['A FRESH SKY!', '#fff', 40]; },
+  tick(R, inside) {
+    if (R.note && --R.note[2] <= 0) R.note = null; if (R.wob && --R.wob[1] <= 0) R.wob = null;
+    if (R.fx && ++R.fx.t > 16) R.fx = null; if (R.keep && ++R.keep.t >= (R.keep.all ? (R.keep.round ? 128 : 72) : 94) && !pzOver(R)) { R.keep = null; R.roundAt = R.t; }
+    if (R.house > 0 && R.house < 400) R.house++; if (R.show > 0 && R.show < 900) R.show++;
+    if (R.s.round > 1 && R.house > 1 && !R.keep) R.house = 0;
+    /* on EASY the two good stars begin to glow after a while (or after the first try that did not work out) */
+    R.glow = !R.lv && R.s.round > 0 && R.s.at < 0 && !R.keep && R.state === 'live' && (R.fails > 0 || R.t - R.roundAt > 900);
+    const cx = P.x + P.w / 2; R.aim = null; if (inside && R.state === 'live') for (const b of R.ctl) if (typeof b.k === 'number' && Math.abs(cx - R.x0 - (b.c + 1) * T) < 20) R.aim = b.k;
+    if (R.house > 60 && R.house % 16 === 0 && !P.dead) part(R.x0 + STAR_CX + 51, R.fy - 173, { vx: rand(0.05, 0.25), vy: -0.35, life: 46, size: 4, color: '#e8e4ff', g: -0.004 });
+  },
+  at: (k) => [STAR_CX + STAR_P[k][0], STAR_P[k][1]],
+  line(X, Y, a, b, u, col, w) { const [x0, y0] = this.at(a), [x1, y1] = this.at(b); ctx.lineCap = 'round'; for (const [c, q] of [['#1b1220', w + 3], [col, w]]) { ctx.strokeStyle = c; ctx.lineWidth = q; ctx.beginPath(); ctx.moveTo(X + x0, Y + y0); ctx.lineTo(X + x0 + (x1 - x0) * u, Y + y0 + (y1 - y0) * u); ctx.stroke(); } ctx.lineWidth = 1; ctx.lineCap = 'butt'; },
+  dots(X, Y, a, b, col, s, run) { const [x0, y0] = this.at(a), [x1, y1] = this.at(b), d = Math.hypot(x1 - x0, y1 - y0), n = Math.round((d - 20) / 7); ctx.fillStyle = col; for (let i = 0; i <= n; i++) { const u = (10 + (d - 20) * ((i + (run || 0)) % (n + 1)) / n) / d; ctx.fillRect(Math.round(X + x0 + (x1 - x0) * u - s / 2), Math.round(Y + y0 + (y1 - y0) * u - s / 2), s, s); } },
+  home(X, Y, u) {   /* the finished house lights up */
+    const at = (k) => { const q = this.at(k); return [X + q[0], Y + q[1]]; }, poly = (l, c) => { ctx.fillStyle = c; ctx.beginPath(); for (const k of l) ctx.lineTo(...(typeof k === 'number' ? at(k) : k)); ctx.fill(); }, Q = pzB(X + STAR_CX, Y);
+    ctx.globalAlpha = Math.min(1, u / 30); Q('#1b1220', 43, -169, 17, 32); Q('#a8505a', 44, -168, 15, 32); Q('#ffffff', 42, -171, 19, 5);
+    poly([0, 1, 3, 4], '#8a4a3a'); for (let r = 0; r < 5; r++) for (let q = 0; q < 10; q++) { const w = 82 - r * 4.6; if (Math.abs(-70 + q * 17 + (r % 2) * 8) < w - 8) Q('#9c5846', -76 + q * 17 + (r % 2) * 8, -124 + r * 8, 13, 5); }
+    poly([0, 2, 4], '#d83a4c'); ctx.fillStyle = '#ffffff'; for (let q = 0; q < 12; q++) { ctx.beginPath(); ctx.arc(X + STAR_CX - 77 + q * 14, Y - 126, 5, 0, 6.284); ctx.fill(); }
+    Q('#1b1220', -11, -113, 22, 26); Q('#3a7a4a', -10, -112, 20, 25); Q('#f6c445', 5, -101, 3, 3); pzOval(X + STAR_CX, Y - 104, 5, 5, '#e8364b'); pzOval(X + STAR_CX, Y - 104, 2.6, 2.6, '#3a7a4a');
+    const on = u > 34; for (const x of [-50, 32]) { Q('#1b1220', x - 1, -117, 20, 17); Q(on ? '#ffe070' : '#3a3560', x, -116, 18, 15); Q('#1b1220', x + 8, -116, 2, 15); Q('#1b1220', x, -109, 18, 2); if (on) glowDisc(X + STAR_CX + x + 9, Y - 109, 24, '#ffd060', 0.45 + 0.1 * Math.sin(frame / 9)); }
+    pzOval(X + STAR_CX, Y - 141, 7, 7, '#1b1220'); pzOval(X + STAR_CX, Y - 141, 5.5, 5.5, on ? '#ffe070' : '#3a3560'); ctx.globalAlpha = 1;
+  },
+  deer(X, Y, u) {   /* a little deer made of stars hops over the picture, from left to right */
+    if (u < 24 || u > 260) return; const k = (u - 24) / 236, x = -150 + k * 300, roof = Math.abs(x) < 88 ? -126 - (1 - Math.abs(x) / 88) * 33 : -112, h = Math.abs(Math.sin(k * 3.1416 * 6)) * 15, x0 = Math.round(X + STAR_CX + x - 12), y0 = Math.round(Y + roof - 20 - h);
+    STAR_DEER.forEach((row, r) => [...row].forEach((q, c) => { if (q === '1') { ctx.fillStyle = '#1b1220'; ctx.fillRect(x0 + c * 2 - 1, y0 + r * 2 - 1, 4, 4); } })); STAR_DEER.forEach((row, r) => [...row].forEach((q, c) => { if (q === '1') { ctx.fillStyle = (c * 3 + r + Math.floor(frame / 8)) % 5 ? '#ffe9a0' : '#ffffff'; ctx.fillRect(x0 + c * 2, y0 + r * 2, 2, 2); } }));
+    ctx.fillStyle = '#ff4a4a'; ctx.fillRect(x0 + 18, y0 + 6, 3, 3); glowDisc(x0 + 19, y0 + 7, 12, '#ff5a5a', 0.7);
+  },
+  board(R, X, Y, B) {
+    const s = R.s, K = R.keep, p = K ? K.p : s.pics[s.round], on = K ? K.on : s.on, at = K ? K.at : s.at, fx = R.fx, bad = K && !K.all, n = p.filter((_, i) => on >> i & 1).length, S = PZ.kinds.stars;
+    if (R.house > 0) this.home(X, Y, R.house);
+    /* what is still to draw: dots. The line he would draw from here (he stands under its block) runs */
+    p.forEach(([a, b], i) => { if (on >> i & 1) return; const hot = bad ? K.t % 20 < 12 : !K && at >= 0 && R.aim != null && [a, b].indexOf(at) >= 0 && [a, b].indexOf(R.aim) >= 0 && at !== R.aim; this.dots(X, Y, a === at ? a : b, a === at ? b : a, bad && hot ? '#ff8a8a' : hot ? '#ffffff' : '#a8a2e8', hot ? 3 : 2, hot && !bad ? frame / 6 % 1 : 0); });
+    const fade = bad ? Math.max(0, Math.min(1, (94 - K.t) / 24)) : R.house > 60 ? Math.max(0.28, 1 - (R.house - 60) / 40) : 1; ctx.globalAlpha = fade;   /* (the lines step back, so that the house can be seen) */
+    p.forEach(([a, b], i) => { if (!(on >> i & 1) || fx && fx.i === i) return; this.line(X, Y, a, b, 1, K && K.all ? (Math.floor(frame / 5) + i) % 4 ? '#ffe070' : '#ffffff' : bad ? '#c8a0b0' : '#ffd93d', 3); });
+    if (fx) { const u = Math.min(1, fx.t / 13); this.line(X, Y, fx.from, fx.to, u, '#ffffff', 3); const [x0, y0] = this.at(fx.from), [x1, y1] = this.at(fx.to); glowDisc(X + x0 + (x1 - x0) * u, Y + y0 + (y1 - y0) * u, 16, '#fff3b0', 0.9); }
+    ctx.globalAlpha = 1; const odd = R.glow ? S.odd(p) : [];
+    for (let k = 0; k < 5; k++) {
+      let [x, y] = this.at(k); x += X; y += Y; const c = STAR_C[s.col[k]], here = k === at && !(K && K.all), w = R.wob && R.wob[0] === k ? Math.sin(R.wob[1] * 0.9) * 0.35 : 0, big = (here ? 11 : 9.5) + (R.aim === k && !K ? 1.2 + Math.sin(frame / 5) * 0.8 : 0);
+      glowDisc(x, y, here || odd.indexOf(k) >= 0 ? 27 : 17, c[0], odd.indexOf(k) >= 0 ? 0.5 + 0.4 * Math.sin(frame / 8) : 0.45);
+      if (here && !bad) { ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 15, 0, 6.284); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1; }   /* the pencil is here */
+      starPic(s.col[k], x, y, big, K && K.all && Math.floor(K.t / 10) % 5 === k ? '#ffffff' : null, null, w); ctx.fillStyle = c[1]; ctx.fillRect(Math.round(x - 2), Math.round(y - 3), 2, 2);
+    }
+    if (R.show) this.deer(X, Y, R.show);
+    /* left: the one rule; right: which picture, and how many lines are left */
+    pzPanel(X + 14, Y - 176, 84, 40, '#fff8e6', '#8a5a34', '#c98a54'); pzT('ONE GO!', X + 56, Y - 165, 7, '#c8323e', 'center', 0); pzT('NEVER A', X + 56, Y - 153, 7, '#1b1220', 'center', 0); pzT('LINE TWICE', X + 56, Y - 142, 7, '#1b1220', 'center', 0);
+    pzPanel(X + 318, Y - 176, 84, 40, '#241d56', '#8f86d0', '#b8b0f0'); const r = K ? K.round : s.round, lf = p.length - n; pzT(this.NAMES[r], X + 360, Y - 165, 7, '#ffe9a0', 'center', 0); if (lf) { pzT(String(lf), X + 338, Y - 148, 13, '#ffffff'); pzT(lf === 1 ? 'LINE' : 'LINES', X + 355, Y - 153, 7, '#c2bcec', 'left', 0); pzT('LEFT', X + 355, Y - 143, 7, '#c2bcec', 'left', 0); } else pzTick2(X + 360, Y - 149, true, 1.8);
+    pzLamps(R, X + 360 - (s.pics.length - 1) * 7, Y - 124, s.pics.length);
+    if (R.note) pzT(R.note[0], X + STAR_CX, Y - 71, 7, R.note[1]);
+  },
+  key(R, b, x, y) {
+    const i = R.s.col[b.k], c = STAR_C[i], K = R.keep, here = b.k === R.s.at && !K, glow = R.glow && PZ.kinds.stars.odd(R.s.pics[R.s.round]).indexOf(b.k) >= 0;
+    if (glow) glowDisc(x + 16, y + 8, 30, c[0], 0.5 + 0.4 * Math.sin(frame / 8)); if (here) { const Q = pzB(x, y); Q('#1b1220', -3, -3, 38, 22); Q('#ffffff', -2, -2, 36, 20); }
+    pzBlock(x, y, c[0], c[1], c[2]); starPic(i, x + 16, y + 7.5 + (i === 4 ? 1 : 0), 6, '#ffffff', '#1b1220');
+  },
+  see: (R) => ({ round: R.s.round, at: R.s.at, left: R.s.pics[R.s.round].filter((_, i) => !(R.s.on >> i & 1)) })
 };
 /* WHO DID IT? The whole family in a row (in person: they are the suspects), six clues in bags, and a bell for the last answer.
    People and clues: 0 Mom, sock | 1 Dad, clamp | 2 Shad, pencil | 3 Annie, battery | 4 Chenoa, crumbs | 5 Grandma, mitten */
@@ -27476,7 +27590,7 @@ function julFront() {
   }
 }
 
-/* --- THE DINNER RUSH (a puzzle room, but none of the fifteen: it pays in tips): every table wants something; bonk the bell over
+/* --- THE DINNER RUSH (a puzzle room, but none of the sixteen: it pays in tips): every table wants something; bonk the bell over
    the table whose plate this is. Then the speech bubbles close, and later the shade moves and they swap chairs --- */
 PZ_NAMES.rush = 'THE DINNER RUSH';
 PZ_WALLS.patio = (R, B) => {
