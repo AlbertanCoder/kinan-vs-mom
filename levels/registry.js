@@ -206,6 +206,7 @@
       ((a.circuit || {}).switches || []).forEach(toy);   /* a light switch to bonk */
       (a.puzzles || []).forEach(function (p) { for (var c = p.col; c < p.col + 28; c++) toy([c, 0]); });   /* a puzzle room */
       (a.toys4 || []).forEach(function (q) { for (var c = q[1]; c < q[1] + q[3].w; c++) toy([c, 0]); });   /* a toy of Christmas World 4 */
+      (a.toys2 || []).forEach(function (t) { for (var c = t[1], e = (t[3] || {}).end || c; c <= e; c++) toy([c, 0]); });   /* a toy of Christmas World 2 (a truck to drive, a cookie tower to eat): from its first column to its last */
       (a.solid || []).forEach(function (r) { for (var c = r[0]; c <= r[2]; c++) breaks[base + c] = 1; });   /* a wall or step is a height change */
       if (a.deck) for (var c = a.deck[0]; c <= a.deck[1]; c++) breaks[base + c] = 1;
       var H = a.heights, x = 0;

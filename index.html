@@ -11176,6 +11176,7 @@ function updatePlayer() {
   else if (head && tileAt(head.tx, head.ty) === 2 && L.authored && !L.toyBricks) breakBrick(head.tx, head.ty);
   else if (head && L.tw && L.tw.swAt[head.ty * L.w + head.tx]) flipCircuit(head.tx, head.ty);   /* World 7: a circuit switch */
   else if (head && L.t4At && t4Bonk(head.tx, head.ty)) { /* a toy of Christmas World 4 */ }
+  else if (head && L.tw && L.tw.toys2 && toys2Bonk(head.tx, head.ty)) { /* a toy of Christmas World 2 */ }
   else if (head && L.pzAt) pzBonk(head.tx, head.ty);   /* a puzzle room */
   if (!wasGround && P.onGround) {
     P.landT = 7; P.squash = 6;
@@ -11211,7 +11212,7 @@ function updatePlayer() {
   if (input.fireBuf > 0) input.fireBuf--;
   /* fixes run 2 (Shad: "when I have the party popper equipped I can't kick... I can't open a box"): with the Confetti
      Blaster, POW right beside a wooden board he faces is a KICK (it breaks the board); anywhere else it shoots */
-  const kickTheBoard = input.fireBuf > 0 && P.power === 'popper' && (boardAhead() || shootoutOn());   /* and in the hockey shootout it always is */
+  const kickTheBoard = input.fireBuf > 0 && P.power === 'popper' && (boardAhead() || shootoutOn() || toys2Near());   /* and in the hockey shootout it always is */
   if (input.fireBuf > 0 && P.power === 'popper' && !kickTheBoard && P.fireCd === 0 && blasts.length < 4) {
     blasts.push({ x: P.x + (P.face > 0 ? P.w : -6), y: P.y + 6, w: 6, h: 6, vx: P.face * 4.4, life: 55 });
     P.fireCd = 11; input.fireBuf = 0; SFX.pew();
@@ -16770,6 +16771,7 @@ function s2After() {
   xIceTick(); pzTick(); julTick();
   toy1Tick();   /* TOYS OF CHRISTMAS WORLD 1 */
   t4Tick();   /* the toys of Christmas World 4 */
+  if (L.tw && L.tw.toys2) toys2Tick();
   for (const B of S.bosses) { if (P.slow > 0 && frame % 3 && !(B.crab && B.state === 'crab' && !xSlowFar(B.crab))) continue; if (B.kind === 'mole') s2MoleTick(B); else if (B.C) xcTick(B); else if (B.kind === 'chase') s2ChaseTick(B); else s2TideTick(B); }
 }
 function s2BoxHit(box) {   /* 1 = a stomp from above, -1 = bumped into it, 0 = no touch */
@@ -22459,6 +22461,7 @@ function draw() {
   drawVaderScout();
   xIceDraw(); julDraw(); pzDraw(); whRoomFloor();
   toy1Draw();   /* TOYS OF CHRISTMAS WORLD 1 */
+  if (L.tw && L.tw.toys2) toys2Draw();
   drawXcast();   /* the Christmas levels: the family, the pets and the guests */
   drawGoal();
   if (L.arena) drawArena();   /* B1: gates, floor marks, the boss and its tells */
@@ -23576,6 +23579,7 @@ function twistsOf(def, a, base, tw, w, set) {
   }
   rideBuild(a, base, tw);   /* the Christmas places' own moving footholds */
   t4Build(a, base, tw);   /* the toys of Christmas World 4 */
+  if (a.toys2) toys2Build(a, base, tw);   /* TOYS OF CHRISTMAS WORLD 2 */
   if (a.spray) { tw.spray = true; tw.on = true; }   /* the wind's warning and gust are the falls' SPRAY: mist and droplets, not rain streaks (10-2) */
   for (const m of tw.movers) if (m.x == null) { m.x = m.x0; m.y = m.y0; m.dx = 0; m.dy = 0; }
   if (tw.movers.length || tw.circuit || tw.magnets.length || tw.signCols.length) tw.on = true;
@@ -24161,6 +24165,584 @@ T4.fuse = {
   star(x, y, r) { ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = k * 0.6283, q = k % 2 ? r * 0.5 : r; ctx.lineTo(x + Math.sin(a) * q, y - Math.cos(a) * q); } ctx.closePath(); ctx.fill(); }
 };
 /* ===== (the end of the toys of Christmas World 4) ===== */
+/* ============================================================ */
+/* ===== TOYS OF CHRISTMAS WORLD 2 ===== */
+/* (2026-12-23, an outside check: "the ideas are far better than the running and jumping between them".) One toy to a level, in
+   no other level, used three times: safe, with a consequence, and in a clever way. The level files (tools/season2/toys_w2.py)
+   say `toys2: [[kind, col, lift, {...}], ...]`; rows inside are as on the flat floor (12) and go up with `lift`.
+     7 'truck'  a remote-control truck: bonk its remote          8 'stone'  a curling stone he kicks along the ice
+     9 'cart'   a loose wagon: a kick sends it over the gap      10 'cookie', 'cube' cookie he can eat, a sugar cube that melts
+     11 'cloud' a cloud he kicks through the sky (and rain)      12 'lamp'  platforms that are there only in the red light
+   Nothing gets lost: a toy that is kicked away comes back by itself. */
+const TOY2 = {};
+function toys2Build(a, base, tw) {
+  for (const [k, c, e, q] of a.toys2) {
+    const o = Object.assign({ k: k, base: base, e: e, c: c }, q);
+    o.X = (col) => (base + col) * T; o.Y = (row) => (row + e) * T;
+    (tw.toys2 || (tw.toys2 = [])).push(o); tw.on = true; TOY2[k].build(o, tw);
+  }
+}
+/* a foothold of a toy: a mover he lands on from above (the reach check reads `path`: everywhere it can be) */
+function toy2Pad(tw, o, w, f, path, more) { const m = Object.assign({ kind: 'pad', toy2: o, w: w, h: 6, x: 0, y: 0, dx: 0, dy: 0, f: f, path: path }, more); path(m, 0); m.dx = m.dy = 0; tw.movers.push(m); return m; }
+const toy2Set = (c, r, v) => { L.g[(r + (L.up | 0)) * L.w + c] = v; };
+const toy2On = (m) => !!(P && P.rideM === m && P.onGround && !P.dead);
+/* a kick that is in the air and has not touched this toy yet (each kick counts once for a toy); up: how far over his head it still counts */
+function toy2Kick(o, x, y, w, h, up) {
+  if (!(P.kickT > 0) || o.kn === P.kicks || P.dead) return false;
+  const age = KICK_F - P.kickT, b = kickBox(); if (age < KICK_ON0 || age > KICK_ON1) return false;
+  if (!(b.x - 12 < x + w && b.x + b.w + 12 > x && b.y - (up || 0) < y + h && b.y + b.h > y)) return false;
+  o.kn = P.kicks; return true;
+}
+function toys2Near() {   /* with the snowball launcher the button still kicks a toy he stands at */
+  if (!L || !L.tw || !L.tw.toys2) return false;
+  for (const o of L.tw.toys2) if (TOY2[o.k].near && TOY2[o.k].near(o)) return true;
+  return false;
+}
+function toys2Bonk(tx, ty) { for (const o of L.tw.toys2) if (TOY2[o.k].bonk && TOY2[o.k].bonk(o, tx, ty)) return true; return false; }
+function toys2Tick() {   /* after Kinan has moved */
+  const all = L.tw.toys2;
+  if (!L.tw.toys2In) { L.tw.toys2In = true; for (const o of all) if (TOY2[o.k].init) TOY2[o.k].init(o); }
+  for (const o of all) TOY2[o.k].tick(o);
+}
+function toys2Draw() { const ox = Math.round(camX); for (const o of L.tw.toys2) TOY2[o.k].draw(o, ox); }
+function toys2Back() { const ox = Math.round(camX); for (const o of L.tw.toys2) if (TOY2[o.k].back) TOY2[o.k].back(o, ox); }   /* what stands behind Kinan */
+function toys2See() { return !L || !L.tw || !L.tw.toys2 ? [] : L.tw.toys2.map((o) => Object.assign({ k: o.k }, TOY2[o.k].see(o))); }
+const toy2Boof = (v) => { AudioSys.noise(0.16, { filter: 'lowpass', freq: 520, vol: v || 0.12 }); AudioSys.tone(150, 0.12, { type: 'sine', vol: 0.1, slide: 90 }); };
+/* a little white bubble with a picture in it: what to do here, without a word (it goes away once he has done it) */
+const TOY2_BOOT = ['..rrrr......', '..rrrr......', '..RRRR......', '..RRRR......', '..RRRRRR..y.', '..RRRRRRRRyy', '..RRRRRRRR.y', '..kkkkkkkkyy', '..kk.kkkk...'];
+const TOY2_INK = { r: '#ffffff', R: '#d8342c', k: '#3a2430', y: '#f6a53a' };
+function toy2Hint(x, y, what, dir) {
+  const b = Math.round(Math.sin(frame / 9) * 2), q = Math.floor(frame / 8) % 3; x = Math.round(x) - 14; y = Math.round(y) - 20 + b;
+  ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 1, y, 30, 17); ctx.fillRect(x, y - 1, 28, 19); ctx.fillRect(x + 11, y + 18, 6, 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, 28, 17); ctx.fillRect(x + 12, y + 17, 4, 2);
+  if (what === 'kick') {   /* a boot, a star where it hits, an arrow */
+    const f = dir < 0;
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 12; c++) { const k = TOY2_BOOT[r][c]; if (k !== '.') { ctx.fillStyle = k === 'r' ? '#c9d2e0' : TOY2_INK[k]; ctx.fillRect(x + (f ? 25 - c - q : 2 + c + q), y + 4 + r, 1, 1); } }
+    ctx.fillStyle = '#2f9a4a'; for (let k = 0; k < 4; k++) ctx.fillRect(f ? x + 4 + k : x + 22 - k + 1, y + 8 - k, 2, 1 + k * 2);
+  } else if (what === 'bonk') {
+    ctx.fillStyle = '#f6c445'; ctx.fillRect(x + 9, y + 2, 10, 5); ctx.fillStyle = '#8a5a14'; ctx.fillRect(x + 9, y + 6, 10, 1); ctx.fillStyle = '#2f9a4a';
+    ctx.fillRect(x + 13, y + 11 - q, 2, 5); for (let k = 0; k < 3; k++) ctx.fillRect(x + 13 - k, y + 9 + k - q, 2 + k * 2, 1);
+  } else if (what === 'drop') {
+    ctx.fillStyle = '#3f8fe0'; for (const [a, w, r] of [[13, 2, 3], [12, 4, 5], [11, 6, 7], [10, 8, 9], [11, 6, 13]]) ctx.fillRect(x + a, y + r, w, r === 9 ? 4 : 2); ctx.fillStyle = '#cfe8ff'; ctx.fillRect(x + 12, y + 9, 2, 2);
+  }
+}
+/* ---- 11: A CLOUD. A kick sends it gliding; on its back, a kick paddles it along. {c, r, w, a, b: how far it may go,
+   max: kicks before it is used up (it gets smaller with each one), rain: a grey one, a hop on it makes it rain,
+   sun: [c0, c1] a sunbeam, bow: [c0, c1, rise] rain in the sunbeam makes a rainbow to walk on, pot: [c, top] a thirsty flower} */
+TOY2.cloud = {
+  build(o, tw) {
+    o.w0 = o.w * T; o.hx = o.X(o.c); o.x = o.hx; o.y = o.Y(o.r); o.xa = o.X(o.a); o.xb = o.X(o.b + 1); o.vx = 0; o.n = 0; o.sq = 0; o.idle = 0; o.gone = 0; o.wet = 0; o.bowT = 0; o.bowN = 0; o.grow = 0;
+    o.m = toy2Pad(tw, o, o.w0, () => this.move(o), (q, t) => { q.x = o.xa + (o.xb - o.w0 - o.xa) * Math.min(1, t / 990); q.y = o.y; });
+    o.m.x = o.x;
+    if (o.bow) { const [c0, c1, up] = o.bow, x0 = o.X(c0), w = o.X(c1 + 1) - x0; o.by = o.Y(12); o.bx = x0; o.bw = w; o.bup = up;
+      o.bm = toy2Pad(tw, o, w, (m) => { m.off = !(o.bowT > 0); m.x = x0; m.y = this.arch(o, P ? P.x + P.w / 2 : x0); }, (q, t) => { q.x = x0; q.y = t < 500 ? o.by : o.by - up; }, { off: true }); }
+    if (o.pot) { const [c, top] = o.pot; o.px = o.X(c) - 8; o.pt = o.Y(top); o.pb = o.Y(12) - 14;
+      o.pm = toy2Pad(tw, o, 32, (m) => { m.x = o.px; m.y = o.pb + (o.pt - o.pb) * o.grow; m.off = o.grow < 0.1; }, (q, t) => { q.x = o.px; q.y = o.pb + (o.pt - o.pb) * Math.min(1, t / 990); }, { off: true }); }
+  },
+  arch(o, x) { const u = clamp((x - o.bx) / o.bw, 0, 1); return o.by - Math.sin(u * Math.PI) * o.bup; },
+  move(o) {
+    const m = o.m, on = toy2On(m), ww = o.max ? o.w0 - 9 * o.n : o.w0;
+    if (o.gone > 0) { if (--o.gone === 0) { o.x = o.hx; o.vx = 0; o.n = 0; m.off = false; m.w = o.w0; sparks(o.x + o.w0 / 2, o.y + 6, 8, ['#ffffff', '#cfe0ff']); SFX.pop(); } m.x = o.x; m.y = o.y; return; }
+    if (m.w !== ww) { o.x += (m.w - ww) / 2; m.w = ww; }
+    o.vx *= 0.965; if (Math.abs(o.vx) < 0.06) o.vx = 0;
+    o.x += o.vx;
+    if (o.x < o.xa || o.x + ww > o.xb) { o.x = clamp(o.x, o.xa, o.xb - ww); if (Math.abs(o.vx) > 0.8) { toy2Boof(0.07); o.sq = 1; } o.vx = 0; }   /* it docks there */
+    const far = Math.abs(o.x - o.hx) > 12, wants = P && P.x < o.hx + 30 && P.x + 40 > o.xa - 90;   /* he waits where it started: it comes back soon; else after ten seconds */
+    if (on || o.vx || !far) o.idle = 0; else o.idle++;
+    if (o.idle > (wants && !o.rain ? 50 : 600)) { const d = o.hx - o.x; o.x += clamp(d, -1.6, 1.6); if (Math.abs(d) < 2) { o.x = o.hx; o.n = 0; o.idle = 0; } }
+    o.sq = on ? Math.min(1, o.sq + 0.25) : Math.max(0, o.sq - 0.08);
+    m.x = o.x; m.y = o.y + Math.round(o.sq * 3);
+  },
+  near(o) { const b = kickBox(); return !o.gone && (P.rideM === o.m || b.x - 12 < o.m.x + o.m.w && b.x + b.w + 12 > o.m.x && b.y - 34 < o.m.y + 14 && b.y + b.h > o.m.y); },
+  tick(o) {
+    const m = o.m, on = toy2On(m);
+    if (!o.gone && toy2Kick(o, m.x, m.y - (on ? 24 : 0), m.w, on ? 60 : 14, 34)) {
+      if (o.max && o.n >= o.max) {   /* used up: a puff, and a new one where it started */
+        o.gone = 90; m.off = true; toy2Boof(0.14); for (let k = 0; k < 14; k++) part(m.x + rand(0, m.w), m.y + rand(0, 10), { vx: rand(-1, 1), vy: rand(-1, 0.4), g: -0.01, life: 34, size: 3, color: k % 2 ? '#ffffff' : '#cfdcff' }); pop(m.x + m.w / 2 - 12, m.y - 12, 'POOF!', 40, '#ffffff');
+      } else {
+        o.n++; o.did = true; o.vx = clamp(o.vx + P.face * (on ? 3.3 : o.rain ? 2.9 : 4.2), -5.4, 5.4); o.sq = 1; toy2Boof();
+        for (let k = 0; k < 7; k++) part(P.face > 0 ? m.x : m.x + m.w, m.y + rand(2, 12), { vx: -P.face * rand(0.4, 1.8), vy: rand(-0.4, 0.4), g: 0, life: 24, size: 3, color: k % 2 ? '#ffffff' : '#cfdcff' });
+      }
+    }
+    if (on && !o.was) { toy2Boof(0.06); o.did = o.did || !!o.rain && o.did; if (o.rain) { if (!(o.wet > 0)) { AudioSys.noise(1.6, { filter: 'highpass', freq: 3800, vol: 0.05 }); pop(m.x + m.w / 2 - 14, m.y - 26, 'SPLOOSH!', 40, '#8fd0ff'); } o.wet = 210; } }
+    o.was = on;
+    if (o.wet > 0) {
+      o.wet--; const cx = o.x + m.w / 2;
+      if (o.pot && Math.abs(cx - o.px - 16) < 30 && o.grow < 1) { if (!o.grow) SFX.power(); o.grow = Math.min(1, o.grow + 0.011); if (o.grow === 1) { SFX.flag(); pop(o.px - 6, o.pt - 22, 'THANK YOU!', 60, '#ffe27a'); sparks(o.px + 16, o.pt, 12, ['#ffe27a', '#ff9bc8', '#fff']); } }
+      if (o.sun && cx > o.X(o.sun[0]) - 6 && cx < o.X(o.sun[1] + 1) + 6) { if (!(o.bowT > 0)) { [523, 587, 659, 784, 880, 1047].forEach((f, i) => AudioSys.tone(f, 0.2, { type: 'triangle', vol: 0.08, at: i * 0.07 })); pop(o.bx + 10, o.by - 40, 'RAINBOW!', 70, '#ffe27a'); o.bowN = 0; o.bows = (o.bows || 0) + 1; } o.bowT = 1020; }
+    }
+    if (o.bowT > 0) { o.bowT--; if (o.bowN < 1) o.bowN = Math.min(1, o.bowN + 0.03); if (o.bowT < 200 && toy2On(o.bm)) o.bowT = 200; }
+    if (o.bow && !o.bows && P.x > o.X(o.sun[0]) - 60 && P.x < o.bx + 20) { o.think = (o.think || 0) + 1; if (o.think % 900 === 500) toast('🌧️ + ☀️ = 🌈', 3200); }
+  },
+  see(o) { return { x: o.m.x, y: o.m.y, w: o.m.w, vx: o.vx, off: !!o.m.off, on: toy2On(o.m), xa: o.xa, xb: o.xb, n: o.n, max: o.max || 0, rain: !!o.rain, wet: o.wet, bow: o.bow ? o.bowT : -1, onBow: !!(o.bm && toy2On(o.bm)), bx: o.bx, bw: o.bw, sun: o.sun ? o.X(o.sun[0]) + 24 : 0, grow: o.grow, z0: o.xa - 5 * T, z1: o.end ? o.X(o.end) : o.xb }; },
+  draw(o, ox) {
+    const m = o.m, cy0 = camY;
+    if (o.sun) {   /* the sun's beam: a stripe of light, and a sleepy sun at its top */
+      const x0 = o.X(o.sun[0]) - ox, x1 = o.X(o.sun[1] + 1) - ox, gy = o.Y(12), sx = x1 + 34, sy = cy0 + 22;
+      if (x1 > -80 && x0 < W + 80) {
+        ctx.globalAlpha = 0.2 + 0.05 * Math.sin(frame / 22); ctx.fillStyle = '#fff2a8'; ctx.beginPath(); ctx.moveTo(sx - 9, sy); ctx.lineTo(sx + 9, sy + 6); ctx.lineTo(x1, gy); ctx.lineTo(x0, gy); ctx.fill(); ctx.globalAlpha = 0.5; ctx.fillRect(x0, gy - 2, x1 - x0, 2); ctx.globalAlpha = 1;
+        ctx.fillStyle = '#f39a3a'; for (let k = 0; k < 8; k++) { const an = k * 0.7854 + frame / 160; ctx.fillRect(Math.round(sx + Math.cos(an) * 17) - 2, Math.round(sy + Math.sin(an) * 17) - 2, 4, 4); }
+        ctx.beginPath(); ctx.arc(sx, sy, 13, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(sx, sy, 11, 0, 6.284); ctx.fill();
+        ctx.fillStyle = '#7a4a14'; ctx.fillRect(sx - 6, sy - 2, 3, o.bowT > 0 ? 1 : 3); ctx.fillRect(sx + 3, sy - 2, 3, o.bowT > 0 ? 1 : 3); ctx.fillRect(sx - 3, sy + 4, 6, 1); ctx.fillRect(sx - 4, sy + 3, 1, 1); ctx.fillRect(sx + 3, sy + 3, 1, 1); ctx.fillStyle = '#ff9a6a'; ctx.fillRect(sx - 9, sy + 2, 3, 2); ctx.fillRect(sx + 6, sy + 2, 3, 2);
+      }
+    }
+    if (o.bow && o.bowT > 0) {
+      const x0 = o.bx - ox, dim = o.bowT < 150 && Math.floor(o.bowT / 8) % 2; ctx.globalAlpha = dim ? 0.45 : 0.92;
+      const a = Math.max(0, -x0), b = Math.min(o.bw * o.bowN, W - x0), C = ['#ff5a5f', '#ff9a3a', '#ffe04a', '#54c96a', '#4a9cf0', '#9a6cf0'];
+      for (let q = 0; q < 6; q++) { ctx.fillStyle = C[q]; for (let x = a - a % 4; x < b; x += 4) ctx.fillRect(Math.round(x0 + x), Math.round(this.arch(o, o.bx + x + 2)) + q * 3, 4, 3); }
+      ctx.fillStyle = '#ffffff'; for (let x = a - a % 4; x < b; x += 4) if ((x + frame) % 40 < 12) ctx.fillRect(Math.round(x0 + x), Math.round(this.arch(o, o.bx + x + 2)), 4, 1); ctx.globalAlpha = 1;
+    }
+    if (o.pot) this.flower(o, ox);
+    const x = Math.round(m.x - ox), y = Math.round(m.y + (toy2On(m) ? 0 : Math.sin(frame / 26 + o.c) * 1.4)), w = m.w;
+    if (o.gone > 0 || x > W + 30 || x + w < -30) return;
+    const C = o.rain ? ['#93a0c8', '#c6cfe8', '#5d6896'] : ['#e9f1ff', '#ffffff', '#93a6da'], n = Math.max(3, Math.round(w / 12)), st = w / n, sq = o.sq * 1.6;
+    if (o.wet > 0) { const gy = o.Y(12); ctx.fillStyle = 'rgba(150,205,255,.85)'; for (let k = 0; k < w / 4; k++) { const len = gy - y - 14, q = (frame * 5 + k * 47) % len; ctx.fillRect(x + 2 + k * 4, Math.round(y + 14 + q), 1, 5); } ctx.fillStyle = '#dff1ff'; for (let k = 0; k < 4; k++) ctx.fillRect(x + (k * 13 + frame * 3) % w, gy - 2 - (frame + k) % 3, 2, 1); }
+    ctx.fillStyle = C[2]; for (let k = 0; k < n; k++) { ctx.beginPath(); ctx.arc(x + st * (k + 0.5), y + 9 - sq * 0.4, st * 0.66 + (k % 2) * 2, 0, 6.284); ctx.fill(); }
+    ctx.fillStyle = C[0]; for (let k = 0; k < n; k++) { ctx.beginPath(); ctx.arc(x + st * (k + 0.5), y + 7 - sq * 0.4, st * 0.62 + (k % 2) * 2, 0, 6.284); ctx.fill(); }
+    ctx.fillStyle = C[1]; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - 1, y, w + 2, 6, 3); else ctx.rect(x, y, w, 6); ctx.fill();
+    const fx = x + (w >> 1), big = o.sq > 0.5; ctx.fillStyle = '#39406a';   /* its face: asleep, till somebody hops on */
+    if (big) { ctx.fillRect(fx - 7, y + 6, 2, 3); ctx.fillRect(fx + 5, y + 6, 2, 3); ctx.fillRect(fx - 2, y + 10, 4, 2); } else { ctx.fillRect(fx - 8, y + 8, 4, 1); ctx.fillRect(fx + 4, y + 8, 4, 1); ctx.fillRect(fx - 1, y + 11, 3, 1); }
+    ctx.fillStyle = '#ff9bb8'; ctx.fillRect(fx - 11, y + 10, 3, 2); ctx.fillRect(fx + 8, y + 10, 3, 2);
+    if (o.max && o.n >= o.max && frame % 16 < 8) { ctx.globalAlpha = 0.5; ctx.fillStyle = '#ff9a9a'; ctx.fillRect(x, y, w, 5); ctx.globalAlpha = 1; }   /* the last push is used up */
+    if (!o.did && Math.abs(P.x - m.x - w / 2) < 110) toy2Hint(fx, y - 14 - (toy2On(m) ? 26 : 0), 'kick', 1);
+    else if (o.rain && !o.wet && !o.bowT && Math.abs(o.x + w / 2 - o.X(o.sun[0]) - 24) < 30 && !toy2On(m)) toy2Hint(fx, y - 14, 'drop');
+  },
+  flower(o, ox) {   /* a flower in a pot: thirsty (a drop over it) until it rains on it; then it shoots up, with a leaf on top to stand on */
+    const x = Math.round(o.px + 16 - ox), g = o.Y(12), top = Math.round(o.pb + (o.pt - o.pb) * o.grow); if (x < -40 || x > W + 40) return;
+    ctx.fillStyle = '#8a3a24'; ctx.fillRect(x - 8, g - 11, 16, 11); ctx.fillStyle = '#c9603a'; ctx.fillRect(x - 7, g - 10, 14, 9); ctx.fillStyle = '#e8875a'; ctx.fillRect(x - 9, g - 13, 18, 4);
+    if (!o.grow) {
+      const s = Math.round(Math.sin(frame / 30)); ctx.fillStyle = '#7f8a3a'; ctx.fillRect(x - 1, g - 22, 2, 10); ctx.fillRect(x + 1, g - 24, 5, 2); ctx.fillStyle = '#c99a6a'; ctx.fillRect(x + 5 + s, g - 25, 7, 8); ctx.fillStyle = '#a8743f'; ctx.fillRect(x + 7 + s, g - 23, 3, 3);
+      if (Math.abs(P.x - o.px) < 200) toy2Hint(x + 2, g - 30, 'drop'); return;
+    }
+    ctx.fillStyle = '#2f7d3a'; for (let y = top + 6; y < g - 12; y += 3) ctx.fillRect(x - 2 + Math.round(Math.sin(y / 11 + frame / 50) * 2), y, 4, 3);
+    ctx.fillStyle = '#5cc46a'; for (let y = g - 26, k = 0; y > top + 18; y -= 22, k++) { ctx.beginPath(); ctx.ellipse(x + (k % 2 ? 9 : -9), y, 8, 3, k % 2 ? -0.4 : 0.4, 0, 6.284); ctx.fill(); }
+    ctx.fillStyle = '#e8568a'; for (let k = 0; k < 8; k++) { const an = k * 0.7854; ctx.beginPath(); ctx.arc(x + Math.cos(an) * 12, top + 8 + Math.sin(an) * 5, 5, 0, 6.284); ctx.fill(); }
+    ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.ellipse(x, top + 6, 14, 6, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#fff1a8'; ctx.fillRect(x - 13, top, 26, 3);
+    ctx.fillStyle = '#7a4a14'; ctx.fillRect(x - 5, top + 5, 2, 2); ctx.fillRect(x + 3, top + 5, 2, 2); ctx.fillRect(x - 2, top + 8, 4, 1);
+  }
+};
+/* ---- 7: A REMOTE-CONTROL TRUCK. Bonk its remote: it blinks three times (time to hop on), then it drives to its other end.
+   {a, b: how far it drives (its left edge), remotes: [[c, r]], pits: [[c0, c1]] laundry it plows through, fort: [c0, c1, r0] a
+   tower of presents it knocks over, box: [c] a toy box in its way (he can kick it away), couch: [c0, c1, r0, button] a big
+   armchair it slips under, onto the button behind it, seat: [c0, c1, r] a chair over the laundry} */
+const TOY2_GIFTS = [['#e8364b', '#ffe27a'], ['#2f9a5a', '#ffffff'], ['#3f6fd0', '#ffd84a'], ['#b04ac0', '#ffffff'], ['#f0a03a', '#d8342c']];
+function toy2Gift(x, y, w, h, k) { const [a, b] = TOY2_GIFTS[k % 5]; ctx.fillStyle = '#1b1220'; ctx.fillRect(x, y, w, h); ctx.fillStyle = a; ctx.fillRect(x + 1, y + 1, w - 2, h - 2); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(x + 1, y + 1, w - 2, 2); ctx.fillStyle = b; ctx.fillRect(x + (w >> 1) - 1, y + 1, 3, h - 2); ctx.fillRect(x + 1, y + (h >> 1) - 1, w - 2, 2); }
+const toy2Every = (o, n) => (L.tw.t + (o.c | 0)) % n === 0;
+TOY2.truck = {
+  build(o, tw) {
+    o.w = 50; o.xa = o.X(o.a); o.xb = o.X(o.b); o.x = o.xa; o.y = o.Y(12) - 17; o.v = 0; o.dir = 1; o.st = 'home'; o.t = 0; o.dip = 0; o.roll = 0; o.idle = 0; o.aboard = 0; o.fly = []; o.open = 0;
+    o.up = !!o.fort; o.boxOn = o.box != null; o.shut = !!o.couch; o.sees = 0;
+    o.m = toy2Pad(tw, o, o.w, () => this.drive(o), (q, t) => { q.x = o.xa + (o.xb - o.xa) * Math.min(1, t / 990); q.y = o.y; });
+  },
+  init(o) {
+    for (const [c, r] of o.remotes) for (const k of [0, 1]) toy2Set(o.base + c + k, r + o.e, 5);
+    if (o.fort) for (let c = o.fort[0]; c <= o.fort[1]; c++) for (let r = o.fort[2]; r < 12; r++) toy2Set(o.base + c, r + o.e, 5);
+    if (o.boxOn) for (const r of [10, 11]) toy2Set(o.base + o.box, r + o.e, 5);
+    if (o.couch) for (let c = o.couch[0]; c <= o.couch[1]; c++) for (let r = o.couch[2]; r < 12; r++) toy2Set(o.base + c, r + o.e, 5);
+  },
+  go(o, dir) { o.dir = dir; o.st = 'warm'; o.t = 66; o.v = 0; },
+  bonk(o, tx, ty) {
+    if (!o.remotes.some(([c, r]) => ty === r + o.e && (tx === o.base + c || tx === o.base + c + 1))) return false;
+    o.hit = 10; o.did = true; SFX.click(); AudioSys.tone(880, 0.06, { type: 'square', vol: 0.06 }); AudioSys.tone(1320, 0.08, { type: 'square', vol: 0.06, at: 0.07 });
+    if (o.st === 'home') this.go(o, 1); else if (o.st === 'end' && !o.open) this.go(o, -1);
+    return true;
+  },
+  drive(o) {
+    const m = o.m, on = toy2On(m), cx = o.x + o.w / 2, near = Math.abs(cx - camX - W / 2) < W * 0.8, SP = o.seat ? 1.55 : 2.1;
+    if (o.st === 'warm') { if (o.t % 22 === 0 && near) AudioSys.tone(988, 0.07, { type: 'square', vol: 0.05 }); if (--o.t <= 0) { o.st = 'go'; if (near) AudioSys.noise(0.5, { filter: 'bandpass', freq: 240, vol: 0.1 }); } }
+    if (o.st === 'go') {
+      o.v = Math.min(SP, o.v + 0.06); o.x += o.v * o.dir; o.roll += o.v * o.dir;
+      if (near && toy2Every(o, 7)) AudioSys.tone(88 + o.v * 22, 0.08, { type: 'sawtooth', vol: 0.025 });
+      if (o.up && o.dir > 0 && o.x + o.w >= o.X(o.fort[0]) + 2) this.crash(o);
+      if (o.boxOn && o.dir > 0 && o.x + o.w >= o.X(o.box)) { o.x = o.X(o.box) - o.w; o.st = 'sad'; o.t = 60; o.v = 0; o.sees++; SFX.thud(); pop(o.x + 24, o.y - 16, 'BONK!', 40, '#ffe27a'); AudioSys.tone(330, 0.2, { type: 'square', vol: 0.05, at: 0.2, slide: 210 }); }
+      if (o.dir > 0 && o.x >= o.xb) { o.x = o.xb; o.v = 0; o.st = 'end'; o.idle = 0; if (o.couch && !o.open) this.press(o); else if (near) { AudioSys.tone(523, 0.09, { type: 'square', vol: 0.06 }); AudioSys.tone(659, 0.14, { type: 'square', vol: 0.06, at: 0.1 }); } }
+      if (o.dir < 0 && o.x <= o.xa) { o.x = o.xa; o.v = 0; o.st = 'home'; o.idle = 0; }
+    } else if (o.st === 'sad') { if (--o.t <= 0) { o.st = 'go'; o.dir = -1; } }
+    else if ((o.st === 'end' || o.st === 'home') && o.pits && P && !on) {   /* it fetches him: he waits on the chair, or on the side where it is not */
+      const px = P.x + 5, p0 = o.X(o.pits[0][0]), p1 = o.X(o.pits[0][1] + 1), over = px > p0 && px < p1 && P.onGround;
+      if (over || o.st === 'end' && px < p0 && px > p0 - 260) { if (++o.idle > 80) { this.go(o, o.st === 'end' ? -1 : 1); o.t = 44; } } else o.idle = 0;
+    }
+    if (o.pits && on && (o.st === 'home' || o.st === 'go' && o.dir < 0)) {   /* he stands on it, so it drives: parked, it beeps and goes; on its way back, it turns round with him */
+      if (++o.aboard > (o.st === 'home' ? 30 : 14)) { o.aboard = 0; if (o.st === 'home') { this.go(o, 1); o.t = 44; } else { o.dir = 1; o.v = 0; AudioSys.tone(988, 0.07, { type: 'square', vol: 0.05 }); } }
+    } else o.aboard = 0;
+    let deep = 0; for (const [a, b] of o.pits || []) if (cx > o.X(a) - 4 && cx < o.X(b + 1) + 4) deep = 13;
+    o.dip += clamp(deep - o.dip, -1.3, 1.3);
+    if (deep && o.v > 0.5 && near && toy2Every(o, 5)) part(o.dir > 0 ? o.x + 4 : o.x + o.w - 4, o.y + o.dip + 14, { vx: -o.dir * rand(0.6, 1.8), vy: rand(-2, -0.8), life: 30, size: 3, color: ['#e8364b', '#ffffff', '#3f6fd0', '#ffd84a'][Math.floor(L.tw.t / 5) % 4] });
+    m.x = o.x; m.y = Math.round(o.y + o.dip + (o.st === 'go' && Math.floor(o.roll / 9) % 2 ? 1 : 0));
+  },
+  crash(o) {
+    o.up = false; const [c0, c1, r0] = o.fort; let n = 0;
+    for (let c = c0; c <= c1; c++) for (let r = r0; r < 12; r++) { toy2Set(o.base + c, r + o.e, 0); o.fly.push({ x: o.X(c), y: o.Y(r), vx: rand(0.4, 3.2), vy: rand(-4.6, -1), n: n++, t: 170 }); }
+    SFX.slam(); shakeIt(6); pop(o.X(c0) - 16, o.Y(6), 'CRASH!!!', 70, '#ffe27a'); sparks(o.X(c1), o.Y(9), 18, ['#e8364b', '#ffe27a', '#ffffff', '#3f6fd0']); SFX.gift();
+  },
+  press(o) {
+    o.open = 1; o.shut = false; SFX.flag(); shakeIt(3); pop(o.X(o.couch[3]) - 4, o.Y(9), 'CLICK!', 60, '#8ff0a0');
+    for (let c = o.couch[0]; c <= o.couch[1]; c++) for (let r = o.couch[2]; r < 12; r++) toy2Set(o.base + c, r + o.e, 0);
+    AudioSys.noise(0.9, { filter: 'bandpass', freq: 420, vol: 0.09 }); [220, 277, 330, 440].forEach((f, i) => AudioSys.tone(f, 0.14, { type: 'sawtooth', vol: 0.03, at: i * 0.14 }));
+  },
+  near(o) { const b = kickBox(); return o.boxOn && b.x - 12 < o.X(o.box) + 16 && b.x + b.w + 12 > o.X(o.box) && Math.abs(P.y + 8 - o.Y(11)) < 26; },
+  tick(o) {
+    if (o.hit > 0) o.hit--;
+    if (o.open && o.open < 60) o.open++;
+    if (o.boxOn && toy2Kick(o, o.X(o.box), o.Y(10), 16, 32, 0)) {
+      o.boxOn = false; for (const r of [10, 11]) { toy2Set(o.base + o.box, r + o.e, 0); o.fly.push({ x: o.X(o.box), y: o.Y(r), vx: P.face * rand(1.4, 2.4), vy: rand(-4.4, -2.6), n: r, t: 150 }); } SFX.thud(); shakeIt(2); sparks(o.X(o.box) + 8, o.Y(11), 8, ['#ffe27a', '#fff']);
+    }
+    for (const q of o.fly) if (q.t > 0) { q.t--; q.vy += 0.24; q.x += q.vx; q.y += q.vy; if (q.y > o.Y(11) && q.vy > 0) { q.y = o.Y(11); q.vy *= -0.35; q.vx *= 0.7; } }
+  },
+  see(o) { return { st: o.st, x: o.m.x, y: o.m.y, w: o.w, v: o.v * o.dir, on: toy2On(o.m), rx: o.remotes.map(([c]) => o.X(c + 1)), up: o.up, box: o.boxOn ? o.X(o.box) : 0, shut: o.shut, sees: o.sees, pit: o.pits ? [o.X(o.pits[0][0]), o.X(o.pits[0][1] + 1)] : null, seat: o.seat ? [o.X(o.seat[0]), o.X(o.seat[1] + 1), o.Y(o.seat[2])] : null, xa: o.xa, xb: o.xb, z0: o.X(o.remotes[0][0]) - 5 * T, z1: o.X(o.end) }; },
+  draw(o, ox) {
+    const lo = o.X(o.remotes[0][0]) - ox, hi = o.xb + 90 - ox; if (lo > W + 40 || hi < -40) return;
+    const R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+    for (const [c, r] of o.remotes) {   /* the remote control: two sticks, a red button, an aerial */
+      const x = o.X(c) - ox, y = o.Y(r) - (o.hit > 0 ? Math.round(Math.sin(o.hit / 10 * 3.14) * 5) : 0), lit = o.st === 'warm' ? o.t % 22 > 10 : o.st === 'go', k = o.st === 'go' ? o.dir * 2 : 0;
+      R('#1b1220', x, y, 32, 16); R('#5a6478', x + 1, y + 1, 30, 14); R('#8a96ac', x + 1, y + 1, 30, 3); R('#3a4254', x + 4, y + 5, 8, 8); R('#3a4254', x + 20, y + 5, 8, 8); R('#d8dde8', x + 6 + k, y + 4, 4, 5); R('#d8dde8', x + 22 + k, y + 4, 4, 5); R(lit ? '#ff5a4a' : '#8a2a2a', x + 14, y + 6, 4, 4);
+      R('#c9ced6', x + 27, y - 12, 1, 12); R(lit ? '#ffe27a' : '#e8364b', x + 26, y - 14, 3, 3); if (lit) for (let q = 0; q < 2; q++) { ctx.strokeStyle = 'rgba(255,226,122,.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x + 27.5, y - 12.5, 6 + q * 4 + (frame % 12) / 4, -0.9, 0.9); ctx.stroke(); }
+      if (!o.did && Math.abs(P.x - o.X(c)) < 150) toy2Hint(x + 14, y - 16, 'bonk');
+    }
+    if (o.seat) {   /* a chair standing in the laundry */
+      const x0 = o.X(o.seat[0]) - ox, w = o.X(o.seat[1] + 1) - ox - x0, y = o.Y(o.seat[2]); R('#5a3218', x0 + 3, y + 14, 5, 60); R('#5a3218', x0 + w - 8, y + 14, 5, 60); R('#1b1220', x0 - 1, y - 1, w + 2, 18); R('#a8602f', x0, y, w, 16); R('#d98a4a', x0, y, w, 4); R('#c23a48', x0 + 4, y - 3, w - 8, 4); R('#e8707a', x0 + 4, y - 3, w - 8, 1);
+      for (let q = 0; q < 3; q++) R('#8a4a22', x0 + w - 7, y - 50 + q * 15, 5, 13); R('#a8602f', x0 + w - 8, y - 56, 7, 6);
+    }
+    if (o.up) { const [c0, c1, r0] = o.fort; let k = 0; const wob = Math.sin(frame / 40) * 1.2; for (let c = c0; c <= c1; c++) for (let r = r0; r < 12; r++) toy2Gift(Math.round(o.X(c) - ox + wob * (12 - r) / 10), o.Y(r), 16, 16, k++ * 2 + r); }
+    if (o.boxOn) { const x = o.X(o.box) - ox; toy2Gift(x, o.Y(10), 16, 16, 1); toy2Gift(x, o.Y(11), 16, 16, 4); if (o.sees && Math.abs(P.x - o.X(o.box)) < 160) toy2Hint(x + 6, o.Y(10) - 4, 'kick', P.x < o.X(o.box) ? 1 : -1); }
+    if (o.couch) {   /* the armchair: it tips up when the button behind it is pressed */
+      const x = o.X(o.couch[0]) - ox, w = o.X(o.couch[1] + 1) - ox - x, y0 = o.Y(o.couch[2]), g = o.Y(12), lift = o.open ? Math.round(Math.min(1, o.open / 40) * (g - y0 + 10)) : 0, y = y0 - lift, b = o.X(o.couch[3]) - ox;
+      R('#1b1220', b - 2, g - 5, 20, 5); R(o.open ? '#5ae07a' : '#e8364b', b, g - (o.open ? 4 : 8), 16, o.open ? 2 : 6); if (!o.open) R('#ff9a9a', b + 2, g - 8, 12, 1);
+      if (y + (g - y0) > camY - 4) {
+        R('#1b1220', x - 1, y - 1, w + 2, g - y0 + 1); R('#2f6a5a', x, y, w, g - y0); R('#3f8a74', x + 3, y + 3, w - 6, 40); R('#2a5a4c', x + 3, y + 46, w - 6, g - y0 - 46);
+        for (let q = 0; q < 3; q++) for (let z = 0; z < 2; z++) R('#24503f', x + 14 + q * ((w - 28) >> 1), y + 14 + z * 14, 3, 3);
+        R('#4fa088', x, y + 50, 13, g - y0 - 58); R('#4fa088', x + w - 13, y + 50, 13, g - y0 - 58); R('#2a5a4c', x, y + 62, 13, 3); R('#2a5a4c', x + w - 13, y + 62, 13, 3); R('#66b89e', x + 14, y + 52, w - 28, 9); R('#ffe9c9', x + 22, y + 36, 18, 15); R('#e8364b', x + 28, y + 40, 6, 6);
+        R('#0d0a14', x + 2, g - lift - 20, w - 4, 20); R('#5a3218', x + 2, g - lift - 20, 5, 20); R('#5a3218', x + w - 7, g - lift - 20, 5, 20); for (let q = 0; q < w - 14; q += 6) R('#c9a24a', x + 7 + q, g - lift - 20, 3, 4 + q % 4);
+        if (!o.open) { R('#ffe27a', x + 24 + (Math.floor(frame / 50) % 2), g - 9, 2, 2); R('#ffe27a', x + 30 + (Math.floor(frame / 50) % 2), g - 9, 2, 2); }
+      }
+    }
+    for (const q of o.fly) if (q.t > 0 && (q.t > 40 || q.t % 6 < 3)) toy2Gift(Math.round(q.x - ox), Math.round(q.y), 16, 16, q.n);
+    const x = Math.round(o.m.x - ox), y = o.m.y, f = o.dir, blink = o.st === 'warm' && o.t % 22 > 10, w = o.w, C = (c, a, b, p, q) => R(c, f > 0 ? x + a : x + w - a - p, y + b, p, q);   /* the truck itself */
+    C('#1b1220', -1, -1, w + 2, 13); C('#d8342c', 0, 0, w, 11); C('#ff6a5a', 0, 0, w, 2); C('#ffd84a', 2, 5, 12, 3); C('#ffd84a', 14, 4, 6, 2); C('#ffd84a', 20, 5, 5, 2); C('#a8221c', 0, 9, w, 2);
+    C('#1b1220', 34, -11, 13, 11); C('#d8342c', 35, -10, 11, 10); C('#bfe8ff', 38, -8, 7, 6); C('#8a5a34', 39, -6, 5, 4); C('#1b1220', 40, -5, 1, 1); C('#1b1220', 42, -5, 1, 1);   /* (a teddy bear drives) */
+    C(blink || o.st === 'go' ? '#fff3b0' : '#c9a24a', w - 2, 2, 3, 4); if (blink || o.st === 'go') { ctx.globalAlpha = 0.25; ctx.fillStyle = '#fff3b0'; ctx.beginPath(); const hx = f > 0 ? x + w : x; ctx.moveTo(hx, y + 3); ctx.lineTo(hx + f * 34, y - 4); ctx.lineTo(hx + f * 34, y + 16); ctx.fill(); ctx.globalAlpha = 1; }
+    C('#c9ced6', 4, -16, 1, 16); C('#ffe27a', 0, -17, 5, 3);
+    for (const a of [10, 39]) { const wx = f > 0 ? x + a : x + w - a, wy = y + 11; ctx.fillStyle = '#15101c'; ctx.beginPath(); ctx.arc(wx, wy, 7, 0, 6.284); ctx.fill(); ctx.fillStyle = '#3a3448'; ctx.beginPath(); ctx.arc(wx, wy, 5, 0, 6.284); ctx.fill(); ctx.fillStyle = '#d8dde8'; const an = o.roll / 7; for (let q = 0; q < 3; q++) ctx.fillRect(Math.round(wx + Math.cos(an + q * 2.09) * 3) - 1, Math.round(wy + Math.sin(an + q * 2.09) * 3) - 1, 2, 2); }
+    if (blink) { ctx.font = "700 8px 'Pixelify Sans', monospace"; ctx.textAlign = 'center'; ctx.fillStyle = '#1b1220'; ctx.fillText('BEEP!', x + w / 2 + 1, y - 20); ctx.fillStyle = '#ffe27a'; ctx.fillText('BEEP!', x + w / 2, y - 21); ctx.textAlign = 'left'; }
+  }
+};
+/* ---- 12: THE RED NOSE. What it shines on is there; in the dark there is nothing to stand on.
+   mode 'blink': all pads come and go; 'sweep': a floor c0..c1 that is there only inside the moving light (win columns wide);
+   'turn': a kick turns the nose to the next of its sets, and it stays there. {lamp: [c, r], pads: [[c0, c1, r, set]], on, off} */
+TOY2.lamp = {
+  build(o, tw) {
+    o.t = 0; o.at = 0; o.lit = 1; o.a = 0; o.wx = 0; o.wd = 1; o.wait = 60; o.lx = o.X(o.lamp[0]) + 8; o.ly = o.Y(o.lamp[1]) + 8; o.spin = 0;
+    if (o.mode === 'sweep') { o.x0 = o.X(o.c0); o.x1 = o.X(o.c1 + 1); o.ww = o.win * T; o.wx = o.x0 - 20; o.pads = []; for (let c = o.c0; c <= o.c1; c++) o.pads.push([c, c, 12, 0]); }
+    o.ms = o.pads.map(([c0, c1, r, s]) => { const x = o.X(c0), y = o.Y(r); return toy2Pad(tw, o, (c1 - c0 + 1) * T, (m) => { m.x = x; m.y = y; }, (q) => { q.x = x; q.y = y; }, { set: s, off: true }); });
+  },
+  near(o) { const b = kickBox(); return o.mode === 'turn' && b.x - 12 < o.lx + 10 && b.x + b.w + 12 > o.lx - 10 && b.y < o.Y(12) && b.y + b.h > o.Y(8); },
+  tick(o) {
+    const close = Math.abs(o.lx - camX - W / 2) < W * 0.75; o.t++;
+    if (o.mode === 'blink') {
+      const c = o.t % (o.on + o.off), was = o.lit; o.lit = c < o.on ? 1 : 0; o.left = o.lit ? o.on - c : 0;
+      if (o.lit && !was && close) { AudioSys.tone(988, 0.1, { type: 'square', vol: 0.05 }); AudioSys.tone(988, 0.1, { type: 'square', vol: 0.05, at: 0.16 }); }
+      if (o.left > 0 && o.left <= 36 && o.left % 12 === 0 && close) AudioSys.tone(660, 0.04, { type: 'square', vol: 0.03 });
+      for (const m of o.ms) m.off = !o.lit;
+    } else if (o.mode === 'sweep') {
+      const lo = o.x0 - 20, hi = o.x1 + 20 - o.ww;
+      if (o.wait > 0) { o.wait--; if (!o.wait && close) AudioSys.tone(o.wd > 0 ? 784 : 587, 0.12, { type: 'square', vol: 0.04 }); } else { o.wx += o.wd * (o.v || 1.2); if (o.wx >= hi || o.wx <= lo) { o.wx = clamp(o.wx, lo, hi); o.wd = o.wx <= lo ? 1 : -1; o.wait = 80; } }
+      for (const m of o.ms) m.off = !(m.x + 8 > o.wx && m.x + 8 < o.wx + o.ww);
+    } else {
+      if (o.spin > 0) o.spin--;
+      if (toy2Kick(o, o.lx - 8, o.Y(9), 16, 48, 0)) {
+        o.at = (o.at + 1) % 3; o.did = true; o.spin = 14; SFX.click(); toy2Boof(0.08); [660, 880, 990].forEach((f, i) => { if (i <= o.at) AudioSys.tone(f, 0.12, { type: 'square', vol: 0.05, at: i * 0.09 }); }); sparks(o.lx, o.ly, 6, ['#ff5a4a', '#ffe27a']);
+      }
+      for (const m of o.ms) m.off = m.set !== o.at;
+    }
+  },
+  see(o) { return { mode: o.mode, lx: o.lx, at: o.at, lit: o.lit, left: o.left || 0, wx: o.wx, ww: o.ww || 0, wd: o.wait ? 0 : o.wd, wn: o.wd, pads: o.mode === 'sweep' ? [[o.x0, o.x1, o.Y(12), 1]] : o.ms.map((m) => [m.x, m.x + m.w, m.y, m.off ? 0 : 1]), rest: (o.rest || []).map(([a, b, r]) => [o.X(a), o.X(b + 1), o.Y(r)]), want: o.want, z0: o.X(o.from), z1: o.X(o.end) }; },
+  draw(o, ox) {
+    const lo = Math.min(o.lx, o.ms[0].x) - ox, hi = Math.max(o.lx, o.ms[o.ms.length - 1].x) + 80 - ox; if (lo > W + 60 || hi < -60) return;
+    const lx = o.lx - ox, ly = o.ly, dim = o.mode === 'blink' && (!o.lit || o.left <= 36 && o.left % 12 > 6), lit = o.mode !== 'blink' || o.lit;
+    o.a += ((lit ? dim ? 0.45 : 1 : 0) - o.a) * 0.3;
+    /* the light */
+    ctx.fillStyle = '#ff4a3a';
+    if (o.mode === 'sweep') { ctx.globalAlpha = 0.2; ctx.beginPath(); ctx.moveTo(lx - 3, ly); ctx.lineTo(lx + 3, ly); ctx.lineTo(o.wx + o.ww - ox, o.Y(12)); ctx.lineTo(o.wx - ox, o.Y(12)); ctx.fill(); ctx.globalAlpha = 0.1; ctx.beginPath(); ctx.moveTo(lx - 3, ly); ctx.lineTo(lx + 3, ly); ctx.lineTo(o.wx + o.ww + 8 - ox, o.Y(12) + 14); ctx.lineTo(o.wx - 8 - ox, o.Y(12) + 14); ctx.fill(); }
+    else if (o.a > 0.03) for (const m of o.ms) if (o.mode === 'blink' || m.set === o.at) { ctx.globalAlpha = 0.17 * o.a; ctx.beginPath(); ctx.moveTo(lx, ly - 2); ctx.lineTo(lx, ly + 2); ctx.lineTo(m.x + m.w - ox, m.y + 3); ctx.lineTo(m.x - ox, m.y + 3); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    /* what it shines on: red glass; in the dark only a dotted line where it will be */
+    for (const m of o.ms) {
+      const x = Math.round(m.x - ox), y = m.y, w = m.w; if (x > W || x + w < 0) continue;
+      if (m.off) { ctx.fillStyle = 'rgba(255,110,110,.5)'; for (let k = 2; k < w; k += 8) ctx.fillRect(x + k, y + 1, 4, 2); continue; }
+      const edge = o.mode !== 'sweep'; ctx.globalAlpha = o.mode === 'blink' ? 0.35 + 0.6 * o.a : 0.95;
+      ctx.fillStyle = '#7a1428'; ctx.fillRect(x - (edge ? 1 : 0), y - 1, w + (edge ? 2 : 0), 9); ctx.fillStyle = '#ff5a4a'; ctx.fillRect(x, y, w, 7); ctx.fillStyle = '#ffd0c0'; ctx.fillRect(x, y, w, 2); ctx.fillStyle = '#ff8a7a'; for (let k = 3; k < w; k += 16) ctx.fillRect(x + k, y + 3, 6, 2);
+      ctx.globalAlpha = 0.18 * (o.mode === 'blink' ? o.a : 1); ctx.fillStyle = '#ff4a3a'; ctx.fillRect(x, y + 8, w, 10); ctx.globalAlpha = 1;
+    }
+    /* the nose: a brass reindeer head on a post (or on a little cloud) */
+    const R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }, f = o.mode === 'turn' ? [o.face0 || -1, 1, o.face2 || 1][o.at] : 1, up = o.mode === 'turn' && o.at === 2 ? -2 : 0, wob = o.spin ? Math.round(Math.sin(o.spin * 1.3) * 2) : 0;
+    if (o.mode !== 'sweep') { const g = o.Y(o.foot || 12); R('#1b1220', lx - 4, ly + 6, 8, g - ly - 6); R('#c98a2a', lx - 3, ly + 6, 6, g - ly - 6); R('#ffe08a', lx - 3, ly + 6, 2, g - ly - 6); R('#1b1220', lx - 9, g - 5, 18, 5); R('#e0a83a', lx - 8, g - 4, 16, 3); if (o.mode === 'turn') for (let k = 0; k < 3; k++) R(k === o.at ? '#ff5a4a' : '#5a3a1a', lx - 7 + k * 6, g - 3, 2, 2); }
+    else { for (const [a, b, r] of [[-16, 0, 9], [0, -5, 12], [15, 0, 9]]) { ctx.fillStyle = '#e9f1ff'; ctx.beginPath(); ctx.arc(lx + a, ly - 14 + b, r, 0, 6.284); ctx.fill(); } }
+    const hx = lx + wob;
+    for (const s of [-1, 1]) { R('#5a3a1a', hx + s * 6 - 1, ly - 15, 2, 9); R('#5a3a1a', hx + (s > 0 ? 6 : -10), ly - 12, 4, 2); R('#5a3a1a', hx + s * 9 - 1, ly - 16, 2, 5); }
+    R('#1b1220', hx - 8, ly - 8, 16, 15); R('#b9793a', hx - 7, ly - 7, 14, 13); R('#d99a55', hx - 7, ly - 7, 14, 3); R('#1b1220', hx - 4 + f, ly - 4 + up, 2, 3); R('#1b1220', hx + 3 + f, ly - 4 + up, 2, 3);
+    if (o.a > 0.3 || o.mode !== 'blink') { ctx.globalAlpha = 0.3 + 0.12 * Math.sin(frame / 7); ctx.fillStyle = '#ff6a5a'; ctx.beginPath(); ctx.arc(hx + f * 3, ly + 2 + up, 10, 0, 6.284); ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(hx + f * 3, ly + 2 + up, 5, 0, 6.284); ctx.fill(); ctx.fillStyle = lit ? '#ff3a2a' : '#7a2a2a'; ctx.beginPath(); ctx.arc(hx + f * 3, ly + 2 + up, 4, 0, 6.284); ctx.fill(); R('#ffd0c0', hx + f * 3 - 2, ly + up, 2, 2);
+    if (o.mode === 'turn' && !o.did && Math.abs(P.x - o.lx) < 130) toy2Hint(lx - 4, ly - 20, 'kick', P.x < o.lx ? 1 : -1);
+  }
+};
+/* ---- 10: THE TOWN IS MADE OF COOKIE, and he is hungry. A kick is a bite (his own height, one tile deep).
+   'cookie' {rects: [[c0, c1, r0, r1]], win: [c, r] a sugar window, step: [c0, c1, r] where he can eat himself a step}: bakes itself again when he is gone
+   'tower'  {c0, r0}: two bites at its foot and it falls over the cocoa: a bridge, as long as it stays crunchy
+   'cube'   {post: [c0, c1, r0], x0, x1}: bite the post, and the sugar cube on it drops into the cocoa: a raft that melts */
+const TOY2_YUM = ['CRUNCH!', 'CHOMP!', 'NOM NOM!', 'MMM!', 'CRUNCH!', 'YUM!'];
+function toy2Crumbs(x, y, n) { for (let k = 0; k < n; k++) part(x + rand(-7, 7), y + rand(-7, 7), { vx: rand(-1.8, 1.2), vy: rand(-2.4, 0), life: 34, size: k % 3 ? 2 : 3, color: ['#c98a4a', '#8a5226', '#fff4e4', '#4a2a16'][k & 3] }); }
+function toy2Yum(o, x, y) { o.yum = (o.yum || 0) + 1; AudioSys.noise(0.07, { filter: 'highpass', freq: 1500, vol: 0.13 }); AudioSys.noise(0.06, { filter: 'bandpass', freq: 900, vol: 0.12 }); AudioSys.tone(190 + (o.yum % 4) * 30, 0.07, { type: 'square', vol: 0.05, slide: 110 }); pop(x - 14, y - 14, TOY2_YUM[o.yum % 6], 34, '#fff4e4'); toy2Crumbs(x, y, 12); }
+const toy2Free = (x0, x1) => { if (P.x < x1 + 3 && P.x + P.w > x0 - 3) return false; for (const f of foes) if (f.alive && f.x < x1 + 2 && f.x + (f.w || 14) > x0 - 2) return false; return true; };   /* nobody stands where a cookie is about to be baked again */
+function toy2Ding(x, y) { AudioSys.tone(1568, 0.3, { type: 'triangle', vol: 0.07 }); pop(x, y, 'DING!', 40, '#ffe27a'); }
+function toy2Biscuit(x, y, k, icing) { const C = ctx; C.fillStyle = '#b06a32'; C.fillRect(x, y, 16, 16); C.fillStyle = '#c98246'; C.fillRect(x, y, 16, 3); C.fillRect(x, y, 2, 16); C.fillStyle = '#8f5224'; C.fillRect(x + 14, y, 2, 16); C.fillRect(x, y + 14, 16, 2); C.fillStyle = '#4a2a16'; C.fillRect(x + 3 + (k * 5) % 8, y + 5 + (k * 3) % 6, 3, 3); C.fillRect(x + 9 - (k * 3) % 6, y + 10 - (k * 7) % 5, 2, 2); if (icing) { C.fillStyle = '#fff4f8'; C.fillRect(x, y, 16, 4); C.fillRect(x + 1 + (k % 3), y + 4, 4, 3); C.fillRect(x + 9 + (k % 2), y + 4, 4, 2); C.fillStyle = ['#e8364b', '#2f9a5a', '#3f8fe0', '#ffc83a'][k % 4]; C.fillRect(x + 6, y + 1, 2, 2); } }
+TOY2.cookie = {
+  build(o, tw) {
+    o.cells = []; o.eaten = 0; o.away = 0; for (const [c0, c1, r0, r1] of o.rects) for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) o.cells.push({ c: c, r: r, on: true, k: c * 7 + r * 3 });
+    o.c0 = Math.min(...o.rects.map((q) => q[0])); o.c1 = Math.max(...o.rects.map((q) => q[1])); o.r0 = Math.min(...o.rects.map((q) => q[2])); o.x0 = o.X(o.c0); o.x1 = o.X(o.c1 + 1);
+    if (o.step) { const [a, b, r] = o.step; toy2Pad(tw, o, (b - a + 1) * T, (m) => { m.x = o.X(a); m.y = o.Y(r); }, (q) => { q.x = o.X(a); q.y = o.Y(r); }, { off: true }); }   /* (only for the reach check: a step he can eat himself) */
+  },
+  init(o) { for (const q of o.cells) toy2Set(o.base + q.c, q.r + o.e, 5); },
+  cell(o, c, r) { for (const q of o.cells) if (q.on && o.base + q.c === c && q.r + o.e === r) return q; return null; },
+  near(o) { const b = kickBox(); return b.x - 12 < o.x1 && b.x + b.w + 12 > o.x0; },
+  tick(o) {
+    if (toy2Kick(o, o.x0, o.Y(o.r0), o.x1 - o.x0, (12 - o.r0) * T, 0)) {
+      const f = P.face, c = Math.floor((f > 0 ? P.x + P.w + 2 : P.x - 3) / T), r = Math.floor((P.y + P.h - 3) / T); let hit = null;
+      for (const y of [r, r - 1]) { const q = this.cell(o, c, y) || this.cell(o, c + f, y); if (q) { q.on = false; hit = hit || q; o.eaten++; toy2Set(o.base + q.c, q.r + o.e, 0); toy2Crumbs(o.X(q.c) + 8, o.Y(q.r) + 8, 6); } }
+      if (hit) { o.did = true; toy2Yum(o, o.X(hit.c) + 8, o.Y(hit.r)); shakeIt(1.5); }
+    }
+    const d = P.x < o.x0 ? o.x0 - P.x : P.x - o.x1;
+    if (o.eaten && d > 5 * T) { if (++o.away > 420 && toy2Free(o.x0, o.x1)) { o.away = 0; o.eaten = 0; for (const q of o.cells) if (!q.on) { q.on = true; toy2Set(o.base + q.c, q.r + o.e, 5); } if (d < W) toy2Ding(o.x0, o.Y(8)); } } else o.away = 0;
+  },
+  see(o) { let front = 0; for (const q of o.cells) if (q.on && q.r >= 10 && (!front || o.X(q.c) < front)) front = o.X(q.c); return { front: front, eaten: o.eaten, z0: o.x0 - 40, z1: o.x1 }; },
+  draw(o, ox) {
+    if (o.x1 - ox < -20 || o.x0 - ox > W + 20) return;
+    for (const q of o.cells) if (q.on) {
+      const x = o.X(q.c) - ox, y = o.Y(q.r); if (x < -16 || x > W) continue;
+      if (o.win && q.c === o.win[0] && q.r === o.win[1]) { ctx.fillStyle = '#fff4f8'; ctx.fillRect(x, y, 16, 2); ctx.fillRect(x, y + 14, 16, 2); ctx.fillRect(x, y, 2, 16); ctx.fillRect(x + 14, y, 2, 16); ctx.fillStyle = '#7a4a6a'; ctx.fillRect(x + 2, y + 2, 12, 12); ctx.fillStyle = frame % 40 < 20 ? '#ffd84a' : '#fff0a8'; ctx.fillRect(x + 5, y + 4, 5, 2); ctx.fillRect(x + 9, y + 5, 2, 8); ctx.fillRect(x + 4, y + 5, 2, 2); if (frame % 90 < 8) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 4 + frame % 90, y + 4, 2, 6); } continue; }
+      toy2Biscuit(x, y, q.k, q.r === o.r0 || !this.cell(o, o.base + q.c, q.r + o.e - 1) && q.r > o.r0 && false);
+    }
+    for (const q of o.cells) if (!q.on) {   /* tooth marks where he has bitten */
+      const x = o.X(q.c) - ox, y = o.Y(q.r); if (x < -16 || x > W) continue; ctx.fillStyle = '#c98246';
+      if (this.cell(o, o.base + q.c, q.r + o.e - 1)) for (let k = 0; k < 3; k++) ctx.fillRect(x + 1 + k * 5, y, 4, 2 + (k + q.k) % 2);
+      for (const s of [-1, 1]) if (this.cell(o, o.base + q.c + s, q.r + o.e)) for (let k = 0; k < 3; k++) ctx.fillRect(s < 0 ? x : x + 14 - (k + q.k) % 2, y + 1 + k * 5, 2 + (k + q.k) % 2, 4);
+    }
+    if (o.roof) { ctx.fillStyle = '#fff4f8'; const w = o.x1 - o.x0 + 12, x = o.x0 - 6 - ox, y = o.Y(o.r0); for (let k = 0; k < 5; k++) ctx.fillRect(Math.round(x + k * w * 0.1), y - 6 - k * 5, Math.round(w * (1 - 0.2 * k)), 6); ctx.fillStyle = '#e8364b'; for (let k = 0; k < 4; k++) ctx.fillRect(Math.round(x + 8 + k * (w - 20) / 3), y - 5, 4, 4); }
+    if (o.eaten < 2 && !o.did && Math.abs(P.x - o.x0) < 90) toy2Hint(o.x0 + 4 - ox, o.Y(9), 'kick', P.x < o.x0 ? 1 : -1);
+  }
+};
+TOY2.tower = {
+  build(o, tw) { o.n = 12 - o.r0; o.st = 'up'; o.a = 0; o.v = 0; o.b = 0; o.t = 0; o.px = o.X(o.c0 + 2); o.sink = 0; o.m = toy2Pad(tw, o, o.n * T, (m) => { m.off = o.st !== 'down'; m.x = o.px; m.y = o.Y(12) + o.sink; }, (q) => { q.x = o.px; q.y = o.Y(12); }, { off: true }); },
+  set(o, v) { for (let r = o.r0; r < 12; r++) for (const k of [0, 1]) toy2Set(o.base + o.c0 + k, r + o.e, v); },
+  init(o) { this.set(o, 5); },
+  near(o) { const b = kickBox(); return o.st === 'up' && b.x - 12 < o.px && b.x + b.w + 12 > o.px - 32; },
+  tick(o) {
+    if (o.st === 'up') {
+      if (o.a > o.b * 0.02) o.a -= 0.002; else if (o.a < o.b * 0.02) o.a += 0.004;
+      if (toy2Kick(o, o.px - 32, o.Y(10), 32, 32, 0)) { o.b++; o.did = true; toy2Yum(o, o.px - 32 + o.b * 8, o.Y(11)); shakeIt(2); if (o.b >= 2) { o.st = 'tip'; o.v = 0.004; this.set(o, 0); pop(o.px - 30, o.Y(7), 'TIMBER!', 60, '#ffe27a'); AudioSys.tone(300, 0.7, { type: 'sawtooth', vol: 0.05, slide: 70 }); } }
+    } else if (o.st === 'tip') {
+      o.v += 0.0011; o.a += o.v;
+      if (o.a >= 1.5708) { o.a = 1.5708; o.st = 'down'; o.t = 0; o.sink = 0; SFX.slam(); shakeIt(7); for (let k = 0; k < 22; k++) part(o.px + rand(0, o.n * T), o.Y(13), { vx: rand(-0.8, 0.8), vy: rand(-3.6, -1), life: 40, size: 3, color: k % 3 ? '#8a5a3a' : '#fff4f8' }); toy2Crumbs(o.px + o.n * 8, o.Y(12), 12); }
+    } else if (o.st === 'down') { o.t++; if (o.t > 330) o.sink += 0.2; if (o.t === 330 && P.x < o.px + o.n * T) pop(o.px + o.n * 8 - 20, o.Y(9), 'SOGGY...', 60, '#ffe9c9'); if (o.sink > 30) { o.st = 'gone'; o.t = 60; } }
+    else if (--o.t <= 0 && toy2Free(o.px - 32, o.px)) { o.st = 'up'; o.a = 0; o.b = 0; o.sink = 0; this.set(o, 5); if (Math.abs(P.x - o.px) < W) toy2Ding(o.px - 30, o.Y(8)); }
+  },
+  see(o) { return { st: o.st, front: o.px - 32, far: o.px + o.n * T, sink: o.sink, z0: o.px - 90, z1: o.px + o.n * T }; },
+  draw(o, ox) {
+    const x = o.px - ox; if (x < -o.n * T - 40 || x - 40 > W || o.st === 'gone') return;
+    const wob = o.st === 'up' && o.b ? Math.sin(frame / 5) * 0.012 : 0;
+    if (o.st === 'down') { ctx.globalAlpha = Math.max(0, 1 - o.sink / 40); if (o.m && toy2On(o.m) && frame % 14 === 0) toy2Crumbs(P.x + 5, o.Y(12) + 4, 2); }
+    ctx.save(); ctx.translate(x, o.Y(12) + o.sink + 32 * Math.sin(o.a)); ctx.rotate(o.a + wob);
+    for (let r = 0; r < o.n; r++) for (const k of [0, 1]) {
+      const y = -(r + 1) * 16, xx = k * 16 - 32; toy2Biscuit(xx, y, r * 5 + k * 3, r === o.n - 1 && o.st === 'up');
+      if (r % 3 === 2) { ctx.fillStyle = '#fff4f8'; ctx.fillRect(xx, y + 12, 16, 3); ctx.fillStyle = r % 2 ? '#e8364b' : '#2f9a5a'; ctx.fillRect(xx + 6, y + 11, 4, 4); }
+    }
+    if (o.b > 0 && o.st === 'up') { ctx.fillStyle = '#4a2a16'; ctx.beginPath(); ctx.arc(-32, -12, 9, 0, 6.284); ctx.fill(); ctx.fillStyle = '#c98246'; for (let k = 0; k < 4; k++) ctx.fillRect(-27 + (k & 1), -21 + k * 5, 3, 3); }
+    if (o.st === 'down' && o.t > 240) { ctx.globalAlpha *= Math.min(0.5, (o.t - 240) / 200); ctx.fillStyle = '#4a2a16'; ctx.fillRect(-32, -o.n * 16, 32, o.n * 16); }
+    ctx.restore(); ctx.globalAlpha = 1;
+    if (o.st === 'up' && !o.did && Math.abs(P.x - o.px) < 110) toy2Hint(x - 28, o.Y(9), 'kick', 1);
+  }
+};
+TOY2.cube = {
+  build(o, tw) { o.W = 60; o.life = 760; o.xa = o.X(o.x0) + 2; o.xb = o.X(o.x1 + 1); this.shelf(o); o.m = toy2Pad(tw, o, o.W, () => this.move(o), (q, t) => { q.x = o.xa + (o.xb - o.W - o.xa) * Math.min(1, t / 990); q.y = o.Y(12); }, { off: true }); o.m.f(o.m); },
+  shelf(o) { o.st = 'shelf'; o.x = o.xa; o.w = o.W; o.y = o.Y(6); o.vy = 0; o.vx = 0; o.melt = 0; o.t = 0; o.bump = 0; o.idle = 0; },
+  posts(o, v) { const [c0, c1, r0] = o.post; for (let c = c0; c <= c1; c++) for (let r = r0; r < 12; r++) toy2Set(o.base + c, r + o.e, v); },
+  init(o) { this.posts(o, 5); },
+  near(o) { const b = kickBox(); return o.st === 'shelf' && b.x - 12 < o.X(o.post[1] + 1) && b.x + b.w + 12 > o.X(o.post[0]); },
+  move(o) {
+    const m = o.m, on = toy2On(m);
+    if (o.st === 'drop') { o.vy += 0.24; o.y += o.vy; if (o.y >= o.Y(12)) { o.y = o.Y(12); o.st = 'float'; SFX.thud(); shakeIt(4); AudioSys.noise(0.4, { filter: 'lowpass', freq: 900, vol: 0.14 }); pop(o.x + 10, o.y - 26, 'PLOP!', 44, '#ffffff'); for (let k = 0; k < 18; k++) part(o.x + rand(0, o.w), o.Y(13), { vx: rand(-1.2, 1.2), vy: rand(-4, -1.4), life: 40, size: 3, color: k % 3 ? '#8a5a3a' : '#fff4f8' }); } }
+    else if (o.st === 'float') {
+      o.melt++; const w = Math.round(o.W - 46 * Math.min(1, o.melt / o.life)); if (w !== o.w) { o.x += (o.w - w) / 2; o.w = w; }
+      o.vx = on ? Math.min(1.3, o.vx + 0.05) : o.vx * 0.94;
+      const c = Math.floor((o.x + o.w + o.vx + 1) / T), v = L.g[(11 + o.e + (L.up | 0)) * L.w + c];
+      if (o.vx > 0.05 && v >= 1 && v <= 6 && o.x + o.w < o.xb - 20) { if (o.vx > 0.5) { SFX.thud(); o.bump = 10; } o.vx = 0; }
+      o.x = Math.min(o.x + o.vx, o.xb - o.w); if (o.bump) o.bump--;
+      if (o.melt > 40 && o.melt % 9 === 0 && Math.abs(o.x - P.x) < W) part(o.x + rand(0, o.w), o.Y(12) + 8, { vx: rand(-0.3, 0.3), vy: rand(-0.7, -0.2), g: -0.01, life: 26, size: 2, color: '#fff4f8' });
+      if (o.melt % 60 === 0 && o.melt > o.life * 0.6 && on) AudioSys.tone(740, 0.05, { type: 'square', vol: 0.04 });
+      if (!on && P.onGround && P.x < o.xa - 8 && o.x > o.xa + 40) o.idle++; else o.idle = 0;   /* he fell off, and waits where it started */
+      if (o.melt >= o.life || o.idle > 70) { o.st = 'gone'; o.t = 70; m.off = true; toy2Boof(0.08); pop(o.x, o.Y(12) - 16, 'ALL GONE!', 44, '#ffffff'); for (let k = 0; k < 10; k++) part(o.x + rand(0, o.w), o.Y(12) + 6, { vx: rand(-1, 1), vy: rand(-1.6, -0.4), life: 30, size: 2, color: '#ffffff' }); }
+    } else if (o.st === 'gone' && --o.t <= 0 && toy2Free(o.X(o.post[0]), o.X(o.post[1] + 1))) { this.shelf(o); this.posts(o, 5); if (Math.abs(P.x - o.xa) < W) toy2Ding(o.xa, o.Y(5)); }
+    m.off = o.st !== 'float'; m.w = o.w; m.x = o.x; m.y = o.st === 'float' ? o.Y(12) + (on ? 2 : 0) : o.Y(12);
+  },
+  tick(o) {
+    if (o.st === 'shelf' && toy2Kick(o, o.X(o.post[0]), o.Y(10), (o.post[1] - o.post[0] + 1) * T, 32, 0)) {
+      o.did = true; o.st = 'drop'; o.vy = 0; this.posts(o, 0); toy2Yum(o, o.X(o.post[0]) + 8, o.Y(11)); shakeIt(3); for (let r = o.post[2]; r < 12; r += 2) toy2Crumbs(o.X(o.post[0]) + 12, o.Y(r), 7);
+    }
+  },
+  see(o) { return { st: o.st, front: o.X(o.post[0]), x: o.m.x, y: o.m.y, w: o.w, on: toy2On(o.m), xa: o.xa, xb: o.xb, melt: o.melt / o.life, z0: o.X(o.post[0]) - 70, z1: o.xb }; },
+  draw(o, ox) {
+    const [c0, c1, r0] = o.post, x0 = o.X(c0) - ox; if (o.xb - ox < -20 || x0 > W + 40) return;
+    if (o.st === 'shelf') { for (let c = c0; c <= c1; c++) for (let r = r0; r < 12; r++) toy2Biscuit(o.X(c) - ox, o.Y(r), c * 3 + r * 5, r === r0); const px = o.X(c1 + 1) - ox, y = o.Y(6) + 28, w = o.xa + o.W + 4 - ox - px; ctx.fillStyle = '#8f5224'; ctx.fillRect(px, y, w, 8); ctx.fillStyle = '#c98246'; ctx.fillRect(px, y, w, 3); ctx.fillStyle = '#fff4f8'; for (let k = 0; k < w; k += 9) ctx.fillRect(px + k, y + 7, 4, 2); }
+    if (o.st !== 'gone') {
+      const w = o.w, h = Math.max(12, Math.round(28 * w / o.W)), bob = o.st === 'float' && !toy2On(o.m) ? Math.round(Math.sin(frame / 18) * 1.4) : 0, x = Math.round(o.x - ox) + (o.bump ? (o.bump & 1 ? 1 : -1) : 0), y = Math.round((o.st === 'float' ? o.m.y : o.y) + bob);
+      ctx.fillStyle = '#8a7a9a'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#f4f0fa'; ctx.fillRect(x, y, w, h); ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, w, 4); ctx.fillStyle = '#d8cfe6'; ctx.fillRect(x + w - 4, y + 4, 4, h - 4); for (let k = 0; k < w - 6; k += 7) ctx.fillRect(x + 3 + k, y + 7 + (k * 5) % Math.max(4, h - 10), 2, 2);
+      const m = x + (w >> 1), hot = o.melt > o.life * 0.45, fy = y + Math.min(10, h - 10); ctx.fillStyle = '#3a2430'; if (o.st === 'drop') { ctx.fillRect(m - 7, fy - 2, 3, 5); ctx.fillRect(m + 5, fy - 2, 3, 5); ctx.fillRect(m - 2, fy + 4, 5, 4); } else { ctx.fillRect(m - 6, fy, 2, 3); ctx.fillRect(m + 4, fy, 2, 3); ctx.fillRect(m - 2, fy + 4, 4, hot ? 3 : 1); }
+      ctx.fillStyle = '#ffb0c4'; ctx.fillRect(m - 10, fy + 3, 3, 2); ctx.fillRect(m + 8, fy + 3, 3, 2); if (hot && o.st === 'float') { ctx.fillStyle = '#7ac0ff'; ctx.fillRect(x + w - 3, y - 6 + (frame >> 2) % 8, 2, 3); ctx.fillRect(x + 2, y - 4 + (frame >> 2) % 6, 2, 3); }
+      if (o.st === 'float') { ctx.fillStyle = 'rgba(255,244,248,.75)'; for (let k = -6; k < w + 6; k += 8) ctx.fillRect(x + k + (frame >> 3) % 4, o.Y(13) + 1, 5, 2); }
+    }
+    if (o.st === 'shelf' && Math.abs(P.x - o.X(c0)) < 90 && !o.did) toy2Hint(x0 + 4, o.Y(9), 'kick', 1);
+  }
+};
+/* ---- 8: CURLING STONES. A kick sends one off along the ice; it slides on, bounces off boards and off other stones, and comes home when it
+   is lost. {stones: [cols], net: col (a goal light) and gate: col (boards that open then), pins: [c0, c1, r0] penguins standing on each
+   other's heads, crack: [c0, c1] a stone just fits, bell: col on the left, board: [c0, c1, r] the scoreboard it lets down} */
+function toy2Penguin(x, y, k, a) {
+  const C = ctx, R = (c, p, q, w, h) => { C.fillStyle = c; C.fillRect(p, q, w, h); };
+  C.save(); C.translate(Math.round(x) + 8, Math.round(y) + 8); if (a) C.rotate(a);
+  R('#141826', -6, -8, 12, 16); R('#141826', -8, -3, 16, 8); R('#2f3a56', -5, -7, 10, 14); R('#ffffff', -4, -1, 8, 8); R('#ffffff', -4, -5, 3, 3); R('#ffffff', 1, -5, 3, 3); R('#141826', -3, -4, 1, 2); R('#141826', 2, -4, 1, 2); R('#ff9a2a', -2, -2, 4, 2); R('#ff9a2a', -5, 7, 4, 2); R('#ff9a2a', 1, 7, 4, 2);
+  R(['#e8364b', '#2f9a5a', '#ffc83a', '#3f8fe0'][k & 3], -6, 0, 12, 2); R(['#e8364b', '#2f9a5a', '#ffc83a', '#3f8fe0'][k & 3], 2, 2, 3, 4); C.restore();
+}
+TOY2.stone = {
+  build(o, tw) {
+    o.all = o.stones.map((c, k) => ({ h: o.X(c) + 7, x: o.X(c) + 7, y: o.Y(12), vx: 0, vy: 0, st: 'ice', idle: 0, k: k, r: 0 })); o.goals = 0; o.fly = []; o.open = 0; o.down = 0; o.hops = 0; o.plug = null; o.up = !!o.pins; o.lo = o.X(o.c) + T; o.shake = 0;
+    if (o.board) { const [a, b, r] = o.board; o.bm = toy2Pad(tw, o, (b - a + 1) * T, (m) => { m.off = !o.rang; m.x = o.X(a); m.y = o.Y(r) - (1 - o.down) * 150; }, (q) => { q.x = o.X(a); q.y = o.Y(r); }, { off: true }); }
+  },
+  init(o) {
+    if (o.gate != null) for (let r = 2; r < 12; r++) toy2Set(o.base + o.gate, r + o.e, 5);
+    if (o.pins) { const [c0, c1, r0] = o.pins; for (let c = c0; c <= c1; c++) for (let r = r0; r < 12; r++) toy2Set(o.base + c, r + o.e, 5); }
+  },
+  solid(o, x, r) { const v = L.g[(r + o.e + (L.up | 0)) * L.w + Math.floor(x / T)]; return v >= 1 && v <= 6; },
+  near(o) { const b = kickBox(); for (const s of o.all) if (s.st === 'ice' && Math.abs(s.x - b.x - b.w / 2) < 26 && Math.abs(P.y + P.h - s.y) < 20) return true; return false; },
+  tick(o) {
+    if (o.shake > 0) o.shake--; if (o.open && o.open < 40) o.open++; if (o.rang && o.down < 1) { o.down = Math.min(1, o.down + 0.025); if (o.down === 1) SFX.thud(); }
+    for (const s of o.all) {
+      if (s.st === 'ice' && toy2Kick(o, s.x - 9, s.y - 14, 18, 14, 0)) { s.vx = P.face * 5.4; s.idle = 0; o.did = true; SFX.thud(); AudioSys.tone(210, 0.16, { type: 'triangle', vol: 0.1, slide: 320 }); sparks(s.x, s.y - 6, 7, ['#dff1ff', '#ffffff']); }
+      if (s.st === 'ice') {
+        s.vx *= 0.991; if (Math.abs(s.vx) < 0.12) s.vx = 0; const n = s.x + s.vx; s.r += s.vx;
+        if (s.vx && toy2Every(o, 5) && Math.abs(s.x - camX - W / 2) < W * 0.6) { AudioSys.noise(0.09, { filter: 'bandpass', freq: 620 + Math.abs(s.vx) * 160, vol: Math.min(0.05, Math.abs(s.vx) * 0.011) }); part(s.x - Math.sign(s.vx) * 8, s.y - 1, { vx: -s.vx * 0.15, vy: -0.4, g: 0.02, life: 18, size: 2, color: '#dff1ff' }); }
+        if (s.vx && this.solid(o, n + Math.sign(s.vx) * 9, 11)) {
+          const v = Math.abs(s.vx), pin = o.up && s.vx > 0 && n + 9 >= o.X(o.pins[0]) - 2; if (pin && v > 0.9) this.strike(o, s);
+          s.vx *= pin ? -0.75 : -0.8; if (v > 0.8) { SFX.click(); shakeIt(1.5); sparks(n + Math.sign(n - s.x) * 9, s.y - 6, 5, ['#dff1ff', '#fff']); }
+        } else s.x = n;
+        if (o.bell != null && s.vx < 0 && s.x < o.X(o.bell + 1) + 8 && !o.rang) { o.rang = true; s.vx *= -0.7; [1047, 1319, 1568, 2093].forEach((f, i) => AudioSys.tone(f, 0.25, { type: 'triangle', vol: 0.08, at: i * 0.08 })); pop(o.X(o.bell) + 4, o.Y(8), 'DING DING!', 60, '#ffe27a'); }
+        if (o.net != null && !o.goals && s.vx > 0 && s.x > o.X(o.net) + 8) this.goal(o, s);
+        if (o.goals && o.net != null && s.x > o.X(o.net) - 4 && s.x > o.X(o.net) + 14) { s.x = o.X(o.net) + 14; s.vx = 0; s.st = 'in'; }
+        if (o.crack && !o.plug && s.x > o.X(o.crack[0]) + 2 && s.x < o.X(o.crack[1] + 1) - 2) { s.st = 'fall'; s.vy = 1; s.vx = 0; }
+        if (P.onGround && !P.dead && Math.abs(s.vx) > 2.2 && Math.abs(P.x + 5 - s.x) < 13 && P.y + P.h > s.y - 6 && (s.x - P.x - 5) * s.vx < 0 && !(P.kickT > 0) && !(o.hop > L.tw.t)) { o.hop = L.tw.t + 50; P.vy = -4.4; P.onGround = false; pop(P.x - 8, P.y - 16, 'WHOOPS!', 40, '#ffffff'); SFX.pop(); }   /* it whips his feet away (nothing hurts) */
+        const dx = P.x + P.w / 2 - s.x;   /* a stone at rest is in his way: on the ice he would slide right past it (he can hop over) */
+        if (!P.onGround || P.dead || Math.abs(dx) >= 13 || !s.side) s.side = dx < 0 ? -1 : 1;
+        else if (!s.vx && P.y + P.h > s.y - 6 && P.y + P.h < s.y + 4 && !this.solid(o, s.x + s.side * 20, 11)) { P.x = s.x + s.side * 13 - P.w / 2; if (P.vx * s.side < 0) P.vx = 0; }
+        for (const q of o.all) if (q !== s && q.st === 'ice' && Math.abs(q.x - s.x) < 18 && (q.x - s.x) * (s.vx - q.vx) > 0) { const v = q.vx; q.vx = s.vx * 0.94; s.vx = v; SFX.click(); sparks((q.x + s.x) / 2, s.y - 6, 5, ['#fff', '#ffe27a']); }
+        const lost = !s.vx && Math.abs(s.x - s.h) > 20 && !o.goals && Math.abs(P.x - s.x) > 90; if (lost) { if (++s.idle > 200) this.home(o, s); } else s.idle = 0;
+      } else if (s.st === 'fall') {
+        s.vy += 0.2; s.y += s.vy; const cx = o.X(o.crack[0]) + (o.crack[1] - o.crack[0] + 1) * 8; s.x += (cx - s.x) * 0.3;
+        if (s.y >= o.Y(12) + 13) { s.y = o.Y(12) + 13; s.st = 'plug'; o.plug = s; for (let c = o.crack[0]; c <= o.crack[1]; c++) toy2Set(o.base + c, 12 + o.e, 5); SFX.slam(); shakeIt(4); pop(cx - 14, o.Y(10), 'PLOK!', 60, '#8ff0ff'); sparks(cx, o.Y(12), 14, ['#dff1ff', '#8fd0ff', '#fff']); }
+      }
+    }
+    for (const q of o.fly) if (q.t > 0) { q.t--; q.vy += 0.22; q.x += q.vx; q.y += q.vy; if (q.y > o.Y(11) && q.vy > 0) { q.y = o.Y(11); q.vy *= -0.3; q.vx *= 0.96; if (Math.abs(q.vy) < 0.5) q.vy = 0; } else q.a += q.vx * 0.06; }
+  },
+  home(o, s) { part(s.x, s.y - 6, { vx: 0, vy: -0.6, life: 20, size: 5, color: '#dff1ff' }); AudioSys.tone(1900, 0.12, { type: 'square', vol: 0.03 }); AudioSys.tone(2100, 0.2, { type: 'square', vol: 0.03, at: 0.14 }); s.x = s.h; s.vx = 0; s.idle = 0; s.y = o.Y(12); s.st = 'ice'; sparks(s.x, s.y - 6, 8, ['#dff1ff', '#fff']); },
+  strike(o, s) {
+    o.up = false; const [c0, c1, r0] = o.pins; let n = 0; for (let c = c0; c <= c1; c++) for (let r = r0; r < 12; r++) { toy2Set(o.base + c, r + o.e, 0); o.fly.push({ x: o.X(c), y: o.Y(r), vx: rand(0.8, 3.6), vy: rand(-4.8, -1.2), a: 0, k: n++, t: 190 }); }
+    SFX.slam(); shakeIt(6); pop(o.X(c0) - 10, o.Y(6), 'STRIKE!!!', 80, '#ffe27a'); sparks(o.X(c1), o.Y(9), 18, ['#dff1ff', '#fff', '#ffe27a']); for (let k = 0; k < 6; k++) AudioSys.tone(rand(420, 760), 0.1, { type: 'square', vol: 0.05, at: 0.05 + k * 0.07, slide: 300 });
+  },
+  goal(o) {
+    o.goals = 1; o.open = 1; if (o.gate != null) for (let r = 2; r < 12; r++) toy2Set(o.base + o.gate, r + o.e, 0);
+    SFX.flag(); shakeIt(4); pop(o.X(o.net) - 12, o.Y(7), 'GOAL!!!', 90, '#ff6a5a'); AudioSys.tone(196, 0.9, { type: 'sawtooth', vol: 0.07 }); AudioSys.tone(233, 0.9, { type: 'sawtooth', vol: 0.06 }); sparks(o.X(o.net) + 14, o.Y(9), 20, ['#ff5a4a', '#ffe27a', '#fff']);
+  },
+  see(o) { return { stones: o.all.map((s) => [s.x, s.vx, s.st]), goal: o.net != null ? o.X(o.net) : 0, goals: o.goals, up: o.up, pin: o.pins ? o.X(o.pins[0]) : 0, crack: o.crack ? [o.X(o.crack[0]), o.X(o.crack[1] + 1), !!o.plug] : null, rang: !!o.rang, z0: o.X(o.c) + 4, z1: o.X(o.end) }; },
+  draw(o, ox) {
+    const lo = o.X(o.c) - ox, hi = o.X(o.end) - ox; if (lo > W + 60 || hi < -120) return;
+    const R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }, g = o.Y(12);
+    ctx.fillStyle = 'rgba(190,230,255,.55)'; const i0 = Math.max(0, o.lo - ox), i1 = Math.min(W, hi); for (let x = i0; x < i1; x += 4) { const wx = x + ox; if (o.crack && !o.plug && wx > o.X(o.crack[0]) - 4 && wx < o.X(o.crack[1] + 1)) continue; ctx.fillRect(Math.round(x), g, 4, 2); }   /* polished ice */
+    if (o.gate != null) {   /* the boards: they go up when the red light is on */
+      const x = o.X(o.gate) - ox, y0 = o.Y(2), h = g - y0, up = Math.round(Math.min(1, o.open / 40) * (h + 6)); if (up < h) { ctx.save(); ctx.beginPath(); ctx.rect(x - 4, y0 - 4, 24, h + 4); ctx.clip(); R('#1b1220', x - 1, y0 - up, 18, h); R('#bfe4f6', x + 1, y0 - up, 14, h - 58); R('#e8f7ff', x + 3, y0 - up, 3, h - 58); R('#ffffff', x + 1, g - 58 - up, 14, 50); R('#d8342c', x + 1, g - 60 - up, 14, 5); R('#2f5fb0', x + 1, g - 26 - up, 14, 4); R('#ffc83a', x + 1, g - 8 - up, 14, 8); ctx.restore(); }
+      R('#5a6478', x - 4, y0 - 8, 24, 6);
+    }
+    if (o.net != null) {
+      const x = o.X(o.net) - ox, on = o.goals && Math.floor(frame / 8) % 2; ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1; ctx.beginPath(); for (let k = 0; k <= 5; k++) { ctx.moveTo(x + 4 + k * 5.5, g - 30); ctx.lineTo(x + 8 + k * 5, g); } for (let k = 1; k < 5; k++) { ctx.moveTo(x + 3, g - k * 6.5); ctx.lineTo(x + 33, g - k * 6.5); } ctx.stroke();
+      R('#8a1c1c', x, g - 33, 36, 5); R('#e8364b', x, g - 33, 36, 3); R('#e8364b', x, g - 33, 4, 33); R('#e8364b', x + 32, g - 33, 4, 33); R('#5a6478', x + 16, g - 52, 4, 19); R('#1b1220', x + 11, g - 62, 14, 11); R(on ? '#ff5a4a' : o.goals ? '#c23a2a' : '#5a2020', x + 12, g - 61, 12, 9); R('#ffd0c0', x + 14, g - 60, 3, 2);
+      if (o.goals) { ctx.globalAlpha = on ? 0.3 : 0.12; ctx.fillStyle = '#ff5a4a'; ctx.beginPath(); ctx.arc(x + 18, g - 57, 24, 0, 6.284); ctx.fill(); ctx.globalAlpha = 1; }
+      else { const b = Math.round(Math.sin(frame / 10) * 2); ctx.fillStyle = '#ffe27a'; for (let k = 0; k < 4; k++) ctx.fillRect(x - 22 + k * 3 + b, g - 14 - k + (k > 1 ? 0 : 0), 2, 1 + k * 2); }
+    }
+    if (o.bell != null) { const x = o.X(o.bell) - ox, w = o.rang && o.down < 1 ? Math.round(Math.sin(frame) * 2) : 0; R('#5a6478', x + 3, g - 40, 3, 40); R('#c98a2a', x + 2 + w, g - 24, 12, 9); R('#ffd84a', x + 3 + w, g - 26, 10, 9); R('#fff0a8', x + 4 + w, g - 25, 3, 4); R('#8a5a14', x + 7 + w, g - 16, 3, 3); R('#ffd84a', x, g - 42, 9, 3); }
+    if (o.bm && o.rang) { const x = o.bm.x - ox, y = Math.round(o.bm.y), w = o.bm.w; R('#8a96ac', x + 6, y - 200, 2, 200); R('#8a96ac', x + w - 8, y - 200, 2, 200); R('#1b1220', x - 1, y - 1, w + 2, 26); R('#25407a', x, y, w, 24); R('#bfe4f6', x, y, w, 3); ctx.font = "700 8px 'Pixelify Sans', monospace"; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.fillText('HOME', x + w * 0.28, y + 12); ctx.fillText('AWAY', x + w * 0.73, y + 12); ctx.fillStyle = '#ff6a4a'; ctx.fillText('1', x + w * 0.28, y + 21); ctx.fillText('0', x + w * 0.73, y + 21); ctx.textAlign = 'left'; }
+    if (o.up) { const [c0, c1, r0] = o.pins; let k = 0; for (let c = c0; c <= c1; c++) for (let r = r0; r < 12; r++) toy2Penguin(o.X(c) - ox + Math.sin(frame / 22 + c) * (12 - r) * 0.35, o.Y(r) - (Math.floor(frame / 16 + c) % 2 && r === r0 ? 1 : 0), k++, 0); }
+    for (const q of o.fly) if (q.t > 0 && (q.t > 40 || q.t % 6 < 3)) toy2Penguin(q.x - ox, q.y, q.k, q.a);
+    for (const s of o.all) {   /* the stones: granite, a red or a yellow handle */
+      const x = Math.round(s.x - ox), y = Math.round(s.y), sh = s.st === 'ice' && !s.vx ? 0 : Math.round(s.r / 6) % 2; if (x < -20 || x > W + 20) continue;
+      R('#1b1220', x - 9, y - 9, 18, 9); R('#1b1220', x - 8, y - 11, 16, 11); R('#8f98ab', x - 8, y - 9, 16, 7); R('#c3cad8', x - 7, y - 10, 14, 3); R('#5f687c', x - 8, y - 5, 16, 2); R('#6d768a', x - 5 + sh, y - 7, 2, 2); R('#6d768a', x + 3 - sh, y - 4, 2, 2); const h = s.k % 2 ? '#ffc83a' : '#e8364b'; R('#1b1220', x - 5, y - 15, 11, 5); R(h, x - 4, y - 14, 9, 3); R(h, x + 2, y - 12, 3, 3);
+      if (s.st === 'plug') { ctx.fillStyle = 'rgba(190,235,255,.72)'; const a = o.X(o.crack[0]) - ox; ctx.fillRect(a, g, (o.crack[1] - o.crack[0] + 1) * T, 16); ctx.fillStyle = '#ffffff'; ctx.fillRect(a, g, (o.crack[1] - o.crack[0] + 1) * T, 2); ctx.fillRect(a + 4, g + 5, 6, 1); ctx.fillRect(a + 18, g + 9, 8, 1); }
+    }
+    if (!o.did && Math.abs(P.x - o.all[0].x) < 120) toy2Hint(o.all[0].x - 6 - ox, o.Y(11) - 4, 'kick', P.x < o.all[0].x + 6 ? 1 : -1);
+  }
+};
+/* ---- 9: THE LOOSE WAGON. Between two cars a caboose has come off: a kick on the coupling (or on its roof) sends it rolling to the other
+   side of the gap. {lever: col, x0, x1: the gap, w: its length} And two looks, 'tunnel' and 'gantry': what the slab over the roofs hangs from */
+TOY2.cart = {
+  build(o, tw) { o.xa = o.X(o.x0) + 2; o.xb = o.X(o.x1 + 1) - o.w * T - 2; o.x = o.xb; o.v = 0; o.go = 0; o.roll = 0; o.m = toy2Pad(tw, o, o.w * T, () => this.move(o), (q, t) => { q.x = o.xa + (o.xb - o.xa) * Math.min(1, t / 990); q.y = o.Y(12); }); o.m.x = o.x; },
+  move(o) {
+    if (o.go) {
+      o.v = Math.min(2.6, o.v + 0.055); o.x += o.v * o.go; o.roll += o.v * o.go; const near = Math.abs(o.x + 60 - camX - W / 2) < W * 0.8;
+      if (near && toy2Every(o, 11)) { AudioSys.noise(0.05, { filter: 'bandpass', freq: 380, vol: 0.09 }); part(o.go > 0 ? o.x + 14 : o.x + o.m.w - 14, 214, { vx: -o.go * rand(0.5, 1.6), vy: rand(-1.4, -0.4), life: 14, size: 2, color: '#ffe27a' }); }
+      if (o.x <= o.xa || o.x >= o.xb) { o.x = clamp(o.x, o.xa, o.xb); if (near) { SFX.slam(); shakeIt(4); pop(o.go > 0 ? o.x + o.m.w - 20 : o.x, o.Y(10), 'CLANK!', 44, '#ffe27a'); } o.go = 0; o.v = 0; }
+    }
+    o.m.x = o.x; o.m.y = o.Y(12);
+  },
+  lx(o) { return o.X(o.lever) + 8; },
+  near(o) { const b = kickBox(), x = this.lx(o); return toy2On(o.m) || b.x - 12 < x + 8 && b.x + b.w + 12 > x - 8 && Math.abs(P.y + P.h - o.Y(12)) < 20; },
+  tick(o) {
+    if (o.hit > 0) o.hit--; const on = toy2On(o.m), x = this.lx(o);
+    if (toy2Kick(o, on ? P.x - 10 : x - 8, on ? P.y - 8 : o.Y(10), on ? 30 : 16, 34, 0) && !o.go) { o.go = o.x > (o.xa + o.xb) / 2 ? -1 : 1; o.v = 0.4; o.did = on ? 2 : Math.max(1, o.did | 0); o.hit = 14; SFX.click(); AudioSys.tone(o.go > 0 ? 330 : 262, 0.25, { type: 'square', vol: 0.05 }); AudioSys.tone(o.go > 0 ? 440 : 349, 0.35, { type: 'square', vol: 0.05, at: 0.12 }); sparks(on ? P.x + 5 : x, on ? P.y + 14 : o.Y(11), 6, ['#ffe27a', '#fff']); }
+  },
+  see(o) { return { x: o.m.x, y: o.m.y, w: o.m.w, on: toy2On(o.m), lever: this.lx(o), go: o.go, side: o.go ? 0 : o.x <= o.xa ? -1 : 1, xa: o.xa, xb: o.xb, z0: this.lx(o) - 60, z1: o.xb + o.m.w }; },
+  draw(o, ox) {
+    const lx = this.lx(o) - ox, g = o.Y(12), w = o.m.w; if (lx > W + 60 || o.xb + w - ox < -60) return;
+    const R = (c, x, y, a, b) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), a, b); }, x = Math.round(o.x - ox), h = 207 - g;
+    R('#1b1220', x - 1, g, w + 2, h + 1); R('#a8262f', x, g, w, h); R('#c9414a', x, g + 6, w, 4); R('#7a1822', x, 207 - 10, w, 10); R('#ffc83a', x, 207 - 12, w, 2);
+    for (let q = 0; q < 3; q++) { const a = x + 12 + q * ((w - 40) >> 1); R('#1b1220', a, g + 16, 18, 18); R('#ffd873', a + 1, g + 17, 16, 16); R('#a8262f', a + 8, g + 17, 2, 16); if (q === 1) { R('#8a5a34', a + 3, g + 23, 9, 10); R('#8a5a34', a + 3, g + 20, 3, 4); R('#8a5a34', a + 9, g + 20, 3, 4); R('#1b1220', a + 5, g + 26, 1, 2); R('#1b1220', a + 9, g + 26, 1, 2); } }   /* (a teddy looks out) */
+    ctx.fillStyle = '#f2f7ff'; ctx.fillRect(x - 2, g - 1, w + 4, 5); for (let q = 0; q < w; q += 9) ctx.fillRect(x + q, g + 4, 5, 1 + (q % 3));
+    for (const a of [16, 34, w - 34, w - 16]) { ctx.fillStyle = '#15101c'; ctx.beginPath(); ctx.arc(x + a, 210, 7, 0, 6.284); ctx.fill(); ctx.fillStyle = '#8a94a8'; const an = o.roll / 7 + L.tw.t * 0.2; for (let q = 0; q < 3; q++) ctx.fillRect(Math.round(x + a + Math.cos(an + q * 2.09) * 4) - 1, Math.round(210 + Math.sin(an + q * 2.09) * 4) - 1, 2, 2); }
+    R('#8a96ac', x - 6, 199, 6, 4); R('#8a96ac', x + w, 199, 6, 4);
+    const k = o.hit > 7 || o.x <= o.xa + 1 && !o.go ? 1 : -1; R('#1b1220', lx - 7, g - 5, 14, 5); R('#5a6478', lx - 6, g - 4, 12, 4); ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(lx, g - 4); ctx.lineTo(lx + k * 8, g - 22); ctx.stroke(); ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(lx, g - 4); ctx.lineTo(lx + k * 8, g - 22); ctx.stroke(); R('#1b1220', lx + k * 8 - 4, g - 27, 8, 8); R('#e8364b', lx + k * 8 - 3, g - 26, 6, 6);
+    if (!o.did && Math.abs(P.x - lx - ox) < 110) toy2Hint(lx - 6, g - 32, 'kick', 1); else if (o.did === 1 && toy2On(o.m) && !o.go) toy2Hint(P.x + 5 - ox, P.y - 20, 'kick', 1);
+  }
+};
+TOY2.tunnel = {   /* a mountain: rock over the roofs, stone arches at both ends, lamps and the dark behind the train (only looks) */
+  build(o) { o.x0 = o.X(o.c0); o.x1 = o.X(o.c1 + 1); o.y = o.Y(o.r + 1); }, tick() {}, see() { return { z0: 0, z1: -1 }; },
+  back(o, ox) {
+    const a = o.x0 - ox, b = o.x1 - ox, y = o.y; if (b < -90 || a > W + 90) return;
+    for (const s of [-1, 1]) { const e = s < 0 ? a : b; ctx.fillStyle = '#2f3650'; ctx.beginPath(); ctx.moveTo(e, camY - 10); ctx.lineTo(e + s * 26, camY - 10); ctx.lineTo(e + s * 78, 240); ctx.lineTo(e, 240); ctx.fill(); ctx.fillStyle = '#dfe9fb'; for (let k = 0; k < 18; k++) { const u = k / 18, yy = Math.round(camY - 10 + u * (250 - camY)), q = (k * 7) % 5; ctx.fillRect(Math.round(e + s * (26 + u * 52)) - (s > 0 ? 9 + q : 0), yy, 9 + q, Math.ceil((250 - camY) / 18) + 1); } }   /* snow on its slope */
+    const x0 = Math.max(a, -2), w = Math.min(b, W + 2) - x0; if (w <= 0) return;
+    ctx.fillStyle = '#12101e'; ctx.fillRect(x0, y, w, 240 - y); ctx.fillStyle = '#1e1b2e'; for (let q = Math.floor((x0 + ox) / 22) * 22; q < x0 + ox + w; q += 22) for (let r = 0; r < 7; r++) { const xx = q + (r & 1) * 11 - ox; if (xx > a && xx + 18 < b) ctx.fillRect(xx, y + 6 + r * 13, 18, 9); }
+    for (let q = o.x0 + 44; q < o.x1 - 20; q += 88) { const x = q - ox; if (x > -30 && x < W + 30) { ctx.fillStyle = '#5a6478'; ctx.fillRect(x - 1, y, 2, 7); ctx.fillStyle = '#ffd873'; ctx.fillRect(x - 3, y + 7, 7, 5); glowDisc(x, y + 12, 34, 'rgba(255,214,120,.55)', 0.6); } }
+  },
+  draw(o, ox) {
+    const a = o.x0 - ox, b = o.x1 - ox, y = o.y; if (b < -20 || a > W + 20) return; const x0 = Math.max(a, -4), x1 = Math.min(b, W + 4), top = Math.floor(camY) - 4;
+    ctx.fillStyle = '#4a526e'; ctx.fillRect(x0, top, x1 - x0, y - top);
+    for (let q = Math.floor((x0 + ox) / 26); q * 26 < x1 + ox; q++) for (let r = Math.floor(top / 18); r * 18 < y - 12; r++) { const h = ((q * 73856093) ^ (r * 19349663)) >>> 0, xx = q * 26 + h % 12 - ox, yy = r * 18 + (h >> 5) % 9; if (xx < a + 3 || xx + 16 > b - 3 || yy < top) continue; ctx.fillStyle = h % 3 ? '#3b425c' : '#5f688a'; ctx.fillRect(xx, yy, 10 + h % 7, 3 + (h >> 3) % 4); ctx.fillRect(xx + 3, yy + 3, 6, 3); }
+    ctx.fillStyle = '#2b3048'; ctx.fillRect(x0, y - 5, x1 - x0, 5);
+    ctx.fillStyle = '#e9f3ff'; for (let q = Math.floor((x0 + ox) / 14); q * 14 < x1 + ox; q++) { const h = (q * 2654435761 >>> 9) % 11, xx = q * 14 + h - ox; if (xx > a + 2 && xx < b - 5) { ctx.fillRect(xx, y - 3, 4, 3 + (h >> 1)); ctx.fillRect(xx + 1, y, 2, 2 + h % 5); } }   /* icicles */
+    for (const e of [a, b - 14]) { ctx.fillStyle = '#1b1220'; ctx.fillRect(e - 1, top, 16, y - top + 9); ctx.fillStyle = '#8a92a8'; ctx.fillRect(e, top, 14, y - top + 8); ctx.fillStyle = '#6b738c'; for (let yy = y - 8; yy > top; yy -= 16) ctx.fillRect(e, yy, 14, 2); ctx.fillStyle = '#f2f7ff'; ctx.fillRect(e - 2, y + 5, 18, 3); }   /* the stone arch */
+  }
+};
+TOY2.gantry = {   /* a signal bridge over the track: two posts carry it, a green and a red lamp */
+  build(o) { o.x0 = o.X(o.c0); o.x1 = o.X(o.c1 + 1); }, tick() {}, see() { return { z0: 0, z1: -1 }; },
+  back(o, ox) { const a = o.x0 - ox, b = o.x1 - ox, y = o.Y(o.r1 + 1); if (b < -20 || a > W + 20) return; for (const x of [a + 6, b - 12]) { ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 1, y, 8, 240 - y); ctx.fillStyle = '#6b738c'; ctx.fillRect(x, y, 6, 240 - y); ctx.fillStyle = '#98a2ba'; ctx.fillRect(x, y, 2, 240 - y); ctx.fillStyle = '#4a526e'; for (let k = y + 8; k < 236; k += 14) ctx.fillRect(x, k, 6, 2); } },
+  draw(o, ox) {
+    const a = o.x0 - ox, w = o.x1 - o.x0, y = o.Y(o.r0), h = o.Y(o.r1 + 1) - y; if (a + w < -20 || a > W + 20) return;
+    ctx.fillStyle = '#1b1220'; ctx.fillRect(a - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#6b738c'; ctx.fillRect(a, y, w, h); ctx.fillStyle = '#3a4056'; ctx.fillRect(a + 3, y + 8, w - 6, h - 13); ctx.strokeStyle = '#98a2ba'; ctx.lineWidth = 2; ctx.beginPath(); for (let k = 0; k < w - 16; k += 16) { ctx.moveTo(a + 4 + k, y + h - 5); ctx.lineTo(a + 12 + k, y + 8); ctx.lineTo(a + 20 + k, y + h - 5); } ctx.stroke(); ctx.fillStyle = '#f2f7ff'; ctx.fillRect(a - 2, y - 2, w + 4, 6);
+    for (const [k, c] of [[0.3, '#5ae07a'], [0.7, '#ff5a4a']]) { const x = Math.round(a + w * k), on = Math.floor(frame / 40) % 2 === (k < 0.5 ? 0 : 1); ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 5, y + h, 10, 12); ctx.fillStyle = on ? c : '#3a4056'; ctx.fillRect(x - 3, y + h + 3, 6, 6); }
+  }
+};
 function twistsPre() {   /* before Kinan moves: the movers move (and carry him), the gust clock, the magnets */
   const tw = L.tw; tw.t++;
   if (tw.ride) { const on = P.x > tw.ride[0] * T && P.x < tw.ride[1] * T; tw.rideV = clamp(tw.rideV + (on ? 0.03 : -0.05), 0, 5); tw.rideX += tw.rideV; }   /* xmas-9: the train pulls out when he is on board, and rolls into the last station */
@@ -24399,6 +24981,7 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
       }
     }
   }
+  if (tw && tw.toys2) toys2Back();
   if (tw && tw.ride) for (const [kind, c0, r0, c1, r1] of tw.skins) if (kind === 'xcarin') {   /* xmas-9: the baggage car's lit inside, behind Kinan */
     const x = c0 * T - Math.round(camX), w = (c1 - c0 + 1) * T, y = r0 * T, h = (r1 - r0 + 1) * T; if (x > W || x + w < 0) continue;
     const R = (c, a, b, q, d) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, q, d); };
@@ -39272,6 +39855,7 @@ window.__k11 = window.__k11DevOnly() ? {
   },
   audio: () => (AudioSys.ctx ? AudioSys.ctx.state : 'none'),
   drawInfo: () => (window.__k11Draw ? Object.assign({}, window.__k11Draw) : null),
+  toys2: () => toys2See(),
   puz: () => pzInfo(), pzNext: () => { const R = pzNow(); return R && R.state === 'live' ? PZ.next(R.kind, R.s) : null; },   /* (the answer: for the tests and the pictures only) */
   puzzle: () => (puzzle ? { kind: puzzle.kind, stage: puzzle.stage, j: puzzle.j, solved: puzzle.solved, step: puzzle.step, lamps: puzzle.lamps.slice(), order: puzzle.order.slice(),
     ents: puzzle.ents.map((e) => ({ x: e.x, on: !!e.on })), gold: puzzle.gold ? Object.assign({}, puzzle.gold) : null } : null),

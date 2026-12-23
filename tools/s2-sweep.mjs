@@ -419,6 +419,121 @@ function pageInstall() {
     }
   };
   /* ===== (the end of the toys of Christmas World 4) ===== */
+  /* ===== TOYS OF CHRISTMAS WORLD 2 =====: what each toy looks like comes from __k11.toys2() (what a player sees); how to use it is
+     worked out here. Each one gives the keys of this frame: {to: where to go (px), jump: hold frames, fire, face, still} or null (run on as usual) */
+  const T2 = {
+    hop(g, m, q, x0, x1, y) {   /* onto a small foothold from the ground: from where he stands, a jump and steer to its middle */
+      const { P } = g, cx = P.x + P.w / 2, mid = (x0 + x1) / 2, d = mid - cx;
+      if (P.onGround) return Math.abs(d) < 44 ? { to: mid, jump: 20 } : { to: mid - Math.sign(d) * 30 };
+      return { to: Math.max(x0 + 8, Math.min(x1 - 8, cx)) };
+    },
+    cloud(g, m, q) {
+      const { P, T } = g, cx = P.x + P.w / 2, feet = P.y + P.h; if (q.off) return { still: true };
+      if (q.rain) {
+        if (q.onBow) return { to: cx + 60 };
+        if (q.bow > 260 && P.onGround) return { to: cx + 60 };
+        if (q.bow > 0) return q.on ? { to: cx + 60 } : { still: P.onGround };
+        const mid = q.x + q.w / 2; if (q.on) return Math.abs(mid - q.sun) < 26 ? { still: true } : q.wet ? { to: mid - 40 } : { still: true };
+        if (Math.abs(q.vx) > 0.3) return { still: true };
+        if (Math.abs(mid - q.sun) > 26) return Math.abs(cx - (q.x - 4)) > 10 ? { to: q.x - 4 } : { fire: true, face: 1 };
+        return T2.hop(g, m, q, q.x, q.x + q.w, q.y);
+      }
+      if (cx > q.xb - 4 && P.onGround && !q.on) return null;
+      if (q.on) {
+        if (q.xb - q.x - q.w < 6) return Math.abs(q.y + 0 - 192) < 6 ? { to: cx + 60 } : cx < q.x + q.w - 14 ? { to: cx + 40 } : { to: cx + 60, jump: 24 };
+        const mid = q.x + q.w / 2; if (Math.abs(q.vx) < 0.5) return { fire: true, face: 1 };
+        return Math.abs(mid - cx) > 5 ? { to: mid } : { still: true };
+      }
+      if (q.x + q.w < cx - 60 && P.onGround) return { still: true };   /* gone without him: it comes back */
+      if (!P.onGround) return { to: q.xb - q.x - q.w < 6 && feet < q.y + 4 ? cx + 40 : Math.max(q.x + 8, Math.min(q.x + q.w - 8, cx + 12)) };
+      if (Math.abs(q.y - 192) < 6) return cx < q.xa - 14 || q.x > q.xa + 24 && cx < q.xa - 8 ? { to: q.x < q.xa + 24 ? q.x + 20 : q.xa - 12 } : { to: q.x + q.w / 2 };
+      return T2.hop(g, m, q, q.x, q.x + q.w, q.y);
+    },
+    lamp(g, m, q) {
+      const { P } = g, cx = P.x + P.w / 2, feet = P.y + P.h, G = 192 + (q.pads[0] ? 0 : 0), px0 = P.x, px1 = P.x + P.w;
+      if (q.mode === 'turn') { if (q.at !== q.want && cx < q.lx + 60 && cx > q.lx - 90) return Math.abs(cx - q.lx) > 22 ? { to: q.lx - 16 * Math.sign(q.lx - cx) } : Math.abs(cx - q.lx) < 8 ? { to: q.lx - 14 } : { fire: true, face: cx < q.lx ? 1 : -1 }; }
+      if (q.mode === 'sweep') {
+        const [p0, p1] = q.pads[0], R = q.rest[0], wr = q.wx + q.ww;
+        if (cx > p1 + 8) return null;
+        if (!P.onGround) return { to: cx < R[0] ? cx + 40 : Math.min(cx + 40, wr - 14) };
+        if (cx < p0) return cx < p0 - 44 ? { to: p0 - 40 } : (q.wn > 0 && q.wx < p0 + 24 && (q.wd || true) && wr > p0 + 60 && (q.wd > 0 || m.t2ok)) ? { to: cx + 50 } : { still: true };
+        if (Math.abs(feet - R[2]) < 3) return wr > R[1] + 70 && q.wx < R[1] - 4 && q.wn > 0 ? { to: cx + 50 } : { still: true };
+        if (px1 > R[0] - 22 && cx < R[0]) return { to: cx + 50, jump: 14 };
+        return cx > wr - 26 && wr < p1 ? { to: q.wx + q.ww - 30 } : { to: cx + 50 };
+      }
+      /* step by step over what is lit: from the foothold he is on to the next one to the right */
+      const all = q.pads.map((p) => [p[0], p[1], p[2], p[3]]).concat(q.rest.map((r) => [r[0], r[1], r[2], 1])).filter((p) => p[2] >= 176).sort((a, b) => a[0] - b[0]), go = q.mode === 'turn' || q.lit && q.left > 74;
+      const nx = all.find((p) => p[0] > cx + 4 && (q.mode !== 'turn' || p[3])), here = all.find((p) => px1 > p[0] && px0 < p[1] && Math.abs(feet - p[2]) < 3);
+      if (!P.onGround) return { to: nx && nx[0] - cx < 40 ? nx[0] + 18 : here || all.find((p) => cx > p[0] - 8 && cx < p[1]) ? cx + 24 : cx + 50 };
+      const edge = here ? here[1] : nx ? nx[0] - 16 : null; if (!here && !nx) return null;
+      const blinkPad = here && q.pads.some((p) => p[0] === here[0]);
+      if (!blinkPad && !go && nx && cx > edge - 18) return { still: true };
+      if (px1 > edge - 4 || cx > edge - 8) return { to: cx + 60, jump: 14 };
+      return { to: Math.max(cx + 20, edge + 6) };
+    },
+    cookie(g, m, q) { const { P } = g; if (!q.front) return null; const d = q.front - (P.x + P.w); return d > 10 ? P.rideM && d > 34 ? null : { to: q.front - 6 } : { fire: true, face: 1 }; },
+    tower(g, m, q) { const { P } = g, cx = P.x + P.w / 2, d = q.front - (P.x + P.w); if (q.st === 'up') return d > 8 ? { to: q.front - 6 } : { fire: true, face: 1 }; return q.st === 'down' && (q.sink < 3 || cx > q.front + 60) ? { to: cx + 60 } : cx < q.front + 30 ? { still: true } : { to: cx + 60 }; },
+    cube(g, m, q) {
+      const { P } = g, cx = P.x + P.w / 2, mid = q.x + q.w / 2;
+      if (q.st === 'shelf') return cx > q.front + 32 ? null : q.front - (P.x + P.w) > 8 ? { to: q.front - 6 } : { fire: true, face: 1 };
+      if (q.st !== 'float') return { still: true };
+      if (q.on) return q.x + q.w > q.xb - 3 ? { to: cx + 60 } : Math.abs(cx - mid) > 5 ? { to: mid } : { still: true };
+      return cx < q.xa + 4 && q.x > q.xa + 40 ? { still: true } : { to: mid };
+    },
+    stone(g, m, q) {
+      const { P } = g, cx = P.x + P.w / 2, C = q.crack; if (!q.up && (q.goals || !q.goal)) return null;
+      if (q.stones.some((s) => s[2] === 'fall' || s[2] === 'ice' && Math.abs(s[1]) > 0.5)) { const s = q.stones.find((z) => z[2] === 'ice' && z[1] < -1.5 && z[0] > cx && z[0] - cx < 46); return s ? { still: true, jump: 16 } : { still: true }; }
+      const end = q.up ? q.pin : q.goal, live = q.stones.filter((s) => s[2] === 'ice' && s[0] < end + 4); if (!live.length) return { still: true };
+      const ahead = live.filter((z) => z[0] > cx - 2), s = ahead.length ? ahead.reduce((a, b) => b[0] < a[0] ? b : a) : live.reduce((a, b) => b[0] > a[0] ? b : a), at = s[0] - 13;   /* the next one in his way first: it knocks the others on */
+      if (C && !C[2] && at > C[0] && cx < C[0] + 8) return cx > C[0] - 22 ? { to: C[1] + 40, jump: 18 } : { to: C[0] - 6 };
+      if (cx > s[0]) return cx - s[0] < 30 ? { to: s[0] - 40, jump: 16 } : { to: at };   /* past it: back over it with a hop */
+      return cx > s[0] - 6 || cx < s[0] - 24 ? { to: at } : { fire: true, face: 1 };
+    },
+    cart(g, m, q) {
+      const { P } = g, cx = P.x + P.w / 2, mid = q.x + q.w / 2;
+      if (q.on) return q.side > 0 ? { to: cx + 60 } : q.go ? Math.abs(cx - mid) > 20 ? { to: mid } : { still: true } : cx < q.x + 24 ? { to: q.x + 40 } : { fire: true, face: 1 };
+      if (cx > q.lever + 40) return P.onGround ? null : { to: mid };
+      if (q.go) return { still: true }; if (q.side < 0) return { to: cx + 60 };
+      return cx > q.lever - 6 || cx < q.lever - 22 ? { to: q.lever - 14 } : { fire: true, face: 1 };
+    },
+    truck(g, m, q) {
+      const { P } = g, cx = P.x + P.w / 2, feet = P.y + P.h, mid = q.x + q.w / 2, under = () => { const d = q.rx[0] - cx; return Math.abs(d) > 4 ? { to: q.rx[0] } : { still: true, jump: P.onGround ? 18 : 0 }; };
+      const waits = q.st === 'warm' || q.st === 'go' && q.v > 0;
+      if (!q.pit && !q.box && !q.shut && !q.up) return null;
+      if (q.up || q.shut && !q.box) return waits || q.st === 'sad' || q.st === 'go' || q.st === 'end' ? (Math.abs(cx - q.rx[0] - 20) > 8 ? { to: q.rx[0] + 20 } : { still: true }) : under();
+      if (q.box) return cx < q.box - 18 ? { to: q.box - 8 } : { fire: true, face: 1 };
+      const [s0, s1, sy] = q.seat;
+      if (cx > q.pit[1] + 6) return null;
+      if (cx > s0 - 4 && cx < s1 + 4 && Math.abs(feet - sy) < 3) {   /* on the chair: to its far end, and onto the truck when it comes out from under it */
+        if (cx < s1 - 12) return { to: s1 - 8 }; return q.v > 0 && q.x + q.w > s1 + 34 && q.x < s1 + 16 ? { to: s1 + 50 } : { still: true };
+      }
+      if (q.on) { if (cx > s1) return { to: Math.max(q.x + 14, Math.min(q.x + q.w - 14, cx)) }; const gap = s0 - (P.x + P.w); return gap < 26 && gap > -10 ? { to: cx + 50, jump: 20 } : { to: q.x + q.w - 12 }; }
+      if (!P.onGround) return feet < sy + 4 && cx > s0 - 30 && cx < s1 ? { to: Math.max(s0 + 16, cx) } : { to: Math.max(q.x + 12, Math.min(q.x + q.w - 12, cx)) };
+      if (q.st === 'home') return under();
+      if (waits && q.x < q.pit[0] - q.w - 20) return T2.hop(g, m, q, q.x, q.x + q.w, q.y);
+      return Math.abs(cx - q.rx[0]) > 40 ? { to: q.rx[0] + 20 } : { still: true };
+    },
+  };
+  function toyKeys(g, m) {
+    if (!k.toys2 || !g.L.tw || !g.L.tw.toys2) return null;
+    const { P, input } = g, cx = P.x + P.w / 2;
+    if (P.dead) return null;
+    for (const q of k.toys2()) {
+      if (cx < q.z0 || cx > q.z1 || !T2[q.k]) continue;
+      const a = T2[q.k](g, m, q); if (!a) continue;
+      if (a0.clumsy && P.onGround && (a.jump || a.fire) && !(m.t2w > m.f)) { if (!m.t2w || m.f - m.t2w > 24) { m.t2w = m.f + 6 + Math.floor(Math.random() * 40); } }   /* (he looks first) */
+      if (m.t2w > m.f) { a.jump = 0; a.fire = false; a.still = true; }
+      m.mode = 'toy'; m.noProg = Math.min(m.noProg, 300); m.dbg = { toy: q.k, a };
+      let dir = a.still || a.to == null ? 0 : a.to > cx + 3 ? 1 : a.to < cx - 3 ? -1 : 0;
+      if (a.fire) { if (a.face && P.face !== a.face) dir = a.face; else if (m.f - (m.lastFire || 0) > 26) { input.fireBuf = 10; m.lastFire = m.f; } }
+      if (a.jump && P.onGround && m.f - (m.lastPress || 0) > 10) press(m, input, a0.clumsy ? a.jump - 4 + Math.floor(Math.random() * 6) : a.jump);
+      if (dir && P.onGround && !P.rideM && !a.push) { const fx = Math.floor((dir > 0 ? P.x + P.w + 4 : P.x - 5) / g.T), fr = Math.floor((P.y + P.h - 1) / g.T); if (g.solid(fx, fr) && !g.solid(fx, fr - 3) && m.f - (m.lastPress || 0) > 10) press(m, input, 16); }   /* a low step on the way */
+      input.jump = m.hold > 0; if (m.hold > 0) m.hold--;
+      input.left = dir < 0; input.right = dir > 0; input.down = !!a.down; input.fireHeld = false; input.runHeld = false;
+      return { dir };
+    }
+    return null;
+  }
   /* one frame's keys */
   function decide(g, m) {
     const { P, L, input, solid, tileAt, T } = g, S = L.s2;
@@ -617,7 +732,7 @@ function pageInstall() {
       if (at < 1e9) {
         const walls = L.tw.onB.concat(L.tw.offB).filter(([c, r]) => !over(c) && c < col && solid(c, r)).map((b) => b[0]), back = Math.max(-1, ...walls);
         const sw = Object.keys(L.tw.swAt).map((q) => q % L.w).filter((c) => c < at && c > back && at - c < 14).sort((a, b) => b - a)[0];
-        if (sw != null) { tx = sw * T + T / 2; if (Math.abs(tx - cx) <= 4) { still = true; wantJump = true; holdN = 18; } }
+        if (sw != null) { tx = sw * T + T / 2; const swr = Math.min(...Object.keys(L.tw.swAt).filter((q) => q % L.w === sw).map((q) => Math.floor(q / L.w))); if (P.onGround && feet <= swr * T + 2) { if (Math.abs(tx - cx) < 34) tx = cx - 60; } else /* (he landed ON the switch: step down first) */ if (Math.abs(tx - cx) <= 4) { still = true; wantJump = true; holdN = 18; } }
       }
     }
     const Z0 = S.pz && k.puz ? k.puz() : null; m.pz = Z0;
@@ -631,6 +746,7 @@ function pageInstall() {
       }
       m.dbg = { tx: Math.round(tx), dir: still ? 0 : Math.sign(tx - cx), mode, kind: Z0.kind, move: m.pzK };
     }
+    if (mode === 'run') { const t2 = toyKeys(g, m); if (t2) return t2.dir; }   /* TOYS OF CHRISTMAS WORLD 2 */
     for (const s of (L.tw && L.tw.signs) || []) if (s.kind === 'jump' && P.onGround && s.x - (P.x + P.w) > -2 && s.x - (P.x + P.w) < 20) { wantJump = true; holdN = 12; }   /* a low cable: hop over it */
     if (mode === 'run') { const q = t4Bot(g, m); if (q) return q.dir; }   /* the toys of Christmas World 4 */
     let dir = still ? 0 : tx > cx + 3 ? 1 : tx < cx - 3 ? -1 : 0;
