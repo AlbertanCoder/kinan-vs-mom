@@ -283,11 +283,11 @@ function pageInstall() {
     if (P.onGround) {
       let at = P.rideM ? way.findIndex((q) => q[0] === 'pad' && t.pads[q[1]] === P.rideM) : way.findIndex((q) => { const r = rect(q); return q[0] === 'at' && Math.abs(feet - r.y) < 6 && cx > r.x0 - 8 && cx < r.x1 + 8; });
       const here = at >= 0 ? rect(way[at]) : bank, nx = way[at + 1], to = nx && rect(nx);
-      if (at !== M.at) { M.at = at; M.wait = S2 ? 8 + Math.floor(Math.random() * 26) : 0; M.err = S2 ? (Math.random() - 0.5) * 20 : 0; }
+      if (at !== M.at) { M.at = at; M.wait = S2 ? 8 + Math.floor(Math.random() * 26) : 0; }
       if (M.wait > 0) M.wait--;
       else {
         const all = [bank, ...way.map(rect)].every((r, i, l) => !i || link(l[i - 1], r));
-        const w = t4Wish[t.k] ? t4Wish[t.k](t, { at, all, to, here, cx, knob, m: M, P }) : 'go';
+        const w = t4Wish[t.k] ? t4Wish[t.k](t, { at, all, ok: to && link(here, to), to, here, cx, knob, m: M, P }) : 'go';
         if (w === 'go' && to) {
           const want = Math.max(to.x0 + 8, Math.min(to.x1 - 8, cx)), away = Math.max(to.x0 - here.x1, here.x0 - to.x1, 0), dy = here.y - to.y; tx = want; still = false;
           const edge = want > cx ? here.x1 - cx : cx - here.x0;   /* px left on this foothold on the way over */
@@ -301,7 +301,7 @@ function pageInstall() {
     if (P.onGround) M.up = !!jump && still;
     m.mode = 'toy'; m.dbg = { tx: Math.round(tx), dir: still ? 0 : Math.sign(tx - cx), mode: 'toy', toy: t.k, at: M.at };
     const dir = still ? 0 : tx > cx + 2 ? 1 : tx < cx - 2 ? -1 : 0;
-    if (jump && P.onGround && m.f - (m.lastPress || 0) > 10) press(m, input, jump);
+    if (jump && P.onGround && m.f - (m.lastPress || 0) > 10) { press(m, input, jump); M.err = S2 ? (Math.random() - 0.5) * 20 : 0; }
     input.jump = m.hold > 0; if (m.hold > 0) m.hold--;
     input.left = dir < 0; input.right = dir > 0; input.down = false; input.fireHeld = false; input.runHeld = false;
     if (fire && m.f - (m.lastFire || 0) > 12) { input.fireBuf = 10; m.lastFire = m.f; }
@@ -313,7 +313,8 @@ function pageInstall() {
       if (t.o.still) { if (q.all && t.run <= 0) return 'go'; if (q.all && t.run > 0) { q.knob(); return; } if (t.run <= 0) { q.knob(); return; } const b = t.knobs[0]; return { tx: b.x + 16 }; }   /* wait right under the key, and stop it when they make a staircase */
       if (t.run < 150) { if (t.run > 0) return { tx: t.knobs[0].x + 16 }; q.knob(); return; }
       return 'go';
-    }
+    },
+    beat(t, q) { if (q.at >= 0) return q.ok || t.a > 0 ? 'go' : { tx: t.knobs[0].x + 16 }; if (t.a > 0) return { tx: t.knobs[0].x + 16 }; if (q.all) return 'go'; q.knob(); }
   };
   /* ===== (the end of the toys of Christmas World 4) ===== */
   /* one frame's keys */

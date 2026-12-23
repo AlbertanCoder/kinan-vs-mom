@@ -32,3 +32,18 @@ def key3(a, golden=True):       # three lifts, each with a beat of its own: stop
     if golden: gold(a, x + 5, 1)
     toy(a, 'key', x, 29, knobs=[[7, 4]], run=960, pads=[['lift', 11, .6, 6.6, 2, 480, 0], ['lift', 14, 1, 7.4, 2, 480, .5], ['lift', 17, 1.6, 8, 2, 480, .6]], gears=[[12.6, 9.4, 22, 12, 1], [16, 7, 30, 16, -1], [19.6, 9, 24, 13, 1]],
         bank=[0, 21], still=1, calm='TICKED OFF!', way=[['pad', 0], ['pad', 1], ['pad', 2], ['at', 21, 24, 10]])
+
+# ---- 19 ONE TICK: things = [look, wide, [[dx, h] at tick 0, 1, 2, ... round and round]]
+def beat1(a, visible=None):     # safe: the plates are a little too high; one tick later they are a step
+    x = a.c; a.g(x, x + 18); wall(a, x + 13, x + 15, 9)
+    a.cand([[x + 7, 5], [x + 10, 4], [x + 11, 4], [x + 13, 2], [x + 15, 2], [x + 17, 8]]); seen(a, x + 14, top(9) - 4, visible)
+    toy(a, 'beat', x, 19, knobs=[[2, 4]], things=[['plates', 2.5, [[6, 6.4], [6, 3.2], [6, .8]]], ['cake', 3, [[9.4, 6.2]]]], bank=[0, 13], way=[['pad', 0], ['pad', 1], ['at', 13, 16, 9]])
+def beat2(a):                   # a pit: the dog jumps over it and back, the popcorn goes up and down. Which tick is a bridge?
+    x = a.c; a.g(x, x + 6); pit(a, x + 7, x + 18); a.g(x + 19, x + 24)
+    a.cand([[x + 9, 10], [x + 11, 7], [x + 14, 7], [x + 16, 8], [x + 20, 9]])
+    toy(a, 'beat', x, 25, knobs=[[1, 4]], calm='PAUSED!', things=[['popcorn', 3.4, [[9.2, 6.4], [9.2, 1.2], [9.2, 4.4]]], ['dog', 3.5, [[3.2, 1], [8, 4.8], [13.6, 2.6], [18.8, 1], [13.6, 2.6], [8, 4.8]]]], bank=[0, 7], way=[['pad', 0], ['pad', 1], ['at', 19, 24, 0]])
+def beat3(a, golden=True):      # three things, each with a round of its own: one tick makes a way to the golden one, another a way over the wall
+    x = a.c; a.g(x, x + 25); wall(a, x + 20, x + 22, 11)
+    sh(a, x + 4, x + 6, top(9.6) if False else 2); a.cand([[x + 4, 1], [x + 10, 10], [x + 20, 0], [x + 22, 0], [x + 24, 8]])
+    if golden: gold(a, x + 5, 1)
+    toy(a, 'beat', x, 26, knobs=[[2, 4]], calm='PAUSED!', things=[['plates', 2.5, [[9, 6.8], [9, 2.6]]], ['cake', 2.5, [[12.6, 1.6], [12.6, 8.6], [12.6, 5.4]]], ['balloon', 2.5, [[16.4, 5], [16.4, 8.4], [16.4, 2], [16.4, 5.4]]]], bank=[0, 20], way=[['pad', 0], ['pad', 1], ['pad', 2], ['at', 20, 23, 11]])

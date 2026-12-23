@@ -17706,6 +17706,7 @@ function updateCamera3() {
   wantY = clamp(wantY, camTopY(), 0);
   if (xcB && (xcB.state === 'fight' || xcB.state === 'friend') && P.x + P.w > xcB.x0 && P.y < xcB.summitY) wantY = Math.max(-L.up * T, xcB.summitY - H * 0.86);   /* at the top of a big climb the floor sits low: the whole fight shows under the captions */
   if (pzR) wantY = Math.max(-L.up * T, pzR.fy - 204);   /* the floor low: the whole board shows under the captions */
+  const t4C = t4Cam(); if (t4C != null) wantY = clamp(t4C, -L.up * T, wantY);   /* the toys of Christmas World 4 */
   camY += (wantY - camY) * (wantY < camY ? 0.10 : 0.06);
   /* Season 2 (2026-11-10): in a tall level a long fall outruns that gentle follow (at 9 px/f a 0.06 follow lags 150 px and
      Kinan dropped out of the picture), so the camera never lets him come closer than 32 px to the bottom edge */
@@ -22988,6 +22989,11 @@ function t4Block(b, ox, col, hi, lo) {   /* a block to bonk: it hops when he hit
   if (!b.used && b.t.near && frame % 50 < 34) pzArrow(x + 16, b.y + 25 + Math.sin(frame / 7) * 2, 'up', '#ffd84a');
   return y;
 }
+function t4Cam() {   /* near a toy the floor sits low in the picture, so all of it shows */
+  const list = L.tw && L.tw.t4; if (!list) return null;
+  for (const t of list) if (t.near && P.y + P.h < t.y + 8) return t.y - 200;
+  return null;
+}
 const T4_BRASS = ['#d9a53a', '#ffe7a0', '#7a5214', '#f6c445'];
 function t4Gear(x, y, r, n, a, C, hub) {
   ctx.fillStyle = C[2]; ctx.beginPath();
@@ -23052,6 +23058,66 @@ T4.key = {
   pad(m, x, y) {
     const R = pzB(x, y), w = m.w; R('#5a3f16', -1, -1, w + 2, 10); R('#d9a53a', 0, 0, w, 7); R('#ffe7a0', 0, 0, w, 2); for (let k = 3; k < w - 2; k += 8) R('#7a5214', k, 4, 2, 2);
     if (m.toy.o.pads[m.toy.pads.indexOf(m)][0] === 'cart') { const a = m.x / 5; for (const q of [7, w - 7]) t4Gear(x + q, y + 11, 6, 6, a, T4_BRASS, 2); } else { R('#7a5214', (w >> 1) - 3, -5, 6, 5); R('#ffe7a0', (w >> 1) - 1, -4, 2, 3); }
+  }
+};
+/* ---- 19 ONE TICK ---- */
+const T4_TICK = 30, T4_CONF = Array.from({ length: 46 }, (_, k) => [(k * 97 + 31) % 1000 / 1000, (k * 61 + 17) % 100 / 100, 0.06 + (k * 37 % 10) / 90, ['#ff6fae', '#ffd84a', '#7be3a3', '#6fc8ff', '#ffffff'][k % 5]]);
+T4.beat = {
+  at(t, p, q, b, u) {
+    const n = p.pts.length, A = p.pts[b % n], B = p.pts[(b + 1) % n], e = u * u * (3 - 2 * u), dx = B[0] - A[0];
+    q.x = t4X(t, A[0] + dx * e); q.y = t4Y(t, A[1] + (B[1] - A[1]) * e) - (dx ? Math.sin(u * Math.PI) * 14 : 0);
+    if (dx) p.dir = Math.sign(dx); else p.dir = n > 1 && p.look === 'dog' ? p.dir || 1 : 1;
+  },
+  make(t, o, tw) {
+    t.b = 0; t.a = 0; t.things = [];
+    for (const [look, w, pts] of o.things) { const p = { look: look, pts: pts, dir: 1 }; p.pad = t4Pad(t, tw, w, (m) => this.at(t, p, m, t.b, t.a / T4_TICK), (q, u) => { const v = u * 12.999, b = Math.floor(v); this.at(t, p, q, b, Math.max(0, (v - b) * 3 - 2)); }); t.things.push(p); }
+  },
+  tick(t) {
+    if (t.a > 0 && ++t.a >= T4_TICK) { t.a = 0; t.b++; SFX.thud(); t4Snd(1250, 0.03, { type: 'square', vol: 0.05 }); }
+  },
+  bonk(t, b) {
+    if (t.a > 0) return;
+    t.a = 1; t4Snd(1560, 0.03, { type: 'square', vol: 0.07 }); t4Snd(1180, 0.03, { type: 'square', vol: 0.06, at: 0.24 }); t4Puff(0.42, 900, 0.09); t4Puff(0.3, 2600, 0.04);
+    popIn(b.x + 2, b.y - 26, t.b % 2 ? 'TOCK!' : 'TICK!', 34, '#ffe7a0');
+    if (!t.said) { t.said = true; toast('⏰ One second goes by... and time stops again.', 2400); }
+  },
+  back(t, ox) {
+    const v = t.b + t.a / T4_TICK, x0 = t.x - ox;   /* confetti hanging in the air: it only falls while the clock ticks */
+    for (const [a, b, s, c] of T4_CONF) { const x = Math.round(x0 + a * t.w), y = Math.round(t.y - 176 + ((b + v * s) % 1) * 172), f = Math.floor(v * 4 + a * 9) % 2; if (x < -4 || x > W + 4) continue; ctx.fillStyle = c; ctx.fillRect(x, y, f ? 3 : 2, f ? 2 : 3); }
+    for (const b of t.knobs) {
+      const y = t4Block(b, ox, '#c23a48', '#ff9a9a', '#5a1420'), x = Math.round(b.x - ox) + 16, C = y - 9, sh = t.a > 0 && frame % 4 < 2 ? 1 : 0;
+      ctx.fillStyle = '#1b1220'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(x + d * 9 + sh, C - 11, 5.5, 0, 6.284); ctx.fill(); } ctx.fillStyle = '#ffd84a'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(x + d * 9 + sh, C - 11, 4, 0, 6.284); ctx.fill(); }
+      ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(x + sh, C, 14, 0, 6.284); ctx.fill(); ctx.fillStyle = '#c23a48'; ctx.beginPath(); ctx.arc(x + sh, C, 12.5, 0, 6.284); ctx.fill(); ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(x + sh, C, 10, 0, 6.284); ctx.fill();
+      ctx.fillStyle = '#1b1220'; for (let k = 0; k < 4; k++) ctx.fillRect(Math.round(x + sh + Math.sin(k * 1.571) * 8) - 1, Math.round(C - Math.cos(k * 1.571) * 8) - 1, 2, 2);
+      ctx.lineCap = 'round'; for (const [an, r, w, c] of [[-0.03, 6, 2, '#1b1220'], [-0.1, 7.5, 1.6, '#1b1220'], [v * 0.5236, 8.5, 1, '#e8364b']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x + sh, C); ctx.lineTo(x + sh + Math.sin(an) * r, C - Math.cos(an) * r); ctx.stroke(); } ctx.lineCap = 'butt';
+      pzT('TICK', x, b.y + (y - b.y) + 11, 7, '#ffffff', 'center', '#5a1420');
+    }
+  },
+  pad(m, x, y) {
+    const t = m.toy, p = t.things[t.pads.indexOf(m)], go = t.a > 0, w = m.w, c = x + (w >> 1), R = pzB(x, y);
+    if (!go) { ctx.globalAlpha = 0.28 + Math.sin(frame / 22) * 0.08; ctx.strokeStyle = '#dff4ff'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.ellipse(c, y + 5, w * 0.66, 15, 0, 0, 6.284); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }   /* (held by nothing at all) */
+    else { ctx.globalAlpha = 0.35; ctx.fillStyle = '#ffffff'; for (let k = 0; k < 3; k++) ctx.fillRect(Math.round(c - m.dx * (6 + k * 3) + (k - 1) * w * 0.3), Math.round(y + 6 - m.dy * (6 + k * 3)), Math.abs(m.dx) > 0.4 ? 8 : 1, Math.abs(m.dx) > 0.4 ? 1 : 8); ctx.globalAlpha = 1; }
+    if (p.look === 'plates') {
+      for (let k = 2; k >= 0; k--) { const q = k * 5, s = k === 1 ? 2 : k === 2 ? -2 : 0; R('#1b1220', 1 + s + k, q - 1, w - 2 - k * 2, 5); R('#e6ecf6', 2 + s + k, q, w - 4 - k * 2, 3); R('#ffffff', 2 + s + k, q, w - 4 - k * 2, 1); R('#6fa8e8', 6 + s + k, q + 2, w - 12 - k * 2, 1); }
+      R('#c9b070', w - 4, 15, 9, 2); R('#e6ecf6', -7, 12, 6, 2);
+    } else if (p.look === 'cake') {
+      R('#1b1220', 2, -1, w - 4, 16); R('#ff9ac2', 3, 0, w - 6, 5); R('#ffd3e4', 3, 0, w - 6, 2); R('#fff4e0', 3, 5, w - 6, 9); R('#d98a5a', 3, 9, w - 6, 2); for (let k = 5; k < w - 6; k += 7) R('#ff9ac2', k, 5, 3, 3 + (k % 3)); R('#1b1220', -2, 14, w + 4, 4); R('#d9e4f4', -1, 15, w + 2, 2);
+      for (const k of [8, (w >> 1) - 1, w - 11]) { R('#6fc8ff', k, -7, 3, 7); R('#ffffff', k, -5, 3, 1); R('#ffb03a', k, -11, 3, 4); R('#ffe07a', k + 1, -10, 1, 2); }
+    } else if (p.look === 'popcorn') {
+      const J = [[2, 0], [9, -3], [16, 0], [23, -3], [30, 0], [6, 3], [13, 3], [20, 3], [27, 3]]; for (const [a, b] of J) if (a < w - 6) { R('#1b1220', a - 1, b - 1, 10, 9); R('#fff1c4', a, b, 8, 7); R('#ffffff', a + 1, b, 4, 3); R('#f6c96a', a + 4, b + 4, 3, 2); }
+      R('#1b1220', 7, 11, w - 14, 11); for (let k = 0; k < w - 16; k += 4) R(k % 8 ? '#ffffff' : '#e8364b', 8 + k, 12, 4, 9);
+      for (const [a, b] of [[-6, 6], [w + 1, 2], [w - 2, 12], [-2, 16]]) { R('#fff1c4', a, b, 4, 4); R('#ffffff', a, b, 2, 2); }
+    } else if (p.look === 'balloon') {
+      ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.ellipse(c, y + 11, w / 2 + 1, 13, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#4fb6ff'; ctx.beginPath(); ctx.ellipse(c, y + 11, w / 2 - 0.5, 11.5, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#bfe6ff'; ctx.beginPath(); ctx.ellipse(c - 7, y + 6, 6, 3, -0.4, 0, 6.284); ctx.fill();
+      R('#1b1220', (w >> 1) - 2, 23, 5, 3); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(c, y + 26); ctx.quadraticCurveTo(c + 6, y + 34, c, y + 42); ctx.stroke(); pzT('YAY!', c, y + 16, 7, '#ffffff', 'center', '#1f6fb0');
+    } else {   /* a sausage dog, all the way out in mid-leap, after a sausage */
+      const d = p.dir || 1, sit = t.a === 0 && p.pts[t.b % p.pts.length][1] < 0.5, F = (col, a, b, ww, hh) => R(col, d > 0 ? a : w - a - ww, b, ww, hh), leg = sit ? 0 : 1;
+      F('#1b1220', 1, 0, w - 6, 12); F('#1b1220', w - 13, -8, 14, 13); F('#1b1220', w - 2, -3, 9, 7); if (leg) { F('#1b1220', w - 9, 9, 13, 5); F('#1b1220', -7, 9, 13, 5); } else { F('#1b1220', w - 13, 10, 6, 7); F('#1b1220', 4, 10, 6, 7); }
+      F('#a85a2a', 2, 1, w - 8, 10); F('#d08a4a', 2, 1, w - 8, 2); F('#7a3f1c', 2, 8, w - 8, 3); F('#a85a2a', w - 12, -7, 12, 11); F('#d08a4a', w - 12, -7, 12, 2); F('#d9a06a', w - 1, -2, 7, 5); F('#1b1220', w + 4, -3, 3, 3); F('#1b1220', w - 5, -5, 2, 3); F('#ffffff', w - 5, -5, 1, 1); F('#e8364b', w + 1, 3, 3, 3);
+      if (leg) { F('#a85a2a', w - 8, 10, 11, 3); F('#a85a2a', -6, 10, 11, 3); F('#6b3416', w - 18, -11, 8, 5); F('#6b3416', -4, -4, 6, 3); F('#6b3416', -7, -7, 5, 3); } else { F('#a85a2a', w - 12, 11, 4, 5); F('#a85a2a', 5, 11, 4, 5); F('#6b3416', w - 14, -4, 5, 9); F('#6b3416', -3, 0, 5, 3); }
+      F('#3fa46a', w - 16, 1, 4, 9); F('#ffd84a', w - 15, 9, 3, 3);
+      const s = d > 0 ? w + 18 : -30; if (leg) { R('#1b1220', s - 1, -6, 14, 7); R('#d9603a', s, -5, 12, 5); R('#ffb08a', s + 1, -5, 8, 1); }
+    }
   }
 };
 /* ===== (the end of the toys of Christmas World 4) ===== */
