@@ -330,6 +330,95 @@ function pageInstall() {
       if (t.k === 'fort' && t.left && P.onGround && L.t1.bricks.has((Math.floor((feet - 1) / T) + (L.up | 0)) * L.w + Math.floor((q.dir > 0 ? P.x + P.w + 3 : P.x - 3) / T))) { q.fire = true; q.jump = false; }   /* no ball at hand: kick a brick out */
     }
   }
+  /* ===== THE TOYS OF CHRISTMAS WORLD 4 (index.html T4): what a player sees: where the toy's footholds are now, what is running, and
+     the way from the near bank to the far one (the level's own `bank` and `way`). It works the timing out by itself ===== */
+  const t4Bot = (g, m) => {
+    const { P, L, input, T } = g, list = L.tw && L.tw.t4; if (!list || !L.t4At || P.dead) return null;
+    const cx = P.x + P.w / 2, feet = P.y + P.h, t = list.find((q) => cx > q.x - 6 && cx < q.x + q.w); if (!t || !t.o.way) return null;
+    const flat = (d0, d1, h) => ({ x0: t.x + d0 * T, x1: t.x + d1 * T, y: t.y - h * T });
+    const way = t.o.way, rect = (q) => (q[0] === 'pad' ? { x0: t.pads[q[1]].x, x1: t.pads[q[1]].x + t.pads[q[1]].w, y: t.pads[q[1]].y, off: t.pads[q[1]].off, pad: t.pads[q[1]] } : flat(q[1], q[2], q[3]));
+    const end = rect(way[way.length - 1]), bank = flat(t.o.bank[0], t.o.bank[1], 0);
+    if (cx > end.x0 + 5 && P.onGround && !P.rideM && Math.abs(feet - end.y) < 6 || cx > end.x1 - 2) return null;   /* over it */
+    const M = m.t4 = m.t4 && m.t4.t === t ? m.t4 : { t, f: 0, at: -1, best: -1, wait: 0, bonks: 0 }; M.f++;
+    if (M.f < 3600) { m.noProg = 0; m.farF = m.f; }
+    let tx = cx, still = true, jump = 0, fire = false;
+    const link = (a, b) => { const dy = a.y - b.y, gap = Math.max(b.x0 - a.x1, a.x0 - b.x1, 0); return !b.off && dy <= 57 && gap <= (dy > 40 ? 34 : dy > 24 ? 46 : 62); };
+    const knob = (k) => { const b = t.knobs[k || 0]; tx = b.x + 16; still = Math.abs(tx - cx) <= 6; if (still && P.onGround && b.bump === 0) { jump = 12; M.bonks++; } return b; };
+    const S2 = a0.clumsy ? 1 : 0;
+    if (P.onGround) {
+      let at = P.rideM ? way.findIndex((q) => q[0] === 'pad' && t.pads[q[1]] === P.rideM) : way.findIndex((q) => { const r = rect(q); return q[0] === 'at' && Math.abs(feet - r.y) < 6 && cx > r.x0 - 8 && cx < r.x1 + 8; });
+      if (at === way.length - 1) return null;   /* on the far bank: over it */
+      const here = at >= 0 ? rect(way[at]) : bank, nx = way[at + 1], to = nx && rect(nx);
+      if (at !== M.at) { M.at = at; M.wait = S2 ? 8 + Math.floor(Math.random() * 26) : 0; }
+      if (M.wait > 0) M.wait--;
+      else {
+        const all = [bank, ...way.map(rect)].every((r, i, l) => !i || link(l[i - 1], r));
+        const w = t4Wish[t.k] ? t4Wish[t.k](t, { at, all, ok: to && link(here, to), to, here, cx, knob, mem: M, P }) : 'go';
+        if (w === 'run') return null;
+        if (w === 'go' && to) {
+          const want = Math.max(to.x0 + 8, Math.min(to.x1 - 8, cx)), away = Math.max(to.x0 - here.x1, here.x0 - to.x1, 0), dy = here.y - to.y; tx = want; still = false;
+          const edge = want > cx ? here.x1 - cx : cx - here.x0;   /* px left on this foothold on the way over */
+          if (link(here, to) && (dy > 6 || away > 2) && (edge < 12 || Math.abs(want - cx) < 26 || dy > 6 && Math.max(to.x0 - cx, cx - to.x1, 0) < 40)) jump = dy > 24 ? 22 : 16;
+          else if (!link(here, to)) { tx = want > cx ? here.x1 - 7 : here.x0 + 7; if (P.rideM) tx = (here.x0 + here.x1) / 2 + Math.sign(want - cx) * ((here.x1 - here.x0) / 2 - 8); still = Math.abs(tx - cx) < 4; }
+          else if (Math.abs(want - cx) < 4) still = true;
+        } else if (w && typeof w === 'object') { if (w.tx != null) { tx = w.tx; still = Math.abs(tx - cx) < 5; } if (w.jump) jump = w.jump; if (w.fire) fire = true; if (w.face) { still = true; if (P.face !== w.face) { tx = cx + w.face * 20; still = false; } } }
+        M.to = w && w.stay ? here : to;
+      }
+    } else if (M.to) { const q = M.to.pad ? { x0: M.to.pad.x, x1: M.to.pad.x + M.to.pad.w } : M.to; if (m.hold > 0 || P.vy > -9) { tx = Math.max(q.x0 + 7, Math.min(q.x1 - 7, cx)) + (M.err || 0); still = Math.abs(tx - cx) < 3; } if (M.up) { still = true; } }
+    if (P.onGround) M.up = !!jump && still;
+    m.mode = 'toy'; m.dbg = { tx: Math.round(tx), dir: still ? 0 : Math.sign(tx - cx), mode: 'toy', toy: t.k, at: M.at };
+    const dir = still ? 0 : tx > cx + 2 ? 1 : tx < cx - 2 ? -1 : 0;
+    if (jump && P.onGround && m.f - (m.lastPress || 0) > 10) { press(m, input, jump); M.err = S2 ? (Math.random() - 0.5) * 20 : 0; }
+    input.jump = m.hold > 0; if (m.hold > 0) m.hold--;
+    input.left = dir < 0; input.right = dir > 0; input.down = false; input.fireHeld = false; input.runHeld = false;
+    if (fire && m.f - (m.lastFire || 0) > 12) { input.fireBuf = 10; m.lastFire = m.f; }
+    return { dir };
+  };
+  const t4Wish = {   /* on a foothold (at: which, -1 the near bank): 'go' to the next one, or what to do first */
+    key(t, q) {
+      if (q.at >= 0) return 'go';
+      if (t.o.still) { if (q.all && t.run <= 0) return 'go'; if (q.all && t.run > 0) { q.knob(); return; } if (t.run <= 0) { q.knob(); return; } const b = t.knobs[0]; return { tx: b.x + 16 }; }   /* wait right under the key, and stop it when they make a staircase */
+      if (t.run < 150) { if (t.run > 0) return { tx: t.knobs[0].x + 16 }; q.knob(); return; }
+      return 'go';
+    },
+    beat(t, q) { if (q.at >= 0) return q.ok || t.a > 0 ? 'go' : { tx: t.knobs[0].x + 16 }; if (t.a > 0) return { tx: t.knobs[0].x + 16 }; if (q.all) return 'go'; q.knob(); },
+    bones(t, q) {   /* look away until it is where he needs it, then look at it */
+      const b = t.who[0], b2 = t.who[1];
+      if (q.at === 0 && !q.ok && b2) return { face: q.cx > b2.x + b2.w / 2 ? 1 : -1 };
+      if (q.at === 1 && !q.ok) return { tx: q.here.x1 + 30 };
+      if (q.at >= 0) return q.ok ? 'go' : { tx: (q.here.x0 + q.here.x1) / 2 };
+      if (q.all && t.who.every((w) => !w.st)) return 'go';
+      if (b2 && !b.st && q.cx > b.x + b.w && q.cx - b.x - b.w < 36) return 'go';
+      const end = t.x + t.o.way[t.o.way.length - 1][1] * 16;
+      if (b.home > t.x + t.w / 2) { const e = t.x + t.o.bank[1] * 16 - 30; return Math.abs(q.cx - e) > 8 && q.cx < e ? { tx: e } : { face: -1 }; }
+      const spot = end - (t.who.length > 1 ? 40 : 12); return q.cx < spot - 6 ? { tx: spot } : { face: 1 };
+    },
+    fuse(t, q) {   /* light it, wait for all the stars, go */
+      if (q.at >= 0) return q.ok ? 'go' : { tx: (q.here.x0 + q.here.x1) / 2 };
+      if (q.all) return 'go'; if (t.o.auto != null) return { tx: q.here.x1 - 16 };
+      const s = t.sets[0]; if (s.fuse >= 0 || s.stars.some((p) => p.go)) return { tx: t.knobs[0].x + 16 }; q.knob(0);
+    },
+    hour(t, q) {   /* what hour does the next step need? Set it, wait until everything has moved, go; and hop over the mouse */
+      const ms = t.mice.find((s) => s.st === 1 && s.n > 34 && s.x > q.cx && s.x - q.cx < 42); if (ms) { if (q.mem.ms !== t.h) { q.mem.ms = t.h; q.mem.slow = a0.clumsy && Math.random() < 0.4; } if (!q.mem.slow) return { tx: Math.min(q.cx + 60, ms.hole + 26), jump: 16 }; }
+      const need = t.o.need[q.at + 1], k = q.at < 0 ? 0 : 1; if (need == null) return 'go'; if (t.v < t.h) return { tx: q.at < 0 ? t.knobs[0].x + 16 : q.cx };
+      if (t.h % 4 !== need) { q.knob(k); return; }
+      return q.ok && !t.birds.some((b) => b.hours.includes(t.h % 4) && b.o < 1) && !t.doors.some((d) => d.hours.includes(t.h % 4) && d.o < 1) ? 'go' : { tx: q.at < 0 ? t.knobs[0].x + 16 : q.cx };
+    },
+    crane(t, q) {
+      const kn = (id) => t.knobs.findIndex((b) => b.id === id), wait = () => ({ tx: t.knobs[kn(t.at && t.o.load !== 'gravel' && !t.o.ride ? 'hook' : 'go')].x + 16 });
+      if (t.o.load === 'gravel') { if ((t.heap[2] || 0) >= 2) return 'run'; if (t.ph !== 'idle') return wait(); q.knob(kn(t.at === 2 ? 'hook' : 'go')); return; }
+      if (t.o.ride) {
+        if (q.at === 0) return q.ok && q.to.x0 - q.here.x1 < 22 ? 'go' : { tx: (q.here.x0 + q.here.x1) / 2 };
+        const home = t.at === 0 && t.rest === t.low; if (t.ph === 'idle' && home || t.ph === 'beep' && t.q.length < 2 && !t.q.includes('go')) { q.knob(kn(t.q.includes('hook') ? 'go' : 'hook')); return; }
+        return t.at === 0 && t.q.length === 2 ? 'go' : { tx: t.knobs[0].x + 16 };
+      }
+      if (q.at >= 0) return 'go';
+      if (t.ph !== 'idle' && !(t.at === 1 && !t.on)) return wait();
+      if (t.at !== 1) { q.knob(kn('go')); return; } if (t.on) { q.knob(kn('hook')); return; }
+      return 'go';
+    }
+  };
+  /* ===== (the end of the toys of Christmas World 4) ===== */
   /* one frame's keys */
   function decide(g, m) {
     const { P, L, input, solid, tileAt, T } = g, S = L.s2;
@@ -543,6 +632,7 @@ function pageInstall() {
       m.dbg = { tx: Math.round(tx), dir: still ? 0 : Math.sign(tx - cx), mode, kind: Z0.kind, move: m.pzK };
     }
     for (const s of (L.tw && L.tw.signs) || []) if (s.kind === 'jump' && P.onGround && s.x - (P.x + P.w) > -2 && s.x - (P.x + P.w) < 20) { wantJump = true; holdN = 12; }   /* a low cable: hop over it */
+    if (mode === 'run') { const q = t4Bot(g, m); if (q) return q.dir; }   /* the toys of Christmas World 4 */
     let dir = still ? 0 : tx > cx + 3 ? 1 : tx < cx - 3 ? -1 : 0;
     m.dbg = { tx: Math.round(tx), dir, mode, feet: Math.round(feet), climbTo: m.climbTo ? [m.climbTo.x / T, m.climbTo.top / T, m.climbTo.bot / T] : null };
     /* ---- held by something ---- */
