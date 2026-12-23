@@ -142,3 +142,26 @@ test('arrow keys walk the menu, Enter opens, Escape goes back, and the focus can
   await page.keyboard.press('Escape'); await page.waitForTimeout(100);
   await expect(page.locator('#menuSettings')).toBeHidden();
 });
+
+test('a gamepad walks the menu: the cross moves, A opens, B goes back, Start opens and closes it, also in a level', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.addInitScript(() => {
+    const pad = { id: 'test pad', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })) };
+    (window as any).__pad = pad; navigator.getGamepads = () => ((window as any).__padOn ? [pad] : []) as any;
+  });
+  await page.goto(URL_); await page.waitForFunction(() => (window as any).__k11 && (window as any).KinanLevels?.ready);
+  await page.evaluate(SEED(4)); await page.goto(URL_); await page.waitForFunction(() => (window as any).__k11 && (window as any).KinanLevels?.ready);
+  await page.evaluate(() => { (window as any).__padOn = true; window.dispatchEvent(new Event('gamepadconnected')); });
+  const press = async (n: number) => { await page.evaluate((k) => { (window as any).__pad.buttons[k].pressed = true; }, n); await page.waitForTimeout(90); await page.evaluate((k) => { (window as any).__pad.buttons[k].pressed = false; }, n); await page.waitForTimeout(90); };
+  const at = () => page.evaluate(() => (document.activeElement as HTMLElement).id), A = 0, B = 1, START = 9, DOWN = 13, RIGHT = 15;
+  await press(START); await expect(page.locator('#menuMain')).toBeVisible();
+  await page.locator('#resumeBtn').focus();
+  await press(DOWN); expect(await at()).toBe('jumpBtnP');
+  await press(RIGHT); expect(await at()).toBe('settingsBtn');
+  await press(A); await expect(page.locator('#menuSettings')).toBeVisible();
+  await press(B); await expect(page.locator('#menuMain')).toBeVisible();
+  await press(START); await expect(page.locator('#menu')).toBeHidden();
+  await page.evaluate(() => (window as any).__k11.playLevel('1-2')); await page.waitForTimeout(900);
+  await press(START); await expect(page.locator('#menu')).toBeVisible(); await expect(page.locator('#restartBtn')).toBeVisible();
+  await page.waitForTimeout(300); await press(START); await expect(page.locator('#menu')).toBeHidden();
+});
