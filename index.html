@@ -831,7 +831,9 @@ html.sideways .hud .iconbtn.menubtn{width:auto;min-width:76px;font-size:13px}
 #owHost .km-btn.km-jump{background:#2a7fd0;font-size:18px;min-width:84px;letter-spacing:.04em}
 @media (orientation:portrait) and (max-width:700px){#owHost .km-side{gap:8px}#owHost .km-btn.km-jump{min-width:0;padding:0 10px;font-size:16px}#owHost .km-play{min-width:96px}}
 @media (orientation:portrait) and (max-width:430px){#owHost .km-btn{min-width:58px}#owHost .km-btn.km-jump{min-width:0;padding:0 8px;font-size:14px}#owHost .km-play{min-width:84px}}
-@media (orientation:portrait) and (max-width:411px){#owHost .km-side{gap:5px}#owHost .km-btn{min-width:48px}#owHost .km-btn.km-jump{padding:0 5px;font-size:13px}#owHost .km-play{min-width:66px;font-size:17px}}   /* (2026-12-23: PLAY ran off the right side of a 360 px wide phone) */
+@media (orientation:portrait) and (max-width:411px){#owHost .km-side{gap:5px}#owHost .km-btn{min-width:56px}#owHost .km-btn.km-jump{padding:0 5px;font-size:13px}#owHost .km-play{min-width:66px;font-size:17px}}   /* (2026-12-23: PLAY ran off the right side of a 360 px wide phone) */
+@media (orientation:portrait) and (max-width:374px){#owHost .km-btn{min-width:48px}#owHost .km-btn.km-jump{min-width:0}#owHost .km-play{min-width:66px}}
+@media (orientation:portrait) and (max-width:700px){#owHost #xmasGift{min-width:48px}}@media (orientation:portrait) and (max-width:339px){#owHost #xmasGift{min-width:40px}}
 @media (max-width:340px){.toughb{font-size:12px;gap:3px;padding-left:2px;padding-right:2px;letter-spacing:0}.toughb i{font-size:13px}}
 @media (orientation:landscape) and (max-height:560px){#owHost .km-btn.km-jump{min-width:64px;padding:0;font-size:15px}}
 @media (hover:none){.mhint{display:none}}
@@ -2129,13 +2131,13 @@ const ROBIN = ['....kkkkkkk.....', '...kqqqqqqqk....', '..kqqqqqqqqqk...', '..kA
 const DAD = ['....kkkkkkkk....', '...kgQggggQgk...', '..kgggggggggggk.', '...ksssssssssk..', '...ksksssksssk..', '...ksssssssssk..',
   '...ksddddddsk...', '....kssdddsk....', '..kbbbbbbbbbbk..', '.kbbbbbbbbbbbbk.', '.kbbbbybbybbbbk.', '.kbbbbbbbbbbbbk.',
   '.kbbbbbbbbbbbbk.', '...kJJJJJJJJk...', '....kJJJJJJk....'];
-/* Chenoa: the tallest of everyone (27 rows + crocs), a high ponytail with a gold tie, black tee, a plain red server
-   apron with her dove pin, one arm up */
-const CHENOA = ['......kkkk......', '.kk..kHHHHk.....', 'kSSkkHHHHHHkyHk.', 'kSSkHHHHHHHHkHHk', '.kSkHSSSSSSHk.Hk', '.kSkSkSSSSkSk.Hk',
-  '.kSkSSSSSSSSk.Hk', '.kSkSSmwwmSSk..k', '.kSkkSSSSSSk....', '.kHHHHHSSHHHHk..', '.kHHHHrrrrHHHHk.', '.kHHHwrrrrrHHHk.',
-  '.kHHHrrrrrrHHSk.', '.kHHHrrrrrrHHSk.', '..kHrrrrrrrrHk..', '..krrrrrrrrrrk..', '..krrrmrrrrrrk..', '..krrrmwrrrrrk..',
-  '..krrrrrrrrrrk..', '...kJJJ..JJJk...', '...kJJJ..JJJk...', '...kJJJ..JJJk...', '...kJJJ..JJJk...', '...kJJJ..JJJk...',
-  '...kJJJ..JJJk...', '...kJJJ..JJJk...', '...kJJJ..JJJk...'];
+/* Chenoa: 6'3", the tallest of everyone, and as wide as the rest of the family (2026-12-23, Shad: "she was supposed to be
+   taller, but she's roughly the same width of all of us": 23 rows with her crocs next to their 18): a high ponytail with a
+   gold tie, black tee, a plain red server apron with her dove pin, arms down */
+const CHENOA = ['....kkkkkkk.....', '...kHHHHHHHk.kk.', '..kHHHHHHHHHkHHk', '..kHHHHHHHHkyHHk', '..kHHSSSSSHHkHHk', '..kHSkSSSSkSkkHk',
+  '..kHSSSSSSSSk.kk', '..kSSSmwwmSSk...', '...kSSSSSSSk....', '..kHHHrSSrHHHk..', '.kHHHHrrrrHHHHk.', 'kHHHHwrrrrrHHHHk',
+  'kHHHrrrrrrrrHHHk', 'kSSkrrrrrrrrkSSk', 'kSSkrrrrrrrrkSSk', 'kSSkrrrmrrrrkSSk', '.kkkrrrmwrrrkkk.', '..krrrrrrrrrrk..',
+  '..kJJJJJJJJJJk..', '..kJJJJ..JJJJk..', '..kJJJk..kJJJk..'];
 /* Chenoa's first sprite, kept ONLY as the base Glitchy is recoloured from */
 const CHENOA_V1 = ['.....uuuuuu.....', '....uuuuuuuu....', '...uuuuuuuuuu...', '...uussssssuu...', '...uskssssksu...', '...ussssssssu...',
   '..EussrrrrssuE..', '..E.ussssssu.E..', '....uussssuu....', '..kYccccccccTk..', '.kYccccccccccTk.', '.kYcccEEEEcccTk.',
@@ -2317,7 +2319,7 @@ const SP = {
   psStand: bake(legs(PROF, LEGS.stand, 'J')), psWalk: bake(legs(PROF, LEGS.walk, 'J')),
   candle: bake(CANDLE), flag: bake(FLAG)
 };
-const CH_H = SP.cStand.height;
+const CH_H = 29, CH_BIG = CH_H / SP.cStand.height;   /* her size in a boss fight (the fights stay as they were), and how much bigger that draws her */
 SP.litCandle = LIT_CANDLE.map((f) => bake(f));
 SP.goldCandle = LIT_CANDLE.map((f) => bake(recolor(f, { P: 'y', w: 'Y', t: 'n' })));   /* the rare golden candle: gold stripes, warm base */
 const CANDLE_FLICK = [0, 1, 0, 2];
@@ -6518,7 +6520,7 @@ const ARENA_KINDS = {
     ]
   },
   chenoa: {
-    name: "CHENOA'S RESTAURANT RUSH", who: 'CHENOA', she: 'SHE', w: 16, h: Math.round(CH_H * 1.2), scale: 1.2, sprite: 'chenoa',   /* 6'3": the tallest in the family */
+    name: "CHENOA'S RESTAURANT RUSH", who: 'CHENOA', she: 'SHE', w: 16, h: Math.round(CH_H * 1.2), scale: 1.2 * CH_BIG, sprite: 'chenoa',   /* 6'3": the tallest in the family */
     shot: 'plate', roller: 'trolley', puff: 'shock', minion: 'cart', hugWord: 'HUG!',   /* QA 2026-10-28: two serving carts roll in from phase 2 */
     platforms: [[3, 3, 3], [18, 3, 3]],   /* Shad's platforms: [first column, rows above the floor, width] */
     hint: 'Dodge the plates and jump the shockwaves. When she stops to catch her breath, <b>STOMP!</b>',
@@ -18063,7 +18065,7 @@ function makeBoss(kind, x, hp, prop) {
   };
 }
 function chenoaAlly() {
-  return { kind: 'chenoa', x: (L.arenaX + 3) * T, y: GROUND * T - CH_H, w: 12, h: CH_H, vx: 0, vy: 0, t: 120, onGround: false };
+  return { kind: 'chenoa', x: (L.arenaX + 3) * T, y: GROUND * T - SP.cStand.height, w: 12, h: SP.cStand.height, vx: 0, vy: 0, t: 120, onGround: false };
 }
 function updateBossHud() {
   if (boss !== 'fight' || !bosses.length) { el.bossHud.hidden = true; el.stage.classList.remove('bossmode'); return; }
@@ -20774,7 +20776,7 @@ function drawBoss(b) {
     }
   } else if (b.kind === 'chenoa') {
     const walking = Math.abs(b.vx) > 0.2 && b.onGround;
-    drawBig(walking && Math.floor(frame / 14) % 2 ? SP.cWalk : SP.cStand, sx + b.w / 2, sy + b.h, b.face, 1);
+    drawBig(walking && Math.floor(frame / 14) % 2 ? SP.cWalk : SP.cStand, sx + b.w / 2, sy + b.h, b.face, CH_BIG);
     if (b.pound) {
       ctx.strokeStyle = 'rgba(255,220,120,.7)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(Math.round(sx + b.w / 2), GROUND * T, 18, 5, 0, 0, 6.284); ctx.stroke();
@@ -21078,8 +21080,8 @@ function drawArena() {
       }
     } else if (A.kind === 'chenoa') {   /* B2: her apron; a stack of plates on her hand while she winds up */
       if (!(tn && (tn.back || tn.k < 1))) {   /* (from behind you see its strings, not the apron) */
-        ctx.fillStyle = '#f4f1e8'; ctx.fillRect(Math.round(bcx) - 4, Math.round(r.y + r.h * 0.42), 8, Math.round(r.h * 0.3));
-        ctx.fillStyle = '#ff6fae'; ctx.fillRect(Math.round(bcx) - 2, Math.round(r.y + r.h * 0.5), 4, 2);
+        ctx.fillStyle = '#f4f1e8'; ctx.fillRect(Math.round(bcx) - 6, Math.round(r.y + r.h * 0.44), 12, Math.round(r.h * 0.3));
+        ctx.fillStyle = '#ff6fae'; ctx.fillRect(Math.round(bcx) - 3, Math.round(r.y + r.h * 0.52), 6, 2);
       }
       if (b.state === 'windup') {
         const px0 = Math.round(hand), py0 = Math.round(r.y + r.h * 0.3);
@@ -26939,9 +26941,9 @@ function drawGlitchy(b, sx, sy) {
 }
 function drawSupChenoa(b, sx, sy) {
   const walking = Math.abs(b.vx) > 0.2 && b.onGround, cx = sx + b.w / 2;
-  drawBig(walking && Math.floor(frame / 14) % 2 ? SP.cWalk : SP.cStand, cx, sy + b.h, b.face, 1);
-  ctx.fillStyle = '#f4f1e8'; ctx.fillRect(Math.round(cx) - 4, sy + 12, 8, 9);   /* her supervisor's apron */
-  ctx.fillStyle = '#ff6fae'; ctx.fillRect(Math.round(cx) - 2, sy + 16, 4, 2);
+  drawBig(walking && Math.floor(frame / 14) % 2 ? SP.cWalk : SP.cStand, cx, sy + b.h, b.face, CH_BIG);
+  ctx.fillStyle = '#f4f1e8'; ctx.fillRect(Math.round(cx) - 5, sy + 13, 10, 9);   /* her supervisor's apron */
+  ctx.fillStyle = '#ff6fae'; ctx.fillRect(Math.round(cx) - 2, sy + 17, 4, 2);
   if (b.shield) {   /* the menu, held up like a shield */
     const mx = Math.round(cx + b.face * 8) - (b.face > 0 ? 0 : 5);
     ctx.fillStyle = '#7d1f33'; ctx.fillRect(mx, sy + 2, 5, 17); ctx.fillStyle = '#f6c445'; ctx.fillRect(mx + 1, sy + 4, 3, 1); ctx.fillRect(mx + 1, sy + 8, 3, 1); ctx.fillRect(mx + 1, sy + 12, 3, 1);
@@ -29176,11 +29178,10 @@ const X_BACK = {
   d: ['....kkkkkkk.....', '...kqqqqqqqk....', '..kqqqqqqqqqk...', '..kqqqAAAqqqk...', '..kaaAaaaAaak...', '..kaaaaaaaaak...',
     '..kfaaaaaaafk...', '..kffffffffffk..', '...kfffffffffk..', '.kJJJJJJJJJJJJk.', 'kJJQJJJJJJJJQJJk', 'kJJJQJJJJJJQJJJk',
     'kfQQQQQQQQQQQQfk', 'kfJJJJJJJJJJJJfk', '..kJJJJ..JJJJk..'],
-  c: ['......kkkk......', '.kk..kHHHHk.....', 'kSSkkHHHHHHk....', 'kSSkHHHyyHHHk...', '.kSkHHHddHHHk...', '.kSkHHdHHdHHk...',
-    '.kSkHHdHHdHHk...', '.kSkHHdHHdHHk...', '.kSkkHHddHHk....', '.kHHHHHddHHHHk..', '.kHHrHHddHHrHHk.', '.kHHrrHddHrrHHk.',
-    '.kHHHrrddrrHHSk.', '.kHHHHrddrHHHSk.', '..krrrrwwrrrrk..', '..krrrwrrwrrrk..', '..krrJwJJwJrrk..', '..krJJJJJJJJrk..',
-    '..krJJJJJJJJrk..', '...kJJJ..JJJk...', '...kJJJ..JJJk...', '...kJJJ..JJJk...', '...kJJJ..JJJk...', '...kJJJ..JJJk...',
-    '...kJJJ..JJJk...', '...kJJJ..JJJk...', '...kJJJ..JJJk...'],
+  c: ['....kkkkkkk.....', '...kHHHHHHHk....', '..kHHHHyyHHHk...', '..kHHHddddHHk...', '..kHHkHdHHkHk...', '..kHHkHdHdkHk...',
+    '..kHHkHHHdkHk...', '..kHHkdHHHkHk...', '...kHkdHdHkk....', '..kHHrkHdkrHHk..', '.kHHHrkdHkrHHHk.', 'kHHHHHrkkrHHHHHk',
+    'kHHHHHHrrHHHHHHk', 'kSSkHHHHHHHHkSSk', 'kSSkrrrwwrrrkSSk', 'kSSkrrwrrwrrkSSk', '.kkkrwJJJJwrkkk.', '..krrJJJJJJrrk..',
+    '..kJJJJJJJJJJk..', '..kJJJJ..JJJJk..', '..kJJJk..kJJJk..'],
   annie: ['...kkkkkkkkk....', '..kHHHHHHHHHHk..', '.kHHHHHHHHHHHHk.', '.kHHhHHHHHhHHHk.', 'kHHHhHHhHHhHHHk.', 'kHHhHHHhHHHhHHHk',
     'kHHhHHhHHHHhHHHk', 'kHHHhHhHHHhHHHk.', 'kHHHhHHhHHhHHHk.', '.kHhHHHhHHHhHk..', '.kKnHHHHHHHnKk..', '..knLLLLLLLnk...',
     '..knnnnLnnnnk...', '..knnnnLnnnnk...', '..kHHHH..HHHHk..'],
@@ -34304,7 +34305,7 @@ function equip(it, on) {
 function shopPreview(it) {
   const k = it.id.split(':');
   if (it.cat === 'outfit') return imgOf(kinanSprites(k[1]).kStand, 3);
-  if (it.cat === 'costume') { const cs = costumeSprites(k[1], k[2]); return cs ? imgOf(cs.stand, k[1] === 'chenoa' ? 2 : 3) : ''; }
+  if (it.cat === 'costume') { const cs = costumeSprites(k[1], k[2]); return cs ? imgOf(cs.stand, k[1] === 'chenoa' ? 2.5 : 3) : ''; }
   if (it.cat === 'hat') {
     const c = document.createElement('canvas'); c.width = 20; c.height = 26;
     const x = c.getContext('2d'); x.drawImage(SP.kStand, 2, 7); drawKinanHat(2, 7, k[1], x);
@@ -35627,7 +35628,7 @@ const SMASH_CHARS = {
     special: 'Party Popper', pow: 'POP', sp: { side: 'Party Popper', up: 'Balloon Lift', down: 'Brick Trap' }, superName: 'Birthday Blast' },
   shad: { name: 'Shad', w: 10, h: 16, sprite: 's', color: '#ff8a3d', spd: 0.96, jump: 1.0, power: 1.08, weight: 1.0, reach: 1.0, quick: 0, stars: [3, 4, 3, 3],
     special: 'Plank Swing', pow: 'SWING', sp: { side: 'Plank Swing', up: 'Hammer Rocket', down: 'Construction Slam' }, superName: 'Wrecking Ball' },
-  chenoa: { name: 'Chenoa', w: 12, h: 26, sprite: 'c', color: '#5be37a', spd: 0.96, jump: 1.04, power: 1.05, weight: 1.0, reach: 1.4, quick: 1, stars: [3, 3, 3, 5],
+  chenoa: { name: 'Chenoa', w: 12, h: 21, sprite: 'c', color: '#5be37a', spd: 0.96, jump: 1.04, power: 1.05, weight: 1.0, reach: 1.4, quick: 1, stars: [3, 3, 3, 5],
     special: 'Order Up! (plates)', pow: 'PLATES', sp: { side: 'Order Up!', up: 'Tray Spin', down: 'Wet Floor' }, superName: 'Dinner Rush' },
   mom: { name: 'Mom', w: 10, h: 16, sprite: 'm', color: '#f39ac0', spd: 1.03, jump: 1.02, power: 1.0, weight: 1.0, reach: 1.0, quick: 0, stars: [4, 3, 3, 3],
     special: 'Laundry Lob', pow: 'LOB', sp: { side: 'Laundry Lob', up: 'Mop Vault', down: 'Sock Pile' }, superName: 'Spring Cleaning' },
