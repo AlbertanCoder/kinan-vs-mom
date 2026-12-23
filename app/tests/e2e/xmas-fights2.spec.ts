@@ -10,7 +10,7 @@ type Tool = { k: string; x: number };
 type XF = { phase: number; have: string | null; ok: Record<string, boolean>; tools: Tool[]; stamps: number; fixed: number; wrong: number; again: number; rt: number;
   ball: { st: string; x: number; y: number }; mid: number; want: number; flew: number; birds: { st: string }[];
   items: { k: string; u: number; gone: boolean }[]; silly: { k: string } | null; blown: boolean; gust: number; push: number };
-type Arena = { state: string; tries: number; gateL: number; gateR: number; floorY: number; calm: number; xf: XF; log: { ev: string; k?: string; why?: string; again?: boolean; hp?: number }[]; boss: { state: string; t: number; phase: number; hp: number; x: number; y: number; w: number } };
+type Arena = { state: string; tries: number; shots: unknown[]; marks: unknown[]; gateL: number; gateR: number; floorY: number; calm: number; xf: XF; log: { ev: string; k?: string; why?: string; again?: boolean; hp?: number }[]; boss: { state: string; t: number; phase: number; hp: number; x: number; y: number; w: number } };
 type Hero = { x: number; y: number; h: number; vx: number; vy: number; hp: number; inv: number; dead: number; onGround: boolean };
 type K = { tough: (k: string) => unknown; playLevel: (id: string) => void; storyStop: () => void; teleport: (x: number) => void; step: (n: number, hold: Hold) => void; arenaBot: (n: number) => void; petWorld: () => { P: Hero; L: { arena: Arena } } };
 type W = Window & { __k11: K; KinanLevels: { ready: boolean }; enter: (id: string, t: string) => Promise<Arena>; walk: (x: number) => void; grab: (k: string) => void; job: (k: string, n?: number) => void; OFF: Hold };
