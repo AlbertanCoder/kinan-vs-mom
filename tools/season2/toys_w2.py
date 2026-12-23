@@ -18,6 +18,20 @@ def gold(a, c, r): a.golden = {'col': c, 'row': r}; a.secrets.append({'kind': 'h
 
 def stop(a, c): a.sol(c, 11, c, 11)   # a low step: no monster walks in among a toy's jumps
 
+HOPS = ('jumpgift', 'coal')
+def calm(L):   # fair monsters: nobody hops into a toy while he uses it, and nobody stands where a cable or a STAY LOW sign takes his way out away
+    walker = next(k for k in L.W['walk'] if k not in HOPS)
+    for a in L.acts:
+        cars, signs = a.extra.get('trainCars', []), [s[0] for s in a.extra.get('signs', [])]
+        for f in a.foes:
+            if f[2] in HOPS and (any(t[1] - 12 <= f[0] <= t[3].get('end', t[1]) + 12 for t in a.extra.get('toys2', [])) or any(0 <= f[0] - c0 <= 5 for c0, _ in cars)): f[2] = walker
+            if any(abs(f[0] - s) <= 3 for s in signs):
+                if f[2] in L.W['fly']: f[1] -= 4; continue   # (up out of the jump he has to make there)
+                if f[2] in HOPS: f[2] = walker
+                c0, c1 = next(c for c in cars if c[0] <= f[0] <= c[1]); full = [r for r in a.solid if r[3] >= 0]
+                free = [c for c in range(c0 + 3, c1 - 2) if all(abs(c - s) >= 5 for s in signs) and all(g is f or abs(g[0] - c) >= 3 for g in a.foes) and not any(r[0] - 1 <= c <= r[2] + 1 for r in full)]
+                if free: f[0] = min(free, key=lambda c: (abs(c - f[0]), c))
+
 # ---- 11: a cloud he kicks through the sky
 def cloud_wall(a):      # 1: a valley (nothing in it hurts) and a cliff too high to jump: push the cloud over to it, and up
     x = a.c; a.g(x, x + 6); a.g(x + 18, x + 30); a.sol(x + 18, 7, x + 23, 11); a.sol(x + 24, 9, x + 26, 11)

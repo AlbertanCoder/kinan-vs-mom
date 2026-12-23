@@ -447,7 +447,7 @@ cast(a, x + 5, 'couch'); clue(a, x + 11, "A tag on the beeper: 'PROPERTY OF S. C
 a.say(x + 12, 'KINAN', 'S. C. ...Santa Claws? The Raccoon King?')
 a.say(x + 13, 'CHENOA', 'Think BIGGER, little bro. Who else wears a red hat and works ONE night a year?')
 a.say(x + 14, 'KINAN', 'Oh. OH! We have to give this BACK!', hold=True)
-L.write(OUT + 'l07.js', HD)
+t2.calm(L); L.write(OUT + 'l07.js', HD)
 
 # ---- 8 THE BACKYARD RINK ----
 L = lv(RINK, 8, 'THE BACKYARD RINK', 407, 'jingle', 0.28, 'snow')
@@ -471,7 +471,7 @@ a.say(3, 'KINAN', 'Why is there a goalie out here? On Christmas? By himself?')
 a.run(14); a.gap(3); a.run(12); boss_room(a, 'xmas-goalie')
 x = a.c; a.run(30, foes=0); cast(a, x + 7, 'dad', bark='SHOOTS! SCORES!'); clue(a, x + 13, 'One train ticket. NORTH. One way. Smells like hay.'); cast(a, x + 18, 'mom', bark='ZIP UP!')
 a.say(x + 14, 'MOM', 'A train? In THIS cold? Then you are bringing a snack. And your toque.')
-L.write(OUT + 'l08.js', HD)
+t2.calm(L); L.write(OUT + 'l08.js', HD)
 
 # ---- 9 THE NIGHT TRAIN ---- (2026-12-23: he rides on the roofs. Every car has its own height; the train pulls out when he is on board and
 # rolls into the last station for the Conductor)
@@ -502,7 +502,7 @@ x = car(a, 3, 20); a.run(8, foes=0); a.run(12, foes=2); cable(a, x + 10)
 pit(a, 3); x = car(a, 1, 24); a.g(x, x + 23); a.sol(x + 1, 7, x + 23, 7); a.extra.setdefault('skins', []).append(['xcarin', x + 1, 8, x + 23, 11])   # over the baggage car, or right through it
 a.sol(x + 7, 10, x + 8, 11); a.sol(x + 13, 11, x + 13, 11); a.sol(x + 14, 10, x + 15, 11); a.sol(x + 16, 10, x + 16, 11)
 a.cand([[x + 3, 11], [x + 5, 10], [x + 8, 9], [x + 11, 11], [x + 19, 11], [x + 21, 11], [x + 4, 6], [x + 8, 6], [x + 12, 6], [x + 16, 6], [x + 20, 6]])
-a.golden = {'col': x + 18, 'row': 8}; a.secrets.append({'kind': 'hidden', 'col': x + 18, 'row': 8, 'prize': 'GOLDEN CANDLE'}); a.foe(x + 11); a.foe(x + 14, r=6)
+a.golden = {'col': x + 18, 'row': 8}; a.secrets.append({'kind': 'hidden', 'col': x + 18, 'row': 8, 'prize': 'GOLDEN CANDLE'}); a.foe(x + 11); a.foe(x + 14, r=6); a.sol(x + 7, 6, x + 7, 6)   # (a trunk on the roof: nobody waits at the edge he jumps up to)
 cast(a, x + 10, 'cat2', bark='...MEOW.', act='dash'); a.say(x + 2, 'KINAN', 'Is that the CAT? Are you in the LUGGAGE?'); a.c += 24
 pit(a, 3); x = car(a, 2, 16); a.run(16, foes=1); cast(a, a.c - 5, 'cat3', bark='PURRRR.', gift='heart')
 a.say(a.c, 'DAD', 'I told my suitcase there is no holiday this year, bud. Now I have to deal with its emotional BAGGAGE.')
@@ -521,7 +521,7 @@ at(a, 0); a.run(9, foes=0); boss_room(a, 'xmas-conductor')
 x = a.c; a.run(30, foes=0); clue(a, x + 12, 'Hoofprints on the roof. Way too BIG for a reindeer.'); cast(a, x + 17, 'annie', bark='SO BIG!')
 a.say(x + 13, 'ANNIE', 'These hooves are HUGE. Reindeer feet are this small. These are... Hai Rabba. What IS it?')
 L.flags = dict(L.flags or {}, ride=[ride0, L.acts[0].c + L.acts[1].c + ride1])
-L.write(OUT + 'l09.js', HD)
+t2.calm(L); L.write(OUT + 'l09.js', HD)
 
 # ---- 10 GINGERBREAD COUNTRY ----
 L = lv(CANDY, 10, 'GINGERBREAD COUNTRY', 409, 'jingle', 0.4, 'cocoa')
@@ -542,7 +542,7 @@ a.boss = {'kind': 'chase', 'look': 'snow', 'startCol': 8, 'col1': a.c - 14, 'spd
           'say': ['DAD', 'Ah... ah... AH-CHOO! ...Oops. Run, bud! RUN!'], 'done': ['KINAN', 'DAD! She said do NOT sneeze!']}
 x = a.c; a.run(26, foes=0); clue(a, x + 8, 'The hoofprints go up a ladder. Hooves. On a LADDER.'); cast(a, x + 14, 'shad', bark='THAT IS TALL.')
 a.say(x + 9, 'SHAD', "That is the tallest ladder I've ever seen, bud. And I'm in construction.")
-L.write(OUT + 'l10.js', HD)
+t2.calm(L); L.write(OUT + 'l10.js', HD)
 
 # ---- 11 THE LADDER TO THE CLOUDS ----
 L = lv(CLOUD, 11, 'THE LADDER TO THE CLOUDS', 410, 'deck', 0.42, 'snow'); L.up = 48
@@ -560,7 +560,7 @@ a.run(6, foes=0); power(a)
 climbs.storm(a, say=['SHAD', 'That storm is coming UP, bud! CLIMB!'],
       done=['KINAN', 'I can see a red light! It is the sleigh! ...It is a really BIG reindeer.'], spd=CLIMB[L.xn])
 zone(a, 'lowGrav')
-crowd(L, 6.6); L.write(OUT + 'l11.js', HD)
+crowd(L, 6.6); t2.calm(L); L.write(OUT + 'l11.js', HD)
 
 # ---- 12 THE LOST SLEIGH ----
 L = lv(CLOUD, 12, 'THE LOST SLEIGH', 411, 'jingle', 0.46, 'snow')
@@ -581,7 +581,7 @@ a.say(x + 38, 'MOM', 'Honey. Not in front of the big man.')
 a.say(x + 50, 'KINAN', 'Here is your beeper, sir. Please do not lose it. AGAIN.', hold=True)
 a.say(x + 58, 'SHAD', 'You found a lost SLEIGH, bud. Nobody else in the world can say that. Come on. There is one more box under the tree.', hold=True)
 a.goal = {'col': x + 64, 'row': GROUND - 1}
-L.write(OUT + 'l12.js', HD)
+t2.calm(L); L.write(OUT + 'l12.js', HD)
 
 # ============ CHRISTMAS WORLD 3: THE CASE OF THE FROZEN FESTIVAL ============
 # The big winter festival freezes solid. The trail: a tiny shoe with a bell (the naughty elves), a pay slip in marshmallows (the
