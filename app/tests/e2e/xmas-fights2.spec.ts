@@ -90,7 +90,7 @@ test('THE MAGPIE FLOCK: the gold ball on the seesaw, everybody piles on, a jump 
   expect(errors).toEqual([]);
 });
 
-test('THE GRUMPY SNOWMAN: a jump catches what the wind took, the wrong thing is only a laugh, the right one stays on, the hat goes on top', async ({ page }) => {
+test('THE GRUMPY SNOWMAN: a jump catches what the wind took; he stands still and holds it up; the wrong thing is only a sneeze, the right one stays on, the hat goes on top', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await open(page);
   const r = await page.evaluate(async () => {
@@ -98,14 +98,15 @@ test('THE GRUMPY SNOWMAN: a jump catches what the wind took, the wrong thing is 
     const quiet = () => { A.shots = []; A.marks = []; if (b.state === 'pace') b.t = 500; }, bc = () => A.boss.x + 15;
     const until = (f: () => boolean) => { for (let i = 0; i < 900 && !f(); i++) { quiet(); k.step(1, w.OFF); } };
     const grab2 = (id: string) => { for (let i = 0; i < 1500 && X.have !== id; i++) { quiet(); const q = X.items.find((s) => s.k === id && !s.gone && s.u > 190 && s.u < 330), x = q ? (A.gateL + 1) * 16 + 400 - q.u - 12 : 0, e = x - P.x - 5; k.step(1, { ...w.OFF, left: !!q && e < -4, right: !!q && e > 4, jump: !P.onGround || (!!q && Math.abs(e) < 12), tapJump: P.onGround && !!q && Math.abs(e) < 12 }); } k.step(50, w.OFF); return X.have; };
+    const show = (free: () => boolean) => { quiet(); w.walk(bc() - 20); const h = [X.have]; for (let i = 0; i < 60 && !free(); i++) { quiet(); k.step(1, w.OFF); } return h[0]; };   /* running past gives him nothing: he has to stop in front of him */
     until(() => X.blown && b.state === 'pace' && X.phase === 1);
-    out.wrong = grab2('banana'); quiet(); w.walk(bc() - 20); out.silly = X.silly && X.silly.k; quiet(); out.free = [b.phase, P.hp]; until(() => !X.silly);
-    out.nose = grab2('carrot'); quiet(); w.walk(bc() - 20); out.one = [b.phase, b.hp];
-    until(() => X.phase === 2 && b.state === 'pace'); out.scarf = grab2('scarf'); quiet(); w.walk(bc() - 20); out.two = [b.phase, b.hp];
+    out.wrong = grab2('banana'); out.past = show(() => !!X.silly); out.silly = X.silly && X.silly.k; quiet(); out.free = [b.phase, P.hp]; until(() => !X.silly);
+    out.nose = grab2('carrot'); show(() => b.phase === 2); out.one = [b.phase, b.hp];
+    until(() => X.phase === 2 && b.state === 'pace'); out.scarf = grab2('scarf'); show(() => b.phase === 3); out.two = [b.phase, b.hp];
     until(() => X.phase === 3 && b.state === 'pace'); out.hat = grab2('hat'); quiet(); w.walk(bc() - 20); k.step(5, w.OFF); out.low = [b.phase, b.hp, X.have];
     k.step(1, { ...w.OFF, jump: true, tapJump: true }); k.step(20, { ...w.OFF, jump: true }); out.top = [b.hp, A.state]; return out;
   });
-  expect(r).toEqual({ wrong: 'banana', silly: 'banana', free: [1, 3], nose: 'carrot', one: [2, 2], scarf: 'scarf', two: [3, 1], hat: 'hat', low: [3, 1, 'hat'], top: [0, 'friend'] });
+  expect(r).toEqual({ wrong: 'banana', past: 'banana', silly: 'banana', free: [1, 3], nose: 'carrot', one: [2, 2], scarf: 'scarf', two: [3, 1], hat: 'hat', low: [3, 1, 'hat'], top: [0, 'friend'] });
   expect(errors).toEqual([]);
 });
 
