@@ -7,7 +7,7 @@ type Hold = Record<string, boolean>;
 type Puck = { st: string; x: number; high?: boolean; past?: number; snow?: boolean };
 type Cord = { x: number; st: string };
 type XF = { goals: number; saves: number; row: number; nap: number; stance: string; next: string; trick: string | null; sw: number; pucks: Puck[]; hot: number; cooled: number; pulls: number; heaps: unknown[]; wag: { x: number } | null; cords: Cord[]; runs: number };
-type Arena = { state: string; tries: number; gateL: number; gateR: number; floorY: number; xf: XF; boss: { state: string; t: number; phase: number; hp: number; x: number; w: number } };
+type Arena = { state: string; tries: number; gateL: number; gateR: number; floorY: number; xf: XF; boss: { state: string; t: number; phase: number; hp: number; x: number; w: number; face: number } };
 type Hero = { x: number; y: number; h: number; vx: number; vy: number; hp: number; inv: number; face: number; dead: number; onGround: boolean; power: string | null };
 type K = { tough: (k: string) => unknown; playLevel: (id: string) => void; storyStop: () => void; teleport: (x: number) => void; step: (n: number, hold: Hold) => void; arenaBot: (n: number) => void; petWorld: () => { P: Hero; L: { arena: Arena } } };
 type W = Window & { __k11: K; KinanLevels: { ready: boolean }; enter: (id: string, t: string) => Promise<Arena>; OFF: Hold };
