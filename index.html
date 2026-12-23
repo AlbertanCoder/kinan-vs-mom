@@ -17643,7 +17643,7 @@ function drawBackdrop(th, i) {
     if (gy > 176) { ctx.fillStyle = th.top || th.ground; ctx.fillRect(-8, 176, W + 16, gy - 176); ctx.fillStyle = xm ? 'rgba(48,72,150,.45)' : 'rgba(0,0,0,.38)'; ctx.fillRect(-8, 176, W + 16, gy - 176); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(-8, 176, W + 16, 1); }
     drawEarth(th, gy, p3);
   }
-  if (L && !W2BG[th.bg] && th.bg !== 'galaxy') drawEarth(th, camY <= 0 ? Math.round(12 * T - camY * 0.6) : 12 * T, p3);   /* World 1 and the like: a pit showed bright sky or wall; now it looks like the hole it is */
+  if (L && !W2BG[th.bg] && th.bg !== 'galaxy') drawEarth(th, 13 * T - (camY <= 0 ? Math.round(camY * 0.6) : 0), p3);   /* World 1 and the like: the foot of a pit showed bright sky or wall; now it looks like the hole it is (from one block down: a dip in the trail keeps its hills) */
   /* soft ground fog (it goes on to the bottom: it used to stop at a hard line behind everybody's legs) */
   const fg = ctx.createLinearGradient(0, GROUND * T - 34, 0, GROUND * T + 6);
   fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, dark ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.16)');
