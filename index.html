@@ -17196,31 +17196,32 @@ function loop(t) {
   requestAnimationFrame(loop);
   if (!last) last = t;
   if (L && !paused) autoLiteSample(t - last);
-  const n = framePace(t - last);
+  acc += framePace(Math.min(120, t - last));
   last = t;
-  for (let k = 0; k < n; k++) update();
+  const step = 1000 / 60;
+  let guard = 0;
+  while (acc >= step && guard++ < 5) { update(); acc -= step; }
   Music.update();
   /* a 120 Hz screen asks twice per step: the second time nothing has moved, so nothing is drawn. Behind the open menu 4 times a second is plenty */
   still = paused && !el.pause.hidden ? still + 1 : 0;
-  if (L && (n || !drawnOnce) && (still < 2 || still % 15 === 0)) { draw(); drawnOnce = true; }
+  if (L && (guard || !drawnOnce) && (still < 2 || still % 15 === 0)) { draw(); drawnOnce = true; }
 }
-/* HOW MANY 60 Hz STEPS THIS SCREEN FRAME GETS (2026-12-23). A screen's own clock is rounded (Safari: whole milliseconds, 16 17 17),
-   so on a steady 60 Hz screen the plain sum sat right at the edge of a step and gave 0 steps, then 2, again and again: the picture
-   stuttered although nothing was slow (up to 12 frames in 100, measured). A frame that is within 1.2 ms of a whole number of half
-   steps (60, 120, 30 Hz) now counts as exactly that; what was rounded away is kept in paceDrift and paid back once it is a whole
-   step, so the game still runs at 60 steps a second by the real clock. Any other screen (90, 144 Hz) goes by the plain sum. */
+/* HOW MUCH TIME A SCREEN FRAME COUNTS FOR (2026-12-23). The step and the loop above are as they always were. But a screen's own
+   clock is rounded (Safari: whole milliseconds, 16 17 17), so on a steady 60 Hz screen the plain sum sat right at the edge of a
+   step and gave 0 steps, then 2, again and again: the picture stuttered although nothing was slow (up to 12 frames in 100,
+   measured). A frame within 1.2 ms of a whole number of half steps (60, 120, 30 Hz) now counts as exactly that; what was rounded
+   away is kept in paceDrift and paid back once it is a whole step, so the game still runs at 60 steps a second by the real
+   clock. Any other screen (90, 144 Hz) goes by the plain sum. The sum is also set back onto the grid of half steps, or many
+   thousand additions would creep to the edge again by themselves. */
 let paceDrift = 0, drawnOnce = false, still = 0;
 function framePace(dt) {
-  const step = 1000 / 60, half = step / 2;
-  dt = Math.max(0, Math.min(120, dt));
-  const near = Math.round(dt / half) * half;
-  if (near && Math.abs(dt - near) < 1.2) { paceDrift += dt - near; dt = near; }
+  const step = 1000 / 60, half = step / 2, near = Math.round(dt / half) * half;
+  if (!(near > 0) || Math.abs(dt - near) >= 1.2) return dt;
+  paceDrift += dt - near; dt = near;
   if (paceDrift >= step) { dt += step; paceDrift -= step; } else if (paceDrift <= -step && dt >= step) { dt -= step; paceDrift += step; }
-  acc += dt;
-  let n = 0;
-  while (acc >= step - 1e-6 && n < 5) { n++; acc -= step; }
-  if (acc < 0) acc = 0;
-  return n;
+  const sum = Math.round((acc + dt) / half) * half;
+  if (Math.abs(acc + dt - sum) < 0.01) dt = sum - acc + 1e-7;   /* (a hair over, so the loop's >= is sure) */
+  return dt;
 }
 /* Auto LITE (Shad 2026-10-28): after ~4 seconds of play, if more than half the frames took longer than 25 ms (under ~40 frames
    a second), the game switches to LITE effects once and says so. Choosing FULL or LITE in Settings (liteChosen) turns this off
