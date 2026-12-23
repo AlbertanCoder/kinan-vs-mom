@@ -23120,6 +23120,95 @@ T4.beat = {
     }
   }
 };
+/* ---- 21 THE CRANE ---- (o.load: 'girder' or 'gravel'; o.stops: where the trolley can halt, its middle; every action beeps first, so he can hop on; o.ride: he tells it what to do, then rides it) */
+const T4_CR = { up: 0.7, side: 1.5, beep: 54 };
+T4.crane = {
+  make(t, o, tw) {
+    t.at = 0; t.dir = 1; t.cx = t4X(t, o.stops[0]); t.top = t4Y(t, 11.2); t.rest = t4Y(t, o.rest == null ? 5.4 : o.rest); t.hy = t.rest; t.ph = 'idle'; t.pt = 0; t.on = true; t.heap = {}; t.away = 0; t.q = []; t.low = t.rest; t.high = t4Y(t, o.high || 5.4);
+    if (o.load === 'gravel') t4Pad(t, tw, 1, (m) => { m.off = true; m.x = t.x; m.y = t.y; }, (q, u) => { const k = u < 0.5 ? 1 : 2, d = Math.floor((u * 2 % 1) * 11) - 5; q.x = t4X(t, Math.round(o.stops[k]) + d); q.y = t4Y(t, this.heapH(2, d)); });   /* (never there: it tells the reach check about the heaps) */
+    else { t.gx = t.cx; t.gy = t.hy; t.lw = o.lw * T; t.beam = t4Pad(t, tw, o.lw, (m) => { m.x = t.gx - t.lw / 2; m.y = t.gy; }, (q, u) => { const n = o.stops.length, k = Math.min(n - 1, Math.floor(u * n)), v = u * n - k; q.x = (o.ride && k ? t4X(t, o.stops[0] + (o.stops[n - 1] - o.stops[0]) * v) : t4X(t, o.stops[k])) - t.lw / 2; q.y = o.ride ? (k ? t.high : t.low + (t.high - t.low) * v) : t.rest + (this.floor(t, k) - t.rest) * v; }); }
+  },
+  floor(t, k) { return t4Y(t, (t.o.floors || [])[k] || 0); },
+  start(t, ph) { t.next = ph; t.ph = 'beep'; t.pt = T4_CR.beep; },
+  bonk(t, b) {
+    if (t.o.ride) {   /* what it is told, one after the other: two seconds after the last word it goes */
+      if (t.ph !== 'idle' && t.ph !== 'beep' || t.q.includes(b.id)) { t4Snd(180, 0.08, { type: 'square', vol: 0.05 }); return; }
+      b.flip = !b.flip; SFX.click(); t.q.push(b.id); t.ph = 'beep'; t.pt = Math.round(110 * (tough().soft ? 1.4 : tough().more ? 0.85 : 1)); popIn(b.x - 4, b.y - 30, b.id === 'go' ? 'OVER!' : t.rest === t.low ? 'UP!' : 'DOWN!', 44, '#ffe7a0'); return;
+    }
+    if (t.ph !== 'idle') { t4Snd(180, 0.08, { type: 'square', vol: 0.05 }); return; }
+    b.flip = !b.flip; SFX.click();
+    if (b.id === 'go') { const n = t.o.stops.length; if (t.o.load === 'gravel') t.at = t.at === 1 ? 2 : 1; else { if (t.at + t.dir < 0 || t.at + t.dir >= n) t.dir = -t.dir; t.at += t.dir; } this.start(t, 'move'); }
+    else if (t.o.load === 'gravel') { if (t.at === 0) popIn(b.x - 8, b.y - 30, 'NOT HERE!', 44, '#ff8a8a'); else this.start(t, 'dump'); }
+    else this.start(t, 'lower');
+  },
+  todo(t) { const c = t.q.shift(); t.away = 0; t.pt = 0; if (!c) t.ph = 'idle'; else if (c === 'go') { t.at = t.at ? 0 : 1; t.dir = t.at ? -1 : 1; t.ph = 'move'; } else { t.rest = t.rest === t.low ? t.high : t.low; t.ph = 'hoist'; } },
+  heapH(n, d) { return Math.max(0, 3 * n - Math.abs(d)); },
+  pour(t) {   /* a load of gravel: a heap three rows higher; whoever stands there ends up on top of it */
+    const k = t.at, n = t.heap[k] = Math.min(2, (t.heap[k] || 0) + 1), c0 = t.c + Math.round(t.o.stops[k]);
+    for (let d = -6; d <= 6; d++) for (let h = 1; h <= this.heapH(n, d); h++) if (!solid(c0 + d, t.r - h)) t4Own(c0 + d, t.r - h, 5);
+    const d = Math.round((P.x + P.w / 2 - 8) / T) - c0, h = Math.max(this.heapH(n, d), this.heapH(n, Math.floor(P.x / T) - c0), this.heapH(n, Math.floor((P.x + P.w - 1) / T) - c0)); if (h && P.y + P.h > t.y - h * T && P.y + P.h <= t.y + 4) { P.y = t.y - h * T - P.h; P.vy = -3; popIn(P.x - 8, P.y - 14, 'POMF!', 40, '#ffe7a0'); }
+    for (const f of foes) if (f.alive && Math.abs(Math.floor((f.x + f.w / 2) / T) - c0) < 3 * n && f.y + f.h > t.y - 3 * n * T) killFoe(f, 'BURIED!');
+  },
+  tick(t) {
+    const o = t.o, S = tough(), run = t.ph;
+    if (run === 'beep') { if (t.pt % 18 === 0) t4Snd(1046, 0.09, { type: 'square', vol: 0.045 }); if (--t.pt <= 0) { if (o.ride) this.todo(t); else t.ph = t.next; t.pt = 0; } return; }
+    if (run === 'idle') {   /* a ride nobody is on comes home by itself */
+      if (o.ride && (t.at || t.rest === t.high) && ++t.away > (P.rideM === t.beam ? 330 : P.x < t4X(t, o.stops[t.at] - 4) ? 40 : 200)) { t.q = (t.at ? ['go'] : []).concat(t.rest === t.high ? ['hook'] : []); t.ph = 'beep'; t.pt = 40; }
+      return;
+    }
+    t.pt++;
+    if (run === 'move') {
+      const to = t4X(t, o.stops[t.at]), v = T4_CR.side * (o.ride ? (S.soft ? 0.8 : S.more ? 1.1 : 0.95) : 1.5) * clamp(Math.min(t.pt / 18, Math.abs(to - t.cx) / 14 + 0.15), 0.12, 1);
+      if (Math.abs(to - t.cx) <= v) { t.cx = to; SFX.thud(); if (o.ride) this.todo(t); else t.ph = 'idle'; } else t.cx += Math.sign(to - t.cx) * v;
+      if (t.pt % 10 === 0) t4Snd(110 + (t.pt % 20), 0.09, { type: 'sawtooth', vol: 0.028 });
+      if (t.on && t.beam) t.gx = t.cx;
+    } else if (run === 'hoist') { t.hy += clamp(t.rest - t.hy, -1.1, 1.1); t.gy = t.hy; if (t.pt % 8 === 0) t4Snd(200 + (t.pt % 40) * 3, 0.05, { type: 'triangle', vol: 0.05 }); if (t.hy === t.rest) this.todo(t);
+    } else if (run === 'lower') {
+      const low = t.on ? this.floor(t, t.at) : Math.abs(t.gx - t.cx) < 4 ? t.gy : t.y - 14; t.hy = Math.min(low, t.hy + T4_CR.up * 2.4); if (t.on) t.gy = t.hy;
+      if (t.pt % 8 === 0) t4Snd(240 - t.pt, 0.05, { type: 'triangle', vol: 0.05 });
+      if (t.hy >= low) { if (t.on) { t.on = false; SFX.thud(); dust(t.gx - t.lw / 2 + 6, t.gy + 6, 5); dust(t.gx + t.lw / 2 - 6, t.gy + 6, 5); popIn(t.gx - 14, t.gy - 20, 'CLANG!', 44, '#ffe7a0'); } else if (Math.abs(t.gx - t.cx) < 4) { t.on = true; SFX.click(); } else popIn(t.cx - 12, t.hy - 20, 'MISSED!', 40, '#ff8a8a'); t.ph = 'raise'; t.pt = 0; }
+    } else if (run === 'raise') {
+      t.hy = Math.max(t.rest, t.hy - T4_CR.up * 1.9); if (t.on) t.gy = t.hy; if (t.hy <= t.rest) t.ph = 'idle';
+    } else if (run === 'dump') {
+      const x = t.cx, y = t.hy + 26; if (t.pt === 1) t4Puff(0.8, 500, 0.16);
+      for (let k = 0; k < 3; k++) part(x + rand(-9, 9), y, { vx: rand(-0.5, 0.5), vy: rand(2, 5), g: 0.25, life: 34, size: ri(2, 4), color: ['#9a9484', '#c9c2ae', '#6f6a5c'][k] });
+      if (t.pt === 26) { if ((t.heap[t.at] || 0) >= 2) popIn(x - 10, t.y - 120, 'FULL!', 44, '#ff8a8a'); this.pour(t); SFX.slam(); for (let k = 0; k < 9; k++) dust(x + (k - 4) * 9, t.y - 6, 2, '#c9c2ae'); }
+      if (t.pt === 44) { t.on = false; t.at = 0; t.ph = 'home'; t.pt = 0; }
+    } else if (run === 'home') {   /* empty: back under the hopper by itself, for the next load */
+      const to = t4X(t, o.stops[0]); if (Math.abs(to - t.cx) <= 3) { t.cx = to; if (!t.on) { t.on = true; t.pt = 0; t4Puff(0.5, 700, 0.1); } if (t.pt > 26) t.ph = 'idle'; } else t.cx += Math.sign(to - t.cx) * 3.2;
+    }
+  },
+  back(t, ox) {
+    const o = t.o, x0 = Math.round(t.x - ox) - 8, x1 = Math.round(t.x + t.w - ox) - 16, y = Math.round(t.top), beep = t.ph === 'beep';
+    /* the jib: a yellow lattice beam from the mast to the end of the site */
+    const mx = x0 + 4; ctx.fillStyle = '#7a5410'; ctx.fillRect(mx, y - 14, 16, t.y - y + 14); ctx.fillStyle = '#e8b02a'; ctx.fillRect(mx, y - 14, 3, t.y - y + 14); ctx.fillRect(mx + 13, y - 14, 3, t.y - y + 14); ctx.strokeStyle = '#e8b02a'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let q = y; q < t.y - 8; q += 14) { ctx.moveTo(mx + 2, q); ctx.lineTo(mx + 14, q + 14); ctx.moveTo(mx + 14, q); ctx.lineTo(mx + 2, q + 14); } ctx.stroke();
+    ctx.fillStyle = '#5a3f0c'; ctx.fillRect(x0 - 6, y - 11, x1 - x0 + 12, 12); ctx.fillStyle = '#ffcf4a'; ctx.fillRect(x0 - 6, y - 11, x1 - x0 + 12, 2); ctx.fillRect(x0 - 6, y - 1, x1 - x0 + 12, 2); ctx.beginPath(); for (let q = x0; q < x1; q += 12) { ctx.moveTo(q, y); ctx.lineTo(q + 6, y - 10); ctx.lineTo(q + 12, y); } ctx.strokeStyle = '#e8b02a'; ctx.stroke();
+    const R = pzB(mx - 6, y - 40); R('#1b1220', -1, -1, 30, 28); R('#f6c445', 0, 0, 28, 26); R('#ffe7a0', 0, 0, 28, 2); R('#9fd8ff', 11, 5, 14, 11); R('#dff4ff', 12, 6, 5, 9); R('#8a5410', 0, 21, 28, 5); R(beep && frame % 16 < 8 ? '#ff5a3a' : '#7a2a1a', 9, -6, 9, 5);   /* the cab */
+    for (const s of o.stops.map((d) => Math.round(t4X(t, d) - ox))) { ctx.fillStyle = '#1b1220'; ctx.fillRect(s - 4, y - 5, 8, 8); ctx.fillStyle = Math.abs(s + ox - t.cx) < 3 ? '#7be37b' : '#e8364b'; ctx.fillRect(s - 3, y - 4, 6, 6); }
+    if (o.load === 'gravel') { const h = Math.round(t4X(t, o.stops[0]) - ox), H2 = pzB(h, y - 34); H2('#1b1220', -22, -1, 44, 22); H2('#8a8f9a', -21, 0, 42, 13); H2('#c9ced6', -21, 0, 42, 2); H2('#6a7280', -13, 13, 26, 8); H2('#9a9484', -18, -5, 36, 6); H2('#c9c2ae', -10, -8, 18, 4); }
+    for (const k in t.heap) this.pile(t, Math.round(t.o.stops[k]), t.heap[k], ox);
+    for (const b of t.knobs) {
+      const go = b.id === 'go', by = t4Block(b, ox, go ? '#3f8fd8' : '#e8923a', go ? '#a9dcff' : '#ffd09a', go ? '#173f6a' : '#7a3f10'), x = Math.round(b.x - ox) + 16, a = (b.flip ? 1 : -1) * 0.5;
+      ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, by + 1); ctx.lineTo(x + Math.sin(a) * 17, by - Math.cos(a) * 17); ctx.stroke(); ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 3; ctx.stroke(); ctx.lineCap = 'butt'; ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(x + Math.sin(a) * 18, by - Math.cos(a) * 18, 6, 0, 6.284); ctx.fill(); ctx.fillStyle = go ? '#4fb6ff' : '#ff8a3a'; ctx.beginPath(); ctx.arc(x + Math.sin(a) * 18, by - Math.cos(a) * 18, 4.5, 0, 6.284); ctx.fill();
+      if (go) pzArrow(x, by + 7, o.load === 'gravel' ? (t.at === 2 ? 'left' : 'right') : t.at + t.dir < 0 || t.at + t.dir >= o.stops.length ? (t.dir > 0 ? 'left' : 'right') : t.dir > 0 ? 'right' : 'left', '#ffffff');
+      else pzArrow(x, by + 7, o.ride ? (t.rest === t.low ? 'up' : 'down') : o.load === 'gravel' || t.on ? 'down' : 'up', '#ffffff');
+    }
+    this.rig(t, ox, y);
+    if (o.ride && beep) t.q.forEach((c, k) => pzArrow(Math.round(t.cx - ox) + (k - (t.q.length - 1) / 2) * 18, t.hy - 26 + Math.sin(frame / 5), c === 'go' ? (t.at ? 'left' : 'right') : t.rest === t.low ? 'up' : 'down', frame % 18 < 10 ? '#7be37b' : '#ffffff'));   /* what it has been told */
+  },
+  pile(t, dx, n, ox) {   /* gravel, one stone colour per square */
+    for (let d = -6; d <= 6; d++) { const h = this.heapH(n, d), x = Math.round(t4X(t, dx + d) - ox); if (!h || x < -16 || x > W) continue; for (let q = 1; q <= h; q++) { const y = t.y - q * T; ctx.fillStyle = '#7d7768'; ctx.fillRect(x, y, 16, 16); for (let k = 0; k < 5; k++) { ctx.fillStyle = k % 2 ? '#a8a290' : '#5f5a4e'; ctx.fillRect(x + (k * 7 + d * 5 + q * 3 + 60) % 13, y + (k * 5 + q * 7 + d + 60) % 13, 4, 3); } if (q === h) { ctx.fillStyle = '#d8d2be'; ctx.fillRect(x, y, 16, 2); ctx.fillStyle = '#c9c2ae'; ctx.fillRect(x, y + 2, 16, 1); } } }
+  },
+  rig(t, ox, y) {   /* the trolley, the cables, the hook and what hangs on it */
+    const x = Math.round(t.cx - ox), hy = Math.round(t.hy), Q = pzB(x, y), g = t.o.load === 'gravel', dn = g ? hy : hy - 12; Q('#1b1220', -15, 0, 30, 9); Q('#5a6470', -14, 1, 28, 7); Q('#9aa4b0', -14, 1, 28, 2); for (const d of [-10, 6]) { Q('#1b1220', d - 1, -4, 7, 7); Q('#c9ced6', d, -3, 5, 5); }
+    ctx.fillStyle = '#c9ced6'; ctx.fillRect(x - 5, y + 9, 1, dn - y - 9); ctx.fillRect(x + 4, y + 9, 1, dn - y - 9);
+    const K = pzB(x, dn); if (!g) { K('#1b1220', -7, -1, 14, 8); K('#ffcf4a', -6, 0, 12, 6); K('#c9ced6', -1, 6, 3, 5); if (t.on) { ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, dn + 8); ctx.lineTo(x - t.lw * 0.32, hy + 1); ctx.moveTo(x, dn + 8); ctx.lineTo(x + t.lw * 0.32, hy + 1); ctx.stroke(); } }
+    else { const op = t.ph === 'dump' ? 5 : 0; for (const d of [-1, 1]) { ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.moveTo(x + d * op, dn); ctx.lineTo(x + d * (17 + op), dn); ctx.lineTo(x + d * (15 + op), dn + 20); ctx.lineTo(x + d * op, dn + 28 - op); ctx.fill(); ctx.fillStyle = d < 0 ? '#e8923a' : '#c9741f'; ctx.beginPath(); ctx.moveTo(x + d * (1 + op), dn + 2); ctx.lineTo(x + d * (15 + op), dn + 2); ctx.lineTo(x + d * (13 + op), dn + 18); ctx.lineTo(x + d * (1 + op), dn + 25 - op); ctx.fill(); } if (t.on && t.ph !== 'dump') { K('#9a9484', -13, -4, 26, 5); K('#c9c2ae', -8, -7, 15, 4); } }
+  },
+  pad(m, x, y) {   if (m.off) return; /* the girder: an I-beam with rivets */
+    const w = m.w, R = pzB(x, y); R('#5a2a08', -1, -1, w + 2, 13); R('#e8923a', 0, 0, w, 4); R('#ffc987', 0, 0, w, 1); R('#b8691f', 0, 4, w, 4); R('#e8923a', 0, 8, w, 3); for (let k = 5; k < w - 3; k += 12) { R('#7a3f10', k, 1, 2, 2); R('#7a3f10', k, 5, 6, 2); }
+  }
+};
 /* ===== (the end of the toys of Christmas World 4) ===== */
 function twistsPre() {   /* before Kinan moves: the movers move (and carry him), the gust clock, the magnets */
   const tw = L.tw; tw.t++;

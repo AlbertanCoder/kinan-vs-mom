@@ -288,6 +288,7 @@ function pageInstall() {
       else {
         const all = [bank, ...way.map(rect)].every((r, i, l) => !i || link(l[i - 1], r));
         const w = t4Wish[t.k] ? t4Wish[t.k](t, { at, all, ok: to && link(here, to), to, here, cx, knob, m: M, P }) : 'go';
+        if (w === 'run') return null;
         if (w === 'go' && to) {
           const want = Math.max(to.x0 + 8, Math.min(to.x1 - 8, cx)), away = Math.max(to.x0 - here.x1, here.x0 - to.x1, 0), dy = here.y - to.y; tx = want; still = false;
           const edge = want > cx ? here.x1 - cx : cx - here.x0;   /* px left on this foothold on the way over */
@@ -295,7 +296,7 @@ function pageInstall() {
           else if (!link(here, to)) { tx = want > cx ? here.x1 - 7 : here.x0 + 7; if (P.rideM) tx = (here.x0 + here.x1) / 2 + Math.sign(want - cx) * ((here.x1 - here.x0) / 2 - 8); still = Math.abs(tx - cx) < 4; }
           else if (Math.abs(want - cx) < 4) still = true;
         } else if (w && typeof w === 'object') { if (w.tx != null) { tx = w.tx; still = Math.abs(tx - cx) < 5; } if (w.jump) jump = w.jump; if (w.fire) fire = true; if (w.face) { still = true; if (P.face !== w.face) { tx = cx + w.face * 20; still = false; } } }
-        M.to = to;
+        M.to = w && w.stay ? here : to;
       }
     } else if (M.to) { const q = M.to.pad ? { x0: M.to.pad.x, x1: M.to.pad.x + M.to.pad.w } : M.to; if (m.hold > 0 || P.vy > -9) { tx = Math.max(q.x0 + 7, Math.min(q.x1 - 7, cx)) + (M.err || 0); still = Math.abs(tx - cx) < 3; } if (M.up) { still = true; } }
     if (P.onGround) M.up = !!jump && still;
@@ -314,7 +315,20 @@ function pageInstall() {
       if (t.run < 150) { if (t.run > 0) return { tx: t.knobs[0].x + 16 }; q.knob(); return; }
       return 'go';
     },
-    beat(t, q) { if (q.at >= 0) return q.ok || t.a > 0 ? 'go' : { tx: t.knobs[0].x + 16 }; if (t.a > 0) return { tx: t.knobs[0].x + 16 }; if (q.all) return 'go'; q.knob(); }
+    beat(t, q) { if (q.at >= 0) return q.ok || t.a > 0 ? 'go' : { tx: t.knobs[0].x + 16 }; if (t.a > 0) return { tx: t.knobs[0].x + 16 }; if (q.all) return 'go'; q.knob(); },
+    crane(t, q) {
+      const kn = (id) => t.knobs.findIndex((b) => b.id === id), wait = () => ({ tx: t.knobs[kn(t.at && t.o.load !== 'gravel' && !t.o.ride ? 'hook' : 'go')].x + 16 });
+      if (t.o.load === 'gravel') { if ((t.heap[2] || 0) >= 2) return 'run'; if (t.ph !== 'idle') return wait(); q.knob(kn(t.at === 2 ? 'hook' : 'go')); return; }
+      if (t.o.ride) {
+        if (q.at === 0) return q.ok && q.to.x0 - q.here.x1 < 22 ? 'go' : { tx: (q.here.x0 + q.here.x1) / 2 };
+        const home = t.at === 0 && t.rest === t.low; if (t.ph === 'idle' && home || t.ph === 'beep' && t.q.length < 2 && !t.q.includes('go')) { q.knob(kn(t.q.includes('hook') ? 'go' : 'hook')); return; }
+        return t.at === 0 && t.q.length === 2 ? 'go' : { tx: t.knobs[0].x + 16 };
+      }
+      if (q.at >= 0) return 'go';
+      if (t.ph !== 'idle' && !(t.at === 1 && !t.on)) return wait();
+      if (t.at !== 1) { q.knob(kn('go')); return; } if (t.on) { q.knob(kn('hook')); return; }
+      return 'go';
+    }
   };
   /* ===== (the end of the toys of Christmas World 4) ===== */
   /* one frame's keys */

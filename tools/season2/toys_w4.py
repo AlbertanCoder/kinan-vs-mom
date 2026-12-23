@@ -41,9 +41,24 @@ def beat1(a, visible=None):     # safe: the plates are a little too high; one ti
 def beat2(a):                   # a pit: the dog jumps over it and back, the popcorn goes up and down. Which tick is a bridge?
     x = a.c; a.g(x, x + 6); pit(a, x + 7, x + 18); a.g(x + 19, x + 24)
     a.cand([[x + 9, 10], [x + 11, 7], [x + 14, 7], [x + 16, 8], [x + 20, 9]])
-    toy(a, 'beat', x, 25, knobs=[[1, 4]], calm='PAUSED!', things=[['popcorn', 3.4, [[9.2, 6.4], [9.2, 1.2], [9.2, 4.4]]], ['dog', 3.5, [[3.2, 1], [8, 4.8], [13.6, 2.6], [18.8, 1], [13.6, 2.6], [8, 4.8]]]], bank=[0, 7], way=[['pad', 0], ['pad', 1], ['at', 19, 24, 0]])
+    toy(a, 'beat', x, 25, knobs=[[2, 4]], calm='PAUSED!', things=[['popcorn', 3.4, [[9.2, 6.4], [9.2, 1.2], [9.2, 4.4]]], ['dog', 3.5, [[3.2, 1], [8, 4.8], [13.6, 2.6], [18.8, 1], [13.6, 2.6], [8, 4.8]]]], bank=[0, 7], way=[['pad', 0], ['pad', 1], ['at', 19, 24, 0]])
 def beat3(a, golden=True):      # three things, each with a round of its own: one tick makes a way to the golden one, another a way over the wall
     x = a.c; a.g(x, x + 25); wall(a, x + 20, x + 22, 11)
     sh(a, x + 4, x + 6, top(9.6) if False else 2); a.cand([[x + 4, 1], [x + 10, 10], [x + 20, 0], [x + 22, 0], [x + 24, 8]])
     if golden: gold(a, x + 5, 1)
-    toy(a, 'beat', x, 26, knobs=[[2, 4]], calm='PAUSED!', things=[['plates', 2.5, [[9, 6.8], [9, 2.6]]], ['cake', 2.5, [[12.6, 1.6], [12.6, 8.6], [12.6, 5.4]]], ['balloon', 2.5, [[16.4, 5], [16.4, 8.4], [16.4, 2], [16.4, 5.4]]]], bank=[0, 20], way=[['pad', 0], ['pad', 1], ['pad', 2], ['at', 20, 23, 11]])
+    toy(a, 'beat', x, 26, knobs=[[5, 4]], calm='PAUSED!', things=[['plates', 2.5, [[9, 6.8], [9, 2.6]]], ['cake', 2.5, [[12.6, 1.6], [12.6, 8.6], [12.6, 5.4]]], ['balloon', 2.5, [[16.4, 5], [16.4, 8.4], [16.4, 2], [16.4, 5.4]]]], bank=[0, 20], way=[['pad', 0], ['pad', 1], ['pad', 2], ['at', 20, 23, 11]])
+
+# ---- 21 THE CRANE: knobs [dx, h, 'go' (the trolley, stop by stop) or 'hook' (lower, let go; or fetch it again)]
+def crane1(a, visible=None):    # safe: drive the girder over the pit and put it down. (Lowered here and lifted again with him on it, it is the way up to the heart)
+    x = a.c; a.g(x, x + 14); pit(a, x + 15, x + 22); a.g(x + 23, x + 27)
+    a.cand([[x + 7, 10], [x + 9, 10], [x + 16, 9], [x + 18, 9], [x + 20, 9], [x + 22, 9]]); seen(a, x + 8, top(9), visible)
+    toy(a, 'crane', x, 28, knobs=[[1, 4, 'go'], [4, 4, 'hook']], calm='HARD HAT AREA!', load='girder', lw=9, stops=[10.5, 19], bank=[0, 15], way=[['pad', 0], ['at', 23, 27, 0]])
+def crane2(a):                  # tell it UP and OVER, and hop on while it beeps: the other side is six rows high
+    x = a.c; a.g(x, x + 6); pit(a, x + 7, x + 17); a.g(x + 18, x + 27); wall(a, x + 18, x + 21, 6)
+    a.cand([[x + 8, 9], [x + 10, 7], [x + 11, 4], [x + 13, 4], [x + 15, 4], [x + 19, 5], [x + 21, 5], [x + 24, 8]])
+    toy(a, 'crane', x, 28, knobs=[[1, 4, 'hook'], [4, 4, 'go']], calm='HARD HAT AREA!', load='girder', ride=1, rest=.4, high=5.4, lw=5, stops=[9.6, 15.4], bank=[0, 7], way=[['pad', 0], ['at', 18, 22, 6]])
+def crane3(a, golden=True):     # gravel: two loads against the wall are a ramp; one load in the other place is a step to the golden one
+    x = a.c; a.g(x, x + 26); wall(a, x + 19, x + 21, 9)
+    sh(a, x + 6, x + 8, top(6)); a.cand([[x + 6, 5], [x + 8, 5], [x + 19, 2], [x + 21, 2], [x + 24, 8], [x + 14, 8]])
+    if golden: gold(a, x + 7, 5)
+    toy(a, 'crane', x, 27, knobs=[[1, 4, 'go'], [4, 4, 'hook']], calm='HARD HAT AREA!', load='gravel', rest=8, stops=[7.5, 11, 17], bank=[0, 19], way=[['at', 19, 22, 9]])
