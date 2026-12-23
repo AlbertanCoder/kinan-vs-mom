@@ -1027,12 +1027,11 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .menu .jworld b{padding-top:4px;font:700 15px/1.15 var(--read);color:var(--gold)}.menu .jworld span{font:700 13.5px/1.15 var(--read);letter-spacing:.02em}.menu .jworld small{font:700 12.5px/1.2 var(--read);color:#cfd2ee}
 .menu .jgrid .mitem.beat small{color:var(--mint)}.menu .jgrid .mitem.open small{color:var(--gold)}
 .menu .jgrid .mitem.here{border-image-source:var(--pxl)}
-.jbanner{display:none;border:3px solid var(--ink)}
 .jlevels{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1 1 auto;max-height:340px;margin:auto 0}
 .menu .jlevel{min-height:0;padding:5px 8px 8px;gap:1px}
 .menu .jlevel b{font-size:19px;line-height:1.05}.menu .jlevel span{font:700 13.5px/1.15 var(--read)}.menu .jlevel small{font:700 12.5px/1.15 var(--read)}
 .menu .jlevel.k-fort{--c:#7a4e2c}.menu .jlevel.k-boss{--c:#8c2338}.menu .jlevel.k-secret{--c:#5a3a9a}
-@media (min-width:641px) and (min-height:700px){.jbanner{display:grid;flex:1 1 90px;max-height:120px}}
+
 /* ---- Move my save ---- */
 .menu .btnrow{margin:0;gap:10px}.menu .btnrow .btn{min-height:48px}
 .movetip{margin:0}.movecode{border:3px solid var(--ink);border-radius:0;background:var(--sign)}.moveqr{border-radius:0}
@@ -10284,7 +10283,7 @@ function jumpDraw() {
       }).join('') + '</div>';
   } else {
     $('#jumpTitle').textContent = (jumpXmas() ? 'Christmas ' : 'World ') + pick.w.n + ' · ' + jumpWorldName(pick.w);
-    box.innerHTML = '<i class="jview jbanner" aria-hidden="true">' + worldPic(pick.w.n, jumpXmas()) + '</i><div class="mgrid jgrid jlevels">' + pick.stops.map((o) => {
+    box.innerHTML = '<div class="mgrid jgrid jlevels">' + pick.stops.map((o) => {
       const beat = o.s.state === 'beaten', isHere = here.w === pick.w.n && here.at === o.i;
       return '<button class="mitem jlevel k-' + o.k + ' ' + (beat ? 'beat' : 'open') + (isHere ? ' here' : '') + '" type="button" data-w="' + pick.w.n + '" data-at="' + o.i + '">' +
         '<b>' + escAttr(jumpCode(o)) + '</b><span>' + escAttr(jumpName(o)) + '</span><small>' + (beat ? '✓ beaten' : '★ next up') + (isHere ? ' · 📍 here' : '') + '</small></button>';
