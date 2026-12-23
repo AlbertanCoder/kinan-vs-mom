@@ -362,7 +362,7 @@ a.boss = {'kind': 'chase', 'look': 'snow', 'startCol': 8, 'col1': a.c - 12, 'spd
           'say': ['SHAD', 'BLIZZARD! Run, bud, RUN! Do not look back!'], 'done': ['MOM', 'It stopped! Bud, you were SO fast. Now zip up that coat.']}
 a = L.act('THE GRUMPY SNOWMAN')
 a.say(2, 'CHENOA', 'The trail stops here, little bro. Big. Round. No feet. ...Oh. OH.')
-a.run(16, foes=0); cast(a, 11, 'chenoa', bark='BIG. ROUND. NO FEET.'); arena(a, 'snowman')
+a.run(16, foes=0); cast(a, 11, 'chenoa', bark='BIG. ROUND. NO FEET.'); boss_room(a, 'xmas-snowman')
 x = a.c; a.run(44, foes=0)
 cast(a, x + 6, 'snowman', bark='I AM SORRY ABOUT THAT.'); cast(a, x + 10, 'presents'); cast(a, x + 14, 'presents'); cast(a, x + 18, 'mom', bark='MERRY CHRISTMAS, DEAR.'); cast(a, x + 21, 'annie'); cast(a, x + 24, 'shad')
 a.say(x + 3, 'MOM', 'Nobody goes without a present. Not near THIS family. Here you go, dear. I made it myself.')

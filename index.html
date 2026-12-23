@@ -30346,6 +30346,7 @@ function wmapDrawVancouver() {
 }
 /* ===== FIGHTS 2 =====
    Three fights that used to be "dodge, then stomp", each with its own way to win now (2026-12-23; hooks: see THE THREE FINALES):
+     'dress'    xmas-5, 'seesaw' xmas-2: below.
      'site'     xmas-21, the Night Shift Foreman: THREE STAMPS. Things go wrong on his building site and Kinan puts them right with
                 the right tool. The tools hang on hooks: JUMP to grab one, walk to what is broken and he fixes it. Nobody is stomped.
                   1  the sign hangs loose: the hammer
@@ -30694,6 +30695,193 @@ ARENA_KINDS['xmas-magpies'] = Object.assign({}, ARENA_KINDS['xmas-magpies'], {
     { walk: 0.6, windup: 58, rest: 104, tired: 100, pattern: ['swoop'], n: 2, speed: 1.1, quiet: 170 }
   ]
 });
+/* ---------- 'dress', xmas-5, THE GRUMPY SNOWMAN: he took the presents because nobody ever gives him anything. Then the wind takes his nose,
+   his scarf and his hat. They fly past with other things in between: JUMP to catch one, bring it to him.
+     1  his nose      2  his scarf (the wind has gusts now)      3  his hat, and a hat goes ON TOP: jump
+   The wrong thing goes on him too. He looks silly, everybody laughs, he sneezes it off: it costs nothing. His snowballs do. ---------- */
+Object.assign(ARENA_LINES, {
+  t_x_sm_01: ['THE GRUMPY SNOWMAN', "HMPH! Nobody EVER gives ME a present. So I took them ALL!", 4.4, true],
+  t_x_sm_02: ['THE GRUMPY SNOWMAN', "HEY! My hat! My scarf! By DOSE! The wind took by DOSE!", 4.6, true],
+  t_x_sm_k1: ['KINAN', "Hold on! I will catch it for you!", 2.2, true],
+  t_x_sm_r: ['THE GRUMPY SNOWMAN', "Give be back by STUFF!", 2.4, true],
+  t_x_sm_p2: ['THE GRUMPY SNOWMAN', "My NOSE! I can smell again! ...Sniff. Are those your SOCKS?", 4.6, true],
+  t_x_sm_p3: ['THE GRUMPY SNOWMAN', "My scarf! You brought it BACK? For ME? ...I mean, HMPH!", 4.6, true],
+  t_x_sm_w1: ['THE GRUMPY SNOWMAN', "That is NOT by dose! Stop LAUGHING!", 3, true],
+  t_x_sm_w2: ['THE GRUMPY SNOWMAN', "This is TOILET PAPER! Is it at least NEW?!", 3.2, true],
+  t_x_sm_w3: ['THE GRUMPY SNOWMAN', "Whose UNDERPANTS are these?!", 2.4, true],
+  t_x_sm_d1: ['THE GRUMPY SNOWMAN', "My HAT! You gave me THREE things, kid. Nobody ever gave me ONE.", 5, true],
+  t_x_sm_d2: ['THE GRUMPY SNOWMAN', "I did not even open them. I just wanted to know what it feels like... to have one. I am sorry.", 6.4, true],
+  t_x_sm_k2: ['KINAN', "You could have just ASKED, you know.", 2.4, true],
+  t_x_sm_dd: ['DAD', "SNOW hard feelings, big guy! SNOW... hee... HAHAHA!", 4, true, 'wheeze']
+});
+const DS_SLOT = ['nose', 'scarf', 'hat'], DS_RIGHT = ['carrot', 'scarf', 'hat'], DS_WRONG = [['banana', 'ball', 'corn'], ['paper', 'lights', 'gscarf'], ['undies', 'pan', 'bhat']], DS_LOOP = 470, DS_S = 1.35;
+const DS_SAY = { banana: 'A BANANA NOSE!', ball: 'A CLOWN NOSE!', corn: 'CORN? THAT IS CORNY!', paper: 'TOILET PAPER!', lights: 'HE BLINKS!', gscarf: 'WRONG COLOUR!', undies: 'UNDERPANTS!', pan: 'BONG! A POT!', bhat: 'WRONG RIBBON!' };
+/* one thing, its middle at (x, y); o: { rot, s, dark } */
+function dsThing(k, x, y, o) {
+  o = o || {}; ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (o.rot) ctx.rotate(o.rot); if (o.s) ctx.scale(o.s, o.s);
+  const O = '#1b1220', R = (c, a, b, w, h) => { ctx.fillStyle = o.dark || c; ctx.fillRect(a, b, w, h); }, C = (c, a, b, r) => { ctx.fillStyle = o.dark || c; ctx.beginPath(); ctx.arc(a, b, r, 0, 6.284); ctx.fill(); };
+  if (k === 'carrot') { R(O, -7, -4, 11, 8); R(O, 3, -3, 4, 6); R(O, 6, -2, 3, 4); R('#c9581a', -6, -3, 9, 6); R('#ff8a3d', -6, -3, 9, 4); R('#ff8a3d', 3, -2, 3, 4); R('#ff8a3d', 6, -1, 2, 2); R('#c9581a', -3, -3, 1, 3); R('#c9581a', 1, -1, 1, 3); R(O, -11, -5, 5, 9); R('#44c55a', -10, -4, 3, 2); R('#2f9a44', -10, -1, 4, 2); R('#44c55a', -10, 2, 3, 1); }
+  else if (k === 'banana') { for (const [c, d] of [[O, 1], ['#f6d23c', 0]]) { R(c, -8 - d, -5 - d, 5 + d * 2, 5 + d * 2); R(c, -6 - d, -1 - d, 6 + d * 2, 5 + d * 2); R(c, -2 - d, 1 - d, 7 + d * 2, 4 + d * 2); R(c, 4 - d, -1 - d, 4 + d * 2, 5 + d * 2); } R('#fff0a0', -5, 0, 4, 1); R('#fff0a0', -1, 2, 5, 1); R('#7a5236', -8, -6, 3, 2); R('#7a5236', 7, -2, 2, 2); }
+  else if (k === 'ball') { C(O, 0, 0, 7); C('#e8364b', 0, 0, 6); C('#ff8a96', -2, -2, 2); }
+  else if (k === 'corn') { R(O, -8, -4, 15, 9); R('#f6d23c', -7, -3, 13, 7); for (let a = -6; a < 6; a += 3) { R('#fff0a0', a, -3, 1, 7); R('#d8a820', a + 1, -1, 1, 1); R('#d8a820', a + 1, 2, 1, 1); } R(O, -12, -5, 6, 11); R('#44c55a', -11, -4, 4, 9); R('#7be38a', -10, -3, 1, 7); }
+  else if (k === 'scarf' || k === 'gscarf') { const a = k === 'scarf' ? '#d8342c' : '#2f9a5a', w = frame; for (let q = 0; q < 6; q++) { const u = Math.round(Math.sin(w / 6 + q) * 2); R(O, -13 + q * 4, -5 + u, 6, 9); } for (let q = 0; q < 6; q++) { const u = Math.round(Math.sin(w / 6 + q) * 2); R(q % 2 ? '#ffffff' : a, -12 + q * 4, -4 + u, 4, 7); } const u = Math.round(Math.sin(w / 6 + 5) * 2); R(a, 12, -3 + u, 3, 1); R(a, 12, -1 + u, 3, 1); R(a, 12, 1 + u, 3, 1); }
+  else if (k === 'paper') { C(O, -5, 0, 7); C('#ffffff', -5, 0, 6); C('#c9a27a', -5, 0, 2.5); C(O, -5, 0, 1.2); for (let q = 0; q < 4; q++) { const u = Math.round(Math.sin(frame / 6 + q) * 2); R(O, 0 + q * 4, -7 + u, 5, 8); R(q % 2 ? '#e4ecf6' : '#ffffff', 0 + q * 4, -6 + u, 5, 6); } }
+  else if (k === 'lights') { for (let q = 0; q < 6; q++) { const u = Math.round(Math.sin(frame / 7 + q) * 2); R(O, -13 + q * 5, -2 + u, 6, 2); } for (let q = 0; q < 5; q++) { const u = Math.round(Math.sin(frame / 7 + q) * 2), on = Math.floor(frame / 12 + q) % 2; R(O, -12 + q * 5, u, 5, 6); R(['#ff4a5a', '#ffd34a', '#4ad07a', '#5ab8ff', '#ff7ad0'][q], -11 + q * 5, 1 + u, 3, 4); if (on) R('#ffffff', -11 + q * 5, 1 + u, 1, 2); } }
+  else if (k === 'hat' || k === 'bhat') { R(O, -12, 3, 24, 4); R('#2a2440', -11, 4, 22, 2); R(O, -8, -9, 16, 13); R('#3a3258', -7, -8, 14, 12); R('#54497a', -6, -8, 2, 12); R(k === 'hat' ? '#e8364b' : '#4a94f0', -7, 0, 14, 3); if (k === 'hat') { R('#44c55a', 3, -4, 5, 3); R('#2f9a44', 5, -6, 3, 2); R('#ff5a6a', 5, -3, 2, 2); } }
+  else if (k === 'undies') { R(O, -11, -8, 22, 10); R(O, -11, 1, 9, 6); R(O, 2, 1, 9, 6); R('#ffffff', -10, -7, 20, 8); R('#ffffff', -10, 1, 7, 5); R('#ffffff', 3, 1, 7, 5); R('#ff8ab0', -10, -7, 20, 2); for (const [a, b] of [[-7, -3], [0, -2], [6, -3], [-7, 2], [6, 2]]) { R('#e8364b', a - 1, b, 1, 1); R('#e8364b', a + 1, b, 1, 1); R('#e8364b', a - 1, b + 1, 3, 1); R('#e8364b', a, b + 2, 1, 1); } }
+  else if (k === 'pan') { R(O, -10, -7, 20, 13); R('#8a98b4', -9, -6, 18, 11); R('#c9d4e8', -8, -6, 3, 11); R('#5a6884', 5, -6, 3, 11); R(O, -11, 4, 22, 3); R('#c9d4e8', -10, 5, 20, 1); R(O, 9, -3, 9, 4); R('#3a3248', 10, -2, 7, 2); R(O, -3, -10, 6, 4); R('#e8364b', -2, -9, 4, 2); }
+  ctx.restore();
+}
+/* the snowman, his foot at (x, y). o: { on: [nose, scarf, hat], mood 0..3 (3: happy), silly, arm (0..1: a snowball held high), sneeze, talk } */
+function dsMan(x, y, o) {
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(DS_S * (o.sq || 1), DS_S / (o.sq || 1)); const O = '#1b1220', R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(a, b, w, h); }, C = (c, a, b, r) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(a, b, r, 0, 6.284); ctx.fill(); }, L1 = (a, b, c, d) => { for (const [col, w] of [[O, 4], ['#8a5a34', 2]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); } ctx.lineWidth = 1; };
+  const jig = o.mood >= 3 ? Math.sin(frame / 7) * 4 : 0, up = o.arm || 0;
+  L1(9, -28, 20, -34 - jig); L1(18, -33 - jig, 21, -39 - jig);
+  C(O, 0, -11, 14); C('#f4f8fc', 0, -11, 13); C('#c9d8ea', 3, -8, 9); C('#f4f8fc', -1, -13, 10.5); C(O, 0, -27, 11); C('#f4f8fc', 0, -27, 10); C('#dbe7f3', 3, -25, 6); C('#f4f8fc', -1, -28, 7.5);
+  for (const b of [-31, -25, -14, -8]) R('#2a2440', -1, b, 3, 3);
+  const ax = -20, ay = -32 - jig - up * 14; L1(-9, -28, ax, ay); L1(ax + 2, ay, ax - 1, ay - 5); if (up > 0) { C(O, ax - 2, ay - 9, 6); C('#ffffff', ax - 2, ay - 9, 5); C('#c9dcf0', ax - 1, ay - 7, 2); }
+  /* the head: from the old picture of him, with holes where the wind has been */
+  ctx.translate(-11 + (o.sneeze ? Math.round(Math.sin(frame * 1.7)) : 0), -54 + (o.sneeze ? 1 : 0));
+  R(O, -2, -1, 26, 20); R('#f4f8fc', -1, 0, 24, 18); R('#c9d8ea', -1, 13, 24, 5); R('#ffffff', 2, 1, 9, 3);
+  if (o.sneeze || o.mood >= 3 && frame % 160 < 10) { R(O, 4, 7, 5, 1); R(O, 13, 7, 5, 1); } else { R(O, 5, 6, 3, 3); R(O, 14, 6, 3, 3); R('#ffffff', 5, 6, 1, 1); R('#ffffff', 14, 6, 1, 1); }
+  if (o.mood < 1) { R(O, 4, 3, 3, 1); R(O, 6, 4, 3, 1); R(O, 15, 3, 3, 1); R(O, 13, 4, 3, 1); } else if (o.mood < 2) { R(O, 4, 4, 5, 1); R(O, 13, 4, 5, 1); } else if (o.mood < 3) { R(O, 6, 3, 3, 1); R(O, 4, 4, 2, 1); R(O, 13, 3, 3, 1); R(O, 16, 4, 2, 1); }
+  if (o.mood >= 3) { for (let k = 0; k < 5; k++) R(O, 5 + k * 3, 13 + (k === 0 || k === 4 ? 0 : 1), 2, 1); R('#ffb8c8', 1, 10, 3, 2); R('#ffb8c8', 18, 10, 3, 2); }
+  else if (o.talk || o.sneeze) R(O, 9, 13, 5, 3); else for (let k = 0; k < 5; k++) R(O, 5 + k * 3, (o.mood < 2 ? 15 : 14) + (k === 0 || k === 4 ? (o.mood < 2 ? 1 : 0) : 0), 2, 1);
+  const s = o.silly;
+  if (o.on[1]) { R('#d8342c', -2, 17, 26, 3); R('#ffffff', 3, 17, 3, 3); R('#ffffff', 13, 17, 3, 3); R(O, 17, 19, 6, 12); R('#d8342c', 18, 20, 4, 10); R('#ffffff', 18, 23, 4, 3); }
+  else if (s === 'paper') { R(O, -4, 15, 30, 6); R('#ffffff', -3, 16, 28, 4); R('#c9d8ea', -3, 19, 28, 1); R(O, 1, 19, 8, 24); R('#ffffff', 2, 20, 6, 22); for (let k = 0; k < 4; k++) R('#c9d8ea', 2, 24 + k * 5, 6, 1); }
+  else if (s === 'gscarf') { R(O, -3, 16, 28, 5); R('#2f9a5a', -2, 17, 26, 3); R('#ffffff', 3, 17, 3, 3); R('#ffffff', 13, 17, 3, 3); R(O, 17, 19, 6, 12); R('#2f9a5a', 18, 20, 4, 10); }
+  else if (s === 'lights') { R(O, -3, 17, 28, 2); for (let k = 0; k < 6; k++) { const on = Math.floor(frame / 8 + k) % 2; R(O, -3 + k * 5, 18, 4, 5); R(on ? ['#ff4a5a', '#ffd34a', '#4ad07a', '#5ab8ff', '#ff7ad0', '#ffd34a'][k] : '#5a5468', -2 + k * 5, 19, 2, 3); } }
+  if (o.on[0]) { R('#c9581a', 10, 9, 9, 3); R('#ff8a3d', 10, 9, 8, 2); } else if (s && DS_WRONG[0].indexOf(s) >= 0) dsThing(s, 13, s === 'banana' ? 10.5 : 11, { s: s === 'banana' ? 0.75 : 0.85 }); else { R('#8fa4c0', 10, 9, 3, 3); R('#5a6c8a', 10, 9, 3, 1); }
+  if (o.on[2]) { R(O, -2, -3, 26, 3); R('#2a2440', 4, -13, 14, 10); R('#443a68', 5, -13, 2, 10); R('#d8342c', 4, -5, 14, 2); R('#44c55a', 13, -8, 4, 3); R('#e8364b', 14, -9, 2, 2); }
+  else if (s && DS_WRONG[2].indexOf(s) >= 0) dsThing(s, 11, s === 'undies' ? -5 : -6, { s: 1.15 }); else { R(O, 8, -4, 6, 4); R('#ffffff', 9, -3, 4, 4); }
+  ctx.restore();
+}
+XF.dress = {
+  fresh(A) { return { phase: 0, n: 0, rt: 0, act: 0, idle: 0, have: null, got: 0, items: [], loose: [], silly: null, on: [0, 0, 0], gust: 0, next: 0, push: 0, wrong: 0, gave: 0, ask: 0, end: 0, blown: false, inv0: 0 }; },
+  done: (A) => (A.state === 'friend' || A.state === 'open' ? 3 : 3 - A.boss.hp),
+  say(A, id) { const key = 'ds' + id; if (!id || A.said[key]) return; A.said[key] = 1; arenaSay(A, id); },
+  /* the things of this round, one behind the other in the wind */
+  fill(A, X) {
+    const r = X.phase - 1, w = DS_WRONG[r], T0 = tough(), list = T0.soft || A.helped ? [DS_RIGHT[r], w[0], DS_RIGHT[r], w[1]] : T0.more ? [w[0], w[2], DS_RIGHT[r], w[1], w[2]] : [w[0], DS_RIGHT[r], w[1], r ? w[0] : DS_RIGHT[r]];
+    X.items = list.map((k, i) => ({ k: k, u: 40 - i * DS_LOOP / list.length, gone: false, s: i }));
+  },
+  x: (A, q) => xfLo(A) + 400 - q.u,
+  up(X, q) { const x = 400 - q.u, over = Math.max(0, x - 214) * 0.62; return 45 + Math.min(56, over) + Math.sin(X.n / 24 + q.s * 1.9) * (X.phase > 1 ? 9 : 5); },   /* over his head, then down to where a jump reaches */
+  tick(A, b, ph, X) {
+    const lo = xfLo(A), hi = xfHi(A), f = A.floorY, pc = xfPc(), soft = A.helped || tough().soft, more = tough().more, slow = soft ? 1.3 : more ? 0.86 : 1;
+    xfClock(b); X.n++; X.idle++; if (X.ask > 0) X.ask--; if (X.got > 0) X.got--; b.vx = 0; b.x = lo + 292 - b.w / 2; b.face = -1; const bc = b.x + b.w / 2;
+    if (!X.blown && X.n > 100) this.blow(A, X, bc);
+    if (X.phase !== b.phase && b.state !== 'hurt' && X.blown) { X.phase = b.phase; X.rt = 0; X.act = 0; X.idle = 0; X.have = null; X.next = 110; this.fill(A, X); }
+    if (b.state !== 'hurt') X.rt++;
+    /* gusts, from round two: WHOOOSH, then everything goes faster and he is pushed back a little */
+    if (b.phase > 1 && b.state !== 'hurt' && !X.silly) { if (X.gust > 0) X.gust--; else if (--X.next <= 0) { X.gust = 130; X.next = Math.round(300 * slow); pop(lo + 192, f - 104, 'WHOOOOSH!', 60, '#bfe6ff'); AudioSys.noise(1.4, { filter: 'highpass', freq: 900, vol: 0.07 }); arenaLog(A, 'gust'); } } else X.gust = 0;
+    const blowing = X.gust > 0 && X.gust < 100; if (blowing && !P.dead && !(A.calm > 0)) X.push = lerp(X.push, soft ? 0.35 : more ? 0.8 : 0.6, 0.1); else X.push = lerp(X.push, 0, 0.15);
+    if (X.push > 0.05 && P.x > lo + 6) P.x -= X.push;
+    /* the things in the wind */
+    const sp = (0.85 + 0.12 * b.phase) / (soft ? 1.15 : 1) * (blowing ? 1.7 : 1);
+    for (const q of X.items) {
+      q.u += sp; if (q.u >= DS_LOOP - 40) { q.u -= DS_LOOP; q.gone = false; }
+      if (q.gone || q.u < 0 || P.dead || X.silly || b.state === 'hurt' || X.have === DS_RIGHT[b.phase - 1] && X.have) continue;
+      const x = this.x(A, q), y = f - this.up(X, q); if (X.got <= 0 && !P.onGround && overlap(P, { x: x - 11, y: y - 9, w: 22, h: 19 })) this.take(A, X, q, x, y);
+    }
+    for (const q of X.loose) { q.t++; q.x += q.vx; q.y += q.vy; q.vy += 0.03; q.rot += q.r; } X.loose = X.loose.filter((q) => q.x > lo - 40 && q.t < 200);
+    /* a snowball knocks it out of his hands: the wind has it again */
+    if (X.have && (P.dead || !soft && P.inv > X.inv0 + 20)) { this.fling(X, X.have, pc, P.y - 14, 0.5); const q = X.items.find((r) => r.k === X.have); if (q) { q.gone = false; q.u = Math.min(q.u, 20); } X.have = null; pop(pc, P.y - 24, 'WHOOPS! THE WIND TOOK IT!', 60, '#ff8a8a'); arenaLog(A, 'drop'); }
+    X.inv0 = P.inv;
+    /* to him: nose and scarf from the ground, the hat on top */
+    if (X.have && X.got <= 0 && !P.dead && !X.silly && b.state !== 'hurt' && Math.abs(pc - bc) < 25) {
+      const high = f - (P.y + P.h);
+      if (b.phase < 3 || high > 24) { this.give(A, b, X, bc); if (b.state === 'hurt' || A.state !== 'fight') return; }
+      else if (X.ask <= 0) { X.ask = 90; pop(bc, f - 100, 'A HAT GOES ON TOP! JUMP!', 70, '#ffe08a'); }
+    }
+    if (X.silly) { this.laugh(A, b, X, bc, ph, slow); return; }
+    switch (b.state) {
+      case 'intro': if (b.t <= 0 && X.n > 120) { b.state = 'pace'; b.t = 30; } break;
+      case 'windup': if (b.t <= 0) { X.arm = 0; arenaAttack(b, ph, A); } break;
+      case 'recover': case 'hurt': if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * slow); } break;
+      default: b.state = 'pace'; if (b.t <= 0 && X.rt > ph.quiet && !(X.gust > 90)) { b.cur = ph.pattern[X.act++ % ph.pattern.length]; b.attackN++; b.state = 'windup'; b.t = arenaWind(A, ph); arenaMarks(b, ph, A, b.t); arenaLog(A, 'windup', { atk: b.cur, wind: b.t, feint: false }); }
+    }
+  },
+  fling(X, k, x, y, v) { X.loose.push({ k: k, x: x, y: y, vx: -2.4 - (v || 0), vy: -1.6, rot: 0, r: -0.14, t: 0 }); },
+  blow(A, X, bc) {
+    X.blown = true; const d = this.done(A), f = A.floorY; for (let k = d; k < 3; k++) this.fling(X, DS_RIGHT[k], bc, f - [58, 46, 82][k], [1.2, 0.5, 0][k]);
+    pop(bc - 30, f - 108, 'WHOOOOSH!', 70, '#bfe6ff'); AudioSys.noise(1.4, { filter: 'highpass', freq: 900, vol: 0.08 }); shakeIt(2);
+  },
+  take(A, X, q, x, y) {
+    if (X.have) this.fling(X, X.have, xfPc(), P.y - 14, 0); q.gone = true; X.have = q.k; X.got = 22; X.idle = 0; SFX.gift(); sparks(x, y, 10, ['#ffffff', '#f6c445']); pop(xfPc(), P.y - 26, 'GOT IT!', 40, '#fff3b0'); arenaLog(A, 'catch', { k: q.k });
+  },
+  give(A, b, X, bc) {
+    const r = b.phase - 1, k = X.have, f = A.floorY; X.have = null; X.gave++; X.idle = 0; A.shots = []; A.marks = [];
+    if (k === DS_RIGHT[r]) { X.on[r] = 1; X.gust = 0; X.push = 0; SFX.power(); sparks(bc, f - [58, 44, 80][r], 16, ['#ffffff', '#f6c445', '#ff8ab0']); if (r === 2) { P.vy = -4.6; P.cuttable = false; } arenaLog(A, 'give', { k: k }); arenaHit(b, A, { x: bc, xf: true, word: ['SNIFF! IT WORKS!', 'SO COZY!', 'PERFECT!'][r] }); return; }
+    X.wrong++; X.silly = { k: k, t: 0 }; X.gust = 0; SFX.boing ? SFX.boing() : SFX.spring(); pop(bc, f - 100, DS_SAY[k], 80, '#ffe08a'); arenaLog(A, 'wrong', { k: k }); this.say(A, { nose: A.K.lines.first.nose, paper: A.K.lines.first.paper, undies: A.K.lines.first.undies }[r ? k : 'nose']);
+  },
+  /* the wrong thing: a good look at him, everybody laughs, ACHOO, and the wind has it again */
+  laugh(A, b, X, bc, ph, slow) {
+    const s = X.silly, f = A.floorY; s.t++; b.state = 'pace'; b.t = Math.round(ph.rest * slow);
+    if ((s.t === 24 || s.t === 52 || s.t === 80) && !P.dead) { pop(Math.min(xfPc() - (s.t === 52 ? 18 : 34), bc - 46), P.y - (s.t === 52 ? 26 : 14), s.t === 52 ? 'HEE HEE!' : 'HA HA HA!', 34, '#ffffff'); AudioSys.tone(520 + s.t, 0.07, { type: 'triangle', vol: 0.07 }); AudioSys.tone(640 + s.t, 0.07, { type: 'triangle', vol: 0.07, at: 0.1 }); }
+    if (s.t === 96) pop(bc - 6, f - 92, 'AH... AAAH...', 34, '#bfe6ff');
+    if (s.t === 132) { pop(bc - 16, f - 94, 'ACHOOO!', 60, '#ffffff'); AudioSys.noise(0.35, { freq: 700, vol: 0.13 }); shakeIt(4); this.fling(X, s.k, bc - 8, f - 56, 2); for (let k = 0; k < 18; k++) part(bc - 14, f - 54, { vx: rand(-5, -1.5), vy: rand(-1.6, 1.2), g: 0.03, life: 34, size: 2, color: k % 2 ? '#ffffff' : '#bfe6ff' }); }
+    if (s.t > 132 && s.t < 150 && !P.dead && xfPc() < bc + 20 && P.x > xfLo(A) + 10) P.x -= 1.9;
+    if (s.t > 150) X.silly = null;
+  },
+  kick() {},
+  after(A) { const X = A.xf, b = A.boss, f = A.floorY; X.n++; X.end++; X.have = null; X.silly = null; X.push = 0; X.gust = 0; X.on = [1, 1, 1]; for (const q of X.loose) { q.x += q.vx; q.y += q.vy; } if (X.end === 40 || X.end === 90) { SFX.gift(); sparks(b.x + b.w / 2, f - 60, 14, ['#ff8ab0', '#ffffff', '#f6c445']); } },
+  /* ---------- drawing ---------- */
+  worn(A) { const X = A.xf, d = this.done(A), calm = !X.blown; return [0, 1, 2].map((k) => (calm || k < d || X.on[k] ? 1 : 0)); },
+  back(A, cx) {
+    const X = A.xf, f = A.floorY, bx = Math.round(xfLo(A) + 292 - cx); xcastDraw({ who: 'presents', o: {}, face: 1, seed: 1, hop: 0 }, bx + 52, f);
+    /* a trodden patch of snow he has stood on for years */
+    ctx.fillStyle = '#c9d8ea'; ctx.beginPath(); ctx.ellipse(bx, f - 1, 30, 4, 0, 3.1416, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(bx - 3, f - 1, 24, 3, 0, 3.1416, 6.284); ctx.fill();
+  },
+  boss(A, b, cx) {
+    const X = A.xf, x = Math.round(xfLo(A) + 292 - cx), f = A.floorY, ga = ctx.globalAlpha, won = A.state === 'friend' || A.state === 'open'; ctx.globalAlpha = 1; if (b.state === 'wait') { b.x = xfLo(A) + 292 - b.w / 2; b.y = f - b.h; }
+    const s = X.silly && X.silly.t < 132 ? X.silly : null, w = b.state === 'windup' ? 1 : 0, sn = X.silly && X.silly.t > 96 && X.silly.t < 146, hop = won ? Math.abs(Math.sin(X.end / 9)) * 5 : b.state === 'hurt' ? Math.abs(Math.sin(b.t / 6)) * 4 : 0;
+    dsMan(x + (w && frame % 4 < 2 ? 1 : 0), f - Math.round(hop), { on: this.worn(A), mood: won || b.state === 'hurt' ? 3 : s ? 0 : b.phase - 1, silly: s && s.k, arm: w, sneeze: sn, talk: A.line && (ARENA_LINES[A.line] || [])[0] === 'THE GRUMPY SNOWMAN' && Math.floor(frame / 8) % 2, sq: 1 + Math.sin(X.n / 26) * 0.012 }); ctx.globalAlpha = ga;
+  },
+  front(A, cx) {
+    const X = A.xf, f = A.floorY, lo = xfLo(A), fight = A.state === 'fight';
+    if (fight && X.phase) for (const q of X.items) if (!q.gone && q.u >= 0 && A.boss.state !== 'hurt') { const x = this.x(A, q) - cx, y = f - this.up(X, q); ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(x, f - 1, 8, 2, 0, 0, 6.284); ctx.fill(); dsThing(q.k, x, y, { rot: Math.sin(X.n / 16 + q.s) * 0.35 }); }
+    for (const q of X.loose) dsThing(q.k, q.x - cx, q.y, { rot: q.rot });
+    if (X.have && !P.dead) dsThing(X.have, xfPc() - cx, P.y - 15 + Math.round(Math.sin(frame / 8)));
+    /* the wind */
+    if (fight && X.blown) { const g = X.gust > 0 ? 1 : 0, n = g ? 16 : 6; for (let k = 0; k < n; k++) { const L0 = 440, v = g ? 7 : 2.6, x = L0 - ((X.n * v + k * 97) % (L0 + 60)), y = f - 22 - (k * 37) % 98, w = g ? 34 + (k % 3) * 12 : 16 + (k % 3) * 6; ctx.fillStyle = g ? 'rgba(230,245,255,.55)' : 'rgba(230,245,255,.28)'; ctx.fillRect(Math.round(x), Math.round(y + Math.sin(X.n / 20 + k) * 2), w, 1); if (k % 4 === 0) ctx.fillRect(Math.round(x + w - 2), Math.round(y - 3 + Math.sin(X.n / 20 + k) * 2), 5, 1); } }
+  },
+  tells(A, cx) {
+    const X = A.xf, b = A.boss, f = A.floorY, bx = xfLo(A) + 292 - cx; if (A.state !== 'fight' || b.state === 'hurt' || !X.phase || X.silly) return;
+    const r = b.phase - 1, T0 = tough(), help = T0.soft || A.helped || !r && !T0.more || X.idle > (T0.more ? 1200 : 700);
+    /* what he is thinking of: the thing itself (HARD: later only its shape) */
+    { const x = Math.round(bx + 55), y = f - 70 + Math.round(Math.sin(X.n / 22) * 2), O = '#1b1220'; for (const [a, c, q] of [[-24, 6, 3], [-32, 7, 2]]) { ctx.fillStyle = O; ctx.beginPath(); ctx.arc(x + a, y + c - 2, q + 1, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + a, y + c - 2, q, 0, 6.284); ctx.fill(); } for (const [c, d] of [[O, 1], ['#ffffff', 0]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, 21 + d, 13 + d, 0, 0, 6.284); ctx.fill(); }
+      dsThing(DS_RIGHT[r], x, y, T0.more && r && !help ? { dark: '#5a5478' } : {}); }
+    if (X.have === DS_RIGHT[r]) { if (help || X.idle > 200) xfArrow(bx, f - (r === 2 ? 66 : 80), r === 2 ? 'JUMP: PUT IT ON TOP!' : 'GIVE IT TO HIM!', '#7be3a3'); }
+    else if (help && !X.have) { const q = X.items.filter((s) => s.k === DS_RIGHT[r] && !s.gone && s.u > 110).sort((s, t) => Math.abs(this.x(A, s) - xfPc()) - Math.abs(this.x(A, t) - xfPc()))[0]; if (q) xfArrow(this.x(A, q) - cx, f - this.up(X, q) - 12, 'JUMP: HIS ' + DS_SLOT[r].toUpperCase() + '!', '#7be3a3'); }
+  },
+  bot(A) {
+    const X = A.xf, b = A.boss, pc = xfPc(), lo = xfLo(A), hi = xfHi(A), bc = lo + 292; let dir = 0, jump = false; if (b.state === 'hurt' || !X.phase || X.silly) return { dir: 0, jump: false, kick: false };
+    const r = b.phase - 1, right = DS_RIGHT[r];
+    if (X.have === right) { const e = bc - pc; dir = Math.abs(e) > 8 ? sign(e) : 0; if (r === 2 && Math.abs(e) < 46) jump = true; }
+    else { const q = X.items.filter((s) => s.k === right && !s.gone && s.u > 130 && s.u < 400).sort((s, t) => Math.abs(this.x(A, s) - pc) - Math.abs(this.x(A, t) - pc))[0]; const e = (q ? this.x(A, q) - 14 : lo + 200) - pc; dir = Math.abs(e) > 5 ? sign(e) : 0; if (q && Math.abs(this.x(A, q) - 12 - pc) < 11) jump = true; }
+    const mark = A.shots.filter((s) => !s.roll && s.tx != null).find((m) => Math.abs(m.tx - pc - dir * 6) < 17), roll = A.shots.some((s) => s.roll && Math.abs(s.x + s.w / 2 - pc) < 40 && sign(pc - s.x) === sign(s.vx));
+    if (mark) { dir = sign(pc - mark.tx) || 1; if (pc < lo + 16) dir = 1; if (pc > hi - 16) dir = -1; } if (roll) jump = true;
+    return { dir: dir, jump: jump, kick: false };
+  },
+  info: (X) => ({ round: X.phase, have: X.have, on: X.on.slice(), silly: X.silly && X.silly.k, wrong: X.wrong, gave: X.gave, gust: X.gust, items: X.items.filter((q) => !q.gone && q.u >= 0).map((q) => ({ k: q.k, x: Math.round(400 - q.u) })) })
+};
+ARENA_KINDS['xmas-snowman'] = {
+  base: 'foreman', xf: 'dress', twin: 'snowman', name: 'THE GRUMPY SNOWMAN', who: 'THE GRUMPY SNOWMAN', w: 30, h: 94, scale: 1, sprite: null, draw: 'xf', shot: 'xsnow', rainShot: 'xsnow', roller: 'xsnow',
+  bonk: 'ACHOO!', hugWord: 'A HUG?! FOR ME?', soon: 'HMPH!',
+  hint: 'The wind took his nose! <b>JUMP to catch it, bring it to him.</b>',
+  next: ['🥕 <b>HE CAN SMELL AGAIN!</b> ', '🧣 <b>SO COZY!</b> '],
+  smarter: ['Now his SCARF. Watch out for GUSTS!', 'His HAT goes ON TOP: jump!'],
+  friend: '⛄ <b>HE IS NOT GRUMPY ANY MORE!</b> He only wanted a present.',
+  keep: (n) => (n === 1 ? 'He still has his NOSE!' : 'He still has his NOSE and his SCARF!'),
+  lines: { intro: ['t_x_sm_01', 't_x_sm_02', 't_x_sm_k1'], retry: ['t_x_sm_r'], phase: [null, 't_x_sm_p2', 't_x_sm_p3'], first: { nose: 't_x_sm_w1', paper: 't_x_sm_w2', undies: 't_x_sm_w3' }, defeat: ['t_x_sm_d1', 't_x_sm_d2', 't_x_sm_k2', 't_x_sm_dd'] },
+  phases: [   /* quiet: how long before his first snowball */
+    { walk: 0, windup: 66, rest: 120, tired: 100, pattern: ['toss'], n: 1, speed: 0.95, quiet: 260 },
+    { walk: 0, windup: 60, rest: 104, tired: 100, pattern: ['toss', 'toss', 'roll'], n: 1, speed: 1, quiet: 200 },
+    { walk: 0, windup: 56, rest: 96, tired: 100, pattern: ['toss', 'roll'], n: 2, speed: 1.05, quiet: 200 }
+  ]
+};
 /* ============================================================
    PARTY SHOP — the candles Kinan collects are money here.
    Everything is a look (outfits, hats, trails, Smash costumes); nothing changes how the game plays.
