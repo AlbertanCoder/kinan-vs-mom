@@ -15,9 +15,9 @@ def mallow_try(a, prize=None):      # 1: there it sits. Jump on it: up to the sh
     a.cand([[x + 5, 8], [x + 5, 6], [x + 8, 4], [x + 9, 4], [x + 10, 4], [x + 11, 4], [x + 14, 6], [x + 14, 8]])
     if prize: a.tile('gift', x + 10, 1, prize); a.secrets.append({'kind': 'visible', 'col': x + 10, 'row': 1, 'prize': prize})
     a.foe(x + 11); piece(a, 'mallow', x, 19)
-def mallow_river(a, n=11):           # 2: hot chocolate too wide to jump, and a marshmallow. What goes into hot chocolate?
-    x = a.c; a.g(x, x + 11); pit(a, x + 12, x + 11 + n); a.g(x + 12 + n, x + 15 + n); put(a, 'mallow', x + 5, 12, x + 3, x + 14, x + 18)   # (it floats where a running jump comes down)
-    a.cand([[x + 8, 10], [x + 9, 10], [x + 15, 8], [x + 17, 8], [x + 20, 9], [x + 13 + n, 10], [x + 14 + n, 10]])
+def mallow_river(a, n=10):           # 2: hot chocolate too wide to jump, and a marshmallow. What goes into hot chocolate?
+    x = a.c; a.g(x, x + 11); pit(a, x + 12, x + 11 + n); a.g(x + 12 + n, x + 15 + n); put(a, 'mallow', x + 5, 12, x + 3, x + 14, x + 17)   # (it floats where a running jump comes down)
+    a.cand([[x + 8, 10], [x + 9, 10], [x + 15, 8], [x + 17, 8], [x + 19, 9], [x + 13 + n, 10], [x + 14 + n, 10]])
     piece(a, 'mallow', x, 16 + n)
 def mallow_tower(a):                # 3: one on a ledge, one right under it. Push: they stick, and the tower throws him twice as high
     x = a.c; a.g(x, x + 19); a.sol(x + 1, 10, x + 8, 11); put(a, 'mallow', x + 4, 10, x + 3, x + 10); put(a, 'mallow', x + 9, 12, x + 9, x + 9)
@@ -40,3 +40,20 @@ def ice_fish(a):                    # 3: they leap. Freeze them when they stand 
     x = a.c; a.g(x, x + 6); pond(a, x + 7, x + 18); a.g(x + 19, x + 22); put(a, 'pedal', x + 4, 12, x + 7, x + 18)
     put(a, 'fish', x + 9, 12, 3.4, 230, 0.06); put(a, 'fish', x + 12, 12, 6.6, 230, 0); put(a, 'fish', x + 15, 12, 9.4, 230, 0.96)
     sh(a, x + 17, x + 21, 0); gold(a, x + 19, -1); a.cand([[x + 9, 7], [x + 12, 4], [x + 15, 1], [x + 18, -1], [x + 20, -1], [x + 20, 10], [x + 9, 13], [x + 11, 13], [x + 13, 13], [x + 15, 13]]); grip(a, x, x + 22); piece(a, 'freeze', x, 23)
+
+# ---- 16 THE HUMBUG: SHHH! The burrow folk are asleep
+def low(a, c, col='gold'): put(a, 'bell', c, 11, col, 8)      # in the way: hop over it
+def high(a, c, r=8, col='gold'): put(a, 'bell', c, r, col, 4)  # over his head: do not jump here
+def hush_try(a):                    # 1: walk, do not jump; hop, do not walk. Too loud: slippers, but they only tickle
+    x = a.c; a.g(x, x + 27); put(a, 'hush', x + 2, 12, x + 26, 'soft'); put(a, 'snore', x + 9, 12); put(a, 'snore', x + 20, 12)
+    high(a, x + 5); high(a, x + 7); low(a, x + 13); high(a, x + 17); high(a, x + 19, 7); low(a, x + 24)
+    a.cand([[x + 4, 11], [x + 6, 11], [x + 8, 11], [x + 11, 9], [x + 13, 8], [x + 15, 9], [x + 17, 11], [x + 19, 11], [x + 22, 9], [x + 24, 8]]); piece(a, 'hush', x, 28)
+def door(a, c, col): a.sol(c - 1, 4, c + 1, 9); put(a, 'bell', c, 10, col, 0.6)
+def hush_socks(a):                  # 2: bells in the doorways, no way round. A red sock, a blue sock, on the line... and now the slippers count
+    x = a.c; a.g(x, x + 31); put(a, 'hush', x + 2, 12, x + 30); put(a, 'snore', x + 11, 12); put(a, 'snore', x + 20, 12); put(a, 'snore', x + 28, 12)
+    door(a, x + 15, 'red'); door(a, x + 24, 'blue'); low(a, x + 19)
+    put(a, 'sock', x + 4, 9, 'red', x + 15); put(a, 'sock', x + 8, 8, 'blue', x + 24); a.cand([[x + 6, 11], [x + 13, 11], [x + 15, 11], [x + 17, 9], [x + 19, 8], [x + 21, 9], [x + 24, 11], [x + 26, 11]]); piece(a, 'hush', x, 32)
+def hush_loud(a):                   # 3: this one lies in the way, and he sleeps like a rock. NOW be loud! (and look back up on the roof)
+    x = a.c; a.g(x, x + 31); a.sol(x + 12, 5, x + 22, 8); put(a, 'hush', x + 2, 12, x + 15, 'loud'); put(a, 'snore', x + 14, 12, 2, 4)
+    high(a, x + 4); high(a, x + 7, 7); high(a, x + 10)
+    sh(a, x + 24, x + 26, 9); sh(a, x + 23, x + 24, 7); gold(a, x + 13, 4); a.cand([[x + 15, 4], [x + 17, 4], [x + 19, 4], [x + 21, 4], [x + 20, 11], [x + 22, 11], [x + 25, 8], [x + 28, 10]]); a.foe(x + 28); piece(a, 'hush', x, 32)

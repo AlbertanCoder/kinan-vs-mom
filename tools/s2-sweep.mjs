@@ -186,12 +186,13 @@ function pageInstall() {
       if (o.slot != null) {   /* the river of hot chocolate: push it in, wait till it floats in the middle, hop on, hop off */
         const Z = L.s2.hazards.find((z) => o.slot + 18 > z.x0 && o.slot + 18 < z.x1); if (!Z || cx > Z.x1 || cx < o.hx - 5 * T) return null;
         const mid = o.x + W / 2;
-        if (!o.sea) { if (P.x + P.w > o.x + 6 && P.y + P.h > o.y - 20 && cx > o.x) return cx < o.x + W + 8 && P.onGround ? { tx: o.x - 20, jump: 16, noHaz: true } : { tx: o.x - 20, jump: P.onGround && P.x < o.x + W + 14 ? 18 : 0, noHaz: true }; return { tx: o.x + W, noHaz: true }; }
+        if (!o.sea) { if (!P.onGround && feet < o.y - 6 && cx > o.x - 12 && cx < o.x + W + 12) return { tx: o.x - 40, noHaz: true };
+          if (P.x + P.w > o.x + 6 && P.y + P.h > o.y - 20 && cx > o.x) return cx < o.x + W + 8 && P.onGround ? { tx: o.x - 20, jump: 16, noHaz: true } : { tx: o.x - 20, jump: P.onGround && P.x < o.x + W + 14 ? 18 : 0, noHaz: true }; return { tx: o.x + W, noHaz: true }; }
         if (P.rideM === o.m) return { tx: Z.x1 + 20, jump: cx > mid + (a0.clumsy ? Math.random() * 14 - 2 : 8) ? 22 : 0, noHaz: true };
         if (cx > mid + 14 && !P.onGround && P.vy < 0) return { tx: Z.x1 + 20, noHaz: true };
         const edge = Z.x0 - (P.x + P.w);
         if (!P.onGround) return { tx: mid - P.vx * 7, noHaz: true };
-        if (Math.abs(o.x - o.slot) > 6) return edge < 20 ? { still: true, noHaz: true } : { tx: Z.x0 - 24, noHaz: true };
+        if (o.x - Z.x0 > 46 || o.sea.t < 60) return edge < 20 ? { still: true, noHaz: true } : { tx: Z.x0 - 24, noHaz: true };
         return { tx: mid, jump: edge < 6 + (a0.clumsy ? Math.random() * 8 : 0) ? 20 : 0, noHaz: true };
       }
       if (P.onGround && feet > o.y - (o.two ? 38 : 18) && feet <= o.y + 2 && o.x - (P.x + P.w) < 5 && o.x > P.x && (!o.free || o.x >= o.xb - 2)) return { jump: 18 };   /* it goes no farther: over it */
@@ -205,6 +206,24 @@ function pageInstall() {
       if (!P.onGround) return { tx: m.w3mid || mid, noHaz: true };
       m.w3mid = mid;
       return { tx: mid, noHaz: true, jump: (up1 ? Math.abs(mid - cx) < 20 + (a0.clumsy ? Math.random() * 12 : 0) : true) ? 20 : 0 };
+    },
+    snore(o, g, m, me) {   /* the big one lies in the way: jump at the bells till he gets up */
+      const { P, L, T } = g, { cx } = me; if (o.size < 2 || o.gone > 1 || cx > o.x) return o.gone > 1 && o.gone < 60 && cx < o.x && o.x - cx < 60 ? { still: true } : null;
+      const l = L.s2.w3.filter((q) => q.k === 'bell' && q.x < o.x && o.x - q.x < 14 * T); if (cx < l[0].x - 3 * T) return null;
+      const b = l[Math.floor(m.f / 70) % l.length]; return { tx: b.x, jump: Math.abs(b.x - cx) < 8 ? 20 : 0, still: Math.abs(b.x - cx) < 4 };
+    },
+    sock(o, g, m, me) {   /* the sock for the bell in the doorway */
+      const { P } = g, { cx } = me; if (o.done || o.fly || cx > o.to || (a0.clumsy && a0.seed % 3 === 0)) return null;
+      if (cx < o.x - 5 * 16) return null;
+      return { tx: o.x, still: Math.abs(o.x - cx) < 4, jump: Math.abs(o.x - cx) < 7 ? 20 : 0 };
+    },
+    bell(o, g, m, me) {
+      const { P, L, T } = g, { cx, feet } = me, H = L.s2.w3.find((q) => q.k === 'hush' && o.x >= q.x && o.x < q.x1); if (!H || H.mode === 'loud' || o.off || o.x < cx - 4) return null;
+      const d = o.x - (P.x + P.w);
+      if (d > 34) return null;
+      if (o.len > 6) return d < 14 + (a0.clumsy ? Math.random() * 16 - 8 : 0) && P.onGround ? { jump: a0.clumsy ? 6 + Math.floor(Math.random() * 12) : 9 } : null;   /* low: a small hop */
+      if (o.len < 1 && H.n > 0.5 && d < 20 && !(a0.clumsy && a0.seed % 2)) return { still: true };   /* in a doorway: wait till it is quiet */
+      return null;
     },
   };
   const toysW3 = (g, m, me) => { for (const o of g.L.s2.w3 || []) if (toyW3[o.k] && Math.abs(o.x - me.cx) < 26 * g.T) { const r = toyW3[o.k](o, g, m, me); if (r) return r; } return null; };
