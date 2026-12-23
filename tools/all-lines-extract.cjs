@@ -96,7 +96,7 @@ for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^w1[2-9
 { const m = /const XCAST_SAYS = (\{[^\n]*\});/.exec(html), SAYS = m ? vm.runInContext('(' + m[1] + ')', vm.createContext({})) : {};
   for (const f of fs.readdirSync(path.join(root, 'levels', 'xmas'))) { const defs = [], c = { self: {}, window: {} }; c.self.KinanLevels = c.window.KinanLevels = c.KinanLevels = { add: (d) => defs.push(d), register: (d) => defs.push(d) }; vm.createContext(c); vm.runInContext(fs.readFileSync(path.join(root, 'levels', 'xmas', f), 'utf8'), c);
     for (const d of defs) for (const a of d.areas || [d]) for (const t of a.cast || []) if (t[3] && t[3].bark && SAYS[t[2]]) add(SAYS[t[2]], t[3].bark, 'shout ' + d.id); }
-  for (const n of ['XPRESENT', 'XPRESENT2', 'XPRESENTF', 'XPRESENT3']) { const q = new RegExp('const ' + n + ' = (\\[[\\s\\S]*?\\n\\]);').exec(html); for (const s of vm.runInContext(q[1], vm.createContext({}))) add(s.who, s.voice || (s.card ? 'Merry Christmas, bud! Love, your big bro.' : s.say), 'present ' + n); } }
+  for (const n of ['XPRESENT', 'XPRESENT2', 'XPRESENTF', 'XPRESENT3', 'XLAST']) { const q = new RegExp('const ' + n + ' = (\\[[\\s\\S]*?\\n\\]);').exec(html); for (const s of vm.runInContext(q[1], vm.createContext({}))) add(s.who, s.voice || (s.card ? 'Merry Christmas, bud! Love, your big bro.' : s.say), 'present ' + n); } }
 const list = [...lines.values()];
 fs.writeFileSync(out, JSON.stringify(list, null, 1));
 const by = {}; for (const l of list) by[l.who] = (by[l.who] || 0) + 1;

@@ -22,18 +22,38 @@ ROOF = world(['raccoon', 'snowball', 'gingerbread'], ['bauble', 'pigeon'])
 SHOP = world(['toysoldier', 'elf', 'jumpgift'], ['bauble'])
 HOME = world(['sock', 'roomba', 'jumpgift'], ['bauble', 'plane'])
 
+# the challenge builds up, level by level and world by world (the owner, 2026-12-23: "progressive, getting harder"): L.tier is how
+# wide the gaps are (0.45: 4 tiles, 0.8: 5; he clears 6; 15 is all ice, so its gaps stay 3) and how busy the runs (0.55: one monster more, 0.75: fliers too)
+RAMP = {1: .10, 2: .16, 3: .22, 4: .28, 5: .34, 6: .40,   7: .36, 8: .42, 9: .46, 10: .50, 11: .53, 12: .56,
+        13: .50, 14: .55, 15: .44, 16: .62, 17: .66, 18: .70,   19: .62, 20: .68, 21: .74, 22: .78, 23: .82, 24: .76,   25: .30}
+CLIMB = {4: .6, 11: .68, 17: .76, 23: .84}   # how fast what rises comes up behind him
 def lv(W, n, name, theme, song, tier, hazard):
     W = dict(W, n=25 + (n - 1) // 6)   # (each Christmas world has its own number, so no two levels claim one slot)
     L = Level(W, 'xmas-%d' % n, (n - 1) % 6 + 1, name, theme, hazard=hazard, flags={'crawl': True, 'song': song})
-    L.tier = tier          # how wide the gaps are and how busy the runs (lvgen.py)
+    L.tier = RAMP.get(n, tier); L.xn = n; _pw[0] = 0
     L.talk_run, L.talk_max = 4.2, 14   # how fast he really gets along (robot runs: 3.7 columns a second), and how far a line may be moved
-    L.rope_rd_max = 0.0    # the easy rope gaps: two ropes, close together
+    L.rope_rd_max = 0.0 if n < 19 else 0.45    # the easy rope gaps: two ropes, close together (World 4: three)
     return L
 
 _hb, _pw = Act.highblock, [0]
-def highblock(self, gift=None):   # every high block holds a Christmas power: snowballs, the tree, cocoa, the tinsel lasso, in turn
-    if gift is None: gift = ['popper', 'tree', 'cake', 'lasso'][_pw[0] % 4]; _pw[0] += 1
-    _hb(self, gift=gift)
+OLD, NEW = ['popper', 'tree', 'cake', 'lasso'], ['toque', 'boots', 'mug', 'watch']
+def highblock(self, gift=None):   # every high block holds a Christmas power: the world's own new one first, then snowballs, the tree, a cookie, the tinsel lasso
+    n = self.L.xn; w = 0 if n == 25 else (n - 1) // 6
+    if _pw[0] == 0: gift = NEW[w]
+    elif gift is None: gift = OLD[(n + _pw[0]) % 4]
+    _pw[0] += 1; _hb(self, gift=gift)
+def power(a, kind=None):   # a gift block with a power over the path
+    x = a.c; a.run(10, foes=0); _pw[0] += 1
+    a.tile('gift', x + 5, 8, kind or NEW[(a.L.xn - 1) // 6])
+def sky(a, prize='candle'):   # World 2's boots: a cloud shelf only the second jump reaches, candy canes along it, a gift over it
+    x = a.c; a.run(14, foes=1)
+    for c in range(x + 4, x + 11): a.tile('shelf', c, 6)
+    a.cand([[x + k, 5] for k in range(5, 10)]); a.tile('gift', x + 7, 2, prize)
+def icewall(a, mug=False):   # World 3: a wall of ice across the path. Hot chocolate melts it; two kicks break a block
+    x = a.c; a.run(15, foes=0, cand=False)
+    if mug: a.tile('gift', x + 3, 8, 'mug')
+    a.sol(x + 9, 1, x + 10, 7); a.extra.setdefault('iceblocks', []).extend([[c, r] for c in (x + 9, x + 10) for r in range(8, 12)])
+    a.cand([[x + 12, 10], [x + 13, 10]])
 Act.highblock = highblock
 
 # each place plays its own way (2026-12-22, the grading: they looked different and played the same)
@@ -87,7 +107,9 @@ a.say(a.c - 3, 'SHAD', 'A snow tunnel, bud! Just keep going: you crawl right thr
 a.tunnel(7); a.run(12)
 a = L.act('THE SNOW FORTS')
 a.say(3, 'CHENOA', 'Little bro, somebody built the biggest snow forts EVER. Climb them!')
-a.run(14, fly=True); cast(a, 11, 'chenoa', bark='RACE YOU TO THE TOP!'); a.highblock(); a.gap(3)
+a.run(14, fly=True); cast(a, 11, 'chenoa', bark='RACE YOU TO THE TOP!')
+a.say(a.c, 'MOM', 'I knitted you a SPARE toque, mister. It takes one hit for you. Do NOT lose this one too.')
+a.highblock(); a.gap(3)
 a.run(10); cast(a, a.c - 4, 'dog1', bark='WOOF!', gift=3); a.shelves(visible='heart')
 a.run(12)
 a.gap(3); a.run(8); a.tower('ladder'); a.run(12)
@@ -191,7 +213,7 @@ a = L.act('THE COCOA MACHINE')
 a.say(3, 'DAD', "Uh, bud? I may have pushed a button. The button said 'DO NOT PUSH.' I thought it was a joke.")
 a.run(14, foes=0); cast(a, 11, 'dad', bark='OOPS.')
 shaft(a, 'cocoa', None, floors=3, say=['SHAD', 'The hot cocoa is rising, bud! CLIMB! And no, there is no time for marshmallows!'],
-      done=['KINAN', 'Snow on the roof hatch. Twigs. And carrot crumbs! The thief went NORTH!'], spd=0.6)
+      done=['KINAN', 'Snow on the roof hatch. Twigs. And carrot crumbs! The thief went NORTH!'], spd=CLIMB[L.xn])
 L.write(OUT + 'l04.js', HD)
 
 # ---- 5 THE NORTH POLE EXPRESS: the blizzard, then the Grumpy Snowman ----
@@ -280,6 +302,8 @@ a.run(16); cast(a, 12, 'dad', bark='MORNING, BUD!'); a.gap(3); a.run(12); a.stai
 a.say(a.c + 2, 'MOM', 'Sweetie, who left ALL this wrapping paper on the floor? ...Honey?')
 a.say(a.c + 3, 'DAD', 'It was already a wrap when I got here.')
 a.run(14, hidden=True); cast(a, a.c - 6, 'mom', bark='BREAKFAST FIRST!', gift='heart'); a.gap(3); a.run(10); a.tunnel(8); a.run(10)
+a.say(a.c, 'GRANDPA', 'Jingle boots! Jump, then jump AGAIN in the air. In my day we only got the ONE jump.')
+power(a); sky(a, 'heart')
 a = L.act('SUSPECT: THE SCANNER')
 a.say(3, 'ANNIE', 'It is NOT my scanner! My scanner goes BOOP. This one goes BEEP. Very different!')
 a.run(16, fly=True); cast(a, 11, 'annie', bark='BOOP!'); a.shelves(visible='heart'); a.gap(3); a.run(12); cast(a, a.c - 5, 'cat1', bark='MEOW!', gift=3)
@@ -308,7 +332,7 @@ a.skatest(46, gaps=2); a.run(14); cast(a, a.c - 5, 'dog1', bark='WOOF!', gift=3)
 zone(a, 'ice'); a = L.act('THE SNOWBANKS')
 a.say(3, 'DAD', 'Why did the hockey rink get so hot, bud? After the game... hee hee... all the FANS... HAHAHA...', fx='wheeze')
 a.say(3, 'KINAN', '...All the fans left. Got it. Thank you, Dad.')
-a.run(14, fly=True); cast(a, 11, 'dad', bark='FANS!'); a.highblock(); a.gap(3); a.run(12); a.tower('ladder', visible='heart'); a.gap(3); a.run(10); a.shelves()
+a.run(14, fly=True); cast(a, 11, 'dad', bark='FANS!'); a.highblock(); sky(a); a.gap(3); a.run(12); a.tower('ladder', visible='heart'); a.gap(3); a.run(10); a.shelves()
 a.run(12, hidden=True); cast(a, a.c - 5, 'grandma', bark='HOT CHOCOLATE!', gift='heart'); a.tunnel(8, golden=True); a.run(12)
 a.say(a.c, 'SHAD', 'Snowball ambush! I got this one, bud. CONSTRUCTION SLAM!')
 cast(a, a.c + 1, 'shad', act='slam'); a.run(20, foes=4)
@@ -326,7 +350,7 @@ L.write(OUT + 'l08.js', HD)
 L = lv(TRAIN, 9, 'THE NIGHT TRAIN', 408, 'deck', 0.34, 'snow')
 a = L.act('ALL ABOARD')
 a.say(2, 'CHENOA', 'The beeper is getting LOUDER, little bro. North! Follow the train!')
-a.run(16); cast(a, 11, 'chenoa', bark='CHOO CHOO!'); a.gap(3); a.run(10, fly=True); a.stairs(); a.gap(3); a.run(12); a.highblock(); a.run(10)
+a.run(16); cast(a, 11, 'chenoa', bark='CHOO CHOO!'); a.gap(3); a.run(10, fly=True); a.stairs(); a.gap(3); a.run(12); a.highblock(); sky(a, 'heart'); a.run(10)
 a.say(a.c, 'DAD', "I used to be a train driver, bud. But I got SIDE-TRACKED.")
 a.say(a.c + 1, 'MOM', 'You drove it for ONE ride. At the zoo.')
 a.run(14, hidden=True); cast(a, a.c - 8, 'dad'); cast(a, a.c - 5, 'mom'); a.gap(3); a.run(10)
@@ -350,7 +374,7 @@ a = L.act('GUMDROP LANE')
 a.say(2, 'KINAN', 'The houses are made of COOKIE. The whole TOWN is made of cookie!')
 a.run(16); a.gap(3); a.run(12, fly=True)
 a.say(a.c + 1, 'CHENOA', "Somebody has been nibbling these houses! It's a CRIME! ...Mmf. A delicious crime.")
-a.run(14, hidden=True); cast(a, a.c - 6, 'chenoa', bark='CRUNCH.', gift=5); a.highblock(); a.gap(3); a.run(12); a.tower('ladder', visible='heart'); a.run(10)
+a.run(14, hidden=True); cast(a, a.c - 6, 'chenoa', bark='CRUNCH.', gift=5); a.highblock(); sky(a); a.gap(3); a.run(12); a.tower('ladder', visible='heart'); a.run(10)
 a = L.act('THE COOKIE ROOFS')
 a.say(3, 'DAD', "Why did the gingerbread man go to the doctor? He felt... hee... he felt CRUM... HAHAHA...", fx='wheeze')
 a.say(3, 'GRANDPA', '(on the phone) Crumby. Three out of ten, son. You are getting better.')
@@ -359,7 +383,7 @@ a.shelves(); a.run(10, foes=2); a.gap(3); a.run(10); a.stairs(); a.tunnel(8, gol
 a = L.act('THE ICING SUGAR AVALANCHE')
 a.say(3, 'MOM', 'Sweetie? Do not sneeze. There is a LOT of icing sugar up on that hill.')
 a.run(14); a.gap(3); a.run(10); a.highblock(); a.run(8); a.gap(3); a.run(10); a.stairs(); a.run(8); a.gap(3); a.run(12); a.tunnel(7); a.run(8); a.gap(3); a.run(20)
-a.boss = {'kind': 'chase', 'look': 'snow', 'startCol': 8, 'col1': a.c - 14, 'spd': 2.1,
+a.boss = {'kind': 'chase', 'look': 'snow', 'startCol': 8, 'col1': a.c - 14, 'spd': 2.18,
           'say': ['DAD', 'Ah... ah... AH-CHOO! ...Oops. Run, bud! RUN!'], 'done': ['KINAN', 'DAD! She said do NOT sneeze!']}
 x = a.c; a.run(26, foes=0); clue(a, x + 8, 'The hoofprints go up a ladder. Hooves. On a LADDER.'); cast(a, x + 14, 'shad', bark='THAT IS TALL.')
 a.say(x + 9, 'SHAD', "That is the tallest ladder I've ever seen, bud. And I'm in construction.")
@@ -370,7 +394,7 @@ L = lv(CLOUD, 11, 'THE LADDER TO THE CLOUDS', 410, 'deck', 0.42, 'snow'); L.up =
 a = L.act('THE FOOTHILLS')
 a.say(2, 'ANNIE', 'Clouds you can STAND on! Do not ask me how, detective. I am a scientist, and I am not asking.')
 a.say(28, 'KINAN', 'I can jump SO HIGH up here! It is like the moon, but fluffy!')
-a.run(16); cast(a, 11, 'annie', bark='FLUFFY!'); a.gap(3); a.run(10, fly=True); a.stairs(); a.gap(3); a.run(12, hidden=True); a.tower('ladder', visible='heart'); a.run(10); a.tunnel(8, golden=True); a.run(10)
+a.run(16); cast(a, 11, 'annie', bark='FLUFFY!'); a.gap(3); power(a); a.run(10, fly=True); a.stairs(); a.gap(3); a.run(12, hidden=True); a.tower('ladder', visible='heart'); a.run(10); a.tunnel(8, golden=True); a.run(10)
 a.say(a.c, 'DAD', "(on the phone) I'd climb up there too, bud, but my head is already in the CLOUDS.")
 a.say(a.c + 1, 'GRANDPA', '(on the phone) Four out of ten, son. It floated right past me.')
 a.run(14)
@@ -379,14 +403,14 @@ a.say(3, 'MOM', '(on the phone) sweetie, WHERE are you? I can hear wind. Again.'
 a.say(4, 'KINAN', "I'm... upstairs, Mom!")
 a.run(16, foes=0)
 shaft(a, 'stardust', None, floors=4, say=['SHAD', 'That storm is coming UP, bud! CLIMB!'],
-      done=['KINAN', 'I can see a red light! It is the sleigh! ...It is a really BIG reindeer.'], spd=0.62)
+      done=['KINAN', 'I can see a red light! It is the sleigh! ...It is a really BIG reindeer.'], spd=CLIMB[L.xn])
 L.write(OUT + 'l11.js', HD)
 
 # ---- 12 THE LOST SLEIGH ----
 L = lv(CLOUD, 12, 'THE LOST SLEIGH', 411, 'jingle', 0.46, 'snow')
 a = L.act('THE RED LIGHT')
 a.say(2, 'KINAN', 'BEEP BEEP BEEP! We are really close! Follow the red light!')
-a.run(16); a.gap(3); a.run(12, fly=True); a.shelves(visible='heart'); a.gap(3); a.run(10, foes=2); a.highblock(); a.run(10)
+a.run(16); a.gap(3); a.run(12, fly=True); a.shelves(visible='heart'); a.gap(3); a.run(10, foes=2); a.highblock(); sky(a); a.run(10)
 a.say(a.c + 1, 'DAD', "What do you call a reindeer with no eyes? NO-EYE DEER. That one's a classic, bud.")
 a.say(a.c + 2, 'KINAN', 'Dad, how did you even get UP here?')
 a.run(14); cast(a, a.c - 6, 'dad', bark='SAME LADDER!'); a.gap(3); a.run(10); a.tower('ladder'); a.run(12, hidden=True); a.tunnel(8, golden=True); a.run(8)
@@ -422,7 +446,9 @@ a.run(18); cast(a, 10, 'shad', bark='HOT CHOCOLATE FIRST!'); cast(a, 14, 'mom', 
 a.say(a.c, 'SHAD', 'That gift had a snowball launcher in it, bud! Tap POW to throw one!')
 a.run(16, foes=3); a.gap(3)
 a.say(a.c - 1, 'SHAD', 'Hop on the big wheel, bud! It goes ALL the way up!')
-wheel(a, 'wheel'); a.run(12, hidden=True); a.stairs(); a.run(10)
+wheel(a, 'wheel'); a.run(12, hidden=True)
+a.say(a.c, 'GRANDMA (EDMONTON)', 'Hot chocolate, sweetheart! Drink up. You will be so warm that ice and snow monsters MELT!')
+icewall(a, mug=True); a.run(8); a.stairs(); a.run(10)
 a = L.act('LIGHTS OUT')
 a.say(3, 'CHENOA', 'Uh, little bro? Why did all the lights just go out?')
 a.run(16, foes=2); cast(a, 11, 'chenoa', bark='NOT IT!'); a.shelves(visible='heart'); a.gap(3); a.run(12)
@@ -442,7 +468,7 @@ L = lv(MIDWAY, 14, 'THE NAUGHTY ELVES', 417, 'deck', 0.32, 'cocoa')
 a = L.act('ELF MISCHIEF')
 a.say(2, 'KINAN', 'They tied all the mittens together! They put a carrot on EVERYTHING! These elves are so naughty.')
 a.say(3, 'KINAN', '...I kind of love them.')
-a.run(18, foes=2); a.gap(3); a.run(12, fly=True); a.highblock(gift='tree'); a.run(14, foes=3); a.gap(3); a.run(10)
+a.run(18, foes=2); a.gap(3); a.run(12, fly=True); a.highblock(); icewall(a); a.run(14, foes=3); a.gap(3); a.run(10)
 a.say(a.c, 'GRANDPA', '(on the phone) An elf tied my shoelaces together. Nine out of ten. Good knots.')
 a.run(12, hidden=True); a.stairs(); a.run(12); cast(a, a.c - 5, 'cat1', bark='MEOW!', gift='heart')
 a = L.act('THE MARSHMALLOW TRAIL')
@@ -463,7 +489,7 @@ L = lv(ICE, 15, 'THE ICE PALACE', 418, 'jingle', 0.4, 'snow')
 a = L.act('THE FRONT HALL')
 a.say(2, 'KINAN', 'WHOA. A whole palace made of ice! Somebody carved EVERY bit of this!')
 a.say(26, 'KINAN', 'Whoa, whoa, WHOA! The floor is SLIPPERY!')
-a.run(16); a.gap(3); a.run(12, fly=True); a.highblock(gift='lasso'); a.gap(3); a.run(10, foes=2); a.stairs(); a.run(10)
+a.run(16); a.gap(3); a.run(12, fly=True); a.highblock(); icewall(a); a.gap(3); a.run(10, foes=2); a.stairs(); a.run(10)
 a.say(a.c, 'DAD', "What's an ice palace's favourite kind of music, bud? COOL... hee... cool jazz... HAHAHA...", fx='wheeze')
 a.say(a.c, 'KINAN', "He's sliding. Mom! Dad is laughing AND sliding!")
 a.run(14, hidden=True); cast(a, a.c - 6, 'dad', bark='WHOOOOPS!', act='dash'); a.gap(3); a.run(10)
@@ -483,7 +509,7 @@ L.write(OUT + 'l15.js', HD)
 L = lv(BURROW, 16, 'THE HUMBUG', 419, 'deck', 0.42, 'cocoa')
 a = L.act('THE LONG BURROW')
 a.say(2, 'KINAN', "A door in the ground. It says: GO AWAY. And under that: NO JINGLING.")
-a.run(16); a.gap(3); a.run(12, foes=2); a.tunnel(8); a.run(12, fly=True); a.highblock(gift='popper'); a.gap(3); a.run(10)
+a.run(16); a.gap(3); a.run(12, foes=2); a.tunnel(8); a.run(12, fly=True); a.highblock(); icewall(a); a.gap(3); a.run(10)
 a.say(a.c, 'CHENOA', "Somebody lives down here. Look, tiny slippers! SIX of them!")
 a.run(14, hidden=True); cast(a, a.c - 6, 'chenoa', bark='SIX SLIPPERS!'); a.stairs(); a.run(10)
 a = L.act('THE PANTRY')
@@ -503,7 +529,7 @@ L.write(OUT + 'l16.js', HD)
 L = lv(PEAK, 17, 'BLIZZARD MOUNTAIN', 420, 'jingle', 0.46, 'snow'); L.up = 32
 a = L.act('UP THE MOUNTAIN')
 a.say(2, 'SHAD', '(on the phone) Dress warm, bud! And if the snow starts to GLOW, run!')
-a.run(16); a.gap(3); a.run(12, fly=True); a.highblock(gift='tree'); a.gap(3); a.run(10, foes=2); a.stairs(); a.gap(3); a.run(12)
+a.run(16); a.gap(3); a.run(12, fly=True); a.highblock(); icewall(a); a.gap(3); a.run(10, foes=2); a.stairs(); a.gap(3); a.run(12)
 a.say(a.c, 'DAD', 'What do you call a wizard in a snowstorm? LOST, bud. He is just... he is lost. So am I.')
 a.say(28, 'KINAN', 'That wind is trying to push me OFF this mountain!')
 a.run(14, hidden=True); cast(a, a.c - 6, 'dad', bark='IS THIS THE PARKADE?'); a.shelves(visible='heart'); a.gap(3); a.run(12); cast(a, a.c - 5, 'elf', bark='GO GET HIM!', gift=5); a.tunnel(8, golden=True); a.run(10)
@@ -513,14 +539,14 @@ zone(a, 'wind'); a = L.act('THE WIZARD\'S STAIRS')
 a.say(3, 'ANNIE', "The ice is climbing up the stairs! It will freeze ANYTHING it touches. Go, go, go!")
 a.run(16, foes=0); cast(a, 11, 'annie', bark='CHALO, CHALO!')
 shaft(a, 'frost', None, floors=4, say=['ANNIE', 'The frost is rising! CLIMB!'],
-      done=['KINAN', 'I made it! And there is a light on up there. Somebody is... carving something?'], spd=0.62)
+      done=['KINAN', 'I made it! And there is a light on up there. Somebody is... carving something?'], spd=CLIMB[L.xn])
 L.write(OUT + 'l17.js', HD)
 
 # ---- 18 THE BLIZZARD WIZARD ----
 L = lv(PEAK, 18, 'THE BLIZZARD WIZARD', 420, 'deck', 0.48, 'snow')
 a = L.act('THE LAST STORM')
 a.say(2, 'KINAN', 'One wizard. One frozen festival. One kid with a LOT of snowballs. Let us go!')
-a.run(16, foes=2); a.gap(3); a.run(12, fly=True); a.highblock(gift='popper'); a.gap(3); a.run(12, foes=2, hidden=True); a.shelves(visible='heart'); a.gap(3); a.run(12)
+a.run(16, foes=2); a.gap(3); a.run(12, fly=True); a.highblock(); icewall(a); a.gap(3); a.run(12, foes=2, hidden=True); a.shelves(visible='heart'); a.gap(3); a.run(12)
 cast(a, a.c - 4, 'dad', act='vac'); a.run(20, foes=4); a.tunnel(8, golden=True); a.run(10); cast(a, a.c - 4, 'cat2', bark='...MEOW.', gift='heart')
 zone(a, 'wind'); a = L.act('SECOND PLACE')
 a.run(16, foes=1); a.gap(3); a.run(12, foes=0); boss_room(a, 'xmas-wizard')
@@ -559,6 +585,8 @@ a.say(3, 'KINAN', 'TEN! NINE! EIGHT! ...Wait. The clock is not moving.')
 a.run(18); cast(a, 9, 'clock'); cast(a, 20, 'shad', bark='ANY SECOND NOW!'); a.gap(3); a.run(12, fly=True); a.stairs()
 a.say(a.c + 2, 'DAD', "I'd tell you a joke about a broken clock, bud, but this isn't the TIME.")
 a.run(14, hidden=True); cast(a, a.c - 6, 'dad', bark='TICK... TICK...'); a.gap(3); a.run(12); a.tunnel(8); a.run(10)
+a.say(a.c, 'DAD', 'Take my stopwatch, bud. It makes everything go SLOW. You could say it buys you a few SECONDS.')
+power(a); a.run(12, foes=3)
 a = L.act('EVERY SINGLE CLOCK')
 a.say(3, 'ANNIE', 'The oven clock, the car clock, my PHONE! All 11:59! Somebody has stolen midnight, detective!')
 a.run(16, foes=2); cast(a, 11, 'annie', bark='EVEN MY PHONE!'); a.shelves(visible='heart'); a.gap(3); a.run(12); cast(a, a.c - 5, 'clock'); a.tower('ladder'); a.gap(3); a.run(12); cast(a, a.c - 5, 'cat3', bark='PURRRR.', gift=3)
@@ -650,9 +678,9 @@ a.run(12)
 airlock(a); a.run(8)
 a = L.act('UP THE TOWER')
 a.say(3, 'DAD', "Bud, before you go up... the confetti machine is up there. And I may have leaned on it.")
-a.run(16, foes=0); cast(a, 11, 'dad', bark='OOPS. AGAIN.')
+a.run(16, foes=0); cast(a, 11, 'dad', bark='OOPS. AGAIN.'); power(a)
 shaft(a, 'confetti', None, floors=4, say=['DAD', 'It is ALL coming out, bud! CLIMB!'],
-      done=['KINAN', "The gears are JAMMED! A mitten, a cookie, a pencil, a clamp, a battery... and MOM'S SOCK?! They ALL did it!"], spd=0.62)
+      done=['KINAN', "The gears are JAMMED! A mitten, a cookie, a pencil, a clamp, a battery... and MOM'S SOCK?! They ALL did it!"], spd=CLIMB[L.xn])
 L.write(OUT + 'l23.js', HD)
 
 # ---- 24 MIDNIGHT: everybody did it ----
@@ -668,7 +696,7 @@ a.run(16, foes=0); cast(a, a.c - 11, 'snowman', bark='HATS FOR EVERYBODY!')
 a = L.act('THE LONGEST HILL')
 a.say(3, 'DAD', '(on the phone) That rumbling, bud? The fireworks shook the snow loose. ALL the snow.')
 a.run(14); a.gap(3); a.run(10); a.stairs(); a.run(8); a.gap(3); a.run(10); a.highblock(); a.run(8); a.gap(3); a.run(10); a.tunnel(7, golden=True); a.run(8); a.gap(3); a.run(18)
-a.boss = {'kind': 'chase', 'look': 'snow', 'startCol': 8, 'col1': a.c - 12, 'spd': 2.15,
+a.boss = {'kind': 'chase', 'look': 'snow', 'startCol': 8, 'col1': a.c - 12, 'spd': 2.3,
           'say': ['CHENOA', 'SNOW! So much snow! RUN, little bro!'], 'done': ['KINAN', 'Made it! And there they are. ALL the suspects. In ONE room.']}
 a = L.act('THE CONFESSION')
 x = 0; a.run(112, foes=0)

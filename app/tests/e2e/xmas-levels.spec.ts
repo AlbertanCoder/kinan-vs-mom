@@ -62,12 +62,13 @@ for (const w of [1, 2, 3, 4]) test(`World ${w}: walk the map stop by stop, beat 
   }
   const before = await page.evaluate(() => (window as unknown as Win).__k11.progress().wallet), seen: string[] = [];
   const openIt = async () => {
-    for (let k = 0; k < 9 && await page.locator('#xpBtn').isVisible(); k++) { seen.push(await page.locator('#xpSay').innerText()); await expect(page.locator('#xpBtn')).toBeInViewport({ ratio: 1 }); await page.locator('#xpBtn').click(); }
+    for (let k = 0; k < 16 && await page.locator('#xpBtn').isVisible(); k++) { seen.push(await page.locator('#xpSay').innerText()); await expect(page.locator('#xpBtn')).toBeInViewport({ ratio: 1 }); await page.locator('#xpBtn').click(); }
     await onMap(page, w, at(5));
     await expect(page.locator('#xmasGift')).toBeInViewport({ ratio: 1 });
   };
   await openIt();
   expect(seen.join(' ')).toContain(card);
+  if (w === 4) { const all = seen.join(' '); for (const q of ["I couldn't wrap this one, so I built it for you instead.", 'Every level, every joke, every silly cat.', 'you can play it any time you miss us.', 'Merry Christmas, little bro. Love you.']) expect(all).toContain(q); }   /* the very last box, from Shad */
   await page.locator('#xmasGift').click();   /* opening it again is allowed, but pays nothing */
   await openIt();
   if (w < 4) { await page.locator('#owNext').click(); await onMap(page, w + 1, 0); }   /* the case is solved: the way on is open */
@@ -91,6 +92,30 @@ test('a level that did not download is fetched when it is played, never a "can\'
   shut = false;
   await play(page, 'xmas-1');
   await expect(page.locator('body')).not.toContainText("can't load");
+});
+
+/* 2026-12-23: one new power a world, and an ice level opened first (it once broke while the level was being built) */
+test('the Christmas powers: the toque takes a hit, the boots jump twice, hot chocolate melts ice, the stopwatch slows', async ({ page }) => {
+  const errors = watch(page);
+  await open(page);
+  type G = { __k11: { playLevel: (id: string) => void; give: (k: string) => void; petWorld: () => { P: Record<string, number | boolean>; L: { iceBlk?: Map<number, { x: number; y: number }> } }; hurtMe: () => void } };
+  const go = (id: string, kind: string) => page.evaluate(([i, k]) => { const D = (window as unknown as G).__k11; D.playLevel(i); D.give(k); }, [id, kind]);
+  const P = () => page.evaluate(() => { const { P: q, L } = (window as unknown as G).__k11.petWorld(); return { hp: q.hp, toque: !!q.toque, jumps: q.airJumps, warm: q.warm || 0, slow: q.slow || 0, ice: L.iceBlk ? L.iceBlk.size : -1 }; });
+  await go('xmas-15', 'mug');
+  await expect.poll(async () => (await P()).ice).toBeGreaterThan(0);
+  const ice = (await P()).ice;
+  await page.evaluate(() => { const { P: q, L } = (window as unknown as G).__k11.petWorld(), b = [...L.iceBlk!.values()][3]; q.x = b.x - 14; q.y = b.y; });
+  await expect.poll(async () => (await P()).ice).toBeLessThan(ice);
+  await go('xmas-1', 'toque');
+  const hp = (await P()).hp;
+  await page.evaluate(() => (window as unknown as G).__k11.hurtMe());
+  await expect.poll(async () => (await P()).toque).toBe(false);
+  expect((await P()).hp).toBe(hp);
+  await go('xmas-7', 'boots');
+  await expect.poll(async () => (await P()).jumps).toBe(1);
+  await go('xmas-19', 'watch');
+  await expect.poll(async () => (await P()).slow).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
 });
 
 /* 2026-12-22: the voices (every line recorded, fetched before it is needed, heard at once) and the Christmas powers */

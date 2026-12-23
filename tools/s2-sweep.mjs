@@ -40,7 +40,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 4183;
+const PORT = Number(process.env.KV_SWEEP_PORT) || 4183;   /* a port of its own lets groups of levels run side by side */
 const OUT_DIR = join(ROOT, 'app', 'audit', 'season2-ready');
 const DEFAULT_OUT = join(OUT_DIR, 'sweep.json');
 const args = process.argv.slice(2);
@@ -295,7 +295,7 @@ function pageInstall() {
       const fx = Math.floor((front + dir * 3) / T);
       /* a wall in front of his feet: how tall? */
       let hgt = 0; for (let r = frow; r >= frow - 20 && solid(fx, r); r--) hgt++;
-      const board = L.boards && L.boards.size && L.boards.has((frow + up) * L.w + fx);
+      const board = (L.boards && L.boards.size && L.boards.has((frow + up) * L.w + fx)) || !!(L.iceBlk && L.iceBlk.has((frow + up) * L.w + fx));
       if (board) { fire = true; }
       else if (hgt > 0 && hgt <= 4) { wantJump = true; holdN = 18; }
       else if (hgt > 4) {
