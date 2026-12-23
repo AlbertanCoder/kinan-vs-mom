@@ -209,6 +209,13 @@ the boss's kind names the fight:
 
 Their numbers sit in `phases` (`beam`, `see`, `look`; `loops`; `cuts`).
 
+### Try it with several starts
+
+One clear can be luck. Run a new or changed level with several starts: `node tools/s2-sweep.mjs --levels xmas-10 --seed 1`,
+then `--seed 2`, `--seed 3`. On 2026-12-23 one start said "cleared" while others showed an avalanche that caught him in a
+trench between two posts, and a motor that never froze. When the robot fails, find out who is wrong, the level or the robot,
+before changing either: play the spot with real keys. Do not edit the code while it runs (it then refuses to save its results).
+
 ## 5. The rules (the gate enforces the ones marked ⚙)
 
 1. **The feel table (Contract §1.1) is LOCKED. Change the level, never a number.** If a jump is too hard, move the platform.
