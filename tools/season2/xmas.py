@@ -194,7 +194,7 @@ def crowd(L, per100):   # World 4 is the busiest one (2026-12-23, an outside che
             if r[0] != 'run' or r[3].get('foes') == 0 or not r[2] or r[2][0] < 10: continue
             for c in range(max(r[1] + 3, 15), r[1] + r[2][0] - 2):
                 if any(p <= c <= q for p, q in no) or any(abs(c - m) < 4 for m in near) or any(h[0] - 2 <= c <= e for h, e in zip(a.hazards, ends)): continue
-                spots += [(a, c, r, 0), (a, c, r, 1)]
+                spots += [(a, c, r, 0)] + ([(a, c, r, 1)] if c >= 40 else [])   # (nothing flies at him in a part's first steps: a paper plane got nearly everybody two seconds into 19)
     n = 0
     while sum(len(a.foes) for a in acts) < per100 * width / 100:   # walkers keep three columns between them, fliers six
         def room_(s): return min([abs(f[0] - s[1]) for f in s[0].foes if (f[1] < 11) == bool(s[3])] + [20])
@@ -741,7 +741,7 @@ L = lv(HOME, 19, 'ELEVEN FIFTY-NINE', 405, 'deck', 0.28, 'laundry')
 a = L.act('THE PARTY')
 a.say(2, 'SHAD', "Happy New Year's Eve, bud! One minute to midnight! Get ready to count down!")
 a.say(3, 'KINAN', "TEN! NINE! EIGHT! ...Wait. The clock isn't moving.")
-a.run(18); cast(a, 9, 'clock'); cast(a, 20, 'shad', bark='ANY SECOND NOW!'); a.gap(3); a.run(12, fly=True); toys_w4.beat1(a)
+a.run(18); cast(a, 9, 'clock'); cast(a, 20, 'shad', bark='ANY SECOND NOW!'); a.gap(3); a.run(12); toys_w4.beat1(a)
 a.say(a.c + 2, 'DAD', "I'd tell you a joke about a broken clock, bud, but this isn't the TIME.")
 a.run(14, hidden=True); cast(a, a.c - 6, 'dad', bark='TICK... TICK...'); a.gap(3); a.run(18, foes=2)
 a.say(a.c, 'DAD', 'Take my stopwatch, bud. It makes everything go SLOW. You could say it buys you a few SECONDS.')

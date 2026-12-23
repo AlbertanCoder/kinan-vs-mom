@@ -867,6 +867,10 @@ html.sideways .hud .iconbtn.menubtn{width:auto;min-width:76px;font-size:13px}
 }
 /* a real boss arena in a Season 2 style level (the Christmas ones): the boss's line sits at the bottom, clear of its health bar */
 .stage.s2play.bossmode .bossline,.stage.s2play.bosstalk .bossline{top:auto!important;bottom:6px!important}
+/* an upright phone (Christmas): the talk stands in the empty space under the picture, big enough to read, and never over Kinan */
+html.uprightplay .stage.s2play.xmasplay .bossline{top:calc(100% + 12px)!important;bottom:auto!important;font-size:16px!important;line-height:1.3;padding:7px 12px;max-width:94%!important}
+html.uprightplay .stage.s2play.xmasplay .toast{margin-top:0}
+html.uprightplay .stage.s2play.xmasplay.pzroom .toast.pztitle{top:auto!important;bottom:5px}
 /* the fight at the top of a big Christmas climb: the floor (Fizz's numbers!) is at the very bottom, so the talk goes to the top */
 .stage.s2play.sumboss.sumtop .bossline{top:34px!important;bottom:auto!important}html.sideways .stage.s2play.sumboss.sumtop .bossline{top:calc(var(--hudh) + 34px)!important}.stage.s2play.sumboss.sumtop .toast{top:36px!important}html.sideways .stage.s2play.sumboss.sumtop .toast{top:calc(var(--hudh) + 36px)!important}
 /* a Christmas boss's hint lies over his own name bar for a moment, never over the scoreboard or what he shows */
@@ -4700,6 +4704,13 @@ const Story = {
     Story.pump();
   },
   /* the next line of the talk (2026-12-23): this one stops, the one after it starts at once */
+  /* he walks into a new place (Christmas): the lines from before it are over, so the one that explains the place comes at once */
+  arrive(x0) {
+    if (!L || !isXmas(L.levelId)) return;
+    const old = (x) => { const ta = x && TALK_AT[x.id]; return ta ? !ta.hold && ta.lvl === L.levelId && ta.x < x0 - 2 * T : false; };
+    Story.q = Story.q.filter((x) => { if (!old(x)) return true; Story.late.push(x.id); return false; });
+    if (old(Story.cur)) { const c = Story.cur; Story.hush(c); Story.done(); }
+  },
   next() {
     const c = Story.cur;
     if (!c) return false;
@@ -10195,8 +10206,13 @@ applySubsVoices();
 /* captions for the soundtrack: one label whenever the music changes */
 const musicPlay0 = Music.play.bind(Music);
 Music.play = (name) => { if (name && name !== Music.name) caption('(♪ ' + ({ title: 'menu theme', stage: 'stage theme', boss: 'boss theme', final: 'finale theme', jingle: 'Jingle Bells', deck: 'Deck the Halls', july: 'beach music' }[name] || name + ' music') + ')'); return musicPlay0(name); };
+let againT = 0;
 $('#restartBtn').addEventListener('click', () => {
-  setPaused(false); SFX.click();
+  if (Date.now() - againT < 350) return;   /* (a double tap is one tap) */
+  if (L && L.authored && isXmas(L.levelId) && !kart && !smash && !L.cleared && Date.now() - againT > 4000) {   /* Christmas: one slip of the thumb never costs him the whole level */
+    againT = Date.now(); SFX.click(); const b = $('#restartBtn'), t = [...b.childNodes].find((q) => q.nodeType === 3 && q.textContent.trim()) || b, was = t.textContent; t.textContent = 'Sure? Tap again'; setTimeout(() => { if (t.textContent === 'Sure? Tap again') t.textContent = was; }, 4000); return;
+  }
+  againT = 0; setPaused(false); SFX.click();
   if (smash) { smashRematch(); return; }
   if (kart) { kartRestart(); return; }
   if (L && L.explorer) { startExplorer(L.explorer, true); return; }   /* the world map: walk it again */
@@ -14203,7 +14219,7 @@ function pzWin(R) {
   updHud(); if (!R.said) pzSay(R, 'done');
 }
 function pzTick() {
-  const at = pzNow(); if (!!at !== pzTalkLow) { pzTalkLow = !!at; el.stage.classList.toggle('pzroom', pzTalkLow); }
+  const at = pzNow(); if (!!at !== pzTalkLow) { pzTalkLow = !!at; el.stage.classList.toggle('pzroom', pzTalkLow); if (at) Story.arrive(at.x0); }
   if (!L.s2.pz) return;
   if (!L.pzAt) pzSet();
   if (P.pzFace && --P.pzFace.t <= 0) P.pzFace = null;
@@ -14760,7 +14776,7 @@ PZV.jugs = {
     B('#1b1220', 46, -190, 306, 10); B('#c8823c', 46, -189, 306, 8); B('#f0b46a', 46, -188, 306, 2); for (const x of this.JX) { B('#1b1220', x - 8, -184, 16, 12); B('#c8823c', x - 7, -184, 14, 11); B('#1b1220', x - 5, -173, 10, 5); B('#8a5a2a', x - 4, -173, 8, 4); }
     B('#1b1220', 54, base, 292, 6); B('#a8743a', 55, base + 1, 290, 4); B('#d8a060', 55, base + 1, 290, 1);
     pzJug(X + this.JX[0], Y + base, row[0], R.va, -1); pzJug(X + this.JX[1], Y + base, row[1], R.vb, 1);
-    [[0, q.a], [1, q.b]].forEach(([i, v]) => { const x = this.JX[i]; pzT(String(v), X + x, Y + base - 7, 13, ok && v === row[2] ? '#7dff9a' : '#ffffff'); pzT('HOLDS ' + row[i], X + x, Y + top(row[i]) - 12, 7, '#ffe9a0'); });
+    [[0, q.a], [1, q.b]].forEach(([i, v]) => { const x = this.JX[i]; pzT(String(v), X + x, Y + base - 7, 13, ok && v === row[2] ? '#7dff9a' : '#ffffff'); pzT('HOLDS ' + row[i], X + x, Y + Math.max(-161, top(row[i]) - 12), 7, '#ffe9a0'); });
     const f = R.fx; if (f) { const i = f.k === 'fa' ? 0 : f.k === 'fb' ? 1 : -1; if (i >= 0) { B('#6b3a1e', this.JX[i] - 3, -168, 6, 168 + base - 4); B('#8a5230', this.JX[i] - 3, -168, 2, 168 + base - 4); }
       if (f.k === 'ab' || f.k === 'ba') { const a = f.k === 'ab' ? 0 : 1, x0 = X + this.JX[a] + (a ? -23 : 23), x1 = X + this.JX[1 - a] + (a ? 12 : -12), y0 = Y + top(row[a]), y1 = Y + base - 8; for (const [c, w] of [['#1b1220', 6], ['#8a5230', 4]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo((x0 + x1) / 2, y0 - 34, x1, y1); ctx.stroke(); } ctx.lineWidth = 1; } }
     /* the lock is a thirsty mug with a face */
@@ -14997,7 +15013,7 @@ PZV.case = {
       pzT(CASE_WHO[i].toUpperCase(), x, Y - 67, 7, '#ffe9a0', 'center', 0);
       if (this.owner(R, i) && !(K && K.c === i && K.t > 30)) { const hot = R.miss && R.miss.k === k && R.miss.t % 14 < 8, Q = pzB(x + 18, Y - 106); Q('rgba(0,0,0,.25)', -7, -6, 16, 16); Q(hot ? '#ffd93d' : '#ffffff', -8, -8, 16, 16); caseItem(i, x + 18, Y - 106, hot ? 1.25 : 1); Q('#e8364b', -1, -10, 3, 3); }
       if (mx < 470) { const h = R.hopP[k] > 0 && !u ? (R.hopP[k] - 1) % 26 + 1 : u ? u % 13 + 13 : 0; xcastDraw({ who: CASE_WHO[i], o: {}, face: u ? 1 : P.x + 5 < R.x0 + this.XS[k] ? -1 : 1, seed: i, hop: h }, X + mx + dx, Y + my - up); }
-      if (s.mark[k] && !u) { const w = 2 + Math.sin(frame / 9) * 0.3; pzOval(x, Y - 98, 17, 25, '#1b1220', w + 2); pzOval(x, Y - 98, 17, 25, '#ff3b50', w); }
+      if (s.mark[k] && !u) { const w = 2 + Math.sin(frame / 9) * 0.3; pzOval(x, Y - 99, 17, 21, '#1b1220', w + 2); pzOval(x, Y - 99, 17, 21, '#ff3b50', w); }
     }
     /* the board over them: a clue and what is known about it; the magpie's cards; the last question */
     pzPanel(X + px, Y + py, pw, 47, '#c89a68', '#6a4428', '#a87a4a'); for (let q = 0; q < 40; q++) B(q % 2 ? '#b88a58' : '#d8aa78', px + 2 + (q * 53) % (pw - 4), py + 2 + (q * 29) % 43, 2, 1);
@@ -15833,7 +15849,7 @@ XC_LOOKS.wheel = {
     const C = B.C, f = C.f, S = B.summitY, ph = Math.min(3, B.hits), k0 = P.x + P.w / 2, wl = B.x0 + 24, wr = B.gateCol * T - 24, pan = (x) => clamp(Math.floor((x - B.x0) / 72), 0, 5);
     f.t--; f.face = f.st === 'air' ? Math.sign(f.vx) || f.face : Math.sign(k0 - f.x) || f.face;
     if (f.st === 'enter') { if (f.t <= 0) { f.st = 'tell'; f.t = warnT(62); f.more = ph > 1 && !tough().soft ? 1 : 0; } }
-    else if (f.st === 'tell') { if (f.t === 50) AudioSys.tone(150, 0.4, { type: 'sawtooth', vol: 0.07, slide: 105 }); if (f.t > (tough().soft ? 26 : 10)) f.aim = clamp(k0, wl, wr); if (f.t <= 0) { const n = warnT(48 - ph * 2); f.st = 'air'; f.t = n; f.vx = (f.aim - f.x) / n; f.vy = -0.36 * n / 2; SFX.spring(); } }
+    else if (f.st === 'tell') { if (f.t === 50) AudioSys.tone(150, 0.4, { type: 'sawtooth', vol: 0.07, slide: 105 }); if (f.t > (tough().soft ? 26 : tough().more ? 10 : 18)) f.aim = clamp(k0, wl, wr); if (f.t <= 0) { const n = warnT(48 - ph * 2); f.st = 'air'; f.t = n; f.vx = (f.aim - f.x) / n; f.vy = -0.36 * n / 2; SFX.spring(); } }
     else if (f.st === 'air') {
       f.x += f.vx; f.vy += 0.36; f.y = Math.min(S, f.y + f.vy);
       /* only on her way DOWN (2026-12-23): the game tells him to stand on the cracked ice, where she stands herself; taking off beside him she took a heart at once, every time */
@@ -16818,6 +16834,7 @@ function s2Say(who, text, secs, back) {
 }
 function s2SayAll(lines) {   /* several lines in a row, all ahead of what waits (a boss and its tip) */
   if (!STORY || !STORY.lines) { lines.forEach((t) => s2Say(t[0], t[1], t[2])); return; }
+  if (L && isXmas(L.levelId)) Story.arrive(P.x + 9 * T);
   const ids = lines.map((t) => { const id = 's2say_' + (++s2LineN); STORY.lines[id] = [t[0], t[1], Math.max(t[2] || 0, Math.min(6, Math.max(2.4, t[1].length / 15))), null]; S2SAY_AT[id] = { lvl: L ? L.levelId : null, last: false }; return id; });
   Story.add(ids, 'open', true);
 }
@@ -32152,15 +32169,21 @@ function* whRoomMake() {
 function whRoomX() { const A = L && L.arena; return A && A.K.xf === 'bread' && A.state === 'open' && L.w > A.gateR + 104 ? (A.gateR + 1) * T + 4 + (pzCaseRoom() ? 28 * T : 0) : null; }
 /* first the front hall, where he solves the case (PZV.case): its 44 px before the room, and its floor boards */
 function whHallAt() { const R = whRoomX() != null && pzCaseRoom(); if (!R) return null; const x = Math.round(R.x0 - 44 - camX); return x > W || x < -500 ? null : x; }
+/* (2026-12-23, an inspection: from the snow he saw a strip of green wallpaper beside the house) */
+function whDark(x, w) {
+  const R = pzCaseRoom(), near = R && P.x + P.w > R.x0 - 150; if (x >= W || !R) return;
+  if (w === 44) L.whLit = clamp((L.whLit || 0) + (near ? 0.07 : -0.07), 0, 1);
+  if ((L.whLit || 0) < 1) { ctx.fillStyle = 'rgba(16,13,34,' + (1 - (L.whLit || 0)).toFixed(2) + ')'; ctx.fillRect(x, -200, Math.min(w, W - x + 10), 460); }
+}
 function whRoomBack() {   /* before the tiles: the presents in the air stay in front of the wallpaper */
-  whWarm(); const hall = whHallAt(); if (hall != null) ctx.drawImage(pzHall(), 0, 0, 44, 240, hall, -48, 44, 240);
+  whWarm(); const hall = whHallAt(); if (hall != null) { ctx.drawImage(pzHall(), 0, 0, 44, 240, hall, -48, 44, 240); whDark(hall, 44); }
   const x0 = whRoomX(); if (x0 == null) return; const x = Math.round(x0 - camX); if (x > W || x < -WH_ROOM.w - 10) return;
   const im = whRoom(), sx = Math.max(0, -x), dx = Math.max(0, x), w = Math.min(im.width - sx, W + 8 - dx); if (w > 0) ctx.drawImage(im, sx, 0, w, 192, dx, 0, w, 192);
   for (let q = Math.floor(sx / 13); q * 13 < Math.min(WH_ROOM.w - 44, sx + W + 20); q++) { const X = x + 8 + q * 13, y = 36 + Math.round(Math.abs(Math.sin(q * 0.42)) * 7); ctx.fillStyle = '#1f5a38'; ctx.fillRect(X - 7, y - 3, 13, 4); ctx.fillStyle = '#2f7a4a'; ctx.fillRect(X - 5, y - 4, 4, 3); ctx.fillRect(X + 2, y - 2, 3, 3); const c = XF_BULB[(q + Math.floor(frame / 30)) % 5]; ctx.fillStyle = c; ctx.fillRect(X, y, 3, 3); if (q % 3 === Math.floor(frame / 30) % 3) glowDisc(X + 1, y + 1, 6, c, 0.4); }
   for (let q = 0; q < 10; q++) { const X = x + WH_ROOM.c0 + Math.round(whLampAt(q) * T); if (X < -40 || X > W + 40) continue; ctx.fillStyle = '#1b1220'; ctx.fillRect(X, 34, 1, 14); ctx.fillStyle = '#d8a040'; ctx.fillRect(X - 6, 48, 13, 2); ctx.fillStyle = '#ffe9a8'; ctx.fillRect(X - 5, 50, 11, 5); ctx.fillStyle = '#ffffff'; ctx.fillRect(X - 3, 51, 7, 3); glowDisc(X, 54, 26, 'rgba(255,214,130,.6)', 0.55 + Math.sin(frame / 40 + q) * 0.05); }
 }
 function whRoomFloor() {   /* over the ground tiles: boards, a runner and the cellar */
-  const hall = whHallAt(); if (hall != null) ctx.drawImage(pzHall(), 0, 240, 476, 48, hall, 192, 476, 48);
+  const hall = whHallAt(); if (hall != null) { ctx.drawImage(pzHall(), 0, 240, 476, 48, hall, 192, 476, 48); whDark(hall + 44, W); }
   const x0 = whRoomX(); if (x0 == null) return; const x = Math.round(x0 - camX); if (x > W || x < -WH_ROOM.w - 10) return;
   const im = whRoom(), sx = Math.max(0, -x), dx = Math.max(0, x), w = Math.min(im.width - sx, W + 8 - dx); if (w > 0) ctx.drawImage(im, sx, 192, w, 48, dx, 192, w, 48);
 }
@@ -32466,7 +32489,7 @@ Object.assign(S2BG_LAYERS, {
       ctx.fillStyle = 'rgba(14,10,34,.8)'; for (let q = 0; q < 92; q += 2) ctx.fillRect(x + q + 1, 69 + Math.round(Math.sin(q / 92 * 3.14) * 12), 2, 1);   /* the wire */
       for (let q = 0; q < 12; q++) { ctx.fillStyle = on ? ['#e8364b', '#f6c445', '#44c55a', '#6fc8ff'][(q + Math.floor(frame / 20)) % 4] : '#3a4a78'; ctx.fillRect(x + q * 8, 70 + Math.round(Math.sin(q / 11 * 3.14) * 12), 3, 4); }
     }));
-    if (D > 0) { ctx.fillStyle = 'rgba(6,14,48,' + (0.5 * D).toFixed(2) + ')'; ctx.fillRect(0, 0, W, H); } },
+    if (D > 0) { ctx.fillStyle = 'rgba(6,14,48,' + (0.5 * D).toFixed(2) + ')'; ctx.fillRect(-20, -H * 4, W + 40, H * 6); } },   /* (as high as the camera goes: it used to stop at a line across the sky) */
   /* inside a palace carved out of ice */
   xice(o, p1, p2) { s2bgRep(p1, 120, (x) => { ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(x + 20, 34, 60, 142); ctx.beginPath(); ctx.arc(x + 50, 36, 30, Math.PI, 0); ctx.fill(); ctx.fillStyle = 'rgba(20,60,120,.28)'; ctx.fillRect(x + 28, 44, 44, 132); ctx.beginPath(); ctx.arc(x + 50, 46, 22, Math.PI, 0); ctx.fill(); });
     s2bgRep(p2, 150, (x, k) => { ctx.fillStyle = '#7ab8e0'; ctx.fillRect(x, 14, 18, 162); ctx.fillStyle = '#d8f2ff'; ctx.fillRect(x + 3, 14, 4, 162); ctx.fillStyle = '#a8dcf4'; ctx.fillRect(x - 5, 14, 28, 7); ctx.fillRect(x - 4, 166, 26, 8); for (let q = 0; q < 6; q++) { const l = 8 + s2bgH(k * 7 + q, 5) * 4; ctx.fillStyle = '#d8f2ff'; ctx.beginPath(); ctx.moveTo(x + 26 + q * 20, 0); ctx.lineTo(x + 36 + q * 20, 0); ctx.lineTo(x + 31 + q * 20, l + 8); ctx.fill(); }
@@ -32689,6 +32712,7 @@ function xmasLast() {
   curScreen = 'xmaslast'; el.stageLbl.textContent = gameLabel() + ' · CHRISTMAS';
   const cv = $('#xpCanvas'), g = cv.getContext('2d'), btn = $('#xpBtn'), say = $('#xpSay'), id = ++xpLoop;
   say.innerHTML = '<div class="xpcard">A small box, a bit squashed. There is too much tape on it.</div>';
+  if (keyboardSeen) btn.focus({ preventScroll: true });   /* (Enter and Space open it) */
   btn.addEventListener('click', () => {
     AudioSys.init();
     if (step >= XLAST.length - 1) { SFX.click(); xmasScreen({ world: 3, after: true }); return; }
