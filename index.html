@@ -2103,6 +2103,8 @@ const TOUGH = {
 const TOUGH_IDS = ['easy', 'medium', 'hard'];
 const tough = () => TOUGH[progress && progress.tough] || TOUGH.medium;
 const maxHearts = () => tough().hearts;
+/* a warning (longer on easy, a little shorter on hard; medium: the number itself), a pause between attacks, and how fast a boss's wave runs */
+const warnT = (n) => Math.round(n * tough().tell), pauseT = (n) => Math.round(n * tough().rest), waveV = (v) => v * (tough().soft ? 0.82 : tough().more ? 1.12 : 1);
 const imgOf = (c, scale) => '<img alt="" width="' + c.width * (scale || 4) + '" src="' + c.toDataURL() + '">';
 /* ============================================================
    WORLDS — same story, brighter paint
@@ -13458,12 +13460,12 @@ function xcRespawn(B) {   /* back on the highest floor he has reached; a lost fi
 /* icicles: one shakes (marked), then falls. z: [where they hang, where they land (null: none now), [their places]], from the foot and the middle */
 function xcIce(B, z, every) {
   const C = B.C; if (z && z[1] == null) z = null;
-  if (!C.ice && z && ++C.iceT > every) { const x = z[2].map((q) => C.cx + q).sort((a, b) => Math.abs(a - P.x - 5) - Math.abs(b - P.x - 5))[Math.random() < 0.7 ? 0 : 1]; C.ice = { x: x, y: C.foot + z[0], to: C.foot + z[1], t: 0, vy: 0 }; C.iceT = 0; s2Sound('creak'); }
+  if (!C.ice && z && ++C.iceT > pauseT(every)) { const x = z[2].map((q) => C.cx + q).sort((a, b) => Math.abs(a - P.x - 5) - Math.abs(b - P.x - 5))[Math.random() < 0.7 ? 0 : 1]; C.ice = { x: x, y: C.foot + z[0], to: C.foot + z[1], t: 0, vy: 0 }; C.iceT = 0; s2Sound('creak'); }
   if (C.iceT == null || !z) C.iceT = 40;
   const I = C.ice; if (!I) return;
-  if (++I.t > 48) { I.vy = Math.min(6.5, I.vy + 0.26); I.y += I.vy; if (P.inv <= 0 && overlap(P, { x: I.x - 4, y: I.y, w: 8, h: 20 })) { hurt({ x: I.x, y: I.y }); C.ice = null; sparks(I.x, I.y + 10, 8, ['#d8f2ff', '#ffffff']); } else if (I.y + 20 >= I.to) { C.ice = null; SFX.stomp(); sparks(I.x, I.to - 3, 10, ['#d8f2ff', '#ffffff', '#8fd0f8']); } }
+  if (++I.t > warnT(48)) { I.vy = Math.min(6.5, I.vy + 0.26); I.y += I.vy; if (P.inv <= 0 && overlap(P, { x: I.x - 4, y: I.y, w: 8, h: 20 })) { hurt({ x: I.x, y: I.y }); C.ice = null; sparks(I.x, I.y + 10, 8, ['#d8f2ff', '#ffffff']); } else if (I.y + 20 >= I.to) { C.ice = null; SFX.stomp(); sparks(I.x, I.to - 3, 10, ['#d8f2ff', '#ffffff', '#8fd0f8']); } }
 }
-function xcIceDraw(B, ox) { const I = B.C.ice; if (!I) return; xIcicle(I.x - ox + (I.t <= 48 ? Math.round(Math.sin(frame * 1.6)) : 0), I.y, 20); if (I.t <= 48 && frame % 14 < 9) { ctx.fillStyle = '#e8364b'; ctx.fillRect(Math.round(I.x - ox) - 1, I.y + 24, 3, 9); ctx.fillRect(Math.round(I.x - ox) - 1, I.y + 35, 3, 3); } }
+function xcIceDraw(B, ox) { const I = B.C.ice; if (!I) return; xIcicle(I.x - ox + (I.t <= warnT(48) ? Math.round(Math.sin(frame * 1.6)) : 0), I.y, 20); if (I.t <= warnT(48) && frame % 14 < 9) { ctx.fillStyle = '#e8364b'; ctx.fillRect(Math.round(I.x - ox) - 1, I.y + 24, 3, 9); ctx.fillRect(Math.round(I.x - ox) - 1, I.y + 35, 3, 3); } }
 const xcBoss = () => (L && L.s2 && L.s2.bosses.find((B) => B.C)) || null;
 const xcWideOpen = (b) => !!(b.C && b.C.wide < XC_LOOKS[b.look].wideT[1]);   /* the wide ending is not over yet: the goal waits */
 function xcBack(B) { const C = B.C, ox = Math.round(camX); if (B.x1 - ox < -60 || B.x0 - ox > W + 60) return; ctx.save(); ctx.translate(C.cx - ox, C.foot); XC_LOOKS[B.look].back(B); ctx.restore(); }
@@ -13578,15 +13580,15 @@ const XC_LOOKS = {
     start(B, again) { const C = B.C; C.f = { st: 'enter', t: again ? 50 : 100, n: 0, run: 0, spin: 0, left: 0, kind: '', eggs: [] }; C.pads.arrow.off = true; if (!again) s2SayAll([[S2_SUMMITS.cluck.who, S2_SUMMITS.cluck.start], ['ANNIE', XG_TIP]]); },
     fight(B) {
       const C = B.C, f = C.f, A = C.pads.arrow, ph = Math.min(3, B.hits), ax = A.x + 64, S = B.summitY;
-      for (const e of f.eggs) { e.t++; if (e.t > 46) { e.vy = Math.min(7, e.vy + 0.3); e.y += e.vy; if (P.inv <= 0 && overlap(P, { x: e.x - 6, y: e.y - 7, w: 12, h: 14 })) { hurt({ x: e.x, y: e.y }); e.dead = 1; } else if (e.y > S - 7) { e.dead = 1; SFX.stomp(); sparks(e.x, S - 4, 8, ['#ffffff', '#ffe07a', '#d8f2ff']); } } }
+      for (const e of f.eggs) { e.t++; if (e.t > warnT(46)) { e.vy = Math.min(7, e.vy + 0.3); e.y += e.vy; if (P.inv <= 0 && overlap(P, { x: e.x - 6, y: e.y - 7, w: 12, h: 14 })) { hurt({ x: e.x, y: e.y }); e.dead = 1; } else if (e.y > S - 7) { e.dead = 1; SFX.stomp(); sparks(e.x, S - 4, 8, ['#ffffff', '#ffe07a', '#d8f2ff']); } } }
       f.eggs = f.eggs.filter((e) => !e.dead); f.t--;
       if (f.st === 'enter') { if (f.t <= 0) { f.st = 'tell'; f.t = 46; } }
       else if (f.st === 'tell') { if (f.t === 40) { AudioSys.tone(740, 0.14, { type: 'square', vol: 0.05, slide: 990 }); pop(ax - 16, S - 118, 'BAWK!', 34, '#f6c445'); } if (f.t <= 0) { f.kind = (ph + f.n) % 2 ? 'egg' : 'gust'; f.left = 2 + (ph > 1 ? 1 : 0); f.st = 'atk'; f.t = 1; } }
       else if (f.st === 'atk') {
         if (f.t <= 0) {
           if (f.left-- > 0) {
-            if (f.kind === 'gust') { for (const d of [-1, 1]) B.waves.push({ x: ax + d * 6, vx: d * (1.9 + ph * 0.22), t: 0 }); AudioSys.noise(0.3, { filter: 'bandpass', freq: 800, vol: 0.09 }); f.t = 66 - ph * 5; }
-            else { const k0 = P.x + P.w / 2; for (const x of [k0, k0 + 58, k0 - 58].slice(0, ph > 1 ? 3 : 2)) if (x > B.x0 + 10 && x < B.gateCol * T - 10) f.eggs.push({ x: x, y: S - 128, vy: 0, t: 0 }); f.t = 60 - ph * 4; }
+            if (f.kind === 'gust') { for (const d of [-1, 1]) B.waves.push({ x: ax + d * 6, vx: waveV(d * (1.9 + ph * 0.22)), t: 0 }); AudioSys.noise(0.3, { filter: 'bandpass', freq: 800, vol: 0.09 }); f.t = pauseT(66 - ph * 5); }
+            else { const k0 = P.x + P.w / 2; for (const x of [k0, k0 + 58, k0 - 58].slice(0, ph > 1 ? 3 : 2)) if (x > B.x0 + 10 && x < B.gateCol * T - 10) f.eggs.push({ x: x, y: S - 128, vy: 0, t: 0 }); f.t = pauseT(60 - ph * 4); }
           } else { f.st = 'rest'; f.t = f.kind === 'gust' ? 62 : 56; }
         }
       } else if (f.st === 'rest') { if (f.t <= 0) { f.st = 'open'; f.t = 460; A.off = false; f.n++; SFX.power(); if (!C.hopSaid) { C.hopSaid = true; toast('🧭 <b>HOP ON THE ARROW</b> and RUN! Turn him to <b>NORTH</b>!', 3200); } } }
@@ -13644,7 +13646,7 @@ const XC_LOOKS = {
         R('#12101c', ax - 33, y + 13, 66, 8); R('#4a4f57', ax - 32, y + 14, 64, 6); R('#5ad27a', ax - 32, y + 14, 64 * f.run, 6);
         ctx.font = "700 9px 'Pixelify Sans', monospace"; ctx.textAlign = 'center'; const word = on ? 'RUN! RUN!' : 'HOP ON!'; ctx.fillStyle = '#12101c'; ctx.fillText(word, ax + 1, y + 32); ctx.fillStyle = '#fff6d8'; ctx.fillText(word, ax, y + 31); ctx.textAlign = 'left';
       }
-      for (const e of f.eggs) { const x = Math.round(e.x - ox); ctx.fillStyle = 'rgba(216,40,60,.55)'; ctx.beginPath(); ctx.ellipse(x, S - 1, 11, 3, 0, 0, 6.284); ctx.fill(); const ey = e.t <= 46 ? e.y + Math.sin(frame) : e.y; ctx.fillStyle = '#12101c'; ctx.beginPath(); ctx.ellipse(x, ey, 7, 8.5, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.ellipse(x, ey, 6, 7.5, 0, 0, 6.284); ctx.fill(); R('#8fd0f8', x - 3, ey - 1, 2, 2); R('#8fd0f8', x + 1, ey + 2, 2, 2); if (e.t <= 46 && frame % 12 < 8) { R('#e8364b', x - 1, S - 22, 3, 9); R('#e8364b', x - 1, S - 11, 3, 3); } }
+      for (const e of f.eggs) { const x = Math.round(e.x - ox); ctx.fillStyle = 'rgba(216,40,60,.55)'; ctx.beginPath(); ctx.ellipse(x, S - 1, 11, 3, 0, 0, 6.284); ctx.fill(); const ey = e.t <= warnT(46) ? e.y + Math.sin(frame) : e.y; ctx.fillStyle = '#12101c'; ctx.beginPath(); ctx.ellipse(x, ey, 7, 8.5, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.ellipse(x, ey, 6, 7.5, 0, 0, 6.284); ctx.fill(); R('#8fd0f8', x - 3, ey - 1, 2, 2); R('#8fd0f8', x + 1, ey + 2, 2, 2); if (e.t <= warnT(46) && frame % 12 < 8) { R('#e8364b', x - 1, S - 22, 3, 9); R('#e8364b', x - 1, S - 11, 3, 3); } }
       for (const w of B.waves) { const x = w.x - ox, d = Math.sign(w.vx); R('#ffffff', x - 3, S - 8, 6, 8); R('#a9d8f2', x - 3 - d * 5, S - 5, 5, 5); R('#e8b05a', x - 2, S - 12, 5, 3); }
       s2Pips(B, 4);
     },
@@ -13738,7 +13740,7 @@ XC_LOOKS.wheel = {
   fight(B) {
     const C = B.C, f = C.f, S = B.summitY, ph = Math.min(3, B.hits), k0 = P.x + P.w / 2, wl = B.x0 + 24, wr = B.gateCol * T - 24, pan = (x) => clamp(Math.floor((x - B.x0) / 72), 0, 5);
     f.t--; f.face = f.st === 'air' ? Math.sign(f.vx) || f.face : Math.sign(k0 - f.x) || f.face;
-    if (f.st === 'enter') { if (f.t <= 0) { f.st = 'tell'; f.t = 62; f.more = ph > 1 ? 1 : 0; } }
+    if (f.st === 'enter') { if (f.t <= 0) { f.st = 'tell'; f.t = warnT(62); f.more = ph > 1 && !tough().soft ? 1 : 0; } }
     else if (f.st === 'tell') { if (f.t === 50) AudioSys.tone(150, 0.4, { type: 'sawtooth', vol: 0.07, slide: 105 }); if (f.t > 10) f.aim = clamp(k0, wl, wr); if (f.t <= 0) { const n = 48 - ph * 2; f.st = 'air'; f.t = n; f.vx = (f.aim - f.x) / n; f.vy = -0.36 * n / 2; SFX.spring(); } }
     else if (f.st === 'air') {
       f.x += f.vx; f.vy += 0.36; f.y = Math.min(S, f.y + f.vy);
@@ -13746,9 +13748,9 @@ XC_LOOKS.wheel = {
       if (f.t <= 0) {
         const k = pan(f.x); f.y = S; f.pan[k]++; SFX.stomp(); shakeIt(3); sparks(f.x, S - 2, 14, ['#d8f2ff', '#ffffff', '#8fd0f8']);
         if (f.pan[k] >= 2) { f.st = 'sunk'; f.t = 110; f.k = k; f.x = B.x0 + k * 72 + 36; SFX.power(); pop(f.x - 24, S - 62, 'STUCK!', 60, '#f6c445'); }
-        else { pop(f.x - 18, S - 58, 'CRACK!', 36, '#bfe8ff'); for (const d of [-1, 1]) B.waves.push({ x: f.x + d * 22, vx: d * (1.8 + ph * 0.2), t: 0 }); f.st = 'land'; f.t = f.more > 0 ? 16 : 54 - ph * 5; if (!C.panSaid) { C.panSaid = true; toast('🧊 Stand on the <b>CRACKED</b> ice! Make her land there <b>AGAIN</b>!', 3200); } }
+        else { pop(f.x - 18, S - 58, 'CRACK!', 36, '#bfe8ff'); for (const d of [-1, 1]) B.waves.push({ x: f.x + d * 22, vx: waveV(d * (1.8 + ph * 0.2)), t: 0 }); f.st = 'land'; f.t = f.more > 0 ? 16 : pauseT(54 - ph * 5); if (!C.panSaid) { C.panSaid = true; toast('🧊 Stand on the <b>CRACKED</b> ice! Make her land there <b>AGAIN</b>!', 3200); } }
       }
-    } else if (f.st === 'land') { if (f.t <= 0) { f.st = 'tell'; f.t = f.more > 0 ? 36 : 58 - ph * 4; f.more = f.more > 0 ? 0 : ph > 1 ? 1 : 0; } }
+    } else if (f.st === 'land') { if (f.t <= 0) { f.st = 'tell'; f.t = f.more > 0 ? 36 : warnT(58 - ph * 4); f.more = f.more > 0 ? 0 : ph > 1 && !tough().soft ? 1 : 0; } }
     else if (f.st === 'sunk') { if (f.t <= 0) { B.hits++; f.st = 'ride'; f.t = 150; f.pan = [0, 0, 0, 0, 0, 0]; B.waves = []; flashScreen(); SFX.win && AudioSys.tone(523, 0.5, { type: 'triangle', vol: 0.09, slide: 1046 }); pop(f.x - 24, S - 70, ['', 'WHEEEEE!', 'AGAIN! AGAIN!', 'ONE MORE!', 'WHEEEEE!'][B.hits], 90, '#ff6fae'); if (B.hits >= 4) { f.st = 'done'; f.x = C.cx; xcWin(B); } } }
     else if (f.st === 'ride') { const u = 1 - f.t / 150, a = u * 6.2832; f.rx = C.cx + Math.sin(a) * 150; f.ry = S - 78 - (1 - Math.cos(a)) * 30; if (f.t <= 0) { f.st = 'tell'; f.t = 66; f.x = k0 > C.cx ? wl + 30 : wr - 30; f.y = S; f.more = ph > 1 ? 1 : 0; sparks(f.x, S - 10, 10, ['#ffffff', '#ff6fae']); } }
   },
@@ -13903,7 +13905,7 @@ XC_LOOKS.rocket = {
       if (--f.shotT <= 0) {
         const to = [at], nx = f.num.indexOf(f.next), rest = [0, 1, 2, 3, 4].filter((q) => q !== at && q !== nx); f.toss = (f.toss || 0) + 1;
         if (ph > 0) to.push(rest[Math.floor(Math.random() * rest.length)]); if (ph > 1 && f.toss % 3 === 0 && nx >= 0 && nx !== at) to.push(nx);   /* at him, at some other panel; only now and then at the number he needs */
-        for (const k of to) f.shots.push({ k: k, to: xrMid(B, k), t: 0, n: 58 - ph * 4, x: fx, y: fy }); f.jit = 30; f.shotT = 168 - ph * 12; AudioSys.tone(1300, 0.12, { type: 'sawtooth', vol: 0.04, slide: 700 });
+        for (const k of to) f.shots.push({ k: k, to: xrMid(B, k), t: 0, n: warnT(58 - ph * 4), x: fx, y: fy }); f.jit = 30; f.shotT = pauseT(168 - ph * 12); AudioSys.tone(1300, 0.12, { type: 'sawtooth', vol: 0.04, slide: 700 });
       }
       if (land && P.y + P.h > Y - 4 && f.num[at] && !f.done[at]) {
         const n = f.num[at];
@@ -14166,7 +14168,7 @@ function s2MoleTick(B) {
      rests 5% quicker than the last. His time up (the stomp window) stays the same: shortening it too made World 15's fight
      three times as long (2026-11-14 check: 80 s and a lost fight, against 25 s), not a little harder */
   const wq = L && isXmas(L.levelId) ? 1.1 : 1 - 0.05 * Math.max(0, Math.min(3, ((L && L.levelWorld) | 0) - 12));   /* (the Christmas snowman is a little gentler) */
-  const ph = Math.min(3, B.hits), TELL = Math.round([50, 42, 36, 32][ph] * wq), UP = [118, 96, 80, 68][ph], REST = Math.round([40, 32, 26, 22][ph] * wq);   /* 4 stomps, quicker each time (Shad: "too easy") */
+  const ph = Math.min(3, B.hits), TELL = Math.max(28, warnT([50, 42, 36, 32][ph] * wq)), UP = Math.round([118, 96, 80, 68][ph] * (tough().soft ? 1.25 : 1)), REST = pauseT([40, 32, 26, 22][ph] * wq);   /* 4 stomps, quicker each time (Shad: "too easy") */
   for (const d of B.drops || []) {
     d.t++;
     if (!d.fall) { if (d.t >= 44) d.fall = true; else if (d.t % 6 === 0) part(d.x + rand(-3, 3), d.y + 2, { vx: 0, vy: 0.8, life: 22, size: 1, color: '#c9a27a', g: 0.05 }); continue; }
