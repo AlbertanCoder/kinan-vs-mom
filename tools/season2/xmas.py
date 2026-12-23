@@ -96,6 +96,57 @@ def boxbridge(a):          # a pit too wide to jump: the blue boxes are a bridge
     x = a.c; a.run(9, foes=0, cand=False); lights(a)['switches'] += [[x + 4, 8], [x + 5, 8]]; w = a.c
     a.hazards.append([w, 13, w + 9, 14]); lights(a)['blue'] += [[w + k, 12] for k in range(10)]
     a.cand([[w + k, 10] for k in (2, 3, 6, 7)]); a.c += 10; a.run(6, foes=0)
+# the puzzle rooms (2026-12-23, Shad: "he likes puzzles"; index.html THE PUZZLE ROOMS): one screen, one idea each, dealt anew on
+# every play. The ground under one is flat; the walls, the blocks and the door are the engine's
+PZ_SAY = {
+    'song': ('dad', ['DAD', "These chimneys can SING, bud! Watch the puffs, then hop on them in the same order."],
+             ['DAD', "Say it out loud, bud: this one, then that one. And if something smells... that was the chimney. Honest."],
+             ['DAD', "Bravo, bud! Now that is what I call a SOOT-ophone solo!"]),
+    'scale': ('chenoa', ['CHENOA', "The door only opens when both sides weigh the SAME, little bro. Bonk the presents onto the scale!"],
+              ['CHENOA', "Add up the numbers, little bro. If it goes CLONK, bonk one of them off again and try a different one."],
+              ['DAD', "I stood on a scale once, bud. It said: ONE AT A TIME, PLEASE."]),
+    'socks': ('grandma', ['GRANDMA (EDMONTON)', "(whispering) Who hung these stockings all wrong? Swap them around until every card is true, sweetheart."],
+              ['GRANDMA (EDMONTON)', "(whispering) Find the one with only ONE place to go, dear. Then see who fits beside them."],
+              ['DAD', "(asleep) Zzz... my sock has a hole in one... zzz... best golf sock I ever had... zzz."]),
+    'puck': ('shad', ['SHAD', "The puck slides until it HITS something, bud. Bonk the arrows and put it in the net!"],
+             ['SHAD', "Think backwards, bud. Where does it have to STOP, so the last shot goes in?"],
+             ['DAD', "What do you call a penguin on a hockey rink, bud? The REF. Look at the outfit!"]),
+    'train': ('grandpa', ['GRANDPA', "In my day the cars were in the RIGHT order. Bonk the turntable until our train looks like the sign."],
+              ['GRANDPA', "Fix the very LAST car first. Bring it up to the engine, then turn the whole train around."],
+              ['DAD', "Never stand behind a train with a cold, bud. It goes ah... ah... ah-CHOO-CHOO!"]),
+    'bake': ('mom', ['MOM', "Somebody ripped up my secret recipe! Three things, in the right order. Bake one, look at the board, try again."],
+             ['MOM', "A green check is perfect, sweetie. A question mark means: right thing, wrong SPOT."],
+             ['DAD', "That cookie is so good, bud, I would marry it. Do not tell your mother. ...She heard me."]),
+    'lights': ('annie', ['ANNIE', "The gate has no power, detective! Every bulb you bonk flips itself AND the ones beside it. Light them ALL!"],
+               ['ANNIE', "Go from left to right, detective. If a bulb is still dark, bonk the one right AFTER it."],
+               ['DAD', "How many dads does it take to change a light bulb, bud? None. We say it is FINE, and sit in the dark."]),
+    'beam': ('chenoa', ['CHENOA', "It is a light made of ICE, little bro! Turn the mirrors until it hits the crystal by the door."],
+             ['CHENOA', "Follow the light with your finger, little bro. Find the mirror where it goes wrong, and turn THAT one."],
+             ['DAD', "I was scared of mirrors once, bud. Then I took a good look at myself. Now I am TERRIFIED."]),
+    'elves': (None, ['A NAUGHTY ELF', "Tee hee! The key is under ONE hat. And only ONE of us is telling the truth!"],
+              ['GRANDPA', "(on the phone) Pretend the key is under the red hat. How many elves would be right? It has to be ONE."],
+              ['DAD', "Never trust an elf with a secret, bud. They always come up a little SHORT."]),
+    'clocks': ('dad', ['DAD', "Every row of clocks has a secret rule, bud. Work it out, set the last one, and ring the bell!"],
+               ['DAD', "Count how many hours it jumps, bud. Is it always the same jump? Or back and forth? Or more every time?"],
+               ['DAD', "I ate a clock once, bud. It was very TIME-consuming."]),
+    'crane': ('shad', ['SHAD', "Stack ALL the beams on the truck, bud. One at a time, and NEVER a big one on a small one!"],
+              ['SHAD', "The BIG one has to go on the truck first, bud. So park the little ones on the other spot."],
+              ['DAD', "I had a really good joke about that crane, bud. But it might go right over your head."]),
+    'art': ('mom', ['MOM', "Somebody mixed up the painting! Slide the pieces back, sweetie. And do NOT touch the real dinosaurs."],
+            ['MOM', "Do the top row first, sweetie. Then go round and round with the rest."],
+            ['DAD', "What do you call a dinosaur with a toque over his ears, bud? Anything you like. He can't HEAR you!"]),
+}
+def room(a, kind, before=2, after=8):
+    who, say_in, hint, done = PZ_SAY[kind]
+    if before: a.run(before, foes=0, cand=False)
+    x = a.c; a.g(x, x + 27); shapes.level(a, x, x + 27)
+    p = {'kind': kind, 'col': x}
+    if who: p['who'] = who
+    p['say'] = {'in': say_in, 'hint': hint, 'done': done}
+    a.extra.setdefault('puzzles', []).append(p); a.c += 28
+    if after: a.run(after)
+    return x
+def card(a, col, n): cast(a, col, 'clue', clue=('The top half of a recipe! It says what goes in FIRST.', 'The bottom half of a recipe! It says what does NOT go in.')[n], card=n)
 def wheel(a, look):        # something big that turns: the festival's wheel, a clock's hands. Ride it up to the candles
     x = a.c; a.run(16, foes=0, cand=False)
     a.extra.setdefault('hands', []).extend([[x + 7, 6, [4], 620, d, 3, look] for d in (0, 120, 240)])
@@ -195,7 +246,7 @@ a.say(a.c, 'SHAD', 'Snowballs with FACES, bud! A whole gang! I am coming up. CON
 a.run(16, foes=3); cast(a, a.c - 14, 'shad', act='slam')
 a.gap(3); a.run(10); cast(a, a.c - 4, 'cat3', bark='PURRRR.', gift='heart'); a.stairs(); a.tunnel(8, golden=True); a.run(10)
 a.say(a.c, 'DAD', 'I had a good chimney joke, bud, but now I am sick of it. I think I caught the FLUE.')
-a.run(12)
+a.run(12); room(a, 'song', before=0)
 a = L.act('SANTA... CLAWS?')
 a.say(3, 'KINAN', 'Red hat. Big sack. Black mask. Hold on. Santa does not have a TAIL.')
 a.run(14, hidden=True); a.gap(3); a.run(12); boss_room(a, 'xmas-king')
@@ -213,6 +264,7 @@ a.say(a.c - 7, 'CHENOA', "I did NOT eat the gingerbread door. ...Okay. I ate the
 a.tunnel(8); a.run(14, hidden=True)
 clue(a, a.c - 5, "A gift tag. 'To: ME. From: NOBODY.'")
 a.say(a.c - 4, 'KINAN', "'To me, from nobody'? ...That is the saddest gift tag I have ever seen.")
+room(a, 'scale')
 a = L.act('THE TOY SHELVES')
 a.say(3, 'DAD', 'I asked for a boat this year. Your mom says that SHIP has sailed!')
 a.run(14, foes=2); cast(a, 11, 'dad'); a.shelves(visible='cake'); a.gap(3)
@@ -278,7 +330,7 @@ a.run(20); cast(a, 15, 'couch'); cast(a, 15, 'dad', act='sleep'); cast(a, 18, 'g
 a.gap(3); a.run(12, fly=True); a.stairs(); a.gap(3); a.run(12)
 a.say(a.c - 8, 'CHENOA', "Little bro?! I am NOT eating Santa's cookies. You didn't see me. I didn't see you. Go.")
 cast(a, a.c - 5, 'chenoa', bark='CRUNCH.', gift=5)
-a.tunnel(9); a.run(12, hidden=True); a.tower('ladder', visible='heart'); a.run(8)
+a.tunnel(9); a.run(12, hidden=True); a.tower('ladder', visible='heart'); a.run(8); room(a, 'socks')
 a = L.act('THE LAUNDRY ROOM')
 a.say(3, 'KINAN', 'Lava? No. Worse. LAUNDRY.')
 a.run(14, foes=2); a.gap(3); a.run(10); a.shelves(); a.gap(3); a.run(12)
@@ -358,7 +410,7 @@ a.say(a.c, 'SHAD', 'Snowball ambush! I got this one, bud. CONSTRUCTION SLAM!')
 cast(a, a.c + 1, 'shad', act='slam'); a.run(20, foes=4)
 a.say(a.c, "THE GRUMPY SNOWMAN", 'Hey, kid. Those snowmen are my COUSINS. They are not mean. Nobody ever gave them a hat.')
 a.say(a.c + 1, 'KINAN', 'So THAT is why everybody is so grumpy! Okay. I am on the case. The HAT case.')
-a.run(16, foes=2); cast(a, a.c - 11, 'snowman', bark='HMPH. HELLO.')
+a.run(16, foes=2); cast(a, a.c - 11, 'snowman', bark='HMPH. HELLO.'); room(a, 'puck')
 a = L.act('CENTRE ICE')
 a.say(3, 'KINAN', 'Why is there a goalie out here? On Christmas? By himself?')
 a.run(14); a.gap(3); a.run(12); boss_room(a, 'xmas-goalie')
@@ -377,7 +429,7 @@ def low(a, c): a.extra.setdefault('signs', []).append([c, 'duck'])
 L = lv(TRAIN, 9, 'THE NIGHT TRAIN', 408, 'deck', 0.34, 'snow')
 a = L.act('ALL ABOARD')
 a.say(2, 'CHENOA', 'The beeper is getting LOUDER, little bro. North! Follow the train!')
-at(a, 0); a.run(16); cast(a, 11, 'chenoa', bark='CHOO CHOO!')
+at(a, 0); a.run(16); cast(a, 11, 'chenoa', bark='CHOO CHOO!'); room(a, 'train', before=0, after=4)
 at(a, 1); a.run(9, foes=0); cast(a, a.c - 5, 'shad', bark='ALL ABOARD, BUD!')
 a.say(a.c - 7, 'SHAD', 'We are riding on the ROOF, bud! JUMP over the low cables. And under a sign, stay LOW: no jumping!', hold=True)
 ride0 = a.c; pit(a, 2)
@@ -422,12 +474,12 @@ a = L.act('GUMDROP LANE')
 a.say(2, 'KINAN', 'The houses are made of COOKIE. The whole TOWN is made of cookie!')
 a.run(16); a.gap(3); a.run(12, fly=True)
 a.say(a.c + 1, 'CHENOA', "Somebody has been nibbling these houses! It's a CRIME! ...Mmf. A delicious crime.")
-a.run(14, hidden=True); cast(a, a.c - 6, 'chenoa', bark='CRUNCH.', gift=5); a.highblock(); shapes.sled(a); a.gap(3); a.run(12); a.tower('ladder', visible='heart'); a.run(10)
+a.run(14, hidden=True); cast(a, a.c - 6, 'chenoa', bark='CRUNCH.', gift=5); a.highblock(); shapes.sled(a); a.gap(3); a.run(12); card(a, a.c - 5, 0); a.tower('ladder', visible='heart'); a.run(10)
 a = L.act('THE COOKIE ROOFS')
 a.say(3, 'DAD', "Why did the gingerbread man go to the doctor? He felt... hee... he felt CRUM... HAHAHA...", fx='wheeze')
 a.say(3, 'GRANDPA', '(on the phone) Crumby. Three out of ten, son. You are getting better.')
 a.run(14); cast(a, 11, 'dad', bark='THREE!'); a.gap(3); a.run(10); a.ropes(10); a.run(12)
-a.shelves(); a.run(10, foes=2); a.gap(3); a.run(10); a.stairs(); a.tunnel(8, golden=True); a.run(12); cast(a, a.c - 5, 'dog2', bark='WOOF!', gift=3)
+a.shelves(); a.run(10, foes=2); a.gap(3); a.run(10); a.stairs(); a.tunnel(8, golden=True); a.run(12); cast(a, a.c - 5, 'dog2', bark='WOOF!', gift=3); a.run(8); card(a, a.c - 4, 1); room(a, 'bake')
 a = L.act('THE ICING SUGAR AVALANCHE')
 a.say(3, 'MOM', 'Sweetie? Do not sneeze. There is a LOT of icing sugar up on that hill.')
 a.run(14); a.gap(3); a.run(10); a.highblock(); a.run(8); a.gap(3); a.run(10); a.stairs(); a.run(8); a.gap(3); a.run(12); a.tunnel(7); a.run(8); a.gap(3); a.run(20)
@@ -502,7 +554,7 @@ a.say(3, 'CHENOA', 'Uh, little bro? Why did all the lights just go out?')
 a.run(16, foes=2); cast(a, 11, 'chenoa', bark='NOT IT!'); a.shelves(visible='heart'); a.gap(3); a.run(12)
 a.say(a.c, 'DAD', "Why are elves such good singers, bud? They always start with the ELF-abet.")
 a.say(a.c + 1, 'MOM', 'I am going to stand over THERE now.', fx='walkoff')
-a.run(14); cast(a, a.c - 7, 'dad', bark='ELF-ABET!'); cast(a, a.c - 4, 'mom'); a.gap(3); a.run(10, foes=2); a.tower('ladder'); a.run(12); cast(a, a.c - 5, 'dog1', bark='WOOF!', gift=3); a.tunnel(8, golden=True); a.run(8)
+a.run(14); cast(a, a.c - 7, 'dad', bark='ELF-ABET!'); cast(a, a.c - 4, 'mom'); a.gap(3); a.run(10, foes=2); a.tower('ladder'); a.run(12); cast(a, a.c - 5, 'dog1', bark='WOOF!', gift=3); a.tunnel(8, golden=True); a.run(8); room(a, 'lights')
 a = L.act('THE FROZEN FOUNTAIN')
 a.run(14, foes=2); a.gap(3); a.run(10); a.spring(); a.run(8); a.gap(3)
 x = a.c; a.run(36, foes=0); cast(a, x + 8, 'elf', bark='TEE HEE HEE!', act='dash'); clue(a, x + 13, 'A tiny pointy shoe. With a BELL on it.'); cast(a, x + 19, 'annie', bark='FROZEN SOLID!'); cast(a, x + 24, 'grandma', bark='HOW STRANGE, DEAR.')
@@ -518,7 +570,7 @@ a.say(2, 'KINAN', 'They tied all the mittens together! They put a carrot on EVER
 a.say(3, 'KINAN', '...I kind of love them.')
 a.run(18, foes=2); a.gap(3); a.run(12, fly=True); a.highblock(); icewall(a); a.run(14, foes=3); a.gap(3); a.run(10)
 a.say(a.c, 'GRANDPA', '(on the phone) An elf tied my shoelaces together. Nine out of ten. Good knots.')
-a.run(12, hidden=True); a.stairs(); a.run(12); cast(a, a.c - 5, 'cat1', bark='MEOW!', gift='heart')
+a.run(12, hidden=True); a.stairs(); a.run(12); cast(a, a.c - 5, 'cat1', bark='MEOW!', gift='heart'); room(a, 'elves')
 a = L.act('THE MARSHMALLOW TRAIL')
 a.say(3, 'SHAD', 'Marshmallows, bud! A whole trail of them! Do NOT eat the evidence. ...Okay, one.')
 a.run(16, foes=2); cast(a, 11, 'shad', bark='MMF. WHAT?'); a.gap(3); a.run(10); a.shelves(visible='heart'); a.gap(3); a.run(10, foes=2); a.boards(); a.run(10); a.tunnel(8, golden=True); a.run(12); cast(a, a.c - 5, 'dog2', bark='WOOF!', gift=3)
@@ -545,7 +597,7 @@ zone(a, 'ice'); a = L.act('THE HALL OF STATUES')
 a.say(3, 'ANNIE', 'So many ice sculptures! Swans, castles, a very good dog. And EVERY one has a ribbon. Second place.')
 a.run(16, foes=2); cast(a, 11, 'annie', bark='SECOND PLACE?'); a.shelves(visible='heart'); a.gap(3); a.run(12); a.spring(); a.run(10)
 cast(a, a.c - 4, 'shad', act='slam'); a.run(20, foes=4); a.gap(3); a.run(10); a.tower('ladder'); a.run(10); a.tunnel(9, golden=True); a.run(10); cast(a, a.c - 4, 'cat3', bark='PURRRR.', gift=3)
-zone(a, 'ice'); a = L.act('THE TROPHY ROOM')
+x = room(a, 'beam'); a.extra['ice'] = [[0, x - 1], [x + 28, a.c - 1]]; a = L.act('THE TROPHY ROOM')   # (a carpet in the puzzle room: no ice underfoot while he thinks)
 a.run(14, foes=2); a.gap(3); a.run(10); a.highblock(gift='cake'); a.run(8); a.gap(3)
 x = a.c; a.run(36, foes=0); clue(a, x + 11, 'Forty ribbons on one wall. ALL of them say SECOND PLACE.'); cast(a, x + 18, 'grandma', bark='OH DEAR. LOOK AT THE TIME.'); cast(a, x + 24, 'mom', bark='MOTHER?')
 a.say(x + 12, 'KINAN', 'Forty years of SECOND place. That is a motive! So... who kept coming FIRST?')
@@ -656,7 +708,7 @@ a.say(a.c - 1, 'KINAN', 'Wait. The big one is still turning! Climb on!')
 wheel(a, 'hour'); a.run(12, fly=True); a.highblock()
 a.say(a.c + 1, 'DAD', 'Did you hear about the hungry clock, bud? It went back FOUR... hee... four SEC... HAHAHA...', fx='wheeze')
 a.say(a.c + 1, 'KINAN', '...Four seconds. It went back for seconds. Dad. Please.')
-a.run(14, hidden=True); cast(a, a.c - 6, 'dad', bark='FOUR SECONDS!'); a.gap(3); a.run(10); a.tower('ladder', visible='heart'); a.run(12)
+a.run(14, hidden=True); cast(a, a.c - 6, 'dad', bark='FOUR SECONDS!'); a.gap(3); a.run(10); a.tower('ladder', visible='heart'); a.run(12); room(a, 'clocks')
 a = L.act('THE CUCKOO ROOM')
 a.say(3, 'MOM', 'Sweetie, do not touch ANYTHING in here. Honey, that means you too.')
 a.run(14); cast(a, 11, 'mom', bark='HANDS IN POCKETS!'); a.shelves(); a.gap(3); a.run(10, foes=2); a.stairs(); a.gap(3); a.run(12); cast(a, a.c - 5, 'clock'); a.tunnel(9, golden=True); a.run(8); a.spring(); a.run(12); cast(a, a.c - 5, 'dog2', bark='WOOF!', gift=3)
@@ -674,7 +726,7 @@ a = L.act('THE JOB SITE')
 a.say(2, 'SHAD', 'My job site! Nothing to see here, bud! No clues at all! Great! Let us go home!')
 a.run(16); cast(a, 11, 'shad', bark='NOTHING HERE!'); a.gap(3); a.run(12, fly=True); a.tower('ladder', visible='heart'); a.gap(3); a.run(12)
 a.say(a.c, 'GRANDPA', '(on the phone) In my day we had ONE minute, and we shared it.')
-a.run(12, hidden=True); shapes.lift(a); a.highblock(); a.run(10); cast(a, a.c - 5, 'dog1', bark='WOOF!', gift=3)
+a.run(12, hidden=True); shapes.lift(a); a.highblock(); a.run(10); cast(a, a.c - 5, 'dog1', bark='WOOF!', gift=3); room(a, 'crane')
 a = L.act('THE HIGH BEAMS')
 a.run(14); a.gap(3); a.run(10); a.ropes(10); a.run(12); cast(a, a.c - 5, 'cat1', bark='MEOW!', gift='heart')
 a.say(a.c + 3, 'DAD', "Rush hour up here, bud! Too many of them. Stand back, I'm bringing the hydro vac!")
@@ -703,7 +755,7 @@ a.say(3, 'ANNIE', 'Something BIG is awake in here. My scanner says it is VERY gr
 a.run(14, foes=2); cast(a, 11, 'annie', bark='QUIET, PLEASE!'); a.highblock(); a.gap(3); a.run(10); a.boards(); a.run(10); a.tower('ladder'); a.gap(3); a.run(12)
 cast(a, a.c - 6, 'cat2', bark='...MEOW.', act='dash')
 a.say(a.c - 8, 'KINAN', 'The cat?! ...You know what? I am not even surprised.')
-a.tunnel(9, golden=True); a.run(12); cast(a, a.c - 5, 'cat4', bark='MEOW!', gift='heart')
+a.tunnel(9, golden=True); a.run(12); cast(a, a.c - 5, 'cat4', bark='MEOW!', gift='heart'); room(a, 'art')
 a = L.act('WAY PAST BEDTIME')
 a.run(14); a.gap(3); a.run(12); boss_room(a, 'xmas-rex')
 x = a.c; a.run(30, foes=0); clue(a, x + 11, "A hose clamp. The kind that goes on a HYDRO VAC."); cast(a, x + 17, 'dad', bark='NEVER SEEN IT.'); cast(a, x + 21, 'mom', bark='HONEY...')

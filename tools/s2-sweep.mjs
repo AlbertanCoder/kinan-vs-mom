@@ -177,6 +177,75 @@ function pageInstall() {
     return best ? [best, bd] : null;
   };
 
+  /* the puzzle rooms (2026-12-23): the robot sees what a player sees (__k11.puz().see: the cards, the numbers, the board; never the
+     answer) and works the next move out by itself, with its own copy of each room's rules */
+  const pzMemo = {};
+  function pzWay(start, key, moves, step, done) {   /* the shortest way: the first move of it */
+    const seen = new Set([key(start)]); let ring = [[start, null]];
+    if (done(start)) return null;
+    while (ring.length) {
+      const next = [];
+      for (const [s, first] of ring) for (const mv of moves) {
+        const q = step(s, mv); if (!q) continue; const h = key(q); if (seen.has(h)) continue; seen.add(h);
+        const f = first == null ? mv : first; if (done(q)) return f; next.push([q, f]);
+      }
+      ring = next;
+    }
+    return null;
+  }
+  const orders = (l) => (l.length < 2 ? [l] : l.flatMap((q, i) => orders(l.filter((_, j) => j !== i)).map((r) => [q, ...r])));
+  const pzSolve = {
+    song: (v) => (v.playing ? null : v.heard[v.at]),
+    scale(v) {
+      for (let b = 1; b < 1 << v.w.length; b++) if (v.w.reduce((s, w, i) => s + (b >> i & 1 ? w : 0), 0) === v.want) { const off = v.w.findIndex((_, i) => v.on[i] && !(b >> i & 1)); return off >= 0 ? off : v.w.findIndex((_, i) => !v.on[i] && (b >> i & 1)); }
+      return null;
+    },
+    socks(v) {
+      const ok = (c, p) => { const a = p.indexOf(c.a), b = p.indexOf(c.b); return { near: Math.abs(a - b) === 1, apart: Math.abs(a - b) > 1, left: a < b, end: a === 0 || a === p.length - 1 }[c.t]; };
+      const goal = orders(v.row).find((p) => v.cards.every((c) => ok(c, p))), i = goal.findIndex((q, k2) => q !== v.row[k2]);
+      if (v.pick >= 0) return i >= 0 && v.pick === i ? v.row.indexOf(goal[i]) : v.pick;
+      return i < 0 ? 'try' : i;
+    },
+    puck(v) {
+      const D = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+      return pzWay(v.at, String, Object.keys(D), (at, d) => {
+        let x = at % v.W, y = Math.floor(at / v.W); const [a, b] = D[d];
+        while (x + a >= 0 && x + a < v.W && y + b >= 0 && y + b < v.H && !v.rocks.includes((y + b) * v.W + x + a)) { x += a; y += b; if (y * v.W + x === v.net) break; }
+        const to = y * v.W + x; return to === at ? null : to;
+      }, (at) => at === v.net);
+    },
+    train: (v) => pzWay(v.row, String, v.row.map((_, i) => i).slice(0, -1), (r, i) => r.slice(0, i).concat(r.slice(i).reverse()), (r) => String(r) === String(v.want)),
+    bake(v) {
+      const all = []; for (let a = 0; a < v.n; a++) for (let b = 0; b < v.n; b++) for (let c = 0; c < v.n; c++) if (a !== b && a !== c && b !== c) all.push([a, b, c]);
+      const say = (want, row) => row.map((q, i) => (want[i] === q ? 2 : want.includes(q) ? 1 : 0)).join('');
+      const left = all.filter((w) => v.log.every((q) => say(w, q.row) === q.hit.join('')) && v.cards.every((c) => !c || (c.t === 'first' ? w[0] === c.x : !w.includes(c.x))));
+      const go = left.find((w) => v.bowl.every((q, i) => q === w[i])); return go ? go[v.bowl.length] : 'reset';
+    },
+    lights(v) {
+      const n = v.on.length; let best = null;
+      for (let b = 0; b < 1 << n; b++) { const on = v.on.map((q, i) => (q ? 1 : 0) ^ (b >> i & 1) ^ (i ? b >> (i - 1) & 1 : 0) ^ (i < n - 1 ? b >> (i + 1) & 1 : 0)); if (on.every(Boolean)) { const l = [...Array(n).keys()].filter((i) => b >> i & 1); if (!best || l.length < best.length) best = l; } }
+      return best && best.length ? best[0] : null;
+    },
+    beam(v) {
+      const hit = (b) => { let x = -1, y = v.src, a = 1, e = 0; for (let n = 0; n < 99; n++) { x += a; y += e; if (x === 6) return y === v.to; if (x < 0 || y < 0 || y > 3) return false; const q = v.rods[x].find((r) => r[0] === y); if (q) { const slash = q[1] ^ (b >> x & 1); [a, e] = slash ? [-e, -a] : [e, a]; } } return false; };
+      let best = null; for (let b = 1; b < 64; b++) if (hit(b)) { const l = [0, 1, 2, 3, 4, 5].filter((i) => b >> i & 1); if (!best || l.length < best.length) best = l; }
+      return best ? best[0] : null;
+    },
+    elves(v) {
+      for (let h = 0; h < v.n; h++) { const plain = v.say.map((q) => (q.t === 'here' ? q.x === h : q.t === 'not' ? q.x !== h : null)), truth = v.say.map((q, i) => (q.t === 'fib' ? !plain[q.x] : plain[i])); if (truth.filter(Boolean).length === 1) return h; }
+      return null;
+    },
+    clocks(v) {
+      const w = (x) => ((x % 12) + 12) % 12, d = [w(v.row[1] - v.row[0]), w(v.row[2] - v.row[1]), w(v.row[3] - v.row[2])], g = w(d[1] - d[0]);
+      const step = d[0] === d[2] ? d[1] : g === w(d[2] - d[1]) ? d[2] + g : null; if (step == null) return null;
+      const diff = w(v.row[3] + step - v.set); return diff === 0 ? 'try' : diff <= 6 ? 'more' : 'less';
+    },
+    crane: (v) => pzWay({ p: v.p, up: v.up }, (s) => JSON.stringify(s), [0, 1, 2], (s, i) => {
+      const p = s.p.map((q) => q.slice()), q = p[i]; if (!s.up) { if (!q.length) return null; const up = q.pop(); return { p, up }; }
+      if (q.length && q[q.length - 1] < s.up) return null; q.push(s.up); return { p, up: 0 };
+    }, (s) => s.p[2].length === 3),
+    art: (v) => pzWay(v.t, String, ['left', 'right', 'up', 'down'], (t2, d) => { const h = t2.indexOf(5), x = h % 3, y = Math.floor(h / 3), [a, b] = { left: [x + 1, y], right: [x - 1, y], up: [x, y + 1], down: [x, y - 1] }[d]; if (a < 0 || a > 2 || b < 0 || b > 1) return null; const n = t2.slice(); n[h] = n[b * 3 + a]; n[b * 3 + a] = 5; return n; }, (t2) => String(t2) === '0,1,2,3,4,5')
+  };
   /* one frame's keys */
   function decide(g, m) {
     const { P, L, input, solid, tileAt, T } = g, S = L.s2;
@@ -318,6 +387,16 @@ function pageInstall() {
         if (sw != null) { tx = sw * T + T / 2; if (Math.abs(tx - cx) <= 4) { still = true; wantJump = true; holdN = 18; } }
       }
     }
+    const Z0 = S.pz && k.puz ? k.puz() : null; m.pz = Z0;
+    if (Z0 && Z0.shut) {   /* a puzzle room: the next move, worked out from what is on the wall */
+      mode = m.mode = 'puzzle'; still = true;
+      if (Z0.state === 'live' && !Z0.busy) {
+        const h = Z0.kind + JSON.stringify(Z0.see); if (m.pzH !== h) { m.pzH = h; m.pzK = pzSolve[Z0.kind](Z0.see); }
+        const b = m.pzK == null ? null : Z0.ctl.find((q) => q.k === m.pzK);
+        if (b) { tx = b.x; const top = b.pad && feet <= Z0.fy - 30; still = Math.abs(tx - cx) <= (b.pad ? 7 : 5); if (still && (P.onGround || top)) { wantJump = true; holdN = 18; } }
+      }
+      m.dbg = { tx: Math.round(tx), dir: still ? 0 : Math.sign(tx - cx), mode, kind: Z0.kind, move: m.pzK };
+    }
     for (const s of (L.tw && L.tw.signs) || []) if (s.kind === 'jump' && P.onGround && s.x - (P.x + P.w) > -2 && s.x - (P.x + P.w) < 20) { wantJump = true; holdN = 12; }   /* a low cable: hop over it */
     let dir = still ? 0 : tx > cx + 3 ? 1 : tx < cx - 3 ? -1 : 0;
     m.dbg = { tx: Math.round(tx), dir, mode, feet: Math.round(feet), climbTo: m.climbTo ? [m.climbTo.x / T, m.climbTo.top / T, m.climbTo.bot / T] : null };
@@ -451,6 +530,7 @@ function pageInstall() {
       if (m.talkWait) { m.talkFrames = (m.talkFrames || 0) + 1; if (m.talkFrames % 30 === 0) { m.yield = true; } }   /* the castle's exit waits for its rescue lines (real-time talk): let real time pass */
       const cB = L.s2.bosses.find((q) => q.C); if (cB && cB.state === 'fight') { const v = cB.hits * 10 + ((cB.C.f && cB.C.f.run) || 0); if (v > (m.cbest == null ? -1 : m.cbest) + 0.01) { m.cbest = v; m.noProg = 0; } }   /* a turn of the arrow is progress too */
       if (m.mode === 'climb' && P.onGround && fy > m.bestY + 160) { m.bestY = fy; prog = true; }   /* he fell a long way down a climb: he climbs again from there (not "stuck" until he beats his old best) */
+      const pz = m.pz; if (pz) { m.pzRooms = m.pzRooms || {}; const q = m.pzRooms[pz.kind] = m.pzRooms[pz.kind] || { f0: m.f, moves: 0 }; if (pz.state === 'live') q.f = m.f - q.f0; if ((pz.moves > q.moves || (pz.see && pz.see.playing) || pz.state !== 'live') && pz.moves < 260) { m.noProg = 0; m.farF = m.f; } q.moves = pz.moves; q.tries = pz.tries; q.hint = pz.hint; q.state = pz.state; }   /* a move in a puzzle room is progress */
       if (prog || m.holdNow || m.talkWait || P.dead) { m.noProg = 0; m.recover = 0; } else m.noProg++;
       if (m.noProg === STUCK_FRAMES_) {
         const where = { x: Math.round(P.x), y: Math.round(P.y), col: Math.floor(cxp / g.T), row: Math.floor((fy - 1) / g.T), f: m.f, mode: m.mode, ground: !!P.onGround,
@@ -507,7 +587,7 @@ function pageInstall() {
     return { frames: m.f, cleared: !!(g.L && g.L.cleared), deaths: g.deaths - m.deaths0, heartsLost: m.hearts, falls: m.falls, fallAt: m.fallAt, trace: m.trace, stuck: m.stuck, gaveUp: m.gaveUp, gaveUpWhy: m.gaveUpWhy || null, helpOffers: m.offers, auditDuringPlay: m.liveIssues.map((x) => ({ f: x.f, issue: x.issue })),
       candles: st.candles, candlesTotal: st.totalCandles, end: { x: Math.round(g.P.x), y: Math.round(g.P.y), col: Math.floor((g.P.x + g.P.w / 2) / g.T), best: Math.round(m.best), cols: m.cols },
       bosses: g.L && g.L.s2 ? g.L.s2.bosses.map((B) => ({ kind: B.kind, state: B.state, hits: B.hits })) : [], goalLocked: g.L && g.L.s2 ? k.s2().locked : null, talkQueue: k.storyInfo().queue.length,
-      modes: m.modes, pets, s2stats: g.L && g.L.s2 ? JSON.parse(JSON.stringify(g.L.s2.stats)) : null };
+      modes: m.modes, puzzles: m.pzRooms || null, pets, s2stats: g.L && g.L.s2 ? JSON.parse(JSON.stringify(g.L.s2.stats)) : null };
   };
 }
 
@@ -590,7 +670,7 @@ async function main() {
         cleared: first.cleared, clearedGod: !first.cleared && last.god ? last.cleared : null,
         frames: first.frames, deaths: first.deaths, heartsLost: first.heartsLost, falls: first.falls, fallAt: first.fallAt, stuck: first.stuck, gaveUp: first.gaveUp, gaveUpWhy: first.gaveUpWhy, helpOffers: first.helpOffers,
         candles: first.candles, candlesTotal: first.candlesTotal, bosses: first.bosses, goalLocked: first.goalLocked, auditDuringPlay: first.auditDuringPlay, talkQueue: first.talkQueue, audit: first.audit, end: first.end, goal: first.goal, spawn: first.spawn, shots: first.shots,
-        pageErrors: er.page, consoleErrors: er.console, pets: first.pets, modes: first.modes, s2stats: first.s2stats, trace: first.trace || undefined,
+        pageErrors: er.page, consoleErrors: er.console, pets: first.pets, modes: first.modes, puzzles: first.puzzles, s2stats: first.s2stats, trace: first.trace || undefined,
         godTry: last.god ? { cleared: last.cleared, frames: last.frames, deaths: last.deaths, falls: last.falls, stuck: last.stuck, end: last.end } : null
       };
       const R = results[id], pw = R.pets.reduce((s, p) => s + p.inWallFrames, 0), pf = R.pets.reduce((s, p) => s + p.floatingFrames, 0), pp = R.pets.reduce((s, p) => s + p.pitFrames, 0);
