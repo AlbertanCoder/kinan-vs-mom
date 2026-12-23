@@ -12,6 +12,7 @@ def gold(a, c, r):
 # ---- steps
 def stairs1(a):          # three posts: hop across, or walk between them
     x = a.c; a.g(x, x + 12); a.sol(x + 1, 10, x + 2, 11); a.sol(x + 5, 8, x + 6, 11); a.sol(x + 9, 6, x + 10, 11)
+    a.sol(x + 3, 11, x + 4, 11); a.sol(x + 7, 9, x + 8, 11)   # (a raised floor between the posts: a missed hop is one ordinary jump from the next post, never a trench to be stuck in, least of all with an avalanche behind him)
     a.cand([[x + 1, 9], [x + 3, 7], [x + 5, 7], [x + 7, 5], [x + 9, 5], [x + 10, 5]]); a.c += 13
 def stairs2(a):          # an arch: over the top or straight through
     x = a.c; a.g(x, x + 12); a.sol(x + 1, 10, x + 1, 11); a.sol(x + 3, 8, x + 10, 8); a.sol(x + 5, 6, x + 8, 7)

@@ -44,6 +44,7 @@ const PORT = Number(process.env.KV_SWEEP_PORT) || 4183;   /* a port of its own l
 const OUT_DIR = join(ROOT, 'app', 'audit', 'season2-ready');
 const DEFAULT_OUT = join(OUT_DIR, 'sweep.json');
 const args = process.argv.slice(2);
+const SEED_ = +(args[args.indexOf('--seed') + 1] || 0) * (args.includes('--seed') ? 1 : 0);   /* --seed N: the same levels with other luck (one clear can be luck; several starts tell) */
 const argVal = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 
 const MAX_FRAMES = 30000;     /* 8 minutes of game time per try */
@@ -245,13 +246,13 @@ function pageInstall() {
       const pads = L.tw.movers.filter((q) => q.kind === 'pad' && !q.off && q.look !== 'arrow').map((q) => ({ y: q.y + q.dy * 14, x0: q.x + q.dx * 22, x1: q.x + q.w + q.dx * 22, pad: q }));
       const gap = (q) => Math.max(q.x0 + 8 - cx, cx - q.x1 + 8, 0);
       if (P.onGround) {
-        const wt = B.look === 'wheel' ? B.C.w && !B.C.w[0].v ? B.C.tiers[1].y : B.C.w && !B.C.w[1].fixed && B.C.at >= 2 ? B.C.tiers[3].y : null : null;   /* the frozen wheel: never past a motor that still has to be cracked */
+        const wt = B.look === 'wheel' ? B.C.w && !B.C.w[0].v ? B.C.tiers[1].y : B.C.w && !B.C.w[1].fixed && B.C.at >= 2 && !(B.C.w[1].v && Math.abs(feet - B.C.tiers[3].y) < 24) ? B.C.tiers[3].y : null : null;   /* the frozen wheel: never past a motor that still has to be cracked */
         const can = m.cpl.filter((q) => q.k === 1).concat(pads).filter((q) => (wt == null || q.y >= wt - 4) && q.pad !== P.rideM && q.y < feet - 8 && feet - q.y <= reach);
         let best = null; for (const q of can) if (!best || (gap(q) < 84) > (gap(best) < 84) || ((gap(q) < 84) === (gap(best) < 84) && (q.y < best.y - 4 || (Math.abs(q.y - best.y) <= 4 && gap(q) < gap(best))))) best = q;
         if (B.look === 'giant' && B.C.at === 4 && !P.rideM) { best = null; tx = B.C.cx + 60; still = Math.abs(tx - cx) < 8; }   /* on his nose: wait for the sneeze */
-        if (B.look === 'wheel' && B.C.w && (B.C.at === 1 || B.C.at === 3) && !P.rideM && !B.C.w[B.C.at === 3 ? 1 : 0].v) { best = null; tx = B.C.cx; if (Math.abs(cx - tx) < 16 && m.f - (m.lastPress || 0) > 30) { wantJump = true; holdN = 12; } still = !wantJump && Math.abs(cx - tx) < 10; }   /* a frozen motor: land on it */
+        if (B.look === 'wheel' && B.C.w && (B.C.at === 1 || B.C.at === 3) && !P.rideM && Math.abs(feet - B.C.tiers[B.C.at].y) < 60 && !B.C.w[B.C.at === 3 ? 1 : 0].v) { best = null; tx = B.C.cx; if (Math.abs(cx - tx) < 16 && m.f - (m.lastPress || 0) > 30) { wantJump = true; holdN = 12; } still = !wantJump && Math.abs(cx - tx) < 10; }   /* a frozen motor: land on it */
         m.ctgt = best;
-        if (best) { tx = Math.max(best.x0 + 12, Math.min(best.x1 - 12, cx)); if (P.rideM && gap(best) > 84) tx = P.rideM.x + P.rideM.w / 2; else if (gap(best) < 60) { wantJump = true; holdN = 26; } else if (P.rideM) { tx = P.rideM.x + P.rideM.w / 2; } }
+        if (best) { tx = Math.max(best.x0 + 12, Math.min(best.x1 - 12, cx)); if (P.rideM && gap(best) > 84) tx = P.rideM.x + P.rideM.w / 2; else if (gap(best) < 60 || (B.look === 'wheel' && B.C.at >= 2 && B.C.w && !B.C.w[1].v && P.rideM && Math.abs(tx - cx) > 8 && (cx - P.rideM.x < 8 || P.rideM.x + P.rideM.w - cx < 8))) { wantJump = true; holdN = 26; } else if (B.look === 'wheel' && B.C.at >= 2 && B.C.w && !B.C.w[1].v && P.rideM) { }   /* (a frozen wheel brings no cabin closer: to the edge of this one, and jump) */  else if (P.rideM) { tx = P.rideM.x + P.rideM.w / 2; } }
         else if (P.rideM) tx = P.rideM.x + P.rideM.w / 2;
         else { const sp = m.cpl.filter((q) => q.k === 2 && Math.abs(q.y - feet) < 4).sort((a, b) => gap(a) - gap(b))[0]; if (sp) tx = (sp.x0 + sp.x1) / 2; else if (!(B.look === 'giant' && B.C.at === 4) && !(B.look === 'wheel' && wantJump) && Math.abs(tx - cx) < 8) still = true; }
       } else {
@@ -443,6 +444,7 @@ function pageInstall() {
       if (m.f % 30 === 0) { const si = k.storyInfo(); m.holdNow = si.hold; m.talkWait = L.s2.bosses.some((B) => B.state === 'friend' && B.lockGoal) && k.s2().locked; }
       if (m.talkWait) { m.talkFrames = (m.talkFrames || 0) + 1; if (m.talkFrames % 30 === 0) { m.yield = true; } }   /* the castle's exit waits for its rescue lines (real-time talk): let real time pass */
       const cB = L.s2.bosses.find((q) => q.C); if (cB && cB.state === 'fight') { const v = cB.hits * 10 + ((cB.C.f && cB.C.f.run) || 0); if (v > (m.cbest == null ? -1 : m.cbest) + 0.01) { m.cbest = v; m.noProg = 0; } }   /* a turn of the arrow is progress too */
+      if (m.mode === 'climb' && P.onGround && fy > m.bestY + 160) { m.bestY = fy; prog = true; }   /* he fell a long way down a climb: he climbs again from there (not "stuck" until he beats his old best) */
       if (prog || m.holdNow || m.talkWait || P.dead) { m.noProg = 0; m.recover = 0; } else m.noProg++;
       if (m.noProg === STUCK_FRAMES_) {
         const where = { x: Math.round(P.x), y: Math.round(P.y), col: Math.floor(cxp / g.T), row: Math.floor((fy - 1) / g.T), f: m.f, mode: m.mode, ground: !!P.onGround,
@@ -556,7 +558,7 @@ async function main() {
       for (const god of args.includes('--god') ? [true] : [false, true]) {
         cur = id;
         const t1 = Date.now();
-        const s = await page.evaluate((a) => window.__s2bot.start(a), { id, cat: pair[0], dog: pair[1], seed: 2000 + all.indexOf(id), god, trace: args.includes('--trace') });
+        const s = await page.evaluate((a) => window.__s2bot.start(a), { id, cat: pair[0], dog: pair[1], seed: 2000 + all.indexOf(id) + SEED_ * 1000, god, trace: args.includes('--trace') });
         if (s.error) throw new Error(`${id}: ${s.error}`);
         let r, guard = 0, shots = [];
         do {

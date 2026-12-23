@@ -13675,13 +13675,14 @@ XC_LOOKS.wheel = {
     if (B.state !== 'wait') P.boots = true;
     if (B.state !== 'climb') return;
     const two = W2[1], m = P.rideM;
-    if (m && m.n === 1 && !two.fixed && two.v && P.y > B.summitY + 140) {   /* the second wheel freezes again, just where he can jump to its motor */
-      const p = ((two.a + m.k * XW_STEP) % 6.2832 + 6.2832) % 6.2832, u = (two.a / XW_STEP) % 1;
+    const hub2 = !m && P.onGround && C.at === 3;   /* (he hopped onto the second hub without riding there: it freezes all the same) */
+    if (((m && m.n === 1) || hub2) && !two.fixed && two.v && P.y > B.summitY + 140) {   /* the second wheel freezes again, just where he can jump to its motor */
+      const p = m ? ((two.a + m.k * XW_STEP) % 6.2832 + 6.2832) % 6.2832 : 4.5, u = (two.a / XW_STEP) % 1;
       if (p > 4.2 && p < 4.95 && Math.abs(u - 0.5) < 0.02) { two.a = (Math.floor(two.a / XW_STEP) + 0.5) * XW_STEP; two.v = 0; two.ice = 3; two.jolt = 24; shakeIt(3); SFX.thud(); s2Sound('creak'); pop(P.x - 26, P.y - 20, 'CLUNK!', 60, '#bfe8ff'); toast('🧊 It <b>FROZE</b> again! Jump to the <b>motor</b> in the middle!', 2600); }
     }
     for (const n of [0, 1]) {   /* the motors: a kick, or landing on one, cracks the ice; hot chocolate melts it all */
       const w = W2[n]; if (w.v || !w.ice || C.at !== (n ? 3 : 1)) continue;
-      const near = Math.abs(P.x + P.w / 2 - C.cx) < 46 && Math.abs(P.y + P.h - C.tiers[n ? 3 : 1].y) < 60, kick = P.kickT > 0 && w.kick !== P.kicks, land = P.onGround && C.air > 6 && Math.abs(P.x + P.w / 2 - C.cx) < 30;
+      const near = Math.abs(P.x + P.w / 2 - C.cx) < 46 && Math.abs(P.y + P.h - C.tiers[n ? 3 : 1].y) < 60, kick = P.kickT > 0 && w.kick !== P.kicks, land = P.onGround && C.air > 6;
       if (near && (kick || land)) {
         w.kick = P.kicks; w.ice = P.warm > 0 ? 0 : w.ice - 1; w.jolt = 14; SFX.thud(); shakeIt(1); sparks(C.cx, C.tiers[n ? 3 : 1].y - 16, 12, ['#d8f2ff', '#ffffff', '#8fd0f8']); pop(C.cx - 18, C.tiers[n ? 3 : 1].y - 44, ['IT TURNS!', 'CRACK!', 'CRACK!'][w.ice], w.ice ? 34 : 90, w.ice ? '#ffffff' : '#f6c445');
         if (!w.ice) { w.fixed = true; w.v = n ? 0.0084 : -0.0072; w.jolt = 30; SFX.power(); shakeIt(4); [392, 523, 659, 784, 1047].forEach((q, i) => AudioSys.tone(q, 0.2, { type: 'triangle', vol: 0.08, at: i * 0.08 })); flashScreen(); }
