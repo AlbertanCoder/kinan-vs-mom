@@ -34,13 +34,13 @@ def storm(a, say, done, spd):
 
 def ice(a, say, done, spd):
     S = -18; L0 = frame(a, 'frost', 16, S, say, done, spd); sol = lambda k0, r0, k1, r1: a.sol(L0 + k0, r0, L0 + k1, r1)
-    sol(0, 8, 4, 8); ride(a, 'crumb', L0 + 6, 6, 3, 85, 'ice'); sol(10, 4, 15, 4)          # left, a thin bit, right
-    ride(a, 'crumb', L0 + 12, 0, 4, 85, 'ice'); sol(0, -3, 11, -3)                          # up through the hole on the right
+    sol(0, 9, 4, 9); ride(a, 'crumb', L0 + 5, 6, 5, 110, 'ice'); sol(10, 3, 15, 3)          # left, a thin bit, right: never more than three rows at a time
+    ride(a, 'crumb', L0 + 11, 0, 3, 85, 'ice'); shelf(a, L0, 14, 15, 0); sol(0, -3, 10, -3)   # up through the hole on the right: thin ice, and beside it a bit of rock that holds (2026-12-23: a clumsy player lost heart after heart waiting here)
     sol(5, -10, 5, -6); a.extra.setdefault('iceblocks', []).extend([[L0 + 5, -5], [L0 + 5, -4]])   # the door of ice, and the chimney behind it
     sol(0, -7, 2, -7); sol(6, -10, 8, -10)
     ride(a, 'crumb', L0 + 10, -6, 4, 85, 'ice'); ride(a, 'crumb', L0 + 13, -9, 3, 85, 'ice')      # or round the outside, on thin ice
     sol(12, -12, 15, -12); ride(a, 'crumb', L0 + 6, -15, 4, 85, 'ice')
-    canes(a, L0, [(2, 7), (3, 6), (7, 4), (12, 3), (14, 3), (13, -2), (9, -4), (7, -4), (2, -5), (3, -7), (3, -9), (2, -11), (7, -11), (13, -13), (14, -13), (8, -16)])
+    canes(a, L0, [(2, 8), (3, 7), (7, 4), (12, 2), (14, 2), (13, -2), (9, -4), (7, -4), (2, -5), (3, -7), (3, -9), (2, -11), (7, -11), (13, -13), (14, -13), (8, -16)])
     a.tile('gift', L0, -11, 'heart')
 
 def clock(a, say, done, spd):

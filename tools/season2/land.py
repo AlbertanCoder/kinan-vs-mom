@@ -199,6 +199,8 @@ def land(a, E0, down):
     for k in a.extra.get('rides', []):   # (index.html THE CHRISTMAS RIDES)
         for r in (2, 3) if k[0] == 'lift' else (2,): k[r] -= iv(k[1])
     for k in a.extra.get('skins', []): e = iv(k[1]); k[2] -= e; k[4] -= e
+    for h in a.hazards:   # (a toy's pit: what is in it stands just under its banks, however high they are)
+        if h[0] in getattr(a, 'full_pits', ()): h[1] -= iv(h[0])
     for col in ('switches', 'red', 'blue'):
         for c in (a.extra.get('circuit') or {}).get(col, []): c[1] -= iv(c[0])
     for s in a.secrets: s['row'] -= iv(s['col'])

@@ -177,6 +177,88 @@ function pageInstall() {
     return best ? [best, bd] : null;
   };
 
+  /* ==== the toys of Christmas World 3 (index.html "TOYS OF CHRISTMAS WORLD 3"): what a player does with each of them.
+     Returns null (nothing to do here) or { tx, jump: frames to hold, fire, still, noHaz: he takes care of the pit himself } ==== */
+  const toyW3 = {
+    mallow(o, g, m, me) {
+      const { P, L, T } = g, { cx, feet } = me, W = 36;
+      if (o.on) return null;
+      if (o.slot != null) {   /* the river of hot chocolate: push it in, wait till it floats in the middle, hop on, hop off */
+        const Z = L.s2.hazards.find((z) => o.slot + 18 > z.x0 && o.slot + 18 < z.x1); if (!Z || cx > Z.x1 || cx < o.hx - 5 * T) return null;
+        const mid = o.x + W / 2;
+        if (!o.sea) { if (!P.onGround && feet < o.y - 6 && cx > o.x - 12 && cx < o.x + W + 12) return { tx: o.x - 40, noHaz: true };
+          if (P.x + P.w > o.x + 6 && P.y + P.h > o.y - 20 && cx > o.x) return cx < o.x + W + 8 && P.onGround ? { tx: o.x - 20, jump: 16, noHaz: true } : { tx: o.x - 20, jump: P.onGround && P.x < o.x + W + 14 ? 18 : 0, noHaz: true }; return { tx: o.x + W, noHaz: true }; }
+        if (P.rideM === o.m) return { tx: Z.x1 + 20, jump: cx > mid + (a0.clumsy ? Math.random() * 14 - 2 : 8) ? 22 : 0, noHaz: true };
+        if (cx > mid + 14 && !P.onGround && P.vy < 0) return { tx: Z.x1 + 20, noHaz: true };
+        const edge = Z.x0 - (P.x + P.w);
+        if (!P.onGround) return { tx: mid - P.vx * 7, noHaz: true };
+        if (o.x - Z.x0 > 46 || o.sea.t < 60) return edge < 20 ? { still: true, noHaz: true } : { tx: Z.x0 - 24, noHaz: true };
+        return { tx: mid, jump: edge < 6 + (a0.clumsy ? Math.random() * 8 : 0) ? 20 : 0, noHaz: true };
+      }
+      if (P.onGround && feet > o.y - (o.two ? 38 : 18) && feet <= o.y + 2 && o.x - (P.x + P.w) < 5 && o.x > P.x && (!o.free || o.x >= o.xb - 2)) return { jump: 18 };   /* it goes no farther: over it */
+      return null;
+    },
+    fall(o, g, m, me) {   /* a waterfall down a wall: freeze it, then up its ledges */
+      const { P, L, T } = g, { cx, feet } = me; if (cx > o.x + 46 || cx < o.x - 12 * T || feet < o.top + 20) return null;
+      const pd = L.s2.w3.find((q) => q.k === 'pedal' && o.x >= q.a && o.x < q.b);
+      if (!o.s) { if (P.onGround && Math.abs(cx - pd.x) < 15 && pd.on) m.w3off = m.f; return { tx: m.f - (m.w3off || -99) < 24 ? pd.x - 40 : pd.x }; }
+      const up1 = o.pads.filter((q) => !q.off && q.y < feet - 8).sort((a, b) => b.y - a.y)[0], mid = up1 ? up1.x + up1.w / 2 : o.x + 90;
+      if (!P.onGround) return { tx: m.w3mid || mid, noHaz: true };
+      m.w3mid = mid;
+      return { tx: mid, noHaz: true, jump: (up1 ? Math.abs(mid - cx) < 20 + (a0.clumsy ? Math.random() * 12 : 0) : true) ? 20 : 0 };
+    },
+    snore(o, g, m, me) {   /* the big one lies in the way: jump at the bells till he gets up */
+      const { P, L, T } = g, { cx } = me; if (o.size < 2 || o.gone > 1 || cx > o.x) return o.gone > 1 && o.gone < 60 && cx < o.x && o.x - cx < 60 ? { still: true } : null;
+      const l = L.s2.w3.filter((q) => q.k === 'bell' && q.x < o.x && o.x - q.x < 14 * T); if (cx < l[0].x - 3 * T) return null;
+      const b = l[Math.floor(m.f / 70) % l.length]; return { tx: b.x, jump: Math.abs(b.x - cx) < 8 ? 20 : 0, still: Math.abs(b.x - cx) < 4 };
+    },
+    sock(o, g, m, me) {   /* the sock for the bell in the doorway */
+      const { P } = g, { cx } = me; if (o.done || o.fly || cx > o.to || (a0.clumsy && a0.seed % 3 === 0)) return null;
+      if (cx < o.x - 5 * 16) return null;
+      return { tx: o.x, still: Math.abs(o.x - cx) < 4, jump: Math.abs(o.x - cx) < 7 ? 20 : 0 };
+    },
+    bell(o, g, m, me) {
+      const { P, L, T } = g, { cx, feet } = me, H = L.s2.w3.find((q) => q.k === 'hush' && o.x >= q.x && o.x < q.x1); if (!H || H.mode === 'loud' || o.off || o.x < cx - 4) return null;
+      const d = o.x - (P.x + P.w);
+      if (d > 34) return null;
+      if (o.len > 6) return d < 14 + (a0.clumsy ? Math.random() * 16 - 8 : 0) && P.onGround ? { jump: a0.clumsy ? 6 + Math.floor(Math.random() * 12) : 9 } : null;   /* low: a small hop */
+      if (o.len < 1 && H.n > 0.5 && d < 20 && !(a0.clumsy && a0.seed % 2)) return { still: true };   /* in a doorway: wait till it is quiet */
+      return null;
+    },
+    mirror(o, g, m, me) {   /* a mirror on a sled: push it under the balloon duck when a wall is in the way, else hop over it */
+      const { P, T } = g, { cx, feet } = me, D = (o.spots || []).find((q) => q.k === 'cube' && q.must); if (cx < o.xa - 5 * T) return null;
+      const gap = o.x - 9 - (P.x + P.w), over = { jump: 18, noHaz: true };
+      if (!D) return cx < o.x && gap < 14 && gap > -4 && P.onGround ? over : null;
+      const snow = o.spots.find((q) => q.what === 'snow' && q.open && !q.fall[0].on); if (snow && Math.abs(cx - snow.x) < 60 && !(a0.clumsy && a0.seed % 2)) return { tx: snow.x - 70, noHaz: true };
+      if (cx > D.x + D.dx + 28 || (feet < D.fy - 60 && cx > D.x + D.dx && P.rideM !== D.m)) return null;
+      if (D.open) {
+        if (P.rideM === D.m) return D.bx > D.x + D.dx - 3 ? { tx: D.x + D.dx + 80, jump: 22, noHaz: true } : { tx: D.bx, still: Math.abs(D.bx - cx) < 8, noHaz: true };
+        if (!P.onGround) return { tx: D.bx, noHaz: true };
+        if (D.by < D.fy - 8) return { tx: D.x - 50, noHaz: true, jump: cx > o.x && cx - o.x < 30 && D.x < o.x ? 18 : 0 };
+        return { tx: D.bx, noHaz: true, jump: Math.abs(D.bx - cx) < 46 ? 18 : 0 };
+      }
+      if (cx > o.x) return { tx: o.x - 40, jump: cx - o.x < 34 && P.onGround ? 18 : 0, noHaz: true };
+      if (o.at === D) return { still: true, noHaz: true };
+      return { tx: o.x + 60, noHaz: true };
+    },
+    kite(o, g, m, me) {   /* over the gorge on the scarf: jump at the edge, hold on till he is over firm ground */
+      const { P, L, T } = g, { cx } = me, Z = L.s2.hazards.find((z) => z.x0 > o.x && z.x1 < o.x1 && z.x1 - z.x0 > 9 * T); if (!Z || cx < o.x || cx > Z.x1 + 4) return null;
+      if (P.onGround) { const v = o.v[0], ph = o.t % (v.on + v.off); if (Z.x0 - (P.x + P.w) < 10 && !a0.clumsy && ph > v.on - 90) return { still: true, noHaz: true }; return { tx: Z.x1 + 30, noHaz: true, jump: Z.x0 - (P.x + P.w) < 8 ? 24 : 0, hold: true }; }
+      return { tx: Z.x1 + 30, noHaz: true, hold: true };
+    },
+    glass(o, g, m, me) { const { P } = g, d = o.x - P.x - P.w; return !o.open && P.onGround && d > -4 && d < 14 ? { jump: 20 } : null; },   /* over the prize case */
+    horses(o, g, m, me) {   /* ring the bell, wait at the edge, hop on a horse, hop off on the other side */
+      const { P, L, T } = g, { cx } = me, Z = L.s2.hazards.find((z) => o.x > z.x0 && o.x < z.x1), B = L.s2.w3.find((q) => q.k === 'strong' && q.act === 'ride'); if (!Z || cx > Z.x1 || cx < B.x - 6 * T) return null;
+      const i = o.m.indexOf(P.rideM); if (i >= 0) { const c = o.m[i].x + 16; if (c > o.x + o.half - 26) return { tx: Z.x1 + 40, jump: 20, noHaz: true }; return { tx: c, still: Math.abs(c - cx) < 5, noHaz: true }; }
+      if (!P.onGround) { if (cx > Z.x0 - 6) { const h = o.m.map((q) => q.x + 16).filter((q) => q < o.x + 20).sort((a, b) => Math.abs(a - cx) - Math.abs(b - cx))[0]; return cx > o.x + o.half - 40 ? { tx: Z.x1 + 40, noHaz: true } : { tx: h + 8, noHaz: true }; } return { tx: o.run ? Z.x0 : B.x, noHaz: true }; }
+      if (o.run < 300) return { tx: B.x, jump: Math.abs(B.x - cx) < 9 ? 22 : 0, still: Math.abs(B.x - cx) < 5, noHaz: true };
+      if (Z.x0 - (P.x + P.w) > 6) return { tx: Z.x0 - 6, noHaz: true };
+      const h = o.m.find((q) => q.dx > 0 && q.x + 16 > Z.x0 + 14 && q.x + 16 < Z.x0 + 44); return h ? { tx: h.x + 30, jump: a0.clumsy ? 8 + Math.floor(Math.random() * 10) : 13, noHaz: true } : { still: true, noHaz: true };
+    },
+  };
+  const toysW3 = (g, m, me) => { for (const o of g.L.s2.w3 || []) if (toyW3[o.k] && Math.abs(o.x - me.cx) < 26 * g.T) { const r = toyW3[o.k](o, g, m, me); if (r) return r; } return null; };
+  /* ==== end of the toys of Christmas World 3 ==== */
+
   /* the puzzle rooms (2026-12-23): the robot sees what a player sees (__k11.puz().see: the cards, the numbers, the board; never the
      answer) and works the next move out by itself, with its own copy of each room's rules */
   const pzMemo = {};
@@ -642,7 +724,7 @@ function pageInstall() {
           if (ok && roof && !P.rideM) { ok = false; tx = want; }
           if (ok) { wantJump = true; holdN = Math.min(40, 8.2 / G1); } else if (Math.abs(tx - cx) < 3) still = true;
         } else if (!ice && door != null && cx > door - T) tx = door - 2 * T;
-        else if (!ice) {
+        else if (!ice || !(a0.seed % 2)) {   /* (the ones that go round the door of ice stand still while they look, too) */
           const sp = m.hopF.filter((q) => q.k === 2 && Math.abs(q.y - feet) < 4 && cur && q.x1 >= cur.x0 - 4 && q.x0 <= cur.x1 + 4)[0];
           if (sp) tx = (sp.x0 + sp.x1) / 2; else { tx = cur ? Math.max(cur.x0 + 10, Math.min(cur.x1 - 10, P.rideM ? (cur.x0 + cur.x1) / 2 : cx)) : cx; if (Math.abs(tx - cx) < 5) still = true; }
         }
@@ -749,6 +831,8 @@ function pageInstall() {
     if (mode === 'run') { const t2 = toyKeys(g, m); if (t2) return t2.dir; }   /* TOYS OF CHRISTMAS WORLD 2 */
     for (const s of (L.tw && L.tw.signs) || []) if (s.kind === 'jump' && P.onGround && s.x - (P.x + P.w) > -2 && s.x - (P.x + P.w) < 20) { wantJump = true; holdN = 12; }   /* a low cable: hop over it */
     if (mode === 'run') { const q = t4Bot(g, m); if (q) return q.dir; }   /* the toys of Christmas World 4 */
+    const w3 = mode === 'run' && L.s2.w3 ? toysW3(g, m, { cx, feet, frow, col }) : null;
+    if (w3) { if (w3.tx != null) tx = w3.tx; if (w3.still) still = true; if (w3.jump) { wantJump = true; holdN = w3.jump; } if (w3.fire) fire = true; if (w3.down) down = true; if (w3.hold) m.hold = Math.max(m.hold, 2); }
     let dir = still ? 0 : tx > cx + 3 ? 1 : tx < cx - 3 ? -1 : 0;
     m.dbg = { tx: Math.round(tx), dir, mode, feet: Math.round(feet), climbTo: m.climbTo ? [m.climbTo.x / T, m.climbTo.top / T, m.climbTo.bot / T] : null };
     /* ---- held by something ---- */
@@ -794,7 +878,7 @@ function pageInstall() {
         else { wantJump = true; holdN = 18; m.wallJump = m.f; }
       }
       /* a hazard trench ahead: jump at its edge */
-      const hz = hazardAhead(S, P, dir, T);
+      const hz = w3 && w3.noHaz ? null : hazardAhead(S, P, dir, T);
       if (hz) {
         const [Z, d] = hz, speed = Math.abs(P.vx);
         if (a0.clumsy && m.slopZ !== Z) { m.slopZ = Z; m.slop = Math.random() * 26 - 4; }

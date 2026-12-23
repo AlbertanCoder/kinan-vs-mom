@@ -252,7 +252,7 @@ class Act:
         if self.secrets: a['secrets'] = self.secrets
         a['candles'] = self.candles; a['foes'] = self.foes
         if self.boss: a['s2boss'] = self.boss
-        for k in ('arena', 'cast', 'ice', 'wind', 'lowGrav', 'belts', 'hands', 'circuit', 'iceblocks', 'signs', 'trainCars', 'skins', 'zips', 'lifts', 'rollers', 'rides', 'puzzles', 'july', 'toys2'):
+        for k in ('arena', 'cast', 'ice', 'wind', 'lowGrav', 'belts', 'hands', 'circuit', 'iceblocks', 'signs', 'trainCars', 'skins', 'zips', 'lifts', 'rollers', 'rides', 'puzzles', 'july', 'toys2', 'w3'):
             if self.extra.get(k): a[k] = self.extra[k]
         if self.extra.get('toys4'): a['toys4'] = self.extra['toys4']   # the toys of Christmas World 4 (toys_w4.py)
         if self.goal: a['goal'] = self.goal
