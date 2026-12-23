@@ -11328,7 +11328,7 @@ function levelRespawn() {
   camX = clamp(Math.round(P.x - W * 0.42), 0, Math.min(L.w * T - W, (L.arenaX + L.arenaW + 1) * T - W));
   trail = []; updHud();
   toastHold = 0;
-  toast('💫 ' + (s2spot ? (s2spot.tree ? (xcBoss() ? '<b>Back to where you got to!</b>' : '<b>Back to your branch!</b>') : '<b>Back to the summit!</b>') : cpHit ? '<b>Back to the checkpoint!</b>' : '<b>Back to the start!</b>') + ' Full hearts, and your candles are safe.', 2200);
+  toast('💫 ' + (s2spot ? (s2spot.tree ? (xcBoss() || s2spot.hop ? '<b>Back to where you got to!</b>' : '<b>Back to your branch!</b>') : '<b>Back to the summit!</b>') : cpHit ? '<b>Back to the checkpoint!</b>' : '<b>Back to the start!</b>') + ' Full hearts, and your candles are safe.', 2200);
   maybeOfferHelp(sp);
 }
 function die() {
@@ -15173,7 +15173,7 @@ const xcSay = (rows) => rows.map((q) => s2Say(q[0], q[1], q[2] || 3, true));
 function xcTick(B) {
   const C = B.C, K = XC_LOOKS[B.look], inside = P.x + P.w > B.x0 && P.x < B.x1, last = C.tiers.length - 1;
   C.t++;
-  if (!C.set) { C.set = true; for (const m of (L.tw && L.tw.movers) || []) if (m.kind === 'pad') C.pads[m.id] = m; }
+  if (!C.set) { C.set = true; for (const m of (L.tw && L.tw.movers) || []) if (m.kind === 'pad' && !m.ride) C.pads[m.id] = m; }
   if (K.tick) K.tick(B, inside);
   if (B.state === 'wait') {
     if (P.x > B.startX && inside && !P.dead) { B.state = 'climb'; if (B.say) s2Say(B.say[0], B.say[1], 3); if (K.gift) K.gift(); }
@@ -15225,7 +15225,7 @@ function xcBack(B) { const C = B.C, ox = Math.round(camX); if (B.x1 - ox < -60 |
 function xcFront(B) {
   const C = B.C, ox = Math.round(camX); if (B.x1 - ox < -60 || B.x0 - ox > W + 60) return;
   ctx.save(); ctx.translate(C.cx - ox, C.foot); XC_LOOKS[B.look].front(B); ctx.restore();
-  for (const m of (L.tw && L.tw.movers) || []) if (m.kind === 'pad' && !m.off && m.x - ox < W + 40 && m.x + m.w - ox > -40) XC_LOOKS[B.look].pad(B, m, Math.round(m.x - ox), Math.round(m.y));
+  for (const m of (L.tw && L.tw.movers) || []) if (m.kind === 'pad' && !m.ride && !m.off && m.x - ox < W + 40 && m.x + m.w - ox > -40) XC_LOOKS[B.look].pad(B, m, Math.round(m.x - ox), Math.round(m.y));
 }
 function xcWide() {   /* the wide ending */
   const B = xcBoss(); if (!B || L.cleared) return;
@@ -15859,7 +15859,7 @@ function s2BuildMore(a, base, s2) {
   } else if (b.kind === 'tide' || b.kind === 'rise') {
     const cr = b.crab || [b.col0, b.col1];
     s2.bosses.push({ kind: 'tide', look: S2_RISES[b.look] ? b.look : 'glitch', spd: b.spd || 1, after: b.after || null, summit: b.crab ? (S2_SUMMITS[b.summit] ? b.summit : 'crab') : null, say: b.say || null, done: b.done || null, x0: (base + b.col0) * T, x1: (base + b.col1 + 1) * T, startX: (base + b.startCol) * T, bottom: 12 * T, stopY: b.stopRow * T,
-      summitY: b.summitRow * T, cx0: (base + cr[0]) * T, cx1: (base + cr[1] + 1) * T, gateCol: base + (b.gateCol | 0), gateTop: b.summitRow - 7, lockGoal: true, tree: b.tree ? s2TreeMake(b, base) : null,
+      summitY: b.summitRow * T, cx0: (base + cr[0]) * T, cx1: (base + cr[1] + 1) * T, gateCol: base + (b.gateCol | 0), gateTop: b.summitRow - 7, lockGoal: true, hop: !!b.hop, tree: b.tree ? s2TreeMake(b, base) : null,
       state: 'wait', tideY: 12 * T + 40, hits: 0, t: 0, crab: null, bubbles: [], waves: [] });
   } else if (b.kind === 'chase') {
     s2.bosses.push({ kind: 'chase', look: b.look || 'snow', x0: base * T, startX: (base + b.startCol) * T, endX: (base + b.col1) * T, spd: b.spd || 0,
@@ -16014,7 +16014,10 @@ function s2TideTick(B) {
     if (inShaft && P.y + P.h > B.tideY + 5 && !P.dead) {   /* it stings and pops him up; it never drowns him */
       if (P.inv <= 0) { hurt({ x: P.x + P.w / 2, y: P.y + P.h }); sparks(P.x + 5, B.tideY, 10, S2_RISES[B.look].bits.concat('#fff')); }
       if (P.y + P.h > B.tideY + 5) P.vy = Math.min(P.vy, -6.2);
-    }
+      if (B.hop) {   /* a climb by jumping: it throws him up past the next foothold and sinks back a little, so one miss is one heart and never the climb */
+        P.vy = L.tw && L.tw.lowGrav && L.tw.lowGrav[twCol(P.x + P.w / 2)] ? -7.8 : -9.8; P.cuttable = false; P.stretch = 8; B.tideY = Math.min(B.bottom + 56, B.tideY + (tough().more ? 4 : 6) * T); SFX.spring();
+      }
+    } else if (B.hop && B.state === 'rise' && inShaft && P.onGround && !P.rideM && !P.dead && P.y + P.h < B.tideY - 8 && (!B.high || P.y < B.high.y - 4)) B.high = { x: P.x, y: P.y };   /* the highest solid floor he has stood on */
   }
   if (B.state === 'crab') s2CrabTick(B);
   if (B.state === 'friend') B.tideY = B.tree ? B.bottom + 400 : Math.min(B.bottom + 40, B.tideY + 2.2);
@@ -16115,6 +16118,10 @@ function s2Respawn() {
     if (B.tree && B.state === 'rise') {   /* the tree: back on the highest branch he has lit (the climb is never lost) */
       const R = B.tree, q = R.tiers[R.top]; R.nuts = []; R.nutT = 170;
       if (q) spot = { x: clamp(q.lad, q.x0 + 6, q.x1 - 18), y: q.y - P.h, tree: true };
+      continue;
+    }
+    if (B.hop && B.state === 'rise' && B.high) {   /* a climb by jumping goes on from the highest floor he got to */
+      spot = { x: B.high.x, y: B.high.y, tree: true, hop: true }; B.tideY = Math.min(B.bottom + 56, B.high.y + 13 * T);
       continue;
     }
     if (B.kind === 'chase') { B.state = 'wait'; B.wallX = -999; Music.play(L.song || 'stage'); continue; }
@@ -18383,13 +18390,106 @@ function drawChunks(name, key, x0, x1, y0, y1, paint) {
   for (let cy = c; cy <= d; cy++) if (next(f > 0 ? a - 1 : b + 1, cy)) return;
   for (let cx = a; cx <= b; cx++) if (next(cx, c - 1) || next(cx, d + 1)) return;
 }
+/* ============================================================
+   THE CHRISTMAS SKINS (2026-12-23, an outside check: "flat brick slabs even in the clouds, the museum and the gingerbread
+   land"): what a solid block (tile 1) and a jump-through shelf (tile 7) are made of in each Christmas place. A look says it
+   with `xskin` (it is in the kept pictures' key); everything stays inside its own tile (3 px above it at most), and only the
+   blocks around it decide its edges, so the kept pictures stay right (tools: pixcmp).
+   ============================================================ */
+for (const [k, v] of Object.entries({ 405: 'wood', 406: 'wood', 407: 'ice', 408: 'wood', 409: 'wafer', 410: 'cloud', 411: 'cloud', 412: 'clock', 413: 'steel', 414: 'marble', 415: 'brass', 416: 'stall', 417: 'stall', 418: 'ice', 419: 'earth', 420: 'rock' })) S2_LOOKS[k].xskin = v;
+function xSkinTile(th, t, tx, ty, x, y) {
+  const K = th.xskin, u = !solid(tx, ty - 1), d = !solid(tx, ty + 1), l = !solid(tx - 1, ty), r = !solid(tx + 1, ty), thin = u && d, h = ((Math.imul(tx + 7, 73856093) ^ Math.imul(ty + 99, 19349663)) >>> 7) % 97;   /* the same block always gets the same speck */
+  const F = (c, a, b, w, q) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, q); };
+  const O = (c, a, b, w, q) => { ctx.fillStyle = c; ctx.fillRect(x + a + 2, y + b, w - 4, 1); ctx.fillRect(x + a + 1, y + b + 1, w - 2, 1); ctx.fillRect(x + a, y + b + 2, w, q - 4); ctx.fillRect(x + a + 1, y + b + q - 2, w - 2, 1); ctx.fillRect(x + a + 2, y + b + q - 1, w - 4, 1); };   /* a puff, in whole pixels */
+  if (t === 7) {
+    const e0 = tileAt(tx - 1, ty) !== 7, e1 = tileAt(tx + 1, ty) !== 7;
+    if (K !== 'cloud' && !d) { ctx.save(); ctx.beginPath(); ctx.rect(x, y + 6, T, T - 6); ctx.clip(); xSkinTile(th, 1, tx, ty, x, y); ctx.restore(); }   /* a post right under a shelf goes all the way up to it */
+    if (K === 'cloud') {
+      O('#9fb0dc', e0 ? 2 : 0, 3, 8, 8); O('#9fb0dc', e1 ? 6 : 8, 3, 8, 8 + (h % 2));
+      O('#dfe8fb', e0 ? 2 : 0, 1, 8, 8); O('#dfe8fb', e1 ? 6 : 8, 1, 8, 8);
+      F('#eef4ff', e0 ? 2 : 0, 1, T - (e0 ? 2 : 0) - (e1 ? 2 : 0), 5); F('#ffffff', e0 ? 3 : 0, 0, T - (e0 ? 3 : 0) - (e1 ? 3 : 0), 2);
+    } else if (K === 'wafer') {
+      F('#8a5428', 0, 1, T, 7); F('#d9a066', 0, 1, T, 6); F('#a86a3a', 3, 4, 1, 3); F('#a86a3a', 9, 4, 1, 3); F('#a86a3a', 15, 4, 1, 3); F('#a86a3a', 0, 5, T, 1);
+      F('#fff4f0', 0, 0, T, 3); F('#fff4f0', 2 + h % 5, 3, 3, 2); F('#fff4f0', 10, 3, 2, 1 + h % 3); F(['#e8364b', '#3fa9f5', '#44c55a', '#f6c445'][h % 4], 6, 1, 2, 1); F(['#3fa9f5', '#f6c445', '#e8364b'][h % 3], 13, 1, 1, 1);
+    } else if (K === 'marble') {   /* a long bone from the big skeleton */
+      F('#8f8468', e0 ? 3 : 0, 2, T - (e0 ? 3 : 0) - (e1 ? 3 : 0), 6); F('#e6dcc0', e0 ? 3 : 0, 1, T - (e0 ? 3 : 0) - (e1 ? 3 : 0), 5); F('#fffaf0', e0 ? 3 : 0, 1, T - (e0 ? 3 : 0) - (e1 ? 3 : 0), 1); if (h % 3 === 0) F('#c9b88a', 6, 4, 4, 1);
+      for (const q of [e0 ? 0 : -1, e1 ? 11 : -1]) if (q >= 0) { F('#8f8468', q, 0, 5, 9); F('#e6dcc0', q, 0, 5, 4); F('#e6dcc0', q, 5, 5, 3); F('#fffaf0', q, 0, 5, 1); }
+    } else if (K === 'steel') {   /* a scaffold board on its pipe */
+      F('#8a5c30', 0, 1, T, 4); F('#d9a566', 0, 1, T, 2); F('#f0f4fa', 0, 0, T, 1); F('rgba(0,0,0,.25)', 7, 2, 1, 3); F('#5a6172', 0, 6, T, 3); F('#aab2c2', 0, 6, T, 1); if (e0) F('#e8923a', 0, 5, 3, 5); if (e1) F('#e8923a', 13, 5, 3, 5);
+    } else if (K === 'brass' || K === 'clock') {
+      F('#5a3c10', 0, 1, T, 7); F(K === 'brass' ? '#c9922e' : '#8a5a30', 0, 1, T, 5); F(K === 'brass' ? '#ffe7a0' : '#d9a566', 0, 1, T, 1); F(K === 'brass' ? '#7a5214' : '#f6c445', 3, 3, 2, 2); F(K === 'brass' ? '#7a5214' : '#f6c445', 11, 3, 2, 2); if (e0) F('#5a3c10', 0, 1, 1, 7); if (e1) F('#5a3c10', 15, 1, 1, 7);
+      if (K === 'brass') { F('#7a5214', 1, 8, 4, 2); F('#7a5214', 9, 8, 4, 2); }   /* gear teeth */
+    } else if (K === 'ice' || K === 'rock') {
+      F('#4f8fc0', 0, 1, T, 6); F('#a8dcf6', 0, 1, T, 5); F('#f2fcff', 0, 0, T, 2); F('#d6f2ff', 3 + h % 4, 3, 5, 1); F('#7cc0e6', 2, 7, 2, 2 + h % 3); F('#7cc0e6', 8, 7, 2, 1 + h % 2); F('#7cc0e6', 13, 7, 2, 3); F('#f2fcff', 2, 7, 1, 2);
+    } else if (K === 'earth') {   /* a fat root with a leaf */
+      F('#3e2614', e0 ? 1 : 0, 2, T - (e0 ? 1 : 0) - (e1 ? 1 : 0), 6); F('#7a4e2a', 0, 1, T, 5); F('#a8743f', 0, 1, T, 1); F('#5a3820', 2 + h % 6, 3, 6, 1); if (h % 3 === 0) { F('#3e2614', 11, 6, 1, 4); F('#3e2614', 10, 9, 1, 2); } if (h % 4 === 1) { F('#5aa04a', 5, -2, 3, 2); F('#7ac86a', 6, -3, 2, 1); }
+    } else if (K === 'stall') {   /* a stall's counter with a row of lights */
+      F('#6b4423', 0, 1, T, 5); F('#a9743f', 0, 1, T, 2); F('#f0f4fa', 0, 0, T, 1); F('#3a2a1a', 0, 6, T, 1); F(['#ffe07a', '#ff8a7a', '#8ad0ff'][(tx % 3 + 3) % 3], 3, 7, 2, 3); F(['#8ad0ff', '#ffe07a', '#ff8a7a'][(tx % 3 + 3) % 3], 11, 7, 2, 3);
+    } else return false;
+    return true;
+  }
+  if (K === 'cloud') {
+    const at = (q, up) => { const m = up < 1 ? 5 : up < 2 ? 3 : up < 3 ? 2 : 1; return q ? m : 0; };
+    ctx.fillStyle = '#aebbe6'; ctx.fillRect(x, y + 4, T, T - 8);
+    for (let q = 0; q < 4; q++) { const a = at(u && l, q), b = at(u && r, q), c = at(d && l, q), e = at(d && r, q); ctx.fillRect(x + a, y + q, T - a - b, 1); ctx.fillRect(x + c, y + T - 1 - q, T - c - e, 1); }
+    if (h % 5 < 2) O('rgba(255,255,255,.18)', 1 + h % 5, 4 + h % 3, 8 + h % 3, 8);
+    if (h % 7 === 0) { F('rgba(120,136,196,.45)', 6, 6, 6, 1); F('rgba(120,136,196,.45)', 5, 7, 1, 2); F('rgba(120,136,196,.45)', 12, 7, 1, 2); }
+    if (l && !u) F('rgba(255,255,255,.35)', 0, 0, 2, T); if (r && !u) F('rgba(96,112,176,.35)', T - 2, 0, 2, T);
+    if (d) { ctx.fillStyle = '#8c9bd0'; ctx.fillRect(x + (l ? 5 : 0), y + 13, T - (l ? 5 : 0) - (r ? 5 : 0), 2); }
+    if (u) { O('#f8faff', 0, -2, 9, 9); O('#f8faff', 7, h % 2 ? -3 : -1, 9, h % 2 ? 11 : 8); ctx.fillRect(x + (l ? 2 : 0), y, T - (l ? 2 : 0) - (r ? 2 : 0), 5); F('#d3dcf6', 3 + h % 4, 7, 5, 1); }
+  } else if (K === 'wafer') {
+    F('#c08548', 0, 0, T, T); F('#d9a066', 1, 1, 6, 6); F('#d9a066', 9, 1, 6, 6); F('#d9a066', 1, 9, 6, 6); F('#d9a066', 9, 9, 6, 6); F('rgba(255,240,210,.35)', 1, 1, 6, 1); F('rgba(255,240,210,.35)', 9, 1, 6, 1); F('rgba(255,240,210,.35)', 1, 9, 6, 1); F('rgba(255,240,210,.35)', 9, 9, 6, 1);
+    if (l) F('#8a5428', 0, 0, 1, T); if (r) F('#8a5428', T - 1, 0, 1, T); if (d) F('#8a5428', 0, T - 2, T, 2);
+    if (u) { F('#fff4f0', 0, 0, T, 5); F('#ffffff', 0, 0, T, 1); F('#fff4f0', 1 + h % 4, 5, 3, 1 + h % 4); F('#fff4f0', 9 + h % 3, 5, 3, 2 + h % 3); F('#ecccc4', 1 + h % 4, 6 + h % 4, 3, 1); F(['#e8364b', '#44c55a', '#3fa9f5'][h % 3], 3 + h % 8, 2, 2, 1); if (h % 5 === 0) { F('#e8364b', 6, -3, 4, 3); F('#ffb0b8', 7, -3, 1, 1); } }
+    else if (l || r || d) { if (h % 4 === 0) F('#fff4f0', 6, 6, 3, 3); }
+  } else if (K === 'marble') {
+    F('#77756f', 0, 0, T, T); F('#8b8982', 0, 0, T, 6); F('rgba(255,255,255,.10)', 2 + h % 6, 3, 6, 1); F('rgba(255,255,255,.08)', 5, 9 + h % 3, 7, 1); F('rgba(0,0,0,.20)', 0, T - 1, T, 1); if ((tx + ty) % 2 === 0) { F('rgba(0,0,0,.24)', 0, 0, 1, T); F('rgba(255,255,255,.10)', 1, 0, 1, T); }
+    if (l) F('rgba(255,255,255,.16)', 0, 0, 1, T); if (r) F('rgba(0,0,0,.28)', T - 1, 0, 1, T); if (d) F('#4c4a46', 0, T - 3, T, 3);
+    if (u) { F('#efe6cc', 0, 0, T, 4); F('#ffffff', 0, 0, T, 1); F('#c9a240', 0, 4, T, 2); F('#7a5a1a', 0, 6, T, 1); }
+    if (thin && !l && !r && h % 3 === 0) { F('#efe6cc', 6, 8, 4, 3); F('#4c4a46', 7, 9, 1, 1); }   /* (a tiny skull in the frieze) */
+  } else if (K === 'steel' && thin) {   /* one row high: a girder */
+    F('#7a3f10', 0, 0, T, T); F('#e8923a', 0, 2, T, 3); F('#e8923a', 0, T - 4, T, 3); F('#ffc987', 0, 2, T, 1); for (let q = 0; q < 8; q++) { F('#c9742a', q, 10 - Math.round(q * 0.75), 1, 2); F('#c9742a', 15 - q, 10 - Math.round(q * 0.75), 1, 2); } F('#5a2c0a', 7, 12, 2, 2); F('#f0f4fa', 0, 0, T, 2); if (h % 3 === 0) F('#f0f4fa', 4, 2, 4, 1); if (l) F('#5a2c0a', 0, 2, 1, 14); if (r) F('#5a2c0a', T - 1, 2, 1, 14);
+  } else if (K === 'steel') {
+    F('#5e6069', 0, 0, T, T); F('rgba(255,255,255,.06)', 0, 0, T, 7); F('rgba(0,0,0,.18)', 0, T - 1, T, 1); if (tx % 3 === 0) F('rgba(0,0,0,.20)', 0, 0, 1, T); F('rgba(0,0,0,.22)', 4, 10, 2, 2); F('rgba(255,255,255,.10)', 3 + h % 9, 4 + h % 7, 1, 1); if (l) F('#a0522d', 0, 5, 2, 2); if (r) F('rgba(0,0,0,.22)', T - 1, 0, 1, T);
+    if (u) { F('#f0f4fa', 0, 0, T, 5); F('#ffffff', 0, 0, T, 1); F('#c2cad8', 0, 5, T, 1); if ((tx + ty) % 2) F('#f6c445', 0, 7, T, 2); else F('#2a2a30', 0, 7, T, 2); }
+  } else if (K === 'brass') {
+    F('#4c4658', 0, 0, T, T); F('#5a5468', 1, 1, T - 2, 6); F('rgba(0,0,0,.25)', 0, 7, T, 1); F('rgba(0,0,0,.25)', 0, 15, T, 1); F('rgba(0,0,0,.22)', ty % 2 ? 4 : 11, 0, 1, 7); F('rgba(0,0,0,.22)', ty % 2 ? 12 : 3, 8, 1, 7);
+    if (l) F('#c9922e', 0, 0, 2, T); if (r) F('#7a5214', T - 2, 0, 2, T);
+    if (u) { F('#c9922e', 0, 0, T, 5); F('#ffe7a0', 0, 0, T, 1); F('#7a5214', 0, 5, T, 1); F('#7a5214', 3, 2, 2, 2); F('#7a5214', 11, 2, 2, 2); }
+    if (d) { F('#7a5214', 0, T - 4, T, 1); F('#c9922e', 0, T - 3, 4, 3); F('#c9922e', 8, T - 3, 4, 3); }
+  } else if (K === 'wood' || K === 'clock') {
+    F(th.ground, 0, 0, T, T); F('rgba(255,255,255,.07)', 0, 0, 7, T); F('rgba(0,0,0,.28)', 7, 0, 1, T); F('rgba(0,0,0,.28)', 15, 0, 1, T); F('rgba(255,255,255,.09)', 8, 0, 1, T); if (h % 5 === 0) { F('rgba(0,0,0,.28)', 3, 9, 2, 3); F('rgba(255,255,255,.10)', 3, 8, 2, 1); } if (h % 3 === 0) F('rgba(0,0,0,.14)', 11, 4, 1, 7);
+    if (l) F('rgba(0,0,0,.26)', 0, 0, 1, T); if (r) F('rgba(0,0,0,.30)', T - 1, 0, 1, T); if (d) { F('rgba(0,0,0,.35)', 0, T - 2, T, 2); F('rgba(255,255,255,.14)', 0, T - 3, T, 1); }
+    if (u) { F(th.top, 0, 0, T, 5); F('rgba(255,255,255,.30)', 0, 0, T, 1); F(K === 'clock' ? '#f6c445' : 'rgba(0,0,0,.24)', 0, 5, T, 1); if (K === 'wood') for (let q = 1; q < T; q += 4) F(th.top, q, 6, 2, 2); else F('#7a5214', 7, 2, 2, 2); }
+  } else if (K === 'ice' || K === 'rock' && (thin || l && r)) {
+    const ic = d && thin ? 4 : 0, b = T - ic;
+    F('#6fb0da', 0, 0, T, b); F('#8cc8ea', 1, 1, T - 2, b - 2); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.moveTo(x + 2 + h % 5, y + b - 1); ctx.lineTo(x + 7 + h % 5, y + 5); ctx.lineTo(x + 10 + h % 5, y + 5); ctx.lineTo(x + 5 + h % 5, y + b - 1); ctx.fill(); F('rgba(40,90,140,.30)', 0, b - 1, T, 1); if ((tx + ty) % 2) F('rgba(40,90,140,.22)', 0, 0, 1, b);
+    if (l) F('#d6f2ff', 0, 0, 1, b); if (r) F('#4f8fc0', T - 1, 0, 1, b);
+    if (ic) { F('#8cc8ea', 1, b, 3, 1 + h % 3); F('#d6f2ff', 1, b, 1, 1 + h % 3); F('#8cc8ea', 7, b, 3, 2 + h % 3); F('#8cc8ea', 12, b, 2, 1 + h % 2); }
+    if (u) { F('#f4fbff', 0, 0, T, 4); F('#ffffff', 0, 0, T, 1); F('#c6e6f8', 0, 4, T, 1); F('#f4fbff', 3 + h % 7, 4, 4, 2); }
+  } else if (K === 'rock') {
+    F(th.ground, 0, 0, T, T); F('rgba(255,255,255,.08)', 1 + h % 5, 2 + h % 4, 7, 3); F('rgba(20,40,80,.16)', 6, 9 + h % 3, 8, 2); F('rgba(20,40,80,.22)', h % 13, h % 6, 1, 6); F('rgba(20,40,80,.22)', h % 13 + 1, h % 6 + 6, 1, 4); if (l) F('rgba(255,255,255,.14)', 0, 0, 1, T); if (r) F('rgba(20,40,80,.26)', T - 1, 0, 1, T); if (d) F('rgba(20,40,80,.30)', 0, T - 2, T, 2);
+    if (u) { F('#ffffff', 0, 0, T, 6); F('#dcebfa', 0, 5, T, 1); F('#ffffff', 2 + h % 7, 6, 5, 1 + h % 2); }
+  } else if (K === 'earth') {
+    F(th.ground, 0, 0, T, T); if (h % 5 < 2) { F('rgba(0,0,0,.14)', 2 + h % 7, 8, 5, 3); F('#8a6c50', 3 + h % 7, 7, 3 + h % 2, 3); F('#a88c6c', 3 + h % 7, 7, 2, 1); } if (h % 3 === 0) F('rgba(255,220,160,.14)', 11, 3, 3, 2); if (h % 9 === 0) { F('#a8804e', 12, 11, 1, 4); F('#a8804e', 11, 13, 1, 3); }
+    if (l) F('rgba(0,0,0,.18)', 0, 0, 2, T); if (r) F('rgba(0,0,0,.24)', T - 2, 0, 2, T); if (d) { F('rgba(0,0,0,.26)', 0, T - 2, T, 2); if (h % 2) F('#8a6038', 5, 9, 1, 7); if (h % 3 === 1) F('#8a6038', 11, 11, 1, 5); }
+    if (u) { F('#c9a26a', 0, 0, T, 4); F('#e8cc92', 0, 0, T, 1); F('#a8803e', 0, 4, T, 1); for (let q = 0; q < 4; q++) F(q % 2 ? '#e8cc92' : '#c9a26a', (h + q * 5) % 14, -1 - (q + h) % 2, 1, 2); }
+  } else if (K === 'stall' && thin) {   /* one row high: a stall's striped awning */
+    for (let q = 0; q < 4; q++) { const c = (tx * 4 + q) % 4 < 2 ? '#e8364b' : '#fff4f0'; F(c, q * 4, 0, 4, 12); F(c, q * 4 + 0.5, 12, 3, 2); } F('rgba(0,0,0,.18)', 0, 9, T, 1); F('rgba(255,255,255,.55)', 0, 0, T, 3); F('#f4f8fc', 0, 0, T, 2); if (l) F('rgba(0,0,0,.28)', 0, 0, 1, 13); if (r) F('rgba(0,0,0,.28)', T - 1, 0, 1, 13);
+  } else if (K === 'stall') {   /* blocks of pressed snow with a string of lights under the edge */
+    F(th.ground, 0, 0, T, T); F('rgba(255,255,255,.10)', 0, 0, T, 1); F('rgba(255,255,255,.07)', 1, 1, 6, 5); F('rgba(20,30,80,.16)', 0, 7, T, 1); F('rgba(20,30,80,.16)', 0, 15, T, 1); F('rgba(20,30,80,.16)', ty % 2 ? 4 : 12, 0, 1, 7); F('rgba(20,30,80,.16)', ty % 2 ? 12 : 4, 8, 1, 7);
+    if (l) F('rgba(255,255,255,.18)', 0, 0, 1, T); if (r) F('rgba(20,30,80,.28)', T - 1, 0, 1, T); if (d) F('rgba(20,30,80,.30)', 0, T - 2, T, 2);
+    if (u) { F('#f4f8fc', 0, 0, T, 5); F('#ffffff', 0, 0, T, 1); F('#f4f8fc', 2 + h % 8, 5, 4, 1); F('#2a3a5a', 0, 7, T, 1); F(['#ff5a6a', '#ffd84a', '#5ad88a', '#6ac0ff'][(tx % 4 + 4) % 4], 3, 8, 2, 3); F(['#ffd84a', '#5ad88a', '#6ac0ff', '#ff5a6a'][(tx % 4 + 4) % 4], 11, 8, 2, 3); }
+  } else return false;
+  return true;
+}
 const tileLive = (t) => t === 3 || t === 6;   /* gifts and springs move by themselves */
 let groundShade = null;
 function drawTiles(th) {
   const x0 = Math.max(0, Math.floor(camX / T) - 1), x1 = Math.min(L.w - 1, Math.ceil((camX + viewW) / T) + 1), up = L.up | 0, cam = Math.round(camX);
   const y0 = up ? Math.max(-up, Math.floor(camY / T)) : 0, y1 = up ? Math.min(ROWS - 1, Math.floor((camY + viewH) / T)) : ROWS - 1;
   if (viewW === W && !builder && x1 >= x0) {
-    drawChunks('tiles', [th.ground, th.top, th.brick, th.tileBg || th.bg, L.pzClear ? L.pzClear.size : 0, L.pipeCells ? L.pipeCells.size : 0, L.sink ? L.sink.kind : '', L.arena ? L.arena.gateL + '/' + L.arena.gateR : ''].join(), x0, x1, y0, y1,
+    drawChunks('tiles', [th.ground, th.top, th.brick, th.tileBg || th.bg, th.xskin || '', L.pzClear ? L.pzClear.size : 0, L.pipeCells ? L.pipeCells.size : 0, L.sink ? L.sink.kind : '', L.arena ? L.arena.gateL + '/' + L.arena.gateR : ''].join(), x0, x1, y0, y1,
       (a, b, c, d, ox, oy) => paintTiles(th, a, b, c, d, ox, oy, 1));
     paintTiles(th, x0, x1, y0, y1, cam, 0, 2);
   } else paintTiles(th, x0, x1, y0, y1, cam, 0, 0);
@@ -18405,6 +18505,7 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
       if (!t || which && (which === 2) !== tileLive(t) || L.pzClear && L.pzClear.has((ty + up) * L.w + tx)) continue;
       const sx = tx * T - ox, sy = ty * T - oy;
       const cap = !solid(tx, ty - 1);
+      if (th.xskin && (t === 1 || t === 7 && !L.sink) && xSkinTile(th, t, tx, ty, sx, sy)) continue;   /* (the Christmas places) */
       if (isSlope(t)) {
         /* §5.1 slope shading: 3-tone body, 1 px light rim on the mask line,
            1 px dithered transition row where the tone changes */
@@ -18480,9 +18581,10 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
         }
       } else if (t === 3 && L.hiddenGifts && L.hiddenGifts.has((ty + up) * L.w + tx)) {
         if (solid(tx - 1, ty) || solid(tx + 1, ty) || solid(tx, ty - 1)) {   /* set in a wall or a ceiling: it wears the wall's look */
+          if (!(th.xskin && xSkinTile(th, 1, tx, ty, sx, sy))) {
           ctx.fillStyle = th.ground; ctx.fillRect(sx, sy, T, T);
           ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(sx, sy + 10, T, 1); ctx.fillRect(sx, sy + 15, T, 1);
-          if (cap) { ctx.fillStyle = th.top; ctx.fillRect(sx, sy, T, 6); ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(sx, sy, T, 1); }
+          if (cap) { ctx.fillStyle = th.top; ctx.fillRect(sx, sy, T, 6); ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(sx, sy, T, 1); } }
         }
         const gl = hiddenGlint(tx);
         if (gl > 0) {   /* the faint glint every 4 s */
@@ -18545,6 +18647,12 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
           const yy = sy + 2 - ((frame / 4 + k * 5) % 12);
           ctx.fillRect(sx + 3 + k * 5, Math.round(yy), 1, 2);
         }
+      } else if (t === 6 && th.xskin === 'cloud') {   /* the clouds' bouncy cloud: as wide as the springs beside each other */
+        const q = Math.round(Math.max(0, Math.sin(frame / 9 + tx * 0.7)) * 2), e0 = tileAt(tx - 1, ty) !== 6, e1 = tileAt(tx + 1, ty) !== 6, a = e0 ? 1 : 0, w = T - a - (e1 ? 1 : 0), F = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(sx + x, sy + y, w, h); };
+        F('#8fa2d6', a + (e0 ? 1 : 0), 14, w - (e0 ? 1 : 0) - (e1 ? 1 : 0), 2); F('#c9a8f0', a, 6 + q, w, 9 - q); F('#ffd1ec', a, 5 + q, w, 5); F('#fff3b8', a, 4 + q, w, 3);
+        F('#ffffff', a + (e0 ? 2 : 0), 2 + q, 7, 4); F('#ffffff', 9, 1 + q, w - 9 + a - (e1 ? 2 : 0), 5);
+        const up = Math.floor(frame / 8 + tx * 2) % 8, al = ctx.globalAlpha;   /* little arrows: this throws you up */
+        ctx.globalAlpha = al * (1 - up / 8); F('#fff3b8', 7, -2 - up, 2, 1); F('#fff3b8', 6, -1 - up, 4, 1); ctx.globalAlpha = al;
       } else if (t === 6) {
         const squish = Math.round(Math.max(0, Math.sin(frame / 9)) * 1.2);
         ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(sx + 1, sy + 14, 14, 2);
@@ -22597,11 +22705,113 @@ function twistsOf(def, a, base, tw, w, set) {
     (tw.curts || (tw.curts = [])).push({ x0: (base + c[0]) * T, x1: (base + c[1] + 1) * T, y0: c[2] * T, y1: (c[3] + 1) * T, per: c[4] || 360, pourF: c[5] || 100, ph: c[6] || 0, push: c[7] == null ? -1 : c[7], pour: false, warn: false, wet: false });
     tw.on = true;
   }
+  rideBuild(a, base, tw);   /* the Christmas places' own moving footholds */
   if (a.spray) { tw.spray = true; tw.on = true; }   /* the wind's warning and gust are the falls' SPRAY: mist and droplets, not rain streaks (10-2) */
   for (const m of tw.movers) if (m.x == null) { m.x = m.x0; m.y = m.y0; m.dx = 0; m.dy = 0; }
   if (tw.movers.length || tw.circuit || tw.magnets.length || tw.signCols.length) tw.on = true;
 }
 const twCol = (x) => clamp(Math.floor(x / T), 0, L.w - 1);
+/* ============================================================
+   THE CHRISTMAS RIDES (2026-12-23, an outside check: "one climb four times, the same towers everywhere"): moving footholds
+   that belong to their place. A level's `rides: [[kind, col, row, ...], ...]` (tiles; land on them from above, jump up through):
+     ['drift', col, row, w, amp, period, phase, look]          drifts amp tiles to each side of col
+     ['lift', col, rowTop, rowBottom, w, period, phase, look]  goes up and down, and waits a moment at each end
+     ['swing', col, row, len, w, degrees, period, phase, look] hangs from (col, row) on len tiles of rope and swings
+     ['gear', col, row, radius, n, w, period, phase, look]     n seats on the rim of a wheel (a minus period turns it the other way)
+     ['crumb', col, row, w, frames, look]                      gives way `frames` after he steps on it, and grows back
+   They are movers of kind 'pad' (as in THE BIG CLIMBS), so carrying, landing, the reach check and the robot know them already.
+   Looks: cloud, puff, ice, brass, bob, wood, girder, wafer, bone, lantern, tray, cuckoo (RIDE_LOOK).
+   ============================================================ */
+const RIDE_GONE = 150;
+function rideBuild(a, base, tw) {
+  const TAU = 6.2832, add = (k, look, w, path, more) => { const m = Object.assign({ kind: 'pad', ride: k, look: look, w: w * T, h: 6, x0: 0, y0: 0, path: path, f: path }, more); path(m, 0); m.dx = m.dy = 0; tw.movers.push(m); tw.on = true; return m; };
+  for (const r of a.rides || []) {
+    const k = r[0], cx = (base + r[1]) * T, look = r[r.length - 1];
+    if (k === 'drift') { const [, , row, w, amp, per, ph] = r; add(k, look, w, (m, t) => { m.x = cx + Math.sin((t / per + ph) * TAU) * amp * T; m.y = row * T; }); }
+    else if (k === 'lift') { const [, , r0, r1, w, per, ph] = r; add(k, look, w, (m, t) => { m.x = cx; m.y = (r1 + (r0 - r1) * clamp(0.5 - 0.72 * Math.cos((t / per + ph) * TAU), 0, 1)) * T; }, { top: r0 * T }); }
+    else if (k === 'swing') { const [, , row, len, w, deg, per, ph] = r; add(k, look, w, (m, t) => { const an = Math.sin((t / per + ph) * TAU) * deg * 0.01745; m.x = cx + 8 + Math.sin(an) * len * T - w * T / 2; m.y = row * T + Math.cos(an) * len * T; }, { px: cx + 8, py: row * T }); }
+    else if (k === 'gear') {
+      const [, , row, rad, n, w, per, ph] = r, G = { x: cx + 8, y: row * T, r: rad * T, per: per, ph: ph, n: n, look: look }; (tw.gears || (tw.gears = [])).push(G);
+      for (let q = 0; q < n; q++) add(k, look, w, (m, t) => { const an = (t / per + ph + q / n) * TAU; m.x = G.x + Math.sin(an) * G.r - w * T / 2; m.y = G.y - Math.cos(an) * G.r; });
+    } else if (k === 'crumb') {
+      const [, , row, w, hold] = r, path = (m) => { m.x = cx; m.y = row * T; };
+      add(k, look, w, path, { n: 0, gone: 0, hold: hold, f: (m) => {
+        path(m);
+        if (m.gone > 0) { if (--m.gone === 0) { m.off = false; m.n = 0; } return; }
+        if (P && P.rideM === m && P.onGround && !P.dead && !m.n) { m.n = 1; AudioSys.noise(0.12, { filter: 'highpass', freq: 1900, vol: 0.05 }); } else if (m.n) m.n++;
+        if (m.n > m.hold * (tough().soft ? 1.5 : 1)) { m.gone = RIDE_GONE; m.off = true; AudioSys.noise(0.25, { filter: 'bandpass', freq: look === 'puff' ? 700 : 2400, vol: 0.08 }); for (let q = 0; q < m.w; q += 5) part(m.x + q + 2, m.y + 3, { vx: rand(-0.4, 0.4), vy: rand(-0.4, 0.3), life: 26, size: 2, color: (RIDE_LOOK[look] || RIDE_LOOK.wood)[q % 2], g: look === 'puff' ? -0.01 : 0.16 }); }
+      } });
+    }
+  }
+}
+/* body, light edge, dark edge, trim */
+const RIDE_LOOK = { cloud: ['#eef4ff', '#ffffff', '#9fb0dc', '#c9d6f4'], puff: ['#c9d2ee', '#eef4ff', '#8494c4', '#a9b6de'], ice: ['#a8dcf6', '#f2fcff', '#4f8fc0', '#7cc0e6'], brass: ['#d9a53a', '#ffe7a0', '#7a5214', '#f6c445'], bob: ['#d9a53a', '#ffe7a0', '#7a5214', '#f6c445'],
+  wood: ['#a8743f', '#e0b070', '#4a2f18', '#6b4423'], girder: ['#e8923a', '#ffc987', '#8a4a14', '#5a5f6a'], wafer: ['#d9a066', '#ffe9c9', '#8a5428', '#ffffff'], bone: ['#e6dcc0', '#fffaf0', '#8f8468', '#c9b88a'], lantern: ['#c23a48', '#ffb0a0', '#5a1420', '#f6c445'], tray: ['#c9ced6', '#ffffff', '#6a7280', '#e8364b'], cuckoo: ['#7a4a2a', '#c98a4e', '#2f1a0e', '#f6c445'] };
+function rideDraw(m, x, y) {
+  const C = RIDE_LOOK[m.look] || RIDE_LOOK.wood, w = m.w, R = (c, a, b, p, q) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, p, q); };
+  let sh = 0;
+  if (m.ride === 'crumb') {
+    if (m.off) { if (m.gone > 40 || Math.floor(m.gone / 5) % 2) { ctx.strokeStyle = C[1]; ctx.globalAlpha = 0.35; ctx.setLineDash([2, 4]); ctx.strokeRect(x + 1.5, y + 1.5, w - 3, 5); ctx.setLineDash([]); ctx.globalAlpha = 1; return; } ctx.globalAlpha = 0.6; }
+    else if (m.n) { sh = Math.round(Math.sin(m.n * 1.7) * 1.2); x += sh; }
+  }
+  if (m.look === 'cloud' || m.look === 'puff') {
+    const n = Math.max(2, Math.round(w / 13)), st = w / n, puff = m.look === 'puff' && m.n ? 1 - Math.min(0.5, m.n / (m.hold * 2.4)) : 1;
+    ctx.fillStyle = C[2]; for (let k = 0; k < n; k++) { ctx.beginPath(); ctx.arc(x + st * (k + 0.5), y + 7, (st * 0.62 + (k % 2)) * puff, 0, 6.284); ctx.fill(); }
+    ctx.fillStyle = C[0]; for (let k = 0; k < n; k++) { ctx.beginPath(); ctx.arc(x + st * (k + 0.5), y + 5, (st * 0.6 + (k % 2)) * puff, 0, 6.284); ctx.fill(); }
+    ctx.fillStyle = C[1]; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, 5, 2.5); else ctx.rect(x, y, w, 5); ctx.fill();
+    if (m.ride === 'drift' && Math.abs(m.dx) > 0.15) { const d = m.dx > 0 ? -1 : 1, x1 = d < 0 ? -4 : w + 4; for (let k = 0; k < 3; k++) R('rgba(255,255,255,.5)', x1 + d * (4 + (frame + k * 7) % 12) - 3, 2 + k * 3, 6, 1); }
+  } else if (m.look === 'ice') {
+    R(C[2], 0, 0, w, 7); R(C[0], 0, 0, w, 6); R(C[1], 0, 0, w, 2); R(C[3], 3, 3, 5, 1); R(C[3], w - 12, 4, 6, 1);
+    for (let k = 3; k < w - 3; k += 7) { const h = 3 + (k * 5) % 4; R(C[3], k, 7, 2, h); R(C[1], k, 7, 1, h - 1); }
+    if (m.ride === 'crumb') { const c = m.n ? Math.min(5, 1 + Math.floor(m.n / m.hold * 5)) : 1; for (let k = 0; k < c; k++) { const q = ((k * 17 + 9) % (w - 8)) + 3; R('#2f6a9a', q, 1, 1, 2); R('#2f6a9a', q + 1, 3, 1, 2); R('#2f6a9a', q + 2, 2, 2, 1); } }
+  } else if (m.look === 'girder') {
+    R(C[2], 0, 0, w, 7); R(C[0], 0, 0, w, 2); R(C[0], 0, 5, w, 2); R(C[1], 0, 0, w, 1); for (let k = 2; k < w - 4; k += 8) { R(C[0], k, 2, 2, 3); R(C[0], k + 2, 3, 2, 1); }
+  } else if (m.look === 'wafer') {
+    R(C[2], 0, 0, w, 7); R(C[0], 0, 0, w, 6); R(C[1], 0, 0, w, 2); for (let k = 3; k < w; k += 6) R(C[2], k, 3, 1, 3); for (let k = 2; k < w - 2; k += 9) { R('#fff4f0', k, -1, 5, 2); R('#e8364b', k + 6, 0, 2, 2); }
+  } else if (m.look === 'bone') {
+    R(C[2], 2, 1, w - 4, 6); R(C[0], 2, 1, w - 4, 5); R(C[1], 2, 1, w - 4, 1); for (const k of [0, w - 5]) { R(C[2], k, -1, 5, 9); R(C[0], k, -1, 5, 4); R(C[0], k, 4, 5, 3); R(C[1], k, -1, 5, 1); }
+  } else if (m.look === 'lantern') {
+    R(C[2], 0, 0, w, 6); R(C[0], 0, 0, w, 5); R(C[1], 0, 0, w, 1); for (let k = 4; k < w - 4; k += 12) { const on = Math.floor(frame / 20 + k) % 2; R('#3a2a1a', k + 1, 6, 1, 2); R(on ? '#ffe07a' : '#f6a53a', k - 1, 8, 5, 5); R('#ffffff', k, 9, 1, 1); }
+  } else if (m.look === 'cuckoo') {
+    R(C[2], 0, 0, w, 7); R(C[0], 0, 0, w, 6); R(C[1], 0, 0, w, 1); R(C[3], (w >> 1) - 6, -9, 9, 9); R('#e8364b', (w >> 1) + 3, -6, 4, 2); R('#1b1220', (w >> 1), -7, 2, 2); R('#ffffff', (w >> 1) - 4, -3, 4, 2);
+  } else {
+    R(C[2], -1, -1, w + 2, 9); R(C[0], 0, 0, w, 6); R(C[1], 0, 0, w, 1); for (let k = 3; k < w - 2; k += 8) R(C[2], k, 3, 2, 2);
+    if (m.look === 'bob') { ctx.fillStyle = C[2]; ctx.beginPath(); ctx.arc(x + w / 2, y + 17, 12, 0, 6.284); ctx.fill(); ctx.fillStyle = C[0]; ctx.beginPath(); ctx.arc(x + w / 2, y + 16, 11, 0, 6.284); ctx.fill(); ctx.fillStyle = C[1]; ctx.beginPath(); ctx.arc(x + w / 2 - 3, y + 13, 4, 0, 6.284); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+}
+function rideBacks(cx) {   /* the wheels, the rods and the chains, behind everything that stands on them */
+  const tw = L.tw;
+  for (const G of tw.gears || []) {
+    const x = Math.round(G.x - cx), y = Math.round(G.y); if (x < -G.r - 40 || x > W + G.r + 40) continue;
+    const C = RIDE_LOOK[G.look] || RIDE_LOOK.brass, a0 = (tw.t / G.per + G.ph) * 6.2832, N = Math.max(10, Math.round(G.r / 5)), r1 = G.r - 5, r0 = r1 - 7;
+    ctx.fillStyle = C[2]; ctx.beginPath();
+    for (let k = 0; k < N; k++) for (const [d, r] of [[0, r0], [0.18, r1], [0.5, r1], [0.68, r0]]) { const a = a0 + (k + d) / N * 6.2832; ctx.lineTo(x + Math.sin(a) * r, y - Math.cos(a) * r); }
+    ctx.closePath(); if (G.look === 'lantern') { ctx.strokeStyle = C[0]; ctx.lineWidth = 3; ctx.stroke(); } else ctx.fill();   /* (a fair's wheel is all spokes and lights) */
+    ctx.strokeStyle = C[0]; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, r0 - 4, 0, 6.284); ctx.stroke();
+    ctx.strokeStyle = C[1]; ctx.globalAlpha = 0.5; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, r0 - 2, 0, 6.284); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = C[2]; ctx.lineWidth = 7; ctx.beginPath(); for (let k = 0; k < G.n; k++) { const a = a0 + k / G.n * 6.2832; ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(a) * G.r, y - Math.cos(a) * G.r); } ctx.stroke();
+    ctx.strokeStyle = C[0]; ctx.lineWidth = 3; ctx.stroke();
+    if (G.look === 'lantern') for (let k = 0; k < N; k++) { const a = a0 + k / N * 6.2832; ctx.fillStyle = (k + Math.floor(frame / 16)) % 3 ? '#ffd84a' : '#ffffff'; ctx.fillRect(Math.round(x + Math.sin(a) * (r0 - 4)) - 1, Math.round(y - Math.cos(a) * (r0 - 4)) - 1, 3, 3); }
+    ctx.fillStyle = C[2]; ctx.beginPath(); ctx.arc(x, y, 11, 0, 6.284); ctx.fill(); ctx.fillStyle = C[1]; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.284); ctx.fill(); ctx.fillStyle = C[2]; ctx.fillRect(x - 2, y - 2, 4, 4);
+  }
+  for (const m of tw.movers) {
+    if (!m.ride || m.x - cx > W + 60 || m.x + m.w - cx < -60) continue;
+    const C = RIDE_LOOK[m.look] || RIDE_LOOK.wood;
+    if (m.ride === 'swing') {
+      const px = m.px - cx, bx = m.x + m.w / 2 - cx, thin = m.look !== 'bob';
+      ctx.strokeStyle = thin ? '#3a2a1a' : C[2]; ctx.lineWidth = thin ? 1 : 5; ctx.beginPath();
+      if (thin) { ctx.moveTo(px, m.py); ctx.lineTo(bx - m.w / 2 + 3, m.y); ctx.moveTo(px, m.py); ctx.lineTo(bx + m.w / 2 - 3, m.y); } else { ctx.moveTo(px, m.py); ctx.lineTo(bx, m.y); }
+      ctx.stroke(); if (!thin) { ctx.strokeStyle = C[0]; ctx.lineWidth = 3; ctx.stroke(); }
+      ctx.fillStyle = C[2]; ctx.beginPath(); ctx.arc(px, m.py, 5, 0, 6.284); ctx.fill(); ctx.fillStyle = C[1]; ctx.beginPath(); ctx.arc(px, m.py, 3, 0, 6.284); ctx.fill();
+    } else if (m.ride === 'lift' && m.look !== 'cloud') {
+      const x0 = Math.round(m.x - cx), top = m.top - 26;
+      ctx.fillStyle = '#2a2430'; for (const q of [3, m.w - 5]) ctx.fillRect(x0 + q, top, 2, m.y - top);
+      ctx.fillStyle = '#b9bcc6'; for (let yy = top + ((Math.round(m.y) % 6) + 6) % 6; yy < m.y; yy += 6) for (const q of [3, m.w - 5]) ctx.fillRect(x0 + q, yy, 2, 3);
+      ctx.fillStyle = C[2]; ctx.fillRect(x0, top - 4, m.w, 5); ctx.fillStyle = C[3]; ctx.fillRect(x0 + 1, top - 3, m.w - 2, 2);
+    }
+  }
+}
 function twistsPre() {   /* before Kinan moves: the movers move (and carry him), the gust clock, the magnets */
   const tw = L.tw; tw.t++;
   if (tw.ride) { const on = P.x > tw.ride[0] * T && P.x < tw.ride[1] * T; tw.rideV = clamp(tw.rideV + (on ? 0.03 : -0.05), 0, 5); tw.rideX += tw.rideV; }   /* xmas-9: the train pulls out when he is on board, and rolls into the last station */
@@ -22829,11 +23039,12 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
     const c0 = Math.max(0, Math.floor(camX / T) - 1), c1 = Math.min(L.w - 1, Math.ceil((camX + W) / T) + 1);
     for (let k = c0; k <= c1; k++) {
       if (!tw.lowGrav[k]) continue;
-      const x = Math.round(k * T - camX);
-      ctx.fillStyle = 'rgba(150,120,255,.16)'; ctx.fillRect(x, 0, T, H);
-      ctx.fillStyle = 'rgba(220,210,255,.7)'; for (let q = 0; q < 2; q++) ctx.fillRect(x + ((k * 7 + q * 9) % 14), H - ((tw.t * 0.5 + k * 37 + q * 90) % H), 1, 2);
+      const x = Math.round(k * T - camX), yy = Math.round(Math.round(camY) * 0.4);
+      let al = .16; if (th.xskin) { let e = 9; for (let d = 1; d < e; d++) if (k - d > 0 && !tw.lowGrav[k - d] || k + d < L.w && !tw.lowGrav[k + d]) e = d; al = Math.round(.16 * e / 9 * 1000) / 1000; }   /* (Christmas: the glow thins out over its last columns) */
+      ctx.fillStyle = `rgba(150,120,255,${al})`; ctx.fillRect(x, yy, T, H);
+      ctx.fillStyle = 'rgba(220,210,255,.7)'; for (let q = 0; q < 2; q++) ctx.fillRect(x + ((k * 7 + q * 9) % 14), yy + H - ((tw.t * 0.5 + k * 37 + q * 90) % H), 1, 2);
       if (!tw.lowGrav[k - 1]) {
-        ctx.fillStyle = 'rgba(190,170,255,.8)'; ctx.fillRect(x, 0, 1, H);
+        if (!th.xskin) { ctx.fillStyle = 'rgba(190,170,255,.8)'; ctx.fillRect(x, yy, 1, H); }
         ctx.fillStyle = '#2a2f5a'; ctx.fillRect(x + 2, 18, 78, 19); ctx.fillStyle = '#c9b8ff'; ctx.font = 'bold 7px monospace';
         ctx.fillText('LOW GRAVITY', x + 6, 26); ctx.fillText('GRAVITÉ RÉDUITE', x + 6, 34);
       }
@@ -23069,6 +23280,7 @@ function drawTwists() {   /* in the level, before the foes and Kinan */
     ctx.moveTo(ax, Math.round(p.a.y)); ctx.lineTo(ax, p.top); ctx.lineTo(bx, p.top); ctx.lineTo(bx, Math.round(p.b.y)); ctx.stroke();
     for (const x of [ax, bx]) { ctx.fillStyle = '#5a5f6a'; ctx.beginPath(); ctx.arc(x, p.top, 4, 0, 6.284); ctx.fill(); ctx.fillStyle = '#c9ccd2'; ctx.fillRect(x - 1, p.top - 1, 2, 2); }
   }
+  rideBacks(cx);   /* Christmas: gear wheels, pendulum rods, chains */
   drawTrack10(cx);   /* World 10: the elevator rails, the clock hands' arms and hubs, under the platforms */
   for (const m of tw.movers) {
     const x = Math.round(m.x - cx), y = Math.round(m.y);
@@ -23087,6 +23299,7 @@ function drawTwists() {   /* in the level, before the foes and Kinan */
       ctx.fillStyle = '#d8342c'; ctx.fillRect(x, y, m.w, 1); ctx.fillStyle = '#4a5a70'; ctx.fillRect(x + m.w / 2 - 4, y - 7, 8, 7);
     } else if (m.kind === 'roller') drawRoller(m, x, y);   /* World 9: a horse carriage, an office chair, a scooter */
     else if (m.kind === 'neon' || m.kind === 'lift' || m.kind === 'hand') drawMover10(m, x, y);   /* World 10: a neon sign, the yellow elevator, a clock hand's platform */
+    else if (m.ride) rideDraw(m, x, y);   /* the Christmas places' own */
   }
   drawTwists11(cx, k0, k1);   /* World 11: the console's skins, signs, switches, lasers, vents, glass, portals, the baby dino */
   drawTwists9(cx, k0, k1);   /* World 9: zip lines, escalators, firewall walls */
@@ -37052,7 +37265,7 @@ window.__k11 = window.__k11DevOnly() ? {
   addCandles: (n) => { addCandle(n); },
   advance: () => { if (advance) advance(); },
   jumpToStage: (i) => { playStage(i); },
-  teleport: (x) => { P.x = x; P.y = (GROUND - 1) * T; if (L && L.g) { const c0 = Math.floor(x / T), c1 = Math.floor((x + P.w - 1) / T), top = -(L.up | 0); let r = GROUND - 1; const shut = (q) => solid(c0, q) || solid(c1, q) || isSlope(tileAt(c0, q)) || isSlope(tileAt(c1, q)); while (r > top && shut(r)) r--; P.y = r * T + (r === GROUND - 1 ? 0 : T - P.h - 1); } camX = Math.max(0, x - W * 0.42); },
+  teleport: (x) => { P.x = x; P.y = (GROUND - 1) * T; if (L && L.g) { const c0 = Math.floor(x / T), c1 = Math.floor((x + P.w - 1) / T), top = -(L.up | 0); let r = GROUND - 1; const shut = (q) => solid(c0, q) || solid(c1, q) || isSlope(tileAt(c0, q)) || isSlope(tileAt(c1, q)); while (r > top && shut(r)) r--; P.y = r * T + (r === GROUND - 1 ? 0 : T - P.h - 1); if (L.goal && Math.abs(x / T - L.goal.tx) < 3 && L.s2 && L.s2.bosses.some((b) => b.hop && x > b.x0 && x < b.x1)) P.y = (L.goal.ty + 1) * T - P.h - 1; } camX = Math.max(0, x - W * 0.42); },   /* (beside the finish of a climb by jumping: at its top) */
   /* Season 2 (2026-11-10): where Kinan and the camera are (place(x, y) below puts him anywhere, tall levels too) */
   solidAt: (x, y) => solid(Math.floor(x / T), Math.floor(y / T)),   /* tests: is this point inside a solid tile? */
   foes: () => foes.map((f) => ({ type: f.type, x: f.x, y: f.y, alive: f.alive, swim: !!f.swim })),   /* Season 2 tests: where the foes are */
@@ -37095,7 +37308,7 @@ window.__k11 = window.__k11DevOnly() ? {
     const byX = new Map(); for (const [x, y] of spots) { if (!byX.has(x)) byX.set(x, []); byX.get(x).push(y); }
     const climbAt = (x) => S.climbs.filter((c) => Math.floor(c.x / T) === x);
     /* a wall-jump shaft: walls on both sides within 5 columns; he kicks up it to the top of the shorter wall */
-    const shafts = [], bootsAt = Object.keys(L.gifts).filter((k) => L.gifts[k] === 'boots').map((k) => k % L.w).sort((a, b) => a - b)[0], up4 = (x) => (bootsAt != null && x > bootsAt ? 7 : 4);   /* past the jingle boots he jumps twice */
+    const shafts = [], bootsAt = Object.keys(L.gifts).filter((k) => L.gifts[k] === 'boots').map((k) => k % L.w).sort((a, b) => a - b)[0], up4 = (x) => (bootsAt != null && x > bootsAt ? 7 : L.tw && L.tw.lowGrav && L.tw.lowGrav[clamp(x, 0, L.w - 1)] ? 6 : 4);   /* past the jingle boots he jumps twice */
     const wallClimb = (x, y) => {
       if (!S.moves) return;
       const wall = (dir) => { for (let d = 1; d <= 5; d++) for (let r = y - 1; r >= y - 4; r--) if (sol(x + dir * d, r)) { let t = r; while (t > -up && sol(x + dir * d, t - 1)) t--; return [x + dir * d, t]; } return null; };

@@ -195,6 +195,8 @@ def land(a, E0, down):
     for key, rows in (('zips', (1, 3)), ('lifts', (1, 2)), ('rollers', (2,))):
         for k in a.extra.get(key, []):
             for r in rows: k[r] -= iv(k[0])
+    for k in a.extra.get('rides', []):   # (index.html THE CHRISTMAS RIDES)
+        for r in (2, 3) if k[0] == 'lift' else (2,): k[r] -= iv(k[1])
     for k in a.extra.get('skins', []): e = iv(k[1]); k[2] -= e; k[4] -= e
     for col in ('switches', 'red', 'blue'):
         for c in (a.extra.get('circuit') or {}).get(col, []): c[1] -= iv(c[0])
