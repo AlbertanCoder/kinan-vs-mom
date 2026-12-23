@@ -13838,7 +13838,9 @@ PZ.kinds.rush = {
    { puzzles: [{ kind, col, light: one step easier, who, say: { in: [WHO, words], hint: [...], done: [...] } }] }; the ground under it is flat. */
 const PZ_COLS = 27, PZ_UP = 13, PZ_NAMES = { song: 'THE SINGING CHIMNEYS', scale: 'THE PRESENT SCALE', socks: 'THE MIXED-UP STOCKINGS', puck: 'THE LONG SLIDE SHOT', train: 'THE TURNTABLE', bake: "MOM'S SECRET COOKIE",
   lights: 'LIGHTS OUT', beam: 'THE LANTERN AND THE MIRRORS', elves: 'WHICH ELF FIBS?', clocks: 'WHAT TIME COMES NEXT?', crane: "SHAD'S CRANE", art: 'THE MIXED-UP PAINTING', jugs: 'TOO MUCH COCOA', ferry: 'ONE SEAT LEFT', case: 'WHO DID IT?' };
-const PZ_TELL = "One more bonk and an ARROW shows me the way. But then I get no gold puzzle piece this time.";
+const PZ_LINES = {   /* (the shape the voice script reads) */
+  tell: ['KINAN', "One more bonk and an ARROW shows me the way. But then I get no gold puzzle piece this time.", 5],
+};
 const pzIdx = (c, r) => (r + (L.up | 0)) * L.w + c;
 const pzTile = (c, r, v) => { const i = pzIdx(c, r); if (i >= 0 && i < L.g.length) L.g[i] = v; };
 const pzHas = (kind) => !!(progress.xmas && progress.xmas['pz_' + kind]);
@@ -13876,7 +13878,7 @@ function pzHint(R, ev) {
   const got = PZ.help(R.h, ev, pzFree(R)); R.hintAt = R.t; R.hintTry = R.tries;
   if (got === 'words') { pzSay(R, 'hint'); R.hop = 26; if (ev === 'wait') SFX.save(); }
   else if (got === 'offer') { R.nudge = 150; R.hop = 26; SFX.save(); pzPop(R, 46, -84, 'STUCK? BONK THE ?', '#ffe9a0', 110); }
-  else if (got === 'tell') { R.nudge = 60; SFX.click(); s2Say('KINAN', PZ_TELL); }
+  else if (got === 'tell') { R.nudge = 60; SFX.click(); s2Say(PZ_LINES.tell[0], PZ_LINES.tell[1], PZ_LINES.tell[2]); }
   else if (got === 'arrow') SFX.power();   /* the arrow says it: a text box here would hide the board */
   else if (got === 'on') { SFX.save(); R.nudge = 40; }
 }
@@ -14567,7 +14569,7 @@ const CASE_SAY = {
   who3: ['ANNIE', "My battery! So THAT is why my scanner stopped going ping. Nice work, detective. It still was not me!", 5.5],
   who4: ['CHENOA', "Fine, little bro, they are MY crumbs. But all I took was a cookie. One cookie! ...Four cookies.", 5.5],
   who5: ['GRANDMA (EDMONTON)', "That IS my mitten, sweetheart! But one little old lady can not stop a whole midnight, can she?", 5.5],
-  two: ['KINAN', "These three bags got wet. Nothing to read! But the magpie SAW them. She says who stood where.", 5],
+  two: ['KINAN', "These three bags got wet. Nothing to read! But the magpie saw who dropped them. Her cards say where they stand.", 5],
   three: ['KINAN', "Six clues, and every clue has an owner. So who STOLE midnight? This is it. Think, detective!", 5.5]
 };
 function caseItem(i, x, y, s) {   /* a clue, about 12 px times s; x/y its middle */

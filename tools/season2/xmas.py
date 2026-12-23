@@ -145,7 +145,7 @@ PZ_SAY = {
              ['CHENOA', "Pour one jug into the other, little bro. What does not fit stays behind. THAT is the clever part."],
              ['DAD', "The police took a picture of my cocoa, bud. It was a MUG shot."]),
     'ferry': ('dad', ['DAD', "There is ONE seat beside you, bud. Take everybody across, and watch who you leave ALONE together!"],
-              ['DAD', "Taking somebody BACK is no shame, bud. Your mother does it to me at every store."],
+              ['DAD', "First trip, bud: who can you take, so that the ones you LEAVE get along? And later, you may bring somebody BACK."],
               ['DAD', "I used to be scared of cable cars, bud. But now I am OVER it."]),
     # the last level's own case. The rest of its lines are in index.html (CASE_SAY)
     'case': (None, ['KINAN', "Six clues in bags. Six suspects in a row. Whose is whose? Bonk the block under the right one!"],
