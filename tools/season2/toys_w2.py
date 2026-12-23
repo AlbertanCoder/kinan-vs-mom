@@ -28,9 +28,9 @@ def cloud_boat(a, prize='heart'):   # 2: a pit eighteen wide: the cloud gets sma
     toy(a, 'cloud', x, c=x + 6, r=12, w=4, a=x + 6, b=x + 23, max=4, end=x + 25)
     a.cand([[x + 8, 10], [x + 11, 9], [x + 13, 9], [x + 18, 9], [x + 21, 10]]); seen(a, x + 15, 7, prize); flat(a, x, x + 27); a.c += 32
 def cloud_rain(a):      # 3: a grey cloud, a sunbeam, a thirsty flower: rain in the sun is a rainbow to walk on, rain on the flower makes it grow
-    x = a.c; a.g(x, x + 16); pit(a, x + 17, x + 33); a.g(x + 34, x + 40); stop(a, x); stop(a, x + 38)
-    toy(a, 'cloud', x, c=x + 7, r=9, w=3, a=x + 1, b=x + 15, rain=1, sun=[x + 12, x + 14], bow=[x + 17, x + 33, 46], pot=[x + 3, 6], end=x + 35)
-    a.cand([[x + 19, 9], [x + 22, 7], [x + 25, 7], [x + 28, 7], [x + 31, 9], [x + 9, 10]]); gold(a, x + 3, 2); flat(a, x, x + 36); a.c += 41
+    x = a.c; a.g(x, x + 18); pit(a, x + 19, x + 35); a.g(x + 36, x + 42); stop(a, x); stop(a, x + 40)
+    toy(a, 'cloud', x, c=x + 7, r=10, w=3, a=x + 1, b=x + 15, rain=1, sun=[x + 12, x + 14], bow=[x + 19, x + 35, 46], pot=[x + 3, 6], end=x + 37)
+    a.cand([[x + 21, 9], [x + 24, 7], [x + 27, 7], [x + 30, 7], [x + 33, 9], [x + 9, 11]]); gold(a, x + 3, 2); flat(a, x, x + 38); a.c += 43
 
 # ---- 7: a remote-control truck
 def truck_fort(a):      # 1: bonk the remote: the truck knocks the tower of presents over
