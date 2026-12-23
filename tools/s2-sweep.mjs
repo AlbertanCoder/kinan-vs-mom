@@ -166,6 +166,7 @@ function pageInstall() {
   k.petProbe(petSample);
 
   /* ---- the robot's eyes ---- */
+  let a0 = {};   /* how this run was started (clumsy: jumps a bit early or late, sees enemies late: closer to a kid) */
   const press = (m, input, n) => { input.jumpBuf = 8; m.hold = Math.max(m.hold, n || 16); m.lastPress = m.f; };
   const hazardAhead = (S, P, dir, T) => {   /* the nearest hazard trench in front of his feet: [zone, px to its edge] */
     let best = null, bd = 1e9;
@@ -366,11 +367,13 @@ function pageInstall() {
       const hz = hazardAhead(S, P, dir, T);
       if (hz) {
         const [Z, d] = hz, speed = Math.abs(P.vx);
-        if (d <= Math.max(3, speed * 2.2) && d > -P.w + 2) { wantJump = true; holdN = 22; m.overZ = Z; }
+        if (a0.clumsy && m.slopZ !== Z) { m.slopZ = Z; m.slop = Math.random() * 26 - 4; }
+        if (d <= Math.max(3, speed * 2.2) + (a0.clumsy ? m.slop : 0) && d > -P.w + 2) { wantJump = true; holdN = a0.clumsy ? 14 + Math.floor(Math.random() * 9) : 22; m.overZ = Z; }
       }
       /* a foe in front: jump on it */
       if (m.f % 3 === 0) m.foesNow = k.foes();
-      for (const f of m.foesNow || []) if (f.alive && (f.x - P.x) * dir > 0 && Math.abs(f.x - P.x) < 34 && Math.abs(f.y - P.y) < 24) { if (hz && hz[1] < 150 && hz[1] > 12) { if (Math.abs(f.x - P.x) < 26) fire = true; } else wantJump = true; break; }   /* (a pit right behind him: a jump at him would end in it, so a kick) */
+      if (a0.clumsy && m.f % 40 === 0) m.see = 14 + Math.random() * 24;   /* (sometimes he sees an enemy late) */
+      for (const f of m.foesNow || []) if (f.alive && (f.x - P.x) * dir > 0 && Math.abs(f.x - P.x) < (a0.clumsy ? m.see || 34 : 34) && Math.abs(f.y - P.y) < 24) { if (S.hazards.some((Z) => { const d = dir > 0 ? Z.x0 - (P.x + P.w) : P.x - Z.x1; return d > 12 && d < 150; })) { if (Math.abs(f.x - P.x) < 26) fire = true; } else wantJump = true; break; }   /* (a pit right behind him: a jump at him would end in it, so a kick) */
       /* a low ceiling: never jump into it (the tunnel crawl handles it) */
       if (solid(col, frow - 1) || solid(col, frow - 2)) { if (!fire && hgt <= 1) wantJump = wantJump && !solid(col, frow - 1); }
     }
@@ -403,6 +406,7 @@ function pageInstall() {
   /* ---- a level ---- */
   bot.start = (a) => {
     const g0 = G(), progress = g0.progress;
+    a0 = a;
     progress.pets.ids = ['cat1', 'dog1', 'cat2', 'dog2', 'cat3', 'cat4'];
     progress.pets.equippedCat = a.cat; progress.pets.equippedDog = a.dog; progress.pets.soloCat = false; progress.pets.soloDog = false;
     seed(a.seed);
@@ -559,7 +563,7 @@ async function main() {
       for (const god of args.includes('--god') ? [true] : [false, true]) {
         cur = id;
         const t1 = Date.now();
-        const s = await page.evaluate((a) => window.__s2bot.start(a), { id, cat: pair[0], dog: pair[1], seed: 2000 + all.indexOf(id) + SEED_ * 1000, god, trace: args.includes('--trace') });
+        const s = await page.evaluate((a) => window.__s2bot.start(a), { id, cat: pair[0], dog: pair[1], seed: 2000 + all.indexOf(id) + SEED_ * 1000, god, trace: args.includes('--trace'), clumsy: args.includes('--clumsy') });
         if (s.error) throw new Error(`${id}: ${s.error}`);
         let r, guard = 0, shots = [];
         do {
