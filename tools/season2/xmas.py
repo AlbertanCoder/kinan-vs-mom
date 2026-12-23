@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lvgen import *
 import shapes   # each piece in four shapes, taken in turn
 import climbs   # the three rising climbs that are not ladders (11, 17, 23)
+import toys_w1 as T1   # World 1: one toy a level
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'levels', 'xmas') + '/'
 HD = 'THE CHRISTMAS LEVELS: made by tools/season2/xmas.py. Candles are candy canes.'
 def world(walk, fly): return {'n': 25, 'treat': 'candycane', 'walk': walk, 'fly': fly}
@@ -216,35 +217,32 @@ def boss_room(a, boss, cols=24):
     a.extra['arena'] = {'col': x + 7, 'cols': cols, 'boss': boss}
     a.c = x + cols + 10
 
-# ---- 1 SNOW DAY IN SASKATOON: the truck is empty ----
+# ---- 1 SNOW DAY IN SASKATOON: the truck is empty. The toy: a snowball that grows as it rolls ----
 L = lv(SNOW, 1, 'SNOW DAY IN SASKATOON', 400, 'jingle', 0.1, 'snow')
 a = L.act('THE SNOWY STREET')
 a.say(2, 'SHAD', 'Merry Christmas, bud! Everybody is coming to my place. Pack the truck, and bring the PRESENTS!')
 a.say(12, 'MOM', 'Mister! Where is your toque?! It is minus thirty out there!')
 a.say(13, 'KINAN', "It's... around.")
-a.run(14); cast(a, 11, 'mom', bark='ZIP UP THAT COAT!'); a.gap(3)
-a.run(12, hidden=True); cast(a, a.c - 4, 'cat1', bark='MEOW!', gift=3); a.stairs()
+T1.snowplug(a, 17, at=6); cast(a, 13, 'mom', bark='ZIP UP THAT COAT!')
+a.run(12, hidden=True); cast(a, a.c - 4, 'cat1', bark='MEOW!', gift=3)
 a.say(a.c, 'DAD', 'Hey bud. What do snowmen eat for breakfast? FROS... hee... FROST... HAHAHA... I can\'t...', fx='wheeze')
 a.say(a.c, 'KINAN', '...Frosted flakes. EVERY year, Dad. Every single year.')
-a.run(12); cast(a, a.c - 5, 'dad', bark='HEE HEE HEE!'); a.gap(3); a.run(10)
-a.say(a.c - 3, 'SHAD', 'A snow tunnel, bud! Just keep going: you crawl right through.', hold=True)
-a.tunnel(7, v=0); a.run(12, foes=0)   # (the very first level is the gentlest one)
+a.run(12); cast(a, a.c - 5, 'dad', bark='HEE HEE HEE!'); a.gap(3); a.run(12, foes=0)   # (the very first level is the gentlest one)
 a = L.act('THE SNOW FORTS')
 a.say(3, 'CHENOA', 'Little bro, somebody built the biggest snow forts EVER. Climb them!')
 a.run(14, fly=True); cast(a, 11, 'chenoa', bark='RACE YOU TO THE TOP!')
 a.say(a.c, 'MOM', 'I knitted you a SPARE toque, mister. It takes one hit for you. Do NOT lose this one too.')
 a.highblock(); a.gap(3)
-a.run(10); cast(a, a.c - 4, 'dog1', bark='WOOF!', gift=3); a.shelves(visible='heart')
-a.run(12)
-a.gap(3); a.run(8); a.tower('ladder'); a.run(12)
+a.run(10); cast(a, a.c - 4, 'dog1', bark='WOOF!', gift=3); T1.fort(a)
+a.run(8); a.gap(3); a.run(8); a.tower('ladder', visible='heart'); a.run(8)
 a.say(a.c + 1, 'DAD', "Too many snowballs up ahead, bud? Stand back. Dad's bringing the hydro vac.")
 cast(a, a.c + 2, 'dad', act='vac'); a.run(20, foes=4)   # (his hydro vac takes the whole gang)
-a.say(a.c + 1, 'DAD', 'How does a snowman get to work, bud? By ICICLE!')
-a.say(a.c + 2, 'GRANDPA', '(on the phone) One out of ten, son. And I am being nice. It is Christmas.')
-a.run(14)
 a = L.act('THE EMPTY TRUCK')
 a.say(3, 'KINAN', 'Wait... are those gingerbread men WALKING?')
-a.run(12, foes=2); a.gap(3); a.run(10); a.spring(); a.gap(3); a.run(10, foes=1); a.tunnel(9, golden=True); a.run(10, foes=0); a.stairs(); a.gap(3)
+a.run(12, foes=1); T1.bowl(a); a.gap(3); a.run(10); a.spring(); a.gap(3); a.run(8, foes=1)
+a.say(a.c - 3, 'DAD', 'How does a snowman get to work, bud? By ICICLE!')
+a.say(a.c - 2, 'GRANDPA', '(on the phone) One out of ten, son. And I am being nice. It is Christmas.')
+T1.gang(a); a.run(6, foes=0)
 x = a.c; a.run(34, foes=0)
 cast(a, x + 9, 'dad'); cast(a, x + 15, 'truck'); cast(a, x + 21, 'mom'); cast(a, x + 23, 'chenoa'); cast(a, x + 6, 'dog2', bark='WOOF?')
 a.say(x + 5, 'KINAN', 'The truck is EMPTY! All the presents are GONE!')
@@ -418,6 +416,8 @@ TRAIN = world(['jumpgift', 'snowball', 'raccoon'], ['bauble', 'pigeon'])
 CANDY = world(['gingerbread', 'elf', 'jumpgift'], ['bauble'])
 CLOUD = world(['snowball', 'gingerbread', 'penguin'], ['bauble', 'plane'])
 
+# (what World 1 had used up before it got its toys: so levels 7 and on keep the shapes they have)
+shapes.COUNT.clear(); shapes.COUNT.update({'highblock1': 2, 'stairs1': 2, 'shelves1': 2, 'tunnel1': 2, 'tunnel0': 2, 'tower1': 2, 'spring1': 1, 'stairs2': 2, 'highblock2': 2, 'shelves2': 2, 'tunnel2': 2, 'spring2': 2, 'highblock3': 2, 'tower3': 2, 'stairs3': 2, 'tunnel3': 2, 'tower2': 1, 'stairs0': 2, 'highblock0': 2, 'snowblocks': 1, 'table': 1, 'shelves3': 1, 'spring0': 1, 'airduct': 1}); TOP.clear(); TOP.update({'door1-2': 2, 'door0-1': 1})
 # ---- 7 THE BEEPING BOX ----
 L = lv(HOME, 7, 'THE BEEPING BOX', 406, 'deck', 0.2, 'laundry')
 a = L.act('CHRISTMAS MORNING')

@@ -265,6 +265,23 @@ function pageInstall() {
     },
     art: (v) => pzWay(v.t, String, ['left', 'right', 'up', 'down'], (t2, d) => { const h = t2.indexOf(5), x = h % 3, y = Math.floor(h / 3), [a, b] = { left: [x + 1, y], right: [x - 1, y], up: [x, y + 1], down: [x, y - 1] }[d]; if (a < 0 || a > 2 || b < 0 || b > 1) return null; const n = t2.slice(); n[h] = n[b * 3 + a]; n[b * 3 + a] = 5; return n; }, (t2) => String(t2) === '0,1,2,3,4,5')
   };
+  /* ===== TOYS OF CHRISTMAS WORLD 1 (index.html, the same name): what a player works out by looking at them ===== */
+  const solidW1 = (g, c, r) => { const t = g.tileAt(c, r); return t >= 1 && t <= 6; };
+  function toyW1(g, m, q) {   /* q: this frame's plan { dir, jump, holdN, fire }; changes it when a toy is in play */
+    const { P, L, T } = g, cx = P.x + P.w / 2, feet = P.y + P.h;
+    for (const t of L.s2.toy1) {
+      if (Math.abs(t.c * T - cx) > 60 * T) continue;
+      if (t.k === 'ball' && !t.done && t.x) {   /* the ball stands against a wall: hop on it, and from there over the wall */
+        const wallAt = (() => { for (let k = 1; k < 6; k++) { const c = Math.floor(cx / T) + k, r = Math.floor((feet - 1) / T); let h = 0; while (h < 7 && solidW1(g, c, r - h)) h++; if (h > 4) return k; } return 0; })();
+        if (P.onGround && t.o.auto && wallAt && feet > t.y + 2 && t.x < cx - 4 && cx - t.x < 24 * T) m.t1back = t;   /* he ran past it, and the wall is too high: back behind the ball, and push */
+        if (m.t1back === t) { if (cx > t.x - t.R - 12) { q.dir = -1; q.jump = P.onGround && cx > t.x && cx - t.x < t.R + 22; q.holdN = 18; continue; } m.t1back = null; }
+        const d = (t.x - cx) * (q.dir || 1);
+        if (P.onGround && d > 0 && d < t.R + 9 && Math.abs(t.vx) < 0.1 && Math.abs(P.vx) < 0.3 && feet > t.y) { q.jump = true; q.holdN = 14; }
+        if (P.onGround && feet < t.y && t.y - feet < t.R + 3 && Math.abs(t.x - cx) < t.R + 6) { q.jump = true; q.holdN = 30; }
+      }
+      if (t.k === 'fort' && t.left && P.onGround && L.t1.bricks.has((Math.floor((feet - 1) / T) + (L.up | 0)) * L.w + Math.floor((q.dir > 0 ? P.x + P.w + 3 : P.x - 3) / T))) { q.fire = true; q.jump = false; }   /* no ball at hand: kick a brick out */
+    }
+  }
   /* one frame's keys */
   function decide(g, m) {
     const { P, L, input, solid, tileAt, T } = g, S = L.s2;
@@ -549,6 +566,7 @@ function pageInstall() {
       /* the wall jump: a wall at his side in the air */
       if (m.wallJump && m.f - m.wallJump < 600 && P.s2wallT > 0 && P.vy > -1.5 && m.f - (m.lastPress || 0) > 8) press(m, input, 14);
     }
+    if (S.toy1 && L.t1 && mode === 'run') { const q = { dir, jump: wantJump, holdN, fire }; toyW1(g, m, q); dir = q.dir; wantJump = q.jump; holdN = q.holdN; fire = q.fire; }   /* TOYS OF CHRISTMAS WORLD 1 */
     if (wantJump && P.onGround && m.f - (m.lastPress || 0) > 10) press(m, input, holdN);
     /* hold JUMP: a full jump; in France also the glide while falling over a trench or a drop */
     let hold = m.hold > 0; if (m.hold > 0) m.hold--;

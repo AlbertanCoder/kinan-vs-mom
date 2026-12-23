@@ -1,0 +1,45 @@
+"""The toys of Christmas World 1 (2026-12-23; index.html TOYS OF CHRISTMAS WORLD 1): one toy a level, found in no other level.
+toy(a, kind, col, row, **options) puts one down as an area's `toy1` entry; the pieces below are the places where he plays with it.
+Every piece stands on level ground (shapes.level), and hill() raises a stretch of it once land.py is done."""
+from lvgen import Act, GROUND
+from shapes import level, gold, seen
+def toy(a, kind, c, r=11, **o):
+    if not a.extra.get('toy1'): a.__dict__.setdefault('level_rows', []).append(('toy1', 1, [2]))   # (its row goes up with the ground under it)
+    a.extra.setdefault('toy1', []).append([kind, c, r, o])
+def hill(a, c, h, top): a.__dict__.setdefault('toy_hills', []).append((c, h, top))   # from column c: up h rows (2 columns a row), `top` flat columns, down again
+def lift(c, H):   # how many rows column c is raised by a hill
+    c0, h, top = H; n = 2 * h; k = c - c0
+    return 0 if k <= 0 or k > 2 * n + top else k * .5 if k <= n else h if k <= n + top else h - (k - n - top) * .5
+_pack = Act.pack
+def pack(self, H, sol, own):
+    for hl in getattr(self, 'toy_hills', []):
+        up = lambda c: lift(c, hl); iv = lambda c: int(up(c) + .5)
+        for c in range(hl[0], hl[0] + 4 * hl[1] + hl[2] + 1): H[c] = int(H[c] - 16 * up(c))
+        for t in self.candles + self.foes + [t for v in self.tiles.values() for t in v]: t[1] -= iv(t[0])
+        for t in self.extra.get('toy1', []): t[2] -= iv(t[1])
+        for m in self.extra.get('cast', []): m[1] -= iv(m[0])
+    a = _pack(self, H, sol, own)
+    if self.extra.get('toy1'): a['toy1'] = self.extra['toy1']
+    return a
+Act.pack = pack
+
+# ---- 1 the snowball
+def snowplug(a, n=16, at=6, foes=0, r0=6):   # a ball on the way to a pit: he only has to walk, and it plugs the pit
+    x = a.c; a.run(n, foes=0, cand=False); toy(a, 'ball', x + at, r0=r0); g = a.c; a.gap(3); level(a, x + at - 1, a.c)
+    for k in range(foes): a.foe(x + at + 4 + 2 * k)
+def bricks(cols, rows): return [[c, r] for r in rows for c in cols]
+def fort(a):   # a fort of snow bricks too high to jump: the ball knocks the door in, rolls up the gang inside, and goes out at the back. The golden cane is in there
+    x = a.c; a.g(x, x + 31); level(a, x, x + 31); toy(a, 'ball', x + 3, r0=6, max=14)
+    toy(a, 'fort', x + 13, 11, need=8, flag=[0, -6], b=bricks((0, 1), range(-5, 1)))
+    toy(a, 'fort', x + 23, 11, need=8, flag=[1, -6], b=bricks((0, 1), range(-5, 1)) + bricks(range(-8, 0), (-5,)) + bricks((-7, -4, -1), (-6,)))
+    a.foes += [[x + 18, 11, a.L.W['walk'][1]], [x + 20, 11, a.L.W['walk'][1]]]
+    gold(a, x + 19, 8); a.cand([[x + 6, 10], [x + 8, 10], [x + 10, 10], [x + 16, 11], [x + 17, 11], [x + 21, 11], [x + 22, 11], [x + 27, 10], [x + 28, 10], [x + 29, 10]]); a.c += 32
+def bowl(a):   # a ball on top of a hill, a gang and six snowmen at the bottom, and a wall that is one snowball too high
+    x = a.c; h = 4; top = 6; a.g(x, x + 50); hill(a, x + 1, h, top); e = x + 1 + 4 * h + top; w = e + 16; level(a, x, w + 9)
+    toy(a, 'ball', x + 1 + 2 * h + top - 1, r0=8, max=22, grow=.06, auto=1); toy(a, 'pins', e + 3, n=8, cells=[[w - 2 - e - 3, -2], [w - 1 - e - 3, -2]])
+    a.foe(e - 3); a.foe(e + 1); a.foe(e + 10)
+    a.sol(w, 6, w + 3, 11); a.sol(w + 4, 9, w + 6, 11); a.tile('gift', w + 2, 2, 'candle'); a.cand([[x + 4, 10], [x + 6, 10], [x + 8, 10], [w + 1, 5], [w + 3, 5], [w + 5, 8], [w + 6, 8]]); a.c = w + 10; a.ground[-1] = [x, w + 9]
+def gang(a, n=24):   # a whole gang walking in line, a ball, and a pit to drop them in
+    x = a.c; snowplug(a, n, at=3, r0=7)
+    for k in range(4): a.foe(x + 9 + 3 * k)
+    a.cand([[x + 6 + 2 * k, 10] for k in range(6)])

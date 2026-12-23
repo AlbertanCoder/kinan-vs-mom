@@ -12963,6 +12963,7 @@ function s2Tick(left, right, holdJump) {
       return;
     }
   }
+  if (L.t1Over > 0) { L.t1Over--; P.s2wallT = 0; P.s2kick = null; return; }   /* TOYS OF CHRISTMAS WORLD 1: a toy under him, no wall jump off the wall beside it */
   /* WALL SLIDE + WALL JUMP (very forgiving: any wall he touches in the air, a grace after leaving it). Shad's playtest
      (2026-11-10, a phone): thumbs keep holding the old direction after a kick, which pulled Kinan back so he stopped short
      of the other wall. Now a kick carries him across whatever is held (P.s2kick), and for a while after a kick any wall he
@@ -15946,6 +15947,190 @@ function xrFlyDraw(B) {
 const XR_TIP = '(on the phone) He is scared of the countdown! Show him it is FUN. Jump on the numbers, the BIGGEST one first!';
 XC_TIPS.rocket = XR_TIP;
 function xIcicle(x, y, h) { ctx.fillStyle = '#33426f'; ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.lineTo(x, y + h + 2); ctx.fill(); ctx.fillStyle = '#bfe8ff'; ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + h - 1); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(x) - 3, y, 2, Math.round(h * 0.45)); }
+/* ===== TOYS OF CHRISTMAS WORLD 1 =====
+   (2026-12-23, an outside check: "the walking between the puzzle rooms is the same in every level".) Each level of the first
+   Christmas world has ONE toy that is found nowhere else, used three times: safe, then with a catch, then clever.
+     1 the SNOWBALL    he pushes or kicks it and it grows: it plugs a pit, rolls up a gang, knocks a fort down, is a step up
+     2 the SHINY       the magpies follow whoever carries it: they trade for it, sit where he throws it, and lift him up
+     3 the CHIMNEYS    they puff in turn and lift him; a plugged one makes its neighbour puff twice as hard
+     4 the WRAPPER     a machine that wraps HIM up: a present hops, nobody minds it, and it goes where presents go
+     5 the LANTERNS    a lit one unrolls a road of northern lights, and keeps the white-out away
+     6 the SLEEPER     Mom asleep in her chair: creaky boards wake her, so freeze! A squeaky toy makes her look the other way
+   The levels carry them as an area's `toy1: [[kind, col, row, options], ...]` (tools/season2/toys_w1.py), so no other level and
+   nothing of the original game has any. T1[kind] = { set (the first frame), tick, draw, front (over Kinan) }. */
+const T1 = {};
+function toy1Build(a, base, s2) { for (const t of a.toy1 || []) (s2.toy1 || (s2.toy1 = [])).push({ k: t[0], c: base + t[1], r: t[2], o: t[3] || {}, b: base, on: false }); }
+function toy1Tick() {
+  const Q = L.s2.toy1; if (!Q) return;
+  if (!L.t1) { L.t1 = { bricks: new Map(), bits: [] }; for (const q of Q) if (T1[q.k].set) T1[q.k].set(q); }
+  for (const q of Q) { q.on = Math.abs(q.c * T - P.x) < W * 2.5; if (q.on || q.far) T1[q.k].tick(q); }
+  const B = L.t1.bits; for (let k = B.length - 1; k >= 0; k--) { const b = B[k]; b.x += b.vx; b.vy += 0.22; b.y += b.vy; b.a += b.va; if (--b.t <= 0) B.splice(k, 1); }
+}
+function toy1Draw() {
+  const Q = L.s2 && L.s2.toy1; if (!Q || !L.t1) return;
+  const ox = Math.round(camX);
+  for (const b of L.t1.bricks.values()) { const x = b.x - ox; if (x > -T && x < W) t1Brick(x, b.y, b.h, b.n | 0); }
+  for (const q of Q) if ((q.on || q.far) && T1[q.k].draw) T1[q.k].draw(q, ox);
+  for (const b of L.t1.bits) { ctx.save(); ctx.translate(Math.round(b.x - ox), Math.round(b.y)); ctx.rotate(b.a); if (b.f) t1Foe(b.f); else { ctx.fillStyle = '#6f8fc0'; ctx.fillRect(-b.s, -b.s, b.s * 2, b.s * 2); ctx.fillStyle = b.c; ctx.fillRect(1 - b.s, 1 - b.s, b.s * 2 - 2, b.s * 2 - 2); } ctx.restore(); }
+}
+function toy1Front() { const Q = L.s2 && L.s2.toy1; if (!Q || !L.t1) return; const ox = Math.round(camX); for (const q of Q) if ((q.on || q.far) && T1[q.k].front) T1[q.k].front(q, ox); }
+/* where a toy lets him stand (for the reach check in __k11.s2audit): [[col, row], ...] from the toy's own place */
+function toy1Cells(add) { for (const q of (L.s2 && L.s2.toy1) || []) for (const [c, r] of q.o.cells || []) add((q.c + c) + ',' + (q.r + r)); }
+/* the ground under a point, or null over a pit */
+function t1Ground(x, y) {
+  const c = Math.floor(x / T);
+  for (let r = Math.floor(y / T); r < ROWS; r++) { const t = tileAt(c, r); if (isSlope(t)) return slopeSurfaceY(c, r, x); if (solid(c, r)) return r * T; }
+  return null;
+}
+function t1Pit(x, y) { for (const Z of L.s2.hazards) if (x > Z.x0 && x < Z.x1 && y > Z.y0 - 6 * T) return Z; return null; }
+/* something he can stand on that is not a tile: call it after he has moved */
+function t1Stand(x0, x1, y) {
+  if (P.dead || P.vy < 0 || P.x + P.w <= x0 || P.x >= x1 || P.prevBottom > y + 7 || P.y + P.h < y - 1) return false;
+  const land = P.vy > 2.2; P.y = y - P.h; P.vy = 0; P.onGround = true; P.coyote = FEEL.COYOTE; P.springy = false; if (land) { P.squash = 6; dust(P.x + 5, y, 3); }
+  return true;
+}
+const t1Pop = (x, y, s, c, t) => pop(x - s.length * 2.6, y, s, t || 50, c || '#ffffff');
+function t1Foe(f) {   /* a rolled-up monster, its middle where the pen is */
+  const x = f.x, y = f.y, al = f.alive, g = f.onGround; f.x = Math.round(camX) - (f.w >> 1); f.y = -(f.h >> 1); f.alive = true; f.onGround = false; const cx = camX; camX = Math.round(cx); drawFoe(f); camX = cx; f.x = x; f.y = y; f.alive = al; f.onGround = g;
+}
+function t1Fling(f, x, y, vx) { L.t1.bits.push({ x: x, y: y, vx: vx, vy: -rand(3.4, 5), a: 0, va: rand(-0.2, 0.2), t: 80, f: f }); }
+
+/* ---- 1 the snowball ---- */
+function t1Brick(x, y, h, n) {
+  ctx.fillStyle = '#5f7fb4'; ctx.fillRect(x, y, T, T); ctx.fillStyle = '#cfe0f6'; ctx.fillRect(x + 1, y + 1, 14, 14); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 1, y + 1, 14, 4); ctx.fillStyle = '#a8c2e6'; ctx.fillRect(x + 1, y + 13, 14, 2);
+  ctx.fillStyle = '#7f9dcb'; if (h & 1) { ctx.fillRect(x + 1, y + 8, 14, 1); ctx.fillRect(x + 7, y + 1, 1, 7); } else { ctx.fillRect(x + 1, y + 8, 14, 1); ctx.fillRect(x + 4, y + 9, 1, 6); ctx.fillRect(x + 11, y + 1, 1, 7); }
+  if (n) { ctx.fillStyle = '#5f7fb4'; ctx.fillRect(x + 5, y + 3, 1, 5); ctx.fillRect(x + 6, y + 7, 4, 1); if (n > 1) { ctx.fillRect(x + 10, y + 7, 1, 6); ctx.fillRect(x + 3, y + 8, 1, 5); ctx.fillRect(x + 9, y + 2, 1, 5); } }
+}
+T1.fort = {   /* o: cells of snow bricks [[c, r], ...] from its place, need (how big a ball), flag [c, r] */
+  set(q) { q.left = 0; for (const [c, r] of q.o.b) { const tx = q.c + c, ty = q.r + r, i = (ty + (L.up | 0)) * L.w + tx; L.g[i] = 5; L.t1.bricks.set(i, { x: tx * T, y: ty * T, h: tx * 7 + ty * 3, q: q, i: i }); q.left++; } },
+  tick(q) {   /* no ball at hand: three kicks knock a brick out */
+    if (!q.left || !(P.kickT > 0)) { q.kicked = false; return; }
+    if (q.kicked || P.dead) return; const b = kickBox();
+    for (let r = Math.floor(b.y / T); r <= Math.floor((b.y + b.h - 1) / T); r++) for (let c = Math.floor(b.x / T); c <= Math.floor((b.x + b.w - 1) / T); c++) {
+      const i = (r + (L.up | 0)) * L.w + c, k = L.t1.bricks.get(i); if (!k || k.q !== q) continue;
+      q.kicked = true; k.n = (k.n | 0) + 1; SFX.thud(); sparks(k.x + 8, k.y + 8, 5, ['#ffffff', '#cfe0f6']); if (k.n >= 3) { L.t1.bricks.delete(i); L.g[i] = 0; q.left--; SFX.crack(); for (let z = 0; z < 3; z++) L.t1.bits.push({ x: k.x + 8, y: k.y + 8, vx: P.face * rand(0.4, 2.6), vy: -rand(1, 4), a: 0, va: 0.2, t: 40, s: 3, c: '#ffffff' }); }
+    }
+  },
+  draw(q, ox) {
+    const f = q.o.flag; if (!f || !q.left) return; const x = (q.c + f[0]) * T + 7 - ox, y = (q.r + f[1]) * T; if (x < -20 || x > W + 20) return;
+    ctx.fillStyle = '#4a3a2a'; ctx.fillRect(x, y - 20, 2, 20); const w = Math.sin(frame / 9); ctx.fillStyle = '#e8364b'; ctx.fillRect(x + 2, y - 20, 6, 8); ctx.fillRect(x + 8, y - 20 + Math.round(w), 6, 8); ctx.fillStyle = '#fff'; ctx.fillRect(x + 5, y - 17, 3, 3); ctx.fillRect(x + 10, y - 17 + Math.round(w), 2, 3);
+  },
+  smash(q, dir) {
+    for (const b of [...L.t1.bricks.values()]) if (b.q === q) { L.t1.bricks.delete(b.i); L.g[b.i] = 0; for (let k = 0; k < 2; k++) L.t1.bits.push({ x: b.x + 4 + k * 8, y: b.y + 8, vx: dir * rand(0.6, 4.2), vy: -rand(1, 5.4), a: 0, va: rand(-0.3, 0.3), t: 50 + ri(0, 20), s: ri(3, 5), c: k ? '#ffffff' : '#cfe0f6' }); }
+    q.left = 0; const x = (q.c + 1) * T; SFX.slam(); AudioSys.noise(0.5, { freq: 900, vol: 0.12 }); t1Pop(x, (q.r - 3) * T, 'CRASH!', '#ffe07a', 60); sparks(x, (q.r - 2) * T, 16, ['#ffffff', '#cfe0f6', '#8fd0f8']); hitStop = reduced ? 0 : 5;
+  }
+};
+T1.ball = {   /* o: r0, max (how big), auto (at the top of a hill: it goes by itself when he runs past it) */
+  set(q) { q.tr = new Int16Array(L.w); q.st = []; T1.ball.home(q); },
+  home(q) { q.x = q.c * T + 8; q.r0 = q.o.r0 || 6; q.R = q.r0; q.max = q.o.max || 15; q.y = (t1Ground(q.x, q.r * T) || GROUND * T) - q.R; q.vx = q.vy = 0; q.rot = 0; q.st.length = 0; q.lost = 0; q.done = null; q.new = 24; q.hit = 0; q.push = 0; q.roll = 0; q.moved = false; q.tr.fill(0); },
+  wall(q, x) {   /* what stops it at x: 0 nothing, 1 a wall, or a fort */
+    const s = x > q.x ? 1 : -1, c = Math.floor((x + s * q.R * 0.85) / T), r0 = Math.floor((q.y - q.R * 0.6) / T), r1 = Math.floor((q.y + q.R - 7) / T);
+    for (let r = r1; r >= r0; r--) if (solid(c, r)) { const b = L.t1.bricks.get((r + (L.up | 0)) * L.w + c); return b ? b.q : 1; }
+    return 0;
+  },
+  tick(q) {
+    if (q.done) return;
+    if (q.new > 0) q.new--;
+    /* gone out of sight: a new one is where it always was */
+    if (q.moved && (Math.abs(q.x - P.x) > W * 1.15 || q.y > H + 60)) { if (++q.lost > 50) { T1.ball.home(q); return; } } else q.lost = 0;
+    if (q.o.auto && !q.moved && P.x > q.x + 9 * T && P.x < q.x + 40 * T && P.onGround) { q.vx = 1.6; q.moved = true; AudioSys.noise(0.6, { filter: 'lowpass', freq: 500, vol: 0.1 }); }
+    const cx = P.x + P.w / 2, feet = P.y + P.h, x0 = q.x; let R = q.R, held = false;
+    if (!P.dead) {
+      if (P.kickT > 0 && !q.kicked && overlap(kickBox(), { x: q.x - R, y: q.y - R, w: R * 2, h: R * 2 })) { q.kicked = true; q.vx = P.face * 4.8; q.vy = -1.4; q.moved = true; SFX.thud(); sparks(q.x - P.face * R, q.y, 8, ['#fff', '#cfe0f6']); }
+      if (!(P.kickT > 0)) q.kicked = false;
+      const dx = cx - q.x, ad = Math.abs(dx), top = q.y - R + 2 + Math.max(0, ad - R * 0.5) * 0.5;
+      if (ad < R + 9 && R > 7 && feet < q.y && feet > q.y - R - 6 * T) L.t1Over = 2;   /* (over the ball, the wall beside it is no wall jump) */
+      if (ad < R + 3 && R > 7 && P.vy >= 0 && P.prevBottom <= top + 7 && t1Stand(q.x - R - 3, q.x + R + 3, top)) { if (!q.under) { q.under = 1; q.sq = 8; AudioSys.noise(0.08, { freq: 700, vol: 0.06 }); } }
+      else {
+        q.under = 0;
+        if (ad < R + P.w / 2 - 1 && feet > q.y - R + 6 && P.y < q.y + R) {
+          const s = dx < 0 ? 1 : -1, v = P.vx * s, nx = cx + s * (R + P.w / 2 - 1), w = T1.ball.wall(q, nx);
+          if (w === 1 || (w && !(R >= (w.o.need || 8)))) {   /* it cannot go on: neither can he */
+            P.x = q.x - s * (R + P.w / 2 - 1) - P.w / 2; if (v > 0) { P.vx = 0; q.stop = (q.stop | 0) + 1; if (w !== 1 && q.stop > 30) T1.fort.smash(w, s); else if (w === 1 && q.stop === 50) { t1Pop(q.x, q.y - R - 14, R < q.max - 3 ? 'ROLL IT BIGGER!' : 'HOP ON!', '#ffe07a', 60); SFX.pop(); } }   /* (a fort gives in to a good long push) */
+          } else if (v > 0.1) { const sp = Math.min(v, 2.5); P.vx = s * sp; held = q.vx * s < sp + 0.25; if (held) q.vx = s * sp; q.x = nx; q.moved = true; q.stop = 0; }
+          else if (P.onGround || feet > q.y) { if (!w) { q.x = nx; q.vx += s * 0.2; } }
+        }
+      }
+      if (P.vx === 0) q.stop = Math.min(q.stop | 0, 40);
+    }
+    /* it rolls */
+    const wasG = q.g, hz = t1Pit(q.x, q.y);
+    q.vy = Math.min(6, q.vy + 0.34); q.y += q.vy;
+    const gy = t1Ground(q.x, q.y - R * 0.4); q.g = false;
+    if (gy != null && !hz && q.y + R >= gy - (wasG ? 5 : 0) && q.vy >= 0) { q.y = gy - R; q.vy = 0; q.g = true; if (!wasG && q.moved) { q.sq = 8; AudioSys.noise(0.1, { freq: 500, vol: 0.08 }); } }
+    if (hz && q.y + R > hz.y0 + 12) { T1.ball.plug(q, hz); return; }
+    const tl = q.g ? tileAt(Math.floor(q.x / T), Math.floor((q.y + R + 1) / T)) : 0, tl2 = isSlope(tl) ? tl : q.g ? tileAt(Math.floor(q.x / T), Math.floor((q.y + R - 5) / T)) : 0;
+    if (isSlope(tl2)) q.vx += (tl2 === 10 || tl2 === 12 ? -1 : 1) * 0.1; else if (q.g && !held) q.vx *= 0.975;
+    q.vx = clamp(q.vx, -4.9, 4.9); if (Math.abs(q.vx) < 0.06) q.vx = 0;
+    if (!held && q.vx) {
+      const nx = q.x + q.vx, w = T1.ball.wall(q, nx);
+      if (w && w !== 1 && R >= (w.o.need || 8)) { T1.fort.smash(w, Math.sign(q.vx)); q.x = nx; q.vx *= 0.75; }
+      else if (w) { if (Math.abs(q.vx) > 1) { SFX.thud(); q.sq = 8; } q.vx = -q.vx * 0.22; } else q.x = nx;
+    } else if (held) { const w = T1.ball.wall(q, q.x + Math.sign(q.vx) * 2); if (w && w !== 1 && R >= (w.o.need || 8)) T1.fort.smash(w, Math.sign(q.vx)); }
+    const d = Math.abs(q.x - x0); q.rot += (q.x - x0) / R;
+    if (q.g && d) {
+      q.roll += d; const was = R; R = q.R = Math.min(q.max, R + d * (q.o.grow || 0.036)); q.y -= R - was;
+      for (const [n, s] of [[9, 'BIGGER!'], [13, 'HUGE!'], [19, 'GIANT!']]) if (was < n && R >= n) { t1Pop(q.x, q.y - R - 12, s, '#8fd0f8', 44); AudioSys.tone(n * 30, 0.12, { type: 'triangle', vol: 0.1, slide: n * 46 }); }
+      if (q.roll > 13) { q.roll = 0; AudioSys.noise(0.05, { filter: 'lowpass', freq: 700 + R * 20, vol: 0.05 }); if (frame % 2) dust(q.x - Math.sign(q.vx) * R * 0.6, q.y + R, 1, '#ffffff'); }
+      const c = Math.floor(q.x / T); if (!isSlope(tl2)) q.tr[c] = Math.round(q.y + R);
+    }
+    if (q.sq > 0) q.sq--;
+    if (q.o.auto && q.moved && !q.vx && P.x > q.x + 2 * T && Math.abs(P.x - q.x) < W * 0.6) { if (++q.idle > 150) { q.idle = 0; q.sq = 8; t1Pop(q.x, q.y - R - 14, q.st.length ? 'PSST! PUSH US!' : 'PUSH ME!', '#ff9fd0', 80); SFX.pop(); } } else q.idle = 0;   /* (left behind before the high wall) */
+    /* who is in the way comes along for the ride */
+    if (Math.abs(q.vx) > 0.4 || held) for (const f of foes) if (f.alive && !f.arena && !f.hidden && Math.abs(f.x + f.w / 2 - q.x) < R + f.w / 2 - 1 && Math.abs(f.y + f.h / 2 - q.y) < R + f.h / 2) {
+      f.alive = false; f.dead = 99; q.st.push({ f: f, a: Math.atan2(f.y + f.h / 2 - q.y, f.x + f.w / 2 - q.x) - q.rot }); if (q.st.length > 7) q.st.shift(); q.R = Math.min(q.max, R + 0.8); q.sq = 8;
+      addScore(50); t1Pop(q.x, q.y - R - 10, ['WHEEE!', 'WHOOPS!', 'AGAIN! AGAIN!'][q.st.length % 3], '#ff9fd0', 44); [0, 1, 2].forEach((k) => AudioSys.tone(500 + q.st.length * 60 + k * 120, 0.07, { type: 'triangle', vol: 0.09, at: k * 0.05 })); sparks(f.x + 6, f.y + 6, 8, ['#fff', '#cfe0f6']);
+    }
+  },
+  plug(q, Z) {   /* it fills the pit: a way over for good, and everybody who was in it pops out */
+    const up = L.up | 0, c = Math.floor((Z.x0 + Z.x1) / 2 / T); let a = c, b = c; const top = (x) => { let r = -up; while (r < 13 && !solid(x, r) && !isSlope(tileAt(x, r))) r++; return r; };
+    a = Math.round(Z.x0 / T); b = Math.round(Z.x1 / T) - 1; const ga = t1Ground(a * T - 4, 4 * T - up * T), gb = t1Ground((b + 1) * T + 4, 4 * T - up * T);
+    const br = Math.max(Math.floor((ga == null ? 192 : ga) / T), Math.floor((gb == null ? 192 : gb) / T));
+    for (let x = a; x <= b; x++) for (let r = br; r <= 13; r++) L.g[(r + up) * L.w + x] = 1;
+    L.s2.hazards = L.s2.hazards.filter((h) => h !== Z); q.done = { a: a, b: b, y: br * T, t: 0 };
+    if (P.x + P.w > a * T && P.x < (b + 1) * T && P.y + P.h > br * T) { P.y = br * T - P.h; P.vy = -3; }
+    q.st.forEach((s, i) => t1Fling(s.f, q.x, br * T - 6, (i % 2 ? 1 : -1) * rand(0.6, 2.4))); if (q.st.length) t1Pop(q.x, br * T - 34, 'HA HA HA!', '#ff9fd0', 60);
+    SFX.slam(); AudioSys.tone(300, 0.2, { type: 'triangle', vol: 0.12, slide: 90 }); t1Pop((a + b + 1) * 8, br * T - 20, 'PLOP!', '#ffe07a', 60); sparks(q.x, br * T, 18, ['#ffffff', '#cfe0f6', '#8fd0f8']); for (let k = 0; k < 10; k++) dust(rand(a * T, (b + 1) * T), br * T, 1, '#ffffff'); xJingle();
+  },
+  draw(q, ox) {
+    if (q.done) {
+      const D = q.done, x = D.a * T - ox, w = (D.b - D.a + 1) * T, y = D.y; if (x > W || x + w < 0) return;
+      ctx.fillStyle = '#8fa9d4'; ctx.fillRect(x, y, w, 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 2, y - 2, w + 4, 4); ctx.fillStyle = '#e4eefc'; for (let k = 0; k < w; k += 8) ctx.fillRect(x + k + 2, y - 3 - (k * 7 % 3), 5, 3);
+      return;
+    }
+    const x = Math.round(q.x - ox), R = q.R * (q.new > 0 ? 1 - q.new / 30 : 1); if (x < -60 || x > W + 60) { return; }
+    ctx.fillStyle = 'rgba(84,120,180,.34)'; const c0 = Math.max(0, Math.floor(camX / T)), c1 = Math.min(L.w - 1, c0 + W / T + 1); for (let c = c0; c <= c1; c++) if (q.tr[c]) ctx.fillRect(c * T - ox, q.tr[c], T, 2);
+    const sq = q.sq > 0 && !reduced ? Math.sin(q.sq / 8 * Math.PI) * 0.12 : 0;
+    ctx.save(); ctx.translate(x, Math.round(q.y + q.R)); ctx.scale(1 + sq, 1 - sq);
+    ctx.fillStyle = 'rgba(20,30,60,.22)'; ctx.beginPath(); ctx.ellipse(0, 0, R, 2.4, 0, 0, 6.284); ctx.fill(); ctx.translate(0, -R);
+    ctx.fillStyle = '#4a6aa4'; ctx.beginPath(); ctx.arc(0, 0, R + 1, 0, 6.284); ctx.fill(); ctx.fillStyle = '#bcd2f0'; ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.284); ctx.fill(); ctx.fillStyle = '#e6f0fd'; ctx.beginPath(); ctx.arc(-R * 0.1, -R * 0.12, R * 0.86, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-R * 0.22, -R * 0.28, R * 0.6, 0, 6.284); ctx.fill();
+    ctx.rotate(q.rot); ctx.fillStyle = '#9fbce4'; for (let k = 0; k < 6; k++) { const a = k * 1.05, e = R * (0.4 + (k % 3) * 0.2); ctx.fillRect(Math.cos(a) * e - 1.5, Math.sin(a) * e - 1, 3, 2); }
+    ctx.fillStyle = '#6a4a2a'; ctx.fillRect(R * 0.35, -R * 0.5, Math.max(3, R * 0.5), 1.5); ctx.fillRect(R * 0.6, -R * 0.5 - 2, 1.5, 3); ctx.fillStyle = '#3f8a3a'; ctx.fillRect(-R * 0.62, R * 0.24, 3, 2);
+    for (const s of q.st) { ctx.save(); ctx.rotate(s.a); ctx.translate(R * 0.86, 0); ctx.rotate(Math.PI / 2 + Math.sin(frame / 4 + s.a) * 0.16); ctx.scale(0.86, 0.86); t1Foe(s.f); ctx.restore(); }
+    ctx.restore();
+  }
+};
+T1.pins = {   /* snowmen to bowl over; o: n */
+  set(q) { q.p = []; const n = q.o.n || 6, g = t1Ground(q.c * T + 8, q.r * T) || GROUND * T; for (let k = 0; k < n; k++) q.p.push({ x: q.c * T + 6 + k * 11, y: g, vx: 0, vy: 0, a: 0, va: 0, d: 0, k: k }); q.left = n; q.ball = 0; },
+  tick(q) {
+    for (const p of q.p) {
+      if (p.d) { if (p.d < 70) { p.d++; p.x += p.vx; p.vy += 0.24; p.y += p.vy; p.a += p.va; } continue; }
+      let v = 0, by = 0; for (const b of L.s2.toy1) if (b.k === 'ball' && !b.done && b.x && Math.abs(b.x - p.x) < b.R + 4 && Math.abs(b.y - p.y + 6) < b.R + 8 && Math.abs(b.vx) > 0.3) { v = b.vx; by = 1; }
+      if (!v && !P.dead && Math.abs(P.x + 5 - p.x) < 9 && P.y + P.h > p.y - 14 && P.y < p.y && Math.abs(P.vx) > 0.6) v = P.vx;
+      if (!v) continue;
+      p.d = 1; p.vx = Math.sign(v) * rand(1.2, 4.4); p.vy = -rand(2.6, 6); p.va = rand(-0.35, 0.35); q.left--; q.ball += by; AudioSys.tone([523, 587, 659, 784, 880, 1047, 1175, 1319][q.p.length - 1 - q.left] || 1319, 0.16, { type: 'triangle', vol: 0.13 }); AudioSys.noise(0.05, { freq: 2600, vol: 0.05 }); sparks(p.x, p.y - 8, 5, ['#fff', '#cfe0f6', '#ff8a3d']);
+      if (!q.left) { const s = q.ball > q.p.length / 2; if (s) { addCandle(5); updHud(); } t1Pop(p.x, p.y - 62, s ? 'STRIKE!' : 'ALL DOWN!', '#ffe07a', 100); if (s) t1Pop(p.x, p.y - 48, '+5 CANDY CANES', '#ffffff', 90); SFX.win(); sparks(p.x, p.y - 40, 30, ['#e8364b', '#fff', '#44c55a', '#f6c445']); xJingle(); }
+    }
+  },
+  draw(q, ox) {
+    for (const p of q.p) {
+      if (p.d >= 70) continue; const x = Math.round(p.x - ox); if (x < -20 || x > W + 20) continue;
+      ctx.save(); ctx.translate(x, Math.round(p.y - 8)); if (p.a) ctx.rotate(p.a); const F = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(a, b, w, h); };
+      F('#4a6aa4', -5, -1, 10, 10); F('#e6f0fd', -4, 0, 8, 8); F('#ffffff', -4, 0, 5, 5); F('#4a6aa4', -4, -8, 8, 8); F('#ffffff', -3, -7, 6, 6); F('#1b1220', -2, -5, 1, 2); F('#1b1220', 1, -5, 1, 2); F('#ff8a3d', 0, -3, 3, 1); F(['#e8364b', '#3f8a3a', '#2f5fb3'][p.k % 3], -4, 0, 8, 2); F('#1b1220', -4, -9, 8, 1); F('#1b1220', -2, -12, 5, 3); ctx.restore();
+    }
+  }
+};
+/* ===== the end of TOYS OF CHRISTMAS WORLD 1 ===== */
 /* ============================================================
    SEASON 2 ADVENTURE PIECES (2026-11-10, the ?lab=adventure test level; docs/SEASON-2-PLAN.md "The adventure test level").
    In a level file's area:
@@ -15963,6 +16148,7 @@ function xIcicle(x, y, h) { ctx.fillStyle = '#33426f'; ctx.beginPath(); ctx.move
 function s2BuildMore(a, base, s2) {
   for (const [c, r] of a.s2checkpoints || []) s2.cps.push({ x: (base + c) * T, y: r * T, tx: base + c, ty: r, hit: false });
   xIceBuild(a, base, s2); pzBuild(a, base, s2); julBuild(a, base, s2);
+  toy1Build(a, base, s2);   /* TOYS OF CHRISTMAS WORLD 1 */
   if (a.dark) { s2.dark.push([base * T, (base + a.cols) * T]); if (a.dark === 'torch') s2.torch = true; }
   const b = a.s2boss;
   if (!b) return;
@@ -16025,6 +16211,7 @@ function s2After() {
   if (L.areas) { const k = L.areas.findIndex((a) => P.x >= a.from * T && P.x < a.to * T); if (k >= 0 && S.stats.actT[k] == null) S.stats.actT[k] = stageTime; }
   if (S.hazards.length) s2HazardTick();
   xIceTick(); pzTick(); julTick();
+  toy1Tick();   /* TOYS OF CHRISTMAS WORLD 1 */
   for (const B of S.bosses) { if (P.slow > 0 && frame % 3 && !(B.crab && B.state === 'crab' && !xSlowFar(B.crab))) continue; if (B.kind === 'mole') s2MoleTick(B); else if (B.C) xcTick(B); else if (B.kind === 'chase') s2ChaseTick(B); else s2TideTick(B); }
 }
 function s2BoxHit(box) {   /* 1 = a stomp from above, -1 = bumped into it, 0 = no touch */
@@ -21707,6 +21894,7 @@ function draw() {
   drawDinoFriend();
   drawVaderScout();
   xIceDraw(); julDraw(); pzDraw(); whRoomFloor();
+  toy1Draw();   /* TOYS OF CHRISTMAS WORLD 1 */
   drawXcast();   /* the Christmas levels: the family, the pets and the guests */
   drawGoal();
   if (L.arena) drawArena();   /* B1: gates, floor marks, the boss and its tells */
@@ -21717,6 +21905,7 @@ function draw() {
   drawPlayer(); pzFront();
   if (L.s2 && (L.s2.water.length || L.s2.hazards.length)) drawS2Front();   /* Season 2: the water, over Kinan */
   julFront();
+  toy1Front();   /* TOYS OF CHRISTMAS WORLD 1 */
   if (L.s2) drawS2Bosses();   /* Season 2: the mole, the glitch tide, King Crab, the act flags, the dark mine */
   if (boardBits.length) drawBoardBits();   /* taekwondo: a broken board's halves */
   if (slabBits.length || slamRings.length) drawSlamFx();   /* the butt slam: planks flying, the shockwave */
@@ -37412,6 +37601,7 @@ window.__k11 = window.__k11DevOnly() ? {
       if (m.kind === 'lift') for (let y = Math.floor(m.yt / T) - 1; y < Math.floor(m.yb / T); y++) for (let x = Math.floor(m.x0 / T); x < Math.floor((m.x0 + m.w) / T); x++) padCells.add(x + ',' + y);
       if (m.kind === 'roller') for (let x = Math.floor(m.xa / T); x < Math.floor((m.xb + m.w) / T); x++) padCells.add(x + ',' + (Math.floor(m.y0 / T) - 1));
     }
+    toy1Cells((k) => padCells.add(k));   /* TOYS OF CHRISTMAS WORLD 1 */
     const onZip = (cx, cy) => ((L.tw && L.tw.zips) || []).some((z) => { const u = (cx * T + 8 - z.x0) / (z.x1 - z.x0); return u >= 0 && u <= 1 && Math.abs(cy * T - (z.y0 + (z.y1 - z.y0) * u) - 8) <= 28; });   /* hanging from the cable */
     const stand = (x, y) => !sol(x, y) && !inHaz(x, y) && (padCells.has(x + ',' + y) || sol(x, y + 1) || tl(x, y + 1) === 7 || tl(x, y + 1) === 6);
     const jUp = julNow() ? julNow().floats.filter((f) => f.k === 'ball').map((f) => [Math.floor((f.x + 13) / T), Math.floor((f.y + 17) / T) - 1, 8]).concat(julNow().fans.map((F) => [Math.floor(F.x / T) + 1, F.y / T - 1, (F.y - F.top) / T + 2])) : [];   /* July: the beach balls and Annie's fan throw him up */
