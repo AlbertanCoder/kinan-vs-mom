@@ -4141,7 +4141,6 @@ function xmapAnnotate(W) {
       if (!X[s.id]) open = false;
     });
     w.stops.forEach((s) => { s.full = s.full || s.name; s.name = s.state === 'locked' ? s.full.split('  ')[0] + '  ? ? ?' : s.full; });   /* a case keeps its name to itself until it opens */
-    w.stops.forEach((s) => { s.full = s.full || s.name; s.name = s.state === 'locked' ? s.full.split('  ')[0] + '  ? ? ?' : s.full; });   /* a case keeps its name to itself until it opens */
     w.done = !!X[xmasIdAt(w.n, xmasLastAt(w.n))];
   });
 }
@@ -4180,11 +4179,6 @@ const XMAP_LINES = {
   xm_1z: ['DAD', "Case one, solved! And we got it all WRAPPED up, bud.", 3.8],
   xm_2z: ['DAD', "Case two, solved! What a SLEIGH ride that was, bud.", 3.8],
   xm_3z: ['DAD', 'Case three, solved! That wizard is a real CUT above, bud.', 4.4],
-  xm_6a: ['GRANDPA', "Rematch, son. I promised. What did one snowman say to the other? ...Do YOU smell carrots?", 6.4],
-  xm_6b: ['DAD', "Okay, Dad. Why is Santa so good at taekwondo? ...He has a BLACK BELT!", 5.6],
-  xm_6c: ['GRANDPA', '...ELEVEN out of ten. Write that down, dear.', 4],
-  xm_4y: ['KINAN', "And the joke rematch? My Christmas, my rules. It's a TIE!", 3.6],
-  xm_4x: ['DAD', 'A TIE? For Christmas? ...I was hoping for socks.', 3.8],
   xm_6a: ['GRANDPA', "Rematch, son. I promised. What did one snowman say to the other? ...Do YOU smell carrots?", 6.4],
   xm_6b: ['DAD', "Okay, Dad. Why is Santa so good at taekwondo? ...He has a BLACK BELT!", 5.6],
   xm_6c: ['GRANDPA', '...ELEVEN out of ten. Write that down, dear.', 4],
