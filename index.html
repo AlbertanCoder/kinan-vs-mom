@@ -924,6 +924,218 @@ html .modebtn #saveNote{white-space:normal;overflow:visible;text-overflow:clip}
    belt scenes, the map); their timing is untouched, so every scene still moves on when the line would have ended */
 html.nosubs #storyLine,html.nosubs #storyLineMap,html.nosubs #bossLine,html.nosubs #cutSub{display:none !important}
 .cutskip{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:40px;padding:6px 14px;font:700 15px var(--body);color:var(--text);background:rgba(11,13,32,.82);border:2px solid var(--edge);border-radius:8px;cursor:pointer;touch-action:manipulation}
+/* >>> THE BIRTHDAY BOARD */
+/* ============================================================
+THE BIRTHDAY BOARD (2026-12-23, Shad: "The UI theme matching the game", "easier to navigate, nicer to look at"): one look for the title,
+☰ Menu, Settings, Jump to a level, Pets, the Shop, How to play, Start over and the map's bar, all from the game itself: a wooden board with
+birthday bunting (Christmas lights in the season), the map's own gold sign for every title, toy-block buttons, candles for switches.
+Back is always top left, ✕ always top right, and the board keeps its size from page to page, so nothing moves under a thumb.
+Colours: --ink the game's outline, --wood*, --sign/--signb the map's sign. Small words are in Nunito (a 5 is not an S there).
+============================================================ */
+:root{--read:"Nunito",system-ui,sans-serif;--ink:#1b1220;--wood:#8f5e36;--wood2:#c48f5a;--wood3:#5f3b20;--sign:#141632;--signb:#c9922f;--blk:#343a86;
+--px:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3' shape-rendering='crispEdges'%3E%3Cpath fill='%231b1220' d='M1 0h1v1h1v1H2v1H1V2H0V1h1z'/%3E%3C/svg%3E");
+--pxl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff3b0' d='M1 0h1v1h1v1H2v1H1V2H0V1h1z'/%3E%3C/svg%3E");
+--board:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'%3E%3Cpath fill='%231b1220' d='M1 0h22v1h1v22h-1v1H1v-1H0V1h1z'/%3E%3Cpath fill='%238f5e36' d='M1 1h22v22H1z'/%3E%3Cpath fill='%23c48f5a' d='M1 1h22v1H1zM1 2h1v20H1z'/%3E%3Cpath fill='%237a4e2c' d='M1 4h22v1H1zM4 1h1v22H4zM19 1h1v22h-1zM1 19h22v1H1z'/%3E%3Cpath fill='%235f3b20' d='M1 22h22v1H1zM22 2h1v21h-1z'/%3E%3Cpath fill='%231b1220' d='M6 6h12v12H6z'/%3E%3Cpath fill='%23343a86' d='M7 7h10v10H7z'/%3E%3Cpath fill='%23f6c445' d='M2 2h3v3H2zM19 2h3v3h-3zM2 19h3v3H2zM19 19h3v3h-3z'/%3E%3Cpath fill='%23fff3b0' d='M2 2h1v1H2zM19 2h1v1h-1zM2 19h1v1H2zM19 19h1v1h-1z'/%3E%3C/svg%3E");
+--bunt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='10' shape-rendering='crispEdges'%3E%3Cpath fill='%23f4f1e8' d='M0 0h60v1H0z'/%3E%3Cpath fill='%23e8364b' d='M1 1h10v2H1zM2 3h8v2H2zM3 5h6v2H3zM5 7h2v2H5z'/%3E%3Cpath fill='%23f6c445' d='M13 1h10v2H13zM14 3h8v2h-8zM15 5h6v2h-6zM17 7h2v2h-2z'/%3E%3Cpath fill='%2344c55a' d='M25 1h10v2H25zM26 3h8v2h-8zM27 5h6v2h-6zM29 7h2v2h-2z'/%3E%3Cpath fill='%236fc8ff' d='M37 1h10v2H37zM38 3h8v2h-8zM39 5h6v2h-6zM41 7h2v2h-2z'/%3E%3Cpath fill='%23ff6fae' d='M49 1h10v2H49zM50 3h8v2h-8zM51 5h6v2h-6zM53 7h2v2h-2z'/%3E%3C/svg%3E")}
+html.xseason{--bunt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='10' shape-rendering='crispEdges'%3E%3Cpath fill='%2323683a' d='M0 0h6v1H0zM6 1h6v1H6zM12 2h6v1h-6zM18 3h9v1h-9zM27 3h9v1h-9zM36 2h6v1h-6zM42 1h6v1h-6zM48 0h12v1H48z'/%3E%3Cpath fill='%23e8364b' d='M5 2h4v4H5z'/%3E%3Cpath fill='%23f6c445' d='M17 4h4v4h-4z'/%3E%3Cpath fill='%2344c55a' d='M29 5h4v4h-4z'/%3E%3Cpath fill='%236fc8ff' d='M41 3h4v4h-4z'/%3E%3Cpath fill='%23ff6fae' d='M53 1h4v4h-4z'/%3E%3Cpath fill='%23fff' d='M6 3h1v1H6zM18 5h1v1h-1zM30 6h1v1h-1zM42 4h1v1h-1zM54 2h1v1h-1z'/%3E%3C/svg%3E")}
+.uipic{image-rendering:pixelated;display:block}
+/* the frame of the menu screens and their top bar: wood, the same width as before */
+html.menus .win:not(.menubox):not(.sheetbox){border-color:var(--wood2);border-radius:4px;box-shadow:inset 0 0 0 2px var(--ink),0 0 0 3px var(--ink)}
+html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath fill='%23232757' d='M4 3h1v3H4zM3 4h3v1H3zM12 11h1v1h-1z'/%3E%3C/svg%3E") 0 0/48px 48px}
+
+/* ---- the board ---- */
+.menu{background:rgba(5,6,15,.66)}
+.menuwrap{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(880px,100%);height:100%}
+.menuart{flex:none;display:none;image-rendering:pixelated;margin-bottom:-3px;position:relative;z-index:0;pointer-events:none}
+.menubox,.sheetbox{border:16px solid var(--wood);border-image:var(--board) 8 / 16px;border-radius:0;box-shadow:none;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath fill='%23232757' d='M4 3h1v3H4zM3 4h3v1H3zM12 11h1v1h-1z'/%3E%3C/svg%3E") 0 0/48px 48px;background-clip:padding-box}
+.menubox{width:100%;height:min(600px,100%);max-height:100%;min-height:0;padding:0;overflow:hidden;display:flex;z-index:1}
+.mpage{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px;padding:20px 16px 14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--signb) transparent}
+.mpage[hidden]{display:none}
+.mbunt{position:absolute;left:0;right:0;top:0;height:20px;background:var(--bunt) 0 0/120px 20px repeat-x;pointer-events:none;image-rendering:pixelated}
+/* the title: the map's own gold sign */
+.mhead,.scrhead{flex:none;display:grid;grid-template-columns:minmax(104px,1fr) auto minmax(104px,1fr);align-items:center;gap:8px;min-height:48px}
+.mhead .mtitle{grid-column:2}.mhead .mback,.scrhead .mback{grid-column:1;grid-row:1;justify-self:start}
+.mtitle,.scrhead h1.title .t2,.askscr h1.title .t2{margin:0;padding:7px 20px 9px;font-family:var(--display);font-weight:400;font-size:28px;line-height:1.02;text-align:center;letter-spacing:.04em;color:var(--gold);background:var(--sign);border:4px solid var(--signb);border-radius:0;box-shadow:0 0 0 3px var(--ink),inset 0 0 0 2px var(--ink),inset 0 3px 0 2px #2a2e6a;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.scrhead h1.title{grid-column:2;text-align:center}.scrhead h1.title .t2 small,.mtitle small{font:700 .55em/1.1 var(--read);letter-spacing:0;color:var(--dim)}
+.scrright{grid-column:3;justify-self:end}
+.mbelt{grid-column:3;grid-row:1;justify-self:end;margin:0 56px 0 0;font:700 14px var(--read)}
+.sheetx{right:8px;top:18px;width:48px;height:48px;font-size:18px;z-index:2}
+.sheetbox{padding:14px 16px}.sheetbox .sheetx{top:4px;right:4px}.sheetbox h2{padding-right:52px}
+
+/* ---- toy blocks: every button of the menus ---- */
+:is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx),.toughb{--c:var(--blk);background:var(--c);border:3px solid var(--ink);border-image:var(--px) 1 / 3px;border-radius:0;background-clip:padding-box;color:var(--text);box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -5px 0 rgba(0,0,0,.26)}
+:is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx):not(:disabled):hover,.toughb:hover{background-color:var(--c);background-clip:padding-box;filter:brightness(1.1)}
+:is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx):not(:disabled):active,.toughb:active{transform:translateY(2px);box-shadow:inset 0 3px 0 rgba(0,0,0,.2)}
+:is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx,input,textarea,a):focus-visible,.toughb:focus-visible,#menuBtn:focus-visible,#owHost .km-btn:focus-visible{outline:4px solid #fff3b0;outline-offset:2px}
+:is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn).go{--c:var(--gold);color:#241a05;box-shadow:inset 0 3px 0 #ffe58a,inset 0 -5px 0 #c98f1e}
+:is(.menu,.sheet,.screen) :is(.btn,.mitem).c-red{--c:#b3303e}.mitem.c-map{--c:#2f7d45}.mitem.c-pets{--c:#2f69b8}.mitem.c-shop{--c:#a83a78}
+:is(.menu,.sheet,.screen) .mitem.kofi{--c:var(--pink);color:#2a0d1c}
+:is(.menu,.sheet,.screen) .btn.ghost,.titlebtn.quiet{--c:#232757}
+:is(.menu,.screen) .mback{--c:var(--wood);min-height:48px;min-width:96px;padding:4px 14px 6px;font-size:17px;white-space:nowrap}
+.menu .btn,.menu .mitem{font-family:var(--body)}.btn.pi{display:inline-flex;align-items:center;gap:8px}.btn.pi::before{width:27px;height:27px}
+/* a button's picture, its words, and a small line under them (data-sub) */
+.pi::before{content:"";flex:none;width:36px;height:36px;margin:-3px 0;background:var(--ico) center/contain no-repeat;image-rendering:pixelated}
+.mitem{gap:10px;min-height:52px;font-size:17px;line-height:1.1;padding:6px 12px 8px;letter-spacing:.02em}
+.mitem.big{display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;align-items:center;gap:3px;padding:12px 8px 12px;font-size:21px;min-height:132px}
+.mitem.big::before{width:100%;height:100%;min-height:44px;max-height:92px;margin:0;align-self:center}
+.mitem.big::after{content:attr(data-sub);font:700 14px/1.15 var(--read);letter-spacing:0;opacity:.95;min-height:1.15em}
+.mbig{flex:1 1 auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-height:300px}
+.msmall{display:flex;flex-wrap:wrap;--g:10px;gap:var(--g)}
+.msmall .mitem{flex:1 1 calc((100% - (var(--n,3) - 1)*var(--g))/var(--n,3) - 1px);min-width:0;justify-content:flex-start;text-align:left}
+#menuMain{justify-content:space-between}
+.mparty{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}.mparty .wide{grid-column:1/-1;align-self:start}#menuParty .mparty{margin:auto 0;flex-basis:300px;max-height:350px}
+.mhint{margin:0;font:600 13px var(--read)}.menu .tiny{font-family:var(--read);font-size:14px}
+#pauseNote{margin:0;text-align:center;color:var(--gold)}
+/* ---- Settings: four signs, a candle on every switch (lit = on) ---- */
+.settabs{display:none}
+.setgrid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-areas:"g s" "p s" "v v";grid-template-rows:auto auto auto;gap:10px 16px;align-content:space-evenly}
+.setgrp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-content:start;padding:0 0 4px}
+.setgrp[data-grp=save]{display:flex;flex-flow:row wrap}.setgrp[data-grp=save]>.mitem{flex:1 1 30%}.setgrp[data-grp=save]>:not(.mitem){flex:1 1 100%}
+.setgrp[data-grp=game]{grid-area:g}.setgrp[data-grp=sound]{grid-area:s}.setgrp[data-grp=picture]{grid-area:p}.setgrp[data-grp=save]{grid-area:v}
+.setgrp>.setsign,.setgrp>.toughrow,.setgrp>.arow:not(#volCapsRow),.setgrp>.kofi,.setgrp>.mcredits,.setgrp[data-grp=game]>.mitem{grid-column:1/-1}
+.setsign{display:flex;align-items:center;gap:8px;margin:0;padding:0 0 4px;font:400 20px/1 var(--display);letter-spacing:.04em;color:var(--gold);border-bottom:3px solid var(--signb)}
+.setsign.pi::before{width:27px;height:27px}
+.menu .mcol .mitem{min-height:48px;font-size:15.5px;justify-content:flex-start;padding:5px 10px 7px}
+.menu .mcol .mitem.pi::before{width:27px;height:27px}
+.mtoggle::after{content:"";flex:none;width:27px;height:36px;margin:-6px -4px -4px auto;background:var(--unlit) center/36px 36px no-repeat;image-rendering:pixelated}
+.mtoggle[aria-pressed=true]::after{background-image:var(--lit)}
+.mtoggle[aria-pressed=false]{--c:#232757!important;color:#cfd2ee}
+.menu .arow{min-height:44px;font:700 15px/1.2 var(--read);gap:10px;cursor:pointer}.menu .arow>span{flex:none;min-width:102px}
+.menu .arow.check{font-size:14.5px}
+.menu input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:30px;height:40px;margin:0;background:var(--unlit) center/38px 38px no-repeat;image-rendering:pixelated;cursor:pointer}
+.menu input[type=checkbox]:checked{background-image:var(--lit)}
+.menu input[type=range]{-webkit-appearance:none;appearance:none;flex:1 1 0;min-width:0;height:42px;margin:0;background:transparent;cursor:pointer}
+.menu input[type=range]::-webkit-slider-runnable-track{height:14px;border:3px solid var(--ink);background:repeating-linear-gradient(90deg,#f39ac0 0 9px,#f4f1e8 9px 18px)}
+.menu input[type=range]::-moz-range-track{height:8px;border:3px solid var(--ink);background:repeating-linear-gradient(90deg,#f39ac0 0 9px,#f4f1e8 9px 18px)}
+.menu input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:34px;margin-top:-13px;border:3px solid var(--ink);border-radius:0;background:var(--gold);box-shadow:inset 0 3px 0 #ffe58a,inset 0 -4px 0 #c98f1e}
+.menu input[type=range]::-moz-range-thumb{width:18px;height:28px;border:3px solid var(--ink);border-radius:0;background:var(--gold);box-shadow:inset 0 3px 0 #ffe58a,inset 0 -4px 0 #c98f1e}
+.menu .mcredits{margin:2px 0 0;font:600 12.5px/1.35 var(--read);color:#b9bce0}
+/* how tough: the same blocks */
+.toughb{font-size:16px}.toughb i .uipic{width:27px;height:27px;margin:-3px 0}.toughb.on{color:#241a05;border-image-source:var(--pxl)}
+.toughb.on.t-easy{--c:var(--mint)}.toughb.on.t-medium{--c:var(--gold)}.toughb.on.t-hard{--c:#ff7d5c}
+.toughsay,.mcol .toughsay{font:700 14px/1.25 var(--read)}.mcol .toughsay{color:#cfd2ee}
+.mcol .toughb{min-height:46px;font-size:15px;border-width:3px}.mcol .toughq{font:700 15px var(--read)}
+/* ---- Jump to a level: every world is a picture of its own map ---- */
+#jumpBody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px}
+.jtip{margin:0;color:#cfd2ee}
+.jgrid{min-height:0;grid-auto-rows:minmax(56px,1fr)}
+.jworlds{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:0 1 auto;margin:auto 0}
+.menu .jworld{align-items:stretch;gap:0;min-height:0;padding:0 0 5px;text-align:center;overflow:hidden;--c:var(--sign)}
+.jview{display:grid;place-items:center;flex:1 1 auto;min-height:0;overflow:hidden}
+.jpic{display:block;width:100%;height:auto}
+.menu .jworld b,.menu .jworld span,.menu .jworld small{flex:none;display:block;padding:0 4px}
+.menu .jworld b{padding-top:4px;font:700 15px/1.15 var(--read);color:var(--gold)}.menu .jworld span{font:700 13.5px/1.15 var(--read);letter-spacing:.02em}.menu .jworld small{font:700 12.5px/1.2 var(--read);color:#cfd2ee}
+.menu .jgrid .mitem.beat small{color:var(--mint)}.menu .jgrid .mitem.open small{color:var(--gold)}
+.menu .jgrid .mitem.here{border-image-source:var(--pxl)}
+.jbanner{display:none;border:3px solid var(--ink)}
+.jlevels{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1 1 auto;max-height:340px;margin:auto 0}
+.menu .jlevel{min-height:0;padding:5px 8px 8px;gap:1px}
+.menu .jlevel b{font-size:19px;line-height:1.05}.menu .jlevel span{font:700 13.5px/1.15 var(--read)}.menu .jlevel small{font:700 12.5px/1.15 var(--read)}
+.menu .jlevel.k-fort{--c:#7a4e2c}.menu .jlevel.k-boss{--c:#8c2338}.menu .jlevel.k-secret{--c:#5a3a9a}
+@media (min-width:641px) and (min-height:700px){.jbanner{display:grid;flex:1 1 90px;max-height:120px}}
+/* ---- Move my save ---- */
+.menu .btnrow{margin:0;gap:10px}.menu .btnrow .btn{min-height:48px}
+.movetip{margin:0}.movecode{border:3px solid var(--ink);border-radius:0;background:var(--sign)}.moveqr{border-radius:0}
+#moveOut,#moveIn{display:grid;gap:10px;margin:auto 0}#moveOut[hidden],#moveIn[hidden]{display:none}
+/* ---- the other menu screens ---- */
+.scrhead{padding-bottom:12px}
+.lede.mid{text-align:center;max-width:none}
+.screen .lede,.howto li,.credits,.petcard span,.petcard em,.hatbtn,.shopcard small,.friendbtn small,.screen .tiny,.modebtn small{font-family:var(--read)}
+.screen .eyebrow{font:400 18px/1.1 var(--display);letter-spacing:.05em;text-transform:none;color:var(--gold)}
+.scrc.fillscr{min-height:100%;align-content:center}
+.wallet{font-family:var(--display);color:var(--text)}.scrright .wallet{padding:8px 12px;background:var(--sign);border:3px solid var(--signb);box-shadow:0 0 0 3px var(--ink);white-space:nowrap}
+.wallet .candle-ico{margin-top:0}
+.screen #shopMsg:empty{display:none}
+:is(.screen) .petcard{border-image-source:var(--px);padding:14px 10px;gap:6px}.petcard img{width:96px;max-width:70%}.petcard b{font-size:22px}.petcard span{font-size:16px;font-weight:600}.petcard em{font-size:14px;font-weight:700}
+.screen .petcard.on{--c:#2f69b8;border-image-source:var(--pxl);box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -5px 0 rgba(0,0,0,.26)}
+.screen .petcard.locked{--c:#232757;opacity:1;color:#b9bce0}.screen .petcard.locked b{color:#d9c58a}.screen .petcard.locked em{color:#b9bce0}.screen .petcard.locked img{filter:brightness(.1);opacity:.75}
+.screen .shopcard{padding:10px 6px 11px}.screen .shopcard b{font-size:15px}.screen .shopcard small{font-size:14px;font-weight:700}.shopgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.screen .shopcard.own{--c:#2f5f9e}.screen .shopcard.on{--c:#2f7d45;border-image-source:var(--pxl)}
+.screen .hatbtn{min-height:64px;min-width:88px;font-size:13px;font-weight:700}.screen .hatbtn.on{--c:#2f7d45;border-image-source:var(--pxl);color:var(--text)}
+.screen .friendbtn[aria-pressed="true"]{--c:#2f7d45;border-image-source:var(--pxl);color:var(--text)}
+.friendrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:stretch}.friendrow .friendbtn{margin:0;min-width:0;max-width:none;width:auto}
+.friendbtn small{font-size:12.5px;color:#e6e4f6}
+.howto{gap:10px;grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}.howto li{padding:12px;background:var(--sign);border:3px solid var(--ink);border-radius:0;font-size:15.5px;font-weight:600;line-height:1.4}.howto li .uipic{flex:none;width:36px;height:auto}
+.howto .autorun{min-height:44px;margin-top:6px;padding:4px 10px;font-size:15px;display:flex;width:max-content}
+.credits{font-weight:600}
+.askscr{justify-items:center;text-align:center}.askrow{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}.askrow .btn{min-height:60px;padding:8px 24px 10px;font-size:20px}
+.pager .btn{min-width:56px;min-height:48px}.pager .pgn{font:700 14px var(--read)}
+/* ---- the title ---- */
+.scened .titlego:not(.two){width:min(480px,100%)!important;margin-left:auto;margin-right:auto}
+.scened .modebtn{padding:12px 18px 14px}
+:is(.screen) .titlego .xmasbtn{--c:#b3202e;color:#fff;box-shadow:inset 0 3px 0 #e8626e,inset 0 -5px 0 #7e1420}
+.titlego .modebtn .mico{display:grid;place-items:center;width:58px}.titlego .modebtn .uipic{width:54px;height:54px}
+.titlego .modebtn small{font-weight:700}.titlego .xmasbtn small{white-space:normal;overflow:visible;text-overflow:clip}
+.titlego.two .titlerow,.titlego .titlerow{width:min(480px,100%);margin:0 auto}
+.titlerow #titleMenuBtn{flex:1.7 1 0;min-height:54px;font-size:20px;letter-spacing:.04em}.titlerow .titlebtn.quiet{flex:1 1 0;min-height:54px;font-size:16px}
+.scened .titletip{border-radius:0;border:3px solid var(--ink);border-image:var(--px) 1 / 3px;background:rgba(20,22,50,.92);background-clip:padding-box;font:700 14px/1.3 var(--read);padding:5px 14px}
+.titletip .candle-ico{margin-top:0}
+/* ---- the map's bar: the same blocks, and room under them (their edge was cut off) ---- */
+#owHost .km-root{padding-bottom:4px;box-sizing:border-box}
+#owHost .km-btn{border:3px solid var(--ink);border-image:var(--px) 1 / 3px;border-radius:0;background-color:var(--blk);background-clip:padding-box!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -5px 0 rgba(0,0,0,.26)}
+#owHost .km-btn:active{transform:translateY(2px);box-shadow:inset 0 3px 0 rgba(0,0,0,.2)}
+#owHost .km-play{background-color:#d92e43;letter-spacing:.06em}#owHost .km-btn.km-jump{background-color:#2a7fd0}#owHost .km-jump.km-new{background-color:#f6c445}
+.km-cap span{font-family:var(--read);font-weight:700}
+
+/* ---- sizes ---- */
+@media (min-height:660px){.menuart{display:block}.menubox{max-height:calc(100% - 128px);height:min(620px,100%)}.menuwrap{justify-content:center}}
+@media (min-height:660px) and (max-height:779px) and (min-width:641px){.menubox{max-height:calc(100% - 85px)}}
+@media (max-width:640px){   /* a phone upright (and a narrow window) */
+.menubox,.sheetbox{border-width:12px;border-image-width:12px}
+.menubox{height:min(660px,100%)}
+.menuart{margin-bottom:-2px}@media (min-height:660px){.menubox{max-height:calc(100% - 86px)}}
+.mpage{padding:18px 10px 10px;gap:10px}.sheetx{right:4px;top:16px;width:44px;height:44px}
+.mhead,.scrhead{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;min-height:46px}
+.mhead .mtitle{grid-column:2;justify-self:center;margin-right:50px}.mtitle,.scrhead h1.title .t2,.askscr h1.title .t2{font-size:21px;padding:6px 10px 7px;border-width:3px;letter-spacing:.02em}
+.mhead .mbelt{grid-column:3;margin:0 52px 0 0;white-space:normal;max-width:92px;line-height:1.1;font-size:13px}#menuMain .mhead{grid-template-columns:auto minmax(0,1fr)}#menuMain .mtitle{grid-column:1;margin:0}#menuMain .mbelt{grid-column:2;justify-self:start;margin:0 52px 0 6px;max-width:none}
+#jumpTitle{font-size:18px}
+:is(.menu,.screen) .mback{min-width:0;min-height:44px;padding:3px 10px 5px;font-size:15px}
+.mbig{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;max-height:none}#menuParty .mparty{grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-rows:auto;max-height:none}.mitem.big{min-height:104px;font-size:19px;padding:9px 6px}.mitem.big::before{max-height:64px}.mitem.big::after{font-size:13px}
+.msmall{--n:2!important;--g:8px}.msmall .mitem{font-size:14.5px;padding:4px 6px 6px;gap:7px;min-height:48px}.msmall .mitem.pi::before{width:27px;height:27px}
+.jworlds,.jlevels{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.jlevels{max-height:none}.jworlds.many{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.jworlds.many .mitem *{letter-spacing:0}.menu .jworlds.many .jworld b{font-size:14px}.menu .jworlds.many .jworld span{font-size:12px}.menu .jworlds.many .jworld small{font-size:11.5px}
+.scrright .wallet{padding:5px 7px;font-size:16px}.scrright .wallet span{display:none}.scrhead h1.title .t2 small{display:block}
+.screen .petcard{padding:9px 4px 10px;gap:3px}.petcard img{width:60px}.petcard b{font-size:15px}.petcard span{font-size:13px}.petcard em{font-size:12px}
+.howto{grid-template-columns:minmax(0,1fr)}
+.shopgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.screen .shopcard b{font-size:13.5px}.screen .shopcard small{font-size:12.5px}
+.askrow{display:grid;width:min(340px,100%)}
+.titlego .modebtn .mico{width:46px}.titlego .modebtn .uipic{width:45px;height:45px}.titlerow #titleMenuBtn{font-size:18px}.titlerow .titlebtn.quiet{font-size:14.5px;padding:4px 8px}
+}
+@media (max-width:640px) and (min-height:740px){.petgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.petcard img{width:84px}.petcard b{font-size:18px}.petcard span{font-size:14.5px}.petcard em{font-size:13px}}
+@media (max-width:640px),(max-height:560px){   /* a phone: Settings one group at a time */
+.settabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:none}
+.settab{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:3px 6px 6px;font:700 15px/1 var(--body)}
+.settab.pi::before{width:27px;height:27px}.menu .settab:not(.on){--c:#232757;color:#cfd2ee}.menu .settab.on{--c:var(--gold);color:#241a05}
+.setgrid{display:block;align-content:start}.setgrp,.setgrp[data-grp=save]{display:none}.setgrp.on{display:grid;gap:9px}.setsign{display:none}
+}
+@media (max-width:640px){.settab{flex-direction:column;gap:1px;min-height:58px;font-size:13.5px}.setgrp.on{grid-template-columns:minmax(0,1fr)}.menu .mcol .mitem{min-height:50px}}
+@media (orientation:landscape) and (max-height:560px){   /* a phone sideways: the board fills the screen, everything on one page */
+.menu{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom))}
+.menuwrap{width:min(860px,100%)}.menubox,.sheetbox{border-width:10px;border-image-width:10px}.menubox{height:100%;max-height:420px}
+.mpage{padding:12px 10px 6px;gap:7px}.mbunt{height:10px;background-size:60px 10px}.sheetx{top:8px;right:6px;width:46px;height:44px}
+.mhead,.scrhead{min-height:44px}.mtitle,.scrhead h1.title .t2,.askscr h1.title .t2{font-size:22px;padding:4px 16px 5px;border-width:3px}
+:is(.menu,.screen) .mback{min-height:44px;font-size:16px}
+.mitem.big{min-height:104px;font-size:18px;padding:7px 6px 9px;gap:2px}.mitem.big::before{min-height:32px;max-height:72px}.mitem.big::after{font-size:12.5px}
+.mbig{gap:8px}.msmall{--g:7px}.msmall .mitem{min-height:44px;font-size:14.5px;padding:3px 8px 5px;gap:7px}.msmall .mitem.pi::before{width:27px;height:27px}
+.mhint{display:none}
+.menu .mcol .mitem{min-height:46px;font-size:15px}.mcol .toughb{min-height:46px}.settab{min-height:44px}
+.setgrp[data-grp=sound].on{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:5px 12px;grid-auto-flow:column;grid-template-rows:repeat(3,auto)}.setgrp[data-grp=sound] .arow{grid-column:auto}.setgrp[data-grp=sound] #subsBtn{grid-column:1}
+.setgrp[data-grp=sound] .mitem.mtoggle{min-height:44px}.menu .arow{min-height:42px;font-size:14px}.menu .arow>span{min-width:92px}
+.jworlds{gap:7px}.jworlds.many{grid-template-columns:repeat(5,minmax(0,1fr))}.menu .jworld b{padding-top:2px}.jlevels{gap:6px}.menu .jlevel{padding:3px 6px 6px}.menu .jlevel b{font-size:16px}.menu .jlevel span,.menu .jlevel small{font-size:12px}
+.jworlds~.jtip,.jtip{font-size:13px}
+.moveqr{width:min(180px,45vh);height:min(180px,45vh)}#moveOut{grid-template-columns:1fr;gap:6px}
+.scrhead{padding-bottom:6px}.screen.pages>.scrhead{grid-template-columns:auto minmax(0,1fr) auto;padding-right:190px}.screen.pages>.scrhead h1.title{justify-self:center}
+.screen.pages>.scrhead~.scrfoot{position:absolute;top:10px;right:10px;padding:0;z-index:3}.screen.pages>.scrhead .wallet span{display:none}.screen{position:relative}
+.screen .petcard{padding:8px 4px 9px;gap:3px}.petcard img{width:56px}.petcard b{font-size:16px}.petcard span{font-size:13px}.petcard em{font-size:12px}
+.screen .shopcard b{font-size:13.5px}.screen .shopcard small{font-size:13px}.screen .eyebrow{font-size:16px;margin:0}
+.howto li{padding:8px 9px;font-size:13.5px;line-height:1.3;gap:8px}.howto li .uipic{width:27px}.howto{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.shopgrid{gap:7px}.screen .shopcard{padding:5px 4px 7px;gap:2px}.screen .shopcard img{height:48px;width:auto}
+.askrow .btn{min-height:52px;font-size:18px}html .pager .btn{min-height:42px;min-width:52px}
+html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;height:36px}.titlerow #titleMenuBtn,.titlerow .titlebtn.quiet{min-height:44px;font-size:16px}.scened .modebtn{padding:6px 12px 9px}
+.toughb{min-height:44px;font-size:15px}
+}
+@media (min-width:641px) and (max-width:900px) and (min-height:561px){.menu .mcol .mitem{font-size:14px;gap:6px;padding:4px 7px 6px}.mtoggle::after{width:20px}}
+@media (hover:none){.mhint{display:none}}
+/* <<< THE BIRTHDAY BOARD */
 </style>
 </head>
 <body>
@@ -1040,64 +1252,84 @@ html.nosubs #storyLine,html.nosubs #storyLineMap,html.nosubs #bossLine,html.nosu
 <!-- THE MENU (2026-10-28, Shad): one ☰ MENU button in the top corner opens this one panel on every screen. In a
      level, a race or a fight it pauses the game (it IS the pause). Settings and More games are pages of it. -->
 <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+ <div class="menuwrap">
+  <canvas class="menuart" id="menuArt" aria-hidden="true"></canvas>
   <div class="menubox win">
+    <div class="mbunt" aria-hidden="true"></div>
     <button class="sheetx" id="menuX" type="button" aria-label="Close the menu">✕</button>
     <div class="mpage" id="menuMain">
-      <h2 class="mtitle" id="menuTitle">Menu <span class="mbelt" id="menuBelt"></span></h2>
-      <div class="mgrid">
-        <button class="mitem go" id="resumeBtn" type="button">▶ Resume</button>
-        <button class="mitem" id="mapBtnP" type="button">🗺️ World map</button>
-        <button class="mitem" id="jumpBtnP" type="button" title="Go straight to any world or level you have reached">🧭 Jump to a level</button>
-        <button class="mitem" id="petsBtnP" type="button">🐾 Pets</button>
-        <button class="mitem" id="shopBtn" type="button">🛍️ Shop</button>
-        <button class="mitem" id="settingsBtn" type="button">⚙️ Settings</button>
-        <button class="mitem" id="howBtn" type="button">❓ How to play</button>
-        <button class="mitem" id="introBtn" type="button">🎬 Watch the intro</button>
-        <button class="mitem" id="endingBtn" type="button" hidden>🌟 Watch the ending</button>
-        <button class="mitem" id="galleryBtn" type="button" hidden>🎁 Memory gallery</button>
-        <button class="mitem" id="partyBtn" type="button">🎮 More games</button>
-        <button class="mitem" id="titleBtnP" type="button">🏠 Title screen</button>
-        <button class="mitem" id="restartBtn" type="button" hidden>🔄 Restart level</button>
-        <button class="mitem" id="s2QuitBtn" type="button" hidden title="Stop the test level here and send Shad your feedback">🏳️ I'm done: send feedback</button>
-        <button class="mitem" id="resetKartBtn" type="button" hidden>↩ Reset kart</button>
+      <div class="mhead"><h2 class="mtitle" id="menuTitle">Menu</h2><span class="mbelt" id="menuBelt"></span></div>
+      <!-- the four he uses most: big, first, always in the same place -->
+      <div class="mgrid mbig">
+        <button class="mitem big go" id="resumeBtn" type="button">Resume</button>
+        <button class="mitem big c-map" id="mapBtnP" type="button">World map</button>
+        <button class="mitem big c-pets" id="petsBtnP" type="button">Pets</button>
+        <button class="mitem big c-shop" id="shopBtn" type="button">Shop</button>
+      </div>
+      <div class="mgrid msmall" id="menuMore">
+        <button class="mitem c-red" id="restartBtn" type="button" hidden>Restart level</button>
+        <button class="mitem c-red" id="s2QuitBtn" type="button" hidden title="Stop the test level here and send Shad your feedback">I'm done: send feedback</button>
+        <button class="mitem" id="resetKartBtn" type="button" hidden>Reset kart</button>
+        <button class="mitem" id="jumpBtnP" type="button" title="Go straight to any world or level you have reached">Jump to a level</button>
+        <button class="mitem" id="settingsBtn" type="button">Settings</button>
+        <button class="mitem" id="partyBtn" type="button">More games</button>
+        <button class="mitem" id="howBtn" type="button">How to play</button>
+        <button class="mitem" id="introBtn" type="button">Watch the intro</button>
+        <button class="mitem" id="endingBtn" type="button" hidden>Watch the ending</button>
+        <button class="mitem" id="galleryBtn" type="button" hidden>Memory gallery</button>
+        <button class="mitem" id="titleBtnP" type="button">Title screen</button>
       </div>
       <p class="tiny" id="pauseNote" hidden></p>
       <p class="tiny mhint" id="menuHint">Esc or P opens and closes the menu · M mutes</p>
     </div>
+    <!-- SETTINGS, in four groups. A tablet or a computer shows all four; a phone shows one at a time (the tabs), so nothing scrolls -->
     <div class="mpage" id="menuSettings" hidden>
-      <h2 class="mtitle">Settings</h2>
-      <div class="msplit">
-        <div class="mcol">
-          <button class="mitem mtoggle" id="snd" type="button" aria-pressed="true">Sound: ON</button>
-          <label class="arow">Music <input type="range" id="volMusic" min="0" max="100" step="5"></label>
-          <label class="arow">Sound effects <input type="range" id="volSfx" min="0" max="100" step="5"></label>
-          <label class="arow">Voices <input type="range" id="volVo" min="0" max="100" step="5"></label>
-          <label class="arow check"><input type="checkbox" id="volCaps"> Captions for sounds</label>
-          <label class="arow check"><input type="checkbox" id="volNarr"> Device voice for lines with no recording (English only)</label>
-        </div>
-        <div class="mcol">
+      <div class="mhead"><button class="btn mback" id="menuBack" type="button">◀ Back</button><h2 class="mtitle">Settings</h2></div>
+      <div class="settabs" id="setTabs" role="tablist" aria-label="Settings">
+        <button class="settab" type="button" role="tab" data-tab="game">Game</button>
+        <button class="settab" type="button" role="tab" data-tab="sound">Sound</button>
+        <button class="settab" type="button" role="tab" data-tab="picture">Picture</button>
+        <button class="settab" type="button" role="tab" data-tab="save">Save</button>
+      </div>
+      <div class="setgrid">
+        <section class="mcol setgrp" data-grp="game" aria-label="Game">
+          <h3 class="setsign">Game</h3>
           <div class="toughrow" id="toughSet" role="radiogroup" aria-label="How tough?"></div>
-          <button class="mitem mtoggle" id="subsBtn" type="button" aria-pressed="true" title="The words of the story lines at the bottom of the picture">Subtitles: ON</button>
-          <button class="mitem mtoggle" id="voicesBtn" type="button" aria-pressed="true" title="Every spoken line (the Voices slider sets how loud)">Voices: ON</button>
           <button class="mitem mtoggle" id="autoRunBtn" type="button" title="On: Kinan runs by himself (hold SHIFT or X to walk). Off: hold SHIFT to run">Auto-run: ON</button>
+          <button class="mitem mtoggle" id="tiltBtnP" type="button" hidden>Tilt to steer: OFF</button>
+        </section>
+        <section class="mcol setgrp" data-grp="sound" aria-label="Sound">
+          <h3 class="setsign">Sound</h3>
+          <button class="mitem mtoggle" id="snd" type="button" aria-pressed="true">Sound: ON</button>
+          <button class="mitem mtoggle" id="voicesBtn" type="button" aria-pressed="true" title="Every spoken line (the Voices slider sets how loud)">Voices: ON</button>
+          <button class="mitem mtoggle" id="subsBtn" type="button" aria-pressed="true" title="The words of the story lines at the bottom of the picture">Subtitles: ON</button>
+          <label class="arow check" id="volCapsRow"><input type="checkbox" id="volCaps"> Captions for sounds</label>
+          <label class="arow"><span>Music</span> <input type="range" id="volMusic" min="0" max="100" step="5"></label>
+          <label class="arow"><span>Sound effects</span> <input type="range" id="volSfx" min="0" max="100" step="5"></label>
+          <label class="arow"><span>Voices</span> <input type="range" id="volVo" min="0" max="100" step="5"></label>
+          <label class="arow check wide"><input type="checkbox" id="volNarr"> Device voice for lines with no recording (English only)</label>
+        </section>
+        <section class="mcol setgrp" data-grp="picture" aria-label="Picture">
+          <h3 class="setsign">Picture</h3>
+          <button class="mitem" id="fullBtn" type="button">⛶ Fullscreen</button>
           <button class="mitem mtoggle" id="fxBtn" type="button">Effects: FULL</button>
           <button class="mitem mtoggle" id="buzzBtn" type="button" hidden>Vibration: ON</button>
-          <button class="mitem mtoggle" id="tiltBtnP" type="button" hidden>Tilt to steer: OFF</button>
-          <button class="mitem" id="fullBtn" type="button">⛶ Fullscreen</button>
-          <button class="mitem" id="installBtnP" type="button">📲 Install the app</button>
-          <button class="mitem" id="moveSaveBtn" type="button" title="Take this save to another device with a code or a QR code">📦 Move my save</button>
-          <a class="mitem kofi" id="kofiBtn" href="#" target="_blank" rel="noopener noreferrer" hidden>💛 Support future worlds</a>
-        </div>
+        </section>
+        <section class="mcol setgrp" data-grp="save" aria-label="Save and app">
+          <h3 class="setsign">Save and app</h3>
+          <button class="mitem" id="moveSaveBtn" type="button" title="Take this save to another device with a code or a QR code">Move my save</button>
+          <button class="mitem" id="installBtnP" type="button">Install the app</button>
+          <a class="mitem kofi" id="kofiBtn" href="#" target="_blank" rel="noopener noreferrer" hidden>Support future worlds</a>
+          <p class="mcredits tiny" id="creditsLine">Made by big brother Shad in Edmonton for Kinan's 11th birthday · voices: computer voices Shad picked for the family · fonts: Pixelify Sans and Nunito (SIL Open Font License)<span id="kofiCredit" hidden> · support future worlds: <a id="kofiLink" href="#" target="_blank" rel="noopener noreferrer">ko-fi.com</a></span></p>
+        </section>
       </div>
-      <p class="mcredits tiny" id="creditsLine">Made by big brother Shad in Edmonton for Kinan's 11th birthday · voices: computer voices Shad picked for the family · fonts: Pixelify Sans and Nunito (SIL Open Font License)<span id="kofiCredit" hidden> · support future worlds: <a id="kofiLink" href="#" target="_blank" rel="noopener noreferrer">ko-fi.com</a></span></p>
-      <div class="btnrow"><button class="btn go" id="menuBack" type="button">◀ Back</button></div>
     </div>
     <div class="mpage" id="menuMove" hidden>
-      <h2 class="mtitle">Move my save</h2>
+      <div class="mhead"><button class="btn mback" id="moveBack" type="button">◀ Back</button><h2 class="mtitle">Move my save</h2></div>
       <div id="moveOut">
         <p class="tiny movetip">On the other device: Menu › Settings › Move my save › <b>Enter a save code</b>. Scan the QR code with that device's camera, or copy the code across.</p>
         <div class="movebox"><canvas id="moveQr" class="moveqr" width="1" height="1" role="img" aria-label="QR code of this save"></canvas><textarea id="moveCode" class="movecode" readonly rows="5" aria-label="This save's code"></textarea></div>
-        <div class="btnrow"><button class="btn" id="moveCopy" type="button">📋 Copy the code</button><button class="btn" id="moveEnter" type="button">⌨️ Enter a save code</button></div>
+        <div class="btnrow"><button class="btn" id="moveCopy" type="button">Copy the code</button><button class="btn" id="moveEnter" type="button">Enter a save code</button></div>
       </div>
       <div id="moveIn" hidden>
         <p class="tiny movetip">Type or paste the save code from the other device.</p>
@@ -1106,33 +1338,31 @@ html.nosubs #storyLine,html.nosubs #storyLineMap,html.nosubs #bossLine,html.nosu
         <div class="btnrow" id="moveUseRow"><button class="btn go" id="moveUse" type="button">Use this code</button></div>
         <div class="btnrow" id="moveConfirm" hidden><button class="btn" id="moveYes" type="button">Yes, replace it</button><button class="btn go" id="moveNo" type="button">No, keep this device's save</button></div>
       </div>
-      <div class="btnrow"><button class="btn go" id="moveBack" type="button">◀ Back</button></div>
     </div>
     <!-- JUMP TO A LEVEL (2026-11-10, Shad): pick a world, then a level; Kinan lands on that stop of the map -->
     <div class="mpage" id="menuJump" hidden>
-      <h2 class="mtitle" id="jumpTitle">Jump to a world</h2>
+      <div class="mhead"><button class="btn mback" id="jumpBack" type="button">◀ Back</button><h2 class="mtitle" id="jumpTitle">Jump to a world</h2></div>
       <div id="jumpBody"></div>
-      <div class="btnrow"><button class="btn go" id="jumpBack" type="button">◀ Back</button></div>
     </div>
     <!-- Season 2 test levels: stop early and still send the feedback (Shad, 2026-11-10) -->
     <div class="mpage" id="menuQuit" hidden>
-      <h2 class="mtitle">Stop here?</h2>
+      <div class="mhead"><h2 class="mtitle">Stop here?</h2></div>
       <p class="tiny jtip">You can still answer the questions and send Shad your feedback. Why are you stopping?</p>
       <div class="mgrid" id="s2QuitWhy"></div>
       <div class="btnrow"><button class="btn go" id="s2QuitNo" type="button">◀ No, keep playing</button></div>
     </div>
     <div class="mpage" id="menuParty" hidden>
-      <h2 class="mtitle">More games</h2>
-      <div class="mgrid">
-        <button class="mitem" id="xmasMenuBtn" type="button">🎄 Christmas levels</button>
-        <button class="mitem" id="smashBtn" type="button">🥊 Family Brawl</button>
-        <button class="mitem" id="kartBtn" type="button">🏎️ Family Kart</button>
-        <button class="mitem" id="buildBtn" type="button">🧱 Builder</button>
-        <button class="mitem" id="classicBtn" type="button" hidden title="The first version of the game, from October 2026. Its story is the old one, apart from the main adventure.">🕹️ The Original Birthday Game (2026)</button>
+      <div class="mhead"><button class="btn mback" id="partyBack" type="button">◀ Back</button><h2 class="mtitle">More games</h2></div>
+      <div class="mgrid mbig mparty">
+        <button class="mitem big c-red" id="xmasMenuBtn" type="button" data-sub="Four snowy mysteries">Christmas levels</button>
+        <button class="mitem big c-shop" id="smashBtn" type="button" data-sub="Bonk the family off the stage">Family Brawl</button>
+        <button class="mitem big c-map" id="kartBtn" type="button" data-sub="Race the family's real rides">Family Kart</button>
+        <button class="mitem big c-pets" id="buildBtn" type="button" data-sub="Make your own levels">Builder</button>
+        <button class="mitem wide" id="classicBtn" type="button" hidden title="The first version of the game, from October 2026. Its story is the old one, apart from the main adventure.">The Original Birthday Game (2026)</button>
       </div>
-      <div class="btnrow"><button class="btn go" id="partyBack" type="button">◀ Back</button></div>
     </div>
   </div>
+ </div>
 </div>
 <!-- CUTSCENES: the opening (the bedroom on this canvas, then the real map) and Glitchy's escape after a castle (the map
      shows through: .onmap). A tap anywhere, any key or SKIP skips it. -->
@@ -9776,6 +10006,171 @@ window.addEventListener('resize', () => { if (document.documentElement.classList
 const KOFI_URL = 'https://ko-fi.com/albertancoder';   /* Shad's Ko-fi page; '' hides "Support future worlds" and the credits line */
 let kofiUrl = KOFI_URL;   /* tests blank it with the dev hook __k11.kofi('') */
 const menuEl = $('#menu');
+/* ---- THE BIRTHDAY BOARD (2026-12-23, Shad: "The UI theme matching the game"): the menus' pictures are little pixel drawings and the
+   game's own sprites, never emoji (those look different on every phone). UI_ART: 16 x 16, [colour, x, y, w, h], outlined by uiPic.
+   A switch's lit candle means ON. The family stands on top of the board (menuArt), with toques in the Christmas season. ---- */
+const UI_ART = {
+  map: [['#f0dfb0', 1, 3, 14, 10], ['#d8bf80', 5, 3, 1, 10], ['#d8bf80', 10, 3, 1, 10], ['#6cc644', 2, 4, 3, 3], ['#4a8fe0', 7, 9, 3, 3], ['#c2323e', 2, 10, 2, 1], ['#c2323e', 5, 8, 2, 1], ['#c2323e', 8, 6, 1, 1], ['#e8364b', 11, 4, 1, 1], ['#e8364b', 13, 4, 1, 1], ['#e8364b', 12, 5, 1, 1], ['#e8364b', 11, 6, 1, 1], ['#e8364b', 13, 6, 1, 1]],
+  jump: [['#8a5a34', 7, 1, 2, 14], ['#f6c445', 3, 3, 10, 4], ['#f6c445', 13, 4, 1, 2], ['#6fc8ff', 3, 8, 10, 4], ['#6fc8ff', 2, 9, 1, 2], ['#fff3b0', 3, 3, 10, 1], ['#cfeeff', 3, 8, 10, 1], ['#7a4a12', 5, 5, 6, 1], ['#1f5f96', 5, 10, 6, 1]],
+  bag: [['#ff6fae', 2, 6, 12, 9], ['#ffb3d3', 2, 6, 12, 1], ['#c9447f', 2, 13, 12, 2], ['#f4f1e8', 5, 2, 6, 1], ['#f4f1e8', 5, 3, 1, 3], ['#f4f1e8', 10, 3, 1, 3], ['#f6c445', 7, 8, 2, 5], ['#f6c445', 5, 9, 6, 2]],
+  gear: [['#aeb6c2', 6, 1, 4, 14], ['#aeb6c2', 1, 6, 14, 4], ['#aeb6c2', 3, 3, 10, 10], ['#dfe5ee', 4, 3, 8, 1], ['#1b1e46', 6, 6, 4, 4]],
+  how: [['#f6c445', 2, 2, 12, 12], ['#fff3b0', 2, 2, 12, 1], ['#b9861c', 2, 13, 12, 1], ['#7a4a12', 5, 4, 6, 2], ['#7a4a12', 9, 5, 2, 3], ['#7a4a12', 7, 7, 3, 2], ['#7a4a12', 7, 11, 2, 2]],
+  film: [['#3a4088', 1, 6, 14, 9], ['#f4f1e8', 1, 2, 14, 3], ['#1b1220', 3, 2, 2, 3], ['#1b1220', 7, 2, 2, 3], ['#1b1220', 11, 2, 2, 3], ['#f6c445', 6, 8, 2, 5], ['#f6c445', 8, 9, 1, 3], ['#f6c445', 9, 10, 1, 1]],
+  star: [['#f6c445', 7, 1, 2, 3], ['#f6c445', 6, 3, 4, 3], ['#f6c445', 1, 5, 14, 3], ['#f6c445', 3, 8, 10, 2], ['#f6c445', 3, 10, 4, 3], ['#f6c445', 9, 10, 4, 3], ['#fff3b0', 7, 2, 1, 3]],
+  gift: [['#c2323e', 2, 6, 12, 9], ['#e8505e', 2, 6, 12, 2], ['#f6c445', 7, 6, 2, 9], ['#f6c445', 4, 3, 3, 3], ['#f6c445', 9, 3, 3, 3]],
+  pad: [['#5b63c4', 2, 5, 12, 5], ['#5b63c4', 1, 8, 4, 5], ['#5b63c4', 11, 8, 4, 5], ['#8a92ee', 2, 5, 12, 1], ['#f4f1e8', 4, 6, 1, 3], ['#f4f1e8', 3, 7, 3, 1], ['#e8364b', 12, 7, 1, 1], ['#f6c445', 10, 8, 1, 1], ['#7be3a3', 11, 6, 1, 1]],
+  home: [['#c2323e', 7, 1, 2, 2], ['#c2323e', 5, 2, 6, 2], ['#c2323e', 3, 4, 10, 2], ['#c2323e', 1, 6, 14, 1], ['#c98a5a', 3, 7, 10, 8], ['#7a3024', 8, 9, 3, 6], ['#ffd98a', 4, 9, 3, 3], ['#f6c445', 9, 12, 1, 1]],
+  again: [['#7be3a3', 4, 2, 7, 2], ['#7be3a3', 2, 4, 2, 8], ['#7be3a3', 4, 12, 8, 2], ['#7be3a3', 12, 8, 2, 4], ['#7be3a3', 10, 0, 2, 6], ['#7be3a3', 12, 1, 1, 4], ['#7be3a3', 13, 2, 1, 2]],
+  flag: [['#8a5a34', 3, 1, 1, 14], ['#f4f1e8', 4, 2, 9, 6], ['#c9d8ea', 4, 7, 9, 1]],
+  tree: [['#8a5a34', 7, 13, 2, 2], ['#2f9a52', 6, 3, 4, 3], ['#2f9a52', 4, 6, 8, 3], ['#2f9a52', 2, 9, 12, 4], ['#23783e', 2, 12, 12, 1], ['#23783e', 4, 8, 8, 1], ['#f6c445', 7, 1, 2, 2], ['#e8364b', 5, 7, 1, 1], ['#6fc8ff', 9, 7, 1, 1], ['#f6c445', 4, 10, 1, 1], ['#ff6fae', 8, 10, 1, 1], ['#e8364b', 11, 11, 1, 1]],
+  glove: [['#e8364b', 4, 2, 8, 8], ['#e8364b', 2, 4, 3, 4], ['#ff8a9a', 5, 3, 5, 1], ['#a8222f', 4, 9, 8, 1], ['#f4f1e8', 5, 10, 7, 4], ['#c9d8ea', 5, 13, 7, 1]],
+  kart: [['#e8364b', 1, 8, 14, 3], ['#e8364b', 3, 6, 4, 2], ['#f6c445', 1, 9, 14, 1], ['#d9a27a', 7, 3, 4, 4], ['#2a5bd7', 7, 1, 4, 2], ['#3b3f4a', 2, 10, 4, 4], ['#3b3f4a', 10, 10, 4, 4], ['#c3c9d1', 3, 11, 2, 2], ['#c3c9d1', 11, 11, 2, 2]],
+  brick: [['#e8364b', 1, 6, 14, 8], ['#ff8a9a', 1, 6, 14, 1], ['#a8222f', 1, 13, 14, 1], ['#e8364b', 3, 3, 3, 3], ['#e8364b', 10, 3, 3, 3], ['#ff8a9a', 3, 3, 3, 1], ['#ff8a9a', 10, 3, 3, 1]],
+  stick: [['#3a4088', 2, 10, 12, 5], ['#5b63c4', 2, 10, 12, 1], ['#aeb6c2', 7, 5, 2, 5], ['#e8364b', 6, 1, 4, 4], ['#ff8a9a', 7, 1, 1, 1], ['#f6c445', 11, 12, 2, 1]],
+  cake: [['#f39ac0', 2, 8, 12, 3], ['#f4f1e8', 2, 7, 12, 2], ['#c98a5a', 1, 11, 14, 4], ['#f4f1e8', 1, 10, 14, 1], ['#6fc8ff', 4, 4, 1, 3], ['#f39ac0', 8, 4, 1, 3], ['#7be3a3', 11, 4, 1, 3], ['#f6c445', 4, 2, 1, 2], ['#f6c445', 8, 2, 1, 2], ['#f6c445', 11, 2, 1, 2], ['#c2323e', 4, 12, 1, 1], ['#c2323e', 8, 13, 1, 1], ['#c2323e', 11, 12, 1, 1]],
+  sound: [['#aeb6c2', 1, 6, 3, 4], ['#aeb6c2', 4, 5, 1, 6], ['#dfe5ee', 5, 3, 2, 10], ['#f6c445', 9, 6, 1, 4], ['#f6c445', 11, 4, 1, 8], ['#f6c445', 13, 2, 1, 12]],
+  tv: [['#8a5a34', 1, 4, 14, 9], ['#b9804c', 1, 4, 14, 1], ['#7ec8ff', 2, 6, 9, 6], ['#6cc644', 2, 10, 9, 2], ['#fff3b0', 8, 7, 2, 2], ['#f6c445', 12, 7, 2, 1], ['#f6c445', 12, 9, 2, 1], ['#5f3b20', 3, 13, 2, 2], ['#5f3b20', 11, 13, 2, 2]],
+  disk: [['#2f7fd0', 2, 2, 12, 13], ['#6fc8ff', 2, 2, 12, 1], ['#f4f1e8', 4, 9, 8, 6], ['#aeb6c2', 5, 2, 6, 4], ['#1b1e46', 8, 3, 2, 2], ['#a7a9cc', 5, 11, 6, 1]],
+  box: [['#c98f52', 2, 5, 12, 10], ['#e0b27a', 2, 5, 12, 2], ['#8a5a2a', 7, 5, 2, 10], ['#7be3a3', 7, 0, 2, 3], ['#7be3a3', 5, 1, 6, 1]],
+  phone: [['#3b3f4a', 4, 0, 8, 15], ['#7ec8ff', 5, 2, 6, 10], ['#f6c445', 7, 4, 2, 4], ['#f6c445', 6, 7, 4, 1], ['#f6c445', 7, 8, 2, 1], ['#dfe5ee', 7, 13, 2, 1]],
+  shoe: [['#e8364b', 2, 5, 5, 6], ['#e8364b', 5, 7, 8, 4], ['#ff8a9a', 2, 5, 5, 1], ['#f4f1e8', 7, 7, 1, 2], ['#f4f1e8', 9, 8, 1, 2], ['#f4f1e8', 2, 11, 13, 2]],
+  spark: [['#f6c445', 5, 3, 2, 9], ['#f6c445', 2, 6, 8, 2], ['#fff3b0', 5, 6, 2, 2], ['#ff6fae', 11, 9, 1, 5], ['#ff6fae', 9, 11, 5, 1], ['#6fc8ff', 11, 2, 2, 2]],
+  buzz: [['#3b3f4a', 5, 2, 6, 12], ['#7be3a3', 6, 4, 4, 7], ['#f6c445', 2, 5, 1, 6], ['#f6c445', 13, 5, 1, 6]],
+  heart: [['#e8364b', 3, 3, 4, 3], ['#e8364b', 9, 3, 4, 3], ['#e8364b', 2, 4, 12, 4], ['#e8364b', 4, 8, 8, 2], ['#e8364b', 6, 10, 4, 2], ['#e8364b', 7, 12, 2, 1], ['#ffd0e4', 4, 4, 2, 2]],
+  pen: [['#f6c445', 4, 9, 8, 3], ['#f4f1e8', 1, 3, 14, 11], ['#aeb6c2', 3, 5, 2, 2], ['#aeb6c2', 6, 5, 2, 2], ['#aeb6c2', 9, 5, 2, 2], ['#aeb6c2', 12, 5, 1, 2], ['#aeb6c2', 3, 8, 2, 2], ['#aeb6c2', 6, 8, 2, 2], ['#aeb6c2', 9, 8, 2, 2], ['#aeb6c2', 12, 8, 1, 2], ['#aeb6c2', 4, 11, 8, 2]],
+  copy: [['#c9b27a', 2, 1, 9, 11], ['#f4f1e8', 5, 4, 9, 11], ['#aeb6c2', 7, 7, 5, 1], ['#aeb6c2', 7, 9, 5, 1], ['#aeb6c2', 7, 11, 3, 1]],
+  talk: [['#f4f1e8', 1, 2, 14, 9], ['#f4f1e8', 4, 11, 3, 3], ['#1b1e46', 4, 6, 2, 2], ['#1b1e46', 7, 6, 2, 2], ['#1b1e46', 10, 6, 2, 2]],
+  words: [['#1b1e46', 1, 4, 14, 9], ['#f4f1e8', 1, 3, 14, 1], ['#f4f1e8', 1, 13, 14, 1], ['#f4f1e8', 3, 6, 4, 1], ['#f6c445', 8, 6, 5, 1], ['#f4f1e8', 3, 9, 7, 1]],
+  spring: [['#e8364b', 2, 6, 12, 3], ['#ff8a9a', 2, 6, 12, 1], ['#aeb6c2', 4, 9, 2, 6], ['#aeb6c2', 10, 9, 2, 6], ['#dfe5ee', 6, 11, 4, 2], ['#7be3a3', 7, 1, 2, 4], ['#7be3a3', 5, 2, 6, 1]],
+  candle: [['#f39ac0', 6, 7, 4, 8], ['#f4f1e8', 6, 9, 4, 2], ['#f4f1e8', 6, 13, 4, 2], ['#f6c445', 7, 2, 2, 4], ['#ff8a3d', 7, 4, 2, 2], ['#fff3b0', 7, 3, 1, 2]],
+  out: [['#8f88a8', 6, 7, 4, 8], ['#d5d0e2', 6, 9, 4, 2], ['#d5d0e2', 6, 13, 4, 2], ['#5a5478', 7, 5, 2, 2]],
+  'tough-easy': [['#a8703c', 2, 1, 4, 4], ['#a8703c', 10, 1, 4, 4], ['#a8703c', 2, 3, 12, 10], ['#a8703c', 4, 13, 8, 1], ['#f0c890', 3, 2, 2, 2], ['#f0c890', 11, 2, 2, 2], ['#f0c890', 5, 8, 6, 5], ['#1b1220', 4, 6, 2, 2], ['#1b1220', 10, 6, 2, 2], ['#1b1220', 7, 8, 2, 2], ['#1b1220', 6, 11, 4, 1]],
+  'tough-medium': [['#f39ac0', 2, 8, 12, 3], ['#f4f1e8', 2, 7, 12, 2], ['#c98a5a', 1, 11, 14, 4], ['#f4f1e8', 1, 10, 14, 1], ['#6fc8ff', 7, 3, 2, 4], ['#ff8a3d', 7, 1, 2, 2], ['#c2323e', 4, 12, 1, 1], ['#c2323e', 8, 13, 1, 1], ['#c2323e', 11, 12, 1, 1]],
+  'tough-hard': [['#3f9a3a', 11, 0, 2, 3], ['#3f9a3a', 9, 2, 5, 2], ['#e8364b', 9, 4, 5, 4], ['#e8364b', 8, 7, 5, 3], ['#e8364b', 5, 9, 6, 3], ['#e8364b', 2, 11, 6, 2], ['#ff8a9a', 10, 4, 1, 3], ['#ff8a9a', 8, 8, 1, 1], ['#a8222f', 8, 11, 2, 1], ['#a8222f', 1, 12, 3, 1]],
+  belt: [['#9b5de5', 1, 5, 14, 3], ['#c49cf5', 1, 5, 14, 1], ['#7a3fd0', 6, 4, 4, 5], ['#9b5de5', 4, 9, 3, 5], ['#9b5de5', 9, 9, 3, 5]],
+  hat: [['#f6c445', 4, 4, 8, 5], ['#fff3b0', 5, 4, 5, 1], ['#f6c445', 2, 9, 12, 2], ['#b9861c', 2, 11, 12, 1], ['#b9861c', 7, 3, 2, 6]],
+  crown: [['#f6c445', 2, 8, 12, 5], ['#f6c445', 2, 4, 2, 4], ['#f6c445', 7, 3, 2, 5], ['#f6c445', 12, 4, 2, 4], ['#e8364b', 7, 9, 2, 2], ['#6fc8ff', 4, 9, 1, 2], ['#6fc8ff', 11, 9, 1, 2]],
+  menu: [['#f4f1e8', 2, 3, 12, 2], ['#f4f1e8', 2, 7, 12, 2], ['#f4f1e8', 2, 11, 12, 2]]
+};
+const UI_URL = {};
+function uiPic(name) {
+  if (UI_URL[name]) return UI_URL[name];
+  const c = document.createElement('canvas'); c.width = c.height = 18;
+  const g = c.getContext('2d'), A = UI_ART[name] || UI_ART.star;
+  g.fillStyle = '#1b1220';
+  for (const [, x, y, w, h] of A) { g.fillRect(x, y + 1, w + 2, h); g.fillRect(x + 1, y, w, h + 2); }
+  for (const [col, x, y, w, h] of A) { g.fillStyle = col; g.fillRect(x + 1, y + 1, w, h); }
+  return (UI_URL[name] = c.toDataURL());
+}
+const uiImg = (name) => '<img class="uipic" alt="" width="36" height="36" src="' + uiPic(name) + '">';
+function uiIco(q, url) { const e = typeof q === 'string' ? $(q) : q; if (e) { e.style.setProperty('--ico', 'url(' + url + ')'); e.classList.add('pi'); } }
+/* the pictures that never change */
+Object.entries({ jumpBtnP: 'jump', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'home', restartBtn: 'again', s2QuitBtn: 'flag', resetKartBtn: 'again',
+  mapBtnP: 'map', shopBtn: 'bag', xmasMenuBtn: 'tree', smashBtn: 'glove', kartBtn: 'kart', buildBtn: 'brick', classicBtn: 'stick', autoRunBtn: 'shoe', tiltBtnP: 'kart', snd: 'sound', voicesBtn: 'talk', subsBtn: 'words',
+  fxBtn: 'spark', buzzBtn: 'buzz', moveSaveBtn: 'box', moveCopy: 'copy', moveEnter: 'pen', installBtnP: 'phone', kofiBtn: 'heart' }).forEach(([id, pic]) => uiIco('#' + id, uiPic(pic)));
+document.documentElement.style.setProperty('--lit', 'url(' + uiPic('candle') + ')'); document.documentElement.style.setProperty('--unlit', 'url(' + uiPic('out') + ')');
+/* the pictures and small lines that follow the save: his outfit, the pet beside him, the world he is in, his candles */
+function uiDress(g) {
+  document.documentElement.classList.toggle('xseason', xmasSeason());
+  const eq = [progress.pets.equippedCat, progress.pets.equippedDog].filter((id) => id && PET_SPRITES[id]);
+  uiIco('#resumeBtn', (UI_URL['k' + progress.outfit] = UI_URL['k' + progress.outfit] || kinanSprites(progress.outfit).kStand.toDataURL()));
+  uiIco('#petsBtnP', (UI_URL['p' + eq[0]] = UI_URL['p' + eq[0]] || PET_SPRITES[eq[0] || 'cat1'].toDataURL()));
+  const wm = progress.wmap, cm = progress.wallet || 0;
+  $('#resumeBtn').dataset.sub = g ? 'Keep playing' : menuFrom === 'map' ? 'Back to the map' : 'Close the menu';
+  $('#mapBtnP').dataset.sub = g && !(L && L.authored) ? '' : 'World ' + (wm ? wm.w : 1);
+  $('#petsBtnP').dataset.sub = eq.length ? eq.map((id) => petName(id)).join(' + ') : 'Pick a cat and a dog';
+  $('#shopBtn').dataset.sub = cm + (cm === 1 ? ' candle' : ' candles') + ' to spend';
+  const n = $$('#menuMore .mitem').filter((b) => !b.hidden).length;
+  $('#menuMore').style.setProperty('--n', n <= 4 ? Math.max(1, n) : n <= 6 ? 3 : 4);   /* how many in a row (the last row fills up) */
+}
+/* who stands on the board: a few of the family, still, on whichever page is open */
+const MENU_CAST = { main: ['dad', 'chenoa', 'cat', 'kinan', 'dog', 'mom', 'shad'], settings: ['shad', 'kinan', 'annie'], move: ['kinan', 'dog', 'shad'], jump: ['cat', 'kinan', 'dog'], party: ['mom', 'dad', 'kinan', 'chenoa', 'shad'], quit: ['shad', 'kinan'] };
+function uiCast(cv, who, k) {   /* k: screen pixels to one of the game's */
+  const eq = progress.pets || {}, pet = { cat: PET_SPRITES[eq.equippedCat] ? eq.equippedCat : 'cat1', dog: PET_SPRITES[eq.equippedDog] ? eq.equippedDog : 'dog1' }, xmas = xmasSeason();
+  const gap = 21, w = who.length * gap + 12, h = 44, d = Math.max(1, Math.round(k * Math.min(3, window.devicePixelRatio || 1)));
+  cv.width = w * d; cv.height = h * d; cv.style.width = w * k + 'px'; cv.style.height = h * k + 'px';
+  const g = cv.getContext('2d'), keep = ctx, f0 = frame, c0 = camX; g.setTransform(d, 0, 0, d, 0, 0); g.imageSmoothingEnabled = false;
+  ctx = g; frame = 0; camX = 0;
+  try {
+    who.forEach((q, i) => {
+      const x = Math.round(12 + (i + 0.5) * gap - 6), y = h - 1;
+      if (q === 'kinan') { const im = kinanSprites(progress.outfit).kStand; g.drawImage(im, Math.round(x - im.width / 2), y - im.height); if (xmas) xToque(x, y - im.height + 1, 0.8, -1); return; }
+      xcastDraw({ who: pet[q] || q, o: { hat: xmas ? undefined : false }, face: i < who.length / 2 ? 1 : -1, seed: 0, hop: 0 }, x, y);
+    });
+  } finally { ctx = keep; frame = f0; camX = c0; }
+}
+function menuArt(page) { const cv = $('#menuArt'); if (cv && window.innerHeight >= 660) uiCast(cv, MENU_CAST[page] || MENU_CAST.main, window.innerWidth < 640 || window.innerHeight < 780 ? 2 : 3); }
+window.addEventListener('resize', () => { if (!menuEl.hidden) menuArt(menuPage); });
+/* the little pictures on Jump to a level: a piece of each world's own map (made by tools/menu-pics, from map/engine.js): Worlds 1-15, then Christmas 1-4 */
+const WORLD_PICS = 'data:image/webp;base64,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';
+const WORLD_IMG = new Image(); WORLD_IMG.src = WORLD_PICS;
+function worldPic(n, xmas) { const k = xmas ? 14 + n : n - 1; return k < 0 || k > 18 ? '' : '<canvas class="jpic" width="160" height="72" data-k="' + k + '"></canvas>'; }
+function worldPaint(box) {   /* (drawn, not a CSS background: Safari shows a background picture a moment late, every time) */
+  const go = () => { if (WORLD_IMG.naturalWidth) $$('.jpic', box).forEach((c) => { const k = Number(c.dataset.k); c.getContext('2d').drawImage(WORLD_IMG, (k % 5) * 160, Math.floor(k / 5) * 72, 160, 72, 0, 0, 160, 72); }); };
+  if (WORLD_IMG.complete) go(); else WORLD_IMG.addEventListener('load', go, { once: true });
+}
+/* Safari reads even a picture inside the page a moment late: have them all ready before ☰ Menu opens the first time */
+const UI_READY = [];
+setTimeout(() => {
+  const st = getComputedStyle(document.documentElement);
+  const inPage = ['--board', '--bunt', '--px', '--pxl'].map((k) => (/^url\((["']?)([\s\S]*)\1\)$/.exec(st.getPropertyValue(k).trim()) || [])[2]);
+  for (const u of [...inPage, ...Object.keys(UI_ART).map(uiPic), ...Object.values(UI_URL)]) if (u) { const im = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {}); UI_READY.push(im); }
+}, 300);
+/* Settings on a phone: one group at a time */
+function setTab(k) {
+  $$('.settab').forEach((b) => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  $$('.setgrp').forEach((b) => b.classList.toggle('on', b.dataset.grp === k));
+}
+$('#setTabs').addEventListener('click', (e) => { const b = e.target.closest('.settab'); if (b) { SFX.click(); setTab(b.dataset.tab); } });
+[['game', 'cake'], ['sound', 'sound'], ['picture', 'tv'], ['save', 'disk']].forEach(([k, pic]) => { uiIco('.settab[data-tab="' + k + '"]', uiPic(pic)); uiIco('.setgrp[data-grp="' + k + '"] .setsign', uiPic(pic)); });
+setTab('game');
+/* ARROWS AND A GAMEPAD move between the buttons of the menu, the title and the other menu screens: to the nearest one that way */
+function uiRoot() { return !$('#sheet').hidden ? $('#sheet') : !menuEl.hidden ? menuEl : el.stage.hidden && !owOn && !Cut.on && !el.screen.hidden ? el.screen : null; }
+function uiNav(dx, dy) {
+  const root = uiRoot(); if (!root) return false;
+  const all = $$('button,input,a[href],textarea', root).filter((b) => { if (b.disabled) return false; const r = b.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const v = b.closest('.scrv'); if (!v) return true; const q = v.getBoundingClientRect(), P = v._pager, end = P && P.k + 1 < P.starts.length ? q.top + P.starts[P.k + 1] - v.scrollTop : q.bottom; return r.top >= q.top - 4 && r.top < Math.min(q.bottom, end) - 4; });
+  const at = root.contains(document.activeElement) && all.indexOf(document.activeElement) >= 0 ? document.activeElement : null;
+  let to = null;
+  if (!at) to = all.find((b) => b.classList.contains('go')) || all.find((b) => b.classList.contains('here')) || all[0];
+  else {
+    const a = at.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let best = 1e9;
+    for (const b of all) {
+      if (b === at) continue; const r = b.getBoundingClientRect();
+      const far = dx ? (dx > 0 ? r.left - a.right : a.left - r.right) : (dy > 0 ? r.top - a.bottom : a.top - r.bottom); if (far < -8) continue;
+      const side = dx ? Math.max(0, r.top - ay, ay - r.bottom) + Math.abs(r.top + r.height / 2 - ay) * 0.05 : Math.max(0, r.left - ax, ax - r.right) + Math.abs(r.left + r.width / 2 - ax) * 0.05;
+      const m = Math.max(0, far) + side * 3; if (m < best) { best = m; to = b; }
+    }
+  }
+  if (!to) { const v = root.querySelector('.scrv'), P = v && v._pager; if (dy && P && P.starts.length > 1) { const k = P.k; pagerGo(P, k + dy); return P.k !== k; } return false; }
+  to.focus({ preventScroll: true }); return true;
+}
+function uiArrow(e) {
+  const dx = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, dy = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+  if ((!dx && !dy) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target, tag = (t && t.tagName) || ''; if (tag === 'TEXTAREA' || (tag === 'INPUT' && (t.type === 'text' || (t.type === 'range' && dx)))) return;
+  if (dx && t.closest && t.closest('.toughrow')) return;   /* its own ◀ ▶ (toughPaint) */
+  if (uiNav(dx, dy)) e.preventDefault();
+}
+window.addEventListener('keydown', uiArrow);   /* (with ☰ Menu open the menu's own key handler calls it: the keys go no further) */
+/* the same with a gamepad, while a menu is up: the stick or the cross moves, A taps, B goes back, Start closes (in a level its own
+   pollGamepad sees Start first, and pauses) */
+let uiPad = {}, uiPadOn = false, uiPadFree = 0;
+function uiPadPoll() {
+  let gp = null; try { gp = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean)[0]; } catch (e) { /* none */ }
+  if (!gp) { uiPadOn = false; return; }
+  requestAnimationFrame(uiPadPoll);
+  const btn = (n) => !!(gp.buttons[n] && gp.buttons[n].pressed), ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+  const st = { l: ax < -0.5 || btn(14), r: ax > 0.5 || btn(15), u: ay < -0.5 || btn(12), d: ay > 0.5 || btn(13), a: btn(0), b: btn(1), s: btn(9) }, was = uiPad; uiPad = st;
+  const hit = (k) => st[k] && !was[k], map = owOn && menuEl.hidden && !Cut.on && $('#sheet').hidden;
+  if (map) { if (hit('l')) window.KINAN.go(-1); else if (hit('r')) window.KINAN.go(1); else if (hit('a')) window.KINAN.play(); else if (hit('s') || hit('b')) menuButton(); return; }
+  if (!uiRoot()) { uiPadFree = performance.now(); return; }
+  padPrev = Object.assign({}, padPrev, { start: st.s, jump: st.a, fire: st.b, adv: st.a || st.b || st.s });   /* the press that leaves the menu is not a press in the level too */
+  if (hit('l')) uiNav(-1, 0); else if (hit('r')) uiNav(1, 0); else if (hit('u')) uiNav(0, -1); else if (hit('d')) uiNav(0, 1);
+  else if (hit('a')) { const f = document.activeElement; if (f && uiRoot().contains(f) && f.click) f.click(); else uiNav(0, 1); }
+  else if (hit('b')) { const root = uiRoot(), b = $$('.mback,#sheetX', root).filter((q) => q.getBoundingClientRect().width > 1)[0]; if (b) b.click(); else if (root === menuEl) menuClose(); }
+  else if (hit('s')) { if (!inGame()) menuButton(); else if (performance.now() - uiPadFree > 250) menuClose(); }   /* (not the same press that has just paused the level) */
+}
+window.addEventListener('gamepadconnected', () => { if (!uiPadOn) { uiPadOn = true; requestAnimationFrame(uiPadPoll); } });
 let menuPage = 'main', menuFrom = 'title';
 const inGame = () => !!(running && !el.stage.hidden && !builder);   /* a level, a race or a fight on screen */
 const menuIsOpen = () => !menuEl.hidden;
@@ -9800,17 +10195,19 @@ function menuGo(page) {
   if (page === 'jump') jumpRefresh();
   if (page === 'settings') settingsRefresh();
   if (page === 'party') partyRefresh();
+  menuEl.dataset.page = page; menuArt(page);
 }
 /* what this menu offers here: Restart while a game runs, Reset kart in a race, the World map entry's words */
 function menuRefresh() {
   const g = inGame();
   $('#restartBtn').hidden = !g || !!((smash && smash.online && smash.online.role === 'client') || (kart && kart.online && kart.online.role === 'client'));   /* a joined online player can't restart for the room */
   $('#resetKartBtn').hidden = !(g && kart);
-  if (!g) $('#mapBtnP').textContent = '🗺️ World map';
+  const mb = $('#mapBtnP'); mb.textContent = g ? mb.textContent.replace(/^[^A-Za-z]+/, '') : 'World map';   /* (its picture is on the button: uiDress) */
   $('#jumpBtnP').hidden = !jumpAllowed();
   $('#s2QuitBtn').hidden = !s2CanQuit();   /* only in a Season 2 test level, while it is being played */   /* a level from the map, the map, the title: yes; a race, a fight, the builder, a cutscene: no */
   const br = beltRank();   /* taekwondo: the belt he has earned (block "BELTS") */
   $('#menuBelt').innerHTML = beltIconSvg(br) + '<span>' + escAttr(beltLabel(br)) + '</span>';
+  uiDress(g);
 }
 /* the Settings page shows the saved values, the switches this device has, and Ko-fi only outside play */
 function settingsRefresh() {
@@ -9823,11 +10220,11 @@ function settingsRefresh() {
   applySubsVoices();
   setSoundLabel();
   applyAutoRun();
-  const bz = $('#buzzBtn'); bz.hidden = !canBuzz(); bz.textContent = 'Vibration: ' + (progress.buzz === false ? 'OFF' : 'ON');
+  const bz = $('#buzzBtn'); bz.hidden = !canBuzz(); bz.textContent = 'Vibration: ' + (progress.buzz === false ? 'OFF' : 'ON'); bz.setAttribute('aria-pressed', String(progress.buzz !== false));
   const tb = $('#tiltBtnP');
   tb.hidden = !kart;
   tb.textContent = 'Tilt to steer: ' + (progress.kartTilt ? 'ON' : 'OFF') + (tiltPossible() ? '' : ' (phones)');
-  tb.disabled = !tiltPossible();
+  tb.disabled = !tiltPossible(); tb.setAttribute('aria-pressed', String(!!progress.kartTilt));
   $('#fullBtn').hidden = deskFs() ? false : !(inGame() && document.documentElement.requestFullscreen);   /* a computer: on every screen; phones and tablets: in a level */
   $('#installBtnP').hidden = IS_STANDALONE;
   $('#moveSaveBtn').hidden = inGame();   /* Move my save: on the title, the map and the menus, never mid-level */
@@ -9880,19 +10277,20 @@ function jumpDraw() {
     jumpWorld = 0;
     $('#jumpTitle').textContent = 'Jump to a world';
     box.innerHTML = '<p class="tiny jtip">Pick a world, then a level. You can go to any level you have beaten or opened.</p>' +
-      '<div class="mgrid jgrid">' + list.map((o) => {
+      '<div class="mgrid jgrid jworlds' + (list.length > 8 ? ' many' : '') + '">' + list.map((o) => {
         const beat = o.all.filter((q) => q.s.state === 'beaten').length;
-        return '<button class="mitem' + (o.w.n === here.w ? ' here' : '') + (beat === o.all.length ? ' beat' : '') + '" type="button" data-w="' + o.w.n + '">' +
+        return '<button class="mitem jworld' + (o.w.n === here.w ? ' here' : '') + (beat === o.all.length ? ' beat' : '') + '" type="button" data-w="' + o.w.n + '"><i class="jview" aria-hidden="true">' + worldPic(o.w.n, jumpXmas()) + '</i>' +
           '<b>' + (jumpXmas() ? 'Christmas ' : 'World ') + o.w.n + '</b><span>' + escAttr(jumpWorldName(o.w)) + '</span><small>' + (beat === o.all.length ? '✓ all ' + beat + ' beaten' : beat + ' of ' + o.all.length + ' beaten') + (o.w.n === here.w ? ' · 📍 here' : '') + '</small></button>';
       }).join('') + '</div>';
   } else {
     $('#jumpTitle').textContent = (jumpXmas() ? 'Christmas ' : 'World ') + pick.w.n + ' · ' + jumpWorldName(pick.w);
-    box.innerHTML = '<div class="mgrid jgrid">' + pick.stops.map((o) => {
+    box.innerHTML = '<i class="jview jbanner" aria-hidden="true">' + worldPic(pick.w.n, jumpXmas()) + '</i><div class="mgrid jgrid jlevels">' + pick.stops.map((o) => {
       const beat = o.s.state === 'beaten', isHere = here.w === pick.w.n && here.at === o.i;
-      return '<button class="mitem ' + (beat ? 'beat' : 'open') + (isHere ? ' here' : '') + '" type="button" data-w="' + pick.w.n + '" data-at="' + o.i + '">' +
+      return '<button class="mitem jlevel k-' + o.k + ' ' + (beat ? 'beat' : 'open') + (isHere ? ' here' : '') + '" type="button" data-w="' + pick.w.n + '" data-at="' + o.i + '">' +
         '<b>' + escAttr(jumpCode(o)) + '</b><span>' + escAttr(jumpName(o)) + '</span><small>' + (beat ? '✓ beaten' : '★ next up') + (isHere ? ' · 📍 here' : '') + '</small></button>';
     }).join('') + '</div>';
   }
+  worldPaint(box);
   if (keyboardSeen) { const f = box.querySelector('.here') || box.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
 }
 /* Kinan goes to World n, stop at: the saved spot moves there and the map opens on it (a level from the map is left first) */
@@ -10169,6 +10567,8 @@ window.addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'TEXTAREA' && k !== 'Escape') { e.stopImmediatePropagation(); return; }   /* Move my save: a typed code's letters (P, M, F...) are the box's own */
   if (k === 'Escape' || k === 'KeyP') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) { SFX.click(); menuClose(); } return; }
   if (e.target && e.target.tagName === 'INPUT') return;   /* a volume slider's own arrows */
+  if (e.target && e.target.closest && e.target.closest('.toughrow') && (k === 'ArrowLeft' || k === 'ArrowRight')) return;   /* How tough?: its own ◀ ▶ */
+  uiArrow(e);
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Enter', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyX', 'KeyZ', 'KeyJ', 'KeyC', 'KeyV', 'KeyE', 'ShiftLeft', 'ShiftRight'].indexOf(k) >= 0) e.stopImmediatePropagation();
 }, true);
 
@@ -19756,6 +20156,8 @@ const PAGE_WRAP = '#lobby,.titlewrap';   /* a wrapper that a screen is drawn ins
 function pinActions(root) {   /* the screen's last row of buttons stays at the bottom of the window, on every page */
   const c = root.querySelector('.scrc'), foot = root.querySelector('.scrfoot');
   if (!c || !foot) return;
+  const head = c.querySelector(':scope > .scrhead');   /* a screen with a sign on top: Back is up there, the same place as in the menu */
+  if (head) { root.insertBefore(head, root.firstChild); return; }   /* (a phone sideways has the page buttons up there too: .pages) */
   const rows = Array.from(c.children).filter((e) => e.classList.contains('btnrow') && e.querySelector('button') && !e.querySelector('input'));
   if (rows.length) foot.appendChild(rows[rows.length - 1]);
 }
@@ -19805,12 +20207,13 @@ function pagerLayout(P) {
       if (s + H >= total - 1) break;
       let next = -1, ni = -1;
       cands.forEach((q, j) => { if (q.t > s + 4 && q.t <= s + H) { next = q.t; ni = j; } });
+      while (ni > 0 && cands[ni - 1].t > next - 2 && !cands[ni - 1].e.classList.contains('eyebrow')) ni--;   /* the first card of that row */
       while (ni > 0 && cands[ni - 1].e.classList.contains('eyebrow') && cands[ni - 1].t > s + 4) { ni--; next = cands[ni].t; }   /* a heading goes with its list */
       if (next < 0) next = s + H;   /* one thing taller than the whole window: shown in parts */
       starts.push(Math.floor(next));
     }
   }
-  P.starts = starts; P.H = H;
+  P.starts = starts; P.H = H; if (P.view.parentNode) P.view.parentNode.classList.toggle('pages', starts.length > 1);
   const room = starts.length > 1 ? starts[starts.length - 1] + H - total : 0;
   if (room > 0) c.style.paddingBottom = room + 'px';   /* the browser stops at "content height minus window": make room for the last page */
   P.k = clamp(P.k, 0, starts.length - 1);
@@ -26112,12 +26515,12 @@ function titleScreen() {
     '<h1 class="title"><span class="t1">' + gameName() + '</span><span class="t2">Birthday Remaster</span></h1>' +
     '</div><div class="titleside">' +
     '<div class="titlego' + (xs ? ' two' : '') + '">' +
-    '<button class="modebtn go btnbeat" id="startBtn" type="button"><span class="mico">🎂</span><span class="mt"><b>PLAY · ' + (mapGo ? 'CONTINUE' : 'START') + '</b><small id="saveNote">' + escAttr(playSub) + '</small></span></button>' +
-    (xs ? '<button class="modebtn xmasbtn" id="xmasBtn" type="button"><span class="mico">🎄</span><span class="mt"><b>CHRISTMAS SPECIAL</b><small>' + (xmasDone() ? xmasDone() + ' of ' + XMAS_LEVELS.length + ' levels solved' : '4 mysteries · ' + XMAS_LEVELS.filter(([id]) => !isXBonus(id)).length + ' new levels + ' + Object.keys(XMAS_BONI).length + ' big climbs') + '</small></span></button>' : '') +
+    '<button class="modebtn go btnbeat" id="startBtn" type="button"><span class="mico">' + uiImg('cake') + '</span><span class="mt"><b>PLAY · ' + (mapGo ? 'CONTINUE' : 'START') + '</b><small id="saveNote">' + escAttr(playSub) + '</small></span></button>' +
+    (xs ? '<button class="modebtn xmasbtn" id="xmasBtn" type="button"><span class="mico">' + uiImg('tree') + '</span><span class="mt"><b>CHRISTMAS SPECIAL</b><small>' + (xmasDone() ? xmasDone() + ' of ' + XMAS_LEVELS.length + ' levels solved' : '4 mysteries · ' + XMAS_LEVELS.filter(([id]) => !isXBonus(id)).length + ' new levels + ' + Object.keys(XMAS_BONI).length + ' big climbs') + '</small></span></button>' : '') +
     '<div class="toughrow" id="toughTitle" role="radiogroup" aria-label="How tough?"></div>' +
     '<div class="titlerow">' +
-    (cont || mapGo || hasGameToStartOver() ? '<button class="btn titlebtn" id="newBtn" type="button">🔄 Start over</button>' : '') +
     '<button class="btn titlebtn" id="titleMenuBtn" type="button" aria-haspopup="dialog" aria-controls="menu">☰ Menu</button>' +
+    (cont || mapGo || hasGameToStartOver() ? '<button class="btn titlebtn quiet" id="newBtn" type="button">Start over</button>' : '') +
     '</div></div>' +
     '<p class="tiny titletip" id="goldTip">' + goldenTipHTML() + '</p>' +
     '</div></div>'
@@ -26173,7 +26576,7 @@ function titleScene(xmas) {
   };
   const tick = (t) => {
     if (tok !== titleTok || !cv.isConnected) return;
-    if (t - last > 32 && !el.screen.hidden) { last = t; paint(t); }
+    if (t - last > (menuEl.hidden ? 32 : 120) && !el.screen.hidden) { last = t; paint(t); }
     if (!still) requestAnimationFrame(tick); else setTimeout(() => tick(performance.now()), 600);
   };
   tick(performance.now());
@@ -26203,12 +26606,14 @@ function hasGameToStartOver() {
 function startOverScreen() {
   Music.play('title');
   showScreen(
-    '<p class="eyebrow">Start over</p>' +
+    '<canvas class="scrart" id="overArt" aria-hidden="true"></canvas>' +
     '<h1 class="title"><span class="t2">Start a brand-new game?</span></h1>' +
     '<p class="lede">The world map goes back to <b>World ' + (GUEST ? 9 : 1) + ', stop 1</b>. Your candles, golden candles, pets, hats, Party Shop things and Kart best times are cleared. Your own <b>Builder levels</b> stay.</p>' +
-    '<div class="btnrow"><button class="btn go" id="startOverNo" type="button">No, keep my game</button>' +
-    '<button class="btn" id="startOverYes" type="button">Yes, start over</button></div>'
+    '<div class="askrow"><button class="btn go" id="startOverNo" type="button">No, keep my game</button>' +
+    '<button class="btn c-red" id="startOverYes" type="button">Yes, start over</button></div>'
   );
+  el.screen.querySelector('.scrc').classList.add('fillscr', 'askscr');
+  uiCast($('#overArt'), ['mom', 'kinan', 'cat', 'dog'], window.innerWidth < 640 || window.innerHeight < 500 ? 2 : 4);
   $('#startOverNo').addEventListener('click', () => { SFX.click(); titleScreen(); });
   $('#startOverYes').addEventListener('click', () => { SFX.click(); startOver(); titleScreen(); toast('🔄 <b>A brand-new game!</b> Press PLAY to start at World ' + (GUEST ? 9 : 1) + '.', 2600); });
 }
@@ -26220,31 +26625,34 @@ function startOver() {
   progress.sound = AudioSys.on;
   progress.unlocked = 1; applyLite(); save();
 }
+/* the top of a menu screen: ◀ Back on the left (the same place as in the menu), the sign in the middle, something of its own on the right */
+function scrHead(id, title, right, back) {
+  return '<div class="scrhead"><button class="btn mback" id="' + id + '" type="button">◀ ' + (back || 'Back') + '</button><h1 class="title"><span class="t2">' + title + '</span></h1><div class="scrright">' + (right || '') + '</div></div>';
+}
 function howToScreen(back) {   /* back: where Back goes (the title by default, or the world map) */
   Music.play('title');
   showScreen(
-    '<p class="eyebrow">How to play</p>' +
-    '<h1 class="title"><span class="t2">The story and the moves</span></h1>' +
-    '<p class="lede">It\'s Kinan\'s <b>11th birthday</b> in <b>Saskatoon</b>. In his bedroom sits a present from big bro <b>Shad</b>, and its card says: "Don\'t open this until I get there!" Kinan peeks, and a scared little glitch named <b>Glitchy</b> bursts out of the box and out of the window. Everything he touches goes wild: walking socks, toy-brick monsters, candles everywhere. Chase him across Canada, world by world, with your family and your pets. First stop, home, where <b>Mom</b> is the boss: she\'s home ALL DAY and she sees EVERYTHING.</p>' +
+    scrHead('backBtn', 'How to play <small>The story and the moves</small>') +
     '<ul class="howto">' +
-    '<li><span class="ico">🏃</span><span><b>Kinan runs by himself</b> (Auto-run). Keyboard: hold <b>SHIFT</b> or <b>X</b> to walk slowly in tight spots. The big gaps (4 and 5 tiles wide) need a running jump. Turn Auto-run off for classic controls: hold SHIFT to run (a gamepad\'s B runs too). On a phone or tablet Kinan always runs. <button class="mtool autorun" id="howAutoRun" type="button">🏃 Auto-run: ON</button></span></li>' +
-    '<li><span class="ico">👟</span><span><b>Jump on enemies</b> to bonk them. Chain bonks without landing for a <b>combo multiplier</b>.</span></li>' +
-    '<li><span class="ico">🦘</span><span><b>Tap jump</b> for a quick hop, <b>hold</b> for a big jump. Land on shelves, gift blocks, and enemies.</span></li>' +
-    '<li><span class="ico">🕯️</span><span>Collect <b>candles</b> and spend them in the <b>Party Shop</b>. Every <b>25 candles</b> = an extra heart. Every numbered level hides <b>3 secrets</b> and one <b>golden candle</b>; some secret blocks are invisible until you bump them, so look for a tiny glint.</span></li>' +
-    '<li><span class="ico">🎁</span><span>Hit <b>gift blocks</b> from below for candles and powers: 🎉 <b>Party Popper</b> (then tap <b>POW</b>), 🍰 <b>Sugar Rush</b>, ❤ extra hearts (up to 5). Bump <b>bricks</b> from below to break them. Trampolines launch you sky-high.</span></li>' +
-    '<li><span class="ico">🥋</span><span>Kinan does <b>taekwondo</b>: tap <b>KICK</b> (X on a keyboard) to kick, even in the air. It breaks wooden <b>boards</b> (candles and secrets hide behind them), knocks small enemies back <b>dizzy</b> (then stomp them) and bats thrown things back. Bosses are never kicked: you calm them down. Every castle earns the next <b>belt</b>, from purple all the way to black.</span></li>' +
-    '<li><span class="ico">🚩</span><span><b>No game over, ever.</b> Lose your last heart and you go back to the last checkpoint flag with full hearts and all your candles. Stuck on one spot? After 5 tries, <b>Glitchy</b> offers to show you the way.</span></li>' +
-    '<li><span class="ico">🐱</span><span><b>4 cats and 2 dogs</b> hide in glowing crates in Worlds 1 to 5. Walk into a crate to rescue the pet. Open <b>Pets</b> to take one cat and one dog along (or go solo): their powers work all by themselves.</span></li>' +
-    '<li><span class="ico">👑</span><span>Every world ends in a <b>castle boss</b>, with a fort mini-boss on the way. Bosses start out silly and get <b>smarter</b> every time you bounce on them. A red <b>!</b> always warns you before an attack; stomp (or give a gentle pat) when the gold <b>▼</b> arrow shows.</span></li>' +
-    '<li><span class="ico">🗺️</span><span>Walk the <b>world map</b> with ◀ ▶ and press <b>PLAY</b> on a stop. The game saves itself after every level.</span></li>' +
-    '<li><span class="ico">☰</span><span>The <b>MENU</b> button in the top corner pauses a level and has everything else: the map, Pets, the Shop, Settings (sound, Auto-run, install the app), this page, the intro again, more games and the title screen.</span></li>' +
-    '<li><span class="ico">⛑️</span><span><b>Shad</b> drops in at checkpoints and boss fights: his slam clears the screen and gives you a <b>hard hat</b> that blocks one hit.</span></li>' +
-    '<li><span class="ico">🥊</span><span><b>Family Brawl:</b> pick a family member and knock everyone else off the stage (here hearts are <b>lives</b> — a KO off the stage costs one). <b>👊</b> (Z) attacks: tap for quick hits, hold for a big one. <b>✨</b> (X) is a special move (hold ▲ or ▼ for two more), and a full meter makes it a SUPER. <b>🛡</b> (C) blocks. Grab the <b>birthday items</b> that float down (🍰 🎉 ❤ ⛑️ 🎈 ⭐ 🍭). Beat story stages to unlock more arenas, sinking stages too.</span></li>' +
-    '<li><span class="ico">🧱</span><span><b>Builder:</b> make your own levels with ground, bricks, gift blocks, shelves, trampolines, candles and enemies (or start from a copy of a story stage), put down a start and a 🚩, and play them. Make them long and up to 3 screens tall. Up to 50 levels are kept on this device.</span></li>' +
-    '<li><span class="ico">🏎️</span><span><b>Family Kart:</b> race the family in their real rides. Steer with ◀ ▶; hold <b>HOP</b> while turning to drift, let go after the sparks for a boost; <b>ITEM</b> uses what a gift box gave you. Beat story stages to unlock more tracks.</span></li>' +
+    '<li>' + uiImg('shoe') + '<span><b>Kinan runs by himself</b> (Auto-run). Keyboard: hold <b>SHIFT</b> or <b>X</b> to walk slowly in tight spots. The big gaps (4 and 5 tiles wide) need a running jump. Turn Auto-run off for classic controls: hold SHIFT to run (a gamepad\'s B runs too). On a phone or tablet Kinan always runs. <button class="mitem mtoggle autorun" id="howAutoRun" type="button">Auto-run: ON</button></span></li>' +
+    '<li>' + uiImg('star') + '<span><b>Jump on enemies</b> to bonk them. Chain bonks without landing for a <b>combo multiplier</b>.</span></li>' +
+    '<li>' + uiImg('spring') + '<span><b>Tap jump</b> for a quick hop, <b>hold</b> for a big jump. Land on shelves, gift blocks, and enemies.</span></li>' +
+    '<li>' + uiImg('candle') + '<span>Collect <b>candles</b> and spend them in the <b>Party Shop</b>. Every <b>25 candles</b> = an extra heart. Every numbered level hides <b>3 secrets</b> and one <b>golden candle</b>; some secret blocks are invisible until you bump them, so look for a tiny glint.</span></li>' +
+    '<li>' + uiImg('gift') + '<span>Hit <b>gift blocks</b> from below for candles and powers: 🎉 <b>Party Popper</b> (then tap <b>POW</b>), 🍰 <b>Sugar Rush</b>, ❤ extra hearts (up to 5). Bump <b>bricks</b> from below to break them. Trampolines launch you sky-high.</span></li>' +
+    '<li>' + uiImg('belt') + '<span>Kinan does <b>taekwondo</b>: tap <b>KICK</b> (X on a keyboard) to kick, even in the air. It breaks wooden <b>boards</b> (candles and secrets hide behind them), knocks small enemies back <b>dizzy</b> (then stomp them) and bats thrown things back. Bosses are never kicked: you calm them down. Every castle earns the next <b>belt</b>, from purple all the way to black.</span></li>' +
+    '<li>' + uiImg('flag') + '<span><b>No game over, ever.</b> Lose your last heart and you go back to the last checkpoint flag with full hearts and all your candles. Stuck on one spot? After 5 tries, <b>Glitchy</b> offers to show you the way.</span></li>' +
+    '<li>' + '<img class="uipic" alt="" width="36" src="' + PET_SPRITES.cat1.toDataURL() + '">' + '<span><b>4 cats and 2 dogs</b> hide in glowing crates in Worlds 1 to 5. Walk into a crate to rescue the pet. Open <b>Pets</b> to take one cat and one dog along (or go solo): their powers work all by themselves.</span></li>' +
+    '<li>' + uiImg('crown') + '<span>Every world ends in a <b>castle boss</b>, with a fort mini-boss on the way. Bosses start out silly and get <b>smarter</b> every time you bounce on them. A red <b>!</b> always warns you before an attack; stomp (or give a gentle pat) when the gold <b>▼</b> arrow shows.</span></li>' +
+    '<li>' + uiImg('map') + '<span>Walk the <b>world map</b> with ◀ ▶ and press <b>PLAY</b> on a stop. The game saves itself after every level.</span></li>' +
+    '<li>' + uiImg('menu') + '<span>The <b>MENU</b> button in the top corner pauses a level and has everything else: the map, Pets, the Shop, Settings (sound, Auto-run, install the app), this page, the intro again, more games and the title screen.</span></li>' +
+    '<li>' + uiImg('hat') + '<span><b>Shad</b> drops in at checkpoints and boss fights: his slam clears the screen and gives you a <b>hard hat</b> that blocks one hit.</span></li>' +
+    '<li>' + uiImg('glove') + '<span><b>Family Brawl:</b> pick a family member and knock everyone else off the stage (here hearts are <b>lives</b> — a KO off the stage costs one). <b>👊</b> (Z) attacks: tap for quick hits, hold for a big one. <b>✨</b> (X) is a special move (hold ▲ or ▼ for two more), and a full meter makes it a SUPER. <b>🛡</b> (C) blocks. Grab the <b>birthday items</b> that float down (🍰 🎉 ❤ ⛑️ 🎈 ⭐ 🍭). Beat story stages to unlock more arenas, sinking stages too.</span></li>' +
+    '<li>' + uiImg('brick') + '<span><b>Builder:</b> make your own levels with ground, bricks, gift blocks, shelves, trampolines, candles and enemies (or start from a copy of a story stage), put down a start and a 🚩, and play them. Make them long and up to 3 screens tall. Up to 50 levels are kept on this device.</span></li>' +
+    '<li>' + uiImg('kart') + '<span><b>Family Kart:</b> race the family in their real rides. Steer with ◀ ▶; hold <b>HOP</b> while turning to drift, let go after the sparks for a boost; <b>ITEM</b> uses what a gift box gave you. Beat story stages to unlock more tracks.</span></li>' +
     '</ul>' +
     '<p class="tiny">Phone or tablet: turn it sideways; the picture fills the screen and big see-through buttons sit in the bottom corners. Keyboard: ← → move (Kinan runs by himself; hold SHIFT or X to walk) · SPACE jump · X kick (pow with a Party Popper) · Esc or P opens the menu. Gamepad works too (B runs).</p>' +
-    '<div class="divider"></div>' +
+    '<p class="eyebrow">The story</p>' +
+    '<p class="lede">It\'s Kinan\'s <b>11th birthday</b> in <b>Saskatoon</b>. In his bedroom sits a present from big bro <b>Shad</b>, and its card says: "Don\'t open this until I get there!" Kinan peeks, and a scared little glitch named <b>Glitchy</b> bursts out of the box and out of the window. Everything he touches goes wild: walking socks, toy-brick monsters, candles everywhere. Chase him across Canada, world by world, with your family and your pets. First stop, home, where <b>Mom</b> is the boss: she\'s home ALL DAY and she sees EVERYTHING.</p>' +
     '<p class="eyebrow">Who\'s who · the family</p>' +
     '<ul class="credits">' +
     '<li><b>Kinan</b> · the birthday boy, LV 11. Builder, puzzle-solver, very good at jumping on things.</li>' +
@@ -26269,8 +26677,7 @@ function howToScreen(back) {   /* back: where Back goes (the title by default, o
     '<li><b>Sheep & ghosts</b> · bedtime stories that got out of the book.</li>' +
     '<li><b>Sparklers & cupcakes</b> · party supplies. Excited. VERY excited.</li>' +
     '<li><b>The Nosy Neighbour, the Big Kid, the Mega-Mech</b> · not family. All three end up at the party anyway.</li>' +
-    '</ul>' +
-    '<div class="btnrow"><button class="btn go" id="backBtn" type="button">Back</button></div>'
+    '</ul>'
   );
   $('#backBtn').addEventListener('click', () => { SFX.click(); (back || titleScreen)(); });
   const ar = $('#howAutoRun'); if (ar) { ar.addEventListener('click', toggleAutoRun); applyAutoRun(); }   /* V2 */
@@ -26351,16 +26758,14 @@ function backpackScreen(from) {
     return '<button type="button" class="shopcard' + (on ? ' on' : '') + (own ? ' own' : '') + '" data-item="' + it.id + '">' + shopPreview(it) + '<b>' + it.name + '</b><small>' + label + '</small></button>';
   };
   const cats = [['outfit', "Kinan's outfits"], ['hat', 'Hats'], ['trail', 'Sparkle trails (when he runs and jumps)'], ['costume', 'Family Brawl costumes']];
-  showScreen(
-    '<p class="eyebrow">Your backpack · friends, hats and party stuff (pets have their own 🐾 Pets screen)</p>' +
-    '<h1 class="title"><span class="t2">Backpack · Party Shop</span></h1>' +
-    '<p class="eyebrow">Friend Assist · choose at most one</p><div class="btnrow">' + friendLoadoutHTML() + '</div>' +
-    '<p class="eyebrow">Hat locker · stars unlock hats · you have ' + stars + ' ★</p><div class="hatrow">' + hats + '</div>' +
-    '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b> candles to spend</p>' +
+  const cards = (c) => '<p class="eyebrow">' + c[1] + '</p><div class="shopgrid">' + SHOP.filter((it) => it.cat === c[0]).map(card).join('') + '</div>';
+  showScreen(   /* the things to buy come first; what he has already (the hat locker, a friend to bring) after them */
+    scrHead('petsBack', 'Party Shop <small>· Backpack</small>', '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>') +
     earnHintHTML() +
     '<p class="tiny" id="shopMsg">' + shopMsg + '</p>' +
-    cats.map((c) => '<p class="eyebrow">' + c[1] + '</p><div class="shopgrid">' + SHOP.filter((it) => it.cat === c[0]).map(card).join('') + '</div>').join('') +
-    '<div class="btnrow"><button class="btn go" id="petsBack" type="button">Done</button></div>'
+    cats.map(cards).join('') +
+    '<p class="eyebrow">Hat locker · stars unlock hats · you have ' + stars + ' ★</p><div class="hatrow">' + hats + '</div>' +
+    '<p class="eyebrow">Friend Assist · choose at most one</p><div class="btnrow friendrow">' + friendLoadoutHTML() + '</div>'
   );
   shopMsg = '';
   bindPetLoadout(el.screen, () => backpackScreen(from));
@@ -26386,11 +26791,11 @@ function petCardsHTML() {
 function petsScreen(back) {
   Music.play('title');
   showScreen(
-    '<h1 class="title"><span class="t2">Pets</span></h1>' +
-    '<p class="lede">Take one cat and one dog. Their powers work all by themselves.</p>' +
-    '<div class="petgrid">' + petCardsHTML() + '</div>' +
-    '<div class="btnrow"><button class="btn go" id="petsBack" type="button">Done</button></div>'
+    scrHead('petsBack', 'Pets') +
+    '<p class="lede mid">Take one cat and one dog. Their powers work all by themselves.</p>' +
+    '<div class="petgrid">' + petCardsHTML() + '</div>'
   );
+  el.screen.querySelector('.scrc').classList.add('fillscr');
   $$('.petcard[data-equip]', el.screen).forEach((b) => b.addEventListener('click', () => {
     if (b.disabled) return;
     equipPet(b.dataset.equip); SFX.save();
@@ -27248,7 +27653,7 @@ function openInstall() {
 function applyLite() {
   document.body.classList.toggle('lite', !!progress.lite);
   const b = $('#fxBtn');
-  if (b) b.textContent = 'Effects: ' + (progress.lite ? 'LITE' : 'FULL');
+  if (b) { b.textContent = 'Effects: ' + (progress.lite ? 'LITE' : 'FULL'); b.setAttribute('aria-pressed', String(!progress.lite)); }
 }
 function initPWA() {
   if (location.protocol.indexOf('http') !== 0) return;
@@ -27282,8 +27687,8 @@ const KEYS_AUTO = '← → move (Kinan runs by himself · hold SHIFT or X to wal
 const KEYS_HOLD = '← → move · hold SHIFT to run (big gaps need it) · SPACE jump (hold = higher) · X kick (pow with a Party Popper) · Esc menu · M mute';
 function applyAutoRun() {
   const on = progress.autoRun !== false;
-  const b = $('#autoRunBtn'); if (b) b.textContent = 'Auto-run: ' + (on ? 'ON' : 'OFF');
-  const h = $('#howAutoRun'); if (h) h.textContent = '🏃 Auto-run: ' + (on ? 'ON' : 'OFF');
+  const b = $('#autoRunBtn'); if (b) { b.textContent = 'Auto-run: ' + (on ? 'ON' : 'OFF'); b.setAttribute('aria-pressed', String(on)); }
+  const h = $('#howAutoRun'); if (h) { h.textContent = 'Auto-run: ' + (on ? 'ON' : 'OFF'); h.setAttribute('aria-pressed', String(on)); }
   if (el.keys) el.keys.textContent = on ? KEYS_AUTO : KEYS_HOLD;
 }
 function toggleAutoRun() {
@@ -27296,7 +27701,7 @@ $('#autoRunBtn').addEventListener('click', toggleAutoRun);
 function toughPaint() {
   for (const box of document.querySelectorAll('.toughrow')) {
     if (!box.firstChild) {
-      box.innerHTML = '<span class="toughq">How tough?</span>' + TOUGH_IDS.map((k) => '<button type="button" class="toughb t-' + k + '" role="radio" data-tough="' + k + '" title="' + escAttr(TOUGH[k].say) + '"><i aria-hidden="true">' + TOUGH[k].icon + '</i>' + TOUGH[k].name + '</button>').join('') + '<small class="toughsay" aria-live="polite"></small>';
+      box.innerHTML = '<span class="toughq">How tough?</span>' + TOUGH_IDS.map((k) => '<button type="button" class="toughb t-' + k + '" role="radio" data-tough="' + k + '" title="' + escAttr(TOUGH[k].say) + '"><i aria-hidden="true">' + uiImg('tough-' + k) + '</i>' + TOUGH[k].name + '</button>').join('') + '<small class="toughsay" aria-live="polite"></small>';
       box.addEventListener('click', (e) => { const b = e.target.closest('[data-tough]'); if (b) { AudioSys.init(); SFX.click(); setTough(b.dataset.tough); } });
       box.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); e.stopPropagation(); setTough(TOUGH_IDS[clamp(TOUGH_IDS.indexOf(progress.tough) + d, 0, 2)]); const b = box.querySelector('[aria-checked="true"]'); if (b) b.focus(); });
     }
@@ -27315,9 +27720,9 @@ function setTough(k) {
 }
 $('#buzzBtn').addEventListener('click', () => {
   progress.buzz = progress.buzz === false; save(); SFX.click();
-  $('#buzzBtn').textContent = 'Vibration: ' + (progress.buzz === false ? 'OFF' : 'ON'); buzz(40);
+  $('#buzzBtn').textContent = 'Vibration: ' + (progress.buzz === false ? 'OFF' : 'ON'); $('#buzzBtn').setAttribute('aria-pressed', String(progress.buzz !== false)); buzz(40);
 });
-$('#tiltBtnP').addEventListener('click', () => { SFX.click(); setKartTilt(!progress.kartTilt, $('#tiltBtnP')); });
+$('#tiltBtnP').addEventListener('click', () => { SFX.click(); setKartTilt(!progress.kartTilt, $('#tiltBtnP')); $('#tiltBtnP').setAttribute('aria-pressed', String(!!progress.kartTilt)); });
 $('#sheetX').addEventListener('click', closeSheet);
 $('#sheetOk').addEventListener('click', closeSheet);
 $('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
