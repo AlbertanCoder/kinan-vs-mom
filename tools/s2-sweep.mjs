@@ -284,7 +284,8 @@ function pageInstall() {
         if (F) { const G = F.ring, foe = F.things.find((q) => !q.hit && q.y > 10 && q.y < 150 && Math.abs(q.x - F.x) < 44), go = foe ? F.x + (F.x < foe.x ? -60 : 60) : G ? G.x : F.x; still = Math.abs(go + 0 - F.x - F.vx * 9) < 6; tx = cx + (go > F.x + F.vx * 9 ? 60 : -60); }
         else if (f.st === 'count') {
           const hot = (k) => f.burn[k] > 0 || f.shots.some((q) => q.k === k), k = f.num.indexOf(f.next), safe = [0, 1, 2, 3, 4].filter((q) => !hot(q)).sort((p, q) => Math.abs(mid(p) - cx) - Math.abs(mid(q) - cx));
-          const to = k >= 0 && !hot(k) ? k : safe[0]; tx = Math.max(B.x0 + 14, mid(to == null ? at : to)); if (Math.abs(tx - cx) < 14) { if (to === k && P.onGround && Math.abs(P.vx) < 1) { wantJump = true; holdN = 8; } else still = true; }   /* (he stops on it first: a hop at full speed sails past the number) */
+          const to = k >= 0 && !(f.burn[k] > 0 || f.shots.some((q) => q.k === k && q.n - q.t < (at === k ? 26 : 999))) ? k : safe[0];   /* already on it with a spark still high up: there is time to hop on it first */
+          tx = Math.max(B.x0 + 14, mid(to == null ? at : to)); if (Math.abs(tx - cx) < 14) { if (to === k && P.onGround && Math.abs(P.vx) < 1) { wantJump = true; holdN = 8; } else still = true; }   /* (he stops on it first: a hop at full speed sails past the number) */
           else if (hot(at) && f.burn[at] > 0 || [Math.sign(tx - cx)].some((d) => f.burn[at + d] > 0 && Math.abs(cx - (B.x0 + (d > 0 ? at + 1 : at) * w)) < 22)) { wantJump = true; holdN = 22; }
         } else still = true;
       }

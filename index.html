@@ -13914,7 +13914,7 @@ XC_LOOKS.rocket = {
       if (--f.shotT <= 0) {
         const to = [at], nx = f.num.indexOf(f.next), rest = [0, 1, 2, 3, 4].filter((q) => q !== at && q !== nx); f.toss = (f.toss || 0) + 1;
         if (ph > 0) to.push(rest[Math.floor(Math.random() * rest.length)]); if (ph > 1 && f.toss % 3 === 0 && nx >= 0 && nx !== at) to.push(nx);   /* at him, at some other panel; only now and then at the number he needs */
-        for (const k of to) f.shots.push({ k: k, to: xrMid(B, k), t: 0, n: warnT(58 - ph * 4), x: fx, y: fy }); f.jit = 30; f.shotT = pauseT(168 - ph * 12); AudioSys.tone(1300, 0.12, { type: 'sawtooth', vol: 0.04, slide: 700 });
+        for (const k of to) f.shots.push({ k: k, to: xrMid(B, k), t: 0, n: warnT(58 - ph * 4), x: fx, y: fy }); f.jit = 30; f.shotT = Math.max(116, pauseT(168 - ph * 12));   /* (never so fast that where he stands is always on fire) */ AudioSys.tone(1300, 0.12, { type: 'sawtooth', vol: 0.04, slide: 700 });
       }
       if (land && P.y + P.h > Y - 4 && f.num[at] && !f.done[at]) {
         const n = f.num[at];
