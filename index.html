@@ -30344,6 +30344,201 @@ function wmapDrawVancouver() {
   x.stroke();
   wmLabel(x, 'VANCOUVER', 372, 120, 8, '#fff3b0', 'center');
 }
+/* ===== FIGHTS 2 =====
+   Three fights that used to be "dodge, then stomp", each with its own way to win now (2026-12-23; hooks: see THE THREE FINALES):
+     'site'     xmas-21, the Night Shift Foreman: THREE STAMPS. Things go wrong on his building site and Kinan puts them right with
+                the right tool. The tools hang on hooks: JUMP to grab one, walk to what is broken and he fixes it. Nobody is stomped.
+                  1  the sign hangs loose: the hammer
+                  2  the pipe bursts and squirts the sign loose: the pipe first (wrench), then the sign
+                  3  the crane swings a toilet (somebody is in there), it bonks the pipe, the pipe squirts the sign: the toilet first (rope)
+                The right order is never written down: he sees one thing break the next. A thing fixed too early simply breaks again.
+   ============================================================ */
+Object.assign(ARENA_LINES, {
+  t_x_fs_01: ['THE FOREMAN', "NO stamps, NO entry! And now my SIGN is falling off! Hammer, kid! The HAMMER!", 4.6, true],
+  t_x_fs_p2: ['THE FOREMAN', "ONE stamp! ...Uh oh. The PIPE! It is squirting my SIGN!", 4, true],
+  t_x_fs_p3: ['THE FOREMAN', "TWO stamps! ...Who hung up the TOILET?! And is somebody IN there?!", 4.4, true],
+  t_x_fs_dp: ['DAD', "OCCUPIED! ...Hey bud. Could somebody stop the swinging?", 3.6, true],
+  t_x_fs_w: ['THE FOREMAN', "You nailed up a WET sign? Stop the WATER first, kid!", 3.6, true],
+  t_x_fs_b: ['THE FOREMAN', "The toilet hit my pipe AGAIN! Stop the TOILET first!", 3.6, true],
+  t_x_fs_n: ['THE FOREMAN', "Wrong TOOL! There is a form for that! It is a very LONG form!", 4, true],
+  t_x_fs_d1: ['THE FOREMAN', "THREE stamps! You are official, kid. One hard hat, extra small.", 4.4, true],
+  t_x_fs_dd: ['DAD', "I went in at 11:59, bud. I came out at 11:59. That is my FASTEST one ever!", 5, true, 'wheeze'],
+  t_x_fs_d2: ['THE FOREMAN', "Now listen. Somebody went up the big clock tower tonight. With TOOLS. Good tools!", 5, true]
+});
+const ST_JOB = { sign: { x: 168, tool: 'hammer', not: 'NAIL IT!' }, pipe: { x: 252, tool: 'wrench', not: 'TIGHTEN IT!' }, load: { x: 316, tool: 'rope', not: 'TIE IT DOWN!' } };
+const ST_HOOK = [36, 80, 124], ST_TOOLS = [['hammer', 'wrench', 'rope'], ['rope', 'hammer', 'wrench'], ['wrench', 'rope', 'hammer']];   /* they change places every round: look at the picture */
+const ST_WRONG = { 'hammer pipe': 'CLONK! MORE WATER!', 'hammer load': 'KNOCK KNOCK!', 'wrench sign': 'BONK! STILL LOOSE!', 'wrench load': 'IT KEEPS SWINGING!', 'rope sign': 'A NICE BOW. STILL LOOSE!', 'rope pipe': 'A WET ROPE!' };
+/* a tool, about 14 pixels, its middle at x, y */
+function stTool(k, x, y) {
+  x = Math.round(x); y = Math.round(y); const O = '#1b1220', R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
+  if (k === 'hammer') { R(O, -2, -3, 5, 12); R('#c98f52', -1, -2, 3, 10); R('#8a5a2a', 1, -2, 1, 10); R(O, -7, -8, 14, 7); R('#c9cdd8', -6, -7, 9, 5); R('#ffffff', -6, -7, 9, 1); R('#8a90a0', 3, -7, 3, 3); }
+  else if (k === 'wrench') { R(O, -2, -3, 5, 12); R('#7fb6d8', -1, -3, 3, 11); R('#cfeaff', -1, -3, 1, 11); R(O, -6, -9, 5, 8); R(O, 2, -9, 5, 8); R(O, -5, -4, 11, 5); R('#7fb6d8', -5, -8, 3, 6); R('#7fb6d8', 3, -8, 3, 6); R('#7fb6d8', -4, -3, 9, 3); R('#cfeaff', -5, -8, 1, 6); }
+  else { ctx.lineWidth = 5; ctx.strokeStyle = O; ctx.beginPath(); ctx.ellipse(x, y, 5, 6, 0, 0, 6.284); ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#d8a860'; ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = '#fff0c8'; ctx.beginPath(); ctx.ellipse(x, y, 5.5, 6.5, 0, 0, 6.284); ctx.stroke(); R(O, -4, -1, 8, 4); R('#e8364b', -3, 0, 6, 2); R(O, 4, 4, 5, 4); R('#c9cdd8', 5, 5, 3, 2); }
+}
+XF.site = {
+  fresh(A) {
+    return { phase: 0, act: 0, n: 0, rt: 0, have: null, ok: { sign: true, pipe: true, load: true }, work: { sign: 0, pipe: 0, load: 0 }, by: {}, wet: 0, sgT: 0, sg: 0, won: 0, stand: 0, stamps: 0, idle: 0, ask: 0, oops: 0, squirt: 0,
+      a: 0, amp: 0, low: 0, tie: 0, tied: false, tools: ST_TOOLS[0].map((k, q) => ({ k: k, x: xfLo(A) + ST_HOOK[q], y: 0 })), fixed: 0, wrong: 0, again: 0, end: 0 };
+  },
+  say(A, id) { const key = 'st' + id; if (!id || A.said[key]) return; A.said[key] = 1; const old = Object.values(A.K.lines.first); A.lineQ = A.lineQ.filter((q) => old.indexOf(q) < 0); A.lineQ.push(id); },
+  jobs: (X) => ['load', 'pipe', 'sign'].filter((k) => !X.ok[k]),   /* in the order that works */
+  at: (A, k) => xfLo(A) + ST_JOB[k].x,
+  /* where the toilet is: x, and how high its bottom hangs over the floor */
+  swing(A, X) { const s = Math.sin(X.a) * X.amp; return { x: this.at(A, 'load') + s * 60, s: s, up: X.tied ? lerp(8 + 44 * s * s, 0, X.tie) : 8 + 44 * s * s + 46 * (1 - X.low), tilt: -s * 0.5 }; },
+  wmsg(A, x, w, c, t) { pop(clamp(x, xfLo(A) + 50, xfHi(A) - 50), A.floorY - 66, w, t || 60, c || '#ffd36a'); },
+  breaks(A, X, k, why) {
+    if (!X.ok[k]) return; X.ok[k] = false; X.work[k] = 0; const x = this.at(A, k), mine = X.by[k];
+    if (k === 'sign') { this.wmsg(A, x, why === 'wet' ? 'SPLASH! IT IS LOOSE!' : 'CREEEAK!', '#9fe0ff'); AudioSys.tone(420, 0.35, { type: 'sawtooth', vol: 0.05, slide: 150 }); X.sg = 14; }
+    else if (k === 'pipe') { this.wmsg(A, x, why === 'bonk' ? 'BONK! PSSSHT!' : 'PSSSHT!', '#9fe0ff'); AudioSys.noise(0.5, { filter: 'highpass', freq: 2600, vol: 0.09 }); sparks(x - 6, A.floorY - 46, 10, ['#9fe0ff', '#ffffff', '#5ab8ff']); shakeIt(2); }
+    else { this.wmsg(A, x, 'UH OH...', '#ff8a8a'); SFX.boss(); }
+    arenaLog(A, 'break', { k: k, why: why, again: !!mine });
+    if (mine) { X.again++; X.idle = Math.max(X.idle, 400); this.say(A, why === 'wet' ? A.K.lines.first.wet : A.K.lines.first.bonk); }
+    X.by[k] = false;
+  },
+  tick(A, b, ph, X) {
+    const lo = xfLo(A), pc = xfPc(), soft = A.helped || tough().soft, more = tough().more, slow = soft ? 1.3 : more ? 0.86 : 1, bc = b.x + b.w / 2, dx = pc - bc, f = A.floorY;
+    xfClock(b); X.n++; X.idle++; if (X.ask > 0) X.ask--; if (X.oops > 0) X.oops--; if (X.squirt > 0) X.squirt--; if (X.sg > 0) X.sg--;
+    if (X.phase !== b.phase && b.state !== 'hurt') {   /* a new form: the tools change hooks, and something goes wrong */
+      X.phase = b.phase; X.rt = 0; X.act = 0; X.won = 0; X.wet = 0; X.idle = 0; X.by = {}; X.stamps = b.phase - 1; if (b.phase > 2) X.low = Math.max(X.low, 0.01);
+      X.tools.forEach((q) => { q.x = lo + ST_HOOK[ST_TOOLS[b.phase - 1].indexOf(q.k)]; q.y = -14; });
+    }
+    if (b.state !== 'hurt') X.rt++;
+    if (b.phase === 1 && X.rt === 44) this.breaks(A, X, 'sign', 'nail');
+    if (b.phase === 2 && X.rt === 24) this.breaks(A, X, 'pipe', 'burst');
+    if (b.phase === 3 && X.rt === 12) this.breaks(A, X, 'load', 'crane');
+    for (const q of X.tools) if (q.y < 0) q.y = Math.min(0, q.y + 1);
+    /* the toilet: down it comes, and swings; at the left end it bonks the pipe */
+    if (!X.ok.load) {
+      X.low = Math.min(1, X.low + 1 / 50); X.amp = Math.min(1, X.amp + 1 / 70); const s0 = Math.sin(X.a); X.a += 6.283 / (150 * slow); const s1 = Math.sin(X.a);
+      if (Math.floor((X.a + 1.571) / 3.1416) !== Math.floor((X.a - 6.283 / (150 * slow) + 1.571) / 3.1416)) { AudioSys.tone(s1 < 0 ? 180 : 150, 0.18, { type: 'triangle', vol: 0.05, slide: 90 });
+        if (s1 < 0 && s0 < 0 && X.amp > 0.9) { if (X.ok.pipe) { SFX.thud(); this.breaks(A, X, 'pipe', 'bonk'); } else { X.squirt = 16; sparks(this.at(A, 'pipe'), f - 54, 4, ['#ffd36a', '#ffffff']); } } }
+      const S = this.swing(A, X); if (!P.dead && A.calm <= 0 && S.up < 30 && overlap(P, { x: S.x - 9, y: f - S.up - 28, w: 18, h: 28 })) { if (soft) { P.x += (sign(pc - S.x) || 1) * 2; if (X.oops <= 0) { X.oops = 60; pop(pc, P.y - 14, 'BUMP! PARDON ME!', 50, '#9fe0ff'); SFX.click(); } } else if (P.inv <= 0) { hurt(S.x); arenaLog(A, 'bumped'); } }
+    } else if (X.tied && X.tie < 1) { X.amp = Math.max(0, X.amp - 1 / 40); X.tie = Math.min(1, X.tie + 1 / 44); X.a += 6.283 / 150; if (X.tie >= 1) { SFX.thud(); shakeIt(3); dust(this.at(A, 'load'), f, 10); } }
+    /* the pipe: its water shakes the sign loose */
+    if (!X.ok.pipe) { X.wet++; if (X.wet % 9 === 0 && !P.dead) AudioSys.noise(0.12, { filter: 'highpass', freq: 3000, vol: 0.022 }); if (X.ok.sign && X.wet > 20) { if (++X.sgT > 46) { X.sgT = 0; this.breaks(A, X, 'sign', 'wet'); } } else X.sgT = 0; } else { X.wet = 0; X.sgT = 0; }
+    /* Kinan: a jump takes a tool off its hook; standing by the broken thing with the right one fixes it */
+    const busy = b.state === 'hurt' || b.state === 'intro' && X.rt < 30;
+    if (!P.dead && !busy) for (const q of X.tools) if (q.k !== X.have && overlap(P, { x: q.x - 9, y: f - 68, w: 18, h: 20 })) {
+      if (X.have) { const o = X.tools.find((r) => r.k === X.have); if (o) o.y = -10; }
+      X.have = q.k; SFX.gift(); sparks(q.x, f - 58, 8, ['#f6c445', '#ffffff']); pop(q.x, f - 78, q.k.toUpperCase() + '!', 44, '#f6c445'); X.idle = Math.min(X.idle, 120); arenaLog(A, 'tool', { k: q.k }); break;
+    }
+    if (Math.abs(P.vx) > 0.6) X.stand = 0;
+    if (!P.dead && !busy && P.onGround) {
+      const k = this.jobs(X).filter((q) => Math.abs(pc - this.at(A, q)) < 17).sort((p, q) => Math.abs(pc - this.at(A, p)) - Math.abs(pc - this.at(A, q)))[0];
+      if (k && X.have === ST_JOB[k].tool) {
+        const w = ++X.work[k], x = this.at(A, k);
+        if (k === 'load') { if (w >= 4) this.fix(A, X, k); }
+        else if (w % 12 === 1) { SFX.hit(); sparks(x, f - (k === 'sign' ? 44 : 46), 5, ['#ffe27a', '#ffffff']); pop(x + [-14, 12, 0][Math.floor(w / 12) % 3], f - 58 - (w / 3), k === 'sign' ? 'BANG!' : 'CRANK!', 26, '#ffe27a'); }
+        if (k !== 'load' && w >= 37) this.fix(A, X, k);
+      } else if (k && X.ask <= 0 && ++X.stand > 10) {   /* (only when he stops there: walking past with another tool is fine) */
+        X.ask = 110; X.stand = 0; const x = this.at(A, k);
+        if (!X.have) { this.wmsg(A, x, 'YOU NEED A TOOL!'); SFX.click(); }
+        else { X.wrong++; X.idle = Math.max(X.idle, 400); this.wmsg(A, x, ST_WRONG[X.have + ' ' + k] || 'WRONG TOOL!', '#ff8a8a', 70); SFX.thud(); if (k === 'pipe') X.squirt = 40; if (k === 'sign') X.sg = 14; arenaLog(A, 'wrongtool', { k: k, have: X.have }); if (X.wrong === 2) this.say(A, A.K.lines.first.wrong); }
+      }
+    }
+    /* all three fine, and they stay fine: STAMP */
+    if (!busy && X.rt > 60 && !this.jobs(X).length && !P.dead) { if (++X.won > (b.phase === 3 ? 40 : 20)) { X.won = 0; X.have = null; X.stamps = b.phase; arenaHit(b, A, { x: clamp(bc, lo + 90, xfHi(A) - 90), xf: true, word: ['STAMP! ONE!', 'STAMP! TWO!', 'STAMP! THREE!'][b.phase - 1] }); return; } } else X.won = 0;
+    /* the foreman: he walks about with his clipboard and knocks over his own cones. Nobody can bump into him */
+    const go = lo + 206 + Math.sin(X.n / 170) * 62;
+    switch (b.state) {
+      case 'intro': b.vx = 0; if (Math.abs(dx) > 2) b.face = sign(dx); if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * slow); } break;
+      case 'pace':
+        b.vx = clamp(go - bc, -1, 1) * ph.walk; b.x = clamp(b.x + b.vx, lo + 4, xfHi(A) - b.w - 4); b.face = Math.abs(b.vx) > 0.2 ? sign(b.vx) : sign(dx) || 1;
+        if (b.t <= 0 && X.rt > ph.quiet && this.jobs(X).length) { b.cur = ph.pattern[X.act++ % ph.pattern.length]; b.attackN++; b.state = 'windup'; b.t = arenaWind(A, ph); if (Math.abs(dx) > 2) b.face = sign(dx); arenaMarks(b, ph, A, b.t); arenaLog(A, 'windup', { atk: b.cur, wind: b.t, feint: false }); }
+        break;
+      case 'windup': b.vx = 0; if (b.t <= 0) arenaAttack(b, ph, A); break;
+      case 'recover': b.vx = 0; if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * slow); } break;
+      case 'hurt': b.vx = 0; if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * slow); } break;
+      default: b.state = 'pace'; b.t = 30;
+    }
+    if (!P.dead && P.vy > 0 && !P.onGround && overlap(P, b) && P.prevBottom <= b.y + 8) { P.vy = -5; P.y = b.y - P.h; P.cuttable = false; if (b.hintT <= 0) { b.hintT = 110; pop(bc, b.y - 20, 'HARD HAT! HA!', 60, '#9fe0ff'); SFX.click(); } }
+  },
+  fix(A, X, k) {
+    const x = this.at(A, k); X.ok[k] = true; X.by[k] = true; X.work[k] = 0; X.fixed++; X.idle = 0; X.sg = 0; X.sgT = 0;
+    const q = X.tools.find((r) => r.k === X.have); if (q) q.y = -24; X.have = null;
+    if (k === 'load') { X.tied = true; X.tie = 0; SFX.spring(); } SFX.power();
+    sparks(x, A.floorY - 40, 14, ['#7be3a3', '#ffffff', '#f6c445']); this.wmsg(A, x, k === 'load' ? 'GOTCHA!' : 'FIXED!', '#7be3a3', 50); arenaLog(A, 'fix', { k: k, left: this.jobs(X).length });
+  },
+  kick() {},
+  after(A) {
+    const X = A.xf, b = A.boss; X.n++; X.end++; b.vx = 0; X.stamps = 3; X.have = null; X.tie = 1; X.tied = true; X.amp = 0; X.low = 1; if (X.end === 50) { SFX.gift(); sparks(xfPc(), P.y - 6, 14, ['#f6c445', '#ffffff']); pop(xfPc(), P.y - 22, 'EXTRA SMALL!', 70, '#f6c445'); }
+    if (X.end === 90) { SFX.click(); dust(this.at(A, 'load') - 10, A.floorY, 6); }
+  },
+  /* ---------- drawing ---------- */
+  back(A, cx) {
+    const X = A.xf, f = A.floorY, lo = xfLo(A) - cx, O = '#1b1220', R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+    /* the rack with the tools */
+    const r0 = lo + ST_HOOK[0] - 18, r1 = lo + ST_HOOK[2] + 18; R(O, r0, f - 77, r1 - r0, 6); R('#8a5a34', r0 + 1, f - 76, r1 - r0 - 2, 4); R('#b07a48', r0 + 1, f - 76, r1 - r0 - 2, 1); R(O, r0 + 2, f - 71, 4, 71); R('#6a4224', r0 + 3, f - 71, 2, 71); R(O, r1 - 6, f - 71, 4, 71); R('#6a4224', r1 - 5, f - 71, 2, 71); R('#ffffff', r0, f - 79, r1 - r0, 2);
+    for (const q of X.tools) { const x = q.x - cx; R('#c9cdd8', x - 1, f - 72, 2, 5); if (X.have === q.k) { ctx.globalAlpha = 0.28; stTool(q.k, x, f - 58); ctx.globalAlpha = 1; } else stTool(q.k, x, f - 58 + q.y); }
+    /* the crane's arm, the pipe, the sign */
+    const lx = this.at(A, 'load') - cx, px = this.at(A, 'pipe') - cx, sx = this.at(A, 'sign') - cx, S = this.swing(A, X);
+    R(O, lx - 36, f - 110, xfHi(A) - cx - lx + 36, 8); R('#f6c445', lx - 35, f - 109, xfHi(A) - cx - lx + 35, 6); for (let x = lx - 30; x < xfHi(A) - cx - 6; x += 12) R('#c98f1e', x, f - 107, 6, 2); R(O, lx - 6, f - 104, 12, 6); R('#e8364b', lx - 5, f - 103, 10, 4);
+    { const bad = !X.ok.pipe, j = bad ? (frame % 4 < 2 ? 1 : 0) : 0, C = '#4f8a78', L1 = '#8fd0b8', D = '#2f5f52'; R(O, px - 8, f - 5, 16, 5); R(D, px - 7, f - 4, 14, 3); R(O, px - 5, f - 36, 10, 32); R(C, px - 4, f - 36, 8, 32); R(L1, px - 3, f - 36, 2, 32); R(O, px - 5 + j, f - 58, 10, 18); R(C, px - 4 + j, f - 57, 8, 17); R(L1, px - 3 + j, f - 57, 2, 17); R(O, px - 7 + j, f - 60, 14, 5); R(D, px - 6 + j, f - 59, 12, 3); R(O, px - 7, f - 43, 14, 8); R(bad ? '#e8364b' : '#c9cdd8', px - 6, f - 42 - (bad ? 1 : 0), 12, 3); R(bad ? '#a82434' : '#8a90a0', px - 6, f - 38 + (bad ? 1 : 0), 12, 2);
+      R(O, px - 9, f - 26, 18, 7); R('#e8364b', px - 8, f - 25, 16, 5); R('#ff8a8a', px - 8, f - 25, 16, 1); R(O, px - 1, f - 27, 2, 9);
+      if (bad) { const n = Math.min(16, Math.floor(X.wet / 1.6)), big = X.squirt > 0 ? 1.5 : 1; for (let k = 0; k < n; k++) { const u = ((k + (frame % 6) / 6) / 16), wx = px - 7 - u * (px - sx - 26), wy = f - 42 - Math.sin(u * 3.14) * 20 * big + u * 4, s = 3 + (k % 2); R(k % 3 ? '#8fd8ff' : '#ffffff', wx, wy, s + 1, s); } R('rgba(120,200,255,.55)', sx - 14 + 20, f - 2, 60, 2); if (X.wet > 26 && frame % 5 === 0 && !paused) part(sx + 16 + cx, f - 40, { vx: rand(-0.9, 0.3), vy: rand(-1.2, -0.2), g: 0.12, life: 18, size: 2, color: '#bfeaff' }); } }
+    { const bad = !X.ok.sign, sw = bad ? 0.42 + Math.sin(X.n / 11) * 0.09 : X.sgT > 0 ? Math.sin(X.sgT * 1.4) * 0.05 : 0; for (const a of [-19, 15]) { R(O, sx + a, f - 56, 5, 56); R('#8a5a34', sx + a + 1, f - 55, 3, 55); }
+      ctx.save(); ctx.translate(Math.round(sx - 18), f - 50); ctx.rotate(sw); R(O, -5, -7, 48, 26); R('#ffd34a', -4, -6, 46, 24); R('#1b1220', -2, -4, 42, 20); R('#ffd34a', -1, -3, 40, 18); ctx.fillStyle = O; ctx.textAlign = 'center'; ctx.font = 'bold 8px monospace'; ctx.fillText('SAFETY', 19, 5); ctx.fillText('FIRST!', 19, 13); R('#ffffff', -4, -8, 46, 2); R('#ffffff', 0, -2, 2, 2); if (!bad) R('#ffffff', 36, -2, 2, 2); ctx.restore(); ctx.textAlign = 'left'; }
+    /* the ring in the ground, and the toilet on its cable */
+    if (A.boss.phase >= 3 && A.state === 'fight' || X.tied) { R(O, lx - 6, f - 4, 12, 4); R('#c9cdd8', lx - 5, f - 3, 10, 2); }
+    const bx = S.x - cx, by = f - S.up; ctx.strokeStyle = O; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(lx, f - 99); ctx.lineTo(bx + S.tilt * 28, by - 34); ctx.stroke(); ctx.strokeStyle = '#c9cdd8'; ctx.lineWidth = 1; ctx.stroke();
+    if (A.boss.phase >= 3 && !X.ok.load && A.state === 'fight') { ctx.fillStyle = 'rgba(255,90,80,' + (0.25 + 0.15 * Math.sin(frame / 6)).toFixed(2) + ')'; ctx.fillRect(Math.round(lx - 26), f - 3, 52, 3); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(bx, f - 1, 11, 3, 0, 0, 6.284); ctx.fill(); }
+    if (X.tied && X.tie < 1) { ctx.strokeStyle = '#d8a860'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(lx, f - 3); ctx.lineTo(bx, by - 12); ctx.stroke(); ctx.lineWidth = 1; }
+    ctx.save(); ctx.translate(Math.round(bx), Math.round(by)); ctx.rotate(S.tilt); this.toilet(X, A); ctx.restore();
+  },
+  toilet(X, A) {
+    const O = '#1b1220', R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(a, b, w, h); }, open = X.end > 90;
+    R(O, -12, -30, 24, 30); R('#2f7ad8', -11, -29, 22, 28); R('#6fb0ff', -11, -29, 2, 28); R('#1f58a8', 8, -29, 3, 28); R(O, -13, -34, 26, 5); R('#e8f4ff', -12, -33, 24, 3); R('#ffffff', -13, -36, 26, 2); R(O, -8, -26, 16, 25);
+    if (open) { R('#12203a', -7, -25, 14, 24); R('#ffffff', -4, -9, 8, 5); R('#c9d8ea', -3, -4, 6, 3); }
+    else { R('#4a94f0', -7, -25, 14, 24); R(O, -5, -23, 10, 8); const peek = A.boss.phase >= 3 && A.state === 'fight'; R(peek ? '#ffe9a0' : '#2a3a5a', -4, -22, 8, 6); if (peek) { R('#d8a07a', -3, -21, 6, 5); R('#3a2418', -3, -22, 6, 1); R(O, -2, -19, 1, frame % 90 < 6 ? 0 : 1); R(O, 1, -19, 1, frame % 90 < 6 ? 0 : 1); R('#3a2418', -2, -17, 4, 1); } R('#ffffff', -1, -12, 3, 4); R('#4a94f0', 0, -12, 2, 3); R(peek ? '#ff4a4a' : '#7be3a3', 4, -10, 2, 2); }
+  },
+  front(A, camX0) {
+    const X = A.xf, f = A.floorY, b = A.boss, hx = Math.round(xfPc() - camX0), hy = Math.round(P.y - (P.h > 14 ? 9 : 7));
+    if (b.state !== 'wait' || A.state === 'wait') { const x = Math.round(b.x + b.w / 2 - camX0 + (b.face || 1) * 11), y = Math.round(b.y + b.h - 17), st = b.state === 'hurt' && b.t > 40 ? Math.round(Math.abs(Math.sin(b.t / 4)) * 4) : 0; ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 5, y - 6, 10, 13); ctx.fillStyle = '#b07a48'; ctx.fillRect(x - 4, y - 5, 8, 11); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 3, y - 3, 6, 8); ctx.fillStyle = '#c9cdd8'; ctx.fillRect(x - 2, y - 6, 4, 2); for (let k = 0; k < 3; k++) { ctx.fillStyle = k < X.stamps ? '#2fae5a' : '#b8c0cc'; ctx.fillRect(x - 2, y - 2 + k * 2, 4, 1); } if (st) { ctx.fillStyle = '#e8364b'; ctx.fillRect(x - 2, y - 11 + st, 5, 5); } }   /* his clipboard */
+    if (X.have && A.state === 'fight' && !P.dead) { const w = X.work.sign || X.work.pipe ? Math.round(Math.sin(X.n / 2) * 3) : 0; stTool(X.have, hx + w, hy - 8 + Math.round(Math.sin(frame / 9))); }
+    if (A.state !== 'fight' && X.end > 50 && !P.dead) { ctx.fillStyle = '#1b1220'; ctx.fillRect(hx - 6, hy - 1, 12, 7); ctx.fillStyle = '#f6c445'; ctx.fillRect(hx - 5, hy, 10, 4); ctx.fillRect(hx - 3, hy - 1, 6, 1); ctx.fillStyle = '#fff3b0'; ctx.fillRect(hx - 3, hy, 3, 1); ctx.fillStyle = '#1b1220'; ctx.fillRect(hx - 8, hy + 4, 16, 3); ctx.fillStyle = '#f6c445'; ctx.fillRect(hx - 7, hy + 5, 14, 1); }   /* his own hard hat, extra small */
+    if (X.end > 90) { const k = Math.min(1, (X.end - 90) / 30), x = this.at(A, 'load') - camX0 - 20 * k; if (k > 0.2) xcastDraw({ who: 'dad', o: {}, face: -1, seed: 3, hop: 0 }, Math.round(x), f); }
+  },
+  tells(A, cx) {
+    const X = A.xf, b = A.boss, f = A.floorY, mid = Math.round((xfLo(A) + xfHi(A)) / 2 - cx); if (A.state === 'wait') return;
+    /* the form: three boxes for three stamps */
+    const x0 = mid - 62, y0 = 74; if (A.state === 'fight' || X.end < 400) {
+      ctx.fillStyle = 'rgba(17,19,43,.86)'; ctx.fillRect(x0 - 2, y0 - 2, 128, 24); ctx.fillStyle = '#f4f1e8'; ctx.fillRect(x0, y0, 124, 20); ctx.fillStyle = '#3a4260'; ctx.font = 'bold 7px monospace'; ctx.textAlign = 'left'; ctx.fillText('FORM', x0 + 5, y0 + 9); ctx.fillText('11:59', x0 + 4, y0 + 17);
+      for (let k = 0; k < 3; k++) { const x = x0 + 32 + k * 31, now = k === X.stamps && A.state === 'fight' && frame % 40 < 26; ctx.fillStyle = now ? '#ff8a3d' : '#9aa6b8'; ctx.fillRect(x, y0 + 2, 27, 16); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 1, y0 + 3, 25, 14); ctx.textAlign = 'center'; if (k < X.stamps) { ctx.save(); ctx.translate(x + 14, y0 + 10); ctx.rotate(-0.16); ctx.fillStyle = '#2fae5a'; ctx.fillRect(-10, -6, 20, 12); ctx.fillStyle = '#ffffff'; ctx.fillRect(-9, -5, 18, 10); ctx.fillStyle = '#2fae5a'; ctx.font = 'bold 9px monospace'; ctx.fillText('OK', 0, 3); ctx.restore(); } else { ctx.fillStyle = '#c2c9d6'; ctx.font = 'bold 9px monospace'; ctx.fillText(String(k + 1), x + 13.5, y0 + 13); } } ctx.textAlign = 'left'; }
+    if (A.state !== 'fight' || b.state === 'hurt') return;
+    const todo = this.jobs(X); if (!todo.length) return;
+    /* what is broken blinks; the arrow only helps on EASY, in the first round, and when he has been stuck for a while */
+    const aim = todo[0], near = this.at(A, aim), help = tough().soft || A.helped || b.phase === 1 || (!tough().more && X.idle > 420) || X.idle > 1200, up = { sign: 70, pipe: 74, load: 58 };
+    for (const k of todo) if (!(help && k === aim && X.have === ST_JOB[k].tool) && frame % 36 < 26) { const S = k === 'load' ? this.swing(A, X) : null, x = Math.round((S ? S.x : this.at(A, k)) - cx), y = S ? Math.round(f - S.up - 44) : f - up[k] - 4; ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 5, y - 9, 11, 13); ctx.fillStyle = '#ff4a4a'; ctx.fillRect(x - 4, y - 8, 9, 11); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 1, y - 7, 3, 5); ctx.fillRect(x - 1, y, 3, 2); }
+    if (help) { const t = X.tools.find((q) => q.k === ST_JOB[aim].tool); if (X.have === t.k) xfArrow(near - cx, f - up[aim], ST_JOB[aim].not, '#7be3a3'); else xfArrow(t.x - cx, f - 82, 'JUMP: ' + t.k.toUpperCase(), '#7be3a3'); }
+    for (const k of ['sign', 'pipe']) if (X.work[k] > 0 && !X.ok[k]) { const x = Math.round(this.at(A, k) - cx); ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 15, f - 32, 30, 6); ctx.fillStyle = '#7be3a3'; ctx.fillRect(x - 14, f - 31, Math.round(28 * X.work[k] / 37), 4); }
+  },
+  bot(A) {
+    const X = A.xf, b = A.boss, pc = xfPc(), lo = xfLo(A) + 12, hi = xfHi(A) - 12; let dir = 0, jump = false;
+    const roll = A.shots.some((s) => s.roll && Math.abs(s.x + s.w / 2 - pc) < 38 && sign(pc - s.x) === sign(s.vx)), mark = A.marks.concat(A.shots.filter((s) => s.rain)).find((m) => Math.abs((m.tx == null ? m.x : m.tx) - pc) < 17);
+    const todo = this.jobs(X); if (todo.length && b.state !== 'hurt') {
+      const k = todo[0], need = ST_JOB[k].tool, t = X.tools.find((q) => q.k === need), gx = X.have === need ? this.at(A, k) : t.x, e = gx - pc; dir = Math.abs(e) > 5 ? sign(e) : 0;
+      if (X.have !== need && Math.abs(e) < 8) jump = true;
+      if (X.have && X.have === need && !X.ok.load) { const S = this.swing(A, X), c = this.at(A, 'load'), soon = Math.abs(Math.sin(X.a + 0.35)); if (Math.abs(pc - c) < 62 && dir && (S.up < 34 || soon < 0.75) && Math.abs(pc - c) > 26) dir = 0; }
+    }
+    if (mark) dir = sign(pc - (mark.tx == null ? mark.x : mark.tx)) || 1; if (roll) jump = true; if (pc < lo && dir < 0 || pc > hi && dir > 0) dir = 0;
+    return { dir: dir, jump: jump, kick: false };
+  },
+  info: (X) => ({ round: X.phase, have: X.have, ok: Object.assign({}, X.ok), todo: ['load', 'pipe', 'sign'].filter((k) => !X.ok[k]), stamps: X.stamps, fixed: X.fixed, wrong: X.wrong, again: X.again, tools: X.tools.map((q) => ({ k: q.k, x: Math.round(q.x) })), swing: +Math.sin(X.a).toFixed(2), rt: X.rt })
+};
+ARENA_KINDS['xmas-foreman'] = Object.assign({}, ARENA_KINDS['xmas-foreman'], {
+  xf: 'site', xhat: false, hugWord: 'WELL DONE!', soon: 'HARD HAT! HA!',
+  hint: '<b>JUMP for the right tool</b>, then fix what is broken!',
+  next: ['📋 <b>STAMP ONE!</b> ', '📋 <b>STAMP TWO!</b> '],
+  smarter: ['The pipe squirts the sign. What comes FIRST?', 'Toilet, pipe, sign... what started it?'],
+  friend: '⛑️ <b>THREE STAMPS!</b> You are official now. Extra small.',
+  keep: (n) => (n === 1 ? 'You still have ONE stamp!' : 'You still have TWO stamps!'),
+  lines: { intro: ['t_x_for_01', 't_x_for_k1', 't_x_fs_01'], retry: ['t_x_for_p2'], phase: [null, 't_x_fs_p2', 't_x_fs_p3'], phaseMore: [null, null, 't_x_fs_dp'], first: { rain: 't_x_for_p3', wet: 't_x_fs_w', bonk: 't_x_fs_b', wrong: 't_x_fs_n' }, defeat: ['t_x_fs_d1', 't_x_fs_dd', 't_x_fs_d2', 't_x_for_d2', 't_x_for_k2'] },
+  phases: [   /* quiet: how long nothing falls while he looks at what broke */
+    { walk: 0.55, windup: 64, rest: 120, tired: 100, pattern: ['rain'], n: 1, speed: 1, quiet: 200 },
+    { walk: 0.65, windup: 56, rest: 96, tired: 100, pattern: ['rain', 'roll'], n: 2, speed: 1.1, quiet: 170 },
+    { walk: 0.75, windup: 52, rest: 92, tired: 100, pattern: ['rain', 'roll', 'rain'], n: 2, speed: 1.15, quiet: 210 }
+  ]
+});
 /* ============================================================
    PARTY SHOP — the candles Kinan collects are money here.
    Everything is a look (outfits, hats, trails, Smash costumes); nothing changes how the game plays.
