@@ -3848,6 +3848,7 @@ function secretExitFound() {
 /* a level's id in words: '1-5' stays '1-5'; '1-castle' / '1-fort' / '1-secret' read WORLD 1 CASTLE / FORT / SECRET (QA 2026-10-28) */
 function levelTag(id) {
   if (/^lab-/.test(String(id))) return 'TEST LEVEL';   /* Season 2: ?lab=... test levels */
+  if (id === 'xmas-29') return 'WAIT, WHAT?!';
   if (isXBonus(id)) return 'CHRISTMAS BONUS';
   if (isXmas(id)) { const n = Number(String(id).slice(5)) - 1; return 'CHRISTMAS ' + (Math.floor(n / 6) + 1) + '-' + (n % 6 + 1); }
   const m = /^(\d+)-(fort|secret|castle)$/.exec(String(id));
@@ -3959,7 +3960,8 @@ const XMAS_LEVELS = [
   ['xmas-25', '🌟', 'THE TALLEST TREE', 'BONUS: you have the star. Somebody has to put it up there!', 'The tree is lit! And a squirrel family is coming for dinner'],
   ['xmas-26', '😴', 'THE SNORING HILL', 'BONUS: that hill is wearing a hat. And it is SNORING', 'The giant is awake, and the rooster points NORTH'],
   ['xmas-27', '🎡', 'THE FROZEN WHEEL', 'BONUS: the biggest wheel at the festival is frozen solid', 'The wheel turns again, and Yolanda is finally dizzy'],
-  ['xmas-28', '🚀', 'THE MIDNIGHT ROCKET', 'BONUS: every firework in the city, and somebody scared on top', 'LIFTOFF! And your name, all over the sky']
+  ['xmas-28', '🚀', 'THE MIDNIGHT ROCKET', 'BONUS: every firework in the city, and somebody scared on top', 'LIFTOFF! And your name, all over the sky'],
+  ['xmas-29', '☀️', "OOPS, IT'S JULY", 'SECRET: the clock kept turning. A little too far', 'Home in time for New Year. ...What WAS that, up there?']
 ];
 /* each Christmas map's stops in walking order: six levels, and beside the trail a bonus climb (it opens when the level before it
    is beaten; it never holds up a case). at: its place in the map's stops (map/worlds/xmas.js) */
@@ -3967,8 +3969,11 @@ const XMAS_BONI = {
   'xmas-25': { w: 1, at: 2, after: 'xmas-2', clear: 'THE TALLEST TREE IS LIT!' },
   'xmas-26': { w: 2, at: 2, after: 'xmas-8', clear: 'THE GIANT IS AWAKE!' },
   'xmas-27': { w: 3, at: 2, after: 'xmas-14', clear: 'THE BIG WHEEL TURNS AGAIN!' },
-  'xmas-28': { w: 4, at: 2, after: 'xmas-20', clear: 'WHAT A SHOW!' }
+  'xmas-28': { w: 4, at: 2, after: 'xmas-20', clear: 'WHAT A SHOW!' },
+  'xmas-29': { w: 4, at: 7, after: 'xmas-24', clear: 'NEXT TIME:  ? ? ?', secret: true }   /* OOPS, IT'S JULY: nobody hears of it (map, Jump, book, counts) before MIDNIGHT is solved */
 };
+const julyOpen = () => { const X = progress.xmas || {}; return !!(X['xmas-24'] || X['xmas-29']); };
+const xmasShown = () => XMAS_LEVELS.filter(([id]) => !(XMAS_BONI[id] || {}).secret || julyOpen());   /* the levels a player may know about */
 const isXBonus = (id) => !!XMAS_BONI[id], xBonusAfter = (id) => Object.keys(XMAS_BONI).find((q) => XMAS_BONI[q].after === id);
 const XMAP_IDS = [1, 2, 3, 4].map((n) => { const a = [1, 2, 3, 4, 5, 6].map((k) => 'xmas-' + ((n - 1) * 6 + k)); for (const id in XMAS_BONI) if (XMAS_BONI[id].w === n) a.splice(XMAS_BONI[id].at, 0, id); return a; });
 /* six levels to a Christmas world: its title, its opening words, its present (progress.xmas flag), its last words */
@@ -4001,7 +4006,7 @@ function xmapNeed() {
   if (!xmapP) xmapP = owNeedEngine().then(() => (window.KINAN.X.length ? null : owScripts(XMAP_FILES))).catch((e) => { xmapP = null; throw e; });
   return xmapP;
 }
-const xmasIdAt = (n, i) => XMAP_IDS[n - 1][i], xmasLastAt = (n) => XMAP_IDS[n - 1].length - 1;
+const xmasIdAt = (n, i) => XMAP_IDS[n - 1][i], xmasLastAt = (n) => { let k = XMAP_IDS[n - 1].length - 1; while (isXBonus(XMAP_IDS[n - 1][k])) k--; return k; };   /* the stop that solves the case (the secret one after it does not count) */
 function xmapAnnotate(W) {
   const X = progress.xmas || {};
   W.forEach((w) => {
@@ -4018,7 +4023,7 @@ function xmapAnnotate(W) {
 function xmapSpot() {
   const X = progress.xmas || {}, m = progress.xmap;
   const ok = (w, at) => { const id = xmasIdAt(w, at); return at === 0 || !!X[id] || (isXBonus(id) ? !!X[XMAS_BONI[id].after] : XMAP_IDS[w - 1].slice(0, at).every((q) => isXBonus(q) || X[q])); };
-  if (m && m.w >= 1 && m.w <= XMAS_WORLDS.length && m.at >= 0 && m.at <= xmasLastAt(m.w) && ok(m.w, m.at)) return { w: m.w, at: m.at };
+  if (m && m.w >= 1 && m.w <= XMAS_WORLDS.length && m.at >= 0 && m.at < XMAP_IDS[m.w - 1].length && ok(m.w, m.at)) return { w: m.w, at: m.at };
   const next = XMAS_LEVELS.find(([id]) => !X[id] && !isXBonus(id)), id = next ? next[0] : 'xmas-1', w = xmasWorldOf(id) + 1;
   return { w: w, at: XMAP_IDS[w - 1].indexOf(id) };
 }
@@ -4042,7 +4047,9 @@ const XMAP_LINES = {
   xm_3b: ['DAD', "Everybody stay calm! And stay COOL. Well... we don't have a choice, bud.", 4.8],
   xm_4a: ['ANNIE', 'Every clock in the city stopped at eleven fifty-nine. My scanner says: somebody took a minute.', 6],
   xm_4b: ['DAD', "Who steals a minute? Somebody with too much time on their HANDS, bud!", 4.6],
-  xm_4c: ['KINAN', 'Dad. The clocks are frozen and you are STILL going.', 3.2]
+  xm_4c: ['KINAN', 'Dad. The clocks are frozen and you are STILL going.', 3.2],
+  xm_5a: ['KINAN', 'Um. Everybody? Why is there a BEACH beside our house?', 3.4],
+  xm_5b: ['DAD', "Nobody touch the clock, bud. ...I may have touched the clock.", 4.2]
 };
 const XMAP_SAY = { 1: ['xm_1a', 'xm_1b', 'xm_1c'], 2: ['xm_2a', 'xm_2b', 'xm_2c'], 3: ['xm_3a', 'xm_3b'], 4: ['xm_4a', 'xm_4b', 'xm_4c'] };
 let xmapWorld = 0;
@@ -4051,8 +4058,9 @@ function xmapArrive(n) {
   xmapWorld = n;
   if (!STORY) return;
   Object.assign(STORY.lines, XMAP_LINES);
-  VO.warm(XMAP_SAY[n].map((id) => lineClip(XMAP_LINES[id])));
-  Story.add(XMAP_SAY[n], 'story');
+  const say = n === 4 && julyOpen() ? ((progress.xmas || {})['xmas-29'] ? [] : ['xm_5a', 'xm_5b']) : XMAP_SAY[n]; if (!say.length) return;
+  VO.warm(say.map((id) => lineClip(XMAP_LINES[id])));
+  Story.add(say, 'story');
 }
 /* what the bar under the map says about a stop: the level's name, then its clue */
 function xmapWords(s, w) {
@@ -4083,8 +4091,8 @@ function xmasScreen(o) {
       onMove: (n, at) => { progress.xmap = { w: n, at: at }; save(); xmapArrive(n); xmapGift(n); },
       onPlay: (n, i, s) => { progress.xmap = { w: n, at: i }; save(); AudioSys.init(); if (!playLevel(s.id)) xmasScreen(); },
       candles: () => progress.wallet || 0,
-      celebrate: wonId && wonAt < wonLast && !(progress.xmas || {})[xmasIdAt(wonW, wonAt + 1)] ? wonAt + 1 : null,
-      notice: o.notice || (wonId ? (isXBonus(wonId) ? XMAS_BONI[wonId].clear : xBonusAfter(wonId) && !(progress.xmas || {})[xBonusAfter(wonId)] ? 'CLEAR!  A BONUS CLIMB IS OPEN TOO!' : wonAt < wonLast ? 'CLEAR!  THE NEXT CLUE IS OPEN!' : 'CASE SOLVED!') : o.after ? (all ? 'ALL FOUR CASES SOLVED!' : 'CASE SOLVED!  THE WAY ON IS OPEN!') : null)
+      celebrate: wonId && wonAt < wonLast && !(progress.xmas || {})[xmasIdAt(wonW, wonAt + 1)] ? wonAt + 1 : spot.w === 4 && (o.after || wonId === 'xmas-24') && julyOpen() && !(progress.xmas || {})['xmas-29'] ? 7 : null,
+      notice: o.notice || (wonId ? (isXBonus(wonId) ? XMAS_BONI[wonId].clear : xBonusAfter(wonId) && !(progress.xmas || {})[xBonusAfter(wonId)] ? 'CLEAR!  A BONUS CLIMB IS OPEN TOO!' : wonAt < wonLast ? 'CLEAR!  THE NEXT CLUE IS OPEN!' : 'CASE SOLVED!') : o.after ? (all ? (spot.w === 4 && !(progress.xmas || {})['xmas-29'] ? 'ALL SOLVED!  ...WAIT.  IS THAT THE SUN?!' : 'ALL FOUR CASES SOLVED!') : 'CASE SOLVED!  THE WAY ON IS OPEN!') : null)
     });
     const r = host.querySelector('.km-r');
     if (r) {
@@ -9077,11 +9085,11 @@ function loadProgress() {
   /* pass A: golden candles per authored level id, and levels a secret exit unlocked (1-7 -> '1-secret') */
   const levelIdOk = (k) => typeof k === 'string' && /^\d{1,2}-(\d{1,2}|fort|secret|castle)$/.test(k);
   out.xmas = {};
-  if (p.xmas && typeof p.xmas === 'object' && !Array.isArray(p.xmas)) for (const k in p.xmas) if (/^(xmas-([1-9]|1[0-9]|2[0-8])|gift[234]?|pz_(song|scale|socks|puck|train|bake|lights|beam|elves|clocks|crane|art))$/.test(k) && p.xmas[k]) out.xmas[k] = 1;
+  if (p.xmas && typeof p.xmas === 'object' && !Array.isArray(p.xmas)) for (const k in p.xmas) if (/^(xmas-([1-9]|1[0-9]|2[0-9])|gift[234]?|pz_(song|scale|socks|puck|train|bake|lights|beam|elves|clocks|crane|art))$/.test(k) && p.xmas[k]) out.xmas[k] = 1;
   { const m = p.xmap; out.xmap = m && typeof m === 'object' && m.w >= 1 && m.w <= 4 && m.at >= 0 && m.at < 8 ? { w: Math.floor(m.w), at: Math.floor(m.at) } : null; }   /* where he stands on the Christmas maps (xmapSpot checks it is open) */
   out.jokes = {}; if (p.jokes && typeof p.jokes === 'object' && !Array.isArray(p.jokes)) for (const k in p.jokes) if (/^xj\d\d$/.test(k) && p.jokes[k]) out.jokes[k] = 1;
   out.goldenCandles = {};
-  if (p.goldenCandles && typeof p.goldenCandles === 'object' && !Array.isArray(p.goldenCandles)) for (const k in p.goldenCandles) if ((levelIdOk(k) || /^xmas-([1-9]|1[0-9]|2[0-8])$/.test(k)) && p.goldenCandles[k]) out.goldenCandles[k] = 1;
+  if (p.goldenCandles && typeof p.goldenCandles === 'object' && !Array.isArray(p.goldenCandles)) for (const k in p.goldenCandles) if ((levelIdOk(k) || /^xmas-([1-9]|1[0-9]|2[0-9])$/.test(k)) && p.goldenCandles[k]) out.goldenCandles[k] = 1;
   out.unlockedLevels = Array.isArray(p.unlockedLevels) ? p.unlockedLevels.filter((id, k, a) => levelIdOk(id) && a.indexOf(id) === k) : [];
   /* the overworld map: an old save starts the new map fresh at World 1 (its candles, golden candles and pets stay) */
   out.levelsBeaten = {};
@@ -10269,7 +10277,7 @@ const jumpXmas = () => curXmas() || !!(inGame() && L && L.authored && isXmas(L.l
 function jumpWorlds() {
   if (jumpXmas()) {
     const W = window.KINAN.X.slice().sort((a, b) => a.n - b.n); xmapAnnotate(W);
-    return W.map((w) => { const all = w.stops.map((s, i) => ({ s, i, k: 'level' })); return { w, all, stops: all.filter((q) => q.s.state !== 'locked') }; });
+    return W.map((w) => { const all = w.stops.map((s, i) => ({ s, i, k: 'level' })).filter((q) => !(q.s.hide && q.s.state === 'locked')); return { w, all, stops: all.filter((q) => q.s.state !== 'locked') }; });
   }
   const W = window.KINAN.W.slice().sort((a, b) => a.n - b.n);
   owAnnotate(W);
@@ -10279,8 +10287,8 @@ function jumpWorlds() {
     return { w, all, stops: all.filter((o) => o.s.state !== 'locked') };
   }).filter((o) => o.stops.length);
 }
-function jumpCode(o) { return jumpXmas() ? (isXBonus(o.s.id) ? 'Bonus' : 'Level ' + ((Number(o.s.id.slice(5)) - 1) % 6 + 1)) : o.k === 'boss' ? 'CASTLE' : o.k === 'fort' ? 'FORT' : o.k === 'secret' ? 'SECRET' : String(o.s.id || ''); }
-const jumpCodeX = (o) => (isXBonus(o.s.id) ? 'the bonus level' : 'level ' + ((Number(o.s.id.slice(5)) - 1) % 6 + 1));
+function jumpCode(o) { return jumpXmas() ? (isXBonus(o.s.id) ? (o.s.hide ? 'Secret' : 'Bonus') : 'Level ' + ((Number(o.s.id.slice(5)) - 1) % 6 + 1)) : o.k === 'boss' ? 'CASTLE' : o.k === 'fort' ? 'FORT' : o.k === 'secret' ? 'SECRET' : String(o.s.id || ''); }
+const jumpCodeX = (o) => (isXBonus(o.s.id) ? (o.s.hide ? 'the secret level' : 'the bonus level') : 'level ' + ((Number(o.s.id.slice(5)) - 1) % 6 + 1));
 function jumpName(o) {
   const n = String(o.s.name || '').split('  -  ')[0].replace(/^(\d+-\d+|FORT|CASTLE|SECRET)\s+/, '').trim();
   return o.k === 'level' && o.s.id === '1-1' && /^kinan vs/i.test(n) ? 'HOME' : n;   /* 1-1's stop is named after the game */
@@ -10335,7 +10343,7 @@ const bookAt = (id) => { const n = Number(id.slice(5)); return n > 24 ? ['Christ
 const BOOK_ROOMS = { song: 3, scale: 4, socks: 6, puck: 8, train: 9, bake: 10, lights: 13, elves: 14, beam: 15, clocks: 20, crane: 21, art: 22 };
 function bookDraw() {
   const J = progress.jokes || {}, G = bookGold(), rooms = Object.keys(BOOK_ROOMS), say = $('#bookSay'), body = $('#bookBody');
-  $('#bookTabs').innerHTML = [['jokes', "Dad's jokes", xjN(), xjKeys.length], ['pieces', 'Puzzle pieces', pzPieces(), rooms.length], ['canes', 'Golden canes', G.length, XMAS_LEVELS.length]].map(([k, n, a, b]) =>
+  $('#bookTabs').innerHTML = [['jokes', "Dad's jokes", xjN(), xjKeys.length], ['pieces', 'Puzzle pieces', pzPieces(), rooms.length], ['canes', 'Golden canes', G.length, xmasShown().length]].map(([k, n, a, b]) =>
     '<button class="mitem bktab' + (bookTab === k ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (bookTab === k) + '" data-tab="' + k + '"><b>' + n + '</b><span>' + a + ' of ' + b + '</span></button>').join('');
   body.className = 'bkgrid bk-' + bookTab;
   if (bookTab === 'jokes') {
@@ -10345,8 +10353,8 @@ function bookDraw() {
     say.textContent = pzPieces() === rooms.length ? 'Every single puzzle, all by yourself. Detective Kinan, that is AMAZING.' : 'Solve a puzzle room without the arrow showing you where, and its gold piece is yours. You can always go back.';
     body.innerHTML = rooms.map((k) => { const id = 'xmas-' + BOOK_ROOMS[k], got = pzHas(k), seen = got || !!(progress.xmas || {})[id]; return '<div class="mitem bk' + (got ? ' got' : '') + '"><b>' + (seen ? escAttr(PZ_NAMES[k]) : '? ? ?') + '</b><small>' + bookAt(id).join(' · ') + '</small></div>'; }).join('');
   } else {
-    say.textContent = G.length === XMAS_LEVELS.length ? 'All of them! There is not one golden candy cane left in the whole of Christmas.' : 'One golden candy cane is hidden in every level. Look where nobody would look.';
-    body.innerHTML = [1, 2, 3, 4].map((w) => [1, 2, 3, 4, 5, 6, 7].map((q) => { const id = 'xmas-' + (q === 7 ? 24 + w : (w - 1) * 6 + q), got = goldenHas(id); return '<div class="mitem bk' + (got ? ' got' : '') + '"><b>' + (q === 7 ? 'Climb' : w + '-' + q) + '</b><small>' + (got ? 'found' : 'hidden') + '</small></div>'; }).join('')).join('');
+    say.textContent = G.length === xmasShown().length ? 'All of them! There is not one golden candy cane left in the whole of Christmas.' : 'One golden candy cane is hidden in every level. Look where nobody would look.';
+    body.innerHTML = [1, 2, 3, 4].map((w) => [1, 2, 3, 4, 5, 6, 7].map((q) => { const id = 'xmas-' + (q === 7 ? 24 + w : (w - 1) * 6 + q), got = goldenHas(id); return '<div class="mitem bk' + (got ? ' got' : '') + '"><b>' + (q === 7 ? 'Climb' : w + '-' + q) + '</b><small>' + (got ? 'found' : 'hidden') + '</small></div>'; }).join('')).join('') + (julyOpen() ? '<div class="mitem bk' + (goldenHas('xmas-29') ? ' got' : '') + '"><b>July?!</b><small>' + (goldenHas('xmas-29') ? 'found' : 'hidden') + '</small></div>' : '');
   }
 }
 $('#bookBtn').addEventListener('click', () => { SFX.click(); menuGo('book'); });
@@ -27509,7 +27517,7 @@ function titleScreen() {
     '</div><div class="titleside">' +
     '<div class="titlego' + (xs ? ' two' : '') + '">' +
     '<button class="modebtn go btnbeat" id="startBtn" type="button"><span class="mico">' + uiImg('cake') + '</span><span class="mt"><b>PLAY · ' + (mapGo ? 'CONTINUE' : 'START') + '</b><small id="saveNote">' + escAttr(playSub) + '</small></span></button>' +
-    (xs ? '<button class="modebtn xmasbtn" id="xmasBtn" type="button"><span class="mico">' + uiImg('tree') + '</span><span class="mt"><b>CHRISTMAS SPECIAL</b><small>' + (xmasDone() ? xmasDone() + ' of ' + XMAS_LEVELS.length + ' levels solved' : '4 mysteries · ' + XMAS_LEVELS.filter(([id]) => !isXBonus(id)).length + ' new levels + ' + Object.keys(XMAS_BONI).length + ' big climbs') + '</small></span></button>' : '') +
+    (xs ? '<button class="modebtn xmasbtn" id="xmasBtn" type="button"><span class="mico">' + uiImg('tree') + '</span><span class="mt"><b>CHRISTMAS SPECIAL</b><small>' + (xmasDone() ? xmasDone() + ' of ' + xmasShown().length + ' levels solved' : '4 mysteries · ' + XMAS_LEVELS.filter(([id]) => !isXBonus(id)).length + ' new levels + ' + Object.keys(XMAS_BONI).filter((id) => !XMAS_BONI[id].secret).length + ' big climbs') + '</small></span></button>' : '') +
     '<div class="toughrow" id="toughTitle" role="radiogroup" aria-label="How tough?"></div>' +
     '<div class="titlerow">' +
     '<button class="btn titlebtn" id="titleMenuBtn" type="button" aria-haspopup="dialog" aria-controls="menu">☰ Menu</button>' +

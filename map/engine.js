@@ -321,12 +321,17 @@ function build(w){
   w.overs=(w.overProps||[]).map(p=>{const c=document.createElement('canvas');c.width=WW;c.height=WH;const G0=G;G=c.getContext('2d');LBL=[];TXT=[];P[p[0]](...p.slice(1));LBL=null;TXT=null;G=G0;return overBox(w,c,p[2]);});
   G=x;w.base=base;}
 function onBridge(w,X,Y){return (w.bridgeBoxes||[]).some(([a,b,c,d])=>X>=a&&X<=c&&Y>=b&&Y<=d);}
+/* a stop with hide: true (the Christmas maps' surprise) and its trail are not drawn at all until the game opens it; then the
+   world's day list (drawn over the night, in full light) and the trail appear on the finished map */
+const veiled=(w,e)=>[e.a,e.b].some(k=>typeof k==='number'&&w.stops[k].hide);
+function unveil(w,t){if(!w.stops.some(s=>s.hide&&s.state!=='locked'))return;for(const a of (w.day||[]))A[a[0]](t,...a.slice(1));
+  for(const e of w.E)if(veiled(w,e))for(const[c,wd]of [['#8a6420',9],['#f4dca8',7],['#fff1c8',2]]){G.strokeStyle=c;G.lineWidth=wd;G.lineJoin=G.lineCap='round';G.beginPath();e.geo.forEach(([a,b],i)=>i?G.lineTo(a,b):G.moveTo(a,b));G.stroke();}}
 function drawPath(w,g){G=g;g.lineJoin='round';g.lineCap='round';
   const stroke=(pts,c,wd,dash)=>{if(pts.length<2)return;g.strokeStyle=c;g.lineWidth=wd;g.setLineDash(dash||[]);g.beginPath();pts.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.stroke();g.setLineDash([]);};
   /* Shad: one solid trail per world. tan = the warm yellow trail of the real cities */
   const PS={tan:['#7a5420','#f0cf6a','#fff0b0'],gravel:['#4a3a2a','#b8ac94','#d8cfba'],sand:['#8a6420','#f4dca8','#fff1c8'],brick:['#1b1220','#f6c445','#ffe58a'],metal:['#2b2f45','#c9d0dc','#ffffff'],snow:['#6b7090','#eef2fa','#ffffff'],candy:['#7d1f33','#ffffff','#e8364b']};
   const onRoad=(X,Y)=>(w.roads||[]).some(r=>polyDist(r,X,Y)<9);
-  w.E.forEach(e=>{if(e.road)return; /* on a road, the road IS the path */
+  w.E.forEach(e=>{if(e.road||veiled(w,e))return; /* on a road, the road IS the path */
     const style=e.style||w.path||'tan';const floating=style==='neon'||style==='glass'||style==='rainbow';
     const runs=[];let run=[];for(const q of e.geo){const show=floating||!(onRoad(q[0],q[1])||onBridge(w,q[0],q[1])||!w.M(q[0],q[1]));if(show)run.push(q);else{if(run.length>1)runs.push(run);run=[];}}if(run.length>1)runs.push(run);
     for(const r of runs){if(!floating&&segLen(r)<16)continue;
@@ -357,12 +362,12 @@ const NODE={red:['#e8364b','#ff8a9a'],open:['#f6c445','#fff3c4'],lock:['#7d86a8'
 /* the kind a world file gave a stop (its st): level | fort | secret | boss | shop | travel */
 const kindOf=s=>s.kind||(s.st==='open'||s.st==='lock'||s.st==='red'?'level':s.st);
 /* a world's last trail stop (its castle): a bonus stop the game adds after the castle never counts as the end of the trail */
-function lastStop(w){let k=w.stops.length-1;while(k>0&&kindOf(w.stops[k])==='bonus')k--;return k;}
+function lastStop(w){let k=w.stops.length-1;while(k>0&&(kindOf(w.stops[k])==='bonus'||w.stops[k].hide))k--;return k;}
 /* a little traffic cone beside a stop whose level is still being built ("Coming soon") */
 function cone(X,Y){px('#1b1220',X-4,Y,9,2);px('#1b1220',X-3,Y-8,7,8);px('#ff8a3d',X-2,Y-7,5,7);px('#ffffff',X-2,Y-4,5,1);px('#ff8a3d',X-3,Y-1,7,1);px('#ffd9b0',X-1,Y-7,1,2);}
 /* a stop drawn by its state: locked = faded, open = yellow with a pulse ring, beaten = red; forts and castles fly a
    flag in the same colours (yellow open, red cleared); a secret's star only shines once a secret exit has opened it */
-function node(s,t){const k=kindOf(s);if(k==='travel')return;const[X,Y]=s.at;const st=s.state||(k==='level'?(s.st==='lock'?'locked':s.st==='red'?'beaten':'open'):'open');
+function node(s,t){const k=kindOf(s);if(k==='travel'||s.hide&&s.state==='locked')return;const[X,Y]=s.at;const st=s.state||(k==='level'?(s.st==='lock'?'locked':s.st==='red'?'beaten':'open'):'open');
   const lock=st==='locked',done=st==='beaten',flag=lock?'#7d86a8':done?'#e8364b':'#f6c445';
   G.save();if(lock)G.globalAlpha=k==='secret'?0.35:0.6;
   if(k==='fort'){G.fillStyle='rgba(0,0,0,.35)';G.beginPath();G.ellipse(X,Y+6,10,3,0,0,Math.PI*2);G.fill();box('#9aa3b2',X-7,Y-9,14,14);px('#dfe5ee',X-7,Y-9,14,2);[-7,-2,3].forEach(o=>box('#9aa3b2',X+o,Y-13,4,4));box('#2b2f45',X-2,Y-1,4,6);px('#1b1220',X+6,Y-22,1,10);px('#1b1220',X+6,Y-23,8,6);px(flag,X+7,Y-22,6,4);}
@@ -370,6 +375,9 @@ function node(s,t){const k=kindOf(s);if(k==='travel')return;const[X,Y]=s.at;cons
     G.fillStyle='rgba(0,0,0,.35)';G.beginPath();G.ellipse(X+1,Y+6,10,3,0,0,Math.PI*2);G.fill();
     px('#1b1220',X-7,Y-10,16,16);px(lock?'#9aa3b2':'#f6c445',X-6,Y-5,10,10);px(lock?'#c9cfe6':'#fff3c4',X-6,Y-9,14,4);px(lock?'#6b7390':'#c9922f',X+4,Y-9,4,14);
     px('#e8364b',X-3,Y-2,4,4);px('#ffffff',X-6,Y-5,10,1);}
+  else if(s.sun){   /* the stop that should not be there: a hot little sun */
+    G.fillStyle='rgba(0,0,0,.35)';G.beginPath();G.ellipse(X,Y+7,10,3,0,0,Math.PI*2);G.fill();G.save();G.translate(X,Y);G.rotate(t/1400);for(const[c,q]of [['#1b1220',1.4],[done?'#e8364b':'#ff9a2e',0]]){G.fillStyle=c;for(let i=0;i<8;i++){G.rotate(Math.PI/4);G.beginPath();G.moveTo(-3-q,-6);G.lineTo(0,-13-q*1.6);G.lineTo(3+q,-6);G.fill();}}G.restore();
+    G.fillStyle='#1b1220';G.beginPath();G.arc(X,Y,8,0,Math.PI*2);G.fill();G.fillStyle=done?'#ff8a9a':'#ffd93d';G.beginPath();G.arc(X,Y,6.6,0,Math.PI*2);G.fill();px('#1b1220',X-3,Y-2,2,2);px('#1b1220',X+2,Y-2,2,2);px('#1b1220',X-2,Y+2,5,1);px('#fff6d0',X-4,Y-5,3,1);}
   else if(k==='secret'){const R=8,r2=3.5;G.fillStyle='rgba(0,0,0,.35)';G.beginPath();G.ellipse(X,Y+6,8,3,0,0,Math.PI*2);G.fill();G.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r2:R;G.lineTo(X+Math.cos(a)*rr,Y+Math.sin(a)*rr);}G.closePath();G.fillStyle='#1b1220';G.lineWidth=3;G.strokeStyle='#1b1220';G.stroke();G.fillStyle=lock?'#7d86a8':done?'#e8364b':Math.sin(t/250)>0?'#f6c445':'#ffe58a';G.fill();}
   else{const[c,hl]=NODE[k==='boss'?'boss':k==='shop'?'shop':lock?'lock':done?'red':'open'];const r=k==='boss'?8:6;
     G.fillStyle='rgba(0,0,0,.35)';G.beginPath();G.ellipse(X,Y+5,r+2,3,0,0,Math.PI*2);G.fill();
@@ -743,7 +751,7 @@ function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();
   x.save();x.translate(-cx,-cy);G=x;
   const wat=WATER[w.water];for(let i=0;i<150;i++){const X=Math.round((hash(i,1)*w.WW+t*0.012*(i%3+1))%w.WW),Y=Math.round(hash(i,2)*w.WH);if(!w.M(X,Y)&&!w.M(X,Y-CLIFF)&&!w.M(X,Y-5)&&!onBridge(w,X,Y)&&Math.sin(t/300+i)>0)px(wat.sh,X,Y,w.water==='space'||w.water==='void'?1:3,1);}
   for(const a of (w.anim||[]))A[a[0]](t,...a.slice(1));
-  dusk(w,0,0,t);w.stops.forEach(s=>node(s,t));drawCelebrate(w,t,dt);castOf(w,t);drawWorldText(w);drawGate(w,t,!walk&&!cross);
+  dusk(w,0,0,t);unveil(w,t);w.stops.forEach(s=>node(s,t));drawCelebrate(w,t,dt);castOf(w,t);drawWorldText(w);drawGate(w,t,!walk&&!cross);
   if(cross){const o=W[cross.other];x.save();x.translate(cross.off[0],cross.off[1]);for(const a of (o.anim||[]))A[a[0]](t,...a.slice(1));dusk(o,cross.off[0],cross.off[1],t);castOf(o,t);o.stops.forEach(s=>node(s,t));drawWorldText(o);x.restore();}
   if(w.travel&&!cross){drawRide(w.ride||'bus',p[0],p[1],face,t);drawOvers(w,p);x.restore();G=x;fx(t);hud();plaque(w.hud);overlays(dt);return;}
   if(cross&&cross.ride){drawRide(cross.ride,p[0],p[1],face,t);x.restore();G=x;fx(t);hud();plaque(crossLabel(W[cross.other],cross.dir));overlays(dt);return;}
