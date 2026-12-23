@@ -1,0 +1,17 @@
+/* Menu › Jump to a level: the little picture on each world's card is a piece of that world's own map (map/engine.js), drawn by the game.
+   Run again when a map changes: serve the repository on a port, then
+     NODE_PATH=$(npm root -g) node tools/menu-pics/shoot.cjs http://127.0.0.1:PORT OUT_FOLDER
+     python3 tools/menu-pics/pack.py OUT_FOLDER index.html      (cuts the pieces and puts them in index.html as WORLD_PICS) */
+const { chromium } = require('playwright'), fs = require('fs');
+(async () => {
+  const [, , url, out] = process.argv; fs.mkdirSync(out, { recursive: true });
+  const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1180, height: 746 }, serviceWorkers: 'block' })).newPage();
+  const boot = async () => { await p.goto(url + '/index.html?devtools=1'); await p.waitForFunction(() => window.__k11 && KinanLevels.ready); };
+  const keep = (n, d) => fs.writeFileSync(out + '/' + n + '.png', Buffer.from(d.split(',')[1], 'base64'));
+  await boot(); await p.evaluate(() => __k11.worldMap()); await p.waitForSelector('#owPlay'); await p.waitForTimeout(800);
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]) keep('w' + String(n).padStart(2, '0'), await p.evaluate((n) => { const w = KINAN.W.find((q) => q.n === n && !q.bonus); window.__maps([n]); return w.base.toDataURL(); }, n));   /* the ground and the places, no names or stops */
+  await boot(); await p.evaluate(() => document.querySelector('#xmasBtn').click()); await p.waitForSelector('#owPlay'); await p.waitForTimeout(800);   /* (December only: the title's Christmas button) */
+  const x = await p.evaluate(() => { KINAN.full(); for (const w of KINAN.X) { w.labels = []; w.texts = []; w.signs = []; } return KINAN.full(); });
+  x.forEach((d, i) => keep('x' + (i + 1), d));
+  await b.close();
+})();
