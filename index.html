@@ -32802,7 +32802,7 @@ function arenaBotInput() {
     for (let x = lo; x <= hi; x += 4) {
       let near = 1e9;
       for (const d of danger) near = Math.min(near, Math.abs(x - d[0]) - d[1]);
-      const fromBoss = Math.abs(x - bc) - keep;
+      const fromBoss = A.xf ? 60 : Math.abs(x - bc) - keep;   /* (the wizard floats: he hurts nobody by being near, and his ice may lie right under him) */
       const crosses = sign(x - pc) === sign(bc - pc) && Math.abs(x - pc) > Math.abs(bc - pc);   /* the far side of the boss */
       let through = 0;   /* B2: a kid steps back out of the shadows rather than running through three more of them */
       for (const m of A.marks) if ((m.x - pc) * (m.x - x) < 0) through++;
