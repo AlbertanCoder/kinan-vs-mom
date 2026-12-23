@@ -3936,7 +3936,7 @@ function playLevel(idOrDef) {
   const C = buildLevel(def);
   showGame(true);
   startStage(C.i, true, C);
-  if (def.heartEvery) nextHeartAt = def.heartEvery;   /* Season 2: rarer candle hearts */
+  if (def.heartEvery) nextHeartAt = Math.round(def.heartEvery * xmasHard().canes);   /* Season 2: rarer candle hearts */
   running = true; run(); draw(); paused = false; last = 0; acc = 0;
   const powers = petPowersLine();
   toast('<b>' + escAttr(levelTag(def.id) + ' · ' + def.name) + '</b>' + (powers ? '<br>' + powers : ''), powers ? 3200 : 1700);
@@ -10951,8 +10951,51 @@ function makeFoe(f) {
   if (f.type === 'bully') { o.h = 17; o.w = 11; o.y -= 4; }
   if (def.beh === 'charger') o.face = -1;
   if (def.beh === 'peeker') o.vx = 0;
-  o.vx *= tough().foe;
+  o.vx *= tough().foe * xmasHard().foe;
   return o;
+}
+
+/* HARD, the Christmas levels 13 to 22 (2026-12-23, the inspection: "Hard is mild until level 22"): a few more of the monsters a level already
+   has, in the places that make him think: right behind one that was alone, a few steps behind a jump (he sees them from the other side), or in the
+   longest quiet stretch. Never
+   near a flag, a puzzle, a ride, a toy, water, a rope or a boss, and only on flat ground with room to jump. More of them level by level.
+   The level files stay as they are, and EASY and MEDIUM have none of this. */
+const X_HARD = [{ canes: 1, foe: 1 }, { canes: 1.5, foe: 1.06 }, { canes: 2, foe: 1.12 }, { canes: 1.5, foe: 1.06 }];   /* HARD, level 1-12, 13-18, 19-22, 23 on (those were hard already): a heart for more candy canes, and a little more speed in the monsters' legs */
+const xmasHard = () => { const n = tough().more && L && L.authored && isXmas(L.levelId) ? Number(String(L.levelId).slice(5)) : 0; return X_HARD[n < 13 ? 0 : n < 19 ? 1 : n < 23 ? 2 : 3]; };
+const XMAS_MORE = { 13: 2, 14: 3, 15: 5, 16: 5, 17: 6, 18: 6, 19: 7, 20: 7, 21: 8, 22: 5 };
+function xmasMore(L) {
+  const n = XMAS_MORE[Number(String(L.levelId).slice(5))] || 0, S = L.s2; if (!n || !S) return [];
+  const no = [[-9, L.startT[0] + 24]], ban = (a, b, m) => no.push([Math.min(a, b) - m, Math.max(a, b) + m]), px = (v) => v / T;
+  for (const q of S.cps || []) ban(q.tx, q.tx, 6);
+  for (const q of S.hazards || []) ban(px(q.x0), px(q.x1), 4);
+  for (const q of S.w3 || []) ban(px(q.a || q.x), px(q.b || q.x + (q.wide || 0)), 5);
+  for (const q of S.water || []) ban(px(q.x0), px(q.x1), 3);
+  for (const q of S.toy1 || []) ban(q.c - (q.r || 6), q.c + (q.r || 6), 3);
+  for (const k of ['pz', 'climbs', 'ropes', 'bars', 'rings', 'drafts', 'warps', 'skate', 'bosses', 'dark']) for (const q of S[k] || []) { const a = [q.x0, q.x1, q.x, q.startX, q.endX, q.a && q.a.x, q.b && q.b.x].filter((v) => typeof v === 'number' && v > 40); if (a.length) ban(px(Math.min(...a)), px(Math.max(...a)), 10); }
+  for (const c of S.ice || []) ban(c[0], c[0], 5);
+  for (const m of L.tw && L.tw.movers || []) if (typeof m.x === 'number') ban(px(m.x), px(m.x + (m.w || 16)), 5);
+  if (L.arena) ban(L.arena.gateL - 12, L.w, 0); if (L.goal) ban(L.goal.tx - 14, L.w, 0);
+  const top = (tx) => { if (!solid(tx, 13)) return null; let y = 13; while (y > -(L.up | 0) && solid(tx, y - 1)) y--; return y; };
+  const ground = L.foes.filter((f) => /^(walker|hopper)$/.test(FOE[f.type].beh)), all = L.foes.filter((f) => FOE[f.type].beh !== 'flyer').map((f) => f.tx), out = [], cand = [];
+  if (!ground.length) return [];
+  for (let tx = 20; tx < L.w - 20; tx++) {
+    if (no.some((q) => tx >= q[0] && tx <= q[1])) continue;
+    const y = top(tx); if (y == null) continue; let ok = true;
+    for (let k = -4; k <= 4 && ok; k++) { if (top(tx + k) !== y) ok = false; for (let j = 1; j <= 5 && ok; j++) if (tileAt(tx + k, y - j)) ok = false; }
+    if (ok) cand.push({ tx: tx, ty: y - 1, jump: (S.hazards || []).some((q) => tx - px(q.x1) >= 5 && tx - px(q.x1) <= 10) ? 14 : 0 });
+  }
+  const twos = [];
+  while (out.length < n) {
+    let best = null, bs = 6; const pair = out.length % 2 === 0;   /* every other one walks right behind a monster that was alone: over the first, and there is the second */
+    for (const c of cand) {
+      const ds = all.map((x) => Math.abs(x - c.tx)), d = Math.min(26, ...ds), f = L.foes.find((q) => c.tx - q.tx === 4 && q.ty === c.ty && !twos.some((x) => Math.abs(x - q.tx) < 30)), s = pair ? (f && ds.filter((x) => x < 9).length === 1 ? 40 - Math.abs(c.tx - L.w * (0.25 + 0.6 * out.length / n)) / 20 : 0) : d < 6 ? 0 : d + c.jump;
+      if (s > bs) { bs = s; best = c; }
+    }
+    if (!best && pair) { for (const c of cand) { const d = Math.min(26, ...all.map((x) => Math.abs(x - c.tx))); if (d >= 6 && d + c.jump > bs) { bs = d + c.jump; best = c; } } }
+    if (!best) break; all.push(best.tx); twos.push(best.tx);
+    const near = ground.slice().sort((p, q) => Math.abs(p.tx - best.tx) - Math.abs(q.tx - best.tx))[0]; out.push({ tx: best.tx, ty: best.ty, type: near.type });
+  }
+  return out;
 }
 
 function startStage(i, silent, custom) {
@@ -10970,6 +11013,7 @@ function startStage(i, silent, custom) {
   const thin = tough().thin || (!tough().more && /^([2-9]|1[0-5])-1$/.test(L.levelId || '') ? 4 : 0);   /* EASY: every third one stays home. MEDIUM: every fourth, in the first level after a world's big boss (a breather) */
   foes = L.foes.map((f, k) => Object.assign(makeFoe(f), { idx: k })).filter((f) => !(thin && f.idx % thin === 1));
     /* idx: which stage enemy this is, for saves */
+  if (custom && custom.authored && tough().more && isXmas(custom.levelId)) for (const f of xmasMore(custom)) foes.push(Object.assign(makeFoe(f), { idx: foes.length + 1000, more: true }));
   candles = L.candles.filter((c) => !solid(c.tx, c.ty)).map((c) => ({ x: c.tx * T + 5, y: c.ty * T + 4, w: 6, h: 10, got: false }));
   totalCandles = candles.length;
   for (const k in L.gifts) if (L.gifts[k] === 'candle') totalCandles++;
@@ -11585,7 +11629,7 @@ function addCandle(n) {
   got += n;
   addScore(10 * n);
   if (got >= nextHeartAt) {
-    const LD = L && L.levelDef, every = (LD && LD.heartEvery) || 25, cap = Math.min(tough().cap, (LD && LD.maxHearts) || 5);   /* Season 2: a level may make candle hearts rarer */
+    const LD = L && L.levelDef, every = Math.round(((LD && LD.heartEvery) || 25) * xmasHard().canes), cap = Math.min(tough().cap, (LD && LD.maxHearts) || 5);   /* Season 2: a level may make candle hearts rarer */
     nextHeartAt += every;
     if (P.hp >= cap) { updHud(); return; }
     P.max = Math.min(cap, Math.max(P.max, P.hp + 1));
@@ -30635,9 +30679,9 @@ const XF = {
       if (X.carry && !P.dead && Math.abs(pc - X.tree) < 18) { X.carry = false; X.under++; X.seen = 0; X.calm = 110; arenaHit(b, A, { x: X.tree, xf: true, word: ['11:59!', 'MIDNIGHT!', '12:01!'][X.under - 1] }); return; }
       /* a squeaky toy: she turns round to look */
       for (const q of X.toys) {
-        if (q.sq > 0) { q.sq--; continue; }
+        if (q.sq > 0) { if (!q.flat) q.sq--; continue; }
         if (!P.onGround || Math.abs(pc - q.x) > 10 || Math.abs(P.y + P.h - A.floorY) > 4) continue;
-        q.sq = 100; SFX.spring(); pop(q.x, A.floorY - 30, 'SQUEAK!', 50, '#ffd34a'); arenaLog(A, 'squeak');
+        q.sq = 100; SFX.spring(); q.n = (q.n || 0) + 1; q.flat = !tough().more && q.n >= (A.helped || tough().soft ? 2 : 3); pop(q.x, A.floorY - 30, q.flat ? 'SQUEA... PFFFT!' : 'SQUEAK!', 50, '#ffd34a'); arenaLog(A, 'squeak');   /* (EASY and MEDIUM: a toy he stepped on again and again has no squeak left) */
         if (!A.said.squeak) { A.said.squeak = 1; arenaSay(A, A.K.lines.first.squeak); }
         if (b.state === 'pace' || b.state === 'turn' || b.state === 'peek') { b.state = 'look'; b.t = 34; b.vx = 0; X.peek = false; X.to = sign(q.x - (b.x + b.w / 2)) || 1; }
       }
@@ -30733,7 +30777,7 @@ const XF = {
       const X = A.xf, b = A.boss, pc = xfPc(), bc = b.x + b.w / 2, d = pc - bc, goal = X.carry ? X.tree : X.gift ? X.gift.x : pc;
       let dir = 0, jump = false;
       const go = (x, near) => { dir = Math.abs(x - pc) > (near || 5) ? sign(x - pc) : 0; };
-      const air = A.shots.filter((s) => !s.friendly && !s.roll && s.tx != null), roll = A.shots.some((s) => s.roll && Math.abs(s.x + s.w / 2 - pc) < 38 && sign(pc - s.x) === sign(s.vx));
+      const air = A.shots.filter((s) => !s.friendly && !s.roll && s.tx != null), come = A.shots.find((s) => s.roll && Math.abs(s.x + s.w / 2 - pc) < 96 && sign(pc - s.x) === sign(s.vx)), roll = come && Math.abs(come.x + come.w / 2 - pc) < 24 + 6 * Math.abs(come.vx - P.vx);
       if (b.state === 'windup' || b.state === 'recover') {   /* found: out from under the socks, jump the laundry */
         const m = air.find((s) => Math.abs(s.tx - pc) < 26);
         if (m) dir = sign(pc - m.tx) || -b.face; else if (b.state === 'windup' && Math.abs(d) < 60) dir = sign(d) || 1;
@@ -30748,9 +30792,11 @@ const XF = {
         else if (between && !ahead && dist < 46) dir = 0;   /* right behind her: not so close */
         else go(goal, 5);
         if (X.gift && X.phase === 3 && Math.abs(goal - pc) < 12 && !danger) jump = true;
-        const toy = X.toys.find((q) => q.sq <= 0 && (q.x - pc) * dir > 0 && Math.abs(q.x - pc) < 30);
+        const toy = X.toys.find((q) => q.sq <= 0 && (q.x - pc) * dir > 0 && Math.abs(q.x - pc) < 18 + 11 * Math.abs(P.vx));
         if (toy && dir) jump = true;
       }
+      if (come) { if (!air.some((s) => Math.abs(s.tx - pc) < 26)) dir = 0; jump = !!roll; }   /* (her laundry may still be rolling when she walks on: stand, hop over it) */
+      else if (dir && A.shots.some((s) => s.roll && (s.x + s.w / 2 - pc) * dir > -8 && Math.abs(s.x + s.w / 2 - pc) < 64)) dir = 0;   /* (and do not land on it from behind) */
       return { dir: dir, jump: jump, hold: !!X.toys.some((q) => Math.abs(q.x - pc) < 34) || (X.phase === 3 && !!X.gift) };
     },
     info: (X) => ({ present: X.gift ? { x: Math.round(X.gift.x), y: X.gift.y } : null, carry: X.carry, under: X.under, seen: X.seen, hidden: !!X.spot, caught: X.caught, beam: X.beam, tree: X.tree, hide: X.hide.map((h) => h.x), calm: X.calm })
@@ -31377,7 +31423,7 @@ XF.boxes = {
     if (b.state === 'hide') {
       const jackless = X.boxes.filter((B) => B.peek && B.peek.t > 4 && B.peek.who !== 'jack' && B.peek.len - B.peek.t > Math.abs(B.x - pc) / 2.4 + 22).sort((p, q) => Math.abs(p.x - pc) - Math.abs(q.x - pc))[0];
       if (jackless) { const d = jackless.x - pc - P.vx * 5; dir = Math.abs(d) > 5 ? sign(d) : 0; if (Math.abs(jackless.x - pc) < 13) jump = true; }
-      else if (P.onGround) { const m = xfLo(A) + 156 + (X.n % 600 < 300 ? 0 : 72); dir = Math.abs(m - pc) > 8 ? sign(m - pc) : 0; }
+      else { const m = xfLo(A) + 156 + (X.n % 600 < 300 ? 0 : 72), d = m - pc - P.vx * 5; dir = Math.abs(d) > 8 ? sign(d) : 0; }   /* (off a lid too: he would hop there for ever) */
       if (air && P.onGround && !(jackless && Math.abs(jackless.x - pc) < 12)) dir = sign(pc - air.tx) || 1;
     } else if (b.state !== 'apart' && b.state !== 'hurt' && b.state !== 'rattle') {
       const d = bc - pc; if (Math.abs(d) < 84) dir = -sign(d); if (air) dir = sign(pc - air.tx) || 1; if ((pc < lo && dir < 0) || (pc > hi && dir > 0)) { dir = sign(d); jump = Math.abs(d) < 46; }
