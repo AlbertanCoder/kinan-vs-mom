@@ -4251,7 +4251,7 @@ function xmasScreen(o) {
     xmapGift(spot.w); xmapWorld = 0; xmapArrive(spot.w);
     Story.render();
     if (o.after && o.world != null && spot.w < 4 && !(progress.xmas || {})[xmasIdAt(spot.w + 1, 0)]) setTimeout(() => {   /* the present is open: on into the next world, by himself */
-      const m = progress.xmap || {}; if (tok === owToken && owOn && !el.screen.hidden && el.screen.classList.contains('owmode') && m.w === spot.w && m.at === spot.at && el.themenu.hidden) window.KINAN.go(1);
+      const m = progress.xmap || {}; if (tok === owToken && owOn && !el.screen.hidden && el.screen.classList.contains('owmode') && m.w === spot.w && m.at === spot.at && menuEl.hidden) window.KINAN.go(1);
     }, 2700);
   }).catch((e) => {
     console.warn('[map] could not open the Christmas map', e);
