@@ -77,3 +77,18 @@ def bones3(a, golden=True):     # one on each side: whichever way he looks, the 
     sh(a, x + 7, x + 9, top(9)); a.cand([[x + 7, 2], [x + 9, 2], [x + 14, 9], [x + 20, 2], [x + 22, 2], [x + 24, 8]])
     if golden: gold(a, x + 8, 2)
     toy(a, 'bones', x, 27, calm='SHHH!', who=[['tri', 4, 3, 2, 2, 19.4, 0], ['ptero', 3, 6, 15.5, 5, 19.5, 0]], bank=[0, 20], way=[['pad', 0], ['pad', 1], ['at', 20, 23, 9]])
+
+# ---- 20 SET THE CLOCK: hours are 0..3 = 12, 3, 6, 9 o'clock. doors=[dx, wide, high, [hours]], birds=[dx, h, wide, [hours]], mouse=[hole, runs to, [hours]]. `need` = the hour the robot wants before each step of its way
+def hour1(a, visible=None):     # safe: the door opens at 3. (At 6 a cuckoo comes out: the way up to the heart)
+    x = a.c; a.g(x, x + 19); wall(a, x + 13, x + 15, 9, 3)
+    a.cand([[x + 8, 8], [x + 10, 8], [x + 13, 2], [x + 15, 2], [x + 14, 11], [x + 18, 9]]); seen(a, x + 9, top(7), visible)
+    toy(a, 'hour', x, 20, knobs=[[2, 4]], calm='CLOSED TODAY!', hour=0, doors=[[13, 3, 3, [1]]], birds=[[8, 3, 3, [2]], [11, 6, 2.4, [2]]], bank=[0, 16], way=[['at', 16, 20, 0]], need=[1])
+def hour2(a):                   # a pit: at 3 there is a hole in the bridge, at 6 only the middle (and the mouse!), at 9 they are all out
+    x = a.c; a.g(x, x + 10); pit(a, x + 11, x + 21); a.g(x + 22, x + 27)
+    a.cand([[x + 12, 8], [x + 13, 8], [x + 16, 7], [x + 17, 7], [x + 20, 8], [x + 21, 8]])
+    toy(a, 'hour', x, 28, knobs=[[2, 4]], calm='CLOSED TODAY!', hour=0, birds=[[11.8, .6, 2.5, [1, 3]], [15.2, 1.2, 2.5, [2, 3]], [18.6, .6, 2.5, [1, 3]]], mouse=[[8.6, .5, [2]]], bank=[0, 11], way=[['pad', 0], ['pad', 1], ['pad', 2], ['at', 22, 27, 0]], need=[3, 3, 3, 3])
+def hour3(a, golden=True):      # two clocks, one time: 3 gets him up, but the last cuckoo only comes at 6. (And what opens at midnight?)
+    x = a.c; a.g(x, x + 27); wall(a, x + 19, x + 23, 9, 2); a.sol(x + 23, 10, x + 23, 11)
+    a.cand([[x + 9, 8], [x + 11, 5], [x + 15, 3], [x + 19, 2], [x + 21, 2], [x + 23, 2], [x + 19, 11], [x + 26, 8]])
+    if golden: gold(a, x + 21, 11)
+    toy(a, 'hour', x, 28, knobs=[[2, 4], [11, 10]], calm='CLOSED TODAY!', hour=3, doors=[[19, 4, 2, [0]]], birds=[[6.9, 3, 2.6, [1]], [9.9, 6, 4.3, [1, 2]], [15.3, 8, 2.6, [2]]], mouse=[[15.6, .5, [1]]], bank=[0, 19], way=[['pad', 0], ['pad', 1], ['pad', 2], ['at', 19, 24, 9]], need=[1, 1, 2, 2])

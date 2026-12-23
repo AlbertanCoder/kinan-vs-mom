@@ -287,7 +287,7 @@ function pageInstall() {
       if (M.wait > 0) M.wait--;
       else {
         const all = [bank, ...way.map(rect)].every((r, i, l) => !i || link(l[i - 1], r));
-        const w = t4Wish[t.k] ? t4Wish[t.k](t, { at, all, ok: to && link(here, to), to, here, cx, knob, m: M, P }) : 'go';
+        const w = t4Wish[t.k] ? t4Wish[t.k](t, { at, all, ok: to && link(here, to), to, here, cx, knob, mem: M, P }) : 'go';
         if (w === 'run') return null;
         if (w === 'go' && to) {
           const want = Math.max(to.x0 + 8, Math.min(to.x1 - 8, cx)), away = Math.max(to.x0 - here.x1, here.x0 - to.x1, 0), dy = here.y - to.y; tx = want; still = false;
@@ -326,6 +326,12 @@ function pageInstall() {
       const end = t.x + t.o.way[t.o.way.length - 1][1] * 16;
       if (b.home > t.x + t.w / 2) { const e = t.x + t.o.bank[1] * 16 - 30; return Math.abs(q.cx - e) > 8 && q.cx < e ? { tx: e } : { face: -1 }; }
       const spot = end - (t.who.length > 1 ? 40 : 12); return q.cx < spot - 6 ? { tx: spot } : { face: 1 };
+    },
+    hour(t, q) {   /* what hour does the next step need? Set it, wait until everything has moved, go; and hop over the mouse */
+      const ms = t.mice.find((s) => s.st === 1 && s.n > 34 && s.x > q.cx && s.x - q.cx < 42); if (ms) { if (q.mem.ms !== t.h) { q.mem.ms = t.h; q.mem.slow = a0.clumsy && Math.random() < 0.4; } if (!q.mem.slow) return { tx: Math.min(q.cx + 60, ms.hole + 26), jump: 16 }; }
+      const need = t.o.need[q.at + 1], k = q.at < 0 ? 0 : 1; if (need == null) return 'go'; if (t.v < t.h) return { tx: q.at < 0 ? t.knobs[0].x + 16 : q.cx };
+      if (t.h % 4 !== need) { q.knob(k); return; }
+      return q.ok && !t.birds.some((b) => b.hours.includes(t.h % 4) && b.o < 1) && !t.doors.some((d) => d.hours.includes(t.h % 4) && d.o < 1) ? 'go' : { tx: q.at < 0 ? t.knobs[0].x + 16 : q.cx };
     },
     crane(t, q) {
       const kn = (id) => t.knobs.findIndex((b) => b.id === id), wait = () => ({ tx: t.knobs[kn(t.at && t.o.load !== 'gravel' && !t.o.ride ? 'hook' : 'go')].x + 16 });

@@ -23280,6 +23280,86 @@ T4.bones = {
     }
   }
 };
+/* ---- 20 SET THE CLOCK ---- (o.hour: 0..3 = 12, 3, 6, 9 o'clock; doors: [dx, wide, high, [hours]]; birds: [dx, h, wide, [hours]]; mouse: [its hole, where it runs to, [hours]].
+   Every one of them wears a small clock: the golden quarters are its hours, and its hand turns with the big one) */
+const T4_HOURS = ["12 O'CLOCK!", "3 O'CLOCK!", "6 O'CLOCK!", "9 O'CLOCK!"];
+T4.hour = {
+  make(t, o, tw) {
+    t.h = o.hour || 0; t.v = t.h; t.birds = []; t.doors = []; t.mice = [];
+    for (const [dx, h, w, hours] of o.birds || []) { const b = { x: t4X(t, dx), y: t4Y(t, h), w: w * T, hours: hours, o: hours.includes(t.h) ? 1 : 0, late: 0 }; b.pad = t4Pad(t, tw, w, (m) => { m.x = b.x; m.y = b.y; m.off = b.o < 0.75; }, (q) => { q.x = b.x; q.y = b.y; q.off = false; }); t.birds.push(b); }
+    for (const [dx, w, n, hours] of o.doors || []) t.doors.push({ c: t.c + dx, x: t4X(t, dx), w: w, n: n, hours: hours, o: 0, shut: false });
+    for (const [dx, d1, hours] of o.mouse || []) t.mice.push({ hole: t4X(t, dx), x: t4X(t, dx), end: t4X(t, d1), hours: hours, st: 0, n: 0 });
+  },
+  tiles(t, d, shut) { d.shut = shut; for (let x = 0; x < d.w; x++) for (let k = 1; k <= d.n; k++) t4Own(d.c + x, t.r - k, shut ? 5 : 0); },
+  set(t) { for (const d of t.doors) { d.o = d.hours.includes(t.h) ? 1 : 0; this.tiles(t, d, !d.o); if (!L.t4Doors) L.t4Doors = new Set(); for (let x = 0; x < d.w; x++) for (let k = 1; k <= d.n; k++) L.t4Doors.add((d.c + x) + ',' + (t.r - k)); } },
+  bonk(t, b) {
+    if (t.h - t.v > 0.9) return;
+    t.h++; const h = t.h % 4; popIn(b.x - 10, b.y - 34, T4_HOURS[h], 46, '#ffe7a0'); for (let k = 0; k < 5; k++) t4Snd(1300 + (k % 2) * 260, 0.025, { type: 'square', vol: 0.05, at: k * 0.05 });
+    if (h === 0) { for (const [f, v] of [[196, 0.14], [392, 0.06], [587, 0.04]]) t4Snd(f, 1.3, { type: 'sine', vol: v, at: 0.25 }); for (let k = 0; k < 12; k++) part(b.x + 16, b.y - 8, { vx: rand(-2, 2), vy: rand(-3, -0.5), g: 0.08, life: 40, size: 2, color: pick(['#ffe7a0', '#ffd84a', '#ffffff']), glow: true }); }
+  },
+  tick(t) {
+    if (t.v < t.h) t.v = Math.min(t.h, t.v + 0.05);
+    const h = t.h % 4, set = t.v === t.h, S = tough();
+    for (const b of t.birds) {
+      if (b.hours.includes(h)) { b.late = 0; if (set && b.o < 1) { if (b.o === 0) { t4Snd(740, 0.13, { type: 'triangle', vol: 0.09 }); t4Snd(587, 0.2, { type: 'triangle', vol: 0.09, at: 0.16 }); popIn(b.x + b.w / 2 - 18, b.y - 44, 'CUCKOO!', 40, '#ffffff'); } b.o = Math.min(1, b.o + 0.07); } }
+      else if (b.o > 0 && ++b.late > (S.soft ? 70 : S.more ? 30 : 46)) b.o = Math.max(0, b.o - 0.09);   /* it shakes first: time to hop off */
+    }
+    for (const d of t.doors) {
+      const open = d.hours.includes(h), inIt = P.x + P.w > d.x - 2 && P.x < d.x + d.w * T + 2 && P.y + P.h > t.y - d.n * T;
+      if (open && set) { if (d.o === 0) { t4Puff(0.5, 260, 0.14); popIn(d.x + d.w * 8 - 14, t.y - d.n * T - 34, 'CLICK!', 40, '#ffe7a0'); } d.o = Math.min(1, d.o + 0.05); if (d.shut && d.o > 0.6) this.tiles(t, d, false); }
+      else if (!open && d.o > 0 && !inIt) { d.o = Math.max(0, d.o - 0.07); if (!d.shut) this.tiles(t, d, true); if (d.o === 0) SFX.thud(); }
+    }
+    for (const q of t.mice) {
+      if (q.hours.includes(h) && set && !q.went) { q.went = true; q.st = 1; q.n = 0; q.x = q.hole; }
+      if (!q.hours.includes(h)) q.went = false;
+      if (q.st === 1) { if (q.n++ % 7 === 0) t4Snd(1500 + (q.n % 14) * 20, 0.02, { type: 'square', vol: 0.03 }); if (q.n > 34) { q.x -= S.soft ? 1.2 : S.more ? 2.1 : 1.7;   /* it looks out of its hole first, then it runs */
+          if (P.x + P.w > q.x + 3 && P.x < q.x + 19 && P.y + P.h > t.y - 11 && P.y < t.y) { if (P.vy > 1.2 && P.y + P.h < t.y - 1) { q.st = 2; q.n = 0; P.vy = -7; P.cuttable = false; SFX.spring(); popIn(q.x - 4, t.y - 30, 'SQUEAK!', 44, '#ffffff'); } else if (P.inv <= 0) { if (S.soft) { P.vx = -2.4; P.vy = -3; P.onGround = false; q.st = 2; q.n = 0; popIn(q.x, t.y - 30, 'OOPS!', 40, '#ffffff'); } else hurt(q.x + 10); } } } if (q.x < q.end) { q.st = 0; dust(q.x + 8, t.y - 4, 5); } }
+      else if (q.st === 2) { q.x += 3; if (++q.n > 60) q.st = 0; }
+    }
+  },
+  face(t, x, y, r, hours) {   /* the small clock everything wears: golden quarters = its hours */
+    ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(x, y, r + 2, 0, 6.284); ctx.fill(); ctx.fillStyle = '#d9a53a'; ctx.beginPath(); ctx.arc(x, y, r + 1, 0, 6.284); ctx.fill(); ctx.fillStyle = '#f4ecd8'; ctx.beginPath(); ctx.arc(x, y, r - 0.5, 0, 6.284); ctx.fill();
+    const on = hours && hours.includes(t.h % 4); if (hours) for (const h of hours) { ctx.fillStyle = on && h === t.h % 4 ? '#46d86a' : '#ffb01f'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r - 0.5, h * 1.5708 - 1.5708 - 0.62, h * 1.5708 - 1.5708 + 0.62); ctx.fill(); }
+    ctx.fillStyle = '#1b1220'; for (let k = 0; k < 4; k++) ctx.fillRect(Math.round(x + Math.sin(k * 1.5708) * (r - 2)) - 1, Math.round(y - Math.cos(k * 1.5708) * (r - 2)) - 1, 2, 2);
+    const a = t.v * 1.5708, k = Math.min(1, (t.h - t.v) * 4) * Math.sin(frame) * 0.05; ctx.strokeStyle = '#1b1220'; ctx.lineCap = 'round'; ctx.lineWidth = r > 12 ? 3 : 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(a + k) * r * 0.72, y - Math.cos(a + k) * r * 0.72); ctx.stroke(); ctx.lineCap = 'butt'; ctx.fillStyle = '#e8364b'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
+  },
+  back(t, ox) {
+    for (const b of t.birds) {   /* the cuckoo's house: carved wood, a gable, two shutters */
+      const x = Math.round(b.x - ox), y = Math.round(b.y), w = b.w, c = x + w / 2, sh = b.o > 0 && b.late > 0 && frame % 4 < 2 ? 1 : 0; if (x > W + 20 || x + w < -20) continue;
+      const R = pzB(x + (w >> 1) - 17 + sh, y - 30); R('#1b1220', -1, 0, 36, 31); R('#7a4a24', 0, 1, 34, 29); R('#96602f', 0, 1, 34, 2); R('#5f3818', 0, 24, 34, 6); R('#1b1220', 8, 9, 18, 20); R('#3a2418', 9, 10, 16, 19);
+      ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.moveTo(c - 25 + sh, y - 28); ctx.lineTo(c + sh, y - 52); ctx.lineTo(c + 25 + sh, y - 28); ctx.fill(); ctx.fillStyle = '#a83248'; ctx.beginPath(); ctx.moveTo(c - 22 + sh, y - 30); ctx.lineTo(c + sh, y - 50); ctx.lineTo(c + 22 + sh, y - 30); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(c - 22 + sh, y - 30); ctx.lineTo(c + sh, y - 50); ctx.lineTo(c + 22 + sh, y - 30); ctx.lineTo(c + 17 + sh, y - 31); ctx.lineTo(c + sh, y - 46); ctx.lineTo(c - 17 + sh, y - 31); ctx.fill();
+      const s = Math.round((1 - b.o) * 8); R('#c98a3f', 9, 10, s, 19); R('#c98a3f', 25 - s, 10, s, 19); if (s > 6) { R('#7a4a24', 16, 10, 2, 19); R('#ffe7a0', 14, 19, 1, 3); R('#ffe7a0', 19, 19, 1, 3); }
+      for (const [k, h] of [[-10, 16 + Math.round(Math.sin(t.n / 40) * 3)], [8, 16 - Math.round(Math.sin(t.n / 40) * 3)]]) { ctx.fillStyle = '#8a8f9a'; ctx.fillRect(Math.round(c) + k, y, 1, h); const Q = pzB(Math.round(c) + k - 2, y + h); Q('#5f3818', 0, 0, 5, 9); Q('#96602f', 1, 0, 1, 9); }   /* its two pine-cone weights */
+      this.face(t, c + sh, y - 35, 7.5, b.hours);
+    }
+    for (const q of t.mice) {
+      const h = Math.round(q.hole - ox), R = pzB(h, t.y); ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(h + 12, t.y - 9, 12, 3.1416, 6.284); ctx.fill(); ctx.fillRect(h, t.y - 9, 24, 9); ctx.fillStyle = '#c98a3f'; ctx.beginPath(); ctx.arc(h + 12, t.y - 9, 14, 3.1416, 6.284); ctx.arc(h + 12, t.y - 9, 11, 6.284, 3.1416, true); ctx.fill(); R('#c98a3f', -2, -9, 3, 9); R('#c98a3f', 23, -9, 3, 9);
+      this.face(t, h + 12, t.y - 33, 7.5, q.hours); if (q.st === 0) { if (frame % 150 > 12) { R('#ffe7a0', 7, -9, 2, 3); R('#ffe7a0', 14, -9, 2, 3); } }
+      else { const x = Math.round(q.x - ox) + (q.n < 34 && q.st === 1 ? (frame >> 1) % 2 : 0), y = q.st === 2 ? Math.round(t.y - Math.abs(Math.sin(q.n / 9)) * 26) : t.y, M = pzB(x, y), k = q.st === 1 && q.n > 34 ? (q.n >> 2) % 2 : 0;
+        M('#1b1220', 2, -11, 18, 10); M('#1b1220', -2, -7, 6, 6); M('#9aa4b8', 3, -10, 16, 8); M('#9aa4b8', -1, -6, 5, 4); M('#c9d2e2', 3, -10, 16, 2); M('#1b1220', 5, -15, 6, 6); M('#ff9ac2', 6, -14, 4, 4); M('#e8364b', -3, -6, 2, 2); M('#ffffff', 3, -8, 3, 3); M('#1b1220', 3, -7, 2, 2); M('#1b1220', 4 + k * 2, -2, 3, 2); M('#1b1220', 14 - k * 2, -2, 3, 2);
+        const kx = 11, ka = Math.abs(Math.cos(q.n / 5)); M('#d9a53a', kx, -14, 2, 4); ctx.fillStyle = '#ffd84a'; ctx.fillRect(x + kx + 1 - Math.round(5 * ka), y - 18, Math.max(2, Math.round(10 * ka)), 5); ctx.strokeStyle = '#ff9ac2'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x + 20, y - 5); ctx.quadraticCurveTo(x + 27, y - 12 + Math.sin(q.n / 4) * 3, x + 32, y - 6); ctx.stroke(); }
+    }
+    for (const b of t.knobs) {   /* the clock he sets */
+      const y = t4Block(b, ox, '#2f8f6a', '#9af0c8', '#134a36'), x = Math.round(b.x - ox) + 16; this.face(t, x, y - 13, 15, null); const R = pzB(x, y); for (const d of [-13, 8]) { R('#1b1220', d - 1, -3, 7, 4); R('#d9a53a', d, -2, 5, 2); }
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y + 8, 4.5, -2.4, 1.9); ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(x - 7, y + 14); ctx.lineTo(x + 0.5, y + 10); ctx.lineTo(x + 0.5, y + 16); ctx.fill();
+    }
+  },
+  front(t, ox) {
+    for (const d of t.doors) {   /* a carved door with a pendulum window; it rolls up into the wall */
+      const x = Math.round(d.x - ox), w = d.w * T, h = d.n * T, y0 = t.y - h, k = Math.round(h * (1 - d.o)); if (x > W + 20 || x + w < -20) continue;
+      if (k > 2) {
+        ctx.save(); ctx.beginPath(); ctx.rect(x, y0, w, h); ctx.clip(); const R = pzB(x, y0 - (h - k)); R('#1b1220', 0, 0, w, h); R('#7a4a24', 1, 0, w - 2, h - 1); R('#96602f', 1, 0, w - 2, 2); for (let q = 0; q < d.w; q++) { R('#5f3818', q * 16 + 3, 5, 10, h - 11); R('#8a5628', q * 16 + 4, 6, 8, h - 13); }
+        R('#ffd84a', 3, h >> 1, 3, 3); ctx.restore();
+      }
+      const R = pzB(x, y0); R('#d9a53a', -2, 0, 2, h); R('#d9a53a', w, 0, 2, h); R('#d9a53a', -2, -3, w + 4, 3); R('#ffe7a0', -2, -3, w + 4, 1); this.face(t, x + w / 2, y0 - 16, 10, d.hours);
+    }
+  },
+  pad(m, x, y) {   /* the cuckoo's balcony, and the cuckoo */
+    const t = m.toy, b = t.birds[t.pads.indexOf(m)]; if (b.o <= 0) return;
+    const w = Math.round(b.w * (0.5 + b.o / 2)), x0 = x + ((b.w - w) >> 1) + (b.late > 0 && frame % 4 < 2 ? 1 : 0), R = pzB(x0, y); ctx.globalAlpha = Math.min(1, b.o * 2); R('#1b1220', -1, -1, w + 2, 8); R('#c98a3f', 0, 0, w, 6); R('#ffcf8a', 0, 0, w, 2); for (let k = 4; k < w - 3; k += 7) R('#7a4a24', k, 3, 3, 3); R('#1b1220', 4, 7, 4, 4); R('#1b1220', w - 8, 7, 4, 4);
+    const bx = w - 9, up = P.rideM === m ? -Math.abs(Math.sin(frame / 8)) * 2 : 0, B = pzB(x0 + bx, y - 15 + Math.round(up)); B('#1b1220', -2, 0, 13, 13); B('#5fb0e8', -1, 1, 11, 11); B('#bfe6ff', -1, 6, 7, 6); B('#e8364b', 2, -3, 4, 4); B('#ffffff', 1, 3, 3, 3); B('#1b1220', 1, 4, 2, 2); B('#ffb03a', -5, 5 - (t.n % 80 < 14 ? 1 : 0), 4, 2); if (t.n % 80 < 14) B('#ffb03a', -5, 7, 4, 2); B('#3f8fc8', 6, 5, 4, 5); B('#ffb03a', 1, 12, 2, 3); B('#ffb03a', 6, 12, 2, 3); ctx.globalAlpha = 1;
+  }
+};
 /* ===== (the end of the toys of Christmas World 4) ===== */
 function twistsPre() {   /* before Kinan moves: the movers move (and carry him), the gust clock, the magnets */
   const tw = L.tw; tw.t++;
@@ -37759,7 +37839,7 @@ window.__k11 = window.__k11DevOnly() ? {
     if (julNow()) julPads(julNow());
     const S = L.s2, up = L.up | 0, W2 = L.len, out = { unreach: [], issues: [] };
     const swap = L.tw && L.tw.circuit ? new Set(L.tw.onB.concat(L.tw.offB).filter(([c]) => S.hazards.some((Z) => c * T + 8 > Z.x0 && c * T + 8 < Z.x1)).map((b) => b[0] + ',' + b[1])) : new Set();   /* a bridge of blocks a switch puts there */
-    const sol = (x, y) => solid(x, y) || swap.has(x + ',' + y), tl = (x, y) => tileAt(x, y);
+    const sol = (x, y) => solid(x, y) && !(L.t4Doors && L.t4Doors.has(x + ',' + y)) || swap.has(x + ',' + y), tl = (x, y) => tileAt(x, y);
     const inHaz = (x, y) => S.hazards.some((Z) => x * T + 8 > Z.x0 && x * T + 8 < Z.x1 && y * T + 8 > Z.y0);
     const inWater = (x, y) => S.water.some((r) => x * T + 8 > r.x0 && x * T + 8 < r.x1 && y * T + 8 > r.y0 && y * T + 8 < r.y1);
     const padCells = new Set();   /* where a big climb's moving pads carry him (their whole path) */
