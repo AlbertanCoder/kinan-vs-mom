@@ -379,7 +379,7 @@ class Level:
             if any(c in toys for c in range(sc, min(total, sc + 27))): continue
             # (never in or beside a tower, a wall or a ladder: 2026-11-11, a gift next to the glide tower blocked its climb)
             free = lambda c, a, b0: not any(r[0] - 3 <= c - b0 <= r[2] + 3 and r[1] <= 9 for r in a.solid) and not any(abs(l[0] - (c - b0)) <= 3 for l in a.ladders + a.vines) and not any(abs(r[0] - (c - b0)) <= 7 for r in a.l_ropes)   # (nor in a rope's swing)
-            cands = sorted([(c, a) for (c, a) in ground if sc <= c < sc + 27 and free(c, a, sum(x.c for x in self.acts[:self.acts.index(a)]))], key=lambda t: (abs(t[0] - (sc + 13)), t[0]))
+            cands = sorted([(c, a) for (c, a) in ground if sc <= c < sc + 27 and free(c, a, sum(x.c for x in self.acts[:self.acts.index(a)]))], key=lambda t: (abs(t[0] - (sc + 13)), t[0]))   # (the nearer column first: two columns equally near were picked by chance, 1 build in 10)
             if not cands:   # (a short last screen beside a wall: anywhere not inside a solid)
                 cands = sorted([(c, a) for (c, a) in ground if sc <= c < sc + 27 and not any(r[0] <= c - sum(x.c for x in self.acts[:self.acts.index(a)]) <= r[2] and r[1] <= 8 <= r[3] for r in a.solid)], key=lambda t: (abs(t[0] - (sc + 13)), t[0]))
             if cands:

@@ -4,11 +4,11 @@ import { expect, test, type CDPSession, type Page } from '@playwright/test';
    room can be worked through to its open door, a wrong try never costs a heart, the reset always brings the start back. */
 const URL = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1&xmas=1`;
 type Ctl = { k: string | number; x: number; pad?: boolean };
-type Room = { kind: string; state: string; shut: boolean; x0: number; busy: boolean; hint: number; tries: number; moves: number; ctl: Ctl[]; see: Record<string, unknown>; arrow: string | number | null };
-type Dev = { teleport: (x: number) => void; playLevel: (id: string) => void; tough: (k: string) => unknown; storyStop?: () => void; puz: () => Room | null; progress: () => { xmas: Record<string, number> };
-  petWorld: () => { P: { x: number; w: number; vx: number; hp: number; onGround: boolean }; L: { pzAt?: unknown; s2: { pz?: { x0: number }[] } } } };
+type Room = { kind: string; state: string; shut: boolean; x0: number; busy: boolean; hint: number; on: boolean; told: boolean; offer: boolean; tries: number; moves: number; ctl: Ctl[]; see: Record<string, unknown>; arrow: string | number | null };
+type Dev = { teleport: (x: number) => void; playLevel: (id: string) => void; tough: (k: string) => unknown; storyStop?: () => void; puz: () => Room | null; pzNext: () => string | number | null; progress: () => { xmas: Record<string, number> };
+  petWorld: () => { P: { x: number; w: number; vx: number; hp: number; onGround: boolean }; L: { pzAt?: unknown; arena?: { state: string } | null; s2: { pz?: { x0: number }[] } } } };
 type Win = Window & { __k11: Dev; KinanLevels: { ready: boolean } };
-const ROOMS: [number, string][] = [[3, 'song'], [4, 'scale'], [6, 'socks'], [8, 'puck'], [9, 'train'], [10, 'bake'], [13, 'lights'], [14, 'elves'], [15, 'beam'], [20, 'clocks'], [21, 'crane'], [22, 'art']];
+const ROOMS: [number, string][] = [[3, 'song'], [4, 'scale'], [6, 'socks'], [8, 'puck'], [9, 'train'], [10, 'bake'], [13, 'lights'], [14, 'elves'], [15, 'beam'], [16, 'jugs'], [17, 'ferry'], [20, 'clocks'], [21, 'crane'], [22, 'art'], [24, 'case']];
 
 test.setTimeout(120_000);
 class Hands {   /* Kinan's hands: the keyboard, or a finger on the game's own cross and JUMP button */
@@ -38,7 +38,8 @@ class Hands {   /* Kinan's hands: the keyboard, or a finger on the game's own cr
     await this.page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
     await this.page.evaluate(([id, t]) => { const k = (window as unknown as Win).__k11; k.tough(t); k.playLevel(id); }, [`xmas-${level}`, tough]);
     await this.page.waitForFunction(() => !!(window as unknown as Win).__k11.petWorld().L?.pzAt);
-    await this.page.evaluate(() => { const k = (window as unknown as Win).__k11; k.teleport(k.petWorld().L.s2.pz![0].x0 - 20); k.storyStop?.(); });
+    await this.page.evaluate(() => { const k = (window as unknown as Win).__k11, L = k.petWorld().L; if (L.arena) L.arena.state = 'open';   /* (the case waits behind the last fight: it is won) */
+      k.teleport(L.s2.pz![0].x0 - 20); k.storyStop?.(); });
     await this.down('right');
     await this.page.waitForFunction(() => { const k = (window as unknown as Win).__k11, z = k.puz(); return !!z && k.petWorld().P.x > z.x0 + 60; }, null, { polling: 'raf' });
     await this.up('right');
@@ -75,10 +76,14 @@ for (const [level, kind] of ROOMS) test(`${kind} (Christmas ${level}): a wrong t
   const hearts = (await h.at()).hp, free = z.ctl.filter((q) => !['?', 'reset', 'replay'].includes(String(q.k)));
   for (const q of free) { await h.press(q.k); if ((await h.room())!.moves) break; }   /* (a slide with nothing to slide is no move) */
   expect((await h.room())!.moves).toBeGreaterThan(0);
-  for (let i = 0; i < 3 && (await h.room())!.hint < 2; i++) await h.press('?');
-  let n = 0;
-  for (; n < 80; n++) { z = (await h.room())!; if (!z || z.state !== 'live') break; if (z.arrow == null) { await page.waitForTimeout(120); continue; } await h.press(z.arrow); }
-  expect(n).toBeLessThan(80);
+  await h.press('?'); expect((await h.room())!.hint, 'first the words').toBe(1);
+  await h.press('?'); z = (await h.room())!; expect([z.hint, z.on, z.told], 'then what the arrow costs, and no arrow yet').toEqual([1, false, true]);
+  await expect(page.locator('#toast'), 'in clear words').toContainText('no gold puzzle piece'); await page.waitForTimeout(1500);
+  await h.press('?'); expect((await h.room())!.on, 'and only then the arrow').toBe(true);
+  let n = 0, off = 0;
+  for (; n < 80; n++) { z = (await h.room())!; if (!z || z.state !== 'live') break; if (!z.on) { off++; await h.press('?'); continue; }   /* (a new round: the arrow is off again) */
+    if (z.arrow == null) { await page.waitForTimeout(120); continue; } await h.press(z.arrow); }
+  expect(n).toBeLessThan(80); if (['case', 'jugs', 'song', 'clocks'].includes(kind)) expect(off, 'every new round starts without the arrow').toBeGreaterThan(0);
   await h.leave();
   expect((await h.at()).hp).toBe(hearts); expect(await piece(page, kind), 'no gold piece with the arrow').toBe(0); expect(h.errors).toEqual([]);
 });
@@ -105,8 +110,22 @@ test('the reset block brings the start back, and a wrong bell says so without hu
   expect(z.state).toBe('live'); expect(z.tries).toBe(1); expect((await h.at()).hp).toBe(hearts); expect(h.errors).toEqual([]);
 });
 
-test('on EASY the help comes by itself: first the words, then the arrow', async ({ page }, info) => {
+test('on EASY the words come by themselves, soon; the arrow never does, and the gold piece is still his', async ({ page }, info) => {
   const h = new Hands(page, isTouch(info.project.name)); await h.enter(4, 'easy');
-  await expect.poll(async () => (await h.room())!.hint, { timeout: 30_000 }).toBeGreaterThanOrEqual(1);
-  await expect.poll(async () => (await h.room())!.arrow, { timeout: 30_000 }).not.toBeNull(); expect(h.errors).toEqual([]);
+  await expect.poll(async () => (await h.room())!.hint, { timeout: 30_000 }).toBe(1);
+  await expect.poll(async () => (await h.room())!.offer, { timeout: 45_000 }).toBe(true);   /* the "?" offers the arrow, that is all */
+  await page.waitForTimeout(4000); const z = (await h.room())!; expect([z.hint, z.on, z.arrow]).toEqual([1, false, null]);
+  for (let n = 0; n < 12 && (await h.room())!.state === 'live'; n++) await h.press((await page.evaluate(() => (window as unknown as Win).__k11.pzNext()))!);
+  await h.leave(); expect(await piece(page, 'scale'), 'however long he thought about it').toBe(1); expect(h.errors).toEqual([]);
+});
+
+/* the three newest, worked out alone with real hands: a gold piece in each. In WHO DID IT? he makes the mistake everybody makes: not all six */
+for (const [level, kind] of [[16, 'jugs'], [17, 'ferry'], [24, 'case']] as [number, string][]) test(`${kind}: solved with his own head, a gold piece`, async ({ page }, info) => {
+  const h = new Hands(page, isTouch(info.project.name)); await h.enter(level); let early = false;
+  for (let n = 0; n < 40; n++) {
+    const z = (await h.room())!; if (z.state !== 'live') break; const see = z.see as { round?: number; mark?: boolean[] };
+    if (kind === 'case' && !early && see.round === 2 && see.mark!.filter(Boolean).length === 3) { early = true; await h.press('try'); const q = (await h.room())!; expect(q.state).toBe('live'); expect(q.tries).toBe(1); continue; }
+    await h.press((await page.evaluate(() => (window as unknown as Win).__k11.pzNext()))!);
+  }
+  await h.leave(); expect(await piece(page, kind)).toBe(1); if (kind === 'case') expect(early).toBe(true); expect(h.errors).toEqual([]);
 });
