@@ -226,3 +226,18 @@ test('THE SNORING HILL: a lost climb goes on from the highest floor, his sneeze 
   await page.keyboard.up('ArrowRight');
   expect(errors).toEqual([]);
 });
+
+/* 2026-12-23: a tablet (or phone) turned with a map open: the map was split into pages, its room went to nothing and it covered the buttons */
+for (const map of ['the Christmas map', "the main game's map"]) test(`${map} stays whole when a tablet or a phone is turned, again and again`, async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 990 });
+  await open(page);
+  if (map !== 'the Christmas map') await page.evaluate(() => (window as unknown as { __k11: { worldMap: () => void } }).__k11.worldMap());
+  const size = async () => { const c = await page.locator('#owHost .km-canvas').boundingBox(), v = page.viewportSize()!; return c && c.height > 120 && c.x >= 0 && c.y >= 0 && c.x + c.width <= v.width && c.y + c.height <= v.height ? 'whole' : JSON.stringify(c); };
+  await expect.poll(size).toBe('whole');
+  for (const [width, height] of [[1180, 746], [820, 990], [1180, 746], [390, 844], [844, 390], [390, 844], [1024, 768], [768, 954]]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(size, { message: `${width} x ${height}`, timeout: 5000 }).toBe('whole');
+    await expect(page.locator('#owPlay')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.screen.owmode .pager')).toBeHidden();
+  }
+});
