@@ -9917,7 +9917,7 @@ function updHud() {
   const hp = Math.max(0, P.hp), max = Math.max(1, P.max);
   setHearts(hp, max);
   el.cnt.innerHTML = cIco(false, xLevel()) + '<b>' + got + '</b>';
-  el.cnt.title = got + ' of ' + totalCandles + (xLevel() ? ' candy canes' : ' candles');
+  el.cnt.title = got + ' of ' + (xLevel() ? Math.max(got, totalCandles) : totalCandles) + (xLevel() ? ' candy canes' : ' candles');
   hudGold(false);
   /* taekwondo: in a level the button is always on — KICK, or POW (shoot) with the Confetti Blaster. A legacy stage keeps the old POW */
   const kickBtn = !!(L && L.authored) && (P.power !== 'popper' || shootoutOn());
@@ -9942,6 +9942,7 @@ function refreshMenuCounters() {
 /* in the Christmas special the candles are candy canes: the counters, the banners and the golden one say so */
 const caneWords = (s) => String(s).replace(/candle-ico(?! cane)/g, 'candle-ico cane').replace(/GOLDEN CANDLE/g, 'GOLDEN CANDY CANE').replace(/\bCANDLE(S?)\b(?!-)/g, 'CANDY CANE$1').replace(/\bCandle(s?)\b(?!-)/g, 'Candy cane$1').replace(/\bcandle(s?)\b(?!-)/g, 'candy cane$1');
 const xLevel = () => !!(L && L.authored && isXmas(L.levelId));
+const caneShop = (h) => (curXmas() ? caneWords(h) : h);   /* the shop and the backpack opened from Christmas sell for candy canes */
 const cIco = (gold, cane) => '<i class="candle-ico' + (gold ? ' gold' : '') + (cane ? ' cane' : '') + '"></i>';
 const goldenHas = (id) => !!(progress.goldenCandles && progress.goldenCandles[id]);
 const goldenTotal = () => Object.keys(progress.goldenCandles || {}).filter((k) => !/^xmas-/.test(k)).length;   /* the main game's: a Christmas level's is shown on its own screen */
@@ -10408,7 +10409,7 @@ function uiDress(g) {
   $('#resumeBtn').dataset.sub = g ? 'Keep playing' : menuFrom === 'map' ? 'Back to the map' : 'Close the menu';
   $('#mapBtnP').dataset.sub = g && !(L && L.authored) ? '' : 'World ' + (wm ? wm.w : 1);
   $('#petsBtnP').dataset.sub = eq.length ? eq.map((id) => petName(id)).join(' + ') : 'Pick a cat and a dog';
-  $('#shopBtn').dataset.sub = cm + (cm === 1 ? ' candle' : ' candles') + ' to spend';
+  $('#shopBtn').dataset.sub = caneShop(cm + (cm === 1 ? ' candle' : ' candles') + ' to spend');
   const n = $$('#menuMore .mitem').filter((b) => !b.hidden).length;
   $('#menuMore').style.setProperty('--n', n <= 4 ? Math.max(1, n) : n <= 6 ? 3 : 4);   /* how many in a row (the last row fills up) */
 }
@@ -33811,7 +33812,7 @@ function shopScreen(from) {
     const label = on ? 'Wearing ✓' : (own ? 'Tap to wear' : (shopConfirm === it.id ? 'Tap again: buy for ' + it.price + ' <i class="candle-ico"></i>' : it.price + ' <i class="candle-ico"></i>'));
     return '<button type="button" class="shopcard' + (on ? ' on' : '') + (own ? ' own' : '') + '" data-item="' + it.id + '">' + shopPreview(it) + '<b>' + it.name + '</b><small>' + label + '</small></button>';
   };
-  showScreen(
+  showScreen(caneShop(
     '<p class="eyebrow">Party Shop · spend the candles you collect</p>' +
     '<h1 class="title"><span class="t2">Party Shop</span></h1>' +
     '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b> candles to spend</p>' +
@@ -33820,7 +33821,7 @@ function shopScreen(from) {
     cats.map((c) => '<p class="eyebrow">' + c[1] + '</p><div class="shopgrid">' + SHOP.filter((it) => it.cat === c[0]).map(card).join('') + '</div>').join('') +
     '<div class="btnrow"><button class="btn go" id="shopBack" type="button">' + (from === 'map' ? 'Back to the map' : 'Back') + '</button></div>' +
     '<p class="tiny">Tap something you own to wear it; tap it again to take it off. Everything here is just for looks.</p>'
-  );
+  ));
   shopMsg = '';
   $$('.shopcard', el.screen).forEach((b) => b.addEventListener('click', () => shopTap(b.dataset.item, from)));
   refreshMenuCounters();   /* the header wallet follows the shop (round-2 P8/M7) */
@@ -34123,14 +34124,14 @@ function backpackScreen(from) {
   };
   const cats = [['outfit', "Kinan's outfits"], ['hat', 'Hats'], ['trail', 'Sparkle trails (when he runs and jumps)'], ['costume', 'Family Brawl costumes']];
   const cards = (c) => '<p class="eyebrow">' + c[1] + '</p><div class="shopgrid">' + SHOP.filter((it) => it.cat === c[0]).map(card).join('') + '</div>';
-  showScreen(   /* the things to buy come first; what he has already (the hat locker, a friend to bring) after them */
+  showScreen(caneShop(   /* the things to buy come first; what he has already (the hat locker, a friend to bring) after them */
     scrHead('petsBack', 'Party Shop <small>· Backpack</small>', '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>') +
     earnHintHTML() +
     '<p class="tiny" id="shopMsg">' + shopMsg + '</p>' +
     cats.map(cards).join('') +
     '<p class="eyebrow">Hat locker · stars unlock hats · you have ' + stars + ' ★</p><div class="hatrow">' + hats + '</div>' +
     '<p class="eyebrow">Friend Assist · choose at most one</p><div class="btnrow friendrow">' + friendLoadoutHTML() + '</div>'
-  );
+  ));
   shopMsg = '';
   bindPetLoadout(el.screen, () => backpackScreen(from));
   refreshMenuCounters();   /* the header wallet follows the shop (round-2 P8/M7) */
