@@ -80,3 +80,17 @@ def cube_river(a):      # 3: a sugar cube on a cookie shelf: eat the shelf, ride
     toy(a, 'cookie', x, rects=[[x + 27, x + 27, 3, 11]], end=x + 28)
     toy(a, 'cube', x, post=[x + 7, x + 8, 3], x0=x + 10, x1=x + 34, end=x + 35)
     a.cand([[x + 4, 10], [x + 14, 9], [x + 17, 10], [x + 19, 11], [x + 23, 9], [x + 27, 11], [x + 30, 9], [x + 33, 10]]); flat(a, x, x + 40); a.c += 43
+
+# ---- 8: curling stones on the ice
+def stone_net(a):       # 1: kick it into the net: the light goes on, the boards go up
+    x = a.c; a.g(x, x + 26); stop(a, x); stop(a, x + 25)
+    toy(a, 'stone', x, stones=[x + 7], net=x + 17, gate=x + 21, end=x + 22)
+    a.cand([[x + 4, 10], [x + 9, 11], [x + 11, 11], [x + 13, 11], [x + 23, 10]]); flat(a, x, x + 24); a.c += 27
+def stone_pins(a):      # 2: penguins on each other's heads: STRIKE! (and it comes back: mind your feet)
+    x = a.c; a.g(x, x + 24); stop(a, x); stop(a, x + 23)
+    toy(a, 'stone', x, stones=[x + 6], pins=[x + 14, x + 16, 6], end=x + 17)
+    a.cand([[x + 4, 10], [x + 9, 10], [x + 11, 10], [x + 14, 11], [x + 15, 11], [x + 16, 11], [x + 15, 9], [x + 20, 10]]); flat(a, x, x + 22); a.c += 25
+def stone_crack(a):     # 3: the first one drops into the crack and closes it, the next one slides over it into the net. To the LEFT there is a bell...
+    x = a.c; a.g(x, x + 17); pit(a, x + 18, x + 19); a.g(x + 20, x + 34); stop(a, x); stop(a, x + 33)
+    toy(a, 'stone', x, stones=[x + 9, x + 12], net=x + 24, gate=x + 28, crack=[x + 18, x + 19], bell=x + 1, board=[x + 4, x + 7, 9], end=x + 30)
+    a.cand([[x + 14, 10], [x + 16, 10], [x + 18, 9], [x + 19, 9], [x + 22, 10], [x + 31, 10]]); gold(a, x + 5, 5); flat(a, x, x + 32); a.c += 35

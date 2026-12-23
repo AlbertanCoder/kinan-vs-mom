@@ -326,6 +326,14 @@ function pageInstall() {
       if (q.on) return q.x + q.w > q.xb - 3 ? { to: cx + 60 } : Math.abs(cx - mid) > 5 ? { to: mid } : { still: true };
       return cx < q.xa + 4 && q.x > q.xa + 40 ? { still: true } : { to: mid };
     },
+    stone(g, m, q) {
+      const { P } = g, cx = P.x + P.w / 2, C = q.crack; if (!q.up && (q.goals || !q.goal)) return null;
+      if (q.stones.some((s) => s[2] === 'fall' || s[2] === 'ice' && Math.abs(s[1]) > 0.5)) { const s = q.stones.find((z) => z[2] === 'ice' && z[1] < -1.5 && z[0] > cx && z[0] - cx < 46); return s ? { still: true, jump: 16 } : { still: true }; }
+      const end = q.up ? q.pin : q.goal, live = q.stones.filter((s) => s[2] === 'ice' && s[0] < end + 4); if (!live.length) return { still: true };
+      const s = live.reduce((a, b) => b[0] > a[0] ? b : a), at = s[0] - 13;
+      if (C && !C[2] && at > C[0] && cx < C[0] + 8) return cx > C[0] - 22 ? { to: C[1] + 40, jump: 18 } : { to: C[0] - 6 };
+      return cx > s[0] - 6 || cx < s[0] - 24 ? { to: at } : { fire: true, face: 1 };
+    },
     truck(g, m, q) {
       const { P } = g, cx = P.x + P.w / 2, feet = P.y + P.h, mid = q.x + q.w / 2, under = () => { const d = q.rx[0] - cx; return Math.abs(d) > 4 ? { to: q.rx[0] } : { still: true, jump: P.onGround ? 18 : 0 }; };
       const waits = q.st === 'warm' || q.st === 'go' && q.v > 0;
