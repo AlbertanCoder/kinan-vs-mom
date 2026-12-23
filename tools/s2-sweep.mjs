@@ -317,6 +317,15 @@ function pageInstall() {
       if (px1 > edge - 4 || cx > edge - 8) return { to: cx + 60, jump: 14 };
       return { to: Math.max(cx + 20, edge + 6) };
     },
+    cookie(g, m, q) { const { P } = g; if (!q.front) return null; const d = q.front - (P.x + P.w); return d > 10 ? P.rideM && d > 34 ? null : { to: q.front - 6 } : { fire: true, face: 1 }; },
+    tower(g, m, q) { const { P } = g, cx = P.x + P.w / 2, d = q.front - (P.x + P.w); if (q.st === 'up') return d > 8 ? { to: q.front - 6 } : { fire: true, face: 1 }; return q.st === 'down' && (q.sink < 3 || cx > q.front + 60) ? { to: cx + 60 } : cx < q.front + 30 ? { still: true } : { to: cx + 60 }; },
+    cube(g, m, q) {
+      const { P } = g, cx = P.x + P.w / 2, mid = q.x + q.w / 2;
+      if (q.st === 'shelf') return cx > q.front + 32 ? null : q.front - (P.x + P.w) > 8 ? { to: q.front - 6 } : { fire: true, face: 1 };
+      if (q.st !== 'float') return { still: true };
+      if (q.on) return q.x + q.w > q.xb - 3 ? { to: cx + 60 } : Math.abs(cx - mid) > 5 ? { to: mid } : { still: true };
+      return cx < q.xa + 4 && q.x > q.xa + 40 ? { still: true } : { to: mid };
+    },
     truck(g, m, q) {
       const { P } = g, cx = P.x + P.w / 2, feet = P.y + P.h, mid = q.x + q.w / 2, under = () => { const d = q.rx[0] - cx; return Math.abs(d) > 4 ? { to: q.rx[0] } : { still: true, jump: P.onGround ? 18 : 0 }; };
       const waits = q.st === 'warm' || q.st === 'go' && q.v > 0;

@@ -60,3 +60,23 @@ def lamp_turn(a):       # 3: he turns it himself, and it stays where he points i
     toy(a, 'lamp', x, mode='turn', lamp=[x + 5, 9], want=1, pads=[[x + 1, x + 3, 9, 0], [x + 8, x + 19, 12, 1], [x + 8, x + 10, 9, 2], [x + 12, x + 14, 7, 2]], **{'from': x + 2, 'end': x + 21})
     toy(a, 'lamp', x, mode='turn', lamp=[x + 23, 9], want=1, face0=-1, face2=-1, pads=[[x + 21, x + 22, 9, 0], [x + 27, x + 38, 12, 1], [x + 16, x + 18, 5, 2]], **{'from': x + 20, 'end': x + 40})
     a.cand([[x + 1, 7], [x + 2, 7], [x + 10, 10], [x + 17, 10], [x + 21, 7], [x + 29, 10], [x + 36, 10], [x + 13, 5]]); gold(a, x + 17, 2); flat(a, x, x + 44); a.c += 47
+
+# ---- 10: the town is made of cookie, and a kick is a bite
+def cookie_wall(a):     # 1: a cookie house across the road: eat a way through. There are candy canes baked into it
+    x = a.c; a.g(x, x + 15); stop(a, x)
+    toy(a, 'cookie', x, rects=[[x + 7, x + 11, 3, 11]], roof=1, end=x + 12)
+    a.cand([[x + 4, 10], [x + 8, 11], [x + 9, 11], [x + 10, 11], [x + 9, 10], [x + 14, 10]]); flat(a, x, x + 14); a.c += 16
+def cookie_tower(a):    # 2: two bites at its foot, and the tower is a bridge over the cocoa. It gets soggy: go!
+    x = a.c; a.g(x, x + 9); pit(a, x + 10, x + 21); a.g(x + 22, x + 28); stop(a, x); stop(a, x + 27)
+    toy(a, 'tower', x, c0=x + 8, r0=0, end=x + 22)
+    a.cand([[x + 4, 10], [x + 6, 10], [x + 12, 10], [x + 14, 10], [x + 16, 9], [x + 18, 10], [x + 20, 10]]); flat(a, x, x + 26); a.c += 29
+def cookie_house(a):    # (the golden cane behind a sugar window, too high to jump to: eat yourself a STEP)
+    x = a.c; a.g(x, x + 18); stop(a, x)
+    toy(a, 'cookie', x, rects=[[x + 6, x + 14, 2, 11]], roof=1, win=[x + 11, 5], step=[x + 8, x + 9, 9], end=x + 15)
+    a.cand([[x + 3, 10], [x + 8, 11], [x + 12, 11], [x + 17, 10]]); gold(a, x + 11, 5); flat(a, x, x + 17); a.c += 19
+def cube_river(a):      # 3: a sugar cube on a cookie shelf: eat the shelf, ride the cube, eat the way free in the middle, before it has melted
+    x = a.c; a.g(x, x + 9); pit(a, x + 10, x + 34); a.g(x + 35, x + 42); stop(a, x); stop(a, x + 41)
+    toy(a, 'cookie', x, rects=[[x + 19, x + 19, 3, 11]], end=x + 20)
+    toy(a, 'cookie', x, rects=[[x + 27, x + 27, 3, 11]], end=x + 28)
+    toy(a, 'cube', x, post=[x + 7, x + 8, 3], x0=x + 10, x1=x + 34, end=x + 35)
+    a.cand([[x + 4, 10], [x + 14, 9], [x + 17, 10], [x + 19, 11], [x + 23, 9], [x + 27, 11], [x + 30, 9], [x + 33, 10]]); flat(a, x, x + 40); a.c += 43
