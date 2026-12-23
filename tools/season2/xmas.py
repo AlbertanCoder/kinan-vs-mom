@@ -841,15 +841,15 @@ crowd(L, 8.6); L.write(OUT + 'l23.js', HD)
 L = lv(CITY, 24, 'MIDNIGHT', 416, 'jingle', 0.42, 'snow')
 a = L.act('ONE MINUTE LEFT')
 a.say(2, 'KINAN', 'The clock is ticking again! ONE minute! I have to get home and solve this case. ALL the suspects are there!')
-a.run(16); a.run(6, foes=0); shapes.zipline(a, v=1); a.run(12, hidden=True); a.shelves(visible='heart'); a.gap(3); a.run(12)
+a.run(16); toys_w4.fuse1(a, visible='heart'); a.run(14, hidden=True); a.gap(3); a.run(12); toys_w4.again(a); a.run(12)
 a.say(a.c - 3, 'SHAD', '(on the phone) Take the toboggan, bud! Down the river valley! JUMP the cracks!', hold=True)
-a.skatest(46, gaps=2); a.run(12); cast(a, a.c - 5, 'moose', bark='I AM STILL A REINDEER.', gift='heart')
+a.skatest(46, gaps=2); a.run(12); toys_w4.fuse2(a); a.run(14); cast(a, a.c - 5, 'moose', bark='I AM STILL A REINDEER.', gift='heart')
 a.say(a.c, "THE GRUMPY SNOWMAN", 'Nobody ever gave us presents, kid. So I knitted HATS! One for every cousin. They cried. It was icicles.')
 a.say(a.c + 1, 'KINAN', 'Case closed. The HAT case. That is the best one yet.')
 a.run(16, foes=0); cast(a, a.c - 11, 'snowman', bark='HATS FOR EVERYBODY!')
 a = L.act('THE LONGEST HILL')
 a.say(3, 'DAD', '(on the phone) That rumbling, bud? The fireworks shook the snow loose. ALL the snow.')
-a.run(14); a.gap(3); a.run(10); a.stairs(); a.run(8); a.gap(3); a.run(10); a.highblock(); a.run(8); a.gap(3); a.run(10); a.tunnel(7, golden=True); a.run(8); a.gap(3); a.run(18)
+a.run(14); a.gap(3); a.run(10); a.stairs(); a.run(8); toys_w4.fuse3(a); a.run(10); a.highblock(); a.run(8); a.gap(3); a.run(18)
 a.boss = {'kind': 'chase', 'look': 'snow', 'startCol': 8, 'col1': a.c - 12, 'spd': 2.3,
           'say': ['CHENOA', 'SNOW! So much snow! RUN, little bro!'], 'done': ['KINAN', 'Made it! Ha! ...Uh. Why is the snow GROWLING?']}
 # Mom at last (the owner: "Maybe she could come in at the end"): the avalanche piles up into a face in the front yard. index.html "KNOCK, KNOCK"

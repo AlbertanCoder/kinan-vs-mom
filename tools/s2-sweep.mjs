@@ -327,6 +327,11 @@ function pageInstall() {
       if (b.home > t.x + t.w / 2) { const e = t.x + t.o.bank[1] * 16 - 30; return Math.abs(q.cx - e) > 8 && q.cx < e ? { tx: e } : { face: -1 }; }
       const spot = end - (t.who.length > 1 ? 40 : 12); return q.cx < spot - 6 ? { tx: spot } : { face: 1 };
     },
+    fuse(t, q) {   /* light it, wait for all the stars, go */
+      if (q.at >= 0) return q.ok ? 'go' : { tx: (q.here.x0 + q.here.x1) / 2 };
+      if (q.all) return 'go'; if (t.o.auto != null) return { tx: q.here.x1 - 16 };
+      const s = t.sets[0]; if (s.fuse >= 0 || s.stars.some((p) => p.go)) return { tx: t.knobs[0].x + 16 }; q.knob(0);
+    },
     hour(t, q) {   /* what hour does the next step need? Set it, wait until everything has moved, go; and hop over the mouse */
       const ms = t.mice.find((s) => s.st === 1 && s.n > 34 && s.x > q.cx && s.x - q.cx < 42); if (ms) { if (q.mem.ms !== t.h) { q.mem.ms = t.h; q.mem.slow = a0.clumsy && Math.random() < 0.4; } if (!q.mem.slow) return { tx: Math.min(q.cx + 60, ms.hole + 26), jump: 16 }; }
       const need = t.o.need[q.at + 1], k = q.at < 0 ? 0 : 1; if (need == null) return 'go'; if (t.v < t.h) return { tx: q.at < 0 ? t.knobs[0].x + 16 : q.cx };

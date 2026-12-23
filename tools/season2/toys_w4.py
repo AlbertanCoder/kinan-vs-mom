@@ -92,3 +92,25 @@ def hour3(a, golden=True):      # two clocks, one time: 3 gets him up, but the l
     a.cand([[x + 9, 8], [x + 11, 5], [x + 15, 3], [x + 19, 2], [x + 21, 2], [x + 23, 2], [x + 19, 11], [x + 26, 8]])
     if golden: gold(a, x + 21, 11)
     toy(a, 'hour', x, 28, knobs=[[2, 4], [11, 10]], calm='CLOSED TODAY!', hour=3, doors=[[19, 4, 2, [0]]], birds=[[6.9, 3, 2.6, [1]], [9.9, 6, 4.3, [1, 2]], [15.3, 8, 2.6, [2]]], mouse=[[15.6, .5, [1]]], bank=[0, 19], way=[['pad', 0], ['pad', 1], ['pad', 2], ['at', 19, 24, 9]], need=[1, 1, 2, 2])
+
+# ---- 24 THE FIREWORKS: a battery ('a', 'b') sends up stars [dx, h, wide, frames after the first one]; they hang there for `hold` frames, sinking a little
+def fuse1(a, visible=None):     # safe: light it, and there is a staircase in the sky
+    x = a.c; a.g(x, x + 18); wall(a, x + 14, x + 16, 9)
+    a.cand([[x + 7, 5], [x + 8, 5], [x + 11, 2], [x + 14, 2], [x + 16, 2], [x + 18, 8]]); seen(a, x + 15, top(9) - 4, visible)
+    toy(a, 'fuse', x, 19, knobs=[[2, 4, 'a']], calm='HAPPY NEW YEAR!', sets={'a': [[6.6, 3.2, 2.8, 0], [10.3, 6.3, 2.8, 12]]}, hold=360, bank=[0, 14], way=[['pad', 0], ['pad', 1], ['at', 14, 17, 9]])
+def fuse2(a, golden=True):      # a wide pit and two batteries: the first is the bridge; light both, and they lead up to the golden one
+    x = a.c; a.g(x, x + 8); pit(a, x + 9, x + 22); a.g(x + 23, x + 28); sh(a, x + 18, x + 20, top(9))
+    a.cand([[x + 10, 8], [x + 14, 7], [x + 18, 8], [x + 18, 2], [x + 20, 2], [x + 26, 8]])
+    if golden: gold(a, x + 19, 2)
+    toy(a, 'fuse', x, 29, knobs=[[1, 4, 'a'], [5, 4, 'b']], calm='HAPPY NEW YEAR!', sets={'a': [[9.8, .6, 2.8, 0], [13.9, 1.3, 2.8, 14], [18, .7, 2.8, 28]], 'b': [[11.8, 3.9, 2.6, 0], [15, 6.8, 2.4, 14]]}, hold=270, bank=[0, 9], way=[['pad', 0], ['pad', 1], ['pad', 2], ['at', 23, 28, 0]])
+def fuse3(a):                   # with the snow right behind him: it lights itself, a bridge to RUN over, and behind him it goes out star by star
+    x = a.c; a.g(x, x + 8); pit(a, x + 9, x + 21); a.g(x + 22, x + 25)
+    a.cand([[x + 10, 8], [x + 14, 7], [x + 18, 8]])
+    toy(a, 'fuse', x, 26, auto=2, sets={'a': [[9 + 3.25 * k, 0, 3.25, 8 * k] for k in range(4)]}, hold=130, bank=[0, 9], way=[['pad', 0], ['pad', 1], ['pad', 2], ['pad', 3], ['at', 22, 26, 0]])
+def again(a):                   # the finale: this world's toys once more, one after another, dressed for the party
+    x = a.c; a.g(x, x + 5); pit(a, x + 6, x + 14); a.g(x + 15, x + 17); a.cand([[x + 9, 6], [x + 11, 6]])
+    toy(a, 'beat', x, 18, knobs=[[2, 4]], calm='PARTY TIME!', things=[['dog', 4, [[3.4, 1], [8.4, 2.2], [15, 1], [8.4, 2.2]]]], bank=[0, 6], way=[['pad', 0], ['at', 15, 18, 0]])
+    x = a.c; a.g(x, x + 18); wall(a, x + 14, x + 16, 6); a.cand([[x + 14, 5], [x + 16, 5]])
+    toy(a, 'bones', x, 19, calm='PARTY TIME!', hat=1, who=[['tri', 4, 3, 2, 2, 13.4, 0]], bank=[0, 14], way=[['pad', 0], ['at', 14, 17, 6]])
+    x = a.c; a.g(x, x + 13); wall(a, x + 9, x + 11, 9); a.cand([[x + 9, 2], [x + 11, 2]])
+    toy(a, 'key', x, 14, knobs=[[1, 4]], calm='PARTY TIME!', run=420, pads=[['lift', 5, .6, 7.4, 3, 300, 0]], gears=[[3.2, 9, 20, 11, 1], [7.8, 6, 30, 16, -1]], bank=[0, 5], way=[['pad', 0], ['at', 9, 12, 9]])

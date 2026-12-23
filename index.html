@@ -23266,7 +23266,7 @@ T4.bones = {
       draw([leg(12, 0), leg(46, 2)], 4); draw([leg(18, 3.1), leg(52, 5.1)], 4);
       draw([[[-16, 20], [-6, 10], [2, 4]], [[2, 3], [w - 8, 3]]], 5); const ribs = []; for (let k = 14; k < w - 14; k += 8) ribs.push([[k, 5], [k + 3, 14], [k + 1, 22]]); draw(ribs, 2);
       skull([[w - 8, -2], [w - 2, -9], [w + 4, 0], [w + 14, 6], [w + 22, 15], [w + 12, 18], [w - 2, 16], [w - 10, 8]], [[w + 2, 17], [w + 19, 17], [w + 10, 21]]);
-      draw([[[w + 6, 0], [w + 17, -8]], [[w + 1, -2], [w + 11, -12]], [[w + 17, 8], [w + 23, 3]]], 2.5); eye(w + 6, 8);
+      draw([[[w + 6, 0], [w + 17, -8]], [[w + 1, -2], [w + 11, -12]], [[w + 17, 8], [w + 23, 3]]], 2.5); eye(w + 6, 8); if (t.o.hat) { const hx = X(w - 4), hy = y - 8; ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.moveTo(hx - 9, hy + 2); ctx.lineTo(hx + 1, hy - 21); ctx.lineTo(hx + 10, hy + 2); ctx.fill(); ctx.fillStyle = '#ff6fae'; ctx.beginPath(); ctx.moveTo(hx - 7, hy); ctx.lineTo(hx + 1, hy - 17); ctx.lineTo(hx + 8, hy); ctx.fill(); ctx.fillStyle = '#ffd84a'; ctx.fillRect(hx - 5, hy - 5, 11, 2); ctx.fillRect(hx - 1, hy - 22, 4, 4); }
     } else if (q.look === 'neck') {
       const R = pzB(x, y); R('#1b1220', -2, h - 7, w + 4, 7); R('#5a4a80', -1, h - 6, w + 2, 3); R('#8a78b8', -1, h - 6, w + 2, 1); for (const a of [6, w - 12]) { R('#1b1220', a, h - 4, 7, 7); R('#d9a53a', a + 1, h - 3, 5, 5); }
       const L3 = (a) => [[a, 8], [a + (q.seen ? 0 : Math.sin(s + a) * 1.5), h - 8]]; draw([L3(14), L3(22), L3(w - 24), L3(w - 16)], 4);
@@ -23359,6 +23359,55 @@ T4.hour = {
     const w = Math.round(b.w * (0.5 + b.o / 2)), x0 = x + ((b.w - w) >> 1) + (b.late > 0 && frame % 4 < 2 ? 1 : 0), R = pzB(x0, y); ctx.globalAlpha = Math.min(1, b.o * 2); R('#1b1220', -1, -1, w + 2, 8); R('#c98a3f', 0, 0, w, 6); R('#ffcf8a', 0, 0, w, 2); for (let k = 4; k < w - 3; k += 7) R('#7a4a24', k, 3, 3, 3); R('#1b1220', 4, 7, 4, 4); R('#1b1220', w - 8, 7, 4, 4);
     const bx = w - 9, up = P.rideM === m ? -Math.abs(Math.sin(frame / 8)) * 2 : 0, B = pzB(x0 + bx, y - 15 + Math.round(up)); B('#1b1220', -2, 0, 13, 13); B('#5fb0e8', -1, 1, 11, 11); B('#bfe6ff', -1, 6, 7, 6); B('#e8364b', 2, -3, 4, 4); B('#ffffff', 1, 3, 3, 3); B('#1b1220', 1, 4, 2, 2); B('#ffb03a', -5, 5 - (t.n % 80 < 14 ? 1 : 0), 4, 2); if (t.n % 80 < 14) B('#ffb03a', -5, 7, 4, 2); B('#3f8fc8', 6, 5, 4, 5); B('#ffb03a', 1, 12, 2, 3); B('#ffb03a', 6, 12, 2, 3); ctx.globalAlpha = 1;
   }
+};
+/* ---- 24 THE FIREWORKS ---- (o.sets: {battery: [[dx, h, wide, frames after the first]]}; o.hold: how long a star stays; o.auto: it lights itself when he comes) */
+const T4_FLY = 24, T4_STAR = [['#ffd84a', '#fff6c8'], ['#ff6fae', '#ffd3e6'], ['#6fc8ff', '#dff4ff'], ['#7be3a3', '#dcffe9']];
+T4.fuse = {
+  make(t, o, tw) {
+    t.sets = []; let k = 0;
+    for (const id in o.sets) { const s = { id: id, fuse: -1, stars: [] }; for (const [dx, h, w, late] of o.sets[id]) { const q = { x: t4X(t, dx), y: t4Y(t, h), w: w * T, late: late || 0, n: -1, live: false, col: T4_STAR[k++ % 4] }; q.pad = t4Pad(t, tw, w, (m) => { m.x = q.x; m.y = q.y + (q.live && o.auto == null ? (q.n - T4_FLY) * 0.05 : 0); m.off = !q.live; }, (m) => { m.x = q.x; m.y = q.y; m.off = false; }); s.stars.push(q); } t.sets.push(s); }
+  },
+  hold(t) { const S = tough(); return Math.round((t.o.hold || 330) * (S.soft ? 1.5 : S.more ? 0.85 : 1)); },
+  light(t, s, fuse) { s.fuse = fuse; s.n0 = fuse; for (const q of s.stars) { q.n = -1; q.live = q.go = false; } },
+  src(t, s) { const b = t.knobs.find((q) => q.id === s.id); return b ? [b.x + 16, b.y - 22] : [t4X(t, t.o.auto), t.y - 14]; },
+  bonk(t, b) {
+    const s = t.sets.find((q) => q.id === b.id); if (s.fuse > 0) return;
+    this.light(t, s, 40); SFX.click(); t4Puff(0.7, 3200, 0.06); popIn(b.x - 2, b.y - 44, 'FSSSS...', 40, '#ffd84a');
+  },
+  tick(t) {
+    const hold = this.hold(t), o = t.o;
+    if (o.auto != null && t.near && P.x < t4X(t, o.bank[1]) && P.onGround && !P.rideM && t.sets[0].fuse < 0 && (!t.sets[0].stars[0].go || t.sets[0].stars[0].n > T4_FLY + hold - 60)) this.light(t, t.sets[0], 8);   /* (always a fresh one for whoever stands there: the snow does not wait) */
+    for (const s of t.sets) {
+      const [sx, sy] = this.src(t, s);
+      if (s.fuse >= 0) { s.fuse--; if (s.fuse % 5 === 0) part(sx - 14 + 14 * (1 - s.fuse / s.n0), sy + 2, { vx: rand(-0.8, 0.8), vy: rand(-1.4, -0.3), life: 12, size: 2, color: '#ffd84a', glow: true }); if (s.fuse < 0) for (const q of s.stars) q.n = -q.late; if (s.fuse < 0) for (const q of s.stars) q.go = true; }
+      for (const q of s.stars) {
+        if (!q.go) continue; q.n++; const c = q.x + q.w / 2;
+        if (q.n === 1) { t4Snd(320, 0.36, { type: 'sine', vol: 0.06, slide: 1500 }); t4Puff(0.25, 1800, 0.07); }
+        if (q.n > 0 && q.n < T4_FLY && q.n % 2) { const u = q.n / T4_FLY; part(sx + (c - sx) * u, sy + (q.y - sy) * u - Math.sin(u * 3.1416) * 34, { vx: 0, vy: 0.4, life: 14, size: 2, color: '#ffe7a0', glow: true }); }
+        if (q.n === T4_FLY) { q.live = true; t4Puff(0.3, 220, 0.2); t4Puff(0.4, 4200, 0.05); for (let k = 0; k < 14; k++) { const a = k / 14 * T4_TAU; part(c, q.y + 4, { vx: Math.cos(a) * 2.6, vy: Math.sin(a) * 2.2, g: 0.03, life: 30, size: 2, color: q.col[k % 2], glow: true }); } }
+        if (q.live && q.n > T4_FLY + hold + q.late * (t.o.auto == null ? 0.5 : 2.5)) { q.live = q.go = false; q.n = -1; for (let k = 0; k < 6; k++) part(q.x + rand(0, q.w), q.pad.y + 3, { vx: rand(-0.3, 0.3), vy: rand(0.2, 1), life: 26, size: 2, color: q.col[0], glow: true }); }
+      }
+    }
+  },
+  back(t, ox) {
+    for (const s of t.sets) {
+      const b = t.knobs.find((q) => q.id === s.id), y = b ? t4Block(b, ox, '#d8402f', '#ffab8a', '#6a1410') : t.y, x = Math.round((b ? b.x : t4X(t, t.o.auto) - 16) - ox), R = pzB(x, y), hot = s.fuse >= 0, C = s.id === 'b' ? '#4f8fe0' : '#ff6fae';
+      R('#1b1220', 2, -16, 28, 17); R(C, 3, -15, 26, 15); R('#ffffff', 3, -11, 26, 2); R('#ffffff', 3, -5, 26, 2); for (let k = 0; k < 3; k++) { R('#1b1220', 4 + k * 9, -21, 7, 6); R(k === 1 ? '#ffffff' : '#ffd84a', 5 + k * 9, -20, 5, 5); R('#1b1220', 6 + k * 9, -20, 3, 2); }
+      const u = hot ? 1 - s.fuse / s.n0 : 0; ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 2; if (u < 1) { ctx.beginPath(); ctx.moveTo(x + 2 + u * 12, y - 24 - Math.sin(u * 3) * 4); ctx.quadraticCurveTo(x + 8 + u * 8, y - 30, x + 16, y - 22); ctx.stroke(); }
+      if (hot) { ctx.fillStyle = frame % 6 < 3 ? '#ffffff' : '#ffb03a'; ctx.beginPath(); ctx.arc(x + 2 + u * 13, y - 25, 4 + (frame % 4), 0, 6.284); ctx.fill(); }
+      if (b) { ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.moveTo(x + 16, y + 3); ctx.quadraticCurveTo(x + 23, y + 9, x + 16, y + 14); ctx.quadraticCurveTo(x + 9, y + 9, x + 16, y + 3); ctx.fill(); ctx.fillStyle = '#fff6c8'; ctx.fillRect(x + 15, y + 9, 3, 4); }
+    }
+    if (t.near) for (const s of t.sets) if (!s.stars.some((q) => q.live)) for (const q of s.stars) {   /* a faint ring where each star will open */
+      const c = Math.round(q.x + q.w / 2 - ox), y = Math.round(q.y) + 4; ctx.globalAlpha = 0.2 + Math.sin(frame / 20) * 0.08; ctx.strokeStyle = q.col[0]; ctx.lineWidth = 1; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.ellipse(c, y, q.w / 2, 7, 0, 0, 6.284); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
+  },
+  pad(m, x, y) {
+    if (m.off) return;
+    const t = m.toy; let q = null; for (const s of t.sets) for (const p of s.stars) if (p.pad === m) q = p; const left = T4_FLY + this.hold(t) + q.late * (t.o.auto == null ? 0.5 : 2.5) - q.n, w = q.w, c = x + w / 2; if (left < 70 && frame % 8 < 3) ctx.globalAlpha = 0.35;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = 0.16 + Math.sin(frame / 7 + q.x) * 0.05; ctx.fillStyle = q.col[0]; const A = ctx.globalAlpha; ctx.globalAlpha = A * g; ctx.beginPath(); ctx.ellipse(c, y + 5, w * 0.78, 22, 0, 0, 6.284); ctx.fill(); ctx.globalAlpha = A * 0.5; ctx.strokeStyle = q.col[1]; ctx.lineWidth = 1.5; ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = k / 10 * T4_TAU + 0.31, r = 1 + 0.12 * Math.sin(frame / 5 + k * 2); ctx.moveTo(c + Math.cos(a) * w * 0.34, y + 5 + Math.sin(a) * 9); ctx.lineTo(c + Math.cos(a) * w * 0.62 * r, y + 5 + Math.sin(a) * 22 * r); } ctx.stroke(); ctx.restore();
+    const R = pzB(x, y); R('#1b1220', -1, -1, w + 2, 8); R(q.col[0], 0, 0, w, 6); R(q.col[1], 0, 0, w, 2);   /* the part he stands on */
+    ctx.fillStyle = '#1b1220'; this.star(c, y + 6, 15); ctx.fillStyle = q.col[0]; this.star(c, y + 6, 12.5); ctx.fillStyle = '#ffffff'; this.star(c, y + 5, 6); ctx.globalAlpha = 1;
+  },
+  star(x, y, r) { ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = k * 0.6283, q = k % 2 ? r * 0.5 : r; ctx.lineTo(x + Math.sin(a) * q, y - Math.cos(a) * q); } ctx.closePath(); ctx.fill(); }
 };
 /* ===== (the end of the toys of Christmas World 4) ===== */
 function twistsPre() {   /* before Kinan moves: the movers move (and carry him), the gust clock, the magnets */
@@ -27567,8 +27616,8 @@ function xcastTick() {
       continue;
     }
     if (c.cd === 0 && c.o.bark) {
-      c.cd = 420; c.hop = 26;
-      popIn(c.x + c.dx - c.o.bark.length * 2.6, c.y - (pet ? 20 : 30), c.o.bark, 80, pet ? '#ffd27a' : '#fff'); xcastSay(c);
+      c.cd = 420; c.hop = 26; for (const q of pops) if (q.cast && q.t > 8) q.t = 8;   /* (one after another: a crowd of guests would print over each other) */
+      popIn(c.x + c.dx - c.o.bark.length * 2.6, c.y - (pet ? 20 : 30), c.o.bark, 80, pet ? '#ffd27a' : '#fff'); pops[pops.length - 1].cast = true; xcastSay(c);
       if (pet) { if (petDef(c.who).kind === 'dog') SFX.woof(); else SFX.meow(); }
       if (c.who === 'dog1') for (const f of foes) if (f.alive && !f.def.tough && Math.abs(f.x - c.x) < 150) { f.stun = Math.max(f.stun || 0, 90); popIn(f.x - 8, f.y - 10, 'WOOF! STUNNED', 40, '#7be3a3'); }   /* Chikastino's own trick */
     }
