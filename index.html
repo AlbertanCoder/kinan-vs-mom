@@ -1034,6 +1034,8 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .bksay{flex:none;display:grid;place-items:center;min-height:58px;margin:0;padding:6px 12px;font:700 16px/1.3 var(--read);text-align:center;color:#fff;background:rgba(0,0,0,.28);border:3px solid var(--signb)}
 .bkgrid{display:grid;gap:7px;flex:1 1 auto;min-height:0}
 .bk-jokes{grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr)}.bk-pieces{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(56px,1fr)}.bk-canes{grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(46px,1fr)}
+.bk-canes .july{grid-column:1/-1}
+@media (min-width:641px){.bk-canes:has(.july){grid-template-columns:repeat(8,minmax(0,1fr))}.bk-canes .july{grid-column:8;grid-row:1/span 4}}
 .menu .bk{min-height:0;padding:3px 4px 5px;flex-direction:column;gap:2px;--c:#1b1e46;color:#8f94c4;cursor:default;text-align:center;opacity:1}.menu .bk b{font-size:14px;line-height:1.1}.menu .bk small{font:700 12px/1.1 var(--read);letter-spacing:0}
 .menu .bk.got{--c:var(--gold);color:#241a05}.menu button.bk.got{cursor:pointer}.menu .bk.now{--c:#7be3a3}
 .jlevels{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1 1 auto;max-height:340px;margin:auto 0}
@@ -10362,7 +10364,7 @@ function bookDraw() {
     body.innerHTML = rooms.map((k) => { const id = 'xmas-' + BOOK_ROOMS[k], got = pzHas(k), seen = got || !!(progress.xmas || {})[id]; return '<div class="mitem bk' + (got ? ' got' : '') + '"><b>' + (seen ? escAttr(PZ_NAMES[k]) : '? ? ?') + '</b><small>' + bookAt(id).join(' · ') + '</small></div>'; }).join('');
   } else {
     say.textContent = G.length === xmasShown().length ? 'All of them! There is not one golden candy cane left in the whole of Christmas.' : 'One golden candy cane is hidden in every level. Look where nobody would look.';
-    body.innerHTML = [1, 2, 3, 4].map((w) => [1, 2, 3, 4, 5, 6, 7].map((q) => { const id = 'xmas-' + (q === 7 ? 24 + w : (w - 1) * 6 + q), got = goldenHas(id); return '<div class="mitem bk' + (got ? ' got' : '') + '"><b>' + (q === 7 ? 'Climb' : w + '-' + q) + '</b><small>' + (got ? 'found' : 'hidden') + '</small></div>'; }).join('')).join('') + (julyOpen() ? '<div class="mitem bk' + (goldenHas('xmas-29') ? ' got' : '') + '"><b>July?!</b><small>' + (goldenHas('xmas-29') ? 'found' : 'hidden') + '</small></div>' : '');
+    body.innerHTML = [1, 2, 3, 4].map((w) => [1, 2, 3, 4, 5, 6, 7].map((q) => { const id = 'xmas-' + (q === 7 ? 24 + w : (w - 1) * 6 + q), got = goldenHas(id); return '<div class="mitem bk' + (got ? ' got' : '') + '"><b>' + (q === 7 ? 'Climb' : w + '-' + q) + '</b><small>' + (got ? 'found' : 'hidden') + '</small></div>'; }).join('')).join('') + (julyOpen() ? '<div class="mitem bk july' + (goldenHas('xmas-29') ? ' got' : '') + '"><b>July?!</b><small>' + (goldenHas('xmas-29') ? 'found' : 'hidden') + '</small></div>' : '');
   }
 }
 $('#bookBtn').addEventListener('click', () => { SFX.click(); menuGo('book'); });
