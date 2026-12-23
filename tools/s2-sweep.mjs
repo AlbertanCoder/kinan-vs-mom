@@ -246,6 +246,15 @@ function pageInstall() {
       if (P.onGround) { const v = o.v[0], ph = o.t % (v.on + v.off); if (Z.x0 - (P.x + P.w) < 10 && !a0.clumsy && ph > v.on - 90) return { still: true, noHaz: true }; return { tx: Z.x1 + 30, noHaz: true, jump: Z.x0 - (P.x + P.w) < 8 ? 24 : 0, hold: true }; }
       return { tx: Z.x1 + 30, noHaz: true, hold: true };
     },
+    glass(o, g, m, me) { const { P } = g, d = o.x - P.x - P.w; return !o.open && P.onGround && d > -4 && d < 14 ? { jump: 20 } : null; },   /* over the prize case */
+    horses(o, g, m, me) {   /* ring the bell, wait at the edge, hop on a horse, hop off on the other side */
+      const { P, L, T } = g, { cx } = me, Z = L.s2.hazards.find((z) => o.x > z.x0 && o.x < z.x1), B = L.s2.w3.find((q) => q.k === 'strong' && q.act === 'ride'); if (!Z || cx > Z.x1 || cx < B.x - 6 * T) return null;
+      const i = o.m.indexOf(P.rideM); if (i >= 0) { const c = o.m[i].x + 16; if (c > o.x + o.half - 26) return { tx: Z.x1 + 40, jump: 20, noHaz: true }; return { tx: c, still: Math.abs(c - cx) < 5, noHaz: true }; }
+      if (!P.onGround) { if (cx > Z.x0 - 6) { const h = o.m.map((q) => q.x + 16).filter((q) => q < o.x + 20).sort((a, b) => Math.abs(a - cx) - Math.abs(b - cx))[0]; return cx > o.x + o.half - 40 ? { tx: Z.x1 + 40, noHaz: true } : { tx: h + 8, noHaz: true }; } return { tx: o.run ? Z.x0 : B.x, noHaz: true }; }
+      if (o.run < 300) return { tx: B.x, jump: Math.abs(B.x - cx) < 9 ? 22 : 0, still: Math.abs(B.x - cx) < 5, noHaz: true };
+      if (Z.x0 - (P.x + P.w) > 6) return { tx: Z.x0 - 6, noHaz: true };
+      const h = o.m.find((q) => q.dx > 0 && q.x + 16 > Z.x0 + 14 && q.x + 16 < Z.x0 + 44); return h ? { tx: h.x + 30, jump: a0.clumsy ? 8 + Math.floor(Math.random() * 10) : 13, noHaz: true } : { still: true, noHaz: true };
+    },
   };
   const toysW3 = (g, m, me) => { for (const o of g.L.s2.w3 || []) if (toyW3[o.k] && Math.abs(o.x - me.cx) < 26 * g.T) { const r = toyW3[o.k](o, g, m, me); if (r) return r; } return null; };
   /* ==== end of the toys of Christmas World 3 ==== */

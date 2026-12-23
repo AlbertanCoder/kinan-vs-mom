@@ -84,3 +84,13 @@ def kite_gorge(a):                  # 2: far too wide to jump. The wind in the m
 def kite_wall(a):                   # 3: ice hangs from above. Up is not the way in: let go, sink under it, and hold again on the other side
     x = a.c; a.g(x, x + 25); a.sol(x + 11, 0, x + 12, 7); put(a, 'kite', x + 2, 12, x + 23, [[x + 4, x + 9, 8], [x + 13, x + 17, 11]])
     sh(a, x + 18, x + 22, 3); gold(a, x + 20, 2); a.cand([[x + 6, 8], [x + 7, 5], [x + 9, 4], [x + 12, 9], [x + 15, 6], [x + 15, 4], [x + 22, 2], [x + 21, 10]]); grip(a, x, x + 25); piece(a, 'kite', x, 26)
+
+# ---- 13 THE BIG WINTER FESTIVAL: the strongman bell
+def strong_try(a):                  # 1: a plate, a pole, a bell. Any good jump rings it: a heart
+    x = a.c; a.g(x, x + 13); put(a, 'strong', x + 4, 12, 6, 3, 'gift'); a.cand([[x + 5, 9], [x + 5, 7], [x + 10, 10], [x + 11, 10]]); a.foe(x + 11); piece(a, 'strong', x, 14)
+def strong_ride(a):                 # 2: the bell starts the carousel, and the carousel is the only way over the hot chocolate
+    x = a.c; a.g(x, x + 10); pit(a, x + 11, x + 24); a.g(x + 25, x + 28); put(a, 'strong', x + 3, 12, 6, 3, 'ride'); put(a, 'horses', x + 17, 12, 5.4, 4)
+    a.cand([[x + 4, 9], [x + 13, 7], [x + 16, 7], [x + 19, 7], [x + 22, 7], [x + 26, 10], [x + 27, 10]]); piece(a, 'strong', x, 29)
+def strong_case(a):                 # 3: this bell hangs higher than he can jump. The farther he falls, the harder he hits: up the steps, and down on the plate
+    x = a.c; a.g(x, x + 24); put(a, 'glass', x + 20, 12, 3, 2); gold(a, x + 21, 11); put(a, 'strong', x + 12, 12, 9, 7, 'case')
+    sh(a, x + 2, x + 4, 9); sh(a, x + 5, x + 7, 6); sh(a, x + 8, x + 10, 4); a.cand([[x + 3, 8], [x + 6, 5], [x + 8, 3], [x + 9, 3], [x + 12, 4], [x + 12, 7]]); piece(a, 'strong', x, 25)
