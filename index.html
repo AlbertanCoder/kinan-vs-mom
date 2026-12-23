@@ -21191,7 +21191,7 @@ function drawTwists9(cx, k0, k1) {   /* World 9: zip lines (TYROLIENNE), escalat
     }
     ctx.strokeStyle = '#2b2f36'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(ax, z.y0); ctx.lineTo(bx, z.y1); ctx.stroke(); ctx.lineWidth = 1;
     ctx.fillStyle = '#1f7a4a'; ctx.fillRect(ax - 26, z.y0 - 30, 52, 11); ctx.fillStyle = '#f4f1e8'; ctx.font = 'bold 7px monospace'; ctx.textAlign = 'center';
-    ctx.fillText('TYROLIENNE ▶', ax, z.y0 - 22); ctx.textAlign = 'left';   /* French: the zip line */
+    ctx.fillText(isXmas(L.levelId) ? 'ZIP LINE ▶' : 'TYROLIENNE ▶', ax, z.y0 - 22); ctx.textAlign = 'left';   /* French: the zip line */
     const riding = P.zip && P.zip.z === z, hx = riding ? P.x + P.w / 2 - cx : ax + (z.x1 > z.x0 ? 12 : -12);
     const hy = z.y0 + (z.y1 - z.y0) * (hx - ax) / ((bx - ax) || 1);
     ctx.fillStyle = '#c9ccd2'; ctx.fillRect(Math.round(hx) - 3, Math.round(hy) - 3, 6, 3);   /* the trolley */
@@ -32268,6 +32268,11 @@ window.__k11 = window.__k11DevOnly() ? {
     const inWater = (x, y) => S.water.some((r) => x * T + 8 > r.x0 && x * T + 8 < r.x1 && y * T + 8 > r.y0 && y * T + 8 < r.y1);
     const padCells = new Set();   /* where a big climb's moving pads carry him (their whole path) */
     for (const m of (L.tw && L.tw.movers) || []) if (m.kind === 'pad' && m.look !== 'arrow') { const q = { off: false }; for (let t = 0; t < 1000; t += 6) { if (m.path) m.path(q, t); else m.f(q, t); if (!q.off) for (let x = Math.floor(q.x / T); x <= Math.floor((q.x + m.w - 1) / T); x++) padCells.add(x + ',' + (Math.ceil(q.y / T) - 1)); } }
+    for (const m of (L.tw && L.tw.movers) || []) {   /* a lift, a rolling wagon: he can stand anywhere on their way */
+      if (m.kind === 'lift') for (let y = Math.floor(m.yt / T) - 1; y < Math.floor(m.yb / T); y++) for (let x = Math.floor(m.x0 / T); x < Math.floor((m.x0 + m.w) / T); x++) padCells.add(x + ',' + y);
+      if (m.kind === 'roller') for (let x = Math.floor(m.xa / T); x < Math.floor((m.xb + m.w) / T); x++) padCells.add(x + ',' + (Math.floor(m.y0 / T) - 1));
+    }
+    const onZip = (cx, cy) => ((L.tw && L.tw.zips) || []).some((z) => { const u = (cx * T + 8 - z.x0) / (z.x1 - z.x0); return u >= 0 && u <= 1 && Math.abs(cy * T - (z.y0 + (z.y1 - z.y0) * u) - 8) <= 28; });   /* hanging from the cable */
     const stand = (x, y) => !sol(x, y) && !inHaz(x, y) && (padCells.has(x + ',' + y) || sol(x, y + 1) || tl(x, y + 1) === 7 || tl(x, y + 1) === 6);
     const key = (x, y) => x + ',' + y, seen = new Set(), q = [];
     const add = (x, y) => { if (x < 0 || x >= W2 || y < -up || y >= ROWS) return; const k = key(x, y); if (!seen.has(k)) { seen.add(k); q.push([x, y]); } };
@@ -32317,7 +32322,7 @@ window.__k11 = window.__k11DevOnly() ? {
     /* a turning wheel or clock hand carries him over its top: he can hop 3 tiles up from there */
     const onHands = (cx, cy) => (L.tw && L.tw.hands || []).some((g) => Math.abs(cx - g.cx / T + 0.5) <= 3 && cy * T >= g.cy - g.rMax - 3 * T && cy * T <= g.cy - g.rMax);
     const springs = reachSpots.filter(([x, y]) => tl(x, y + 1) === 6), overSpring = (cx, cy) => springs.some(([x, y]) => Math.abs(x - cx) <= 1 && cy <= y && cy >= y - 9);   /* he flies up through these */
-    const canTouch = (cx, cy) => overSpring(cx, cy) || onHands(cx, cy) || overDash(cx, cy) || glideTo(cx, cy) || shafts.some(([a, b, t, y]) => cx > a && cx < b && cy >= t && cy <= y) || reachSpots.some(([x, y]) => Math.abs(x - cx) <= 3 && cy >= y - 4 && cy <= y + 1) || inWater(cx, cy) && reachSpots.some(([x, y]) => inWater(x, y) && Math.abs(x - cx) < 20)
+    const canTouch = (cx, cy) => overSpring(cx, cy) || onZip(cx, cy) || onHands(cx, cy) || overDash(cx, cy) || glideTo(cx, cy) || shafts.some(([a, b, t, y]) => cx > a && cx < b && cy >= t && cy <= y) || reachSpots.some(([x, y]) => Math.abs(x - cx) <= 3 && cy >= y - 4 && cy <= y + 1) || inWater(cx, cy) && reachSpots.some(([x, y]) => inWater(x, y) && Math.abs(x - cx) < 20)
       || S.climbs.some((c) => Math.abs(Math.floor(c.x / T) - cx) <= 1 && cy * T >= c.top - 2 * T && cy * T < c.bot && reachSpots.some(([x, y]) => Math.abs(x - Math.floor(c.x / T)) <= 2 && y * T >= c.top - T && y * T <= c.bot))
       || S.ropes.some((R) => Math.abs(R.ax / T - cx) <= 4 && cy * T >= R.ay && cy * T <= R.ay + R.len + 2 * T) || S.bars.some((B2) => cx >= B2.x0 / T - 1 && cx <= B2.x1 / T && Math.abs(cy * T - B2.y) <= 3 * T)
       || S.rings.some((R) => Math.abs(R.x / T - cx) <= 5 && cy * T > R.y && cy * T < R.y + 6 * T) || S.drafts.some((D) => cx * T >= D.x0 - 4 * T && cx * T <= D.x1 + 4 * T && cy * T >= D.y0 - 2 * T);

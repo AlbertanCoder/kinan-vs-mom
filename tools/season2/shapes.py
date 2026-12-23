@@ -85,3 +85,18 @@ def varied(name):
         T[name] = i + 1; USED.setdefault(self.L.id, []).append(name + str(i % len(S))); S[i % len(S)](self, *p, **k)
     f.__name__ = name; return beat(f)
 for _n in SHAPES: setattr(Act, _n, varied(_n))
+
+# ---- rides (Worlds 9 and 10 have them): never the only way on
+def level(a, x, y): a.__dict__.setdefault('level_keys', []).append([x, y])
+def zipline(a):          # up a tower, jump onto the cable, and down over the pit and the whole gang
+    x = a.c; a.g(x, x + 12); a.hazards.append([x + 13, 13, x + 15, 14]); a.g(x + 16, x + 29); a.sol(x + 2, 5, x + 5, 11); a.ladders.append([x + 1, 5, 11])
+    a.extra.setdefault('zips', []).append([x + 5, 2, x + 25, 9]); a.cand([[x + 1, 8], [x + 3, 4]] + [[x + 8 + 3 * k, 4 + k] for k in range(5)] + [[x + 10, 10], [x + 18, 10], [x + 19, 10]])
+    a.foe(x + 9); a.foe(x + 19); a.foe(x + 22); a.route.append(['zipline', x, [], {}, x + 30]); level(a, x, x + 27); a.c += 30
+def lift(a, prize='candle'):   # the yellow lift up to the high beam (or the ladder at its far end)
+    x = a.c; a.g(x, x + 16); sh(a, x + 6, x + 14, 2); a.extra.setdefault('lifts', []).append([x + 2, 2, 11, 3, 0.8, 60]); a.ladders.append([x + 14, 2, 11])
+    a.cand([[x + 3, 8], [x + 3, 6], [x + 3, 4], [x + 7, 1], [x + 9, 1], [x + 11, 1]]); a.tile('gift', x + 10, -2, prize); a.foe(x + 9); a.foe(x + 12, r=1)
+    a.route.append(['lift', x, [], {}, x + 17]); level(a, x + 1, x + 15); a.c += 17
+def sled(a, prize='candle'):   # a wagon that rolls to and fro over everybody's heads
+    x = a.c; a.g(x, x + 21); a.sol(x + 1, 9, x + 2, 11); a.extra.setdefault('rollers', []).append([x + 4, x + 18, 7, 3, 0.7, 'wagon'])
+    a.cand([[x + 1, 8]] + [[x + 6 + 2 * k, 5] for k in range(5)] + [[x + 9, 10], [x + 13, 10]]); a.tile('gift', x + 17, 3, prize); a.foe(x + 8); a.foe(x + 14)
+    a.route.append(['sled', x, [], {}, x + 22]); level(a, x + 1, x + 20); a.c += 22

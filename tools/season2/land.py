@@ -165,7 +165,7 @@ def land(a, E0, down):
     while c < n:
         k = c
         while k < n and k not in busy and H[k] == H[c]: k += 1
-        if k - c > 8 and k < n: m = (c + k) // 2; a.candles += [[m - 1, 10], [m, 9], [m + 1, 10]]
+        if k - c > 8: m = (c + k) // 2; a.candles += [[m - 1, 10], [m, 9], [m + 1, 10]]
         c = max(k, c + 1)
     # ---- everything on it goes up with it
     at = lambda c: E[max(0, min(n - 1, int(c)))]
@@ -192,6 +192,9 @@ def land(a, E0, down):
     for b in a.extra.get('belts', []): b[2] -= iv(b[0])
     for h in a.extra.get('hands', []): h[1] -= iv(h[0])
     for c in a.extra.get('iceblocks', []): c[1] -= iv(c[0])
+    for key, rows in (('zips', (1, 3)), ('lifts', (1, 2)), ('rollers', (2,))):
+        for k in a.extra.get(key, []):
+            for r in rows: k[r] -= iv(k[0])
     for k in a.extra.get('skins', []): e = iv(k[1]); k[2] -= e; k[4] -= e
     for col in ('switches', 'red', 'blue'):
         for c in (a.extra.get('circuit') or {}).get(col, []): c[1] -= iv(c[0])

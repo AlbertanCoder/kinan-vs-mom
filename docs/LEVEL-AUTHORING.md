@@ -191,6 +191,13 @@ arena: { col: 58, cols: 24, boss: 'goalie', phases: 2, checkpoint: { col: 54, ro
 
 **Test it:** `__k11.arenaInfo()` (state, gates, boss phase/hp/state, the tell being drawn, shots, floor marks, the event log, the voice lines played) · `__k11.arenaBot(n)` plays the fight through the real input state, reading only what a kid can see · `__k11.auto()` fights too, so `auto(30, {run: true})` clears an arena level (`app/tests/e2e/b1-boss-arenas.spec.ts`, `b2-boss-arenas.spec.ts`). The bot holds RUN for the whole fight (touch always runs; a keyboard holds SHIFT), so one scripted run proves a fight on both; `arenaInfo()` also gives the ♪ (`note`, `noteGot`), Shad's shelves (`built`) and the arrow's word (`pat`).
 
+### 4.9 Generated levels with real ground (the Christmas levels, 2026-12-23)
+
+`tools/season2/xmas.py` still builds a level from pieces on row 12; `tools/season2/land.py` then lifts the ground under them.
+`LAND[n] = (rows, kind, lively)` gives each place its own shape (`hills`, `steps`, `climb`, `mix`); a level laid by hand uses
+`at(a, rows)` before each part (`xmas-9`, the night train). `tools/season2/shapes.py` holds 3-4 shapes of every repeated piece, taken
+in turn (`v=0` picks one), and the rides `zipline`, `lift`, `sled`. Level key `ride: [c0, c1]`: a moving train between two columns.
+
 ## 5. The rules (the gate enforces the ones marked ⚙)
 
 1. **The feel table (Contract §1.1) is LOCKED. Change the level, never a number.** If a jump is too hard, move the platform.
