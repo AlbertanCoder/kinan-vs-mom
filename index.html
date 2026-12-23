@@ -32848,6 +32848,7 @@ XF.bread = {
     dir = Math.abs(want - pc) > 4 ? sign(want - pc) : 0;
     const roll = A.shots.find((s) => s.roll && !s.drop && s.x < pc && pc - (s.x + s.w / 2) < 11 + s.vx * 11 + Math.max(0, -P.vx) * 8);
     if (roll) jump = true;
+    if (roll || (!P.onGround && A.shots.some((s) => s.roll && !s.drop && Math.abs(s.x + s.w / 2 - pc) < 46))) dir = pc > front ? -1 : 0;   /* over it and past it, never along with it */
     if (l && now && !jump && Math.abs(l.x - pc) < (l.big ? 26 : 19) && !(P.kickT > 0)) { if (P.face > 0 && l.x < pc) dir = -1; else if (P.face < 0 && l.x > pc) dir = 1; else kick = true; }
     return { dir: dir, jump: jump, kick: kick };
   },
