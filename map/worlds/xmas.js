@@ -142,7 +142,7 @@
     exitPath:{to:[1000,440],via:[[940,440]],ride:'train'},
     props:[['x_shadhouse',60,178],['x_starpark',316,136],['x_chimneys',240,362],['x_toyshop',536,384],['x_track',716,170,62,30],['x_station',688,176,'NORTH POLE EXPRESS'],['x_shadhouse',842,406],['x_tree',952,410,.55],
       ['x_house',30,300,'#2f5a8a'],['x_house',84,322,'#2f7a4a'],['x_house',150,300,'#c2323e'],['x_house',26,420,'#6a4a8a'],['x_house',96,440,'#c2323e'],['x_house',560,100,'#2f7a4a'],['x_house',604,126,'#2f5a8a'],['x_house',900,120,'#c2323e'],['x_house',850,96,'#6a4a8a'],['x_house',560,500,'#2f5a8a'],['x_house',640,520,'#c2323e'],
-      ['x_snowman',204,176],['x_snowman',640,462],['x_gifts',648,404],['x_gifts',824,436],['x_garland',150,250,9],['x_garland',560,330,9],['label',104,60,'HOME'],['label',316,30,'STARLIGHT PARK'],['label',292,292,'CHIMNEY LANE'],['label',582,300,'THE TOY WORKSHOP'],...lampAt(L1)],
+      ['x_snowman',204,176],['x_snowman',640,462],['x_gifts',648,404],['x_gifts',824,436],['x_garland',150,250,9],['x_garland',560,330,9],['label',104,82,'HOME'],['label',316,30,'STARLIGHT PARK'],['label',292,306,'CHIMNEY LANE'],['label',582,300,'THE TOY WORKSHOP'],...lampAt(L1)],
     glow:[[104,150,60,LAMP],[316,90,56,GRN],[316,48,26,GLD],[292,340,54,LAMP],[582,360,64,LAMP],[716,166,56,LAMP],[886,378,64,LAMP],[952,385,30,GRN],...[[43,290],[97,312],[163,290],[39,410],[109,430],[573,90],[617,116],[913,110],[863,86],[573,490],[653,510]].map(([a,b])=>[a,b,26,LAMP]),...lampGlow(L1)],
     scatter:[{k:'snowpine',n:120,zone:'x_snow'}],
     cast:[['dad',98,222,1],['shad',118,226,1],['cat2',168,224,-1],['king',356,392,-1],['annie',628,424,-1],['mom',930,424,-1],['chenoa',846,448,1]],

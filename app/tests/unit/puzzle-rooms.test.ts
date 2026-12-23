@@ -139,6 +139,14 @@ describe('the puzzle rooms', () => {
       for (let n = 0; n < 8 && !s.done; n++) { expect(PZ.kinds.elves.can(s)).toEqual([s.key]); PZ.kinds.elves.act(s, n % 2 ? s.key : ((s.key as number) + 1) % 3, r); }
     }
   });
+  it('the elves: a wrong hat costs a key (not on easy), so guessing goes nowhere', () => {
+    for (const lv of LEVELS) for (let i = 0; i < DEALS; i++) {
+      const r = rng(i * 7 + lv), K = PZ.kinds.elves, s = K.make(r, lv), miss = () => K.act(s, ((s.key as number) + 1) % 3, r);
+      expect(miss()).toBe('wrong'); expect(s.round).toBe(0);
+      expect(K.act(s, s.key, r)).toBe('round'); expect(s.round).toBe(1);
+      expect(miss()).toBe('wrong'); expect(s.round).toBe(lv ? 0 : 1); expect(K.can(s)).toEqual([s.key]);
+    }
+  });
   it('the clocks: every rule a kid may think of gives the same answer', () => {
     for (const lv of LEVELS) for (let i = 0; i < DEALS; i++) for (const row of PZ.kinds.clocks.make(rng(i * 17 + lv), lv).rows as number[][]) {
       expect(row.every((h) => h >= 1 && h <= 12)).toBe(true);

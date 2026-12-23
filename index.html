@@ -866,6 +866,11 @@ html.sideways .hud .iconbtn.menubtn{width:auto;min-width:76px;font-size:13px}
 }
 /* a real boss arena in a Season 2 style level (the Christmas ones): the boss's line sits at the bottom, clear of its health bar */
 .stage.s2play.bossmode .bossline,.stage.s2play.bosstalk .bossline{top:auto!important;bottom:6px!important}
+/* the fight at the top of a big Christmas climb: the floor (Fizz's numbers!) is at the very bottom, so the talk goes to the top */
+.stage.s2play.sumboss.sumtop .bossline{top:34px!important;bottom:auto!important}html.sideways .stage.s2play.sumboss.sumtop .bossline{top:calc(var(--hudh) + 34px)!important}.stage.s2play.sumboss.sumtop .toast{top:36px!important}html.sideways .stage.s2play.sumboss.sumtop .toast{top:calc(var(--hudh) + 36px)!important}
+/* a Christmas boss's hint lies over his own name bar for a moment, never over the scoreboard or what he shows */
+.stage.xmasplay.bossmode:not(.sumboss):has(.toast:not([hidden])) .bossbar{visibility:hidden}
+.stage.xmasplay.bossmode:not(.sumboss) .toast{top:6px}html.sideways .stage.xmasplay.bossmode:not(.sumboss):not(.smashmode):not(.kartmode) .toast{top:calc(var(--hudh) + 8px)}
 @media (orientation:landscape) and (max-height:500px){.titlego{margin:4px 0 0;gap:8px}.titlerow .titlebtn{min-height:42px}}
 /* the title screen (Shad, 2026-10-29): Kinan's picture, the title, PLAY, Start over / Menu and the golden-candle line,
    the same upright and sideways. Upright: one centred column in the middle of the panel. Sideways on a phone (Shad's
@@ -3672,6 +3677,7 @@ function talkHash(who, text) { let h = 0x811c9dc5; const s = who + '|' + text; f
 function buildLevel(def) {
   if (typeof s2RopePad === 'function') s2RopePad(false);   /* (a new level: no rope buttons) */
   if (typeof s2DpadOn === 'function') s2DpadOn((def.world | 0) >= 12);   /* Worlds 12-15: the cross */
+  el.stage.classList.toggle('xmasplay', isXmas(def.id));
   const list = Array.isArray(def.areas) ? def.areas : [def];
   const cols = list.reduce((n, a) => n + a.cols, 0);
   /* Season 2 (2026-11-10): a tall level has `up` extra rows above row 0 (rows -up .. 14), stored like the Builder's tall
@@ -6842,18 +6848,19 @@ function arenaStart(A) {
   Story.q = Story.q.filter((x) => !/^talk_/.test(x.id));   /* World 6: a level's story bubbles not said yet stay on the way in */
   A.lineQ = []; for (const id of (A.tries === 1 ? A.K.lines.intro : A.K.lines.retry)) arenaSay(A, id);
   toastHold = 0;
-  const first = '<b>' + A.K.name + '!</b> ' + (A.kept ? A.K.keep(b.max - b.hp, b.hp) + ' ' : '') + A.K.hint + (A.helped ? '<br>✨ Glitchy is bugging ' + (A.K.she === 'SHE' ? 'her' : A.K.she === 'THEY' ? 'them' : 'him') + ' for you.' : ''); toast(first, readMs(first), true);
+  const first = '<b>' + A.K.name + '!</b> ' + (A.kept ? arenaKeep(A)(b.max - b.hp, b.hp) + ' ' : '') + A.K.hint + (A.helped ? '<br>✨ Glitchy is bugging ' + (A.K.she === 'SHE' ? 'her' : A.K.she === 'THEY' ? 'them' : 'him') + ' for you.' : ''); toast(first, readMs(first), true);
   arenaLog(A, 'start', { tries: A.tries });
   if (A.w10) w10Start(A);   /* World 10: from the fight's own checkpoint */
   arenaHud(A);
 }
+const arenaKeep = (A) => A.K.keep || (isXmas(L.levelId) ? (n, more) => 'What you did still counts: ' + (more === 1 ? 'ONE more!' : more + ' more!') : null);
 /* the last heart went in the fight: back to the arena's checkpoint, and the fight starts fresh on re-entry */
 function arenaReset(A) {
   if (A.state !== 'fight') return;
   A.state = 'wait';
   arenaGate(A, 'L', false);
   const b = A.boss;
-  A.kept = A.K.keep && !tough().more && b.hp < b.max ? { phase: b.phase, hp: b.hp } : null;   /* (2026-12-23, Shad's yes: what he has already won stays won on EASY and MEDIUM) */
+  A.kept = arenaKeep(A) && !tough().more && b.hp < b.max ? { phase: b.phase, hp: b.hp } : null;   /* (2026-12-23, Shad's yes: what he has already won stays won on EASY and MEDIUM) */
   Object.assign(b, { phase: 1, hp: b.max, x: b.homeX, vx: 0, state: 'wait', t: 0, atk: 0, attackN: 0, inv: 0, flash: 0 });
   b.h = A.K.h; b.y = A.floorY - b.h;
   b.w = A.K.w; arenaFresh(A);   /* World 7: the fight starts fresh: lamps off, slime and flowers gone */
@@ -9933,6 +9940,16 @@ function say(html, who, mood) {
     };
   });
 }
+/* DAD AT CHRISTMAS: he comes to help in his winter coat, with his own words (the birthday game's burger lines stay in the birthday game) */
+const XDAD = {
+  xd_a: ['DAD', "Dad's here, bud! Hot chocolate AND a burger. That is called a balanced meal.", 4.6],
+  xd_b: ['DAD', 'Nobody turns MY kid into a snowball! Hearts refilled, bud.', 3.8],
+  xd_c: ['DAD', 'I drove through a blizzard for this burger. It is mostly a SNOW burger now.', 4.6],
+  xd_d: ['DAD', 'A little something to keep you going! Bun appetit!', 3.4],
+  xd_e: ['DAD', 'DAD SPECIAL! The hydro vac! Stand back, bud, this really SUCKS!', 4.4],
+  xd_z: ['DAD', 'Zzz... who ordered... the midnight burger... zzz...', 4.2]
+};
+const xDadSays = (k) => '<b>DAD:</b> ' + XDAD[k][1], xDadAsleep = () => !!(L && L.levelId === 'xmas-6');   /* (level 6: he sleepwalks) */
 async function story(lines, who, mood) { for (let i = 0; i < lines.length; i++) await say(lines[i], who, mood); }
 function advanceDialog() { if (advance) advance(); }
 el.dialog.addEventListener('click', advanceDialog);
@@ -9953,6 +9970,7 @@ function toast(html, ms, hold) {
   if (onMenu && el.toast.parentNode !== document.body) document.body.appendChild(el.toast);
   else if (!onMenu && el.toast.parentNode !== el.stage) el.stage.insertBefore(el.toast, el.dialog);
   el.toast.classList.toggle('menutoast', onMenu);
+  el.toast.classList.toggle('pztitle', /^🧩 <b>[^<]+<\/b>$/.test(html));   /* a puzzle room's name: low, clear of its board */
   el.toast.innerHTML = html;
   el.toast.hidden = false;
   clearTimeout(toastTimer);
@@ -11220,7 +11238,7 @@ function noteDeathSpot(x) {
   return sp;
 }
 function maybeOfferHelp(sp) {
-  if (!sp || sp.n < tough().help || glitchyOffer || L.cleared || !running) return;
+  if (!sp || sp.n < (arenaSpot(sp) && isXmas(L.levelId) ? 3 : tough().help) || glitchyOffer || L.cleared || !running) return;
   if (L.s2 && L.s2.lostAt != null && frame - L.s2.lostAt < 300) return;   /* he just lost to a summit boss: that one is slower now (s2LostTo); there is no path to show up there */
   glitchyOffer = sp;
   input.left = input.right = input.jump = false; input.jumpBuf = 0;
@@ -11230,7 +11248,7 @@ function maybeOfferHelp(sp) {
   if (heart && L.arena.extraHeart) { glitchyOffer = null; return; }   /* already given: it lasts the whole fight */
   if (tt) tt.textContent = heart ? 'An extra heart for the Last Stand?' : atBoss ? 'Glitchy can help with this boss' : 'Glitchy can show you the way';
   if (tp) tp.textContent = heart ? "Glitchy's panic got you " + tough().help + " times. Want an extra heart for the rest of this fight?"
-    : atBoss ? 'This boss got you ' + tough().help + ' times. Want Glitchy to bug ' + (L.arena.K.she === 'SHE' ? 'her' : L.arena.K.she === 'THEY' ? 'them' : 'him') + ' (slower tricks, longer naps) and give you an extra heart?'
+    : atBoss ? 'This boss got you ' + sp.n + ' times. Want Glitchy to bug ' + (L.arena.K.she === 'SHE' ? 'her' : L.arena.K.she === 'THEY' ? 'them' : 'him') + ' (slower tricks, longer naps) and give you an extra heart?'
     : 'This part got you ' + tough().help + ' times. Want Glitchy to fly ahead and make a safe path?';
   if (heart) arenaLog(L.arena, 'heartoffer');
   const box = $('#glitchyAsk'); if (box) box.hidden = false;
@@ -11790,7 +11808,7 @@ function updatePets() {
       if (coins.length) {
         P.vaderCd = 480;
         coins.forEach((v) => { v.vader = 180; });
-        popIn(c.x - 8, c.y - 12, 'VADER: CANDLES!', 40, '#9fe0ff');
+        popIn(c.x - 8, c.y - 12, isXmas(L.levelId) ? 'VADER: CANDY CANES!' : 'VADER: CANDLES!', isXmas(L.levelId) ? 60 : 40, '#9fe0ff');
         SFX.meow();
       }
     }
@@ -12413,7 +12431,7 @@ function callDad(mode) {
   famStart(dad);   /* fixes run 2: along the ground like Kinan, or a leap in from the screen edge */
   if (dad.how === 'none') { dad.how = 'wait'; dad.waitT = 0; }   /* Kinan is up in the air: he comes once there is somewhere to stand */
   SFX.dad();
-  if (mode !== 'party') toast(dad.mom ? '<b>MOM</b> drove out with a care package! 💛' : (mode === 'heal' ? '<b>DAD ROBIN</b> is back from the oilfield!' : '<b>DAD ROBIN</b> rolled in with the hydro vac! 💨'), 1700);
+  if (mode !== 'party') toast(dad.mom ? '<b>MOM</b> drove out with a care package! 💛' : (mode === 'heal' ? (isXmas(L.levelId) ? (xDadAsleep() ? '<b>DAD</b> is sleepwalking... with a burger! 💤' : '<b>DAD</b> drove through the snow to find you! 🛻') : '<b>DAD ROBIN</b> is back from the oilfield!') : (isXmas(L.levelId) ? '<b>DAD</b> rolled in with the hydro vac! 💨' : '<b>DAD ROBIN</b> rolled in with the hydro vac! 💨')), 1700);
 }
 /* Dad's job: hydro vac operator. His special sucks everything on screen towards the hose. */
 function startVac(target) {
@@ -12464,15 +12482,15 @@ function updateDad() {
         const back = boss === 'fight' ? (L.bossR || bossRules(L.i)).heal : 99;   /* a tough boss fight: fewer hearts back */
         P.hp = Math.min(P.max, P.hp + back); P.inv = 120; updHud(); SFX.heart();
         if (back >= P.max) toast(dad.mom ? '<b>MOM:</b> ' + pick(['Care package! Eat this burger, sweetie 🍔', 'Nobody messes with MY boy! 🍔', 'Mom to the rescue! Hearts refilled! 🍔'])
-          : '<b>ROBIN:</b> ' + pick(['Back from camp, bud! A cheeseburger joke? Nah. Too cheesy 🍔', 'Nobody beats up the birthday boy! Not on my grill-watch 🍔', "Dad's home from the oilfield! Hearts refilled, and that's crude-ly honest 🍔"]), 2400);
-        else toast((dad.mom ? '<b>MOM:</b> ' : '<b>ROBIN:</b> ') + 'A little something to keep you going! Bun appetit! 🍔 +' + back + ' ❤', 2400);
+          : isXmas(L.levelId) ? xDadSays(xDadAsleep() ? 'xd_z' : pick(['xd_a', 'xd_b', 'xd_c'])) : '<b>ROBIN:</b> ' + pick(['Back from camp, bud! A cheeseburger joke? Nah. Too cheesy 🍔', 'Nobody beats up the birthday boy! Not on my grill-watch 🍔', "Dad's home from the oilfield! Hearts refilled, and that's crude-ly honest 🍔"]), 2400);
+        else toast(isXmas(L.levelId) && !dad.mom ? xDadSays('xd_d') : (dad.mom ? '<b>MOM:</b> ' : '<b>ROBIN:</b> ') + 'A little something to keep you going! Bun appetit! 🍔 +' + back + ' ❤', 2400);
         pop(P.x, P.y - 14, back >= 3 ? '+❤ +❤ +❤' : (back === 2 ? '+❤ +❤' : '+❤'), 50, '#ff6fae');
         sparks(P.x + 5, P.y, 16, ['#ff6fae', '#fff']);
         if (boss !== 'fight' && Math.random() < 0.5 && foes.some((f) => f.alive && f.x > camX - 10 && f.x < camX + W + 10)) startVac(null);
       } else if (dad.mode === 'special') {
         const tgt = bosses.filter((b) => !b.out)[0];
         if (tgt) startVac(tgt); else if (isXmas(L.levelId)) startVac(null);   /* the Christmas gang: no boss, so everything on screen goes up the hose */
-        toast('<b>ROBIN:</b> DAD SPECIAL! Hydro vac! 💨 Stand back, bud, this really sucks!', 2200);
+        toast(isXmas(L.levelId) ? xDadSays('xd_e') : '<b>ROBIN:</b> DAD SPECIAL! Hydro vac! 💨 Stand back, bud, this really sucks!', 2200);
         SFX.power();
       }
     }
@@ -13163,7 +13181,7 @@ let s2PadRope = false;
 function s2RopePad(on) { if (on === s2PadRope) return; s2PadRope = on; el.pad.classList.toggle('ropepad', on && !el.pad.classList.contains('dpad2')); }
 /* the Season 2 cross (Worlds 12-15): on for their levels; ▲ ▼ glow while they do something */
 let s2Glow = 0;
-function s2DpadOn(on) { el.pad.classList.toggle('dpad2', !!on); el.stage.classList.toggle('s2play', !!on); if (on) el.pad.classList.remove('ropepad'); s2Glow = -1; s2HubPaint(); }
+function s2DpadOn(on) { el.pad.classList.toggle('dpad2', !!on); el.stage.classList.toggle('s2play', !!on); if (!on) el.stage.classList.remove('xmasplay'); if (on) el.pad.classList.remove('ropepad'); s2Glow = -1; s2HubPaint(); }
 function s2HubPaint() {   /* the middle of the cross in the arms' colour (each screen style has its own) */
   const hub = el.pad.querySelector('.dhub'), arm = el.pad.querySelector('.dpad [data-k="left"]');
   if (!hub || !arm || !el.pad.classList.contains('dpad2')) return;
@@ -13763,7 +13781,7 @@ const PZ = (() => {
         s.key = R.elves.can(s)[0];
       },
       make(r, lv) { const s = { n: lv > 1 ? 4 : 3, lv: lv, round: 0, rounds: [2, 3, 3][lv] }; R.elves.deal(s, r); return s; },
-      act(s, k, r) { if (k !== s.key) { R.elves.deal(s, r || Math.random); return 'wrong'; } if (++s.round < s.rounds) { R.elves.deal(s, r || Math.random); return 'round'; } s.done = true; return 'done'; },
+      act(s, k, r) { if (k !== s.key) { if (s.lv && s.round) s.round--; R.elves.deal(s, r || Math.random); return 'wrong'; }   /* (a wrong hat costs a key, so guessing goes nowhere; not on easy) */ if (++s.round < s.rounds) { R.elves.deal(s, r || Math.random); return 'round'; } s.done = true; return 'done'; },
       next: (s) => s.key, back() {}
     },
     /* 10. WHAT TIME COMES NEXT? four clocks follow a rule; set the last one, then ring the cuckoo */
@@ -13974,7 +13992,7 @@ function pzSet() {   /* the first frame of the level (while it is being built, L
 const pzIn = (R) => P.x + P.w / 2 > R.x0 + 4 && P.x + P.w / 2 < R.x0 + PZ_COLS * T - 4 && P.y + P.h > R.fy - PZ_UP * T && P.y < R.fy + T;
 /* in a room the talk goes to the floor strip at the bottom (as in a boss fight): on top it would hide what he has to read */
 let pzTalkLow = false;
-{ const s = document.createElement('style'); s.textContent = '.stage.s2play.pzroom .bossline{top:auto!important;bottom:5px!important}html.sideways .stage.s2play.pzroom .bossline{max-width:min(74%,560px)!important}.stage.s2play.pzroom .toast{margin-top:0}'; document.head.appendChild(s); }
+{ const s = document.createElement('style'); s.textContent = '.stage.s2play.pzroom .bossline{top:auto!important;bottom:5px!important}html.sideways .stage.s2play.pzroom .bossline{max-width:min(74%,560px)!important}.stage.s2play.pzroom .toast{margin-top:0}.stage.s2play.pzroom .toast.pztitle{top:69%!important}'; document.head.appendChild(s); }
 const pzNow = () => (L && L.s2 && L.s2.pz && L.pzAt && L.s2.pz.find(pzIn)) || null;
 const pzSay = (R, key, back) => { const q = R.say[key]; if (q) s2Say(q[0], q[1], 0, back); };
 const pzPop = (R, x, y, txt, col, t) => popIn(R.x0 + x - txt.length * 2.6, R.fy + y, txt, t || 60, col || '#fff');
@@ -13983,6 +14001,14 @@ const pzHonk = () => { AudioSys.tone(310, 0.12, { type: 'square', vol: 0.11, sli
 function pzFace(kind, txt) { P.pzFace = { k: kind, t: 170 }; if (txt) popIn(P.x - txt.length * 2, P.y - 14, txt, 60, '#fff'); }
 /* what is said now belongs to what he does now: a room's older lines are dropped, never piled up */
 function pzTalkCut() { Story.q = Story.q.filter((q) => !S2SAY_AT[q.id]); if (Story.cur && S2SAY_AT[Story.cur.id]) Story.cut(); }
+/* walking in: what the room is about is said FIRST. A talk still going on (a joke, a story line) waits, and is said again after it; nothing is lost */
+function pzFirst(R) {
+  const c = Story.cur, at = c && TALK_AT[c.id], gone = c ? (frame - Story.curAt) / 60 : 0, all = c ? lineSecs(c.d) : 0;
+  if (!c || at && at.hold || all - gone < 1.3) { pzSay(R, 'in'); return; }   /* nobody is talking, or he is nearly done */
+  pzSay(R, 'in');
+  if ((at && gone < all * 0.6 || c.kind === 'story') && !Story.q.some((q) => q.id === c.id)) { let k = 0; while (k < Story.q.length && S2SAY_AT[Story.q[k].id]) k++; Story.q.splice(k, 0, { id: c.id, kind: c.kind }); }
+  Story.cut(); Story.pump();
+}
 /* solved, as far as the picture goes. A room he has not walked into yet looks like it does at the start: never the answer through the doorway */
 const pzOver = (R) => R.state === 'won' || R.state === 'open';
 const pzFree = (R) => PZ.all.indexOf(R.kind) < 0 || pzHas(R.kind);   /* no gold piece to lose (any more) */
@@ -14046,7 +14072,7 @@ function pzTick() {
     if (R.state === 'open') { if (R.open < 60) { R.open++; if (R.open === 40) for (let r = R.fr - 4; r < R.fr; r++) pzTile(R.c0 + PZ_COLS - 1, r, 0); if (R.open % 6 === 0) dust(R.x0 + PZ_COLS * T - 8, R.fy, 2); } if (R.open === 40) { cpHit = true; spawn = { x: R.x0 + PZ_COLS * T - 40, y: R.fy - P.h }; } }
     for (const f of foes) if (f.alive && f.x + f.w > R.x0 + 12 && f.x < R.x0 + (PZ_COLS + (R.state === 'open' && inside ? 10 : 0)) * T && f.y + f.h > R.fy - PZ_UP * T) killFoe(f, 'SHHH!');   /* no monsters where he has to think, and none waiting right behind the door when it opens */
     if (!inside || P.dead) { R.g0 = true; continue; }
-    if (R.state === 'new') { R.state = 'live'; toastHold = 0; toast('🧩 <b>' + PZ_NAMES[R.kind] + '</b>', 2600, true); pzSay(R, 'in'); SFX.gift(); R.hop = 40; if (V.enter) V.enter(R); }
+    if (R.state === 'new') { R.state = 'live'; toastHold = 0; toast('🧩 <b>' + PZ_NAMES[R.kind] + '</b>', 2600, true); pzFirst(R); SFX.gift(); R.hop = 40; if (V.enter) V.enter(R); }
     R.t++;
     /* the things to land on (a kick or a thrown snowball does it too) */
     const land = P.onGround && !R.g0; R.g0 = P.onGround;
@@ -14483,7 +14509,7 @@ const PZV = {
   elves: {
     wall: 'tent', kick: true, noReset: true, wait: 50, trim: '#f6c445', stone: '#7a3a4e', stone2: '#8f4a60', COLS: { 3: [6, 12, 18], 4: [6, 11, 16, 21] }, ctl(R) { return this.COLS[R.s.n].map((c, k) => [c, k, 1]); },
     init(R) { R.up = seqOf(R.s.n, 0); R.show = R.s.say; }, busy: (R) => R.deal > 0,
-    did(R, k, res, was) { R.up[k] = 60; R.deal = 66; R.found = res !== 'wrong' ? k : -1; R.show = was.say; if (res === 'wrong') { SFX.pop(); pzToot(); pzFace('pie', pick(['SPLAT!', 'PIE IN THE FACE!', 'TEE HEE HEE!'])); for (let q = 0; q < 12; q++) part(P.x + 5, P.y + 4, { vx: rand(-1.8, 1.8), vy: rand(-2, 0), life: 36, size: ri(2, 4), color: pick(['#fff6e0', '#ffffff', '#ffe0b0']) }); R.giggle = 60; } else { AudioSys.tone(1318, 0.25, { type: 'triangle', vol: 0.12 }); SFX.candle(); } },
+    did(R, k, res, was) { R.up[k] = 60; R.deal = 66; R.found = res !== 'wrong' ? k : -1; R.show = was.say; if (res === 'wrong') { SFX.pop(); pzToot(); if (was.round > R.s.round) pzPop(R, 216, -84, 'AND ONE KEY BACK!', '#ff8a8a'); pzFace('pie', pick(['SPLAT!', 'PIE IN THE FACE!', 'TEE HEE HEE!'])); for (let q = 0; q < 12; q++) part(P.x + 5, P.y + 4, { vx: rand(-1.8, 1.8), vy: rand(-2, 0), life: 36, size: ri(2, 4), color: pick(['#fff6e0', '#ffffff', '#ffe0b0']) }); R.giggle = 60; } else { AudioSys.tone(1318, 0.25, { type: 'triangle', vol: 0.12 }); SFX.candle(); } },
     tick(R) { for (let k = 0; k < R.up.length; k++) if (R.up[k] > 0) R.up[k]--; if (R.giggle > 0) R.giggle--; if (R.deal > 0 && --R.deal === 0) { R.show = R.s.say; if (R.state === 'live') { SFX.save(); if (R.found >= 0) pzPop(R, 216, -84, 'AGAIN! NEW WORDS!', '#f6c445'); } } },
     board(R, X, Y, B) {
       const cs = this.COLS[R.s.n], shut = R.deal > 0;
@@ -15294,9 +15320,14 @@ function xcTick(B) {
     return;
   }
   if (B.state === 'climb') {
+    if (C.lift) { xcLift(B); return; }
     if (P.onGround && !P.dead && inside && !P.rideM) {
       const feet = P.y + P.h, k = C.tiers.findIndex((q) => Math.abs(feet - q.y) < 3 && q.spans.some(([a, b]) => P.x + P.w > a && P.x < b));
       C.at = k;
+      if (k >= 0 || feet > C.foot - 6) {   /* "saved" is a promise: a drop of two floors or more ends in a bubble that carries him back up (one floor at a time he may climb down as he likes) */
+        if (C.stood != null && C.stood - k >= 2 && C.top - k >= 2) { const to = xcTop(B); C.stood = C.top; if (to) { C.lift = { t: 0, x0: P.x, y0: P.y, x1: to.x, y1: to.y }; P.vx = P.vy = 0; SFX.power(); pop(P.x, P.y - 18, 'UP YOU GO!', 60, '#9fe0ff'); return; } }
+        C.stood = k;
+      }
       if (k > C.top) {   /* saved: a lost climb goes on from here */
         C.top = k; SFX.flag(); pop(P.x - 30, P.y - 18, K.names[k] + '  ' + (k + 1) + ' of ' + (last + 1), 74, '#f6c445'); sparks(P.x + 5, P.y + 8, 10, ['#f6c445', '#ffffff', '#6fc8ff']);
         [523, 659, 784].forEach((f, i) => AudioSys.tone(f * Math.pow(2, k / 12), 0.14, { type: 'triangle', vol: 0.06, at: i * 0.06 }));
@@ -15321,8 +15352,15 @@ function xcWin(B) {   /* the character at the top is a friend now */
 function xcRespawn(B) {   /* back on the highest floor he has reached; a lost fight goes on at the summit, one step back */
   const C = B.C, K = XC_LOOKS[B.look];
   if (B.state === 'fight') { B.hits = Math.max(0, B.hits - 1); B.waves = []; K.start(B, true); return { x: B.x0 + T + 3, y: B.summitY - P.h }; }
-  const q = C.tiers[C.top]; if (K.reset) K.reset(B);
-  return q ? { x: clamp(C.cx - 5, q.spans[0][0] + 6, q.spans[0][1] - 18), y: q.y - P.h, tree: true } : null;
+  C.lift = null; C.stood = C.top; if (K.reset) K.reset(B);
+  return xcTop(B);
+}
+function xcTop(B) { const C = B.C, q = C.tiers[C.top]; return q ? { x: clamp(C.cx - 5, q.spans[0][0] + 6, q.spans[0][1] - 18), y: q.y - P.h, tree: true } : null; }   /* a spot on the highest floor he has reached */
+function xcLift(B) {   /* the bubble that carries him back up after a fall */
+  const F = B.C.lift, n = clamp(Math.round(Math.abs(F.y1 - F.y0) / 5), 40, 96), u = Math.min(1, ++F.t / n), e = u * u * (3 - 2 * u);
+  P.x = lerp(F.x0, F.x1, e); P.y = lerp(F.y0, F.y1 - 10, e); P.vx = P.vy = 0; P.onGround = false; P.inv = Math.max(P.inv, 20);
+  if (frame % 5 === 0) sparks(P.x + 5, P.y + P.h + 4, 1, ['#d8f2ff', '#ffffff', '#ffd6f0']);
+  if (u >= 1 || P.dead) { B.C.lift = null; SFX.pop(); sparks(P.x + 5, P.y + 8, 14, ['#d8f2ff', '#ffffff', '#ffd6f0']); }
 }
 /* icicles: one shakes (marked), then falls. z: [where they hang, where they land (null: none now), [their places]], from the foot and the middle */
 function xcIce(B, z, every) {
@@ -15339,6 +15377,11 @@ function xcBack(B) { const C = B.C, ox = Math.round(camX); if (B.x1 - ox < -60 |
 function xcFront(B) {
   const C = B.C, ox = Math.round(camX); if (B.x1 - ox < -60 || B.x0 - ox > W + 60) return;
   ctx.save(); ctx.translate(C.cx - ox, C.foot); XC_LOOKS[B.look].front(B); ctx.restore();
+  if (C.lift) {   /* a big soap bubble round him */
+    const x = Math.round(P.x + 5 - ox), y = Math.round(P.y + P.h / 2), w = Math.sin(frame / 7) * 1.2;
+    ctx.fillStyle = 'rgba(160,220,255,.22)'; ctx.beginPath(); ctx.ellipse(x, y, 17 + w, 17 - w, 0, 0, 6.284); ctx.fill(); ctx.strokeStyle = 'rgba(235,248,255,.9)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.lineWidth = 1;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 10, y - 10, 5, 2); ctx.fillRect(x - 11, y - 8, 2, 4); ctx.fillStyle = 'rgba(255,190,230,.8)'; ctx.fillRect(x + 7, y + 9, 4, 2);
+  }
   for (const m of (L.tw && L.tw.movers) || []) if (m.kind === 'pad' && !m.ride && !m.off && m.x - ox < W + 40 && m.x + m.w - ox > -40) XC_LOOKS[B.look].pad(B, m, Math.round(m.x - ox), Math.round(m.y));
 }
 function xcWide() {   /* the wide ending */
@@ -15699,7 +15742,7 @@ XC_TIPS.wheel = XW_TIP;
    only rises under his feet, and floors that come and go on tick and tock. Then the countdown with Fizz, and Kinan steers the rocket ---- */
 const XR_TOP = -1056, XR_NUM = ['', '#e8364b', '#ff8a3d', '#f6c445', '#44c55a', '#3f8fd8'], XR_BEAT = 92;
 const XR_GLYPH = { K: '10001 10010 10100 11000 10100 10010 10001', I: '11111 00100 00100 00100 00100 00100 11111', N: '10001 11001 10101 10101 10011 10001 10001', A: '01110 10001 10001 11111 10001 10001 10001' };
-const xcFlying = () => { const B = xcBoss(); return !!(B && B.C.fly); };
+const xcFlying = () => { const B = xcBoss(); return !!(B && (B.C.fly || B.C.lift)); };
 function drawFizz(x, y, s, dir, mood) {   /* Fizz, a small red firecracker in a gold paper hat, his feet at (x, y) */
   ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale((dir < 0 ? -1 : 1) * s, s); if (mood === 'scared') ctx.translate(Math.sin(frame * 1.9) * 0.8, 0);
   const R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(a, b, w, h); }, O = '#1b1220', up = mood === 'happy' ? -Math.round(Math.abs(Math.sin(frame / 7)) * 5) : 0; ctx.translate(0, up);
@@ -16345,7 +16388,7 @@ function s2Pips(B, n) {   /* the boss's hits left. 2026-12-23: a small bar in th
   const left = Math.max(0, n - B.hits), key = n + '/' + left; s2PipsAt = frame;
   if (s2PipsKey === key && !el.bossHud.hidden) return;
   s2PipsKey = key; el.bossName.textContent = 'BOSS'; el.bossPips.innerHTML = Array.from({ length: n }, (_, k) => '<span class="pip' + (k < left ? '' : ' dead') + '"><i></i></span>').join('');
-  el.bossHud.hidden = false; el.stage.classList.add('bossmode', 'sumboss');
+  el.bossHud.hidden = false; el.stage.classList.add('bossmode', 'sumboss'); el.stage.classList.toggle('sumtop', !!B.C);
 }
 let s2PipsAt = -99, s2PipsKey = '';
 function s2PipsOff() { if (s2PipsKey && (frame - s2PipsAt > 3 || frame < s2PipsAt)) { s2PipsKey = ''; if (boss !== 'fight') { el.bossHud.hidden = true; el.stage.classList.remove('bossmode'); } el.stage.classList.remove('sumboss'); } }
@@ -21566,7 +21609,8 @@ function drawParticles() {
   ctx.textAlign = 'center';
   for (const p of pops) {
     const a = clamp(p.t / p.max, 0, 1);
-    const sx = Math.round(p.x - camX), sy = Math.round(p.y);
+    let sx = Math.round(p.x - camX); const sy = Math.round(p.y);
+    if (L && L.levelId && isXmas(L.levelId) && sx > -30 && sx < W + 30) { const h = Math.min(W / 2, p.txt.length * 2.6 + 4); sx = Math.round(clamp(sx + 5, h, W - h)) - 5; }   /* (its middle is at sx + 5: no word is cut off at the edge) */
     ctx.globalAlpha = Math.min(1, a * 1.6);
     ctx.font = 'bold 8px "Pixelify Sans",monospace';
     ctx.fillStyle = '#1b1220';
@@ -27801,6 +27845,7 @@ Object.assign(ARENA_LINES, {
    arenaBotInput, arenaInfo.
    ============================================================ */
 const xfPc = () => P.x + P.w / 2;
+const xfWon = (A) => (A && A.boss ? Math.max(0, A.boss.max - A.boss.hp) : 0);   /* points he has already (a lost fight goes on from them) */
 const xfLo = (A) => (A.gateL + 1) * T, xfHi = (A) => A.gateR * T;
 function xfFresh(A) { A.xf = XF[A.K.xf].fresh(A); }
 function xfUpdate(A) { if (!A.xf) xfFresh(A); const p = A.phases[A.boss.phase - 1]; XF[A.K.xf].tick(A, A.boss, p, A.xf); }
@@ -27821,7 +27866,7 @@ const XF = {
     fresh(A) {
       const lo = xfLo(A), hi = xfHi(A);
       return { phase: 0, t: 0, hide: [{ x: lo + 92, k: 'curtain' }, { x: lo + 196, k: 'couch' }, { x: lo + 296, k: 'basket' }], tree: hi - 26, shelf: lo + 24,
-        gift: null, carry: false, under: 0, seen: 0, hid: 0, toys: [], calm: 0, looks: 0, caught: 0, gone: 0, eyes: false };
+        gift: null, carry: false, under: xfWon(A), seen: 0, hid: 0, toys: [], calm: 0, looks: 0, caught: 0, gone: 0, eyes: false };
     },
     hidden: (X) => X.hid >= 5,
     beamHalf: (d) => 5 + Math.max(0, d) * 0.24,
@@ -28019,7 +28064,9 @@ const XF = {
         }
       }
       X.inv = P.inv;
-      arenaContact(A);
+      /* his antlers and tail are soft: only the middle of him bumps, so a jump on the spot clears a charge too */
+      const cx = tough().more ? 4 : 8, cy = b.state === 'charge' ? (tough().more ? 3 : 7) : 0, x0 = b.x, y0 = b.y, w0 = b.w, h0 = b.h;
+      b.x += cx; b.w -= cx * 2; b.y += cy; b.h -= cy; const x1 = b.x, y1 = b.y; arenaContact(A); b.x += x0 - x1; b.y += y0 - y1; b.w = w0; b.h = h0;
     },
     string(x0, y0, x1, y1, sag) {
       const n = Math.max(3, Math.round(Math.hypot(x1 - x0, y1 - y0) / 11)), low = L.arena.floorY - 4, at = (u) => [x0 + (x1 - x0) * u, Math.min(low, y0 + (y1 - y0) * u + Math.sin(u * Math.PI) * sag)];
@@ -28070,7 +28117,7 @@ const XF = {
   },
   /* ---------- the Blizzard Wizard's own ice, carved with a foot ---------- */
   statues: {
-    fresh: () => ({ phase: 0, block: null, done: [], kick: 0, chips: 0, idle: 0, told: false }),
+    fresh: (A) => ({ phase: 0, block: null, done: [0, 1, 2].slice(0, xfWon(A)).map((k) => ({ k: ['snowman', 'moose', 'swan'][k], x: A.homeX || 0, t: 999 })), kick: 0, chips: 0, idle: 0, told: false }),
     KIND: ['snowman', 'moose', 'swan'],
     WORD: ['A SNOWMAN!', 'A MOOSE!', 'A SWAN! WITH FEATHERS!'],
     tick(A, b, ph, X) {
@@ -28783,7 +28830,7 @@ Object.assign(ARENA_KINDS, {
   }),
   'xmas-king': Object.assign({}, ARENA_KINDS['raccoon-king'], {
     base: 'raccoon-king', name: 'SANTA CLAWS', who: 'SANTA CLAWS', xhat: true,
-    hint: 'Ho ho... hold on. Step off the shadows (his paws grab from above) and dodge his junk. When he sits down to count his treasure, grab the glinting <b>BOTTLE CAP</b> and offer it to him!',
+    hint: 'When he sits down, grab the <b>BOTTLE CAP</b> and give it to him!',
     friend: '🎅 <b>SANTA CLAWS IS YOUR FRIEND NOW!</b> Suspect number two is innocent. And very generous.',
     lines: { intro: ['t_x_king_01', 't_x_king_k1', 't_x_king_02', 't_x_king_s1'], retry: ['t_x_king_01'], phase: [null, 't_x_king_p2', 't_x_king_p3'],
       first: { grab: 't_x_king_g', toss: 't_x_king_t', roll: 't_x_king_r', charge: 't_x_king_c' }, defeat: ['t_x_king_d1', 't_x_king_k2', 't_x_king_d2', 't_x_king_dd'] },
@@ -28880,7 +28927,7 @@ Object.assign(ARENA_KINDS, {
     friend: '🫎 <b>THE MOOSE IS YOUR FRIEND!</b> He would like to keep the nose.',
     lines: { intro: ['t_x_moo_01', 't_x_moo_k1', 't_x_moo_02', 't_x_moo_s1'], retry: ['t_x_moo_01'], phase: [null, 't_x_moo_p2', null], first: { charge: 't_x_moo_t', loop: 't_x_moo_w1' }, defeat: ['t_x_moo_d1', 't_x_moo_k2', 't_x_moo_d2', 't_x_moo_d3'] },
     phases: [
-      { walk: 0.5, windup: 74, rest: 58, tired: 170, pattern: ['charge'], n: 1, speed: 1.05, loops: 2 },
+      { walk: 0.5, windup: 86, rest: 58, tired: 180, pattern: ['charge'], n: 1, speed: 1, loops: 2 },
       { walk: 0.65, windup: 62, rest: 50, tired: 130, pattern: ['toss', 'charge'], n: 1, speed: 1.2, loops: 3, feint: true },
       { walk: 0.8, windup: 54, rest: 44, tired: 100, pattern: ['charge', 'toss', 'charge'], n: 2, speed: 1.35, loops: 4, feint: true, minions: 2 }
     ]
@@ -28892,9 +28939,9 @@ Object.assign(ARENA_KINDS, {
     friend: '💖 <b>12:01! IT IS CHRISTMAS!</b> Go give Mom a hug.', hugWord: 'MERRY CHRISTMAS!',
     lines: { intro: ['t_x_mom_01', 't_x_mom_k1', 't_x_mom_02', 't_x_mom_k2'], retry: ['t_x_mom_01'], phase: [null, 't_x_mom_p2', 't_x_mom_p3'], first: { toss: 't_x_mom_t', roll: 't_x_mom_r', eyes: 't_x_mom_h1', squeak: 't_x_mom_h2' }, defeat: ['t_x_mom_d1', 't_x_mom_d2', 't_x_mom_d3'] },
     phases: [
-      { walk: 0.95, windup: 62, rest: 54, tired: 180, pattern: ['toss'], n: 1, speed: 1, beam: 92, see: 30 },
-      { walk: 1.1, windup: 54, rest: 48, tired: 150, pattern: ['toss', 'roll'], n: 2, speed: 1.1, beam: 106, see: 26 },
-      { walk: 1.25, windup: 48, rest: 42, tired: 126, pattern: ['toss', 'roll'], n: 2, speed: 1.2, beam: 116, see: 23, look: 70 }
+      { walk: 0.95, windup: 62, rest: 54, tired: 180, pattern: ['toss'], n: 1, speed: 1, beam: 86, see: 38 },
+      { walk: 1.1, windup: 54, rest: 48, tired: 150, pattern: ['toss', 'roll'], n: 2, speed: 1.1, beam: 98, see: 33 },
+      { walk: 1.15, windup: 48, rest: 42, tired: 126, pattern: ['toss', 'roll'], n: 2, speed: 1.2, beam: 108, see: 29, look: 70 }
     ]
   })
 });
@@ -28941,7 +28988,7 @@ function xfLine(x0, y0, x1, y1, w) { const n = Math.max(Math.abs(x1 - x0), Math.
 const xfSlow = (A) => A.helped ? 0.78 : tough().soft ? 0.8 : tough().more ? 1.14 : 1;   /* how fast this fight's things run */
 XF.shootout = {
   netX: (A) => xfHi(A) - 70,   /* the goal line: the front post */
-  fresh(A) { return { phase: 0, pucks: [], q: [], stance: 'high', next: 'high', sw: 0, fake: 0, n: 0, goals: 0, row: 0, saves: 0, shots: 0, misses: 0, nap: 0, lamp: 0, shake: 0, swing: 0, swoosh: null, kick: -1, word: 0, trick: null, melt: 0 }; },
+  fresh(A) { return { phase: 0, pucks: [], q: [], stance: 'high', next: 'high', sw: 0, fake: 0, n: 0, goals: xfWon(A), row: 0, saves: 0, shots: 0, misses: 0, nap: 0, lamp: 0, shake: 0, swing: 0, swoosh: null, kick: -1, word: 0, trick: null, melt: 0 }; },
   /* what he guards from now on: he pops up straight first, so the change can be seen */
   turn(X, s) { X.next = s; X.sw = 9; SFX.pop(); },
   serve(A, b, ph, X) {
@@ -29186,7 +29233,7 @@ XF.hot = {
   cords: (A) => [xfLo(A) + 104, xfLo(A) + 192, xfLo(A) + 280],
   ball: (A) => A.floorY - 64,
   ends(A, X) { return [xfLo(A) + 32, xfHi(A) - 32 - A.boss.w - (X.wag && !X.wag.off ? 34 : 0)]; },
-  fresh(A) { return { phase: 0, cords: this.cords(A).map((x) => ({ x: x, st: 'ready', t: 0, n: 1, tug: 0 })), dumps: [], heaps: [], wag: null, dir: -1, v: 0, runs: 0, stop: null, back: false, cooled: 0, miss: 0, pulls: 0, hot: 3, show: 3, cap: 0, steam: 0, spin: 0, toot: 0, hop: 0, hatW: 0 }; },
+  fresh(A) { return { phase: 0, cords: this.cords(A).map((x) => ({ x: x, st: 'ready', t: 0, n: 1, tug: 0 })), dumps: [], heaps: [], wag: null, dir: -1, v: 0, runs: 0, stop: null, back: false, cooled: xfWon(A), miss: 0, pulls: 0, hot: 3 - xfWon(A), show: 3 - xfWon(A), cap: 0, steam: 0, spin: 0, toot: 0, hop: 0, hatW: 0 }; },
   toot() { [[784, 0, 0.16], [988, 0, 0.16], [784, 0.2, 0.34], [988, 0.2, 0.34]].forEach((q) => AudioSys.tone(q[0], q[2], { type: 'triangle', vol: 0.09, at: q[1], vib: 9 })); },
   hiss() { AudioSys.noise(1.1, { freq: 2600, vol: 0.17 }); AudioSys.noise(0.5, { freq: 900, vol: 0.08, at: 0.05 }); },
   box: (b, f) => ({ x: b.x + 4, y: f - 25, w: b.w - 8, h: 25 }),
