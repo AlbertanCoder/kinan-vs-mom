@@ -1131,6 +1131,11 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .askrow{display:grid;width:min(340px,100%)}
 .titlego .modebtn .mico{width:46px}.titlego .modebtn .uipic{width:45px;height:45px}.titlerow #titleMenuBtn{font-size:18px}.titlerow .titlebtn.quiet{font-size:14.5px;padding:4px 8px}
 }
+/* a small phone sideways (2026-12-23): low cards, so the first ones stand right under the heading */
+@media (orientation:landscape) and (max-height:365px) and (max-width:900px){
+  .scrc .petgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.screen .petcard{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:8px;row-gap:0;align-content:center;align-items:center;justify-items:start;text-align:left;padding:5px 6px 7px;min-height:0}.screen .petcard img{grid-row:1/span 4;width:42px}.screen .petcard>:not(img){grid-column:2}.screen .petcard b{font-size:14px}.screen .petcard span{font-size:12px;line-height:1.15}.screen .petcard em{font-size:11px}
+  .screen .scrc .shopcard{padding:3px 4px 5px;gap:0;align-content:center;min-height:0}.screen .scrc .shopcard img{height:32px;width:auto}.screen .scrc .shopgrid{gap:6px}.screen .howto li{padding:4px 8px;font-size:12.5px}.screen .scrc>.lede{margin:0;font-size:14px;line-height:1.2}
+}
 @media (max-width:640px) and (min-height:740px){.petgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.petcard img{width:84px}.petcard b{font-size:18px}.petcard span{font-size:14.5px}.petcard em{font-size:13px}}
 @media (max-width:640px),(max-height:560px){   /* a phone: Settings one group at a time */
 .settabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:none}
