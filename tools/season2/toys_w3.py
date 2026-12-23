@@ -93,4 +93,4 @@ def strong_ride(a):                 # 2: the bell starts the carousel, and the c
     a.cand([[x + 4, 9], [x + 13, 7], [x + 16, 7], [x + 19, 7], [x + 22, 7], [x + 26, 10], [x + 27, 10]]); piece(a, 'strong', x, 29)
 def strong_case(a):                 # 3: this bell hangs higher than he can jump. The farther he falls, the harder he hits: up the steps, and down on the plate
     x = a.c; a.g(x, x + 24); put(a, 'glass', x + 20, 12, 3, 2); gold(a, x + 21, 11); put(a, 'strong', x + 12, 12, 9, 7, 'case')
-    sh(a, x + 2, x + 4, 9); sh(a, x + 5, x + 7, 6); sh(a, x + 8, x + 10, 4); a.cand([[x + 3, 8], [x + 6, 5], [x + 8, 3], [x + 9, 3], [x + 12, 4], [x + 12, 7]]); piece(a, 'strong', x, 25)
+    sh(a, x + 1, x + 4, 9); sh(a, x + 4, x + 7, 6); sh(a, x + 7, x + 10, 4); a.cand([[x + 3, 8], [x + 6, 5], [x + 8, 3], [x + 9, 3], [x + 12, 4], [x + 12, 7]]); piece(a, 'strong', x, 25)
