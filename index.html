@@ -17704,7 +17704,7 @@ function drawArch(tx, ty) {
 }
 function drawAreaProps() {
   /* §4.1: every in-level seam is marked by a gate landmark; the level's goal is the same picket arch */
-  for (const s of L.seams || []) drawArch(s.x - 2, s.ty);
+  for (const s of L.seams || []) if (!(L.arena && L.arena.K.xf === 'bread' && s.x > L.arena.gateR)) drawArch(s.x - 2, s.ty);   /* (the front door is the gate there) */
   if (L.goal) drawArch(L.goal.tx, L.goal.ty);
   const SX = L.secretExit;
   if (SX && SX.open) {   /* the secret exit: a glowing little door, 2 tiles tall */
@@ -20820,6 +20820,7 @@ function draw() {
   const xTreeB = L.s2 && L.s2.bosses.find((B) => B.tree);   /* the Christmas level THE TALLEST TREE */
   if (xTreeB) s2TreeBack(xTreeB); else if (xcBoss()) xcBack(xcBoss());
   pzBack();   /* the puzzle rooms' walls */
+  whRoomBack();   /* Christmas 4-6: the party room */
   drawTiles(th);
   if (L.look3d) drawFlat3D(th);
   drawProps(th);
@@ -20831,7 +20832,7 @@ function draw() {
   drawConveyor();
   drawDinoFriend();
   drawVaderScout();
-  xIceDraw(); pzDraw();
+  xIceDraw(); pzDraw(); whRoomFloor();
   drawXcast();   /* the Christmas levels: the family, the pets and the guests */
   drawGoal();
   if (L.arena) drawArena();   /* B1: gates, floor marks, the boss and its tells */
@@ -26160,7 +26161,7 @@ function drawXcast() {
   for (const c of list) {
     if (c.gone || c.o.act === 'slam' || c.o.act === 'vac') continue;
     if (L.arena && L.arena.K.twin === c.who) {   /* the boss waits further on: only once the one in the ring is out of the picture */
-      const b = L.arena.boss, off = b.x + b.w + 30 < camX || b.x - 30 > camX + W; c.fade = clamp((c.fade || 0) + (off ? 0.05 : -0.05), 0, 1); if (!c.fade) continue;
+      const b = L.arena.boss, off = b.x + b.w + 30 < camX || b.x - 30 > camX + W; if (L.arena.xf && L.arena.xf.gone) c.fade = 1; c.fade = clamp((c.fade || 0) + (off ? 0.05 : -0.05), 0, 1); if (!c.fade) continue;
     }
     if (PET_SPRITES[c.who] && !c.o.act && hasPet(c.who)) continue;   /* this one is already walking beside Kinan */
     const x = c.x + c.dx - camX;
@@ -26931,6 +26932,89 @@ const whClang = () => { AudioSys.tone(1180, 0.5, { type: 'triangle', vol: 0.16, 
 const whCrunch = () => { AudioSys.noise(0.16, { freq: 900, vol: 0.16 }); AudioSys.noise(0.1, { freq: 2600, vol: 0.09, at: 0.04 }); AudioSys.tone(150, 0.16, { type: 'triangle', vol: 0.16, slide: 60 }); haptic(16); caption('(CRUNCH!)'); };
 const whRumble = () => { AudioSys.noise(0.9, { freq: 160, vol: 0.2 }); AudioSys.tone(62, 0.9, { type: 'sawtooth', vol: 0.12, slide: 38 }); caption('(WHUMPF!)'); };
 /* ---------- the fight ---------- */
+/*ROOM0*/
+/* The party is INSIDE. Behind the front door the house is cut open like a doll's house: one long warm room for THE
+   CONFESSION (its windows are holes, so the city, the snow and the fireworks go on outside) and a back door into the yard. */
+const WH_ROOM = { w: 1662, c0: 44 };   /* c0: where the act's column 0 is on the picture */
+function whRoom() {
+  if (whCvs.room) return whCvs.room;
+  const WW = WH_ROOM.w, c = whCanvas(WW, 240), g = c.getContext('2d'), R = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), w, h); }, C = (col) => WH_ROOM.c0 + col * T, F = 192;
+  const disc = (col, x, y, r, k) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, r, r * (k || 1), 0, 0, 6.284); g.fill(); }, text = (s, x, y, col, size) => { g.font = 'bold ' + (size || 8) + 'px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, x, y); };
+  /* the wallpaper: two greens and a tiny gold star, warmer under every lamp */
+  R('#2f5a52', 0, 34, WW, 158); for (let x = 0; x < WW; x += 12) { R('#356459', x, 34, 6, 120); } for (let x = 9; x < WW; x += 24) for (let y = 46; y < 148; y += 18) { const o = (y / 18 | 0) % 2 * 12; R('#8a8a56', x + o, y, 1, 3); R('#8a8a56', x + o - 1, y + 1, 3, 1); }
+  for (let q = 0; q < 10; q++) { const x = C(6.5 + q * 9.5), l = g.createRadialGradient(x, 58, 4, x, 74, 92); l.addColorStop(0, 'rgba(255,214,130,.55)'); l.addColorStop(0.5, 'rgba(255,190,110,.22)'); l.addColorStop(1, 'rgba(255,180,100,0)'); g.fillStyle = l; g.fillRect(x - 92, 34, 184, 126); }
+  /* the panels below, cream */
+  R('#1b1220', 0, 150, WW, 1); R('#f4ead6', 0, 151, WW, 3); R('#b8a684', 0, 154, WW, 1); R('#d9c9a6', 0, 155, WW, 31); for (let x = 0; x < WW; x += 32) { R('#b8a684', x + 3, 159, 26, 23); R('#e6d9ba', x + 4, 160, 25, 22); R('#cfbf9c', x + 5, 161, 23, 20); } R('#f4ead6', 0, 186, WW, 6); R('#b8a684', 0, 186, WW, 1); R('#8a7a5c', 0, 191, WW, 1);
+  /* the ceiling, and the snow on the roof */
+  R('#1b1220', 0, 14, WW, 21); R('#5a3526', 0, 24, WW, 9); R('#7a4a34', 0, 24, WW, 3); for (let x = 20; x < WW; x += 64) { R('#3f2418', x, 24, 1, 9); R('#8a5a3c', x + 1, 25, 1, 7); } R('#7a3a34', 0, 18, WW, 5); R('#a4524a', 0, 18, WW, 2);
+  for (let x = 0; x < WW; x++) { const h = 5 + Math.round(Math.sin(x / 17) * 1.6 + whHash(x >> 3, 3) * 2); R('#1b2248', x, 17 - h, 1, 1); R('#ffffff', x, 18 - h, 1, h); R('#c4d8ee', x, 17, 1, 2); if (x % 11 === 5) { const l = 1 + Math.round(whHash(x, 9) * 3); R('#ffffff', x, 19, 2, l); } }
+  const hole = [];   /* a window: the night is behind it */
+  const win = (x, y, w, h, panes) => {
+    R('#1b1220', x - 5, y - 5, w + 10, h + 12); R('#f4ead6', x - 4, y - 4, w + 8, h + 8); R('#cbbfa6', x - 4, y + h + 1, w + 8, 1); R('#ffffff', x - 7, y + h + 4, w + 14, 3); R('#1b1220', x - 7, y + h + 7, w + 14, 1); R('#1b1220', x - 1, y - 1, w + 2, h + 2);
+    hole.push([x, y, w, h, panes]);
+    for (const s of [0, 1]) { const x0 = s ? x + w - 7 : x - 10; for (let q = 0; q < 17; q++) { const k = q % 4, len = h + 8 - Math.round(Math.sin(q / 17 * 3.14) * 3); R(k < 2 ? '#a8323e' : k === 2 ? '#c84858' : '#7a2430', x0 + q, y - 8, 1, len); } R('#f6c445', x0 + 1, y + h * 0.62, 15, 2); }
+    R('#1b1220', x - 14, y - 11, w + 28, 4); R('#d8a040', x - 14, y - 11, w + 28, 2); disc('#f6c445', x - 14, y - 9, 3); disc('#f6c445', x + w + 14, y - 9, 3);
+  };
+  const frameBox = (x, y, w, h, col) => { R('#1b1220', x - 3, y - 3, w + 6, h + 6); R('#d8a040', x - 2, y - 2, w + 4, h + 4); R('#8a5f2a', x - 2, y + h + 1, w + 4, 1); R(col, x, y, w, h); };
+  const pin = (im, x, y, k) => { if (!im) return; g.save(); g.imageSmoothingEnabled = false; g.translate(x, y); g.scale(k || 1, k || 1); g.drawImage(im, -im.width / 2, -im.height); g.restore(); };
+  /* the way in: the front door, seen from the other side */
+  R('#1b1220', 0, 34, 7, 158); R('#f4ead6', 0, 34, 5, 158); R('#cbbfa6', 4, 34, 1, 158); R('#3f6a4a', 8, 189, 34, 3); R('#2f5038', 8, 191, 34, 1);
+  /* the coats */
+  R('#1b1220', C(2.2), 118, 54, 5); R('#8a5f3c', C(2.2) + 1, 119, 52, 3); [['#e8364b', 20], ['#2f5fb3', 26], ['#8a4aa8', 17], ['#e8a040', 22]].forEach(([col, len], q) => { const x = C(2.2) + 4 + q * 13; R('#1b1220', x - 1, 123, 11, len + 1); R(col, x, 123, 9, len); R('rgba(255,255,255,.25)', x + 1, 124, 1, len - 2); R('rgba(0,0,0,.25)', x + 7, 124, 2, len - 1); R('#ffffff', x, 123 + len - 3, 9, 2); }); for (let q = 0; q < 3; q++) { R('#1b1220', C(2.4) + q * 15, 182, 11, 10); R(['#7a4420', '#3a4a7a', '#c84858'][q], C(2.4) + 1 + q * 15, 183, 5, 8); R(['#7a4420', '#3a4a7a', '#c84858'][q], C(2.4) + 5 + q * 15, 187, 5, 4); R('#ffffff', C(2.4) + 1 + q * 15, 183, 5, 2); }
+  /* the case board: who stole midnight? */
+  { const x = C(11), y = 62, w = 104, h = 62; R('#1b1220', x - 4, y - 4, w + 8, h + 8); R('#8a5f3c', x - 3, y - 3, w + 6, h + 6); R('#b88a58', x, y, w, h); for (let q = 0; q < 150; q++) R(q % 2 ? '#a87a4a' : '#c89a68', x + whHash(q, 1) * (w - 2), y + whHash(q, 2) * (h - 2), 2, 1);
+    R('#1b1220', x + 3, y + 1, 98, 12); R('#f4ead6', x + 4, y + 2, 96, 10); text('WHO STOLE MIDNIGHT?', x + 52, y + 7.5, '#a8323e', 8);
+    const P0 = [[14, 26], [14, 48], [38, 53], [66, 53], [90, 48], [90, 26]]; g.strokeStyle = '#e8364b'; g.lineWidth = 1; for (const [a, d] of P0) { g.beginPath(); g.moveTo(x + a, y + d - 5); g.lineTo(x + 52, y + 32); g.stroke(); }
+    disc('#1b1220', x + 52, y + 32, 11); disc('#f4ead6', x + 52, y + 32, 9.5); R('#1b1220', x + 52, y + 24, 1, 9); R('#1b1220', x + 49, y + 25, 1, 7); for (const [a, d] of [[52, 23], [60, 32], [52, 40], [43, 32]]) R('#1b1220', x + a, y + d, 1, 1);
+    P0.forEach(([a, d], q) => { const X = x + a - 8, Y = y + d - 8; R('rgba(0,0,0,.3)', X + 1, Y + 1, 16, 15); R('#ffffff', X, Y, 16, 15); R('#dfe8f4', X + 1, Y + 1, 14, 11); const M = X + 8, N = Y + 6;
+      if (q === 0) { R('#e8364b', M - 3, N - 3, 5, 6); R('#e8364b', M + 2, N - 1, 2, 3); R('#ffffff', M - 3, N + 2, 5, 2); } else if (q === 1) { disc('#c98444', M, N, 4); R('#5a3018', M - 2, N - 1, 1, 1); R('#5a3018', M + 1, N + 1, 1, 1); R('#5a3018', M + 1, N - 2, 1, 1); } else if (q === 2) { R('#f6c445', M - 5, N - 1, 8, 2); R('#1b1220', M + 4, N - 1, 1, 2); R('#ff8ad0', M - 6, N - 1, 1, 2); } else if (q === 3) { R('#5a6a80', M - 3, N - 4, 2, 8); R('#5a6a80', M - 3, N - 4, 6, 2); R('#5a6a80', M - 3, N + 2, 6, 2); R('#e8364b', M + 2, N - 3, 1, 6); } else if (q === 4) { R('#44c55a', M - 4, N - 2, 7, 4); R('#1b1220', M + 3, N - 1, 1, 2); R('#f6c445', M - 1, N - 2, 2, 4); } else { R('#8a4aa8', M - 2, N - 4, 3, 6); R('#8a4aa8', M - 2, N + 1, 6, 3); R('#ffffff', M - 2, N - 4, 3, 1); }
+      disc('#e8364b', X + 8, Y, 1.6); }); }
+  win(C(19), 66, 56, 58, 2);
+  /* Mom's bread corner: two shelves, and the starter that lives in a jar */
+  { const x = C(24.6); for (const y of [92, 116]) { R('#1b1220', x, y, 84, 5); R('#8a5f3c', x + 1, y + 1, 82, 2); R('#6a4428', x + 1, y + 3, 82, 1); R('#1b1220', x + 8, y + 5, 3, 4); R('#1b1220', x + 73, y + 5, 3, 4); } for (let q = 0; q < 4; q++) whLoafBox(g, x + 4 + q * 13, 84); for (let q = 0; q < 6; q++) whLoafBox(g, x + 4 + q * 13, 108);
+    R('#1b1220', x + 60, 74, 16, 18); R('#cfe6ee', x + 61, 76, 14, 15); R('#f0e2c0', x + 61, 81, 14, 10); disc('#fff6dc', x + 65, 84, 1.5); disc('#fff6dc', x + 70, 86, 2); R('#e8364b', x + 60, 73, 16, 3); R('#ffffff', x + 63, 84, 10, 5); R('#1b1220', x + 65, 85, 1, 1); R('#1b1220', x + 70, 85, 1, 1); R('#1b1220', x + 66, 87, 4, 1);
+    R('#1b1220', x + 4, 58, 72, 13); R('#f4ead6', x + 5, 59, 70, 11); text('3 WEEKS OLD!', x + 40, 65, '#7a3a34', 9); }
+  /* the big table with the supper on it */
+  { const x = C(25), y = 170; R('#1b1220', x, y, 78, 5); R('#ffffff', x + 1, y + 1, 76, 2); R('#e8364b', x + 1, y + 3, 76, 6); for (let q = 0; q < 13; q++) R('#ffffff', x + 2 + q * 6, y + 6, 3, 3); R('#1b1220', x + 1, y + 9, 76, 1); R('#8a5f3c', x + 6, y + 10, 4, 12); R('#8a5f3c', x + 68, y + 10, 4, 12); R('#1b1220', x + 24, y - 9, 26, 9); disc('#b8602a', x + 37, y - 3, 11, 0.7); R('#d88a4a', x + 31, y - 9, 8, 2); R('#f0e2c0', x + 23, y - 1, 28, 2); R('#44c55a', x + 25, y - 3, 3, 2); R('#44c55a', x + 46, y - 3, 3, 2); whLoafBox(g, x + 6, y - 8); R('#cfe6ee', x + 57, y - 9, 6, 9); R('#e8364b', x + 58, y - 6, 4, 6); R('#cfe6ee', x + 66, y - 7, 5, 7); R('#c98444', x + 67, y - 5, 3, 5); }
+  win(C(32), 66, 56, 58, 2);
+  /* the family wall */
+  frameBox(C(37), 70, 30, 36, '#8fb8d8'); pin(SP.mStand, C(37) + 9, 104, 1.1); pin(SP.dStand, C(37) + 21, 104, 1.1); frameBox(C(37) + 40, 64, 22, 24, '#d8a0b0'); pin(SP.annieStand, C(37) + 51, 87, 0.95); frameBox(C(37) + 40, 96, 22, 24, '#e8c878'); pin(SP.sStand, C(37) + 51, 119, 0.95); frameBox(C(37) + 6, 114, 20, 18, '#a8c8a0'); pin(SP.cat, C(37) + 16, 131, 0.9);
+  win(C(43), 66, 56, 58, 2);
+  /* the bookshelf, floor to lamp */
+  { const x = C(48), y = 58, w = 76, h = 134; R('#1b1220', x - 1, y - 1, w + 2, h + 1); R('#6a4428', x, y, w, h); R('#8a5f3c', x, y, w, 3); R('#8a5f3c', x, y, 3, h); R('#8a5f3c', x + w - 3, y, 3, h); for (let r = 0; r < 5; r++) { const Y = y + 5 + r * 26; R('#3f2418', x + 3, Y, w - 6, 21); R('#8a5f3c', x + 3, Y + 21, w - 6, 4); let X = x + 4, q = 0; while (X < x + w - 8) { const k = whHash(r * 31 + q, 4), bw = 3 + Math.round(k * 3), bh = 13 + Math.round(whHash(q, r) * 6); if (k > 0.1) { R(['#a8323e', '#2f5fb3', '#3f8a5a', '#d8a040', '#8a4aa8', '#c8b088', '#3a7a8a'][Math.floor(k * 7)], X, Y + 21 - bh, bw, bh); R('rgba(255,255,255,.28)', X, Y + 21 - bh, 1, bh); R('#f6e6b0', X + 1, Y + 24 - bh, bw - 2, 1); } X += bw + 1; q++; } } }
+  win(C(54.4), 66, 56, 58, 2);
+  /* his corner: the shirt with the big 11, and the cups */
+  frameBox(C(59.6), 66, 46, 44, '#f0e8d8'); { const x = C(59.6) + 23, y = 72; R('#1b1220', x - 19, y, 38, 11); R('#1b1220', x - 12, y, 24, 34); R('#e8364b', x - 18, y + 1, 36, 9); R('#e8364b', x - 11, y + 1, 22, 32); R('#ffffff', x - 18, y + 7, 7, 2); R('#ffffff', x + 11, y + 7, 7, 2); R('#ffffff', x - 11, y + 27, 22, 2); R('#1b1220', x - 4, y, 8, 3); R('#ffffff', x - 6, y + 10, 4, 14); R('#ffffff', x + 2, y + 10, 4, 14); R('#ffffff', x - 8, y + 11, 3, 3); R('#ffffff', x, y + 11, 3, 3); }
+  { const x = C(63.2); R('#1b1220', x, 98, 36, 5); R('#8a5f3c', x + 1, 99, 34, 2); for (const [a, k] of [[4, 1], [15, 1.35], [27, 1]]) { const h = Math.round(13 * k); R('#1b1220', x + a - 1, 98 - h, 9, h); R('#f6c445', x + a, 99 - h, 7, Math.round(h * 0.5)); R('#fff3b0', x + a + 1, 99 - h, 1, Math.round(h * 0.4)); R('#d8a040', x + a + 2, 98 - Math.round(h * 0.5), 3, Math.round(h * 0.5)); R('#d8a040', x + a, 96, 7, 2); } }
+  win(C(67.2), 66, 56, 58, 2);
+  /* the pets' corner: a cat tree and two baskets */
+  { const x = C(71.6); R('#1b1220', x + 11, 118, 8, 74); R('#c8b088', x + 12, 118, 6, 74); for (let y = 120; y < 190; y += 4) R('#a08a62', x + 12, y, 6, 1); for (const [y, a, w] of [[116, 0, 30], [146, 8, 28]]) { R('#1b1220', x + a, y - 1, w, 7); R('#8a4aa8', x + a + 1, y, w - 2, 5); R('#b070d0', x + a + 1, y, w - 2, 2); } R('#1b1220', x + 29, 151, 1, 9); disc('#e8364b', x + 29, 162, 3); }
+  /* the tall windows for the countdown, and the banner over them */
+  win(C(76), 74, 88, 64, 3);
+  for (let q = 0; q < 14; q++) { const s = 'HAPPY NEW YEAR'[q], x = C(74.6) + q * 11, y = 42 + Math.round(Math.sin(q / 13 * 3.14) * 8); R('#f4ead6', x - 1, y - 1, 11, 1); if (s === ' ') continue; g.fillStyle = '#1b1220'; g.beginPath(); g.moveTo(x - 1, y - 1); g.lineTo(x + 11, y - 1); g.lineTo(x + 11, y + 11); g.lineTo(x + 5, y + 16); g.lineTo(x - 1, y + 11); g.fill(); g.fillStyle = ['#e8364b', '#3f8a5a', '#d8a040', '#2f5fb3'][q % 4]; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10, y); g.lineTo(x + 10, y + 10); g.lineTo(x + 5, y + 14); g.lineTo(x, y + 10); g.fill(); text(s, x + 5, y + 6, '#ffffff', 8); }
+  /* over the fireplace: the house itself, in oils */
+  frameBox(C(84) - 14, 74, 44, 32, '#24386a'); { const x = C(84) - 14, y = 74; R('#dcebfa', x, y + 24, 44, 8); R('#c8a878', x + 12, y + 13, 20, 13); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(x + 9, y + 14); g.lineTo(x + 22, y + 4); g.lineTo(x + 35, y + 14); g.fill(); R('#ffd36a', x + 15, y + 16, 4, 4); R('#ffd36a', x + 25, y + 16, 4, 4); R('#a8323e', x + 20, y + 18, 4, 8); R('#1f6a3a', x + 3, y + 15, 5, 11); R('#1f6a3a', x + 37, y + 17, 4, 9); R('#ffffff', x + 6, y + 4, 1, 1); R('#ffffff', x + 34, y + 6, 1, 1); R('#fff3b0', x + 38, y + 3, 3, 3); }
+  win(C(88.6), 52, 92, 92, 3);
+  /* the way out: the back door stands open */
+  R('#1b1220', WW - 40, 34, 40, 158); R('#f4ead6', WW - 39, 34, 8, 158); R('#cbbfa6', WW - 32, 34, 2, 158); R('#1b1220', WW - 31, 92, 31, 100); hole.push([WW - 30, 96, 22, 96, 0]); R('#f4ead6', WW - 30, 34, 23, 60); R('#d9c9a6', WW - 28, 40, 19, 46); R('#f4ead6', WW - 8, 34, 6, 158); R('#cbbfa6', WW - 3, 34, 2, 158); text('YARD', WW - 19, 64, '#7a3a34', 7); R('#1b1220', WW - 2, 34, 2, 158);
+  for (const [x, y, w, h, panes] of hole) { g.clearRect(x, y, w, h); if (!panes) continue; R('rgba(120,170,255,.10)', x, y, w, h); g.fillStyle = 'rgba(255,255,255,.10)'; g.beginPath(); g.moveTo(x + w * 0.15, y); g.lineTo(x + w * 0.42, y); g.lineTo(x + w * 0.12, y + h); g.lineTo(x, y + h); g.lineTo(x, y + h * 0.5); g.fill(); for (let q = 1; q < panes; q++) { R('#f4ead6', x + w * q / panes - 1, y, 3, h); R('#cbbfa6', x + w * q / panes + 1, y, 1, h); } R('#f4ead6', x, y + h * 0.42, w, 3); R('#cbbfa6', x, y + h * 0.42 + 2, w, 1); for (let q = 0; q < w; q++) { const s = Math.round(2 + Math.sin(q / 6) * 1 + (q < 8 ? (8 - q) * 0.6 : 0) + (q > w - 8 ? (q - w + 8) * 0.6 : 0)); R('#ffffff', x + q, y + h - s, 1, s); } }
+  /* the floor boards, a long red runner, and the cellar below */
+  R('#1b1220', 0, F, WW, 48); for (let x = 0; x < WW; x += 46) { R('#a8703f', x, F, 45, 5); R('#c88c54', x, F, 45, 1); R('#8a5830', x, F + 4, 45, 1); } R('#e8364b', C(36), F, C(72) - C(36), 3); R('#f6c445', C(36), F, C(72) - C(36), 1); R('#a82036', C(36), F + 3, C(72) - C(36), 1);
+  R('#5a3a28', 0, F + 6, WW, 6); R('#6e4932', 0, F + 6, WW, 1); for (let y = 0; y < 5; y++) for (let x = (y % 2) * -14; x < WW; x += 28) { const k = whHash(x + 3, y); R(k < 0.33 ? '#33304a' : k < 0.66 ? '#3a3752' : '#2e2b44', x + 1, F + 13 + y * 7, 26, 6); R('rgba(255,255,255,.05)', x + 1, F + 13 + y * 7, 26, 1); }
+  return (whCvs.room = c);
+}
+function whRoomX() { const A = L && L.arena; return A && A.K.xf === 'bread' && A.state === 'open' && L.w > A.gateR + 104 ? (A.gateR + 1) * T + 4 : null; }
+function whRoomBack() {   /* before the tiles: the presents in the air stay in front of the wallpaper */
+  const x0 = whRoomX(); if (x0 == null) return; const x = Math.round(x0 - camX); if (x > W || x < -WH_ROOM.w - 10) return;
+  const im = whRoom(), sx = Math.max(0, -x), dx = Math.max(0, x), w = Math.min(im.width - sx, W + 8 - dx); if (w > 0) ctx.drawImage(im, sx, 0, w, 192, dx, 0, w, 192);
+  for (let q = Math.floor(sx / 13); q * 13 < Math.min(WH_ROOM.w - 44, sx + W + 20); q++) { const X = x + 8 + q * 13, y = 36 + Math.round(Math.abs(Math.sin(q * 0.42)) * 7); ctx.fillStyle = '#1f5a38'; ctx.fillRect(X - 7, y - 3, 13, 4); ctx.fillStyle = '#2f7a4a'; ctx.fillRect(X - 5, y - 4, 4, 3); ctx.fillRect(X + 2, y - 2, 3, 3); const c = XF_BULB[(q + Math.floor(frame / 30)) % 5]; ctx.fillStyle = c; ctx.fillRect(X, y, 3, 3); if (q % 3 === Math.floor(frame / 30) % 3) glowDisc(X + 1, y + 1, 6, c, 0.4); }
+  for (let q = 0; q < 10; q++) { const X = x + WH_ROOM.c0 + Math.round((6.5 + q * 9.5) * T); if (X < -40 || X > W + 40) continue; ctx.fillStyle = '#1b1220'; ctx.fillRect(X, 34, 1, 14); ctx.fillStyle = '#d8a040'; ctx.fillRect(X - 6, 48, 13, 2); ctx.fillStyle = '#ffe9a8'; ctx.fillRect(X - 5, 50, 11, 5); ctx.fillStyle = '#ffffff'; ctx.fillRect(X - 3, 51, 7, 3); glowDisc(X, 54, 26, 'rgba(255,214,130,.6)', 0.55 + Math.sin(frame / 40 + q) * 0.05); }
+}
+function whRoomFloor() {   /* over the ground tiles: boards, a runner and the cellar */
+  const x0 = whRoomX(); if (x0 == null) return; const x = Math.round(x0 - camX); if (x > W || x < -WH_ROOM.w - 10) return;
+  const im = whRoom(), sx = Math.max(0, -x), dx = Math.max(0, x), w = Math.min(im.width - sx, W + 8 - dx); if (w > 0) ctx.drawImage(im, sx, 192, w, 48, dx, 192, w, 48);
+}
+/*ROOM1*/
 XF.bread = {
   fresh: () => ({ phase: 0, hits: 0, need: 3, prog: 0, all: 9, slide: -190, loaves: [], bits: [], mom: { st: 'in', t: 0, x: 0 }, toss: 0, tossN: 0, rolls: [], mouth: 0, open: 0, puff: 0, ow: 0, chew: 0, big: null, stun: 0, k: 0, kick: 0, kicks: 0, clonks: 0, bonks: 0, dad: 0, hat: 0, fall: 0, told: {}, cast: null, eye: { x: 1, y: 0 } }),
   wx: (A) => xfLo(A) - 28 + A.xf.slide,
@@ -27068,14 +27152,14 @@ XF.bread = {
   /* the ending, while the friend lines are said: the wall slides down, and there it sits */
   after(A) {
     const X = A.xf, b = A.boss, f = A.floorY, x0 = xfLo(A) + 96; if (!X) return;
-    b.w = A.K.w; b.h = A.K.h; b.flash = 0; X.end = (X.end || 0) + 1; X.loaves = []; X.slide = 0; X.stun = 0; const M = X.mom, home = xfHi(A) - 32; if (M.st !== 'cheer' && M.st !== 'give') { M.st = 'cheer'; M.t = 0; } M.x = home; M.t++;
+    b.w = A.K.w; b.h = A.K.h; b.flash = 0; X.end = (X.end || 0) + 1; X.loaves = []; X.slide = 0; X.stun = 0; const M = X.mom, home = xfHi(A) - 32; if (M.st !== 'cheer' && M.st !== 'give' && M.st !== 'home') { M.st = 'cheer'; M.t = 0; } if (A.state !== 'open') M.x = home; else { M.st = 'home'; if (A.openT > 26 && M.x < xfHi(A) + 9) M.x += 1.1; else if (A.openT > 26) M.gone = true; } M.t++;
     if (X.fall < 1) { X.fall = Math.min(1, X.fall + 1 / 86); if (X.end === 1) whRumble(); if (frame % 2 === 0) part(this.wx(A) + rand(4, 140), f - rand(4, 40), { vx: rand(-0.8, 1.4), vy: rand(-1.8, -0.2), g: 0.05, life: 34, size: ri(2, 4), color: '#ffffff' }); if (frame % 9 === 0) dust(this.wx(A) + rand(10, 146), f, 4, '#ffffff'); }
     for (const q of X.bits) { q.vy += 0.16; q.x += q.vx; q.y += q.vy; q.rot += q.vr; if (q.y > f) q.gone = true; } X.bits = X.bits.filter((q) => !q.gone);
     if (A.state === 'friend') { const u = clamp((X.end - 40) / 60, 0, 1); b.x = lerp(this.wx(A) + 72, x0 + 30, u * u); b.y = f - b.h - Math.abs(Math.sin(u * 7.85)) * 16 * (1 - u) - lerp(118, 0, Math.min(1, u * 1.6)); }
     const line = A.line, D = A.K.lines.defeat;
     if ((line === 't_x_whu_m6' || D.indexOf(line) > D.indexOf('t_x_whu_m6') || A.state === 'open') && !X.gift && !X.hat) { X.gift = { k: 0 }; M.st = 'give'; M.t = 0; SFX.pew(); }
     if (X.gift) { const u = Math.min(1, X.gift.k++ / 70), tx = b.x + b.w / 2, ty = b.y + 4; X.gift.x = lerp(M.x - 8, tx, u); X.gift.y = lerp(f - 46, ty, u) - Math.sin(u * Math.PI) * 54; if (u >= 1) { X.gift = null; X.hat = 1; SFX.heart(); SFX.gift(); sparks(tx, ty, 16, ['#e8364b', '#ffffff', '#f6c445']); pop(tx, ty - 24, 'SO WARM!', 80, '#ff6fae'); arenaLog(A, 'toque'); } }
-    if (A.state === 'open') { X.hat = 1; b.vx = 1.5; b.x += b.vx; b.face = 1; b.y = f - b.h - Math.abs(Math.sin(A.openT / 7)) * 7; if (b.x > (A.gateR + 18) * T) { b.x = (A.gateR + 18) * T; X.gone = true; } }   /* it hops inside, ahead of everybody */
+    if (A.state === 'open') { X.hat = 1; const G = (xcastOf() || []).find((c) => c.who === 'whumpf'), gx = G ? G.x - b.w / 2 : (A.gateR + 18) * T; b.vx = 2.5; b.face = 1; if (!X.gone) { b.x += b.vx; b.y = f - b.h - Math.abs(Math.sin(A.openT / 7)) * 8; if (b.x >= gx) { b.x = gx; b.y = f - b.h; X.gone = true; } } }   /* it hops inside, ahead of everybody, all the way to its place among the guests */
   },
   skip(A) { if (!A || A.state !== 'friend' || (!A.line && !A.lineQ.length)) return false; A.line = null; A.lineT = 0; if (el.bossLine) el.bossLine.hidden = true; try { if (VO.audio) VO.audio.pause(); } catch (e) { /* nothing was playing */ } arenaLog(A, 'skip'); return true; },
   /* ---------- drawing ---------- */
@@ -27086,13 +27170,13 @@ XF.bread = {
       for (let q = 0; q < 17; q++) { const x = -2 + q * 7.8, y = 14 + Math.abs(x - 60) * 0.72 + 8, c = XF_BULB[(q + Math.floor(frame / 26)) % 5]; ctx.fillStyle = c; ctx.fillRect(Math.round(hx + x), Math.round(f - 180 + y), 3, 3); if ((q + Math.floor(frame / 26)) % 3 === 0) glowDisc(Math.round(hx + x) + 1, Math.round(f - 180 + y) + 1, 6, c, 0.45); }
       for (let q = 0; q < 3; q++) { const u = (frame / 2.4 + q * 34) % 100; ctx.fillStyle = 'rgba(222,230,245,' + (0.42 - u / 260).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(hx + 102 + Math.sin(u / 11) * 5, f - 182 - u * 0.5, 4 + u / 14, 0, 6.284); ctx.fill(); }
       /* Dad at his window: he leans out when he has a joke */
-      const joking = /^t_x_whu_d/.test(A.line || ''), out = A.state === 'wait' ? 0 : 1; X.dad = lerp(X.dad, out, 0.08); X.joke = lerp(X.joke || 0, joking ? 1 : 0, 0.15);
+      const joking = /^t_x_whu_d/.test(A.line || ''), out = A.state === 'wait' || (A.state === 'open' && A.openT > 40) ? 0 : 1; X.dad = lerp(X.dad, out, 0.08); X.joke = lerp(X.joke || 0, joking ? 1 : 0, 0.15);
       if (X.dad > 0.05) { ctx.save(); ctx.beginPath(); ctx.rect(hx + 40, f - 130, 40, 44); ctx.clip(); const im = SP.dStand, bob = joking ? Math.round(Math.abs(Math.sin(frame / 5)) * 2) : 0, dy = f - 86 - Math.round(20 * X.dad) - Math.round(X.joke * 3) - bob; drawSprite(im, hx + 60 - im.width / 2, dy, -1); xToque(hx + 61, dy + 1, 0.85, -1); ctx.restore(); ctx.fillStyle = '#f4ead6'; ctx.fillRect(hx + 41, f - 86, 38, 2); ctx.fillStyle = '#cbbfa6'; ctx.fillRect(hx + 41, f - 84, 38, 1); ctx.fillStyle = '#1b1220'; ctx.fillRect(hx + 72, f - 92, 6, 6); ctx.fillStyle = '#e8364b'; ctx.fillRect(hx + 73, f - 91, 4, 5); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(hx + 74, f - 95 - (frame >> 4) % 3, 1, 2); }
       ctx.fillStyle = 'rgba(255,214,130,.10)'; ctx.fillRect(hx + 44, f - 120, 32, 34);
     }
     if (A.state !== 'wait' && X.slide > -186) this.wall(A, X, wx, f);
     for (const q of X.bits) { const x = q.x - cx; if (q.k === 'snow') { ctx.fillStyle = '#5874a8'; ctx.beginPath(); ctx.arc(x, q.y, q.r + 1, 0, 6.284); ctx.fill(); ctx.fillStyle = '#e4f0fc'; ctx.beginPath(); ctx.arc(x, q.y, q.r, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + 1, q.y - 1, q.r * 0.6, 0, 6.284); ctx.fill(); } else { ctx.save(); ctx.translate(x, q.y); ctx.rotate(q.rot); whJunk(ctx, q.k, 0, 0); ctx.restore(); } }
-    if (A.state !== 'wait' && M.x) this.mom(A, X, Math.round(M.x - cx), f - 8);
+    if (A.state !== 'wait' && M.x && !M.gone) this.mom(A, X, Math.round(M.x - cx), f - 8);
     const T0 = X.mom.st === 'wind' ? X.aim : null, ring = (x) => { ctx.strokeStyle = 'rgba(123,227,163,' + (0.55 + Math.sin(frame / 5) * 0.3).toFixed(2) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(Math.round(x - cx), f - 1, 11, 3.5, 0, 0, 6.284); ctx.stroke(); ctx.lineWidth = 1; };
     if (T0 != null) ring(T0);
     for (const l of X.loaves) { if (l.st === 'air' && l.tx != null) ring(l.tx); if (l.st !== 'fly') { ctx.fillStyle = 'rgba(20,24,60,.3)'; ctx.beginPath(); ctx.ellipse(Math.round(l.x - cx), f - 1, l.r, 2.5, 0, 0, 6.284); ctx.fill(); whLoaf(l.x - cx, l.y, l.r, l.rot, l.st === 'rest' && frame % 30 < 8); } }
@@ -27142,9 +27226,9 @@ XF.bread = {
     if (fall > 0.2) { const u = clamp((fall - 0.2) / 0.5, 0, 1); for (const [x, r] of [[18, 15], [44, 20], [74, 22], [104, 17], [128, 11], [142, 6]]) { ctx.fillStyle = '#7f9cc8'; ctx.beginPath(); ctx.ellipse(wx + x, f, r + 1, r * 0.62 * u + 1, 0, Math.PI, 6.284); ctx.fill(); ctx.fillStyle = '#eaf3fd'; ctx.beginPath(); ctx.ellipse(wx + x, f, r, r * 0.62 * u, 0, Math.PI, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(wx + x + 2, f - 1, r * 0.7, r * 0.5 * u, 0, Math.PI, 6.284); ctx.fill(); } if (u > 0.6) { whJunk(ctx, 'mail', wx + 30, f - 21); whJunk(ctx, 'gnome', wx + 112, f - 11); whJunk(ctx, 'stop', wx + 8, f - 22); } }
   },
   mom(A, X, x, y) {
-    const M = X.mom, im = M.st === 'in' && Math.floor(frame / 8) % 2 ? SP.mWalk : SP.mStand, wind = M.st === 'wind', hop = (M.st === 'cheer' || M.st === 'call') ? Math.round(Math.abs(Math.sin(frame / 7)) * 4) : M.hop ? 7 : wind ? -1 : M.st === 'throw' && M.t < 10 ? 2 : Math.floor(frame / 26) % 2 ? 0 : 0, top = y - im.height - hop;
+    const M = X.mom, face = M.st === 'home' ? 1 : -1, im = (M.st === 'in' || M.st === 'home') && Math.floor(frame / 8) % 2 ? SP.mWalk : SP.mStand, wind = M.st === 'wind', hop = (M.st === 'cheer' || M.st === 'call') ? Math.round(Math.abs(Math.sin(frame / 7)) * 4) : M.hop ? 7 : wind ? -1 : M.st === 'throw' && M.t < 10 ? 2 : Math.floor(frame / 26) % 2 ? 0 : 0, top = y - im.height - hop;
     ctx.fillStyle = 'rgba(20,16,40,.3)'; ctx.beginPath(); ctx.ellipse(x, y, 8, 2, 0, 0, 6.284); ctx.fill();
-    drawSprite(im, x - im.width / 2, top, -1); xToque(x + 1, top + 1, 0.85, -1);
+    drawSprite(im, x - im.width / 2, top, face); xToque(x - face, top + 1, 0.85, face);
     if (wind || (M.st === 'idle' && X.phase < 3 && X.toss < 30 && A.state === 'fight')) { const ly = wind ? top - 12 : top + 14, lx = wind ? x + 2 : x - 11; if (wind) glowDisc(lx, ly, 15, 'rgba(255,214,130,.9)', 0.8); whLoaf(lx, ly, 7, wind ? Math.sin(M.t / 3) * 0.2 : 0, false); }
     if (M.st === 'pan' || M.st === 'clang' || (X.phase === 3 && A.state === 'fight')) {   /* the frying pan */
       const sw = M.st === 'clang' ? clamp(M.t / 7, 0, 1) : 0, a = M.st === 'pan' ? -2.1 + Math.sin(M.t / 6) * 0.1 : M.st === 'clang' ? lerp(-2.1, -3.7, sw) : -2.6, hx = x - 7, hy = top + 15, X1 = (r) => hx + Math.cos(a) * r, Y1 = (r) => hy + Math.sin(a) * r;
