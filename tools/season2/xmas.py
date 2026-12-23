@@ -9,6 +9,7 @@ World 2 (7-12) THE LOST SLEIGH: a beeper, then hoofprints, then a MOOSE pulling 
 naughty elves, the Humbug, the Blizzard Wizard. World 4 (19-24) THE STOLEN MIDNIGHT:
 everybody stopped a clock, so that the holiday would not end.
 25 and up are the bonus climbs, one to a world: 25 the tallest tree, 26 the snoring hill, 27 the frozen wheel, 28 the midnight rocket (climb() below).
+29 OOPS, IT'S JULY: the secret level behind MIDNIGHT (index.html OOPS, IT'S JULY): the clock kept turning, and it is summer.
 After a change: node tools/levels-manifest.mjs"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,7 +28,7 @@ HOME = world(['sock', 'roomba', 'jumpgift'], ['bauble', 'plane'])
 # the challenge builds up, level by level and world by world (the owner, 2026-12-23: "progressive, getting harder"): L.tier is how
 # wide the gaps are (0.45: 4 tiles, 0.8: 5; he clears 6; 15 is all ice, so its gaps stay 3) and how busy the runs (0.55: one monster more, 0.75: fliers too)
 RAMP = {1: .10, 2: .16, 3: .22, 4: .28, 5: .34, 6: .40,   7: .20, 8: .42, 9: .46, 10: .50, 11: .53, 12: .56,
-        13: .30, 14: .55, 15: .44, 16: .62, 17: .66, 18: .70,   19: .44, 20: .68, 21: .74, 22: .78, 23: .82, 24: .76,   25: .30, 26: .44, 27: .57, 28: .72}   # 25 and up: the bonus climbs
+        13: .30, 14: .55, 15: .44, 16: .62, 17: .66, 18: .70,   19: .44, 20: .68, 21: .74, 22: .78, 23: .82, 24: .76,   25: .30, 26: .44, 27: .57, 28: .72,   29: .36}   # 25 and up: the bonus climbs
 # (7, 13 and 19 come right after a big boss: a breather, easier than what came before; Shad, 2026-12-23)
 # the levels a clumsy robot found too soft for their world (tools/s2-sweep.mjs --clumsy): busier runs, the same pits
 BUSY = {8: .60, 11: .60, 12: .76, 15: .76, 18: .90}
@@ -37,7 +38,7 @@ LAND = {1: (3, 'hills', .8), 2: (3, 'mix', .7), 3: (4, 'steps', .9), 4: (3, 'ste
         7: (3, 'steps', .7), 8: (3, 'hills', .8), 9: (3, 'steps', .9), 10: (4, 'mix', .8), 11: (5, 'steps', .8), 12: (5, 'mix', .8),
         13: (3, 'hills', .8), 14: (4, 'mix', .8), 15: (4, 'steps', .8), 16: (4, 'mix', .8), 17: (6, 'climb', .9), 18: (5, 'climb', .9),
         19: (3, 'steps', .7), 20: (4, 'steps', .8), 21: (5, 'steps', .9), 22: (3, 'steps', .8), 23: (4, 'steps', .8), 24: (4, 'mix', .8),
-        25: (3, 'hills', .8), 26: (3, 'hills', .8), 27: (3, 'mix', .8), 28: (4, 'mix', .8)}
+        25: (3, 'hills', .8), 26: (3, 'hills', .8), 27: (3, 'mix', .8), 28: (4, 'mix', .8), 29: (2, 'hills', .5)}
 # how wide the pits are, in turn: never the same one twice running (he clears 6)
 PITS = [(.0, [2, 3, 3, 4, 2]), (.3, [3, 4, 2, 4, 3]), (.45, [4, 3, 5, 2, 4]), (.6, [4, 5, 3, 5, 4]), (.75, [5, 4, 5, 3, 5])]
 def lv(W, n, name, theme, song, tier, hazard):
@@ -49,7 +50,7 @@ def lv(W, n, name, theme, song, tier, hazard):
     return L
 
 _hb, _pw = Act.highblock, [0]
-XW = lambda n: n - 25 if n > 24 else (n - 1) // 6      # which Christmas world (0-3) a level belongs to
+XW = lambda n: min(3, n - 25) if n > 24 else (n - 1) // 6      # which Christmas world (0-3) a level belongs to
 OLD, NEW = ['popper', 'tree', 'cake', 'lasso'], ['toque', 'boots', 'mug', 'watch']
 def highblock(self, gift=None):   # every high block holds a Christmas power: the world's own new one first, then snowballs, the tree, a cookie, the tinsel lasso
     n = self.L.xn; w = XW(n)
@@ -132,6 +133,9 @@ PZ_SAY = {
     'crane': ('shad', ['SHAD', "Stack ALL the beams on the truck, bud. One at a time, and NEVER a big one on a small one!"],
               ['SHAD', "The BIG one has to go on the truck first, bud. So park the little ones on the other spot."],
               ['DAD', "I had a really good joke about that crane, bud. But it might go right over your head."]),
+    'rush': ('chenoa', ['CHENOA', "See the plate over your head, little bro? Bonk the bell over the table that ORDERED it!"],
+             ['CHENOA', "Say the orders out loud, little bro: burger, corn, water! And keep your eyes on who MOVES."],
+             ['DAD', "Best glass of water I ever had, bud. A little DRY, though."]),   # (the July level's own: none of the twelve)
     'art': ('mom', ['MOM', "Somebody mixed up the painting! Slide the pieces back, sweetie. And do NOT touch the real dinosaurs."],
             ['MOM', "Do the top row first, sweetie. Then go round and round with the rest."],
             ['DAD', "What do you call a dinosaur with a toque over his ears, bud? Anything you like. He can't HEAR you!"]),
@@ -993,6 +997,76 @@ a.cand([[c - 10, -23], [c - 5, -24], [c + 1, -26], [c + 7, -28], [c - 1, -35], [
 a.tile('gift', c + 10, -22, 'watch'); a.tile('gift', c - 13, -48, 'heart')
 a.golden = {'col': c + 13, 'row': -16}; a.secrets.append({'kind': 'hidden', 'col': c + 13, 'row': -16, 'prize': 'GOLDEN CANDLE'})   # the far end of the second hook's swing
 L.write(OUT + 'l28.js', HD)
+# ---- 29 OOPS, IT'S JULY: the secret behind MIDNIGHT. No pits (a lake to swim in), no boss: a present for whoever solved it all ----
+SUMMER = world(['mudcrab', 'ball', 'gopher'], ['mosquito', 'goose'])
+L = lv(SUMMER, 29, "OOPS, IT'S JULY", 430, 'july', 0.36, 'flood')
+def jul(a, *q):
+    a.extra.setdefault('july', []).append(list(q))
+    if not getattr(a, 'level_rows', None): a.level_rows = [('july', 1, [2])]
+def lake(a, n):            # water he can swim in, right up to the edge of the sand: a miss is a splash, never a heart
+    x = a.c; a.water.append([x, 12, x + n - 1, 13]); a.route.append(['lake', x, [], {}, x + n]); shapes.level(a, x - 2, x + n + 1); a.c += n; return x
+def dock(a, c0, c1):       # Shad's planks, level with the bank
+    for c in range(c0, c1 + 1): a.tile('shelf', c, 12)
+    jul(a, 'dock', c0, 12, c1)
+def turn(a, to):           # one giant clock: its hand is in the way until he has pushed it back
+    x = a.c; a.run(16, foes=0, cand=False); shapes.level(a, x, x + 15); jul(a, 'turn', x + 4, 12, 8, to); return x
+
+a = L.act('THE BEACH')
+a.say(2, 'KINAN', 'We put the stolen minute back, and the clock went DING. So why is it so... HOT?')
+a.say(3, 'DAD', 'I may have turned it a LITTLE too far, bud. Surprise! It is JULY!')
+a.run(24, foes=0); cast(a, 7, 'parasol'); cast(a, 12, 'mom', bark='TOQUE ON, MISTER!'); cast(a, 17, 'castle')
+cast(a, 22, 'puddle', bark='I AM MELTING. BEST DAY EVER.'); a.run(12, foes=2); a.stairs(v=2); a.run(10, foes=0)
+a.say(a.c - 9, 'SHAD', 'I built you a dock, bud! Measured twice, cut once. ...And ONE plank is missing. How?!')
+cast(a, a.c - 4, 'shad', bark='WHO TOOK MY PLANK?!'); cast(a, a.c - 7, 'hammer')
+x = lake(a, 15); dock(a, x, x + 4); dock(a, x + 7, x + 14); a.cand([[x + 2, 11], [x + 5, 9], [x + 6, 9], [x + 9, 11], [x + 12, 11], [x + 6, 13], [x + 8, 13]])
+a.golden = {'col': x + 11, 'row': 13}; a.secrets.append({'kind': 'hidden', 'col': x + 11, 'row': 13, 'prize': 'GOLDEN CANDLE'})   # under the planks, through the hole
+a.run(14, foes=2, fly=True)
+x = lake(a, 17)
+for k in (2, 7, 12): jul(a, 'duck', x + k, 12); a.cand([[x + k, 9], [x + k + 1, 8], [x + k + 2, 9]])
+a.run(10)
+x = a.c; a.run(16, foes=0, cand=False); shapes.level(a, x, x + 15); jul(a, 'ball', x + 2, 12); jul(a, 'ball', x + 13, 12); a.foe(x + 8)   # two beach balls, a shelf in the clouds between them
+shapes.sh(a, x + 5, x + 10, 5); a.cand([[x + 2, 8], [x + 3, 6], [x + 6, 4], [x + 8, 4], [x + 9, 4], [x + 13, 8]]); a.tile('gift', x + 7, 1, 'heart'); a.secrets.append({'kind': 'visible', 'col': x + 7, 'row': 1, 'prize': 'heart'})
+a.say(a.c, 'ANNIE', 'I turned the snow blower UPSIDE DOWN, detective! Stand on the fan, and hold on to your toque!')
+x = a.c; a.run(22, foes=0, cand=False); shapes.level(a, x, x + 21); cast(a, x + 3, 'annie', bark='IT IS SCIENCE!'); cast(a, x + 9, 'blower'); jul(a, 'fan', x + 8, 12, 9)
+a.sol(x + 11, 5, x + 18, 11); jul(a, 'keep', x + 11, 12, x + 18, 7); a.cand([[x + 9, 9], [x + 9, 7], [x + 9, 5], [x + 12, 4], [x + 14, 4], [x + 16, 4], [x + 19, 5], [x + 20, 7]]); a.foe(x + 15, r=4)
+a.run(12, foes=2)
+a.say(a.c - 7, 'KINAN', 'That mosquito is as big as a TRUCK! It even has a licence plate!')
+a.say(a.c - 6, 'DAD', 'What has four wheels and flies, bud? A GARBAGE truck! ...This one just flies.')
+a.run(9, foes=0, cand=False); cast(a, a.c - 8, 'dad', bark='ALL ABOARD!')
+x = lake(a, 24); jul(a, 'bug', x - 5, 12, x + 25); a.cand([[x + 2 + 3 * k, 6 + abs(k - 3) // 2] for k in range(7)] + [[x + 5, 13], [x + 10, 13], [x + 15, 13], [x + 20, 13]])
+a.run(14, foes=0)
+
+a = L.act("CHENOA'S PATIO")
+a.say(3, 'CHENOA', 'Little bro! FORTY hungry customers, and my only waiter is a GOOSE. I need you. NOW!')
+a.run(30, foes=0); cast(a, 8, 'goose', bark='HONK!'); cast(a, 16, 'foodtruck'); cast(a, 22, 'grill'); cast(a, 26, 'mom', bark='HATS ON, EVERYBODY!')
+a.say(21, 'MOM', 'Look up, sweetie! I knitted a toque for the SUN. Now EVERYBODY is dressed properly.')
+room(a, 'rush', before=4, after=10)
+a.stairs(v=2); a.run(12, foes=2, hidden=True); cast(a, a.c - 4, 'parasol')
+x = lake(a, 9); jul(a, 'duck', x + 3, 12); a.cand([[x + 3, 8], [x + 4, 8], [x + 5, 8]])
+a.run(10, foes=1); x = a.c; a.run(12, foes=0, cand=False); shapes.level(a, x, x + 11); jul(a, 'ball', x + 2, 12); a.sol(x + 5, 6, x + 9, 11); jul(a, 'cooler', x + 5, 12, x + 9, 6); a.cand([[x + 2, 8], [x + 3, 6], [x + 6, 5], [x + 8, 5]])
+a.run(14, foes=2, fly=True)
+
+a = L.act('TURN IT BACK')
+a.say(3, 'SHAD', 'Found it, bud! The year clock. Grab the gold part, and PUSH the hand back. It is a BIG one.', hold=True)
+a.run(14, foes=0); cast(a, 9, 'shad', bark='PUSH, BUD!'); a.cps.append([12, GROUND])
+turn(a, 'may'); a.say(a.c, 'KINAN', 'It works! Flowers! Spring! ...We are going BACKWARDS!')
+a.run(16, foes=0); a.foe(a.c - 8, 'bee'); a.stairs(v=1); a.run(8, foes=0)
+turn(a, 'apr'); a.say(a.c, 'DAD', 'What goes up when the rain comes down, bud? An UMBRELLA. Which I left at HOME.')
+a.run(14, foes=0); cast(a, a.c - 9, 'dad', bark='I AM SOAKED.'); a.foe(a.c - 3, 'puddlefrog'); lake(a, 6); a.cand([[a.c - 4, 9], [a.c - 3, 9]]); a.run(10, foes=0)
+turn(a, 'feb'); a.say(a.c, 'CHENOA', '(on the phone) FEBRUARY?! No! Too cold! Who orders ICE CREAM in February?! ...Everybody. Hmm.')
+x = a.c; a.run(18, foes=0); shapes.level(a, x, x + 17); a.extra.setdefault('ice', []).append([x + 2, x + 15]); a.foe(x + 10, 'snowball'); a.run(8, foes=0)
+a.say(a.c - 1, 'KINAN', 'Just a little bit more. Easy... easy...')
+turn(a, 'oct'); a.say(a.c, 'GRANDPA', '(on the phone) October? Again? In my day we had ONE October. And we had to SHARE it.')
+a.run(16, foes=0); a.foe(a.c - 6, 'crow'); a.run(10, foes=0)
+a.say(a.c - 8, 'ANNIE', '(on the phone) That last hand is on a SPRING, detective! Bump it three times. NOT four!', hold=True)
+x = a.c; a.run(16, foes=0, cand=False); shapes.level(a, x, x + 15); jul(a, 'tap', x + 8, 12)
+x = a.c; a.run(58, foes=0, cand=False); shapes.level(a, x, x + 57); cast(a, x + 5, 'snowman', bark='I MISS MY STRAW.'); cast(a, x + 12, 'dad', bark='NOBODY SAW THAT.'); cast(a, x + 15, 'mom', bark='COCOA TIME!'); cast(a, x + 21, 'homey'); cast(a, x + 27, 'grandma', bark='HELLO, SWEETHEART!', gift='heart'); cast(a, x + 30, 'chenoa', bark='THE KITCHEN IS CLOSED!'); cast(a, x + 33, 'dog1', bark='WOOF!'); cast(a, x + 36, 'annie', bark='EXACTLY THREE!'); cast(a, x + 40, 'shad', bark='MY PLANK!')
+a.say(x + 6, 'KINAN', 'Snow! Dark! Minus thirty! I have never been so happy to be this COLD!')
+a.say(x + 7, 'DAD', 'Happy New Year, bud! AGAIN! That was the longest second of my life.')
+a.say(x + 34, 'SHAD', 'Wait. That sign on the little clock... THAT is my missing PLANK!')
+a.say(x + 43, 'KINAN', 'Um. Guys? It is still summer in there. And something just flew past the SUN.', hold=True)
+jul(a, 'end', x + 46, 12); a.goal = {'col': x + 54, 'row': GROUND - 1}
+L.write(OUT + 'l29.js', HD)
 print('xmas written')
 if os.environ.get('KV_SHAPES'):
     for k, u in shapes.USED.items(): print(k, ' '.join(u))

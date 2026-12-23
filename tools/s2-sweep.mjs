@@ -196,6 +196,7 @@ function pageInstall() {
   const orders = (l) => (l.length < 2 ? [l] : l.flatMap((q, i) => orders(l.filter((_, j) => j !== i)).map((r) => [q, ...r])));
   const pzSolve = {
     song: (v) => (v.playing ? null : v.heard[v.at]),
+    rush: (v) => { const i = v.tables.indexOf(v.plate); return i < 0 ? null : i; },
     scale(v) {
       for (let b = 1; b < 1 << v.w.length; b++) if (v.w.reduce((s, w, i) => s + (b >> i & 1 ? w : 0), 0) === v.want) { const off = v.w.findIndex((_, i) => v.on[i] && !(b >> i & 1)); return off >= 0 ? off : v.w.findIndex((_, i) => !v.on[i] && (b >> i & 1)); }
       return null;

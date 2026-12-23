@@ -219,7 +219,7 @@ describe('the Christmas levels (levels/xmas/)', () => {
     for (const id of s.K.list()) {
       const d = s.K.get(id)! as Def & { song: string; treat: string; theme: number };
       expect(html).toContain(`['${id}', `);
-      expect(html).toContain(`'${d.name}', `);
+      expect(html).toContain(d.name.includes("'") ? `"${d.name}", ` : `'${d.name}', `);
       expect(html).toContain(`    ${d.song}: {\n      bpm:`);
       expect(html).toContain(`kind === '${d.treat}'`);
       expect(html).toContain(`    ${d.theme}: L(`);
