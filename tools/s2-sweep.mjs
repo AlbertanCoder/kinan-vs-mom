@@ -211,13 +211,17 @@ function pageInstall() {
          a wall, and hops on its head while it is dizzy */
       const B = bossB, c = B.crab, ccx = c.x + c.w / 2, T = g.T;
       m.bossInfo = c.st + ':' + Math.round(ccx) + ':h' + B.hits;
-      const SPD = [2.7, 3.2, 3.7, 4.1][Math.min(3, B.hits)];
+      const TF = k.tough(), SPD = [2.7, 3.2, 3.7, 4.1][Math.min(3, B.hits)] * (TF.soft ? 0.86 : TF.more ? 1.1 : 1) / Math.sqrt(TF.ease || 1);   /* (as fast as the difficulty pick makes it) */
       const wl = B.x0 + 8, wr = B.gateCol * T - 8;   /* where his middle can be on the summit (the left wall, the shut gate) */
       const side = cx < ccx ? -1 : 1, gapB = side < 0 ? c.x - (P.x + P.w) : P.x - (c.x + c.w), coming = c.dir === side;
       if (c.st === 'tired') {
         tx = ccx + side * 9;   /* land on his side of its middle: the stomp pushes it away from him */
         if (P.onGround && Math.abs(tx - cx) < 34) { wantJump = true; holdN = 14; }
         if (!P.onGround && Math.abs(tx - cx) < 5) still = true;
+      } else if (c.st === 'aim' || c.st === 'drop') {   /* Sir Chestnut's shadow: off it, to the side with more room, and keep going */
+        if (!m.offDir || c.st === 'aim' && c.t > 60) m.offDir = cx - wl > wr - cx ? -1 : 1;
+        if (cx < wl + 6) m.offDir = 1; else if (cx > wr - 6) m.offDir = -1;
+        tx = c.st === 'aim' && c.t > 40 ? cx : cx + m.offDir * 60; if (tx === cx) still = true;
       } else if (c.st === 'charge' && coming) {
         tx = cx; still = true;
         if (P.onGround && gapB < 16 * SPD) { wantJump = true; holdN = 22; }   /* straight up, ~16 frames ahead: it runs on under him */
@@ -228,7 +232,7 @@ function pageInstall() {
         if ((want < wl || want > wr) && c.st === 'walk' && coming && gapB < 10) {   /* backed into a wall: over its head */
           tx = ccx - side * 7 * T; if (P.onGround) { wantJump = true; holdN = 22; }
         } else { tx = Math.max(wl, Math.min(wr, want)); if (Math.abs(tx - cx) < 2) still = true; }
-        if (Math.abs(ccx - cx) > 100) for (const q of B.bubbles) {   /* a lobbed bubble (only from far away): step out of its way */
+        if (Math.abs(ccx - cx) > 60) for (const q of B.bubbles) {   /* a lobbed bubble (only from far away): step out of its way */
           const a2 = 0.04, b2 = q.vy, c2 = q.y - (B.summitY - 8), disc = b2 * b2 - 4 * a2 * c2;
           if (disc < 0) continue;
           const tl = (-b2 + Math.sqrt(disc)) / (2 * a2), lx = q.x + q.vx * tl;
@@ -480,7 +484,7 @@ function pageInstall() {
       const hp0 = P.hp, y0 = P.y, dead0 = !!P.dead;
       g.update(1 / 60);
       const g2 = G();
-      if (g2.P.hp < hp0 && !g2.P.dead) m.hearts += hp0 - g2.P.hp;
+      if (g2.P.hp < hp0 && !g2.P.dead) { m.hearts += hp0 - g2.P.hp; (m.hurtAt = m.hurtAt || []).push([Math.round(g2.P.x), Math.round(g2.P.y), m.mode, m.f, ['crab', 'mole', 'cfight'].includes(m.mode) ? m.bossInfo : '']); }
       if (g2.P.y - y0 > 40 && !dead0 && !g2.P.dead && !g2.P.s2dash) { m.falls++; if (m.fallAt.length < 12) m.fallAt.push({ x: Math.round(P.x), y: Math.round(y0), f: m.f }); }   /* a hazard touch drops him off the bottom of the picture (the pit rule) */
       if (m.trace && m.f % 15 === 0 && m.trace.length < 4000) m.trace.push([m.f, Math.round(g2.P.x), Math.round(g2.P.y), m.mode, m.dbg ? m.dbg.dir : null, m.dbg ? m.dbg.tx : null, g2.P.hp, g2.P.onGround ? 1 : 0, g2.P.s2rope ? 'R' : g2.P.s2bar ? 'B' : g2.P.s2climb ? 'C' : g2.P.s2swim ? 'W' : '', m.recover ? 'REC' : '', m.mode === 'crab' ? m.bossInfo : '']);
       if ((dead0 && !g2.P.dead) || g2.P.y - y0 > 40 || y0 - g2.P.y > 40) { m.best = g2.P.x + g2.P.w / 2; m.bestY = g2.P.y + g2.P.h; }   /* back at a checkpoint or safe ground: progress counts from here */
@@ -504,7 +508,7 @@ function pageInstall() {
     pet.on = false;
     const pets = Object.values(pet.stats).map((s) => ({ id: s.id, kind: s.kind, frames: s.frames, inWallFrames: s.inWallFrames, floatingFrames: s.floatingFrames, pitFrames: s.pitFrames, first: s.first }));
     const st = k.state();
-    return { frames: m.f, cleared: !!(g.L && g.L.cleared), deaths: g.deaths - m.deaths0, heartsLost: m.hearts, falls: m.falls, fallAt: m.fallAt, trace: m.trace, stuck: m.stuck, gaveUp: m.gaveUp, gaveUpWhy: m.gaveUpWhy || null, helpOffers: m.offers, auditDuringPlay: m.liveIssues.map((x) => ({ f: x.f, issue: x.issue })),
+    return { frames: m.f, cleared: !!(g.L && g.L.cleared), deaths: g.deaths - m.deaths0, heartsLost: m.hearts, falls: m.falls, fallAt: m.fallAt, hurtAt: m.hurtAt || [], trace: m.trace, stuck: m.stuck, gaveUp: m.gaveUp, gaveUpWhy: m.gaveUpWhy || null, helpOffers: m.offers, auditDuringPlay: m.liveIssues.map((x) => ({ f: x.f, issue: x.issue })),
       candles: st.candles, candlesTotal: st.totalCandles, end: { x: Math.round(g.P.x), y: Math.round(g.P.y), col: Math.floor((g.P.x + g.P.w / 2) / g.T), best: Math.round(m.best), cols: m.cols },
       bosses: g.L && g.L.s2 ? g.L.s2.bosses.map((B) => ({ kind: B.kind, state: B.state, hits: B.hits })) : [], goalLocked: g.L && g.L.s2 ? k.s2().locked : null, talkQueue: k.storyInfo().queue.length,
       modes: m.modes, pets, s2stats: g.L && g.L.s2 ? JSON.parse(JSON.stringify(g.L.s2.stats)) : null };
@@ -588,7 +592,7 @@ async function main() {
       const er = errs[id] || { page: [], console: [] };
       results[id] = {
         cleared: first.cleared, clearedGod: !first.cleared && last.god ? last.cleared : null,
-        frames: first.frames, deaths: first.deaths, heartsLost: first.heartsLost, falls: first.falls, fallAt: first.fallAt, stuck: first.stuck, gaveUp: first.gaveUp, gaveUpWhy: first.gaveUpWhy, helpOffers: first.helpOffers,
+        frames: first.frames, deaths: first.deaths, heartsLost: first.heartsLost, falls: first.falls, fallAt: first.fallAt, hurtAt: first.hurtAt, stuck: first.stuck, gaveUp: first.gaveUp, gaveUpWhy: first.gaveUpWhy, helpOffers: first.helpOffers,
         candles: first.candles, candlesTotal: first.candlesTotal, bosses: first.bosses, goalLocked: first.goalLocked, auditDuringPlay: first.auditDuringPlay, talkQueue: first.talkQueue, audit: first.audit, end: first.end, goal: first.goal, spawn: first.spawn, shots: first.shots,
         pageErrors: er.page, consoleErrors: er.console, pets: first.pets, modes: first.modes, s2stats: first.s2stats, trace: first.trace || undefined,
         godTry: last.god ? { cleared: last.cleared, frames: last.frames, deaths: last.deaths, falls: last.falls, stuck: last.stuck, end: last.end } : null
