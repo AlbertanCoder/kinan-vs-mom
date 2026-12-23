@@ -32037,14 +32037,12 @@ XF.pillow = {
     const Q = (c, a, q, w, hh) => { ctx.fillStyle = c; ctx.fillRect(face > 0 ? x + a : x - a - w, y + q + h, w, hh); };
     if (!out && !yawn && b.state !== 'charge') { const s = scr || X.beam && X.lit > 2 ? 1 : 0, blink = X.n % 130 < 12; Q('#3c8f48', 9, -48, 10, blink ? 8 : s ? 5 : 4); Q('#1b1220', 9, blink ? -41 : s ? -43 : -44, 10, 1); if (s && !blink) { Q('#3c8f48', 9, -40, 10, 2); } Q('#7a5a9a', 10, -39, 8, 1); }   /* heavy lids, and rings under his eyes */
     if (yawn) { Q('#1b1220', 10, -44, 7, 2); Q('#8fd0ff', 19, -42 + Math.floor(X.n / 6) % 4, 2, 3); }   /* a yawn squeezes out a tear */
-    if (won) {   /* Mom found him a blanket */
-      const u = clamp((X.end - 50) / 40, 0, 1), by = y - 33 - (1 - u) * 60, sl = face > 0 ? x - 21 : x - 13; if (u > 0) { const br = Math.round(Math.sin(X.n / 30)); ctx.globalAlpha = ga * u; ctx.fillStyle = '#1b1220'; ctx.fillRect(sl - 1, by - 1 - br, 36, 27 + br); for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) { ctx.fillStyle = [['#e8a23c', '#ffc766'], ['#c8485c', '#ee7a8a'], ['#3f7fc0', '#74aee6']][(r + k) % 3][0]; ctx.fillRect(sl + k * 7, by - br + r * 6, 7, 6); ctx.fillStyle = [['#e8a23c', '#ffc766'], ['#c8485c', '#ee7a8a'], ['#3f7fc0', '#74aee6']][(r + k) % 3][1]; ctx.fillRect(sl + k * 7, by - br + r * 6, 6, 2); } ctx.fillStyle = '#ffffff'; for (let k = 0; k < 9; k++) ctx.fillRect(sl + k * 4, by + 24, 2, 3); ctx.globalAlpha = ga; }
-    }
     ctx.restore();
     if (won) { ctx.textAlign = 'center'; ctx.font = "700 11px 'Pixelify Sans', monospace"; for (const o of [0, 45]) { const t = (X.n + o) % 90; ctx.fillStyle = '#1b1220'; ctx.fillText('Z', x + face * (24 + t / 7) + 1, f - 46 - t / 4 + 1); ctx.fillStyle = '#ffffff'; ctx.fillText('Z', x + face * (24 + t / 7), f - 46 - t / 4); } ctx.textAlign = 'left'; }
   },
   front(A, cx) {
     const X = A.xf, b = A.boss, f = A.floorY, bc = b.x + b.w / 2; for (const h of X.heaps) this.heap(A, h, cx, true);
+    if (A.state === 'friend' || A.state === 'open') this.quilt(Math.round(bc - cx), f, X.sleep, clamp((X.end - 50) / 40, 0, 1), X.n);
     if (A.state !== 'fight') return;
     if (!P.dead) { const d = P.face || 1, x = Math.round(xfPc() - cx + d * 5), y = Math.round(P.y + 9); ctx.fillStyle = '#1b1220'; ctx.fillRect(d > 0 ? x - 1 : x - 7, y - 2, 8, 5); ctx.fillStyle = '#c9d2e0'; ctx.fillRect(d > 0 ? x : x - 6, y - 1, 6, 3); ctx.fillStyle = '#fff3b0'; ctx.fillRect(d > 0 ? x + 6 : x - 8, y - 2, 2, 5); glowDisc(x + d * 8, y, 7, 'rgba(255,240,170,.8)', 0.6); }
     if (X.beam && b.state === 'pace' && X.lit > 2 || b.state === 'windup' && b.cur === 'charge') { const ex = Math.round(bc - cx + b.face * 14), ey = f - 44; glowDisc(ex, ey, 14 + Math.sin(X.n / 3) * 2, 'rgba(255,246,190,.95)', 0.9); ctx.fillStyle = '#ffffff'; ctx.fillRect(ex - 7, ey, 15, 1); ctx.fillRect(ex, ey - 7, 1, 15); }
@@ -32052,6 +32050,13 @@ XF.pillow = {
     if (b.state === 'windup' && b.cur === 'charge') { const q = this.aim(A, X, bc, xfPc()), d = X.dir, len = Math.max(0, (q.x - bc) * d - 26), a = 0.5 + Math.abs(Math.sin(X.n / 5)) * 0.45, u = 1 - b.t / X.wind; for (let k = 0; k * 14 < len && k <= u * 26 + 2; k++) { const x = Math.round(bc - cx + d * (28 + k * 14)); for (const [c, o] of [['rgba(27,18,32,' + a.toFixed(2) + ')', 1], ['rgba(255,80,80,' + a.toFixed(2) + ')', 0]]) { ctx.fillStyle = c; for (let r = 0; r < 5; r++) { ctx.fillRect(x + d * r * 2 - 1 + o, f - 11 + r * 2 + o - 4, 4, 2); ctx.fillRect(x + d * r * 2 - 1 + o, f + 5 - r * 2 + o - 4, 4, 2); } } } }
     /* the yawn: air and feathers fly into his mouth */
     if (b.state === 'blow') { const d = sign(xfPc() - bc) || b.face, mx = bc - cx + d * 24, my = f - 24; for (let k = 0; k < 14; k++) { const t = 1 - ((X.n * 0.022 + k * 0.071) % 1), x = mx + d * t * 170, y = my + ((k * 37) % 70 - 40) * t; ctx.fillStyle = 'rgba(225,238,255,' + (0.25 + (1 - t) * 0.5).toFixed(2) + ')'; ctx.fillRect(Math.round(x), Math.round(y), 8 + t * 12, 1.5); if (k % 5 === 0) pilFeather(x, y + 5, X.n / 9 + k); } }
+  },
+  quilt(x, f, d, u, n) {   /* Mom found him a blanket: patches, a white hem, up and down as he breathes */
+    if (u <= 0) return; const ga = ctx.globalAlpha, br = Math.round(Math.sin(n / 30)), y = f - 33 - Math.round((1 - u) * 56) - br, C = [['#e8a23c', '#ffc766'], ['#c8485c', '#ee7a8a'], ['#3f7fc0', '#74aee6'], ['#5a9a62', '#8cc894']]; ctx.globalAlpha = ga * u;
+    const R = (c, a, q, w, h) => { ctx.fillStyle = c; ctx.fillRect(d > 0 ? x + a : x - a - w, y + q, w, h); };
+    R('#1b1220', -30, -1, 30, 8); R('#1b1220', -34, 8, 43, 20 + br); R('#ffffff', -29, 0, 28, 3);
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) { const a = -33 + k * 7 + (r ? 0 : 4), w = !r && k === 5 ? 0 : 7, c = C[(r * 3 + k) % 4]; if (!w || !r && k > 3) continue; R(c[0], a, 3 + r * 6, w, 6); R(c[1], a, 3 + r * 6, w - 1, 2); R(c[1], a + 3, 6 + r * 6, 1, 1); }
+    R('#ffffff', -33, 27, 42, 2 + br); ctx.globalAlpha = ga;
   },
   tells(A, cx) {
     const X = A.xf, b = A.boss, f = A.floorY, pc = xfPc(), bc = b.x + b.w / 2, T0 = tough(); if (A.state !== 'fight' || P.dead || b.state === 'hurt' || X.go != null || b.state === 'intro') return;
