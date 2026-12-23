@@ -32177,7 +32177,7 @@ XF.hot = {
       d.vy += 0.34; const y0 = d.y; d.y += d.vy;
       const over = (bx) => Math.min(d.x + 19, bx.x + bx.w) - Math.max(d.x - 19, bx.x) >= 9 && d.y >= bx.y && y0 - 14 <= bx.y + bx.h;
       if (!P.dead && Math.abs(pc - d.x) < 16 && d.y > P.y && y0 < P.y + 6) { X.cap = 120; }
-      if (b.state !== 'hurt' && b.state !== 'intro' && over(e) && this.one(A) && Math.abs(d.x - this.boiler(b)) > (tough().soft ? 28 : 21)) {   /* on the cab: his hat is full of snow, the engine is as hot as ever */
+      if (b.state !== 'hurt' && b.state !== 'intro' && over(e) && this.one(A) && Math.abs(d.x - this.boiler(b)) > (tough().soft ? 22 : tough().more ? 16 : 21)) {   /* on the cab: his hat is full of snow, the engine is as hot as ever */
         d.gone = 1; X.miss++; X.hatW = 150; SFX.thud(); this.land(A, X, d.x, f - 34); pop(b.x + b.w / 2, f - 66, d.x < b.x - 8 || d.x > b.x + b.w + 8 ? 'SO CLOSE!' : 'MY HAT!', 56, '#9fe0ff'); arenaLog(A, 'cab'); continue;
       }
       if (b.state !== 'hurt' && b.state !== 'intro' && over(e)) { d.gone = 1; this.cool(A, b, X, d.x); if (A.state !== 'fight') return; break; }
