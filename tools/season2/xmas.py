@@ -28,6 +28,8 @@ HOME = world(['sock', 'roomba', 'jumpgift'], ['bauble', 'plane'])
 # wide the gaps are (0.45: 4 tiles, 0.8: 5; he clears 6; 15 is all ice, so its gaps stay 3) and how busy the runs (0.55: one monster more, 0.75: fliers too)
 RAMP = {1: .10, 2: .16, 3: .22, 4: .28, 5: .34, 6: .40,   7: .36, 8: .42, 9: .46, 10: .50, 11: .53, 12: .56,
         13: .50, 14: .55, 15: .44, 16: .62, 17: .66, 18: .70,   19: .62, 20: .68, 21: .74, 22: .78, 23: .82, 24: .76,   25: .30, 26: .44, 27: .57, 28: .72}   # 25 and up: the bonus climbs
+# the levels a clumsy robot found too soft for their world (tools/s2-sweep.mjs --clumsy): busier runs, the same pits
+BUSY = {8: .60, 11: .60, 12: .76, 13: .60, 15: .76, 18: .90}
 CLIMB = {4: .6, 11: .68, 17: .76, 23: .84}   # how fast what rises comes up behind him
 # the lay of the land, one per place (tools/season2/land.py): how many rows it rises, what kind of ground, how lively
 LAND = {1: (3, 'hills', .8), 2: (3, 'mix', .7), 3: (4, 'steps', .9), 4: (3, 'steps', .7), 5: (4, 'mix', .8), 6: (2, 'steps', .7),
@@ -40,7 +42,7 @@ PITS = [(.0, [2, 3, 3, 4, 2]), (.3, [3, 4, 2, 4, 3]), (.45, [4, 3, 5, 2, 4]), (.
 def lv(W, n, name, theme, song, tier, hazard):
     W = dict(W, n=25 + (n - 1) // 6)   # (each Christmas world has its own number, so no two levels claim one slot)
     L = Level(W, 'xmas-%d' % n, (n - 1) % 6 + 1, name, theme, hazard=hazard, flags={'crawl': True, 'song': song})
-    L.tier = RAMP.get(n, tier); L.xn = n; _pw[0] = 0; L.land = LAND.get(n); L.gn = n
+    L.tier = RAMP.get(n, tier); L.busy = BUSY.get(n, L.tier); L.xn = n; _pw[0] = 0; L.land = LAND.get(n); L.gn = n
     L.talk_run, L.talk_max = 4.2, 14   # how fast he really gets along (robot runs: 3.7 columns a second), and how far a line may be moved
     L.rope_rd_max = 0.0 if n < 19 else 0.45    # the easy rope gaps: two ropes, close together (World 4: three)
     return L

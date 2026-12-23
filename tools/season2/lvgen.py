@@ -64,8 +64,8 @@ class Act:
     # ---------------- beats ----------------
     @beat
     def run(self, n=12, foes=1, fly=False, hidden=False, cand=True):
-        x = self.c; self.g(x, x + n - 1); t = self.L.tier
-        if t >= 0.55 and n >= 10: foes = min(foes + 1, n // 5)            # busier runs later on
+        x = self.c; self.g(x, x + n - 1); t = getattr(self.L, 'busy', self.L.tier)   # (how busy the runs are, when that is not how wide the pits are)
+        if t >= 0.55 and n >= 10 and (foes or not hasattr(self.L, 'xn')): foes = min(foes + 1, n // 5)            # busier runs later on (Christmas: never in a story scene that asks for nobody)
         if t >= 0.75 and n >= 12 and not fly and foes and self.rand.random() < 0.5: fly = True
         if cand and n >= 6: self.arc(x + 2, min(5, n - 4), 10, 1)
         if x == 0: foes = 0; fly = False   # an act's first steps (the spawn, a checkpoint): nothing walks or flies into Kinan
