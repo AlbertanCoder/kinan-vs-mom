@@ -296,12 +296,12 @@ function pageInstall() {
     }
     /* the Christmas present-box puzzles: a shut wall of boxes, or a bridge that is not there yet: go and bonk the switch before it */
     if (L.tw && L.tw.circuit && mode === 'run') {
-      const near = (c) => c > col && c - col < 12;
-      const shut = L.tw.onB.concat(L.tw.offB).filter(([c, r]) => near(c) && r < 12 && solid(c, r)).map((b) => b[0]);
-      const gone = L.tw.onB.concat(L.tw.offB).filter(([c, r]) => near(c) && r === 12 && !solid(c, r)).map((b) => b[0]);
+      const near = (c) => c > col && c - col < 12, over = (c) => S.hazards.some((Z) => c * T + 8 > Z.x0 && c * T + 8 < Z.x1);
+      const shut = L.tw.onB.concat(L.tw.offB).filter(([c, r]) => near(c) && !over(c) && solid(c, r)).map((b) => b[0]);
+      const gone = L.tw.onB.concat(L.tw.offB).filter(([c, r]) => near(c) && over(c) && !solid(c, r)).map((b) => b[0]);
       const at = Math.min(...shut, ...gone);
       if (at < 1e9) {
-        const walls = L.tw.onB.concat(L.tw.offB).filter(([c, r]) => r < 12 && c < col && solid(c, r)).map((b) => b[0]), back = Math.max(-1, ...walls);
+        const walls = L.tw.onB.concat(L.tw.offB).filter(([c, r]) => !over(c) && c < col && solid(c, r)).map((b) => b[0]), back = Math.max(-1, ...walls);
         const sw = Object.keys(L.tw.swAt).map((q) => q % L.w).filter((c) => c < at && c > back && at - c < 14).sort((a, b) => b - a)[0];
         if (sw != null) { tx = sw * T + T / 2; if (Math.abs(tx - cx) <= 4) { still = true; wantJump = true; holdN = 18; } }
       }

@@ -13,6 +13,7 @@ After a change: node tools/levels-manifest.mjs"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lvgen import *
+import shapes   # each piece in four shapes, taken in turn
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'levels', 'xmas') + '/'
 HD = 'THE CHRISTMAS LEVELS: made by tools/season2/xmas.py. Candles are candy canes.'
 def world(walk, fly): return {'n': 25, 'treat': 'candycane', 'walk': walk, 'fly': fly}
@@ -28,10 +29,18 @@ HOME = world(['sock', 'roomba', 'jumpgift'], ['bauble', 'plane'])
 RAMP = {1: .10, 2: .16, 3: .22, 4: .28, 5: .34, 6: .40,   7: .36, 8: .42, 9: .46, 10: .50, 11: .53, 12: .56,
         13: .50, 14: .55, 15: .44, 16: .62, 17: .66, 18: .70,   19: .62, 20: .68, 21: .74, 22: .78, 23: .82, 24: .76,   25: .30, 26: .44, 27: .57}   # 25 and up: the bonus climbs
 CLIMB = {4: .6, 11: .68, 17: .76, 23: .84}   # how fast what rises comes up behind him
+# the lay of the land, one per place (tools/season2/land.py): how many rows it rises, what kind of ground, how lively
+LAND = {1: (3, 'hills', .8), 2: (3, 'mix', .7), 3: (4, 'steps', .9), 4: (3, 'steps', .7), 5: (4, 'mix', .8), 6: (2, 'steps', .7),
+        7: (3, 'steps', .7), 8: (3, 'hills', .8), 9: (3, 'steps', .9), 10: (4, 'mix', .8), 11: (5, 'steps', .8), 12: (5, 'mix', .8),
+        13: (3, 'hills', .8), 14: (4, 'mix', .8), 15: (4, 'steps', .8), 16: (4, 'mix', .8), 17: (6, 'climb', .9), 18: (5, 'climb', .9),
+        19: (3, 'steps', .7), 20: (4, 'steps', .8), 21: (5, 'steps', .9), 22: (3, 'steps', .8), 23: (4, 'steps', .8), 24: (4, 'mix', .8),
+        25: (3, 'hills', .8), 26: (3, 'hills', .8), 27: (3, 'mix', .8)}
+# how wide the pits are, in turn: never the same one twice running (he clears 6)
+PITS = [(.0, [2, 3, 3, 4, 2]), (.3, [3, 4, 2, 4, 3]), (.45, [4, 3, 5, 2, 4]), (.6, [4, 5, 3, 5, 4]), (.75, [5, 4, 5, 3, 5])]
 def lv(W, n, name, theme, song, tier, hazard):
     W = dict(W, n=25 + (n - 1) // 6)   # (each Christmas world has its own number, so no two levels claim one slot)
     L = Level(W, 'xmas-%d' % n, (n - 1) % 6 + 1, name, theme, hazard=hazard, flags={'crawl': True, 'song': song})
-    L.tier = RAMP.get(n, tier); L.xn = n; _pw[0] = 0
+    L.tier = RAMP.get(n, tier); L.xn = n; _pw[0] = 0; L.land = LAND.get(n); L.gn = n
     L.talk_run, L.talk_max = 4.2, 14   # how fast he really gets along (robot runs: 3.7 columns a second), and how far a line may be moved
     L.rope_rd_max = 0.0 if n < 19 else 0.45    # the easy rope gaps: two ropes, close together (World 4: three)
     return L
@@ -57,6 +66,12 @@ def icewall(a, mug=False):   # World 3: a wall of ice across the path. Hot choco
     a.sol(x + 9, 1, x + 10, 7); a.extra.setdefault('iceblocks', []).extend([[c, r] for c in (x + 9, x + 10) for r in range(8, 12)])
     a.cand([[x + 12, 10], [x + 13, 10]])
 Act.highblock = highblock
+from lvgen import beat
+@beat
+def gap(self, w=3):
+    P = [p for t, p in PITS if self.L.tier >= t][-1]; w = P[self.L.gn % len(P)]; self.L.gn += 1
+    x = self.c; self.hazards.append([x, 13, x + w - 1, 14]); self.arc(x, w, 8); self.c += w
+Act.gap = gap
 
 # each place plays its own way (2026-12-22, the grading: they looked different and played the same)
 def zone(a, key):          # the whole act: 'ice' underfoot, 'wind' gusts, 'lowGrav' up in the clouds (never in a boss room)
@@ -106,7 +121,7 @@ a.say(a.c, 'DAD', 'Hey bud. What do snowmen eat for breakfast? FROS... hee... FR
 a.say(a.c, 'KINAN', '...Frosted flakes. EVERY year, Dad. Every single year.')
 a.run(12); cast(a, a.c - 5, 'dad', bark='HEE HEE HEE!'); a.gap(3); a.run(10)
 a.say(a.c - 3, 'SHAD', 'A snow tunnel, bud! Just keep going: you crawl right through.', hold=True)
-a.tunnel(7); a.run(12)
+a.tunnel(7, v=0); a.run(12)
 a = L.act('THE SNOW FORTS')
 a.say(3, 'CHENOA', 'Little bro, somebody built the biggest snow forts EVER. Climb them!')
 a.run(14, fly=True); cast(a, 11, 'chenoa', bark='RACE YOU TO THE TOP!')
@@ -858,3 +873,5 @@ a.tile('gift', c - 12, -12, 'heart'); a.tile('gift', c + 12, -24, 'heart')
 a.golden = {'col': c + 11, 'row': -34}; a.secrets.append({'kind': 'hidden', 'col': c + 11, 'row': -34, 'prize': 'GOLDEN CANDLE'})
 L.write(OUT + 'l27.js', HD)
 print('xmas written')
+if os.environ.get('KV_SHAPES'):
+    for k, u in shapes.USED.items(): print(k, ' '.join(u))

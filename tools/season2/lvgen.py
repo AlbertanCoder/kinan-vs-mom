@@ -18,7 +18,7 @@ def beat(fn):
         elif fn.__name__ in SWINGS and self.route and self.route[-1][0] == 'tunnel': Act.open_area(self, 3)
         elif fn.__name__ == 'pool' and self.route and self.route[-1][0] in ('ropes', 'rings', 'bars', 'dashgap', 'gap'): Act.open_area(self, 4)
         self.route.append([fn.__name__, self.c, list(a), k]); r = fn(self, *a, **k); self.route[-1].append(self.c); return r
-    return w
+    w.raw = fn; return w
 
 def talk_hash(who, text):
     """index.html talkHash: FNV-1a over SPEAKER + '|' + words (UTF-16 code units), 8 hex digits"""
@@ -223,7 +223,10 @@ class Act:
     @beat
     def open_area(self, n): self.g(self.c, self.c + n - 1); self.c += n
 
-    def js(self):
+    def js(self, E0=0, down=False):
+        if getattr(self.L, 'land', None):   # real terrain (tools/season2/land.py: the Christmas levels)
+            from land import land
+            H, sol, self.E1 = land(self, E0, down); return self.pack(H, self.solid + sol, True)
         H = [224] * self.c
         for c0, c1 in self.extra.get('floor', []):   # (the hidden steps are filled in under the floor)
             self.solid += [[c, 14, c, 14] for c in (c0 - 1, c1 + 1) if c < self.c]
@@ -232,7 +235,9 @@ class Act:
             for c in range(c0, c1 + 1): H[c] = 192
             H[c0 - 1] = None
             if c1 + 1 < self.c: H[c1 + 1] = None
-        a = {'id': self.id, 'name': self.name, 'cols': self.c, 'heights': H if self.extra.get('floor') else '@H%d' % self.c}
+        return self.pack(H, sol, self.extra.get('floor'))
+    def pack(self, H, sol, own):
+        a = {'id': self.id, 'name': self.name, 'cols': self.c, 'heights': H if own else '@H%d' % self.c}
         if self.extra.get('dark'): a['dark'] = self.extra['dark']
         a['s2checkpoints'] = self.cps
         if self.talk: a['talk'] = self.talk
@@ -379,7 +384,11 @@ class Level:
             if cands:
                 c, a = cands[0]; b0 = sum(x.c for x in self.acts[:self.acts.index(a)]); a.tile('gift', c - b0, 8, 'candle'); toys.add(c)
         self.place_talk(); self.follow_talk()
-        d['areas'] = [a.js() for a in self.acts]
+        e = 0; d['areas'] = []; stuck = lambda k: False
+        if getattr(self, 'land', None):
+            from land import pit_caps, locks
+            pit_caps(self); stuck = lambda k: k < len(self.acts) and any(f and p <= 5 for p, q, f in locks(self.acts[k]))
+        for k, a in enumerate(self.acts): d['areas'].append(a.js(e, stuck(k + 1))); e = getattr(a, 'E1', 0)   # an act starts on the height the one before it ended on
         s = json.dumps(d, indent=None, separators=(', ', ': '))
         s = s.replace('"@H', '@H')
         import re
