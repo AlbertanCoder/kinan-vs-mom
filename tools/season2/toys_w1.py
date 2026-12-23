@@ -43,3 +43,15 @@ def gang(a, n=24):   # a whole gang walking in line, a ball, and a pit to drop t
     x = a.c; snowplug(a, n, at=3, r0=7)
     for k in range(4): a.foe(x + 9 + 3 * k)
     a.cand([[x + 6 + 2 * k, 10] for k in range(6)])
+
+# ---- 2 the shiny and the magpies
+def trade(a, canes=8):   # something shiny on the path, and a fat magpie dreaming of it
+    x = a.c; a.run(18, foes=0, cand=False); level(a, x + 2, x + 14); toy(a, 'shiny', x + 4, fat=[8, 0, canes], to=16)
+def drawbridge(a):   # three magpies on a wire: throw the shiny on the plate, they sit down on it, and a bridge folds out for as long as they like it
+    x = a.c; w = 10; a.g(x, x + 19); level(a, x, x + 20 + w + 5); toy(a, 'shiny', x + 3, n=3, wire=[3, 9, -6], plate=[10, 5], bridge=[17, w], to=17 + w + 3, cells=[[17 + k, 0] for k in range(w)])
+    a.hazards.append([x + 20, 13, x + 19 + w, 14]); a.g(x + 20 + w, x + 25 + w); a.cand([[x + 7, 10], [x + 9, 10], [x + 11, 10]] + [[x + 20 + k, 10] for k in (1, 3, 5, 7)]); a.c += 26 + w
+def skyhook(a):   # six of them can carry him: hold JUMP, and up over the house. The golden cane hangs where only a flock gets him
+    x = a.c; a.g(x, x + 34); level(a, x, x + 34); W0 = 17
+    toy(a, 'shiny', x + 5, n=6, wire=[2, 10, -6], lift=1, top=-17, to=27, fat=[W0 + 2, -9, 10], house=[W0 - 4, -7, W0 + 4, -1], cells=[[c, r] for c in range(4, 24, 2) for r in range(-15, -2, 3)])
+    a.sol(x + W0, 3, x + W0 + 10, 11); a.cand([[x + 11, 9], [x + 13, 7], [x + 14, 5], [x + 15, 3], [x + 15, 1], [x + W0 + 8, 2], [x + W0 + 9, 2], [x + W0 + 12, 10], [x + W0 + 13, 10]])
+    gold(a, x + W0 - 5, -3); a.c += 35

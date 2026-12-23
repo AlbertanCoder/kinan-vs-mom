@@ -279,6 +279,19 @@ function pageInstall() {
         if (P.onGround && d > 0 && d < t.R + 9 && Math.abs(t.vx) < 0.1 && Math.abs(P.vx) < 0.3 && feet > t.y) { q.jump = true; q.holdN = 14; }
         if (P.onGround && feet < t.y && t.y - feet < t.R + 3 && Math.abs(t.x - cx) < t.R + 6) { q.jump = true; q.holdN = 30; }
       }
+      if (t.k === 'shiny') {
+        const X = (c) => (t.c + c) * T, B = t.o.bridge, pl = t.o.plate; if (cx > X(t.o.to || 0) + 2 * T || t.s === 'gone') continue;
+        const back = (t.s === 'home' || t.s === 'back') && cx > t.hx + 10;   /* he left it behind */
+        if (B && cx < X(B[0]) + 2) {
+          const full = t.press >= B[1]; if (full) continue;
+          if (back && cx < X(B[0])) { q.dir = -1; q.jump = false; continue; }
+          if (t.s === 'carry' && cx > X(pl[0]) - 3 * T) { q.dir = 0; q.jump = false; if (m.f % 40 === 0) q.fire = true; }
+          if ((t.s === 'air' || t.s === 'rest') && cx > X(B[0]) - 4 * T) { q.dir = 0; q.jump = false; }
+        } else if (t.o.lift && cx < X(t.o.fat[0]) - 3 * T) {
+          if (back) { q.dir = cx - t.hx > 4 ? -1 : 1; q.jump = false; continue; }
+          const w = X(t.o.house[0]) - cx; if (t.s === 'carry' && w < 5 * T && w > -T && P.onGround) { if (!t.up) { q.dir = 0; q.jump = false; } else { q.jump = true; q.holdN = 170; } }
+        }
+      }
       if (t.k === 'fort' && t.left && P.onGround && L.t1.bricks.has((Math.floor((feet - 1) / T) + (L.up | 0)) * L.w + Math.floor((q.dir > 0 ? P.x + P.w + 3 : P.x - 3) / T))) { q.fire = true; q.jump = false; }   /* no ball at hand: kick a brick out */
     }
   }

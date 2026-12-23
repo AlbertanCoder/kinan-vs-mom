@@ -16130,6 +16130,103 @@ T1.pins = {   /* snowmen to bowl over; o: n */
     }
   }
 };
+/* ---- 2 the shiny ---- */
+/* o: n (how many magpies sit on the wire), wire [c0, c1, row], fat [col, row, canes] (a fat one that trades), plate [col, w] and
+   bridge [col, w] (a bridge folds out while the flock sits on the plate), lift (six of them can carry him: hold JUMP), top (no
+   higher than this row), to (col: past it they take the shiny home). All cols and rows from the toy's own place. */
+function t1Bird(x, y, face, fly, k, big) {
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (face < 0) ctx.scale(-1, 1); if (big) ctx.scale(big, big);
+  const F = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(a, b, w, h); }, up = fly ? Math.floor(frame / 4 + k) % 3 : 0;
+  F('#5a6aa8', -7, -10, 13, 1); F('#5a6aa8', 4, -13, 7, 1); F('#0f0c1a', -7, -9, 13, 9); F('#0f0c1a', 4, -12, 7, 7); F('#0f0c1a', -13, -7, 7, 4); F('#26305c', -6, -8, 11, 5); F('#ffffff', -2, -4, 7, 3); F('#1b1220', 5, -11, 5, 5); F('#ffffff', 8, -10, 1, 2); F('#5a5f6a', 11, -9, 3, 2); F('#2f8fb0', -12, -6, 5, 2);
+  F(['#e8364b', '#44c55a', '#f6c445'][k % 3], 4, -6, 6, 2);   /* a scrap of tinsel */
+  if (fly) { if (up === 0) { F('#0f0c1a', -5, -15, 8, 7); F('#3a5ab0', -4, -14, 6, 5); } else if (up === 1) { F('#0f0c1a', -7, -9, 11, 4); F('#3a5ab0', -6, -8, 9, 2); } else { F('#0f0c1a', -5, -5, 8, 7); F('#3a5ab0', -4, -4, 6, 5); } }
+  else { F('#3a5ab0', -6, -7, 8, 3); F('#f39a3a', -1, 0, 1, 2); F('#f39a3a', 3, 0, 1, 2); }
+  ctx.restore();
+}
+function t1Shiny(x, y, t) {
+  x = Math.round(x); y = Math.round(y); const g = 0.5 + 0.5 * Math.sin(t / 9); glowDisc(x, y, 15, 'rgba(255,214,90,.75)', 0.5 + g * 0.3);
+  ctx.fillStyle = '#5a3410'; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.284); ctx.fill(); ctx.fillStyle = '#e8a21c'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffd85a'; ctx.beginPath(); ctx.arc(x - 1, y - 1, 4.4, 0, 6.284); ctx.fill();
+  ctx.fillStyle = '#5a3410'; ctx.fillRect(x - 2, y - 10, 4, 4); ctx.fillStyle = '#c9c9cf'; ctx.fillRect(x - 1, y - 9, 2, 2); ctx.fillStyle = '#e8364b'; ctx.fillRect(x - 6, y + 1, 12, 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 4, y - 4, 3, 2); if (g > 0.8) { ctx.fillRect(x + 3, y - 9, 1, 7); ctx.fillRect(x, y - 6, 7, 1); }
+}
+T1.shiny = {
+  set(q) {
+    const o = q.o, n = o.n || 0, w = o.wire; q.hx = q.c * T + 8; q.hy = (t1Ground(q.hx, q.r * T) || GROUND * T) - 12; q.x = q.hx; q.y = q.hy; q.s = 'home'; q.t = 0; q.cd = 0; q.fuel = 0; q.B = []; q.n = 0; q.wait = 0; q.press = 0;
+    for (let k = 0; k < n; k++) { const x = (q.c + w[0] + 1 + (k + 0.5) * (w[1] - w[0] - 1) / n) * T, y = (q.r + w[2]) * T + Math.round(Math.sin((k + 0.5) / n * Math.PI) * 5); q.B.push({ x: x, y: y, hx: x, hy: y, f: -1, on: true, k: k, d: 0 }); }
+    if (o.fat) q.fat = { x: (q.c + o.fat[0]) * T + 8, y: (q.r + o.fat[1] + 1) * T, t: 0, got: 0 };
+  },
+  tick(q) {
+    const o = q.o, cx = P.x + P.w / 2, n = q.B.length, cols = o.bridge; q.t++; if (q.cd > 0) q.cd--;
+    /* him and it */
+    if (q.s !== 'carry' && q.s !== 'back' && q.s !== 'gone' && !q.on1 && !q.cd && !P.dead && q.s !== 'air' && Math.abs(cx - q.x) < 15 && Math.abs(P.y + 9 - q.y) < 17) {
+      q.s = 'carry'; q.cd = 14; q.ct = 0; xJingle(); t1Pop(q.x, q.y - 26, 'SO SHINY!', '#ffe07a', 50); sparks(q.x, q.y, 12, ['#ffd85a', '#fff', '#ffe9a0']); if (n) { AudioSys.tone(900, 0.06, { type: 'square', vol: 0.05 }); AudioSys.tone(760, 0.08, { type: 'square', vol: 0.05, at: 0.09 }); }
+    }
+    if (q.s === 'carry') {
+      q.ct++; q.x = cx; q.y = P.y - 9 + Math.sin(q.t / 8);
+      const pl = o.plate, px = pl ? (q.c + pl[0] + pl[1] / 2) * T : 0;
+      if (P.kickT > 0 && P.kickT < KICK_F - 2 && !q.cd) { q.s = 'air'; q.cd = 34; q.a = 0; q.fx = q.x; q.fy = q.y; q.tx = pl && Math.abs(px - cx) < 9 * T ? px : cx + P.face * 4 * T; const g = t1Ground(q.tx, P.y); if (g == null || t1Pit(q.tx, g + 4)) q.tx = cx; SFX.pew(); }
+      if (q.ct > 1 && P.dead || (o.to != null && P.x > (q.c + o.to) * T)) q.s = 'back';
+      if (pl && !q.told && n && Math.abs(px - cx) < 4 * T && P.onGround) { q.told = 1; t1Pop(cx, P.y - 34, 'KICK = THROW IT!', '#ffffff', 90); }
+      /* the flock holds on to him in the air */
+      if (n && !P.onGround && q.up) {
+        if (o.lift) {
+          L.t1Over = 2; const hold = input.jump || padIn.jump;
+          if (hold && q.fuel > 0 && P.y > (q.r + o.top) * T) { q.fuel--; P.vy = Math.max(-2, P.vy > -2 ? P.vy - 1 : P.vy); P.cuttable = false; if (q.fuel % 14 === 0) AudioSys.noise(0.07, { filter: 'bandpass', freq: 900, vol: 0.05 }); if (!q.flew) { q.flew = 1; t1Pop(cx, P.y - 40, 'KAK-KAK! UP WE GO!', '#8fd0f8', 80); } }
+          else if (P.vy > 1.2) P.vy = 1.2;
+        } else if (P.vy > 2.4) { P.vy = Math.max(2.4, P.vy - 0.3); if (!q.heavy) { q.heavy = 1; t1Pop(cx, P.y - 40, 'HEAVY! NEED MORE BIRDS!', '#8fd0f8', 90); } }
+      }
+      if (P.onGround) q.fuel = 170;
+    } else if (q.s === 'air') {
+      const k = Math.min(1, ++q.a / 30); q.x = q.fx + (q.tx - q.fx) * k; const g = (t1Ground(q.tx, P.y - 8) || GROUND * T) - 8; q.y = q.fy + (g - q.fy) * k - Math.sin(k * Math.PI) * 34;
+      if (k >= 1) { q.s = 'rest'; q.wait = Math.round(620 * (tough().soft ? 1.5 : tough().more ? 0.8 : 1)); SFX.candle(); dust(q.x, q.y + 7, 4, '#ffffff'); }
+    } else if (q.s === 'rest') {
+      if (--q.wait <= 0 && !t1OnBridge(q)) { q.s = 'back'; if (n) t1Pop(q.x, q.y - 30, 'KAK. (BORING.)', '#c9d8ea', 60); }
+    } else if (q.s === 'back') {
+      const b = q.B[0], dx = q.hx - q.x, dy = q.hy - q.y, d = Math.hypot(dx, dy); if (!b && d > 40) { q.x = q.hx; q.y = q.hy; } const v = Math.min(5, d); if (d < 4) { q.s = 'home'; q.x = q.hx; q.y = q.hy; q.cd = 20; } else { q.x += dx / d * v; q.y += dy / d * v; }
+    }
+    /* the fat one: a trade */
+    const f = q.fat; if (f) { f.t++; if (!f.got && (q.s === 'carry' && Math.abs(cx - f.x) < 34 && Math.abs(P.y + P.h - f.y) < 40)) { f.got = 1; q.s = 'gone'; const c = o.fat[2] || 5; addCandle(c); updHud(); SFX.win(); t1Pop(f.x, f.y - 50, 'KAK! (DEAL!)', '#8fd0f8', 90); pop(P.x - 14, P.y - 16, '+' + c + ' CANDY CANES!', 80, '#f6c445'); sparks(f.x, f.y - 20, 26, ['#ffd85a', '#e8364b', '#fff', '#44c55a']); } }
+    /* the flock */
+    let sat = 0;
+    for (const b of q.B) {
+      let tx = b.hx, ty = b.hy, near = 2;
+      if (q.s === 'carry') { if (q.ct < 14 + b.k * 9) { b.f = q.x > b.x ? 1 : -1; b.on = true; continue; } const hold = !P.onGround && q.up; if (hold) { tx = cx + (b.k % 3 - (Math.min(n, 3) - 1) / 2) * 17 + (b.k > 2 ? 6 : 0); ty = P.y - 15 - (b.k > 2 ? 11 : 0); } else { tx = cx - P.face * (20 + (b.k % 3) * 19); ty = P.y - 8 - (b.k % 2) * 9 - (b.k > 2 ? 15 : 0) + Math.sin(q.t / 11 + b.k) * 4; } near = 0; }
+      else if (q.s === 'air') { tx = q.x + (b.k - n / 2) * 10; ty = q.y - 20; near = 0; }
+      else if (q.s === 'rest') { tx = q.x + (b.k - (n - 1) / 2) * 17 + (b.k === (n - 1) / 2 ? 0 : 0); ty = q.y + 7 - (b.k === (n - 1) / 2 ? 14 : 0); }
+      else if (q.s === 'back') { tx = q.x + (b.k ? b.k * 9 - 9 : 0); ty = q.y - 10 - (b.k ? 8 : 0); near = 0; }
+      const dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy);
+      if (near && d < near + 1.5) { b.x = tx; b.y = ty; b.on = true; b.f = Math.abs(q.x - b.x) > 2 && q.s !== 'home' ? (q.x > b.x ? 1 : -1) : P.x > b.x ? 1 : -1; if (q.s === 'rest') sat++; }
+      else { b.on = false; const v = Math.min(q.s === 'carry' && !P.onGround ? 7 : 5.2, d * 0.14 + 0.8); b.x += dx / (d || 1) * v; b.y += dy / (d || 1) * v; if (Math.abs(dx) > 3) b.f = dx > 0 ? 1 : -1; }
+    }
+    q.up = q.s === 'carry' && n && q.B[n - 1].on === false && Math.abs(q.B[n - 1].x - cx) < 60;
+    if (q.s === 'rest' && n && sat === n && q.t % 34 === 0) { AudioSys.tone(700 + (q.t % 5) * 60, 0.05, { type: 'square', vol: 0.03 }); if (q.t % 102 === 0) t1Pop(q.x, q.y - 26, ['KAK!', 'MINE!', 'NO, MINE!'][(q.t / 102 | 0) % 3], '#c9d8ea', 40); }
+    if (q.up && P.onGround && q.t % 20 === 0) for (const m of foes) if (m.alive && !m.arena && Math.abs(m.x - P.x) < 58 && Math.abs(m.y - P.y) < 40) { m.stun = 80; popIn(m.x - 8, m.y - 10, 'EEK! BIRDS!', 40, '#8fd0f8'); }   /* a flock behind him: the gang holds still */
+    /* the bridge: a plank more for as long as they sit on the plate */
+    if (cols) {
+      const pl = o.plate, on = sat === n && sat > 0 && q.x > (q.c + pl[0]) * T && q.x < (q.c + pl[0] + pl[1]) * T; if (on !== q.on1) { q.on1 = on; if (on) { SFX.thud(); t1Pop(q.x, q.y - 40, 'CLONK!', '#ffe07a', 50); } }
+      if (q.t % 5 === 0 && (on ? q.press < cols[1] : q.press > 0 && !t1OnBridge(q))) { const c = on ? q.press++ : --q.press, i = (q.r + 1 + (L.up | 0)) * L.w + q.c + cols[0] + c; L.g[i] = on ? 7 : 0; AudioSys.tone(on ? 300 + c * 40 : 500 - c * 20, 0.05, { type: 'square', vol: 0.05 }); if (on) dust((q.c + cols[0] + c) * T + 8, (q.r + 1) * T, 1); }
+    }
+  },
+  draw(q, ox) {
+    const o = q.o, w = o.wire;
+    if (w) {
+      const x0 = (q.c + w[0]) * T - ox, x1 = (q.c + w[1]) * T - ox, y = (q.r + w[2]) * T; if (x1 > -20 && x0 < W + 20) { const F = (c, a, b, d, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(a), Math.round(b), d, h); };
+        for (const x of [x0, x1]) { const g = t1Ground(x + ox + 1, y + 8) || GROUND * T; F('#1b1220', x - 2, y - 6, 5, g - y + 6); F('#6a4a34', x - 1, y - 5, 3, g - y + 5); F('#1b1220', x - 6, y - 3, 13, 3); F('#8a6a4a', x - 5, y - 2, 11, 1); }
+        ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0, y); ctx.quadraticCurveTo((x0 + x1) / 2, y + 11, x1, y); ctx.stroke(); }
+    }
+    if (o.plate) { const x = (q.c + o.plate[0]) * T - ox, y = (q.r + 1) * T, d = o.plate[1] * T, on = q.on1; if (x + d > 0 && x < W) { ctx.fillStyle = '#1b1220'; ctx.fillRect(x, y - (on ? 2 : 5), d, on ? 3 : 6); ctx.fillStyle = on ? '#44c55a' : '#e8364b'; ctx.fillRect(x + 1, y - (on ? 1 : 4), d - 2, on ? 2 : 3); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(x + 2, y - (on ? 1 : 4), d - 4, 1); if (!on) { ctx.globalAlpha = 0.6 + 0.3 * Math.sin(q.t / 12); for (let k = 0; k < q.B.length; k++) t1Bird(x + d / 2 + (k - (q.B.length - 1) / 2) * 13, y - 22, 1, false, 9, 0.62); t1Shiny(x + d / 2, y - 38 + Math.sin(q.t / 14) * 2, 0); ctx.globalAlpha = 1; }
+      if (q.s === 'rest' && on) { const k = clamp(q.wait / 620, 0, 1); ctx.fillStyle = '#1b1220'; ctx.fillRect(x + 4, y - 44, d - 8, 5); ctx.fillStyle = k > 0.3 ? '#ffe07a' : '#ff6b6b'; ctx.fillRect(x + 5, y - 43, (d - 10) * k, 3); } } }
+    if (o.bridge) { const x = (q.c + o.bridge[0]) * T - ox, y = (q.r + 1) * T, d = o.bridge[1] * T; if (x + d > -20 && x < W + 20) { const F = (c, a, b, e, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(a), b, e, h); }; for (const z of [x - 9, x + d + 5]) { F('#1b1220', z, y - 30, 5, 30); F('#c2414f', z + 1, y - 29, 3, 29); F('#ffd85a', z, y - 32, 5, 3); }
+      ctx.strokeStyle = '#ffd27a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 7, y - 28); ctx.quadraticCurveTo(x + d / 2, y - 2, x + d + 7, y - 28); ctx.stroke(); } }
+    if (o.house) { const [a, b, c, d] = o.house; for (let x = a; x <= c; x += 3) for (let y = b; y <= d; y += 3) { const u = (q.c + x) * T + 3 - ox, v = (q.r + y) * T + 2, on = (x * 5 + y * 3) % 4; if (u > -20 && u < W) { ctx.fillStyle = '#1b2440'; ctx.fillRect(u, v, 12, 14); ctx.fillStyle = on ? '#ffd27a' : '#4a5a86'; ctx.fillRect(u + 1, v + 1, 10, 12); ctx.fillStyle = on ? '#fff0b8' : '#5f70a0'; ctx.fillRect(u + 1, v + 1, 10, 4); ctx.fillStyle = '#1b2440'; ctx.fillRect(u + 5, v, 1, 14); ctx.fillRect(u, v + 6, 12, 1); ctx.fillStyle = '#ffffff'; ctx.fillRect(u - 1, v + 13, 14, 3); } } }
+    const f = q.fat; if (f) { const x = f.x - ox; if (x > -60 && x < W + 60) {
+      const hop = f.got ? Math.abs(Math.sin(f.t / 7)) * 6 : 0; ctx.fillStyle = '#6a4a34'; ctx.fillRect(Math.round(x) - 17, f.y - 5, 34, 5); ctx.fillStyle = '#8a6a4a'; for (let k = 0; k < 6; k++) ctx.fillRect(Math.round(x) - 18 + k * 6, f.y - 7 + (k & 1), 7, 3); t1Bird(x - 2, f.y - 6 - hop, P.x > f.x ? 1 : -1, f.got && f.t % 40 < 20, 0, 2);
+      if (f.got) t1Shiny(x + (P.x > f.x ? 22 : -22), f.y - 26 - hop, f.t); else { const y = f.y - 52 + Math.sin(f.t / 16) * 2; ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(x, y, 15, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 14, 0, 6.284); ctx.fill(); ctx.fillRect(x - 4, y + 15, 5, 4); ctx.fillRect(x - 2, y + 21, 3, 3); t1Shiny(x, y + 1, 0); } } }
+    if (q.s === 'home' || q.s === 'rest') { if (q.s === 'home') { const x = Math.round(q.hx - ox), y = Math.round(q.hy + 12); ctx.fillStyle = '#8fa9d4'; ctx.fillRect(x - 9, y - 5, 18, 5); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 8, y - 6, 16, 5); ctx.fillRect(x - 5, y - 8, 10, 3); } t1Shiny(q.x - ox, q.y + (q.s === 'home' ? Math.sin(q.t / 14) * 1.5 - 1 : 0), q.t); }
+    if (q.s === 'air' || q.s === 'back') t1Shiny(q.x - ox, q.y, q.t);
+  },
+  front(q, ox) { if (q.s === 'carry') t1Shiny(q.x - ox, q.y, q.t); for (const b of q.B) if (b.x - ox > -20 && b.x - ox < W + 20) t1Bird(b.x - ox, b.y - (b.on && (q.t + b.k * 13) % 70 < 6 ? 2 : 0), b.f, !b.on, b.k); }
+};
+const t1OnBridge = (q) => { const b = q.o.bridge; return !!b && P.x + P.w > (q.c + b[0]) * T - 6 && P.x < (q.c + b[0] + b[1]) * T + 6 && P.y < (q.r + 2) * T; };
 /* ===== the end of TOYS OF CHRISTMAS WORLD 1 ===== */
 /* ============================================================
    SEASON 2 ADVENTURE PIECES (2026-11-10, the ?lab=adventure test level; docs/SEASON-2-PLAN.md "The adventure test level").
