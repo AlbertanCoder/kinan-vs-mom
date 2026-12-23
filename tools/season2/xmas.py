@@ -568,7 +568,7 @@ t2.calm(L); L.write(OUT + 'l10.js', HD)
 L = lv(CLOUD, 11, 'THE LADDER TO THE CLOUDS', 410, 'deck', 0.42, 'snow'); L.up = 48
 a = L.act('THE FOOTHILLS')
 a.say(2, 'ANNIE', "Clouds you can STAND on! Don't ask me how, detective. I'm a scientist, and I'm not asking.")
-a.run(16); cast(a, 11, 'annie', bark='FLUFFY!'); t2.cloud_wall(a); a.gap(3); a.run(12, fly=True, hidden=True); t2.cloud_boat(a)
+a.run(16); cast(a, 11, 'annie', bark='FLUFFY!'); t2.cloud_wall(a); a.gap(3); a.run(12, fly=True, hidden=True); a.cps.append([a.c - 2, GROUND]); t2.cloud_boat(a)   # (a flag right before the ride: a miss is no walk back to the start)
 a.say(a.c - 6, 'DAD', "(on the phone) I'd climb up there too, bud, but my head is already in the CLOUDS.")
 a.say(a.c - 5, 'GRANDPA', '(on the phone) Four out of ten, son. It floated right past me.')
 a.run(14, foes=2); t2.cloud_rain(a); a.run(10); room(a, 'stars')
