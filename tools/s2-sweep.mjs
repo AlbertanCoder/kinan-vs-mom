@@ -292,6 +292,12 @@ function pageInstall() {
           const w = X(t.o.house[0]) - cx; if (t.s === 'carry' && w < 5 * T && w > -T && P.onGround) { if (!t.up) { q.dir = 0; q.jump = false; } else { q.jump = true; q.holdN = 170; } }
         }
       }
+      if (t.k === 'lamp' && t.o.road) {
+        const lamps = L.s2.toy1.filter((p) => p.k === 'lamp' && p.o.g && p.o.g === t.o.g), dark = t.lit ? t.o.all && lamps.find((p) => !p.lit) : t, d = t.x0 - cx;
+        if (d < 26 && cx < t.x1 && (t.ride || Math.abs(feet - (t.r + t.o.road[1] + 1) * T) < 6)) {
+          if (dark) { q.dir = dark.x < cx ? -1 : 1; q.jump = false; } else { q.jump = false; if (t.x0 + t.len < cx + 20 && t.len < t.x1 - t.x0) q.dir = 0; }
+        }
+      }
       if (t.k === 'fort' && t.left && P.onGround && L.t1.bricks.has((Math.floor((feet - 1) / T) + (L.up | 0)) * L.w + Math.floor((q.dir > 0 ? P.x + P.w + 3 : P.x - 3) / T))) { q.fire = true; q.jump = false; }   /* no ball at hand: kick a brick out */
     }
   }

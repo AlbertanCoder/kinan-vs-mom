@@ -55,3 +55,21 @@ def skyhook(a):   # six of them can carry him: hold JUMP, and up over the house.
     toy(a, 'shiny', x + 5, n=6, wire=[2, 10, -6], lift=1, top=-17, to=27, fat=[W0 + 2, -9, 10], house=[W0 - 4, -7, W0 + 4, -1], cells=[[c, r] for c in range(4, 24, 2) for r in range(-15, -2, 3)])
     a.sol(x + W0, 3, x + W0 + 10, 11); a.cand([[x + 11, 9], [x + 13, 7], [x + 14, 5], [x + 15, 3], [x + 15, 1], [x + W0 + 8, 2], [x + W0 + 9, 2], [x + W0 + 12, 10], [x + W0 + 13, 10]])
     gold(a, x + W0 - 5, -3); a.c += 35
+
+# ---- 5 the lanterns
+def lights(a, w=9, b=1.5, fade=0, at=4, cand=True):   # a sleeping lantern in front of a pit too wide to jump: touch it, and a road of northern lights unrolls
+    x = a.c; g = x + at + 4; a.g(x, g - 1); level(a, x, g + w + 3); toy(a, 'lamp', x + at, road=[4, 0, 3 + w, 0, b], **({'fade': fade} if fade else {}))
+    a.hazards.append([g, 13, g + w - 1, 14]); a.g(g + w, g + w + 3)
+    if cand: a.cand([[g + k, 9 - int(b)] for k in range(1, w - 1, 2)])
+    a.c = g + w + 4
+def lightsway(a, prize='heart'):   # two of them over a very wide pit, and each road rolls up again behind him; from the top of the first arch he reaches the golden cane
+    x = a.c; a.g(x, x + 8); level(a, x, x + 45); g = x + 9; w1 = 14; i = g + w1; w2 = 11; e = i + 4 + w2
+    toy(a, 'lamp', x + 5, road=[4, 0, 3 + w1, 0, 4], fade=70); a.hazards.append([g, 13, i - 1, 14]); a.g(i, i + 3)
+    toy(a, 'lamp', i + 1, road=[3, 0, 2 + w2, 0, 3], fade=70); a.hazards.append([i + 4, 13, e - 1, 14]); a.g(e, e + 6)
+    gold(a, g + 7, 4); seen(a, i + 4 + w2 // 2, 4, prize); a.cand([[g + k, 11 - round(4 * .9 * min(k, 13 - k) / 6.5) - 1] for k in (2, 4, 9, 11)] + [[e + 2, 10], [e + 4, 10]]); a.c = e + 7
+def whiteout(a):   # he sees no further than his mitts. Every lantern he wakes keeps a round of it clear for good; all four, and the storm blows away
+    x = a.c; a.g(x, x + 14); p = x + 15; a.hazards.append([p, 13, p + 2, 14]); m = p + 3; pil = m + 27; w = 13; e = pil + 3 + w; a.g(m, pil + 2); a.g(e, e + 5); level(a, x, e + 5)
+    toy(a, 'lamp', x + 10, g='w', fog=[-8, e - x - 10]); a.sol(m + 4, 9, m + 7, 11); toy(a, 'lamp', m + 5, 8, g='w')
+    toy(a, 'lamp', m + 12, g='w', road=[2, 0, 14, -6, 2.4]); a.sol(pil, 6, pil + 2, 11); toy(a, 'lamp', pil + 1, 5, g='w', all=1, road=[2, 0, 1 + w, 6, 1.6])
+    a.hazards.append([pil + 3, 13, e - 1, 14]); a.foe(x + 13); a.foe(m + 10); a.foe(m + 18); a.foe(m + 21)
+    a.cand([[p + k, 9] for k in range(3)] + [[m + 5, 6], [m + 6, 6], [m + 16, 8], [m + 19, 5], [m + 22, 3]] + [[pil + 5 + 2 * k, 4 + k] for k in range(5)]); a.c = e + 6

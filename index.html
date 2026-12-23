@@ -15975,7 +15975,7 @@ function toy1Draw() {
 }
 function toy1Front() { const Q = L.s2 && L.s2.toy1; if (!Q || !L.t1) return; const ox = Math.round(camX); for (const q of Q) if ((q.on || q.far) && T1[q.k].front) T1[q.k].front(q, ox); }
 /* where a toy lets him stand (for the reach check in __k11.s2audit): [[col, row], ...] from the toy's own place */
-function toy1Cells(add) { for (const q of (L.s2 && L.s2.toy1) || []) for (const [c, r] of q.o.cells || []) add((q.c + c) + ',' + (q.r + r)); }
+function toy1Cells(add) { for (const q of (L.s2 && L.s2.toy1) || []) { for (const [c, r] of q.o.cells || []) add((q.c + c) + ',' + (q.r + r)); const d = q.o.road; if (d) for (let c = d[0]; c <= d[2]; c++) { const k = (c - d[0] + 0.5) / (d[2] - d[0] + 1); add((q.c + c) + ',' + Math.round(q.r + d[1] + (d[3] - d[1]) * k - Math.sin(k * Math.PI) * d[4])); } } }
 /* the ground under a point, or null over a pit */
 function t1Ground(x, y) {
   const c = Math.floor(x / T);
@@ -16227,6 +16227,76 @@ T1.shiny = {
   front(q, ox) { if (q.s === 'carry') t1Shiny(q.x - ox, q.y, q.t); for (const b of q.B) if (b.x - ox > -20 && b.x - ox < W + 20) t1Bird(b.x - ox, b.y - (b.on && (q.t + b.k * 13) % 70 < 6 ? 2 : 0), b.f, !b.on, b.k); }
 };
 const t1OnBridge = (q) => { const b = q.o.bridge; return !!b && P.x + P.w > (q.c + b[0]) * T - 6 && P.x < (q.c + b[0] + b[1]) * T + 6 && P.y < (q.r + 2) * T; };
+/* ---- 5 the lanterns ---- */
+/* o: road [col, row, col, row, bulge] (what it unrolls: from where he stands at one end to the other, up by `bulge` rows in between),
+   fade (it rolls up again behind him), g (lanterns that belong together), all (this one's road waits until the whole group is lit),
+   fog [col, col] (a white-out between these, on the first of the group: it blows away when they are all lit). */
+let t1Fog = null, t1FogG = null, t1Hole = null, t1Puff = null;
+function t1RoadY(q, x) { const r = q.o.road, k = clamp((x - q.x0) / (q.x1 - q.x0), 0, 1), s = Math.sin(k * Math.PI); return (q.r + r[1] + 1 + (r[3] - r[1]) * k - s * r[4]) * T + Math.sin(x / 24 + frame / 20) * 1.4 * s; }
+const t1Unlit = (g) => { let n = 0; for (const p of L.s2.toy1) if (p.k === 'lamp' && p.o.g === g && !p.lit) n++; return n; };
+T1.lamp = {
+  set(q) { const r = q.o.road; q.x = q.c * T + 8; q.y = (q.r + 1) * T; q.lit = 0; q.a = 0; q.len = 0; q.tail = 0; q.fog = 0; q.near = 0; if (r) { q.x0 = (q.c + r[0]) * T; q.x1 = (q.c + r[2] + 1) * T; } },
+  tick(q) {
+    const o = q.o, cx = P.x + P.w / 2, feet = P.y + P.h; q.a += ((q.lit ? 1 : 0) - q.a) * 0.12;
+    const near = !P.dead && Math.abs(cx - q.x) < 15 && feet > q.y - 78 && feet < q.y + 10;
+    if (near) q.near = 9; else if (q.near > 0) q.near--;
+    if (near && !q.lit) {
+      q.lit = frame || 1; q.len = 0; q.tail = 0; [523, 659, 784, 1047].forEach((f, k) => AudioSys.tone(f, 0.14, { vol: 0.08, at: k * 0.06 })); sparks(q.x, q.y - 30, 18, ['#ffe07a', '#7dffb0', '#fff', '#b58cff']);
+      const n = o.g ? t1Unlit(o.g) : -1, N = o.g ? L.s2.toy1.filter((p) => p.o.g === o.g).length : 0;
+      if (n === 0) { for (const p of L.s2.toy1) if (p.o.g === o.g) p.calm = 1; hitStop = Math.max(hitStop, 5); SFX.win(); AudioSys.noise(0.9, { filter: 'bandpass', freq: 600, vol: 0.12 }); t1Pop(q.x, q.y - 62, 'GOODBYE, STORM!', '#7dffb0', 100); addCandle(5); updHud(); }
+      else t1Pop(q.x, q.y - 60, n > 0 ? (N - n) + ' OF ' + N + '!' : q.woke ? 'HELLO AGAIN!' : 'OH! GOOD EVENING!', '#ffe07a', 60); q.woke = 1;
+    }
+    if (o.road) {
+      if (o.all && t1Unlit(o.g)) { if (near && frame % 90 === 0 && q.lit) t1Pop(q.x, q.y - 60, 'ONE IS STILL ASLEEP!', '#ffffff', 60); }
+      else if (q.lit && q.len < q.x1 - q.x0) { q.len = Math.min(q.x1 - q.x0, q.len + 7); if (frame % 5 === 0) AudioSys.tone(300 + q.len * 2, 0.05, { type: 'triangle', vol: 0.04 }); }
+      else if (q.lit && o.fade && !(near && !q.tail)) { const wait = Math.round(o.fade * (tough().soft ? 1.6 : tough().more ? 0.8 : 1)); if (frame - q.lit > wait) { q.tail += tough().soft ? 1.3 : 1.9; if (q.tail > q.len && !near) { q.lit = 0; q.len = 0; q.tail = 0; } } }
+      /* he walks on it, up and down with it */
+      const y = t1RoadY(q, cx), was = q.ride; q.ride = 0;
+      if (!P.dead && q.len > 6 && P.vy >= 0 && cx > q.x0 + q.tail - 3 && cx < q.x0 + q.len + 3 && (was ? feet > y - 10 && feet < y + 12 : P.prevBottom <= y + 7 && feet >= y - 1)) {
+        if (P.vy > 2.2) { P.squash = 6; sparks(cx, y, 6, ['#7dffb0', '#fff']); } P.y = y - P.h; P.vy = 0; P.onGround = true; P.coyote = FEEL.COYOTE; P.springy = false; q.ride = 1;
+        const st = Math.floor(cx / 24); if (st !== q.st) { q.st = st; const k = ((st % 5) + 5) % 5 + 5 * (st % 10 > 4 ? 1 : 0); AudioSys.tone([523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760][k], 0.16, { type: 'triangle', vol: 0.06 }); L.t1.bits.push({ x: cx, y: y - 2, vx: rand(-0.5, 0.5), vy: -2.6, a: 0, va: 0.1, t: 26, s: 1.5, c: '#d8ffe8' }); }
+      }
+    }
+    if (o.fog) { const a = (q.c + o.fog[0]) * T, b = (q.c + o.fog[1]) * T, w = q.calm ? 0 : clamp(Math.min(cx - a, b - cx) / (4 * T), 0, 1); q.fog += clamp(w - q.fog, q.calm ? -0.012 : -0.05, 0.05); }
+  },
+  draw(q, ox) {
+    const x = Math.round(q.x - ox), y = q.y; if (q.o.road && q.len > 0) T1.lamp.road(q, ox);
+    if (x < -40 || x > W + 40) return; const F = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); }, lit = q.lit, sw = Math.round(Math.sin(frame / 26 + q.c) * 1);
+    if (q.a > 0.05) { glowDisc(x + 1, y - 30, 34, 'rgba(255,206,90,.8)', q.a * (0.5 + 0.08 * Math.sin(frame / 9))); }
+    F('#1b1220', -12, -50, 4, 50); F('#7a4a30', -11, -49, 2, 49); F('#1b1220', -15, -3, 10, 3); F('#1b1220', -12, -52, 16, 4); F('#7a4a30', -11, -51, 14, 2); F('#ffffff', -13, -54, 18, 3); F('#1b1220', 0 + sw, -48, 2, 6);
+    F('#1b1220', -8 + sw, -43, 18, 24); F('#c2414f', -7 + sw, -42, 16, 4); F('#e8697a', -7 + sw, -42, 16, 1); F('#c2414f', -7 + sw, -22, 16, 2); F(lit ? '#ffd85a' : '#4d5c86', -6 + sw, -38, 14, 16); F(lit ? '#fff3b8' : '#64749f', -4 + sw, -36, 10, 11);
+    if (lit) { F('#5a3410', -2 + sw, -34, 2, 3); F('#5a3410', 4 + sw, -34, 2, 3); F('#5a3410', -1 + sw, -29, 6, 1); F('#e8364b', 0 + sw, -28, 4, 2); }
+    else { F('#222b4c', -3 + sw, -32, 4, 1); F('#222b4c', 3 + sw, -32, 4, 1); F('#222b4c', 0 + sw, -28, 2, 2); const z = (frame / 40 + q.c) % 2; if (z < 1.4) { ctx.globalAlpha = 1 - z / 1.5; ctx.fillStyle = '#ffffff'; const u = x + 12 + Math.round(z * 5), v = y - 46 - Math.round(z * 9); ctx.fillRect(u, v, 5, 1); ctx.fillRect(u + 2, v + 2, 2, 1); ctx.fillRect(u, v + 4, 5, 1); ctx.fillRect(u + 3, v + 1, 1, 1); ctx.fillRect(u + 1, v + 3, 1, 1); ctx.globalAlpha = 1; } }
+  },
+  road(q, ox) {
+    const a = q.x0 + q.tail, b = q.x0 + q.len, i0 = Math.max(a, ox - 4), i1 = Math.min(b, ox + W + 4), full = q.len >= q.x1 - q.x0; if (i1 <= i0) return;
+    for (let x = Math.floor(i0 / 4) * 4; x < i1; x += 4) {
+      const y = Math.round(t1RoadY(q, x + 2)), u = x - ox, s = Math.sin(x / 17 + frame / 13), h = 15 + Math.round(s * 5 + Math.sin(x / 7 - frame / 21) * 3);
+      ctx.globalAlpha = 0.34 + s * 0.08; ctx.fillStyle = '#35d49a'; ctx.fillRect(u, y + 3, 4, h * 0.5); ctx.fillStyle = '#3b9ad8'; ctx.fillRect(u, y + 3 + h * 0.5, 4, h * 0.4); ctx.globalAlpha = 0.24; ctx.fillStyle = '#9a6cf0'; ctx.fillRect(u, y + 3 + h * 0.9, 4, h * 0.6);
+      ctx.globalAlpha = 1; ctx.fillStyle = '#2fae7c'; ctx.fillRect(u, y + 2, 4, 2); ctx.fillStyle = '#7dffb0'; ctx.fillRect(u, y, 4, 2); if (((x >> 2) + (frame >> 3)) % 7 === 0) { ctx.fillStyle = '#ffffff'; ctx.fillRect(u, y, 4, 1); }
+    }
+    ctx.globalAlpha = 1;
+    if (!full && b < ox + W) { const y = t1RoadY(q, b); glowDisc(b - ox, y, 14, 'rgba(180,255,210,.9)', 0.8); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(b - ox) - 2, Math.round(y) - 3, 5, 5); }
+    if (q.tail > 0) { const y = t1RoadY(q, a); if (a > ox) { ctx.fillStyle = '#2fae7c'; ctx.beginPath(); ctx.arc(a - ox, y - 2, 6, 0, 6.284); ctx.fill(); ctx.fillStyle = '#7dffb0'; ctx.beginPath(); ctx.arc(a - ox, y - 2, 4, 0, 6.284); ctx.fill(); ctx.fillStyle = '#2fae7c'; ctx.beginPath(); ctx.arc(a - ox, y - 2, 2, 0, 6.284); ctx.fill(); } }
+  },
+  front(q, ox) {
+    if (!q.o.fog || q.fog < 0.02) return;
+    if (!t1Fog) {
+      const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+      t1Fog = mk(W, H); t1FogG = t1Fog.getContext('2d'); t1Hole = mk(128, 128); let g = t1Hole.getContext('2d'), z = g.createRadialGradient(64, 64, 20, 64, 64, 64); z.addColorStop(0, 'rgba(0,0,0,1)'); z.addColorStop(0.6, 'rgba(0,0,0,.92)'); z.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = z; g.fillRect(0, 0, 128, 128);
+      t1Puff = mk(256, 256); g = t1Puff.getContext('2d'); g.fillStyle = '#cfdcf0'; g.fillRect(0, 0, 256, 256); for (let k = 0; k < 60; k++) { const u = (k * 73) % 256, v = (k * 131) % 256, r = 16 + (k * 7) % 22; g.fillStyle = k % 3 ? 'rgba(240,246,255,.35)' : 'rgba(160,184,222,.28)'; for (const du of [-256, 0, 256]) for (const dv of [-256, 0, 256]) { g.beginPath(); g.ellipse(u + du, v + dv, r * 1.6, r * 0.7, 0, 0, 6.284); g.fill(); } }
+    }
+    const g = t1FogG, top = Math.round(camY), cx = P.x + P.w / 2 - ox, cy = P.y + P.h / 2 - top, sx = ((Math.round(ox * 0.6 + frame * 0.7) % 256) + 256) % 256, sy = ((Math.round(top * 0.6) % 256) + 256) % 256;
+    g.globalCompositeOperation = 'source-over'; for (let u = -sx; u < W; u += 256) for (let v = -sy; v < H; v += 256) g.drawImage(t1Puff, u, v);
+    g.globalCompositeOperation = 'destination-out'; const hole = (x, y, r) => { if (x > -r && x < W + r) g.drawImage(t1Hole, x - r, y - r, r * 2, r * 2); };
+    hole(cx, cy, 58 + Math.sin(frame / 15) * 2); for (const p of L.s2.toy1) if (p.k === 'lamp' && p.o.g === q.o.g && p.a > 0.05) { hole(p.x - ox, p.y - 30 - top, 104 * p.a); if (p.o.road) for (let x = p.x0 + 20; x < p.x0 + p.len; x += 34) hole(x - ox, t1RoadY(p, x) - 8 - top, 42); }
+    ctx.globalAlpha = Math.min(1, q.fog) * 0.97; ctx.drawImage(t1Fog, 0, top); ctx.globalAlpha = 1;
+    /* through the white: the lanterns that still sleep, and somebody's eyes */
+    if (q.fog > 0.5) { for (const p of L.s2.toy1) if (p.k === 'lamp' && p.o.g === q.o.g && !p.lit) { const x = p.x - ox; if (x > 0 && x < W) { ctx.globalAlpha = 0.3 + 0.15 * Math.sin(frame / 14); ctx.fillStyle = '#6a7cae'; ctx.fillRect(x - 7, p.y - 43, 16, 24); ctx.fillStyle = '#ffd85a'; ctx.fillRect(x - 3, p.y - 36, 8, 11); ctx.globalAlpha = 1; } }
+      for (const f of foes) if (f.alive && Math.abs(f.x - P.x) < W && Math.abs(f.x - P.x) > 40) { const x = Math.round(f.x + f.w / 2 - ox), y = Math.round(f.y + 5); ctx.globalAlpha = 0.6; ctx.fillStyle = '#26305c'; if (frame % 120 > 6) { ctx.fillRect(x - 4, y, 3, 3); ctx.fillRect(x + 2, y, 3, 3); } ctx.globalAlpha = 1; } }
+    if (q.calm) { ctx.strokeStyle = 'rgba(255,255,255,' + (0.5 * q.fog).toFixed(2) + ')'; ctx.lineWidth = 1; for (let k = 0; k < 9; k++) { const u = ((k * 97 + frame * 9) % (W + 120)) - 60, v = top + 20 + (k * 53) % (H - 40); ctx.beginPath(); ctx.moveTo(u, v); ctx.lineTo(u + 46, v - 3); ctx.stroke(); } }
+  }
+};
 /* ===== the end of TOYS OF CHRISTMAS WORLD 1 ===== */
 /* ============================================================
    SEASON 2 ADVENTURE PIECES (2026-11-10, the ?lab=adventure test level; docs/SEASON-2-PLAN.md "The adventure test level").
@@ -16616,11 +16686,12 @@ function drawS2Listen() {
   if (!P || P.dead || !(s2TalkLocked() || Story.holding())) return;
   if (julNow() && julNow().end && julNow().end.t > 0) return;   /* (July's last beat: it would hide the sign everybody is looking at) */
   window.__k11Listen = frame;   /* (dev: the frame it was last drawn, for the checks) */
-  const cx = Math.round(P.x + P.w / 2 - camX), top = Math.round(P.y) - 24 + Math.round(Math.sin(frame / 10)), dots = '...'.slice(0, 1 + Math.floor(frame / 20) % 3);
+  let near = false; if (L.xcast) for (const c of L.xcast) if (c.o.bark && c.cd > 330 && Math.abs(c.x - P.x) < 110) near = true;   /* (Christmas: somebody beside him is calling out: under his feet then, not over their words) */
+  const cx = Math.round(P.x + P.w / 2 - camX), top = Math.round(P.y) + (near ? P.h + 10 : -24) + Math.round(Math.sin(frame / 10)), dots = '...'.slice(0, 1 + Math.floor(frame / 20) % 3);
   ctx.font = "700 8px 'Pixelify Sans', monospace";
   const tw = Math.round(ctx.measureText('LISTEN...').width) + 8;   /* (capitals: the thin l and i of "listen" blurred into one blob at this size) */
-  ctx.fillStyle = '#1b1220'; ctx.fillRect(cx - (tw >> 1) - 1, top - 1, tw + 2, 13); ctx.fillRect(cx - 3, top + 11, 6, 4);
-  ctx.fillStyle = '#f4f1e8'; ctx.fillRect(cx - (tw >> 1), top, tw, 11); ctx.fillRect(cx - 2, top + 11, 4, 3);
+  ctx.fillStyle = '#1b1220'; ctx.fillRect(cx - (tw >> 1) - 1, top - 1, tw + 2, 13); ctx.fillRect(cx - 3, top + (near ? -4 : 11), 6, 4);
+  ctx.fillStyle = '#f4f1e8'; ctx.fillRect(cx - (tw >> 1), top, tw, 11); ctx.fillRect(cx - 2, top + (near ? -3 : 11), 4, 3);
   ctx.fillStyle = '#1b1220'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   ctx.fillText('LISTEN' + dots, cx - (tw >> 1) + 4, top + 2);
   ctx.textBaseline = 'alphabetic';

@@ -339,28 +339,27 @@ shaft(a, 'cocoa', None, floors=3, say=['SHAD', 'The hot cocoa is rising, bud! CL
       done=['KINAN', 'Snow on the roof hatch. Twigs. And carrot crumbs! The thief went NORTH!'], spd=CLIMB[L.xn])
 L.write(OUT + 'l04.js', HD)
 
-# ---- 5 THE NORTH POLE EXPRESS: the blizzard, then the Grumpy Snowman ----
+# ---- 5 THE NORTH POLE EXPRESS: the blizzard, then the Grumpy Snowman. The toy: sleeping lanterns; a lit one unrolls a road of northern lights ----
 L = lv(SNOWMEN, 5, 'THE NORTH POLE EXPRESS', 402, 'jingle', 0.42, 'snow')
 a = L.act('THE NORTHERN LIGHTS')
 a.say(2, 'ANNIE', 'The northern lights! They are dancing for you, detective. Shabash!')
 a.say(12, 'KINAN', 'Is that... a SLEIGH up there?!')
-a.run(16); cast(a, 12, 'annie', bark='SO PRETTY!'); a.gap(3); a.run(10, fly=True); a.tower('ladder', visible='heart'); a.gap(3); a.run(10, hidden=True); a.tunnel(8)
+a.run(14, foes=0); cast(a, 11, 'annie', bark='SO PRETTY!'); T1.lights(a); a.run(12, foes=2, hidden=True); T1.lightsway(a)
 a.say(a.c, 'DAD', 'What do you call an old snowman, bud? W... hee... WAT... HAHAHA...', fx='wheeze')
 a.say(a.c, 'GRANDPA', '(on the phone) Water. Two out of ten, son. That one was old when I was a snowman.')
-a.run(14); cast(a, a.c - 6, 'dad'); a.highblock(); a.gap(3); a.run(12); cast(a, a.c - 5, 'dog2', bark='WOOF!', gift='heart')
+a.run(14, fly=True); cast(a, a.c - 6, 'dad'); a.gap(3); a.run(12); cast(a, a.c - 5, 'dog2', bark='WOOF!', gift='heart')
 a.say(a.c, 'KINAN', 'That snowman just MOVED. Shad... that snowman just MOVED!')
 a.say(a.c + 1, 'SHAD', 'Bonk him, bud! He rolls apart into two little ones. Then get them both!')
 a.run(10, foes=0); a.foe(a.c - 2, 'snowman'); a.run(14, foes=2)
 a = L.act('THE BLIZZARD')
 a.say(4, 'DAD', 'Bud? That big white cloud behind you... I do not think it is a cloud.')
-a.run(14); a.gap(3); a.run(10); a.stairs(); a.run(8); a.gap(3); a.run(10); a.highblock(); a.run(8); a.gap(3); a.run(10)
-a.tunnel(7, golden=True); a.run(8); a.gap(3); a.run(16)
+a.run(14); a.gap(3); a.run(8); T1.lights(a, 10, 2, at=6); a.highblock(); T1.lights(a, 9, 3, at=5); T1.lights(a, 9, 1.5); a.run(16)
 for f in a.foes: f[2] = 'gingerbread' if f[2] == 'snowman' else f[2]   # (no snowmen in the way while the blizzard is behind him)
 a.boss = {'kind': 'chase', 'look': 'snow', 'startCol': 8, 'col1': a.c - 12, 'spd': 2.1,
           'say': ['SHAD', 'BLIZZARD! Run, bud, RUN! Do not look back!'], 'done': ['MOM', 'It stopped! Bud, you were SO fast. Now zip up that coat.']}
 a = L.act('THE GRUMPY SNOWMAN')
 a.say(2, 'CHENOA', 'The trail stops here, little bro. Big. Round. No feet. ...Oh. OH.')
-a.run(16, foes=0); cast(a, 11, 'chenoa', bark='BIG. ROUND. NO FEET.'); arena(a, 'snowman')
+a.run(14, foes=0); cast(a, 10, 'chenoa', bark='BIG. ROUND. NO FEET.'); T1.whiteout(a); arena(a, 'snowman')
 x = a.c; a.run(44, foes=0)
 cast(a, x + 6, 'snowman', bark='I AM SORRY ABOUT THAT.'); cast(a, x + 10, 'presents'); cast(a, x + 14, 'presents'); cast(a, x + 18, 'mom', bark='MERRY CHRISTMAS, DEAR.'); cast(a, x + 21, 'annie'); cast(a, x + 24, 'shad')
 a.say(x + 3, 'MOM', 'Nobody goes without a present. Not near THIS family. Here you go, dear. I made it myself.')
