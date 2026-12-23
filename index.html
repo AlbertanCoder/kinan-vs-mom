@@ -26805,7 +26805,7 @@ Object.assign(ARENA_LINES, {
   t_x_whu_d3: ['DAD', 'Look at your mother, bud! She really ROSE to the occasion!', 3.4, true],
   t_x_whu_m5: ['MOM', 'Hush, dear. Sweetie! I catch the snowball, YOU kick the big loaf. Together!', 4.8, true],
   t_x_whu_now: ['MOM', 'SWEETIE, NOW!', 1.2, true],
-  t_x_whu_w1: ['THE LITTLE WHUMPF', '...Hi. Sorry! Sorry. I saw the lights, and it looked so WARM in there. I knocked. I think I knocked too hard.', 7, true],
+  t_x_whu_w1: ['THE LITTLE WHUMPF', 'Hi. Sorry! It looked so WARM in there. I think I knocked too hard.', 5, true],
   t_x_whu_k2: ['KINAN', 'You were KNOCKING?! You brought the whole HILL!', 3, true],
   t_x_whu_w2: ['THE LITTLE WHUMPF', 'Nobody ever invites the snow.', 2.4, true],
   t_x_whu_m6: ['MOM', 'Oh, honey. Well, now somebody does. But NOBODY comes to my party without a toque.', 5, true],
@@ -27173,7 +27173,7 @@ XF.bread = {
     }
     pop(m.x + 24, m.y - 52, b.phase === 1 ? ['CRUNCH!', 'CRACK!', 'CRUMBLE!', 'CHOP!'][(X.hits - 1) % 4] : b.phase === 2 ? twice ? 'TWO AT ONCE!' : ['CHOMP!', 'GULP!', 'MMMF!', 'CHEW, CHEW'][(X.hits - 1) % 4] : 'BREAD DELIVERY!', 44, '#f6c445');
     if (b.phase === 1 && X.hits === 1 && !A.said.dad) { A.said.dad = 1; const how = A.K.lines.intro[A.K.lines.intro.length - 1]; A.lineQ = A.lineQ.filter((q) => q !== how); arenaSay(A, A.K.lines.first.dad); arenaSay(A, A.K.lines.first.mom); }
-    if (X.hits >= X.need) { X.loaves = []; X.big = null; arenaHit(b, A, { x: this.wx(A) + 150, xf: true, word: ['THAT IS A BIG CHUNK!', 'IT ATE THE WHOLE BATCH!', 'THE LAST CRUMB!'][b.phase - 1] }); return; }
+    if (X.hits >= X.need) { A.lineQ = A.lineQ.filter((q) => q === 't_x_whu_m1' || q === 't_x_whu_d1'); X.loaves = [];   /* (a quick player: what was still to be said about this round is not said in the next one) */ X.big = null; arenaHit(b, A, { x: this.wx(A) + 150, xf: true, word: ['THAT IS A BIG CHUNK!', 'IT ATE THE WHOLE BATCH!', 'THE LAST CRUMB!'][b.phase - 1] }); return; }
     if (b.phase > 1) { b.state = 'recover'; b.t = 44; X.mom.st = 'cheer'; X.mom.t = 0; if (b.phase === 2) X.mom.st = 'idle'; }
   },
   /* the ending, while the friend lines are said: the wall slides down, and there it sits */
