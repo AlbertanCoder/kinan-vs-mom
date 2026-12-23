@@ -877,7 +877,7 @@ a.say(a.c - 3, 'CHENOA', 'I will hold your mitts. You go first. That is what lit
 a.gap(4); a.run(12, foes=3); a.highblock(); a.stairs(); a.run(8)
 a = L.act('TICKETS, PLEASE')
 a.say(3, 'MOM', 'One ride. ONE. And you sit properly, mister. I have seen how you sit on a couch.')
-a.run(14, foes=2); cast(a, 11, 'mom', bark='SIT PROPERLY!'); a.gap(4); a.run(10, foes=2); sky(a); a.boards(); a.run(12, hidden=True)
+a.run(14, foes=2); cast(a, 11, 'mom', bark='SIT PROPERLY!'); a.gap(4); a.run(10, foes=2); shapes.lift(a); a.boards(); a.run(12, hidden=True)
 a.say(a.c, 'GRANDPA', '(on the phone) I got stuck at the top of one of those once. Best nap of my life.')
 a.gap(4); a.run(12, fly=True); a.shelves(visible='heart'); a.gap(3); a.run(12, foes=3); cast(a, a.c - 5, 'dad', bark='WHEEL-Y SORE!', gift='heart')
 a.say(a.c - 3, 'DAD', "I'd go up with you, bud, but I have a WHEEL-y bad back.")
@@ -894,6 +894,7 @@ c = climb(a, 'wheel', None, [[8, [[-5, 6]]], [-5, [[-3, 4]]], [-17, [[-12, 13]]]
      ['A NAUGHTY ELF', 'The lights! The lights are ON! Everybody, get ON!', 3.4],
      ['DAD', '(on the phone) See, bud? What goes around comes a-ROUND!', 3.4],
      ['MOM', '(on the phone) fine. One turn. ...Okay, TWO.', 3]])
+for q in (c + 6, c + 7, c - 6, c - 7): a.tile('shelf', q, 2); a.tile('shelf', q, -3); a.tile('shelf', q, -28)   # (service steps on the wheel's legs: cabin to cabin was a very picky jump)
 a.cand([[c - 3, 7], [c - 1, 7], [c + 2, 7], [c + 4, 7], [c - 4, 3], [c + 5, 3], [c - 10, -2], [c + 11, -2], [c - 4, -6], [c + 5, -6]])
 a.cand([[c + 11, -6], [c + 11, -8], [c + 10, -11], [c + 7, -14], [c - 9, -18], [c - 5, -18], [c + 6, -18], [c + 10, -18]])
 a.cand([[c - 5, -22], [c - 9, -25], [c - 10, -28], [c - 4, -31], [c + 5, -31], [c - 10, -32], [c - 9, -36], [c - 6, -39]])

@@ -43,7 +43,7 @@ async function toGoal(page: Page, last: boolean) {
 }
 
 const GIFTS = [['gift', 'toque', 'Love, your big bro Shad'], ['gift2', 'antlers', ''], ['gift3', 'wizard', ''], ['gift4', 'topper', '']] as const;
-const CLIMBS: Record<number, [number, string]> = { 1: [2, 'THE TALLEST TREE'], 2: [2, 'THE SNORING HILL'] };
+const CLIMBS: Record<number, [number, string]> = { 1: [2, 'THE TALLEST TREE'], 2: [2, 'THE SNORING HILL'], 3: [2, 'THE FROZEN WHEEL'] };
 for (const w of [1, 2, 3, 4]) test(`World ${w}: walk the map stop by stop, beat all six, open the present`, async ({ page }) => {
   test.setTimeout(300_000);
   const errors = watch(page), [gift, hat, card] = GIFTS[w - 1], first = (w - 1) * 6 + 1;
@@ -221,6 +221,38 @@ test('THE SNORING HILL: a lost climb goes on from the highest floor, his sneeze 
   }
   await expect.poll(async () => (await climb(page)).state).toBe('friend');
   await expect.poll(async () => (await climb(page)).wide, { timeout: 45_000 }).toBeGreaterThan(470);   /* he wakes, and tips his hat */
+  await page.keyboard.down('ArrowRight');
+  await expect(page.locator('#owHost .km-canvas')).toBeVisible({ timeout: 60_000 });
+  await page.keyboard.up('ArrowRight');
+  expect(errors).toEqual([]);
+});
+
+type WheelClimb = { w: { v: number; ice: number; fixed?: boolean }[]; f: { st: string; t: number; x: number; y: number; vx: number; vy: number; pan: number[] }; pads: Record<string, { x: number; y: number; w: number }> };
+test('THE FROZEN WHEEL: three kicks thaw each motor, a cabin carries him up, and Yolanda the Yak gets her four turns', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = watch(page);
+  await startClimb(page, 'xmas-27');
+  await page.evaluate(() => (window as unknown as CW).__k11.godMode());
+  const wheel = () => page.evaluate(() => { const C = (window as unknown as CW).__k11.petWorld().L.s2.bosses[0].C as unknown as WheelClimb; return C.w.map((q) => ({ v: q.v, ice: q.ice })); });
+  for (const [floor, n] of [[1, 0], [3, 1]]) {
+    await standOn(page, floor, 0);
+    await page.evaluate((k) => { const q = ((window as unknown as CW).__k11.petWorld().L.s2.bosses[0].C as unknown as WheelClimb).w[k]; q.v = 0; q.ice = 3; }, n);
+    await expect.poll(() => page.evaluate(() => ((window as unknown as CW).__k11.petWorld().L.s2.bosses[0].C as unknown as { at: number }).at), { timeout: 5000 }).toBe(floor);
+    for (let k = 2; k >= 0; k--) { await page.waitForTimeout(450); await page.keyboard.press('x', { delay: 60 }); await expect.poll(async () => (await wheel())[n].ice, { timeout: 5000 }).toBeLessThanOrEqual(k); }
+    expect((await wheel())[n].v).not.toBe(0);   /* it turns */
+  }
+  /* a cabin on its way up carries him, with nobody touching a key */
+  const y0 = await page.evaluate(() => { const { P, L } = (window as unknown as CW).__k11.petWorld(), C = L.s2.bosses[0].C as unknown as WheelClimb & { cx: number }; const m = Object.entries(C.pads).filter(([k]) => k.startsWith('g0')).map(([, q]) => q).sort((a, b) => b.y - a.y).find((q) => (C.w[0].v < 0 ? q.x + q.w / 2 > C.cx + 40 : q.x + q.w / 2 < C.cx - 40))!; P.x = m.x + m.w / 2 - 6; P.y = m.y - (P.h as number) - 2; P.vy = 0; return P.y as number; });
+  await expect.poll(() => page.evaluate(() => (window as unknown as CW).__k11.petWorld().P.y as number), { timeout: 15_000 }).toBeLessThan(y0 - 60);
+  await standOn(page, 4, -100);
+  await expect.poll(async () => (await climb(page)).state, { timeout: 15_000 }).toBe('fight');
+  for (let h = 1; h <= 4; h++) {   /* she lands on ice she has cracked already, and the wheel gives her a turn */
+    await expect.poll(async () => page.evaluate(() => ((window as unknown as CW).__k11.petWorld().L.s2.bosses[0].C as unknown as WheelClimb).f.st), { timeout: 15_000 }).toBe('tell');
+    await page.evaluate(() => { const B = (window as unknown as CW).__k11.petWorld().L.s2.bosses[0], f = (B.C as unknown as WheelClimb).f; f.pan[3] = 1; f.st = 'air'; f.t = 1; f.vx = 0; f.vy = 0; f.x = (B as unknown as { x0: number }).x0 + 3 * 72 + 36; });
+    await expect.poll(async () => (await climb(page)).hits, { timeout: 12_000 }).toBe(h);
+  }
+  await expect.poll(async () => (await climb(page)).state).toBe('friend');
+  await expect.poll(async () => (await climb(page)).wide, { timeout: 45_000 }).toBeGreaterThan(470);   /* every light comes on */
   await page.keyboard.down('ArrowRight');
   await expect(page.locator('#owHost .km-canvas')).toBeVisible({ timeout: 60_000 });
   await page.keyboard.up('ArrowRight');

@@ -245,7 +245,8 @@ function pageInstall() {
       const pads = L.tw.movers.filter((q) => q.kind === 'pad' && !q.off && q.look !== 'arrow').map((q) => ({ y: q.y + q.dy * 14, x0: q.x + q.dx * 22, x1: q.x + q.w + q.dx * 22, pad: q }));
       const gap = (q) => Math.max(q.x0 + 8 - cx, cx - q.x1 + 8, 0);
       if (P.onGround) {
-        const can = m.cpl.filter((q) => q.k === 1).concat(pads).filter((q) => q.pad !== P.rideM && q.y < feet - 8 && feet - q.y <= reach);
+        const wt = B.look === 'wheel' ? B.C.w && !B.C.w[0].v ? B.C.tiers[1].y : B.C.w && !B.C.w[1].fixed && B.C.at >= 2 ? B.C.tiers[3].y : null : null;   /* the frozen wheel: never past a motor that still has to be cracked */
+        const can = m.cpl.filter((q) => q.k === 1).concat(pads).filter((q) => (wt == null || q.y >= wt - 4) && q.pad !== P.rideM && q.y < feet - 8 && feet - q.y <= reach);
         let best = null; for (const q of can) if (!best || (gap(q) < 84) > (gap(best) < 84) || ((gap(q) < 84) === (gap(best) < 84) && (q.y < best.y - 4 || (Math.abs(q.y - best.y) <= 4 && gap(q) < gap(best))))) best = q;
         if (B.look === 'giant' && B.C.at === 4 && !P.rideM) { best = null; tx = B.C.cx + 60; still = Math.abs(tx - cx) < 8; }   /* on his nose: wait for the sneeze */
         if (B.look === 'wheel' && B.C.w && (B.C.at === 1 || B.C.at === 3) && !P.rideM && !B.C.w[B.C.at === 3 ? 1 : 0].v) { best = null; tx = B.C.cx; if (Math.abs(cx - tx) < 16 && m.f - (m.lastPress || 0) > 30) { wantJump = true; holdN = 12; } still = !wantJump && Math.abs(cx - tx) < 10; }   /* a frozen motor: land on it */
