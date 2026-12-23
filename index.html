@@ -19151,7 +19151,7 @@ function drawArenaDrawn(A, b, bsx, sqX, sqY) {
   if (A.K.draw === 'grandmas') { w10DrawGrans(A); return; }   /* World 10: the two Grandmas, their picnic, Grandpa in his lawn chair */
   if (A.K.draw === 'momfinal') { w10DrawMom(A, b, bsx, sqX, sqY); return; }   /* World 10: Mom, her chores, the party */
   if (A.K.task) { drawArenaW11Boss(A, b, bsx, sqX, sqY); return; }   /* World 11: the guardians and Glitchy */
-  if (A.K.xface) { ctx.save(); const bt = Math.round(b.y + b.h), mx = bsx + b.w / 2; ctx.translate(mx, bt); ctx.scale(sqX, sqY); ctx.translate(-mx, -bt); xFace(A.K.xface, mx, bt, b.face, b.state); ctx.restore(); return; }   /* the Christmas villains */
+  if (A.K.xface) { ctx.save(); const bt = Math.round(b.y + b.h), mx = bsx + b.w / 2; ctx.translate(mx, bt); ctx.scale(sqX, sqY); ctx.translate(-mx, -bt); if (!(A.K.xf && XF[A.K.xf].boss && XF[A.K.xf].boss(A, mx, bt, b.face, b.state))) xFace(A.K.xface, mx, bt, b.face, b.state); ctx.restore(); return; }   /* the Christmas villains */
   const K = A.K, bottom = Math.round(b.y + b.h), bcx = bsx + b.w / 2;
   const pose = { w: b.w, h: b.h, face: b.face, vx: b.vx, onGround: true, kind: K.draw === 'bull' ? 'bronco' : K.draw,
     state: b.state === 'charge' ? 'charge' : 'pose' };
@@ -26972,7 +26972,13 @@ Object.assign(ARENA_LINES, {
   t_x_elf_k1: ['KINAN', 'You are three elves in a trench coat.', 2.8, true],
   t_x_elf_02: ['MR. TALLMAN', 'NO! ...Shh, stop giggling, middle! ...I am MR. TALLMAN, and I pay TAXES!', 5, true],
   t_x_elf_t: ['MR. TALLMAN', 'Have an ornament, fellow adult!', 2.6, true],
-  t_x_elf_p2: ['MR. TALLMAN', 'Left foot! No, your OTHER left foot! Call for backup!', 3.8, true],
+  t_x_elf_s: ['MR. TALLMAN', 'Who is standing on my SCARF?! Whoa. WHOA! Everybody HIDE!', 4.2, true],
+  t_x_elf_k3: ['KINAN', 'They hid in the presents! When one peeks out, I will land on the lid!', 4, true],
+  t_x_elf_c: ['A NAUGHTY ELF', 'HEY! Who turned off the lights?!', 2.4, true],
+  t_x_elf_j: ['KINAN', 'That is not an elf! That is a Santa on a SPRING!', 3, true],
+  t_x_elf_p2: ['MR. TALLMAN', 'New plan! We MOVE the boxes! And one of them is a SURPRISE. Shh, do not tell him!', 5, true],
+  t_x_elf_p3: ['A NAUGHTY ELF', 'I QUIT! My hat is too big, and he looks nice. Psst, Kinan! I will point!', 4.6, true],
+  t_x_elf_dd: ['DAD', 'Three short guys in one long coat? That is what I call a TALL TALE, bud.', 4.6, true],
   t_x_elf_d1: ['MR. TALLMAN', 'Okay, okay! We are elves! I told you we needed a fourth guy!', 4.2, true],
   t_x_elf_k2: ['KINAN', 'Who told you to do all this?', 2.4, true],
   t_x_elf_d2: ['MR. TALLMAN', 'The Humbug! He lives in the burrow. He pays in MARSHMALLOWS! We are only little!', 5, true],
@@ -26981,7 +26987,12 @@ Object.assign(ARENA_LINES, {
   t_x_hum_02: ['THE HUMBUG', 'I am a beetle! We sleep ALL WINTER! Do YOU know what a jingle bell sounds like to a beetle?!', 5.6, true],
   t_x_hum_c: ['THE HUMBUG', 'GET! OFF! MY! LAWN!', 2.4, true],
   t_x_hum_t: ['THE HUMBUG', 'Coal for you! And coal for YOU!', 2.6, true],
+  t_x_hum_h: ['KINAN', 'It is the NOISE! If I turn everything off, he can finally sleep!', 3.8, true],
+  t_x_hum_w: ['KINAN', 'Oh no. His stomping turns them back ON! The one beside him goes last.', 4.2, true],
+  t_x_hum_dd: ['DAD', 'Of course he is cranky, bud. Something has been BUGGING him.', 3.8, true],
+  t_x_hum_p1: ['THE HUMBUG', 'Zzz... HUH?! Who wound up the DRUMMER? Now it WALKS!', 4, true],
   t_x_hum_p2: ['THE HUMBUG', 'I have been awake for SIXTY DAYS! Everything is loud! SNOW is loud!', 4.6, true],
+  t_x_hum_p3: ['THE HUMBUG', 'Zzz... WHAT NOW?! That FISH! It starts singing by ITSELF!', 4.2, true],
   t_x_hum_d1: ['THE HUMBUG', '...I am so tired. The wizard said if I helped him freeze the bells, it would be quiet.', 5.4, true],
   t_x_hum_m1: ['MOM', 'Oh, you poor thing. Here. Earplugs, and a warm blanket. I always carry two.', 4.8, true],
   t_x_hum_d2: ['THE HUMBUG', 'For ME? That is the nicest thing anybody ever... zzz.', 4, true],
@@ -27420,6 +27431,457 @@ const XF = {
     info: (X) => ({ block: X.block ? { x: Math.round(X.block.x), st: X.block.st, cut: X.block.cut, need: X.block.need, kind: X.block.kind } : null, done: X.done.map((d) => d.k), chips: X.chips, shield: X.shield || 0 })
   }
 };
+/* ============================================================
+   THREE ELVES, FIVE BOXES (xmas-14, K.xf = 'boxes'). MR. TALLMAN is three elves in one coat. He throws a few ornaments, trips over his
+   own scarf and falls apart: the elves dive into the gift boxes. A lid lifts: eyes, a hat, an elf who throws something. LAND ON THE
+   LID while he looks out and it shuts, the ribbon ties itself: that one is caught (and stays caught if Kinan loses a heart).
+   Landing on a shut box springs Kinan up; if somebody is in it, he looks out to see who knocked: land again. Round 2: the boxes
+   swap places, and in one of them sits a jack-in-the-box Santa. Round 3: the elves wear Santa beards too, so only the smallest
+   one, who has switched sides, can tell them apart: he points.
+   ============================================================ */
+const BX_W = 34, BX_H = 24, BX_LID = 6, BX_COL = [['#d8324a', '#ff8a96', '#8f1f34'], ['#2f9a4a', '#8fe08a', '#1c6a34'], ['#3a78d8', '#a8d4ff', '#24509a'], ['#e8a02a', '#ffe08a', '#a8681a'], ['#8a4ac8', '#dcb0ff', '#5c2f90']];
+XF.boxes = {
+  fresh(A) {
+    const lo = xfLo(A), X = { phase: 0, n: 0, acts: 0, coat: 'on', tilt: 0, found: 0, springs: 0, jacks: 0, empties: 0, gapT: 0, swap: null, point: -1, last: -1, off: 0,
+      boxes: [0, 1, 2, 3, 4].map((k) => ({ k: k, x: lo + 48 + k * 72, jack: false, tied: -1, sq: 0, rat: 0, peek: null, inn: false })) };
+    X.elves = [0, 1, 2].map((k) => ({ k: k, st: 'coat', box: -1, x: 0, y: 0, f: 1 }));
+    return X;
+  },
+  top(X, B) { return L.arena.floorY - BX_H - BX_LID - (B.peek ? Math.round(this.up(B) * 15) : 0); },   /* where a foot lands: the lid, or the hat of whoever looks out */
+  up(B) { const q = B.peek; if (!q) return 0; const a = q.t - q.eyes; return a <= 0 ? 0 : Math.min(1, a / 9, Math.max(0, (q.len - q.t) / 9)); },
+  home(A, x) { const lo = xfLo(A); let best = lo + 84; for (let k = 0; k < 4; k++) if (Math.abs(lo + 84 + k * 72 - x) < Math.abs(best - x)) best = lo + 84 + k * 72; return best; },   /* a clear spot between two boxes: the coat drops there */
+  say(A, id) { const key = 'bx' + id; if (!id || A.said[key]) return; A.said[key] = 1; const old = Object.values(A.K.lines.first); A.lineQ = A.lineQ.filter((q) => old.indexOf(q) < 0); A.lineQ.push(id); },   /* (an older remark still waiting has had its moment) */
+  fly(e, x0, y0, x1, y1, n, wait, then) { e.st = 'fly'; e.fl = { x0: x0, y0: y0, x1: x1, y1: y1, n: n, t: -wait, h: 46 + e.k * 8 }; e.then = then; e.x = x0; e.y = y0; e.f = sign(x1 - x0) || 1; },
+  tick(A, b, ph, X) {
+    const lo = xfLo(A), hi = xfHi(A) - b.w, pc = xfPc(), soft = A.helped || tough().soft, slow = soft ? 1.3 : tough().more ? 0.88 : 1;
+    xfClock(b); X.n++;
+    const bc = b.x + b.w / 2, dx = pc - bc, faceK = () => { if (Math.abs(dx) > 2) b.face = sign(dx); };
+    if (X.phase !== b.phase && b.state !== 'hurt') { X.phase = b.phase; X.found = 0; X.acts = 0; X.point = -1; X.last = -1; X.need = ph.find; }
+    for (const e of X.elves) if (e.st === 'fly') {
+      const F = e.fl, u = clamp(++F.t / F.n, 0, 1); e.x = lerp(F.x0, F.x1, u); e.y = lerp(F.y0, F.y1, u) - Math.sin(u * Math.PI) * F.h; if (u >= 1) { e.st = 'in'; const go = e.then; e.then = null; go(e); }
+    }
+    switch (b.state) {
+      case 'intro': faceK(); if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * 0.8 * slow); } break;
+      case 'pace': faceK(); b.vx = (Math.abs(dx) > 130 ? sign(dx) : Math.abs(dx) < 72 ? -sign(dx) : 0) * ph.walk; b.x = clamp(b.x + b.vx, lo, hi);
+        if (b.t <= 0) {
+          if (X.acts >= ph.pattern.length && !(b.phase === 1 && A.lineQ.length && X.n < 640)) { b.state = 'trip'; b.t = 40; b.trip = 40; b.x0 = b.x; b.vx = 0; b.to = this.home(A, bc + (sign((lo + hi) / 2 - b.x) || 1) * 40) - b.w / 2; b.face = sign(b.to - b.x) || 1; arenaLog(A, 'trip'); this.say(A, A.K.lines.first.trip); SFX.pew(); }
+          else { b.cur = ph.pattern[X.acts++ % ph.pattern.length]; b.attackN++; b.state = 'windup'; b.t = arenaWind(A, ph); arenaMarks(b, ph, A, b.t); arenaLog(A, 'windup', { atk: b.cur, wind: b.t, feint: false }); }
+        }
+        break;
+      case 'windup': b.vx = 0; faceK(); if (b.t <= 0) arenaAttack(b, ph, A); break;
+      case 'recover': if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * (X.acts >= ph.pattern.length ? 1.6 : 0.8) * slow); } break;   /* (still introducing himself: he takes his time) */
+      case 'trip': {   /* one foot on his own scarf... */
+        const u = 1 - Math.max(0, b.t) / b.trip; b.x = lerp(b.x0, b.to, u); X.tilt = Math.pow(u, 3); if (frame % 5 === 0) dust(bc, A.floorY, 2);
+        if (b.t <= 0) { b.x = b.to; X.coat = 'heap'; X.tilt = 0; SFX.thud(); shakeIt(4); dust(bc, A.floorY, 14); sparks(bc, A.floorY - 16, 12, ['#a87a48', '#f6c445', '#ffffff']); pop(bc, A.floorY - 58, 'WHOOPS!', 60, '#f6c445'); A.shots = []; A.marks = []; this.scatter(A, b, ph, X); this.say(A, A.K.lines.first.hide); b.state = 'apart'; b.t = 96; }
+        break;
+      }
+      case 'apart': if (b.t <= 0) { b.state = 'hide'; b.t = 1e9; X.gapT = Math.round(20 * slow); X.many = 0; } break;
+      case 'hide': this.peeks(A, b, ph, X, slow, soft); break;
+      case 'rattle': for (const B of X.boxes) if (B.tied >= 0) B.rat = 6; if (b.t % 12 === 0) SFX.thud(); if (b.t <= 0) { A.lineQ = []; arenaHit(b, A, { x: X.boxes[X.last] ? X.boxes[X.last].x : bc, xf: true, word: ['ALL THREE!', 'GOTCHA, GOTCHA, GOTCHA!', 'CASE CLOSED!'][b.phase - 1] }); if (A.state === 'fight') this.back2coat(A, b, X); return; } break;
+      case 'hurt': b.x += clamp((lo + hi) / 2 - b.x, -0.6, 0.6) * (X.coat === 'on' ? 1 : 0); if (b.t <= 0 && X.elves.every((e) => e.st === 'coat' || e.st === 'out')) { X.coat = 'on'; b.state = 'pace'; b.t = Math.round(ph.rest * slow); b.atk = 0; } break;
+    }
+    for (const B of X.boxes) { if (B.sq > 0) B.sq--; if (B.rat > 0) B.rat--; if (B.tie > 0) B.tie--; }
+    this.landing(A, b, X);
+    if (b.state === 'pace' || b.state === 'windup' || b.state === 'recover' || b.state === 'intro') this.bump(A, b);
+  },
+  /* a normal adult never hurts anybody: Kinan lands on the hat and hops off, or gets a polite little push */
+  bump(A, b) {
+    if (P.dead || !overlap(P, b)) return; const bc = b.x + b.w / 2, s = sign(xfPc() - bc) || 1, say = (w) => { if (b.hintT <= 0) { b.hintT = 110; pop(bc, b.y - 22, w, 60, '#9fe0ff'); SFX.click(); } };
+    if (P.vy > 0 && P.prevBottom <= b.y + 8) { P.vy = -5.6; P.y = b.y - P.h; P.cuttable = false; say(A.K.soon); return; }
+    P.x = clamp(P.x + s * 1.8, xfLo(A), xfHi(A) - P.w); say('EXCUSE ME!');
+  },
+  /* the coat falls open: every elf dives into a box of his own; one more box may hold the jack-in-the-box */
+  scatter(A, b, ph, X) {
+    const bc = b.x + b.w / 2, f = A.floorY; X.swap = null; X.point = -1;
+    for (const B of X.boxes) { B.tied = -1; B.tie = 0; B.peek = null; B.inn = false; B.jack = false; }
+    const free = X.boxes.map((B) => B.k); for (let i = free.length - 1; i > 0; i--) { const j = ri(0, i); [free[i], free[j]] = [free[j], free[i]]; }
+    const out = ph.find < 3 ? 2 : -1;
+    X.elves.forEach((e, q) => {
+      if (e.k === out) { e.st = 'out'; const x1 = xfHi(A) - 14; this.fly(e, bc, f - 6, x1, f, 60, 20, (E) => { E.st = 'out'; E.x = x1; E.y = f; E.f = -1; SFX.gift(); pop(x1 - 20, f - 40, 'I QUIT!', 80, '#7be3a3'); }); return; }
+      const B = X.boxes[free.pop()]; B.inn = true; e.box = B.k;
+      this.fly(e, bc, f - 34 + e.k * 13, B.x, f - BX_H, 44, 8 + q * 12, () => { B.sq = 12; e.st = 'in'; SFX.pop(); dust(B.x, f, 5); });
+    });
+    for (let k = 0; k < (ph.jacks || 0); k++) { const j = free.pop(); if (j != null) X.boxes[j].jack = true; }
+  },
+  inn(X) { return X.elves.filter((e) => e.st === 'in'); },
+  /* who looks out next, and when; the boxes change places while everybody is down */
+  peeks(A, b, ph, X, slow, soft) {
+    for (const B of X.boxes) {
+      const q = B.peek; if (!q) continue; q.t++;
+      const a = q.t - q.eyes;
+      if (a === 1) { SFX.pop(); if (q.who === 'jack') AudioSys.tone(392, 0.12, { type: 'triangle', vol: 0.07, slide: 784 }); }
+      if (q.who !== 'jack' && !q.thrown && a >= q.at) {   /* an ornament (or a snowball) at Kinan */
+        q.thrown = true; if (Math.abs(xfPc() - B.x) < 50) continue;   /* he is right there: too close to throw */
+        const tf = Math.round(62 / (ph.speed || 1)), aim = arenaAim(A, ph, 0), x0 = B.x, y0 = A.floorY - 44, yT = A.floorY - 9, g = 0.18; arenaShot(A, { kind: (X.n + B.k) % 2 ? 'xbauble' : 'xsnow', w: 9, h: 9, r: 5, x: x0 - 4, y: y0, vx: (aim - x0) / tf, vy: (yT - y0 - 0.5 * g * tf * tf) / tf, g: g, tx: aim, bounce: 0 }); SFX.pew(); arenaLog(A, 'elfthrow');
+      }
+      if (q.t >= q.len) { B.peek = null; B.sq = 8; X.gapT = Math.max(X.gapT, Math.round(ph.gap * slow)); if (q.who === 'jack') { this.moveJack(X, B); } if (X.point === B.k) X.point = -1; }
+    }
+    if (X.swap) {   /* two boxes trade places on little feet */
+      const W = X.swap; W.t++; const u = clamp(W.t / W.n, 0, 1), e = u * u * (3 - 2 * u); W.a.x = lerp(W.xa, W.xb, e); W.b.x = lerp(W.xb, W.xa, e); if (W.t % 7 === 0) { SFX.click(); dust(W.a.x, A.floorY, 1); dust(W.b.x, A.floorY, 1); }
+      if (u >= 1) { X.swap = null; X.gapT = Math.max(X.gapT, 14); arenaLog(A, 'swapped'); }
+      return;
+    }
+    const open = X.boxes.filter((B) => B.peek), inn = this.inn(X); if (!inn.length || open.length || --X.gapT > 0) return;
+    if (X.swaps > 0) {   /* first the shuffle */
+      X.swaps--; const can = X.boxes.filter((B) => B.tied < 0), who = pick(can.filter((B) => B.inn)), far = can.filter((B) => B !== who && Math.abs(B.x - who.x) < 230), w2 = pick(far.length ? far : can.filter((B) => B !== who));
+      if (who && w2) { X.swap = { a: who, b: w2, xa: who.x, xb: w2.x, t: 0, n: Math.round(ph.swapT * slow) }; if (!A.said.bxswap) { A.said.bxswap = 1; pop((who.x + w2.x) / 2, A.floorY - 62, 'SWAP!', 60, '#f6c445'); } return; }
+    }
+    X.swaps = ph.swaps || 0;
+    const list = inn.slice(); for (let i = list.length - 1; i > 0; i--) { const j = ri(0, i); [list[i], list[j]] = [list[j], list[i]]; }
+    list.sort((p, q) => (p.k === X.lastE ? 1 : 0) - (q.k === X.lastE ? 1 : 0));   /* never the same one twice while there is another */
+    list.slice(0, Math.max(1, Math.min(ph.many || 1, list.length))).forEach((e, q) => { this.look(X, X.boxes[e.box], 'elf', ph, slow, q * 34); X.lastE = e.k; if (!q && ph.find < 3) X.point = e.box; });
+    for (const J of X.boxes) if (J.jack && (ph.find < 3 || ri(0, 2) > 0)) this.look(X, J, 'jack', ph, slow, ri(0, 20));
+  },
+  look(X, B, who, ph, slow, late) { const eyes = Math.round(ph.eyes * slow), up = Math.round(ph.up * slow); B.peek = { who: who, t: -(late || 0), eyes: eyes, len: eyes + up, at: Math.round(up * 0.42), thrown: false, seed: ri(0, 99) }; },
+  moveJack(X, B) { const free = X.boxes.filter((q) => q.tied < 0 && !q.inn && q !== B); if (free.length) { B.jack = false; pick(free).jack = true; } },
+  /* a foot on a lid */
+  landing(A, b, X) {
+    if (P.dead || P.vy <= 0 || P.onGround) return;
+    for (const B of X.boxes) {
+      const y = this.top(X, B), feet = P.y + P.h; if (P.x + P.w < B.x - BX_W / 2 - 1 || P.x > B.x + BX_W / 2 + 1 || feet < y - 1 || feet > y + 13 || P.prevBottom > y + 5) continue;
+      const F = feel(), hold = input.jump || padIn.jump, q = B.peek && B.peek.t > 4 ? B.peek : null; P.y = y - P.h; P.cuttable = false; P.squash = 5; P.onGround = false; B.sq = 14;
+      if (q && q.who === 'jack') {   /* BOING: up he goes, nobody is hurt */
+        P.vy = -9.8; B.peek = null; X.jacks++; X.gapT = Math.min(X.gapT, 40); SFX.spring(); sparks(B.x, y, 16, ['#e8364b', '#ffffff', '#f6c445']); pop(B.x, y - 16, 'BOING! HO HO HO!', 70, '#ff8a8a'); this.moveJack(X, B); arenaLog(A, 'jack'); this.say(A, A.K.lines.first.jack); return;
+      }
+      const e = X.elves.find((E) => E.st === 'in' && E.box === B.k);
+      if (q && e && b.state === 'hide') { P.vy = hold ? F.STOMP_HIGH : F.STOMP_LOW; this.shut(A, b, X, B, e); return; }
+      P.vy = -6.4; SFX.spring(); X.springs++;
+      if (b.state === 'hide' && e && B.tied < 0 && !X.swap) { this.look(X, B, 'elf', A.phases[b.phase - 1], A.helped || tough().soft ? 1.3 : 1, -5); X.lastE = e.k; pop(B.x, y - 14, 'WHO KNOCKED?', 50, '#fff3b0'); arenaLog(A, 'knock'); }   /* somebody is home: he looks out to see */
+      else if (b.state === 'hide' && B.tied < 0) { X.empties++; pop(B.x, y - 14, 'EMPTY!', 36, '#9fe0ff'); }
+      return;
+    }
+  },
+  shut(A, b, X, B, e) {
+    B.peek = null; B.tied = e.k; B.tie = 26; B.inn = false; B.rat = 20; e.st = 'caught'; X.found++; X.last = B.k; if (X.point === B.k) X.point = -1; hitStop = 4; SFX.hit(); SFX.gift(); shakeIt(2);
+    const y = A.floorY - BX_H - BX_LID; sparks(B.x, y, 16, ['#f6c445', '#ffffff', '#7be3a3']); pop(B.x, y - 18, ['HEY!', 'NO FAIR!', 'WHO TURNED OFF THE LIGHTS?'][e.k], 60, '#ffd36a'); arenaLog(A, 'caught', { left: X.need - X.found });
+    if (X.found === 1 && b.phase === 1) this.say(A, A.K.lines.first.caught);
+    for (const q of X.boxes) if (q.peek && q.peek.who === 'jack') q.peek.t = Math.max(q.peek.t, q.peek.len - 9);
+    X.gapT = 46;
+    if (X.found >= X.need) { b.state = 'rattle'; b.t = 54; A.shots = []; for (const q of X.boxes) q.peek = null; X.point = -1; X.swap = null; }
+    else if (X.swaps == null) X.swaps = 0;
+  },
+  /* the lids fly open, and everybody climbs back into the coat with a new idea */
+  back2coat(A, b, X) {
+    const bc = b.x + b.w / 2, f = A.floorY; X.swap = null; for (const B of X.boxes) { B.tied = -1; B.jack = false; B.inn = false; B.sq = 12; }
+    X.elves.forEach((e, q) => { const B = X.boxes[e.box]; e.box = -1; this.fly(e, B ? B.x : bc, f - BX_H, bc, f - 30 + q * 13, 46, 4 + q * 8, (E) => { E.st = 'coat'; SFX.pop(); if (q === 2) { X.coat = 'on'; dust(bc, f, 8); } }); });
+    SFX.spring();
+  },
+  after(A) {   /* friends: three elves in a row, very sorry, beside their coat */
+    const X = A.xf, b = A.boss, f = A.floorY; X.n++; X.tilt = 0; X.end = (X.end || 0) + 1; b.vx = 0; b.inv = b.flash = 0; const bc = clamp(b.x + b.w / 2, xfLo(A) + 58, xfHi(A) - 52);
+    if (X.end === 1) { X.coat = 'heap'; for (const B of X.boxes) { B.tied = -1; B.peek = null; B.jack = false; B.sq = 12; } X.point = -1; X.swap = null; X.elves.forEach((e, q) => { const B = X.boxes[e.box], x1 = bc + [-47, -25, 38][q]; this.fly(e, B ? B.x : e.x, B ? f - BX_H : e.y, x1, f, 48, 6 + q * 12, (E) => { E.st = 'sorry'; E.x = x1; E.y = f; SFX.pop(); dust(x1, f, 4); }); }); }
+    for (const e of X.elves) { if (e.st === 'fly') { const F = e.fl, u = clamp(++F.t / F.n, 0, 1); e.x = lerp(F.x0, F.x1, u); e.y = lerp(F.y0, F.y1, u) - Math.sin(u * Math.PI) * F.h; if (u >= 1) { e.st = 'in'; const go = e.then; e.then = null; go(e); } } else e.f = sign(xfPc() - e.x) || e.f; }
+    for (const B of X.boxes) if (B.sq > 0) B.sq--;
+  },
+  /* ---------- drawing ---------- */
+  /* one elf, feet at (x, y). k: 0 the head of the coat (top hat, painted moustache), 1 the middle (giggles), 2 the smallest (his hat is too big) */
+  elf(x, y, k, f, o) {
+    x = Math.round(x); y = Math.round(y); o = o || {}; f = f < 0 ? -1 : 1;
+    const R = (c, a, d, w, h) => { ctx.fillStyle = c; ctx.fillRect(f > 0 ? x + a : x - a - w, y + d, w, h); }, O = '#1b1220', S = '#f0c090', C = ['#2f9a4a', '#d8324a', '#3a78d8'][k], CD = ['#1c6a34', '#9a2036', '#24509a'][k], t = [9, 7, 5][k], hy = -5 - t - 11, st = o.step ? Math.floor(frame / 6) % 2 : 0;
+    R(O, -6, -5 - st, 5, 5 + st); R(O, 1, -6 + st, 5, 6 - st); R('#f6c445', -5, -3 - st, 3, 2); R('#f6c445', 2, -4 + st, 3, 2); R('#e8364b', -5, -2 - st, 5, 1); R('#e8364b', 2, -3 + st, 5, 1);
+    R(O, -7, -5 - t, 14, t + 1); R(C, -6, -4 - t, 12, t - 1); R(CD, -6, -4 - t, 3, t - 1); R(O, -6, -6, 12, 2); R('#f6c445', -1, -6, 3, 2); for (let q = 0; q < 4; q++) R('#ffffff', -5 + q * 3, -4 - t, 2, 2);
+    const arm = (a, up) => { if (up) { R(O, a - 1, hy + 1 - (up > 1 ? 5 : 0), 5, 14); R(C, a, hy + 5, 3, 9); R(S, a, hy + 1 - (up > 1 ? 4 : 0), 3, up > 1 ? 7 : 3); } else { R(O, a - 1, -4 - t, 5, 8); R(C, a, -4 - t, 3, 5); R(S, a, 0 - t, 3, 3); } };
+    arm(-9, o.arms); if (o.point) { R(O, 6, -6 - t, 15, 5); R(C, 6, -5 - t, 9, 3); R(S, 15, -5 - t, 3, 3); R(S, 18, -5 - t, 2, 1); } else arm(6, o.arms || o.throwing ? 2 : 0);
+    R(O, -10, hy + 3, 5, 5); R(S, -9, hy + 4, 4, 3); R(O, 6, hy + 3, 5, 5); R(S, 6, hy + 4, 4, 3);   /* the ears */
+    R(O, -7, hy, 14, 12); R(S, -6, hy + 1, 12, 10); R('#ffb0a0', -5, hy + 7, 2, 2); R('#ffb0a0', 4, hy + 7, 2, 2);
+    const wink = (frame + k * 31) % 130 < 6, ey = hy + 4 + (k === 2 && !o.santa ? 1 : 0); for (const a of [-3, 2]) { if (wink) R(O, a, ey + 1, 2, 1); else { R(O, a, ey, 2, 3); R('#ffffff', a + 1, ey, 1, 1); } } R('#d89a70', 0, hy + 6, 2, 2);
+    if (o.sorry) { R(O, -2, hy + 10, 4, 1); R(O, -3, ey - 2, 2, 1); R(O, 3, ey - 2, 2, 1); } else if (o.oh) { R('#8f1f34', -1, hy + 8, 3, 3); } else { R('#8f1f34', -2, hy + 9, 5, 1); R('#8f1f34', -3, hy + 8, 1, 1); R('#8f1f34', 3, hy + 8, 1, 1); }
+    if (o.santa) { R(O, -7, hy + 7, 14, 8); R('#ffffff', -6, hy + 7, 12, 6); R('#dce8f4', -4, hy + 12, 8, 2); R('#8f1f34', -1, hy + 9, 3, 1); R(O, -8, hy - 3, 16, 5); R('#ffffff', -7, hy - 2, 14, 3); R(O, -6, hy - 9, 12, 7); R('#e8364b', -5, hy - 8, 10, 6); R(O, 4, hy - 9, 7, 6); R('#ffffff', 5, hy - 8, 5, 4); return; }
+    if (k === 0) { if (!o.oh) R('#4a2a18', -4, hy + 8, 8, 2); R(O, -9, hy - 2, 18, 3); R('#5a5a6c', -8, hy - 2, 16, 1); R(O, -6, hy - 9, 12, 8); R('#5a5a6c', -5, hy - 8, 10, 6); R('#2f9a4a', -5, hy - 4, 10, 2); }
+    else if (k === 1) { R(O, -8, hy - 2, 16, 4); R('#ffffff', -7, hy - 1, 14, 2); R(O, -6, hy - 7, 11, 6); R('#2f9a4a', -5, hy - 6, 9, 5); R(O, -2, hy - 11, 7, 5); R('#2f9a4a', -1, hy - 10, 5, 4); R(O, 4, hy - 13, 5, 5); R('#f6c445', 5, hy - 12, 3, 3); }
+    else { R(O, -9, hy - 1, 18, 5); R('#ffe08a', -8, hy, 16, 3); R(O, -8, hy - 8, 14, 8); R('#3a78d8', -7, hy - 7, 12, 7); R(O, -12, hy - 7, 6, 9); R('#3a78d8', -11, hy - 6, 5, 7); R(O, -13, hy + 1, 6, 6); R('#ffffff', -12, hy + 2, 4, 4); }
+  },
+  /* the jack: a painted head on a zigzag spring */
+  jack(x, y, t) {
+    x = Math.round(x + Math.sin(t / 5) * 2); y = Math.round(y); const R = (c, a, d, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + d, w, h); };
+    for (let q = 0; q < 5; q++) { R('#1b1220', q % 2 ? -5 : -2, -4 - q * 3, 8, 3); R('#d8dce8', q % 2 ? -4 : -1, -4 - q * 3, 6, 2); }
+    R('#1b1220', -9, -31, 18, 17); R('#f0c090', -8, -30, 16, 9); R('#ff8a8a', -7, -25, 4, 3); R('#ff8a8a', 3, -25, 4, 3); for (const a of [-4, 2]) { R('#1b1220', a, -28, 3, 3); R('#8fd0f8', a + 1, -27, 1, 1); } R('#e8364b', -1, -25, 2, 2); R('#ffffff', -8, -22, 16, 7); R('#8f1f34', -3, -20, 6, 2); R('#dce8f4', -6, -16, 12, 1);
+    R('#1b1220', -10, -35, 20, 6); R('#ffffff', -9, -34, 18, 4); R('#1b1220', -7, -42, 14, 8); R('#e8364b', -6, -41, 12, 7); R('#1b1220', 5, -42, 8, 7); R('#ffffff', 6, -41, 6, 5);
+  },
+  body(k) {
+    const [c, l, d] = BX_COL[k];
+    return picKeep('bxbody' + k, BX_W + 2, BX_H + 2, () => {
+      const R = (col, a, b, w, h) => { ctx.fillStyle = col; ctx.fillRect(a, b, w, h); }; R('#1b1220', 0, 0, BX_W + 2, BX_H + 2); R(c, 1, 1, BX_W, BX_H); R(d, BX_W - 5, 1, 6, BX_H); R(d, 1, 1, BX_W, 3); R(d, 1, BX_H - 1, BX_W, 2);
+      if (k === 0) for (let y = 0; y < 3; y++) for (let x = 0; x < 5; x++) R(l, 4 + x * 7 + (y % 2) * 3, 7 + y * 6, 3, 3);
+      else if (k === 1) for (let x = 0; x < 6; x++) { R(l, 3 + x * 6, 4, 2, BX_H - 5); }
+      else if (k === 2) for (const [x, y] of [[8, 13], [20, 9], [28, 17]]) { R(l, x, y - 3, 1, 7); R(l, x - 3, y, 7, 1); R(l, x - 2, y - 2, 1, 1); R(l, x + 2, y - 2, 1, 1); R(l, x - 2, y + 2, 1, 1); R(l, x + 2, y + 2, 1, 1); }
+      else if (k === 3) for (let y = 0; y < 5; y++) for (let x = 0; x < 9; x++) { if ((x + y) % 2) R(l, 1 + x * 4, 4 + y * 4, 4, 4); }
+      else for (const [x, y] of [[7, 9], [18, 15], [28, 8]]) { R(l, x - 1, y - 3, 2, 7); R(l, x - 3, y - 1, 6, 2); R(l, x - 2, y + 2, 1, 2); R(l, x + 1, y + 2, 1, 2); }
+      R('rgba(255,255,255,.25)', 1, 4, 2, BX_H - 5);
+    });
+  },
+  lid(k) { const [c, l, d] = BX_COL[k]; return picKeep('bxlid' + k, BX_W + 8, BX_LID + 3, () => { const R = (col, a, b, w, h) => { ctx.fillStyle = col; ctx.fillRect(a, b, w, h); }; R('#1b1220', 0, 0, BX_W + 8, BX_LID + 3); R(c, 1, 1, BX_W + 6, BX_LID + 1); R(l, 1, 1, BX_W + 6, 2); R(d, 1, BX_LID, BX_W + 6, 2); R(d, BX_W, 2, 7, BX_LID); }); },
+  box(X, B, cx) {
+    const f = L.arena.floorY, q = B.peek && B.peek.t > 0 ? B.peek : null, u = this.up(B), eyes = q ? Math.min(1, q.t / 8, u > 0 ? 1 : 9) : 0, W2 = X.swap && (X.swap.a === B || X.swap.b === B) ? X.swap : null;
+    let x = Math.round(B.x - cx), y = f; if (x < -60 || x > W + 60) return;
+    if (B.rat > 0) x += frame % 4 < 2 ? 1 : -1;
+    if (W2) { const h = Math.abs(Math.sin(W2.t / 5)) * 4; y -= 3 + Math.round(h * 0.6); ctx.fillStyle = '#1b1220'; for (const a of [-9, 5]) { const s = Math.sin(W2.t / 3 + a) > 0 ? 1 : 0; ctx.fillRect(x + a - 1, y - 1, 6, f - y + 1 - s); ctx.fillStyle = '#2f9a4a'; ctx.fillRect(x + a, y, 4, f - y - 1 - s); ctx.fillStyle = '#1b1220'; } }   /* little elf feet under it */
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, f - 1, BX_W * 0.62, 3, 0, 0, 6.284); ctx.fill();
+    const sq = B.sq > 0 ? Math.round(Math.sin(B.sq / 14 * Math.PI) * 5) : 0, top = y - BX_H + sq, body = this.body(B.k), lid = this.lid(B.k);
+    if (q) {
+      if (u > 0) { ctx.drawImage(lid, x - lid.width / 2, top - 13); ctx.fillStyle = 'rgba(20,12,34,.45)'; ctx.fillRect(x - lid.width / 2 + 1, top - 12, lid.width - 2, lid.height - 2); }   /* the lid stands open behind him */
+      ctx.fillStyle = '#1b1220'; ctx.fillRect(x - BX_W / 2, top - 5, BX_W, 8);
+      ctx.save(); ctx.beginPath(); ctx.rect(x - 40, top - 70, 80, 70 + 2); ctx.clip();
+      if (u > 0) {
+        if (q.who === 'jack') this.jack(x, top + 26 - u * 24, frame + q.seed);
+        else { const e = X.elves.find((E) => E.box === B.k && E.st === 'in') || { k: 1 }, a = q.t - q.eyes, th = a > q.at - 22 && a < q.at + 8; this.elf(x, top + 26 - u * 20 + (frame % 40 < 20 ? 0 : 1) + [4, 3, 1][e.k], e.k, sign(xfPc() - B.x) || 1, { throwing: th, santa: L.arena.K.phases[L.arena.boss.phase - 1].find < 3, oh: th }); if (th && a < q.at) { const s = sign(xfPc() - B.x) || 1; ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(x + s * 8, top - 22, 5, 0, 6.284); ctx.fill(); ctx.fillStyle = '#e8364b'; ctx.beginPath(); ctx.arc(x + s * 8, top - 22, 4, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + s * 8 - 2, top - 24, 2, 2); } }
+      }
+      ctx.restore();
+    }
+    ctx.drawImage(body, x - body.width / 2, top - 1, body.width, BX_H + 2 - sq);
+    if (!u) {
+      const up = Math.round(eyes * 7); if (up) { ctx.fillStyle = '#1b1220'; ctx.fillRect(x - BX_W / 2, top - up, BX_W, up + 2); if (up > 4 && frame % 50 > 5) { const s = Math.round(Math.sin(frame / 14) * 2); for (const a of [-7, 3]) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x + a, top - 4, 5, 4); ctx.fillStyle = '#1b1220'; ctx.fillRect(x + a + 2 + (s > 0 ? 1 : s < 0 ? -1 : 0), top - 3, 2, 3); } } }
+      ctx.drawImage(lid, x - lid.width / 2, top - BX_LID - 2 - up);
+    }
+    if (B.tied >= 0) {   /* the ribbon goes round it by itself, then the bow */
+      const k = 1 - B.tie / 26, h = Math.round((BX_H + BX_LID) * Math.min(1, k * 2)), g = '#f6c445', o = '#1b1220', t0 = top - BX_LID - 2; ctx.fillStyle = o; ctx.fillRect(x - 4, t0, 8, h); ctx.fillStyle = g; ctx.fillRect(x - 3, t0, 6, h); ctx.fillStyle = '#fff3b0'; ctx.fillRect(x - 2, t0, 1, h);
+      if (k > 0.5) { const s = Math.min(1, (k - 0.5) * 2.6), w = Math.round(10 * s); for (const d of [-1, 1]) { ctx.fillStyle = o; ctx.fillRect(d > 0 ? x + 1 : x - w - 2, t0 - 9, w + 1, 9); ctx.fillStyle = g; ctx.fillRect(d > 0 ? x + 2 : x - w - 1, t0 - 8, w - 1, 7); ctx.fillStyle = '#c98f1e'; ctx.fillRect(d > 0 ? x + 4 : x - w + 1, t0 - 6, Math.max(0, w - 5), 3); } ctx.fillStyle = o; ctx.fillRect(x - 4, t0 - 8, 8, 8); ctx.fillStyle = '#ffe08a'; ctx.fillRect(x - 3, t0 - 7, 6, 6); }
+    }
+  },
+  back(A, cx) {
+    const X = A.xf, b = A.boss; const W2 = X.swap, list = W2 ? X.boxes.filter((B) => B !== W2.a).concat([W2.a]) : X.boxes;   /* (one goes round the front) */
+    for (const B of list) this.box(X, B, cx);
+    for (const e of X.elves) {
+      if (e.st === 'out') this.elf(e.x - cx, e.y - (X.point >= 0 && frame % 30 < 15 ? 2 : 0), e.k, X.point >= 0 ? sign(X.boxes[X.point].x - e.x) || -1 : e.f, { point: X.point >= 0 });
+      else if (e.st === 'sorry') this.elf(e.x - cx, e.y, e.k, e.f, { sorry: true });
+    }
+  },
+  front(A, cx) {
+    const X = A.xf; for (const e of X.elves) if (e.st === 'fly' && e.fl.t > 0) { const u = e.fl.t / e.fl.n; ctx.save(); ctx.translate(Math.round(e.x - cx), Math.round(e.y) - 12); ctx.rotate(Math.sin(u * Math.PI) * 0.5 * e.f); this.elf(0, 12, e.k, e.f, { arms: true, oh: true }); ctx.restore(); }
+  },
+  /* the coat: a scarf round his neck that is far too long; he tips over on it; later it is just a heap with a hat on top */
+  boss(A, x, y, f, st) {
+    const X = A.xf; if (!X) return false; x = Math.round(x); y = Math.round(y); const R = (c, a, d, w, h) => { ctx.fillStyle = c; ctx.fillRect(f > 0 ? x + a : x - a - w, y + d, w, h); }, O = '#1b1220';
+    if (X.coat === 'heap') {
+      R(O, -17, -7, 34, 7); R(O, -12, -11, 23, 5); R('#a87a48', -16, -6, 32, 5); R('#a87a48', -11, -10, 21, 5); R('#c99a62', -10, -10, 14, 2); R('#8a5f34', -14, -3, 9, 2); R('#8a5f34', 2, -5, 12, 2); R(O, -2, -7, 2, 2); R(O, 6, -8, 2, 2);
+      R(O, 10, -4, 17, 4); R('#e8364b', 11, -3, 15, 2); for (const a of [14, 20]) R('#ffffff', a, -3, 3, 2); R(O, -10, -14, 16, 4); R('#5a5a6c', -9, -13, 14, 2); R(O, -7, -20, 10, 7); R('#5a5a6c', -6, -19, 8, 6); R('#2f9a4a', -6, -15, 8, 2); return true;
+    }
+    ctx.save(); if (X.tilt > 0) { ctx.translate(x, y); ctx.rotate(f * X.tilt * 1.35); ctx.translate(-x, -y); }
+    xFace('xelves', x, y, f, st === 'trip' ? 'tired' : st); const s = Math.floor(frame / 10) % 2;
+    R(O, -9, -35, 18, 6); R('#e8364b', -8, -34, 16, 4); for (const a of [-5, 0, 5]) R('#ffffff', a, -34, 2, 4);
+    R(O, -14, -33, 6, 32); R('#e8364b', -13, -32, 4, 30); for (let q = 0; q < 5; q++) R('#ffffff', -13, -29 + q * 6, 4, 2); R(O, -31, -5 - s, 19, 5 + s); R('#e8364b', -30, -4 - s, 18, 3); for (const a of [-27, -20]) R('#ffffff', a, -4 - s, 3, 3);   /* the end drags behind him */
+    ctx.restore(); return true;
+  },
+  tells(A, cx) {
+    const X = A.xf, b = A.boss, f = A.floorY; if (A.state !== 'fight' || b.state !== 'hide') return;
+    for (const B of X.boxes) { const q = B.peek; if (!q || q.t < 6) continue; const y = this.top(X, B) - 12, x = Math.round(B.x - cx);
+      if (b.phase === 1 && X.found < 2) xfArrow(x, y - (this.up(B) ? 6 : 8), 'LAND ON THE LID', '#7be3a3'); }
+    if (X.point >= 0 && b.phase === 3) {   /* the smallest one points */
+      const B = X.boxes[X.point], e = X.elves[2]; if (e.st === 'out' && B.peek && B.peek.t > -30) { const x1 = Math.round(B.x - cx), y1 = this.top(X, B) - 16; xfArrow(x1, y1, 'PSST! HIM!', '#7be3a3'); const x0 = e.x - cx - 10, y0 = e.y - 34; ctx.fillStyle = '#7be3a3'; for (let k = 1; k < 9; k++) { const u = k / 9; if ((k + Math.floor(frame / 6)) % 3) ctx.fillRect(Math.round(lerp(x0, x1 + 12, u)), Math.round(lerp(y0, y1 - 14, u) - Math.sin(u * Math.PI) * 22), 2, 2); } }
+    }
+    /* how many are still loose: three little hats over the ring */
+    const n = X.need, x0 = Math.round((A.gateL + A.gateR + 1) / 2 * T - cx) - n * 9; for (let k = 0; k < n; k++) { const x = x0 + k * 18, y = 92, got = k < X.found; ctx.fillStyle = 'rgba(17,19,43,.85)'; ctx.fillRect(x, y, 16, 15); ctx.fillStyle = got ? '#f6c445' : '#2f9a4a'; ctx.fillRect(x + 4, y + 5, 8, 4); ctx.fillRect(x + 6, y + 2, 5, 4); ctx.fillStyle = got ? '#fff3b0' : '#ffffff'; ctx.fillRect(x + 3, y + 9, 10, 2); ctx.fillStyle = '#f6c445'; ctx.fillRect(x + 11, y + 1, 2, 2); if (got) { ctx.fillStyle = '#7be3a3'; for (const [a, d] of [[8, 9], [9, 10], [10, 11], [11, 10], [12, 9], [13, 8], [14, 7]]) ctx.fillRect(x + a, y + d, 2, 3); } }
+  },
+  bot(A) {
+    const X = A.xf, b = A.boss, pc = xfPc(), lo = xfLo(A) + 12, hi = xfHi(A) - 12, bc = b.x + b.w / 2; let dir = 0, jump = false;
+    const roll = A.shots.some((s) => s.roll && Math.abs(s.x + s.w / 2 - pc) < 40 && sign(pc - s.x) === sign(s.vx)), air = A.shots.find((s) => !s.roll && !s.friendly && s.tx != null && Math.abs(s.tx - pc) < 20 && s.vy > 0 && A.floorY - s.y < 70);
+    if (b.state === 'hide') {
+      const jackless = X.boxes.filter((B) => B.peek && B.peek.t > 4 && B.peek.who !== 'jack' && B.peek.len - B.peek.t > Math.abs(B.x - pc) / 2.4 + 22).sort((p, q) => Math.abs(p.x - pc) - Math.abs(q.x - pc))[0];
+      if (jackless) { const d = jackless.x - pc; dir = Math.abs(d) > 5 ? sign(d) : 0; if (Math.abs(d) < 9) jump = true; }
+      else if (P.onGround) { const m = xfLo(A) + 156 + (X.n % 600 < 300 ? 0 : 72); dir = Math.abs(m - pc) > 8 ? sign(m - pc) : 0; }
+      if (air && P.onGround && !(jackless && Math.abs(jackless.x - pc) < 12)) dir = sign(pc - air.tx) || 1;
+    } else if (b.state !== 'apart' && b.state !== 'hurt' && b.state !== 'rattle') {
+      const d = bc - pc; if (Math.abs(d) < 84) dir = -sign(d); if (air) dir = sign(pc - air.tx) || 1; if ((pc < lo && dir < 0) || (pc > hi && dir > 0)) { dir = sign(d); jump = Math.abs(d) < 46; }
+    }
+    if (roll) jump = true;
+    return { dir: dir, jump: jump };
+  },
+  info: (X) => ({ found: X.found, need: X.need, coat: X.coat, springs: X.springs, jacks: X.jacks, empties: X.empties, point: X.point, swap: !!X.swap, elves: X.elves.map((e) => e.st), boxes: X.boxes.map((B) => ({ x: Math.round(B.x), tied: B.tied, jack: B.jack, inn: B.inn, peek: B.peek ? { who: B.peek.who, t: B.peek.t, len: B.peek.len, eyes: B.peek.eyes } : null })) })
+};
+/* ============================================================
+   PLEASE BE QUIET (xmas-16, K.xf = 'quiet'). The Humbug cannot sleep: a row of jingle bells, a jukebox, a wind-up drummer and a singing
+   fish. LAND ON one, KICK it or stand by it for a moment and it goes quiet. All four quiet at the same time: he yawns, sits down on his
+   pillow and nods off (one hit). His STOMP switches the quiet ones near him on again (the band on the floor shows how far), his crash into
+   the wall too, and so does a lump of coal: so the one next to him comes last. Round 2: the drummer walks about. Round 3: the fish
+   starts again by itself after a while.
+   ============================================================ */
+const QT = {   /* w, h: its size; c: the colour of its sound */
+  bells: { w: 34, h: 32, c: '#ffe27a', name: 'JINGLE' }, radio: { w: 30, h: 38, c: '#ff9ad0', name: 'BOOM-CHA' }, drum: { w: 24, h: 30, c: '#ff8a6a', name: 'RAT-A-TAT' }, fish: { w: 36, h: 32, c: '#8fe0ff', name: 'LA LA LAAA' }
+};
+XF.quiet = {
+  fresh(A) {
+    const lo = xfLo(A);
+    return { phase: 0, n: 0, act: 0, kick: -1, hushed: 0, woken: 0, wave: null, reach: 0, plug: 0, blanket: 0, nap: 0,
+      things: ['bells', 'radio', 'drum', 'fish'].map((k, q) => ({ k: k, x: lo + [44, 140, 244, 340][q], on: true, t: q * 17, sq: 0, fill: 0, d: -1, off: 0, a: 1 })) };
+  },
+  left: (X) => X.things.filter((q) => q.on).length,
+  say(A, id) { const key = 'qt' + id; if (!id || A.said[key]) return; A.said[key] = 1; const old = Object.values(A.K.lines.first); A.lineQ = A.lineQ.filter((q) => old.indexOf(q) < 0); A.lineQ.push(id); },
+  /* its sound, one beat of it: quieter while somebody is talking (and none of them is a real song) */
+  beat(q) {
+    const v = VO.busy && VO.now && VO.busy(VO.now) ? 0.35 : 1, n = Math.floor(q.t / 12), tone = (f, d, o) => AudioSys.tone(f, d, Object.assign({}, o, { vol: o.vol * v }));
+    if (q.k === 'bells') { if (n % 4 < 2) { tone([2093, 2489][n % 2], 0.09, { type: 'triangle', vol: 0.035 }); tone([3136, 3729][n % 2], 0.07, { type: 'sine', vol: 0.02 }); } }
+    else if (q.k === 'radio') { if (n % 2 === 0) tone([262, 392, 330, 494, 294, 440][(n / 2) % 6], 0.13, { type: 'square', vol: 0.022 }); else if (n % 4 === 1) AudioSys.noise(0.05, { freq: 5000, vol: 0.02 * v }); }
+    else if (q.k === 'drum') { if (n % 8 < 5 && n % 8 !== 3) { AudioSys.noise(0.05, { filter: 'bandpass', freq: 900, vol: 0.05 * v }); tone(150, 0.06, { type: 'triangle', vol: 0.05 }); } }
+    else if (n % 6 < 3) tone([330, 415, 370][n % 6], 0.17, { type: 'sawtooth', vol: 0.02, slide: [415, 330, 494][n % 6], vib: 7 });
+  },
+  hush(A, X, q, how) {
+    if (!q.on || A.state !== 'fight') return false;
+    const y = A.floorY - QT[q.k].h; q.on = false; q.off = 0; q.fill = 0; q.sq = 14; X.hushed++; SFX.click(); AudioSys.tone(520, 0.32, { type: 'triangle', vol: 0.1, slide: 90 }); dust(q.x, A.floorY, 5); sparks(q.x, y + 6, 8, ['#7be3a3', '#ffffff']);
+    const n = this.left(X); pop(q.x, y - 24, n ? 'SHHH! ' + n + ' MORE' : 'SHHH!', 50, '#7be3a3'); arenaLog(A, 'hush', { k: q.k, how: how, left: n }); if (X.hushed === 2) this.say(A, A.K.lines.first.quiet); return true;
+  },
+  wake(A, X, q, why) {
+    if (q.on) return; q.on = true; q.off = 0; q.fill = 0; q.sq = 14; q.t = 0; X.woken++; pop(q.x, A.floorY - QT[q.k].h - 24, QT[q.k].name + '!', 50, '#ff8a8a'); sparks(q.x, A.floorY - QT[q.k].h + 6, 8, ['#ff8a6a', '#ffe27a']); arenaLog(A, 'wake', { k: q.k, why: why });
+    if (why === 'stomp' || why === 'crash') this.say(A, A.K.lines.first.woken);
+  },
+  tick(A, b, ph, X) {
+    const lo = xfLo(A), hi = xfHi(A) - b.w, pc = xfPc(), soft = A.helped || tough().soft, slow = soft ? 1.3 : tough().more ? 0.86 : 1, bc = b.x + b.w / 2, dx = pc - bc, faceK = () => { if (Math.abs(dx) > 2) b.face = sign(dx); };
+    xfClock(b); X.n++; X.reach = Math.round(ph.reach * (soft ? 0.78 : tough().more ? 1.15 : 1));
+    if (X.phase !== b.phase && b.state !== 'hurt') { X.phase = b.phase; X.act = 0; for (const q of X.things) q.on = true; }
+    const z = 4 - this.left(X), calm = b.state === 'yawn' || b.state === 'nod' || b.state === 'hurt';
+    for (const q of X.things) {
+      if (q.sq > 0) q.sq--; if (q.on) { q.t++; if (q.t % 12 === 0 && !P.dead) this.beat(q); } else q.off++;
+      if (q.k === 'drum' && b.phase >= 2 && q.on && b.state !== 'hurt') { q.x += q.d * 0.55 / Math.max(1, slow); if (q.x < lo + 180) q.d = 1; if (q.x > lo + 300) q.d = -1; }   /* round 2: off he marches */
+      if (q.k === 'fish' && b.phase >= 3 && !q.on && !calm && q.off > ph.fish * slow) this.wake(A, X, q, 'itself');
+      /* Kinan: a jump on top of it, or standing right by it for a moment (the ring over it fills) */
+      if (!q.on || P.dead || calm) { q.fill = 0; continue; }
+      const S = QT[q.k], top = A.floorY - S.h, feet = P.y + P.h, side = P.x + P.w > q.x - S.w / 2 && P.x < q.x + S.w / 2;
+      if (side && P.vy > 0 && !P.onGround && feet >= top - 1 && feet <= top + 14 && P.prevBottom <= top + 6) { P.vy = -5.4; P.y = top - P.h; P.cuttable = false; P.squash = 5; SFX.spring(); this.hush(A, X, q, 'land'); }
+      else if (P.onGround && Math.abs(pc - q.x) < S.w / 2 + 3 && Math.abs(P.vx) < 1.2) { if (++q.fill >= 24) this.hush(A, X, q, 'stand'); }
+      else if (q.fill > 0) q.fill--;
+    }
+    if (X.wave) { const Q = X.wave; Q.r += Q.v; for (const q of X.things) if (!q.on && Math.abs(q.x - Q.x) <= Math.min(Q.r, Q.R)) this.wake(A, X, q, 'stomp'); if (Q.r >= Q.R) X.wave = null; }
+    if (!soft) for (const s of A.shots) if (!s.roll && !s.friendly && !s.gone && s.vy > 0) { const c = s.x + s.w / 2, q = X.things.find((T0) => !T0.on && Math.abs(T0.x - c) < QT[T0.k].w / 2 + 2 && s.y + s.h > A.floorY - QT[T0.k].h + 4); if (q) { s.gone = true; SFX.thud(); this.wake(A, X, q, 'coal'); } }
+    if (!calm && b.state !== 'intro' && !this.left(X) && !P.dead) {   /* listen... nothing! */
+      b.state = 'yawn'; b.t = 74; b.vx = 0; A.shots = []; A.marks = []; A.ring = null; X.wave = null; pop(bc, b.y - 24, 'YAAAAWN...', 70, '#cfd8ff'); AudioSys.tone(300, 0.9, { type: 'triangle', vol: 0.12, slide: 120 }); arenaLog(A, 'silence', { n: b.phase });
+    }
+    switch (b.state) {
+      case 'intro': faceK(); if (b.t <= 0) { b.state = 'pace'; b.t = 20; } break;
+      case 'pace': {   /* the quieter it is, the slower he gets */
+        faceK(); b.vx = (Math.abs(dx) > 62 ? sign(dx) : 0) * ph.walk * (1 - z * 0.14) / slow; b.x = clamp(b.x + b.vx, lo, hi);
+        if (b.t <= 0) { b.cur = ph.pattern[X.act++ % ph.pattern.length]; b.attackN++; b.state = 'windup'; b.t = arenaWind(A, ph) + z * 4; b.w0 = b.t; arenaMarks(b, ph, A, b.t); arenaLog(A, 'windup', { atk: b.cur, wind: b.t, feint: false }); }
+        break;
+      }
+      case 'windup': b.vx = 0; faceK(); if (b.t <= 0) { const atk = b.cur; arenaAttack(b, ph, A); if (atk === 'wave') { const v = 2 * (ph.speed || 1); X.wave = { x: bc, r: b.w / 2, R: X.reach, v: v }; for (const s of A.shots) if (s.roll && s.kind === (A.K.wave || 'shock') && s.life > 500) s.life = Math.max(8, Math.round((X.reach - b.w / 2) / v)); dust(bc, A.floorY, 12); } } break;
+      case 'charge': b.face = b.dir; b.vx = b.dir * ph.dash * (soft ? 0.85 : 1) * Math.min(1, 0.3 + (400 - b.t) / 46); b.x += b.vx; if (frame % 4 === 0) dust(bc - b.dir * 12, A.floorY, 2);
+        if (b.x <= lo || b.x >= hi) {   /* bonk, into the wall: whatever stands there rattles on again */
+          b.x = clamp(b.x, lo, hi); b.vx = 0; SFX.thud(); shakeIt(4); dust(bc, A.floorY, 8); pop(bc, b.y - 18, 'BONK!', 40, '#ffd36a'); for (const q of X.things) if (!q.on && Math.abs(q.x - bc) < 60) this.wake(A, X, q, 'crash'); b.state = 'recover'; b.t = Math.round(46 * slow); b.dazed = true;
+        }
+        break;
+      case 'recover': if (b.t <= 0) { b.dazed = false; b.state = 'pace'; b.t = Math.round(ph.rest * slow); } break;
+      case 'yawn': if (b.t <= 0) { b.state = 'nod'; b.t = 66; X.nap = 1; SFX.gift(); arenaLog(A, 'nod'); } break;
+      case 'nod': if (b.t <= 0) { A.lineQ = []; arenaHit(b, A, { x: clamp(bc, lo + 40, hi - 20), xf: true, word: ['Zzz... SHHH!', 'Zzzzz...', 'GOOD NIGHT!'][b.phase - 1] }); if (A.state === 'fight') b.t = 150; } break;
+      case 'hurt': {   /* fast asleep, until somebody starts again... */
+        const first = b.phase === 2 ? ['drum', 'radio', 'bells', 'fish'] : ['fish', 'bells', 'drum', 'radio'], k = b.t <= 74 ? Math.floor((74 - b.t) / 14) : -1; if (k >= 0 && k < 4 && (74 - b.t) % 14 === 0) { const q = X.things.find((T0) => T0.k === first[k]); this.wake(A, X, q, 'round'); this.beat(q); }
+        if (b.t === 40) { X.nap = 0; pop(bc, b.y - 24, 'WHAT?! WHO?! NO!', 60, '#ff8a8a'); SFX.boss(); shakeIt(2); }
+        if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * slow); }
+        break;
+      }
+    }
+    if (b.state !== 'recover') b.dazed = false;
+    if (A.state === 'fight' && !calm && !b.dazed && b.state !== 'yawn' && b.state !== 'nod' && b.state !== 'hurt') arenaContact(A);
+    else if (A.state === 'fight' && overlap(P, b) && !P.dead && P.onGround) P.x = clamp(P.x + (sign(dx) || 1) * 1.2, xfLo(A), xfHi(A) - P.w);   /* asleep, or dizzy from the wall: tiptoe round him */
+  },
+  kick(A, box) {
+    const X = A.xf; if (A.state !== 'fight' || X.kick === P.kicks) return; const b = A.boss; if (b.state === 'yawn' || b.state === 'nod' || b.state === 'hurt') return;
+    const hit = X.things.filter((q) => q.on && overlap(box, { x: q.x - QT[q.k].w / 2, y: A.floorY - QT[q.k].h, w: QT[q.k].w, h: QT[q.k].h })).sort((p, q) => Math.abs(p.x - xfPc()) - Math.abs(q.x - xfPc()))[0]; if (hit) { X.kick = P.kicks; SFX.hit(); this.hush(A, X, hit, 'kick'); }
+  },
+  after(A) {   /* good night: everything off, Mom's blanket and earplugs, and Zs */
+    const X = A.xf, b = A.boss; X.n++; X.nap = 1; b.vx = 0; b.inv = b.flash = 0; X.end = (X.end || 0) + 1; for (const q of X.things) { q.on = false; if (q.sq > 0) q.sq--; }
+    if (X.end > 60 && A.lineQ.indexOf(A.K.lines.defeat[1]) < 0) X.blanket = Math.min(1, X.blanket + 1 / 60);
+    if (X.blanket >= 1 && A.lineQ.length < 2) X.sleep = 1;
+  },
+  /* ---------- drawing ---------- */
+  thing(q, x, X) {
+    const f = L.arena.floorY, on = q.on, S = QT[q.k], s = q.sq > 0 ? Math.round(Math.sin(q.sq / 14 * Math.PI) * 4) : 0, be = on ? Math.floor(q.t / 6) % 2 : 0, y = f, O = '#1b1220';
+    x = Math.round(x); const R = (c, a, d, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + d, w, h); };
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, f - 1, S.w * 0.62, 3, 0, 0, 6.284); ctx.fill();
+    ctx.save(); if (s || be) { ctx.translate(x, f); ctx.scale(1 + s * 0.03, 1 - s * 0.05 - be * 0.03); ctx.translate(-x, -f); }
+    if (q.k === 'radio') {   /* a jukebox: a round rainbow top, a record going round, a big speaker */
+      R(O, -15, -30, 30, 30); R(O, -13, -34, 26, 5); R(O, -10, -37, 20, 4); R('#a8482a', -14, -29, 28, 28); R('#a8482a', -12, -33, 24, 5); R('#a8482a', -9, -36, 18, 4); R('#7a2f1a', 11, -29, 3, 28); R('#d8743a', -14, -29, 2, 27);
+      const C = on ? ['#ff5a5a', '#ffd34a', '#7be37b', '#5ab8ff'] : ['#6a3a3a', '#6a5a3a', '#3a5a3a', '#3a4a6a']; C.forEach((c, k) => { const i = on ? (k + Math.floor(q.t / 10)) % 4 : k; R(C[i], -10 + k * 2, -34 + k * 2, 20 - k * 4, 2); R(C[i], -12 + k * 2, -32 + k * 2, 2, 12 - k); R(C[i], 10 - k * 2, -32 + k * 2, 2, 12 - k); });
+      R(O, -5, -26, 10, 7); R('#2a2440', -4, -25, 8, 5); const a = on ? q.t / 5 : 0.6; R('#8a86a8', -3, -24, 6, 3); R('#e8364b', Math.round(Math.cos(a) * 2) - 1, -23 + Math.round(Math.sin(a)), 2, 1);
+      R(O, -11, -17, 22, 14); R('#4a2a1a', -10, -16, 20, 12); for (let k = 0; k < 4; k++) R(on && (k + be) % 2 ? '#ffb86a' : '#8a5a34', -9, -15 + k * 3, 18, 1); R('#f6c445', -13, -19, 26, 1); for (const k of [-12, -8, -4]) R(on ? '#ffe27a' : '#8a7a4a', k, -2, 2, 1);
+    } else if (q.k === 'bells') {   /* four jingle bells in a row on a rack */
+      R(O, -17, -32, 4, 32); R(O, 13, -32, 4, 32); R('#c98f5a', -16, -31, 2, 30); R('#c98f5a', 14, -31, 2, 30); R(O, -19, -3, 8, 3); R(O, 11, -3, 8, 3); R('#8a5a34', -18, -2, 6, 1); R('#8a5a34', 12, -2, 6, 1); R(O, -18, -32, 36, 5); R('#c83a4a', -17, -31, 34, 3); for (let k = 0; k < 6; k++) R('#ffffff', -15 + k * 6, -31, 2, 3);
+      for (let k = 0; k < 4; k++) { const sw = on ? Math.round(Math.sin(q.t / 4 + k * 1.7) * 2) : 0, bx = -14 + k * 7 + sw, by = -26 + (k % 2) * 4; R('#e8364b', -11 + k * 7 + Math.round(sw / 2), -28, 2, by + 30); R(O, bx, by + 3, 8, 9); R(on ? '#f6c445' : '#a88a3a', bx + 1, by + 4, 6, 7); R(on ? '#fff3b0' : '#c9ae5a', bx + 2, by + 4, 2, 3); R(O, bx + 1, by + 8, 6, 1); R(O, bx + 3, by + 9, 2, 2); }
+      R('#2f9a4a', -4, -35, 4, 4); R('#2f9a4a', 1, -35, 4, 4); R('#e8364b', -1, -34, 3, 3);
+    } else if (q.k === 'drum') {   /* a wind-up drummer in a tall hat, the key turning in his back */
+      const d = q.d < 0 ? -1 : 1, M = (c, a, e, w, h) => R(c, d > 0 ? a : -a - w, e, w, h), w = on && L.arena.boss.phase >= 2 ? Math.floor(q.t / 6) % 2 : 0;
+      M(O, -6, -6 - w, 5, 6 + w); M(O, 1, -7 + w, 5, 7 - w); M('#2a3a8a', -5, -6, 3, 4 - w); M('#2a3a8a', 2, -6, 3, 3 + w); M(O, -7, -17, 14, 12); M('#d8324a', -6, -16, 12, 10); M('#ffffff', -6, -12, 12, 1); M('#f6c445', -1, -16, 2, 9); M('#f6c445', -8, -17, 4, 2); M('#f6c445', 4, -17, 4, 2);
+      M(O, -6, -25, 12, 9); M('#f0c090', -5, -24, 10, 7); M(O, -1, -22, 2, 2); M(O, 3, -22, 2, 2); M('#ff8a8a', -4, -20, 2, 2); M(on ? '#8f1f34' : O, 1, -19, 3, on ? 2 : 1); M(O, -7, -35, 14, 11); M('#33304a', -6, -34, 12, 8); M('#f6c445', -6, -27, 12, 2); M('#e8364b', -1, -33, 3, 4); M('#ffffff', 0, -38, 2, 4);
+      const kt = on ? Math.abs(Math.round(Math.cos(q.t / 6) * 4)) : 3; M(O, -11, -13, 5, 3); M('#c9cdd8', -10, -12, 4, 1); M(O, -14, -13 - kt, 4, 3 + kt * 2); M('#c9cdd8', -13, -12 - kt, 2, 1 + kt * 2);
+      M(O, 3, -13, 13, 9); M('#f4f1e8', 4, -12, 11, 2); M('#3a78d8', 4, -10, 11, 5); for (let k = 0; k < 3; k++) M('#f6c445', 5 + k * 4, -10, 1, 5); const h1 = be ? -20 : -15, h2 = be ? -15 : -20; M('#c98f5a', 7, on ? h1 : -14, 2, on ? -12 - h1 : 2); M('#c98f5a', 12, on ? h2 : -14, 2, on ? -12 - h2 : 2); if (on) { M('#ffffff', 6, h1 - 1, 3, 2); M('#ffffff', 11, h2 - 1, 3, 2); }
+    } else {   /* a singing fish on a wooden board */
+      R(O, -3, -12, 6, 12); R('#7a4a2a', -2, -11, 4, 10); R(O, -10, -3, 20, 3); R('#8a5a34', -9, -2, 18, 1); R(O, -18, -29, 36, 19); R(O, -16, -31, 32, 23); R('#8a5a34', -17, -28, 34, 17); R('#8a5a34', -15, -30, 30, 21); R('#b07a48', -15, -30, 30, 2); R('#6a4224', -15, -11, 30, 2);
+      const fl = on ? Math.round(Math.sin(q.t / 5) * 3) : 0, mo = on && Math.floor(q.t / 9) % 3 ? 4 : 1, hd = on ? Math.round(Math.sin(q.t / 9) * 2) - 1 : 0, B = on ? '#4aa87a' : '#5a8a78', D = on ? '#2f7a56' : '#3f6a58', Y = '#d8f0b0';
+      R(O, 7, -26 + fl, 9, 5); R(O, 7, -19 + fl, 9, 5); R(D, 8, -25 + fl, 7, 3); R(D, 8, -18 + fl, 7, 3); R(O, -9, -26, 19, 13); R(B, -8, -25, 17, 11); R(Y, -8, -17, 15, 3); R(D, -4, -23, 2, 2); R(D, 0, -21, 2, 2); R(D, 4, -23, 2, 2); R(O, -4, -30, 9, 5); R(D, -3, -29, 7, 4); R('#e8364b', 1, -14, 4, 3);
+      R(O, -17, -27 + hd, 11, 8); R(B, -16, -26 + hd, 10, 6); R(O, -16, -20 + hd + mo - 1, 9, 4); R(Y, -15, -19 + hd + mo - 1, 8, 2); if (mo > 1) R('#8f1f34', -14, -20 + hd, 7, mo - 1); R('#ffffff', -12, -26 + hd, 4, on ? 4 : 1); if (on) R(O, -12, -25 + hd, 2, 2); else R(O, -12, -25, 4, 1);
+      R('#e8364b', -14, -32 + hd, 8, 4); R('#ffffff', -15, -29 + hd, 10, 2); R('#ffffff', -6, -31 + hd, 3, 3);   /* (his own Santa hat) */
+    }
+    ctx.restore();
+    /* the lamp: ON in red, off in grey */
+    const ly = f - S.h - (q.k === 'drum' ? 22 : q.k === 'fish' ? 16 : 14); if (on) glowDisc(x, ly + 4, 13, 'rgba(255,80,70,.75)', 0.45 + Math.abs(Math.sin(q.t / 8)) * 0.4);
+    ctx.fillStyle = O; ctx.fillRect(x - 10, ly - 1, 20, 11); ctx.fillStyle = on ? '#e8364b' : '#3f4a5a'; ctx.fillRect(x - 9, ly, 18, 9); ctx.fillStyle = on ? '#ff8a8a' : '#5a6678'; ctx.fillRect(x - 9, ly, 18, 1); ctx.textAlign = 'center'; ctx.font = 'bold 8px monospace'; ctx.fillStyle = on ? '#ffffff' : '#9aa6b8'; ctx.fillText(on ? 'ON' : 'OFF', x, ly + 8); ctx.textAlign = 'left';
+    if (q.fill > 2) { ctx.strokeStyle = 'rgba(17,19,43,.8)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, ly + 4, 15, 0, 6.284); ctx.stroke(); ctx.strokeStyle = '#7be3a3'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, ly + 4, 15, -1.571, -1.571 + q.fill / 24 * 6.284); ctx.stroke(); ctx.lineWidth = 1; }
+  },
+  /* sound you can see: rings out to both sides, and a note now and then */
+  sound(q, x) {
+    const f = L.arena.floorY, S = QT[q.k], y = f - S.h * 0.6; if (q.on) {
+      ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = S.c; for (let k = 0; k < 3; k++) { const r = (q.t * 0.55 + k * 11) % 33, a = 0.75 * (1 - r / 33); if (a < 0.06) continue; ctx.globalAlpha = a; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(x + d * (S.w * 0.28), y, S.w * 0.35 + r, d > 0 ? -0.62 : 3.142 - 0.62, d > 0 ? 0.62 : 3.142 + 0.62); ctx.stroke(); } } ctx.restore();
+      const n = q.t % 80, u = n / 80; if (n > 4) { const nx = Math.round(x + (q.k === 'bells' || q.k === 'fish' ? 14 : -14) + Math.sin(n / 9) * 4), ny = Math.round(f - S.h - 14 - u * 30); ctx.save(); ctx.globalAlpha = Math.min(1, (1 - u) * 1.6); for (const [c, o] of [['#1b1220', 1], [S.c, 0]]) { ctx.fillStyle = c; ctx.fillRect(nx + o, ny + o, 4, 3); ctx.fillRect(nx + 3 + o, ny - 7 + o, 1, 8); ctx.fillRect(nx + 4 + o, ny - 7 + o, 3, 2); } ctx.restore(); }
+    } else if ((q.off || 0) > 40 && L.arena.state !== 'fight' && frame % 90 < 60) { ctx.fillStyle = '#cfd8ff'; ctx.font = 'bold 7px monospace'; ctx.fillText('z', x + 6, f - S.h - 18 - (frame % 90) / 6); }
+  },
+  back(A, cx) {
+    const X = A.xf, b = A.boss, f = A.floorY, bc = b.x + b.w / 2;
+    if (A.state === 'fight' && b.state === 'windup' && b.cur === 'wave') {   /* how far his stomp will shake */
+      const u = 1 - b.t / (b.w0 || 60), a = 0.28 + Math.abs(Math.sin(frame / 4)) * 0.22, x0 = Math.max(xfLo(A), bc - X.reach), x1 = Math.min(xfHi(A), bc + X.reach); ctx.fillStyle = 'rgba(255,150,60,' + a.toFixed(2) + ')'; ctx.fillRect(Math.round(x0 - cx), f - 4, Math.round(x1 - x0), 4); ctx.fillStyle = '#ffd36a'; ctx.fillRect(Math.round(bc - (bc - x0) * u - cx), f - 5, Math.round((x1 - x0) * u), 2); for (const e of [x0, x1]) { ctx.fillStyle = '#ff8a3d'; ctx.fillRect(Math.round(e - cx) - 1, f - 12, 3, 12); }
+    }
+    if (A.state === 'fight' && (b.state === 'windup' && b.cur === 'charge' || b.state === 'charge')) {   /* which way he will run: arrows along the floor */
+      const s = b.state === 'charge' ? b.dir : b.face || 1, x0 = bc + s * 22, x1 = s > 0 ? xfHi(A) - 6 : xfLo(A) + 6; for (let x = x0, k = 0; s > 0 ? x < x1 : x > x1; x += s * 16, k++) { ctx.globalAlpha = (k + 99 - Math.floor(frame / 5) % 99) % 4 === 0 ? 0.95 : 0.45; ctx.fillStyle = '#ff6a5a'; for (let q = 0; q < 4; q++) ctx.fillRect(Math.round(x - cx + s * q), f - 9 + q, 3, 8 - q * 2); } ctx.globalAlpha = 1;
+    }
+    if (A.state === 'wait' && !paused) for (const q of X.things) q.t++;   /* he hears them from outside */
+    for (const q of X.things) { let x = q.x - cx; if (A.state === 'fight' && b.state === 'windup' && b.cur === 'wave' && !q.on && Math.abs(q.x - bc) < X.reach) x += frame % 4 < 2 ? 1 : -1; this.sound(q, Math.round(x)); this.thing(q, x, X); }
+  },
+  front() {},
+  /* the Humbug himself: the quieter it is, the heavier his eyelids */
+  boss(A, x, y, f, st) {
+    if (st === 'wait') return false;
+    const X = A.xf; if (!X) return false; const z = 4 - this.left(X), nap = X.nap, sl = nap && !(A.state !== 'fight' && !X.sleep), W0 = (c, a, d, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + (f > 0 ? a : -a - w)), Math.round(y + d), w, h); };
+    const face = '#d8c49a', O = '#1b1220';
+    if (!nap) {
+      xFace('xhumbug', x, y, f, st === 'windup' ? 'windup' : ''); const d = st === 'windup' ? -2 : 0;
+      if (z >= 1 || st === 'yawn') { const h = st === 'yawn' ? 2 : Math.min(2, z - 1); W0('#a88a6a', 10, -11 + d, 2, 1); W0('#a88a6a', 15, -11 + d, 2, 1); if (h > 0) for (const a of [10, 15]) W0(face, a - 1, -14 + d, 4, h); }   /* bags under his eyes, then the lids come down */
+      else if (frame % 40 < 26) { const s = frame % 40; W0('rgba(255,255,255,' + (0.7 - s / 40).toFixed(2) + ')', 2, -30 - s / 3, 4, 4); W0('rgba(255,255,255,' + (0.7 - s / 40).toFixed(2) + ')', 16, -28 - s / 3, 4, 4); }   /* steam */
+      if (st === 'yawn') { const o = Math.round(Math.sin(clamp(A.boss.t / 74, 0, 1) * Math.PI) * 5); W0(O, 9, -11, 9, 3 + o); W0('#8a3a3a', 10, -10, 7, 1 + o); }
+      return true;
+    }
+    /* in bed, more or less: his head on the pillow, the shell going up and down */
+    const br = Math.round(Math.sin(frame / 22) * 1), P0 = (c, a, d, w, h) => W0(c, a, d, w, h);
+    P0(O, 1, -10, 30, 10); P0('#ffffff', 2, -9, 28, 8); P0('#cfdcf0', 2, -3, 28, 2); P0('#cfdcf0', 25, -8, 2, 5);
+    ctx.fillStyle = O; ctx.beginPath(); ctx.ellipse(x - f * 5, y - 10 - br * 0.5, 17, 11 + br * 0.5, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#4f7a34'; ctx.beginPath(); ctx.ellipse(x - f * 5, y - 10 - br * 0.5, 16, 10 + br * 0.5, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#6f9f48'; ctx.beginPath(); ctx.ellipse(x - f * 7, y - 14 - br, 9, 4, 0, 0, 6.284); ctx.fill(); W0('#35561f', -6, -20 - br, 1, 18); for (const [a, e] of [[-15, -12], [-10, -7], [0, -15]]) W0('#35561f', a, e, 3, 3);
+    W0(O, 6, -20, 14, 13); W0(face, 7, -19, 12, 11); if (sl) { W0(O, 9, -13, 3, 1); W0(O, 14, -13, 3, 1); } else { W0(O, 10, -14, 2, 2); W0(O, 15, -14, 2, 2); W0(face, 9, -15, 9, 1); } W0('#4a3018', 9, -17, 3, 1); W0('#4a3018', 14, -17, 3, 1); W0('#ffb0a0', 8, -11, 2, 2); W0('#ffb0a0', 16, -11, 2, 2); W0('#8a3a3a', 11, -10, 4, 1);
+    W0(O, 6, -25, 14, 6); W0('#6a78c8', 7, -24, 12, 5); W0(O, 16, -23, 9, 6); W0('#6a78c8', 16, -22, 8, 4); W0(O, 22, -19, 6, 6); W0('#ffffff', 23, -18, 4, 4); W0('#ffffff', 7, -20, 12, 2);
+    if (X.blanket > 0) {   /* Mom's blanket floats down over him, and two orange earplugs */
+      const k = X.blanket, e = 1 - Math.pow(1 - k, 3), dy = -Math.round((1 - e) * 60); ctx.save(); ctx.globalAlpha *= Math.min(1, k * 3); W0(O, -26, -20 + dy, 31, 20); W0('#c83a52', -25, -19 + dy, 29, 18); for (let q = 0; q < 4; q++) W0('#e86a7e', -22 + q * 7, -19 + dy, 3, 18); W0('#ffffff', -25, -11 + dy, 29, 2); W0('#ffffff', 1, -19 + dy, 3, 18); for (let q = 0; q < 7; q++) W0('#ffd0d8', -25 + q * 4, -2 + dy, 2, 2); ctx.restore(); if (k > 0.6) { W0(O, 4, -14, 4, 4); W0('#ff9a3a', 5, -13, 3, 2); W0(O, 18, -14, 4, 4); W0('#ff9a3a', 18, -13, 3, 2); }
+    }
+    if (sl) for (let k = 0; k < 3; k++) { const u = ((frame + k * 36) % 108) / 108, s = 7 + Math.round(u * 5); ctx.globalAlpha = Math.min(1, (1 - u) * 2); ctx.font = 'bold ' + s + 'px monospace'; ctx.fillStyle = O; const zx = x + f * (22 + u * 18) + Math.sin(u * 9) * 3, zy = y - 26 - u * 34; ctx.fillText('Z', zx + 1, zy + 1); ctx.fillStyle = '#ffffff'; ctx.fillText('Z', zx, zy); ctx.globalAlpha = 1; }
+    if (sl && A.state === 'fight') { const s = Math.abs(Math.sin(frame / 24)) * 4 + 2; ctx.fillStyle = 'rgba(190,225,255,.75)'; ctx.beginPath(); ctx.arc(x + f * 20, y - 11, s, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(x + f * 20 - s * 0.4), Math.round(y - 11 - s * 0.4), 2, 2); }   /* the bubble */
+    return true;
+  },
+  tells(A, cx) {
+    const X = A.xf, b = A.boss, n = this.left(X), f = A.floorY; if (A.state !== 'fight') return;
+    const lo = xfLo(A), mid = Math.round((lo + xfHi(A)) / 2 - cx), w = 16 * 7 + 26, x0 = mid - (w >> 1), y0 = 86;   /* the noise meter: sixteen bars, four for every noisy thing */
+    ctx.fillStyle = 'rgba(17,19,43,.86)'; ctx.fillRect(x0 - 3, y0 - 3, w + 6, 30); ctx.fillStyle = n ? '#ff8a6a' : '#7be3a3'; ctx.fillRect(x0 - 3, y0 - 3, w + 6, 1); ctx.fillRect(x0 - 3, y0 + 26, w + 6, 1);
+    const sx = x0 + 3, sy = y0 + 12; ctx.fillStyle = n ? '#ffffff' : '#7be3a3'; ctx.fillRect(sx, sy - 3, 4, 6); ctx.fillRect(sx + 4, sy - 5, 2, 10); ctx.fillRect(sx + 6, sy - 7, 2, 14); if (n) { for (let k = 0; k < Math.min(3, n); k++) ctx.fillRect(sx + 10 + k * 3, sy - 2 - k * 2, 1, 4 + k * 4); } else { ctx.fillStyle = '#7be3a3'; for (let k = 0; k < 5; k++) { ctx.fillRect(sx + 11 + k, sy - 2 + k, 1, 1); ctx.fillRect(sx + 15 - k, sy - 2 + k, 1, 1); } }
+    X.lvl = lerp(X.lvl == null ? 16 : X.lvl, n * 4, 0.14); for (let k = 0; k < 16; k++) { const on = k < X.lvl - 0.3, h = on ? 7 + Math.round(k * 0.7 + Math.abs(Math.sin(frame / 5 + k * 1.9)) * 5) : 2, c = !on ? '#4a5268' : k < 4 ? '#7be37b' : k < 8 ? '#d8e04a' : k < 12 ? '#ffb03a' : '#ff5a4a'; ctx.fillStyle = c; ctx.fillRect(x0 + 24 + k * 7, y0 + 23 - Math.min(22, h), 5, Math.min(22, h)); }
+    if (b.state === 'yawn' || b.state === 'nod' || b.state === 'hurt') return;
+    const noisy = X.things.filter((q) => q.on), word = touchFirst() ? 'LAND ON IT OR KICK' : 'LAND ON IT OR KICK (X)';
+    if (b.phase === 1 && X.hushed < 2 && noisy.length) { const q = noisy.slice().sort((p, r) => Math.abs(p.x - xfPc()) - Math.abs(r.x - xfPc()))[0]; xfArrow(q.x - cx, f - QT[q.k].h - (q.k === 'drum' ? 26 : q.k === 'fish' ? 20 : 18), word, '#7be3a3'); }
+    else if (n === 1) xfArrow(noisy[0].x - cx, f - QT[noisy[0].k].h - (noisy[0].k === 'drum' ? 26 : noisy[0].k === 'fish' ? 20 : 18), 'LAST ONE!', '#7be3a3');
+  },
+  bot(A) {
+    const X = A.xf, b = A.boss, pc = xfPc(), bc = b.x + b.w / 2, d = bc - pc, lo = xfLo(A) + 12, hi = xfHi(A) - 12; let dir = 0, jump = false, kick = false;
+    const roll = A.shots.some((s) => s.roll && Math.abs(s.x + s.w / 2 - pc) < 40 && sign(pc - s.x) === sign(s.vx)), air = A.shots.find((s) => !s.roll && !s.friendly && s.tx != null && Math.abs(s.tx - pc) < 20 && s.vy > 0 && A.floorY - s.y < 80);
+    if (b.state === 'yawn' || b.state === 'nod' || b.state === 'hurt') return { dir: Math.abs(d) < 50 ? -sign(d) || 1 : 0, jump: false, kick: false };
+    const noisy = X.things.filter((q) => q.on), goal = noisy.sort((p, q) => (b.phase >= 3 ? (p.k === 'fish') - (q.k === 'fish') : 0) || Math.abs(q.x - bc) - Math.abs(p.x - bc))[0];   /* the one next to him comes last */
+    const wait = noisy.length === 1 && b.state === 'windup' && b.cur === 'wave' && Math.abs(goal.x - bc) < X.reach;   /* (let him stomp first) */
+    if (goal) { const e = goal.x - pc, S = QT[goal.k]; dir = Math.abs(e) > 6 ? sign(e) : 0; if (Math.abs(e) < S.w / 2 + 16 && !wait) { if (P.face === sign(e) || Math.abs(e) < 8) kick = true; } if (wait && Math.abs(e) < 60) dir = 0; }
+    const near = Math.abs(d) < 46 && (dir === sign(d) || dir === 0); if (near && b.state !== 'yawn') { if (dir) jump = true; else dir = -sign(d); }
+    if (b.state === 'charge' && Math.abs(d) < 74 && sign(b.vx) === -sign(d)) { jump = Math.abs(d) < 62; dir = sign(d); }
+    if (air && !jump) dir = sign(pc - air.tx) || 1; if (roll) jump = true; if (pc < lo && dir < 0 || pc > hi && dir > 0) dir = 0;
+    return { dir: dir, jump: jump, kick: kick };
+  },
+  info: (X) => ({ on: X.things.filter((q) => q.on).map((q) => q.k), things: X.things.map((q) => ({ k: q.k, x: Math.round(q.x), on: q.on, off: q.off })), hushed: X.hushed, woken: X.woken, nap: X.nap, reach: X.reach, wave: X.wave ? { x: Math.round(X.wave.x), r: Math.round(X.wave.r), R: X.wave.R } : null })
+};
 /* the dev robot: a plan from the fight, then the same keys as everywhere else */
 function xfBot(A) {
   const q = XF[A.K.xf].bot(A);
@@ -27443,28 +27905,30 @@ Object.assign(ARENA_KINDS, {
     phases: ARENA_KINDS['raccoon-king'].phases.map((p, k) => Object.assign({}, p, { windup: [56, 48, 42][k], rest: [42, 34, 28][k], tired: [180, 160, 140][k] }))
   }),
   'xmas-elves': Object.assign({}, ARENA_KINDS.barker, {
-    base: 'barker', name: 'MR. TALLMAN (A NORMAL ADULT)', who: 'MR. TALLMAN', w: 20, h: 40, scale: 1, sprite: null, draw: 'xface', xface: 'xelves',
-    shot: 'xbauble', rainShot: 'xbauble', roller: 'xsnow', minion: 'elf', bonk: 'WOBBLE!', hugWord: 'OKAY, OKAY!',
-    hint: 'Dodge the bouncing ornaments. When the coat starts to WOBBLE, <b>STOMP!</b>',
-    smarter: ['They FAKE a throw now and aim where you are GOING. Ornaments fall on the shadows, and two more elves run in!'],
+    base: 'barker', xf: 'boxes', name: 'MR. TALLMAN (A NORMAL ADULT)', who: 'MR. TALLMAN', w: 20, h: 40, scale: 1, sprite: null, draw: 'xface', xface: 'xelves',
+    shot: 'xbauble', rainShot: 'xbauble', roller: 'xsnow', minion: 'elf', bonk: 'GOTCHA!', hugWord: 'OKAY, OKAY!', soon: 'NOT THE HAT!',
+    hint: 'Dodge the ornaments! When an elf peeks out of a box, <b>LAND ON THE LID!</b>',
+    smarter: ['The boxes swap places now, and one is a SURPRISE. Watch closely!', 'Santa beards! The smallest elf is on YOUR side: he points.'],
     friend: '🧝 <b>THREE VERY SORRY ELVES!</b> They hand back the marshmallows. Most of them.',
-    lines: { intro: ['t_x_elf_01', 't_x_elf_k1', 't_x_elf_02'], retry: ['t_x_elf_01'], phase: [null, 't_x_elf_p2'], first: { toss: 't_x_elf_t' }, defeat: ['t_x_elf_d1', 't_x_elf_k2', 't_x_elf_d2'] },
-    phases: [
-      { walk: 0.55, windup: 64, rest: 60, tired: 175, pattern: ['toss', 'roll'], n: 2, speed: 1.1, bounce: true },
-      { walk: 0.8, windup: 52, rest: 50, tired: 145, pattern: ['rain', 'toss', 'roll'], n: 3, throwN: 2, speed: 1.25, bounce: true, feint: true, minions: 2 }
+    lines: { intro: ['t_x_elf_01', 't_x_elf_k1', 't_x_elf_02'], retry: ['t_x_elf_01'], phase: [null, 't_x_elf_p2', 't_x_elf_p3'], first: { toss: 't_x_elf_t', trip: 't_x_elf_s', hide: 't_x_elf_k3', caught: 't_x_elf_c', jack: 't_x_elf_j' }, defeat: ['t_x_elf_d1', 't_x_elf_dd', 't_x_elf_k2', 't_x_elf_d2'] },
+    phases: [   /* find: how many elves are in the boxes; jacks: Santas on a spring; swaps: how often two boxes trade places before a peek; eyes, up: how long only the eyes show, and then the elf */
+      { walk: 0.55, windup: 64, rest: 56, pattern: ['toss', 'toss'], n: 1, speed: 1, find: 3, jacks: 0, swaps: 0, swapT: 60, eyes: 44, up: 112, gap: 24 },
+      { walk: 0.8, windup: 52, rest: 46, pattern: ['roll', 'toss'], n: 2, throwN: 2, speed: 1.2, bounce: true, find: 3, jacks: 1, swaps: 1, swapT: 54, eyes: 40, up: 100, gap: 20 },
+      { walk: 0.9, windup: 50, rest: 42, pattern: ['rain', 'toss'], n: 3, throwN: 2, speed: 1.25, bounce: true, find: 2, jacks: 2, swaps: 2, swapT: 46, eyes: 40, up: 96, gap: 18 }
     ]
   }),
   'xmas-humbug': Object.assign({}, ARENA_KINDS.moose, {
-    base: 'moose', name: 'THE HUMBUG', who: 'THE HUMBUG', w: 30, h: 24, draw: 'xface', xface: 'xhumbug',
-    shot: 'xcoal', rainShot: 'xcoal', roller: 'xcoal', wave: 'shock', minion: 'coal', pat: 'STOMP', bonk: 'BAH!', hugWord: 'GOOD NIGHT!',
-    soon: 'NOT YET! WAIT TILL HE NODS OFF',
-    hint: 'Jump his charge, jump his shockwaves, dodge the coal. When he nods off, <b>STOMP</b> to wake him up!',
-    smarter: ['He FAKES a charge now, and coal falls on the shadows. Two lumps of coal hop in!'],
+    base: 'moose', xf: 'quiet', name: 'THE HUMBUG', who: 'THE HUMBUG', w: 30, h: 24, draw: 'xface', xface: 'xhumbug',
+    shot: 'xcoal', rainShot: 'xcoal', roller: 'xcoal', wave: 'shock', minion: 'coal', bonk: 'BAH!', hugWord: 'GOOD NIGHT!',
+    soon: 'NOT HIM! THE NOISE!',
+    hint: "He can't sleep! <b>Turn OFF all four noisy things:</b> land on them or kick them.",
+    smarter: ['The DRUMMER walks about now. Coal falls on the shadows!', 'The FISH starts again by itself after a while. Which one goes last?'],
     friend: '🪲 <b>THE HUMBUG IS FAST ASLEEP!</b> Earplugs in, blanket on. Tiptoe, everybody.',
-    lines: { intro: ['t_x_hum_01', 't_x_hum_k1', 't_x_hum_02'], retry: ['t_x_hum_01'], phase: [null, 't_x_hum_p2'], first: { charge: 't_x_hum_c', toss: 't_x_hum_t' }, defeat: ['t_x_hum_d1', 't_x_hum_m1', 't_x_hum_d2', 't_x_hum_k2'] },
-    phases: [
-      { walk: 0.5, windup: 66, rest: 62, tired: 180, pattern: ['toss', 'charge', 'wave'], n: 1, speed: 1.1 },
-      { walk: 0.75, windup: 54, rest: 50, tired: 150, pattern: ['rain', 'charge', 'wave', 'toss'], n: 3, throwN: 2, speed: 1.25, feint: true, minions: 2 }
+    lines: { intro: ['t_x_hum_01', 't_x_hum_k1', 't_x_hum_02', 't_x_hum_h'], retry: ['t_x_hum_01'], phase: [null, 't_x_hum_p1', 't_x_hum_p3'], phaseMore: [null, 't_x_hum_p2'], first: { charge: 't_x_hum_c', toss: 't_x_hum_t', woken: 't_x_hum_w', quiet: 't_x_hum_dd' }, defeat: ['t_x_hum_d1', 't_x_hum_m1', 't_x_hum_d2', 't_x_hum_k2'] },
+    phases: [   /* reach: how far his stomp shakes; dash: how fast he charges; fish: how long the fish stays quiet */
+      { walk: 0.5, windup: 66, rest: 44, pattern: ['wave', 'toss', 'charge'], n: 1, speed: 1.1, reach: 90, dash: 2.2 },
+      { walk: 0.65, windup: 58, rest: 50, pattern: ['wave', 'rain', 'charge', 'toss'], n: 2, throwN: 1, speed: 1.15, reach: 94, dash: 2.4 },
+      { walk: 0.75, windup: 58, rest: 46, pattern: ['charge', 'wave', 'rain', 'wave', 'toss'], n: 3, throwN: 2, speed: 1.2, reach: 98, dash: 2.5, fish: 230 }
     ]
   }),
   'xmas-wizard': Object.assign({}, ARENA_KINDS.foreman, {
