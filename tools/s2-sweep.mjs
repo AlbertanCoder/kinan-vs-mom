@@ -334,6 +334,13 @@ function pageInstall() {
       if (C && !C[2] && at > C[0] && cx < C[0] + 8) return cx > C[0] - 22 ? { to: C[1] + 40, jump: 18 } : { to: C[0] - 6 };
       return cx > s[0] - 6 || cx < s[0] - 24 ? { to: at } : { fire: true, face: 1 };
     },
+    cart(g, m, q) {
+      const { P } = g, cx = P.x + P.w / 2, mid = q.x + q.w / 2;
+      if (q.on) return q.side > 0 ? { to: cx + 60 } : q.go ? Math.abs(cx - mid) > 20 ? { to: mid } : { still: true } : cx < q.x + 24 ? { to: q.x + 40 } : { fire: true, face: 1 };
+      if (cx > q.lever + 40) return P.onGround ? null : { to: mid };
+      if (q.go) return { still: true }; if (q.side < 0) return { to: cx + 60 };
+      return cx > q.lever - 6 || cx < q.lever - 22 ? { to: q.lever - 14 } : { fire: true, face: 1 };
+    },
     truck(g, m, q) {
       const { P } = g, cx = P.x + P.w / 2, feet = P.y + P.h, mid = q.x + q.w / 2, under = () => { const d = q.rx[0] - cx; return Math.abs(d) > 4 ? { to: q.rx[0] } : { still: true, jump: P.onGround ? 18 : 0 }; };
       const waits = q.st === 'warm' || q.st === 'go' && q.v > 0;
@@ -570,7 +577,7 @@ function pageInstall() {
       if (at < 1e9) {
         const walls = L.tw.onB.concat(L.tw.offB).filter(([c, r]) => !over(c) && c < col && solid(c, r)).map((b) => b[0]), back = Math.max(-1, ...walls);
         const sw = Object.keys(L.tw.swAt).map((q) => q % L.w).filter((c) => c < at && c > back && at - c < 14).sort((a, b) => b - a)[0];
-        if (sw != null) { tx = sw * T + T / 2; if (Math.abs(tx - cx) <= 4) { still = true; wantJump = true; holdN = 18; } }
+        if (sw != null) { tx = sw * T + T / 2; const swr = Math.min(...Object.keys(L.tw.swAt).filter((q) => q % L.w === sw).map((q) => Math.floor(q / L.w))); if (P.onGround && feet <= swr * T + 2) { if (Math.abs(tx - cx) < 34) tx = cx - 60; } else /* (he landed ON the switch: step down first) */ if (Math.abs(tx - cx) <= 4) { still = true; wantJump = true; holdN = 18; } }
       }
     }
     const Z0 = S.pz && k.puz ? k.puz() : null; m.pz = Z0;

@@ -94,3 +94,11 @@ def stone_crack(a):     # 3: the first one drops into the crack and closes it, t
     x = a.c; a.g(x, x + 17); pit(a, x + 18, x + 19); a.g(x + 20, x + 34); stop(a, x); stop(a, x + 33)
     toy(a, 'stone', x, stones=[x + 9, x + 12], net=x + 24, gate=x + 28, crack=[x + 18, x + 19], bell=x + 1, board=[x + 4, x + 7, 9], end=x + 30)
     a.cand([[x + 14, 10], [x + 16, 10], [x + 18, 9], [x + 19, 9], [x + 22, 10], [x + 31, 10]]); gold(a, x + 5, 5); flat(a, x, x + 32); a.c += 35
+
+# ---- 9: the train roofs are the toy already; a loose wagon between two cars, and what the slabs over the roofs hang from
+def wagon(a):           # a gap seventeen wide: kick the coupling, the wagon rolls up; kick again on its roof, and it takes him over
+    x = a.c; a.g(x, x + 5); stop(a, x); w = x + 6; a.hazards.append([w, 13, w + 16, 14])
+    toy(a, 'cart', x, lever=x + 4, x0=w, x1=w + 16, w=8)
+    a.cand([[x + 2, 10], [w + 2, 10], [w + 5, 9], [w + 8, 9], [w + 11, 9], [w + 14, 10]]); a.c += 23
+def mountain(a, c0, c1): toy(a, 'tunnel', c0, c0=c0, c1=c1, r=7)
+def gantry(a, x): toy(a, 'gantry', x, c0=x + 5, c1=x + 9, r0=4, r1=5)   # (the ledge of shapes.spring1)
