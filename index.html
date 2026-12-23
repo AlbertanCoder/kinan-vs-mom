@@ -7603,7 +7603,7 @@ function arenaHit(b, A, lamp) {
   if (A.kind === 'goalie') { b.h = A.K.h; b.y = A.floorY - b.h; }
   if (A.K.tall) arenaSize(A, A.K.w, A.K.h);   /* World 7: the slug lies back down */
   toastHold = 0;
-  const how = '🧠 <b>' + A.K.who + ' IS GETTING ' + (b.phase >= 3 ? 'SMARTEST' : 'SMARTER') + '!</b> ' + (A.K.smarter[b.phase - 2] || ''); toast(how, readMs(how), true);
+  const how = (A.K.next ? A.K.next[b.phase - 2] : '🧠 <b>' + A.K.who + ' IS GETTING ' + (b.phase >= 3 ? 'SMARTEST' : 'SMARTER') + '!</b> ') + (A.K.smarter[b.phase - 2] || ''); toast(how, readMs(how), true);
   arenaSayPhase(A, A.K.lines.phase[b.phase - 1]);
   if (A.K.xf) { const how = A.K.lines.intro[A.K.lines.intro.length - 1]; A.lineQ = A.lineQ.filter((q) => q !== how); if (A.K.lines.phaseMore) arenaSay(A, A.K.lines.phaseMore[b.phase - 1]); }   /* he has done it once: the how-to line has had its moment */
   arenaLog(A, 'phase');
@@ -9736,9 +9736,9 @@ function updHud() {
   el.cnt.title = got + ' of ' + totalCandles + (xLevel() ? ' candy canes' : ' candles');
   hudGold(false);
   /* taekwondo: in a level the button is always on — KICK, or POW (shoot) with the Confetti Blaster. A legacy stage keeps the old POW */
-  const kickBtn = !!(L && L.authored) && P.power !== 'popper';
+  const kickBtn = !!(L && L.authored) && (P.power !== 'popper' || shootoutOn());
   el.pow.disabled = !(P.power === 'popper' || kickBtn);
-  el.pow.textContent = P.power === 'popper' ? 'POW' : kickBtn ? 'KICK' : (P.rush > 0 ? 'RUSH' : 'POW');
+  el.pow.textContent = P.power === 'popper' && !kickBtn ? 'POW' : kickBtn ? 'KICK' : (P.rush > 0 ? 'RUSH' : 'POW');
   el.pow.setAttribute('aria-label', kickBtn ? 'Kick' : 'Superpower');
   renderPetStat();
   updateFriendButton();
@@ -11115,7 +11115,7 @@ function updatePlayer() {
   if (input.fireBuf > 0) input.fireBuf--;
   /* fixes run 2 (Shad: "when I have the party popper equipped I can't kick... I can't open a box"): with the Confetti
      Blaster, POW right beside a wooden board he faces is a KICK (it breaks the board); anywhere else it shoots */
-  const kickTheBoard = input.fireBuf > 0 && P.power === 'popper' && boardAhead();
+  const kickTheBoard = input.fireBuf > 0 && P.power === 'popper' && (boardAhead() || shootoutOn());   /* and in the hockey shootout it always is */
   if (input.fireBuf > 0 && P.power === 'popper' && !kickTheBoard && P.fireCd === 0 && blasts.length < 4) {
     blasts.push({ x: P.x + (P.face > 0 ? P.w : -6), y: P.y + 6, w: 6, h: 6, vx: P.face * 4.4, life: 55 });
     P.fireCd = 11; input.fireBuf = 0; SFX.pew();
@@ -12561,6 +12561,8 @@ function boardAhead() {
   }
   return false;
 }
+/* the hockey shootout (xmas-8): the button kicks, whatever he carries */
+const shootoutOn = () => !!(L && L.arena && L.arena.K.xf === 'shootout' && L.arena.state === 'fight');
 function kickTick() {
   boardBitsTick();
   if (P.kickCd > 0) P.kickCd--;
@@ -19538,6 +19540,7 @@ function drawArenaDrawn(A, b, bsx, sqX, sqY) {
   if (A.K.draw === 'grandmas') { w10DrawGrans(A); return; }   /* World 10: the two Grandmas, their picnic, Grandpa in his lawn chair */
   if (A.K.draw === 'momfinal') { w10DrawMom(A, b, bsx, sqX, sqY); return; }   /* World 10: Mom, her chores, the party */
   if (A.K.task) { drawArenaW11Boss(A, b, bsx, sqX, sqY); return; }   /* World 11: the guardians and Glitchy */
+  if (A.K.draw === 'xf') { if (!A.xf) xfFresh(A); XF[A.K.xf].boss(A, b, Math.round(camX), sqX, sqY, bsx - Math.round(b.x - Math.round(camX))); return; }   /* the shootout goalie, the hot engine: drawn by their own fight */
   if (A.K.xface) { ctx.save(); const bt = Math.round(b.y + b.h), mx = bsx + b.w / 2; ctx.translate(mx, bt); ctx.scale(sqX, sqY); ctx.translate(-mx, -bt); xFace(A.K.xface, mx, bt, b.face, b.state); ctx.restore(); return; }   /* the Christmas villains */
   const K = A.K, bottom = Math.round(b.y + b.h), bcx = bsx + b.w / 2;
   const pose = { w: b.w, h: b.h, face: b.face, vx: b.vx, onGround: true, kind: K.draw === 'bull' ? 'bronco' : K.draw,
@@ -28106,6 +28109,496 @@ Object.assign(ARENA_KINDS, {
 /* the bosses build up too, world by world: a bit less warning, shorter rests, quicker shots (the owner: "progressive, getting harder") */
 for (const [keys, q] of [[['xmas-goalie', 'xmas-conductor', 'xmas-moose'], 0.95], [['xmas-elves', 'xmas-humbug', 'xmas-wizard'], 0.88], [['xmas-chenoa', 'xmas-foreman', 'xmas-rex'], 0.8]])
   for (const k of keys) ARENA_KINDS[k].phases = ARENA_KINDS[k].phases.map((p) => Object.assign({}, p, { windup: Math.max(30, Math.round((p.windup || 60) * q)), rest: Math.max(24, Math.round((p.rest || 50) * q)), speed: (p.speed || 1) * (1 + (1 - q) / 2) }));
+/* ============================================================
+   THE SHOOTOUT (2026-12-23, xmas-8, the All-Night Goalie). A hockey shootout, not a stomp: he slides pucks along the ice
+   and Kinan KICKS them back at a real net. A kick on the ground is a LOW shot, a kick in the air a HIGH one, and the
+   goalie shows what he guards: standing tall with his glove up (shoot LOW, between his skates) or down on his pads (shoot
+   HIGH, over his hat). The wrong height is a save with a silly word, and the puck slides back for another try.
+     1  slow pucks; one that reaches his feet just stops there, ready to be kicked
+     2  the goalie changes his mind while the puck is on its way, or only pretends to
+     3  two at once, and one of them is a snowball (SPLAT)
+   A goal: the horn, the red lamp, the scoreboard. After a few misses the open corner lights up; after six in a row he is
+   tired and goes for a hot chocolate, and the net stands empty. Nobody is hit. K.xf = 'shootout' (see THE THREE FINALES).
+   ============================================================ */
+Object.assign(ARENA_LINES, {
+  t_x_goal_02: ['THE GOALIE', 'Score THREE on me, and I tell you EVERYTHING. That is the law of the rink!', 4.2, true],
+  t_x_goal_h: ['DAD', 'Watch his pads, bud! Standing tall? Shoot LOW. Down on the ice? JUMP and kick it HIGH!', 5.6, true],
+  t_x_goal_s: ['THE GOALIE', 'HA! Right in the mitten! My grandma shoots harder than that. And she is a GOALIE!', 4.8, true],
+  t_x_goal_p2: ['THE GOALIE', 'Lucky shot! Now I am AWAKE. And I change my mind a LOT!', 3.8, true],
+  t_x_goal_j: ['DAD', 'Hey, goalie! Why did the hockey player bring string? So he could TIE the game!', 5, true, 'wheeze'],
+  t_x_goal_p3: ['THE GOALIE', 'ONE more? Time for my SECRET pucks! One of them is NOT a snowball. I think.', 4.6, true],
+  t_x_goal_n: ['THE GOALIE', 'Phew. Hot chocolate break! Nobody shoot. ...I said NOBODY shoot!', 4.4, true],
+  t_x_goal_d0: ['THE GOALIE', 'Three goals! On ME! Kid, that was BEAUTIFUL. I am telling my grandma!', 4.6, true]
+});
+/* the goalie, front view, in 2 x 2 dots: his hat and face, then one body per pose */
+const GOAL_HEAD = ['....kkkk......', '...kwwwwk.....', '...kwwwwkk....', '...kkwwRRRk...', '...kRRRRRRRk..', '..kRRRRRRRRRk.', '.kwwwwwwwwwwwk', '.kQwwwwwwwwwQk',
+  '..kddSSSSSSdk.', '..kdSkSSSkSdk.', '..kdSSSSSSSdk.', '..kddSSuuSddk.', '...kddSSSddk..'];
+const GOAL_L = ['.......', '.......', '..kkkk.', '.kWWnWk', 'kWWnnWk', 'kWnnWWk', 'kWWWWWk', '.kkkkk.', '..kook.', '..kook.', '..kook.', '..kook.', '..kook.'];   /* the mitten, up */
+const GOAL_R = ['.......', '.......', '.kkkkkk', '.kwwwwk', '.kwRRwk', '.kwRRwk', '.kwRRwk', '.kwwwwk', '.kkkkkk', '..kook.', '..kook.', '..kook.', '..kook.'];   /* the blocker, up */
+const GOAL_MAPS = {
+  high: GOAL_HEAD.map((r, k) => GOAL_L[k] + r + GOAL_R[k]).concat(['..kooookkooooooooookkooook..', '...koooooooooooooooooooook..', '....koooooookwwkoooooookk...', '......koooookwwkoooook......', '......kooooooooooooook......', '......kJJJJJJJJJJJJJJk......',
+    '.....kJJJJJkkkkkkJJJJJk.....', '....kwwwwwk......kwwwwwk....', '...kwwwwwwk......kwwwwwwk...', '...kwQQQQwk......kwQQQQwk...', '..kwwwwwwk........kwwwwwwk..', '..kwQQQQwk........kwQQQQwk..', '..kwwwwwwk........kwwwwwwk..', '.kwwwwwwk..........kwwwwwwk.', '.kwQQQQwk..........kwQQQQwk.', '.kkkkkkkk..........kkkkkkkk.']),
+  ready: GOAL_HEAD.map((r) => '.......' + r + '.......').concat(['.....kkooooooooooooookk.....', '....kooooooooooooooooook....', '...kooooooookwwkoooooooook..', '..kWWWkkooookwwkooookkwwwwk.', '.kWWnWWkooooooooooookkwRRwk.', '.kWnnWWkJJJJJJJJJJJJkkwRRwk.', '..kWWWkkJJJJJJJJJJJJkkwRRwk.', '...kkk.kwwwwwkkwwwwwk.kkkk..',
+    '......kwwwwwwkkwwwwwwk......', '......kwQQQQwkkwQQQQwk......', '......kwwwwwwkkwwwwwwk......', '......kwQQQQwkkwQQQQwk......', '......kwwwwwwkkwwwwwwk......', '......kkkkkkkkkkkkkkkk......']),
+  low: GOAL_HEAD.map((r) => '.........' + r + '.........').concat(['.......kooooooooooooooook.......', '..kkkkkooooooookwwkooooookkkkkk.', '.kWWnWkooooooookwwkoooooookwwwwk', '.kWnnWkoooooooooooooooooookwRRwk', '..kWWkkJJJJJJJJJJJJJJJJJJkkwRRwk', '.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.', 'kwwwQwwwQwwwwwkJJkwwwwwQwwwQwwwk', 'kwwwQwwwQwwwwwkJJkwwwwwQwwwQwwwk', 'kwwwQwwwQwwwwwkkkkwwwwwQwwwQwwwk', 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'])
+};
+const goalArt = {};
+const GOAL_NO = { low: ['PAD SAVE!', 'NOPE!', 'NOT TODAY!', 'TICKLED MY TOES!', 'TOO LOW, JOE!'], high: ['GLOVE SAVE!', 'YOINK!', 'IN THE MITTEN!', 'TOO HIGH, GUY!', 'SNACK TIME!'] };
+/* a crisp line, dot by dot (pictures that are painted once: the net, the rails) */
+function xfLine(x0, y0, x1, y1, w) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let k = 0; k <= n; k++) ctx.fillRect(Math.round(x0 + (x1 - x0) * k / n), Math.round(y0 + (y1 - y0) * k / n), w || 1, w || 1); }
+const xfSlow = (A) => A.helped ? 0.78 : tough().soft ? 0.8 : tough().more ? 1.14 : 1;   /* how fast this fight's things run */
+XF.shootout = {
+  netX: (A) => xfHi(A) - 70,   /* the goal line: the front post */
+  fresh(A) { return { phase: 0, pucks: [], q: [], stance: 'high', next: 'high', sw: 0, fake: 0, n: 0, goals: 0, row: 0, saves: 0, shots: 0, misses: 0, nap: 0, lamp: 0, shake: 0, swing: 0, swoosh: null, kick: -1, word: 0, trick: null, melt: 0 }; },
+  /* what he guards from now on: he pops up straight first, so the change can be seen */
+  turn(X, s) { X.next = s; X.sw = 9; SFX.pop(); },
+  serve(A, b, ph, X) {
+    const gx = this.netX(A), v = ph.puck * xfSlow(A), x = gx - 36;
+    if (b.phase >= 3) { const snow = Math.random() < 0.5 ? 0 : 1; for (let k = 0; k < 2; k++) X.q.push({ t: k * Math.round(ph.gap * (tough().soft ? 1.25 : 1)), snow: k === snow, v: v, x: x }); }
+    else X.q.push({ t: 0, snow: false, v: v, x: x });
+  },
+  /* he picks a side, lifts his stick, and may have a trick ready */
+  wind(A, b, ph, X) {
+    X.n++; b.state = 'windup'; b.t = arenaWind(A, ph); b.cur = 'puck'; b.attackN++;
+    const want = X.n === 1 && b.phase < 3 ? 'high' : Math.random() < 0.5 ? 'low' : 'high';
+    if (b.phase > 1 || X.row % 2 === 0) { if (want !== X.stance) this.turn(X, want); }
+    X.trick = ph.tricks ? ph.tricks[(X.n - 1) % ph.tricks.length] : null;
+    arenaLog(A, 'windup', { atk: 'puck', wind: b.t, stance: X.next, trick: X.trick });
+  },
+  /* a try that came to nothing: two in a row and the open corner lights up, six in a row and he needs a break */
+  fail(A, X, how) {
+    X.row++; X.misses += how === 'save' ? 0 : 1; arenaLog(A, how, { row: X.row });
+    if (X.row >= (tough().soft || A.helped ? 4 : 6) && !X.nap) X.nap = 1;
+  },
+  shoot(A, X, p, high) {
+    const gx = this.netX(A) - 22; X.shots++; X.trick = null;
+    p.st = 'shot'; p.past = 0; p.high = high; p.x0 = p.x; p.y0 = high ? clamp(A.floorY - (P.y + P.h) + 2, 4, 56) : 0; p.h = p.y0; p.vx = high ? 5.4 : 6; p.goal = gx; p.tail = [];
+    X.swoosh = { x: p.x, y0: P.y + P.h - 3, y1: A.floorY - 3, t: 9, high: high };
+    SFX.crack(); hitStop = Math.max(hitStop, 3); sparks(p.x, A.floorY - 4 - p.h, 7, ['#ffffff', '#9fe0ff', '#f6c445']);
+    pop(p.x, A.floorY - 34 - p.h, high ? 'HIGH!' : 'LOW!', 30, '#fff3b0'); arenaLog(A, 'shot', { high: high, stance: X.next });
+  },
+  kick(A, box) {
+    const X = A.xf, b = A.boss; if (A.state !== 'fight' || X.kick === P.kicks || b.state === 'hurt' || b.state === 'intro') return;
+    const air = !P.onGround, up = A.floorY - (P.y + P.h); if (up > 62) return;
+    const p = X.pucks.filter((q) => (q.st === 'in' || q.st === 'rest') && q.x > box.x - 5 && q.x < box.x + box.w + 7).sort((m, n) => Math.abs(m.x - xfPc()) - Math.abs(n.x - xfPc()))[0];
+    if (!p) return;
+    X.kick = P.kicks;
+    if (p.snow) { this.splat(A, X, p); pop(p.x + 4, A.floorY - 26, 'SPLAT! SNOWBALL!', 44, '#9fe0ff'); return; }
+    if (P.face < 0) { p.vx = -5; p.st = 'in'; p.lost = 1; SFX.stomp(); pop(p.x, A.floorY - 26, 'WRONG WAY!', 36, '#ff8a8a'); return; }
+    this.shoot(A, X, p, air);
+  },
+  splat(A, X, p) { p.st = 'gone'; SFX.stomp(); for (let k = 0; k < 16; k++) part(p.x + rand(-4, 4), A.floorY - 6, { vx: rand(-2, 2), vy: rand(-2.6, -0.6), g: 0.13, life: ri(20, 36), size: ri(2, 4), color: k % 3 ? '#ffffff' : '#c9e4ff' }); arenaLog(A, 'splat'); },
+  tick(A, b, ph, X) {
+    const gx = this.netX(A), f = A.floorY, slow = xfSlow(A);
+    xfClock(b); b.x = gx - 20 - b.w / 2; b.vx = 0; b.face = -1;
+    for (const k of ['lamp', 'shake', 'swing', 'word']) if (X[k] > 0) X[k]--;
+    if (X.swoosh && --X.swoosh.t <= 0) X.swoosh = null;
+    if (X.sw > 0 && --X.sw === 0) X.stance = X.next;
+    if (X.fake > 0) X.fake--;
+    if (X.phase !== b.phase && b.state !== 'hurt') { X.phase = b.phase; X.n = 0; X.row = 0; X.nap = 0; X.q = []; X.pucks = X.pucks.filter((p) => p.st === 'net'); updHud(); }
+    /* his crease: nobody stands in it */
+    const line = gx - 48; if (P.x + P.w > line) { P.x = line - P.w; if (P.vx > 0) P.vx = 0; if (b.hintT <= 0 && !P.dead) { b.hintT = 150; pop(line - 6, f - 40, 'OUT OF MY CREASE!', 50, '#9fe0ff'); SFX.click(); } }
+    switch (b.state) {
+      case 'intro': if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * 0.5); } break;
+      case 'pace': if (X.nap) { b.state = 'nap'; b.t = 60; SFX.gift(); arenaSay(A, A.said.nap ? null : 't_x_goal_n'); A.said.nap = 1; arenaLog(A, 'nap'); break; }
+        if (b.t <= 0) this.wind(A, b, ph, X); break;
+      case 'windup': if (b.t <= 0) { this.serve(A, b, ph, X); b.state = 'guard'; b.t = 0; } break;
+      case 'guard': if (!X.q.length && !X.pucks.some((p) => p.st === 'in' || p.st === 'rest' || p.st === 'shot')) { b.state = 'pace'; b.t = Math.round(ph.rest * (A.helped ? 1.4 : 1) * tough().rest); } break;
+      case 'nap': if (b.t <= 0 && !X.pucks.some((p) => p.st !== 'net' && p.st !== 'gone')) { X.pucks.push({ st: 'in', x: gx - 40, vx: -1.7, h: 0, t: 0, v: 1.7, soft: 1 }); SFX.pew(); b.t = 40; } break;
+      case 'hurt': if (b.t === 40) { X.pucks = []; SFX.click(); } if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * 0.6); b.atk = 0; } break;
+    }
+    for (const q of X.q) if (q.t-- <= 0) { q.go = 1; X.pucks.push({ st: 'in', x: q.x, vx: -q.v, v: q.v, h: 0, t: 0, snow: q.snow, soft: b.phase < 2 || tough().soft }); X.swing = 12; SFX.pew(); dust(q.x, f, 3); arenaLog(A, 'attack', { atk: q.snow ? 'snow' : 'puck' }); }
+    X.q = X.q.filter((q) => !q.go);
+    for (const p of X.pucks) {
+      p.t++;
+      if (p.st === 'in') {
+        p.x += p.vx; const d = p.x - xfPc();
+        if (p.t % 5 === 0) part(p.x + 4, f - 1, { vx: 0.6, vy: -0.3, g: 0.02, life: 12, size: 1, color: '#ffffff' });
+        /* the trick: he changes his mind (or only pretends to) while it is on its way, never too late to see it */
+        if (X.trick && !p.snow && d < (ph.see || 120) && p.t > 12 && !X.sw) { if (X.trick === 'swap') { this.turn(X, X.stance === 'low' ? 'high' : 'low'); pop(gx - 22, f - 78, 'HUP!', 26, '#ffd36a'); } else if (X.trick === 'fake') { X.fake = 26; SFX.click(); } X.trick = null; }
+        if (p.vx < 0 && p.lost && p.x < xfLo(A) + 5) { p.vx = 1.9; p.lost = 0; p.x = xfLo(A) + 5; SFX.thud(); }   /* he kicked it the wrong way: off the boards, and back it comes */
+        else if (p.x < xfLo(A) + 3) { p.st = 'gone'; SFX.thud(); dust(p.x, f, 4); if (!p.snow) { pop(p.x + 26, f - 24, 'MISSED IT!', 40, '#9fe0ff'); this.fail(A, X, 'miss'); } }
+        else if (p.vx > 0 && p.x > gx - 44) { p.st = 'gone'; X.swing = 10; }
+        else if (p.vx < 0 && !P.dead && Math.abs(d + 1) < 8 && P.y + P.h > f - 7 && P.onGround && !(P.kickT > KICK_F - KICK_ON1)) {   /* at his feet */
+          if (p.snow) { this.splat(A, X, p); X.melt = 110; pop(xfPc(), P.y - 16, 'BRRR!', 40, '#9fe0ff'); }
+          else if (p.soft) { p.st = 'rest'; p.t = 0; p.x = xfPc() + 11; SFX.click(); if (!X.word) { X.word = 200; pop(p.x, f - 26, 'GOT IT! NOW KICK!', 46, '#7be3a3'); } }
+          else if (P.inv <= 0) { p.st = 'gone'; hurt(p.x); sparks(p.x, f - 4, 6, ['#1b1220', '#ffffff']); this.fail(A, X, 'bonk'); }
+        }
+      } else if (p.st === 'rest') { if (p.t > 420) { p.st = 'gone'; this.fail(A, X, 'miss'); } }
+      else if (p.st === 'shot') {
+        p.tail.push([p.x, p.h]); if (p.tail.length > 7) p.tail.shift();
+        const nx = Math.min(p.x + p.vx, gx + 26), u = clamp((nx - p.x0) / Math.max(20, p.goal - p.x0), 0, 1); p.x = nx;
+        if (p.high) p.h = nx <= p.goal ? p.y0 + (61 - p.y0) * u + Math.sin(u * Math.PI) * 7 : Math.max(26, p.h - 1.7);
+        if (!p.past && p.x >= p.goal - 4) {
+          p.past = 1; const s = X.sw ? X.next : X.stance;
+          if (b.state !== 'nap' && (p.high ? s === 'high' : s === 'low')) {   /* saved */
+            const w = GOAL_NO[s]; pop(gx - 26, f - 74, w[X.saves++ % w.length], 56, '#ff8a8a'); SFX.stomp(); sparks(p.x, f - 6 - p.h, 9, ['#ffffff', '#c9c9cf', '#ff8a3d']); X.shake = 6;
+            this.fail(A, X, 'save'); if (!A.said.save) { A.said.save = 1; arenaSay(A, A.K.lines.first.save); }
+            p.st = 'in'; p.t = 0; p.x = gx - 40; p.h = 0; p.vx = -Math.max(1.5, p.v * 0.8); p.soft = b.phase < 3 || tough().soft; if (X.nap) p.st = 'gone';
+            if (b.phase > 1 && !X.trick && Math.random() < 0.5) X.trick = 'swap';
+          }
+        }
+        if (p.x >= gx + 26) { p.st = 'net'; p.x = gx + 30; this.goal(A, b, X, p); if (A.state !== 'fight') return; }
+      } else if (p.st === 'net') p.h = Math.max(0, p.h - 2.2);
+    }
+    X.pucks = X.pucks.filter((p) => p.st !== 'gone');
+    if (X.melt > 0) X.melt--;
+  },
+  goal(A, b, X, p) {
+    const gx = this.netX(A); X.goals++; X.lamp = 170; X.shake = 26; X.row = 0; X.nap = 0; X.q = [];
+    X.pucks = X.pucks.filter((q) => q.st === 'net');
+    [233, 293, 349].forEach((h, k) => AudioSys.tone(h, 0.85, { type: 'sawtooth', vol: 0.07, at: k * 0.02 }));   /* the goal horn */
+    for (let k = 0; k < 26; k++) part(gx + 30 + rand(-26, 26), A.floorY - 70 + rand(-6, 6), { vx: rand(-1.6, 1.6), vy: rand(-2.4, -0.4), g: 0.05, life: ri(40, 70), size: 3, color: XF_BULB[k % 5] });
+    arenaLog(A, 'goal', { n: X.goals }); arenaHit(b, A, { x: gx, xf: true, word: X.goals === 1 ? 'HE SHOOTS, HE SCORES!' : X.goals === 2 ? 'GOOOOOAL!' : 'HAT TRICK!' }); if (A.state === 'fight') b.t = 124;   /* time to enjoy it: he fishes the puck out of his net */
+  },
+  after(A) { const X = A.xf; if (!X.done) { X.done = 1; updHud(); } X.lamp = 100; if (X.shake > 0) X.shake--; for (const p of X.pucks) if (p.st === 'net') p.h = Math.max(0, p.h - 2.2); if (A.state === 'friend' && A.wonT % 24 === 0) sparks(this.netX(A) - 20 + rand(-26, 26), A.floorY - 84 + rand(-10, 10), 5, XF_BULB); },
+  /* ---- the pictures ---- */
+  art(k) {
+    if (!goalArt[k]) goalArt[k] = bake(GOAL_MAPS[k]);
+    return goalArt[k];
+  },
+  digit(n, x, y, c) {
+    const D = [[7, 5, 5, 5, 7], [2, 6, 2, 2, 7], [7, 1, 7, 4, 7], [7, 1, 7, 1, 7]][n];
+    for (let r = 0; r < 5; r++) for (let q = 0; q < 3; q++) { ctx.fillStyle = D[r] & (4 >> q) ? c : '#2a1a22'; ctx.fillRect(x + q * 3, y + r * 3, 2, 2); }
+  },
+  net() {   /* painted once: 84 x 84, the goal line at x = 4, the ice at y = 80 */
+    return picKeep('xfnet', 84, 84, () => {
+      ctx.fillStyle = 'rgba(230,240,255,.16)'; ctx.beginPath(); ctx.moveTo(6, 10); ctx.lineTo(18, 6); ctx.lineTo(42, 8); ctx.lineTo(68, 76); ctx.lineTo(6, 80); ctx.fill();
+      ctx.fillStyle = 'rgba(240,246,255,.62)';
+      for (let k = 0; k <= 7; k++) { const u = k / 7; xfLine(6 + 26 * u, 11 - 2 * u, 6 + 56 * u, 79); }   /* the side of the net, down to the ice */
+      for (let k = 1; k <= 8; k++) { const u = k / 9; xfLine(6, 11 + 68 * u, 32 + 30 * u, 9 + 70 * u); }
+      ctx.fillStyle = 'rgba(240,246,255,.4)'; for (let k = 1; k <= 4; k++) xfLine(6 + 12 * k / 4, 10 - 4 * k / 4, 32 + 12 * k / 4, 9 - 2 * k / 4); for (let k = 1; k <= 5; k++) xfLine(6 + 26 * k / 5, 11 - 2 * k / 5, 18 + 26 * k / 5, 7);
+      ctx.fillStyle = '#8f2030'; xfLine(32, 8, 62, 77, 2); xfLine(6, 78, 64, 78, 3); xfLine(18, 6, 44, 7, 2);
+      ctx.fillStyle = '#1b1220'; ctx.fillRect(3, 7, 6, 75); ctx.fillStyle = '#e8364b'; ctx.fillRect(4, 8, 4, 73); ctx.fillStyle = '#ff8a94'; ctx.fillRect(4, 9, 1, 71);
+      ctx.fillStyle = '#1b1220'; xfLine(4, 6, 18, 2, 6); ctx.fillStyle = '#e8364b'; xfLine(5, 7, 19, 3, 4); ctx.fillStyle = '#ff8a94'; xfLine(5, 7, 19, 3, 1);
+    });
+  },
+  back(A, cx) {
+    const X = A.xf, gx = this.netX(A) - cx, f = A.floorY, mid = Math.round((xfLo(A) + xfHi(A)) / 2 - cx), won = A.state === 'friend' || A.state === 'open', hot = X.lamp > 0 || won;
+    /* the fans: four snowmen behind the boards */
+    for (let k = 0; k < 5; k++) {
+      const x = Math.round(xfLo(A) - cx + [34, 74, 268, 296, 118][k]), hop = hot ? Math.abs(Math.round(Math.sin(frame / 5 + k * 1.3) * 7)) : Math.round(Math.sin(frame / 30 + k)) > 0 ? 1 : 0, y = 146 - hop, c = ['#e8364b', '#3f9ae0', '#44c55a', '#f6c445', '#b49ad8'][k];
+      ctx.save(); ctx.beginPath(); ctx.rect(x - 14, 90, 28, 56); ctx.clip();
+      ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 7, y - 7, 14, 12); ctx.fillRect(x - 6, y - 19, 12, 12); ctx.fillStyle = '#f4f8ff'; ctx.fillRect(x - 6, y - 6, 12, 11); ctx.fillRect(x - 5, y - 18, 10, 11); ctx.fillStyle = '#c9d8ea'; ctx.fillRect(x + 3, y - 17, 2, 9);
+      ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 3, y - 15, 2, 2); ctx.fillRect(x + 1, y - 15, 2, 2); if (hot) ctx.fillRect(x - 2, y - 10, 4, 2); ctx.fillStyle = '#ff8a3d'; ctx.fillRect(x - 1, y - 13, 4, 2);
+      ctx.fillStyle = c; ctx.fillRect(x - 6, y - 8, 12, 3); ctx.fillRect(x - 5, y - 21, 10, 3); ctx.fillRect(x - 2, y - 23, 4, 2);
+      if (hot) { ctx.fillStyle = '#6b3f18'; ctx.fillRect(x - 11, y - 12 - hop, 5, 2); ctx.fillRect(x + 6, y - 12 - hop, 5, 2); }
+      ctx.restore();
+    }
+    /* the scoreboard, on two posts behind the boards */
+    const bx = mid - 50, by = 72; ctx.fillStyle = '#3a3f52'; ctx.fillRect(bx + 10, by + 34, 3, 40); ctx.fillRect(bx + 87, by + 34, 3, 40);
+    ctx.fillStyle = '#1b1220'; ctx.fillRect(bx - 2, by - 2, 104, 38); ctx.fillStyle = '#2c3560'; ctx.fillRect(bx, by, 100, 34); ctx.fillStyle = '#3f4b84'; ctx.fillRect(bx, by, 100, 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(bx - 3, by - 5, 106, 4); ctx.fillStyle = '#c9d8ea'; ctx.fillRect(bx - 3, by - 2, 106, 1);
+    ctx.textAlign = 'center'; ctx.font = 'bold 8px monospace'; ctx.fillStyle = '#fff3b0'; ctx.fillText('KINAN', bx + 25, by + 11); ctx.fillText('GOALIE', bx + 74, by + 11);
+    for (const q of [[bx + 16, X.goals, 1], [bx + 65, 0, 0]]) { ctx.fillStyle = '#1b1220'; ctx.fillRect(q[0], by + 14, 18, 18); this.digit(Math.min(3, won && q[2] ? 3 : q[1]), q[0] + 5, by + 16, q[2] && hot && frame % 16 < 8 ? '#fff3b0' : '#ff5a4a'); }
+    ctx.fillStyle = '#fff3b0'; ctx.fillRect(bx + 49, by + 18, 2, 2); ctx.fillRect(bx + 49, by + 25, 2, 2); ctx.textAlign = 'left';
+    /* paint on the ice: the crease, the goal line, a red dot to stand on */
+    ctx.fillStyle = 'rgba(90,184,255,.75)'; ctx.fillRect(gx - 48, f, 50, 3); ctx.fillStyle = '#e8364b'; ctx.fillRect(gx - 1, f, 3, 5); ctx.fillRect(Math.round(xfLo(A) + 124 - cx), f, 26, 2);
+    /* the net and its lamp */
+    const sh = X.shake > 0 ? Math.round(Math.sin(X.shake * 1.7) * Math.min(3, X.shake / 5)) : 0, nx = Math.round(gx) - 4 + sh;
+    ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(nx + 6, f - 2, 58, 3); ctx.drawImage(this.net(), nx, f - 80);
+    const lx = nx + 34, on = hot && frame % 12 < 7; ctx.fillStyle = '#1b1220'; ctx.fillRect(lx - 1, f - 84, 4, 12); ctx.fillRect(lx - 6, f - 86, 14, 4); ctx.fillRect(lx - 5, f - 96, 12, 11); ctx.fillStyle = on ? '#ff4a3a' : '#7a2430'; ctx.fillRect(lx - 4, f - 95, 10, 9); ctx.fillStyle = on ? '#ffd0c0' : '#a84a54'; ctx.fillRect(lx - 2, f - 93, 3, 4);
+    if (on) { glowDisc(lx + 1, f - 90, 26, 'rgba(255,80,60,.75)', 0.9); }
+    for (const p of X.pucks) if (p.st === 'net') this.puck(p, cx, f);
+  },
+  puck(p, cx, f) {
+    const x = Math.round(p.x - cx), y = Math.round(f - (p.h || 0));
+    if (p.snow) { const s = Math.floor(p.t / 5) % 2; ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 6, y - 10, 12, 9); ctx.fillRect(x - 4, y - 12, 8, 13); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 5, y - 9, 10, 7); ctx.fillRect(x - 3, y - 11, 6, 11); ctx.fillStyle = '#b8d0ee'; ctx.fillRect(x + (s ? 1 : -3), y - 6, 3, 2); ctx.fillRect(x + (s ? -3 : 2), y - 9, 2, 2); ctx.fillRect(x - 3, y - 2, 6, 1); return; }
+    ctx.fillStyle = '#dcebfa'; ctx.fillRect(x - 7, y - 7, 14, 8); ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 6, y - 6, 12, 6); ctx.fillStyle = '#4a5068'; ctx.fillRect(x - 5, y - 6, 10, 2); ctx.fillStyle = '#e8364b'; ctx.fillRect(x - 6, y - 3, 12, 1);
+  },
+  boss(A, b, cx, sqX, sqY, ox) {   /* the goalie himself */
+    const X = A.xf, f = A.floorY, won = A.state === 'friend' || A.state === 'open'; let k = X.sw > 0 ? 'ready' : X.stance, x = Math.round(b.x + b.w / 2 - cx) + (b.state === 'windup' ? ox : 0), y = f;
+    if (A.state === 'wait' || b.state === 'intro') k = 'ready'; if (b.state === 'hurt') k = b.t % 24 < 12 ? 'ready' : 'high'; if (won) k = 'high';
+    if (X.fake > 0) { k = X.fake > 16 || X.fake < 7 ? 'ready' : k; x += X.fake > 7 ? 2 : 0; }
+    if (won) y -= Math.abs(Math.round(Math.sin(frame / 9) * 5));
+    if (b.state === 'nap') { k = 'ready'; x = Math.round(this.netX(A) - cx) - 62; y = f - 16; }   /* off to the side, by the boards, with a hot chocolate */
+    const m = this.art(k), w = m.width * 2, h = m.height * 2; ctx.drawImage(m, x - w / 2, y - h, w, h);
+    if (b.state === 'nap') { const cxp = x - 26, st = frame % 40; ctx.fillStyle = '#1b1220'; ctx.fillRect(cxp - 1, y - 27, 12, 11); ctx.fillStyle = '#e8364b'; ctx.fillRect(cxp, y - 26, 10, 9); ctx.fillStyle = '#ffffff'; ctx.fillRect(cxp + 1, y - 28, 8, 3); ctx.fillStyle = 'rgba(255,255,255,' + (0.7 - st / 60).toFixed(2) + ')'; ctx.fillRect(cxp + 3, y - 33 - (st >> 3), 2, 4); ctx.fillRect(cxp + 7, y - 36 - (st >> 3), 2, 4); return; }
+    if (won) return;
+    /* his stick, on the ice in front of him; it swings when he sends one */
+    const s = X.swing > 0 ? (X.swing > 6 ? 8 : -6) : b.state === 'windup' ? (frame % 20 < 10 ? 3 : 4) : 0, hx = x - (k === 'low' ? 28 : 22), hy = y - (k === 'low' ? 12 : 18);
+    if (k !== 'high') { ctx.fillStyle = '#1b1220'; xfLine(hx, hy, hx - 9 + s, y - 5, 4); ctx.fillRect(hx - 20 + s, y - 7, 15, 7); ctx.fillStyle = '#c98f52'; xfLine(hx + 1, hy + 1, hx - 8 + s, y - 4, 2); ctx.fillStyle = '#f4f1e8'; ctx.fillRect(hx - 19 + s, y - 6, 13, 5); }
+    if (b.state === 'windup') { const px = this.netX(A) - 36 - cx; glowDisc(px, f - 4, 12, 'rgba(255,240,180,.8)', 0.7); this.puck({ x: px + cx, h: 0, t: 0 }, cx, f); if (b.phase >= 3) this.puck({ x: px + cx - 15, h: 0, t: frame, snow: 1 }, cx, f); }
+  },
+  front(A, cx) {
+    const X = A.xf, f = A.floorY; if (A.state === 'wait') return;
+    for (const p of X.pucks) if (p.st !== 'net') {
+      if (p.st === 'shot') for (let k = 0; k < p.tail.length; k++) { const q = p.tail[k]; ctx.fillStyle = 'rgba(159,224,255,' + (0.12 + k * 0.08).toFixed(2) + ')'; ctx.fillRect(Math.round(q[0] - cx) - 4, Math.round(f - q[1]) - 5, 9, 4); }
+      this.puck(p, cx, f);
+    }
+    const w = X.swoosh; if (w) { ctx.strokeStyle = 'rgba(255,255,255,' + (w.t / 9).toFixed(2) + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(Math.round(w.x - cx) - 8, Math.min(w.y0, w.y1) - 6, 15, w.high ? -0.7 : 0.1, 1.5); ctx.stroke(); ctx.lineWidth = 1; }
+    if (X.melt > 0 && !P.dead) { const x = Math.round(P.x - cx), y = Math.round(P.y); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 2, y - 3, 14, 4); ctx.fillRect(x + 1, y - 5, 8, 3); ctx.fillStyle = '#c9e4ff'; ctx.fillRect(x - 2, y, 14, 1); }
+  },
+  open(A) { const X = A.xf; return A.boss.state === 'nap' ? 'both' : (X.sw ? X.next : X.stance) === 'high' ? 'low' : 'high'; },
+  helps(A) { const X = A.xf; return A.boss.phase === 1 || X.row >= 2 || A.helped || tough().soft; },
+  tells(A, cx) {
+    const X = A.xf, b = A.boss, f = A.floorY; if (A.state !== 'fight' || !(b.state === 'windup' || b.state === 'guard' || b.state === 'nap')) return;
+    const gx = this.netX(A) - cx, o = this.open(A), live = X.pucks.filter((p) => (p.st === 'in' || p.st === 'rest') && !p.snow && p.x > P.x - 4).sort((p, q) => p.x - q.x)[0], kick = touchFirst() ? 'KICK' : 'KICK (X)';
+    if (this.helps(A) && !X.sw && !X.fake) {   /* the open corner of the net */
+      const spots = o === 'both' ? [[gx + 20, f - 36]] : o === 'low' ? [[gx - 20, f - 8]] : [[gx + 4, f - 62]], r = 9 + Math.round(Math.sin(frame / 6) * 1.5);
+      for (const s of spots) { const x = Math.round(s[0]), y = Math.round(s[1]); ctx.fillStyle = '#1b1220'; for (const [a, c, w, h] of [[-r - 1, -r - 1, 8, 4], [r - 6, -r - 1, 8, 4], [-r - 1, r - 2, 8, 4], [r - 6, r - 2, 8, 4], [-r - 1, -r - 1, 4, 8], [r - 2, -r - 1, 4, 8], [-r - 1, r - 6, 4, 8], [r - 2, r - 6, 4, 8]]) ctx.fillRect(x + a, y + c, w, h); ctx.fillStyle = '#7be3a3'; for (const [a, c, w, h] of [[-r, -r, 6, 2], [r - 5, -r, 6, 2], [-r, r - 1, 6, 2], [r - 5, r - 1, 6, 2], [-r, -r, 2, 6], [r - 1, -r, 2, 6], [-r, r - 5, 2, 6], [r - 1, r - 5, 2, 6]]) ctx.fillRect(x + a, y + c, w, h); }
+      const word = o === 'both' ? 'THE NET IS OPEN!' : o === 'low' ? 'OPEN LOW: ' + kick : 'OPEN HIGH: JUMP + ' + kick;
+      ctx.textAlign = 'center'; ctx.font = 'bold 8px monospace'; const ty = f - 104, tx = clamp(gx - 10, 60, W - 66); ctx.fillStyle = '#1b1220'; ctx.fillText(word, tx + 1, ty + 1); ctx.fillStyle = '#7be3a3'; ctx.fillText(word, tx, ty); ctx.textAlign = 'left';
+    }
+    if (live && (this.helps(A) || live.st === 'rest')) xfArrow(live.x - cx, f - 12, live.st === 'rest' ? (o === 'high' ? 'JUMP + ' + kick : kick) : null);
+  },
+  bot(A) {
+    const X = A.xf, b = A.boss, pc = xfPc(), spot = xfLo(A) + 138, o = this.open(A); let dir = Math.abs(spot - pc) > 5 ? sign(spot - pc) : 0, jump = false, kick = false;
+    const p = X.pucks.filter((q) => (q.st === 'in' || q.st === 'rest') && q.x > pc - 6 && q.vx <= 0).sort((m, n) => m.x - n.x)[0];
+    if (p) {
+      const d = p.x - pc, v = p.st === 'rest' ? 0 : -p.vx, ready = !(P.kickT > 0);
+      if (d < 90) dir = 0;
+      if (p.st === 'rest' && d > 20) dir = 1;
+      if (p.snow) { if (d < 14 + v * 9 && P.onGround) jump = true; }
+      else if (o === 'high') { if (P.onGround && d < 24 + v * 8) jump = true; else if (!P.onGround && ready && d < 22 + v * 4) kick = true; }
+      else if (P.onGround && ready && d < 22 + v * 4) kick = true;
+    }
+    if (dir === 0 && P.face < 0) dir = 1;
+    return { dir: dir, jump: jump, kick: kick };
+  },
+  info(X) { return { stance: X.stance, next: X.next, trick: X.trick, goals: X.goals, saves: X.saves, shots: X.shots, misses: X.misses, row: X.row, nap: X.nap, pucks: X.pucks.map((p) => ({ x: Math.round(p.x), h: Math.round(p.h || 0), st: p.st, snow: !!p.snow })) }; }
+};
+Object.assign(ARENA_KINDS['xmas-goalie'], {
+  xf: 'shootout', draw: 'xf', xhat: false, w: 40, h: 52, bonk: 'GOAL!', hugWord: 'GOOD GAME!',
+  hint: 'KICK the puck back! Standing tall? Shoot <b>LOW</b>. Down? Jump and kick: <b>HIGH!</b>',
+  smarter: ['Now he changes his mind while the puck is coming. Watch his pads!', 'TWO at once! One is only a snowball. Kick the <b>black</b> one!'],
+  lines: { intro: ['t_x_goal_01', 't_x_goal_k1', 't_x_goal_02', 't_x_goal_h'], retry: ['t_x_goal_h'], phase: [null, 't_x_goal_p2', 't_x_goal_p3'], phaseMore: [null, 't_x_goal_j', null], first: { save: 't_x_goal_s' }, defeat: ['t_x_goal_d0', 't_x_goal_d1', 't_x_goal_d2', 't_x_goal_d3'] },
+  phases: [
+    { walk: 0, windup: 58, rest: 46, tired: 100, pattern: ['puck'], n: 1, speed: 1, puck: 1.85 },
+    { walk: 0, windup: 50, rest: 40, tired: 100, pattern: ['puck'], n: 1, speed: 1.1, puck: 2.4, see: 114, tricks: ['swap', 'fake', 'swap', null] },
+    { walk: 0, windup: 48, rest: 38, tired: 100, pattern: ['puck'], n: 2, speed: 1.2, puck: 2.6, see: 118, gap: 36, tricks: [null, 'swap', 'fake'] }
+  ]
+});
+/* ============================================================
+   THE HOT ENGINE (2026-12-23, xmas-9, the Night Train Conductor). His little engine runs too hot and the brakes are frozen:
+   he cannot stop it, and he is very sorry about it. It rattles from one end of the track to the other. Three snow hoppers
+   hang over the rails, each with a cord and a red ball: JUMP, touch the ball, and a load of snow drops straight down. Snow
+   on the engine: PSSSSHHH, one step cooler. The natural move is one jump over the engine with the cord in the middle of it.
+     1  one little engine
+     2  faster, with a loose wagon on its right side (snow on the wagon does not count: that is his lunch)
+     3  it stops halfway when IT wants to, backs up once, and comes again (sparks from the wheels show it first)
+   A miss is a soft heap in the way for a moment; an empty hopper shows how it fills up. Behind the buffer at each end is a
+   safe spot to wait and look. His roof is hot: landing on it only makes him hop. K.xf = 'hot' (see THE THREE FINALES).
+   ============================================================ */
+Object.assign(ARENA_LINES, {
+  t_x_con_02: ['THE CONDUCTOR', "A likely story! ALL ABOARD the... uh oh. She is too HOT! And the brakes are FROZEN! I can't STOP!", 6, true],
+  t_x_con_h: ['SHAD', 'Those cords drop SNOW, bud! Jump and grab one, right when the engine rolls under it!', 5, true],
+  t_x_con_c: ['THE CONDUCTOR', 'Coming through! SORRY! So sorry! Next stop: I have NO idea!', 4, true],
+  t_x_con_m: ['THE CONDUCTOR', 'Hey! That was my LUNCH wagon! Now it is a FROZEN lunch wagon!', 4, true],
+  t_x_con_p2: ['THE CONDUCTOR', 'Ahh, better! But now she is FASTER! And I am LATE! I have never been late! Not since Tuesday!', 5.6, true],
+  t_x_con_j: ['DAD', 'How does a train sneeze? Ah... ah... CHOO CHOO!', 3.8, true, 'wheeze'],
+  t_x_con_p3: ['THE CONDUCTOR', 'Almost cool! But now she stops when SHE feels like it! I just wear the hat!', 4.8, true],
+  t_x_con_d0: ['THE CONDUCTOR', 'She STOPPED! Oh, sweet snowflakes, she stopped! You saved my engine, kid!', 4.8, true]
+});
+const HOT_COL = [['#3f7fae', '#7fc4e8', '#2c5a80'], ['#a8483a', '#d8765a', '#7a2f28'], ['#d8582c', '#ff9a4a', '#a03a20'], ['#f04a24', '#ffc24a', '#b02c18']];   /* the boiler: cool, warm, hot, RED hot [side, shine, shade] */
+XF.hot = {
+  cords: (A) => [xfLo(A) + 104, xfLo(A) + 192, xfLo(A) + 280],
+  ball: (A) => A.floorY - 64,
+  ends(A, X) { return [xfLo(A) + 32, xfHi(A) - 32 - A.boss.w - (X.wag && !X.wag.off ? 34 : 0)]; },
+  fresh(A) { return { phase: 0, cords: this.cords(A).map((x) => ({ x: x, st: 'ready', t: 0, n: 1, tug: 0 })), dumps: [], heaps: [], wag: null, dir: -1, v: 0, runs: 0, stop: null, back: false, cooled: 0, miss: 0, pulls: 0, hot: 3, show: 3, cap: 0, steam: 0, spin: 0, toot: 0, hop: 0, hatW: 0 }; },
+  toot() { [[784, 0, 0.16], [988, 0, 0.16], [784, 0.2, 0.34], [988, 0.2, 0.34]].forEach((q) => AudioSys.tone(q[0], q[2], { type: 'triangle', vol: 0.09, at: q[1], vib: 9 })); },
+  hiss() { AudioSys.noise(1.1, { freq: 2600, vol: 0.17 }); AudioSys.noise(0.5, { freq: 900, vol: 0.08, at: 0.05 }); },
+  box: (b, f) => ({ x: b.x + 4, y: f - 25, w: b.w - 8, h: 25 }),
+  pull(A, X, c) {
+    c.st = 'drop'; c.t = 0; c.n = 0; c.tug = 16; X.pulls++; SFX.crack(); SFX.pop();
+    X.dumps.push({ x: c.x, y: A.floorY - 98, vy: 2.8, c: c }); arenaLog(A, 'pull', { x: Math.round(c.x), at: Math.round(A.boss.x + A.boss.w / 2) });
+  },
+  puff(x, y, n, hot) { for (let k = 0; k < n; k++) part(x + rand(-10, 10), y + rand(-4, 4), { vx: rand(-1.5, 1.5), vy: rand(-2.3, -0.5), g: -0.012, drag: 0.97, life: ri(34, 70), max: 70, size: ri(3, 6), color: hot && k % 5 === 0 ? '#ffd9b0' : k % 3 ? 'rgba(255,255,255,.85)' : 'rgba(214,232,250,.85)' }); },
+  land(A, X, x, y, big) { for (let k = 0; k < (big ? 22 : 14); k++) part(x + rand(-18, 18), y - rand(0, 8), { vx: rand(-1.8, 1.8), vy: rand(-2.2, -0.3), g: 0.12, life: ri(22, 44), size: ri(2, 4), color: k % 3 ? '#ffffff' : '#c9e4ff' }); },
+  cool(A, b, X, x) {
+    X.cooled++; X.hot--; X.steam = 150; X.miss = 0; X.v = 0; b.vx = 0; X.stop = null; X.back = false; this.hiss(); this.puff(b.x + b.w / 2, A.floorY - 28, 34, true); this.land(A, X, x, A.floorY - 28, false);
+    arenaLog(A, 'cool', { hot: X.hot }); arenaHit(b, A, { x: x, xf: true, word: ['PSSSSHHH! COOLER!', 'PSSSSHHH! ALMOST!', 'PSSSSHHHHHH! SHE STOPPED!'][X.cooled - 1] || 'PSSSSHHH!' }); if (A.state === 'fight') b.t = 110;
+  },
+  tick(A, b, ph, X) {
+    const f = A.floorY, slow = xfSlow(A), pc = xfPc(); let [lo, hi] = this.ends(A, X);
+    xfClock(b);
+    for (const k of ['cap', 'steam', 'toot', 'hatW']) if (X[k] > 0) X[k]--;
+    X.show += clamp(X.hot - X.show, -0.02, 0.02);
+    if (X.phase !== b.phase && b.state !== 'hurt') {
+      X.phase = b.phase; X.runs = 0; X.miss = 0;
+      if (ph.wagon || (b.phase === 3 && tough().more)) { if (!X.wag || X.wag.off) { X.wag = { x: xfHi(A) + 20, v: 0, snow: 0 }; SFX.click(); } } else if (X.wag) X.wag.off = 1;
+      [lo, hi] = this.ends(A, X);
+    }
+    /* the hoppers: open, empty, filling, ready */
+    const refill = Math.round((ph.fill || 180) * (A.helped ? 0.7 : 1) * (tough().soft ? 0.7 : tough().more ? 1.2 : 1));
+    for (const c of X.cords) {
+      if (c.tug > 0) c.tug--;
+      if (c.st === 'drop') { if (++c.t > 26) { c.st = 'fill'; c.t = 0; } }
+      else if (c.st === 'fill') { c.n = Math.min(1, ++c.t / refill); if (c.n >= 1) { c.st = 'ready'; SFX.click(); sparks(c.x, this.ball(A), 5, ['#ffffff', '#ff8a94']); } }
+      else if (!P.dead && !P.onGround && overlap(P, { x: c.x - 10, y: this.ball(A) - 9, w: 20, h: 18 })) this.pull(A, X, c);
+    }
+    const going = b.state === 'charge' || b.state === 'skid' || b.state === 'back';
+    const face = (d) => { b.dir = X.dir = d; b.face = d; };
+    switch (b.state) {
+      case 'intro': face(-1); b.vx = 0; if (b.t <= 0) { b.state = 'windup'; b.t = arenaWind(A, ph); b.cur = 'run'; this.toot(); X.toot = 40; arenaLog(A, 'windup', { atk: 'run', wind: b.t }); } break;
+      case 'pace': b.vx = 0; X.v = 0;   /* he bangs into the buffer and turns round */
+        if (b.t <= 0) { face(b.x + b.w / 2 < (xfLo(A) + xfHi(A)) / 2 ? 1 : -1); b.state = 'windup'; b.t = arenaWind(A, ph); b.cur = 'run'; b.attackN++; this.toot(); X.toot = 40; arenaLog(A, 'windup', { atk: 'run', wind: b.t }); }
+        break;
+      case 'windup': b.vx = 0; if (frame % 5 === 0) part(b.x + (b.dir > 0 ? 6 : b.w - 6), f - 3, { vx: -b.dir * rand(0.6, 1.8), vy: rand(-1.2, -0.2), g: 0.1, life: 16, size: 2, color: '#ffd36a' });
+        if (b.t <= 0) {
+          b.state = 'charge'; X.v = 0.5; X.runs++; X.x0 = b.x; if (!A.said.charge) { A.said.charge = 1; arenaSay(A, A.K.lines.first.charge); }
+          X.stop = ph.stops && X.runs % 2 === 1 ? lo + (hi - lo) * rand(0.36, 0.64) : null; arenaLog(A, 'attack', { atk: 'run', stop: X.stop != null });
+        }
+        break;
+      case 'charge': {
+        const top = ph.run * slow; X.v = Math.min(top, X.v + 0.09); b.vx = b.dir * X.v; b.x += b.vx;
+        if (X.stop != null && (b.dir > 0 ? b.x > X.stop - 26 : b.x < X.stop + 26)) { b.state = 'skid'; b.t = 24; SFX.crack(); pop(b.x + b.w / 2, b.y - 26, 'SCREEEECH!', 40, '#ffd36a'); break; }
+        if (b.dir > 0 ? b.x >= hi : b.x <= lo) this.bump(A, b, X, ph, lo, hi);
+        break;
+      }
+      case 'skid': X.v *= 0.9; b.x += b.dir * X.v; for (let k = 0; k < 2; k++) part(b.x + rand(6, b.w - 6), f - 2, { vx: b.dir * rand(0.5, 2.2), vy: rand(-1.6, -0.3), g: 0.1, life: 18, size: 2, color: k ? '#ffd36a' : '#ffffff', glow: true });
+        if (b.t <= 0) { X.v = 0; b.vx = 0; b.state = 'halt'; b.t = Math.round(34 / slow); pop(b.x + b.w / 2, b.y - 26, 'NOPE!', 40, '#9fe0ff'); } break;
+      case 'halt': b.vx = 0; if (b.t <= 0) { b.state = 'back'; X.stop = null; X.v = 0.4; SFX.click(); arenaLog(A, 'back'); } break;
+      case 'back': { X.v = Math.min(ph.run * slow * 0.8, X.v + 0.07); b.vx = -b.dir * X.v; b.x += b.vx; if (frame % 26 === 0) AudioSys.tone(660, 0.12, { type: 'square', vol: 0.03 }); if (b.dir > 0 ? b.x <= lo : b.x >= hi) this.bump(A, b, X, ph, lo, hi); break; }
+      case 'hurt': b.vx = 0; if (frame % 3 === 0) this.puff(b.x + b.w / 2, f - 30, 1); if (b.t <= 0) { b.state = 'windup'; b.t = arenaWind(A, ph) + 14; b.cur = 'run'; if (b.x >= hi - 8) face(-1); else if (b.x <= lo + 8) face(1); this.toot(); X.toot = 40; arenaLog(A, 'windup', { atk: 'run', wind: b.t }); } break;
+    }
+    if (b.state !== 'hurt') b.x = clamp(b.x, lo, Math.max(hi, b.x - 1.2)); X.spin += b.vx;
+    /* the loose wagon rolls after him, or in front of him: it never quite keeps up */
+    const w = X.wag;
+    if (w) { if (w.off) { w.x += 2.2; if (w.x > xfHi(A) + 60) X.wag = null; } else { const want = b.x + b.w + 9, gap = want - w.x; w.v = clamp(gap * 0.16, -3.6, 3.6); w.x = clamp(w.x + w.v, b.x + b.w + 3, b.x + b.w + 26 + (w.x > xfHi(A) - 30 ? 60 : 0)); w.spin = (w.spin || 0) + w.v; } }
+    /* his smoke: more of it, and redder, the hotter he is */
+    const hx = b.x + (b.face > 0 ? b.w - 12 : 12);
+    if (frame % (X.hot > 2 ? 5 : X.hot > 1 ? 8 : 12) === 0) part(hx, f - 41, { vx: -b.vx * 0.12 + rand(-0.3, 0.3), vy: rand(-1.2, -0.7), g: -0.01, drag: 0.98, life: ri(30, 48), size: ri(3, 5), color: X.hot > 2 && frame % 15 === 0 ? '#ffb27a' : 'rgba(236,240,250,.8)' });
+    /* snow on its way down */
+    const e = this.box(b, f);
+    for (const d of X.dumps) {
+      d.vy += 0.34; const y0 = d.y; d.y += d.vy;
+      const over = (bx) => Math.min(d.x + 19, bx.x + bx.w) - Math.max(d.x - 19, bx.x) >= 9 && d.y >= bx.y && y0 - 14 <= bx.y + bx.h;
+      if (!P.dead && Math.abs(pc - d.x) < 16 && d.y > P.y && y0 < P.y + 6) { X.cap = 120; }
+      if (b.state !== 'hurt' && b.state !== 'intro' && over(e)) { d.gone = 1; this.cool(A, b, X, d.x); if (A.state !== 'fight') return; break; }
+      if (w && !w.off && over({ x: w.x + 2, y: f - 17, w: 22, h: 17 })) { d.gone = 1; w.snow = 260; SFX.thud(); this.land(A, X, d.x, f - 18); pop(w.x + 13, f - 40, 'MY LUNCH!', 56, '#9fe0ff'); X.miss++; if (!A.said.wag) { A.said.wag = 1; arenaSay(A, 't_x_con_m'); } arenaLog(A, 'wagon'); continue; }
+      if (d.y >= f) { d.gone = 1; X.miss++; SFX.thud(); this.land(A, X, d.x, f); X.heaps = X.heaps.filter((h) => Math.abs(h.x - d.x) > 8); X.heaps.push({ x: d.x, t: 210, h: 0 }); arenaLog(A, 'heap'); }
+    }
+    X.dumps = X.dumps.filter((d) => !d.gone);
+    if (w && w.snow > 0) w.snow--;
+    /* a heap: soft, he can stand on it; the engine ploughs right through */
+    for (const h of X.heaps) {
+      h.t--; h.h = Math.min(17, h.h + 2.5, h.t / 3);
+      const hit = going && (Math.abs(b.x + b.w / 2 - h.x) < b.w / 2 + 8 || (w && !w.off && Math.abs(w.x + 13 - h.x) < 18)) && h.t < 196;
+      if (hit) { h.t = 0; this.land(A, X, h.x, f - 6, true); SFX.stomp(); }
+      const q = Math.abs(pc - h.x) / 21, top = f - h.h * (1 - q * q); if (q < 1 && !P.dead && P.vy >= 0 && P.y + P.h > top && P.y + P.h < f + 3) { P.y = top - P.h; P.vy = 0; P.onGround = true; }
+    }
+    X.heaps = X.heaps.filter((h) => h.t > 0);
+    /* he touches it: from above it is only a hot roof, from the side it is a bump */
+    if (!P.dead) for (const [bx, eng] of [[e, 1], w && !w.off ? [{ x: w.x + 3, y: f - 17, w: 20, h: 17 }, 0] : [null, 0]]) {
+      if (!bx || b.state === 'hurt') continue;
+      const feet = P.y + P.h; if (!(P.x < bx.x + bx.w + (eng ? 3 : 2) && P.x + P.w > bx.x - (eng ? 3 : 2))) continue;
+      if (P.vy > 0 && feet >= bx.y - 2 && feet <= bx.y + 13 && P.prevBottom <= bx.y + 9) { P.vy = eng ? -5.6 : -4.8; P.y = bx.y - P.h - 2; P.cuttable = false; SFX.spring(); if (b.hintT <= 0) { b.hintT = 70; pop(pc, P.y - 14, eng ? 'HOT FEET! HOT FEET!' : 'HOP!', 44, '#ffb27a'); } }
+      else if (overlap(P, bx) && (going || Math.abs(X.v) > 0.3) && P.inv <= 0) { hurt(bx.x + bx.w / 2); X.runover = (X.runover || 0) + 1; }
+    }
+  },
+  bump(A, b, X, ph, lo, hi) {
+    b.x = b.state === 'back' ? (b.dir > 0 ? lo : hi) : b.dir > 0 ? hi : lo; const x = b.x + (b.x === hi ? b.w : 0), again = b.state === 'back';
+    X.v = 0; b.vx = 0; SFX.thud(); sparks(x, A.floorY - 8, 8, ['#f6c445', '#ffffff']); dust(x, A.floorY, 4);
+    b.state = 'pace'; b.t = again ? 14 : Math.round(ph.rest * (A.helped ? 1.4 : 1) * tough().rest); arenaLog(A, 'bump');
+  },
+  after(A) { const X = A.xf; if (X.show > X.hot) X.show = Math.max(X.hot, X.show - 0.02); if (X.steam > 0) { X.steam--; if (frame % 4 === 0) this.puff(A.boss.x + A.boss.w / 2, A.floorY - 30, 1); } A.boss.vx = 0; if (X.cap > 0) X.cap--; X.heaps = []; X.dumps = []; for (const c of X.cords) if (c.tug > 0) c.tug--; if (X.wag) { X.wag.off = 1; X.wag.x += 2.2; if (X.wag.x > xfHi(A) + 60) X.wag = null; } },
+  /* ---- the pictures ---- */
+  back(A, cx) {
+    const X = A.xf, f = A.floorY, lo = Math.round(xfLo(A) - cx), hi = Math.round(xfHi(A) - cx), mid = Math.round((lo + hi) / 2);
+    /* the rails and the two buffers */
+    ctx.fillStyle = '#4a3222'; for (let x = lo + 26; x < hi - 26; x += 13) ctx.fillRect(x, f, 8, 4);
+    ctx.fillStyle = '#1b1220'; ctx.fillRect(lo + 24, f - 3, hi - lo - 48, 4); ctx.fillStyle = '#aeb8cc'; ctx.fillRect(lo + 24, f - 2, hi - lo - 48, 1); ctx.fillStyle = '#6c7690'; ctx.fillRect(lo + 24, f - 1, hi - lo - 48, 1);
+    for (const [x, d] of [[lo + 24, 1], [hi - 30, -1]]) { ctx.fillStyle = '#1b1220'; ctx.fillRect(x, f - 19, 7, 19); ctx.fillRect(d > 0 ? x + 5 : x - 4, f - 16, 6, 7); for (let k = 0; k < 4; k++) { ctx.fillStyle = k % 2 ? '#f4f1e8' : '#e8364b'; ctx.fillRect(x + 1, f - 18 + k * 4, 5, 4); } ctx.fillStyle = '#8a92a6'; ctx.fillRect(d > 0 ? x + 6 : x - 3, f - 15, 4, 5); ctx.fillStyle = frame % 40 < 22 ? '#ff5a4a' : '#7a2430'; ctx.fillRect(x + 2, f - 23, 3, 4); }
+    /* the beam, the hoppers with their snow, the cords with the red ball */
+    const by = 78; ctx.fillStyle = '#1b1220'; ctx.fillRect(lo + 60, by - 12, hi - lo - 120, 6); ctx.fillStyle = '#6b4a30'; ctx.fillRect(lo + 61, by - 11, hi - lo - 122, 4); ctx.fillStyle = '#8f6844'; ctx.fillRect(lo + 61, by - 11, hi - lo - 122, 1); ctx.fillStyle = '#ffffff'; ctx.fillRect(lo + 60, by - 14, hi - lo - 120, 3);
+    for (const x of [lo + 62, hi - 68]) { ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 1, by - 8, 8, f - by + 8); ctx.fillStyle = '#5a3d28'; ctx.fillRect(x, by - 8, 6, f - by + 8); ctx.fillStyle = '#7d583a'; ctx.fillRect(x, by - 8, 2, f - by + 8); }
+    for (const c of X.cords) this.hopper(c, Math.round(c.x - cx), by, A);
+    this.thermo(A, X, mid - 44, f);
+    for (const h of X.heaps) { const x = Math.round(h.x - cx), n = Math.round(h.h); for (let k = 0; k < n; k += 2) { const u = 1 - k / Math.max(1, n), wd = Math.round(22 * Math.sqrt(u)); ctx.fillStyle = '#9fb8dc'; ctx.fillRect(x - wd - 1, f - k - 2, wd * 2 + 2, 2); ctx.fillStyle = k > n * 0.35 ? '#ffffff' : '#dcebfa'; ctx.fillRect(x - wd, f - k - 2, wd * 2, 2); } }
+  },
+  hopper(c, x, by, A) {
+    const full = c.st === 'ready', open = c.st === 'drop', wob = c.tug > 0 ? Math.round(Math.sin(c.tug * 1.4) * 2) : 0; x += wob;
+    ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 21, by - 8, 42, 14); ctx.fillRect(x - 17, by + 5, 34, 6); ctx.fillRect(x - 12, by + 10, 24, 5);
+    ctx.fillStyle = full ? '#3f9ab8' : '#54627e'; ctx.fillRect(x - 20, by - 7, 40, 12); ctx.fillRect(x - 16, by + 5, 32, 5); ctx.fillRect(x - 11, by + 10, 22, 4); ctx.fillStyle = full ? '#7fd0e8' : '#7886a2'; ctx.fillRect(x - 20, by - 7, 40, 2); ctx.fillRect(x - 20, by - 7, 2, 12);
+    /* the window: how much snow is in it */
+    ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 14, by - 4, 28, 11); ctx.fillStyle = '#22304e'; ctx.fillRect(x - 13, by - 3, 26, 9); const n = Math.round(9 * c.n); if (n) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 13, by + 6 - n, 26, n); ctx.fillStyle = '#c9e4ff'; for (let k = 0; k < 4; k++) ctx.fillRect(x - 11 + k * 7, by + 6 - Math.max(1, n - 2 - k % 2), 2, 1); }
+    if (open) { ctx.fillStyle = '#8a92a6'; ctx.fillRect(x - 13, by + 14, 2, 8); ctx.fillRect(x + 11, by + 14, 2, 8); }
+    if (full) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 19, by - 11, 38, 4); ctx.fillRect(x - 13, by - 14, 25, 4); ctx.fillStyle = '#c9e4ff'; ctx.fillRect(x - 19, by - 8, 38, 1); }
+    const y = this.ball(A) + (c.tug > 0 ? 7 : 0) - (full ? 0 : Math.round((1 - c.n) * 14)); ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 1, by + 14, 3, y - by - 18); ctx.fillStyle = '#e8d8b0'; for (let q = by + 14; q < y - 5; q += 4) ctx.fillRect(x, q, 1, 3);
+    if (full) glowDisc(x, y, 13 + Math.sin(frame / 9) * 1.5, 'rgba(255,120,110,.6)', 0.8);
+    ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 5, y - 4, 11, 9); ctx.fillRect(x - 4, y - 5, 9, 11); ctx.fillStyle = full ? '#f0384a' : '#7c7f92'; ctx.fillRect(x - 4, y - 3, 9, 7); ctx.fillRect(x - 3, y - 4, 7, 9); ctx.fillStyle = full ? '#ffb0b0' : '#a8aabb'; ctx.fillRect(x - 2, y - 3, 3, 2);
+  },
+  thermo(A, X, x, f) {   /* the big thermometer on the platform: how hot she still is */
+    const top = f - 92, h = 62, u = clamp(X.show / 3, 0, 1), c = X.show > 2.4 ? '#ff4a2a' : X.show > 1.4 ? '#ff8a3d' : X.show > 0.4 ? '#f6c445' : '#5ab8ff', j = X.show > 2.4 && A.state === 'fight' ? (frame % 6 < 3 ? 0 : 1) : 0; x += j;
+    ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 11, top - 10, 22, h + 36); ctx.fillStyle = '#e9dcc0'; ctx.fillRect(x - 10, top - 9, 20, h + 34); ctx.fillStyle = '#cdbb96'; ctx.fillRect(x + 8, top - 9, 2, h + 34); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 12, top - 12, 24, 4);
+    ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 4, top - 3, 8, h + 8); ctx.fillRect(x - 7, top + h, 14, 14); ctx.fillStyle = '#fbfdff'; ctx.fillRect(x - 3, top - 2, 6, h + 4); ctx.fillStyle = c; ctx.fillRect(x - 6, top + h + 1, 12, 12); const n = Math.round(6 + (h - 8) * u); ctx.fillRect(x - 2, top + h + 2 - n, 4, n); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(x - 4, top + h + 3, 3, 3);
+    ctx.fillStyle = '#1b1220'; for (let k = 0; k <= 3; k++) ctx.fillRect(x + 4, top + h - 4 - Math.round((h - 8) * k / 3), 4, 1);
+    ctx.textAlign = 'center'; ctx.font = 'bold 6px monospace'; ctx.fillStyle = '#c22a2a'; ctx.fillText('HOT', x, top - 4); ctx.fillStyle = '#1b1220'; ctx.fillText(u < 0.1 ? 'AHH' : 'COLD', x, top + h + 22); ctx.textAlign = 'left';
+    ctx.fillStyle = '#5a3d28'; ctx.fillRect(x - 3, top + h + 26, 6, Math.max(0, f - top - h - 26));
+  },
+  boss(A, b, cx, sqX, sqY, ox) {
+    const X = A.xf, f = A.floorY, d = b.face < 0 ? -1 : 1, x0 = Math.round(b.x - cx) + (b.state === 'windup' ? ox : 0), w = b.w, jig = b.state === 'charge' || b.state === 'back' ? (Math.floor(frame / 4) % 2) : 0, lvl = clamp(X.hot, 0, 3), C = HOT_COL[lvl], won = A.state === 'friend' || A.state === 'open';
+    const R = (c, a, y, rw, h) => { ctx.fillStyle = c; ctx.fillRect(d > 0 ? x0 + a : x0 + w - a - rw, f - y, rw, h); };   /* a from his rear end, y up from the rails */
+    if (lvl > 1 && !won) glowDisc(d > 0 ? x0 + 33 : x0 + w - 33, f - 19, lvl > 2 ? 24 + Math.sin(frame / 7) * 2 : 17, lvl > 2 ? 'rgba(255,90,40,.6)' : 'rgba(255,140,60,.4)', 0.8);
+    /* the conductor, leaning out of his cab */
+    const m = SP.cdStand, hx = d > 0 ? x0 + 2 : x0 + w - 18, hy = f - 45 - jig - (won ? Math.abs(Math.round(Math.sin(frame / 8) * 3)) : 0);
+    R('#1b1220', 0, 33 + jig, 20, 25); R('#8f2436', 1, 32 + jig, 18, 23); R('#ffd98a', 3, 30 + jig, 14, 11);
+    ctx.save(); if (d < 0) { ctx.translate(hx + 16, hy); ctx.scale(-1, 1); } else ctx.translate(hx, hy); ctx.drawImage(m, 0, 0, 16, 11, 0, 5, 16, 11); ctx.restore();
+    R('#1b1220', 0, 21 + jig, 20, 14); R('#c23a4a', 1, 20 + jig, 18, 12); R('#e86a72', 1, 20 + jig, 18, 2); R('#f6c445', 3, 15 + jig, 14, 2);
+    R('#1b1220', 0, 44 + jig, 2, 14); R('#1b1220', 18, 44 + jig, 2, 14); R('#1b1220', -2, 48 + jig, 24, 5); R('#2c5a48', -1, 47 + jig, 22, 3); R('#ffffff', -1, 49 + jig, 22, 2);
+    /* the boiler, the dome, the chimney */
+    R('#1b1220', 19, 28 + jig, 27, 21); R(C[0], 20, 27 + jig, 25, 19); R(C[1], 20, 26 + jig, 25, 4); R(C[2], 20, 13 + jig, 25, 5); if (lvl > 2 && frame % 10 < 5) R('#ffe08a', 24, 21 + jig, 12, 2);
+    R('#f6c445', 24, 27 + jig, 2, 19); R('#f6c445', 36, 27 + jig, 2, 19);
+    R('#1b1220', 25, 33 + jig, 9, 6); R('#f6c445', 26, 32 + jig, 7, 5); R('#fff3b0', 27, 32 + jig, 2, 2);
+    R('#1b1220', 36, 40 + jig, 8, 14); R('#3a4058', 37, 39 + jig, 6, 12); R('#1b1220', 34, 43 + jig, 12, 5); R('#5a6284', 35, 42 + jig, 10, 3);
+    R('#1b1220', 45, 27 + jig, 5, 19); R('#3a4058', 45, 26 + jig, 4, 17); glowDisc(d > 0 ? x0 + 50 : x0, f - 21 - jig, 9, 'rgba(255,240,170,.8)', 0.8); R('#fff3b0', 47, 23 + jig, 3, 5);
+    if (won || !lvl) { R('#ffffff', 20, 29 + jig, 25, 3); R('#dcebfa', 24, 26 + jig, 5, 2); R('#dcebfa', 38, 26 + jig, 4, 3); }
+    /* the frame, the frozen brake, the plough, the wheels */
+    R('#1b1220', 1, 9, 46, 4); R('#4a5068', 2, 8, 44, 2); R('#1b1220', 45, 9, 7, 9); R('#e8364b', 46, 8, 5, 2); R('#f6c445', 46, 6, 5, 2); R('#e8364b', 46, 4, 5, 2);
+    if (!won) { R('#5a9ad0', -4, 14, 7, 10); R('#bfe6ff', -3, 13, 5, 8); R('#ffffff', -2, 12, 2, 3); }
+    for (const [wx, r] of [[9, 5], [22, 5], [37, 4]]) { const px = d > 0 ? x0 + wx : x0 + w - wx, a = X.spin / 5; ctx.fillStyle = '#1b1220'; ctx.fillRect(px - r, f - r * 2 + 1, r * 2, r * 2 - 2); ctx.fillRect(px - r + 1, f - r * 2, r * 2 - 2, r * 2); ctx.fillStyle = '#c23a4a'; ctx.fillRect(px - r + 2, f - r * 2 + 2, r * 2 - 4, r * 2 - 4); ctx.fillStyle = '#f6c445'; ctx.fillRect(px - 1 + Math.round(Math.cos(a) * (r - 3)), f - r - 1 + Math.round(Math.sin(a) * (r - 3)), 2, 2); }
+    if (X.toot > 0) { const y = f - 50 - (40 - X.toot) / 5; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(d > 0 ? x0 + 27 : x0 + w - 30, y, 3, 6); ctx.fillRect(d > 0 ? x0 + 24 : x0 + w - 33, y - 4, 9, 4); }
+    /* the wagon with his lunch */
+    const g = X.wag; if (g) { const x = Math.round(g.x - cx); if (!g.off) { ctx.fillStyle = '#1b1220'; ctx.fillRect(x0 + w - 1, f - 7, Math.max(0, x - x0 - w + 2), 2); }
+      ctx.fillStyle = '#1b1220'; ctx.fillRect(x, f - 18, 26, 14); ctx.fillStyle = '#3f7a4a'; ctx.fillRect(x + 1, f - 17, 24, 11); ctx.fillStyle = '#5aa468'; ctx.fillRect(x + 1, f - 17, 24, 2); ctx.fillStyle = '#f4f1e8'; ctx.fillRect(x + 3, f - 13, 20, 5); ctx.fillStyle = '#1b1220'; ctx.font = 'bold 5px monospace'; ctx.textAlign = 'center'; ctx.fillText('LUNCH', x + 13, f - 8); ctx.textAlign = 'left';
+      if (g.snow > 0) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 1, f - 22, 24, 5); ctx.fillRect(x + 5, f - 25, 15, 4); ctx.fillStyle = '#c9e4ff'; ctx.fillRect(x + 1, f - 18, 24, 1); } else { ctx.fillStyle = '#c98f52'; ctx.fillRect(x + 5, f - 21, 8, 4); ctx.fillStyle = '#44c55a'; ctx.fillRect(x + 5, f - 22, 8, 1); ctx.fillStyle = '#e8364b'; ctx.fillRect(x + 16, f - 21, 4, 4); }
+      for (const wx of [6, 20]) { ctx.fillStyle = '#1b1220'; ctx.fillRect(x + wx - 3, f - 7, 6, 7); ctx.fillStyle = '#8a92a6'; ctx.fillRect(x + wx - 1 + (Math.floor((g.spin || 0) / 4) % 2 ? 1 : 0), f - 4, 2, 2); } }
+  },
+  front(A, cx) {
+    const X = A.xf, f = A.floorY; if (A.state === 'wait') return;
+    for (const d of X.dumps) {   /* a load of snow: round lumps in 2 x 2 dots, a few of them trailing behind */
+      const x = Math.round(d.x - cx), y = Math.round(d.y) - 14, lumps = [[1, 0, 13], [-10, -5, 10], [11, -6, 10], [-2, -14, 11], [9, -17, 7], [-13, -22, 4], [2, -31, 5], [13, -30, 3], [-6, -41, 3], [6, -46, 2]].filter((l) => y + l[1] - l[2] > A.floorY - 104);
+      for (const c of ['#7fa6d6', '#ffffff']) for (const l of lumps) { const r = l[2] + (c === '#ffffff' ? 0 : 1); ctx.fillStyle = c; for (let q = -r; q <= r; q += 2) { const wd = Math.round(Math.sqrt(Math.max(0, r * r - q * q))); ctx.fillRect(x + l[0] - wd, y + l[1] + q, wd * 2, 2); } }
+      ctx.fillStyle = '#c9e0f8'; for (const l of lumps) if (l[2] > 6) { ctx.fillRect(x + l[0] - 4, y + l[1] + l[2] - 4, 10, 2); ctx.fillRect(x + l[0] + 4, y + l[1] + l[2] - 6, 5, 2); }
+    }
+    if (X.cap > 0 && !P.dead) { const x = Math.round(P.x - cx), y = Math.round(P.y); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 2, y - 3, 14, 4); ctx.fillRect(x + 1, y - 6, 8, 4); ctx.fillStyle = '#c9e4ff'; ctx.fillRect(x - 2, y, 14, 1); }
+    void f;
+  },
+  tells(A, cx) {
+    const X = A.xf, b = A.boss, f = A.floorY; if (A.state !== 'fight' || b.state === 'intro' || b.state === 'hurt') return;
+    if (b.state === 'windup' || b.state === 'halt') { const d = b.state === 'halt' ? -b.dir : b.dir, x = Math.round(b.x - cx) + (d > 0 ? b.w + 8 + (X.wag && !X.wag.off ? 36 : 0) : -8), a = 0.45 + Math.abs(Math.sin(frame / 5)) * 0.45; ctx.fillStyle = 'rgba(255,90,90,' + a.toFixed(2) + ')'; for (let k = 0; k < 5; k++) { const q = x + d * k * 13; for (let r = 0; r < 5; r++) ctx.fillRect(d > 0 ? q + r * 2 : q - r * 2 - 2, f - 14 + r * 2, 3, 2), ctx.fillRect(d > 0 ? q + r * 2 : q - r * 2 - 2, f + 4 - r * 2 - 2, 3, 2); } }
+    const c = X.cords.filter((q) => q.st === 'ready').sort((p, q) => Math.abs(p.x - xfPc()) - Math.abs(q.x - xfPc()))[0], word = b.phase === 1 || X.miss >= 3 || A.helped;
+    if (c) { const s = xfPc() < c.x ? -1 : 1, x = Math.round(c.x - cx) + s * 13, y = this.ball(A), k = Math.round(Math.sin(frame / 6) * 2); ctx.fillStyle = '#1b1220'; for (let r = 0; r < 6; r++) ctx.fillRect(x + s * (r * 2 + k) - 1, y - r - 2, 3, r * 2 + 4); ctx.fillStyle = '#f6c445'; for (let r = 0; r < 5; r++) ctx.fillRect(x + s * (r * 2 + 1 + k) - 1, y - r - 1, 2, r * 2 + 2);
+      if (word) { const t = 'JUMP + GRAB', hw = 26; ctx.font = 'bold 7px monospace'; ctx.textAlign = 'center'; const tx = x + s * (hw + 14); ctx.fillStyle = '#1b1220'; ctx.fillText(t, tx + 1, y + 4); ctx.fillStyle = '#fff3b0'; ctx.fillText(t, tx, y + 3); ctx.textAlign = 'left'; } }
+  },
+  bot(A) {
+    const X = A.xf, b = A.boss, pc = xfPc(), bc = b.x + b.w / 2, lo = xfLo(A) + 12, hi = xfHi(A) - 12, w = X.wag && !X.wag.off ? X.wag : null, going = b.state === 'charge' || b.state === 'back' || b.state === 'skid';
+    const mv = b.state === 'back' ? -b.dir : b.dir, v = Math.max(1.2, X.v), near = (q) => { const L0 = Math.min(b.x, w ? w.x : b.x), R0 = Math.max(b.x + b.w, w ? w.x + 26 : 0); return mv > 0 ? q - R0 : L0 - q; };   /* how far its nose still is */
+    let dir = 0, jump = false; const ready = X.cords.filter((c) => c.st === 'ready');
+    if (!P.onGround) { const c = ready.slice().sort((p, q) => Math.abs(p.x - pc) - Math.abs(q.x - pc))[0]; if (c && Math.abs(c.x - pc) < 26) dir = Math.abs(c.x - pc) > 4 ? sign(c.x - pc) : 0; else if (going && near(pc) < 30) dir = -mv; return { dir: dir, jump: true }; }
+    /* the cord it will roll under next, with time to get there */
+    const coming = b.state === 'charge' || b.state === 'windup' || b.state === 'pace' || b.state === 'intro' || b.state === 'hurt', side = b.state === 'pace' ? (bc < (lo + hi) / 2 ? 1 : -1) : mv;
+    const c = ready.filter((q) => (q.x - bc) * side > 56).sort((p, q) => Math.abs(p.x - pc) - Math.abs(q.x - pc))[0];
+    if (coming && c) { dir = Math.abs(c.x - pc) > 3 ? sign(c.x - pc) : 0; const d = (c.x - bc) * mv; if (b.state === 'charge' && Math.abs(c.x - pc) < 12 && d < 24 * v + 8 && d > 0) jump = true; }
+    else { const s = pc < bc ? lo : hi; dir = Math.abs(s - pc) > 4 ? sign(s - pc) : 0; }
+    if (going && near(pc) > -8 && near(pc) < 14 + v * 9 && pc > lo + 14 && pc < hi - 14 && !jump) { jump = true; dir = -mv; }
+    const halt = b.state === 'halt' && ready.find((q) => Math.abs(q.x - bc) < 24); if (halt && Math.abs(halt.x - pc) < 46) { dir = Math.abs(halt.x - pc) > 3 ? sign(halt.x - pc) : 0; if (Math.abs(halt.x - pc) < 30) jump = true; }
+    return { dir: dir, jump: jump };
+  },
+  info(X) { return { hot: X.hot, cooled: X.cooled, pulls: X.pulls, miss: X.miss, cords: X.cords.map((c) => c.st), dumps: X.dumps.length, heaps: X.heaps.length, wag: X.wag ? Math.round(X.wag.x) : null, over: X.runover || 0, stop: X.stop != null }; }
+};
+Object.assign(ARENA_KINDS['xmas-conductor'], {
+  xf: 'hot', draw: 'xf', w: 50, h: 30, bonk: 'PSSSSHHH!', hugWord: 'ALL ABOARD!',
+  hint: 'Snow cools his engine! <b>Jump and grab a red ball</b> as he rolls under it.',
+  next: ['❄️ <b>COOLER!</b> ', '❄️ <b>ALMOST COLD!</b> '],
+  smarter: ['Faster now, with a loose wagon! Only snow on the <b>ENGINE</b> counts.', 'Now it stops halfway and <b>backs up</b>! Watch the sparks.'],
+  lines: { intro: ['t_x_con_01', 't_x_con_k1', 't_x_con_02', 't_x_con_h'], retry: ['t_x_con_h'], phase: [null, 't_x_con_p2', 't_x_con_p3'], phaseMore: [null, 't_x_con_j', null], first: { charge: 't_x_con_c' }, defeat: ['t_x_con_d0', 't_x_con_d1', 't_x_con_k2', 't_x_con_d2'] },
+  phases: [
+    { walk: 0, windup: 64, rest: 46, tired: 100, pattern: ['run'], n: 1, speed: 1, run: 2, fill: 170 },
+    { walk: 0, windup: 58, rest: 42, tired: 100, pattern: ['run'], n: 1, speed: 1.1, run: 2.4, fill: 185, wagon: 1 },
+    { walk: 0, windup: 54, rest: 38, tired: 100, pattern: ['run'], n: 1, speed: 1.2, run: 2.6, fill: 200, stops: 1 }
+  ]
+});
 /* ============================================================
    KNOCK, KNOCK: MOM'S SOURDOUGH (2026-12-23, xmas-24, between the avalanche and the confession; the owner about Mom:
    "Maybe she could come in at the end"). The avalanche follows Kinan home and piles up into one huge grumpy face in the
