@@ -33,7 +33,7 @@ RAMP = {1: .10, 2: .16, 3: .22, 4: .28, 5: .34, 6: .40,   7: .20, 8: .42, 9: .46
 # (7, 13 and 19 come right after a big boss: a breather, easier than what came before; Shad, 2026-12-23)
 # the levels a clumsy robot found too soft for their world (tools/s2-sweep.mjs --clumsy): busier runs, the same pits
 BUSY = {8: .60, 11: .60, 12: .76, 15: .76, 18: .90}
-CLIMB = {4: .6, 11: .68, 17: .76, 23: .84}   # how fast what rises comes up behind him
+CLIMB = {4: .6, 11: .68, 17: .68, 23: .82}   # how fast what rises comes up behind him
 # the lay of the land, one per place (tools/season2/land.py): how many rows it rises, what kind of ground, how lively
 LAND = {1: (3, 'hills', .8), 2: (3, 'mix', .7), 3: (4, 'steps', .9), 4: (3, 'steps', .7), 5: (4, 'mix', .8), 6: (2, 'steps', .7),
         7: (3, 'steps', .7), 8: (3, 'hills', .8), 9: (3, 'steps', .9), 10: (4, 'mix', .8), 11: (5, 'steps', .8), 12: (5, 'mix', .8),
@@ -228,7 +228,7 @@ a.say(a.c, 'DAD', 'Hey bud. What do snowmen eat for breakfast? FROS... hee... FR
 a.say(a.c, 'KINAN', '...Frosted flakes. EVERY year, Dad. Every single year.')
 a.run(12); cast(a, a.c - 5, 'dad', bark='HEE HEE HEE!'); a.gap(3); a.run(10)
 a.say(a.c - 3, 'SHAD', 'A snow tunnel, bud! Just keep going: you crawl right through.', hold=True)
-a.tunnel(7, v=0); a.run(12)
+a.tunnel(7, v=0); a.run(12, foes=0)   # (the very first level is the gentlest one)
 a = L.act('THE SNOW FORTS')
 a.say(3, 'CHENOA', 'Little bro, somebody built the biggest snow forts EVER. Climb them!')
 a.run(14, fly=True); cast(a, 11, 'chenoa', bark='RACE YOU TO THE TOP!')
@@ -244,7 +244,7 @@ a.say(a.c + 2, 'GRANDPA', '(on the phone) One out of ten, son. And I am being ni
 a.run(14)
 a = L.act('THE EMPTY TRUCK')
 a.say(3, 'KINAN', 'Wait... are those gingerbread men WALKING?')
-a.run(12, foes=2); a.gap(3); a.run(10); a.spring(); a.gap(3); a.run(10, fly=True); a.tunnel(9, golden=True); a.run(10); a.stairs(); a.gap(3)
+a.run(12, foes=2); a.gap(3); a.run(10); a.spring(); a.gap(3); a.run(10, foes=1); a.tunnel(9, golden=True); a.run(10, foes=0); a.stairs(); a.gap(3)
 x = a.c; a.run(34, foes=0)
 cast(a, x + 9, 'dad'); cast(a, x + 15, 'truck'); cast(a, x + 21, 'mom'); cast(a, x + 23, 'chenoa'); cast(a, x + 6, 'dog2', bark='WOOF?')
 a.say(x + 5, 'KINAN', 'The truck is EMPTY! All the presents are GONE!')
@@ -504,8 +504,8 @@ a.golden = {'col': x + 18, 'row': 8}; a.secrets.append({'kind': 'hidden', 'col':
 cast(a, x + 10, 'cat2', bark='...MEOW.', act='dash'); a.say(x + 2, 'KINAN', 'Is that the CAT? Are you in the LUGGAGE?'); a.c += 24
 pit(a, 3); x = car(a, 2, 16); a.run(16, foes=1); cast(a, a.c - 5, 'cat3', bark='PURRRR.', gift='heart')
 a.say(a.c, 'DAD', 'I told my suitcase there is no holiday this year, bud. Now I have to deal with its emotional BAGGAGE.')
-pit(a, 3); x = car(a, 3, 17); a.run(17, foes=1); cable(a, x + 9); pit(a, 3); y = car(a, 3, 15); a.run(15, foes=2); a.sol(x + 1, -6, y + 12, 7)      # through the mountain: mind your head
-pit(a, 4); x = car(a, 3, 15); a.spring(visible='cake', v=1); a.run(3, foes=0)                                                                      # a signal bridge over the track
+pit(a, 3); x = car(a, 3, 17); a.run(17, foes=1); cable(a, x + 9); pit(a, 3); y = car(a, 3, 15); a.run(15, foes=0); a.sol(x + 1, -6, y + 10, 7)      # through the mountain: mind your head (three columns of open sky before the jump)
+pit(a, 3); x = car(a, 3, 15); a.spring(visible='cake', v=1); a.run(3, foes=0)                                                                      # a signal bridge over the track
 pit(a, 3); x = car(a, 3, 32)
 a.say(a.c, 'ANNIE', 'A puzzle lock! Every switch changes ALL the boxes. Think first, detective. THEN bonk.')
 airlock(a); a.run(8)
@@ -558,7 +558,7 @@ a.run(16, foes=0)
 climbs.storm(a, say=['SHAD', 'That storm is coming UP, bud! CLIMB!'],
       done=['KINAN', 'I can see a red light! It is the sleigh! ...It is a really BIG reindeer.'], spd=CLIMB[L.xn])
 zone(a, 'lowGrav')
-L.write(OUT + 'l11.js', HD)
+crowd(L, 6.6); L.write(OUT + 'l11.js', HD)
 
 # ---- 12 THE LOST SLEIGH ----
 L = lv(CLOUD, 12, 'THE LOST SLEIGH', 411, 'jingle', 0.46, 'snow')
@@ -720,7 +720,7 @@ a.say(x + 56, 'DAD', "That's one cool sculpture, bud. You could say they really.
 a.say(x + 57, 'MOM', '...That one was actually good. Do not tell him.')
 a.say(x + 68, 'THE BLIZZARD WIZARD', 'FIRST PLACE! WE GOT FIRST PLACE! Kid, there is a box for you under your tree. Careful. It is chilly.', hold=True)
 a.goal = {'col': x + 82, 'row': GROUND - 1}
-L.write(OUT + 'l18.js', HD)
+crowd(L, 7.4); L.write(OUT + 'l18.js', HD)
 
 # ============ CHRISTMAS WORLD 4: THE CASE OF THE STOLEN MIDNIGHT ============
 # New Year's Eve: every clock stops at 11:59. One clue a level: a mitten (Grandma), crumbs (Chenoa), a chewed pencil (Shad), a hose
