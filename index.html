@@ -19006,7 +19006,9 @@ function pagerLayout(P) {
   const c = P.content; if (!c) return;
   c.style.paddingBottom = '';   /* measured without the room added at the end for the last page */
   const H = P.view.clientHeight, total = c.scrollHeight, starts = [0];
-  if (H > 40 && total > H + 1 && !P.view.parentNode.classList.contains('mapmode')) {   /* the map screen is made to fit: never pages */
+  /* the map screens are made to fit: they never page (2026-12-23: a tablet turned on its side: the old, taller map was still in
+     there, it was split into pages, and the map's room went to nothing) */
+  if (H > 40 && total > H + 1 && !/\b(mapmode|owmode)\b/.test(P.view.parentNode.className)) {
     const base = c.getBoundingClientRect().top, cands = [];
     const add = (ch) => {
       if (ch.matches(PAGE_WRAP)) { for (const g of ch.children) add(g); return; }
