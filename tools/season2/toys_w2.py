@@ -45,3 +45,18 @@ def truck_couch(a):     # 3: the button is behind the armchair, where only the t
     x = a.c; a.g(x, x + 34); stop(a, x); stop(a, x + 33)
     toy(a, 'truck', x, a=x + 7, b=x + 23, remotes=[[x + 3, 8]], box=x + 14, couch=[x + 17, x + 21, 3, x + 27], end=x + 24)
     a.cand([[x + 11, 10], [x + 18, 11], [x + 19, 11], [x + 20, 11], [x + 29, 10], [x + 30, 9], [x + 31, 10]]); flat(a, x, x + 33); a.c += 35
+
+# ---- 12: the red nose: what it shines on is there
+def lamp_blink(a):      # 1: it blinks: hop over while it is red. Nothing below hurts
+    x = a.c; a.g(x, x + 6); pit(a, x + 7, x + 21, soft=True); a.g(x + 22, x + 28); a.sol(x + 13, 12, x + 15, 12); stop(a, x); stop(a, x + 27)
+    toy(a, 'lamp', x, mode='blink', on=130, off=70, lamp=[x + 14, 7], foot=12, pads=[[x + 8, x + 11, 12, 0], [x + 17, x + 20, 12, 0]], rest=[[x + 13, x + 15, 12]], **{'from': x + 2, 'end': x + 23})
+    a.cand([[x + 9, 10], [x + 10, 10], [x + 13, 9], [x + 15, 9], [x + 18, 10], [x + 19, 10]]); flat(a, x, x + 26); a.c += 29
+def lamp_sweep(a):      # 2: the light walks over a pit 22 wide, and the floor walks with it. One little cloud to rest on
+    x = a.c; a.g(x, x + 11); stop(a, x); x += 4; pit(a, x + 8, x + 29); a.g(x + 30, x + 37); a.sol(x + 18, 11, x + 19, 12); stop(a, x + 36)
+    toy(a, 'lamp', x, mode='sweep', win=8, c0=x + 8, c1=x + 29, lamp=[x + 18, 2], pads=[], rest=[[x + 18, x + 19, 11]], **{'from': x - 3, 'end': x + 31})
+    a.cand([[x + 10, 10], [x + 13, 10], [x + 16, 9], [x + 21, 9], [x + 24, 10], [x + 27, 10]]); flat(a, x - 4, x + 35); a.c += 42
+def lamp_turn(a):       # 3: he turns it himself, and it stays where he points it. Two of them; both together show the way up to the golden cane
+    x = a.c; a.g(x, x + 7); pit(a, x + 8, x + 19); a.g(x + 20, x + 26); pit(a, x + 27, x + 38); a.g(x + 39, x + 46); stop(a, x); stop(a, x + 45)
+    toy(a, 'lamp', x, mode='turn', lamp=[x + 5, 9], want=1, pads=[[x + 1, x + 3, 9, 0], [x + 8, x + 19, 12, 1], [x + 8, x + 10, 9, 2], [x + 12, x + 14, 7, 2]], **{'from': x + 2, 'end': x + 21})
+    toy(a, 'lamp', x, mode='turn', lamp=[x + 23, 9], want=1, face0=-1, face2=-1, pads=[[x + 21, x + 22, 9, 0], [x + 27, x + 38, 12, 1], [x + 16, x + 18, 5, 2]], **{'from': x + 20, 'end': x + 40})
+    a.cand([[x + 1, 7], [x + 2, 7], [x + 10, 10], [x + 17, 10], [x + 21, 7], [x + 29, 10], [x + 36, 10], [x + 13, 5]]); gold(a, x + 17, 2); flat(a, x, x + 44); a.c += 47

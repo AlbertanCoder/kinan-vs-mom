@@ -295,6 +295,28 @@ function pageInstall() {
       if (Math.abs(q.y - 192) < 6) return cx < q.xa - 14 || q.x > q.xa + 24 && cx < q.xa - 8 ? { to: q.x < q.xa + 24 ? q.x + 20 : q.xa - 12 } : { to: q.x + q.w / 2 };
       return T2.hop(g, m, q, q.x, q.x + q.w, q.y);
     },
+    lamp(g, m, q) {
+      const { P } = g, cx = P.x + P.w / 2, feet = P.y + P.h, G = 192 + (q.pads[0] ? 0 : 0), px0 = P.x, px1 = P.x + P.w;
+      if (q.mode === 'turn') { if (q.at !== q.want && cx < q.lx + 60 && cx > q.lx - 90) return Math.abs(cx - q.lx) > 22 ? { to: q.lx - 16 * Math.sign(q.lx - cx) } : Math.abs(cx - q.lx) < 8 ? { to: q.lx - 14 } : { fire: true, face: cx < q.lx ? 1 : -1 }; }
+      if (q.mode === 'sweep') {
+        const [p0, p1] = q.pads[0], R = q.rest[0], wr = q.wx + q.ww;
+        if (cx > p1 + 8) return null;
+        if (!P.onGround) return { to: cx < R[0] ? cx + 40 : Math.min(cx + 40, wr - 14) };
+        if (cx < p0) return cx < p0 - 44 ? { to: p0 - 40 } : (q.wn > 0 && q.wx < p0 + 24 && (q.wd || true) && wr > p0 + 60 && (q.wd > 0 || m.t2ok)) ? { to: cx + 50 } : { still: true };
+        if (Math.abs(feet - R[2]) < 3) return wr > R[1] + 70 && q.wx < R[1] - 4 && q.wn > 0 ? { to: cx + 50 } : { still: true };
+        if (px1 > R[0] - 22 && cx < R[0]) return { to: cx + 50, jump: 14 };
+        return cx > wr - 26 && wr < p1 ? { to: q.wx + q.ww - 30 } : { to: cx + 50 };
+      }
+      /* step by step over what is lit: from the foothold he is on to the next one to the right */
+      const all = q.pads.map((p) => [p[0], p[1], p[2], p[3]]).concat(q.rest.map((r) => [r[0], r[1], r[2], 1])).filter((p) => p[2] >= 176).sort((a, b) => a[0] - b[0]), go = q.mode === 'turn' || q.lit && q.left > 74;
+      const nx = all.find((p) => p[0] > cx + 4 && (q.mode !== 'turn' || p[3])), here = all.find((p) => px1 > p[0] && px0 < p[1] && Math.abs(feet - p[2]) < 3);
+      if (!P.onGround) return { to: nx && nx[0] - cx < 40 ? nx[0] + 18 : here || all.find((p) => cx > p[0] - 8 && cx < p[1]) ? cx + 24 : cx + 50 };
+      const edge = here ? here[1] : nx ? nx[0] - 16 : null; if (!here && !nx) return null;
+      const blinkPad = here && q.pads.some((p) => p[0] === here[0]);
+      if (!blinkPad && !go && nx && cx > edge - 18) return { still: true };
+      if (px1 > edge - 4 || cx > edge - 8) return { to: cx + 60, jump: 14 };
+      return { to: Math.max(cx + 20, edge + 6) };
+    },
     truck(g, m, q) {
       const { P } = g, cx = P.x + P.w / 2, feet = P.y + P.h, mid = q.x + q.w / 2, under = () => { const d = q.rx[0] - cx; return Math.abs(d) > 4 ? { to: q.rx[0] } : { still: true, jump: P.onGround ? 18 : 0 }; };
       const waits = q.st === 'warm' || q.st === 'go' && q.v > 0;

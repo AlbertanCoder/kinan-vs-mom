@@ -23186,6 +23186,65 @@ TOY2.truck = {
     if (blink) { ctx.font = "700 8px 'Pixelify Sans', monospace"; ctx.textAlign = 'center'; ctx.fillStyle = '#1b1220'; ctx.fillText('BEEP!', x + w / 2 + 1, y - 20); ctx.fillStyle = '#ffe27a'; ctx.fillText('BEEP!', x + w / 2, y - 21); ctx.textAlign = 'left'; }
   }
 };
+/* ---- 12: THE RED NOSE. What it shines on is there; in the dark there is nothing to stand on.
+   mode 'blink': all pads come and go; 'sweep': a floor c0..c1 that is there only inside the moving light (win columns wide);
+   'turn': a kick turns the nose to the next of its sets, and it stays there. {lamp: [c, r], pads: [[c0, c1, r, set]], on, off} */
+TOY2.lamp = {
+  build(o, tw) {
+    o.t = 0; o.at = 0; o.lit = 1; o.a = 0; o.wx = 0; o.wd = 1; o.wait = 60; o.lx = o.X(o.lamp[0]) + 8; o.ly = o.Y(o.lamp[1]) + 8; o.spin = 0;
+    if (o.mode === 'sweep') { o.x0 = o.X(o.c0); o.x1 = o.X(o.c1 + 1); o.ww = o.win * T; o.wx = o.x0 - 20; o.pads = []; for (let c = o.c0; c <= o.c1; c++) o.pads.push([c, c, 12, 0]); }
+    o.ms = o.pads.map(([c0, c1, r, s]) => { const x = o.X(c0), y = o.Y(r); return toy2Pad(tw, o, (c1 - c0 + 1) * T, (m) => { m.x = x; m.y = y; }, (q) => { q.x = x; q.y = y; }, { set: s, off: true }); });
+  },
+  near(o) { const b = kickBox(); return o.mode === 'turn' && b.x - 12 < o.lx + 10 && b.x + b.w + 12 > o.lx - 10 && b.y < o.Y(12) && b.y + b.h > o.Y(8); },
+  tick(o) {
+    const close = Math.abs(o.lx - camX - W / 2) < W * 0.75; o.t++;
+    if (o.mode === 'blink') {
+      const c = o.t % (o.on + o.off), was = o.lit; o.lit = c < o.on ? 1 : 0; o.left = o.lit ? o.on - c : 0;
+      if (o.lit && !was && close) { AudioSys.tone(988, 0.1, { type: 'square', vol: 0.05 }); AudioSys.tone(988, 0.1, { type: 'square', vol: 0.05, at: 0.16 }); }
+      if (o.left > 0 && o.left <= 36 && o.left % 12 === 0 && close) AudioSys.tone(660, 0.04, { type: 'square', vol: 0.03 });
+      for (const m of o.ms) m.off = !o.lit;
+    } else if (o.mode === 'sweep') {
+      const lo = o.x0 - 20, hi = o.x1 + 20 - o.ww;
+      if (o.wait > 0) { o.wait--; if (!o.wait && close) AudioSys.tone(o.wd > 0 ? 784 : 587, 0.12, { type: 'square', vol: 0.04 }); } else { o.wx += o.wd * (o.v || 1.2); if (o.wx >= hi || o.wx <= lo) { o.wx = clamp(o.wx, lo, hi); o.wd = o.wx <= lo ? 1 : -1; o.wait = 80; } }
+      for (const m of o.ms) m.off = !(m.x + 8 > o.wx && m.x + 8 < o.wx + o.ww);
+    } else {
+      if (o.spin > 0) o.spin--;
+      if (toy2Kick(o, o.lx - 8, o.Y(9), 16, 48, 0)) {
+        o.at = (o.at + 1) % 3; o.did = true; o.spin = 14; SFX.click(); toy2Boof(0.08); [660, 880, 990].forEach((f, i) => { if (i <= o.at) AudioSys.tone(f, 0.12, { type: 'square', vol: 0.05, at: i * 0.09 }); }); sparks(o.lx, o.ly, 6, ['#ff5a4a', '#ffe27a']);
+      }
+      for (const m of o.ms) m.off = m.set !== o.at;
+    }
+  },
+  see(o) { return { mode: o.mode, lx: o.lx, at: o.at, lit: o.lit, left: o.left || 0, wx: o.wx, ww: o.ww || 0, wd: o.wait ? 0 : o.wd, wn: o.wd, pads: o.mode === 'sweep' ? [[o.x0, o.x1, o.Y(12), 1]] : o.ms.map((m) => [m.x, m.x + m.w, m.y, m.off ? 0 : 1]), rest: (o.rest || []).map(([a, b, r]) => [o.X(a), o.X(b + 1), o.Y(r)]), want: o.want, z0: o.X(o.from), z1: o.X(o.end) }; },
+  draw(o, ox) {
+    const lo = Math.min(o.lx, o.ms[0].x) - ox, hi = Math.max(o.lx, o.ms[o.ms.length - 1].x) + 80 - ox; if (lo > W + 60 || hi < -60) return;
+    const lx = o.lx - ox, ly = o.ly, dim = o.mode === 'blink' && (!o.lit || o.left <= 36 && o.left % 12 > 6), lit = o.mode !== 'blink' || o.lit;
+    o.a += ((lit ? dim ? 0.45 : 1 : 0) - o.a) * 0.3;
+    /* the light */
+    ctx.fillStyle = '#ff4a3a';
+    if (o.mode === 'sweep') { ctx.globalAlpha = 0.2; ctx.beginPath(); ctx.moveTo(lx - 3, ly); ctx.lineTo(lx + 3, ly); ctx.lineTo(o.wx + o.ww - ox, o.Y(12)); ctx.lineTo(o.wx - ox, o.Y(12)); ctx.fill(); ctx.globalAlpha = 0.1; ctx.beginPath(); ctx.moveTo(lx - 3, ly); ctx.lineTo(lx + 3, ly); ctx.lineTo(o.wx + o.ww + 8 - ox, o.Y(12) + 14); ctx.lineTo(o.wx - 8 - ox, o.Y(12) + 14); ctx.fill(); }
+    else if (o.a > 0.03) for (const m of o.ms) if (o.mode === 'blink' || m.set === o.at) { ctx.globalAlpha = 0.17 * o.a; ctx.beginPath(); ctx.moveTo(lx, ly - 2); ctx.lineTo(lx, ly + 2); ctx.lineTo(m.x + m.w - ox, m.y + 3); ctx.lineTo(m.x - ox, m.y + 3); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    /* what it shines on: red glass; in the dark only a dotted line where it will be */
+    for (const m of o.ms) {
+      const x = Math.round(m.x - ox), y = m.y, w = m.w; if (x > W || x + w < 0) continue;
+      if (m.off) { ctx.fillStyle = 'rgba(255,110,110,.5)'; for (let k = 2; k < w; k += 8) ctx.fillRect(x + k, y + 1, 4, 2); continue; }
+      const edge = o.mode !== 'sweep'; ctx.globalAlpha = o.mode === 'blink' ? 0.35 + 0.6 * o.a : 0.95;
+      ctx.fillStyle = '#7a1428'; ctx.fillRect(x - (edge ? 1 : 0), y - 1, w + (edge ? 2 : 0), 9); ctx.fillStyle = '#ff5a4a'; ctx.fillRect(x, y, w, 7); ctx.fillStyle = '#ffd0c0'; ctx.fillRect(x, y, w, 2); ctx.fillStyle = '#ff8a7a'; for (let k = 3; k < w; k += 16) ctx.fillRect(x + k, y + 3, 6, 2);
+      ctx.globalAlpha = 0.18 * (o.mode === 'blink' ? o.a : 1); ctx.fillStyle = '#ff4a3a'; ctx.fillRect(x, y + 8, w, 10); ctx.globalAlpha = 1;
+    }
+    /* the nose: a brass reindeer head on a post (or on a little cloud) */
+    const R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }, f = o.mode === 'turn' ? [o.face0 || -1, 1, o.face2 || 1][o.at] : 1, up = o.mode === 'turn' && o.at === 2 ? -2 : 0, wob = o.spin ? Math.round(Math.sin(o.spin * 1.3) * 2) : 0;
+    if (o.mode !== 'sweep') { const g = o.Y(o.foot || 12); R('#1b1220', lx - 4, ly + 6, 8, g - ly - 6); R('#c98a2a', lx - 3, ly + 6, 6, g - ly - 6); R('#ffe08a', lx - 3, ly + 6, 2, g - ly - 6); R('#1b1220', lx - 9, g - 5, 18, 5); R('#e0a83a', lx - 8, g - 4, 16, 3); if (o.mode === 'turn') for (let k = 0; k < 3; k++) R(k === o.at ? '#ff5a4a' : '#5a3a1a', lx - 7 + k * 6, g - 3, 2, 2); }
+    else { for (const [a, b, r] of [[-16, 0, 9], [0, -5, 12], [15, 0, 9]]) { ctx.fillStyle = '#e9f1ff'; ctx.beginPath(); ctx.arc(lx + a, ly - 14 + b, r, 0, 6.284); ctx.fill(); } }
+    const hx = lx + wob;
+    for (const s of [-1, 1]) { R('#5a3a1a', hx + s * 6 - 1, ly - 15, 2, 9); R('#5a3a1a', hx + (s > 0 ? 6 : -10), ly - 12, 4, 2); R('#5a3a1a', hx + s * 9 - 1, ly - 16, 2, 5); }
+    R('#1b1220', hx - 8, ly - 8, 16, 15); R('#b9793a', hx - 7, ly - 7, 14, 13); R('#d99a55', hx - 7, ly - 7, 14, 3); R('#1b1220', hx - 4 + f, ly - 4 + up, 2, 3); R('#1b1220', hx + 3 + f, ly - 4 + up, 2, 3);
+    if (o.a > 0.3 || o.mode !== 'blink') { ctx.globalAlpha = 0.3 + 0.12 * Math.sin(frame / 7); ctx.fillStyle = '#ff6a5a'; ctx.beginPath(); ctx.arc(hx + f * 3, ly + 2 + up, 10, 0, 6.284); ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(hx + f * 3, ly + 2 + up, 5, 0, 6.284); ctx.fill(); ctx.fillStyle = lit ? '#ff3a2a' : '#7a2a2a'; ctx.beginPath(); ctx.arc(hx + f * 3, ly + 2 + up, 4, 0, 6.284); ctx.fill(); R('#ffd0c0', hx + f * 3 - 2, ly + up, 2, 2);
+    if (o.mode === 'turn' && !o.did && Math.abs(P.x - o.lx) < 130) toy2Hint(lx - 4, ly - 20, 'kick', P.x < o.lx ? 1 : -1);
+  }
+};
 function twistsPre() {   /* before Kinan moves: the movers move (and carry him), the gust clock, the magnets */
   const tw = L.tw; tw.t++;
   if (tw.ride) { const on = P.x > tw.ride[0] * T && P.x < tw.ride[1] * T; tw.rideV = clamp(tw.rideV + (on ? 0.03 : -0.05), 0, 5); tw.rideX += tw.rideV; }   /* xmas-9: the train pulls out when he is on board, and rolls into the last station */
