@@ -30946,7 +30946,12 @@ const XF = {
     kick(A, box) {
       const B = A.xf && A.xf.block; if (!B || B.st !== 'set' || A.xf.kick === P.kicks) return;
       if (!overlap(box, { x: B.x - 13, y: B.y - 28, w: 26, h: 28 }) && !(Math.abs(xfPc() - B.x) < 13 && P.y + P.h > B.y - 26)) return;
-      A.xf.kick = P.kicks; this.chip(A, P.face > 0 ? 1 : -1);
+      A.xf.kick = P.kicks;
+      if (!A.helped && Math.abs(B.vx) > 0.8) {   /* (2026-12-23) a carver waits until his ice stands still: a kick at a sliding block slips off, and on MEDIUM and HARD a piece breaks that has to be carved again */
+        if (B.cool > 8) return; B.cool = 16; SFX.click(); const oops = !tough().soft && B.cut > 0; if (oops) B.cut--; for (let k = 0; k < 4; k++) part(B.x + rand(-8, 8), B.y - rand(6, 24), { vx: rand(-1, 1), vy: rand(-1.6, -0.4), g: 0.12, life: 30, size: 2, color: '#8fd0f8' });
+        pop(B.x, B.y - 64, oops ? 'OOPS! LET IT STOP!' : 'LET IT STOP FIRST!', 44, '#ff8a8a'); arenaLog(A, 'slipped', { cut: B.cut }); return;
+      }
+      this.chip(A, P.face > 0 ? 1 : -1);
     },
     chip(A, dir) {
       const X = A.xf, B = X.block, b = A.boss; if (!B || B.cool > 0 || b.state === 'hurt' || b.inv > 0) return;
@@ -30997,7 +31002,7 @@ const XF = {
     tells(A, cx) {
       const X = A.xf, B = X.block, b = A.boss; if (A.state !== 'fight' || !B || b.state === 'hurt') return;
       if (B.st !== 'set') { xfArrow(B.x - cx, A.floorY - 22, 'ICE!', '#9fe0ff'); return; }
-      xfArrow(B.x - cx, B.y - 42, touchFirst() ? 'KICK IT' : 'KICK IT (X)');
+      if (Math.abs(B.vx) <= 0.8) xfArrow(B.x - cx, B.y - 42, touchFirst() ? 'KICK IT' : 'KICK IT (X)'); else xfArrow(B.x - cx, B.y - 42, 'WAIT...', '#9fe0ff');
       for (let k = 0; k < B.need; k++) { const x = Math.round(B.x - cx) - B.need * 4 + k * 8; ctx.fillStyle = '#1b1220'; ctx.fillRect(x, B.y - 38, 7, 5); ctx.fillStyle = k < B.cut ? '#7be3a3' : '#4a6a8a'; ctx.fillRect(x + 1, B.y - 37, 5, 3); }
     },
     info: (X) => ({ block: X.block ? { x: Math.round(X.block.x), st: X.block.st, cut: X.block.cut, need: X.block.need, kind: X.block.kind } : null, done: X.done.map((d) => d.k), chips: X.chips, shield: X.shield || 0 })
@@ -31479,7 +31484,7 @@ XF.quiet = {
       if (q.k === 'fish' && b.phase >= 3 && !q.on && !calm && q.off > ph.fish * slow) this.wake(A, X, q, 'itself');
       /* Kinan: a jump on top of it, or standing right by it for a moment (the ring over it fills) */
       const S = QT[q.k], top = A.floorY - S.h, feet = P.y + P.h, side = P.x + P.w > q.x - S.w / 2 && P.x < q.x + S.w / 2;
-      if (!q.on && !A.helped && !P.dead && !calm && q.off > (soft ? 70 : 40) && side && P.vy > 0 && !P.onGround && feet >= top - 1 && feet <= top + 14 && P.prevBottom <= top + 6) { P.vy = -5.4; P.y = top - P.h; P.cuttable = false; P.squash = 5; SFX.spring(); this.wake(A, X, q, 'again'); }   /* (2026-12-23) it is a switch: a second press turns it ON again */
+      if (!q.on && !A.helped && !P.dead && !calm && q.off > 40 && side && P.vy > 0 && !P.onGround && feet >= top - 1 && feet <= top + 14 && P.prevBottom <= top + 6) { P.vy = -5.4; P.y = top - P.h; P.cuttable = false; P.squash = 5; SFX.spring(); this.wake(A, X, q, 'again'); }   /* (2026-12-23) it is a switch: a second press turns it ON again */
       if (!q.on || P.dead || calm) { q.fill = 0; continue; }
       if (side && P.vy > 0 && !P.onGround && feet >= top - 1 && feet <= top + 14 && P.prevBottom <= top + 6) { P.vy = -5.4; P.y = top - P.h; P.cuttable = false; P.squash = 5; SFX.spring(); this.hush(A, X, q, 'land'); }
       else if (P.onGround && Math.abs(pc - q.x) < S.w / 2 + 3 && Math.abs(P.vx) < 1.2) { if (++q.fill >= 24) this.hush(A, X, q, 'stand'); }
@@ -31520,7 +31525,7 @@ XF.quiet = {
   kick(A, box) {
     const X = A.xf; if (A.state !== 'fight' || X.kick === P.kicks) return; const b = A.boss; if (b.state === 'yawn' || b.state === 'nod' || b.state === 'hurt') return;
     const hit = X.things.filter((q) => q.on && overlap(box, { x: q.x - QT[q.k].w / 2, y: A.floorY - QT[q.k].h, w: QT[q.k].w, h: QT[q.k].h })).sort((p, q) => Math.abs(p.x - xfPc()) - Math.abs(q.x - xfPc()))[0]; if (hit) { X.kick = P.kicks; SFX.hit(); this.hush(A, X, hit, 'kick'); return; }
-    if (A.helped) return; const off = X.things.find((q) => !q.on && q.off > (tough().soft ? 70 : 40) && overlap(box, { x: q.x - QT[q.k].w / 2, y: A.floorY - QT[q.k].h, w: QT[q.k].w, h: QT[q.k].h })); if (off) { X.kick = P.kicks; SFX.hit(); this.wake(A, X, off, 'again'); }
+    if (A.helped) return; const off = X.things.find((q) => !q.on && q.off > 40 && overlap(box, { x: q.x - QT[q.k].w / 2, y: A.floorY - QT[q.k].h, w: QT[q.k].w, h: QT[q.k].h })); if (off) { X.kick = P.kicks; SFX.hit(); this.wake(A, X, off, 'again'); }
   },
   after(A) {   /* good night: everything off, Mom's blanket and earplugs, and Zs */
     const X = A.xf, b = A.boss; X.n++; X.nap = 1; b.vx = 0; b.inv = b.flash = 0; X.end = (X.end || 0) + 1; for (const q of X.things) { q.on = false; if (q.sq > 0) q.sq--; }
@@ -40787,7 +40792,7 @@ function arenaBotInput() {
     dir = Math.abs(best - pc) > 6 ? sign(best - pc) : 0;
     if (note && !rollerComing && b.state !== 'charge' && Math.abs(note.x - pc) < 10 && note.y < A.floorY - 24) jump = true;   /* the high music: jump for it */
     if (rollerNear || foeNear) jump = true;
-    if (ice && P.y + P.h > A.floorY - 20 && Math.abs(ice.x - pc) < 24 && !rollerNear && !(P.kickT > 0) && Math.abs(ice.vx) < 1.2) { if (sign(ice.x - pc) !== P.face && Math.abs(ice.x - pc) > 4) dir = sign(ice.x - pc); else input.fireBuf = 6; }
+    if (ice && P.y + P.h > A.floorY - 20 && Math.abs(ice.x - pc) < 24 && !rollerNear && !(P.kickT > 0) && Math.abs(ice.vx) < 0.75) { if (sign(ice.x - pc) !== P.face && Math.abs(ice.x - pc) > 4) dir = sign(ice.x - pc); else input.fireBuf = 6; }
     if (rollerBehind) dir = 0;   /* B2: never run along with a roller catching up: stand and let it pass under the jump */
     if (dir && dir === sign(dx) && Math.abs(dx) < b.w / 2 + 22 && ARENA_BUSY[b.state] && !A.K.hover) jump = true;   /* hop over a busy boss (World 6: walk under a flying one) */
     if (b.state === 'charge' && Math.abs(dx) < 60 && sign(-dx) === b.dir) jump = true;
