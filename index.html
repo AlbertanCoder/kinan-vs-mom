@@ -17989,6 +17989,7 @@ function xSkinTile(th, t, tx, ty, x, y) {
   const O = (c, a, b, w, q) => { ctx.fillStyle = c; ctx.fillRect(x + a + 2, y + b, w - 4, 1); ctx.fillRect(x + a + 1, y + b + 1, w - 2, 1); ctx.fillRect(x + a, y + b + 2, w, q - 4); ctx.fillRect(x + a + 1, y + b + q - 2, w - 2, 1); ctx.fillRect(x + a + 2, y + b + q - 1, w - 4, 1); };   /* a puff, in whole pixels */
   if (t === 7) {
     const e0 = tileAt(tx - 1, ty) !== 7, e1 = tileAt(tx + 1, ty) !== 7;
+    if (K !== 'cloud' && !d) { ctx.save(); ctx.beginPath(); ctx.rect(x, y + 6, T, T - 6); ctx.clip(); xSkinTile(th, 1, tx, ty, x, y); ctx.restore(); }   /* a post right under a shelf goes all the way up to it */
     if (K === 'cloud') {
       O('#9fb0dc', e0 ? 2 : 0, 3, 8, 8); O('#9fb0dc', e1 ? 6 : 8, 3, 8, 8 + (h % 2));
       O('#dfe8fb', e0 ? 2 : 0, 1, 8, 8); O('#dfe8fb', e1 ? 6 : 8, 1, 8, 8);
