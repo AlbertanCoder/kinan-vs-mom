@@ -265,6 +265,71 @@ function pageInstall() {
     },
     art: (v) => pzWay(v.t, String, ['left', 'right', 'up', 'down'], (t2, d) => { const h = t2.indexOf(5), x = h % 3, y = Math.floor(h / 3), [a, b] = { left: [x + 1, y], right: [x - 1, y], up: [x, y + 1], down: [x, y - 1] }[d]; if (a < 0 || a > 2 || b < 0 || b > 1) return null; const n = t2.slice(); n[h] = n[b * 3 + a]; n[b * 3 + a] = 5; return n; }, (t2) => String(t2) === '0,1,2,3,4,5')
   };
+  /* ===== TOYS OF CHRISTMAS WORLD 1 (index.html, the same name): what a player works out by looking at them ===== */
+  const solidW1 = (g, c, r) => { const t = g.tileAt(c, r); return t >= 1 && t <= 6; };
+  function toyW1(g, m, q) {   /* q: this frame's plan { dir, jump, holdN, fire }; changes it when a toy is in play */
+    const { P, L, T } = g, cx = P.x + P.w / 2, feet = P.y + P.h;
+    for (const t of L.s2.toy1) {
+      if (Math.abs(t.c * T - cx) > 60 * T) continue;
+      if (t.k === 'ball' && !t.done && t.x) {   /* the ball stands against a wall: hop on it, and from there over the wall */
+        const wallAt = (() => { for (let k = 1; k < 6; k++) { const c = Math.floor(cx / T) + k, r = Math.floor((feet - 1) / T); let h = 0; while (h < 7 && solidW1(g, c, r - h)) h++; if (h > 4) return k; } return 0; })();
+        if (P.onGround && t.o.auto && wallAt && feet > t.y + 2 && t.x < cx - 4 && cx - t.x < 24 * T) m.t1back = t;   /* he ran past it, and the wall is too high: back behind the ball, and push */
+        if (m.t1back === t) { if (cx > t.x - t.R - 12) { q.dir = -1; q.jump = P.onGround && cx > t.x && cx - t.x < t.R + 22; q.holdN = 18; continue; } m.t1back = null; }
+        const d = (t.x - cx) * (q.dir || 1);
+        if (P.onGround && d > 0 && d < t.R + 9 && Math.abs(t.vx) < 0.1 && Math.abs(P.vx) < 0.3 && feet > t.y) { q.jump = true; q.holdN = 14; }
+        if (P.onGround && feet < t.y && t.y - feet < t.R + 3 && Math.abs(t.x - cx) < t.R + 6) { q.jump = true; q.holdN = 30; }
+      }
+      if (t.k === 'shiny') {
+        const X = (c) => (t.c + c) * T, B = t.o.bridge, pl = t.o.plate; if (cx > X(t.o.to || 0) + 2 * T || t.s === 'gone') continue;
+        const back = (t.s === 'home' || t.s === 'back') && cx > t.hx + 10;   /* he left it behind */
+        if (B && cx < X(B[0]) + 2) {
+          const full = t.press >= B[1]; if (full) continue;
+          if (back && cx < X(B[0])) { q.dir = -1; q.jump = false; continue; }
+          if (t.s === 'carry' && cx > X(pl[0]) - 3 * T) { q.dir = 0; q.jump = false; if (m.f % 40 === 0) q.fire = true; }
+          if ((t.s === 'air' || t.s === 'rest') && cx > X(B[0]) - 4 * T) { q.dir = 0; q.jump = false; }
+        } else if (t.o.lift && cx < X(t.o.fat[0]) - 3 * T) {
+          if (back) { q.dir = cx - t.hx > 4 ? -1 : 1; q.jump = false; continue; }
+          const w = X(t.o.house[0]) - cx; if (t.s === 'carry' && w < 5 * T && w > -T && P.onGround) { if (!t.up) { q.dir = 0; q.jump = false; } else { q.jump = true; q.holdN = 170; } }
+        }
+      }
+      if (t.k === 'lamp' && t.o.road) {
+        const lamps = L.s2.toy1.filter((p) => p.k === 'lamp' && p.o.g && p.o.g === t.o.g), dark = t.lit ? t.o.all && lamps.find((p) => !p.lit) : t, d = t.x0 - cx;
+        if (d < 26 && cx < t.x1 && (t.ride || Math.abs(feet - (t.r + t.o.road[1] + 1) * T) < 6)) {
+          if (dark) { q.dir = dark.x < cx ? -1 : 1; q.jump = false; } else { q.jump = false; if (t.x0 + t.len < cx + 20 && t.len < t.x1 - t.x0) q.dir = 0; }
+        }
+      }
+      if (t.k === 'chim' && Math.abs(t.x - cx) < 14 * T) {
+        const on = P.onGround && Math.abs(cx - t.x) < t.w / 2 + 6 && Math.abs(feet - t.y) < 3, still = () => { q.dir = Math.abs(cx - t.x) > 5 ? Math.sign(t.x - cx) : 0; q.jump = false; };
+        let h = 0; { const c = Math.floor((t.x + t.w / 2) / T) + (t.o.next || 0); for (let k = 0; k < 5 && !h; k++) { let r = t.r, n = 0; while (n < 14 && solidW1(g, c + k, r - n)) n++; h = n; } }   /* how high the wall behind it is, over its mouth */
+        if (t.ride) { q.jump = false; q.dir = feet < t.y - Math.min(t.tall - T, h * T + 4) ? 1 : Math.abs(cx - t.x) > 6 ? Math.sign(t.x - cx) : 0; if (t.o.plug && t.tall > 12 * T && feet > t.y - 12 * T) q.dir = Math.abs(cx - t.x) > 6 ? Math.sign(t.x - cx) : 0; m.t1up = t; continue; }
+        if (m.t1up === t) { if (P.onGround) m.t1up = null; else if (cx < t.x + 6 * T) { q.dir = 1; q.jump = false; } }
+        const M = t.o.plug && L.s2.toy1.find((p) => p.o.id === t.o.plug);
+        if (M && cx < t.x + t.w && feet > t.y - 3 * T && cx > M.gx - 4 * T) {   /* first the present into the other one */
+          if (!M.stuck && M.g.s === 'home' && P.onGround) { const d = M.g.x - 15 - cx; q.jump = d < 0 && cx > M.x - 3 * T && q.jump; q.dir = d > 6 ? 1 : d < -6 ? -1 : 0; if (d < -6 && Math.abs(P.vx) < 0.2) { q.jump = true; q.holdN = 14; } if (Math.abs(d) <= 6) { if (P.face < 0) q.dir = 1; else q.fire = m.f % 10 === 0; } continue; }
+          if (!M.stuck) { q.dir = 0; q.jump = false; continue; }
+        }
+        if (on && h > 4) still();
+        else if (P.onGround && h > 4 && cx > t.x && feet > t.y + 2 && cx - t.x < 6 * T && t.y - feet > -5 * T) { q.dir = -1; q.jump = cx - t.x < t.w / 2 + 22; q.holdN = 20; }   /* beside it, in front of a wall too high: back up on it */
+      }
+      if (L.t1.box && q.fire && !L.t1.box.by) { let n = 0; for (const f of m.foesNow || []) if (f.alive && Math.abs(f.x - cx) < 70 && Math.abs(f.y - P.y) < 40) n++; q.fire = false; if (n > 2 && L.s2.toy1.every((p) => (p.k !== 'pdoor' && p.k !== 'claw') || Math.abs(p.c * T - cx) > 26 * T)) q.fire = true; }
+      if ((t.k === 'claw' || t.k === 'pdoor') && Math.abs(t.c * T - cx) < 26 * T) {
+        const M = L.s2.toy1.filter((p) => p.k === 'wrap' && p.c < t.c).pop(), end = (t.c + 1) * T + 6;
+        if (!L.t1.box && !t.free && M && cx > M.x + 12 && cx < end && !t.has) { q.dir = -1; q.jump = q.jump && cx - M.x > 60; }   /* not wrapped up: back to the machine */
+        else if (t.k === 'claw' && L.t1.box && P.onGround && Math.abs(cx - t.x0) < 30) { q.dir = Math.abs(cx - t.x0) < 12 ? 0 : Math.sign(t.x0 - cx); q.jump = false; }
+        else if (t.k === 'claw' && t.has) q.jump = false;
+      }
+      if (t.k === 'nap' && cx > (t.c + t.o.back - 2) * T && cx < (t.c + t.o.to) * T) {
+        const slow = a0.clumsy ? 12 : 4;   /* (how long he takes to see it) */
+        if (t.o.lamp) {
+          const D = t.D, d = D.x - cx, dark = t.x - t.o.lamp * T;
+          if (cx < dark && t.f < 0) { if (D.s === 'home') { q.dir = Math.abs(d) > 14 ? Math.sign(d) : 0; q.jump = false; if (Math.abs(d) <= 14 && m.f % 12 === 0) q.fire = true; } else if (cx > dark - 24) { q.dir = 0; q.jump = false; } }
+          else if (cx < t.x + 6 && t.f > 0) { q.jump = false; if (cx > t.x - 6) q.dir = 0; }
+        } else if (t.s === 'hm') { m.t1hm = (m.t1hm || 0) + 1; if (m.t1hm > slow) { q.dir = 0; q.jump = false; } }
+        else { m.t1hm = 0; const k = t.t % 190, on = t.o.boards.some(([p0, p1]) => cx > (t.c + p0) * T - 14 && cx < (t.c + p1 + 1) * T + 4); if (t.o.snore && on && k > 100 + slow) { q.dir = 0; q.jump = false; } }
+      }
+      if (t.k === 'fort' && t.left && P.onGround && L.t1.bricks.has((Math.floor((feet - 1) / T) + (L.up | 0)) * L.w + Math.floor((q.dir > 0 ? P.x + P.w + 3 : P.x - 3) / T))) { q.fire = true; q.jump = false; }   /* no ball at hand: kick a brick out */
+    }
+  }
   /* one frame's keys */
   function decide(g, m) {
     const { P, L, input, solid, tileAt, T } = g, S = L.s2;
@@ -549,6 +614,7 @@ function pageInstall() {
       /* the wall jump: a wall at his side in the air */
       if (m.wallJump && m.f - m.wallJump < 600 && P.s2wallT > 0 && P.vy > -1.5 && m.f - (m.lastPress || 0) > 8) press(m, input, 14);
     }
+    if (S.toy1 && L.t1 && mode === 'run') { const q = { dir, jump: wantJump, holdN, fire }; toyW1(g, m, q); dir = q.dir; wantJump = q.jump; holdN = q.holdN; fire = q.fire; }   /* TOYS OF CHRISTMAS WORLD 1 */
     if (wantJump && P.onGround && m.f - (m.lastPress || 0) > 10) press(m, input, holdN);
     /* hold JUMP: a full jump; in France also the glide while falling over a trench or a drop */
     let hold = m.hold > 0; if (m.hold > 0) m.hold--;
