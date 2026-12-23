@@ -15791,6 +15791,7 @@ function drawS2Bosses() {
    while a lesson line holds him (Sabumnim's video calls, a new tool: 13-1's call kept him still ~8 s with nothing on him) */
 function drawS2Listen() {
   if (!P || P.dead || !(s2TalkLocked() || Story.holding())) return;
+  if (julNow() && julNow().end && julNow().end.t > 0) return;   /* (July's last beat: it would hide the sign everybody is looking at) */
   window.__k11Listen = frame;   /* (dev: the frame it was last drawn, for the checks) */
   const cx = Math.round(P.x + P.w / 2 - camX), top = Math.round(P.y) - 24 + Math.round(Math.sin(frame / 10)), dots = '...'.slice(0, 1 + Math.floor(frame / 20) % 3);
   ctx.font = "700 8px 'Pixelify Sans', monospace";
@@ -26452,7 +26453,7 @@ function julTick() {
       P.x = Q.x - 4 - P.w; const hit = !Q.cd && (P.vx > 0.1 || input.right || padIn.right || P.kickT > 0);
       if (hit) {
         Q.n++; Q.sw = 40; Q.cd = 34; P.vx = -2.6; if (P.onGround) { P.vy = -3.2; P.onGround = false; P.cuttable = false; }
-        julGo(J, ['nov', 'dec', 'ny'][Q.n - 1]); julClunk(); SFX.spring(); shakeIt(2); pop(Q.x - 30, Q.y - 70, ['TICK!', 'TOCK!', 'BOING! MIDNIGHT!'][Q.n - 1], 70, '#ffffff');
+        julGo(J, ['nov', 'dec', 'ny'][Q.n - 1]); julClunk(); SFX.spring(); shakeIt(2); pop(Q.x - 30, Q.y - 32, ['TICK!', 'TOCK!', 'BOING! MIDNIGHT!'][Q.n - 1], 70, '#ffffff');
         if (Q.n === 3) { flashScreen(); SFX.win(); Music.play('jingle'); for (let k = 0; k < 4; k++) sparks(Q.x - 70 + k * 60, Q.y - 110 + (k % 2) * 30, 14, ['#e8364b', '#f6c445', '#44c55a', '#6fc8ff', '#ff6fae']); }
       } else if (P.vx > 0) P.vx = 0;
     }
