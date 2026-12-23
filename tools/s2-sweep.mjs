@@ -316,6 +316,17 @@ function pageInstall() {
       return 'go';
     },
     beat(t, q) { if (q.at >= 0) return q.ok || t.a > 0 ? 'go' : { tx: t.knobs[0].x + 16 }; if (t.a > 0) return { tx: t.knobs[0].x + 16 }; if (q.all) return 'go'; q.knob(); },
+    bones(t, q) {   /* look away until it is where he needs it, then look at it */
+      const b = t.who[0], b2 = t.who[1];
+      if (q.at === 0 && !q.ok && b2) return { face: q.cx > b2.x + b2.w / 2 ? 1 : -1 };
+      if (q.at === 1 && !q.ok) return { tx: q.here.x1 + 30 };
+      if (q.at >= 0) return q.ok ? 'go' : { tx: (q.here.x0 + q.here.x1) / 2 };
+      if (q.all && t.who.every((w) => !w.st)) return 'go';
+      if (b2 && !b.st && q.cx > b.x + b.w && q.cx - b.x - b.w < 36) return 'go';
+      const end = t.x + t.o.way[t.o.way.length - 1][1] * 16;
+      if (b.home > t.x + t.w / 2) { const e = t.x + t.o.bank[1] * 16 - 30; return Math.abs(q.cx - e) > 8 && q.cx < e ? { tx: e } : { face: -1 }; }
+      const spot = end - (t.who.length > 1 ? 40 : 12); return q.cx < spot - 6 ? { tx: spot } : { face: 1 };
+    },
     crane(t, q) {
       const kn = (id) => t.knobs.findIndex((b) => b.id === id), wait = () => ({ tx: t.knobs[kn(t.at && t.o.load !== 'gravel' && !t.o.ride ? 'hook' : 'go')].x + 16 });
       if (t.o.load === 'gravel') { if ((t.heap[2] || 0) >= 2) return 'run'; if (t.ph !== 'idle') return wait(); q.knob(kn(t.at === 2 ? 'hook' : 'go')); return; }

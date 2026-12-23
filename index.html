@@ -23209,6 +23209,77 @@ T4.crane = {
     const w = m.w, R = pzB(x, y); R('#5a2a08', -1, -1, w + 2, 13); R('#e8923a', 0, 0, w, 4); R('#ffc987', 0, 0, w, 1); R('#b8691f', 0, 4, w, 4); R('#e8923a', 0, 8, w, 3); for (let k = 5; k < w - 3; k += 12) { R('#7a3f10', k, 1, 2, 2); R('#7a3f10', k, 5, 6, 2); }
   }
 };
+/* ---- 22 THE SHY SKELETONS ---- (o.who: [look, wide, h of its back, home, from, to, 'boo' (only a scare)]: it comes after him between `from` and `to`, but never while he looks at it) */
+const T4_LIT = 232;
+T4.bones = {
+  make(t, o, tw) {
+    t.who = [];
+    for (const [look, w, h, home, a, b, boo] of o.who) {
+      const q = { look: look, x: t4X(t, home), y: t4Y(t, h), w: w * T, h: h * T, home: t4X(t, home), a: t4X(t, a), b: t4X(t, b), boo: !!boo, dir: home * 2 > o.w ? -1 : 1, seen: true, st: 0, step: 0, pose: 0 };
+      q.pad = t4Pad(t, tw, w, (m) => { m.x = q.x; m.y = q.y; }, (m, u) => { m.x = q.a + (q.b - q.a) * u; m.y = q.y; }); t.who.push(q);
+    }
+  },
+  tick(t) {
+    const S = tough(), px = P.x + P.w / 2, py = P.y + P.h / 2; t.lit = false;
+    for (const q of t.who) {
+      const mid = q.x + q.w / 2, dx = px - mid, on = P.rideM === q.pad, look = on || !P.dead && Math.abs(dx) < T4_LIT + q.w / 2 && (Math.abs(dx) < 6 || Math.sign(-dx) === P.face); if (look) t.lit = true;
+      if (q.st > 0) {   /* he has been caught: it giggles all the way home */
+        q.st--; const v = 2.4; if (Math.abs(q.home - q.x) <= v) { q.x = q.home; q.st = 0; } else { q.dir = Math.sign(q.home - q.x); q.x += q.dir * v; q.step += 0.3; } q.seen = false; continue;
+      }
+      const far = P.x < t.x - 30 || P.x > t.x + t.w || !t.near && !q.woke;
+      if (look !== q.seen && t.near) { if (look && q.woke) { t4Snd(1900, 0.03, { type: 'square', vol: 0.05 }); t4Snd(1500, 0.04, { type: 'square', vol: 0.05, at: 0.05 }); q.pose = Math.floor(q.step) % 3; if (!on && Math.abs(dx) < 90) popIn(mid - 8, q.y - 18, '...', 40, '#dff4ff'); } q.seen = look; }
+      if (look || far || P.dead || !q.woke && Math.abs(dx) < q.w / 2 + 30) continue;   /* it lets him walk past before it wakes up */
+      const v = (S.soft ? 0.75 : S.more ? 1.2 : 1) * (q.look === 'ptero' ? 0.8 : 1), go = Math.sign(dx), nx = clamp(q.x + go * v, q.a, q.b - q.w);
+      if (Math.abs(nx - q.x) > 0.01) {
+        q.woke = true; q.dir = go; q.x = nx; q.step += 0.12;
+        if (Math.floor(q.step) !== Math.floor(q.step - 0.12)) t4Snd(700 + clamp(500 - Math.abs(dx) * 2.2, 0, 500), 0.025, { type: 'square', vol: clamp(0.09 - Math.abs(dx) / 3400, 0.012, 0.09) });
+      }
+      if (q.woke && q.look !== 'ptero' && Math.abs(dx) < q.w / 2 + 3 && P.y + P.h > q.y + 8 && P.y < q.y + q.h && P.inv <= 0) {
+        q.st = 400; SFX.spring(); popIn(px - 10, P.y - 18, 'BOO!', 50, '#ffffff'); t4Snd(520, 0.3, { type: 'triangle', vol: 0.1, slide: 1300 });
+        if (q.boo || S.soft) { P.vx = -Math.sign(mid - px || 1) * 2.6; P.vy = -3.4; P.cuttable = false; P.onGround = false; } else hurt(mid);
+      }
+    }
+  },
+  bonk() {},
+  back(t, ox) {
+    const o = t.o;
+    for (const [d0, d1] of o.rails || []) { const x0 = Math.round(t4X(t, d0) - ox), x1 = Math.round(t4X(t, d1) - ox); ctx.fillStyle = '#5a4316'; ctx.fillRect(x0, t.y - 1, x1 - x0, 6); ctx.fillStyle = '#d9a53a'; ctx.fillRect(x0, t.y - 1, x1 - x0, 2); ctx.fillStyle = '#7a5a20'; for (let x = x0 + 6; x < x1; x += 24) ctx.fillRect(x, t.y + 5, 3, 7); }
+    for (const q of t.who) if (q.look !== 'ptero') {   /* its empty stand, with a sign: DO NOT TOUCH */
+      const x = Math.round(q.home - ox), w = q.w, R = pzB(x, t.y); if (x > W || x + w < 0) continue;
+      if (!(o.rails || []).length) { R('#241a38', -4, -4, w + 8, 4); R('#5a4a80', -4, -4, w + 8, 1); }
+      for (const d of [-8, w + 5]) { R('#7a5a20', d, -18, 3, 18); R('#ffd97a', d, -20, 3, 3); }
+      R('#1b1220', w / 2 - 15, -13, 30, 9); R('#e8dcc0', w / 2 - 14, -12, 28, 7); R('#7a2a3a', w / 2 - 11, -10, 22, 1); R('#7a2a3a', w / 2 - 9, -8, 18, 1);
+    }
+  },
+  front(t, ox) {   /* his flashlight: what he looks at stands still */
+    if (!t.near || P.dead) return;
+    const x = Math.round(P.x + P.w / 2 - ox) + P.face * 5, y = Math.round(P.y + 5), L2 = T4_LIT, on = t.lit; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const [w, a] of [[1, 0.09], [0.55, 0.09]]) { ctx.fillStyle = on ? 'rgba(255,240,190,' + a + ')' : 'rgba(190,220,255,' + a + ')'; ctx.beginPath(); ctx.moveTo(x, y - 2); ctx.lineTo(x + P.face * L2, y - 74 * w); ctx.lineTo(x + P.face * L2, y + 34 * w); ctx.lineTo(x, y + 3); ctx.fill(); }
+    ctx.restore();
+  },
+  pad(m, x, y) {
+    const t = m.toy, q = t.who[t.pads.indexOf(m)], w = q.w, h = q.h, d = q.dir, X = (a) => (d > 0 ? x + a : x + w - a), s = q.seen ? q.pose * 1.3 : q.step * 2.4, leg = (a, ph) => { const k = Math.sin(s + ph) * 5; return [[a, 12], [a + k * 0.5, h * 0.55], [a + k, h - 2], [a + k + 5, h - 2]]; };
+    const draw = (paths, lw) => { ctx.lineJoin = ctx.lineCap = 'round'; ctx.beginPath(); for (const p of paths) p.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), y + b) : ctx.moveTo(X(a), y + b))); ctx.strokeStyle = '#2a2140'; ctx.lineWidth = lw + 3; ctx.stroke(); ctx.strokeStyle = q.seen ? '#d8d2c0' : '#fffaf0'; ctx.lineWidth = lw; ctx.stroke(); ctx.lineCap = 'butt'; ctx.lineJoin = 'miter'; };
+    const eye = (a, b) => { const e = q.seen ? '#2a2140' : frame % 40 < 36 ? '#7bffb0' : '#2a2140'; ctx.fillStyle = '#2a2140'; ctx.fillRect(Math.round(X(a)) - 3, y + b - 3, 6, 6); ctx.fillStyle = e; ctx.fillRect(Math.round(X(a)) - 2, y + b - 2, 4, 4); };
+    const skull = (pts, jaw) => { const g = q.seen ? 0 : 3 + Math.sin(s * 2) * 2; ctx.lineJoin = 'round'; for (const [col, lw] of [['#2a2140', 3], [q.seen ? '#d8d2c0' : '#fffaf0', 0]]) for (const [P2, dy] of [[jaw, g], [pts, 0]]) { ctx.beginPath(); P2.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), y + b + dy) : ctx.moveTo(X(a), y + b + dy))); ctx.closePath(); if (lw) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(); } ctx.fillStyle = col; ctx.fill(); } ctx.lineJoin = 'miter'; };
+    if (q.look === 'tri') {
+      draw([leg(12, 0), leg(46, 2)], 4); draw([leg(18, 3.1), leg(52, 5.1)], 4);
+      draw([[[-16, 20], [-6, 10], [2, 4]], [[2, 3], [w - 8, 3]]], 5); const ribs = []; for (let k = 14; k < w - 14; k += 8) ribs.push([[k, 5], [k + 3, 14], [k + 1, 22]]); draw(ribs, 2);
+      skull([[w - 8, -2], [w - 2, -9], [w + 4, 0], [w + 14, 6], [w + 22, 15], [w + 12, 18], [w - 2, 16], [w - 10, 8]], [[w + 2, 17], [w + 19, 17], [w + 10, 21]]);
+      draw([[[w + 6, 0], [w + 17, -8]], [[w + 1, -2], [w + 11, -12]], [[w + 17, 8], [w + 23, 3]]], 2.5); eye(w + 6, 8);
+    } else if (q.look === 'neck') {
+      const R = pzB(x, y); R('#1b1220', -2, h - 7, w + 4, 7); R('#5a4a80', -1, h - 6, w + 2, 3); R('#8a78b8', -1, h - 6, w + 2, 1); for (const a of [6, w - 12]) { R('#1b1220', a, h - 4, 7, 7); R('#d9a53a', a + 1, h - 3, 5, 5); }
+      const L3 = (a) => [[a, 8], [a + (q.seen ? 0 : Math.sin(s + a) * 1.5), h - 8]]; draw([L3(14), L3(22), L3(w - 24), L3(w - 16)], 4);
+      const by = q.seen ? 0 : Math.sin(s) * 2; draw([[[-26, 14], [-10, 6], [2, 2]], [[2, 2], [w - 6, 2]], [[w - 6, 2], [w + 4, -10], [w + 8, -26 + by], [w + 12, -34 + by]]], 5); const ribs = []; for (let k = 16; k < w - 14; k += 8) ribs.push([[k, 4], [k + 3, 12], [k + 1, 17]]); draw(ribs, 2);
+      skull([[w + 6, -42 + by], [w + 16, -43 + by], [w + 28, -36 + by], [w + 27, -32 + by], [w + 8, -32 + by]], [[w + 11, -32 + by], [w + 26, -32 + by], [w + 14, -29 + by]]); eye(w + 14, -38 + by);
+    } else {   /* the flying one hangs on two wires, and flaps when it thinks nobody sees */
+      const f = q.seen ? -5 : Math.sin(s * 1.6) * 12 - 4; ctx.strokeStyle = 'rgba(210,220,240,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 10, y); ctx.lineTo(x + 10, y - 150); ctx.moveTo(x + w - 10, y); ctx.lineTo(x + w - 10, y - 150); ctx.stroke();
+      ctx.fillStyle = 'rgba(200,190,230,.35)'; for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(X(w / 2), y + 4); ctx.lineTo(X(w / 2 + k * 20), y + 2 + f * 0.5); ctx.lineTo(X(w / 2 + k * 40), y + 8 + f); ctx.lineTo(X(w / 2 + k * 16), y + 18); ctx.fill(); }
+      draw([[[w / 2, 4], [w / 2 - 20, 2 + f * 0.5], [w / 2 - 42, 8 + f]], [[w / 2, 4], [w / 2 + 20, 2 + f * 0.5], [w / 2 + 42, 8 + f]]], 3); draw([[[2, 3], [w - 2, 3]]], 5); draw([[[12, 5], [8, 16]], [[18, 5], [14, 17]], [[24, 5], [26, 11]], [[30, 5], [32, 11]]], 2);
+      skull([[w - 4, 0], [w + 6, -2], [w + 26, 6], [w + 6, 8]], [[w + 4, 8], [w + 23, 7], [w + 8, 11]]); draw([[[w - 2, 1], [w - 12, -8]]], 3); eye(w + 5, 3);
+    }
+  }
+};
 /* ===== (the end of the toys of Christmas World 4) ===== */
 function twistsPre() {   /* before Kinan moves: the movers move (and carry him), the gust clock, the magnets */
   const tw = L.tw; tw.t++;

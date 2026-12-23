@@ -62,3 +62,18 @@ def crane3(a, golden=True):     # gravel: two loads against the wall are a ramp;
     sh(a, x + 6, x + 8, top(6)); a.cand([[x + 6, 5], [x + 8, 5], [x + 19, 2], [x + 21, 2], [x + 24, 8], [x + 14, 8]])
     if golden: gold(a, x + 7, 5)
     toy(a, 'crane', x, 27, knobs=[[1, 4, 'go'], [4, 4, 'hook']], calm='HARD HAT AREA!', load='gravel', rest=8, stops=[7.5, 11, 17], bank=[0, 19], way=[['at', 19, 22, 9]])
+
+# ---- 22 THE SHY SKELETONS: who = [look, wide, h of its back, home, from, to, only a scare?]: it creeps up on him between `from` and `to` while he looks the other way
+def bones1(a, visible=None):    # safe (it only says BOO): it follows him to a wall that is too high, and then it is the step he needs
+    x = a.c; a.g(x, x + 24); wall(a, x + 18, x + 20, 6)
+    a.cand([[x + 12, 9], [x + 14, 9], [x + 18, 5], [x + 20, 5], [x + 22, 8]]); seen(a, x + 12, top(7), visible)
+    toy(a, 'bones', x, 25, calm='SHHH!', who=[['tri', 4, 3, 3, 3, 17.4, 1]], bank=[0, 18], way=[['pad', 0], ['at', 18, 21, 6]])
+def bones2(a):                  # a pit, and one on the other side that rolls over on its rail as soon as he turns his back. Look again when it is in the middle
+    x = a.c; a.g(x, x + 7); pit(a, x + 8, x + 18); a.g(x + 19, x + 30)
+    a.cand([[x + 10, 8], [x + 13, 7], [x + 16, 8], [x + 22, 9], [x + 24, 9]])
+    toy(a, 'bones', x, 31, calm='SHHH!', who=[['neck', 5, 2, 20, 4, 27, 0]], rails=[[2, 28]], bank=[0, 8], way=[['pad', 0], ['at', 19, 30, 0]])
+def bones3(a, golden=True):     # one on each side: whichever way he looks, the other one moves
+    x = a.c; a.g(x, x + 26); wall(a, x + 20, x + 22, 9)
+    sh(a, x + 7, x + 9, top(9)); a.cand([[x + 7, 2], [x + 9, 2], [x + 14, 9], [x + 20, 2], [x + 22, 2], [x + 24, 8]])
+    if golden: gold(a, x + 8, 2)
+    toy(a, 'bones', x, 27, calm='SHHH!', who=[['tri', 4, 3, 2, 2, 19.4, 0], ['ptero', 3, 6, 15.5, 5, 19.5, 0]], bank=[0, 20], way=[['pad', 0], ['pad', 1], ['at', 20, 23, 9]])
