@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 /* 2026-12-23: HOW TOUGH? (easy, medium, hard: on the title and in the Settings) and one tap on SKIP that is only one tap */
 const URL = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
-type K = { tough: (k?: string) => { id: string; hearts: number }; playLevel: (id: string) => void; storyStop: () => void; levelInfo: () => { id: string; foes: number };
+type K = { tough: (k?: string) => { id: string; hearts: number; ease: number }; playLevel: (id: string) => void; storyStop: () => void; levelInfo: () => { id: string; foes: number };
   petWorld: () => { P: { hp: number; max: number; inv: number; y: number } }; step: (n: number, hold: Record<string, boolean>) => void };
 type W = Window & { __k11: K; KinanLevels: { ready: boolean } };
 
@@ -71,4 +71,49 @@ test('easy, medium and hard change the hearts, the monsters and what a fall cost
   }
   const mid = await page.evaluate(() => { const q = (window as unknown as W).__k11; q.tough('medium'); q.playLevel('1-3'); const { P } = q.petWorld(); P.hp = 1; q.tough('easy'); return [P.hp, P.max]; });
   expect(mid).toEqual([5, 5]);
+});
+
+/* 2026-12-23: the game tells him to stand on the cracked ice, where Yolanda stands herself: her take-off took a heart at once, four times a fight */
+test('Yolanda the Yak: taking off right beside him costs nothing, and stepping aside is enough, on every setting', async ({ page }) => {
+  await open(page);
+  type Yak = { state: string; summitY: number; waves: unknown[]; C: { cx: number; top: number; tiers: { y: number }[]; f: { st: string; t: number; x: number; y: number; aim: number; pan: number[] } } };
+  for (const k of ['easy', 'medium', 'hard']) {
+    const r = await page.evaluate(async (t) => {
+      const q = (window as unknown as W).__k11; q.tough(t); q.playLevel('xmas-27'); await new Promise((s) => setTimeout(s, 300)); q.storyStop();
+      const { P, L } = q.petWorld() as unknown as { P: Record<string, number>; L: { s2: { bosses: Yak[] } } }, B = L.s2.bosses.find((b) => b.summitY != null)!, C = B.C;
+      B.state = 'climb'; C.top = C.tiers.length - 2; P.x = C.cx - 60; P.y = B.summitY - P.h; P.vy = 0; q.step(4, {});
+      const f = C.f; f.st = 'tell'; f.t = 40; f.y = B.summitY; f.x = P.x + P.w / 2; f.pan[Math.floor((f.x - (B as unknown as { x0: number }).x0) / 72)] = 1; P.inv = 0; const hp = P.hp;
+      let n = 0; while ((f.st as string) !== 'air' && n++ < 90) q.step(1, {});
+      q.step(10, {}); const off = hp - P.hp;   /* he has not moved yet */
+      while ((f.st as string) === 'air' && n++ < 300) q.step(1, { right: P.x + P.w / 2 < f.aim + 48 });
+      return { off, down: hp - P.hp, then: f.st };
+    }, k);
+    expect(r, k).toEqual({ off: 0, down: 0, then: 'sunk' });
+  }
+});
+
+/* 2026-12-23: the summit bosses had no help at all, however often he lost to them */
+test('a summit boss gets slower and sleepier from the third lost try, three steps at most, and only that boss', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(async () => {
+    type B = { state: string; summitY: number; x0: number; losses?: number; bubbles: { x: number; y: number; vx: number; vy: number; t: number }[] };
+    const q = (window as unknown as W).__k11, out: Record<string, number[]> = {};
+    for (const t of ['easy', 'medium']) {
+      q.tough(t); q.playLevel('xmas-25'); await new Promise((s) => setTimeout(s, 300)); q.storyStop();
+      const { P, L } = q.petWorld() as unknown as { P: Record<string, number | boolean>; L: { s2: { bosses: B[] } } }, b = L.s2.bosses.find((x) => x.summitY != null)!;
+      out[t] = [];
+      for (let k = 0; k < 7; k++) {
+        for (let n = 0; b.state !== 'crab' && n < 200; n++) { b.state = 'rise'; P.hp = 5; P.x = b.x0 + 30; P.y = b.summitY - (P.h as number) - 1; P.vy = 0; q.step(3, {}); }
+        const had = b.losses || 0;
+        for (let n = 0; (b.losses || 0) === had && n < 400; n++) {   /* his last heart, and one of the squirrel's own snowballs right on him */
+          if (!P.dead) { P.inv = 0; P.hp = 1; b.bubbles.push({ x: (P.x as number) + 5, y: (P.y as number) + 8, vx: 0, vy: 0, t: 0 }); }
+          q.step(1, {});
+        }
+        out[t].push(Math.round(q.tough().ease * 100));
+      }
+    }
+    return out;
+  });
+  expect(r.medium).toEqual([100, 100, 117, 134, 151, 151, 151]);
+  expect(r.easy).toEqual([100, 117, 134, 151, 151, 151, 151]);
 });

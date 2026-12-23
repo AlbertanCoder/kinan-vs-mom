@@ -2104,7 +2104,14 @@ const TOUGH_IDS = ['easy', 'medium', 'hard'];
 const tough = () => TOUGH[progress && progress.tough] || TOUGH.medium;
 const maxHearts = () => tough().hearts;
 /* a warning (longer on easy, a little shorter on hard; medium: the number itself), a pause between attacks, and how fast a boss's wave runs */
-const warnT = (n) => Math.round(n * tough().tell), pauseT = (n) => Math.round(n * tough().rest), waveV = (v) => v * (tough().soft ? 0.82 : tough().more ? 1.12 : 1);
+const warnT = (n) => Math.round(n * tough().tell * bossEase()), pauseT = (n) => Math.round(n * tough().rest * bossEase()), waveV = (v) => v * (tough().soft ? 0.82 : tough().more ? 1.12 : 1) / Math.sqrt(bossEase());
+/* the summit, popper and climb bosses had no help at all, however often he lost (2026-12-23): from the third lost try (easy: the second) that
+   boss warns longer, rests longer and runs slower, a step a try, three steps at most. 1 = nothing changed */
+const bossEase = () => { const B = L && L.s2 && L.s2.loser; return B && B.state !== 'friend' && B.state !== 'done' ? 1 + 0.17 * clamp(B.losses - (tough().soft ? 1 : 2), 0, 3) : 1; };
+function s2LostTo(B) {
+  B.losses = (B.losses || 0) + 1; L.s2.loser = B; L.s2.lostAt = frame;
+  if (B.losses === (tough().soft ? 2 : 3)) { toastHold = 0; toast('<b>GLITCHY:</b> I told that one a VERY long joke. Slower and sleepier now. 😴', 3200); }
+}
 const imgOf = (c, scale) => '<img alt="" width="' + c.width * (scale || 4) + '" src="' + c.toDataURL() + '">';
 /* ============================================================
    WORLDS — same story, brighter paint
@@ -10654,6 +10661,7 @@ function noteDeathSpot(x) {
 }
 function maybeOfferHelp(sp) {
   if (!sp || sp.n < tough().help || glitchyOffer || L.cleared || !running) return;
+  if (L.s2 && L.s2.lostAt != null && frame - L.s2.lostAt < 300) return;   /* he just lost to a summit boss: that one is slower now (s2LostTo); there is no path to show up there */
   glitchyOffer = sp;
   input.left = input.right = input.jump = false; input.jumpBuf = 0;
   /* B1: at a boss's door the offer is a different kind of help (keep it simple: a pest and a heart) */
@@ -13741,10 +13749,11 @@ XC_LOOKS.wheel = {
     const C = B.C, f = C.f, S = B.summitY, ph = Math.min(3, B.hits), k0 = P.x + P.w / 2, wl = B.x0 + 24, wr = B.gateCol * T - 24, pan = (x) => clamp(Math.floor((x - B.x0) / 72), 0, 5);
     f.t--; f.face = f.st === 'air' ? Math.sign(f.vx) || f.face : Math.sign(k0 - f.x) || f.face;
     if (f.st === 'enter') { if (f.t <= 0) { f.st = 'tell'; f.t = warnT(62); f.more = ph > 1 && !tough().soft ? 1 : 0; } }
-    else if (f.st === 'tell') { if (f.t === 50) AudioSys.tone(150, 0.4, { type: 'sawtooth', vol: 0.07, slide: 105 }); if (f.t > 10) f.aim = clamp(k0, wl, wr); if (f.t <= 0) { const n = 48 - ph * 2; f.st = 'air'; f.t = n; f.vx = (f.aim - f.x) / n; f.vy = -0.36 * n / 2; SFX.spring(); } }
+    else if (f.st === 'tell') { if (f.t === 50) AudioSys.tone(150, 0.4, { type: 'sawtooth', vol: 0.07, slide: 105 }); if (f.t > (tough().soft ? 26 : 10)) f.aim = clamp(k0, wl, wr); if (f.t <= 0) { const n = warnT(48 - ph * 2); f.st = 'air'; f.t = n; f.vx = (f.aim - f.x) / n; f.vy = -0.36 * n / 2; SFX.spring(); } }
     else if (f.st === 'air') {
       f.x += f.vx; f.vy += 0.36; f.y = Math.min(S, f.y + f.vy);
-      if (P.inv <= 0 && !P.dead && overlap(P, { x: f.x - 19, y: f.y - 28, w: 38, h: 28 })) hurt({ x: f.x, y: f.y });
+      /* only on her way DOWN (2026-12-23): the game tells him to stand on the cracked ice, where she stands herself; taking off beside him she took a heart at once, every time */
+      if (f.vy > 0 && P.inv <= 0 && !P.dead && overlap(P, { x: f.x - 19, y: f.y - 28, w: 38, h: 28 })) hurt({ x: f.x, y: f.y });
       if (f.t <= 0) {
         const k = pan(f.x); f.y = S; f.pan[k]++; SFX.stomp(); shakeIt(3); sparks(f.x, S - 2, 14, ['#d8f2ff', '#ffffff', '#8fd0f8']);
         if (f.pan[k] >= 2) { f.st = 'sunk'; f.t = 110; f.k = k; f.x = B.x0 + k * 72 + 36; SFX.power(); pop(f.x - 24, S - 62, 'STUCK!', 60, '#f6c445'); }
@@ -14168,7 +14177,7 @@ function s2MoleTick(B) {
      rests 5% quicker than the last. His time up (the stomp window) stays the same: shortening it too made World 15's fight
      three times as long (2026-11-14 check: 80 s and a lost fight, against 25 s), not a little harder */
   const wq = L && isXmas(L.levelId) ? 1.1 : 1 - 0.05 * Math.max(0, Math.min(3, ((L && L.levelWorld) | 0) - 12));   /* (the Christmas snowman is a little gentler) */
-  const ph = Math.min(3, B.hits), TELL = Math.max(28, warnT([50, 42, 36, 32][ph] * wq)), UP = Math.round([118, 96, 80, 68][ph] * (tough().soft ? 1.25 : 1)), REST = pauseT([40, 32, 26, 22][ph] * wq);   /* 4 stomps, quicker each time (Shad: "too easy") */
+  const ph = Math.min(3, B.hits), TELL = Math.max(28, warnT([50, 42, 36, 32][ph] * wq)), UP = Math.round([118, 96, 80, 68][ph] * (tough().soft ? 1.25 : 1) * bossEase()), REST = pauseT([40, 32, 26, 22][ph] * wq);   /* 4 stomps, quicker each time (Shad: "too easy") */
   for (const d of B.drops || []) {
     d.t++;
     if (!d.fall) { if (d.t >= 44) d.fall = true; else if (d.t % 6 === 0) part(d.x + rand(-3, 3), d.y + 2, { vx: 0, vy: 0.8, life: 22, size: 1, color: '#c9a27a', g: 0.05 }); continue; }
@@ -14273,7 +14282,7 @@ function s2CrabStart(B, again) {
 }
 function s2CrabBox(B) { const c = B.crab; return { x: c.x, y: B.summitY - c.h - (c.up || 0) + (c.st === 'enter' ? Math.round(c.h * (c.t / 70)) : 0), w: c.w, h: c.h }; }
 function s2CrabTick(B) {
-  const c = B.crab, ph = Math.min(3, B.hits), TELL = Math.max(34, Math.round([46, 40, 36, 34][ph] * tough().tell)), SPD = [2.7, 3.2, 3.7, 4.1][ph] * (tough().soft ? 0.86 : tough().more ? 1.1 : 1), TIRED = Math.round([84, 70, 58, 50][ph] * (tough().soft ? 1.35 : tough().more ? 0.88 : 1));   /* 4 stomps (Shad: "too easy") */
+  const c = B.crab, ph = Math.min(3, B.hits), TELL = Math.max(34, warnT([46, 40, 36, 34][ph])), SPD = [2.7, 3.2, 3.7, 4.1][ph] * (tough().soft ? 0.86 : tough().more ? 1.1 : 1) / Math.sqrt(bossEase()), TIRED = Math.round([84, 70, 58, 50][ph] * (tough().soft ? 1.35 : tough().more ? 0.88 : 1) * bossEase());   /* 4 stomps (Shad: "too easy") */
   /* (2026-11-12, Shad's answer 37: it could not reach the summit's far-left tile, nor the tile by the shut gate, so standing
      there won every fight. Now it walks and charges from wall to gate; a charge is still shown first, and a jump clears it) */
   const lo = B.x0 + 1, hi = B.gateCol * T - c.w - 1;
@@ -14349,6 +14358,7 @@ function s2Respawn() {
   let spot = null;
   for (const B of S.bosses) {
     if (B.state === 'friend' || B.state === 'wait' || B.state === 'done') continue;
+    if (B.state === 'fight' || B.state === 'crab' && B.crab || B.kind === 'mole') s2LostTo(B);
     if (B.C) { spot = xcRespawn(B); continue; }   /* a big Christmas climb */
     if (B.kind === 'tide' && B.state === 'crab' && B.crab) {
       B.hits = 0; B.bubbles = []; B.waves = []; B.hitCd = 0; s2CrabStart(B, true);
@@ -32948,7 +32958,7 @@ window.__k11 = window.__k11DevOnly() ? {
   warpBoss: () => { P.x = (L.arenaX + 4) * T; P.y = (GROUND - 1) * T; },
   killBosses: () => { bosses.forEach((b) => { b.inv = 0; if (!b.out) damage(b, b.hp); }); },
   godMode: () => { P.inv = 9e9; },
-  tough: (k) => { if (k) setTough(k); return Object.assign({ id: progress.tough }, tough()); },   /* easy, medium, hard */
+  tough: (k) => { if (k) setTough(k); return Object.assign({ id: progress.tough, ease: bossEase() }, tough()); },   /* easy, medium, hard */
   give: (kind) => giveItem(kind),
   xcWin: () => xcWin(xcBoss()),
   hurtMe: () => { P.inv = 0; hurt(P.x + 1); },
