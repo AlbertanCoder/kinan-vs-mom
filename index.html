@@ -7043,7 +7043,8 @@ function arenaStart(A) {
   Story.q = Story.q.filter((x) => !/^talk_/.test(x.id));   /* World 6: a level's story bubbles not said yet stay on the way in */
   A.lineQ = []; for (const id of (A.tries === 1 ? A.K.lines.intro : A.K.lines.retry)) arenaSay(A, id);
   toastHold = 0;
-  const first = '<b>' + A.K.name + '!</b> ' + (A.kept ? arenaKeep(A)(b.max - b.hp, b.hp) + ' ' : '') + A.K.hint + (A.helped ? '<br>✨ Glitchy is bugging ' + (A.K.she === 'SHE' ? 'her' : A.K.she === 'THEY' ? 'them' : 'him') + ' for you.' : ''); toast(first, readMs(first), true);
+  const first = '<b>' + A.K.name + '!</b> ' + (A.kept ? arenaKeep(A)(b.max - b.hp, b.hp) + ' ' : '') + (A.kept && isXmas(L.levelId) && A.K.smarter && A.K.smarter[b.phase - 2] || A.K.hint) + (A.helped ? '<br>✨ Glitchy is bugging ' + (A.K.she === 'SHE' ? 'her' : A.K.she === 'THEY' ? 'them' : 'him') + ' for you.' : ''); toast(first, readMs(first), true);
+  if (A.kept && isXmas(L.levelId) && A.phases[b.phase - 1].platforms) arenaBuild(A);   /* (2026-12-23) he goes on in round two or three: Shad's platforms stand there again */
   arenaLog(A, 'start', { tries: A.tries });
   if (A.w10) w10Start(A);   /* World 10: from the fight's own checkpoint */
   arenaHud(A);
@@ -31829,13 +31830,19 @@ Object.assign(ARENA_KINDS, {
     lines: { intro: ['t_x_for_01', 't_x_for_k1'], retry: ['t_x_for_01'], phase: [null, 't_x_for_p2', 't_x_for_p3'], first: {}, defeat: ['t_x_for_d1', 't_x_for_d2', 't_x_for_k2'] },
     phases: ARENA_KINDS.foreman.phases.map((p, k) => Object.assign({}, p, { windup: [66, 54, 46][k], rest: [62, 52, 44][k], tired: [180, 155, 135][k] }))
   }),
-  'xmas-rex': Object.assign({}, ARENA_KINDS['robo-rex'], {
-    base: 'robo-rex', name: 'ROBO-REX IS OVERTIRED', ride: false, nightcap: true,
+  'xmas-rex': Object.assign({}, ARENA_KINDS['robo-rex'], {   /* (the pillows and the flashlight: WAY PAST BEDTIME, XF.pillow below) */
+    base: 'robo-rex', xf: 'pillow', draw: 'xf', name: 'ROBO-REX IS OVERTIRED', ride: false, nightcap: true, wires: false, platforms: null, bonk: 'FLUMP!', hugWord: 'NIGHT-NIGHT!',
     keep: (n, more) => 'What you did still counts: ' + (more === 1 ? 'ONE more!' : more + ' more!'),
-    hint: 'It is way past his bedtime! Jump the stomp shockwaves and stay away from his tail. When he stops to cool down, land on the loose wire to <b>FIX</b> it!',
+    next: ['🥱 <b>WHAT A YAWN!</b> ', '😴 <b>HIS EYES FALL SHUT!</b> '],
+    hint: 'He is overtired! Get behind the <b>PILLOWS</b>, turn to him and hold your flashlight still. He runs at the light: FLUMP!',
+    smarter: ['The pillows are on the other side now. And his big <b>YAWN</b> pulls you in: run away from it!', 'Now there are <b>TWO</b> heaps, and one is a sleeping skeleton. Real pillows have feathers!'],
     friend: '🦖 <b>ROBO-REX IS ASLEEP!</b> Shhh. Mom found him a blanket.',
-    lines: { intro: ['t_x_rex_01', 't_x_rex_k1', 't_x_rex_s1'], retry: ['t_x_rex_01'], phase: [null, 't_x_rex_p2', 't_x_rex_p3'], first: {}, defeat: ['t_x_rex_d1', 't_x_rex_d2'] },
-    phases: ARENA_KINDS['robo-rex'].phases.map((p, k) => Object.assign({}, p, { windup: [64, 54, 46][k], rest: [54, 46, 38][k], tired: [175, 150, 130][k], n: [1, 3, 4][k], throwN: 1, minions: k ? 1 : 0 }))
+    lines: { intro: ['t_x_rex_01', 't_x_rex_k1'], retry: ['t_x_rex_01'], phase: [null, 't_x_rex_p2', 't_x_rex_p3'], first: {}, defeat: ['t_x_rex_d1', 't_x_rex_d2'] },   /* (t_x_rex_s1 speaks of wires to fix: it belongs to the old fight) */
+    phases: [
+      { walk: 0.5, windup: 82, rest: 104, tired: 100, pattern: ['wave', 'sweep'], n: 1, speed: 0.75 },
+      { walk: 0.6, windup: 74, rest: 90, tired: 100, pattern: ['yawn', 'wave', 'sweep'], n: 1, speed: 0.85 },
+      { walk: 0.7, windup: 68, rest: 80, tired: 100, pattern: ['wave', 'yawn', 'sweep'], n: 1, speed: 0.95 }
+    ]
   }),
   'xmas-goalie': Object.assign({}, ARENA_KINDS.goalie, {
     base: 'goalie', name: 'THE ALL-NIGHT GOALIE', xhat: true, shot: 'xpuck', roller: 'xpuck', minion: 'snowball',
@@ -31878,6 +31885,203 @@ Object.assign(ARENA_KINDS, {
 /* the bosses build up too, world by world: a bit less warning, shorter rests, quicker shots (the owner: "progressive, getting harder") */
 for (const [keys, q] of [[['xmas-goalie', 'xmas-conductor', 'xmas-moose'], 0.95], [['xmas-elves', 'xmas-humbug', 'xmas-wizard'], 0.88], [['xmas-chenoa', 'xmas-foreman', 'xmas-rex'], 0.8]])
   for (const k of keys) ARENA_KINDS[k].phases = ARENA_KINDS[k].phases.map((p) => Object.assign({}, p, { windup: Math.max(30, Math.round((p.windup || 60) * q)), rest: Math.max(24, Math.round((p.rest || 50) * q)), speed: (p.speed || 1) * (1 + (1 - q) / 2) }));
+/* ============================================================
+   WAY PAST BEDTIME (2026-12-23, xmas-22, K.xf = 'pillow'). Robo-Rex is not wild here, he is OVERTIRED: a cranky toddler the size of a
+   bus who will not go to bed. The museum is dark and Kinan holds a flashlight (it shines the way he faces). LIGHT IN HIS EYES: "BRIGHT!",
+   he squints, scrapes his foot (red arrows on the floor show where to) and runs at it. With the big heap of PILLOWS between them he runs
+   into it: FLUMP, feathers, a huge yawn. With no heap between them there is only one thing to do: jump over him, and nothing is won.
+   The trick: get behind the pillows, turn to him, and HOLD THE LIGHT STILL. A light that wobbles off (running about, kicking) loses him,
+   he stands there, HUH?, and then he stomps because he is cross. That is why hammering the buttons does not put him to bed.
+     1  one heap. He only stomps (jump the shockwave) and swings his tail (stay out of the red band)
+     2  the pillows fly to the other side, and his YAWN breathes in: walk away from it
+     3  two heaps, and one of them is a skeleton asleep under a painted blanket: bones, no feathers, a tail that wags. CLATTER!
+   The heap always lands on the side where Kinan is not, so he has to get past Rex first. After the third FLUMP he sleeps.
+   ============================================================ */
+const PIL_C = [['#ff9ab8', '#ffd0dd', '#d0648a'], ['#8cc2ff', '#cfe6ff', '#5688cc'], ['#ffd968', '#fff3bc', '#cf9f3a'], ['#98dc9e', '#d2f6d2', '#5ca868'], ['#c6a0f4', '#e8d6ff', '#8e68c6']];
+const PIL_HEAP = [[-27, -7, 0, -0.06], [27, -7, 1, 0.08], [-9, -7, 3, 0.04], [10, -7, 2, -0.05], [-18, -17, 4, 0.1], [17, -17, 0, -0.1], [0, -18, 1, 0.03], [-9, -27, 2, -0.12], [9, -28, 4, 0.12], [0, -36, 3, -0.04]];   /* x, y, colour, tilt: the first four lie in front */
+const PIL_HALF = 36;
+function pilOne(c, x, y, rot, s) {   /* one pillow: soft corners, a pale top, a seam, stripes, dots or a star */
+  const im = xInk('pil' + c, 32, 22, (R) => {
+    const [m, l, d] = PIL_C[c]; R(m, 5, 4, 22, 14); R(m, 3, 6, 26, 10); for (const [a, b] of [[2, 3], [27, 3], [2, 16], [27, 16]]) R(m, a, b, 3, 3); R(l, 6, 4, 20, 3); R(l, 4, 6, 4, 4); R(d, 6, 16, 20, 2); R(d, 26, 7, 2, 8);
+    if (c === 0) for (let k = 0; k < 4; k++) R(l, 8 + k * 5, 7, 2, 9); else if (c === 1) for (const [a, b] of [[9, 9], [15, 12], [21, 9], [12, 14], [18, 7]]) R('#ffffff', a, b, 2, 2); else if (c === 2) { R('#ffffff', 15, 7, 2, 8); R('#ffffff', 12, 10, 8, 2); R('#ffffff', 13, 9, 6, 4); } else if (c === 3) { R(l, 8, 10, 16, 2); R(l, 15, 7, 2, 8); } else for (let k = 0; k < 3; k++) { R(l, 8 + k * 6, 9, 3, 3); R(d, 9 + k * 6, 10, 1, 1); }
+  });
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(rot || 0); if (s) ctx.scale(s, s); ctx.drawImage(im, -16, -11); ctx.restore();
+}
+function pilFeather(x, y, r) { ctx.save(); ctx.translate(x, y); ctx.rotate(r); ctx.fillStyle = '#1b1220'; ctx.fillRect(-2.5, -8, 5, 9); ctx.fillStyle = '#ffffff'; ctx.fillRect(-1.5, -7, 3, 6); ctx.fillStyle = '#c4d4ee'; ctx.fillRect(-0.5, -6, 1, 8); ctx.restore(); }
+XF.pillow = {
+  reach: (A) => (A.helped || tough().soft ? 180 : tough().more ? 150 : 165),
+  spots: (A) => [xfLo(A) + 90, xfHi(A) - 90],
+  mid: (A) => (xfLo(A) + xfHi(A)) / 2,
+  fresh(A) {
+    const b = A.boss, m = Math.round(this.mid(A) - A.K.w / 2); b.homeX = m; b.x = m;
+    const X = { phase: b.phase, n: 0, idle: 0, heaps: [], lit: 0, off: 0, beam: false, flumps: xfWon(A), act: 0, miss: 0, wrong: 0, lost: 0, go: null, dir: 1, wind: 1, kicks: P ? P.kicks : 0, pull: 0, yawnY: 0, end: 0, sleep: 1, bags: [] };
+    const [l, r] = this.spots(A), left = P && xfPc() < this.mid(A); X.heaps = [{ x: left ? r : l, tx: left ? r : l, fake: false, k: 1, hit: 0 }]; if (b.phase === 3) X.heaps.push({ x: left ? l : r, tx: left ? l : r, fake: true, k: 1, hit: 0 });
+    return X;
+  },
+  /* a new round: the pillows fly to the side where he is not (and in round three the skeleton lies down on his side) */
+  place(A, X) {
+    const [l, r] = this.spots(A), left = xfPc() < this.mid(A), H = X.heaps.find((h) => !h.fake); H.x0 = H.x; H.tx = left ? r : l; H.k = 0; H.hit = 0; X.heaps = [H];
+    if (X.phase === 3) X.heaps.push({ x: left ? l : r, tx: left ? l : r, fake: true, k: 0, hit: 0 });
+    X.go = this.mid(A); X.lit = 0; X.idle = 0; X.act = 0; SFX.spring(); arenaLog(A, 'heaps', { n: X.heaps.length });
+  },
+  /* where his run would end: a heap with Kinan behind it, or a little past the light */
+  aim(A, X, bc, pc) {
+    const d = X.dir, k = (pc - bc) * d, on = X.heaps.filter((h) => h.k >= 1 && (h.x - bc) * d > 0).sort((p, q) => (p.x - q.x) * d), h = on.find((q) => (q.x - bc) * d < k + 6);
+    if (h) return { heap: h, x: h.x };
+    let x = clamp(pc + d * 46, xfLo(A) + 20, xfHi(A) - 20); if (on[0]) { const stop = on[0].x - d * (PIL_HALF + 14); if ((x - stop) * d > 0) x = (stop - pc) * d > 6 ? stop : pc + d * 6; }   /* (he skids to a stop before a heap that is not in between) */
+    return { heap: null, x: x };
+  },
+  kick(A) { const X = A.xf; if (X.kicks === P.kicks) return; X.kicks = P.kicks; if (A.helped || tough().soft) return; X.lit = 0; X.off += 16; },   /* (a kick swings the flashlight all over the place) */
+  tick(A, b, ph, X) {
+    const lo = xfLo(A), hi = xfHi(A), f = A.floorY, pc = xfPc(), soft = A.helped || tough().soft, more = tough().more, quick = A.helped ? 0.75 : soft ? 0.82 : more ? 1.2 : 1;
+    xfClock(b); X.n++; X.idle++; b.vx = 0;
+    for (const h of X.heaps) { if (h.hit > 0) h.hit--; if (h.k < 1) { h.k = Math.min(1, h.k + 1 / 46); if (h.k >= 1) { h.x = h.tx; SFX.thud(); shakeIt(2); this.fluff(h.x, f - 14, h.fake ? 0 : 8); if (h.fake) sparks(h.x, f - 10, 6, ['#f0e6cc', '#ffffff']); } } }
+    if (X.phase !== b.phase && b.state !== 'hurt') { X.phase = b.phase; this.place(A, X); }
+    const bc = b.x + b.w / 2, dx = pc - bc, ad = Math.abs(dx);
+    X.beam = !P.dead && (P.face || 1) === -(sign(dx) || 1) && ad < this.reach(A) && ad > 22 && f - (P.y + P.h) < 76;
+    const rest = () => { b.state = 'pace'; b.vx = 0; b.t = Math.round(ph.rest * (A.helped ? 1.5 : 1) * tough().rest); };
+    switch (b.state) {
+      case 'intro': b.face = sign(dx) || -1; if (b.t <= 0) rest(); break;
+      case 'pace': {
+        if (X.go != null) { const e = X.go - bc; b.face = sign(e); if (Math.abs(e) > 3) { b.vx = clamp(e, -1.3, 1.3); b.x += b.vx; } else { X.go = null; b.t = Math.max(b.t, 40); } break; }
+        b.face = sign(dx) || b.face;
+        if (X.beam && !(A.calm > 40)) { X.lit++; b.t = Math.max(b.t, 10); if (X.lit === 3) SFX.click(); } else X.lit = Math.max(0, X.lit - 2);
+        if (X.lit >= (soft ? 20 : more ? 13 : 16)) {   /* light in his eyes: he squints, scrapes his foot, and here he comes */
+          X.lit = 0; X.off = 0; X.dir = b.face; b.cur = 'charge'; b.state = 'windup'; b.t = X.wind = arenaWind(A, ph); b.attackN++; A.marks = []; A.ring = null; X.beams = (X.beams || 0) + 1;
+          popIn(bc - 18, b.y - 34, 'BRIGHT!', 50, '#fff3b0'); AudioSys.tone(210, 0.3, { type: 'sawtooth', vol: 0.05, slide: -60 }); arenaLog(A, 'bright', { wind: b.t }); break;
+        }
+        /* cross and sleepy: he comes a bit closer, never into the pillows */
+        const go = ad > 98 ? sign(dx) : ad < 70 ? -sign(dx) * 0.6 : 0, nx = clamp(b.x + go * (ad > this.reach(A) - 14 ? 1.5 : ph.walk) * quick, lo, hi - b.w), nc = nx + b.w / 2;
+        if (go && !X.heaps.some((h) => Math.abs(h.tx - nc) < PIL_HALF + 16 && Math.abs(h.tx - nc) < Math.abs(h.tx - bc))) { b.vx = nx - b.x; b.x = nx; }
+        if (b.t <= 0) { let atk = ph.pattern[X.act++ % ph.pattern.length]; if (atk === 'sweep' && ad > 96) atk = 'wave'; b.cur = atk; b.state = 'windup'; b.t = arenaWind(A, ph); b.attackN++; arenaMarks(b, ph, A, b.t); if (atk === 'yawn') { popIn(bc - 24, b.y - 34, 'AH... AAAH...', b.t, '#cfe6ff'); AudioSys.tone(180, 0.8, { type: 'triangle', vol: 0.08, slide: 160 }); } arenaLog(A, 'windup', { atk: atk, wind: b.t, feint: false }); }
+        break;
+      }
+      case 'windup':
+        if (b.cur !== 'charge') { if (b.t <= 0) { if (b.cur === 'yawn') { b.state = 'blow'; b.t = soft ? 74 : more ? 110 : 92; popIn(bc - 24, b.y - 34, 'HUAAAAAAH!', 70, '#ffffff'); AudioSys.noise(1.2, { filter: 'lowpass', freq: 500, vol: 0.09 }); } else arenaAttack(b, ph, A); } break; }
+        b.face = X.dir; if (X.beam) X.off = Math.max(0, X.off - 1); else X.off++;
+        if (b.t % 9 === 0) { dust(bc - X.dir * 12, f, 3); SFX.thud(); }
+        if (X.off > (soft ? 40 : more ? 16 : 22)) { X.lost++; X.off = 0; b.state = 'recover'; b.t = soft ? 60 : 34; b.cur = null; popIn(bc - 26, b.y - 32, 'HUH? WHERE?', 50, '#9fe0ff'); if (!P.dead && (X.lost < 4 || X.lost % 3 === 0)) popIn(pc - 50, P.y - 26, 'KEEP YOUR LIGHT ON HIM!', 60, '#fff3b0'); arenaLog(A, 'lost'); break; }
+        if (b.t <= 0) { const q = this.aim(A, X, bc, pc); X.to = q.x; X.hit = q.heap; b.state = 'charge'; b.vx = 0; SFX.boss(); arenaLog(A, 'charge', { heap: q.heap ? (q.heap.fake ? 'bones' : 'pillows') : 'none' }); }
+        break;
+      case 'charge': {
+        b.face = X.dir; b.vx = X.dir * 3.1 * quick; b.x += b.vx; const c = b.x + b.w / 2; if (X.n % 4 === 0) dust(c - X.dir * 14, f, 2);
+        const h = X.hit || X.heaps.find((q) => q.k >= 1 && (pc - q.x) * X.dir > 10 && (q.x - c) * X.dir > 0 && (q.x - c) * X.dir < 20);
+        if (h && (h.x - c) * X.dir <= 14) { this.crash(A, b, X, h); return; }
+        if (!h && ((c - X.to) * X.dir >= 0 || b.x <= lo || b.x + b.w >= hi)) {   /* nobody there, no pillows either: a skid, a shake of the head */
+          b.x = clamp(b.x, lo, hi - b.w); X.miss++; b.state = 'recover'; b.t = soft ? 78 : more ? 46 : 60; SFX.thud(); shakeIt(2); dust(c + X.dir * 10, f, 8); popIn(c - 24, b.y - 32, ['SCREEECH!', 'WHO DID THAT?', 'NOT TIRED!'][X.miss % 3], 54, '#ffffff'); arenaLog(A, 'miss');
+        }
+        break;
+      }
+      case 'blow':   /* a yawn as big as a bus: he breathes IN */
+        b.face = sign(dx) || b.face; if (!P.dead && !(A.calm > 0) && ad > 20 && f - (P.y + P.h) < 80) P.x = clamp(P.x - sign(dx) * (soft ? 0.7 : more ? 1.3 : 1), lo, hi - P.w);
+        if (b.t <= 0) { b.state = 'recover'; b.t = 24; }
+        break;
+      case 'sweep': { const rw = A.ring ? A.ring.rw : A.K.sweep; if (!P.dead && P.y + P.h > f - 12 && ad < rw) hurt(bc); if (X.n % 3 === 0) dust(bc - b.face * rw * Math.cos(b.t / 4), f, 1); if (b.t <= 0) { A.ring = null; rest(); } break; }
+      case 'recover': if (b.t <= 0) rest(); break;
+      case 'hurt': if (b.t === 74) { popIn(bc - 24, b.y - 34, 'HUAAAAH...', 60, '#cfe6ff'); AudioSys.tone(320, 0.8, { type: 'triangle', vol: 0.08, slide: -170 }); } if (b.t <= 0) { popIn(bc - 34, b.y - 30, 'NOT TIRED! NOT!', 60, '#ff9ab8'); rest(); b.t = Math.max(b.t, 60); } break;
+      default: rest();
+    }
+    this.touch(A, b, X);
+  },
+  fluff(x, y, n) { for (let k = 0; k < n; k++) part(x + rand(-26, 26), y + rand(-14, 8), { vx: rand(-1.8, 1.8), vy: rand(-3, -0.8), g: 0.035, life: 70 + Math.floor(rand(0, 40)), size: k % 3 ? 2 : 3, color: k % 4 ? '#ffffff' : '#dfe9fb' }); },
+  crash(A, b, X, h) {
+    const f = A.floorY; b.x = h.x - b.w / 2; b.vx = 0; h.hit = 60; X.idle = 0; shakeIt(5); X.hit = null;
+    if (h.fake) {   /* the skeleton: hard, loud and very surprised */
+      X.wrong++; b.x = h.x - X.dir * (PIL_HALF + 10) - b.w / 2; b.state = 'recover'; b.t = A.helped || tough().soft ? 90 : 56; SFX.hit(); SFX.click(); sparks(h.x, f - 18, 14, ['#f0e6cc', '#ffffff', '#c9bb94']); popIn(h.x - 30, f - 62, 'CLATTER! BONES!', 70, '#f0e6cc'); arenaLog(A, 'bones'); X.go = h.x - X.dir * 128;   /* he backs off to the middle, so there is room to get past him */
+      return;
+    }
+    X.flumps++; X.sleep = X.dir; AudioSys.noise(0.5, { filter: 'lowpass', freq: 420, vol: 0.16 }); this.fluff(h.x, f - 20, 46); arenaLog(A, 'flump', { n: X.flumps });
+    arenaHit(b, A, { x: h.x, xf: true, word: ['FLUMP!', 'FLUMPPP!', 'FLUMP... ZZZ.'][X.flumps - 1] || 'FLUMP!' }); if (b.state === 'hurt') b.t = 110;
+  },
+  /* he is big and he does not look where he goes: bumping into him hurts; his back is no bed either */
+  touch(A, b, X) {
+    if (P.dead || A.state !== 'fight') return; const feet = P.y + P.h;
+    if (P.vy > 0 && P.x < b.x + b.w + 3 && P.x + P.w > b.x - 3 && feet >= b.y - 2 && feet <= b.y + 14 && P.prevBottom <= b.y + 9) { P.vy = -5.4; P.y = b.y - P.h; P.cuttable = false; SFX.spring(); if (b.hintT <= 0) { b.hintT = 90; popIn(b.x - 16, b.y - 20, 'I AM NOT A BED!', 54, '#9fe0ff'); } return; }
+    if (!overlap(P, b)) return;
+    if (b.state === 'hurt' || b.state === 'recover' || b.state === 'intro' || A.calm > 0) P.x = clamp(P.x + (sign(xfPc() - (b.x + b.w / 2)) || 1) * 1.6, xfLo(A), xfHi(A) - P.w); else hurt(b.x + b.w / 2);
+  },
+  after(A) { const X = A.xf, b = A.boss; X.n++; X.end++; b.vx = 0; X.beam = false; for (const h of X.heaps) if (h.hit > 0) h.hit--; if (X.end % 70 === 30) this.fluff(b.x + b.w / 2, A.floorY - 26, 2); },
+  /* ---------- drawing ---------- */
+  heap(A, h, cx, front) {
+    const f = A.floorY, X = A.xf, z = h.hit > 0 ? h.hit / 60 : 0, u = h.k < 1 ? h.k : 1, x0 = h.x0 != null ? h.x0 : h.tx;
+    if (h.fake) { if (!front) this.bones(h.tx - cx, f + (1 - u) * -70, h, X.n); return; }
+    PIL_HEAP.forEach(([a, y, c, r], i) => {
+      if ((i < 4) !== front) return; const v = clamp(u * 1.5 - i * 0.05, 0, 1), x = lerp(x0, h.tx, v) + a * (1 + z * 0.35), up = Math.sin(v * Math.PI) * (u < 1 ? 74 + i * 5 : 0), sq = z ? Math.sin(z * 9 + i) * 3 * z : 0;
+      pilOne(c, x - cx, f + y * (1 - z * 0.45) - up + sq - 3, r + (u < 1 ? v * 6.283 : 0) + z * (i % 2 ? 0.3 : -0.3));
+    });
+    if (u >= 1 && !front && !z) for (const [a, y, r] of [[-25, -24, -0.7], [26, -23, 0.8], [-14, -39, -0.4], [15, -40, 0.5]]) pilFeather(h.tx - cx + a, f + y + Math.sin(X.n / 18 + a) * 0.8, r + Math.sin(X.n / 24 + a) * 0.12);
+  },
+  bones(x, f, h, n) {   /* somebody else's bed: ribs under a painted blanket, a skull in a night cap, a tail that wags in its sleep */
+    const q = h.hit > 0 ? Math.sin(h.hit * 1.3) * h.hit / 14 : 0, B = '#f0e6cc', S = '#c4b48c', br = Math.sin(n / 26);
+    ctx.save(); ctx.translate(Math.round(x + q), Math.round(f));
+    for (let k = 0; k < 6; k++) { const w = Math.sin(n / 9 + k * 0.5) * (k + 1) * 1.5, tx = 30 + k * 6, ty = -8 - k * 3 + w; ctx.fillStyle = '#1b1220'; ctx.fillRect(tx - 1, ty - 1, 8 - (k >> 1), 7 - (k >> 1)); ctx.fillStyle = B; ctx.fillRect(tx, ty, 6 - (k >> 1), 5 - (k >> 1)); ctx.fillStyle = S; ctx.fillRect(tx, ty + 3 - (k >> 1), 6 - (k >> 1), 1); }
+    ctx.drawImage(xInk('pilbones', 84, 50, (R) => {
+      for (let k = 0; k < 6; k++) { const hh = [16, 22, 26, 26, 22, 16][k]; R(B, 20 + k * 8, 46 - hh, 4, hh); R(S, 23 + k * 8, 47 - hh, 1, hh - 1); } R(B, 18, 20, 46, 4); R(S, 18, 23, 46, 1); for (let k = 0; k < 6; k++) R(B, 20 + k * 8, 17, 3, 3);
+      for (let k = 0; k < 5; k++) { R(['#b8708a', '#6a90b8', '#b89a50', '#70a078', '#8e74b0'][k], 26 + k * 8, 28 + (k % 2) * 2, 8, 16); R('rgba(255,255,255,.25)', 26 + k * 8, 28 + (k % 2) * 2, 8, 2); }
+      R(B, 1, 30, 20, 14); R(B, 0, 34, 6, 8); R(S, 1, 42, 20, 2); R('#1b1220', 10, 34, 6, 2); R('#1b1220', 2, 36, 2, 2); for (let k = 0; k < 4; k++) R('#ffffff', 1 + k * 4, 43, 2, 3);   /* the skull: eyes shut */
+      R('#d8342c', 8, 24, 14, 7); R('#d8342c', 16, 20, 9, 6); R('#ffffff', 7, 29, 16, 3); R('#ffffff', 24, 19, 5, 5);
+    }), -42, -47 + Math.round(br)); ctx.restore();
+    if (!h.hit) { const t = n % 80; ctx.font = "700 8px 'Pixelify Sans', monospace"; ctx.fillStyle = 'rgba(255,255,255,' + (1 - t / 80).toFixed(2) + ')'; ctx.fillText('z', Math.round(x - 40 - t / 8), Math.round(f - 34 - t / 5)); }
+  },
+  back(A, cx) {
+    const X = A.xf, f = A.floorY, a = (A.gateL + 1) * T - cx, w = xfHi(A) - xfLo(A), on = A.state === 'fight';
+    ctx.fillStyle = 'rgba(8,8,34,.34)'; ctx.fillRect(a, 0, w, f);   /* the museum with its lights off */
+    if (on && !P.dead) { const d = P.face || 1, x = xfPc() - cx, y = P.y + 9, n = this.reach(A), g = ctx.createLinearGradient(x, y, x + d * n, y); g.addColorStop(0, 'rgba(255,244,190,.5)'); g.addColorStop(0.7, 'rgba(255,244,190,.2)'); g.addColorStop(1, 'rgba(255,244,190,0)'); ctx.save(); ctx.beginPath(); ctx.rect(a, 0, w, f); ctx.clip(); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x + d * 6, y - 2); ctx.lineTo(x + d * n, y - 50); ctx.lineTo(x + d * n, y + 34); ctx.lineTo(x + d * 6, y + 3); ctx.fill(); ctx.restore(); }
+    for (const h of X.heaps) { if (h.k >= 1) { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(h.tx - cx, f - 1, 44, 4, 0, 0, 6.284); ctx.fill(); } this.heap(A, h, cx, false); }
+  },
+  boss(A, b, cx, sx, sy) {
+    const X = A.xf, f = A.floorY, won = A.state === 'friend' || A.state === 'open', scr = b.state === 'windup' && b.cur === 'charge', yawn = b.state === 'blow' || b.state === 'hurt' && b.t < 78 && b.t > 24, out = won || b.state === 'hurt' && !yawn, face = won || b.state === 'hurt' ? X.sleep : b.face < 0 ? -1 : 1;
+    const x = Math.round(b.x + b.w / 2 - cx) + (scr && X.n % 4 < 2 ? 1 : 0), sink = won || b.state === 'hurt' ? 7 : 0, y = f + sink, h = yawn ? 13 : out ? 5 : 0, ga = ctx.globalAlpha;
+    ctx.save(); ctx.beginPath(); ctx.rect(-50, -400, W + 100, f + 400); ctx.clip(); ctx.translate(x, y); ctx.scale(sx, sy); ctx.translate(-x, -y);
+    xRex(A, { state: yawn ? 'blow' : out ? 'tired' : b.state === 'charge' ? 'charge' : b.state === 'sweep' ? 'sweep' : 'pace', vx: scr ? 1 : b.vx, hp: 0, max: 0 }, x, y, face);
+    const Q = (c, a, q, w, hh) => { ctx.fillStyle = c; ctx.fillRect(face > 0 ? x + a : x - a - w, y + q + h, w, hh); };
+    if (!out && !yawn && b.state !== 'charge') { const s = scr || X.beam && X.lit > 2 ? 1 : 0, blink = X.n % 130 < 12; Q('#3c8f48', 9, -48, 10, blink ? 8 : s ? 5 : 4); Q('#1b1220', 9, blink ? -41 : s ? -43 : -44, 10, 1); if (s && !blink) { Q('#3c8f48', 9, -40, 10, 2); } Q('#7a5a9a', 10, -39, 8, 1); }   /* heavy lids, and rings under his eyes */
+    if (yawn) { Q('#1b1220', 10, -44, 7, 2); Q('#8fd0ff', 19, -42 + Math.floor(X.n / 6) % 4, 2, 3); }   /* a yawn squeezes out a tear */
+    if (won) {   /* Mom found him a blanket */
+      const u = clamp((X.end - 50) / 40, 0, 1), by = y - 33 - (1 - u) * 60, sl = face > 0 ? x - 21 : x - 13; if (u > 0) { const br = Math.round(Math.sin(X.n / 30)); ctx.globalAlpha = ga * u; ctx.fillStyle = '#1b1220'; ctx.fillRect(sl - 1, by - 1 - br, 36, 27 + br); for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) { ctx.fillStyle = [['#e8a23c', '#ffc766'], ['#c8485c', '#ee7a8a'], ['#3f7fc0', '#74aee6']][(r + k) % 3][0]; ctx.fillRect(sl + k * 7, by - br + r * 6, 7, 6); ctx.fillStyle = [['#e8a23c', '#ffc766'], ['#c8485c', '#ee7a8a'], ['#3f7fc0', '#74aee6']][(r + k) % 3][1]; ctx.fillRect(sl + k * 7, by - br + r * 6, 6, 2); } ctx.fillStyle = '#ffffff'; for (let k = 0; k < 9; k++) ctx.fillRect(sl + k * 4, by + 24, 2, 3); ctx.globalAlpha = ga; }
+    }
+    ctx.restore();
+    if (won) { ctx.textAlign = 'center'; ctx.font = "700 11px 'Pixelify Sans', monospace"; for (const o of [0, 45]) { const t = (X.n + o) % 90; ctx.fillStyle = '#1b1220'; ctx.fillText('Z', x + face * (24 + t / 7) + 1, f - 46 - t / 4 + 1); ctx.fillStyle = '#ffffff'; ctx.fillText('Z', x + face * (24 + t / 7), f - 46 - t / 4); } ctx.textAlign = 'left'; }
+  },
+  front(A, cx) {
+    const X = A.xf, b = A.boss, f = A.floorY, bc = b.x + b.w / 2; for (const h of X.heaps) this.heap(A, h, cx, true);
+    if (A.state !== 'fight') return;
+    if (!P.dead) { const d = P.face || 1, x = Math.round(xfPc() - cx + d * 5), y = Math.round(P.y + 9); ctx.fillStyle = '#1b1220'; ctx.fillRect(d > 0 ? x - 1 : x - 7, y - 2, 8, 5); ctx.fillStyle = '#c9d2e0'; ctx.fillRect(d > 0 ? x : x - 6, y - 1, 6, 3); ctx.fillStyle = '#fff3b0'; ctx.fillRect(d > 0 ? x + 6 : x - 8, y - 2, 2, 5); glowDisc(x + d * 8, y, 7, 'rgba(255,240,170,.8)', 0.6); }
+    if (X.beam && b.state === 'pace' && X.lit > 2 || b.state === 'windup' && b.cur === 'charge') { const ex = Math.round(bc - cx + b.face * 14), ey = f - 44; glowDisc(ex, ey, 14 + Math.sin(X.n / 3) * 2, 'rgba(255,246,190,.95)', 0.9); ctx.fillStyle = '#ffffff'; ctx.fillRect(ex - 7, ey, 15, 1); ctx.fillRect(ex, ey - 7, 1, 15); }
+    /* where he will run: red arrows on the floor, all the way */
+    if (b.state === 'windup' && b.cur === 'charge') { const q = this.aim(A, X, bc, xfPc()), d = X.dir, len = Math.max(0, (q.x - bc) * d - 26), a = 0.5 + Math.abs(Math.sin(X.n / 5)) * 0.45, u = 1 - b.t / X.wind; for (let k = 0; k * 14 < len && k <= u * 26 + 2; k++) { const x = Math.round(bc - cx + d * (28 + k * 14)); for (const [c, o] of [['rgba(27,18,32,' + a.toFixed(2) + ')', 1], ['rgba(255,80,80,' + a.toFixed(2) + ')', 0]]) { ctx.fillStyle = c; for (let r = 0; r < 5; r++) { ctx.fillRect(x + d * r * 2 - 1 + o, f - 11 + r * 2 + o - 4, 4, 2); ctx.fillRect(x + d * r * 2 - 1 + o, f + 5 - r * 2 + o - 4, 4, 2); } } } }
+    /* the yawn: air and feathers fly into his mouth */
+    if (b.state === 'blow') { const d = sign(xfPc() - bc) || b.face, mx = bc - cx + d * 24, my = f - 24; for (let k = 0; k < 14; k++) { const t = 1 - ((X.n * 0.022 + k * 0.071) % 1), x = mx + d * t * 170, y = my + ((k * 37) % 70 - 40) * t; ctx.fillStyle = 'rgba(225,238,255,' + (0.25 + (1 - t) * 0.5).toFixed(2) + ')'; ctx.fillRect(Math.round(x), Math.round(y), 8 + t * 12, 1.5); if (k % 5 === 0) pilFeather(x, y + 5, X.n / 9 + k); } }
+  },
+  tells(A, cx) {
+    const X = A.xf, b = A.boss, f = A.floorY, pc = xfPc(), bc = b.x + b.w / 2, T0 = tough(); if (A.state !== 'fight' || P.dead || b.state === 'hurt' || X.go != null || b.state === 'intro') return;
+    const help = T0.soft || A.helped || X.phase === 1 && !T0.more || !T0.more && X.miss + X.wrong > 2 || X.idle > (T0.more ? 1500 : 800), H = X.heaps.find((h) => !h.fake); if (!H || H.k < 1) return;
+    const s = sign(H.x - bc) || 1, behind = (pc - H.x) * s > -4, q = b.state === 'windup' && b.cur === 'charge' ? this.aim(A, X, bc, pc) : null;
+    if (b.state === 'charge' && !X.hit || q && !q.heap && b.t < 26) { xfArrow(pc - cx, P.y - 8, 'JUMP OVER HIM!', '#ff8a8a'); return; }
+    if (!help || b.state === 'charge') return;
+    if (b.state === 'blow') xfArrow(pc - cx, P.y - 8, 'RUN AWAY FROM IT!', '#cfe6ff');
+    else if (b.state === 'windup' && b.cur !== 'charge') return;
+    else if (!behind) xfArrow(H.x + s * 50 - cx, f - 42, 'GET BEHIND THE PILLOWS', '#7be3a3');
+    else if (!X.beam && (P.face || 1) === s) xfArrow(pc - cx, P.y - 24, 'TURN TO HIM', '#fff3b0');
+    else if (X.beam) xfArrow(pc - cx, P.y - 24, 'HOLD YOUR LIGHT STILL', '#fff3b0');
+  },
+  bot(A) {
+    const X = A.xf, b = A.boss, pc = xfPc(), bc = b.x + b.w / 2, to = sign(bc - pc) || 1, ad = Math.abs(bc - pc), lo = xfLo(A) + 10, hi = xfHi(A) - 10, H = X.heaps.find((h) => !h.fake) || { x: this.mid(A), tx: this.mid(A) }, s = sign(H.tx - (X.go != null ? X.go : bc)) || 1, spot = H.tx + s * 50; let dir = 0, jump = false;
+    if (A.shots.some((q) => q.roll && Math.abs(q.x + q.w / 2 - pc) < 14 + Math.abs(q.vx - P.vx) * 9 && sign(pc - (q.x + q.w / 2)) === sign(q.vx))) jump = true;
+    const walk = (x, near) => (Math.abs(x - pc) > near ? sign(x - pc) : 0);
+    if (b.state === 'charge') { const d = (pc - bc) * X.dir; if (!X.hit) { if (d > 0 && d < 58) jump = true; if (!P.onGround) dir = -X.dir; } return { dir: dir, jump: jump, kick: false }; }
+    if (A.ring) { if (ad < A.ring.rw + 12) { dir = -to; if (pc < lo + 6 || pc > hi - 6) { dir = 0; jump = jump || b.state === 'sweep' || b.t < 6; } } return { dir: dir, jump: jump, kick: false }; }
+    if (b.state === 'blow') return { dir: pc > lo && pc < hi ? -to : 0, jump: jump, kick: false };
+    const behind = (pc - H.tx) * s > 24, inWay = !behind && (bc - pc) * (spot - pc) > 0 && ad < Math.abs(spot - pc);
+    const F = X.heaps.find((h) => h.fake), sf = F ? sign(bc - F.tx) : 0;
+    if (F && inWay && (pc - F.tx) * sf < 32) dir = b.state === 'windup' && b.cur === 'charge' || (F.tx + sf * 40 - bc) * sf > -56 ? 0 : sf;   /* out from behind the bones first */
+    else if (inWay) { if (b.state === 'windup' && b.cur === 'charge') dir = P.face === to ? 0 : to; else if (ad < 74) dir = -to; else if (ad > 140) dir = to; else dir = P.face === to ? 0 : to; }
+    else if (!behind || Math.abs(spot - pc) > 18) dir = walk(spot, 6);
+    else dir = P.face === to ? 0 : to;
+    return { dir: dir, jump: jump, kick: false };
+  },
+  info: (X) => ({ round: X.phase, heaps: X.heaps.map((h) => ({ x: Math.round(h.tx), fake: !!h.fake, there: h.k >= 1 })), beam: X.beam, lit: X.lit, flumps: X.flumps, miss: X.miss, wrong: X.wrong, lost: X.lost })
+};
 /* ============================================================
    THE SHOOTOUT (2026-12-23, xmas-8, the All-Night Goalie). A hockey shootout, not a stomp: he slides pucks along the ice
    and Kinan KICKS them back at a real net. A kick on the ground is a LOW shot, a kick in the air a HIGH one, and the
@@ -32819,7 +33023,7 @@ XF.bread = {
   arrive(A, b, X, l) {
     const m = this.target(A), ok = b.state !== 'hurt' && b.inv <= 0 && (b.phase === 1 || (b.phase === 2 ? X.mouth > 0.4 && b.state === 'open' || X.chew > 8 : b.state === 'stun' && l.big));
     if (!ok) {   /* CLONK: off its teeth. The loaf is fine (of course it is). Kick it again */
-      X.clonks++; l.st = 'air'; l.x = this.wx(A) + WH_FRONT + 8; l.y = Math.min(l.y, A.floorY - 34); l.vx = 1.5; l.vy = -2.6; l.g = 0.15; l.n = 0; l.cool = 26; SFX.click(); SFX.thud(); sparks(m.x + 30, m.y, 8, ['#ffffff', '#bfe9ff']); pop(m.x + 34, m.y - 30, b.phase === 3 ? 'CLONK! WAIT FOR MOM' : 'CLONK! WAIT FOR AAAH', 60, '#9fe0ff'); arenaLog(A, 'clonk');
+      X.clonks++; l.st = 'air'; l.x = this.wx(A) + WH_FRONT + 8; l.y = Math.min(l.y, A.floorY - 34); l.vx = 1.5; l.vy = -2.6; l.g = 0.15; l.n = 0; l.cool = 26; SFX.click(); SFX.thud(); sparks(m.x + 30, m.y, 8, ['#ffffff', '#bfe9ff']); if (!(frame - X.clonkF < 60)) pop(m.x + 34, m.y - 30, b.phase === 3 ? 'CLONK! WAIT FOR MOM' : 'CLONK! WAIT FOR AAAH', 60, '#9fe0ff'); X.clonkF = frame; arenaLog(A, 'clonk');
       if (!A.helped && b.state !== 'hurt') {   /* (2026-12-23) at the wrong moment it costs something: it spits the last two loaves out again, and the knock shakes snow off the top (a shadow shows where) */
         if (X.hits > 0) { const n = Math.min(X.hits, 2); X.hits -= n; X.prog = Math.max(0, X.prog - n); pop(m.x + 40, m.y - 48, n > 1 ? 'PTOO! PTOO! TWO BACK!' : 'PTOO! ONE BACK!', 60, '#ff8a8a'); }
         { const n = 1 + tough().more, a0 = clamp(xfPc(), this.wx(A) + WH_FRONT + 20, xfHi(A) - 50); for (let q = 0; q < n; q++) { const tx = clamp(a0 + (q ? (a0 > (xfLo(A) + xfHi(A)) / 2 ? -52 : 52) : 0), this.wx(A) + WH_FRONT + 20, xfHi(A) - 40), x0 = this.wx(A) + 100, y0 = A.floorY - 128, tf = 66 + q * 14, g = 0.13; if (A.shots.filter((s) => s.lump).length < 3) arenaShot(A, { kind: 'xsnow', lump: 1, x: x0 - 6, y: y0, w: 12, h: 12, r: 7, vx: (tx - x0) / tf, vy: (A.floorY - 14 - y0 - 0.5 * g * tf * tf) / tf, g: g, tx: tx }); } }
