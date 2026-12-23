@@ -43,3 +43,13 @@ test('LEVEL CLEAR is kept: the page closed, or the menu used, before the victory
     expect(s.wallet).toBeGreaterThanOrEqual(20);
   }
 });
+
+test('two tabs at once: the levels finished in one are never lost by a save in the other', async ({ page, context }) => {
+  await open(page); const two = await context.newPage(); await two.goto(BASE); await ready(two);
+  await page.evaluate(() => { const k = (window as unknown as Win).__k11; k.beatLevel('1-2'); k.beatLevel('1-3'); });
+  await two.evaluate(() => (window as unknown as Win).__k11.beatLevel('1-4')); await press(page, '#snd');
+  expect(Object.keys((await saved(page)).levelsBeaten).sort()).toEqual(['1-1', '1-2', '1-3', '1-4']);
+  /* and a new game on purpose is still a new game */
+  await two.evaluate(() => (document.querySelector('#menuBtn') as HTMLElement).click()); await press(two, '#titleBtnP'); await press(two, '#newBtn'); await press(two, '#startOverYes');
+  expect((await saved(two)).levelsBeaten).toEqual({});
+});

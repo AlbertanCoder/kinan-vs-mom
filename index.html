@@ -9280,15 +9280,32 @@ function loadProgress() {
   return out;
 }
 let bonus3dMovedNow = false;   /* loadProgress moved an older save's 3D clears to bonus3d: written back at once */
+const rawSave = () => { try { return localStorage.getItem(SAVE_KEY); } catch (e) { return null; } };
 let progress = loadProgress();
-let saveWarnAt = 0;
+let saveWarnAt = 0, savedRaw = rawSave();   /* savedRaw: the save as this tab last saw it */
+/* TWO TABS AT ONCE (2026-12-23): each tab keeps the game in its own memory, so the one that saved last threw away the levels finished in
+   the other. When the save on the device is no longer the one this tab wrote, what was won there is taken over first */
+function mergeWins(o) {
+  const p = progress;
+  for (const k of ['levelsBeaten', 'xmas', 'goldenCandles', 'escapes', 'storyHeard', 'jokes']) p[k] = Object.assign({}, o[k], p[k]);
+  for (const k of ['beaten', 'unlockedLevels', 'owned', 'friendsUnlocked']) p[k] = Array.from(new Set((p[k] || []).concat(o[k])));
+  for (const k of ['unlocked', 'wallet', 'totalCandles', 'beltSeen']) if (o[k] != null) p[k] = Math.max(p[k] || 0, o[k] || 0);
+  for (const k in o.stars) p.stars[k] = Math.max(p.stars[k] || 0, o.stars[k]);
+  for (const k in o.gold) (p.gold = p.gold || {})[k] = (p.gold[k] || 0) | o.gold[k];
+  p.pets.ids = Array.from(new Set(p.pets.ids.concat(o.pets.ids)));
+  p.bonus3d = { beaten: Object.assign({}, o.bonus3d.beaten, p.bonus3d.beaten), unlocked: Array.from(new Set(p.bonus3d.unlocked.concat(o.bonus3d.unlocked))) };
+  p.builds = (p.builds || []).concat(o.builds.filter((b) => !(p.builds || []).some((q) => q.name === b.name))).slice(0, 50);
+  for (const k of ['worldsName', 'glitchyTeam', 'endingSeen', 'introSeen', 's2FinalSeen']) if (o[k]) p[k] = o[k];
+  if (o.clearDue && !p.clearDue) p.clearDue = o.clearDue;
+}
 /* Backup the previous valid current record and verify it BEFORE replacing current.
    A failed backup aborts the commit; a failed current write leaves that backup intact. */
-const save = (loud) => {   /* loud: a save the player asked for always says when it didn't work */
+const save = (loud, instead) => {   /* loud: a save the player asked for always says when it didn't work. instead: this one takes the old one's place (Start over, Move my save) */
   const current = readProgressRecord(SAVE_KEY), backup = readProgressRecord(SAVE_BACKUP_KEY);
+  if (current && !instead && rawSave() !== savedRaw) mergeWins(loadProgress());
   const previous = current || backup || progress;
   const committed = writeProgressRecord(SAVE_BACKUP_KEY, previous) && writeProgressRecord(SAVE_KEY, progress);
-  if (committed) return true;
+  if (committed) { savedRaw = rawSave(); return true; }
   if (loud || Date.now() - saveWarnAt > 30000) {
     saveWarnAt = Date.now();
     toast('The game could not safely save. Your existing save was not replaced. Free some device space and try again.', 4200);
@@ -10677,7 +10694,7 @@ $('#moveYes').addEventListener('click', () => {
   if (!writeProgressRecord(SAVE_KEY + '-before-move', old)) { moveMsg('The game could not keep a backup of this device\'s save, so nothing was changed. Free some device space and try again.', true); return; }
   Story.stop();
   progress = rec;
-  if (!save(true)) { progress = old; moveMsg('The game could not save here, so this device\'s save was not changed.', true); return; }
+  if (!save(true, true)) { progress = old; moveMsg('The game could not save here, so this device\'s save was not changed.', true); return; }
   progress = loadProgress();
   applyLite();
   menuShow(false);
@@ -30808,7 +30825,7 @@ function startOver() {
   Story.stop();
   progress = Object.assign(GUEST ? guestSeed() : JSON.parse(JSON.stringify(DEFAULT_PROGRESS)), JSON.parse(JSON.stringify(keep)));   /* Annie's link: World 9 again */
   progress.sound = AudioSys.on;
-  progress.unlocked = 1; applyLite(); save();
+  progress.unlocked = 1; applyLite(); save(false, true);
 }
 /* the top of a menu screen: ◀ Back on the left (the same place as in the menu), the sign in the middle, something of its own on the right */
 function scrHead(id, title, right, back) {
