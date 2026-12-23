@@ -73,3 +73,14 @@ def spell_cage(a):                  # 3: the golden one is in a cage of ice. A d
     x = a.c; a.g(x, x + 27); put(a, 'mirror', x + 4, 12, x + 3, x + 14); put(a, 'wand', x + 25, 12, x + 1)
     cube(a, x + 7, 7, 'duck', 4, 7, 5); put(a, 'turn', x + 13, 3, x + 20); sh(a, x + 14, x + 21, 5); put(a, 'cage', x + 17, 2, 3, 3); gold(a, x + 18, 4)
     a.cand([[x + 7, 9], [x + 7, 4], [x + 11, 3], [x + 15, 4], [x + 21, 4], [x + 16, 10], [x + 20, 10]]); a.foe(x + 23); grip(a, x, x + 27); piece(a, 'spell', x, 28)
+
+# ---- 17 BLIZZARD MOUNTAIN: his scarf is a kite
+def kite_try(a):                    # 1: the mountain breathes. Jump and hold: up he goes, candy all the way; let go: down again. Soft snow below
+    x = a.c; a.g(x, x + 21); put(a, 'kite', x + 2, 12, x + 19, [[x + 5, x + 10, 7]], 1); sh(a, x + 12, x + 17, 6)
+    a.cand([[x + 6, 9], [x + 8, 8], [x + 7, 6], [x + 9, 5], [x + 13, 5], [x + 14, 5], [x + 15, 5], [x + 16, 5]]); grip(a, x, x + 21); piece(a, 'kite', x, 22)
+def kite_gorge(a):                  # 2: far too wide to jump. The wind in the middle takes a breath now and then: look at the ribbon
+    x = a.c; a.g(x, x + 5); pit(a, x + 6, x + 20); a.g(x + 21, x + 25); put(a, 'kite', x + 2, 12, x + 23, [[x + 10, x + 16, 6, 210, 60]])
+    a.cand([[x + 8, 8], [x + 11, 7], [x + 13, 5], [x + 15, 6], [x + 18, 8], [x + 22, 10], [x + 23, 10]]); grip(a, x, x + 25); piece(a, 'kite', x, 26)
+def kite_wall(a):                   # 3: ice hangs from above. Up is not the way in: let go, sink under it, and hold again on the other side
+    x = a.c; a.g(x, x + 25); a.sol(x + 11, 0, x + 12, 7); put(a, 'kite', x + 2, 12, x + 23, [[x + 4, x + 9, 8], [x + 13, x + 17, 11]])
+    sh(a, x + 18, x + 22, 3); gold(a, x + 20, 2); a.cand([[x + 6, 8], [x + 7, 5], [x + 9, 4], [x + 12, 9], [x + 15, 6], [x + 15, 4], [x + 22, 2], [x + 21, 10]]); grip(a, x, x + 25); piece(a, 'kite', x, 26)

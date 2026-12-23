@@ -241,6 +241,11 @@ function pageInstall() {
       if (o.at === D) return { still: true, noHaz: true };
       return { tx: o.x + 60, noHaz: true };
     },
+    kite(o, g, m, me) {   /* over the gorge on the scarf: jump at the edge, hold on till he is over firm ground */
+      const { P, L, T } = g, { cx } = me, Z = L.s2.hazards.find((z) => z.x0 > o.x && z.x1 < o.x1 && z.x1 - z.x0 > 9 * T); if (!Z || cx < o.x || cx > Z.x1 + 4) return null;
+      if (P.onGround) { const v = o.v[0], ph = o.t % (v.on + v.off); if (Z.x0 - (P.x + P.w) < 10 && !a0.clumsy && ph > v.on - 90) return { still: true, noHaz: true }; return { tx: Z.x1 + 30, noHaz: true, jump: Z.x0 - (P.x + P.w) < 8 ? 24 : 0, hold: true }; }
+      return { tx: Z.x1 + 30, noHaz: true, hold: true };
+    },
   };
   const toysW3 = (g, m, me) => { for (const o of g.L.s2.w3 || []) if (toyW3[o.k] && Math.abs(o.x - me.cx) < 26 * g.T) { const r = toyW3[o.k](o, g, m, me); if (r) return r; } return null; };
   /* ==== end of the toys of Christmas World 3 ==== */

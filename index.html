@@ -27700,6 +27700,44 @@ W3.cage = {
     if (o.open > 24) return; const y = Math.round(o.y), k = o.open || 0; ctx.globalAlpha = k ? 1 - k / 24 : 1; const g = k * 0.8; ctx.fillStyle = 'rgba(142,203,240,.42)'; ctx.fillRect(x - g, y - g, o.w + 2 * g, o.h + 2 * g); ctx.fillStyle = '#1b1220'; for (let a = 0; a <= o.w; a += 12) ctx.fillRect(x + a - 2 + (a < o.w / 2 ? -g : g), y - 1, 5, o.h + 1); ctx.fillStyle = '#dff4ff'; for (let a = 0; a <= o.w; a += 12) ctx.fillRect(x + a - 1 + (a < o.w / 2 ? -g : g), y, 3, o.h); ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 4, y - 5, o.w + 8, 7); ctx.fillStyle = '#8ecbf0'; ctx.fillRect(x - 3, y - 4, o.w + 6, 5); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 3, y - 4, o.w + 6, 2); ctx.globalAlpha = 1;
   },
 };
+/* ---- 17 BLIZZARD MOUNTAIN: his scarf is a kite ----
+     ['kite', col, row, to, [[from, to, high, on, off], ...], hint]   between col and `to`: in the air, HOLD JUMP and the scarf opens: he glides.
+       The mountain breathes out of cracks (from..to): there the open scarf carries him up, `high` rows. Let go: he sinks.
+       `on`/`off`: the breath stops now and then (a weak one stays, so he can hang on). A ribbon on a pole shows it. */
+W3.kite = {
+  make(o, q, base) { o.x1 = (base + q[3] + 1) * T; o.wide = o.x1 - o.x; o.v = q[4].map(([a, b, h, on, off]) => ({ x: (base + a) * T, x1: (base + b + 1) * T, top: o.y - h * T, h, on: on || 0, off: off || 0 })); o.hint = q[5]; o.open = 0; },
+  pads(o) { const m = w3Pad(o, 24, (m) => { m.off = true; }); m.path = (q, n) => { const u = (n % 60) / 59, v = o.v.reduce((a, b) => (Math.abs((b.x + b.x1) / 2 - (o.x + u * o.wide)) < Math.abs((a.x + a.x1) / 2 - (o.x + u * o.wide)) ? b : a)); q.x = clamp(o.x + u * o.wide, v.x, v.x1 - 24); q.y = o.y - (n % 5) / 4 * v.h * T; }; },   /* (only for the reach check: where the wind can take him) */
+  blows(o, v) { return !v.off || tough() === TOUGH.easy || o.t % (v.on + v.off) < v.on; },
+  tick(o) {
+    const cx = P.x + P.w / 2, inn = !P.dead && cx > o.x && cx < o.x1 && P.y + P.h < o.y + 3 * T; w3Bar(o, o.x, o.x1);
+    if (inn && !o.said && o.hint) { o.said = true; toastHold = 0; toast('🧣 <b>HOLD JUMP</b> in the wind: the scarf is a kite! <b>LET GO</b> to come down.', 3600); }
+    const hold = inn && !P.onGround && (input.jump || padIn.jump) && P.vy > -5.6 && !P.slam;
+    if (!hold) { if (o.open && inn && !P.onGround) AudioSys.noise(0.1, { filter: 'lowpass', freq: 900, vol: 0.05 }); o.open = 0; return; }
+    if (!o.open) { AudioSys.noise(0.14, { filter: 'lowpass', freq: 1500, vol: 0.08 }); sparks(cx, P.y - 6, 5, ['#e8364b', '#ffffff']); } o.open++; P.cuttable = false;
+    const v = o.v.find((q) => cx > q.x - 6 && cx < q.x1 + 6);
+    if (v && W3.kite.blows(o, v)) { const y = P.y + P.h; if (y > v.top + 10) P.vy = Math.max(-2.3, P.vy - 0.85); else P.vy = clamp(P.vy - 0.38 + (v.top - y) * 0.004, -0.5, 0.5) + Math.sin(o.t / 14) * 0.12; if (o.t % 26 === 0) AudioSys.noise(0.5, { filter: 'lowpass', freq: 520, vol: 0.035 }); }
+    else if (P.vy > (v ? 0.5 : 1.25)) P.vy = v ? 0.5 : 1.25;
+  },
+  draw(o) {
+    const cx = Math.round(camX);
+    for (const v of o.v) {
+      const x = Math.round(v.x) - cx, w = v.x1 - v.x, bl = W3.kite.blows(o, v); if (x > W + 20 || x + w < -20) continue;
+      const g = ctx.createLinearGradient(0, v.top - 10, 0, o.y + 6); g.addColorStop(0, 'rgba(223,244,255,0)'); g.addColorStop(1, bl ? 'rgba(223,244,255,.30)' : 'rgba(223,244,255,.10)'); ctx.fillStyle = g; ctx.fillRect(x, v.top - 10, w, o.y - v.top + 16);
+      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; const H = o.y - v.top + 10; ctx.beginPath();
+      for (let k = 0; k < 9; k++) { const u = ((o.t * (bl ? 3.1 : 0.8) + k * 53) % H) / H, y = o.y + 4 - u * H, a = x + ((k * 41) % (w - 12)) + 6, d = Math.sin(o.t / 11 + k * 2) * 4; ctx.moveTo(a + d, y); ctx.quadraticCurveTo(a - d, y - 8, a + d, y - (bl ? 17 : 8)); } ctx.stroke();
+      ctx.lineWidth = 1; if (v.wet == null) v.wet = !solid(Math.floor((v.x + w / 2) / T), Math.round(o.y / T)); const dn = v.wet ? 30 : 0;   /* over the gorge: the poles stand in the river */
+      for (const s of [0, 1]) { const px = s ? x + w + 4 : x - 6; ctx.fillStyle = '#1b1220'; ctx.fillRect(px - 1, o.y - 30, 4, 30 + dn); ctx.fillStyle = '#8a5a34'; ctx.fillRect(px, o.y - 29, 2, 29 + dn); ctx.strokeStyle = '#e8364b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(px + 1, o.y - 28); for (let k = 1; k < 5; k++) ctx.lineTo(px + 1 + Math.sin(o.t / 6 + k) * 3 + (bl ? 0 : k * 2), o.y - 28 + (bl ? -k * 5 : k * 4)); ctx.stroke(); ctx.lineWidth = 1; }
+      ctx.fillStyle = v.wet ? '#ffffff' : '#1b1220'; for (let k = 0; k < w; k += 14) ctx.fillRect(x + k + 2 + (v.wet ? Math.sin(o.t / 9 + k) * 3 : 0), o.y - 1 + (v.wet ? 24 : 0), 10, 3);
+    }
+  },
+  front(o) {
+    if (!o.open || P.dead) return; const k = Math.min(1, o.open / 7), x = Math.round(P.x + P.w / 2 - camX), y = Math.round(P.y) - 6, s = 21 * k, wob = Math.sin(o.t / 6) * 1.5; if (P.x + P.w < o.x || P.x > o.x1) return;
+    ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 4, y + 12); ctx.lineTo(x - s + 1, y - 9 + wob); ctx.moveTo(x + 4, y + 12); ctx.lineTo(x + s - 1, y - 9 - wob); ctx.stroke();
+    const arc = (c, g) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - s - g, y - 8 + wob + g); ctx.quadraticCurveTo(x, y - 34 - g * 2, x + s + g, y - 8 - wob + g); ctx.quadraticCurveTo(x, y - 20 + g * 2, x - s - g, y - 8 + wob + g); ctx.fill(); }; arc('#1b1220', 1.6); arc('#e8364b', 0);
+    ctx.fillStyle = '#ffffff'; for (const d of [-0.5, 0.5]) { const u = x + d * s, h = y - 21 + Math.abs(d) * 9 - d * wob; ctx.fillRect(Math.round(u - 2), Math.round(h - 3 + (1 - Math.abs(d)) * 0), 4, 8); }
+    for (const d of [-1, 1]) { ctx.fillStyle = '#e8364b'; for (let q = 0; q < 3; q++) ctx.fillRect(Math.round(x + d * (s + q * 2) - 1), Math.round(y - 8 - d * -wob + q * 3 + Math.sin(o.t / 4 + q) * 1.5), 2, 4); }
+  },
+};
 /* ===== END OF THE TOYS OF CHRISTMAS WORLD 3 ===== */
 /* ============================================================
    OOPS, IT'S JULY (2026-12-23): xmas-29, the secret level that opens after MIDNIGHT. The family put the stolen minute back and
