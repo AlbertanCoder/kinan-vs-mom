@@ -13256,18 +13256,18 @@ const PZ = (() => {
 /* --- the frame every room shares --------------------------------------------------------------------------------------
    27 columns, one screen: a "?" block (a hint, any time), the things to bonk or land on, a block that puts everything back,
    and a door. He can always walk out to the left again. A wrong answer never costs a heart. A level says
-   { puzzles: [{ kind, col, who, say: { in: [WHO, words], hint: [...], done: [...] } }] }; the ground under it is flat. */
+   { puzzles: [{ kind, col, light: one step easier, who, say: { in: [WHO, words], hint: [...], done: [...] } }] }; the ground under it is flat. */
 const PZ_COLS = 27, PZ_UP = 13, PZ_NAMES = { song: 'THE SINGING CHIMNEYS', scale: 'THE PRESENT SCALE', socks: 'THE MIXED-UP STOCKINGS', puck: 'THE LONG SLIDE SHOT', train: 'THE TURNTABLE', bake: "MOM'S SECRET COOKIE",
   lights: 'LIGHTS OUT', beam: 'THE LANTERN AND THE MIRRORS', elves: 'WHICH ELF FIBS?', clocks: 'WHAT TIME COMES NEXT?', crane: "SHAD'S CRANE", art: 'THE MIXED-UP PAINTING' };
 const pzIdx = (c, r) => (r + (L.up | 0)) * L.w + c;
 const pzTile = (c, r, v) => { const i = pzIdx(c, r); if (i >= 0 && i < L.g.length) L.g[i] = v; };
 const pzHas = (kind) => !!(progress.xmas && progress.xmas['pz_' + kind]);
 const pzPieces = () => PZ.all.filter(pzHas).length;
-function pzBuild(a, base, s2) { for (const p of a.puzzles || []) if (PZV[p.kind]) (s2.pz || (s2.pz = [])).push({ kind: p.kind, who: p.who, say: p.say || {}, c0: base + p.col, state: 'new' }); }
+function pzBuild(a, base, s2) { for (const p of a.puzzles || []) if (PZV[p.kind]) (s2.pz || (s2.pz = [])).push({ kind: p.kind, who: p.who, say: p.say || {}, c0: base + p.col, light: p.light | 0, state: 'new' }); }
 function pzSet() {   /* the first frame of the level (while it is being built, L is still the level before it) */
   L.pzAt = {}; L.pzCards = [false, false]; L.pzClear = new Set();   /* (pzClear: solid tiles that the room draws itself) */
   for (const R of L.s2.pz) {
-    const V = PZV[R.kind], lv = tough().soft ? 0 : tough().more ? 2 : 1;
+    const V = PZV[R.kind], lv = Math.max(0, (tough().soft ? 0 : tough().more ? 2 : 1) - R.light);   /* (light: one step easier, in a level that comes right after a big boss) */
     let fr = 0; while (fr < ROWS && !solid(R.c0 + 3, fr)) fr++;
     Object.assign(R, { fr: fr, fy: fr * T, x0: R.c0 * T, lv: lv, s: PZ.kinds[R.kind].make(Math.random, lv), v: {}, t: 0, tries: 0, moves: 0, hint: 0, hintAt: 0, open: 0, winT: -1, hop: 0, lock: 0, g0: true, by: {} });
     R.ctl = V.ctl(R).map(([c, k, pad]) => ({ c: c, k: k, pad: !!pad, bump: 0, hit: 0 }));
@@ -13281,6 +13281,9 @@ function pzSet() {   /* the first frame of the level (while it is being built, L
   }
 }
 const pzIn = (R) => P.x + P.w / 2 > R.x0 + 4 && P.x + P.w / 2 < R.x0 + PZ_COLS * T - 4 && P.y + P.h > R.fy - PZ_UP * T && P.y < R.fy + T;
+/* in a room the talk goes to the floor strip at the bottom (as in a boss fight): on top it would hide what he has to read */
+let pzTalkLow = false;
+{ const s = document.createElement('style'); s.textContent = '.stage.s2play.pzroom .bossline{top:auto!important;bottom:5px!important}html.sideways .stage.s2play.pzroom .bossline{max-width:min(74%,560px)!important}.stage.s2play.pzroom .toast{margin-top:0}'; document.head.appendChild(s); }
 const pzNow = () => (L && L.s2 && L.s2.pz && L.pzAt && L.s2.pz.find(pzIn)) || null;
 const pzSay = (R, key, back) => { const q = R.say[key]; if (q) s2Say(q[0], q[1], 0, back); };
 const pzPop = (R, x, y, txt, col, t) => popIn(R.x0 + x - txt.length * 2.6, R.fy + y, txt, t || 60, col || '#fff');
@@ -13291,7 +13294,7 @@ function pzHint(R, asked) {
   if (R.state !== 'live') return;
   R.hintAt = R.t; R.hintTry = R.tries;
   if (R.hint === 0) { R.hint = 1; pzSay(R, 'hint'); R.hop = 26; if (!asked) SFX.save(); return; }
-  if (R.hint === 1) { R.hint = 2; SFX.power(); toast('💡 <b>HINT!</b> Follow the yellow arrow.', 2200); return; }
+  if (R.hint === 1) { R.hint = 2; SFX.power(); return; }   /* the arrow says it: a text box here would hide the board */
   if (asked) { SFX.save(); R.nudge = 40; }
 }
 function pzBonk(tx, ty) {
@@ -13328,6 +13331,7 @@ function pzWin(R) {
   updHud(); pzSay(R, 'done');
 }
 function pzTick() {
+  const at = pzNow(); if (!!at !== pzTalkLow) { pzTalkLow = !!at; el.stage.classList.toggle('pzroom', pzTalkLow); }
   if (!L.s2.pz) return;
   if (!L.pzAt) pzSet();
   if (P.pzFace && --P.pzFace.t <= 0) P.pzFace = null;
@@ -13679,7 +13683,7 @@ const PZV = {
     tick(R) { if (!R.at) R.at = {}; if (R.spin && --R.spin[1] <= 0) R.spin = null; R.s.row.forEach((id, i) => { if (R.at[id] == null) R.at[id] = i; const d = i - R.at[id]; R.at[id] += Math.abs(d) < 0.02 ? d : d * 0.22; }); if (R.state === 'open') R.roll = Math.min(700, (R.roll || 0) + (R.open > 30 ? 2.6 : 0)); },
     board(R, X, Y, B) {
       const n = R.s.row.length, cs = this.COLS[n], cx = (i) => X + (cs[0] + 1) * T + i * 48, x0 = cs[0] * T - 14, w = 352 - x0 + 2;
-      pzPanel(X + x0, Y - 152, w, 28, '#22304e', '#c49a4a', '#f6d77a'); ctx.save(); R.s.want.forEach((id, i) => pzCar(id, cx(i), Y - 126)); pzEngine(X + 326, Y - 126, false); ctx.restore(); pzT('MAKE THIS TRAIN', X + x0 + w / 2, Y - 155, 8, '#ffe9a0');
+      pzPanel(X + x0, Y - 152, w, 28, '#22304e', '#c49a4a', '#f6d77a'); ctx.save(); R.s.want.forEach((id, i) => pzCar(id, cx(i), Y - 126)); pzEngine(X + 326, Y - 126, false); ctx.restore(); pzT('MAKE THIS TRAIN', X + x0 + w / 2, Y - 158, 8, '#ffe9a0');
       B('#1b1220', x0 - 10, -75, w + 26, 3); B('#b8bcc8', x0 - 10, -76, w + 26, 2); for (let q = 0; q < (w + 20) / 12; q++) B('#6a4a30', x0 - 8 + q * 12, -72, 7, 3);
       if (R.spin) { const k = R.spin[0], a = cx(k) - 22, b = X + 352, m = (a + b) / 2; ctx.fillStyle = '#4a4a5c'; ctx.beginPath(); ctx.ellipse(m, Y - 74, (b - a) / 2, 6, 0, 0, 6.284); ctx.fill(); ctx.strokeStyle = '#f6c445'; ctx.stroke(); }
       const me = P.x + 5 - R.x0, under = R.state === 'live' && R.ctl.find((b) => typeof b.k === 'number' && me > b.c * T - 6 && me < b.c * T + 38);

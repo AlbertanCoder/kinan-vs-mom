@@ -136,12 +136,13 @@ PZ_SAY = {
             ['MOM', "Do the top row first, sweetie. Then go round and round with the rest."],
             ['DAD', "What do you call a dinosaur with a toque over his ears, bud? Anything you like. He can't HEAR you!"]),
 }
-def room(a, kind, before=2, after=8):
+def room(a, kind, before=2, after=8, light=0):   # light: one step easier (a level right after a big boss is a breather)
     who, say_in, hint, done = PZ_SAY[kind]
     if before: a.run(before, foes=0, cand=False)
     x = a.c; a.g(x, x + 27); shapes.level(a, x, x + 27)
     p = {'kind': kind, 'col': x}
     if who: p['who'] = who
+    if light: p['light'] = light
     p['say'] = {'in': say_in, 'hint': hint, 'done': done}
     a.extra.setdefault('puzzles', []).append(p); a.c += 28
     if after: a.run(after)
@@ -554,7 +555,7 @@ a.say(3, 'CHENOA', 'Uh, little bro? Why did all the lights just go out?')
 a.run(16, foes=2); cast(a, 11, 'chenoa', bark='NOT IT!'); a.shelves(visible='heart'); a.gap(3); a.run(12)
 a.say(a.c, 'DAD', "Why are elves such good singers, bud? They always start with the ELF-abet.")
 a.say(a.c + 1, 'MOM', 'I am going to stand over THERE now.', fx='walkoff')
-a.run(14); cast(a, a.c - 7, 'dad', bark='ELF-ABET!'); cast(a, a.c - 4, 'mom'); a.gap(3); a.run(10, foes=2); a.tower('ladder'); a.run(12); cast(a, a.c - 5, 'dog1', bark='WOOF!', gift=3); a.tunnel(8, golden=True); a.run(8); room(a, 'lights')
+a.run(14); cast(a, a.c - 7, 'dad', bark='ELF-ABET!'); cast(a, a.c - 4, 'mom'); a.gap(3); a.run(10, foes=2); a.tower('ladder'); a.run(12); cast(a, a.c - 5, 'dog1', bark='WOOF!', gift=3); a.tunnel(8, golden=True); a.run(8); room(a, 'lights', light=1)
 a = L.act('THE FROZEN FOUNTAIN')
 a.run(14, foes=2); a.gap(3); a.run(10); a.spring(); a.run(8); a.gap(3)
 x = a.c; a.run(36, foes=0); cast(a, x + 8, 'elf', bark='TEE HEE HEE!', act='dash'); clue(a, x + 13, 'A tiny pointy shoe. With a BELL on it.'); cast(a, x + 19, 'annie', bark='FROZEN SOLID!'); cast(a, x + 24, 'grandma', bark='HOW STRANGE, DEAR.')
