@@ -15172,11 +15172,49 @@ function s2TreatPaint(kind, sx, y) {
   else if (kind === 'candycane') { R('#1b1220', 0, -3, 7, 5); R('#1b1220', 0, -1, 4, 10); R('#1b1220', 4, 0, 3, 3); R('#ffffff', 1, -2, 5, 2); R('#ffffff', 1, 0, 2, 8); R('#e8364b', 3, -2, 2, 2); R('#e8364b', 1, 1, 2, 2); R('#e8364b', 1, 5, 2, 2); R('#e8364b', 5, 0, 1, 2); }
   else if (kind === 'croissant') { R('#1b1220', -2, 2, 10, 6); R('#e8b04a', -1, 3, 8, 4); R('#c47a2a', 1, 3, 1, 4); R('#c47a2a', 4, 3, 1, 4); R('#ffe08a', 2, 3, 1, 1); }
 }
+/* Dad's sneeze (Christmas 10): a hill of pink icing sugar, and the whole candy shop tumbles along in front of it */
+function xCandyBit(k, x, y, a) {
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(a); const R = (c, q, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(q, b, w, h); };
+  if (k === 0) { R('#1b1220', -6, -9, 12, 18); R('#1b1220', -9, -3, 18, 6); R('#c8823f', -5, -8, 10, 7); R('#c8823f', -8, -2, 16, 4); R('#c8823f', -5, 1, 4, 7); R('#c8823f', 1, 1, 4, 7); R('#ffffff', -3, -6, 2, 2); R('#ffffff', 1, -6, 2, 2); R('#e8364b', -1, -3, 2, 2); R('#ffffff', -8, -1, 2, 1); R('#ffffff', 6, -1, 2, 1); R('#44c55a', -1, 0, 2, 2); }   /* a gingerbread man */
+  else if (k === 1) { R('#1b1220', -6, -6, 12, 12); R('#7ad0ff', -5, -5, 10, 10); R('#ffffff', -4, -4, 3, 3); R('#3f9ad8', -5, 3, 10, 2); }   /* a gumdrop */
+  else if (k === 2) { R('#1b1220', -3, -9, 6, 18); R('#ffffff', -2, -8, 4, 16); for (let q = 0; q < 4; q++) R('#e8364b', -2, -7 + q * 4, 4, 2); }   /* a candy stick */
+  else { R('#1b1220', -7, -7, 14, 14); R('#ff8ac0', -6, -6, 12, 12); R('#ffffff', -6, -1, 12, 2); R('#ffffff', -1, -6, 2, 12); R('#1b1220', -2, -2, 4, 4); }   /* a doughnut */
+  ctx.restore();
+}
+function xIcingChase(B, x, top, h) {
+  ctx.fillStyle = '#ffdce8'; ctx.fillRect(-4, top, Math.max(0, x + 4), h);
+  for (let k = 0; k < 40; k++) { const bx = (k * 53) % 230, by = top + (k * 97 + frame) % h; if (bx < x) { ctx.fillStyle = ['#e8364b', '#44c55a', '#f6c445', '#6fc8ff'][k % 4]; ctx.fillRect(x - bx, by, 4, 2); } }   /* sprinkles */
+  for (let y = top; y < top + h; y += 14) {
+    const k = Math.round(Math.sin(y / 15 + frame / 7) * 9);
+    ctx.fillStyle = '#e79ab8'; ctx.beginPath(); ctx.arc(x + k + 1, y + 9, 12, 0, 6.284); ctx.fill(); ctx.fillStyle = '#fff6fa'; ctx.beginPath(); ctx.arc(x + k, y + 6, 12, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffdce8'; ctx.fillRect(x + k - 9, y + 11, 12, 3);
+  }
+  for (let k = 0; k < 6; k++) { const t = (frame * 1.6 + k * 37) % 90; xCandyBit(k % 4, x + 6 + Math.sin(t / 14) * 12 + t * 0.25, top + 40 + ((k * 61) % Math.max(1, h - 90)) + t * 0.4, t / 7 * (k % 2 ? 1 : -1)); }
+  if (frame % 2 === 0) part(B.wallX + 10, camY + rand(10, H - 10), { vx: rand(0.6, 2.4), vy: rand(-1, 0.5), life: 26, size: ri(2, 4), color: frame % 4 ? '#ffffff' : '#ffc4d8', g: 0.02 });
+}
+/* the snow that GROWLS (Christmas 24): a face slowly opens its eyes in it: the Big Whumpf is on its way */
+function xGrowlChase(B, x, top, h) {
+  ctx.fillStyle = '#dbe6f6'; ctx.fillRect(-4, top, Math.max(0, x + 4), h);
+  ctx.fillStyle = '#b8cbe6'; for (let k = 0; k < 9; k++) { const y = top + ((k * 47 + frame * 2) % h); ctx.fillRect(x - 20 - (k * 31) % 120, y, 18, 3); }
+  for (let y = top; y < top + h; y += 16) {
+    const k = Math.round(Math.sin(y / 17 + frame / 8) * 8);
+    ctx.fillStyle = '#8fa8cc'; ctx.beginPath(); ctx.arc(x + k + 2, y + 9, 14, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + k, y + 6, 14, 0, 6.284); ctx.fill(); ctx.fillStyle = '#dbe6f6'; ctx.fillRect(x + k - 11, y + 12, 14, 3);
+  }
+  const u = clamp((B.t - 60) / 160, 0, 1), y = camY + 78 + Math.round(Math.sin(frame / 9) * 3), blink = frame % 130 < 7;
+  if (u > 0) {
+    for (const [a, r] of [[-20, 9], [-54, 11]]) { const eh = blink ? 1 : Math.max(1, Math.round(r * u)); ctx.fillStyle = '#33426f'; ctx.beginPath(); ctx.ellipse(x + a, y, r + 2, eh + 2, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffe27a'; ctx.beginPath(); ctx.ellipse(x + a, y, r, eh, 0, 0, 6.284); ctx.fill(); if (!blink && u > 0.4) { ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(x + a + 4, y + 1, 4, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + a + 2, y - 3, 2, 2); } }
+    ctx.strokeStyle = '#33426f'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - 70, y - 18 - 4 * u); ctx.lineTo(x - 42, y - 12); ctx.moveTo(x - 32, y - 11); ctx.lineTo(x - 8, y - 17 - 4 * u); ctx.stroke(); ctx.lineWidth = 1;
+    const m = Math.round((8 + Math.abs(Math.sin(frame / 12)) * 16) * u); ctx.fillStyle = '#33426f'; ctx.beginPath(); ctx.ellipse(x - 34, y + 38, 26, m + 2, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; if (m > 8) for (let k = 0; k < 4; k++) ctx.fillRect(x - 52 + k * 11, y + 38 - m + 3, 5, 5);
+    if (B.t % 150 === 100) pop(B.wallX - 6, camY + 60, 'GRRRRR...', 60, '#ffffff');
+  }
+  for (let k = 0; k < 5; k++) { const t = (frame * 2.2 + k * 41) % 70, r = 6 + k % 3 * 2, bx = x + 8 + t * 0.7, by = top + 50 + ((k * 53) % Math.max(1, h - 90)) + t * 0.6; ctx.fillStyle = '#8fa8cc'; ctx.beginPath(); ctx.arc(bx + 1, by + 1, r, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(bx, by, r, 0, 6.284); ctx.fill(); }
+  if (frame % 3 === 0) part(B.wallX + 8, camY + rand(10, H - 10), { vx: rand(0.5, 2), vy: rand(-1, 0.5), life: 20, size: 3, color: '#ffffff', g: 0.03 });
+}
 /* the avalanche: a wall of snow from the left edge of the screen to its front, tumbling snowballs at the front */
 function s2ChaseDraw(B, ox) {
   if (B.state === 'wait' || B.wallX < -900) return;
   const x = Math.round(B.wallX - ox) + 6, top = camY - 4, h = H + 8;
   if (x < -30) return;
+  const own = { 'xmas-10': xIcingChase, 'xmas-24': xGrowlChase }[L.levelId]; if (own) { own(B, x, top, h); return; }
   ctx.fillStyle = 'rgba(232,240,250,.96)'; ctx.fillRect(-4, top, Math.max(0, x + 4), h);
   for (let y = top; y < top + h; y += 12) {
     const k = Math.round(Math.sin(y / 13 + frame / 6) * 7);
