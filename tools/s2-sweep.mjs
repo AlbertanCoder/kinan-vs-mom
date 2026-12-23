@@ -282,6 +282,7 @@ function pageInstall() {
     const S2 = a0.clumsy ? 1 : 0;
     if (P.onGround) {
       let at = P.rideM ? way.findIndex((q) => q[0] === 'pad' && t.pads[q[1]] === P.rideM) : way.findIndex((q) => { const r = rect(q); return q[0] === 'at' && Math.abs(feet - r.y) < 6 && cx > r.x0 - 8 && cx < r.x1 + 8; });
+      if (at === way.length - 1) return null;   /* on the far bank: over it */
       const here = at >= 0 ? rect(way[at]) : bank, nx = way[at + 1], to = nx && rect(nx);
       if (at !== M.at) { M.at = at; M.wait = S2 ? 8 + Math.floor(Math.random() * 26) : 0; }
       if (M.wait > 0) M.wait--;

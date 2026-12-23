@@ -41,7 +41,7 @@ def beat1(a, visible=None):     # safe: the plates are a little too high; one ti
 def beat2(a):                   # a pit: the dog jumps over it and back, the popcorn goes up and down. Which tick is a bridge?
     x = a.c; a.g(x, x + 6); pit(a, x + 7, x + 18); a.g(x + 19, x + 24)
     a.cand([[x + 9, 10], [x + 11, 7], [x + 14, 7], [x + 16, 8], [x + 20, 9]])
-    toy(a, 'beat', x, 25, knobs=[[2, 4]], calm='PAUSED!', things=[['popcorn', 3.8, [[9, 6.4], [9, 1.2], [9, 4.4]]], ['dog', 3.9, [[3.2, 1], [8, 4.8], [13.6, 2.6], [18.8, 1], [13.6, 2.6], [8, 4.8]]]], bank=[0, 7], way=[['pad', 0], ['pad', 1], ['at', 19, 24, 0]])
+    toy(a, 'beat', x, 25, knobs=[[2, 4]], calm='PAUSED!', things=[['popcorn', 4.4, [[8.6, 6.4], [8.6, 1.2], [8.6, 4.4]]], ['dog', 4.2, [[3.2, 1], [8, 4.8], [13.6, 1.8], [18.8, 1], [13.6, 1.8], [8, 4.8]]]], bank=[0, 7], way=[['pad', 0], ['pad', 1], ['at', 19, 24, 0]])
 def beat3(a, golden=True):      # three things, each with a round of its own: one tick makes a way to the golden one, another a way over the wall
     x = a.c; a.g(x, x + 25); wall(a, x + 20, x + 22, 11)
     sh(a, x + 4, x + 6, top(9.6) if False else 2); a.cand([[x + 4, 1], [x + 10, 10], [x + 20, 0], [x + 22, 0], [x + 24, 8]])
@@ -102,7 +102,7 @@ def fuse2(a, golden=True):      # a wide pit and two batteries: the first is the
     x = a.c; a.g(x, x + 8); pit(a, x + 9, x + 22); a.g(x + 23, x + 28); sh(a, x + 18, x + 20, top(9))
     a.cand([[x + 10, 8], [x + 14, 7], [x + 18, 8], [x + 18, 2], [x + 20, 2], [x + 26, 8]])
     if golden: gold(a, x + 19, 2)
-    toy(a, 'fuse', x, 29, knobs=[[1, 4, 'a'], [5, 4, 'b']], calm='HAPPY NEW YEAR!', sets={'a': [[9.7, .6, 3.2, 0], [13.8, 1.3, 3.2, 14], [18, .7, 3.4, 28]], 'b': [[11.8, 3.9, 2.6, 0], [15, 6.8, 2.4, 14]]}, hold=270, bank=[0, 9], way=[['pad', 0], ['pad', 1], ['pad', 2], ['at', 23, 28, 0]])
+    toy(a, 'fuse', x, 29, knobs=[[1, 4, 'a'], [5, 4, 'b']], calm='HAPPY NEW YEAR!', sets={'a': [[9.4, .6, 3.8, 0], [13.6, 1, 3.8, 14], [17.8, .7, 4, 28]], 'b': [[11.8, 3.9, 2.6, 0], [15, 6.8, 2.4, 14]]}, hold=270, bank=[0, 9], way=[['pad', 0], ['pad', 1], ['pad', 2], ['at', 23, 28, 0]])
 def fuse3(a):                   # with the snow right behind him: it lights itself, a bridge to RUN over, and behind him it goes out star by star
     x = a.c; a.g(x, x + 8); pit(a, x + 9, x + 21); a.g(x + 22, x + 25)
     a.cand([[x + 10, 8], [x + 14, 7], [x + 18, 8]])
