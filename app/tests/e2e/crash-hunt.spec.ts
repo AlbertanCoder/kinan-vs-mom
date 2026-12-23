@@ -82,3 +82,11 @@ test('the level list, or one level file, that does not arrive: a Try again butto
   await page.waitForFunction(() => (window as unknown as Win).__k11.state().running, null, { timeout: 30_000 });
   expect(await page.evaluate(() => ((window as unknown as Win).__k11.petWorld().L as unknown as { levelId: string }).levelId)).toBe('1-2');
 });
+
+test('a 3D level finished while the save is damaged: it is added to the backup, not to an empty game', async ({ page }) => {
+  await open(page); await page.goto(BASE.replace(/index\.html.*/, '3d/level-12-1.html?level=12-4&id=12-4')); await page.waitForLoadState('load');
+  await page.evaluate((k) => localStorage.setItem(k, '{"unlocked":3,"bea'), KEY);
+  expect(await page.evaluate(async () => { const m = await import(new URL('js/main.js', location.href).href); return m.saveCleared('12-4', 7); })).toBe(true);
+  await page.goto(BASE); await ready(page); const p = await page.evaluate(() => (window as unknown as Win).__k11.progress());
+  expect([p.levelsBeaten, p.xmas, (p as unknown as { bonus3d: { beaten: unknown } }).bonus3d.beaten]).toEqual([{ '1-1': 1 }, { 'xmas-1': 1 }, { '12-4': 1 }]);
+});
