@@ -53,6 +53,7 @@ for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^(w\d\d
     vm.createContext(c);
     try { vm.runInContext(fs.readFileSync(path.join(root, 'levels', w, f), 'utf8'), c); } catch (e) { continue; }
     for (const d of defs) for (const a of (Array.isArray(d.areas) ? d.areas : [d])) for (const t of (a.talk || [])) add(t[1], t[2], 'level ' + d.id, false);
+    for (const d of defs) for (const a of d.areas || []) for (const p of a.puzzles || []) for (const k of Object.keys(p.say || {})) add(p.say[k][0], p.say[k][1], 'puzzle ' + d.id + ' ' + k, false);   /* the puzzle rooms: said on the way in, as the hint, when it is solved */
   }
 }
 /* 4. Season 2 (Worlds 12-15): the lines said in the moment (index.html s2Say: they find a recording by speaker + words too) */

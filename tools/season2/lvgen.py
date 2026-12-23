@@ -252,7 +252,7 @@ class Act:
         if self.secrets: a['secrets'] = self.secrets
         a['candles'] = self.candles; a['foes'] = self.foes
         if self.boss: a['s2boss'] = self.boss
-        for k in ('arena', 'cast', 'ice', 'wind', 'lowGrav', 'belts', 'hands', 'circuit', 'iceblocks', 'signs', 'trainCars', 'skins', 'zips', 'lifts', 'rollers'):
+        for k in ('arena', 'cast', 'ice', 'wind', 'lowGrav', 'belts', 'hands', 'circuit', 'iceblocks', 'signs', 'trainCars', 'skins', 'zips', 'lifts', 'rollers', 'puzzles'):
             if self.extra.get(k): a[k] = self.extra[k]
         if self.goal: a['goal'] = self.goal
         return a
@@ -370,6 +370,7 @@ class Level:
                 for cell in v: toys.add(base + cell[0])
             for f in a.foes: toys.add(base + f[0])
             for s2 in a.secrets: toys.add(base + s2['col'])
+            for pz in a.extra.get('puzzles', []): toys.update(range(base + pz['col'], base + pz['col'] + 28))   # a puzzle room is one big toy
             for g0, g1 in a.ground:
                 for c in range(g0, g1 + 1): ground.add((base + c, a))
             base += a.c

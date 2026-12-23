@@ -1,0 +1,89 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+/* THE PUZZLE ROOMS (2026-12-23, Shad: "he likes puzzles"). Every room is dealt anew on every play; this takes the plain rules
+   out of index.html and proves, by trying everything, that a deal can always be solved and that he can never get stuck in one. */
+type S = Record<string, unknown> & { done?: boolean };
+type Kind = { make: (r: () => number, lv: number) => S; act: (s: S, k: unknown, r?: () => number) => string; back: (s: S) => void; next?: (s: S) => unknown; moves?: (s: S) => unknown[]; key?: (s: S) => string };
+type Rules = { kinds: Record<string, Kind> & { socks: { fits: (s: S) => unknown[] }; elves: { can: (s: S) => number[] }; clocks: { next5: (r: number[]) => number[] }; bake: { left: (s: S) => number[][] }; beam: { trace: (s: S) => { hit: boolean } } };
+  way: (k: string, s: S) => unknown[] | null; next: (k: string, s: S) => unknown; copy: (s: S) => S; all: string[] };
+const html = readFileSync(join(process.cwd(), '..', 'index.html'), 'utf8');
+const part = /\/\* PZ RULES START \*\/([\s\S]*?)\/\* PZ RULES END \*\//.exec(html);
+const PZ = new Function(`${part ? part[1] : ''};return PZ`)() as Rules;
+const rng = (a: number) => () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const LEVELS = [0, 1, 2], DEALS = 60, SEARCHED = ['scale', 'socks', 'puck', 'train', 'lights', 'beam', 'crane', 'art'];
+
+/* walk through EVERY position he can bring a deal into, then back from the solved ones: what is left over is a dead end */
+function stuckIn(kind: string, s: S): string[] {
+  const K = PZ.kinds[kind], from: Record<string, string[]> = {}, seen = new Set([K.key!(s)]), won: string[] = [];
+  let ring = [s];
+  while (ring.length) {
+    const next: S[] = [];
+    for (const q of ring) {
+      const a = K.key!(q); if (q.done) { won.push(a); continue; }
+      for (const m of K.moves!(q)) { const t = PZ.copy(q); if (K.act(t, m) === 'no') continue; const b = K.key!(t); (from[b] = from[b] || []).push(a); if (!seen.has(b)) { seen.add(b); next.push(t); } }
+    }
+    ring = next;
+  }
+  const ok = new Set(won), todo = won.slice();
+  while (todo.length) for (const a of from[todo.pop()!] || []) if (!ok.has(a)) { ok.add(a); todo.push(a); }
+  return [...seen].filter((k) => !ok.has(k));
+}
+
+describe('the puzzle rooms', () => {
+  it('there are twelve different ones', () => expect(PZ.all).toEqual(['song', 'scale', 'socks', 'puck', 'train', 'bake', 'lights', 'beam', 'elves', 'clocks', 'crane', 'art']));
+
+  for (const kind of SEARCHED) it(`${kind}: every deal can be solved, from every position he can bring it into`, () => {
+    const K = PZ.kinds[kind], seen = new Set<string>();
+    for (const lv of LEVELS) for (let i = 0; i < DEALS; i++) {
+      const s = K.make(rng(i * 101 + lv), lv);
+      expect(s, `${kind} ${lv} ${i}`).toBeTruthy();
+      expect(s.done).toBeFalsy();
+      seen.add(JSON.stringify(s));
+      const w = PZ.way(kind, s);
+      expect(w, `${kind} ${lv} ${i} has no way out`).toBeTruthy();
+      const t = PZ.copy(s); for (const m of w!) { expect(t.done).toBeFalsy(); K.act(t, m); }
+      expect(t.done).toBe(true);
+      if (i < 25) expect(stuckIn(kind, s), `${kind} ${lv} ${i}: positions with no way out`).toEqual([]);
+      const b = PZ.copy(s); for (const m of w!.slice(0, -1)) K.act(b, m); K.back(b); expect(K.key!(b)).toBe(K.key!(s));   /* the reset really is the start again */
+    }
+    expect(seen.size, 'different deals').toBeGreaterThan(kind === 'crane' ? 16 : 24);   /* (three beams on three spots: 27 ways in all); dealt anew: not the same few over and over */
+  });
+
+  for (const kind of PZ.all) it(`${kind}: whoever follows the hint arrow gets there`, () => {
+    const K = PZ.kinds[kind];
+    for (const lv of LEVELS) for (let i = 0; i < DEALS; i++) {
+      const r = rng(i * 37 + lv), s = K.make(r, lv);
+      for (let n = 0; n < 60 && !s.done; n++) { const m = PZ.next(kind, s); expect(m).not.toBeNull(); if (m === 'back') K.back(s); else expect(['go', 'pick', 'round', 'done']).toContain(K.act(s, m, r)); }
+      expect(s.done, `${kind} ${lv} ${i}`).toBe(true);
+    }
+  });
+
+  it('the stockings: the cards allow exactly one order, and every card is needed', () => {
+    for (const lv of LEVELS) for (let i = 0; i < DEALS; i++) {
+      const s = PZ.kinds.socks.make(rng(i * 11 + lv), lv), cards = s.cards as unknown[];
+      expect(PZ.kinds.socks.fits(s).length).toBe(1);
+      for (const c of cards) expect(PZ.kinds.socks.fits({ ...s, cards: cards.filter((q) => q !== c) }).length).toBeGreaterThan(1);
+    }
+  });
+  it('the elves: exactly one hat fits "only one of us tells the truth", in every round', () => {
+    for (const lv of LEVELS) for (let i = 0; i < DEALS; i++) {
+      const r = rng(i * 13 + lv), s = PZ.kinds.elves.make(r, lv);
+      for (let n = 0; n < 8 && !s.done; n++) { expect(PZ.kinds.elves.can(s)).toEqual([s.key]); PZ.kinds.elves.act(s, n % 2 ? s.key : ((s.key as number) + 1) % 3, r); }
+    }
+  });
+  it('the clocks: every rule a kid may think of gives the same answer', () => {
+    for (const lv of LEVELS) for (let i = 0; i < DEALS; i++) for (const row of PZ.kinds.clocks.make(rng(i * 17 + lv), lv).rows as number[][]) {
+      expect(row.every((h) => h >= 1 && h <= 12)).toBe(true);
+      expect(PZ.kinds.clocks.next5(row.slice(0, 4))).toEqual([row[4]]);
+    }
+  });
+  it("Mom's cookie: whoever thinks (bakes only what still can be right) has it in seven cookies at most, without the torn cards", () => {
+    for (const lv of LEVELS) for (let i = 0; i < DEALS; i++) {
+      const s = PZ.kinds.bake.make(rng(i * 19 + lv), lv); let n = 0;
+      while (!s.done && n < 20) { const left = PZ.kinds.bake.left(s); expect(left.length).toBeGreaterThan(0); for (const k of left[Math.floor(left.length / 2)]) PZ.kinds.bake.act(s, k); n++; }
+      expect(s.done).toBe(true); expect(n).toBeLessThanOrEqual(7);
+    }
+  });
+});
