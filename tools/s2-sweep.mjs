@@ -322,9 +322,10 @@ function pageInstall() {
     m.dbg = { tx: Math.round(tx), dir, mode, feet: Math.round(feet), climbTo: m.climbTo ? [m.climbTo.x / T, m.climbTo.top / T, m.climbTo.bot / T] : null };
     /* ---- held by something ---- */
     if (P.s2rope) {   /* a rope or the grappling hook: face the way on, let go on the forward swing */
-      const R = P.s2rope, f = dir || 1;
-      input.left = f < 0; input.right = f > 0; input.jump = false; input.down = false;
-      if (R.t > 14 && Math.cos(R.ph) * f > -0.2 && (P.face || 1) === f) input.jumpBuf = 8;
+      const R = P.s2rope, f = dir || 1, v = R.om * R.r * f;   /* v: how fast the rope moves the way on */
+      const push = Math.abs(R.om) < 0.002 ? (R.th > 0 ? -1 : 1) : Math.sign(R.om);   /* with the swing, back and forth: it grows (the real rope, 2026-11-14) */
+      input.left = push < 0; input.right = push > 0; input.jump = false; input.up = false; input.down = !R.ring;
+      if (R.t > 14 && v > (R.ring ? 2.2 : 3.1) && R.th * f > 0.25) { input.jumpBuf = 8; input.down = false; input.left = f < 0; input.right = f > 0; }
       return dir;
     }
     if (P.s2bar) { input.left = dir < 0; input.right = dir >= 0; input.jump = false; input.down = false; return dir; }
@@ -369,7 +370,7 @@ function pageInstall() {
       }
       /* a foe in front: jump on it */
       if (m.f % 3 === 0) m.foesNow = k.foes();
-      for (const f of m.foesNow || []) if (f.alive && (f.x - P.x) * dir > 0 && Math.abs(f.x - P.x) < 34 && Math.abs(f.y - P.y) < 24) { wantJump = true; break; }
+      for (const f of m.foesNow || []) if (f.alive && (f.x - P.x) * dir > 0 && Math.abs(f.x - P.x) < 34 && Math.abs(f.y - P.y) < 24) { if (hz && hz[1] < 150 && hz[1] > 12) { if (Math.abs(f.x - P.x) < 26) fire = true; } else wantJump = true; break; }   /* (a pit right behind him: a jump at him would end in it, so a kick) */
       /* a low ceiling: never jump into it (the tunnel crawl handles it) */
       if (solid(col, frow - 1) || solid(col, frow - 2)) { if (!fire && hgt <= 1) wantJump = wantJump && !solid(col, frow - 1); }
     }

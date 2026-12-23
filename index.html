@@ -25304,7 +25304,7 @@ const XF = {
       arenaLog(A, 'chip', { cut: B.cut, need: B.need });
       if (B.cut < B.need) { pop(B.x, B.y - 64, ['CHIP!', 'CRACK!', 'CHOP!'][(B.cut - 1) % 3], 34, '#bfe9ff'); return; }
       X.done.push({ k: B.kind, x: B.x, t: 0 }); X.block = null; sparks(B.x, B.y - 20, 22, ['#ffffff', '#f6c445', '#bfe9ff']); SFX.power();
-      const say = A.K.lines.first['carved' + b.phase], y0 = b.y; if (say && b.hp > 1) arenaSay(A, say);
+      const say = A.K.lines.first['carved' + b.phase], y0 = b.y; if (say && b.hp > 1) { const old = Object.values(A.K.lines.first); A.lineQ = [say].concat(A.lineQ.filter((q) => old.indexOf(q) < 0)); }   /* (next to be said, and an older statue's line still waiting has had its moment) */
       arenaHit(b, A, { x: B.x, xf: true, word: this.WORD[b.phase - 1] });
       if (A.state === 'friend') { b.y = y0; if (say) A.lineQ.unshift(say); }   /* he floats down to look at it */
     },
