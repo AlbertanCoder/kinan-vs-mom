@@ -186,7 +186,7 @@ function pageInstall() {
     while (ring.length) {
       const next = [];
       for (const [s, first] of ring) for (const mv of moves) {
-        const q = step(s, mv); if (!q) continue; const h = key(q); if (seen.has(h)) continue; seen.add(h);
+        const q = step(s, mv); if (q == null) continue; /* (0 is a place: the top left corner) */ const h = key(q); if (seen.has(h)) continue; seen.add(h);
         const f = first == null ? mv : first; if (done(q)) return f; next.push([q, f]);
       }
       ring = next;
