@@ -472,7 +472,8 @@ function pageInstall() {
       if (Z0.state === 'live' && !Z0.busy) {
         const h = Z0.kind + JSON.stringify(Z0.see); if (m.pzH !== h) { m.pzH = h; m.pzK = pzSolve[Z0.kind](Z0.see); }
         const b = m.pzK == null ? null : Z0.ctl.find((q) => q.k === m.pzK);
-        if (b) { tx = b.x; const top = b.pad && feet <= Z0.fy - 30; still = Math.abs(tx - cx) <= (b.pad ? 7 : 5); if (still && (P.onGround || top)) { wantJump = true; holdN = 18; } }
+        if (b) { tx = b.x; const top = b.pad && feet <= Z0.fy - 30; still = Math.abs(tx - cx) <= (b.pad ? 7 : 5); if (!b.pad && P.onGround && feet <= Z0.fy - 40) { if (Math.abs(tx - cx) < 26) tx = b.x + 44; still = false; }   /* (in light gravity he can land ON the blocks: step down first) */
+          else if (still && (P.onGround || top)) { wantJump = true; holdN = 18; } }
       }
       m.dbg = { tx: Math.round(tx), dir: still ? 0 : Math.sign(tx - cx), mode, kind: Z0.kind, move: m.pzK };
     }
