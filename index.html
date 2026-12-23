@@ -31834,7 +31834,7 @@ Object.assign(ARENA_KINDS, {
     base: 'robo-rex', xf: 'pillow', draw: 'xf', name: 'ROBO-REX IS OVERTIRED', ride: false, nightcap: true, wires: false, platforms: null, bonk: 'FLUMP!', hugWord: 'NIGHT-NIGHT!',
     keep: (n, more) => 'What you did still counts: ' + (more === 1 ? 'ONE more!' : more + ' more!'),
     next: ['🥱 <b>WHAT A YAWN!</b> ', '😴 <b>HIS EYES FALL SHUT!</b> '],
-    hint: 'He is overtired! Get behind the <b>PILLOWS</b>, turn to him and hold your flashlight still. He runs at the light: FLUMP!',
+    hint: 'Get behind the <b>PILLOWS</b>, turn to him and hold your flashlight still. He runs at the light: FLUMP!',
     smarter: ['The pillows are on the other side now. And his big <b>YAWN</b> pulls you in: run away from it!', 'Now there are <b>TWO</b> heaps, and one is a sleeping skeleton. Real pillows have feathers!'],
     friend: '🦖 <b>ROBO-REX IS ASLEEP!</b> Shhh. Mom found him a blanket.',
     lines: { intro: ['t_x_rex_01', 't_x_rex_k1'], retry: ['t_x_rex_01'], phase: [null, 't_x_rex_p2', 't_x_rex_p3'], first: {}, defeat: ['t_x_rex_d1', 't_x_rex_d2'] },   /* (t_x_rex_s1 speaks of wires to fix: it belongs to the old fight) */
@@ -32031,7 +32031,7 @@ XF.pillow = {
   },
   boss(A, b, cx, sx, sy) {
     const X = A.xf, f = A.floorY, won = A.state === 'friend' || A.state === 'open', scr = b.state === 'windup' && b.cur === 'charge', yawn = b.state === 'blow' || b.state === 'hurt' && b.t < 78 && b.t > 24, out = won || b.state === 'hurt' && !yawn, face = won || b.state === 'hurt' ? X.sleep : b.face < 0 ? -1 : 1;
-    const x = Math.round(b.x + b.w / 2 - cx) + (scr && X.n % 4 < 2 ? 1 : 0), sink = won || b.state === 'hurt' ? 7 : 0, y = f + sink, h = yawn ? 13 : out ? 5 : 0, ga = won ? 1 : ctx.globalAlpha;
+    const x = Math.round(b.x + b.w / 2 - cx) + (scr && X.n % 4 < 2 ? 1 : 0), sink = won || b.state === 'hurt' ? 7 : 0, y = f + sink, h = yawn ? 13 : out ? 5 : 0, ga = won || b.state === 'hurt' ? 1 : ctx.globalAlpha;
     ctx.save(); ctx.globalAlpha = ga; ctx.beginPath(); ctx.rect(-50, -400, W + 100, f + 400); ctx.clip(); ctx.translate(x, y); ctx.scale(sx, sy); ctx.translate(-x, -y);
     xRex(A, { state: yawn ? 'blow' : out ? 'tired' : b.state === 'charge' ? 'charge' : b.state === 'sweep' ? 'sweep' : 'pace', vx: scr ? 1 : b.vx, hp: 0, max: 0 }, x, y, face);
     const Q = (c, a, q, w, hh) => { ctx.fillStyle = c; ctx.fillRect(face > 0 ? x + a : x - a - w, y + q + h, w, hh); };
