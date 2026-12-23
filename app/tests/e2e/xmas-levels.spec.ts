@@ -199,3 +199,28 @@ for (const map of ['the Christmas map', "the main game's map"]) test(`${map} sta
     await expect(page.locator('.screen.owmode .pager')).toBeHidden();
   }
 });
+
+/* 2026-12-23: Kinan came down from a good stomp onto a creature that hurt again already (Sir Chestnut and the World 12 to 15 castles share the fight) */
+type Summit = { state: string; hits: number; hitCd: number; summitY: number; x0: number; gateCol: number; crab: { x: number; w: number; h: number; st: string; t: number; up: number } | null };
+type SW = { __k11: { playLevel: (id: string) => void; storyStop: () => void; petWorld: () => { P: Record<string, number | boolean>; L: { s2: { bosses: Summit[] } } } } };
+for (const id of ['xmas-25', '12-castle', '13-castle', '14-castle', '15-castle']) test(`${id}: a good stomp is followed by a safe moment, standing still, steering away and pushing at him`, async ({ page }) => {
+  await open(page);
+  await page.evaluate((i) => { const k = (window as unknown as SW).__k11; k.storyStop(); k.playLevel(i); }, id);
+  await page.waitForFunction((i) => (window as unknown as Win).__k11.levelInfo().id === i, id);
+  const boss = () => page.evaluate(() => { const { P, L } = (window as unknown as SW).__k11.petWorld(), B = L.s2.bosses.find((q) => q.summitY != null)!; return { state: B.state, hits: B.hits, hp: P.hp, st: B.crab?.st }; });
+  await expect.poll(async () => {
+    await page.evaluate(() => { const { P, L } = (window as unknown as SW).__k11.petWorld(), B = L.s2.bosses.find((q) => q.summitY != null)!; if (B.state !== 'crab') { B.state = 'rise'; P.hp = 5; P.x = B.x0 + 30; P.y = B.summitY - (P.h as number) - 1; P.vy = 0; } });
+    return (await boss()).state;
+  }).toBe('crab');
+  const ways = ['still', 'push', 'away'];
+  for (let h = 0; h < 3; h++) {
+    await page.evaluate(() => { const { P, L } = (window as unknown as SW).__k11.petWorld(), B = L.s2.bosses.find((q) => q.summitY != null)!, c = B.crab!; c.st = 'tired'; c.t = 60; c.up = 0; B.hitCd = 0; c.x = (B.x0 + B.gateCol * 16) / 2; P.hp = 5; P.inv = 0; P.vx = 0; P.x = c.x + c.w / 2 - 4; P.y = B.summitY - c.h - (P.h as number) - 22; P.vy = 2; });
+    await expect.poll(async () => (await boss()).hits).toBe(h + 1);
+    const key = ways[h] === 'push' ? 'ArrowLeft' : 'ArrowRight';   /* he is knocked to the left */
+    if (ways[h] !== 'still') await page.keyboard.down(key);
+    await page.waitForTimeout(1100);
+    const after = await boss();
+    if (ways[h] !== 'still') await page.keyboard.up(key);
+    expect(after.hp, ways[h]).toBe(5);
+  }
+});
