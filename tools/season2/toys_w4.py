@@ -83,10 +83,10 @@ def hour1(a, visible=None):     # safe: the door opens at 3. (At 6 a cuckoo come
     x = a.c; a.g(x, x + 19); wall(a, x + 13, x + 15, 9, 3)
     a.cand([[x + 8, 8], [x + 10, 8], [x + 13, 2], [x + 15, 2], [x + 14, 11], [x + 18, 9]]); seen(a, x + 9, top(7), visible)
     toy(a, 'hour', x, 20, knobs=[[2, 4]], calm='CLOSED TODAY!', hour=0, doors=[[13, 3, 3, [1]]], birds=[[8, 3, 3, [2]], [11, 6, 2.4, [2]]], bank=[0, 16], way=[['at', 16, 20, 0]], need=[1])
-def hour2(a):                   # a pit: at 3 there is a hole in the bridge, at 6 only the middle (and the mouse!), at 9 they are all out
-    x = a.c; a.g(x, x + 10); pit(a, x + 11, x + 21); a.g(x + 22, x + 27)
-    a.cand([[x + 12, 8], [x + 13, 8], [x + 16, 7], [x + 17, 7], [x + 20, 8], [x + 21, 8]])
-    toy(a, 'hour', x, 28, knobs=[[2, 4]], calm='CLOSED TODAY!', hour=0, birds=[[11.8, .6, 2.5, [1, 3]], [15.2, 1.2, 2.5, [2, 3]], [18.6, .6, 2.5, [1, 3]]], mouse=[[8.6, .5, [2]]], bank=[0, 11], way=[['pad', 0], ['pad', 1], ['pad', 2], ['at', 22, 27, 0]], need=[3, 3, 3, 3])
+def hour2(a):                   # three porches that make one bridge to walk over, and only one hour brings them ALL out: the hour is the riddle, not the hop. (At 6 the mouse comes, too. The cocoa costs no heart: TRY AGAIN)
+    x = a.c; a.g(x, x + 10); pit(a, x + 11, x + 21); a.hazards[-1].append('soft'); a.g(x + 22, x + 27)
+    a.cand([[x + 12, 8], [x + 13, 8], [x + 16, 7], [x + 17, 7], [x + 20, 8], [x + 21, 8]]); w = 11 / 3
+    toy(a, 'hour', x, 28, knobs=[[2, 4]], calm='CLOSED TODAY!', hour=0, birds=[[11, 0, w, [1, 3]], [11 + w, 0, w, [3]], [11 + 2 * w, 0, w, [2, 3]]], mouse=[[8.6, .5, [2]]], bank=[0, 11], way=[['pad', 0], ['pad', 1], ['pad', 2], ['at', 22, 27, 0]], need=[3, 3, 3, 3])
 def hour3(a, golden=True):      # two clocks, one time: 3 gets him up, but the last cuckoo only comes at 6. (And what opens at midnight?)
     x = a.c; a.g(x, x + 27); wall(a, x + 19, x + 23, 9, 2); a.sol(x + 23, 10, x + 23, 11)
     a.cand([[x + 9, 8], [x + 11, 5], [x + 15, 3], [x + 19, 2], [x + 21, 2], [x + 23, 2], [x + 19, 11], [x + 26, 8]])
