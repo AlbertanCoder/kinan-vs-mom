@@ -78,6 +78,7 @@ for (const [level, kind] of ROOMS) test(`${kind} (Christmas ${level}): a wrong t
   expect((await h.room())!.moves).toBeGreaterThan(0);
   await h.press('?'); expect((await h.room())!.hint, 'first the words').toBe(1);
   await h.press('?'); z = (await h.room())!; expect([z.hint, z.on, z.told], 'then what the arrow costs, and no arrow yet').toEqual([1, false, true]);
+  await expect(page.locator('#toast'), 'in clear words').toContainText('no gold puzzle piece'); await page.waitForTimeout(1500);
   await h.press('?'); expect((await h.room())!.on, 'and only then the arrow').toBe(true);
   let n = 0, off = 0;
   for (; n < 80; n++) { z = (await h.room())!; if (!z || z.state !== 'live') break; if (!z.on) { off++; await h.press('?'); continue; }   /* (a new round: the arrow is off again) */

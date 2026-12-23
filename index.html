@@ -13872,13 +13872,18 @@ const pzPop = (R, x, y, txt, col, t) => popIn(R.x0 + x - txt.length * 2.6, R.fy 
 const pzToot = () => { AudioSys.tone(150, 0.16, { type: 'sawtooth', vol: 0.12, slide: 92, vib: 38 }); AudioSys.tone(118, 0.2, { type: 'sawtooth', vol: 0.1, slide: 150, at: 0.15, vib: 30 }); };
 const pzHonk = () => { AudioSys.tone(310, 0.12, { type: 'square', vol: 0.11, slide: 290 }); AudioSys.tone(233, 0.2, { type: 'square', vol: 0.11, at: 0.13, slide: 215 }); };
 function pzFace(kind, txt) { P.pzFace = { k: kind, t: 170 }; if (txt) popIn(P.x - txt.length * 2, P.y - 14, txt, 60, '#fff'); }
+/* what is said now belongs to what he does now: a room's older lines are dropped, never piled up */
+function pzTalkCut() { Story.q = Story.q.filter((q) => !S2SAY_AT[q.id]); if (Story.cur && S2SAY_AT[Story.cur.id]) Story.cut(); }
 const pzFree = (R) => PZ.all.indexOf(R.kind) < 0 || pzHas(R.kind);   /* no gold piece to lose (any more) */
 function pzHint(R, ev) {
   if (R.state !== 'live') return;
+  if (ev === 'ask' && R.h.told && R.h.hint < 2 && R.t - R.toldAt < 75) { SFX.click(); return; }   /* (two quick bonks in a row never buy the arrow: first he has to have seen what it costs) */
   const got = PZ.help(R.h, ev, pzFree(R)); R.hintAt = R.t; R.hintTry = R.tries;
   if (got === 'words') { pzSay(R, 'hint'); R.hop = 26; if (ev === 'wait') SFX.save(); }
   else if (got === 'offer') { R.nudge = 150; R.hop = 26; SFX.save(); pzPop(R, 46, -84, 'STUCK? BONK THE ?', '#ffe9a0', 110); }
-  else if (got === 'tell') { R.nudge = 60; SFX.click(); s2Say(PZ_LINES.tell[0], PZ_LINES.tell[1], PZ_LINES.tell[2]); }
+  else if (got === 'tell') {
+    R.nudge = 60; R.toldAt = R.t; SFX.click(); toastHold = 0; toast('🧩 <b>ONE MORE BONK = AN ARROW</b> that shows the way. But then no gold puzzle piece this time!', 4200, true); pzTalkCut(); s2Say(PZ_LINES.tell[0], PZ_LINES.tell[1], PZ_LINES.tell[2]);
+  }
   else if (got === 'arrow') SFX.power();   /* the arrow says it: a text box here would hide the board */
   else if (got === 'on') { SFX.save(); R.nudge = 40; }
 }
@@ -14591,7 +14596,7 @@ PZV.case = {
   ctl: () => [[4, 0], [7, 1], [10, 2], [13, 3], [16, 4], [19, 5], [22, 'try']],
   init(R) { R.hopP = seqOf(6, 0); R.no = seqOf(6, 0); R.runT = 0; }, busy: (R) => R.lock > 0, quiet: true,
   owner: (R, i) => R.s.clues.slice(0, R.s.at).indexOf(i) >= 0,   /* is it known whose clue number i is? */
-  tell(R, k) { Story.q = Story.q.filter((q) => !S2SAY_AT[q.id]); const q = CASE_SAY[k]; s2Say(q[0], q[1], q[2]); },   /* (a fast detective: what waits to be said is dropped, never piled up) */
+  tell(R, k) { if (k !== 'you') pzTalkCut(); const q = CASE_SAY[k]; s2Say(q[0], q[1], q[2]); },
   did(R, k, res, was) {
     const live = was.round < 2;
     if (res === 'no') { pzPop(R, 368, -84, 'NOT YET!', '#ffe9a0', 40); return; }
