@@ -371,6 +371,7 @@ class Level:
             for f in a.foes: toys.add(base + f[0])
             for s2 in a.secrets: toys.add(base + s2['col'])
             for pz in a.extra.get('puzzles', []): toys.update(range(base + pz['col'], base + pz['col'] + 28))   # a puzzle room is one big toy
+            for ty in a.extra.get('toys2', []): toys.update(range(base + ty[1], base + ty[3].get('end', ty[1]) + 1))   # (and so is a toy: no filler gift hangs over a truck he has to hop on)
             for g0, g1 in a.ground:
                 for c in range(g0, g1 + 1): ground.add((base + c, a))
             base += a.c

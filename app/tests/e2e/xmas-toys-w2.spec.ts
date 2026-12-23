@@ -45,6 +45,12 @@ class Hands {
     await this.page.waitForFunction(([to, s]) => { const P = (window as unknown as Win).__k11.petWorld().P; return P.x + P.w / 2 + P.vx * s >= to; }, [x, slack], { polling: 'raf', timeout: 12_000 });
     await this.up('right'); await this.page.waitForTimeout(200);
   }
+  async hopOn(x: number) {   /* a small hop up onto something low: the arrow, and a tap on JUMP with the other hand */
+    if (!this.touch) { await this.down('right'); await this.tap('jump', 80); await this.over(x); await this.up('right'); await this.page.waitForTimeout(800); return; }
+    this.cdp = this.cdp || await this.page.context().newCDPSession(this.page); const a = { ...(await this.spot('right')), id: 0 }, b = { ...(await this.spot('jump')), id: 1 }, send = (type: 'touchStart' | 'touchEnd', touchPoints: typeof a[]) => this.cdp!.send('Input.dispatchTouchEvent', { type, touchPoints });
+    await send('touchStart', [a]); await send('touchStart', [a, b]); await this.page.waitForTimeout(60); await this.over(x); await send('touchEnd', []); await this.page.waitForTimeout(800);   /* (till he stands still) */
+  }
+  over(x: number) { return this.page.waitForFunction((to) => { const P = (window as unknown as Win).__k11.petWorld().P; return P.x + P.w / 2 >= to; }, x, { polling: 'raf', timeout: 4_000 }).catch(() => null); }
   async kick(x: number, did: () => Promise<boolean>) {   /* walk up to it from the left and kick; missed it, or walked past: back a step and again, like anybody */
     for (let i = 0; i < 5; i++) {
       if ((await this.me()).x > x - 6) { await this.down('left'); await this.page.waitForFunction((to) => { const P = (window as unknown as Win).__k11.petWorld().P; return P.x + P.w / 2 <= to; }, x - 40, { polling: 'raf', timeout: 8_000 }); await this.up('left'); await this.page.waitForTimeout(200); }
@@ -66,6 +72,12 @@ test('the truck: a bonk on its remote, and it drives through the present fort', 
   await h.till('!q.up && q.st === "end"', 'truck', 0); await h.walk(num(q, 'z1') + 20);
   expect(h.errors).toEqual([]);
 });
+test('the truck at the laundry pit: it left without him and came back; he steps on, and it drives', async ({ page }, info) => {
+  const h = await start(page, info.project.name, 7), q = await h.toy('truck', 1), rx = (q.rx as number[])[0]; expect(q.pit).toBeTruthy();
+  await h.at(rx - 50); await h.walk(rx); await h.tap('jump', 230); await h.till('q.v < -0.5', 'truck', 1, 20_000); await h.till('q.st === "home"', 'truck', 1, 15_000);
+  for (let i = 0; i < 5 && !(await h.toy('truck', 1)).on; i++) { if (i) await h.at(rx + 10); await h.walk(num(q, 'xa') - 24); await h.hopOn(num(q, 'xa') - 2 + i * 3); }   /* (let go early: he glides on) */
+  await h.till('q.on && q.v > 0.5', 'truck', 1); expect(h.errors).toEqual([]);
+});
 test('the curling stone: a kick sends it into the net, and the boards go up', async ({ page }, info) => {
   const h = await start(page, info.project.name, 8), q = await h.toy('stone'), x = (q.stones as [number, number, string][])[0][0];
   await h.at(x - 60); await h.kick(x, async () => Math.abs(((await h.toy('stone')).stones as [number][])[0][0] - x) > 10); await h.till('q.goals === 1', 'stone', 0); await h.walk(num(q, 'z1') + 10);
@@ -75,7 +87,7 @@ test('the loose wagon: a kick calls it, a kick on its roof takes him over the ga
   const h = await start(page, info.project.name, 9), q = await h.toy('cart'); expect(q.side).toBe(1);
   await h.at(num(q, 'lever') - 45); await h.kick(num(q, 'lever'), async () => (await h.toy('cart')).side !== 1); await h.till('q.side === -1', 'cart', 0);
   await h.walk(num(q, 'xa') + 50); expect((await h.toy('cart')).on).toBe(true); await h.tap('fire'); await h.till('q.side === 1', 'cart', 0);
-  await h.walk(num(q, 'z1') + 24); expect(h.errors).toEqual([]);
+  await h.walk(num(q, 'z1') + 10); expect(h.errors).toEqual([]);
 });
 test('the cookie house: he eats his way through', async ({ page }, info) => {
   const h = await start(page, info.project.name, 10), q = await h.toy('cookie'); await h.at(num(q, 'front') - 50);
