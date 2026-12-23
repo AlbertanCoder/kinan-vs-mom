@@ -15,6 +15,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lvgen import *
 import shapes   # each piece in four shapes, taken in turn
+import toys_w3 as t3   # World 3's toys: one to a level, three uses (13 to 18)
 import climbs   # the three rising climbs that are not ladders (11, 17, 23)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'levels', 'xmas') + '/'
 HD = 'THE CHRISTMAS LEVELS: made by tools/season2/xmas.py. Candles are candy canes.'
@@ -622,16 +623,16 @@ L = lv(MIDWAY, 14, 'THE NAUGHTY ELVES', 417, 'deck', 0.32, 'cocoa')
 a = L.act('ELF MISCHIEF')
 a.say(2, 'KINAN', 'They tied all the mittens together! They put a carrot on EVERYTHING! These elves are so naughty.')
 a.say(3, 'KINAN', '...I kind of love them.')
-a.run(18, foes=2); a.gap(3); a.run(12, fly=True); a.highblock(); icewall(a); a.run(14, foes=3); a.gap(3); a.run(10)
+a.run(16, foes=2); t3.mallow_try(a); a.gap(3); a.run(12, fly=True); icewall(a); a.run(14, foes=3); a.gap(3); a.run(10)
 a.say(a.c, 'GRANDPA', '(on the phone) An elf tied my shoelaces together. Nine out of ten. Good knots.')
-a.run(12, hidden=True); a.stairs(); a.run(12); cast(a, a.c - 5, 'cat1', bark='MEOW!', gift='heart'); room(a, 'elves')
+a.run(12, hidden=True); a.highblock(); a.run(12); cast(a, a.c - 5, 'cat1', bark='MEOW!', gift='heart'); room(a, 'elves')
 a = L.act('THE MARSHMALLOW TRAIL')
 a.say(3, 'SHAD', 'Marshmallows, bud! A whole trail of them! Do NOT eat the evidence. ...Okay, one.')
-a.run(16, foes=2); cast(a, 11, 'shad', bark='MMF. WHAT?'); a.gap(3); a.run(10); a.shelves(visible='heart'); a.gap(3); a.run(10, foes=2); a.boards(); a.run(10); a.tunnel(8, golden=True); a.run(12); cast(a, a.c - 5, 'dog2', bark='WOOF!', gift=3)
+a.run(16, foes=2); cast(a, 11, 'shad', bark='MMF. WHAT?'); t3.mallow_river(a); a.run(10, foes=2); a.shelves(visible='heart'); a.boards(); a.run(10, foes=2); t3.mallow_tower(a); a.gap(3); a.run(12); cast(a, a.c - 5, 'dog2', bark='WOOF!', gift=3)
 a.say(a.c, 'DAD', 'What do you call an elf who sings, bud? A WRAPPER!')
 a.run(10)
 a.say(a.c, 'KINAN', 'The elves built a MAZE out of presents! Red, blue, red... I can figure this out.')
-boxbridge(a); airlock(a); a.run(8)
+boxbridge(a); a.run(14, foes=2)
 a = L.act('ONE VERY TALL MAN')
 a.run(14); a.gap(3); a.run(12); boss_room(a, 'xmas-elves')
 x = a.c; a.run(32, foes=0); clue(a, x + 11, 'A pay slip: ONE HUNDRED MARSHMALLOWS. Signed, THE HUMBUG.'); cast(a, x + 17, 'chenoa', bark='WHO IS THE HUMBUG?'); cast(a, x + 21, 'elf', bark='SORRY!')

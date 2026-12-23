@@ -177,6 +177,30 @@ function pageInstall() {
     return best ? [best, bd] : null;
   };
 
+  /* ==== the toys of Christmas World 3 (index.html "TOYS OF CHRISTMAS WORLD 3"): what a player does with each of them.
+     Returns null (nothing to do here) or { tx, jump: frames to hold, fire, still, noHaz: he takes care of the pit himself } ==== */
+  const toyW3 = {
+    mallow(o, g, m, me) {
+      const { P, L, T } = g, { cx, feet } = me, W = 36;
+      if (o.on) return null;
+      if (o.slot != null) {   /* the river of hot chocolate: push it in, wait till it floats in the middle, hop on, hop off */
+        const Z = L.s2.hazards.find((z) => o.slot + 18 > z.x0 && o.slot + 18 < z.x1); if (!Z || cx > Z.x1 || cx < o.hx - 5 * T) return null;
+        const mid = o.x + W / 2;
+        if (!o.sea) { if (P.x + P.w > o.x + 6 && P.y + P.h > o.y - 20 && cx > o.x) return cx < o.x + W + 8 && P.onGround ? { tx: o.x - 20, jump: 16, noHaz: true } : { tx: o.x - 20, jump: P.onGround && P.x < o.x + W + 14 ? 18 : 0, noHaz: true }; return { tx: o.x + W, noHaz: true }; }
+        if (P.rideM === o.m) return { tx: Z.x1 + 20, jump: cx > mid + (a0.clumsy ? Math.random() * 14 - 2 : 8) ? 22 : 0, noHaz: true };
+        if (cx > mid + 14 && !P.onGround && P.vy < 0) return { tx: Z.x1 + 20, noHaz: true };
+        const edge = Z.x0 - (P.x + P.w);
+        if (!P.onGround) return { tx: mid - P.vx * 7, noHaz: true };
+        if (Math.abs(o.x - o.slot) > 6) return edge < 20 ? { still: true, noHaz: true } : { tx: Z.x0 - 24, noHaz: true };
+        return { tx: mid, jump: edge < 6 + (a0.clumsy ? Math.random() * 8 : 0) ? 20 : 0, noHaz: true };
+      }
+      if (P.onGround && feet > o.y - (o.two ? 38 : 18) && feet <= o.y + 2 && o.x - (P.x + P.w) < 5 && o.x > P.x && (!o.free || o.x >= o.xb - 2)) return { jump: 18 };   /* it goes no farther: over it */
+      return null;
+    },
+  };
+  const toysW3 = (g, m, me) => { for (const o of g.L.s2.w3 || []) if (toyW3[o.k] && Math.abs(o.x - me.cx) < 26 * g.T) { const r = toyW3[o.k](o, g, m, me); if (r) return r; } return null; };
+  /* ==== end of the toys of Christmas World 3 ==== */
+
   /* the puzzle rooms (2026-12-23): the robot sees what a player sees (__k11.puz().see: the cards, the numbers, the board; never the
      answer) and works the next move out by itself, with its own copy of each room's rules */
   const pzMemo = {};
@@ -463,7 +487,9 @@ function pageInstall() {
       if (at < 1e9) {
         const walls = L.tw.onB.concat(L.tw.offB).filter(([c, r]) => !over(c) && c < col && solid(c, r)).map((b) => b[0]), back = Math.max(-1, ...walls);
         const sw = Object.keys(L.tw.swAt).map((q) => q % L.w).filter((c) => c < at && c > back && at - c < 14).sort((a, b) => b - a)[0];
-        if (sw != null) { tx = sw * T + T / 2; if (Math.abs(tx - cx) <= 4) { still = true; wantJump = true; holdN = 18; } }
+        let swR = -99; if (sw != null) for (swR = -4; swR < 13 && !solid(sw, swR); swR++);
+        if (sw != null && feet <= swR * T + 2 && Math.abs(sw * T - cx) < 3 * T) tx = (sw - 4) * T;   /* (he landed on top of the switch: down again on the near side) */
+        else if (sw != null) { tx = sw * T + T / 2; if (Math.abs(tx - cx) <= 4) { still = true; wantJump = true; holdN = 18; } }
       }
     }
     const Z0 = S.pz && k.puz ? k.puz() : null; m.pz = Z0;
@@ -478,6 +504,8 @@ function pageInstall() {
       m.dbg = { tx: Math.round(tx), dir: still ? 0 : Math.sign(tx - cx), mode, kind: Z0.kind, move: m.pzK };
     }
     for (const s of (L.tw && L.tw.signs) || []) if (s.kind === 'jump' && P.onGround && s.x - (P.x + P.w) > -2 && s.x - (P.x + P.w) < 20) { wantJump = true; holdN = 12; }   /* a low cable: hop over it */
+    const w3 = mode === 'run' && L.s2.w3 ? toysW3(g, m, { cx, feet, frow, col }) : null;
+    if (w3) { if (w3.tx != null) tx = w3.tx; if (w3.still) still = true; if (w3.jump) { wantJump = true; holdN = w3.jump; } if (w3.fire) fire = true; if (w3.down) down = true; if (w3.hold) m.hold = Math.max(m.hold, 2); }
     let dir = still ? 0 : tx > cx + 3 ? 1 : tx < cx - 3 ? -1 : 0;
     m.dbg = { tx: Math.round(tx), dir, mode, feet: Math.round(feet), climbTo: m.climbTo ? [m.climbTo.x / T, m.climbTo.top / T, m.climbTo.bot / T] : null };
     /* ---- held by something ---- */
@@ -523,7 +551,7 @@ function pageInstall() {
         else { wantJump = true; holdN = 18; m.wallJump = m.f; }
       }
       /* a hazard trench ahead: jump at its edge */
-      const hz = hazardAhead(S, P, dir, T);
+      const hz = w3 && w3.noHaz ? null : hazardAhead(S, P, dir, T);
       if (hz) {
         const [Z, d] = hz, speed = Math.abs(P.vx);
         if (a0.clumsy && m.slopZ !== Z) { m.slopZ = Z; m.slop = Math.random() * 26 - 4; }

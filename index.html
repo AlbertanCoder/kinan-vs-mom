@@ -15962,7 +15962,7 @@ function xIcicle(x, y, h) { ctx.fillStyle = '#33426f'; ctx.beginPath(); ctx.move
    ============================================================ */
 function s2BuildMore(a, base, s2) {
   for (const [c, r] of a.s2checkpoints || []) s2.cps.push({ x: (base + c) * T, y: r * T, tx: base + c, ty: r, hit: false });
-  xIceBuild(a, base, s2); pzBuild(a, base, s2); julBuild(a, base, s2);
+  xIceBuild(a, base, s2); pzBuild(a, base, s2); julBuild(a, base, s2); w3Build(a, base, s2);
   if (a.dark) { s2.dark.push([base * T, (base + a.cols) * T]); if (a.dark === 'torch') s2.torch = true; }
   const b = a.s2boss;
   if (!b) return;
@@ -16024,7 +16024,7 @@ function s2After() {
   }
   if (L.areas) { const k = L.areas.findIndex((a) => P.x >= a.from * T && P.x < a.to * T); if (k >= 0 && S.stats.actT[k] == null) S.stats.actT[k] = stageTime; }
   if (S.hazards.length) s2HazardTick();
-  xIceTick(); pzTick(); julTick();
+  xIceTick(); pzTick(); julTick(); w3Tick();
   for (const B of S.bosses) { if (P.slow > 0 && frame % 3 && !(B.crab && B.state === 'crab' && !xSlowFar(B.crab))) continue; if (B.kind === 'mole') s2MoleTick(B); else if (B.C) xcTick(B); else if (B.kind === 'chase') s2ChaseTick(B); else s2TideTick(B); }
 }
 function s2BoxHit(box) {   /* 1 = a stomp from above, -1 = bumped into it, 0 = no touch */
@@ -21706,7 +21706,7 @@ function draw() {
   drawConveyor();
   drawDinoFriend();
   drawVaderScout();
-  xIceDraw(); julDraw(); pzDraw(); whRoomFloor();
+  xIceDraw(); julDraw(); w3Draw(); pzDraw(); whRoomFloor();
   drawXcast();   /* the Christmas levels: the family, the pets and the guests */
   drawGoal();
   if (L.arena) drawArena();   /* B1: gates, floor marks, the boss and its tells */
@@ -21716,7 +21716,7 @@ function draw() {
   drawPets();
   drawPlayer(); pzFront();
   if (L.s2 && (L.s2.water.length || L.s2.hazards.length)) drawS2Front();   /* Season 2: the water, over Kinan */
-  julFront();
+  julFront(); w3Front();
   if (L.s2) drawS2Bosses();   /* Season 2: the mole, the glitch tide, King Crab, the act flags, the dark mine */
   if (boardBits.length) drawBoardBits();   /* taekwondo: a broken board's halves */
   if (slabBits.length || slamRings.length) drawSlamFx();   /* the butt slam: planks flying, the shockwave */
@@ -22819,6 +22819,7 @@ function twistsOf(def, a, base, tw, w, set) {
     (tw.curts || (tw.curts = [])).push({ x0: (base + c[0]) * T, x1: (base + c[1] + 1) * T, y0: c[2] * T, y1: (c[3] + 1) * T, per: c[4] || 360, pourF: c[5] || 100, ph: c[6] || 0, push: c[7] == null ? -1 : c[7], pour: false, warn: false, wet: false });
     tw.on = true;
   }
+  if (a.w3) tw.on = true;
   rideBuild(a, base, tw);   /* the Christmas places' own moving footholds */
   if (a.spray) { tw.spray = true; tw.on = true; }   /* the wind's warning and gust are the falls' SPRAY: mist and droplets, not rain streaks (10-2) */
   for (const m of tw.movers) if (m.x == null) { m.x = m.x0; m.y = m.y0; m.dx = 0; m.dy = 0; }
@@ -22862,6 +22863,7 @@ function rideBuild(a, base, tw) {
 const RIDE_LOOK = { cloud: ['#eef4ff', '#ffffff', '#9fb0dc', '#c9d6f4'], puff: ['#c9d2ee', '#eef4ff', '#8494c4', '#a9b6de'], ice: ['#a8dcf6', '#f2fcff', '#4f8fc0', '#7cc0e6'], brass: ['#d9a53a', '#ffe7a0', '#7a5214', '#f6c445'], bob: ['#d9a53a', '#ffe7a0', '#7a5214', '#f6c445'],
   wood: ['#a8743f', '#e0b070', '#4a2f18', '#6b4423'], girder: ['#e8923a', '#ffc987', '#8a4a14', '#5a5f6a'], wafer: ['#d9a066', '#ffe9c9', '#8a5428', '#ffffff'], bone: ['#e6dcc0', '#fffaf0', '#8f8468', '#c9b88a'], lantern: ['#c23a48', '#ffb0a0', '#5a1420', '#f6c445'], tray: ['#c9ced6', '#ffffff', '#6a7280', '#e8364b'], cuckoo: ['#7a4a2a', '#c98a4e', '#2f1a0e', '#f6c445'] };
 function rideDraw(m, x, y) {
+  if (m.look === 'w3') return;   /* (World 3's toys draw themselves) */
   const C = RIDE_LOOK[m.look] || RIDE_LOOK.wood, w = m.w, R = (c, a, b, p, q) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, p, q); };
   let sh = 0;
   if (m.ride === 'crumb') {
@@ -27276,6 +27278,103 @@ function drawXcast() {
 /* the Christmas toque Kinan gets at the end (progress.hat 'toque', and World 2's 'antlers'): it pulls nearby candles in, in every level */
 function toquePull() { if ((progress.hat === 'toque' || progress.hat === 'antlers' || progress.hat === 'topper' || progress.hat === 'wizard') && !P.dead) for (const v of candles) if (!v.got && !(v.vader > 0) && Math.abs(v.x - P.x) < 56 && Math.abs(v.y - P.y) < 56) v.vader = 40; }
 
+/* ===== TOYS OF CHRISTMAS WORLD 3 ===== */
+/* 2026-12-23, after an outside check ("the ideas are far better than the running between them"): one toy to a level, used
+   three times. A level's `w3: [[kind, col, row, ...], ...]` (tools/season2/toys_w3.py); everything lives in L.s2.w3.
+     ['mallow', col, row, from, to, slot]   a giant marshmallow: jump on it and it flings him; push it or kick it along (from..to);
+                                             it floats in hot chocolate (it drifts to column `slot`); dropped on another one it sticks: a tower
+   A toy that is lost comes home by itself; what moves is a mover of kind 'pad' (he lands on it, it carries him). */
+const W3 = {};
+function w3Build(a, base, s2) { for (const q of a.w3 || []) { const o = { k: q[0], x: (base + q[1]) * T, y: q[2] * T, t: 0, n: (s2.w3 || []).length }; W3[q[0]].make(o, q, base); (s2.w3 || (s2.w3 = [])).push(o); } }
+const w3All = () => (L && L.s2 && L.s2.w3) || null;
+function w3Pad(o, w, f, more) { const m = Object.assign({ kind: 'pad', ride: 'w3', look: 'w3', id: 'w3' + o.n, x0: o.x, y0: o.y, x: o.x, y: o.y, w: w, h: 6, dx: 0, dy: 0, f: f }, more); f(m, 0); m.dx = m.dy = 0; L.tw.movers.push(m); return m; }
+function w3Pads() {   /* the first frame (while the level is built, L is still the one before it) */
+  const l = w3All(); if (!l || l.set || !L.tw) return; l.set = true;
+  for (const o of l) if (W3[o.k].pads) W3[o.k].pads(o);
+}
+function w3Tick() { const l = w3All(); if (!l) return; w3Pads(); for (const o of l) { o.t++; if (Math.abs(o.x - P.x) < 60 * T) W3[o.k].tick(o); } }
+function w3Draw() { const l = w3All(); if (!l) return; const cx = Math.round(camX); for (const o of l) { const x = Math.round(o.x) - cx; if (x > -(o.wide || 0) - 60 && x < W + 60) W3[o.k].draw(o, x); } }
+function w3Front() { const l = w3All(); if (!l) return; const cx = Math.round(camX); for (const o of l) if (W3[o.k].front) { const x = Math.round(o.x) - cx; if (x > -(o.wide || 0) - 60 && x < W + 60) W3[o.k].front(o, x); } }
+const w3Ups = () => (w3All() || []).flatMap((o) => (W3[o.k].ups ? W3[o.k].ups(o) : []));   /* for the reach check: [col, row he stands on, rows it throws him up] */
+function w3Fling(v) { P.vy = -v; P.onGround = false; P.springy = true; P.cuttable = false; P.rideM = null; P.stretch = 8; P.slam = null; SFX.spring(); }
+function w3Rect(c, x, y, w, h, r) { ctx.fillStyle = c; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fill(); }
+function w3Arrow(x, y, d) {   /* a hopping arrow: push this way (1, -1), jump on it (0), kick it (2) */
+  const k = Math.round(Math.abs(Math.sin(frame / 13)) * 4), R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
+  if (!d) for (const [c, g] of [['#1b1220', 1], ['#ffe07a', 0]]) { R(c, -2 - g, -12 - k - g, 4 + 2 * g, 6 + g); for (let q = 0; q < 5; q++) R(c, -5 + q - g, -6 - k + q, 10 - 2 * q + 2 * g, 1 + g); }
+  else for (const [c, g] of [['#1b1220', 1], ['#ffe07a', 0]]) { R(c, (d > 0 ? -7 : 1) + d * k - g, -8 - g, 6 + 2 * g, 4 + 2 * g); for (let q = 0; q < 5; q++) R(c, d * (q + k) - (d < 0 ? 1 : 0) - (g && d < 0 ? 1 : 0), -11 + q - g, 1 + g, 10 - 2 * q + 2 * g); }
+}
+/* ---- 14 THE NAUGHTY ELVES: the giant marshmallows ---- */
+const MAL = { w: 36, h: 23 };
+const malTall = (o) => (o.two ? 2 * MAL.h - 5 : MAL.h) * (1 - 0.42 * o.sq);
+const malSquish = (v) => { AudioSys.tone(240 + rand(-20, 20), 0.14, { type: 'sine', vol: 0.12 * (v || 1), slide: 120 }); AudioSys.noise(0.08, { freq: 500, vol: 0.05 * (v || 1) }); };
+W3.mallow = {
+  make(o, q, base) { o.xa = (base + q[3]) * T; o.xb = (base + q[4] + 1) * T - MAL.w; o.slot = q[5] == null ? null : (base + q[5]) * T + T / 2 - MAL.w / 2; o.hx = o.x; o.hy = o.y; o.vx = o.vy = o.sq = o.sv = o.press = 0; o.free = o.xb > o.xa; o.wide = 40; },
+  pads(o) { o.m = w3Pad(o, MAL.w - 6, (m) => { W3.mallow.move(o); m.w = o.sea ? MAL.w + 6 : MAL.w - 6; m.x = o.x + (o.sea ? -3 : 3); m.y = o.y - malTall(o); m.off = !!o.on; }); const Z = o.Z = o.slot != null && L.s2.hazards.find((z) => o.slot + MAL.w / 2 > z.x0 && o.slot + MAL.w / 2 < z.x1); o.m.path = (q, n) => { const s = Z && n % 12 > 5; q.x = (s ? o.slot : o.hx) + 3; q.y = s ? Z.y0 - MAL.h + 7 : o.hy - MAL.h; }; },   /* (for the reach check: at home, or afloat) */
+  ups(o) { const c = Math.floor(o.hx / T) + 1, r = Math.floor(o.hy / T) - 2, l = []; for (let q = Math.floor(o.xa / T); q <= Math.floor(o.xb / T) + 2; q += 2) l.push([q, r, 7]); l.push([c, r, 7]); if (!o.free) l.push([c, r - 1, 11]); return l; },
+  move(o) {
+    if (o.on) return;
+    if (P.rideM !== o.m) { o.sv += -o.sq * 0.16; o.sv *= 0.86; o.sq = clamp(o.sq + o.sv, -0.35, 1); }   /* it wobbles back into shape */
+    if (o.sea) { const Z = o.sea; Z.t++; o.x += clamp((o.slot - o.x) * 0.05, -1.4, 1.4); o.dip = clamp((o.dip || 0) + (P.rideM === o.m ? 0.3 : -0.3), 0, 4); o.y = Z.y + 7 + Math.sin(Z.t / 24) * 1.4 + o.dip; return; }
+    if (Math.abs(o.vx) < 0.04) o.vx = 0; else if (!o.vy) o.vx *= 0.93;
+    if (o.vx) {
+      const nx = clamp(o.x + o.vx, o.xa, o.xb), c = Math.floor((o.vx > 0 ? nx + MAL.w - 1 : nx) / T);
+      if (nx !== o.x + o.vx || solid(c, Math.floor((o.y - 3) / T)) || solid(c, Math.floor((o.y - MAL.h + 3) / T))) { if (Math.abs(o.vx) > 2) { o.sq = 0.5; o.sv = 0; malSquish(0.7); } o.vx = nx !== o.x + o.vx && Math.abs(o.vx) > 1.6 ? -o.vx * 0.5 : 0; if (!o.vx) return; } else o.x = nx;
+    }
+    const mid = Math.floor((o.x + MAL.w / 2) / T), r = Math.floor((o.y + 1) / T);
+    if (solid(mid, r) || tileAt(mid, r) === 7) { if (o.vy > 1) { o.sq = 0.7; malSquish(); dust(o.x + MAL.w / 2, r * T, 5, 'rgba(255,255,255,.8)'); } o.vy = 0; o.y = r * T; return; }
+    o.vy = Math.min(5, o.vy + 0.32); o.y += o.vy; o.vx = 0;
+    if (solid(Math.floor(o.x / T), Math.floor((o.y - 2) / T))) o.x += 1.6; else if (solid(Math.floor((o.x + MAL.w - 1) / T), Math.floor((o.y - 2) / T))) o.x -= 1.6;
+    for (const b of w3All()) if (b !== o && b.k === 'mallow' && !b.on && !b.sea && Math.abs(b.x - o.x) < 26 && o.y >= b.y - MAL.h && o.y < b.y) {   /* on top of another one: they stick */
+      o.on = b; b.two = true; b.vx = 0; b.sq = 0.8; b.free = false; b.touched = true; malSquish(1.4); SFX.gift(); popIn(b.x - 14, b.y - 62, 'STUCK TOGETHER!', 90, '#ffd0dc'); sparks(b.x + 18, b.y - 30, 16, ['#ffffff', '#ffd0dc', '#f6c445']); return;
+    }
+    for (const Z of L.s2.hazards) if (o.slot != null && o.x + MAL.w / 2 > Z.x0 && o.x + MAL.w / 2 < Z.x1 && o.y > Z.y0 + 4) {
+      o.sea = { y: Z.y0, t: 0 }; o.vy = 0; o.touched = true; SFX.thud(); AudioSys.noise(0.4, { filter: 'lowpass', freq: 900, vol: 0.14 }); popIn(o.x - 6, Z.y0 - 34, 'PLOP! IT FLOATS!', 90, '#ffffff'); sparks(o.x + 18, Z.y0, 18, ['#c98a5a', '#ffffff', '#8a5434']); return;
+    }
+    if (o.y > ROWS * T + 60) W3.mallow.home(o);
+  },
+  home(o) { o.x = o.hx; o.y = o.hy; o.vx = o.vy = o.sq = o.sv = 0; },
+  tick(o) {
+    if (o.on || P.dead) return;
+    if (!o.sea && !o.two && (o.x !== o.hx || o.y !== o.hy) && Math.abs(P.x - o.x) > 34 * T) W3.mallow.home(o);
+    const box = { x: o.x, y: o.y - malTall(o), w: MAL.w, h: malTall(o) }, on = P.rideM === o.m, go = (v) => { w3Fling(v); o.press = 0; o.sq = -0.2; o.sv = -0.12; popIn(P.x - 12, box.y - 18, o.two ? 'WHEEEEEE!' : 'BOINGGG!', 44, '#ffd0dc'); };
+    if (o.sea) {
+      if (on && !o.was) { malSquish(0.6); P.vx *= 0.25; o.sq = 0.5; o.sv = 0; }   /* soft and sticky: he stops on it */
+      o.was = on; if (o.sea.t < 60) W3.mallow.look(o); return;
+    }
+    if (o.slot != null && o.vy > 0) W3.mallow.look(o);
+    const v = o.two ? 12 : 9.3;
+    if (on) { if (!o.press) { malSquish(); o.sv = 0; o.touched = true; } o.press++; o.sq = Math.min(1, o.sq + 0.17); P.y = o.y - malTall(o) - P.h; if (o.press > 7) go(v); return; }
+    if (o.press) { if (P.vy < -4) go(v); else o.press = 0; }
+    if (P.kickT > 0 && !o.hit && overlap(kickBox(), box)) { o.hit = true; o.sq = 0.55; o.sv = 0; malSquish(1.2); if (o.free) { o.vx = P.face * 4.6; o.touched = true; } sparks(P.face > 0 ? o.x : o.x + MAL.w, P.y + 8, 5, ['#ffffff', '#ffd0dc']); } else if (!(P.kickT > 0)) o.hit = false;
+    if (P.y + P.h > box.y + 7 && P.y < o.y - 1 && P.x + P.w > o.x && P.x < o.x + MAL.w) {   /* against its side: he pushes it along */
+      const d = P.x + P.w / 2 < o.x + MAL.w / 2 ? 1 : -1, push = d > 0 ? input.right || padIn.right : input.left || padIn.left;
+      P.x = d > 0 ? o.x - P.w : o.x + MAL.w; if (P.vx * d > 0.9) P.vx = 0.9 * d;
+      if (push && o.free && P.onGround) { o.vx = d * Math.max(1.15, Math.abs(o.vx)); o.sq = Math.max(o.sq, 0.12); if (o.t % 16 === 0) { malSquish(0.45); dust(o.x + (d > 0 ? 0 : MAL.w), o.y, 1); } }
+    }
+    for (const f of foes) if (f.alive && !f.def.tough && f.y + f.h > box.y + 4 && f.y < o.y && f.x + f.w > o.x && f.x < o.x + MAL.w) {   /* a monster in the way: it is flung, or it turns round */
+      const d = f.x + f.w / 2 < o.x + MAL.w / 2 ? -1 : 1; if (o.vx * d > 0.6) { o.sq = 0.5; malSquish(); killFoe(f, 'WHEEE!'); continue; } f.vx = d * Math.abs(f.vx || 0.5); f.x = d < 0 ? o.x - f.w : o.x + MAL.w; if (f.dir) f.dir = d; o.sq = Math.max(o.sq, 0.2);
+    }
+  },
+  look(o) { const Z = o.Z; if (Z && P.onGround && P.rideM !== o.m && P.x + P.w < Z.x0 + 12 && P.x + P.w > Z.x0 - 14 && P.vx > 0) P.vx = 0; },   /* it went in: he stops at the edge and looks, not in after it */
+  draw(o, x) {
+    if (o.on) return;
+    const one = (y, sq, wob, face, tint) => {
+      const w = Math.round(MAL.w * (1 + sq * 0.2)), h = Math.round(MAL.h * (1 - 0.42 * sq)), a = Math.round(x + MAL.w / 2 - w / 2 + wob), b = Math.round(y - h), c = a + (w >> 1);
+      w3Rect('#5a3a4a', a - 1, b - 1, w + 2, h + 2, 8); w3Rect(tint ? '#ffe3ea' : '#fff8f4', a, b, w, h, 7); w3Rect('#ecd3d8', a + 2, b + h - 6, w - 4, 5, 3); w3Rect('#ffffff', a + 3, b + 2, w - 9, 4, 2);
+      ctx.fillStyle = '#e9b98a'; ctx.globalAlpha = 0.5; ctx.fillRect(a + 5, b + 1, 9, 1); ctx.fillRect(a + w - 15, b + 1, 7, 2); ctx.globalAlpha = 1;
+      if (face) { const e = o.press || sq > 0.4; ctx.fillStyle = '#3a2430'; ctx.fillRect(c - 7, b + (h >> 1) - 2, 3, e ? 1 : 4); ctx.fillRect(c + 4, b + (h >> 1) - 2, 3, e ? 1 : 4); if (e) ctx.fillRect(c - 2, b + (h >> 1) + 1, 4, 3); else { ctx.fillRect(c - 3, b + (h >> 1) + 2, 6, 1); ctx.fillRect(c - 4, b + (h >> 1) + 1, 1, 1); ctx.fillRect(c + 3, b + (h >> 1) + 1, 1, 1); } ctx.fillStyle = '#ffb0c0'; ctx.fillRect(c - 11, b + (h >> 1) + 1, 3, 2); ctx.fillRect(c + 8, b + (h >> 1) + 1, 3, 2); }
+      return h;
+    };
+    const wob = o.vx ? Math.sin(o.t / 3) * 1.2 : 0;
+    if (o.two) { const h = one(o.y, Math.max(0, o.sq), 0, false, true); one(o.y - h + 3, Math.max(0, o.sq * 0.8), Math.sin(frame / 26) * 1.2, true); } else one(o.y, o.sq, wob, true);
+    if (!o.touched && Math.abs(P.x - o.x) < 150) w3Arrow(x + MAL.w / 2, Math.round(o.y - MAL.h - 5), 0);
+    if (o.free && o.slot != null && !o.sea && Math.abs(P.x - o.x) < 200) w3Arrow(x + MAL.w + 12, Math.round(o.y - 6), 1);
+  },
+  front(o, x) {   /* the hot chocolate in front of a floating one */
+    if (!o.sea) return; const y = Math.round(o.sea.y + 1); ctx.fillStyle = 'rgba(122,68,34,.75)'; ctx.fillRect(x - 3, y + 3, MAL.w + 6, 9); ctx.fillStyle = '#ffe9d2'; for (let q = 0; q < 5; q++) ctx.fillRect(x - 5 + q * 10, y + 2 + Math.round(Math.sin(o.t / 14 + q)), 6, 2);
+  },
+};
+/* ===== END OF THE TOYS OF CHRISTMAS WORLD 3 ===== */
 /* ============================================================
    OOPS, IT'S JULY (2026-12-23): xmas-29, the secret level that opens after MIDNIGHT. The family put the stolen minute back and
    the clock kept turning: blazing sun, a lake, and everybody still in a toque. A level file's area says
@@ -37405,7 +37504,7 @@ window.__k11 = window.__k11DevOnly() ? {
      and golden candle is checked against them; foes inside walls or over a gap, and ladders that lead nowhere, are listed */
   s2audit: () => {
     if (!L || !L.s2) return null;
-    if (julNow()) julPads(julNow());
+    if (julNow()) julPads(julNow()); w3Pads();
     const S = L.s2, up = L.up | 0, W2 = L.len, out = { unreach: [], issues: [] };
     const swap = L.tw && L.tw.circuit ? new Set(L.tw.onB.concat(L.tw.offB).filter(([c]) => S.hazards.some((Z) => c * T + 8 > Z.x0 && c * T + 8 < Z.x1)).map((b) => b[0] + ',' + b[1])) : new Set();   /* a bridge of blocks a switch puts there */
     const sol = (x, y) => solid(x, y) || swap.has(x + ',' + y), tl = (x, y) => tileAt(x, y);
@@ -37419,7 +37518,7 @@ window.__k11 = window.__k11DevOnly() ? {
     }
     const onZip = (cx, cy) => ((L.tw && L.tw.zips) || []).some((z) => { const u = (cx * T + 8 - z.x0) / (z.x1 - z.x0); return u >= 0 && u <= 1 && Math.abs(cy * T - (z.y0 + (z.y1 - z.y0) * u) - 8) <= 28; });   /* hanging from the cable */
     const stand = (x, y) => !sol(x, y) && !inHaz(x, y) && (padCells.has(x + ',' + y) || sol(x, y + 1) || tl(x, y + 1) === 7 || tl(x, y + 1) === 6);
-    const jUp = julNow() ? julNow().floats.filter((f) => f.k === 'ball').map((f) => [Math.floor((f.x + 13) / T), Math.floor((f.y + 17) / T) - 1, 8]).concat(julNow().fans.map((F) => [Math.floor(F.x / T) + 1, F.y / T - 1, (F.y - F.top) / T + 2])) : [];   /* July: the beach balls and Annie's fan throw him up */
+    const jUp = julNow() ? julNow().floats.filter((f) => f.k === 'ball').map((f) => [Math.floor((f.x + 13) / T), Math.floor((f.y + 17) / T) - 1, 8]).concat(julNow().fans.map((F) => [Math.floor(F.x / T) + 1, F.y / T - 1, (F.y - F.top) / T + 2])) : w3Ups();   /* July: the beach balls and Annie's fan throw him up */
     const key = (x, y) => x + ',' + y, seen = new Set(), q = [];
     const add = (x, y) => { if (x < 0 || x >= W2 || y < -up || y >= ROWS) return; const k = key(x, y); if (!seen.has(k)) { seen.add(k); q.push([x, y]); } };
     const sx = Math.floor((P.x + P.w / 2) / T); let sy = Math.floor((P.y + P.h - 1) / T); add(sx, sy);
