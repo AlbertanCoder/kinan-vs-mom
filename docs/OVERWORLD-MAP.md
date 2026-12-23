@@ -49,7 +49,9 @@ plane). A save standing in an unreleased world lands on the furthest open stop. 
 
 Beside the trail a map can have a **bonus climb** (`XMAS_BONI` in index.html: its world, its place among the stops, the level that
 opens it, the line said when it is cleared). It never holds up a case. World 1: THE TALLEST TREE (`xmas-25`, after `xmas-2`).
-World 2: THE SNORING HILL (`xmas-26`, after `xmas-8`), a giant snowman asleep. `XMAP_IDS` lists each map's levels in walking order.
+World 2: THE SNORING HILL (`xmas-26`, after `xmas-8`), a giant snowman asleep. World 3: THE FROZEN WHEEL
+(`xmas-27`, after `xmas-14`), the festival's double wheel. World 4: THE MIDNIGHT ROCKET (`xmas-28`, after `xmas-20`), every firework in one rocket.
+`XMAP_IDS` lists each map's levels in walking order.
 Every climb after the tree is a `climb` boss (index.html THE BIG CLIMBS): the level gives the floors, `XC_LOOKS[look]` the moving
 pads, the picture, the fight at the top and the wide ending. A new one needs a look, its `S2_SUMMITS` lines and an `XC_TIPS` line.
 

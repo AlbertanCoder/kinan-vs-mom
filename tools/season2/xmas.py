@@ -8,7 +8,7 @@ asleep in it (the hints: 3 he is covered in wrapping paper, 6 the present is war
 World 2 (7-12) THE LOST SLEIGH: a beeper, then hoofprints, then a MOOSE pulling it. World 3 (13-18) THE FROZEN FESTIVAL:
 naughty elves, the Humbug, the Blizzard Wizard. World 4 (19-24) THE STOLEN MIDNIGHT:
 everybody stopped a clock, so that the holiday would not end.
-25 and up are the bonus climbs, one to a world: 25 the tallest tree, 26 the snoring hill, 27 the frozen wheel (climb() below).
+25 and up are the bonus climbs, one to a world: 25 the tallest tree, 26 the snoring hill, 27 the frozen wheel, 28 the midnight rocket (climb() below).
 After a change: node tools/levels-manifest.mjs"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,14 +27,14 @@ HOME = world(['sock', 'roomba', 'jumpgift'], ['bauble', 'plane'])
 # the challenge builds up, level by level and world by world (the owner, 2026-12-23: "progressive, getting harder"): L.tier is how
 # wide the gaps are (0.45: 4 tiles, 0.8: 5; he clears 6; 15 is all ice, so its gaps stay 3) and how busy the runs (0.55: one monster more, 0.75: fliers too)
 RAMP = {1: .10, 2: .16, 3: .22, 4: .28, 5: .34, 6: .40,   7: .36, 8: .42, 9: .46, 10: .50, 11: .53, 12: .56,
-        13: .50, 14: .55, 15: .44, 16: .62, 17: .66, 18: .70,   19: .62, 20: .68, 21: .74, 22: .78, 23: .82, 24: .76,   25: .30, 26: .44, 27: .57}   # 25 and up: the bonus climbs
+        13: .50, 14: .55, 15: .44, 16: .62, 17: .66, 18: .70,   19: .62, 20: .68, 21: .74, 22: .78, 23: .82, 24: .76,   25: .30, 26: .44, 27: .57, 28: .72}   # 25 and up: the bonus climbs
 CLIMB = {4: .6, 11: .68, 17: .76, 23: .84}   # how fast what rises comes up behind him
 # the lay of the land, one per place (tools/season2/land.py): how many rows it rises, what kind of ground, how lively
 LAND = {1: (3, 'hills', .8), 2: (3, 'mix', .7), 3: (4, 'steps', .9), 4: (3, 'steps', .7), 5: (4, 'mix', .8), 6: (2, 'steps', .7),
         7: (3, 'steps', .7), 8: (3, 'hills', .8), 9: (3, 'steps', .9), 10: (4, 'mix', .8), 11: (5, 'steps', .8), 12: (5, 'mix', .8),
         13: (3, 'hills', .8), 14: (4, 'mix', .8), 15: (4, 'steps', .8), 16: (4, 'mix', .8), 17: (6, 'climb', .9), 18: (5, 'climb', .9),
         19: (3, 'steps', .7), 20: (4, 'steps', .8), 21: (5, 'steps', .9), 22: (3, 'steps', .8), 23: (4, 'steps', .8), 24: (4, 'mix', .8),
-        25: (3, 'hills', .8), 26: (3, 'hills', .8), 27: (3, 'mix', .8)}
+        25: (3, 'hills', .8), 26: (3, 'hills', .8), 27: (3, 'mix', .8), 28: (4, 'mix', .8)}
 # how wide the pits are, in turn: never the same one twice running (he clears 6)
 PITS = [(.0, [2, 3, 3, 4, 2]), (.3, [3, 4, 2, 4, 3]), (.45, [4, 3, 5, 2, 4]), (.6, [4, 5, 3, 5, 4]), (.75, [5, 4, 5, 3, 5])]
 def lv(W, n, name, theme, song, tier, hazard):
@@ -901,6 +901,42 @@ a.cand([[c - 5, -22], [c - 9, -25], [c - 10, -28], [c - 4, -31], [c + 5, -31], [
 a.tile('gift', c - 12, -12, 'heart'); a.tile('gift', c + 12, -24, 'heart')
 a.golden = {'col': c + 11, 'row': -34}; a.secrets.append({'kind': 'hidden', 'col': c + 11, 'row': -34, 'prize': 'GOLDEN CANDLE'})
 L.write(OUT + 'l27.js', HD)
+
+# ==== 28 THE MIDNIGHT ROCKET (World 4's bonus climb, after the clock shop): all the fireworks in one rocket, and a firecracker who is scared of midnight ====
+L = lv(CITY, 28, 'THE MIDNIGHT ROCKET', 416, 'jingle', 0.72, 'snow'); L.up = 69
+a = L.act('THE FIREWORKS FIELD')
+a.say(2, 'KINAN', 'Every firework in the whole city is inside that ONE rocket? This is the best night of my LIFE.')
+a.run(14, foes=2); cast(a, 10, 'shad', bark='BIGGEST ONE YET!'); a.gap(4); a.run(12, foes=3)
+a.say(a.c - 2, 'SHAD', 'It goes off at midnight, bud. Only... midnight never comes. And now somebody is sitting on top of it!')
+a.highblock(); a.gap(4); a.run(12, fly=True); cast(a, a.c - 5, 'mom', bark='WHO SIGNED FOR THIS?!')
+a.say(a.c - 3, 'MOM', 'Is that thing SAFE? Who signed the form? There is a FORM, isn\'t there? Mister, put your toque on.')
+a.tower('ladder'); a.gap(4); a.run(12, foes=3); a.stairs(); a.run(8)
+a = L.act('THE LAUNCH PAD')
+a.say(3, 'CHENOA', 'Dibs on the window seat, little bro. You can have the seat with the FIRE.')
+a.run(14, foes=2); cast(a, 11, 'chenoa', bark='WINDOW SEAT!'); a.gap(4); a.run(10, foes=2); shapes.zipline(a); a.run(12, hidden=True)
+a.say(a.c, 'GRANDPA', '(on the phone) When I was a boy, we had ONE sparkler. We all looked at it, and then we went to bed.')
+a.shelves(visible='heart'); a.gap(4); a.run(12, fly=True); a.tunnel(8); a.gap(3); a.run(12, foes=3); cast(a, a.c - 5, 'dad', bark='IT IS A BLAST!', gift='heart')
+a.say(a.c - 3, 'DAD', 'This party is going to be a BLAST, bud. Get it? A BLAST? ...I have been saving that one since LAST year.')
+a.run(8)
+a = L.act('UP THE MIDNIGHT ROCKET')
+a.say(3, 'KINAN', 'Somebody small is up there. And I think he is crying. Hang on, I am coming UP!')
+a.run(14, foes=0); cast(a, 10, 'clue', clue='A tiny gold paper hat. It smells like birthday candles.')
+c = climb(a, 'rocket', None, [[8, [[-10, 11]]], [-6, [[-7, 8]]], [-18, [[-12, 13]]], [-30, [[-6, 7]]], [-44, [[-12, 13]]]], -54, 8,
+    ['SHAD', '(on the phone) Arms swing out, arms fold in, bud. Green light: go! Red light: jump! It is the opposite of driving.'],
+    [[1, 'KINAN', 'That is a REALLY big hook. I am going to ride it. Nobody tell Mom.'],
+     [1, 'MOM', '(on the phone) I HEARD that, mister. WHAT hook?'],
+     [2, 'ANNIE', '(on the phone) The numbers light up FIVE to ONE, Kinan! Start on five, and keep going!'],
+     [3, 'SHAD', '(on the phone) That lift only goes up while you stand on it, bud. Watch for icicles!'],
+     [4, 'DAD', '(on the phone) Tick goes left, tock goes right, bud. I would come and help, but I do not have the TIME.']],
+    [['KINAN', 'You were never the END of the party, Fizz. You are how it STARTS!', 3.4],
+     ['SHAD', '(on the phone) Bud! BUD! We can see it from the driveway! Look UP! It is your NAME!', 3.6],
+     ['DAD', '(on the phone) I just KNEW this party would take OFF!', 3.2],
+     ['MOM', '(on the phone) That is my baby up there! ...Wait. WHY is my baby up there?!', 3.4]])
+a.cand([[c - 5, 3], [c - 3, 3], [c + 4, 0], [c + 6, 0], [c - 5, -4], [c - 3, -4], [c - 8, -10], [c - 2, -10], [c + 3, -10], [c + 9, -10], [c - 12, -16]])
+a.cand([[c - 10, -23], [c - 5, -24], [c + 1, -26], [c + 7, -28], [c - 1, -35], [c + 2, -35], [c - 1, -38], [c + 2, -38], [c - 1, -41], [c + 2, -41], [c - 4, -48], [c + 5, -51], [c - 3, -53]])
+a.tile('gift', c + 10, -22, 'watch'); a.tile('gift', c - 13, -48, 'heart')
+a.golden = {'col': c + 13, 'row': -16}; a.secrets.append({'kind': 'hidden', 'col': c + 13, 'row': -16, 'prize': 'GOLDEN CANDLE'})   # the far end of the second hook's swing
+L.write(OUT + 'l28.js', HD)
 print('xmas written')
 if os.environ.get('KV_SHAPES'):
     for k, u in shapes.USED.items(): print(k, ' '.join(u))

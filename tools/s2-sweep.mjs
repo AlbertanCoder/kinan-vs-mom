@@ -273,6 +273,15 @@ function pageInstall() {
           tx = f.eggs.length ? (spots[0] == null ? cx : spots[0]) : Math.max(wl + 20, Math.min(wr - 20, ax + (cx < ax ? -80 : 80))); if (Math.abs(tx - cx) < 5) still = true;
         }
       }
+      if (B.look === 'rocket') {   /* land on the numbers, biggest first, off a panel a spark is coming to; on the ride, through the rings */
+        const F = C.fly, w = (B.gateCol * T - B.x0) / 5, mid = (k) => B.x0 + (k + 0.5) * w, at = Math.max(0, Math.min(4, Math.floor((cx - B.x0) / w)));
+        if (F) { const G = F.ring, foe = F.things.find((q) => !q.hit && q.y > 10 && q.y < 150 && Math.abs(q.x - F.x) < 44), go = foe ? F.x + (F.x < foe.x ? -60 : 60) : G ? G.x : F.x; still = Math.abs(go + 0 - F.x - F.vx * 9) < 6; tx = cx + (go > F.x + F.vx * 9 ? 60 : -60); }
+        else if (f.st === 'count') {
+          const hot = (k) => f.burn[k] > 0 || f.shots.some((q) => q.k === k), k = f.num.indexOf(f.next), safe = [0, 1, 2, 3, 4].filter((q) => !hot(q)).sort((p, q) => Math.abs(mid(p) - cx) - Math.abs(mid(q) - cx));
+          const to = k >= 0 && !hot(k) ? k : safe[0]; tx = Math.max(B.x0 + 14, mid(to == null ? at : to)); if (Math.abs(tx - cx) < 14) { if (to === k && P.onGround) { wantJump = true; holdN = 8; } else still = true; }
+          else if (hot(at) && f.burn[at] > 0 || [Math.sign(tx - cx)].some((d) => f.burn[at + d] > 0 && Math.abs(cx - (B.x0 + (d > 0 ? at + 1 : at) * w)) < 22)) { wantJump = true; holdN = 22; }
+        } else still = true;
+      }
       if (B.look === 'wheel') {   /* stand on the cracked ice (or in the middle of a panel); when she leaps, off it */
         const pk = f.pan.findIndex((q) => q === 1), k = pk >= 0 ? pk : Math.max(0, Math.min(5, Math.floor((cx - B.x0) / 72))), mid = B.x0 + k * 72 + 36;
         if (f.st === 'air') { const d = cx < f.aim ? -1 : 1, t2 = f.aim + d * 56; tx = t2 < wl || t2 > wr ? f.aim - d * 56 : t2; }
