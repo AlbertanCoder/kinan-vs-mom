@@ -73,3 +73,16 @@ def whiteout(a):   # he sees no further than his mitts. Every lantern he wakes k
     toy(a, 'lamp', m + 12, g='w', road=[2, 0, 14, -6, 2.4]); a.sol(pil, 6, pil + 2, 11); toy(a, 'lamp', pil + 1, 5, g='w', all=1, road=[2, 0, 1 + w, 6, 1.6])
     a.hazards.append([pil + 3, 13, e - 1, 14]); a.foe(x + 13); a.foe(m + 10); a.foe(m + 18); a.foe(m + 21)
     a.cand([[p + k, 9] for k in range(3)] + [[m + 5, 6], [m + 6, 6], [m + 16, 8], [m + 19, 5], [m + 22, 3]] + [[pil + 5 + 2 * k, 4 + k] for k in range(5)]); a.c = e + 6
+
+# ---- 3 the chimneys
+def chim(a, c, top, w=2, base=11, up=6, **o): a.sol(c, top, c + w - 1, base); toy(a, 'chim', c, top - 1, w=w, h=o.pop('show', base - top + 1), up=up, **o)   # its mouth is the top of row `top`
+def puff(a):   # a chimney that puffs at the foot of a house too high to climb: stand on it, and up he goes
+    x = a.c; a.g(x, x + 21); level(a, x, x + 21); chim(a, x + 6, 10, up=8); a.sol(x + 8, 4, x + 14, 11); a.sol(x + 15, 8, x + 17, 11)
+    a.cand([[x + 6, 7], [x + 7, 5], [x + 6, 3], [x + 10, 3], [x + 12, 3], [x + 16, 7], [x + 19, 10]]); a.tile('gift', x + 12, 0, 'candle'); a.c += 22
+def puffs(a, prize='heart'):   # three of them, each higher than the last: puff, over, puff, over. Nothing but snow under them
+    x = a.c; a.g(x, x + 37); level(a, x, x + 37); chim(a, x + 4, 10, up=8); chim(a, x + 9, 5, up=8, ph=.66, show=7); chim(a, x + 14, 0, up=8, ph=.33, show=8); a.sol(x + 11, 8, x + 13, 11); a.sol(x + 16, 3, x + 18, 11); a.sol(x + 19, -5, x + 26, 11); a.sol(x + 27, 1, x + 29, 11); a.sol(x + 30, 7, x + 32, 11)
+    a.foe(x + 12, r=7); a.foe(x + 24, r=-6); a.foe(x + 34); seen(a, x + 4, 0, prize)
+    a.cand([[x + 6, 4], [x + 7, 3], [x + 11, -1], [x + 12, -2], [x + 16, -6], [x + 17, -7], [x + 21, -6], [x + 23, -6], [x + 28, 0], [x + 31, 6], [x + 35, 10]]); a.c += 38
+def plug(a):   # two chimneys on one pipe, and a wall too high for either: stuff a present in the first, and the second one puffs for two. The golden cane is at the very top of that puff
+    x = a.c; a.g(x, x + 27); level(a, x, x + 27); toy(a, 'chim', x + 7, 9, w=2, h=2, up=4, id='a', gift=-3); a.sol(x + 7, 10, x + 8, 11); chim(a, x + 13, 10, up=5, ph=.5, plug='a', big=17)
+    a.sol(x + 15, 0, x + 21, 11); a.sol(x + 22, 5, x + 24, 11); gold(a, x + 14, -8); a.cand([[x + 13, 4], [x + 14, 2], [x + 13, 0], [x + 14, -2], [x + 17, -1], [x + 19, -1], [x + 23, 4], [x + 26, 9]]); a.c += 28

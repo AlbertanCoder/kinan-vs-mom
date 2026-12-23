@@ -298,6 +298,19 @@ function pageInstall() {
           if (dark) { q.dir = dark.x < cx ? -1 : 1; q.jump = false; } else { q.jump = false; if (t.x0 + t.len < cx + 20 && t.len < t.x1 - t.x0) q.dir = 0; }
         }
       }
+      if (t.k === 'chim' && Math.abs(t.x - cx) < 14 * T) {
+        const on = P.onGround && Math.abs(cx - t.x) < t.w / 2 + 6 && Math.abs(feet - t.y) < 3, still = () => { q.dir = Math.abs(cx - t.x) > 5 ? Math.sign(t.x - cx) : 0; q.jump = false; };
+        let h = 0; { const c = Math.floor((t.x + t.w / 2) / T) + (t.o.next || 0); for (let k = 0; k < 5 && !h; k++) { let r = t.r, n = 0; while (n < 14 && solidW1(g, c + k, r - n)) n++; h = n; } }   /* how high the wall behind it is, over its mouth */
+        if (t.ride) { q.jump = false; q.dir = feet < t.y - Math.min(t.tall - T, h * T + 4) ? 1 : Math.abs(cx - t.x) > 6 ? Math.sign(t.x - cx) : 0; if (t.o.plug && t.tall > 12 * T && feet > t.y - 12 * T) q.dir = Math.abs(cx - t.x) > 6 ? Math.sign(t.x - cx) : 0; m.t1up = t; continue; }
+        if (m.t1up === t) { if (P.onGround) m.t1up = null; else if (cx < t.x + 6 * T) { q.dir = 1; q.jump = false; } }
+        const M = t.o.plug && L.s2.toy1.find((p) => p.o.id === t.o.plug);
+        if (M && cx < t.x + t.w && feet > t.y - 3 * T && cx > M.gx - 4 * T) {   /* first the present into the other one */
+          if (!M.stuck && M.g.s === 'home' && P.onGround) { const d = M.g.x - 15 - cx; q.jump = d < 0 && cx > M.x - 3 * T && q.jump; q.dir = d > 6 ? 1 : d < -6 ? -1 : 0; if (d < -6 && Math.abs(P.vx) < 0.2) { q.jump = true; q.holdN = 14; } if (Math.abs(d) <= 6) { if (P.face < 0) q.dir = 1; else q.fire = m.f % 10 === 0; } continue; }
+          if (!M.stuck) { q.dir = 0; q.jump = false; continue; }
+        }
+        if (on && h > 4) still();
+        else if (P.onGround && h > 4 && cx > t.x && feet > t.y + 2 && cx - t.x < 6 * T && t.y - feet > -5 * T) { q.dir = -1; q.jump = cx - t.x < t.w / 2 + 22; q.holdN = 20; }   /* beside it, in front of a wall too high: back up on it */
+      }
       if (t.k === 'fort' && t.left && P.onGround && L.t1.bricks.has((Math.floor((feet - 1) / T) + (L.up | 0)) * L.w + Math.floor((q.dir > 0 ? P.x + P.w + 3 : P.x - 3) / T))) { q.fire = true; q.jump = false; }   /* no ball at hand: kick a brick out */
     }
   }
