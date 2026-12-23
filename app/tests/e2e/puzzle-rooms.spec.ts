@@ -46,13 +46,14 @@ class Hands {   /* Kinan's hands: the keyboard, or a finger on the game's own cr
   }
   calm() { return this.page.waitForFunction(() => { const z = (window as unknown as Win).__k11.puz(); return !z || !z.busy; }, null, { timeout: 16_000 }); }
   async stand(x: number) {
+    const was: number[] = [];
     for (let i = 0; i < 16; i++) {
-      const d = x - (await this.at()).x; if (Math.abs(d) <= 11) return;
+      const d = x - (await this.at()).x; was.push(Math.round(d)); if (Math.abs(d) <= 16) return;   /* (measured: everything can be pressed from 18 px either side of its middle) */
       const k = d > 0 ? 'right' : 'left'; await this.down(k);
       await this.page.waitForFunction(([to, way]) => { const P = (window as unknown as Win).__k11.petWorld().P, c = P.x + P.w / 2 + P.vx * (Math.abs(way) > 40 ? 5 : 2); return way > 0 ? c >= to : c <= to; }, [x, d], { polling: 'raf', timeout: 8_000 });
       await this.up(k); await this.page.waitForTimeout(160);
     }
-    throw new Error(`could not stand at ${x}`);
+    throw new Error(`could not stand at ${x}: off by ${was.join(' ')}`);
   }
   async press(k: string | number) {   /* walk under it (or beside it) and jump */
     const z = (await this.room())!, c = z.ctl.find((q) => q.k === k)!; expect(c, `${z.kind}: the thing "${k}"`).toBeTruthy();
