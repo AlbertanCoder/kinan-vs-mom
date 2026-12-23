@@ -1043,7 +1043,7 @@ a.say(21, 'MOM', 'Look up, sweetie! I knitted a toque for the SUN. Now EVERYBODY
 room(a, 'rush', before=4, after=10)
 a.stairs(v=2); a.run(12, foes=2, hidden=True); cast(a, a.c - 4, 'parasol')
 x = lake(a, 9); jul(a, 'duck', x + 3, 12); a.cand([[x + 3, 8], [x + 4, 8], [x + 5, 8]])
-a.run(10, foes=1); x = a.c; a.run(12, foes=0, cand=False); shapes.level(a, x, x + 11); jul(a, 'ball', x + 2, 12); a.sol(x + 5, 6, x + 9, 11); jul(a, 'cooler', x + 5, 12, x + 9, 6); a.cand([[x + 2, 8], [x + 3, 6], [x + 6, 5], [x + 8, 5]])
+a.run(10, foes=1); x = a.c; a.run(12, foes=0, cand=False); shapes.level(a, x, x + 11); jul(a, 'ball', x + 2, 12); a.sol(x + 5, 8, x + 9, 11); jul(a, 'cooler', x + 5, 12, x + 9, 4); a.cand([[x + 2, 8], [x + 3, 6], [x + 5, 5], [x + 6, 7], [x + 8, 7]])
 a.run(14, foes=2, fly=True)
 
 a = L.act('TURN IT BACK')

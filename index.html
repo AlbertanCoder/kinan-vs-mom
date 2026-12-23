@@ -13766,7 +13766,7 @@ const pzHas = (kind) => !!(progress.xmas && progress.xmas['pz_' + kind]);
 const pzPieces = () => PZ.all.filter(pzHas).length;
 function pzBuild(a, base, s2) { for (const p of a.puzzles || []) if (PZV[p.kind]) (s2.pz || (s2.pz = [])).push({ kind: p.kind, who: p.who, say: p.say || {}, c0: base + p.col, light: p.light | 0, state: 'new' }); }
 function pzSet() {   /* the first frame of the level (while it is being built, L is still the level before it) */
-  L.pzAt = {}; L.pzCards = [false, false]; L.pzClear = new Set();   /* (pzClear: solid tiles that the room draws itself) */
+  L.pzAt = {}; L.pzCards = [false, false]; L.pzClear = L.pzClear || new Set();   /* (pzClear: solid tiles that the room draws itself) */
   for (const R of L.s2.pz) {
     const V = PZV[R.kind], lv = Math.max(0, (tough().soft ? 0 : tough().more ? 2 : 1) - R.light);   /* (light: one step easier, in a level that comes right after a big boss) */
     let fr = 0; while (fr < ROWS && !solid(R.c0 + 3, fr)) fr++;
@@ -26397,19 +26397,21 @@ function julGo(J, to) { J.was = J.m; J.m = to; J.mix = 0; J.ban = { s: JUL[to].s
 const JUL_HUB = 112;   /* the hub hangs this high over the ground */
 const julTip = (H) => H.x + H.w * H.p;
 const julLine = (H, y) => { const cx = H.x + H.w / 2, u = clamp((y - (H.y - JUL_HUB)) / JUL_HUB, 0, 1); return cx + (julTip(H) - cx) * u; };
+function julPads(J) {   /* the inflatables are moving floor (L.tw.movers, kind 'pad'), like the big climbs' */
+  if (J.set) return;
+  J.set = true; if (!L.pzClear) L.pzClear = new Set(); for (const D of J.docks) for (let c = D.c0; c <= D.c1; c++) L.pzClear.add(pzIdx(c, D.y / T));   /* (the docks are ordinary shelves that julDraw draws) */
+  if (L.tw) for (const f of J.floats) {
+    const m = f.m = { kind: 'pad', id: 'jul' + f.n, look: f.k, x0: f.x, y0: f.y, x: f.x, y: f.y, w: f.w, h: 6, dx: 0, dy: 0 };
+    if (f.k === 'bug') { m.go = 0; m.path = (q, t) => { const u = clamp((t - 60) / 230, 0, 1); q.x = f.x + (f.x1 - f.x) * u; q.y = f.y - Math.sin(u * Math.PI) * 34; }; m.f = () => { const e = m.go * m.go * (3 - 2 * m.go); m.x = f.x + (f.x1 - f.x) * e; m.y = f.y - Math.sin(e * Math.PI) * 34 + (m.go > 0 && m.go < 1 ? Math.sin(J.t / 5) * 1.4 : 0); }; }
+    else { m.sink = 0; m.f = m.path = (q, t) => { q.x = f.x + (f.k === 'duck' ? Math.sin(t / 70 + f.n * 2) * 9 : 0); q.y = f.y + Math.sin(t / 26 + f.n) * 1.5 + (m.sink || 0); }; }
+    L.tw.movers.push(m);
+  }
+}
 function julTick() {
   const J = julNow(); if (!J) return;
   J.t++; if (J.mix < 1) J.mix = Math.min(1, J.mix + 0.022);
   if (J.ban && --J.ban.t <= 0) J.ban = null;
-  if (!J.set) {   /* the inflatables are moving floor (L.tw.movers, kind 'pad'), like the big climbs' */
-    J.set = true; if (!L.pzClear) L.pzClear = new Set(); for (const D of J.docks) for (let c = D.c0; c <= D.c1; c++) L.pzClear.add(pzIdx(c, D.y / T));   /* (the docks are ordinary shelves that julDraw draws) */
-    if (L.tw) for (const f of J.floats) {
-      const m = f.m = { kind: 'pad', id: 'jul' + f.n, look: f.k, x0: f.x, y0: f.y, x: f.x, y: f.y, w: f.w, h: 6, dx: 0, dy: 0 };
-      if (f.k === 'bug') { m.go = 0; m.path = (q, t) => { const u = clamp((t - 60) / 230, 0, 1); q.x = f.x + (f.x1 - f.x) * u; q.y = f.y - Math.sin(u * Math.PI) * 34; }; m.f = () => { const e = m.go * m.go * (3 - 2 * m.go); m.x = f.x + (f.x1 - f.x) * e; m.y = f.y - Math.sin(e * Math.PI) * 34 + (m.go > 0 && m.go < 1 ? Math.sin(J.t / 5) * 1.4 : 0); }; }
-      else { m.sink = 0; m.f = m.path = (q, t) => { q.x = f.x + (f.k === 'duck' ? Math.sin(t / 70 + f.n * 2) * 9 : 0); q.y = f.y + Math.sin(t / 26 + f.n) * 1.5 + (m.sink || 0); }; }
-      L.tw.movers.push(m);
-    }
-  }
+  julPads(J);
   if (P.dead) return;
   const cx = P.x + P.w / 2;
   for (const f of J.floats) {
@@ -26627,7 +26629,7 @@ function julDraw() {
       for (let q = 0; q < 9; q++) B(q % 2 ? '#e8b868' : '#c98f48', (q * 37) % (w - 8) + 3, 32 + (q * 23) % (h - 66), 4, 1);
       B('#1b1220', m - 1, -34, 2, 34); ctx.fillStyle = '#1b1220'; ctx.fillRect(x + m + 1, t - 35, 22, 14); ctx.fillStyle = '#e8364b'; for (let q = 0; q < 10; q++) ctx.fillRect(Math.round(x + m + 2 + q * 2), Math.round(t - 34 + Math.sin(frame / 9 + q * 0.6) * 1.2), 2, 12); B('#ffffff', m + 7, -31, 3, 7); B('#ffffff', m + 13, -31, 3, 7); B('#ffffff', m + 7, -29, 9, 3);
     } else {   /* a cooler box as big as a shed */
-      B('#1b1220', -2, 0, w + 4, h); B('#f4f8fc', 0, 1, w, 17); B('#d4e0ea', 0, 13, w, 5); B('#1b1220', 0, 18, w, 2); B('#2f8fd8', 0, 20, w, h - 20); B('#5ab4f0', 0, 20, w, 5); B('#1f6aa8', 0, h - 10, w, 10); B('#5ab4f0', 4, 28, 4, h - 44); B('#1b1220', Math.round(w / 2) - 11, 12, 22, 14); B('#c9d4e4', Math.round(w / 2) - 9, 14, 18, 10); pzT('ICE', x + w / 2, t + 50, 14, '#ffffff'); B('#1b1220', Math.round(w / 2) - 24, 60, 48, 3); pzT('FOR TOURISTS', x + w / 2, t + 74, 8, '#bfe4ff', null, 0);
+      B('#1b1220', -2, 0, w + 4, h); B('#f4f8fc', 0, 1, w, 17); B('#d4e0ea', 0, 13, w, 5); B('#1b1220', 0, 18, w, 2); B('#2f8fd8', 0, 20, w, h - 20); B('#5ab4f0', 0, 20, w, 5); B('#1f6aa8', 0, h - 10, w, 10); B('#5ab4f0', 4, 28, 4, h - 44); B('#1b1220', Math.round(w / 2) - 11, 12, 22, 14); B('#c9d4e4', Math.round(w / 2) - 9, 14, 18, 10); pzT('ICE', x + w / 2, t + 47, 14, '#ffffff');
     } }
   for (const F of J.fans) if (F.x - ox > -90 && F.x - ox < W + 60) { ctx.fillStyle = 'rgba(255,255,255,.5)'; for (let q = 0; q < 14; q++) { const u = (frame * 3 + q * 23) % (F.y - F.top), x = F.x - ox + 4 + (q * 17) % 40; ctx.globalAlpha = 0.6 * (1 - u / (F.y - F.top)); ctx.fillRect(Math.round(x + Math.sin(u / 14 + q) * 3), Math.round(F.y - 14 - u), 2, 9); } ctx.globalAlpha = 1; }
   for (const H of J.turns) {
@@ -34827,6 +34829,7 @@ window.__k11 = window.__k11DevOnly() ? {
      and golden candle is checked against them; foes inside walls or over a gap, and ladders that lead nowhere, are listed */
   s2audit: () => {
     if (!L || !L.s2) return null;
+    if (julNow()) julPads(julNow());
     const S = L.s2, up = L.up | 0, W2 = L.len, out = { unreach: [], issues: [] };
     const swap = L.tw && L.tw.circuit ? new Set(L.tw.onB.concat(L.tw.offB).filter(([c]) => S.hazards.some((Z) => c * T + 8 > Z.x0 && c * T + 8 < Z.x1)).map((b) => b[0] + ',' + b[1])) : new Set();   /* a bridge of blocks a switch puts there */
     const sol = (x, y) => solid(x, y) || swap.has(x + ',' + y), tl = (x, y) => tileAt(x, y);
