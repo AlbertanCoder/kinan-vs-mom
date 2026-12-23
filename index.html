@@ -13874,6 +13874,8 @@ const pzHonk = () => { AudioSys.tone(310, 0.12, { type: 'square', vol: 0.11, sli
 function pzFace(kind, txt) { P.pzFace = { k: kind, t: 170 }; if (txt) popIn(P.x - txt.length * 2, P.y - 14, txt, 60, '#fff'); }
 /* what is said now belongs to what he does now: a room's older lines are dropped, never piled up */
 function pzTalkCut() { Story.q = Story.q.filter((q) => !S2SAY_AT[q.id]); if (Story.cur && S2SAY_AT[Story.cur.id]) Story.cut(); }
+/* solved, as far as the picture goes. A room he has not walked into yet looks like it does at the start: never the answer through the doorway */
+const pzOver = (R) => R.state === 'won' || R.state === 'open';
 const pzFree = (R) => PZ.all.indexOf(R.kind) < 0 || pzHas(R.kind);   /* no gold piece to lose (any more) */
 function pzHint(R, ev) {
   if (R.state !== 'live') return;
@@ -14176,10 +14178,10 @@ const PZV = {
       const n = R.s.lens[Math.min(R.s.round, R.s.lens.length - 1)], w = 22 * n + 24, x = X + 176 - w / 2;
       pzPanel(x, Y - 142, w, 44, '#fff8e6', '#a8743a', '#d8a060'); for (let q = 0; q < 5; q++) { ctx.fillStyle = '#c9b890'; ctx.fillRect(x + 4, Y - 134 + q * 7, w - 8, 1); }
       for (let i = 0; i < n; i++) {   /* one note for every puff: filled in while the tune plays, and when he copies it */
-        const on = R.play != null ? i < Math.ceil(R.play / [40, 34, 28][R.lv] + 0.01) : R.state !== 'live' ? true : i < R.s.at, k = R.s.tune[i], nx = x + 20 + i * 22, ny = on ? Y - 108 - k * 7 : Y - 118;
+        const on = R.play != null ? i < Math.ceil(R.play / [40, 34, 28][R.lv] + 0.01) : pzOver(R) ? true : i < R.s.at, k = R.s.tune[i], nx = x + 20 + i * 22, ny = on ? Y - 108 - k * 7 : Y - 118;
         ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.ellipse(nx, ny, 6, 4.6, -0.3, 0, 6.284); ctx.fill(); ctx.fillStyle = on ? this.COL[k] : '#e8dcc0'; ctx.beginPath(); ctx.ellipse(nx, ny, 4.6, 3.3, -0.3, 0, 6.284); ctx.fill(); ctx.fillStyle = on ? '#1b1220' : '#b8a888'; ctx.fillRect(Math.round(nx + 4), Math.round(ny - 16), 2, 16);
       }
-      for (let i = 0; i < R.s.lens.length; i++) { const ok = R.state !== 'live' || i < R.s.round; ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(X + 346 + i * 14, Y - 84, 5, 0, 6.284); ctx.fill(); ctx.fillStyle = ok ? '#5fe07a' : i === R.s.round ? '#f6c445' : '#4a4460'; ctx.beginPath(); ctx.arc(X + 346 + i * 14, Y - 84, 3.6, 0, 6.284); ctx.fill(); }
+      for (let i = 0; i < R.s.lens.length; i++) { const ok = pzOver(R) || i < R.s.round; ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(X + 346 + i * 14, Y - 84, 5, 0, 6.284); ctx.fill(); ctx.fillStyle = ok ? '#5fe07a' : i === R.s.round ? '#f6c445' : '#4a4460'; ctx.beginPath(); ctx.arc(X + 346 + i * 14, Y - 84, 3.6, 0, 6.284); ctx.fill(); }
       ctx.fillStyle = '#e9f1fa'; ctx.beginPath(); ctx.ellipse(X + 190, Y + 2, 160, 7, 0, Math.PI, 0); ctx.fill();
     },
     key(R, b, x, y, B0) {
@@ -14199,7 +14201,7 @@ const PZV = {
       const a = R.tilt * 11, cx = X + 208, by = Y - 134;
       B('#1b1220', 203, -138, 11, 72); B('#b8862a', 205, -136, 7, 70); B('#f6d77a', 205, -136, 2, 70); B('#1b1220', 188, -72, 41, 7); B('#b8862a', 189, -71, 39, 5);
       ctx.lineCap = 'round'; for (const [c, w] of [['#1b1220', 8], ['#f6c445', 5]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(cx - 92, by - a); ctx.lineTo(cx + 92, by + a); ctx.stroke(); } ctx.lineCap = 'butt'; ctx.lineWidth = 1;
-      ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(cx, by, 7, 0, 6.284); ctx.fill(); ctx.fillStyle = Math.abs(R.tilt) < 0.03 && R.state !== 'live' ? '#5fe07a' : '#e8364b'; ctx.beginPath(); ctx.arc(cx, by, 5, 0, 6.284); ctx.fill();
+      ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(cx, by, 7, 0, 6.284); ctx.fill(); ctx.fillStyle = Math.abs(R.tilt) < 0.03 && pzOver(R) ? '#5fe07a' : '#e8364b'; ctx.beginPath(); ctx.arc(cx, by, 5, 0, 6.284); ctx.fill();
       for (const s of [-1, 1]) {
         const px = cx + s * 92, py = by + s * a + 46; ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px - 36, py); ctx.lineTo(px, by + s * a); ctx.lineTo(px + 36, py); ctx.stroke(); ctx.lineWidth = 1;
         const Q = pzB(px, py); Q('#1b1220', -42, -1, 84, 7); Q('#d8a040', -41, 0, 82, 5); Q('#fff0b0', -41, 0, 82, 1);
@@ -14228,7 +14230,7 @@ const PZV = {
     board(R, X, Y, B) {
       const n = R.s.cards.length, w = 62, x0 = X + 208 - (n * w - 6) / 2;
       R.s.cards.forEach((c, i) => {
-        const x = Math.round(x0 + i * w), y = Y - 146, bad = R.s.bad.indexOf(i) >= 0, good = R.state !== 'live' || R.s.bad.length && !bad;
+        const x = Math.round(x0 + i * w), y = Y - 146, bad = R.s.bad.indexOf(i) >= 0, good = pzOver(R) || R.s.bad.length && !bad;
         pzPanel(x, y, 54, 50, '#fff8e6', bad ? '#ff5a5a' : good ? '#5fe07a' : '#c49a4a'); const Q = pzB(x, y);
         if (c.t === 'end') { Q('#7a5a3a', 4, 4, 4, 26); Q('#7a5a3a', 46, 4, 4, 26); pzHead(c.a, x + 17, y + 18); ctx.globalAlpha = 0.35; pzHead(c.a, x + 37, y + 18); ctx.globalAlpha = 1; }
         else if (c.t === 'left') { pzHead(c.a, x + 13, y + 18); pzHead(c.b, x + 41, y + 18); for (const q of [22, 26, 30]) Q('#8a7a60', q, 17, 2, 2); pzArrow(x + 13, y + 6, 'left', '#e8364b'); }
@@ -14289,7 +14291,7 @@ const PZV = {
       pzPanel(X + x0, Y - 152, w, 28, '#22304e', '#c49a4a', '#f6d77a'); ctx.save(); R.s.want.forEach((id, i) => pzCar(id, cx(i), Y - 126)); pzEngine(X + 326, Y - 126, false); ctx.restore(); ctx.fillStyle = 'rgba(20,18,44,.92)'; ctx.fillRect(X + x0 + w / 2 - 54, Y - 167, 108, 12); pzT('MAKE THIS TRAIN', X + x0 + w / 2, Y - 158, 8, '#ffe9a0');
       B('#1b1220', x0 - 10, -75, w + 26, 3); B('#b8bcc8', x0 - 10, -76, w + 26, 2); for (let q = 0; q < (w + 20) / 12; q++) B('#6a4a30', x0 - 8 + q * 12, -72, 7, 3);
       if (R.spin) { const k = R.spin[0], a = cx(k) - 22, b = X + 352, m = (a + b) / 2; ctx.fillStyle = '#4a4a5c'; ctx.beginPath(); ctx.ellipse(m, Y - 74, (b - a) / 2, 6, 0, 0, 6.284); ctx.fill(); ctx.strokeStyle = '#f6c445'; ctx.stroke(); }
-      const me = P.x + 5 - R.x0, under = R.state === 'live' && R.ctl.find((b) => typeof b.k === 'number' && me > b.c * T - 6 && me < b.c * T + 38);
+      const me = P.x + 5 - R.x0, under = !pzOver(R) && R.ctl.find((b) => typeof b.k === 'number' && me > b.c * T - 6 && me < b.c * T + 38);
       if (under && !R.spin && !(R.lock > 0)) { ctx.strokeStyle = '#ffe070'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.strokeRect(cx(under.k) - 21.5, Y - 103.5, 48 * (n - 1 - under.k) + 43, 28); ctx.setLineDash([]); }
       const roll = R.roll || 0; ctx.save(); ctx.beginPath(); ctx.rect(X, Y - 122, 414, 52); ctx.clip();
       R.s.row.forEach((id, i) => { const p = R.at && R.at[id] != null ? R.at[id] : i, far = Math.abs(i - p); pzCar(id, cx(p) + roll, Y - 76 - Math.min(16, far * 16) * (i > p ? 1 : 0.2)); }); pzEngine(X + 326 + roll, Y - 76, roll > 0); ctx.restore();
@@ -14379,7 +14381,7 @@ const PZV = {
         if (q.t === 'fib') { pzElf(x - 14, y + 31, PZ_HATC[q.x], 0, true); pzT('FIBS!', x + 14, y + 24, 10, '#c8323e', 'center', 0); }
         else { pzHat(x + 12, y + 20, PZ_HATC[q.x]); pzKey(x + 9, y + 30); pzT(q.t === 'here' ? 'HERE' : 'NOT', x - 18, y + 26, q.t === 'here' ? 10 : 11, q.t === 'here' ? '#2a8a4a' : '#c8323e', 'center', 0); if (q.t === 'not') { ctx.strokeStyle = '#d8342c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y + 37); ctx.lineTo(x + 26, y + 4); ctx.stroke(); ctx.lineWidth = 1; } }
       });
-      for (let i = 0; i < R.s.rounds; i++) { ctx.globalAlpha = i < R.s.round || R.state !== 'live' ? 1 : 0.25; pzKey(X + 399, Y - 128 + i * 15); ctx.globalAlpha = 1; }
+      for (let i = 0; i < R.s.rounds; i++) { ctx.globalAlpha = i < R.s.round || pzOver(R) ? 1 : 0.25; pzKey(X + 399, Y - 128 + i * 15); ctx.globalAlpha = 1; }
     },
     key(R, b, x, y) {
       const Q = pzB(x, y), c = PZ_HATC[b.k], u = R.up[b.k], lift = u > 0 ? Math.min(20, (60 - u) * 3, u) : b.bump > 0 ? -3 : 0;
@@ -14394,12 +14396,12 @@ const PZV = {
     did(R, k, res, was) { if (k !== 'try') { AudioSys.noise(0.04, { freq: 3800, vol: 0.09 }); return; } R.lock = 50; if (res === 'wrong') { R.bird = 70; for (const q of [0, 0.32]) { AudioSys.tone(659, 0.14, { type: 'triangle', vol: 0.14, at: q }); AudioSys.tone(523, 0.18, { type: 'triangle', vol: 0.14, at: q + 0.15 }); } pzFace('egg', pick(['CUCKOO! CUCKOO!', 'NOPE-OO! NOPE-OO!', 'AN EGG?!'])); } else { SFX.flag(); R.keep = [was.rows[was.round], 48]; } },
     tick(R) { const d = ((R.s.set - R.hand) % 12 + 18) % 12 - 6; R.hand += d * 0.3; if (R.bird > 0) R.bird--; if (R.keep && --R.keep[1] <= 0) R.keep = null; },
     board(R, X, Y, B) {
-      const row = R.keep ? R.keep[0] : R.s.rows[R.s.round], full = !!R.keep || R.state !== 'live';
+      const row = R.keep ? R.keep[0] : R.s.rows[R.s.round], full = !!R.keep || pzOver(R);
       pzPanel(X + 48, Y - 150, 196, 74, '#f1e4c8', '#8a5a34', '#c98a54'); this.XS.forEach((x, i) => { pzClock(X + x, Y - 122, 17, row[i]); pzT(row[i] + ':00', X + x, Y - 85, 10, '#1b1220', 'center', 0); if (i < 4) pzArrow(X + x + 24, Y - 122, 'right', '#d8a040'); });
       B('#1b1220', 268, -160, 40, 14); ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.moveTo(X + 252, Y - 146); ctx.lineTo(X + 288, Y - 168); ctx.lineTo(X + 324, Y - 146); ctx.fill(); ctx.fillStyle = '#8a3a34'; ctx.beginPath(); ctx.moveTo(X + 256, Y - 147); ctx.lineTo(X + 288, Y - 165); ctx.lineTo(X + 320, Y - 147); ctx.fill(); B('#1b1220', 258, -147, 60, 72); B('#7a4a2a', 259, -146, 58, 70); B('#96603a', 259, -146, 3, 70);
       if (R.bird > 0) { const o = Math.min(10, R.bird, 70 - R.bird); B('#1b1220', 279, -160, 18, 12); B('#f6c445', 283 + o, -158, 10, 8); B('#1b1220', 288 + o, -156, 2, 2); B('#f08a24', 293 + o, -155, 4, 3); }
       pzClock(X + 288, Y - 120, 21, full ? row[4] : R.hand, { rim: full ? '#5fe07a' : '#f6c445', hand: '#2f6fd8' }); pzT((full ? row[4] : R.s.set) + ':00', X + 288, Y - 82, 11, full ? '#7dff9a' : '#ffe9a0');
-      for (let i = 0; i < R.s.rows.length; i++) { const ok = R.state !== 'live' || i < R.s.round; ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(X + 356 + i * 14, Y - 104, 5, 0, 6.284); ctx.fill(); ctx.fillStyle = ok ? '#5fe07a' : i === R.s.round ? '#f6c445' : '#4a4460'; ctx.beginPath(); ctx.arc(X + 356 + i * 14, Y - 104, 3.6, 0, 6.284); ctx.fill(); }
+      for (let i = 0; i < R.s.rows.length; i++) { const ok = pzOver(R) || i < R.s.round; ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(X + 356 + i * 14, Y - 104, 5, 0, 6.284); ctx.fill(); ctx.fillStyle = ok ? '#5fe07a' : i === R.s.round ? '#f6c445' : '#4a4460'; ctx.beginPath(); ctx.arc(X + 356 + i * 14, Y - 104, 3.6, 0, 6.284); ctx.fill(); }
     },
     key(R, b, x, y) { if (b.k === 'try') { PZV.socks.key(R, b, x, y); return; } pzBlock(x, y, '#c8323e', '#ff9aa0', '#8a2030'); const Q = pzB(x, y); Q('#1b1220', 9, 4, 14, 7); Q('#fff', 10, 5, 12, 4); if (b.k === 'more') { Q('#1b1220', 13, 1, 6, 13); Q('#fff', 14, 2, 4, 10); Q('#fff', 10, 5, 12, 4); } },
     see: (R) => ({ row: R.s.rows[R.s.round].slice(0, 4), set: R.s.set, round: R.s.round })
@@ -14417,7 +14419,7 @@ const PZV = {
       B('#1b1220', 40, -161, 350, 9); B('#f6c445', 41, -160, 348, 7); for (let q = 0; q < 22; q++) { ctx.fillStyle = '#b8862a'; ctx.beginPath(); ctx.moveTo(X + 42 + q * 16, Y - 153); ctx.lineTo(X + 50 + q * 16, Y - 160); ctx.lineTo(X + 53 + q * 16, Y - 160); ctx.lineTo(X + 45 + q * 16, Y - 153); ctx.fill(); }
       const base = -74, roll = R.roll || 0;
       for (const [k, x] of [[0, 96], [1, 192]]) { B('#1b1220', x - 45, base, 90, 5); B('#a87a48', x - 44, base + 1, 88, 3); pzT(k ? 'SPOT 2' : 'SPOT 1', x, base - 3, 7, 'rgba(255,255,255,.45)', 'center', 0); }
-      { const x = X + 304 + roll, Q = pzB(x, Y + base); Q('#1b1220', -45, 0, 118, 5); Q('#5a6478', -44, 1, 116, 3); Q('#1b1220', 46, -26, 28, 27); Q('#3f8fe0', 47, -25, 26, 25); Q('#bfe4ff', 58, -21, 12, 9); Q('#1b1220', 72, -6, 4, 6); for (const q of [-32, -18, 58]) { ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(x + q, Y + base + 6, 5, 0, 6.284); ctx.fill(); ctx.fillStyle = '#9aa4b8'; ctx.beginPath(); ctx.arc(x + q, Y + base + 6, 2.2, 0, 6.284); ctx.fill(); } if (R.state === 'live') pzT('ALL HERE', X + 304, Y + base - 3, 7, 'rgba(255,255,255,.6)', 'center', 0); }
+      { const x = X + 304 + roll, Q = pzB(x, Y + base); Q('#1b1220', -45, 0, 118, 5); Q('#5a6478', -44, 1, 116, 3); Q('#1b1220', 46, -26, 28, 27); Q('#3f8fe0', 47, -25, 26, 25); Q('#bfe4ff', 58, -21, 12, 9); Q('#1b1220', 72, -6, 4, 6); for (const q of [-32, -18, 58]) { ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(x + q, Y + base + 6, 5, 0, 6.284); ctx.fill(); ctx.fillStyle = '#9aa4b8'; ctx.beginPath(); ctx.arc(x + q, Y + base + 6, 2.2, 0, 6.284); ctx.fill(); } if (!pzOver(R)) pzT('ALL HERE', X + 304, Y + base - 3, 7, 'rgba(255,255,255,.6)', 'center', 0); }
       R.s.p.forEach((pile, k) => pile.forEach((b, i) => { if (R.dropN && R.dropN[0] === b) return; pzBeam(b, X + this.PX[k] + (k === 2 ? roll : 0), Y + base - i * 12); }));
       const cx = X + R.cx + (R.wob > 0 ? Math.sin(R.wob) * 4 : 0); let hy = Y - 132; if (R.grab > 0) { const u = R.grab / 26; hy += (Y + base - R.from * 12 - 12 - (Y - 132)) * Math.max(0, u * 1.3 - 0.3); } else if (R.dropN) { const u = 1 - R.dropN[2] / 26; hy += (Y + base - (R.s.p[R.dropN[1]].length - 1) * 12 - 12 - (Y - 132)) * u; }
       const Q = pzB(cx, Y); Q('#1b1220', -12, -156, 24, 9); Q('#e8364b', -11, -155, 22, 7); ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, Y - 148); ctx.lineTo(cx, hy - 5); ctx.stroke(); ctx.strokeStyle = '#d8dfe8'; ctx.lineWidth = 1; ctx.stroke(); const H2 = pzB(cx, hy); H2('#1b1220', -5, -7, 10, 7); H2('#c9d2de', -4, -6, 8, 5);
@@ -14432,7 +14434,7 @@ const PZV = {
     tick(R) { if (R.wig > 0) R.wig--; if (!R.at) R.at = R.s.t.slice(0).map((_, k) => { const i = R.s.t.indexOf(k); return [i % 3, Math.floor(i / 3)]; }); R.at.forEach((q, k) => { const i = R.s.t.indexOf(k); q[0] += (i % 3 - q[0]) * 0.3; q[1] += (Math.floor(i / 3) - q[1]) * 0.3; }); },
     board(R, X, Y, B) {
       const im = pzArt(), x = X + 162, y = Y - 154, Q = pzB(x, y); Q('#1b1220', -9, -7, 126, 94); Q('#c49a4a', -8, -6, 124, 92); Q('#f6d77a', -8, -6, 124, 2); Q('#8a6420', -3, -2, 114, 84); Q('#2a1820', 0, 0, 108, 80); for (const [a, b] of [[-7, -5], [111, -5], [-7, 81], [111, 81]]) Q('#fff0b0', a, b, 4, 4);
-      const all = R.state !== 'live', w = R.wig > 0 ? Math.sin(R.wig * 2) * 1.5 : 0;
+      const all = pzOver(R), w = R.wig > 0 ? Math.sin(R.wig * 2) * 1.5 : 0;
       if (R.at) R.at.forEach((q, k) => { if (k === 5 && !all) return; const tx = Math.round(x + q[0] * 36 + (k < 5 ? w : 0)), ty = Math.round(y + q[1] * 40); ctx.drawImage(im, (k % 3) * 36, Math.floor(k / 3) * 40, 36, 40, tx, ty, 36, 40); if (!all) { ctx.strokeStyle = '#1b1220'; ctx.strokeRect(tx + 0.5, ty + 0.5, 35, 39); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(tx + 1, ty + 1, 34, 1); } });
       const px = X + 312, py = Y - 134; pzPanel(px, py, 72, 53, '#1b1220', '#fff8e6'); ctx.drawImage(im, px, py, 72, 53); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(px + 23.5, py, 1, 53); ctx.fillRect(px + 47.5, py, 1, 53); ctx.fillRect(px, py + 26, 72, 1); pzT('LIKE THIS', px + 36, py - 6, 8, '#ffe9a0');
       B('#1b1220', 78, -150, 60, 44); B('#c49a4a', 79, -149, 58, 42); B('#8a9ac0', 82, -146, 52, 36); xcastFace(X + 108, Y - 112);
@@ -14446,7 +14448,7 @@ function xcastFace(x, y) { const im = PET_SPRITES.cat3 || SP.cat; ctx.drawImage(
 /* --- three more (2026-12-23, "the player should do the detecting"): TOO MUCH COCOA, ONE SEAT LEFT and, in the last level, WHO DID IT? --- */
 const pzBurp = () => { AudioSys.tone(104, 0.36, { type: 'sawtooth', vol: 0.15, slide: 60, vib: 34 }); AudioSys.tone(150, 0.12, { type: 'square', vol: 0.05, slide: 80, at: 0.05 }); };
 function pzOval(x, y, rx, ry, col, w) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 6.284); if (w) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.lineWidth = 1; } else { ctx.fillStyle = col; ctx.fill(); } }
-function pzLamps(R, X, Y, n) { for (let i = 0; i < n; i++) { const ok = R.state !== 'live' || i < R.s.round; pzOval(X + i * 14, Y, 5, 5, '#1b1220'); pzOval(X + i * 14, Y, 3.6, 3.6, ok ? '#5fe07a' : i === R.s.round ? '#f6c445' : '#4a4460'); } }
+function pzLamps(R, X, Y, n) { for (let i = 0; i < n; i++) { const ok = pzOver(R) || i < R.s.round; pzOval(X + i * 14, Y, 5, 5, '#1b1220'); pzOval(X + i * 14, Y, 3.6, 3.6, ok ? '#5fe07a' : i === R.s.round ? '#f6c445' : '#4a4460'); } }
 function pzJug(x, y, cap, v, side) {   /* a glass jug, 9 px for every cup it holds; x its middle, y where it stands; side: where the handle is */
   const H = cap * 9 + 5, Q = pzB(x, y), h = Math.round(v * 9);
   Q('#1b1220', side > 0 ? 21 : -33, -H + 5, 12, Math.min(26, H - 8)); Q('#a8cfe0', side > 0 ? 22 : -31, -H + 7, 9, Math.min(22, H - 12)); Q('#24405a', side > 0 ? 22 : -28, -H + 10, 6, Math.min(16, H - 18));
@@ -14467,9 +14469,9 @@ PZV.jugs = {
     const s = PZ.kinds.jugs.pour(was, k); if (res !== 'go') { R.keep = { row: was.rows[was.round], a: s[0], b: s[1], t: 64 }; R.lock = 64; if (res === 'round') pzPop(R, 200, -72, 'GLUG! THANK YOU! NEXT!', '#b8ffb8', 80); }
   },
   back(R) { R.keep = R.fx = null; },
-  tick(R) { const q = R.keep || R.s; R.va += (q.a - R.va) * 0.16; R.vb += (q.b - R.vb) * 0.16; if (R.fx && --R.fx.t <= 0) R.fx = null; if (R.keep && --R.keep.t <= 0 && R.state === 'live') R.keep = null; },
+  tick(R) { const q = R.keep || R.s; R.va += (q.a - R.va) * 0.16; R.vb += (q.b - R.vb) * 0.16; if (R.fx && --R.fx.t <= 0) R.fx = null; if (R.keep && --R.keep.t <= 0 && !pzOver(R)) R.keep = null; },
   board(R, X, Y, B) {
-    const q = R.keep || R.s, row = R.keep ? R.keep.row : R.s.rows[R.s.round], ok = !!R.keep || R.state !== 'live', base = -82, top = (n) => base - n * 9 - 5;
+    const q = R.keep || R.s, row = R.keep ? R.keep.row : R.s.rows[R.s.round], ok = !!R.keep || pzOver(R), base = -82, top = (n) => base - n * 9 - 5;
     /* the cocoa pipe over both jugs, and the shelf */
     B('#1b1220', 46, -190, 306, 10); B('#c8823c', 46, -189, 306, 8); B('#f0b46a', 46, -188, 306, 2); for (const x of this.JX) { B('#1b1220', x - 8, -184, 16, 12); B('#c8823c', x - 7, -184, 14, 11); B('#1b1220', x - 5, -173, 10, 5); B('#8a5a2a', x - 4, -173, 8, 4); }
     B('#1b1220', 54, base, 292, 6); B('#a8743a', 55, base + 1, 290, 4); B('#d8a060', 55, base + 1, 290, 1);
@@ -14549,15 +14551,15 @@ PZV.ferry = {
     const cx = Math.round(X + 172 + R.car * 88), cy = Math.round(Y - 148 + Math.sin(R.car * 3.14) * 5), C = pzB(cx, cy); C('#1b1220', -1, 0, 3, 9); C('#1b1220', -5, -3, 11, 6); C('#f6c445', -4, -2, 9, 4); C('#1b1220', -26, 8, 52, 6); C('#e8364b', -25, 9, 50, 4); C('#1b1220', -26, 12, 4, 38); C('#1b1220', 22, 12, 4, 38); C('#e8364b', -25, 12, 2, 37); C('#e8364b', 23, 12, 2, 37); C('rgba(160,210,255,.22)', -22, 14, 44, 24);
     const kim = outlined(SP.kStand); ctx.drawImage(kim, 0, 0, kim.width, Math.min(kim.height, 20), cx - 20, cy + 21, kim.width, Math.min(kim.height, 20)); if (r && r.k !== 'alone') ferPic(R.s.set, R.s.who[r.k], cx + 11, cy + 42, 1);
     C('#1b1220', -26, 36, 52, 15); C('#e8364b', -25, 37, 50, 13); C('#ff8a90', -25, 37, 50, 2); C('#ffffff', -25, 42, 50, 3);
-    if (!r && R.state === 'live') { pzT('?', cx + 11, cy + 33, 13, '#ffe9a0'); }
+    if (!r && !pzOver(R)) { pzT('?', cx + 11, cy + 33, 13, '#ffe9a0'); }
     /* the notices, left and right of the cable: who must not be left alone together */
-    const rules = this.rules(R); if (R.state === 'live') pzT(R.note ? R.note[0] : 'NEVER ALONE TOGETHER:', X + 216, Y - 161, 7, R.note ? R.note[1] : '#ffe9a0');
+    const rules = this.rules(R); if (!pzOver(R)) pzT(R.note ? R.note[0] : 'NEVER ALONE TOGETHER:', X + 216, Y - 161, 7, R.note ? R.note[1] : '#ffe9a0');
     rules.forEach(([a, b, t], i) => { const x = X + (i ? 286 : 36), hot = shake && r.bad.every((q) => [a, b].indexOf(R.s.who[q]) >= 0); pzPanel(x, Y - 169, 110, 28, hot ? '#ffd8d8' : '#fff8e6', hot ? '#ff5a5a' : '#8a5a34'); ferPic(R.s.set, a, x + 14, Y - 143, 1); ferPic(R.s.set, b, x + 96, Y - 143, -1); pzT(t, x + 55, Y - 154, 7, '#c8323e', 'center', 0); pzArrow(x + 55, Y - 147, 'right', '#c8323e'); });
-    if (R.state !== 'live') pzT('EVERYBODY IS ACROSS!', X + 216, Y - 161, 7, '#7dff9a');
+    if (pzOver(R)) pzT('EVERYBODY IS ACROSS!', X + 216, Y - 161, 7, '#7dff9a');
   },
   key(R, b, x, y) {
     if (b.k === 'alone') { pzBlock(x, y, '#7a86a0', '#c4cede', '#4d5870'); pzT('ALONE', x + 16, y + 11, 7, '#fff'); return; }
-    const here = R.s.side[b.k] === R.s.at && R.state === 'live' && !R.ride; pzBlock(x, y, here ? '#3f8fe0' : '#5a6684', here ? '#a8d4ff' : '#7a88a8', here ? '#285f9c' : '#3f4a64'); ctx.globalAlpha = here ? 1 : 0.4; ferPic(R.s.set, R.s.who[b.k], x + 16, y + 13, 1); ctx.globalAlpha = 1;
+    const here = R.s.side[b.k] === R.s.at && !pzOver(R) && !R.ride; pzBlock(x, y, here ? '#3f8fe0' : '#5a6684', here ? '#a8d4ff' : '#7a88a8', here ? '#285f9c' : '#3f4a64'); ctx.globalAlpha = here ? 1 : 0.4; ferPic(R.s.set, R.s.who[b.k], x + 16, y + 13, 1); ctx.globalAlpha = 1;
   },
   see: (R) => ({ n: R.s.who.length, bad: R.s.bad, at: R.s.at, side: R.s.side })
 };
@@ -14618,7 +14620,7 @@ PZV.case = {
   /* where suspect number k is: on the platform; once it is solved they hop down and run ahead through the door to the party */
   man(R, k) { const u = R.runT - 34 - (5 - k) * 7; if (u <= 0) return [this.XS[k], -76, 0]; const f = Math.min(1, u / 18); return [this.XS[k] + u * 3.1, -76 + 76 * f * f - Math.sin(f * 3.14) * 10, u]; },
   board(R, X, Y, B) {
-    const s = R.s, K = R.keep, live = R.state === 'live', px = 42, pw = 306, py = -171, at = K ? K.at : s.at, rd = K ? (at < 3 ? 0 : 1) : s.round, c = K ? K.c : s.clues[at];
+    const s = R.s, K = R.keep, live = !pzOver(R), px = 42, pw = 306, py = -171, at = K ? K.at : s.at, rd = K ? (at < 3 ? 0 : 1) : s.round, c = K ? K.c : s.clues[at];
     /* the growth chart from the kitchen door, borrowed for the line-up */
     B('#1b1220', 53, -119, 294, 44); B('#efe4c8', 54, -118, 292, 43); for (let q = 0; q < 5; q++) { B(q % 2 ? '#d8c8a0' : '#c0ac7c', 54, -114 + q * 9, 292, 1); } for (const q of [58, 338]) for (let k = 0; k < 5; k++) B('#a08a5a', q, -114 + k * 9, 5, 2);
     B('#1b1220', 48, -77, 304, 12); B('#7a3a34', 49, -76, 302, 10); B('#a4524a', 49, -76, 302, 2);
@@ -27196,14 +27198,14 @@ PZV.rush = {
   },
   tick(R, inside) { if (R.yum && --R.yum.t <= 0) R.yum = null; if (R.sw > 0) { R.sw--; if (R.sw % 14 === 0) SFX.click(); } if (R.bye > 0 && R.bye < 900 && --R.bye === 0) { R.ask = [300, 250, 200][R.lv]; SFX.gift(); } if (R.ask > 0 && inside && !R.bye) { R.ask--; if (R.ask === 0 && PZ.kinds.rush.shut(R.s) && R.state === 'live') { SFX.pop(); pzPop(R, 200, -128, 'GOT THEM ALL?', '#ffffff', 50); } } },
   board(R, X, Y, B) {
-    const s = R.bye > 0 ? R.old : R.s, C = JR_COLS[s.n], open = R.bye > 0 || R.ask > 0 || !PZ.kinds.rush.shut(R.s) || R.state !== 'live', at = (t) => X + (C[t] + 1) * T;
+    const s = R.bye > 0 ? R.old : R.s, C = JR_COLS[s.n], open = R.bye > 0 || R.ask > 0 || !PZ.kinds.rush.shut(R.s) || pzOver(R), at = (t) => X + (C[t] + 1) * T;
     ctx.save(); ctx.translate(0, 14);
     /* the kitchen window: the plate that is ready */
     B('#1b1220', 118, -190, 116, 52); B('#2fb0a4', 120, -188, 112, 48); B('#fff0c0', 126, -176, 100, 34); B('#1b1220', 112, -140, 128, 6); B('#f4f1e8', 113, -139, 126, 3); pzT('ORDER UP!', X + 176, Y - 179, 8, '#ffffff', null, '#1f6a64');
     for (let q = 0; q < 3; q++) { const u = (frame + q * 20) % 60; ctx.fillStyle = 'rgba(255,255,255,' + (0.8 - u / 80).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(X + 160 + q * 16 + Math.sin(u / 8 + q) * 3, Y - 160 - u * 0.25, 2 + u / 20, 0, 6.284); ctx.fill(); }
     if (R.state === 'live' && !R.bye) { jO('#1b1220', X + 176, Y - 144, 22, 4.4); jO('#ffffff', X + 176, Y - 145, 20.6, 3.4); jrFood(s.want[s.plates[s.at]], X + 176, Y - 158, 1.6); } else pzT(R.state === 'live' ? '...' : 'THANK YOU!', X + 176, Y - 154, 8, '#7a4a2a', null, 0);
     B('#1b1220', 262, -170, 24, 32); B('#dff6ff', 264, -168, 20, 28); for (let q = 0; q < Math.min(12, R.tips); q++) B(q % 2 ? '#f6c445' : '#ffe08a', 265 + (q % 3) * 6, -144 - Math.floor(q / 3) * 5, 6, 4); B('#1b1220', 260, -174, 28, 5); B('#c9d4e4', 261, -173, 26, 3); B('#1b1220', 246, -138, 56, 5); B('#a8743a', 247, -137, 54, 3); pzT('TIPS', X + 274, Y - 178, 8, '#7a4a2a', null, '#ffffff');
-    for (let i = 0; i < s.rounds; i++) { const ok = R.state !== 'live' || i < R.s.round; jO('#1b1220', X + 326 + i * 16, Y - 148, 6); jO(ok ? '#5fe07a' : i === R.s.round ? '#ffd23a' : '#e8f4fa', X + 326 + i * 16, Y - 148, 4.6); }
+    for (let i = 0; i < s.rounds; i++) { const ok = pzOver(R) || i < R.s.round; jO('#1b1220', X + 326 + i * 16, Y - 148, 6); jO(ok ? '#5fe07a' : i === R.s.round ? '#ffd23a' : '#e8f4fa', X + 326 + i * 16, Y - 148, 4.6); }
     ctx.restore();
     C.forEach((c, t) => {
       const f = s.seat[t], sw = R.sw > 0 && s.swap && s.swap.indexOf(t) >= 0, o = sw ? s.swap[s.swap[0] === t ? 1 : 0] : t, u = sw ? R.sw / 56 : 0, x = at(t) + (at(o) - at(t)) * (u * u * (3 - 2 * u)), hop = R.yum && R.yum.k === t && !sw ? 1 + (R.yum.t * 0.6) % 24 : 0;

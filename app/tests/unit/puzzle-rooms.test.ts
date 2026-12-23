@@ -136,4 +136,11 @@ describe('the puzzle rooms', () => {
       expect(s.done).toBe(true); expect(n).toBeLessThanOrEqual(7);
     }
   });
+
+  /* 2026-12-23: through the doorway the last board already said EVERYBODY DID IT. A room he has not walked into is not a solved one. */
+  it('a room he has not entered yet is never drawn as a solved one', () => {
+    const at = html.indexOf('const PZV ='), views = html.slice(at, html.indexOf('function julPlate', at));
+    expect(at).toBeGreaterThan(0); expect(views.length).toBeGreaterThan(20_000);
+    expect(views.match(/R\.state !== 'live'/g)).toBeNull(); expect(views).toContain('pzOver(R)');
+  });
 });
