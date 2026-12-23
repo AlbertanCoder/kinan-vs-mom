@@ -145,3 +145,14 @@ test('a fall into a crack puts him back with room for a run-up, never at the ver
   });
   expect(r).toEqual([]);
 });
+
+/* 2026-12-23 (Shad: levels ramp up, with an easy breather after a big boss): on medium the first level of a new world has fewer monsters */
+test("medium: the first level after a world's big boss is a breather, the next one is not", async ({ page }) => {
+  await open(page);
+  const count = (id: string, k: string) => page.evaluate(([i, t]) => { const q = (window as unknown as W).__k11; q.tough(t); q.playLevel(i); return q.levelInfo().foes; }, [id, k] as const);
+  for (const [first, next] of [['2-1', '2-2'], ['15-1', '15-2']]) {
+    const [m, h, m2, h2] = [await count(first, 'medium'), await count(first, 'hard'), await count(next, 'medium'), await count(next, 'hard')];
+    expect(m, first + ' on medium').toBeLessThan(h); expect(m, first + ' is thinned, not emptied').toBeGreaterThan(h * 0.6);
+    expect(m2, next + ' is the same on both').toBe(h2);
+  }
+});

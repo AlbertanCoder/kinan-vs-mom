@@ -10658,7 +10658,8 @@ function startStage(i, silent, custom) {
   unlockFriendsForStage(i);
   pieces = custom ? [] : findPieces(L); pieceCool = pieces.map(() => 0);
   stageTime = 0; score = 0; combo = 0; comboT = 0; bestCombo = 0; deaths = 0; heartsLost = 0;
-  foes = L.foes.map((f, k) => Object.assign(makeFoe(f), { idx: k })).filter((f) => !(tough().thin && f.idx % tough().thin === 1));   /* EASY: every third one stays home */
+  const thin = tough().thin || (!tough().more && /^([2-9]|1[0-5])-1$/.test(L.levelId || '') ? 4 : 0);   /* EASY: every third one stays home. MEDIUM: every fourth, in the first level after a world's big boss (a breather) */
+  foes = L.foes.map((f, k) => Object.assign(makeFoe(f), { idx: k })).filter((f) => !(thin && f.idx % thin === 1));
     /* idx: which stage enemy this is, for saves */
   candles = L.candles.filter((c) => !solid(c.tx, c.ty)).map((c) => ({ x: c.tx * T + 5, y: c.ty * T + 4, w: 6, h: 10, got: false }));
   totalCandles = candles.length;
