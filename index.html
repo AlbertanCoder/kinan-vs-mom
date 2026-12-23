@@ -16467,6 +16467,68 @@ T1.tube = {
   front(q, ox) { const x = Math.round(q.x - ox), t = Math.round(q.top); if (x < -60 || x > W + 60) return; const F = (c, a, b, d, e) => { ctx.fillStyle = c; ctx.fillRect(x + a, b, d, e); }, h = q.y - t - 24; F('#8fd0f8', -17, t - 30, 2, h + 30); F('#8fd0f8', 15, t, 2, h); F('rgba(255,255,255,.45)', -12, t - 26, 3, h + 24); F('#1b1220', -21, q.y - 30, 42, 8); F('#e8a21c', -20, q.y - 29, 40, 6); for (let v = t + 40; v < q.y - 60; v += 64) { F('#1b1220', -19, v, 38, 5); F('#e8a21c', -18, v + 1, 36, 3); } F('#1b1220', -19, t - 34, 38, 6); F('#e8a21c', -18, t - 33, 36, 4);
     const b = Math.round(Math.sin(frame / 12) * 2); F('#ffe07a', -2, q.y - 52 + b, 4, 9); F('#ffe07a', -6, q.y - 49 + b, 12, 3); F('#ffe07a', -4, q.y - 52 + b, 8, 3); }
 };
+/* ---- 6 the sleeper ---- */
+/* somebody in an armchair at q.c. o: who, boards [[col, col], ...] (old floor boards that creak), back, to (cols: where he starts again,
+   where it is over), snore (she snores in turns: LOUD, and nobody hears a creak; quiet, and she hears it all), lamp (she is awake and
+   reads: her light reaches this many columns, only the way she faces), duck (col of a rubber duck: kick it, and she looks after it). */
+T1.nap = {
+  set(q) { q.x = q.c * T + 8; q.y = (q.r + 1) * T; q.s = 'zz'; q.t = 0; q.cd = 0; q.f = -1; q.see = 0; q.step = 0; q.air = 0; q.dip = -9; if (q.o.duck != null) { q.dx = (q.c + q.o.duck) * T + 8; q.D = { x: q.dx, y: q.y, s: 'home', t: 0 }; } },
+  loud(q) { return !!q.o.snore && q.t % 190 < 112; },
+  got(q) { if (q.s === 'got') return; q.s = 'got'; q.g = 0; q.see = 0; P.vx = 0; SFX.thud(); AudioSys.tone(220, 0.3, { type: 'square', vol: 0.06 }); t1Pop(q.x, q.y - 62, q.o.who === 'dad' ? 'NICE TRY, BUD! TO BED!' : 'BACK TO BED, MISTER!', '#ffb0c0', 110); q.n = (q.n | 0) + 1; },
+  tick(q) {
+    const o = q.o, cx = P.x + P.w / 2, feet = P.y + P.h, dc = cx / T - q.c, inz = !P.dead && dc > o.back && dc < o.to && feet > q.y - 7 * T && feet < q.y + 4; q.t++; if (q.cd > 0) q.cd--;
+    if (q.s === 'got') {
+      q.g++; if (P.dead) { q.s = 'zz'; return; } P.vx = 0; P.inv = Math.max(P.inv, 2); if (q.g < 40 && P.vy < 0) P.vy = 0;
+      if (q.g === 44) { dust(cx, feet, 8, '#c9d8ea'); sparks(cx, feet - 8, 10, ['#b58cff', '#fff']); P.x = (q.c + o.back) * T - P.w; P.y = q.y - P.h - 2; P.vy = 0; dust(P.x + 5, q.y, 8, '#c9d8ea'); SFX.pew(); }
+      if (q.g > 56) { q.s = 'zz'; q.cd = 70; q.t = 0; } return;
+    }
+    if (o.lamp) { T1.nap.awake(q, cx, feet, inz); return; }
+    /* the boards */
+    let on = -1; if (inz && Math.abs(feet - q.y) < 3) for (let k = 0; k < o.boards.length; k++) if (dc >= o.boards[k][0] - 0.2 && dc < o.boards[k][1] + 1.2) on = k;
+    const land = P.onGround && q.air > 6, moves = Math.abs(P.vx) > 0.35; q.air = P.onGround ? 0 : q.air + 1; let creak = false;
+    if (on >= 0 && P.onGround && (land || (moves && ++q.step % 11 === 0))) { creak = true; q.dip = Math.floor(cx / T); q.dt = 9; AudioSys.tone(170 + ((q.dip * 37) % 5) * 28, 0.13, { type: 'sawtooth', vol: 0.035, slide: -60 }); if (q.step % 22 < 11 || land) t1Pop(cx, feet - 30, 'CREAK', T1.nap.loud(q) ? '#8a7a9a' : '#ffe07a', 22); }
+    if (q.dt > 0) q.dt--;
+    if (q.s === 'zz') { if (creak && !q.cd && !T1.nap.loud(q)) { q.s = 'hm'; q.h = 0; t1Pop(q.x, q.y - 52, 'MMH?', '#ffffff', 40); t1Pop(cx, P.y - 34, 'FREEZE!', '#ffe07a', 70); AudioSys.tone(392, 0.2, { type: 'triangle', vol: 0.07 }); } else if (o.snore && Math.abs(cx - q.x) < W * 0.7) { const m = q.t % 190; if (m < 112 && m % 28 === 0) AudioSys.noise(0.3, { filter: 'lowpass', freq: 240 + (m % 56 ? 90 : 0), vol: 0.13 }); if (m === 112) t1Pop(q.x, q.y - 56, '...', '#ffffff', 60); } }
+    else { q.h++; const tell = tough().soft ? 46 : tough().more ? 22 : 32; q.eye = q.h > tell; if (q.eye && inz && (moves || !P.onGround || P.kickT > 0)) { q.eye = false; T1.nap.got(q); return; } if (q.h > tell + 78) { q.s = 'zz'; q.eye = false; q.cd = 46; q.t = 0; t1Pop(q.x, q.y - 52, 'ZZZZ...', '#c9d8ea', 50); if (inz && !q.ok) { q.ok = 1; pop(P.x - 10, P.y - 18, 'PHEW!', 50, '#7dffb0'); } } }
+  },
+  awake(q, cx, feet, inz) {   /* she reads. The duck squeaks: she looks after it */
+    const o = q.o, D = q.D, Q = 300;
+    if (D.s === 'home') { D.t++; if (!P.dead && P.kickT > 0 && P.kickT < KICK_F && Math.abs(cx - D.x) < 30 && Math.abs(feet - q.y) < 24) { D.s = 'air'; D.t = 0; D.fx = D.x; D.fy = q.y; D.tx = q.x + (o.lamp - 1) * T; hitStop = Math.max(hitStop, 3); SFX.pew(); } else if (!q.told && Math.abs(cx - D.x) < 54 && P.onGround) { q.told = 1; t1Pop(D.x, q.y - 40, 'KICK THE DUCK!', '#ffffff', 90); } }
+    else if (D.s === 'air') { const k = Math.min(1, ++D.t / 46); D.x = D.fx + (D.tx - D.fx) * k; D.y = q.y - Math.sin(k * Math.PI) * 92; if (k >= 1) { D.s = 'sq'; D.t = 0; D.y = q.y; } }
+    else if (D.s === 'sq') { if (D.t % 44 === 0) { AudioSys.tone(1200, 0.07, { type: 'square', vol: 0.06, slide: 500 }); AudioSys.tone(1500, 0.09, { type: 'square', vol: 0.05, slide: -500, at: 0.1 }); t1Pop(D.x, q.y - 22, 'SQUEAK!', '#ffe07a', 34); if (D.t === 0) t1Pop(q.x, q.y - 60, "WHO'S THERE?", '#ffffff', 70); } if (++D.t > (tough().soft ? Q * 1.3 : Q)) { D.s = 'back'; D.t = 0; t1Pop(q.x, q.y - 60, 'JUST A DUCK.', '#c9d8ea', 70); } }
+    else { D.t++; const v = 3.4; D.x += D.x > q.dx ? -v : v; D.y = q.y - Math.abs(Math.sin(D.t / 6)) * 9; if (Math.abs(D.x - q.dx) < 5) { D.x = q.dx; D.y = q.y; D.s = 'home'; D.t = 0; } }
+    const want = D.s === 'sq' && D.t > 8 ? 1 : -1; q.fa = (q.fa == null ? -1 : q.fa) + clamp(want - (q.fa == null ? -1 : q.fa), -0.09, 0.09); q.f = q.fa > 0 ? 1 : -1;
+    const lit = inz && Math.abs(q.fa) > 0.7 && (cx - q.x) * q.f > 17 && (cx - q.x) * q.f < o.lamp * T; q.lit = lit;
+    if (lit) { if (q.see === 0) { AudioSys.tone(660, 0.12, { type: 'square', vol: 0.06 }); t1Pop(cx, P.y - 30, '!', '#ff6b6b', 30); } if (++q.see > (tough().soft ? 46 : tough().more ? 22 : 32)) T1.nap.got(q); } else if (q.see > 0) q.see--;
+  },
+  draw(q, ox) {
+    const o = q.o, x = Math.round(q.x - ox), y = q.y; if (o.boards) for (const [a, b] of o.boards) for (let c = a; c <= b; c++) { const u = (q.c + c) * T - ox; if (u < -T || u > W) continue; const d = q.dt > 0 && q.dip === q.c + c ? 2 : 0; ctx.fillStyle = '#1b1220'; ctx.fillRect(u, y, T, 7); ctx.fillStyle = (c & 1) ? '#c99a52' : '#b8863e'; ctx.fillRect(u + 1, y + d, T - 2, 5); ctx.fillStyle = '#e6c27c'; ctx.fillRect(u + 1, y + d, T - 2, 1); ctx.fillStyle = '#5a3a1c'; ctx.fillRect(u + 3, y + d + 2, 1, 1); ctx.fillRect(u + 12, y + d + 2, 1, 1); if (c % 3 === 0) ctx.fillRect(u + 6, y + d + 3, 5, 1); }
+    if (x < -260 || x > W + 260) return;
+    if (o.lamp) { const f = q.fa == null ? -1 : q.fa, L1 = o.lamp * T * f; if (Math.abs(f) > 0.12) { ctx.fillStyle = q.see > 0 ? 'rgba(255,150,120,.30)' : 'rgba(255,226,140,.22)'; ctx.beginPath(); ctx.moveTo(x + 8 * Math.sign(f), y - 48); ctx.lineTo(x + L1, y - 12); ctx.lineTo(x + L1, y); ctx.lineTo(x + 14 * Math.sign(f), y); ctx.fill(); ctx.fillStyle = q.see > 0 ? 'rgba(255,150,120,.5)' : 'rgba(255,226,140,.45)'; ctx.fillRect(Math.min(x + 14 * Math.sign(f), x + L1), y - 1, Math.abs(L1) - 14, 2); }
+      const D = q.D, dx = Math.round(D.x - ox), dy = Math.round(D.y), sq = D.s === 'sq' && D.t % 44 < 8 ? 3 : 0, R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(dx + a, dy + b, w, h); }; R('#1b1220', -9, -11 + sq, 18, 11 - sq); R('#ffd23a', -8, -10 + sq, 16, 9 - sq); R('#1b1220', -1, -18 + sq, 11, 10); R('#ffd23a', 0, -17 + sq, 9, 9); R('#ff8a3d', 9, -13 + sq, 5, 3); R('#1b1220', 5, -15 + sq, 2, 2); R('#fff0a8', -6, -9 + sq, 7, 2); R('#e8364b', -4, -20 + sq, 0, 0); if (D.s === 'home' && Math.abs(P.x - D.x) < 200) { const b = Math.round(Math.sin(frame / 10) * 2); R('#ffe07a', -1, -32 + b, 3, 6); R('#ffe07a', -4, -27 + b, 9, 2); R('#ffe07a', -2, -25 + b, 5, 2); } }
+    else T1.nap.chair(q, x, y);
+  },
+  front(q, ox) { const x = Math.round(q.x - ox); if (x < -60 || x > W + 60) return; if (q.o.lamp) T1.nap.chair(q, x, q.y); },
+  chair(q, x, y) {   /* the armchair, and who is in it */
+    const dadly = q.o.who === 'dad', o = q.o, loud = T1.nap.loud(q), rock = q.s === 'zz' && !o.lamp ? Math.round(Math.sin(frame / (loud ? 9 : 24)) * (loud ? 1.4 : 0.6)) : 0, F = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
+    if (o.lamp) { F('#1b1220', -19, -64, 4, 64); F('#c98a1c', -18, -63, 2, 63); F('#1b1220', -22, -4, 10, 4); F('#1b1220', -17, -66, 20, 4); F('#1b1220', -8, -63, 16, 9); F('#ffe07a', -7, -62, 14, 7); glowDisc(x, y - 52, 20, 'rgba(255,226,140,.8)', 0.6); }
+    const c1 = dadly ? '#3f6f5a' : '#8a3f6a', c2 = dadly ? '#57907a' : '#ad5a88', c3 = dadly ? '#2c5243' : '#662c4e';
+    F('#1b1220', -17, -44, 34, 42); F(c1, -16, -43, 32, 40); F(c2, -16, -43, 32, 4); F(c3, -12, -38, 24, 18); F('#1b1220', -15, -3, 5, 3); F('#1b1220', 10, -3, 5, 3);
+    const hy = rock, blanket = dadly ? ['#3a5ab0', '#5f7fd4', '#ffffff'] : ['#e8a23c', '#ffc766', '#ffffff'];
+    F('#1b1220', -10, -22 + hy, 20, 6); F(dadly ? '#2a3150' : '#6a4aa8', -9, -21 + hy, 18, 8);   /* shoulders */
+    F('#1b1220', -8, -37 + hy, 16, 17); if (!dadly) { F('#3a2030', -9, -35 + hy, 18, 16); F('#f0c09a', -5, -31 + hy, 11, 10); } else { F('#f0c09a', -6, -32 + hy, 12, 11); F('#9aa0ac', -6, -25 + hy, 12, 4); F('#6d7380', -7, -33 + hy, 2, 8); F('#6d7380', 5, -33 + hy, 2, 8); }
+    const cap = dadly ? '#3a5ab0' : '#e8697a'; F('#1b1220', -9, -39 + hy, 18, 6); F('#ffffff', -8, -35 + hy, 16, 3); F(cap, -8, -41 + hy, 15, 6); F(cap, 5, -39 + hy, 7, 4); F(cap, 10, -36 + hy, 3, 5); F('#ffffff', 9, -32 + hy, 5, 5);
+    const eyeL = q.eye || q.s === 'got' || o.lamp, dir = o.lamp ? (q.fa > 0 ? 1 : -1) : P.x > q.x ? 1 : -1;
+    if (o.lamp || q.s === 'got') { F('#ffffff', -4, -29 + hy, 4, 4); F('#ffffff', 2, -29 + hy, 4, 4); F('#1b1220', -4 + (dir > 0 ? 2 : 0), -28 + hy, 2, 3); F('#1b1220', 2 + (dir > 0 ? 2 : 0), -28 + hy, 2, 3); if (q.see > 0 || q.s === 'got') { F('#3a2030', -5, -31 + hy, 4, 1); F('#3a2030', 2, -31 + hy, 4, 1); } }
+    else { F('#7a4a34', -4, -27 + hy, 4, 1); if (eyeL) { F('#ffffff', 2, -30 + hy, 5, 5); F('#1b1220', dir > 0 ? 5 : 2, -29 + hy, 2, 3); } else F('#7a4a34', 2, -27 + hy, 4, 1); }
+    if (loud) { F('#7a2430', -1, -24 + hy, 4, 2 + (q.t % 28 < 14 ? 2 : 0)); } else F('#9a4a44', -1, -23 + hy, 4, 1);
+    F('#1b1220', -16, -17, 32, 15); F(blanket[0], -15, -16, 30, 13); for (let k = 0; k < 4; k++) F(blanket[1], -13 + k * 8, -16, 3, 13); F(blanket[2], -15, -16, 30, 2);
+    F('#1b1220', -20, -22, 7, 20); F(c1, -19, -21, 5, 18); F(c2, -19, -21, 5, 2); F('#1b1220', 13, -22, 7, 20); F(c1, 14, -21, 5, 18); F(c2, 14, -21, 5, 2);
+    if (o.lamp) { F('#1b1220', -9, -20, 18, 9); F('#c2414f', -8, -19, 16, 7); F('#ffffff', -7, -20, 14, 2); }
+    else if (q.s === 'zz') { const N = loud ? 3 : 1; for (let k = 0; k < N; k++) { const m = ((q.t / (loud ? 46 : 80) + k / 3) % 1), S = loud ? 2 + m * 2 : 1 + m, u = x + 10 + m * 22, v = y - 44 - m * 26; ctx.globalAlpha = 1 - m; ctx.fillStyle = loud ? '#ffffff' : '#c9d8ea'; ctx.fillRect(u, v, S * 5, S); ctx.fillRect(u + S * 3, v + S, S, S); ctx.fillRect(u + S * 2, v + S * 2, S, S); ctx.fillRect(u + S, v + S * 3, S, S); ctx.fillRect(u, v + S * 4, S * 5, S); } ctx.globalAlpha = 1; }
+    if (o.snore && q.s === 'zz') { F('#1b1220', -15, -56, 30, 5); F(loud ? '#44c55a' : '#ff6b6b', -14, -55, Math.max(1, Math.round(28 * (loud ? 1 - (q.t % 190) / 112 : 1 - (q.t % 190 - 112) / 78))), 3); }   /* how long she goes on */
+  }
+};
 /* ===== the end of TOYS OF CHRISTMAS WORLD 1 ===== */
 /* ============================================================
    SEASON 2 ADVENTURE PIECES (2026-11-10, the ?lab=adventure test level; docs/SEASON-2-PLAN.md "The adventure test level").

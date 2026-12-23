@@ -318,6 +318,15 @@ function pageInstall() {
         else if (t.k === 'claw' && L.t1.box && P.onGround && Math.abs(cx - t.x0) < 30) { q.dir = Math.abs(cx - t.x0) < 12 ? 0 : Math.sign(t.x0 - cx); q.jump = false; }
         else if (t.k === 'claw' && t.has) q.jump = false;
       }
+      if (t.k === 'nap' && cx > (t.c + t.o.back - 2) * T && cx < (t.c + t.o.to) * T) {
+        const slow = a0.clumsy ? 12 : 4;   /* (how long he takes to see it) */
+        if (t.o.lamp) {
+          const D = t.D, d = D.x - cx, dark = t.x - t.o.lamp * T;
+          if (cx < dark && t.f < 0) { if (D.s === 'home') { q.dir = Math.abs(d) > 14 ? Math.sign(d) : 0; q.jump = false; if (Math.abs(d) <= 14 && m.f % 12 === 0) q.fire = true; } else if (cx > dark - 24) { q.dir = 0; q.jump = false; } }
+          else if (cx < t.x + 6 && t.f > 0) { q.jump = false; if (cx > t.x - 6) q.dir = 0; }
+        } else if (t.s === 'hm') { m.t1hm = (m.t1hm || 0) + 1; if (m.t1hm > slow) { q.dir = 0; q.jump = false; } }
+        else { m.t1hm = 0; const k = t.t % 190, on = t.o.boards.some(([p0, p1]) => cx > (t.c + p0) * T - 14 && cx < (t.c + p1 + 1) * T + 4); if (t.o.snore && on && k > 100 + slow) { q.dir = 0; q.jump = false; } }
+      }
       if (t.k === 'fort' && t.left && P.onGround && L.t1.bricks.has((Math.floor((feet - 1) / T) + (L.up | 0)) * L.w + Math.floor((q.dir > 0 ? P.x + P.w + 3 : P.x - 3) / T))) { q.fire = true; q.jump = false; }   /* no ball at hand: kick a brick out */
     }
   }

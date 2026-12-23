@@ -102,3 +102,13 @@ def surprise(a):   # a present in the middle of a whole gang: KICK! And who goes
     gold(a, x + 11, 0); a.cand([[x + 8, 0], [x + 9, 0], [x + 10, 0], [x + 17, 10], [x + 19, 10], [x + 33, 10], [x + 35, 10]]); toy(a, 'wrap', x + 9)
     for k in (18, 21, 24, 26, 28): a.foe(x + k)
     toy(a, 'snip', x + 32); a.c += 38
+
+# ---- 6 the sleeper
+def nap_dad(a):   # Dad asleep in his armchair, and three old boards in front of him: CREAK! One eye opens. Freeze!
+    x = a.c; a.g(x, x + 27); level(a, x, x + 27); toy(a, 'nap', x + 16, who='dad', boards=[[-5, -3], [4, 5]], back=-9, to=9); a.cand([[x + 7, 10], [x + 9, 10], [x + 22, 10], [x + 24, 10]]); a.c += 28
+def nap_mom(a, prize='heart'):   # Mom snores in turns: walk while it is loud, stand still while it is quiet. Two laundry baskets in the way
+    x = a.c; a.g(x, x + 39); level(a, x, x + 39); toy(a, 'nap', x + 19, who='mom', snore=1, boards=[[-14, -8], [-5, 5], [8, 15]], back=-16, to=17)
+    a.sol(x + 12, 10, x + 13, 11); a.sol(x + 25, 9, x + 26, 11); seen(a, x + 30, 7, prize); a.cand([[x + 6, 10], [x + 8, 10], [x + 10, 10], [x + 12, 8], [x + 13, 8], [x + 17, 10], [x + 21, 10], [x + 25, 7], [x + 26, 7], [x + 33, 10]]); a.c += 40
+def nap_lamp(a):   # Mom is awake and reads, and her lamp shines down the hallway. A rubber duck makes her look the other way: run, and hide behind her chair until she looks back
+    x = a.c; a.g(x, x + 41); level(a, x, x + 41); toy(a, 'nap', x + 20, who='mom', lamp=11, duck=-14, back=-15, to=13); gold(a, x + 27, 7)
+    a.cand([[x + 11, 10], [x + 13, 10], [x + 15, 10], [x + 17, 10], [x + 24, 10], [x + 30, 10], [x + 35, 10], [x + 37, 10]]); a.c += 42
