@@ -4159,7 +4159,7 @@ function xmapSpot() {
 function xmapCast(g, w, t) {
   const keep = ctx, f0 = frame, p0 = P, c0 = camX; ctx = g; frame = Math.floor(t / 16.7); camX = 0; if (!P) P = { x: 0, y: 0, vx: 0, vy: 0, face: 1 };
   try {
-    if (w.n === 1) { const lit = (progress.xmas || {})['xmas-25']; if (lit) window.KINAN.A.x_twinkle(t, 316, 136, 1); drawSquirrel(372, 106, 0.8, lit ? -1 : 1, lit ? 'happy' : ''); }   /* the park's tree lights up once he has climbed it */
+    if (w.n === 1) { const lit = (progress.xmas || {})['xmas-25']; if (lit) window.KINAN.A.x_twinkle(t, 316, 136, 1); drawSquirrel(264, 128, 0.8, 1, lit ? 'happy' : ''); }   /* the park's tree lights up once he has climbed it */
     (w.cast || []).forEach(([who, x, y, face], k) => { const who1 = { moose: 'xmas-12', humbug: 'xmas-16', wizard: 'xmas-18' }[who]; if (who1 && !(progress.xmas || {})[who1]) return; g.save();   /* nobody stands on the map before his case is solved */ g.translate(x, y); g.scale(0.92, 0.92); g.translate(-x, -y); xcastDraw({ who: who, o: {}, face: face, seed: k * 5, hop: Math.floor(t / 26 + k * 137) % 420 < 26 ? 26 - Math.floor(t / 26 + k * 137) % 420 : 0 }, x, y); g.restore(); }); }
   catch (e) { console.warn('[map] cast', e); }   /* a drawing that fails must never close the map */
   finally { ctx = keep; frame = f0; P = p0; camX = c0; }
@@ -4212,7 +4212,10 @@ function xmasScreen(o) {
   { const c = clearBank(true); if (c && !o.won && o.world == null) o.won = c.won; }
   const wonId = o.won || null, wonW = wonId ? xmasWorldOf(wonId) + 1 : 0, wonAt = wonId ? XMAP_IDS[wonW - 1].indexOf(wonId) : 0;
   if (!wonId) Story.stop(); else Story.q = [];   /* the last line of a level may finish on the map, nothing else is said over it */
-  if (wonId) { progress.xmap = { w: wonW, at: wonAt }; save(); }
+  if (wonId) {   /* a level won for the first time: he stands on the next one, so PLAY goes on with the story (2026-12-23, the inspection; the first game's map does the same) */
+    const X = progress.xmas || {}, nx = wonAt < xmasLastAt(wonW) ? xmasIdAt(wonW, wonAt + 1) : null;
+    progress.xmap = { w: wonW, at: nx && !X[nx] ? wonAt + 1 : wonAt }; save();
+  }
   else if (o.world != null) { progress.xmap = { w: o.world + 1, at: o.at || 0 }; const last = xmasLastAt(o.world + 1); if (o.at == null && (progress.xmas || {})[xmasIdAt(o.world + 1, last)]) progress.xmap.at = last; save(); }
   showScreen('<div class="owscr" id="owHost" role="region" aria-label="Christmas map"><p class="owload">🎄 Loading the map…</p></div>');
   el.screen.classList.add('owmode');
@@ -4247,6 +4250,9 @@ function xmasScreen(o) {
     }
     xmapGift(spot.w); xmapWorld = 0; xmapArrive(spot.w);
     Story.render();
+    if (o.after && o.world != null && spot.w < 4 && !(progress.xmas || {})[xmasIdAt(spot.w + 1, 0)]) setTimeout(() => {   /* the present is open: on into the next world, by himself */
+      const m = progress.xmap || {}; if (tok === owToken && owOn && !el.screen.hidden && el.screen.classList.contains('owmode') && m.w === spot.w && m.at === spot.at && el.themenu.hidden) window.KINAN.go(1);
+    }, 2700);
   }).catch((e) => {
     console.warn('[map] could not open the Christmas map', e);
     const host = $('#owHost');
@@ -10092,10 +10098,17 @@ const XDAD = {
   xd_a: ['DAD', "Dad's here, bud! Hot chocolate AND a burger. That's called a balanced meal.", 4.6],
   xd_b: ['DAD', 'Nobody turns MY kid into a snowball! Hearts refilled, bud.', 3.8],
   xd_c: ['DAD', "I drove through a blizzard for this burger. It's mostly a SNOW burger now.", 4.6],
+  xd_f: ['DAD', "Somebody call for help? Great! Let's have a MEAT and greet!", 3.8],
+  xd_g: ['DAD', "Sorry I'm late, bud. I had to warm up my buns.", 3.4],
+  xd_h: ['DAD', "Extra cheese, extra pickles! Don't tell your mom. ...She's right behind me, isn't she?", 5.2],
+  xd_i: ['DAD', 'I ran the whole way, bud! Okay, I walked. Okay, I was right behind that tree, eating.', 5.2],
+  xd_j: ['DAD', 'You dropped your hearts, bud! Good thing I dropped my LUNCH.', 4],
   xd_d: ['DAD', 'A little something to keep you going! Bun appetit!', 3.4],
   xd_e: ['DAD', 'DAD SPECIAL! The hydro vac! Stand back, bud, this really SUCKS!', 4.4],
   xd_z: ['DAD', 'Zzz... who ordered... the midnight burger... zzz...', 4.2]
 };
+let xDadN = Math.floor(Math.random() * 8);
+const xDadNext = () => ['xd_a', 'xd_f', 'xd_c', 'xd_g', 'xd_b', 'xd_h', 'xd_j', 'xd_i'][xDadN++ % 8];   /* (one after the other: he never tells the same one twice in an evening) */
 const xDadSays = (k) => '<b>DAD:</b> ' + XDAD[k][1], xDadAsleep = () => !!(L && L.levelId === 'xmas-6');   /* (level 6: he sleepwalks) */
 async function story(lines, who, mood) { for (let i = 0; i < lines.length; i++) await say(lines[i], who, mood); }
 function advanceDialog() { if (advance) advance(); }
@@ -10126,6 +10139,7 @@ function toast(html, ms, hold) {
 function setPaused(on, showMenu) {
   paused = on || !!advance;   /* a story box still on screen keeps the game frozen until it is tapped */
   pausedByUser = on;
+  if (!on && running && P && L) updHud();   /* (the shop and the backpack show the wallet up there) */
   menuShow(on && showMenu !== false);   /* THE MENU is the pause panel */
   const pb = $('#petsBtnP'); if (pb) { pb.disabled = false; pb.title = 'Pets follow Kinan in Story stages'; }   /* always tappable: a tap explains when pets can't change (round-2 P14) */
   if (on) { input.left = input.right = input.jump = input.gas = false; }
@@ -12641,7 +12655,7 @@ function updateDad() {
         const back = boss === 'fight' ? (L.bossR || bossRules(L.i)).heal : 99;   /* a tough boss fight: fewer hearts back */
         P.hp = Math.min(P.max, P.hp + back); P.inv = 120; updHud(); SFX.heart();
         if (back >= P.max) toast(dad.mom ? '<b>MOM:</b> ' + pick(['Care package! Eat this burger, sweetie 🍔', 'Nobody messes with MY boy! 🍔', 'Mom to the rescue! Hearts refilled! 🍔'])
-          : isXmas(L.levelId) ? xDadSays(xDadAsleep() ? 'xd_z' : pick(['xd_a', 'xd_b', 'xd_c'])) : '<b>ROBIN:</b> ' + pick(['Back from camp, bud! A cheeseburger joke? Nah. Too cheesy 🍔', 'Nobody beats up the birthday boy! Not on my grill-watch 🍔', "Dad's home from the oilfield! Hearts refilled, and that's crude-ly honest 🍔"]), 2400);
+          : isXmas(L.levelId) ? xDadSays(xDadAsleep() ? 'xd_z' : xDadNext()) : '<b>ROBIN:</b> ' + pick(['Back from camp, bud! A cheeseburger joke? Nah. Too cheesy 🍔', 'Nobody beats up the birthday boy! Not on my grill-watch 🍔', "Dad's home from the oilfield! Hearts refilled, and that's crude-ly honest 🍔"]), 2400);
         else toast(isXmas(L.levelId) && !dad.mom ? xDadSays('xd_d') : (dad.mom ? '<b>MOM:</b> ' : '<b>ROBIN:</b> ') + 'A little something to keep you going! Bun appetit! 🍔 +' + back + ' ❤', 2400);
         pop(P.x, P.y - 14, back >= 3 ? '+❤ +❤ +❤' : (back === 2 ? '+❤ +❤' : '+❤'), 50, '#ff6fae');
         sparks(P.x + 5, P.y, 16, ['#ff6fae', '#fff']);
@@ -13595,6 +13609,7 @@ function s2ChaseTick(B) {
   if (L.s2.freeze) return;
   if (B.state === 'wait') {
     if (P.x > B.startX && P.x < B.endX && !P.dead) {
+      Story.arrive(B.startX + 2 * T);
       B.state = 'run'; B.wallX = Math.max(B.x0, P.x - 230); B.t = 0; Music.play('boss');
       s2Say(B.say[0], B.say[1], 2.8);
     }
@@ -13648,6 +13663,7 @@ function drawS2World() {
     pts.forEach((p, i) => { ctx.fillStyle = (i >> 1) % 2 ? '#c9a26a' : '#a8824a'; ctx.fillRect(Math.round(p[0]) - 1, Math.round(p[1]), 2, 2); });
     const e = pts[pts.length - 1]; ctx.fillStyle = '#3a2412'; ctx.fillRect(Math.round(e[0]) - 3, Math.round(e[1]) - 1, 6, 5); ctx.fillStyle = '#a8824a'; ctx.fillRect(Math.round(e[0]) - 2, Math.round(e[1]), 4, 3);
     ctx.fillStyle = '#5b3a1e'; ctx.fillRect(x - 4, R.ay - 3, 8, 4);
+    if (isXmas(L.levelId)) pts.forEach((p, i) => { if (i % 4 !== 2) return; const n = (i - 2) / 4, c = ['#ff5a5a', '#ffd23a', '#5ad06a', '#5aa8ff'][n % 4], lit = reduced || ((frame >> 4) + n) % 3, a = Math.round(p[0]) + (n % 2 ? 2 : -4), b = Math.round(p[1]) - 1; if (lit) { ctx.globalAlpha = 0.28; ctx.fillStyle = c; ctx.fillRect(a - 2, b - 1, 6, 6); ctx.globalAlpha = 1; } ctx.fillStyle = '#1b1220'; ctx.fillRect(a, b - 1, 2, 1); ctx.fillStyle = lit ? c : '#7a6a72'; ctx.fillRect(a, b, 2, 4); });   /* (Shad calls them that) */
   }
   if (P.s2rope && P.s2rope.ring) {   /* the grappling hook's line */
     const R = P.s2rope, hx = P.x + P.w / 2 - ox, hy = P.y + 3, k = R.shoot > 0 ? 1 - R.shoot / 6 : 1;
@@ -16245,6 +16261,7 @@ function t1Brick(x, y, h, n) {
 T1.fort = {   /* o: cells of snow bricks [[c, r], ...] from its place, need (how big a ball), flag [c, r] */
   set(q) { q.left = 0; for (const [c, r] of q.o.b) { const tx = q.c + c, ty = q.r + r, i = (ty + (L.up | 0)) * L.w + tx; L.g[i] = 5; L.t1.bricks.set(i, { x: tx * T, y: ty * T, h: tx * 7 + ty * 3, q: q, i: i }); q.left++; } },
   tick(q) {   /* no ball at hand: three kicks knock a brick out */
+    const wx = q.c * T; if (q.left && !P.dead && P.onGround && P.x + P.w > wx - 6 && P.x < wx && P.y + P.h > (q.r - 3) * T && !L.s2.toy1.some((b) => b.k === 'ball' && !b.done && Math.abs(b.x - P.x) < 3 * T)) { if (++q.near === 40) { q.near = -160; t1Pop(wx - 4, P.y - 26, touchFirst() ? 'KICK!' : 'X = KICK!', '#ffe07a', 90); SFX.pop(); } } else q.near = Math.min(0, q.near | 0);
     if (!q.left || !(P.kickT > 0)) { q.kicked = false; return; }
     if (q.kicked || P.dead) return; const b = kickBox();
     for (let r = Math.floor(b.y / T); r <= Math.floor((b.y + b.h - 1) / T); r++) for (let c = Math.floor(b.x / T); c <= Math.floor((b.x + b.w - 1) / T); c++) {
@@ -16270,7 +16287,7 @@ T1.ball = {   /* o: r0, max (how big), auto (at the top of a hill: it goes by it
     return 0;
   },
   tick(q) {
-    if (q.done) return;
+    if (q.done) { if (q.again && ++q.done.t > 80) { (q.old = q.old || []).push(q.done); q.again = false; T1.ball.home(q); SFX.pop(); } else return; }
     if (q.new > 0) q.new--;
     /* gone out of sight: a new one is where it always was */
     if (q.moved && (Math.abs(q.x - P.x) > W * 1.15 || q.y > H + 60)) { if (++q.lost > 50) { T1.ball.home(q); return; } } else q.lost = 0;
@@ -16328,17 +16345,17 @@ T1.ball = {   /* o: r0, max (how big), auto (at the top of a hill: it goes by it
     a = Math.round(Z.x0 / T); b = Math.round(Z.x1 / T) - 1; const ga = t1Ground(a * T - 4, 4 * T - up * T), gb = t1Ground((b + 1) * T + 4, 4 * T - up * T);
     const br = Math.max(Math.floor((ga == null ? 192 : ga) / T), Math.floor((gb == null ? 192 : gb) / T));
     for (let x = a; x <= b; x++) for (let r = br; r <= 13; r++) L.g[(r + up) * L.w + x] = 1;
-    L.s2.hazards = L.s2.hazards.filter((h) => h !== Z); q.done = { a: a, b: b, y: br * T, t: 0 };
+    L.s2.hazards = L.s2.hazards.filter((h) => h !== Z); q.done = { a: a, b: b, y: br * T, t: 0 }; q.again = L.s2.toy1.some((f) => f.k === 'fort' && f.left > 0 && f.c > q.c && f.c < q.c + 34);   /* (rolled away the wrong way: the fort still needs one) */
     if (P.x + P.w > a * T && P.x < (b + 1) * T && P.y + P.h > br * T) { P.y = br * T - P.h; P.vy = -3; }
     q.st.forEach((s, i) => t1Fling(s.f, q.x, br * T - 6, (i % 2 ? 1 : -1) * rand(0.6, 2.4))); if (q.st.length) t1Pop(q.x, br * T - 34, 'HA HA HA!', '#ff9fd0', 60);
     SFX.slam(); AudioSys.tone(300, 0.2, { type: 'triangle', vol: 0.12, slide: 90 }); t1Pop((a + b + 1) * 8, br * T - 20, 'PLOP!', '#ffe07a', 60); sparks(q.x, br * T, 18, ['#ffffff', '#cfe0f6', '#8fd0f8']); for (let k = 0; k < 10; k++) dust(rand(a * T, (b + 1) * T), br * T, 1, '#ffffff'); xJingle();
   },
   draw(q, ox) {
-    if (q.done) {
-      const D = q.done, x = D.a * T - ox, w = (D.b - D.a + 1) * T, y = D.y; if (x > W || x + w < 0) return;
+    for (const D of (q.old || []).concat(q.done || [])) {
+      const x = D.a * T - ox, w = (D.b - D.a + 1) * T, y = D.y; if (x > W || x + w < 0) continue;
       ctx.fillStyle = '#8fa9d4'; ctx.fillRect(x, y, w, 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 2, y - 2, w + 4, 4); ctx.fillStyle = '#e4eefc'; for (let k = 0; k < w; k += 8) ctx.fillRect(x + k + 2, y - 3 - (k * 7 % 3), 5, 3);
-      return;
     }
+    if (q.done) return;
     const x = Math.round(q.x - ox), R = q.R * (q.new > 0 ? 1 - q.new / 30 : 1); if (x < -60 || x > W + 60) { return; }
     ctx.fillStyle = 'rgba(84,120,180,.34)'; const c0 = Math.max(0, Math.floor(camX / T)), c1 = Math.min(L.w - 1, c0 + W / T + 1); for (let c = c0; c <= c1; c++) if (q.tr[c]) ctx.fillRect(c * T - ox, q.tr[c], T, 2);
     const sq = q.sq > 0 && !reduced ? Math.sin(q.sq / 8 * Math.PI) * 0.12 : 0;
@@ -16349,6 +16366,76 @@ T1.ball = {   /* o: r0, max (how big), auto (at the top of a hill: it goes by it
     ctx.fillStyle = '#6a4a2a'; ctx.fillRect(R * 0.35, -R * 0.5, Math.max(3, R * 0.5), 1.5); ctx.fillRect(R * 0.6, -R * 0.5 - 2, 1.5, 3); ctx.fillStyle = '#3f8a3a'; ctx.fillRect(-R * 0.62, R * 0.24, 3, 2);
     for (const s of q.st) { ctx.save(); ctx.rotate(s.a); ctx.translate(R * 0.86, 0); ctx.rotate(Math.PI / 2 + Math.sin(frame / 4 + s.a) * 0.16); ctx.scale(0.86, 0.86); t1Foe(s.f); ctx.restore(); }
     ctx.restore();
+  }
+};
+/* ---- the garland of bells (2026-12-23, the inspection: "the plain ground between the toys is long") ----
+   One carol to a level, in up to four parts, hung over its calm ground: high notes hang high, so the tune is a path to run and jump
+   along. A bell rings its note at a touch, in any order, and stays lit; a whole garland gives 3 candy canes, the level's whole carol 15.
+   o: s (the carol), p (which part), w (how many columns). All the carols are old ones anyone may use; everything is in C, the key of
+   the music under the levels. */
+const T1_TUNES = {   /* [note, beats]: C5 = 72 */
+  jingle: [[[76, 1], [76, 1], [76, 2], [76, 1], [76, 1], [76, 2]], [[76, 1], [79, 1], [72, 1.5], [74, 0.5], [76, 2]], [[77, 1], [77, 1], [77, 1.5], [77, 0.5], [77, 1], [76, 1], [76, 1]], [[79, 1], [79, 1], [77, 1], [74, 1], [72, 2]]],
+  deck: [[[79, 1.5], [77, 0.5], [76, 1], [74, 1], [72, 1], [74, 1], [76, 1], [72, 1]], [[74, 0.7], [76, 0.7], [77, 0.7], [74, 0.7], [76, 1.5], [74, 0.7], [72, 1], [71, 1], [72, 1]], [[74, 1.5], [76, 0.5], [77, 1], [74, 1], [76, 1.5], [77, 0.5], [79, 1]], [[81, 0.7], [81, 0.7], [81, 0.7], [81, 0.7], [79, 1.4], [77, 0.7], [76, 1], [74, 1], [72, 1]]],
+  wish: [[[67, 1], [72, 1], [72, 0.6], [74, 0.6], [72, 0.6], [71, 0.6], [69, 1], [69, 1]], [[69, 1], [74, 1], [74, 0.6], [76, 0.6], [74, 0.6], [72, 0.6], [71, 1], [67, 1]], [[67, 1], [76, 1], [76, 0.6], [77, 0.6], [76, 0.6], [74, 0.6], [72, 1], [69, 1]], [[67, 0.7], [67, 0.7], [69, 1], [74, 1], [71, 1], [72, 1]]],
+  tree: [[[67, 0.7], [72, 0.9], [72, 0.5], [72, 1.2], [74, 0.7], [76, 0.9], [76, 0.5], [76, 1]], [[76, 0.7], [74, 0.7], [76, 0.7], [77, 1.2], [71, 1], [74, 1], [72, 1]], [[79, 0.7], [79, 0.7], [76, 0.7], [81, 1.4], [79, 0.7], [79, 0.7], [77, 1]], [[77, 0.7], [77, 0.7], [74, 0.7], [79, 1.4], [77, 0.7], [77, 0.7], [76, 1]]],
+  joy: [[[84, 1.4], [83, 1], [81, 0.6], [79, 1.8], [77, 0.8], [76, 1.3], [74, 1.2], [72, 1]], [[79, 0.7], [81, 1.4], [81, 0.7], [83, 1.4], [83, 0.7], [84, 1]], [[84, 0.8], [84, 0.6], [83, 0.6], [81, 0.6], [79, 1], [79, 0.7], [77, 0.6], [76, 1]], [[84, 1.4], [81, 0.7], [79, 1.1], [77, 0.6], [76, 1], [74, 1], [72, 1]]],
+  house: [[[79, 1], [79, 0.7], [81, 0.7], [79, 1], [76, 1], [72, 1], [76, 1], [79, 1]], [[81, 1], [81, 0.7], [81, 0.7], [79, 1], [76, 1], [74, 1], [79, 1]], [[77, 1], [77, 1], [81, 1.4], [79, 0.7], [79, 0.7], [76, 1], [79, 1]], [[81, 1], [79, 1], [76, 1], [74, 1], [79, 1], [72, 1]]],
+  king: [[[72, 1], [72, 1], [72, 1], [74, 1], [72, 1], [72, 1], [67, 1]], [[69, 1], [67, 1], [69, 1], [71, 1], [72, 1], [72, 1]], [[79, 1], [77, 1], [76, 1], [74, 1], [76, 1], [74, 1], [72, 1]], [[67, 0.8], [67, 0.8], [69, 1], [71, 1], [72, 1], [72, 1]]],
+  jolly: [[[76, 1], [76, 1], [76, 1], [76, 1], [74, 1], [74, 1], [74, 1]], [[72, 1], [72, 1], [72, 1], [72, 1], [76, 1]], [[69, 1], [69, 1], [69, 1], [69, 1], [67, 1], [67, 1], [72, 1]], [[74, 1], [72, 1], [74, 1], [76, 1], [72, 1]]],
+  auld: [[[67, 1], [72, 1.4], [72, 0.6], [72, 1], [76, 1], [74, 1.4], [72, 0.6], [74, 1]], [[76, 1], [72, 1.4], [72, 0.6], [76, 1], [79, 1], [81, 1]], [[81, 1], [79, 1.4], [76, 0.6], [76, 1], [72, 1], [74, 1.4], [72, 0.6], [74, 1]], [[76, 1], [72, 1.2], [69, 0.7], [69, 1], [67, 1], [72, 1]]]
+};
+const T1_NOTE = ['#ff5a5a', '#ff9a3a', '#ffd23a', '#5ad06a', '#4ac8d8', '#5aa8ff', '#b58cff', '#ff8ad0'];
+let t1BellPix = null;
+function t1Bell(k) {   /* the bell's picture: 0 gold, 1 to 8 lit */
+  if (!t1BellPix) {
+    t1BellPix = [];
+    for (let n = 0; n <= T1_NOTE.length; n++) {
+      const c = document.createElement('canvas'); c.width = 14; c.height = 15; const g = c.getContext('2d'), R = (f, a, b, w, h) => { g.fillStyle = f; g.fillRect(a, b, w, h); }, A = n ? T1_NOTE[n - 1] : '#f6c445';
+      R('#1b1220', 5, 0, 4, 2); R('#1b1220', 4, 1, 6, 2); R('#1b1220', 3, 2, 8, 8); R('#1b1220', 2, 5, 10, 6); R('#1b1220', 1, 9, 12, 4); R('#1b1220', 5, 12, 4, 3);
+      R(n ? '#ffffff' : '#e8364b', 6, 0, 2, 2); R(A, 4, 3, 6, 7); R(A, 3, 6, 8, 5); R(A, 2, 10, 10, 2); R('#ffffff', 4, 4, 2, 5); R(n ? '#ffffff' : '#a8741a', 9, 5, 1, 6); R(n ? '#ffffff' : '#a8741a', 2, 11, 10, 1); R('#fff3b0', 6, 12, 2, 2);
+      t1BellPix.push(c);
+    }
+  }
+  return t1BellPix[k];
+}
+T1.tune = {
+  set(q) {
+    const N = (T1_TUNES[q.o.s] || T1_TUNES.jingle)[q.o.p % 4], all = N.slice(0, -1).reduce((a, n) => a + n[1], 0), step = Math.min(2.5, (q.o.w || 10) / all) * T, lo = Math.min(...N.map((n) => n[0])), hi = Math.max(...N.map((n) => n[0]));
+    let b = ((q.o.w || 10) * T - all * step) / 2; q.n = []; q.left = N.length;
+    for (const [m, d] of N) {   /* running rings the low notes, a little hop the high ones too: most of the tune plays itself */
+      const x = q.c * T + 8 + b, g = t1Ground(x, q.r * T); b += d * step;
+      q.n.push({ x: x, y: (g == null ? (q.r + 1) * T : g) - 18 - Math.round((m - lo) / Math.max(5, hi - lo) * 21), m: m, on: 0, s: 0 });
+    }
+    q.all = L.s2.toy1.filter((t) => t.k === 'tune').length;
+  },
+  ring(q, n) {
+    n.on = 1; n.s = 40; q.left--; const f = 440 * Math.pow(2, (n.m - 57) / 12);
+    AudioSys.tone(f, 0.9, { type: 'triangle', vol: 0.15 }); AudioSys.tone(f * 2.01, 0.4, { type: 'sine', vol: 0.06 }); AudioSys.tone(f * 5.4, 0.12, { type: 'sine', vol: 0.03 });
+    const c = T1_NOTE[(n.m + 4) % 8]; sparks(n.x, n.y, 5, [c, '#ffffff']);
+    if (AudioSys.music && AudioSys.ctx && !Music.ducked && !(VO.now && VO.busy(VO.now))) { const g = AudioSys.music.gain, t = AudioSys.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(Math.min(g.value, 0.26), t); g.linearRampToValueAtTime(0.09, t + 0.05); g.setValueAtTime(0.09, t + 0.9); g.linearRampToValueAtTime(0.26, t + 1.6); }   /* the band listens to him */
+    if (q.left) return;
+    q.done = 1; const last = L.s2.toy1.filter((t) => t.k === 'tune' && !t.done).length, k = q.all - last;
+    [0, 4, 7, 12].forEach((d, i) => AudioSys.tone(523.25 * Math.pow(2, d / 12), 0.5, { type: 'triangle', vol: 0.08, at: 0.22 + i * 0.07 }));
+    addCandle(last || q.all < 2 ? 3 : 15); updHud(); for (const b of q.n) sparks(b.x, b.y, 6, ['#ffd23a', '#ffffff', '#ff5a5a', '#5ad06a']);
+    t1Pop(n.x, n.y - 26, last || q.all < 2 ? '♪ +3 CANDY CANES' + (q.all > 1 ? '  ' + k + ' OF ' + q.all : '') : 'THE WHOLE CAROL! +15', '#ffe07a', 100); if (!last && q.all > 1) { SFX.win(); xJingle(); }
+  },
+  tick(q) {
+    const a = P.x - 6, b = P.x + P.w + 6, c = P.y - 14, d = P.y + P.h + 9;   /* (a generous reach: nearly is close enough for music) */
+    for (const n of q.n) { if (n.s > 0) n.s--; if (n.on ? !P.dead && n.s < 16 && n.x > a && n.x < b && n.y > c && n.y < d && !n.in : !P.dead && n.x > a && n.x < b && n.y > c && n.y < d) { if (n.on) { n.s = 40; const f = 440 * Math.pow(2, (n.m - 57) / 12); AudioSys.tone(f, 0.6, { type: 'triangle', vol: 0.08 }); } else T1.tune.ring(q, n); n.in = 1; } else if (n.in && !(n.x > a && n.x < b && n.y > c && n.y < d)) n.in = 0; }
+  },
+  draw(q, ox) {
+    const N = q.n, x0 = N[0].x - 14 - ox, x1 = N[N.length - 1].x + 14 - ox; if (x1 < -10 || x0 > W + 10) return;
+    /* the string, from post to post: it hangs a little between the bells */
+    const pts = [[x0, N[0].y - 13], ...N.map((n) => [n.x - ox, n.y - 9]), [x1, N[N.length - 1].y - 13]];
+    ctx.strokeStyle = '#1f5a34'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let k = 1; k < pts.length; k++) { const p = pts[k - 1], e = pts[k]; ctx.quadraticCurveTo((p[0] + e[0]) / 2, Math.max(p[1], e[1]) + 3, e[0], e[1]); } ctx.stroke();
+    for (const [x, y, n] of [[x0, pts[0][1], N[0]], [x1, pts[pts.length - 1][1], N[N.length - 1]]]) { const g = t1Ground(x + ox, y + 4); if (g == null) continue; const a = Math.round(x); ctx.fillStyle = '#1b1220'; ctx.fillRect(a - 2, y - 1, 4, g - y + 1); for (let b = Math.round(y); b < g; b += 3) { ctx.fillStyle = ((b - Math.round(y)) / 3 | 0) % 2 ? '#e8364b' : '#ffffff'; ctx.fillRect(a - 1, b, 2, Math.min(3, g - b)); } ctx.fillStyle = q.done ? '#ffe07a' : '#e8364b'; ctx.fillRect(a - 3, y - 4, 6, 4); }
+    for (let k = 1; k < pts.length; k++) for (const u of [0.33, 0.67]) { const p = pts[k - 1], e = pts[k], lit = reduced || ((frame >> 3) + k * 2 + (u > 0.5 ? 1 : 0)) % 4 || q.done; ctx.fillStyle = lit ? T1_NOTE[(k * 2 + (u > 0.5 ? 1 : 0)) % 8] : '#5a4a5a'; ctx.fillRect(Math.round(p[0] + (e[0] - p[0]) * u) - 1, Math.round(p[1] + (e[1] - p[1]) * u + 1), 2, 2); }
+    for (const n of N) {
+      const x = Math.round(n.x - ox), y = Math.round(n.y), sw = reduced ? 0 : n.s > 0 ? Math.sin(n.s * 0.7) * n.s / 40 * 0.5 : Math.sin(frame / 34 + n.x) * 0.05, col = (n.m + 4) % 8;
+      if (n.on) { ctx.globalAlpha = 0.22 + (n.s > 0 ? n.s / 100 : 0); ctx.fillStyle = T1_NOTE[col]; ctx.beginPath(); ctx.arc(x, y, 10 + (n.s > 28 ? 5 : 0), 0, 6.284); ctx.fill(); ctx.globalAlpha = 1; }
+      ctx.save(); ctx.translate(x, y - 8); ctx.rotate(sw); ctx.drawImage(t1Bell(n.on ? col + 1 : 0), -7, 0); ctx.restore();
+    }
   }
 };
 T1.pins = {   /* snowmen to bowl over; o: n */
@@ -16766,7 +16853,7 @@ T1.nap = {
     F('#1b1220', -20, -22, 7, 20); F(c1, -19, -21, 5, 18); F(c2, -19, -21, 5, 2); F('#1b1220', 13, -22, 7, 20); F(c1, 14, -21, 5, 18); F(c2, 14, -21, 5, 2);
     if (o.lamp) { F('#1b1220', -9, -20, 18, 9); F('#c2414f', -8, -19, 16, 7); F('#ffffff', -7, -20, 14, 2); }
     else if (q.s === 'zz') { const N = loud ? 3 : 1; for (let k = 0; k < N; k++) { const m = ((q.t / (loud ? 46 : 80) + k / 3) % 1), S = loud ? 2 + m * 2 : 1 + m, u = x + 10 + m * 22, v = y - 44 - m * 26; ctx.globalAlpha = 1 - m; ctx.fillStyle = loud ? '#ffffff' : '#c9d8ea'; ctx.fillRect(u, v, S * 5, S); ctx.fillRect(u + S * 3, v + S, S, S); ctx.fillRect(u + S * 2, v + S * 2, S, S); ctx.fillRect(u + S, v + S * 3, S, S); ctx.fillRect(u, v + S * 4, S * 5, S); } ctx.globalAlpha = 1; }
-    if (o.snore && q.s === 'zz') { F('#1b1220', -15, -56, 30, 5); F(loud ? '#44c55a' : '#ff6b6b', -14, -55, Math.max(1, Math.round(28 * (loud ? 1 - (q.t % 190) / 112 : 1 - (q.t % 190 - 112) / 78))), 3); }   /* how long she goes on */
+    if (o.snore && q.s === 'zz') { F('#1b1220', -15, -56, 30, 5); F(loud ? '#44c55a' : '#ff6b6b', -14, -55, Math.max(1, Math.round(28 * (loud ? 1 - (q.t % 190) / 112 : 1 - (q.t % 190 - 112) / 78))), 3); ctx.font = 'bold 7px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#1b1220'; const w = loud ? 'WALK' : 'STOP'; for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ctx.fillText(w, x + i, y - 60 + j); ctx.fillStyle = loud ? '#7be38f' : '#ff9a9a'; ctx.fillText(w, x, y - 60); ctx.textAlign = 'left'; }   /* how long she goes on */
   }
 };
 /* ===== the end of TOYS OF CHRISTMAS WORLD 1 ===== */

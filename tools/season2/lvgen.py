@@ -250,8 +250,37 @@ class Act:
             S = saves + [end]; g, x0, x1 = max((S[k + 1] - S[k], S[k], S[k + 1]) for k in range(len(S) - 1)); mid = [c for c in ok if x0 + 35 <= c <= x1 - 25]
             if g <= most or not mid: break
             c = min(mid, key=lambda c: abs(c - (x0 + x1) / 2)); saves = sorted(saves + [c]); self.cps = sorted(self.cps + [[c, H[c] // 16]])
+    def tunes(self, H, n=4):
+        """the garlands of bells (Christmas, 2026-12-23, the inspection: "the plain ground between the toys is long"): a carol in four parts, hung over
+        the calm ground of a level (index.html T1.tune). Placed after the land is made, like the flags: no level changes its shape"""
+        L = self.L; song = getattr(L, 'tune', None)
+        if song is None or not L.acts: return
+        E = self.extra; k = L.acts.index(self); done = L.__dict__.setdefault('tuned', []); want = min(3, -(-(n - len(done)) // max(1, len(L.acts) - k)))
+        rooms = [q['col'] for q in E.get('puzzles', [])]; end = (E['arena']['col'] - 6) if E.get('arena') else self.c - 6
+        no = [(x - 2, x + 29) for x in rooms] + [(h[0] - 3, h[2] + 4) for h in self.hazards] + [(c[0] - 1, c[0] + 1) for c in self.cps + self.ladders + self.vines]
+        top = lambda c: (H[c] if 0 <= c < len(H) and H[c] is not None else 192) // 16   # (what hangs four rows over the ground is no trouble: a gift block, a high shelf)
+        no += [(t[0] - 1, t[0] + 1) for v in self.tiles.values() for t in v if t[1] >= top(t[0]) - 3] + [(q[0] - 1, q[2] + 1) for q in self.solid if q[1] < 12 and q[3] >= top(q[0]) - 3] + [(q[0] - 8, q[0] + 8) for q in E.get('signs', [])]
+        no += [(q[0] - 5, q[0] + 5) for q in E.get('hands', [])] + [(c - 1, c + 1) for c, r in E.get('iceblocks', [])]
+        for key in ('toy1', 'toys2', 'w3', 'toys4', 'july', 'rides', 'zips', 'lifts', 'rollers'):
+            for q in E.get(key, []):
+                x = next((v for v in q if isinstance(v, (int, float)) and not isinstance(v, bool)), None) if isinstance(q, list) else q.get('col')
+                if x is None: continue
+                o = next((v for v in (q if isinstance(q, list) else [q]) if isinstance(v, dict)), {}); w = o.get('w') or 0
+                far = max([x + 6, x + (w if isinstance(w, (int, float)) else 0) + 2, (o.get('end') or 0) + 2] + ([q[3] + 1] if key == 'w3' and len(q) > 3 and isinstance(q[3], int) and q[3] > x else []))
+                no.append((x - 5, far))
+        calm = {c for r in self.route if r[0] in ('run', 'open_area') and r[2] and r[2][0] >= 5 for c in range(r[1], r[1] + r[2][0])}
+        ok = [c for c in range(14, min(end, self.c)) if c in calm and H[c] is not None and not any(p <= c <= q for p, q in no)]
+        spans = []
+        for c in ok:
+            R = [H[k] for k in range(spans[-1][0], c + 1)] if spans else []
+            if spans and spans[-1][1] == c - 1 and abs(H[c] - H[c - 1]) <= 16 and max(R) - min(R) <= 32: spans[-1][1] = c   # (over a rise they follow the ground)
+            else: spans.append([c, c])
+        spans = sorted([s for s in spans if s[1] - s[0] >= 9], key=lambda s: s[0] - s[1])[:max(0, want)]
+        for c0, c1 in sorted(spans):
+            w = min(c1 - c0, 24); c0 += (c1 - c0 - w) // 2; self.candles = [q for q in self.candles if not (c0 - 1 <= q[0] <= c0 + w + 1 and min(H[c0:c0 + w + 1]) // 16 - 5 <= q[1])]
+            E.setdefault('toy1', []).append(['tune', c0, min(H[c0:c0 + w + 1]) // 16 - 1, {'s': song, 'p': len(done), 'w': w}]); done.append(c0)
     def pack(self, H, sol, own):
-        if own is True and hasattr(self.L, 'xn'): self.flags(H)
+        if own is True and hasattr(self.L, 'xn'): self.flags(H); self.tunes(H)
         a = {'id': self.id, 'name': self.name, 'cols': self.c, 'heights': H if own else '@H%d' % self.c}
         if self.extra.get('dark'): a['dark'] = self.extra['dark']
         a['s2checkpoints'] = self.cps

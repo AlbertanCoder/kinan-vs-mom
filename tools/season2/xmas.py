@@ -46,11 +46,15 @@ LAND = {1: (3, 'hills', .8), 2: (3, 'mix', .7), 3: (4, 'steps', .9), 4: (3, 'ste
         25: (3, 'hills', .8), 26: (3, 'hills', .8), 27: (3, 'mix', .8), 28: (4, 'mix', .8), 29: (2, 'hills', .5)}
 # how wide the pits are, in turn: never the same one twice running (he clears 6)
 PITS = [(.0, [2, 3, 3, 4, 2]), (.3, [3, 4, 2, 4, 3]), (.45, [4, 3, 5, 2, 4]), (.6, [4, 5, 3, 5, 4]), (.75, [5, 4, 5, 3, 5])]
+# the garland of bells in each level, a carol in four parts (index.html T1_TUNES). None in 6 (everybody is asleep) and 16 (its own toy is bells he must NOT touch)
+TUNES = {1: 'jingle', 2: 'deck', 3: 'house', 4: 'jolly', 5: 'tree', 7: 'wish', 8: 'king', 9: 'jingle', 10: 'joy', 11: 'deck', 12: 'house', 13: 'wish', 14: 'jolly', 15: 'king',
+         17: 'tree', 18: 'joy', 19: 'auld', 20: 'jolly', 21: 'jingle', 22: 'king', 23: 'auld', 24: 'auld', 25: 'tree', 26: 'jolly', 27: 'joy', 28: 'wish', 29: 'jingle'}
 def lv(W, n, name, theme, song, tier, hazard):
     W = dict(W, n=25 + (n - 1) // 6)   # (each Christmas world has its own number, so no two levels claim one slot)
     L = Level(W, 'xmas-%d' % n, (n - 1) % 6 + 1, name, theme, hazard=hazard, flags={'crawl': True, 'song': song})
     L.tier = RAMP.get(n, tier); L.busy = BUSY.get(n, L.tier); L.xn = n; _pw[0] = 0; L.land = LAND.get(n); L.gn = n
     L.talk_run, L.talk_max = 4.2, 14   # how fast he really gets along (robot runs: 3.7 columns a second), and how far a line may be moved
+    L.tune = TUNES.get(n)
     L.rope_rd_max = 0.0 if n < 19 else 0.45    # the easy rope gaps: two ropes, close together (World 4: three)
     return L
 
@@ -184,6 +188,18 @@ def room(a, kind, before=2, after=8, light=0):   # light: one step easier (a lev
     a.extra.setdefault('puzzles', []).append(p); a.c += 28
     if after: a.run(after)
     return x
+_wr = Level.write
+def write(self, path, header):   # nobody on foot stands where a jump over a pit comes down (2026-12-23, the inspection: an elf in level 4 did)
+    for a in self.acts:
+        for h in a.hazards:
+            for f in a.foes:
+                if f[1] >= 11 and h[2] < f[0] <= h[2] + 4:
+                    free = [c for c in range(h[2] + 5, h[2] + 10) if any(g[0] <= c <= g[1] for g in a.ground) and not any(q[0] - 2 <= c <= q[2] + 3 for q in a.hazards) and not any(q[0] - 1 <= c <= q[2] + 1 for q in a.solid) and not any(g is not f and abs(g[0] - c) < 2 for g in a.foes)]
+                    print(f'  {self.id}: a monster at {f[0]} moves to {free[0] if free else "(nowhere: gone)"}, a pit ends at {h[2]}')
+                    f[0] = free[0] if free else -99
+        a.foes = [f for f in a.foes if f[0] != -99]
+    _wr(self, path, header)
+Level.write = write
 def crowd(L, per100):   # World 4 is the busiest one (2026-12-23, an outside check: "7.0 monsters per 100 columns in World 3, 6.4 in World 4"): more of the place's own, spread over the runs that have the most room
     acts = L.acts; width = sum(a.c for a in acts); spots = []
     for a in acts:
@@ -232,7 +248,7 @@ a.say(a.c, 'DAD', 'Hey bud. What do snowmen eat for breakfast? FROS... hee... FR
 a.say(a.c, 'KINAN', '...Frosted flakes. EVERY year, Dad. Every single year.')
 a.run(12); cast(a, a.c - 5, 'dad', bark='HEE HEE HEE!'); a.gap(3); a.run(12, foes=0)   # (the very first level is the gentlest one)
 a = L.act('THE SNOW FORTS')
-a.say(3, 'CHENOA', 'Little bro, somebody built the biggest snow forts EVER. Climb them!')
+a.say(3, 'CHENOA', 'Little bro, somebody built the biggest snow forts EVER. Knock, knock!')
 a.run(14, fly=True); cast(a, 11, 'chenoa', bark='RACE YOU TO THE TOP!')
 a.say(a.c, 'MOM', 'I knitted you a SPARE toque, Kinan. It takes one hit for you. Do NOT lose this one too.')
 a.highblock(); a.gap(3)
@@ -380,7 +396,9 @@ a.say(2, 'KINAN', '(whispering) Christmas Eve. Midnight. My present is SOMEWHERE
 a.say(12, 'DAD', "(asleep) Zzz... knock knock... zzz... who's there... zzz... snow... SNOW laughing matter... zzz.")
 a.say(13, 'KINAN', 'He tells jokes in his SLEEP.')
 T1.nap_dad(a); cast(a, 25, 'grandpa', hat=False, bark='TWO OUT OF TEN.')
-a.gap(3); a.run(12, fly=True); a.gap(3); a.run(8); T1.nap_mom(a); a.gap(3); a.run(12)
+a.gap(3); a.run(12, fly=True); a.gap(3); a.run(8)
+a.say(a.c - 3, 'KINAN', '(whispering) When she SNORES, I walk. When she stops... I stop.', hold=True)
+T1.nap_mom(a); a.gap(3); a.run(12)
 a.say(a.c - 8, 'CHENOA', "Little bro?! I'm NOT eating Santa's cookies. You didn't see me. I didn't see you. Go.")
 cast(a, a.c - 5, 'chenoa', bark='CRUNCH.', gift=5)
 a.run(12, foes=2, hidden=True); room(a, 'socks')
