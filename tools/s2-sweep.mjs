@@ -197,6 +197,15 @@ function pageInstall() {
       if (P.onGround && feet > o.y - (o.two ? 38 : 18) && feet <= o.y + 2 && o.x - (P.x + P.w) < 5 && o.x > P.x && (!o.free || o.x >= o.xb - 2)) return { jump: 18 };   /* it goes no farther: over it */
       return null;
     },
+    fall(o, g, m, me) {   /* a waterfall down a wall: freeze it, then up its ledges */
+      const { P, L, T } = g, { cx, feet } = me; if (cx > o.x + 46 || cx < o.x - 12 * T || feet < o.top + 20) return null;
+      const pd = L.s2.w3.find((q) => q.k === 'pedal' && o.x >= q.a && o.x < q.b);
+      if (!o.s) { if (P.onGround && Math.abs(cx - pd.x) < 15 && pd.on) m.w3off = m.f; return { tx: m.f - (m.w3off || -99) < 24 ? pd.x - 40 : pd.x }; }
+      const up1 = o.pads.filter((q) => !q.off && q.y < feet - 8).sort((a, b) => b.y - a.y)[0], mid = up1 ? up1.x + up1.w / 2 : o.x + 90;
+      if (!P.onGround) return { tx: m.w3mid || mid, noHaz: true };
+      m.w3mid = mid;
+      return { tx: mid, noHaz: true, jump: (up1 ? Math.abs(mid - cx) < 20 + (a0.clumsy ? Math.random() * 12 : 0) : true) ? 20 : 0 };
+    },
   };
   const toysW3 = (g, m, me) => { for (const o of g.L.s2.w3 || []) if (toyW3[o.k] && Math.abs(o.x - me.cx) < 26 * g.T) { const r = toyW3[o.k](o, g, m, me); if (r) return r; } return null; };
   /* ==== end of the toys of Christmas World 3 ==== */
