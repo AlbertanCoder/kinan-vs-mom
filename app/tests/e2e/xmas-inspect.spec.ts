@@ -107,3 +107,13 @@ test('after the present of a case he walks on into the next world by himself', a
   await expect.poll(() => page.evaluate(() => { const s = (window as unknown as Win).KINAN?.state?.(); return s ? [s.world, s.at] : null; }), { timeout: 30_000 }).toEqual([2, 0]);
   expect(errors).toEqual([]);
 });
+
+test('whoever turned the music down keeps it down after a voice line and a bell', async ({ page }) => {
+  await open(page); await page.locator('body').click({ position: { x: 5, y: 5 } }); await page.keyboard.press('ArrowUp'); await level(page, 'xmas-1');
+  const band = () => page.evaluate(() => (window as unknown as { __k11: { audioInfo: () => { band: number | null } } }).__k11.audioInfo().band);
+  const set = (v: string) => page.evaluate((x) => { const e = document.querySelector('#volMusic') as HTMLInputElement; e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+  const ring = () => page.evaluate(() => { const k = (window as unknown as Win).__k11, q = k.petWorld().L.s2.toy1.filter((t) => t.k === 'tune').find((t) => t.n.some((b) => !b.on))!, b = q.n.find((t) => !t.on)!; k.godMode(true); k.teleport(b.x - 30); k.step(3, {}); const P = k.petWorld().P; P.x = b.x - P.w / 2; P.y = b.y - 10; for (let t = 0; t < 20 && !b.on; t++) k.step(1, {}); return b.on; });
+  if (await band() == null) { test.skip(true, 'no sound on this machine'); return; }
+  await set('0'); expect(await ring()).toBeTruthy(); await page.waitForTimeout(2200); expect(await band()).toBeLessThan(0.002);
+  await set('100'); expect(await ring()).toBeTruthy(); await page.waitForTimeout(2400); expect(await band()).toBeGreaterThan(0.1);
+});

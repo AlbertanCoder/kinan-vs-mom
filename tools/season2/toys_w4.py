@@ -36,7 +36,7 @@ def key3(a, golden=True):       # three lifts, each with a beat of its own: stop
 # ---- 19 ONE TICK: things = [look, wide, [[dx, h] at tick 0, 1, 2, ... round and round]]
 def beat1(a, visible=None):     # safe: the plates are a little too high; one tick later they are a step
     x = a.c; a.g(x, x + 18); wall(a, x + 13, x + 15, 9)
-    a.cand([[x + 7, 5], [x + 10, 4], [x + 11, 4], [x + 13, 2], [x + 15, 2], [x + 17, 8]]); seen(a, x + 14, top(9) - 4, visible)
+    a.cand([[x + 7, 5], [x + 10, 4], [x + 11, 4], [x + 13, 2], [x + 15, 2], [x + 17, 8]]); seen(a, x + 14, top(9) - 3, visible)   # (one row lower: a tablet's top bar hid it)
     toy(a, 'beat', x, 19, knobs=[[2, 4]], things=[['plates', 2.5, [[6, 6.4], [6, 3.2], [6, .8]]], ['cake', 3, [[9.4, 6.2]]]], bank=[0, 13], way=[['pad', 0], ['pad', 1], ['at', 13, 16, 9]])
 def beat2(a):                   # a pit: the dog jumps over it and back, the popcorn goes up and down. Which tick is a bridge?
     x = a.c; a.g(x, x + 6); pit(a, x + 7, x + 18); a.g(x + 19, x + 24)

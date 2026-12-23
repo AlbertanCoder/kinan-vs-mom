@@ -882,7 +882,7 @@ a = L.act('THE CASE')
 a.lay = [[0, 0]]   # one flat floor: this is indoors (index.html whRoom draws the party room over these columns)
 a.say(0, 'KINAN', 'And here they are. ALL the suspects. In ONE room.')
 room(a, 'case', before=0, after=0)
-a = L.act('THE CONFESSION')
+a = L.act('THE CONFESSION'); a.quiet = True   # (the family's big scene: no bells over it)
 a.lay = [[0, 0]]
 x = 0; a.run(112, foes=0)
 cast(a, 9, 'clock', runs=True); cast(a, 21, 'grandma', bark='THE MITTEN WAS MINE.'); cast(a, 24, 'chenoa', bark='THE CRUMBS TOO.'); cast(a, 17, 'annie', bark='MY BATTERY!'); cast(a, 47, 'dad', bark='THAT IS A LOAD OFF MY MINUTE!'); cast(a, 27, 'mom', bark='MY SOCK.'); cast(a, 34, 'shad', bark='MY PENCIL.')

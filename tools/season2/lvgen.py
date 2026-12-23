@@ -254,12 +254,13 @@ class Act:
         """the garlands of bells (Christmas, 2026-12-23, the inspection: "the plain ground between the toys is long"): a carol in four parts, hung over
         the calm ground of a level (index.html T1.tune). Placed after the land is made, like the flags: no level changes its shape"""
         L = self.L; song = getattr(L, 'tune', None)
-        if song is None or not L.acts: return
-        E = self.extra; k = L.acts.index(self); done = L.__dict__.setdefault('tuned', []); want = min(3, -(-(n - len(done)) // max(1, len(L.acts) - k)))
+        if song is None or not L.acts or getattr(self, 'quiet', False): return
+        E = self.extra; k = L.acts.index(self); done = L.__dict__.setdefault('tuned', []); want = min(3, -(-(n - len(done)) // max(1, sum(not getattr(a, 'quiet', False) for a in L.acts[k:]))))
         rooms = [q['col'] for q in E.get('puzzles', [])]; end = (E['arena']['col'] - 6) if E.get('arena') else self.c - 6
         no = [(x - 2, x + 29) for x in rooms] + [(h[0] - 3, h[2] + 4) for h in self.hazards] + [(c[0] - 1, c[0] + 1) for c in self.cps + self.ladders + self.vines]
         top = lambda c: (H[c] if 0 <= c < len(H) and H[c] is not None else 192) // 16   # (what hangs four rows over the ground is no trouble: a gift block, a high shelf)
         no += [(t[0] - 1, t[0] + 1) for v in self.tiles.values() for t in v if t[1] >= top(t[0]) - 3] + [(q[0] - 1, q[2] + 1) for q in self.solid if q[1] < 12 and q[3] >= top(q[0]) - 3] + [(q[0] - 8, q[0] + 8) for q in E.get('signs', [])]
+        C = sorted(c[0] for c in E.get('cast', []) if c[2] != 'clue'); no += [(p - 1, q + 1) for p, q in zip(C, C[1:]) if q - p <= 7]   # (never over a scene with two or more of the family; one alone may stand under a bell)
         no += [(q[0] - 5, q[0] + 5) for q in E.get('hands', [])] + [(c - 1, c + 1) for c, r in E.get('iceblocks', [])]
         for key in ('toy1', 'toys2', 'w3', 'toys4', 'july', 'rides', 'zips', 'lifts', 'rollers'):
             for q in E.get(key, []):
