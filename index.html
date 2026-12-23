@@ -15,7 +15,9 @@
 <style id="embedded-fonts">
 /* Pixelify Sans + Nunito load from the local copies in fonts/ (sw.js precaches them; both are variable fonts, 400-700).
    The old embedded Pixelify copy was a data: URL broken over two lines, which CSS rejects, so the game fell back to monospace (QA 2026-10-28). */
-@font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/pixelify-sans-latin.woff2) format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/pixelify-sans-latin.woff2) format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/pixelify-sans-latin.woff2) format('woff2')}
+/* KV Clear (tools/font/clear.py): 2 5 7 B C E F G J L S T Z e, easy to tell apart */@font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:400;font-display:block;unicode-range:U+32,U+35,U+37,U+42,U+43,U+45,U+46,U+47,U+4a,U+4c,U+53,U+54,U+5a,U+65;src:url(data:font/woff2;base64,d09GMgABAAAAAAJsAAoAAAAACGAAAAIiAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAgQAKixSIdwE2AiQDIAsgAAQgBWMHIBtzBhCeBXaL81EsFrEZprExPmyP+1g8fL8f7dz3/orJ9E2ihohXhlJNQiZ1SITKRrTyrbrs9HJ5SOavmXqqphd0F/HtgC5jrlnl+P/j3mljbF/Cbc2s7tW91uIE+vQv+qOxrK1Zomtw1GXUttiySreo38d1MWkZqtLuUU678VKFgic4cJc+hlH388f/p+TP0dTzh7mpNqNdFlRbeHZtp2ZZpVETpqzZsmvfOVfcL8nTr9oQnP2V8uu+zdNQ9pTKvyAqqtnq1ZE1uWwQT4kvpF5A0YJYrUqdKtNeq1rVn1QWAvlmNLgVdRqI+3PlBvkQQx7qgYKAAq1AmYU8ixysZQvCeP+3chGDQq4OUOeRWm/Vc2/2fw5KJfQ80PquMbTBVXyOg950oIH9URg/uEMwS/qvGl1+NPSS+idueHMdcvn61Wgc/ZJoefbqFbd1woaHZG/m2JtHDvmmxQFyFzPvq06zwj04jvsGMWYheEj4NQhGHvojz4Gvdw8ye3Gng15QvuX8LOc4PF4BjzAo0THx2kitkBkC8F2B7Zb1xuukFzh+pVE/CtdH/yzipaWfXfXmOhvatRIxiYgTN6/zvRkEgr5vv99M5/9V53wKP07aBz01X/5NDekFskSL6OuaT7vpEgv0b10yUtn7vhJoMqIOJJ7zhUkBQjWi9FyValkUNUKzphgxaTS09/xrPvbJ3S5vzwXD1jxz321x1zPue+g5KINnHgA=) format('woff2')}@font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:700;font-display:block;unicode-range:U+32,U+35,U+37,U+42,U+43,U+45,U+46,U+47,U+4a,U+4c,U+53,U+54,U+5a,U+65;src:url(data:font/woff2;base64,d09GMgABAAAAAAJ4AAoAAAAACFAAAAIuAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAgQAKiwyIdwE2AiQDIAsgAAQgBVoHIBtqBgguCuyG4xOddiNhOEM13kgvWtsISToJyP3eNkmBaDwgKwYFZOwXrkL3wDrUtfcqyk8nN/+OdiAINE5brbgsPCtgBU7BWsDGi889YO+u7eBtgBKQIl4OLA9B4v//v3d6G2NqZG3N9L9/uq1FsCj7v7GBojXE8rUwoAQ3xlYVMpa69XD/KmbZ2XhEKZ7GlC9P4B1w5r6DQffJ/v8mfQSLSbvcKyKhThJQJ88jGlRJCgwaMWbJmk3b9py4z4x+3aIV/u6v9N/fTmdFFpkLIC9iLVNKWum6DjwQPoktgDzBwiKFShXG4ZJWGn9SkOcUXwa6ClAa2t9LE41u8wPFoldAlCqzTGC9bB+aq2IqBNhWFcUemKarXAqTBkC7qimyrZJAVLF9PnTKPIZluZoH9wg3YenlLLqDkagVFfzSm6ik9VEeZrrGzeQbVR1h0wyhWFYRCC9wXCLy4l+VoGovyvMN0TQ3h3pCaeCGpu5Ahgi5eJyGiUFcCloqThVB1CKAXC0dsMnFJ/7IU+QF+KeeH1JaZd6MCllq8OwPLB9uUzDxg7BSeprhacvI5qGN21h6mmCjbmfit21jHQfuK9XSkEz25o7hVn7mjoK8qTeDgMBz/8+Ry0FfRSn9hl/GnfppM9lX7IiRRBB4VbPiqRkzVfqNCwVCxSUiaKvUrbR7BCvzjAogKELb+ihPkSTkFQuqlLHCqEjb1vbDPPUVdy+z5UCXJY/uXXu36IWNficpAAA=) format('woff2')}
 @font-face{font-family:'Nunito';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/nunito-latin.woff2) format('woff2')}
 </style>
 <style>
@@ -1027,6 +1029,13 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .menu .jworld b{padding-top:4px;font:700 15px/1.15 var(--read);color:var(--gold)}.menu .jworld span{font:700 13.5px/1.15 var(--read);letter-spacing:.02em}.menu .jworld small{font:700 12.5px/1.2 var(--read);color:#cfd2ee}
 .menu .jgrid .mitem.beat small{color:var(--mint)}.menu .jgrid .mitem.open small{color:var(--gold)}
 .menu .jgrid .mitem.here{border-image-source:var(--pxl)}
+.bktabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}
+.menu .bktab{flex-direction:column;gap:1px;min-height:52px}.bktab b{font-size:16px}.bktab span{font:700 13px/1.1 var(--read);letter-spacing:0;opacity:.95}.menu .bktab:not(.on){--c:#232757;color:#cfd2ee}.menu .bktab.on{--c:var(--gold);color:#241a05}
+.bksay{flex:none;display:grid;place-items:center;min-height:58px;margin:0;padding:6px 12px;font:700 16px/1.3 var(--read);text-align:center;color:#fff;background:rgba(0,0,0,.28);border:3px solid var(--signb)}
+.bkgrid{display:grid;gap:7px;flex:1 1 auto;min-height:0}
+.bk-jokes{grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr)}.bk-pieces{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(56px,1fr)}.bk-canes{grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(46px,1fr)}
+.menu .bk{min-height:0;padding:3px 4px 5px;flex-direction:column;gap:2px;--c:#1b1e46;color:#8f94c4;cursor:default;text-align:center;opacity:1}.menu .bk b{font-size:14px;line-height:1.1}.menu .bk small{font:700 12px/1.1 var(--read);letter-spacing:0}
+.menu .bk.got{--c:var(--gold);color:#241a05}.menu button.bk.got{cursor:pointer}.menu .bk.now{--c:#7be3a3}
 .jlevels{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1 1 auto;max-height:340px;margin:auto 0}
 .menu .jlevel{min-height:0;padding:5px 8px 8px;gap:1px}
 .menu .jlevel b{font-size:19px;line-height:1.05}.menu .jlevel span{font:700 13.5px/1.15 var(--read)}.menu .jlevel small{font:700 12.5px/1.15 var(--read)}
@@ -1106,10 +1115,11 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .settab.pi::before{width:27px;height:27px}.menu .settab:not(.on){--c:#232757;color:#cfd2ee}.menu .settab.on{--c:var(--gold);color:#241a05}
 .setgrid{display:block;align-content:start}.setgrp,.setgrp[data-grp=save]{display:none}.setgrp.on{display:grid;gap:9px}.setsign{display:none}
 }
-@media (max-width:640px){.settab{flex-direction:column;gap:1px;min-height:58px;font-size:13.5px}.setgrp.on{grid-template-columns:minmax(0,1fr)}.menu .mcol .mitem{min-height:50px}}
+@media (max-width:640px){.bk-jokes{grid-template-columns:repeat(6,minmax(0,1fr))}.bk-pieces{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-canes{gap:4px}.menu .bk-canes .bk b{font-size:12.5px}.menu .bk-canes .bk small{font-size:11px}.settab{flex-direction:column;gap:1px;min-height:58px;font-size:13.5px}.setgrp.on{grid-template-columns:minmax(0,1fr)}.menu .mcol .mitem{min-height:50px}}
 @media (orientation:landscape) and (max-height:560px){   /* a phone sideways: the board fills the screen, everything on one page */
 .menu{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom))}
 .menuwrap{width:min(860px,100%)}.menubox,.sheetbox{border-width:10px;border-image-width:10px}.menubox{height:100%;max-height:420px}
+.menu .bktab{flex-direction:row;gap:8px;min-height:44px}.bktab b{font-size:15px}.bksay{min-height:44px;font-size:14px;line-height:1.2;padding:3px 10px}.bkgrid{gap:5px}.bk-jokes{grid-auto-rows:minmax(40px,1fr)}.bk-pieces{grid-auto-rows:minmax(44px,1fr)}.bk-canes{grid-auto-rows:minmax(38px,1fr)}
 .mpage{padding:12px 10px 6px;gap:7px}.mbunt{height:10px;background-size:60px 10px}.sheetx{top:8px;right:6px;width:46px;height:44px}
 .mhead,.scrhead{min-height:44px}.mtitle,.scrhead h1.title .t2,.askscr h1.title .t2{font-size:22px;padding:4px 16px 5px;border-width:3px}
 :is(.menu,.screen) .mback{min-height:44px;font-size:16px}
@@ -1270,6 +1280,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
         <button class="mitem c-red" id="s2QuitBtn" type="button" hidden title="Stop the test level here and send Shad your feedback">I'm done: send feedback</button>
         <button class="mitem" id="resetKartBtn" type="button" hidden>Reset kart</button>
         <button class="mitem" id="jumpBtnP" type="button" title="Go straight to any world or level you have reached">Jump to a level</button>
+        <button class="mitem c-xmas" id="bookBtn" type="button" hidden>Christmas book</button>
         <button class="mitem" id="settingsBtn" type="button">Settings</button>
         <button class="mitem" id="partyBtn" type="button">More games</button>
         <button class="mitem" id="howBtn" type="button">How to play</button>
@@ -1342,6 +1353,13 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
     <div class="mpage" id="menuJump" hidden>
       <div class="mhead"><button class="btn mback" id="jumpBack" type="button">◀ Back</button><h2 class="mtitle" id="jumpTitle">Jump to a world</h2></div>
       <div id="jumpBody"></div>
+    </div>
+    <!-- MY CHRISTMAS BOOK (2026-12-23): Dad's forty jokes, the gold puzzle pieces, the golden candy canes -->
+    <div class="mpage" id="menuBook" hidden>
+      <div class="mhead"><button class="btn mback" id="bookBack" type="button">◀ Back</button><h2 class="mtitle">Christmas book</h2></div>
+      <div class="bktabs" id="bookTabs" role="tablist" aria-label="Christmas book"></div>
+      <p class="bksay" id="bookSay" aria-live="polite"></p>
+      <div class="bkgrid" id="bookBody"></div>
     </div>
     <!-- Season 2 test levels: stop early and still send the feedback (Shad, 2026-11-10) -->
     <div class="mpage" id="menuQuit" hidden>
@@ -1641,6 +1659,7 @@ const SFX = {
   boss() { [196, 185, 175, 165].forEach((f, i) => AudioSys.tone(f, 0.18, { type: 'sawtooth', vol: 0.14, at: i * 0.16 })); },
   hit() { AudioSys.tone(620, 0.08, { vol: 0.18 }); AudioSys.tone(300, 0.22, { type: 'sawtooth', vol: 0.14, at: 0.07, slide: 110 }); AudioSys.noise(0.12, { freq: 2400, vol: 0.09 }); },
   thud() { AudioSys.tone(85, 0.22, { type: 'sawtooth', vol: 0.2, slide: 45 }); AudioSys.noise(0.14, { freq: 300, vol: 0.11 }); },
+  badum() { AudioSys.tone(190, 0.11, { type: 'triangle', vol: 0.2 }); AudioSys.tone(140, 0.12, { type: 'triangle', vol: 0.2, at: 0.15 }); AudioSys.noise(0.03, { filter: 'highpass', freq: 1200, vol: 0.12 }); AudioSys.noise(0.03, { filter: 'highpass', freq: 1200, vol: 0.12, at: 0.15 }); AudioSys.noise(0.5, { filter: 'highpass', freq: 5200, vol: 0.13, at: 0.34 }); },
   flag() { [523, 659, 784, 1047].forEach((f, i) => AudioSys.tone(f, 0.1, { vol: 0.1, at: i * 0.07 })); },
   heart() { [659, 784, 988, 1319].forEach((f, i) => AudioSys.tone(f, 0.1, { type: 'triangle', vol: 0.13, at: i * 0.06 })); },
   win() { [523, 659, 784, 1047, 1319].forEach((f, i) => AudioSys.tone(f, 0.14, { vol: 0.12, at: i * 0.1 })); AudioSys.tone(1568, 0.5, { type: 'triangle', vol: 0.1, at: 0.5 }); },
@@ -8962,6 +8981,7 @@ const DEFAULT_PROGRESS = { unlocked: 1, beaten: [], stars: {}, bestScore: {}, to
   tough: 'medium', toughSet: false,   /* HOW TOUGH? easy, medium or hard; toughSet: he has picked one himself */
   autoRun: true,   /* V2: Kinan runs by himself; holding SHIFT or X walks. Off = classic hold-to-run (wantRun()) */
   storyHeard: {},   /* V1: the story lines already heard to the end (each is said once) */
+  jokes: {},   /* Dad's joke book: the jokes heard { xj01: 1 } */
   xmap: null, xmas: {},   /* where he stands on the Christmas maps; the Christmas levels he has finished { 'xmas-1': 1 } */
   goldenCandles: {}, unlockedLevels: [],   /* authored levels (pass A): golden candle per level id; levels a secret exit opened */
   levelsBeaten: {}, wmap: null,   /* the overworld map (2026-10-27): levels finished by id; where Kinan stands { w, at } */
@@ -9059,6 +9079,7 @@ function loadProgress() {
   out.xmas = {};
   if (p.xmas && typeof p.xmas === 'object' && !Array.isArray(p.xmas)) for (const k in p.xmas) if (/^(xmas-([1-9]|1[0-9]|2[0-8])|gift[234]?|pz_(song|scale|socks|puck|train|bake|lights|beam|elves|clocks|crane|art))$/.test(k) && p.xmas[k]) out.xmas[k] = 1;
   { const m = p.xmap; out.xmap = m && typeof m === 'object' && m.w >= 1 && m.w <= 4 && m.at >= 0 && m.at < 8 ? { w: Math.floor(m.w), at: Math.floor(m.at) } : null; }   /* where he stands on the Christmas maps (xmapSpot checks it is open) */
+  out.jokes = {}; if (p.jokes && typeof p.jokes === 'object' && !Array.isArray(p.jokes)) for (const k in p.jokes) if (/^xj\d\d$/.test(k) && p.jokes[k]) out.jokes[k] = 1;
   out.goldenCandles = {};
   if (p.goldenCandles && typeof p.goldenCandles === 'object' && !Array.isArray(p.goldenCandles)) for (const k in p.goldenCandles) if ((levelIdOk(k) || /^xmas-([1-9]|1[0-9]|2[0-8])$/.test(k)) && p.goldenCandles[k]) out.goldenCandles[k] = 1;
   out.unlockedLevels = Array.isArray(p.unlockedLevels) ? p.unlockedLevels.filter((id, k, a) => levelIdOk(id) && a.indexOf(id) === k) : [];
@@ -10020,6 +10041,7 @@ const UI_ART = {
   pad: [['#5b63c4', 2, 5, 12, 5], ['#5b63c4', 1, 8, 4, 5], ['#5b63c4', 11, 8, 4, 5], ['#8a92ee', 2, 5, 12, 1], ['#f4f1e8', 4, 6, 1, 3], ['#f4f1e8', 3, 7, 3, 1], ['#e8364b', 12, 7, 1, 1], ['#f6c445', 10, 8, 1, 1], ['#7be3a3', 11, 6, 1, 1]],
   home: [['#c2323e', 7, 1, 2, 2], ['#c2323e', 5, 2, 6, 2], ['#c2323e', 3, 4, 10, 2], ['#c2323e', 1, 6, 14, 1], ['#c98a5a', 3, 7, 10, 8], ['#7a3024', 8, 9, 3, 6], ['#ffd98a', 4, 9, 3, 3], ['#f6c445', 9, 12, 1, 1]],
   again: [['#7be3a3', 4, 2, 7, 2], ['#7be3a3', 2, 4, 2, 8], ['#7be3a3', 4, 12, 8, 2], ['#7be3a3', 12, 8, 2, 4], ['#7be3a3', 10, 0, 2, 6], ['#7be3a3', 12, 1, 1, 4], ['#7be3a3', 13, 2, 1, 2]],
+  book: [['#a8222f', 2, 1, 12, 13], ['#e8364b', 3, 1, 11, 12], ['#f4f1e8', 3, 13, 11, 1], ['#ff8a9a', 3, 1, 11, 1], ['#f6c445', 6, 4, 5, 1], ['#f6c445', 5, 6, 7, 1], ['#2f9a52', 8, 8, 1, 1], ['#2f9a52', 7, 9, 3, 1], ['#2f9a52', 6, 10, 5, 1]],
   flag: [['#8a5a34', 3, 1, 1, 14], ['#f4f1e8', 4, 2, 9, 6], ['#c9d8ea', 4, 7, 9, 1]],
   tree: [['#8a5a34', 7, 13, 2, 2], ['#2f9a52', 6, 3, 4, 3], ['#2f9a52', 4, 6, 8, 3], ['#2f9a52', 2, 9, 12, 4], ['#23783e', 2, 12, 12, 1], ['#23783e', 4, 8, 8, 1], ['#f6c445', 7, 1, 2, 2], ['#e8364b', 5, 7, 1, 1], ['#6fc8ff', 9, 7, 1, 1], ['#f6c445', 4, 10, 1, 1], ['#ff6fae', 8, 10, 1, 1], ['#e8364b', 11, 11, 1, 1]],
   glove: [['#e8364b', 4, 2, 8, 8], ['#e8364b', 2, 4, 3, 4], ['#ff8a9a', 5, 3, 5, 1], ['#a8222f', 4, 9, 8, 1], ['#f4f1e8', 5, 10, 7, 4], ['#c9d8ea', 5, 13, 7, 1]],
@@ -10064,7 +10086,7 @@ function uiPic(name) {
 const uiImg = (name) => '<img class="uipic" alt="" width="36" height="36" src="' + uiPic(name) + '">';
 function uiIco(q, url) { const e = typeof q === 'string' ? $(q) : q; if (e) { e.style.setProperty('--ico', 'url(' + url + ')'); e.classList.add('pi'); } }
 /* the pictures that never change */
-Object.entries({ jumpBtnP: 'jump', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'home', restartBtn: 'again', s2QuitBtn: 'flag', resetKartBtn: 'again',
+Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'home', restartBtn: 'again', s2QuitBtn: 'flag', resetKartBtn: 'again',
   mapBtnP: 'map', shopBtn: 'bag', xmasMenuBtn: 'tree', smashBtn: 'glove', kartBtn: 'kart', buildBtn: 'brick', classicBtn: 'stick', autoRunBtn: 'shoe', tiltBtnP: 'kart', snd: 'sound', voicesBtn: 'talk', subsBtn: 'words',
   fxBtn: 'spark', buzzBtn: 'buzz', moveSaveBtn: 'box', moveCopy: 'copy', moveEnter: 'pen', installBtnP: 'phone', kofiBtn: 'heart' }).forEach(([id, pic]) => uiIco('#' + id, uiPic(pic)));
 document.documentElement.style.setProperty('--lit', 'url(' + uiPic('candle') + ')'); document.documentElement.style.setProperty('--unlit', 'url(' + uiPic('out') + ')');
@@ -10083,7 +10105,7 @@ function uiDress(g) {
   $('#menuMore').style.setProperty('--n', n <= 4 ? Math.max(1, n) : n <= 6 ? 3 : 4);   /* how many in a row (the last row fills up) */
 }
 /* who stands on the board: a few of the family, still, on whichever page is open */
-const MENU_CAST = { main: ['dad', 'chenoa', 'cat', 'kinan', 'dog', 'mom', 'shad'], settings: ['shad', 'kinan', 'annie'], move: ['kinan', 'dog', 'shad'], jump: ['cat', 'kinan', 'dog'], party: ['mom', 'dad', 'kinan', 'chenoa', 'shad'], quit: ['shad', 'kinan'] };
+const MENU_CAST = { main: ['dad', 'chenoa', 'cat', 'kinan', 'dog', 'mom', 'shad'], settings: ['shad', 'kinan', 'annie'], move: ['kinan', 'dog', 'shad'], jump: ['cat', 'kinan', 'dog'], party: ['mom', 'dad', 'kinan', 'chenoa', 'shad'], book: ['dad', 'kinan', 'mom'], quit: ['shad', 'kinan'] };
 function uiCast(cv, who, k) {   /* k: screen pixels to one of the game's */
   const eq = progress.pets || {}, pet = { cat: PET_SPRITES[eq.equippedCat] ? eq.equippedCat : 'cat1', dog: PET_SPRITES[eq.equippedDog] ? eq.equippedDog : 'dog1' }, xmas = xmasSeason();
   const gap = 21, w = who.length * gap + 12, h = 44, d = Math.max(1, Math.round(k * Math.min(3, window.devicePixelRatio || 1)));
@@ -10189,6 +10211,7 @@ function menuGo(page) {
   $('#menuMain').hidden = page !== 'main'; $('#menuSettings').hidden = page !== 'settings'; $('#menuParty').hidden = page !== 'party';
   $('#menuMove').hidden = page !== 'move';   /* Settings › Move my save (block "MOVE MY SAVE") */
   $('#menuJump').hidden = page !== 'jump';
+  $('#menuBook').hidden = page !== 'book'; if (page === 'book') bookDraw();
   $('#menuQuit').hidden = page !== 'quit';   /* Season 2 test levels: stop early (block "THE FEEDBACK QUESTIONS") */
   if (page === 'quit') s2QuitRefresh();   /* Jump to a level (block "JUMP TO A LEVEL") */
   if (page === 'jump') jumpRefresh();
@@ -10202,7 +10225,7 @@ function menuRefresh() {
   $('#restartBtn').hidden = !g || !!((smash && smash.online && smash.online.role === 'client') || (kart && kart.online && kart.online.role === 'client'));   /* a joined online player can't restart for the room */
   $('#resetKartBtn').hidden = !(g && kart);
   const mb = $('#mapBtnP'); mb.textContent = g ? mb.textContent.replace(/^[^A-Za-z]+/, '') : 'World map';   /* (its picture is on the button: uiDress) */
-  $('#jumpBtnP').hidden = !jumpAllowed();
+  $('#jumpBtnP').hidden = !jumpAllowed(); $('#bookBtn').hidden = !(jumpXmas() || xmasDone() || xjN());
   $('#s2QuitBtn').hidden = !s2CanQuit();   /* only in a Season 2 test level, while it is being played */   /* a level from the map, the map, the title: yes; a race, a fight, the builder, a cutscene: no */
   const br = beltRank();   /* taekwondo: the belt he has earned (block "BELTS") */
   $('#menuBelt').innerHTML = beltIconSvg(br) + '<span>' + escAttr(beltLabel(br)) + '</span>';
@@ -10305,6 +10328,35 @@ function jumpTo(n, at) {
   worldMapScreen({ notice: 'JUMPED TO ' + (st.k === 'level' ? String(st.s.id) : 'WORLD ' + n + ' ' + jumpCode(st)).toUpperCase() });
 }
 $('#jumpBtnP').addEventListener('click', () => { SFX.click(); jumpWorld = 0; menuGo('jump'); });
+/* MY CHRISTMAS BOOK: three pages. A joke he has heard can be tapped to hear it again */
+let bookTab = 'jokes';
+const bookGold = () => XMAS_LEVELS.map(([id]) => id).filter((id) => goldenHas(id));
+const bookAt = (id) => { const n = Number(id.slice(5)); return n > 24 ? ['Christmas ' + (n - 24), 'climb'] : ['Christmas ' + (((n - 1) / 6 | 0) + 1), 'level ' + ((n - 1) % 6 + 1)]; };
+const BOOK_ROOMS = { song: 3, scale: 4, socks: 6, puck: 8, train: 9, bake: 10, lights: 13, elves: 14, beam: 15, clocks: 20, crane: 21, art: 22 };
+function bookDraw() {
+  const J = progress.jokes || {}, G = bookGold(), rooms = Object.keys(BOOK_ROOMS), say = $('#bookSay'), body = $('#bookBody');
+  $('#bookTabs').innerHTML = [['jokes', "Dad's jokes", xjN(), xjKeys.length], ['pieces', 'Puzzle pieces', pzPieces(), rooms.length], ['canes', 'Golden canes', G.length, XMAS_LEVELS.length]].map(([k, n, a, b]) =>
+    '<button class="mitem bktab' + (bookTab === k ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (bookTab === k) + '" data-tab="' + k + '"><b>' + n + '</b><span>' + a + ' of ' + b + '</span></button>').join('');
+  body.className = 'bkgrid bk-' + bookTab;
+  if (bookTab === 'jokes') {
+    say.textContent = xjN() ? 'Tap a joke to hear it again. Stand still beside Dad in any Christmas level for a new one.' : 'Empty! Stand still beside Dad in any Christmas level, and wait. He can not help himself.';
+    body.innerHTML = xjKeys.map((k, i) => '<button class="mitem bk' + (J[k] ? ' got' : '') + '" type="button" data-j="' + k + '"' + (J[k] ? '' : ' disabled') + ' aria-label="Joke ' + (i + 1) + (J[k] ? '' : ', not heard yet') + '">' + (J[k] ? i + 1 : '?') + '</button>').join('');
+  } else if (bookTab === 'pieces') {
+    say.textContent = pzPieces() === rooms.length ? 'Every single puzzle, all by yourself. Detective Kinan, that is AMAZING.' : 'Solve a puzzle room without the arrow showing you where, and its gold piece is yours. You can always go back.';
+    body.innerHTML = rooms.map((k) => { const id = 'xmas-' + BOOK_ROOMS[k], got = pzHas(k), seen = got || !!(progress.xmas || {})[id]; return '<div class="mitem bk' + (got ? ' got' : '') + '"><b>' + (seen ? escAttr(PZ_NAMES[k]) : '? ? ?') + '</b><small>' + bookAt(id).join(' · ') + '</small></div>'; }).join('');
+  } else {
+    say.textContent = G.length === XMAS_LEVELS.length ? 'All of them! There is not one golden candy cane left in the whole of Christmas.' : 'One golden candy cane is hidden in every level. Look where nobody would look.';
+    body.innerHTML = [1, 2, 3, 4].map((w) => [1, 2, 3, 4, 5, 6, 7].map((q) => { const id = 'xmas-' + (q === 7 ? 24 + w : (w - 1) * 6 + q), got = goldenHas(id); return '<div class="mitem bk' + (got ? ' got' : '') + '"><b>' + (q === 7 ? 'Climb' : w + '-' + q) + '</b><small>' + (got ? 'found' : 'hidden') + '</small></div>'; }).join('')).join('');
+  }
+}
+$('#bookBtn').addEventListener('click', () => { SFX.click(); menuGo('book'); });
+$('#bookBack').addEventListener('click', () => { SFX.click(); menuGo('main'); });
+$('#bookTabs').addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button[data-tab]'); if (b) { SFX.click(); bookTab = b.dataset.tab; bookDraw(); if (keyboardSeen) { const f = $('.bktab.on'); if (f) f.focus({ preventScroll: true }); } } });
+$('#bookBody').addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('button[data-j]'); if (!b || b.disabled) return;
+  const d = XJOKES[b.dataset.j], clip = lineClip(d); $$('.bk.now').forEach((x) => x.classList.remove('now')); b.classList.add('now');
+  $('#bookSay').textContent = d[1]; if (!(clip && VO.playFile(clip, null))) SFX.badum();
+});
 $('#s2QuitBtn').addEventListener('click', () => { SFX.click(); menuGo('quit'); });
 $('#s2QuitNo').addEventListener('click', () => { SFX.click(); menuGo('main'); });
 $('#jumpBody').addEventListener('click', (e) => {
@@ -26008,6 +26060,100 @@ function xShotDraw(k, s, sx, sy) {
   else if (k === 'xsnow') { const r = (s.w || 14) / 2; D('#6f94bd', r); D('#f4f8fc', r - 1); ctx.fillStyle = '#c9dcf0'; const a = s.spin / 9 * (s.vx < 0 ? -1 : 1); ctx.fillRect(cx + Math.cos(a) * r * 0.5 - 1, cy + Math.sin(a) * r * 0.5 - 1, 3, 2); ctx.fillRect(cx - Math.cos(a) * r * 0.5 - 1, cy - Math.sin(a) * r * 0.5 - 1, 2, 2); }
   else { ctx.save(); ctx.translate(cx, cy); ctx.rotate(s.spin / 10); for (const [c, w, l] of [['#2f6aa8', 3, 13], ['#e8f8ff', 1, 11]]) { ctx.fillStyle = c; for (let q = 0; q < 3; q++) { ctx.fillRect(-w / 2, -l / 2, w, l); ctx.rotate(1.0472); } } ctx.restore(); }
 }
+/* ============================================================
+   DAD'S JOKE BOOK (2026-12-23, Shad: "Robin's hilarious. Dad humor level jokes"). In the Christmas levels Dad never runs
+   out: stand still beside him and three dots fill up over his head, then he tells the next joke of forty. Every one he
+   has told is in the book (Menu, Christmas book), with the gold puzzle pieces and the golden candy canes. progress.jokes
+   holds the ones heard { xj01: 1 }. Every tenth one somebody in the family takes pity on him.
+   ============================================================ */
+const XJOKES = {
+  xj01: ['DAD', "What do you get when you cross a snowman and a vampire, bud? FROSTBITE!", 4.7],
+  xj02: ['DAD', "Why does nobody want to be the LAST reindeer, bud? Because the first eight had beans for supper.", 6.4],
+  xj03: ['DAD', "How do you know a pumpjack is friendly, bud? It NODS at everybody!", 4.4],
+  xj04: ['DAD', "What goes OH, OH, OH, bud? Santa walking BACKWARDS!", 3.4],
+  xj05: ['DAD', "Why did the toilet paper roll down the snow hill, bud? To get to the BOTTOM!", 5.1],
+  xj06: ['DAD', "Want to hear a joke about construction, bud? Never mind. Shad is still WORKING on it.", 5.7],
+  xj07: ['DAD', "What do you call a snowman with big muscles, bud? The ABDOMINAL snowman!", 4.8],
+  xj08: ['DAD', "I gave away all my dead batteries for Christmas, bud. Free of CHARGE!", 4.6],
+  xj09: ['DAD', "I drove the septic truck one Christmas, bud. A real STINKER of a job. But I was number one at number two!", 7.0],
+  xj10: ['DAD', "Knock knock, bud! Interrupting moose. ...You have to say, interrupting moo... MOOOOOSE!", 5.8],
+  xj11: ['DAD', "How much did Santa pay for his sleigh, bud? Nothing! It was on the HOUSE!", 4.9],
+  xj12: ['DAD', "I got your mom a fridge for Christmas once, bud. You should have seen her face LIGHT UP when she opened it.", 7.1],
+  xj13: ['DAD', "What is brown and sticky, bud? ...A STICK. What did YOU think I was going to say?", 5.4],
+  xj14: ['DAD', "I asked your sister for a table at the restaurant, bud. She said no. She needs the ones she HAS.", 6.4],
+  xj15: ['DAD', "How do you make a tissue dance, bud? You put a little BOOGIE in it!", 4.5],
+  xj16: ['DAD', "Why did the turkey cross the road TWICE, bud? To prove he was no CHICKEN!", 4.9],
+  xj17: ['DAD', "I broke wind in an elevator once, bud. It was wrong on so many LEVELS.", 4.7],
+  xj18: ['DAD', "What is a snowman's favourite lunch, bud? A brrr... a BRRR-GER! With chilly sauce!", 5.5],
+  xj19: ['DAD', "Annie told me to turn the computer off and on again, bud. So I did. It was HER computer.", 5.9],
+  xj20: ['DAD', "Did you hear about the fella who stole the advent calendar, bud? He got twenty-five DAYS!", 5.9],
+  xj21: ['DAD', "Why do ducks have tail feathers, bud? To cover their BUTT QUACKS!", 4.3],
+  xj22: ['DAD', "What did the bread say to the gravy, bud? Look out, I am on a ROLL!", 4.5],
+  xj23: ['DAD', "Your mom told me to hug my mistakes, bud. So I went outside and hugged the garage door.", 5.8],
+  xj24: ['DAD', "Why is it so cold at Christmas, bud? Because it is Decem-BRRRR!", 4.2],
+  xj25: ['DAD', "I burped at the supper table, bud. Your mom said, what do you say? So I said, ENCORE!", 5.7],
+  xj26: ['DAD', "Why can a nose not be twelve inches long, bud? Because then it would be a FOOT!", 5.3],
+  xj27: ['DAD', "What do you call cheese that is not yours, bud? NACHO cheese! That one is not about Christmas. I just love cheese.", 7.6],
+  xj28: ['DAD', "How did the oil rig feel after lunch, bud? WELL. Very, very WELL.", 4.3],
+  xj29: ['DAD', "What do you get if you eat the tree lights, bud? TINSEL-itis! ...Do not eat the tree lights.", 6.1],
+  xj30: ['DAD', "Knock knock, bud! Europe. ...You say, Europe who? ...HEY! YOU'RE a poo!", 4.7],
+  xj31: ['DAD', "What did the icy road say to my truck, bud? Want to go for a SPIN?", 4.4],
+  xj32: ['DAD', "This is not a big belly, bud. It is a storage unit. For TURKEY.", 4.2],
+  xj33: ['DAD', "Why did the Christmas cookie cry, bud? His mom was a WAFER so long!", 4.5],
+  xj34: ['DAD', "What do you call a kid with no mitts on, bud? COLD! Put your mitts on.", 4.7],
+  xj35: ['DAD', "Which letter is missing from the Christmas alphabet, bud? There is NO-EL!", 4.9],
+  xj36: ['DAD', "I am reading a book about glue, bud. I just can't put it DOWN.", 4.1],
+  xj37: ['DAD', "What do you call a dog that does magic, bud? A LABRA-CADABRA-DOR!", 4.3],
+  xj38: ['DAD', "Why did the tree go to the dentist, bud? It needed a ROOT canal!", 4.3],
+  xj39: ['DAD', "What do you call a bear with no teeth, bud? A GUMMY bear!", 3.8],
+  xj40: ['DAD', "I have told you forty jokes, bud. You are still standing here. You know what that makes you? My FAVOURITE audience.", 7.7],
+};
+const XJOKE_SAID = {
+  xjr1: ['KINAN', "DAD! ...Okay. One more.", 2.6],
+  xjr2: ['KINAN', "That is SO bad. Do you have another one?", 2.6],
+  xjr3: ['KINAN', "I am telling Mom.", 2.6],
+  xjr4: ['KINAN', "Ha! ...I mean. No. Not funny.", 2.6],
+  xjr5: ['MOM', "(from far away) HONEY! I can HEAR you!", 2.6],
+  xjr6: ['MOM', "(from far away) Who taught him THAT one?!", 2.6],
+  xjr7: ['CHENOA', "(from far away) Dad, that joke is older than ME.", 2.6],
+  xjr8: ['GRANDPA', "(from far away) I taught him that one.", 2.6],
+  xjm1: ['MOM', "Ten jokes? You poor thing. Here. Have some candy canes. You earned them.", 5],
+  xjm2: ['CHENOA', "TWENTY of Dad's jokes? Little bro, are you okay? Blink twice if you need help.", 5],
+  xjm3: ['GRANDMA (EDMONTON)', "Thirty jokes, dear? I raised children. I know a brave one when I see one.", 5],
+  xjm4: ['MOM', "All FORTY? ...Honey, come here. Somebody finally listened to the whole thing.", 5],
+};
+const xjKeys = Object.keys(XJOKES), xjN = () => xjKeys.filter((k) => (progress.jokes || {})[k]).length;
+function xjNext(prev) {   /* the first one he has not heard (the last page only after all the others); then any of them again */
+  const f = xjKeys.find((k) => !(progress.jokes || {})[k]); if (f) return f;
+  let k; do k = xjKeys[(Math.random() * (xjKeys.length - 1)) | 0]; while (k === prev); return k;
+}
+const xjLine = (d, back) => s2Say(d[0], d[1], d[2], back);
+function xjTick(c, near) {
+  if (c.o.act) return;
+  if (c.jk) {   /* telling one: he shakes with laughter; then the drums, the page in the book, and what the others think of it */
+    if (Story.has(c.jk.id)) { if (c.hop === 0 && c.t % 34 === 0) c.hop = 12; return; }
+    const { k, fresh } = c.jk, n = xjN(); c.jk = null; c.jd = k; c.jw = -70; c.hop = 26; SFX.badum();
+    popIn(c.x + c.dx - 30, c.y - 40, 'BA-DUM TSS!', 70, '#f6c445');
+    if (!fresh) return;
+    addCandle(n % 10 ? 2 : 25); updHud(); toastHold = 0;
+    toast('📖 <b>DAD\'S JOKE BOOK</b> ' + n + ' of ' + xjKeys.length + (n === 1 ? '. Stay right here for the next one!' : n % 10 ? '' : '. +25 candy canes!'), 2600, true);
+    if (n % 10 === 0) { SFX.win(); xjLine(XJOKE_SAID['xjm' + n / 10], true); } else if (n % 2) xjLine(XJOKE_SAID['xjr' + (((n - 1) / 2 | 0) % 8 + 1)], true);
+    return;
+  }
+  const busy = !!(Story.cur || Story.q.length || Story.blocked() || Story.holding());
+  if (!near || busy || !P.onGround || Math.abs(P.vx) > 0.35) { c.jw = Math.min(c.jw || 0, 0); return; }
+  c.jw = (c.jw || 0) + 1;
+  if (c.jw < 48) return;
+  const k = xjNext(c.jd), fresh = !(progress.jokes || {})[k];
+  if (fresh) { progress.jokes = progress.jokes || {}; progress.jokes[k] = 1; save(); }
+  c.jw = 0; c.jk = { k, fresh, id: xjLine(XJOKES[k], true) };
+}
+function xjDraw(c, x, top) {   /* the bubble over his head: a joke is coming */
+  if (c.o.act || c.jk || !(c.jw > 0)) return;
+  const n = Math.min(3, 1 + (c.jw / 16 | 0)), y = top - 17;
+  ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 14, y, 28, 13); ctx.fillRect(x - 3, y + 13, 6, 3); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 13, y + 1, 26, 11); ctx.fillRect(x - 2, y + 12, 4, 2);
+  for (let q = 0; q < 3; q++) { ctx.fillStyle = q < n ? '#d8342c' : '#c9d8ea'; ctx.fillRect(x - 9 + q * 7, y + 5 - (q === n - 1 ? 1 : 0), 4, 4); }
+}
 function xcastTick() {
   const list = xcastOf();
   if (!list || P.dead) return;
@@ -26024,6 +26170,7 @@ function xcastTick() {
     if (pet && c.o.act !== 'dash' && !near) { const w = Math.sin((c.t + c.seed * 31) / 70); c.dx = w * 15; c.face = Math.cos((c.t + c.seed * 31) / 70) > 0 ? 1 : -1; }
     else if (Math.abs(d) < 130 && !XCAST_BIG[c.who]) c.face = d > 0 ? 1 : -1;
     if (c.o.act === 'sleep' && c.t % 80 === 0 && Math.abs(d) < 260) pop(c.x + 4, c.y - 28, 'Z z z', 60, '#c9d8ea');
+    if (c.who === 'dad') xjTick(c, near);
     if (!near) continue;
     if (c.o.clue) {
       c.gone = true; toastHold = 0; SFX.power(); if (c.o.card != null && L.pzCards) L.pzCards[c.o.card] = true;   /* (half of Mom's recipe) */
@@ -26133,6 +26280,7 @@ function xcastDraw(c, x, y) {
   }
   drawSprite(img, x - img.width / 2, yy - img.height + (Math.floor((frame + c.seed * 7) / 26) % 2), c.face);
   if (c.o.hat !== false) xToque(x - c.face, yy - img.height + 1 + (Math.floor((frame + c.seed * 7) / 26) % 2), 0.85, c.face);
+  if (c.who === 'dad') xjDraw(c, x, yy - img.height - 11);
 }
 /* a red Christmas toque: white brim, white bobble. (x, y): the middle of the brow */
 function xToque(x, y, s, face) {
