@@ -33503,7 +33503,7 @@ function ssBall(x, y) {
 /* 2026-12-23, so that hopping about is not enough: WAITING is the trick. Once the ball is on the plate, a landing on the high end before all
    four sit scares them up again (MEDIUM and HARD: they start to come down from the beginning; EASY: only a hop, as before). And they do
    not sit for ever: after SS_STAY frames the biggest one takes the ball back to where it was (its last second it flaps its wings). */
-const SS_STAY = (A) => (A.helped || tough().soft ? 420 : tough().more ? 170 : 200);
+const SS_STAY = (A) => (A.helped || tough().soft ? 420 : tough().more ? 170 : 215);
 XF.seesaw = {
   fresh(A) {
     const lo = xfLo(A); return { phase: 0, n: 0, act: 0, rt: 0, idle: 0, tip: 1, want: 1, wob: 0, mid: lo + 192, ball: { st: 'lie', x: lo + 92, y: 0, d: 1, t: 0, from: null }, sat: 0, sit: 0, flew: 0, ask: 0, end: 0, drops: 0,
