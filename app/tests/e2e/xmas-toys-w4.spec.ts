@@ -44,7 +44,8 @@ const toy = <T>(page: Page, n: number, js: string) => page.evaluate(([n, js]) =>
 test('11:59: nothing falls until he bonks the clock; then one second goes by, and it stands still again', async ({ page }, info) => {
   const errors = watch(page), touch = isTouch(info.project.name); await enter(page, 'xmas-19', 0);
   const y0 = await toy<number>(page, 0, 't.pads[0].y'); await page.waitForTimeout(400); expect(await toy<number>(page, 0, 't.pads[0].y')).toBe(y0);
-  await bonk(page, touch, 0, 0, 't.b === 1 && t.a === 0'); const y1 = await toy<number>(page, 0, 't.pads[0].y'); expect(y1).toBeGreaterThan(y0 + 20);
+  await bonk(page, touch, 0, 0, 't.b === 1 && t.a === 0'); await page.waitForTimeout(80);   /* (the last frame of the tick is still being drawn) */
+  const y1 = await toy<number>(page, 0, 't.pads[0].y'); expect(y1).toBeGreaterThan(y0 + 20);
   await page.waitForTimeout(500); expect(await toy<number>(page, 0, 't.pads[0].y')).toBe(y1); expect(errors).toEqual([]);
 });
 
