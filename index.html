@@ -27292,13 +27292,15 @@ function w3Pads() {   /* the first frame (while the level is built, L is still t
   const l = w3All(); if (!l || l.set || !L.tw) return; l.set = true;
   for (const o of l) if (W3[o.k].pads) W3[o.k].pads(o);
 }
-function w3Tick() { const l = w3All(); if (!l) return; w3Pads(); for (const o of l) { o.t++; if (Math.abs(o.x - P.x) < 60 * T) W3[o.k].tick(o); } }
+function w3Tick() {
+  const l = w3All(); if (!l) return; if (!l.on) { l.on = true; for (const f of foes) f.w3x = f.x; }   /* (where each monster lives) */
+  w3Pads(); for (const o of l) { o.t++; if (Math.abs(o.x - P.x) < 60 * T) W3[o.k].tick(o); } }
 function w3Draw() { const l = w3All(); if (!l) return; const cx = Math.round(camX); for (const o of l) { const x = Math.round(o.x) - cx; if (x > -(o.wide || 0) - 60 && x < W + 60) W3[o.k].draw(o, x); } }
 function w3Front() { const l = w3All(); if (!l) return; const cx = Math.round(camX); for (const o of l) if (W3[o.k].front) { const x = Math.round(o.x) - cx; if (x > -(o.wide || 0) - 60 && x < W + 60) W3[o.k].front(o, x); } }
 const w3Ups = () => (w3All() || []).flatMap((o) => (W3[o.k].ups ? W3[o.k].ups(o) : []));   /* for the reach check: [col, row he stands on, rows it throws him up] */
 function w3Fling(v) { P.vy = -v; P.onGround = false; P.springy = true; P.cuttable = false; P.rideM = null; P.stretch = 8; P.slam = null; SFX.spring(); }
 function w3Bar(o, x0, x1) {   /* where he has to stand and think, no monster walks in (the ones that live there stay) */
-  if (!o.mine) o.mine = new Set(foes.filter((f) => f.x > x0 && f.x < x1));
+  if (!o.mine) o.mine = new Set(foes.filter((f) => { const x = f.w3x === undefined ? f.x : f.w3x; return x > x0 && x < x1; }));
   for (const f of foes) if (f.alive && f.x + f.w > x0 && f.x < x1 && !f.def.tough && !o.mine.has(f)) { const d = f.x + f.w / 2 < (x0 + x1) / 2 ? -1 : 1; f.x = d < 0 ? Math.max(x0 - f.w, f.x - 2) : Math.min(x1, f.x + 2); f.vx = d * Math.abs(f.vx || 0.5); if (f.dir) f.dir = d; }
 }
 function w3Rect(c, x, y, w, h, r) { ctx.fillStyle = c; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fill(); }
