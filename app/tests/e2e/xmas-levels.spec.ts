@@ -43,6 +43,7 @@ async function toGoal(page: Page, last: boolean) {
 }
 
 const GIFTS = [['gift', 'toque', 'Love, your big bro Shad'], ['gift2', 'antlers', ''], ['gift3', 'wizard', ''], ['gift4', 'topper', '']] as const;
+const CLIMBS: Record<number, [number, string]> = { 1: [2, 'THE TALLEST TREE'], 2: [2, 'THE SNORING HILL'] };
 for (const w of [1, 2, 3, 4]) test(`World ${w}: walk the map stop by stop, beat all six, open the present`, async ({ page }) => {
   test.setTimeout(300_000);
   const errors = watch(page), [gift, hat, card] = GIFTS[w - 1], first = (w - 1) * 6 + 1;
@@ -51,9 +52,10 @@ for (const w of [1, 2, 3, 4]) test(`World ${w}: walk the map stop by stop, beat 
   if (w > 1) await jump(page, w);
   await page.keyboard.press('ArrowRight');   /* the next stop is shut until this one is beaten */
   await onMap(page, w, 0);
-  const at = (k: number) => (w === 1 && k > 1 ? k + 1 : k);   /* World 1's third stop is the bonus climb, open once level 2 is beaten */
+  const bonus = CLIMBS[w];   /* a map's bonus climb: its stop, and it opens once the level before it is beaten */
+  const at = (k: number) => (bonus && k >= bonus[0] ? k + 1 : k);
   for (let k = 0; k < 6; k++) {
-    if (w === 1 && k === 2) { await onMap(page, 1, 2); await expect(page.locator('#owHost')).toContainText('THE TALLEST TREE'); await page.locator('#owNext').click(); }
+    if (bonus && k === bonus[0]) { await onMap(page, w, k); await expect(page.locator('#owHost')).toContainText(bonus[1]); await page.locator('#owNext').click(); }
     await onMap(page, w, at(k));
     await expect(page.locator('#xmasGift')).toBeHidden();   /* no peeking: the present opens after level 6 */
     await play(page, `xmas-${first + k}`);
@@ -179,6 +181,46 @@ test('THE TALLEST TREE: branches light up, a lost climb goes on from the highest
   }
   await expect.poll(async () => (await tree()).state).toBe('friend');
   await expect.poll(async () => (await tree()).starT, { timeout: 45_000 }).toBeGreaterThan(480);   /* the star, then the whole tree over the city */
+  await page.keyboard.down('ArrowRight');
+  await expect(page.locator('#owHost .km-canvas')).toBeVisible({ timeout: 60_000 });
+  await page.keyboard.up('ArrowRight');
+  expect(errors).toEqual([]);
+});
+
+/* the big climbs after the tree (index.html THE BIG CLIMBS): floors are saved, the one at the top has a way to win of its own, the goal waits for the wide ending */
+type Climb = { state: string; hits: number; summitY: number; waves: unknown[]; C: { cx: number; top: number; at: number; wide: number; sn?: number; tiers: { y: number }[]; pads: Record<string, { x: number; y: number }>; f: { st: string; t: number; run: number } } };
+type CW = { __k11: { playLevel: (id: string) => void; godMode: () => void; petWorld: () => { P: Record<string, number | boolean | null>; L: { s2: { bosses: Climb[] } } } } };
+const startClimb = async (page: Page, id: string) => {
+  await open(page);
+  await page.evaluate((i) => (window as unknown as CW).__k11.playLevel(i), id);
+  await page.waitForFunction((i) => (window as unknown as Win).__k11.levelInfo().id === i, id);
+  await page.evaluate(() => { const { P, L } = (window as unknown as CW).__k11.petWorld(), B = L.s2.bosses[0]; P.x = B.C.cx - 170; P.y = 150; P.vy = 0; });
+  await expect.poll(async () => (await climb(page)).state).toBe('climb');
+};
+const climb = (page: Page) => page.evaluate(() => { const { P, L } = (window as unknown as CW).__k11.petWorld(), B = L.s2.bosses[0]; return { state: B.state, hits: B.hits, top: B.C.top, wide: B.C.wide, feet: (P.y as number) + (P.h as number), y: B.C.tiers.map((q) => q.y), summit: B.summitY, st: B.C.f?.st }; });
+const standOn = (page: Page, k: number, dx: number) => page.evaluate(([q, d]) => { const { P, L } = (window as unknown as CW).__k11.petWorld(), C = L.s2.bosses[0].C; P.x = C.cx + d; P.y = C.tiers[q].y - (P.h as number) - 1; P.vy = 0; P.inv = 90; }, [k, dx]);
+
+test('THE SNORING HILL: a lost climb goes on from the highest floor, his sneeze throws Kinan to the hat, four runs on the arrow turn the rooster north', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = watch(page);
+  await startClimb(page, 'xmas-26');
+  await standOn(page, 2, 0);
+  await expect.poll(async () => (await climb(page)).top).toBe(2);
+  await page.evaluate(() => { const { P } = (window as unknown as CW).__k11.petWorld(); P.hp = 1; P.inv = 0; P.y = 40 * 16; });   /* his last heart, lost */
+  await expect.poll(async () => { const c = await climb(page); return Math.abs(c.feet - c.y[2]) < 4 && c.top === 2; }, { timeout: 15_000 }).toBe(true);
+  expect(await page.evaluate(() => (window as unknown as CW).__k11.petWorld().P.boots)).toBe(true);   /* the jingle boots come back with him */
+  await page.evaluate(() => (window as unknown as CW).__k11.godMode());
+  await standOn(page, 4, 80);   /* on his nose: he sneezes, and it lands Kinan on the hat with nobody touching a key */
+  await expect.poll(async () => (await climb(page)).state, { timeout: 15_000 }).toBe('fight');
+  for (let h = 1; h <= 4; h++) {
+    await page.evaluate(() => { const { P, L } = (window as unknown as CW).__k11.petWorld(), B = L.s2.bosses[0]; B.C.f.st = 'rest'; B.C.f.t = 1; P.x = B.C.pads.arrow.x + 58; P.y = B.summitY - 74; P.vy = 0; });
+    await expect.poll(async () => (await climb(page)).feet).toBeLessThan((await climb(page)).summit - 40);
+    await page.keyboard.down(h % 2 ? 'ArrowRight' : 'ArrowLeft');
+    await expect.poll(async () => (await climb(page)).hits, { timeout: 12_000 }).toBe(h);
+    await page.keyboard.up(h % 2 ? 'ArrowRight' : 'ArrowLeft');
+  }
+  await expect.poll(async () => (await climb(page)).state).toBe('friend');
+  await expect.poll(async () => (await climb(page)).wide, { timeout: 45_000 }).toBeGreaterThan(470);   /* he wakes, and tips his hat */
   await page.keyboard.down('ArrowRight');
   await expect(page.locator('#owHost .km-canvas')).toBeVisible({ timeout: 60_000 });
   await page.keyboard.up('ArrowRight');

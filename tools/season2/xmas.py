@@ -8,6 +8,7 @@ asleep in it (the hints: 3 he is covered in wrapping paper, 6 the present is war
 World 2 (7-12) THE LOST SLEIGH: a beeper, then hoofprints, then a MOOSE pulling it. World 3 (13-18) THE FROZEN FESTIVAL:
 naughty elves, the Humbug, the Blizzard Wizard. World 4 (19-24) THE STOLEN MIDNIGHT:
 everybody stopped a clock, so that the holiday would not end.
+25 and up are the bonus climbs, one to a world: 25 the tallest tree, 26 the snoring hill (climb() below).
 After a change: node tools/levels-manifest.mjs"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -25,7 +26,7 @@ HOME = world(['sock', 'roomba', 'jumpgift'], ['bauble', 'plane'])
 # the challenge builds up, level by level and world by world (the owner, 2026-12-23: "progressive, getting harder"): L.tier is how
 # wide the gaps are (0.45: 4 tiles, 0.8: 5; he clears 6; 15 is all ice, so its gaps stay 3) and how busy the runs (0.55: one monster more, 0.75: fliers too)
 RAMP = {1: .10, 2: .16, 3: .22, 4: .28, 5: .34, 6: .40,   7: .36, 8: .42, 9: .46, 10: .50, 11: .53, 12: .56,
-        13: .50, 14: .55, 15: .44, 16: .62, 17: .66, 18: .70,   19: .62, 20: .68, 21: .74, 22: .78, 23: .82, 24: .76,   25: .30}
+        13: .50, 14: .55, 15: .44, 16: .62, 17: .66, 18: .70,   19: .62, 20: .68, 21: .74, 22: .78, 23: .82, 24: .76,   25: .30, 26: .44}   # 25 and up: the bonus climbs
 CLIMB = {4: .6, 11: .68, 17: .76, 23: .84}   # how fast what rises comes up behind him
 def lv(W, n, name, theme, song, tier, hazard):
     W = dict(W, n=25 + (n - 1) // 6)   # (each Christmas world has its own number, so no two levels claim one slot)
@@ -36,15 +37,16 @@ def lv(W, n, name, theme, song, tier, hazard):
     return L
 
 _hb, _pw = Act.highblock, [0]
+XW = lambda n: n - 25 if n > 24 else (n - 1) // 6      # which Christmas world (0-3) a level belongs to
 OLD, NEW = ['popper', 'tree', 'cake', 'lasso'], ['toque', 'boots', 'mug', 'watch']
 def highblock(self, gift=None):   # every high block holds a Christmas power: the world's own new one first, then snowballs, the tree, a cookie, the tinsel lasso
-    n = self.L.xn; w = 0 if n == 25 else (n - 1) // 6
+    n = self.L.xn; w = XW(n)
     if _pw[0] == 0: gift = NEW[w]
     elif gift is None: gift = OLD[(n + _pw[0]) % 4]
     _pw[0] += 1; _hb(self, gift=gift)
 def power(a, kind=None):   # a gift block with a power over the path
     x = a.c; a.run(10, foes=0); _pw[0] += 1
-    a.tile('gift', x + 5, 8, kind or NEW[(a.L.xn - 1) // 6])
+    a.tile('gift', x + 5, 8, kind or NEW[XW(a.L.xn)])
 def sky(a, prize='candle'):   # World 2's boots: a cloud shelf only the second jump reaches, candy canes along it, a gift over it
     x = a.c; a.run(14, foes=1)
     for c in range(x + 4, x + 11): a.tile('shelf', c, 6)
@@ -767,4 +769,57 @@ a.golden = {'col': c - 11, 'row': GROUND - 18 - 1}; a.secrets.append({'kind': 'h
 a.golden['col'] = a.secrets[-1]['col'] = c - 10
 for k, kind in ((1, 'heart'), (4, 'heart')): a.tile('gift', c + 5, GROUND - 6 * (k + 1) - 4, kind)
 L.write(OUT + 'l25.js', HD)
+
+# ==== 26 THE SNORING HILL (World 2's bonus climb, after the rink): a giant snowman, asleep, with a weathervane on his hat ====
+def climb(a, look, c_, tiers, S, walls, say0, say, after):   # the frame of a big climb (index.html THE BIG CLIMBS): two walls, the floors, the summit's gate and goal
+    x = a.c; w = 30; a.g(x, x + w + 3); c = x + 15; L0, R0 = x + 1, x + w
+    a.route.append(['shaft', a.c, [look, 'climb', len(tiers), w], {}])
+    a.sol(x, S - 9, x, walls); a.sol(x + w + 1, S - 9, x + w + 1, 11)
+    T2 = []
+    for row, spans in tiers:
+        T2.append([row, [[c + p, c + q] for p, q in spans]])
+        for p, q in spans:
+            for k in range(c + p, c + q + 1): a.tile('shelf', k, row)
+    for k in range(L0, R0 + 1): a.tile('shelf', k, S)
+    T2.append([S, [[L0, R0]]])
+    a.boss = {'kind': 'climb', 'look': look, 'c': c, 'col0': L0, 'col1': R0, 'startCol': L0 + 1, 'summitRow': S, 'gateCol': R0 - 3, 'tiers': T2, 'say0': say0, 'say': say, 'after': after}
+    a.cps = [[2, GROUND]]; a.goal = {'col': R0 - 1, 'row': S - 1}; a.c = x + w + 4
+    return c
+L = lv(SNOW, 26, 'THE SNORING HILL', 422, 'jingle', 0.44, 'snow'); L.up = 59
+a = L.act('THE HILL THAT SNORES')
+a.say(2, 'KINAN', 'The sleigh tracks go right up that hill. And the hill is... SNORING?')
+a.run(14); cast(a, 10, 'annie', bark='IT HAS A HEARTBEAT!'); a.gap(3); a.run(12, fly=True)
+a.say(a.c - 2, 'ANNIE', 'My scanner says that hill is four hundred years old, Kinan. And that it is wearing a scarf.')
+a.highblock(); sky(a); a.gap(3); a.run(14, foes=2); cast(a, a.c - 5, 'dad', bark='OUT COLD!')
+a.say(a.c - 3, 'DAD', "That's no hill, bud. That's a giant snowman! And I'd say he is out COLD.")
+a.gap(3); a.run(12, fly=True); a.stairs(); a.run(8)
+a = L.act('TIPTOE')
+a.say(3, 'THE GRUMPY SNOWMAN', 'SHHH! That is my GRANDPA! He sat down for one little nap, and that was in 1974.')
+a.run(14); cast(a, 11, 'snowman', bark='SHHHH!'); a.gap(3); a.run(12, foes=2); a.shelves(visible='heart'); a.gap(3)
+a.run(14); cast(a, a.c - 6, 'mom', bark='WIPE YOUR FEET!')
+a.say(a.c - 4, 'MOM', 'Mister, you wipe your boots before you climb on anybody. And NO stomping. The poor man is sleeping.')
+a.tunnel(8); a.spring(); a.run(12, hidden=True); cast(a, a.c - 5, 'chenoa', bark='HONK HIS NOSE!', gift='heart')
+a = L.act('UP THE SLEEPING GIANT')
+a.say(3, 'KINAN', 'Okay. Quiet feet. Very, very quiet feet. ...Why did I wear the JINGLE boots?!')
+a.run(14, foes=0); cast(a, 10, 'clue', clue='One tin feather, very rusty. It fell from way UP there.')
+c = climb(a, 'giant', None, [[8, [[-12, -5], [6, 13]]], [-8, [[-12, 13]]], [-18, [[-9, 10]]], [-27, [[-6, 7]]], [-36, [[1, 9]]]], -44, 8,
+    ['KINAN', 'His buttons move when he breathes! Hop on when they come close!'],
+    [[1, 'SHAD', '(on the phone) You are standing on his BELT, bud. That thing is holding up a LOT of snow. Easy does it.'],
+     [2, 'MOM', '(on the phone) sweetie, I can hear snoring. Is your father asleep on the job again?'],
+     [3, 'DAD', "(on the phone) Climbing a moustache, bud? I have to say, that idea is GROWING on me."],
+     [4, 'KINAN', 'Do not sneeze, Mister Snowman. Do not sneeze. Please do NOT...']],
+    [['KINAN', 'So THAT is why the sleigh flew in circles all night! It was following YOU!', 3.6],
+     ['GRANDPA SNOWMAN', 'Mmmf... is it Christmas already? Why, hello up there. What a polite little hat I have.', 4],
+     ['DAD', "(on the phone) He slept through fifty Christmases? That is a lot of presents to CATCH up on, bud! He must be SNOWED under!", 4],
+     ['MOM', '(on the phone) Tell him supper is at six. And tell him to bring his own chair.', 3.6]])
+for p in range(-12, -7): a.tile('shelf', c + p, 0)
+for p in range(9, 14): a.tile('shelf', c + p, 2)
+for p in (-8, -7, 8, 9): a.tiles['shelf'] = [t for t in a.tiles['shelf'] if t != [c + p, -18]]; a.tile('spring', c + p, -18)
+a.cand([[c - 10, 7], [c - 8, 7], [c + 8, 7], [c + 10, 7], [c, 1], [c + 1, 1], [c, -3], [c + 1, -3], [c, -7], [c + 1, -7]])
+a.cand([[c - 6, -9], [c - 3, -9], [c + 4, -9], [c + 7, -9], [c - 13, -13], [c - 13, -15], [c + 13, -13], [c + 13, -15]])
+a.cand([[c - 3, -19], [c, -19], [c + 1, -19], [c + 4, -19], [c - 7, -23], [c + 8, -23], [c - 3, -28], [c, -28], [c + 1, -28], [c + 4, -28]])
+a.cand([[c + 9, -31], [c + 9, -33], [c + 3, -37], [c + 5, -37], [c + 7, -37], [c + 5, -40], [c + 5, -42]])
+a.tile('gift', c - 10, -4, 'heart'); a.tile('gift', c - 4, -31, 'heart')
+a.golden = {'col': c - 11, 'row': -1}; a.secrets.append({'kind': 'hidden', 'col': c - 11, 'row': -1, 'prize': 'GOLDEN CANDLE'})
+L.write(OUT + 'l26.js', HD)
 print('xmas written')

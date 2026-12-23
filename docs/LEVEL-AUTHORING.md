@@ -55,7 +55,7 @@ KinanLevels.register({
 
 **Coordinates:** `col` 0 is the level's left edge; `row` 0 is the sky, row 14 the bottom; 1 tile = 16 px; a screen is 27 × 15 tiles (432 × 240 px). The usual floor top is y = 192 (row 12 is the first ground row; Kinan stands in row 11).
 
-**Tall levels (Season 2, 2026-11-10):** `up: N` (0-45) adds N rows **above** row 0, so the level's rows run from `-N` to 14
+**Tall levels (Season 2, 2026-11-10):** `up: N` (0-70; the campaign stays within 45) adds N rows **above** row 0, so the level's rows run from `-N` to 14
 and it is `(15 + N) / 15` screens tall; the camera follows Kinan up and down (and catches up fast on a long fall). Put
 anything up high at negative rows (`solid: [[19, -20, 62, -19]]` is a roof 20 rows up, `candles: [[30, -23]]`); `heights`
 may go as high as `32 - 16 * up`. Falling a long way never hurts; only falling off the bottom (a pit) does. To go "deep

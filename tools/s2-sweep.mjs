@@ -185,6 +185,7 @@ function pageInstall() {
     /* the bosses */
     for (const B of S.bosses) {
       if (B.kind === 'mole' && cx > B.x0 && cx < B.x1 && B.state !== 'wait' && B.state !== 'friend') { mode = 'mole'; bossB = B; }
+      if (B.kind === 'climb' && P.x + P.w > B.x0 && P.x < B.x1) { if (B.state === 'fight') { mode = 'cfight'; bossB = B; } else if (B.state === 'climb') { mode = 'climb'; bossB = B; } }
       if (B.kind === 'tide' && P.x + P.w > B.x0 && P.x < B.x1) {
         if (B.state === 'crab' && B.crab) { mode = 'crab'; bossB = B; }
         else if (feet > B.summitY + 2) { mode = 'shaft'; bossB = B; }
@@ -233,6 +234,44 @@ function pageInstall() {
         }
       }
       for (const wv of B.waves) if (Math.abs(wv.x - cx) < 30 && P.onGround) wantJump = true;
+    } else if (mode === 'climb') {
+      /* a big Christmas climb: onto the highest floor or moving pad he can jump to from where he stands (twice, with the
+         jingle boots); from a floor with nothing in reach, to a spring, or he waits (a pad comes, a sneeze throws him) */
+      const B = bossB, T = g.T, reach = P.boots ? 100 : 62;
+      if (!m.cpl || m.cplB !== B) {
+        m.cplB = B; m.cpl = [];
+        for (let r = Math.round(B.summitY / T); r < 12; r++) { let run = null; for (let c = Math.floor(B.x0 / T); c <= Math.floor(B.x1 / T); c++) { const t = L.g[(r + up) * L.w + c], k = t === 7 ? 1 : t === 6 ? 2 : 0; if (run && run.k !== k) { m.cpl.push(run); run = null; } if (k && !run) run = { k, y: r * T, x0: c * T, x1: 0 }; if (run) run.x1 = (c + 1) * T; } if (run) m.cpl.push(run); }
+      }
+      const pads = L.tw.movers.filter((q) => q.kind === 'pad' && !q.off && q.look !== 'arrow').map((q) => ({ y: q.y + q.dy * 14, x0: q.x + q.dx * 22, x1: q.x + q.w + q.dx * 22, pad: q }));
+      const gap = (q) => Math.max(q.x0 + 8 - cx, cx - q.x1 + 8, 0);
+      if (P.onGround) {
+        const can = m.cpl.filter((q) => q.k === 1).concat(pads).filter((q) => q.pad !== P.rideM && q.y < feet - 8 && feet - q.y <= reach);
+        let best = null; for (const q of can) if (!best || (gap(q) < 84) > (gap(best) < 84) || ((gap(q) < 84) === (gap(best) < 84) && (q.y < best.y - 4 || (Math.abs(q.y - best.y) <= 4 && gap(q) < gap(best))))) best = q;
+        if (B.look === 'giant' && B.C.at === 4 && !P.rideM) { best = null; tx = B.C.cx + 60; still = Math.abs(tx - cx) < 8; }   /* on his nose: wait for the sneeze */
+        m.ctgt = best;
+        if (best) { tx = Math.max(best.x0 + 12, Math.min(best.x1 - 12, cx)); if (P.rideM && gap(best) > 84) tx = P.rideM.x + P.rideM.w / 2; else if (gap(best) < 60) { wantJump = true; holdN = 26; } else if (P.rideM) { tx = P.rideM.x + P.rideM.w / 2; } }
+        else if (P.rideM) tx = P.rideM.x + P.rideM.w / 2;
+        else { const sp = m.cpl.filter((q) => q.k === 2 && Math.abs(q.y - feet) < 4).sort((a, b) => gap(a) - gap(b))[0]; if (sp) tx = (sp.x0 + sp.x1) / 2; else if (!(B.look === 'giant' && B.C.at === 4)) still = true; }
+      } else {
+        if (P.vy < -9.6 && !m.cflung) { m.cflung = true; const hi = m.cpl.filter((q) => q.k === 1 && q.y < feet - 40 && feet - q.y < 190).sort((a, b) => a.y - b.y)[0]; m.ctgt = hi || m.ctgt; }
+        const q = m.ctgt; if (q) { const p = q.pad ? { x0: q.pad.x, x1: q.pad.x + q.pad.w, y: q.pad.y } : q; tx = Math.max(p.x0 + 10, Math.min(p.x1 - 10, cx)); if (P.airJumps > 0 && P.vy > -0.6 && feet > p.y - 14 && feet - p.y < 60 && m.f - (m.lastPress || 0) > 10) press(m, input, 22); } else still = true;
+      }
+      if (P.onGround) m.cflung = false;
+      const I = B.C.ice; if (I && Math.abs(I.x - cx) < 13 && P.onGround && !wantJump) { tx = cx + (I.x < cx ? 30 : -30); still = false; }
+    } else if (mode === 'cfight') {
+      /* the character at the top of a big climb: each has its own way to win */
+      const B = bossB, C = B.C, f = C.f, T = g.T, wl = B.x0 + 12, wr = B.gateCol * T - 12;
+      m.bossInfo = (f && f.st) + ':h' + B.hits;
+      if (B.look === 'giant') {
+        const A = C.pads.arrow, ax = A.x + 64;
+        if (P.rideM === A) { if (!m.crun || Math.abs(cx - ax) > 40) m.crun = cx < ax ? 1 : -1; tx = cx + m.crun * 60; }
+        else if (f.st === 'open') { const s2 = cx < ax ? -38 : 38; tx = ax + s2; if (Math.abs(tx - cx) < 14 && P.onGround) { wantJump = true; holdN = 18; } }
+        else {
+          const spots = [0, 30, -30, 60, -60, 92, -92, 124, -124].map((d) => cx + d).filter((x) => x > wl && x < wr && f.eggs.every((e) => Math.abs(e.x - x) > 17));
+          tx = f.eggs.length ? (spots[0] == null ? cx : spots[0]) : Math.max(wl + 20, Math.min(wr - 20, ax + (cx < ax ? -80 : 80))); if (Math.abs(tx - cx) < 5) still = true;
+        }
+      }
+      for (const wv of B.waves) if (Math.abs(wv.x - cx) < 32 && (cx - wv.x) * wv.vx > 0 && P.onGround && !P.rideM) { wantJump = true; holdN = 16; }
     } else if (mode === 'shaft') {
       const B = bossB;
       let best = null, bd = 1e9;
@@ -382,17 +421,18 @@ function pageInstall() {
       const cxp = P.x + P.w / 2, fy = P.y + P.h;
       let prog = false;
       if (cxp > m.best + 6) { m.best = cxp; prog = true; }
-      if (m.mode === 'shaft' && fy < m.bestY - 6) { m.bestY = fy; prog = true; }
+      if ((m.mode === 'shaft' || m.mode === 'climb') && fy < m.bestY - 6) { m.bestY = fy; prog = true; }
       if (hits > m.hitsSeen) { m.hitsSeen = hits; prog = true; } else if (hits < m.hitsSeen) m.hitsSeen = hits;   /* a lost fight starts over */
       if (m.f % 30 === 0) { const si = k.storyInfo(); m.holdNow = si.hold; m.talkWait = L.s2.bosses.some((B) => B.state === 'friend' && B.lockGoal) && k.s2().locked; }
       if (m.talkWait) { m.talkFrames = (m.talkFrames || 0) + 1; if (m.talkFrames % 30 === 0) { m.yield = true; } }   /* the castle's exit waits for its rescue lines (real-time talk): let real time pass */
+      const cB = L.s2.bosses.find((q) => q.C); if (cB && cB.state === 'fight') { const v = cB.hits * 10 + ((cB.C.f && cB.C.f.run) || 0); if (v > (m.cbest == null ? -1 : m.cbest) + 0.01) { m.cbest = v; m.noProg = 0; } }   /* a turn of the arrow is progress too */
       if (prog || m.holdNow || m.talkWait || P.dead) { m.noProg = 0; m.recover = 0; } else m.noProg++;
       if (m.noProg === STUCK_FRAMES_) {
         const where = { x: Math.round(P.x), y: Math.round(P.y), col: Math.floor(cxp / g.T), row: Math.floor((fy - 1) / g.T), f: m.f, mode: m.mode, ground: !!P.onGround,
           rope: !!P.s2rope, bar: !!P.s2bar, climb: !!P.s2climb, swim: !!P.s2swim, hp: P.hp, best: Math.round(m.best), robot: m.dbg || null };
-        m.stuck.push(where); m.stuckNow = true; m.recover = m.mode === 'crab' || m.mode === 'mole' ? 0 : 1;   /* in a boss fight the robot keeps fighting (a stomp is the progress) */
+        m.stuck.push(where); m.stuckNow = true; m.recover = ['crab', 'mole', 'cfight'].includes(m.mode) ? 0 : 1;   /* in a boss fight the robot keeps fighting (a stomp is the progress) */
       }
-      if (cxp > (m.far || -1e9) + 6 || (m.mode === 'shaft' && fy < (m.farY || 1e9) - 6) || prog && hits > 0) { m.far = Math.max(m.far || -1e9, cxp); if (m.mode === 'shaft') m.farY = Math.min(m.farY || 1e9, fy); m.farF = m.f; }
+      if (cxp > (m.far || -1e9) + 6 || ((m.mode === 'shaft' || m.mode === 'climb') && fy < (m.farY || 1e9) - 6) || prog && hits > 0) { m.far = Math.max(m.far || -1e9, cxp); if ((m.mode === 'shaft' || m.mode === 'climb')) m.farY = Math.min(m.farY || 1e9, fy); m.farF = m.f; }
       if (m.noProg >= GIVE_UP_ || m.f - (m.farF || 0) > 2 * GIVE_UP_) { m.gaveUp = true; m.gaveUpWhy = m.noProg >= GIVE_UP_ ? 'no progress' : 'keeps falling back (no new ground for ' + Math.round(2 * GIVE_UP_ / 60) + ' s)'; break; }
       if (L.arena && !P.dead && (L.arena.state === 'fight' || L.arena.state === 'friend')) {   /* a boss arena (the Christmas levels): the game's own arena bot fights it */
         const h0 = P.hp; k.arenaBot(10); m.f += 9; m.modes.arena = (m.modes.arena || 0) + 1; m.noProg = 0; m.farF = m.f;
@@ -459,7 +499,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PAIRS = [['cat2', 'dog1'], ['cat3', 'dog2'], ['cat4', 'dog1'], ['cat2', 'dog2']];
 
 async function main() {
-  const all = levelIds().concat(Array.from({ length: 25 }, (_, k) => 'xmas-' + (k + 1)).filter((id) => (argVal('--levels') || '').split(',').includes(id)));   /* the Christmas levels: only when asked for by name */
+  const all = levelIds().concat(Array.from({ length: 28 }, (_, k) => 'xmas-' + (k + 1)).filter((id) => (argVal('--levels') || '').split(',').includes(id)));   /* the Christmas levels: only when asked for by name */
   const only = argVal('--levels') ? argVal('--levels').split(',') : null;
   const shotsDir = argVal('--shots') ? resolve(argVal('--shots')) : null;
   const OUT = resolve(argVal('--out') || (only ? join(OUT_DIR, 'sweep-partial.json') : DEFAULT_OUT));

@@ -62,6 +62,7 @@ V = {
     'MR. TALLMAN': ('en-US-AnaNeural', '+10%', '+22Hz', None), 'A NAUGHTY ELF': ('en-US-AnaNeural', '+14%', '+34Hz', None),   # * the Christmas villains
     'THE HUMBUG': ('en-US-ChristopherNeural', '-6%', '-22Hz', None), 'THE BLIZZARD WIZARD': ('en-GB-OliverNeural', '-8%', '-22Hz', None),   # *
     'SIR CHESTNUT': ('en-GB-ThomasNeural', '+10%', '+34Hz', None),                  # * the tallest tree's squirrel
+    'ADMIRAL CLUCK': ('en-GB-RyanNeural', '+12%', '+30Hz', None), 'GRANDPA SNOWMAN': ('en-US-RogerNeural', '-20%', '-34Hz', None),   # * the snoring hill
     'THE SNOW MONKEY': ('en-US-EricNeural', '+12%', '+45Hz', None),                # *
     'THE SAMURAI ARMOUR': ('en-GB-ThomasNeural', '-12%', '-26Hz', 'echo'),         # *
     'THE GIANT AXOLOTL': ('en-GB-MaisieNeural', '+0%', '+15Hz', None),             # *
