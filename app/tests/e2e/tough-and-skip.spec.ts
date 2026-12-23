@@ -117,3 +117,31 @@ test('a summit boss gets slower and sleepier from the third lost try, three step
   expect(r.medium).toEqual([100, 100, 117, 134, 151, 151, 151]);
   expect(r.easy).toEqual([100, 117, 134, 151, 151, 151, 151]);
 });
+
+/* 2026-12-23: after a fall he was put back right at the edge; with the run button still held he fell in three times in a second */
+test('a fall into a crack puts him back with room for a run-up, never at the very edge', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(async () => {
+    type P = Record<string, number | boolean>;
+    const q = (window as unknown as W).__k11, out: string[] = [];
+    for (const id of ['xmas-9', 'xmas-14', '12-2']) {
+      q.tough('medium'); q.playLevel(id); await new Promise((s) => setTimeout(s, 300)); q.storyStop();
+      const { P, L } = q.petWorld() as unknown as { P: P; L: { w: number; g: number[]; up: number; s2: { hazards: { x0: number; x1: number }[] } } };
+      const solid = (c: number, r: number) => { const v = L.g[(r + (L.up | 0)) * L.w + c]; return v === 1 || v === 2; };
+      let tried = 0;
+      for (const Z of L.s2.hazards) {
+        const c0 = Math.floor(Z.x0 / 16) - 1; let row = -1;
+        for (let k = 4; k < 14; k++) if (solid(c0, k) && !solid(c0, k - 1)) { row = k; break; }
+        if (row < 0 || ![1, 2, 3, 4, 5].every((d) => solid(c0 - d, row) && !solid(c0 - d, row - 1) && !solid(c0 - d, row - 2))) continue;   /* flat ground before it */
+        P.x = c0 * 16 + 1; P.y = row * 16 - (P.h as number); P.vx = 0; P.vy = 0; P.hp = 3; P.inv = 900; q.step(24, {});
+        const edge = P.x as number; if (Math.abs(edge - c0 * 16 - 1) > 3 || !P.onGround) continue;
+        P.s2trench = true; P.x = Z.x0 + 6; P.y = 270; q.step(1, {});
+        if (Z.x0 - (P.x as number) < 40) out.push(id + ' crack at ' + Z.x0 + ': put back ' + Math.round(Z.x0 - (P.x as number)) + ' px before it');
+        if (++tried >= 4) break;
+      }
+      if (!tried) out.push(id + ': nothing tried');
+    }
+    return out;
+  });
+  expect(r).toEqual([]);
+});

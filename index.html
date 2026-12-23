@@ -10984,9 +10984,13 @@ function updatePlayer() {
     const toSafe = trench && lastSafe.x;
     P.x = boss === 'fight' ? (L.arenaX + 2) * T : (toSafe ? lastSafe.x : cpHit ? spawn.x : lastSafe.x || spawn.x);
     P.y = boss === 'fight' ? (GROUND - 1) * T : (toSafe ? lastSafe.y : cpHit ? spawn.y : lastSafe.y || spawn.y);
-    if (toSafe && P.s2skate && isXmas(L.levelId)) {   /* the toboggan stops too (it slid him straight back into the crack), with a few columns of run-up */
-      P.s2sk = 0; const row = Math.floor((P.y + P.h + 2) / T);
-      for (let k = 0; k < 5 && solid(Math.floor(P.x / T) - 1, row) && !solid(Math.floor(P.x / T) - 1, row - 1); k++) P.x -= T;
+    if (toSafe) {   /* a few columns of run-up, on the side he came from (first only for the toboggan; 2026-12-23: put back right at the edge with the run button still held, he fell in three times in a second, a heart each) */
+      if (isXmas(L.levelId)) P.s2sk = 0;
+      const row = Math.floor((P.y + P.h + 2) / T), back = fellAt >= P.x ? -1 : 1, x0 = P.x, n = P.s2skate && isXmas(L.levelId) ? 5 : 4;
+      for (let k = 0, x = x0; k < n; k++) {
+        const c = Math.floor((x + P.w / 2) / T) + back; if (c < 1 || !solid(c, row) || solid(c, row - 1) || solid(c, row - 2)) break;
+        x += back * T; if (!foes.some((f) => f.alive && Math.abs(f.x - x) < 22 && Math.abs(f.y - P.y) < 24)) P.x = x;   /* the farthest place without a monster on it */
+      }
     }
     P.vx = P.vy = 0; P.inv = 100; trail = []; breakCombo();
     camX = clamp(Math.round(P.x - W * 0.42), 0, Math.min(L.w * T - W, (L.arenaX + L.arenaW + 1) * T - W));
