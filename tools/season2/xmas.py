@@ -1060,7 +1060,7 @@ turn(a, 'oct'); a.say(a.c, 'GRANDPA', '(on the phone) October? Again? In my day 
 a.run(16, foes=0); a.foe(a.c - 6, 'crow'); a.run(10, foes=0)
 a.say(a.c - 8, 'ANNIE', '(on the phone) That last hand is on a SPRING, detective! Bump it three times. NOT four!', hold=True)
 x = a.c; a.run(16, foes=0, cand=False); shapes.level(a, x, x + 15); jul(a, 'tap', x + 8, 12)
-x = a.c; a.run(58, foes=0, cand=False); shapes.level(a, x, x + 57); cast(a, x + 5, 'snowman', bark='I MISS MY STRAW.'); cast(a, x + 12, 'dad', bark='NOBODY SAW THAT.'); cast(a, x + 15, 'mom', bark='COCOA TIME!'); cast(a, x + 21, 'homey'); cast(a, x + 27, 'grandma', bark='HELLO, SWEETHEART!', gift='heart'); cast(a, x + 30, 'chenoa', bark='THE KITCHEN IS CLOSED!'); cast(a, x + 33, 'dog1', bark='WOOF!'); cast(a, x + 36, 'annie', bark='EXACTLY THREE!'); cast(a, x + 40, 'shad', bark='MY PLANK!')
+x = a.c; a.run(58, foes=0, cand=False); shapes.level(a, x, x + 57); cast(a, x + 5, 'snowman', bark='I MISS MY STRAW.'); cast(a, x + 12, 'dad', bark='NOBODY SAW THAT.'); cast(a, x + 17, 'mom', bark='COCOA TIME!'); cast(a, x + 21, 'homey'); cast(a, x + 27, 'grandma', bark='HELLO, SWEETHEART!', gift='heart'); cast(a, x + 30, 'chenoa', bark='THE KITCHEN IS CLOSED!'); cast(a, x + 33, 'dog1', bark='WOOF!'); cast(a, x + 36, 'annie', bark='EXACTLY THREE!'); cast(a, x + 40, 'shad', bark='MY PLANK!')
 a.say(x + 6, 'KINAN', 'Snow! Dark! Minus thirty! I have never been so happy to be this COLD!')
 a.say(x + 7, 'DAD', 'Happy New Year, bud! AGAIN! That was the longest second of my life.')
 a.say(x + 34, 'SHAD', 'Wait. That sign on the little clock... THAT is my missing PLANK!')
