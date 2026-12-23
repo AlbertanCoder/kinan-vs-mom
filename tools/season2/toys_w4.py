@@ -28,8 +28,8 @@ def key2(a):                    # a pit, two carts that meet in the middle, and 
         bank=[0, 7], way=[['pad', 0], ['pad', 1], ['at', 21, 26, 0]])
 def key3(a, golden=True):       # three lifts, each with a beat of its own: stop them when they make a staircase. (The other way round, they lead back up to the golden one)
     x = a.c; a.g(x, x + 28); wall(a, x + 21, x + 23, 10)
-    sh(a, x + 4, x + 7, top(10)); a.cand([[x + 4, 1], [x + 21, 1], [x + 23, 1], [x + 26, 8], [x + 26, 10]])
-    if golden: gold(a, x + 5, 1)
+    sh(a, x + 4, x + 7, top(9)); a.cand([[x + 4, 2], [x + 21, 1], [x + 23, 1], [x + 26, 8], [x + 26, 10]])
+    if golden: gold(a, x + 5, 2)
     toy(a, 'key', x, 29, knobs=[[7, 4]], run=960, pads=[['lift', 11, .6, 6.6, 2, 480, 0], ['lift', 14, 1, 7.4, 2, 480, .5], ['lift', 17, 1.6, 8, 2, 480, .6]], gears=[[12.6, 9.4, 22, 12, 1], [16, 7, 30, 16, -1], [19.6, 9, 24, 13, 1]],
         bank=[0, 21], still=1, calm='TICKED OFF!', way=[['pad', 0], ['pad', 1], ['pad', 2], ['at', 21, 24, 10]])
 
@@ -41,7 +41,7 @@ def beat1(a, visible=None):     # safe: the plates are a little too high; one ti
 def beat2(a):                   # a pit: the dog jumps over it and back, the popcorn goes up and down. Which tick is a bridge?
     x = a.c; a.g(x, x + 6); pit(a, x + 7, x + 18); a.g(x + 19, x + 24)
     a.cand([[x + 9, 10], [x + 11, 7], [x + 14, 7], [x + 16, 8], [x + 20, 9]])
-    toy(a, 'beat', x, 25, knobs=[[2, 4]], calm='PAUSED!', things=[['popcorn', 3.4, [[9.2, 6.4], [9.2, 1.2], [9.2, 4.4]]], ['dog', 3.5, [[3.2, 1], [8, 4.8], [13.6, 2.6], [18.8, 1], [13.6, 2.6], [8, 4.8]]]], bank=[0, 7], way=[['pad', 0], ['pad', 1], ['at', 19, 24, 0]])
+    toy(a, 'beat', x, 25, knobs=[[2, 4]], calm='PAUSED!', things=[['popcorn', 3.8, [[9, 6.4], [9, 1.2], [9, 4.4]]], ['dog', 3.9, [[3.2, 1], [8, 4.8], [13.6, 2.6], [18.8, 1], [13.6, 2.6], [8, 4.8]]]], bank=[0, 7], way=[['pad', 0], ['pad', 1], ['at', 19, 24, 0]])
 def beat3(a, golden=True):      # three things, each with a round of its own: one tick makes a way to the golden one, another a way over the wall
     x = a.c; a.g(x, x + 25); wall(a, x + 20, x + 22, 11)
     sh(a, x + 4, x + 6, top(9.6) if False else 2); a.cand([[x + 4, 1], [x + 10, 10], [x + 20, 0], [x + 22, 0], [x + 24, 8]])
@@ -52,7 +52,7 @@ def beat3(a, golden=True):      # three things, each with a round of its own: on
 def crane1(a, visible=None):    # safe: drive the girder over the pit and put it down. (Lowered here and lifted again with him on it, it is the way up to the heart)
     x = a.c; a.g(x, x + 14); pit(a, x + 15, x + 22); a.g(x + 23, x + 27)
     a.cand([[x + 7, 10], [x + 9, 10], [x + 16, 9], [x + 18, 9], [x + 20, 9], [x + 22, 9]]); seen(a, x + 8, top(9), visible)
-    toy(a, 'crane', x, 28, knobs=[[1, 4, 'go'], [4, 4, 'hook']], calm='HARD HAT AREA!', load='girder', lw=9, stops=[10.5, 19], bank=[0, 15], way=[['pad', 0], ['at', 23, 27, 0]])
+    toy(a, 'crane', x, 28, knobs=[[1, 4, 'go'], [4, 4, 'hook']], calm='HARD HAT AREA!', load='girder', lw=9, stops=[10.5, 19], floors=[.7, 0], bank=[0, 15], way=[['pad', 0], ['at', 23, 27, 0]])
 def crane2(a):                  # tell it UP and OVER, and hop on while it beeps: the other side is six rows high
     x = a.c; a.g(x, x + 6); pit(a, x + 7, x + 17); a.g(x + 18, x + 27); wall(a, x + 18, x + 21, 6)
     a.cand([[x + 8, 9], [x + 10, 7], [x + 11, 4], [x + 13, 4], [x + 15, 4], [x + 19, 5], [x + 21, 5], [x + 24, 8]])
@@ -102,7 +102,7 @@ def fuse2(a, golden=True):      # a wide pit and two batteries: the first is the
     x = a.c; a.g(x, x + 8); pit(a, x + 9, x + 22); a.g(x + 23, x + 28); sh(a, x + 18, x + 20, top(9))
     a.cand([[x + 10, 8], [x + 14, 7], [x + 18, 8], [x + 18, 2], [x + 20, 2], [x + 26, 8]])
     if golden: gold(a, x + 19, 2)
-    toy(a, 'fuse', x, 29, knobs=[[1, 4, 'a'], [5, 4, 'b']], calm='HAPPY NEW YEAR!', sets={'a': [[9.8, .6, 2.8, 0], [13.9, 1.3, 2.8, 14], [18, .7, 2.8, 28]], 'b': [[11.8, 3.9, 2.6, 0], [15, 6.8, 2.4, 14]]}, hold=270, bank=[0, 9], way=[['pad', 0], ['pad', 1], ['pad', 2], ['at', 23, 28, 0]])
+    toy(a, 'fuse', x, 29, knobs=[[1, 4, 'a'], [5, 4, 'b']], calm='HAPPY NEW YEAR!', sets={'a': [[9.7, .6, 3.2, 0], [13.8, 1.3, 3.2, 14], [18, .7, 3.4, 28]], 'b': [[11.8, 3.9, 2.6, 0], [15, 6.8, 2.4, 14]]}, hold=270, bank=[0, 9], way=[['pad', 0], ['pad', 1], ['pad', 2], ['at', 23, 28, 0]])
 def fuse3(a):                   # with the snow right behind him: it lights itself, a bridge to RUN over, and behind him it goes out star by star
     x = a.c; a.g(x, x + 8); pit(a, x + 9, x + 21); a.g(x + 22, x + 25)
     a.cand([[x + 10, 8], [x + 14, 7], [x + 18, 8]])

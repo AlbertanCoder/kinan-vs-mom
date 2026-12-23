@@ -850,7 +850,7 @@ a.run(16, foes=0); cast(a, a.c - 11, 'snowman', bark='HATS FOR EVERYBODY!')
 a = L.act('THE LONGEST HILL')
 a.say(3, 'DAD', '(on the phone) That rumbling, bud? The fireworks shook the snow loose. ALL the snow.')
 a.run(14); a.gap(3); a.run(10); a.stairs(); a.run(8); toys_w4.fuse3(a); a.run(10); a.highblock(); a.run(8); a.gap(3); a.run(18)
-a.boss = {'kind': 'chase', 'look': 'snow', 'startCol': 8, 'col1': a.c - 12, 'spd': 2.3,
+a.boss = {'kind': 'chase', 'look': 'snow', 'startCol': 8, 'col1': a.c - 12, 'spd': 2.45,
           'say': ['CHENOA', 'SNOW! So much snow! RUN, little bro!'], 'done': ['KINAN', 'Made it! Ha! ...Uh. Why is the snow GROWLING?']}
 # Mom at last (the owner: "Maybe she could come in at the end"): the avalanche piles up into a face in the front yard. index.html "KNOCK, KNOCK"
 a = L.act('KNOCK, KNOCK')
