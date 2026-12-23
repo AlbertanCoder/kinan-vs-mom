@@ -35706,7 +35706,7 @@ window.__k11 = window.__k11DevOnly() ? {
   addCandles: (n) => { addCandle(n); },
   advance: () => { if (advance) advance(); },
   jumpToStage: (i) => { playStage(i); },
-  teleport: (x) => { P.x = x; P.y = (GROUND - 1) * T; if (L && L.g) { const c0 = Math.floor(x / T), c1 = Math.floor((x + P.w - 1) / T), top = -(L.up | 0); let r = GROUND - 1; const shut = (q) => solid(c0, q) || solid(c1, q) || isSlope(tileAt(c0, q)) || isSlope(tileAt(c1, q)); while (r > top && shut(r)) r--; P.y = r * T + (r === GROUND - 1 ? 0 : T - P.h - 1); } camX = Math.max(0, x - W * 0.42); },
+  teleport: (x) => { P.x = x; P.y = (GROUND - 1) * T; if (L && L.g) { const c0 = Math.floor(x / T), c1 = Math.floor((x + P.w - 1) / T), top = -(L.up | 0); let r = GROUND - 1; const shut = (q) => solid(c0, q) || solid(c1, q) || isSlope(tileAt(c0, q)) || isSlope(tileAt(c1, q)); while (r > top && shut(r)) r--; P.y = r * T + (r === GROUND - 1 ? 0 : T - P.h - 1); if (L.goal && Math.abs(x / T - L.goal.tx) < 3 && L.s2 && L.s2.bosses.some((b) => b.hop && x > b.x0 && x < b.x1)) P.y = (L.goal.ty + 1) * T - P.h - 1; } camX = Math.max(0, x - W * 0.42); },   /* (beside the finish of a climb by jumping: at its top) */
   /* Season 2 (2026-11-10): where Kinan and the camera are (place(x, y) below puts him anywhere, tall levels too) */
   solidAt: (x, y) => solid(Math.floor(x / T), Math.floor(y / T)),   /* tests: is this point inside a solid tile? */
   foes: () => foes.map((f) => ({ type: f.type, x: f.x, y: f.y, alive: f.alive, swim: !!f.swim })),   /* Season 2 tests: where the foes are */
