@@ -4632,7 +4632,7 @@ const Story = {
     const n = Story.barkN[what] = (Story.barkN[what] || 0) + 1;
     Story.add([list[(n - 1) % list.length]], 'bark');
   },
-  blocked() { if (Cut.on) return true; if (paused && L && !el.stage.hidden && isXmas(L.levelId)) return true;   /* (the menu is open: the next line waits for him) */ const A = L && L.arena; return !!(A && running && !el.stage.hidden && (A.state === 'fight' || A.line || A.lineQ.length)); },   /* a cutscene talks first */
+  blocked() { if (Cut.on) return true; if (paused && !Story.probe && L && !el.stage.hidden && isXmas(L.levelId)) return true;   /* (the menu is open: the next line waits for him; probe: a test holds the frame, no menu) */ const A = L && L.arena; return !!(A && running && !el.stage.hidden && (A.state === 'fight' || A.line || A.lineQ.length)); },   /* a cutscene talks first */
   /* 2026-11-04 audit (Shad's answer 30): a level's talk line whose moment has passed is skipped, not said late: Kinan is
      already 48+ columns past its spot, or the level is over (on the map, another level). A conversation that has started
      (lines at the same column: a joke and its answer) always finishes, and the level's closing line may end on the map. */
@@ -41122,7 +41122,7 @@ window.__k11 = window.__k11DevOnly() ? {
   x11TipNow: (move) => { const A = L && L.arena; if (!A || !A.x || !A.K.tips) return null; A.x.lastMove = move; x11Tip(A); return Object.assign({}, A.tips[A.tips.length - 1]); },
   arenaLines: () => Object.keys(ARENA_LINES).map((id) => ({ id: id, who: ARENA_LINES[id][0], text: ARENA_LINES[id][1], seconds: ARENA_LINES[id][2], clip: !ARENA_LINES[id][3] })),
   arenaKinds: () => Object.keys(ARENA_KINDS).map((k) => ({ kind: k, name: ARENA_KINDS[k].name, phases: ARENA_KINDS[k].phases.length, lines: JSON.parse(JSON.stringify(ARENA_KINDS[k].lines)) })),
-  freeze: (on) => { paused = !!on; pausedByUser = !!on; input.left = input.right = input.jump = false; return paused; },   /* hold one frame (screenshots) */
+  freeze: (on) => { Story.probe = !!on; paused = !!on; pausedByUser = !!on; input.left = input.right = input.jump = false; return paused; },   /* hold one frame (screenshots) */
   arenaPilot: () => {   /* the fight's robot at the game's own speed, till the exit gate opens (the voice playthrough) */
     const go = () => {
       const A = L && L.arena; if (!A || A.state === 'open') { input.left = input.right = input.jump = input.runHeld = false; return; }
