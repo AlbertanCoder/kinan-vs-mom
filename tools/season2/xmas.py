@@ -150,7 +150,7 @@ PZ_SAY = {
     # the last level's own case. The rest of its lines are in index.html (CASE_SAY)
     'case': (None, ['KINAN', "Six clues in bags. Six suspects in a row. Whose is whose? Bonk the block under the right one!"],
              ['GRANDPA', "(on the phone) Read EVERY word on that board, kiddo. And when you think you have the thief... count the clues again."],
-             ['KINAN', "I have solved it. Who stole midnight? You. And you. And you. It was EVERYBODY!"]),
+             ['KINAN', "It was EVERYBODY!"]),   # (said the moment he rings the bell)
 }
 def room(a, kind, before=2, after=8, light=0):   # light: one step easier (a level right after a big boss is a breather)
     who, say_in, hint, done = PZ_SAY[kind]
@@ -826,12 +826,10 @@ room(a, 'case', before=0, after=0)
 a = L.act('THE CONFESSION')
 a.lay = [[0, 0]]
 x = 0; a.run(112, foes=0)
-cast(a, 9, 'clock', runs=True); cast(a, 21, 'grandma', bark='THE MITTEN WAS MINE.'); cast(a, 24, 'chenoa', bark='THE CRUMBS TOO.'); cast(a, 17, 'annie', bark='MY BATTERY!'); cast(a, 24, 'dad', bark='MY CLAMP.'); cast(a, 27, 'mom', bark='MY SOCK.'); cast(a, 31, 'shad', bark='MY PENCIL.')
-a.say(3, 'MOM', "...All right. It's true. We each stopped a clock. Just a LITTLE bit.")
-a.say(4, 'KINAN', 'But WHY?!')
-a.say(30, 'SHAD', "Because when the holidays end, you go home, bud. And nobody wanted that part.", hold=True)
-a.say(31, 'KINAN', '...You guys. You know I can just come BACK, right?')
-a.say(32, 'DAD', "Huh. We did not think of that. ...Well, that's a load off my MINUTE.")
+cast(a, 9, 'clock', runs=True); cast(a, 21, 'grandma', bark='THE MITTEN WAS MINE.'); cast(a, 24, 'chenoa', bark='THE CRUMBS TOO.'); cast(a, 17, 'annie', bark='MY BATTERY!'); cast(a, 24, 'dad', bark='THAT IS A LOAD OFF MY MINUTE!'); cast(a, 27, 'mom', bark='MY SOCK.'); cast(a, 34, 'shad', bark='MY PENCIL.')
+# (the long talk is gone: they own up in his case room, one by one, as he marks them. He stands still for ONE line, the one that matters)
+a.say(36, 'SHAD', "Why? Because when the holidays end, you go home, bud. And nobody wanted that part.", hold=True)
+a.say(37, 'KINAN', '...You guys. You know I can just come BACK, right?')
 for k, (who, bark) in enumerate([('grandpa', 'ELEVEN OUT OF TEN.'), ('magpie', 'KAK!'), ('king', 'BOTTLE CAPS FOR EVERYBODY!'), ('snowman', 'I GOT INVITED!'), ('moose', 'REINDEER.'), ('elf', 'TEE HEE HEE!'), ('humbug', 'BAH. FINE. ONE PARTY.'), ('wizard', 'HAPPY NEW ICE!'), ('whumpf', 'I AM ONLY MELTING A LITTLE!')]): cast(a, 38 + k * 4 - (1 if k > 7 else 0), who, bark=bark)
 cast(a, 73, 'cat1', bark='MEOW!'); cast(a, 75, 'dog1', bark='WOOF!'); cast(a, 77, 'cat3', bark='PURRRR.'); cast(a, 79, 'dog2', bark='WOOF!'); cast(a, 84, 'fire'); cast(a, 91, 'tree'); cast(a, 97, 'clock', runs=True)
 a.say(80, 'KINAN', 'FIVE! FOUR! THREE! TWO! ONE!')

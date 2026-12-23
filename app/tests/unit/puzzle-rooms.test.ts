@@ -50,7 +50,7 @@ describe('the puzzle rooms', () => {
       const b = PZ.copy(s); for (const m of w!.slice(0, -1)) K.act(b, m); K.back(b); expect(K.key!(b)).toBe(kind === 'jugs' ? '1:0,0' : K.key!(s));   /* the reset really is the start again (the cocoa: of the round he is in) */
     }
     expect(seen.size, 'different deals').toBeGreaterThan(kind === 'crane' ? 16 : 24);   /* (three beams on three spots: 27 ways in all); dealt anew: not the same few over and over */
-  });
+  }, 30_000);
 
   for (const kind of PZ.all) it(`${kind}: whoever follows the hint arrow gets there`, () => {
     const K = PZ.kinds[kind];

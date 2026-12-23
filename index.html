@@ -13914,7 +13914,7 @@ function pzWin(R) {
     toastHold = 0; toast('🧩 <b>' + (had ? 'SOLVED AGAIN!' : 'GOLD PUZZLE PIECE!') + '</b> ' + pzPieces() + ' of ' + PZ.all.length + (had ? '' : '. All by yourself!'), 3400, true);
     if (P.hp < P.max) { P.hp++; SFX.heart(); } addCandle(had ? 5 : 10);
   } else { toastHold = 0; toast(had ? '🧩 <b>SOLVED AGAIN!</b> ' + pzPieces() + ' of ' + PZ.all.length : '🚪 <b>SOLVED!</b> Without the arrow there is a gold puzzle piece in it. You can always come back!', 3000, true); addCandle(3); }
-  updHud(); pzSay(R, 'done');
+  updHud(); if (!R.said) pzSay(R, 'done');
 }
 function pzTick() {
   const at = pzNow(); if (!!at !== pzTalkLow) { pzTalkLow = !!at; el.stage.classList.toggle('pzroom', pzTalkLow); }
@@ -14562,6 +14562,7 @@ const CASE_WHO = ['mom', 'dad', 'shad', 'annie', 'chenoa', 'grandma'], CASE_SP =
 const CASE_FACT = [['ONE SINGLE SOCK', 'FOLDED AND IRONED'], ['A HOSE CLAMP', 'FITS A HYDRO VAC'], ['A CARPENTER PENCIL', 'CHEWED AT WORK'], ['A TIRED BATTERY', 'FROM A SCANNER'], ['COOKIE CRUMBS', 'FROM A RESTAURANT'], ['A FUZZY GREY MITTEN', 'KNITTED IN 1975']];
 const CASE_THING = ['SOCK', 'CLAMP', 'PENCIL', 'BATTERY', 'COOKIE', 'MITTEN'];
 const CASE_NO = [['I WAS BAKING,|MISTER!', 'WASH YOUR|HANDS FIRST!'], ['I WAS ON|THE TOILET, BUD!', 'I WAS HOLDING|THE FLASHLIGHT!'], ['I WAS PLAYING|HOCKEY, BUD!', 'NOT MINE, BUD!|NICE TRY!'], ['MY SCANNER|SAYS: NOPE!', 'WRONG PERSON,|DETECTIVE!'], ['I WAS DOING|THE DISHES!', 'NOT ME,|LITTLE BRO!'], ['I WAS NAPPING.|LOUDLY.', 'WHAT, DEAR?|NO, DEAR.']];
+const CASE_YES = ['ONE SOCK. ONE|GEAR. SORRY!', 'I LEANED ON IT.|FOR AN HOUR.', 'OKAY, BUD. ONE|CLOCK. AT WORK.', 'ONE BATTERY.|JUST A LOAN!', 'THE CUCKOO.|HE WAS HUNGRY!', 'ONE CLOCK, DEAR.|A TINY ONE.'];   /* the last round: whoever he marks owns up, one by one */
 const CASE_SAY = {
   who0: ['MOM', "A sock that is folded AND ironed? That could be anybody's, mister. ...Give it here. It is cold.", 5.5],
   who1: ['DAD', "My hose clamp! I looked EVERYWHERE for that, bud! ...I mean. What hose clamp?", 5],
@@ -14570,7 +14571,9 @@ const CASE_SAY = {
   who4: ['CHENOA', "Fine, little bro, they are MY crumbs. But all I took was a cookie. One cookie! ...Four cookies.", 5.5],
   who5: ['GRANDMA (EDMONTON)', "That IS my mitten, sweetheart! But one little old lady can not stop a whole midnight, can she?", 5.5],
   two: ['KINAN', "These three bags got wet. Nothing to read! But the magpie saw who dropped them. Her cards say where they stand.", 5],
-  three: ['KINAN', "Six clues, and every clue has an owner. So who STOLE midnight? This is it. Think, detective!", 5.5]
+  three: ['KINAN', "Six clues, and every clue has an owner. So who STOLE midnight? This is it. Think, detective!", 5.5],
+  you: ['KINAN', "It was EVERYBODY!", 2],
+  all: ['MOM', "...All right. It's true. We each stopped a clock. Just a LITTLE bit.", 4.5]
 };
 function caseItem(i, x, y, s) {   /* a clue, about 12 px times s; x/y its middle */
   const Q = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + a * s), Math.round(y + b * s), Math.ceil(w * s), Math.ceil(h * s)); };
@@ -14598,10 +14601,10 @@ PZV.case = {
       if (res === 'round') setTimeout(() => { if (R.state === 'live' && pzNow() === R) { const q = CASE_SAY[R.s.round > 1 ? 'three' : 'two']; s2Say(q[0], q[1], q[2]); } }, 1200);
       return;
     }
-    if (k !== 'try') { AudioSys.noise(0.13, { freq: 2600, vol: 0.08 }); if (R.s.mark[k]) R.hopP[k] = 26; return; }
+    if (k !== 'try') { AudioSys.noise(0.13, { freq: 2600, vol: 0.08 }); R.talk = R.s.mark[k] ? { i: R.s.row[k], txt: CASE_YES[R.s.row[k]], t: 100, yes: true } : null; if (R.talk) { R.hopP[k] = 26; SFX.candle(); if (!R.told && R.s.mark.every(Boolean)) { R.told = true; this.tell(R, 'all'); } } return; }
     AudioSys.tone(988, 0.5, { type: 'triangle', vol: 0.16 }); AudioSys.tone(1976, 0.4, { type: 'sine', vol: 0.06, at: 0.02 }); R.lock = 40;
     if (res === 'wrong') { const n = was.mark.filter(Boolean).length, i = R.s.row[R.s.miss]; R.miss = { k: R.s.miss, t: 110 }; pzHonk(); R.talk = { i: i, txt: n ? 'THEN WHOSE|' + CASE_THING[i] + ' IS THIS?' : 'NOBODY? SO IT|WALKED AWAY?', t: 130 }; }
-    else { R.hopP = seqOf(6, 96); SFX.flag(); }
+    else { R.talk = null; R.hopP = seqOf(6, 96); SFX.flag(); this.tell(R, 'you'); R.said = true; }   /* (at once: he need not stand and listen afterwards) */
   },
   tick(R) {
     for (const q of [R.hopP, R.no]) for (let i = 0; i < 6; i++) if (q[i] > 0) q[i]--;
@@ -14623,8 +14626,8 @@ PZV.case = {
     }
     /* the board over them: a clue and what is known about it; the magpie's cards; the last question */
     pzPanel(X + px, Y + py, pw, 47, '#c89a68', '#6a4428', '#a87a4a'); for (let q = 0; q < 40; q++) B(q % 2 ? '#b88a58' : '#d8aa78', px + 2 + (q * 53) % (pw - 4), py + 2 + (q * 29) % 43, 2, 1);
-    if (R.talk && live && !K) {   /* a wrong answer: what that suspect has to say about it */
-      pzPanel(X + px + 14, Y + py + 6, pw - 28, 36, '#ffe9e4', '#c8323e'); caseHead(R.talk.i, X + px + 42, Y + py + 24, 2); R.talk.txt.split('|').forEach((t, j) => pzT(t, X + px + 170, Y + py + 21 + j * 17, 13, '#a8323e', 'center', 0));
+    if (R.talk && live && !K) {   /* what that suspect has to say about it: a wrong answer, or (the last round) the truth */
+      pzPanel(X + px + 14, Y + py + 6, pw - 28, 36, R.talk.yes ? '#eaffea' : '#ffe9e4', R.talk.yes ? '#2b7a3c' : '#c8323e'); caseHead(R.talk.i, X + px + 42, Y + py + 24, 2); R.talk.txt.split('|').forEach((t, j) => pzT(t, X + px + 170, Y + py + 21 + j * 17, 13, R.talk.yes ? '#2b7a3c' : '#a8323e', 'center', 0));
     } else if (rd === 2 || !live && !K) {
       pzPanel(X + px + 14, Y + py + 6, pw - 28, 36, '#fff8e6', '#c8323e'); pzT(live ? 'WHO STOLE MIDNIGHT?' : 'EVERYBODY DID!', X + px + pw / 2, Y + py + 24, 14, live ? '#a8323e' : '#2b7a3c', 'center', 0); pzT(live ? 'BONK TO MARK, THEN RING THE BELL' : 'A LITTLE BIT EACH', X + px + pw / 2, Y + py + 37, 7, '#5a4632', 'center', 0);
     } else {
