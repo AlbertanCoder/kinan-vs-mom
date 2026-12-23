@@ -57,3 +57,19 @@ def hush_loud(a):                   # 3: this one lies in the way, and he sleeps
     x = a.c; a.g(x, x + 31); a.sol(x + 12, 5, x + 22, 8); put(a, 'hush', x + 2, 12, x + 15, 'loud'); put(a, 'snore', x + 14, 12, 2, 4)
     high(a, x + 4); high(a, x + 7, 7); high(a, x + 10)
     sh(a, x + 24, x + 26, 9); sh(a, x + 23, x + 24, 7); gold(a, x + 13, 4); a.cand([[x + 15, 4], [x + 17, 4], [x + 19, 4], [x + 21, 4], [x + 20, 11], [x + 22, 11], [x + 25, 8], [x + 28, 10]]); a.foe(x + 28); piece(a, 'hush', x, 32)
+
+# ---- 18 THE BLIZZARD WIZARD: his stray spells, a mirror on a sled, frozen things on chains
+def cube(a, c, r, what, *q): put(a, 'cube', c, r, what, *q)       # (row = the top of the cube; the floor is row 12)
+def spell_try(a):                   # 1: the first spell shows it by itself: into the mirror, up, and out falls a sock. Push the mirror: a heart
+    x = a.c; a.g(x, x + 25); put(a, 'mirror', x + 7, 12, x + 5, x + 17); put(a, 'wand', x + 23, 12, x + 1)
+    cube(a, x + 7, 6, 'sock', 0, 0, 6); cube(a, x + 13, 6, 'heart', 0, 0, 6)
+    a.cand([[x + 4, 9], [x + 7, 8], [x + 10, 9], [x + 13, 9], [x + 16, 9], [x + 18, 9]]); a.foe(x + 19); grip(a, x, x + 25); piece(a, 'spell', x, 26)
+def spell_wall(a):                  # 2: a wall of ice nobody can jump. One cube is a load of snowballs, one is a balloon duck: choose, and stand clear
+    x = a.c; a.g(x, x + 29); put(a, 'mirror', x + 4, 12, x + 3, x + 13); put(a, 'wand', x + 17, 12, x + 1)
+    cube(a, x + 7, 7, 'snow', 0, 0, 5); cube(a, x + 12, 7, 'duck', 7, 7, 5, 1)
+    a.sol(x + 20, 6, x + 22, 11); a.sol(x + 23, 8, x + 24, 11); a.sol(x + 25, 10, x + 26, 11)
+    a.cand([[x + 12, 9], [x + 12, 4], [x + 16, 3], [x + 18, 3], [x + 21, 5], [x + 24, 7], [x + 26, 9]]); grip(a, x, x + 29); piece(a, 'spell', x, 30)
+def spell_cage(a):                  # 3: the golden one is in a cage of ice. A duck to get up there, and a second mirror to get the SPELL up there
+    x = a.c; a.g(x, x + 27); put(a, 'mirror', x + 4, 12, x + 3, x + 14); put(a, 'wand', x + 25, 12, x + 1)
+    cube(a, x + 7, 7, 'duck', 4, 7, 5); put(a, 'turn', x + 13, 3, x + 20); sh(a, x + 14, x + 21, 5); put(a, 'cage', x + 17, 2, 3, 3); gold(a, x + 18, 4)
+    a.cand([[x + 7, 9], [x + 7, 4], [x + 11, 3], [x + 15, 4], [x + 21, 4], [x + 16, 10], [x + 20, 10]]); a.foe(x + 23); grip(a, x, x + 27); piece(a, 'spell', x, 28)

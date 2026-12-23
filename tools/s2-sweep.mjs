@@ -225,6 +225,22 @@ function pageInstall() {
       if (o.len < 1 && H.n > 0.5 && d < 20 && !(a0.clumsy && a0.seed % 2)) return { still: true };   /* in a doorway: wait till it is quiet */
       return null;
     },
+    mirror(o, g, m, me) {   /* a mirror on a sled: push it under the balloon duck when a wall is in the way, else hop over it */
+      const { P, T } = g, { cx, feet } = me, D = (o.spots || []).find((q) => q.k === 'cube' && q.must); if (cx < o.xa - 5 * T) return null;
+      const gap = o.x - 9 - (P.x + P.w), over = { jump: 18, noHaz: true };
+      if (!D) return cx < o.x && gap < 14 && gap > -4 && P.onGround ? over : null;
+      const snow = o.spots.find((q) => q.what === 'snow' && q.open && !q.fall[0].on); if (snow && Math.abs(cx - snow.x) < 60 && !(a0.clumsy && a0.seed % 2)) return { tx: snow.x - 70, noHaz: true };
+      if (cx > D.x + D.dx + 28 || (feet < D.fy - 60 && cx > D.x + D.dx && P.rideM !== D.m)) return null;
+      if (D.open) {
+        if (P.rideM === D.m) return D.bx > D.x + D.dx - 3 ? { tx: D.x + D.dx + 80, jump: 22, noHaz: true } : { tx: D.bx, still: Math.abs(D.bx - cx) < 8, noHaz: true };
+        if (!P.onGround) return { tx: D.bx, noHaz: true };
+        if (D.by < D.fy - 8) return { tx: D.x - 50, noHaz: true, jump: cx > o.x && cx - o.x < 30 && D.x < o.x ? 18 : 0 };
+        return { tx: D.bx, noHaz: true, jump: Math.abs(D.bx - cx) < 46 ? 18 : 0 };
+      }
+      if (cx > o.x) return { tx: o.x - 40, jump: cx - o.x < 34 && P.onGround ? 18 : 0, noHaz: true };
+      if (o.at === D) return { still: true, noHaz: true };
+      return { tx: o.x + 60, noHaz: true };
+    },
   };
   const toysW3 = (g, m, me) => { for (const o of g.L.s2.w3 || []) if (toyW3[o.k] && Math.abs(o.x - me.cx) < 26 * g.T) { const r = toyW3[o.k](o, g, m, me); if (r) return r; } return null; };
   /* ==== end of the toys of Christmas World 3 ==== */

@@ -27297,6 +27297,10 @@ function w3Draw() { const l = w3All(); if (!l) return; const cx = Math.round(cam
 function w3Front() { const l = w3All(); if (!l) return; const cx = Math.round(camX); for (const o of l) if (W3[o.k].front) { const x = Math.round(o.x) - cx; if (x > -(o.wide || 0) - 60 && x < W + 60) W3[o.k].front(o, x); } }
 const w3Ups = () => (w3All() || []).flatMap((o) => (W3[o.k].ups ? W3[o.k].ups(o) : []));   /* for the reach check: [col, row he stands on, rows it throws him up] */
 function w3Fling(v) { P.vy = -v; P.onGround = false; P.springy = true; P.cuttable = false; P.rideM = null; P.stretch = 8; P.slam = null; SFX.spring(); }
+function w3Bar(o, x0, x1) {   /* where he has to stand and think, no monster walks in (the ones that live there stay) */
+  if (!o.mine) o.mine = new Set(foes.filter((f) => f.x > x0 && f.x < x1));
+  for (const f of foes) if (f.alive && f.x + f.w > x0 && f.x < x1 && !f.def.tough && !o.mine.has(f)) { const d = f.x + f.w / 2 < (x0 + x1) / 2 ? -1 : 1; f.x = d < 0 ? Math.max(x0 - f.w, f.x - 2) : Math.min(x1, f.x + 2); f.vx = d * Math.abs(f.vx || 0.5); if (f.dir) f.dir = d; }
+}
 function w3Rect(c, x, y, w, h, r) { ctx.fillStyle = c; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fill(); }
 function w3Arrow(x, y, d) {   /* a hopping arrow: push this way (1, -1), jump on it (0), kick it (2) */
   const k = Math.round(Math.abs(Math.sin(frame / 13)) * 4), R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
@@ -27480,9 +27484,7 @@ W3.hush = {
       if (!s.off && !P.dead && s.x > P.x - 4 && s.x < P.x + P.w + 4 && s.y > P.y - 2 && s.y < P.y + P.h) { s.off = true; s.vx *= -0.4; s.vy = -2; if (o.mode === 'soft') { SFX.pop(); popIn(P.x - 8, P.y - 12, 'POFF!', 34, '#ffd0dc'); } else hurt(s); }
       if (s.y > o.y - 3 && s.vy > 0) { if (Math.abs(s.vy) > 1.4) { s.vy *= -0.35; s.vx *= 0.5; s.off = true; } else { s.vy = 0; s.vx = 0; s.y = o.y - 3; s.done = (s.done || 0) + 1; } }
     }
-    for (const f of foes) if (f.alive && f.x + f.w > o.x && f.x < o.x1 && !f.def.tough) {   /* no monster dares to walk in here */
-      const d = f.x + f.w / 2 < (o.x + o.x1) / 2 ? -1 : 1; f.x = d < 0 ? Math.max(o.x - f.w, f.x - 2) : Math.min(o.x1, f.x + 2); f.vx = d * Math.abs(f.vx || 0.5); if (f.dir) f.dir = d;
-    }
+    w3Bar(o, o.x, o.x1);
     if (o.slips.length && o.slips.every((s) => s.done > 40)) o.slips.length = 0;
     if (o.jolt > 0) o.jolt--;
     if (o.up > 0) { o.up--; if (o.mode !== 'loud' && o.up > 40 && o.up % 26 === 0) W3.hush.toss(o); if (!o.up) { o.n = 0; if (o.mode !== 'loud') AudioSys.tone(220, 0.5, { type: 'sine', vol: 0.05, slide: 110 }); } return; }
@@ -27566,6 +27568,136 @@ W3.snore = {
     if (up) { R('#ffffff', hx - 2, hy - 4, 4, 4); R('#ffffff', hx + 3, hy - 4, 4, 4); R('#1b1220', hx, hy - 3, 2, 2); R('#1b1220', hx + 5, hy - 3, 2, 2); R('#1b1220', hx - 3, hy - 6, 5, 1); R('#1b1220', hx + 3, hy - 6, 5, 1); } else { R('#1b1220', hx - 2, hy - 1, 4, 1); R('#1b1220', hx + 3, hy - 1, 3, 1); if (o.t % 84 > 40) O('#bfe8ff', hx + 11, hy + 1, 1 + (o.t % 84 - 40) / 14, 1 + (o.t % 84 - 40) / 14); }
     ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.moveTo(hx - 8, hy - 4); ctx.lineTo(hx + 5, hy - 6); ctx.lineTo(hx - 13, hy - 14); ctx.fill(); ctx.fillStyle = '#e8364b'; ctx.beginPath(); ctx.moveTo(hx - 7, hy - 5); ctx.lineTo(hx + 4, hy - 6.5); ctx.lineTo(hx - 12, hy - 13); ctx.fill(); R('#ffffff', hx - 8, hy - 6, 13, 2); O('#ffffff', hx - 13, hy - 12, 2, 2);
     ctx.restore(); ctx.globalAlpha = 1;
+  },
+};
+/* ---- 18 THE BLIZZARD WIZARD: his stray spells ----
+     ['wand', col, row, from]          a wand he left in the snow: it sneezes a slow spell to the left, along the floor, as far as `from`
+     ['mirror', col, row, from, to]    a mirror on a sled: push it along. A spell that meets it goes straight UP (it clicks under a cube)
+     ['cube', col, row, what, dx, up]  something frozen on a chain: 'sock' and 'heart' are gifts, 'snow' is a load of snowballs, 'duck' is a balloon duck:
+                                       it comes down to the floor (row `up`+row), and with him on it, it flies up and `dx` columns on
+     ['turn', col, row, to]            a mirror that hangs up there: a spell from below flies on to the right, as far as `to`
+     ['cage', col, row, wide, high]    a cage of ice round the golden candy cane: only a spell opens it
+   A spell that hits HIM makes him a rubber duck for two seconds (small hops only); one that hits a monster: a duck for good. */
+const SPELLC = ['#c77dff', '#7be3ff', '#fff3b0', '#ff9ae0'];
+const spellHit = (s, x, y, w, h) => s.x > x - 4 && s.x < x + w + 4 && s.y > y - 4 && s.y < y + h + 4;
+function w3Quack(n) { [620, 880].forEach((f, i) => AudioSys.tone(f * (n || 1), 0.07, { type: 'square', vol: 0.035, at: i * 0.07, slide: 500 * (n || 1) })); }
+function w3Duck(x, y, s, body, sq) {   /* a rubber duck, `s` big, its feet at y */
+  ctx.save(); ctx.translate(x, y); ctx.scale(s * (1 + (sq || 0) * 0.25), s * (1 - (sq || 0) * 0.3)); const O = (c, a, b, p, q) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(a, b, p, q, 0, 0, 6.284); ctx.fill(); }, R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(a, b, w, h); };
+  O('#1b1220', 0, -6, 13, 7.5); O('#1b1220', 6, -15, 7.5, 7); ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.moveTo(-10, -8); ctx.lineTo(-16, -15); ctx.lineTo(-6, -11); ctx.fill(); R('#1b1220', 11, -16, 7, 5);
+  O(body, 0, -6, 12, 6.5); O(body, 6, -15, 6.5, 6); ctx.fillStyle = body; ctx.beginPath(); ctx.moveTo(-9, -8); ctx.lineTo(-14, -13); ctx.lineTo(-6, -10); ctx.fill(); R('#ff8a3a', 12, -15, 5, 3); R('#1b1220', 7, -18, 2, 3); R('#ffffff', 7, -18, 1, 1); O('rgba(255,255,255,.45)', -3, -8, 5, 2); O('rgba(255,255,255,.5)', 4, -18, 2, 1.4); ctx.restore();
+}
+W3.wand = {
+  make(o, q, base) { o.x += T / 2; o.x0 = (base + q[3]) * T; o.sp = []; o.wide = 30; o.gap = q[5] || 130; },
+  shoot(o) { o.sp.push({ x: o.x - 12, y: o.y - 11, vx: -1.7, vy: 0, t: 0 }); o.hop = 12; AudioSys.tone(900, 0.18, { type: 'sine', vol: 0.03, slide: 1500 }); },
+  end(o, s, big) { s.dead = true; if (big) sparks(s.x, s.y, 12, SPELLC); },
+  tick(o) {
+    if (o.hop > 0) o.hop--; const near = P.x > o.x0 - 9 * T && P.x < o.x + 12 * T; if (near && o.t % o.gap === 0) W3.wand.shoot(o);
+    for (const s of o.sp) {
+      s.t++; s.x += s.vx; s.y += s.vy; if (s.t % 5 === 0) sparks(s.x, s.y, 1, SPELLC);
+      if (s.x < o.x0 || s.y < o.y - 19 * T || (s.to && s.x > s.to)) { W3.wand.end(o, s, false); continue; }
+      if (!P.dead && !(o.quack > 0) && P.inv <= 0 && spellHit(s, P.x, P.y, P.w, P.h)) { W3.wand.end(o, s, true); o.quack = 120; w3Quack(); popIn(P.x - 14, P.y - 18, 'QUACK?!', 70, '#ffe07a'); continue; }
+      for (const f of foes) if (f.alive && !f.def.tough && spellHit(s, f.x, f.y, f.w, f.h)) { W3.wand.end(o, s, true); o.ducks = o.ducks || []; o.ducks.push({ x: f.x + f.w / 2, y: f.y + f.h, t: 0, d: f.vx < 0 ? -1 : 1 }); w3Quack(1.3); killFoe(f, 'QUACK!'); break; }
+      if (s.dead) continue;
+      for (const q of w3All()) {
+        if (q.k === 'mirror' && s.vx < 0 && Math.abs(s.x - q.x) < 3 && Math.abs(s.y - q.y) < 40) { s.x = q.x; s.vx = 0; s.vy = -2.6; q.flash = 14; AudioSys.tone(1500, 0.12, { type: 'triangle', vol: 0.05, slide: 2200 }); }
+        else if (q.k === 'turn' && s.vy < 0 && Math.abs(s.x - q.x) < 9 && s.y < q.y) { s.y = q.y; s.vy = 0; s.vx = 2.6; s.to = q.to; q.flash = 14; AudioSys.tone(1800, 0.12, { type: 'triangle', vol: 0.05, slide: 2500 }); }
+        else if (q.k === 'cube' && !q.open && spellHit(s, q.x - 22, q.y, 44, 30)) { W3.wand.end(o, s, true); W3.cube.open(q); }
+        else if (q.k === 'cage' && !q.open && spellHit(s, q.x, q.y, q.w, q.h)) { W3.wand.end(o, s, true); q.open = 1; SFX.gift(); w3Quack(0.8); L.shake = 6; sparks(q.x + q.w / 2, q.y + q.h / 2, 24, ['#ffffff', '#a8e0ff']); popIn(q.x - 4, q.y - 14, 'THE ICE IS OPEN!', 90, '#a8e0ff'); }
+      }
+    }
+    if (o.sp.length && o.sp[0].dead) o.sp.shift();
+    if (o.quack > 0) { o.quack--; if (P.vy < -5.4) { P.vy = -5.4; w3Quack(1.2); } P.vx = clamp(P.vx, -2.3, 2.3); if (!o.quack) sparks(P.x + 5, P.y + 8, 10, SPELLC); }
+    if (o.ducks) for (const d of o.ducks) { d.t++; if (d.t < 400) d.x += d.d * 0.4 * (Math.sin(d.t / 6) > 0 ? 1 : 0); }
+  },
+  draw(o, x) {
+    const y = Math.round(o.y), h = o.hop > 6 ? 3 : 0, R = (c, a, b, w, q) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, q); };
+    ctx.fillStyle = '#c9dcf0'; ctx.beginPath(); ctx.ellipse(x + 2, y, 15, 6, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x + 2, y, 11, 5, 0, Math.PI, 0); ctx.fill();
+    ctx.save(); ctx.translate(x + 3, y - 3); ctx.rotate(-0.95 - h * 0.05); R; ctx.fillStyle = '#1b1220'; ctx.fillRect(-3, -21, 6, 22); ctx.fillStyle = '#5a3a8a'; ctx.fillRect(-2, -20, 4, 20); ctx.fillStyle = '#ffffff'; ctx.fillRect(-2, -6, 4, 2); ctx.fillRect(-2, -12, 4, 2); ctx.restore();
+    const r = 5 + Math.sin(frame / 7) + h, sx = x - 13, sy = y - 14; ctx.globalAlpha = 0.35; ctx.fillStyle = SPELLC[0]; ctx.beginPath(); ctx.arc(sx, sy, r + 4, 0, 6.284); ctx.fill(); ctx.globalAlpha = 1; W3.wand.star(sx, sy, r, frame / 20);
+    if (o.ducks) for (const d of o.ducks) if (d.t < 400) w3Duck(Math.round(d.x - camX), Math.round(d.y), 0.8, '#ffd23f', Math.max(0, Math.sin(d.t / 6)) * 0.3);
+  },
+  star(x, y, r, a) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); for (const [c, q] of [['#1b1220', r + 1.6], ['#ffe07a', r]]) { ctx.fillStyle = c; ctx.beginPath(); for (let k = 0; k < 10; k++) { const m = k % 2 ? q * 0.48 : q, b = k * Math.PI / 5; ctx.lineTo(Math.cos(b) * m, Math.sin(b) * m); } ctx.fill(); } ctx.restore(); },
+  front(o) {
+    for (const s of o.sp) if (!s.dead) { const x = Math.round(s.x - camX), y = Math.round(s.y); for (let k = 3; k >= 0; k--) { ctx.globalAlpha = 0.18 + (3 - k) * 0.12; ctx.fillStyle = SPELLC[(k + (s.t >> 3)) % 4]; ctx.beginPath(); ctx.arc(x - s.vx * k * 3, y - s.vy * k * 3, 9 - k * 1.6, 0, 6.284); ctx.fill(); } ctx.globalAlpha = 1; W3.wand.star(x, y, 6, s.t / 8); }
+    if (o.quack > 0 && !P.dead && !(o.quack < 30 && o.quack % 6 < 3)) { const x = Math.round(P.x + P.w / 2 - camX), y = Math.round(P.y + P.h); w3Duck(x - (P.face < 0 ? 0 : 1), y + 1, 1.35, '#ffd23f', P.onGround ? Math.abs(Math.sin(frame / 5)) * Math.min(1, Math.abs(P.vx)) * 0.35 : 0); ctx.fillStyle = '#1b1220'; ctx.fillRect(x + 1, y - 31, 13, 5); ctx.fillRect(x - 2, y - 28, 5, 7); }
+  },
+};
+W3.mirror = {
+  make(o, q, base) { o.x += T / 2; o.hx = o.x; o.xa = (base + q[3]) * T + 8; o.xb = (base + q[4]) * T + 8; o.vx = 0; o.click = 0; o.at = null; },
+  tick(o) {
+    if (o.flash > 0) o.flash--; if (o.click > 0) o.click--; w3Bar(o, o.xa - 3 * T, o.xb + 3 * T); if (P.dead) return;
+    if (o.x !== o.hx && Math.abs(P.x - o.x) > 34 * T) { o.x = o.hx; o.at = null; }
+    if (!o.spots) o.spots = w3All().filter((q) => (q.k === 'cube' || q.k === 'turn') && q.x >= o.xa - 2 && q.x <= o.xb + 2);
+    if (P.x + P.w > o.x - 9 && P.x < o.x + 9 && P.y + P.h > o.y - 24 && P.y < o.y) {
+      if (P.y + P.h < o.y - 15 && P.vy > 0) return;   /* over the top: he slides off */
+      const d = P.x + P.w / 2 < o.x ? 1 : -1, push = P.onGround && (d > 0 ? input.right || padIn.right : input.left || padIn.left) && !o.click, was = o.x;
+      P.x = d > 0 ? o.x - 9 - P.w : o.x + 9; P.vx = push ? d : 0; if (!push) return;
+      o.x = clamp(o.x + d, o.xa, o.xb); if (o.t % 12 === 0) { AudioSys.noise(0.06, { filter: 'lowpass', freq: 700, vol: 0.05 }); dust(o.x - d * 9, o.y, 1); }
+      for (const s of o.spots) if ((was - s.x) * (o.x - s.x) <= 0 && was !== s.x) { o.x = s.x; o.click = 45; o.at = s; SFX.stomp(); popIn(o.x - 10, o.y - 40, 'CLICK!', 34, '#a8e0ff'); }
+    }
+  },
+  draw(o, x) {
+    const y = Math.round(o.y), R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
+    for (const s of o.spots || []) { const u = Math.round(s.x - camX); ctx.fillStyle = Math.abs(s.x - o.x) < 2 ? '#7be3a3' : 'rgba(168,224,255,.75)'; ctx.fillRect(u - 9, y - 1, 18, 2); ctx.fillRect(u - 1, y - 4, 2, 3); }
+    R('#1b1220', -11, -5, 22, 5); R('#8a5a34', -10, -4, 20, 3); R('#1b1220', -12, -1, 24, 2);
+    ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.moveTo(x - 10, y - 4); ctx.lineTo(x - 10, y - 30); ctx.lineTo(x + 12, y - 4); ctx.fill(); ctx.fillStyle = '#f6c445'; ctx.beginPath(); ctx.moveTo(x - 9, y - 5); ctx.lineTo(x - 9, y - 27); ctx.lineTo(x + 9.5, y - 5); ctx.fill();
+    ctx.fillStyle = o.flash ? '#ffffff' : '#bfeaff'; ctx.beginPath(); ctx.moveTo(x - 7, y - 7); ctx.lineTo(x - 7, y - 22); ctx.lineTo(x + 5, y - 7); ctx.fill(); ctx.strokeStyle = o.flash ? '#fff3b0' : '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 8, y - 26); ctx.lineTo(x + 9, y - 6); ctx.stroke();
+    if (Math.abs(P.x - o.x) < 130 && !o.at) w3Arrow(x + (P.x < o.x ? 16 : -16), y - 6, P.x < o.x ? 1 : -1);
+  },
+};
+W3.turn = {
+  make(o, q, base) { o.x += T / 2; o.y += T / 2; o.to = (base + q[3]) * T; },
+  tick(o) { if (o.flash > 0) o.flash--; },
+  draw(o, x) {
+    const y = Math.round(o.y); ctx.fillStyle = '#5a7a9a'; for (let r = y - 14; r > y - 70; r -= 6) ctx.fillRect(x - 1, r, 2, 4);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-Math.PI / 4); ctx.fillStyle = '#1b1220'; ctx.fillRect(-16, -5, 32, 9); ctx.fillStyle = '#f6c445'; ctx.fillRect(-15, -4, 30, 7); ctx.fillStyle = o.flash ? '#ffffff' : '#bfeaff'; ctx.fillRect(-13, -1, 26, 4); ctx.restore();
+    if (Math.abs(P.x - o.x) < 200) for (let k = 0; k < 4; k++) { const u = (frame / 40 + k / 4) % 1, d = (o.to - o.x) * u; ctx.globalAlpha = 0.5 * Math.sin(u * 3.14); ctx.fillStyle = '#c77dff'; ctx.fillRect(Math.round(x + d), y - 1, 3, 3); ctx.globalAlpha = 1; }
+  },
+};
+W3.cube = {
+  make(o, q, base) { o.x += T / 2; o.what = q[3]; o.wide = 40; o.dx = (q[4] || 0) * T; o.up = (q[5] || 0) * T; o.fy = o.y + (q[6] || 7) * T; o.must = q[7]; o.st = 0; o.sq = 0; o.wait = 0; },
+  pads(o) { if (o.what !== 'duck') return; o.bx = o.x; o.by = o.y + 30; o.m = w3Pad(o, 48, (m) => { W3.cube.fly(o); m.x = o.bx - 24; m.y = o.by - 16; m.off = !o.open; }); o.m.path = (q, n) => { const u = (n % 24) / 23, a = o.fy - o.up; q.x = o.x + o.dx * Math.max(0, u * 2 - 1) - 24; q.y = o.fy + (a - o.fy) * Math.min(1, u * 2) - 16; }; },
+  fly(o) {   /* the balloon duck: down to the floor; up and away with him on it; home again without him */
+    if (!o.open) return; const on = P.rideM === o.m, top = o.fy - o.up, V = 1.5; if (on && !o.was) { w3Quack(1.1); o.sq = 1; } o.was = on; o.sq *= 0.9;
+    if (on && !input.left && !input.right && !padIn.left && !padIn.right) { const d = o.bx - P.x - P.w / 2; if (Math.abs(d) > 3) P.x += Math.sign(d) * 0.5; }   /* he settles in the middle */
+    if (on) o.idle = 0; else o.idle = (o.idle || 0) + 1;
+    if (on || (o.idle < 50 && o.by < o.fy - 4)) { if (!on) return; if (o.by > top) o.by = Math.max(top, o.by - V); else o.bx += clamp(o.x + o.dx - o.bx, -V, V); } else if (o.bx !== o.x) o.bx += clamp(o.x - o.bx, -V, V); else o.by = Math.min(o.fy, o.by + V);
+  },
+  open(o) {
+    o.open = 1; SFX.gift(); popIn(o.x - 16, o.y - 10, { sock: 'A SOCK?!', heart: 'A HEART!', snow: 'SNOWBALLS!!', duck: 'A BALLOON DUCK!' }[o.what], 80, '#ffe07a'); sparks(o.x, o.y + 14, 22, ['#ffffff', '#a8e0ff', '#c77dff']);
+    if (o.what === 'heart') items.push({ x: o.x + 14, y: o.fy - 14, w: 12, h: 12, kind: 'heart', rise: 0, got: false }); else if (o.what === 'duck') w3Quack(0.7);
+    else o.fall = (o.what === 'snow' ? [-26, -9, 9, 26, 0] : [0]).map((d, k) => ({ x: o.x + d, y: o.y + 10 - k * 14, vy: 0, vx: d * 0.02, a: 0 }));
+  },
+  tick(o) {
+    if (o.what === 'snow' && o.open && o.wait < 48) { o.wait++; if (o.wait % 8 === 0) { AudioSys.noise(0.05, { freq: 900, vol: 0.05 }); sparks(o.x - 16 + Math.random() * 32, o.y + 30, 2, ['#ffffff']); } return; }   /* it rattles first: get out from under it! */
+    if (o.fall) for (const s of o.fall) {
+      if (s.on) { s.on++; continue; } s.vy = Math.min(4, s.vy + 0.12); s.y += s.vy; s.x += s.vx; s.a += 0.1;
+      if (o.what === 'snow' && !s.off && !P.dead && s.x > P.x - 7 && s.x < P.x + P.w + 7 && s.y > P.y - 6 && s.y < P.y + P.h) { hurt(s); s.off = true; s.on = 1; sparks(s.x, s.y, 8, ['#ffffff']); }
+      if (s.y > o.fy - 5) { s.y = o.fy - 5; s.on = 1; if (o.what === 'snow') { sparks(s.x, s.y, 8, ['#ffffff', '#c9dcf0']); SFX.thud(); } else w3Quack(0.9); }
+    }
+  },
+  draw(o, x) {
+    const y = Math.round(o.y), R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
+    ctx.fillStyle = '#5a7a9a'; for (let r = y - 4; r > y - 90; r -= 6) ctx.fillRect(x - 1, r, 2, 4);
+    if (!o.open) {
+      const what = () => { if (o.what === 'duck') w3Duck(x - 1, y + 25, 0.95, '#ffd23f'); else if (o.what === 'heart') { ctx.fillStyle = '#e8364b'; ctx.beginPath(); ctx.arc(x - 4, y + 11, 5, 0, 6.284); ctx.arc(x + 4, y + 11, 5, 0, 6.284); ctx.moveTo(x - 9, y + 13); ctx.lineTo(x, y + 23); ctx.lineTo(x + 9, y + 13); ctx.fill(); } else if (o.what === 'sock') W3.cube.sock(x, y + 14, 0); else for (const [a, b] of [[-9, 20], [8, 20], [-1, 11]]) { ctx.fillStyle = '#7a9ab8'; ctx.beginPath(); ctx.arc(x + a, y + b, 7, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + a - 0.5, y + b - 0.5, 6, 0, 6.284); ctx.fill(); } };
+      w3Rect('#1b1220', x - 22, y - 1, 44, 32, 4); w3Rect('#5fa8dc', x - 21, y, 42, 30, 3); w3Rect('#8ecbf0', x - 19, y + 2, 38, 26, 2); what(); ctx.globalAlpha = 0.32; w3Rect('#dff4ff', x - 21, y, 42, 30, 3); ctx.globalAlpha = 0.8; R('#ffffff', -17, 4, 9, 2); R('#ffffff', -17, 4, 2, 9); R('#ffffff', 11, 22, 6, 2); ctx.globalAlpha = 1; return;
+    }
+    if (o.what === 'snow' && o.wait < 48 || o.wait && !o.fall[0].on) { ctx.globalAlpha = 0.25 + 0.2 * Math.sin(frame / 3); ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.ellipse(x, Math.round(o.fy), 34, 4, 0, 0, 6.284); ctx.fill(); ctx.globalAlpha = 1; }
+    if (o.fall) for (const s of o.fall) { if (o.wait < 48 && o.what === 'snow') { ctx.fillStyle = '#7a9ab8'; ctx.beginPath(); ctx.arc(Math.round(s.x - camX + Math.sin(frame + s.x) * 1.5), y + 14 + (s.x * 7 % 9), 8, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(Math.round(s.x - camX + Math.sin(frame + s.x) * 1.5) - 1, y + 13 + (s.x * 7 % 9), 6.5, 0, 6.284); ctx.fill(); } else if (o.what === 'snow') { if (!s.on) { ctx.fillStyle = '#7a9ab8'; ctx.beginPath(); ctx.arc(Math.round(s.x - camX), s.y, 8, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(Math.round(s.x - camX) - 1, s.y - 1, 6.5, 0, 6.284); ctx.fill(); } } else W3.cube.sock(Math.round(s.x - camX), s.y - 4, s.on ? 0 : s.a); }
+    if (o.what === 'duck') { const u = Math.round(o.bx - camX), b = Math.round(o.by + Math.sin(frame / 18) * 0.8); w3Duck(u - 2, b + 6, 1.7, '#ffd23f', o.sq * 0.5); if (!o.was && Math.abs(P.x - o.bx) < 150) w3Arrow(u, b - 38, 0); }
+  },
+  sock(x, y, a) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); const R = (c, p, q, w, h) => { ctx.fillStyle = c; ctx.fillRect(p, q, w, h); }; R('#1b1220', -6, -11, 10, 16); R('#1b1220', -6, 0, 18, 9); R('#44c55a', -5, -10, 8, 14); R('#44c55a', -5, 1, 16, 7); R('#ffffff', -5, -10, 8, 3); R('#e8364b', -5, -4, 8, 2); R('#e8364b', -5, 0, 8, 2); R('#ffffff', 8, 2, 3, 5); ctx.restore(); },
+};
+W3.cage = {
+  make(o, q) { o.w = q[3] * T; o.h = q[4] * T; o.wide = o.w; },
+  tick(o) {
+    if (o.open) { o.open++; return; } if (P.dead) return;
+    if (P.x + P.w > o.x && P.x < o.x + o.w && P.y + P.h > o.y + 2 && P.y < o.y + o.h) { const d = P.x + P.w / 2 < o.x + o.w / 2 ? -1 : 1; P.x = d < 0 ? o.x - P.w : o.x + o.w; P.vx = 0; if (!o.said) { o.said = 1; popIn(o.x - 10, o.y - 14, 'FROZEN SHUT!', 80, '#a8e0ff'); } }
+  },
+  draw() {},
+  front(o, x) {
+    if (o.open > 24) return; const y = Math.round(o.y), k = o.open || 0; ctx.globalAlpha = k ? 1 - k / 24 : 1; const g = k * 0.8; ctx.fillStyle = 'rgba(142,203,240,.42)'; ctx.fillRect(x - g, y - g, o.w + 2 * g, o.h + 2 * g); ctx.fillStyle = '#1b1220'; for (let a = 0; a <= o.w; a += 12) ctx.fillRect(x + a - 2 + (a < o.w / 2 ? -g : g), y - 1, 5, o.h + 1); ctx.fillStyle = '#dff4ff'; for (let a = 0; a <= o.w; a += 12) ctx.fillRect(x + a - 1 + (a < o.w / 2 ? -g : g), y, 3, o.h); ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 4, y - 5, o.w + 8, 7); ctx.fillStyle = '#8ecbf0'; ctx.fillRect(x - 3, y - 4, o.w + 6, 5); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 3, y - 4, o.w + 6, 2); ctx.globalAlpha = 1;
   },
 };
 /* ===== END OF THE TOYS OF CHRISTMAS WORLD 3 ===== */
