@@ -14518,7 +14518,10 @@ function s2TorchDark(a, b, ox) {
   ctx.restore();
 }
 /* each world's candles are its own treat (Shad: food and festivals) */
-function s2TreatDraw(kind, sx, y) {
+function s2TreatDraw(kind, sx, y) {   /* painted once per kind */
+  ctx.drawImage(picKeep('treat' + kind, 14, 16, () => s2TreatPaint(kind, 3, 4)), Math.round(sx) - 3, Math.round(y) - 4);
+}
+function s2TreatPaint(kind, sx, y) {
   const R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(sx + a, y + b, w, h); };
   if (kind === 'ladoo') { R('#1b1220', -1, 1, 8, 7); R('#f39a3a', 0, 1, 6, 6); R('#ffc46a', 1, 2, 2, 2); R('#c9652a', 4, 5, 1, 1); R('#fff3b0', 2, 4, 1, 1); }
   else if (kind === 'dango') { R('#5b3a1e', 2, -2, 1, 11); R('#1b1220', -1, -2, 7, 3); for (const [c, k] of [['#ff9ac0', 0], ['#f4f1e8', 1], ['#7ad06a', 2]]) { R('#1b1220', 0, k * 3 - 1, 5, 4); R(c, 0, k * 3 - 1, 4, 3); } }
@@ -17259,6 +17262,39 @@ function drawSky(i, th) {
   }
   ctx.drawImage(skyCache[i], 0, 0);
 }
+/* A FAR-OFF LAYER KEPT AS A PICTURE (2026-12-23): some backdrops drew several hundred little windows or bricks every frame, though
+   nothing in them moves but the slow scroll. bgKeep paints such a layer once, BG_M pixels wider than the screen on both sides, and
+   draws that picture; it is painted again when the scroll leaves it, or when `tick` changes (a blink). paint(p) is the layer's
+   own code, unchanged: it is run twice, scrolled BG_M left and right, and each run keeps its half. A zoomed view draws directly */
+const BG_M = 48, bgKept = {};
+function bgKeep(id, p, tick, y0, h, paint) {
+  const roll = p != null; p = Math.round(p || 0);   /* p null: a layer that does not scroll */
+  if (viewW !== W) { paint(p); return; }
+  let S = bgKept[id];
+  if (!S) { const c = document.createElement('canvas'); c.width = W + BG_M * 2; c.height = h; S = bgKept[id] = { c: c, x: c.getContext('2d'), L: null, p: 0, t: null }; }
+  if (S.L !== L || S.t !== tick || Math.abs(p - S.p) > BG_M) {
+    S.L = L; S.t = tick; S.p = p;
+    const keep = ctx, X = S.x; ctx = X;
+    try {
+      X.setTransform(1, 0, 0, 1, 0, 0); X.clearRect(0, 0, W + BG_M * 2, h);
+      if (!roll) { X.save(); X.translate(BG_M, -y0); paint(0); X.restore(); }
+      else for (const d of [-1, 1]) {
+        X.save(); X.beginPath(); X.rect(d < 0 ? 0 : W / 2 + BG_M, 0, W / 2 + BG_M, h); X.clip(); X.translate(d < 0 ? 0 : BG_M * 2, -y0);
+        X.fillStyle = keep.fillStyle; X.strokeStyle = keep.strokeStyle; X.lineWidth = keep.lineWidth; X.globalAlpha = 1;
+        paint(p + d * BG_M); X.restore();
+      }
+    } finally { ctx = keep; }
+  }
+  ctx.drawImage(S.c, S.p - p - BG_M, y0);
+}
+/* one small picture painted once: a treat, a stretch of falling water */
+const picKept = {};
+function picKeep(id, w, h, paint) {
+  let c = picKept[id];
+  if (!c) { c = picKept[id] = document.createElement('canvas'); c.width = w; c.height = h; const keep = ctx; ctx = c.getContext('2d'); try { paint(); } finally { ctx = keep; } }
+  return c;
+}
+const glowKept = new Map();
 function glowDisc(x, y, r, color, alpha) {
   if (progress.lite) {
     ctx.globalAlpha = (alpha == null ? 1 : alpha) * 0.5;
@@ -17266,6 +17302,16 @@ function glowDisc(x, y, r, color, alpha) {
     ctx.beginPath(); ctx.arc(x, y, r * 0.75, 0, 6.284); ctx.fill();
     ctx.globalAlpha = 1;
     return;
+  }
+  /* the same glow in the same size is painted once and kept (15 to 40 of them a frame); r in half pixels */
+  if (r > 0 && r <= 80) {
+    const R = Math.round(r * 2) / 2, id = color + R;
+    let c = glowKept.get(id);
+    if (!c && glowKept.size < 260) {
+      c = document.createElement('canvas'); const n = c.width = c.height = Math.ceil(R) * 2 + 2, m = n / 2, X = c.getContext('2d'), q = X.createRadialGradient(m, m, 0, m, m, R);
+      q.addColorStop(0, color); q.addColorStop(1, 'rgba(255,255,255,0)'); X.fillStyle = q; X.beginPath(); X.arc(m, m, R, 0, 6.284); X.fill(); glowKept.set(id, c);
+    }
+    if (c) { ctx.globalAlpha = alpha == null ? 1 : alpha; ctx.drawImage(c, Math.round(x - c.width / 2), Math.round(y - c.height / 2)); ctx.globalAlpha = 1; return; }
   }
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, color); g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -17772,36 +17818,46 @@ function chunkSet(name, key) {
   if (S.L !== L || S.key !== key) { for (const C of S.m.values()) S.free.push(C); S.m.clear(); S.L = L; S.key = key; }
   return S;
 }
-function drawChunks(name, key, x0, x1, y0, y1, paint) {
-  const S = chunkSet(name, key), up = L.up | 0, w = L.w, cam = Math.round(camX), N = CHUNK + 2;
-  for (let cy = Math.floor(y0 / CHUNK); cy <= Math.floor(y1 / CHUNK); cy++) for (let cx = Math.floor(x0 / CHUNK); cx <= Math.floor(x1 / CHUNK); cx++) {
-    const id = (cy + 64) * 4096 + cx, bx = cx * CHUNK, by = cy * CHUNK;
-    let C = S.m.get(id), stale = false;
-    if (!C) {
-      if (S.m.size >= CHUNK_KEEP) { const old = S.m.keys().next().value; S.free.push(S.m.get(old)); S.m.delete(old); }   /* the one not looked at for the longest */
-      C = S.free.pop();
-      if (!C) { const c = document.createElement('canvas'); c.width = CHUNK * T + CHUNK_M * 2; c.height = CHUNK * T + CHUNK_M + CHUNK_TOP; C = { c: c, x: c.getContext('2d'), sig: new Uint8Array(N * N), any: false }; }
-      stale = true;
-    } else S.m.delete(id);
-    S.m.set(id, C);
-    let q = 0;
-    for (let ty = by - 1; ty <= by + CHUNK; ty++) for (let tx = bx - 1; tx <= bx + CHUNK; tx++, q++) {
-      const v = tx < 0 || tx >= w ? 254 : ty < -up || ty >= ROWS ? 253 : L.g[(ty + up) * w + tx] & 255;
-      if (C.sig[q] !== v) { C.sig[q] = v; stale = true; }
-    }
-    if (stale) {
-      C.any = false;
-      for (let k = 0; k < C.sig.length && !C.any; k++) C.any = C.sig[k] > 0 && C.sig[k] < 250;
-      if (C.any) {
-        const keep = ctx; ctx = C.x;
-        try {
-          ctx.clearRect(0, 0, C.c.width, C.c.height); ctx.globalAlpha = 1;
-          paint(Math.max(0, bx), Math.min(w - 1, bx + CHUNK - 1), Math.max(-up, by), Math.min(ROWS - 1, by + CHUNK - 1), bx * T - CHUNK_M, by * T - CHUNK_TOP);
-        } finally { ctx = keep; }
-      }
-    }
-    if (C.any) ctx.drawImage(C.c, bx * T - CHUNK_M - cam, by * T - CHUNK_TOP);
+function chunkAt(S, cx, cy, paint) {   /* one chunk, painted if it is new or a block in it changed */
+  const id = (cy + 64) * 4096 + cx, bx = cx * CHUNK, by = cy * CHUNK, up = L.up | 0, w = L.w;
+  let C = S.m.get(id), stale = false;
+  if (!C) {
+    if (S.m.size >= CHUNK_KEEP) { const old = S.m.keys().next().value; S.free.push(S.m.get(old)); S.m.delete(old); }   /* the one not looked at for the longest */
+    C = S.free.pop();
+    if (!C) { const c = document.createElement('canvas'), N = CHUNK + 2; c.width = CHUNK * T + CHUNK_M * 2; c.height = CHUNK * T + CHUNK_M + CHUNK_TOP; C = { c: c, x: c.getContext('2d'), sig: new Uint8Array(N * N), any: false }; }
+    stale = true;
+  } else S.m.delete(id);
+  S.m.set(id, C);
+  let q = 0;
+  for (let ty = by - 1; ty <= by + CHUNK; ty++) for (let tx = bx - 1; tx <= bx + CHUNK; tx++, q++) {
+    const v = tx < 0 || tx >= w ? 254 : ty < -up || ty >= ROWS ? 253 : L.g[(ty + up) * w + tx] & 255;
+    if (C.sig[q] !== v) { C.sig[q] = v; stale = true; }
   }
+  if (stale) {
+    C.any = false;
+    for (let k = 0; k < C.sig.length && !C.any; k++) C.any = C.sig[k] > 0 && C.sig[k] < 250;
+    if (C.any) {
+      const keep = ctx; ctx = C.x;
+      try {
+        ctx.clearRect(0, 0, C.c.width, C.c.height); ctx.globalAlpha = 1;
+        paint(Math.max(0, bx), Math.min(w - 1, bx + CHUNK - 1), Math.max(-up, by), Math.min(ROWS - 1, by + CHUNK - 1), bx * T - CHUNK_M, by * T - CHUNK_TOP);
+      } finally { ctx = keep; }
+    }
+  }
+  return C;
+}
+function drawChunks(name, key, x0, x1, y0, y1, paint) {
+  const S = chunkSet(name, key), cam = Math.round(camX), a = Math.floor(x0 / CHUNK), b = Math.floor(x1 / CHUNK), c = Math.floor(y0 / CHUNK), d = Math.floor(y1 / CHUNK);
+  for (let cy = c; cy <= d; cy++) for (let cx = a; cx <= b; cx++) {
+    const C = chunkAt(S, cx, cy, paint);
+    if (C.any) ctx.drawImage(C.c, cx * CHUNK * T - CHUNK_M - cam, cy * CHUNK * T - CHUNK_TOP);
+  }
+  /* one chunk a frame is painted before it comes into the picture (ahead first, then behind, above and below), so running on never costs a slow frame */
+  const top = Math.floor(-(L.up | 0) / CHUNK), bot = Math.floor((ROWS - 1) / CHUNK), end = Math.floor((L.w - 1) / CHUNK), f = P && P.face < 0 ? -1 : 1;
+  const next = (cx, cy) => { if (cx < 0 || cx > end || cy < top || cy > bot || S.m.has((cy + 64) * 4096 + cx)) return false; chunkAt(S, cx, cy, paint); return true; };
+  for (let cy = c; cy <= d; cy++) if (next(f > 0 ? b + 1 : a - 1, cy)) return;
+  for (let cy = c; cy <= d; cy++) if (next(f > 0 ? a - 1 : b + 1, cy)) return;
+  for (let cx = a; cx <= b; cx++) if (next(cx, c - 1) || next(cx, d + 1)) return;
 }
 const tileLive = (t) => t === 3 || t === 6;   /* gifts and springs move by themselves */
 let groundShade = null;
@@ -22312,6 +22368,7 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
     ctx.globalAlpha = 1;
   }
 }
+const SKIN_PICS = new WeakMap();
 function drawTwists() {   /* in the level, before the foes and Kinan */
   const tw = L.tw, cx = Math.round(camX), k0 = Math.max(0, Math.floor(camX / T) - 1), k1 = Math.min(L.w - 1, Math.ceil((camX + W) / T) + 1);
   const xCar = (x, y, w, id) => {   /* the night train (xmas-9): a whole car, from its roof (or its deck) down to the wheels on the track */
@@ -22346,9 +22403,15 @@ function drawTwists() {   /* in the level, before the foes and Kinan */
     ctx.fillStyle = '#45556c'; for (let x = x0 + 3; x + 8 <= x0 + w; x += 16) ctx.fillRect(x, y0 + 7, 9, 7);
     ctx.fillStyle = '#7d8696'; if (capL) ctx.fillRect(x0, y0, 2, h); if (capR) ctx.fillRect(x0 + w - 2, y0, 2, h);
   };
-  for (const [kind, c0, r0, c1, r1] of tw.skins) {   /* skins (looks only): the tile underneath still decides what is solid */
-    const x0 = c0 * T - cx, x1 = (c1 + 1) * T - cx; if (x1 < -T || x0 > W + T) continue;
+  for (const skin of tw.skins) {   /* skins (looks only): the tile underneath still decides what is solid */
+    const [kind, c0, r0, c1, r1] = skin, x0 = c0 * T - cx, x1 = (c1 + 1) * T - cx; if (x1 < -T || x0 > W + T) continue;
     const y0 = r0 * T, y1 = (r1 + 1) * T, w = x1 - x0, h = y1 - y0;
+    let pic = null;   /* rock, bark and girders (hundreds of flecks each) are painted once and kept with the level */
+    if (kind === 'granite' || kind === 'cedar' || kind === 'steel') {
+      pic = SKIN_PICS.get(skin);
+      if (pic) { ctx.drawImage(pic, x0 - 1, y0 - 2); continue; }
+      pic = document.createElement('canvas'); pic.width = w + 8; pic.height = h + 3; SKIN_PICS.set(skin, pic); pic._keep = ctx; ctx = pic.getContext('2d'); ctx.translate(1 - x0, 2 - y0);
+    }
     if (kind === 'steel') {   /* a green steel bridge tower: girders, X bracing, rivets */
       ctx.fillStyle = '#2e6b45'; ctx.fillRect(x0, y0, w, h);
       ctx.fillStyle = '#4a9a66'; ctx.fillRect(x0, y0, 3, h); ctx.fillRect(x1 - 3, y0, 3, h); ctx.fillRect(x0, y0, w, 3);
@@ -22423,6 +22486,7 @@ function drawTwists() {   /* in the level, before the foes and Kinan */
       ctx.fillStyle = '#e8364b'; ctx.fillRect(lx, y0 - 23, 2, 3);   /* its nose */
       ctx.fillStyle = '#4fc06a'; ctx.fillRect(lx - 3, y0 - 11, 2, 3); ctx.fillRect(lx + 3, y0 - 11, 2, 3);   /* its fins */
     } else drawSkin10(kind, x0, y0, x1, y1, w, h, c0, r0);   /* World 10's skins: arcade, the two memory props, leaf, mirror, blanket, basket, lawnchair, launchpad, window, tower, flowerbed */
+    if (pic) { ctx = pic._keep; pic._keep = null; ctx.drawImage(pic, x0 - 1, y0 - 2); }
   }
   for (const b of tw.belts) {   /* World 8: the belts — dark rubber, rollers at the ends, yellow arrows that move the way it carries */
     const x0 = b.x0 - cx, x1 = b.x1 - cx; if (x1 < -T || x0 > W + T) continue;
@@ -25703,7 +25767,7 @@ const W10BG = {
       ctx.fillStyle = '#0a1a1c'; ctx.fillRect(x - 3, 66, 74, 70); ctx.beginPath(); ctx.arc(x + 34, 70, 37, Math.PI, 0); ctx.fill();
       ctx.save(); ctx.beginPath(); ctx.moveTo(x + 2, 134); ctx.lineTo(x + 2, 70); ctx.arc(x + 34, 70, 32, Math.PI, 0); ctx.lineTo(x + 66, 134); ctx.closePath(); ctx.clip();
       ctx.fillStyle = '#cfeff0'; ctx.fillRect(x, 30, 68, 106); ctx.fillStyle = '#ffffff';
-      for (let q = 0; q < 68; q += 3) { const o = (frame * 5 + q * 17) % 34; for (let yy = 30 - 34 + o; yy < 136; yy += 34) ctx.fillRect(x + q, yy, 1, 15); }
+      ctx.drawImage(picKeep('niarush', 68, 106 + 34, () => { ctx.fillStyle = '#ffffff'; for (let q = 0; q < 68; q += 3) for (let yy = (q * 17) % 34 - 34; yy < 140; yy += 34) ctx.fillRect(q, yy, 1, 15); }), 0, (34 - (frame * 5) % 34) % 34, 68, 106, x, 30, 68, 106);
       ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(x, 118, 68, 18); ctx.restore();
       ctx.fillStyle = '#5a7a7a'; ctx.fillRect(x - 3, 130, 74, 6); ctx.fillStyle = '#f6c445'; ctx.fillRect(x, 126, 68, 1);   // the railing
     }
@@ -25884,7 +25948,8 @@ Object.assign(W2BG, W10BG);
    to near; each layer is [kind, options]. p1 / p2 / p3 are the far / middle / near scroll offsets. The ground line is
    y 176. Places of worship are only ever far-off backdrops (Shad's rule).
    ============================================================ */
-function s2bgRep(p, span, fn) { const o = ((p % span) + span) % span; for (let k = -1; k * span - o < W + span; k++) fn(k * span - o, k + Math.floor(p / span)); }
+/* (whole pixels: a layer that sat between two pixels had soft edges, and they flickered as it scrolled) */
+function s2bgRep(p, span, fn) { p = Math.round(p); const o = ((p % span) + span) % span; for (let k = -1; k * span - o < W + span; k++) fn(k * span - o, k + Math.floor(p / span)); }
 function s2bgH(k, n) { return ((k * 37 + 11) % n + n) % n; }
 const S2BG_LAYERS = {
   sun(o) { ctx.fillStyle = o.c || 'rgba(255,236,170,.9)'; ctx.beginPath(); ctx.arc(o.x || 340, o.y || 46, o.r || 18, 0, 6.284); ctx.fill(); },
@@ -25959,7 +26024,7 @@ Object.assign(S2BG_LAYERS, {
     if (!o.far && s2bgH(k, 3) === 0) { for (let q = 0; q < 8; q++) { ctx.fillStyle = ['#e8364b', '#f6c445', '#6fc8ff', '#ff6fae'][(q + Math.floor(frame / 20)) % 4]; ctx.fillRect(Math.round(cx - 9 + (q * 7) % 18), Math.round(b - 11 - q * h * 0.08), 2, 2); } ctx.fillStyle = '#ffe08a'; ctx.fillRect(cx - 3, Math.round(b - 6 - h * 0.96) - 2, 7, 2); ctx.fillRect(cx - 1, Math.round(b - 6 - h * 0.96) - 5, 3, 7); }
   }); },
   /* the northern lights */
-  aurora(o, p1) { for (let r = 0; r < 3; r++) { ctx.fillStyle = ['rgba(90,240,170,.13)', 'rgba(110,200,255,.11)', 'rgba(190,120,255,.10)'][r]; for (let x = 0; x < W; x += 6) { const y = 26 + r * 15 + Math.sin((x + p1 * 0.2 + frame * 0.35) / 42 + r * 2) * 11; ctx.fillRect(x, y, 6, 34 + Math.sin((x + frame) / 23 + r) * 9); } } },
+  aurora(o, p1) { bgKeep('aurora', null, Math.floor(frame / 3), 8, 100, () => { for (let r = 0; r < 3; r++) { ctx.fillStyle = ['rgba(90,240,170,.13)', 'rgba(110,200,255,.11)', 'rgba(190,120,255,.10)'][r]; for (let x = 0; x < W; x += 6) { const y = 26 + r * 15 + Math.sin((x + p1 * 0.2 + frame * 0.35) / 42 + r * 2) * 11; ctx.fillRect(x, y, 6, 34 + Math.sin((x + frame) / 23 + r) * 9); } } }); },   /* (it drifts so slowly that a new picture every third frame looks the same) */
   /* the sleigh crossing the sky: three reindeer, a red sleigh and its sack */
   sleigh(o) { const x = ((frame * 0.6) % (W + 420)) - 130, y = (o.y || 52) + Math.sin(frame / 40) * 7, R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + a), Math.round(y + b), w, h); };
     R('#8a2430', 0, 6, 26, 9); R('#e8364b', 1, 5, 24, 8); R('#f6c445', -3, 17, 32, 2); R('#a8743a', 0, -4, 12, 10); R('#e8364b', 15, -3, 7, 9); R('#f0c8a0', 17, -7, 5, 4); R('#ffffff', 17, -4, 5, 4); R('#e8364b', 16, -10, 6, 3); R('#f6c445', 28, 9, 78, 1);
@@ -26847,11 +26912,11 @@ for (const [keys, q] of [[['xmas-goalie', 'xmas-conductor', 'xmas-moose'], 0.95]
 Object.assign(S2BG_LAYERS, {
   /* a big cold city across the river at night: lit towers with red and green tops, a long bridge */
   xcity(o, p1, p2) {
-    s2bgRep(p1 * 0.8, 36, (x, k) => { const h = 34 + s2bgH(k, 7) * 11, y = 150 - h; ctx.fillStyle = k % 2 ? '#1a2350' : '#222d60'; ctx.fillRect(x, y, 32, h + 26);
+    bgKeep('xcity', p1 * 0.8, Math.floor(frame / 30) & 1, 38, 140, (P1) => s2bgRep(P1, 36, (x, k) => { const h = 34 + s2bgH(k, 7) * 11, y = 150 - h; ctx.fillStyle = k % 2 ? '#1a2350' : '#222d60'; ctx.fillRect(x, y, 32, h + 26);
       for (let r = 0; r < Math.floor(h / 8); r++) for (let q = 0; q < 4; q++) if ((r * 5 + q * 3 + k * 7) % 4) { ctx.fillStyle = (r + q + k) % 3 ? '#ffd98a' : '#8fb8e8'; ctx.fillRect(x + 4 + q * 7, y + 5 + r * 8, 3, 4); }
-      ctx.fillStyle = '#eaf2fa'; ctx.fillRect(x, y - 1, 32, 2); ctx.fillStyle = (Math.floor(frame / 30) + k) % 2 ? '#e8364b' : '#44c55a'; ctx.fillRect(x + 15, y - 8, 3, 3); ctx.fillStyle = '#3a4a80'; ctx.fillRect(x + 16, y - 5, 1, 4); });
+      ctx.fillStyle = '#eaf2fa'; ctx.fillRect(x, y - 1, 32, 2); ctx.fillStyle = (Math.floor(frame / 30) + k) % 2 ? '#e8364b' : '#44c55a'; ctx.fillRect(x + 15, y - 8, 3, 3); ctx.fillStyle = '#3a4a80'; ctx.fillRect(x + 16, y - 5, 1, 4); }));
     ctx.fillStyle = '#b8cbe6'; ctx.fillRect(0, 158, W, 18); s2bgRep(p1, 60, (x) => { ctx.fillStyle = '#dfeaf6'; ctx.fillRect(x, 163, 34, 2); ctx.fillRect(x + 22, 170, 26, 1); });
-    s2bgRep(p1 * 0.95, 96, (x) => { ctx.fillStyle = '#10183a'; ctx.fillRect(x, 142, 96, 4); ctx.fillRect(x + 6, 146, 5, 18); ctx.strokeStyle = '#10183a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + 56, 144, 42, Math.PI, 0); ctx.stroke(); ctx.lineWidth = 1; for (let q = 0; q < 8; q++) { ctx.fillStyle = '#ffe08a'; ctx.fillRect(x + 6 + q * 12, 140, 2, 2); } });
+    bgKeep('xbridge', p1 * 0.95, 0, 98, 68, (P1) => s2bgRep(P1, 96, (x) => { ctx.fillStyle = '#10183a'; ctx.fillRect(x, 142, 96, 4); ctx.fillRect(x + 6, 146, 5, 18); ctx.strokeStyle = '#10183a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + 56, 144, 42, Math.PI, 0); ctx.stroke(); ctx.lineWidth = 1; for (let q = 0; q < 8; q++) { ctx.fillStyle = '#ffe08a'; ctx.fillRect(x + 6 + q * 12, 140, 2, 2); } }));
   },
   /* rooftop after rooftop, chimneys puffing, lights along the eaves */
   xroofs(o, p1, p2) { s2bgRep(p2, 110, (x, k) => {
@@ -26932,7 +26997,7 @@ Object.assign(S2BG_LAYERS, {
       ctx.fillStyle = '#ffe9b0'; ctx.fillRect(x + 21, y + 18, 13, 13); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 27, y + 18, 1, 13); ctx.fillStyle = '#7a4424'; ctx.fillRect(x + 48, y + 22, 16, 32); ctx.fillStyle = '#e8364b'; ctx.fillRect(x + 60, y + 38, 2, 2);
       for (let q = 0; q < 8; q++) { ctx.fillStyle = q % 2 ? '#e8364b' : '#ffffff'; ctx.fillRect(x + 104, 100 + q * 10, 6, 10); } ctx.strokeStyle = '#e8364b'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x + 115, 100, 8, Math.PI, 0); ctx.stroke(); ctx.lineWidth = 1; });
   },
-  xclouds(o, p1, p2) { for (const [p, y, c, r] of [[p1 * 0.7, 156, 'rgba(150,160,220,.7)', 22], [p1, 168, 'rgba(200,208,245,.85)', 20], [p2, 182, '#eef2ff', 18]]) s2bgRep(p, 96, (x, k) => { ctx.fillStyle = c; for (let q = 0; q < 5; q++) { ctx.beginPath(); ctx.arc(x + q * 20 + 8, y + s2bgH(k * 5 + q, 5) * 2, r - (q % 2) * 5, 0, 6.284); ctx.fill(); } }); },
+  xclouds(o, p1, p2) { for (const [p, y, c, r] of [[p1 * 0.7, 156, 'rgba(150,160,220,.7)', 22], [p1, 168, 'rgba(200,208,245,.85)', 20], [p2, 182, '#eef2ff', 18]]) bgKeep('xclouds' + y, p, 0, 130, H - 130, (P1) => s2bgRep(P1, 96, (x, k) => { ctx.fillStyle = c; for (let q = 0; q < 5; q++) { ctx.beginPath(); ctx.arc(x + q * 20 + 8, y + s2bgH(k * 5 + q, 5) * 2, r - (q % 2) * 5, 0, 6.284); ctx.fill(); } })); },
   xhouse(o, p1, p2) {
     s2bgRep(p2, 20, (x) => { ctx.fillStyle = 'rgba(255,255,255,.035)'; ctx.fillRect(x, 0, 10, 150); });
     ctx.fillStyle = '#3a2430'; ctx.fillRect(0, 146, W, 30); ctx.fillStyle = '#5a3a44'; ctx.fillRect(0, 144, W, 3); s2bgRep(p2, 26, (x) => { ctx.fillStyle = '#2c1a26'; ctx.fillRect(x + 3, 151, 20, 21); });
@@ -27135,8 +27200,8 @@ function w10Fall(x, y0, y1, w, flow) {
   ctx.fillStyle = '#7fcfc2'; ctx.fillRect(x, y0, w, y1 - y0);
   ctx.fillStyle = '#b4e6dd'; for (let q = 0; q < w; q += 5) ctx.fillRect(x + q, y0, 2, y1 - y0);
   ctx.fillStyle = '#ffffff';
-  const ph = Math.round(W10_FALL.t * 3);
-  for (let q = 1; q < w; q += 3) { const o = (((ph + q * 19) % 36) + 36) % 36; for (let yy = y0 - 36 + o; yy < y1; yy += 36) { const a = Math.max(y0, yy), b = Math.min(y1, yy + 14); if (b > a) ctx.fillRect(x + q, a, 1, b - a); } }
+  const ph = Math.round(W10_FALL.t * 3), hh = y1 - y0;   /* the streaks: one tall picture that slides by (it repeats every 36 pixels) */
+  ctx.drawImage(picKeep('fall' + w + 'x' + hh, w, hh + 36, () => { ctx.fillStyle = '#ffffff'; for (let q = 1; q < w; q += 3) for (let yy = (q * 19) % 36 - 36; yy < hh + 36; yy += 36) ctx.fillRect(q, yy, 1, 14); }), 0, (36 - ((ph % 36) + 36) % 36) % 36, w, hh, x, y0, w, hh);
   if (flow >= 0) { ctx.fillRect(x, y1 - 3, w, 3); return; }
   ctx.fillRect(x, y0, w, 2);   /* flowing UP: the foam is at the top now, and spray rises off the brink */
   for (let q = 0; q < 24; q++) { const sx = x + ((q * 53) % w), sy = y0 - ((frame * 1.5 + q * 13) % 40); ctx.fillRect(Math.round(sx), Math.round(sy), 2, 2); }
