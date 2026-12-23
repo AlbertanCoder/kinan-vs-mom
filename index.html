@@ -3595,7 +3595,7 @@ const S2_LOOKS = (() => {
     407: L('The Backyard Rink', ['#101c48', '#5a6aa8'], '#8ab0d0', '#f4f8fc', '#3a5a90', '#f6c445', [['stars', { n: 40 }], ['moon'], ['firs', { far: true, c: '#2a3a6a', snow: '#a8b4d8', lift: 6, h: 54 }], ['snowhouses'], ['xrink'], ['snowfall', { n: 30 }]], { dark: true }),
     408: L('The Night Train North', ['#0a1030', '#33406e'], '#5a4a3e', '#e8eef6', '#8a2a38', '#f6c445', [['stars', { n: 60 }], ['moon'], ['mountains', { c: '#26305c', h: 50, snow: true }], ['xtrain'], ['snowfall', { n: 60 }]], { dark: true }),
     409: L('Gingerbread Country', ['#f0b8c8', '#fde4d8'], '#a86a3a', '#fff4f0', '#a8323e', '#f6c445', [['xcandy'], ['snowfall', { n: 24 }]]),
-    410: L('Above the Clouds', ['#1a1a52', '#7a6ab8'], '#9aa8d8', '#f8faff', '#5a5aa0', '#f6c445', [['stars', { n: 80 }], ['moon'], ['aurora'], ['sleigh', { y: 46 }], ['xclouds']], { dark: true }),
+    410: L('Above the Clouds', ['#1a1a52', '#7a6ab8'], '#9aa8d8', '#f8faff', '#5a5aa0', '#f6c445', [['stars', { n: 80 }], ['moon'], ['aurora'], ['sleigh', { y: 46, lost: true }], ['xclouds']], { dark: true }),
     417: L('The Big Winter Festival', ['#141a4a', '#5a4a90'], '#7a94b8', '#f4f8fc', '#a8323e', '#f6c445', [['stars', { n: 50 }], ['moon'], ['xcity'], ['xfest'], ['snowfall', { n: 40 }]], { dark: true }),
     418: L('The Ice Palace', ['#1c4a7a', '#8fd0ee'], '#6fa8d0', '#f0faff', '#4a88c0', '#f6c445', [['xice']], {}),
     419: L("The Humbug's Burrow", ['#5a3a28', '#8a6040'], '#6a4630', '#c9a26a', '#8a6038', '#f6c445', [['xburrow']], { dark: true }),
@@ -26168,9 +26168,14 @@ Object.assign(S2BG_LAYERS, {
   /* the northern lights */
   aurora(o, p1) { bgKeep('aurora', null, Math.floor(frame / 3), 8, 100, () => { for (let r = 0; r < 3; r++) { ctx.fillStyle = ['rgba(90,240,170,.13)', 'rgba(110,200,255,.11)', 'rgba(190,120,255,.10)'][r]; for (let x = 0; x < W; x += 3) { const y = 26 + r * 15 + Math.sin((x + p1 * 0.2 + frame * 0.35) / 42 + r * 2) * 11; ctx.fillRect(x, y, 3, 34 + Math.sin((x + frame) / 23 + r) * 9); } } }); },   /* (it drifts so slowly that a new picture every third frame looks the same) */
   /* the sleigh crossing the sky: three reindeer, a red sleigh and its sack */
-  sleigh(o) { const x = ((frame * 0.6) % (W + 420)) - 130, y = (o.y || 52) + Math.sin(frame / 40) * 7, R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + a), Math.round(y + b), w, h); };
+  sleigh(o) {
+    const lost = !!o.lost, a0 = frame / 150, dir = Math.sin(a0) > 0 ? -1 : 1, far = 0.46 + 0.1 * Math.sin(a0);   /* lost (above the clouds): small and far away, round and round and round */
+    const x = lost ? 0 : ((frame * 0.6) % (W + 420)) - 130, y = lost ? 0 : (o.y || 52) + Math.sin(frame / 40) * 7, X = W * 0.5 + Math.cos(a0) * 158, Y = (o.y || 52) + 16 + Math.sin(a0) * 24;
+    if (lost) { for (let k = 1; k < 12; k++) { const b = a0 - k * 0.075; ctx.fillStyle = 'rgba(255,236,170,' + (0.5 - k * 0.04).toFixed(2) + ')'; ctx.fillRect(Math.round(W * 0.5 + Math.cos(b) * 158), Math.round((o.y || 52) + 16 + Math.sin(b) * 24), 1, 1); } ctx.save(); ctx.translate(Math.round(X), Math.round(Y)); ctx.scale(dir * far, far); ctx.translate(-60, 0); }
+    const R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + a), Math.round(y + b), w, h); };
     R('#8a2430', 0, 6, 26, 9); R('#e8364b', 1, 5, 24, 8); R('#f6c445', -3, 17, 32, 2); R('#a8743a', 0, -4, 12, 10); R('#e8364b', 15, -3, 7, 9); R('#f0c8a0', 17, -7, 5, 4); R('#ffffff', 17, -4, 5, 4); R('#e8364b', 16, -10, 6, 3); R('#f6c445', 28, 9, 78, 1);
-    for (let k = 0; k < 3; k++) { const a = 42 + k * 24, g = Math.floor(frame / 8 + k) % 2; R('#8a5a34', a, 5, 13, 6); R('#8a5a34', a + 11, 0, 5, 6); R('#5a3a1e', a + 1 + g, 11, 2, 5); R('#5a3a1e', a + 10 - g, 11, 2, 5); R('#c9a26a', a + 10, -4, 1, 4); R('#c9a26a', a + 14, -4, 1, 4); R(k === 2 ? '#ff3040' : '#1b1220', a + 16, 2, 2, 2); } },
+    for (let k = 0; k < 3; k++) { const a = 42 + k * 24, g = Math.floor(frame / 8 + k) % 2; R('#8a5a34', a, 5, 13, 6); R('#8a5a34', a + 11, 0, 5, 6); R('#5a3a1e', a + 1 + g, 11, 2, 5); R('#5a3a1e', a + 10 - g, 11, 2, 5); R('#c9a26a', a + 10, -4, 1, 4); R('#c9a26a', a + 14, -4, 1, 4); R(k === 2 ? '#ff3040' : '#1b1220', a + 16, 2, 2, 2); }
+    if (lost) { ctx.restore(); if (frame % 34 < 20) glowDisc(Math.round(X + dir * far * 46), Math.round(Y + 2), 9, 'rgba(255,60,70,.9)', 1); } },
   /* inside the toy workshop: shelves of toys, frosted windows, candy-cane posts */
   toyshelves(o, p1, p2) { s2bgRep(p2, 128, (x, k) => {
     ctx.fillStyle = '#4a2c1a'; ctx.fillRect(x + 4, 40, 76, 130); ctx.fillStyle = '#6b4226'; for (const y of [72, 104, 136]) ctx.fillRect(x + 4, y, 76, 4);
