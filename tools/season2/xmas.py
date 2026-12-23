@@ -504,7 +504,7 @@ a.say(a.c, 'DAD', "(on the phone) I'd climb up there too, bud, but my head is al
 a.say(a.c + 1, 'GRANDPA', '(on the phone) Four out of ten, son. It floated right past me.')
 a.run(14)
 zone(a, 'lowGrav'); a = L.act('THE STORM CLOUD')
-a.say(3, 'MOM', '(on the phone) sweetie, WHERE are you? I can hear wind. Again.')
+a.say(3, 'MOM', '(on the phone) Sweetie, WHERE are you? I can hear wind. Again.')
 a.say(4, 'KINAN', "I'm... upstairs, Mom!")
 a.run(16, foes=0)
 shaft(a, 'stardust', None, floors=4, say=['SHAD', 'That storm is coming UP, bud! CLIMB!'],
@@ -866,7 +866,7 @@ a.run(14, foes=0); cast(a, 10, 'clue', clue='A nutshell. And another one. They g
 S, c = tree(a, [13, 12, 11, 10, 9, 8],
     say=[[1, 'CHENOA', 'Every branch you reach lights up! I can see you from HERE, little bro!'],
          [3, 'DAD', "How do you catch a squirrel, bud? Climb a tree and act like a NUT!"],
-         [4, 'MOM', '(on the phone) sweetie, I can see a tiny person in that tree. Please tell me it is not you.'],
+         [4, 'MOM', '(on the phone) Sweetie, I can see a tiny person in that tree. Please tell me it is not you.'],
          [5, 'KINAN', "It's... a very brave decoration, Mom!"]],
     start=['KINAN', 'Whoa! NUTS are rolling down the branches! JUMP over them!'],
     after=[['KINAN', "They're LIGHT BULBS, sir! But Grandma always cooks too much. You're ALL coming for dinner!", 4],
@@ -913,7 +913,7 @@ a.run(14, foes=0); cast(a, 10, 'clue', clue='One tin feather, very rusty. It fel
 c = climb(a, 'giant', None, [[8, [[-12, -5], [6, 13]]], [-8, [[-12, 13]]], [-18, [[-9, 10]]], [-27, [[-6, 7]]], [-36, [[1, 9]]]], -44, 8,
     ['KINAN', 'His buttons move when he breathes! Hop on when they come close!'],
     [[1, 'SHAD', '(on the phone) You are standing on his BELT, bud. That thing is holding up a LOT of snow. Easy does it.'],
-     [2, 'MOM', '(on the phone) sweetie, I can hear snoring. Is your father asleep on the job again?'],
+     [2, 'MOM', '(on the phone) Sweetie, I can hear snoring. Is your father asleep on the job again?'],
      [3, 'DAD', "(on the phone) Climbing a moustache, bud? I have to say, that idea is GROWING on me."],
      [4, 'KINAN', 'Do not sneeze, Mister Snowman. Do not sneeze. Please do NOT...']],
     [['KINAN', 'So THAT is why the sleigh flew in circles all night! It was following YOU!', 3.6],
@@ -953,12 +953,12 @@ a.run(14, foes=0); cast(a, 10, 'clue', clue='A ticket stub, chewed at one corner
 c = climb(a, 'wheel', None, [[8, [[-5, 6]]], [-5, [[-3, 4]]], [-17, [[-12, 13]]], [-30, [[-3, 4]]]], -42, 8,
     ['SHAD', '(on the phone) See the motor box in the middle, bud? Three good KICKS. That is how we fix everything at work.'],
     [[1, 'KINAN', 'One frozen motor. Three good kicks, coming right UP!'],
-     [2, 'MOM', '(on the phone) sweetie, why can I see you from the PARKING LOT?'],
+     [2, 'MOM', '(on the phone) Sweetie, why can I see you from the PARKING LOT?'],
      [3, 'ANNIE', '(on the phone) This motor froze too! Same trick, Kinan: three good kicks!']],
     [['KINAN', 'She was never mad at anybody. She just wanted one more turn!', 3.4],
      ['A NAUGHTY ELF', 'The lights! The lights are ON! Everybody, get ON!', 3.4],
      ['DAD', '(on the phone) See, bud? What goes around comes a-ROUND!', 3.4],
-     ['MOM', '(on the phone) fine. One turn. ...Okay, TWO.', 3]])
+     ['MOM', '(on the phone) Fine. One turn. ...Okay, TWO.', 3]])
 for q in (c + 6, c + 7, c - 6, c - 7): a.tile('shelf', q, 2); a.tile('shelf', q, -3); a.tile('shelf', q, -28)   # (service steps on the wheel's legs: cabin to cabin was a very picky jump)
 a.cand([[c - 3, 7], [c - 1, 7], [c + 2, 7], [c + 4, 7], [c - 4, 3], [c + 5, 3], [c - 10, -2], [c + 11, -2], [c - 4, -6], [c + 5, -6]])
 a.cand([[c + 11, -6], [c + 11, -8], [c + 10, -11], [c + 7, -14], [c - 9, -18], [c - 5, -18], [c + 6, -18], [c + 10, -18]])
