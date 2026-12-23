@@ -103,7 +103,8 @@ for (const size of SIZES) {
     await tap('#moveEnter'); await check('enter a save code', '#menu', 3);
     await tap('#moveBack'); if (!(await page.locator('#menuSettings').isVisible())) await tap('#moveBack');
     await tap('#menuBack');
-    await tap('#jumpBtnP'); await check('jump to a world', '#menu', 12); await corners('jump to a world');
+    await tap('#jumpBtnP'); await expect(page.locator('#jumpBody button[data-w]').first()).toBeVisible();   /* (the first time it says "Loading the map…" for a moment) */
+    await check('jump to a world', '#menu', 12); await corners('jump to a world');
     const n = await page.locator('#jumpBody button[data-w]').count();
     for (let i = 0; i < n; i++) { await page.locator('#jumpBody button[data-w]').nth(i).click(); await check(`levels of world ${i + 1}`, '#menu', 3); if (!i) await corners('levels'); await tap('#jumpBack'); }
     await tap('#jumpBack');
