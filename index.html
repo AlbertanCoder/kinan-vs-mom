@@ -13683,7 +13683,7 @@ const PZV = {
     tick(R) { if (!R.at) R.at = {}; if (R.spin && --R.spin[1] <= 0) R.spin = null; R.s.row.forEach((id, i) => { if (R.at[id] == null) R.at[id] = i; const d = i - R.at[id]; R.at[id] += Math.abs(d) < 0.02 ? d : d * 0.22; }); if (R.state === 'open') R.roll = Math.min(700, (R.roll || 0) + (R.open > 30 ? 2.6 : 0)); },
     board(R, X, Y, B) {
       const n = R.s.row.length, cs = this.COLS[n], cx = (i) => X + (cs[0] + 1) * T + i * 48, x0 = cs[0] * T - 14, w = 352 - x0 + 2;
-      pzPanel(X + x0, Y - 152, w, 28, '#22304e', '#c49a4a', '#f6d77a'); ctx.save(); R.s.want.forEach((id, i) => pzCar(id, cx(i), Y - 126)); pzEngine(X + 326, Y - 126, false); ctx.restore(); pzT('MAKE THIS TRAIN', X + x0 + w / 2, Y - 158, 8, '#ffe9a0');
+      pzPanel(X + x0, Y - 152, w, 28, '#22304e', '#c49a4a', '#f6d77a'); ctx.save(); R.s.want.forEach((id, i) => pzCar(id, cx(i), Y - 126)); pzEngine(X + 326, Y - 126, false); ctx.restore(); ctx.fillStyle = 'rgba(20,18,44,.92)'; ctx.fillRect(X + x0 + w / 2 - 54, Y - 167, 108, 12); pzT('MAKE THIS TRAIN', X + x0 + w / 2, Y - 158, 8, '#ffe9a0');
       B('#1b1220', x0 - 10, -75, w + 26, 3); B('#b8bcc8', x0 - 10, -76, w + 26, 2); for (let q = 0; q < (w + 20) / 12; q++) B('#6a4a30', x0 - 8 + q * 12, -72, 7, 3);
       if (R.spin) { const k = R.spin[0], a = cx(k) - 22, b = X + 352, m = (a + b) / 2; ctx.fillStyle = '#4a4a5c'; ctx.beginPath(); ctx.ellipse(m, Y - 74, (b - a) / 2, 6, 0, 0, 6.284); ctx.fill(); ctx.strokeStyle = '#f6c445'; ctx.stroke(); }
       const me = P.x + 5 - R.x0, under = R.state === 'live' && R.ctl.find((b) => typeof b.k === 'number' && me > b.c * T - 6 && me < b.c * T + 38);
@@ -13762,7 +13762,7 @@ const PZV = {
     see: (R) => ({ src: R.s.src, to: R.s.to, rods: R.s.rods.map((q, c) => q.map(([r, m]) => [r, m ^ (R.s.turn[c] ? 1 : 0)])) })
   },
   elves: {
-    wall: 'tent', kick: true, noReset: true, wait: 50, trim: '#f6c445', stone: '#7a3a4e', stone2: '#8f4a60', COLS: { 3: [6, 12, 18], 4: [5, 10, 15, 20] }, ctl(R) { return this.COLS[R.s.n].map((c, k) => [c, k, 1]); },
+    wall: 'tent', kick: true, noReset: true, wait: 50, trim: '#f6c445', stone: '#7a3a4e', stone2: '#8f4a60', COLS: { 3: [6, 12, 18], 4: [6, 11, 16, 21] }, ctl(R) { return this.COLS[R.s.n].map((c, k) => [c, k, 1]); },
     init(R) { R.up = seqOf(R.s.n, 0); R.show = R.s.say; }, busy: (R) => R.deal > 0,
     did(R, k, res, was) { R.up[k] = 60; R.deal = 66; R.found = res !== 'wrong' ? k : -1; R.show = was.say; if (res === 'wrong') { SFX.pop(); pzToot(); pzFace('pie', pick(['SPLAT!', 'PIE IN THE FACE!', 'TEE HEE HEE!'])); for (let q = 0; q < 12; q++) part(P.x + 5, P.y + 4, { vx: rand(-1.8, 1.8), vy: rand(-2, 0), life: 36, size: ri(2, 4), color: pick(['#fff6e0', '#ffffff', '#ffe0b0']) }); R.giggle = 60; } else { AudioSys.tone(1318, 0.25, { type: 'triangle', vol: 0.12 }); SFX.candle(); } },
     tick(R) { for (let k = 0; k < R.up.length; k++) if (R.up[k] > 0) R.up[k]--; if (R.giggle > 0) R.giggle--; if (R.deal > 0 && --R.deal === 0) { R.show = R.s.say; if (R.state === 'live') { SFX.save(); if (R.found >= 0) pzPop(R, 216, -84, 'AGAIN! NEW WORDS!', '#f6c445'); } } },
@@ -13776,7 +13776,7 @@ const PZV = {
         if (q.t === 'fib') { pzElf(x - 14, y + 31, PZ_HATC[q.x], 0, true); pzT('FIBS!', x + 14, y + 24, 10, '#c8323e', 'center', 0); }
         else { pzHat(x + 12, y + 20, PZ_HATC[q.x]); pzKey(x + 9, y + 30); pzT(q.t === 'here' ? 'HERE' : 'NOT', x - 18, y + 26, q.t === 'here' ? 10 : 11, q.t === 'here' ? '#2a8a4a' : '#c8323e', 'center', 0); if (q.t === 'not') { ctx.strokeStyle = '#d8342c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y + 37); ctx.lineTo(x + 26, y + 4); ctx.stroke(); ctx.lineWidth = 1; } }
       });
-      for (let i = 0; i < R.s.rounds; i++) { ctx.globalAlpha = i < R.s.round || R.state !== 'live' ? 1 : 0.25; pzKey(X + 372 + (i % 3) * 0, Y - 128 + i * 15); ctx.globalAlpha = 1; }
+      for (let i = 0; i < R.s.rounds; i++) { ctx.globalAlpha = i < R.s.round || R.state !== 'live' ? 1 : 0.25; pzKey(X + 399, Y - 128 + i * 15); ctx.globalAlpha = 1; }
     },
     key(R, b, x, y) {
       const Q = pzB(x, y), c = PZ_HATC[b.k], u = R.up[b.k], lift = u > 0 ? Math.min(20, (60 - u) * 3, u) : b.bump > 0 ? -3 : 0;
