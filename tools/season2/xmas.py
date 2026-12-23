@@ -53,22 +53,35 @@ def lv(W, n, name, theme, song, tier, hazard):
 _hb, _pw = Act.highblock, [0]
 XW = lambda n: min(3, n - 25) if n > 24 else (n - 1) // 6      # which Christmas world (0-3) a level belongs to
 OLD, NEW = ['popper', 'tree', 'cake', 'lasso'], ['toque', 'boots', 'mug', 'watch']
-def highblock(self, gift=None):   # every high block holds a Christmas power: the world's own new one first, then snowballs, the tree, a cookie, the tinsel lasso
+def highblock(self, gift=None, v=None):   # every high block holds a Christmas power: the world's own new one first, then snowballs, the tree, a cookie, the tinsel lasso
     n = self.L.xn; w = XW(n)
     if _pw[0] == 0: gift = NEW[w]
     elif gift is None: gift = OLD[(n + _pw[0]) % 4]
-    _pw[0] += 1; _hb(self, gift=gift)
+    _pw[0] += 1; _hb(self, gift=gift, **({} if v is None else {'v': v}))
 def power(a, kind=None):   # a gift block with a power over the path
     x = a.c; a.run(10, foes=0); _pw[0] += 1
     a.tile('gift', x + 5, 8, kind or NEW[XW(a.L.xn)])
+def lintel(a, c0, r, c1):   # the wall over a door: another top every time (level 17 keeps the plain one)
+    a.sol(c0, r, c1, 7); k = f'door{c1 - c0}-{r}'; n = TOP.get(k, 0)
+    if a.L.xn == 17: return
+    TOP[k] = n + 1
+    for d0, r0, d1, r1 in TOPS[(n + 1) // 2 % len(TOPS)]: a.sol((c1 if d0 > 0 else c0) + d0, max(r, r0), (c0 if d1 < 0 else c1) + d1, r1)
+TOP = {}; TOPS = [[], [(-1, 1, 1, 2)], [(-1, 6, -1, 7)], [(1, 6, 1, 7)], [(-2, 1, 2, 1)], [(-1, 4, 1, 5)], [(-1, 6, 1, 7)], [(-1, 2, -1, 3), (1, 2, 1, 3)], [(-2, 3, -1, 3)], [(1, 3, 2, 3)]]
+@beat
+def boards(self):
+    x = self.c; self.g(x, x + 6); lintel(self, x + 3, 2, x + 4)
+    for c in (x + 3, x + 4):
+        for r in range(8, 12): self.tile('board', c, r)
+    self.cand([[x + 6, 10]]); self.c += 7
+Act.boards = boards
 def sky(a, prize='candle'):   # World 2's boots: a cloud shelf only the second jump reaches, candy canes along it, a gift over it
-    x = a.c; a.run(14, foes=1)
-    for c in range(x + 4, x + 11): a.tile('shelf', c, 6)
-    a.cand([[x + k, 5] for k in range(5, 10)]); a.tile('gift', x + 7, 2, prize)
+    x = a.c; a.run(14, foes=1); k = TOP.setdefault('sky', 0) % 3; TOP['sky'] += 1
+    for c, r in [[(c, 6) for c in range(4, 11)], [(c, 6) for c in range(3, 6)] + [(c, 5) for c in range(6, 9)] + [(c, 6) for c in range(9, 12)], [(c, 6) for c in range(3, 9)] + [(c, 4) for c in range(10, 13)]][k]: a.tile('shelf', x + c, r)
+    a.cand([[x + c, 5 - (k == 1 and 5 < c < 9)] for c in range(4, 9)]); a.tile('gift', x + 7, 1 if k == 1 else 2, prize)
 def icewall(a, mug=False):   # World 3: a wall of ice across the path. Hot chocolate melts it; two kicks break a block
     x = a.c; a.run(15, foes=0, cand=False)
     if mug: a.tile('gift', x + 3, 8, 'mug')
-    a.sol(x + 9, 1, x + 10, 7); a.extra.setdefault('iceblocks', []).extend([[c, r] for c in (x + 9, x + 10) for r in range(8, 12)])
+    lintel(a, x + 9, 1, x + 10); a.extra.setdefault('iceblocks', []).extend([[c, r] for c in (x + 9, x + 10) for r in range(8, 12)])
     a.cand([[x + 12, 10], [x + 13, 10]])
 Act.highblock = highblock
 from lvgen import beat
@@ -88,7 +101,7 @@ def belt(a, n, spd, foes=1):   # a run on the workshop's conveyor belt
 # switch in front of it, so no order of bonks can ever shut Kinan in
 def lights(a): return a.extra.setdefault('circuit', {'switches': [], 'red': [], 'blue': []})
 def boxgate(a, x, col):
-    a.sol(x, 1, x, 7); lights(a)[col] += [[x, r] for r in range(8, 12)]
+    lintel(a, x, 1, x); lights(a)[col] += [[x, r] for r in range(8, 12)]
 def lock(a):               # one switch, one wall of boxes
     x = a.c; a.run(13, foes=0, cand=False); lights(a)['switches'] += [[x + 4, 8], [x + 5, 8]]; boxgate(a, x + 9, 'red'); a.cand([[x + 11, 10], [x + 12, 10]])
 def airlock(a):            # two walls, never both open: bonk, walk in, then bonk again INSIDE
@@ -152,11 +165,30 @@ def room(a, kind, before=2, after=8, light=0):   # light: one step easier (a lev
     a.extra.setdefault('puzzles', []).append(p); a.c += 28
     if after: a.run(after)
     return x
+def crowd(L, per100):   # World 4 is the busiest one (2026-12-23, an outside check: "7.0 monsters per 100 columns in World 3, 6.4 in World 4"): more of the place's own, spread over the runs that have the most room
+    acts = L.acts; width = sum(a.c for a in acts); spots = []
+    for a in acts:
+        E = a.extra; ends = [x + 4 for x in [h[2] for h in a.hazards]]   # never where a jump comes down: five columns after a pit
+        no = [(x - 1, x + 28) for x in [p['col'] for p in E.get('puzzles', [])]] + ([(E['arena']['col'] - 8, a.c)] if E.get('arena') else [])
+        near = [m[0] for m in E.get('cast', [])] + [c for k in ('switches', 'red', 'blue') for c, r in E.get('circuit', {}).get(k, [])] + [c for c, r in E.get('iceblocks', [])] + [t[0] for k, v in a.tiles.items() if k in ('board', 'spring') for t in v]
+        for r in a.route:
+            if r[0] != 'run' or r[3].get('foes') == 0 or not r[2] or r[2][0] < 10: continue
+            for c in range(max(r[1] + 3, 15), r[1] + r[2][0] - 2):
+                if any(p <= c <= q for p, q in no) or any(abs(c - m) < 4 for m in near) or any(h[0] - 2 <= c <= e for h, e in zip(a.hazards, ends)): continue
+                spots += [(a, c, r, 0), (a, c, r, 1)]
+    n = 0
+    while sum(len(a.foes) for a in acts) < per100 * width / 100:   # walkers keep three columns between them, fliers six
+        def room_(s): return min([abs(f[0] - s[1]) for f in s[0].foes if (f[1] < 11) == bool(s[3])] + [20])
+        spots = [s for s in spots if room_(s) >= (6 if s[3] else 3)]
+        if not spots: print(f'  {L.id}: no more room for monsters ({sum(len(a.foes) for a in acts) / width * 100:.1f} per 100 columns)'); break
+        a, c, r, fly = max(spots, key=lambda s: (-s[3], room_(s), s[1])); n += 1
+        a.foe(c, fly=bool(fly))
 def card(a, col, n): cast(a, col, 'clue', clue=('The top half of a recipe! It says what goes in FIRST.', 'The bottom half of a recipe! It says what does NOT go in.')[n], card=n)
 def wheel(a, look):        # something big that turns: the festival's wheel, a clock's hands. Ride it up to the candles
     x = a.c; a.run(16, foes=0, cand=False)
     a.extra.setdefault('hands', []).extend([[x + 7, 6, [4], 620, d, 3, look] for d in (0, 120, 240)])
     a.cand([[x + 6, 1], [x + 7, 0], [x + 8, 1]])
+    if a.L.xn >= 20: a.foe(x + 13)
 
 def cast(a, col, who, row=GROUND, **o):   # somebody (or something, or a clue) standing at a column
     a.extra.setdefault('cast', []).append([col, row, who] + ([o] if o else []))
@@ -636,10 +668,10 @@ L.write(OUT + 'l16.js', HD)
 L = lv(PEAK, 17, 'BLIZZARD MOUNTAIN', 420, 'jingle', 0.46, 'snow'); L.up = 32
 a = L.act('UP THE MOUNTAIN')
 a.say(2, 'SHAD', '(on the phone) Dress warm, bud! And if the snow starts to GLOW, run!')
-a.run(16); a.gap(3); a.run(12, fly=True); a.highblock(); icewall(a); a.gap(3); a.run(10, foes=2); a.stairs(); a.run(6, foes=0); shapes.zipline(a); a.gap(3); a.run(12)
+a.run(16); a.gap(3); a.run(12, fly=True); a.highblock(v=1); icewall(a); a.gap(3); a.run(10, foes=2); a.stairs(v=1); a.run(6, foes=0); shapes.zipline(a); a.gap(3); a.run(12)
 a.say(a.c, 'DAD', 'What do you call a wizard in a snowstorm? LOST, bud. He is just... he is lost. So am I.')
 a.say(28, 'KINAN', 'That wind is trying to push me OFF this mountain!')
-a.run(14, hidden=True); cast(a, a.c - 6, 'dad', bark='IS THIS THE PARKADE?'); a.shelves(visible='heart'); a.gap(3); a.run(12); cast(a, a.c - 5, 'elf', bark='GO GET HIM!', gift=5); a.tunnel(8, golden=True); a.run(10)
+a.run(14, hidden=True); cast(a, a.c - 6, 'dad', bark='IS THIS THE PARKADE?'); a.shelves(visible='heart', v=1); a.gap(3); a.run(12); cast(a, a.c - 5, 'elf', bark='GO GET HIM!', gift=5); a.tunnel(8, golden=True, v=1); a.run(10)
 a.say(a.c, "THE GRUMPY SNOWMAN", 'More cousins live up here, kid. I told them about you. They only throw snow because they are SHY.')
 a.run(14, foes=2); cast(a, a.c - 10, 'snowman', bark='SAY HELLO, FRANK!')
 zone(a, 'wind'); a = L.act('THE WIZARD\'S STAIRS')
@@ -725,7 +757,7 @@ a = L.act('THE LAST COOKIE')
 a.run(14); a.gap(3); a.run(12); boss_room(a, 'xmas-chenoa')
 x = a.c; a.run(30, foes=0); clue(a, x + 11, 'Cookie crumbs INSIDE the cuckoo clock. Fresh ones.'); cast(a, x + 17, 'annie', bark='VERY FRESH!')
 a.say(x + 12, 'KINAN', 'A mitten AND crumbs. So there were TWO of them...')
-L.write(OUT + 'l20.js', HD)
+crowd(L, 7.6); L.write(OUT + 'l20.js', HD)
 
 # ---- 21 THE NIGHT SHIFT ----
 L = lv(SITE, 21, 'THE NIGHT SHIFT', 413, 'deck', 0.4, 'snow')
@@ -745,7 +777,7 @@ a = L.act('THE FOREMAN')
 a.run(14); a.gap(3); a.run(12); boss_room(a, 'xmas-foreman')
 x = a.c; a.run(30, foes=0); clue(a, x + 11, 'A carpenter pencil. Chewed. Somebody was NERVOUS.'); cast(a, x + 17, 'shad', bark='LOTS OF GUYS CHEW PENCILS!')
 a.say(x + 12, 'KINAN', 'A mitten. Crumbs. A pencil. How many people steal ONE minute?!')
-L.write(OUT + 'l21.js', HD)
+crowd(L, 8.4); L.write(OUT + 'l21.js', HD)
 
 # ---- 22 THE MUSEUM AT NIGHT ----
 L = lv(MUSE, 22, 'THE MUSEUM AT NIGHT', 414, 'jingle', 0.44, 'cocoa')
@@ -767,7 +799,7 @@ a = L.act('WAY PAST BEDTIME')
 a.run(14); a.gap(3); a.run(12); boss_room(a, 'xmas-rex')
 x = a.c; a.run(30, foes=0); clue(a, x + 11, "A hose clamp. The kind that goes on a HYDRO VAC."); cast(a, x + 17, 'dad', bark='NEVER SEEN IT.'); cast(a, x + 21, 'mom', bark='HONEY...')
 a.say(x + 12, 'KINAN', "Dad?! No. It can't be. Unless... unless it was ALL of them.")
-L.write(OUT + 'l22.js', HD)
+crowd(L, 8.2); L.write(OUT + 'l22.js', HD)
 
 # ---- 23 THE BIG CLOCK TOWER ----
 L = lv(TOWER, 23, 'THE BIG CLOCK TOWER', 415, 'deck', 0.48, 'snow'); L.up = 38
@@ -788,13 +820,13 @@ a.say(3, 'DAD', "Bud, before you go up... the confetti machine is up there. And 
 a.run(16, foes=0); cast(a, 11, 'dad', bark='OOPS. AGAIN.'); power(a)
 climbs.clock(a, say=['DAD', 'It is ALL coming out, bud! CLIMB!'],
       done=['KINAN', "The gears are JAMMED! A mitten, a cookie, a pencil, a clamp, a battery... and MOM'S SOCK?! They ALL did it!"], spd=CLIMB[L.xn])
-L.write(OUT + 'l23.js', HD)
+crowd(L, 8.6); L.write(OUT + 'l23.js', HD)
 
 # ---- 24 MIDNIGHT: everybody did it ----
 L = lv(CITY, 24, 'MIDNIGHT', 416, 'jingle', 0.42, 'snow')
 a = L.act('ONE MINUTE LEFT')
 a.say(2, 'KINAN', 'The clock is ticking again! ONE minute! I have to get home and hear the whole confession!')
-a.run(16); a.run(6, foes=0); shapes.zipline(a); a.run(12, hidden=True); a.shelves(visible='heart'); a.gap(3); a.run(12)
+a.run(16); a.run(6, foes=0); shapes.zipline(a, v=1); a.run(12, hidden=True); a.shelves(visible='heart'); a.gap(3); a.run(12)
 a.say(a.c - 3, 'SHAD', '(on the phone) Take the toboggan, bud! Down the river valley! JUMP the cracks!', hold=True)
 a.skatest(46, gaps=2); a.run(12); cast(a, a.c - 5, 'moose', bark='I AM STILL A REINDEER.', gift='heart')
 a.say(a.c, "THE GRUMPY SNOWMAN", 'Nobody ever gave us presents, kid. So I knitted HATS! One for every cousin. They cried. It was icicles.')
@@ -826,7 +858,7 @@ a.say(81, 'DAD', "HAPPY NEW YEAR! I haven't told you a joke since LAST year, bud
 a.say(82, 'KINAN', 'DAD!')
 a.say(98, 'SHAD', 'Best Christmas ever, bud. Come back any time. Well. Any time but 11:59.', hold=True)
 a.goal = {'col': 104, 'row': GROUND - 1}
-L.write(OUT + 'l24.js', HD)
+crowd(L, 7.4); L.write(OUT + 'l24.js', HD)
 
 # ---- 25 THE TALLEST TREE: the bonus climb beside level 2 (he has the star back). A real tree, nuts rolling down it, and Sir
 # Chestnut in the nest: he thought the light bulbs were nuts. index.html "THE TALLEST TREE" ----
@@ -944,7 +976,7 @@ a.say(a.c - 3, 'CHENOA', 'I will hold your mitts. You go first. That is what lit
 a.gap(4); a.run(12, foes=3); a.highblock(); a.stairs(); a.run(8)
 a = L.act('TICKETS, PLEASE')
 a.say(3, 'MOM', 'One ride. ONE. And you sit properly, mister. I have seen how you sit on a couch.')
-a.run(14, foes=2); cast(a, 11, 'mom', bark='SIT PROPERLY!'); a.gap(4); a.run(10, foes=2); shapes.lift(a); a.boards(); a.run(12, hidden=True)
+a.run(14, foes=2); cast(a, 11, 'mom', bark='SIT PROPERLY!'); a.gap(4); a.run(10, foes=2); shapes.lift(a, v=1); a.boards(); a.run(12, hidden=True)
 a.say(a.c, 'GRANDPA', '(on the phone) I got stuck at the top of one of those once. Best nap of my life.')
 a.gap(4); a.run(12, fly=True); a.shelves(visible='heart'); a.gap(3); a.run(12, foes=3); cast(a, a.c - 5, 'dad', bark='WHEEL-Y SORE!', gift='heart')
 a.say(a.c - 3, 'DAD', "I'd go up with you, bud, but I have a WHEEL-y bad back.")
@@ -980,7 +1012,7 @@ a.say(a.c - 3, 'MOM', 'Is that thing SAFE? Who signed the form? There is a FORM,
 a.tower('ladder'); a.gap(4); a.run(12, foes=3); a.stairs(); a.run(8)
 a = L.act('THE LAUNCH PAD')
 a.say(3, 'CHENOA', 'Dibs on the window seat, little bro. You can have the seat with the FIRE.')
-a.run(14, foes=2); cast(a, 11, 'chenoa', bark='WINDOW SEAT!'); a.gap(4); a.run(10, foes=2); shapes.zipline(a); a.run(12, hidden=True)
+a.run(14, foes=2); cast(a, 11, 'chenoa', bark='WINDOW SEAT!'); a.gap(4); a.run(10, foes=2); shapes.zipline(a, v=1); a.run(12, hidden=True)
 a.say(a.c, 'GRANDPA', '(on the phone) When I was a boy, we had ONE sparkler. We all looked at it, and then we went to bed.')
 a.shelves(visible='heart'); a.gap(4); a.run(12, fly=True); a.tunnel(8); a.gap(3); a.run(12, foes=3); cast(a, a.c - 5, 'dad', bark='IT IS A BLAST!', gift='heart')
 a.say(a.c - 3, 'DAD', 'This party is going to be a BLAST, bud. Get it? A BLAST? ...I have been saving that one since LAST year.')
@@ -1022,7 +1054,7 @@ a = L.act('THE BEACH')
 a.say(2, 'KINAN', 'We put the stolen minute back, and the clock went DING. So why is it so... HOT?')
 a.say(3, 'DAD', 'I may have turned it a LITTLE too far, bud. Surprise! It is JULY!')
 a.run(24, foes=0); cast(a, 7, 'parasol'); cast(a, 12, 'mom', bark='TOQUE ON, MISTER!'); cast(a, 17, 'castle')
-cast(a, 22, 'puddle', bark='I AM MELTING. BEST DAY EVER.'); a.run(12, foes=2); a.stairs(v=2); a.run(10, foes=0)
+cast(a, 22, 'puddle', bark='I AM MELTING. BEST DAY EVER.'); a.run(12, foes=2); a.stairs(); a.run(10, foes=0)
 a.say(a.c - 9, 'SHAD', 'I built you a dock, bud! Measured twice, cut once. ...And ONE plank is missing. How?!')
 cast(a, a.c - 4, 'shad', bark='WHO TOOK MY PLANK?!'); cast(a, a.c - 7, 'hammer')
 x = lake(a, 15); dock(a, x, x + 4); dock(a, x + 7, x + 14); a.cand([[x + 2, 11], [x + 5, 9], [x + 6, 9], [x + 9, 11], [x + 12, 11], [x + 6, 13], [x + 8, 13]])
@@ -1048,7 +1080,7 @@ a.say(3, 'CHENOA', 'Little bro! FORTY hungry customers, and my only waiter is a 
 a.run(30, foes=0); cast(a, 8, 'goose', bark='HONK!'); cast(a, 16, 'foodtruck'); cast(a, 22, 'grill'); cast(a, 26, 'mom', bark='HATS ON, EVERYBODY!')
 a.say(21, 'MOM', 'Look up, sweetie! I knitted a toque for the SUN. Now EVERYBODY is dressed properly.')
 room(a, 'rush', before=4, after=10)
-a.stairs(v=2); a.run(12, foes=2, hidden=True)
+a.stairs(); a.run(12, foes=2, hidden=True)
 x = lake(a, 9); jul(a, 'duck', x + 3, 12); a.cand([[x + 3, 8], [x + 4, 8], [x + 5, 8]])
 a.run(10, foes=1); x = a.c; a.run(12, foes=0, cand=False); shapes.level(a, x, x + 11); jul(a, 'ball', x + 2, 12); a.sol(x + 5, 8, x + 9, 11); jul(a, 'cooler', x + 5, 12, x + 9, 4); a.cand([[x + 2, 8], [x + 3, 6], [x + 5, 5], [x + 6, 7], [x + 8, 7]])
 a.run(14, foes=2, fly=True)
@@ -1057,7 +1089,7 @@ a = L.act('TURN IT BACK')
 a.say(3, 'SHAD', 'Found it, bud! The year clock. Grab the gold part, and PUSH the hand back. It is a BIG one.', hold=True)
 a.run(14, foes=0); cast(a, 9, 'shad', bark='PUSH, BUD!'); a.cps.append([12, GROUND])
 turn(a, 'may'); a.say(a.c, 'KINAN', 'It works! Flowers! Spring! ...We are going BACKWARDS!')
-a.run(16, foes=0); a.foe(a.c - 8, 'bee'); a.stairs(v=1); a.run(8, foes=0)
+a.run(16, foes=0); a.foe(a.c - 8, 'bee'); a.stairs(); a.run(8, foes=0)
 turn(a, 'apr'); a.say(a.c, 'DAD', 'What goes up when the rain comes down, bud? An UMBRELLA. Which I left at HOME.')
 a.run(14, foes=0); cast(a, a.c - 9, 'dad', bark='I AM SOAKED.'); a.foe(a.c - 3, 'puddlefrog'); lake(a, 6); a.cand([[a.c - 4, 9], [a.c - 3, 9]]); a.run(10, foes=0)
 turn(a, 'feb'); a.say(a.c, 'CHENOA', '(on the phone) FEBRUARY?! No! Too cold! Who orders ICE CREAM in February?! ...Everybody. Hmm.')
