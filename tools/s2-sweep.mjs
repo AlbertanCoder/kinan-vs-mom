@@ -295,6 +295,23 @@ function pageInstall() {
       if (Math.abs(q.y - 192) < 6) return cx < q.xa - 14 || q.x > q.xa + 24 && cx < q.xa - 8 ? { to: q.x < q.xa + 24 ? q.x + 20 : q.xa - 12 } : { to: q.x + q.w / 2 };
       return T2.hop(g, m, q, q.x, q.x + q.w, q.y);
     },
+    truck(g, m, q) {
+      const { P } = g, cx = P.x + P.w / 2, feet = P.y + P.h, mid = q.x + q.w / 2, under = () => { const d = q.rx[0] - cx; return Math.abs(d) > 4 ? { to: q.rx[0] } : { still: true, jump: P.onGround ? 18 : 0 }; };
+      const waits = q.st === 'warm' || q.st === 'go' && q.v > 0;
+      if (!q.pit && !q.box && !q.shut && !q.up) return null;
+      if (q.up || q.shut && !q.box) return waits || q.st === 'sad' || q.st === 'go' || q.st === 'end' ? (Math.abs(cx - q.rx[0] - 20) > 8 ? { to: q.rx[0] + 20 } : { still: true }) : under();
+      if (q.box) return cx < q.box - 18 ? { to: q.box - 8 } : { fire: true, face: 1 };
+      const [s0, s1, sy] = q.seat;
+      if (cx > q.pit[1] + 6) return null;
+      if (cx > s0 - 4 && cx < s1 + 4 && Math.abs(feet - sy) < 3) {   /* on the chair: to its far end, and onto the truck when it comes out from under it */
+        if (cx < s1 - 12) return { to: s1 - 8 }; return q.v > 0 && q.x + q.w > s1 + 34 && q.x < s1 + 16 ? { to: s1 + 50 } : { still: true };
+      }
+      if (q.on) { if (cx > s1) return { to: Math.max(q.x + 14, Math.min(q.x + q.w - 14, cx)) }; const gap = s0 - (P.x + P.w); return gap < 26 && gap > -10 ? { to: cx + 50, jump: 20 } : { to: q.x + q.w - 12 }; }
+      if (!P.onGround) return feet < sy + 4 && cx > s0 - 30 && cx < s1 ? { to: Math.max(s0 + 16, cx) } : { to: Math.max(q.x + 12, Math.min(q.x + q.w - 12, cx)) };
+      if (q.st === 'home') return under();
+      if (waits && q.x < q.pit[0] - q.w - 20) return T2.hop(g, m, q, q.x, q.x + q.w, q.y);
+      return Math.abs(cx - q.rx[0]) > 40 ? { to: q.rx[0] + 20 } : { still: true };
+    },
   };
   function toyKeys(g, m) {
     if (!k.toys2 || !g.L.tw || !g.L.tw.toys2) return null;

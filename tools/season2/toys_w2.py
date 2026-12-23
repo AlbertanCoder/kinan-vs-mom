@@ -1,6 +1,12 @@
 """TOYS OF CHRISTMAS WORLD 2 (2026-12-23): one toy to a level, used three times (index.html TOYS OF CHRISTMAS WORLD 2).
 Rows are as on the flat floor (12); the toy stretches stay level (shapes.level), some at height 0 (flat0: a valley you can climb out of)."""
 import shapes
+# How often each shape had been used before level 7 and before level 13 when World 2 still had its towers and tunnels: the other
+# worlds keep the shapes they were tested with, whatever this one takes out (xmas.py calls keep() at both places).
+SHAPES_AT = {'W2': ({'highblock1': 2, 'stairs1': 2, 'shelves1': 2, 'tunnel1': 2, 'tunnel0': 2, 'tower1': 2, 'spring1': 1, 'stairs2': 2, 'highblock2': 2, 'shelves2': 2, 'tunnel2': 2, 'spring2': 2, 'highblock3': 2, 'tower3': 2, 'stairs3': 2, 'tunnel3': 2, 'tower2': 1, 'stairs0': 2, 'highblock0': 2, 'snowblocks': 1, 'table': 1, 'shelves3': 1, 'spring0': 1, 'airduct': 1}, {'door1-2': 2, 'door0-1': 1}),
+             'W3': ({'highblock1': 2, 'stairs1': 2, 'shelves1': 2, 'tunnel1': 2, 'tunnel0': 2, 'tower1': 2, 'spring1': 2, 'stairs2': 2, 'highblock2': 2, 'shelves2': 2, 'tunnel2': 2, 'spring2': 2, 'highblock3': 2, 'tower3': 2, 'stairs3': 2, 'tunnel3': 2, 'tower2': 1, 'stairs0': 2, 'highblock0': 2, 'snowblocks': 1, 'table': 1, 'shelves3': 1, 'spring0': 1, 'airduct': 1, 'boxes': 1, 'couch': 1, 'bookcase': 1, 'bunkbed': 1, 'bed': 1, 'boxfort': 1, 'igloo': 1, 'gatehouse': 1, 'thinice': 1, 'benches': 1, 'waferhook': 1, 'cookiehouse': 1, 'wafers': 1, 'gable': 1, 'waferroll': 1, 'cake': 1, 'canes': 1, 'canearches': 1, 'cloudhops': 1, 'highcloud': 2, 'cloudhole': 2, 'driftcloud': 1, 'puffs': 1}, {'door1-2': 2, 'door0-1': 4, 'sky': 4})}
+def keep(w, top):
+    for d, was in zip((shapes.COUNT, top), SHAPES_AT[w]): d.clear(); d.update(was)
 def toy(act, kind, col, /, **q):
     """a.extra['toys2']: [kind, the column whose height it goes up with, 0, {what the toy needs}]"""
     act.extra.setdefault('toys2', []).append([kind, col, 0, q]); lr = act.__dict__.setdefault('level_rows', [])
@@ -25,3 +31,17 @@ def cloud_rain(a):      # 3: a grey cloud, a sunbeam, a thirsty flower: rain in 
     x = a.c; a.g(x, x + 16); pit(a, x + 17, x + 33); a.g(x + 34, x + 40); stop(a, x); stop(a, x + 38)
     toy(a, 'cloud', x, c=x + 7, r=9, w=3, a=x + 1, b=x + 15, rain=1, sun=[x + 12, x + 14], bow=[x + 17, x + 33, 46], pot=[x + 3, 6], end=x + 35)
     a.cand([[x + 19, 9], [x + 22, 7], [x + 25, 7], [x + 28, 7], [x + 31, 9], [x + 9, 10]]); gold(a, x + 3, 2); flat(a, x, x + 36); a.c += 41
+
+# ---- 7: a remote-control truck
+def truck_fort(a):      # 1: bonk the remote: the truck knocks the tower of presents over
+    x = a.c; a.g(x, x + 27); stop(a, x); stop(a, x + 26)
+    toy(a, 'truck', x, a=x + 8, b=x + 20, remotes=[[x + 4, 8]], fort=[x + 16, x + 17, 2], end=x + 19)
+    a.cand([[x + 16, 11], [x + 17, 11], [x + 16, 9], [x + 17, 9], [x + 10, 9], [x + 12, 9]]); flat(a, x, x + 25); a.c += 28
+def truck_ride(a):      # 2: hop on before it goes: over the laundry, and over a chair on the way. The golden cane is for who stays on the chair
+    x = a.c; a.g(x, x + 12); pit(a, x + 13, x + 33); a.g(x + 34, x + 42); stop(a, x); stop(a, x + 41)
+    toy(a, 'truck', x, a=x + 7, b=x + 35, remotes=[[x + 3, 8]], pits=[[x + 13, x + 33]], seat=[x + 21, x + 25, 10], end=x + 36)
+    a.cand([[x + 15, 9], [x + 18, 9], [x + 22, 8], [x + 24, 8], [x + 28, 9], [x + 31, 9]]); a.sol(x + 21, 10, x + 25, 10); gold(a, x + 23, 6); flat(a, x, x + 41); a.c += 43
+def truck_couch(a):     # 3: the button is behind the armchair, where only the truck fits. And something is in its way
+    x = a.c; a.g(x, x + 34); stop(a, x); stop(a, x + 33)
+    toy(a, 'truck', x, a=x + 7, b=x + 23, remotes=[[x + 3, 8]], box=x + 14, couch=[x + 17, x + 21, 3, x + 27], end=x + 24)
+    a.cand([[x + 11, 10], [x + 18, 11], [x + 19, 11], [x + 20, 11], [x + 29, 10], [x + 30, 9], [x + 31, 10]]); flat(a, x, x + 33); a.c += 35
