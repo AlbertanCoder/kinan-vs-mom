@@ -25,9 +25,9 @@ def storm(a, say, done, spd):
     ride(a, 'drift', L0 + 14, 0, 4, 3, 420, 0.0, 'cloud')               # one that drifts, to the right
     shelf(a, L0, 20, 24, -6); shelf(a, L0, 8, 13, -4)                    # (the left one catches him when he misses)
     ride(a, 'crumb', L0 + 12, -10, 5, 100, 'puff')                       # puffs burst: keep going, to the left
-    shelf(a, L0, 1, 8, -14); bouncy(a, L0, 2, -14)                      # the bouncy cloud
+    shelf(a, L0, 1, 8, -14); [bouncy(a, L0, k, -14) for k in (1, 2, 3)]   # the bouncy cloud: as wide as a bed
     ride(a, 'crumb', L0 + 11, -18, 4, 90, 'puff'); ride(a, 'crumb', L0 + 16, -22, 4, 90, 'puff')   # (or puff by puff)
-    shelf(a, L0, 5, 10, -25)
+    shelf(a, L0, 5, 11, -25)
     ride(a, 'drift', L0 + 15, -30, 4, 4, 380, 0.5, 'cloud')
     canes(a, L0, [(8, 4), (9, 3), (14, -2), (16, -2), (21, -8), (22, -9), (23, -8), (14, -12), (5, -16), (2, -18), (2, -20), (2, -22), (4, -26), (8, -27), (9, -27), (16, -32), (18, -32), (17, -20)])
     a.foe(L0 + 22, r=-14, fly=True)

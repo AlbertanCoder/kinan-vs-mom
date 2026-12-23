@@ -18232,6 +18232,12 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
           const yy = sy + 2 - ((frame / 4 + k * 5) % 12);
           ctx.fillRect(sx + 3 + k * 5, Math.round(yy), 1, 2);
         }
+      } else if (t === 6 && th.xskin === 'cloud') {   /* the clouds' bouncy cloud: as wide as the springs beside each other */
+        const q = Math.round(Math.max(0, Math.sin(frame / 9 + tx * 0.7)) * 2), e0 = tileAt(tx - 1, ty) !== 6, e1 = tileAt(tx + 1, ty) !== 6, a = e0 ? 1 : 0, w = T - a - (e1 ? 1 : 0), F = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(sx + x, sy + y, w, h); };
+        F('#8fa2d6', a + (e0 ? 1 : 0), 14, w - (e0 ? 1 : 0) - (e1 ? 1 : 0), 2); F('#c9a8f0', a, 6 + q, w, 9 - q); F('#ffd1ec', a, 5 + q, w, 5); F('#fff3b8', a, 4 + q, w, 3);
+        F('#ffffff', a + (e0 ? 2 : 0), 2 + q, 7, 4); F('#ffffff', 9, 1 + q, w - 9 + a - (e1 ? 2 : 0), 5);
+        const up = Math.floor(frame / 8 + tx * 2) % 8, al = ctx.globalAlpha;   /* little arrows: this throws you up */
+        ctx.globalAlpha = al * (1 - up / 8); F('#fff3b8', 7, -2 - up, 2, 1); F('#fff3b8', 6, -1 - up, 4, 1); ctx.globalAlpha = al;
       } else if (t === 6) {
         const squish = Math.round(Math.max(0, Math.sin(frame / 9)) * 1.2);
         ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(sx + 1, sy + 14, 14, 2);
@@ -22617,10 +22623,11 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
     for (let k = c0; k <= c1; k++) {
       if (!tw.lowGrav[k]) continue;
       const x = Math.round(k * T - camX), yy = Math.round(Math.round(camY) * 0.4);
-      ctx.fillStyle = 'rgba(150,120,255,.16)'; ctx.fillRect(x, yy, T, H);
+      let al = .16; if (th.xskin) { let e = 9; for (let d = 1; d < e; d++) if (k - d > 0 && !tw.lowGrav[k - d] || k + d < L.w && !tw.lowGrav[k + d]) e = d; al = Math.round(.16 * e / 9 * 1000) / 1000; }   /* (Christmas: the glow thins out over its last columns) */
+      ctx.fillStyle = `rgba(150,120,255,${al})`; ctx.fillRect(x, yy, T, H);
       ctx.fillStyle = 'rgba(220,210,255,.7)'; for (let q = 0; q < 2; q++) ctx.fillRect(x + ((k * 7 + q * 9) % 14), yy + H - ((tw.t * 0.5 + k * 37 + q * 90) % H), 1, 2);
       if (!tw.lowGrav[k - 1]) {
-        ctx.fillStyle = 'rgba(190,170,255,.8)'; ctx.fillRect(x, yy, 1, H);
+        if (!th.xskin) { ctx.fillStyle = 'rgba(190,170,255,.8)'; ctx.fillRect(x, yy, 1, H); }
         ctx.fillStyle = '#2a2f5a'; ctx.fillRect(x + 2, 18, 78, 19); ctx.fillStyle = '#c9b8ff'; ctx.font = 'bold 7px monospace';
         ctx.fillText('LOW GRAVITY', x + 6, 26); ctx.fillText('GRAVITÉ RÉDUITE', x + 6, 34);
       }
