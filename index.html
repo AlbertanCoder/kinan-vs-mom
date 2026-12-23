@@ -27395,7 +27395,7 @@ W3.mallow = {
 W3.pedal = {
   make(o, q, base) { o.x += T; o.a = (base + q[3]) * T; o.b = (base + q[4] + 1) * T; o.s = 0; o.dn = 0; },
   tick(o) {
-    if (o.cd > 0) o.cd--;
+    if (o.cd > 0) o.cd--; w3Bar(o, o.x - 7 * T, o.b + 3 * T);
     const on = !P.dead && P.onGround && Math.abs(P.x + P.w / 2 - o.x) < 15 && Math.abs(P.y + P.h - o.y) < 5;
     if (on && !o.on && !o.cd) W3.pedal.flip(o);
     o.on = on; o.dn += ((on ? 1 : 0) - o.dn) * 0.4;
