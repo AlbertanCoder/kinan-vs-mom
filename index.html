@@ -30539,6 +30539,161 @@ ARENA_KINDS['xmas-foreman'] = Object.assign({}, ARENA_KINDS['xmas-foreman'], {
     { walk: 0.75, windup: 52, rest: 92, tired: 100, pattern: ['rain', 'roll', 'rain'], n: 2, speed: 1.15, quiet: 210 }
   ]
 });
+/* ---------- 'seesaw', xmas-2, THE MAGPIE FLOCK: magpies cannot resist anything shiny. Kinan takes the gold ball and puts it on the low end
+   of the seesaw: the whole flock piles on. Then he jumps on the high end, and up they go. The first boss of the special: one idea, three times:
+     1  the ball lies there      2  it has landed on a street lamp (jump)      3  it rolls about with a magpie on top of it
+   Their dives (a shadow shows where) are the only thing that can cost a heart; while they sit on the seesaw nothing can. ---------- */
+Object.assign(ARENA_LINES, {
+  t_x_ms_a: ['ANNIE', "Magpies cannot resist SHINY things! Put the gold ball on the SEESAW, detective!", 4.6, true],
+  t_x_ms_k2: ['KINAN', "Have a nice FLIGHT!", 1.8, true],
+  t_x_ms_dd: ['DAD', "Those birds are really going UP in the world, bud!", 3.2, true]
+});
+const SS_HALF = 62, SS_PIV = 15, SS_TIP = 12;   /* the plank: half its length, how high its middle is, how far an end goes up and down (a short tap of JUMP is enough) */
+function ssBird(x, y, f, big, o) {   /* y: its feet. o: { flap, peck, rot, tin, dizzy } */
+  const s = big ? 2.2 : 1.45; ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (o.rot) { ctx.translate(0, -4 * s); ctx.rotate(o.rot); ctx.translate(0, 4 * s); } ctx.scale((f < 0 ? -1 : 1) * s, s);
+  const R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(a, b, w, h); }, pk = o.peck || 0;
+  ctx.fillStyle = '#a9c4f0'; const e = 1 / s; ctx.beginPath(); ctx.ellipse(0, -4, 5 + e, 3.5 + e, 0, 0, 6.284); ctx.fill(); ctx.beginPath(); ctx.arc(4, -6 + pk, 2.6 + e, 0, 6.284); ctx.fill(); R('#a9c4f0', -12 - e, -5 - e, 9, 2 + e * 2); R('#a9c4f0', -3 - e, (o.flap ? -10 : -6) - e, 6 + e * 2, 5);   /* (a pale edge: black birds at night) */
+  ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.ellipse(0, -4, 5, 3.5, 0, 0, 6.284); ctx.fill(); ctx.beginPath(); ctx.arc(4, -6 + pk, 2.6, 0, 6.284); ctx.fill(); R('#1b1220', -11, -5, 7, 2); R('#3f63a8', -12, -5, 2, 2); R('#8a90a0', 6, -6.5 + pk, 2.5, 1.5);
+  R('#f4f1e8', -2, -3, 5, 2); R('#4f7ad0', -3, o.flap ? -10 : -6, 6, o.flap ? 4 : 2); R('#f4f1e8', -2, o.flap ? -9 : -6, 3, 1); R('#ffffff', 4, -7.4 + pk, 1.6, 1.6); R('#1b1220', 4.7, -7 + pk, 0.9, 0.9);
+  for (let k = 0; k < 3; k++) R(XF_BULB[(o.tin + k) % 5], 1 + k * 1.1, -5.2 + k * 1.1, 1.3, 1.3);   /* (tinsel round its neck) */
+  if (!o.flap) { R('#8a90a0', -1, -1, 1, 1); R('#8a90a0', 1.5, -1, 1, 1); } ctx.restore();
+  if (o.dizzy) for (let k = 0; k < 3; k++) { const a = frame / 7 + k * 2.09; ctx.fillStyle = k % 2 ? '#fff3b0' : '#f6c445'; ctx.fillRect(Math.round(x + (f < 0 ? -1 : 1) * 4 * s + Math.cos(a) * 5 * s), Math.round(y - 10 * s + Math.sin(a) * 2), 2, 2); }
+}
+function ssBall(x, y) {
+  x = Math.round(x); y = Math.round(y); glowDisc(x, y, 17, 'rgba(255,214,90,.8)', 0.6 + Math.sin(frame / 9) * 0.25); const D = (c, r, a, b) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + (a || 0), y + (b || 0), r, 0, 6.284); ctx.fill(); };
+  D('#1b1220', 7.5); D('#f0b020', 6.4); D('#ffd95a', 4.6, -1, -1); D('#fff6c8', 1.8, -2.4, -2.6); ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 3, y - 11, 6, 5); ctx.fillStyle = '#c9cdd8'; ctx.fillRect(x - 2, y - 10, 4, 3);
+  if (frame % 50 < 12) { ctx.fillStyle = '#ffffff'; const k = frame % 50 < 6 ? 1 : 2; ctx.fillRect(x + 3 - k, y - 4, k * 2 + 1, 1); ctx.fillRect(x + 3, y - 4 - k, 1, k * 2 + 1); }
+}
+XF.seesaw = {
+  fresh(A) {
+    const lo = xfLo(A); return { phase: 0, n: 0, act: 0, rt: 0, idle: 0, tip: 1, want: 1, wob: 0, mid: lo + 192, ball: { st: 'lie', x: lo + 92, y: 0, d: 1, t: 0, from: null }, sat: 0, sit: 0, flew: 0, ask: 0, end: 0, drops: 0,
+      birds: [0, 1, 2, 3].map((k) => ({ x: lo + 290 + k * 12, y: A.floorY - 80, f: -1, st: 'air', vx: 0, vy: 0, rot: 0, dz: 0, t: 0 })) };
+  },
+  end: (X, s) => X.mid + s * (SS_HALF - 6),
+  board: (A, X, x) => A.floorY - SS_PIV + (x - X.mid) / SS_HALF * X.tip * SS_TIP - 3,   /* the top of the plank at x */
+  home(A, X) { const lo = xfLo(A); return [{ x: lo + 92, y: 0 }, { x: lo + 340, y: 50 }, { x: lo + 56, y: 0 }][X.phase - 1]; },
+  tick(A, b, ph, X) {
+    const lo = xfLo(A), pc = xfPc(), f = A.floorY, soft = A.helped || tough().soft, slow = soft ? 1.3 : tough().more ? 0.86 : 1, B = X.ball;
+    xfClock(b); X.n++; X.idle++; if (X.ask > 0) X.ask--; if (X.wob > 0) X.wob--;
+    if (X.phase !== b.phase && b.state !== 'hurt') { X.phase = b.phase; X.rt = 0; X.idle = 0; X.sat = 0; X.sit = 0; X.act = 0; X.want = X.tip = b.phase % 2 ? 1 : -1; const h = this.home(A, X); if (B.st !== 'home') { B.st = 'lie'; B.x = h.x; B.y = h.y; } }
+    if (b.state !== 'hurt') X.rt++;
+    X.tip = lerp(X.tip, X.want, 0.22);
+    /* the ball: on the ground, on the lamp, rolling with a rider, over his head, on the plank */
+    const low = this.end(X, X.want), high = this.end(X, -X.want);
+    if (B.st === 'fly') { B.t++; const u = Math.min(1, B.t / 70), h = B.to; B.x = lerp(B.fx, h.x, u); B.y = lerp(B.fy, h.y, u) + Math.sin(u * 3.1416) * 90; if (u >= 1) { B.st = 'lie'; B.x = h.x; B.y = h.y; B.t = 0; SFX.candle && SFX.candle(); sparks(h.x, f - 8 - h.y, 8, ['#fff3b0', '#f6c445']); } }
+    if (B.st === 'lie' && B.t > 0) B.t--;
+    if (B.st === 'lie' && b.phase === 3 && b.state !== 'hurt' && B.y < 1 && !B.dropped) { B.x += B.d * 0.75 / slow; if (B.x > lo + 104) B.d = -1; if (B.x < lo + 22) B.d = 1; }
+    if (B.st === 'lie' && B.t <= 0 && !P.dead && b.state !== 'hurt' && overlap(P, { x: B.x - 9, y: f - 17 - B.y, w: 18, h: 18 })) { B.st = 'carry'; B.dropped = false; X.idle = 0; SFX.gift(); sparks(B.x, f - 8 - B.y, 10, ['#f6c445', '#ffffff']); pop(pc, P.y - 24, 'OOOH, SHINY!', 50, '#ffd95a'); arenaLog(A, 'shiny'); }
+    if (B.st === 'carry') {
+      if (P.dead) { B.st = 'lie'; B.dropped = true; B.x = clamp(pc, lo + 12, xfHi(A) - 12); B.y = 0; B.t = 30; }
+      else if (!soft && P.inv > (X.inv0 || 0) + 20) { B.st = 'lie'; B.dropped = true; B.x = clamp(pc, lo + 12, xfHi(A) - 12); B.y = 0; B.t = 34; X.drops++; pop(pc, P.y - 24, 'OOPS! PICK IT UP!', 50, '#ff8a8a'); arenaLog(A, 'drop'); }
+      else if (P.onGround && Math.abs(pc - low) < 13) { B.st = 'plate'; X.idle = 0; X.sit = 0; X.wob = 16; SFX.power(); sparks(low, f - 10, 10, ['#f6c445', '#ffffff']); arenaLog(A, 'plate'); A.shots = []; A.marks = []; if (b.state !== 'pace') { b.state = 'pace'; b.t = 60; } }
+    }
+    X.inv0 = P.inv;
+    if (B.st === 'carry') { B.x = pc; B.y = f - P.y + 4; } else if (B.st === 'plate') { B.x = low; B.y = f - this.board(A, X, low) - 1; }
+    /* the flock: round and round, after whoever has the ball, down onto the plank one by one */
+    const bossX = B.st === 'carry' ? pc : X.mid + Math.sin(X.n / 110) * 84, bossY = f - (B.st === 'carry' ? 58 : 74);
+    X.birds.forEach((q, k) => {
+      q.t++; if (q.dz > 0) q.dz--;
+      if (q.st === 'fly') { q.vy += 0.1; q.x += q.vx; q.y += q.vy; q.rot += q.spin; if (q.y < -50 && q.vy < 0) { q.vy = 0; q.y = -70; q.st = 'away'; q.t = 0; } return; }
+      if (q.st === 'away') { if (q.t > 40 + k * 10) { q.st = 'air'; q.rot = 0; q.dz = 110; q.x = X.mid + (k - 1.5) * 50; q.y = -40; } return; }
+      if (B.st === 'plate' && b.state !== 'hurt') {
+        if (q.st === 'air' && X.sit >= 14 + (3 - k) * 15) { q.st = 'land'; q.t = 0; q.x0 = q.x; q.y0 = q.y; }
+        const s = -X.want, o = [[13, 0], [-5, -13], [11, -15], [27, 0]][k], tx = low + s * o[0], ty = this.board(A, X, low + s * Math.min(30, Math.max(0, o[0]))) + o[1] + 1;
+        if (q.st === 'land') { const u = Math.min(1, q.t / 16); q.x = lerp(q.x0, tx, u); q.y = lerp(q.y0, ty, u * u); q.f = sign(low - q.x) || 1; if (u >= 1) { q.st = 'sit'; X.sat++; X.wob = 12; AudioSys.tone(700 - k * 60, 0.12, { type: 'sawtooth', vol: 0.05, slide: 420 }); pop(q.x, q.y - 16, k ? 'KAK!' : 'KAAAK!', 30, '#ffffff'); } return; }
+        if (q.st === 'sit') { q.x = tx; q.y = ty; q.f = X.want; return; }
+      } else if (q.st !== 'air') q.st = 'air';
+      if (k === 3 && b.phase === 3 && B.st === 'lie' && B.y < 1 && !B.dropped && b.state !== 'hurt') { q.x = lerp(q.x, B.x, 0.2); q.y = lerp(q.y, f - 16, 0.2); q.f = B.d; q.ride = true; return; } q.ride = false;
+      const a = X.n / 20 + k * 2.09, tx = k ? bossX + Math.cos(a) * 30 : bossX, ty = k ? bossY - 6 + Math.sin(a) * 10 : bossY; q.f = Math.abs(tx - q.x) > 1 ? sign(tx - q.x) : q.f; q.x += clamp((tx - q.x) * 0.1, -5, 5); q.y += clamp((ty - q.y) * 0.1, -4, 4);
+    });
+    if (B.st === 'plate' && b.state !== 'hurt') X.sit++;
+    const all = X.birds.every((q) => q.st === 'sit'), main = X.birds[0]; b.x = main.x - b.w / 2; b.y = Math.max(-60, main.y - b.h); b.face = main.f;
+    /* Kinan lands on the high end */
+    const top = this.board(A, X, high), feet = P.y + P.h;
+    if (!P.dead && b.state !== 'hurt' && P.vy > 0 && !P.onGround && Math.abs(pc - high) < 21 && feet >= top - 2 && feet <= top + 14 && P.prevBottom <= top + 7) {
+      P.y = top - P.h; P.cuttable = false; P.squash = 5; X.wob = 18;
+      if (all) { this.launch(A, b, X); return; }
+      P.vy = -4.6; SFX.spring(); if (X.ask <= 0) { X.ask = 80; pop(high, top - 26, B.st === 'plate' ? 'WAIT FOR ALL OF THEM!' : 'BOING! NOBODY ON IT YET', 60, '#9fe0ff'); }
+    }
+    /* their dives */
+    switch (b.state) {
+      case 'intro': if (b.t <= 0) { b.state = 'pace'; b.t = 30; } break;
+      case 'hurt': b.vx = 0; if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * slow); } break;
+      case 'windup': if (b.t <= 0) arenaAttack(b, ph, A); break;
+      case 'recover': if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * slow); } break;
+      default: b.state = 'pace'; if (b.t <= 0 && X.rt > ph.quiet && B.st !== 'plate') { b.cur = 'swoop'; b.attackN++; b.state = 'windup'; b.t = arenaWind(A, ph); arenaMarks(b, ph, A, b.t); arenaLog(A, 'windup', { atk: 'swoop', wind: b.t, feint: false }); }
+    }
+  },
+  launch(A, b, X) {
+    const B = X.ball, n = b.phase, low = this.end(X, X.want); X.want = -X.want; X.flew++; P.vy = -4; SFX.spring(); AudioSys.tone(300, 0.7, { type: 'triangle', vol: 0.14, slide: 1500 }); shakeIt(5);
+    X.birds.forEach((q, k) => { q.st = 'fly'; q.t = 0; q.vx = [0.2, -0.9, 0.9, 1.6][k] * sign(X.mid - low) * 0.8; q.vy = -(6.6 + n * 0.5 + k * 0.5); q.spin = (k % 2 ? 1 : -1) * 0.22; for (let j = 0; j < 5; j++) part(q.x, q.y - 6, { vx: rand(-1.6, 1.6), vy: rand(-2.6, -0.4), g: 0.03, life: 70, max: 70, size: 2, color: pick(['#1b1220', '#f4f1e8', '#3f63a8'].concat(XF_BULB)) }); });
+    arenaLog(A, 'launch', { n: n }); arenaHit(b, A, { x: low, xf: true, word: ['WHEEEEE!', 'HIGHER! WHEEEEE!', 'TO THE MOON!'][n - 1] });
+    if (A.state === 'fight') { X.phaseNext = b.phase; const h = [null, { x: xfLo(A) + 340, y: 50 }, { x: xfLo(A) + 56, y: 0 }][b.phase - 1]; B.st = 'fly'; B.t = 0; B.fx = low; B.fy = 8; B.to = h; } else B.st = 'gone';
+  },
+  kick() {},
+  after(A) {   /* up past the moon, and down again with the star */
+    const X = A.xf, b = A.boss, f = A.floorY, tx = X.mid + 86; X.n++; X.end++; X.tip = lerp(X.tip, X.want, 0.2); X.ball.st = 'gone';
+    X.birds.forEach((q, k) => {
+      q.t++; if (q.dz > 0) q.dz--; const gx = tx + [0, 24, -22, 40][k], gy = f;
+      if (q.st === 'fly') { q.vy += 0.1; q.x += q.vx; q.y += q.vy; q.rot += q.spin; if (q.y < -50) { q.st = 'away'; q.t = 0; } }
+      else if (q.st === 'away') { if (q.t > 26 + k * 6) { q.st = 'down'; q.rot = 0; q.x = gx + (k - 1.5) * 20; q.y = -40; q.dz = 260; } }
+      else if (q.y < gy) { q.y = Math.min(gy, q.y + 2.7); q.x = lerp(q.x, gx + Math.sin(q.t / 9) * 6, 0.1); q.f = -1; } else { q.st = 'rest'; q.f = sign(xfPc() - q.x) || -1; }
+    });
+    const m = X.birds[0]; b.x = m.x - b.w / 2; b.y = Math.max(-60, m.y - b.h);
+  },
+  /* ---------- drawing ---------- */
+  back(A, cx) {
+    const X = A.xf, f = A.floorY, O = '#1b1220', lo = xfLo(A) - cx, m = X.mid - cx, B = X.ball, R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+    /* an old street lamp with a hook, by the wall */
+    { const x = lo + 340; R(O, x + 12, f - 84, 6, 84); R('#3f4a66', x + 13, f - 83, 4, 83); R('#6a78a0', x + 13, f - 83, 1, 83); R(O, x + 9, f - 6, 12, 6); R('#3f4a66', x + 10, f - 5, 10, 5); R(O, x - 6, f - 84, 24, 5); R('#3f4a66', x - 5, f - 83, 22, 3); R('#c9cdd8', x - 1, f - 79, 2, 8); glowDisc(Math.round(x + 15), f - 90, 20, 'rgba(255,226,150,.8)', 0.7); R(O, x + 9, f - 97, 12, 14); R('#ffe9a0', x + 10, f - 96, 10, 12); R('#ffffff', x + 9, f - 99, 12, 3); }
+    if (A.state !== 'fight' && X.end > 36 && X.end < 130) for (let k = 0; k < 4; k++) { const x = Math.round(322 + (X.end - 36) * 0.8 - k * 9), y = Math.round(40 - Math.sin((X.end - 36) / 94 * 3.14) * 7 + (k % 2) * 4), w = Math.floor(frame / 5 + k) % 2; R(O, x, y, k ? 4 : 6, 2); R(O, x - 3, y - (w ? 2 : -1), 4, 1); R(O, x + (k ? 3 : 5), y - (w ? 2 : -1), 4, 1); }   /* four small birds go past the moon */
+    /* the seesaw: a plank over an old tire with a hubcap */
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(m, f - 1, SS_HALF, 3, 0, 0, 6.284); ctx.fill();
+    ctx.fillStyle = O; ctx.beginPath(); ctx.arc(m, f - 7, 8.4, 0, 6.284); ctx.fill(); ctx.fillStyle = '#3a3848'; ctx.beginPath(); ctx.arc(m, f - 7, 7, 0, 6.284); ctx.fill(); ctx.fillStyle = '#c9cdd8'; ctx.beginPath(); ctx.arc(m, f - 7, 4, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(m) - 3, f - 9, 2, 2); ctx.fillStyle = '#6a7288'; ctx.fillRect(Math.round(m) - 1, f - 8, 2, 2);
+    const w = X.wob > 0 ? Math.sin(X.wob * 1.2) * X.wob * 0.0035 : 0, a = Math.asin(clamp(X.tip * SS_TIP / SS_HALF, -0.5, 0.5)) + w; ctx.save(); ctx.translate(Math.round(m), f - SS_PIV); ctx.rotate(a);
+    R(O, -SS_HALF - 1, -4, SS_HALF * 2 + 2, 8); R('#a8713a', -SS_HALF, -3, SS_HALF * 2, 6); R('#d09a58', -SS_HALF, -3, SS_HALF * 2, 2); for (const x of [-40, -14, 16, 42]) R('#7a4f26', x, 0, 8, 1); R('#ffffff', -30, -5, 22, 2); R('#ffffff', 8, -5, 26, 2);
+    for (const s of [-1, 1]) { R('#e8364b', s > 0 ? SS_HALF - 16 : -SS_HALF, -3, 16, 6); R('#ffffff', s > 0 ? SS_HALF - 12 : -SS_HALF + 4, -3, 3, 6); R('#ffffff', s > 0 ? SS_HALF - 5 : -SS_HALF + 11, -3, 3, 6); } ctx.restore();
+    if (B.st === 'lie' || B.st === 'plate' || B.st === 'fly') ssBall(B.x - cx, f - 8 - B.y);
+  },
+  boss(A, b, cx) {
+    const X = A.xf, B = X.ball; if (b.state === 'wait') { X.n++; const bx = X.mid + 60; X.birds.forEach((q, k) => { const a = X.n / 20 + k * 2.09; q.x = k ? bx + Math.cos(a) * 30 : bx; q.y = A.floorY - 74 + (k ? Math.sin(a) * 10 : 0); q.f = k ? (Math.sin(a) < 0 ? 1 : -1) : -1; }); }
+    const ga = ctx.globalAlpha; ctx.globalAlpha = 1; for (const k of [3, 2, 1, 0]) { const q = X.birds[k]; if (q.st === 'away' || q.y < -40) continue; const sit = q.st === 'sit' || q.st === 'rest' || q.ride; ssBird(q.x - cx + (b.state === 'windup' && !k ? (frame % 4 < 2 ? 1 : -1) : 0), q.y, q.f, !k, { flap: !sit && Math.floor(frame / 5 + k) % 2, peck: q.st === 'sit' && (frame + k * 7) % 26 < 8 ? 1.5 : 0, rot: q.rot, tin: k, dizzy: q.dz > 0 }); }
+    if (A.state !== 'fight' && X.end > 40 && (X.birds[0].st === 'rest' || X.birds[0].st === 'down')) { const q = X.birds[0], x = Math.round(q.x - cx - 26), y = Math.round(q.y) - 11 + Math.round(Math.sin(frame / 14)); glowDisc(x, y, 18, 'rgba(255,220,110,.9)', 0.8); for (const [c, r] of [['#1b1220', 11], ['#f6c445', 9], ['#fff3b0', 4]]) { ctx.fillStyle = c; ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = -1.571 + k * 0.6283, d = k % 2 ? r * 0.48 : r; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } ctx.fill(); } }   /* the star for the tree */
+    ctx.globalAlpha = ga;
+  },
+  front(A, cx) { const X = A.xf; if (X.ball.st === 'carry' && !P.dead) ssBall(xfPc() - cx, P.y - 17 + Math.round(Math.sin(frame / 8))); },
+  tells(A, cx) {
+    const X = A.xf, b = A.boss, f = A.floorY, B = X.ball; if (A.state !== 'fight' || b.state === 'hurt') return;
+    const late = tough().more && b.phase > 1 ? 420 : b.phase > 1 && !tough().soft ? 60 : 0; if (X.idle < late) return;
+    const low = this.end(X, X.want), high = this.end(X, -X.want);
+    if (B.st === 'lie') xfArrow(B.x - cx, f - 22 - B.y - (b.phase === 3 && !B.dropped ? 14 : 0), B.y > 20 ? 'JUMP: TAKE IT!' : 'TAKE IT!', '#ffd95a');
+    else if (B.st === 'carry') xfArrow(low - cx, f - 14, 'PUT IT HERE!', '#ffd95a');
+    else if (B.st === 'plate') { if (X.birds.every((q) => q.st === 'sit')) xfArrow(high - cx, this.board(A, X, high) - 6, 'NOW JUMP ON!', '#7be3a3'); else xfArrow(high - cx, this.board(A, X, high) - 6, 'WAIT...', '#9fe0ff'); }
+  },
+  bot(A) {
+    const X = A.xf, b = A.boss, B = X.ball, pc = xfPc(), low = this.end(X, X.want), high = this.end(X, -X.want); let dir = 0, jump = false, e;
+    if (b.state === 'hurt') return { dir: 0, jump: false, kick: false };
+    if (B.st === 'lie') { e = B.x - pc; dir = Math.abs(e) > 4 ? sign(e) : 0; if (B.y > 20 && Math.abs(e) < 8) jump = true; }
+    else if (B.st === 'carry') { e = low - pc; dir = Math.abs(e) > 6 ? sign(e) : 0; }
+    else if (B.st === 'plate') { e = high - pc; dir = Math.abs(e) > 6 ? sign(e) : 0; if (Math.abs(e) < 9 && X.birds.every((q) => q.st === 'sit')) jump = true; }
+    const hit = b.state === 'windup' && b.t > 12 && dir ? null : A.marks.concat(A.shots.filter((s) => s.swoop)).find((m) => Math.abs((m.tx == null ? m.x : m.tx) - pc - dir * 10) < 24); if (hit) { const mx = hit.tx == null ? hit.x : hit.tx; dir = sign(pc - mx) || 1; jump = false; if (pc < xfLo(A) + 14) dir = 1; if (pc > xfHi(A) - 14) dir = -1; }
+    return { dir: dir, jump: jump, kick: false };
+  },
+  info: (X) => ({ round: X.phase, ball: X.ball.st, ballX: Math.round(X.ball.x), low: Math.round(X.mid + X.want * (SS_HALF - 6)), high: Math.round(X.mid - X.want * (SS_HALF - 6)), sitting: X.birds.filter((q) => q.st === 'sit').length, flew: X.flew, drops: X.drops })
+};
+ARENA_KINDS['xmas-magpies'] = Object.assign({}, ARENA_KINDS['xmas-magpies'], {
+  xf: 'seesaw', draw: 'xf', bonk: 'WHEEEEE!', soon: 'KAK!',
+  hint: 'They LOVE shiny! <b>Put the gold ball on the seesaw.</b>',
+  next: ['🪶 <b>WHEEEEE!</b> ', '🪶 <b>HIGHER!</b> '],
+  smarter: ['The gold ball flew onto the LAMP. Jump for it!', 'Now it ROLLS! Catch it!'],
+  keep: (n, more) => 'What you did still counts: ' + (more === 1 ? 'ONE more!' : more + ' more!'),
+  lines: { intro: ['t_x_mag_01', 't_x_mag_k1', 't_x_ms_a'], retry: ['t_x_ms_a'], phase: [null, 't_x_ms_k2', 't_x_mag_03'], phaseMore: [null, 't_x_mag_02', 't_x_ms_dd'], first: {}, defeat: ['t_x_mag_04', 't_x_mag_a1', 't_x_mag_k2'] },
+  phases: [   /* quiet: how long before their first dive */
+    { walk: 0.6, windup: 66, rest: 130, tired: 100, pattern: ['swoop'], n: 1, speed: 1, quiet: 330 },
+    { walk: 0.6, windup: 60, rest: 120, tired: 100, pattern: ['swoop'], n: 1, speed: 1.05, quiet: 200 },
+    { walk: 0.6, windup: 58, rest: 104, tired: 100, pattern: ['swoop'], n: 2, speed: 1.1, quiet: 170 }
+  ]
+});
 /* ============================================================
    PARTY SHOP — the candles Kinan collects are money here.
    Everything is a look (outfits, hats, trails, Smash costumes); nothing changes how the game plays.

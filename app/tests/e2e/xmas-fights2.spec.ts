@@ -1,11 +1,13 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /* 2026-12-23: three Christmas bosses that used to be "dodge, then stomp" (block FIGHTS 2 in index.html).
+   xmas-2, the magpies: put the gold ball on the seesaw, wait for the flock, jump on the other end.
    xmas-21, the Night Shift Foreman: three stamps on his form. Grab the right tool (jump), fix what is broken, in the order one thing breaks the next. */
 const URL = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1&xmas=1`;
 type Hold = Record<string, boolean>;
 type Tool = { k: string; x: number };
-type XF = { phase: number; have: string | null; ok: Record<string, boolean>; tools: Tool[]; stamps: number; fixed: number; wrong: number; again: number; rt: number };
+type XF = { phase: number; have: string | null; ok: Record<string, boolean>; tools: Tool[]; stamps: number; fixed: number; wrong: number; again: number; rt: number;
+  ball: { st: string; x: number; y: number }; mid: number; want: number; flew: number; birds: { st: string }[] };
 type Arena = { state: string; tries: number; gateL: number; gateR: number; floorY: number; calm: number; xf: XF; log: { ev: string; k?: string; why?: string; again?: boolean; hp?: number }[]; boss: { state: string; t: number; phase: number; hp: number; x: number; y: number; w: number } };
 type Hero = { x: number; y: number; h: number; vx: number; vy: number; hp: number; inv: number; dead: number; onGround: boolean };
 type K = { tough: (k: string) => unknown; playLevel: (id: string) => void; storyStop: () => void; teleport: (x: number) => void; step: (n: number, hold: Hold) => void; arenaBot: (n: number) => void; petWorld: () => { P: Hero; L: { arena: Arena } } };
@@ -69,10 +71,27 @@ test('the foreman: a stamp stays a stamp after a lost try on EASY and MEDIUM', a
   }
 });
 
+test('THE MAGPIE FLOCK: the gold ball on the seesaw, everybody piles on, a jump on the other end, up they go; too early is only a hop', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
+  await open(page);
+  const r = await page.evaluate(async () => {
+    const w = window as unknown as W, k = w.__k11, A = await w.enter('xmas-2', 'medium'), X = A.xf, out: Record<string, unknown> = {}, sitting = () => X.birds.filter((q) => q.st === 'sit').length;
+    const hop = () => { w.walk(X.mid - X.want * 56); w.__k11.step(1, { ...w.OFF, jump: true, tapJump: true }); w.__k11.step(6, { ...w.OFF, jump: true }); w.__k11.step(64, w.OFF); };
+    hop(); out.early = [A.boss.phase, X.flew, k.petWorld().P.hp];
+    w.walk(X.ball.x); out.have = X.ball.st; w.walk(X.mid + X.want * 56); out.plate = X.ball.st;
+    k.step(70, w.OFF); out.sit = sitting(); hop(); out.up = [A.boss.phase, A.boss.hp, X.flew];
+    for (let i = 0; i < 300 && X.ball.st !== 'lie'; i++) k.step(1, w.OFF);   /* round two: up on the lamp */
+    out.lamp = X.ball.y > 40; w.walk(X.ball.x); out.under = X.ball.st; w.__k11.step(1, { ...w.OFF, jump: true, tapJump: true }); w.__k11.step(30, { ...w.OFF, jump: true }); w.__k11.step(30, w.OFF); out.took = X.ball.st;
+    w.walk(X.mid + X.want * 56); k.step(80, w.OFF); hop(); out.three = [A.boss.phase, X.flew]; return out;
+  });
+  expect(r).toEqual({ early: [1, 0, 3], have: 'carry', plate: 'plate', sit: 4, up: [2, 2, 1], lamp: true, under: 'lie', took: 'carry', three: [3, 2] });
+  expect(errors).toEqual([]);
+});
+
 test('the fights can be won on easy, medium and hard', async ({ page }) => {
   test.setTimeout(180_000);
   await open(page);
-  for (const id of ['xmas-21']) for (const t of ['easy', 'medium', 'hard']) {
+  for (const id of ['xmas-2', 'xmas-21']) for (const t of ['easy', 'medium', 'hard']) {
     const r = await page.evaluate(async ([i, d]) => { const w = window as unknown as W, A = await w.enter(i, d); for (let n = 0; n < 9000 && A.state !== 'friend'; n++) { if (A.state === 'wait') w.__k11.step(1, { ...w.OFF, right: true }); else w.__k11.arenaBot(1); } return A.state; }, [id, t]);
     expect(r, id + ' ' + t).toBe('friend');
   }
