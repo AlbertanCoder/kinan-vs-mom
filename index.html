@@ -3474,7 +3474,8 @@ const S2_FOE_IMG = {};
 function s2FoeImg(k) { const A = S2_FOE_ART[k]; return S2_FOE_IMG[k] || (S2_FOE_IMG[k] = bakeMap(A.rows, A.map)); }
 function s2FoeDraw(f, x, y, w, h) {
   const A = S2_FOE_ART[f.def.kind];
-  const im = S2_FOE_IMG[f.def.kind] || (S2_FOE_IMG[f.def.kind] = bakeMap(A.rows, A.map));
+  const im = (xBehind && xFoeBack(f.def.kind)) || S2_FOE_IMG[f.def.kind] || (S2_FOE_IMG[f.def.kind] = bakeMap(A.rows, A.map));
+  xBehind = false;
   const bob = (f.onGround || f.def.beh === 'flyer') && Math.floor((frame + (f.idx || 0) * 7) / 8) % 2 ? 1 : 0;
   if (f.def.kind === 'snowman') {   /* the snowman monster stands taller than the rest; bonked, his two halves are snowballs with faces */
     if (f.mini) ctx.drawImage(s2FoeImg('snowball'), x + Math.round((w - 10) / 2), y + h - 10 - bob, 10, 10);
@@ -20030,7 +20031,7 @@ function drawHelpers() {
     ctx.fillStyle = 'rgba(0,0,0,.20)';
     ctx.beginPath(); ctx.ellipse(Math.round(dad.x - camX) + 6, dad.y + 18, 6, 2, 0, 0, 6.284); ctx.fill();
     const dface = dad.state === 'out' ? -(dad.dir || 1) : (dad.vac > 0 ? dad.face : (dad.dir || 1));   /* fixes run 2: one who leapt in from the right faces left */
-    drawSprite(img, dad.x - camX - 2, dad.y, dface);
+    if (isXmas(L.levelId)) xTurnSprite(xTurn(dad, dad.x + 6, dface, dad.state !== 'act'), img, dad.x - camX - 2, dad.y); else drawSprite(img, dad.x - camX - 2, dad.y, dface);
     if (dad.vac > 0) {
       /* the hydro vac hose: a grey tube from Dad's hands, nozzle pointing where he faces */
       const hx = Math.round(dad.x - camX + (dface > 0 ? dad.w : 0)), hy = Math.round(dad.y + 9);
@@ -20047,7 +20048,7 @@ function drawHelpers() {
     const img = bro.state === 'jump' ? SP.sJump : (bro.state !== 'act' && Math.floor(frame / 14) % 2 ? SP.sWalk : SP.sStand);
     ctx.fillStyle = 'rgba(0,0,0,.20)';
     ctx.beginPath(); ctx.ellipse(Math.round(bro.x - camX) + 6, bro.y + 18, 6, 2, 0, 0, 6.284); ctx.fill();
-    drawSprite(img, bro.x - camX - 2, bro.y, bro.state === 'out' ? -(bro.dir || 1) : (bro.dir || 1));
+    { const bf = bro.state === 'out' ? -(bro.dir || 1) : (bro.dir || 1); if (isXmas(L.levelId)) xTurnSprite(xTurn(bro, bro.x + 6, bf, bro.state !== 'act' && bro.state !== 'jump'), img, bro.x - camX - 2, bro.y); else drawSprite(img, bro.x - camX - 2, bro.y, bf); }
     if (bro.state === 'jump' || (bro.state === 'act' && bro.t < 25)) {
       ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👊', bro.x - camX + 16, bro.y + (bro.state === 'jump' ? 2 : 16));
     }
@@ -20056,7 +20057,7 @@ function drawHelpers() {
     const walking = Math.abs(a.vx) > 0.2 && a.onGround;
     ctx.fillStyle = 'rgba(0,0,0,.20)';
     ctx.beginPath(); ctx.ellipse(Math.round(a.x - camX) + 6, a.y + a.h, 6, 2, 0, 0, 6.284); ctx.fill();
-    drawSprite(walking && Math.floor(frame / 14) % 2 ? SP.cWalk : SP.cStand, a.x - camX - 2, a.y, a.vx < 0 ? -1 : 1);
+    { const im = walking && Math.floor(frame / 14) % 2 ? SP.cWalk : SP.cStand, af = a.vx < 0 ? -1 : 1; if (isXmas(L.levelId)) xTurnSprite(xTurn(a, a.x + 6, af, walking), im, a.x - camX - 2, a.y); else drawSprite(im, a.x - camX - 2, a.y, af); }
   }
 }
 /* ============================================================
@@ -20076,7 +20077,10 @@ function drawFoe(f) {
   ctx.globalAlpha = Math.max(0, alpha);
   ctx.translate(sx + (w >> 1), sy + h);
   if (scale !== 1) ctx.scale(scale, scale);
-  if (f.face < 0) ctx.scale(-1, 1);
+  const tn = X_FOE_BACK[f.def.kind] && f.alive && !f.mini && isXmas(L.levelId) ? xTurn(f, f.x + w / 2, f.face) : null;
+  if ((tn ? tn.face : f.face) < 0) ctx.scale(-1, 1);
+  if (tn && tn.k < 1) ctx.scale(tn.k, 1);
+  xBehind = !!(tn && tn.back);
   const x = -(w >> 1), y = -h;
   const col = f.def.color || '#c9c2d8';
   const eye = (ex, ey, s) => {
@@ -20808,14 +20812,16 @@ function drawArena() {
     ctx.drawImage(img, -img.width * 0.8, -img.height * 0.8, img.width * 1.6, img.height * 1.6);
     ctx.restore();
   } else if (K.draw) {
-    drawArenaDrawn(A, b, bsx + ox, sqX, sqY);
+    const tn = X_DRAWN_BACK[K.xface || K.draw] ? xBossTurn(A, b) : null, f0 = b.face; if (tn) { xBehind = tn.back; b.face = tn.face; }
+    drawArenaDrawn(A, b, bsx + ox, tn ? sqX * tn.k : sqX, sqY); xBehind = false; b.face = f0;
     if (K.xnose) xNose(bcx + ox, bottom - K.h * sqY, b.face);   /* the moose who says he is a reindeer */
-    if (K.xhat && b.state !== 'charge') xToque(bcx + ox, bottom - 41 * sqY, 1.1, b.face);   /* Santa Claws */   /* B2: the moose, Bronco, the conductor */
+    if (K.xhat && b.state !== 'charge') xToque(bcx + ox, bottom - 41 * sqY, 1.1, tn ? tn.face : b.face, tn ? tn.k : 1);   /* Santa Claws */   /* B2: the moose, Bronco, the conductor */
   } else {
-    const r = drawArenaSprite(img, bcx + ox, bottom, b.face, K.scale, sqX, sqY);
+    const tn = xBossTurn(A, b), im2 = tn && tn.back ? xBackOf(img) : img;
+    const r = drawArenaSprite(im2, bcx + ox, bottom, tn ? tn.face : b.face, K.scale, tn ? sqX * tn.k : sqX, sqY);
     const hand = bcx + b.face * (r.w * 0.42);
     /* their props */
-    if (K.xhat) { const hs = K.scale || 1; ctx.save(); ctx.translate(Math.round(bcx + ox - b.face * hs), Math.round(r.y - 1.1 * hs * sqY)); ctx.scale(sqX, sqY); xToque(0, 0, 0.8 * hs, b.face); ctx.restore(); }   /* on the brow, as big as he is, and squashed with him: never over the eyes */
+    if (K.xhat) { const hs = K.scale || 1; ctx.save(); const hf = tn ? tn.face : b.face; ctx.translate(Math.round(bcx + ox - hf * hs), Math.round(r.y - 1.1 * hs * sqY)); ctx.scale(tn ? sqX * tn.k : sqX, sqY); xToque(0, 0, 0.8 * hs, hf); ctx.restore(); }   /* on the brow, as big as he is, and squashed with him: never over the eyes */
     if (A.kind === 'mom' && (!A.xf || b.state === 'windup')) {   /* the laundry basket: raised over her head while she winds up */
       const up = b.state === 'windup', bx = up ? bcx - 6 : hand - 6, by = up ? r.y - 9 : bottom - 16;
       if (up) glowDisc(bx + 6, by + 4, 12, 'rgba(255,120,160,.75)', 0.8);
@@ -20871,8 +20877,10 @@ function drawArena() {
         for (let k = 0; k < 4; k++) { ctx.fillStyle = k % 2 ? '#c99a1e' : '#f6c445'; ctx.fillRect(Math.round(bcx) - 8 + k * 4, bottom - 3 - (k === Math.floor(frame / 20) % 4 ? 2 : 0), 3, 3); }
       }
     } else if (A.kind === 'chenoa') {   /* B2: her apron; a stack of plates on her hand while she winds up */
-      ctx.fillStyle = '#f4f1e8'; ctx.fillRect(Math.round(bcx) - 4, Math.round(r.y + r.h * 0.42), 8, Math.round(r.h * 0.3));
-      ctx.fillStyle = '#ff6fae'; ctx.fillRect(Math.round(bcx) - 2, Math.round(r.y + r.h * 0.5), 4, 2);
+      if (!(tn && (tn.back || tn.k < 1))) {   /* (from behind you see its strings, not the apron) */
+        ctx.fillStyle = '#f4f1e8'; ctx.fillRect(Math.round(bcx) - 4, Math.round(r.y + r.h * 0.42), 8, Math.round(r.h * 0.3));
+        ctx.fillStyle = '#ff6fae'; ctx.fillRect(Math.round(bcx) - 2, Math.round(r.y + r.h * 0.5), 4, 2);
+      }
       if (b.state === 'windup') {
         const px0 = Math.round(hand), py0 = Math.round(r.y + r.h * 0.3);
         glowDisc(px0, py0, 10, 'rgba(255,255,255,.75)', 0.8);
@@ -22279,6 +22287,18 @@ function drawArenaKing(A, b, bsx, sqX, sqY) {
     ctx.strokeStyle = furD; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-f * 10, -18); ctx.lineTo(-f * 17, -28); ctx.stroke(); ctx.lineCap = 'butt';
     paw(-f * 17, -29); paw(f * 9, -13);
   } else { paw(-9, -14); paw(9, -14); }   /* paws on his belly */
+  if (xBehind) {   /* seen from behind (Christmas): the cape over his back, the tail out from under it, the back of his head */
+    ctx.fillStyle = ink; ctx.beginPath(); ctx.moveTo(-10, -28); ctx.lineTo(10, -28); ctx.lineTo(17 + flap - f * 2, -2); ctx.lineTo(-17 - flap - f * 2, -2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c8202f'; ctx.beginPath(); ctx.moveTo(-9, -27); ctx.lineTo(9, -27); ctx.lineTo(15 + flap - f * 2, -4); ctx.lineTo(-15 - flap - f * 2, -4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#8f1018'; for (const q of [-7, 0, 7]) { ctx.beginPath(); ctx.moveTo(q * 0.6, -26); ctx.lineTo(q * 1.4 + 1.5 - f, -4); ctx.lineTo(q * 1.4 - 1.5 - f, -4); ctx.fill(); }
+    ctx.fillStyle = '#f6c445'; ctx.fillRect(-16 - flap - f * 2, -4, 32 + flap * 2, 2);
+    for (let k = 0; k < 5; k++) { ctx.fillStyle = k === 4 || k % 2 ? '#2e2a33' : '#a3a6ae'; ctx.beginPath(); ctx.arc(-f * (1 + k * 3.2), -7 - k * 1.6 + Math.sin(frame / 14 + k * 0.7) * 0.8, 4 - k * 0.3, 0, 6.284); ctx.fill(); }
+    ctx.fillStyle = furD; ctx.beginPath(); ctx.arc(0, -30, 10.5, 0, 6.284); ctx.fill(); ctx.fillStyle = fur; ctx.beginPath(); ctx.arc(0, -30.5, 10, 0, 6.284); ctx.fill();
+    for (const s of [-1, 1]) { ctx.fillStyle = furD; ctx.beginPath(); ctx.arc(s * 8, -38, 3.5, 0, 6.284); ctx.fill(); }
+    ctx.fillStyle = furD; ctx.fillRect(-1, -39, 2, 9); ctx.fillRect(-5, -37, 1, 6); ctx.fillRect(4, -37, 1, 6);
+    ctx.fillStyle = '#c99a1e'; ctx.fillRect(-8, -42, 16, 3); ctx.fillStyle = '#f6c445'; ctx.fillRect(-8, -42, 16, 2); ['#e8364b', '#2a5bd7', '#f6c445', '#44c55a'].forEach((c, k) => cap(-6 + k * 4, -45 - (k === 1 || k === 2 ? 1 : 0), c));
+    ctx.restore(); return;
+  }
   ctx.fillStyle = furD; ctx.beginPath(); ctx.arc(0, -30, 10.5, 0, 6.284); ctx.fill();   /* the head */
   ctx.fillStyle = fur; ctx.beginPath(); ctx.arc(0, -30.5, 10, 0, 6.284); ctx.fill();
   for (const s of [-1, 1]) {   /* round ears */
@@ -28913,6 +28933,93 @@ Object.assign(W2BG, W12BG);   /* Worlds 12-15's scenes join the same table */   
      act   'slam' Shad's Construction Slam · 'vac' Dad's hydro vac · 'dash' runs away · 'sleep' snoring on the couch
    A clue is picked up by walking past it: { clue: 'A BLACK FEATHER' }.
    ============================================================ */
+/* ============================================================
+   WHEN THEY TURN AROUND (2026-12-23, Shad: "when Mom turns around, it should be her back... the back of their head, their
+   legs, their body"). In the Christmas levels whoever faces AWAY from Kinan is seen from behind: hair, coat, legs, no face;
+   whoever faces him shows the face. So in Mom's patrol a back means: she cannot see you. A turn is a real turn: narrow,
+   round, wide again, about a sixth of a second. The birthday game is drawn as it always was.
+     X_BACK    the back of every person, 16 wide like the fronts (the legs come from LEGS)
+     xBackOf   front picture -> back picture (or the front itself when somebody has no back)
+     xTurn     what to draw for somebody right now { back, face, k } : k is how wide (1 = all of it)
+   ============================================================ */
+const X_BACK = {
+  m: ['......kkkk......', '.....kHHHHk.....', '...kkHhhHHHkk...', '..kHHhHHHhHHHk..', '..kHhHHhHHhHHk..', '..kHhHHhHHhHHk..',
+    '..kHHhHHhHHhHk..', '...kHHhHHhHHk...', '..kvvvSSSSvvvk..', '.kvvvvvvvvvvvvk.', '.kvvvvvvvvvvvvk.', 'kSvvvvvvvvvvvvSk',
+    'kSvvvvvvvvvvvvSk', '..kJqqJJJJqqJk..', '..kJJJ....JJJk..'],
+  d: ['....kkkkkkk.....', '...kqqqqqqqk....', '..kqqqqqqqqqk...', '..kqqqAAAqqqk...', '..kaaAaaaAaak...', '..kaaaaaaaaak...',
+    '..kfaaaaaaafk...', '..kffffffffffk..', '...kfffffffffk..', '.kJJJJJJJJJJJJk.', 'kJJQJJJJJJJJQJJk', 'kJJJQJJJJJJQJJJk',
+    'kfQQQQQQQQQQQQfk', 'kfJJJJJJJJJJJJfk', '..kJJJJ..JJJJk..'],
+  c: ['......kkkk......', '.kk..kHHHHk.....', 'kSSkkHHHHHHk....', 'kSSkHHHyyHHHk...', '.kSkHHHddHHHk...', '.kSkHHdHHdHHk...',
+    '.kSkHHdHHdHHk...', '.kSkHHdHHdHHk...', '.kSkkHHddHHk....', '.kHHHHHddHHHHk..', '.kHHrHHddHHrHHk.', '.kHHrrHddHrrHHk.',
+    '.kHHHrrddrrHHSk.', '.kHHHHrddrHHHSk.', '..krrrrwwrrrrk..', '..krrrwrrwrrrk..', '..krrJwJJwJrrk..', '..krJJJJJJJJrk..',
+    '..krJJJJJJJJrk..', '...kJJJ..JJJk...', '...kJJJ..JJJk...', '...kJJJ..JJJk...', '...kJJJ..JJJk...', '...kJJJ..JJJk...',
+    '...kJJJ..JJJk...', '...kJJJ..JJJk...', '...kJJJ..JJJk...'],
+  annie: ['...kkkkkkkkk....', '..kHHHHHHHHHHk..', '.kHHHHHHHHHHHHk.', '.kHHhHHHHHhHHHk.', 'kHHHhHHhHHhHHHk.', 'kHHhHHHhHHHhHHHk',
+    'kHHhHHhHHHHhHHHk', 'kHHHhHhHHHhHHHk.', 'kHHHhHHhHHhHHHk.', '.kHhHHHhHHHhHk..', '.kKnHHHHHHHnKk..', '..knLLLLLLLnk...',
+    '..knnnnLnnnnk...', '..knnnnLnnnnk...', '..kHHHH..HHHHk..'],
+  s: ['QQQ..kkkkkk.....', 'an.kkbbbbbbkk...', '.nkbbbbbbbbbbk..', '.nkbbbkkkkbbbk..', '.nkhhbhhhhbhhk..', '.nkhhhhhhhhhk...',
+    'kQkhhhhhhhhhk...', 'kQ.kssssssssk...', 'kgkgglllllllggk.', '.kgggllllllgggk.', '.kgggllllllgggk.', '.kgggyyyyyygggk.',
+    '..kLLLLLLLLLLk..', '..knnAnnnnAnnk..', '..knnnn..nnnnk..'],
+  gh: ['....kkkkkkkk....', '...kaaAAAAaak...', '..kaaAaaaaAaak..', '..kaaAaaaaAaak..', '..kaaaAAAAaaak..', '..kaaaaaaaaaak..',
+    '..kaaaaaaaaaak..', '...kSSSSSSSkQk..', '..keeeeeeeeeeQk.', '.keeeeeeeeeeeQk.', '.keeeeeeeeeeeek.', 'kSeeeeeeeeeeeeSk',
+    'QkppppppppppppkQ', 'Q.kpppppppppppkQ', 'Q.kpppp..ppppk.Q'],
+  go: ['...kwkwkwkwk....', '..kwwwwwwwwwwk..', '.kwwQwwwwQwwwwk.', '.kwwwwQwwwwQwwk.', '.kwQwwwwQwwwwwk.', '..kwwwQwwwwQwk..',
+    '..kwQwwwwQwwwk..', '...kwwwwwwwwk...', '..kiiiiffiiiik..', '.kiiiiiiiiiiiik.', '.kiiiiiiiiiiiiik', 'kfiiiiiiiiiiiifk',
+    'kfiiiiiiiiiiiifk', '..kqqqqqqqqqqk..', '..kqqqq..qqqqk..'],
+  gp: ['....y.y.y.y.....', '....yyyyyyyy....', '...kffffffffk...', '..kffffffffffk..', '..kwffffffffwk..', '..kwwwwwwwwwwk..',
+    '..kwwwwwwwwwwk..', '..kffffffffffk..', '...kffffffffk...', '..knnnnnnnnnnk..', '.knnnnnnnnnnnnk.', '.knnnnnnnnnnnnk.',
+    'kfnnnnnnnnnnnnfk', '..kqqqqqqqqqqk..', '..kqqqq..qqqqk..'],
+  /* the men in a cap who are not family (the night foreman): recoloured like their fronts */
+  cap: ['....kkkkkkkk....', '...kgggggggggk..', '..kgggggggggggk.', '...kggggggggk...', '...kddddddddk...', '...kddddddddk...',
+    '...kssssssssk...', '....kssssssk....', '..kbbbbbbbbbbk..', '.kbbbbbbbbbbbbk.', '.kbbyybbbbyybbk.', '.kbbbbyyyybbbbk.',
+    '.kbbbbbbbbbbbbk.', '...kJJJJJJJJk...', '....kJJJJJJk....']
+};
+let xBacks = null, xBehind = false;   /* xBehind: a boss drawn by hand is being drawn from behind right now */
+function xBackOf(img) {
+  if (!xBacks) {
+    const B = X_BACK, M = xBacks = new Map(), two = (a, w, r, l, pant) => { M.set(SP[a], bake(legs(r, l.stand, pant))); if (SP[w]) M.set(SP[w], bake(legs(r, l.walk, pant))); };
+    two('mStand', 'mWalk', B.m, LEGS, 'J'); two('dStand', 'dWalk', B.d, LEGS, 'J'); two('sStand', 'sWalk', B.s, LEGS, 'n'); two('annieStand', 'annieWalk', B.annie, LEGS, 'k');
+    two('ghStand', 'ghWalk', B.gh, GRANDMA_EDM_LEGS, 'S'); two('goStand', 'goWalk', B.go, LEGS, 'q');
+    two('fStand', 'fWalk', recolor(B.cap, { g: 'y', Q: 'Y', b: 'l', d: 'w', y: 'w' }), LEGS, 'J');
+    M.set(SP.cStand, bake(B.c.concat(CROCS.stand))); M.set(SP.cWalk, bake(B.c.concat(CROCS.walk)));
+  }
+  if (img === SP.gpStand && img && !xBacks.has(img)) xBacks.set(img, bake(legs(X_BACK.gp, LEGS.stand, 'q')));
+  return xBacks.get(img) || img;
+}
+/* the walking ones: the same shape without eyes, mouth and buttons, and what they carry on their back */
+const X_FOE_BACK = {
+  elf: { rows: ['......kkk...', '..kkkkgggk..', '.kykggggggk.', '..kkwwwwwwk.', '.kfkyyyyyyk.', '..kkyyyyyyk.', '...kfyyyyfk.', '..kgggggggk.', '.kfgyyyyygfk', '..krrkkkrrk.', '.kgggk.kgggk', '..kkk...kkk.'] },
+  gingerbread: { rows: ['....kkkk....', '...kbbbbk...', '...kbbbbk...', '...kbbbbk...', '...kbbbbk...', '.kkkkrrkkkk.', 'kbwbbbbbbwbk', '.kkkbbbbkkk.', '...kbbbbk...', '...kbbbbk...', '..kbwkkwbk..', '..kkk..kkk..'] },
+  toysoldier: { rows: ['....kkkk....', '...khhhhk...', '...khhhhk...', '...khhhhk...', '...khhhhk...', '...kssssk...', '..krwrrwrk..', '.krrrwwrrrk.', '.kskrwwrksk.', '..kkbbbbkk..', '...kbkkbk...', '...kkkkkk...'] },
+  snowman: { rows: ['.....kkkkkk.....', '.....khhhhk.....', '.....krrrrk.....', '...kkhhhhhhkk...', '....kwwwwwwk....', '...kwwwwwwwwk...', '...kwwwwwwwwk...', '...kwwwwwwwwk...', '....krrrrrrk....', '.t.kwwrrwwwwk.t.', '..tkwwrrwwwwkt..', '..kttwrrwwwttk..', '..kwwwwwwwwwwk..', '..kwwwwwwwwwwk..', '..kbwwwwwwwwbk..', '..kbbwwwwwwbbk..', '...kbbbbbbbbk...', '....kkkkkkkk....'] }
+};
+const xFoeBackC = {};
+const xFoeBack = (kind) => xFoeBackC[kind] || (X_FOE_BACK[kind] && (xFoeBackC[kind] = bakeMap(X_FOE_BACK[kind].rows, S2_FOE_ART[kind].map)));
+const X_DRAWN_BACK = { king: 1, xelves: 1, xwizard: 1 };   /* bosses drawn by hand who have a back too */
+const xTurnC = new WeakMap();
+const X_TURN = 10;
+/* o: whoever it is; x: his middle; face: where he looks; show: false = always the face (he talks, winds up, is a friend now) */
+function xTurn(o, x, face, show) {
+  face = face < 0 ? -1 : 1;
+  const d = P.x + P.w / 2 - x; let q = xTurnC.get(o);
+  let back = show !== false && Math.abs(d) > 9 && d * face < 0; if (show !== false && Math.abs(d) <= 9 && q) back = q.face === face ? q.back : false;   /* (right beside him nothing flickers) */
+  if (!q || frame - q.seen > 30 || frame < q.seen) { q = { face: face, back: back, f0: face, b0: back, at: -99, seen: frame }; xTurnC.set(o, q); }
+  q.seen = frame;
+  if (q.face !== face || q.back !== back) { const half = frame - q.at < X_TURN / 2; if (!half) { q.f0 = q.face; q.b0 = q.back; q.at = frame; } q.face = face; q.back = back; }
+  const u = (frame - q.at + 1) / X_TURN;
+  if (u >= 1 || u < 0) return { back: back, face: face, k: 1 };
+  return u < 0.5 ? { back: q.b0, face: q.f0, k: Math.max(0.42, Math.cos(u * Math.PI)) } : { back: back, face: face, k: Math.max(0.42, -Math.cos(u * Math.PI)) };
+}
+/* a person drawn like drawSprite, turning */
+function xTurnSprite(t, img, x, y) {
+  const im = t.back ? xBackOf(img) : img, w = Math.max(3, Math.round(im.width * t.k));
+  if (t.k >= 1) { drawSprite(im, x, y, t.face); return; }
+  x = Math.round(x + (im.width - w) / 2); y = Math.round(y);
+  ctx.save(); if (t.face < 0) { ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, w, im.height); } else ctx.drawImage(im, x, y, w, im.height); ctx.restore();
+}
+/* a boss: his face while he winds up, tires, is hit or is a friend; else his back when Kinan is behind him */
+const X_FACES_HIM = { windup: 1, tired: 1, dizzy: 1, hurt: 1, friend: 1, intro: 1, recover: 1, open: 1 };
+const xBossTurn = (A, b) => (isXmas(L.levelId) && b ? xTurn(b, b.x + b.w / 2, b.face, A.state === 'fight' && !X_FACES_HIM[b.state] && b.state !== 'charge') : null);
 const XCAST_PEOPLE = { mom: 'm', dad: 'd', shad: 's', chenoa: 'c', annie: 'annie', grandma: 'gh', nana: 'go', grandpa: 'gp' };
 const XCAST_BIG = { statue: 1, clock: 1, sleigh: 1, truck: 1, tree: 1, presents: 1, fire: 1, couch: 1 };
 function xcastOf() {
@@ -28969,7 +29076,19 @@ function xFace(kind, cx, y, f, st) {
   if (kind === 'xwhumpf') { const X = L.arena && L.arena.xf; if (st === 'friend' && X && !X.gone) whumpfDraw(cx, y, f, X.hat ? 'happy' : X.end < 130 ? 'cold' : 'sorry', !!X.hat); return; }   /* the little one (block "KNOCK, KNOCK") */
   st = st || ''; f = f < 0 ? -1 : 1;
   const R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(cx + (f > 0 ? a : -a - w)), Math.round(y + b), w, h); }, up = st === 'windup', low = st === 'tired' || st === 'dizzy', step = Math.floor(frame / 9) % 2;
-  if (kind === 'xelves') {   /* MR. TALLMAN: definitely one person */
+  if (kind === 'xelves' && xBehind) {   /* from behind: the coat's seam, a lot of tape, and somebody's green tail end sticking out */
+    R('#1b1220', -8, -3 - step, 6, 3 + step); R('#1b1220', 3, -4 + step, 6, 4 - step); R('#2f9a4a', -7, -2 - step, 5, 2); R('#2f9a4a', 4, -3 + step, 5, 2);
+    R('#1b1220', -10, -33, 20, 31); R('#a87a48', -9, -32, 18, 28); R('#8a5f34', -1, -32, 2, 28); R('#c99a62', -9, -32, 18, 3); R('#8a5f34', -9, -19, 18, 2); R('#1b1220', -3, -20, 6, 4); R('#c99a62', -2, -19, 4, 2);
+    R('#2f9a4a', -6, -9, 5, 4); R('#f6c445', -5, -8, 1, 1); R('#1b1220', -13, -28, 5, 14); R('#a87a48', -12, -27, 3, 12);
+    R('#1b1220', -6, -43, 12, 12); R('#7a4a24', -5, -42, 10, 9); R('#5a3418', -3, -40, 1, 6); R('#5a3418', 1, -41, 1, 7); R('#f0c090', -4, -34, 8, 2);
+    R('#1b1220', -8, -46, 16, 4); R('#4a4a5a', -7, -45, 14, 2); R('#1b1220', -5, -52, 10, 7); R('#4a4a5a', -4, -51, 8, 6); R('#2f9a4a', -4, -47, 8, 2);
+  } else if (kind === 'xwizard' && xBehind) {   /* the Blizzard Wizard from behind: his cloak, his long white hair, his hat */
+    R('#1b1220', -10, -28, 20, 28); R('#2f62c8', -9, -27, 18, 26); R('#24509f', -9, -27, 3, 22); R('#24509f', 6, -27, 3, 22); R('#24509f', -1, -20, 2, 16); R('#24509f', -9, -5, 18, 4); R('#e8f4ff', -9, -2, 18, 2);
+    for (const [a, b] of [[-6, -9], [4, -13], [-5, -15], [4, -7]]) R('#bfe4ff', a, b, 2, 2); R('#bfe4ff', -1, -12, 3, 1); R('#bfe4ff', 0, -13, 1, 3);
+    R('#1b1220', -7, -38, 14, 16); R('#ffffff', -6, -37, 12, 14); R('#dce8f4', -4, -36, 1, 12); R('#dce8f4', 0, -35, 1, 13); R('#dce8f4', 3, -36, 1, 11); R('#ffffff', -4, -23, 8, 3); R('#dce8f4', -1, -21, 3, 3);
+    R('#1b1220', -11, -41, 23, 4); R('#2f62c8', -10, -40, 21, 2); R('#e8f4ff', -10, -39, 21, 1); R('#2f62c8', -7, -45, 14, 5); R('#2f62c8', -5, -50, 10, 5); R('#2f62c8', -5, -55, 6, 5); R('#2f62c8', -8, -58, 6, 4); R('#f6c445', -10, -60, 4, 4); R('#f6c445', -7, -43, 14, 2);
+    R('#7a4a2a', 12, -36, 3, 36); R('#bfe9ff', 12, -46, 3, 11); R('#bfe9ff', 8, -42, 11, 3); R('#ffffff', 9, -45, 2, 2); R('#ffffff', 16, -45, 2, 2); R('#ffffff', 9, -38, 2, 2); R('#ffffff', 16, -38, 2, 2);
+  } else if (kind === 'xelves') {   /* MR. TALLMAN: definitely one person */
     const w = low ? Math.round(Math.sin(frame / 5) * 4) : up ? Math.round(Math.sin(frame / 2)) : 0;
     R('#1b1220', -8, -3 - step, 6, 3 + step); R('#1b1220', 3, -4 + step, 6, 4 - step); R('#2f9a4a', -7, -2 - step, 5, 2); R('#2f9a4a', 4, -3 + step, 5, 2);
     R('#1b1220', -10 + Math.round(w / 2), -33, 20, 31); R('#a87a48', -9 + Math.round(w / 2), -32, 18, 28); R('#8a5f34', -1 + Math.round(w / 2), -32, 2, 28); R('#c99a62', -9 + Math.round(w / 2), -32, 18, 3); for (const b of [-26, -12]) R('#1b1220', 3 + Math.round(w / 2), b, 2, 2);
@@ -29230,8 +29349,9 @@ function xcastDraw(c, x, y) {
     ctx.save(); ctx.translate(x + 2, y - 15 + Math.sin(frame / 30)); ctx.rotate(-1.5708); ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore();
     R('#a8323e', -8, -19 + Math.sin(frame / 30), 18, 8); R('#ffffff', -8, -16 + Math.sin(frame / 30), 18, 1); return;
   }
-  drawSprite(img, x - img.width / 2, yy - img.height + (Math.floor((frame + c.seed * 7) / 26) % 2), c.face);
-  if (c.o.hat !== false) xToque(x - c.face, yy - img.height + 1 + (Math.floor((frame + c.seed * 7) / 26) % 2), 0.85, c.face);
+  const tn = c.t != null ? xTurn(c, x + camX, c.face) : { back: !!c.back, face: c.face, k: 1 }, bob = Math.floor((frame + c.seed * 7) / 26) % 2;   /* (a guest in a closing scene has no clock: he shows his face, or his back when the scene says so) */
+  xTurnSprite(tn, c.run && Math.floor(frame / 5) % 2 && SP[k + 'Walk'] || img, x - img.width / 2, yy - img.height + bob);
+  if (c.o.hat !== false) xToque(x - tn.face, yy - img.height + 1 + bob, 0.85, tn.face, tn.k);
   if (c.who === 'dad') xjDraw(c, x, yy - img.height - 11);
 }
 /* a red Christmas toque: white brim, white bobble. (x, y): the middle of the brow */
@@ -29239,8 +29359,8 @@ function xGoldCane(x, y, s) {   /* the golden candy cane, the rare one hidden in
   const im = picKeep('goldcane', 8, 12, () => { ['  00000 ', ' 0ababa0', '0ab000b0', '0b0  0a0', ' 0   0b0', '     0a0', '     0b0', '     0a0', '     0b0', '     0a0', '     0b0', '      0 '].forEach((r, j) => [...r].forEach((q, i) => { if (q !== ' ') { ctx.fillStyle = q === '0' ? '#1b1220' : q === 'a' ? '#f6c445' : '#fff3b0'; ctx.fillRect(i, j, 1, 1); } })); });
   ctx.drawImage(im, Math.round(x), Math.round(y), Math.round(8 * s), Math.round(12 * s));
 }
-function xToque(x, y, s, face) {
-  ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale((face || 1) * s, s);
+function xToque(x, y, s, face, k) {   /* k: how wide right now, while he turns around */
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale((face || 1) * s * (k || 1), s);
   ctx.fillStyle = '#1b1220'; ctx.fillRect(-9, -2, 18, 6); ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-1, -12); ctx.lineTo(8, 0); ctx.fill();
   ctx.fillStyle = '#d8342c'; ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(-1, -10); ctx.lineTo(7, 0); ctx.fill();
   ctx.fillStyle = '#ffffff'; ctx.fillRect(-8, -1, 16, 4); ctx.fillRect(-5, -13, 6, 5); ctx.fillStyle = '#c9d8ea'; ctx.fillRect(-8, 2, 16, 1);
@@ -32490,7 +32610,7 @@ XF.bread = {
   mom(A, X, x, y) {
     const M = X.mom, face = M.st === 'home' ? 1 : -1, im = (M.st === 'in' || M.st === 'home') && Math.floor(frame / 8) % 2 ? SP.mWalk : SP.mStand, wind = M.st === 'wind', hop = (M.st === 'cheer' || M.st === 'call') ? Math.round(Math.abs(Math.sin(frame / 7)) * 4) : M.hop ? 7 : wind ? -1 : M.st === 'throw' && M.t < 10 ? 2 : Math.floor(frame / 26) % 2 ? 0 : 0, top = y - im.height - hop;
     ctx.fillStyle = 'rgba(20,16,40,.3)'; ctx.beginPath(); ctx.ellipse(x, y, 8, 2, 0, 0, 6.284); ctx.fill();
-    drawSprite(im, x - im.width / 2, top, face); xToque(x - face, top + 1, 0.85, face);
+    const tn = xTurn(M, x + camX, face, M.st === 'home'); xTurnSprite(tn, im, x - im.width / 2, top); xToque(x - tn.face, top + 1, 0.85, tn.face, tn.k);
     if (wind || (M.st === 'idle' && X.phase < 3 && X.toss < 30 && A.state === 'fight')) { const ly = wind ? top - 12 : top + 14, lx = wind ? x + 2 : x - 11; if (wind) glowDisc(lx, ly, 15, 'rgba(255,214,130,.9)', 0.8); whLoaf(lx, ly, 7, wind ? Math.sin(M.t / 3) * 0.2 : 0, false); }
     if (M.st === 'pan' || M.st === 'clang' || (X.phase === 3 && A.state === 'fight')) {   /* the frying pan */
       const sw = M.st === 'clang' ? clamp(M.t / 7, 0, 1) : 0, a = M.st === 'pan' ? -2.1 + Math.sin(M.t / 6) * 0.1 : M.st === 'clang' ? lerp(-2.1, -3.7, sw) : -2.6, hx = x - 7, hy = top + 15, X1 = (r) => hx + Math.cos(a) * r, Y1 = (r) => hy + Math.sin(a) * r;
@@ -40757,6 +40877,12 @@ window.__k11 = window.__k11DevOnly() ? {
   world10Info: () => ({ stage: L && L.i, world: L ? worldOf(L.i) : null, place: L ? LV[L.i].place : null,
     grandmas: L && LV[L.i].boss ? !!LV[L.i].boss.grandmas : false, momBoss: L && LV[L.i].boss ? LV[L.i].boss.kind === 'mom' : false,
     finalWorld: L ? (LV[L.i].finalWorld || 0) : 0, pending: progress.pendingCutscene || null }),
+  /* everybody's front and back, big, side by side (pictures and tests); and how somebody is drawn right now */
+  backs: (cv2, z) => { xBackOf(SP.mStand); if (!SP.gpStand) SP.gpStand = bake(legs(GRANDPA, LEGS.stand, 'q')); const g = cv2.getContext('2d'); g.imageSmoothingEnabled = false; let x = 6; const put = (im, y) => g.drawImage(im, x, y, im.width * z, im.height * z), out = [];
+    for (const [n, im] of [['mom', SP.mStand], ['dad', SP.dStand], ['shad', SP.sStand], ['annie', SP.annieStand], ['grandma', SP.ghStand], ['nana', SP.goStand], ['grandpa', SP.gpStand], ['foreman', SP.fStand], ['chenoa', SP.cStand]]) { const bk = xBackOf(im); out.push([n, bk !== im, bk.width === im.width && bk.height === im.height]); put(im, 6); put(bk, 6 + 32 * z); x += 17 * z; }
+    for (const n of Object.keys(X_FOE_BACK)) { const im = s2FoeImg(n), bk = xFoeBack(n); out.push([n, !!bk, bk.width === im.width && bk.height === im.height]); put(im, 6); put(bk, 6 + 32 * z); x += 17 * z; } return out; },
+  turnOf: (o, x, face, show) => xTurn(o, x, face, show),
+  foeRefs: () => foes,
   audioInfo: () => ({ on: AudioSys.on, band: AudioSys.music ? AudioSys.music.gain.value : null, vol: { music: progress.vol.music, sfx: progress.vol.sfx, vo: progress.vol.vo },
     narration: progress.deviceVoice === true, deviceVoice: progress.deviceVoice === true, captions: progress.captions !== false,
     clips: VO.clips ? Object.keys(VO.clips).length : 0, tts: !!window.speechSynthesis }),

@@ -3,6 +3,7 @@ import { expect, test, type CDPSession, type Page } from '@playwright/test';
 /* The toys of Christmas World 1 (index.html "TOYS OF CHRISTMAS WORLD 1"), played with real keys (laptop) and real touches (tablet,
    phone): the snowball, the shiny and the magpies, the chimneys, the wrapping machine, the lanterns, the sleeper in the armchair. */
 const URL = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1&xmas=1`;
+/* (the garlands of bells hang in the same list since 2026-12-23: they are left out of the counting) */
 type Toy = { k: string; c: number; r: number; x: number; y: number; o: Record<string, unknown>; s: string; done?: boolean; left?: number; press: number; stuck: number; lit: number; calm?: number; n: number; f: number; free?: number; has?: boolean };
 type Dev = { teleport: (x: number) => void; playLevel: (id: string) => void; tough: (k: string) => unknown; storyStop: () => void; s2audit: () => { unreach: unknown[]; issues: unknown[] }; foes: () => { alive: boolean }[];
   petWorld: () => { P: { x: number; y: number; w: number; h: number; vx: number; hp: number; onGround: boolean }; L: { t1?: { box: unknown }; s2: { toy1: Toy[] } } } };
@@ -34,10 +35,10 @@ class Hands {   /* Kinan's hands: the keyboard, or fingers on the game's own cro
     const a = await this.page.evaluate(() => { const r = (window as unknown as Win).__k11.s2audit(); return r.unreach.length + r.issues.length; }); expect(a, 'reach check').toBe(0);
     await this.go(toy, from);
   }
-  async go(toy: number, from: number) { await this.page.evaluate(([i, d]) => { const k = (window as unknown as Win).__k11; k.teleport((k.petWorld().L.s2.toy1[i].c + d) * 16); k.storyStop(); }, [toy, from]); await this.page.waitForFunction(() => { const w = (window as unknown as Win).__k11; w.storyStop(); return w.petWorld().P.onGround && !!w.petWorld().L.t1; }, null, { polling: 'raf' }); }
+  async go(toy: number, from: number) { await this.page.evaluate(([i, d]) => { const k = (window as unknown as Win).__k11; k.teleport((k.petWorld().L.s2.toy1.filter((q) => q.k !== 'tune')[i].c + d) * 16); k.storyStop(); }, [toy, from]); await this.page.waitForFunction(() => { const w = (window as unknown as Win).__k11; w.storyStop(); return w.petWorld().P.onGround && !!w.petWorld().L.t1; }, null, { polling: 'raf' }); }
   /* until something is true of the toy (t), all toys (a), Kinan (p: col, row of his feet, hp) or the box he is in (b) */
   until(toy: number, what: string, timeout = 15_000) {
-    return this.page.waitForFunction(([i, src]) => { const k = (window as unknown as Win).__k11, w = k.petWorld(), P = w.P; k.storyStop(); return !!new Function('t', 'a', 'p', 'b', `return ${src}`)(w.L.s2.toy1[i as number], w.L.s2.toy1, { c: (P.x + P.w / 2) / 16 - w.L.s2.toy1[i as number].c, r: (P.y + P.h) / 16 - 1 - w.L.s2.toy1[i as number].r, hp: P.hp, g: P.onGround, vx: P.vx }, w.L.t1?.box); }, [toy, what] as const, { polling: 'raf', timeout });
+    return this.page.waitForFunction(([i, src]) => { const k = (window as unknown as Win).__k11, w = k.petWorld(), P = w.P; k.storyStop(); return !!new Function('t', 'a', 'p', 'b', `return ${src}`)(w.L.s2.toy1.filter((q) => q.k !== 'tune')[i as number], w.L.s2.toy1.filter((q) => q.k !== 'tune'), { c: (P.x + P.w / 2) / 16 - w.L.s2.toy1.filter((q) => q.k !== 'tune')[i as number].c, r: (P.y + P.h) / 16 - 1 - w.L.s2.toy1.filter((q) => q.k !== 'tune')[i as number].r, hp: P.hp, g: P.onGround, vx: P.vx }, w.L.t1?.box); }, [toy, what] as const, { polling: 'raf', timeout });
   }
   /* nobody else about: the monsters walk where they like, and these two tests are about the toy alone */
   alone() { return this.page.evaluate(() => { for (const m of (window as unknown as Win).__k11.foes()) m.alive = false; }); }
