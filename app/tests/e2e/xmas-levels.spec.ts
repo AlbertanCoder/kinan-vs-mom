@@ -425,3 +425,60 @@ test('THE BLIZZARD WIZARD: a KICK carves his ice block, three statues, and the s
   expect((await fightNow(page)).xf.done).toEqual(['snowman', 'moose', 'swan']);
   expect(errors).toEqual([]);
 });
+/* 2026-12-23: the big finish of MIDNIGHT (index.html "KNOCK, KNOCK"): the avalanche has a face, Mom throws her old sourdough
+   and Kinan kicks it in. Real keys on the laptop, real taps on the tablet. */
+type Bread = { hits: number; need: number; mouth: number; kicks: number; bonks: number; clonks: number; hat: number; mom: string; front: number; loaves: { x: number; y: number; st: string; big: boolean }[] };
+const bread = async (page: Page) => (await fightNow(page)).xf as unknown as Bread;
+const resting = (page: Page, big = false) => expect.poll(async () => (await bread(page)).loaves.some((l) => l.st === 'rest' && l.big === big), { timeout: 12_000 }).toBe(true);
+test("MOM'S SOURDOUGH: a KICK or a landing sends a loaf into the snow, a shut mouth gives it back, and the little one is invited in", async ({ page }, info) => {
+  test.setTimeout(170_000);
+  const errors = watch(page), touch = /touch|phone|mobile|tablet/.test(info.project.name);
+  const kick = async () => { await page.evaluate(() => { const { P, L } = (window as unknown as FW).__k11.petWorld(), l = (L.arena.xf.loaves as { x: number; st: string; r: number }[]).find((q) => q.st === 'rest')!; P.inv = 200; P.face = -1; P.x = l.x + l.r + 3; P.y = (window as unknown as FW).__k11.arenaInfo().floorY - P.h; P.vx = 0; P.vy = 0; }); if (touch) await page.locator('#powBtn').tap(); else await page.keyboard.press('x', { delay: 60 }); };
+  const calm = (phase: number) => page.evaluate((n) => { const { P, L } = (window as unknown as FW).__k11.petWorld(), b = L.arena.boss; P.inv = 900; b.phase = n; b.state = 'pace'; b.t = 900; }, phase);   /* it waits: the test has the time it needs */
+  await startFinale(page, 'xmas-24');
+  await calm(1);
+  await resting(page); await kick();
+  await expect.poll(async () => (await bread(page)).hits).toBe(1);
+  expect((await bread(page)).kicks).toBe(1);
+  /* no kick needed: a landing on a loaf does it too */
+  await resting(page);
+  await put(page, (await bread(page)).loaves.find((l) => l.st === 'rest')!.x, 40);
+  await expect.poll(async () => (await bread(page)).hits).toBe(2);
+  expect((await bread(page)).bonks).toBe(1);
+  /* the second round: the mouth is shut, the loaf comes back and lies there again */
+  await calm(2);
+  await expect.poll(async () => (await bread(page)).hits).toBe(0);
+  await resting(page); await kick();
+  await expect.poll(async () => (await bread(page)).clonks).toBe(1);
+  expect((await bread(page)).hits).toBe(0);
+  await resting(page);
+  /* back to the start: the robot plays it out, three rounds, and nobody was bad */
+  await calm(1);
+  await finish(page, 'bread');
+  const line = page.locator('#bossLine');
+  await expect(line).toBeVisible();
+  const first = await line.textContent();
+  if (touch) await line.tap(); else await page.keyboard.press('Enter');   /* a finished reader goes on */
+  await expect.poll(async () => (await line.isVisible()) ? await line.textContent() : first, { timeout: 8000 }).not.toBe(first);
+  await expect.poll(async () => (await bread(page)).hat, { timeout: 40_000 }).toBe(1);
+  await expect.poll(async () => (await fightNow(page)).state, { timeout: 40_000 }).toBe('open');
+  /* in through the front door */
+  await page.evaluate(() => { const { P, L } = (window as unknown as FW).__k11.petWorld(); P.inv = 0; P.x = ((L.arena as unknown as { gateR: number }).gateR - 3) * 16; });
+  await page.keyboard.down('ArrowRight');
+  await expect.poll(async () => page.evaluate(() => { const { P, L } = (window as unknown as FW).__k11.petWorld(); return P.x > ((L.arena as unknown as { gateR: number }).gateR + 5) * 16; }), { timeout: 8000 }).toBe(true);
+  await page.keyboard.up('ArrowRight');
+  expect(errors).toEqual([]);
+});
+for (const mode of ['easy', 'medium', 'hard']) test(`MOM'S SOURDOUGH on ${mode}: every attack can be dodged, and it is won in well under a minute and a half`, async ({ page }) => {
+  const errors = watch(page);
+  await open(page);
+  const r = await page.evaluate(async (m) => {
+    type K = { tough: (t: string) => void; playLevel: (id: string) => void; storyStop: () => void; teleport: (x: number) => void; arenaBot: (n: number) => void; arenaInfo: () => { gateL: number; state: string; tries: number }; petWorld: () => { P: { hp: number } } };
+    const k = (window as unknown as { __k11: K }).__k11; k.tough(m); k.playLevel('xmas-24'); await new Promise((s) => setTimeout(s, 300)); k.storyStop(); k.teleport((k.arenaInfo().gateL - 2) * 16);
+    const hp = k.petWorld().P.hp; let f = 0; for (; f < 5400 && k.arenaInfo().state !== 'friend'; f += 2) k.arenaBot(2);
+    const a = k.arenaInfo(), out = { state: a.state, tries: a.tries, lost: hp - k.petWorld().P.hp, seconds: f / 60 }; k.tough('medium'); return out;
+  }, mode);
+  expect(r).toMatchObject({ state: 'friend', tries: 1, lost: 0 });
+  expect(r.seconds).toBeLessThan(90);
+  expect(errors).toEqual([]);
+});
