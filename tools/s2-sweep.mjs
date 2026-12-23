@@ -245,6 +245,20 @@ function pageInstall() {
       const p = s.p.map((q) => q.slice()), q = p[i]; if (!s.up) { if (!q.length) return null; const up = q.pop(); return { p, up }; }
       if (q.length && q[q.length - 1] < s.up) return null; q.push(s.up); return { p, up: 0 };
     }, (s) => s.p[2].length === 3),
+    jugs: (v) => pzWay({ a: v.a, b: v.b }, (s) => s.a + ',' + s.b, ['fa', 'fb', 'da', 'db', 'ab', 'ba'], (s, k) => {
+      const [A, B] = v.row, t = k === 'ab' ? Math.min(s.a, B - s.b) : k === 'ba' ? -Math.min(s.b, A - s.a) : 0;
+      const n = k === 'fa' ? { a: A, b: s.b } : k === 'fb' ? { a: s.a, b: B } : k === 'da' ? { a: 0, b: s.b } : k === 'db' ? { a: s.a, b: 0 } : { a: s.a - t, b: s.b + t }; return n.a === s.a && n.b === s.b ? null : n;
+    }, (s) => s.a === v.row[2] || s.b === v.row[2]),
+    ferry: (v) => pzWay({ at: v.at, side: v.side }, (s) => JSON.stringify(s), [...Array(v.n).keys(), 'alone'], (s, k) => {
+      if (k !== 'alone' && s.side[k] !== s.at) return null; const side = s.side.slice(); if (k !== 'alone') side[k] = 1 - s.at;
+      return v.bad.some(([a, b]) => side[a] === s.at && side[b] === s.at) ? null : { at: 1 - s.at, side };
+    }, (s) => s.side.every(Boolean)),
+    case(v) {
+      if (v.round === 0) return v.row.indexOf(v.clue);   /* (he knows his own family) */
+      if (v.round === 2) { const k = v.mark.indexOf(false); return k < 0 ? 'try' : k; }   /* six owners: everybody */
+      const ok = (c, p) => { const q = v.row.indexOf(c.x); return { near: Math.abs(p - q) === 1, apart: Math.abs(p - q) > 1, left: p < q, right: p > q, end: p === 0 || p === 5, mid: p > 0 && p < 5 }[c.t]; };
+      return [0, 1, 2, 3, 4, 5].find((p) => v.cards.every((c) => ok(c, p)));
+    },
     art: (v) => pzWay(v.t, String, ['left', 'right', 'up', 'down'], (t2, d) => { const h = t2.indexOf(5), x = h % 3, y = Math.floor(h / 3), [a, b] = { left: [x + 1, y], right: [x - 1, y], up: [x, y + 1], down: [x, y - 1] }[d]; if (a < 0 || a > 2 || b < 0 || b > 1) return null; const n = t2.slice(); n[h] = n[b * 3 + a]; n[b * 3 + a] = 5; return n; }, (t2) => String(t2) === '0,1,2,3,4,5')
   };
   /* one frame's keys */

@@ -81,6 +81,8 @@ Act.gap = gap
 def zone(a, key):          # the whole act: 'ice' underfoot, 'wind' gusts, 'lowGrav' up in the clouds (never in a boss room)
     end = a.extra['arena']['col'] - 3 if a.extra.get('arena') else a.c - 1
     a.extra[key] = [[0, end]]
+    if key == 'wind':      # no gust pushes him about while he thinks
+        for p in a.extra.get('puzzles', []): a.extra[key][-1:] = [[a.extra[key][-1][0], p['col'] - 1], [p['col'] + 28, end]]
 def belt(a, n, spd, foes=1):   # a run on the workshop's conveyor belt
     x = a.c; a.run(n, foes=foes); a.extra.setdefault('belts', []).append([x + 2, x + n - 3, 12, spd])
 # the present-box puzzles: bonk a light switch and every red box and blue box in the level trades places. Each lock has its own
@@ -139,6 +141,16 @@ PZ_SAY = {
     'art': ('mom', ['MOM', "Somebody mixed up the painting! Slide the pieces back, sweetie. And do NOT touch the real dinosaurs."],
             ['MOM', "Do the top row first, sweetie. Then go round and round with the rest."],
             ['DAD', "What do you call a dinosaur with a toque over his ears, bud? Anything you like. He can't HEAR you!"]),
+    'jugs': ('chenoa', ['CHENOA', "The lock is thirsty, little bro! It wants an EXACT number of cups. Fill, pour, and DRINK what is too much."],
+             ['CHENOA', "Pour one jug into the other, little bro. What does not fit stays behind. THAT is the clever part."],
+             ['DAD', "The police took a picture of my cocoa, bud. It was a MUG shot."]),
+    'ferry': ('dad', ['DAD', "There is ONE seat beside you, bud. Take everybody across, and watch who you leave ALONE together!"],
+              ['DAD', "Taking somebody BACK is no shame, bud. Your mother does it to me at every store."],
+              ['DAD', "I used to be scared of cable cars, bud. But now I am OVER it."]),
+    # the last level's own case. The rest of its lines are in index.html (CASE_SAY)
+    'case': (None, ['KINAN', "Six clues in bags. Six suspects in a row. Whose is whose? Bonk the block under the right one!"],
+             ['GRANDPA', "(on the phone) Read EVERY word on that board, kiddo. And when you think you have the thief... count the clues again."],
+             ['KINAN', "I have solved it. Who stole midnight? You. And you. And you. It was EVERYBODY!"]),
 }
 def room(a, kind, before=2, after=8, light=0):   # light: one step easier (a level right after a big boss is a breather)
     who, say_in, hint, done = PZ_SAY[kind]
@@ -616,7 +628,7 @@ a = L.act('THE LONG BURROW')
 a.say(2, 'KINAN', "A door in the ground. It says: GO AWAY. And under that: NO JINGLING.")
 a.run(16); a.gap(3); a.run(12, foes=2); a.tunnel(8); a.run(12, fly=True); a.highblock(); icewall(a); a.gap(3); a.run(10)
 a.say(a.c, 'CHENOA', "Somebody lives down here. Look, tiny slippers! SIX of them!")
-a.run(14, hidden=True); cast(a, a.c - 6, 'chenoa', bark='SIX SLIPPERS!'); a.stairs(); a.run(10)
+a.run(14, hidden=True); cast(a, a.c - 6, 'chenoa', bark='SIX SLIPPERS!'); a.stairs(); a.run(10); room(a, 'jugs')
 a = L.act('THE PANTRY')
 a.say(3, 'DAD', "Careful of the bug, bud. I hear he's a real pest. HUMBUG? I'd say he's more of a... GRUMP-bug.")
 a.run(16, foes=2); cast(a, 11, 'dad', bark='GRUMP-BUG!'); a.shelves(visible='heart'); a.gap(3); a.run(10); a.boards(); a.run(10, foes=2); a.gap(3); a.run(10); a.tower('ladder'); a.run(12); a.tunnel(9, golden=True); a.run(12); cast(a, a.c - 5, 'dog1', bark='WOOF!', gift='heart')
@@ -637,7 +649,7 @@ a.say(2, 'SHAD', '(on the phone) Dress warm, bud! And if the snow starts to GLOW
 a.run(16); a.gap(3); a.run(12, fly=True); a.highblock(); icewall(a); a.gap(3); a.run(10, foes=2); a.stairs(); a.run(6, foes=0); shapes.zipline(a); a.gap(3); a.run(12)
 a.say(a.c, 'DAD', 'What do you call a wizard in a snowstorm? LOST, bud. He is just... he is lost. So am I.')
 a.say(28, 'KINAN', 'That wind is trying to push me OFF this mountain!')
-a.run(14, hidden=True); cast(a, a.c - 6, 'dad', bark='IS THIS THE PARKADE?'); a.shelves(visible='heart'); a.gap(3); a.run(12); cast(a, a.c - 5, 'elf', bark='GO GET HIM!', gift=5); a.tunnel(8, golden=True); a.run(10)
+a.run(14, hidden=True); cast(a, a.c - 6, 'dad', bark='IS THIS THE PARKADE?'); a.shelves(visible='heart'); a.gap(3); a.run(12); cast(a, a.c - 5, 'elf', bark='GO GET HIM!', gift=5); a.tunnel(8, golden=True); a.run(8); room(a, 'ferry')
 a.say(a.c, "THE GRUMPY SNOWMAN", 'More cousins live up here, kid. I told them about you. They only throw snow because they are SHY.')
 a.run(14, foes=2); cast(a, a.c - 10, 'snowman', bark='SAY HELLO, FRANK!')
 zone(a, 'wind'); a = L.act('THE WIZARD\'S STAIRS')
@@ -764,7 +776,7 @@ a.tunnel(9, golden=True); a.run(12); cast(a, a.c - 5, 'cat4', bark='MEOW!', gift
 a = L.act('WAY PAST BEDTIME')
 a.run(14); a.gap(3); a.run(12); boss_room(a, 'xmas-rex')
 x = a.c; a.run(30, foes=0); clue(a, x + 11, "A hose clamp. The kind that goes on a HYDRO VAC."); cast(a, x + 17, 'dad', bark='NEVER SEEN IT.'); cast(a, x + 21, 'mom', bark='HONEY...')
-a.say(x + 12, 'KINAN', "Dad?! No. It can't be. Unless... unless it was ALL of them.")
+a.say(x + 12, 'KINAN', "Dad?! No. It can't be. Four clues, and every one of them points at somebody ELSE!")
 L.write(OUT + 'l22.js', HD)
 
 # ---- 23 THE BIG CLOCK TOWER ----
@@ -785,13 +797,13 @@ a = L.act('UP THE TOWER')
 a.say(3, 'DAD', "Bud, before you go up... the confetti machine is up there. And I may have leaned on it.")
 a.run(16, foes=0); cast(a, 11, 'dad', bark='OOPS. AGAIN.'); power(a)
 shaft(a, 'confetti', None, floors=4, say=['DAD', 'It is ALL coming out, bud! CLIMB!'],
-      done=['KINAN', "The gears are JAMMED! A mitten, a cookie, a pencil, a clamp, a battery... and MOM'S SOCK?! They ALL did it!"], spd=CLIMB[L.xn])
+      done=['KINAN', "The gears are JAMMED! A mitten, a cookie, a pencil, a clamp, a battery... and a SOCK?! So whose is WHOSE?"], spd=CLIMB[L.xn])
 L.write(OUT + 'l23.js', HD)
 
 # ---- 24 MIDNIGHT: everybody did it ----
 L = lv(CITY, 24, 'MIDNIGHT', 416, 'jingle', 0.42, 'snow')
 a = L.act('ONE MINUTE LEFT')
-a.say(2, 'KINAN', 'The clock is ticking again! ONE minute! I have to get home and hear the whole confession!')
+a.say(2, 'KINAN', 'The clock is ticking again! ONE minute! I have to get home and solve this case. ALL the suspects are there!')
 a.run(16); a.run(6, foes=0); shapes.zipline(a); a.run(12, hidden=True); a.shelves(visible='heart'); a.gap(3); a.run(12)
 a.say(a.c - 3, 'SHAD', '(on the phone) Take the toboggan, bud! Down the river valley! JUMP the cracks!', hold=True)
 a.skatest(46, gaps=2); a.run(12); cast(a, a.c - 5, 'moose', bark='I AM STILL A REINDEER.', gift='heart')
@@ -806,17 +818,20 @@ a.boss = {'kind': 'chase', 'look': 'snow', 'startCol': 8, 'col1': a.c - 12, 'spd
 # Mom at last (the owner: "Maybe she could come in at the end"): the avalanche piles up into a face in the front yard. index.html "KNOCK, KNOCK"
 a = L.act('KNOCK, KNOCK')
 a.run(10, foes=0); boss_room(a, 'xmas-whumpf')
-a = L.act('THE CONFESSION')
+# the front hall: he solves it himself (index.html PZV.case: the six suspects stand there in person, then run ahead to the party)
+a = L.act('THE CASE')
 a.lay = [[0, 0]]   # one flat floor: this is indoors (index.html whRoom draws the party room over these columns)
+a.say(0, 'KINAN', 'And here they are. ALL the suspects. In ONE room.')
+room(a, 'case', before=0, after=0)
+a = L.act('THE CONFESSION')
+a.lay = [[0, 0]]
 x = 0; a.run(112, foes=0)
-a.say(3, 'KINAN', 'And here they are. ALL the suspects. In ONE room.')
 cast(a, 9, 'clock', runs=True); cast(a, 21, 'grandma', bark='THE MITTEN WAS MINE.'); cast(a, 24, 'chenoa', bark='THE CRUMBS TOO.'); cast(a, 17, 'annie', bark='MY BATTERY!'); cast(a, 24, 'dad', bark='MY CLAMP.'); cast(a, 27, 'mom', bark='MY SOCK.'); cast(a, 31, 'shad', bark='MY PENCIL.')
-a.say(12, 'KINAN', "I have solved it. Who stole midnight? You. And you. And you. It was EVERYBODY!")
-a.say(13, 'MOM', "...All right. It's true. We each stopped a clock. Just a LITTLE bit.")
-a.say(14, 'KINAN', 'But WHY?!', hold=True)
-a.say(30, 'SHAD', "Because when the holidays end, you go home, bud. And nobody wanted that part.")
+a.say(3, 'MOM', "...All right. It's true. We each stopped a clock. Just a LITTLE bit.")
+a.say(4, 'KINAN', 'But WHY?!')
+a.say(30, 'SHAD', "Because when the holidays end, you go home, bud. And nobody wanted that part.", hold=True)
 a.say(31, 'KINAN', '...You guys. You know I can just come BACK, right?')
-a.say(32, 'DAD', "Huh. We did not think of that. ...Well, that's a load off my MINUTE.", hold=True)
+a.say(32, 'DAD', "Huh. We did not think of that. ...Well, that's a load off my MINUTE.")
 for k, (who, bark) in enumerate([('grandpa', 'ELEVEN OUT OF TEN.'), ('magpie', 'KAK!'), ('king', 'BOTTLE CAPS FOR EVERYBODY!'), ('snowman', 'I GOT INVITED!'), ('moose', 'REINDEER.'), ('elf', 'TEE HEE HEE!'), ('humbug', 'BAH. FINE. ONE PARTY.'), ('wizard', 'HAPPY NEW ICE!'), ('whumpf', 'I AM ONLY MELTING A LITTLE!')]): cast(a, 38 + k * 4 - (1 if k > 7 else 0), who, bark=bark)
 cast(a, 73, 'cat1', bark='MEOW!'); cast(a, 75, 'dog1', bark='WOOF!'); cast(a, 77, 'cat3', bark='PURRRR.'); cast(a, 79, 'dog2', bark='WOOF!'); cast(a, 84, 'fire'); cast(a, 91, 'tree'); cast(a, 97, 'clock', runs=True)
 a.say(80, 'KINAN', 'FIVE! FOUR! THREE! TWO! ONE!')

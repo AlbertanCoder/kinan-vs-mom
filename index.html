@@ -3966,7 +3966,7 @@ const XMAS_LEVELS = [
   ['xmas-20', '🕰️', 'THE CLOCK SHOP', 'A hundred clocks, all stuck. Suspect: Chenoa', 'Clue: cookie crumbs in the cuckoo'],
   ['xmas-21', '🏗️', 'THE NIGHT SHIFT', 'Suspect: somebody with tools', 'Clue: a chewed carpenter pencil'],
   ['xmas-22', '🦖', 'THE MUSEUM AT NIGHT', 'Suspect: somebody with very tiny arms', 'Clue: a clamp from a hydro vac'],
-  ['xmas-23', '🔔', 'THE BIG CLOCK TOWER', 'Something is jamming the gears up there', 'Solved! It was... EVERYBODY?!'],
+  ['xmas-23', '🔔', 'THE BIG CLOCK TOWER', 'Something is jamming the gears up there', 'SIX different things in the gears. SIX?!'],
   ['xmas-24', '🎆', 'MIDNIGHT', 'Run home. There is one minute left', 'Case closed. Happy New Year!'],
   ['xmas-25', '🌟', 'THE TALLEST TREE', 'BONUS: you have the star. Somebody has to put it up there!', 'The tree is lit! And a squirrel family is coming for dinner'],
   ['xmas-26', '😴', 'THE SNORING HILL', 'BONUS: that hill is wearing a hat. And it is SNORING', 'The giant is awake, and the rooster points NORTH'],
@@ -9097,7 +9097,7 @@ function loadProgress() {
   /* pass A: golden candles per authored level id, and levels a secret exit unlocked (1-7 -> '1-secret') */
   const levelIdOk = (k) => typeof k === 'string' && /^\d{1,2}-(\d{1,2}|fort|secret|castle)$/.test(k);
   out.xmas = {};
-  if (p.xmas && typeof p.xmas === 'object' && !Array.isArray(p.xmas)) for (const k in p.xmas) if (/^(xmas-([1-9]|1[0-9]|2[0-9])|gift[234]?|pz_(song|scale|socks|puck|train|bake|lights|beam|elves|clocks|crane|art))$/.test(k) && p.xmas[k]) out.xmas[k] = 1;
+  if (p.xmas && typeof p.xmas === 'object' && !Array.isArray(p.xmas)) for (const k in p.xmas) if (/^(xmas-([1-9]|1[0-9]|2[0-9])|gift[234]?|pz_(song|scale|socks|puck|train|bake|lights|beam|elves|clocks|crane|art|jugs|ferry|case))$/.test(k) && p.xmas[k]) out.xmas[k] = 1;
   { const m = p.xmap; out.xmap = m && typeof m === 'object' && m.w >= 1 && m.w <= 4 && m.at >= 0 && m.at < 8 ? { w: Math.floor(m.w), at: Math.floor(m.at) } : null; }   /* where he stands on the Christmas maps (xmapSpot checks it is open) */
   out.jokes = {}; if (p.jokes && typeof p.jokes === 'object' && !Array.isArray(p.jokes)) for (const k in p.jokes) if (/^xj\d\d$/.test(k) && p.jokes[k]) out.jokes[k] = 1;
   out.goldenCandles = {};
@@ -10352,7 +10352,7 @@ $('#jumpBtnP').addEventListener('click', () => { SFX.click(); jumpWorld = 0; men
 let bookTab = 'jokes';
 const bookGold = () => XMAS_LEVELS.map(([id]) => id).filter((id) => goldenHas(id));
 const bookAt = (id) => { const n = Number(id.slice(5)); return n > 24 ? ['Christmas ' + (n - 24), 'climb'] : ['Christmas ' + (((n - 1) / 6 | 0) + 1), 'level ' + ((n - 1) % 6 + 1)]; };
-const BOOK_ROOMS = { song: 3, scale: 4, socks: 6, puck: 8, train: 9, bake: 10, lights: 13, elves: 14, beam: 15, clocks: 20, crane: 21, art: 22 };
+const BOOK_ROOMS = { song: 3, scale: 4, socks: 6, puck: 8, train: 9, bake: 10, lights: 13, elves: 14, beam: 15, jugs: 16, ferry: 17, clocks: 20, crane: 21, art: 22, case: 24 };
 function bookDraw() {
   const J = progress.jokes || {}, G = bookGold(), rooms = Object.keys(BOOK_ROOMS), say = $('#bookSay'), body = $('#bookBody');
   $('#bookTabs').innerHTML = [['jokes', "Dad's jokes", xjN(), xjKeys.length], ['pieces', 'Puzzle pieces', pzPieces(), rooms.length], ['canes', 'Golden canes', G.length, xmasShown().length]].map(([k, n, a, b]) =>
@@ -13493,7 +13493,7 @@ function xPowerBar(sx, sy) {   /* over his head: how long the hot chocolate or t
   if (P.warm > 0) glowDisc(sx + 8, sy + 8, 30, 'rgba(255,170,90,.5)', 0.6);
 }
 /* ============================================================
-   THE PUZZLE ROOMS (2026-12-23, Shad: "he likes puzzles... mostly gravitating towards puzzles"): twelve rooms in the Christmas
+   THE PUZZLE ROOMS (2026-12-23, Shad: "he likes puzzles... mostly gravitating towards puzzles"): fifteen rooms in the Christmas
    levels, one idea each, dealt anew on every play. First the plain rules (PZ: no drawing, no sound; app/tests/unit/
    puzzle-rooms.test.ts takes them out of this file and proves every deal can be solved), then the frame every room shares
    (the hint block, the door, the camera), then what each room looks like (PZV).
@@ -13735,11 +13735,84 @@ const PZ = (() => {
         const h = s.t.indexOf(5), f = h + { left: 1, up: 3, down: -3, right: -1 }[k]; s.t[h] = s.t[f]; s.t[f] = 5; if (s.t.join('') === '012345') { s.done = true; return 'done'; } return 'go';
       },
       back(s) { s.t = s.from.slice(); }
+    },
+    /* 13. TOO MUCH COCOA: a small jug and a big one, no marks on them. The lock wants EXACTLY so many cups. Whatever he pours out, he drinks */
+    jugs: {
+      PAIRS: [[2, 5], [3, 4], [3, 5], [3, 7], [4, 5], [4, 7], [5, 7], [5, 8], [3, 8], [2, 7]],
+      one(r, lo, hi, not) {   /* [small, big, wanted], so that the shortest way has lo to hi bonks */
+        return until(400, () => {
+          const [a, b] = R.jugs.PAIRS[int(r, 0, R.jugs.PAIRS.length - 1)], g = int(r, 1, b - 1); if (g === a || not && not[0] === a && not[1] === b) return null;
+          const n = way('jugs', { rows: [[a, b, g]], round: 0, a: 0, b: 0 }); return n && n.length >= lo && n.length <= hi ? [a, b, g] : null;
+        });
+      },
+      make(r, lv) { const [p, q] = [[[2, 2], [3, 4]], [[2, 4], [5, 6]], [[4, 5], [6, 8]]][lv], one = R.jugs.one(r, p[0], p[1]); return { rows: [one, R.jugs.one(r, q[0], q[1], one)], round: 0, a: 0, b: 0 }; },
+      moves: () => ['fa', 'da', 'ab', 'ba', 'db', 'fb'], key: (s) => s.round + ':' + s.a + ',' + s.b + (s.done ? '!' : ''),
+      pour(s, k) {   /* [small, big] after that bonk */
+        const [A, B] = s.rows[s.round], t = k === 'ab' ? Math.min(s.a, B - s.b) : k === 'ba' ? -Math.min(s.b, A - s.a) : 0;
+        return k === 'fa' ? [A, s.b] : k === 'fb' ? [s.a, B] : k === 'da' ? [0, s.b] : k === 'db' ? [s.a, 0] : [s.a - t, s.b + t];
+      },
+      act(s, k) {
+        const g = s.rows[s.round][2], [a, b] = R.jugs.pour(s, k); if (s.a === a && s.b === b) return 'no'; s.a = a; s.b = b; if (a !== g && b !== g) return 'go';
+        if (s.round + 1 < s.rows.length) { s.round++; s.a = s.b = 0; return 'round'; } s.done = true; return 'done';
+      },
+      back(s) { s.a = s.b = 0; }
+    },
+    /* 14. THE CABLE CAR: one seat beside Kinan, and some passengers must never be left alone together.
+       who: which passenger is on which block (0 1 2 of the set, 3: the rock, who is no trouble at all); bad: pairs of blocks */
+    ferry: {
+      make(r, lv) {
+        const bad = lv ? [[0, 1], [1, 2]] : int(r, 0, 1) ? [[0, 1]] : [[1, 2]], ids = lv > 1 ? [0, 1, 2, 3] : lv ? [0, 1, 2] : [bad[0][0], bad[0][1], 3], who = mix(r, ids);
+        return { set: int(r, 0, 3), who: who, bad: bad.map((p) => p.map((q) => who.indexOf(q))), at: 0, side: who.map(() => 0) };
+      },
+      moves: (s) => seq(s.who.length).concat(['alone']), key: (s) => s.at + ':' + s.side.join(''),
+      act(s, k) {   /* a trip that would leave trouble behind never happens: he sees what goes wrong, and everybody is back where they were */
+        if (k !== 'alone' && s.side[k] !== s.at) return 'no';
+        const side = s.side.slice(); if (k !== 'alone') side[k] = 1 - s.at;
+        const oops = s.bad.findIndex(([a, b]) => side[a] === s.at && side[b] === s.at); if (oops >= 0) { s.oops = oops; return 'wrong'; }
+        s.side = side; s.at = 1 - s.at; if (side.every(Boolean)) { s.done = true; return 'done'; } return 'go';
+      },
+      back(s) { s.at = 0; s.side = s.who.map(() => 0); }
+    },
+    /* 15. WHO DID IT?: six clues, six suspects in a row, and the last question. People and clues have the same numbers:
+       0 Mom (sock) 1 Dad (clamp) 2 Shad (pencil) 3 Annie (battery) 4 Chenoa (crumbs) 5 Grandma (mitten).
+       Round 1: three clues by what is written about them. Round 2: three more by what the magpie saw. Round 3: who stole midnight? */
+    case: {
+      true(row, p, c) { const q = row.indexOf(c.x); return { near: Math.abs(p - q) === 1, apart: p !== q && Math.abs(p - q) > 1, left: p < q, right: p > q, end: p === 0 || p === 5, mid: p > 0 && p < 5 }[c.t]; },
+      fits: (row, cards) => seq(6).filter((p) => cards.every((c) => R.case.true(row, p, c))),
+      cards(r, row, p, n) {   /* n cards that leave only place p, and not one card too many */
+        const kinds = n > 2 ? ['near', 'apart', 'left', 'right', 'mid', 'apart', 'end'] : ['near', 'near', 'left', 'right', 'end'];
+        return until(3000, () => {
+          const c = seq(n).map(() => { const t = kinds[int(r, 0, kinds.length - 1)]; return t === 'end' || t === 'mid' ? { t: t } : { t: t, x: row[int(r, 0, 5)] }; });
+          if (c.some((q) => q.x === row[p] || !R.case.true(row, p, q)) || new Set(c.map((q) => q.x)).size < n || R.case.fits(row, c).length > 1) return null;
+          return c.every((q) => R.case.fits(row, c.filter((z) => z !== q)).length > 1) ? c : null;
+        }) || R.case.cards(r, row, p, 2);
+      },
+      make(r, lv) {
+        const row = mix(r, seq(6)), clues = mix(r, seq(6)), n = [2, 2, 3][lv];
+        return { row: row, clues: clues, cards: clues.slice(3).map((c) => R.case.cards(r, row, row.indexOf(c), n)), easy: !lv, at: 0, round: 0, mark: seq(6).map(() => false) };
+      },
+      act(s, k) {
+        if (s.round < 2) { if (k === 'try') return 'no'; if (s.row[k] !== s.clues[s.at]) return 'wrong'; if (++s.at % 3) return 'go'; s.round++; return 'round'; }
+        if (k !== 'try') { s.mark[k] = !s.mark[k]; return 'go'; }
+        s.miss = s.mark.indexOf(false); if (s.miss >= 0) return 'wrong'; s.done = true; return 'done';   /* everybody. A little bit */
+      },
+      next(s) { if (s.round < 2) return s.row.indexOf(s.clues[s.at]); const k = s.mark.indexOf(false); return k < 0 ? 'try' : k; }, back(s) { s.mark = seq(6).map(() => false); }
     }
   };
-  return { kinds: R, way: way, reach: reach, next: next, copy: copy, all: Object.keys(R) };
+  /* help, in every room (2026-12-23: thinking must never cost the prize). What comes by itself is WORDS, and later the offer of an
+     arrow. The arrow itself, and with it the gold piece, is only ever his own choice: he bonks the "?" for it, after he was told.
+     h: { hint: 0 nothing | 1 the words | 2 he took an arrow in this room, on: the arrow shows, told, offer } */
+  const help = (h, ev, free) => {   /* ev: 'wait' (time, or many tries) | 'ask' (he bonked the "?") | 'round'; free: nothing to lose here */
+    if (ev === 'round') { h.on = h.offer = false; return ''; }
+    if (!h.hint) { h.hint = 1; return 'words'; }
+    if (ev === 'wait') { if (h.on || h.offer) return ''; h.offer = true; return 'offer'; }
+    if (h.on) return 'on';
+    if (h.hint < 2 && !free && !h.told) { h.told = true; return 'tell'; }
+    h.hint = 2; h.on = true; h.offer = false; return 'arrow';
+  };
+  return { kinds: R, way: way, reach: reach, next: next, copy: copy, help: help, all: Object.keys(R) };
 })();
-/* one more, that is none of the twelve (OOPS, IT'S JULY; it has no gold piece): THE DINNER RUSH. Whose plate is this? Who sits where
+/* one more, that is none of the fifteen (OOPS, IT'S JULY; it has no gold piece): THE DINNER RUSH. Whose plate is this? Who sits where
    is all he has to remember; from round 2 the bubbles close (easy: round 3), and then two of them swap chairs */
 PZ.kinds.rush = {
   shut: (s) => s.round >= (s.lv ? 1 : 2), swaps: (s) => (s.lv > 1 ? s.round > 0 : s.round === (s.lv ? 2 : 1)),
@@ -13764,7 +13837,8 @@ PZ.kinds.rush = {
    and a door. He can always walk out to the left again. A wrong answer never costs a heart. A level says
    { puzzles: [{ kind, col, light: one step easier, who, say: { in: [WHO, words], hint: [...], done: [...] } }] }; the ground under it is flat. */
 const PZ_COLS = 27, PZ_UP = 13, PZ_NAMES = { song: 'THE SINGING CHIMNEYS', scale: 'THE PRESENT SCALE', socks: 'THE MIXED-UP STOCKINGS', puck: 'THE LONG SLIDE SHOT', train: 'THE TURNTABLE', bake: "MOM'S SECRET COOKIE",
-  lights: 'LIGHTS OUT', beam: 'THE LANTERN AND THE MIRRORS', elves: 'WHICH ELF FIBS?', clocks: 'WHAT TIME COMES NEXT?', crane: "SHAD'S CRANE", art: 'THE MIXED-UP PAINTING' };
+  lights: 'LIGHTS OUT', beam: 'THE LANTERN AND THE MIRRORS', elves: 'WHICH ELF FIBS?', clocks: 'WHAT TIME COMES NEXT?', crane: "SHAD'S CRANE", art: 'THE MIXED-UP PAINTING', jugs: 'TOO MUCH COCOA', ferry: 'ONE SEAT LEFT', case: 'WHO DID IT?' };
+const PZ_TELL = "One more bonk and an ARROW shows me the way. But then I get no gold puzzle piece this time.";
 const pzIdx = (c, r) => (r + (L.up | 0)) * L.w + c;
 const pzTile = (c, r, v) => { const i = pzIdx(c, r); if (i >= 0 && i < L.g.length) L.g[i] = v; };
 const pzHas = (kind) => !!(progress.xmas && progress.xmas['pz_' + kind]);
@@ -13775,7 +13849,7 @@ function pzSet() {   /* the first frame of the level (while it is being built, L
   for (const R of L.s2.pz) {
     const V = PZV[R.kind], lv = Math.max(0, (tough().soft ? 0 : tough().more ? 2 : 1) - R.light);   /* (light: one step easier, in a level that comes right after a big boss) */
     let fr = 0; while (fr < ROWS && !solid(R.c0 + 3, fr)) fr++;
-    Object.assign(R, { fr: fr, fy: fr * T, x0: R.c0 * T, lv: lv, s: PZ.kinds[R.kind].make(Math.random, lv), v: {}, t: 0, tries: 0, moves: 0, hint: 0, hintAt: 0, open: 0, winT: -1, hop: 0, lock: 0, g0: true, by: {} });
+    Object.assign(R, { fr: fr, fy: fr * T, x0: R.c0 * T, lv: lv, s: PZ.kinds[R.kind].make(Math.random, lv), v: {}, t: 0, tries: 0, moves: 0, h: { hint: 0, on: false, told: false, offer: false }, hintAt: 0, open: 0, winT: -1, hop: 0, lock: 0, g0: true, by: {} });
     R.ctl = V.ctl(R).map(([c, k, pad]) => ({ c: c, k: k, pad: !!pad, bump: 0, hit: 0 }));
     R.ctl.push({ c: 1, k: '?', bump: 0, hit: 0 }); if (!V.noReset) R.ctl.push({ c: 23, k: V.replay ? 'replay' : 'reset', bump: 0, hit: 0 });
     for (const b of R.ctl) { R.by[b.k] = b; for (const c of [R.c0 + b.c, R.c0 + b.c + 1]) if (b.pad) pzTile(c, fr - 2, 7); else { pzTile(c, fr - 4, 5); L.pzAt[pzIdx(c, fr - 4)] = [R, b]; } }
@@ -13796,12 +13870,15 @@ const pzPop = (R, x, y, txt, col, t) => popIn(R.x0 + x - txt.length * 2.6, R.fy 
 const pzToot = () => { AudioSys.tone(150, 0.16, { type: 'sawtooth', vol: 0.12, slide: 92, vib: 38 }); AudioSys.tone(118, 0.2, { type: 'sawtooth', vol: 0.1, slide: 150, at: 0.15, vib: 30 }); };
 const pzHonk = () => { AudioSys.tone(310, 0.12, { type: 'square', vol: 0.11, slide: 290 }); AudioSys.tone(233, 0.2, { type: 'square', vol: 0.11, at: 0.13, slide: 215 }); };
 function pzFace(kind, txt) { P.pzFace = { k: kind, t: 170 }; if (txt) popIn(P.x - txt.length * 2, P.y - 14, txt, 60, '#fff'); }
-function pzHint(R, asked) {
+const pzFree = (R) => PZ.all.indexOf(R.kind) < 0 || pzHas(R.kind);   /* no gold piece to lose (any more) */
+function pzHint(R, ev) {
   if (R.state !== 'live') return;
-  R.hintAt = R.t; R.hintTry = R.tries;
-  if (R.hint === 0) { R.hint = 1; pzSay(R, 'hint'); R.hop = 26; if (!asked) SFX.save(); return; }
-  if (R.hint === 1) { R.hint = 2; SFX.power(); return; }   /* the arrow says it: a text box here would hide the board */
-  if (asked) { SFX.save(); R.nudge = 40; }
+  const got = PZ.help(R.h, ev, pzFree(R)); R.hintAt = R.t; R.hintTry = R.tries;
+  if (got === 'words') { pzSay(R, 'hint'); R.hop = 26; if (ev === 'wait') SFX.save(); }
+  else if (got === 'offer') { R.nudge = 150; R.hop = 26; SFX.save(); pzPop(R, 46, -84, 'STUCK? BONK THE ?', '#ffe9a0', 110); }
+  else if (got === 'tell') { R.nudge = 60; SFX.click(); s2Say('KINAN', PZ_TELL); }
+  else if (got === 'arrow') SFX.power();   /* the arrow says it: a text box here would hide the board */
+  else if (got === 'on') { SFX.save(); R.nudge = 40; }
 }
 function pzBonk(tx, ty) {
   const q = L.pzAt[pzIdx(tx, ty)]; if (!q) return;
@@ -13810,7 +13887,7 @@ function pzBonk(tx, ty) {
 function pzPress(R, b) {
   const K = PZ.kinds[R.kind], V = PZV[R.kind]; b.bump = 10;
   if (R.state !== 'live') { SFX.click(); return; }
-  if (b.k === '?') { pzHint(R, true); return; }
+  if (b.k === '?') { pzHint(R, 'ask'); return; }
   if (R.lock > 0 || V.busy && V.busy(R)) { SFX.click(); return; }
   if (b.k === 'reset') { K.back(R.s); SFX.wheeze ? AudioSys.tone(520, 0.18, { type: 'triangle', vol: 0.12, slide: 180 }) : 0; if (V.back) V.back(R); pzPop(R, 384, -74, 'BACK TO THE START', '#fff'); return; }
   if (b.k === 'replay') { if (V.back) V.back(R); return; }
@@ -13821,20 +13898,20 @@ function pzPress(R, b) {
   if (R.par == null) R.par = K.moves && V.count ? (PZ.way(R.kind, was) || []).length : 0;
   if (R.par && res === 'go' && R.moves % (R.par * 2 + 3) === 0) R.tries++;   /* where nothing is ever "wrong", wandering about counts as a try */
   if (V.did) V.did(R, b.k, res, was, b);
-  if (res === 'round') { SFX.flag(); sparks(R.x0 + PZ_COLS * T - 16, R.fy - 78, 10, ['#f6c445', '#fff', '#44c55a']); }
+  if (res === 'round') { pzHint(R, 'round'); SFX.flag(); sparks(R.x0 + PZ_COLS * T - 16, R.fy - 78, 10, ['#f6c445', '#fff', '#44c55a']); }
   if (res === 'done') { R.state = 'won'; R.winT = V.wait || 34; }
 }
 function pzWin(R) {
-  R.state = 'open'; R.open = 1; R.clean = R.hint < 2; R.hop = 60;
+  R.state = 'open'; R.open = 1; R.clean = R.h.hint < 2; R.hop = 60;
   SFX.win(); flashScreen();
   for (let k = 0; k < 5; k++) sparks(R.x0 + 60 + k * 78, R.fy - 120 + (k % 2) * 20, 9, ['#e8364b', '#f6c445', '#44c55a', '#6fc8ff', '#ff6fae']);
   const had = pzHas(R.kind);
-  if (PZ.all.indexOf(R.kind) < 0) { toastHold = 0; toast('🛎️ <b>EVERYBODY IS FED!</b> The tip jar is all yours.', 3000, true); if (P.hp < P.max) { P.hp++; SFX.heart(); } addCandle(R.clean ? 10 : 5); }   /* (THE DINNER RUSH: none of the twelve) */
+  if (PZ.all.indexOf(R.kind) < 0) { toastHold = 0; toast('🛎️ <b>EVERYBODY IS FED!</b> The tip jar is all yours.', 3000, true); if (P.hp < P.max) { P.hp++; SFX.heart(); } addCandle(R.clean ? 10 : 5); }   /* (THE DINNER RUSH: none of the fifteen) */
   else if (R.clean) {
     if (!had) { if (!progress.xmas) progress.xmas = {}; progress.xmas['pz_' + R.kind] = 1; save(); }
     toastHold = 0; toast('🧩 <b>' + (had ? 'SOLVED AGAIN!' : 'GOLD PUZZLE PIECE!') + '</b> ' + pzPieces() + ' of ' + PZ.all.length + (had ? '' : '. All by yourself!'), 3400, true);
     if (P.hp < P.max) { P.hp++; SFX.heart(); } addCandle(had ? 5 : 10);
-  } else { toastHold = 0; toast('🚪 <b>SOLVED!</b> No arrow next time, and there is a gold puzzle piece in it.', 3000, true); addCandle(3); }
+  } else { toastHold = 0; toast(had ? '🧩 <b>SOLVED AGAIN!</b> ' + pzPieces() + ' of ' + PZ.all.length : '🚪 <b>SOLVED!</b> Without the arrow there is a gold puzzle piece in it. You can always come back!', 3000, true); addCandle(3); }
   updHud(); pzSay(R, 'done');
 }
 function pzTick() {
@@ -13863,8 +13940,8 @@ function pzTick() {
     if (R.winT > 0 && --R.winT === 0) pzWin(R);
     if (R.state !== 'live') continue;
     const wait = [20, 40, 75][R.lv] * 60, most = [2, 3, 6][R.lv];
-    if (R.hint < 2 && (R.t - R.hintAt > wait * (R.hint ? 0.75 : 1) || R.tries - (R.hintTry || 0) >= most) && !(V.busy && V.busy(R))) pzHint(R, false);
-    if (R.hint > 1 && !(R.lock > 0)) { const m = PZ.next(R.kind, R.s); R.arrow = m == null ? null : R.by[m === 'back' ? 'reset' : m]; } else R.arrow = null;
+    if (!R.h.on && !R.h.offer && (R.t - R.hintAt > wait * (R.h.hint ? 1.5 : 1) || R.tries - (R.hintTry || 0) >= most) && !(V.busy && V.busy(R))) pzHint(R, 'wait');   /* (words, then the offer; never the arrow) */
+    if (R.h.on && !(R.lock > 0)) { const m = PZ.next(R.kind, R.s); R.arrow = m == null ? null : R.by[m === 'back' ? 'reset' : m]; } else R.arrow = null;
   }
 }
 /* --- drawing: small helpers --- */
@@ -13873,7 +13950,7 @@ const pzB = (x, y) => (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.
 const PZ_FONT = { A: 'E,11,11,1F,11,11,11', B: '1E,11,11,1E,11,11,1E', C: 'E,11,10,10,10,11,E', D: '1E,11,11,11,11,11,1E', E: '1F,10,10,1E,10,10,1F', F: '1F,10,10,1E,10,10,10', G: 'E,11,10,17,11,11,F', H: '11,11,11,1F,11,11,11', I: 'E,4,4,4,4,4,E',
   J: '7,2,2,2,2,12,C', K: '11,12,14,18,14,12,11', L: '10,10,10,10,10,10,1F', M: '11,1B,15,15,11,11,11', N: '11,19,15,13,11,11,11', O: 'E,11,11,11,11,11,E', P: '1E,11,11,1E,10,10,10', Q: 'E,11,11,11,15,12,D', R: '1E,11,11,1E,14,12,11', S: 'F,10,10,E,1,1,1E',
   T: '1F,4,4,4,4,4,4', U: '11,11,11,11,11,11,E', V: '11,11,11,11,11,A,4', W: '11,11,11,15,15,1B,11', X: '11,11,A,4,A,11,11', Y: '11,11,A,4,4,4,4', Z: '1F,1,2,4,8,10,1F', 0: 'E,11,13,15,19,11,E', 1: '4,C,4,4,4,4,E', 2: 'E,11,1,2,4,8,1F', 3: '1F,2,4,2,1,11,E',
-  4: '2,6,A,12,1F,2,2', 5: '1F,10,1E,1,1,11,E', 6: '6,8,10,1E,11,11,E', 7: '1F,1,2,4,8,8,8', 8: 'E,11,11,E,11,11,E', 9: 'E,11,11,F,1,2,C', ':': '0,C,C,0,C,C,0', '!': '4,4,4,4,4,0,4', '?': 'E,11,1,2,4,0,4', ',': '0,0,0,0,C,4,8', x: '0,0,11,A,4,A,11', '=': '0,0,1F,0,1F,0,0', ' ': '0,0,0,0,0,0,0' };
+  4: '2,6,A,12,1F,2,2', 5: '1F,10,1E,1,1,11,E', 6: '6,8,10,1E,11,11,E', 7: '1F,1,2,4,8,8,8', 8: 'E,11,11,E,11,11,E', 9: 'E,11,11,F,1,2,C', ':': '0,C,C,0,C,C,0', '!': '4,4,4,4,4,0,4', '?': 'E,11,1,2,4,0,4', '.': '0,0,0,0,0,C,C', "'": '4,4,8,0,0,0,0', ',': '0,0,0,0,C,4,8', x: '0,0,11,A,4,A,11', '=': '0,0,1F,0,1F,0,0', ' ': '0,0,0,0,0,0,0' };
 const pzTc = new Map();
 function pzT(t, x, y, size, col, al, dark) {
   if ([...t].every((q) => PZ_FONT[q])) {
@@ -13914,6 +13991,9 @@ function pzHead(id, x, y) {   /* a face, 14 px high, x/y its middle */
 const pzCx = (X, c) => X + (c + 1) * T;
 /* the walls: each place has its own */
 const PZ_WALLS = {
+  hall(R) { ctx.drawImage(pzHall(), 44, 0, 432, 288, Math.round(R.x0 - camX), R.fy - 240, 432, 288); },
+  burrow(R, B) { B('#3a2618', 0, -232, 432, 232); for (let q = 0; q < 60; q++) { const x = (q * 71) % 428, y = -228 + (q * 47) % 190; B(q % 3 ? '#46301f' : '#2f1e13', x, y, 5 + q % 5, 3 + q % 3); } ctx.strokeStyle = '#6a4a30'; ctx.lineWidth = 3; for (let q = 0; q < 6; q++) { const x = Math.round(R.x0 - camX) + 30 + q * 74; ctx.beginPath(); ctx.moveTo(x, R.fy - 232); ctx.quadraticCurveTo(x + 16 - (q % 2) * 32, R.fy - 214, x + 4, R.fy - 196 + (q % 3) * 5); ctx.stroke(); } ctx.lineWidth = 1; B('#5a3c26', 0, -36, 432, 36); B('#7a5438', 0, -38, 432, 3); for (let q = 0; q < 14; q++) { B('#4a3020', q * 32 + 3, -32, 26, 28); B('#b8923a', q * 32 + 15, -20, 3, 3); } for (const x of [12, 372]) { B('#1b1220', x, -72, 30, 24); B('#9a6a3a', x + 1, -71, 28, 22); B('#1b1220', x + 1, -61, 28, 2); for (let q = 0; q < 3; q++) { pzOval(Math.round(R.x0 - camX) + x + 7 + q * 8, R.fy - 74, 4, 4, '#1b1220'); pzOval(Math.round(R.x0 - camX) + x + 7 + q * 8, R.fy - 74, 3, 3, ['#e8364b', '#d89a54', '#44c55a'][q]); } } },
+  peak(R, B) { const x0 = Math.round(R.x0 - camX), g = ctx.createLinearGradient(0, R.fy - 232, 0, R.fy); g.addColorStop(0, '#0d1636'); g.addColorStop(0.6, '#2a4080'); g.addColorStop(1, '#4a68a8'); ctx.fillStyle = g; ctx.fillRect(x0, R.fy - 232, 432, 232); for (let q = 0; q < 30; q++) B((q + Math.floor(frame / 22)) % 6 ? '#a9b9e6' : '#ffffff', (q * 71) % 430, -228 + (q * 53) % 110, 1, 1); for (const [c, h, w, o, s] of [['#22356a', 118, 96, -30, 0], ['#31508c', 84, 72, 10, 1]]) for (let q = 0; q < 7; q++) { const x = x0 + o + q * w, t = h - (q * 23) % 26; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - w * 0.7, R.fy); ctx.lineTo(x, R.fy - t); ctx.lineTo(x + w * 0.7, R.fy); ctx.fill(); ctx.fillStyle = s ? '#e6effa' : '#8fa8d8'; ctx.beginPath(); ctx.moveTo(x - 12, R.fy - t + 17); ctx.lineTo(x, R.fy - t); ctx.lineTo(x + 12, R.fy - t + 17); ctx.lineTo(x + 4, R.fy - t + 12); ctx.lineTo(x - 3, R.fy - t + 18); ctx.fill(); } B('#dfeaf8', 0, -22, 432, 22); B('#ffffff', 0, -24, 432, 4); },
   brick(R, B) { B('#3a2230', 0, -232, 432, 232); for (let r = 0; r < 26; r++) for (let q = -1; q < 19; q++) B((r * 7 + q * 5) % 9 ? '#4a2c3a' : '#563443', q * 24 + (r % 2) * 12, -232 + r * 9, 23, 8); },
   plank(R, B) { B('#5a3a26', 0, -232, 432, 232); for (let q = 0; q < 18; q++) { B(q % 2 ? '#6b4630' : '#644129', q * 24, -232, 23, 232); B('#7a5238', q * 24, -232, 1, 232); B('#50321f', q * 24 + 8 + (q * 5) % 9, -200 + (q * 37) % 150, 3, 4); } B('#4a2d1c', 0, -30, 432, 30); B('#7a5238', 0, -32, 432, 3); },
   paper(R, B) { B('#23304f', 0, -232, 432, 232); for (let q = 0; q < 27; q++) { B(q % 2 ? '#283760' : '#23304f', q * 16, -232, 16, 232); if (q % 2) for (let r = 0; r < 9; r++) { B('#3a4c80', q * 16 + 7, -222 + r * 24 + (q % 4) * 3, 2, 6); B('#3a4c80', q * 16 + 5, -220 + r * 24 + (q % 4) * 3, 6, 2); } } B('#1b2540', 0, -34, 432, 34); B('#4a5f98', 0, -36, 432, 3); },
@@ -13942,6 +14022,14 @@ function pzBack() {
     ctx.restore();
   }
 }
+/* the "?" block says what the next bonk brings: words, or the arrow (and that the arrow costs him the gold piece) */
+function pzAsk(R, bx, by) {
+  const h = R.h, live = R.state === 'live', q = R.nudge > 0 ? frame % 16 < 9 : live && (h.offer ? frame % 40 < 20 : !h.on && frame % 90 < 14);
+  pzBlock(bx, by, q ? '#ffe27a' : '#f6c445', '#fff3b0', '#b8862a'); if (!live || !h.hint) { pzT('?', bx + 16, by + 12, 13, '#fff'); return; }
+  pzT('?', bx + 10, by + 12, 13, '#fff'); pzArrow(bx + 22, by + 7, 'up', h.on ? '#ffffff' : '#ffef9a');
+  if (h.on || pzFree(R)) return;
+  if (h.hint < 2) { const y = by - 13; pzPiece(bx + 16, y, '#f6c445', '#c8922a'); if (h.told && frame % 40 < 30) pzTick2(bx + 16, y, false, 2.1); }
+}
 function pzDraw() {
   if (!L.s2 || !L.s2.pz || !L.pzAt) return;
   for (const R of L.s2.pz) {
@@ -13950,7 +14038,7 @@ function pzDraw() {
     V.board(R, X, Y, B);
     for (const b of R.ctl) {
       const bx = X + b.c * T, by = Y - (b.pad ? 32 : 64) - (b.bump > 0 ? Math.round(Math.sin(b.bump / 10 * 3.14) * 5) : 0) * (b.pad ? -1 : 1);
-      if (b.k === '?') { const q = R.nudge > 0 || (R.state === 'live' && R.hint < 2 && frame % 90 < 14); pzBlock(bx, by, q ? '#ffd75a' : '#f6c445', '#fff3b0', '#b8862a'); pzT('?', bx + 16, by + 12, 13, '#fff'); }
+      if (b.k === '?') pzAsk(R, bx, by);
       else if (b.k === 'reset') { pzBlock(bx, by, '#7a86a0', '#aab6cc', '#4d5870'); ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(bx + 16, by + 7.5, 4, -0.6, 4.2); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(bx + 22, by + 1); ctx.lineTo(bx + 21, by + 8); ctx.lineTo(bx + 15, by + 5); ctx.fill(); }
       else if (b.k === 'replay') { pzBlock(bx, by, '#7a5ac8', '#b39bf0', '#4d3690'); if (V.again) V.again(bx, by); else pzT('♪', bx + 16, by + 12, 12, '#fff'); }
       else V.key(R, b, bx, by, B);
@@ -13976,6 +14064,7 @@ function pzFront() {
   const x = window.__k11Draw.sx + 8, y = window.__k11Draw.sy, a = f.t < 40 && f.t % 8 < 3 ? 0 : 1; if (!a) return;
   const B = pzB(x, y), d = Math.floor((170 - f.t) / 14);
   if (f.k === 'pie') { B('#1b1220', -7, 1, 14, 9); B('#fff6e0', -6, 2, 12, 7); B('#ffffff', -4, 0, 8, 3); B('#e8d8b0', -5, 7, 3, 2 + Math.min(4, d)); B('#fff6e0', 3, 8, 2, 1 + Math.min(5, d)); B('#1b1220', -3, 4, 2, 2); B('#1b1220', 2, 4, 2, 2); B('#e8364b', -1, -3, 3, 3); }
+  else if (f.k === 'foam') { B('#1b1220', -5, 5, 10, 4); B('#fff6e0', -4, 6, 8, 2); B('#fff6e0', -5, 7, 2, 2); B('#fff6e0', 3, 7, 2, 2); B('#8a5230', -1, 8, 2, 1 + Math.min(3, d)); }
   else if (f.k === 'soot') { ctx.globalAlpha = 0.82; B('#2a2430', -5, 3, 10, 6); B('#2a2430', -6, 9, 12, 4); ctx.globalAlpha = 1; B('#ffffff', -3, 5, 2, 2); B('#ffffff', 2, 5, 2, 2); if (f.t % 22 === 0) part(P.x + 5, P.y, { vx: rand(-0.3, 0.3), vy: -0.6, life: 30, size: 3, color: '#4a4454', g: -0.01 }); }
   else if (f.k === 'icing') { B('#1b1220', -6, -2, 12, 6); B('#ff9ad0', -5, -1, 10, 4); B('#ff9ad0', -5, 3, 2, 3 + Math.min(4, d)); B('#ff9ad0', 3, 3, 2, 1 + Math.min(6, d)); B('#f6c445', -3, 0, 1, 1); B('#6fc8ff', 1, 0, 1, 1); B('#44c55a', 3, 1, 1, 1); }
   else if (f.k === 'egg') { B('#1b1220', -7, -3, 14, 5); B('#ffffff', -6, -2, 12, 3); B('#ffffff', -5, 1, 3, 3 + Math.min(3, d)); B('#f6b02e', -2, -4, 5, 4); }
@@ -13984,9 +14073,9 @@ function pzFront() {
 function pzInfo() {   /* for the test robot: only what a player sees (never the answer) */
   const R = pzNow(); if (!R) return null;
   const V = PZV[R.kind];
-  return { kind: R.kind, state: R.state, shut: R.open < 40, x0: R.x0, fy: R.fy, busy: R.lock > 0 || !!(V.busy && V.busy(R)), hint: R.hint, tries: R.tries, moves: R.moves, clean: R.clean, ctl: R.ctl.map((b) => ({ k: b.k, x: R.x0 + (b.c + 1) * T, pad: b.pad })), see: V.see(R), cards: L.pzCards, arrow: R.arrow ? R.arrow.k : null };
+  return { kind: R.kind, state: R.state, shut: R.open < 40, x0: R.x0, fy: R.fy, busy: R.lock > 0 || !!(V.busy && V.busy(R)), hint: R.h.hint, on: R.h.on, told: R.h.told, offer: R.h.offer, tries: R.tries, moves: R.moves, clean: R.clean, ctl: R.ctl.map((b) => ({ k: b.k, x: R.x0 + (b.c + 1) * T, pad: b.pad })), see: V.see(R), cards: L.pzCards, arrow: R.arrow ? R.arrow.k : null };
 }
-/* --- the twelve rooms: what each looks like, where its things hang, and what a wrong answer does -------------------------
+/* --- the fifteen rooms: what each looks like, where its things hang, and what a wrong answer does -------------------------
    ctl: [column, move, land on it?]; board: over the blocks; key: one block; did: after a move; see: what a player can see */
 const PZ_GIFTS = [['#e8364b', '#f6c445'], ['#3f8fe0', '#ffffff'], ['#35a04f', '#f6c445'], ['#9b5de5', '#ffffff'], ['#f08a24', '#ffffff'], ['#e85aa0', '#fff3b0']];
 const PZ_FOOD = ['choc', 'cane', 'ginger', 'marsh', 'berry', 'mint'];
@@ -14347,6 +14436,229 @@ const PZV = {
 };
 const seqOf = (n, v) => Array.from({ length: n }, () => v);
 function xcastFace(x, y) { const im = PET_SPRITES.cat3 || SP.cat; ctx.drawImage(im, Math.round(x - im.width), Math.round(y - im.height * 2), im.width * 2, im.height * 2); }   /* the museum's other painting: a very serious cat */
+/* --- three more (2026-12-23, "the player should do the detecting"): TOO MUCH COCOA, ONE SEAT LEFT and, in the last level, WHO DID IT? --- */
+const pzBurp = () => { AudioSys.tone(104, 0.36, { type: 'sawtooth', vol: 0.15, slide: 60, vib: 34 }); AudioSys.tone(150, 0.12, { type: 'square', vol: 0.05, slide: 80, at: 0.05 }); };
+function pzOval(x, y, rx, ry, col, w) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 6.284); if (w) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.lineWidth = 1; } else { ctx.fillStyle = col; ctx.fill(); } }
+function pzLamps(R, X, Y, n) { for (let i = 0; i < n; i++) { const ok = R.state !== 'live' || i < R.s.round; pzOval(X + i * 14, Y, 5, 5, '#1b1220'); pzOval(X + i * 14, Y, 3.6, 3.6, ok ? '#5fe07a' : i === R.s.round ? '#f6c445' : '#4a4460'); } }
+function pzJug(x, y, cap, v, side) {   /* a glass jug, 9 px for every cup it holds; x its middle, y where it stands; side: where the handle is */
+  const H = cap * 9 + 5, Q = pzB(x, y), h = Math.round(v * 9);
+  Q('#1b1220', side > 0 ? 21 : -33, -H + 5, 12, Math.min(26, H - 8)); Q('#a8cfe0', side > 0 ? 22 : -31, -H + 7, 9, Math.min(22, H - 12)); Q('#24405a', side > 0 ? 22 : -28, -H + 10, 6, Math.min(16, H - 18));
+  Q('#1b1220', -23, -H, 46, H + 1); Q('#d6eef6', -22, -H + 1, 44, H - 1); Q('#2c4c68', -19, -H, 38, H - 3);
+  if (h > 0) { Q('#6b3a1e', -19, -3 - h, 38, h); Q('#8a5230', -19, -3 - h, 38, Math.min(4, h)); for (let q = 0; q < 3; q++) { const bob = Math.round(Math.sin(frame / 14 + q * 2 + cap)); Q('#1b1220', -15 + q * 11, -7 - h + bob, 9, 6); Q(q % 2 ? '#ffd0e4' : '#ffffff', -14 + q * 11, -6 - h + bob, 7, 4); } }
+  Q('rgba(255,255,255,.35)', -17, -H + 3, 3, H - 9); Q('#ffffff', -23, -H - 1, 46, 2);
+}
+PZV.jugs = {
+  wall: 'burrow', count: true, wait: 60, trim: '#8a5a34', stone: '#5a4030', stone2: '#6e5040', JX: [104, 296],
+  ctl: () => [[4, 'fa'], [7, 'da'], [10, 'ab'], [13, 'ba'], [16, 'db'], [19, 'fb']],
+  init(R) { R.va = R.vb = 0; R.gulps = 0; }, busy: (R) => R.lock > 0,
+  did(R, k, res, was) {
+    const [A, B] = was.rows[was.round], from = { fa: 0, da: 0, ab: 0, ba: 1, db: 1, fb: 1 }[k], x = this.JX[from];
+    if (res === 'no') { const empty = !(from ? was.b : was.a); pzPop(R, x, -96, k[0] === 'f' ? 'IT IS FULL!' : empty ? 'IT IS EMPTY!' : 'NO ROOM IN THERE!', '#ffe9a0', 44); return; }
+    R.fx = { k: k, t: 24 }; R.lock = 24;
+    if (k === 'da' || k === 'db') { R.gulps++; for (const q of [0, 0.12, 0.24]) AudioSys.tone(210 - q * 200, 0.08, { type: 'sine', vol: 0.16, slide: 120, at: q }); setTimeout(pzBurp, 420); pzFace('foam', ['GLUG GLUG... BURP!', 'BUUURP! EXCUSE ME!', 'MY TUMMY IS SLOSHING!', 'NO MORE. ...OKAY, MORE.', 'I AM 90 PERCENT COCOA!'][Math.min(4, R.gulps - 1)]); }
+    else AudioSys.noise(0.3, { freq: 900, vol: 0.09 });
+    const s = PZ.kinds.jugs.pour(was, k); if (res !== 'go') { R.keep = { row: was.rows[was.round], a: s[0], b: s[1], t: 64 }; R.lock = 64; if (res === 'round') pzPop(R, 200, -72, 'GLUG! THANK YOU! NEXT!', '#b8ffb8', 80); }
+  },
+  back(R) { R.keep = R.fx = null; },
+  tick(R) { const q = R.keep || R.s; R.va += (q.a - R.va) * 0.16; R.vb += (q.b - R.vb) * 0.16; if (R.fx && --R.fx.t <= 0) R.fx = null; if (R.keep && --R.keep.t <= 0 && R.state === 'live') R.keep = null; },
+  board(R, X, Y, B) {
+    const q = R.keep || R.s, row = R.keep ? R.keep.row : R.s.rows[R.s.round], ok = !!R.keep || R.state !== 'live', base = -82, top = (n) => base - n * 9 - 5;
+    /* the cocoa pipe over both jugs, and the shelf */
+    B('#1b1220', 46, -190, 306, 10); B('#c8823c', 46, -189, 306, 8); B('#f0b46a', 46, -188, 306, 2); for (const x of this.JX) { B('#1b1220', x - 8, -184, 16, 12); B('#c8823c', x - 7, -184, 14, 11); B('#1b1220', x - 5, -173, 10, 5); B('#8a5a2a', x - 4, -173, 8, 4); }
+    B('#1b1220', 54, base, 292, 6); B('#a8743a', 55, base + 1, 290, 4); B('#d8a060', 55, base + 1, 290, 1);
+    pzJug(X + this.JX[0], Y + base, row[0], R.va, -1); pzJug(X + this.JX[1], Y + base, row[1], R.vb, 1);
+    [[0, q.a], [1, q.b]].forEach(([i, v]) => { const x = this.JX[i]; pzT(String(v), X + x, Y + base - 7, 13, ok && v === row[2] ? '#7dff9a' : '#ffffff'); pzT('HOLDS ' + row[i], X + x, Y + top(row[i]) - 12, 7, '#ffe9a0'); });
+    const f = R.fx; if (f) { const i = f.k === 'fa' ? 0 : f.k === 'fb' ? 1 : -1; if (i >= 0) { B('#6b3a1e', this.JX[i] - 3, -168, 6, 168 + base - 4); B('#8a5230', this.JX[i] - 3, -168, 2, 168 + base - 4); }
+      if (f.k === 'ab' || f.k === 'ba') { const a = f.k === 'ab' ? 0 : 1, x0 = X + this.JX[a] + (a ? -23 : 23), x1 = X + this.JX[1 - a] + (a ? 12 : -12), y0 = Y + top(row[a]), y1 = Y + base - 8; for (const [c, w] of [['#1b1220', 6], ['#8a5230', 4]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo((x0 + x1) / 2, y0 - 34, x1, y1); ctx.stroke(); } ctx.lineWidth = 1; } }
+    /* the lock is a thirsty mug with a face */
+    const bob = ok ? Math.round(Math.abs(Math.sin(frame / 6)) * -4) : 0, M = pzB(X + 200, Y + bob); M('#1b1220', 26, -140, 14, 28); M('#e8364b', 27, -138, 11, 24); M('#3a2a22', 27, -133, 6, 14); M('#1b1220', -27, -154, 54, 53); M('#e8364b', -26, -153, 52, 51); M('#ff8a90', -26, -153, 52, 3); M('#a82036', -26, -107, 52, 5); M('#fff8e6', -21, -148, 42, 29);
+    pzT(String(row[2]), X + 200, Y - 133 + bob, 14, '#c8323e', 'center', 0); pzT(row[2] > 1 ? 'CUPS' : 'CUP', X + 200, Y - 121 + bob, 7, '#1b1220', 'center', 0); pzT('EXACTLY', X + 200, Y - 158 + bob, 7, '#ffffff');
+    M('#1b1220', -9, -115, 3, 3); M('#1b1220', 6, -115, 3, 3); if (ok) { M('#1b1220', -5, -112, 10, 3); M('#ff8a90', -3, -111, 6, 1); } else { M('#1b1220', -3, -111, 6, 1); }
+    pzLamps(R, X + 193, Y - 92, R.s.rows.length);
+  },
+  key(R, b, x, y) {
+    const k = b.k, Q = pzB(x, y);
+    if (k[0] === 'f') { pzBlock(x, y, '#9a5a2c', '#e0a870', '#6b3a1e'); pzT('FILL', x + 16, y + 11, 7, '#fff'); }
+    else if (k[0] === 'd') { pzBlock(x, y, '#e85aa0', '#ffb4d8', '#a83a70'); pzT('DRINK', x + 16, y + 11, 7, '#fff'); }
+    else { pzBlock(x, y, '#3f8fe0', '#a8d4ff', '#285f9c'); pzArrow(x + 16, y + 7, k === 'ab' ? 'right' : 'left', '#fff'); Q('#fff', k === 'ab' ? 5 : 25, 6, 3, 3); }
+  },
+  see: (R) => ({ row: R.s.rows[R.s.round], a: R.s.a, b: R.s.b, round: R.s.round })
+};
+/* ONE SEAT LEFT. The four casts: dog, cat, fish | moose, snowman, heater | magpie, cookie, raccoon | elf, present, puppy.
+   does: who bothers whom (number 1 has trouble on both sides), and what happens if those two are left alone */
+const FERRY = [
+  { does: [[0, 1, 'CHASES', 'WOOF! MEOW! WOOF!'], [1, 2, 'EATS', 'CHOMP! ...BURP.']] },
+  { does: [[0, 1, 'EATS NOSE', 'CRUNCH! HEY! MY NOSE!'], [2, 1, 'MELTS', 'DRIP... DRIP... HELP!']] },
+  { does: [[0, 1, 'STEALS', 'KAK! SHINY! MINE!'], [2, 1, 'EATS', 'NOM NOM NOM... TOOT.']] },
+  { does: [[0, 1, 'OPENS', 'RIP! RIP! TEE HEE!'], [2, 1, 'CHEWS', 'CHEW. CHEW. BURP.']] }
+];
+function ferPic(set, id, x, y, face) {   /* a passenger, about 20 px; x its middle, y its feet */
+  const Q = pzB(x, y), pet = (n) => { const im = PET_SPRITES[n]; drawSprite(im, Math.round(x - im.width / 2), Math.round(y - im.height + 1), face || 1); };
+  if (id === 3) { Q('#1b1220', -9, -12, 18, 12); Q('#1b1220', -6, -14, 12, 3); Q('#8a90a0', -8, -11, 16, 10); Q('#8a90a0', -5, -13, 10, 3); Q('#b4bac8', -5, -13, 8, 2); Q('#6a7080', -8, -3, 16, 2); Q('#ffffff', -6, -10, 5, 5); Q('#ffffff', 1, -10, 5, 5); Q('#1b1220', -4, -8, 2, 2); Q('#1b1220', 2, -8, 2, 2); Q('#1b1220', -2, -4, 4, 1); return; }
+  const k = set * 3 + id;
+  if (k === 0) pet('dog1'); else if (k === 1) pet('cat1'); else if (k === 11) pet('dog2');
+  else if (k === 2) { Q('#1b1220', -11, -9, 6, 9); Q('#1b1220', -6, -11, 17, 11); Q('#4f9ad8', -10, -8, 5, 7); Q('#4f9ad8', -5, -10, 14, 9); Q('#a8dcff', -4, -4, 12, 3); Q('#2f6aa8', 0, -10, 4, 2); Q('#ffffff', 5, -8, 3, 3); Q('#1b1220', 6, -7, 2, 2); Q('#1b1220', 8, -4, 2, 1); }
+  else if (k === 3) { Q('#1b1220', -9, -17, 4, 8); Q('#1b1220', 5, -17, 4, 8); Q('#d8b888', -10, -20, 4, 8); Q('#d8b888', -12, -20, 3, 4); Q('#d8b888', 6, -20, 4, 8); Q('#d8b888', 9, -20, 3, 4); Q('#1b1220', -7, -15, 14, 15); Q('#8a5a34', -6, -14, 12, 13); Q('#b48050', -5, -7, 10, 6); Q('#1b1220', -4, -11, 2, 2); Q('#1b1220', 2, -11, 2, 2); Q('#e8364b', -3, -7, 6, 4); Q('#ffb0b0', -2, -7, 2, 1); }
+  else if (k === 4) { Q('#1b1220', -8, -11, 16, 11); Q('#f4f8fc', -7, -10, 14, 9); Q('#1b1220', -6, -19, 12, 10); Q('#f4f8fc', -5, -18, 10, 8); Q('#1b1220', -6, -23, 12, 5); Q('#1b1220', -8, -19, 16, 2); Q('#1b1220', -3, -16, 2, 2); Q('#1b1220', 2, -16, 2, 2); Q('#f08a24', 0, -14, 7, 2); Q('#e8364b', -6, -11, 12, 2); Q('#1b1220', -1, -7, 2, 2); }
+  else if (k === 5) { Q('#1b1220', -9, -17, 18, 17); Q('#c9d2de', -8, -16, 16, 15); Q('#3a2430', -6, -14, 12, 10); for (let q = 0; q < 3; q++) Q((q + Math.floor(frame / 8)) % 3 ? '#ff7a2e' : '#ffd36a', -5, -13 + q * 3, 10, 2); Q('#8a94a8', -8, -3, 16, 2); }
+  else if (k === 6) { Q('#1b1220', -11, -8, 8, 5); Q('#2f4a8a', -11, -7, 7, 3); Q('#1b1220', -6, -12, 14, 9); Q('#1b1220', 2, -16, 8, 8); Q('#232838', -5, -11, 12, 7); Q('#ffffff', -3, -7, 9, 4); Q('#232838', 3, -15, 6, 6); Q('#ffffff', 6, -14, 2, 2); Q('#1b1220', 9, -13, 4, 2); Q('#1b1220', -1, -3, 1, 3); Q('#1b1220', 3, -3, 1, 3); }
+  else if (k === 7) { pzOval(Math.round(x), Math.round(y) - 8, 9, 8.5, '#1b1220'); pzOval(Math.round(x), Math.round(y) - 8, 8, 7.5, '#d89a54'); Q('#5a3018', -5, -12, 3, 3); Q('#5a3018', 2, -13, 3, 3); Q('#5a3018', -1, -8, 3, 3); Q('#5a3018', 4, -7, 3, 3); Q('#5a3018', -5, -5, 3, 3); }
+  else if (k === 8) { Q('#1b1220', 6, -14, 6, 12); for (let q = 0; q < 4; q++) Q(q % 2 ? '#3a3f4c' : '#9aa2b2', 7, -13 + q * 3, 4, 3); Q('#1b1220', -8, -10, 15, 10); Q('#8a92a4', -7, -9, 13, 8); Q('#1b1220', -9, -18, 14, 11); Q('#9aa2b2', -8, -17, 12, 9); Q('#1b1220', -8, -20, 4, 4); Q('#1b1220', 1, -20, 4, 4); Q('#2a2e3a', -8, -14, 12, 3); Q('#ffffff', -6, -14, 2, 2); Q('#ffffff', 0, -14, 2, 2); Q('#1b1220', -3, -10, 2, 2); }
+  else if (k === 9) { const im = s2FoeImg('elf'); drawSprite(im, Math.round(x - im.width / 2), Math.round(y - im.height), face || 1); }
+  else { Q('#1b1220', -9, -14, 18, 14); Q('#9b5de5', -8, -13, 16, 12); Q('#f6c445', -2, -13, 4, 12); Q('#f6c445', -8, -9, 16, 3); Q('#1b1220', -7, -18, 6, 5); Q('#1b1220', 1, -18, 6, 5); Q('#f6c445', -6, -17, 5, 3); Q('#f6c445', 1, -17, 5, 3); }
+}
+PZV.ferry = {
+  wall: 'peak', count: true, wait: 70, trim: '#6f8fc0', stone: '#5c78a8', stone2: '#7490c0', COLS: { 3: [5, 9, 13], 4: [4, 8, 12, 16] },
+  ctl(R) { const n = R.s.who.length; return this.COLS[n].map((c, i) => [c, i]).concat([[n > 3 ? 20 : 18, 'alone']]); },
+  busy: (R) => R.lock > 0, init(R) { R.car = 0; }, back(R) { R.ride = null; R.lock = 20; },
+  rules: (R) => FERRY[R.s.set].does.filter(([a, b]) => R.s.bad.some((p) => p.every((q) => [a, b].indexOf(R.s.who[q]) >= 0))),
+  did(R, k, res, was) {
+    if (res === 'no') { R.note = ['NOT ON THIS SIDE!', '#ffe9a0', 60]; return; }
+    R.ride = { k: k, from: was.at, t: 0, side: was.side, bad: res === 'wrong' ? R.s.bad[R.s.oops] : null }; R.lock = res === 'wrong' ? 130 : 52; R.land = null;
+    AudioSys.tone(92, 0.7, { type: 'sawtooth', vol: 0.045, slide: 118 }); if (k === 'alone' && res === 'go' && !R.legs) { R.legs = 1; R.note = ['TWO SEATS FOR MY BUM!', '#cfe4ff', 60]; }
+  },
+  tick(R) {
+    if (R.note && --R.note[2] <= 0) R.note = null;
+    const r = R.ride; if (!r) { R.car += (R.s.at - R.car) * 0.2; return; }
+    r.t++; const go = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, u = r.bad ? (r.t < 40 ? go(r.t / 60) : r.t < 90 ? go(40 / 60) : go(40 / 60) * (1 - go((r.t - 90) / 36))) : go(r.t / 46);
+    R.car = r.from ? 1 - u : u;
+    if (r.bad && r.t === 40) { const w = r.bad.map((q) => R.s.who[q]), d = FERRY[R.s.set].does.find(([a, b]) => w.indexOf(a) >= 0 && w.indexOf(b) >= 0); R.note = [d[3], '#ffb0b0', 84]; pzToot(); if (/BURP|TOOT/.test(d[3])) setTimeout(pzBurp, 500); }
+    if (r.bad && r.t > 40 && r.t < 86 && r.t % 4 === 0) { const [a, b] = r.bad.map((q) => this.spot(R, q, r.from)); dust(R.x0 + (a + b) / 2 + rand(-10, 10), R.fy - 104 - rand(0, 14), 3); }
+    if (r.t === (r.bad ? 128 : 48)) { R.ride = null; SFX.thud(); }
+  },
+  spot(R, i, side) { const n = R.s.who.length; return side ? 312 + i * (n > 3 ? 24 : 32) : 46 + i * (n > 3 ? 24 : 32); },
+  board(R, X, Y, B) {
+    const r = R.ride, n = R.s.who.length, F = -98;
+    /* two cliffs and a very long way down */
+    B('#0c1430', 34, F, 366, 24); for (let q = 0; q < 7; q++) B('#1a2a58', 150 + q * 19, F + 6 + (q * 5) % 9, 8, 24); for (let q = 0; q < 12; q++) B('rgba(200,220,255,.35)', 146 + (q * 31 + Math.floor(frame / 3)) % 132, F + 4 + (q * 7) % 17, 2, 1);
+    for (const [a, w] of [[30, 112], [290, 112]]) { B('#1b1220', a, F - 1, w, 26); B('#5c78a8', a + 1, F, w - 2, 24); B('#7d9ac8', a + 1, F + 5, w - 2, 3); B('#ffffff', a + 1, F, w - 2, 5); for (let q = 0; q < 6; q++) B('#ffffff', a + 4 + q * 19, F + 5, 7, 2 + q % 3); for (let q = 0; q < 5; q++) B('#46608e', a + 8 + q * 22, F + 13 + (q % 2) * 5, 12, 4); }
+    /* the cable and the two posts */
+    for (const x of [142, 290]) { B('#1b1220', x - 3, -154, 7, 57); B('#8a94a8', x - 2, -153, 5, 55); B('#1b1220', x - 7, -157, 15, 6); B('#c9d2de', x - 6, -156, 13, 4); }
+    ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X + 142, Y - 153); ctx.quadraticCurveTo(X + 216, Y - 144, X + 290, Y - 153); ctx.stroke(); ctx.strokeStyle = '#c9d2de'; ctx.lineWidth = 1; ctx.stroke();
+    /* who stands where (a rider is in the car) */
+    const side = r ? r.side : R.s.side, shake = r && r.bad && r.t > 38 && r.t < 88;
+    for (let i = 0; i < n; i++) { if (r && r.k === i) continue; let x = this.spot(R, i, side[i]), hop = 0; if (shake && r.bad.indexOf(i) >= 0) { const [a, b] = r.bad.map((q) => this.spot(R, q, r.from)); x += ((a + b) / 2 - x) * 0.7 + Math.sin(r.t * 1.3 + i) * 3; hop = Math.abs(Math.sin(r.t / 4 + i)) * 5; } ferPic(R.s.set, R.s.who[i], X + x, Y + F + 1 - hop, side[i] ? -1 : 1); }
+    /* the car: Kinan, and one seat */
+    const cx = Math.round(X + 172 + R.car * 88), cy = Math.round(Y - 148 + Math.sin(R.car * 3.14) * 5), C = pzB(cx, cy); C('#1b1220', -1, 0, 3, 9); C('#1b1220', -5, -3, 11, 6); C('#f6c445', -4, -2, 9, 4); C('#1b1220', -26, 8, 52, 6); C('#e8364b', -25, 9, 50, 4); C('#1b1220', -26, 12, 4, 38); C('#1b1220', 22, 12, 4, 38); C('#e8364b', -25, 12, 2, 37); C('#e8364b', 23, 12, 2, 37); C('rgba(160,210,255,.22)', -22, 14, 44, 24);
+    const kim = outlined(SP.kStand); ctx.drawImage(kim, 0, 0, kim.width, Math.min(kim.height, 20), cx - 20, cy + 21, kim.width, Math.min(kim.height, 20)); if (r && r.k !== 'alone') ferPic(R.s.set, R.s.who[r.k], cx + 11, cy + 42, 1);
+    C('#1b1220', -26, 36, 52, 15); C('#e8364b', -25, 37, 50, 13); C('#ff8a90', -25, 37, 50, 2); C('#ffffff', -25, 42, 50, 3);
+    if (!r && R.state === 'live') { pzT('?', cx + 11, cy + 33, 13, '#ffe9a0'); }
+    /* the notices, left and right of the cable: who must not be left alone together */
+    const rules = this.rules(R); if (R.state === 'live') pzT(R.note ? R.note[0] : 'NEVER ALONE TOGETHER:', X + 216, Y - 161, 7, R.note ? R.note[1] : '#ffe9a0');
+    rules.forEach(([a, b, t], i) => { const x = X + (i ? 286 : 36), hot = shake && r.bad.every((q) => [a, b].indexOf(R.s.who[q]) >= 0); pzPanel(x, Y - 169, 110, 28, hot ? '#ffd8d8' : '#fff8e6', hot ? '#ff5a5a' : '#8a5a34'); ferPic(R.s.set, a, x + 14, Y - 143, 1); ferPic(R.s.set, b, x + 96, Y - 143, -1); pzT(t, x + 55, Y - 154, 7, '#c8323e', 'center', 0); pzArrow(x + 55, Y - 147, 'right', '#c8323e'); });
+    if (R.state !== 'live') pzT('EVERYBODY IS ACROSS!', X + 216, Y - 161, 7, '#7dff9a');
+  },
+  key(R, b, x, y) {
+    if (b.k === 'alone') { pzBlock(x, y, '#7a86a0', '#c4cede', '#4d5870'); pzT('ALONE', x + 16, y + 11, 7, '#fff'); return; }
+    const here = R.s.side[b.k] === R.s.at && R.state === 'live' && !R.ride; pzBlock(x, y, here ? '#3f8fe0' : '#5a6684', here ? '#a8d4ff' : '#7a88a8', here ? '#285f9c' : '#3f4a64'); ctx.globalAlpha = here ? 1 : 0.4; ferPic(R.s.set, R.s.who[b.k], x + 16, y + 13, 1); ctx.globalAlpha = 1;
+  },
+  see: (R) => ({ n: R.s.who.length, bad: R.s.bad, at: R.s.at, side: R.s.side })
+};
+/* WHO DID IT? The whole family in a row (in person: they are the suspects), six clues in bags, and a bell for the last answer.
+   People and clues: 0 Mom, sock | 1 Dad, clamp | 2 Shad, pencil | 3 Annie, battery | 4 Chenoa, crumbs | 5 Grandma, mitten */
+const CASE_WHO = ['mom', 'dad', 'shad', 'annie', 'chenoa', 'grandma'], CASE_SP = ['mStand', 'dStand', 'sStand', 'annieStand', 'cStand', 'ghStand'];
+const CASE_FACT = [['ONE SINGLE SOCK', 'FOLDED AND IRONED'], ['A HOSE CLAMP', 'FITS A HYDRO VAC'], ['A CARPENTER PENCIL', 'CHEWED AT WORK'], ['A TIRED BATTERY', 'FROM A SCANNER'], ['COOKIE CRUMBS', 'FROM A RESTAURANT'], ['A FUZZY GREY MITTEN', 'KNITTED IN 1975']];
+const CASE_THING = ['SOCK', 'CLAMP', 'PENCIL', 'BATTERY', 'COOKIE', 'MITTEN'];
+const CASE_NO = [['I WAS BAKING,|MISTER!', 'WASH YOUR|HANDS FIRST!'], ['I WAS ON|THE TOILET, BUD!', 'I WAS HOLDING|THE FLASHLIGHT!'], ['I WAS PLAYING|HOCKEY, BUD!', 'NOT MINE, BUD!|NICE TRY!'], ['MY SCANNER|SAYS: NOPE!', 'WRONG PERSON,|DETECTIVE!'], ['I WAS DOING|THE DISHES!', 'NOT ME,|LITTLE BRO!'], ['I WAS NAPPING.|LOUDLY.', 'WHAT, DEAR?|NO, DEAR.']];
+const CASE_SAY = {
+  who0: ['MOM', "A sock that is folded AND ironed? That could be anybody's, mister. ...Give it here. It is cold.", 5.5],
+  who1: ['DAD', "My hose clamp! I looked EVERYWHERE for that, bud! ...I mean. What hose clamp?", 5],
+  who2: ['SHAD', "Okay, that is my pencil, bud. But I was up there for ONE minute. Who steals midnight in ONE minute?", 5.5],
+  who3: ['ANNIE', "My battery! So THAT is why my scanner stopped going ping. Nice work, detective. It still was not me!", 5.5],
+  who4: ['CHENOA', "Fine, little bro, they are MY crumbs. But all I took was a cookie. One cookie! ...Four cookies.", 5.5],
+  who5: ['GRANDMA (EDMONTON)', "That IS my mitten, sweetheart! But one little old lady can not stop a whole midnight, can she?", 5.5],
+  two: ['KINAN', "These three bags got wet. Nothing to read! But the magpie SAW them. She says who stood where.", 5],
+  three: ['KINAN', "Six clues, and every clue has an owner. So who STOLE midnight? This is it. Think, detective!", 5.5]
+};
+function caseItem(i, x, y, s) {   /* a clue, about 12 px times s; x/y its middle */
+  const Q = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + a * s), Math.round(y + b * s), Math.ceil(w * s), Math.ceil(h * s)); };
+  if (i === 0) { Q('#1b1220', -4, -6, 7, 9); Q('#1b1220', -4, 0, 10, 6); Q('#8a4aa8', -3, -5, 5, 7); Q('#8a4aa8', -3, 1, 8, 4); Q('#ffffff', -3, -5, 5, 2); Q('#f6c445', -3, -1, 5, 1); Q('#f6c445', 3, 2, 2, 3); }
+  else if (i === 1) { pzOval(x - s, y + s * 0.5, 5.4 * s, 5.4 * s, '#1b1220'); pzOval(x - s, y + s * 0.5, 4.4 * s, 4.4 * s, '#c9d2de'); pzOval(x - s, y + s * 0.5, 2.8 * s, 2.8 * s, '#1b1220'); Q('#1b1220', 1, -6, 5, 5); Q('#e8a040', 2, -5, 3, 3); }
+  else if (i === 2) { Q('#1b1220', -7, -2, 14, 5); Q('#f6c445', -5, -1, 8, 3); Q('#c8922a', -5, 1, 8, 1); Q('#ff8ad0', -7, -1, 2, 3); Q('#f0d8b0', 3, -1, 2, 3); Q('#1b1220', 5, 0, 1, 1); Q('#8a5f2a', -3, -2, 1, 2); Q('#8a5f2a', 0, -2, 1, 1); }
+  else if (i === 3) { Q('#1b1220', -6, -4, 12, 8); Q('#1b1220', 5, -2, 2, 4); Q('#44c55a', -5, -3, 6, 6); Q('#2c3038', 1, -3, 4, 6); Q('#d8dfe8', 5, -1, 1, 2); Q('#ffffff', -4, -2, 4, 1); Q('#1b1220', -3, 0, 3, 1); }
+  else if (i === 4) { pzOval(x, y, 6 * s, 5.6 * s, '#1b1220'); pzOval(x, y, 5 * s, 4.6 * s, '#d89a54'); Q('#1b1220', 2, -6, 5, 5); Q('#5a3018', -3, -2, 2, 2); Q('#5a3018', 0, 1, 2, 2); Q('#5a3018', -3, 2, 1, 1); Q('#d89a54', 5, 4, 2, 2); Q('#d89a54', 3, -5, 1, 1); }
+  else { Q('#1b1220', -5, -6, 8, 11); Q('#1b1220', 2, -2, 4, 5); Q('#9aa2b2', -4, -5, 6, 7); Q('#9aa2b2', 2, -1, 3, 3); Q('#c4cad6', -3, -4, 1, 1); Q('#c4cad6', 0, -2, 1, 1); Q('#c4cad6', -2, 0, 1, 1); Q('#ffffff', -4, 2, 6, 2); }
+}
+function caseHead(i, x, y, s) { const im = outlined(SP[CASE_SP[i]]), h = Math.min(im.height, 14); ctx.drawImage(im, 0, 0, im.width, h, Math.round(x - im.width * s / 2), Math.round(y - h * s / 2), im.width * s, h * s); }   /* (small text must stay readable: a face twice its size) */
+function caseBird(x, y) { ferPic(2, 0, x, y, -1); }
+PZV.case = {
+  wall: 'hall', noReset: true, wait: 96, trim: '#f4ead6', stone: '#3a6a5c', stone2: '#46796a', XS: [80, 128, 176, 224, 272, 320],
+  ctl: () => [[4, 0], [7, 1], [10, 2], [13, 3], [16, 4], [19, 5], [22, 'try']],
+  init(R) { R.hopP = seqOf(6, 0); R.no = seqOf(6, 0); R.runT = 0; }, busy: (R) => R.lock > 0, quiet: true,
+  owner: (R, i) => R.s.clues.slice(0, R.s.at).indexOf(i) >= 0,   /* is it known whose clue number i is? */
+  tell(R, k) { Story.q = Story.q.filter((q) => !S2SAY_AT[q.id]); const q = CASE_SAY[k]; s2Say(q[0], q[1], q[2]); },   /* (a fast detective: what waits to be said is dropped, never piled up) */
+  did(R, k, res, was) {
+    const live = was.round < 2;
+    if (res === 'no') { pzPop(R, 368, -84, 'NOT YET!', '#ffe9a0', 40); return; }
+    if (live && res === 'wrong') { R.lock = 34; R.no[k] = 40; pzHonk(); const i = R.s.row[k]; R.talk = { i: i, txt: CASE_NO[i][(R.tries - 1) % 2], t: 96 }; return; }
+    if (live) {
+      const c = was.clues[was.at]; SFX.candle(); R.hopP[k] = 52; R.talk = null; R.keep = { c: c, t: 62, at: was.at }; R.lock = 62; sparks(R.x0 + this.XS[k], R.fy - 100, 8, ['#f6c445', '#fff']); this.tell(R, 'who' + c);
+      if (res === 'round') setTimeout(() => { if (R.state === 'live' && pzNow() === R) { const q = CASE_SAY[R.s.round > 1 ? 'three' : 'two']; s2Say(q[0], q[1], q[2]); } }, 1200);
+      return;
+    }
+    if (k !== 'try') { AudioSys.noise(0.13, { freq: 2600, vol: 0.08 }); if (R.s.mark[k]) R.hopP[k] = 26; return; }
+    AudioSys.tone(988, 0.5, { type: 'triangle', vol: 0.16 }); AudioSys.tone(1976, 0.4, { type: 'sine', vol: 0.06, at: 0.02 }); R.lock = 40;
+    if (res === 'wrong') { const n = was.mark.filter(Boolean).length, i = R.s.row[R.s.miss]; R.miss = { k: R.s.miss, t: 110 }; pzHonk(); R.talk = { i: i, txt: n ? 'THEN WHOSE|' + CASE_THING[i] + ' IS THIS?' : 'NOBODY? SO IT|WALKED AWAY?', t: 130 }; }
+    else { R.hopP = seqOf(6, 96); SFX.flag(); }
+  },
+  tick(R) {
+    for (const q of [R.hopP, R.no]) for (let i = 0; i < 6; i++) if (q[i] > 0) q[i]--;
+    if (R.keep && --R.keep.t <= 0) R.keep = null; if (R.miss && --R.miss.t <= 0) R.miss = null; if (R.talk && --R.talk.t <= 0) R.talk = null; if (R.state === 'open') R.runT++;
+  },
+  /* where suspect number k is: on the platform; once it is solved they hop down and run ahead through the door to the party */
+  man(R, k) { const u = R.runT - 34 - (5 - k) * 7; if (u <= 0) return [this.XS[k], -76, 0]; const f = Math.min(1, u / 18); return [this.XS[k] + u * 3.1, -76 + 76 * f * f - Math.sin(f * 3.14) * 10, u]; },
+  board(R, X, Y, B) {
+    const s = R.s, K = R.keep, live = R.state === 'live', px = 42, pw = 306, py = -171, at = K ? K.at : s.at, rd = K ? (at < 3 ? 0 : 1) : s.round, c = K ? K.c : s.clues[at];
+    /* the growth chart from the kitchen door, borrowed for the line-up */
+    B('#1b1220', 53, -119, 294, 44); B('#efe4c8', 54, -118, 292, 43); for (let q = 0; q < 5; q++) { B(q % 2 ? '#d8c8a0' : '#c0ac7c', 54, -114 + q * 9, 292, 1); } for (const q of [58, 338]) for (let k = 0; k < 5; k++) B('#a08a5a', q, -114 + k * 9, 5, 2);
+    B('#1b1220', 48, -77, 304, 12); B('#7a3a34', 49, -76, 302, 10); B('#a4524a', 49, -76, 302, 2);
+    for (let k = 0; k < 6; k++) {
+      const i = s.row[k], [mx, my, u] = this.man(R, k), x = X + this.XS[k], dx = R.no[k] > 0 ? Math.round(Math.sin(R.no[k] / 2.2) * 2) : 0, up = R.by[k].bump > 0 && !u ? Math.round(Math.sin(R.by[k].bump / 10 * 3.14) * 4) : 0;
+      pzT(CASE_WHO[i].toUpperCase(), x, Y - 67, 7, '#ffe9a0', 'center', 0);
+      if (this.owner(R, i) && !(K && K.c === i && K.t > 30)) { const hot = R.miss && R.miss.k === k && R.miss.t % 14 < 8, Q = pzB(x + 18, Y - 106); Q('rgba(0,0,0,.25)', -7, -6, 16, 16); Q(hot ? '#ffd93d' : '#ffffff', -8, -8, 16, 16); caseItem(i, x + 18, Y - 106, hot ? 1.25 : 1); Q('#e8364b', -1, -10, 3, 3); }
+      if (mx < 470) { const h = R.hopP[k] > 0 && !u ? (R.hopP[k] - 1) % 26 + 1 : u ? u % 13 + 13 : 0; xcastDraw({ who: CASE_WHO[i], o: {}, face: u ? 1 : P.x + 5 < R.x0 + this.XS[k] ? -1 : 1, seed: i, hop: h }, X + mx + dx, Y + my - up); }
+      if (s.mark[k] && !u) { const w = 2 + Math.sin(frame / 9) * 0.3; pzOval(x, Y - 98, 17, 25, '#1b1220', w + 2); pzOval(x, Y - 98, 17, 25, '#ff3b50', w); }
+    }
+    /* the board over them: a clue and what is known about it; the magpie's cards; the last question */
+    pzPanel(X + px, Y + py, pw, 47, '#c89a68', '#6a4428', '#a87a4a'); for (let q = 0; q < 40; q++) B(q % 2 ? '#b88a58' : '#d8aa78', px + 2 + (q * 53) % (pw - 4), py + 2 + (q * 29) % 43, 2, 1);
+    if (R.talk && live && !K) {   /* a wrong answer: what that suspect has to say about it */
+      pzPanel(X + px + 14, Y + py + 6, pw - 28, 36, '#ffe9e4', '#c8323e'); caseHead(R.talk.i, X + px + 42, Y + py + 24, 2); R.talk.txt.split('|').forEach((t, j) => pzT(t, X + px + 170, Y + py + 21 + j * 17, 13, '#a8323e', 'center', 0));
+    } else if (rd === 2 || !live && !K) {
+      pzPanel(X + px + 14, Y + py + 6, pw - 28, 36, '#fff8e6', '#c8323e'); pzT(live ? 'WHO STOLE MIDNIGHT?' : 'EVERYBODY DID!', X + px + pw / 2, Y + py + 24, 14, live ? '#a8323e' : '#2b7a3c', 'center', 0); pzT(live ? 'BONK TO MARK, THEN RING THE BELL' : 'A LITTLE BIT EACH', X + px + pw / 2, Y + py + 37, 7, '#5a4632', 'center', 0);
+    } else {
+      const bx = X + px + 25, by = Y + py + 24, known = rd === 0 || K || s.easy; pzT('CLUE ' + (at + 1), bx, by - 14, 7, '#fff8e6'); { const Q = pzB(bx, by); Q('#1b1220', -18, -12, 36, 32); Q(known ? '#e8f2f6' : '#9ab4c4', -17, -11, 34, 30); Q('#ffffff', -17, -11, 34, 4); Q('#3f8fe0', -17, -7, 34, 1); if (!known) for (let q = 0; q < 6; q++) Q('#6a8a9c', -13 + (q * 7) % 26, -4 + (q * 11) % 18, 2, 4); }
+      if (known) caseItem(c, bx, by + 6, 2); else pzT('?', bx, by + 12, 14, '#1b1220', 'center', 0);
+      if (K) { pzTick2(bx + 15, by - 6, true, 1.4); pzPanel(X + px + 54, Y + py + 6, pw - 62, 35, '#eaffea', '#2b7a3c'); caseHead(c, X + px + 76, Y + py + 24, 2); pzT('THE ' + CASE_THING[c] + ' BELONGS TO', X + px + 190, Y + py + 17, 7, '#5a4632', 'center', 0); pzT(CASE_WHO[c].toUpperCase() + '!', X + px + 190, Y + py + 36, 13, '#2b7a3c', 'center', 0); }
+      else if (rd === 0) { pzPanel(X + px + 54, Y + py + 6, pw - 62, 35, '#fff8e6', '#c49a4a'); const f = CASE_FACT[c]; pzT(f[0], X + px + 176, Y + py + 17, 7, '#5a4632', 'center', 0); pzT(f[1], X + px + 176, Y + py + 36, 13, '#a8323e', 'center', 0); }
+      else {
+        const L2 = s.cards[at - 3], n = L2.length, w = n > 2 ? 82 : 100, x0 = X + px + 54 + (pw - 62 - (n * w - 8)) / 2;
+        L2.forEach((q, j) => { const x = Math.round(x0 + j * w), W2 = w - 8, m = x + W2 / 2; pzPanel(x, Y + py + 4, W2, 39, '#fff8e6', '#c49a4a'); pzT({ near: 'NEXT TO', apart: 'NOT NEXT TO', left: 'LEFT OF', right: 'RIGHT OF', end: 'AT ONE END', mid: 'NOT AT AN END' }[q.t], m, Y + py + 14, 7, q.t === 'apart' || q.t === 'mid' ? '#c8323e' : '#2b5a8a', 'center', 0);
+          if (q.x != null) { caseHead(q.x, m, Y + py + 30, 2); if (q.t === 'left') pzArrow(m - 23, Y + py + 31, 'left', '#3f8fe0'); if (q.t === 'right') pzArrow(m + 23, Y + py + 31, 'right', '#3f8fe0'); if (q.t === 'near') { pzArrow(m - 23, Y + py + 31, 'left', '#44b55a'); pzArrow(m + 23, Y + py + 31, 'right', '#44b55a'); } if (q.t === 'apart') { pzTick2(m - 23, Y + py + 31, false, 1.3); pzTick2(m + 23, Y + py + 31, false, 1.3); } }
+          else for (let d = 0; d < 6; d++) { const on = (d === 0 || d === 5) === (q.t === 'end'), Q = pzB(m - 27 + d * 11, Y + py + 30); Q('#1b1220', -5, -8, 9, 16); Q(on ? '#5fe07a' : '#d8c8a0', -4, -7, 7, 14); } });
+      }
+    }
+    pzLamps(R, X + 366, Y - 148, 3);
+    if (rd === 1 && live) { const hop = frame % 120 < 20 ? Math.abs(Math.sin(frame % 120 / 20 * 6.28)) * 3 : 0; B('#1b1220', 366, -108, 30, 5); B('#8a5f3c', 367, -107, 28, 3); caseBird(X + 381, Y - 107 - hop); pzT('I SAW IT!', X + 381, Y - 128, 7, '#ffffff'); }
+  },
+  key(R, b, x, y) {
+    if (b.k === 'try') { PZV.socks.key(R, b, x, y); return; }
+    const on = R.s.mark[b.k]; pzBlock(x, y, on ? '#e8364b' : '#d8a040', on ? '#ff9aa0' : '#ffe0a0', on ? '#a82036' : '#9a6a20'); const Q = pzB(x, y);
+    if (R.s.round > 1 || on) { ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x + 16, y + 7, 7, 4.6, 0, 0, 6.284); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1; } else { pzOval(x + 14, y + 6, 4.6, 4.6, '#1b1220', 2); pzOval(x + 14, y + 6, 3.6, 3.6, '#e8f6ff'); Q('#1b1220', 18, 9, 5, 3); }
+  },
+  see(R) { const s = R.s, wet = s.round === 1; return { row: s.row, round: s.round, at: s.at, clue: s.round === 0 ? s.clues[s.at] : null, cards: wet ? s.cards[s.at - 3] : null, mark: s.mark }; }
+};
+/* the front hall: the same green paper, cream boards and warm lamps as the party behind its door (whRoomMake), and higher than the picture */
+function pzHall() {
+  if (pzHall.c) return pzHall.c;
+  const WW = 492, c = document.createElement('canvas'); c.width = WW; c.height = 288; const g = c.getContext('2d'), R = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y) + 48, w, h); };   /* y as on the screen of a level without "up": the floor is at 192 */
+  R('#2f5a52', 0, -48, WW, 240); for (let x = 0; x < WW; x += 12) R('#356459', x, -48, 6, 202); for (let x = 9; x < WW; x += 24) for (let y = -26; y < 148; y += 18) { const o = Math.abs(y / 18 | 0) % 2 * 12; R('#8a8a56', x + o, y, 1, 3); R('#8a8a56', x + o - 1, y + 1, 3, 1); }
+  for (const x of [62, 246, 430]) { const l = g.createRadialGradient(x, 74, 4, x, 90, 110); l.addColorStop(0, 'rgba(255,214,130,.5)'); l.addColorStop(0.5, 'rgba(255,190,110,.2)'); l.addColorStop(1, 'rgba(255,180,100,0)'); g.fillStyle = l; g.fillRect(x - 110, 0, 220, 230); }
+  R('#1b1220', 0, 150, WW, 1); R('#f4ead6', 0, 151, WW, 3); R('#b8a684', 0, 154, WW, 1); R('#d9c9a6', 0, 155, WW, 31); for (let x = 0; x < WW; x += 32) { R('#b8a684', x + 3, 159, 26, 23); R('#e6d9ba', x + 4, 160, 25, 22); R('#cfbf9c', x + 5, 161, 23, 20); } R('#f4ead6', 0, 186, WW, 6); R('#b8a684', 0, 186, WW, 1); R('#8a7a5c', 0, 191, WW, 1);
+  R('#1b1220', 0, -48, 7, 240); R('#f4ead6', 0, -48, 5, 240); R('#cbbfa6', 4, -48, 1, 240); R('#3f6a4a', 8, 189, 34, 3); R('#2f5038', 8, 191, 34, 1);   /* the front door, from the inside, and its mat */
+  R('#1b1220', 0, 192, WW, 48); for (let x = 0; x < WW; x += 46) { R('#a8703f', x, 192, 45, 5); R('#c88c54', x, 192, 45, 1); R('#8a5830', x, 196, 45, 1); } R('#5a3a28', 0, 198, WW, 6); R('#6e4932', 0, 198, WW, 1); for (let y = 0; y < 5; y++) for (let x = (y % 2) * -14; x < WW; x += 28) { const k = whHash(x + 3, y); R(k < 0.33 ? '#33304a' : k < 0.66 ? '#3a3752' : '#2e2b44', x + 1, 205 + y * 7, 26, 6); }
+  pzHall.c = c; return c;
+}
+const pzCaseRoom = () => (L && L.s2 && L.s2.pz && L.s2.pz.find((R) => R.kind === 'case')) || null;
 /* THE PUZZLE ROOMS: the end */
 /* ============================================================
    THE TALLEST TREE (the Christmas level xmas-25, 2026-12-22): a real tree to climb. Its branches get shorter toward the top;
@@ -21055,8 +21367,8 @@ function draw() {
   if (cy) { ctx.save(); ctx.translate(0, -cy); }
   const xTreeB = L.s2 && L.s2.bosses.find((B) => B.tree);   /* the Christmas level THE TALLEST TREE */
   if (xTreeB) s2TreeBack(xTreeB); else if (xcBoss()) xcBack(xcBoss());
-  pzBack();   /* the puzzle rooms' walls */
   whRoomBack();   /* Christmas 4-6: the party room */
+  pzBack();   /* the puzzle rooms' walls (the case room's door stands in front of the party) */
   drawTiles(th);
   if (L.look3d) drawFlat3D(th);
   drawProps(th);
@@ -26837,7 +27149,7 @@ function julFront() {
   }
 }
 
-/* --- THE DINNER RUSH (a puzzle room, but none of the twelve: it pays in tips): every table wants something; bonk the bell over
+/* --- THE DINNER RUSH (a puzzle room, but none of the fifteen: it pays in tips): every table wants something; bonk the bell over
    the table whose plate this is. Then the speech bubbles close, and later the shade moves and they swap chairs --- */
 PZ_NAMES.rush = 'THE DINNER RUSH';
 PZ_WALLS.patio = (R, B) => {
@@ -27763,14 +28075,18 @@ function* whRoomMake() {
   R('#5a3a28', 0, F + 6, WW, 6); R('#6e4932', 0, F + 6, WW, 1); for (let y = 0; y < 5; y++) for (let x = (y % 2) * -14; x < WW; x += 28) { const k = whHash(x + 3, y); R(k < 0.33 ? '#33304a' : k < 0.66 ? '#3a3752' : '#2e2b44', x + 1, F + 13 + y * 7, 26, 6); R('rgba(255,255,255,.05)', x + 1, F + 13 + y * 7, 26, 1); }
   whCvs.room = c;
 }
-function whRoomX() { const A = L && L.arena; return A && A.K.xf === 'bread' && A.state === 'open' && L.w > A.gateR + 104 ? (A.gateR + 1) * T + 4 : null; }
+function whRoomX() { const A = L && L.arena; return A && A.K.xf === 'bread' && A.state === 'open' && L.w > A.gateR + 104 ? (A.gateR + 1) * T + 4 + (pzCaseRoom() ? 28 * T : 0) : null; }
+/* first the front hall, where he solves the case (PZV.case): its 44 px before the room, and its floor boards */
+function whHallAt() { const R = whRoomX() != null && pzCaseRoom(); if (!R) return null; const x = Math.round(R.x0 - 44 - camX); return x > W || x < -500 ? null : x; }
 function whRoomBack() {   /* before the tiles: the presents in the air stay in front of the wallpaper */
-  whWarm(); const x0 = whRoomX(); if (x0 == null) return; const x = Math.round(x0 - camX); if (x > W || x < -WH_ROOM.w - 10) return;
+  whWarm(); const hall = whHallAt(); if (hall != null) ctx.drawImage(pzHall(), 0, 0, 44, 240, hall, -48, 44, 240);
+  const x0 = whRoomX(); if (x0 == null) return; const x = Math.round(x0 - camX); if (x > W || x < -WH_ROOM.w - 10) return;
   const im = whRoom(), sx = Math.max(0, -x), dx = Math.max(0, x), w = Math.min(im.width - sx, W + 8 - dx); if (w > 0) ctx.drawImage(im, sx, 0, w, 192, dx, 0, w, 192);
   for (let q = Math.floor(sx / 13); q * 13 < Math.min(WH_ROOM.w - 44, sx + W + 20); q++) { const X = x + 8 + q * 13, y = 36 + Math.round(Math.abs(Math.sin(q * 0.42)) * 7); ctx.fillStyle = '#1f5a38'; ctx.fillRect(X - 7, y - 3, 13, 4); ctx.fillStyle = '#2f7a4a'; ctx.fillRect(X - 5, y - 4, 4, 3); ctx.fillRect(X + 2, y - 2, 3, 3); const c = XF_BULB[(q + Math.floor(frame / 30)) % 5]; ctx.fillStyle = c; ctx.fillRect(X, y, 3, 3); if (q % 3 === Math.floor(frame / 30) % 3) glowDisc(X + 1, y + 1, 6, c, 0.4); }
   for (let q = 0; q < 10; q++) { const X = x + WH_ROOM.c0 + Math.round((6.5 + q * 9.5) * T); if (X < -40 || X > W + 40) continue; ctx.fillStyle = '#1b1220'; ctx.fillRect(X, 34, 1, 14); ctx.fillStyle = '#d8a040'; ctx.fillRect(X - 6, 48, 13, 2); ctx.fillStyle = '#ffe9a8'; ctx.fillRect(X - 5, 50, 11, 5); ctx.fillStyle = '#ffffff'; ctx.fillRect(X - 3, 51, 7, 3); glowDisc(X, 54, 26, 'rgba(255,214,130,.6)', 0.55 + Math.sin(frame / 40 + q) * 0.05); }
 }
 function whRoomFloor() {   /* over the ground tiles: boards, a runner and the cellar */
+  const hall = whHallAt(); if (hall != null) ctx.drawImage(pzHall(), 0, 240, 476, 48, hall, 192, 476, 48);
   const x0 = whRoomX(); if (x0 == null) return; const x = Math.round(x0 - camX); if (x > W || x < -WH_ROOM.w - 10) return;
   const im = whRoom(), sx = Math.max(0, -x), dx = Math.max(0, x), w = Math.min(im.width - sx, W + 8 - dx); if (w > 0) ctx.drawImage(im, sx, 192, w, 48, dx, 192, w, 48);
 }
@@ -36065,7 +36381,7 @@ window.__k11 = window.__k11DevOnly() ? {
   },
   audio: () => (AudioSys.ctx ? AudioSys.ctx.state : 'none'),
   drawInfo: () => (window.__k11Draw ? Object.assign({}, window.__k11Draw) : null),
-  puz: () => pzInfo(),
+  puz: () => pzInfo(), pzNext: () => { const R = pzNow(); return R && R.state === 'live' ? PZ.next(R.kind, R.s) : null; },   /* (the answer: for the tests and the pictures only) */
   puzzle: () => (puzzle ? { kind: puzzle.kind, stage: puzzle.stage, j: puzzle.j, solved: puzzle.solved, step: puzzle.step, lamps: puzzle.lamps.slice(), order: puzzle.order.slice(),
     ents: puzzle.ents.map((e) => ({ x: e.x, on: !!e.on })), gold: puzzle.gold ? Object.assign({}, puzzle.gold) : null } : null),
   pieces: () => pieces.map((pc) => ({ x: pc.x, y: pc.y, j: pc.j, got: hasGold(L.i, pc.j), cool: pieceCool[pc.j] })),
