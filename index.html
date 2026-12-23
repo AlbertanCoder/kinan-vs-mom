@@ -27608,7 +27608,7 @@ XF.shootout = {
   },
   shoot(A, X, p, high) {
     const gx = this.netX(A) - 22; X.shots++; X.trick = null;
-    p.st = 'shot'; p.high = high; p.x0 = p.x; p.y0 = high ? clamp(A.floorY - (P.y + P.h) + 2, 4, 56) : 0; p.h = p.y0; p.vx = high ? 5.4 : 6; p.goal = gx; p.tail = [];
+    p.st = 'shot'; p.past = 0; p.high = high; p.x0 = p.x; p.y0 = high ? clamp(A.floorY - (P.y + P.h) + 2, 4, 56) : 0; p.h = p.y0; p.vx = high ? 5.4 : 6; p.goal = gx; p.tail = [];
     X.swoosh = { x: p.x, y0: P.y + P.h - 3, y1: A.floorY - 3, t: 9, high: high };
     SFX.crack(); hitStop = Math.max(hitStop, 3); sparks(p.x, A.floorY - 4 - p.h, 7, ['#ffffff', '#9fe0ff', '#f6c445']);
     pop(p.x, A.floorY - 34 - p.h, high ? 'HIGH!' : 'LOW!', 30, '#fff3b0'); arenaLog(A, 'shot', { high: high, stance: X.next });
