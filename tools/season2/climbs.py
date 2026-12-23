@@ -34,7 +34,7 @@ def storm(a, say, done, spd):
 
 def ice(a, say, done, spd):
     S = -18; L0 = frame(a, 'frost', 16, S, say, done, spd); sol = lambda k0, r0, k1, r1: a.sol(L0 + k0, r0, L0 + k1, r1)
-    sol(0, 9, 4, 9); ride(a, 'crumb', L0 + 6, 6, 3, 85, 'ice'); sol(10, 3, 15, 3)          # left, a thin bit, right: never more than three rows at a time
+    sol(0, 9, 4, 9); ride(a, 'crumb', L0 + 5, 6, 5, 110, 'ice'); sol(10, 3, 15, 3)          # left, a thin bit, right: never more than three rows at a time
     ride(a, 'crumb', L0 + 11, 0, 3, 85, 'ice'); shelf(a, L0, 14, 15, 0); sol(0, -3, 10, -3)   # up through the hole on the right: thin ice, and beside it a bit of rock that holds (2026-12-23: a clumsy player lost heart after heart waiting here)
     sol(5, -10, 5, -6); a.extra.setdefault('iceblocks', []).extend([[L0 + 5, -5], [L0 + 5, -4]])   # the door of ice, and the chimney behind it
     sol(0, -7, 2, -7); sol(6, -10, 8, -10)
