@@ -69,7 +69,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .iconbtn:focus-visible,.btn:focus-visible,.pad button:focus-visible,.lvbtn:focus-visible,.hatbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 /* stage */
-.stage{position:relative;width:100%;aspect-ratio:432/240;border:3px solid var(--edge);border-radius:8px;overflow:hidden;background:#0a0b18;box-shadow:0 0 0 3px #06070f,0 10px 30px rgba(0,0,0,.45)}
+.stage{position:relative;width:100%;aspect-ratio:432/240;border:3px solid var(--edge);border-radius:8px;background:#0a0b18;box-shadow:0 0 0 3px #06070f,0 10px 30px rgba(0,0,0,.45)}   /* no overflow:hidden (2026-12-23): cutting a moving picture to round corners cost Safari's engine a quarter of every frame; the picture's own corners end under the 3 px frame */
 .stage canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
 .stage:fullscreen{aspect-ratio:auto;border:0;border-radius:0;background:#000;display:grid;place-items:center}
 .stage:fullscreen canvas{width:100%;height:100%;object-fit:contain}
@@ -109,7 +109,7 @@ html.canfs .keys::after,html.canfs .mhint::after{content:' · F full screen'}
 .dialog .next{position:absolute;right:9px;bottom:5px;color:var(--gold);animation:bob .8s steps(2) infinite;font-size:12px}
 .dialog.typing .next{visibility:hidden}
 @keyframes bob{50%{transform:translateY(3px)}}
-.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}   /* (white needs no blend mode: it looks the same, and a blend mode makes the whole picture be put together twice) */
 .flash.on{animation:fl .16s ease-out}
 @keyframes fl{0%{opacity:.55}100%{opacity:0}}
 [hidden]{display:none!important}
@@ -17196,13 +17196,31 @@ function loop(t) {
   requestAnimationFrame(loop);
   if (!last) last = t;
   if (L && !paused) autoLiteSample(t - last);
-  acc += Math.min(120, t - last);
+  const n = framePace(t - last);
   last = t;
-  const step = 1000 / 60;
-  let guard = 0;
-  while (acc >= step && guard++ < 5) { update(); acc -= step; }
+  for (let k = 0; k < n; k++) update();
   Music.update();
-  if (L) draw();
+  /* a 120 Hz screen asks twice per step: the second time nothing has moved, so nothing is drawn. Behind the open menu 4 times a second is plenty */
+  still = paused && !el.pause.hidden ? still + 1 : 0;
+  if (L && (n || !drawnOnce) && (still < 2 || still % 15 === 0)) { draw(); drawnOnce = true; }
+}
+/* HOW MANY 60 Hz STEPS THIS SCREEN FRAME GETS (2026-12-23). A screen's own clock is rounded (Safari: whole milliseconds, 16 17 17),
+   so on a steady 60 Hz screen the plain sum sat right at the edge of a step and gave 0 steps, then 2, again and again: the picture
+   stuttered although nothing was slow (up to 12 frames in 100, measured). A frame that is within 1.2 ms of a whole number of half
+   steps (60, 120, 30 Hz) now counts as exactly that; what was rounded away is kept in paceDrift and paid back once it is a whole
+   step, so the game still runs at 60 steps a second by the real clock. Any other screen (90, 144 Hz) goes by the plain sum. */
+let paceDrift = 0, drawnOnce = false, still = 0;
+function framePace(dt) {
+  const step = 1000 / 60, half = step / 2;
+  dt = Math.max(0, Math.min(120, dt));
+  const near = Math.round(dt / half) * half;
+  if (near && Math.abs(dt - near) < 1.2) { paceDrift += dt - near; dt = near; }
+  if (paceDrift >= step) { dt += step; paceDrift -= step; } else if (paceDrift <= -step && dt >= step) { dt -= step; paceDrift += step; }
+  acc += dt;
+  let n = 0;
+  while (acc >= step - 1e-6 && n < 5) { n++; acc -= step; }
+  if (acc < 0) acc = 0;
+  return n;
 }
 /* Auto LITE (Shad 2026-10-28): after ~4 seconds of play, if more than half the frames took longer than 25 ms (under ~40 frames
    a second), the game switches to LITE effects once and says so. Choosing FULL or LITE in Settings (liteChosen) turns this off
@@ -17221,7 +17239,7 @@ function autoLiteSample(dt, forced) {
 function run() {
   if (!running) running = true;
   setOrientationUI();
-  if (!runningRAF) { runningRAF = true; last = 0; acc = 0; requestAnimationFrame(loop); }
+  if (!runningRAF) { runningRAF = true; last = 0; acc = 0; paceDrift = 0; drawnOnce = false; requestAnimationFrame(loop); }
 }
 /* ============================================================
    RENDER — backdrop
@@ -17742,14 +17760,69 @@ function drawAreaProps() {
     }
   }
 }
+/* THE LEVEL'S BLOCKS (2026-12-23): they were over half of all the drawing (about 1000 small rectangles a frame, every frame,
+   though they almost never change). Now 8 by 8 blocks are painted once into a small picture (a "chunk") and that picture is
+   drawn; a chunk is painted again only when one of its blocks, or a neighbour of one, is different. What moves by itself
+   (gifts, springs) is drawn on its own every frame. A zoomed picture (party mode, the builder) is still drawn block by block. */
+const CHUNK = 8, CHUNK_M = 2, CHUNK_TOP = 5, CHUNK_KEEP = 48;
+const chunkSets = {};
+function chunkSet(name, key) {
+  const S = chunkSets[name] || (chunkSets[name] = { L: null, key: '', m: new Map(), free: [] });
+  if (S.L !== L || S.key !== key) { for (const C of S.m.values()) S.free.push(C); S.m.clear(); S.L = L; S.key = key; }
+  return S;
+}
+function drawChunks(name, key, x0, x1, y0, y1, paint) {
+  const S = chunkSet(name, key), up = L.up | 0, w = L.w, cam = Math.round(camX), N = CHUNK + 2;
+  for (let cy = Math.floor(y0 / CHUNK); cy <= Math.floor(y1 / CHUNK); cy++) for (let cx = Math.floor(x0 / CHUNK); cx <= Math.floor(x1 / CHUNK); cx++) {
+    const id = (cy + 64) * 4096 + cx, bx = cx * CHUNK, by = cy * CHUNK;
+    let C = S.m.get(id), stale = false;
+    if (!C) {
+      if (S.m.size >= CHUNK_KEEP) { const old = S.m.keys().next().value; S.free.push(S.m.get(old)); S.m.delete(old); }   /* the one not looked at for the longest */
+      C = S.free.pop();
+      if (!C) { const c = document.createElement('canvas'); c.width = CHUNK * T + CHUNK_M * 2; c.height = CHUNK * T + CHUNK_M + CHUNK_TOP; C = { c: c, x: c.getContext('2d'), sig: new Uint8Array(N * N), any: false }; }
+      stale = true;
+    } else S.m.delete(id);
+    S.m.set(id, C);
+    let q = 0;
+    for (let ty = by - 1; ty <= by + CHUNK; ty++) for (let tx = bx - 1; tx <= bx + CHUNK; tx++, q++) {
+      const v = tx < 0 || tx >= w ? 254 : ty < -up || ty >= ROWS ? 253 : L.g[(ty + up) * w + tx] & 255;
+      if (C.sig[q] !== v) { C.sig[q] = v; stale = true; }
+    }
+    if (stale) {
+      C.any = false;
+      for (let k = 0; k < C.sig.length && !C.any; k++) C.any = C.sig[k] > 0 && C.sig[k] < 250;
+      if (C.any) {
+        const keep = ctx; ctx = C.x;
+        try {
+          ctx.clearRect(0, 0, C.c.width, C.c.height); ctx.globalAlpha = 1;
+          paint(Math.max(0, bx), Math.min(w - 1, bx + CHUNK - 1), Math.max(-up, by), Math.min(ROWS - 1, by + CHUNK - 1), bx * T - CHUNK_M, by * T - CHUNK_TOP);
+        } finally { ctx = keep; }
+      }
+    }
+    if (C.any) ctx.drawImage(C.c, bx * T - CHUNK_M - cam, by * T - CHUNK_TOP);
+  }
+}
+const tileLive = (t) => t === 3 || t === 6;   /* gifts and springs move by themselves */
+let groundShade = null;
 function drawTiles(th) {
-  const x0 = Math.floor(camX / T) - 1, x1 = Math.ceil((camX + viewW) / T) + 1, up = L.up | 0, tb = th.tileBg || th.bg;
+  const x0 = Math.max(0, Math.floor(camX / T) - 1), x1 = Math.min(L.w - 1, Math.ceil((camX + viewW) / T) + 1), up = L.up | 0, cam = Math.round(camX);
   const y0 = up ? Math.max(-up, Math.floor(camY / T)) : 0, y1 = up ? Math.min(ROWS - 1, Math.floor((camY + viewH) / T)) : ROWS - 1;
+  if (viewW === W && !builder && x1 >= x0) {
+    drawChunks('tiles', [th.ground, th.top, th.brick, th.tileBg || th.bg, L.pzClear ? L.pzClear.size : 0, L.pipeCells ? L.pipeCells.size : 0, L.sink ? L.sink.kind : '', L.arena ? L.arena.gateL + '/' + L.arena.gateR : ''].join(), x0, x1, y0, y1,
+      (a, b, c, d, ox, oy) => paintTiles(th, a, b, c, d, ox, oy, 1));
+    paintTiles(th, x0, x1, y0, y1, cam, 0, 2);
+  } else paintTiles(th, x0, x1, y0, y1, cam, 0, 0);
+  if (!groundShade) { groundShade = ctx.createLinearGradient(0, GROUND * T, 0, H); groundShade.addColorStop(0, 'rgba(0,0,0,.02)'); groundShade.addColorStop(1, 'rgba(0,0,0,.45)'); }
+  ctx.fillStyle = groundShade; ctx.fillRect(0, GROUND * T, viewW, H - GROUND * T);
+}
+/* which: 0 every block, 1 only the ones that stay still, 2 only the ones that move by themselves; (ox, oy) is the picture's top left in the level */
+function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
+  const up = L.up | 0, tb = th.tileBg || th.bg;
   for (let ty = y0; ty <= y1; ty++) {
-    for (let tx = Math.max(0, x0); tx <= Math.min(L.w - 1, x1); tx++) {
+    for (let tx = x0; tx <= x1; tx++) {
       const t = L.g[(ty + up) * L.w + tx];
-      if (!t || L.pzClear && L.pzClear.has((ty + up) * L.w + tx)) continue;
-      const sx = tx * T - Math.round(camX), sy = ty * T;
+      if (!t || which && (which === 2) !== tileLive(t) || L.pzClear && L.pzClear.has((ty + up) * L.w + tx)) continue;
+      const sx = tx * T - ox, sy = ty * T - oy;
       const cap = !solid(tx, ty - 1);
       if (isSlope(t)) {
         /* §5.1 slope shading: 3-tone body, 1 px light rim on the mask line,
@@ -17928,9 +18001,6 @@ function drawTiles(th) {
       }
     }
   }
-  const dg = ctx.createLinearGradient(0, GROUND * T, 0, H);
-  dg.addColorStop(0, 'rgba(0,0,0,.02)'); dg.addColorStop(1, 'rgba(0,0,0,.45)');
-  ctx.fillStyle = dg; ctx.fillRect(0, GROUND * T, viewW, H - GROUND * T);
 }
 /* a hidden block's glint: 0..1 for 10 frames out of every 240 (4 s), offset per column */
 function hiddenGlint(tx) { const g = (frame + tx * 37) % 240; return g < 10 ? (g < 5 ? g + 1 : 10 - g) / 5 : 0; }
@@ -20757,14 +20827,15 @@ function drawVignette(light) {
 /* World 11's flat-plane 3D look: every exposed tile face gains depth (light top face,
    dark right side) so the level reads as extruded blocks — while gravity, collision and
    every gameplay rule stay perfectly FLAT (this is never the archived galaxy3d morph). */
+let flatShade = null;
 function drawFlat3D(th) {
   const up = L.up | 0;
   const x0 = Math.max(0, Math.floor(camX / T) - 1), x1 = Math.min(L.w - 1, Math.ceil((camX + viewW) / T) + 1);
   const y0 = up ? Math.max(-up, Math.floor(camY / T)) : 0, y1 = up ? Math.min(ROWS - 1, Math.floor((camY + viewH) / T)) : ROWS - 1;
-  for (let ty = y0; ty <= y1; ty++) {
-    for (let tx = x0; tx <= x1; tx++) {
+  const faces = (a, b, c, d, ox, oy) => {
+    for (let ty = c; ty <= d; ty++) for (let tx = a; tx <= b; tx++) {
       if (!L.g[(ty + up) * L.w + tx]) continue;
-      const sx = tx * T - Math.round(camX), sy = ty * T;
+      const sx = tx * T - ox, sy = ty * T - oy;
       if (!solid(tx, ty - 1)) {   /* a light top face on every exposed block */
         ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(sx, sy - 4, T, 4);
         ctx.fillStyle = 'rgba(255,255,255,.38)'; ctx.fillRect(sx, sy - 4, T, 1);
@@ -20774,11 +20845,10 @@ function drawFlat3D(th) {
         ctx.fillStyle = 'rgba(0,0,0,.26)'; ctx.fillRect(sx + T - 4, sy - 4, 4, T + 4);
       }
     }
-  }
-  const g = ctx.createLinearGradient(0, 0, 0, H);   /* the nearer (lower) scene sits in soft shadow */
-  g.addColorStop(0, 'rgba(0,0,0,0)');
-  g.addColorStop(1, 'rgba(6,4,18,.22)');
-  ctx.fillStyle = g;
+  };
+  if (viewW === W && !builder && x1 >= x0) drawChunks('flat3d', '', x0, x1, y0, y1, faces); else faces(x0, x1, y0, y1, Math.round(camX), 0);
+  if (!flatShade) { flatShade = ctx.createLinearGradient(0, 0, 0, H); flatShade.addColorStop(0, 'rgba(0,0,0,0)'); flatShade.addColorStop(1, 'rgba(6,4,18,.22)'); }   /* the nearer (lower) scene sits in soft shadow */
+  ctx.fillStyle = flatShade;
   ctx.fillRect(0, 0, W, H);
 }
 function draw() {

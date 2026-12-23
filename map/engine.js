@@ -594,9 +594,9 @@ addEventListener('keydown',e=>{if(!mounted||!cv.isConnected||e.ctrlKey||e.metaKe
 function css(){if(document.getElementById('km-style'))return;const s=document.createElement('style');s.id='km-style';s.textContent=
   '.km-root{display:grid;grid-template-areas:"scr scr scr" "l cap r";grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;gap:10px;width:100%;height:100%;min-height:0}'+
   '.km-stage{grid-area:scr;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}'+
-  '.km-screen{position:relative;flex:none;border:3px solid #3a3f86;border-radius:6px;background:#000;overflow:hidden;box-shadow:0 6px 0 #0b0c22;perspective:700px;width:100%;aspect-ratio:432/240}'+
+  '.km-screen{position:relative;flex:none;border:3px solid #3a3f86;border-radius:6px;background:#000;box-shadow:0 6px 0 #0b0c22;perspective:700px;width:100%;aspect-ratio:432/240}'+
   '.km-canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;outline:none;transition:transform 1.2s ease;transform-origin:50% 70%}'+
-  '.km-canvas.three{transform:rotateX(40deg) scale(.9)}'+
+  '.km-canvas.three{transform:rotateX(40deg) scale(.9)}.km-screen:has(.three){overflow:hidden}'+
   '.km-cap{grid-area:cap;margin:0;min-width:0;display:grid;align-content:center;gap:2px;text-align:center;line-height:1.2;visibility:hidden}.km-cap.on{visibility:visible}'+
   '.km-cap b{font-family:"Pixelify Sans",ui-monospace,monospace;font-size:22px;color:#f6c445;overflow-wrap:anywhere}.km-cap span{font-size:16px;color:#eef0ff}'+
   '.km-side{display:flex;gap:12px;align-items:center}.km-l{grid-area:l}.km-r{grid-area:r;justify-content:flex-end}'+
