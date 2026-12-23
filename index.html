@@ -16817,7 +16817,8 @@ function s2Banner(text) { pop(P.x - 40, P.y - 30, text, 80, '#f6c445'); SFX.powe
 function s2After() {
   const S = L.s2; s2PipsOff();
   for (const c of S.cps) if (!c.hit && P.x >= c.x && Math.abs(P.y + P.h - c.y) < 4 * T) {
-    c.hit = true; cpHit = true; spawn = { x: c.x, y: c.y - P.h };
+    c.hit = true; if (isXmas(L.levelId) && cpHit && spawn.x > c.x && S.cps.some((q) => q.hit && q.x > c.x)) continue;   /* a flag he went past too high or too low never takes him back behind a later one */
+    cpHit = true; spawn = { x: c.x, y: c.y - P.h };
     if (c.x < 8 * T && levelFresh()) continue;   /* the flag he starts beside is not news */
     SFX.flag(); toast('<b>CHECKPOINT!</b> 🚩', 1300); sparks(c.x + 6, c.y - 10, 12, ['#44c55a', '#fff', '#f6c445']);
   }

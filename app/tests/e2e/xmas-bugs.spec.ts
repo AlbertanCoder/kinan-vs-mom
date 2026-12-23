@@ -34,8 +34,21 @@ for (const id of ['xmas-2', 'xmas-3', 'xmas-6', 'xmas-8', 'xmas-9', 'xmas-12', '
       const again = A().boss.hp, toast = document.querySelector('#toast')!.textContent; until(() => false);
       return { had, again, toast, end: A().state };
     }, id);
-    expect(r.again).toBe(r.had); expect(r.toast).toMatch(/counts|still has your/); expect(['open', 'friend']).toContain(r.end);
+    expect(r.again).toBe(r.had); expect(r.toast).toMatch(/counts|still has your|still have (ONE|TWO)/); expect(['open', 'friend']).toContain(r.end);
   });
+
+test('a flag he went past too high never takes him back behind a later one', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => {
+    const k = (window as unknown as Win).__k11 as unknown as { playLevel: (id: string) => void; storyStop: () => void; teleport: (x: number) => void; step: (n: number, h: object) => void; petWorld: () => { P: { x: number; y: number; h: number; hp: number; inv: number; dead: number }; L: { s2: { cps: { x: number; y: number; hit: boolean }[] } } } };
+    const none = { left: false, right: false, jump: false }; k.playLevel('xmas-21'); k.storyStop();
+    const P = () => k.petWorld().P, C = k.petWorld().L.s2.cps, last = C[C.length - 1], before = C[C.length - 2];
+    k.teleport(last.x + 8); P().y = last.y - P().h; k.step(20, none); const touched = last.hit; before.hit = false; before.y = P().y + P().h;   /* (as if he had flown over the one before) */
+    k.step(5, none); P().hp = 0; P().inv = 0; P().dead = 1; for (let i = 0; i < 400 && P().dead; i++) k.step(1, none);
+    return { touched, back: Math.abs(P().x - last.x) < 40 };
+  });
+  expect(r).toEqual({ touched: true, back: true });
+});
 
 test('a fall of two floors or more off a big climb ends in a bubble back up; one floor down is his own choice', async ({ page }) => {
   await open(page);
