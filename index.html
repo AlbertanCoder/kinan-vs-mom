@@ -13164,7 +13164,7 @@ function drawSquirrel(x, y, s, dir, mood) {
 }
 /* the summit creatures (the crab's fight) */
 function s2SummitDraw(look, c, x, y, tell) {
-  if (look === 'squirrel') { drawSquirrel(x + c.w / 2, y + c.h, 1, c.dir, c.st === 'friend' ? 'happy' : c.st === 'tired' ? 'dizzy' : tell ? 'tell' : c.st === 'charge' ? 'run' : ''); return; }
+  if (look === 'squirrel') { drawSquirrel(x + c.w / 2, y + c.h, 1, c.dir, c.st === 'friend' ? 'happy' : c.st === 'tired' || c.st === 'dazed' ? 'dizzy' : tell || c.st === 'wake' ? 'tell' : c.st === 'charge' ? 'run' : ''); return; }
   const R = (col, a, b, w, h) => { ctx.fillStyle = col; ctx.fillRect(x + a, y + b, w, h); };
   const fr = c.st === 'friend', up = tell ? -10 : 0;
   if (look === 'frog') {
@@ -14008,8 +14008,14 @@ function s2CrabTick(B) {
     }
   } else if (c.st === 'tired') {
     if (c.t <= 0) { c.st = 'walk'; c.t = 80 - ph * 14; }
+  } else if (c.st === 'dazed') {   /* 2026-12-23 (an outside check: Kinan came down from a good stomp onto a creature that hurt again already): after every stomp it is dizzy, harmless and throws nothing until he has landed and stands clear; it backs away from him meanwhile */
+    c.x = clamp(c.x - toK * 1.1, lo, hi);
+    if (c.t <= 0 && (P.onGround || c.t < -60)) { c.st = 'wake'; c.t = 26; AudioSys.tone(520, 0.1, { vol: 0.06 }); }
+  } else if (c.st === 'wake') {   /* it shakes its head under a red "!": now he can see that it is about to be dangerous again */
+    c.dir = toK; if (c.t <= 0) { c.st = 'walk'; c.t = 72 - ph * 8; c.soft = true; }
   }
   const hit = s2BoxHit(s2CrabBox(B));
+  if (!hit) c.soft = false;   /* still touching him as it gets up: harmless until they are apart once */
   if (B.hitCd > 0) B.hitCd--;
   if (hit === 1 && c.st === 'tired' && !(B.hitCd > 0)) {
     B.hits++; c.up = 0; B.hitCd = 30; P.vy = -7; P.cuttable = false; SFX.stomp(); flashScreen();
@@ -14018,8 +14024,9 @@ function s2CrabTick(B) {
       B.state = 'friend'; c.st = 'friend'; s2Gate(B.gateCol, B.gateTop, Math.round(B.summitY / T) - 1, false); Music.play(L.song || 'stage'); SFX.win();
       B.talkIds = [s2Say(S2_SUMMITS[B.summit].who, S2_SUMMITS[B.summit].friend, 3.4)]; s2AfterLines(B);
       addCandle(15); pop(P.x, P.y - 20, '+15', 50, null, true);
-    } else { c.st = 'walk'; c.t = 54; c.x = clamp(c.x - toK * 20, lo, hi); s2Banner(['', S2_SUMMITS[B.summit].smart[0], S2_SUMMITS[B.summit].smart[1], 'ONE MORE STOMP!'][B.hits]); }
-  } else if (hit === 1 && c.st !== 'tired') { P.vy = -5; hurt({ x: c.x + c.w / 2, y: B.summitY }); }
+    } else { c.st = 'dazed'; c.t = 62 - ph * 6; B.bubbles = []; B.waves = []; c.x = clamp(c.x - toK * 20, lo, hi); s2Banner(['', S2_SUMMITS[B.summit].smart[0], S2_SUMMITS[B.summit].smart[1], 'ONE MORE STOMP!'][B.hits]); }
+  } else if (c.st === 'dazed' || c.st === 'wake' || c.soft) { if (hit === 1) { P.vy = -4.6; P.cuttable = false; SFX.spring(); } }
+  else if (hit === 1 && c.st !== 'tired') { P.vy = -5; hurt({ x: c.x + c.w / 2, y: B.summitY }); }
   else if (hit === -1 && c.st !== 'tired') hurt({ x: c.x + c.w / 2, y: B.summitY });
 }
 /* a fall or a lost fight: back at the checkpoint, the fight starts fresh (the gates open again). A lost SUMMIT fight
@@ -14100,12 +14107,12 @@ function drawS2Bosses() {
       }
       if (B.crab) {
         if (B.crab.st === 'aim' || B.crab.st === 'drop' || B.crab.st === 'leap') s2LeapShadow(B, ox);
-        const c = B.crab, bx = s2CrabBox(B), x = bx.x - ox, y = bx.y, tell = c.st === 'tell' || (c.st === 'walk' && c.t > 30 && c.t <= 44);
+        const c = B.crab, bx = s2CrabBox(B), x = bx.x - ox, y = bx.y, tell = c.st === 'tell' || c.st === 'wake' || (c.st === 'walk' && c.t > 30 && c.t <= 44);
         s2SummitDraw(B.summit, c, x, y, tell);
         if (tell && frame % 16 < 10) { ctx.fillStyle = '#e8364b'; ctx.fillRect(x + c.w / 2 - 1, y - 22, 3, 9); ctx.fillRect(x + c.w / 2 - 1, y - 11, 3, 3); }
-        if (c.st === 'tired') {   /* dizzy stars and the gold ▼: stomp him now */
+        if (c.st === 'tired' || c.st === 'dazed') {   /* dizzy stars (harmless); the gold ▼ only while a stomp counts */
           for (let k = 0; k < 3; k++) { const a = frame / 9 + k * 2.1; ctx.fillStyle = '#f6c445'; ctx.fillRect(x + c.w / 2 + Math.cos(a) * 12, y - 6 + Math.sin(a) * 3, 3, 3); }
-          const b = Math.round(Math.sin(frame / 5) * 2); ctx.fillStyle = '#f6c445'; ctx.fillRect(x + c.w / 2 - 5, y - 22 + b, 11, 3); ctx.fillRect(x + c.w / 2 - 3, y - 19 + b, 7, 2); ctx.fillRect(x + c.w / 2 - 1, y - 17 + b, 3, 2);
+          if (c.st === 'tired') { const b = Math.round(Math.sin(frame / 5) * 2); ctx.fillStyle = '#f6c445'; ctx.fillRect(x + c.w / 2 - 5, y - 22 + b, 11, 3); ctx.fillRect(x + c.w / 2 - 3, y - 19 + b, 7, 2); ctx.fillRect(x + c.w / 2 - 1, y - 17 + b, 3, 2); }
         }
         if (c.st === 'friend') { ctx.fillStyle = '#ff6fae'; ctx.fillRect(x + 12, y - 10, 2, 2); ctx.fillRect(x + 16, y - 10, 2, 2); ctx.fillRect(x + 13, y - 8, 4, 2); }
         const SC = S2_SUMMIT_SHOTS[B.summit] || S2_SUMMIT_SHOTS.crab; for (const q of B.bubbles) { ctx.fillStyle = SC[0]; ctx.fillRect(q.x - ox - 3, q.y - 3, 7, 7); ctx.fillStyle = SC[1]; ctx.fillRect(q.x - ox - 2, q.y - 2, 5, 5); }
