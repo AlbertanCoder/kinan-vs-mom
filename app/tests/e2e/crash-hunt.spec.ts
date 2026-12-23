@@ -53,3 +53,11 @@ test('two tabs at once: the levels finished in one are never lost by a save in t
   await two.evaluate(() => (document.querySelector('#menuBtn') as HTMLElement).click()); await press(two, '#titleBtnP'); await press(two, '#newBtn'); await press(two, '#startOverYes');
   expect((await saved(two)).levelsBeaten).toEqual({});
 });
+
+test('a save with one broken field and no good backup: the finished levels are still there', async ({ page }) => {
+  for (const [k, v] of [['pets', null], ['pets', 'x'], ['beaten', null], ['unlocked', 'x']] as [string, unknown][]) {
+    const s = JSON.stringify({ ...SAVE, [k]: v }); if (page.url() === 'about:blank') await open(page);
+    await page.evaluate(([key, a]) => { localStorage.setItem(key, a); localStorage.setItem(key + '-backup', '{"unlocked":1,"bea'); }, [KEY, s]); await page.reload(); await ready(page);
+    const p = await page.evaluate(() => (window as unknown as Win).__k11.progress()); expect([k, p.levelsBeaten, p.xmas]).toEqual([k, { '1-1': 1 }, { 'xmas-1': 1 }]);
+  }
+});

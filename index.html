@@ -1570,6 +1570,17 @@ function readProgressRecord(key) {
     return validProgressRecord(value) ? value : null;
   } catch (e) { return null; }
 }
+/* no good copy left at all (2026-12-23: one broken field, like pets: null, and every finished level was gone): a save that still says
+   which levels he has finished is mended instead; loadProgress puts the rest right, field by field */
+function mendRecord(key) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key)), has = (o) => !!o && typeof o === 'object' && Object.keys(o).length > 0;
+    if (!v || typeof v !== 'object' || Array.isArray(v) || !(has(v.levelsBeaten) || has(v.xmas) || has(v.beaten))) return null;
+    const m = Object.assign({}, v, { unlocked: Number.isFinite(Number(v.unlocked)) ? v.unlocked : 1, beaten: Array.isArray(v.beaten) ? v.beaten : [] });
+    if (!validProgressRecord(m)) delete m.pets;
+    return validProgressRecord(m) ? m : null;
+  } catch (e) { return null; }
+}
 function writeProgressRecord(key, value) {
   if (!validProgressRecord(value)) return false;
   try {
@@ -9123,6 +9134,7 @@ function loadProgress() {
     p = readProgressRecord(SAVE_BACKUP_KEY);
     recovered = !!p;
   }
+  if (!p) { p = mendRecord(SAVE_KEY) || mendRecord(SAVE_BACKUP_KEY); recovered = !!p; }
   if (!p && GUEST) p = guestSeed();   /* Annie's link: never the main save, never the original game's old save */
   if (!p) {
     /* carry over progress from the original game (save key "k11v3") */
