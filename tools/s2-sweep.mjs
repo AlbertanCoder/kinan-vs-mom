@@ -373,7 +373,7 @@ function pageInstall() {
           if (ok && roof && !P.rideM) { ok = false; tx = want; }
           if (ok) { wantJump = true; holdN = Math.min(40, 8.2 / G1); } else if (Math.abs(tx - cx) < 3) still = true;
         } else if (!ice && door != null && cx > door - T) tx = door - 2 * T;
-        else if (!ice) {
+        else if (!ice || !(a0.seed % 2)) {   /* (the ones that go round the door of ice stand still while they look, too) */
           const sp = m.hopF.filter((q) => q.k === 2 && Math.abs(q.y - feet) < 4 && cur && q.x1 >= cur.x0 - 4 && q.x0 <= cur.x1 + 4)[0];
           if (sp) tx = (sp.x0 + sp.x1) / 2; else { tx = cur ? Math.max(cur.x0 + 10, Math.min(cur.x1 - 10, P.rideM ? (cur.x0 + cur.x1) / 2 : cx)) : cx; if (Math.abs(tx - cx) < 5) still = true; }
         }

@@ -33,7 +33,7 @@ RAMP = {1: .10, 2: .16, 3: .22, 4: .28, 5: .34, 6: .40,   7: .20, 8: .42, 9: .46
 # (7, 13 and 19 come right after a big boss: a breather, easier than what came before; Shad, 2026-12-23)
 # the levels a clumsy robot found too soft for their world (tools/s2-sweep.mjs --clumsy): busier runs, the same pits
 BUSY = {8: .60, 11: .60, 12: .76, 15: .76, 18: .90}
-CLIMB = {4: .6, 11: .68, 17: .68, 23: .82}   # how fast what rises comes up behind him
+CLIMB = {4: .6, 11: .68, 17: .8, 23: .82}   # how fast what rises comes up behind him
 # the lay of the land, one per place (tools/season2/land.py): how many rows it rises, what kind of ground, how lively
 LAND = {1: (3, 'hills', .8), 2: (3, 'mix', .7), 3: (4, 'steps', .9), 4: (3, 'steps', .7), 5: (4, 'mix', .8), 6: (2, 'steps', .7),
         7: (3, 'steps', .7), 8: (3, 'hills', .8), 9: (3, 'steps', .9), 10: (4, 'mix', .8), 11: (5, 'steps', .8), 12: (5, 'mix', .8),
