@@ -30757,7 +30757,7 @@ Object.assign(ARENA_LINES, {
   t_x_for_k2: ['KINAN', "...Big bro? Why are you sweating? It's minus thirty.", 3.4, true],
   t_x_rex_01: ['ROBO-REX', 'RAWR! NO MIDNIGHT! NO NAP! REX HAS BEEN AWAKE SO LONG!', 4.2, true],
   t_x_rex_k1: ['KINAN', "Rex, it's ME! ...Oh no. His bedtime is midnight, and midnight never CAME!", 3, true],
-  t_x_rex_s1: ['SHAD', "He's overtired, bud. That's all. Jump his stomps, stay away from the tail, and fix a wire when he cools down!", 5.8, true],
+  t_x_rex_s1: ['SHAD', "He's just overtired, bud. Get behind the pillows and shine your light in his eyes. He'll belly flop into bed!", 6.2, true],
   t_x_rex_p2: ['ROBO-REX', 'REX IS NOT CRANKY! REX IS NOT CRANKYYYY!', 3.2, true],
   t_x_rex_p3: ['MOM', "Oh, I know that voice. That's a dinosaur who needs a blanket.", 4, true],
   t_x_rex_d1: ['ROBO-REX', 'Rex... sleepy now. Tall man with big truck was here. Told Rex a joke. Rex did not get it.', 5.4, true],
@@ -31902,7 +31902,7 @@ Object.assign(ARENA_KINDS, {
     hint: 'Get behind the <b>PILLOWS</b>, turn to him and hold your flashlight still. He runs at the light: FLUMP!',
     smarter: ['The pillows are on the other side now. And his big <b>YAWN</b> pulls you in: run away from it!', 'Now there are <b>TWO</b> heaps, and one is a sleeping skeleton. Real pillows have feathers!'],
     friend: '🦖 <b>ROBO-REX IS ASLEEP!</b> Shhh. Mom found him a blanket.',
-    lines: { intro: ['t_x_rex_01', 't_x_rex_k1'], retry: ['t_x_rex_01'], phase: [null, 't_x_rex_p2', 't_x_rex_p3'], first: {}, defeat: ['t_x_rex_d1', 't_x_rex_d2'] },   /* (t_x_rex_s1 speaks of wires to fix: it belongs to the old fight) */
+    lines: { intro: ['t_x_rex_01', 't_x_rex_k1', 't_x_rex_s1'], retry: ['t_x_rex_01'], phase: [null, 't_x_rex_p2', 't_x_rex_p3'], first: {}, defeat: ['t_x_rex_d1', 't_x_rex_d2'] },
     phases: [
       { walk: 0.5, windup: 82, rest: 104, tired: 100, pattern: ['wave', 'sweep'], n: 1, speed: 0.75 },
       { walk: 0.6, windup: 74, rest: 90, tired: 100, pattern: ['yawn', 'wave', 'sweep'], n: 1, speed: 0.85 },

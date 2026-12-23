@@ -199,6 +199,10 @@ def write(self, path, header):   # nobody on foot stands where a jump over a pit
                     f[0] = free[0] if free else -99
         a.foes = [f for f in a.foes if f[0] != -99]
     _wr(self, path, header)
+    # no padding after commas and colons, never inside a text: the whole game is kept for playing offline, and that has a limit
+    import re
+    t = open(path, encoding='utf-8').read(); i = t.index('KinanLevels.register('); parts = re.split(r'("(?:[^"\\]|\\.)*")', t[i:])
+    open(path, 'w', encoding='utf-8').write(t[:i] + ''.join(q if k % 2 else re.sub(r'([,:]) +', r'\1', q) for k, q in enumerate(parts)))
 Level.write = write
 def crowd(L, per100):   # World 4 is the busiest one (2026-12-23, an outside check: "7.0 monsters per 100 columns in World 3, 6.4 in World 4"): more of the place's own, spread over the runs that have the most room
     acts = L.acts; width = sum(a.c for a in acts); spots = []
