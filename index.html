@@ -11264,6 +11264,10 @@ function updatePlayer() {
     if (input.jumpBuf > 0) input.jumpBuf--;
   }
 
+  if (P.rest > 0) {   /* Christmas: back at a flag he is safe until he does something (half a minute at most) */
+    if (input.left || input.right || input.jump || input.down || input.up || input.atk || padIn.left || padIn.right || padIn.jump || padIn.down || padIn.fire) P.rest = 0;
+    else { P.rest--; P.inv = Math.max(P.inv, 91); }
+  }
   if (P.inv > 0) P.inv--;
   if (P.squash > 0) P.squash--;
   if (P.stretch > 0) P.stretch--; else P.springStretch = false;
@@ -11476,7 +11480,7 @@ function levelRespawn() {
   if (L.arena && L.arena.state === 'fight') { L.deathX = L.arena.spotX; arenaReset(L.arena); }
   const sp = noteDeathSpot(L.deathX != null ? L.deathX : P.x);
   L.deathX = null;
-  P.hp = P.max; P.dead = 0; P.inv = 110; P.vx = 0; P.vy = 0;
+  P.hp = P.max; P.dead = 0; P.inv = 110; P.vx = 0; P.vy = 0; P.rest = isXmas(L.levelId) ? 1800 : 0;
   shots = []; dad = null; bro = null;
   P.x = spawn.x; P.y = spawn.y;   /* the checkpoint once he touched it, else the level's start */
   if (s2spot) { P.x = s2spot.x; P.y = s2spot.y; }   /* Season 2: a lost summit fight starts over at the summit */
@@ -19850,7 +19854,7 @@ function drawPlayer() {
     ctx.fillStyle = 'rgba(0,0,0,.22)';
     ctx.beginPath(); ctx.ellipse(sx + 8, sy + 18, 7, 2.4, 0, 0, 6.284); ctx.fill();
   }
-  if (P.inv > 0 && Math.floor(frame / 4) % 2 && !P.dead) ctx.globalAlpha = 0.4;   /* §1.2: flicker 4f on / 4f off */
+  if (P.inv > 0 && Math.floor(frame / (P.rest > 0 ? 14 : 4)) % 2 && !P.dead) ctx.globalAlpha = P.rest > 0 ? 0.65 : 0.4;   /* §1.2: flicker 4f on / 4f off */
   if (P.rush > 0) {
     const hue = (frame * 0.8) % 360;
     ctx.globalAlpha = 0.22;

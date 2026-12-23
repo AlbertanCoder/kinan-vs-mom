@@ -236,7 +236,22 @@ class Act:
             H[c0 - 1] = None
             if c1 + 1 < self.c: H[c1 + 1] = None
         return self.pack(H, sol, self.extra.get('floor'))
+    def flags(self, H, most=105):
+        """more checkpoint flags in a long act (Christmas, 2026-12-23: one fall in the clock tower cost him 115 columns). A flag only goes where the
+        ground is flat and nothing is going on, after the land is made, so no level changes its shape. A puzzle room saves his place by itself."""
+        E = self.extra; rooms = [q['col'] for q in E.get('puzzles', [])]; end = E['arena']['col'] if E.get('arena') else self.c
+        no = [(x - 3, x + 30) for x in rooms] + [(h[0] - 4, h[2] + 5) for h in self.hazards] + [(f[0] - 1, f[0] + 1) for f in self.foes] + [(c[0] - 2, c[0] + 2) for c in E.get('cast', [])]   # (he comes back with two safe seconds)
+        no += [(t[0] - 2, t[0] + 2) for v in self.tiles.values() for t in v] + [(q[0] - 2, q[2] + 2) for q in self.solid if q[1] < 12]
+        no += [(q[1] - 5, q[1] + 6) for k in ('toys2', 'w3', 'toys4', 'july', 'rides') for q in E.get(k, []) if len(q) > 1 and isinstance(q[1], int)]
+        calm = {c for r in self.route if r[0] in ('run', 'open_area') and r[2] and r[2][0] >= 5 for c in range(r[1], r[1] + r[2][0] - 1)}
+        ok = [c for c in sorted(calm) if c > 20 and c < end - 12 and c + 3 < self.c and H[c] is not None and H[c] % 16 == 0 and all(H[k] == H[c] for k in range(c, c + 2)) and not any(p <= c <= q for p, q in no)]
+        saves = sorted([c[0] for c in self.cps] + [x + 28 for x in rooms])
+        while ok:
+            S = saves + [end]; g, x0, x1 = max((S[k + 1] - S[k], S[k], S[k + 1]) for k in range(len(S) - 1)); mid = [c for c in ok if x0 + 35 <= c <= x1 - 25]
+            if g <= most or not mid: break
+            c = min(mid, key=lambda c: abs(c - (x0 + x1) / 2)); saves = sorted(saves + [c]); self.cps = sorted(self.cps + [[c, H[c] // 16]])
     def pack(self, H, sol, own):
+        if own is True and hasattr(self.L, 'xn'): self.flags(H)
         a = {'id': self.id, 'name': self.name, 'cols': self.c, 'heights': H if own else '@H%d' % self.c}
         if self.extra.get('dark'): a['dark'] = self.extra['dark']
         a['s2checkpoints'] = self.cps
