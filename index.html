@@ -20033,6 +20033,7 @@ function drawPlayer() {
   ctx.scale(scaleX, scaleY);
   ctx.translate(-8, -18);
   if ((s2face || P.face) < 0) { ctx.translate(16, 0); ctx.scale(-1, 1); }
+  if (L && isXmas(L.levelId)) { if (img === KS.kStand && walking && P.skid <= 3) img = xStep(KS.kWalk, img, Math.floor(P.anim) + 1); img = xLive(img); }
   ctx.drawImage(outlined(img), -1, -1);   /* a dark outline so he stands out from busy rooms */
   drawBeltOn(ctx, beltRank());   /* taekwondo: his belt, tied at the waist (the colour he has earned) */
   if (P.kickT > 0) drawKickSwoosh(ctx, KICK_F - P.kickT);
@@ -20081,7 +20082,7 @@ function drawHelpers() {
     ctx.fillStyle = 'rgba(0,0,0,.20)';
     ctx.beginPath(); ctx.ellipse(Math.round(dad.x - camX) + 6, dad.y + 18, 6, 2, 0, 0, 6.284); ctx.fill();
     const dface = dad.state === 'out' ? -(dad.dir || 1) : (dad.vac > 0 ? dad.face : (dad.dir || 1));   /* fixes run 2: one who leapt in from the right faces left */
-    if (isXmas(L.levelId)) xTurnSprite(xTurn(dad, dad.x + 6, dface, dad.state !== 'act'), img, dad.x - camX - 2, dad.y); else drawSprite(img, dad.x - camX - 2, dad.y, dface);
+    if (isXmas(L.levelId)) xTurnSprite(xTurn(dad, dad.x + 6, dface, dad.state !== 'act'), dad.state === 'act' ? img : dad.mom ? xStep(SP.mWalk, SP.mStand, Math.floor(frame / 7)) : xStep(SP.dWalk, SP.dStand, Math.floor(frame / 7)), dad.x - camX - 2, dad.y); else drawSprite(img, dad.x - camX - 2, dad.y, dface);
     if (dad.vac > 0) {
       /* the hydro vac hose: a grey tube from Dad's hands, nozzle pointing where he faces */
       const hx = Math.round(dad.x - camX + (dface > 0 ? dad.w : 0)), hy = Math.round(dad.y + 9);
@@ -20098,7 +20099,7 @@ function drawHelpers() {
     const img = bro.state === 'jump' ? SP.sJump : (bro.state !== 'act' && Math.floor(frame / 14) % 2 ? SP.sWalk : SP.sStand);
     ctx.fillStyle = 'rgba(0,0,0,.20)';
     ctx.beginPath(); ctx.ellipse(Math.round(bro.x - camX) + 6, bro.y + 18, 6, 2, 0, 0, 6.284); ctx.fill();
-    { const bf = bro.state === 'out' ? -(bro.dir || 1) : (bro.dir || 1); if (isXmas(L.levelId)) xTurnSprite(xTurn(bro, bro.x + 6, bf, bro.state !== 'act' && bro.state !== 'jump'), img, bro.x - camX - 2, bro.y); else drawSprite(img, bro.x - camX - 2, bro.y, bf); }
+    { const bf = bro.state === 'out' ? -(bro.dir || 1) : (bro.dir || 1); if (isXmas(L.levelId)) xTurnSprite(xTurn(bro, bro.x + 6, bf, bro.state !== 'act' && bro.state !== 'jump'), bro.state === 'act' || bro.state === 'jump' ? img : xStep(SP.sWalk, SP.sStand, Math.floor(frame / 7)), bro.x - camX - 2, bro.y); else drawSprite(img, bro.x - camX - 2, bro.y, bf); }
     if (bro.state === 'jump' || (bro.state === 'act' && bro.t < 25)) {
       ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👊', bro.x - camX + 16, bro.y + (bro.state === 'jump' ? 2 : 16));
     }
@@ -20107,7 +20108,7 @@ function drawHelpers() {
     const walking = Math.abs(a.vx) > 0.2 && a.onGround;
     ctx.fillStyle = 'rgba(0,0,0,.20)';
     ctx.beginPath(); ctx.ellipse(Math.round(a.x - camX) + 6, a.y + a.h, 6, 2, 0, 0, 6.284); ctx.fill();
-    { const im = walking && Math.floor(frame / 14) % 2 ? SP.cWalk : SP.cStand, af = a.vx < 0 ? -1 : 1; if (isXmas(L.levelId)) xTurnSprite(xTurn(a, a.x + 6, af, walking), im, a.x - camX - 2, a.y); else drawSprite(im, a.x - camX - 2, a.y, af); }
+    { const im = walking && Math.floor(frame / 14) % 2 ? SP.cWalk : SP.cStand, af = a.vx < 0 ? -1 : 1; if (isXmas(L.levelId)) xTurnSprite(xTurn(a, a.x + 6, af, walking), walking ? xStep(SP.cWalk, SP.cStand, Math.floor(frame / 7)) : im, a.x - camX - 2, a.y); else drawSprite(im, a.x - camX - 2, a.y, af); }
   }
 }
 /* ============================================================
@@ -20848,7 +20849,7 @@ function drawArena() {
   ctx.fillStyle = 'rgba(0,0,0,.3)';
   if (A.K.xf !== 'bread' || (b.state === 'friend' && !A.xf.gone)) { ctx.beginPath(); ctx.ellipse(bcx, A.floorY - 1, b.w * 0.8, 3, 0, 0, 6.284); ctx.fill(); }
   const walking = Math.abs(b.vx) > 0.2 && b.state !== 'charge';
-  const img = walking && Math.floor(frame / 12) % 2 ? walk : stand;
+  const img = walking && isXmas(L.levelId) ? xStep(walk, stand, Math.floor(frame / 8)) : walking && Math.floor(frame / 12) % 2 ? walk : stand;
   const tired = b.state === 'tired' || b.state === 'dizzy';
   let sqX = 1, sqY = 1, ox = 0;
   if (b.state === 'windup') { sqY = 0.93; sqX = 1.05; ox = frame % 6 < 3 ? -1 : 1; }
@@ -20867,7 +20868,7 @@ function drawArena() {
     if (K.xnose) xNose(bcx + ox, bottom - K.h * sqY, b.face);   /* the moose who says he is a reindeer */
     if (K.xhat && b.state !== 'charge') xToque(bcx + ox, bottom - 41 * sqY, 1.1, tn ? tn.face : b.face, tn ? tn.k : 1);   /* Santa Claws */   /* B2: the moose, Bronco, the conductor */
   } else {
-    const tn = xBossTurn(A, b), im2 = tn && tn.back ? xBackOf(img) : img;
+    const tn = xBossTurn(A, b), im2 = tn && tn.back ? xBackOf(img) : tn ? xLive(img) : img;
     const r = drawArenaSprite(im2, bcx + ox, bottom, tn ? tn.face : b.face, K.scale, tn ? sqX * tn.k : sqX, sqY);
     const hand = bcx + b.face * (r.w * 0.42);
     /* their props */
@@ -29036,6 +29037,7 @@ function xBackOf(img) {
     M.set(SP.cStand, bake(B.c.concat(CROCS.stand))); M.set(SP.cWalk, bake(B.c.concat(CROCS.walk)));
   }
   if (img === SP.gpStand && img && !xBacks.has(img)) xBacks.set(img, bake(legs(X_BACK.gp, LEGS.stand, 'q')));
+  const st = xStepOf.get(img); if (st) { const bk = xBackOf(st[0]); return bk === st[0] ? img : xStepMake(bk)[st[1]]; }
   return xBacks.get(img) || img;
 }
 /* the walking ones: the same shape without eyes, mouth and buttons, and what they carry on their back */
@@ -29063,8 +29065,51 @@ function xTurn(o, x, face, show) {
   return u < 0.5 ? { back: q.b0, face: q.f0, k: Math.max(0.42, Math.cos(u * Math.PI)) } : { back: back, face: face, k: Math.max(0.42, -Math.cos(u * Math.PI)) };
 }
 /* a person drawn like drawSprite, turning */
+/* ---- THEY ARE ALIVE (2026-12-23, Shad: "and the animation in the game as well"; Christmas levels only): everybody blinks now and then,
+   whoever is saying the line moves the mouth (and nods), and who walks lifts one foot after the other. Painted once from the same art:
+   e the eyes, s a spot of bare skin beside them, m the mouth (column, row, width), f how long until the next blink */
+const X_LIVE = {
+  m: { e: [[5, 4], [10, 4]], s: [7, 4], m: [6, 6, 4], f: 211 }, d: { e: [[5, 5], [10, 5]], s: [7, 5], m: [6, 8, 4], f: 187 }, s: { e: [], s: [7, 5], m: [5, 7, 4], f: 199 },
+  c: { e: [[5, 5], [10, 5]], s: [7, 5], m: [6, 7, 4], f: 233 }, annie: { e: [[4, 4], [8, 4]], s: [6, 4], m: [5, 6, 4], f: 173 }, gh: { e: [[4, 4], [9, 4]], s: [6, 4], m: [6, 6, 4], f: 241 },
+  go: { e: [[4, 4], [9, 4]], s: [6, 4], m: [6, 6, 4], f: 223 }, gp: { e: [[5, 5], [9, 5]], s: [7, 5], m: [6, 8, 4, 1], f: 263 }, f: { e: [[5, 4], [9, 4]], s: [7, 4], m: [6, 7, 3], f: 193 }, k: { e: [[6, 4], [9, 4]], s: [7, 4], m: [6, 7, 4], f: 157 }
+};
+const X_WHO = { MOM: 'm', DAD: 'd', SHAD: 's', CHENOA: 'c', ANNIE: 'annie', 'GRANDMA (EDMONTON)': 'gh', 'GRANDMA (ONION LAKE)': 'go', GRANDPA: 'gp', 'THE FOREMAN': 'f', FOREMAN: 'f', KINAN: 'k' };
+const xLiveKey = new WeakMap(), xLivePic = new WeakMap(), xStepPic = new WeakMap();
+let xTalkAt = -1, xTalkKey = '';
+function xTalker() {   /* who is saying the line on the screen right now ('' nobody; a voice on the phone is not here) */
+  if (xTalkAt === frame) return xTalkKey; xTalkAt = frame; xTalkKey = '';
+  const A = L && L.arena, d = A && A.line && ARENA_LINES[A.line] ? (A.lineT > 40 ? ARENA_LINES[A.line] : null) : Story.cur && frame - Story.curAt < lineSecs(Story.cur.d) * 60 - 20 ? Story.cur.d : null;
+  if (d && !/^\((on the phone|asleep)/i.test(d[1])) xTalkKey = X_WHO[d[0]] || '';
+  return xTalkKey;
+}
+function xLiveWho(img) {   /* whose picture is it? */
+  let k = xLiveKey.get(img); if (k != null) return k; k = '';
+  for (const q in X_LIVE) if (q !== 'k' && (SP[q + 'Stand'] === img || SP[q + 'Walk'] === img || SP[q + 'Jump'] === img)) k = q;
+  if (!k) { const K = kinanSprites(progress.outfit); if (img === K.kStand || img === K.kWalk || img === K.kJump || img === K.kFall) k = 'k'; }
+  xLiveKey.set(img, k); return k;
+}
+function xLive(img) {   /* the picture to draw now: eyes shut, mouth open, or as it is */
+  const k = img && xLiveWho(img); if (!k) return img;
+  const F = X_LIVE[k], shut = F.e.length && (frame + F.f) % F.f < 7 ? 1 : 0, open = xTalker() === k && [1, 0, 1, 1, 0, 1, 0][Math.floor(frame / 5) % 7] ? 2 : 0, v = shut + open;
+  if (!v) return img;
+  let all = xLivePic.get(img); if (!all) xLivePic.set(img, all = {}); if (all[v]) return all[v];
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const dot = (x, y) => { const p = g.getImageData(x, y, 1, 1).data; return 'rgb(' + p[0] + ',' + p[1] + ',' + p[2] + ')'; }, dark = (x, y) => { const p = g.getImageData(x, y, 1, 1).data; return p[3] > 200 && p[0] + p[1] + p[2] < (k === 'gp' ? 999 : 240); }, skin = dot(F.s[0], F.s[1]);
+  if (shut && F.e.every(([x, y]) => dark(x, y))) for (const [x, y] of F.e) { g.fillStyle = skin; g.fillRect(x, y, 1, 1); g.fillStyle = 'rgba(40,16,10,.45)'; g.fillRect(x, y, 1, 1); }
+  if (open) { const [x, y, w, flat] = F.m; g.fillStyle = '#4a1420'; g.fillRect(x, y, w, 1); g.fillStyle = '#ffffff'; g.fillRect(x + 1, y, w - 2, 1); if (!flat) { g.fillStyle = '#4a1420'; g.fillRect(x + 1, y + 1, w - 2, 1); } }
+  return (all[v] = c);
+}
+const xStepOf = new WeakMap();
+function xStepMake(stand) {   /* the standing picture with one foot lifted: [left, right] */
+  let all = xStepPic.get(stand); if (all) return all;
+  all = [0, 1].map((side) => { const c = document.createElement('canvas'), w = stand.width, h = stand.height, x = side ? w >> 1 : 0; c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(stand, 0, 0); g.clearRect(x, h - 3, w >> 1, 3); g.drawImage(stand, x, h - 2, w >> 1, 2, x, h - 3, w >> 1, 2); xLiveKey.set(c, xLiveWho(stand)); xStepOf.set(c, [stand, side]); return c; });
+  xStepPic.set(stand, all); return all;
+}
+function xStep(walk, stand, n) {   /* a walk in four steps: legs apart, one foot up, legs apart, the other foot up (his back walks the same way) */
+  return !(n & 1) && walk ? walk : xLiveWho(stand) ? xStepMake(stand)[(n >> 1) & 1] : stand;
+}
 function xTurnSprite(t, img, x, y) {
-  const im = t.back ? xBackOf(img) : img, w = Math.max(3, Math.round(im.width * t.k));
+  const im = t.back ? xBackOf(img) : xLive(img), w = Math.max(3, Math.round(im.width * t.k));
   if (t.k >= 1) { drawSprite(im, x, y, t.face); return; }
   x = Math.round(x + (im.width - w) / 2); y = Math.round(y);
   ctx.save(); if (t.face < 0) { ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, w, im.height); } else ctx.drawImage(im, x, y, w, im.height); ctx.restore();
@@ -29402,7 +29447,7 @@ function xcastDraw(c, x, y) {
     R('#a8323e', -8, -19 + Math.sin(frame / 30), 18, 8); R('#ffffff', -8, -16 + Math.sin(frame / 30), 18, 1); return;
   }
   const tn = c.t != null ? xTurn(c, x + camX, c.face) : { back: !!c.back, face: c.face, k: 1 }, bob = Math.floor((frame + c.seed * 7) / 26) % 2;   /* (a guest in a closing scene has no clock: he shows his face, or his back when the scene says so) */
-  xTurnSprite(tn, c.run && Math.floor(frame / 5) % 2 && SP[k + 'Walk'] || img, x - img.width / 2, yy - img.height + bob);
+  xTurnSprite(tn, c.run ? xStep(SP[k + 'Walk'], img, Math.floor(frame / 5)) : img, x - img.width / 2, yy - img.height + bob);
   if (c.o.hat !== false) xToque(x - tn.face, yy - img.height + 1 + bob, 0.85, tn.face, tn.k);
   if (c.who === 'dad') xjDraw(c, x, yy - img.height - 11);
 }
@@ -32660,7 +32705,7 @@ XF.bread = {
     if (fall > 0.2) { const u = clamp((fall - 0.2) / 0.5, 0, 1); for (const [x, r] of [[18, 15], [44, 20], [74, 22], [104, 17], [128, 11], [142, 6]]) { ctx.fillStyle = '#7f9cc8'; ctx.beginPath(); ctx.ellipse(wx + x, f, r + 1, r * 0.62 * u + 1, 0, Math.PI, 6.284); ctx.fill(); ctx.fillStyle = '#eaf3fd'; ctx.beginPath(); ctx.ellipse(wx + x, f, r, r * 0.62 * u, 0, Math.PI, 6.284); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(wx + x + 2, f - 1, r * 0.7, r * 0.5 * u, 0, Math.PI, 6.284); ctx.fill(); } if (u > 0.6) { whJunk(ctx, 'mail', wx + 30, f - 21); whJunk(ctx, 'gnome', wx + 112, f - 11); whJunk(ctx, 'stop', wx + 8, f - 22); } }
   },
   mom(A, X, x, y) {
-    const M = X.mom, face = M.st === 'home' ? 1 : -1, im = (M.st === 'in' || M.st === 'home') && Math.floor(frame / 8) % 2 ? SP.mWalk : SP.mStand, wind = M.st === 'wind', hop = (M.st === 'cheer' || M.st === 'call') ? Math.round(Math.abs(Math.sin(frame / 7)) * 4) : M.hop ? 7 : wind ? -1 : M.st === 'throw' && M.t < 10 ? 2 : Math.floor(frame / 26) % 2 ? 0 : 0, top = y - im.height - hop;
+    const M = X.mom, face = M.st === 'home' ? 1 : -1, im = M.st === 'in' || M.st === 'home' ? xStep(SP.mWalk, SP.mStand, Math.floor(frame / 7)) : SP.mStand, wind = M.st === 'wind', hop = (M.st === 'cheer' || M.st === 'call') ? Math.round(Math.abs(Math.sin(frame / 7)) * 4) : M.hop ? 7 : wind ? -1 : M.st === 'throw' && M.t < 10 ? 2 : Math.floor(frame / 26) % 2 ? 0 : 0, top = y - im.height - hop;
     ctx.fillStyle = 'rgba(20,16,40,.3)'; ctx.beginPath(); ctx.ellipse(x, y, 8, 2, 0, 0, 6.284); ctx.fill();
     const tn = xTurn(M, x + camX, face, M.st === 'home'); xTurnSprite(tn, im, x - im.width / 2, top); xToque(x - tn.face, top + 1, 0.85, tn.face, tn.k);
     if (wind || (M.st === 'idle' && X.phase < 3 && X.toss < 30 && A.state === 'fight')) { const ly = wind ? top - 12 : top + 14, lx = wind ? x + 2 : x - 11; if (wind) glowDisc(lx, ly, 15, 'rgba(255,214,130,.9)', 0.8); whLoaf(lx, ly, 7, wind ? Math.sin(M.t / 3) * 0.2 : 0, false); }
@@ -40930,6 +40975,18 @@ window.__k11 = window.__k11DevOnly() ? {
     grandmas: L && LV[L.i].boss ? !!LV[L.i].boss.grandmas : false, momBoss: L && LV[L.i].boss ? LV[L.i].boss.kind === 'mom' : false,
     finalWorld: L ? (LV[L.i].finalWorld || 0) : 0, pending: progress.pendingCutscene || null }),
   /* everybody's front and back, big, side by side (pictures and tests); and how somebody is drawn right now */
+  talker: () => { xTalkAt = -1; return xTalker(); },
+  alive: (cv2, z) => {   /* every face as it is, eyes shut, talking, and the four steps, front and back */
+    if (!SP.gpStand) { SP.gpStand = bake(legs(GRANDPA, LEGS.stand, 'q')); SP.gpSit = bake(GRANDPA); }
+    const g = cv2.getContext('2d'), f0 = frame, K = kinanSprites(progress.outfit), out = {}; g.imageSmoothingEnabled = false; let y = 4;
+    for (const [n, st, wk] of [['m', SP.mStand, SP.mWalk], ['d', SP.dStand, SP.dWalk], ['s', SP.sStand, SP.sWalk], ['c', SP.cStand, SP.cWalk], ['annie', SP.annieStand, SP.annieWalk], ['gh', SP.ghStand, SP.ghWalk], ['go', SP.goStand, SP.goWalk], ['gp', SP.gpStand, null], ['f', SP.fStand, SP.fWalk], ['k', K.kStand, K.kWalk]]) {
+      const F = X_LIVE[n], pics = [st]; frame = F.f * 7; xTalkAt = frame; xTalkKey = ''; pics.push(xLive(st)); while (Math.floor(frame / 5) % 7 !== 2 || (frame + F.f) % F.f < 7) frame++; xTalkAt = frame; xTalkKey = n; pics.push(xLive(st)); xTalkAt = -1;
+      for (let q = 0; q < 4; q++) pics.push(xStep(wk, st, q)); for (let q = 0; q < 4; q++) pics.push(xBackOf(xStep(wk, st, q)));
+      const px = (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i++) h = (h * 31 + d[i]) | 0; return h; }; out[n] = pics.map(px);
+      let x = 4; for (const im of pics) { g.drawImage(im, x, y, im.width * z, im.height * z); x += 19 * z; } y += 21 * z;
+    }
+    frame = f0; return out;
+  },
   backs: (cv2, z) => { xBackOf(SP.mStand); if (!SP.gpStand) SP.gpStand = bake(legs(GRANDPA, LEGS.stand, 'q')); const g = cv2.getContext('2d'); g.imageSmoothingEnabled = false; let x = 6; const put = (im, y) => g.drawImage(im, x, y, im.width * z, im.height * z), out = [];
     for (const [n, im] of [['mom', SP.mStand], ['dad', SP.dStand], ['shad', SP.sStand], ['annie', SP.annieStand], ['grandma', SP.ghStand], ['nana', SP.goStand], ['grandpa', SP.gpStand], ['foreman', SP.fStand], ['chenoa', SP.cStand]]) { const bk = xBackOf(im); out.push([n, bk !== im, bk.width === im.width && bk.height === im.height]); put(im, 6); put(bk, 6 + 32 * z); x += 17 * z; }
     for (const n of Object.keys(X_FOE_BACK)) { const im = s2FoeImg(n), bk = xFoeBack(n); out.push([n, !!bk, bk.width === im.width && bk.height === im.height]); put(im, 6); put(bk, 6 + 32 * z); x += 17 * z; } return out; },
