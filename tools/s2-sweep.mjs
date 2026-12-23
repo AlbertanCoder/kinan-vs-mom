@@ -1094,7 +1094,9 @@ async function main() {
               shots.push(relative(ROOT, file).split('\\').join('/'));
             } else await page.evaluate(() => { window.__s2bot.m.stuckNow = false; });
           }
+          if (r.talk) await page.evaluate(() => window.__k11.freeze(false));   /* (2026-12-23: with the menu open no Christmas line is said, so the exit would never open) */
           await sleep(r.done ? 0 : r.talk ? 500 : 40);   /* real time for the talk timers (a castle's rescue lines: game time at real speed) */
+          if (r.talk) await page.evaluate(() => window.__k11.freeze(true));
         } while (!r.done && ++guard < 2000);
         const e = await page.evaluate(() => window.__s2bot.end());
         tries.push(Object.assign({ god, seconds: Math.round((Date.now() - t1) / 1000), audit: s.audit, goal: s.goal, spawn: s.spawn, shots }, e));
