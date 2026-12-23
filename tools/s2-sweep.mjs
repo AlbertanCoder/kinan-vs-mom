@@ -265,6 +265,57 @@ function pageInstall() {
     },
     art: (v) => pzWay(v.t, String, ['left', 'right', 'up', 'down'], (t2, d) => { const h = t2.indexOf(5), x = h % 3, y = Math.floor(h / 3), [a, b] = { left: [x + 1, y], right: [x - 1, y], up: [x, y + 1], down: [x, y - 1] }[d]; if (a < 0 || a > 2 || b < 0 || b > 1) return null; const n = t2.slice(); n[h] = n[b * 3 + a]; n[b * 3 + a] = 5; return n; }, (t2) => String(t2) === '0,1,2,3,4,5')
   };
+  /* ===== THE TOYS OF CHRISTMAS WORLD 4 (index.html T4): what a player sees: where the toy's footholds are now, what is running, and
+     the way from the near bank to the far one (the level's own `bank` and `way`). It works the timing out by itself ===== */
+  const t4Bot = (g, m) => {
+    const { P, L, input, T } = g, list = L.tw && L.tw.t4; if (!list || !L.t4At || P.dead) return null;
+    const cx = P.x + P.w / 2, feet = P.y + P.h, t = list.find((q) => cx > q.x - 6 && cx < q.x + q.w); if (!t || !t.o.way) return null;
+    const flat = (d0, d1, h) => ({ x0: t.x + d0 * T, x1: t.x + d1 * T, y: t.y - h * T });
+    const way = t.o.way, rect = (q) => (q[0] === 'pad' ? { x0: t.pads[q[1]].x, x1: t.pads[q[1]].x + t.pads[q[1]].w, y: t.pads[q[1]].y, off: t.pads[q[1]].off, pad: t.pads[q[1]] } : flat(q[1], q[2], q[3]));
+    const end = rect(way[way.length - 1]), bank = flat(t.o.bank[0], t.o.bank[1], 0);
+    if (cx > end.x0 + 5 && P.onGround && !P.rideM && Math.abs(feet - end.y) < 6 || cx > end.x1 - 2) return null;   /* over it */
+    const M = m.t4 = m.t4 && m.t4.t === t ? m.t4 : { t, f: 0, at: -1, best: -1, wait: 0, bonks: 0 }; M.f++;
+    if (M.f < 3600) { m.noProg = 0; m.farF = m.f; }
+    let tx = cx, still = true, jump = 0, fire = false;
+    const link = (a, b) => { const dy = a.y - b.y, gap = Math.max(b.x0 - a.x1, a.x0 - b.x1, 0); return !b.off && dy <= 57 && gap <= (dy > 40 ? 34 : dy > 24 ? 46 : 62); };
+    const knob = (k) => { const b = t.knobs[k || 0]; tx = b.x + 16; still = Math.abs(tx - cx) <= 6; if (still && P.onGround && b.bump === 0) { jump = 12; M.bonks++; } return b; };
+    const S2 = a0.clumsy ? 1 : 0;
+    if (P.onGround) {
+      let at = P.rideM ? way.findIndex((q) => q[0] === 'pad' && t.pads[q[1]] === P.rideM) : way.findIndex((q) => { const r = rect(q); return q[0] === 'at' && Math.abs(feet - r.y) < 6 && cx > r.x0 - 8 && cx < r.x1 + 8; });
+      const here = at >= 0 ? rect(way[at]) : bank, nx = way[at + 1], to = nx && rect(nx);
+      if (at !== M.at) { M.at = at; M.wait = S2 ? 8 + Math.floor(Math.random() * 26) : 0; M.err = S2 ? (Math.random() - 0.5) * 20 : 0; }
+      if (M.wait > 0) M.wait--;
+      else {
+        const all = [bank, ...way.map(rect)].every((r, i, l) => !i || link(l[i - 1], r));
+        const w = t4Wish[t.k] ? t4Wish[t.k](t, { at, all, to, here, cx, knob, m: M, P }) : 'go';
+        if (w === 'go' && to) {
+          const want = Math.max(to.x0 + 8, Math.min(to.x1 - 8, cx)), away = Math.max(to.x0 - here.x1, here.x0 - to.x1, 0), dy = here.y - to.y; tx = want; still = false;
+          const edge = want > cx ? here.x1 - cx : cx - here.x0;   /* px left on this foothold on the way over */
+          if (link(here, to) && (dy > 6 || away > 2) && (edge < 12 || Math.abs(want - cx) < 26 || dy > 6 && Math.max(to.x0 - cx, cx - to.x1, 0) < 40)) jump = dy > 24 ? 22 : 16;
+          else if (!link(here, to)) { tx = want > cx ? here.x1 - 7 : here.x0 + 7; if (P.rideM) tx = (here.x0 + here.x1) / 2 + Math.sign(want - cx) * ((here.x1 - here.x0) / 2 - 8); still = Math.abs(tx - cx) < 4; }
+          else if (Math.abs(want - cx) < 4) still = true;
+        } else if (w && typeof w === 'object') { if (w.tx != null) { tx = w.tx; still = Math.abs(tx - cx) < 5; } if (w.jump) jump = w.jump; if (w.fire) fire = true; if (w.face) { still = true; if (P.face !== w.face) { tx = cx + w.face * 20; still = false; } } }
+        M.to = to;
+      }
+    } else if (M.to) { const q = M.to.pad ? { x0: M.to.pad.x, x1: M.to.pad.x + M.to.pad.w } : M.to; if (m.hold > 0 || P.vy > -9) { tx = Math.max(q.x0 + 7, Math.min(q.x1 - 7, cx)) + (M.err || 0); still = Math.abs(tx - cx) < 3; } if (M.up) { still = true; } }
+    if (P.onGround) M.up = !!jump && still;
+    m.mode = 'toy'; m.dbg = { tx: Math.round(tx), dir: still ? 0 : Math.sign(tx - cx), mode: 'toy', toy: t.k, at: M.at };
+    const dir = still ? 0 : tx > cx + 2 ? 1 : tx < cx - 2 ? -1 : 0;
+    if (jump && P.onGround && m.f - (m.lastPress || 0) > 10) press(m, input, jump);
+    input.jump = m.hold > 0; if (m.hold > 0) m.hold--;
+    input.left = dir < 0; input.right = dir > 0; input.down = false; input.fireHeld = false; input.runHeld = false;
+    if (fire && m.f - (m.lastFire || 0) > 12) { input.fireBuf = 10; m.lastFire = m.f; }
+    return { dir };
+  };
+  const t4Wish = {   /* on a foothold (at: which, -1 the near bank): 'go' to the next one, or what to do first */
+    key(t, q) {
+      if (q.at >= 0) return 'go';
+      if (t.o.still) { if (q.all && t.run <= 0) return 'go'; if (q.all && t.run > 0) { q.knob(); return; } if (t.run <= 0) { q.knob(); return; } const b = t.knobs[0]; return { tx: b.x + 16 }; }   /* wait right under the key, and stop it when they make a staircase */
+      if (t.run < 150) { if (t.run > 0) return { tx: t.knobs[0].x + 16 }; q.knob(); return; }
+      return 'go';
+    }
+  };
+  /* ===== (the end of the toys of Christmas World 4) ===== */
   /* one frame's keys */
   function decide(g, m) {
     const { P, L, input, solid, tileAt, T } = g, S = L.s2;
@@ -478,6 +529,7 @@ function pageInstall() {
       m.dbg = { tx: Math.round(tx), dir: still ? 0 : Math.sign(tx - cx), mode, kind: Z0.kind, move: m.pzK };
     }
     for (const s of (L.tw && L.tw.signs) || []) if (s.kind === 'jump' && P.onGround && s.x - (P.x + P.w) > -2 && s.x - (P.x + P.w) < 20) { wantJump = true; holdN = 12; }   /* a low cable: hop over it */
+    if (mode === 'run') { const q = t4Bot(g, m); if (q) return q.dir; }   /* the toys of Christmas World 4 */
     let dir = still ? 0 : tx > cx + 3 ? 1 : tx < cx - 3 ? -1 : 0;
     m.dbg = { tx: Math.round(tx), dir, mode, feet: Math.round(feet), climbTo: m.climbTo ? [m.climbTo.x / T, m.climbTo.top / T, m.climbTo.bot / T] : null };
     /* ---- held by something ---- */

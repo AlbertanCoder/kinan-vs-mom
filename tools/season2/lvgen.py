@@ -254,6 +254,7 @@ class Act:
         if self.boss: a['s2boss'] = self.boss
         for k in ('arena', 'cast', 'ice', 'wind', 'lowGrav', 'belts', 'hands', 'circuit', 'iceblocks', 'signs', 'trainCars', 'skins', 'zips', 'lifts', 'rollers', 'rides', 'puzzles', 'july'):
             if self.extra.get(k): a[k] = self.extra[k]
+        if self.extra.get('toys4'): a['toys4'] = self.extra['toys4']   # the toys of Christmas World 4 (toys_w4.py)
         if self.goal: a['goal'] = self.goal
         return a
 
@@ -371,6 +372,7 @@ class Level:
             for f in a.foes: toys.add(base + f[0])
             for s2 in a.secrets: toys.add(base + s2['col'])
             for pz in a.extra.get('puzzles', []): toys.update(range(base + pz['col'], base + pz['col'] + 28))   # a puzzle room is one big toy
+            for q in a.extra.get('toys4', []): toys.update(range(base + q[1], base + q[1] + q[3]['w']))
             for g0, g1 in a.ground:
                 for c in range(g0, g1 + 1): ground.add((base + c, a))
             base += a.c

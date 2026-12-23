@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lvgen import *
 import shapes   # each piece in four shapes, taken in turn
 import climbs   # the three rising climbs that are not ladders (11, 17, 23)
+import toys_w4   # World 4: one toy to a level (index.html TOYS OF CHRISTMAS WORLD 4)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'levels', 'xmas') + '/'
 HD = 'THE CHRISTMAS LEVELS: made by tools/season2/xmas.py. Candles are candy canes.'
 def world(walk, fly): return {'n': 25, 'treat': 'candycane', 'walk': walk, 'fly': fly}
@@ -822,14 +823,13 @@ a = L.act('THE STUCK GEARS')
 a.say(2, 'KINAN', 'The biggest clock in the city. If I can start THIS one, midnight has to come back!')
 a.run(16); a.gap(3)
 a.say(a.c - 1, 'KINAN', 'These clock hands still turn! I can RIDE them!')
-wheel(a, 'hour'); a.run(12, fly=True); a.highblock(); a.gap(3); a.run(10, foes=2); a.tower('ladder', visible='heart'); shapes.lift(a); a.gap(3); a.run(12)
+wheel(a, 'hour'); a.run(10, foes=2); toys_w4.key1(a, visible='heart'); a.run(12, fly=True); a.highblock(); a.gap(3); a.run(12, foes=2); toys_w4.key2(a); a.run(12)
 cast(a, a.c - 5, 'chenoa', bark='OH. HI.', gift=5)
 a.say(a.c - 7, 'CHENOA', "Little bro! You don't want to go up there! It's dusty! There are... bats! Dusty bats!")
-wheel(a, 'hour'); a.tunnel(8, golden=True); a.run(14, hidden=True); cast(a, a.c - 6, 'grandma', bark='STAY FOR COOKIES!', gift='heart')
+a.gap(3); a.run(12, foes=2); toys_w4.key3(a); a.run(14, hidden=True); cast(a, a.c - 6, 'grandma', bark='STAY FOR COOKIES!', gift='heart')
 a.say(a.c, 'DAD', 'I made a belt out of watches once, bud. It was a WAIST of time.')
 a.say(a.c + 1, 'GRANDPA', '(on the phone) EIGHT out of ten! Who is this, and what have you done with my son?')
 a.run(12)
-airlock(a); a.run(8)
 a = L.act('UP THE TOWER')
 a.say(3, 'DAD', "Bud, before you go up... the confetti machine is up there. And I may have leaned on it.")
 a.run(16, foes=0); cast(a, 11, 'dad', bark='OOPS. AGAIN.'); power(a)
