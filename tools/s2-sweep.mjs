@@ -260,7 +260,7 @@ function pageInstall() {
       if (B.kind === 'climb' && P.x + P.w > B.x0 && P.x < B.x1) { if (B.state === 'fight') { mode = 'cfight'; bossB = B; } else if (B.state === 'climb') { mode = 'climb'; bossB = B; } }
       if (B.kind === 'tide' && P.x + P.w > B.x0 && P.x < B.x1) {
         if (B.state === 'crab' && B.crab) { mode = 'crab'; bossB = B; }
-        else if (feet > B.summitY + 2) { mode = 'shaft'; bossB = B; }
+        else if (feet > B.summitY + 2) { mode = S.climbs.some((c) => c.x + T > B.x0 && c.x < B.x1) ? 'shaft' : 'hop'; bossB = B; }
       }
     }
     m.mode = mode;
@@ -310,6 +310,61 @@ function pageInstall() {
         }
       }
       for (const wv of B.waves) if (Math.abs(wv.x - cx) < 30 && P.onGround) wantJump = true;
+    } else if (mode === 'hop') {
+      /* a rising climb without ladders (tools/season2/climbs.py): from foothold to foothold, the highest one he can land on, the
+         moving ones where they will be by then; from a floor with nothing in reach to a spring, or he waits for a ride */
+      const B = bossB, T = g.T, low = !!(L.tw && L.tw.lowGrav && L.tw.lowGrav[col]), G1 = low ? 0.228 : 0.38, G2 = low ? 0.372 : 0.62, top = 8.2 * 8.2 / (2 * G1);
+      if (m.hopB !== B) {
+        m.hopB = B; m.hopF = [];
+        const iced = [...(L.iceBlk || new Map()).values()].map((b) => b.x / T + ',' + b.y / T), sol2 = (c, r) => solid(c, r) && !iced.includes(c + ',' + r), kind = (c, r) => { const t = tileAt(c, r); return t === 7 ? 1 : t === 6 ? 2 : sol2(c, r) && !sol2(c, r - 1) ? 3 : 0; };
+        for (let r = Math.round(B.summitY / T); r <= 12; r++) { let run = null; for (let c = Math.floor(B.x0 / T); c <= Math.floor(B.x1 / T); c++) { const q = c * T >= B.x1 ? 0 : kind(c, r); if (run && run.k !== q) { m.hopF.push(run); run = null; } if (q && !run) run = { k: q, y: r * T, x0: c * T, x1: 0 }; if (run) run.x1 = (c + 1) * T; } }
+      }
+      const air = (dy) => dy >= top - 2 ? -1 : 8.2 / G1 + Math.sqrt(2 * (top - dy) / G2);   /* frames from the jump until he comes down on something dy higher */
+      const reach = low ? 118 : 70, run = m.hopF.filter((q) => q.k !== 2);
+      const pads = L.tw.movers.filter((q) => q.kind === 'pad' && !q.off && !(q.ride === 'crumb' && q.n > 20)), all = run.map((q) => ({ y: q.y, x0: q.x0, x1: q.x1, k: q.k, id: q })).concat(pads.map((q) => ({ y: q.y, x0: q.x, x1: q.x + q.w, k: 4, id: q })));
+      const seenAt = (q, n) => { if (q.k !== 4 || !q.id.path) return q; const o = {}; q.id.path(o, L.tw.t + n); return { y: o.y, x0: o.x, x1: o.x + q.id.w, k: 4, id: q.id }; };
+      const topOf = (q) => { if (q.k !== 4 || !q.id.path) return q.y; let y = 1e9; const o = {}; for (let n = 0; n <= 240; n += 20) { q.id.path(o, L.tw.t + n); y = Math.min(y, o.y); } return y; };   /* how high a ride goes in the next 4 seconds */
+      const gapTo = (q) => Math.max(q.x0 + 6 - cx, cx - q.x1 + 6, 0);
+      const cur = P.rideM ? all.find((q) => q.id === P.rideM) : all.find((q) => q.k !== 4 && Math.abs(q.y - feet) < 4 && cx > q.x0 - 9 && cx < q.x1 + 9);
+      if (P.onGround) {
+        let best = null, bs = 0;
+        const door = m.iceX != null && Math.abs(cx - m.iceX) < 8 * T && feet > B.summitY + 8 * T ? m.iceX : null;   /* through the door he kicked in, and up behind it */
+        for (const q of all) {
+          if (cur && q.id === cur.id || door != null && q.x0 > door + T) continue;
+          let at = q, n = 30; for (let z = 0; z < 2; z++) { n = air(feet - at.y); if (n < 0) break; at = seenAt(q, n); }
+          const dy = feet - at.y, top2 = topOf(q); if (n < 0 || dy > reach || dy < 10 && !(q.k === 4 && dy > -44 && feet - top2 > 24 && at.y - top2 > 24)) continue;
+          const edge = cur ? Math.min(gapTo(at), Math.max(0, at.x0 + 6 - cur.x1, cur.x0 - at.x1 + 6)) : gapTo(at);
+          if (edge > n * (cur && cur.x1 - cur.x0 > 5 * T ? 2.4 : 2.0)) continue;
+          if (at.k === 3 && cur && !P.rideM && cur.x0 >= at.x0 && cur.x1 <= at.x1) continue;   /* right under a solid ledge */
+          const v = dy - edge * 0.25 + (at.y <= B.summitY + 2 ? 60 : 0) + (at.y - top2) * 0.5; if (v > bs) { bs = v; best = { q, at, n }; }
+        }
+        if (best || P.rideM) m.hopIdle = m.f; else if (cur && m.f - (m.hopIdle || 0) > 80) {   /* nothing higher from here: across, or down a step, to another floor */
+          for (const q of all) { if (q.id === cur.id || q.k === 4) continue; const dy = feet - q.y, edge = Math.max(0, q.x0 + 6 - cur.x1, cur.x0 - q.x1 + 6), n = air(dy); if (dy > 10 || dy < -72 || n < 0 || edge > n * 2) continue; const v = 100 + dy - edge * 0.3; if (v > bs) { bs = v; best = { q, at: q, n }; } }
+        }
+        const ice = L.iceBlk && [...L.iceBlk.values()].find((b) => Math.floor(b.y / T) === frow && Math.abs(b.x + 8 - cx) < 7 * T);
+        if (ice && a0.seed % 2 && !P.rideM) { m.iceX = ice.x; best = null; tx = ice.x + 8; if (Math.abs(ice.x + 8 - cx) < 24 && m.f % 14 === 0) fire = true; }   /* (every other robot kicks the door of ice in) */
+        if (best && P.rideM && cur && topOf(cur) < best.at.y - 8 && best.at.y > B.summitY + 2) { best = null; }   /* this ride goes higher than that: stay on */
+        if (a0.clumsy) { if (!m.hopOn) { m.hopOn = true; m.hopWait = m.f + 12 + Math.random() * 45; m.hopErr = (Math.random() - 0.5) * 26; } if (m.f < m.hopWait) best = null; }   /* (he looks first, and does not land where he meant to) */
+        m.hopT = best && best.q;
+        if (best) {
+          const at = best.at, want = Math.max(at.x0 + 10, Math.min(at.x1 - 10, cx)); tx = want; let ok = gapTo(at) < best.n * 1.7;
+          if (at.k === 3 && cx > at.x0 - 9 && cx < at.x1 + 9) { tx = cx - at.x0 < at.x1 - cx && (!cur || cur.x0 < at.x0 - 8) || cur && cur.x1 < at.x1 + 8 ? at.x0 - 14 : at.x1 + 14; ok = false; }   /* out from under it first */
+          else if (!ok && cur) tx = want > cx ? cur.x1 - 5 : cur.x0 + 5;
+          if (!ok && cur && Math.abs(tx - cx) < 5) ok = !(at.k === 3 && cx > at.x0 - 9 && cx < at.x1 + 9);
+          const roof = [P.x + 1, P.x + P.w - 1].some((x) => solid(Math.floor(x / T), Math.round(feet / T) - 2));   /* (no jump with a roof on his head: out first) */
+          if (ok && roof && !P.rideM) { ok = false; tx = want; }
+          if (ok) { wantJump = true; holdN = Math.min(40, 8.2 / G1); } else if (Math.abs(tx - cx) < 3) still = true;
+        } else if (!ice && door != null && cx > door - T) tx = door - 2 * T;
+        else if (!ice) {
+          const sp = m.hopF.filter((q) => q.k === 2 && Math.abs(q.y - feet) < 4 && cur && q.x1 >= cur.x0 - 4 && q.x0 <= cur.x1 + 4)[0];
+          if (sp) tx = (sp.x0 + sp.x1) / 2; else { tx = cur ? Math.max(cur.x0 + 10, Math.min(cur.x1 - 10, P.rideM ? (cur.x0 + cur.x1) / 2 : cx)) : cx; if (Math.abs(tx - cx) < 5) still = true; }
+        }
+      } else {
+        m.hopOn = false;
+        if (P.vy < -8.6 && P.springy) { const hi = run.filter((q) => q.k === 1 && q.y < feet - 90 && feet - q.y < 230 && gapTo(q) < 130).sort((p, q) => p.y - q.y)[0]; if (hi) m.hopT = { y: hi.y, x0: hi.x0, x1: hi.x1, k: 1, id: hi }; }
+        const q = m.hopT;
+        if (q) { const at = seenAt(q, P.vy < 0 ? 14 : 5); tx = at.k === 3 && feet > at.y && cx < at.x0 - 6 ? at.x0 - 8 + (feet < at.y + 18 ? 14 : 0) : at.k === 3 && feet > at.y && cx > at.x1 + 6 ? at.x1 + 8 - (feet < at.y + 18 ? 14 : 0) : Math.max(at.x0 + 9, Math.min(at.x1 - 9, cx)) + (a0.clumsy ? m.hopErr || 0 : 0); if (Math.abs(tx - cx) < 3) still = true; } else still = true;
+      }
     } else if (mode === 'climb') {
       /* a big Christmas climb: onto the highest floor or moving pad he can jump to from where he stands (twice, with the
          jingle boots); from a floor with nothing in reach, to a spring, or he waits (a pad comes, a sneeze throws him) */
@@ -530,12 +585,12 @@ function pageInstall() {
       const cxp = P.x + P.w / 2, fy = P.y + P.h;
       let prog = false;
       if (cxp > m.best + 6) { m.best = cxp; prog = true; }
-      if ((m.mode === 'shaft' || m.mode === 'climb') && fy < m.bestY - 6) { m.bestY = fy; prog = true; }
+      if ((m.mode === 'shaft' || m.mode === 'climb' || m.mode === 'hop') && fy < m.bestY - 6) { m.bestY = fy; prog = true; }
       if (hits > m.hitsSeen) { m.hitsSeen = hits; prog = true; } else if (hits < m.hitsSeen) m.hitsSeen = hits;   /* a lost fight starts over */
       if (m.f % 30 === 0) { const si = k.storyInfo(); m.holdNow = si.hold; m.talkWait = L.s2.bosses.some((B) => B.state === 'friend' && B.lockGoal) && k.s2().locked; }
       if (m.talkWait) { m.talkFrames = (m.talkFrames || 0) + 1; if (m.talkFrames % 30 === 0) { m.yield = true; } }   /* the castle's exit waits for its rescue lines (real-time talk): let real time pass */
       const cB = L.s2.bosses.find((q) => q.C); if (cB && cB.state === 'fight') { const v = cB.hits * 10 + ((cB.C.f && cB.C.f.run) || 0); if (v > (m.cbest == null ? -1 : m.cbest) + 0.01) { m.cbest = v; m.noProg = 0; } }   /* a turn of the arrow is progress too */
-      if (m.mode === 'climb' && P.onGround && fy > m.bestY + 160) { m.bestY = fy; prog = true; }   /* he fell a long way down a climb: he climbs again from there (not "stuck" until he beats his old best) */
+      if ((m.mode === 'climb' || m.mode === 'hop') && P.onGround && fy > m.bestY + 160) { m.bestY = fy; prog = true; }   /* he fell a long way down a climb: he climbs again from there (not "stuck" until he beats his old best) */
       const pz = m.pz; if (pz) { m.pzRooms = m.pzRooms || {}; const q = m.pzRooms[pz.kind] = m.pzRooms[pz.kind] || { f0: m.f, moves: 0 }; if (pz.state === 'live') q.f = m.f - q.f0; if ((pz.moves > q.moves || (pz.see && pz.see.playing) || pz.state !== 'live') && pz.moves < 260) { m.noProg = 0; m.farF = m.f; } q.moves = pz.moves; q.tries = pz.tries; q.hint = pz.hint; q.state = pz.state; }   /* a move in a puzzle room is progress */
       if (prog || m.holdNow || m.talkWait || P.dead) { m.noProg = 0; m.recover = 0; } else m.noProg++;
       if (m.noProg === STUCK_FRAMES_) {
@@ -543,7 +598,7 @@ function pageInstall() {
           rope: !!P.s2rope, bar: !!P.s2bar, climb: !!P.s2climb, swim: !!P.s2swim, hp: P.hp, best: Math.round(m.best), robot: m.dbg || null };
         m.stuck.push(where); m.stuckNow = true; m.recover = ['crab', 'mole', 'cfight'].includes(m.mode) ? 0 : 1;   /* in a boss fight the robot keeps fighting (a stomp is the progress) */
       }
-      if (cxp > (m.far || -1e9) + 6 || ((m.mode === 'shaft' || m.mode === 'climb') && fy < (m.farY || 1e9) - 6) || prog && hits > 0) { m.far = Math.max(m.far || -1e9, cxp); if ((m.mode === 'shaft' || m.mode === 'climb')) m.farY = Math.min(m.farY || 1e9, fy); m.farF = m.f; }
+      if (cxp > (m.far || -1e9) + 6 || ((m.mode === 'shaft' || m.mode === 'climb' || m.mode === 'hop') && fy < (m.farY || 1e9) - 6) || prog && hits > 0) { m.far = Math.max(m.far || -1e9, cxp); if ((m.mode === 'shaft' || m.mode === 'climb' || m.mode === 'hop')) m.farY = Math.min(m.farY || 1e9, fy); m.farF = m.f; }
       if (m.noProg >= GIVE_UP_ || m.f - (m.farF || 0) > 2 * GIVE_UP_) { m.gaveUp = true; m.gaveUpWhy = m.noProg >= GIVE_UP_ ? 'no progress' : 'keeps falling back (no new ground for ' + Math.round(2 * GIVE_UP_ / 60) + ' s)'; break; }
       if (L.arena && !P.dead && (L.arena.state === 'fight' || L.arena.state === 'friend')) {   /* a boss arena (the Christmas levels): the game's own arena bot fights it */
         const h0 = P.hp; k.arenaBot(10); m.f += 9; m.modes.arena = (m.modes.arena || 0) + 1; m.noProg = 0; m.farF = m.f;

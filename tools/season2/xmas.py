@@ -15,6 +15,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lvgen import *
 import shapes   # each piece in four shapes, taken in turn
+import climbs   # the three rising climbs that are not ladders (11, 17, 23)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'levels', 'xmas') + '/'
 HD = 'THE CHRISTMAS LEVELS: made by tools/season2/xmas.py. Candles are candy canes.'
 def world(walk, fly): return {'n': 25, 'treat': 'candycane', 'walk': walk, 'fly': fly}
@@ -495,7 +496,7 @@ a.say(x + 9, 'SHAD', "That is the tallest ladder I've ever seen, bud. And I'm in
 L.write(OUT + 'l10.js', HD)
 
 # ---- 11 THE LADDER TO THE CLOUDS ----
-L = lv(CLOUD, 11, 'THE LADDER TO THE CLOUDS', 410, 'deck', 0.42, 'snow'); L.up = 32
+L = lv(CLOUD, 11, 'THE LADDER TO THE CLOUDS', 410, 'deck', 0.42, 'snow'); L.up = 48
 a = L.act('THE FOOTHILLS')
 a.say(2, 'ANNIE', 'Clouds you can STAND on! Do not ask me how, detective. I am a scientist, and I am not asking.')
 a.say(28, 'KINAN', 'I can jump SO HIGH up here! It is like the moon, but fluffy!')
@@ -507,8 +508,9 @@ zone(a, 'lowGrav'); a = L.act('THE STORM CLOUD')
 a.say(3, 'MOM', '(on the phone) sweetie, WHERE are you? I can hear wind. Again.')
 a.say(4, 'KINAN', "I'm... upstairs, Mom!")
 a.run(16, foes=0)
-shaft(a, 'stardust', None, floors=4, say=['SHAD', 'That storm is coming UP, bud! CLIMB!'],
+climbs.storm(a, say=['SHAD', 'That storm is coming UP, bud! CLIMB!'],
       done=['KINAN', 'I can see a red light! It is the sleigh! ...It is a really BIG reindeer.'], spd=CLIMB[L.xn])
+zone(a, 'lowGrav')
 L.write(OUT + 'l11.js', HD)
 
 # ---- 12 THE LOST SLEIGH ----
@@ -643,7 +645,7 @@ a.run(14, foes=2); cast(a, a.c - 10, 'snowman', bark='SAY HELLO, FRANK!')
 zone(a, 'wind'); a = L.act('THE WIZARD\'S STAIRS')
 a.say(3, 'ANNIE', "The ice is climbing up the stairs! It will freeze ANYTHING it touches. Go, go, go!")
 a.run(16, foes=0); cast(a, 11, 'annie', bark='CHALO, CHALO!')
-shaft(a, 'frost', None, floors=4, say=['ANNIE', 'The frost is rising! CLIMB!'],
+climbs.ice(a, say=['ANNIE', 'The frost is rising! CLIMB!'],
       done=['KINAN', 'I made it! And there is a light on up there. Somebody is... carving something?'], spd=CLIMB[L.xn])
 L.write(OUT + 'l17.js', HD)
 
@@ -768,7 +770,7 @@ a.say(x + 12, 'KINAN', "Dad?! No. It can't be. Unless... unless it was ALL of th
 L.write(OUT + 'l22.js', HD)
 
 # ---- 23 THE BIG CLOCK TOWER ----
-L = lv(TOWER, 23, 'THE BIG CLOCK TOWER', 415, 'deck', 0.48, 'snow'); L.up = 32
+L = lv(TOWER, 23, 'THE BIG CLOCK TOWER', 415, 'deck', 0.48, 'snow'); L.up = 38
 a = L.act('THE STUCK GEARS')
 a.say(2, 'KINAN', 'The biggest clock in the city. If I can start THIS one, midnight has to come back!')
 a.run(16); a.gap(3)
@@ -784,7 +786,7 @@ airlock(a); a.run(8)
 a = L.act('UP THE TOWER')
 a.say(3, 'DAD', "Bud, before you go up... the confetti machine is up there. And I may have leaned on it.")
 a.run(16, foes=0); cast(a, 11, 'dad', bark='OOPS. AGAIN.'); power(a)
-shaft(a, 'confetti', None, floors=4, say=['DAD', 'It is ALL coming out, bud! CLIMB!'],
+climbs.clock(a, say=['DAD', 'It is ALL coming out, bud! CLIMB!'],
       done=['KINAN', "The gears are JAMMED! A mitten, a cookie, a pencil, a clamp, a battery... and MOM'S SOCK?! They ALL did it!"], spd=CLIMB[L.xn])
 L.write(OUT + 'l23.js', HD)
 
