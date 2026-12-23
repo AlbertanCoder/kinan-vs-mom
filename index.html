@@ -8819,7 +8819,7 @@ function loadProgress() {
   /* pass A: golden candles per authored level id, and levels a secret exit unlocked (1-7 -> '1-secret') */
   const levelIdOk = (k) => typeof k === 'string' && /^\d{1,2}-(\d{1,2}|fort|secret|castle)$/.test(k);
   out.xmas = {};
-  if (p.xmas && typeof p.xmas === 'object' && !Array.isArray(p.xmas)) for (const k in p.xmas) if (/^(xmas-([1-9]|1[0-9]|2[0-8])|gift[234]?)$/.test(k) && p.xmas[k]) out.xmas[k] = 1;
+  if (p.xmas && typeof p.xmas === 'object' && !Array.isArray(p.xmas)) for (const k in p.xmas) if (/^(xmas-([1-9]|1[0-9]|2[0-8])|gift[234]?|pz_(song|scale|socks|puck|train|bake|lights|beam|elves|clocks|crane|art))$/.test(k) && p.xmas[k]) out.xmas[k] = 1;
   { const m = p.xmap; out.xmap = m && typeof m === 'object' && m.w >= 1 && m.w <= 4 && m.at >= 0 && m.at < 8 ? { w: Math.floor(m.w), at: Math.floor(m.at) } : null; }   /* where he stands on the Christmas maps (xmapSpot checks it is open) */
   out.goldenCandles = {};
   if (p.goldenCandles && typeof p.goldenCandles === 'object' && !Array.isArray(p.goldenCandles)) for (const k in p.goldenCandles) if ((levelIdOk(k) || /^xmas-([1-9]|1[0-9]|2[0-8])$/.test(k)) && p.goldenCandles[k]) out.goldenCandles[k] = 1;
@@ -13342,7 +13342,7 @@ function pzTick() {
     if (R.hop > 0) R.hop--; if (R.lock > 0) R.lock--; if (R.nudge > 0) R.nudge--;
     if (V.tick) V.tick(R, inside);
     if (R.state === 'open') { if (R.open < 60) { R.open++; if (R.open === 40) for (let r = R.fr - 4; r < R.fr; r++) pzTile(R.c0 + PZ_COLS - 1, r, 0); if (R.open % 6 === 0) dust(R.x0 + PZ_COLS * T - 8, R.fy, 2); } if (R.open === 40) { cpHit = true; spawn = { x: R.x0 + PZ_COLS * T - 40, y: R.fy - P.h }; } }
-    for (const f of foes) if (f.alive && f.x + f.w > R.x0 + 12 && f.x < R.x0 + PZ_COLS * T && f.y + f.h > R.fy - PZ_UP * T) killFoe(f, 'SHHH!');   /* no monsters where he has to think */
+    for (const f of foes) if (f.alive && f.x + f.w > R.x0 + 12 && f.x < R.x0 + (PZ_COLS + (R.state === 'open' && inside ? 10 : 0)) * T && f.y + f.h > R.fy - PZ_UP * T) killFoe(f, 'SHHH!');   /* no monsters where he has to think, and none waiting right behind the door when it opens */
     if (!inside || P.dead) { R.g0 = true; continue; }
     if (R.state === 'new') { R.state = 'live'; toastHold = 0; toast('🧩 <b>' + PZ_NAMES[R.kind] + '</b>', 2600, true); pzSay(R, 'in'); SFX.gift(); R.hop = 40; if (V.enter) V.enter(R); }
     R.t++;

@@ -1,0 +1,111 @@
+import { expect, test, type CDPSession, type Page } from '@playwright/test';
+
+/* THE PUZZLE ROOMS (index.html "THE PUZZLE ROOMS"), played with real keys (laptop) and real touches (tablet, phone): every
+   room can be worked through to its open door, a wrong try never costs a heart, the reset always brings the start back. */
+const URL = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1&xmas=1`;
+type Ctl = { k: string | number; x: number; pad?: boolean };
+type Room = { kind: string; state: string; shut: boolean; x0: number; busy: boolean; hint: number; tries: number; moves: number; ctl: Ctl[]; see: Record<string, unknown>; arrow: string | number | null };
+type Dev = { teleport: (x: number) => void; playLevel: (id: string) => void; tough: (k: string) => unknown; storyStop?: () => void; puz: () => Room | null; progress: () => { xmas: Record<string, number> };
+  petWorld: () => { P: { x: number; w: number; vx: number; hp: number; onGround: boolean }; L: { pzAt?: unknown; s2: { pz?: { x0: number }[] } } } };
+type Win = Window & { __k11: Dev; KinanLevels: { ready: boolean } };
+const ROOMS: [number, string][] = [[3, 'song'], [4, 'scale'], [6, 'socks'], [8, 'puck'], [9, 'train'], [10, 'bake'], [13, 'lights'], [14, 'elves'], [15, 'beam'], [20, 'clocks'], [21, 'crane'], [22, 'art']];
+
+test.setTimeout(120_000);
+class Hands {   /* Kinan's hands: the keyboard, or a finger on the game's own cross and JUMP button */
+  cdp: CDPSession | null = null;
+  errors: string[] = [];
+  constructor(readonly page: Page, readonly touch: boolean) { page.on('pageerror', (e) => this.errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') this.errors.push(m.text()); }); }
+  async spot(k: 'left' | 'right' | 'jump') {
+    return this.page.evaluate((key) => {
+      const f = key === 'jump' ? null : document.querySelector('#pad .fpad')?.getBoundingClientRect();
+      if (f && f.width) return { x: f.left + f.width * (key === 'left' ? 0.17 : 0.83), y: f.top + f.height / 2 };
+      const r = document.querySelector(`#pad [data-k="${key}"]`)!.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }, k);
+  }
+  async down(k: 'left' | 'right' | 'jump') {
+    if (!this.touch) return this.page.keyboard.down({ left: 'ArrowLeft', right: 'ArrowRight', jump: 'Space' }[k]);
+    this.cdp = this.cdp || await this.page.context().newCDPSession(this.page);
+    await this.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [await this.spot(k)] });
+  }
+  async up(k: 'left' | 'right' | 'jump') {
+    if (!this.touch) return this.page.keyboard.up({ left: 'ArrowLeft', right: 'ArrowRight', jump: 'Space' }[k]);
+    await this.cdp!.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+  at() { return this.page.evaluate(() => { const P = (window as unknown as Win).__k11.petWorld().P; return { x: P.x + P.w / 2, hp: P.hp }; }); }
+  room() { return this.page.evaluate(() => (window as unknown as Win).__k11.puz()); }
+  async enter(level: number, tough = 'medium') {
+    await this.page.goto(URL);
+    await this.page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
+    await this.page.evaluate(([id, t]) => { const k = (window as unknown as Win).__k11; k.tough(t); k.playLevel(id); }, [`xmas-${level}`, tough]);
+    await this.page.waitForFunction(() => !!(window as unknown as Win).__k11.petWorld().L?.pzAt);
+    await this.page.evaluate(() => { const k = (window as unknown as Win).__k11; k.teleport(k.petWorld().L.s2.pz![0].x0 - 20); k.storyStop?.(); });
+    await this.down('right');
+    await this.page.waitForFunction(() => { const k = (window as unknown as Win).__k11, z = k.puz(); return !!z && k.petWorld().P.x > z.x0 + 60; }, null, { polling: 'raf' });
+    await this.up('right');
+    await this.page.waitForTimeout(700); await this.calm();
+  }
+  calm() { return this.page.waitForFunction(() => { const z = (window as unknown as Win).__k11.puz(); return !z || !z.busy; }, null, { timeout: 16_000 }); }
+  async stand(x: number) {
+    for (let i = 0; i < 16; i++) {
+      const d = x - (await this.at()).x; if (Math.abs(d) <= 11) return;
+      const k = d > 0 ? 'right' : 'left'; await this.down(k);
+      await this.page.waitForFunction(([to, way]) => { const P = (window as unknown as Win).__k11.petWorld().P, c = P.x + P.w / 2 + P.vx * (Math.abs(way) > 40 ? 5 : 2); return way > 0 ? c >= to : c <= to; }, [x, d], { polling: 'raf', timeout: 8_000 });
+      await this.up(k); await this.page.waitForTimeout(160);
+    }
+    throw new Error(`could not stand at ${x}`);
+  }
+  async press(k: string | number) {   /* walk under it (or beside it) and jump */
+    const z = (await this.room())!, c = z.ctl.find((q) => q.k === k)!; expect(c, `${z.kind}: the thing "${k}"`).toBeTruthy();
+    await this.stand(c.x); await this.down('jump'); await this.page.waitForTimeout(230); await this.up('jump');
+    await this.page.waitForFunction(() => (window as unknown as Win).__k11.petWorld().P.onGround, null, { timeout: 4_000 });
+    await this.page.waitForTimeout(60); await this.calm();
+  }
+  async leave() {   /* the door goes up, and he walks out */
+    await this.page.waitForFunction(() => { const z = (window as unknown as Win).__k11.puz(); return !z || !z.shut; }, null, { timeout: 9_000 });
+    await this.down('right'); await this.page.waitForFunction(() => !(window as unknown as Win).__k11.puz(), null, { polling: 'raf', timeout: 12_000 }); await this.up('right');
+  }
+}
+const isTouch = (name: string) => /touch|phone|mobile|tablet/.test(name);
+const piece = (page: Page, kind: string) => page.evaluate((k) => (window as unknown as Win).__k11.progress().xmas['pz_' + k] || 0, kind);
+
+for (const [level, kind] of ROOMS) test(`${kind} (Christmas ${level}): a wrong try costs no heart, the "?" shows the way, the door opens`, async ({ page }, info) => {
+  const h = new Hands(page, isTouch(info.project.name)); await h.enter(level);
+  let z = (await h.room())!; expect(z.kind).toBe(kind); expect(z.state).toBe('live');
+  const hearts = (await h.at()).hp, free = z.ctl.filter((q) => !['?', 'reset', 'replay'].includes(String(q.k)));
+  for (const q of free) { await h.press(q.k); if ((await h.room())!.moves) break; }   /* (a slide with nothing to slide is no move) */
+  expect((await h.room())!.moves).toBeGreaterThan(0);
+  for (let i = 0; i < 3 && (await h.room())!.hint < 2; i++) await h.press('?');
+  let n = 0;
+  for (; n < 80; n++) { z = (await h.room())!; if (!z || z.state !== 'live') break; if (z.arrow == null) { await page.waitForTimeout(120); continue; } await h.press(z.arrow); }
+  expect(n).toBeLessThan(80);
+  await h.leave();
+  expect((await h.at()).hp).toBe(hearts); expect(await piece(page, kind), 'no gold piece with the arrow').toBe(0); expect(h.errors).toEqual([]);
+});
+
+test('worked out alone: a gold puzzle piece, kept in the save; and the next visit deals a new one', async ({ page }, info) => {
+  const h = new Hands(page, isTouch(info.project.name)); await h.enter(13);
+  for (let n = 0; n < 12; n++) {
+    const z = (await h.room())!; if (z.state !== 'live') break;
+    const on = z.see.on as unknown[], c = on.length; let best: number[] | null = null;
+    for (let b = 1; b < 1 << c; b++) if (on.every((q, i) => (q ? 1 : 0) ^ (b >> i & 1) ^ (i ? b >> (i - 1) & 1 : 0) ^ (i < c - 1 ? b >> (i + 1) & 1 : 0))) { const l = [...Array(c).keys()].filter((i) => b >> i & 1); if (!best || l.length < best.length) best = l; }
+    await h.press(best![0]);
+  }
+  await h.leave(); expect(await piece(page, 'lights')).toBe(1); expect(h.errors).toEqual([]);
+  await h.enter(13); expect((await h.room())!.state, 'the door is shut again').toBe('live'); expect(await piece(page, 'lights')).toBe(1);
+});
+
+test('the reset block brings the start back, and a wrong bell says so without hurting', async ({ page }, info) => {
+  const h = new Hands(page, isTouch(info.project.name)); await h.enter(8);
+  const start = (await h.room())!.see.at; let moved = false;
+  for (const k of ['left', 'up', 'right', 'down']) { if ((await h.room())!.state !== 'live') break; await h.press(k); if ((await h.room())!.see.at !== start) { moved = true; break; } }
+  expect(moved).toBe(true);
+  if ((await h.room())!.state === 'live') { await h.press('reset'); expect((await h.room())!.see.at).toBe(start); }
+  await h.enter(6); const hearts = (await h.at()).hp; await h.press('try'); const z = (await h.room())!;
+  expect(z.state).toBe('live'); expect(z.tries).toBe(1); expect((await h.at()).hp).toBe(hearts); expect(h.errors).toEqual([]);
+});
+
+test('on EASY the help comes by itself: first the words, then the arrow', async ({ page }, info) => {
+  const h = new Hands(page, isTouch(info.project.name)); await h.enter(4, 'easy');
+  await expect.poll(async () => (await h.room())!.hint, { timeout: 30_000 }).toBeGreaterThanOrEqual(1);
+  await expect.poll(async () => (await h.room())!.arrow, { timeout: 30_000 }).not.toBeNull(); expect(h.errors).toEqual([]);
+});
