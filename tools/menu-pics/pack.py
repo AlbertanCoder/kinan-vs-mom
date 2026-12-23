@@ -13,7 +13,7 @@ for k, (n, (cx, cy)) in enumerate(MIDDLE.items()):
     x, y = max(0, min(im.width - W, cx - W // 2)), max(0, min(im.height - H, cy - H // 2))
     sheet.paste(im.crop((x, y, x + W, y + H)), ((k % COLS) * W, (k // COLS) * H))
 sheet.save(folder + '/sheet.png')
-out = io.BytesIO(); sheet.resize((160 * COLS, 72 * 4), Image.LANCZOS).save(out, 'WEBP', quality=18, method=6)
+out = io.BytesIO(); sheet.resize((160 * COLS, 72 * 4), Image.LANCZOS).save(out, 'WEBP', quality=12, method=6)
 if page != '-':
     src = open(page, encoding='utf8').read()
     new, n = re.subn(r"const WORLD_PICS = '[^']*';", "const WORLD_PICS = 'data:image/webp;base64," + base64.b64encode(out.getvalue()).decode() + "';", src)
