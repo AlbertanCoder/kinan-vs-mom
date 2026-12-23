@@ -27553,7 +27553,7 @@ XF.boxes = {
   },
   shut(A, b, X, B, e) {
     B.peek = null; B.tied = e.k; B.tie = 26; B.inn = false; B.rat = 20; e.st = 'caught'; X.found++; X.last = B.k; if (X.point === B.k) X.point = -1; hitStop = 4; SFX.hit(); SFX.gift(); shakeIt(2);
-    const y = A.floorY - BX_H - BX_LID; sparks(B.x, y, 16, ['#f6c445', '#ffffff', '#7be3a3']); pop(B.x, y - 18, ['HEY!', 'NO FAIR!', 'WHO TURNED OFF THE LIGHTS?'][e.k], 60, '#ffd36a'); arenaLog(A, 'caught', { left: X.need - X.found });
+    const y = A.floorY - BX_H - BX_LID; sparks(B.x, y, 16, ['#f6c445', '#ffffff', '#7be3a3']); pop(clamp(B.x, xfLo(A) + 76, xfHi(A) - 76), y - 18, ['HEY!', 'NO FAIR!', 'WHO TURNED OFF THE LIGHTS?'][e.k], 60, '#ffd36a'); arenaLog(A, 'caught', { left: X.need - X.found });
     if (X.found === 1 && b.phase === 1) this.say(A, A.K.lines.first.caught);
     for (const q of X.boxes) if (q.peek && q.peek.who === 'jack') q.peek.t = Math.max(q.peek.t, q.peek.len - 9);
     X.gapT = 46;
@@ -27741,7 +27741,7 @@ XF.quiet = {
     if (X.wave) { const Q = X.wave; Q.r += Q.v; for (const q of X.things) if (!q.on && Math.abs(q.x - Q.x) <= Math.min(Q.r, Q.R)) this.wake(A, X, q, 'stomp'); if (Q.r >= Q.R) X.wave = null; }
     if (!soft) for (const s of A.shots) if (!s.roll && !s.friendly && !s.gone && s.vy > 0) { const c = s.x + s.w / 2, q = X.things.find((T0) => !T0.on && Math.abs(T0.x - c) < QT[T0.k].w / 2 + 2 && s.y + s.h > A.floorY - QT[T0.k].h + 4); if (q) { s.gone = true; SFX.thud(); this.wake(A, X, q, 'coal'); } }
     if (!calm && b.state !== 'intro' && !this.left(X) && !P.dead) {   /* listen... nothing! */
-      b.state = 'yawn'; b.t = 74; b.vx = 0; A.shots = []; A.marks = []; A.ring = null; X.wave = null; pop(bc, b.y - 24, 'YAAAAWN...', 70, '#cfd8ff'); AudioSys.tone(300, 0.9, { type: 'triangle', vol: 0.12, slide: 120 }); arenaLog(A, 'silence', { n: b.phase });
+      b.state = 'yawn'; b.t = 74; b.vx = 0; A.shots = []; A.marks = []; A.ring = null; X.wave = null; pop(clamp(bc, lo + 40, hi - 10), b.y - 24, 'YAAAAWN...', 70, '#cfd8ff'); AudioSys.tone(300, 0.9, { type: 'triangle', vol: 0.12, slide: 120 }); arenaLog(A, 'silence', { n: b.phase });
     }
     switch (b.state) {
       case 'intro': faceK(); if (b.t <= 0) { b.state = 'pace'; b.t = 20; } break;
@@ -27761,7 +27761,7 @@ XF.quiet = {
       case 'nod': if (b.t <= 0) { A.lineQ = []; arenaHit(b, A, { x: clamp(bc, lo + 40, hi - 20), xf: true, word: ['Zzz... SHHH!', 'Zzzzz...', 'GOOD NIGHT!'][b.phase - 1] }); if (A.state === 'fight') b.t = 150; } break;
       case 'hurt': {   /* fast asleep, until somebody starts again... */
         const first = b.phase === 2 ? ['drum', 'radio', 'bells', 'fish'] : ['fish', 'bells', 'drum', 'radio'], k = b.t <= 74 ? Math.floor((74 - b.t) / 14) : -1; if (k >= 0 && k < 4 && (74 - b.t) % 14 === 0) { const q = X.things.find((T0) => T0.k === first[k]); this.wake(A, X, q, 'round'); this.beat(q); }
-        if (b.t === 40) { X.nap = 0; pop(bc, b.y - 24, 'WHAT?! WHO?! NO!', 60, '#ff8a8a'); SFX.boss(); shakeIt(2); }
+        if (b.t === 40) { X.nap = 0; pop(clamp(bc, lo + 50, hi - 24), b.y - 24, 'WHAT?! WHO?! NO!', 60, '#ff8a8a'); SFX.boss(); shakeIt(2); }
         if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * slow); }
         break;
       }
