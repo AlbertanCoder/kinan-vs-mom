@@ -9520,7 +9520,7 @@ function loadProgress() {
 let bonus3dMovedNow = false;   /* loadProgress moved an older save's 3D clears to bonus3d: written back at once */
 const rawSave = () => { try { return localStorage.getItem(SAVE_KEY); } catch (e) { return null; } };
 let progress = loadProgress();
-let saveWarnAt = 0, savedRaw = rawSave();   /* savedRaw: the save as this tab last saw it */
+let saveWarnAt = 0, savedAt = 0, savedRaw = rawSave();   /* savedRaw: the save as this tab last saw it */
 /* TWO TABS AT ONCE (2026-12-23): each tab keeps the game in its own memory, so the one that saved last threw away the levels finished in
    the other. When the save on the device is no longer the one this tab wrote, what was won there is taken over first */
 function mergeWins(o) {
@@ -9543,13 +9543,22 @@ const save = (loud, instead) => {   /* loud: a save the player asked for always 
   if (current && !instead && rawSave() !== savedRaw) mergeWins(loadProgress());
   const previous = current || backup || progress;
   const committed = writeProgressRecord(SAVE_BACKUP_KEY, previous) && writeProgressRecord(SAVE_KEY, progress);
-  if (committed) { savedRaw = rawSave(); return true; }
+  if (committed) { savedRaw = rawSave(); savedAt = Date.now(); return true; }
   if (loud || Date.now() - saveWarnAt > 30000) {
     saveWarnAt = Date.now();
     toast('The game could not safely save. Your existing save was not replaced. Free some device space and try again.', 4200);
   }
   return false;
 };
+/* both tabs saved in the same moment (2026-12-24): the other one had not seen this tab's save yet and wrote over it. This tab still knows what
+   was won, so it puts it back. A list (the game's or the special's) with nothing in it is a Start over somebody asked for: then nothing is put back */
+window.addEventListener('storage', (e) => {
+  if (e.key !== SAVE_KEY || !e.newValue || Date.now() - savedAt > 4000) return;
+  const o = readProgressRecord(SAVE_KEY); if (!o) return;
+  const ids = (q, k) => Object.keys(q[k] || {}), lists = ['levelsBeaten', 'xmas'];
+  if (lists.some((k) => ids(progress, k).length && !ids(o, k).length)) return;
+  if (lists.some((k) => ids(progress, k).some((id) => !o[k][id]))) save();
+});
 if (bonus3dMovedNow) save();   /* THE 3D BONUS: an older save's 3D clears, moved once, are written back straight away */
 
 let L = null, P = null;
