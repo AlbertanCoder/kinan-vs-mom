@@ -27,7 +27,10 @@ const said = (page: Page) => page.evaluate(() => (window as unknown as Win).__k1
 const over = (page: Page) => page.waitForFunction(() => document.querySelector<HTMLElement>('#stage')!.hidden, null, { timeout: 100_000 });
 
 test('who runs past the talk still hears the clue: the map waits at the goal until everybody has finished', async ({ page }) => {
-  const errors = await open(page); await won(page, 'xmas-20', 16 * 18); await page.keyboard.down('ArrowRight'); await over(page);
+  const errors = await open(page); await won(page, 'xmas-20', 16 * 18); await page.keyboard.down('ArrowRight');
+  /* a step of two blocks before the goal: he stops there and hops up, while Kinan's line about the clue is still waiting */
+  await page.waitForFunction(() => { const w = (window as unknown as Win).__k11.petWorld(); return w.L.cleared || (w.P.vx === 0 && w.P.x > w.L.goal.x - 200); }, null, { timeout: 30_000 });
+  await page.keyboard.press('Space', { delay: 300 }); await page.waitForFunction(() => (window as unknown as Win).__k11.petWorld().L.cleared, null, { timeout: 30_000 }); await over(page);
   expect((await said(page)).join('\n')).toContain('So there were TWO of them'); expect(errors).toEqual([]);
 });
 test('at the goal JUMP is the next line, but what Shad says to him is said to the end', async ({ page }) => {
