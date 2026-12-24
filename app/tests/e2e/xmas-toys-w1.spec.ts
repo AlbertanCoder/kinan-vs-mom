@@ -47,11 +47,11 @@ class Hands {   /* Kinan's hands: the keyboard, or fingers on the game's own cro
 const isTouch = (name: string) => /touch|phone|mobile|tablet/.test(name);
 const hands = (page: Page, name: string) => new Hands(page, isTouch(name));
 
-test('1 the snowball: walking behind it is enough to plug the pit; from the hill it bowls over the snowmen and is the step over the wall', async ({ page }, info) => {
+test('1 the snowball: walking behind it is enough to plug the pit; from the hill it bowls over the snowmen; it knocks the fort in', async ({ page }, info) => {
   const h = hands(page, info.project.name); await h.enter(1, 0, -3); const hp = await h.hp();
-  await h.down('right'); await h.until(0, 't.done'); await h.until(0, 'p.c > 16 && p.g'); await h.up('right'); expect(await h.hp()).toBe(hp);
-  await h.go(4, -3); await h.down('right'); await h.until(4, 'a[5].left === 0'); await h.until(4, 'Math.abs(p.vx) < 0.1 && p.c > 20'); await h.down('jump'); await page.waitForTimeout(350); await h.up('jump');
-  await h.until(4, 'p.g && p.r < 2'); await h.down('jump'); await h.until(4, 'p.c > 27'); await h.up('jump'); await h.up('right'); expect(h.errors).toEqual([]);
+  await h.down('right'); await h.until(0, 't.done'); await h.until(0, 'p.c > 13 && p.g'); expect(await h.hp()).toBe(hp); await h.up('right');
+  await h.go(4, -3); await h.down('right'); await h.until(4, 'a[5].left === 0'); await h.until(4, 'p.c > 14'); await h.up('right'); expect(h.errors).toEqual([]);
+  await h.go(1, -3); await h.down('right'); await h.until(1, 'a[2].left === 0 && a[3].left === 0'); await h.until(1, 'p.c > 21 && p.g'); await h.up('right');   /* the same ball knocks both walls of the fort in */
 });
 test('2 the shiny: thrown on the plate, three magpies hold the bridge down; six of them carry him over the house', async ({ page }, info) => {
   const h = hands(page, info.project.name); await h.enter(2, 1, -2); const hp = await h.hp();

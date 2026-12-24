@@ -241,37 +241,77 @@ def boss_room(a, boss, cols=24):
     a.c = x + cols + 10
 
 # ---- 1 SNOW DAY IN SASKATOON: the truck is empty. The toy: a snowball that grows as it rolls ----
-L = lv(SNOW, 1, 'SNOW DAY IN SASKATOON', 400, 'jingle', 0.1, 'snow')
+# 2026-12-24 (Shad played it: "mimic, identically, exactly, how the original plays"): this level is laid out by hand from World 1's own pieces,
+# at World 1's own heights: a flat first screen, 1-1's row of bricks and gifts, 1-2's hill with a shelf on it, 1-4's block fort and its trampoline
+# with the high ledge, candle trails on the floor, 2-wide pits. No line of talk stops him.
+import shapes as _sh
+_sh.COUNT.update(highblock1=2, tower1=1, spring1=1)   # (the shapes it had before: levels 2 to 29 go on counting from there, so not one of them changes)
+L = lv(SNOW, 1, 'SNOW DAY IN SASKATOON', 400, 'jingle', 0.1, 'snow'); L.land = (0, 'hills', 0)
+def pit(a, w=2): x = a.c; a.hazards.append([x, 13, x + w - 1, 14]); a.cand([[x - 1, 9], [x, 8], [x + w - 1, 8], [x + w, 9]]); a.c += w
+def floor(a, n): x = a.c; a.g(x, x + n - 1); a.c += n; a.route.append(['run', x, [n], {}, a.c]); return x   # (written down as a run: the garland of bells and the flags look for their calm ground there)
+def row(a, x, r, art, prizes=()):   # World 1's rows of blocks: b a brick, ? a gift
+    p = list(prizes)
+    for k, ch in enumerate(art):
+        if ch == 'b': a.tile('brick', x + k, r)
+        if ch == '?': a.tile('gift', x + k, r, p.pop(0) if p else 'candle')
+def trail(a, c0, n, r=11): a.cand([[c0 + k, r] for k in range(n)])
 a = L.act('THE SNOWY STREET')
 a.say(2, 'SHAD', 'Merry Christmas, bud! Everybody is coming to my place. Pack the truck, and bring the PRESENTS!')
 a.say(12, 'MOM', "Kinan! Where's your toque?! Stay close, sweetie, it's minus thirty out there!")
 a.say(13, 'KINAN', "It's... around.")
-T1.snowplug(a, 17, at=6); cast(a, 13, 'mom', bark='ZIP UP THAT COAT!')
-a.run(12, hidden=True); cast(a, a.c - 4, 'cat1', bark='MEOW!', gift=3)
-a.say(a.c, 'DAD', 'Hey bud. What do snowmen eat for breakfast? FROS... hee... FROST... HAHAHA... I can\'t...', fx='wheeze')
-a.say(a.c, 'KINAN', '...Frosted flakes. EVERY year, Dad. Every single year.')
-a.run(12); cast(a, a.c - 5, 'dad', bark='HEE HEE HEE!'); a.gap(3); a.run(12, foes=0)   # (the very first level is the gentlest one)
+x = floor(a, 17); T1.toy(a, 'ball', x + 6, r0=6); cast(a, 13, 'mom', bark='ZIP UP THAT COAT!'); trail(a, 8, 3); pit(a)
+x = floor(a, 58)                                                     # 19 to 76
+trail(a, x + 3, 3); a.foe(x + 6, 'snowball')
+row(a, x + 9, 9, 'b?b?b'); trail(a, x + 10, 3)                       # 1-1's bricks and gifts
+a.tile('gift', x + 17, 8, 'heart'); a.secrets.append({'kind': 'hidden', 'col': x + 17, 'row': 8, 'prize': 'heart+candles', 'glint240': True})
+cast(a, x + 20, 'cat1', bark='MEOW!', gift=3)
+T1.hill(a, x + 24, 3, 11); h = x + 30                                # 1-2's hill, and the shelf over it
+a.cand([[h - 4, 9], [h - 2, 9], [h, 9], [h + 13, 9], [h + 15, 9]])
+_sh.sh(a, h + 2, h + 4, 10); _sh.sh(a, h + 5, h + 7, 8); _sh.sh(a, h + 9, h + 10, 6); a.tile('gift', h + 9, 3, 'cake'); a.cand([[h + 3, 9], [h + 6, 7], [h + 10, 5]]); a.foe(h + 8, 'gingerbread')
+a.say(x + 22, 'DAD', "Hey bud. What do snowmen eat for breakfast? FROS... hee... FROST... HAHAHA... I can't...", fx='wheeze')
+a.say(x + 23, 'KINAN', '...Frosted flakes. EVERY year, Dad. Every single year.')
+cast(a, h + 1, 'dad', bark='HEE HEE HEE!'); a.cps.append([x + 49, GROUND])
+row(a, x + 51, 9, 'bbb'); trail(a, x + 50, 5); pit(a)
+x = floor(a, 15); trail(a, x + 4, 2); a.tile('spring', x + 7, 12); a.cand([[x + 7, 9], [x + 7, 7], [x + 7, 5], [x + 8, 4], [x + 8, 6], [x + 8, 8]]); a.foe(x + 11, 'penguin')   # 1-1's bouncy pillow, for fun
 a = L.act('THE SNOW FORTS')
 a.say(3, 'CHENOA', 'Little bro, somebody built the biggest snow forts EVER. Knock, knock!')
-a.run(14, fly=True); cast(a, 11, 'chenoa', bark='RACE YOU TO THE TOP!')
-a.say(a.c, 'MOM', 'I knitted you a SPARE toque, Kinan. It takes one hit for you. Do NOT lose this one too.')
-a.highblock(); a.gap(3)
-a.run(10); cast(a, a.c - 4, 'dog1', bark='WOOF!', gift=3); T1.fort(a)
-a.run(8, foes=0); a.gap(3); a.run(8); a.tower('ladder', visible='heart'); a.run(8, foes=0)
+a.say(4, 'MOM', 'I knitted you a SPARE toque, Kinan. It takes one hit for you. Do NOT lose this one too.')
+x = floor(a, 32); cast(a, 6, 'chenoa', bark='RACE YOU TO THE TOP!'); trail(a, 7, 3); f = 12
+a.sol(f, 11, f + 2, 11); a.sol(f + 1, 10, f + 2, 10); a.sol(f + 2, 9, f + 15, 9)   # 1-4's fort: three steps, a long roof to run on or under, two blocks, a top floor
+a.sol(f + 4, 7, f + 7, 7); _sh.sh(a, f + 8, f + 11, 5); a.tile('gift', f + 10, 2, 'toque')
+a.cand([[f, 10], [f + 1, 9], [f + 5, 6], [f + 6, 6], [f + 8, 4], [f + 10, 4], [f + 12, 8], [f + 13, 8], [f + 14, 8], [f + 5, 11], [f + 6, 11], [f + 7, 11], [f + 11, 11], [f + 12, 11], [f + 13, 11]])
+a.foe(f + 12, 'gingerbread', r=8); a.foe(f + 10, 'snowball'); pit(a)
+x = floor(a, 10); cast(a, x + 6, 'dog1', bark='WOOF!', gift=3); trail(a, x + 3, 3)
+x = floor(a, 30); T1.toy(a, 'ball', x + 3, r0=6, max=14)             # the fort of snow bricks, three rows high like everything else here: the ball knocks both walls in, or he hops over them (they were too high to hop: a ball left behind meant walking back)
+T1.toy(a, 'fort', x + 12, 11, need=8, flag=[0, -4], b=T1.bricks((0, 1), range(-2, 1)))
+T1.toy(a, 'fort', x + 22, 11, need=8, flag=[1, -4], b=T1.bricks((0, 1), range(-2, 1)))
+a.foes += [[x + 17, 11, 'snowball'], [x + 20, 11, 'snowball']]; _sh.gold(a, x + 18, 8)
+a.cand([[x + 6, 11], [x + 7, 11], [x + 8, 11], [x + 9, 11], [x + 12, 7], [x + 13, 7], [x + 15, 11], [x + 16, 11], [x + 19, 11], [x + 20, 11], [x + 22, 7], [x + 23, 7], [x + 26, 11], [x + 27, 11], [x + 28, 11]])
+x = floor(a, 24); trail(a, x + 2, 3); row(a, x + 6, 9, 'b?b'); trail(a, x + 6, 3)
+_sh.sh(a, x + 12, x + 15, 9); _sh.sh(a, x + 15, x + 17, 6); _sh.sh(a, x + 19, x + 21, 4); _sh.sh(a, x + 15, x + 18, 2); _sh.up(a, 'ladder', x + 16, 6, 11); _sh.seen(a, x + 16, -1, 'heart')   # the first ladder, or two jumps
+a.cand([[x + 13, 8], [x + 14, 8], [x + 17, 5], [x + 21, 3]]); a.foe(x + 20, 'penguin'); pit(a)
 a.say(a.c + 1, 'DAD', "Too many snowballs up ahead, bud? Stand back. Dad's bringing the hydro vac.")
-cast(a, a.c + 2, 'dad', act='vac'); a.run(20, foes=4)   # (his hydro vac takes the whole gang)
+x = floor(a, 20); cast(a, x + 2, 'dad', act='vac')                   # (his hydro vac takes the whole gang)
+for k, w in enumerate(('snowball', 'penguin', 'snowball', 'gingerbread')): a.foe(x + 7 + 3 * k, w)
+row(a, x + 9, 8, 'bb?bb'); trail(a, x + 8, 5); trail(a, x + 15, 3); a.cps.append([x - 6, GROUND])
 a = L.act('THE EMPTY TRUCK')
 a.say(3, 'KINAN', 'Wait... are those gingerbread men WALKING?')
-a.run(12, foes=1); T1.bowl(a); a.gap(3); a.run(10); a.spring(); a.gap(3); a.run(8, foes=1)
-a.say(a.c - 3, 'DAD', 'How does a snowman get to work, bud? By ICICLE!')
-a.say(a.c - 2, 'GRANDPA', "(on the phone) One out of ten, son. And I'm being nice. It's Christmas.")
-T1.gang(a); a.run(6, foes=0)
-x = a.c; a.run(34, foes=0)
-cast(a, x + 9, 'dad'); cast(a, x + 15, 'truck'); cast(a, x + 21, 'mom'); cast(a, x + 23, 'chenoa'); cast(a, x + 6, 'dog2', bark='WOOF?')
-a.say(x + 5, 'KINAN', 'The truck is EMPTY! All the presents are GONE!')
-a.say(x + 6, 'DAD', "Well... that's what I call a clean getaway.")
-a.say(x + 7, 'MOM', 'Robin. NOT now.')
-a.say(x + 8, 'KINAN', "Nobody move! I'm on the case. And everybody is a suspect. Even you, Mom.", hold=True)
+x = floor(a, 43); trail(a, x + 3, 4); a.foe(x + 8, 'gingerbread'); T1.hill(a, x + 9, 4, 6); e = x + 31
+T1.toy(a, 'ball', x + 22, r0=8, max=22, grow=.06, auto=1); T1.toy(a, 'pins', e + 1, n=8, cells=[[8, -2], [9, -2]])   # a ball on a hill, and eight little snowmen at the bottom of it
+a.cand([[x + 12, 10], [x + 14, 10], [x + 16, 10], [x + 18, 9], [x + 19, 9], [x + 20, 9], [x + 25, 10], [x + 27, 10], [x + 29, 10], [e + 9, 7], [e + 10, 7]]); a.foe(e - 4, 'gingerbread'); pit(a)
+x = floor(a, 30); trail(a, x + 3, 5); row(a, x + 5, 9, 'bb?bb'); a.foe(x + 9, 'gingerbread')
+a.tile('spring', x + 14, 12); _sh.sh(a, x + 17, x + 21, 5); _sh.sh(a, x + 25, x + 26, 3); _sh.sh(a, x + 21, x + 22, 1); a.tile('gift', x + 21, -2, 'tree')   # 1-4's trampoline and its high ledge
+a.cand([[x + 14, 9], [x + 14, 7], [x + 14, 5], [x + 15, 4], [x + 18, 4], [x + 19, 4], [x + 20, 4], [x + 26, 2], [x + 22, 0]]); a.foe(x + 25, 'penguin'); pit(a)
+a.say(x + 2, 'DAD', 'How does a snowman get to work, bud? By ICICLE!')
+a.say(x + 3, 'GRANDPA', "(on the phone) One out of ten, son. And I'm being nice. It's Christmas.")
+x = floor(a, 20); trail(a, x + 5, 3); a.sol(x + 10, 11, x + 10, 11); a.sol(x + 11, 10, x + 11, 11); a.sol(x + 12, 9, x + 13, 11); a.sol(x + 14, 10, x + 14, 11); a.sol(x + 15, 11, x + 15, 11)   # 1-1's pyramid
+a.cand([[x + 11, 9], [x + 12, 8], [x + 13, 8], [x + 14, 9]]); a.foe(x + 18, 'snowball'); row(a, x + 2, 9, 'bbb')
+x = a.c; floor(a, 39); trail(a, x + 2, 3); trail(a, x + 17, 3); a.cps.append([x + 1, GROUND])
+cast(a, x + 9, 'dad'); cast(a, x + 15, 'truck'); cast(a, x + 21, 'mom'); cast(a, x + 31, 'chenoa'); cast(a, x + 6, 'dog2', bark='WOOF?')
+a.say(x + 3, 'KINAN', 'The truck is EMPTY! All the presents are GONE!')
+a.say(x + 4, 'DAD', "Well... that's what I call a clean getaway.")
+a.say(x + 5, 'MOM', 'Robin. NOT now.')
+a.say(x + 6, 'KINAN', "Nobody move! I'm on the case. And everybody is a suspect. Even you, Mom.")
 clue(a, x + 27, 'A black feather. Very shiny. Smells like garbage.')
 a.say(x + 28, 'CHENOA', 'A black feather? Those are big city magpies, little bro. To the city!')
 L.write(OUT + 'l01.js', HD)

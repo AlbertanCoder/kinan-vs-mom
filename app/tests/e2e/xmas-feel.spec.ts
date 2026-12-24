@@ -17,12 +17,36 @@ async function open(page: Page) {
 }
 const start = (page: Page, id: string) => page.evaluate((id) => { const k = (window as unknown as Win).__k11; k.playLevel(id); k.godMode(true); k.clearFoes(); k.storyStop(); }, id);
 
-test('the buttons are the ones of the original, in the same places', async ({ page }, info) => {
+test('the buttons: up, down, left and right fixed on the left, KICK and JUMP on the right, and DOWN in the air is the slam', async ({ page }, info) => {
   test.skip(!/touch|phone|mobile|tablet/.test(info.project.name), 'touch buttons');
+  await open(page); type B = { k: string; x: number; y: number; w: number; h: number };
+  const pad = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#pad button')].filter((e) => e.offsetParent !== null).map((e) => { const r = e.getBoundingClientRect(); return { k: e.id === 'slamBtn' ? 'slamBtn' : e.dataset.k || e.id, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; }).filter((q) => q.w > 0).sort((a, b) => a.k.localeCompare(b.k)));
+  await start(page, '1-1'); await page.waitForTimeout(400); const first: B[] = await pad(); expect(first.map((q) => q.k)).toEqual(['fire', 'jump', 'left', 'right']);
+  let same: B[] | null = null;
+  for (const id of ['xmas-1', 'xmas-14', 'xmas-25']) {   /* the four of the original where the original has them, up and down in one row over left and right, in every level the same */
+    await start(page, id); await page.waitForTimeout(400); const now = await pad(); expect(now.filter((q) => !['up', 'down'].includes(q.k)), id).toEqual(first); expect(now.map((q) => q.k), id).toEqual(['down', 'fire', 'jump', 'left', 'right', 'up']);
+    if (same) expect(now, id).toEqual(same); same = now;
+    const q = (k: string) => now.find((b) => b.k === k)!; expect(q('up').y + q('up').h).toBeLessThanOrEqual(q('left').y); expect(q('down').y).toBe(q('up').y); expect(q('down').x + q('down').w).toBeLessThan(q('fire').x); expect(q('up').x).toBeLessThan(q('down').x);
+    expect(Math.min(q('up').w, q('up').h, q('down').w, q('down').h), 'big enough for a thumb').toBeGreaterThanOrEqual(44);
+  }
+  await start(page, 'xmas-1'); await page.evaluate(() => { const k = (window as unknown as Win).__k11; k.place(8 * 16, 11 * 16); });   /* a real finger: JUMP, then DOWN in the air */
+  await page.waitForTimeout(500); const at = (k: string) => { const b = same!.find((q) => q.k === k)!; return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; };
+  const cdp = await page.context().newCDPSession(page), touch = (type: 'touchStart' | 'touchEnd', touchPoints: { x: number; y: number; id: number }[]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await page.evaluate(() => { const w = window as unknown as Win & { slams: number }; w.slams = 0; const go = () => { if ((w.__k11.petWorld().P as unknown as { slam?: string }).slam) w.slams++; requestAnimationFrame(go); }; go(); });
+  await touch('touchStart', [{ ...at('jump'), id: 1 }]); await page.waitForTimeout(220);
+  expect(await page.evaluate(() => { const b = document.getElementById('slamBtn')!; return getComputedStyle(b).display; }), 'no second DOWN over JUMP').toBe('none');
+  await touch('touchStart', [{ ...at('jump'), id: 1 }, { ...at('down'), id: 2 }]); await page.waitForTimeout(400); await touch('touchEnd', []);
+  expect(await page.evaluate(() => (window as unknown as { slams: number }).slams), 'DOWN in the air slams').toBeGreaterThan(3);
+});
+
+test('the first Christmas level: nobody\'s talk takes the controls, and it is made of the pieces of World 1', async ({ page }) => {
   await open(page);
-  const pad = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#pad .win')].map((e) => { const r = e.getBoundingClientRect(); return { k: e.dataset.k || e.id, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), o: getComputedStyle(e).opacity }; }).filter((q) => q.w > 0 && ['left', 'right', 'jump'].includes(q.k)));
-  await start(page, '1-1'); await page.waitForTimeout(400); const first = await pad(); expect(first.map((q) => q.k).sort()).toEqual(['jump', 'left', 'right']);
-  for (const id of ['xmas-1', 'xmas-14', 'xmas-25']) { await start(page, id); await page.waitForTimeout(400); expect(await pad(), id).toEqual(first); }
+  const r = await page.evaluate(() => {
+    type A = { talk?: unknown[][]; tiles?: Record<string, number[][]>; hazards?: number[][] }; const K = (window as unknown as { KinanLevels: { get: (id: string) => { areas: A[] } } }).KinanLevels; const L = K.get('xmas-1'); let holds = 0, bricks = 0, gifts = 0, wide = 0;
+    for (const a of L.areas) { for (const t of a.talk || []) if (t[4] === 'hold') holds++; bricks += (a.tiles?.brick || []).length; gifts += (a.tiles?.gift || []).length; for (const h of a.hazards || []) wide = Math.max(wide, h[2] - h[0] + 1); }
+    return { holds, bricks, gifts, wide };
+  });
+  expect(r.holds).toBe(0); expect(r.bricks).toBeGreaterThanOrEqual(12); expect(r.gifts).toBeGreaterThanOrEqual(8); expect(r.wide, 'pits two wide, as in 1-1').toBeLessThanOrEqual(2);
 });
 
 test('he runs as fast and jumps as high as in 1-1, and the picture stays as calm', async ({ page }) => {
@@ -39,16 +63,15 @@ test('he runs as fast and jumps as high as in 1-1, and the picture stays as calm
   expect(out['xmas-1'].run).toBe(out['1-1'].run); expect(out['xmas-1'].jump).toBe(out['1-1'].jump); expect(out['xmas-1'].turns, 'the picture up and down in six jumps on one spot').toBeLessThanOrEqual(1);
 });
 
-test('the toque: two easy jumps, and it comes down beside him', async ({ page }) => {
+test('the toque comes down beside him once its box is bonked', async ({ page }) => {
   await open(page); await start(page, 'xmas-1');
   const r = await page.evaluate(() => {
     const k = (window as unknown as Win).__k11, O = { left: false, right: false, jump: false }, W = k.petWorld(), L = W.L, up = (L.up || 0), g = Object.entries(L.gifts).find(([, v]) => v === 'toque')!, c = +g[0] % L.w, row = Math.floor(+g[0] / L.w) - up;
-    let shelf = row + 1; while (k.tileAt(c, shelf) !== 7) shelf++; let floor = shelf + 1; while (!(k.tileAt(c, floor) >= 1 && k.tileAt(c, floor) <= 6)) floor++;
-    k.place(c * 16 + 3, floor * 16 - 16); k.step(20, O); const jump = (hold: number) => { k.step(1, { jump: true, tapJump: true }); k.step(hold, { jump: true }); k.step(50, O); };
-    jump(14); const on = Math.round(k.petWorld().P.y + 16) === shelf * 16; jump(14); const hit = k.tileAt(c, row) === 4; k.step(150, O); const P = k.petWorld().P; return { on, hit, near: k.prizes().filter((q) => Math.abs(q.x + 6 - P.x - 5) < 24 && Math.abs(q.y - P.y) < 12).length, rows: [floor - shelf, shelf - row] };
+    let shelf = row + 1; while (!k.tileAt(c, shelf)) shelf++;
+    k.place(c * 16 + 3, shelf * 16 - 16); k.step(20, O); k.step(1, { jump: true, tapJump: true }); k.step(14, { jump: true }); k.step(50, O); const hit = k.tileAt(c, row) === 4; k.step(150, O);
+    const P = k.petWorld().P; return { hit, near: k.prizes().filter((q) => Math.abs(q.x + 6 - P.x - 5) < 24 && Math.abs(q.y - P.y) < 12).length, high: shelf - row };
   });
-  expect(r.on, 'one short jump up through the shelf').toBe(true); expect(r.hit, 'one jump under the box').toBe(true); expect(r.rows[0]).toBeLessThanOrEqual(3); expect(r.rows[1]).toBeLessThanOrEqual(4);
-  expect(r.near, 'the toque lies right beside him: one step').toBe(1);
+  expect(r.high).toBeLessThanOrEqual(4); expect(r.hit, 'one jump under the box').toBe(true); expect(r.near, 'the toque lies right beside him: one step').toBe(1);
 });
 
 test('a jump a hair short steps up on the block, and a second JUMP beside a block never throws him back', async ({ page }) => {

@@ -51,7 +51,7 @@ test('Santa Claws: 3, 4 and 4 tricks a round; after a loss the traded caps still
 test('a talk that holds Kinan still says JUMP or TAP, moves on with a jump, Enter and a tap, and lets go after 8 seconds', async ({ page, isMobile }) => {
   test.setTimeout(120_000);
   const at = () => page.evaluate(() => { const k = (window as unknown as Win).__k11, s = document.getElementById('storyLine')!; return { x: Math.round(k.petWorld().P.x), still: s.classList.contains('still') && !s.hidden, text: s.hidden ? '' : s.textContent || '', next: s.dataset.next || '' }; });
-  const walkUp = async () => { await open(page, 'xmas-1'); await page.evaluate(() => (window as unknown as Win).__k11.teleport(338 * 16)); await page.keyboard.down('ArrowRight'); await expect.poll(async () => (await at()).still, { timeout: 10_000 }).toBe(true); };
+  const walkUp = async () => { await open(page, 'xmas-13'); await page.evaluate(() => (window as unknown as Win).__k11.teleport(397 * 16)); await page.keyboard.down('ArrowRight'); await expect.poll(async () => (await at()).still, { timeout: 10_000 }).toBe(true); };
   await walkUp();
   const a = await at();
   expect(a.next).toMatch(/JUMP|TAP/);

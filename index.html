@@ -167,8 +167,16 @@ html.sideways:not(.kartpad) .pad.dpad2:not(.smashpad) .acts button.held{opacity:
 html.sideways .stage.s2play .bossline{top:40px;max-width:min(84%,680px)!important}   /* (sideways the HUD bar sits over the picture's top: the line goes just under it) */
 /* Worlds 12-15, holding a rope (2026-11-14): ▲ ▼ climb it, beside ◀ ▶ */
 .pad.ropepad .dpad .smashonly{display:block}.pad.ropepad .dpad{grid-template-columns:1fr .8fr 1fr;grid-template-rows:1fr 1fr}.pad.ropepad .dpad [data-k="left"]{grid-column:1;grid-row:1/3}.pad.ropepad .dpad [data-k="up"]{grid-column:2;grid-row:1;min-height:36px;font-size:18px}.pad.ropepad .dpad [data-k="down"]{grid-column:2;grid-row:2;min-height:36px;font-size:18px}.pad.ropepad .dpad [data-k="right"]{grid-column:3;grid-row:1/3}   /* ◀ [▲ over ▼] ▶ (Shad 2026-11-14) */
-.pad.xpad .dpad{position:relative}.pad.xpad.xud:not(.smashpad) .dpad .smashonly{display:block;position:absolute;bottom:calc(100% + 10px);z-index:6;width:calc(50% - 6px)!important;height:clamp(56px,9vw,92px)!important;min-height:0!important;font-size:24px!important;pointer-events:auto;opacity:.45}
-.pad.xpad.xud .dpad [data-k="up"]{right:0}.pad.xpad.xud .dpad [data-k="down"]{left:0}.pad.xpad.xud .dpad .smashonly.useful{opacity:.95;color:#7be3a3!important}
+/* THE CHRISTMAS BUTTONS (2026-12-24, Shad: "I want the controls to be identical... you have a left, right, you have a down, up, and then on the other side
+   you have a kick, jump, and you have a down button. That doesn't even make sense"). Left thumb: ◀ ▶ as big as in Worlds 1-11 and in the same spot, ▲ ▼
+   in one row right over them, always there, never moving. Right thumb: KICK and JUMP, nothing else. ▼ in the air is the butt slam */
+.pad.xpad .dpad{position:relative}
+html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad .smashonly{display:block;position:absolute;bottom:calc(100% + 12px);z-index:6;width:calc(50% - 5px)!important;height:clamp(52px,6.4vw,84px)!important;min-height:0!important;font-size:22px!important;border-radius:18px!important;pointer-events:auto}
+html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad [data-k="up"]{left:0}html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad [data-k="down"]{right:0}
+html.sideways:not(.kartpad) .pad.xpad:not(.smashpad) .dpad .smashonly:not(.held):not(.useful){opacity:.55}
+.pad.xpad .dpad .smashonly.useful{color:#7be3a3!important}
+.pad.xpad #slamBtn{display:none!important}
+@media (max-width:1100px) and (orientation:portrait) and (min-width:600px){html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad .smashonly{height:104px!important;font-size:26px!important}}
 .pad .kartonly{display:none}html.kartpad .pad .kartonly{display:block}
 /* a race: ★ ITEM HOP on top, BRAKE and a big GAS under them, so one thumb slides from GAS up to HOP or across to BRAKE */
 html.kartpad .pad .acts{grid-template-columns:1fr 1fr 1.2fr;grid-template-rows:auto auto}
@@ -9703,7 +9711,11 @@ function buzz(p) { if (progress.buzz === false || !canBuzz()) return; try { navi
 function bindPad() {
   const pad = el.pad, fingers = new Map();   /* finger (pointer id) -> { group, b: the button it holds } */
   const groupOf = (b) => (b ? b.closest('.dpad, .acts') : null);
-  const nearest = (x, y, group) => {
+  const nearest = (x, y, group, from) => {
+    if (pad.classList.contains('xpad') && !(group && !group.matches('.dpad'))) {   /* Christmas: ▲ ▼ take nothing away from ◀ ▶. The gap under them belongs to ◀ ▶, and a running thumb that drifts up a little keeps running, as in Worlds 1-11: only well inside ▲ ▼ is it one of them */
+      const a = dBtn('left').getBoundingClientRect(), r = dBtn('right').getBoundingClientRect(), u = dBtn('up').getBoundingClientRect(), run = from && (from.dataset.k === 'left' || from.dataset.k === 'right');
+      if (u.height && x > a.left - 14 && x < r.right + 14 && y < a.top + 12 && y > u.bottom - (run ? u.height * 0.35 : 0)) y = a.top + a.height / 2;   /* (to its middle: a held button is drawn a little smaller) */
+    }
     const t = document.elementFromPoint(x, y), hit = t && t.closest ? t.closest('#pad button') : null;
     if (hit && !hit.disabled && (!group || groupOf(hit) === group)) return hit;
     let best = null, bd = Infinity;
@@ -9759,7 +9771,7 @@ function bindPad() {
     const f = fingers.get(e.pointerId); if (!f) return;
     e.preventDefault();
     if (f.float) { fAim(e.pointerId, f, e.clientX, e.clientY); return; }
-    const b = nearest(e.clientX, e.clientY, f.group);
+    const b = nearest(e.clientX, e.clientY, f.group, f.b);
     if (b && b !== f.b) hold(e.pointerId, b);   /* onto another button: switch; off every button: keep holding */
   });
   const lift = (e) => { const f = fingers.get(e.pointerId); if (!f) return; hold(e.pointerId, null); fingers.delete(e.pointerId); if (f.float && ![...fingers.values()].some((g) => g.float)) fRest(); };
@@ -13566,12 +13578,17 @@ let s2PadRope = false;
 function s2RopePad(on) { if (on === s2PadRope) return; s2PadRope = on; el.pad.classList.toggle('ropepad', on && !el.pad.classList.contains('dpad2') && !el.pad.classList.contains('xpad')); }
 /* the Season 2 cross (Worlds 12-15): on for their levels; ▲ ▼ glow while they do something */
 let s2Glow = 0;
-/* THE CHRISTMAS BUTTONS (2026-12-23, Shad played it on a tablet: "The controls aren't really what I expected... it didn't feel
-   as easy to navigate or play as the original"): the special had Season 2's small floating cross. Now it has the very same two
-   big ◀ ▶ and the big JUMP as Worlds 1-11, in the same places. ▲ ▼ are two more buttons right over them, and only while they do
-   something (a ladder, a rope, a way down); ◀ ▶ never move */
-let xpT = 0;
-function s2DpadOn(on, xm) { el.pad.classList.toggle('dpad2', !!on && !xm); el.pad.classList.toggle('xpad', !!on && !!xm); el.pad.classList.remove('xud'); xpT = 0; el.stage.classList.toggle('s2play', !!on); if (!on) el.stage.classList.remove('xmasplay'); if (on) el.pad.classList.remove('ropepad'); s2Glow = -1; s2HubPaint(); }
+/* THE CHRISTMAS BUTTONS (2026-12-24, Shad played it on a tablet: "The controls aren't really what I expected"; "I want the controls to
+   be identical... two downs... that doesn't even make sense"): the special had Season 2's small floating cross. Now it has the very
+   same two big ◀ ▶, KICK and JUMP as Worlds 1-11, in the same places, and ▲ ▼ fixed in one row right over ◀ ▶ (class xpad). ▼ in the
+   air is the butt slam, so the round slam button over JUMP is not there */
+function s2DpadOn(on, xm) {
+  const x = !!on && !!xm; el.pad.classList.toggle('dpad2', !!on && !xm); el.pad.classList.toggle('xpad', x); el.stage.classList.toggle('s2play', !!on);
+  if (!on) el.stage.classList.remove('xmasplay'); if (on) el.pad.classList.remove('ropepad');
+  const up = el.pad.querySelector('.dpad [data-k="up"]'), dn = el.pad.querySelector('.dpad [data-k="down"]');
+  if (up && dn) { up.setAttribute('aria-label', x ? 'Up: climb' : 'Aim up'); dn.setAttribute('aria-label', x ? 'Down: in the air a butt slam' : 'Aim down'); }
+  s2Glow = -1; s2HubPaint();
+}
 function s2HubPaint() {   /* the middle of the cross in the arms' colour (each screen style has its own) */
   const hub = el.pad.querySelector('.dhub'), arm = el.pad.querySelector('.dpad [data-k="left"]');
   if (!hub || !arm || !el.pad.classList.contains('dpad2')) return;
@@ -13583,13 +13600,9 @@ function s2PadGlow(S) {
   if (!xp && !el.pad.classList.contains('dpad2')) return;
   const cx = P.x + P.w / 2, cy = P.y + P.h / 2, rope = !!(P.s2rope && !P.s2rope.ring);
   const lad = !!P.s2climb || (S.climbs.length > 0 && !!s2ClimbAt(cx, cy)), lad2 = !!P.s2climb || (S.climbs.length > 0 && !!s2ClimbAt(cx, cy + T));
-  const up = rope || lad, dn = rope || lad2 || !!P.s2bar || (!xp && !P.onGround && !P.dead && !P.s2swim) || (S.warps.length > 0 && !!s2WarpUnder());   /* (Christmas has the original's own ▼ over JUMP for the slam) */
-  if (xp) {   /* they stay a moment, so they never flicker while he runs past a ladder */
-    if (up || dn) xpT = 24; else if (xpT > 0 && --xpT > 0) return;
-    el.pad.classList.toggle('xud', up || dn);
-  }
+  const up = rope || lad, dn = rope || lad2 || !!P.s2bar || (!xp && !P.onGround && !P.dead && !P.s2swim) || (S.warps.length > 0 && !!s2WarpUnder());   /* (Christmas: ▼ slams in the air too, but it would blink with every jump) */
   const v = (up ? 1 : 0) + (dn ? 2 : 0); if (v === s2Glow) return; s2Glow = v;
-  for (const b of el.pad.querySelectorAll('.dpad [data-k="up"], .fpad [data-f="up"]')) b.classList.toggle('useful', up);   /* (the Christmas pair is hidden when it does nothing) */
+  for (const b of el.pad.querySelectorAll('.dpad [data-k="up"], .fpad [data-f="up"]')) b.classList.toggle('useful', up);
   for (const b of el.pad.querySelectorAll('.dpad [data-k="down"], .fpad [data-f="down"]')) b.classList.toggle('useful', dn);
 }
 /* the world moves: true = this frame is handled (s2Tick returns) */
@@ -17847,7 +17860,7 @@ function slamHintCheck() {
     const tx = gk % L.w, ty = Math.floor(gk / L.w) - (L.up | 0);
     if (Math.abs(tx * T + 8 - (P.x + P.w / 2)) < 4 * T && Math.abs(ty * T + 8 - (P.y + P.h / 2)) < 4 * T) {
       L.slamHinted = true;
-      toast(touchFirst() ? '💥 Jump, then tap <b>▼</b> in the air to <b>SLAM</b>!' : '💥 Jump, then press <b>↓</b> in the air to <b>SLAM</b>!', 4200);
+      toast(touchFirst() ? (el.pad.classList.contains('xpad') ? '💥 Jump, then tap <b>▼</b> on the left while you are in the air: <b>SLAM</b>!' : '💥 Jump, then tap <b>▼</b> in the air to <b>SLAM</b>!') : '💥 Jump, then press <b>↓</b> in the air to <b>SLAM</b>!', 4200);
       return;
     }
   }
