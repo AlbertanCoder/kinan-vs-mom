@@ -26,7 +26,7 @@ function bonusOf(next) {
 export function saveCleared(stopId, candles) {
   if (!/^12-(\d|fort|secret|castle)$/.test(String(stopId || ''))) return false;
   const current = readRecord(SAVE_KEY), backup = readRecord(BACKUP_KEY);
-  const next = current ? JSON.parse(JSON.stringify(current)) : { unlocked: 1, beaten: [] };
+  const next = JSON.parse(JSON.stringify(current || backup || { unlocked: 1, beaten: [] }));   // a damaged save: go on from the backup, never from an empty game (2026-12-23)
   bonusOf(next).beaten[stopId] = 1;
   // the candles picked up in the level go to the Party Shop wallet, like a 2D level's clear (index.html owLevelBeaten): the sneak peek's
   // levels save "its clear and its candles" (2026-10-30). The golden candles of the 3D levels (their three stars) are not part of the save.
@@ -43,7 +43,7 @@ export function saveCleared(stopId, candles) {
 export function saveUnlocked(stopId) {
   if (stopId !== '12-secret') return false;
   const current = readRecord(SAVE_KEY), backup = readRecord(BACKUP_KEY);
-  const next = current ? JSON.parse(JSON.stringify(current)) : { unlocked: 1, beaten: [] };
+  const next = JSON.parse(JSON.stringify(current || backup || { unlocked: 1, beaten: [] }));
   const b = bonusOf(next);
   if (b.unlocked.indexOf(stopId) < 0) b.unlocked.push(stopId);
   const previous = current || backup;
@@ -114,7 +114,7 @@ function showSoon() {
   if (!levelOpen) { showSoon(); return; }
   try {
     if (document.fonts && document.fonts.load) {
-      await Promise.race([Promise.all([document.fonts.load("700 32px 'Pixelify Sans'"), document.fonts.load("400 32px 'Pixelify Sans'")]), new Promise((r) => setTimeout(r, 2500))]);
+      await Promise.race([Promise.all([document.fonts.load("700 32px 'Pixelify Sans'", 'AB'), document.fonts.load("400 32px 'Pixelify Sans'", 'AB')]), new Promise((r) => setTimeout(r, 2500))]);
     }
     const mod = await import(`../levels/${id}.js`);
     if (params.get('kinan') === 'procedural') mod.default.assets = Object.assign({}, mod.default.assets, { kinan: null });   // test the built-in Kinan

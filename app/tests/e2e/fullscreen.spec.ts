@@ -155,8 +155,8 @@ test.describe('Full screen on a computer', () => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await boot(page);
     mkdirSync(SHOTS, { recursive: true });
-    const normal = await layout(page);
     await toMap(page);
+    const normal = await layout(page);   /* the map in the window: its slim bar */
     await page.keyboard.press('f');
     await page.waitForFunction(() => document.documentElement.classList.contains('fsdesk'));
     await page.waitForTimeout(400);   /* the map refits to its new box */
@@ -164,13 +164,12 @@ test.describe('Full screen on a computer', () => {
     /* the whole page covers the screen; the app is scaled up as one picture and centred */
     expect(map.body!.x).toBeCloseTo(0, 0); expect(map.body!.y).toBeCloseTo(0, 0);
     expect(map.body!.w).toBeCloseTo(1920, 0); expect(map.body!.h).toBeCloseTo(1080, 0);
-    const s = Math.min(1920 / 908, 1080 / 604);   /* index.html FS_W x FS_H, the page's usual size, fitted to the screen */
-    expect(map.app!.w).toBeCloseTo(880 * s, -1);   /* the 880-wide page scaled up as one picture */
+    expect(map.app!.w).toBeCloseTo(1920, -1);   /* 2026-12-24: the map covers the whole screen too (it was an 880-wide page scaled up, with black beside it) */
     expect(map.hud.h).toBeGreaterThan(normal.hud.h * 1.6);   /* the top bar (and its words) grow with it */
     expect(map.app!.h).toBeGreaterThan(1040);
     expect(Math.abs(map.app!.x + map.app!.w / 2 - 960)).toBeLessThan(2);
     expect(map.screen!.w).toBeGreaterThan(1500);
-    expect(map.bg).toBe('rgb(0, 0, 0)');
+    expect(map.bg).toMatch(/^rgb\(\d{1,2}, \d{1,2}, \d{1,2}\)$/);   /* dark behind the map (it is covered whole now) */
     await page.screenshot({ path: SHOTS + 'fullscreen-map.png' });
 
     await toLevel(page);
@@ -179,9 +178,11 @@ test.describe('Full screen on a computer', () => {
     const lvl = await layout(page);
     expect(lvl.stage!.w).toBeGreaterThan(1500);
     expect(lvl.stage!.w / lvl.stage!.h).toBeGreaterThan(1.76); expect(lvl.stage!.w / lvl.stage!.h).toBeLessThan(1.84);   /* 432:240, not stretched */
-    expect(lvl.stage!.y).toBeGreaterThanOrEqual(lvl.hud.y + lvl.hud.h);
+    /* 2026-12-24 (Shad: "the entire game fits every screen it's on"): the picture covers the whole screen and the top bar lies over it (it used to sit under the bar) */
+    expect(lvl.stage!.x).toBeCloseTo(0, 0); expect(lvl.stage!.y).toBeCloseTo(0, 0); expect(lvl.stage!.w).toBeCloseTo(1920, 0); expect(lvl.stage!.h).toBeCloseTo(1080, 0);
+    expect(lvl.hud.y).toBeGreaterThanOrEqual(0); expect(lvl.hud.y + lvl.hud.h).toBeLessThan(90);
     expect(lvl.stage!.y + lvl.stage!.h).toBeLessThanOrEqual(1080);
-    expect(lvl.hud.w).toBeCloseTo(lvl.stage!.w, -1);
+    expect(lvl.hud.w).toBeLessThanOrEqual(lvl.stage!.w); expect(lvl.hud.w).toBeGreaterThan(lvl.stage!.w * 0.95);
     expect(['pixelated', 'crisp-edges']).toContain(lvl.pixelated);   /* scaled by whole blocks of pixels, never smoothed */
     await page.screenshot({ path: SHOTS + 'fullscreen-level.png' });
 
@@ -189,7 +190,7 @@ test.describe('Full screen on a computer', () => {
     await page.evaluate(() => document.exitFullscreen());
     await page.waitForFunction(() => !document.documentElement.classList.contains('fsdesk'));
     const back = await layout(page);
-    expect(back.app!.w).toBeCloseTo(normal.app!.w, 0);
+    expect(await page.evaluate(() => document.body.style.transform)).toBe(''); expect(back.stage!.w).toBeCloseTo(1920, 0); expect(back.hud.h).toBeLessThan(lvl.hud.h);   /* (a level fills the window too, with the bar back at its own size) */
     expect(errors).toEqual([]);
   });
 

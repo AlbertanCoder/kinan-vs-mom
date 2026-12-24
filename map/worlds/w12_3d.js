@@ -798,6 +798,8 @@ function update(dt){
     ui.dim.style.opacity=a;ui.ban.style.opacity=a;ui.sub.style.opacity=a;if(b.t>2000){st.banner=null;ui.dim.style.opacity=0;ui.ban.style.opacity=0;ui.sub.style.opacity=0;}}
   if(st.leaving>0){st.leaving+=dt;ui.fade.style.opacity=Math.min(1,st.leaving/0.3);if(st.leaving>0.32){st.leaving=0;const b=st.back;if(b)b();}}}
 function loop(now){if(!K3.active||!G)return;st.raf=requestAnimationFrame(loop);const raw=(now-(st.last||now))/1000,dt=Math.min(0.1,raw);st.last=now;if(raw>0)st.fps=(st.fps||30)*0.9+0.1/raw;
+  /* the map covers the whole screen now (2026-12-24): a device that cannot keep up draws fewer pixels, one step at a time */
+  if(raw>0.045&&raw<4&&!document.hidden){st.lag=(st.lag||0)+raw;if(st.lag>1.5&&(G.pr||2)>0.7){st.lag=0;G.pr=Math.max(0.7,(G.pr||Math.min(2,window.devicePixelRatio||1))*0.7);G.renderer.setPixelRatio(G.pr);resize();}}else if(st.lag)st.lag=Math.max(0,st.lag-raw*2);
   try{update(dt);G.renderer.render(G.scene,G.camera);}catch(e){cancelAnimationFrame(st.raf);console.error('[KINAN3D]',e);throw e;}}
 function resize(){if(!G||!st.wrap)return;const w=st.wrap.clientWidth,h=st.wrap.clientHeight;if(!w||!h)return;G.renderer.setSize(w,h,false);G.camera.aspect=w/h;G.camera.updateProjectionMatrix();}
 

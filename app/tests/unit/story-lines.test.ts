@@ -64,7 +64,7 @@ describe('the story line table', () => {
 describe('the offline cache (sw.js) carries the Worlds 1-5 story lines', () => {
   const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
   it('imports the table and precaches every clip it plays, plus the boss clips in audio/voice/', () => {
-    expect(sw).toContain("importScripts('./audio/lines/lines.js');");
+    expect(sw).toContain("importScripts('./audio/lines/lines.js' + V);");
     expect(sw).toContain(".concat((self.KINAN_STORY_FILES || []).map((f) => './' + f))");
     expect(sw).toContain("'./audio/lines/lines.js'");
     const clips = [...new Set(Object.values(S.lines).map((l) => l[3]).filter((f): f is string => !!f))];

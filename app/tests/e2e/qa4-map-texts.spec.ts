@@ -94,7 +94,8 @@ test.describe('QA fix: the texts match the game', () => {
     await boot(page);
     await page.locator('#menuBtn').click(); /* 2026-10-28: Pets / Shop / How to play are in THE MENU (c2-menu.spec.ts) */ 
     await page.locator('#howBtn').click();
-    const t = (await page.locator('#screen').innerText()).replace(/\s+/g, ' ');
+    let t = '';   /* (2026-12-23: five short pages) */
+    for (const tab of ['moves', 'treasure', 'family', 'games', 'story']) { await page.locator('[data-how="' + tab + '"]').click(); t += ' ' + ((await page.locator('#screen').textContent()) || '').replace(/\s+/g, ' '); }
     for (const want of ['The story and the moves', 'Kinan runs by himself', 'SHIFT or X to walk', 'golden candle', 'No game over', 'checkpoint flag',
       '4 cats and 2 dogs', 'crate', 'work all by themselves', 'smarter', 'castle boss', 'world map', 'saves itself after every level']) {
       expect(t, want).toContain(want);

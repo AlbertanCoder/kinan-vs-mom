@@ -55,7 +55,7 @@ KinanLevels.register({
 
 **Coordinates:** `col` 0 is the level's left edge; `row` 0 is the sky, row 14 the bottom; 1 tile = 16 px; a screen is 27 × 15 tiles (432 × 240 px). The usual floor top is y = 192 (row 12 is the first ground row; Kinan stands in row 11).
 
-**Tall levels (Season 2, 2026-11-10):** `up: N` (0-45) adds N rows **above** row 0, so the level's rows run from `-N` to 14
+**Tall levels (Season 2, 2026-11-10):** `up: N` (0-70; the campaign stays within 45) adds N rows **above** row 0, so the level's rows run from `-N` to 14
 and it is `(15 + N) / 15` screens tall; the camera follows Kinan up and down (and catches up fast on a long fall). Put
 anything up high at negative rows (`solid: [[19, -20, 62, -19]]` is a roof 20 rows up, `candles: [[30, -23]]`); `heights`
 may go as high as `32 - 16 * up`. Falling a long way never hurts; only falling off the bottom (a pit) does. To go "deep
@@ -134,7 +134,7 @@ In the air, DOWN (↓ / S, a gamepad's down, the touch ▼ that shows beside JUM
 - `goldenCandle: { col, row }` — 1 per regular level, inside one of the secrets.
 - `pet: { id, col, row }` — a **pet crate** (QA fix 2026-10-28): the pet waits in a glowing crate with a gold arrow over it, calls out ("MEOW?" / "WOOF?") when Kinan comes within 7 tiles, and joins when he walks into it — the collection and the Pets screen (Kinan picks who comes along there; the first cat and the first dog rescued join the team automatically (fixes run 3, 2026-10-29: auto-equip); later rescues go to the Pets screen. `id`: `cat1` Ginger · `dog1` Chikastino · `cat2` Vader · `dog2` Hunter · `cat3` Duchess · `cat4` Tuxedo. One per level; a pet already found leaves no crate. Put it **on the floor of the main path** (flat ground, before any arena) so a kid runs into it. Today: Ginger 1-1, Chikastino 1-5, Vader 2-4, Hunter 3-3, Duchess 4-castle, Tuxedo 5-fort (story bible).
 - `talk: [[col, 'WHO', 'what they say', seconds?], …]` — story bubbles (World 6, 2026-10-28): when Kinan passes that column the line shows as a subtitle at the bottom of the level picture (no recording; seconds default from the length, ≤ 8; text ≤ 140 letters). Once per visit; lines not said yet are dropped when a boss fight starts. 6-castle uses them (Shad on the radio, Kinan, Robo-Rex's growls).
-  A 5th item is an optional fx (2026-10-29, docs/DAD-JOKES.md): `'wheeze'` (Dad starts a joke and can't finish it: his face doubled over and shaking in the subtitle, the breathy hee-hee-hee sound; put the punchline, said by someone else, as the next bubble at the SAME column), `'laugh'` (Mom cracks up) or `'walkoff'` (Mom: "Is that all you do, tell jokes?" and her face walks off; Dad's next bubble keeps going). Never in a boss level or on a line a kid needs. Bubbles that come together (within 3 columns) are a conversation: 5 at most (app/tests/unit/dad-lines.test.ts). Every story line can be skipped: a tap on the subtitle, Enter in a level, Esc on the map. `'hold'` (2026-11-04): Kinan stands still from the moment he reaches the bubble until it and the bubbles at the same column are said (a tap still skips them); for a line a kid must hear at a spot (Shad's note on the desk in 11-secret). Nothing else freezes: foes, music and the subtitles go on.
+  A 5th item is an optional fx (2026-10-29, docs/DAD-JOKES.md): `'wheeze'` (Dad starts a joke and can't finish it: his face doubled over and shaking in the subtitle, the breathy hee-hee-hee sound; put the punchline, said by someone else, as the next bubble at the SAME column), `'laugh'` (Mom cracks up) or `'walkoff'` (Mom: "Is that all you do, tell jokes?" and her face walks off; Dad's next bubble keeps going). Never in a boss level or on a line a kid needs. Bubbles that come together (within 3 columns) are a conversation: 5 at most (app/tests/unit/dad-lines.test.ts). Every story line can be skipped: a tap on the subtitle, Enter in a level, Esc on the map. `'hold'` (2026-11-04): Kinan stands still from the moment he reaches the bubble until it and the bubbles at the same column are said (a tap still skips them); for a line a kid must hear at a spot (Shad's note on the desk in 11-secret). Nothing else freezes: foes, music and the subtitles go on. `'now'` (2026-12-24, Christmas): how to do the thing right ahead; it takes the place of older talk at once, and he keeps running (never `'hold'` a child in the middle of a level).
 - `checkpoint: { col, row }` — the flag. A pit costs a heart and respawns here. No lives, no game over (pass A): the last heart restarts Kinan here (or at the spawn before he reaches it) with full hearts and his candles, and after 5 deaths in one spot Glitchy offers to show the way (a safe platform over the gap) — so a hard spot never stops a kid, but keep gaps honest.
 - `spawn: { col, row }` — the tile Kinan stands IN (feet rest on row + 1). Default `{ col: 2, row: 11 }`.
 - `goal: { col, row }` — the picket arch. When Kinan's middle crosses that column: a non-blocking **LEVEL CLEAR** banner, a 2-second victory lap (he can't be hurt), then back to the map (today: the title screen — the overworld map is not integrated yet). Exactly one per level.
@@ -190,6 +190,31 @@ arena: { col: 58, cols: 24, boss: 'goalie', phases: 2, checkpoint: { col: 54, ro
 | `raccoon-king` (W8) | `grab` ×2: paws reach down from above onto 2 shadows (`thief`: a grab that touches Kinan takes a candle); `toss`: old junk. Rests (sits down to count his treasure): a glinting **BOTTLE CAP** appears — pick it up and touch him with it (**OFFER**, never a stomp) — the hit | feints; + green bins roll across the floor (`roll`: jump them); 2 little raccoons sneak in to snatch candles | aims ahead; 3 paws at a time, faster bins, + the belly slide on his cape (`charge`: jump him). The third cap is the trade: Glitchy for the shiny caps |
 
 **Test it:** `__k11.arenaInfo()` (state, gates, boss phase/hp/state, the tell being drawn, shots, floor marks, the event log, the voice lines played) · `__k11.arenaBot(n)` plays the fight through the real input state, reading only what a kid can see · `__k11.auto()` fights too, so `auto(30, {run: true})` clears an arena level (`app/tests/e2e/b1-boss-arenas.spec.ts`, `b2-boss-arenas.spec.ts`). The bot holds RUN for the whole fight (touch always runs; a keyboard holds SHIFT), so one scripted run proves a fight on both; `arenaInfo()` also gives the ♪ (`note`, `noteGot`), Shad's shelves (`built`) and the arrow's word (`pat`).
+
+### 4.9 Generated levels with real ground (the Christmas levels, 2026-12-23)
+
+`tools/season2/xmas.py` still builds a level from pieces on row 12; `tools/season2/land.py` then lifts the ground under them.
+`LAND[n] = (rows, kind, lively)` gives each place its own shape (`hills`, `steps`, `climb`, `mix`); a level laid by hand uses
+`at(a, rows)` before each part (`xmas-9`, the night train). `tools/season2/shapes.py` holds 3-4 shapes of every repeated piece, taken
+in turn (`v=0` picks one), and the rides `zipline`, `lift`, `sled`. Level key `ride: [c0, c1]`: a moving train between two columns.
+
+**The three Christmas finales** (`xmas-6`, `xmas-12`, `xmas-18`; index.html "THE THREE FINALES") are never stomped. `xf` on
+the boss's kind names the fight:
+
+| `xf` | Boss | How it is won |
+|---|---|---|
+| `patrol` | Mom's Midnight Patrol | carry three presents to the tree; stand still behind the furniture when her flashlight comes. Seen with a present: it goes back where it was. Rubber ducks squeak. |
+| `lights` | the 'reindeer' | hold the loose end of the Christmas lights and jump over him, back and forth: 2, then 3, then 4 loops |
+| `statues` | the Blizzard Wizard | KICK his own ice block: 3 kicks a snowman, 5 a moose, 6 the swan. What he throws breaks on the block. |
+
+Their numbers sit in `phases` (`beam`, `see`, `look`; `loops`; `cuts`).
+
+### Try it with several starts
+
+One clear can be luck. Run a new or changed level with several starts: `node tools/s2-sweep.mjs --levels xmas-10 --seed 1`,
+then `--seed 2`, `--seed 3`. On 2026-12-23 one start said "cleared" while others showed an avalanche that caught him in a
+trench between two posts, and a motor that never froze. When the robot fails, find out who is wrong, the level or the robot,
+before changing either: play the spot with real keys. Do not edit the code while it runs (it then refuses to save its results).
 
 ## 5. The rules (the gate enforces the ones marked ⚙)
 

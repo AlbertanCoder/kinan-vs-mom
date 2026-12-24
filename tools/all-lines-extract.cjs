@@ -53,6 +53,7 @@ for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^(w\d\d
     vm.createContext(c);
     try { vm.runInContext(fs.readFileSync(path.join(root, 'levels', w, f), 'utf8'), c); } catch (e) { continue; }
     for (const d of defs) for (const a of (Array.isArray(d.areas) ? d.areas : [d])) for (const t of (a.talk || [])) add(t[1], t[2], 'level ' + d.id, false);
+    for (const d of defs) for (const a of d.areas || []) for (const p of a.puzzles || []) for (const k of Object.keys(p.say || {})) add(p.say[k][0], p.say[k][1], 'puzzle ' + d.id + ' ' + k, false);   /* the puzzle rooms: said on the way in, as the hint, when it is solved */
   }
 }
 /* 4. Season 2 (Worlds 12-15): the lines said in the moment (index.html s2Say: they find a recording by speaker + words too) */
@@ -62,7 +63,7 @@ const POP = lit('S2_POPPERS'), SUM = lit('S2_SUMMITS'), RISE = lit('S2_RISES');
   for (const k of Object.keys(X)) { const p = X[k]; for (const [who, text] of [[p.who, p.start], [p.helper, p.tip], [p.who, p.friend], [p.helper, p.sab], [p.helper, 'Jump ON his head! Land right on top of him!']]) add(who, text, 'xmas popper ' + k); } }
 for (const k of Object.keys(POP)) { const p = POP[k]; add(p.who, p.start, 's2 popper ' + k); add('GLITCHY', p.tip, 's2 popper ' + k); add(p.who, p.friend, 's2 popper ' + k); add('SABUMNIM', p.sab, 's2 popper ' + k); }
 for (const k of Object.keys(SUM)) { add(SUM[k].who, SUM[k].start, 's2 summit ' + k); add(SUM[k].who, SUM[k].friend, 's2 summit ' + k); }
-{ const m = /Object\.assign\(S2_SUMMITS, (\{[\s\S]*?\n\})\);/.exec(html), X = m ? vm.runInContext('(' + m[1] + ')', vm.createContext({})) : {};   /* the tallest tree's squirrel */
+for (const m of html.matchAll(/Object\.assign\(S2_SUMMITS, (\{[\s\S]*?\n\})\);/g)) { const X = vm.runInContext('(' + m[1] + ')', vm.createContext({}));   /* the tallest tree's squirrel */
   for (const k of Object.keys(X)) { add(X[k].who, X[k].start, 'xmas summit ' + k); add(X[k].who, X[k].friend, 'xmas summit ' + k); } }
 for (const k of Object.keys(RISE)) add(RISE[k].say[0], RISE[k].say[1], 's2 rise ' + k);
 const cleanSaid = (t) => String(t).replace(/<[^>]+>/g, '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, '').replace(/\s*\+\d+\s*$/, '').replace(/\s+/g, ' ').trim();   /* = index.html s2CleanSaid */
@@ -77,6 +78,7 @@ const S2_SAID = [   /* said from the code: the tips, the chase's own lines, and 
   ['SHAD', "Measure twice, slam once! 👊 Here's a hard hat! ⛑️"], ['SHAD', "Rebar day is DONE. 👊 Here's a hard hat! ⛑️"], ['GLITCHY', "Okay! You've got this. 💪"]
 ];
 for (const [who, text] of S2_SAID) add(who, cleanSaid(text), 's2 said');
+for (const m of html.matchAll(/const X[A-Z]_TIP = '([^']*)'/g)) add('ANNIE', m[1], 'a big climb');   /* how to win at the top of the big Christmas climbs */
 { const m = /const S2_ROPE_TIP = '([^']*)'/.exec(html); if (m) add('GLITCHY', m[1], 's2 rope tip'); }   /* Glitchy's rope tip (2026-11-14) */
 for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^w1[2-9]$|^lab$|^xmas$/.test(x))) {
   for (const f of fs.readdirSync(path.join(root, 'levels', w)).filter((x) => x.endsWith('.js'))) {
@@ -86,7 +88,8 @@ for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^w1[2-9
     try { vm.runInContext(fs.readFileSync(path.join(root, 'levels', w, f), 'utf8'), c); } catch (e) { continue; }
     for (const d of defs) for (const a of (Array.isArray(d.areas) ? d.areas : [d])) {
       const b = a.s2boss; if (!b) continue;
-      if (b.say) add(b.say[0], b.say[1], 's2 level ' + d.id); if (b.done) add(b.done[0], b.done[1], 's2 level ' + d.id);
+      if (b.kind === 'climb') { add(b.say0[0], b.say0[1], 's2 climb ' + d.id); for (const t of b.say) add(t[1], t[2], 's2 climb ' + d.id); }
+      else if (b.say) add(b.say[0], b.say[1], 's2 level ' + d.id); if (b.done) add(b.done[0], b.done[1], 's2 level ' + d.id);
       for (const t of b.after || []) add(t[0], t[1], 's2 level ' + d.id);
       for (const t of (b.tree && b.tree.say) || []) add(t[1], t[2], 's2 tree ' + d.id);
     }

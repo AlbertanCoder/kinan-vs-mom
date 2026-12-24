@@ -50,9 +50,9 @@
     /* belfry */box('#f4f1e8',X-20,Y-142,40,28);px('#1b1220',X-14,Y-138,28,22);G.fillStyle='#1b1220';G.beginPath();G.arc(X,Y-138,14,Math.PI,0);G.fill();
     G.fillStyle='#1b1220';G.beginPath();G.moveTo(X-25,Y-141);G.lineTo(X,Y-178);G.lineTo(X+25,Y-141);G.fill();G.fillStyle='#3f63a8';G.beginPath();G.moveTo(X-22,Y-142);G.lineTo(X,Y-175);G.lineTo(X+22,Y-142);G.fill();
     px('#7ea0e8',X-2,Y-170,3,24);K.P.label(X,Y-220,"PRINCIPAL'S BELL TOWER");};
-  K.P.w02_bus=function(X,Y,flip){shadow(X+30,Y+2,32,4);box('#f6c445',X,Y-16,58,15);px('#ffe58a',X,Y-16,58,2);px('#1b1220',X,Y-6,58,1);
-    for(let i=0;i<7;i++)box('#cfeeff',X+(flip?10:3)+i*7,Y-13,5,4);const hx=flip?X-7:X+58;box('#f6c445',hx,Y-10,7,9);px('#e8364b',flip?X+56:X-3,Y-12,3,3);
-    px('#1b1220',X+6,Y-1,8,4);px('#1b1220',X+42,Y-1,8,4);txt('SCHOOL BUS',X+10,Y-5,'#1b1220',5,1);};
+  K.P.w02_bus=function(X,Y,flip){shadow(X+30,Y+2,32,4);box('#f6c445',X,Y-16,58,15);px('#ffe58a',X,Y-16,58,2);
+    for(let i=0;i<7;i++)box('#cfeeff',X+(flip?10:3)+i*7,Y-14,5,4);const hx=flip?X-7:X+58;box('#f6c445',hx,Y-10,7,9);px('#e8364b',flip?X+56:X-3,Y-12,3,3);
+    px('#1b1220',X+6,Y-1,8,4);px('#1b1220',X+42,Y-1,8,4);txt('SCHOOL BUS',X+10,Y-8,'#1b1220',5,1);};
   K.P.w02_bussign=function(X,Y){px('#1b1220',X,Y-22,2,22);box('#2a5bd7',X-6,Y-30,14,10);txt('BUS',X-4,Y-29,'#ffffff',6,1);box('#ffffff',X-5,Y-19,12,3);};
   K.P.w02_goal=function(X,Y,d){/* d=1 opens to the right */box('#ffffff',X-(d>0?0:6),Y-10,6,20);for(let i=0;i<20;i+=3)px('#c9cfe6',X-(d>0?0:6)+1,Y-10+i,4,1);px('#ffffff',X-(d>0?0:6),Y-10,8*d,1);};
   K.P.w02_firetruck=function(X,Y){shadow(X+18,Y+2,20,3);box('#e8364b',X,Y-12,34,11);box('#e8364b',X+26,Y-17,10,16);box('#cfeeff',X+29,Y-15,5,4);for(let i=0;i<26;i+=4)px('#ffffff',X+2+i,Y-16,2,1);px('#ffffff',X+2,Y-15,24,1);px('#ffffff',X+2,Y-17,24,1);
@@ -121,7 +121,7 @@
       [9,10,[[280,300],[248,328],[234,340]]]],
     /* walking in from World 1 on the bus road, round the top of the loop to the bus stop */
     entryPath:{from:[0,LY],via:[[60,LY],[LX-LRX,LY],...arc(Math.PI,Math.PI*2,12)],road:1},
-    /* after the boss, Robin's red pickup takes Kinan up Tower Lane and north to Onion Lake (World 3) */
+    /* after the boss, Robin's gray pickup takes Kinan up Tower Lane and north to Onion Lake (World 3) */
     exitPath:{to:[LX+LRX,0],via:[[LX+LRX,70]],road:1,ride:'truck'},
     exit:[LX+LRX,24],
     props:[
@@ -129,7 +129,7 @@
       ['w02_cafe',585,354],['w02_complab',440,368],
       ['w02_bell',190,338],
       ['w02_bus',108,488],['w02_bus',150,522,1],['w02_bus',24,582],['w02_bus',90,582],['w02_bussign',238,506],['w02_schoolsign',200,600],
-      ['sign',8,452,'WELCOME TO','SCHOOL'],['w02_pickup',160,368,'#c2414f'],['sign',236,56,'ONION LAKE','TO WORLD 3'],
+      ['sign',8,452,'WELCOME TO','SCHOOL'],['w02_pickup',160,368,'#8a9099'],['sign',236,56,'ONION LAKE','TO WORLD 3'],
       ['w02_firetruck',690,486],['w02_cone',640,476],['w02_cone',656,478],['w02_cone',704,470],['w02_cone',724,472],['w02_hydrant',620,476],
       ['w02_goal',TX-78,TY,1],['w02_goal',TX+78,TY,-1],['w02_lbl',TX,TY+70,'SOCCER FIELD'],
       ['w02_lostfound',466,212],

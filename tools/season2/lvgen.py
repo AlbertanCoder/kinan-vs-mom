@@ -18,7 +18,7 @@ def beat(fn):
         elif fn.__name__ in SWINGS and self.route and self.route[-1][0] == 'tunnel': Act.open_area(self, 3)
         elif fn.__name__ == 'pool' and self.route and self.route[-1][0] in ('ropes', 'rings', 'bars', 'dashgap', 'gap'): Act.open_area(self, 4)
         self.route.append([fn.__name__, self.c, list(a), k]); r = fn(self, *a, **k); self.route[-1].append(self.c); return r
-    return w
+    w.raw = fn; return w
 
 def talk_hash(who, text):
     """index.html talkHash: FNV-1a over SPEAKER + '|' + words (UTF-16 code units), 8 hex digits"""
@@ -58,14 +58,14 @@ class Act:
         if kind is None: kind = self.rand.choice(W['fly'] if fly else W['walk'])
         if r is None: r = 7 if kind in W['fly'] else GROUND - 1
         self.foes.append([c, r, kind])
-    def say(self, col, who, text, secs=None, hold=False, fx=None):   # fx: 'wheeze' | 'laugh' | 'walkoff' (never with hold)
+    def say(self, col, who, text, secs=None, hold=False, fx=None):   # fx: 'wheeze' | 'laugh' | 'walkoff' (never with hold) | 'now' (how to do the thing right ahead: said at once, he runs on)
         self.talk.append([col, who, text] + ([None, 'hold'] if hold else [None, fx] if fx else []))   # (the game times each line: len / 15 s, 2.4-6 s; see Level.place_talk)
 
     # ---------------- beats ----------------
     @beat
     def run(self, n=12, foes=1, fly=False, hidden=False, cand=True):
-        x = self.c; self.g(x, x + n - 1); t = self.L.tier
-        if t >= 0.55 and n >= 10: foes = min(foes + 1, n // 5)            # busier runs later on
+        x = self.c; self.g(x, x + n - 1); t = getattr(self.L, 'busy', self.L.tier)   # (how busy the runs are, when that is not how wide the pits are)
+        if t >= 0.55 and n >= 10 and (foes or not hasattr(self.L, 'xn')): foes = min(foes + 1, n // 5)            # busier runs later on (Christmas: never in a story scene that asks for nobody)
         if t >= 0.75 and n >= 12 and not fly and foes and self.rand.random() < 0.5: fly = True
         if cand and n >= 6: self.arc(x + 2, min(5, n - 4), 10, 1)
         if x == 0: foes = 0; fly = False   # an act's first steps (the spawn, a checkpoint): nothing walks or flies into Kinan
@@ -223,7 +223,10 @@ class Act:
     @beat
     def open_area(self, n): self.g(self.c, self.c + n - 1); self.c += n
 
-    def js(self):
+    def js(self, E0=0, down=False):
+        if getattr(self.L, 'land', None):   # real terrain (tools/season2/land.py: the Christmas levels)
+            from land import land
+            H, sol, self.E1 = land(self, E0, down); return self.pack(H, self.solid + sol, True)
         H = [224] * self.c
         for c0, c1 in self.extra.get('floor', []):   # (the hidden steps are filled in under the floor)
             self.solid += [[c, 14, c, 14] for c in (c0 - 1, c1 + 1) if c < self.c]
@@ -232,10 +235,58 @@ class Act:
             for c in range(c0, c1 + 1): H[c] = 192
             H[c0 - 1] = None
             if c1 + 1 < self.c: H[c1 + 1] = None
-        a = {'id': self.id, 'name': self.name, 'cols': self.c, 'heights': H if self.extra.get('floor') else '@H%d' % self.c}
+        return self.pack(H, sol, self.extra.get('floor'))
+    def flags(self, H, most=105):
+        """more checkpoint flags in a long act (Christmas, 2026-12-23: one fall in the clock tower cost him 115 columns). A flag only goes where the
+        ground is flat and nothing is going on, after the land is made, so no level changes its shape. A puzzle room saves his place by itself."""
+        E = self.extra; rooms = [q['col'] for q in E.get('puzzles', [])]; end = E['arena']['col'] if E.get('arena') else self.c
+        no = [(x - 3, x + 30) for x in rooms] + [(h[0] - 4, h[2] + 5) for h in self.hazards] + [(f[0] - 1, f[0] + 1) for f in self.foes] + [(c[0] - 2, c[0] + 2) for c in E.get('cast', [])]   # (he comes back with two safe seconds)
+        no += [(t[0] - 2, t[0] + 2) for v in self.tiles.values() for t in v] + [(q[0] - 2, q[2] + 2) for q in self.solid if q[1] < 12]
+        no += [(q[1] - 5, q[1] + 6) for k in ('toys2', 'w3', 'toys4', 'july', 'rides') for q in E.get(k, []) if len(q) > 1 and isinstance(q[1], int)]
+        calm = {c for r in self.route if r[0] in ('run', 'open_area') and r[2] and r[2][0] >= 5 for c in range(r[1], r[1] + r[2][0] - 1)}
+        ok = [c for c in sorted(calm) if c > 20 and c < end - 12 and c + 3 < self.c and H[c] is not None and H[c] % 16 == 0 and all(H[k] == H[c] for k in range(c, c + 2)) and not any(p <= c <= q for p, q in no)]
+        saves = sorted([c[0] for c in self.cps] + [x + 28 for x in rooms])
+        while ok:
+            S = saves + [end]; g, x0, x1 = max((S[k + 1] - S[k], S[k], S[k + 1]) for k in range(len(S) - 1)); mid = [c for c in ok if x0 + 35 <= c <= x1 - 25]
+            if g <= most or not mid: break
+            c = min(mid, key=lambda c: abs(c - (x0 + x1) / 2)); saves = sorted(saves + [c]); self.cps = sorted(self.cps + [[c, H[c] // 16]])
+    def tunes(self, H, n=4):
+        """the garlands of bells (Christmas, 2026-12-23, the inspection: "the plain ground between the toys is long"): a carol in four parts, hung over
+        the calm ground of a level (index.html T1.tune). Placed after the land is made, like the flags: no level changes its shape"""
+        L = self.L; song = getattr(L, 'tune', None)
+        if song is None or not L.acts or getattr(self, 'quiet', False): return
+        E = self.extra; k = L.acts.index(self); done = L.__dict__.setdefault('tuned', []); want = min(3, -(-(n - len(done)) // max(1, sum(not getattr(a, 'quiet', False) for a in L.acts[k:]))))
+        rooms = [q['col'] for q in E.get('puzzles', [])]; end = (E['arena']['col'] - 6) if E.get('arena') else self.c - 6
+        no = [(x - 2, x + 29) for x in rooms] + [(h[0] - 3, h[2] + 4) for h in self.hazards] + [(c[0] - 1, c[0] + 1) for c in self.cps + self.ladders + self.vines]
+        top = lambda c: (H[c] if 0 <= c < len(H) and H[c] is not None else 192) // 16   # (what hangs four rows over the ground is no trouble: a gift block, a high shelf)
+        no += [(t[0] - 1, t[0] + 1) for v in self.tiles.values() for t in v if t[1] >= top(t[0]) - 3] + [(q[0] - 1, q[2] + 1) for q in self.solid if q[1] < 12 and q[3] >= top(q[0]) - 3] + [(q[0] - 8, q[0] + 8) for q in E.get('signs', [])]
+        C = sorted(c[0] for c in E.get('cast', []) if c[2] != 'clue'); no += [(p - 1, q + 1) for p, q in zip(C, C[1:]) if q - p <= 7]   # (never over a scene with two or more of the family; one alone may stand under a bell)
+        no += [(q[0] - 5, q[0] + 5) for q in E.get('hands', [])] + [(c - 1, c + 1) for c, r in E.get('iceblocks', [])]
+        for key in ('toy1', 'toys2', 'w3', 'toys4', 'july', 'rides', 'zips', 'lifts', 'rollers'):
+            for q in E.get(key, []):
+                x = next((v for v in q if isinstance(v, (int, float)) and not isinstance(v, bool)), None) if isinstance(q, list) else q.get('col')
+                if x is None: continue
+                o = next((v for v in (q if isinstance(q, list) else [q]) if isinstance(v, dict)), {}); w = o.get('w') or 0
+                far = max([x + 6, x + (w if isinstance(w, (int, float)) else 0) + 2, (o.get('end') or 0) + 2] + ([q[3] + 1] if key == 'w3' and len(q) > 3 and isinstance(q[3], int) and q[3] > x else []))
+                no.append((x - 5, far))
+        calm = {c for r in self.route if r[0] in ('run', 'open_area') and r[2] and r[2][0] >= 5 for c in range(r[1], r[1] + r[2][0])}
+        ok = [c for c in range(14, min(end, self.c)) if c in calm and H[c] is not None and not any(p <= c <= q for p, q in no)]
+        spans = []
+        for c in ok:
+            R = [H[k] for k in range(spans[-1][0], c + 1)] if spans else []
+            if spans and spans[-1][1] == c - 1 and abs(H[c] - H[c - 1]) <= 16 and max(R) - min(R) <= 32: spans[-1][1] = c   # (over a rise they follow the ground)
+            else: spans.append([c, c])
+        spans = sorted([s for s in spans if s[1] - s[0] >= 9], key=lambda s: s[0] - s[1])[:max(0, want)]
+        for c0, c1 in sorted(spans):
+            w = min(c1 - c0, 24); c0 += (c1 - c0 - w) // 2; self.candles = [q for q in self.candles if not (c0 - 1 <= q[0] <= c0 + w + 1 and min(H[c0:c0 + w + 1]) // 16 - 5 <= q[1])]
+            E.setdefault('toy1', []).append(['tune', c0, min(H[c0:c0 + w + 1]) // 16 - 1, {'s': song, 'p': len(done), 'w': w}]); done.append(c0)
+    def pack(self, H, sol, own):
+        if own is True and hasattr(self.L, 'xn'): self.flags(H); self.tunes(H)
+        a = {'id': self.id, 'name': self.name, 'cols': self.c, 'heights': H if own else '@H%d' % self.c}
         if self.extra.get('dark'): a['dark'] = self.extra['dark']
         a['s2checkpoints'] = self.cps
-        if self.talk: a['talk'] = self.talk
+        talk = [q for q in self.talk if not any(w in q[2] for w in getattr(self.L, 'quiet', ()))]   # (only the Christmas levels leave lines out)
+        if talk: a['talk'] = talk
         a['solid'] = sol
         if self.extra.get('open'): a['open'] = self.extra['open']
         if self.tiles: a['tiles'] = self.tiles
@@ -247,15 +298,16 @@ class Act:
         if self.secrets: a['secrets'] = self.secrets
         a['candles'] = self.candles; a['foes'] = self.foes
         if self.boss: a['s2boss'] = self.boss
-        for k in ('arena', 'cast', 'ice', 'wind', 'lowGrav', 'belts', 'hands', 'circuit', 'iceblocks'):
+        for k in ('arena', 'cast', 'ice', 'wind', 'lowGrav', 'belts', 'hands', 'circuit', 'iceblocks', 'signs', 'trainCars', 'skins', 'zips', 'lifts', 'rollers', 'rides', 'puzzles', 'july', 'toys2', 'w3'):
             if self.extra.get(k): a[k] = self.extra[k]
+        if self.extra.get('toys4'): a['toys4'] = self.extra['toys4']   # the toys of Christmas World 4 (toys_w4.py)
         if self.goal: a['goal'] = self.goal
         return a
 
 class Level:
     def __init__(self, W, lid, slot, name, theme, hazard='glitch', flags=None, up=14):
         self.W = W; self.id = lid; self.slot = slot; self.name = name; self.theme = theme; self.hazard = hazard
-        self.flags = flags or {}; self.acts = []; self.up = up
+        self.flags = flags or {}; self.acts = []; self.lips = []; self.up = up
         # 2026-11-11 (the owner: "fair, a little challenge, getting harder as you go"): how far into Season 2 this level is,
         # 0 at 12-1 to 1 at 15-castle. Gaps widen, runs get busier and the castle climbs rise faster as it grows.
         order = ['1', '2', '3', '4', 'fort', '5', '6', '7', 'secret', '8', 'castle']
@@ -365,6 +417,9 @@ class Level:
                 for cell in v: toys.add(base + cell[0])
             for f in a.foes: toys.add(base + f[0])
             for s2 in a.secrets: toys.add(base + s2['col'])
+            for pz in a.extra.get('puzzles', []): toys.update(range(base + pz['col'], base + pz['col'] + 28))   # a puzzle room is one big toy
+            for q in a.extra.get('toys4', []): toys.update(range(base + q[1], base + q[1] + q[3]['w']))
+            for ty in a.extra.get('toys2', []): toys.update(range(base + ty[1], base + ty[3].get('end', ty[1]) + 1))   # (and so is a toy: no filler gift hangs over a truck he has to hop on)
             for g0, g1 in a.ground:
                 for c in range(g0, g1 + 1): ground.add((base + c, a))
             base += a.c
@@ -373,13 +428,25 @@ class Level:
             if any(c in toys for c in range(sc, min(total, sc + 27))): continue
             # (never in or beside a tower, a wall or a ladder: 2026-11-11, a gift next to the glide tower blocked its climb)
             free = lambda c, a, b0: not any(r[0] - 3 <= c - b0 <= r[2] + 3 and r[1] <= 9 for r in a.solid) and not any(abs(l[0] - (c - b0)) <= 3 for l in a.ladders + a.vines) and not any(abs(r[0] - (c - b0)) <= 7 for r in a.l_ropes)   # (nor in a rope's swing)
-            cands = sorted([(c, a) for (c, a) in ground if sc <= c < sc + 27 and free(c, a, sum(x.c for x in self.acts[:self.acts.index(a)]))], key=lambda t: abs(t[0] - (sc + 13)))
+            cands = sorted([(c, a) for (c, a) in ground if sc <= c < sc + 27 and free(c, a, sum(x.c for x in self.acts[:self.acts.index(a)]))], key=lambda t: (abs(t[0] - (sc + 13)), t[0]))   # (the nearer column first: two columns equally near were picked by chance, 1 build in 10)
             if not cands:   # (a short last screen beside a wall: anywhere not inside a solid)
-                cands = sorted([(c, a) for (c, a) in ground if sc <= c < sc + 27 and not any(r[0] <= c - sum(x.c for x in self.acts[:self.acts.index(a)]) <= r[2] and r[1] <= 8 <= r[3] for r in a.solid)], key=lambda t: abs(t[0] - (sc + 13)))
+                cands = sorted([(c, a) for (c, a) in ground if sc <= c < sc + 27 and not any(r[0] <= c - sum(x.c for x in self.acts[:self.acts.index(a)]) <= r[2] and r[1] <= 8 <= r[3] for r in a.solid)], key=lambda t: (abs(t[0] - (sc + 13)), t[0]))
             if cands:
                 c, a = cands[0]; b0 = sum(x.c for x in self.acts[:self.acts.index(a)]); a.tile('gift', c - b0, 8, 'candle'); toys.add(c)
         self.place_talk(); self.follow_talk()
-        d['areas'] = [a.js() for a in self.acts]
+        e = 0; d['areas'] = []; stuck = lambda k: False
+        if getattr(self, 'land', None):
+            from land import pit_caps, locks
+            pit_caps(self); stuck = lambda k: k < len(self.acts) and any(f and p <= 5 for p, q, f in locks(self.acts[k]))
+        for k, a in enumerate(self.acts): d['areas'].append(a.js(e, stuck(k + 1))); e = getattr(a, 'E1', 0)   # an act starts on the height the one before it ended on
+        if self.id.startswith('xmas'):   # no present he can see and never get (Shad, 2026-12-24): not past the finish (or behind the wall of the last tower), and not under a puzzle lock's switch
+            for k, A in enumerate(d['areas']):
+                sw = [c for cells in (A.get('circuit') or {}).values() for c in cells]; end = (A.get('goal') or {}).get('col', 9999); G = A.get('tiles', {}).get('gift')
+                if G: G[:] = [g for g in G if g[0] < end and [g[0], g[1]] not in sw]
+                if any(q[0] > end for q in A['candles']): A['candles'] = [q for q in A['candles'] if q[0] <= end]
+                lips = [q for q in A.get('solid', []) if any(l[0] is self.acts[k] and q[0] == l[1] and q[2] == l[3] and q[3] - q[1] == l[4] - l[2] and q[3] < 8 for l in self.lips)]   # and no ledge he cannot jump to on the side of a wall (xmas.py lintel)
+                assert len(lips) == sum(l[0] is self.acts[k] for l in self.lips), (self.id, k, lips)
+                if lips: A['solid'] = [q for q in A['solid'] if q not in lips]
         s = json.dumps(d, indent=None, separators=(', ', ': '))
         s = s.replace('"@H', '@H')
         import re
