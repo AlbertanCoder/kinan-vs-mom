@@ -14547,7 +14547,7 @@ const pzIn = (R) => P.x + P.w / 2 > R.x0 + 4 && P.x + P.w / 2 < R.x0 + PZ_COLS *
 let pzTalkLow = false;
 { const s = document.createElement('style'); s.textContent = '.stage.s2play.pzroom .bossline{top:auto!important;bottom:5px!important}html:is(.sideways,.fill) .stage.s2play.pzroom .bossline{max-width:min(74%,560px)!important}.stage.s2play.pzroom .toast{margin-top:0}.stage.s2play.pzroom .toast.pztitle{top:69%!important}'; document.head.appendChild(s); }
 const pzNow = () => (L && L.s2 && L.s2.pz && L.pzAt && L.s2.pz.find(pzIn)) || null;
-const pzSay = (R, key, back) => { const q = R.say[key]; if (q) s2Say(q[0], q[1], 0, back); };
+const pzSay = (R, key, back) => { for (const q of [R.say[key], R.say[key + '2']]) if (q) s2Say(q[0], q[1], 0, back); };   /* (hint2: a hint in two sentences, one after the other) */
 const pzPop = (R, x, y, txt, col, t) => popIn(R.x0 + x - txt.length * 2.6, R.fy + y, txt, t || 60, col || '#fff');
 const pzToot = () => { AudioSys.tone(150, 0.16, { type: 'sawtooth', vol: 0.12, slide: 92, vib: 38 }); AudioSys.tone(118, 0.2, { type: 'sawtooth', vol: 0.1, slide: 150, at: 0.15, vib: 30 }); };
 const pzHonk = () => { AudioSys.tone(310, 0.12, { type: 'square', vol: 0.11, slide: 290 }); AudioSys.tone(233, 0.2, { type: 'square', vol: 0.11, at: 0.13, slide: 215 }); };
@@ -14555,12 +14555,25 @@ function pzFace(kind, txt) { P.pzFace = { k: kind, t: 170 }; if (txt) popIn(P.x 
 /* what is said now belongs to what he does now: a room's older lines are dropped, never piled up */
 function pzTalkCut() { Story.q = Story.q.filter((q) => !S2SAY_AT[q.id]); if (Story.cur && S2SAY_AT[Story.cur.id]) Story.cut(); }
 /* walking in: what the room is about is said FIRST. A talk still going on (a joke, a story line) waits, and is said again after it; nothing is lost */
+function pzRule(R) { const q = PZV[R.kind].asks && PZV[R.kind].asks(R) || R.say.in; if (q) R.ruleId = s2Say(q[0], q[1], q[2] || 0); R.ruleAt = frame; }
 function pzFirst(R) {
   const c = Story.cur, at = c && TALK_AT[c.id], gone = c ? (frame - Story.curAt) / 60 : 0, all = c ? lineSecs(c.d) : 0;
-  if (!c || at && at.hold || all - gone < 1.3) { pzSay(R, 'in'); return; }   /* nobody is talking, or he is nearly done */
-  pzSay(R, 'in');
+  if (!c || at && at.hold || all - gone < 1.3) { pzRule(R); return; }   /* nobody is talking, or he is nearly done */
+  pzRule(R);
   if ((at && gone < all * 0.6 || c.kind === 'story') && !Story.q.some((q) => q.id === c.id)) { let k = 0; while (k < Story.q.length && S2SAY_AT[Story.q[k].id]) k++; Story.q.splice(k, 0, { id: c.id, kind: c.kind }); }
   Story.cut(); Story.pump();
+}
+/* (2026-12-24: the rule was said once and never came back) He really went out (three tiles, so not a step in and out) and comes back to a room
+   that is not solved: what it is about is said once more. Never within 12 seconds of the last time it went away */
+const PZ_AGAIN = 12 * 60;
+function pzAway(R) {
+  if (R.state !== 'live' || !isXmas(L.levelId)) return;
+  if (R.ruleId && Story.has(R.ruleId)) R.ruleAt = frame;   /* still being said, or about to be */
+  if (P.x + P.w < R.x0 - 3 * T) R.out = true;
+}
+function pzReturn(R) {
+  R.out = false; if (R.state !== 'live' || frame - R.ruleAt < PZ_AGAIN) return;
+  if (Story.cur && S2SAY_AT[Story.cur.id]) pzRule(R); else pzFirst(R);   /* (a hint that is being said is said to the end) */
 }
 /* solved, as far as the picture goes. A room he has not walked into yet looks like it does at the start: never the answer through the doorway */
 const pzOver = (R) => R.state === 'won' || R.state === 'open';
@@ -14617,6 +14630,7 @@ function pzTick() {
   if (!L.pzAt) pzSet();
   if (P.pzFace && --P.pzFace.t <= 0) P.pzFace = null;
   for (const R of L.s2.pz) {
+    pzAway(R);
     if (Math.abs(P.x - R.x0 - 216) > 900) continue;
     const V = PZV[R.kind], K = PZ.kinds[R.kind], inside = pzIn(R);
     for (const b of R.ctl) { if (b.bump > 0) b.bump--; if (b.hit > 0) b.hit--; }
@@ -14626,6 +14640,7 @@ function pzTick() {
     for (const f of foes) if (f.alive && f.x + f.w > R.x0 + 12 && f.x < R.x0 + (PZ_COLS + (R.state === 'open' && inside ? 10 : 0)) * T && f.y + f.h > R.fy - PZ_UP * T) killFoe(f, 'SHHH!');   /* no monsters where he has to think, and none waiting right behind the door when it opens */
     if (!inside || P.dead) { R.g0 = true; continue; }
     if (R.state === 'new') { R.state = 'live'; toastHold = 0; toast('🧩 <b>' + PZ_NAMES[R.kind] + '</b>', 2600, true); pzFirst(R); SFX.gift(); R.hop = 40; if (V.enter) V.enter(R); }
+    if (R.out) pzReturn(R);
     R.t++;
     /* the things to land on (a kick or a thrown snowball does it too) */
     const land = P.onGround && !R.g0; R.g0 = P.onGround;
@@ -15393,6 +15408,7 @@ PZV.case = {
   wall: 'hall', noReset: true, wait: 96, trim: '#f4ead6', stone: '#3a6a5c', stone2: '#46796a', XS: [80, 128, 176, 224, 272, 320],
   ctl: () => [[4, 0], [7, 1], [10, 2], [13, 3], [16, 4], [19, 5], [22, 'try']],
   init(R) { R.hopP = seqOf(6, 0); R.no = seqOf(6, 0); R.runT = 0; }, busy: (R) => R.lock > 0, quiet: true,
+  asks: (R) => (R.s.round > 1 ? CASE_SAY.three : R.s.round ? CASE_SAY.two : null),   /* what he has to do now is another thing in every round */
   owner: (R, i) => R.s.clues.slice(0, R.s.at).indexOf(i) >= 0,   /* is it known whose clue number i is? */
   /* (2026-12-23: who answered fast cut every confession off after a second: they wait for each other now, only the hints between them are dropped) */
   tell(R, k) {
@@ -15406,7 +15422,7 @@ PZV.case = {
     if (live && res === 'wrong') { R.lock = 34; R.no[k] = 40; pzHonk(); const i = R.s.row[k]; R.talk = { i: i, txt: CASE_NO[i][(R.tries - 1) % 2], t: 96 }; return; }
     if (live) {
       const c = was.clues[was.at]; SFX.candle(); R.hopP[k] = 52; R.talk = null; R.keep = { c: c, t: 62, at: was.at }; R.lock = 62; sparks(R.x0 + this.XS[k], R.fy - 100, 8, ['#f6c445', '#fff']); this.tell(R, 'who' + c);
-      if (res === 'round') setTimeout(() => { if (R.state === 'live' && pzNow() === R) { const q = CASE_SAY[R.s.round > 1 ? 'three' : 'two']; s2Say(q[0], q[1], q[2]); } }, 1200);
+      if (res === 'round') setTimeout(() => { if (R.state === 'live' && pzNow() === R) pzRule(R); }, 1200);
       return;
     }
     if (k !== 'try') { AudioSys.noise(0.13, { freq: 2600, vol: 0.08 }); R.talk = R.s.mark[k] ? { i: R.s.row[k], txt: CASE_YES[R.s.row[k]], t: 100, yes: true } : null; if (R.talk) { R.hopP[k] = 26; SFX.candle(); if (!R.told && R.s.mark.every(Boolean)) { R.told = true; this.tell(R, 'all'); } } return; }
@@ -25022,6 +25038,13 @@ T4.crane = {
 };
 /* ---- 22 THE SHY SKELETONS ---- (o.who: [look, wide, h of its back, home, from, to, 'boo' (only a scare)]: it comes after him between `from` and `to`, but never while he looks at it) */
 const T4_LIT = 232;
+/* (2026-12-24: nothing said that the skeleton is the way over the wall) Kinan finds it out aloud when the first one in the level wakes up,
+   and once more if he has been at it for 30 seconds and is still on this side. Never more than that */
+const BONE_LINES = {   /* (the shape the voice script reads) */
+  ladder: ['KINAN', "I look away, it sneaks up. I look, it freezes. Hello, bony ladder!", 5],
+};
+const boneSay = (t) => { const q = BONE_LINES.ladder; Story.arrive(t.x); s2Say(q[0], q[1], q[2]); };
+const boneWall = (t) => !(t.o.rails || []).length;   /* (the one on rails is a bridge over a pit) */
 T4.bones = {
   make(t, o, tw) {
     t.who = [];
@@ -25032,6 +25055,7 @@ T4.bones = {
   },
   tick(t) {
     const S = tough(), px = P.x + P.w / 2, py = P.y + P.h / 2; t.lit = false;
+    const B = L.bony; if (B && B.t === t && !B.end) { if (P.x > t.x + t.o.bank[1] * T) B.end = true; else if (t.near && ++B.n >= 1800 && t.pads.indexOf(P.rideM) < 0) { B.end = true; boneSay(t); } }
     for (const q of t.who) {
       const mid = q.x + q.w / 2, dx = px - mid, on = P.rideM === q.pad, look = on || !P.dead && Math.abs(dx) < T4_LIT + q.w / 2 && (Math.abs(dx) < 6 || Math.sign(-dx) === P.face); if (look) t.lit = true;
       if (q.st > 0) {   /* he has been caught: it giggles all the way home */
@@ -25042,6 +25066,7 @@ T4.bones = {
       if (look || far || P.dead || !q.woke && Math.abs(dx) < q.w / 2 + 30) continue;   /* it lets him walk past before it wakes up */
       const v = (S.soft ? 0.75 : S.more ? 1.2 : 1) * (q.look === 'ptero' ? 0.8 : 1), go = Math.sign(dx), nx = clamp(q.x + go * v, q.a, q.b - q.w);
       if (Math.abs(nx - q.x) > 0.01) {
+        if (!L.bony && q.look !== 'ptero' && boneWall(t) && xLevel()) { L.bony = { t: t, n: 0, end: false }; boneSay(t); }
         q.woke = true; q.dir = go; q.x = nx; q.step += 0.12;
         if (Math.floor(q.step) !== Math.floor(q.step - 0.12)) t4Snd(700 + clamp(500 - Math.abs(dx) * 2.2, 0, 500), 0.025, { type: 'square', vol: clamp(0.09 - Math.abs(dx) / 3400, 0.012, 0.09) });
       }
