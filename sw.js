@@ -48,6 +48,7 @@ const ASSETS = [
   './icons/apple-touch-icon.png',
   './levels/manifest.js',
   './levels/registry.js',
+  './fx/high.js',   /* High effects (2026-12-24) */
   './builder/builder.js',   /* the Builder's editor (2026-12-24): loaded when the Builder opens, here from the first visit, so it opens with no internet */
   './audio/lines/lines.js',
   './audio/dad-lines.js',

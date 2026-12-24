@@ -26,5 +26,6 @@ describe('the Builder in a file of its own', () => {
     expect(Array.from(set).filter((n) => !new RegExp(`set ${n}\\(`).test(bridge))).toEqual([]);
   });
   it('is kept for playing with no internet', () => { expect(sw).toContain("'./builder/builder.js'"); });
+  it('High effects too', () => { expect(sw).toContain("'./fx/high.js'"); });
   it('is not inside index.html any more', () => { expect(html).not.toContain('function builderToolbar()'); });
 });
