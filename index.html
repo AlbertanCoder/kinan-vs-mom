@@ -11865,10 +11865,19 @@ function xPrizeHop(it) {
   const c = Math.floor((it.x + it.w / 2) / T), r = Math.floor((it.y + it.h + 16) / T), d = P.x + P.w / 2 < it.x + it.w / 2 ? -1 : 1;
   const ok = (q) => {
     if (solid(q, r - 1) || solid(q, r)) return false;
-    for (let y = r; y < ROWS; y++) { const t = tileAt(q, y); if (solid(q, y) || t === 7 || isSlope(t)) return !(L.s2 && L.s2.hazards.some((Z) => q * T + 8 > Z.x0 && q * T + 8 < Z.x1 && y * T >= Z.y0)); }
+    for (let y = r; y < Math.min(ROWS, r + 8); y++) { const t = tileAt(q, y); if (solid(q, y) || t === 7 || isSlope(t)) return !(L.s2 && L.s2.hazards.some((Z) => q * T + 8 > Z.x0 && q * T + 8 < Z.x1 && y * T >= Z.y0)); }
     return false;
   };
   for (const s of [d, -d]) if (ok(c + s)) { it.hop = { t: 0, x0: it.x, x1: (c + s) * T + 2, y0: it.y }; return; }
+  it.fly = 1;
+}
+/* (2026-12-24, Shad, Christmas 11: "to jump on top of the square to get the heart, I don't feel like Keenan jumps high enough") a prize he has opened is his:
+   with no safe floor beside its box (over a pit), or after five seconds in a place he does not get to, it floats over to him */
+function xPrizeFly(it) {
+  if (it.arena || it.rise > 0 || it.sit > 0 || it.hop || it.drop > 0 || P.dead || Math.abs(it.x - P.x) > 10 * T || Math.abs(it.y - P.y) > 10 * T) return;
+  if (!it.fly && ++it.lie < 300) return;
+  if (!(it.vader > 0)) { if (!it.fly || !it.flew) AudioSys.tone(880, 0.12, { type: 'triangle', vol: 0.05, slide: 1320 }); it.flew = 1; it.vader = 60; }
+  if (frame % 5 === 0) part(it.x + 6, it.y + 8, { vx: rand(-0.3, 0.3), vy: rand(-0.2, 0.4), g: 0, life: 22, size: 2, color: '#fff3b0', glow: true });
 }
 function giveItem(kind) {
   const xm = !!(L && isXmas(L.levelId));   /* the Christmas levels dress the powers up, and add the tree */
@@ -11991,10 +12000,12 @@ function updateWorld() {
     if (it.rise > 0) { it.y -= 0.9; it.rise--; if (!it.rise && xLevel()) it.sit = 26; }
     else if (it.sit > 0) { if (!--it.sit) xPrizeHop(it); }
     else if (it.hop) { const q = it.hop, u = Math.min(1, ++q.t / 16); it.x = q.x0 + (q.x1 - q.x0) * u; it.y = q.y0 - Math.sin(u * 2.4) * 12; if (u >= 1) { it.hop = null; it.drop = 2.6; } }
+    if (it.drop > 0 && xLevel() && (it.fell = (it.fell || 0) + it.drop) > 9 * T) { it.drop = 0; it.fly = 1; }   /* (on the big climbs a heart fell the whole way down) */
     if (it.drop > 0) {   /* a slam's prize falls and lands on the first solid tile under it (2026-10-31) */
       const col = Math.floor((it.x + it.w / 2) / T), ny = it.y + it.drop, row = Math.floor((ny + it.h) / T);
-      if (row >= ROWS || solid(col, row) || tileAt(col, row) === 7 || isSlope(tileAt(col, row))) { it.y = Math.min(row, ROWS) * T - it.h; it.drop = 0; } else it.y = ny;   /* (Shad 2026-11-10: a heart slammed out over a wooden ledge fell through it: shelves stop it now) */
+      if (row >= ROWS || solid(col, row) || tileAt(col, row) === 7 || isSlope(tileAt(col, row))) { it.y = Math.min(row, ROWS) * T - it.h; it.drop = 0; if (xLevel() && L.s2 && L.s2.hazards.some((Z) => it.x + 6 > Z.x0 && it.x + 6 < Z.x1 && it.y + it.h > Z.y0)) it.fly = 1; } else it.y = ny;   /* (Shad 2026-11-10: a heart slammed out over a wooden ledge fell through it: shelves stop it now) */
     }
+    if (xLevel()) { it.lie = it.lie | 0; xPrizeFly(it); }
     if (!it.got && overlap(P, it)) {
       it.got = true; giveItem(it.kind);
       for (const k of it.extra || []) giveItem(k);   /* a secret's second prize ('heart+candles') */
@@ -42128,6 +42139,7 @@ window.__k11 = window.__k11DevOnly() ? {
   petAbilityTick: (n) => { for (let k = 0; k < n; k++) tickCompanionTimers(); return window.__k11.petInfo(); },
   /* the pet probe (tools/pet-probe.mjs): petProbe(fn) runs fn after every pet update; petWorld() is what it reads */
   petProbe: (fn) => { petProbeFn = typeof fn === 'function' ? fn : null; return !!petProbeFn; },
+  bumpGift: (c, r, from) => hitGift(c, r, from),   /* (tests: open the box in this cell) */
   petWorld: () => ({ P: P, pets: pets, L: L, candles: candles, items: items, foes: foes, camX: camX, camY: camY, frame: frame, deaths: deaths, W: W, T: T, ROWS: ROWS, solid: solid, tileAt: tileAt, slopeSurfaceY: slopeSurfaceY,
     s2InWater: s2InWater, draw: draw, cv: cv, input: input, update: update, progress: progress, setFrame: (n) => { frame = n; } }),
   petTickPets: (n) => { for (let k = 0; k < n; k++) updatePets(); return window.__k11.petInfo(); },

@@ -106,3 +106,11 @@ test('ladders beside a wall: at the top he lets go and presses the arrow into th
 test('Christmas 5: put back beside the lamp while its lights still fade, he runs through it and they are whole again', async ({ page }) => {
   expect(await run(page, `go('xmas-5'); st({}); k.clearFoes(); const q = W().L.s2.toy1.filter((t) => t.k === 'lamp' && t.o.road)[1]; k.place((q.c - 3) * 16, q.r * 16); until(() => q.lit, 100, { right: true }); until(() => false, 175); const f0 = W().L.falls | 0; until(() => W().P.x > (q.c + 20) * 16 || W().P.dead, 500, { right: true }); return { falls: (W().L.falls | 0) - f0 <= 1, over: W().P.x > (q.c + 20) * 16 };`)).toEqual({ falls: true, over: true });
 });
+
+/* Shad, Christmas 11: "to jump on top of the square to get the heart, I don't feel like Keenan jumps high enough" */
+test('every prize he opens is his: from below or by a slam, over a pit, or high on a climb, in all 29 levels', async ({ page }) => {
+  expect(await run(page, `const bad = []; let n = 0, air = 0; for (let l = 1; l <= 29; l++) { go('xmas-' + l); st({}); const L = W().L, up = L.up | 0, G = Object.keys(L.gifts).map((q) => [q % L.w, Math.floor(q / L.w) - up, L.gifts[q]]).filter((g) => g[2] !== 'candle' && g[2] !== 'gold');
+      for (const g of G) for (const from of [undefined, 'slam']) { go('xmas-' + l); st({}); k.clearFoes(); const x = (g[0] - 3) * 16, y = (g[1] + 4) * 16, had = W().items.length; k.bumpGift(g[0], g[1], from); if (W().items.length === had) { bad.push('xmas-' + l + ' c' + g[0] + ' no prize'); continue; }
+        const it = W().items[W().items.length - 1]; for (let f = 0; f < 900 && !it.got; f++) { const P = W().P; P.x = x; P.y = y; P.vx = P.vy = 0; P.inv = 9; st({}); } n++; if (it.fly) air++; if (!it.got) bad.push('xmas-' + l + ' c' + g[0] + ' r' + g[1] + ' ' + g[2] + (from ? ' slam' : '')); } }
+    if (n < 150 || air < 4) bad.push('only ' + n + ' prizes, ' + air + ' in the air'); return bad;`)).toEqual([]);
+});
