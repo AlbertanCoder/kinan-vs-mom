@@ -48,10 +48,21 @@ const BFOLDERS = [['work', 'Working on it', '🔨'], ['done', 'Finished', '✅']
 /* his own bosses (builder/boss.js): what that file needs from this one */
 const BO = window.KV_BOSS(G, {
   panel: (h) => bPanel(h), push: () => bPush(), commit: () => builderCommit(), toolbar: () => builderToolbar(), saveBuild: saveBuild, tour: () => bTourCheck(), play: () => bPlayFrom(false),
+  art: (l) => MK.artPic(MK.artPx(l) || MK.normBlob), artKey: (l) => MK.artPx(l) || '', drawings: () => (G.builder.b.x.art || []).map((a) => ['a:' + a.id, String(a.name || '')]), paint: (o) => MK.painter(null, o),
   foeName: (k) => foeName(k), foes: () => Object.keys(FOE).filter((k) => /^(walker|hopper|flyer|charger)$/.test(FOE[k].beh)), looks: () => BO.LOOKS.map((k) => 'b:' + k).concat(Object.keys(FOE).filter((k) => k !== 'pothole').map((k) => 'f:' + k)),   /* (a pothole is a hole) */
   step: () => LESSON_STEPS[G.builder.tour.step], cells: (b) => (isNew(b) ? mineCells(b) : gridUnpack(b.g, b.w * bRows(b)) || new Uint8Array(b.w * bRows(b))),
   standBefore: (t) => { const b = G.builder.b, hard = (x, y) => { const v = G.builder.g[bIdx(b, x, y)]; return v && v !== 7; }; for (let x = t[1] - 3; x >= 0; x--) for (let y = t[2] + t[4] + 1; y > t[2]; y--) if (y < ROWS - 1 && !hard(x, y) && hard(x, y + 1) && !hard(x, y - 1)) return [x, y]; return b.start.slice(); },
   edit: (b, view, tour) => { const k = G.progress.bTour; G.progress.bTour = 1; editBuild(b, view); G.progress.bTour = k; G.builder.tour = tour || null; if (!el.toast.classList.contains('menutoast')) el.toast.hidden = true; builderToolbar(); }
+});
+/* the Power view and its makers (builder/makers.js) */
+const MK = window.KV_MAKERS(G, {
+  BO: BO, panel: (h) => bPanel(h), push: () => bPush(), commit: () => builderCommit(), toolbar: () => builderToolbar(), sync: () => { xSync(); xTick++; }, tour: () => bTourCheck(), clampCam: () => bClampCam(),
+  touring: () => !!(G.builder && G.builder.tour && G.builder.tour.lesson), step: () => LESSON_STEPS[G.builder.tour.step], lesson: (id) => lessonStart(id), learned: (id) => !!(G.progress.bLearn || {})[id] || !!(G.builder && G.builder.tour),
+  open: (k) => xOpen(k), hint: (k) => xHint(k), met: (k) => xOpen('foe:' + k), metFoes: () => Object.keys(FOE).filter((k) => k !== 'pothole' && xOpen('foe:' + k)), foeName: (k) => foeName(k),
+  gifts: () => xGifts(), giftName: (k) => ({ candle: 'Candle', popper: 'Party Popper', cake: 'Cake', heart: 'Heart', umbrella: 'Umbrella', lasso: 'Lasso', hat: 'Hard hat', boots: 'Boots' })[k] || k,
+  blocks: () => BTOOLS.concat(XTOOLS).filter((t) => t.tile && (BTOOLS.indexOf(t) >= 0 || xOpen(t.id))), iconTag: (id) => xIconTag(id), icons: (p) => xIconsIn(p), tool: (id) => toolOf(id), shift: (t, dx, dy) => xShift(t, dx, dy), look: () => bLookPanel(),
+  moveThing: (t, dx, dy) => xMoveThing(t, dx, dy), dropThing: (t) => { const b = G.builder.b, k = b.x.t.indexOf(t); if (k < 0) return; b.x.t.splice(k, 1); if (t[0] === 'pipe' || t[0] === 'door') xUnlink(t); },
+  moveRows: () => xMoveRows(), bindMoves: (p, again) => xMovesBind(p, again)
 });
 const isNew = (b) => b.e === 2;   /* a level on the new engine: it can use the pieces behind + More */
 let bFolder = 'work';  /* which folder the Builder menu shows */
@@ -209,6 +220,8 @@ function editBuild(b, view) {
     undo: keep ? keep.undo : [], redo: keep ? keep.redo : [], sel: null, clip: keep ? keep.clip : null, hover: null, tour: null };
   bSession = G.builder;
   if (isNew(b)) bookMake();
+  if (G.progress.bPower && isNew(b)) { if (!keep) G.builder.tool = 'point'; } else if (G.builder.tool === 'point') G.builder.tool = 'ground';
+  if (keep && keep.giftIn) G.builder.giftIn = keep.giftIn;
   bSyncL();
   G.P = null; G.foes = []; G.candles = []; G.items = []; G.bosses = []; G.shots = []; G.pets = { cats: [], dogs: [] }; G.dad = null; G.bro = null; G.crate = null; G.pieces = []; G.puzzle = null;
   G.boss = 'off'; G.camX = 0; G.camY = 0; G.paused = false;
@@ -221,7 +234,7 @@ function editBuild(b, view) {
   bClampCam();
   Music.play('title');
   G.running = true; run(); draw();
-  if (!G.builder.tour) toast('Pick a tool at the top, then tap or drag on the level. <b>▶ Play</b> to try it!', 2600);
+  if (!G.builder.tour) toast(powerOn() ? '⚡ Tap anything to change it. <b>▶ Play</b> to try it!' : 'Pick a tool at the top, then tap or drag on the level. <b>▶ Play</b> to try it!', 2600);
 }
 /* the editor's level: the stage drawing code reads L */
 function bSyncL() {
@@ -320,13 +333,13 @@ function bSnap() {
   const B = G.builder, b = B.b;
   return { g: B.g.slice(), w: b.w, h: bRows(b), candles: b.candles.map((c) => c.slice()), foes: b.foes.map((f) => f.slice()), gifts: Object.assign({}, b.gifts),
     start: b.start.slice(), goal: b.goal ? b.goal.slice() : null, checkpoint: b.checkpoint ? b.checkpoint.slice() : null, boss: b.boss, bossAt: b.bossAt,
-    look: Object.assign({}, b.look), theme: b.theme, x: isNew(b) ? { t: b.x.t.map((t) => t.slice()), mv: Object.assign({}, b.x.mv), look: Object.assign({}, b.x.look), boss: b.x.boss ? JSON.parse(JSON.stringify(b.x.boss)) : null } : null };
+    look: Object.assign({}, b.look), theme: b.theme, x: isNew(b) ? { t: b.x.t.map((t) => t.slice()), mv: Object.assign({}, b.x.mv), look: Object.assign({}, b.x.look), boss: b.x.boss ? JSON.parse(JSON.stringify(b.x.boss)) : null, made: JSON.stringify([b.x.foes, b.x.pows, b.x.art, b.x.place]) } : null };
 }
 function bPush() { const B = G.builder; B.undo.push(bSnap()); if (B.undo.length > 60) B.undo.shift(); B.redo = []; }
 function bRestore(s) {
   const B = G.builder, b = B.b;
   B.g = s.g; b.w = s.w; b.h = s.h; b.candles = s.candles; b.foes = s.foes; b.gifts = s.gifts; b.start = s.start; b.goal = s.goal; b.look = s.look; b.theme = s.theme;
-  if (s.x) { b.x.t = s.x.t; b.x.mv = s.x.mv; b.x.look = s.x.look; if (s.x.boss) b.x.boss = s.x.boss; else delete b.x.boss; } B.pair = null;
+  if (s.x) { b.x.t = s.x.t; b.x.mv = s.x.mv; b.x.look = s.x.look; if (s.x.boss) b.x.boss = s.x.boss; else delete b.x.boss; JSON.parse(s.x.made).forEach((v, k) => { const n = ['foes', 'pows', 'art', 'place'][k]; if (v) b.x[n] = v; else delete b.x[n]; }); } B.pair = null; B.pick = null;
   if (s.checkpoint) b.checkpoint = s.checkpoint; else delete b.checkpoint;
   if (s.boss != null) { b.boss = s.boss; b.bossAt = s.bossAt; } else { delete b.boss; delete b.bossAt; }
   bSyncL(); bClampCam(); builderCommit(); builderToolbar(); bPanelClose();   /* a Look or Size panel would show the old choices */
@@ -339,7 +352,7 @@ function builderToolbar() {
   const B = G.builder, bt = $('#btools');
   if (!B) return;
   bt.hidden = false;
-  const tool = toolOf(B.tool), piece = BTOOLS.indexOf(tool) < 0;
+  const tool = toolOf(B.tool), piece = BTOOLS.indexOf(tool) < 0, power = powerOn(); if (B.tool !== 'point') B.pick = null;
   let opts = '';
   if (B.tool === 'foe' && isNew(B.b)) opts = xFoeOpts();
   else if (piece) opts = xOpts(tool);
@@ -349,11 +362,11 @@ function builderToolbar() {
   else if (B.tool === 'copy') opts = B.clip ? '<span class="bhint">📋 tap where it goes</span><button type="button" class="bopt" id="bClipNew">✂️<span class="bl"> Copy something else</span></button>' : '<span class="bhint">drag a box around what you want to copy</span>';
   const lesson = !!(B.tour && B.tour.lesson), bubble = B.tour ? '<div class="brow' + (lesson ? ' blow' : '') + '"><span class="btour" id="bTourMsg">🎓 ' + tourSteps(B)[B.tour.step].say + '</span><button type="button" class="bopt" id="bTourSkip">Skip</button></div>' : '';
   if (lesson) {   /* a lesson: only its one piece, what to do, undo and play (nothing in the way of his finger) */
-    bt.innerHTML = '<div class="brow"><span class="bhint">' + xIconTag(tool.id) + ' ' + tool.name + '</span></div>' + bubble + '<div class="brow bbot"><button type="button" class="bopt" id="bUndo" aria-label="Undo"' + (B.undo.length ? '' : ' disabled') + '>↩</button><span class="bgap"></span><button type="button" class="bopt go" id="bPlay" aria-label="Play">▶ Play</button></div>';
+    bt.innerHTML = '<div class="brow">' + (power ? powerRow(B) : '<span class="bhint">' + (piece ? xIconTag(tool.id) : tool.icon) + ' ' + tool.name + '</span>') + '</div>' + bubble + '<div class="brow bbot"><button type="button" class="bopt" id="bUndo" aria-label="Undo"' + (B.undo.length ? '' : ' disabled') + '>↩</button><span class="bgap"></span><button type="button" class="bopt go" id="bPlay" aria-label="Play">▶ Play</button></div>';
   } else bt.innerHTML =
-    '<div class="brow">' + BTOOLS.map((t) => '<button type="button" class="btool' + (B.tool === t.id ? ' on' : '') + '" data-tool="' + t.id + '" title="' + t.name + '" aria-label="' + t.name + '">' + t.icon + '</button>').join('') +
-      '<button type="button" class="btool bmorebtn' + (piece ? ' on' : '') + '" id="bMore" title="More pieces" aria-label="More pieces">+<span> More</span></button></div>' +
-    '<div class="brow"><span class="bhint">' + (piece ? xIconTag(tool.id) : tool.icon) + '<span class="bl"> ' + tool.name + '</span></span><button type="button" class="bopt" id="bHelpBtn" aria-label="How does this tool work?">❓</button>' + opts +
+    '<div class="brow">' + (power ? powerRow(B) + '</div>' : BTOOLS.map((t) => '<button type="button" class="btool' + (B.tool === t.id ? ' on' : '') + '" data-tool="' + t.id + '" title="' + t.name + '" aria-label="' + t.name + '">' + t.icon + '</button>').join('') +
+      '<button type="button" class="btool bmorebtn' + (piece ? ' on' : '') + '" id="bMore" title="More pieces" aria-label="More pieces">+<span> More</span></button></div>') +
+    '<div class="brow">' + (tool.id === 'point' ? '' : '<span class="bhint">' + (piece ? xIconTag(tool.id) : tool.icon) + '<span class="bl"> ' + tool.name + '</span></span>') + '<button type="button" class="bopt" id="bHelpBtn" aria-label="How does this tool work?">❓</button>' + opts +
     '<span class="bgap"></span><span class="barrows"><button type="button" class="bopt" id="bLeft" aria-label="Scroll left">◀</button><button type="button" class="bopt" id="bRight" aria-label="Scroll right">▶</button>' +
     '<button type="button" class="bopt" id="bUp" aria-label="Scroll up">▲</button><button type="button" class="bopt" id="bDown" aria-label="Scroll down">▼</button></span></div>' +
     bubble +
@@ -365,12 +378,14 @@ function builderToolbar() {
     '<span class="bgap"></span><button type="button" class="bopt" id="bHere" aria-label="Play from here">▶<span class="bl"> Here</span><span class="bs">📍</span></button><button type="button" class="bopt go" id="bPlay" aria-label="Play">▶<span class="bl"> Play</span></button><button type="button" class="bopt" id="bDone" aria-label="Done">💾<span class="bl"> Done</span></button></div>';
   if (!lesson) { const w = BO.weigh(B.b).lv, q = document.createElement('button'); q.type = 'button'; q.className = 'bweigh w' + w; q.innerHTML = '⚖️ ' + BO.WEIGHTS[w]; q.setAttribute('aria-label', 'Weight: ' + BO.WEIGHTS[w]); q.addEventListener('click', () => { SFX.click(); BO.weightPanel(); }); bt.appendChild(q); }
   $$('.btool[data-tool]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.tool = x.dataset.tool; B.sel = null; B.pair = null; builderToolbar(); bTourCheck(); }));
+  if (!lesson) { const q = document.createElement('button'); q.type = 'button'; q.className = 'bmode'; q.id = 'bMode'; q.setAttribute('aria-label', power ? 'Power view. Tap for Easy' : 'Easy view. Tap for Power'); q.innerHTML = '<i class="' + (power ? '' : 'on') + '">Easy</i><i class="' + (power ? 'on' : '') + '">⚡ Power</i>'; q.addEventListener('click', () => { SFX.click(); powerSet(!powerOn()); }); bt.appendChild(q); }
   xIconsIn(bt); xOptsBind(bt);
   $$('[data-foe]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.foe = x.dataset.foe; builderToolbar(); }));
   $$('[data-block]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.block = x.dataset.block; builderToolbar(); }));
   const on = (id, f) => { const n = $('#' + id, bt); if (n) n.addEventListener('click', f); };
   const scroll = (dx, dy) => { if (B.map) return; B.cam += dx * T * 8 / B.zoom; B.camY += dy * T * 4 / B.zoom; bClampCam(); };
   on('bClipNew', () => { SFX.click(); B.clip = null; builderToolbar(); });
+  on('pwPoint', () => { SFX.click(); B.tool = 'point'; B.sel = null; B.pair = null; bPanelClose(); builderToolbar(); }); on('pwBuild', () => { SFX.click(); if (!lesson) xMorePanel('pieces'); }); on('pwMake', () => { SFX.click(); if (!lesson) MK.makersPanel(); }); on('pwWorld', () => { SFX.click(); B.pick = null; MK.worldPanel(); bTourCheck(); });
   on('bMore', () => { SFX.click(); xMorePanel(); });
   on('bHelpBtn', () => { SFX.click(); if (piece) xHelp(tool); else bHelp(BTOOLS.indexOf(tool)); });
   on('bLeft', () => scroll(-1, 0)); on('bRight', () => scroll(1, 0)); on('bUp', () => scroll(0, -1)); on('bDown', () => scroll(0, 1));
@@ -397,7 +412,7 @@ function bPlayFrom(here) {
   if (!note && isNew(b)) note = xPlayNote(b);
   if (heavyAsk(b, () => bPlayFrom(here))) return;
   if (B.tour) bTourEnd(true);
-  builderCommit(); saveBuild(b); bPanelClose();
+  builderCommit(); saveBuild(b); MK.stop(); bPanelClose();
   playCustom(b, { from: from, safe: !!G.progress.bSafe, editor: true, note: note });
 }
 /* a huge level on a phone that is not so strong: it asks first (only when Effects is on Auto: what he picked by hand stays) */
@@ -432,6 +447,9 @@ function builderTile(e) {
   const ly = (e.clientY - r.top) / r.height * H;
   return { tx: Math.floor((lx / z + G.builder.cam) / T), ty: Math.floor((ly / z + G.builder.camY) / T), lx: lx, ly: ly };
 }
+/* what a tap with the enemy tool puts down: a story enemy, or his own ('d:' and its id) */
+function foeKind(k) { if (k.slice(0, 2) !== 'd:') return [k]; const d = (G.builder.b.x.foes || []).filter((q) => q.id === k.slice(2))[0], l = d ? String(d.look) : ''; return [l.slice(0, 2) === 'f:' && FOE[l.slice(2)] ? l.slice(2) : 'sock'].concat(d ? k.slice(2) : []); }
+const giftWord = (k) => { if (k.slice(0, 2) !== 'p:') return GIFT_ICON[k]; const d = (G.builder.b.x.pows || []).filter((q) => 'p:' + q.id === k)[0]; return '✨ ' + escAttr(d ? d.name : '?'); };
 function builderApply(t, first) {
   const B = G.builder, b = B.b, w = b.w, up = bUp(b);
   if (t.tx < 0 || t.tx >= w || t.ty < 1 - up || t.ty >= ROWS) return;
@@ -450,9 +468,9 @@ function builderApply(t, first) {
   let did = false;
   if (tool.tile) {
     if (tool.tile === 3 && B.g[idx] === 3 && first) {   /* tap a gift again: change what is inside */
-      const cur = b.gifts[idx] || 'candle'; const kinds = isNew(b) ? xGifts() : GIFT_KINDS; b.gifts[idx] = kinds[(kinds.indexOf(cur) + 1) % kinds.length];
-      toast('Inside: ' + GIFT_ICON[b.gifts[idx]], 700); SFX.gift(); did = true;
-    } else if (B.g[idx] !== tool.tile) { B.g[idx] = tool.tile; clearThings(); if (tool.tile === 3) b.gifts[idx] = 'candle'; else delete b.gifts[idx]; SFX.stomp(); did = true; }
+      const cur = b.gifts[idx] || 'candle'; const kinds = isNew(b) ? xGifts().concat((b.x.pows || []).map((q) => 'p:' + q.id)) : GIFT_KINDS; b.gifts[idx] = kinds[(kinds.indexOf(cur) + 1) % kinds.length];
+      B.giftIn = b.gifts[idx].slice(0, 2) === 'p:' ? b.gifts[idx] : null; toast('Inside: ' + giftWord(b.gifts[idx]), 700); SFX.gift(); did = true;
+    } else if (B.g[idx] !== tool.tile) { B.g[idx] = tool.tile; clearThings(); if (tool.tile === 3) b.gifts[idx] = B.giftIn && isNew(b) ? B.giftIn : 'candle'; else delete b.gifts[idx]; SFX.stomp(); did = true; }
   } else if (B.tool === 'erase') {
     if (B.g[idx] || b.candles.some(at) || b.foes.some(at)) { B.g[idx] = 0; delete b.gifts[idx]; clearThings(); SFX.pop(); did = true; }
     else if (first && b.boss != null && Math.abs(t.tx - (b.bossAt + 13)) <= 3 && t.ty >= GROUND - 6 && t.ty < GROUND) {
@@ -462,7 +480,7 @@ function builderApply(t, first) {
     else if (first && isNew(b) && xErase(t)) { SFX.pop(); did = true; }
   }
   else if (B.tool === 'candle') { if (!B.g[idx] && !b.candles.some(at)) { b.candles.push([t.tx, t.ty]); SFX.candle(); did = true; } }
-  else if (B.tool === 'foe' && first) { if (!B.g[idx]) { if (b.foes.length < 40 || b.foes.some(at)) { clearThings(); b.foes.push([t.tx, t.ty, B.foe]); SFX.click(); did = true; } else toast('40 enemies is the most!', 1200); } }
+  else if (B.tool === 'foe' && first) { if (!B.g[idx]) { if (b.foes.length < 40 || b.foes.some(at)) { clearThings(); b.foes.push([t.tx, t.ty].concat(foeKind(B.foe))); SFX.click(); did = true; } else toast('40 enemies is the most!', 1200); } }
   else if (B.tool === 'start' && first) { if (!B.g[idx] && !at(b.start)) { b.start = [t.tx, t.ty]; SFX.click(); did = true; } }
   else if (B.tool === 'goal' && first) { if (!B.g[idx] && !at(b.goal)) { b.goal = [t.tx, t.ty]; SFX.flag(); did = true; } }
   if (did) B.changed = true;
@@ -498,7 +516,7 @@ function bCopy(sel) {
   const cw = Math.min(40, x1 - x0 + 1), ch = Math.min(45, y1 - y0 + 1), cells = new Uint8Array(cw * ch), gifts = {};
   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const k = bIdx(b, x0 + x, y0 + y); cells[y * cw + x] = B.g[k]; if (B.g[k] === 3) gifts[y * cw + x] = b.gifts[k] || 'candle'; }
   const inside = (p) => p[0] >= x0 && p[0] < x0 + cw && p[1] >= y0 && p[1] < y0 + ch;
-  const clip = { w: cw, h: ch, cells: cells, gifts: gifts, candles: b.candles.filter(inside).map((c) => [c[0] - x0, c[1] - y0]), foes: b.foes.filter(inside).map((f) => [f[0] - x0, f[1] - y0, f[2]]) };
+  const clip = { w: cw, h: ch, cells: cells, gifts: gifts, candles: b.candles.filter(inside).map((c) => [c[0] - x0, c[1] - y0]), foes: b.foes.filter(inside).map((f) => [f[0] - x0, f[1] - y0].concat(f.slice(2))) };
   clip.things = isNew(b) ? b.x.t.filter((t) => t[0] !== 'boss' && t[1] >= x0 && t[1] + t[3] <= x0 + cw && t[2] >= y0 && t[2] + t[4] <= y0 + ch).map((t) => xShift(t, -x0, -y0)) : [];
   if (!cells.some((v) => v) && !clip.candles.length && !clip.foes.length && !clip.things.length) { toast('Nothing in there to copy. Drag a box around some blocks!', 1800); return; }
   B.clip = clip; SFX.gift();
@@ -521,7 +539,7 @@ function bPaste(t) {
     const tx = t.tx + f[0], ty = t.ty + f[1];
     if (!free(tx, ty) || b.foes.some((q) => q[0] === tx && q[1] === ty)) return;
     if (b.foes.length >= 40) { capped = true; return; }
-    b.foes.push([tx, ty, f[2]]); n++;
+    b.foes.push([tx, ty].concat(f.slice(2))); n++;
   });
   if (isNew(b)) n += xPasteThings(C.things || [], t);
   if (capped) toast('40 enemies is the most! Some enemies were left out.', 1800);
@@ -556,7 +574,7 @@ function bResize(dw, dh) {
   B.g = g; b.w = w; b.h = h; b.gifts = gifts;
   bSyncL(); bClampCam(); builderCommit(); builderToolbar(); SFX.stomp();
 }
-function bPanel(html) { const p = $('#bPanel'); p.classList.remove('xmore', 'mk', 'vd'); p.innerHTML = html; p.hidden = false; if (!el.toast.classList.contains('menutoast')) el.toast.hidden = true; return p; }
+function bPanel(html) { const p = $('#bPanel'); MK.stop(); p.classList.remove('xmore', 'mk', 'vd', 'card', 'lft', 'wd', 'pxp'); p.innerHTML = html; p.hidden = false; if (!el.toast.classList.contains('menutoast')) el.toast.hidden = true; return p; }
 function bSizePanel() {
   const B = G.builder, b = B.b, rows = bRows(b);
   const shorter = b.w - BSTEP >= BMINW && (b.boss == null || b.bossAt - 2 - BSTEP >= 8);   /* never cut into a boss's arena or the start */
@@ -688,7 +706,7 @@ function updateBuilder() {
   if (input.down) B.camY += sp;
   bClampCam();
 }
-const bFoeCache = {};
+const bFoeCache = {}; let bFoeN = 0;
 function drawBuilder() {
   const B = G.builder, b = B.b, th = G.L.th, z = B.zoom, up = bUp(b);
   G.camX = B.cam; G.camY = B.camY;
@@ -717,14 +735,14 @@ function drawBuilder() {
   for (const k in b.gifts) {
     if (B.g[k] !== 3) continue;
     const tx = k % b.w, ty = Math.floor(k / b.w) - up;
-    if ((b.gifts[k] || 'candle') === 'candle') G.ctx.drawImage(SP.litCandle[0], tx * T + 5 - G.camX, ty * T - 9); else G.ctx.fillText(GIFT_ICON[b.gifts[k]], tx * T + 8 - G.camX, ty * T - 2);
+    if ((b.gifts[k] || 'candle') === 'candle') G.ctx.drawImage(SP.litCandle[0], tx * T + 5 - G.camX, ty * T - 9); else if (b.gifts[k].slice(0, 2) === 'p:') { if (tx * T > G.camX - 20 && tx * T < G.camX + G.viewW + 4) MK.powerDraw(b.gifts[k].slice(2), Math.round(tx * T + 2 - G.camX), ty * T - 14); } else G.ctx.fillText(GIFT_ICON[b.gifts[k]], tx * T + 8 - G.camX, ty * T - 2);
   }
   for (const c of b.candles) G.ctx.drawImage(SP.litCandle[0], c[0] * T + 4 - G.camX, c[1] * T + 4);
   for (const f of b.foes) {
-    const key = f[2];
-    if (!bFoeCache[key]) bFoeCache[key] = makeFoe({ type: FOE[key] ? key : 'sock', tx: 0, ty: 0 });
+    const d = isNew(b) && f[3] ? MK.foeOf(b, f) : undefined, key = d ? JSON.stringify(d) : f[2];
+    if (!bFoeCache[key]) { if (++bFoeN > 200) { bFoeN = 0; for (const q in bFoeCache) delete bFoeCache[q]; } bFoeCache[key] = makeFoe({ type: FOE[f[2]] ? f[2] : 'sock', d: d, tx: 0, ty: 0 }); }
     const o = bFoeCache[key];
-    o.x = f[0] * T + 1; o.y = f[1] * T + 3; o.baseY = o.y; o.onGround = true; o.alive = true; o.face = -1;
+    o.x = f[0] * T + 1; o.y = f[1] * T + 3; if (d) { o.x += (13 - o.w) / 2; o.y += 13 - o.h; o.hidden = false; } o.baseY = o.y; o.onGround = true; o.alive = true; o.face = -1;
     drawFoe(o);
   }
   if (b.checkpoint) {
@@ -757,6 +775,7 @@ function drawBuilder() {
   G.ctx.restore();
   G.viewW = W; G.viewH = H;
   drawDaylight(th);
+  if (isNew(b) && b.x.place) MK.weather(b, true);
   /* a faint grid (screen space), the copy box and where a paste would land */
   const sx = (tx) => Math.round((tx * T - G.camX) * z), sy = (ty) => Math.round((ty * T - G.camY) * z);
   if (z >= 0.5) {
@@ -769,6 +788,7 @@ function drawBuilder() {
     if (fill) { G.ctx.fillStyle = fill; G.ctx.fillRect(sx(ax), sy(ay), bw * T * z, bh * T * z); }
     G.ctx.strokeStyle = color; G.ctx.lineWidth = 2; G.ctx.setLineDash([4, 3]); G.ctx.strokeRect(sx(ax) + 1, sy(ay) + 1, bw * T * z - 2, bh * T * z - 2); G.ctx.setLineDash([]);
   };
+  if (B.pick) MK.drawPick(box);
   if (B.sel) box(B.sel.x0, B.sel.y0, B.sel.x1, B.sel.y1, '#f6c445', 'rgba(246,196,69,.15)');
   if (B.pair) box(B.pair[1], B.pair[2], B.pair[1] + B.pair[3] - 1, B.pair[2] + B.pair[4] - 1, '#7be3a3', 'rgba(123,227,163,.2)');
   if (B.tool === 'copy' && B.clip && B.hover && !B.down) box(B.hover.tx, B.hover.ty, B.hover.tx + B.clip.w - 1, B.hover.ty + B.clip.h - 1, '#6fc8ff', 'rgba(111,200,255,.12)');
@@ -801,7 +821,10 @@ const XTOOLS = [
   { id: 'flag', name: 'Checkpoint', how: 'tap', group: 'Secret ways', open: true, help: 'Tap the ground. When you lose all your hearts, you come back to the last checkpoint you touched. Use as many as you like.' },
   { id: 'water', name: 'Water', how: 'box', group: 'Water and danger', help: 'Drag a box to fill it with water. Press JUMP again and again to swim up.' },
   { id: 'lava', name: 'Lava', how: 'box', group: 'Water and danger', help: 'Drag a box, best in a hole in the ground. Touching it costs a heart and puts you back in front of it.' },
-  { id: 'boss', name: 'Boss maker', how: 'tap', group: 'Makers', xmas: true, help: 'Tap the ground to build a room for your boss, then make the boss: its look, its attacks, how smart it is and what beats it. Tap the room again to change it. One boss in a level.' }
+  { id: 'boss', name: 'Boss maker', how: 'tap', group: 'Makers', xmas: true, help: 'Tap the ground to build a room for your boss, then make the boss: its look, its attacks, how smart it is and what beats it. Tap the room again to change it. One boss in a level.' },
+  { id: 'foemaker', name: 'Enemy maker', how: 'panel', group: 'Makers', xmas: true, help: 'Make your own enemy: its look, its size, how it moves, and what happens when you stomp it. Then put it in your level as often as you like.' },
+  { id: 'powmaker', name: 'Power-up maker', how: 'panel', group: 'Makers', xmas: true, help: 'Pick what your power-up does, how long it lasts and one catch. It goes inside a gift block.' },
+  { id: 'paint', name: 'Pixel paint', how: 'panel', group: 'Makers', xmas: true, help: 'Draw with one finger on 16 by 16 squares. Your drawing can be an enemy, a boss or a power-up.' }
 ];
 const XGROUPS = ['Makers', 'Ground', 'Getting around', 'Secret ways', 'Water and danger'];
 const XMOVES = [
@@ -813,7 +836,8 @@ const XMOVES = [
 const THING_COL = { ladder: '#a8743f', vine: '#5cc46a', water: 'rgba(46,130,214,.7)', lava: '#ff6a2a', pipe: '#8d97a8', door: '#9b6234', flag: '#44c55a', rope: '#c9a26a', bars: '#c9ced6', ring: '#f6c445', draft: 'rgba(214,242,255,.45)', skate: '#f6c445', mover: '#d9a566', belt: '#f6c445', boss: 'rgba(232,54,75,.35)' };
 Object.assign(GIFT_ICON, { umbrella: '☂️', lasso: '🤠', hat: '🧢', boots: '🔔' });
 const XMAXT = 200;   /* things in one level */
-function toolOf(id) { return BTOOLS.filter((t) => t.id === id)[0] || XTOOLS.filter((t) => t.id === id)[0] || BTOOLS[0]; }
+const POINT = { id: 'point', name: 'Tap to change', how: 'point', help: 'Tap anything in your level and its card opens. Drag a thing to move it, or drag the sky to look around. Tap the sky to change the whole world.' };
+function toolOf(id) { if (id === 'point') return POINT; return BTOOLS.filter((t) => t.id === id)[0] || XTOOLS.filter((t) => t.id === id)[0] || BTOOLS[0]; }
 
 /* ---- what he has met: every finished level's pieces, enemies and looks ----
    book.first: a piece -> the first level of the story that has it (for the hint). Worked out when the Builder opens. */
@@ -843,7 +867,7 @@ function bookMake() {
   }
   for (const i of themesOpen()) { met.add('look:' + i); for (const f of LV[i].foes || []) met.add('foe:' + f); }   /* what the Builder has always had */
   for (let i = 0; i < LV.length; i++) for (const f of LV[i].foes || []) if (!first['foe:' + f]) first['foe:' + f] = 'stage ' + i;
-  xonly.boss = true;   /* the makers open once all of Christmas is solved */
+  for (const k of ['boss', 'foemaker', 'powmaker', 'paint']) xonly[k] = true;   /* the makers open once all of Christmas is solved */
   book = { first: first, met: met, all: all, xonly: xonly };
 }
 function xOpen(key) { const t = XTOOLS.filter((q) => q.id === key)[0]; if (book.all || t && t.open) return true; return !book.xonly[key] && book.met.has(key); }
@@ -874,6 +898,7 @@ function xPaint(w, h, f) {
 function xPic(id) {
   const th = G.L.th, key = id + '|' + th.skyKey + th.ground;
   if (xPics[key]) return xPics[key];
+  if (/^(foemaker|powmaker|paint|point)$/.test(id)) return (xPics[key] = xPaint(48, 48, (c) => { c.fillStyle = id === 'paint' || id === 'point' ? '#2b2f5c' : '#5a8fd0'; c.fillRect(0, 0, 48, 48); MK.icon(c, id); }));
   if (id === 'boss') return (xPics[key] = xPaint(48, 48, (c) => { c.fillStyle = '#5a8fd0'; c.fillRect(0, 0, 48, 48); c.fillStyle = th.ground; c.fillRect(0, 42, 48, 6); c.fillStyle = th.top; c.fillRect(0, 42, 48, 2); BO.icon(c); }));
   const g = new Uint8Array(3 * ROWS), put = (x, y, v) => { g[(y + 5) * 3 + x] = v; }, t = XTOOLS.filter((q) => q.id === id)[0], thing = { ladder: [1, 0, 1, 3], vine: [1, 0, 1, 3], rope: [1, 0, 1, 3], bars: [0, 1, 3, 1], ring: [1, 1, 1, 1], pipe: [0, 1, 2, 2], door: [1, 0, 1, 2], water: [0, 1, 3, 2], lava: [0, 1, 3, 2], draft: [0, 0, 3, 3], flag: [1, 1, 1, 1], skate: [0, 2, 3, 1], mover: [0, 1, 3, 1], belt: [0, 1, 3, 1] }[id];
   if (id === 'hill') { put(0, 1, 10); put(1, 1, 10); put(2, 1, 1); for (const x of [0, 1, 2]) put(x, 2, 1); }
@@ -889,9 +914,10 @@ function xPic(id) {
   return xPics[key];
 }
 function xFoePic(k) {
-  const key = 'foe|' + k; if (xPics[key]) return xPics[key];
+  const key = 'foe|' + k + (k.slice(0, 2) === 'd:' ? MK.foeKey(k.slice(2)) : ''); if (xPics[key]) return xPics[key];
   return (xPics[key] = xPaint(30, 26, (c) => {
     G.L = { i: 0, g: new Uint8Array(20 * ROWS), w: 20, up: 0, th: G.L.th, gifts: {} };
+    if (k.slice(0, 2) === 'd:') { MK.foeIcon(c, k.slice(2)); return; }
     const o = makeFoe({ type: k, tx: 0, ty: 0 }); o.x = 15 - (o.w || 14) / 2; o.y = 23 - (o.h || 14) - (FOE[k].beh === 'flyer' ? 3 : 0); o.baseY = o.y; o.onGround = true; o.alive = true; o.face = -1; o.peek = 1; o.up = true;
     drawFoe(o);
   }));
@@ -936,6 +962,11 @@ const xExit = (t) => (t[0] === 'pipe' ? [t[1], t[2]] : [t[1], t[2] + t[4]]);   /
 const xShift = (t, dx, dy) => { const q = t.slice(); q[1] += dx; q[2] += dy; if ((t[0] === 'pipe' || t[0] === 'door') && q.length > 6) { q[5] += dx; q[6] += dy; } return q; };
 function xLink(a, b) { const p = xExit(b), q = xExit(a); a[5] = p[0]; a[6] = p[1]; b[5] = q[0]; b[6] = q[1]; }
 function xUnlink(t) { const p = xExit(t), b = G.builder.b; for (const q of b.x.t) if ((q[0] === 'pipe' || q[0] === 'door') && q[5] === p[0] && q[6] === p[1]) q.length = 5; }
+/* a thing moves; the pipe or door that leads to it finds it again */
+function xMoveThing(t, dx, dy) {
+  const b = G.builder.b, was = xExit(t); t[1] += dx; t[2] += dy;
+  if (t[0] === 'pipe' || t[0] === 'door') { const now = xExit(t); for (const q of b.x.t) if (q !== t && q[0] === t[0] && q[5] === was[0] && q[6] === was[1]) { q[5] = now[0]; q[6] = now[1]; } }
+}
 function xErase(t) {
   const b = G.builder.b;
   for (let k = b.x.t.length - 1; k >= 0; k--) if (b.x.t[k][0] !== 'boss' && xIn(b.x.t[k], t.tx, t.ty)) { const q = b.x.t.splice(k, 1)[0]; if (q[0] === 'pipe' || q[0] === 'door') xUnlink(q); if (G.builder.pair === q) G.builder.pair = null; return true; }
@@ -969,6 +1000,8 @@ function xDown(t) {   /* true: this press is handled here */
   const B = G.builder, tool = toolOf(B.tool), b = B.b;
   if (BTOOLS.indexOf(tool) >= 0) return false;
   if (!isNew(b)) { B.down = false; return true; }
+  if (tool.how === 'point') { MK.pointDown(t); return true; }
+  if (tool.how === 'panel') { B.down = false; MK.start(tool.id); return true; }
   if (tool.how === 'paint') return false;
   if (t.tx < 0 || t.tx >= b.w || t.ty < 1 - bUp(b) || t.ty >= ROWS) { B.down = false; return true; }
   bPush(); B.pushed = true;
@@ -980,6 +1013,7 @@ function xDown(t) {   /* true: this press is handled here */
 }
 function xMove(t) {
   const B = G.builder, tool = toolOf(B.tool);
+  if (tool.how === 'point') { MK.pointMove(t); return true; }
   if (B.hill) { xHill(t); return true; }
   if (tool.how === 'box' && B.sel) {
     const b = B.b, tx = clamp(t.tx, 0, b.w - 1), ty = clamp(t.ty, 1 - bUp(b), ROWS - 1);
@@ -996,6 +1030,7 @@ function xMove(t) {
 }
 function xUp() {
   const B = G.builder, tool = toolOf(B.tool); xTick++;
+  if (tool.how === 'point') { MK.pointUp(); return true; }
   if (B.hill) { B.hill = null; xClear(); SFX.stomp(); xDone(); return true; }
   if (tool.how === 'box' && B.sel) { const s = B.sel; B.sel = null; xPlaceBox(tool.id, s); xDone(); return true; }
   return false;
@@ -1084,6 +1119,7 @@ function xFingers(e, t, what) {
   if (what === 'down' && f.length === 2 && !B.map) {
     if (B.down && B.pushed) { const s = B.undo.pop(); B.hill = null; B.sel = null; if (s) { const redo = B.redo; bRestore(s); B.redo = redo; } }
     B.sel = null; B.hill = null; B.down = false; B.pushed = false;
+    B.pt = null; B.pick = null;
     B.two = { x: (f[0].x + f[1].x) / 2, y: (f[0].y + f[1].y) / 2, d: Math.max(20, Math.hypot(f[0].x - f[1].x, f[0].y - f[1].y)) };
     return true;
   }
@@ -1100,19 +1136,24 @@ function xFingers(e, t, what) {
 function xOpts(t) {
   const B = G.builder, b = B.b, learned = (G.progress.bLearn || {})[t.id], show = LESSONS[t.id] && !B.tour ? '<button type="button" class="bopt' + (learned ? '' : ' hl') + '" id="xLesson">🎓' + (learned ? '' : ' Show me') + '</button>' : '';
   if (t.id === 'hill') return '<button type="button" class="bopt' + (B.steep ? '' : ' on') + '" data-steep="">◢ gentle</button><button type="button" class="bopt' + (B.steep ? ' on' : '') + '" data-steep="1">◢ steep</button>' + show;
+  if (t.id === 'point') return '<span class="bhint">tap anything to change it, drag it to move it</span>' + show;
+  if (t.how === 'panel') return '<button type="button" class="bopt go" id="xMake">Open it</button>' + show;
   if (t.id === 'boss') return (BO.roomOf(b) ? '<button type="button" class="bopt go" id="xBoss">Change ' + escAttr(BO.norm(b.x.boss).name) + '</button>' : '<span class="bhint">tap where the room goes</span>') + show + (learned ? '<button type="button" class="bopt" id="xLesson2">🎓 🤖</button>' : '');
   if (t.how === 'pair') return '<span class="bhint">' + (B.pair ? 'tap where the other one stands' : 'tap where the first one stands') + '</span>' + show;
   return '<span class="bhint">' + (t.how === 'paint' ? 'drag to paint' : t.how === 'tap' ? 'tap to put one down' : t.dir === 'v' ? 'drag up or down' : t.dir === 'h' ? 'drag sideways' : 'drag a box') + '</span>' + show;
 }
+const anyFoe = (k) => { if (k.slice(0, 2) !== 'd:') return foeName(k); const d = (G.builder.b.x.foes || []).filter((q) => q.id === k.slice(2))[0]; return d ? String(d.name) : '?'; };
 function xFoeOpts() {
-  const B = G.builder, list = [B.foe].concat(B.recent.filter((k) => k !== B.foe)).slice(0, 4);
-  return list.map((k) => '<button type="button" class="bopt xfoe' + (B.foe === k ? ' on' : '') + '" data-foe="' + k + '" aria-label="' + escAttr(foeName(k)) + '"><canvas width="30" height="26" data-foeico="' + k + '"></canvas></button>').join('') +
+  const B = G.builder, own = (k) => k.slice(0, 2) !== 'd:' || (B.b.x.foes || []).some((q) => 'd:' + q.id === k); if (!own(B.foe)) B.foe = 'sock';
+  const list = [B.foe].concat(B.recent.filter((k) => k !== B.foe && own(k))).slice(0, 4);
+  return list.map((k) => '<button type="button" class="bopt xfoe' + (B.foe === k ? ' on' : '') + '" data-foe="' + k + '" aria-label="' + escAttr(anyFoe(k)) + '"><canvas width="30" height="26" data-foeico="' + k + '"></canvas></button>').join('') +
     '<button type="button" class="bopt" id="xFoes">All enemies</button>';
 }
 function xOptsBind(bt) {
   const B = G.builder;
   $$('[data-steep]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.steep = !!x.dataset.steep; builderToolbar(); }));
   const q = $('#xFoes', bt); if (q) q.addEventListener('click', () => { SFX.click(); xMorePanel('foes'); });
+  const mm = $('#xMake', bt); if (mm) mm.addEventListener('click', () => { SFX.click(); MK.start(B.tool); });
   const m = $('#xBoss', bt); if (m) m.addEventListener('click', () => { SFX.click(); BO.maker(); });
   const l2 = $('#xLesson2', bt); if (l2) l2.addEventListener('click', () => { SFX.click(); lessonStart('robot'); });
   const l = $('#xLesson', bt); if (l) l.addEventListener('click', () => { SFX.click(); lessonStart(B.tool); });
@@ -1135,18 +1176,17 @@ function xMorePanel(tab) {
   const tabs = [['pieces', 'Pieces'], ['foes', 'Enemies'], ['moves', 'Kinan\'s moves']];
   let body = '';
   if (xTab === 'pieces') {
-    body = XGROUPS.map((g) => '<h4>' + g + '</h4><div class="xgrid">' + XTOOLS.filter((t) => t.group === g).map((t) => {
+    body = (powerOn() ? '<h4>Basics</h4><div class="xgrid">' + BTOOLS.map((t) => '<button type="button" class="xcard' + (B.tool === t.id ? ' on' : '') + '" data-basic="' + t.id + '"><span class="mico">' + t.icon + '</span><b>' + t.name + '</b></button>').join('') + '</div>' : '') + XGROUPS.filter((g) => g !== 'Makers' || !powerOn()).map((g) => '<h4>' + g + '</h4><div class="xgrid">' + XTOOLS.filter((t) => t.group === g).map((t) => {
       const ok = xOpen(t.id), wrapped = !ok && book.xonly[t.id] && !xmasOpen();
       return '<button type="button" class="xcard' + (ok ? '' : ' locked') + (B.tool === t.id ? ' on' : '') + '" data-piece="' + t.id + '"' + (ok ? '' : '') + '>' + (wrapped ? '<span class="xgift">🎁</span>' : xIconTag(t.id)) + '<b>' + (wrapped ? '???' : t.name) + '</b>' + (ok ? '' : xLock) + '</button>';
     }).join('') + '</div>').join('');
   } else if (xTab === 'foes') {
     const seen = new Set(Object.keys(book.first).filter((k) => /^foe:/.test(k)).map((k) => k.slice(4))); for (const k of book.met) if (/^foe:/.test(k)) seen.add(k.slice(4));
     const list = Object.keys(FOE).filter((k) => seen.has(k) || book.all), open = list.filter((k) => xOpen('foe:' + k)), shut = list.filter((k) => !xOpen('foe:' + k));
-    body = '<div class="xgrid">' + open.map((k) => '<button type="button" class="xcard xf' + (B.foe === k ? ' on' : '') + '" data-pick="' + k + '"><canvas width="30" height="26" data-foeico="' + k + '" aria-hidden="true"></canvas><b>' + escAttr(foeName(k)) + '</b><small>' + (FOE_DOES[FOE[k].beh] || '') + '</small></button>').join('') + '</div>' +
+    body = ((b.x.foes || []).length ? '<h4>My enemies</h4><div class="xgrid">' + b.x.foes.map((q) => '<button type="button" class="xcard xf' + (B.foe === 'd:' + q.id ? ' on' : '') + '" data-pick="d:' + q.id + '"><canvas width="30" height="26" data-foeico="d:' + q.id + '" aria-hidden="true"></canvas><b>' + escAttr(q.name) + '</b></button>').join('') + '</div><h4>All enemies</h4>' : '') + '<div class="xgrid">' + open.map((k) => '<button type="button" class="xcard xf' + (B.foe === k ? ' on' : '') + '" data-pick="' + k + '"><canvas width="30" height="26" data-foeico="' + k + '" aria-hidden="true"></canvas><b>' + escAttr(foeName(k)) + '</b><small>' + (FOE_DOES[FOE[k].beh] || '') + '</small></button>').join('') + '</div>' +
       (shut.length ? '<h4>Still to meet (' + shut.length + ')</h4><div class="xgrid">' + shut.map((k) => '<button type="button" class="xcard xf locked" data-shut="foe:' + k + '"><span class="xq">?</span><b>???</b>' + xLock + '</button>').join('') + '</div>' : '');
   } else {
-    body = '<p class="tiny">What Kinan can do in this level.</p>' + XMOVES.map((m) => { const ok = xOpen('mv:' + m.id), on = !!b.x.mv[m.id]; return '<button type="button" class="xrow' + (ok ? '' : ' locked') + '" data-mv="' + m.id + '" aria-pressed="' + on + '"><span class="xsw' + (on ? ' on' : '') + '"></span><span><b>' + m.name + '</b><small>' + (ok ? m.say : xHint('mv:' + m.id)) + '</small></span>' + (ok ? '' : xLock) + '</button>'; }).join('') +
-      '<button type="button" class="xrow" data-mv="hard" aria-pressed="' + !b.x.mv.hard + '"><span class="xsw' + (b.x.mv.hard ? '' : ' on') + '"></span><span><b>Bricks break</b><small>Bump a brick from below and it breaks. Turn it off to make bricks strong.</small></span></button>';
+    body = '<p class="tiny">What Kinan can do in this level.</p>' + xMoveRows();
   }
   const p = bPanel('<div class="xhead"><div class="xtabs">' + tabs.map((q) => '<button type="button" class="bopt' + (xTab === q[0] ? ' on' : '') + '" data-tab="' + q[0] + '">' + q[1] + '</button>').join('') + '</div><button type="button" class="bopt go" id="xClose">Close</button></div><p class="xsay" id="xSay" role="status"></p><div class="xbody">' + body + '</div>');
   p.classList.add('xmore'); xIconsIn(p);
@@ -1156,17 +1196,37 @@ function xMorePanel(tab) {
   $$('[data-shut]', p).forEach((x) => x.addEventListener('click', () => say(xHint(x.dataset.shut), x)));
   $$('[data-piece]', p).forEach((x) => x.addEventListener('click', () => {
     const id = x.dataset.piece; if (!xOpen(id)) { say(xHint(id), x); return; }
+    if (toolOf(id).how === 'panel') { SFX.click(); B.tool = id; builderToolbar(); MK.start(id); return; }
     SFX.click(); B.tool = id; B.sel = null; B.pair = null; bPanelClose(); builderToolbar(); bTourCheck();
   }));
+  $$('[data-basic]', p).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.tool = x.dataset.basic; B.sel = null; B.pair = null; bPanelClose(); builderToolbar(); }));
   $$('[data-pick]', p).forEach((x) => x.addEventListener('click', () => {
     SFX.click(); const k = x.dataset.pick; B.recent = [k].concat(B.recent.filter((q) => q !== k)).slice(0, 6); B.foe = k; B.tool = 'foe'; bPanelClose(); builderToolbar(); bTourCheck();
-    toast('<b>' + escAttr(foeName(k)) + '</b> ' + (FOE_DOES[FOE[k].beh] || '') + '. Tap where it goes!', 1800);
+    toast('<b>' + escAttr(anyFoe(k)) + '</b> ' + (FOE[k] && FOE_DOES[FOE[k].beh] || '') + '. Tap where it goes!', 1800);
   }));
+  xMovesBind(p, () => { const y = p.querySelector('.xbody').scrollTop; xMorePanel(); $('#bPanel .xbody').scrollTop = y; }, say);
+}
+function xMoveRows() { const b = G.builder.b; return XMOVES.map((m) => { const ok = xOpen('mv:' + m.id), on = !!b.x.mv[m.id]; return '<button type="button" class="xrow' + (ok ? '' : ' locked') + '" data-mv="' + m.id + '" aria-pressed="' + on + '"><span class="xsw' + (on ? ' on' : '') + '"></span><span><b>' + m.name + '</b><small>' + (ok ? m.say : xHint('mv:' + m.id)) + '</small></span>' + (ok ? '' : xLock) + '</button>'; }).join('') +
+      '<button type="button" class="xrow" data-mv="hard" aria-pressed="' + !b.x.mv.hard + '"><span class="xsw' + (b.x.mv.hard ? '' : ' on') + '"></span><span><b>Bricks break</b><small>Bump a brick from below and it breaks. Turn it off to make bricks strong.</small></span></button>'; }
+function xMovesBind(p, again, say) {
+  const b = G.builder.b;
   $$('[data-mv]', p).forEach((x) => x.addEventListener('click', () => {
-    const id = x.dataset.mv; if (id !== 'hard' && !xOpen('mv:' + id)) { say(xHint('mv:' + id), x); return; }
-    bPush(); b.x.mv[id] = !b.x.mv[id]; builderCommit(); SFX.click(); const y = p.querySelector('.xbody').scrollTop; xMorePanel(); $('#bPanel .xbody').scrollTop = y;
+    const id = x.dataset.mv; if (id !== 'hard' && !xOpen('mv:' + id)) { if (say) say(xHint('mv:' + id), x); else SFX.pop(); return; }
+    bPush(); b.x.mv[id] = !b.x.mv[id]; builderCommit(); SFX.click(); again();
   }));
 }
+/* ---- Easy or Power: two views of the very same level. Easy shows the 13 tools; Power shows four big buttons, and a tap on
+   anything opens its card ---- */
+const powerOn = () => { const B = G.builder; if (!B || !isNew(B.b)) return false; return B.tour && B.tour.lesson ? !!LESSONS[B.tour.lesson].power : !!G.progress.bPower; };
+function powerSet(v) {
+  const B = G.builder; if (!isNew(B.b)) { xMorePanel(); return; }
+  G.progress.bPower = v ? 1 : 0; save(); MK.stop(); bPanelClose(); B.pick = null; B.sel = null; B.pair = null; B.tool = v ? 'point' : B.tool === 'point' ? 'ground' : B.tool; builderToolbar();
+  if (v && !(G.progress.bLearn || {}).point) {
+    const p = bPanel('<h3>⚡ Power view</h3><p>It is the same level, but now you can <b>tap anything</b> and change it.</p><div class="btnrow"><button class="bopt go" type="button" id="pwLs">🎓 Show me</button><button class="bopt" type="button" id="pwNo">I\'ll try it myself</button></div>');
+    $('#pwLs', p).addEventListener('click', () => { SFX.click(); bPanelClose(); lessonStart('point'); }); $('#pwNo', p).addEventListener('click', () => { SFX.click(); bPanelClose(); });
+  } else toast(v ? '⚡ <b>Power:</b> tap anything to change it.' : '<b>Easy:</b> all your tools are at the top.', 1700);
+}
+const powerRow = (B) => '<button type="button" class="bopt pwtab' + (B.tool === 'point' ? ' on' : '') + '" id="pwPoint">👆 Change</button><button type="button" class="bopt pwtab' + (B.tool !== 'point' ? ' on' : '') + '" id="pwBuild">🧱 Build</button><button type="button" class="bopt pwtab" id="pwMake">🛠 Makers</button><button type="button" class="bopt pwtab" id="pwWorld">🌍 World</button>';
 function xHelp(t) {
   const p = bPanel('<h3>' + xIconTag(t.id) + ' ' + escAttr(t.name) + '</h3><p class="bhelptext">' + escAttr(t.help) + '</p><div class="btnrow">' + (LESSONS[t.id] && !G.builder.tour ? '<button class="bopt" type="button" id="xLs">🎓 Show me</button>' : '') + '<button class="bopt go" type="button" id="bhOk">Got it</button></div>');
   xIconsIn(p);
@@ -1300,7 +1360,7 @@ const LESSONS = {
   draft: { lay: (F) => { F(23, 3, 43, 10, 1); }, goal: [34, 2], steps: [drawIt('draft', 'Much too high! <b>Drag a tall box</b> of wind next to the wall.', [19, 1, 22, 10], [19, 10, 22, 1])], tip: 'Jump into the wind and keep holding JUMP.' },
   skate: { steps: [drawIt('skate', '<b>Drag along the ground</b> to make a skateboard street.', [10, 10, 30, 10])], tip: 'Hold ▶ and zoom!' }
 };
-Object.assign(LESSONS, BO.LESSONS);   /* the boss maker's two */
+Object.assign(LESSONS, BO.LESSONS, MK.LESSONS);   /* the boss maker's two; the Power view and its makers */
 const lessonTool = (id) => { const A = LESSONS[id] || {}, t = toolOf(A.tool || id); return { id: t.id, name: A.name || t.name, help: A.help || t.help }; };
 function lessonStart(id) {
   const A = LESSONS[id], B = G.builder; if (!A) return;
@@ -1309,13 +1369,13 @@ function lessonStart(id) {
   F(0, 11, w - 1, 14, 1); if (A.lay) A.lay(F);
   const b = { name: 'Lesson: ' + t.name, theme: lk ? lk.theme : 0, w: w, h: ROWS, g: gridPack(g), candles: [], foes: [], gifts: {}, start: [6, 10], goal: A.goal || [36, 10], folder: 'work', temp: true, lesson: id,
     look: lk ? Object.assign({}, lk.look) : { bg: 0, ground: 0, song: 'stage', time: 'own' }, e: 2, x: { c: [], t: [], mv: {}, look: lk && lk.x ? Object.assign({}, lk.x.look) : {} } };
-  Object.assign(b, A.things || {});
+  Object.assign(b, typeof A.things === 'function' ? A.things() : A.things || {});
   if (A.boss) { b.x.boss = BO.norm(A.boss); BO.firstTab(); } if (A.room) b.x.t.push(['boss', A.room[0], 2, A.room[1], 9]);
   LESSON_STEPS = A.steps.concat([{ say: A.last || 'You made it! Press <b>▶ Play</b> and try it.', in: A.lastIn, hl: '#bPlay', done: () => false }]);
   const keepTour = G.progress.bTour; G.progress.bTour = 1; editBuild(b); G.progress.bTour = keepTour;
   const N = G.builder; N.tool = t.id; N.tour = { step: 0, n: 0, lesson: id }; N.steep = false;
   if (!el.toast.classList.contains('menutoast')) el.toast.hidden = true;
-  builderToolbar(); N.cam = (A.cam || 8) * T; N.camY = 1e9; bClampCam();
+  builderToolbar(); N.cam = (A.cam || 8) * T; N.camY = 1e9; bClampCam(); if (A.begin) A.begin();
 }
 function lessonEnd(done) {   /* pressing ▶ Play, or Skip */
   const B = G.builder, id = B.tour.lesson; B.tour = null;
@@ -1327,7 +1387,8 @@ function lessonBack() {
   if (F) { const tool = G.builder ? G.builder.b.lesson : ''; bSession = null; editBuild(F.b, F.view); if (tool) { G.builder.tool = lessonTool(tool).id; builderToolbar(); } } else builderMenu();
 }
 function lessonWon(b) {
-  const id = b.lesson, t = lessonTool(id), more = id === 'boss' && !(G.progress.bLearn || {}).robot;
+  const id = b.lesson, t = lessonTool(id); if (LESSONS[id].power && lessonFrom) G.progress.bPower = 1;
+  const more = id === 'boss' && !(G.progress.bLearn || {}).robot;
   showScreen('<p class="eyebrow">Builder lesson</p><h1 class="title"><span class="t1">You did it!</span><span class="t2">' + escAttr(t.name) + ': learned</span></h1><p class="lede mid">' + escAttr(t.help) + '</p>' +
     '<div class="btnrow"><button class="btn go" id="lsBack" type="button">' + (lessonFrom ? 'Back to my level' : 'My levels') + '</button>' + (more ? '<button class="btn" id="lsNext" type="button">🎓 Next: Can I beat it?</button>' : '') + '<button class="btn" id="lsKeep" type="button">Keep this little level</button></div>');
   $('#lsBack').addEventListener('click', () => { SFX.click(); G.builder = null; const F = lessonFrom; lessonFrom = null; if (F) { editBuild(F.b, F.view); G.builder.tool = t.id; builderToolbar(); } else builderMenu(); });
@@ -1366,5 +1427,5 @@ function lessonWon(b) {
   document.head.appendChild(s);
 })();
 
-return { boss: BO, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, builderToolbar, bClampCam, newBuild, copyStage };
+return { boss: BO, makers: MK, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, builderToolbar, bClampCam, newBuild, copyStage };
 };

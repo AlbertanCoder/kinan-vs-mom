@@ -35,6 +35,18 @@ As before: `name, theme, w, h, g` (the packed blocks), `candles, foes, gifts, st
 - `warnings()`: the flag before the boss room, no flag, a deep pit with no way out. Said when he presses Play; he can play anyway.
 - Opens after all four Christmas cases. Two lessons: `boss` and `robot`.
 
+## The Power view and its makers (`builder/makers.js`, `window.KV_MAKERS`)
+- One switch, bottom left: **Easy | ⚡ Power** (`progress.bPower`). The same level, nothing changes in it. Easy keeps the 13 tools; Power shows 👆 Change, 🧱 Build, 🛠 Makers, 🌍 World. Old-engine levels stay Easy (the switch explains the copy).
+- 👆 `POINT` tool: `pointDown/Move/Up`, `hitAt`, `openCard`. Tap a thing: its card. Drag a thing: it moves (pipes and doors stay linked). Drag the sky: look around. Tap the sky: the World panel.
+- `x.foes` his enemies `{id:'e1', name, look:'f:sock'|'b:moose'|'a:a1', size, speed, move, color, wings, item, stomp, touch}`. A placed one is `[col, row, storyType, 'e1']`, or `[.., {design}]` when only that one was changed. The story type is what an old copy of the game shows. `''` = the story enemy's own way.
+- `x.pows` his power-ups `{id:'p1', name, look:'k:cake'|'a:a1', does:[one or two], time, catch}`; in a gift block: `b.gifts[idx] = 'p:p1'`.
+- `x.art` his drawings `{id:'a1', name, px}`: 16 by 16, 256 signs, a colour `0`-`f` or `.`; also a look for the boss.
+- `x.place` how the level works `{grav, bounce, ice, wind, dark, sky, hearts}`. Not there = as in the story.
+- Most per level: 16 enemies, 12 power-ups, 16 drawings. Everything goes through `normFoe/normPow/normPlace`, so a broken save gives no more than the buttons do.
+- The game calls `BE.makers.*` only when `L.mine` or `def.mine`; a level without any of this runs exactly as before (`feel()` gives null).
+- Open early: the switch, the cards' size and speed, the World panel. After Christmas: `foemaker`, `powmaker`, `paint` (`xonly` in `bookMake`).
+- Lessons: `point`, `place`, `foemaker`, `powmaker`, `paint`. Tests: `app/tests/e2e/builder-power.spec.ts`.
+
 ## Effects (index.html "EFFECTS", `fx/high.js`)
 `FX.lv` 0 Low, 1 Medium, 2 High; `FX.pick` 'auto' or his own choice; kept per device in localStorage `kinan-fx`, not in the save.
 Auto: two slow stretches of 2-3 s = one step down at once; a long easy stretch = one step up, only when a level starts; a step that
@@ -49,7 +61,7 @@ friendly message. Oldest that should work: iPhone 6s on iOS 15, Android 8 with a
 ## Steps
 1. Same Builder, new engine; effects. **Built.**
 2. Boss maker, the "Can I beat it?" robot, the weight meter. **Built.**
-3. Power view: enemy maker, power-up maker, pixel paint, gravity, bounce, ice, wind.
+3. Power view: enemy maker, power-up maker, pixel paint, gravity, bounce, ice, wind. **Built.**
 4. Rules (WHEN / IF / DO), level goals, a scene before and after.
 5. Worlds and sharing (code or QR, nothing online).
 6. Family Brawl stages, then Family Kart tracks.

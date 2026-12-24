@@ -98,7 +98,7 @@ test('undo, redo, the sponge and two fingers', async ({ page }) => {
 test('every lesson: the marked place is enough to finish it, and his own level waits', async ({ page }) => {
   await open(page); await allOpen(page);
   await page.evaluate(() => (window as unknown as Win).__k11.builder.make('short'));
-  const own = (await builds(page))[0], ids = await page.evaluate(() => (window as unknown as Win).__k11.builder.lessons().filter((k) => k !== 'boss' && k !== 'robot'));   /* the boss maker's two: builder-boss.spec.ts */
+  const own = (await builds(page))[0], ids = await page.evaluate(() => (window as unknown as Win).__k11.builder.lessons().filter((k) => ['boss', 'robot', 'point', 'place', 'foemaker', 'powmaker', 'paint'].indexOf(k) < 0));   /* the boss maker's two: builder-boss.spec.ts */
   expect(ids).toHaveLength(20);
   for (const id of ids) {
     await tool(page, id); await press(page, '#xLesson');

@@ -2467,7 +2467,7 @@ const PET_DEFS = [
    Ginger's launch x1.1 (about one tile higher), Duchess's snack every 12 s while a heart is
    missing, Tuxedo's knockback halved */
 const PET_POWER = { GINGER_JUMP: 1.1, DUCHESS_SNACK: 720, TUX_KNOCKBACK: 0.5 };
-const gingerJump = () => (hasPet('cat1') ? PET_POWER.GINGER_JUMP : 1);
+const gingerJump = () => (hasPet('cat1') ? PET_POWER.GINGER_JUMP : 1) * (P && P.mk ? P.mk.jump : 1);
 const GARFIELD = /^\s*garfield\s*$/i;   /* old saves named the orange kitten Garfield: she loads as Ginger and the next save writes it (no write at boot — the backup stays the player's own last record) */
 /* one rescue per stage — 4 cats and 2 dogs across the house */
 const PET_STAGE = { 0: 'cat1', 1: 'dog1', 2: 'cat2', 4: 'dog2', 6: 'cat3', 8: 'cat4' };
@@ -3876,10 +3876,10 @@ function buildLevel(def) {
     for (const [cx, cy] of tl.crack || []) { set(base + cx, cy, 5); slabs.set(gi(base + cx, cy), 'crack'); }   /* the butt slam: a cracked floor board (solid; only a SLAM from above breaks it) */
     for (const [cx, cy] of tl.crate || []) { set(base + cx, cy, 5); slabs.set(gi(base + cx, cy), 'crate'); }   /* the butt slam: a wooden crate (solid; only a SLAM from above breaks it) */
     for (const [cx, cy] of a.candles || []) candles.push({ tx: base + cx, ty: cy });
-    for (const [fx, fy, type] of a.foes || []) {
+    for (const [fx, fy, type, own] of a.foes || []) {
       const t = type || 'sock';   /* ER-10: a plain foe rides the sock walker's rhythm */
       if (!FOE[t]) throw new Error('level ' + def.id + ': unknown foe type "' + t + '" (docs/LEVEL-AUTHORING.md §4.4)');
-      foes.push({ tx: base + fx, ty: fy, type: t });
+      foes.push({ tx: base + fx, ty: fy, type: t, d: own });   /* d: his own enemy from the Builder (builder/makers.js) */
     }
     for (const [px, py] of a.pipes || []) {
       pipes.push([base + px, py]);
@@ -10156,6 +10156,7 @@ function refreshMenuCounters(cane) {
 const caneWords = (s) => String(s).split(/(birthday candles?)/i).map((q, i) => (i % 2 ? q : caneWord(q))).join('');   /* (a real birthday candle stays one) */
 const caneWord = (s) => s.replace(/candle-ico(?! cane)/g, 'candle-ico cane').replace(/GOLDEN CANDLE/g, 'GOLDEN CANDY CANE').replace(/\bCANDLE(S?)\b(?!-)/g, 'CANDY CANE$1').replace(/\bCandle(s?)\b(?!-)/g, 'Candy cane$1').replace(/\bcandle(s?)\b(?!-)/g, 'candy cane$1');
 const xLevel = () => !!(L && L.authored && isXmas(L.levelId));
+const prizeHops = () => !!(L && L.mine) || xLevel();   /* where a prize hops down from its box: the Christmas levels, and his own */
 let xMenu = false;   /* THE MENU was opened inside a Christmas level: its shop talks Christmas too */
 const shopX = () => curXmas() || xMenu && typeof backpackFrom === 'function';
 const caneShop = (h) => (curXmas() || xMenu ? caneWords(h) : h);   /* the shop and the backpack opened from Christmas sell for candy canes */
@@ -11160,7 +11161,7 @@ window.addEventListener('keydown', (e) => {
    STAGE SETUP
    ============================================================ */
 function makeFoe(f) {
-  const def = FOE[f.type], mini = !!f.mini;
+  const def = f.d && BE ? BE.makers.foeDef(f.d) : FOE[f.type], mini = !!f.mini;
   const o = {
     type: f.type, def: def, mini: mini,
     x: f.x != null ? f.x : f.tx * T + 1, y: f.y != null ? f.y : f.ty * T + 1,
@@ -11176,6 +11177,7 @@ function makeFoe(f) {
   if (def.beh === 'charger') o.face = -1;
   if (def.beh === 'peeker') o.vx = 0;
   o.vx *= tough().foe * xmasHard().foe;
+  if (def.mine) BE.makers.foeMake(o, f);
   return o;
 }
 
@@ -11416,8 +11418,10 @@ function updatePlayer() {
   let left = input.left || padIn.left, right = input.right || padIn.right;
   if (Story.holdTick() || xcFlying()) { if (input.jumpBuf > 0 && !xcFlying()) Story.holdPress(); left = right = false; input.jumpBuf = 0; }   /* 2026-11-04: Kinan stands still while a 'hold' line (Shad's note, a memory gift) is said; hurt() leaves him be */
   if (L.tw && L.tw.flipOn) { const sw = left; left = right; right = sw; }   /* World 11 (11-1): the controls flip for one short stretch, then settle for good */
+  const mk = P.mk = L.mine && BE ? BE.makers.feel() : null;   /* his own level: its gravity, bounce, ice and wind, and his own power-ups (null: nothing is changed) */
+  if (mk && mk.flip) { const sw = left; left = right; right = sw; }
   const twC = L.tw ? clamp(Math.floor((P.x + P.w / 2) / T), 0, L.w - 1) : 0;   /* World 7 twists: the column under Kinan */
-  const ice = !!((L.ice || (L.tw && L.tw.ice && L.tw.ice[twC]) || (L.iceCells && mineOnIce())) && P.onGround && boss === 'off' && !(P.warm > 0) && !(P.rideM && P.rideM.look === 'w3'));   /* the Mall Ice Rink: slow to get going, slow to stop (never in a boss arena: the lumberjack show has a sawdust floor) */
+  const ice = !!((L.ice || (L.tw && L.tw.ice && L.tw.ice[twC]) || (L.iceCells && mineOnIce()) || (mk && mk.ice)) && P.onGround && boss === 'off' && !(P.warm > 0) && !(P.rideM && P.rideM.look === 'w3'));   /* the Mall Ice Rink: slow to get going, slow to stop (never in a boss arena: the lumberjack show has a sawdust floor) */
   const slime = !ice && P.onGround && onSlime(P.x + P.w / 2);   /* a giant banana slug's slime: a bit slippery */
   const F = feel(), newFeel = F === FEEL;
   const acc = (P.onGround ? (ice ? 0.16 : (slime ? 0.3 : 0.55)) : 0.38) * (P.zoomiesT > 0 ? 1.65 : 1), max = rush ? 3.7 : (input.runHeld ? 4.2 : RUN_MAX);   /* hold SHIFT to run (round-2 P10) */
@@ -11425,6 +11429,7 @@ function updatePlayer() {
   const run = wantRun();   /* §1.1 WALK_MAX / RUN_MAX: which input means "run" is the Auto-run setting's (V2) */
   let maxN = newFeel ? (rush ? F.RUSH_MAX : (run ? F.RUN_MAX : F.WALK_MAX)) : max;
   if (L.tw && L.tw.moss && L.tw.moss[twC] && P.onGround && boss === 'off' && Math.abs(P.y + P.h - L.tw.floorY[twC]) < 6) maxN = Math.min(maxN, F.WALK_MAX * 0.6);   /* World 7: sticky moss — a slow walk across it (the feel numbers stay the table's) */
+  if (mk) maxN *= mk.run;
   /* §2.1 #3 + §2.2: on a slope the walk slows so each frame's step-up stays
      inside the 2 px snap tolerance — 1:1 halves the speed going up, and no
      slope allows more than run speed (rush on a 2:1 would step 2.1 px). */
@@ -11490,11 +11495,11 @@ function updatePlayer() {
   /* Mario-style variable jump: LEGACY swaps to tap gravity (K11 pin); the new game
      cuts the rise sharply on release (§1.1 JUMP_CUT). Holding floats higher either way. */
   const holdJump = input.jump || padIn.jump;
-  const gl = L.floaty ? 0.6 : (L.tw && L.tw.lowGrav && L.tw.lowGrav[twC] && boss === 'off' ? 0.6 : 1);   /* the World 6 sneak peek: light gravity up in space · World 9: the space centre's low-gravity zones (the same 0.6) */
+  const gl = (L.floaty ? 0.6 : (L.tw && L.tw.lowGrav && L.tw.lowGrav[twC] && boss === 'off' ? 0.6 : 1)) * (mk ? mk.grav : 1);   /* the World 6 sneak peek: light gravity up in space · World 9: the space centre's low-gravity zones (the same 0.6) */
   if (newFeel) {
     if (!holdJump && P.cuttable && P.vy < F.JUMP_CUT) P.vy = F.JUMP_CUT;
     const gravN = (P.vy < 0 ? F.GRAV_HOLD : F.GRAV_FALL) * gl;
-    P.vy = Math.min(L.floaty ? 6.2 : F.MAX_FALL, P.vy + gravN);
+    P.vy = Math.min(L.floaty ? 6.2 : mk ? mk.fall : F.MAX_FALL, P.vy + gravN);
   } else {
     const grav = (P.vy < 0 ? (holdJump ? GRAV_HOLD : GRAV_TAP) : GRAV_FALL) * gl;
     P.vy = Math.min(L.floaty ? 6.2 : MAX_FALL, P.vy + grav);
@@ -11555,6 +11560,7 @@ function updatePlayer() {
     pop(P.x, P.y - 8, 'BOING!', 26, '#6fc8ff');
     sparks(P.x + 5, P.y + P.h, 8, ['#6fc8ff', '#fff', '#ff6fae']);
   }
+  if (mk) BE.makers.landed(mk, wasGround, fallVy);   /* bouncy ground, and the wind */
   slamAfterMove();   /* the butt slam: smash a cracked board or crate under him and drop on, or slam the floor */
   if (head && tileAt(head.tx, head.ty) === 3) hitGift(head.tx, head.ty);
   else if (head && tileAt(head.tx, head.ty) === 2 && L.authored && !L.toyBricks) breakBrick(head.tx, head.ty);
@@ -11956,6 +11962,7 @@ function xPrizeFly(it) {
   if (frame % 5 === 0) part(it.x + 6, it.y + 8, { vx: rand(-0.3, 0.3), vy: rand(-0.2, 0.4), g: 0, life: 22, size: 2, color: '#fff3b0', glow: true });
 }
 function giveItem(kind) {
+  if (String(kind).slice(0, 2) === 'p:') { if (BE) BE.makers.powerOn(kind.slice(2)); updHud(); return; }   /* his own power-up */
   const xm = !!(L && isXmas(L.levelId));   /* the Christmas levels dress the powers up, and add the tree */
   if (kind === 'tree') { P.orb = 780; SFX.power(); flashScreen(); toast('🎄 <b>CHRISTMAS TREE POWER!</b> Ornaments spin around you and bonk everybody!', 2600); }
   else if (xm && kind === 'popper') { P.power = 'popper'; SFX.power(); toast('❄️ <b>SNOWBALL LAUNCHER!</b> Tap POW to throw snowballs!', 2400); }
@@ -12073,15 +12080,15 @@ function updateWorld() {
       it.x += clamp(P.x - it.x, -3, 3);
       it.y += clamp(P.y - it.y, -3, 3);
     }
-    if (it.rise > 0) { it.y -= 0.9; it.rise--; if (!it.rise && xLevel()) it.sit = 26; }
+    if (it.rise > 0) { it.y -= 0.9; it.rise--; if (!it.rise && prizeHops()) it.sit = 26; }
     else if (it.sit > 0) { if (!--it.sit) xPrizeHop(it); }
     else if (it.hop) { const q = it.hop, u = Math.min(1, ++q.t / 16); it.x = q.x0 + (q.x1 - q.x0) * u; it.y = q.y0 - Math.sin(u * 2.4) * 12; if (u >= 1) { it.hop = null; it.drop = 2.6; } }
-    if (it.drop > 0 && xLevel() && (it.fell = (it.fell || 0) + it.drop) > 9 * T) { it.drop = 0; it.fly = 1; }   /* (on the big climbs a heart fell the whole way down) */
+    if (it.drop > 0 && prizeHops() && (it.fell = (it.fell || 0) + it.drop) > 9 * T) { it.drop = 0; it.fly = 1; }   /* (on the big climbs a heart fell the whole way down) */
     if (it.drop > 0) {   /* a slam's prize falls and lands on the first solid tile under it (2026-10-31) */
       const col = Math.floor((it.x + it.w / 2) / T), ny = it.y + it.drop, row = Math.floor((ny + it.h) / T);
-      if (row >= ROWS || solid(col, row) || tileAt(col, row) === 7 || isSlope(tileAt(col, row))) { it.y = Math.min(row, ROWS) * T - it.h; it.drop = 0; if (xLevel() && L.s2 && L.s2.hazards.some((Z) => it.x + 6 > Z.x0 && it.x + 6 < Z.x1 && it.y + it.h > Z.y0)) it.fly = 1; } else it.y = ny;   /* (Shad 2026-11-10: a heart slammed out over a wooden ledge fell through it: shelves stop it now) */
+      if (row >= ROWS || solid(col, row) || tileAt(col, row) === 7 || isSlope(tileAt(col, row))) { it.y = Math.min(row, ROWS) * T - it.h; it.drop = 0; if (prizeHops() && L.s2 && L.s2.hazards.some((Z) => it.x + 6 > Z.x0 && it.x + 6 < Z.x1 && it.y + it.h > Z.y0)) it.fly = 1; } else it.y = ny;   /* (Shad 2026-11-10: a heart slammed out over a wooden ledge fell through it: shelves stop it now) */
     }
-    if (xLevel()) { it.lie = it.lie | 0; xPrizeFly(it); }
+    if (prizeHops()) { it.lie = it.lie | 0; xPrizeFly(it); }
     if (!it.got && overlap(P, it)) {
       it.got = true; giveItem(it.kind);
       for (const k of it.extra || []) giveItem(k);   /* a secret's second prize ('heart+candles') */
@@ -13070,9 +13077,10 @@ function killFoe(f, txt) {
   dust(f.x + 6, f.y + 12, 4);
   if (f.loot) { const n = f.loot; f.loot = 0; addCandle(n); pop(f.x, f.y - 16, xLevel() ? 'GOT IT BACK!' : '+1 candle back!', 34, '#f6c445'); if (L && L.snatch) L.gotBack = (L.gotBack || 0) + n; }   /* a magpie drops what it grabbed (World 8: a raccoon too) */
   if (f.def.split && !f.mini) {
-    foes.push(makeFoe({ type: f.type, x: f.x, y: f.y + 4, vx: -1.4, mini: true }));
-    foes.push(makeFoe({ type: f.type, x: f.x + 6, y: f.y + 4, vx: 1.4, mini: true }));
+    foes.push(makeFoe({ type: f.type, d: f.d, x: f.x, y: f.y + 4, vx: -1.4, mini: true }));
+    foes.push(makeFoe({ type: f.type, d: f.d, x: f.x + 6, y: f.y + 4, vx: 1.4, mini: true }));
   }
+  if (f.def.mine) BE.makers.foeGone(f);
 }
 /* ============================================================
    TAEKWONDO (Shad, 2026-10-28) — the real Kinan is a PURPLE belt.
@@ -14166,7 +14174,8 @@ function xIceDraw() {
     if (b.melt) { ctx.globalAlpha = Math.min(0.7, b.melt / 8); R('#ffb27a', 1, 1, 14, 14); ctx.globalAlpha = 1; }
   }
 }
-function xPowerBar(sx, sy) {   /* over his head: how long the hot chocolate or the stopwatch lasts */
+function xPowerBar(sx, sy) {
+  if (L.mine && BE && BE.makers.powerBar(sx, sy)) return;   /* over his head: how long the hot chocolate or the stopwatch lasts */
   let y = sy - (P.toque ? 16 : 9);
   for (const [t, all, c, name] of [[P.warm, XWARM_F, '#ff9a4a', 'WARM'], [P.slow, XSLOW_F, '#8fe0ff', 'SLOW-MO']]) if (t > 0 && (t > 120 || t % 16 < 10)) {
     ctx.fillStyle = '#1b1220'; ctx.fillRect(sx - 3, y, 22, 4); ctx.fillStyle = c; ctx.fillRect(sx - 2, y + 1, Math.ceil(20 * t / all), 2);
@@ -18188,7 +18197,7 @@ function updateFoes() {
     if (f.stun > 0) { f.stun--; f.vx = 0; f.charge = 0; continue; }
     if (f.distract > 0) { f.distract--; f.vx = 0; continue; }
     if (xm && f.goVx) { if (!f.vx) f.vx = f.goVx; f.goVx = 0; }
-    const beh = f.def.beh;
+    const beh = f.def.beh; if (f.def.mine) BE.makers.foeTick(f);
     if (beh === 'flyer') {
       if (f.flee) {   /* a magpie getting away (with a candle, if it got one) */
         f.x += (f.vx || -0.75) * 1.6; f.y -= 1.1;
@@ -18210,7 +18219,7 @@ function updateFoes() {
       const dx = P.x - f.x;
       f.face = sign(dx);
       f.vy = Math.min(6, f.vy + 0.3); moveY(f);
-      if (!f.tele && Math.abs(dx) < 170 && Math.abs(P.y - f.y) < 70 && f.t % Math.round(130 / tough().foe) === 0) f.tele = Math.round(26 * tough().tell);
+      if (!f.tele && Math.abs(dx) < 170 && Math.abs(P.y - f.y) < 70 && f.t % Math.round(130 / tough().foe) === 0) f.tele = Math.round((f.def.tell || 26) * tough().tell);
       if (f.tele) {
         f.tele--;
         if (f.tele === 0) {
@@ -18229,7 +18238,7 @@ function updateFoes() {
       if (beh === 'charger') {
         const dx = P.x - f.x;
         if (f.charge > 0) {
-          f.charge--; f.vx = (f.dir || -1) * 2.8 * tough().foe;
+          f.charge--; f.vx = (f.dir || -1) * (f.def.dash || 2.8) * tough().foe;
           if (f.charge % 4 === 0) dust(f.x + 6, f.y + f.h, 1);
         } else {
           f.vx = f.baseVx != null ? f.baseVx : f.vx;
@@ -18288,6 +18297,7 @@ function updateFoes() {
     if (P.rush > 0) { if (!f.def.tough) { killFoe(f, 'POW'); SFX.stomp(); } continue; }
     const F = feel(), newFeel = F === FEEL;
     const stomp = (P.vy > 0.4 || (P.vy >= 0 && P.prevBottom <= f.y + 6)) && (P.y + P.h) - f.y < 14;
+    if (f.def.mine && BE.makers.foeTouch(f, stomp)) continue;   /* his own enemy: what a stomp or a bump does */
     if (f.def.tough) {   /* a mall walker: stomping just bounces you; walking into one moves you out of the way */
       if (stomp) {
         if (newFeel) { P.vy = F.STOMP_TOUGH; P.y = f.y - P.h + 1; P.squash = 4; }
@@ -19269,6 +19279,7 @@ function update() {
   if (L.s2) s2After();   /* Season 2: act checkpoints, the mole, the glitch tide and King Crab */
   updateWorld();
   if (puzzle) return;
+  if (L.mine && BE) BE.makers.tick();
   if (slow) xSlowRun(updateFoes, foes); else updateFoes();
   if (slow) xSlowRun(updateShots, shots); else updateShots();
   updateWorld5();
@@ -20918,6 +20929,7 @@ function drawHelpers() {
    RENDER — enemies
    ============================================================ */
 function drawFoe(f) {
+  if (f.def.mine) { BE.makers.foeDraw(f); return; }
   const w = f.w, h = f.h;
   const sx = Math.round(f.x - camX), sy = Math.round(f.y);
   if (sx < -30 || sx > W + 30) return;
@@ -23252,6 +23264,7 @@ function drawShots() {
   for (const s of shots) {
     const sx = Math.round(s.x - camX), sy = Math.round(s.y);
     if (sx < -30 || sx > W + 30) continue;
+    if (s.from && s.from.def && s.from.def.mine && s.from.def.item) { BE.makers.shotDraw(s, sx, sy); continue; }
     if (s.kind === 'wave') {
       ctx.fillStyle = s.color || 'rgba(246,196,69,.85)';
       ctx.beginPath(); ctx.ellipse(sx + 6, sy + 6, 7, 5, 0, Math.PI, 0); ctx.fill();
@@ -23673,6 +23686,7 @@ function drawFrame() {
   drawWorld5Fx();
   if (L.authored) drawTwistsOver();   /* World 7: wind streaks, the splash, Drizzle's storm, the umbrella over a floating Kinan */
   drawStageWeather();
+  if (L.mine && BE) BE.makers.weather();
   if (cy) ctx.restore();
   if (xTreeB) s2TreeWide(); else xcWide();
   drawDaylight(th);
@@ -37703,6 +37717,7 @@ function outlined(img) {
 }
 /* the item pictures, shared with the story's gift-block items */
 function drawPickup(kind, sx, sy, bob) {
+  if (BE && String(kind).slice(0, 2) === 'p:') { BE.makers.powerDraw(kind.slice(2), sx, sy + bob); return; }
   const xm = !!(L && L.levelId && isXmas(L.levelId)), Q = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(sx + x, sy + y + bob, w, h); };
   if (kind === 'tree') {   /* a little Christmas tree */
     Q('#1b5a30', 5, 0, 2, 2); Q('#2f9a4a', 4, 2, 4, 2); Q('#2f9a4a', 3, 4, 6, 2); Q('#2f9a4a', 1, 6, 10, 3); Q('#2f9a4a', 0, 9, 12, 2); Q('#7a4a2a', 5, 11, 2, 2); Q('#f6c445', 5, -2, 2, 3); Q('#e8364b', 4, 5, 1, 1); Q('#6fc8ff', 7, 7, 1, 1); Q('#ff6fae', 3, 9, 1, 1);
@@ -40573,6 +40588,10 @@ function buildCustom(b, from) {
            flag, rope, bars, ring, draft, skate, mover, belt
      x.mv  { wall, crawl, dash, glide, hard }   what Kinan can do here (hard: bricks don't break)
      x.boss { name, look, size ... }            his own boss (builder/boss.js); its room is the thing 'boss' in x.t
+     x.foes, x.pows, x.art                      his own enemies, power-ups and drawings (builder/makers.js). An enemy in b.foes is
+           [col, row, story enemy, own?]: own is an id of x.foes, or { size, speed ... } for just this one; the story enemy is what an
+           old copy of the game shows. A gift block with his power-up inside holds 'p:' and its id
+     x.place { grav, bounce, ice, wind ... }    how this whole level behaves
      x.look { bg, ground }                      a look from Worlds 6-15 or Christmas (b.look keeps one an old copy knows)
    ============================================================ */
 /* (mineNorm runs while the save is read, before this line of the file: it may use functions, never these two lists) */
@@ -40582,6 +40601,9 @@ function mineNorm(b) {
   const things = /^(ladder|vine|water|lava|pipe|door|flag|rope|bars|ring|draft|skate|mover|belt|boss)$/;
   x.c = (Array.isArray(x.c) ? x.c : []).filter((q) => Array.isArray(q) && int(q[0]) && int(q[1]) && q[2] > 0 && code(q[3]) && q[0] >= 0 && q[0] + q[2] <= b.w && q[1] >= -up && q[1] < ROWS);
   x.t = (Array.isArray(x.t) ? x.t : []).filter((q) => Array.isArray(q) && things.test(q[0]) && q.slice(1, 5).every(int) && q[3] > 0 && q[4] > 0).slice(0, 400);
+  /* what he made with the makers (builder/makers.js cleans each one when it is used): enemies, power-ups, drawings, and the place itself */
+  for (const [k, max] of [['foes', 16], ['pows', 12], ['art', 16]]) if (x[k] != null) { x[k] = (Array.isArray(x[k]) ? x[k] : []).filter((q) => q && typeof q === 'object' && /^[a-z]\d{1,4}$/.test(q.id)).slice(0, max); if (!x[k].length) delete x[k]; }
+  if (x.place != null && (typeof x.place !== 'object' || Array.isArray(x.place))) delete x.place;
   x.mv = x.mv && typeof x.mv === 'object' ? x.mv : {};
   x.look = x.look && typeof x.look === 'object' ? x.look : {};
   if (x.boss != null && (typeof x.boss !== 'object' || Array.isArray(x.boss))) delete x.boss;
@@ -40623,8 +40645,8 @@ function mineThings(b) {
     else if (k === 'ring') a.rings.push([c, r]);
     else if (k === 'draft') a.updrafts.push([c, r, c + w - 1, r + h - 1]);
     else if (k === 'skate') a.skate.push([c, c + w - 1]);
-    else if (k === 'mover') a.rollers.push([c, c + w - 1, r, 3, 0.7, 'shelf']);
-    else if (k === 'belt') a.belts.push([c, c + w - 1, r, tc < 0 ? -1 : 1]);
+    else if (k === 'mover') a.rollers.push([c, c + w - 1, r, 3, [0.4, 0.7, 1.3][Number.isInteger(tc) ? tc : 1] || 0.7, 'shelf']);
+    else if (k === 'belt') a.belts.push([c, c + w - 1, r, (tc < 0 ? -1 : 1) * ([0.5, 1, 1.7][Number.isInteger(tr) ? tr : 1] || 1)]);
   }
   return a;
 }
@@ -40647,7 +40669,7 @@ function mineDef(b, from) {
   const at = from || b.start, mv = b.x.mv, room = b.x.boss && BE && b.x.t.filter((q) => q[0] === 'boss')[0], arena = room ? BE.bossArena(b, room, cells, heights) : undefined;
   return Object.assign({ id: 'mine', name: b.name, world: 0, slot: null, theme: 0, cols: w, up: up, heights: heights, iceblocks: [], spawn: { col: at[0], row: at[1] }, song: b.look.song, arena: arena,
     mine: { cells: cells, up: up, gifts: b.gifts, ice: new Set() }, moves: !!mv.wall, crawl: !!mv.crawl, dash: !!mv.dash, glide: !!mv.glide, toyBricks: !!mv.hard,
-    candles: b.candles, foes: b.foes.map((f) => { const t = FOE[f[2]] ? f[2] : 'sock'; return [f[0], FOE[t].beh === 'flyer' ? f[1] - 2 : f[1], t]; }) }, mineThings(b));
+    candles: b.candles, foes: b.foes.map((f) => { const t = FOE[f[2]] ? f[2] : 'sock'; const d = f[3] && BE ? BE.makers.foeOf(b, f) : undefined, beh = d ? BE.makers.foeDef(d).beh : FOE[t].beh; return [f[0], beh === 'flyer' ? f[1] - 2 : f[1], t, d]; }), dark: !!(b.x.place && b.x.place.dark) }, mineThings(b));
 }
 function buildMine(b, from) {
   const def = mineDef(b, from), C = buildLevel(def), fh = SP.flag.height;
@@ -40674,6 +40696,7 @@ function playCustom(b, opts) {
   const C = b.e === 2 ? buildMine(b, opts.from) : buildCustom(b, opts.from);
   C.noHurt = !!opts.safe; C.opts = opts;
   startStage(C.i, true, C);
+  if (C.mine && BE) BE.makers.begin(b);
   if (C.mine && opts.from) { for (const c of L.s2.cps) if (c.x <= opts.from[0] * T) { c.hit = true; cpHit = true; } }
   /* ▶ Here from past a checkpoint: it counts as passed, quietly, and a fall brings him back to where he started */
   if (opts.from && L.checkpoint && opts.from[0] * T >= L.checkpoint.x) cpHit = true;
@@ -40761,6 +40784,7 @@ function builderBridge() {
     drawVignette, el, endKart, endSmash, escAttr, feel, FOE, GIFT_KINDS, gridPack, gridUnpack, GROUND, H, input, isSlope, isXmas, levelTag,
     levelTheme, LV, makeFoe, Music, playCustom, pop, ROWS, run, s2Build, save, saveBuild, scrHead, SFX, showGame, showScreen, solid, SP,
     stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen,
+    drawPickup, flashScreen, hurt, killFoe, moveX, part, sparks, updHud,
     ARENA_KINDS, ARENA_LINES, ARENA_ROLLERS, arenaBotInput, arenaSprites, drawArenaBody, drawArenaShot, FX, fxSet, mineSig, update,
     get botRun() { return botRun; }, set botRun(v) { botRun = v; },
     get ctx() { return ctx; }, set ctx(v) { ctx = v; },
@@ -40796,7 +40820,7 @@ function builderBridge() {
 }
 function builderNeed() {
   if (BE) return Promise.resolve(BE);
-  if (!builderP) builderP = (window.KV_BUILDER && window.KV_BOSS ? Promise.resolve() : owScripts(['builder/boss.js', 'builder/builder.js'])).then(() => { if (!BE) { BE = window.KV_BUILDER(builderBridge()); BE.bind(); } return BE; }).catch((e) => { builderP = null; throw e; });
+  if (!builderP) builderP = (window.KV_BUILDER && window.KV_BOSS && window.KV_MAKERS ? Promise.resolve() : owScripts(['builder/boss.js', 'builder/makers.js', 'builder/builder.js'])).then(() => { if (!BE) { BE = window.KV_BUILDER(builderBridge()); BE.bind(); } return BE; }).catch((e) => { builderP = null; throw e; });
   return builderP;
 }
 let builderTok = 0;
@@ -42466,7 +42490,7 @@ window.__k11 = window.__k11DevOnly() ? {
     ents: puzzle.ents.map((e) => ({ x: e.x, on: !!e.on })), gold: puzzle.gold ? Object.assign({}, puzzle.gold) : null } : null),
   pieces: () => pieces.map((pc) => ({ x: pc.x, y: pc.y, j: pc.j, got: hasGold(L.i, pc.j), cool: pieceCool[pc.j] })),
   builder: {
-    menu: () => builderMenu(), lab: () => BE.boss, build: () => (builder ? builder.b : null), startLesson: (id) => BE.lessonStart(id),
+    menu: () => builderMenu(), lab: () => BE.boss, makers: () => BE.makers, build: () => (builder ? builder.b : null), startLesson: (id) => BE.lessonStart(id),
     lessons: () => Object.keys(BE.LESSONS), lesson: () => BE.lessonSteps().map((q) => ({ mark: q.mark || null, drag: q.drag || null, paint: !!q.paint, say: q.say })),
     ride: () => (L && P ? { rope: !!P.s2rope, th: P.s2rope ? P.s2rope.th : 0, om: P.s2rope ? P.s2rope.om || 0 : 0, bar: !!P.s2bar, ride: !!P.rideM, mv: L.tw && L.tw.movers[0] ? { x: L.tw.movers[0].x, dir: L.tw.movers[0].dir } : null, hp: P.hp } : null),
     make: (size) => { const b = BE.newBuild(size || 'short'); saveBuild(b); BE.editBuild(b); return progress.builds.length - 1; },

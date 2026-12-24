@@ -19,6 +19,7 @@ const { $, $$, ARENA_KINDS, ARENA_LINES, ARENA_ROLLERS, arenaBotInput, arenaSpri
 /* ---- the parts ---- */
 const SIZES = [['Tiny', 17], ['Normal', 29], ['Big', 41], ['Giant', 54]];   /* how tall, in the game's pixels (Kinan is 16; he jumps about 64) */
 const COLORS = [['', 'Its own'], ['#ff3b3b', 'Red'], ['#ff9a2e', 'Orange'], ['#ffd21f', 'Gold'], ['#37c553', 'Green'], ['#2e8dff', 'Blue'], ['#a24bff', 'Purple'], ['#ff5fb0', 'Pink'], ['ice', 'Ice'], ['shadow', 'Shadow'], ['rainbow', 'Rainbow']];
+const swatch = (id) => (id === '' ? 'repeating-linear-gradient(45deg,#8a8fb8 0 5px,#c9c9cf 5px 10px)' : id === 'ice' ? 'linear-gradient(#eaf8ff,#6fc0f0)' : id === 'shadow' ? 'linear-gradient(#4a3a80,#1b1230)' : id === 'rainbow' ? 'linear-gradient(90deg,#ff3b3b,#ffd21f,#37c553,#2e8dff,#a24bff)' : id);
 const HATS = [['', 'No hat'], ['crown', 'Crown'], ['party', 'Party hat'], ['horns', 'Horns'], ['santa', 'Santa hat'], ['bow', 'Bow']];
 const ATK = [
   ['toss', 'Throw', 'It throws things right at you.'],
@@ -50,7 +51,7 @@ const ROBOT_TRIES = 5;
 const LOOKS = ['mom', 'neighbour', 'principal', 'goalie', 'moose', 'foreman', 'conductor', 'barker', 'bronco', 'chenoa', 'robo-rex', 'magpies', 'banana-slug', 'drizzle', 'octopus', 'raccoon-king', 'hunter-drone', 'xmas-elves', 'xmas-wizard', 'xmas-humbug'];
 const LOOK_NAMES = { mom: 'Mom', neighbour: 'Nosy neighbour', principal: 'Principal', goalie: 'Big goalie', moose: 'Moose', foreman: 'Foreman', conductor: 'Conductor', barker: 'Barker', bronco: 'Bronco', chenoa: 'Chenoa', 'robo-rex': 'Robo-Rex', magpies: 'Magpie', 'banana-slug': 'Banana slug', drizzle: 'Storm cloud', octopus: 'Octopus', 'raccoon-king': 'Raccoon King', 'hunter-drone': 'Drone', 'xmas-elves': 'Mr. Tallman', 'xmas-wizard': 'Blizzard Wizard', 'xmas-humbug': 'Humbug' };
 const lookName = (l) => (l[0] === 'f' ? X.foeName(l.slice(2)) : LOOK_NAMES[l.slice(2)] || l.slice(2));
-const lookOk = (l) => typeof l === 'string' && (l.slice(0, 2) === 'b:' ? LOOKS.indexOf(l.slice(2)) >= 0 && !!ARENA_KINDS[l.slice(2)] : l.slice(0, 2) === 'f:' && !!FOE[l.slice(2)]);
+const lookOk = (l) => typeof l === 'string' && (l.slice(0, 2) === 'b:' ? LOOKS.indexOf(l.slice(2)) >= 0 && !!ARENA_KINDS[l.slice(2)] : l.slice(0, 2) === 'a:' ? /^a:a\d{1,4}$/.test(l) : l.slice(0, 2) === 'f:' && !!FOE[l.slice(2)]);
 
 /* ---- one boss, whatever was in the save ---- */
 const clean = (s, n) => String(s == null ? '' : s).replace(/[<>&"\\]/g, '').replace(/\s+/g, ' ').slice(0, n);
@@ -95,7 +96,8 @@ function onto(c, f) {   /* the game's drawing code draws on the canvas c for a m
 }
 function lookRaw(c, look, b) {
   const id = look.slice(2);
-  onto(c, () => {
+  onto(c, (x) => {
+    if (look[0] === 'a') { x.drawImage(X.art(look), FX0 - 9, FY0 - 17 + (b.state === 'pace' && Math.abs(b.vx) > 0.2 && Math.floor(G.frame / 12) % 2 ? 0 : 1)); return; }   /* his own drawing (builder/makers.js) */
     if (look[0] === 'f') {
       const o = foeOf[id] || (foeOf[id] = makeFoe({ type: id, tx: 0, ty: 0 })), beh = FOE[id].beh;
       Object.assign(o, { alive: true, onGround: false, face: b.face, vx: b.face * (Math.abs(b.vx) > 0.2 ? 0.6 : 0.01), peek: 1, up: true, dead: 0 }); o.x = FX0 - (o.w || 14) / 2; o.y = FY0 - (o.h || 14); o.baseY = o.y; if (beh === 'flyer') o.originX = o.x;
@@ -109,13 +111,13 @@ function lookRaw(c, look, b) {
   });
 }
 function lookBox(look) {   /* how big it really is: the painted part, and where the top of its head is */
-  if (boxes[look]) return boxes[look];
+  const key = look[0] === 'a' ? look + X.artKey(look) : look; if (boxes[key]) return boxes[key];
   const c = canv(FW, FH), keep = G.frame; lookRaw(c, look, still); G.frame = keep;
   let x0 = FW, x1 = 0, y0 = FH, y1 = 0, top = 0, n = 0; const p = c.getContext('2d').getImageData(0, 0, FW, FH).data;
   for (let y = 0; y < FY0 + 3; y++) for (let x = 0; x < FW; x++) if (p[(y * FW + x) * 4 + 3] > 110) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x1 < x0) { x0 = FX0 - 8; x1 = FX0 + 8; y0 = FY0 - 16; y1 = FY0; }
   for (let y = y0; y < y0 + 3; y++) for (let x = x0; x <= x1; x++) if (p[(y * FW + x) * 4 + 3] > 110) { top += x; n++; }
-  return (boxes[look] = { x0: x0, y0: y0, w: x1 - x0 + 1, h: Math.max(8, FY0 - y0), top: n ? top / n : FX0, foot: Math.max(FY0, y1 + 1) });
+  return (boxes[key] = { x0: x0, y0: y0, w: x1 - x0 + 1, h: Math.max(8, FY0 - y0), top: n ? top / n : FX0, foot: Math.max(FY0, y1 + 1) });
 }
 const still = { state: 'wait', t: 0, face: -1, vx: 0, phase: 1, hp: 3, max: 3, cur: null, dir: -1, flash: 0, inv: 0, attackN: 0 };
 function paintHat(x, hat, cx, y, k, down) {
@@ -284,9 +286,10 @@ function fill() {
   if (tab === 'look') {
     const mine = others(), all = X.looks();
     h = row('Size', SIZES.map((q) => q[0]), d.size, 'size') +
-      '<div class="mrow"><b>Color</b><div class="mchips">' + COLORS.map((q) => '<button type="button" class="mkcol' + (d.color === q[0] ? ' on' : '') + '" data-col="' + q[0] + '" aria-label="' + q[1] + '" title="' + q[1] + '" style="background:' + (q[0] === '' ? 'repeating-linear-gradient(45deg,#8a8fb8 0 5px,#c9c9cf 5px 10px)' : q[0] === 'ice' ? 'linear-gradient(#eaf8ff,#6fc0f0)' : q[0] === 'shadow' ? 'linear-gradient(#4a3a80,#1b1230)' : q[0] === 'rainbow' ? 'linear-gradient(90deg,#ff3b3b,#ffd21f,#37c553,#2e8dff,#a24bff)' : q[0]) + '"></button>').join('') + '</div></div>' +
+      '<div class="mrow"><b>Color</b><div class="mchips">' + COLORS.map((q) => '<button type="button" class="mkcol' + (d.color === q[0] ? ' on' : '') + '" data-col="' + q[0] + '" aria-label="' + q[1] + '" title="' + q[1] + '" style="background:' + swatch(q[0]) + '"></button>').join('') + '</div></div>' +
       '<div class="mrow"><b>Hat</b><div class="mchips">' + HATS.map((q) => chip(d.hat === q[0], 'data-hat="' + q[0] + '"', q[1])).join('') + '</div></div>' +
       '<div class="mrow"><b>Moves</b><div class="mchips">' + chip(!d.float, 'data-float=""', 'Walks') + chip(d.float, 'data-float="1"', 'Floats in the air') + '</div></div>' +
+      '<h4>My drawings</h4><div class="xgrid mksm">' + X.drawings().map((a) => '<button type="button" class="xcard' + (d.look === a[0] ? ' on' : '') + '" data-look="' + a[0] + '">' + pic(a[0], 40, 36) + '<b>' + escAttr(a[1]) + '</b></button>').join('') + '<button type="button" class="xcard mnew" data-draw="1"><span class="mplus">✏️</span><b>Draw it</b></button></div>' +
       (mine.length ? '<h4>My bosses</h4><div class="xgrid">' + mine.map((m, k) => '<button type="button" class="xcard" data-mine="' + k + '">' + pic('mine' + k, 52, 44) + '<b>' + escAttr(m.name) + '</b></button>').join('') + '</div>' : '') +
       '<h4>Who is it?</h4><div class="xgrid">' + all.map((l) => '<button type="button" class="xcard' + (d.look === l ? ' on' : '') + '" data-look="' + l + '">' + pic(l, 52, 44) + '<b>' + escAttr(lookName(l)) + '</b></button>').join('') + '</div>';
   } else if (tab === 'atk') {
@@ -314,6 +317,7 @@ function fill() {
   on('[data-col]', (x) => { SFX.click(); change((o) => { o.color = x.dataset.col; }); fill(); });
   on('[data-hat]', (x) => { SFX.click(); change((o) => { o.hat = x.dataset.hat; }); fill(); });
   on('[data-float]', (x) => { SFX.click(); change((o) => { o.float = !!x.dataset.float; }); fill(); });
+  on('[data-draw]', () => { SFX.click(); cancelAnimationFrame(raf); show = null; X.paint({ for: 'boss' }); });
   on('[data-look]', (x) => { SFX.pop(); change((o) => { o.look = x.dataset.look; }); fill(); });
   on('[data-mine]', (x) => { SFX.pop(); const m = others()[Number(x.dataset.mine)]; if (m) { X.push(); nowB().x.boss = norm(Object.assign({}, m, { bot: null })); X.commit(); fill(); } });
   on('[data-atk]', (x) => {
@@ -330,7 +334,7 @@ function fill() {
   $$('[data-say]', p).forEach((x) => { x.addEventListener('change', () => change((o) => { o.say[Number(x.dataset.say)] = clean(x.value, 70); })); x.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') x.blur(); }); });
 }
 function others() {   /* the bosses in his other levels: one tap brings one here */
-  const now = nowB(), seen = {}; return (G.progress.builds || []).filter((b) => b !== now && b.x && b.x.boss).map((b) => norm(b.x.boss)).filter((d) => { const k = JSON.stringify(Object.assign({}, d, { bot: 0 })); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 8);
+  const now = nowB(), seen = {}; return (G.progress.builds || []).filter((b) => b !== now && b.x && b.x.boss && String(b.x.boss.look)[0] !== 'a').map((b) => norm(b.x.boss)).filter((d) => { const k = JSON.stringify(Object.assign({}, d, { bot: 0 })); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 8);
 }
 function resize(n) {
   const B = G.builder, b = B.b, t = roomOf(b); if (!t || t[3] === n + 2) return;
@@ -591,5 +595,5 @@ const LESSONS = {
 })();
 
 function icon(c) { paintAt(c, { look: 'b:moose', hat: 'crown', color: '', size: 1 }, still, 25, 43, 0.95 * 29 / lookBox('b:moose').h, 1, 1); }
-return { arena, dice, firstTab: () => { tab = 'look'; }, icon, kind, norm, tune, place, drawRoom, maker, robot, roomOf, weigh, weightPanel, warnings, WEIGHTS, LESSONS, SIZES, ATK, ITEMS, COLORS, HATS, BEAT, LOOKS, lookName, lookBox, paintAt, still, bossSize, running: () => !!R, lookErr: () => onto.err, FIXES, fight };
+return { swatch, shotPic, lookPaint, FX0, FY0, forget: () => { drawn = null; }, arena, dice, firstTab: () => { tab = 'look'; }, icon, kind, norm, tune, place, drawRoom, maker, robot, roomOf, weigh, weightPanel, warnings, WEIGHTS, LESSONS, SIZES, ATK, ITEMS, COLORS, HATS, BEAT, LOOKS, lookName, lookBox, paintAt, still, bossSize, running: () => !!R, lookErr: () => onto.err, FIXES, fight };
 };
