@@ -19400,7 +19400,7 @@ function drawBackdrop(th, i) {
     if (gy > 176) { ctx.fillStyle = th.top || th.ground; ctx.fillRect(-8, 176, W + 16, gy - 176); ctx.fillStyle = th.sunny || (xm ? 'rgba(48,72,150,.45)' : 'rgba(0,0,0,.38)'); ctx.fillRect(-8, 176, W + 16, gy - 176); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(-8, 176, W + 16, 1); }
     drawEarth(th, gy, p3);
   }
-  if (L && !W2BG[th.bg] && th.bg !== 'galaxy') drawEarth(th, 13 * T - (camY <= 0 ? Math.round(camY * 0.6) : 0), p3);   /* World 1 and the like: the foot of a pit showed bright sky or wall; now it looks like the hole it is (from one block down: a dip in the trail keeps its hills) */
+  if (L && !W2BG[th.bg] && th.bg !== 'galaxy') { drawEarth(th, 13 * T - (camY <= 0 ? Math.round(camY * 0.6) : 0), p3); drawPitWalls(th, p3); }   /* World 1 and the like: the foot of a pit showed bright sky or wall; now it looks like the hole it is (from one block down: a dip in the trail keeps its hills) */
   /* soft ground fog (it goes on to the bottom: it used to stop at a hard line behind everybody's legs) */
   const fg = ctx.createLinearGradient(0, GROUND * T - 34, 0, GROUND * T + 6);
   fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, dark ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.16)');
@@ -19409,11 +19409,25 @@ function drawBackdrop(th, i) {
 /* the earth behind a pit: big stones in the ground's own colour, darker the deeper; one picture per colour */
 const earthKept = {};
 function drawEarth(th, gy, p3) { if (gy < H + 8) ctx.drawImage(earthWall(th.ground), (((-8 - p3) % 32) + 32) % 32, 0, W + 16, H + 8 - gy, -8, gy, W + 16, H + 8 - gy); }
+/* a real pit (no ground all the way down) gets its earth wall right up to the rim: with one block of sky left on top it looked like a shallow, flat ditch */
+function drawPitWalls(th, p3) {
+  if (camY !== 0) return;
+  const gy = 12 * T, off = (((-8 - p3) % 32) + 32) % 32, end = Math.min(L.w - 1, Math.floor(camX / T) + 28);
+  const hole = (c) => c >= 0 && c < L.w && !tileAt(c, 12) && !tileAt(c, 13) && !tileAt(c, 14);
+  let tx = Math.max(0, Math.floor(camX / T)); while (hole(tx) && hole(tx - 1)) tx--;
+  for (; tx <= end; tx++) {
+    if (!hole(tx)) continue;
+    const c0 = tx; while (hole(tx + 1)) tx++;
+    if (!tileAt(c0 - 1, 12) || !tileAt(tx + 1, 12)) continue;   /* (a pit at the bottom of a dip has its rim lower down) */
+    const a = Math.max(-8, c0 * T - Math.round(camX)), w = Math.min(W + 8, (tx + 1) * T - Math.round(camX)) - a;
+    if (w > 0) ctx.drawImage(earthWall(th.ground), off + a + 8, 0, w, H - gy, a, gy, w, H - gy);
+  }
+}
 function earthWall(col) {
   if (earthKept[col]) return earthKept[col];
   const c = earthKept[col] = document.createElement('canvas'), w = c.width = W + 64, h = c.height = H - 176 + 16, x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
   x.fillStyle = col; x.fillRect(0, 0, w, h);
-  g.addColorStop(0, 'rgba(0,0,0,.40)'); g.addColorStop(0.8, 'rgba(0,0,0,.62)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  g.addColorStop(0, 'rgba(0,0,0,.40)'); g.addColorStop(0.75, 'rgba(0,0,0,.88)'); x.fillStyle = g; x.fillRect(0, 0, w, h);   /* (nearly black at the bottom: a hole, not a floor) */
   for (let r = 0; r * 12 < h; r++) for (let k = -1; k * 32 < w; k++) {
     const sx = k * 32 + (r % 2) * 16, sy = r * 12;
     x.fillStyle = 'rgba(0,0,0,.20)'; x.fillRect(sx, sy + 11, 32, 1); x.fillRect(sx, sy, 1, 11);
