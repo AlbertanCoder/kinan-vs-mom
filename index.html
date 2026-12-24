@@ -19250,6 +19250,7 @@ function drawBackdrop(th, i) {
       ctx.beginPath(); ctx.arc(x, y, 14, 0, 6.284); ctx.arc(x + 18, y - 6, 18, 0, 6.284); ctx.arc(x + 38, y, 13, 0, 6.284); ctx.fill();
     }
     ctx.fillStyle = 'rgba(60,80,110,.4)'; ctx.fillRect(0, 96, W, 74);
+    ctx.fillStyle = '#8fb07a'; ctx.fillRect(0, 168, W, 24); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(0, 168, W, 1);   /* the school's lawn: the fence, the slide and the swings stood on a strip of sky */
     ctx.fillStyle = 'rgba(255,240,180,.5)';
     for (let k = 0; k < 10; k++) ctx.fillRect(24 + k * 44, 112, 20, 26);
     ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(0, 96, W, 5);
@@ -26420,6 +26421,7 @@ const W2BG = {
     ctx.beginPath(); ctx.moveTo(-20, 150);
     for (let x = -20; x <= W + 20; x += 10) { const ox = x + (p1 % 10); ctx.lineTo(x, 112 + ((Math.floor((ox + p1) / 10) * 37) % 17)); ctx.lineTo(x + 5, 130); }
     ctx.lineTo(W + 20, 150); ctx.fill();
+    w3Land(147, '#8b8f98', p2);   /* the gravel yard (the puddles lay on the sky) */
     for (let k = -1; k < 4; k++) {   /* the trailers */
       const x = k * 170 - (p2 % 170);
       ctx.fillStyle = '#e3e6ea'; ctx.fillRect(x, 128, 130, 30);
@@ -26644,6 +26646,14 @@ function w3Lamp(x, top, glow) {   /* a street light */
   if (glow) { glowDisc(x - 4, top + 3, 16, 'rgba(255,226,140,.75)', 0.75); ctx.fillStyle = 'rgba(255,226,140,.10)'; ctx.beginPath(); ctx.moveTo(x - 7, top + 3); ctx.lineTo(x - 1, top + 3); ctx.lineTo(x + 14, 176); ctx.lineTo(x - 22, 176); ctx.fill(); }
   ctx.fillStyle = glow ? '#fff3b0' : '#c9c9cf'; ctx.fillRect(x - 6, top + 2, 4, 2);
 }
+/* the land the things in a scene stand on, from its far edge y down to the trail: a light edge, a few darker furrows (without
+   it trees, tents and booths stood on the bare sky) */
+function w3Land(y, color, p) {
+  ctx.fillStyle = color; ctx.fillRect(-8, y, W + 16, 176 - y);
+  ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(-8, y, W + 16, 1);
+  ctx.fillStyle = 'rgba(40,20,20,.12)';
+  for (let k = -1; k < 8; k++) { const x = k * 64 - (p % 64); for (let q = 0, yy = y + 5; yy < 174; q++, yy += 7) ctx.fillRect(x + (q * 23) % 64, yy, 8 + (q % 3) * 4, 1); }
+}
 const W3BG = {
   edmroad(th, p1, p2, p3) {
     const sx = 330 - (p1 % 700);
@@ -26849,6 +26859,7 @@ const W3BG = {
     ctx.lineTo(W + 20, 130); ctx.fill();
     ctx.fillStyle = 'rgba(110,160,210,.9)'; ctx.fillRect(0, 124, W, 10);   /* the North Saskatchewan River */
     ctx.fillStyle = 'rgba(255,220,160,.7)'; for (let k = 0; k < 9; k++) ctx.fillRect(((k * 53 - p2 * 0.5 + frame * 0.3) % W + W) % W, 127 + (k % 3) * 2, 7, 1);
+    w3Land(133, '#8f9a56', p2);   /* the near bank */
     for (let k = -1; k < 2; k++) {   /* the funicular: a little car going up and down the bank */
       const x = k * 460 - (p2 % 460) + 300, kw = k + Math.floor(p2 / 460) + 2520, t = (Math.sin(frame / 120 + kw) + 1) / 2;
       ctx.strokeStyle = '#c9c9cf'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, 172); ctx.lineTo(x + 84, 108); ctx.stroke(); ctx.lineWidth = 1;
@@ -26856,6 +26867,7 @@ const W3BG = {
       ctx.fillStyle = '#e8364b'; ctx.fillRect(cx - 7, cy - 9, 14, 9); ctx.fillStyle = '#9fd3f5'; ctx.fillRect(cx - 5, cy - 7, 10, 4);
     }
     for (let r = 0; r < 2; r++) {   /* the trees, green and fall gold */
+      if (r) w3Land(155, '#6f8248', p3);
       const sp = r ? 38 : 44, pp = r ? p3 : p2, base = r ? 168 : 146;
       for (let k = -1; k < W / sp + 2; k++) {
         const x = k * sp - (pp % sp), kk = k + Math.floor(pp / sp), gold = (kk * 7) % 3 === 0, tall = 20 + ((kk * 13) % 3) * 5;
@@ -27029,7 +27041,9 @@ function calRockies(p, base, night) {   /* the Rockies, drawn once and kept: gre
       c.beginPath(); c.moveTo(x, y + 30);
       c.lineTo(x + (lx - x) * 0.28, y + 30 + (ly - y) * 0.28); c.lineTo(x + (rx - x) * 0.22, y + 30 + (ry - y) * 0.4); c.closePath(); c.fill();
     }
-    c.fillStyle = night ? 'rgba(0,0,0,.25)' : 'rgba(60,70,100,.25)'; c.fillRect(0, h - 22, w, 22);
+    const g = c.createLinearGradient(0, h - 44, 0, h);   /* the foot fades into the haze (a flat darker bar with a hard edge ran along it) */
+    g.addColorStop(0, night ? 'rgba(0,0,0,0)' : 'rgba(214,222,236,0)'); g.addColorStop(1, night ? 'rgba(0,0,0,.35)' : 'rgba(214,222,236,.6)');
+    c.fillStyle = g; c.globalCompositeOperation = 'source-atop'; c.fillRect(0, h - 44, w, 44); c.globalCompositeOperation = 'source-over';
   });
   for (let k = -1; k < 3; k++) { const x = k * 480 - (p % 480); if (x > W || x + 480 < 0) continue; ctx.drawImage(img, x, base - 90); }
 }
@@ -27079,6 +27093,7 @@ const W4BG = {
   },
   breakfast(th, p1, p2, p3) {
     calRockies(p1, 118, false);
+    w3Land(117, '#a9bd6c', p2);   /* the breakfast field */
     for (let k = -1; k < 4; k++) {   /* striped tents */
       const x = k * 150 - (p2 % 150) + 10;
       for (let s = 0; s < 6; s++) { ctx.fillStyle = s % 2 ? '#f4f1e8' : '#d8342c'; ctx.beginPath(); ctx.moveTo(x + 60, 84); ctx.lineTo(x + s * 20, 112); ctx.lineTo(x + s * 20 + 20, 112); ctx.fill(); }
@@ -27106,6 +27121,7 @@ const W4BG = {
   },
   rodeo(th, p1, p2, p3) {
     calRockies(p1, 110, false);
+    w3Land(109, '#d2b083', p1);   /* the sandy arena */
     for (let k = -1; k < 3; k++) {   /* the grandstand full of people */
       const x = k * 300 - (p1 % 300) + 30, kk = k + Math.floor(p1 / 300);   /* the crowd keeps its colours while the screen scrolls */
       ctx.fillStyle = '#6d5a4a'; ctx.beginPath(); ctx.moveTo(x, 132); ctx.lineTo(x + 30, 78); ctx.lineTo(x + 230, 78); ctx.lineTo(x + 260, 132); ctx.fill();
@@ -27143,6 +27159,7 @@ const W4BG = {
   },
   midway(th, p1, p2, p3) {
     calRockies(p1, 112, false);
+    w3Land(111, '#c8936c', p2);   /* the fairground */
     for (let k = -1; k < 2; k++) {   /* the big Ferris wheel, turning, its cars lit */
       const cx = k * 420 - (p1 % 420) + 250, cy = 76, r = 52, a0 = frame / 220;
       ctx.strokeStyle = '#f4f1e8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.284); ctx.stroke();
@@ -27180,10 +27197,12 @@ const W4BG = {
       const gx = ((frame * 0.7 + k * 60) % (W + 80)) - 40, gy = 40 + k * 7, wing = Math.floor(frame / 8 + k) % 2 ? -2 : 1;
       ctx.strokeStyle = '#3a3030'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(gx - 5, gy + wing); ctx.lineTo(gx, gy); ctx.lineTo(gx + 5, gy + wing); ctx.stroke(); ctx.lineWidth = 1;
     }
-    for (let k = -1; k < 10; k++) { const x = k * 48 - (p3 % 48); ctx.fillStyle = '#3f6f3a'; ctx.beginPath(); ctx.ellipse(x + 20, 160, 18, 12, 0, 0, 6.284); ctx.fill(); }
+    w3Land(149, '#86b068', p3);   /* the near bank, with its bushes */
+    for (let k = -1; k < 10; k++) { const x = k * 48 - (p3 % 48); ctx.fillStyle = '#4c8046'; ctx.beginPath(); ctx.ellipse(x + 20, 162, 18, 12, 0, Math.PI, 0); ctx.fill(); }
   },
   dinozoo(th, p1, p2, p3) {
     calRockies(p1, 110, false);
+    w3Land(109, '#b5cf8e', p1);   /* the park's meadow */
     const dino = (x, y, s, kind, c) => {   /* simple dinosaur models: a long-neck, a T-rex, a stegosaurus */
       ctx.fillStyle = c;
       if (kind === 0) { ctx.beginPath(); ctx.ellipse(x, y, 30 * s, 13 * s, 0, 0, 6.284); ctx.fill(); ctx.fillRect(x + 18 * s, y - 50 * s, 7 * s, 46 * s); ctx.beginPath(); ctx.ellipse(x + 24 * s, y - 52 * s, 9 * s, 5 * s, 0, 0, 6.284); ctx.fill();
@@ -27211,7 +27230,9 @@ const W4BG = {
     const sx = 330 - (p1 % 700);
     glowDisc(sx, 112, 50, 'rgba(255,170,90,.7)', 0.8); ctx.fillStyle = '#ffd48a'; ctx.beginPath(); ctx.arc(sx, 116, 14, Math.PI, 0); ctx.fill();
     calRockies(p1, 120, false);
+    w3Land(119, '#c0a1a6', p1);   /* (no strip of sky under the mountains) */
     edmSkyline({ far: '#7a5a7a' }, p1, 140, false, 0.9);
+    w3Land(139, '#a97f78', p2);   /* the near streets, in the evening light */
     for (let k = -1; k < 2; k++) { const x = k * 430 - (p2 % 430) + 220; if (x > -40 && x < W + 40) calTower(x, 176, 130, false); }   /* the tower, up close */
     const gust = (frame % 300) < 90;   /* the wind: dust and leaves blowing left */
     if (gust) {
@@ -27500,6 +27521,7 @@ const W5BG = {
     ctx.fillStyle = '#9ab0c0'; ctx.fillRect(0, 118, W, 12);   /* far below: the ocean */
     vanTowers(p1 * 0.5, 126, false, 0.35);
     vanMountains(p1, 118, true);
+    w3Land(127, '#b9c7d6', p3);   /* the snowy top the bleachers and the poles stand on */
     ctx.strokeStyle = '#4a4f57'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, 40 + (p2 % 40) * 0); ctx.lineTo(W, 100); ctx.stroke();   /* the gondola cable */
     for (let k = 0; k < 3; k++) {
       const t = ((frame * 0.25 + k * 160 - p2 * 0.3) % (W + 60) + W + 60) % (W + 60) - 30, gy = 40 + t * 60 / W;
