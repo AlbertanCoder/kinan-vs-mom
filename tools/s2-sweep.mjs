@@ -425,7 +425,7 @@ function pageInstall() {
     const M = m.t4 = m.t4 && m.t4.t === t ? m.t4 : { t, f: 0, at: -1, best: -1, wait: 0, bonks: 0 }; M.f++;
     if (M.f < 3600) { m.noProg = 0; m.farF = m.f; }
     let tx = cx, still = true, jump = 0, fire = false;
-    const link = (a, b) => { const dy = a.y - b.y, gap = Math.max(b.x0 - a.x1, a.x0 - b.x1, 0); return !b.off && dy <= 57 && gap <= (dy > 40 ? 34 : dy > 24 ? 46 : 62); };
+    const link = (a, b, more) => { const dy = a.y - b.y, gap = Math.max(b.x0 - a.x1, a.x0 - b.x1, 0); return !b.off && dy <= 57 && gap <= (dy > 40 ? 34 + (more || 0) : dy > 24 ? 46 : 62); };
     const knob = (k) => { const b = t.knobs[k || 0]; tx = b.x + 16; still = Math.abs(tx - cx) <= 6; if (still && P.onGround && b.bump === 0) { jump = 12; M.bonks++; } return b; };
     const S2 = a0.clumsy ? 1 : 0;
     if (P.onGround) {
@@ -436,13 +436,14 @@ function pageInstall() {
       if (M.wait > 0) M.wait--;
       else {
         const all = [bank, ...way.map(rect)].every((r, i, l) => !i || link(l[i - 1], r));
-        const w = t4Wish[t.k] ? t4Wish[t.k](t, { at, all, ok: to && link(here, to), to, here, cx, knob, mem: M, P }) : 'go';
+        const far = t.k === 'bones' && at === 1 ? 17 : 0;   /* up on the flying skeleton: a running jump over the wall makes 51 px (it drifts back while he climbs; he used to go down and coax it closer again and again) */
+        const w = t4Wish[t.k] ? t4Wish[t.k](t, { at, all, ok: to && link(here, to, far), to, here, cx, knob, mem: M, P }) : 'go';
         if (w === 'run') return null;
         if (w === 'go' && to) {
           const want = Math.max(to.x0 + 8, Math.min(to.x1 - 8, cx)), away = Math.max(to.x0 - here.x1, here.x0 - to.x1, 0), dy = here.y - to.y; tx = want; still = false;
           const edge = want > cx ? here.x1 - cx : cx - here.x0;   /* px left on this foothold on the way over */
-          if (link(here, to) && (dy > 6 || away > 2) && (edge < 12 || Math.abs(want - cx) < 26 || dy > 6 && Math.max(to.x0 - cx, cx - to.x1, 0) < 40)) jump = dy > 24 ? 22 : 16;
-          else if (!link(here, to)) { tx = want > cx ? here.x1 - 7 : here.x0 + 7; if (P.rideM) tx = (here.x0 + here.x1) / 2 + Math.sign(want - cx) * ((here.x1 - here.x0) / 2 - 8); still = Math.abs(tx - cx) < 4; }
+          if (link(here, to, far) && (dy > 6 || away > 2) && (edge < 12 || Math.abs(want - cx) < 26 || dy > 6 && Math.max(to.x0 - cx, cx - to.x1, 0) < 40)) jump = far ? 26 : dy > 24 ? 22 : 16;
+          else if (!link(here, to, far)) { tx = want > cx ? here.x1 - 7 : here.x0 + 7; if (P.rideM) tx = (here.x0 + here.x1) / 2 + Math.sign(want - cx) * ((here.x1 - here.x0) / 2 - 8); still = Math.abs(tx - cx) < 4; }
           else if (Math.abs(want - cx) < 4) still = true;
         } else if (w && typeof w === 'object') { if (w.tx != null) { tx = w.tx; still = Math.abs(tx - cx) < 5; } if (w.jump) jump = w.jump; if (w.fire) fire = true; if (w.face) { still = true; if (P.face !== w.face) { tx = cx + w.face * 20; still = false; } } }
         M.to = w && w.stay ? here : to;
