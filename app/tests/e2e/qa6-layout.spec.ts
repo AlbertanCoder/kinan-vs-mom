@@ -35,7 +35,7 @@ async function noScroll(page: Page): Promise<void> {
 for (const vp of [{ width: 750, height: 342 }, { width: 844, height: 390 }]) {
   test.describe(`QA fix: the map uses a sideways phone's screen (${vp.width} x ${vp.height})`, () => {
     test.use({ viewport: vp, hasTouch: true });
-    test('the picture is big (QA measured 361 x 201 at 750 x 342), the buttons sit beside it, the menu button is up in the corner, nothing covers it', async ({ page }) => {
+    test('the picture is the whole screen (QA measured 361 x 201 at 750 x 342), the buttons lie at its sides, the menu button is up in the corner, nothing covers Kinan', async ({ page }) => {
       const errors = watchErrors(page);
       await openMap(page);
       const canvas = (await page.locator('#owHost .km-canvas').boundingBox())!;
@@ -45,21 +45,21 @@ for (const vp of [{ width: 750, height: 342 }, { width: 844, height: 390 }]) {
       const tools = [await btn('#menuBtn')];
       await noScroll(page);
       expect(inside(canvas, vp.width, vp.height)).toBe(true);
-      expect(canvas.width / canvas.height).toBeGreaterThan(1.7);
-      expect(canvas.width / canvas.height).toBeLessThan(1.9);
-      expect(canvas.height, 'the picture gets most of the height').toBeGreaterThanOrEqual(vp.height * 0.72);
-      expect(canvas.width * canvas.height, 'far bigger than QA\'s 361 x 201').toBeGreaterThan(361 * 201 * 1.5);
+      /* 2026-12-24 (Shad: "the entire game fits every screen it's on"): the map is the whole screen; the buttons lie on it, clear of Kinan */
+      expect(canvas.width).toBeCloseTo(vp.width, 0); expect(canvas.height).toBeCloseTo(vp.height, 0);
+      const [kx, ky] = await page.evaluate(() => (window as unknown as { KINAN: { spot: () => [number, number] } }).KINAN.spot());
+      const kinan = { x: kx - 12, y: ky - 30, width: 24, height: 34 };
       for (const b of [prev, next, play]) {
         expect(inside(b, vp.width, vp.height)).toBe(true);
         expect(Math.min(b.width, b.height), 'thumb-sized').toBeGreaterThanOrEqual(56);
-        expect(overlap(b, canvas)).toBe(false);
+        expect(overlap(b, kinan)).toBe(false);
       }
-      expect(next.x + next.width).toBeLessThanOrEqual(canvas.x + 1);   /* ◀ ▶ left of the picture */
-      expect(play.x).toBeGreaterThanOrEqual(canvas.x + canvas.width - 1);   /* PLAY right of it */
+      expect(next.x + next.width).toBeLessThanOrEqual(vp.width * 0.15);   /* ◀ ▶ at the left edge */
+      expect(play.x).toBeGreaterThanOrEqual(vp.width * 0.85 - 10);   /* PLAY at the right edge */
       for (const t of tools) {
         expect(inside(t, vp.width, vp.height), 'the menu button is on screen').toBe(true);
-        expect(overlap(t, canvas) || overlap(t, play) || overlap(t, prev) || overlap(t, next), 'it never covers the picture or a button').toBe(false);
-        expect(t.y + t.height, 'it sits above the picture, in the slim top bar').toBeLessThanOrEqual(canvas.y + 1);
+        expect(overlap(t, kinan) || overlap(t, play) || overlap(t, prev) || overlap(t, next), 'it never covers Kinan or a button').toBe(false);
+        expect(t.y + t.height, 'it sits in the slim top bar').toBeLessThanOrEqual(52);
         expect(t.x + t.width, 'in the right corner').toBeGreaterThan(vp.width - 80);
         expect(t.width, 'a wide target').toBeGreaterThanOrEqual(60);
         expect(t.height, 'as tall as the slim top bar allows (its tap area reaches 8 px further above and below)').toBeGreaterThanOrEqual(28);

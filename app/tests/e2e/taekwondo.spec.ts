@@ -439,7 +439,7 @@ test.describe('Taekwondo · belts', () => {
     /* the map's top bar: the belt box with the brown belt icon, left of the candles */
     const brown = await page.evaluate(() => {
       const c = document.querySelector('#owHost .km-canvas') as HTMLCanvasElement; const sx = c.width / 432;
-      const d = c.getContext('2d')!.getImageData(0, 0, c.width, Math.round(30 * sx)).data;
+      const d = c.getContext('2d')!.getImageData(0, 0, c.width, Math.round(70 * sx)   /* (the map fills the screen since 2026-12-24: its labels sit under the page's top bar) */).data;
       let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 0x7a && d[i + 1] === 0x4a && d[i + 2] === 0x24) n++;
       return n;
     });

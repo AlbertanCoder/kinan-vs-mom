@@ -41,15 +41,15 @@ test('the level fills every screen from edge to edge, nothing stretched, nothing
 test('the game itself is the same on every screen: the same run gives the same places, the same monsters, the same camera', async ({ page }) => {
   await open(page, 'xmas-5'); const seen: number[][][] = [];
   for (const [w, h] of [[960, 533], [932, 352], [1080, 810], [390, 844]]) {
-    await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(200); await play(page, 'xmas-5');
+    await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(200); await page.evaluate(() => (window as unknown as Win).__k11.freeze(true)); await play(page, 'xmas-5');   /* (frozen: only the steps below move the game, however busy the machine is) */
     seen.push(await page.evaluate(() => {
-      const k = (window as unknown as Win).__k11, W = () => k.petWorld(), out: number[][] = [];
+      const k = (window as unknown as Win).__k11, W = () => k.petWorld(), out: number[][] = []; W().setFrame(1000);   /* (what bobs up and down starts at the same point in every run) */
       for (let i = 0; i < 900; i++) { k.storyStop(); k.step(1, { right: true, left: false, jump: i % 70 > 40 && i % 70 < 62, tapJump: i % 70 === 41, down: false, up: false, fire: false, tapFire: false }); if (i % 90 === 0) out.push([Math.round(W().P.x), Math.round(W().P.y), Math.round(W().camX), W().foes ? W().foes.filter((f: { alive: boolean }) => f.alive).length : 0]); }
       return out;
     }));
   }
-  /* (a frame or two may pass before the run starts: a few pixels) */
-  for (const s of seen) s.forEach((row, i) => { row.forEach((v, j) => expect(Math.abs(v - seen[0][i][j]), JSON.stringify([s, seen[0]])).toBeLessThanOrEqual(j === 3 ? 0 : 4)); });
+  
+  for (const s of seen) s.forEach((row, i) => { row.forEach((v, j) => expect(Math.abs(v - seen[0][i][j]), JSON.stringify([s, seen[0]])).toBeLessThanOrEqual(j === 3 ? 0 : 1)); });
 });
 
 test('turning the device, the menu and the puzzle rooms keep the picture whole', async ({ page }) => {
@@ -60,4 +60,34 @@ test('turning the device, the menu and the puzzle rooms keep the picture whole',
   await page.setViewportSize({ width: 1080, height: 810 }); await page.waitForTimeout(350); expect(await lit(), 'turned while the menu is open: the picture is painted again').toBeGreaterThan(0.6);
   await page.evaluate(() => { const k = (window as unknown as Win).__k11; const b = [...document.querySelectorAll('button')].find((q) => /Resume/.test(q.textContent || '') && (q as HTMLElement).offsetParent) as HTMLElement | undefined; b?.click(); const L = k.petWorld().L, pz = L.s2.pz[0]; k.teleport(pz.x0 + 90); k.step(60); k.storyStop(); });
   await page.waitForTimeout(250); expect(await lit()).toBeGreaterThan(0.6);
+});
+
+/* the world maps the same way: the whole screen, and at every stop of every world Kinan stands clear of the buttons and the bar */
+for (const set of ['xmas', 'main']) test(`the ${set} maps fill every screen, and Kinan is never under a button`, async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    const lb: Record<string, number> = {}, xm: Record<string, number> = {}; for (let w = 1; w <= 10; w++) for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'castle']) lb[w + '-' + k] = 1; for (let i = 1; i <= 29; i++) xm['xmas-' + i] = 1;
+    for (const k of ['kinan-remaster-v1', 'kinan-remaster-v1-backup']) localStorage.setItem(k, JSON.stringify({ unlocked: 200, beaten: [], introSeen: true, portraitOk: true, tough: 'medium', toughSet: true, levelsBeaten: lb, xmas: xm, wmap: { w: 1, at: 0 } }));
+  });
+  await page.goto(URL.replace(set === 'xmas' ? '#' : '&xmas=1', '')); await page.waitForFunction(() => !!(window as unknown as Win).__k11 && !!(window as unknown as Win).KinanLevels?.ready);
+  if (set === 'main') await page.evaluate(() => (window as unknown as Win).__k11.worldMap());
+  await expect(page.locator('#owHost .km-canvas')).toBeVisible({ timeout: 30_000 });
+  type K = { warp: (w: number, at: number) => void; state: () => { world: number; at: number; three: boolean }; spot: () => [number, number]; view: () => [number, number] };
+  for (const [name, w, h] of SCREENS.filter((_, i) => [1, 3, 4, 7, 9, 10].includes(i))) {
+    await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(250);
+    const r = await page.evaluate(async ({ n }) => {
+      const M = (window as unknown as { KINAN: K }).KINAN, bad: string[] = [], frame = () => new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q))); let stops = 0;
+      for (let wd = 1; wd <= n; wd++) for (let at = 0; at < 12; at++) {
+        M.warp(wd, at); await frame(); const s = M.state(); if (s.world !== wd || s.at !== at) break; stops++;
+        const [x, y] = M.spot(), c = document.querySelector('#owHost .km-canvas')!.getBoundingClientRect(), v = M.view();
+        if (Math.round(c.width) !== innerWidth || Math.round(c.height) !== innerHeight || c.x || c.y) bad.push(`${wd}/${at} the map is ${c.width} x ${c.height}`);
+        if (Math.abs(v[0] / v[1] / (innerWidth / innerHeight) - 1) > 0.01) bad.push(`${wd}/${at} stretched ${v}`);
+        for (const e of document.querySelectorAll('#owHost button, .hud, #owHost .km-cap.on')) { const b = e.getBoundingClientRect(); if (b.width && x + 11 > b.left && x - 11 < b.right && y + 3 > b.top && y - 28 < b.bottom) bad.push(`${wd}/${at} Kinan is under ${e.id || e.className}`); if (b.width && (b.left < 0 || b.right > innerWidth + 0.5 || b.bottom > innerHeight + 0.5)) bad.push(`${wd}/${at} ${e.id || e.className} is off the screen`); }
+      }
+      return { bad, stops };
+    }, { n: set === 'xmas' ? 4 : 11 });
+    expect(r.bad, name).toEqual([]); expect(r.stops, name).toBeGreaterThan(set === 'xmas' ? 20 : 40);
+  }
+  expect(errors).toEqual([]);
 });

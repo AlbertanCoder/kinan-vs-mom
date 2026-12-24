@@ -34,44 +34,42 @@ async function layout(page: Page) {
   const btns = await Promise.all(['#owPrev', '#owNext', '#owPlay'].map(async (id) => ({ id, box: (await page.locator(id).boundingBox())! })));
   const tools = (await page.locator('#menuBtn').boundingBox())!;   /* 2026-10-28: the map's tool row became THE MENU button in the header's corner */
   const scroll = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight, iw: innerWidth, ih: innerHeight }));
-  return { vp, canvas, btns, tools, scroll };
+  const spot = await page.evaluate(() => (window as unknown as { KINAN: { spot: () => [number, number] } }).KINAN.spot());
+  const view = await page.evaluate(() => (window as unknown as { KINAN: { view: () => [number, number] } }).KINAN.view());
+  return { vp, canvas, btns, tools, scroll, view, kinan: { x: spot[0] - 12, y: spot[1] - 30, width: 24, height: 34 } };
 }
 function checkLayout(l: Awaited<ReturnType<typeof layout>>, side: 'beside' | 'under'): void {
-  const { vp, canvas, btns, tools, scroll } = l;
+  const { vp, canvas, btns, tools, scroll, kinan } = l;
   expect(scroll.w, 'no sideways scroll').toBeLessThanOrEqual(scroll.iw + 1);
   expect(scroll.h, 'no page scroll').toBeLessThanOrEqual(scroll.ih + 1);
   expect(inside(canvas, vp.width, vp.height), 'the whole map picture is on screen').toBe(true);
-  if (vp.width < 700 && vp.height > vp.width) {   /* 2026-12-22: a phone upright gets a tall picture (300 wide), not a thin strip */
-    expect(canvas.width / canvas.height).toBeGreaterThan(0.7);
-    expect(canvas.width / canvas.height).toBeLessThan(1.3);
-  } else {
-    expect(canvas.width / canvas.height).toBeGreaterThan(1.7);   /* 432:240, never squashed */
-    expect(canvas.width / canvas.height).toBeLessThan(1.9);
-  }
-  expect(canvas.width, 'a usefully big picture').toBeGreaterThanOrEqual(Math.min(vp.width, vp.height * 1.8) * 0.45);
+  /* 2026-12-24 (Shad: "the entire game fits every screen it's on"): the map is the whole screen, never squashed; the buttons and the bar lie on it, clear of Kinan */
+  expect(canvas.width, 'the map is as wide as the screen').toBeCloseTo(vp.width, 0);
+  expect(canvas.height, 'and as tall').toBeCloseTo(vp.height, 0);
+  expect(Math.abs(l.view[0] / l.view[1] / (vp.width / vp.height) - 1), 'its pixels stay square').toBeLessThan(0.01);
   for (const b of btns) {
     expect(inside(b.box, vp.width, vp.height), `${b.id} on screen`).toBe(true);
     expect(b.box.width, `${b.id} wide enough for a thumb`).toBeGreaterThanOrEqual(56);
     expect(b.box.height, `${b.id} tall enough for a thumb`).toBeGreaterThanOrEqual(56);
-    expect(overlap(b.box, canvas), `${b.id} never covers the map`).toBe(false);
+    expect(overlap(b.box, kinan), `${b.id} never covers Kinan`).toBe(false);
   }
   const [prev, next, play] = btns.map((b) => b.box);
   expect(overlap(prev, next) || overlap(next, play) || overlap(prev, play), 'buttons apart').toBe(false);
-  if (side === 'beside') {   /* phone sideways: ◀ ▶ left of the picture, PLAY right of it */
-    expect(next.x + next.width).toBeLessThanOrEqual(canvas.x + 1);
-    expect(play.x).toBeGreaterThanOrEqual(canvas.x + canvas.width - 1);
-  } else {                   /* upright phone / tablet: the buttons sit under the picture */
-    expect(Math.min(prev.y, next.y, play.y)).toBeGreaterThanOrEqual(canvas.y + canvas.height - 1);
+  if (side === 'beside') {   /* phone sideways: ◀ ▶ at the left edge, PLAY at the right */
+    expect(next.x + next.width).toBeLessThanOrEqual(vp.width * 0.15);
+    expect(play.x).toBeGreaterThanOrEqual(vp.width * 0.85 - 10);
+  } else {                   /* upright phone / tablet: the buttons lie along the bottom */
+    expect(Math.min(prev.y, next.y, play.y)).toBeGreaterThanOrEqual(vp.height * 0.85);
   }
   expect(inside(tools, vp.width, vp.height), 'the menu button is on screen').toBe(true);
-  expect(overlap(tools, canvas), 'the menu button never covers the map').toBe(false);
+  expect(overlap(tools, kinan), 'the menu button never covers Kinan').toBe(false);
   for (const b of btns) expect(overlap(tools, b.box), `the menu button never covers ${b.id}`).toBe(false);
 }
 
 test.describe('the map on phones and tablets', () => {
   test.describe('iPhone sideways (844 x 390)', () => {
     test.use({ viewport: { width: 844, height: 390 }, hasTouch: true });
-    test('the map fits beside big ◀ ▶ PLAY buttons, and a tap walks and plays', async ({ page }) => {
+    test('the map fills the screen with big ◀ ▶ PLAY buttons at its sides, and a tap walks and plays', async ({ page }) => {
       const errors = watchErrors(page);
       await openMap(page);
       checkLayout(await layout(page), 'beside');
@@ -82,7 +80,7 @@ test.describe('the map on phones and tablets', () => {
   });
   test.describe('iPhone upright (390 x 844)', () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
-    test('the map fills the width with the buttons under it; no rotate gate on the map', async ({ page }) => {
+    test('the map fills the screen with the buttons along the bottom; no rotate gate on the map', async ({ page }) => {
       const errors = watchErrors(page);
       await openMap(page);
       checkLayout(await layout(page), 'under');
@@ -94,12 +92,12 @@ test.describe('the map on phones and tablets', () => {
   });
   test.describe('Android tablet sideways (1280 x 800)', () => {
     test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true });
-    test('a big map with the buttons under it', async ({ page }) => {
+    test('the map fills the screen with the buttons along the bottom', async ({ page }) => {
       const errors = watchErrors(page);
       await openMap(page);
       const l = await layout(page);
       checkLayout(l, 'under');
-      expect(l.canvas.width).toBeGreaterThan(700);   /* the game window is at most 880 px wide, like the levels */
+      expect(l.canvas.width).toBeGreaterThan(700);
       expect(errors).toEqual([]);
     });
   });
