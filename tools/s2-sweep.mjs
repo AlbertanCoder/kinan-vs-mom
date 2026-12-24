@@ -448,7 +448,7 @@ function pageInstall() {
         } else if (w && typeof w === 'object') { if (w.tx != null) { tx = w.tx; still = Math.abs(tx - cx) < 5; } if (w.jump) jump = w.jump; if (w.fire) fire = true; if (w.face) { still = true; if (P.face !== w.face) { tx = cx + w.face * 20; still = false; } } }
         M.to = w && w.stay ? here : to;
       }
-    } else if (M.to) { const q = M.to.pad ? { x0: M.to.pad.x, x1: M.to.pad.x + M.to.pad.w } : M.to; if (m.hold > 0 || P.vy > -9) { tx = Math.max(q.x0 + 7, Math.min(q.x1 - 7, cx)) + (M.err || 0); still = Math.abs(tx - cx) < 3; } if (M.up) { still = true; } }
+    } else if (M.to) { const q = M.to.pad ? { x0: M.to.pad.x, x1: M.to.pad.x + M.to.pad.w } : M.to; if (m.hold > 0 || P.vy > -9) { const ah = cx + P.vx * 7; /* (where he slides to: without this he drifted past a small lift, the same way every time) */ tx = cx + Math.max(q.x0 + 7, Math.min(q.x1 - 7, ah)) - ah + (M.err || 0); still = Math.abs(tx - cx) < 3; } if (M.up) { still = true; } }
     if (P.onGround) M.up = !!jump && still;
     m.mode = 'toy'; m.dbg = { tx: Math.round(tx), dir: still ? 0 : Math.sign(tx - cx), mode: 'toy', toy: t.k, at: M.at };
     const dir = still ? 0 : tx > cx + 2 ? 1 : tx < cx - 2 ? -1 : 0;
@@ -907,6 +907,19 @@ function pageInstall() {
       if (m.wallJump && m.f - m.wallJump < 600 && P.s2wallT > 0 && P.vy > -1.5 && m.f - (m.lastPress || 0) > 8) press(m, input, 14);
     }
     if (S.toy1 && L.t1 && mode === 'run') { const q = { dir, jump: wantJump, holdN, fire }; toyW1(g, m, q); dir = q.dir; wantJump = q.jump; holdN = q.holdN; fire = q.fire; }   /* TOYS OF CHRISTMAS WORLD 1 */
+    /* up on a shelf against a wall too high to jump, with open floor under both: step back off the shelf and run underneath */
+    if (mode === 'run' && dir && !P.rideM) {
+      if (m.offF && (feet > m.offF + 6 || m.f - m.offAt > 90)) m.offF = 0;
+      if (!m.offF && P.onGround) {
+        const fr = Math.round(feet / T), fc = Math.floor(cx / T), wc = Math.floor((dir > 0 ? P.x + P.w + 3 : P.x - 3) / T);
+        if (tileAt(fc, fr) === 7 && solid(wc, fr - 1)) {
+          let top = fr - 1; while (top > fr - 9 && solid(wc, top - 1)) top--;
+          let fl = fr + 1; while (fl < fr + 5 && !solid(fc, fl)) fl++;
+          if (feet - top * T > 64 && solid(fc, fl) && !solid(wc, fl - 1)) { m.offF = feet; m.offAt = m.f; }
+        }
+      }
+      if (m.offF) { dir = -dir; wantJump = false; m.hold = 0; }
+    }
     if (wantJump && P.onGround && m.f - (m.lastPress || 0) > 10) press(m, input, holdN);
     /* hold JUMP: a full jump; in France also the glide while falling over a trench or a drop */
     let hold = m.hold > 0; if (m.hold > 0) m.hold--;
