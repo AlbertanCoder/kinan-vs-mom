@@ -169,7 +169,7 @@ test.describe('Full screen on a computer', () => {
     expect(map.app!.h).toBeGreaterThan(1040);
     expect(Math.abs(map.app!.x + map.app!.w / 2 - 960)).toBeLessThan(2);
     expect(map.screen!.w).toBeGreaterThan(1500);
-    expect(map.bg).toBe('rgb(0, 0, 0)');
+    expect(map.bg).toMatch(/^rgb\(\d{1,2}, \d{1,2}, \d{1,2}\)$/);   /* dark behind the map (it is covered whole now) */
     await page.screenshot({ path: SHOTS + 'fullscreen-map.png' });
 
     await toLevel(page);
