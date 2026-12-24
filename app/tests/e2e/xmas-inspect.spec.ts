@@ -79,11 +79,11 @@ test('what was said before a puzzle room is over at its door: the room explains 
 
 test('back from the shop, the top bar counts the candy canes of the level again', async ({ page }) => {
   await open(page); await level(page, 'xmas-1');
-  await page.evaluate(() => { const k = (window as unknown as Win).__k11; k.godMode(true); k.teleport(30 * 16); k.step(60, { right: true }); });
-  const count = page.locator('#cnt b'), before = await count.textContent();
+  await page.evaluate(() => { const k = (window as unknown as Win).__k11; k.godMode(true); k.teleport(30 * 16); k.step(60, { right: true }); k.step(20, { left: false, right: false, jump: false }); });   /* (what is held stays held: he lets go) */
+  const count = page.locator('#cnt b'); let before = ''; for (let same = 0; same < 4;) { const now = await count.textContent() || ''; same = now === before ? same + 1 : 0; before = now; await page.waitForTimeout(250); }   /* (Vader pulls the canes near him over for a while: wait until he has them all) */
   await page.locator('#menuBtn').click(); await page.locator('#shopBtn').click();
   await page.locator('#petsBack').first().click(); if (await page.locator('#resumeBtn').isVisible().catch(() => false)) await page.locator('#resumeBtn').click();
-  await expect(count).toHaveText(before || ''); expect(await page.locator('#cnt').getAttribute('title')).toMatch(/of \d+/);
+  await expect(count).toHaveText(before); expect(await page.locator('#cnt').getAttribute('title')).toMatch(/of \d+/);
 });
 
 test('an upright phone: the talk stands under the picture, never over Kinan', async ({ browser }) => {
