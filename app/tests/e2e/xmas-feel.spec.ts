@@ -112,3 +112,22 @@ test('a jump a hair short steps up on the block, and a second JUMP beside a bloc
   });
   expect(r.up, 'he stands on it').toBe(true); expect(r.min, 'never pushed to the left while he holds right').toBeGreaterThanOrEqual(-0.01);
 });
+
+test('Robin\'s hose lets go: whoever got away goes on walking or flying, nobody is left standing in one spot', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => {
+    type Foe = { o: { x: number }; x: number; vx: number; alive: boolean; type: string; beh: string };
+    const k = (window as unknown as { __k11: Dev & { famCall: (w: string) => void; foeScan: () => { foes: Foe[] } } }).__k11, O = { left: false, right: false, jump: false }, R = Math.random, stuck: string[] = []; let let_go = 0;
+    const seen = () => { const w = k.petWorld(); return k.foeScan().foes.filter((f) => f.alive && f.x > w.camX - 10 && f.x < w.camX + 442); };
+    for (const id of ['xmas-1', 'xmas-6', 'xmas-12']) for (const c of [31, 53, 86, 119]) {
+      k.playLevel(id); k.storyStop(); k.godMode(true); k.step(5, O); let row = 1; while (row < 14 && !(k.tileAt(c, row) > 0 && !(k.tileAt(c, row - 1) > 0) && !(k.tileAt(c, row - 2) > 0))) row++;
+      k.place(c * 16 + 3, row * 16 - 18); k.step(20, O); Math.random = () => 0.1; k.famCall('dad'); let held = new Set<Foe['o']>(), was = false;
+      for (let i = 0; i < 500; i++) { k.step(1, O); const f = seen(), still = f.filter((q) => q.vx === 0); if (f.length && still.length >= f.length * 0.6) { was = true; held = new Set(still.map((q) => q.o)); } else if (was) break; }
+      Math.random = R; const after = k.foeScan().foes.filter((f) => f.alive && held.has(f.o)).map((f) => ({ f, lo: f.x, hi: f.x })); if (!was) continue;
+      for (let i = 0; i < 240; i++) { k.step(1, O); for (const a of after) { a.lo = Math.min(a.lo, a.f.o.x); a.hi = Math.max(a.hi, a.f.o.x); } }
+      const alive = new Set(k.foeScan().foes.filter((f) => f.alive).map((f) => f.o)); for (const a of after) if (alive.has(a.f.o)) { let_go++; if (a.hi - a.lo < 3) stuck.push(`${id} c${c} ${a.f.type}`); }
+    }
+    return { let_go, stuck };
+  });
+  expect(r.let_go, 'some foes got away from the hose').toBeGreaterThan(2); expect(r.stuck).toEqual([]);
+});

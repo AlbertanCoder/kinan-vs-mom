@@ -12859,12 +12859,16 @@ function updateVac() {
       if (!f.alive || f.def.tough || f.x < camX - 10 || f.x > camX + W + 10) return;
       /* pulled toward the nozzle THROUGH moveX, so a wall stops it (the glitch hunt caught a 1-3 egg dragged into a wall and
          left inside it when the special ended); flyers float over the scenery by design */
+      if (f.vx && xLevel()) f.vacKeep = f.vx;
       if (f.def.beh === 'flyer') f.x += clamp(nozzle - f.x, -3, 3);
       else { f.vx = clamp(nozzle - f.x, -3, 3); moveX(f); }
       f.vx = 0;
       if (Math.abs(f.x - nozzle) < 10) { killFoe(f, 'SLURP!'); n++; }
     });
     if (n) dad.sucked = (dad.sucked || 0) + n;
+    /* the Christmas special: whoever gets away from the hose goes on the way they were going (they stood in one spot for good, a bird
+       now and then inside a wall) */
+    if (dad.vac === 0) foes.forEach((f) => { if (!f.vacKeep) return; if (f.alive && f.vx === 0) { f.vx = f.vacKeep; if (f.def.beh === 'flyer') f.originX = f.x; } f.vacKeep = 0; });
     if (dad.vac === 0 && dad.sucked) toast('<b>DAD SPECIAL:</b> Hydro vac! 💨 Sucked up ' + dad.sucked + '!', 1900);
   }
 }
