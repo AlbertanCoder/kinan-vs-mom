@@ -448,11 +448,11 @@ function pageInstall() {
         } else if (w && typeof w === 'object') { if (w.tx != null) { tx = w.tx; still = Math.abs(tx - cx) < 5; } if (w.jump) jump = w.jump; if (w.fire) fire = true; if (w.face) { still = true; if (P.face !== w.face) { tx = cx + w.face * 20; still = false; } } }
         M.to = w && w.stay ? here : to;
       }
-    } else if (M.to) { const q = M.to.pad ? { x0: M.to.pad.x, x1: M.to.pad.x + M.to.pad.w } : M.to; if (m.hold > 0 || P.vy > -9) { const ah = cx + P.vx * 7; /* (where he slides to: without this he drifted past a small lift, the same way every time) */ tx = cx + Math.max(q.x0 + 7, Math.min(q.x1 - 7, ah)) - ah + (M.err || 0); still = Math.abs(tx - cx) < 3; } if (M.up) { still = true; } }
+    } else if (M.to) { const q = M.to.pad ? { x0: M.to.pad.x, x1: M.to.pad.x + M.to.pad.w } : M.to; if (m.hold > 0 || P.vy > -9) { const ah = cx + P.vx * (((M.same || 0) >> 1 & 1) === (t.k === 'key' ? 1 : 0) ? 0 : 7); /* (where he slides to; the same jump missed twice: he aims the other way, like anybody) */ tx = cx + Math.max(q.x0 + 7, Math.min(q.x1 - 7, ah)) - ah + (M.err || 0); still = Math.abs(tx - cx) < 3; } if (M.up) { still = true; } }
     if (P.onGround) M.up = !!jump && still;
     m.mode = 'toy'; m.dbg = { tx: Math.round(tx), dir: still ? 0 : Math.sign(tx - cx), mode: 'toy', toy: t.k, at: M.at };
     const dir = still ? 0 : tx > cx + 2 ? 1 : tx < cx - 2 ? -1 : 0;
-    if (jump && P.onGround && m.f - (m.lastPress || 0) > 10) { press(m, input, jump); M.err = S2 ? (Math.random() - 0.5) * 20 : 0; }
+    if (jump && P.onGround && m.f - (m.lastPress || 0) > 10) { M.same = M.from === M.at ? (M.same || 0) + 1 : 0; M.from = M.at; press(m, input, jump); M.err = S2 ? (Math.random() - 0.5) * 20 : 0; }
     input.jump = m.hold > 0; if (m.hold > 0) m.hold--;
     input.left = dir < 0; input.right = dir > 0; input.down = false; input.fireHeld = false; input.runHeld = false;
     if (fire && m.f - (m.lastFire || 0) > 12) { input.fireBuf = 10; m.lastFire = m.f; }
