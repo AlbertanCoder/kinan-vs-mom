@@ -1303,6 +1303,12 @@ function lessonWon(b) {
     '.btool.bmorebtn{width:auto;padding:0 9px;font:700 13px/1 inherit;font-family:inherit;color:var(--gold)}' +
     '.xfoe{padding:0 3px;min-height:30px}.stage .xfoe canvas[data-foeico]{width:32px;height:28px;image-rendering:pixelated;display:block}' +
     '.bpanel.xmore{background:#11132b;left:6px;right:6px;top:6px;bottom:6px;width:auto;max-height:none;overflow:hidden;gap:4px}' +
+    /* sideways the level he builds is as big as the screen allows, like when he plays (💾 goes back to the list, and the menu); held upright the shelf of pieces takes the whole screen */
+    'html.sideways .app:has(.stage.buildmode:not([hidden])) .hud{display:none}html.sideways .app:has(.stage.buildmode:not([hidden])) .stage.buildmode{height:var(--sth);width:auto;max-width:none;margin:0 auto}' +
+    '@media (orientation:portrait) and (max-width:700px){.bpanel.xmore{position:fixed;z-index:60;top:max(8px,env(safe-area-inset-top,0px));bottom:max(8px,env(safe-area-inset-bottom,0px));left:8px;right:8px}' +
+    /* and the buttons stand above and under the picture, where there is room, so they cover nothing */
+    '.stage.buildmode{overflow:visible}.stage.buildmode .btools{top:auto;bottom:100%;padding:4px 6px 8px}.stage.buildmode .btools .bbot{position:absolute;left:6px;right:6px;top:calc(100% + 55.6vw + 6px);margin:0}.stage.buildmode .btools .btool{width:38px;height:38px;font-size:19px}.stage.buildmode .btools .bmorebtn{width:auto}.stage.buildmode .btools .bopt{min-height:38px}}' +
+    '@media (orientation:portrait) and (max-width:700px) and (max-height:620px){.stage.buildmode .btools .btool{width:31px;height:31px;font-size:16px}.stage.buildmode .btools .bmorebtn{width:auto}.stage.buildmode .btools .bopt{min-height:31px}}' +
     '.xhead{display:flex;justify-content:space-between;gap:6px;flex:none}.xtabs{display:flex;gap:4px;flex-wrap:wrap}' +
     '.xbody{overflow:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px}.xbody h4{margin:8px 0 4px;font-size:13px;color:var(--gold)}.xbody h4:first-child{margin-top:0}' +
     '.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}' +
