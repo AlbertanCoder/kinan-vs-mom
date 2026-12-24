@@ -19547,10 +19547,27 @@ function drawArch(tx, ty) {
      (the frame already shifted it by -camY), so no camY here: subtracting it again made the arch slide (Shad, 2026-10-29) */
   const gx = (tx - 1) * T - Math.round(camX), gy = (ty + 1) * T;
   if (gx <= -80 || gx >= W + 80) return;
-  ctx.fillStyle = '#f4f1e8'; ctx.fillRect(gx, gy - 42, 6, 42); ctx.fillRect(gx + 32, gy - 42, 6, 42);
-  ctx.fillStyle = '#d8b46a'; ctx.fillRect(gx - 4, gy - 50, 44, 8);
-  ctx.fillStyle = '#f6c445'; ctx.fillRect(gx + 13, gy - 58, 12, 9);
-  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(gx + 1, gy - 40, 1, 40); ctx.fillRect(gx + 33, gy - 40, 1, 40);
+  if (!archKept) archKept = paintArch();
+  ctx.drawImage(archKept, gx - 6, gy - 62);
+}
+/* the arch, drawn once and kept: white posts on stone feet, a wooden beam with a string of flags, a golden gift on top
+   (it was three plain boxes, and it stands at the end of every level) */
+let archKept = null;
+function paintArch() {
+  const c = document.createElement('canvas'); c.width = 50; c.height = 62;
+  const x = c.getContext('2d'), R = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+  for (const a of [6, 38]) {
+    R('#1b1220', a - 1, 19, 8, 43); R('#f4f1e8', a, 20, 6, 41); R('#c9c4d4', a + 4, 20, 2, 41); R('#ffffff', a, 20, 1, 41);
+    for (let y = 27; y < 54; y += 9) R('rgba(60,50,80,.22)', a, y, 6, 1);
+    R('#1b1220', a - 2, 55, 10, 7); R('#8d93a3', a - 1, 56, 8, 5); R('#b9bfcc', a - 1, 56, 8, 1); R('#6d7484', a - 1, 60, 8, 1);
+  }
+  ['#e8364b', '#f6c445', '#3fa9f5', '#44c55a'].forEach((col, k) => { const fx = 14 + k * 6; R(col, fx, 21, 5, 2); R(col, fx + 1, 23, 3, 2); R(col, fx + 2, 25, 1, 2); R('rgba(0,0,0,.2)', fx, 21, 5, 1); });   /* the flags */
+  R('#1b1220', 1, 11, 46, 10); R('#c98f4a', 2, 12, 44, 8); R('#e6b873', 2, 12, 44, 2); R('#9a6530', 2, 18, 44, 2);
+  R('rgba(90,50,20,.45)', 6, 15, 11, 1); R('rgba(90,50,20,.45)', 24, 16, 14, 1); R('rgba(90,50,20,.45)', 40, 15, 4, 1);
+  for (const a of [8, 40]) R('#5a3818', a, 14, 2, 2);
+  R('#1b1220', 18, 2, 14, 10); R('#f6c445', 19, 3, 12, 8); R('#ffe48a', 19, 3, 12, 2); R('#d99a24', 19, 9, 12, 2);   /* the golden gift */
+  R('#e8364b', 24, 3, 2, 8); R('#1b1220', 20, 0, 10, 3); R('#e8364b', 21, 1, 3, 2); R('#e8364b', 26, 1, 3, 2); R('#ff8a9a', 24, 1, 2, 2);
+  return c;
 }
 function drawAreaProps() {
   /* §4.1: every in-level seam is marked by a gate landmark; the level's goal is the same picket arch */
