@@ -285,7 +285,8 @@ class Act:
         a = {'id': self.id, 'name': self.name, 'cols': self.c, 'heights': H if own else '@H%d' % self.c}
         if self.extra.get('dark'): a['dark'] = self.extra['dark']
         a['s2checkpoints'] = self.cps
-        if self.talk: a['talk'] = self.talk
+        talk = [q for q in self.talk if not any(w in q[2] for w in getattr(self.L, 'quiet', ()))]   # (only the Christmas levels leave lines out)
+        if talk: a['talk'] = talk
         a['solid'] = sol
         if self.extra.get('open'): a['open'] = self.extra['open']
         if self.tiles: a['tiles'] = self.tiles

@@ -49,10 +49,16 @@ PITS = [(.0, [2, 2, 3, 2]), (.15, [2, 3, 2, 3, 2]), (.3, [3, 2, 3, 3, 2]), (.45,
 # the garland of bells in each level, a carol in four parts (index.html T1_TUNES). None in 6 (everybody is asleep) and 16 (its own toy is bells he must NOT touch)
 TUNES = {1: 'jingle', 2: 'deck', 3: 'house', 4: 'jolly', 5: 'tree', 7: 'wish', 8: 'king', 9: 'jingle', 10: 'joy', 11: 'deck', 12: 'house', 13: 'wish', 14: 'jolly', 15: 'king',
          17: 'tree', 18: 'joy', 19: 'auld', 20: 'jolly', 21: 'jingle', 22: 'king', 23: 'auld', 24: 'auld', 25: 'tree', 26: 'jolly', 27: 'joy', 28: 'wish', 29: 'jingle'}
+# Lines left out of the levels (2026-12-24, Shad: "there's some spots where they're talking too much"): chatter that came right on top of another line.
+# They are dropped when a level is written, so that not one brick or present moves
+QUIET = ["It's... around.", 'somebody built the biggest snow forts EVER', 'Robin. NOT now.', 'can I hear WIND on the phone? Are you on a ROOF', "just on... a very high floor", 'WOW. A real toy workshop!',
+         'a SLEIGH up there?!', 'Whose is it?', 'He tells jokes in his SLEEP.', 'Pancakes first, dear.', 'I can hear wind. Again.', "I'm... upstairs, Mom!", 'Not in front of the big man.',
+         "Everybody stay together! And where's your toque", 'MOTHER!', 'The lights are back ON!', 'Just a little bit more. Easy', "I've never been so happy to be this COLD"]
 def lv(W, n, name, theme, song, tier, hazard):
     W = dict(W, n=25 + (n - 1) // 6)   # (each Christmas world has its own number, so no two levels claim one slot)
     L = Level(W, 'xmas-%d' % n, (n - 1) % 6 + 1, name, theme, hazard=hazard, flags={'crawl': True, 'song': song})
     L.tier = RAMP.get(n, tier); L.busy = BUSY.get(n, L.tier); L.xn = n; _pw[0] = 0; L.land = LAND.get(n); L.gn = n
+    L.quiet = QUIET
     L.talk_run, L.talk_max = 4.2, 14   # how fast he really gets along (robot runs: 3.7 columns a second), and how far a line may be moved
     L.tune = TUNES.get(n)
     L.rope_rd_max = 0.0 if n < 19 else 0.45    # the easy rope gaps: two ropes, close together (World 4: three)

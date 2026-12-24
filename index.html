@@ -2235,8 +2235,14 @@ const S2_POSES = {
   swimA: ['....kkkkkkkk....', '...khhhhhhhhk...', '..khhsssssshhk..', '..khsddssddshk..', '.kSssskssksssSk.', '.kSssssssssssSk.', '.hksssussusssk..', 'sdhksssuusssk..s', 'skkrrrrrrrrrrkks', '.ksrrrryyrrrrsk.', '..krrrrwwrrrrk..', '..krrrrwwrrrrk..', '..krrrmmmrrrrk..', '..kjjjjjjjjjjk..', '.kjjjjk..kjjjjk.', 'JRJ..........JRJ', 'ww............ww', '................'],
   swimB: ['....kkkkkkkk....', '...khhhhhhhhk...', '..khhsssssshhk..', '..khsddssddshk..', '.kSssskssksssSk.', '.kSssssssssssSk.', '.hksssussusssk..', '.dhksssuusssk...', '.hkrrrrrrrrrrk..', 'dkrrrrryyrrrrrk.', 'hkrrrrrwwrrrrrk.', 'ksrrrrrwwrrrrrsk', 'ksrrrrmmmrrrrrsk', '..kjjjjjjjjjjk..', '...kjjjjjjjjk...', '....JRJ..JRJ....', '....www..www....', '................']
 };
+/* the Christmas levels: through a low gap on his hands and knees, not lying flat (Shad, 2026-12-24). 26 x 16, his head on the right */
+const X_CRAWL = {
+  A: ['..........................', '..............kkkkkkkk....', '.............khhhhhhhhk...', '............khhsssssshhk..', '..kkkkkkkkkkkhsddssddshk..', '..kjjjjjrrrkSssskssksssSk.', '..kjjjjjrrrkSssssssssssSk.', '..kjjjjjrrrhksssussusssk..', '..kjjjkjrrrdhksssuusssk...', '..kjjjkJmmmkrrrkkmmk......', 'kkkjjjkkkkkkrrrkkmmk......', 'ckkjjjkJJJkkrrrkkmmkk.....', 'cRjjjjkJJJkksskkkkSSkk....', 'cRjjjjkJJJkksssk.kSSSk....', 'ckkkkkkkkkkksssk.kSSSk....', 'kk.........kkkkk.kkkkk....'],
+  B: ['..........................', '..............kkkkkkkk....', '.............khhhhhhhhk...', '............khhsssssshhk..', '..kkkkkkkkkkkhsddssddshk..', '..kjjjjjrrrkSssskssksssSk.', '..kjjjjjrrrkSssssssssssSk.', '..kjjjjjrrrhksssussusssk..', '..kjjjjjkkrdhksssuusssk...', '..kJJjjjjkmmmmkrrrk.......', '.kkkkkjjjkkkkkkrrrk.......', 'kkckkkjjjk..kmkrrrk.......', 'kkcRjjjjjk.kkmkksskk......', 'kkcRjjjjjk.kSSSksssk......', 'kkckkkkkkk.kSSSksssk......', '.kkk.......kkkkkkkkk......']
+};
 function s2Poses(map, pant) {
   const o = {};
+  for (const k in X_CRAWL) o['x_crawl' + k] = bake(X_CRAWL[k].map((r) => (map ? r.replace(/[jrmyw]/g, (ch) => (ch === 'j' ? pant : (map[ch] || ch))) : r)));
   for (const k in S2_POSES) o['s2_' + k] = bake(S2_POSES[k].map((r, i) => (i >= 8 && map ? r.replace(/./g, (ch) => (ch === 'j' ? pant : (map[ch] || ch))) : r)));
   return o;
 }
@@ -2371,7 +2377,8 @@ const CH_H = 29, CH_BIG = CH_H / SP.cStand.height;   /* her size in a boss fight
 SP.litCandle = LIT_CANDLE.map((f) => bake(f));
 SP.goldCandle = LIT_CANDLE.map((f) => bake(recolor(f, { P: 'y', w: 'Y', t: 'n' })));   /* the rare golden candle: gold stripes, warm base */
 const CANDLE_FLICK = [0, 1, 0, 2];
-const candleImg = (t, gold) => (gold ? SP.goldCandle : SP.litCandle)[CANDLE_FLICK[Math.floor(Math.abs(t) / 6) % 4]];
+/* in a Christmas level it is a candy cane, wherever a candle is drawn: out of a gift, a secret's three, in a magpie's beak (Shad, 2026-12-24: "I'm still seeing candles coming out of boxes") */
+const candleImg = (t, gold) => L && L.levelId && isXmas(L.levelId) ? (gold ? goldCaneImg() : picKeep('caneimg', 9, 13, () => s2TreatPaint('candycane', 1, 3))) : (gold ? SP.goldCandle : SP.litCandle)[CANDLE_FLICK[Math.floor(Math.abs(t) / 6) % 4]];
 SP.sStand = bake(legs(SHAD, LEGS.stand, 'n'));
 SP.sWalk = bake(legs(SHAD, LEGS.walk, 'n'));
 SP.sJump = bake(legs(SHAD, LEGS.jump, 'n'));
@@ -9994,6 +10001,7 @@ function sparks(x, y, n, colors) {
   }
 }
 function pop(x, y, txt, t, color, coin) {
+  if (/candle/i.test(txt) && L && L.levelId && isXmas(L.levelId)) txt = caneWords(txt);
   /* the same words already floating at this spot are replaced, not stacked (a combo's four "JAB 3%" read as one); a
      different label right here starts just above the ones already floating, so they never print on top of each other */
   for (let k = pops.length - 1; k >= 0; k--) { const q = pops[k]; if (q.txt === txt && Math.abs(q.x - x) < 16 && Math.abs(q.y - y) < 14) pops.splice(k, 1); }
@@ -11656,7 +11664,9 @@ function glitchyShowWay(sp) {
   if (arenaSpot(sp)) { arenaHelp(L.arena); return; }   /* B1: in a boss fight Glitchy pesters the boss instead */
   const tx = Math.floor(sp.x / T);
   /* the deadly gap nearest the spot: nothing to stand on in the bottom two rows */
-  const pit = (c) => c > 0 && c < L.w - 1 && !solid(c, ROWS - 1) && !solid(c, ROWS - 2) && tileAt(c, ROWS - 1) !== 7 && tileAt(c, ROWS - 2) !== 7;
+  /* Christmas: a pit there is a trench with a floor far down, which the test never saw: he promised a safe path and made none (2026-12-24) */
+  const xm = isXmas(L.levelId) && L.s2, trench = (c) => L.s2.hazards.some((Z) => !Z.soft && c * T + 8 > Z.x0 && c * T + 8 < Z.x1);
+  const pit = (c) => c > 0 && c < L.w - 1 && (xm ? trench(c) : !solid(c, ROWS - 1) && !solid(c, ROWS - 2) && tileAt(c, ROWS - 1) !== 7 && tileAt(c, ROWS - 2) !== 7);
   let best = null;
   for (let d = 0; d <= 8 && best == null; d++) { if (pit(tx - d)) best = tx - d; else if (pit(tx + d)) best = tx + d; }
   let made = 0, toX = sp.x + 10 * T;
@@ -11669,6 +11679,7 @@ function glitchyShowWay(sp) {
     let r = ROWS - 1;
     while (r > 0 && solid(c0 - 1, r - 1)) r--;
     if (!solid(c0 - 1, r)) r = ROWS - 3;
+    if (xm && L.tw && L.tw.floorY && L.tw.floorY[c0 - 1] > r * T) r = Math.floor(L.tw.floorY[c0 - 1] / T);   /* (the ground itself, not the top of a toy that stands on the edge) */
     for (let c = c0; c <= c1; c++) {
       if (tileAt(c, r)) continue;   /* only empty cells: it can never trap Kinan or bury anything */
       L.g[(r + (L.up | 0)) * L.w + c] = 1;
@@ -12232,7 +12243,7 @@ function updatePets() {
         const nearBosses = boss === 'fight' ? bosses.filter((b) => !b.out && Math.abs(b.x - P.x) < 170) : [];
         if (nearFoes.length || nearBosses.length) {
           nearFoes.forEach((f) => {
-            f.stun = Math.max(f.stun || 0, 90);
+            f.stun = Math.max(f.stun || 0, 90); if (f.vx) f.goVx = f.vx;   /* (where he was going: updateFoes gives it back in the Christmas levels) */
             f.vx = 0; f.charge = 0;
             popIn(f.x - 8, f.y - 10, 'WOOF! STUNNED', 40, '#7be3a3');
           });
@@ -16878,7 +16889,7 @@ T1.shiny = {
       const b = q.B[0], dx = q.hx - q.x, dy = q.hy - q.y, d = Math.hypot(dx, dy); if (!b && d > 40) { q.x = q.hx; q.y = q.hy; } const v = Math.min(5, d); if (d < 4) { q.s = 'home'; q.x = q.hx; q.y = q.hy; q.cd = 20; } else { q.x += dx / d * v; q.y += dy / d * v; }
     }
     /* the fat one: a trade */
-    const f = q.fat; if (f) { f.t++; if (!f.got && (q.s === 'carry' && Math.abs(cx - f.x) < 34 && Math.abs(P.y + P.h - f.y) < 40)) { f.got = 1; q.s = 'gone'; const c = o.fat[2] || 5; addCandle(c); updHud(); SFX.win(); t1Pop(f.x, f.y - 50, 'KAK! (DEAL!)', '#8fd0f8', 90); pop(P.x - 14, P.y - 16, '+' + c + ' CANDY CANES!', 80, '#f6c445'); sparks(f.x, f.y - 20, 26, ['#ffd85a', '#e8364b', '#fff', '#44c55a']); } }
+    const f = q.fat; if (f) { f.t++; if (!f.got && (q.s === 'carry' && Math.abs(cx - f.x) < 34 && Math.abs(P.y + P.h - f.y) < 40)) { f.got = 1; q.s = n ? 'back' : 'gone';   /* (Shad, 2026-12-24: he traded it, dropped down again and could never get back up: the flock's shiny flies home and can be used again) */ const c = o.fat[2] || 5; addCandle(c); updHud(); SFX.win(); t1Pop(f.x, f.y - 50, 'KAK! (DEAL!)', '#8fd0f8', 90); pop(P.x - 14, P.y - 16, '+' + c + ' CANDY CANES!', 80, '#f6c445'); sparks(f.x, f.y - 20, 26, ['#ffd85a', '#e8364b', '#fff', '#44c55a']); } }
     /* the flock */
     let sat = 0;
     for (const b of q.B) {
@@ -16892,6 +16903,7 @@ T1.shiny = {
       else { b.on = false; const v = Math.min(q.s === 'carry' && !P.onGround ? 7 : 5.2, d * 0.14 + 0.8); b.x += dx / (d || 1) * v; b.y += dy / (d || 1) * v; if (Math.abs(dx) > 3) b.f = dx > 0 ? 1 : -1; }
     }
     q.up = q.s === 'carry' && n && q.B[n - 1].on === false && Math.abs(q.B[n - 1].x - cx) < 60;
+    if (q.hint > 0) q.hint--; if (o.lift && q.up && P.onGround && !q.hint && P.x < (q.c + o.house[0]) * T) { q.hint = 300; t1Pop(cx, P.y - 40, 'HOLD JUMP: THEY LIFT YOU!', '#8fd0f8', 120); }
     if (q.s === 'rest' && n && sat === n && q.t % 34 === 0) { AudioSys.tone(700 + (q.t % 5) * 60, 0.05, { type: 'square', vol: 0.03 }); if (q.t % 102 === 0) t1Pop(q.x, q.y - 26, ['KAK!', 'MINE!', 'NO, MINE!'][(q.t / 102 | 0) % 3], '#c9d8ea', 40); }
     if (q.up && P.onGround && q.t % 20 === 0) for (const m of foes) if (m.alive && !m.arena && Math.abs(m.x - P.x) < 58 && Math.abs(m.y - P.y) < 40) { m.stun = 80; popIn(m.x - 8, m.y - 10, 'EEK! BIRDS!', 40, '#8fd0f8'); }   /* a flock behind him: the gang holds still */
     /* the bridge: a plank more for as long as they sit on the plate */
@@ -17002,23 +17014,25 @@ T1.chim = {
     const o = q.o, cx = P.x + P.w / 2, feet = P.y + P.h, vis = Math.abs(q.x - camX - W / 2) < W * 0.62; q.t++;
     if (o.plug && !q.mate) q.mate = L.s2.toy1.find((p) => p.k === 'chim' && p.o.id === o.plug);
     const big = q.mate && q.mate.stuck > 0, H0 = (big ? o.big : o.up) * T, k = q.t % T1_PUFF, on = P.onGround && Math.abs(cx - q.x) < q.w / 2 + 4 && Math.abs(feet - q.y) < 3; q.tall = H0;
-    q.sw += ((q.stuck ? 1 : k >= T1_PUFF - T1_TELL ? 0.75 : 0) - q.sw) * 0.14;
+    q.sw += ((q.stuck ? 1 : k >= T1_PUFF - T1_TELL ? 0.75 : 0) - q.sw) * 0.14; if (q.told > 0) q.told--;
     if (q.stuck) { q.J.length = 0; if (--q.stuck <= 0) { const g = q.g; g.s = 'air'; g.t = 0; g.fx = q.x; g.fy = q.y - 6; g.tx = q.gx; g.ty = q.gy; g.top = 90; SFX.pew(); AudioSys.noise(0.3, { filter: 'lowpass', freq: 500, vol: 0.2 }); if (vis) t1Pop(q.x, q.y - 40, 'PTOO!', '#ffffff', 50); dust(q.x, q.y, 10, '#c9d3e6'); } else if (vis && q.stuck % 40 === 0) { AudioSys.tone(90, 0.12, { type: 'square', vol: 0.05 }); if (q.stuck % 160 === 0) t1Pop(q.x, q.y - 34, 'MMMPH!', '#c9d8ea', 40); } }
     else {
       if (k === T1_PUFF - T1_TELL && vis) AudioSys.tone(big ? 70 : 110, 0.28, { type: 'triangle', vol: 0.07, slide: 40 });
       if (k === 0) { q.blow = T1_BLOW + (big ? 40 : 0); q.py = q.y; q.n = (q.n | 0) + 1; q.J.push({ y: q.y, t: 0, big: big }); if (vis) { AudioSys.noise(big ? 0.5 : 0.28, { filter: 'lowpass', freq: big ? 700 : 900, vol: big ? 0.22 : 0.12 }); if (big) { shake = Math.max(shake, 4); t1Pop(q.x, q.y - 30, 'WHOOOOSH!', '#ffffff', 60); } else if (q.n % 4 === 2) t1Pop(q.x, q.y - 26, ['COUGH!', 'POOF!', 'AH-CHOO!'][(q.n >> 2) % 3], '#c9d8ea', 40); if (q.n % 3 === 0) L.t1.bits.push({ x: q.x, y: q.y - 8, vx: rand(-1.6, 1.6), vy: -5.5, a: 0, va: 0.2, t: 70, s: 3, c: ['#e8364b', '#44c55a', '#f6c445'][q.n % 9 / 3 | 0] }); } }
+      /* (Shad, 2026-12-24: "I'm going through them and they're not lifting me up") a cloud he can see and touches always takes him along: the last ones, and also when he jumps into it */
+      if (!P.dead && feet > q.y - H0 + 4 && feet <= q.y + 6 && Math.abs(cx - q.x) < q.w / 2 + 9 && q.J.some((j) => T1.chim.puffAt(q, j) > 0.25 && Math.abs(P.y + P.h / 2 - Math.max(j.y, q.y - H0) - 10) < 22)) { q.ride = 1; q.blow = Math.max(q.blow | 0, 4); }
       if (q.blow > 0) {
         q.blow--; const v = big ? 5.4 : 4.2;
         if (on) { q.ride = 1; P.squash = 0; }
         if (!P.dead && Math.abs(cx - q.x) < q.w / 2 + 9 && feet <= q.y + 6 && feet > q.y - H0) {
-          if (q.ride || P.vy > -1) { q.ride = 1; P.vy = Math.max(-v, P.vy - 1.5); P.onGround = false; P.coyote = 0; P.cuttable = false; L.t1Over = 2; if (q.blow < 3) q.blow = 3; if (frame % 4 === 0) L.t1.bits.push({ x: cx + rand(-7, 7), y: feet + 4, vx: rand(-0.4, 0.4), vy: 0.4, a: 0, va: 0.05, t: 18, s: 3, c: '#e4eaf6' }); }
-        } else if (q.ride) { q.ride = 0; q.blow = 0; if (P.vy < -3.2) P.vy = -3.2; }
+          { q.ride = 1; if (P.vy > -v) P.vy = Math.max(-v, P.vy - 1.5); P.onGround = false; P.coyote = 0; P.cuttable = false; L.t1Over = 2; if (q.blow < 3) q.blow = 3; if (frame % 4 === 0) L.t1.bits.push({ x: cx + rand(-7, 7), y: feet + 4, vx: rand(-0.4, 0.4), vy: 0.4, a: 0, va: 0.05, t: 18, s: 3, c: '#e4eaf6' }); }
+        } else if (q.ride) { q.ride = 0; q.blow = 0; if (P.vy < -3.2) P.vy = -3.2; if (o.plug && !big && !q.told) { q.told = 260; t1Pop(q.x, q.y - 104, 'TOO WEAK FOR THAT WALL!', '#ffe07a', 130); if (q.mate) t1Pop(q.mate.x, q.mate.y - 58, 'PLUG THIS ONE!', '#ffe07a', 200); } }
       } else q.ride = 0;
     }
     for (let i = q.J.length - 1; i >= 0; i--) { const j = q.J[i]; j.t++; j.y -= j.big ? 5.4 : 4.2; if (j.t > 60) q.J.splice(i, 1); }
     /* the present he kicks in */
     const g = q.g; if (g) {
-      if (g.s === 'home') { g.t++; if (Math.abs(cx - g.x) < 74 && !g.told && P.onGround) { g.told = 1; t1Pop(g.x, g.y - 26, 'KICK IT IN!', '#ffffff', 90); }
+      if (g.told > 0) g.told--; if (g.s === 'home') { g.t++; if (Math.abs(cx - g.x) < 74 && !g.told && P.onGround) { g.told = 240; t1Pop(g.x, g.y - 26, 'KICK IT IN!', '#ffffff', 90); }
         if (P.kickT > 0 && P.kickT < KICK_F && Math.abs(P.y + 9 - g.y) < 22 && Math.abs(g.x - cx) < 32) { g.s = 'air'; g.t = 0; g.fx = g.x; g.fy = g.y; const good = true; g.tx = good ? q.x : g.x; g.ty = good ? q.y - 4 : g.y; g.top = 46; g.into = good; hitStop = Math.max(hitStop, 3); SFX.thud(); } }
       else if (g.s === 'air') { const m = Math.min(1, ++g.t / 34); g.x = g.fx + (g.tx - g.fx) * m; g.y = g.fy + (g.ty - g.fy) * m - Math.sin(m * Math.PI) * g.top; g.a = m * 6.284; if (m >= 1) { g.a = 0; if (g.into) { g.into = false; g.s = 'in'; q.stuck = Math.round(900 * (tough().soft ? 1.4 : tough().more ? 0.75 : 1)); q.blow = 0; SFX.gift(); shake = Math.max(shake, 3); t1Pop(q.x, q.y - 40, 'PLUGGED!', '#ffe07a', 70); dust(q.x, q.y, 8, '#ffffff'); } else { g.s = 'home'; g.t = 0; dust(g.x, g.y + 7, 3); } } }
     }
@@ -17036,6 +17050,7 @@ T1.chim = {
     if (o.plug && q.mate) { const m = q.mate, a = Math.min(q.x, m.x) - ox + m.w / 2 - 2, b = Math.max(q.x, m.x) - ox - w / 2 + 2, v = Math.max(m.y, y) + 23; F('#1b1220', a, v, b - a, 9); F('#8a93a8', a, v + 1, b - a, 7); F('#c9d3e6', a, v + 2, b - a, 2); for (let u = a + 8; u < b - 4; u += 22) F('#5a6278', u, v, 4, 9); if (m.stuck) { const d = q.x > m.x ? 1 : -1; for (let u = 0; u < 3; u++) { const z = ((frame / 26 + u / 3) % 1); F('#ffe07a', d > 0 ? a + z * (b - a - 5) : b - 5 - z * (b - a - 5), v + 3, 5, 3); } } }
     if (q.g) { const g = q.g; if (g.s === 'in') T1.chim.gift(q.x - ox, y - 5 - sw, 0); else { if (g.s === 'home') { const b = Math.sin(frame / 12) * 3, u = Math.round(q.x - ox), v = Math.round(y - 34 + b); ctx.globalAlpha = 0.5; T1.chim.gift(u, v, 0); ctx.globalAlpha = 0.9; F('#ffe07a', u - 1, v + 11, 3, 6); F('#ffe07a', u - 4, v + 15, 9, 2); F('#ffe07a', u - 2, v + 17, 5, 2); ctx.globalAlpha = 1; } T1.chim.gift(g.x - ox, g.y - (g.s === 'home' && frame % 110 < 16 ? Math.abs(Math.sin(frame % 110 / 16 * Math.PI)) * 5 : 0), g.a); } }
   },
+  puffAt(q, j) { const top = q.y - q.tall; return j.y < top ? 1 - clamp((top - j.y) / 60, 0, 1) : 1; },   /* how much of this cloud is still to be seen */
   gift(x, y, a) { ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (a) ctx.rotate(a); ctx.fillStyle = '#1b1220'; ctx.fillRect(-9, -9, 18, 17); ctx.fillStyle = '#44a55a'; ctx.fillRect(-8, -8, 16, 15); ctx.fillStyle = '#6fd085'; ctx.fillRect(-8, -8, 16, 3); ctx.fillStyle = '#ffe07a'; ctx.fillRect(-2, -8, 4, 15); ctx.fillRect(-8, -2, 16, 3); ctx.fillRect(-5, -12, 4, 4); ctx.fillRect(1, -12, 4, 4); ctx.restore(); },
   front(q, ox) { for (const j of q.J) { const u = q.x - ox, top = q.y - q.tall, y = Math.max(j.y, top), m = j.y < top ? clamp((top - j.y) / 60, 0, 1) : 0, R = (j.big ? 17 : 12) + m * 8; if (m >= 1) continue; ctx.globalAlpha = 0.85 * (1 - m); for (const [a, b, c, col] of [[-0.8, 0.3, 0.75, '#aab6d0'], [0.8, 0.3, 0.75, '#aab6d0'], [0, 0.1, 1, '#d5ddec'], [-0.5, -0.3, 0.62, '#f2f6ff'], [0.4, -0.35, 0.55, '#f2f6ff']]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(u + a * R, y + b * R + 10, c * R, 0, 6.284); ctx.fill(); } ctx.globalAlpha = 1; } }
 };
@@ -18035,8 +18050,12 @@ function updateFoes() {
     f.t++;
     if (f.hurtT > 0) f.hurtT--;
     if (f.dizzy > 0) { foeDizzyTick(f); continue; }   /* taekwondo: kicked — knocked back, then dizzy (stompable, harmless) */
+    /* Christmas (Shad, 2026-12-24: the snowballs froze when the dog barked, and "they didn't ever unstuck"): a stunned foe keeps its walk for
+       afterwards, and falls to the floor if it was in the air */
+    const xm = isXmas(L.levelId); if (xm && (f.stun > 0 || f.distract > 0)) { if (f.vx) f.goVx = f.vx; else if (!f.goVx && !f.perchVx && f.def.beh === 'walker' && f.baseVx) f.goVx = Math.abs(f.baseVx) * (f.face < 0 ? -1 : 1); if (f.def.beh !== 'flyer') { f.vy = Math.min(6.5, (f.vy || 0) + 0.3); f.vx = 0; moveY(f); } }
     if (f.stun > 0) { f.stun--; f.vx = 0; f.charge = 0; continue; }
     if (f.distract > 0) { f.distract--; f.vx = 0; continue; }
+    if (xm && f.goVx) { if (!f.vx) f.vx = f.goVx; f.goVx = 0; }
     const beh = f.def.beh;
     if (beh === 'flyer') {
       if (f.flee) {   /* a magpie getting away (with a candle, if it got one) */
@@ -20554,13 +20573,14 @@ function drawPlayer() {
   if (P.slam && KS.slam_tuck) img = KS.slam_tuck;   /* the butt slam: tucked for the spin and the drop, sitting for the landing */
   else if (P.slamLand > 0 && P.onGround && KS.slam_sit) img = KS.slam_sit;
   /* Season 2 poses (block "SEASON 2 MOVES"): his back on a ladder or vine, hands up on a ledge, strokes in water, the kick off a wall */
-  let s2face = 0, s2dx = 0, s2dy = 0, s2lie = false;
+  let s2face = 0, s2dx = 0, s2dy = 0, s2lie = false, xcrawl = false;
   if (L.s2 && !P.slam && KS.s2_climbA) {
     if (P.s2climb || (P.s2ledge && P.s2ledge.pull)) { img = Math.floor(P.anim * 2) % 2 ? KS.s2_climbA : KS.s2_climbB; s2face = 1; }
     else if (P.s2ledge) { img = KS.s2_hang; s2face = 1; s2dx = P.s2ledge.d * 5; }
     else if (P.s2swim && !P.onGround) img = P.s2stroke > 0 || Math.floor(frame / 40) % 2 ? KS.s2_swimA : KS.s2_swimB;
     else if (P.s2lock > 4 && KS.kick_air) { img = KS.kick_air; s2face = -P.face; }   /* the taekwondo kick off the wall: his foot on it */
     else if (P.s2rope || P.s2bar) { img = KS.s2_hang; s2face = 1; }   /* hands up on a rope or the monkey bars */
+    else if (P.s2crawl && isXmas(L.levelId) && KS.x_crawlA && !kpose) { img = Math.floor(P.anim * 1.5) % 2 ? KS.x_crawlB : KS.x_crawlA; xcrawl = true; }   /* on his hands and knees */
     else if (P.s2crawl) { img = Math.floor(P.anim * 3) % 2 ? KS.kWalk : KS.kStand; s2lie = true; }   /* down flat, head first (Shad's audit: he stood up in the tunnel) */
     else if (P.s2glide) {   /* his jacket open like a kite over his head */
       img = KS.s2_hang; s2face = 1; const gx = Math.round(P.x + P.w / 2 - camX), gy = Math.round(P.y) - 8, fl = Math.floor(frame / 8) % 2;
@@ -20598,7 +20618,16 @@ function drawPlayer() {
   if (s2lie) { ctx.translate(0, -8 + (Math.floor(P.anim * 3) % 2)); ctx.rotate(P.face * 1.5708); ctx.translate(0, 9); }   /* crawling: lying forward, a little wriggle */   /* the butt slam: one full spin round his middle */
   ctx.scale(scaleX, scaleY);
   ctx.translate(-8, -18);
-  if ((s2face || P.face) < 0) { ctx.translate(16, 0); ctx.scale(-1, 1); }
+  /* Christmas: he turns around like everybody else there, narrow for a moment like a paper figure (Shad, 2026-12-24: "That paper feeling, I think we can do."). Only the picture: he moves, jumps and kicks as before */
+  const tn = isXmas(L.levelId) ? xTurn(P, P.x + P.w / 2, P.face, false) : null, tk = tn && !s2face && !kpose && !P.slam && !P.dead && tn.k < 1 ? tn : null;
+  if (tk) { const k = Math.round(tk.k * 16) / 16; window.__k11Draw.turn = k; ctx.translate(8 - 8 * k, 0); ctx.scale(k, 1); }
+  if ((s2face || (tk ? tk.face : P.face)) < 0) { ctx.translate(16, 0); ctx.scale(-1, 1); }
+  if (xcrawl) {
+    ctx.drawImage(outlined(img), -8, 1); const b = beltOf(beltRank()); window.__k11Draw.belt = b.color; window.__k11Draw.crawl = 1; window.__k11Draw.kick = null;
+    ctx.fillStyle = b.color; ctx.fillRect(0, 7, 2, 4); ctx.fillStyle = b.dark; ctx.fillRect(0, 10, 2, 1);
+    ctx.translate(3, 7); ctx.scale(1, 0.6); drawKinanHat(0, 0, progress.hat); if (P.toque) xToque(8, 1, 0.8, 1); if (P.hat) { ctx.fillStyle = '#f6c445'; ctx.fillRect(2, -4, 12, 3); ctx.fillRect(0, -2, 16, 2); }
+    ctx.restore(); ctx.globalAlpha = 1; xPowerBar(sx, sy); return;
+  }
   if (L && isXmas(L.levelId)) { if (img === KS.kStand && walking && P.skid <= 3) img = xStep(KS.kWalk, img, Math.floor(P.anim) + 1); img = xLive(img); }
   ctx.drawImage(outlined(img), -1, -1);   /* a dark outline so he stands out from busy rooms */
   drawBeltOn(ctx, beltRank());   /* taekwondo: his belt, tied at the waist (the colour he has earned) */
@@ -23295,7 +23324,7 @@ function draw() {
   drawXcast();   /* the Christmas levels: the family, the pets and the guests */
   drawGoal();
   if (L.arena) drawArena();   /* B1: gates, floor marks, the boss and its tells */
-  for (const f of foes) { drawFoe(f); if (f.dizzy > 0 && f.alive) drawDizzy(f); }
+  for (const f of foes) { drawFoe(f); if ((f.dizzy > 0 || f.stun > 0 && isXmas(L.levelId)) && f.alive) drawDizzy(f); }
   for (const b of bosses) { drawBoss(b); drawBrickRexCore(b); drawAlphaReunion(b); }
   drawHelpers();
   drawPets();
@@ -25486,7 +25515,7 @@ TOY2.stone = {
         if (o.bell != null && s.vx < 0 && s.x < o.X(o.bell + 1) + 8 && !o.rang) { o.rang = true; s.vx *= -0.7; [1047, 1319, 1568, 2093].forEach((f, i) => AudioSys.tone(f, 0.25, { type: 'triangle', vol: 0.08, at: i * 0.08 })); pop(o.X(o.bell) + 4, o.Y(8), 'DING DING!', 60, '#ffe27a'); }
         if (o.net != null && !o.goals && s.vx > 0 && s.x > o.X(o.net) + 8) this.goal(o, s);
         if (o.goals && o.net != null && s.x > o.X(o.net) - 4 && s.x > o.X(o.net) + 14) { s.x = o.X(o.net) + 14; s.vx = 0; s.st = 'in'; }
-        if (o.crack && !o.plug && s.x > o.X(o.crack[0]) + 2 && s.x < o.X(o.crack[1] + 1) - 2) { s.st = 'fall'; s.vy = 1; s.vx = 0; }
+        if (o.crack && !o.plug && !o.all.some((q) => q.st === 'fall') && s.x > o.X(o.crack[0]) + 2 && s.x < o.X(o.crack[1] + 1) - 2) { s.st = 'fall'; s.vy = 1; s.vx = 0; }
         if (P.onGround && !P.dead && Math.abs(s.vx) > 2.2 && Math.abs(P.x + 5 - s.x) < 13 && P.y + P.h > s.y - 6 && (s.x - P.x - 5) * s.vx < 0 && !(P.kickT > 0) && !(o.hop > L.tw.t)) { o.hop = L.tw.t + 50; P.vy = -4.4; P.onGround = false; pop(P.x - 8, P.y - 16, 'WHOOPS!', 40, '#ffffff'); SFX.pop(); }   /* it whips his feet away (nothing hurts) */
         const dx = P.x + P.w / 2 - s.x;   /* a stone at rest is in his way: on the ice he would slide right past it (he can hop over) */
         if (!P.onGround || P.dead || Math.abs(dx) >= 13 || !s.side) s.side = dx < 0 ? -1 : 1;
@@ -30177,8 +30206,9 @@ function xcastDraw(c, x, y) {
   if (c.who === 'dad') xjDraw(c, x, yy - img.height - 11);
 }
 /* a red Christmas toque: white brim, white bobble. (x, y): the middle of the brow */
+const goldCaneImg = () => picKeep('goldcane', 8, 12, () => { ['  00000 ', ' 0ababa0', '0ab000b0', '0b0  0a0', ' 0   0b0', '     0a0', '     0b0', '     0a0', '     0b0', '     0a0', '     0b0', '      0 '].forEach((r, j) => [...r].forEach((q, i) => { if (q !== ' ') { ctx.fillStyle = q === '0' ? '#1b1220' : q === 'a' ? '#f6c445' : '#fff3b0'; ctx.fillRect(i, j, 1, 1); } })); });
 function xGoldCane(x, y, s) {   /* the golden candy cane, the rare one hidden in every Christmas level */
-  const im = picKeep('goldcane', 8, 12, () => { ['  00000 ', ' 0ababa0', '0ab000b0', '0b0  0a0', ' 0   0b0', '     0a0', '     0b0', '     0a0', '     0b0', '     0a0', '     0b0', '      0 '].forEach((r, j) => [...r].forEach((q, i) => { if (q !== ' ') { ctx.fillStyle = q === '0' ? '#1b1220' : q === 'a' ? '#f6c445' : '#fff3b0'; ctx.fillRect(i, j, 1, 1); } })); });
+  const im = goldCaneImg();
   ctx.drawImage(im, Math.round(x), Math.round(y), Math.round(8 * s), Math.round(12 * s));
 }
 const XTOQUE = ['    0000        ', '   0wwww0       ', '   0wwww0       ', '   0wwwg0       ', '   0wggg00      ', '    0rrrrr0     ', '   0rhrrrrr0    ', '   0rhrrrrd0    ', '  0rrhrrrrrd0   ', '  0rhrrrrrrrd0  ', ' 0rrrrrrrrrrdd0 ', '0wwwwwwwwwwwwww0', '0wwwwwwwwwwwwww0', '0gggggggggggggg0'];
@@ -33822,8 +33852,8 @@ Object.assign(S2BG_LAYERS, {
   /* rooftop after rooftop, chimneys puffing, lights along the eaves */
   xroofs(o, p1, p2) { s2bgRep(p2, 110, (x, k) => {
     const y = 126 + s2bgH(k, 3) * 9, c = ['#4a2f4a', '#33406e', '#3d4a3f'][s2bgH(k, 3)];
-    ctx.fillStyle = '#6b3a34'; ctx.fillRect(x + 74, y - 34, 13, 30); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 72, y - 37, 17, 4);
-    for (let q = 0; q < 4; q++) { const u = (frame / 3 + q * 12 + k * 9) % 48; ctx.fillStyle = 'rgba(220,230,245,' + (0.4 - u / 130).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(x + 80 + Math.sin(u / 8) * 4, y - 40 - u, 3 + u / 10, 0, 6.284); ctx.fill(); }
+    /* (dim, and only a thread of smoke: Shad took this smoke for the clouds that lift him, 2026-12-24) */ ctx.fillStyle = '#3f2c46'; ctx.fillRect(x + 74, y - 34, 13, 30); ctx.fillStyle = '#7683b4'; ctx.fillRect(x + 72, y - 37, 17, 3);
+    for (let q = 0; q < 4; q++) { const u = (frame / 3 + q * 12 + k * 9) % 48; ctx.fillStyle = 'rgba(150,165,210,' + (0.16 - u / 340).toFixed(3) + ')'; ctx.fillRect(Math.round(x + 80 + Math.sin(u / 8) * 3), Math.round(y - 42 - u * 0.5), 2, 4); }
     ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - 6, y + 22); ctx.lineTo(x + 50, y - 22); ctx.lineTo(x + 106, y + 22); ctx.fill(); ctx.fillRect(x, y + 20, 100, 60);
     ctx.fillStyle = '#eaf2fa'; ctx.beginPath(); ctx.moveTo(x + 8, y + 11); ctx.lineTo(x + 50, y - 24); ctx.lineTo(x + 92, y + 11); ctx.lineTo(x + 84, y + 12); ctx.lineTo(x + 50, y - 12); ctx.lineTo(x + 16, y + 12); ctx.fill();
     ctx.fillStyle = '#ffe08a'; ctx.fillRect(x + 43, y + 2, 14, 12); ctx.fillStyle = c; ctx.fillRect(x + 49, y + 2, 2, 12);
@@ -41928,6 +41958,7 @@ window.__k11 = window.__k11DevOnly() ? {
   s2Freeze: (on) => { if (L && L.s2) L.s2.freeze = !!on; return !!(L && L.s2 && L.s2.freeze); },
   s2: () => (L && L.s2 ? { bosses: L.s2.bosses.map((b) => ({ kind: b.kind, state: b.state, hits: b.hits, hole: b.hole, tideY: b.tideY, summitY: b.summitY, crab: b.crab ? { x: b.crab.x, w: b.crab.w, h: b.crab.h, st: b.crab.st } : null })), cps: L.s2.cps.map((c) => c.hit), goldGot: !!L.s2.goldGot, warps: L.s2.warps.map((w) => w.still), me: { slam: P.slam || null, warp: !!P.s2warp, climb: !!P.s2climb, ledge: !!P.s2ledge, swim: !!P.s2swim, kick: !!P.s2kick, inv: P.inv }, stats: L.s2.stats, locked: s2GoalLocked(), cleared: !!L.cleared } : null),
   ropeTune: (o) => Object.assign(S2_ROPE, o || {}),   /* dev: the real rope's numbers (S2_ROPE) */
+  candlePic: (gold) => candleImg(0, gold).toDataURL(),
   s2info: () => ({ crawl: !!P.s2crawl, rope: P.s2rope ? { th: P.s2rope.th, om: P.s2rope.om, r: P.s2rope.r, len: P.s2rope.len, ring: P.s2rope.ring, t: P.s2rope.t } : null, bar: !!P.s2bar, glide: !!P.s2glide, skate: !!P.s2skate, sk: P.s2sk || 0, dash: P.s2dash || 0,
     ropeMiss: L && L.s2 ? L.s2.ropeMiss : 0,
     ropes: L && L.s2 ? L.s2.ropes.map((R) => { const th = s2RopeAt(R), hx = P.x + P.w / 2 - R.ax, hy = P.y + 3 - R.ay; return { ax: R.ax, ay: R.ay, len: R.len, along: Math.round(hx * Math.sin(th) + hy * Math.cos(th)), off: Math.round(Math.abs(hx * Math.cos(th) - hy * Math.sin(th))) }; }) : [], ropeCd: P.s2ropeCd || 0, ph: P.h,
@@ -42058,7 +42089,7 @@ window.__k11 = window.__k11DevOnly() ? {
   petAbilityTick: (n) => { for (let k = 0; k < n; k++) tickCompanionTimers(); return window.__k11.petInfo(); },
   /* the pet probe (tools/pet-probe.mjs): petProbe(fn) runs fn after every pet update; petWorld() is what it reads */
   petProbe: (fn) => { petProbeFn = typeof fn === 'function' ? fn : null; return !!petProbeFn; },
-  petWorld: () => ({ P: P, pets: pets, L: L, candles: candles, items: items, camX: camX, camY: camY, frame: frame, deaths: deaths, W: W, T: T, ROWS: ROWS, solid: solid, tileAt: tileAt, slopeSurfaceY: slopeSurfaceY,
+  petWorld: () => ({ P: P, pets: pets, L: L, candles: candles, items: items, foes: foes, camX: camX, camY: camY, frame: frame, deaths: deaths, W: W, T: T, ROWS: ROWS, solid: solid, tileAt: tileAt, slopeSurfaceY: slopeSurfaceY,
     s2InWater: s2InWater, draw: draw, cv: cv, input: input, update: update, progress: progress, setFrame: (n) => { frame = n; } }),
   petTickPets: (n) => { for (let k = 0; k < n; k++) updatePets(); return window.__k11.petInfo(); },
   petBark: (offscreen) => {
