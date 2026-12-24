@@ -5,7 +5,9 @@
    On the game's own picture itself: light and shadow (light), mirrors in water, ice and wet streets (mirror). */
 window.KV_FX = function (G) {
   'use strict';
-  const T = 16, W = 432, H = 240, cv = G.cv, stage = cv.parentNode, TAU = 6.2832;
+  /* W, H: the part of the level that is seen; VT: extra sky above it when a phone is held upright (the picture fills any screen) */
+  let W = 432, H = 240, VT = 0, BW = 144, BH = 80;
+  const T = 16, cv = G.cv, stage = cv.parentNode, TAU = 6.2832;
   const under = document.createElement('canvas'), over = document.createElement('canvas');
   under.className = 'fxcv fxunder'; over.className = 'fxcv fxover';
   for (const c of [under, over]) { c.setAttribute('aria-hidden', 'true'); c.style.cssText = 'position:absolute;pointer-events:none;image-rendering:auto;inset:auto'; }
@@ -20,12 +22,15 @@ window.KV_FX = function (G) {
   /* ---- size and place: exactly on the game's picture ---- */
   function place() {
     let w = cv.offsetWidth, h = cv.offsetHeight, x = cv.offsetLeft, y = cv.offsetTop; if (!w || !h) return;
-    if (w / h > 1.81) { const q = h * 1.8; x += (w - q) / 2; w = q; } else if (w / h < 1.79) { const q = w / 1.8; y += (h - q) / 2; h = q; }
+    const pw0 = cv.width, ph0 = cv.height, r = pw0 / ph0, cover = cv.style.objectFit === 'cover', wide = w / h > r;
+    if (wide !== cover) { const q = h * r; x += (w - q) / 2; w = q; } else { const q = w / r; y += (h - q) / 2; h = q; }
+    if (SN.width !== pw0 || SN.height !== ph0) { for (const q of FLAKES) { q.x *= pw0 / SN.width; q.y *= ph0 / SN.height; } SN.width = pw0; SN.height = ph0; const up = ph0 > pw0; BW = up ? 72 : 144; BH = Math.round(BW * ph0 / pw0); for (const c of [LM, B1]) { c.width = BW; c.height = BH; } B2.width = Math.round(BW / 3); B2.height = Math.round(BH / 3); }
+    VT = G.VT; W = pw0; H = ph0 - VT;
     x -= 0.5; y -= 0.5; w += 1; h += 1;   /* (no hair line at the edge when the picture ends on half a pixel) */
-    const css = x + 'px|' + y + 'px|' + w + 'px|' + h + 'px', pw = Math.round(Math.min(1600, w * Math.min(3, window.devicePixelRatio || 1) * (document.documentElement.classList.contains('fsdesk') ? 1.5 : 1)));
+    const css = x + 'px|' + y + 'px|' + w + 'px|' + h + 'px', pw = Math.round(w * Math.min(Math.sqrt(1.45e6 / (w * h)), Math.min(3, window.devicePixelRatio || 1) * (document.documentElement.classList.contains('fsdesk') ? 1.5 : 1)));   /* (never more than about 1.45 million dots) */
     for (const c of [under, over]) {
       if (c._css !== css) { c._css = css; c.style.left = x + 'px'; c.style.top = y + 'px'; c.style.width = w + 'px'; c.style.height = h + 'px'; }
-      if (c.width !== pw) { c.width = pw; c.height = Math.round(pw / 1.8); }
+      const ph = Math.round(pw / r); if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; if (scene) scene.drawn = 0; }
     }
     S = pw / W;
   }
@@ -75,23 +80,23 @@ window.KV_FX = function (G) {
   const wrap = (v, n) => ((v % n) + n) % n;
 
   const FIRE = ['255,90,120', '255,205,90', '110,230,255', '150,255,140', '220,140,255'];
-  const shells = (f) => [0, 1, 2, 3].map((i) => { const n = f + i * 41, k = Math.floor(n / 164) * 4 + i, h = (z) => { const v = Math.sin(k * 127.1 + z * 311.7) * 43758.5; return v - Math.floor(v); }; return { t: n % 164, x: 40 + h(1) * 350, y: 34 + h(2) * 62, rgb: FIRE[Math.floor(h(3) * 5)] }; });
+  const shells = (f) => [0, 1, 2, 3].map((i) => { const n = f + i * 41, k = Math.floor(n / 164) * 4 + i, h = (z) => { const v = Math.sin(k * 127.1 + z * 311.7) * 43758.5; return v - Math.floor(v); }; return { t: n % 164, x: W * (0.09 + h(1) * 0.81), y: 34 + h(2) * 62, rgb: FIRE[Math.floor(h(3) * 5)] }; });
   /* ---- UNDER: the sky ---- */
   function sky(th, key) {
-    if (sized++ % 30 === 0) place();
+    if (sized++ % 30 === 0 || cv.width !== SN.width || cv.height !== SN.height || VT !== G.VT) place();
     const L = G.L; if (sceneL !== L || !scene || scene.key !== key) { const q = look(L, th); q.key = key; if (sceneL !== L) { piles.clear(); was = {}; lastLights = []; } scene = q; sceneL = L; }
     lastLights = lights; lights = [];
     const f = G.frame, x = U, k = scene;
     if (k.open ? f % 2 && k.drawn : k.drawn) return;   /* the sky moves slowly: every second frame is plenty, and a room's not at all */
     k.drawn = under.width;
-    x.setTransform(S, 0, 0, S, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.setTransform(S, 0, 0, S, 0, VT * S); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]); x.fillStyle = g; x.fillRect(0, -VT, W, H + VT);
     if (!k.open) { k.drawn = 1; return; }
     const cam = G.camX;
     if (k.stars) for (const s of STARS) {
-      const a = 0.35 + 0.65 * Math.abs(Math.sin(f * s.v + s.p)), X = wrap(s.x - cam * 0.02, W), r = s.s * (0.7 + 0.5 * a);
-      x.globalAlpha = a; x.fillStyle = '#fff'; x.beginPath(); x.arc(X, s.y, r * 0.75, 0, TAU); x.fill();
-      if (s.s > 0.86) { x.globalAlpha = a * 0.6; x.fillRect(X - 4 * a, s.y - 0.2, 8 * a, 0.4); x.fillRect(X - 0.2, s.y - 4 * a, 0.4, 8 * a); }
+      const a = 0.35 + 0.65 * Math.abs(Math.sin(f * s.v + s.p)), X = wrap(s.x * W / 432 - cam * 0.02, W), Y = s.y * (150 + VT) / 150 - VT, r = s.s * (0.7 + 0.5 * a);
+      x.globalAlpha = a; x.fillStyle = '#fff'; x.beginPath(); x.arc(X, Y, r * 0.75, 0, TAU); x.fill();
+      if (s.s > 0.86) { x.globalAlpha = a * 0.6; x.fillRect(X - 4 * a, Y - 0.2, 8 * a, 0.4); x.fillRect(X - 0.2, Y - 4 * a, 0.4, 8 * a); }
     }
     if (k.aurora) {
       x.globalCompositeOperation = 'lighter';
@@ -127,8 +132,8 @@ window.KV_FX = function (G) {
   /* ---- light: every glow the game draws is a real light ---- */
   function rec(x, y, r, col, alpha) {
     if (lights.length > 90) return;
-    const m = G.ctx.getTransform(), q = rgbOf(col), a = q[1] * (alpha == null ? 1 : alpha); x += m.e; y += m.f;
-    if (a < 0.05 || r < 3 || x < -90 || x > W + 90 || y < -90 || y > H + 90) return;
+    const m = G.ctx.getTransform(), q = rgbOf(col), a = q[1] * (alpha == null ? 1 : alpha); x += m.e; y += m.f - VT;
+    if (a < 0.05 || r < 3 || x < -90 || x > W + 90 || y < -90 - VT || y > H + 90) return;
     lights.push([x, y, r, q[0], Math.min(1, a)]);
   }
   function beings() { const L = G.L, P = G.P, a = []; if (P && !P.dead) a.push(P); for (const f of G.foes) if (f.alive !== false && f.x + 40 > G.camX && f.x - 20 < G.camX + W) a.push(f); return a; }
@@ -156,18 +161,20 @@ window.KV_FX = function (G) {
     eye += (eyeTo - eye) * 0.05;
     const ox = Math.round(G.camX), oy = Math.round(G.camY), fight = L.arena && L.arena.state === 'fight', f = G.frame;
     if (L.s2) for (const z of L.s2.hazards) if (z.look === 'lava') for (let x = Math.max(z.x0, ox - 40); x < Math.min(z.x1, ox + W + 40); x += 26) lights.push([x + 13 - ox, z.y0 - oy + 3, 26, '255,120,40', 0.65 + 0.12 * Math.sin(f / 9 + x)]);
-    for (const p of G.parts) if (p.glow && lights.length < 110) lights.push([p.x - ox, p.y - oy, 9 + p.size * 3, rgbOf(p.color)[0], 0.5 * p.life / p.max]);
+    let sparks = 0; for (const p of G.parts) if (p.glow) sparks++;
+    const spark = 0.5 * Math.min(1, 3 / Math.max(1, sparks));   /* (a big burst shares its light: it never hides who stands in it) */
+    for (const p of G.parts) if (p.glow && lights.length < 110) lights.push([p.x - ox, p.y - oy, 9 + p.size * 3, rgbOf(p.color)[0], spark * p.life / p.max]);
     if (k.fire) for (const q of shells(f)) if (q.t > 21 && q.t < 62) lights.push([q.x, q.y + 60, 46, q.rgb, 0.75 * (1 - (q.t - 21) / 41)]);   /* the whole street lights up */
     if (k.orb) lights.push([k.orb[0], k.orb[1] - Math.round(oy * 0.4), k.orb[2], k.orb[3], k.orb[4]]);
-    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true;
+    c.save(); c.setTransform(1, 0, 0, 1, 0, VT); c.imageSmoothingEnabled = true;
     if (k.amb) {
       /* a veil of dusk with holes where the lights are; only on what the game drew (the sky behind is left as it is) */
       const x = LX;
-      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'copy'; x.globalAlpha = 1; x.fillStyle = 'rgba(' + k.amb[0] + ',' + (k.amb[1] * (fight ? 0.4 : 1)).toFixed(3) + ')'; x.fillRect(0, 0, 144, 80);
-      x.setTransform(1 / 3, 0, 0, 1 / 3, 0, 0); x.globalCompositeOperation = 'destination-out';
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'copy'; x.globalAlpha = 1; x.fillStyle = 'rgba(' + k.amb[0] + ',' + (k.amb[1] * (fight ? 0.4 : 1)).toFixed(3) + ')'; x.fillRect(0, 0, BW, BH);
+      x.setTransform(BW / W, 0, 0, BH / (H + VT), 0, BH * VT / (H + VT)); x.globalCompositeOperation = 'destination-out';
       for (const l of lights) { const R = Math.max(26, Math.min(130, l[2] * 4)); x.globalAlpha = Math.min(1, l[4] * 1.3); x.drawImage(glow(l[3]), l[0] - R, l[1] - R, 2 * R, 2 * R); }
       for (const e2 of beings()) { x.globalAlpha = e2 === G.P ? 0.5 : 0.42; x.drawImage(glow('235,225,255'), e2.x - ox - 30, e2.y - oy - 30, 76, 76); }   /* nobody is ever harder to see */
-      c.globalCompositeOperation = 'source-atop'; c.drawImage(LM, 0, 0, W, H);
+      c.globalCompositeOperation = 'source-atop'; c.drawImage(LM, 0, -VT, W, H + VT);
     }
     c.globalCompositeOperation = 'lighter';
     for (const l of lights) { if (l[2] < 8) continue; const R = Math.min(150, l[2] * 4.6), w = 0.93 + 0.07 * Math.sin(f / 4 + l[0]); c.globalAlpha = Math.min(0.7, l[4] * (k.dim ? 0.85 : 0.5)) * w * eye; c.drawImage(glow(l[3]), l[0] - R, l[1] - R, 2 * R, 2 * R); }
@@ -185,10 +192,10 @@ window.KV_FX = function (G) {
     }
     if (!jobs.length) return;
     SX.globalCompositeOperation = 'copy'; SX.drawImage(cv, 0, 0);
-    c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+    c.save(); c.setTransform(1, 0, 0, 1, 0, VT);
     for (const [a, b, y, h, al, amp] of jobs) for (let q = 0; q < h; q += 2) {
-      const sy = Math.round(y - 2 - q * 1.15); if (sy < 0) break;
-      c.globalAlpha = al * (1 - q / h * 0.8); c.drawImage(SN, a, sy, b - a, 2, a + Math.sin(q / 3 + f / 11 + y) * amp * (0.4 + q / 20), y + q, b - a, 2);
+      const sy = Math.round(y - 2 - q * 1.15); if (sy + VT < 0) break;
+      c.globalAlpha = al * (1 - q / h * 0.8); c.drawImage(SN, a, sy + VT, b - a, 2, a + Math.sin(q / 3 + f / 11 + y) * amp * (0.4 + q / 20), y + q, b - a, 2);
     }
     for (const [a, b, y, , al, amp] of jobs) if (amp > 1 || al > 0.5) { c.globalAlpha = 0.5; c.fillStyle = '#fff'; for (let q = 0; q < (b - a) / 40; q++) { const X = a + wrap(q * 67 + ox * -1 + 9000, Math.max(1, b - a)), w = 5 + 4 * Math.sin(f / 21 + q * 2); if (w > 4) c.fillRect(Math.round(X), y + 3 + (q * 5) % 9, Math.round(w), 1); } }   /* glints */
     c.restore();
@@ -220,18 +227,18 @@ window.KV_FX = function (G) {
     if (k.snow) {
       for (let i = 0; i < FLAKES.length; i++) {
         const q = FLAKES[i]; q.y += 0.35 + q.z * 0.75; q.x += Math.sin(f / 50 + q.p) * 0.25 * q.z - wind * q.z * 0.5 - vx * q.z * 0.8;
-        if (q.y > H + 8) { q.y = -8; q.x = rnd() * W; } q.x = wrap(q.x + 10, W + 20) - 10;
+        if (q.y > H + 8) { q.y = -8 - VT; q.x = rnd() * W; } q.x = wrap(q.x + 10, W + 20) - 10;
         if (q.z > 1.4) { x.globalAlpha = 0.42; const r = q.z * 3.4; x.drawImage(glow('255,255,255'), q.x - r, q.y - r, 2 * r, 2 * r); }   /* near: big and out of focus */
         else { x.globalAlpha = 0.45 + q.z * 0.5; x.fillStyle = '#fff'; x.beginPath(); x.arc(q.x, q.y, q.z * 1.25, 0, TAU); x.fill(); }
       }
     } else if (k.rain) {
       x.strokeStyle = 'rgba(205,228,255,.5)'; x.lineWidth = 0.45; x.globalAlpha = 1; x.beginPath();
-      for (let i = 0; i < 110; i++) { const q = FLAKES[i]; q.y += 6 + q.z * 4; q.x -= 1.6 + vx * 0.7; if (q.y > H) { q.y = -12; q.x = rnd() * W * 1.2; } q.x = wrap(q.x, W); x.moveTo(q.x, q.y); x.lineTo(q.x - 1.8, q.y + 6 + q.z * 5); }
+      for (let i = 0; i < 110; i++) { const q = FLAKES[i]; q.y += 6 + q.z * 4; q.x -= 1.6 + vx * 0.7; if (q.y > H) { q.y = -12 - VT; q.x = rnd() * W * 1.2; } q.x = wrap(q.x, W); x.moveTo(q.x, q.y); x.lineTo(q.x - 1.8, q.y + 6 + q.z * 5); }
       x.stroke();
       x.strokeStyle = 'rgba(220,238,255,.6)'; x.lineWidth = 0.4; const ox = cam, oy = Math.round(G.camY);
       for (let i = 0; i < 22; i++) { const age = (f + i * 7) % 18, wx = Math.floor((f + i * 7) / 18) * 97 + i * 53, tx = Math.floor((ox + (wx % W)) / T); for (let ty = Math.max(0, Math.floor(oy / T)); ty < 15; ty++) if (solidTop(tx, ty)) { x.globalAlpha = 1 - age / 18; x.beginPath(); x.ellipse(tx * T - ox + (wx % 13), ty * T - oy, 0.6 + age * 0.3, 0.3 + age * 0.09, 0, Math.PI, TAU); x.stroke(); break; } }
     } else if (k.petals) {
-      for (let i = 0; i < 34; i++) { const q = FLAKES[i + 12]; q.y += 0.35 + q.z * 0.3; q.x -= 0.4 + Math.sin(f / 40 + q.p) * 0.6 + vx * q.z; if (q.y > H) { q.y = -6; q.x = rnd() * W; } q.x = wrap(q.x, W); x.save(); x.translate(q.x, q.y); x.rotate(f / 30 + q.p); x.globalAlpha = 0.85; x.fillStyle = i % 3 ? '#ffc4dc' : '#ffe6f0'; x.beginPath(); x.ellipse(0, 0, 2.4 * q.z + 0.6, 1.1, 0, 0, TAU); x.fill(); x.restore(); }
+      for (let i = 0; i < 34; i++) { const q = FLAKES[i + 12]; q.y += 0.35 + q.z * 0.3; q.x -= 0.4 + Math.sin(f / 40 + q.p) * 0.6 + vx * q.z; if (q.y > H) { q.y = -6 - VT; q.x = rnd() * W; } q.x = wrap(q.x, W); x.save(); x.translate(q.x, q.y); x.rotate(f / 30 + q.p); x.globalAlpha = 0.85; x.fillStyle = i % 3 ? '#ffc4dc' : '#ffe6f0'; x.beginPath(); x.ellipse(0, 0, 2.4 * q.z + 0.6, 1.1, 0, 0, TAU); x.fill(); x.restore(); }
     } else {   /* dust in the light by day and in rooms, fireflies outdoors at night */
       const fly = k.open && k.dark, n = fly ? 14 : 26; x.globalCompositeOperation = 'lighter';
       for (let i = 0; i < n; i++) { const q = FLAKES[i + 12], X = wrap(q.x + Math.sin(f / 90 + q.p) * 26 + f * 0.05 - cam * q.z * 0.5, W), Y = wrap(q.y + Math.cos(f / 110 + q.p * 2) * 18, 190), a = 0.5 + 0.5 * Math.sin(f / (fly ? 22 : 70) + q.p); x.globalAlpha = a * (fly ? 0.9 : 0.34); const r = fly ? 3.2 : 1 + q.z * 1.6; x.drawImage(glow(fly ? '210,255,120' : '255,240,205'), X - r, Y - r, 2 * r, 2 * r); }
@@ -240,19 +247,19 @@ window.KV_FX = function (G) {
   }
   function after() {
     const x = O, k = scene, L = G.L; if (!k) return;
-    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, over.width, over.height); x.setTransform(S, 0, 0, S, 0, 0);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, over.width, over.height); x.setTransform(S, 0, 0, S, 0, VT * S);
     const ox = Math.round(G.camX), oy = Math.round(G.camY), f = G.frame;
     /* bloom: whatever is bright on the game's picture (windows, lamps, the moon, lava) shines past its edge */
-    X1.globalCompositeOperation = 'copy'; X1.drawImage(cv, 0, 0, 144, 80); X1.globalCompositeOperation = 'destination-over'; X1.fillStyle = '#000'; X1.fillRect(0, 0, 144, 80);
+    X1.globalCompositeOperation = 'copy'; X1.drawImage(cv, 0, 0, BW, BH); X1.globalCompositeOperation = 'destination-over'; X1.fillStyle = '#000'; X1.fillRect(0, 0, BW, BH);
     if (k.eye == null) { look8(); eye = eyeTo; k.eye = 1; } else if (f % 45 === 0) look8();
     X1.globalCompositeOperation = 'multiply'; X1.drawImage(B1, 0, 0); X1.drawImage(B1, 0, 0);
-    X2.globalCompositeOperation = 'copy'; X2.drawImage(B1, 0, 0, 48, 27);
-    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.globalCompositeOperation = 'lighter'; x.globalAlpha = (k.snow ? 0.3 : 0.6) * eye; x.drawImage(B1, 0, 0, W, H); x.globalAlpha = (k.snow ? 0.5 : 0.9) * eye; x.drawImage(B2, 0, 0, W, H); if (!k.open) { x.globalAlpha = eye; x.drawImage(B2, -W * 0.04, -H * 0.04, W * 1.08, H * 1.08); x.drawImage(B1, 0, 0, W, H); } x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+    X2.globalCompositeOperation = 'copy'; X2.drawImage(B1, 0, 0, B2.width, B2.height);
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.globalCompositeOperation = 'lighter'; x.globalAlpha = (k.snow ? 0.3 : 0.6) * eye; x.drawImage(B1, 0, -VT, W, H + VT); x.globalAlpha = (k.snow ? 0.5 : 0.9) * eye; x.drawImage(B2, 0, -VT, W, H + VT); if (!k.open) { x.globalAlpha = eye; x.drawImage(B2, -W * 0.04, -VT - H * 0.04, W * 1.08, (H + VT) * 1.08); x.drawImage(B1, 0, -VT, W, H + VT); } x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
     if (k.snow) snowLies();
     if (!k.open || !k.dark && !k.rain && !k.snow) {
       const tint = !k.open && k.dark ? '176,190,255' : '255,236,180';   /* the sun's shafts */
       x.globalCompositeOperation = 'lighter';
-      for (let q = 0; q < 3; q++) { const X = 60 + q * 150 + Math.sin(f / 240 + q) * 18 - wrap(ox * 0.1, 40), a = (k.open ? 0.11 : k.dark ? 0.03 : 0.07) + (k.dark ? 0.015 : 0.05) * Math.sin(f / 130 + q * 2), g = x.createLinearGradient(0, 0, 0, 190); g.addColorStop(0, 'rgba(' + tint + ',' + (a * 2).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + tint + ',0)'); x.fillStyle = g; x.globalAlpha = 1; x.beginPath(); x.moveTo(X, -4); x.lineTo(X + 46, -4); x.lineTo(X - 34, 190); x.lineTo(X - 118, 190); x.fill(); }
+      for (let q = 0; q < W / 145; q++) { const X = 60 + q * 150 + Math.sin(f / 240 + q) * 18 - wrap(ox * 0.1, 40), a = (k.open ? 0.11 : k.dark ? 0.03 : 0.07) + (k.dark ? 0.015 : 0.05) * Math.sin(f / 130 + q * 2), g = x.createLinearGradient(0, -VT, 0, 190); g.addColorStop(0, 'rgba(' + tint + ',' + (a * 2).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + tint + ',0)'); x.fillStyle = g; x.globalAlpha = 1; x.beginPath(); x.moveTo(X + VT * 0.42, -4 - VT); x.lineTo(X + 46 + VT * 0.42, -4 - VT); x.lineTo(X - 34, 190); x.lineTo(X - 118, 190); x.fill(); }
     }
     x.globalCompositeOperation = 'lighter';
     for (const l of lights) { if (l[2] < 5) continue; const R = Math.min(46, l[2] * 1.15), a = l[4] * (k.dark ? 0.6 : 0.3) * (0.9 + 0.1 * Math.sin(f / 5 + l[0])); x.globalAlpha = Math.min(0.8, a) * (0.3 + 0.7 * eye); x.drawImage(glow(l[3]), l[0] - R, l[1] - R, 2 * R, 2 * R); }
@@ -272,7 +279,7 @@ window.KV_FX = function (G) {
   function camera(L) {
     if (G.reduced) return;
     const done = !!L.cleared || G.boss === 'done' || !!(L.arena && L.arena.state === 'open');
-    if (done && was.done === false) { const P = G.P; push = { t: 0, x: P ? (P.x - G.camX) / W * 100 : 50, y: P ? (P.y - G.camY) / H * 100 : 60 }; }
+    if (done && was.done === false) { const P = G.P; push = { t: 0, x: P ? (P.x - G.camX) / W * 100 : 50, y: P ? (P.y - G.camY + VT) / (H + VT) * 100 : 60 }; }
     was.done = done;
     if (!push) return;
     stage.style.overflow = 'hidden'; push.t++; const q = push.t / 54, z = q >= 1 ? 1 : 1 + 0.07 * Math.sin(Math.min(1, q * 1.15) * Math.PI) * (1 - q * 0.3);
@@ -286,5 +293,5 @@ window.KV_FX = function (G) {
   under.hidden = over.hidden = true;
   window.addEventListener('resize', () => { sized = 0; if (scene) scene.drawn = 0; });
   const css = document.createElement('style'); css.textContent = '.stage.fxhigh{isolation:isolate}.stage.fxhigh .fxcv[hidden]{display:none}'; document.head.appendChild(css);
-  return { sky: sky, sway: sway, rec: rec, ground: ground, mirror: mirror, light: light, after: after, show: show, info: () => ({ on: on, w: over.width, lights: lights.length, scene: scene && { open: scene.open, dark: scene.dark, snow: scene.snow, rain: scene.rain }, piles: piles.size }) };
+  return { sky: sky, sway: sway, rec: rec, ground: ground, mirror: mirror, light: light, after: after, show: show, openSky: () => !!(scene && scene.open), info: () => ({ on: on, w: over.width, lights: lights.length, scene: scene && { open: scene.open, dark: scene.dark, snow: scene.snow, rain: scene.rain }, piles: piles.size }) };
 };

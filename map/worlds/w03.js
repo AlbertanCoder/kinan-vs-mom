@@ -188,7 +188,7 @@
     exit:[332,700],
     props:[
       ['w03_farmhouse',150,604],['w03_barn',52,606],['w03_coop',36,700],['w03_bale',196,700],['w03_bale',214,708],['w03_bale',232,698],
-      ['w03_lbl',112,532,"GRANDMA & GRANDPA'S"],['w03_lbl',108,456,'ONION LAKE'],['truck',190,664,'#c2414f'],['w03_mailbox',262,640],['fence',60,640,26],
+      ['w03_lbl',112,532,"GRANDMA & GRANDPA'S"],['w03_lbl',108,456,'ONION LAKE'],['truck',190,664,'#8a9099'],['w03_mailbox',262,640],['fence',60,640,26],
       ['w03_fmm',318,462],['w03_shield',268,500,'63'],['w03_shield',340,600,'63'],
       ['w03_lbl',150,330,'ATHABASCA RIVER'],
       ['w03_camp',300,240],['truck',356,288,'#f4f1e8'],

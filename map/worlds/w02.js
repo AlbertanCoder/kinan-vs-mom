@@ -121,7 +121,7 @@
       [9,10,[[280,300],[248,328],[234,340]]]],
     /* walking in from World 1 on the bus road, round the top of the loop to the bus stop */
     entryPath:{from:[0,LY],via:[[60,LY],[LX-LRX,LY],...arc(Math.PI,Math.PI*2,12)],road:1},
-    /* after the boss, Robin's red pickup takes Kinan up Tower Lane and north to Onion Lake (World 3) */
+    /* after the boss, Robin's gray pickup takes Kinan up Tower Lane and north to Onion Lake (World 3) */
     exitPath:{to:[LX+LRX,0],via:[[LX+LRX,70]],road:1,ride:'truck'},
     exit:[LX+LRX,24],
     props:[
@@ -129,7 +129,7 @@
       ['w02_cafe',585,354],['w02_complab',440,368],
       ['w02_bell',190,338],
       ['w02_bus',108,488],['w02_bus',150,522,1],['w02_bus',24,582],['w02_bus',90,582],['w02_bussign',238,506],['w02_schoolsign',200,600],
-      ['sign',8,452,'WELCOME TO','SCHOOL'],['w02_pickup',160,368,'#c2414f'],['sign',236,56,'ONION LAKE','TO WORLD 3'],
+      ['sign',8,452,'WELCOME TO','SCHOOL'],['w02_pickup',160,368,'#8a9099'],['sign',236,56,'ONION LAKE','TO WORLD 3'],
       ['w02_firetruck',690,486],['w02_cone',640,476],['w02_cone',656,478],['w02_cone',704,470],['w02_cone',724,472],['w02_hydrant',620,476],
       ['w02_goal',TX-78,TY,1],['w02_goal',TX+78,TY,-1],['w02_lbl',TX,TY+70,'SOCCER FIELD'],
       ['w02_lostfound',466,212],

@@ -672,7 +672,7 @@ function drawRide(kind,X,Y,f,t,rider){const g=G;g.save();g.translate(Math.round(
     ?(a,b)=>{px('#1b1220',a-5,b-7,10,8);px('#7a2fd0',a-4,b-6,8,6);px('#ff3df0',a-4,b-6,8,1);px('#00ffd0',a-4,b-1,8,1);px('#ffffff',a-2,b-5,4,3);px('#1b1220',a-1,b-4,2,2);px('#00ffd0',a-2,b-9,1,2);px('#00ffd0',a+1,b-9,1,2);}   /* World 6's escape: Glitchy at the bus window */
     :(a,b)=>{px('#1b1220',a-4,b-6,8,7);px('#4a2c1a',a-3,b-5,6,3);px('#d9a27a',a-3,b-2,6,3);px('#1b1220',a-6,b-4,2,6);px('#3b2618',a-5,b-3,1,4);px('#e8364b',a-5,b,1,1);};   /* Kinan's braid hangs at the back */
   g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,3,kind==='plane'?16:18,3,0,0,Math.PI*2);g.fill();
-  if(kind==='truck'){box('#c2414f',-16,-12,30,9);box('#c2414f',2,-19,12,8);box('#cfeeff',5,-17,7,5);head(-4,-12);wheel(-10);wheel(8);}
+  if(kind==='truck'){box('#8a9099',-16,-12,30,9);box('#8a9099',2,-19,12,8);box('#cfeeff',5,-17,7,5);head(-4,-12);wheel(-10);wheel(8);}
   else if(kind==='van'){box('#f4f1e8',-16,-18,32,15);px('#2a5bd7',-16,-10,32,3);box('#cfeeff',6,-16,8,5);box('#cfeeff',-12,-16,14,5);head(-5,-15);wheel(-10);wheel(10);}
   else if(kind==='bus'){box('#f6c445',-20,-19,40,16);px('#2a5bd7',-20,-9,40,2);for(let i=0;i<5;i++)box('#cfeeff',-17+i*7,-17,5,5);head(-10,-15);wheel(-13);wheel(13);}
   else if(kind==='train'){box('#2b3f8f',-22,-17,44,14);px('#f6c445',-22,-9,44,2);for(let i=0;i<5;i++)box('#cfeeff',-18+i*8,-15,5,4);box('#2b3f8f',16,-21,8,6);head(-2,-14);for(const a of[-16,-6,6,16])wheel(a);}
