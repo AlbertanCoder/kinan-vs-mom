@@ -22909,6 +22909,7 @@ function draw() {
   if (L.tw && L.tw.rush) {   /* World 7, the moving train: the city rushes past behind (the roofs stay the ground) */
     const c0 = camX; camX += L.tw.ride ? L.tw.rideX : L.tw.t * 5; drawBackdrop(th, L.th ? L.th.bgI : L.i); camX = c0;
   } else drawBackdrop(th, L.th ? L.th.bgI : L.i);
+  if (xLevel()) xHigh(th, Math.round(-cy * 0.4));   /* what is above the painted backdrop when he climbs */
   if (L.authored) drawTwistsBack(th);   /* World 7: the train's rush lines, Canada Place's sails, Drizzle's storm */
   drawAtmosphere(th);
   if (cy) ctx.restore();
@@ -33465,6 +33466,31 @@ Object.assign(S2BG_LAYERS, {
     s2bgRep(p2, 44, (x) => { ctx.strokeStyle = '#2a7a42'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x + 22, 14, 23, 0.25, Math.PI - 0.25); ctx.stroke(); ctx.lineWidth = 1; for (let q = 0; q < 5; q++) { ctx.fillStyle = ['#e8364b', '#f6c445', '#6fc8ff'][(q + Math.floor(frame / 24)) % 3]; ctx.fillRect(x + 4 + q * 9, 23 + [0, 9, 13, 9, 0][q], 3, 3); } ctx.fillStyle = '#e8364b'; ctx.fillRect(x - 4, 14, 8, 6); });
   }
 });
+/* HIGH UP in a Christmas level the backdrop used to stop: a bare colour, with garlands, lamps, icicles and roots hanging from nothing.
+   Rooms get a ceiling, the workshop more floors of toys, the clock tower more gears, and outside the night sky goes on.
+   `up`: how many pixels of it show above the backdrop. All of it is kept pictures and a few rectangles */
+const XCEIL = { 405: ['#2a1824', '#6a4650', '#1c1018', 7], 406: ['#a8806a', '#e0c0a0', '#7a5242', 7], 412: ['#2a1a1c', '#6b4226', '#1c1012', 5], 414: ['#101a24', '#2a3e4a', '#0b121a', 19], 418: ['#2a6496', '#c8ecfa', '#1f5482', 1], 419: ['#38220f', '#4a2e18', '#2a180a', 2] };
+function xHigh(th, up) {
+  const k = th.bgI, p2 = Math.round(camX * 0.3), R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }, C = XCEIL[k], has = (n) => (th.layers || []).some((q) => q[0] === n);
+  if (C) {
+    const b = C[3]; R(C[0], 0, -up, W, up + b);
+    if (k === 419) { s2bgRep(p2, 14, (x, q) => { R(C[0], x, b, 14, 2 + s2bgH(q, 4)); R(C[1], x + 3, b - 5 - s2bgH(q, 3) * 3, 5, 2); if (up > 14) R(C[2], x + s2bgH(q, 8), -8 - s2bgH(q, 5) * 9, 4, 3); }); return; }
+    if (up > 0) s2bgRep(p2, 58, (x) => { R(C[2], x, -up, 8, up + b - 3); R(C[1], x, -up, 1, up + b - 3); });   /* the beams */
+    R(C[1], 0, b - 3, W, 2); R(C[2], 0, b - 1, W, 1); R('rgba(0,0,0,.18)', 0, b, W, 3); return;
+  }
+  if (up <= 0) return;
+  if (k === 401) { for (let y0 = -176; y0 > -up - 176; y0 -= 176) bgKeep('xfloors', p2, null, y0, 176, (P) => { ctx.save(); ctx.translate(0, y0); S2BG_LAYERS.bricks({ c: '#38241a' }, 0, P); S2BG_LAYERS.toyshelves({}, 0, P); R('#4a2c1a', 0, 166, W, 10); R('#7a4e2c', 0, 166, W, 2); R('#2a180e', 0, 175, W, 1); ctx.restore(); }); return; }
+  if (!th.dark) return;
+  const sky = picKeep('xhighsky', W, 240, () => {
+    for (const [y, a] of [[70, .05], [176, .06]]) for (let x = 0; x < W; x += 2) { const w = Math.sin(x / W * 6.284 * 2 + y) * 9 + Math.sin(x / W * 6.284 * 5) * 4, h = 12 + Math.sin(x / W * 6.284 * 3 + y) * 7; ctx.fillStyle = 'rgba(190,200,255,' + a + ')'; ctx.fillRect(x, Math.round(y + w), 2, Math.round(h)); ctx.fillRect(x, Math.round(y + w + 3), 2, Math.round(h * 0.5)); }   /* two thin veils of cloud */
+    for (let i = 0; i < 120; i++) { ctx.fillStyle = ['#ffffff', 'rgba(255,255,255,.6)', 'rgba(200,215,255,.55)', 'rgba(255,240,200,.8)'][i % 4]; ctx.fillRect(SCATTER[i][1] % W, SCATTER[i][2] % 240, 1, 1); }
+    for (let i = 0; i < 7; i++) { const x = 4 + SCATTER[120 + i][0] % (W - 8), y = 4 + SCATTER[120 + i][1] % 232; ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x - 2, y, 5, 1); ctx.fillRect(x, y - 2, 1, 5); ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, 1, 1); }
+  });
+  for (let y0 = -240; y0 > -up - 240; y0 -= 240) ctx.drawImage(sky, 0, y0);
+  if (has('aurora') && up > 60) for (let y = -150; y > -up - 100; y -= 190) { ctx.save(); ctx.translate(0, y); S2BG_LAYERS.aurora({}, 0); ctx.restore(); }   /* (the kept picture once more) */
+  if (has('xgears')) for (let y = -150; y > -up - 170; y -= 150) { ctx.save(); ctx.translate(0, y); S2BG_LAYERS.xgears({}, 0, p2 - y); ctx.restore(); }
+  if (has('snowfall') && !progress.lite) { ctx.fillStyle = 'rgba(255,255,255,.8)'; for (let y0 = -240; y0 > -up - 240; y0 -= 240) for (let i = 0; i < 26; i++) { const far = i % 3 === 2, y = y0 + (SCATTER[i][3] + Math.floor(frame * (far ? 0.6 : 1))) % 240; if (y > -up - 2) ctx.fillRect((SCATTER[i][2] + Math.round(Math.sin((frame + i * 13) / 30) * 8) + W) % W, y, far ? 1 : 2, far ? 1 : 2); } }
+}
 /* ---- KINAN'S PRESENT (the end of xmas-6, and any time after from the Christmas screen): shake it, open it, and see ---- */
 const XPRESENT = [
   { who: 'SHAD', say: "There it is, bud. The very last present. It's got your name on it. ...Why is it purring?", btn: '🎁 Shake it' },
