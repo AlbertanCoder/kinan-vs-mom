@@ -34,7 +34,7 @@ function sandbox() {
 /* the same rule as tools/levels-manifest.mjs: every *.js in levels/wNN/ except _drafts */
 function filesOnDisk(): string[] {
   return readdirSync(LEVELS, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && /^(w\d\d|xmas)$/.test(d.name)).map((d) => d.name).sort()
+    .filter((d) => d.isDirectory() && /^(w\d\d|xmas|nye)$/.test(d.name)).map((d) => d.name).sort()
     .flatMap((w) => readdirSync(join(LEVELS, w)).filter((f) => f.endsWith('.js') && !f.startsWith('_')).sort().map((f) => `${w}/${f}`));
 }
 function manifestFiles(): string[] {

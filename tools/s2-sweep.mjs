@@ -437,7 +437,7 @@ function pageInstall() {
       else {
         const all = [bank, ...way.map(rect)].every((r, i, l) => !i || link(l[i - 1], r));
         const far = t.k === 'bones' && at === 1 ? 17 : 0;   /* up on the flying skeleton: a running jump over the wall makes 51 px (it drifts back while he climbs; he used to go down and coax it closer again and again) */
-        const w = t4Wish[t.k] ? t4Wish[t.k](t, { at, all, ok: to && link(here, to, far), to, here, cx, knob, mem: M, P }) : 'go';
+        const WF = t4Wish[t.k] || t.wish, w = WF ? WF(t, { at, all, ok: to && link(here, to, far), to, here, cx, knob, mem: M, P }) : 'go';
         if (w === 'run') return null;
         if (w === 'go' && to) {
           const want = Math.max(to.x0 + 8, Math.min(to.x1 - 8, cx)), away = Math.max(to.x0 - here.x1, here.x0 - to.x1, 0), dy = here.y - to.y; tx = want; still = false;
@@ -1060,7 +1060,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PAIRS = [['cat2', 'dog1'], ['cat3', 'dog2'], ['cat4', 'dog1'], ['cat2', 'dog2']];
 
 async function main() {
-  const all = levelIds().concat(Array.from({ length: 29 }, (_, k) => 'xmas-' + (k + 1)).filter((id) => (argVal('--levels') || '').split(',').includes(id)));   /* the Christmas levels: only when asked for by name */
+  const all = levelIds().concat(Array.from({ length: 29 }, (_, k) => 'xmas-' + (k + 1)).concat(Array.from({ length: 8 }, (_, k) => 'ny-' + (k + 1))).filter((id) => (argVal('--levels') || '').split(',').includes(id)));   /* the Christmas and New Year's Eve levels: only when asked for by name */
   const only = argVal('--levels') ? argVal('--levels').split(',') : null;
   const shotsDir = argVal('--shots') ? resolve(argVal('--shots')) : null;
   const OUT = resolve(argVal('--out') || (only ? join(OUT_DIR, 'sweep-partial.json') : DEFAULT_OUT));
