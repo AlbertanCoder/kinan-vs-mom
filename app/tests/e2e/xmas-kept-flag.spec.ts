@@ -10,6 +10,7 @@ type Win = { __k11: K11; KinanLevels?: { ready?: boolean } };
 async function map(page: Page) {
   await page.goto(URL); await page.waitForFunction(() => { const w = window as unknown as Win; return !!(w.__k11 && w.KinanLevels && w.KinanLevels.ready); });
   await expect(page.locator('#owPlay')).toBeVisible();
+  await page.evaluate(() => { ((window as unknown as { __k11: { progress: () => { xopen: boolean } } }).__k11.progress()).xopen = true; });   /* (the 3D opening has tests of its own: xmas-films.spec.ts) */
 }
 const at = (page: Page) => page.evaluate(() => { const w = (window as unknown as Win).__k11.petWorld(); return { id: w.L.levelId, x: Math.round(w.P.x) }; });
 const toFlag = (page: Page, k: number) => page.evaluate((n) => { const g = (window as unknown as Win).__k11; g.storyStop(); g.godMode(true); const c = g.petWorld().L.s2.cps.filter((q) => q.x > 200)[n]; g.teleport(c.x); g.petWorld().P.y = c.y - g.petWorld().P.h; g.step(4, {}); return Math.round(c.x); }, k);

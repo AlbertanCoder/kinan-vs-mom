@@ -394,7 +394,18 @@ const cur=()=>W[wi];
 const idxOf=n=>W.findIndex(v=>v.n===n);
 function ensure(w){if(!w.base)build(w);}
 function pos(){const w=cur();if(cross)return along(cross.pts,Math.min(cross.d,cross.len));if(!walk)return w.stops[at].at;return along(walk.pts,walk.d);}
-function snapCam(){const w=cur(),p=w.stops[at].at;camX=Math.max(0,Math.min(w.WW-VW,p[0]-VW/2));camY=Math.max(0,Math.min(w.WH-VH,p[1]-VH*0.55));}
+/* THE MAP FILLS THE SCREEN (2026-12-24, Shad: "the entire game fits every screen it's on"). FILL: the picture is the whole screen and the bar and the buttons lie on it.
+   OB: how many map pixels they cover (left, top, right, bottom), SF: the safe edges beside a camera notch. The camera keeps Kinan clear of them, a little
+   past the end of the land if it must: edges() carries the land on there */
+let FILL=false,OB=[0,0,0,0],SF=[0,0];
+function camFor(w,p){if(!FILL)return [Math.max(0,Math.min(w.WW-VW,p[0]-VW/2)),Math.max(0,Math.min(w.WH-VH,p[1]-VH*0.55))];
+  let cx=Math.max(0,Math.min(w.WW-VW,p[0]-(OB[0]+VW-OB[2])/2)),cy=Math.max(0,Math.min(w.WH-VH,p[1]-OB[1]-(VH-OB[1]-OB[3])*0.55));
+  cx=Math.max(p[0]-(VW-OB[2]-26),Math.min(p[0]-OB[0]-26,cx));cy=Math.max(p[1]-(VH-OB[3]-40),Math.min(p[1]-OB[1]-58,cy));return [cx,cy];}
+const camCross=(p)=>[p[0]-VW/2,FILL?p[1]-OB[1]-(VH-OB[1]-OB[3])*0.55:p[1]-VH*0.55];
+function edges(w,cx,cy){if(!FILL)return;const q=[[-cx,1,0],[cx+VW-w.WW,1,1],[-cy,0,0],[cy+VH-w.WH,0,1]];
+  for(const[m0,h,far]of q){const m=Math.min(Math.ceil(m0),Math.floor((h?VW:VH)/2));if(m<=0)continue;const n=m*SC,S=(h?VW:VH)*SC,o=(h?VH:VW)*SC,a=far?S-2*n:n,b=far?S-n:0;
+    x.save();if(h){x.setTransform(-1,0,0,1,2*b+n,0);x.drawImage(cv,a,0,n,o,b,0,n,o);}else{x.setTransform(1,0,0,-1,0,2*b+n);x.drawImage(cv,0,a,o,n,0,b,o,n);}x.restore();}}
+function snapCam(){const w=cur();[camX,camY]=camFor(w,w.stops[at].at);}
 /* ---- progress (the game decides; see opts.annotate) ---- */
 function refresh(){W.forEach(w=>w.stops.forEach(s=>{s.kind=kindOf(s);}));if(opts.annotate)opts.annotate(W);}
 /* a secret spur that is still locked (or has no level yet) is walked past, never onto */
@@ -560,7 +571,7 @@ function drawFly(t,dt){const f=fly;dt=Math.min(100,dt)*speed;f.t+=dt;
   if(f.phase==='run'){f.d+=dt*f.v;let L=f.legs[f.li];
     while(f.d>=L.len){if(f.li>=f.legs.length-1){f.d=L.len;f.phase='gone';f.t=0;flyEv('gone');break;}
       f.d-=L.len;if(L.other){camX-=L.other.off[0];camY-=L.other.off[1];}f.li++;const N=f.legs[f.li];
-      if(L.cut){fade=1;const q=N.pts[0];camX=q[0]-VW/2;camY=q[1]-VH*0.55;}
+      if(L.cut){fade=1;[camX,camY]=camCross(N.pts[0]);}
       if(N.ev)flyEv(N.ev);L=N;}}
   if(f.phase==='gone'&&f.t>600){if(f.kind==='escape'){f.phase='fadeout';f.t=0;}else{f.phase='back';f.t=0;}}
   if(f.phase==='fadeout'&&f.t>380){flyEnd(false);return;}
@@ -568,16 +579,14 @@ function drawFly(t,dt){const f=fly;dt=Math.min(100,dt)*speed;f.t+=dt;
   const p=flyPos();
   if(L.fade)f.a=Math.max(0,1-Math.max(0,f.d/L.len-0.35)/0.4);else if(f.phase==='gone'&&f.kind==='intro')f.a=0;
   let tx,ty;
-  if(f.phase==='back'){tx=Math.max(0,Math.min(w.WW-VW,home[0]-VW/2));ty=Math.max(0,Math.min(w.WH-VH,home[1]-VH*0.55));}
-  else if(L.other){tx=p[0]-VW/2;ty=p[1]-VH*0.55;}
-  else{tx=Math.max(0,Math.min(w.WW-VW,p[0]-VW/2));ty=Math.max(0,Math.min(w.WH-VH,p[1]-VH*0.55));}
+  [tx,ty]=f.phase==='back'?camFor(w,home):L.other?camCross(p):camFor(w,p);
   const k=f.phase==='back'?0.07:0.12;camX+=(tx-camX)*k;camY+=(ty-camY)*k;
   if(f.phase==='back'&&((Math.abs(tx-camX)<1.5&&Math.abs(ty-camY)<1.5)||f.t>2600)){flyEnd(false);return;}
   const cx=Math.round(camX),cy=Math.round(camY);
   x.fillStyle=WATER[w.water].a;x.fillRect(0,0,VW,VH);x.drawImage(w.base,-cx,-cy);
   const O=L.other?W[L.other.wi]:null;if(O)x.drawImage(O.base,L.other.off[0]-cx,L.other.off[1]-cy);
   x.save();x.translate(-cx,-cy);G=x;
-  for(const a of (w.anim||[]))A[a[0]](t,...a.slice(1));w.stops.forEach(s=>node(s,t));drawWorldText(w);if(L.wi===f.home.wi)drawGate(w,t,false);
+  for(const a of (w.anim||[]))A[a[0]](t,...a.slice(1));if(!O)edges(w,cx,cy);w.stops.forEach(s=>node(s,t));drawWorldText(w);if(L.wi===f.home.wi)drawGate(w,t,false);
   if(O){x.save();x.translate(L.other.off[0],L.other.off[1]);for(const a of (O.anim||[]))A[a[0]](t,...a.slice(1));O.stops.forEach(s=>node(s,t));drawWorldText(O);x.restore();}
   if(L.wi===f.home.wi&&!w.travel){const S=1.25,fc=p[0]<home[0]?-1:1,kx=home[0]-8*S,ky=home[1]-18*S+2;
     G.fillStyle='rgba(0,0,0,.38)';G.beginPath();G.ellipse(home[0]+.5,home[1]+3,9,3,0,0,Math.PI*2);G.fill();
@@ -620,10 +629,21 @@ function css(){if(document.getElementById('km-style'))return;const s=document.cr
 /* the picture is as big as the space allows. VIEW (2026-12-22): 432x240 everywhere but on a phone held upright, where a wide picture
    left two thirds of the screen empty: there it is 300 wide and as tall as the space (up to 400), so Kinan and the towns are bigger too.
    The 3D bonus map keeps 432x240 (its camera is made for it). */
-function fit(){if(!scr||!root)return;const box=scr.parentNode;const bw=box.clientWidth,bh=box.clientHeight;if(!bw||!bh)return;
-  const w0=cur(),up=bh>bw*.8&&!(w0&&(is3D(w0)||kindOf(w0.stops[at]||w0.stops[0])==='bonus'));const nw=up?300:432,nh=up?Math.min(400,Math.floor(300*bh/bw)):240;
-  if(nw!==VW||nh!==VH){VW=nw;VH=nh;cv.width=VW*SC;cv.height=VH*SC;scr.style.aspectRatio=VW+'/'+VH;if(w0&&w0.base)snapCam();}
-  let w=bw,h=w*VH/VW;if(h>bh){h=bh;w=h*VW/VH;}scr.style.width=Math.floor(w)+'px';scr.style.height=Math.floor(h)+'px';}
+function fit(){if(!scr||!root)return;const w0=cur(),de=document.documentElement,fill=opts.fill!==false&&!(w0&&is3D(w0));de.classList.toggle('mapfill',fill);FILL=fill;
+  const box=scr.parentNode;const bw=box.clientWidth,bh=box.clientHeight;if(!bw||!bh)return;
+  const r=bw/bh,up=fill?r<1.2:bh>bw*.8&&!(w0&&(is3D(w0)||kindOf(w0.stops[at]||w0.stops[0])==='bonus'));let nw=432,nh=240;
+  if(fill){if(up){nw=r<.62?300:360;nh=Math.min(720,Math.round(nw/r));}else if(r>1.8)nw=Math.min(680,2*Math.round(120*r));else nh=Math.round(432/r);}
+  else if(up){nw=300;nh=Math.min(400,Math.floor(300*bh/bw));}
+  const same=nw===VW&&nh===VH;OB=[0,0,0,0];SF=[0,0];
+  if(fill){const q=e=>e&&e.getBoundingClientRect(),S=q(box),k=nw/(S.width||1),H=q(document.querySelector('.hud')),btn=e=>q([...root.querySelectorAll(e+' button')].find(b=>!b.hidden)),l=btn('.km-l'),R=btn('.km-r'),R2=q(root.querySelector('.km-play')),c=root.querySelector('.km-cap'),C=c.classList.contains('on')&&q(c);
+    const beside=l.top<S.top+S.height*.6,sb=parseFloat(getComputedStyle(root).paddingBottom)||0;
+    if(H&&H.width){OB[1]=Math.max(0,(H.bottom-S.top)*k);SF=[Math.max(0,(H.left-S.left)*k-6),Math.max(0,(S.right-H.right)*k-6)];}
+    if(beside){OB[0]=(l.right-S.left)*k;OB[2]=(S.right-Math.min(R.left,R2.left))*k;if(R.top<S.top+OB[1]/k+26/k)SF[1]=Math.max(SF[1],OB[2]-4);if(l.top<S.top+OB[1]/k+26/k)SF[0]=Math.max(SF[0],OB[0]-4);OB[3]=Math.max(0,sb*(S.width/bw)*k-6);}else OB[3]=(S.bottom-Math.min(l.top,C&&C.height?C.top:l.top))*k;
+    scr.style.setProperty('--kmb',Math.round((OB[3]+30)*bw/nw)+'px');scr.style.setProperty('--kmw',Math.round(bw-2*Math.max(OB[0],OB[2])*bw/nw)+'px');}
+  if(!same){VW=nw;VH=nh;cv.width=VW*SC;cv.height=VH*SC;scr.style.aspectRatio=fill?'auto':VW+'/'+VH;}
+  if(!same&&w0&&w0.base)snapCam();
+  if(fill){scr.style.width=scr.style.height='100%';scr.style.aspectRatio='auto';return;}
+  scr.style.aspectRatio=VW+'/'+VH;let w=bw,h=w*VH/VW;if(h>bh){h=bh;w=h*VW/VH;}scr.style.width=Math.floor(w)+'px';scr.style.height=Math.floor(h)+'px';}
 /* the words between the buttons: which stop this is and what is there (opts.words(stop, world) -> [title, line]) */
 let said='';
 function words(){const c=root&&root.querySelector('.km-cap');if(!c||!opts.words)return;const w=cur(),s=w.stops[walk?walk.to:at];const q=cross?[crossLabel(W[cross.other],cross.dir),'']:fly?['','']:opts.words(s,w)||['',''];
@@ -636,21 +656,21 @@ function mount(host,o){unmount();opts=o||{};W=opts.set==='xmas'?XM:MAIN;said='';
     '<div class="km-side km-r"><button type="button" class="km-btn km-play" id="owPlay">PLAY</button></div>';
   scr=root.querySelector('.km-screen');scr.appendChild(cv);host.appendChild(root);
   root.querySelector('#owPrev').addEventListener('click',()=>go(-1));root.querySelector('#owNext').addEventListener('click',()=>go(1));root.querySelector('#owPlay').addEventListener('click',()=>play());
-  if(window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(scr.parentNode);}
+  if(window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(scr.parentNode);ro.observe(root.querySelector('.km-cap'));ro.observe(root.querySelector('.km-r'));}
   mounted=true;busy=false;banner=null;notice=null;cross=null;walk=null;celebrate=null;refresh();
   let i=idxOf(opts.world||1);if(i<0||W[i].travel)i=0;
   /* opts.bonus: Kinan was in the 3D bonus (stop opts.bonus), entered from the bonus stop at opts.world / opts.at */
   const bi=bonusIdx(),hs=W[i].stops[opts.at||0];bonusFrom=null;
   if(opts.bonus!=null&&bi>=0&&hs&&kindOf(hs)==='bonus'){bonusFrom={wi:i,at:opts.at||0};goWorld(bi,opts.bonus);}
   else goWorld(i,opts.at||0);
-  fit();fade=0;
+  fit();snapCam();fade=0;
   if(opts.celebrate!=null&&W[i].stops[opts.celebrate])celebrate={k:opts.celebrate,t:0};
   if(opts.notice)notice={t:0,txt:opts.notice,dur:2600};
   last=0;raf=requestAnimationFrame(frame);
   return api.state();}
 function unmount(){if(!mounted&&!root)return;mounted=false;busy=false;if(raf)cancelAnimationFrame(raf);raf=0;
   if(window.KINAN3D&&KINAN3D.active)KINAN3D.unmount();
-  if(ro){ro.disconnect();ro=null;}if(root&&root.parentNode)root.parentNode.removeChild(root);root=null;scr=null;banner=null;walk=null;cross=null;fly=null;}
+  document.documentElement.classList.remove('mapfill');if(ro){ro.disconnect();ro=null;}if(root&&root.parentNode)root.parentNode.removeChild(root);root=null;scr=null;banner=null;walk=null;cross=null;fly=null;}
 
 /* A WINTER EVENING (2026-12-22, the Christmas worlds): w.night darkens the picture ('rgba(...)'), w.glow = [[x,y,r,'r,g,b'],...]
    are the lamps, windows and trees that shine through it; w.cast = [[who,x,y,face],...] is the family standing about, drawn by
@@ -706,10 +726,11 @@ function drawWorldText(w){for(const [s0,X,Y,c,sz,b,m] of (w.texts||[])){G.save()
     if(m)for(const b of hudBoxes){const lw=bfWidth(l[2],8)+8,X=l[0]-lw/2+m.e/m.a,Y=l[1]+8+m.f/m.d;a=Math.min(a,Math.max(b[0]-X-lw,X-b[0]-b[2],b[1]-Y-12,Y-b[1]-b[3])/6);}
     if(a<=0)continue;if(a<1)G.globalAlpha=a;P.label(...l);G.globalAlpha=1;}}
 let hudBoxes=[],hudNext=[];   /* where hud() and plaque() drew their boxes last frame */
-function plaque(name){if(bfWidth(name,10)+34>VW)name=name.split('  -  ')[0];const sz=bfWidth(name,10)+34>VW?8:10,w=bfWidth(name,sz)+28,X=Math.round((VW-w)/2),Y=VH-28;
+function plaque(name){if(bfWidth(name,10)+34>VW)name=name.split('  -  ')[0];const sz=bfWidth(name,10)+34>VW?8:10,w=bfWidth(name,sz)+28,X=Math.round((VW-w)/2),Y=VH-28-Math.round(OB[3]);
   hudNext.push([X-2,Y-2,w+4,24]);G=x;px('#1b1220',X-2,Y-2,w+4,24);px('#c9922f',X-1,Y-1,w+2,22);px('#ffe58a',X-1,Y-1,w+2,1);px('#141632',X+1,Y+1,w-2,18);bfDraw(x,name,X+14,Y+(sz===8?8:7),'#f6c445',sz);}
 function crossLabel(o,d){return o.travel?o.hud:(d>0?'ON TO ':'BACK TO ')+wName(o)+'  '+o.hud;}
-function hud(){G=x;const hw=(cross&&cross.d>cross.len/2)?W[cross.other]:cur();const s=hw.travel?hw.hud:wName(hw)+(VW<432?'':'   '+hw.hud);const w=bfWidth(s,9)+14;hudNext.push([6,6,w,18]);px('rgba(17,19,43,.86)',6,6,w,18);px('#3a3f86',6,6,w,1);px('#3a3f86',6,23,w,1);txt(s,12,11,'#f6c445',9,1);
+function hud(){if(!FILL)return hudIn();const v=VW,n=hudNext.length;x.save();x.translate(SF[0],OB[1]);VW=v-SF[0]-SF[1];try{hudIn();}finally{VW=v;x.restore();}for(let i=n;i<hudNext.length;i++){hudNext[i][0]+=SF[0];hudNext[i][1]+=OB[1];}}
+function hudIn(){G=x;const hw=(cross&&cross.d>cross.len/2)?W[cross.other]:cur();const s=hw.travel?hw.hud:wName(hw)+(VW<432?'':'   '+hw.hud);const w=bfWidth(s,9)+14;hudNext.push([6,6,w,18]);px('rgba(17,19,43,.86)',6,6,w,18);px('#3a3f86',6,6,w,1);px('#3a3f86',6,23,w,1);txt(s,12,11,'#f6c445',9,1);
   const cs=(opts.cane?'CANDY CANES  ':'CANDLES  ')+(opts.candles?opts.candles():0),cw=Math.max(82,bfWidth(cs,8)+16),cx0=VW-6-cw;hudNext.push([cx0,6,cw,18]);px('rgba(17,19,43,.86)',cx0,6,cw,18);px('#3a3f86',cx0,6,cw,1);px('#3a3f86',cx0,23,cw,1);txt(cs,cx0+8,11,'#eef0ff',8,0);
   /* taekwondo (2026-10-28): Kinan's belt, a small belt icon + "BLUE BELT  2 STRIPES", left of the candles (under them when the world name is long) */
   const b=opts.belt?opts.belt():null;if(!b)return;
@@ -753,7 +774,7 @@ function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();hu
     else arrived();}}
   const p=pos();if(walk){const n=along(walk.pts,Math.min(walk.len,walk.d+4));if(Math.abs(n[0]-p[0])>0.2)face=n[0]>p[0]?1:-1;}
   if(cross){const n=along(cross.pts,Math.min(cross.len,cross.d+4));if(Math.abs(n[0]-p[0])>0.2)face=n[0]>p[0]?1:-1;}
-  const tx=cross?p[0]-VW/2:Math.max(0,Math.min(w.WW-VW,p[0]-VW/2)),ty=cross?p[1]-VH*0.55:Math.max(0,Math.min(w.WH-VH,p[1]-VH*0.55));camX+=(tx-camX)*0.08;camY+=(ty-camY)*0.08;
+  const [tx,ty]=cross?camCross(p):camFor(w,p);camX+=(tx-camX)*0.08;camY+=(ty-camY)*0.08;
   const cx=Math.round(camX),cy=Math.round(camY);
   /* an evening map (2026-12-23): the ground, what moves on it, the evening tint, the lamps and the mist are all made of map pixels, so
      they are put together at the map's own size and blown up once. On the 3x picture the tint alone was half of the whole frame, and
@@ -767,7 +788,7 @@ function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();hu
   dusk(w,0,0,t);unveil(w,t);
   if(ev){if(cross){const o=W[cross.other];D.save();D.translate(cross.off[0],cross.off[1]);for(const a of (o.anim||[]))A[a[0]](t,...a.slice(1));dusk(o,cross.off[0],cross.off[1],t);D.restore();}
     if(w.fx==='snow'&&!w.weather){D.fillStyle='rgba(230,240,255,.08)';D.fillRect(cx,cy,VW,VH);}}
-  D.restore();G=x;if(ev)x.drawImage(D.canvas,cx,cy);
+  D.restore();G=x;if(ev)x.drawImage(D.canvas,cx,cy);if(!cross)edges(w,cx,cy);
   w.stops.forEach(s=>node(s,t));drawCelebrate(w,t,dt);castOf(w,t);drawWorldText(w);drawGate(w,t,!walk&&!cross);
   if(cross){const o=W[cross.other];x.save();x.translate(cross.off[0],cross.off[1]);if(!ev){for(const a of (o.anim||[]))A[a[0]](t,...a.slice(1));dusk(o,cross.off[0],cross.off[1],t);}castOf(o,t);o.stops.forEach(s=>node(s,t));drawWorldText(o);x.restore();}
   if(w.travel&&!cross){drawRide(w.ride||'bus',p[0],p[1],face,t);drawOvers(w,p);x.restore();G=x;fx(t);hud();plaque(w.hud);overlays(dt);return;}
@@ -788,11 +809,11 @@ function drawCelebrate(w,t,dt){if(!celebrate)return;const s=w.stops[celebrate.k]
 function overlays(dt){
   if(fade>0){x.fillStyle='rgba(0,0,0,'+fade+')';x.fillRect(0,0,VW,VH);fade=Math.max(0,fade-dt/400);}
   if(notice){notice.t+=dt;const a=Math.min(1,notice.t/150)*(notice.t>notice.dur-250?Math.max(0,(notice.dur-notice.t)/250):1);
-    if(notice.t>=notice.dur)notice=null;else{x.globalAlpha=a;const tw=bfWidth(notice.txt,8)+20,X=Math.round((VW-tw)/2);px('#1b1220',X-1,29,tw+2,18);px('#2b2f6a',X,30,tw,16);px('#f6c445',X,30,tw,1);txt(notice.txt,X+10,35,'#ffffff',8,1);x.globalAlpha=1;}}
+    if(notice.t>=notice.dur)notice=null;else{x.globalAlpha=a;const tw=bfWidth(notice.txt,8)+20,X=Math.round((VW-tw)/2);const Y=30+Math.round(OB[1]);px('#1b1220',X-1,Y-1,tw+2,18);px('#2b2f6a',X,Y,tw,16);px('#f6c445',X,Y,tw,1);txt(notice.txt,X+10,Y+5,'#ffffff',8,1);x.globalAlpha=1;}}
   if(banner){banner.t+=dt;const D=banner.dur||2000,F=Math.min(300,D/4);const a=Math.min(1,banner.t/200)*(banner.t>D-F?Math.max(0,1-(banner.t-(D-F))/F):1);
     x.fillStyle='rgba(10,10,30,'+(0.55*a)+')';x.fillRect(0,0,VW,VH);x.globalAlpha=a;let bf=12;x.font="700 12px 'Pixelify Sans', monospace";while(bf>7&&x.measureText(banner.txt).width+34>VW){bf--;x.font='700 '+bf+"px 'Pixelify Sans', monospace";}const bw=x.measureText(banner.txt).width+30;
-    px('#1b1220',(VW-bw)/2-2,96,bw+4,32);px(banner.glitch?'#5a2fa0':banner.soon?'#2a7fd0':banner.ok?'#e8364b':'#6b6f7a',(VW-bw)/2,98,bw,28);x.fillStyle='#ffffff';x.textBaseline='middle';x.fillText(banner.txt,(VW-bw)/2+15,112.5);
-    let sf=9;x.font="400 9px 'Pixelify Sans', monospace";x.fillStyle='#eef0ff';const sub=banner.sub||'';while(sf>6&&x.measureText(sub).width+8>VW){sf--;x.font='400 '+sf+"px 'Pixelify Sans', monospace";}if(sub)x.fillText(sub,VW/2-x.measureText(sub).width/2,140);x.globalAlpha=1;
+    const BY=FILL?Math.round(OB[1]+(VH-OB[1]-OB[3])*0.42):98;px('#1b1220',(VW-bw)/2-2,BY-2,bw+4,32);px(banner.glitch?'#5a2fa0':banner.soon?'#2a7fd0':banner.ok?'#e8364b':'#6b6f7a',(VW-bw)/2,BY,bw,28);x.fillStyle='#ffffff';x.textBaseline='middle';x.fillText(banner.txt,(VW-bw)/2+15,BY+14.5);
+    let sf=9;x.font="400 9px 'Pixelify Sans', monospace";x.fillStyle='#eef0ff';const sub=banner.sub||'';while(sf>6&&x.measureText(sub).width+8>VW){sf--;x.font='400 '+sf+"px 'Pixelify Sans', monospace";}if(sub)x.fillText(sub,VW/2-x.measureText(sub).width/2,BY+42);x.globalAlpha=1;
     if(banner.t>D){const th=banner.then;banner=null;if(th)th();}}}
 window.__maps=(only)=>W.filter(w=>!only||only.includes(w.n)).map(w=>{ensure(w);hudBoxes=[];const c=document.createElement('canvas');c.width=w.WW;c.height=w.WH;const g=c.getContext('2d');g.drawImage(w.base,0,0);G=g;for(const a of (w.anim||[]))A[a[0]](1000,...a.slice(1));w.stops.forEach(s=>node(s,1000));drawWorldText(w);G=x;return c.toDataURL();});
 const api={
@@ -810,6 +831,8 @@ const api={
   warp:(n,k)=>{if(n==='bonus'){const j=bonusIdx(),h=bonusHost();if(j<0||!h||!mounted)return null;bonusFrom=h;goWorld(j,k||0);return api.state();}   /* 'bonus': into the 3D bonus, as if from its stop */
     const i=idxOf(n);if(i<0||!mounted)return null;goWorld(i,k||0);return api.state();},
   view:()=>[VW,VH],
+  /* where Kinan stands on the screen (page pixels): he must never be under a button or the bar */
+  spot:()=>{if(!mounted||!scr)return null;const r=cv.getBoundingClientRect(),p=pos();return [r.left+(p[0]-camX)*r.width/VW,r.top+(p[1]-camY)*r.height/VH];},
   /* developer tools: the whole of every map in the set on the screen, evening light and all */
   full:()=>{const c0=[VW,VH,camX,camY];const r=W.map(w=>{ensure(w);hudBoxes=[];const c=document.createElement('canvas');c.width=w.WW;c.height=w.WH;const q=c.getContext('2d');q.drawImage(w.base,0,0);G=q;VW=w.WW;VH=w.WH;camX=camY=0;
     for(const a of (w.anim||[]))A[a[0]](1000,...a.slice(1));dusk(w,0,0,1000);w.stops.forEach(s=>node(s,1000));castOf(w,1000);drawWorldText(w);return c.toDataURL();});[VW,VH,camX,camY]=c0;G=x;return r;},

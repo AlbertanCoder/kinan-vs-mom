@@ -53,7 +53,7 @@ describe('the level talk bubbles speak (Dad and Grandpa)', () => {
     }
   });
 
-  it('the game and sw.js use the same key and load the list; the whole offline cache with the voices stays under 31 MB', () => {
+  it('the game and sw.js use the same key and load the list; the whole offline cache with the voices stays under 31.5 MB', () => {
     const html = readFileSync(join(ROOT, 'index.html'), 'utf8'), sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
     expect(html).toMatch(/<script src="audio\/talk\/clips\.js\?v=\d+"/);
     expect(html).toContain("'audio/talk/' + talkHash(t[1], t[2]) + '.mp3'");
@@ -70,7 +70,7 @@ describe('the level talk bubbles speak (Dad and Grandpa)', () => {
     const all = [...new Set(['index.html', ...base, ...(s.KINAN_LEVEL_FILES as string[]).map((f) => `levels/${f}`), ...mapList, ...(s.KINAN_STORY_FILES as string[]), ...FILES])];
     const bytes = all.reduce((n, f) => n + (existsSync(join(ROOT, f)) ? statSync(join(ROOT, f)).size : 0), 0);
     console.log(`talk voices: ${FILES.length} clips, ${(talk / 1048576).toFixed(2)} MB · whole precache: ${(bytes / 1048576).toFixed(2)} MB`);
-    expect(bytes).toBeLessThan(31 * 1048576);   /* (30 until 2026-12-23: the puzzle rooms' code brought it to 30.0) */
+    expect(bytes).toBeLessThan(31.5 * 1048576);   /* (31 until 2026-12-24: the two 3D films, 0.18 MB; 30 until 2026-12-23: the puzzle rooms' code brought it to 30.0) */
   });
 });
 
