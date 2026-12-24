@@ -42167,6 +42167,7 @@ window.__k11 = window.__k11DevOnly() ? {
   xcWin: () => xcWin(xcBoss()),
   hurtMe: () => { P.inv = 0; hurt(P.x + 1); },
   xmasPresent: (n) => xmasPresent(n),   /* one of the four presents */
+  filmSeen: () => { progress.xopen = true; save(); },   /* (the tests that are not about the 3D opening) */
   xmasOpenBox: (n) => xmasOpenBox(n), film: () => (xfilm ? xfilm.k : null),   /* the present as the game opens it (the last one: the 3D ending) */
   xmasLast: () => xmasLast(),   /* the Christmas special's very last present */
   clearFoes: () => { foes = []; },
