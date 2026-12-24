@@ -29,6 +29,7 @@ let LBL=null; /* while a map is built, labels wait here and are drawn on top of 
 function px(c,X,Y,w,h){G.fillStyle=c;G.fillRect(Math.round(X),Math.round(Y),w||1,h||1);}
 function box(c,X,Y,w,h){px('#1b1220',X-1,Y-1,w+2,h+2);px(c,X,Y,w,h);}
 function shadow(X,Y,rx,ry){G.fillStyle='rgba(0,0,0,.2)';G.beginPath();G.ellipse(X,Y,rx,ry||rx*0.3,0,0,Math.PI*2);G.fill();}
+const XHAT=['.....0000.......','....0wwww0......','....0wwwg0......','....0wwgg0......','....0rrrr000....','...0rhrrrrrr0...','..0rhrrrrrrrd0..','.0rrhrrrrrrrdd0.','.0rhrrrrrrrrdd0.','.0rrrrrrrrrddd0.','0wwwwwwwwwwwwww0','0wwwwwwwwwwwwww0','0ggwwwwwwwwwwgg0','0wg0........0wg0','.00..........00.'],XHATC={0:'#1b1220',w:'#ffffff',g:'#c9d8ea',r:'#d8342c',h:'#f0685a',d:'#a82430'};
 function spr(rows,X,Y,pal,s,flip){s=s||1;for(let r=0;r<rows.length;r++){const row=rows[r];for(let c=0;c<row.length;c++){const ch=row[flip?row.length-1-c:c];if(ch==='.')continue;G.fillStyle=pal[ch]||'#f0f';G.fillRect(Math.round(X+c*s),Math.round(Y+r*s),Math.ceil(s),Math.ceil(s));}}}
 function hash(a,b){let n=(a*374761393+b*668265263)|0;n=(n^(n>>>13))*1274126177;return ((n^(n>>>16))>>>0)/4294967295;}
 let TXT=null; /* while a map is built, words are kept and drawn later at full screen resolution */
@@ -797,7 +798,7 @@ function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();hu
   const kx=p[0]-8*S,ky=p[1]-18*S+2+bob;
   G.fillStyle='rgba(0,0,0,.38)';G.beginPath();G.ellipse(p[0]+.5,p[1]+3,9,3,0,0,Math.PI*2);G.fill();
   spr(KINAN,kx,ky,PAL,S,face<0);spr(moving&&step?LEGS.walk:LEGS.stand,kx,ky+15*S,PAL,S,face<0);
-  if(w.tag){const hx=p[0]-(face<0?-1:1);px('#1b1220',hx-9,ky-1,18,6);px('#1b1220',hx-7,ky-6,14,6);px('#d8342c',hx-6,ky-5,12,5);px('#1b1220',hx-5,ky-10,9,5);px('#d8342c',hx-4,ky-9,7,5);px('#ffffff',hx-8,ky,16,4);px('#1b1220',hx-5,ky-14,8,6);px('#ffffff',hx-4,ky-13,6,5);}
+  if(w.tag)spr(XHAT,kx,ky-10*S,XHATC,S,face<0);   /* the Christmas toque, down over his hair (the same pixels as index.html XTOQUE) */
   drawOvers(w,p);
   x.restore();G=x;
   fx(t);if(banner&&banner.glitch)glitchFx(t,true);hud();
