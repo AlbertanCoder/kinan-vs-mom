@@ -757,7 +757,7 @@ function pageInstall() {
         else { const sp = m.cpl.filter((q) => q.k === 2 && Math.abs(q.y - feet) < 4).sort((a, b) => gap(a) - gap(b))[0]; if (sp) tx = (sp.x0 + sp.x1) / 2; else if (!(B.look === 'giant' && B.C.at === 4) && !(B.look === 'wheel' && wantJump) && Math.abs(tx - cx) < 8) still = true; }
       } else {
         if (P.vy < -9.6 && !m.cflung) { m.cflung = true; const hi = m.cpl.filter((q) => q.k === 1 && q.y < feet - 40 && feet - q.y < 190).sort((a, b) => a.y - b.y)[0]; m.ctgt = hi || m.ctgt; }
-        const q = m.ctgt; if (q) { const p = q.pad ? { x0: q.pad.x, x1: q.pad.x + q.pad.w, y: q.pad.y } : q; tx = Math.max(p.x0 + 10, Math.min(p.x1 - 10, cx)); if (P.airJumps > 0 && P.vy > -0.6 && feet > p.y - 14 && feet - p.y < 60 && m.f - (m.lastPress || 0) > 10) press(m, input, 22); } else still = true;
+        const q = m.ctgt; if (q) { const p = q.pad ? { x0: q.pad.x, x1: q.pad.x + q.pad.w, y: q.pad.y } : q; tx = Math.max(p.x0 + 10, Math.min(p.x1 - 10, cx)); const over = P.vy > 0 && feet <= p.y && cx > p.x0 && cx < p.x1;   /* coming down right on top of it: no second jump (that press made him hop on the spot for ever) */ if (P.airJumps > 0 && P.vy > -0.6 && !over && feet > p.y - 14 && feet - p.y < 60 && m.f - (m.lastPress || 0) > 10) press(m, input, 22); } else still = true;
       }
       if (P.onGround) m.cflung = false;
       const I = B.C.ice; if (I && Math.abs(I.x - cx) < 13 && P.onGround && !wantJump) { tx = cx + (I.x < cx ? 30 : -30); still = false; }
