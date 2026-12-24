@@ -1,0 +1,30 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+/* The editor lives in a file of its own (builder/builder.js) and gets everything from the game over one bridge (builderBridge in
+   index.html). A name that is missing there is only noticed when somebody taps that very button, so it is checked here. */
+const root = new URL('../../../', import.meta.url);
+const html = readFileSync(new URL('index.html', root), 'utf8');
+const editor = readFileSync(new URL('builder/builder.js', root), 'utf8');
+const sw = readFileSync(new URL('sw.js', root), 'utf8');
+const names = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').split(',').map((q) => q.trim().split(/[:\s(]/)[0]).filter(Boolean);
+const start = html.indexOf('function builderBridge()');
+const bridge = html.slice(start, html.indexOf('\n}\n', start));
+
+describe('the Builder in a file of its own', () => {
+  it('every name the editor takes is on the bridge', () => {
+    const m = /const \{([\s\S]*?)\} = G;/.exec(editor)!;
+    expect(start).toBeGreaterThan(0);
+    const missing = names(m[1]).filter((n) => !new RegExp(`\\b${n.replace('$', '\\$')}(?![\\w$])`).test(bridge) && !/^\$+$/.test(n));
+    expect(missing).toEqual([]);
+  });
+  it('every live value (G.x) it reads has a getter, and every one it sets has a setter', () => {
+    const code = editor.replace(/\/\*[\s\S]*?\*\//g, '');
+    const read = new Set(Array.from(code.matchAll(/\bG\.([A-Za-z_]\w*)/g), (q) => q[1]));
+    const set = new Set(Array.from(code.matchAll(/\bG\.([A-Za-z_]\w*) = /g), (q) => q[1]));
+    expect(Array.from(read).filter((n) => !new RegExp(`get ${n}\\(\\)`).test(bridge))).toEqual([]);
+    expect(Array.from(set).filter((n) => !new RegExp(`set ${n}\\(`).test(bridge))).toEqual([]);
+  });
+  it('is kept for playing with no internet', () => { expect(sw).toContain("'./builder/builder.js'"); });
+  it('is not inside index.html any more', () => { expect(html).not.toContain('function builderToolbar()'); });
+});

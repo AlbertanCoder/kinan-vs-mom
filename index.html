@@ -519,7 +519,7 @@ html.sideways .storysub{font-size:11px;padding:2px 8px}
 .bopt[disabled]{opacity:.38;cursor:default}
 .btool.hl,.bopt.hl{animation:bpulse 1s ease-in-out infinite}@keyframes bpulse{50%{box-shadow:0 0 0 4px rgba(246,196,69,.85)}}
 .btour{font-size:12px;background:rgba(17,19,43,.94);border:2px solid var(--gold);border-radius:7px;padding:4px 8px;max-width:72%;line-height:1.3}
-.bback{position:absolute;left:6px;top:6px;z-index:7}
+.bback{position:absolute;left:6px;top:38px;z-index:7}
 .bpanel{position:absolute;right:6px;top:44px;z-index:8;width:min(300px,86%);max-height:calc(100% - 54px);overflow:auto;background:rgba(17,19,43,.96);border:2px solid var(--gold);border-radius:10px;padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:6px;line-height:1.35}
 .bpanel[hidden]{display:none}.bpanel h3{margin:0;font-size:15px}.bpanel p{margin:0}.bpanel .btnrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0}
 .bpanel .blook{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -1475,7 +1475,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
      file; registry.js holds the data contract and loads them (window.KinanLevels). -->
 <!-- KV_BUILD: this build's number, the same as sw.js CACHE (app/tests/unit/levels-registry.test.ts checks). Every script is
      asked for with ?v=KV_BUILD, so an old copy kept by the browser is never mixed with a new page. Bump both together. -->
-<script>window.KV_BUILD='97';
+<script>window.KV_BUILD='100';
 /* a script of the page that did not arrive is asked for again, three times */
 window.kvAgain=function(s,n){n=n||1;if(n>3)return;setTimeout(function(){var t=document.createElement('script');t.src=s.src.replace(/&r=.*$/,'')+'&r='+n;t.onerror=function(){window.kvAgain(t,n+1);};document.head.appendChild(t);},400*n);};</script>
 <script src="levels/manifest.js?v=97" onerror="kvAgain(this)"></script>
@@ -3765,14 +3765,14 @@ function voWarmLevel(def) {
 function talkHash(who, text) { let h = 0x811c9dc5; const s = who + '|' + text; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
 function buildLevel(def) {
   if (typeof s2RopePad === 'function') s2RopePad(false);   /* (a new level: no rope buttons) */
-  if (typeof s2DpadOn === 'function') s2DpadOn((def.world | 0) >= 12, isXmas(def.id));   /* Worlds 12-15: the cross. Christmas: the original's own big buttons */
+  if (typeof s2DpadOn === 'function') s2DpadOn((def.world | 0) >= 12 || !!def.mine, isXmas(def.id));   /* Worlds 12-15: the cross. Christmas: the original's own big buttons */
   el.stage.classList.toggle('xmasplay', isXmas(def.id));
   const list = Array.isArray(def.areas) ? def.areas : [def];
   const cols = list.reduce((n, a) => n + a.cols, 0);
   /* Season 2 (2026-11-10): a tall level has `up` extra rows above row 0 (rows -up .. 14), stored like the Builder's tall
      levels: cell (x, y) lives at g[(y + up) * w + x], and every key below (gifts, boards, slabs, pipes) uses that index */
   const up = Math.max(0, Math.min(70, def.up | 0));
-  const w = cols + LEVEL_RUNOUT, g = new Uint8Array(w * (ROWS + up));
+  const w = cols + (def.mine ? 0 : LEVEL_RUNOUT), g = new Uint8Array(w * (ROWS + up));
   const set = (x, y, v) => { if (x >= 0 && x < w && y >= -up && y < ROWS) g[(y + up) * w + x] = v; };
   const gi = (x, y) => (y + up) * w + x;
   const foes = [], candles = [], gifts = {}, areas = [], seams = [], pipes = [], secretList = [], boards = new Set(), slabs = new Map(), pipeCells = new Set();
@@ -3805,6 +3805,7 @@ function buildLevel(def) {
         for (let y = r0 + 1; y < ROWS; y++) set(X, y, 1);
       }
     }
+    if (def.mine) minePaint(def.mine, a, set, gi, boards, slabs, gifts);   /* a level from the Builder: its own squares, exactly as he put them */
     for (const r of a.solid || []) for (let y = r[1]; y <= r[3]; y++) for (let c = r[0]; c <= r[2]; c++) set(base + c, y, 1);
     if (a.fakeWall) for (const yy of [8, 9, 10]) for (let c = a.fakeWall[0]; c <= a.fakeWall[1]; c++) set(base + c, yy, 1);
     for (const r of a.open || []) for (let y = r[1]; y <= r[3]; y++) for (let c = r[0]; c <= r[2]; c++) set(base + c, y, 0);   /* open: [c0, r0, c1, r1] cells cut out of the ground (a way in) */
@@ -3923,7 +3924,7 @@ function buildLevel(def) {
     tw: tw.on || tw.rush || tw.storm != null ? tw : null,   /* World 7 twists (null: the level plays exactly as before) */
     snatch: !!def.snatch,   /* World 8: raccoons grab a candle and run (stomp or kick one to get it back); off everywhere else */
     arena: arena,   /* B1: the boss arena (null in a level without one); its gates are its own — arenaX stays out of reach */
-    s2: s2.moves || s2.crawl || s2.dash || s2.glide || s2.ropes.length || s2.bars.length || s2.rings.length || s2.climbs.length || s2.water.length || s2.warps.length || s2.cps.length || s2.dark.length || s2.bosses.length ? s2 : null   /* Season 2 moves (null: the level plays exactly as before) */
+    s2: def.mine || s2.moves || s2.crawl || s2.dash || s2.glide || s2.ropes.length || s2.bars.length || s2.rings.length || s2.climbs.length || s2.water.length || s2.warps.length || s2.cps.length || s2.dark.length || s2.bosses.length ? s2 : null   /* Season 2 moves (null: the level plays exactly as before) */
   };
 }
 /* a secret's prize words ('heart+candles', 'hat', 'GOLDEN CANDLE') -> pickup kinds */
@@ -10093,7 +10094,7 @@ const goldenTotal = () => Object.keys(progress.goldenCandles || {}).filter((k) =
 function hudGold(menu, x) {
   let txt; const cane = menu ? x || curXmas() : xLevel();
   if (menu && cane) txt = Object.keys(progress.goldenCandles || {}).filter(isXmas).length + '/' + xmasShown().length;   /* on the Christmas map: the golden canes of Christmas */
-  else if (!menu && L && L.authored) txt = L.golden ? (goldenHas(L.levelId) ? '1/1' : '0/1') : String(goldenTotal());
+  else if (!menu && L && L.authored && !L.mine) txt = L.golden ? (goldenHas(L.levelId) ? '1/1' : '0/1') : String(goldenTotal());
   else if (!menu && L && !L.custom && !L.explorer && LV[L.i]) txt = goldCount(L.i) + '/3';
   else txt = String(goldTotal() + goldenTotal());
   el.scoreEl.innerHTML = cIco(true, cane) + '<b>' + txt + '</b>';
@@ -10399,6 +10400,7 @@ $('#restartBtn').addEventListener('click', () => {
   if (smash) { smashRematch(); return; }
   if (kart) { kartRestart(); return; }
   if (L && L.explorer) { startExplorer(L.explorer, true); return; }   /* the world map: walk it again */
+  if (L && L.mine) { playCustom(L.src, L.opts); return; }   /* his own level, on the new engine */
   if (L && L.authored) { if (isXmas(L.levelId)) xFlagDrop(L.levelId); playLevel(L.levelDef); return; }   /* an authored level (M4b) starts over itself, not legacy stage 0 */
   if (L && L.custom) { playCustom(L.src, L.opts); return; }
   if (L) dropSave(L.i);
@@ -10411,7 +10413,7 @@ $('#mapBtnP').addEventListener('click', () => {
   setPaused(false); running = false; Music.stop();
   if (smash) { const online = smash.online; endSmash(); if (online) netLeave(); smashMenu(); return; }
   if (kart) { const online = kart.online; endKart(); if (online) netLeave(); kartMenu(); return; }
-  if (L && L.custom) { builderMenu(); return; }
+  if (L && (L.custom || L.mine)) { builderMenu(); return; }
   if (L && L.authored && isXmas(L.levelId)) { xmasScreen(); return; }
   if (L && L.authored) { worldMapScreen(); return; }   /* a level from the overworld map goes back to it */
   mapScreen();
@@ -10556,7 +10558,7 @@ function uiDress(g) {
   uiIco('#petsBtnP', (UI_URL['p' + eq[0]] = UI_URL['p' + eq[0]] || PET_SPRITES[eq[0] || 'cat1'].toDataURL()));
   const wm = progress.wmap, cm = progress.wallet || 0;
   $('#resumeBtn').dataset.sub = g ? 'Keep playing' : menuFrom === 'map' ? 'Back to the map' : 'Close the menu';
-  $('#mapBtnP').dataset.sub = g && !(L && L.authored) ? '' : 'World ' + (wm ? wm.w : 1);
+  $('#mapBtnP').dataset.sub = g && !(L && L.authored && !L.mine) ? '' : 'World ' + (wm ? wm.w : 1);
   $('#petsBtnP').dataset.sub = eq.length ? eq.map((id) => petName(id)).join(' + ') : 'Pick a cat and a dog';
   $('#shopBtn').dataset.sub = caneShop(cm + (cm === 1 ? ' candle' : ' candles') + ' to spend');
   const n = $$('#menuMore .mitem').filter((b) => !b.hidden).length;
@@ -11160,7 +11162,7 @@ function startStage(i, silent, custom) {
   unlockFriendsForStage(i);
   pieces = custom ? [] : findPieces(L); pieceCool = pieces.map(() => 0);
   stageTime = 0; score = 0; combo = 0; comboT = 0; bestCombo = 0; deaths = 0; heartsLost = 0;
-  const thin = tough().thin || (!tough().more && /^([2-9]|1[0-5])-1$/.test(L.levelId || '') ? 4 : 0);   /* EASY: every third one stays home. MEDIUM: every fourth, in the first level after a world's big boss (a breather) */
+  const thin = custom && custom.mine ? 0 : tough().thin || (!tough().more && /^([2-9]|1[0-5])-1$/.test(L.levelId || '') ? 4 : 0);   /* EASY: every third one stays home. MEDIUM: every fourth, in the first level after a world's big boss (a breather) */
   foes = L.foes.map((f, k) => Object.assign(makeFoe(f), { idx: k })).filter((f) => !(thin && f.idx % thin === 1));
     /* idx: which stage enemy this is, for saves */
   if (custom && custom.authored && tough().more && isXmas(custom.levelId)) for (const f of xmasMore(custom)) foes.push(Object.assign(makeFoe(f), { idx: foes.length + 1000, more: true }));
@@ -11213,8 +11215,8 @@ function startStage(i, silent, custom) {
   camX = 0; camLead = 0; shake = 0; hitStop = 0;
   camY = custom && custom.up ? clamp(Math.round(spawn.y - H * 0.55), -custom.up * T, 0) : 0;
   const bb = $('#bBackBtn'); if (bb) bb.hidden = !(custom && custom.opts && custom.opts.editor);   /* 🔨 back to building, in a test play */
-  el.stageLbl.textContent = custom ? (custom.authored ? levelBarName(custom.levelId) + ' · ' + custom.levelName : 'BUILDER · ' + custom.src.name.toUpperCase()) : stageLabel(i);
-  $('#mapBtnP').textContent = custom && !custom.authored ? 'My levels' : custom && custom.authored ? (isXmas(custom.levelId) ? '🎄 Christmas levels' : '🗺️ World map') : 'Stage map';
+  el.stageLbl.textContent = custom ? (custom.authored && !custom.mine ? levelBarName(custom.levelId) + ' · ' + custom.levelName : 'BUILDER · ' + custom.src.name.toUpperCase()) : stageLabel(i);
+  $('#mapBtnP').textContent = custom && (custom.mine || !custom.authored) ? 'My levels' : custom && custom.authored ? (isXmas(custom.levelId) ? '🎄 Christmas levels' : '🗺️ World map') : 'Stage map';
   updHud();
   Music.play(custom && custom.song ? custom.song : (LV[i].song || (LV[i].final || LV[i].final2 ? 'final' : 'stage')));
   if (!silent) toast('<b>' + stageName(i).toUpperCase() + '</b> · ' + LV[i].place + ' · ' + LV[i].clock, 1700);
@@ -11342,7 +11344,7 @@ function updatePlayer() {
   if (Story.holdTick() || xcFlying()) { if (input.jumpBuf > 0 && !xcFlying()) Story.holdPress(); left = right = false; input.jumpBuf = 0; }   /* 2026-11-04: Kinan stands still while a 'hold' line (Shad's note, a memory gift) is said; hurt() leaves him be */
   if (L.tw && L.tw.flipOn) { const sw = left; left = right; right = sw; }   /* World 11 (11-1): the controls flip for one short stretch, then settle for good */
   const twC = L.tw ? clamp(Math.floor((P.x + P.w / 2) / T), 0, L.w - 1) : 0;   /* World 7 twists: the column under Kinan */
-  const ice = !!((L.ice || (L.tw && L.tw.ice && L.tw.ice[twC])) && P.onGround && boss === 'off' && !(P.warm > 0) && !(P.rideM && P.rideM.look === 'w3'));   /* the Mall Ice Rink: slow to get going, slow to stop (never in a boss arena: the lumberjack show has a sawdust floor) */
+  const ice = !!((L.ice || (L.tw && L.tw.ice && L.tw.ice[twC]) || (L.iceCells && mineOnIce())) && P.onGround && boss === 'off' && !(P.warm > 0) && !(P.rideM && P.rideM.look === 'w3'));   /* the Mall Ice Rink: slow to get going, slow to stop (never in a boss arena: the lumberjack show has a sawdust floor) */
   const slime = !ice && P.onGround && onSlime(P.x + P.w / 2);   /* a giant banana slug's slime: a bit slippery */
   const F = feel(), newFeel = F === FEEL;
   const acc = (P.onGround ? (ice ? 0.16 : (slime ? 0.3 : 0.55)) : 0.38) * (P.zoomiesT > 0 ? 1.65 : 1), max = rush ? 3.7 : (input.runHeld ? 4.2 : RUN_MAX);   /* hold SHIFT to run (round-2 P10) */
@@ -11630,6 +11632,7 @@ function noteDeathSpot(x) {
   return sp;
 }
 function maybeOfferHelp(sp) {
+  if (L.mine) return;   /* (his own level: it is as hard as he made it, and 🛡 is one tap away) */
   if (!sp || sp.n < (arenaSpot(sp) && isXmas(L.levelId) ? 3 : tough().help) || glitchyOffer || L.cleared || !running) return;
   if (isXmas(L.levelId) && (L.saidNo || []).some((x) => Math.abs(x - sp.x) < 2 * HELP_SPOT) && sp.n < 3 * tough().help) return;   /* (he said no here: the question comes back only if it stays really hard) */
   if (isXmas(L.levelId) && L.s2 && L.s2.bosses.some((b) => b.state === 'climb' || b.state === 'rise') && !L.s2.hazards.some((q) => sp.x > q.x0 - T && sp.x < q.x1 + T)) return;   /* (2026-12-24, the hunt: on a climb there is no path to make, every floor he has reached is saved anyway) */
@@ -13356,6 +13359,7 @@ function s2WarpTick() {
     s2Sound(w.kind === 'door' ? 'doorOut' : 'popOut');
     return true;
   }
+  if (s.t >= 40 && L.mine) for (const q of L.s2.warps) q.still = -1e6;   /* (the Builder's pipes and doors go both ways: he is not sucked straight back in) */
   if (s.t >= 40) { P.s2warp = null; P.inv = Math.max(P.inv, 30); P.onGround = true; }
   return true;
 }
@@ -13979,7 +13983,7 @@ function drawS2World() {
     ctx.strokeStyle = '#f6c445'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, R.y, 6, 0, 6.284); ctx.stroke();
     if (Math.floor(frame / 20) % 3 === 0) { ctx.fillStyle = '#fff3b0'; ctx.fillRect(x - 5, R.y - 5, 2, 2); }
   }
-  const held = P.s2rope && !P.s2rope.ring ? P.s2rope : null;
+  const held = P && P.s2rope && !P.s2rope.ring ? P.s2rope : null;
   for (const R of S.ropes) {
     const x = R.ax - ox; if (x < -80 || x > W + 80) continue;
     const on = held && held.ax === R.ax && held.ay === R.ay;
@@ -13991,7 +13995,7 @@ function drawS2World() {
     ctx.fillStyle = '#5b3a1e'; ctx.fillRect(x - 4, R.ay - 3, 8, 4);
     if (isXmas(L.levelId)) pts.forEach((p, i) => { if (i % 4 !== 2) return; const n = (i - 2) / 4, c = ['#ff5a5a', '#ffd23a', '#5ad06a', '#5aa8ff'][n % 4], lit = reduced || ((frame >> 4) + n) % 3, a = Math.round(p[0]) + (n % 2 ? 2 : -4), b = Math.round(p[1]) - 1; if (lit) { ctx.globalAlpha = 0.28; ctx.fillStyle = c; ctx.fillRect(a - 2, b - 1, 6, 6); ctx.globalAlpha = 1; } ctx.fillStyle = '#1b1220'; ctx.fillRect(a, b - 1, 2, 1); ctx.fillStyle = lit ? c : '#7a6a72'; ctx.fillRect(a, b, 2, 4); });   /* (Shad calls them that) */
   }
-  if (P.s2rope && P.s2rope.ring) {   /* the grappling hook's line */
+  if (P && P.s2rope && P.s2rope.ring) {   /* the grappling hook's line */
     const R = P.s2rope, hx = P.x + P.w / 2 - ox, hy = P.y + 3, k = R.shoot > 0 ? 1 - R.shoot / 6 : 1;
     ctx.strokeStyle = '#e8eef6'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + (R.ax - ox - hx) * k, hy + (R.ay - hy) * k); ctx.stroke();
   }
@@ -19137,7 +19141,7 @@ function updateFx() {
 }
 function update() {
   if (portraitBlocked && !paused) setOrientationUI();
-  if (builder) { updateBuilder(); return; }
+  if (builder) { BE.updateBuilder(); return; }
   if (kart) { kartUpdate(); return; }
   if (smash) { updateSmash(); return; }
   frame++;
@@ -19183,7 +19187,7 @@ function update() {
   xcastTick(); toquePull(); xArchTick();   /* the Christmas levels' cast; the Christmas toque */
   if (L.helper) updateGlitchyHelper();
   if (L.arena && !(slow && xSlowFar(L.arena.boss))) arenaUpdate();   /* B1: the boss arena of an authored level */
-  if (L.custom && boss === 'off' && L.goalBox && overlap(P, L.goalBox)) { customGoal(); return; }   /* your own level: touch the flag */
+  if ((L.custom || L.mine) && boss === 'off' && L.goalBox && overlap(P, L.goalBox)) { customGoal(); return; }   /* your own level: touch the flag */
   /* §4.1 seam: walking past a gate landmark crosses into the next area —
      NO screen, NO cut, NO dialog; the banner slides while play continues */
   if (L.seams && boss === 'off') {
@@ -20206,6 +20210,7 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
       if (!t || which && (which === 2) !== tileLive(t) || L.pzClear && L.pzClear.has((ty + up) * L.w + tx) || L.arches && L.arches.cells.has((ty + up) * L.w + tx)) continue;
       const sx = tx * T - ox, sy = ty * T - oy;
       const cap = !solid(tx, ty - 1);
+      if (L.iceCells && t === 1 && L.iceCells.has((ty + up) * L.w + tx)) { mineIceTile(sx, sy, tx, ty, cap); continue; }   /* the Builder's ice */
       if (th.xskin && (t === 1 || t === 7 && !L.sink) && xSkinTile(th, t, tx, ty, sx, sy)) continue;   /* (the Christmas places) */
       if (isSlope(t) && th.xskin) { xSkinSlope(th, t, tx, ty, sx, sy); continue; }
       if (isSlope(t)) {
@@ -23308,7 +23313,7 @@ function drawFlat3D(th) {
   ctx.fillRect(0, 0, W, H);
 }
 function draw() {
-  if (builder) { drawBuilder(); return; }
+  if (builder) { BE.drawBuilder(); return; }
   if (kart) { drawKart(); return; }
   if (smash) { drawSmash(); return; }
   if (L && L.explorer) { drawExplorer(); return; }   /* the world map draws itself */
@@ -24081,7 +24086,7 @@ async function goalReached() {
   resultsScreen(i);
 }
 function drawGoal() {
-  if (L && L.custom) {   /* your own level: its finish flag */
+  if (L && (L.custom || L.mine)) {   /* your own level: its finish flag */
     if (L.src.goal) ctx.drawImage(SP.flag, L.src.goal[0] * T - Math.round(camX), (L.src.goal[1] + 1) * T - SP.flag.height);
     return;
   }
@@ -26265,6 +26270,8 @@ function drawRoller(m, x, y) {   /* World 9's rollers: the roof of a horse carri
     ctx.fillStyle = '#e8364b'; ctx.fillRect(x, y, w, 7); ctx.fillStyle = '#f4f1e8'; ctx.fillRect(x, y, w, 2); ctx.fillStyle = '#9a1f2d'; ctx.fillRect(x, y + 6, w, 1);   /* the floor and its red skirt */
     ctx.fillStyle = 'rgba(190,225,250,.4)'; ctx.fillRect(x, y - 12, 2, 12); ctx.fillRect(x + w - 2, y - 12, 2, 12); ctx.fillStyle = '#f4f1e8'; ctx.fillRect(x, y - 12, w, 1);   /* the glass ends and the rail */
     ctx.fillStyle = '#cfeeff'; for (let q = 5; q + 6 < w - 4; q += 11) ctx.fillRect(x + q, y + 3, 6, 3);   /* little windows in the skirt */
+  } else if (m.look === 'shelf') {   /* the Builder's moving platform: a board on its wire */
+    ctx.fillStyle = '#1b1220'; ctx.fillRect(x, y, w, 7); ctx.fillStyle = '#d9a566'; ctx.fillRect(x + 1, y, w - 2, 5); ctx.fillStyle = '#f4d49a'; ctx.fillRect(x + 1, y, w - 2, 1); ctx.fillStyle = '#e8364b'; ctx.fillRect(x + 3, y + 2, 4, 2); ctx.fillRect(x + w - 7, y + 2, 4, 2);
   } else {   /* a kick scooter on the track rail */
     ctx.fillStyle = '#4fc06a'; ctx.fillRect(x, y, w, 4); ctx.fillStyle = '#9fe8b0'; ctx.fillRect(x, y, w, 1);
     ctx.fillStyle = '#8a929e'; ctx.fillRect(dir > 0 ? x + w - 3 : x + 1, y - 18, 2, 18); ctx.fillRect(dir > 0 ? x + w - 7 : x - 3, y - 18, 10, 2);   /* the stem, the handlebar */
@@ -40096,38 +40103,7 @@ function kartResetMe() {
    so the stage code (the ground, bosses, falling off the bottom) works the same. Candles in your own levels do not
    go to the Party Shop.
    ============================================================ */
-const BTOOLS = [
-  { id: 'ground', icon: '🟫', name: 'Ground', tile: 1, what: 'ground', help: 'The ground you walk on. Tap to put one down, or drag your finger to paint lots at once.' },
-  { id: 'brick', icon: '🧱', name: 'Bricks', tile: 2, what: 'bricks', help: 'Solid blocks. Stand on them or bump them with your head. Drag to paint a wall, a bridge or a tower.' },
-  { id: 'gift', icon: '🎁', name: 'Gift block', tile: 3, what: 'gift blocks', help: 'Bump it from below and something pops out. Tap a gift block again to change what is inside: a candle, a Party Popper, cake or a heart.' },
-  { id: 'shelf', icon: '➖', name: 'Shelf', tile: 7, what: 'a shelf', help: 'You can jump up through a shelf from below and land on top. Great for climbing up high.' },
-  { id: 'spring', icon: '🔵', name: 'Trampoline', tile: 6, what: 'a trampoline', help: 'Land on it and BOING: you fly up high!' },
-  { id: 'candle', icon: '<i class="candle-ico lg"></i>', name: 'Candle', help: 'Tap or drag to put candles anywhere in the air. Can you grab them all?' },
-  { id: 'foe', icon: '👾', name: 'Enemy', help: 'Pick an enemy in the row under the tools, then tap where it should go. Tap a block and it stands on top. Flying ones float a little higher. Up to 40.' },
-  { id: 'start', icon: '🧒', name: 'Start', help: 'Tap where Kinan starts the level. Tap a block and he starts on top of it.' },
-  { id: 'goal', icon: '🚩', name: 'Finish flag', help: 'Tap where the level ends. Touch the flag to win!' },
-  { id: 'erase', icon: '🧽', name: 'Eraser', help: 'Tap or drag to wipe away blocks, candles and enemies. Tap a boss sign or a checkpoint flag to take it away. Oops? ↩ brings it back.' },
-  { id: 'fill', icon: '🪣', name: 'Fill', help: 'Pick a block in the row under the tools, then tap inside a space that is closed in all around to fill it at once. Tap a block to change every block joined to it.' },
-  { id: 'copy', icon: '✂️', name: 'Copy and paste', help: 'Drag a box around part of your level to copy it (up to 40 squares across). Then tap anywhere to paste it, as many times as you like.' },
-  { id: 'move', icon: '✋', name: 'Scroll', help: 'Drag the level to look around. The ◀ ▶ ▲ ▼ buttons scroll too, so you can bring any part out from under the buttons.' }
-];
-/* the buttons along the bottom get a ❓ page too */
-const BHELP_MORE = [
-  { icon: '↩', name: 'Undo and redo', help: '↩ takes back the last thing you did. ↪ puts it back again. They still work after you try your level.' },
-  { icon: '🔍', name: 'Zoom', help: 'See more of your level at once: each tap on 🔍 zooms out more. On a long level the last step is a map of the whole level: tap a spot on it to jump there. One more tap comes back.' },
-  { icon: '🎨', name: 'Look', help: 'Mix and match: the background, the ground, the song and the time of day.' },
-  { icon: '📏', name: 'Size', help: 'Make your level longer or shorter, and up to 3 screens tall.' },
-  { icon: '🛡', name: "Can't get hurt", help: 'Turn it on to try out your level without losing any hearts.' },
-  { icon: '▶', name: 'Play', help: '▶ Here starts right where you are looking. ▶ Play starts at the start. While you play, 🔨 takes you straight back to building.' }
-];
 const GIFT_KINDS = ['candle', 'popper', 'cake', 'heart'];
-const GIFT_ICON = { candle: '💰', popper: '🎉', cake: '🍰', heart: '❤' };
-const BSIZES = { short: 60, medium: 100, long: 150, xlong: 300 };
-const BSIZE_NAMES = [['short', 'Short'], ['medium', 'Medium'], ['long', 'Long'], ['xlong', 'Extra long']];
-const BMAXW = 1200, BMINW = 40, BSTEP = 25, BMAXN = 50, BFILLMAX = 900;   /* 1200 blocks = 4 story stages */
-const BDRAG = ['ground', 'brick', 'gift', 'shelf', 'spring', 'candle', 'erase'];   /* tools you can drag to paint with */
-const BBLOCKS = ['ground', 'brick', 'gift', 'shelf', 'spring'];
-const BFOLDERS = [['work', 'Working on it', '🔨'], ['done', 'Finished', '✅']];
 const BSONGS = [['stage', 'Party tune'], ['title', 'Calm tune'], ['boss', 'Boss tune'], ['race', 'Race tune'], ['final', 'Big finale'], ['space', 'Space tune']];
 /* time of day: [id, name, sky (outdoor scenes), light over everything] */
 const BTIMES = [['own', "The scene's own"], ['dawn', 'Sunrise', ['#4a3a8a', '#ff9f6e'], 'rgba(255,150,110,.12)'], ['day', 'Daytime', ['#4fa8ff', '#cfeeff'], ''],
@@ -40136,14 +40112,8 @@ const BOUTSIDE = ['outdoor', 'school', 'prairie', 'camp', 'dig', 'oilfield', 'tr
   'parade', 'breakfast', 'rodeo', 'chuckwagon', 'midway', 'peacebridge', 'dinozoo', 'calgarytower', 'skijump', 'grandstand',
   'mtnhwy', 'seawall', 'stanley', 'capilano', 'grouse', 'granville', 'skytrain', 'harbour', 'storm5'];
 let builder = null;   /* the level editor, while it is open */
-let bFolder = 'work';  /* which folder the Builder menu shows */
-let delConfirm = -1;   /* two-tap Delete: the button asks "Delete?" before it acts (round-2 M2) */
-let bSession = null;   /* the last editor: its undo steps, copied chunk, tool and zoom outlast a test play (not saved) */
 let bGoalTimer = 0;    /* the "You beat it!" screen, due 0.7 s after the flag */
-let bFree = { top: 0, bot: H };   /* the rows of the picture the toolbars don't cover (picture units, 0-240) */
 function themesOpen() { const out = []; for (let i = 0; i < LV.length; i++) if (worldOpen(worldOf(i))) out.push(i); return out; }
-/* story stages to copy: only ones he has reached, so a copy can't spoil a later boss or the ending */
-function copyableStages() { return themesOpen().filter((i) => i < progress.unlocked); }
 /* ---- the saved form: the grid is stored as runs ("~" + tile + count in base 36, joined by "."), because a level is
    mostly sky and ground; levels saved before 2026-10-21 are one digit per cell, one screen tall ---- */
 function gridPack(g) {
@@ -40180,18 +40150,12 @@ function bNorm(b) {
   const lk = b.look && typeof b.look === 'object' ? b.look : {};
   b.look = { bg: LV[lk.bg] ? lk.bg : b.theme, ground: LV[lk.ground] ? lk.ground : b.theme, song: typeof lk.song === 'string' ? lk.song : 'stage', time: typeof lk.time === 'string' ? lk.time : 'own' };
   if (typeof b.name !== 'string') b.name = 'My level';
+  if (b.e === 2) mineNorm(b);
   return true;
 }
 const bRows = (b) => (b.h === 30 || b.h === 45 ? b.h : ROWS);
 const bUp = (b) => bRows(b) - ROWS;
 const bIdx = (b, tx, ty) => (ty + bUp(b)) * b.w + tx;
-/* a free name: "My level 3", or a story stage's place ("Kinan's Bedroom", then "Kinan's Bedroom 2") */
-function bFreeName(base, numbered) {
-  const names = (progress.builds || []).map((b) => b.name);
-  let n = numbered ? names.length + 1 : 1, name = numbered ? base + ' ' + n : base.slice(0, 24);
-  while (names.indexOf(name) >= 0) name = base.slice(0, 21) + ' ' + (++n);
-  return name;
-}
 /* the look of a level: background, ground and time of day mixed and matched (answer 7) */
 function customTheme(b) {
   const lk = b.look || {}, bg = LV[lk.bg] ? lk.bg : b.theme, gs = LV[lk.ground] ? lk.ground : bg;
@@ -40204,26 +40168,6 @@ function customTheme(b) {
     if (BOUTSIDE.indexOf(th.bg) >= 0) th.sky = tm[2];
   }
   return th;
-}
-function newBuild(size) {
-  const w = BSIZES[size] || 100, g = new Uint8Array(w * ROWS);
-  for (let x = 0; x < w; x++) for (let y = GROUND; y < ROWS; y++) g[y * w + x] = 1;
-  return { name: bFreeName('My level', true), theme: 0, w: w, h: ROWS, g: gridPack(g), candles: [], foes: [], gifts: {}, start: [2, GROUND - 1], goal: [w - 4, GROUND - 1],
-    folder: 'work', look: { bg: 0, ground: 0, song: 'stage', time: 'own' } };
-}
-/* a copy of a story stage to change: blocks, gifts, candles, enemies, the checkpoint and the boss (answer 22). The
-   story's ground past the arena's far wall can never be reached or seen, so the copy stops there. */
-function copyStage(i) {
-  const S = build(i), d = LV[i].boss, w = Math.min(S.w, S.arenaX + 31), g = new Uint8Array(w * ROWS), gifts = {};
-  for (let y = 0; y < ROWS; y++) for (let x = 0; x < w; x++) { g[y * w + x] = S.g[y * S.w + x]; if (S.gifts[y * S.w + x]) gifts[y * w + x] = S.gifts[y * S.w + x]; }
-  const b = { name: bFreeName(LV[i].place, false), theme: i, w: w, h: ROWS, g: gridPack(g), gifts: gifts,
-    candles: S.candles.filter((c) => c.tx < w).map((c) => [c.tx, c.ty]),
-    foes: S.foes.filter((f) => f.tx < w).map((f) => [f.tx, FOE[f.type].beh === 'flyer' ? f.ty + 2 : f.ty, f.type]),   /* flyers are kept 2 rows under where they fly, like the ones you place */
-    start: [2, GROUND - 1], goal: null, folder: 'work', from: i,
-    look: { bg: i, ground: i, song: LV[i].song || (LV[i].final || LV[i].final2 ? 'final' : 'stage'), time: 'own' } };
-  if (S.checkpoint) b.checkpoint = [S.checkpoint.tx, S.checkpoint.ty];
-  if (d) { b.boss = i; b.bossAt = S.arenaX; } else b.goal = [S.arenaX + 6, GROUND - 1];   /* World 2's goal stages end at Dad's truck: a flag there */
-  return b;
 }
 /* the saved form -> a level the stage code can play; from = the spot to start at (play from here) */
 function buildCustom(b, from) {
@@ -40243,6 +40187,103 @@ function buildCustom(b, from) {
     custom: true, src: b, startT: from || b.start, th: customTheme(b), song: song
   };
 }
+/* ============================================================
+   HIS LEVELS ON THE NEW ENGINE (2026-12-24, step 1 of the big editor). A level with e: 2 plays by the rules of the story's worlds
+   (the jump of about 4 blocks, kicks, the butt slam, ladders, water ...); one without it stays on the first engine for good, so
+   everything he built before still plays the same. An e: 2 level is an ordinary saved level plus x:
+     x.c   [[col, row, how many, code], ...]   special squares; b.g keeps the nearest plain square for each (1 or 5), so the
+           saved grid stays readable for a copy of the game that has never heard of them. Codes: MINE_CODES
+     x.t   [[kind, col, row, wide, tall, toCol?, toRow?], ...]   things that are not squares: ladder, vine, water, lava, pipe, door,
+           flag, rope, bars, ring, draft, skate, mover, belt
+     x.mv  { wall, crawl, dash, glide, hard }   what Kinan can do here (hard: bricks don't break)
+     x.look { bg, ground }                      a look from Worlds 6-15 or Christmas (b.look keeps one an old copy knows)
+   ============================================================ */
+/* (mineNorm runs while the save is read, before this line of the file: it may use functions, never these two lists) */
+const MINE_CODES = { 10: 1, 11: 1, 12: 1, 13: 1, 20: 1, 21: 5, 22: 5, 23: 5, 24: 5 };   /* 10-13 the hills' slopes, 20 ice, 21 a board to kick, 22 a cracked floor and 23 a crate to slam, 24 an ice block */
+function mineNorm(b) {
+  const x = b.x && typeof b.x === 'object' && !Array.isArray(b.x) ? b.x : {}, up = b.h - ROWS, int = Number.isInteger, code = (v) => v >= 10 && v <= 13 || v >= 20 && v <= 24;
+  const things = /^(ladder|vine|water|lava|pipe|door|flag|rope|bars|ring|draft|skate|mover|belt)$/;
+  x.c = (Array.isArray(x.c) ? x.c : []).filter((q) => Array.isArray(q) && int(q[0]) && int(q[1]) && q[2] > 0 && code(q[3]) && q[0] >= 0 && q[0] + q[2] <= b.w && q[1] >= -up && q[1] < ROWS);
+  x.t = (Array.isArray(x.t) ? x.t : []).filter((q) => Array.isArray(q) && things.test(q[0]) && q.slice(1, 5).every(int) && q[3] > 0 && q[4] > 0).slice(0, 400);
+  x.mv = x.mv && typeof x.mv === 'object' ? x.mv : {};
+  x.look = x.look && typeof x.look === 'object' ? x.look : {};
+  b.x = x;
+}
+/* the whole level as squares, the special ones with their own codes */
+function mineCells(b) {
+  const g = gridUnpack(b.g, b.w * bRows(b)) || new Uint8Array(b.w * bRows(b));
+  for (const [c, r, n, code] of b.x.c) for (let k = 0; k < n; k++) g[bIdx(b, c + k, r)] = code;
+  return g;
+}
+function mineHills(g, w) {   /* a gentle slope is two squares long: a longer row of the same one starts again as plain ground */
+  for (let k = 0, run = 0; k < g.length; k++) { run = (g[k] === 10 || g[k] === 11) && k % w && g[k - 1] === g[k] ? run + 1 : 0; if (run > 1) { g[k] = 1; run = 0; } }
+  return g;
+}
+function mineTheme(b) {
+  const lk = b.x.look, ok = (k) => Number.isInteger(k) && levelTheme(k).skyKey === k, bg = ok(lk.bg) ? lk.bg : b.look.bg, gs = ok(lk.ground) ? lk.ground : b.look.ground;
+  const A = levelTheme(bg), B = levelTheme(gs), th = Object.assign({}, A, { ground: B.ground, top: B.top, brick: B.brick, tileBg: B.tileBg || B.bg, xskin: B.xskin });
+  const tm = BTIMES.filter((q) => q[0] === b.look.time)[0];
+  if (tm && tm[2]) {
+    th.tod = tm[0] === 'day' ? 'morning' : (tm[0] === 'sunset' && th.bg === 'room' ? 'dawn' : tm[0]);
+    th.tint = tm[3]; th.skyKey = bg + '-' + tm[0];
+    if (BOUTSIDE.indexOf(th.bg) >= 0) th.sky = tm[2];
+  }
+  return th;
+}
+/* the things, said the way a level file says them (s2Build reads it): the level itself and the editor's picture both use this */
+function mineThings(b) {
+  const a = { ladders: [], vines: [], water: [], hazards: [], warps: [], s2checkpoints: [], ropes: [], bars: [], rings: [], updrafts: [], skate: [], rollers: [], belts: [], hazard: 'lava' };
+  for (const [k, c, r, w, h, tc, tr] of b.x.t) {
+    if (k === 'ladder' || k === 'vine') a[k + 's'].push([c, r, r + h - 1]);
+    else if (k === 'water') a.water.push([c, r, c + w - 1, r + h - 1]);
+    else if (k === 'lava') a.hazards.push([c, r, c + w - 1, r + h - 1]);
+    else if (k === 'pipe') a.warps.push({ kind: 'pipe', col: c, row: r, len: h, to: Number.isInteger(tc) ? { col: tc, row: tr } : null });
+    else if (k === 'door') a.warps.push({ kind: 'door', col: c, row: r + h, to: Number.isInteger(tc) ? { col: tc, row: tr } : null });
+    else if (k === 'flag') a.s2checkpoints.push([c, r + h]);
+    else if (k === 'rope') a.ropes.push([c, r, h]);
+    else if (k === 'bars') a.bars.push([c, c + w - 1, r]);
+    else if (k === 'ring') a.rings.push([c, r]);
+    else if (k === 'draft') a.updrafts.push([c, r, c + w - 1, r + h - 1]);
+    else if (k === 'skate') a.skate.push([c, c + w - 1]);
+    else if (k === 'mover') a.rollers.push([c, c + w - 1, r, 3, 0.7, 'shelf']);
+    else if (k === 'belt') a.belts.push([c, c + w - 1, r, tc < 0 ? -1 : 1]);
+  }
+  return a;
+}
+function minePaint(M, a, set, gi, boards, slabs, gifts) {
+  const w = a.cols;
+  for (let k = 0; k < M.cells.length; k++) {
+    const v = M.cells[k], c = k % w, r = (k - c) / w - M.up;
+    set(c, r, MINE_CODES[v] && v >= 20 ? MINE_CODES[v] : v);
+    if (v === 3) gifts[k] = M.gifts[k] || 'candle';
+    else if (v === 20) M.ice.add(k);
+    else if (v === 21) boards.add(k);
+    else if (v === 22 || v === 23) slabs.set(k, v === 22 ? 'crack' : 'crate');
+    else if (v === 24) a.iceblocks.push([c, r]);
+  }
+}
+/* the saved form -> a level definition for buildLevel */
+function mineDef(b, from) {
+  const w = b.w, rows = bRows(b), up = rows - ROWS, cells = mineHills(mineCells(b), w), heights = [];
+  for (let c = 0; c < w; c++) { let r = rows; while (r > 0 && cells[(r - 1) * w + c] && cells[(r - 1) * w + c] !== 7) r--; heights.push(r < rows ? (r - up) * T : null); }
+  const at = from || b.start, mv = b.x.mv;
+  return Object.assign({ id: 'mine', name: b.name, world: 0, slot: null, theme: 0, cols: w, up: up, heights: heights, iceblocks: [], spawn: { col: at[0], row: at[1] }, song: b.look.song,
+    mine: { cells: cells, up: up, gifts: b.gifts, ice: new Set() }, moves: !!mv.wall, crawl: !!mv.crawl, dash: !!mv.dash, glide: !!mv.glide, toyBricks: !!mv.hard,
+    candles: b.candles, foes: b.foes.map((f) => { const t = FOE[f[2]] ? f[2] : 'sock'; return [f[0], FOE[t].beh === 'flyer' ? f[1] - 2 : f[1], t]; }) }, mineThings(b));
+}
+function buildMine(b, from) {
+  const def = mineDef(b, from), C = buildLevel(def), fh = SP.flag.height;
+  C.mine = true; C.src = b; C.th = mineTheme(b); C.iceCells = def.mine.ice.size ? def.mine.ice : null; C.levelName = b.name;
+  C.goalBox = b.goal ? { x: b.goal[0] * T - 2, y: (b.goal[1] + 1) * T - fh - 6 * T, w: T + 4, h: fh + 6 * T } : null;
+  return C;
+}
+const mineOnIce = () => L.iceCells.has((Math.floor((P.y + P.h + 2) / T) + (L.up | 0)) * L.w + Math.floor((P.x + P.w / 2) / T));
+function mineIceTile(x, y, tx, ty, cap) {
+  const F = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); }, k = (tx * 7 + ty * 5) % 6;
+  F('#6fb0da', 0, 0, T, T); F('#8cc8ea', 0, 1, T, T - 2); F('rgba(255,255,255,.30)', 2 + k, 6, 1, 6); F('rgba(255,255,255,.30)', 3 + k, 5, 1, 5); F('rgba(40,90,140,.30)', 0, T - 1, T, 1);
+  if (cap) { F('#d6f2ff', 0, 0, T, 4); F('#ffffff', 0, 0, T, 1); F('#ffffff', 2 + k, 2, 5, 1); F('#4f8fc0', 0, 4, T, 1); }
+  if (!solid(tx - 1, ty)) F('#d6f2ff', 0, 0, 1, T); if (!solid(tx + 1, ty)) F('#4f8fc0', T - 1, 0, 1, T);
+}
 /* opts: { from: [tx, ty] to start somewhere else, safe: can't get hurt, editor: started from the editor (🔨 goes back),
    note: a line to add to the start message } */
 function playCustom(b, opts) {
@@ -40252,9 +40293,10 @@ function playCustom(b, opts) {
   builder = null;
   $('#btools').hidden = true; el.stage.classList.remove('buildmode'); bPanelClose();
   showGame(true);
-  const C = buildCustom(b, opts.from);
+  const C = b.e === 2 ? buildMine(b, opts.from) : buildCustom(b, opts.from);
   C.noHurt = !!opts.safe; C.opts = opts;
   startStage(C.i, true, C);
+  if (C.mine && opts.from) { for (const c of L.s2.cps) if (c.x <= opts.from[0] * T) { c.hit = true; cpHit = true; } }
   /* ▶ Here from past a checkpoint: it counts as passed, quietly, and a fall brings him back to where he started */
   if (opts.from && L.checkpoint && opts.from[0] * T >= L.checkpoint.x) cpHit = true;
   running = true; run(); draw();
@@ -40279,7 +40321,7 @@ function customGoal() {
      Family Brawl and Family Kart keep paying every time. */
   progress.buildCoins = progress.buildCoins || {};
   const fullRun = !opts.safe && !opts.from;
-  const firstBank = fullRun && !progress.buildCoins[buildId(b)];
+  const firstBank = fullRun && !b.temp && !progress.buildCoins[buildId(b)];
   const banked = firstBank ? Math.min(25, c) : 0;
   if (firstBank) {
     progress.buildCoins[buildId(b)] = 1;
@@ -40287,6 +40329,7 @@ function customGoal() {
     else save();
   }
   bGoalTimer = setTimeout(() => {
+    if (b.temp && BE) { BE.lessonWon(b); return; }
     showScreen(
       '<p class="eyebrow">Builder mode · your own level</p>' +
       '<h1 class="title"><span class="t1">You beat it!</span><span class="t2">' + escAttr(b.name) + '</span></h1>' +
@@ -40306,107 +40349,12 @@ function customGoal() {
   }, 700);
 }
 function saveBuild(b) {
+  if (b.temp) return;   /* a lesson's little level is kept only if he says so */
   progress.builds = progress.builds || [];
   buildId(b);   /* a stable id: first-clear candle banking finds the level again after reloads */
   const k = progress.builds.indexOf(b);
   if (k < 0) progress.builds.push(b);
   save();
-}
-/* a little picture of a level for the menu: the start of it, all the way up */
-function bThumb(c, b) {
-  const x = c.getContext('2d'), h = bRows(b), up = h - ROWS, g = gridUnpack(b.g, b.w * h), th = customTheme(b);
-  if (!g) return;
-  const s = Math.min(4, c.height / h), cols = Math.min(b.w, Math.ceil(c.width / s)), oy = c.height - h * s;
-  const sky = x.createLinearGradient(0, 0, 0, c.height);
-  sky.addColorStop(0, th.sky[0]); sky.addColorStop(1, th.sky[1]);
-  x.fillStyle = sky; x.fillRect(0, 0, c.width, c.height);
-  const col = { 1: th.ground, 2: th.brick, 3: '#d92b45', 4: '#4a4038', 5: '#242642', 6: '#3fa9f5', 7: '#a9743f' };
-  for (let r = 0; r < h; r++) for (let tx = 0; tx < cols; tx++) {
-    const t = g[r * b.w + tx];
-    if (!t) continue;
-    x.fillStyle = t === 1 && (r === 0 || !g[(r - 1) * b.w + tx]) ? th.top : (col[t] || '#888');
-    x.fillRect(tx * s, oy + r * s, Math.ceil(s), Math.ceil(s));
-  }
-  const dot = (tx, ty, color, big) => {
-    if (tx >= cols) return;
-    const d = big ? s * 1.6 : Math.max(1, s * 0.6);
-    x.fillStyle = color; x.fillRect(tx * s + (s - d) / 2, oy + (ty + up) * s + (s - d) / 2, d, d);
-  };
-  b.candles.forEach((cn) => dot(cn[0], cn[1], '#f6c445'));
-  b.foes.forEach((f) => dot(f[0], f[1], '#b04de0', true));
-  dot(b.start[0], b.start[1], '#7fd6ff', true);
-  if (b.goal) dot(b.goal[0], b.goal[1], '#ff3b5c', true);
-  if (b.boss != null) dot(b.bossAt + 13, GROUND - 2, '#ff2d55', true);
-}
-function bSizeName(b) {
-  return (b.w <= 60 ? 'Short' : b.w <= 100 ? 'Medium' : b.w <= 150 ? 'Long' : b.w <= 300 ? 'Extra long' : 'Giant') + (bRows(b) > ROWS ? ' · ' + bRows(b) / ROWS + ' screens tall' : '');
-}
-function builderMenu() {
-  if (kart) endKart();
-  if (smash) endSmash();
-  builder = null;
-  $('#btools').hidden = true; bPanelClose();
-  Music.play('title');
-  el.stageLbl.textContent = 'BUILDER MODE';
-  delConfirm = -1;
-  const all = progress.builds || [], list = all.filter((b) => (b.folder || 'work') === bFolder), full = all.length >= BMAXN, practice = all.filter((b) => b.practice)[0];
-  showScreen(
-    scrHead('bBack', 'Builder <small>Build it. Play it. Make it harder.</small>', '<p class="wallet"><b>' + all.length + '</b><span> of ' + BMAXN + ' levels</span></p>') +
-    '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + ' (' + all.filter((b) => (b.folder || 'work') === f[0]).length + ')</b></button>').join('') + '</div>' +
-    (list.length ? '<ul class="buildgrid">' + list.map((b) => {
-      const k = all.indexOf(b);
-      return '<li class="bcard"><canvas width="180" height="60" data-thumb="' + k + '" aria-hidden="true"></canvas>' +
-        '<input class="bname" data-k="' + k + '" maxlength="24" value="' + escAttr(b.name) + '" aria-label="Level name">' +
-        '<span class="tiny">' + escAttr(LV[b.theme].place) + ' · ' + bSizeName(b) + '</span>' +
-        '<span class="bcardbtns"><button class="btn small go" type="button" data-play="' + k + '">▶ Play</button> <button class="btn small" type="button" data-edit="' + k + '">🔨 Build</button> ' +
-        '<button class="btn small" type="button" data-move="' + k + '">' + (bFolder === 'done' ? '↩ Move to Working on it' : '✅ Move to Finished') + '</button> <button class="btn small ghost" type="button" data-del="' + k + '">Delete</button></span></li>';
-    }).join('') + '</ul>'
-      : '<p class="lede mid bempty">' + uiImg('brick') + (bFolder === 'done' ? 'No finished levels yet. When a level is ready, press ✅ Move to Finished on it.' : (all.length ? 'Nothing in here right now.' : 'No levels yet. Make your first one!')) + '</p>') +
-    (full ? '<p class="tiny">' + BMAXN + ' levels is the most: delete one to make another.' + (practice ? ' <button class="btn ghost" type="button" id="bTourGo">Show me how</button>' : '') + '</p>'
-      : '<div class="bnew"><b>New level</b>' + BSIZE_NAMES.map((s) => '<button class="btn' + (s[0] === 'medium' ? ' go' : '') + '" type="button" data-new="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>' +
-        '<div class="bnew bcopy"><b>Or copy a stage</b><select id="bCopyPick" aria-label="Story stage to copy">' + copyableStages().map((i) => '<option value="' + i + '">' + escAttr(stageName(i) + ' · ' + LV[i].place) + '</option>').join('') +
-        '</select><button class="btn" type="button" id="bCopyGo">Copy it</button><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>')
-  );
-  $$('canvas[data-thumb]', el.screen).forEach((c) => bThumb(c, all[Number(c.dataset.thumb)]));
-  $$('[data-folder]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); bFolder = x.dataset.folder; builderMenu(); }));
-  $$('[data-new]', el.screen).forEach((x) => x.addEventListener('click', () => { AudioSys.init(); SFX.click(); const b = newBuild(x.dataset.new); saveBuild(b); bFolder = 'work'; editBuild(b); }));
-  const cg = $('#bCopyGo');
-  if (cg) cg.addEventListener('click', () => {
-    AudioSys.init(); SFX.click();
-    const b = copyStage(Number($('#bCopyPick').value)); saveBuild(b); bFolder = 'work'; editBuild(b);
-    toast('A copy of <b>' + escAttr(LV[b.from].place) + '</b>: ' + (b.boss != null ? 'enemies, boss and all' : 'enemies, candles and all') + '. Change anything you like!', 2800);
-  });
-  const tg = $('#bTourGo');
-  if (tg) tg.addEventListener('click', () => {   /* the guide runs in one practice level, used again each time */
-    AudioSys.init(); SFX.click(); progress.bTour = 0;
-    let b = practice;
-    if (!b) { b = newBuild('short'); b.name = bFreeName('Practice level', false); b.practice = true; saveBuild(b); }
-    bFolder = b.folder || 'work'; editBuild(b);
-  });
-  $$('[data-play]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); playCustom(all[Number(x.dataset.play)]); }));
-  $$('[data-edit]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); editBuild(all[Number(x.dataset.edit)]); }));
-  $$('[data-move]', el.screen).forEach((x) => x.addEventListener('click', () => {
-    const b = all[Number(x.dataset.move)]; if (!b) return;
-    b.folder = b.folder === 'done' ? 'work' : 'done'; save(); SFX.click();
-    toast('<b>' + escAttr(b.name) + '</b> moved to ' + (b.folder === 'done' ? '✅ Finished' : '🔨 Working on it'), 1600);
-    builderMenu();
-  }));
-  $$('[data-del]', el.screen).forEach((x) => x.addEventListener('click', () => {
-    const k = Number(x.dataset.del), b = all[k];
-    if (!b) return;
-    if (delConfirm !== k) {   /* two taps, like the shop's buy: no browser popup that a harness can swallow */
-      delConfirm = k;
-      x.textContent = 'Delete? Tap again ✓';
-      x.classList.add('go');
-      SFX.click();
-      return;
-    }
-    all.splice(k, 1); save(); SFX.click();
-    toast('<b>' + escAttr(b.name) + '</b> deleted · ' + all.length + ' of ' + BMAXN + ' levels left', 1800);
-    builderMenu();
-  }));
-  $$('.bname', el.screen).forEach((inp) => inp.addEventListener('change', () => { const b = all[Number(inp.dataset.k)]; if (b) { b.name = inp.value.trim().slice(0, 24) || b.name; save(); } }));
-  $('#bBack').addEventListener('click', () => { SFX.click(); titleScreen(); });
 }
 /* a boss that walks into a hole dug in a copied stage's arena is out (the story's own arenas can't be dug) */
 function bossFell() {
@@ -40416,550 +40364,74 @@ function bossFell() {
   updateBossHud();
   if (bosses.every((o) => o.out)) bossDefeated();
 }
-/* ---- the editor ---- */
-function editBuild(b, view) {
-  AudioSys.init();
-  clearTimeout(bGoalTimer);
-  if (kart) endKart();
-  /* coming back from a test play: drop anything the stage left open */
-  stopTyping(false);
-  if (advance) { advance = null; el.dialog.hidden = true; el.portrait.style.visibility = 'hidden'; Music.duck(false); }
-  el.bossHud.hidden = true; el.stage.classList.remove('bossmode'); el.pause.hidden = true; el.comboEl.hidden = true;
-  const ha = $('#helpAsk'); if (ha) ha.hidden = true;
-  showGame(true);
-  el.pad.hidden = true; $('#bBackBtn').hidden = true;
-  const g = gridUnpack(b.g, b.w * bRows(b)) || new Uint8Array(b.w * bRows(b));
-  const keep = bSession && bSession.b === b ? bSession : null, foes0 = LV[b.theme].foes || ['sock'];
-  builder = { b: b, g: g, tool: keep ? keep.tool : 'ground', block: keep ? keep.block : 'ground', foe: keep && foes0.indexOf(keep.foe) >= 0 ? keep.foe : foes0[0],
-    cam: 0, camY: 0, zoom: keep ? keep.zoom : 1, map: false, mapM: null, down: false, last: '', lastT: null, changed: false, pushed: false,
-    undo: keep ? keep.undo : [], redo: keep ? keep.redo : [], sel: null, clip: keep ? keep.clip : null, hover: null, tour: null };
-  bSession = builder;
-  bSyncL();
-  P = null; foes = []; candles = []; items = []; bosses = []; shots = []; pets = { cats: [], dogs: [] }; dad = null; bro = null; crate = null; pieces = []; puzzle = null;
-  boss = 'off'; camX = 0; camY = 0; paused = false;
-  el.stageLbl.textContent = 'BUILDER · ' + b.name.toUpperCase();
-  el.hearts.innerHTML = ''; el.cnt.hidden = true; el.scoreEl.hidden = true; el.petStat.hidden = true;
-  el.stage.classList.add('buildmode');
-  if (!progress.bTour) builder.tour = { step: 0, n: 0 };
-  builderToolbar();   /* also measures what the toolbars cover */
-  if (view) { builder.cam = view.cam; builder.camY = view.camY; } else builder.camY = 1e9;   /* new to it: the ground in full view, above the bottom buttons */
-  bClampCam();
-  Music.play('title');
-  running = true; run(); draw();
-  if (!builder.tour) toast('Pick a tool at the top, then tap or drag on the level. <b>▶ Play</b> to try it!', 2600);
-}
-/* the editor's level: the stage drawing code reads L */
-function bSyncL() {
-  const B = builder, b = B.b;
-  L = { i: b.theme, g: B.g, w: b.w, up: bUp(b), foes: [], candles: [], gifts: {}, checkpoint: null, petSpot: null, arenaX: b.w, arenaW: 1, len: b.w, builder: true, th: customTheme(b) };
-  B.mapM = null;
-}
-/* what the toolbars cover, in picture units: offsetTop and offsetHeight are layout sizes, so this is the same when
-   the stage is drawn turned on an upright phone */
-function bMeasureFree() {
-  const bt = $('#btools'), ch = cv.offsetHeight || 1, u = H / ch, y0 = cv.offsetTop, base = bt.offsetTop;
-  let top = 0, bot = H;
-  $$('.brow', bt).forEach((r) => {
-    const a = (base + r.offsetTop - y0) * u, z = (base + r.offsetTop + r.offsetHeight - y0) * u;
-    if (r.classList.contains('bbot')) bot = Math.min(bot, a); else top = Math.max(top, z);
-  });
-  bFree = { top: clamp(Math.round(top), 0, H * 0.45), bot: clamp(Math.round(bot), H * 0.55, H) };
-}
-/* any row of the level can be scrolled clear of the toolbars; a level smaller than the free space sits in its middle */
-function bClampCam() {
-  const B = builder, z = B.zoom, vw = W / z, up = bUp(B.b);
-  B.cam = clamp(B.cam, 0, Math.max(0, B.b.w * T - vw));
-  const lo = -up * T - bFree.top / z, hi = ROWS * T - bFree.bot / z;
-  B.camY = lo <= hi ? clamp(B.camY, lo, hi) : (lo + hi) / 2;
-}
-function bNeedsMap() { const b = builder.b; return b.w * T * 0.25 > W || bRows(b) * T * 0.25 > bFree.bot - bFree.top; }
-function bZoomName() { const B = builder; return B.map ? 'all' : (B.zoom === 1 ? '' : B.zoom === 0.5 ? '½' : '¼'); }
-function bZoomTo(nz, at) {
-  const B = builder, z = B.zoom;
-  const cx = at ? at.tx * T + T / 2 : B.cam + W / z / 2, cy = at ? at.ty * T + T / 2 : B.camY + H / z / 2;
-  B.map = false; B.zoom = nz;
-  B.cam = cx - W / nz / 2; B.camY = cy - H / nz / 2;
-  builderToolbar(); bClampCam();
-}
-/* 🔍: 1 -> ½ -> ¼ -> (a long or tall level) the whole-level map -> 1 */
-function bZoom() {
-  const B = builder;
-  SFX.click();
-  if (B.map) { bZoomTo(1); return; }
-  if (B.zoom === 1) bZoomTo(0.5);
-  else if (B.zoom === 0.5) bZoomTo(0.25);
-  else if (bNeedsMap()) { B.map = true; B.mapM = null; builderToolbar(); toast('Your whole level! Tap a spot to jump there.', 2200); }
-  else bZoomTo(1);
-}
-/* the whole-level map: the level cut into strips, like lines of a book, as big as the free space allows */
-function bMapLayout() {
-  const b = builder.b, rows = bRows(b), fh = bFree.bot - bFree.top - 8, gap = 5;
-  let best = null;
-  for (let n = 1; n <= 16; n++) {
-    const cols = Math.ceil(b.w / n), s = Math.min(W / (cols * T), (fh - gap * (n - 1)) / (n * rows * T));
-    if (s > 0 && (!best || s > best.s)) best = { n: n, cols: cols, s: s };
-  }
-  best.stripH = rows * T * best.s; best.gap = gap;
-  best.y0 = bFree.top + 4 + Math.max(0, (fh - best.n * best.stripH - gap * (best.n - 1)) / 2);
-  return best;
-}
-function bMapDraw() {   /* drawn once into its own picture, and again only after a change */
-  const B = builder, b = B.b, rows = bRows(b), up = rows - ROWS, M = bMapLayout(), th = L.th, s = M.s * T;
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d'), col = { 1: th.ground, 2: th.brick, 3: '#d92b45', 4: '#4a4038', 5: '#242642', 6: '#3fa9f5', 7: '#a9743f' };
-  const at = (tx) => { const k = Math.floor(tx / M.cols); return { x: (tx - k * M.cols) * s, y: M.y0 + k * (M.stripH + M.gap) }; };
-  for (let k = 0; k < M.n && k * M.cols < b.w; k++) {
-    const x0 = k * M.cols, x1 = Math.min(b.w, x0 + M.cols), oy = M.y0 + k * (M.stripH + M.gap);
-    const sky = x.createLinearGradient(0, oy, 0, oy + M.stripH);
-    sky.addColorStop(0, th.sky[0]); sky.addColorStop(1, th.sky[1]);
-    x.fillStyle = sky; x.fillRect(0, oy, (x1 - x0) * s, M.stripH);
-    for (let r = 0; r < rows; r++) for (let tx = x0; tx < x1; tx++) {
-      const t = B.g[r * b.w + tx];
-      if (!t) continue;
-      x.fillStyle = t === 1 && (r === 0 || !B.g[(r - 1) * b.w + tx]) ? th.top : (col[t] || '#888');
-      x.fillRect((tx - x0) * s, oy + r * s, Math.ceil(s), Math.ceil(s));
-    }
-    x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 1; x.strokeRect(0.5, oy - 0.5, (x1 - x0) * s - 1, M.stripH + 1);
-  }
-  const dot = (tx, ty, color, big) => { const p = at(tx), d = Math.max(big ? 3 : 2, s * (big ? 1.6 : 0.8)); x.fillStyle = color; x.fillRect(p.x + (s - d) / 2, p.y + (ty + up) * s + (s - d) / 2, d, d); };
-  b.candles.forEach((cn) => dot(cn[0], cn[1], '#f6c445'));
-  b.foes.forEach((f) => dot(f[0], f[1], '#b04de0', true));
-  if (b.boss != null) dot(b.bossAt + 13, GROUND - 2, '#ff2d55', true);
-  if (b.goal) dot(b.goal[0], b.goal[1], '#ff3b5c', true);
-  dot(b.start[0], b.start[1], '#7fd6ff', true);
-  M.cv = c;
-  return M;
-}
-function bMapTile(lx, ly) {
-  const M = builder.mapM, b = builder.b;
-  if (!M) return null;
-  const k = Math.floor((ly - M.y0) / (M.stripH + M.gap)), ry = ly - M.y0 - k * (M.stripH + M.gap), s = M.s * T;
-  const tx = k * M.cols + Math.floor(lx / s);
-  if (k < 0 || k >= M.n || ry < 0 || ry > M.stripH || tx < 0 || tx >= b.w) return null;
-  return { tx: tx, ty: Math.floor(ry / s) - bUp(b) };
-}
-/* ---- undo / redo: a copy of the level before each change (the last 60) ---- */
-function bSnap() {
-  const B = builder, b = B.b;
-  return { g: B.g.slice(), w: b.w, h: bRows(b), candles: b.candles.map((c) => c.slice()), foes: b.foes.map((f) => f.slice()), gifts: Object.assign({}, b.gifts),
-    start: b.start.slice(), goal: b.goal ? b.goal.slice() : null, checkpoint: b.checkpoint ? b.checkpoint.slice() : null, boss: b.boss, bossAt: b.bossAt,
-    look: Object.assign({}, b.look), theme: b.theme };
-}
-function bPush() { const B = builder; B.undo.push(bSnap()); if (B.undo.length > 60) B.undo.shift(); B.redo = []; }
-function bRestore(s) {
-  const B = builder, b = B.b;
-  B.g = s.g; b.w = s.w; b.h = s.h; b.candles = s.candles; b.foes = s.foes; b.gifts = s.gifts; b.start = s.start; b.goal = s.goal; b.look = s.look; b.theme = s.theme;
-  if (s.checkpoint) b.checkpoint = s.checkpoint; else delete b.checkpoint;
-  if (s.boss != null) { b.boss = s.boss; b.bossAt = s.bossAt; } else { delete b.boss; delete b.bossAt; }
-  bSyncL(); bClampCam(); builderCommit(); builderToolbar(); bPanelClose();   /* a Look or Size panel would show the old choices */
-}
-function bUndo() { const B = builder; if (!B || !B.undo.length) return; B.redo.push(bSnap()); bRestore(B.undo.pop()); SFX.pop(); }
-function bRedo() { const B = builder; if (!B || !B.redo.length) return; B.undo.push(bSnap()); bRestore(B.redo.pop()); SFX.click(); }
-/* ---- the toolbar: tools along the top, what the tool can do under them, and the big buttons along the bottom.
-   On a small screen the bottom buttons show only their pictures (.bl words hidden, .bs short words shown). ---- */
-function builderToolbar() {
-  const B = builder, bt = $('#btools');
-  if (!B) return;
-  bt.hidden = false;
-  const tool = BTOOLS.filter((t) => t.id === B.tool)[0];
-  let opts = '';
-  if (B.tool === 'foe') opts = (LV[B.b.theme].foes || []).map((f) => '<button type="button" class="bopt' + (B.foe === f ? ' on' : '') + '" data-foe="' + f + '">' + f + '</button>').join('');
-  else if (B.tool === 'gift') opts = '<span class="bhint">tap a gift block again to change what is inside: <i class="candle-ico"></i>🎉 🍰 ❤</span>';
-  else if (B.tool === 'fill') opts = '<span class="bhint">fill with:</span>' + BBLOCKS.map((id) => { const t = BTOOLS.filter((x) => x.id === id)[0]; return '<button type="button" class="bopt' + (B.block === id ? ' on' : '') + '" data-block="' + id + '" aria-label="' + t.name + '">' + t.icon + '</button>'; }).join('');
-  else if (B.tool === 'copy') opts = B.clip ? '<span class="bhint">📋 tap where it goes</span><button type="button" class="bopt" id="bClipNew">✂️<span class="bl"> Copy something else</span></button>' : '<span class="bhint">drag a box around what you want to copy</span>';
-  bt.innerHTML =
-    '<div class="brow">' + BTOOLS.map((t) => '<button type="button" class="btool' + (B.tool === t.id ? ' on' : '') + '" data-tool="' + t.id + '" title="' + t.name + '" aria-label="' + t.name + '">' + t.icon + '</button>').join('') + '</div>' +
-    '<div class="brow"><span class="bhint">' + tool.icon + '<span class="bl"> ' + tool.name + '</span></span><button type="button" class="bopt" id="bHelpBtn" aria-label="How does this tool work?">❓</button>' + opts +
-    '<span class="bgap"></span><button type="button" class="bopt" id="bLeft" aria-label="Scroll left">◀</button><button type="button" class="bopt" id="bRight" aria-label="Scroll right">▶</button>' +
-    '<button type="button" class="bopt" id="bUp" aria-label="Scroll up">▲</button><button type="button" class="bopt" id="bDown" aria-label="Scroll down">▼</button></div>' +
-    (B.tour ? '<div class="brow"><span class="btour" id="bTourMsg">🎓 ' + BTOUR[B.tour.step].say + '</span><button type="button" class="bopt" id="bTourSkip">Skip</button></div>' : '') +
-    '<div class="brow bbot">' +
-    '<button type="button" class="bopt" id="bUndo" aria-label="Undo"' + (B.undo.length ? '' : ' disabled') + '>↩</button><button type="button" class="bopt" id="bRedo" aria-label="Redo"' + (B.redo.length ? '' : ' disabled') + '>↪</button>' +
-    '<button type="button" class="bopt" id="bZoom" aria-label="Zoom out">🔍' + bZoomName() + '</button>' +
-    '<button type="button" class="bopt" id="bLook" aria-label="Look">🎨<span class="bl"> Look</span></button><button type="button" class="bopt" id="bSize" aria-label="Size">📏<span class="bl"> Size</span></button>' +
-    '<button type="button" class="bopt' + (progress.bSafe ? ' on' : '') + '" id="bSafe" aria-pressed="' + !!progress.bSafe + '" aria-label="Can\'t get hurt">🛡<span class="bl"> ' + (progress.bSafe ? 'Can\'t get hurt: ON' : 'Can\'t get hurt: off') + '</span><span class="bs">' + (progress.bSafe ? 'ON' : 'off') + '</span></button>' +
-    '<span class="bgap"></span><button type="button" class="bopt" id="bHere" aria-label="Play from here">▶<span class="bl"> Here</span><span class="bs">📍</span></button><button type="button" class="bopt go" id="bPlay" aria-label="Play">▶<span class="bl"> Play</span></button><button type="button" class="bopt" id="bDone" aria-label="Done">💾<span class="bl"> Done</span></button></div>';
-  $$('.btool', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.tool = x.dataset.tool; B.sel = null; builderToolbar(); bTourCheck(); }));
-  $$('[data-foe]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.foe = x.dataset.foe; builderToolbar(); }));
-  $$('[data-block]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.block = x.dataset.block; builderToolbar(); }));
-  const on = (id, f) => { const n = $('#' + id, bt); if (n) n.addEventListener('click', f); };
-  const scroll = (dx, dy) => { if (B.map) return; B.cam += dx * T * 8 / B.zoom; B.camY += dy * T * 4 / B.zoom; bClampCam(); };
-  on('bClipNew', () => { SFX.click(); B.clip = null; builderToolbar(); });
-  on('bHelpBtn', () => { SFX.click(); bHelp(BTOOLS.indexOf(tool)); });
-  on('bLeft', () => scroll(-1, 0)); on('bRight', () => scroll(1, 0)); on('bUp', () => scroll(0, -1)); on('bDown', () => scroll(0, 1));
-  on('bTourSkip', () => { SFX.click(); bTourEnd(); });
-  on('bUndo', bUndo); on('bRedo', bRedo); on('bZoom', bZoom);
-  on('bLook', () => { SFX.click(); bLookPanel(); });
-  on('bSize', () => { SFX.click(); bSizePanel(); });
-  on('bSafe', () => { SFX.click(); progress.bSafe = !progress.bSafe; save(); builderToolbar(); });
-  on('bHere', () => { SFX.click(); bPlayFrom(true); });
-  on('bPlay', () => { SFX.click(); bPlayFrom(false); });
-  on('bDone', () => { SFX.click(); builderCommit(); saveBuild(B.b); builderMenu(); });
-  if (B.tour) { const s = BTOUR[B.tour.step]; const n = s.hl ? $(s.hl, bt) : null; if (n) n.classList.add('hl'); }
-  bMeasureFree(); B.mapM = null; bClampCam();
-}
-function builderCommit() { const B = builder; if (!B) return; B.b.g = gridPack(B.g); B.mapM = null; save(); }
-/* ▶ Play from the start, or ▶ Here: from the spot he's looking at (answer 21) */
-function bPlayFrom(here) {
-  const B = builder; if (!B) return;
-  const b = B.b;
-  if (!b.goal && b.boss == null) { toast('Put down a 🚩 <b>finish flag</b> first!', 1800); return; }
-  let from = null, note = '';
-  if (here) { from = bHereSpot(); if (!from) note = 'Nowhere to stand on this screen, so you start at the start.'; }
-  if (B.tour) bTourEnd(true);
-  builderCommit(); saveBuild(b); bPanelClose();
-  playCustom(b, { from: from, safe: !!progress.bSafe, editor: true, note: note });
-}
-/* somewhere to stand near the left of what's on screen: an empty spot with something under it and no enemy right there */
-function bHereSpot() {
-  const B = builder, b = B.b, up = bUp(b), vw = W / B.zoom, tx0 = Math.floor((B.cam + vw * 0.3) / T);
-  const y0 = B.camY + bFree.top / B.zoom, y1 = B.camY + bFree.bot / B.zoom;   /* only what he can see between the toolbars */
-  const at = (tx, ty) => (ty < -up || ty >= ROWS ? 0 : B.g[bIdx(b, tx, ty)]), hard = (t) => t >= 1 && t <= 6;
-  const foeNear = (tx, ty) => b.foes.some((f) => Math.abs(f[0] - tx) <= 2 && (Math.abs(f[1] - ty) <= 1 || Math.abs(f[1] - 2 - ty) <= 1));
-  for (let d = 0; d < 14; d++) for (const tx of (d ? [tx0 + d, tx0 - d] : [tx0])) {
-    if (tx < 0 || tx >= b.w) continue;
-    for (let ty = Math.max(1 - up, Math.floor(y0 / T)); ty < Math.min(ROWS - 1, Math.floor(y1 / T)); ty++) {
-      const t = at(tx, ty), under = at(tx, ty + 1);
-      if (!hard(t) && t !== 7 && (hard(under) || under === 7) && !hard(at(tx, ty - 1)) && !foeNear(tx, ty)) return [tx, ty];
-    }
-  }
-  return null;
-}
-/* Where on the level a finger or mouse is, in normal unrotated coordinates. */
-function builderTile(e) {
-  const r = cv.getBoundingClientRect(), z = builder.zoom;
-  const lx = (e.clientX - r.left) / r.width * W;
-  const ly = (e.clientY - r.top) / r.height * H;
-  return { tx: Math.floor((lx / z + builder.cam) / T), ty: Math.floor((ly / z + builder.camY) / T), lx: lx, ly: ly };
-}
-function builderApply(t, first) {
-  const B = builder, b = B.b, w = b.w, up = bUp(b);
-  if (t.tx < 0 || t.tx >= w || t.ty < 1 - up || t.ty >= ROWS) return;
-  /* an enemy, the start or the flag tapped onto a block stands on top of it */
-  if (first && ['foe', 'start', 'goal'].indexOf(B.tool) >= 0 && B.g[bIdx(b, t.tx, t.ty)]) {
-    let top = null;
-    for (let ty = t.ty - 1; ty >= Math.max(1 - up, t.ty - 5) && !top; ty--) if (!B.g[bIdx(b, t.tx, ty)]) top = { tx: t.tx, ty: ty };
-    if (!top) { toast('No room on top of that block!', 1200); return; }
-    t = top;
-  }
-  const key = t.tx + ',' + t.ty, idx = bIdx(b, t.tx, t.ty), tool = BTOOLS.filter((x) => x.id === B.tool)[0];
-  if (!first && key === B.last) return;
-  B.last = key;
-  const at = (p) => !!p && p[0] === t.tx && p[1] === t.ty;
-  const clearThings = () => { b.candles = b.candles.filter((c) => !at(c)); b.foes = b.foes.filter((f) => !at(f)); };
-  let did = false;
-  if (tool.tile) {
-    if (tool.tile === 3 && B.g[idx] === 3 && first) {   /* tap a gift again: change what is inside */
-      const cur = b.gifts[idx] || 'candle'; b.gifts[idx] = GIFT_KINDS[(GIFT_KINDS.indexOf(cur) + 1) % GIFT_KINDS.length];
-      toast('Inside: ' + GIFT_ICON[b.gifts[idx]], 700); SFX.gift(); did = true;
-    } else if (B.g[idx] !== tool.tile) { B.g[idx] = tool.tile; clearThings(); if (tool.tile === 3) b.gifts[idx] = 'candle'; else delete b.gifts[idx]; SFX.stomp(); did = true; }
-  } else if (B.tool === 'erase') {
-    if (B.g[idx] || b.candles.some(at) || b.foes.some(at)) { B.g[idx] = 0; delete b.gifts[idx]; clearThings(); SFX.pop(); did = true; }
-    else if (first && b.boss != null && Math.abs(t.tx - (b.bossAt + 13)) <= 3 && t.ty >= GROUND - 6 && t.ty < GROUND) {
-      delete b.boss; delete b.bossAt; SFX.pop(); did = true;
-      if (!b.goal) { b.goal = [Math.min(w - 4, t.tx), GROUND - 1]; toast('Boss gone! A 🚩 finish flag is there now: move it anywhere.', 2400); }
-    } else if (first && b.checkpoint && t.tx === b.checkpoint[0] && t.ty < b.checkpoint[1] && t.ty >= b.checkpoint[1] - 2) { delete b.checkpoint; SFX.pop(); did = true; }
-  }
-  else if (B.tool === 'candle') { if (!B.g[idx] && !b.candles.some(at)) { b.candles.push([t.tx, t.ty]); SFX.candle(); did = true; } }
-  else if (B.tool === 'foe' && first) { if (!B.g[idx]) { if (b.foes.length < 40 || b.foes.some(at)) { clearThings(); b.foes.push([t.tx, t.ty, B.foe]); SFX.click(); did = true; } else toast('40 enemies is the most!', 1200); } }
-  else if (B.tool === 'start' && first) { if (!B.g[idx] && !at(b.start)) { b.start = [t.tx, t.ty]; SFX.click(); did = true; } }
-  else if (B.tool === 'goal' && first) { if (!B.g[idx] && !at(b.goal)) { b.goal = [t.tx, t.ty]; SFX.flag(); did = true; } }
-  if (did) B.changed = true;
-}
-/* 🪣 fill: a closed-in empty space, or every block joined to the one tapped */
-function bFill(t) {
-  const B = builder, b = B.b, w = b.w, rows = bRows(b), up = rows - ROWS;
-  if (t.tx < 0 || t.tx >= w || t.ty < 1 - up || t.ty >= ROWS) return;
-  const tl = BTOOLS.filter((x) => x.id === B.block)[0], k0 = bIdx(b, t.tx, t.ty), from = B.g[k0], to = tl.tile;
-  if (from === to) { toast('That\'s already ' + tl.what + '!', 1200); return; }
-  const seen = new Uint8Array(w * rows), todo = [k0], cells = [];
-  seen[k0] = 1;
-  while (todo.length) {
-    const k = todo.pop(), x = k % w, y = (k - x) / w;
-    if (!from && y <= 1) { toast('That space isn\'t closed in: put blocks all around it first!', 2200); return; }   /* it reaches the open sky */
-    cells.push(k);
-    if (cells.length > BFILLMAX) { toast(from ? 'That\'s a lot of blocks joined together: too many to change in one go!' : 'That space is too big to fill in one go. Close in a smaller space first!', 2400); return; }
-    const nb = [x > 0 ? k - 1 : -1, x < w - 1 ? k + 1 : -1, y > 1 ? k - w : -1, y < rows - 1 ? k + w : -1];
-    for (const n of nb) if (n >= 0 && !seen[n] && B.g[n] === from) { seen[n] = 1; todo.push(n); }
-  }
-  for (const k of cells) { B.g[k] = to; if (to === 3) b.gifts[k] = 'candle'; else delete b.gifts[k]; }
-  const filled = new Set(cells);
-  b.candles = b.candles.filter((c) => !filled.has(bIdx(b, c[0], c[1])));
-  b.foes = b.foes.filter((f) => !filled.has(bIdx(b, f[0], f[1])));
-  B.changed = true; SFX.stomp();
-  toast('Filled ' + cells.length + (cells.length === 1 ? ' block!' : ' blocks!'), 1000);
-}
-/* ✂️ copy the blocks, candles and enemies inside a box; 📋 paste them (empty squares in the copy don't wipe anything) */
-function bCopy(sel) {
-  const B = builder, b = B.b, up = bUp(b);
-  const x0 = clamp(Math.min(sel.x0, sel.x1), 0, b.w - 1), x1 = clamp(Math.max(sel.x0, sel.x1), 0, b.w - 1);
-  const y0 = clamp(Math.min(sel.y0, sel.y1), 1 - up, ROWS - 1), y1 = clamp(Math.max(sel.y0, sel.y1), 1 - up, ROWS - 1);
-  const cw = Math.min(40, x1 - x0 + 1), ch = Math.min(45, y1 - y0 + 1), cells = new Uint8Array(cw * ch), gifts = {};
-  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const k = bIdx(b, x0 + x, y0 + y); cells[y * cw + x] = B.g[k]; if (B.g[k] === 3) gifts[y * cw + x] = b.gifts[k] || 'candle'; }
-  const inside = (p) => p[0] >= x0 && p[0] < x0 + cw && p[1] >= y0 && p[1] < y0 + ch;
-  const clip = { w: cw, h: ch, cells: cells, gifts: gifts, candles: b.candles.filter(inside).map((c) => [c[0] - x0, c[1] - y0]), foes: b.foes.filter(inside).map((f) => [f[0] - x0, f[1] - y0, f[2]]) };
-  if (!cells.some((v) => v) && !clip.candles.length && !clip.foes.length) { toast('Nothing in there to copy. Drag a box around some blocks!', 1800); return; }
-  B.clip = clip; SFX.gift();
-  toast(x1 - x0 + 1 > 40 ? 'Copied the first 40 squares across (that\'s the most). Now tap where you want it.' : 'Copied! Now tap where you want it.', x1 - x0 + 1 > 40 ? 2600 : 1600);
-}
-function bPaste(t) {
-  const B = builder, b = B.b, C = B.clip, up = bUp(b), inLevel = (tx, ty) => tx >= 0 && tx < b.w && ty >= 1 - up && ty < ROWS;
-  let n = 0, capped = false;
-  for (let y = 0; y < C.h; y++) for (let x = 0; x < C.w; x++) {
-    const v = C.cells[y * C.w + x], tx = t.tx + x, ty = t.ty + y;
-    if (!v || !inLevel(tx, ty)) continue;
-    const k = bIdx(b, tx, ty);
-    B.g[k] = v; if (v === 3) b.gifts[k] = C.gifts[y * C.w + x] || 'candle'; else delete b.gifts[k];
-    n++;
-  }
-  if (n) { const solidAt = (p) => B.g[bIdx(b, p[0], p[1])]; b.candles = b.candles.filter((c) => !solidAt(c)); b.foes = b.foes.filter((f) => !solidAt(f)); }
-  const free = (tx, ty) => inLevel(tx, ty) && !B.g[bIdx(b, tx, ty)];
-  C.candles.forEach((c) => { const tx = t.tx + c[0], ty = t.ty + c[1]; if (free(tx, ty) && !b.candles.some((q) => q[0] === tx && q[1] === ty)) { b.candles.push([tx, ty]); n++; } });
-  C.foes.forEach((f) => {
-    const tx = t.tx + f[0], ty = t.ty + f[1];
-    if (!free(tx, ty) || b.foes.some((q) => q[0] === tx && q[1] === ty)) return;
-    if (b.foes.length >= 40) { capped = true; return; }
-    b.foes.push([tx, ty, f[2]]); n++;
-  });
-  if (capped) toast('40 enemies is the most! Some enemies were left out.', 1800);
-  if (n) { B.changed = true; SFX.stomp(); }
-}
-/* ---- 📏 size: longer or shorter (at the end, or just before a copied stage's boss arena so the boss stays at the
-   end), taller or less tall at the top ---- */
-function bResize(dw, dh) {
-  const B = builder, b = B.b, w0 = b.w, h0 = bRows(b), up0 = h0 - ROWS;
-  const w = clamp(w0 + dw, BMINW, BMAXW), h = clamp(h0 + dh * ROWS, ROWS, 45), up = h - ROWS, d = w - w0;
-  if (w === w0 && h === h0) return;
-  bPush();
-  const at = b.boss != null ? b.bossAt - 2 : w0, cut = d > 0 ? at : at + d;   /* columns go in at "at", or the ones just before it come out */
-  const g = new Uint8Array(w * h), gifts = {};
-  for (let ty = -Math.min(up, up0); ty < ROWS; ty++) for (let tx = 0; tx < w; tx++) {
-    const k = (ty + up) * w + tx, fresh = d > 0 && tx >= at && tx < at + d, sx = tx < cut ? tx : tx - d;
-    if (!fresh && sx >= 0 && sx < w0) { const ok = (ty + up0) * w0 + sx; g[k] = B.g[ok]; if (b.gifts[ok]) gifts[k] = b.gifts[ok]; }
-    else g[k] = B.g[(ty + up0) * w0 + clamp(at - 1, 0, w0 - 1)] === 1 ? 1 : 0;   /* new ground carries on from the column before */
-  }
-  const mv = (x) => (x >= at ? x + d : (d < 0 && x >= cut ? null : x));   /* where a thing at column x ends up (null: cut off) */
-  const keep = (p) => { const x = mv(p[0]); return x == null || p[1] < 1 - up ? null : [x, p[1]].concat(p.slice(2)); };
-  b.candles = b.candles.map(keep).filter(Boolean); b.foes = b.foes.map(keep).filter(Boolean);
-  const endFlag = b.goal && b.goal[0] === w0 - 4 && b.boss == null;
-  b.start = keep(b.start) || [2, GROUND - 1];
-  if (b.goal) b.goal = endFlag ? [w - 4, b.goal[1]] : (keep(b.goal) || [Math.max(4, cut - 1), GROUND - 1]);   /* a flag at the very end stays at the end */
-  if (b.checkpoint) { const c = keep(b.checkpoint); if (c) b.checkpoint = c; else delete b.checkpoint; }
-  if (b.boss != null) b.bossAt += d;
-  /* the start and the flag never end up inside a block: up to the first empty square */
-  const lift = (p) => { if (!p) return p; let ty = p[1]; while (ty > 1 - up && g[(ty + up) * w + p[0]]) ty--; return [p[0], ty]; };
-  b.start = lift(b.start); if (b.goal) b.goal = lift(b.goal);
-  B.g = g; b.w = w; b.h = h; b.gifts = gifts;
-  bSyncL(); bClampCam(); builderCommit(); builderToolbar(); SFX.stomp();
-}
-function bPanel(html) { const p = $('#bPanel'); p.innerHTML = html; p.hidden = false; return p; }
 function bPanelClose() { const p = $('#bPanel'); if (p) { p.hidden = true; p.innerHTML = ''; } }
-function bSizePanel() {
-  const B = builder, b = B.b, rows = bRows(b);
-  const shorter = b.w - BSTEP >= BMINW && (b.boss == null || b.bossAt - 2 - BSTEP >= 8);   /* never cut into a boss's arena or the start */
-  const p = bPanel('<h3>📏 Size</h3><p class="tiny">Long: <b>' + b.w + ' blocks</b> (about ' + Math.max(1, Math.round(b.w * T / W)) + ' screens) · Tall: <b>' + (rows / ROWS) + (rows > ROWS ? ' screens' : ' screen') + '</b></p>' +
-    '<div class="btnrow"><button class="bopt" type="button" id="bzShort"' + (shorter ? '' : ' disabled') + '>◀ Shorter</button><button class="bopt" type="button" id="bzLong"' + (b.w + BSTEP <= BMAXW ? '' : ' disabled') + '>Longer ▶</button></div>' +
-    '<div class="btnrow"><button class="bopt" type="button" id="bzLow"' + (rows > ROWS ? '' : ' disabled') + '>▼ Less tall</button><button class="bopt" type="button" id="bzTall"' + (rows < 45 ? '' : ' disabled') + '>Taller ▲</button></div>' +
-    '<p class="tiny">Up to ' + BMAXW + ' blocks long (4 story stages) and 3 screens tall.' + (b.boss != null ? ' A copied stage grows and shrinks just before the boss, so the boss stays at the end.' : '') + ' Made it too small? ↩ brings it all back.</p><button class="bopt go" type="button" id="bzOk">Done</button>');
-  const again = (dw, dh) => () => { bResize(dw, dh); bSizePanel(); };
-  $('#bzShort', p).addEventListener('click', again(-BSTEP, 0)); $('#bzLong', p).addEventListener('click', again(BSTEP, 0));
-  $('#bzLow', p).addEventListener('click', again(0, -1)); $('#bzTall', p).addEventListener('click', again(0, 1));
-  $('#bzOk', p).addEventListener('click', () => { SFX.click(); bPanelClose(); });
-}
-/* ---- 🎨 look: background, ground, song and time of day, each on its own (answer 7) ---- */
-function bLookPanel() {
-  const B = builder, b = B.b, lk = b.look, scenes = themesOpen().map((i) => [i, LV[i].place]);
-  const sel = (id, label, opts, cur) => '<label class="blook">' + label + ' <select id="' + id + '">' + opts.map((o) => '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + escAttr(o[1]) + '</option>').join('') + '</select></label>';
-  const p = bPanel('<h3>🎨 Look</h3>' + sel('blBg', 'Background', scenes, lk.bg) + sel('blGround', 'Ground', scenes, lk.ground) + sel('blSong', 'Song', BSONGS, lk.song) + sel('blTime', 'Time of day', BTIMES, lk.time) +
-    '<button class="bopt go" type="button" id="blOk">Done</button>');
-  const set = (f) => (e) => { bPush(); f(e.target.value); bSyncL(); builderCommit(); builderToolbar(); };
-  $('#blBg', p).addEventListener('change', set((v) => { b.look.bg = b.theme = Number(v); B.foe = (LV[b.theme].foes || ['sock'])[0]; }));
-  $('#blGround', p).addEventListener('change', set((v) => { b.look.ground = Number(v); }));
-  $('#blSong', p).addEventListener('change', set((v) => { b.look.song = v; Music.play(v); }));
-  $('#blTime', p).addEventListener('change', set((v) => { b.look.time = v; }));
-  $('#blOk', p).addEventListener('click', () => { SFX.click(); bPanelClose(); });
-}
-/* ---- ❓ help: one page for every tool and button (answer 23) ---- */
-function bHelp(k) {
-  const all = BTOOLS.concat(BHELP_MORE), n = all.length;
-  k = ((k % n) + n) % n;
-  const t = all[k];
-  const p = bPanel('<h3>' + t.icon + ' ' + escAttr(t.name) + '</h3><p class="bhelptext">' + escAttr(t.help) + '</p>' +
-    '<div class="btnrow"><button class="bopt" type="button" id="bhPrev" aria-label="Previous page">◀</button><span class="tiny">' + (k + 1) + ' / ' + n + '</span><button class="bopt" type="button" id="bhNext" aria-label="Next page">▶</button><button class="bopt go" type="button" id="bhOk">Got it</button></div>');
-  $('#bhPrev', p).addEventListener('click', () => { SFX.click(); bHelp(k - 1); });
-  $('#bhNext', p).addEventListener('click', () => { SFX.click(); bHelp(k + 1); });
-  $('#bhOk', p).addEventListener('click', () => { SFX.click(); bPanelClose(); });
-}
-/* ---- 🎓 the guided first build (answer 23): five little steps, skippable, shown once ---- */
-const BTOUR = [
-  { say: 'Let\'s build! Tap <b>🧱 Bricks</b> at the top.', hl: '[data-tool="brick"]', done: (B) => B.tool === 'brick' },
-  { say: '<b>Drag your finger</b> across the sky to paint a row of bricks.', base: () => bCount(2), done: (B, s) => bCount(2) >= s.n + 3 },
-  { say: 'Tap the <b>candle</b> button, then tap above your bricks.', hl: '[data-tool="candle"]', base: (B) => B.b.candles.length, done: (B, s) => B.b.candles.length > s.n },
-  { say: 'Tap <b>👾 Enemy</b>, then tap the ground to put one on it.', hl: '[data-tool="foe"]', base: (B) => B.b.foes.length, done: (B, s) => B.b.foes.length > s.n },
-  { say: 'Important! Tap <b>🚩 Finish flag</b>, then tap where the level ends — touching it is how you win!', hl: '[data-tool="goal"]', base: (B) => (B.b.goal ? B.b.goal[0] : -1), done: (B, s) => !!B.b.goal && B.b.goal[0] !== s.n },
-  { say: 'Oops? <b>↩</b> takes it back. Now press <b>▶ Play</b> to try your level!', hl: '#bPlay', done: () => false }
-];
-function bCount(v) { let n = 0; for (const x of builder.g) if (x === v) n++; return n; }
-function bTourCheck() {
-  const B = builder;
-  if (!B || !B.tour || !BTOUR[B.tour.step].done(B, B.tour)) return;
-  B.tour.step++;
-  const nx = BTOUR[B.tour.step];
-  B.tour.n = nx.base ? nx.base(B) : 0;
-  SFX.gift(); builderToolbar();
-}
-function bTourEnd(done) {
-  const B = builder; if (B) B.tour = null; progress.bTour = 1; save(); if (B) builderToolbar();
-  if (done) toast('🎓 <b>Tutorial complete!</b> Every level needs a 🚩 finish flag — now go play it!', 3200);   /* round-2 P14 */
-}
-function bindBuilder() {
-  cv.addEventListener('pointerdown', (e) => {
-    const B = builder;
-    if (!B) return;
-    e.preventDefault();
-    try { cv.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }
-    const t = builderTile(e);
-    B.down = true; B.last = ''; B.lastT = { tx: t.tx, ty: t.ty }; B.grabX = t.lx; B.grabY = t.ly; B.grabCam = B.cam; B.grabCamY = B.camY; B.changed = false; B.pushed = false; B.hover = t;
-    if (B.map) { B.down = false; const m = bMapTile(t.lx, t.ly); if (m) { SFX.click(); bZoomTo(1, m); } return; }   /* the whole-level map: tap = go there */
-    if (B.tool === 'move') return;
-    if (B.tool === 'copy' && !B.clip) { B.sel = { x0: t.tx, y0: t.ty, x1: t.tx, y1: t.ty }; return; }
-    bPush(); B.pushed = true;
-    if (B.tool === 'copy') bPaste(t);
-    else if (B.tool === 'fill') bFill(t);
-    else builderApply(t, true);
-  });
-  cv.addEventListener('pointermove', (e) => {
-    const B = builder;
-    if (!B) return;
-    const t = builderTile(e);
-    B.hover = t;
-    if (!B.down) return;
-    e.preventDefault();
-    if (B.tool === 'move') { B.cam = B.grabCam - (t.lx - B.grabX) / B.zoom; B.camY = B.grabCamY - (t.ly - B.grabY) / B.zoom; bClampCam(); }
-    else if (B.tool === 'copy' && B.sel) { B.sel.x1 = t.tx; B.sel.y1 = t.ty; }
-    else if (BDRAG.indexOf(B.tool) >= 0) {
-      /* a quick swipe skips squares between two finger updates (more so zoomed out): paint every square on the way */
-      const a = B.lastT || t, n = Math.max(Math.abs(t.tx - a.tx), Math.abs(t.ty - a.ty));
-      for (let k = 1; k <= n; k++) builderApply({ tx: Math.round(a.tx + (t.tx - a.tx) * k / n), ty: Math.round(a.ty + (t.ty - a.ty) * k / n) }, false);
-      if (!n) builderApply(t, false);
-      B.lastT = { tx: t.tx, ty: t.ty };
-    }
-  });
-  const up = () => {
-    const B = builder;
-    if (!B || !B.down) return;
-    B.down = false;
-    if (B.tool === 'copy' && B.sel) { bCopy(B.sel); B.sel = null; builderToolbar(); return; }
-    if (B.pushed && !B.changed) B.undo.pop();   /* nothing changed: no undo step for it */
-    if (B.changed) { builderCommit(); builderToolbar(); }
-    bTourCheck();
+/* ============================================================
+   THE EDITOR HAS A FILE OF ITS OWN (2026-12-24): builder/builder.js draws the Builder's menu and everything you build with. It is
+   fetched the first time the Builder opens (sw.js keeps it offline with the rest), so nobody waits for it at the start of the game.
+   What a saved level is, and how it plays, stays above. KV_BRIDGE is everything the file may use of the game: constants and
+   functions as they are, and what changes while the game runs (L, P, the camera ...) through get / set.
+   ============================================================ */
+let BE = null, builderP = null;   /* the editor, once its file is here */
+function builderBridge() {
+  return {
+    mineCells, mineTheme, mineThings, mineHills, XMAS_LEVELS, MINE_CODES,
+    $, $$, AudioSys, bIdx, bNorm, bPanelClose, bRows, BSONGS, BTIMES, build, buildLevel, bUp, clamp, creatorActive, customTheme, cv, draw,
+    drawAtmosphere, drawBackdrop, drawDaylight, drawFoe, drawS2Back, drawS2Bosses, drawS2Front, drawSky, drawSlabTile, drawTiles,
+    drawVignette, el, endKart, endSmash, escAttr, feel, FOE, GIFT_KINDS, gridPack, gridUnpack, GROUND, H, input, isSlope, isXmas, levelTag,
+    levelTheme, LV, makeFoe, Music, playCustom, pop, ROWS, run, s2Build, save, saveBuild, scrHead, SFX, showGame, showScreen, solid, SP,
+    stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen,
+    get ctx() { return ctx; }, set ctx(v) { ctx = v; },
+    get progress() { return progress; },
+    get L() { return L; }, set L(v) { L = v; },
+    get P() { return P; }, set P(v) { P = v; },
+    get foes() { return foes; }, set foes(v) { foes = v; },
+    get shots() { return shots; }, set shots(v) { shots = v; },
+    get bosses() { return bosses; }, set bosses(v) { bosses = v; },
+    get items() { return items; }, set items(v) { items = v; },
+    get candles() { return candles; }, set candles(v) { candles = v; },
+    get pets() { return pets; }, set pets(v) { pets = v; },
+    get dad() { return dad; }, set dad(v) { dad = v; },
+    get bro() { return bro; }, set bro(v) { bro = v; },
+    get crate() { return crate; }, set crate(v) { crate = v; },
+    get camX() { return camX; }, set camX(v) { camX = v; },
+    get camY() { return camY; }, set camY(v) { camY = v; },
+    get viewW() { return viewW; }, set viewW(v) { viewW = v; },
+    get viewH() { return viewH; }, set viewH(v) { viewH = v; },
+    get frame() { return frame; }, set frame(v) { frame = v; },
+    get running() { return running; }, set running(v) { running = v; },
+    get paused() { return paused; }, set paused(v) { paused = v; },
+    get boss() { return boss; }, set boss(v) { boss = v; },
+    get puzzle() { return puzzle; }, set puzzle(v) { puzzle = v; },
+    get pieces() { return pieces; }, set pieces(v) { pieces = v; },
+    get padIn() { return padIn; },
+    get advance() { return advance; }, set advance(v) { advance = v; },
+    get smash() { return smash; },
+    get kart() { return kart; },
+    get builder() { return builder; }, set builder(v) { builder = v; },
+    get bGoalTimer() { return bGoalTimer; }
   };
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('pointerleave', () => { if (builder && !builder.down) builder.hover = null; });
-  document.addEventListener('keydown', (e) => {
-    if (!builder || !(e.ctrlKey || e.metaKey) || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-    const k = e.key.toLowerCase();
-    if (k === 'z' && !e.shiftKey) { e.preventDefault(); bUndo(); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); bRedo(); }
+}
+function builderNeed() {
+  if (BE) return Promise.resolve(BE);
+  if (!builderP) builderP = (window.KV_BUILDER ? Promise.resolve() : owScripts(['builder/builder.js'])).then(() => { if (!BE) { BE = window.KV_BUILDER(builderBridge()); BE.bind(); } return BE; }).catch((e) => { builderP = null; throw e; });
+  return builderP;
+}
+let builderTok = 0;
+function builderThen(f) {   /* do it now, or as soon as the file is in; if it can't come, say so with a way out */
+  if (BE) { f(); return; }
+  const tok = ++builderTok, slow = setTimeout(() => { if (tok === builderTok) toast('🔨 Getting the Builder ready…', 4000); }, 350);
+  const gone = () => tok !== builderTok || inGame();   /* he went somewhere else meanwhile */
+  builderNeed().then(() => { clearTimeout(slow); if (!gone()) f(); }, () => {
+    clearTimeout(slow); if (gone()) return;
+    showScreen('<div class="mendbox"><p class="mendico">📡</p><h1 class="title"><span class="t2">Almost there!</span></h1><p class="lede">The Builder has not finished downloading. Check the internet, then press the button. Your levels are safe.</p>' +
+      '<button class="btn go" id="mendBtn" type="button">🔄 Try again</button><button class="btn" id="mendBack" type="button">◀ Back</button></div>');
+    $('#mendBtn').addEventListener('click', () => { SFX.click(); builderThen(f); });
+    $('#mendBack').addEventListener('click', () => { SFX.click(); titleScreen(); });
   });
-  $('#bBackBtn').addEventListener('click', () => {   /* 🔨 one tap from a test play back to building, right where you were */
-    if (!L || !L.custom || boss === 'done') return;
-    SFX.click();
-    editBuild(L.src, { cam: camX, camY: camY });
-  });
 }
-function updateBuilder() {
-  const B = builder, sp = 6 / B.zoom;
-  frame++;
-  if (B.map) return;
-  if (input.left || padIn.left) B.cam -= sp;
-  if (input.right || padIn.right) B.cam += sp;
-  if (input.jump) B.camY -= sp;
-  if (input.down) B.camY += sp;
-  bClampCam();
-}
-const bFoeCache = {};
-function drawBuilder() {
-  const B = builder, b = B.b, th = L.th, z = B.zoom, up = bUp(b);
-  camX = B.cam; camY = B.camY;
-  drawSky(th.skyKey, th);
-  if (B.map) {   /* the whole-level map */
-    if (!B.mapM) B.mapM = bMapDraw();
-    ctx.fillStyle = 'rgba(8,8,20,.55)'; ctx.fillRect(0, 0, W, H);
-    ctx.drawImage(B.mapM.cv, 0, 0);
-    drawVignette(true);
-    return;
-  }
-  if (z === 1) {   /* the far scenery sinks as you look up a tall level (hidden when zoomed out) */
-    const sink = Math.round(-camY * 0.4);
-    if (sink) { ctx.save(); ctx.translate(0, sink); }
-    drawBackdrop(th, th.bgI); drawAtmosphere(th);
-    if (sink) ctx.restore();
-  }
-  ctx.save();
-  ctx.scale(z, z); ctx.translate(0, -Math.round(camY));
-  viewW = W / z; viewH = H / z;
-  drawTiles(th);
-  /* gift contents, candles, enemies, the checkpoint, a copied stage's boss, start and finish */
-  ctx.font = '8px "Segoe UI Emoji",sans-serif'; ctx.textAlign = 'center';
-  for (const k in b.gifts) {
-    if (B.g[k] !== 3) continue;
-    const tx = k % b.w, ty = Math.floor(k / b.w) - up;
-    if ((b.gifts[k] || 'candle') === 'candle') ctx.drawImage(SP.litCandle[0], tx * T + 5 - camX, ty * T - 9); else ctx.fillText(GIFT_ICON[b.gifts[k]], tx * T + 8 - camX, ty * T - 2);
-  }
-  for (const c of b.candles) ctx.drawImage(SP.litCandle[0], c[0] * T + 4 - camX, c[1] * T + 4);
-  for (const f of b.foes) {
-    const key = f[2];
-    if (!bFoeCache[key]) bFoeCache[key] = makeFoe({ type: FOE[key] ? key : 'sock', tx: 0, ty: 0 });
-    const o = bFoeCache[key];
-    o.x = f[0] * T + 1; o.y = f[1] * T + 3; o.baseY = o.y; o.onGround = true; o.alive = true; o.face = -1;
-    drawFoe(o);
-  }
-  if (b.checkpoint) {
-    const sx = b.checkpoint[0] * T - Math.round(camX) + 3, sy = (b.checkpoint[1] - 1) * T - 15;
-    ctx.fillStyle = '#c9c9cf'; ctx.fillRect(sx, sy, 1, 17);
-    ctx.fillStyle = '#e8364b'; ctx.beginPath(); ctx.moveTo(sx + 1, sy + 1); ctx.lineTo(sx + 12, sy + 3); ctx.lineTo(sx + 1, sy + 8); ctx.fill();
-  }
-  if (b.boss != null) {   /* the arena, tinted, and a sign with the boss's whole name (two lines when it's long) */
-    const ax = b.bossAt * T - camX, d = LV[b.boss].boss;
-    ctx.fillStyle = 'rgba(255,60,100,.13)'; ctx.fillRect(ax, 0, 28 * T, GROUND * T);
-    ctx.font = 'bold 7px "Pixelify Sans",monospace';
-    const lines = [''];
-    ('BOSS: ' + d.title).toUpperCase().split(' ').forEach((wd) => { const l = lines[lines.length - 1], t2 = l ? l + ' ' + wd : wd; if (l && ctx.measureText(t2).width > 104) lines.push(wd); else lines[lines.length - 1] = t2; });
-    const bw = Math.max.apply(null, lines.map((l) => ctx.measureText(l).width)) + 14, bh = 17 + lines.length * 9;
-    const bx = (b.bossAt + 13) * T - camX + 8, by = (GROUND - 1) * T - bh - 6;
-    ctx.fillStyle = 'rgba(17,19,43,.9)'; ctx.fillRect(Math.round(bx - bw / 2), by, Math.round(bw), bh);
-    ctx.strokeStyle = '#ff6fae'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(bx - bw / 2) + 0.5, by + 0.5, Math.round(bw) - 1, bh - 1);
-    ctx.font = '11px "Segoe UI Emoji",sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('👑 ' + (d.prop || ''), bx, by + 12);
-    ctx.font = 'bold 7px "Pixelify Sans",monospace'; ctx.fillStyle = '#ffd6e6';
-    lines.forEach((l, k) => ctx.fillText(l, bx, by + 22 + k * 9));
-  }
-  ctx.drawImage(SP.kStand, b.start[0] * T - camX, b.start[1] * T);
-  if (b.goal) ctx.drawImage(SP.flag, b.goal[0] * T - camX, (b.goal[1] + 1) * T - SP.flag.height);
-  /* outside the level: the space past the end, above the top and below the bottom is shaded */
-  ctx.fillStyle = 'rgba(8,8,20,.55)';
-  const endX = b.w * T - camX;
-  if (endX < viewW) ctx.fillRect(endX, camY, viewW - endX, viewH);
-  if (camY < -up * T) ctx.fillRect(0, camY, viewW, -up * T - camY);
-  if (camY + viewH > ROWS * T) ctx.fillRect(0, ROWS * T, viewW, camY + viewH - ROWS * T);
-  ctx.restore();
-  viewW = W; viewH = H;
-  drawDaylight(th);
-  /* a faint grid (screen space), the copy box and where a paste would land */
-  const sx = (tx) => Math.round((tx * T - camX) * z), sy = (ty) => Math.round((ty * T - camY) * z);
-  if (z >= 0.5) {
-    ctx.fillStyle = 'rgba(255,255,255,.08)';
-    for (let tx = Math.floor(camX / T); tx * T <= camX + W / z; tx++) ctx.fillRect(sx(tx), 0, 1, H);
-    for (let ty = Math.floor(camY / T); ty * T <= camY + H / z; ty++) ctx.fillRect(0, sy(ty), W, 1);
-  }
-  const box = (x0, y0, x1, y1, color, fill) => {
-    const ax = Math.min(x0, x1), ay = Math.min(y0, y1), bw = Math.abs(x1 - x0) + 1, bh = Math.abs(y1 - y0) + 1;
-    if (fill) { ctx.fillStyle = fill; ctx.fillRect(sx(ax), sy(ay), bw * T * z, bh * T * z); }
-    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.strokeRect(sx(ax) + 1, sy(ay) + 1, bw * T * z - 2, bh * T * z - 2); ctx.setLineDash([]);
-  };
-  if (B.sel) box(B.sel.x0, B.sel.y0, B.sel.x1, B.sel.y1, '#f6c445', 'rgba(246,196,69,.15)');
-  if (B.tool === 'copy' && B.clip && B.hover && !B.down) box(B.hover.tx, B.hover.ty, B.hover.tx + B.clip.w - 1, B.hover.ty + B.clip.h - 1, '#6fc8ff', 'rgba(111,200,255,.12)');
-  drawVignette(true);
-}
+function builderMenu() { builderThen(() => BE.builderMenu()); }
+function editBuild(b, view) { builderThen(() => BE.editBuild(b, view)); }
+if (window.__k11DevOnly && window.__k11DevOnly()) window.addEventListener('load', () => { builderNeed().catch(() => {}); });   /* developer mode: here from the start, for the __k11.builder hooks */
 /* ============================================================
    THE WALK-AROUND WORLD MAP (Shad's answers 40-42, 2026-10-20). Kinan walks along a path between a world's stops,
    like on Mario's world map. World 1 is his home turf in mini Saskatoon (the house like a dollhouse, the front yard,
@@ -41679,7 +41151,6 @@ document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: 
 bindPad();
 bindWheel();
 bindChat();
-bindBuilder();
 bindWorldMap();
 AudioSys.on = progress.sound !== false;
 applyAudioPrefs();
@@ -42607,16 +42078,18 @@ window.__k11 = window.__k11DevOnly() ? {
   pieces: () => pieces.map((pc) => ({ x: pc.x, y: pc.y, j: pc.j, got: hasGold(L.i, pc.j), cool: pieceCool[pc.j] })),
   builder: {
     menu: () => builderMenu(),
-    make: (size) => { const b = newBuild(size || 'short'); saveBuild(b); editBuild(b); return progress.builds.length - 1; },
-    copy: (i) => { const b = copyStage(i); saveBuild(b); editBuild(b); return progress.builds.length - 1; },
-    edit: (k) => editBuild(progress.builds[k]), play: (k, opts) => playCustom(progress.builds[k], opts),
-    tool: (t) => { if (builder) { builder.tool = t; builderToolbar(); } return !!builder; },
+    lessons: () => Object.keys(BE.LESSONS), lesson: () => BE.lessonSteps().map((q) => ({ mark: q.mark || null, drag: q.drag || null, paint: !!q.paint, say: q.say })),
+    ride: () => (L && P ? { rope: !!P.s2rope, th: P.s2rope ? P.s2rope.th : 0, om: P.s2rope ? P.s2rope.om || 0 : 0, bar: !!P.s2bar, ride: !!P.rideM, mv: L.tw && L.tw.movers[0] ? { x: L.tw.movers[0].x, dir: L.tw.movers[0].dir } : null, hp: P.hp } : null),
+    make: (size) => { const b = BE.newBuild(size || 'short'); saveBuild(b); BE.editBuild(b); return progress.builds.length - 1; },
+    copy: (i) => { const b = BE.copyStage(i); saveBuild(b); BE.editBuild(b); return progress.builds.length - 1; },
+    edit: (k) => BE.editBuild(progress.builds[k]), play: (k, opts) => playCustom(progress.builds[k], opts),
+    tool: (t) => { if (builder) { builder.tool = t; BE.builderToolbar(); } return !!builder; },
     state: () => (builder ? { tool: builder.tool, cam: builder.cam, camY: builder.camY, zoom: builder.zoom, w: builder.b.w, h: bRows(builder.b), theme: builder.b.theme, look: Object.assign({}, builder.b.look),
       start: builder.b.start, goal: builder.b.goal, candles: builder.b.candles.length, foes: builder.b.foes.length, boss: builder.b.boss == null ? null : builder.b.boss, bossAt: builder.b.bossAt,
       checkpoint: builder.b.checkpoint || null, tiles: Array.from(builder.g).reduce((a, v) => (v ? a + 1 : a), 0), gifts: Object.assign({}, builder.b.gifts),
       undo: builder.undo.length, redo: builder.redo.length, clip: builder.clip ? [builder.clip.w, builder.clip.h] : null, tour: builder.tour ? builder.tour.step : null } : null),
     cell: (tx, ty) => (builder ? builder.g[bIdx(builder.b, tx, ty)] : null),
-    view: (cam, camY) => { if (builder) { builder.cam = cam; builder.camY = camY; bClampCam(); } return builder ? [builder.cam, builder.camY] : null; },
+    view: (cam, camY) => { if (builder) { builder.cam = cam; builder.camY = camY; BE.bClampCam(); } return builder ? [builder.cam, builder.camY] : null; },
     saved: () => (progress.builds || []).map((b) => ({ name: b.name, w: b.w, h: bRows(b), theme: b.theme, candles: b.candles.length, foes: b.foes.length, folder: b.folder,
       look: b.look, boss: b.boss == null ? null : b.boss, goal: b.goal, bytes: JSON.stringify(b).length }))
   },
