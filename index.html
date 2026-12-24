@@ -26480,6 +26480,7 @@ const W2BG = {
     for (let k = -1; k < 6; k++) { const x = k * 90 - (p3 % 90); ctx.fillRect(x, 168, 80, 4); ctx.fillRect(x + 76, 164, 6, 12); }
   },
   truckyard(th, p1, p2, p3) {
+    w3Land(148, '#8f959e', p2);   /* the yard under the trucks (it was sky) */
     ctx.fillStyle = th.far;   /* the shop */
     for (let k = -1; k < 2; k++) {
       const x = k * 420 - (p1 % 420) + 40;
@@ -26697,6 +26698,7 @@ const W3BG = {
     w3Clouds(p1, 'rgba(255,255,255,.7)');
     edmSkyline(th, p1, 126, false);
     edmSkyline({ far: '#77839a' }, p1 + 170, 140, false);
+    w3Land(139, '#8a909c', p2);   /* (no sky in the gaps between the shops) */
     const cols = [['#8a5a4a', '#e8364b'], ['#5f7090', '#2f5fb3'], ['#9a7a4a', '#44c55a'], ['#7a6a8a', '#ffb02e']];
     for (let k = -1; k < 5; k++) {   /* shops along the street, with striped awnings */
       const x = k * 120 - (p2 % 120), kw = k + Math.floor(p2 / 120) + 2520, c = cols[((kw % 4) + 4) % 4];
@@ -26799,6 +26801,7 @@ const W3BG = {
   jobsite(th, p1, p2, p3) {
     w3Clouds(p1, 'rgba(255,255,255,.75)');
     edmSkyline(th, p1, 132, false);
+    w3Land(131, '#c0a27c', p2);   /* the dirt lot */
     for (let k = -1; k < 2; k++) {   /* a tower crane, its hook swinging */
       const x = k * 420 - (p1 % 420) + 280;
       ctx.fillStyle = '#f2c230'; ctx.fillRect(x, 24, 6, 120); ctx.fillRect(x - 74, 22, 176, 4);
@@ -27094,6 +27097,7 @@ const W4BG = {
     w3Clouds(p1, 'rgba(255,255,255,.75)');
     calRockies(p1, 120, false);
     calSkyline(th, p1, 132, false);
+    w3Land(131, '#a9acb0', p2);   /* the parade street (the crowd stood on the sky) */
     calBunting(p2, 70);
     const fx = ((frame * 0.5) % (W + 360)) - 180;   /* a parade float going by: a giant cowboy hat on a wagon */
     ctx.fillStyle = '#a8422e'; ctx.fillRect(fx, 132, 130, 22); ctx.fillStyle = '#f6c445'; ctx.fillRect(fx, 150, 130, 4);
@@ -27255,6 +27259,7 @@ const W4BG = {
   },
   skijump(th, p1, p2, p3) {
     calRockies(p1, 108, true);
+    w3Land(107, '#2c2a54', p1);   /* the dark valley (a pink wedge of sky showed under the mountains) */
     ctx.fillStyle = 'rgba(255,240,200,.25)'; for (let k = 0; k < 30; k++) ctx.fillRect(((k * 41 - p1 * 0.5) % W + W) % W, 150 + (k % 4) * 4, 2, 2);   /* the city lights below */
     ctx.fillStyle = th.mid;   /* the hill */
     ctx.beginPath(); ctx.moveTo(-20, 176); ctx.lineTo(-20, 120); ctx.quadraticCurveTo(200, 90, W + 20, 140); ctx.lineTo(W + 20, 176); ctx.fill();
