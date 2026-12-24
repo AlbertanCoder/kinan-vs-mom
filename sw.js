@@ -52,7 +52,7 @@ const ASSETS = [
   './levels/manifest.js',
   './levels/registry.js',
   './fx/high.js',   /* High effects (2026-12-24) */
-  './builder/boss.js', './builder/makers.js', './builder/rules.js', './builder/builder.js',   /* the Builder's editor (2026-12-24): loaded when the Builder opens, here from the first visit, so it opens with no internet */
+  './builder/boss.js', './builder/makers.js', './builder/rules.js', './builder/worlds.js', './builder/builder.js',   /* the Builder's editor (2026-12-24): loaded when the Builder opens, here from the first visit, so it opens with no internet */
   './film/xmas-opening.js', './film/xmas-ending.js',   /* the two 3D films (their 3D code is the map's own, in MAP_FILES) */
   './audio/lines/lines.js',
   './audio/dad-lines.js',

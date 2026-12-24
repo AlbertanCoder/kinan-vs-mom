@@ -57,6 +57,14 @@ Power view, 📜 Rules: three tabs, Rules / Goal / Story. Everything is words an
 - **Early:** all goals, the story, spots, and a starter set (5 WHEN, 2 IF, 6 DO). The rest opens with Christmas (key `allrules`).
 - The boss robot plays without rules. `▶ Play` says so when a goal can't work or a rule has no spot. Lessons: rules, goal, story.
 
+## His own worlds, and sharing (`builder/worlds.js`, `window.KV_WORLDS`)
+Builder, third tab: 🗺️ My worlds (open from the first day).
+- **A world** `progress.myWorlds[]` = `{ id, name, look, lv: [{ b, at }], castle, secret, done, found, won, pos }`, ten at most. `b` is a level's id, `at` a square of the 12 × 6 map (upright the map is turned on its side). Up to 10 levels, a castle (only a level with a boss in it) and a secret level, found by getting every candle in the level it hangs on. `norm()` mends anything; a deleted level just leaves the map.
+- **Playing** passes `{ world: id }` to `playCustom`; `customGoal` hands the win to `BE.worlds.won`. The pause menu goes back to his map.
+- **Sharing:** only what is beaten the way it is now (`b.won === mineSig(b)`); in a world, every level. A level is `KL1.<data>.<check>`, a world `KW1...` (the packing of "Move my save"). The QR picture and the link are the game's address with `#k=<code>`: a browser never sends the part after `#`, so no level goes to any server. Links over 1500 letters get no picture, only the code.
+- **Opening one:** `read()` checks the code, unzips at most 3 MB, keeps known fields only, strips `<>&"'` from every word, and runs `bNorm`. Nothing is saved until he presses Keep it. The 50 levels stay the most. Locked pieces play fine in a level from somebody.
+- The picture was read back from screenshots by a separate QR reader (jsQR). **UNVERIFIED:** a real phone's camera.
+
 ## Effects (index.html "EFFECTS", `fx/high.js`)
 `FX.lv` 0 Low, 1 Medium, 2 High; `FX.pick` 'auto' or his own choice; kept per device in localStorage `kinan-fx`, not in the save.
 Auto: two slow stretches of 2-3 s = one step down at once; a long easy stretch = one step up, only when a level starts; a step that
@@ -73,5 +81,5 @@ friendly message. Oldest that should work: iPhone 6s on iOS 15, Android 8 with a
 2. Boss maker, the "Can I beat it?" robot, the weight meter. **Built.**
 3. Power view: enemy maker, power-up maker, pixel paint, gravity, bounce, ice, wind. **Built.**
 4. Rules (WHEN / IF / DO), level goals, a scene before and after. **Built.**
-5. Worlds and sharing (code or QR, nothing online).
+5. Worlds and sharing (code or QR, nothing online). **Built.**
 6. Family Brawl stages, then Family Kart tracks.

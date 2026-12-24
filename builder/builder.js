@@ -44,7 +44,7 @@ const BSIZE_NAMES = [['short', 'Short'], ['medium', 'Medium'], ['long', 'Long'],
 const BMAXW = 1200, BMINW = 40, BSTEP = 25, BMAXN = 50, BFILLMAX = 900;   /* 1200 blocks = 4 story stages */
 const BDRAG = ['ground', 'brick', 'gift', 'shelf', 'spring', 'candle', 'erase'];   /* tools you can drag to paint with */
 const BBLOCKS = ['ground', 'brick', 'gift', 'shelf', 'spring'];
-const BFOLDERS = [['work', 'Working on it', '🔨'], ['done', 'Finished', '✅']];
+const BFOLDERS = [['work', 'Working on it', '🔨'], ['done', 'Finished', '✅'], ['worlds', 'My worlds', '🗺️']];
 /* his own bosses (builder/boss.js): what that file needs from this one */
 const BO = window.KV_BOSS(G, {
   panel: (h) => bPanel(h), push: () => bPush(), commit: () => builderCommit(), toolbar: () => builderToolbar(), saveBuild: saveBuild, tour: () => bTourCheck(), play: () => bPlayFrom(false),
@@ -69,6 +69,8 @@ const RL = window.KV_RULES(G, {
   MK: MK, BO: BO, panel: (h) => bPanel(h), push: () => bPush(), commit: () => builderCommit(), toolbar: () => builderToolbar(), tour: () => bTourCheck(), paintTour: () => MK.tourPaint(), touring: () => !!(G.builder && G.builder.tour && G.builder.tour.lesson),
   lesson: (id) => lessonStart(id), open: (k) => xOpen(k), hint: (k) => xHint(k), metFoes: () => Object.keys(FOE).filter((k) => k !== 'pothole' && xOpen('foe:' + k)), foeName: (k) => foeName(k), icons: (p) => xIconsIn(p), power: () => powerOn()
 });
+/* his own worlds, and sharing (builder/worlds.js) */
+const WD = window.KV_WORLDS(G, { menu: (tab) => { if (tab) bFolder = tab; else if (bFolder === 'worlds') bFolder = 'work'; builderMenu(); }, thumb: (c, b) => bThumb(c, b), heavyAsk: (b, go) => heavyAsk(b, go), heavy: (b) => BO.weigh(b).lv === 2, freeName: (n) => bFreeName(n, false) });
 const isNew = (b) => b.e === 2;   /* a level on the new engine: it can use the pieces behind + More */
 let bFolder = 'work';  /* which folder the Builder menu shows */
 let delConfirm = -1;   /* two-tap Delete: the button asks "Delete?" before it acts (round-2 M2) */
@@ -123,7 +125,7 @@ function bThumb(c, b) {
     const d = big ? s * 1.6 : Math.max(1, s * 0.6);
     x.fillStyle = color; x.fillRect(tx * s + (s - d) / 2, oy + (ty + up) * s + (s - d) / 2, d, d);
   };
-  if (isNew(b)) for (const t of b.x.t) { x.fillStyle = THING_COL[t[0]] || '#fff'; x.fillRect(t[1] * s, oy + (t[2] + up) * s, Math.max(1, t[3] * s), Math.max(1, t[4] * s)); }
+  if (isNew(b)) for (const t of b.x.t) if (t[0] !== 'spot') { x.fillStyle = THING_COL[t[0]] || '#fff'; x.fillRect(t[1] * s, oy + (t[2] + up) * s, Math.max(1, t[3] * s), Math.max(1, t[4] * s)); }
   b.candles.forEach((cn) => dot(cn[0], cn[1], '#f6c445'));
   b.foes.forEach((f) => dot(f[0], f[1], '#b04de0', true));
   dot(b.start[0], b.start[1], '#7fd6ff', true);
@@ -133,7 +135,7 @@ function bThumb(c, b) {
 /* what a card says about its level: beaten the way it is now, a boss even the robot can't beat, a heavy one */
 function bBadges(b) {
   const sig = b.won || b.x && b.x.boss ? mineSig(b) : '', won = b.won && b.won === sig, d = b.x && BO.roomOf(b) && b.x.boss && b.x.boss.bot;
-  return (won ? ' · <b class="bwon">★ beaten</b>' : '') + (d && d.w === 0 && d.s === sig ? ' · <b class="bhard">🔥 super hard</b>' : '') + (BO.weigh(b).lv === 2 ? ' · ⚖️ heavy' : '');
+  return (b.mail ? ' · 📬 from a friend' : '') + (won ? ' · <b class="bwon">★ beaten</b>' : '') + (d && d.w === 0 && d.s === sig ? ' · <b class="bhard">🔥 super hard</b>' : '') + (BO.weigh(b).lv === 2 ? ' · ⚖️ heavy' : '');
 }
 function bSizeName(b) {
   return (b.w <= 60 ? 'Short' : b.w <= 100 ? 'Medium' : b.w <= 150 ? 'Long' : b.w <= 300 ? 'Extra long' : 'Giant') + (bRows(b) > ROWS ? ' · ' + bRows(b) / ROWS + ' screens tall' : '');
@@ -149,21 +151,22 @@ function builderMenu() {
   const all = G.progress.builds || [], list = all.filter((b) => (b.folder || 'work') === bFolder), full = all.length >= BMAXN, practice = all.filter((b) => b.practice)[0];
   showScreen(
     scrHead('bBack', 'Builder <small>Build it. Play it. Make it harder.</small>', '<p class="wallet"><b>' + all.length + '</b><span> of ' + BMAXN + ' levels</span></p>') +
-    '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + ' (' + all.filter((b) => (b.folder || 'work') === f[0]).length + ')</b></button>').join('') + '</div>' +
-    (list.length ? '<ul class="buildgrid">' + list.map((b) => {
+    '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + ' (' + (f[0] === 'worlds' ? WD.worlds().length : all.filter((b) => (b.folder || 'work') === f[0]).length) + ')</b></button>').join('') + '</div>' +
+    (bFolder === 'worlds' ? WD.listHtml() : (list.length ? '<ul class="buildgrid">' + list.map((b) => {
       const k = all.indexOf(b);
       return '<li class="bcard"><canvas width="180" height="60" data-thumb="' + k + '" aria-hidden="true"></canvas>' +
         '<input class="bname" data-k="' + k + '" maxlength="24" value="' + escAttr(b.name) + '" aria-label="Level name">' +
         '<span class="tiny">' + escAttr(LV[b.theme].place) + ' · ' + bSizeName(b) + (isNew(b) ? ' · ✨ new pieces' : '') + bBadges(b) + '</span>' +
-        '<span class="bcardbtns"><button class="btn small go" type="button" data-play="' + k + '">▶ Play</button> <button class="btn small" type="button" data-edit="' + k + '">🔨 Build</button> ' +
+        '<span class="bcardbtns"><button class="btn small go" type="button" data-play="' + k + '">▶ Play</button> <button class="btn small" type="button" data-edit="' + k + '">🔨 Build</button> <button class="btn small" type="button" data-share="' + k + '">📤 Share</button> ' +
         (isNew(b) || full ? '' : '<button class="btn small" type="button" data-renew="' + k + '">✨ <span class="wd">Copy with new pieces</span><span class="nw">New copy</span></button> ') + '<button class="btn small" type="button" data-move="' + k + '">' + (bFolder === 'done' ? '↩ <span class="wd">Move to Working on it</span><span class="nw">Work on it</span>' : '✅ <span class="wd">Move to Finished</span><span class="nw">Finished</span>') + '</button> <button class="btn small ghost" type="button" data-del="' + k + '">Delete</button></span></li>';
     }).join('') + '</ul>'
       : '<p class="lede mid bempty">' + uiImg('brick') + (bFolder === 'done' ? 'No finished levels yet. When a level is ready, press ✅ Move to Finished on it.' : (all.length ? 'Nothing in here right now.' : 'No levels yet. Make your first one!')) + '</p>') +
     (full ? '<p class="tiny">' + BMAXN + ' levels is the most: delete one to make another.' + (practice ? ' <button class="btn ghost" type="button" id="bTourGo">Show me how</button>' : '') + '</p>'
       : '<div class="bnew"><b>New level</b>' + BSIZE_NAMES.map((s) => '<button class="btn' + (s[0] === 'medium' ? ' go' : '') + '" type="button" data-new="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>' +
         '<div class="bnew bcopy"><b>Or copy a stage</b><select id="bCopyPick" aria-label="Story stage to copy">' + copyableStages().map((i) => '<option value="' + i + '">' + escAttr(stageName(i) + ' · ' + LV[i].place) + '</option>').join('') +
-        '</select><button class="btn" type="button" id="bCopyGo">Copy it</button><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>')
+        '</select><button class="btn" type="button" id="bCopyGo">Copy it</button><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>'))
   );
+  if (bFolder === 'worlds') WD.listBind(el.screen, builderMenu);
   $$('canvas[data-thumb]', el.screen).forEach((c) => bThumb(c, all[Number(c.dataset.thumb)]));
   $$('[data-folder]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); bFolder = x.dataset.folder; builderMenu(); }));
   $$('[data-new]', el.screen).forEach((x) => x.addEventListener('click', () => { AudioSys.init(); SFX.click(); const b = newBuild(x.dataset.new); saveBuild(b); bFolder = 'work'; editBuild(b); }));
@@ -181,6 +184,7 @@ function builderMenu() {
     bFolder = b.folder || 'work'; editBuild(b);
   });
   $$('[data-play]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); const b = all[Number(x.dataset.play)], go = () => playCustom(b); if (!heavyAsk(b, go)) go(); }));
+  $$('[data-share]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); WD.shareLevel(all[Number(x.dataset.share)]); }));
   $$('[data-edit]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); editBuild(all[Number(x.dataset.edit)]); }));
   $$('[data-renew]', el.screen).forEach((x) => x.addEventListener('click', () => { AudioSys.init(); SFX.click(); renewBuild(all[Number(x.dataset.renew)]); }));
   $$('[data-move]', el.screen).forEach((x) => x.addEventListener('click', () => {
@@ -1441,5 +1445,5 @@ function lessonWon(b) {
   document.head.appendChild(s);
 })();
 
-return { boss: BO, makers: MK, rules: RL, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, builderToolbar, bClampCam, newBuild, copyStage };
+return { boss: BO, makers: MK, rules: RL, worlds: WD, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, builderToolbar, bClampCam, newBuild, copyStage };
 };

@@ -1150,7 +1150,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .gpic .fig{width:calc(var(--w)*var(--z)*1px);height:calc(var(--h)*var(--z)*1px)}.gpic .ride{width:min(94%,calc(var(--ph) + 8px));height:auto;max-height:var(--ph);object-fit:contain;object-position:50% 100%;margin-bottom:-6px}
 .gcast b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em}.gcast small{font:600 14px/1.2 var(--read);color:#dcdaf0;padding:0 4px}
 .mbig.ghome{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));max-height:none}:is(.screen) .mitem.c-go{--c:var(--gold);color:#241a05}
-.bfolders.bktabs{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}.bnew{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.bnew>b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:150px}.bnew .btn{min-height:48px;margin:0}
+.bfolders.bktabs{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}.bnew{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.bnew>b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:150px}.bnew .btn{min-height:48px;margin:0}
 .bnew select{min-height:48px;max-width:min(360px,100%);flex:0 1 auto;padding:4px 10px;background:var(--sign);color:var(--text);border:3px solid var(--signb);border-radius:0;font:600 15px var(--read)}
 .hgo{min-height:48px;min-width:110px;padding:4px 18px 6px;font-size:19px;margin:0}
 .screen .opt{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px}.opt>b:first-child{font:400 18px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:168px}.opt .optn{font:400 22px/1 var(--display);min-width:24px;text-align:center}.opt .btn{margin:0;min-height:44px}
@@ -9505,6 +9505,7 @@ function loadProgress() {
   out.creatorUntil = Math.floor(Number(p.creatorUntil)) || 0;   /* the creator's one-hour pass */
   out.wonWorlds = Array.isArray(p.wonWorlds) ? p.wonWorlds.map(Number).filter((n) => n >= 2 && n <= 11) : [];
   out.builds = Array.isArray(p.builds) ? p.builds.filter(bNorm).slice(0, 50) : [];
+  if (p.myWorlds != null) out.myWorlds = Array.isArray(p.myWorlds) ? p.myWorlds.filter((w) => w && typeof w === 'object').slice(0, 10) : [];   /* his own worlds (builder/worlds.js cleans each one) */
   /* which homemade levels already banked their one-time candles (round-2 P2) */
   out.buildCoins = {};
   if (p.buildCoins && typeof p.buildCoins === 'object') {
@@ -9616,6 +9617,7 @@ function mergeWins(o) {
   p.pets.ids = Array.from(new Set(p.pets.ids.concat(o.pets.ids)));
   p.bonus3d = { beaten: Object.assign({}, o.bonus3d.beaten, p.bonus3d.beaten), unlocked: Array.from(new Set(p.bonus3d.unlocked.concat(o.bonus3d.unlocked))) };
   p.builds = (p.builds || []).concat(o.builds.filter((b) => !(p.builds || []).some((q) => (q.id || q.name) === (b.id || b.name)))).slice(0, 50);
+  if (o.myWorlds) p.myWorlds = (p.myWorlds || []).concat(o.myWorlds.filter((w) => !(p.myWorlds || []).some((q) => q.id === w.id))).slice(0, 10);
   for (const k of ['worldsName', 'glitchyTeam', 'endingSeen', 'introSeen', 's2FinalSeen', 'xmasOpen', 'xopen', 'xrem']) if (o[k]) p[k] = o[k];
   if (!(p.clearDue || []).length) p.clearDue = o.clearDue;
 }
@@ -10488,6 +10490,7 @@ $('#mapBtnP').addEventListener('click', () => {
   setPaused(false); running = false; Music.stop();
   if (smash) { const online = smash.online; endSmash(); if (online) netLeave(); smashMenu(); return; }
   if (kart) { const online = kart.online; endKart(); if (online) netLeave(); kartMenu(); return; }
+  if (L && L.opts && L.opts.world && BE) { BE.worlds.map(L.opts.world); return; }   /* a level of his own world: back to its map */
   if (L && (L.custom || L.mine)) { builderMenu(); return; }
   if (L && L.authored && isXmas(L.levelId)) { xmasScreen(); return; }
   if (L && L.authored) { worldMapScreen(); return; }   /* a level from the overworld map goes back to it */
@@ -11084,6 +11087,13 @@ $('#moveYes').addEventListener('click', () => {
   titleScreen();
   toast('✅ <b>Save moved!</b> Press PLAY to carry on.', 3000);
 });
+/* a level or a world somebody made (builder/worlds.js): the link holds it after the #, which a browser never sends to anybody */
+function mailFromLink() {
+  const m = /^#k=(K[LW][01]\.[\w.-]+)$/.exec(location.hash || ''); if (!m) return;
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* the address keeps it */ }
+  builderThen(() => BE.worlds.enter(m[1]));
+}
+window.addEventListener('hashchange', () => { if (!inGame() && !Cut.on) mailFromLink(); });
 /* the QR code opens the game with ?save=...: the code waits in "Enter a save code" (nothing changes until Yes) */
 const MOVE_LINK = (() => { try { return new URLSearchParams(location.search).get('save') || ''; } catch (e) { return ''; } })();
 function moveFromLink() {
@@ -11294,7 +11304,7 @@ function startStage(i, silent, custom) {
   camY = custom && custom.up ? clamp(Math.round(spawn.y - H * 0.55), -custom.up * T, 0) : 0;
   const bb = $('#bBackBtn'); if (bb) bb.hidden = !(custom && custom.opts && custom.opts.editor);   /* 🔨 back to building, in a test play */
   el.stageLbl.textContent = custom ? (custom.authored && !custom.mine ? levelBarName(custom.levelId) + ' · ' + custom.levelName : 'BUILDER · ' + custom.src.name.toUpperCase()) : stageLabel(i);
-  $('#mapBtnP').textContent = custom && (custom.mine || !custom.authored) ? 'My levels' : custom && custom.authored ? (isXmas(custom.levelId) ? '🎄 Christmas levels' : '🗺️ World map') : 'Stage map';
+  $('#mapBtnP').textContent = custom && custom.opts && custom.opts.world ? '🗺️ My world' : custom && (custom.mine || !custom.authored) ? 'My levels' : custom && custom.authored ? (isXmas(custom.levelId) ? '🎄 Christmas levels' : '🗺️ World map') : 'Stage map';
   updHud();
   Music.play(custom && custom.song ? custom.song : (LV[i].song || (LV[i].final || LV[i].final2 ? 'final' : 'stage')));
   if (!silent) toast('<b>' + stageName(i).toUpperCase() + '</b> · ' + LV[i].place + ' · ' + LV[i].clock, 1700);
@@ -35630,7 +35640,7 @@ function startOverScreen() {
 function startOver() {
   clearBank(true);
   const gold = {}; for (const id in progress.goldenCandles || {}) if (isXmas(id)) gold[id] = progress.goldenCandles[id];
-  const keep = { builds: progress.builds || [], bTour: progress.bTour,   /* his own levels are his */
+  const keep = { builds: progress.builds || [], myWorlds: progress.myWorlds || [], bTour: progress.bTour,   /* his own levels are his */
     xmas: progress.xmas || {}, xmap: progress.xmap, jokes: progress.jokes, goldenCandles: gold, xmasOpen: progress.xmasOpen,   /* and Christmas is a game of its own: its levels, jokes, puzzle pieces, golden canes and presents stay */
     subtitles: progress.subtitles !== false, voices: progress.voices !== false };   /* fixes run 2: this device's Subtitles / Voices choice stays */
   Story.stop();
@@ -40754,6 +40764,7 @@ function customGoal() {
   if (fullRun && !b.temp) { const w = mineSig(b); if (b.won !== w) { b.won = w; if (progress.builds && progress.builds.indexOf(b) >= 0) save(); } }   /* beaten the way it is now: he may share it */
   const done = () => {
     if (b.temp && BE) { BE.lessonWon(b); return; }
+    if (opts.world && BE && BE.worlds.won(opts.world, b, c, all)) return;   /* he came from the map of his own world */
     showScreen(
       '<p class="eyebrow">Builder mode · your own level</p>' +
       '<h1 class="title"><span class="t1">You beat it!</span><span class="t2">' + escAttr(b.name) + '</span></h1>' +
@@ -40807,6 +40818,7 @@ function builderBridge() {
     drawVignette, el, endKart, endSmash, escAttr, feel, FOE, GIFT_KINDS, gridPack, gridUnpack, GROUND, H, input, isSlope, isXmas, levelTag,
     levelTheme, LV, makeFoe, Music, playCustom, pop, ROWS, run, s2Build, save, saveBuild, scrHead, SFX, showGame, showScreen, solid, SP,
     stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen,
+    buildId, confetti, moveB64, moveCheck, moveDrawQr, moveUnB64, moveZip, MOVE_ZIP, qrMatrix, uiCast,
     addCandle, customGoal, giveItem, portraitFor, s2CamSnap, say,
     drawPickup, flashScreen, hurt, killFoe, moveX, part, sparks, updHud,
     ARENA_KINDS, ARENA_LINES, ARENA_ROLLERS, arenaBotInput, arenaSprites, drawArenaBody, drawArenaShot, FX, fxSet, mineSig, update,
@@ -40845,7 +40857,7 @@ function builderBridge() {
 }
 function builderNeed() {
   if (BE) return Promise.resolve(BE);
-  if (!builderP) builderP = (window.KV_BUILDER && window.KV_BOSS && window.KV_MAKERS && window.KV_RULES ? Promise.resolve() : owScripts(['builder/boss.js', 'builder/makers.js', 'builder/rules.js', 'builder/builder.js'])).then(() => { if (!BE) { BE = window.KV_BUILDER(builderBridge()); BE.bind(); } return BE; }).catch((e) => { builderP = null; throw e; });
+  if (!builderP) builderP = (window.KV_BUILDER && window.KV_BOSS && window.KV_MAKERS && window.KV_RULES && window.KV_WORLDS ? Promise.resolve() : owScripts(['builder/boss.js', 'builder/makers.js', 'builder/rules.js', 'builder/worlds.js', 'builder/builder.js'])).then(() => { if (!BE) { BE = window.KV_BUILDER(builderBridge()); BE.bind(); } return BE; }).catch((e) => { builderP = null; throw e; });
   return builderP;
 }
 let builderTok = 0;
@@ -41601,6 +41613,7 @@ if (deskFs()) document.documentElement.classList.add('canfs');   /* a computer t
 setSoundLabel();
 setOrientationUI();
 titleScreen();
+mailFromLink();   /* a level from somebody opened the game */
 moveFromLink();   /* a Move-my-save QR code opened the game: its code waits in "Enter a save code" */
 /* back from a World 12 3D level (3d/js/main.js sets this): straight onto the 3D map, where it left off */
 try {
@@ -42515,7 +42528,7 @@ window.__k11 = window.__k11DevOnly() ? {
     ents: puzzle.ents.map((e) => ({ x: e.x, on: !!e.on })), gold: puzzle.gold ? Object.assign({}, puzzle.gold) : null } : null),
   pieces: () => pieces.map((pc) => ({ x: pc.x, y: pc.y, j: pc.j, got: hasGold(L.i, pc.j), cool: pieceCool[pc.j] })),
   builder: {
-    menu: () => builderMenu(), lab: () => BE.boss, makers: () => BE.makers, rules: () => BE.rules, build: () => (builder ? builder.b : null), startLesson: (id) => BE.lessonStart(id),
+    menu: () => builderMenu(), lab: () => BE.boss, makers: () => BE.makers, rules: () => BE.rules, worlds: () => BE.worlds, build: () => (builder ? builder.b : null), startLesson: (id) => BE.lessonStart(id),
     lessons: () => Object.keys(BE.LESSONS), lesson: () => BE.lessonSteps().map((q) => ({ mark: q.mark || null, drag: q.drag || null, paint: !!q.paint, say: q.say })),
     ride: () => (L && P ? { rope: !!P.s2rope, th: P.s2rope ? P.s2rope.th : 0, om: P.s2rope ? P.s2rope.om || 0 : 0, bar: !!P.s2bar, ride: !!P.rideM, mv: L.tw && L.tw.movers[0] ? { x: L.tw.movers[0].x, dir: L.tw.movers[0].dir } : null, hp: P.hp } : null),
     make: (size) => { const b = BE.newBuild(size || 'short'); saveBuild(b); BE.editBuild(b); return progress.builds.length - 1; },
