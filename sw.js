@@ -48,6 +48,7 @@ const ASSETS = [
   './icons/apple-touch-icon.png',
   './levels/manifest.js',
   './levels/registry.js',
+  './film/xmas-opening.js', './film/xmas-ending.js',   /* the two 3D films (their 3D code is the map's own, in MAP_FILES) */
   './audio/lines/lines.js',
   './audio/dad-lines.js',
   './audio/story-fixes.js',

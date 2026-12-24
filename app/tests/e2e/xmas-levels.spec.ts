@@ -32,13 +32,20 @@ async function jump(page: Page, world: number) {   /* JUMP: every world's first 
   await onMap(page, world, 0);
 }
 async function play(page: Page, id: string) {
+  await page.evaluate(() => { ((window as unknown as Win).__k11.progress() as unknown as { xopen: boolean }).xopen = true; });   /* (the 3D opening before Christmas 1 has tests of its own: xmas-films.spec.ts) */
   await page.locator('#owPlay').click();
   await page.waitForFunction((want) => (window as unknown as Win).__k11.levelInfo().id === want, id);
+}
+async function box(page: Page) {   /* a present on the screen (after Christmas 24 the 3D ending plays first: skipped here, xmas-films.spec.ts watches it) */
+  await expect(async () => {
+    const skip = page.locator('.xe-skip'); if (await skip.isVisible()) await skip.click({ timeout: 1500 }); await expect(page.locator('#xpBtn')).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 90_000 });
 }
 async function toGoal(page: Page, last: boolean) {
   await page.evaluate(() => { const k = (window as unknown as Win).__k11; k.godMode(); k.teleport((k.levelInfo().goal.tx - 2) * 16); });
   await page.keyboard.down('ArrowRight');
-  await expect(page.locator(last ? '#xpBtn' : '#owHost .km-canvas')).toBeVisible({ timeout: 60_000 });   /* (the last level holds Kinan still for the closing lines) */
+  if (last) await box(page);
+  else await expect(page.locator('#owHost .km-canvas')).toBeVisible({ timeout: 60_000 });   /* (the last level holds Kinan still for the closing lines) */
   await page.keyboard.up('ArrowRight');
 }
 
@@ -72,6 +79,7 @@ for (const w of [1, 2, 3, 4]) test(`World ${w}: walk the map stop by stop, beat 
   expect(seen.join(' ')).toContain(card);
   if (w === 4) { const all = seen.join(' '); for (const q of ["I couldn't wrap this one, so I built it for you instead.", 'Every level, every joke, every silly cat.', 'you can play it any time you miss us.', 'Merry Christmas, little bro. Love you.']) expect(all).toContain(q); }   /* the very last box, from Shad */
   await page.locator('#xmasGift').click();   /* opening it again is allowed, but pays nothing */
+  await box(page);
   await openIt();
   if (w < 4) { await page.locator('#owNext').click(); await onMap(page, w + 1, 0); }   /* the case is solved: the way on is open */
   await page.reload();
@@ -80,7 +88,7 @@ for (const w of [1, 2, 3, 4]) test(`World ${w}: walk the map stop by stop, beat 
   const p = await page.evaluate(() => (window as unknown as Win).__k11.progress());
   expect(p.xmas).toEqual({ ...Object.fromEntries(Array.from({ length: 6 }, (_, k) => [`xmas-${first + k}`, 1])), [gift]: 1 });
   expect(p.hat).toBe(hat);
-  expect(p.wallet).toBe(before + 100);
+  expect(p.wallet).toBe(w === 4 ? before : before + 100);   /* (World 4's 100 came with the film, before this count: xmas-films.spec.ts) */
   expect(p.levelsBeaten).toEqual({});   /* the main story is untouched */
   expect(p.wmap).toBeNull();
   expect(errors).toEqual([]);

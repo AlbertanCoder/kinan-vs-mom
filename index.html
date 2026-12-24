@@ -796,6 +796,7 @@ html.fill.uprightplay .stage.s2play.xmasplay .bossline,html.fill.uprightplay .st
 html.fill.uprightplay .stage.s2play.xmasplay.pzroom .toast.pztitle{bottom:calc(270px + env(safe-area-inset-bottom,0px))}
 html.fill .keys{position:fixed;left:0;right:0;bottom:6px;z-index:5;color:#fff;opacity:.72;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
 /* the world map the same way (map/engine.js fit() sets html.mapfill): the map is the whole screen, the bar and the buttons lie on it */
+html :is(.xe,.xo){--bar:0px}   /* the two 3D films cover the whole screen, no black strips over and under them */
 html.mapfill.menus .screen.owmode{position:fixed;inset:0;margin:0;padding:0;border:0;border-image:none;border-radius:0;box-shadow:none;background:#0a0b18;max-width:none}
 html.mapfill.menus .screen.owmode>.scrfoot{position:absolute;right:0;bottom:0}
 html.mapfill.menus .screen.owmode :is(.scrv,.scrc,.owscr){padding:0;margin:0;width:100%;max-width:none}
@@ -4085,6 +4086,7 @@ function xFlagBack(id) {   /* right after playLevel(id), from the map */
    no results screen), a short victory lap, then back to the map */
 function levelClear(banner) {
   L.cleared = true; L.clearT = 0; if (isXmas(L.levelId)) xFlagDrop(L.levelId);
+  if (L.levelId === 'xmas-24') xfilmWarm('ending');   /* (its film is fetched while he runs his lap) */
   P.inv = Math.max(P.inv, LEVEL_CLEAR_FRAMES + 30);   /* nothing can hurt him on the victory lap */
   SFX.win();
   sparks(P.x + 5, P.y, 18, ['#f6c445', '#fff', '#ff6fae']);
@@ -4115,7 +4117,7 @@ function levelReturn() {
   running = false; Music.stop();
   /* Season 2: a lab level (?lab=...) is a test: it saves nothing and goes back to the map as it was */
   if (window.KinanLevels && KinanLevels.isLab && KinanLevels.isLab(L.levelId)) { if (L.s2) s2Card(); else worldMapScreen({ notice: 'PLAYGROUND DONE!' }); return; }   /* the end-of-level card (Season 2) */
-  if (isXmas(L.levelId)) { xmasBeaten(L.levelId, got); if (Number(L.levelId.slice(5)) % 6 === 0) xmasPresent(xmasWorldOf(L.levelId)); else xmasScreen({ won: L.levelId }); return; }   /* the Christmas levels have their own screen */
+  if (isXmas(L.levelId)) { xmasBeaten(L.levelId, got); if (Number(L.levelId.slice(5)) % 6 === 0) xmasOpenBox(xmasWorldOf(L.levelId)); else xmasScreen({ won: L.levelId }); return; }   /* the Christmas levels have their own screen */
   /* back to the SMW overworld map (Producer ruling 2026-10-27): the level counts as beaten there and the next stop opens */
   worldMapScreen(owLevelBeaten(L.levelId, got, L.secretExitTo || null));
 }
@@ -4376,7 +4378,7 @@ function xmasScreen(o) {
     window.KINAN.mount(host, {
       set: 'xmas', world: spot.w, at: spot.at, annotate: xmapAnnotate, words: xmapWords, cast: xmapCast,
       onMove: (n, at) => { progress.xmap = { w: n, at: at }; save(); xmapArrive(n); xmapGift(n); },
-      onPlay: (n, i, s) => { progress.xmap = { w: n, at: i }; save(); AudioSys.init(); if (!playLevel(s.id)) xmasScreen(); else xFlagBack(s.id); },
+      onPlay: (n, i, s) => { progress.xmap = { w: n, at: i }; save(); AudioSys.init(); const go = () => { if (!playLevel(s.id)) { xmasScreen(); return false; } xFlagBack(s.id); return true; }; if (s.id === 'xmas-1' && !progress.xopen) xmasOpening(go); else go(); },
       candles: () => progress.wallet || 0, cane: true,
       celebrate: wonId && wonAt < wonLast && !(progress.xmas || {})[xmasIdAt(wonW, wonAt + 1)] ? wonAt + 1 : spot.w === 4 && (o.after || wonId === 'xmas-24') && julyOpen() && !(progress.xmas || {})['xmas-29'] ? 7 : null,
       notice: o.notice || (wonId ? (isXBonus(wonId) ? XMAS_BONI[wonId].clear : xBonusAfter(wonId) && !(progress.xmas || {})[xBonusAfter(wonId)] ? 'CLEAR!  A BONUS CLIMB IS OPEN TOO!' : wonAt < wonLast ? 'CLEAR!  THE NEXT CLUE IS OPEN!' : 'CASE SOLVED!') : o.after ? (all ? (spot.w === 4 && !(progress.xmas || {})['xmas-29'] ? 'ALL SOLVED!  ...WAIT.  IS THAT THE SUN?!' : 'ALL FOUR CASES SOLVED!') : 'CASE SOLVED!  THE WAY ON IS OPEN!') : null)
@@ -4386,12 +4388,13 @@ function xmasScreen(o) {
       const gift = document.createElement('button'), jump = document.createElement('button');
       gift.type = jump.type = 'button'; gift.className = jump.className = 'km-btn km-jump';
       gift.id = 'xmasGift'; gift.textContent = '🎁'; gift.setAttribute('aria-label', 'Open the present'); gift.hidden = true;
-      gift.addEventListener('click', () => { AudioSys.init(); SFX.click(); xmasPresent((progress.xmap || spot).w - 1); });
+      gift.addEventListener('click', () => { AudioSys.init(); SFX.click(); xmasOpenBox((progress.xmap || spot).w - 1); });
       jump.id = 'owJump'; jump.textContent = 'JUMP'; jump.setAttribute('aria-label', 'Jump to a Christmas world or level');
       jump.addEventListener('click', () => { SFX.click(); jumpWorld = 0; menuShow(true, 'jump'); });
       r.insertBefore(jump, r.firstChild); r.insertBefore(gift, jump);
     }
     xmapGift(spot.w); xmapWorld = 0; xmapArrive(spot.w);
+    if (!progress.xopen && spot.w === 1 && spot.at === 0) setTimeout(() => { if (owXmas) xfilmWarm('opening'); }, 1500);   /* (fetched while he reads the map) */
     Story.render();
     if (o.after && o.world != null && spot.w < 4 && !(progress.xmas || {})[xmasIdAt(spot.w + 1, 0)]) setTimeout(() => {   /* the present is open: on into the next world, by himself */
       const m = progress.xmap || {}; if (tok === owToken && owOn && !el.screen.hidden && el.screen.classList.contains('owmode') && m.w === spot.w && m.at === spot.at && menuEl.hidden) window.KINAN.go(1);
@@ -9394,7 +9397,7 @@ const DEFAULT_PROGRESS = { unlocked: 1, beaten: [], stars: {}, bestScore: {}, to
   xmap: null, xmas: {},   /* where he stands on the Christmas maps; the Christmas levels he has finished { 'xmas-1': 1 } */
   goldenCandles: {}, unlockedLevels: [],   /* authored levels (pass A): golden candle per level id; levels a secret exit opened */
   levelsBeaten: {}, wmap: null,   /* the overworld map (2026-10-27): levels finished by id; where Kinan stands { w, at } */
-  introSeen: false, escapes: {},   /* CUTSCENES (2026-10-28): the opening was shown; worlds whose castle escape played { 1: 1 } */
+  introSeen: false, xopen: false, escapes: {},   /* CUTSCENES (2026-10-28): the opening was shown; worlds whose castle escape played { 1: 1 } */
   bonus3d: { beaten: {}, unlocked: [] }, bonus3dMoved: true,   /* the 3D Saskatoon levels' own progress (2026-11-12; loadProgress "THE 3D BONUS") */
   beltSeen: 0 };   /* BELT SCENES (2026-10-28): the belt step whose scene has played (a save from before has none: null = catch up) */
 /* Annie's save the first time her link opens: every World 1-8 level beaten (so their escapes and belts count as seen,
@@ -9542,7 +9545,7 @@ function loadProgress() {
   /* 2026-11-03 (Shad, audit answer 12): sound captions start OFF (they covered the picture); speech subtitles stay on.
      An old save's captions: true was only the old default, so only the player's own choice (captionsSet) keeps them on. */
   out.captions = p.captionsSet === 1 ? p.captions === true : false;
-  out.introSeen = p.introSeen === true;   /* CUTSCENES: the opening plays once per new save */
+  out.introSeen = p.introSeen === true; out.xopen = p.xopen === true;   /* CUTSCENES: the opening plays once per new save (xopen: the Christmas special's 3D one) */
   /* World 11: the 11-castle won: the game is "Kinan vs. Worlds" for good, Glitchy is on the team, the ending was seen */
   out.worldsName = p.worldsName === true || !!out.levelsBeaten['11-castle'];
   out.glitchyTeam = p.glitchyTeam === true || !!out.levelsBeaten['11-castle'];
@@ -9589,7 +9592,7 @@ function mergeWins(o) {
   p.pets.ids = Array.from(new Set(p.pets.ids.concat(o.pets.ids)));
   p.bonus3d = { beaten: Object.assign({}, o.bonus3d.beaten, p.bonus3d.beaten), unlocked: Array.from(new Set(p.bonus3d.unlocked.concat(o.bonus3d.unlocked))) };
   p.builds = (p.builds || []).concat(o.builds.filter((b) => !(p.builds || []).some((q) => (q.id || q.name) === (b.id || b.name)))).slice(0, 50);
-  for (const k of ['worldsName', 'glitchyTeam', 'endingSeen', 'introSeen', 's2FinalSeen', 'xmasOpen', 'xrem']) if (o[k]) p[k] = o[k];
+  for (const k of ['worldsName', 'glitchyTeam', 'endingSeen', 'introSeen', 's2FinalSeen', 'xmasOpen', 'xopen', 'xrem']) if (o[k]) p[k] = o[k];
   if (!(p.clearDue || []).length) p.clearDue = o.clearDue;
 }
 /* Backup the previous valid current record and verify it BEFORE replacing current.
@@ -10687,6 +10690,7 @@ function uiPadPoll() {
   requestAnimationFrame(uiPadPoll);
   const btn = (n) => !!(gp.buttons[n] && gp.buttons[n].pressed), ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
   const st = { l: ax < -0.5 || btn(14), r: ax > 0.5 || btn(15), u: ay < -0.5 || btn(12), d: ay > 0.5 || btn(13), a: btn(0), b: btn(1), s: btn(9) }, was = uiPad; uiPad = st;
+  if (xfilm) { if (st.b && !was.b || st.s && !was.s) xfilm.stop(); return; }
   const hit = (k) => st[k] && !was[k], map = owOn && menuEl.hidden && !Cut.on && $('#sheet').hidden;
   if (map) { if (hit('l')) window.KINAN.go(-1); else if (hit('r')) window.KINAN.go(1); else if (hit('a')) window.KINAN.play(); else if (hit('s') || hit('b')) menuButton(); return; }
   if (!uiRoot()) { uiPadFree = performance.now(); return; }
@@ -34245,10 +34249,60 @@ const xpRoom = () => picKeep('xproom', 260, 124, () => {
 });
 /* what is written on the box is what he sees: blue for Shad's, snow and hoofprints, a very cold one, and one with everybody's tag */
 const XBOXES = [['#3a78a8', '#4f94c8', '#2c5f88'], ['#a8323e', '#c84a56', '#842430'], ['#9fd4ee', '#c8ecfa', '#74b0d2'], ['#6a3ab8', '#8656d4', '#502a90']];
+/* the hat is his from now on, and 100 candy canes the first time */
+function xmasPrize(world) {
+  const flag = XMAS_WORLDS[world].gift; progress.xmas = progress.xmas || {};
+  if (!progress.xmas[flag]) { progress.xmas[flag] = 1; progress.wallet = (progress.wallet || 0) + 100; progress.totalCandles = (progress.totalCandles || 0) + 100; }
+  progress.hat = XGIFTS[world].hat; save(); refreshMenuCounters(true);   /* (candy canes, not candles) */
+}
+const xmasPrizeWords = (world) => XGIFTS[world].words.replace(/candles/g, 'candy canes') + ' to you in every level. (Backpack › Hats changes it.)';
+/* THE FILMS (2026-12-24): about a minute of 3D each, in a file of its own (film/) that is fetched when it is wanted and starts nothing
+   by itself. `then(how)` is called once: 'done', 'skipped' (its Skip button, Escape, B or Start on a gamepad) or 'failed' (no file,
+   no 3D, too slow): then the special goes on the way it did before there were films. */
+const XFILMS = { opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
+let xfilm = null;
+function xfilmGet(k) {
+  const F = XFILMS[k]; if (!F) return Promise.reject(new Error('no film ' + k)); if (window[F.name]) return Promise.resolve(window[F.name]);
+  if (!F.p) F.p = owScripts([F.file]).then(() => { if (!window[F.name]) throw new Error('no ' + F.name); return window[F.name]; }).catch((e) => { F.p = null; throw e; });
+  return F.p;
+}
+function xfilmWarm(k) { if (XFILMS[k]) xfilmGet(k).then((m) => m.prepare && m.prepare({ three: XFILM3 })).catch(() => { /* the film says so itself when it is wanted */ }); }
+function xfilmPlay(k, then) {
+  /* a phone that ran out of memory in the middle of a film (the page came back by itself) does not go round and round: once without it */
+  let died = false; try { died = localStorage.getItem('kv-film') === k; localStorage.removeItem('kv-film'); } catch (e) { /* no store */ }
+  if (!XFILMS[k] || died || xfilm) { if (!xfilm) then('failed'); return; }
+  let told = false; const me = xfilm = { k, stop: () => end('skipped') };
+  const end = (how) => { if (told) return; told = true; clearTimeout(slow); if (xfilm === me) xfilm = null; try { localStorage.removeItem('kv-film'); } catch (e) { /* no store */ } then(how); };
+  owLeave(); Story.stop(); Music.stop(); showScreen('<p class="eyebrow">🎄</p>'); curScreen = 'xmasfilm'; el.stageLbl.textContent = gameLabel() + ' · CHRISTMAS';
+  AudioSys.init();
+  const slow = setTimeout(() => end('failed'), 12000);   /* the film's own file has not come at all */
+  xfilmGet(k).then((m) => {
+    if (told) return; clearTimeout(slow);
+    try { localStorage.setItem('kv-film', k); } catch (e) { /* no store */ }
+    const f = m.play({ host: document.body, three: XFILM3, clip: (who, text) => lineClip([who, text]), audio: AudioSys.ctx, sound: AudioSys.on && progress.voices !== false, onDone: end });
+    if (f && f.stop) me.stop = f.stop;
+  }).catch(() => end('failed'));
+}
+/* before Christmas 1, once: Shad calls, the truck is packed, the presents hop away. PLAY starts it (a press lets an iPhone play sound).
+   What was said in it is not said again in the level's first bubbles; skipped or failed, the bubbles tell it as before */
+function xmasOpening(go) {
+  xfilmPlay('opening', (how) => {
+    if (how !== 'failed') { progress.xopen = true; save(); }
+    if (go() && how === 'done' && L && L.talk) for (const t of L.talk) if (t.x <= T) t.done = true;
+  });
+}
+/* a world's present: the last one is the 3D ending, then the small box from Shad; without the film, the flat present as before */
+function xmasOpenBox(world) {
+  if (world !== 3) { xmasPresent(world); return; }
+  xfilmPlay('ending', (how) => {
+    if (how === 'failed') { xmasPresent(3); return; }
+    xmasPrize(3); Music.play('jingle'); xmasLast(true);
+  });
+}
 function xmasPresent(world) {
   world = world || 0;
   Story.stop();   /* (2026-12-22: a level line still waiting used to talk over the present) */
-  const G = XGIFTS[world], STEPS = G.steps, hat = G.hat, flag = XMAS_WORLDS[world].gift;
+  const G = XGIFTS[world], STEPS = G.steps, hat = G.hat;
   owLeave();
   let step = 0, t = 0, bits = [];
   showScreen('<p class="eyebrow xpeye">🔍 ' + (world ? 'Case closed. Mostly' : 'Case closed... almost') + '</p><h1 class="title"><span class="t2" id="xpTitle">🎁</span></h1>' +
@@ -34279,14 +34333,12 @@ function xmasPresent(world) {
     else if (s.fx === 'open') { SFX.win(); if (G.pet === 'dog1') SFX.woof(); else if (G.pet !== 'elf') SFX.meow(); for (let k = 0; k < 90; k++) bits.push({ x: 130, y: 70, vx: rand(-3.4, 3.4), vy: rand(-5, -1), c: pick(['#e8364b', '#f6c445', '#44c55a', '#6fc8ff', '#ff6fae', '#fff']) }); }
     else if (s.fx === 'toque' || s.fx === 'hat') { SFX.power(); }
     else if (s.fx === 'wear') {   /* it is his now, to wear in every level (Backpack › Hats takes it off) */
-      SFX.heart(); progress.xmas = progress.xmas || {};
-      if (!progress.xmas[flag]) { progress.xmas[flag] = 1; progress.wallet = (progress.wallet || 0) + 100; progress.totalCandles = (progress.totalCandles || 0) + 100; }
-      progress.hat = hat; save(); refreshMenuCounters(true);   /* (candy canes, not candles) */
+      SFX.heart(); xmasPrize(world);
     } else if (s.fx === 'card') SFX.win();
     else if (s.fx === 'beep') { AudioSys.tone(880, 0.07, { type: 'square', vol: 0.1 }); AudioSys.tone(1320, 0.09, { type: 'square', vol: 0.1, at: 0.12 }); }
     say.innerHTML = s.card
       ? '<div class="xpcard">' + (typeof s.card === 'string' ? s.card : 'Dear Kinan,<br>Merry Christmas, bud! I made this whole adventure just for you, because you are the best little brother in the world.<br><b>Love, your big bro Shad</b>') + '</div>'
-      : '<b>' + s.who + ':</b> ' + escAttr(s.say) + (s.fx === 'wear' ? '<br><small>' + G.words.replace(/candles/g, 'candy canes') + ' to you in every level. (Backpack › Hats changes it.)</small>' : '');
+      : '<b>' + s.who + ':</b> ' + escAttr(s.say) + (s.fx === 'wear' ? '<br><small>' + xmasPrizeWords(world) + '</small>' : '');
     btn.textContent = s.btn;
     $('#xpTitle').textContent = step >= 5 ? G.wish : step >= 3 ? (G.pet === 'dog1' ? '🐕' : G.pet === 'elf' ? '🧝' : '🐈‍⬛') + ' Case closed!' : G.first;
     fit();
@@ -34349,7 +34401,7 @@ const XLAST = [
   { who: 'SHAD', say: 'Your other present is waiting at home. But this one is from me, and you can play it any time you miss us.' },
   { who: 'SHAD', say: 'Merry Christmas, little bro. Love you.' }
 ];
-function xmasLast() {
+function xmasLast(film) {   /* film: he comes from the 3D ending, so what the box gave him is told here */
   let step = -1, t = 0, snow = [], hearts = [];
   showScreen('<p class="eyebrow xpeye">🎁 One more, way at the back</p><h1 class="title"><span class="t2" id="xpTitle">To Kinan. From Shad.</span></h1>' +
     '<div class="xpwrap"><canvas id="xpCanvas" class="xpcanvas" width="260" height="124" role="img" aria-label="The whole family round the tree, and one small present"></canvas>' +
@@ -34358,7 +34410,7 @@ function xmasLast() {
   VO.warm(XLAST.map((s) => lineClip([s.who, s.say])));
   curScreen = 'xmaslast'; el.stageLbl.textContent = gameLabel() + ' · CHRISTMAS';
   const cv = $('#xpCanvas'), g = cv.getContext('2d'), btn = $('#xpBtn'), say = $('#xpSay'), id = ++xpLoop;
-  say.innerHTML = '<div class="xpcard">A small box, a bit squashed. There is too much tape on it.</div>';
+  say.innerHTML = '<div class="xpcard">A small box, a bit squashed. There is too much tape on it.' + (film ? '<br><small>' + xmasPrizeWords(3) + '</small>' : '') + '</div>';
   if (keyboardSeen) btn.focus({ preventScroll: true });   /* (Enter and Space open it) */
   btn.addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat) btn.click(); });   /* (the game's own keys stop Space before a button hears it) */
   let openAt = performance.now() + 900;   /* (2026-12-24, the bug hunt) a boy who taps fast went past the last present in 2 seconds, every line cut off: each one stays for a moment */
@@ -42115,6 +42167,7 @@ window.__k11 = window.__k11DevOnly() ? {
   xcWin: () => xcWin(xcBoss()),
   hurtMe: () => { P.inv = 0; hurt(P.x + 1); },
   xmasPresent: (n) => xmasPresent(n),   /* one of the four presents */
+  xmasOpenBox: (n) => xmasOpenBox(n), film: () => (xfilm ? xfilm.k : null),   /* the present as the game opens it (the last one: the 3D ending) */
   xmasLast: () => xmasLast(),   /* the Christmas special's very last present */
   clearFoes: () => { foes = []; },
   /* the kick's look (read-only): his baked sprites and the drawing helpers, so a test can draw each kick frame large */

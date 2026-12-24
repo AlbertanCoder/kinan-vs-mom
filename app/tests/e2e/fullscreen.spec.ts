@@ -164,8 +164,7 @@ test.describe('Full screen on a computer', () => {
     /* the whole page covers the screen; the app is scaled up as one picture and centred */
     expect(map.body!.x).toBeCloseTo(0, 0); expect(map.body!.y).toBeCloseTo(0, 0);
     expect(map.body!.w).toBeCloseTo(1920, 0); expect(map.body!.h).toBeCloseTo(1080, 0);
-    const s = Math.min(1920 / 908, 1080 / 604);   /* index.html FS_W x FS_H, the page's usual size, fitted to the screen */
-    expect(map.app!.w).toBeCloseTo(880 * s, -1);   /* the 880-wide page scaled up as one picture */
+    expect(map.app!.w).toBeCloseTo(1920, -1);   /* 2026-12-24: the map covers the whole screen too (it was an 880-wide page scaled up, with black beside it) */
     expect(map.hud.h).toBeGreaterThan(normal.hud.h * 1.6);   /* the top bar (and its words) grow with it */
     expect(map.app!.h).toBeGreaterThan(1040);
     expect(Math.abs(map.app!.x + map.app!.w / 2 - 960)).toBeLessThan(2);
