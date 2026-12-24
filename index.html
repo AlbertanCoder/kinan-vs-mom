@@ -9790,7 +9790,7 @@ el.pause.addEventListener('pointerdown', () => clearTimeout(blurResumeT), true);
 /* touchFirst: a phone, tablet or touchscreen computer (it shows the touch buttons and touch words) */
 let touchSeen = false;   /* (2026-12-23: a touch laptop, or a tablet in a cover with a trackpad, says it has a mouse; whoever plays there with fingers had no buttons. The first finger on the game brings them, a key puts them away) */
 const mouseFirst = () => !!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches);
-const padFollow = (touch) => { if (touchSeen === touch || !mouseFirst()) return; touchSeen = touch; if (el.stage && !el.stage.hidden && L) { el.pad.hidden = !touch; el.keys.hidden = touch; if (fitFor) fitPicture(); } };   /* (a fight's or a race's picture makes room for the buttons) */
+const padFollow = (touch) => { if (touchSeen === touch || !mouseFirst()) return; touchSeen = touch; if (el.stage && !el.stage.hidden && L) { el.pad.hidden = !touch; el.keys.hidden = touch; fitPicture(); } };   /* (a fight's or a race's picture makes room for the buttons) */
 window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') padFollow(true); }, true);
 window.addEventListener('keydown', (e) => { if (touchSeen && e.isTrusted && /^(Arrow|Space|Key[ADWSX])/.test(e.code || '')) padFollow(false); }, true);
 const touchFirst = () => touchSeen || !mouseFirst();   /* the same test that shows the keys line: a mouse-and-keyboard computer is not touch-first */
@@ -23455,6 +23455,7 @@ function fitParty() {
 function fitPicture() {
   const on = picFills(), de = document.documentElement; let w = GW, h = GH;
   if (de.classList.contains('fill') !== on) de.classList.toggle('fill', on);
+  if (touchSeen || de.classList.contains('fingers')) { const up = fingerPlay(true), si = fingerPlay(false); de.classList.toggle('fingers', up || si); if (!(MQ_PORT && MQ_PORT.matches)) de.classList.toggle('uprightplay', up); de.classList.toggle('sideways', si || !!(MQ_LAND && MQ_LAND.matches)); }
   fitFor = partyNow(); PX = PY = PT = PL = PR = 0;
   if (on && fitFor) [w, h] = fitParty();
   else if (on) {
@@ -23629,6 +23630,9 @@ let portraitBlocked = false, orientationPaused = false;
    turn it, so the rotate gate was a dead end on every Apple phone (the "Play sideways" button is deliberately
    hidden there). "Keep playing upright" sets this, and the gate then never blocks that player again. */
 let portraitOk = false;
+/* (2026-12-24) a touch laptop, or a tablet with a trackpad, once a finger has brought the buttons in a level: the same buttons in the same places as on a
+   tablet (they lay over the top bar). A fight and a race have their own */
+const fingerPlay = (upright) => touchSeen && !el.stage.hidden && !!L && !kart && !smash && !builder && (window.innerHeight > window.innerWidth) === upright;
 function setOrientationUI() {
   const root = document.documentElement, app = $('#app'), gate = $('#portraitGate');
   const portrait = !!(MQ_PORT && MQ_PORT.matches);
@@ -23636,8 +23640,8 @@ function setOrientationUI() {
   const changed = block !== portraitBlocked;
   portraitBlocked = block;
   /* upright play: the player said the phone will not turn, so use the whole screen for the picture */
-  root.classList.toggle('uprightplay', portrait && portraitOk);
-  root.classList.toggle('sideways', !!(MQ_LAND && MQ_LAND.matches));
+  root.classList.toggle('uprightplay', portrait && portraitOk || fingerPlay(true));
+  root.classList.toggle('sideways', !!(MQ_LAND && MQ_LAND.matches) || fingerPlay(false));
   root.classList.remove('rotated');
   root.classList.toggle('portraitBlocked', block);
   if (gate) gate.hidden = !block;
