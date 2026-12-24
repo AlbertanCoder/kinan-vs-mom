@@ -862,7 +862,7 @@ html.sideways .hud .iconbtn.menubtn{width:auto;min-width:76px;font-size:13px}
 .titlerow .titlebtn{flex:1 1 0;min-height:48px;font-size:16px}
 /* Kinan's present */
 .xpwrap{display:grid;gap:8px;width:min(620px,100%)}
-.xpcanvas{width:min(620px,100%,calc(42vh * 260 / 124));height:auto;display:block;image-rendering:pixelated;border:3px solid var(--edge);border-radius:8px}
+.xpcanvas{width:min(620px,100%,calc(42vh * var(--xr,2.097)));height:auto;display:block;image-rendering:pixelated;border:3px solid var(--edge);border-radius:8px}
 .xpsay{min-height:74px;font-size:18px;line-height:1.35}
 .xpwrap .titlebtn{width:100%;min-height:48px;font-size:16px}
 .giftwrap{grid-template-columns:minmax(0,1fr)}.giftwrap .xpcanvas{cursor:pointer}@media (max-width:420px){.giftform input{font-size:17px;padding:4px 6px}.giftform .btn{padding:4px 10px;font-size:16px}}.giftwrap .xpsay p{margin:0 0 8px}.giftform{display:flex;gap:10px;align-items:stretch}.giftform input{flex:1 1 0;min-width:0;min-height:52px;padding:4px 12px;font:inherit;font-size:20px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;text-align:center;color:#1b1220;background:#fff6dc;border:3px solid var(--edge);border-radius:0}.giftform input::placeholder{color:#7a6a58;letter-spacing:0;text-transform:none}.giftform .btn{min-height:52px;padding:4px 18px;font-size:18px}
@@ -935,7 +935,7 @@ html .modebtn #saveNote{white-space:normal;overflow:visible;text-overflow:clip}
 @media (orientation:portrait) and (max-width:640px){.titlego.two{grid-template-columns:minmax(0,1fr);gap:10px}.titlego .modebtn{min-height:72px}.titlego .modebtn b{font-size:20px}.scened .titlescr{padding-top:clamp(12px,4vh,40px)}html .screen .titlescr .logo{display:none}}
 @media (orientation:landscape) and (max-height:500px){html .scened h1.title,html .scened .titlehead{text-align:center;justify-items:center;justify-content:center}.titlego.two{gap:8px}html .titlego .modebtn{min-height:62px}html .titlego .modebtn b{font-size:18px}html .titlego .modebtn small{font-size:13px;white-space:normal}html .titlego .modebtn .mico{font-size:28px;width:36px}.scened .titlescr{padding:8px 14px 0}html .screen .titlescr .logo{display:none}html .screen .titlescr .titletip{display:none}}
 .scrc.midscr{min-height:100%;align-content:center;justify-items:center;text-align:center}
-.scrc.midscr .title{text-align:center}.scrc.midscr .xpwrap{width:min(860px,100%)}.scrc.midscr .xpcanvas{width:min(860px,100%,calc((100dvh - 385px) * 260 / 124));margin:0 auto}.scrc.midscr .xpsay{font-size:clamp(17px,2.6vh,24px)}
+.scrc.midscr .title{text-align:center}.scrc.midscr .xpwrap{width:min(860px,100%)}.scrc.midscr .xpcanvas{width:min(860px,100%,calc((100dvh - 385px) * var(--xr,2.097)));margin:0 auto}.scrc.midscr .xpsay{font-size:clamp(17px,2.6vh,24px)}
 @media (orientation:landscape) and (max-height:500px){.scrc.midscr .xpwrap{width:100%}.scrc.midscr .xpcanvas{width:min(100%,calc(58vh * 260 / 124))}.scrc.midscr .xpsay{font-size:15px}}
 .mendbox{display:grid;gap:14px;justify-items:center;text-align:center;margin:auto;padding:6vh 0}.mendico{font-size:56px;margin:0}
 .km-jump.km-new{background:#f6c445;animation:beat 1.6s ease-in-out infinite}
@@ -33845,6 +33845,14 @@ const XGIFTS = [
   { steps: XPRESENT3, hat: 'topper', first: '🎁 A box from everybody', pet: 'dog1', wish: '🎆 Happy New Year, Kinan!', words: '🎩 <b>THE MIDNIGHT TOP HAT</b> is yours, and 100 candles! It pulls nearby candles' }
 ];
 let xpLoop = 0;
+/* a phone held upright shows the middle of the room, close up: the whole room was a small strip there. x0: the left edge of
+   what it shows; gives back whether it is close up */
+const XPNEAR = window.matchMedia ? matchMedia('(orientation:portrait) and (max-width:640px)') : { matches: false };
+function xpView(cv, g, x0, fit) {
+  const near = XPNEAR.matches, w = near ? 164 : 260;
+  if (cv.width !== w) { cv.width = w; cv.style.setProperty('--xr', (w / 124).toFixed(3)); if (fit) fit(); }
+  g.setTransform(1, 0, 0, 1, near ? -x0 : 0, 0); return near;
+}
 /* the living room behind the four presents, painted once: windows, panels, a garland, boards and the rug (it was a bare striped wall) */
 const xpRoom = () => picKeep('xproom', 260, 124, () => {
   const R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }, light = (x, y, r, c) => { const q = ctx.createRadialGradient(x, y, 4, x, y, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(255,180,90,0)'); ctx.fillStyle = q; ctx.fillRect(0, 0, 260, 100); };
@@ -33884,10 +33892,11 @@ function xmasPresent(world) {
     cv.style.width = '';
     if (matchMedia('(orientation:landscape) and (max-height:500px)').matches) return;   /* sideways the words are beside it */
     const v = el.screen.querySelector('.scrv') || el.screen;
-    for (let k = 0; k < 5; k++) { const over = v.scrollHeight - v.clientHeight; if (over <= 0 || cv.offsetWidth <= 160) break; cv.style.width = Math.max(160, Math.floor(cv.offsetWidth - (over + 2) * 260 / 124)) + 'px'; }
+    for (let k = 0; k < 5; k++) { const over = v.scrollHeight - v.clientHeight; if (over <= 0 || cv.offsetWidth <= 160) break; cv.style.width = Math.max(160, Math.floor(cv.offsetWidth - (over + 2) * cv.width / 124)) + 'px'; }
   };
   const onSize = () => { if (cv.isConnected) fit(); else window.removeEventListener('resize', onSize); };
   window.addEventListener('resize', onSize);
+  xpView(cv, g, 58);
   const show = () => {
     const s = STEPS[step]; t = 0;
     if (s.fx === 'shake') { SFX.thud(); }
@@ -33918,10 +33927,11 @@ function xmasPresent(world) {
     const keep = ctx, open = step >= 3, sh = (step === 1 || step === 2) && t < 34 ? Math.round(Math.sin(t * 1.7) * 6) : step === 0 && t % 130 < 14 ? Math.round(Math.sin(t) * 2) : 0;
     ctx = g;   /* the cast's own drawing, on this little stage */
     try {
+      const near = xpView(cv, g, 58, fit), tx = near ? 209 : 228;
       g.drawImage(xpRoom(), 0, 0); g.fillStyle = '#ffffff';
       for (const wx of [80, 152]) for (let q = 0; q < 9; q++) { const fx = (q * 13 + (frame >> 4)) % 28; if (fx !== 13 && fx !== 14) g.fillRect(wx + fx, 22 + (q * 11 + (frame >> 2)) % 28, 1, 1); }
       for (let q = 0; q < 20; q++) { const lx = 6 + q * 13, on = (q + (frame >> 5)) % 4; g.fillStyle = on ? ['#e8364b', '#f6c445', '#6fc8ff', '#44c55a'][q % 4] : '#6a4a3a'; g.fillRect(lx, 5 + Math.round(Math.sin((lx % 52) / 52 * 3.1416) * 9), 2, 3); }
-      xcastDraw({ who: 'fire', o: {} }, 33, 101); g.save(); g.translate(228, 101); g.scale(0.8, 0.8); g.translate(-228, -101); xcastDraw({ who: 'tree', o: {} }, 228, 101); g.restore();
+      xcastDraw({ who: 'fire', o: {} }, 33, 101); g.save(); g.translate(tx, 101); g.scale(0.8, 0.8); g.translate(-tx, -101); xcastDraw({ who: 'tree', o: {} }, tx, 101); g.restore();
       const who = [['grandma', 76], ['dad', 92], ['mom', 108], ['chenoa', 166], ['annie', 182], ['shad', 198]];
       who.forEach(([w, x], k) => xcastDraw({ who: w, o: {}, face: x < 130 ? 1 : -1, seed: k * 3, hop: open && step < 5 && (t + k * 9) % 70 < 26 ? 26 - (t + k * 9) % 70 : 0 }, x, 101));
       const bx = 118 + sh, by = 86;   /* the box */
@@ -33988,12 +33998,13 @@ function xmasLast() {
     if (id !== xpLoop || curScreen !== 'xmaslast' || !cv.isConnected) return;
     t++; frame++; const keep = ctx; ctx = g;
     try {
+      xpView(cv, g, 48);
       g.fillStyle = '#2a1c34'; g.fillRect(0, 0, 260, 124); g.fillStyle = '#33233e'; for (let x = 0; x < 260; x += 20) g.fillRect(x, 0, 10, 100);
       for (const x of [14, 214]) { g.fillStyle = '#5a3a2a'; g.fillRect(x - 2, 14, 36, 38); g.fillStyle = '#101a3e'; g.fillRect(x, 16, 32, 34); g.fillStyle = '#5a3a2a'; g.fillRect(x + 15, 16, 2, 34); g.fillRect(x, 32, 32, 2); }
       if (t % 5 === 0) snow.push({ x: (Math.random() < 0.5 ? 14 : 214) + rand(2, 30), y: 17 }); snow = snow.filter((q) => (q.y += 0.4) < 49); g.fillStyle = '#ffffff'; for (const q of snow) g.fillRect(q.x, q.y, 1, 1);
       g.fillStyle = '#8a5a3a'; g.fillRect(0, 100, 260, 24); g.fillStyle = '#a8323e'; g.fillRect(50, 104, 160, 11); g.fillStyle = '#f6c445'; g.fillRect(50, 104, 160, 1); g.fillRect(50, 114, 160, 1);
       const lit = step < 0 ? 0.25 : Math.min(1, 0.3 + step * 0.24); glowDisc(130, 62, 110, 'rgba(255,214,130,.55)', lit);
-      xcastDraw({ who: 'tree', o: {} }, 130, 100);
+      g.save(); g.translate(130, 100); g.scale(0.83, 0.83); xcastDraw({ who: 'tree', o: {} }, 0, 0); g.restore();   /* (its star used to be over the top of the picture) */
       [['grandpa', 62], ['grandma', 78], ['dad', 94], ['mom', 167], ['chenoa', 183], ['annie', 199]].forEach(([w, x], k) => xcastDraw({ who: w, o: {}, face: x < 130 ? 1 : -1, seed: k * 5, hop: step === 3 && (t + k * 11) % 80 < 26 ? 26 - (t + k * 11) % 80 : 0 }, x, 102));
       xcastDraw({ who: 'shad', o: {}, face: -1, seed: 3 }, step === 3 ? Math.max(143, 152 - t / 6) : 152, 112);
       g.drawImage(outlined(kinanSprites(progress.outfit).kStand), 120, 97); drawKinanHat(121, 98, progress.hat, g);
