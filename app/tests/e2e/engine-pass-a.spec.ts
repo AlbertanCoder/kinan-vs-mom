@@ -572,7 +572,7 @@ test.describe('pass A · bricks break, hidden blocks appear, World 1 still clear
     const errors = watchErrors(page);
     await seed(page);
     const ids = ['1-1', '1-2', '1-3', '1-4', '1-5', '1-fort', '1-6', '1-7', '1-secret', '1-8'];
-    const out: { id: string; cleared: boolean; falls: number; n: number }[] = [];
+    const out: { id: string; cleared: boolean; falls: number; n: number; asked: number }[] = [];
     for (const id of ids) {
       await page.goto(`${DEV_URL}&level=${id}`);
       await ready(page);
@@ -580,14 +580,20 @@ test.describe('pass A · bricks break, hidden blocks appear, World 1 still clear
       out.push(await page.evaluate((want) => {
         const k = (window as unknown as Win).__k11;
         k.godMode(); k.clearFoes();
-        let n = 0;
-        for (; n < 400 && !k.levelInfo().cleared; n++) k.auto(30, { run: true });
+        let n = 0, asked = 0;
+        for (; n < 400 && !k.levelInfo().cleared; n++) {
+          k.auto(30, { run: true });
+          /* the robot only runs and jumps, and with Ginger's high jump it can miss 1-3's gap five times in a row: Glitchy offers
+             his help then, and the game waits. It says no, as a player would, and has to get there by itself */
+          const ask = document.getElementById('glitchyAsk');
+          if (ask && !ask.hidden) { asked++; document.getElementById('glitchyNo')!.click(); }
+        }
         const i = k.levelInfo() as unknown as { cleared: boolean; falls: number };
-        return { id: want, cleared: i.cleared, falls: i.falls, n };
+        return { id: want, cleared: i.cleared, falls: i.falls, n, asked };
       }, id));
     }
     for (const lv of out) expect(lv.cleared, `${lv.id} (falls ${lv.falls}, ${lv.n} x auto(30))`).toBe(true);
-    console.log('W1 auto(30,{run:true}) clears: ' + out.map((o) => `${o.id} n=${o.n} falls=${o.falls}`).join(' · '));
+    console.log('W1 auto(30,{run:true}) clears: ' + out.map((o) => `${o.id} n=${o.n} falls=${o.falls}${o.asked ? ` said no to Glitchy ${o.asked}x` : ''}`).join(' · '));
     expect(errors).toEqual([]);
   });
 });
