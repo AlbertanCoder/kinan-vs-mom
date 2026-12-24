@@ -29738,7 +29738,9 @@ function xcastDraw(c, x, y) {
     R('#5a3a20', -4, -12, 8, 12);
     for (let k = 0; k < 4; k++) { const w = 34 - k * 7, b = -10 - k * 20; ctx.fillStyle = k % 2 ? '#2a7a42' : '#23683a'; ctx.beginPath(); ctx.moveTo(x - w, y + b); ctx.lineTo(x, y + b - 34); ctx.lineTo(x + w, y + b); ctx.fill(); }
     for (let q = 0; q < 26; q++) { const row = q % 7, hw = 28 - row * 3.6; R(tw(q), -hw + ((q * 37) % 100) / 100 * hw * 2, -16 - row * 12, 3, 3); }
-    glowDisc(x, y - 108, 18, 'rgba(255,224,138,.8)', 0.8); R('#ffe08a', -8, -110, 16, 4); R('#ffe08a', -2, -117, 4, 17); R('#ffffff', -1, -109, 2, 2);
+    glowDisc(x, y - 108, 18, 'rgba(255,224,138,.8)', 0.8); /* a five-pointed star, drawn in rows (it was a plus, which reads as a cross) */
+    for (const [col, g] of [['#8a5a1c', 1], ['#ffe08a', 0]]) for (const [dy, l, w] of [[-13, -1, 2], [-11, -2, 4], [-9, -9, 18], [-7, -7, 14], [-5, -5, 10], [-3, -4, 8], [-1, -6, 4], [-1, 2, 4], [1, -7, 3], [1, 4, 3]]) R(col, l - g, -106 + dy - g, w + g * 2, 2 + g * 2);
+    R('#ffffff', -1, -114, 2, 4);
     return;
   }
   if (c.who === 'presents') {
@@ -34624,17 +34626,17 @@ function titleScene(xmas) {
     for (let k = 0; k < Math.ceil(VW / 26); k++) { const x = k * 26 + hash(k) * 16, y = fy - 14 + hash(k + 5) * 8, h = 20 + hash(k + 9) * 12; g.fillStyle = xmas ? '#2b5a6e' : '#1f4a34'; for (let q = 0; q < 3; q++) { g.beginPath(); g.moveTo(x - 8 + q * 1.6, y - q * h / 4); g.lineTo(x, y - q * h / 4 - h / 2); g.lineTo(x + 8 - q * 1.6, y - q * h / 4); g.fill(); } if (xmas) R('#dfeaff', x - 2, y - h - 1, 4, 2); }
     R(top, 0, fy, VW, VH - fy); R(xmas ? '#c3d3f0' : '#3a7a38', 0, fy + 7, VW, VH - fy); R('#ffffff', 0, fy, xmas ? VW : 0, 2);
     /* home */
-    const hx = Math.round(cx - Math.min(VW * 0.46, 168)); R('#1b1220', hx - 1, fy - 45, 74, 46); R('#c98a5a', hx, fy - 44, 72, 44); R('#b4764a', hx, fy - 4, 72, 4);
+    const side = VW > 380 && VH < 235, hx = side ? 14 : Math.round(cx - Math.min(VW * 0.46, 168)), tx = side ? VW - 44 : Math.round(cx + Math.min(VW * 0.40, 142));   /* side: a phone sideways, the house and the tree stand left and right of the buttons, not behind them */ R('#1b1220', hx - 1, fy - 45, 74, 46); R('#c98a5a', hx, fy - 44, 72, 44); R('#b4764a', hx, fy - 4, 72, 4);
     g.fillStyle = '#1b1220'; g.beginPath(); g.moveTo(hx - 8, fy - 43); g.lineTo(hx + 36, fy - 76); g.lineTo(hx + 80, fy - 43); g.fill(); g.fillStyle = xmas ? '#f4f8ff' : '#a8323e'; g.beginPath(); g.moveTo(hx - 5, fy - 44); g.lineTo(hx + 36, fy - 74); g.lineTo(hx + 77, fy - 44); g.fill(); if (xmas) { g.fillStyle = '#a8323e'; g.beginPath(); g.moveTo(hx + 6, fy - 44); g.lineTo(hx + 36, fy - 66); g.lineTo(hx + 66, fy - 44); g.fill(); }
     [[8, -34], [48, -34], [48, -18]].forEach(([a, b]) => { R('#1b1220', hx + a - 1, fy + b - 1, 17, 13); R('#ffd98a', hx + a, fy + b, 15, 11); R('#8a5a34', hx + a + 7, fy + b, 1, 11); }); R('#1b1220', hx + 23, fy - 23, 15, 23); R('#7a3024', hx + 24, fy - 22, 13, 22); R('#f6c445', hx + 34, fy - 12, 2, 2);
     const keep = ctx, f0 = frame; ctx = g; frame = Math.floor(t / 16.7);
     try {
       glowDisc(hx + 56, fy - 24, 34, 'rgba(255,205,120,.45)', 0.5);
-      if (xmas) { for (let q = 0; q < 17; q++) R(['#e8364b', '#f6c445', '#44c55a', '#6fc8ff'][(q + Math.floor(t / 360)) % 4], hx - 4 + q * 5, fy - 42 + (q % 2), 3, 3); xcastDraw({ who: 'tree', o: {} }, Math.round(cx + Math.min(VW * 0.40, 142)), fy + 1); }
+      if (xmas) { for (let q = 0; q < 17; q++) R(['#e8364b', '#f6c445', '#44c55a', '#6fc8ff'][(q + Math.floor(t / 360)) % 4], hx - 4 + q * 5, fy - 42 + (q % 2), 3, 3); g.save(); g.translate(tx, fy + 1); if (side) g.scale(0.84, 0.84); xcastDraw({ who: 'tree', o: {} }, 0, 0); g.restore(); }
       const fam = [['grandpa', -92], ['grandma', -74], ['dad', -52], ['mom', -31], ['cat2', -14], ['dog1', 24], ['shad', 42], ['annie', 62], ['chenoa', 82]], sp = Math.min(1, VW / 215);
       if (crowd) fam.forEach(([w, x], k) => xcastDraw({ who: w, o: { hat: xmas ? undefined : false }, face: x < 0 ? 1 : -1, seed: k * 3, hop: Math.floor(t / 17 + k * 97) % 380 < 26 ? 26 - Math.floor(t / 17 + k * 97) % 380 : 0 }, Math.round(cx + x * sp), fy + 5));
       const im = kinanSprites(progress.outfit).kStand, kb = Math.floor(t / 440) % 2; if (crowd) { g.save(); g.translate(cx + 5, fy + 9); g.scale(1.35, 1.35); g.drawImage(im, -im.width / 2, -im.height + kb); if (xmas) xToque(1, -im.height + 1 + kb, 0.9, -1); g.restore(); }
-      if (xmas) { g.save(); g.translate(Math.round(cx + Math.min(VW * 0.40, 142)) + 2, fy + 8); g.scale(0.7, 0.7); xcastDraw({ who: 'presents', o: {} }, 0, 0); g.restore(); }
+      if (xmas) { g.save(); g.translate(tx + 2, fy + 8); g.scale(0.7, 0.7); xcastDraw({ who: 'presents', o: {} }, 0, 0); g.restore(); }
     } finally { ctx = keep; frame = f0; }
     if (xmas) for (let k = 0; k < 80; k++) { const v = 0.012 + hash(k) * 0.016; R('rgba(255,255,255,.9)', (hash(k + 3) * VW + Math.sin(t / 1100 + k) * 7 + VW) % VW, (hash(k + 7) * VH + t * v) % VH, k % 4 ? 1 : 2, k % 4 ? 1 : 2); }
   };
