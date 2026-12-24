@@ -783,6 +783,9 @@ html:is(.fill,.mapfill){--padL:max(10px,env(safe-area-inset-left,0px));--padR:ma
 html.fill{--hudh:34px;--padL:max(10px,env(safe-area-inset-left,0px));--padR:max(10px,env(safe-area-inset-right,0px));--padT:env(safe-area-inset-top,0px)}
 html.fill.sideways{--hudh:calc(30px + var(--padT))}html.fill.uprightplay{--hudh:calc(40px + var(--padT))}
 html:is(.fill,.mapfill.menus) body{padding:0!important;background:#0a0b18}
+.xfwait{position:fixed;inset:0;z-index:9500;background:#07040d;color:#fff;display:flex;align-items:center;justify-content:center;font:600 20px 'Pixelify Sans',var(--display,monospace),monospace;touch-action:none;user-select:none;-webkit-user-select:none}
+.xfwait p{margin:0;text-align:center;font-size:30px}.xfwait span{display:block;margin-top:10px;font-size:19px;color:#ffe9b0;opacity:0;animation:xfw .5s 1s forwards}.xfwait i{font-style:normal;animation:xfd 1.2s infinite}.xfwait i:nth-of-type(2){animation-delay:.2s}.xfwait i:nth-of-type(3){animation-delay:.4s}@keyframes xfw{to{opacity:1}}@keyframes xfd{50%{opacity:.15}}
+.xfwait button{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));min-width:64px;min-height:44px;padding:0 16px;font:600 18px 'Pixelify Sans',var(--display,monospace),monospace;color:#fff;background:rgba(18,9,28,.72);border:2px solid rgba(255,255,255,.55);border-radius:10px;cursor:pointer;touch-action:manipulation}
 html:is(.fill,.mapfill.menus) .app{position:static!important;max-width:none!important;width:100%;padding:0;gap:0}
 html.fill .stage:not(.smashmode):not(.kartmode):not(.buildmode){position:fixed;inset:0;width:auto!important;height:auto!important;max-width:none!important;aspect-ratio:auto;margin:0!important;border:0;border-radius:0;box-shadow:none;padding:0}
 html.fill .stage:is(.smashmode,.kartmode){position:fixed;inset:0;width:auto!important;height:auto!important;max-width:none!important;aspect-ratio:auto;margin:0!important;border:0;border-radius:0;box-shadow:none;padding:0}
@@ -3802,7 +3805,7 @@ function voWarmLevel(def) {
     for (const a of def.areas || [def]) {
       for (const t of a.talk || []) add(t[1], t[2]);
       for (const c of a.cast || []) if (c[3] && c[3].bark && XCAST_SAYS[c[2]]) add(XCAST_SAYS[c[2]], c[3].bark);
-      const b = a.s2boss; if (b) { for (const t of (b.kind === 'climb' ? [b.say0, ['ANNIE', XC_TIPS[b.look]]].concat(b.say.map((q) => [q[1], q[2]])) : [b.say, b.done]).concat(b.after || [])) if (t) add(t[0], t[1]); if (b.kind === 'climb') { const q = S2_SUMMITS[XC_LOOKS[b.look].who]; add(q.who, q.start); add(q.who, q.friend); } const p = S2_POPPERS[b.kind] || S2_POPPERS[b.look]; if (p) { add(p.who, p.start); add(p.helper || 'GLITCHY', p.tip); add(p.who, p.friend); } }
+      const b = a.s2boss; if (b) { for (const t of (b.kind === 'climb' ? [b.say0, ['ANNIE', XC_TIPS[b.look]]].concat(b.say.map((q) => [q[1], q[2]])) : [b.say, b.done]).concat(b.after || [])) if (t) add(t[0], t[1]); if (b.kind === 'climb') { const q = S2_SUMMITS[XC_LOOKS[b.look].who]; add(q.who, q.start); add(q.who, q.friend); } const p = S2_POPPERS[b.kind] || S2_POPPERS[b.look]; if (p) { add(p.who, p.start); add(p.helper || 'GLITCHY', p.tip); add(p.who, p.friend); } const m = S2_SUMMITS[b.summit]; if (m && m.tip) { add(m.who, m.start); add('ANNIE', m.tip); add(m.who, m.friend); } }
       const K = a.arena && ARENA_KINDS[a.arena.boss], ids = [];
       if (K && K.lines) { const q = K.lines; ids.push(...(q.intro || []), ...(q.retry || []), ...(q.phase || []), ...(q.phaseMore || []), ...(q.defeat || []), ...Object.values(q.first || {})); }
       for (const id of ids) { const d = id && ARENA_LINES[id]; if (d) out.push(d[3] ? lineClip([d[0], d[1]]) : 'audio/voice/' + id + '.mp3'); }
@@ -4917,7 +4920,7 @@ const Story = {
     if (!c) return '';
     let face = '';
     if (c.fx) { try { const who = SPEAKERS[c.d[0]]; face = who ? '<span class="fxface fx-' + c.fx + '"><img alt="" src="' + portraitFor(who, 'h') + '"></span>' : ''; } catch (e) { face = ''; } }
-    const words = c.fx === 'wheeze' ? '<span class="fxbreak">' + escAttr(c.d[1]) + '</span>' : escAttr(c.d[1]);
+    const words = c.fx === 'wheeze' ? '<span class="fxbreak">' + escAttr(c.d[1]) + '</span>' : escAttr(vcWho() ? c.d[1].replace(VC_SAYS, '') : c.d[1]);   /* (a video call: the picture says it) */
     return face + '<b>' + escAttr(c.d[0]) + ':</b> ' + words;
   },
   /* skip (a tap on the subtitle, Enter in a level, Esc on the map): this line and the rest of the conversation go,
@@ -7501,7 +7504,7 @@ function arenaCapTouch(A) {
   if (c && !A.capHeld && overlap(P, { x: c.x - 7, y: c.y - 7, w: 14, h: 14 })) {
     A.cap = null; A.capHeld = true;
     SFX.heart(); sparks(c.x, c.y, 12, ['#fff3b0', '#f6c445', '#fff']);
-    pop(clamp(c.x, (A.gateL + 1) * T + 84, A.gateR * T - 84), c.y - 20, 'GOT IT! OFFER IT TO THE KING', 80, '#f6c445');
+    pop(clamp(c.x, (A.gateL + 1) * T + 84, A.gateR * T - 84), c.y - 20, isXmas(L.levelId) && b.state !== 'tired' && b.state !== 'dizzy' ? 'GOT IT! WAIT TILL HE SITS DOWN' : 'GOT IT! OFFER IT TO THE KING', 80, '#f6c445');
     arenaLog(A, 'capgot');
   }
   if (A.capHeld && (b.state === 'tired' || b.state === 'dizzy') && b.inv <= 0 && overlap(P, { x: b.x - 4, y: b.y - 2, w: b.w + 8, h: b.h + 2 })) {
@@ -13974,7 +13977,7 @@ Object.assign(S2_POPPERS, {
     smart: ['THE SNOWMAN IS GETTING FROSTIER!', 'HE IS EVEN FROSTIER NOW!'], friend: 'I did not even open them. I just wanted to know what it feels like... to have one. I am sorry.', sab: 'He comes up on YOUR floor. Run to him and jump on his hat!' }
 });
 Object.assign(S2_SUMMITS, {
-  squirrel: { who: 'SIR CHESTNUT', start: 'Unhand my nuts, sir! I am SIR CHESTNUT, and this is MY tree!', smart: ['SIR CHESTNUT IS GETTING QUICKER!', 'NOW HE IS REALLY NUTTY!'],
+  squirrel: { who: 'SIR CHESTNUT', tip: '(on the phone) When he is DIZZY, detective, jump on his head!', start: 'Unhand my nuts, sir! I am SIR CHESTNUT, and this is MY tree!', smart: ['SIR CHESTNUT IS GETTING QUICKER!', 'NOW HE IS REALLY NUTTY!'],
     friend: "Not... nuts? But they're so SHINY! And I have twelve little ones to feed." }
 });
 Object.assign(S2_RISES, {
@@ -16304,7 +16307,7 @@ XC_LOOKS.wheel = {
   },
   /* ---- YOLANDA: she only wants one more turn. She leaps to where he stands (marked); the ice panel she lands on cracks. Twice on the SAME
      panel and she sinks in to her scarf, and the wheel scoops her up for a turn. Four turns and she has had enough ---- */
-  start(B, again) { const C = B.C; C.f = { st: 'enter', t: again ? 50 : 90, x: C.cx + 70, y: B.summitY, pan: [0, 0, 0, 0, 0, 0], face: -1, more: 0 }; if (!again) s2SayAll([[S2_SUMMITS.yak.who, S2_SUMMITS.yak.start], ['ANNIE', XW_TIP]]); },
+  start(B, again) { const C = B.C; C.f = { st: 'enter', t: again ? 50 : 90, x: C.cx + 70, y: B.summitY, pan: [0, 0, 0, 0, 0, 0], face: -1, more: 0 }; s2SayAll((again ? [] : [[S2_SUMMITS.yak.who, S2_SUMMITS.yak.start]]).concat([['ANNIE', XW_TIP]])); },   /* (the tip again after a lost try) */
   fight(B) {
     const C = B.C, f = C.f, S = B.summitY, ph = Math.min(3, B.hits), k0 = P.x + P.w / 2, wl = B.x0 + 24, wr = B.gateCol * T - 24, pan = (x) => clamp(Math.floor((x - B.x0) / 72), 0, 5);
     f.t--; f.face = f.st === 'air' ? Math.sign(f.vx) || f.face : Math.sign(k0 - f.x) || f.face;
@@ -16317,7 +16320,7 @@ XC_LOOKS.wheel = {
       if (f.t <= 0) {
         const k = pan(f.x); f.y = S; f.pan[k]++; SFX.stomp(); shakeIt(3); sparks(f.x, S - 2, 14, ['#d8f2ff', '#ffffff', '#8fd0f8']);
         if (f.pan[k] >= 2) { f.st = 'sunk'; f.t = 110; f.k = k; f.x = B.x0 + k * 72 + 36; SFX.power(); pop(f.x - 24, S - 62, 'STUCK!', 60, '#f6c445'); }
-        else { pop(f.x - 18, S - 58, 'CRACK!', 36, '#bfe8ff'); for (const d of [-1, 1]) B.waves.push({ x: f.x + d * 22, vx: waveV(d * (1.8 + ph * 0.2)), t: 0 }); f.st = 'land'; f.t = f.more > 0 ? 16 : pauseT(54 - ph * 5); if (!C.panSaid) { C.panSaid = true; toast('🧊 Stand on the <b>CRACKED</b> ice! Make her land there <b>AGAIN</b>!', 3200); } }
+        else { pop(f.x - 18, S - 58, 'CRACK!', 36, '#bfe8ff'); for (const d of [-1, 1]) B.waves.push({ x: f.x + d * 22, vx: waveV(d * (1.8 + ph * 0.2)), t: 0 }); f.st = 'land'; f.t = f.more > 0 ? 16 : pauseT(54 - ph * 5); if (!C.panSaid) { C.panSaid = true; toast('🧊 Stand on the <b>CRACKED</b> ice, then <b>JUMP AWAY</b>!', 3200); } }
       }
     } else if (f.st === 'land') { if (f.t <= 0) { f.st = 'tell'; f.t = f.more > 0 ? 36 : warnT(58 - ph * 4); f.more = f.more > 0 ? 0 : ph > 1 && !tough().soft ? 1 : 0; } }
     else if (f.st === 'sunk') { if (f.t <= 0) { B.hits++; f.st = 'ride'; f.t = 150; f.pan = [0, 0, 0, 0, 0, 0]; B.waves = []; flashScreen(); SFX.win && AudioSys.tone(523, 0.5, { type: 'triangle', vol: 0.09, slide: 1046 }); pop(f.x - 24, S - 70, ['', 'WHEEEEE!', 'AGAIN! AGAIN!', 'ONE MORE!', 'WHEEEEE!'][B.hits], 90, '#ff6fae'); if (B.hits >= 4) { f.st = 'done'; f.x = C.cx; xcWin(B); } } }
@@ -16393,7 +16396,7 @@ XC_LOOKS.wheel = {
     xcCrowd([['elf', cx - 70], ['shad', cx - 98], ['dad', cx - 126], ['elf', cx + 70], ['annie', cx + 98], ['mom', cx + 126], ['chenoa', cx + 152]], foot + 4);
   }
 };
-const XW_TIP = '(on the phone) She leaps wherever you STAND! Make her crack the SAME ice twice, and the wheel will scoop her up!';
+const XW_TIP = '(on the phone) She leaps wherever you STAND! Stand on the CRACKED ice, then JUMP AWAY! The wheel will scoop her up!';
 XC_TIPS.wheel = XW_TIP;
 /* ---- THE MIDNIGHT ROCKET (xmas-28): every firework in the city in one rocket, and a firecracker who is scared of midnight sitting on top.
    Five ways up, none of them used before: arms that swing out and fold away, two crane hooks, numbers that light up 5 to 1, a lift that
@@ -17567,7 +17570,8 @@ function s2CrabStart(B, again) {
   B.crab = { x: B.cx1 - 40, w: 30, h: 20, dir: -1, st: 'enter', t: 70, rise: 0 };
   s2Gate(B.gateCol, B.gateTop, Math.round(B.summitY / T) - 1, true);
   if (!again && isXmas(L.levelId)) s2Hush();   /* (Sir Chestnut said hello when he had one hit left) */
-  if (!again) s2Say(S2_SUMMITS[B.summit].who, S2_SUMMITS[B.summit].start, 2.6);   /* (a fight started over at the summit: no second hello) */
+  if (S2_SUMMITS[B.summit].tip) { const t = S2_SUMMITS[B.summit]; s2SayAll((again ? [] : [[t.who, t.start, 2.6]]).concat([['ANNIE', t.tip]])); }   /* how to win: at the start, and again after a lost try (Christmas) */
+  else if (!again) s2Say(S2_SUMMITS[B.summit].who, S2_SUMMITS[B.summit].start, 2.6);   /* (a fight started over at the summit: no second hello) */
   AudioSys.tone(110, 0.5, { type: 'sawtooth', vol: 0.08, slide: 70 });
 }
 function s2CrabBox(B) { const c = B.crab; return { x: c.x, y: B.summitY - c.h - (c.up || 0) + (c.st === 'enter' ? Math.round(c.h * (c.t / 70)) : 0), w: c.w, h: c.h }; }
@@ -23470,7 +23474,7 @@ function fitPicture() {
 }
 function draw() {
   if (document.documentElement.classList.contains('fill') !== picFills() || fitFor !== partyNow()) fitPicture();
-  if (VW === GW && VH === GH) { drawFrame(); return; }
+  if (VW === GW && VH === GH) { drawFrame(); vcDraw(); return; }
   if (fitFor) { W = viewW = VW; H = viewH = VH; try { drawFrame(); } finally { W = viewW = GW; H = viewH = GH; } return; }
   if (morph || puzzle) { drawBoxed(); return; }
   const c0 = camX, y0 = camY;
@@ -23483,6 +23487,7 @@ function draw() {
       const g = ctx.createLinearGradient(0, 0, 0, VT); g.addColorStop(0, 'rgba(8,10,28,.78)'); g.addColorStop(1, 'rgba(8,10,28,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VT);
     }
   } finally { W = viewW = GW; H = viewH = GH; camX = c0; camY = y0; }
+  vcDraw();
 }
 /* a scene that is exactly one old picture big (a secret puzzle room, the 3D cutscene): it stays whole, in the middle, and its own edges run on to the screen's edges */
 function drawBoxed() {
@@ -23604,6 +23609,62 @@ function drawCallWindow() {
   ctx.fillStyle = '#44c55a'; ctx.beginPath(); ctx.arc(x + 5, y + h + 6, 2.5, 0, 6.284); ctx.fill();   /* the call is on */
   ctx.font = 'bold 8px monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#f6c445'; ctx.fillText(who, x + 11, y + h + 9);
   ctx.restore();
+}
+/* A VIDEO CALL in the Christmas levels (2026-12-24: Chenoa lives in Edmonton, "like a video call"): a line whose words begin with "(on a video call)"
+   shows a phone with its speaker's face while it is said. Under the top bar, on the left (behind him; on the right if he is there himself), and under
+   the talk bubble when that is in the way. VC_HOME: where a speaker calls from. VC.k: how far the phone is in (0 to 1) */
+const VC_SAYS = /^\(on a video call\)\s*/i, VC_W = 78, VC_H = 82, VC_HOME = { CHENOA: 'EDMONTON' }, VC = { who: '', k: 0, f: 0, side: 0, x: 0, y: 0, top: 0, u: 1, s: 1, at: -99 };
+function vcWho() { const c = Story.cur; return c && c.d && VC_SAYS.test(c.d[1]) && SP[X_WHO[c.d[0]] + 'Stand'] && L && isXmas(L.levelId) && !el.stage.hidden ? c.d[0] : ''; }
+function vcPlace(side) {   /* where it fits: measured on the page, in the picture's pixels */
+  const r = cv.getBoundingClientRect(), s = (cv.style.objectFit === 'cover' ? Math.max : Math.min)(r.width / VW, r.height / VH) || 1, X = (q) => (q - r.left - r.width / 2) / s + VW / 2, Y = (q) => (q - r.top - r.height / 2) / s + VH / 2;
+  const box = (e) => { const q = e && !e.hidden ? e.getBoundingClientRect() : null; return q && q.width ? { l: X(q.left), r: X(q.right), t: Y(q.top), b: Y(q.bottom) } : null; };
+  const bar = box($('header.hud')) || { l: 4, r: VW - 4, b: 1 }, big = VT > 2 * VC_H + 40 ? 2 : 1, w = VC_W * big, h = VC_H * big, x = Math.round(side ? Math.min(VW - 4, bar.r) - w : Math.max(4, bar.l)); let u = big, y = Math.max(4, bar.b + 3), low = VH - 40;
+  const hit = (q) => q && q.l < x + w + 3 && q.r > x - 3 && q.t < y + h + 3 && q.b > y - 3;
+  if (hit(box(storyBox))) { storyBox.style.setProperty('max-width', 'calc(100% - ' + Math.ceil(2 * ((side ? VW - x : x + w) + 5) * s) + 'px)', 'important'); Story.render(); }   /* a small phone: the words go in two rows beside the picture */
+  for (const b of el.pad.querySelectorAll('button')) { const q = box(b); if (q && q.l < x + w && q.r > x) low = Math.min(low, q.t); }
+  y = Math.max(bar.b, Math.min(y, low - h)); if (y + h > low) u = Math.max(0.7, Math.floor((low - y) / VC_H * 50) / 50) * big;   /* the smallest phones: close under the bar, and a bit smaller, never on the cross */
+  for (const b of [storyBox, el.toast]) { const q = box(b); if (hit(q) && q.b + 3 + h <= low) y = q.b + 3; }
+  VC.x = side ? x + w - VC_W * u : x; VC.top = Math.floor(y); VC.u = u; VC.s = s; VC.at = frame;
+}
+function vcDraw() {
+  const now = vcWho(); if (!now && storyBox.style.maxWidth) storyBox.style.maxWidth = ''; if (!now && !VC.k) return;
+  let gone = frame - VC.f; VC.f = frame; if (gone < 0 || gone > 90) { VC.k = 0; gone = 1; if (!now) return; }
+  if (now && !VC.k) { VC.who = now; VC.side = 0; vcPlace(0); VC.y = VC.top; AudioSys.tone(784, 0.14, { type: 'sine', vol: 0.07 }); AudioSys.tone(1047, 0.2, { type: 'sine', vol: 0.06, at: 0.13 }); }
+  const px = P ? P.x - wideCam(camX) : -99, py = P ? P.y - camY + VT : 0, under = (m) => px < VC.x + VC_W * VC.u + m && px + 16 > VC.x - m && py < VC.top + VC_H * VC.u + m && py + 28 > VC.top - m;
+  const on = now === VC.who && !under(26); VC.k = clamp(VC.k + (on ? gone : -gone) / 12, 0, 1);
+  if (!VC.k) { if (!now) return; VC.who = now; VC.side = under(26) ? 1 - VC.side : VC.side; vcPlace(VC.side); VC.y = VC.top; VC.k = 0.01; }
+  if (Math.abs(frame - VC.at) >= 10) vcPlace(VC.side);
+  VC.y += clamp(VC.top - VC.y, -4 * gone, 4 * gone);
+  const e = 1 - (1 - VC.k) * (1 - VC.k), k = X_WHO[VC.who], home = VC_HOME[VC.who], c = Story.cur, says = now === VC.who && frame - Story.curAt < lineSecs(c.d) * 60 - 20;
+  const R = (col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
+  ctx.save(); ctx.translate(Math.round(VC.x + (VC.side ? 1 : -1) * (1 - e) * (VC_W * VC.u + 40)), Math.floor(VC.y)); ctx.scale(VC.u, VC.u); ctx.imageSmoothingEnabled = false;
+  R('#0b0c1c', 2, 0, 74, 82); R('#0b0c1c', 1, 1, 76, 80); R('#0b0c1c', 0, 2, 78, 78); R('#454d78', 2, 1, 74, 1); R('#454d78', 1, 2, 1, 78); R('#20243f', 2, 2, 74, 78);   /* the phone */
+  R('#0b0c1c', 34, 1, 10, 3); R('#6f9ff0', 38, 2, 2, 1);
+  ctx.save(); ctx.beginPath(); ctx.rect(3, 4, 72, 66); ctx.clip(); ctx.translate(3, 4);
+  ctx.drawImage(picKeep('vcroom', 72, 72, vcRoom), 0, 0);
+  for (let i = 0; i < 9; i++) R('#ffffff', 5 + (i * 7 + Math.floor(Math.sin(frame / 40 + i) * 1.5) + 22) % 22, 11 + (i * 11 + Math.floor(frame / (5 + i % 3))) % 34, 1, 1);   /* it snows there too */
+  const a0 = xTalkAt, q0 = xTalkKey, bob = says ? [0, 0, 1, 1][Math.floor(frame / 9) % 4] : 0; xTalkAt = frame; xTalkKey = says ? k : '';   /* here the mouth moves, and only here */
+  let im; try { im = xLive(SP[k + 'Stand']); } finally { xTalkAt = a0; xTalkKey = q0; }
+  ctx.translate(47, 28 + bob); ctx.scale(3, 3); ctx.drawImage(im, -im.width / 2, 0); ctx.drawImage(xToqueImg(), -9, k === 's' || k === 'd' ? -9 : -10);
+  ctx.restore();
+  R('#ffffff', 64, 58, 7, 11); R('#ffffff', 62, 60, 11, 7); R('#ffffff', 63, 59, 9, 9); R('#e0342c', 64, 59, 7, 9); R('#e0342c', 63, 60, 9, 7); R('#ffffff', 64, 62, 7, 2); R('#ffffff', 64, 64, 2, 1); R('#ffffff', 69, 64, 2, 1);   /* hang up */
+  if (frame % 60 < 40) { R('#0b0c1c', 5, 6, 5, 5); R('#54e07a', 6, 7, 3, 3); }   /* the camera is on */
+  const wide = (t) => [...t].reduce((n, q) => n + (VC_ABC[q] || '   ').indexOf('/') + 1, -1), word = (t, x, col) => { for (const q of t) { const g = (VC_ABC[q] || '   /').split('/'); g.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') R(col, x + i, 73 + j, 1, 1); }); x += g[0].length + 1; } return x; };
+  const at = word(VC.who, Math.round(39 - (wide(VC.who) + (home ? wide(home) + 6 : 0)) / 2), '#ffd766'); if (home) { R('#8f9ac8', at + 1, 75, 1, 1); word(home, at + 4, '#ffffff'); }
+  ctx.restore();
+}
+/* the name under the picture, in letters five pixels high (the page's own letters are a blur this small) */
+const VC_ABC = { A: ' ## /#  #/####/#  #/#  #', C: ' ###/#   /#   /#   / ###', D: '### /#  #/#  #/#  #/### ', E: '###/#  /## /#  /###', F: '###/#  /## /#  /#  ', G: ' ###/#   /# ##/#  #/ ###', H: '#  #/#  #/####/#  #/#  #', I: '#/#/#/#/#', K: '#  #/# # /##  /# # /#  #', L: '#  /#  /#  /#  /###', M: '#   #/## ##/# # #/#   #/#   #',
+  N: '#  #/## #/# ##/#  #/#  #', O: ' ## /#  #/#  #/#  #/ ## ', P: '### /#  #/### /#   /#   ', R: '### /#  #/### /# # /#  #', S: ' ###/#   / ## /   #/### ', T: '###/ # / # / # / # ' };
+function vcRoom() {   /* a warm room, and a window on Edmonton at night: the towers, and one of the glass pyramids by the river */
+  const R = (col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
+  R('#8a4a34', 0, 0, 72, 72); for (let x = 2; x < 72; x += 8) R('#96543a', x, 0, 4, 72); R('#a8643f', 56, 14, 16, 34); R('#bd7a48', 60, 18, 12, 24); R('#5c2e24', 0, 60, 72, 12);
+  R('#1b1220', 1, 7, 30, 42); R('#f0dcb0', 2, 8, 28, 40); R('#10163c', 4, 10, 24, 36); R('#1d2858', 4, 24, 24, 22); R('#33417c', 4, 34, 24, 12);
+  const tower = (x, h, w, col, lit) => { R(col, x, 46 - h, w, h); for (let j = 0; j < h - 4; j += 3) for (let i = 1; i < w - 1; i += 2) if ((i * 5 + j * 7 + x) % 4) R(lit, x + i, 48 - h + j, 1, 1); };
+  tower(17, 19, 7, '#2a2350', '#ffb95e'); tower(5, 30, 6, '#1b1a3e', '#ffe08a'); R('#b98cff', 5, 15, 6, 1); tower(11, 23, 6, '#241f4a', '#ffd766'); R('#ff5a4a', 14, 21, 1, 2);
+  for (let j = 0; j < 6; j++) R(j % 2 ? '#9fe8ff' : '#6fc8ff', 25 - (j >> 1), 40 + j, 1 + (j >> 1) * 2, 1);
+  R('#ffffff', 2, 46, 28, 3); R('#dfe9f7', 2, 48, 28, 1);
+  R('#3a1c1a', 0, 3, 72, 1); ['#ffd766', '#54e07a', '#ff6a5a', '#6fc8ff'].forEach((q, i) => { for (let x = 4 + i * 6; x < 72; x += 24) { R(q, x, 4, 2, 3); R('#fff3c8', x, 4, 1, 1); } });
 }
 /* ============================================================
    SCREENS
@@ -30074,7 +30135,7 @@ let xTalkAt = -1, xTalkKey = '';
 function xTalker() {   /* who is saying the line on the screen right now ('' nobody; a voice on the phone is not here) */
   if (xTalkAt === frame) return xTalkKey; xTalkAt = frame; xTalkKey = '';
   const A = L && L.arena, d = A && A.line && ARENA_LINES[A.line] ? (A.lineT > 40 ? ARENA_LINES[A.line] : null) : Story.cur && frame - Story.curAt < lineSecs(Story.cur.d) * 60 - 20 ? Story.cur.d : null;
-  if (d && !/^\((on the phone|asleep)/i.test(d[1])) xTalkKey = X_WHO[d[0]] || '';
+  if (d && !/^\((on the phone|on a video call|asleep)/i.test(d[1])) xTalkKey = X_WHO[d[0]] || '';
   return xTalkKey;
 }
 function xLiveWho(img) {   /* whose picture is it? */
@@ -34328,19 +34389,29 @@ function xfilmGet(k) {
   return F.p;
 }
 function xfilmWarm(k) { if (XFILMS[k]) xfilmGet(k).then((m) => m.prepare && m.prepare({ three: XFILM3 })).catch(() => { /* the film says so itself when it is wanted */ }); }
+/* what is on the screen until the film draws its first picture (2026-12-24: on slow internet that was up to 22 seconds of nothing, with no way on):
+   a line that says so and Skip, from the first moment. Touches and keys stay in here. Gives back what takes it away */
+function xfilmWait(skip) {
+  const D = document, box = D.createElement('div'); let t = 0; box.className = 'xfwait'; box.innerHTML = '<p aria-live="polite">🎄<span> The show is about to start<i>.</i><i>.</i><i>.</i></span></p><button type="button">Skip</button>';
+  const go = () => skip(), key = (e) => { if (e.key === 'Tab' || (e.target === box.lastChild && (e.key === 'Enter' || e.key === ' ') && !e.repeat)) return; e.stopPropagation(); e.preventDefault(); if (e.key === 'Escape') go(); };
+  for (const n of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click', 'contextmenu']) box.addEventListener(n, (e) => { e.stopPropagation(); if (n === 'click' && e.target === box.lastChild) go(); });
+  window.addEventListener('keydown', key, true); D.body.appendChild(box);
+  let held = true; t = setInterval(() => { const g = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null, b = !!(g && (g.buttons[1] && g.buttons[1].pressed || g.buttons[9] && g.buttons[9].pressed)); if (b && !held) go(); held = b; }, 60);
+  return () => { clearInterval(t); window.removeEventListener('keydown', key, true); box.remove(); };
+}
 function xfilmPlay(k, then) {
   /* a phone that ran out of memory in the middle of a film (the page came back by itself) does not go round and round: once without it */
   let died = false; try { died = localStorage.getItem('kv-film') === k; localStorage.removeItem('kv-film'); } catch (e) { /* no store */ }
   if (!XFILMS[k] || died || xfilm) { if (!xfilm) then('failed'); return; }
-  let told = false; const me = xfilm = { k, stop: () => end('skipped') };
-  const end = (how) => { if (told) return; told = true; clearTimeout(slow); if (xfilm === me) xfilm = null; try { localStorage.removeItem('kv-film'); } catch (e) { /* no store */ } then(how); };
+  let told = false; const me = xfilm = { k, stop: () => end('skipped') }, wait = xfilmWait(() => me.stop());
+  const end = (how) => { if (told) return; told = true; clearTimeout(slow); wait(); if (xfilm === me) xfilm = null; try { localStorage.removeItem('kv-film'); } catch (e) { /* no store */ } then(how); };
   owLeave(); Story.stop(); Music.stop(); showScreen('<p class="eyebrow">🎄</p>'); curScreen = 'xmasfilm'; el.stageLbl.textContent = gameLabel() + ' · CHRISTMAS';
   AudioSys.init();
-  const slow = setTimeout(() => end('failed'), 12000);   /* the film's own file has not come at all */
+  const slow = setTimeout(() => end('failed'), 6000);   /* the film's own file has not come at all */
   xfilmGet(k).then((m) => {
     if (told) return; clearTimeout(slow);
     try { localStorage.setItem('kv-film', k); } catch (e) { /* no store */ }
-    const f = m.play({ host: document.body, three: XFILM3, clip: (who, text) => lineClip([who, text]), audio: AudioSys.ctx, sound: AudioSys.on && progress.voices !== false, onDone: end });
+    const f = m.play({ host: document.body, three: XFILM3, clip: (who, text) => lineClip([who, text]), audio: AudioSys.ctx, sound: AudioSys.on && progress.voices !== false, onStart: wait, onDone: end });
     if (f && f.stop) me.stop = f.stop;
   }).catch(() => end('failed'));
 }
@@ -34741,9 +34812,9 @@ XF.site = {
       case 'intro': b.vx = 0; if (Math.abs(dx) > 2) b.face = sign(dx); if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * slow); } break;
       case 'pace':
         b.vx = clamp(go - bc, -1, 1) * ph.walk; b.x = clamp(b.x + b.vx, lo + 4, xfHi(A) - b.w - 4); b.face = Math.abs(b.vx) > 0.2 ? sign(b.vx) : sign(dx) || 1;
-        if (b.t <= 0 && X.rt > ph.quiet && this.jobs(X).length) { b.cur = ph.pattern[X.act++ % ph.pattern.length]; b.attackN++; b.state = 'windup'; b.t = arenaWind(A, ph); if (Math.abs(dx) > 2) b.face = sign(dx); arenaMarks(b, ph, A, b.t); arenaLog(A, 'windup', { atk: b.cur, wind: b.t, feint: false }); }
-        break;
-      case 'windup': b.vx = 0; if (b.t <= 0) arenaAttack(b, ph, A); break;
+        if (b.t <= 0 && X.rt > ph.quiet && this.jobs(X).length) { b.cur = ph.pattern[X.act++ % ph.pattern.length]; if (b.cur === 'roll' && Math.abs(dx) < 64) b.cur = 'rain'; b.attackN++; b.state = 'windup'; b.t = arenaWind(A, ph); if (Math.abs(dx) > 2) b.face = sign(dx); arenaMarks(b, ph, A, b.t); arenaLog(A, 'windup', { atk: b.cur, wind: b.t, feint: false }); }
+        break;   /* (2026-12-24: no pipe along the floor at somebody he is standing on: its warning was behind Kinan. Something falls instead, and a mark shows where) */
+      case 'windup': b.vx = 0; if (b.t <= 0) { if (b.cur === 'roll' && Math.abs(dx) < 40) { b.state = 'pace'; b.t = 40; } else arenaAttack(b, ph, A); } break;
       case 'recover': b.vx = 0; if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * slow); } break;
       case 'hurt': b.vx = 0; if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * slow); } break;
       default: b.state = 'pace'; b.t = 30;
@@ -34914,6 +34985,7 @@ XF.seesaw = {
       pop(X.mid, f - 92, 'KAK! OUR BALL!', 70, '#ffd95a'); AudioSys.tone(820, 0.2, { type: 'sawtooth', vol: 0.06, slide: 300 }); arenaLog(A, 'takeback');
     }
     const main = X.birds[0]; b.x = main.x - b.w / 2; b.y = Math.max(-60, main.y - b.h); b.face = main.f;
+    if (X.toss > 0) { X.toss--; if (P.dead) X.toss = 0; else P.vx = sign(high - X.mid) * 2.6; }
     /* Kinan lands on the high end */
     const top = this.board(A, X, high), feet = P.y + P.h;
     if (!P.dead && b.state !== 'hurt' && P.vy > 0 && !P.onGround && Math.abs(pc - high) < 21 && feet >= top - 2 && feet <= top + 14 && P.prevBottom <= top + 7) {
@@ -34922,6 +34994,7 @@ XF.seesaw = {
       if (B.st === 'plate' && !soft && X.sit > 14) {   /* too early: up they go, and it all starts again */
         X.sit = 0; X.sat = 0; X.early = (X.early || 0) + 1; X.birds.forEach((q) => { if (q.st === 'sit' || q.st === 'land') { q.st = 'air'; for (let j = 0; j < 3; j++) part(q.x, q.y - 6, { vx: rand(-1.4, 1.4), vy: rand(-2, -0.4), g: 0.03, life: 44, size: 2, color: j ? '#1b1220' : '#3f63a8' }); } });
         X.ask = 80; pop(high, top - 26, 'YOU SCARED THEM! WAIT!', 66, '#ff8a8a'); AudioSys.tone(700, 0.2, { type: 'sawtooth', vol: 0.06, slide: 500 }); arenaLog(A, 'early');
+        X.toss = 18;   /* (2026-12-24, the play-through: he bounced on the end and scared them again and again) the plank throws him off, to the outer side: onto his feet, and he can wait */
       }
       P.vy = -4.6; SFX.spring(); if (X.ask <= 0) { X.ask = 80; pop(high, top - 26, B.st === 'plate' ? 'WAIT FOR ALL OF THEM!' : 'BOING! NOBODY ON IT YET', 60, '#9fe0ff'); }
     }
@@ -41937,7 +42010,7 @@ function bindChat() {
    ============================================================ */
 function ensureAudio() {
   AudioSys.init();
-  if (!running && !Music.name) Music.play('title');
+  if (!running && !Music.name && !xfilm) Music.play('title');   /* (a film has its own music) */
 }
 window.addEventListener('pointerdown', ensureAudio, { passive: true });
 /* iPhone/iPad only let a finger-up or click start sound, so retry on those too */
@@ -42495,6 +42568,7 @@ window.__k11 = window.__k11DevOnly() ? {
   /* everybody's front and back, big, side by side (pictures and tests); and how somebody is drawn right now */
   xflag: (f) => { if (f !== undefined) { if (f) progress.xflag = f; else delete progress.xflag; } return progress.xflag || null; }, xflagBack: (id) => xFlagBack(id),   /* the flag that is kept */
   talker: () => { xTalkAt = -1; return xTalker(); },
+  vcall: () => { if (!VC.k) return null; const r = cv.getBoundingClientRect(), q = (x, y, w, h) => ({ x: r.left + r.width / 2 + (x - VW / 2) * VC.s, y: r.top + r.height / 2 + (y - VH / 2) * VC.s, w: w * VC.s, h: h * VC.s }); return { who: VC.who, k: VC.k, side: VC.side, box: q(VC.x, VC.y, VC_W * VC.u, VC_H * VC.u), kinan: q(P.x - wideCam(camX), P.y - camY + VT, P.w, P.h) }; },   /* the video call on the screen now, and Kinan, in the page's own pixels */
   alive: (cv2, z) => {   /* every face as it is, eyes shut, talking, and the four steps, front and back */
     if (!SP.gpStand) { SP.gpStand = bake(legs(GRANDPA, LEGS.stand, 'q')); SP.gpSit = bake(GRANDPA); }
     const g = cv2.getContext('2d'), f0 = frame, K = kinanSprites(progress.outfit), out = {}; g.imageSmoothingEnabled = false; let y = 4;
@@ -42511,7 +42585,7 @@ window.__k11 = window.__k11DevOnly() ? {
     for (const n of Object.keys(X_FOE_BACK)) { const im = s2FoeImg(n), bk = xFoeBack(n); out.push([n, !!bk, bk.width === im.width && bk.height === im.height]); put(im, 6); put(bk, 6 + 32 * z); x += 17 * z; } return out; },
   turnOf: (o, x, face, show) => xTurn(o, x, face, show),
   foeRefs: () => foes,
-  audioInfo: () => ({ on: AudioSys.on, band: AudioSys.music ? AudioSys.music.gain.value : null, vol: { music: progress.vol.music, sfx: progress.vol.sfx, vo: progress.vol.vo },
+  audioInfo: () => ({ song: Music.name || null, on: AudioSys.on, band: AudioSys.music ? AudioSys.music.gain.value : null, vol: { music: progress.vol.music, sfx: progress.vol.sfx, vo: progress.vol.vo },
     narration: progress.deviceVoice === true, deviceVoice: progress.deviceVoice === true, captions: progress.captions !== false,
     clips: VO.clips ? Object.keys(VO.clips).length : 0, tts: !!window.speechSynthesis }),
   audioCue: (k) => { if (SFX[k]) SFX[k](); return { caption: $('#captions') && !$('#captions').hidden ? $('#captions').textContent : null }; },
