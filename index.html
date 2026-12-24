@@ -4832,7 +4832,7 @@ const Story = {
     if (storyBox) {
       if (t && inLevel) storyBox.innerHTML = t; storyBox.hidden = !(t && inLevel);
       const still = !!(t && inLevel && Story.holding()); storyBox.classList.toggle('still', still); storyBox.dataset.next = still ? (keyboardLikely() ? 'JUMP ⏭' : 'TAP ⏭') : '⏭';
-      el.stage.style.setProperty('--storyh', (t && inLevel && L && isXmas(L.levelId) ? storyBox.offsetHeight + 4 : 0) + 'px');   /* the Christmas story: a banner (CHECKPOINT!) goes under the line being said, never over it */
+      el.stage.style.setProperty('--storyh', (t && inLevel && L && (isXmas(L.levelId) || L.s2) ? storyBox.offsetHeight + 4 : 0) + 'px');   /* the Christmas story and Worlds 12-15, where the line is at the top: a banner (CHECKPOINT!, a new area's name) goes under the line being said, never over it */
     }
     const scr = owOn && !inLevel ? document.querySelector('#owHost .km-screen') : null;
     let m = document.getElementById('storyLineMap');
@@ -9915,7 +9915,7 @@ function pop(x, y, txt, t, color, coin) {
   /* the same words already floating at this spot are replaced, not stacked (a combo's four "JAB 3%" read as one); a
      different label right here starts just above the ones already floating, so they never print on top of each other */
   for (let k = pops.length - 1; k >= 0; k--) { const q = pops[k]; if (q.txt === txt && Math.abs(q.x - x) < 16 && Math.abs(q.y - y) < 14) pops.splice(k, 1); }
-  for (const q of pops) if (Math.abs(q.x - x) < 26 && Math.abs(q.y - y) < 8) y = Math.min(y, q.y - 9);
+  for (const q of pops) if (Math.abs(q.x - x) < Math.max(26, (q.txt.length + txt.length) * 2.4) && Math.abs(q.y - y) < 8) y = Math.min(y, q.y - 9);   /* (as wide as their words: two long ones met in the middle) */
   pops.push({ x, y, t: t || 34, max: t || 34, txt, color: color || '#f6c445', coin: !!coin });
 }
 /* screen shake is OFF for good: on a phone even a small shake moves the whole picture 4-18 px and players
@@ -21122,6 +21122,11 @@ function drawArena() {
   }
 }
 /* the tells ride above the time-of-day tint (drawn after drawDaylight), so a night castle never dims them */
+/* the word over a boss's gold arrow, unless a popup is there or on its way up through it ("STOMP NOW!" was printed over "STOMP") */
+function tellWord(word, x, y) {
+  if (pops.some((q) => Math.abs(q.x + 5 - camX - x) < (q.txt.length + word.length) * 2.5 && q.y > y - 12 && q.y < y + 36)) return;
+  ctx.font = 'bold 7px monospace'; ctx.fillStyle = '#1b1220'; ctx.fillText(word, x + 1, y + 1); ctx.fillStyle = '#fff3b0'; ctx.fillText(word, x, y);
+}
 function drawArenaTells() {
   const A = L.arena, b = A.boss, cx = Math.round(camX);
   const bcx = Math.round(b.x - cx) + b.w / 2, tired = b.state === 'tired' || b.state === 'dizzy';
@@ -21139,20 +21144,19 @@ function drawArenaTells() {
   if (capAim) {   /* World 8: the King counts his treasure: the gold arrow points at the bottle cap, then (cap in hand) at him */
     const lx = Math.round(capAim.x - cx), ly = capAim.y, bob = Math.round(Math.sin(frame / 6) * 2);
     ctx.fillStyle = '#f6c445'; ctx.beginPath(); ctx.moveTo(lx - 5, ly - 7 + bob); ctx.lineTo(lx + 5, ly - 7 + bob); ctx.lineTo(lx, ly + bob); ctx.fill();
-    ctx.font = 'bold 7px monospace'; ctx.fillStyle = '#1b1220'; ctx.fillText(capAim.word, lx + 1, ly - 9 + bob); ctx.fillStyle = '#fff3b0'; ctx.fillText(capAim.word, lx, ly - 10 + bob);
-    if (!A.capHeld && frame % 80 < 50) { ctx.font = 'bold 7px monospace'; ctx.fillStyle = '#fff3b0'; ctx.fillText('ooh, shiny...', bcx, headY + 4); }
+    tellWord(capAim.word, lx, ly - 10 + bob);
+    if (!A.capHeld && frame % 80 < 50) tellWord('ooh, shiny...', bcx, headY - 4);
   } else if (lamp) {   /* World 7: Drizzle rests: the gold arrow points at the sun lamp to switch on (never at Drizzle) */
     const lx = Math.round(lamp.x - cx), ly = A.floorY - 34, bob = Math.round(Math.sin(frame / 6) * 2);
     ctx.fillStyle = '#f6c445'; ctx.beginPath(); ctx.moveTo(lx - 5, ly - 7 + bob); ctx.lineTo(lx + 5, ly - 7 + bob); ctx.lineTo(lx, ly + bob); ctx.fill();
-    const word = A.K.pat || 'SUN LAMP';
-    ctx.font = 'bold 7px monospace'; ctx.fillStyle = '#1b1220'; ctx.fillText(word, lx + 1, ly - 9 + bob); ctx.fillStyle = '#fff3b0'; ctx.fillText(word, lx, ly - 10 + bob);
+    tellWord(A.K.pat || 'SUN LAMP', lx, ly - 10 + bob);
     if (frame % 80 < 50) { ctx.font = 'bold 7px monospace'; ctx.fillStyle = '#cfe6ff'; ctx.fillText('*sniff*', bcx, headY + 4); }
   } else if (tired && A.K.task) {   /* World 11: the guardian rests: the gold arrow points at its task, never at it */
     const t = A.state === 'fight' ? x11Aim(A) : null;
     if (t) {
       const lx = Math.round(t.x - cx), ly = Math.round(t.y), bob = Math.round(Math.sin(frame / 6) * 2);
       ctx.fillStyle = '#f6c445'; ctx.beginPath(); ctx.moveTo(lx - 5, ly - 7 + bob); ctx.lineTo(lx + 5, ly - 7 + bob); ctx.lineTo(lx, ly + bob); ctx.fill();
-      ctx.font = 'bold 7px monospace'; ctx.fillStyle = '#1b1220'; ctx.fillText(t.word, lx + 1, ly - 9 + bob); ctx.fillStyle = '#fff3b0'; ctx.fillText(t.word, lx, ly - 10 + bob);
+      tellWord(t.word, lx, ly - 10 + bob);
     }
   } else if (tired) {
     for (let k = 0; k < 3; k++) {   /* dizzy stars circle the head */
@@ -22683,6 +22687,21 @@ function drawShots() {
     glowDisc(sx + 3, sy + 3, 8, 'rgba(255,120,180,.6)', 0.6);
   }
 }
+/* a popup's words with their whole outline (green words on green trees could not be read), painted once and then faded as one
+   picture: seven see-through prints on top of each other left the outline dark while the words inside it faded away */
+const popPics = new Map();
+function popPic(txt, color) {
+  const key = color + txt; let c = popPics.get(key);
+  if (c) return c;
+  if (popPics.size > 60) popPics.clear();   /* (combos and scores make new words all the time) */
+  const font = 'bold 8px "Pixelify Sans",monospace';
+  ctx.font = font; c = document.createElement('canvas'); c.width = (Math.ceil(ctx.measureText(txt).width / 2) + 2) * 2; c.height = 14;
+  const g = c.getContext('2d'), m = c.width / 2; g.font = font; g.textAlign = 'center'; g.fillStyle = '#1b1220';
+  for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1]]) g.fillText(txt, m + a, 9 + b);
+  g.fillStyle = color; g.fillText(txt, m, 9);
+  if (!document.fonts || document.fonts.status === 'loaded') popPics.set(key, c);   /* (not kept in the stand-in letters while the font is still on its way) */
+  return c;
+}
 function drawParticles() {
   for (const p of parts) {
     const a = clamp(p.life / p.max, 0, 1);
@@ -22712,14 +22731,11 @@ function drawParticles() {
   ctx.textAlign = 'center';
   for (const p of pops) {
     const a = clamp(p.t / p.max, 0, 1);
-    let sx = Math.round(p.x - camX); const sy = Math.round(p.y);
-    if (L && L.levelId && isXmas(L.levelId) && sx > -30 && sx < W + 30) { const h = Math.min(W / 2, p.txt.length * 2.6 + 4); sx = Math.round(clamp(sx + 5, h, W - h)) - 5; }   /* (its middle is at sx + 5: no word is cut off at the edge) */
+    let sx = Math.round(p.x - camX), sy = Math.round(p.y); const im = popPic(p.txt, p.color || '#f6c445'), h = im.width >> 1;
+    if (sx > -30 && sx < W + 30) sx = Math.round(clamp(sx + 5, Math.min(W / 2, h + 1), Math.max(W / 2, W - h - 1))) - 5;   /* (its middle is at sx + 5: no word is cut off at the edge) */
+    if (sy > camY - 16) sy = Math.max(sy, Math.round(camY) + (L && L.arena && L.arena.state === 'fight' ? 38 : 10));   /* (nor under the boss's name bar at the top) */
     ctx.globalAlpha = Math.min(1, a * 1.6);
-    ctx.font = 'bold 8px "Pixelify Sans",monospace';
-    ctx.fillStyle = '#1b1220';
-    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1]]) ctx.fillText(p.txt, sx + 5 + a, sy + b);   /* (a whole outline: green words on green trees could not be read) */
-    ctx.fillStyle = p.color || '#f6c445';
-    ctx.fillText(p.txt, sx + 5, sy);
+    ctx.drawImage(im, sx + 5 - h, sy - 9);
     if (p.coin) { const ci = candleImg(frame, p.gold); ctx.drawImage(ci, Math.round(sx + 13 - ci.width / 2), sy - (p.gold ? 12 : 7)); }
     ctx.globalAlpha = 1;
   }
