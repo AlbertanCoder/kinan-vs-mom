@@ -169,7 +169,7 @@ html.sideways:not(.kartpad) .pad.dpad2:not(.smashpad) .acts button.pow,html.side
 @media (max-height:500px){html.sideways:not(.kartpad) .pad.dpad2:not(.smashpad) .acts{flex-direction:column;align-items:center;gap:12px}html.sideways:not(.kartpad) .pad.dpad2:not(.smashpad) .acts button.pow,html.sideways:not(.kartpad) .pad.dpad2:not(.smashpad) .acts button.spec{margin-bottom:0}}
 html.sideways:not(.kartpad) .pad.dpad2:not(.smashpad) .acts button.held{opacity:.95}
 .stage.s2play .bossline{top:4px;bottom:auto!important;font-size:11px;padding:2px 9px;line-height:1.25;max-width:min(78%,620px)!important}
-html.sideways .stage.s2play .bossline{top:40px;max-width:min(84%,680px)!important}   /* (sideways the HUD bar sits over the picture's top: the line goes just under it) */
+html:is(.sideways,.fill) .stage.s2play .bossline{top:40px;max-width:min(84%,680px)!important}   /* (sideways the HUD bar sits over the picture's top: the line goes just under it) */
 /* Worlds 12-15, holding a rope (2026-11-14): ▲ ▼ climb it, beside ◀ ▶ */
 .pad.ropepad .dpad .smashonly{display:block}.pad.ropepad .dpad{grid-template-columns:1fr .8fr 1fr;grid-template-rows:1fr 1fr}.pad.ropepad .dpad [data-k="left"]{grid-column:1;grid-row:1/3}.pad.ropepad .dpad [data-k="up"]{grid-column:2;grid-row:1;min-height:36px;font-size:18px}.pad.ropepad .dpad [data-k="down"]{grid-column:2;grid-row:2;min-height:36px;font-size:18px}.pad.ropepad .dpad [data-k="right"]{grid-column:3;grid-row:1/3}   /* ◀ [▲ over ▼] ▶ (Shad 2026-11-14) */
 /* THE CHRISTMAS CONTROLLER (2026-12-24, Shad: "it should be up, left, right, and down... more what a real analog game would be"). Left thumb: one
@@ -365,7 +365,7 @@ html.sideways{--vh:100vh}
 html.sideways body{padding:max(5px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(5px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
 html.sideways .app{gap:5px;max-width:100%;position:relative;min-height:0}
 html.sideways .hud{padding:3px 8px;gap:5px 8px;font-size:clamp(12px,1.5vw,15px)}
-html.sideways .hud{flex-wrap:nowrap}html.sideways .hud-l{flex:1 1 0;min-width:0}html.sideways .hud-l .lvl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* (one row, whatever the level is called: two rows lay over the words) */
+html:is(.sideways,.fill) .hud{flex-wrap:nowrap}html:is(.sideways,.fill) .hud-l{flex:1 1 0;min-width:0}html:is(.sideways,.fill) .hud-l .lvl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* (one row, whatever the level is called: two rows lay over the words) */
 html.sideways .hud-r{flex:0 0 auto;margin-left:auto}
 html.sideways .lvl{font-size:clamp(11px,1.3vw,14px)}
 html.sideways .hearts{font-size:14px}
@@ -421,7 +421,7 @@ html.sideways .keys,html.sideways .rotatehint,html.sideways .mobilefoot{display:
 html.sideways .dialog{font-size:clamp(13px,1.6vw,17px);padding:5px 24px 5px 6px;min-height:40px;bottom:calc(clamp(66px,10.5vmin,96px) + 8px)}
 html.sideways .dialog .portrait{width:30px;height:34px}
 html.sideways .toast{font-size:11.5px;padding:3px 8px}
-html.sideways .combo{top:44px}
+html:is(.sideways,.fill) .combo{top:44px}
 /* pause menu: two columns of smaller buttons, so all of them fit a phone's height without scrolling */
 html.sideways .pause{padding:6px}
 html.sideways .pausebox{width:min(460px,96%);padding:10px 12px;gap:8px}
@@ -470,12 +470,12 @@ html.sideways .bossline{font-size:11px;padding:2px 8px}
 /* 2026-11-03 audit (phones and tablets sideways): the thin top bar lies over the picture, so the boss's name bar went under
    it (name faint, health half hidden) - it sits just below the bar now, and a boss's story box below that; the spoken line
    at the bottom stays between the see-through buttons instead of under the thumbs */
-html.sideways .stage .bossbar{top:calc(var(--hudh) + 8px)}
-html.sideways .stage.bossmode:not(.smashmode):not(.kartmode) .dialog,html.sideways .stage.bossmode:not(.smashmode):not(.kartmode) .toast{top:calc(var(--hudh) + 52px)}
+html:is(.sideways,.fill) .stage .bossbar{top:calc(var(--hudh) + 8px)}
+html:is(.sideways,.fill) .stage.bossmode:not(.smashmode):not(.kartmode) .dialog,html:is(.sideways,.fill) .stage.bossmode:not(.smashmode):not(.kartmode) .toast{top:calc(var(--hudh) + 52px)}
 .stage.sumboss .bossbar{left:8px;transform:none;width:auto;display:flex;align-items:center;gap:7px;padding:4px 8px}.stage.sumboss .bossbar[hidden]{display:none}.stage.sumboss .bname{margin:0;font-size:10px}.stage.sumboss .pip{flex:none;width:17px}
-.stage.sumboss .toast{top:8px!important}html.sideways .stage.sumboss .toast{top:calc(var(--hudh) + 8px)!important}
-html.sideways .stage:not(.bossmode):not(.smashmode):not(.kartmode):not(.buildmode) .toast{top:calc(var(--hudh) + 8px)}   /* under the HUD bar that lies over the picture (2026-11-11 play-test: CHECKPOINT! sat on the level's name) */
-html.sideways:not(.kartpad) .stage:not(.smashmode):not(.kartmode) .bossline{max-width:calc(100% - 2 * (2 * clamp(80px,11vw,128px) + 28px));bottom:max(8px,env(safe-area-inset-bottom,0px))}
+.stage.sumboss .toast{top:8px!important}html:is(.sideways,.fill) .stage.sumboss .toast{top:calc(var(--hudh) + 8px)!important}
+html:is(.sideways,.fill) .stage:not(.bossmode):not(.smashmode):not(.kartmode):not(.buildmode) .toast{top:calc(var(--hudh) + 8px)}   /* under the HUD bar that lies over the picture (2026-11-11 play-test: CHECKPOINT! sat on the level's name) */
+html:is(.sideways,.fill):not(.kartpad) .stage:not(.smashmode):not(.kartmode) .bossline{max-width:calc(100% - 2 * (2 * clamp(80px,11vw,128px) + 28px));bottom:max(8px,env(safe-area-inset-bottom,0px))}
 /* V1 story lines: the subtitle at the bottom of the map picture (in a level it is #storyLine, a .bossline) */
 .storysub{position:absolute;left:50%;transform:translateX(-50%);bottom:13.5%;z-index:5;   /* just above the map's stop-name plaque (y 210-234 of 240) */width:max-content;max-width:92%;padding:4px 11px;border-radius:6px;background:rgba(17,19,43,.9);border:2px solid var(--edge);color:#f4f1e8;font-family:Nunito,system-ui,sans-serif;font-size:clamp(11px,2.3vw,15px);line-height:1.25;pointer-events:none;text-align:center}
 .storysub b{color:var(--gold)}
@@ -760,7 +760,7 @@ html.tier2 .iconbtn{border-color:var(--gold)}
    Family Brawl, Kart and the Builder keep their own thumb deck.
    ============================================================ */
 html.sideways{--hudh:30px;--padL:max(10px,env(safe-area-inset-left,0px));--padR:max(10px,env(safe-area-inset-right,0px))}
-html.sideways .hud{padding:1px 8px;border-width:2px}html.sideways .hud .iconbtn{min-height:30px;height:30px}   /* a slimmer HUD bar: every pixel of height goes to the picture */
+html:is(.sideways,.fill) .hud{padding:1px 8px;border-width:2px}html:is(.sideways,.fill) .hud .iconbtn{min-height:30px;height:30px}   /* a slimmer HUD bar: every pixel of height goes to the picture */
 /* 2026-10-28 (Shad): phones AND tablets held sideways — the picture fills the screen and big see-through buttons sit ON it,
    in the bottom corners: ◀ ▶ bottom-left, JUMP bottom-right with POW raised beside it. This replaces pass A's gutters/row. */
 html.sideways{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -781,7 +781,24 @@ html.sideways:not(.kartpad) .pad.ropepad:not(.smashpad) .dpad [data-k="up"],html
 html.sideways:not(.kartpad) .pad:not(.smashpad) .acts button.jump{order:2;width:clamp(98px,13.5vw,152px);height:clamp(98px,13.5vw,152px);border-radius:50%;font-size:19px;background:rgba(246,196,69,.45);border-color:rgba(255,236,170,.9)}
 html.sideways:not(.kartpad) .pad:not(.smashpad) .acts button.pow,html.sideways:not(.kartpad) .pad:not(.smashpad) .acts button.spec{order:1;width:clamp(68px,9vw,104px);height:clamp(68px,9vw,104px);border-radius:50%;font-size:14px;margin-bottom:clamp(40px,6vw,70px)}
 html.sideways:not(.kartpad) .pad:not(.smashpad) button.held{opacity:1;background:rgba(255,255,255,.32)}
-html.sideways .stage:not(.smashmode):not(.kartmode) .dialog{bottom:auto;top:calc(var(--hudh) + 12px)}   /* story boxes sit at the top: the bottom corners belong to the thumbs */
+html:is(.sideways,.fill) .stage:not(.smashmode):not(.kartmode) .dialog{bottom:auto;top:calc(var(--hudh) + 12px)}   /* story boxes sit at the top: the bottom corners belong to the thumbs */
+/* THE PICTURE FILLS THE SCREEN (2026-12-24, Shad: "the entire game fits every screen it's on"). html.fill: a level is on. The picture goes from edge to edge (under the
+   camera notch too), draw() shows as much more of the level as the screen has room for, and everything a thumb or an eye needs stays inside the safe edges. The party games keep theirs */
+html.fill{--hudh:34px;--padL:max(10px,env(safe-area-inset-left,0px));--padR:max(10px,env(safe-area-inset-right,0px));--padT:env(safe-area-inset-top,0px)}
+html.fill.sideways{--hudh:calc(30px + var(--padT))}html.fill.uprightplay{--hudh:calc(40px + var(--padT))}
+html.fill body{padding:0!important;background:#0a0b18}
+html.fill .app{position:static!important;max-width:none!important;width:100%;padding:0;gap:0}
+html.fill .stage:not(.smashmode):not(.kartmode):not(.buildmode){position:fixed;inset:0;width:auto!important;height:auto!important;max-width:none!important;aspect-ratio:auto;margin:0!important;border:0;border-radius:0;box-shadow:none;padding:0}
+html.fill .stage canvas#cv{object-fit:contain}
+html.fill .app .hud{position:fixed!important;top:calc(var(--padT) + 4px)!important;left:var(--padL)!important;right:var(--padR)!important;width:auto!important;transform:none!important;margin:0;box-sizing:border-box;z-index:7;background:rgba(14,16,44,.62);border-color:rgba(255,255,255,.35)}
+html.fill:not(.sideways) .hud{padding:1px 10px;border-width:2px}
+html.fill.uprightplay .pad{position:fixed;left:0;right:0;top:auto;bottom:max(8px,env(safe-area-inset-bottom,0px));margin:0 8px;z-index:6;background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;height:auto!important;padding:0!important}
+html.fill .rotatehint,html.fill .mobilefoot{display:none!important}
+@media (min-width:900px) and (min-height:600px){html.fill.sideways .stage .toast{font-size:16px!important;padding:6px 14px}}   /* (a tablet has room for bigger words) */
+html.fill.uprightplay .hud{gap:4px 6px;padding:1px 6px}html.fill.uprightplay .hud-r{flex:0 0 auto;margin-left:auto}html.fill.uprightplay .hearts{flex:none}
+html.fill.uprightplay .stage.s2play.xmasplay .bossline,html.fill.uprightplay .stage .bossline{top:auto!important;bottom:calc(270px + env(safe-area-inset-bottom,0px))!important}
+html.fill.uprightplay .stage.s2play.xmasplay.pzroom .toast.pztitle{bottom:calc(270px + env(safe-area-inset-bottom,0px))}
+html.fill .keys{position:fixed;left:0;right:0;bottom:6px;z-index:5;color:#fff;opacity:.72;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
 /* pass A: the simple Pets screen — a picture, the name, one power line; tap to take along */
 .petgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0}
 .petcard{display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 8px;background:var(--panel);border:3px solid var(--panel2);border-radius:12px;color:var(--text);font:inherit;cursor:pointer;text-align:center;min-height:44px}
@@ -905,10 +922,10 @@ html.uprightplay .stage.s2play.xmasplay .bossline{top:calc(100% + 12px)!importan
 html.uprightplay .stage.s2play.xmasplay .toast{margin-top:0}
 html.uprightplay .stage.s2play.xmasplay.pzroom .toast.pztitle{top:auto!important;bottom:5px}
 /* the fight at the top of a big Christmas climb: the floor (Fizz's numbers!) is at the very bottom, so the talk goes to the top */
-.stage.s2play.sumboss.sumtop .bossline{top:34px!important;bottom:auto!important}html.sideways .stage.s2play.sumboss.sumtop .bossline{top:calc(var(--hudh) + 34px)!important}.stage.s2play.sumboss.sumtop .toast{top:36px!important}html.sideways .stage.s2play.sumboss.sumtop .toast{top:calc(var(--hudh) + 36px)!important}
+.stage.s2play.sumboss.sumtop .bossline{top:34px!important;bottom:auto!important}html:is(.sideways,.fill) .stage.s2play.sumboss.sumtop .bossline{top:calc(var(--hudh) + 34px)!important}.stage.s2play.sumboss.sumtop .toast{top:36px!important}html:is(.sideways,.fill) .stage.s2play.sumboss.sumtop .toast{top:calc(var(--hudh) + 36px)!important}
 /* a Christmas boss's hint lies over his own name bar for a moment, never over the scoreboard or what he shows */
 .stage.xmasplay.bossmode:not(.sumboss):has(.toast:not([hidden])) .bossbar{visibility:hidden}
-.stage.xmasplay.bossmode:not(.sumboss) .toast{top:6px}html.sideways .stage.xmasplay.bossmode:not(.sumboss):not(.smashmode):not(.kartmode) .toast{top:calc(var(--hudh) + 8px)}
+.stage.xmasplay.bossmode:not(.sumboss) .toast{top:6px}html:is(.sideways,.fill) .stage.xmasplay.bossmode:not(.sumboss):not(.smashmode):not(.kartmode) .toast{top:calc(var(--hudh) + 8px)}
 @media (orientation:landscape) and (max-height:500px){.titlego{margin:4px 0 0;gap:8px}.titlerow .titlebtn{min-height:42px}}
 /* the title screen (Shad, 2026-10-29): Kinan's picture, the title, PLAY, Start over / Menu and the golden-candle line,
    the same upright and sideways. Upright: one centred column in the middle of the panel. Sideways on a phone (Shad's
@@ -1480,17 +1497,17 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
      file; registry.js holds the data contract and loads them (window.KinanLevels). -->
 <!-- KV_BUILD: this build's number, the same as sw.js CACHE (app/tests/unit/levels-registry.test.ts checks). Every script is
      asked for with ?v=KV_BUILD, so an old copy kept by the browser is never mixed with a new page. Bump both together. -->
-<script>window.KV_BUILD='9701';
+<script>window.KV_BUILD='9702';
 /* a script of the page that did not arrive is asked for again, three times */
 window.kvAgain=function(s,n){n=n||1;if(n>3)return;setTimeout(function(){var t=document.createElement('script');t.src=s.src.replace(/&r=.*$/,'')+'&r='+n;t.onerror=function(){window.kvAgain(t,n+1);};document.head.appendChild(t);},400*n);};</script>
-<script src="levels/manifest.js?v=9701" onerror="kvAgain(this)"></script>
-<script src="levels/registry.js?v=9701" onerror="kvAgain(this)"></script>
+<script src="levels/manifest.js?v=9702" onerror="kvAgain(this)"></script>
+<script src="levels/registry.js?v=9702" onerror="kvAgain(this)"></script>
 <!-- V1: the Worlds 1-5 story lines (GENERATED by tools/story-lines.mjs; block "STORY LINES" plays them) -->
-<script src="audio/lines/lines.js?v=9701" onerror="kvAgain(this)"></script>
-<script src="audio/dad-lines.js?v=9701" onerror="kvAgain(this)"></script>
-<script src="audio/story-fixes.js?v=9701" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips.js?v=9701" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips-all.js?v=9701" onerror="kvAgain(this)"></script>
+<script src="audio/lines/lines.js?v=9702" onerror="kvAgain(this)"></script>
+<script src="audio/dad-lines.js?v=9702" onerror="kvAgain(this)"></script>
+<script src="audio/story-fixes.js?v=9702" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips.js?v=9702" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips-all.js?v=9702" onerror="kvAgain(this)"></script>
 <script>
 /* ============================================================
    M1 QUARANTINE — legacy 3D experiment (reference only)
@@ -1572,7 +1589,13 @@ const store = {
 const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 let toastHold = 0;   /* a banner that must stay readable (LEVEL CLEAR) holds other toasts off until this time (ms) */
 
-const T = 16, ROWS = 15, H = 240, W = 432, GROUND = 11;
+const T = 16, ROWS = 15, GROUND = 11;
+/* THE PICTURE FILLS THE SCREEN (2026-12-24, Shad: "Fix it where the entire screen, the entire game fits every screen it's on").
+   The game is PLAYED on the same 432 x 240 window as always (GW x GH: the camera, who wakes up when, every arena), so nothing about the
+   feel changes. Only while a frame is DRAWN are W and H the size of the real screen (VW x VH): a wide phone shows more of the level on
+   both sides, a squarer tablet more ground below. draw() sets them and puts them back; fitPicture() measures the screen */
+const GW = 432, GH = 240, VW_MAX = 760, VH_MAX = 1000;
+let W = GW, H = GH, VW = GW, VH = GH, VT = 0;
 const RUN_MAX = 3.0, JUMP_V = -8.2, AIR_JUMP_V = -7.4, MAX_FALL = 8.6;
 const GRAV_HOLD = 0.38, GRAV_TAP = 0.48, GRAV_FALL = 0.62;
 /* ============================================================
@@ -5730,7 +5753,7 @@ const END_HOME = [   /* home in Saskatoon, in the yard: the house, the garage, D
     frontDeco: [[0.42, 0, 0.58, 0.6, '#6b3f18'], [0.1, 0.35, 0.3, 0.75, '#9fd3ff'], [0.7, 0.35, 0.9, 0.75, '#9fd3ff']],
     backDeco: [[0.15, 0, 0.3, 0.55, '#4a2c1a'], [0.5, 0.35, 0.85, 0.75, '#ffe58a'], [0, 0, 1, 0.08, '#6f4a26']] },
   { x: 120, z: 80, w: 70, h: 46, d: 70, side: '#c9c2b4', front: '#d8d2c4', back: '#b8b2a4', dark: '#9a948a', top: '#5a5f7a', frontDeco: [[0.1, 0, 0.9, 0.75, '#8a8f96']] },
-  { x: 120, z: 10, w: 60, h: 22, d: 30, side: '#efeaf6', front: '#efeaf6', back: '#d8d2e6', dark: '#b7afc9', top: '#7d7593', frontDeco: [[0.6, 0.4, 0.95, 0.9, '#9fd3ff']] },
+  { x: 120, z: 10, w: 60, h: 22, d: 30, side: '#8a9099', front: '#959ba5', back: '#7a8089', dark: '#5c616b', top: '#6a707a', frontDeco: [[0.6, 0.4, 0.95, 0.9, '#9fd3ff']] },
   { x: -190, z: 40, w: 24, h: 90, d: 24, side: '#3fa34d', front: '#3fa34d', back: '#2f8a3c', dark: '#2f6b3a', top: '#57c46b' },
   { x: 200, z: 140, w: 26, h: 80, d: 26, side: '#3fa34d', front: '#3fa34d', back: '#2f8a3c', dark: '#2f6b3a', top: '#57c46b' },
   { x: -10, z: 150, w: 360, h: 14, d: 4, side: '#c99a5c', front: '#c99a5c', back: '#a8784a', dark: '#8a6440', top: '#d9b07a' }
@@ -9579,7 +9602,7 @@ let L = null, P = null;
 let foes = [], shots = [], blasts = [], allyShots = [], bosses = [], allies = [], items = [];
 let candles = [], pops = [], parts = [], rings = [], trail = [];
 let pets = { cats: [], dogs: [] }, dad = null, bro = null, crate = null, friendPlatforms = [];
-let camX = 0, camY = 0, viewW = W, viewH = H, shake = 0, hitStop = 0, frame = 0, running = false, paused = false, pausedByUser = false;
+let camX = 0, camY = 0, viewW = GW, viewH = GH, shake = 0, hitStop = 0, frame = 0, running = false, paused = false, pausedByUser = false;
 let camLead = 0;   /* M3 §3 lookahead lead — the new game's eased camera lead */
 let boss = 'off', got = 0, totalCandles = 0, nextHeartAt = 25;
 let score = 0, combo = 0, comboT = 0, bestCombo = 0, deaths = 0, heartsLost = 0, stageTime = 0;
@@ -12504,7 +12527,7 @@ function petPoof(pet, S, quiet, rescue, above) {
     if (above != null && st.y > above) continue;   /* (out of a castle's flood: only a footstep above it) */
     if (famOverlaps(st.x - PET_W / 2, st.y - pet.h, PET_W, pet.h)) continue;
     if (!quiet && Math.abs(st.x - pet.x - PET_W / 2) < 16 && Math.abs(st.y - pet.y - pet.h) < 24) { if (rescue) continue; return false; }   /* that close it walks (out of trouble: a spot a little further) */
-    const seen = pet.x + PET_W > camX && pet.x < camX + W;
+    const seen = pet.x + PET_W > eyeL() && pet.x < eyeR();
     if (!quiet && seen) dust(pet.x + PET_W / 2, pet.y + pet.h, 6);
     pet.x = st.x - PET_W / 2; pet.y = st.y - pet.h; pet.vx = 0; pet.vy = 0; pet.onGround = st.k === 'g';
     pet.face = P.x + P.w / 2 >= st.x ? 1 : -1;
@@ -12559,7 +12582,7 @@ function petStep(pet, S, k, gi) {
   const st = (j) => S.list[j - S.base];
   const kc = P.x + P.w / 2, kfeet = P.y + P.h;
   const kStands = n > 0 && !S.air;   /* he is on the ground (or on a ladder, in water) where he left his last footstep */
-  const seen = pet.x + PET_W > camX - 4 && pet.x < camX + W + 4;
+  const seen = pet.x + PET_W > eyeL() - 4 && pet.x < eyeR() + 4;
   pb.off = seen ? 0 : pb.off + 1;
   if (pb.cool > 0) pb.cool--;
   pet.s2swim = false; pet.s2climb = false;
@@ -12796,7 +12819,7 @@ function famLeapPath() {
   for (const [sx, dy] of xs) {
     const spot = famStand(Math.round(sx), dy);
     if (!spot) continue;
-    const left = spot.x + FAM_W / 2 < camX + W / 2, ex = left ? camX - FAM_W - 2 : camX + W + 2;
+    const left = spot.x + FAM_W / 2 < camX + W / 2, ex = left ? eyeL() - FAM_W - 2 : eyeR() + 2;
     const tries = [
       (t) => [ex + (spot.x - ex) * t, spot.y - 30 + 30 * t - 46 * Math.sin(Math.PI * t)],   /* in from the side, over a hop */
       (t) => [ex + (spot.x - ex) * t, -FAM_H - 6 + (spot.y + FAM_H + 6) * t * t],           /* from the top corner */
@@ -12857,7 +12880,7 @@ function famOut(h) {
   const x0 = h.x;
   famStep(h, dir);
   h.outStill = Math.abs(h.x - x0) < 0.5 ? (h.outStill || 0) + 1 : 0;
-  if (h.x < camX - 50 || h.x > camX + W + 50 || h.y > H + 8) return true;
+  if (h.x < eyeL() - 50 || h.x > eyeR() + 50 || h.y > H + 8) return true;
   if (h.outStill > 12) { dust(h.x + 6, h.y + h.h, 8); sparks(h.x + 6, h.y + 6, 6, ['#fff', '#f6c445']); return true; }
   return false;
 }
@@ -12869,7 +12892,7 @@ function callDad(mode) {
     if (inBoss) dadUsedBoss = true; else dadUsedStage = true;
   }
   if (dad) return;
-  dad = { x: Math.max(camX - 20, P.x - W * 0.5), y: (GROUND - 2) * T, w: 12, h: 18, state: 'in', t: 0, mode: mode, vac: 0, vacTarget: null, face: 1, mom: worldOf(L.i) > 1 && mode === 'heal' };
+  dad = { x: Math.max(eyeL() - 20, P.x - VW * 0.5), y: (GROUND - 2) * T, w: 12, h: 18, state: 'in', t: 0, mode: mode, vac: 0, vacTarget: null, face: 1, mom: worldOf(L.i) > 1 && mode === 'heal' };
   famStart(dad);   /* fixes run 2: along the ground like Kinan, or a leap in from the screen edge */
   if (dad.how === 'none') { dad.how = 'wait'; dad.waitT = 0; }   /* Kinan is up in the air: he comes once there is somewhere to stand */
   SFX.dad();
@@ -12947,7 +12970,7 @@ function updateDad() {
 }
 function callBro() {
   if (bro || P.dead) return;
-  bro = { x: Math.max(camX - 30, P.x - W * 0.55), y: P.y + P.h - 18, vy: 0, base: P.y + P.h - 18, state: 'in', t: 0 };
+  bro = { x: Math.max(eyeL() - 30, P.x - VW * 0.55), y: P.y + P.h - 18, vy: 0, base: P.y + P.h - 18, state: 'in', t: 0 };
   famStart(bro);   /* fixes run 2: along the ground like Kinan, or a leap in from the screen edge */
   if (bro.how === 'none') { bro.how = 'wait'; bro.waitT = 0; }   /* Kinan is up in the air: he comes once there is somewhere to stand */
   SFX.dad();
@@ -13570,8 +13593,8 @@ function drawS2Front() {
   for (const r of S.water) {
     const x0 = Math.max(0, r.x0 - ox), x1 = Math.min(W, r.x1 - ox);
     if (x1 <= x0 || r.y1 < camY || r.y0 > camY + H) continue;
-    ctx.fillStyle = 'rgba(46,130,214,.42)'; ctx.fillRect(x0, r.y0, x1 - x0, r.y1 - r.y0);
-    ctx.fillStyle = 'rgba(20,70,150,.25)'; ctx.fillRect(x0, r.y0 + 24, x1 - x0, Math.max(0, r.y1 - r.y0 - 24));
+    ctx.fillStyle = 'rgba(46,130,214,.42)'; ctx.fillRect(x0, r.y0, x1 - x0, deepTo(r.y1) - r.y0);
+    ctx.fillStyle = 'rgba(20,70,150,.25)'; ctx.fillRect(x0, r.y0 + 24, x1 - x0, Math.max(0, deepTo(r.y1) - r.y0 - 24)); deepShade(x0, x1 - x0, r.y1);
     for (let x = x0; x < x1; x += 4) { const k = Math.round(Math.sin((x + ox) / 7 + frame / 12) * 1.5); ctx.fillStyle = 'rgba(214,240,255,.85)'; ctx.fillRect(x, r.y0 + k, 4, 2); }
   }
 }
@@ -13622,7 +13645,7 @@ function drawS2Hazards() {
   for (const Z of L.s2.hazards) {
     const x0 = Math.max(0, Z.x0 - ox), x1 = Math.min(W, Z.x1 - ox); if (x1 <= x0) continue;
     const RS = S2_RISES[Z.look] || S2_RISES.glitch, top = Z.y0 + 4;
-    ctx.fillStyle = Z.look === 'snow' ? 'rgba(160,190,220,.9)' : RS.fill.replace(/[0-9.]+\)$/, '.92)'); ctx.fillRect(x0, top, x1 - x0, Z.y1 - top + 8);
+    ctx.fillStyle = Z.look === 'snow' ? 'rgba(160,190,220,.9)' : RS.fill.replace(/[0-9.]+\)$/, '.92)'); ctx.fillRect(x0, top, x1 - x0, deepTo(Z.y1) - top + 8); deepShade(x0, x1 - x0, Z.y1);
     for (let x = x0; x < x1; x += 4) { const k = Math.round(Math.sin((x + ox) / 6 + frame / 7) * 1.5); ctx.fillStyle = Z.look === 'snow' ? '#ffffff' : RS.top; ctx.fillRect(x, top + k, 4, 2); }
     for (let i = 0; i < 5; i++) { const gx = x0 + ((i * 37 + frame * (i % 2 + 1)) % Math.max(1, x1 - x0)), gy = top + 5 + ((i * 13 + (frame >> 1)) % Math.max(1, Z.y1 - top - 4)); ctx.fillStyle = RS.bits[i % 2]; ctx.fillRect(gx, gy, 2, 2); }
   }
@@ -14499,7 +14522,7 @@ function pzSet() {   /* the first frame of the level (while it is being built, L
 const pzIn = (R) => P.x + P.w / 2 > R.x0 + 4 && P.x + P.w / 2 < R.x0 + PZ_COLS * T - 4 && P.y + P.h > R.fy - PZ_UP * T && P.y < R.fy + T;
 /* in a room the talk goes to the floor strip at the bottom (as in a boss fight): on top it would hide what he has to read */
 let pzTalkLow = false;
-{ const s = document.createElement('style'); s.textContent = '.stage.s2play.pzroom .bossline{top:auto!important;bottom:5px!important}html.sideways .stage.s2play.pzroom .bossline{max-width:min(74%,560px)!important}.stage.s2play.pzroom .toast{margin-top:0}.stage.s2play.pzroom .toast.pztitle{top:69%!important}'; document.head.appendChild(s); }
+{ const s = document.createElement('style'); s.textContent = '.stage.s2play.pzroom .bossline{top:auto!important;bottom:5px!important}html:is(.sideways,.fill) .stage.s2play.pzroom .bossline{max-width:min(74%,560px)!important}.stage.s2play.pzroom .toast{margin-top:0}.stage.s2play.pzroom .toast.pztitle{top:69%!important}'; document.head.appendChild(s); }
 const pzNow = () => (L && L.s2 && L.s2.pz && L.pzAt && L.s2.pz.find(pzIn)) || null;
 const pzSay = (R, key, back) => { const q = R.say[key]; if (q) s2Say(q[0], q[1], 0, back); };
 const pzPop = (R, x, y, txt, col, t) => popIn(R.x0 + x - txt.length * 2.6, R.fy + y, txt, t || 60, col || '#fff');
@@ -15692,7 +15715,7 @@ function s2TorchDark(a, b, ox, e0, e1) {
     ctx.fillStyle = dark; ctx.fillRect(0, Y - 4, W, y0 + 4); ctx.fillRect(0, Y + y1, W, H + 4 - y1); ctx.fillRect(0, Y + y0, x0, y1 - y0); ctx.fillRect(x1, Y + y0, W - x1, y1 - y0);
     ctx.drawImage(im, lx, Y + ly); return;
   }
-  const c = s2TorchDark.c || (s2TorchDark.c = document.createElement('canvas')); if (c.width !== W) { c.width = W; c.height = H; }
+  const c = s2TorchDark.c || (s2TorchDark.c = document.createElement('canvas')); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
   ctx = c.getContext('2d');
   ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H); ctx.fillStyle = dark; ctx.fillRect(a, 0, b - a, H);
   ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(cut, lx, ly);
@@ -17641,7 +17664,7 @@ function drawS2Bosses() {
       if (B.state !== 'wait' && B.tideY < B.bottom + 30) {   /* the glitch tide: magenta water with glitchy squares */
         const x0 = Math.max(0, B.x0 - ox), x1 = Math.min(W, B.x1 - ox), top = B.tideY;
         if (x1 > x0) {
-          const RS = S2_RISES[B.look] || S2_RISES.glitch; ctx.fillStyle = RS.fill; ctx.fillRect(x0, top, x1 - x0, Math.max(0, B.bottom + 32 - top));
+          const RS = S2_RISES[B.look] || S2_RISES.glitch; ctx.fillStyle = RS.fill; ctx.fillRect(x0, top, x1 - x0, Math.max(0, (H > GH ? Math.max(B.bottom + 32, Math.round(camY) + H) : B.bottom + 32) - top));
           for (let x = x0; x < x1; x += 4) { const k = Math.round(Math.sin((x + ox) / 6 + frame / 7) * 2); ctx.fillStyle = RS.top; ctx.fillRect(x, top + k, 4, 2); }
           for (let i = 0; i < 10; i++) { const gx = x0 + ((i * 53 + frame * (i % 3 + 1)) % Math.max(1, x1 - x0)), gy = top + 6 + ((i * 37 + frame) % 60); ctx.fillStyle = RS.bits[i % 2]; ctx.fillRect(gx, gy, 3, 3); }
           if (B.look === 'gargoyle' && B.state === 'rise') s2GargoyleChaser(B, ox);
@@ -18277,7 +18300,7 @@ function updateShots() {
       } else if (P.rush <= 0) hurt(s.x);
     }
     if ((s.kind === 'wave' && s.life <= 0) || s.y > GROUND * T + 12 || s.life <= 0) s.gone = true;
-    if (s.x < camX - 80 || s.x > camX + W + 80) s.gone = true;
+    if (s.x < eyeL() - 80 || s.x > eyeR() + 80) s.gone = true;
   }
   shots = shots.filter((s) => !s.gone);
 
@@ -19279,15 +19302,16 @@ function run() {
    ============================================================ */
 const skyCache = {};
 function drawSky(i, th) {
-  if (!skyCache[i]) {
+  const key = i + '|' + W + 'x' + H;
+  if (!skyCache[key]) {
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d');
     const g = x.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
     x.fillStyle = g; x.fillRect(0, 0, W, H);
-    skyCache[i] = c;
+    skyCache[key] = c;
   }
-  ctx.drawImage(skyCache[i], 0, 0);
+  ctx.drawImage(skyCache[key], 0, 0);
 }
 /* A FAR-OFF LAYER KEPT AS A PICTURE (2026-12-23): some backdrops drew several hundred little windows or bricks every frame, though
    nothing in them moves but the slow scroll. bgKeep paints such a layer once, BG_M pixels wider than the screen on both sides, and
@@ -19297,6 +19321,7 @@ const BG_M = 48, bgKept = {};
 function bgKeep(id, p, tick, y0, h, paint) {
   const roll = p != null; p = Math.round(p || 0);   /* p null: a layer that does not scroll */
   if (viewW !== W) { paint(p); return; }
+  if (W !== GW) id += '|' + W;
   let S = bgKept[id];
   if (!S) { const c = document.createElement('canvas'); c.width = W + BG_M * 2; c.height = h; S = bgKept[id] = { c: c, x: c.getContext('2d'), L: null, p: 0, t: null }; }
   if (S.L !== L || S.t !== tick || Math.abs(p - S.p) > BG_M) {
@@ -19730,7 +19755,7 @@ function drawEarth(th, gy, p3) { if (gy < H + 8) ctx.drawImage(th.xskin === 'clo
 /* a real pit (no ground all the way down) gets its earth wall right up to the rim: with one block of sky left on top it looked like a shallow, flat ditch */
 function drawPitWalls(th, p3) {
   if (camY !== 0) return;
-  const gy = 12 * T, off = (((-8 - p3) % 32) + 32) % 32, end = Math.min(L.w - 1, Math.floor(camX / T) + 28);
+  const gy = 12 * T, off = (((-8 - p3) % 32) + 32) % 32, end = Math.min(L.w - 1, Math.floor((camX + W) / T) + 1);
   const hole = (c) => c >= 0 && c < L.w && !tileAt(c, 12) && !tileAt(c, 13) && !tileAt(c, 14);
   let tx = Math.max(0, Math.floor(camX / T)); while (hole(tx) && hole(tx - 1)) tx--;
   for (; tx <= end; tx++) {
@@ -19742,8 +19767,8 @@ function drawPitWalls(th, p3) {
   }
 }
 function earthWall(col) {
-  if (earthKept[col]) return earthKept[col];
-  const c = earthKept[col] = document.createElement('canvas'), w = c.width = W + 64, h = c.height = H - 176 + 16, x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
+  const key = col + W + 'x' + H; if (earthKept[key]) return earthKept[key];
+  const c = earthKept[key] = document.createElement('canvas'), w = c.width = W + 64, h = c.height = H - 176 + 16, x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
   x.fillStyle = col; x.fillRect(0, 0, w, h);
   g.addColorStop(0, 'rgba(0,0,0,.40)'); g.addColorStop(0.75, 'rgba(0,0,0,.88)'); x.fillStyle = g; x.fillRect(0, 0, w, h);   /* (nearly black at the bottom: a hole, not a floor) */
   for (let r = 0; r * 12 < h; r++) for (let k = -1; k * 32 < w; k++) {
@@ -19756,8 +19781,8 @@ function earthWall(col) {
 }
 /* up in the clouds a gap has no stones behind it: it goes down through more clouds, bluer the deeper */
 function cloudWell() {
-  if (earthKept.cloud) return earthKept.cloud;
-  const c = earthKept.cloud = document.createElement('canvas'), w = c.width = W + 64, h = c.height = H - 176 + 16, x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
+  const key = 'cloud' + W + 'x' + H; if (earthKept[key]) return earthKept[key];
+  const c = earthKept[key] = document.createElement('canvas'), w = c.width = W + 64, h = c.height = H - 176 + 16, x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, '#6a74c4'); g.addColorStop(1, '#2c2c74'); x.fillStyle = g; x.fillRect(0, 0, w, h);
   for (const [y, r, o, col] of [[50, 15, 16, 'rgba(78,86,170,.9)'], [38, 14, 0, 'rgba(104,114,196,.85)'], [24, 13, 16, 'rgba(140,152,222,.8)'], [8, 13, 0, 'rgba(190,200,244,.85)'], [-5, 12, 16, 'rgba(232,238,255,.9)']]) {
     x.fillStyle = col; for (let k = -1; k * 32 < w + 32; k++) { x.beginPath(); x.arc(k * 32 + o, y, r, 0, 6.284); x.fill(); x.beginPath(); x.arc(k * 32 + o + 15, y + 2, r - 4, 0, 6.284); x.fill(); }
@@ -19767,13 +19792,13 @@ function cloudWell() {
 /* stable ambient specks per world (no per-frame randomness) */
 const AMB = {};
 function ambientFor(bg) {
-  if (AMB[bg]) return AMB[bg];
+  const key = bg + W; if (AMB[key]) return AMB[key];
   let seed = 2166136261;
   for (let i = 0; i < bg.length; i++) seed = ((seed ^ bg.charCodeAt(i)) * 16777619) >>> 0;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   const arr = [];
   for (let i = 0; i < 34; i++) arr.push({ x: rnd() * W, y: 18 + rnd() * 150, s: 0.15 + rnd() * 0.65, p: rnd() * 6.283, z: rnd() });
-  AMB[bg] = arr;
+  AMB[key] = arr;
   return arr;
 }
 function drawAtmosphere(th) {
@@ -20184,16 +20209,16 @@ function xSkinSlope(th, t, tx, ty, x, y) {
   }
 }
 const tileLive = (t) => t === 3 || t === 6;   /* gifts and springs move by themselves */
-let groundShade = null;
+let groundShade = null, groundShadeH = 0;
 function drawTiles(th) {
   const x0 = Math.max(0, Math.floor(camX / T) - 1), x1 = Math.min(L.w - 1, Math.ceil((camX + viewW) / T) + 1), up = L.up | 0, cam = Math.round(camX);
-  const y0 = up ? Math.max(-up, Math.floor(camY / T)) : 0, y1 = up ? Math.min(ROWS - 1, Math.floor((camY + viewH) / T)) : ROWS - 1;
+  const y0 = up ? Math.max(-up, Math.floor((camY - VT) / T)) : 0, y1 = up ? Math.min(ROWS - 1, Math.floor((camY + viewH) / T)) : ROWS - 1;
   if (viewW === W && !builder && x1 >= x0) {
     drawChunks('tiles', [th.ground, th.top, th.brick, th.tileBg || th.bg, th.xskin || '', L.pzClear ? L.pzClear.size : 0, L.pipeCells ? L.pipeCells.size : 0, L.sink ? L.sink.kind : '', L.arena ? L.arena.gateL + '/' + L.arena.gateR : ''].join(), x0, x1, y0, y1,
       (a, b, c, d, ox, oy) => paintTiles(th, a, b, c, d, ox, oy, 1));
     paintTiles(th, x0, x1, y0, y1, cam, 0, 2);
   } else paintTiles(th, x0, x1, y0, y1, cam, 0, 0);
-  if (!groundShade) { groundShade = ctx.createLinearGradient(0, GROUND * T, 0, H); groundShade.addColorStop(0, 'rgba(0,0,0,.02)'); groundShade.addColorStop(1, 'rgba(0,0,0,.45)'); }
+  if (!groundShade || groundShadeH !== H) { groundShadeH = H; groundShade = ctx.createLinearGradient(0, GROUND * T, 0, H); groundShade.addColorStop(0, 'rgba(0,0,0,.02)'); groundShade.addColorStop(1, 'rgba(0,0,0,.45)'); }
   ctx.fillStyle = groundShade; ctx.fillRect(0, GROUND * T, viewW, H - GROUND * T);
 }
 /* which: 0 every block, 1 only the ones that stay still, 2 only the ones that move by themselves; (ox, oy) is the picture's top left in the level */
@@ -20413,7 +20438,7 @@ function vaderScoutTargets() {
   const out = [];
   if (!hasPet('cat2')) return out;
   const up = L.up | 0, x0 = Math.floor(camX / T) - 1, x1 = Math.ceil((camX + viewW) / T) + 1;
-  const y0 = up ? Math.max(-up, Math.floor(camY / T)) : 0, y1 = up ? Math.min(ROWS - 1, Math.floor((camY + viewH) / T)) : ROWS - 1;
+  const y0 = up ? Math.max(-up, Math.floor((camY - VT) / T)) : 0, y1 = up ? Math.min(ROWS - 1, Math.floor((camY + viewH) / T)) : ROWS - 1;
   for (let ty = y0; ty <= y1; ty++) for (let tx = Math.max(0, x0); tx <= Math.min(L.w - 1, x1); tx++) {
     if (L.g[(ty + up) * L.w + tx] === 3) out.push({ x: tx * T - Math.round(camX), y: ty * T, w: T, h: T });
   }
@@ -23275,7 +23300,7 @@ function drawStageWeather() {
   }
 }
 function drawVignette(light) {
-  const k = light ? 1 : 0;
+  const k = (light ? 1 : 0) + '|' + W + 'x' + H;
   if (!vignettes[k]) {
     const c = vignettes[k] = document.createElement('canvas'); c.width = W; c.height = H;
     const v = c.getContext('2d');
@@ -23292,7 +23317,7 @@ let flatShade = null;
 function drawFlat3D(th) {
   const up = L.up | 0;
   const x0 = Math.max(0, Math.floor(camX / T) - 1), x1 = Math.min(L.w - 1, Math.ceil((camX + viewW) / T) + 1);
-  const y0 = up ? Math.max(-up, Math.floor(camY / T)) : 0, y1 = up ? Math.min(ROWS - 1, Math.floor((camY + viewH) / T)) : ROWS - 1;
+  const y0 = up ? Math.max(-up, Math.floor((camY - VT) / T)) : 0, y1 = up ? Math.min(ROWS - 1, Math.floor((camY + viewH) / T)) : ROWS - 1;
   const faces = (a, b, c, d, ox, oy) => {
     for (let ty = c; ty <= d; ty++) for (let tx = a; tx <= b; tx++) {
       if (!L.g[(ty + up) * L.w + tx]) continue;
@@ -23312,7 +23337,89 @@ function drawFlat3D(th) {
   ctx.fillStyle = flatShade;
   ctx.fillRect(0, 0, W, H);
 }
+/* under the level's last row a taller picture shows more of the same ground (or of the same deep hole), darker and darker */
+/* what is under the ground when the picture is taller than the level (a tablet): the same earth, going on down, darker the deeper.
+   A pit stays a pit all the way: its own dark wall (or its water, drawS2Hazards) is already there */
+function earthBelow(th) {   /* 8 by 8 blocks of the inside of the ground, painted once a level */
+  if (L.belowTh === th && L.belowPic) return L.belowPic;
+  const c = document.createElement('canvas'), keep = L, kept = ctx; c.width = c.height = 128;
+  try {
+    ctx = c.getContext('2d');
+    L = Object.assign(Object.create(keep), { w: 12, up: 0, g: new Uint8Array(12 * ROWS).fill(1), pzClear: null, arches: null, pipeCells: null, hiddenGifts: null });
+    paintTiles(th, 2, 9, 4, 11, 2 * T, 4 * T, 0);
+  } finally { L = keep; ctx = kept; }
+  L.belowTh = th; L.belowPic = c;
+  return c;
+}
+function groundBelow(th, cy) {
+  const y = ROWS * T, h = cy + H - y; if (h <= 0) return;
+  const ox = Math.round(camX), pic = earthBelow(th), a0 = Math.max(0, Math.floor(ox / T)), a1 = Math.min(L.w - 1, Math.floor((ox + W) / T)), full = (c) => solid(c, ROWS - 1) || isSlope(tileAt(c, ROWS - 1));
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(4,6,20,.22)'); g.addColorStop(1, 'rgba(4,6,20,.68)');
+  for (let c = a0; c <= a1; c++) {
+    if (!full(c)) continue;
+    const c0 = c; while (c < a1 && full(c + 1)) c++;
+    for (let k = c0 - (c0 & 7); k <= c; k += 8) {
+      const f = Math.max(k, c0), n = Math.min(k + 7, c) - f + 1;
+      for (let d = 0; d < h; d += 128) ctx.drawImage(pic, (f - k) * T, 0, n * T, Math.min(128, h - d), f * T - ox, y + d, n * T, Math.min(128, h - d));
+    }
+    ctx.fillStyle = g; ctx.fillRect(c0 * T - ox, y, (c - c0 + 1) * T, h);
+  }
+}
+/* held upright: above the level's own picture the sky (or the wall) goes on up, and so does every wall that reaches the top of the level */
+function skyAbove(th, cy) {
+  const top = cy - VT, up = L.up | 0, ox = Math.round(camX);
+  ctx.drawImage(ctx.canvas, 0, VT, W, 1, 0, top - 4, W, VT + 4);
+  ctx.globalCompositeOperation = 'darken'; for (const k of [3, 7]) ctx.drawImage(ctx.canvas, 0, VT + k, W, 1, 0, top - 4, W, VT + 4); ctx.globalCompositeOperation = 'source-over';   /* (the darkest of three rows: a star in one of them would be a line to the top) */
+  const c0 = Math.max(0, Math.floor(ox / T)), c1 = Math.min(L.w - 1, Math.floor((ox + W) / T)), y1 = -up * T;
+  if (top < y1) { const pic = earthBelow(th); for (let c = c0; c <= c1; c++) if (tileAt(c, -up) === 1) for (let y = y1; y > top; y -= 128) ctx.drawImage(pic, (c & 7) * T, 0, T, 128, c * T - ox, y - 128, T, 128); }
+}
+/* the bottom of water, lava and the like that fills a hole to the end of the level: in a taller picture it goes on to the picture's bottom */
+const deepTo = (y1) => (H > GH && y1 >= ROWS * T ? Math.max(y1, Math.round(camY) + H) : y1);
+function deepShade(x0, w, y1) { if (H <= GH || y1 < ROWS * T) return; const y = ROWS * T - 24, h = Math.round(camY) + H - y; if (h <= 0) return; const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(4,6,20,0)'); g.addColorStop(1, 'rgba(4,6,20,.72)'); ctx.fillStyle = g; ctx.fillRect(x0, y, w, h); }
+/* the picture's own left and right edge in the level: who comes in from the side or goes out does it past these, never in plain sight */
+const eyeL = () => wideCam(camX), eyeR = () => wideCam(camX) + VW;
+/* where the wider picture looks: the same place, with as much more on the left as on the right, never past the level's ends */
+function wideCam(c) {
+  const end = L && L.explorer ? L.cols * T : L ? Math.min(L.w * T, (L.arenaX + L.arenaW + 1) * T) : GW;
+  return clamp(c - (VW - GW) / 2, 0, Math.max(0, end - VW));
+}
+const picFills = () => !el.stage.hidden && !builder && !kart && !smash;
+function fitPicture() {
+  const on = picFills(), de = document.documentElement; let w = GW, h = GH;
+  if (de.classList.contains('fill') !== on) de.classList.toggle('fill', on);
+  if (on) {
+    const a = el.stage.clientWidth, b = el.stage.clientHeight, k = GW / GH, r = b > 0 ? a / b : k;
+    if (r > k * 1.015) w = Math.min(VW_MAX, 2 * Math.round(GH * r / 2)); else if (r > 0 && r < k / 1.015) h = Math.min(VH_MAX, Math.round(GW / r));   /* (within 1.5 % the picture is left as it is: 16:9 is the shape it was made for) */
+  }
+  cv.style.objectFit = on && w === GW && h === GH ? 'cover' : '';   /* (a hair off the usual shape, like 16:9: no thin dark lines along two edges) */
+  VT = h - GH > 160 ? Math.round((h - GH - 160) * 0.55) : 0;   /* held upright: part of the extra height is sky, part is ground (the buttons sit on it) */
+  if (w === VW && h === VH && cv.width === w && cv.height === h) return;
+  for (const K of [skyCache, bgKept, earthKept, vignettes, AMB]) if (Object.keys(K).length > 24) for (const k in K) delete K[k];   /* (a window that is dragged bigger and smaller leaves nothing behind) */
+  VW = w; VH = h; cv.width = w; cv.height = h; cv.getContext('2d').imageSmoothingEnabled = false; drawnOnce = false;
+}
 function draw() {
+  if (document.documentElement.classList.contains('fill') !== picFills()) fitPicture();
+  if (VW === GW && VH === GH) { drawFrame(); return; }
+  if (morph || puzzle) { drawBoxed(); return; }
+  const c0 = camX, y0 = camY;
+  camX = wideCam(c0); W = viewW = VW; H = viewH = VH - VT;
+  if (L && L.explorer) { camY = clamp(y0, 0, Math.max(0, L.rows * T - VH)); H = viewH = VH; }
+  try {
+    if (!VT || L && L.explorer) drawFrame();
+    else {
+      ctx.save(); ctx.translate(0, VT); drawFrame(); ctx.restore();
+      const g = ctx.createLinearGradient(0, 0, 0, VT); g.addColorStop(0, 'rgba(8,10,28,.78)'); g.addColorStop(1, 'rgba(8,10,28,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VT);
+    }
+  } finally { W = viewW = GW; H = viewH = GH; camX = c0; camY = y0; }
+}
+/* a scene that is exactly one old picture big (a secret puzzle room, the 3D cutscene): it stays whole, in the middle, and its own edges run on to the screen's edges */
+function drawBoxed() {
+  const x = Math.floor((VW - GW) / 2), y = VH - GH;
+  ctx.save(); ctx.translate(x, 0); ctx.beginPath(); ctx.rect(0, 0, GW, GH); ctx.clip(); drawFrame(); ctx.restore();
+  if (x > 0) { ctx.drawImage(cv, x + 1, 0, 1, GH, 0, 0, x + 1, GH); ctx.drawImage(cv, x + GW - 2, 0, 1, GH, x + GW - 1, 0, VW - x - GW + 1, GH); ctx.fillStyle = 'rgba(8,8,24,.35)'; ctx.fillRect(0, 0, x, GH); ctx.fillRect(x + GW, 0, VW - x - GW, GH); }
+  if (y > 0) { ctx.drawImage(cv, 0, GH - 2, VW, 1, 0, GH - 1, VW, y + 1); ctx.fillStyle = 'rgba(8,8,24,.35)'; ctx.fillRect(0, GH, VW, y); }
+}
+function drawFrame() {
   if (builder) { drawBuilder(); return; }
   if (kart) { drawKart(); return; }
   if (smash) { drawSmash(); return; }
@@ -23351,7 +23458,8 @@ function draw() {
   if (xTreeB) s2TreeBack(xTreeB); else if (xcBoss()) xcBack(xcBoss());
   whRoomBack();   /* Christmas 4-6: the party room */
   pzBack();   /* the puzzle rooms' walls (the case room's door stands in front of the party) */
-  drawTiles(th);
+  if (VT) skyAbove(th, cy);
+  drawTiles(th); if (H > GH) groundBelow(th, cy);
   if (L.look3d) drawFlat3D(th);
   drawProps(th);
   if (L.authored) drawAreaProps();   /* M4b: the gate arches + hose pipes of an authored level */
@@ -23470,6 +23578,7 @@ function setOrientationUI() {
     setPaused(false);
   }
   if (changed && app) { app.scrollTop = 0; app.scrollLeft = 0; window.scrollTo(0, 0); }
+  fitPicture();
 }
 [MQ_LAND, MQ_PORT].forEach((mq) => {
   if (!mq) return;
@@ -23477,6 +23586,7 @@ function setOrientationUI() {
   else if (mq.addListener) mq.addListener(setOrientationUI);
 });
 window.addEventListener('resize', setOrientationUI);
+if (window.ResizeObserver) new ResizeObserver(() => fitPicture()).observe($('#stage'));
 /* 'Play sideways' (Shad 2026-10-28): a phone with Auto-rotate off never turns, so the game asks the browser to go full screen
    and lock sideways (Android browsers allow it). Where that isn't possible (iPhone), the help line under it explains the lock. */
 (function rotateHelper() {
@@ -26679,7 +26789,7 @@ function drawMorph() {
   /* the world's things: boxes that lift off and slowly spin when the galaxy forms */
   const boxes = [
     { x: -180, z: 40, w: 150, h: 110, d: 110, top: '#c9566a', side: '#8c2338', dark: '#5e1626' },   /* the house */
-    { x: 30, z: 90, w: 170, h: 60, d: 80, top: '#efeaf6', side: '#b7afc9', dark: '#7d7593' },        /* Dad's truck */
+    { x: 30, z: 90, w: 170, h: 60, d: 80, top: '#a4aab4', side: '#8a9099', dark: '#5c616b' },        /* Dad's truck */
     { x: -320, z: 20, w: 46, h: 130, d: 46, top: '#57c46b', side: '#2f6b3a', dark: '#1e4a28' },      /* the trees */
     { x: 260, z: 30, w: 46, h: 120, d: 46, top: '#57c46b', side: '#2f6b3a', dark: '#1e4a28' },
     { x: -40, z: -60, w: 260, h: 26, d: 60, top: '#7be3a3', side: '#4a3d8f', dark: '#322a66' }       /* the yard, becoming a floating island */
@@ -30132,7 +30242,7 @@ function xcastTick() {
       c.dx += 4.6; c.face = 1; if (frame % 3 === 0) dust(c.x + c.dx, c.y, 1);
       const col = Math.floor((c.x + c.dx) / T), r0 = Math.round(c.y / T); let r = r0 - 5; while (r < r0 + 7 && !(solid(col, r) && !solid(col, r - 1))) r++;
       if (r < r0 + 7) { const d2 = r * T - c.y; c.y += d2 < 0 ? Math.max(d2, -7) : Math.min(d2, 5); }
-      if (c.x + c.dx > camX + W + 20 || c.dx > 30 * T) c.gone = true; continue;
+      if (c.x + c.dx > eyeR() + 20 || c.dx > 30 * T) c.gone = true; continue;
     }
     if (pet && c.o.act !== 'dash' && !near) { const w = Math.sin((c.t + c.seed * 31) / 70); c.dx = w * 15; c.face = Math.cos((c.t + c.seed * 31) / 70) > 0 ? 1 : -1; }
     else if (Math.abs(d) < 130 && !XCAST_BIG[c.who]) c.face = d > 0 ? 1 : -1;
@@ -30165,8 +30275,8 @@ function xcastDraw(c, x, y) {
   const R = (col, a, b, w, h) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x + a), Math.round(y + b), w, h); };
   const tw = (q) => ['#e8364b', '#f6c445', '#6fc8ff', '#ff6fae', '#44c55a'][(q + Math.floor(frame / 18)) % 5];
   if (JUL_PROPS[c.who]) { JUL_PROPS[c.who](x, y, c); return; }
-  if (c.who === 'truck') {   /* Dad's pickup, all packed... with nothing in it */
-    R('#1b1220', -42, -31, 86, 26); R('#a8323e', -40, -20, 82, 13); R('#a8323e', 2, -30, 26, 12); R('#9fd4f0', 5, -27, 9, 8); R('#9fd4f0', 17, -27, 9, 8); R('#7a2430', -40, -20, 40, 3); R('#1b1220', -37, -19, 36, 4);
+  if (c.who === 'truck') {   /* Dad's pickup (gray, like the real one: Shad, 2026-12-24), all packed... with nothing in it */
+    R('#1b1220', -42, -31, 86, 26); R('#8a9099', -40, -20, 82, 13); R('#8a9099', 2, -30, 26, 12); R('#9fd4f0', 5, -27, 9, 8); R('#9fd4f0', 17, -27, 9, 8); R('#5c616b', -40, -20, 40, 3); R('#1b1220', -37, -19, 36, 4);
     R('#f6e8a0', 39, -17, 4, 5); R('#c9c9cf', -42, -8, 86, 3); R('#ffffff', 1, -33, 28, 3); R('#ffffff', -41, -22, 40, 2);
     for (const w of [-28, 26]) { ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(x + w, y - 5, 7, 0, 6.284); ctx.fill(); ctx.fillStyle = '#c9c9cf'; ctx.beginPath(); ctx.arc(x + w, y - 5, 3, 0, 6.284); ctx.fill(); }
     return;
@@ -30360,7 +30470,7 @@ function drawXcast() {
   for (const c of list) {
     if (c.gone || c.o.act === 'slam' || c.o.act === 'vac' || (dad && c.who === (dad.mom ? 'mom' : 'dad'))) continue;
     if (L.arena && L.arena.K.twin === c.who) {   /* the boss waits further on: only once the one in the ring is out of the picture */
-      const b = L.arena.boss, off = b.x + b.w + 30 < camX || b.x - 30 > camX + W; if (L.arena.xf && L.arena.xf.gone) c.fade = 1; c.fade = clamp((c.fade || 0) + (off ? 0.05 : -0.05), 0, 1); if (!c.fade) continue;
+      const b = L.arena.boss, off = b.x + b.w + 30 < eyeL() || b.x - 30 > eyeR(); if (L.arena.xf && L.arena.xf.gone) c.fade = 1; c.fade = clamp((c.fade || 0) + (off ? 0.05 : -0.05), 0, 1); if (!c.fade) continue;
     }
     if (PET_SPRITES[c.who] && !c.o.act && hasPet(c.who)) continue;   /* this one is already walking beside Kinan */
     const x = c.x + c.dx - camX;
@@ -35644,7 +35754,7 @@ $('#cv').addEventListener('pointerdown', (e) => {
   if (!L || !L.explorer || paused || P.dead) return;
   const cvEl = e.currentTarget, r = cvEl.getBoundingClientRect();
   if (!r.width || !r.height) return;
-  const wx = (e.clientX - r.left) * (W / r.width) + camX, wy = (e.clientY - r.top) * (H / r.height) + camY;
+  const wx = (e.clientX - r.left) * (VW / r.width) + wideCam(camX), wy = (e.clientY - r.top) * (VH / r.height) + clamp(camY, 0, Math.max(0, L.rows * T - VH));
   let nearN = null, ndD = 1e9;
   for (const nd of L.nodes) {
     const cx = nd.x * T + T / 2, cy = nd.y * T + T / 2, d = Math.hypot(wx - cx, wy - cy);
@@ -38866,9 +38976,9 @@ const KART_MODELS = {
     b.wheel(0, 1, 3, 2, 2.2, K, GR); b.wheel(10, 11, 3, 2, 2.2, K, GR);
     b.wheel(0, 1, 18, 2, 2.2, K, GR); b.wheel(10, 11, 18, 2, 2.2, K, GR);
   },
-  /* Dad: a hydro vac truck, red cab, big yellow debris tank, the boom folded on top; Dad in his hi-vis vest */
+  /* Dad: a hydro vac truck, gray cab (his own truck is gray: Shad, 2026-12-24), big yellow debris tank, the boom folded on top; Dad in his hi-vis vest */
   dad(b) {
-    const RD = '#d8342c', RD2 = '#a8221c', YE = '#f2c230', YE2 = '#c99a1e', K = '#24252b', GR = '#8f95a0', GL = '#1e2a40', WH = '#f3f3f0', AM = '#ff9d2e', SK = '#e9b893', VE = '#c6f03a', CAP = '#3a4f8f';
+    const RD = '#8a9099', RD2 = '#666c76', YE = '#f2c230', YE2 = '#c99a1e', K = '#24252b', GR = '#b4bac4', GL = '#1e2a40', WH = '#f3f3f0', AM = '#ff9d2e', SK = '#e9b893', VE = '#c6f03a', CAP = '#3a4f8f';
     b.box(1, 0, 2, 11, 29, 3, K);
     b.box(0, 21, 3, 12, 29, 12, RD);
     b.box(0, 21, 3, 12, 22, 12, RD2);
@@ -41446,8 +41556,8 @@ function wmapDrawOilfield() {
     wmR(px - 2, py, 4, 14, '#1b1220'); x.save(); x.translate(px, py); x.rotate(a); wmR(-14, -2, 28, 4, '#1b1220'); wmR(10, -5, 6, 10, '#1b1220'); x.restore();
     wmR(px - 9, py + 14, 18, 3, '#4a4f57');
   });
-  /* the hydro vac yard: Dad's red trucks */
-  [[194, 168], [214, 174]].forEach(([tx, ty]) => { wmR(tx, ty, 18, 10, '#e8364b'); wmR(tx + 2, ty - 6, 10, 7, '#c9c9cf'); wmR(tx + 14, ty + 2, 6, 6, '#e8364b'); wmR(tx + 2, ty + 10, 4, 3, '#1b1220'); wmR(tx + 13, ty + 10, 4, 3, '#1b1220'); });
+  /* the hydro vac yard: Dad's gray trucks */
+  [[194, 168], [214, 174]].forEach(([tx, ty]) => { wmR(tx, ty, 18, 10, '#8a9099'); wmR(tx + 2, ty - 6, 10, 7, '#c9c9cf'); wmR(tx + 14, ty + 2, 6, 6, '#8a9099'); wmR(tx + 2, ty + 10, 4, 3, '#1b1220'); wmR(tx + 13, ty + 10, 4, 3, '#1b1220'); });
   /* the pipe racks */
   for (let k = 0; k < 3; k++) { wmR(232 + k * 12, 140, 2, 20, '#9a9aa6'); }
   wmR(230, 142, 30, 3, '#c9c9cf'); wmR(230, 150, 30, 3, '#c9c9cf');
@@ -41496,7 +41606,7 @@ function wmapDrawCanada() {
   });
   /* Dad's truck where the trip is now */
   const cur = WM_TRIP[clamp(WM.world, 1, 11) - 1], tx = wmLon(cur.lon), ty = wmLat(cur.lat) - 12 + Math.round(Math.sin(f / 10));
-  wmR(tx - 7, ty, 12, 5, '#e8364b'); wmR(tx + 2, ty - 3, 5, 4, '#e8364b'); wmR(tx + 3, ty - 2, 3, 2, '#6fc8ff'); wmR(tx - 5, ty + 5, 3, 2, '#1b1220'); wmR(tx + 2, ty + 5, 3, 2, '#1b1220');
+  wmR(tx - 7, ty, 12, 5, '#8a9099'); wmR(tx + 2, ty - 3, 5, 4, '#8a9099'); wmR(tx + 3, ty - 2, 3, 2, '#6fc8ff'); wmR(tx - 5, ty + 5, 3, 2, '#1b1220'); wmR(tx + 2, ty + 5, 3, 2, '#1b1220');
   WM_TRIP.forEach((t) => { if (t.n <= WORLDS.length && !WORLDS[t.n - 1].soon && worldBeaten(t.n)) wmFlag(x, wmLon(t.lon) + 3, wmLat(t.lat) - 2, f + t.n * 9); });
   wmLabel(x, "KINAN'S BIG CANADA ROAD TRIP", 10, 12, 9, '#f6c445');
 }
