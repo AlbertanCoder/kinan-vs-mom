@@ -57,7 +57,7 @@ describe('the level talk bubbles speak (Dad and Grandpa)', () => {
     const html = readFileSync(join(ROOT, 'index.html'), 'utf8'), sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
     expect(html).toMatch(/<script src="audio\/talk\/clips\.js\?v=\d+"/);
     expect(html).toContain("'audio/talk/' + talkHash(t[1], t[2]) + '.mp3'");
-    expect(sw).toContain("importScripts('./audio/talk/clips.js');");
+    expect(sw).toContain("importScripts('./audio/talk/clips.js' + V);");
     expect(sw).toContain(".concat((self.KINAN_TALK_FILES || []).map((f) => './' + f))");
     const talk = FILES.reduce((n, f) => n + statSync(join(ROOT, f)).size, 0);
     const listed = (src: string): string[] => [...src.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]);

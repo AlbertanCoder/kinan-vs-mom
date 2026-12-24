@@ -200,8 +200,14 @@ describe('wiring: the page and the service worker see every level', () => {
     expect(tags.length).toBeGreaterThan(3);
     for (const t of tags) expect(t).toMatch(new RegExp(`\\?v=${build}$`));
   });
+  it('sw.js asks for its lists by the build number (an update within ten minutes must not keep the old lists offline)', () => {
+    expect(sw).toContain("const V = '?v=' + CACHE.split('-v')[1];");
+    const calls = sw.match(/^importScripts\(.*?\);/gm) || [];
+    expect(calls.length).toBeGreaterThan(4);
+    for (const c of calls) expect(c).toMatch(/^importScripts\('\.\/[\w/-]+\.js' \+ V\);$/);
+  });
   it('sw.js precaches the registry, the manifest and every manifest file (cache version bumped)', () => {
-    expect(sw).toContain("importScripts('./levels/manifest.js')");
+    expect(sw).toContain("importScripts('./levels/manifest.js' + V)");
     expect(sw).toContain("'./levels/manifest.js'");
     expect(sw).toContain("'./levels/registry.js'");
     expect(sw).toContain("(self.KINAN_LEVEL_FILES || []).map((f) => './levels/' + f)");
