@@ -52,6 +52,29 @@ describe('the puzzle rooms', () => {
     expect(seen.size, 'different deals').toBeGreaterThan(kind === 'crane' ? 16 : 24);   /* (three beams on three spots: 27 ways in all); dealt anew: not the same few over and over */
   }, 30_000);
 
+  /* 2026-12-24, a play-through: the words of these two hints were not true. Now they are, done word for word */
+  it('lights: "left to right; still dark: bonk the one right AFTER it. If the last one stays dark, bonk the FIRST bulb and go again" always works', () => {
+    const K = PZ.kinds.lights, again = [0, 0, 0], seen = new Set<string>();
+    const follow = (s: S, lv: number) => {
+      const n = s.n as number, dark = (i: number) => !(s.on as boolean[])[i], go = () => { for (let i = 0; i < n - 1 && !s.done; i++) if (dark(i)) K.act(s, i + 1); };
+      go(); if (!s.done && dark(n - 1)) { again[lv]++; K.act(s, 0); go(); } return s.done;
+    };
+    for (const lv of LEVELS) for (let i = 0; i < 1500; i++) {   /* every picture that can be dealt, and the ones he makes of it with up to two bonks of his own */
+      const s = K.make(rng(i * 13 + lv), lv), k = lv + ':' + K.key!(s); if (seen.has(k)) continue; seen.add(k);
+      expect(follow(PZ.copy(s), lv), k).toBe(true);
+      for (const m of K.moves!(s)) { const t = PZ.copy(s); K.act(t, m); if (t.done) continue; expect(follow(PZ.copy(t), lv), `${k} after ${m}`).toBe(true);
+        for (const q of K.moves!(t)) { const u = PZ.copy(t); K.act(u, q); if (!u.done) expect(follow(u, lv), `${k} after ${m} ${q}`).toBe(true); } }
+    }
+    expect(again[0], 'with four bulbs the second sentence is needed').toBeGreaterThan(0); expect(again[1], 'with five it never is').toBe(0);
+  });
+  it('stars: "some pictures have two SPECIAL stars" (an odd number of lines): the first has none, all others two, and only from those it can be drawn', () => {
+    type P = number[][]; const K = PZ.kinds.stars as unknown as Kind & { odd: (p: P) => number[]; trail: (p: P, at: number, on: number) => number[] | null };
+    for (const lv of LEVELS) for (let i = 0; i < DEALS; i++) {
+      const pics = K.make(rng(i * 7 + lv), lv).pics as P[]; expect(pics.length).toBe(lv > 1 ? 3 : 2);
+      pics.forEach((p, n) => { const odd = K.odd(p), from = [0, 1, 2, 3, 4].filter((k) => K.trail(p, k, 0)); expect(odd.length).toBe(n ? 2 : 0); expect(from).toEqual(n ? odd : [0, 1, 2, 3, 4]); });
+    }
+  });
+
   for (const kind of PZ.all) it(`${kind}: whoever follows the hint arrow gets there`, () => {
     const K = PZ.kinds[kind];
     for (const lv of LEVELS) for (let i = 0; i < DEALS; i++) {

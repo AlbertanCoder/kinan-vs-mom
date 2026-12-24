@@ -78,7 +78,7 @@ test('the real ending: Skip gives the top hat and 100 once, then the small box f
 
 test('every line of both films has its recording in the game, and both files are kept for playing offline', () => {
   const root = join(process.cwd(), '..'), sw = readFileSync(join(root, 'sw.js'), 'utf8');
-  for (const [f, n] of [['xmas-opening.js', 13], ['xmas-ending.js', 7]] as const) {
+  for (const [f, n] of [['xmas-opening.js', 15], ['xmas-ending.js', 9]] as const) {
     const t = readFileSync(join(root, 'film', f), 'utf8'), block = t.slice(t.indexOf('const LINES = {'), t.indexOf('};', t.indexOf('const LINES = {'))), ids = [...block.matchAll(/'([0-9a-f]{8})'\]/g)].map((m) => m[1]);
     expect(ids.length).toBe(n); for (const h of ids) expect(existsSync(join(root, 'audio/talk', h + '.mp3')), h).toBe(true);
     expect(sw).toContain(`'./film/${f}'`);
