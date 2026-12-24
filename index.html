@@ -18982,13 +18982,16 @@ function updateCamera3() {
    Now it does what World 1's does: it holds still while he jumps, and only when he STANDS clearly higher or lower than before (or is
    about to leave the picture) does it glide to a new height, with his feet where the original has them, low in the picture */
 let xCamT = null;
-const XCAM_FEET = 186, XCAM_HI = 146, XCAM_LO = 204;
+const XCAM_FEET = 186, XCAM_HI = 140, XCAM_LO = 204, XCAM_PERCH = 78;
+/* on a shelf, a row of bricks or a block in the air (nothing solid two rows under his feet) it holds still far longer: World 1's picture never
+   goes up for a hop on a brick or a climb up three shelves (2026-12-24). On real ground it goes up as soon as he stands clearly higher */
+const xCamPerch = () => { const c = Math.floor((P.x + P.w / 2) / T), r = Math.floor((P.y + P.h + 2) / T); return P.onGround && !(solid(c, r + 2) && solid(c, r + 1)) && !isSlope(tileAt(c, r)); };
 const xCamCalm = (xcB) => xLevel() && (L.up | 0) > 0 && !(xcB && xcB.state !== 'wait' && P.x + P.w > xcB.x0 - 2 * T && P.x < xcB.x1) && !(L.s2 && L.s2.bosses.some((b) => b.kind === 'tide' && P.x + P.w > b.x0 - T && P.x < b.x1 + T));
 function xCamWant() {
   const lo = -(L.up | 0) * T, feet = P.y + P.h, fit = (v) => clamp(Math.round(v), lo, 0);
   if (xCamT == null) xCamT = fit(P.onGround || !(camY < 0) ? feet - XCAM_FEET : camY);
   const held = P.onGround || P.s2climb || P.s2rope || P.s2bar || P.s2swim || P.zip || P.rideM, at = feet - xCamT;
-  if (held && (at < XCAM_HI || at > XCAM_LO)) xCamT = fit(feet - XCAM_FEET);
+  if (held && (at < (at >= XCAM_PERCH && xCamPerch() ? XCAM_PERCH : XCAM_HI) || at > XCAM_LO)) xCamT = fit(feet - XCAM_FEET);
   else if (at < 58) xCamT = fit(feet - 58);                          /* high in the air: never up behind the top bar */
   else if (at > XCAM_LO + 6 && P.vy > 0) xCamT = fit(feet - XCAM_LO + 14);   /* a long fall: he sees where he lands */
   return xCamT;

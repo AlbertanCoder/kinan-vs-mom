@@ -275,7 +275,7 @@ row(a, x + 51, 9, 'bbb'); trail(a, x + 50, 5); pit(a)
 x = floor(a, 15); trail(a, x + 4, 2); a.tile('spring', x + 7, 12); a.cand([[x + 7, 9], [x + 7, 7], [x + 7, 5], [x + 8, 4], [x + 8, 6], [x + 8, 8]]); a.foe(x + 11, 'penguin')   # 1-1's bouncy pillow, for fun
 a = L.act('THE SNOW FORTS')
 a.say(3, 'CHENOA', 'Little bro, somebody built the biggest snow forts EVER. Knock, knock!')
-a.say(4, 'MOM', 'I knitted you a SPARE toque, Kinan. It takes one hit for you. Do NOT lose this one too.')
+a.say(4, 'MOM', 'I knitted you a SPARE toque, Kinan. It takes one hit for you. Do NOT lose this one too.', fx='now')   # ('now': somebody who runs the whole way hears it at the toque, not three jokes later)
 x = floor(a, 32); cast(a, 6, 'chenoa', bark='RACE YOU TO THE TOP!'); trail(a, 7, 3); f = 12
 a.sol(f, 11, f + 2, 11); a.sol(f + 1, 10, f + 2, 10); a.sol(f + 2, 9, f + 15, 9)   # 1-4's fort: three steps, a long roof to run on or under, two blocks, a top floor
 a.sol(f + 4, 7, f + 7, 7); _sh.sh(a, f + 8, f + 11, 5); a.tile('gift', f + 10, 2, 'toque')
@@ -308,7 +308,7 @@ x = floor(a, 20); trail(a, x + 5, 3); a.sol(x + 10, 11, x + 10, 11); a.sol(x + 1
 a.cand([[x + 11, 9], [x + 12, 8], [x + 13, 8], [x + 14, 9]]); a.foe(x + 18, 'snowball'); row(a, x + 2, 9, 'bbb')
 x = a.c; floor(a, 39); trail(a, x + 2, 3); trail(a, x + 17, 3); a.cps.append([x + 1, GROUND])
 cast(a, x + 9, 'dad'); cast(a, x + 15, 'truck'); cast(a, x + 21, 'mom'); cast(a, x + 31, 'chenoa'); cast(a, x + 6, 'dog2', bark='WOOF?')
-a.say(x + 3, 'KINAN', 'The truck is EMPTY! All the presents are GONE!')
+a.say(x + 3, 'KINAN', 'The truck is EMPTY! All the presents are GONE!', fx='now')
 a.say(x + 4, 'DAD', "Well... that's what I call a clean getaway.")
 a.say(x + 5, 'MOM', 'Robin. NOT now.')
 a.say(x + 6, 'KINAN', "Nobody move! I'm on the case. And everybody is a suspect. Even you, Mom.")
