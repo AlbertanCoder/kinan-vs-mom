@@ -7361,7 +7361,7 @@ function arenaTired(b, ph, A, how) {
   if (A.K.caps) { arenaCapSpawn(A); arenaLog(A, how); return; }   /* World 8: the Raccoon King sits down to count his treasure: a bottle cap glints */
   if (A.K.locks) { A.pads = null; A.walls = null; arenaLockSpawn(A); arenaLog(A, how); return; }   /* World 9: the firewall rests: a logic lock glows */
   if (A.K.task) { x11Rest(A); arenaLog(A, how); return; }   /* World 11: a heart piece, a lost drone, a glowing rock, a pad, a vent, pixels */
-  if (!A.saidStomp) { A.saidStomp = true; pop(b.x - 8, b.y - 26, (A.K.pat || 'STOMP') + ' NOW!', 70, '#f6c445'); }
+  if (!A.saidStomp) { A.saidStomp = true; A.nowT = frame + 70; }   /* the first time, the gold arrow itself says "STOMP NOW!" (a second label floated right through its word) */
   arenaLog(A, how);
 }
 /* World 8 (caps): the next shiny bottle cap glints at its spot (unless one is already out or in Kinan's hand: a cap
@@ -21162,7 +21162,7 @@ function drawArenaTells() {
     }
     const bob = Math.round(Math.sin(frame / 6) * 2);
     ctx.fillStyle = '#f6c445'; ctx.beginPath(); ctx.moveTo(bcx - 5, headY - 12 + bob); ctx.lineTo(bcx + 5, headY - 12 + bob); ctx.lineTo(bcx, headY - 5 + bob); ctx.fill();
-    const word = A.K.pat || 'STOMP';   /* B2: a calm-him boss gets a PAT */
+    const word = (A.K.pat || 'STOMP') + (frame < (A.nowT || 0) ? ' NOW!' : '');   /* B2: a calm-him boss gets a PAT */
     ctx.font = 'bold 7px monospace'; ctx.fillStyle = '#1b1220'; ctx.fillText(word, bcx + 1, headY - 14 + bob); ctx.fillStyle = '#fff3b0'; ctx.fillText(word, bcx, headY - 15 + bob);
   }
   if (b.state === 'friend') {
