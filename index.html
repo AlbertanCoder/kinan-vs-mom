@@ -37095,7 +37095,7 @@ function pickCard(who, sel, attr) {
   const c = SMASH_CHARS[who];
   return '<button type="button" class="pickbtn' + (sel === who ? ' on' : '') + '" ' + attr + ' data-who="' + who + '" title="Speed ' + c.stars[0] + ' · power ' + c.stars[1] + ' · weight ' + c.stars[2] + ' · reach ' + c.stars[3] + '">' +
     imgOf(fighterImage({ who: who, vx: 0, onGround: true, anim: 0, look: lookFor(who) }), 3) +
-    '<b>' + c.name + '</b><small>' + SMASH_DESC[who] + '</small><small class="pstats">⭐ Super: <b>' + escAttr(c.superName) + '</b><br>speed ' + starRow(c.stars[0]) + '<br>power ' + starRow(c.stars[1]) + '</small></button>';
+    '<b>' + c.name + '</b><small>' + SMASH_DESC[who] + '</small><small class="pstats">⭐ <b>' + escAttr(c.superName) + '</b><br>speed ' + starRow(c.stars[0]) + '<br>power ' + starRow(c.stars[1]) + '</small></button>';
 }
 const BRAWL_HOW = [
   ['glove', '👊 <b>Attack</b> any time. Tap for quick hits, tap again for a combo, hold for a big charged hit. With ▲ or ▼ it hits up or low.'],
