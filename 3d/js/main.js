@@ -114,7 +114,7 @@ function showSoon() {
   if (!levelOpen) { showSoon(); return; }
   try {
     if (document.fonts && document.fonts.load) {
-      await Promise.race([Promise.all([document.fonts.load("700 32px 'Pixelify Sans'"), document.fonts.load("400 32px 'Pixelify Sans'")]), new Promise((r) => setTimeout(r, 2500))]);
+      await Promise.race([Promise.all([document.fonts.load("700 32px 'Pixelify Sans'", 'AB'), document.fonts.load("400 32px 'Pixelify Sans'", 'AB')]), new Promise((r) => setTimeout(r, 2500))]);
     }
     const mod = await import(`../levels/${id}.js`);
     if (params.get('kinan') === 'procedural') mod.default.assets = Object.assign({}, mod.default.assets, { kinan: null });   // test the built-in Kinan
