@@ -19400,6 +19400,37 @@ function drawBackdrop(th, i) {
   fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, dark ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.16)');
   ctx.fillStyle = fg; ctx.fillRect(0, GROUND * T - 34, W, H - GROUND * T + 34);
 }
+/* a pit is dark from its own edge down: the backdrop's street ran on across every pit whose banks stand higher than its foot,
+   so a deadly hole looked like a box with a stone lid on it. The pits (and the lower of each one's two banks) are found once a level */
+function pitsOf() {
+  if (L.pitsFor === L.g) return L.pits;
+  const top = (c) => { if (c < 0 || c >= L.w) return -1; let y = ROWS - 1; while (y > 11 && !solid(c, y)) y--; if (!solid(c, y)) return -1; while (y > 0 && solid(c, y - 1)) y--; return y; };
+  const out = []; let c = 0;
+  while (c < L.w) {
+    if (solid(c, 12) || solid(c, 13) || solid(c, 14)) { c++; continue; }
+    let e = c; while (e + 1 < L.w && !solid(e + 1, 12) && !solid(e + 1, 13) && !solid(e + 1, 14)) e++;
+    const lip = Math.max(top(c - 1), top(e + 1)); if (lip >= 0 && lip < 12) out.push([c * T, (e + 1) * T, Math.max(11, lip) * T, Math.max(8, lip) * T]);
+    c = e + 1;
+  }
+  /* long low stretches (row 13): the street goes on down to them (the station in 9-4 had a dark ditch behind Kinan the whole way) */
+  const pit = (q) => !solid(q, 12) && !solid(q, 13) && !solid(q, 14), low = (q) => solid(q, 14) && solid(q, 13) && !solid(q, 12) && !isSlope(tileAt(q, 12));
+  L.lows = [];
+  for (let q = 0; q < L.w; q++) { if (!low(q)) continue; let e = q, k = q + 1; while (k < L.w && (low(k) || pit(k))) { if (low(k)) e = k; k++; } let a = q, b = e; while (isSlope(tileAt(a - 1, 12))) a--; while (isSlope(tileAt(b + 1, 12))) b++; if (e - q > 6) L.lows.push([a * T, (b + 1) * T]); q = e; }
+  L.pits = out; L.pitsFor = L.g;
+  return out;
+}
+function drawPits(th) {
+  if (!L.g || !W2BG[th.bg] || camY > 0 || isXmas(L.levelId)) return;
+  const im = earthWall(th.ground), ox = Math.round(camX), p3 = Math.round(camX * 0.55), dy = Math.round(camY * 0.6);
+  const pits = pitsOf();
+  for (const [a, b] of L.lows) { const x0 = Math.max(0, a - ox), w = Math.min(W, b - ox) - x0; if (w > 0) { ctx.fillStyle = th.top || th.ground; ctx.fillRect(x0, 12 * T - dy, w, T); ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.fillRect(x0, 12 * T - dy, w, T); } }
+  for (const [a, b, lip, up] of pits) {
+    const x0 = Math.max(0, a - ox), x1 = Math.min(W, b - ox), y = lip - dy;
+    if (x1 <= x0 || y >= H) continue;
+    if (up < lip) ctx.drawImage(picKeep('pitdusk', 1, 32, () => { for (let k = 0; k < 32; k++) { ctx.fillStyle = 'rgba(0,0,0,' + (k * k / 1024 * 0.6).toFixed(3) + ')'; ctx.fillRect(0, k, 1, 1); } }), x0, up - dy, x1 - x0, lip - up);   /* (between two high banks it grows dark on the way down) */
+    ctx.drawImage(im, ((((x0 - p3) % 32) + 32) % 32), 0, x1 - x0, H + 8 - y, x0, y, x1 - x0, H + 8 - y);
+  }
+}
 /* the earth behind a pit: big stones in the ground's own colour, darker the deeper; one picture per colour */
 const earthKept = {};
 function drawEarth(th, gy, p3) { if (gy < H + 8) ctx.drawImage(earthWall(th.ground), (((-8 - p3) % 32) + 32) % 32, 0, W + 16, H + 8 - gy, -8, gy, W + 16, H + 8 - gy); }
@@ -22840,6 +22871,7 @@ function draw() {
   if (L.tw && L.tw.rush) {   /* World 7, the moving train: the city rushes past behind (the roofs stay the ground) */
     const c0 = camX; camX += L.tw.ride ? L.tw.rideX : L.tw.t * 5; drawBackdrop(th, L.th ? L.th.bgI : L.i); camX = c0;
   } else drawBackdrop(th, L.th ? L.th.bgI : L.i);
+  drawPits(th);
   if (L.authored) drawTwistsBack(th);   /* World 7: the train's rush lines, Canada Place's sails, Drizzle's storm */
   drawAtmosphere(th);
   if (cy) ctx.restore();
