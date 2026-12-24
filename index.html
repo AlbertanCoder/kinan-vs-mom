@@ -1029,6 +1029,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .menubox{width:100%;height:min(600px,100%);max-height:100%;min-height:0;padding:0;overflow:hidden;display:flex;z-index:1}
 .mpage{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px;padding:20px 16px 14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--signb) transparent}
 .mpage[hidden]{display:none}
+@media (min-height:700px){#menuSettings{gap:9px;padding-top:15px;padding-bottom:8px}}   /* the Effects row made it a little too tall for a tablet on its side */
 .mbunt{position:absolute;left:0;right:0;top:0;height:20px;background:var(--bunt) 0 0/120px 20px repeat-x;pointer-events:none;image-rendering:pixelated}
 /* the title: the map's own gold sign */
 .mhead,.scrhead{flex:none;display:grid;grid-template-columns:minmax(104px,1fr) auto minmax(104px,1fr);align-items:center;gap:8px;min-height:48px}
@@ -7016,7 +7017,7 @@ const ARENA_PHASE_KEYS = ['walk', 'windup', 'rest', 'tired', 'pattern', 'n', 'sp
 const ARENA_ROLLERS = { xsnow: [15, 15], xcoal: [11, 11], xbauble: [11, 11], gnome: [10, 12], laundry: [14, 10], bell: [10, 9], ball: [10, 9], log: [18, 9], pipe: [16, 8], car: [16, 11], trolley: [14, 10], prize: [10, 10], pinwheel: [10, 10], gear: [10, 10], trinket: [8, 8], slimesplash: [12, 8], puddle: [14, 7], bin: [14, 14], inkblob: [10, 8], scanbot: [10, 8], shock: [10, 7], cane: [14, 6] };   /* cane: World 10's, in the Last Stand */
 /* buildLevel(): the arena declared by one area of a level (cols are that area's own) */
 function makeArena(d, base, H, set) {
-  const kind = ARENA_KINDS[d.boss] ? d.boss : 'mom', K = ARENA_KINDS[kind];
+  const kind = d.K ? 'mine' : ARENA_KINDS[d.boss] ? d.boss : 'mom', K = d.K || ARENA_KINDS[kind];   /* d.K: a boss from the Builder (builder/boss.js) */
   const c0 = base + d.col, n = d.cols, gateL = c0 - 1, gateR = c0 + n;
   const floorY = H[d.col], floorRow = Math.round(floorY / 16);
   /* phases: a number takes the boss's first N; a list overrides them one by one */
@@ -7492,7 +7493,7 @@ function arenaCapSpawn(A) {
   const y = A.floorY - 9 - up * T;
   A.cap = { x: x, y: y, t: 0 };
   sparks(x, y, 12, ['#fff3b0', '#f6c445', '#fff']); SFX.gift();
-  pop(clamp(x, (A.gateL + 1) * T + 84, A.gateR * T - 84), y - 22, 'A SHINY BOTTLE CAP!', 80, '#f6c445');
+  pop(clamp(x, (A.gateL + 1) * T + 84, A.gateR * T - 84), y - 22, A.K.capWords ? A.K.capWords[0] : 'A SHINY BOTTLE CAP!', 80, '#f6c445');
   arenaLog(A, 'capspawn', { x: Math.round(x), y: Math.round(y) });
 }
 /* World 8 (caps): Kinan picks the cap up; holding it, he touches the resting King: the trade (the hit) */
@@ -7501,7 +7502,7 @@ function arenaCapTouch(A) {
   if (c && !A.capHeld && overlap(P, { x: c.x - 7, y: c.y - 7, w: 14, h: 14 })) {
     A.cap = null; A.capHeld = true;
     SFX.heart(); sparks(c.x, c.y, 12, ['#fff3b0', '#f6c445', '#fff']);
-    pop(clamp(c.x, (A.gateL + 1) * T + 84, A.gateR * T - 84), c.y - 20, 'GOT IT! OFFER IT TO THE KING', 80, '#f6c445');
+    pop(clamp(c.x, (A.gateL + 1) * T + 84, A.gateR * T - 84), c.y - 20, A.K.capWords ? A.K.capWords[1] : 'GOT IT! OFFER IT TO THE KING', 80, '#f6c445');
     arenaLog(A, 'capgot');
   }
   if (A.capHeld && (b.state === 'tired' || b.state === 'dizzy') && b.inv <= 0 && overlap(P, { x: b.x - 4, y: b.y - 2, w: b.w + 8, h: b.h + 2 })) {
@@ -7865,11 +7866,11 @@ function arenaContact(A) {
   const nearSide = P.x < b.x + b.w + 3 && P.x + P.w > b.x - 3;
   const fellOn = P.vy > 0 && nearSide && feetY >= headY - 2 && feetY <= headY + 12 && P.prevBottom <= headY + 8;
   if (fellOn) {
-    if ((b.state === 'tired' || b.state === 'dizzy') && b.inv <= 0 && !A.K.caps && !A.K.task) { arenaHit(b, A); return; }   /* World 8: the King is never stomped: he trades (World 11: nobody is) */
+    if ((b.state === 'tired' || b.state === 'dizzy') && b.inv <= 0 && !A.K.caps && !A.K.task && !A.K.lamps) { arenaHit(b, A); return; }   /* World 8: the King is never stomped: he trades (World 11: nobody is) */
     if (b.state === 'friend') { P.vy = -5; P.y = headY - P.h; arenaHug(A); return; }
     P.vy = -5.6; P.y = headY - P.h; P.cuttable = false;   /* not tired yet: he bounces off, unhurt */
     if (b.hintT <= 0) {
-      const word = A.K.caps && (b.state === 'tired' || b.state === 'dizzy') ? 'BRING HIM THE SHINY BOTTLE CAP!' : A.K.task && (b.state === 'tired' || b.state === 'dizzy') ? x11Nudge(A) : A.K.soon || 'TOO SOON! WAIT TILL ' + A.K.she + "'S TIRED";
+      const word = A.K.caps && (b.state === 'tired' || b.state === 'dizzy') ? (A.K.capWords ? A.K.capWords[2] : 'BRING HIM THE SHINY BOTTLE CAP!') : A.K.task && (b.state === 'tired' || b.state === 'dizzy') ? x11Nudge(A) : A.K.soon || 'TOO SOON! WAIT TILL ' + A.K.she + "'S TIRED";
       const half = Math.min(word.length * 2.6 + 4, (A.gateR - A.gateL - 1) * T / 2);   /* (a pop is centred on its x: by a gate, half the words were off the screen) */
       b.hintT = 100; pop(clamp(b.x - 20, (A.gateL + 1) * T + half - 5, A.gateR * T - half - 5), b.y - 18, word, 60, '#9fe0ff'); pops[pops.length - 1].soon = 1; SFX.click();
     }
@@ -19284,7 +19285,7 @@ function update() {
   updateCamera3OrLegacy();
 }
 
-let last = 0, acc = 0, runningRAF = false;
+let last = 0, acc = 0, runningRAF = false, botRun = null;
 function loop(t) {
   if (!running) { runningRAF = false; return; }
   requestAnimationFrame(loop);
@@ -19294,6 +19295,7 @@ function loop(t) {
   last = t;
   const step = 1000 / 60;
   let guard = 0;
+  if (botRun) { acc = 0; botRun(); }   /* the Builder's robot is trying his boss: it plays as fast as this computer can */
   while (acc >= step && guard++ < 5) { update(); acc -= step; }
   Music.update();
   /* a 120 Hz screen asks twice per step: the second time nothing has moved, so nothing is drawn. Behind the open menu 4 times a second is plenty */
@@ -21563,76 +21565,9 @@ function drawArenaGate(A, tx, closed, t, door) {
     ctx.strokeStyle = '#f6c445'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(sx + 8, A.floorY - 45, 3, Math.PI, 0); ctx.stroke(); ctx.lineWidth = 1;
   }
 }
-function drawArena() {
-  const A = L.arena, cx = Math.round(camX), b = A.boss;
-  /* the arena's own checkpoint flag, just before its gate */
-  {
-    const sx = A.cp.tx * T - cx + 3, sy = (A.cp.ty - 1) * T - 15;
-    if (sx > -20 && sx < W + 20) {
-      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(sx + 1, sy, 2, 17);
-      ctx.fillStyle = '#c9c9cf'; ctx.fillRect(sx, sy, 1, 17);
-      const wv = Math.round(Math.sin(frame / 8) * 1.5);
-      ctx.fillStyle = A.cpHit ? '#44c55a' : '#e8364b';
-      ctx.beginPath(); ctx.moveTo(sx + 1, sy + 1); ctx.lineTo(sx + 12 + wv, sy + 3); ctx.lineTo(sx + 1, sy + 8); ctx.fill();
-    }
-  }
-  if (A.K.xf !== 'bread') {   /* (Mom's sourdough fight: the snow is one gate, the front door is the other) */
-    drawArenaGate(A, A.gateL, tileAt(A.gateL, A.floorRow - 1) === 5, A.gateLT, false);
-    drawArenaGate(A, A.gateR, tileAt(A.gateR, A.floorRow - 1) === 5, A.gateRT, true);
-  }
-  if (A.built) {   /* B2: Shad's platforms read as his: steel scaffold planks with a hazard stripe, on poles */
-    for (const [tx, ty] of A.built) {
-      const sx = tx * T - cx, sy = ty * T;
-      if (sx < -T || sx > W) continue;
-      ctx.fillStyle = '#7d8590'; ctx.fillRect(sx, sy, T, 5);
-      ctx.fillStyle = '#c9c9cf'; ctx.fillRect(sx, sy, T, 1);
-      for (let k = 0; k < T; k += 4) { ctx.fillStyle = (tx * 4 + k) % 8 < 4 ? '#f6c445' : '#1b1220'; ctx.fillRect(sx + k, sy + 5, 4, 2); }
-      if (!A.built.some((c) => c[0] === tx - 1 && c[1] === ty) || !A.built.some((c) => c[0] === tx + 1 && c[1] === ty)) {
-        const px = A.built.some((c) => c[0] === tx - 1 && c[1] === ty) ? sx + T - 3 : sx + 1;
-        ctx.fillStyle = '#5a6170'; ctx.fillRect(px, sy + 7, 2, A.floorY - sy - 7);   /* a scaffold pole down to the floor */
-      }
-    }
-  }
-  if (A.K.slime || A.flowers.length) drawArenaFloor7(A, cx);   /* World 7: the slug's slime, the flowers */
-  if (A.lamps.length) drawArenaLamps(A, cx);   /* World 7: Drizzle's sun lamps */
-  if (A.xf) XF[A.K.xf].back(A, cx);   /* the Christmas finales: the room, the lights, the ice */
-  /* floor marks: where the rain will land, where the slam will land (shown for the whole wind-up and fall) */
-  for (const m of A.marks) {
-    const mx = Math.round(m.x - cx), pulse = 0.5 + Math.sin(frame / 4) * 0.2;
-    if (m.lane) { drawArenaLane(A, m, mx, b.state === 'pour'); continue; }   /* World 7: a rain lane */
-    if (m.bolt) { drawArenaBolt(A, m, mx); continue; }   /* World 7: a lightning target */
-    if (m.grab) { drawArenaGrab(A, m, mx); continue; }   /* World 8: a tentacle / paw coming down */
-    if (m.trail || m.spark) continue;   /* World 11: drawn by drawArenaW11 (glowing footsteps, blue squares) */
-    ctx.fillStyle = 'rgba(0,0,0,' + (0.25 + pulse * 0.25).toFixed(2) + ')';
-    ctx.beginPath(); ctx.ellipse(mx, m.y - 1, 8, 3, 0, 0, 6.284); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,90,90,' + pulse.toFixed(2) + ')'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.ellipse(mx, m.y - 1, 10, 4, 0, 0, 6.284); ctx.stroke();
-  }
-  if (A.ring) {
-    const rx = Math.round(A.ring.x - cx), a = 0.45 + Math.abs(Math.sin(frame / 5)) * 0.4, rw = A.ring.rw || 24;   /* World 6: a tail sweep's band is wider */
-    ctx.strokeStyle = 'rgba(255,59,59,' + a.toFixed(2) + ')'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(rx, A.ring.y - 2, rw, 6, 0, 0, 6.284); ctx.stroke(); ctx.lineWidth = 1;
-    ctx.fillStyle = 'rgba(255,59,59,.18)'; ctx.beginPath(); ctx.ellipse(rx, A.ring.y - 2, rw, 6, 0, 0, 6.284); ctx.fill();
-  }
-  if (A.K.task) drawArenaW11(A, cx, false);   /* World 11: safe studs, lanes, footsteps, rocks, docks, pads, vents (on the floor) */
-  for (const q of A.spawnQ) {   /* a minion is on its way: a puff and a "!" mark the spot first */
-    const qx = Math.round(q.x - cx) + 6;
-    if (frame % 10 < 6) { ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.fillText('!', qx, A.floorY - 22); }
-  }
-  /* the boss */
-  const [stand, walk] = arenaSprites(A.kind), K = A.K;
-  const bsx = Math.round(b.x - cx), bcx = bsx + b.w / 2, bottom = Math.round(b.y + b.h);
-  ctx.fillStyle = 'rgba(0,0,0,.3)';
-  if (A.K.xf !== 'bread' || (b.state === 'friend' && !A.xf.gone)) { ctx.beginPath(); ctx.ellipse(bcx, A.floorY - 1, b.w * 0.8, 3, 0, 0, 6.284); ctx.fill(); }
-  const walking = Math.abs(b.vx) > 0.2 && b.state !== 'charge';
-  const img = walking && isXmas(L.levelId) ? xStep(walk, stand, Math.floor(frame / 8)) : walking && Math.floor(frame / 12) % 2 ? walk : stand;
-  const tired = b.state === 'tired' || b.state === 'dizzy';
-  let sqX = 1, sqY = 1, ox = 0;
-  if (b.state === 'windup') { sqY = 0.93; sqX = 1.05; ox = frame % 6 < 3 ? -1 : 1; }
-  if (tired) { sqY = 0.82; sqX = 1.12; }
-  if (b.state === 'friend') sqY = 1 + Math.abs(Math.sin(frame / 10)) * 0.04;
-  if (b.flash > 0 && frame % 4 < 2) ctx.globalAlpha = 0.55;
-  else if (A.calm > 0 && A.state === 'fight') ctx.globalAlpha = A.calm < 45 && frame % 8 < 4 ? 1 : 0.58;   /* the safe moment: see-through, then blinking */
+/* the boss himself, his props too (the Builder paints with this as well) */
+function drawArenaBody(A, b, bsx, ox, sqX, sqY, img, tired) {
+  const K = A.K, bcx = bsx + b.w / 2, bottom = Math.round(b.y + b.h);
   if (A.kind === 'goalie' && (b.state === 'charge' || tired)) {
     /* the goalie's dive: flat out, arms first */
     ctx.save(); ctx.translate(bcx, A.floorY - 7); ctx.rotate(b.face * Math.PI / 2);
@@ -21715,6 +21650,79 @@ function drawArena() {
       }
     }
   }
+}
+function drawArena() {
+  const A = L.arena, cx = Math.round(camX), b = A.boss;
+  /* the arena's own checkpoint flag, just before its gate */
+  {
+    const sx = A.cp.tx * T - cx + 3, sy = (A.cp.ty - 1) * T - 15;
+    if (sx > -20 && sx < W + 20) {
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(sx + 1, sy, 2, 17);
+      ctx.fillStyle = '#c9c9cf'; ctx.fillRect(sx, sy, 1, 17);
+      const wv = Math.round(Math.sin(frame / 8) * 1.5);
+      ctx.fillStyle = A.cpHit ? '#44c55a' : '#e8364b';
+      ctx.beginPath(); ctx.moveTo(sx + 1, sy + 1); ctx.lineTo(sx + 12 + wv, sy + 3); ctx.lineTo(sx + 1, sy + 8); ctx.fill();
+    }
+  }
+  if (A.K.xf !== 'bread') {   /* (Mom's sourdough fight: the snow is one gate, the front door is the other) */
+    drawArenaGate(A, A.gateL, tileAt(A.gateL, A.floorRow - 1) === 5, A.gateLT, false);
+    drawArenaGate(A, A.gateR, tileAt(A.gateR, A.floorRow - 1) === 5, A.gateRT, true);
+  }
+  if (A.built) {   /* B2: Shad's platforms read as his: steel scaffold planks with a hazard stripe, on poles */
+    for (const [tx, ty] of A.built) {
+      const sx = tx * T - cx, sy = ty * T;
+      if (sx < -T || sx > W) continue;
+      ctx.fillStyle = '#7d8590'; ctx.fillRect(sx, sy, T, 5);
+      ctx.fillStyle = '#c9c9cf'; ctx.fillRect(sx, sy, T, 1);
+      for (let k = 0; k < T; k += 4) { ctx.fillStyle = (tx * 4 + k) % 8 < 4 ? '#f6c445' : '#1b1220'; ctx.fillRect(sx + k, sy + 5, 4, 2); }
+      if (!A.built.some((c) => c[0] === tx - 1 && c[1] === ty) || !A.built.some((c) => c[0] === tx + 1 && c[1] === ty)) {
+        const px = A.built.some((c) => c[0] === tx - 1 && c[1] === ty) ? sx + T - 3 : sx + 1;
+        ctx.fillStyle = '#5a6170'; ctx.fillRect(px, sy + 7, 2, A.floorY - sy - 7);   /* a scaffold pole down to the floor */
+      }
+    }
+  }
+  if (A.K.slime || A.flowers.length) drawArenaFloor7(A, cx);   /* World 7: the slug's slime, the flowers */
+  if (A.lamps.length) drawArenaLamps(A, cx);   /* World 7: Drizzle's sun lamps */
+  if (A.xf) XF[A.K.xf].back(A, cx);   /* the Christmas finales: the room, the lights, the ice */
+  /* floor marks: where the rain will land, where the slam will land (shown for the whole wind-up and fall) */
+  for (const m of A.marks) {
+    const mx = Math.round(m.x - cx), pulse = 0.5 + Math.sin(frame / 4) * 0.2;
+    if (m.lane) { drawArenaLane(A, m, mx, b.state === 'pour'); continue; }   /* World 7: a rain lane */
+    if (m.bolt) { drawArenaBolt(A, m, mx); continue; }   /* World 7: a lightning target */
+    if (m.grab) { drawArenaGrab(A, m, mx); continue; }   /* World 8: a tentacle / paw coming down */
+    if (m.trail || m.spark) continue;   /* World 11: drawn by drawArenaW11 (glowing footsteps, blue squares) */
+    ctx.fillStyle = 'rgba(0,0,0,' + (0.25 + pulse * 0.25).toFixed(2) + ')';
+    ctx.beginPath(); ctx.ellipse(mx, m.y - 1, 8, 3, 0, 0, 6.284); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,90,90,' + pulse.toFixed(2) + ')'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(mx, m.y - 1, 10, 4, 0, 0, 6.284); ctx.stroke();
+  }
+  if (A.ring) {
+    const rx = Math.round(A.ring.x - cx), a = 0.45 + Math.abs(Math.sin(frame / 5)) * 0.4, rw = A.ring.rw || 24;   /* World 6: a tail sweep's band is wider */
+    ctx.strokeStyle = 'rgba(255,59,59,' + a.toFixed(2) + ')'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(rx, A.ring.y - 2, rw, 6, 0, 0, 6.284); ctx.stroke(); ctx.lineWidth = 1;
+    ctx.fillStyle = 'rgba(255,59,59,.18)'; ctx.beginPath(); ctx.ellipse(rx, A.ring.y - 2, rw, 6, 0, 0, 6.284); ctx.fill();
+  }
+  if (A.K.task) drawArenaW11(A, cx, false);   /* World 11: safe studs, lanes, footsteps, rocks, docks, pads, vents (on the floor) */
+  for (const q of A.spawnQ) {   /* a minion is on its way: a puff and a "!" mark the spot first */
+    const qx = Math.round(q.x - cx) + 6;
+    if (frame % 10 < 6) { ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.fillText('!', qx, A.floorY - 22); }
+  }
+  /* the boss */
+  const [stand, walk] = arenaSprites(A.kind), K = A.K;
+  const bsx = Math.round(b.x - cx), bcx = bsx + b.w / 2, bottom = Math.round(b.y + b.h);
+  ctx.fillStyle = 'rgba(0,0,0,.3)';
+  if (A.K.xf !== 'bread' || (b.state === 'friend' && !A.xf.gone)) { ctx.beginPath(); ctx.ellipse(bcx, A.floorY - 1, b.w * 0.8, 3, 0, 0, 6.284); ctx.fill(); }
+  const walking = Math.abs(b.vx) > 0.2 && b.state !== 'charge';
+  const img = walking && isXmas(L.levelId) ? xStep(walk, stand, Math.floor(frame / 8)) : walking && Math.floor(frame / 12) % 2 ? walk : stand;
+  const tired = b.state === 'tired' || b.state === 'dizzy';
+  let sqX = 1, sqY = 1, ox = 0;
+  if (b.state === 'windup') { sqY = 0.93; sqX = 1.05; ox = frame % 6 < 3 ? -1 : 1; }
+  if (tired) { sqY = 0.82; sqX = 1.12; }
+  if (b.state === 'friend') sqY = 1 + Math.abs(Math.sin(frame / 10)) * 0.04;
+  if (b.flash > 0 && frame % 4 < 2) ctx.globalAlpha = 0.55;
+  else if (A.calm > 0 && A.state === 'fight') ctx.globalAlpha = A.calm < 45 && frame % 8 < 4 ? 1 : 0.58;   /* the safe moment: see-through, then blinking */
+  if (K.paint) K.paint(A, b, bcx + ox, bottom, sqX, sqY);   /* a boss from the Builder */
+  else drawArenaBody(A, b, bsx, ox, sqX, sqY, img, tired);
   if (A.K.task) { const ga = ctx.globalAlpha; ctx.globalAlpha = 1; drawArenaW11(A, cx, true); ctx.globalAlpha = ga; }   /* World 11: the heart piece, the drone, the baby, the pixels (over the boss) */
   if (A.ink || A.cap || A.capHeld) {   /* World 8: the octopus's ink cloud, the shiny bottle cap (never dimmed by the boss's flash) */
     const ga = ctx.globalAlpha; ctx.globalAlpha = 1;
@@ -21810,7 +21818,12 @@ function drawArenaShots() {
   for (const s of A.shots) {
     const sx = Math.round(s.x - cx), sy = Math.round(s.y);
     if (sx < -30 || sx > W + 30) continue;
-    const spin = Math.floor(s.spin / 6) % 2;
+    drawArenaShot(s, sx, sy);
+  }
+}
+function drawArenaShot(s, sx, sy) {
+    const spin = Math.floor(s.spin / 6) % 2, own = L.arena && L.arena.K.drawShot;
+    if (own && own(s, sx, sy)) return;   /* a boss from the Builder: cake, fire */
     if (s.kind === 'sock') {
       ctx.fillStyle = '#f4f1e8'; ctx.fillRect(sx + 1, sy, 4, 6); ctx.fillRect(sx + (spin ? 0 : 2), sy + 5, 6, 3);
       ctx.fillStyle = '#e8364b'; ctx.fillRect(sx + 1, sy + 1, 4, 1); ctx.fillStyle = '#6fc8ff'; ctx.fillRect(sx + 1, sy + 3, 4, 1);
@@ -21843,7 +21856,6 @@ function drawArenaShots() {
     else if (s.kind === 'cane') w10DrawCane(sx + 7, sy + 3, s.spin * 0.3 * (s.vx < 0 ? -1 : 1));   /* World 10's cane, borrowed in the Last Stand */
     else if (X11_SHOTS[s.kind]) drawArenaShotW11(s, sx, sy, spin);   /* World 11 */
     else drawArenaShotB2(s, sx, sy, spin);
-  }
 }
 /* B2: the throws, rollers and shockwaves of the World 3-5 bosses */
 function drawArenaShotB2(s, sx, sy, spin) {
@@ -40474,17 +40486,19 @@ function buildCustom(b, from) {
      x.t   [[kind, col, row, wide, tall, toCol?, toRow?], ...]   things that are not squares: ladder, vine, water, lava, pipe, door,
            flag, rope, bars, ring, draft, skate, mover, belt
      x.mv  { wall, crawl, dash, glide, hard }   what Kinan can do here (hard: bricks don't break)
+     x.boss { name, look, size ... }            his own boss (builder/boss.js); its room is the thing 'boss' in x.t
      x.look { bg, ground }                      a look from Worlds 6-15 or Christmas (b.look keeps one an old copy knows)
    ============================================================ */
 /* (mineNorm runs while the save is read, before this line of the file: it may use functions, never these two lists) */
 const MINE_CODES = { 10: 1, 11: 1, 12: 1, 13: 1, 20: 1, 21: 5, 22: 5, 23: 5, 24: 5 };   /* 10-13 the hills' slopes, 20 ice, 21 a board to kick, 22 a cracked floor and 23 a crate to slam, 24 an ice block */
 function mineNorm(b) {
   const x = b.x && typeof b.x === 'object' && !Array.isArray(b.x) ? b.x : {}, up = b.h - ROWS, int = Number.isInteger, code = (v) => v >= 10 && v <= 13 || v >= 20 && v <= 24;
-  const things = /^(ladder|vine|water|lava|pipe|door|flag|rope|bars|ring|draft|skate|mover|belt)$/;
+  const things = /^(ladder|vine|water|lava|pipe|door|flag|rope|bars|ring|draft|skate|mover|belt|boss)$/;
   x.c = (Array.isArray(x.c) ? x.c : []).filter((q) => Array.isArray(q) && int(q[0]) && int(q[1]) && q[2] > 0 && code(q[3]) && q[0] >= 0 && q[0] + q[2] <= b.w && q[1] >= -up && q[1] < ROWS);
   x.t = (Array.isArray(x.t) ? x.t : []).filter((q) => Array.isArray(q) && things.test(q[0]) && q.slice(1, 5).every(int) && q[3] > 0 && q[4] > 0).slice(0, 400);
   x.mv = x.mv && typeof x.mv === 'object' ? x.mv : {};
   x.look = x.look && typeof x.look === 'object' ? x.look : {};
+  if (x.boss != null && (typeof x.boss !== 'object' || Array.isArray(x.boss))) delete x.boss;
   b.x = x;
 }
 /* the whole level as squares, the special ones with their own codes */
@@ -40544,8 +40558,8 @@ function minePaint(M, a, set, gi, boards, slabs, gifts) {
 function mineDef(b, from) {
   const w = b.w, rows = bRows(b), up = rows - ROWS, cells = mineHills(mineCells(b), w), heights = [];
   for (let c = 0; c < w; c++) { let r = rows; while (r > 0 && cells[(r - 1) * w + c] && cells[(r - 1) * w + c] !== 7) r--; heights.push(r < rows ? (r - up) * T : null); }
-  const at = from || b.start, mv = b.x.mv;
-  return Object.assign({ id: 'mine', name: b.name, world: 0, slot: null, theme: 0, cols: w, up: up, heights: heights, iceblocks: [], spawn: { col: at[0], row: at[1] }, song: b.look.song,
+  const at = from || b.start, mv = b.x.mv, room = b.x.boss && BE && b.x.t.filter((q) => q[0] === 'boss')[0], arena = room ? BE.bossArena(b, room, cells, heights) : undefined;
+  return Object.assign({ id: 'mine', name: b.name, world: 0, slot: null, theme: 0, cols: w, up: up, heights: heights, iceblocks: [], spawn: { col: at[0], row: at[1] }, song: b.look.song, arena: arena,
     mine: { cells: cells, up: up, gifts: b.gifts, ice: new Set() }, moves: !!mv.wall, crawl: !!mv.crawl, dash: !!mv.dash, glide: !!mv.glide, toyBricks: !!mv.hard,
     candles: b.candles, foes: b.foes.map((f) => { const t = FOE[f[2]] ? f[2] : 'sock'; return [f[0], FOE[t].beh === 'flyer' ? f[1] - 2 : f[1], t]; }) }, mineThings(b));
 }
@@ -40579,7 +40593,7 @@ function playCustom(b, opts) {
   if (opts.from && L.checkpoint && opts.from[0] * T >= L.checkpoint.x) cpHit = true;
   running = true; run(); draw();
   paused = false; last = 0; acc = 0;
-  const aim = C.hasBoss ? (b.goal ? 'beat the boss, or get to the 🚩!' : 'beat the boss!') : 'get to the 🚩!';
+  const aim = C.hasBoss ? (b.goal ? 'beat the boss, or get to the 🚩!' : 'beat the boss!') : C.mine && C.arena ? 'beat the boss, then get to the 🚩!' : 'get to the 🚩!';
   toast('<b>' + escAttr(b.name) + '</b> · ' + aim + (C.noHurt ? ' · 🛡 you can\'t get hurt' : '') + (opts.note ? '<br>' + opts.note : ''), opts.note ? 3400 : 2000);
 }
 /* reaching the flag (or beating a copied stage's boss) in your own level */
@@ -40606,6 +40620,7 @@ function customGoal() {
     if (banked > 0) { progress.wallet = (progress.wallet || 0) + banked; save(); }
     else save();
   }
+  if (fullRun && !b.temp) { const w = mineSig(b); if (b.won !== w) { b.won = w; if (progress.builds && progress.builds.indexOf(b) >= 0) save(); } }   /* beaten the way it is now: he may share it */
   bGoalTimer = setTimeout(() => {
     if (b.temp && BE) { BE.lessonWon(b); return; }
     showScreen(
@@ -40626,6 +40641,8 @@ function customGoal() {
     $('#bMenu').addEventListener('click', () => { SFX.click(); builderMenu(); });
   }, 700);
 }
+/* what a level is right now, as a short number: any change makes it a different one */
+function mineSig(b) { return talkHash('', JSON.stringify([b.g, b.w, b.h, b.candles, b.foes, b.gifts, b.start, b.goal, b.boss, b.bossAt, b.x && Object.assign({}, b.x, { look: 0, boss: b.x.boss && Object.assign({}, b.x.boss, { bot: 0 }) })])); }
 function saveBuild(b) {
   if (b.temp) return;   /* a lesson's little level is kept only if he says so */
   progress.builds = progress.builds || [];
@@ -40658,6 +40675,8 @@ function builderBridge() {
     drawVignette, el, endKart, endSmash, escAttr, feel, FOE, GIFT_KINDS, gridPack, gridUnpack, GROUND, H, input, isSlope, isXmas, levelTag,
     levelTheme, LV, makeFoe, Music, playCustom, pop, ROWS, run, s2Build, save, saveBuild, scrHead, SFX, showGame, showScreen, solid, SP,
     stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen,
+    ARENA_KINDS, ARENA_LINES, ARENA_ROLLERS, arenaBotInput, arenaSprites, drawArenaBody, drawArenaShot, FX, fxSet, mineSig, update,
+    get botRun() { return botRun; }, set botRun(v) { botRun = v; },
     get ctx() { return ctx; }, set ctx(v) { ctx = v; },
     get progress() { return progress; },
     get L() { return L; }, set L(v) { L = v; },
@@ -40691,7 +40710,7 @@ function builderBridge() {
 }
 function builderNeed() {
   if (BE) return Promise.resolve(BE);
-  if (!builderP) builderP = (window.KV_BUILDER ? Promise.resolve() : owScripts(['builder/builder.js'])).then(() => { if (!BE) { BE = window.KV_BUILDER(builderBridge()); BE.bind(); } return BE; }).catch((e) => { builderP = null; throw e; });
+  if (!builderP) builderP = (window.KV_BUILDER && window.KV_BOSS ? Promise.resolve() : owScripts(['builder/boss.js', 'builder/builder.js'])).then(() => { if (!BE) { BE = window.KV_BUILDER(builderBridge()); BE.bind(); } return BE; }).catch((e) => { builderP = null; throw e; });
   return builderP;
 }
 let builderTok = 0;
@@ -42358,7 +42377,7 @@ window.__k11 = window.__k11DevOnly() ? {
     ents: puzzle.ents.map((e) => ({ x: e.x, on: !!e.on })), gold: puzzle.gold ? Object.assign({}, puzzle.gold) : null } : null),
   pieces: () => pieces.map((pc) => ({ x: pc.x, y: pc.y, j: pc.j, got: hasGold(L.i, pc.j), cool: pieceCool[pc.j] })),
   builder: {
-    menu: () => builderMenu(),
+    menu: () => builderMenu(), lab: () => BE.boss, build: () => (builder ? builder.b : null), startLesson: (id) => BE.lessonStart(id),
     lessons: () => Object.keys(BE.LESSONS), lesson: () => BE.lessonSteps().map((q) => ({ mark: q.mark || null, drag: q.drag || null, paint: !!q.paint, say: q.say })),
     ride: () => (L && P ? { rope: !!P.s2rope, th: P.s2rope ? P.s2rope.th : 0, om: P.s2rope ? P.s2rope.om || 0 : 0, bar: !!P.s2bar, ride: !!P.rideM, mv: L.tw && L.tw.movers[0] ? { x: L.tw.movers[0].x, dir: L.tw.movers[0].dir } : null, hp: P.hp } : null),
     make: (size) => { const b = BE.newBuild(size || 'short'); saveBuild(b); BE.editBuild(b); return progress.builds.length - 1; },

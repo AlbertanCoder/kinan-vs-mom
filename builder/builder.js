@@ -12,7 +12,7 @@ const {
   drawAtmosphere, drawBackdrop, drawDaylight, drawFoe, drawS2Back, drawS2Bosses, drawS2Front, drawSky, drawSlabTile, drawTiles,
   drawVignette, el, endKart, endSmash, escAttr, feel, FOE, GIFT_KINDS, gridPack, gridUnpack, GROUND, H, input, isSlope, isXmas, levelTag,
   levelTheme, LV, makeFoe, Music, playCustom, pop, ROWS, run, s2Build, save, saveBuild, scrHead, SFX, showGame, showScreen, solid, SP,
-  stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen
+  stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen, FX, fxSet, mineSig
 } = G;
 const BTOOLS = [
   { id: 'ground', icon: '🟫', name: 'Ground', tile: 1, what: 'ground', help: 'The ground you walk on. Tap to put one down, or drag your finger to paint lots at once.' },
@@ -45,6 +45,14 @@ const BMAXW = 1200, BMINW = 40, BSTEP = 25, BMAXN = 50, BFILLMAX = 900;   /* 120
 const BDRAG = ['ground', 'brick', 'gift', 'shelf', 'spring', 'candle', 'erase'];   /* tools you can drag to paint with */
 const BBLOCKS = ['ground', 'brick', 'gift', 'shelf', 'spring'];
 const BFOLDERS = [['work', 'Working on it', '🔨'], ['done', 'Finished', '✅']];
+/* his own bosses (builder/boss.js): what that file needs from this one */
+const BO = window.KV_BOSS(G, {
+  panel: (h) => bPanel(h), push: () => bPush(), commit: () => builderCommit(), toolbar: () => builderToolbar(), saveBuild: saveBuild, tour: () => bTourCheck(), play: () => bPlayFrom(false),
+  foeName: (k) => foeName(k), foes: () => Object.keys(FOE).filter((k) => /^(walker|hopper|flyer|charger)$/.test(FOE[k].beh)), looks: () => BO.LOOKS.map((k) => 'b:' + k).concat(Object.keys(FOE).filter((k) => k !== 'pothole').map((k) => 'f:' + k)),   /* (a pothole is a hole) */
+  step: () => LESSON_STEPS[G.builder.tour.step], cells: (b) => (isNew(b) ? mineCells(b) : gridUnpack(b.g, b.w * bRows(b)) || new Uint8Array(b.w * bRows(b))),
+  standBefore: (t) => { const b = G.builder.b, hard = (x, y) => { const v = G.builder.g[bIdx(b, x, y)]; return v && v !== 7; }; for (let x = t[1] - 3; x >= 0; x--) for (let y = t[2] + t[4] + 1; y > t[2]; y--) if (y < ROWS - 1 && !hard(x, y) && hard(x, y + 1) && !hard(x, y - 1)) return [x, y]; return b.start.slice(); },
+  edit: (b, view, tour) => { const k = G.progress.bTour; G.progress.bTour = 1; editBuild(b, view); G.progress.bTour = k; G.builder.tour = tour || null; if (!el.toast.classList.contains('menutoast')) el.toast.hidden = true; builderToolbar(); }
+});
 const isNew = (b) => b.e === 2;   /* a level on the new engine: it can use the pieces behind + More */
 let bFolder = 'work';  /* which folder the Builder menu shows */
 let delConfirm = -1;   /* two-tap Delete: the button asks "Delete?" before it acts (round-2 M2) */
@@ -106,6 +114,11 @@ function bThumb(c, b) {
   if (b.goal) dot(b.goal[0], b.goal[1], '#ff3b5c', true);
   if (b.boss != null) dot(b.bossAt + 13, GROUND - 2, '#ff2d55', true);
 }
+/* what a card says about its level: beaten the way it is now, a boss even the robot can't beat, a heavy one */
+function bBadges(b) {
+  const sig = b.won || b.x && b.x.boss ? mineSig(b) : '', won = b.won && b.won === sig, d = b.x && BO.roomOf(b) && b.x.boss && b.x.boss.bot;
+  return (won ? ' · <b class="bwon">★ beaten</b>' : '') + (d && d.w === 0 && d.s === sig ? ' · <b class="bhard">🔥 super hard</b>' : '') + (BO.weigh(b).lv === 2 ? ' · ⚖️ heavy' : '');
+}
 function bSizeName(b) {
   return (b.w <= 60 ? 'Short' : b.w <= 100 ? 'Medium' : b.w <= 150 ? 'Long' : b.w <= 300 ? 'Extra long' : 'Giant') + (bRows(b) > ROWS ? ' · ' + bRows(b) / ROWS + ' screens tall' : '');
 }
@@ -125,7 +138,7 @@ function builderMenu() {
       const k = all.indexOf(b);
       return '<li class="bcard"><canvas width="180" height="60" data-thumb="' + k + '" aria-hidden="true"></canvas>' +
         '<input class="bname" data-k="' + k + '" maxlength="24" value="' + escAttr(b.name) + '" aria-label="Level name">' +
-        '<span class="tiny">' + escAttr(LV[b.theme].place) + ' · ' + bSizeName(b) + (isNew(b) ? ' · ✨ new pieces' : '') + '</span>' +
+        '<span class="tiny">' + escAttr(LV[b.theme].place) + ' · ' + bSizeName(b) + (isNew(b) ? ' · ✨ new pieces' : '') + bBadges(b) + '</span>' +
         '<span class="bcardbtns"><button class="btn small go" type="button" data-play="' + k + '">▶ Play</button> <button class="btn small" type="button" data-edit="' + k + '">🔨 Build</button> ' +
         (isNew(b) || full ? '' : '<button class="btn small" type="button" data-renew="' + k + '">✨ <span class="wd">Copy with new pieces</span><span class="nw">New copy</span></button> ') + '<button class="btn small" type="button" data-move="' + k + '">' + (bFolder === 'done' ? '↩ <span class="wd">Move to Working on it</span><span class="nw">Work on it</span>' : '✅ <span class="wd">Move to Finished</span><span class="nw">Finished</span>') + '</button> <button class="btn small ghost" type="button" data-del="' + k + '">Delete</button></span></li>';
     }).join('') + '</ul>'
@@ -151,7 +164,7 @@ function builderMenu() {
     if (!b) { b = newBuild('short'); b.name = bFreeName('Practice level', false); b.practice = true; saveBuild(b); }
     bFolder = b.folder || 'work'; editBuild(b);
   });
-  $$('[data-play]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); playCustom(all[Number(x.dataset.play)]); }));
+  $$('[data-play]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); const b = all[Number(x.dataset.play)], go = () => playCustom(b); if (!heavyAsk(b, go)) go(); }));
   $$('[data-edit]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); editBuild(all[Number(x.dataset.edit)]); }));
   $$('[data-renew]', el.screen).forEach((x) => x.addEventListener('click', () => { AudioSys.init(); SFX.click(); renewBuild(all[Number(x.dataset.renew)]); }));
   $$('[data-move]', el.screen).forEach((x) => x.addEventListener('click', () => {
@@ -185,7 +198,7 @@ function editBuild(b, view) {
   /* coming back from a test play: drop anything the stage left open */
   stopTyping(false);
   if (G.advance) { G.advance = null; el.dialog.hidden = true; el.portrait.style.visibility = 'hidden'; Music.duck(false); }
-  el.bossHud.hidden = true; el.stage.classList.remove('bossmode'); el.pause.hidden = true; el.comboEl.hidden = true;
+  el.bossHud.hidden = true; if (el.bossLine) el.bossLine.hidden = true; el.stage.classList.remove('bossmode', 'bosstalk'); el.pause.hidden = true; el.comboEl.hidden = true;
   const ha = $('#helpAsk'); if (ha) ha.hidden = true;
   showGame(true);
   el.pad.hidden = true; $('#bBackBtn').hidden = true;
@@ -307,13 +320,13 @@ function bSnap() {
   const B = G.builder, b = B.b;
   return { g: B.g.slice(), w: b.w, h: bRows(b), candles: b.candles.map((c) => c.slice()), foes: b.foes.map((f) => f.slice()), gifts: Object.assign({}, b.gifts),
     start: b.start.slice(), goal: b.goal ? b.goal.slice() : null, checkpoint: b.checkpoint ? b.checkpoint.slice() : null, boss: b.boss, bossAt: b.bossAt,
-    look: Object.assign({}, b.look), theme: b.theme, x: isNew(b) ? { t: b.x.t.map((t) => t.slice()), mv: Object.assign({}, b.x.mv), look: Object.assign({}, b.x.look) } : null };
+    look: Object.assign({}, b.look), theme: b.theme, x: isNew(b) ? { t: b.x.t.map((t) => t.slice()), mv: Object.assign({}, b.x.mv), look: Object.assign({}, b.x.look), boss: b.x.boss ? JSON.parse(JSON.stringify(b.x.boss)) : null } : null };
 }
 function bPush() { const B = G.builder; B.undo.push(bSnap()); if (B.undo.length > 60) B.undo.shift(); B.redo = []; }
 function bRestore(s) {
   const B = G.builder, b = B.b;
   B.g = s.g; b.w = s.w; b.h = s.h; b.candles = s.candles; b.foes = s.foes; b.gifts = s.gifts; b.start = s.start; b.goal = s.goal; b.look = s.look; b.theme = s.theme;
-  if (s.x) { b.x.t = s.x.t; b.x.mv = s.x.mv; b.x.look = s.x.look; } B.pair = null;
+  if (s.x) { b.x.t = s.x.t; b.x.mv = s.x.mv; b.x.look = s.x.look; if (s.x.boss) b.x.boss = s.x.boss; else delete b.x.boss; } B.pair = null;
   if (s.checkpoint) b.checkpoint = s.checkpoint; else delete b.checkpoint;
   if (s.boss != null) { b.boss = s.boss; b.bossAt = s.bossAt; } else { delete b.boss; delete b.bossAt; }
   bSyncL(); bClampCam(); builderCommit(); builderToolbar(); bPanelClose();   /* a Look or Size panel would show the old choices */
@@ -341,8 +354,8 @@ function builderToolbar() {
     '<div class="brow">' + BTOOLS.map((t) => '<button type="button" class="btool' + (B.tool === t.id ? ' on' : '') + '" data-tool="' + t.id + '" title="' + t.name + '" aria-label="' + t.name + '">' + t.icon + '</button>').join('') +
       '<button type="button" class="btool bmorebtn' + (piece ? ' on' : '') + '" id="bMore" title="More pieces" aria-label="More pieces">+<span> More</span></button></div>' +
     '<div class="brow"><span class="bhint">' + (piece ? xIconTag(tool.id) : tool.icon) + '<span class="bl"> ' + tool.name + '</span></span><button type="button" class="bopt" id="bHelpBtn" aria-label="How does this tool work?">❓</button>' + opts +
-    '<span class="bgap"></span><button type="button" class="bopt" id="bLeft" aria-label="Scroll left">◀</button><button type="button" class="bopt" id="bRight" aria-label="Scroll right">▶</button>' +
-    '<button type="button" class="bopt" id="bUp" aria-label="Scroll up">▲</button><button type="button" class="bopt" id="bDown" aria-label="Scroll down">▼</button></div>' +
+    '<span class="bgap"></span><span class="barrows"><button type="button" class="bopt" id="bLeft" aria-label="Scroll left">◀</button><button type="button" class="bopt" id="bRight" aria-label="Scroll right">▶</button>' +
+    '<button type="button" class="bopt" id="bUp" aria-label="Scroll up">▲</button><button type="button" class="bopt" id="bDown" aria-label="Scroll down">▼</button></span></div>' +
     bubble +
     '<div class="brow bbot">' +
     '<button type="button" class="bopt" id="bUndo" aria-label="Undo"' + (B.undo.length ? '' : ' disabled') + '>↩</button><button type="button" class="bopt" id="bRedo" aria-label="Redo"' + (B.redo.length ? '' : ' disabled') + '>↪</button>' +
@@ -350,6 +363,7 @@ function builderToolbar() {
     '<button type="button" class="bopt" id="bLook" aria-label="Look">🎨<span class="bl"> Look</span></button><button type="button" class="bopt" id="bSize" aria-label="Size">📏<span class="bl"> Size</span></button>' +
     '<button type="button" class="bopt' + (G.progress.bSafe ? ' on' : '') + '" id="bSafe" aria-pressed="' + !!G.progress.bSafe + '" aria-label="Can\'t get hurt">🛡<span class="bl"> ' + (G.progress.bSafe ? 'Can\'t get hurt: ON' : 'Can\'t get hurt: off') + '</span><span class="bs">' + (G.progress.bSafe ? 'ON' : 'off') + '</span></button>' +
     '<span class="bgap"></span><button type="button" class="bopt" id="bHere" aria-label="Play from here">▶<span class="bl"> Here</span><span class="bs">📍</span></button><button type="button" class="bopt go" id="bPlay" aria-label="Play">▶<span class="bl"> Play</span></button><button type="button" class="bopt" id="bDone" aria-label="Done">💾<span class="bl"> Done</span></button></div>';
+  if (!lesson) { const w = BO.weigh(B.b).lv, q = document.createElement('button'); q.type = 'button'; q.className = 'bweigh w' + w; q.innerHTML = '⚖️ ' + BO.WEIGHTS[w]; q.setAttribute('aria-label', 'Weight: ' + BO.WEIGHTS[w]); q.addEventListener('click', () => { SFX.click(); BO.weightPanel(); }); bt.appendChild(q); }
   $$('.btool[data-tool]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.tool = x.dataset.tool; B.sel = null; B.pair = null; builderToolbar(); bTourCheck(); }));
   xIconsIn(bt); xOptsBind(bt);
   $$('[data-foe]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.foe = x.dataset.foe; builderToolbar(); }));
@@ -381,9 +395,20 @@ function bPlayFrom(here) {
   if (here) { from = bHereSpot(); if (!from) note = 'Nowhere to stand on this screen, so you start at the start.'; }
   if (b.temp && LESSONS[b.lesson]) note = LESSONS[b.lesson].tip;
   if (!note && isNew(b)) note = xPlayNote(b);
+  if (heavyAsk(b, () => bPlayFrom(here))) return;
   if (B.tour) bTourEnd(true);
   builderCommit(); saveBuild(b); bPanelClose();
   playCustom(b, { from: from, safe: !!G.progress.bSafe, editor: true, note: note });
+}
+/* a huge level on a phone that is not so strong: it asks first (only when Effects is on Auto: what he picked by hand stays) */
+let heavyOk = null;
+function heavyAsk(b, go) {
+  const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 2 || FX.capLv < 3;
+  if (FX.pick !== 'auto' || FX.lv < 1 || !weak || heavyOk === b || BO.weigh(b).lv < 2) return false;
+  const q = '<h3>⚖️ This one is huge</h3><p>Play it on <b>Low</b>? It looks plainer, but it runs better on this device.</p>', on = (p) => { for (const [id, low] of [['#hvLow', true], ['#hvNo', false]]) $(id, p).addEventListener('click', () => { SFX.click(); heavyOk = b; if (low) fxSet(0); bPanelClose(); go(); }); };
+  if (G.builder) on(bPanel(q + '<div class="btnrow"><button type="button" class="bopt go" id="hvLow">Play on Low</button><button type="button" class="bopt" id="hvNo">Keep it pretty</button></div>'));
+  else { showScreen('<div class="heavyask">' + q + '<div class="btnrow"><button type="button" class="btn go" id="hvLow">Play on Low</button><button type="button" class="btn" id="hvNo">Keep it pretty</button></div></div>'); on(el.screen); }
+  return true;
 }
 /* somewhere to stand near the left of what's on screen: an empty spot with something under it and no enemy right there */
 function bHereSpot() {
@@ -474,7 +499,7 @@ function bCopy(sel) {
   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const k = bIdx(b, x0 + x, y0 + y); cells[y * cw + x] = B.g[k]; if (B.g[k] === 3) gifts[y * cw + x] = b.gifts[k] || 'candle'; }
   const inside = (p) => p[0] >= x0 && p[0] < x0 + cw && p[1] >= y0 && p[1] < y0 + ch;
   const clip = { w: cw, h: ch, cells: cells, gifts: gifts, candles: b.candles.filter(inside).map((c) => [c[0] - x0, c[1] - y0]), foes: b.foes.filter(inside).map((f) => [f[0] - x0, f[1] - y0, f[2]]) };
-  clip.things = isNew(b) ? b.x.t.filter((t) => t[1] >= x0 && t[1] + t[3] <= x0 + cw && t[2] >= y0 && t[2] + t[4] <= y0 + ch).map((t) => xShift(t, -x0, -y0)) : [];
+  clip.things = isNew(b) ? b.x.t.filter((t) => t[0] !== 'boss' && t[1] >= x0 && t[1] + t[3] <= x0 + cw && t[2] >= y0 && t[2] + t[4] <= y0 + ch).map((t) => xShift(t, -x0, -y0)) : [];
   if (!cells.some((v) => v) && !clip.candles.length && !clip.foes.length && !clip.things.length) { toast('Nothing in there to copy. Drag a box around some blocks!', 1800); return; }
   B.clip = clip; SFX.gift();
   toast(x1 - x0 + 1 > 40 ? 'Copied the first 40 squares across (that\'s the most). Now tap where you want it.' : 'Copied! Now tap where you want it.', x1 - x0 + 1 > 40 ? 2600 : 1600);
@@ -531,7 +556,7 @@ function bResize(dw, dh) {
   B.g = g; b.w = w; b.h = h; b.gifts = gifts;
   bSyncL(); bClampCam(); builderCommit(); builderToolbar(); SFX.stomp();
 }
-function bPanel(html) { const p = $('#bPanel'); p.classList.remove('xmore'); p.innerHTML = html; p.hidden = false; if (!el.toast.classList.contains('menutoast')) el.toast.hidden = true; return p; }
+function bPanel(html) { const p = $('#bPanel'); p.classList.remove('xmore', 'mk', 'vd'); p.innerHTML = html; p.hidden = false; if (!el.toast.classList.contains('menutoast')) el.toast.hidden = true; return p; }
 function bSizePanel() {
   const B = G.builder, b = B.b, rows = bRows(b);
   const shorter = b.w - BSTEP >= BMINW && (b.boss == null || b.bossAt - 2 - BSTEP >= 8);   /* never cut into a boss's arena or the start */
@@ -775,16 +800,17 @@ const XTOOLS = [
   { id: 'door', name: 'Door', how: 'pair', group: 'Secret ways', help: 'Tap where the first door stands, then tap where the second one stands. They lead to each other.' },
   { id: 'flag', name: 'Checkpoint', how: 'tap', group: 'Secret ways', open: true, help: 'Tap the ground. When you lose all your hearts, you come back to the last checkpoint you touched. Use as many as you like.' },
   { id: 'water', name: 'Water', how: 'box', group: 'Water and danger', help: 'Drag a box to fill it with water. Press JUMP again and again to swim up.' },
-  { id: 'lava', name: 'Lava', how: 'box', group: 'Water and danger', help: 'Drag a box, best in a hole in the ground. Touching it costs a heart and puts you back in front of it.' }
+  { id: 'lava', name: 'Lava', how: 'box', group: 'Water and danger', help: 'Drag a box, best in a hole in the ground. Touching it costs a heart and puts you back in front of it.' },
+  { id: 'boss', name: 'Boss maker', how: 'tap', group: 'Makers', xmas: true, help: 'Tap the ground to build a room for your boss, then make the boss: its look, its attacks, how smart it is and what beats it. Tap the room again to change it. One boss in a level.' }
 ];
-const XGROUPS = ['Ground', 'Getting around', 'Secret ways', 'Water and danger'];
+const XGROUPS = ['Makers', 'Ground', 'Getting around', 'Secret ways', 'Water and danger'];
 const XMOVES = [
   { id: 'wall', name: 'Wall jump', say: 'Jump at a wall, then JUMP again to bounce off it.' },
   { id: 'crawl', name: 'Crawl', say: 'Kinan crawls through tunnels one block high.' },
   { id: 'dash', name: 'Dash kick', say: 'KICK in the air to fly sideways, once in every jump.' },
   { id: 'glide', name: 'Glide', say: 'Hold JUMP while falling: the jacket opens like a kite.' }
 ];
-const THING_COL = { ladder: '#a8743f', vine: '#5cc46a', water: 'rgba(46,130,214,.7)', lava: '#ff6a2a', pipe: '#8d97a8', door: '#9b6234', flag: '#44c55a', rope: '#c9a26a', bars: '#c9ced6', ring: '#f6c445', draft: 'rgba(214,242,255,.45)', skate: '#f6c445', mover: '#d9a566', belt: '#f6c445' };
+const THING_COL = { ladder: '#a8743f', vine: '#5cc46a', water: 'rgba(46,130,214,.7)', lava: '#ff6a2a', pipe: '#8d97a8', door: '#9b6234', flag: '#44c55a', rope: '#c9a26a', bars: '#c9ced6', ring: '#f6c445', draft: 'rgba(214,242,255,.45)', skate: '#f6c445', mover: '#d9a566', belt: '#f6c445', boss: 'rgba(232,54,75,.35)' };
 Object.assign(GIFT_ICON, { umbrella: '☂️', lasso: '🤠', hat: '🧢', boots: '🔔' });
 const XMAXT = 200;   /* things in one level */
 function toolOf(id) { return BTOOLS.filter((t) => t.id === id)[0] || XTOOLS.filter((t) => t.id === id)[0] || BTOOLS[0]; }
@@ -817,6 +843,7 @@ function bookMake() {
   }
   for (const i of themesOpen()) { met.add('look:' + i); for (const f of LV[i].foes || []) met.add('foe:' + f); }   /* what the Builder has always had */
   for (let i = 0; i < LV.length; i++) for (const f of LV[i].foes || []) if (!first['foe:' + f]) first['foe:' + f] = 'stage ' + i;
+  xonly.boss = true;   /* the makers open once all of Christmas is solved */
   book = { first: first, met: met, all: all, xonly: xonly };
 }
 function xOpen(key) { const t = XTOOLS.filter((q) => q.id === key)[0]; if (book.all || t && t.open) return true; return !book.xonly[key] && book.met.has(key); }
@@ -847,6 +874,7 @@ function xPaint(w, h, f) {
 function xPic(id) {
   const th = G.L.th, key = id + '|' + th.skyKey + th.ground;
   if (xPics[key]) return xPics[key];
+  if (id === 'boss') return (xPics[key] = xPaint(48, 48, (c) => { c.fillStyle = '#5a8fd0'; c.fillRect(0, 0, 48, 48); c.fillStyle = th.ground; c.fillRect(0, 42, 48, 6); c.fillStyle = th.top; c.fillRect(0, 42, 48, 2); BO.icon(c); }));
   const g = new Uint8Array(3 * ROWS), put = (x, y, v) => { g[(y + 5) * 3 + x] = v; }, t = XTOOLS.filter((q) => q.id === id)[0], thing = { ladder: [1, 0, 1, 3], vine: [1, 0, 1, 3], rope: [1, 0, 1, 3], bars: [0, 1, 3, 1], ring: [1, 1, 1, 1], pipe: [0, 1, 2, 2], door: [1, 0, 1, 2], water: [0, 1, 3, 2], lava: [0, 1, 3, 2], draft: [0, 0, 3, 3], flag: [1, 1, 1, 1], skate: [0, 2, 3, 1], mover: [0, 1, 3, 1], belt: [0, 1, 3, 1] }[id];
   if (id === 'hill') { put(0, 1, 10); put(1, 1, 10); put(2, 1, 1); for (const x of [0, 1, 2]) put(x, 2, 1); }
   else if (t && t.tile) { put(1, 1, t.tile); if (t.tile === 20 || t.tile === 22) for (const x of [0, 2]) put(x, 1, t.tile); for (const x of [0, 1, 2]) put(x, 2, 1); }
@@ -910,7 +938,9 @@ function xLink(a, b) { const p = xExit(b), q = xExit(a); a[5] = p[0]; a[6] = p[1
 function xUnlink(t) { const p = xExit(t), b = G.builder.b; for (const q of b.x.t) if ((q[0] === 'pipe' || q[0] === 'door') && q[5] === p[0] && q[6] === p[1]) q.length = 5; }
 function xErase(t) {
   const b = G.builder.b;
-  for (let k = b.x.t.length - 1; k >= 0; k--) if (xIn(b.x.t[k], t.tx, t.ty)) { const q = b.x.t.splice(k, 1)[0]; if (q[0] === 'pipe' || q[0] === 'door') xUnlink(q); if (G.builder.pair === q) G.builder.pair = null; return true; }
+  for (let k = b.x.t.length - 1; k >= 0; k--) if (b.x.t[k][0] !== 'boss' && xIn(b.x.t[k], t.tx, t.ty)) { const q = b.x.t.splice(k, 1)[0]; if (q[0] === 'pipe' || q[0] === 'door') xUnlink(q); if (G.builder.pair === q) G.builder.pair = null; return true; }
+  const R = BO.roomOf(b);   /* the boss room: on the boss himself, or on one of its two gates (the boss is remembered for the next room) */
+  if (R && xIn(R, t.tx, t.ty) && (t.tx === R[1] || t.tx === R[1] + R[3] - 1 || Math.abs(t.tx - (R[1] + R[3] - 5)) <= 2)) { b.x.t.splice(b.x.t.indexOf(R), 1); return true; }
   return false;
 }
 function xPasteThings(list, at) {
@@ -923,7 +953,9 @@ function xPasteThings(list, at) {
 function xResize(mv, up, w) {
   const b = G.builder.b, out = [];
   for (const t of b.x.t) {
-    const x = mv(t[1]), q = t.slice(); if (x == null || x >= w || t[2] + t[4] <= -up) { if (t[0] === 'pipe' || t[0] === 'door') xUnlink(t); continue; }
+    const x = mv(t[1]), q = t.slice();
+    if (t[0] === 'boss' && (x == null || x < 4 || x + t[3] > w - 3 || t[2] < -up)) { toast('The boss room doesn\'t fit any more. ↩ brings it back.', 2600); continue; }
+    if (x == null || x >= w || t[2] + t[4] <= -up) { if (t[0] === 'pipe' || t[0] === 'door') xUnlink(t); continue; }
     q[1] = x; q[3] = Math.min(q[3], w - x); if (t[0] === 'pipe' && q[3] < 2) { xUnlink(t); continue; }
     if (q[2] < -up) { q[4] -= -up - q[2]; q[2] = -up; }
     if (q.length > 6 && t[0] !== 'belt') { const c = mv(q[5]); if (c == null || c >= w) q.length = 5; else q[5] = c; }
@@ -1021,7 +1053,7 @@ function xStand(t, need) {
   return ty;
 }
 function xPlaceTap(id, t) {
-  const B = G.builder, b = B.b; if (!xRoom()) return;
+  const B = G.builder, b = B.b; if (id === 'boss') { BO.place(t); return; } if (!xRoom()) return;
   if (id === 'flag') { const ty = xStand(t, 1); if (ty == null || b.x.t.some((q) => q[0] === 'flag' && q[1] === t.tx && q[2] === ty)) return; b.x.t.push(['flag', t.tx, ty, 1, 1]); SFX.flag(); }
   else { if (B.g[bIdx(b, t.tx, t.ty)] || b.x.t.some((q) => q[0] === id && xIn(q, t.tx, t.ty))) return; b.x.t.push([id, t.tx, t.ty, 1, 1]); SFX.click(); }
   B.changed = true;
@@ -1037,6 +1069,7 @@ function xPair(id, t) {
 }
 function xPlayNote(b) {
   const alone = b.x.t.filter((t) => (t[0] === 'pipe' || t[0] === 'door') && t.length < 7).length;
+  if (!alone) return BO.warnings(b)[0] || '';
   return alone ? (alone === 1 ? 'One ' + b.x.t.filter((t) => (t[0] === 'pipe' || t[0] === 'door') && t.length < 7)[0][0] + ' leads nowhere yet.' : alone + ' pipes or doors lead nowhere yet.') : '';
 }
 /* two fingers on the level: they move the picture, and pinching zooms; the first finger's half-made piece is taken back */
@@ -1067,6 +1100,7 @@ function xFingers(e, t, what) {
 function xOpts(t) {
   const B = G.builder, b = B.b, learned = (G.progress.bLearn || {})[t.id], show = LESSONS[t.id] && !B.tour ? '<button type="button" class="bopt' + (learned ? '' : ' hl') + '" id="xLesson">🎓' + (learned ? '' : ' Show me') + '</button>' : '';
   if (t.id === 'hill') return '<button type="button" class="bopt' + (B.steep ? '' : ' on') + '" data-steep="">◢ gentle</button><button type="button" class="bopt' + (B.steep ? ' on' : '') + '" data-steep="1">◢ steep</button>' + show;
+  if (t.id === 'boss') return (BO.roomOf(b) ? '<button type="button" class="bopt go" id="xBoss">Change ' + escAttr(BO.norm(b.x.boss).name) + '</button>' : '<span class="bhint">tap where the room goes</span>') + show + (learned ? '<button type="button" class="bopt" id="xLesson2">🎓 🤖</button>' : '');
   if (t.how === 'pair') return '<span class="bhint">' + (B.pair ? 'tap where the other one stands' : 'tap where the first one stands') + '</span>' + show;
   return '<span class="bhint">' + (t.how === 'paint' ? 'drag to paint' : t.how === 'tap' ? 'tap to put one down' : t.dir === 'v' ? 'drag up or down' : t.dir === 'h' ? 'drag sideways' : 'drag a box') + '</span>' + show;
 }
@@ -1079,6 +1113,8 @@ function xOptsBind(bt) {
   const B = G.builder;
   $$('[data-steep]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.steep = !!x.dataset.steep; builderToolbar(); }));
   const q = $('#xFoes', bt); if (q) q.addEventListener('click', () => { SFX.click(); xMorePanel('foes'); });
+  const m = $('#xBoss', bt); if (m) m.addEventListener('click', () => { SFX.click(); BO.maker(); });
+  const l2 = $('#xLesson2', bt); if (l2) l2.addEventListener('click', () => { SFX.click(); lessonStart('robot'); });
   const l = $('#xLesson', bt); if (l) l.addEventListener('click', () => { SFX.click(); lessonStart(B.tool); });
 }
 
@@ -1211,6 +1247,7 @@ function xDrawThings() {
   }
   G.camX = cam; G.camY = camY;
   const ox = Math.round(cam);
+  for (const t of b.x.t) if (t[0] === 'boss') BO.drawRoom(t, ox);
   for (const t of b.x.t) if (t[0] === 'flag' || t[0] === 'mover' || t[0] === 'belt' || t[0] === 'skate') xDrawOne(t, ox);
   /* which pipe or door leads where: a dotted line between the two, and a ? over one that leads nowhere */
   c.font = 'bold 9px "Pixelify Sans",monospace'; c.textAlign = 'center';
@@ -1263,19 +1300,22 @@ const LESSONS = {
   draft: { lay: (F) => { F(23, 3, 43, 10, 1); }, goal: [34, 2], steps: [drawIt('draft', 'Much too high! <b>Drag a tall box</b> of wind next to the wall.', [19, 1, 22, 10], [19, 10, 22, 1])], tip: 'Jump into the wind and keep holding JUMP.' },
   skate: { steps: [drawIt('skate', '<b>Drag along the ground</b> to make a skateboard street.', [10, 10, 30, 10])], tip: 'Hold ▶ and zoom!' }
 };
+Object.assign(LESSONS, BO.LESSONS);   /* the boss maker's two */
+const lessonTool = (id) => { const A = LESSONS[id] || {}, t = toolOf(A.tool || id); return { id: t.id, name: A.name || t.name, help: A.help || t.help }; };
 function lessonStart(id) {
   const A = LESSONS[id], B = G.builder; if (!A) return;
   if (B && !B.b.temp) { builderCommit(); saveBuild(B.b); lessonFrom = { b: B.b, view: { cam: B.cam, camY: B.camY } }; }
-  const w = 44, g = new Uint8Array(w * ROWS), F = (x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g[y * w + x] = v; }, t = toolOf(id), lk = lessonFrom ? lessonFrom.b : null;
+  const w = A.w || 44, g = new Uint8Array(w * ROWS), F = (x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g[y * w + x] = v; }, t = lessonTool(id), lk = lessonFrom ? lessonFrom.b : null;
   F(0, 11, w - 1, 14, 1); if (A.lay) A.lay(F);
   const b = { name: 'Lesson: ' + t.name, theme: lk ? lk.theme : 0, w: w, h: ROWS, g: gridPack(g), candles: [], foes: [], gifts: {}, start: [6, 10], goal: A.goal || [36, 10], folder: 'work', temp: true, lesson: id,
     look: lk ? Object.assign({}, lk.look) : { bg: 0, ground: 0, song: 'stage', time: 'own' }, e: 2, x: { c: [], t: [], mv: {}, look: lk && lk.x ? Object.assign({}, lk.x.look) : {} } };
   Object.assign(b, A.things || {});
-  LESSON_STEPS = A.steps.concat([{ say: 'You made it! Press <b>▶ Play</b> and try it.', hl: '#bPlay', done: () => false }]);
+  if (A.boss) { b.x.boss = BO.norm(A.boss); BO.firstTab(); } if (A.room) b.x.t.push(['boss', A.room[0], 2, A.room[1], 9]);
+  LESSON_STEPS = A.steps.concat([{ say: A.last || 'You made it! Press <b>▶ Play</b> and try it.', in: A.lastIn, hl: '#bPlay', done: () => false }]);
   const keepTour = G.progress.bTour; G.progress.bTour = 1; editBuild(b); G.progress.bTour = keepTour;
-  const N = G.builder; N.tool = id; N.tour = { step: 0, n: 0, lesson: id }; N.steep = false;
+  const N = G.builder; N.tool = t.id; N.tour = { step: 0, n: 0, lesson: id }; N.steep = false;
   if (!el.toast.classList.contains('menutoast')) el.toast.hidden = true;
-  builderToolbar(); N.cam = 8 * T; N.camY = 1e9; bClampCam();
+  builderToolbar(); N.cam = (A.cam || 8) * T; N.camY = 1e9; bClampCam();
 }
 function lessonEnd(done) {   /* pressing ▶ Play, or Skip */
   const B = G.builder, id = B.tour.lesson; B.tour = null;
@@ -1284,13 +1324,14 @@ function lessonEnd(done) {   /* pressing ▶ Play, or Skip */
 }
 function lessonBack() {
   const F = lessonFrom; lessonFrom = null; bPanelClose();
-  if (F) { const tool = G.builder ? G.builder.b.lesson : ''; bSession = null; editBuild(F.b, F.view); if (tool && toolOf(tool).id === tool) { G.builder.tool = tool; builderToolbar(); } } else builderMenu();
+  if (F) { const tool = G.builder ? G.builder.b.lesson : ''; bSession = null; editBuild(F.b, F.view); if (tool) { G.builder.tool = lessonTool(tool).id; builderToolbar(); } } else builderMenu();
 }
 function lessonWon(b) {
-  const id = b.lesson, t = toolOf(id);
+  const id = b.lesson, t = lessonTool(id), more = id === 'boss' && !(G.progress.bLearn || {}).robot;
   showScreen('<p class="eyebrow">Builder lesson</p><h1 class="title"><span class="t1">You did it!</span><span class="t2">' + escAttr(t.name) + ': learned</span></h1><p class="lede mid">' + escAttr(t.help) + '</p>' +
-    '<div class="btnrow"><button class="btn go" id="lsBack" type="button">' + (lessonFrom ? 'Back to my level' : 'My levels') + '</button><button class="btn" id="lsKeep" type="button">Keep this little level</button></div>');
-  $('#lsBack').addEventListener('click', () => { SFX.click(); G.builder = null; const F = lessonFrom; lessonFrom = null; if (F) { editBuild(F.b, F.view); G.builder.tool = id; builderToolbar(); } else builderMenu(); });
+    '<div class="btnrow"><button class="btn go" id="lsBack" type="button">' + (lessonFrom ? 'Back to my level' : 'My levels') + '</button>' + (more ? '<button class="btn" id="lsNext" type="button">🎓 Next: Can I beat it?</button>' : '') + '<button class="btn" id="lsKeep" type="button">Keep this little level</button></div>');
+  $('#lsBack').addEventListener('click', () => { SFX.click(); G.builder = null; const F = lessonFrom; lessonFrom = null; if (F) { editBuild(F.b, F.view); G.builder.tool = t.id; builderToolbar(); } else builderMenu(); });
+  if (more) $('#lsNext').addEventListener('click', () => { SFX.click(); G.builder = null; lessonStart('robot'); });
   $('#lsKeep').addEventListener('click', () => {
     SFX.click(); if ((G.progress.builds || []).length >= BMAXN) { toast(BMAXN + ' levels is the most: delete one first.', 2200); return; }
     delete b.temp; delete b.lesson; b.name = bFreeName(t.name + ' level', false); saveBuild(b); lessonFrom = null; bFolder = 'work'; editBuild(b); toast('Kept as <b>' + escAttr(b.name) + '</b>!', 1800);
@@ -1299,7 +1340,7 @@ function lessonWon(b) {
 
 (function css() {
   const s = document.createElement('style');
-  s.textContent = '.btools .blow{margin-top:auto}.btools .blow + .bbot{margin-top:0}.stage canvas.xico,.stage canvas[data-foeico]{position:static;inset:auto;touch-action:auto;flex:none}.stage .bhint canvas.xico{width:22px;height:22px;vertical-align:middle}.xico{width:20px;height:20px;image-rendering:pixelated;border-radius:4px;vertical-align:middle}.stage .bpanel h3 canvas.xico{width:32px;height:32px}' +
+  s.textContent = '.barrows{display:flex;gap:3px}.barrows button{pointer-events:auto}.btools .blow{margin-top:auto}.btools .blow + .bbot{margin-top:0}.stage canvas.xico,.stage canvas[data-foeico]{position:static;inset:auto;touch-action:auto;flex:none}.stage .bhint canvas.xico{width:22px;height:22px;vertical-align:middle}.xico{width:20px;height:20px;image-rendering:pixelated;border-radius:4px;vertical-align:middle}.stage .bpanel h3 canvas.xico{width:32px;height:32px}' +
     '.btool.bmorebtn{width:auto;padding:0 9px;font:700 13px/1 inherit;font-family:inherit;color:var(--gold)}' +
     '.xfoe{padding:0 3px;min-height:30px}.stage .xfoe canvas[data-foeico]{width:32px;height:28px;image-rendering:pixelated;display:block}' +
     '.bpanel.xmore{background:#11132b;left:6px;right:6px;top:6px;bottom:6px;width:auto;max-height:none;overflow:hidden;gap:4px}' +
@@ -1319,11 +1360,11 @@ function lessonWon(b) {
     '.xsay{display:none;background:#2b2d5a;border-radius:6px;padding:5px 8px;font-size:13px;flex:none}.bpanel .xsay.show{display:block}' +
     '.xrow{position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 5px;padding:8px 10px;min-height:48px;background:#1c1f42;border:2px solid var(--panel2);border-radius:8px;color:var(--text);font:inherit;cursor:pointer}.xrow b,.xrow small{display:block}.xrow small{font-size:12px;color:var(--dim);line-height:1.25}.xrow.locked .xsw{opacity:.35}' +
     '.xsw{flex:none;width:38px;height:22px;border-radius:11px;background:#3a3d66;position:relative}.xsw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}.xsw.on{background:var(--mint)}.xsw.on::after{left:19px}' +
-    '.bcard .nw{display:none}@media (max-height:500px) and (min-width:480px){.bcard .nw{display:inline}.bcard .wd{display:none}.screen .buildgrid{grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:6px}.bcard{display:grid;grid-template-columns:112px 1fr;gap:3px 8px;padding:6px;align-content:start}.bcard canvas{grid-row:1/3}.bcard .bcardbtns{grid-column:1/-1;flex-wrap:nowrap;gap:3px}.bcard .bcardbtns .btn{padding-left:4px;padding-right:4px;white-space:nowrap;margin:0}}' +
+    '.bwon{color:var(--gold)}.bhard{color:#ff9a7a}.heavyask{max-width:420px;margin:auto;text-align:center}.bcard .nw{display:none}@media (max-height:500px) and (min-width:480px){.bcard .nw{display:inline}.bcard .wd{display:none}.screen .buildgrid{grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:6px}.bcard{display:grid;grid-template-columns:112px 1fr;gap:3px 8px;padding:6px;align-content:start}.bcard canvas{grid-row:1/3}.bcard .bcardbtns{grid-column:1/-1;flex-wrap:nowrap;gap:3px}.bcard .bcardbtns .btn{padding-left:4px;padding-right:4px;white-space:nowrap;margin:0}}' +
     '@keyframes xno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.xcard.no,.xrow.no{animation:xno .16s 2}' +
     '@media (max-height:420px){.xcard{min-height:64px}.xgrid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}}@media (prefers-reduced-motion:reduce){.xcard.no,.xrow.no{animation:none}}';
   document.head.appendChild(s);
 })();
 
-return { bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, LESSONS, lessonSteps: () => LESSON_STEPS, builderToolbar, bClampCam, newBuild, copyStage };
+return { boss: BO, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, builderToolbar, bClampCam, newBuild, copyStage };
 };
