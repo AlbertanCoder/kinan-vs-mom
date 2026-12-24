@@ -51,7 +51,7 @@ TUNES = {1: 'jingle', 2: 'deck', 3: 'house', 4: 'jolly', 5: 'tree', 7: 'wish', 8
          17: 'tree', 18: 'joy', 19: 'auld', 20: 'jolly', 21: 'jingle', 22: 'king', 23: 'auld', 24: 'auld', 25: 'tree', 26: 'jolly', 27: 'joy', 28: 'wish', 29: 'jingle'}
 # Lines left out of the levels (2026-12-24, Shad: "there's some spots where they're talking too much"): chatter that came right on top of another line.
 # They are dropped when a level is written, so that not one brick or present moves
-QUIET = ["It's... around.", 'somebody built the biggest snow forts EVER', 'Robin. NOT now.', 'can I hear WIND on the phone? Are you on a ROOF', "just on... a very high floor", 'WOW. A real toy workshop!',
+QUIET = ["It's... around.", 'Robin. NOT now.', 'can I hear WIND on the phone? Are you on a ROOF', "just on... a very high floor", 'WOW. A real toy workshop!',
          'a SLEIGH up there?!', 'Whose is it?', 'He tells jokes in his SLEEP.', 'Pancakes first, dear.', 'I can hear wind. Again.', "I'm... upstairs, Mom!", 'Not in front of the big man.',
          "Everybody stay together! And where's your toque", 'MOTHER!', 'The lights are back ON!', 'Just a little bit more. Easy', "I've never been so happy to be this COLD",
          'That gift had a snowball launcher in it']   # (13: the gift there holds hot chocolate)
@@ -285,8 +285,7 @@ cast(a, h + 1, 'dad', bark='HEE HEE HEE!'); a.cps.append([x + 49, GROUND])
 row(a, x + 51, 9, 'bbb'); trail(a, x + 50, 5); pit(a)
 x = floor(a, 15); trail(a, x + 4, 2); a.tile('spring', x + 7, 12); a.cand([[x + 7, 9], [x + 7, 7], [x + 7, 5], [x + 8, 4], [x + 8, 6], [x + 8, 8]]); a.foe(x + 11, 'penguin')   # 1-1's bouncy pillow, for fun
 a = L.act('THE SNOW FORTS')
-a.say(3, 'MOM', 'I knitted you a SPARE toque, Kinan. It takes one hit for you. Do NOT lose this one too.', fx='now')   # ('now': somebody who runs the whole way hears it at the toque, not three jokes later)
-a.say(4, 'CHENOA', '(on a video call) Snow forts, little bro? GO! I want to hear the CRUNCH all the way in Edmonton!')   # (after Mom: a 'now' line cuts off whoever talks before it, and Chenoa's call was on for a blink)
+a.say(4, 'MOM', 'I knitted you a SPARE toque, Kinan. It takes one hit for you. Do NOT lose this one too.', fx='now')   # ('now': somebody who runs the whole way hears it at the toque, not three jokes later)
 x = floor(a, 32); cast(a, 6, 'mom', bark='NOT TOO HIGH!'); trail(a, 7, 3); f = 12
 a.sol(f, 11, f + 2, 11); a.sol(f + 1, 10, f + 2, 10); a.sol(f + 2, 9, f + 15, 9)   # 1-4's fort: three steps, a long roof to run on or under, two blocks, a top floor
 a.sol(f + 4, 7, f + 7, 7); _sh.sh(a, f + 8, f + 11, 5); a.tile('gift', f + 10, 2, 'toque')
@@ -324,7 +323,6 @@ a.say(x + 4, 'DAD', "Well... that's what I call a clean getaway.")
 a.say(x + 5, 'MOM', 'Robin. NOT now.')
 a.say(x + 6, 'KINAN', "Nobody move! I'm on the case. And everybody is a suspect. Even you, Mom.")
 clue(a, x + 27, 'A black feather. Very shiny. Smells like garbage.')
-a.say(x + 28, 'CHENOA', '(on a video call) A black feather? Those are big city magpies, little bro. Come to the city!')
 L.write(OUT + 'l01.js', HD)
 
 # ---- 2 THE MAGPIE JOB: the frozen river valley, downtown, the magpies in tinsel. The toy: something shiny, and the flock that wants it ----
