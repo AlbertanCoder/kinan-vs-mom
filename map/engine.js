@@ -699,16 +699,21 @@ function overBox(w,c,y){const d=c.getContext('2d').getImageData(0,0,c.width,c.he
   return {c,y,labels:(w.labels||[]).filter(l=>inB(l[0],l[1]+14,60)),texts:(w.texts||[]).filter(t=>{const m=t[6];return inB(m[0]*t[1]+m[2]*t[2]+m[4],m[1]*t[1]+m[3]*t[2]+m[5],20);})};}
 function drawOvers(w,p){for(const o of (w.overs||[]))if(p[1]<o.y){x.drawImage(o.c,0,0);drawWorldText(o);}}
 function drawWorldText(w){for(const [s0,X,Y,c,sz,b,m] of (w.texts||[])){G.save();G.transform(m[0],m[1],m[2],m[3],m[4],m[5]);bfDraw(G,s0,X,Y,c,sz);G.restore();}
-  for(const l of (w.labels||[]))P.label(...l);}
+  /* a place's name steps aside for the boxes at the top and the stop's name plate: half a word stuck out from under them */
+  const m=G.getTransform?G.getTransform():null;
+  for(const l of (w.labels||[])){let a=1;
+    if(m)for(const b of hudBoxes){const lw=bfWidth(l[2],8)+8,X=l[0]-lw/2+m.e/m.a,Y=l[1]+8+m.f/m.d;a=Math.min(a,Math.max(b[0]-X-lw,X-b[0]-b[2],b[1]-Y-12,Y-b[1]-b[3])/6);}
+    if(a<=0)continue;if(a<1)G.globalAlpha=a;P.label(...l);G.globalAlpha=1;}}
+let hudBoxes=[],hudNext=[];   /* where hud() and plaque() drew their boxes last frame */
 function plaque(name){if(bfWidth(name,10)+34>VW)name=name.split('  -  ')[0];const sz=bfWidth(name,10)+34>VW?8:10,w=bfWidth(name,sz)+28,X=Math.round((VW-w)/2),Y=VH-28;
-  G=x;px('#1b1220',X-2,Y-2,w+4,24);px('#c9922f',X-1,Y-1,w+2,22);px('#ffe58a',X-1,Y-1,w+2,1);px('#141632',X+1,Y+1,w-2,18);bfDraw(x,name,X+14,Y+(sz===8?8:7),'#f6c445',sz);}
+  hudNext.push([X-2,Y-2,w+4,24]);G=x;px('#1b1220',X-2,Y-2,w+4,24);px('#c9922f',X-1,Y-1,w+2,22);px('#ffe58a',X-1,Y-1,w+2,1);px('#141632',X+1,Y+1,w-2,18);bfDraw(x,name,X+14,Y+(sz===8?8:7),'#f6c445',sz);}
 function crossLabel(o,d){return o.travel?o.hud:(d>0?'ON TO ':'BACK TO ')+wName(o)+'  '+o.hud;}
-function hud(){G=x;const hw=(cross&&cross.d>cross.len/2)?W[cross.other]:cur();const s=hw.travel?hw.hud:wName(hw)+(VW<432?'':'   '+hw.hud);const w=bfWidth(s,9)+14;px('rgba(17,19,43,.86)',6,6,w,18);px('#3a3f86',6,6,w,1);px('#3a3f86',6,23,w,1);txt(s,12,11,'#f6c445',9,1);
-  const cs=(opts.cane?'CANDY CANES  ':'CANDLES  ')+(opts.candles?opts.candles():0),cw=Math.max(82,bfWidth(cs,8)+16),cx0=VW-6-cw;px('rgba(17,19,43,.86)',cx0,6,cw,18);px('#3a3f86',cx0,6,cw,1);px('#3a3f86',cx0,23,cw,1);txt(cs,cx0+8,11,'#eef0ff',8,0);
+function hud(){G=x;const hw=(cross&&cross.d>cross.len/2)?W[cross.other]:cur();const s=hw.travel?hw.hud:wName(hw)+(VW<432?'':'   '+hw.hud);const w=bfWidth(s,9)+14;hudNext.push([6,6,w,18]);px('rgba(17,19,43,.86)',6,6,w,18);px('#3a3f86',6,6,w,1);px('#3a3f86',6,23,w,1);txt(s,12,11,'#f6c445',9,1);
+  const cs=(opts.cane?'CANDY CANES  ':'CANDLES  ')+(opts.candles?opts.candles():0),cw=Math.max(82,bfWidth(cs,8)+16),cx0=VW-6-cw;hudNext.push([cx0,6,cw,18]);px('rgba(17,19,43,.86)',cx0,6,cw,18);px('#3a3f86',cx0,6,cw,1);px('#3a3f86',cx0,23,cw,1);txt(cs,cx0+8,11,'#eef0ff',8,0);
   /* taekwondo (2026-10-28): Kinan's belt, a small belt icon + "BLUE BELT  2 STRIPES", left of the candles (under them when the world name is long) */
   const b=opts.belt?opts.belt():null;if(!b)return;
   const bs=b.label,bw=bfWidth(bs,8)+32,row1=cx0-4-bw>6+w+4,bx0=row1?cx0-4-bw:VW-6-bw,by=row1?6:26;
-  px('rgba(17,19,43,.86)',bx0,by,bw,18);px('#3a3f86',bx0,by,bw,1);px('#3a3f86',bx0,by+17,bw,1);
+  hudNext.push([bx0,by,bw,18]);px('rgba(17,19,43,.86)',bx0,by,bw,18);px('#3a3f86',bx0,by,bw,1);px('#3a3f86',bx0,by+17,bw,1);
   const ix=bx0+6,iy=by+4,R=b.tip||b.color;px('#1b1220',ix-1,iy+1,18,5);px(b.color,ix,iy+2,8,3);px(R,ix+8,iy+2,8,3);
   for(let k=0;k<b.stripes;k++)px('#ffffff',ix+11+k*2,iy+2,1,3);
   px('#1b1220',ix+5,iy,6,7);px(b.dark,ix+6,iy+1,4,5);px('#1b1220',ix+4,iy+6,4,5);px('#1b1220',ix+8,iy+6,4,5);px(b.color,ix+5,iy+6,2,4);px(R,ix+9,iy+6,2,4);
@@ -736,7 +741,7 @@ let last=0;
 function frame(t){raf=0;if(!mounted)return;if(!cv.isConnected){unmount();return;}
   try{draw(t);words();}catch(e){console.error('[map]',e);unmount();throw e;}
   if(mounted)raf=requestAnimationFrame(frame);}
-function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();
+function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();hudBoxes=hudNext;hudNext=[];
   if(window.KINAN3D&&KINAN3D.active&&is3D(w))return;   /* the 3D map draws itself */
   x.setTransform(SC,0,0,SC,0,0);x.imageSmoothingEnabled=false;
   if(fly){drawFly(t,dt0);return;}   /* a cutscene: Glitchy runs and the camera follows him */
@@ -788,7 +793,7 @@ function overlays(dt){
     px('#1b1220',(VW-bw)/2-2,96,bw+4,32);px(banner.glitch?'#5a2fa0':banner.soon?'#2a7fd0':banner.ok?'#e8364b':'#6b6f7a',(VW-bw)/2,98,bw,28);x.fillStyle='#ffffff';x.textBaseline='middle';x.fillText(banner.txt,(VW-bw)/2+15,112.5);
     let sf=9;x.font="400 9px 'Pixelify Sans', monospace";x.fillStyle='#eef0ff';const sub=banner.sub||'';while(sf>6&&x.measureText(sub).width+8>VW){sf--;x.font='400 '+sf+"px 'Pixelify Sans', monospace";}if(sub)x.fillText(sub,VW/2-x.measureText(sub).width/2,140);x.globalAlpha=1;
     if(banner.t>D){const th=banner.then;banner=null;if(th)th();}}}
-window.__maps=(only)=>W.filter(w=>!only||only.includes(w.n)).map(w=>{ensure(w);const c=document.createElement('canvas');c.width=w.WW;c.height=w.WH;const g=c.getContext('2d');g.drawImage(w.base,0,0);G=g;for(const a of (w.anim||[]))A[a[0]](1000,...a.slice(1));w.stops.forEach(s=>node(s,1000));drawWorldText(w);G=x;return c.toDataURL();});
+window.__maps=(only)=>W.filter(w=>!only||only.includes(w.n)).map(w=>{ensure(w);hudBoxes=[];const c=document.createElement('canvas');c.width=w.WW;c.height=w.WH;const g=c.getContext('2d');g.drawImage(w.base,0,0);G=g;for(const a of (w.anim||[]))A[a[0]](1000,...a.slice(1));w.stops.forEach(s=>node(s,1000));drawWorldText(w);G=x;return c.toDataURL();});
 const api={
   mount,unmount,go,play,refresh:()=>{if(mounted)refresh();},
   /* what the map shows right now (the game's tests read this) */
@@ -805,7 +810,7 @@ const api={
     const i=idxOf(n);if(i<0||!mounted)return null;goWorld(i,k||0);return api.state();},
   view:()=>[VW,VH],
   /* developer tools: the whole of every map in the set on the screen, evening light and all */
-  full:()=>{const c0=[VW,VH,camX,camY];const r=W.map(w=>{ensure(w);const c=document.createElement('canvas');c.width=w.WW;c.height=w.WH;const q=c.getContext('2d');q.drawImage(w.base,0,0);G=q;VW=w.WW;VH=w.WH;camX=camY=0;
+  full:()=>{const c0=[VW,VH,camX,camY];const r=W.map(w=>{ensure(w);hudBoxes=[];const c=document.createElement('canvas');c.width=w.WW;c.height=w.WH;const q=c.getContext('2d');q.drawImage(w.base,0,0);G=q;VW=w.WW;VH=w.WH;camX=camY=0;
     for(const a of (w.anim||[]))A[a[0]](1000,...a.slice(1));dusk(w,0,0,1000);w.stops.forEach(s=>node(s,1000));castOf(w,1000);drawWorldText(w);return c.toDataURL();});[VW,VH,camX,camY]=c0;G=x;return r;},
   speed:(v)=>{speed=Math.max(0.25,Math.min(12,Number(v)||1));return speed;},
   /* cutscenes (see CUTSCENES above): fly('intro'|'escape', {onEvent, onDone}) -> started?; flySkip() ends one now */
