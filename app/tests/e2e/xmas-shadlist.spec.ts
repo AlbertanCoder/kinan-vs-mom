@@ -114,3 +114,16 @@ test('every prize he opens is his: from below or by a slam, over a pit, or high 
         const it = W().items[W().items.length - 1]; for (let f = 0; f < 900 && !it.got; f++) { const P = W().P; P.x = x; P.y = y; P.vx = P.vy = 0; P.inv = 9; st({}); } n++; if (it.fly) air++; if (!it.got) bad.push('xmas-' + l + ' c' + g[0] + ' r' + g[1] + ' ' + g[2] + (from ? ' slam' : '')); } }
     if (n < 150 || air < 4) bad.push('only ' + n + ' prizes, ' + air + ' in the air'); return bad;`)).toEqual([]);
 });
+
+/* Shad, the elves of Christmas 14: "maybe make it a little bit clearer. Like, don't give the hint away" */
+test('the elf room says its rule in words, and who told the truth only once that round is won', async ({ page }) => {
+  expect(await run(page, `const bad = [], words = [], C = CanvasRenderingContext2D.prototype, fr = C.fillRect; /* (the game draws its letters as dots, so watch for the sign and the tags they stand on) */
+      C.fillRect = function (x, y, w, h) { if (w === 288 && h === 15) words.push('SIGN'); if (w === 50 && h === 12) words.push(this.fillStyle === '#d6f7dc' ? 'TRUE!' : 'A FIB!'); return fr.call(this, x, y, w, h); };
+    const look = () => { words.length = 0; return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(words.join('|'))))); };
+    return (async () => { for (const lv of ['easy', 'medium', 'hard']) { k.tough(lv); go('xmas-14'); st({}); const R = W().L.s2.pz[0]; k.clearFoes(); k.place(R.x0 + 48, R.fy - 18); for (let i = 0; i < 5; i++) st({});
+        const n = R.s.n, hit = (c) => { k.place(R.x0 + c * 16 + 10, R.fy - 60); until(() => R.deal > 0, 60); }, col = (key) => R.ctl.find((b) => b.k === key).c, told = () => k.puz().see.told;
+        let w = await look(); if (!w.includes('SIGN') || k.puz().see.rule !== 'ONLY 1 ELF TELLS THE TRUTH. THE OTHER ' + (n - 1) + ' FIB!') bad.push(lv + ': the rule is not on the wall'); if (/TRUE!|A FIB!/.test(w) || told()) bad.push(lv + ': given away at the start');
+        hit(col((R.s.key + 1) % n)); w = await look(); if (/TRUE!|A FIB!/.test(w) || told()) bad.push(lv + ': given away after a wrong hat'); until(() => !(R.deal > 0), 200); if (told()) bad.push(lv + ': given away in the new round');
+        k.place(R.x0 + 48, R.fy - 18); st({}); hit(col(R.s.key)); if (R.s.round < 1) { bad.push(lv + ': the right hat did not count'); continue; } w = await look(); if ((w.match(/TRUE!/g) || []).length < 1 || !told()) bad.push(lv + ': a won round does not say who told the truth');
+        until(() => !(R.deal > 0), 300); w = await look(); if (/TRUE!|A FIB!/.test(w) || told()) bad.push(lv + ': given away in round two'); } return bad; })();`)).toEqual([]);
+});

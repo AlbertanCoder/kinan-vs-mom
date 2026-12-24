@@ -14466,7 +14466,7 @@ PZ.kinds.rush = {
    and a door. He can always walk out to the left again. A wrong answer never costs a heart. A level says
    { puzzles: [{ kind, col, light: one step easier, who, say: { in: [WHO, words], hint: [...], done: [...] } }] }; the ground under it is flat. */
 const PZ_COLS = 27, PZ_UP = 13, PZ_NAMES = { song: 'THE SINGING CHIMNEYS', scale: 'THE PRESENT SCALE', socks: 'THE MIXED-UP STOCKINGS', puck: 'THE LONG SLIDE SHOT', train: 'THE TURNTABLE', bake: "MOM'S SECRET COOKIE",
-  lights: 'LIGHTS OUT', beam: 'THE LANTERN AND THE MIRRORS', elves: 'WHICH ELF FIBS?', clocks: 'WHAT TIME COMES NEXT?', crane: "SHAD'S CRANE", art: 'THE MIXED-UP PAINTING', jugs: 'TOO MUCH COCOA', ferry: 'ONE SEAT LEFT', case: 'WHO DID IT?', stars: "SANTA'S HOUSE IN ONE LINE" };
+  lights: 'LIGHTS OUT', beam: 'THE LANTERN AND THE MIRRORS', elves: 'WHO TELLS THE TRUTH?', clocks: 'WHAT TIME COMES NEXT?', crane: "SHAD'S CRANE", art: 'THE MIXED-UP PAINTING', jugs: 'TOO MUCH COCOA', ferry: 'ONE SEAT LEFT', case: 'WHO DID IT?', stars: "SANTA'S HOUSE IN ONE LINE" };
 const PZ_LINES = {   /* (the shape the voice script reads) */
   tell: ['KINAN', "One more bonk and an ARROW shows me the way. But then I get no gold puzzle piece this time.", 5],
 };
@@ -15026,17 +15026,20 @@ const PZV = {
   elves: {
     wall: 'tent', kick: true, noReset: true, wait: 50, trim: '#f6c445', stone: '#7a3a4e', stone2: '#8f4a60', COLS: { 3: [6, 12, 18], 4: [6, 11, 16, 21] }, ctl(R) { return this.COLS[R.s.n].map((c, k) => [c, k, 1]); },
     init(R) { R.up = seqOf(R.s.n, 0); R.show = R.s.say; }, busy: (R) => R.deal > 0,
-    did(R, k, res, was) { R.up[k] = 60; R.deal = 66; R.found = res !== 'wrong' ? k : -1; R.show = was.say; if (res === 'wrong') { SFX.pop(); pzToot(); if (was.round > R.s.round) pzPop(R, 216, -84, 'AND ONE KEY BACK!', '#ff8a8a'); pzFace('pie', pick(['SPLAT!', 'PIE IN THE FACE!', 'TEE HEE HEE!'])); for (let q = 0; q < 12; q++) part(P.x + 5, P.y + 4, { vx: rand(-1.8, 1.8), vy: rand(-2, 0), life: 36, size: ri(2, 4), color: pick(['#fff6e0', '#ffffff', '#ffe0b0']) }); R.giggle = 60; } else { AudioSys.tone(1318, 0.25, { type: 'triangle', vol: 0.12 }); SFX.candle(); } },
+    did(R, k, res, was) { R.up[k] = 60; R.deal = res !== 'wrong' ? 130 : 66; R.found = res !== 'wrong' ? k : -1; R.show = was.say; if (res === 'wrong') { SFX.pop(); pzToot(); if (was.round > R.s.round) pzPop(R, 216, -84, 'AND ONE KEY BACK!', '#ff8a8a'); pzFace('pie', pick(['SPLAT!', 'PIE IN THE FACE!', 'TEE HEE HEE!'])); for (let q = 0; q < 12; q++) part(P.x + 5, P.y + 4, { vx: rand(-1.8, 1.8), vy: rand(-2, 0), life: 36, size: ri(2, 4), color: pick(['#fff6e0', '#ffffff', '#ffe0b0']) }); R.giggle = 60; } else { AudioSys.tone(1318, 0.25, { type: 'triangle', vol: 0.12 }); SFX.candle(); } },
     tick(R) { for (let k = 0; k < R.up.length; k++) if (R.up[k] > 0) R.up[k]--; if (R.giggle > 0) R.giggle--; if (R.deal > 0 && --R.deal === 0) { R.show = R.s.say; if (R.state === 'live') { SFX.save(); if (R.found >= 0) pzPop(R, 216, -84, 'AGAIN! NEW WORDS!', '#f6c445'); } } },
     board(R, X, Y, B) {
-      const cs = this.COLS[R.s.n], shut = R.deal > 0;
-      pzPanel(X + 9, Y - 138, 58, 52, '#fff8e6', '#c8323e'); pzElf(X + 21, Y - 114, '#8a8a98', 0); pzT('x1', X + 31, Y - 117, 9, '#1b1220', 'left', 0); pzTick2(X + 54, Y - 121, true, 1); pzElf(X + 21, Y - 90, '#8a8a98', 0); pzT('x' + (R.s.n - 1), X + 31, Y - 93, 9, '#1b1220', 'left', 0); pzT('FIB', X + 55, Y - 93, 7, '#c8323e', 'center', 0);
+      const cs = this.COLS[R.s.n], shut = R.deal > 0, told = R.found >= 0 && (shut || pzOver(R));
+      /* (2026-12-24, Shad: "Doesn't really tell you who's telling the truth or who's lying... maybe make it a little bit clearer. Like, don't give the hint away") the rule in words over their heads
+         (it was a small sign behind the arrow buttons), whole sentences in the bubbles, and once a round is WON a tick on the one who told the truth. Which one it is stays his to work out */
+      pzPanel(X + 72, Y - 171, 288, 15, '#fff8e6', '#c8323e'); pzT(this.rule(R), X + 216, Y - 160, 9, '#1b1220', 'center', 0);
       cs.forEach((c, k) => {
         const x = pzCx(X, c), q = R.show[k]; B('#1b1220', c * T - 4, -74, 40, 5); B('#a8743a', c * T - 3, -73, 38, 3); pzElf(x, Y - 74, PZ_HATC[k], R.giggle > 0 ? Math.abs(Math.sin((frame + k * 5) / 5)) * 5 : Math.sin((frame + k * 23) / 20) > 0.94 ? 3 : 0, true);
         if (shut && R.found < 0) { pzT('HEE HEE!', x, Y - 104, 10, '#fff'); return; }
         const w = 66, y = Y - 148; ctx.fillStyle = '#1b1220'; ctx.fillRect(x - w / 2 - 1, y - 2, w + 2, 48); ctx.fillRect(x - w / 2 - 2, y - 1, w + 4, 46); ctx.beginPath(); ctx.moveTo(x - 7, y + 45); ctx.lineTo(x, y + 55); ctx.lineTo(x + 7, y + 45); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - w / 2, y - 1, w, 46); ctx.fillRect(x - w / 2 - 1, y, w + 2, 44); ctx.beginPath(); ctx.moveTo(x - 5, y + 44); ctx.lineTo(x, y + 52); ctx.lineTo(x + 5, y + 44); ctx.fill();
-        if (q.t === 'fib') { pzElf(x - 14, y + 31, PZ_HATC[q.x], 0, true); pzT('FIBS!', x + 14, y + 24, 10, '#c8323e', 'center', 0); }
-        else { pzHat(x + 12, y + 20, PZ_HATC[q.x]); pzKey(x + 9, y + 30); pzT(q.t === 'here' ? 'HERE' : 'NOT', x - 18, y + 26, q.t === 'here' ? 10 : 11, q.t === 'here' ? '#2a8a4a' : '#c8323e', 'center', 0); if (q.t === 'not') { ctx.strokeStyle = '#d8342c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y + 37); ctx.lineTo(x + 26, y + 4); ctx.stroke(); ctx.lineWidth = 1; } }
+        if (q.t === 'fib') { pzElf(x + 18, y + 38, PZ_HATC[q.x], 0, true); pzT('THIS', x - 14, y + 16, 8, '#1b1220', 'center', 0); pzT('ELF', x - 14, y + 26, 8, '#1b1220', 'center', 0); pzT('FIBS!', x - 14, y + 38, 10, '#c8323e', 'center', 0); }
+        else { const no = q.t === 'not'; pzHat(x + 17, y + 22, PZ_HATC[q.x]); pzKey(x + 14, y + 33); pzT('KEY IS', x - 15, y + (no ? 14 : 21), 7, '#1b1220', 'center', 0); if (no) pzT('NOT', x - 15, y + 26, 10, '#c8323e', 'center', 0); pzT('HERE', x - 15, y + (no ? 38 : 34), no ? 9 : 10, no ? '#c8323e' : '#2a8a4a', 'center', 0); if (no) { ctx.strokeStyle = '#d8342c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 6, y + 40); ctx.lineTo(x + 29, y + 5); ctx.stroke(); ctx.lineWidth = 1; } }
+        if (told) { const yes = PZ.kinds.elves.says(q, R.found, R.show); pzPanel(x - 25, y + 82, 50, 12, yes ? '#d6f7dc' : '#ffdcdc', yes ? '#2a8a4a' : '#c8323e'); pzT(yes ? 'TRUE!' : 'A FIB!', x, y + 92, 9, yes ? '#2a8a4a' : '#c8323e', 'center', 0); }
       });
       for (let i = 0; i < R.s.rounds; i++) { ctx.globalAlpha = i < R.s.round || pzOver(R) ? 1 : 0.25; pzKey(X + 399, Y - 128 + i * 15); ctx.globalAlpha = 1; }
     },
@@ -15045,7 +15048,8 @@ const PZV = {
       Q('#1b1220', 1, 14, 30, 18); Q('#fff6e0', 2, 15, 28, 16); Q(c, 13, 15, 6, 16); Q(c, 2, 21, 28, 4); if (u > 0 && R.found === b.k) { pzKey(x + 15, y + 6 - Math.min(16, (60 - u))); glowDisc(x + 16, y - 6, 22, '#ffe070', 0.8); }
       pzHat(x + 16, y + 13 - lift, c, 1.15);
     },
-    see: (R) => ({ n: R.s.n, say: R.s.say, round: R.s.round })
+    rule: (R) => 'ONLY 1 ELF TELLS THE TRUTH. THE OTHER ' + (R.s.n - 1) + ' FIB!',
+    see: (R) => ({ n: R.s.n, say: R.s.say, round: R.s.round, rule: PZV.elves.rule(R), told: R.found >= 0 && (R.deal > 0 || pzOver(R)) })
   },
   clocks: {
     wall: 'clocks', noReset: true, wait: 60, trim: '#b8862a', stone: '#4a3850', stone2: '#5a4662', XS: [74, 122, 170, 218], ctl: () => [[14, 'less'], [19, 'more'], [23, 'try']],
