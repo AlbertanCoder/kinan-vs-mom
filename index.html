@@ -28273,7 +28273,7 @@ const W11BG = {
       else if (kind === 'mom') { face('#4a2e18'); F(7, 9, 3, 14, '#4a2e18'); F(20, 9, 3, 14, '#4a2e18'); F(10, 22, 10, 9, '#d8657a'); F(12, 22, 6, 2, skin); }
       else if (kind === 'dad') { face('#f6c445'); F(7, 6, 16, 3, '#f6c445'); F(12, 17, 6, 2, '#4a2e18'); F(10, 22, 10, 9, '#e8833a'); F(12, 22, 6, 2, skin); label = 'DAD'; }
       else if (kind === 'chenoa') { face('#3a2414'); F(21, 10, 4, 3, '#3a2414'); F(23, 13, 3, 9, '#3a2414'); F(10, 22, 10, 9, '#7a5ad8'); F(12, 22, 6, 2, skin); }
-      else if (kind === 'shad') { face(null); F(7, 5, 16, 5, '#e8833a'); F(10, 4, 10, 2, '#e8833a'); F(10, 22, 10, 9, '#9aa3b2'); F(10, 24, 10, 2, '#f6c445'); F(12, 22, 6, 2, skin); label = 'BIG BRO SHAD'; }
+      else if (kind === 'shad') { face(null); F(7, 5, 16, 5, '#e8833a'); F(10, 4, 10, 2, '#e8833a'); F(10, 22, 10, 9, '#9aa3b2'); F(10, 24, 10, 2, '#f6c445'); F(12, 22, 6, 2, skin); label = 'BRO SHAD'; }
       else if (kind === 'annie') { face('#2a1a12'); F(7, 9, 3, 9, '#2a1a12'); F(20, 9, 3, 9, '#2a1a12'); F(8, 22, 14, 13, '#c8a070'); F(14, 22, 2, 13, '#a8845a'); F(12, 22, 6, 2, skin); }   /* one camel coat, no sunglasses */
       else if (kind === 'ginger') { F(8, 14, 14, 10, '#e8833a'); F(8, 9, 4, 6, '#e8833a'); F(18, 9, 4, 6, '#e8833a'); F(11, 17, 2, 2, G); F(17, 17, 2, 2, G); F(14, 20, 2, 1, '#c9786a'); F(6, 25, 18, 3, '#e8833a'); F(22, 22, 5, 3, '#c9622a'); label = 'GINGER'; }
       else if (kind === 'chika') { F(9, 12, 12, 12, '#a8703a'); F(5, 10, 5, 12, '#6f4a26'); F(20, 10, 5, 12, '#6f4a26'); F(11, 16, 2, 2, G); F(17, 16, 2, 2, G); F(13, 20, 4, 3, G); F(8, 26, 14, 5, '#a8703a'); label = 'CHIKASTINO'; }
@@ -28281,7 +28281,7 @@ const W11BG = {
       else if (kind === 'door') { F(9, 8, 12, 22, '#1b1220'); F(11, 10, 8, 20, '#5a2fa0'); F(12, 6, 6, 3, '#1b1220'); F(15, 20, 2, 2, '#00ffd0'); F(5, 28, 20, 2, '#cfe0f0'); label = 'THE DOOR'; }
       else if (kind === 'glitchy') { F(8, 11, 14, 13, '#7a2fd0'); F(8, 11, 14, 3, '#ff3df0'); F(11, 15, 8, 6, '#ffffff'); F(14, 17, 3, 3, G); F(6, 25, 18, 2, '#00ffd0'); F(5, 14, 3, 3, '#7a2fd0'); F(22, 14, 3, 3, '#7a2fd0'); label = 'GLITCHY'; }
       else { F(4, 8, 22, 22, '#e8dcc0'); F(8, 12, 14, 4, '#c9a46a'); F(8, 18, 5, 8, '#6a8a5a'); F(15, 18, 7, 8, '#c9786a'); F(6, 28, 18, 1, G); label = 'PLANS'; }
-      ctx.fillStyle = G; ctx.font = 'bold 5px monospace'; ctx.textAlign = 'center'; ctx.fillText(label, px + 15, py + 36); ctx.textAlign = 'left';
+      ctx.fillStyle = G; ctx.font = 'bold 5px monospace'; ctx.textAlign = 'center'; ctx.fillText(label, px + 15, py + 36, 28); ctx.textAlign = 'left';   /* (never wider than its card) */
     };
     for (let k = -1; k < 4; k++) {   /* cork pinboards, each with two or three sketches */
       const kk = k + Math.floor(p2 / 190), x = k * 190 - (p2 % 190) + 14, names = ['kinan', 'mom', 'dad', 'chenoa', 'shad', 'annie', 'ginger', 'chika', 'map', 'door', 'glitchy', 'plans'];
@@ -28893,7 +28893,7 @@ const W10BG = {
       ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fillRect(x, 176 - hh, 96, 2);
       ctx.fillStyle = '#ffe9a8'; ctx.fillRect(x + 8, 146, 14, 18); ctx.fillRect(x + 74, 146, 14, 18);
       ctx.fillStyle = '#120a22'; ctx.fillRect(x + 38, 154, 20, 22);
-      niaSign(x + 8, 176 - hh + 8, nm, ['#e8364b', '#2a5bd7', '#2a9d8f', '#9b5de5'][i4], ['#ffe9a8', '#00ffd0', '#f6c445', '#ff3df0'][i4], true);
+      niaSign(x + 8, 176 - hh + 8, nm, ['#e8364b', '#2a5bd7', '#2a9d8f', '#9b5de5'][i4], ['#ffe9a8', '#00ffd0', '#f6c445', '#ffe0fb'][i4], true);   /* (pink on purple could not be read) */
       for (let q = 0; q < 12; q++) { ctx.fillStyle = (Math.floor(frame / 10) + q) % 2 ? '#ffe27a' : '#6a5a2a'; ctx.fillRect(x + 4 + q * 8, 176 - hh - 2, 2, 2); }
     }
   },
@@ -28981,7 +28981,7 @@ const W10BG = {
     ctx.fillStyle = '#4f7a3a'; ctx.fillRect(0, 138, W, 38);
     for (let k = -1; k < 6; k++) {   // big maples
       const kk = k + Math.floor(p2 / 100), x = k * 100 - (p2 % 100) + 30;
-      ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x + 12, 112, 6, 64); ctx.fillStyle = ((kk % 3) + 3) % 3 === 0 ? '#c9552a' : '#3f9a3a'; ctx.beginPath(); ctx.arc(x + 15, 100, 26, 0, 6.284); ctx.arc(x + 2, 112, 16, 0, 6.284); ctx.arc(x + 28, 112, 16, 0, 6.284); ctx.fill();
+      ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x + 12, 112, 6, 64); ctx.fillStyle = ((kk % 3) + 3) % 3 === 0 ? '#c9552a' : '#3f9a3a'; s2Maple(x + 15, 100, 26);
     }
     ctx.strokeStyle = '#6a4a2a'; ctx.beginPath(); for (let k = -1; k < 6; k++) { const x = k * 100 - (p2 % 100) + 45; ctx.moveTo(x, 118); ctx.quadraticCurveTo(x + 50, 136, x + 100, 118); } ctx.stroke();   // bunting strings
     for (let k = -1; k < 12; k++) { const x = k * 50 - (p2 % 50) + 45, kw = k + Math.floor(p2 / 50) + 12; ctx.fillStyle = ['#e8364b', '#f6c445', '#2a5bd7', '#44c55a', '#ff6fae'][((kw % 5) + 5) % 5]; ctx.beginPath(); ctx.moveTo(x, 124 + Math.sin(((x + p2) % 100) / 100 * Math.PI) * 4); ctx.lineTo(x + 5, 124 + Math.sin(((x + p2) % 100) / 100 * Math.PI) * 4); ctx.lineTo(x + 2, 131 + Math.sin(((x + p2) % 100) / 100 * Math.PI) * 4); ctx.fill(); }
@@ -28990,14 +28990,20 @@ const W10BG = {
   },
   niawhirl(th, p1, p2, p3) {   /* 10-6 the Whirlpool: a deep green gorge, forested cliffs, the whirlpool swirling far below, cable wires crossing the sky, a hawk */
     w3Clouds(p1, 'rgba(255,255,255,.7)');
+    /* the far wall of the gorge, then the nearer one: rock in layers with pines along the top (they were bars with sky between them, like a row of towers) */
+    ctx.fillStyle = '#6d8f86'; for (let k = -1; k < 20; k++) { const kk = k + Math.floor(p1 / 26), x = k * 26 - (p1 % 26), hh = 84 + ((((kk * 11) % 5) + 5) % 5) * 4; ctx.fillRect(x, 176 - hh, 26, hh); ctx.beginPath(); ctx.moveTo(x + 2, 177 - hh); ctx.lineTo(x + 8, 165 - hh); ctx.lineTo(x + 14, 177 - hh); ctx.lineTo(x + 19, 168 - hh); ctx.lineTo(x + 25, 177 - hh); ctx.fill(); }
+    for (let k = -1; k < 17; k++) { const kk = k + Math.floor(p2 / 30), x = k * 30 - (p2 % 30), n = (((kk * 23) % 5) + 5) % 5, hh = 54 + n * 5;
+      ctx.fillStyle = '#4a6a5a'; ctx.fillRect(x, 176 - hh, 30, hh); ctx.fillStyle = 'rgba(20,40,40,.18)'; ctx.fillRect(x + 21 + n % 3, 176 - hh, 9 - n % 3, hh); ctx.fillStyle = 'rgba(235,255,235,.10)'; ctx.fillRect(x, 176 - hh, 3, hh);
+      ctx.fillStyle = 'rgba(20,40,40,.22)'; for (let y = 176 - hh + 14 + n; y < 156; y += 13) ctx.fillRect(x + (y * 7) % 9, y, 17, 1);
+      ctx.fillStyle = '#5f8f5a'; ctx.fillRect(x, 176 - hh, 30, 3);
+      ctx.fillStyle = '#2f6a50'; for (const [q, u] of [[1, 15 + n], [9, 21 - n], [19, 17]]) { ctx.beginPath(); ctx.moveTo(x + q, 178 - hh); ctx.lineTo(x + q + 5, 178 - hh - u); ctx.lineTo(x + q + 10, 178 - hh); ctx.fill(); } }
+    ctx.fillStyle = '#3a7a70'; ctx.fillRect(0, 154, W, 22); ctx.fillStyle = 'rgba(224,255,248,.5)'; for (let k = 0; k < 14; k++) ctx.fillRect((((k * 59 - p2 - frame * 0.4) % W) + W) % W, 157 + (k * 7) % 17, 8, 1);   // the river
     for (let k = -1; k < 3; k++) {   // the whirlpool at the bottom of the gorge, always turning
       const x = k * 460 - (p1 * 3 % 460) + 230, cy = 166;
       ctx.fillStyle = '#2f6a60'; ctx.beginPath(); ctx.ellipse(x, cy, 130, 13, 0, 0, 6.284); ctx.fill();
       ctx.lineWidth = 1; for (let i = 0; i < 5; i++) { const kk = 1 - i * 0.18, a0 = frame / 40 * (1 + i * 0.25) + i * 1.7; ctx.strokeStyle = 'rgba(224,255,248,' + (0.8 - i * 0.12) + ')'; ctx.beginPath(); ctx.ellipse(x, cy, 120 * kk, 11 * kk, 0, a0, a0 + 2.4); ctx.stroke(); }
       ctx.fillStyle = '#1d4a44'; ctx.fillRect(x - 3, cy - 1, 6, 2);
     }
-    for (let k = -1; k < 20; k++) { const kk = k + Math.floor(p2 / 30), x = k * 30 - (p2 % 30), hh = 70 + ((((kk * 23) % 5) + 5) % 5) * 8; ctx.fillStyle = '#4a6a5a'; ctx.fillRect(x, 176 - hh, 22, hh); }   // far cliffs
-    ctx.fillStyle = '#2f6a50'; for (let k = -1; k < 30; k++) { const kk = k + Math.floor(p2 / 20), x = k * 20 - (p2 % 20), hh = 14 + ((((kk * 7) % 3) + 3) % 3) * 6; ctx.beginPath(); ctx.moveTo(x, 110); ctx.lineTo(x + 5, 110 - hh); ctx.lineTo(x + 10, 110); ctx.fill(); }   // pines on the top
     ctx.strokeStyle = '#2b2f36'; ctx.lineWidth = 1; ctx.beginPath(); for (let k = -1; k < 4; k++) { const x = k * 300 - (p3 % 300); ctx.moveTo(x, 40); ctx.lineTo(x + 300, 54); ctx.moveTo(x + 30, 60); ctx.lineTo(x + 330, 46); } ctx.stroke();   // wires
     for (let k = -1; k < 3; k++) { const x = k * 520 - (p3 % 520) + 100; ctx.fillStyle = '#e8364b'; ctx.fillRect(x, 28, 4, 148); ctx.fillRect(x - 6, 26, 16, 4); ctx.fillStyle = '#9a1f2d'; ctx.fillRect(x + 2, 28, 2, 148); }   // red cable towers
     const hx = ((frame * 0.5) % (W + 60)) - 30, hy = 70 + Math.sin(frame / 40) * 10; ctx.strokeStyle = '#3a2a1a'; ctx.beginPath(); ctx.moveTo(hx - 7, hy + 2); ctx.lineTo(hx, hy - 1); ctx.lineTo(hx + 7, hy + 2); ctx.stroke();   // a hawk
@@ -29040,7 +29046,9 @@ const W10BG = {
     for (let k = -1; k < 14; k++) { const kk = k + Math.floor(p1 / 40), x = k * 40 - (p1 % 40), hh = 36 + ((((kk * 29) % 5) + 5) % 5) * 10; ctx.fillStyle = '#12132e'; ctx.fillRect(x, 140 - hh, 26, hh); ctx.fillStyle = '#ffe9a8'; for (let y = 140 - hh + 5; y < 134; y += 8) for (let q = x + 3; q < x + 23; q += 7) if ((((kk * 5 + y + q) % 4) + 4) % 4 < 2) ctx.fillRect(q, y, 2, 3); }
     for (let k = -1; k < 2; k++) {   // the Falls, lit in changing colours
       const x = k * 560 - (p1 * 3 % 560) + 330, tint = ['rgba(255,61,240,.5)', 'rgba(0,255,208,.5)', 'rgba(246,196,69,.5)', 'rgba(126,200,255,.5)'][Math.floor(frame / 90 + k + 8) % 4];
-      ctx.fillStyle = '#dff4f2'; ctx.fillRect(x, 108, 150, 32); ctx.fillStyle = tint; ctx.fillRect(x, 108, 150, 32); ctx.fillStyle = 'rgba(255,255,255,.7)'; for (let q = 0; q < 150; q += 4) ctx.fillRect(x + q, 108 + ((frame * 2 + q * 7) % 28), 1, 6);
+      ctx.fillStyle = '#1c1e3c'; ctx.beginPath(); ctx.moveTo(x - 34, 141); ctx.lineTo(x - 20, 112); ctx.lineTo(x - 6, 104); ctx.lineTo(x + 156, 104); ctx.lineTo(x + 172, 114); ctx.lineTo(x + 184, 141); ctx.fill();   // the cliff it falls from (it was a bright box hanging in the dark)
+      ctx.fillStyle = '#8fb0c4'; ctx.fillRect(x, 106, 150, 34); ctx.fillStyle = tint; ctx.fillRect(x, 106, 150, 34); ctx.fillStyle = 'rgba(8,10,34,.26)'; for (let q = 0; q < 150; q += 11) ctx.fillRect(x + q, 108, 3 + q % 4, 32);
+      ctx.fillStyle = 'rgba(255,255,255,.55)'; for (let q = 0; q < 150; q += 4) ctx.fillRect(x + q, 108 + ((frame * 2 + q * 7) % 28), 1, 6); ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.fillRect(x, 106, 150, 2); ctx.fillStyle = '#1c1e3c'; for (const [q, w, h] of [[-1, 4, 34], [3, 3, 16], [147, 4, 34], [143, 4, 12]]) ctx.fillRect(x + q, 106, w, h);
       niaMist(x - 6, 140, 160, 0.3);
     }
     ctx.fillStyle = '#0c1030'; ctx.fillRect(0, 140, W, 36);
@@ -29080,7 +29088,7 @@ const W10BG = {
         ctx.fillStyle = '#3a2a1a'; ctx.fillRect(x + 22, 146, 16, 18);
       } else {
         ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x + 12, 124, 6, 44); ctx.fillStyle = kk % 3 === 1 ? '#3f9a3a' : '#c9552a';
-        ctx.beginPath(); ctx.arc(x + 15, 116, 22, 0, 6.284); ctx.arc(x + 4, 126, 13, 0, 6.284); ctx.arc(x + 26, 126, 13, 0, 6.284); ctx.fill();
+        s2Maple(x + 15, 116, 22);
       }
     }
     for (let k = -1; k < 8; k++) {   /* posts with balloons, strings of lights between them */
@@ -29117,6 +29125,8 @@ function xIceStatue(x, m) {
   else { E(83, 131, 15, 7, D); E(82, 129, 15, 7, A); E(80, 126, 10, 3, W1); for (const [a, h] of [[70, 12], [76, 11], [88, 11], [94, 12]]) { B(D, a, 134, 3, h); B(A, a, 134, 2, h); } Q(A, 6, [93, 128, 98, 124, 97, 118, 101, 113]); E(104, 112, 6, 4, A, 0.25); E(109, 113, 2, 2, W1); B(S, 104, 110, 2, 2); Q(W1, 2, [101, 109, 98, 104, 102, 101, 98, 96]); Q(W1, 2, [104, 108, 108, 104, 105, 100, 110, 96]); Q(W1, 1, [100, 104, 96, 103, 95, 102, 93, 100]); Q(W1, 1, [106, 103, 110, 103, 112, 102, 114, 100]); E(67, 126, 3, 3, W1); }
 }
 /* a round tree crown is a ball of leaves, not a flat disc: shade at the lower right, light at the upper left, a few leaves */
+/* a big maple: three whole balls of leaves in the colour set (one path cut a wedge out between them) */
+function s2Maple(x, y, r) { for (const [a, b, q] of [[-r >> 1, 11, Math.floor(r * 0.6)], [r >> 1, 11, Math.floor(r * 0.6)], [0, 0, r]]) { ctx.beginPath(); ctx.arc(x + a, y + b, q, 0, 6.284); ctx.fill(); s2Crown(x + a, y + b, q); } }
 function s2Crown(x, y, r) {
   ctx.drawImage(picKeep('crown' + r, r * 2, r * 2, () => {
     const at = (a, b, q, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(r + a * r, r + b * r, q * r, 0, 6.284); ctx.fill(); };
