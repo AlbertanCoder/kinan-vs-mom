@@ -19631,9 +19631,10 @@ function drawChunks(name, key, x0, x1, y0, y1, paint) {
    with `xskin` (it is in the kept pictures' key); everything stays inside its own tile (3 px above it at most), and only the
    blocks around it decide its edges, so the kept pictures stay right (tools: pixcmp).
    ============================================================ */
-for (const [k, v] of Object.entries({ 405: 'wood', 406: 'wood', 407: 'ice', 408: 'wood', 409: 'wafer', 410: 'cloud', 411: 'cloud', 412: 'clock', 413: 'steel', 414: 'marble', 415: 'brass', 416: 'stall', 417: 'stall', 418: 'ice', 419: 'earth', 420: 'rock' })) S2_LOOKS[k].xskin = v;
-function xSkinTile(th, t, tx, ty, x, y) {
-  const K = th.xskin, u = !solid(tx, ty - 1), d = !solid(tx, ty + 1), l = !solid(tx - 1, ty), r = !solid(tx + 1, ty), thin = u && d, h = ((Math.imul(tx + 7, 73856093) ^ Math.imul(ty + 99, 19349663)) >>> 7) % 97;   /* the same block always gets the same speck */
+for (const [k, v] of Object.entries({ 400: 'snow', 401: 'plank', 402: 'snow', 403: 'snow', 404: 'shingle', 421: 'snow', 422: 'snow', 405: 'wood', 406: 'wood', 407: 'ice', 408: 'wood', 409: 'wafer', 410: 'cloud', 411: 'cloud', 412: 'clock', 413: 'steel', 414: 'marble', 415: 'brass', 416: 'stall', 417: 'stall', 418: 'ice', 419: 'earth', 420: 'rock' })) S2_LOOKS[k].xskin = v;
+const xFilled = (tx, ty) => solid(tx, ty) || isSlope(tileAt(tx, ty));   /* a hill is ground too: no snow under it, no edge beside it */
+function xSkinTile(th, t, tx, ty, x, y, bare) {   /* bare: no top (under a slope's own snow) */
+  const K = th.xskin, u = !bare && !xFilled(tx, ty - 1), d = !xFilled(tx, ty + 1), l = !xFilled(tx - 1, ty), r = !xFilled(tx + 1, ty), thin = u && d, h = ((Math.imul(tx + 7, 73856093) ^ Math.imul(ty + 99, 19349663)) >>> 7) % 97;   /* the same block always gets the same speck */
   const F = (c, a, b, w, q) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, q); };
   const O = (c, a, b, w, q) => { ctx.fillStyle = c; ctx.fillRect(x + a + 2, y + b, w - 4, 1); ctx.fillRect(x + a + 1, y + b + 1, w - 2, 1); ctx.fillRect(x + a, y + b + 2, w, q - 4); ctx.fillRect(x + a + 1, y + b + q - 2, w - 2, 1); ctx.fillRect(x + a + 2, y + b + q - 1, w - 4, 1); };   /* a puff, in whole pixels */
   if (t === 7) {
@@ -19658,6 +19659,10 @@ function xSkinTile(th, t, tx, ty, x, y) {
       F('#4f8fc0', 0, 1, T, 6); F('#a8dcf6', 0, 1, T, 5); F('#f2fcff', 0, 0, T, 2); F('#d6f2ff', 3 + h % 4, 3, 5, 1); F('#7cc0e6', 2, 7, 2, 2 + h % 3); F('#7cc0e6', 8, 7, 2, 1 + h % 2); F('#7cc0e6', 13, 7, 2, 3); F('#f2fcff', 2, 7, 1, 2);
     } else if (K === 'earth') {   /* a fat root with a leaf */
       F('#3e2614', e0 ? 1 : 0, 2, T - (e0 ? 1 : 0) - (e1 ? 1 : 0), 6); F('#7a4e2a', 0, 1, T, 5); F('#a8743f', 0, 1, T, 1); F('#5a3820', 2 + h % 6, 3, 6, 1); if (h % 3 === 0) { F('#3e2614', 11, 6, 1, 4); F('#3e2614', 10, 9, 1, 2); } if (h % 4 === 1) { F('#5aa04a', 5, -2, 3, 2); F('#7ac86a', 6, -3, 2, 1); }
+    } else if (K === 'plank') {   /* a toy shelf with a candy-stripe edge */
+      F('#6b4423', 0, 1, T, 7); F('#d8a868', 0, 1, T, 3); F('#f4d49a', 0, 1, T, 1); for (let q = 0; q < 4; q++) F(q % 2 ? '#d8384a' : '#fff4f0', q * 4, 4, 4, 2); F('rgba(0,0,0,.25)', 0, 6, T, 2); if (e0) F('#6b4423', 0, 1, 1, 7); if (e1) F('#6b4423', 15, 1, 1, 7);
+    } else if (K === 'snow' || K === 'shingle') {   /* a snowy board, a few icicles under it */
+      F('#4a2f18', 0, 2, T, 6); F('#a9743f', 0, 2, T, 3); F('rgba(0,0,0,.22)', 3 + h % 8, 4, 5, 1); F('#ffffff', 0, 0, T, 2); F('#f4f8fc', 0, 1, T, 2); F('#f4f8fc', 1 + h % 9, 3, 4, 1); F('#a8dcf6', 3 + h % 4, 8, 1, 1 + h % 3); F('#a8dcf6', 10 + h % 4, 8, 1, 2); if (e0) F('#3b2618', 0, 3, 2, 6); if (e1) F('#3b2618', 14, 3, 2, 6);
     } else if (K === 'stall') {   /* a stall's counter with a row of lights */
       F('#6b4423', 0, 1, T, 5); F('#a9743f', 0, 1, T, 2); F('#f0f4fa', 0, 0, T, 1); F('#3a2a1a', 0, 6, T, 1); F(['#ffe07a', '#ff8a7a', '#8ad0ff'][(tx % 3 + 3) % 3], 3, 7, 2, 3); F(['#8ad0ff', '#ffe07a', '#ff8a7a'][(tx % 3 + 3) % 3], 11, 7, 2, 3);
     } else return false;
@@ -19709,6 +19714,29 @@ function xSkinTile(th, t, tx, ty, x, y) {
     F(th.ground, 0, 0, T, T); if (h % 5 < 2) { F('rgba(0,0,0,.14)', 2 + h % 7, 8, 5, 3); F('#8a6c50', 3 + h % 7, 7, 3 + h % 2, 3); F('#a88c6c', 3 + h % 7, 7, 2, 1); } if (h % 3 === 0) F('rgba(255,220,160,.14)', 11, 3, 3, 2); if (h % 9 === 0) { F('#a8804e', 12, 11, 1, 4); F('#a8804e', 11, 13, 1, 3); }
     if (l) F('rgba(0,0,0,.18)', 0, 0, 2, T); if (r) F('rgba(0,0,0,.24)', T - 2, 0, 2, T); if (d) { F('rgba(0,0,0,.26)', 0, T - 2, T, 2); if (h % 2) F('#8a6038', 5, 9, 1, 7); if (h % 3 === 1) F('#8a6038', 11, 11, 1, 5); }
     if (u) { F('#c9a26a', 0, 0, T, 4); F('#e8cc92', 0, 0, T, 1); F('#a8803e', 0, 4, T, 1); for (let q = 0; q < 4; q++) F(q % 2 ? '#e8cc92' : '#c9a26a', (h + q * 5) % 14, -1 - (q + h) % 2, 1, 2); }
+  } else if (K === 'snow') {   /* big frozen stones under a thick, soft blanket of snow */
+    const a = (tx + ty) & 1, s = (Math.imul((tx + ty) >> 1, 2654435761) ^ Math.imul(ty + 31, 40503)) >>> 5 & 7;   /* a stone is two blocks wide */
+    F(th.ground, 0, 0, T, T); if (s < 3) F('rgba(255,255,255,.07)', 0, 0, T, T - 1); else if (s > 5) F('rgba(14,24,64,.10)', 0, 0, T, T - 1);
+    F('rgba(255,255,255,.13)', a ? 0 : 2, 1, a ? T - 2 : T - 2, 1); F('rgba(14,24,64,.30)', 0, T - 1, T, 1); if (!a) { F('rgba(14,24,64,.30)', 0, 0, 1, T); F('rgba(255,255,255,.12)', 1, 1, 1, T - 3); } else F('rgba(14,24,64,.12)', T - 1, 1, 1, T - 2);
+    if (h % 4 === 0) { F('rgba(14,24,64,.16)', 3 + h % 7, 5 + h % 4, 5, 1); F('rgba(14,24,64,.16)', 7 + h % 7, 6 + h % 4, 2, 1); } if (h % 5 === 1) F('rgba(255,255,255,.12)', 4 + h % 6, 9 + h % 3, 4, 1);
+    if (h % 6 === 2) { F('rgba(240,247,255,.62)', 2 + h % 8, T - 2, 6, 1); F('rgba(240,247,255,.38)', 3 + h % 8, T - 3, 3, 1); }   /* snow caught in the joint */
+    if (h % 23 === 5) { F('#a8dcf6', 6, 6, 2, 6); F('#e6f8ff', 6, 6, 1, 5); F('#7cc0e6', 9, 8, 2, 4); F('#d6f2ff', 9, 8, 1, 3); F('#7cc0e6', 4, 9, 1, 3); }   /* an ice crystal */
+    if (l) { F('rgba(255,255,255,.26)', 0, 0, 1, T); if (h % 3 === 0) F('rgba(240,247,255,.7)', 0, 4 + h % 6, 2, 3); } if (r) { F('rgba(14,24,64,.34)', T - 1, 0, 1, T); if (h % 3 === 1) F('rgba(240,247,255,.6)', T - 2, 5 + h % 6, 2, 3); } if (d) F('rgba(14,24,64,.36)', 0, T - 2, T, 2);
+    if (u) { F('#c3d2ea', 0, 6, T, 1); F('#f4f8fc', 0, 0, T, 6); F('#ffffff', 0, 0, T, 2); F('#ffffff', 1 + h % 9, -1, 6, 1); F('#f4f8fc', 1 + h % 6, 6, 4, 1 + h % 3); F('#f4f8fc', 9 + h % 4, 6, 3, 1 + h % 2); F('#c3d2ea', 1 + h % 6, 7 + h % 3, 4, 1); F('#dce7f6', 4 + h % 7, 4, 5, 1); }
+  } else if (K === 'shingle') {   /* a brick house front; under the snow of the roof two rows of round shingles */
+    const j = ty & 1;
+    F(th.ground, 0, 0, T, T); for (const [q, b] of [[0, j], [8, 1 - j]]) { F('rgba(255,255,255,.07)', 0, q, T, 1); F('rgba(20,6,30,.30)', 0, q + 7, T, 1); F('rgba(20,6,30,.30)', b ? 3 : 11, q, 1, 7); F((h + q) % 5 === 0 ? 'rgba(255,170,150,.09)' : (h + q) % 3 === 0 ? 'rgba(20,6,30,.08)' : 'rgba(255,255,255,.03)', b ? 4 : 0, q + 1, b ? 12 : 11, 6); }
+    if (l) F('rgba(255,255,255,.16)', 0, 0, 1, T); if (r) F('rgba(20,6,30,.36)', T - 1, 0, 1, T); if (d) F('rgba(20,6,30,.36)', 0, T - 2, T, 2);
+    if (u) {
+      F('#5c2b38', 0, 5, T, 10); for (let q = 0; q < 4; q++) { F((tx * 4 + q) % 3 ? '#8a4350' : '#7a3b45', q * 4, 5, 3, 4); F('#9c5260', q * 4, 5, 3, 1); F((tx * 4 + q) % 3 === 1 ? '#7a3b45' : '#6c3340', q * 4 + 2 & 15, 10, 3, 4); } F('#3e1c28', 0, 15, T, 1);
+      F('#f4f8fc', 0, 0, T, 5); F('#ffffff', 0, 0, T, 2); F('#ffffff', 2 + h % 8, -1, 6, 1); F('#f4f8fc', h % 6, 5, 5, 1 + h % 3); F('#f4f8fc', 9 + h % 3, 5, 4, 1 + h % 2); F('#c9d0ea', h % 6, 6 + h % 3, 5, 1);
+    }
+  } else if (K === 'plank') {   /* the workshop: long boards, their nails and a workbench top with a candy-stripe edge */
+    const a = (tx + ty * 2) % 4;
+    F(th.ground, 0, 0, T, T); for (const q of [0, 8]) { F('rgba(255,220,170,.09)', 0, q, T, 1); F('rgba(0,0,0,.30)', 0, q + 7, T, 1); F('rgba(0,0,0,.09)', 2 + (h + q) % 7, q + 3, 7, 1); F('rgba(255,220,170,.05)', 6 + (h + q) % 5, q + 5, 5, 1); }
+    if (a === 0) { F('rgba(0,0,0,.34)', 0, 0, 1, 7); F('#c9a068', 2, 3, 1, 1); F('#c9a068', T - 2, 3, 1, 1); } if (a === 2) { F('rgba(0,0,0,.34)', 0, 8, 1, 7); F('#c9a068', 2, 11, 1, 1); } if (h % 11 === 3) { F('rgba(0,0,0,.26)', 5, 10, 4, 3); F('rgba(255,220,170,.14)', 6, 11, 2, 1); }
+    if (l) F('rgba(255,220,170,.20)', 0, 0, 1, T); if (r) F('rgba(0,0,0,.34)', T - 1, 0, 1, T); if (d) F('rgba(0,0,0,.36)', 0, T - 2, T, 2);
+    if (u) { F('#d8a868', 0, 0, T, 5); F('#f4d49a', 0, 0, T, 1); F('#c08a4c', 2 + h % 6, 2, 6, 1); F('#c08a4c', 9 + h % 4, 3, 4, 1); for (let q = 0; q < 4; q++) F(q % 2 ? '#d8384a' : '#fff4f0', q * 4, 5, 4, 2); F('rgba(0,0,0,.34)', 0, 7, T, 2); }
   } else if (K === 'stall' && thin) {   /* one row high: a stall's striped awning */
     for (let q = 0; q < 4; q++) { const c = (tx * 4 + q) % 4 < 2 ? '#e8364b' : '#fff4f0'; F(c, q * 4, 0, 4, 12); F(c, q * 4 + 0.5, 12, 3, 2); } F('rgba(0,0,0,.18)', 0, 9, T, 1); F('rgba(255,255,255,.55)', 0, 0, T, 3); F('#f4f8fc', 0, 0, T, 2); if (l) F('rgba(0,0,0,.28)', 0, 0, 1, 13); if (r) F('rgba(0,0,0,.28)', T - 1, 0, 1, 13);
   } else if (K === 'stall') {   /* blocks of pressed snow with a string of lights under the edge */
@@ -19717,6 +19745,20 @@ function xSkinTile(th, t, tx, ty, x, y) {
     if (u) { F('#f4f8fc', 0, 0, T, 5); F('#ffffff', 0, 0, T, 1); F('#f4f8fc', 2 + h % 8, 5, 4, 1); F('#2a3a5a', 0, 7, T, 1); F(['#ff5a6a', '#ffd84a', '#5ad88a', '#6ac0ff'][(tx % 4 + 4) % 4], 3, 8, 2, 3); F(['#ffd84a', '#5ad88a', '#6ac0ff', '#ff5a6a'][(tx % 4 + 4) % 4], 11, 8, 2, 3); }
   } else return false;
   return true;
+}
+/* a hill in a Christmas place: the same stuff as the ground beside it, and the same snow (or carpet, or icing) all the way
+   up. Before this, a plain white bar went over the steps of the blocks under it, and every hill looked like a staircase with a pole on it */
+const XCAPS = { snow: ['#f4f8fc', '#ffffff', '#c3d2ea', 6], stall: ['#f4f8fc', '#ffffff', '#c3d2ea', 5], shingle: ['#f4f8fc', '#ffffff', '#c9d0ea', 6], ice: ['#f4fbff', '#ffffff', '#c6e6f8', 5], rock: ['#ffffff', '#ffffff', '#dcebfa', 6], steel: ['#f0f4fa', '#ffffff', '#c2cad8', 5], wafer: ['#fff4f0', '#ffffff', '#ecccc4', 6], cloud: ['#f8faff', '#ffffff', '#d3dcf6', 7], marble: ['#efe6cc', '#ffffff', '#c9a240', 5], brass: ['#c9922e', '#ffe7a0', '#7a5214', 5], earth: ['#c9a26a', '#e8cc92', '#a8803e', 4], plank: ['#d8a868', '#f4d49a', '#d8384a', 5] };
+function xSkinSlope(th, t, tx, ty, x, y) {
+  const g = SLOPE_GRAD[t], run = slopeRun(tx, ty, t), up = t === 10 || t === 12, C = XCAPS[th.xskin] || [th.top, 'rgba(255,255,255,.34)', 'rgba(0,0,0,.24)', 5];
+  const top = (q) => T - clamp(g * run + g * ((up ? q + 0.5 : T - q - 0.5) / T), 0, T);
+  ctx.save(); ctx.beginPath(); for (let q = 0; q < T; q++) { const a = Math.round(top(q)); if (a < T) ctx.rect(x + q, y + a, 1, T - a); } ctx.clip(); xSkinTile(th, 1, tx, ty, x, y, true); ctx.restore();
+  for (let q = 0; q < T; q++) {
+    const a = Math.round(top(q)), b = tx * T + q, drip = th.xskin === 'plank' || th.xskin === 'marble' || th.xskin === 'brass' ? 0 : (b * 7 + (b >> 2) * 5) % 11 < 4 ? 1 : 0, w = Math.min(C[3] + drip, T - a);
+    if (w <= 0) continue;
+    ctx.fillStyle = C[2]; ctx.fillRect(x + q, y + a, 1, Math.min(w + 1, T - a)); ctx.fillStyle = C[0]; ctx.fillRect(x + q, y + a, 1, w); ctx.fillStyle = C[1]; ctx.fillRect(x + q, y + a, 1, Math.min(w, th.xskin === 'cloud' ? 3 : 1));
+    if (th.xskin === 'wafer' && b % 9 === 4) { ctx.fillStyle = ['#e8364b', '#44c55a', '#3fa9f5'][(b / 9 | 0) % 3]; ctx.fillRect(x + q, y + a + 2, 1, 1); }
+  }
 }
 const tileLive = (t) => t === 3 || t === 6;   /* gifts and springs move by themselves */
 let groundShade = null;
@@ -19741,6 +19783,7 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
       const sx = tx * T - ox, sy = ty * T - oy;
       const cap = !solid(tx, ty - 1);
       if (th.xskin && (t === 1 || t === 7 && !L.sink) && xSkinTile(th, t, tx, ty, sx, sy)) continue;   /* (the Christmas places) */
+      if (isSlope(t) && th.xskin) { xSkinSlope(th, t, tx, ty, sx, sy); continue; }
       if (isSlope(t)) {
         /* §5.1 slope shading: 3-tone body, 1 px light rim on the mask line,
            1 px dithered transition row where the tone changes */
