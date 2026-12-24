@@ -306,7 +306,7 @@ class Act:
 class Level:
     def __init__(self, W, lid, slot, name, theme, hazard='glitch', flags=None, up=14):
         self.W = W; self.id = lid; self.slot = slot; self.name = name; self.theme = theme; self.hazard = hazard
-        self.flags = flags or {}; self.acts = []; self.up = up
+        self.flags = flags or {}; self.acts = []; self.lips = []; self.up = up
         # 2026-11-11 (the owner: "fair, a little challenge, getting harder as you go"): how far into Season 2 this level is,
         # 0 at 12-1 to 1 at 15-castle. Gaps widen, runs get busier and the castle climbs rise faster as it grows.
         order = ['1', '2', '3', '4', 'fort', '5', '6', '7', 'secret', '8', 'castle']
@@ -438,6 +438,14 @@ class Level:
             from land import pit_caps, locks
             pit_caps(self); stuck = lambda k: k < len(self.acts) and any(f and p <= 5 for p, q, f in locks(self.acts[k]))
         for k, a in enumerate(self.acts): d['areas'].append(a.js(e, stuck(k + 1))); e = getattr(a, 'E1', 0)   # an act starts on the height the one before it ended on
+        if self.id.startswith('xmas'):   # no present he can see and never get (Shad, 2026-12-24): not past the finish (or behind the wall of the last tower), and not under a puzzle lock's switch
+            for k, A in enumerate(d['areas']):
+                sw = [c for cells in (A.get('circuit') or {}).values() for c in cells]; end = (A.get('goal') or {}).get('col', 9999); G = A.get('tiles', {}).get('gift')
+                if G: G[:] = [g for g in G if g[0] < end and [g[0], g[1]] not in sw]
+                if any(q[0] > end for q in A['candles']): A['candles'] = [q for q in A['candles'] if q[0] <= end]
+                lips = [q for q in A.get('solid', []) if any(l[0] is self.acts[k] and q[0] == l[1] and q[2] == l[3] and q[3] - q[1] == l[4] - l[2] and q[3] < 8 for l in self.lips)]   # and no ledge he cannot jump to on the side of a wall (xmas.py lintel)
+                assert len(lips) == sum(l[0] is self.acts[k] for l in self.lips), (self.id, k, lips)
+                if lips: A['solid'] = [q for q in A['solid'] if q not in lips]
         s = json.dumps(d, indent=None, separators=(', ', ': '))
         s = s.replace('"@H', '@H')
         import re

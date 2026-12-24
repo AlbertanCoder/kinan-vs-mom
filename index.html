@@ -3900,7 +3900,7 @@ function buildLevel(def) {
   /* Season 2 (Shad's playtest: the gate "sunken into the ground"): ground there is solid rows over a low floor, so the gate
      between two acts stands on the first solid tile from the top at its column, not on the floor line */
   if (s2.moves) for (const sm of seams) for (let y = -up; y < ROWS; y++) if (g[(y + up) * w + sm.x] === 1) { sm.ty = y - 1; break; }
-  const arches = isXmas(def.id) ? xArchSet(g, w, up, seams, goal, arena) : null;
+  const arches = isXmas(def.id) ? xArchSet(g, w, up, seams, goal, arena, def) : null;
   return {
     i: 0, g, w, foes, candles, gifts, checkpoint, song: def.song || null, petSpot: null, petCrate, talk,
     arenaX: w + 4, arenaW: 28, len: cols, buildPads: [], ice: false, wind: false, up: up,   /* no arena: the boss gate can never fire; up: Season 2's tall levels */
@@ -19814,11 +19814,15 @@ const xArchKept = {};
    can't jump to get to it"): it was only a picture, and its beam looks like every other shelf. In the Christmas levels the beam is a shelf
    (a jump away from the floor), and the golden present on it opens when he touches it, from above or with his head */
 const XARCH_CANES = 5;
-function xArchSet(g, w, up, seams, goal, arena) {
+/* the two trucks look just as solid: the bed and the cab of Dad's pickup, the counter and the roof of Chenoa's kitchen on wheels: [rows up, from, to] */
+const XTRUCKS = { truck: [[1, -2, -1], [2, 0, 1]], foodtruck: [[2, -3, 1], [4, -3, 3]] };
+function xArchSet(g, w, up, seams, goal, arena, def) {
   const list = seams.filter((s) => !(arena && arena.K.xf === 'bread' && s.x > arena.gateR)).map((s) => ({ tx: s.x - 2, ty: s.ty, open: false }));   /* (the front door is the gate there) */
   if (goal) list.push({ tx: goal.tx, ty: goal.ty, open: false });
   const cells = new Set();
   for (const a of list) for (let d = -1; d <= 1; d++) { const k = (a.ty - 2 + up) * w + a.tx + d; if (g[k] === 0) { g[k] = 7; cells.add(k); } }
+  let base = 0;
+  for (const a of def.areas) { for (const [c, r, who] of a.cast || []) for (const [h, c0, c1] of XTRUCKS[who] || []) for (let d = c0; d <= c1; d++) { const k = (r - h + up) * w + base + c + d; if (g[k] === 0) { g[k] = 7; cells.add(k); } } base += a.cols; }
   return { list: list, cells: cells };
 }
 const xArchAt = (tx, ty) => (L.arches ? L.arches.list.find((a) => a.tx === tx && a.ty === ty) : null);
@@ -29683,10 +29687,10 @@ Object.assign(S2BG_LAYERS, {
     if (lost) { ctx.restore(); if (frame % 34 < 20) glowDisc(Math.round(X + dir * far * 46), Math.round(Y + 2), 9, 'rgba(255,60,70,.9)', 1); } },
   /* inside the toy workshop: shelves of toys, frosted windows, candy-cane posts */
   toyshelves(o, p1, p2) { s2bgRep(p2, 128, (x, k) => {
-    ctx.fillStyle = '#4a2c1a'; ctx.fillRect(x + 4, 40, 76, 130); ctx.fillStyle = '#6b4226'; for (const y of [72, 104, 136]) ctx.fillRect(x + 4, y, 76, 4);
-    for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) { const tx = x + 9 + q * 18, ty = 72 + r * 32, c = ['#a8323e', '#b8923a', '#35804a', '#3a78a8', '#a85a80'][(q + r * 2 + s2bgH(k, 5)) % 5]; ctx.fillStyle = c;
-      if ((q + r + s2bgH(k, 3)) % 3 === 0) { ctx.beginPath(); ctx.arc(tx + 6, ty - 6, 6, 0, 6.284); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(tx, ty - 7, 12, 2); }
-      else if ((q + r + s2bgH(k, 3)) % 3 === 1) { ctx.fillRect(tx, ty - 12, 12, 12); ctx.fillStyle = 'rgba(255,240,190,.6)'; ctx.fillRect(tx + 5, ty - 12, 2, 12); ctx.fillRect(tx, ty - 7, 12, 2); }
+    /* (dim: only what he can stand on looks like it) */ ctx.fillStyle = '#4a2c1a'; ctx.fillRect(x + 4, 40, 76, 130); ctx.fillStyle = '#553320'; for (const y of [72, 104, 136]) ctx.fillRect(x + 4, y, 76, 4);
+    for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) { const tx = x + 9 + q * 18, ty = 72 + r * 32, c = ['#7e2f2e', '#86642c', '#3e5a34', '#415668', '#7e4552'][(q + r * 2 + s2bgH(k, 5)) % 5]; ctx.fillStyle = c;
+      if ((q + r + s2bgH(k, 3)) % 3 === 0) { ctx.beginPath(); ctx.arc(tx + 6, ty - 6, 6, 0, 6.284); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(tx, ty - 7, 12, 2); }
+      else if ((q + r + s2bgH(k, 3)) % 3 === 1) { ctx.fillRect(tx, ty - 12, 12, 12); ctx.fillStyle = 'rgba(255,240,190,.25)'; ctx.fillRect(tx + 5, ty - 12, 2, 12); ctx.fillRect(tx, ty - 7, 12, 2); }
       else { ctx.fillRect(tx, ty - 8, 14, 5); ctx.fillRect(tx + 3, ty - 12, 6, 4); ctx.fillStyle = '#1b1220'; ctx.fillRect(tx + 1, ty - 3, 3, 3); ctx.fillRect(tx + 9, ty - 3, 3, 3); } }
     ctx.fillStyle = '#20305a'; ctx.fillRect(x + 90, 56, 28, 40); ctx.fillStyle = '#ffffff'; for (let q = 0; q < 6; q++) ctx.fillRect(x + 92 + (q * 11 + (frame >> 3)) % 25, 58 + (q * 13 + (frame >> 2)) % 36, 1, 1); ctx.fillStyle = '#8a5a34'; ctx.fillRect(x + 88, 54, 32, 3); ctx.fillRect(x + 88, 95, 32, 4); ctx.fillRect(x + 103, 56, 2, 40); ctx.fillStyle = '#eaf2fa'; ctx.fillRect(x + 88, 93, 32, 2);
     for (let y = 30; y < 176; y += 10) { ctx.fillStyle = '#d8ccc8'; ctx.fillRect(x + 82, y, 4, 5); ctx.fillStyle = '#a8323e'; ctx.fillRect(x + 82, y + 5, 4, 5); }
@@ -31016,10 +31020,11 @@ Object.assign(S2BG_LAYERS, {
 });
 /* Chenoa's patio: a striped awning, bulbs, parasol tables along the rail, the lake behind it */
 function julPatio(p2) {
-  s2bgRep(p2, 168, (x, k) => { const c = ['#e8364b', '#2f9ad8', '#f6a83a'][s2bgH(k, 3)];
-    ctx.fillStyle = '#1b1220'; ctx.fillRect(x + 55, 108, 3, 62); ctx.fillRect(x + 32, 146, 50, 4); ctx.fillStyle = '#c98a4a'; ctx.fillRect(x + 33, 144, 48, 4);
-    for (let q = 0; q < 8; q++) { ctx.fillStyle = q % 2 ? '#ffffff' : c; ctx.beginPath(); ctx.moveTo(x + 57, 88); ctx.lineTo(x + 17 + q * 10, 112); ctx.lineTo(x + 27 + q * 10, 112); ctx.fill(); } ctx.fillStyle = '#1b1220'; ctx.fillRect(x + 17, 112, 80, 1);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 40, 138, 6, 6); ctx.fillStyle = '#e8364b'; ctx.fillRect(x + 66, 137, 4, 7); });
+  s2bgRep(p2, 168, (x, k) => {   /* pale, far away: the awnings he can stand on are the bright ones */
+    const c = ['#cf9ea0', '#8dc0d4', '#d8c49a'][s2bgH(k, 3)];
+    ctx.fillStyle = '#6f9490'; ctx.fillRect(x + 55, 108, 3, 62); ctx.fillRect(x + 32, 146, 50, 4); ctx.fillStyle = '#a8b094'; ctx.fillRect(x + 33, 144, 48, 4);
+    for (let q = 0; q < 8; q++) { ctx.fillStyle = q % 2 ? '#d4e8e2' : c; ctx.beginPath(); ctx.moveTo(x + 57, 88); ctx.lineTo(x + 17 + q * 10, 112); ctx.lineTo(x + 27 + q * 10, 112); ctx.fill(); } ctx.fillStyle = '#6f9490'; ctx.fillRect(x + 17, 112, 80, 1);
+    ctx.fillStyle = '#d4e8e2'; ctx.fillRect(x + 40, 138, 6, 6); ctx.fillStyle = '#cf9ea0'; ctx.fillRect(x + 66, 137, 4, 7); });
   ctx.fillStyle = '#7a4a2a'; ctx.fillRect(0, 152, W, 3); ctx.fillStyle = '#9a6238'; ctx.fillRect(0, 170, W, 4); s2bgRep(p2, 14, (x) => { ctx.fillStyle = '#b87a48'; ctx.fillRect(x, 155, 5, 20); ctx.fillStyle = '#9a6238'; ctx.fillRect(x + 4, 155, 1, 20); });
   s2bgRep(p2, 96, (x) => { ctx.strokeStyle = '#4a3a3a'; ctx.beginPath(); ctx.moveTo(x, 20); ctx.quadraticCurveTo(x + 48, 46, x + 96, 20); ctx.stroke(); for (let q = 0; q < 8; q++) { const u = (q + 0.5) / 8, y = 20 + 4 * 13 * u * (1 - u); ctx.fillStyle = ['#ff5a5a', '#ffe07a', '#6fe08a', '#7ec8ff', '#ff8ad0'][(q + Math.floor(frame / 40)) % 5]; ctx.fillRect(Math.round(x + u * 96) - 2, Math.round(y) + 1, 4, 5); } });
 }
@@ -33810,7 +33815,7 @@ Object.assign(S2BG_LAYERS, {
   xcity(o, p1, p2) {
     bgKeep('xcity', p1 * 0.8, Math.floor(frame / 30) & 1, 38, 140, (P1) => s2bgRep(P1, 36, (x, k) => { const h = 34 + s2bgH(k, 7) * 11, y = 150 - h; ctx.fillStyle = k % 2 ? '#1a2350' : '#222d60'; ctx.fillRect(x, y, 32, h + 26);
       for (let r = 0; r < Math.floor(h / 8); r++) for (let q = 0; q < 4; q++) if ((r * 5 + q * 3 + k * 7) % 4) { ctx.fillStyle = (r + q + k) % 3 ? '#ffd98a' : '#8fb8e8'; ctx.fillRect(x + 4 + q * 7, y + 5 + r * 8, 3, 4); }
-      ctx.fillStyle = '#eaf2fa'; ctx.fillRect(x, y - 1, 32, 2); ctx.fillStyle = (Math.floor(frame / 30) + k) % 2 ? '#e8364b' : '#44c55a'; ctx.fillRect(x + 15, y - 8, 3, 3); ctx.fillStyle = '#3a4a80'; ctx.fillRect(x + 16, y - 5, 1, 4); }));
+      ctx.fillStyle = '#7683b4'; ctx.fillRect(x, y - 1, 32, 2); ctx.fillStyle = (Math.floor(frame / 30) + k) % 2 ? '#e8364b' : '#44c55a'; ctx.fillRect(x + 15, y - 8, 3, 3); ctx.fillStyle = '#3a4a80'; ctx.fillRect(x + 16, y - 5, 1, 4); }));
     ctx.fillStyle = '#b8cbe6'; ctx.fillRect(0, 158, W, 18); s2bgRep(p1, 60, (x) => { ctx.fillStyle = '#dfeaf6'; ctx.fillRect(x, 163, 34, 2); ctx.fillRect(x + 22, 170, 26, 1); });
     bgKeep('xbridge', p1 * 0.95, 0, 98, 68, (P1) => s2bgRep(P1, 96, (x) => { ctx.fillStyle = '#10183a'; ctx.fillRect(x, 142, 96, 4); ctx.fillRect(x + 6, 146, 5, 18); ctx.strokeStyle = '#10183a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + 56, 144, 42, Math.PI, 0); ctx.stroke(); ctx.lineWidth = 1; for (let q = 0; q < 8; q++) { ctx.fillStyle = '#ffe08a'; ctx.fillRect(x + 6 + q * 12, 140, 2, 2); } }));
   },
@@ -33829,8 +33834,8 @@ Object.assign(S2BG_LAYERS, {
   xfest(o, p1, p2) { const D = xFreeze(), on = D < 0.5; s2bgRep(p1, 300, (x) => { const cx = x + 190, cy = 88, a0 = on ? xWheelT() : xWheelT.a, ga = ctx.globalAlpha; ctx.globalAlpha = ga * 0.5; ctx.strokeStyle = '#c9d4f0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 48, 0, 6.284); ctx.stroke(); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - 26, 164); ctx.moveTo(cx, cy); ctx.lineTo(cx + 26, 164); ctx.stroke();
       for (let q = 0; q < 10; q++) { const a = a0 + q * 0.6283, gx = Math.round(cx + Math.cos(a) * 48), gy = Math.round(cy + Math.sin(a) * 48); ctx.strokeStyle = 'rgba(201,212,240,.5)'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(gx, gy); ctx.stroke(); ctx.fillStyle = ['#e8364b', '#f6c445', '#44c55a', '#6fc8ff', '#ff6fae'][q % 5]; ctx.fillRect(gx - 5, gy, 10, 8); ctx.fillStyle = on ? '#fff3b0' : '#1c2a52'; ctx.fillRect(gx - 3, gy + 2, 6, 3); if (!on) { ctx.fillStyle = '#d8f2ff'; ctx.fillRect(gx - 5, gy - 1, 10, 2); ctx.fillRect(gx - 4, gy + 8, 2, 4); ctx.fillRect(gx + 2, gy + 8, 2, 6); } } ctx.globalAlpha = ga; });
     /* the stalls stand still and the strings change four times in 80 frames: both are painted once and kept */
-    bgKeep('xfstall', p2, on, 90, 90, (P2) => s2bgRep(P2, 92, (x, k) => { const c = ['#c2323e', '#2f7a4a', '#3a5ab0', '#8a4aa8'][s2bgH(k, 4)]; ctx.fillStyle = '#4a3424'; ctx.fillRect(x + 8, 128, 60, 44); ctx.fillStyle = on ? '#ffdf9a' : '#1c2a52'; ctx.fillRect(x + 14, 132, 48, 18); ctx.fillStyle = '#7a5434'; ctx.fillRect(x + 6, 150, 64, 5); for (let q = 0; q < 8; q++) { ctx.fillStyle = q % 2 ? '#f8f4ec' : c; ctx.beginPath(); ctx.moveTo(x + 38, 100); ctx.lineTo(x + 2 + q * 9, 128); ctx.lineTo(x + 11 + q * 9, 128); ctx.fill(); ctx.fillRect(x + 2 + q * 9, 128, 9, 4); } ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 35, 98, 6, 3);
-      for (let q = 0; q < 3; q++) { ctx.fillStyle = ['#e8364b', '#c98a5a', '#f8f4ec'][(q + k + 30) % 3]; ctx.fillRect(x + 20 + q * 14, 143, 6, 7); }
+    bgKeep('xfstall', p2, on, 90, 90, (P2) => s2bgRep(P2, 92, (x, k) => { const c = ['#702a47', '#264e4d', '#2c3e80', '#54367c'][s2bgH(k, 4)]; ctx.fillStyle = '#342c3a'; ctx.fillRect(x + 8, 128, 60, 44); ctx.fillStyle = on ? '#b89a78' : '#1c2a52'; ctx.fillRect(x + 14, 132, 48, 18); ctx.fillStyle = '#4c3c42'; ctx.fillRect(x + 6, 150, 64, 5); for (let q = 0; q < 8; q++) { ctx.fillStyle = q % 2 ? '#7c7e98' : c; ctx.beginPath(); ctx.moveTo(x + 38, 100); ctx.lineTo(x + 2 + q * 9, 128); ctx.lineTo(x + 11 + q * 9, 128); ctx.fill(); ctx.fillRect(x + 2 + q * 9, 128, 9, 4); } ctx.fillStyle = '#8b8c9e'; ctx.fillRect(x + 35, 98, 6, 3);
+      for (let q = 0; q < 3; q++) { ctx.fillStyle = ['#832c4e', '#745655', '#8b8c9e'][(q + k + 30) % 3]; ctx.fillRect(x + 20 + q * 14, 143, 6, 7); }
       if (!on) { ctx.fillStyle = '#d8f2ff'; ctx.fillRect(x + 2, 127, 72, 4); for (let q = 0; q < 9; q++) { const l = 6 + s2bgH(k * 9 + q, 9); ctx.beginPath(); ctx.moveTo(x + 3 + q * 8, 131); ctx.lineTo(x + 9 + q * 8, 131); ctx.lineTo(x + 6 + q * 8, 131 + l); ctx.fill(); } ctx.fillStyle = 'rgba(190,232,255,.45)'; ctx.beginPath(); ctx.moveTo(x + 38, 100); ctx.lineTo(x + 2, 128); ctx.lineTo(x + 74, 128); ctx.fill(); ctx.fillRect(x + 6, 150, 64, 22); } }));
     bgKeep('xfstring', p2, on ? Math.floor(frame / 20) % 4 : -1, 66, 24, (P2) => s2bgRep(P2, 92, (x) => {
       ctx.fillStyle = 'rgba(14,10,34,.8)'; for (let q = 0; q < 92; q += 2) ctx.fillRect(x + q + 1, 69 + Math.round(Math.sin(q / 92 * 3.14) * 12), 2, 1);   /* the wire */
@@ -33851,8 +33856,8 @@ Object.assign(S2BG_LAYERS, {
     bgKeep('xburrow2', p2, 0, 0, H, (p) => s2bgRep(p, 190, (x, k) => {
       const F = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, b, w, h); }, arch = (c, a, top, w) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + a + w / 2, top + w / 2, w / 2, Math.PI, 0); ctx.lineTo(x + a + w, 176); ctx.lineTo(x + a, 176); ctx.fill(); };
       arch('#8a6442', 105, 92, 78); arch('#4a2e1e', 109, 96, 70); ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(x + 109, 166, 70, 10);   /* a cosy nook dug into the wall, and the bed stands on its floor */
-      F('#8a6238', 10, 90, 60, 4); F('#8a6238', 10, 114, 60, 4); F('#b08850', 10, 90, 60, 1); F('#b08850', 10, 114, 60, 1); F('#4e3220', 14, 94, 3, 4); F('#4e3220', 63, 94, 3, 4); F('#4e3220', 14, 118, 3, 4); F('#4e3220', 63, 118, 3, 4);
-      for (let q = 0; q < 10; q++) { const c = ['#e8e0cc', '#c98a5a', '#8fb0d4', '#c8384a', '#6a9a48'][(q + k + 40) % 5], a = 13 + (q % 5) * 11, b = q < 5 ? 81 : 105, tall = (q + k) % 3 !== 0; F('#3a2216', a - 1, b - (tall ? 1 : 0) + (tall ? 0 : 2), 9, tall ? 10 : 7); F(c, a, b + (tall ? 1 : 3), 7, tall ? 8 : 6); F('rgba(255,255,255,.35)', a + 1, b + (tall ? 2 : 4), 1, tall ? 5 : 3); F('#d8c49a', a + 1, b + (tall ? -1 : 1), 5, 2); if (tall) F('#f4ecd8', a + 2, b + 4, 4, 2); }   /* jars, with lids and labels */
+      F('#4e3626', 10, 90, 60, 4); F('#4e3626', 10, 114, 60, 4); F('#5e4430', 10, 90, 60, 1); F('#5e4430', 10, 114, 60, 1); F('#3e281a', 14, 94, 3, 4); F('#3e281a', 63, 94, 3, 4); F('#3e281a', 14, 118, 3, 4); F('#3e281a', 63, 118, 3, 4);
+      for (let q = 0; q < 10; q++) { const c = ['#847262', '#75503a', '#5e5c60', '#75322e', '#4e5230'][(q + k + 40) % 5], a = 13 + (q % 5) * 11, b = q < 5 ? 81 : 105, tall = (q + k) % 3 !== 0; F('#3a2216', a - 1, b - (tall ? 1 : 0) + (tall ? 0 : 2), 9, tall ? 10 : 7); F(c, a, b + (tall ? 1 : 3), 7, tall ? 8 : 6); F('rgba(255,255,255,.14)', a + 1, b + (tall ? 2 : 4), 1, tall ? 5 : 3); F('#6e5a44', a + 1, b + (tall ? -1 : 1), 5, 2); if (tall) F('#8c7a68', a + 2, b + 4, 4, 2); }   /* jars, with lids and labels */
       F('#3a2216', 120, 141, 6, 35); F('#7a4e2a', 121, 142, 4, 34); F('#3a2216', 167, 149, 6, 27); F('#7a4e2a', 168, 150, 4, 26); F('#3a2216', 125, 158, 43, 8); F('#7a4e2a', 125, 159, 43, 5);
       F('#8a96b8', 126, 154, 42, 4); F('#f4f0e4', 127, 149, 13, 7); F('#d8d0c0', 127, 155, 13, 1); F('#5464b8', 138, 148, 29, 13); F('#7484d8', 138, 148, 29, 2); for (let q = 0; q < 6; q++) F(q % 2 ? '#e0b04a' : '#c8384a', 141 + (q % 3) * 9, q < 3 ? 151 : 156, 4, 3); F('#f4f0e4', 138, 149, 3, 11);   /* the patchwork quilt */
       F('#3a2216', 117, 105, 54, 21); F('#c9a26a', 118, 106, 52, 19); F('#e0be88', 118, 106, 52, 1); F('#a88050', 118, 116, 52, 1); F('#3a2216', 120, 108, 1, 1); F('#3a2216', 167, 108, 1, 1); pzT('NO', x + 144, 115, 6, '#4a2c1a', 'center', 0); pzT('JINGLING', x + 144, 124, 6, '#4a2c1a', 'center', 0);
@@ -33867,7 +33872,7 @@ Object.assign(S2BG_LAYERS, {
   /* the wizard's tower, one window lit */
   xtower(o, p1) { s2bgRep(p1 * 0.6, 420, (x) => { const c = x + 250; ctx.fillStyle = '#26407a'; ctx.fillRect(c, 62, 26, 90); ctx.fillStyle = '#3a5aa0'; ctx.fillRect(c - 4, 58, 34, 7); ctx.beginPath(); ctx.moveTo(c - 6, 58); ctx.lineTo(c + 13, 18); ctx.lineTo(c + 32, 58); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(c + 6, 33); ctx.lineTo(c + 13, 18); ctx.lineTo(c + 20, 33); ctx.fill(); glowDisc(c + 13, 80, 20, 'rgba(255,215,120,.6)', 0.7); ctx.fillStyle = '#ffdf8a'; ctx.fillRect(c + 9, 74, 8, 12); }); },
   /* a wall of clocks, every one of them at 11:59 */
-  xclocks(o, p1, p2) { s2bgRep(p2, 22, (x) => { ctx.fillStyle = 'rgba(255,255,255,.03)'; ctx.fillRect(x, 0, 11, 176); }); ctx.fillStyle = '#7a4a2a'; for (const y of [82, 136]) ctx.fillRect(0, y, W, 4);
+  xclocks(o, p1, p2) { s2bgRep(p2, 22, (x) => { ctx.fillStyle = 'rgba(255,255,255,.03)'; ctx.fillRect(x, 0, 11, 176); }); ctx.fillStyle = '#4a3030'; for (const y of [82, 136]) ctx.fillRect(0, y, W, 4);
     s2bgRep(p2, 132, (x, k) => { for (let q = 0; q < 7; q++) { const cx = x + 12 + (q % 4) * 33, cy = q < 4 ? 58 + s2bgH(k * 7 + q, 3) * 4 : 114, r = 8 + s2bgH(k * 3 + q, 3) * 2; ctx.fillStyle = ['#674437', '#7a2e3e', '#304a45', '#33476a'][(q + s2bgH(k, 4)) % 4];   /* (dimmer than the clocks he can use, the canes and the gifts) */ ctx.beginPath(); ctx.arc(cx, cy, r + 3, 0, 6.284); ctx.fill(); if (q % 3 === 0) ctx.fillRect(cx - 5, cy + r, 10, 10); ctx.fillStyle = '#9d9088'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.284); ctx.fill(); ctx.fillStyle = '#b0a398'; ctx.fillRect(cx - r + 3, cy - 3, 1, 4); ctx.fillStyle = '#1b1220'; ctx.fillRect(cx - 1, cy - r + 2, 1, r - 2); ctx.fillRect(cx, cy - r + 4, 1, r - 4); } ctx.fillStyle = '#ffe0a0'; ctx.fillRect(x + 118, 20, 8, 5); ctx.fillStyle = '#2a1a14'; ctx.fillRect(x + 121, 0, 2, 20); glowDisc(x + 122, 26, 34, 'rgba(255,210,130,.35)', 0.6); }); },
   /* a building going up: beams, a crane with lights on it */
   xsite(o, p1, p2) { s2bgRep(p2, 170, (x, k) => { ctx.fillStyle = '#1e1f3c';   /* night-blue: with bright snow on them the far beams looked like something to stand on */ for (const q of [0, 40, 80]) ctx.fillRect(x + q, 84, 5, 92); for (const q of [84, 114, 144]) { ctx.fillStyle = '#3c2f4c'; ctx.fillRect(x - 4, q, 94, 5); ctx.fillStyle = '#66709c'; ctx.fillRect(x - 4, q - 1, 94, 1); ctx.fillStyle = '#2c2440'; ctx.fillRect(x - 4, q + 4, 94, 1); }
@@ -33897,7 +33902,7 @@ Object.assign(S2BG_LAYERS, {
       ctx.fillStyle = '#8fa4cc'; ctx.fillRect(0, 158, W, 20);
       s2bgRep(p1 * 1.6, 190, (x, k) => { for (let q = 0; q < 3; q++) { const hx = x + 14 + q * 34 + s2bgH(k + q, 9), h = 16 + s2bgH(k * 3 + q, 3) * 5; ctx.fillStyle = '#2c2f55'; ctx.fillRect(hx, 160 - h, 24, h); ctx.fillStyle = '#c9d8ea'; ctx.beginPath(); ctx.moveTo(hx - 4, 161 - h); ctx.lineTo(hx + 12, 148 - h); ctx.lineTo(hx + 28, 161 - h); ctx.fill(); ctx.fillStyle = '#ffd98a'; ctx.fillRect(hx + 5, 165 - h, 5, 5); ctx.fillRect(hx + 14, 165 - h, 5, 5); } });
       S2BG_LAYERS.firs({ h: 40, span: 74 }, p1, p2);
-      s2bgRep(Math.round(p2 * 1.9), 260, (x) => { ctx.fillStyle = '#2a2230'; ctx.fillRect(x + 40, 44, 5, 134); ctx.fillRect(x + 28, 54, 29, 3); ctx.fillStyle = '#dfe8f4'; ctx.fillRect(x + 28, 52, 29, 2); ctx.strokeStyle = 'rgba(30,24,40,.8)'; ctx.lineWidth = 1; ctx.beginPath(); for (const q of [30, 54]) { ctx.moveTo(x + q, 54); ctx.quadraticCurveTo(x + q + 130, 82, x + q + 260, 54); } ctx.stroke(); });
+      s2bgRep(Math.round(p2 * 1.9), 260, (x) => { ctx.fillStyle = '#2a2230'; ctx.fillRect(x + 40, 44, 5, 134); ctx.fillRect(x + 28, 54, 29, 3); ctx.fillStyle = '#66709c'; ctx.fillRect(x + 28, 52, 29, 2); ctx.strokeStyle = 'rgba(30,24,40,.8)'; ctx.lineWidth = 1; ctx.beginPath(); for (const q of [30, 54]) { ctx.moveTo(x + q, 54); ctx.quadraticCurveTo(x + q + 130, 82, x + q + 260, 54); } ctx.stroke(); });
       return;
     }
     const z = p2 + frame * 0.7; ctx.fillStyle = '#c8d6ea'; ctx.fillRect(0, 160, W, 16);
@@ -42053,7 +42058,7 @@ window.__k11 = window.__k11DevOnly() ? {
   petAbilityTick: (n) => { for (let k = 0; k < n; k++) tickCompanionTimers(); return window.__k11.petInfo(); },
   /* the pet probe (tools/pet-probe.mjs): petProbe(fn) runs fn after every pet update; petWorld() is what it reads */
   petProbe: (fn) => { petProbeFn = typeof fn === 'function' ? fn : null; return !!petProbeFn; },
-  petWorld: () => ({ P: P, pets: pets, L: L, camX: camX, camY: camY, frame: frame, deaths: deaths, W: W, T: T, ROWS: ROWS, solid: solid, tileAt: tileAt, slopeSurfaceY: slopeSurfaceY,
+  petWorld: () => ({ P: P, pets: pets, L: L, candles: candles, items: items, camX: camX, camY: camY, frame: frame, deaths: deaths, W: W, T: T, ROWS: ROWS, solid: solid, tileAt: tileAt, slopeSurfaceY: slopeSurfaceY,
     s2InWater: s2InWater, draw: draw, cv: cv, input: input, update: update, progress: progress, setFrame: (n) => { frame = n; } }),
   petTickPets: (n) => { for (let k = 0; k < n; k++) updatePets(); return window.__k11.petInfo(); },
   petBark: (offscreen) => {

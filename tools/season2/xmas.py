@@ -73,7 +73,9 @@ def lintel(a, c0, r, c1):   # the wall over a door: another top every time (leve
     a.sol(c0, r, c1, 7); k = f'door{c1 - c0}-{r}'; n = TOP.get(k, 0)
     if a.L.xn == 17: return
     TOP[k] = n + 1
-    for d0, r0, d1, r1 in TOPS[(n + 1) // 2 % len(TOPS)]: a.sol((c1 if d0 > 0 else c0) + d0, max(r, r0), (c0 if d1 < 0 else c1) + d1, r1)
+    for d0, r0, d1, r1 in TOPS[(n + 1) // 2 % len(TOPS)]:
+        a.sol((c1 if d0 > 0 else c0) + d0, max(r, r0), (c0 if d1 < 0 else c1) + d1, r1)
+        if r0 > 1: a.L.lips.append([a] + a.solid[-1])   # (a bit sticking out of its side: with snow on it that was a ledge six rows up that nobody can jump to. lvgen.write takes it off again once the ground is laid. Shad, 2026-12-24)
 TOP = {}; TOPS = [[], [(-1, 1, 1, 2)], [(-1, 6, -1, 7)], [(1, 6, 1, 7)], [(-2, 1, 2, 1)], [(-1, 4, 1, 5)], [(-1, 6, 1, 7)], [(-1, 2, -1, 3), (1, 2, 1, 3)], [(-2, 3, -1, 3)], [(1, 3, 2, 3)]]
 @beat
 def boards(self):

@@ -200,6 +200,9 @@
       if (a.arena) { for (var ac = a.arena.col - 1; ac <= a.arena.col + a.arena.cols; ac++) toy([ac, 0]); actCols = Math.min(actCols, base + a.arena.col - 1); }
       TOY_KEYS.forEach(function (key) { ((a.tiles || {})[key] || []).forEach(toy); });
       (a.foes || []).forEach(toy); (a.pipes || []).forEach(toy);
+      /* Christmas: the finish is a platform with a present on it, and nothing past it can be reached: the rule must not ask for a toy there
+         (2026-12-24: it did, and 15 levels had a present behind the finish that nobody could ever get) */
+      if (a.goal && /^xmas-/.test(def.id)) for (var gc = a.goal.col - 1; gc < a.cols; gc++) toy([gc, 0]);
       (a.secrets || []).forEach(function (s) { toy([s.col, s.row]); });
       (a.candles || []).forEach(function (cell) { breaks[base + cell[0]] = 1; });   /* a candle run keeps a flat alive (WORLD1-LEVEL-DESIGN §2.1) but is not a screen's toy */
       (a.cast || []).forEach(function (m) { breaks[base + m[0]] = 1; });   /* somebody to meet (the Christmas levels) */
