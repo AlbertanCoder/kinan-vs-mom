@@ -42,7 +42,7 @@
     px('#d9a27a',X+56,Y-26,8,6);px('#9aa3b2',X+55,Y-24,10,3);px('#1b1220',X+56,Y-24,3,2);px('#1b1220',X+61,Y-24,3,2);px('#f4f1e8',X+55,Y-28,10,2);
     /* gnome + hedge + sign */
     box('#2f8a3a',X-6,Y+6,30,6);box('#2f8a3a',X+50,Y+6,30,6);px('#e8364b',X+28,Y+2,4,4);px('#d9a27a',X+28,Y+6,4,2);px('#2a5bd7',X+28,Y+8,4,4);
-    box('#ffffff',X+82,Y-6,30,12);px('#8a5426',X+96,Y+6,2,8);txt('KEEP',X+84,Y-5,'#e8364b',5,1);txt('OFF!',X+84,Y,'#e8364b',5,1);
+    px('#8a5426',X+92,Y+7,2,8);box('#ffffff',X+82,Y-10,23,17);txt('KEEP',X+86,Y-8,'#e8364b',5,1);txt('OFF!',X+86,Y,'#e8364b',5,1);   /* (the two words were printed into each other) */
     K.P.label(X+38,Y-70,'NOSY NEIGHBOUR');};
   K.P.w01_theatre=function(X,Y){shadow(X+22,Y+2,26,4);box('#c8603c',X,Y-34,44,34);box('#f4f1e8',X+4,Y-30,36,10);txt('BROADWAY',X+5,Y-29,'#e8364b',6,1);
     for(let i=0;i<9;i++)px(i%2?'#f6c445':'#fff3c4',X+4+i*4,Y-32,2,1);box('#1b1220',X+2,Y-20,40,3);box('#3b2618',X+16,Y-14,12,14);box('#f6c445',X+20,Y-46,4,12);};

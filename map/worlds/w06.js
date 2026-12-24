@@ -179,7 +179,7 @@
     marks:"The World's Largest Dinosaur in town, the Royal Tyrrell Museum in the badlands, the hoodoos and the Atlas Coal Mine near East Coulee, the swinging suspension bridge at Rosedale, the Bleriot cable ferry, the Red Deer River, Horseshoe Canyon on the prairie and the fossil dig sites.",
     size:[1040,740], ground:'badlands', water:'blue', cliff:'badlands', path:'sand',
     rivers:[{pts:[[-20,232],[60,224],[130,206],[200,186],[260,200],[300,230],[400,262],[520,286],[620,316],[720,360],[820,400],[920,430],[1060,450]],w:18},{pts:[[694,348],[748,374]],w:26}],
-    zones:[{k:'w06_canyon',f:(X,Y)=>inCanyon(X,Y)},{k:'wheat',f:(X,Y)=>Y<34||Y>690||(X<420&&Y>404)},{k:'w06_sunset',e:[96,318,72,52]},
+    zones:[{k:'w06_canyon',f:(X,Y)=>inCanyon(X,Y)},{k:'wheat',f:(X,Y)=>{const r=(K.hash(X,Y>>1)-.5)*14;return Y<34+r*.5||Y>690+Math.sin(X/21)*5+r*.5||(X<420+Math.sin(Y/19)*10+r&&Y>404+Math.sin(X/23)*5+r*.4);}}   /* (a ragged edge: the wheat field was cut off along a ruler) */,{k:'w06_sunset',e:[96,318,72,52]},
       {k:'w06_flats',e:[580,420,120,50]},{k:'w06_flats',f:(X,Y,w)=>w.rd(X,Y)<30}],
     roads:[
       [[0,612],[110,616],[250,618],[370,614],...UP,...BEHIND.slice(1),[900,566],[1040,606]],   // Hwy 9 in from Calgary past Horseshoe Canyon, behind the big dinosaur, then Hwy 10 to the hoodoos
