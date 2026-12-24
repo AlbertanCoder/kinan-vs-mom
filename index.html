@@ -167,16 +167,25 @@ html.sideways:not(.kartpad) .pad.dpad2:not(.smashpad) .acts button.held{opacity:
 html.sideways .stage.s2play .bossline{top:40px;max-width:min(84%,680px)!important}   /* (sideways the HUD bar sits over the picture's top: the line goes just under it) */
 /* Worlds 12-15, holding a rope (2026-11-14): ▲ ▼ climb it, beside ◀ ▶ */
 .pad.ropepad .dpad .smashonly{display:block}.pad.ropepad .dpad{grid-template-columns:1fr .8fr 1fr;grid-template-rows:1fr 1fr}.pad.ropepad .dpad [data-k="left"]{grid-column:1;grid-row:1/3}.pad.ropepad .dpad [data-k="up"]{grid-column:2;grid-row:1;min-height:36px;font-size:18px}.pad.ropepad .dpad [data-k="down"]{grid-column:2;grid-row:2;min-height:36px;font-size:18px}.pad.ropepad .dpad [data-k="right"]{grid-column:3;grid-row:1/3}   /* ◀ [▲ over ▼] ▶ (Shad 2026-11-14) */
-/* THE CHRISTMAS BUTTONS (2026-12-24, Shad: "I want the controls to be identical... you have a left, right, you have a down, up, and then on the other side
-   you have a kick, jump, and you have a down button. That doesn't even make sense"). Left thumb: ◀ ▶ as big as in Worlds 1-11 and in the same spot, ▲ ▼
-   in one row right over them, always there, never moving. Right thumb: KICK and JUMP, nothing else. ▼ in the air is the butt slam */
-.pad.xpad .dpad{position:relative}
-html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad .smashonly{display:block;position:absolute;bottom:calc(100% + 12px);z-index:6;width:calc(50% - 5px)!important;height:clamp(52px,6.4vw,84px)!important;min-height:0!important;font-size:22px!important;border-radius:18px!important;pointer-events:auto}
-html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad [data-k="up"]{left:0}html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad [data-k="down"]{right:0}
-html.sideways:not(.kartpad) .pad.xpad:not(.smashpad) .dpad .smashonly:not(.held):not(.useful){opacity:.55}
+/* THE CHRISTMAS CONTROLLER (2026-12-24, Shad: "it should be up, left, right, and down... more what a real analog game would be"). Left thumb: one
+   cross like a game controller's, ▲ on top, ◀ ▶ at the sides, ▼ at the bottom. It never moves. Right thumb: KICK and JUMP, the same size and in the
+   same spot as in Worlds 1-11, nothing else. ▼ in the air is the butt slam. bindPad reads which way the thumb points from the middle of the cross */
+.xplus{display:none}
+html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad{--xd:clamp(136px,46.5vw,204px);--xl:-9px;display:block!important;position:relative}
+html.sideways:not(.kartpad) .pad.xpad:not(.smashpad) .dpad{--xd:clamp(168px,52vmin,226px);--xl:0px;flex:none;width:var(--xd);height:var(--xd)}
+@media (max-width:1100px) and (orientation:portrait) and (min-width:600px){html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad{--xd:250px;--xl:22px}}
+html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad::before{content:'';position:absolute;left:-90px;bottom:-60px;width:calc(var(--xl) + var(--xd) + 120px);height:calc(var(--xd) + 94px)}   /* a thumb just outside the cross counts too */
+html:not(.kartpad) .pad.xpad:not(.smashpad) .xplus{display:block;position:absolute;left:var(--xl);bottom:0;width:var(--xd);height:var(--xd);overflow:visible;pointer-events:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+.xplus path{fill:#1b1e46;stroke:#f4f1e8;stroke-width:2.5;stroke-linejoin:round}.xplus circle{fill:rgba(0,0,0,.22);stroke:rgba(244,241,232,.3);stroke-width:1.1}
+html.sideways .xplus{opacity:.8;filter:none!important}html.sideways .xplus path{fill:rgba(14,16,44,.42);stroke:rgba(255,255,255,.66);stroke-width:1.9}
+html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad button{display:block;position:absolute;margin:0;padding:0;min-width:0!important;min-height:0!important;width:calc(var(--xd) * .38)!important;height:calc(var(--xd) * .36)!important;background:none;border:0;border-radius:0;box-shadow:none;font-size:calc(var(--xd) * .15);line-height:1;pointer-events:auto}
+html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad .smashonly{width:calc(var(--xd) * .36)!important;height:calc(var(--xd) * .38)!important;left:calc(var(--xl) + var(--xd) * .32)}
+html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad [data-k="left"]{left:var(--xl);bottom:calc(var(--xd) * .32)}html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad [data-k="right"]{left:calc(var(--xl) + var(--xd) * .62);bottom:calc(var(--xd) * .32)}
+html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad [data-k="up"]{bottom:calc(var(--xd) * .62)}html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad [data-k="down"]{bottom:0}
+html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad button.held{transform:none;filter:none;opacity:1;color:#fff!important;background:rgba(246,196,69,.6)!important;box-shadow:none}
+.pad.xpad .dpad [data-k="left"].held{border-radius:10px 0 0 10px!important}.pad.xpad .dpad [data-k="right"].held{border-radius:0 10px 10px 0!important}.pad.xpad .dpad [data-k="up"].held{border-radius:10px 10px 0 0!important}.pad.xpad .dpad [data-k="down"].held{border-radius:0 0 10px 10px!important}
 .pad.xpad .dpad .smashonly.useful{color:#7be3a3!important}
 .pad.xpad #slamBtn{display:none!important}
-@media (max-width:1100px) and (orientation:portrait) and (min-width:600px){html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad .smashonly{height:104px!important;font-size:26px!important}}
 .pad .kartonly{display:none}html.kartpad .pad .kartonly{display:block}
 /* a race: ★ ITEM HOP on top, BRAKE and a big GAS under them, so one thumb slides from GAS up to HOP or across to BRAKE */
 html.kartpad .pad .acts{grid-template-columns:1fr 1fr 1.2fr;grid-template-rows:auto auto}
@@ -1273,6 +1282,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 
   <div class="pad" id="pad" hidden>
     <div class="dpad">
+      <svg class="xplus" viewBox="0 0 100 100" aria-hidden="true"><path d="M40 1H60Q68 1 68 9V28Q68 32 72 32H91Q99 32 99 40V60Q99 68 91 68H72Q68 68 68 72V91Q68 99 60 99H40Q32 99 32 91V72Q32 68 28 68H9Q1 68 1 60V40Q1 32 9 32H28Q32 32 32 28V9Q32 1 40 1Z"/><circle cx="50" cy="50" r="9"/></svg>
       <div class="kwheel" id="kwheel" aria-label="Steering wheel: touch and slide left or right"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#f4f1e8" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="#1b1220" stroke-width="2.5"/><circle cx="50" cy="50" r="11" fill="#f4f1e8"/><rect x="47" y="8" width="6" height="11" rx="2" fill="#ff6fae"/><path d="M39 50 L10 47 L10 53 Z M61 50 L90 47 L90 53 Z M50 61 L47 91 L53 91 Z" fill="#f4f1e8"/></svg></div>
       <button class="win" type="button" data-k="left" aria-label="Move left">◀</button>
       <button class="win" type="button" data-k="right" aria-label="Move right">▶</button>
@@ -9711,11 +9721,26 @@ function buzz(p) { if (progress.buzz === false || !canBuzz()) return; try { navi
 function bindPad() {
   const pad = el.pad, fingers = new Map();   /* finger (pointer id) -> { group, b: the button it holds } */
   const groupOf = (b) => (b ? b.closest('.dpad, .acts') : null);
+  /* THE CHRISTMAS CONTROLLER: a fixed cross. The arrow is the way the thumb points from its middle, and ◀ ▶ get the wider share (running is most
+     of the game), so they are easier to hit than the two buttons of Worlds 1-11. A thumb that runs keeps running until it is well inside ▲ or ▼
+     (a thumb slides from ◀ to ▶ in a bow, and ▼ in the air is a slam), and one that climbs keeps climbing */
+  const xplus = pad.querySelector('.xplus');
+  const crossBox = () => { const r = pad.classList.contains('xpad') && !pad.classList.contains('smashpad') ? xplus.getBoundingClientRect() : null; return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, R: r.width / 2 } : null; };
+  const onCross = (x, y, group) => {
+    const c = group && !group.matches('.dpad') ? null : crossBox(); if (!c) return false; if (group) return true;   /* a finger that came down on the cross stays with it */
+    const t = document.elementFromPoint(x, y); if (t && t.closest && t.closest('#pad .acts button')) return false;
+    return x < c.x + c.R + 30 && y > c.y - c.R - 34;   /* and everything beside and under it: a thumb that lands off the edge still means its arrow */
+  };
+  const crossAt = (x, y, from) => {
+    const c = crossBox(), dx = (x - c.x) / c.R, dy = (y - c.y) / c.R, ax = Math.abs(dx), ay = Math.abs(dy), was = from ? from.dataset.k : '', side = dx < 0 ? 'left' : 'right';
+    let k;
+    if (was === 'left' || was === 'right') k = ay > 0.52 && ay > ax * 1.9 ? (dy < 0 ? 'up' : 'down') : ax < 0.08 ? was : side;
+    else if (was) k = ax > 0.3 && ax > ay * 0.9 ? side : ay < 0.08 ? was : dy < 0 ? 'up' : 'down';
+    else k = Math.max(ax, ay) < 0.12 ? '' : ax >= ay * 0.55 && (ax > 0.36 || ay < 0.24) ? side : dy < 0 ? 'up' : 'down';
+    return k ? dBtn(k) : null;
+  };
   const nearest = (x, y, group, from) => {
-    if (pad.classList.contains('xpad') && !(group && !group.matches('.dpad'))) {   /* Christmas: ▲ ▼ take nothing away from ◀ ▶. The gap under them belongs to ◀ ▶, and a running thumb that drifts up a little keeps running, as in Worlds 1-11: only well inside ▲ ▼ is it one of them */
-      const a = dBtn('left').getBoundingClientRect(), r = dBtn('right').getBoundingClientRect(), u = dBtn('up').getBoundingClientRect(), run = from && (from.dataset.k === 'left' || from.dataset.k === 'right');
-      if (u.height && x > a.left - 14 && x < r.right + 14 && y < a.top + 12 && y > u.bottom - (run ? u.height * 0.35 : 0)) y = a.top + a.height / 2;   /* (to its middle: a held button is drawn a little smaller) */
-    }
+    if (onCross(x, y, group)) return crossAt(x, y, from);
     const t = document.elementFromPoint(x, y), hit = t && t.closest ? t.closest('#pad button') : null;
     if (hit && !hit.disabled && (!group || groupOf(hit) === group)) return hit;
     let best = null, bd = Infinity;
@@ -9760,12 +9785,12 @@ function bindPad() {
       return;
     }
     const on = e.target && e.target.closest ? e.target.closest('#pad button') : null;
-    const b = on && !on.disabled ? on : nearest(e.clientX, e.clientY, null);   /* right on a button: that one; in a gap: the nearest */
-    if (!b) return;
+    const cross = onCross(e.clientX, e.clientY, null), b = on && !on.disabled ? on : nearest(e.clientX, e.clientY, null);   /* right on a button: that one; in a gap: the nearest */
+    if (!b && !cross) return;
     e.preventDefault(); AudioSys.init();
     try { e.target.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }   /* the touched button (or gap) keeps this finger's events */
-    fingers.set(e.pointerId, { group: groupOf(b), b: null });
-    hold(e.pointerId, b);
+    fingers.set(e.pointerId, { group: cross ? pad.querySelector('.dpad') : groupOf(b), b: null });   /* (dead in the middle of the cross: nothing yet, until the thumb leans) */
+    if (b) hold(e.pointerId, b);
   });
   pad.addEventListener('pointermove', (e) => {
     const f = fingers.get(e.pointerId); if (!f) return;
@@ -13319,7 +13344,12 @@ function s2Tick(left, right, holdJump) {
   }
   if (P.s2swim) { P.s2swim = false; P.s2vy = null; if (P.vy < 0) { sparks(cx, P.y + P.h, 8, ['#9fe0ff', '#fff']); s2Sound('splash'); } }
   /* LADDERS AND VINES */
-  const c = S.climbs.length ? s2ClimbAt(cx, cy) : null;
+  let c = S.climbs.length ? s2ClimbAt(cx, cy) : null;
+  /* Christmas (2026-12-24): ▼ on the shelf at the top of a ladder climbs down it. The ▼ lit up there and nothing happened: his middle is over the ladder's top */
+  if (!c && S.climbs.length && xLevel() && !input.up && !holdJump && (P.s2climb ? P.vy > 0 : input.down && P.onGround)) {
+    const q = s2ClimbAt(cx, cy + T);
+    if (q && (P.s2climb === q || (!P.s2climb && !solid(Math.floor(cx / T), Math.floor((P.y + P.h + 2) / T))))) { c = q; if (!P.s2climb) { P.s2climb = q; P.y += 3; P.onGround = false; P.s2climbCd = 0; P.s2ledge = null; input.jumpBuf = 0; } }
+  }
   if (P.s2climb && !c) {   /* climbed past the top: a little hop up onto the ledge */
     P.s2climb = null; P.s2climbCd = 24;   /* (not caught again on the way down onto the ledge) */
     if ((holdJump || input.up) && P.vy <= 0) { P.vy = -4.6; P.cuttable = false; }
@@ -13578,10 +13608,10 @@ let s2PadRope = false;
 function s2RopePad(on) { if (on === s2PadRope) return; s2PadRope = on; el.pad.classList.toggle('ropepad', on && !el.pad.classList.contains('dpad2') && !el.pad.classList.contains('xpad')); }
 /* the Season 2 cross (Worlds 12-15): on for their levels; ▲ ▼ glow while they do something */
 let s2Glow = 0;
-/* THE CHRISTMAS BUTTONS (2026-12-24, Shad played it on a tablet: "The controls aren't really what I expected"; "I want the controls to
-   be identical... two downs... that doesn't even make sense"): the special had Season 2's small floating cross. Now it has the very
-   same two big ◀ ▶, KICK and JUMP as Worlds 1-11, in the same places, and ▲ ▼ fixed in one row right over ◀ ▶ (class xpad). ▼ in the
-   air is the butt slam, so the round slam button over JUMP is not there */
+/* THE CHRISTMAS CONTROLLER (2026-12-24, Shad played it on a tablet: "I want the controls to be identical... two downs... that doesn't even make
+   sense", and of ▲ ▼ in a row over ◀ ▶: "it should be up, left, right, and down... more what a real analog game would be"): one fixed cross on
+   the left (class xpad), and the very same KICK and JUMP as Worlds 1-11 on the right, in the same places. ▼ in the air is the butt slam, so
+   the round slam button over JUMP is not there */
 function s2DpadOn(on, xm) {
   const x = !!on && !!xm; el.pad.classList.toggle('dpad2', !!on && !xm); el.pad.classList.toggle('xpad', x); el.stage.classList.toggle('s2play', !!on);
   if (!on) el.stage.classList.remove('xmasplay'); if (on) el.pad.classList.remove('ropepad');

@@ -17,17 +17,19 @@ async function open(page: Page) {
 }
 const start = (page: Page, id: string) => page.evaluate((id) => { const k = (window as unknown as Win).__k11; k.playLevel(id); k.godMode(true); k.clearFoes(); k.storyStop(); }, id);
 
-test('the buttons: up, down, left and right fixed on the left, KICK and JUMP on the right, and DOWN in the air is the slam', async ({ page }, info) => {
+test('the buttons: one fixed cross on the left like a game controller\'s, KICK and JUMP on the right as in 1-1, and DOWN in the air is the slam', async ({ page }, info) => {
   test.skip(!/touch|phone|mobile|tablet/.test(info.project.name), 'touch buttons');
   await open(page); type B = { k: string; x: number; y: number; w: number; h: number };
   const pad = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#pad button')].filter((e) => e.offsetParent !== null).map((e) => { const r = e.getBoundingClientRect(); return { k: e.id === 'slamBtn' ? 'slamBtn' : e.dataset.k || e.id, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; }).filter((q) => q.w > 0).sort((a, b) => a.k.localeCompare(b.k)));
   await start(page, '1-1'); await page.waitForTimeout(400); const first: B[] = await pad(); expect(first.map((q) => q.k)).toEqual(['fire', 'jump', 'left', 'right']);
   let same: B[] | null = null;
-  for (const id of ['xmas-1', 'xmas-14', 'xmas-25']) {   /* the four of the original where the original has them, up and down in one row over left and right, in every level the same */
-    await start(page, id); await page.waitForTimeout(400); const now = await pad(); expect(now.filter((q) => !['up', 'down'].includes(q.k)), id).toEqual(first); expect(now.map((q) => q.k), id).toEqual(['down', 'fire', 'jump', 'left', 'right', 'up']);
+  for (const id of ['xmas-1', 'xmas-14', 'xmas-25']) {   /* KICK and JUMP where the original has them; up on top, left and right at the sides, down at the bottom (Shad: "up, left, right, and down... what a real analog game would be"), in every level the same */
+    await start(page, id); await page.waitForTimeout(400); const now = await pad(); const acts = (l: B[]) => l.filter((q) => ['fire', 'jump'].includes(q.k)); expect(acts(now), id).toEqual(acts(first)); expect(now.map((q) => q.k), id).toEqual(['down', 'fire', 'jump', 'left', 'right', 'up']);
     if (same) expect(now, id).toEqual(same); same = now;
-    const q = (k: string) => now.find((b) => b.k === k)!; expect(q('up').y + q('up').h).toBeLessThanOrEqual(q('left').y); expect(q('down').y).toBe(q('up').y); expect(q('down').x + q('down').w).toBeLessThan(q('fire').x); expect(q('up').x).toBeLessThan(q('down').x);
-    expect(Math.min(q('up').w, q('up').h, q('down').w, q('down').h), 'big enough for a thumb').toBeGreaterThanOrEqual(44);
+    const q = (k: string) => { const b = now.find((b) => b.k === k)!; return { ...b, cx: b.x + b.w / 2, cy: b.y + b.h / 2 }; }, [u, d, l, r] = ['up', 'down', 'left', 'right'].map(q);
+    expect(Math.abs(u.cx - d.cx)).toBeLessThanOrEqual(2); expect(Math.abs(l.cy - r.cy)).toBeLessThanOrEqual(2); expect(Math.abs((l.cx + r.cx) / 2 - u.cx)).toBeLessThanOrEqual(2); expect(Math.abs((u.cy + d.cy) / 2 - l.cy)).toBeLessThanOrEqual(2);
+    expect(u.cy).toBeLessThan(l.cy - 40); expect(l.cx).toBeLessThan(u.cx - 40); expect(r.x + r.w).toBeLessThan(q('fire').x);
+    expect(Math.min(...[u, d, l, r].flatMap((b) => [b.w, b.h])), 'big enough for a thumb').toBeGreaterThanOrEqual(44);
   }
   await start(page, 'xmas-1'); await page.evaluate(() => { const k = (window as unknown as Win).__k11; k.place(8 * 16, 11 * 16); });   /* a real finger: JUMP, then DOWN in the air */
   await page.waitForTimeout(500); const at = (k: string) => { const b = same!.find((q) => q.k === k)!; return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; };
@@ -37,6 +39,30 @@ test('the buttons: up, down, left and right fixed on the left, KICK and JUMP on 
   expect(await page.evaluate(() => { const b = document.getElementById('slamBtn')!; return getComputedStyle(b).display; }), 'no second DOWN over JUMP').toBe('none');
   await touch('touchStart', [{ ...at('jump'), id: 1 }, { ...at('down'), id: 2 }]); await page.waitForTimeout(400); await touch('touchEnd', []);
   expect(await page.evaluate(() => (window as unknown as { slams: number }).slams), 'DOWN in the air slams').toBeGreaterThan(3);
+});
+
+test('the cross: a thumb that slides from left to right in a bow, drifts or lands beside it never fires up or down by accident, and it never moves', async ({ page }, info) => {
+  test.skip(!/touch|phone|mobile|tablet/.test(info.project.name), 'touch buttons');
+  await open(page); await start(page, 'xmas-1'); await page.waitForTimeout(400);
+  const r = await page.evaluate(() => {
+    const pad = document.getElementById('pad')!, box = pad.querySelector('.xplus')!.getBoundingClientRect(), R = box.width / 2, cx = box.x + R, cy = box.y + R;
+    const ev = (t: string, x: number, y: number) => ((t === 'pointerdown' ? document.elementFromPoint(x, y) : pad) || pad).dispatchEvent(new PointerEvent(t, { pointerId: 9, clientX: x, clientY: y, bubbles: true, cancelable: true, pointerType: 'touch' }));
+    const held = () => [...pad.querySelectorAll<HTMLElement>('button.held')].map((b) => b.dataset.k).join('+');
+    const path = (pts: number[][]) => { const seen: string[] = []; pts.forEach(([x, y], i) => { ev(i ? 'pointermove' : 'pointerdown', cx + x * R, cy + y * R); const h = held(); if (h !== seen[seen.length - 1]) seen.push(h); }); ev('pointerup', cx, cy); return seen.join('>'); };
+    const line = (n: number, f: (u: number) => number[]) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+    return { bows: [-0.45, -0.2, 0, 0.2, 0.45].flatMap((a) => [path(line(30, (u) => [-0.7 + 1.4 * u, a * Math.sin(Math.PI * u)])), path(line(30, (u) => [0.7 - 1.4 * u, a * Math.sin(Math.PI * u)]))]),
+      drift: [path(line(20, (u) => [0.7, -1.05 * u])), path(line(20, (u) => [-0.7, 1.05 * u]))], toDown: path(line(20, (u) => [0.7 - 0.7 * u, 0.7 * u])), toUp: path(line(20, (u) => [0.7 - 0.7 * u, -0.7 * u])), climb: path(line(10, (u) => [0.3 * u, -0.7])),
+      middle: path([[0, 0], [0.4, 0]]), corners: [path([[0.7, 0.7]]), path([[0.7, -0.7]]), path([[-0.7, 0.7]]), path([[-0.7, -0.7]])], under: path([[-0.8, 1.05]]), stays: JSON.stringify(pad.querySelector('.xplus')!.getBoundingClientRect()) === JSON.stringify(box), left: held() };
+  });
+  expect(r.bows).toEqual(['left>right', 'right>left', 'left>right', 'right>left', 'left>right', 'right>left', 'left>right', 'right>left', 'left>right', 'right>left']);
+  expect(r.drift).toEqual(['right', 'left']); expect(r.toDown).toBe('right>down'); expect(r.toUp).toBe('right>up'); expect(r.climb).toBe('up'); expect(r.middle).toBe('>right'); expect(r.corners).toEqual(['right', 'right', 'left', 'left']); expect(r.under).toBe('left');
+  expect(r.stays, 'the cross stays where it is').toBe(true); expect(r.left, 'every arrow let go').toBe('');
+});
+
+test('at the top of a ladder DOWN climbs down it', async ({ page }) => {
+  await open(page); await start(page, 'xmas-1');
+  const at = () => page.evaluate(() => Math.round((window as unknown as Win).__k11.petWorld().P.y)), l = await page.evaluate(() => { const k = (window as unknown as Win).__k11, c = (k.petWorld().L as unknown as { s2: { climbs: { x: number; top: number; bot: number }[] } }).s2.climbs[0]; k.place(c.x + 3, c.top - 16); return c; });
+  await page.waitForTimeout(500); expect(await at()).toBe(l.top - 16); await page.keyboard.down('ArrowDown'); await page.waitForTimeout(1500); await page.keyboard.up('ArrowDown'); expect(await at()).toBe(l.bot - 16);
 });
 
 test('the first Christmas level: nobody\'s talk takes the controls, and it is made of the pieces of World 1', async ({ page }) => {
