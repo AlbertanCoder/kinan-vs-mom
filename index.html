@@ -4936,7 +4936,7 @@ const Story = {
     if (!c) return '';
     let face = '';
     if (c.fx) { try { const who = SPEAKERS[c.d[0]]; face = who ? '<span class="fxface fx-' + c.fx + '"><img alt="" src="' + portraitFor(who, 'h') + '"></span>' : ''; } catch (e) { face = ''; } }
-    const words = c.fx === 'wheeze' ? '<span class="fxbreak">' + escAttr(c.d[1]) + '</span>' : escAttr(vcWho() ? c.d[1].replace(VC_SAYS, '') : c.d[1]);   /* (a video call: the picture says it) */
+    const words = c.fx === 'wheeze' ? '<span class="fxbreak">' + escAttr(c.d[1]) + '</span>' : escAttr(c.d[1]);
     return face + '<b>' + escAttr(c.d[0]) + ':</b> ' + words;
   },
   /* skip (a tap on the subtitle, Enter in a level, Esc on the map): this line and the rest of the conversation go,
@@ -23503,7 +23503,7 @@ function fitPicture() {
 }
 function draw() {
   if (document.documentElement.classList.contains('fill') !== picFills() || fitFor !== partyNow()) fitPicture();
-  if (VW === GW && VH === GH) { drawFrame(); vcDraw(); return; }
+  if (VW === GW && VH === GH) { drawFrame(); return; }
   if (fitFor) { W = viewW = VW; H = viewH = VH; try { drawFrame(); } finally { W = viewW = GW; H = viewH = GH; } return; }
   if (morph || puzzle) { drawBoxed(); return; }
   const c0 = camX, y0 = camY;
@@ -23516,7 +23516,6 @@ function draw() {
       const g = ctx.createLinearGradient(0, 0, 0, VT); g.addColorStop(0, 'rgba(8,10,28,.78)'); g.addColorStop(1, 'rgba(8,10,28,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VT);
     }
   } finally { W = viewW = GW; H = viewH = GH; camX = c0; camY = y0; }
-  vcDraw();
 }
 /* a scene that is exactly one old picture big (a secret puzzle room, the 3D cutscene): it stays whole, in the middle, and its own edges run on to the screen's edges */
 function drawBoxed() {
@@ -23638,62 +23637,6 @@ function drawCallWindow() {
   ctx.fillStyle = '#44c55a'; ctx.beginPath(); ctx.arc(x + 5, y + h + 6, 2.5, 0, 6.284); ctx.fill();   /* the call is on */
   ctx.font = 'bold 8px monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#f6c445'; ctx.fillText(who, x + 11, y + h + 9);
   ctx.restore();
-}
-/* A VIDEO CALL in the Christmas levels (2026-12-24: Chenoa lives in Edmonton, "like a video call"): a line whose words begin with "(on a video call)"
-   shows a phone with its speaker's face while it is said. Under the top bar, on the left (behind him; on the right if he is there himself), and under
-   the talk bubble when that is in the way. VC_HOME: where a speaker calls from. VC.k: how far the phone is in (0 to 1) */
-const VC_SAYS = /^\(on a video call\)\s*/i, VC_W = 78, VC_H = 82, VC_HOME = { CHENOA: 'EDMONTON' }, VC = { who: '', k: 0, f: 0, side: 0, x: 0, y: 0, top: 0, u: 1, s: 1, at: -99 };
-function vcWho() { const c = Story.cur; return c && c.d && VC_SAYS.test(c.d[1]) && SP[X_WHO[c.d[0]] + 'Stand'] && L && isXmas(L.levelId) && !el.stage.hidden ? c.d[0] : ''; }
-function vcPlace(side) {   /* where it fits: measured on the page, in the picture's pixels */
-  const r = cv.getBoundingClientRect(), s = (cv.style.objectFit === 'cover' ? Math.max : Math.min)(r.width / VW, r.height / VH) || 1, X = (q) => (q - r.left - r.width / 2) / s + VW / 2, Y = (q) => (q - r.top - r.height / 2) / s + VH / 2;
-  const box = (e) => { const q = e && !e.hidden ? e.getBoundingClientRect() : null; return q && q.width ? { l: X(q.left), r: X(q.right), t: Y(q.top), b: Y(q.bottom) } : null; };
-  const bar = box($('header.hud')) || { l: 4, r: VW - 4, b: 1 }, big = VT > 2 * VC_H + 40 ? 2 : 1, w = VC_W * big, h = VC_H * big, x = Math.round(side ? Math.min(VW - 4, bar.r) - w : Math.max(4, bar.l)); let u = big, y = Math.max(4, bar.b + 3), low = VH - 40;
-  const hit = (q) => q && q.l < x + w + 3 && q.r > x - 3 && q.t < y + h + 3 && q.b > y - 3;
-  if (hit(box(storyBox))) { storyBox.style.setProperty('max-width', 'calc(100% - ' + Math.ceil(2 * ((side ? VW - x : x + w) + 5) * s) + 'px)', 'important'); Story.render(); }   /* a small phone: the words go in two rows beside the picture */
-  for (const b of el.pad.querySelectorAll('button')) { const q = box(b); if (q && q.l < x + w && q.r > x) low = Math.min(low, q.t); }
-  y = Math.max(bar.b, Math.min(y, low - h)); if (y + h > low) u = Math.max(0.7, Math.floor((low - y) / VC_H * 50) / 50) * big;   /* the smallest phones: close under the bar, and a bit smaller, never on the cross */
-  for (const b of [storyBox, el.toast]) { const q = box(b); if (hit(q) && q.b + 3 + h <= low) y = q.b + 3; }
-  VC.x = side ? x + w - VC_W * u : x; VC.top = Math.floor(y); VC.u = u; VC.s = s; VC.at = frame;
-}
-function vcDraw() {
-  const now = vcWho(); if (!now && storyBox.style.maxWidth) storyBox.style.maxWidth = ''; if (!now && !VC.k) return;
-  let gone = frame - VC.f; VC.f = frame; if (gone < 0 || gone > 90) { VC.k = 0; gone = 1; if (!now) return; }
-  if (now && !VC.k) { VC.who = now; VC.side = 0; vcPlace(0); VC.y = VC.top; AudioSys.tone(784, 0.14, { type: 'sine', vol: 0.07 }); AudioSys.tone(1047, 0.2, { type: 'sine', vol: 0.06, at: 0.13 }); }
-  const px = P ? P.x - wideCam(camX) : -99, py = P ? P.y - camY + VT : 0, under = (m) => px < VC.x + VC_W * VC.u + m && px + 16 > VC.x - m && py < VC.top + VC_H * VC.u + m && py + 28 > VC.top - m;
-  const on = now === VC.who && !under(26); VC.k = clamp(VC.k + (on ? gone : -gone) / 12, 0, 1);
-  if (!VC.k) { if (!now) return; VC.who = now; VC.side = under(26) ? 1 - VC.side : VC.side; vcPlace(VC.side); VC.y = VC.top; VC.k = 0.01; }
-  if (Math.abs(frame - VC.at) >= 10) vcPlace(VC.side);
-  VC.y += clamp(VC.top - VC.y, -4 * gone, 4 * gone);
-  const e = 1 - (1 - VC.k) * (1 - VC.k), k = X_WHO[VC.who], home = VC_HOME[VC.who], c = Story.cur, says = now === VC.who && frame - Story.curAt < lineSecs(c.d) * 60 - 20;
-  const R = (col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
-  ctx.save(); ctx.translate(Math.round(VC.x + (VC.side ? 1 : -1) * (1 - e) * (VC_W * VC.u + 40)), Math.floor(VC.y)); ctx.scale(VC.u, VC.u); ctx.imageSmoothingEnabled = false;
-  R('#0b0c1c', 2, 0, 74, 82); R('#0b0c1c', 1, 1, 76, 80); R('#0b0c1c', 0, 2, 78, 78); R('#454d78', 2, 1, 74, 1); R('#454d78', 1, 2, 1, 78); R('#20243f', 2, 2, 74, 78);   /* the phone */
-  R('#0b0c1c', 34, 1, 10, 3); R('#6f9ff0', 38, 2, 2, 1);
-  ctx.save(); ctx.beginPath(); ctx.rect(3, 4, 72, 66); ctx.clip(); ctx.translate(3, 4);
-  ctx.drawImage(picKeep('vcroom', 72, 72, vcRoom), 0, 0);
-  for (let i = 0; i < 9; i++) R('#ffffff', 5 + (i * 7 + Math.floor(Math.sin(frame / 40 + i) * 1.5) + 22) % 22, 11 + (i * 11 + Math.floor(frame / (5 + i % 3))) % 34, 1, 1);   /* it snows there too */
-  const a0 = xTalkAt, q0 = xTalkKey, bob = says ? [0, 0, 1, 1][Math.floor(frame / 9) % 4] : 0; xTalkAt = frame; xTalkKey = says ? k : '';   /* here the mouth moves, and only here */
-  let im; try { im = xLive(SP[k + 'Stand']); } finally { xTalkAt = a0; xTalkKey = q0; }
-  ctx.translate(47, 28 + bob); ctx.scale(3, 3); ctx.drawImage(im, -im.width / 2, 0); ctx.drawImage(xToqueImg(), -9, k === 's' || k === 'd' ? -9 : -10);
-  ctx.restore();
-  R('#ffffff', 64, 58, 7, 11); R('#ffffff', 62, 60, 11, 7); R('#ffffff', 63, 59, 9, 9); R('#e0342c', 64, 59, 7, 9); R('#e0342c', 63, 60, 9, 7); R('#ffffff', 64, 62, 7, 2); R('#ffffff', 64, 64, 2, 1); R('#ffffff', 69, 64, 2, 1);   /* hang up */
-  if (frame % 60 < 40) { R('#0b0c1c', 5, 6, 5, 5); R('#54e07a', 6, 7, 3, 3); }   /* the camera is on */
-  const wide = (t) => [...t].reduce((n, q) => n + (VC_ABC[q] || '   ').indexOf('/') + 1, -1), word = (t, x, col) => { for (const q of t) { const g = (VC_ABC[q] || '   /').split('/'); g.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') R(col, x + i, 73 + j, 1, 1); }); x += g[0].length + 1; } return x; };
-  const at = word(VC.who, Math.round(39 - (wide(VC.who) + (home ? wide(home) + 6 : 0)) / 2), '#ffd766'); if (home) { R('#8f9ac8', at + 1, 75, 1, 1); word(home, at + 4, '#ffffff'); }
-  ctx.restore();
-}
-/* the name under the picture, in letters five pixels high (the page's own letters are a blur this small) */
-const VC_ABC = { A: ' ## /#  #/####/#  #/#  #', C: ' ###/#   /#   /#   / ###', D: '### /#  #/#  #/#  #/### ', E: '###/#  /## /#  /###', F: '###/#  /## /#  /#  ', G: ' ###/#   /# ##/#  #/ ###', H: '#  #/#  #/####/#  #/#  #', I: '#/#/#/#/#', K: '#  #/# # /##  /# # /#  #', L: '#  /#  /#  /#  /###', M: '#   #/## ##/# # #/#   #/#   #',
-  N: '#  #/## #/# ##/#  #/#  #', O: ' ## /#  #/#  #/#  #/ ## ', P: '### /#  #/### /#   /#   ', R: '### /#  #/### /# # /#  #', S: ' ###/#   / ## /   #/### ', T: '###/ # / # / # / # ' };
-function vcRoom() {   /* a warm room, and a window on Edmonton at night: the towers, and one of the glass pyramids by the river */
-  const R = (col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
-  R('#8a4a34', 0, 0, 72, 72); for (let x = 2; x < 72; x += 8) R('#96543a', x, 0, 4, 72); R('#a8643f', 56, 14, 16, 34); R('#bd7a48', 60, 18, 12, 24); R('#5c2e24', 0, 60, 72, 12);
-  R('#1b1220', 1, 7, 30, 42); R('#f0dcb0', 2, 8, 28, 40); R('#10163c', 4, 10, 24, 36); R('#1d2858', 4, 24, 24, 22); R('#33417c', 4, 34, 24, 12);
-  const tower = (x, h, w, col, lit) => { R(col, x, 46 - h, w, h); for (let j = 0; j < h - 4; j += 3) for (let i = 1; i < w - 1; i += 2) if ((i * 5 + j * 7 + x) % 4) R(lit, x + i, 48 - h + j, 1, 1); };
-  tower(17, 19, 7, '#2a2350', '#ffb95e'); tower(5, 30, 6, '#1b1a3e', '#ffe08a'); R('#b98cff', 5, 15, 6, 1); tower(11, 23, 6, '#241f4a', '#ffd766'); R('#ff5a4a', 14, 21, 1, 2);
-  for (let j = 0; j < 6; j++) R(j % 2 ? '#9fe8ff' : '#6fc8ff', 25 - (j >> 1), 40 + j, 1 + (j >> 1) * 2, 1);
-  R('#ffffff', 2, 46, 28, 3); R('#dfe9f7', 2, 48, 28, 1);
-  R('#3a1c1a', 0, 3, 72, 1); ['#ffd766', '#54e07a', '#ff6a5a', '#6fc8ff'].forEach((q, i) => { for (let x = 4 + i * 6; x < 72; x += 24) { R(q, x, 4, 2, 3); R('#fff3c8', x, 4, 1, 1); } });
 }
 /* ============================================================
    SCREENS
@@ -30164,7 +30107,7 @@ let xTalkAt = -1, xTalkKey = '';
 function xTalker() {   /* who is saying the line on the screen right now ('' nobody; a voice on the phone is not here) */
   if (xTalkAt === frame) return xTalkKey; xTalkAt = frame; xTalkKey = '';
   const A = L && L.arena, d = A && A.line && ARENA_LINES[A.line] ? (A.lineT > 40 ? ARENA_LINES[A.line] : null) : Story.cur && frame - Story.curAt < lineSecs(Story.cur.d) * 60 - 20 ? Story.cur.d : null;
-  if (d && !/^\((on the phone|on a video call|asleep)/i.test(d[1])) xTalkKey = X_WHO[d[0]] || '';
+  if (d && !/^\((on the phone|asleep)/i.test(d[1])) xTalkKey = X_WHO[d[0]] || '';
   return xTalkKey;
 }
 function xLiveWho(img) {   /* whose picture is it? */
@@ -42974,7 +42917,6 @@ window.__k11 = window.__k11DevOnly() ? {
   /* everybody's front and back, big, side by side (pictures and tests); and how somebody is drawn right now */
   xflag: (f) => { if (f !== undefined) { if (f) progress.xflag = f; else delete progress.xflag; } return progress.xflag || null; }, xflagBack: (id) => xFlagBack(id),   /* the flag that is kept */
   talker: () => { xTalkAt = -1; return xTalker(); },
-  vcall: () => { if (!VC.k) return null; const r = cv.getBoundingClientRect(), q = (x, y, w, h) => ({ x: r.left + r.width / 2 + (x - VW / 2) * VC.s, y: r.top + r.height / 2 + (y - VH / 2) * VC.s, w: w * VC.s, h: h * VC.s }); return { who: VC.who, k: VC.k, side: VC.side, box: q(VC.x, VC.y, VC_W * VC.u, VC_H * VC.u), kinan: q(P.x - wideCam(camX), P.y - camY + VT, P.w, P.h) }; },   /* the video call on the screen now, and Kinan, in the page's own pixels */
   alive: (cv2, z) => {   /* every face as it is, eyes shut, talking, and the four steps, front and back */
     if (!SP.gpStand) { SP.gpStand = bake(legs(GRANDPA, LEGS.stand, 'q')); SP.gpSit = bake(GRANDPA); }
     const g = cv2.getContext('2d'), f0 = frame, K = kinanSprites(progress.outfit), out = {}; g.imageSmoothingEnabled = false; let y = 4;
