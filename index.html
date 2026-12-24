@@ -15453,22 +15453,28 @@ function s2SummitDraw(look, c, x, y, tell) {
 }
 const S2_SUMMIT_SHOTS = { squirrel: ['#8a5a2a', '#d8a05a'], samurai: ['#ffb3d0', '#ffd6e6'], crab: ['rgba(230,247,255,.9)', 'rgba(111,200,255,.9)'], frog: ['#d6f0ff', '#6fc8ff'], iguana: ['#ff5a1f', '#ffd36a'], gargoyle: ['#5a566a', '#a8a4b8'] };
 /* the flashlight's beam in a dark place (India): a cone the way he faces, a small glow round him */
-function s2TorchDark(a, b, ox) {
-  const cx = P.x + P.w / 2 - ox, cy = P.y + P.h / 2, d = P.face || 1, L1 = 170, sp = 0.42;
-  /* the dark part's slice of the screen, minus the glow and the beam: each is cut out with its own clip (a big box with the
-     shape inside, even-odd), so a glow or beam outside the slice is never painted dark (2026-11-11 play-test: 12-5's lit climb
-     showed a black ball over Kinan with a grey cone) and the beam's start inside the glow stays lit */
-  ctx.save();
-  ctx.beginPath(); ctx.rect(cx - 4000, cy - 4000, 8000, 8000); ctx.moveTo(cx + 30, cy); ctx.arc(cx, cy, 30, 0, 6.284, true); ctx.clip('evenodd');
-  ctx.beginPath(); ctx.rect(cx - 4000, cy - 4000, 8000, 8000);
-  ctx.moveTo(cx, cy - 4); ctx.lineTo(cx + d * L1, cy - L1 * sp); ctx.lineTo(cx + d * L1, cy + L1 * sp); ctx.lineTo(cx, cy + 4); ctx.closePath(); ctx.clip('evenodd');
-  ctx.fillStyle = 'rgba(6,6,18,.86)'; ctx.fillRect(a, camY - 4, b - a, H + 8);
-  ctx.restore();
-  const g = ctx.createLinearGradient(cx, cy, cx + d * L1, cy);
-  g.addColorStop(0, 'rgba(255,240,170,.22)'); g.addColorStop(1, 'rgba(255,240,170,0)');
-  ctx.save(); ctx.beginPath(); ctx.rect(a, camY - 4, b - a, H + 8); ctx.clip();   /* the beam's glow only where it is dark */
-  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx, cy - 4); ctx.lineTo(cx + d * L1, cy - L1 * sp); ctx.lineTo(cx + d * L1, cy + L1 * sp); ctx.lineTo(cx, cy + 4); ctx.closePath(); ctx.fill();
-  ctx.restore();
+function s2TorchDark(a, b, ox, e0, e1) {
+  /* the dark is made on a sheet of its own: dark all over its slice of the screen, then the light is rubbed out of it with one
+     kept picture (soft edges: the beam used to end in a straight cut, the glow in a hard ring, the mine at a ruled line). The
+     light only ever takes dark away, so it never darkens a place outside the slice (2026-11-11 play-test: 12-5's lit climb
+     showed a black ball over Kinan with a grey cone) */
+  const d = P.face < 0 ? -1 : 1, cx = Math.round(P.x + P.w / 2 - ox), cy = Math.round(P.y + P.h / 2) - Math.round(camY), keep = ctx;
+  const lamp = (id, col) => picKeep(id + d, 270, 200, () => {   /* the glow round him and the cone the way he faces; he stands at 50 (or 220), 100 */
+    const x = d > 0 ? 50 : 220, y = 100, rad = (r0, r1) => { const g = ctx.createRadialGradient(x, y, r0, x, y, r1); g.addColorStop(0, col(1)); g.addColorStop(1, col(0)); return g; };
+    if (id === 'torchcut') { ctx.fillStyle = rad(26, 44); ctx.fillRect(0, 0, 270, 200); }
+    ctx.fillStyle = rad(id === 'torchcut' ? 160 : 10, 208);
+    for (let k = 0; k < 9; k++) { const sp = 0.50 - k * 0.02; ctx.globalAlpha = id === 'torchcut' ? 0.34 : 0.13; ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + d * 210, y - 4 - 210 * sp); ctx.lineTo(x + d * 210, y + 4 + 210 * sp); ctx.lineTo(x, y + 4); ctx.fill(); }
+    ctx.globalAlpha = 1; });
+  const c = s2TorchDark.c || (s2TorchDark.c = document.createElement('canvas')); if (c.width !== W) { c.width = W; c.height = H; }
+  const lx = cx - (d > 0 ? 50 : 220), ly = cy - 100, cut = lamp('torchcut', (q) => 'rgba(0,0,0,' + q + ')'), glow = lamp('torchglow', (q) => 'rgba(255,238,170,' + q * 0.3 + ')');
+  ctx = c.getContext('2d');
+  ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H); ctx.fillStyle = 'rgba(6,6,18,.86)'; ctx.fillRect(a, 0, b - a, H);
+  ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(cut, lx, ly);
+  const door = (l) => picKeep('torchdoor' + l, 32, 1, () => { for (let k = 0; k < 32; k++) { ctx.fillStyle = 'rgba(0,0,0,' + ((l ? 32 - k : k + 1) / 32).toFixed(3) + ')'; ctx.fillRect(k, 0, 1, 1); } });
+  if (e0 > -32 && e0 < W) ctx.drawImage(door(1), e0, 0, 32, H); if (e1 > 0 && e1 < W + 32) ctx.drawImage(door(0), e1 - 32, 0, 32, H);   /* daylight comes in at both ends */
+  ctx = keep;
+  ctx.drawImage(c, 0, Math.round(camY));
+  ctx.save(); ctx.beginPath(); ctx.rect(a, camY - 4, b - a, H + 8); ctx.clip(); ctx.drawImage(glow, lx, ly + Math.round(camY)); ctx.restore();   /* the beam's warm light, only where it is dark */
 }
 /* each world's candles are its own treat (Shad: food and festivals) */
 function s2TreatDraw(kind, sx, y) {   /* painted once per kind */
@@ -17428,11 +17434,18 @@ function drawS2Bosses() {
   const lit = [];   /* (the mine stays dark, the mole's arena too: Shad 2026-11-10) */
   const segs = [];
   for (const [x0, x1] of S.dark) { let parts = [[x0, x1]]; for (const [l0, l1] of lit) parts = parts.flatMap(([a0, a1]) => (l1 <= a0 || l0 >= a1 ? [[a0, a1]] : [[a0, Math.max(a0, l0)], [Math.min(a1, l1), a1]].filter(([q0, q1]) => q1 > q0))); segs.push(...parts); }
+  for (let k = segs.length - 1; k > 0; k--) if (segs[k][0] <= segs[k - 1][1]) { segs[k - 1] = [segs[k - 1][0], Math.max(segs[k - 1][1], segs[k][1])]; segs.splice(k, 1); }   /* (two dark areas in a row are one mine, with no daylight between them) */
   for (const [x0, x1] of segs) {
     const a = Math.max(0, x0 - ox), b = Math.min(W, x1 - ox);
     if (b <= a) continue;
+    if (S.torch) {   /* rock all round, growing in from the mine's two ends */
+      const e0 = Math.round(x0 - ox), e1 = Math.round(x1 - ox), i0 = clamp(e0 + 32, a, b), i1 = clamp(e1 - 32, i0, b);
+      const rock = (l) => picKeep('rockdoor' + l, 32, 1, () => { for (let k = 0; k < 32; k++) { ctx.fillStyle = 'rgba(38,26,18,' + ((l ? k : 31 - k) / 32 * 0.55).toFixed(3) + ')'; ctx.fillRect(k, 0, 1, 1); } });
+      ctx.fillStyle = 'rgba(38,26,18,.55)'; ctx.fillRect(i0, camY - 4, i1 - i0, H + 8);
+      if (e0 > -32) ctx.drawImage(rock(1), e0, camY - 4, 32, H + 8); if (e1 < W + 32) ctx.drawImage(rock(0), e1 - 32, camY - 4, 32, H + 8);
+      s2TorchDark(a, b, ox, e0, e1); continue;   /* India: the flashlight's beam */
+    }
     ctx.fillStyle = 'rgba(38,26,18,.55)'; ctx.fillRect(a, camY - 4, b - a, H + 8);   /* rock all round: underground, not outdoors */
-    if (S.torch) { s2TorchDark(a, b, ox); continue; }   /* India: the flashlight's beam */
     const cx = P.x + P.w / 2 - ox, cy = P.y + P.h / 2, g = ctx.createRadialGradient(cx, cy, 34, cx, cy, 120);
     g.addColorStop(0, 'rgba(6,6,18,0)'); g.addColorStop(1, 'rgba(6,6,18,.82)');
     ctx.fillStyle = g; ctx.fillRect(a, camY - 4, b - a, H + 8);
