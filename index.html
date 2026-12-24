@@ -19738,6 +19738,12 @@ function drawTiles(th) {
   ctx.fillStyle = groundShade; ctx.fillRect(0, GROUND * T, viewW, H - GROUND * T);
 }
 /* which: 0 every block, 1 only the ones that stay still, 2 only the ones that move by themselves; (ox, oy) is the picture's top left in the level */
+/* a slope tile's height at one of its 16 columns, in whole pixels, and the snow or icing on top of the ground in the places that have it */
+function slopeColH(tx, ty, t, px) {
+  const g = SLOPE_GRAD[t], run = slopeRun(tx, ty, t), xIn = px + 0.5;
+  return Math.round(clamp((t === 10 || t === 12) ? g * run + g * (xIn / T) : g * run + g * (1 - xIn / T), 0, T));
+}
+function capCrest(tb) { return tb === 'castle' ? '#eef4ff' : tb === 'cake' ? '#ffeaf2' : tb === 'galaxy' ? '#a5ffe0' : null; }
 function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
   const up = L.up | 0, tb = th.tileBg || th.bg;
   for (let ty = y0; ty <= y1; ty++) {
@@ -19750,19 +19756,18 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
       if (isSlope(t)) {
         /* §5.1 slope shading: 3-tone body, 1 px light rim on the mask line,
            1 px dithered transition row where the tone changes */
-        const g = SLOPE_GRAD[t], run = slopeRun(tx, ty, t);
+        const crest = capCrest(tb);
         for (let px = 0; px < T; px++) {
-          const xIn = px + 0.5;
-          const hRaw = (t === 10 || t === 12) ? g * run + g * (xIn / T) : g * run + g * (1 - xIn / T);
-          const h = clamp(hRaw, 0, T);
+          const h = slopeColH(tx, ty, t, px);
           if (h <= 0) continue;
           const topY = sy + T - h;
           ctx.fillStyle = th.ground; ctx.fillRect(sx + px, topY, 1, h);
-          ctx.fillStyle = th.top; ctx.fillRect(sx + px, topY, 1, Math.min(5, h));
-          ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(sx + px, topY, 1, 1);
-          if (h > 5) { ctx.fillStyle = 'rgba(0,0,0,.17)'; ctx.fillRect(sx + px, topY + 5, 1, 1); }
-          if (h > 8 && ((px + tx) % 2 === 0)) { ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(sx + px, topY + 6, 1, 1); }
-          ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(sx + px, sy + T - 1, 1, 1);
+          ctx.fillStyle = th.top; ctx.fillRect(sx + px, topY, 1, Math.min(6, h));
+          if (crest) { ctx.fillStyle = crest; ctx.fillRect(sx + px, topY, 1, Math.min(3, h)); }   /* (snow on the castle's hills too, not only on its flat ground) */
+          else { ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(sx + px, topY, 1, 1); }
+          if (h > 6) { ctx.fillStyle = 'rgba(0,0,0,.17)'; ctx.fillRect(sx + px, topY + 6, 1, 1); }
+          if (h > 8 && ((px + tx) % 2 === 0)) { ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(sx + px, topY + 7, 1, 1); }
+          if (h > 7) { ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(sx + px, sy + T - 1, 1, 1); }
         }
       } else if (t === 1) {
         ctx.fillStyle = th.ground; ctx.fillRect(sx, sy, T, T);
@@ -19775,10 +19780,20 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
         ctx.fillStyle = 'rgba(255,255,255,.04)'; ctx.fillRect(sx + 2, sy + 9, 5, 1);
         const sp = (tx * 7 + ty * 3) % 4;
         ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(sx + 3 + sp, sy + 9 + ((tx * 5) % 3), 2, 1);
-        if (!solid(tx - 1, ty)) { ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(sx, sy, 1, T); }
-        if (!solid(tx + 1, ty)) { ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(sx + T - 1, sy, 1, T); }
+        if (!solid(tx - 1, ty) && !isSlope(tileAt(tx - 1, ty))) { ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(sx, sy, 1, T); }
+        if (!solid(tx + 1, ty) && !isSlope(tileAt(tx + 1, ty))) { ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(sx + T - 1, sy, 1, T); }
         ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(sx, sy + T - 1, T, 1);
-        if (cap) {
+        const over = cap ? tileAt(tx, ty - 1) : 0;
+        if (isSlope(over)) {   /* under a hill's slope there is no grass: only the thin end of the slope's own grass goes on into this block (a whole cap here made every hill look like a ramp laid over a staircase) */
+          const crest = capCrest(tb);
+          for (let px = 0; px < T; px++) {
+            const h = slopeColH(tx, ty - 1, over, px);
+            if (h < 6) { ctx.fillStyle = th.top; ctx.fillRect(sx + px, sy, 1, 6 - h); }
+            if (h < 3 && crest) { ctx.fillStyle = crest; ctx.fillRect(sx + px, sy, 1, 3 - h); }
+            if (h < 1) { ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(sx + px, sy, 1, 1); }
+            if (h < 7) { ctx.fillStyle = 'rgba(0,0,0,.17)'; ctx.fillRect(sx + px, sy + 6 - h, 1, 1); }
+          }
+        } else if (cap) {
           ctx.fillStyle = th.top; ctx.fillRect(sx, sy, T, 6);
           ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(sx, sy, T, 1);
           ctx.fillStyle = 'rgba(0,0,0,.17)'; ctx.fillRect(sx, sy + 6, T, 1);
