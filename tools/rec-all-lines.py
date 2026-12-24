@@ -15,6 +15,10 @@ FX = {
     'robot': r"afftfilt=real='hypot(re\,im)*sin(0)':imag='hypot(re\,im)*cos(0)':win_size=512:overlap=0.75,volume=1.6",
     'glitch': "vibrato=f=11:d=0.5,acrusher=bits=7:mode=log:aa=1:mix=0.35,aecho=0.6:0.5:25:0.3",
     'echo': "aecho=0.8:0.85:90|180:0.35|0.2",
+    # the New Year's special: the same people, five years old. The throat gets smaller too (asetrate), or it sounds like a tape
+    'tiny': "asetrate=24000*1.26,aresample=24000,atempo=0.86", 'tinyman': "asetrate=24000*1.42,aresample=24000,atempo=0.78",
+    'laggy': "vibrato=f=9:d=0.35,acrusher=bits=7:mode=log:aa=1:mix=0.3,aecho=0.7:0.6:170:0.32",
+    'bigmom': "aecho=0.8:0.7:60|140:0.3|0.18,bass=g=5:f=140",
     'mirror': "flanger=delay=1:depth=6:speed=0.3,aecho=0.7:0.7:40:0.4",
 }
 # speaker -> (voice, rate, pitch, fx). The family and named guests are Shad's picks (voice_cast_final.json); the rest
@@ -71,6 +75,11 @@ V = {
     'THE GIANT AXOLOTL': ('en-GB-MaisieNeural', '+0%', '+15Hz', None),             # *
     'THE LAVA IGUANA': ('en-US-SteffanNeural', '-6%', '-14Hz', None),              # *
     'THE PIGEON KING': ('en-GB-RyanNeural', '+6%', '+26Hz', None),                 # *
+    # New Year's Eve, Past Mom's Bedtime: everybody's own voice, five years old; Glitchy's big brother; their mom
+    'TINY CHENOA': ('en-CA-ClaraNeural', '+6%', '+34Hz', 'tiny'), 'TINY ANNIE': ('en-IN-NeerjaNeural', '+4%', '+34Hz', 'tiny'),
+    'TINY DAD': ('en-US-RogerNeural', '+6%', '+46Hz', 'tinyman'), 'TINY SHAD': ('en-US-BrianNeural', '+8%', '+46Hz', 'tinyman'),
+    'TINY MOM': ('en-US-JennyNeural', '+2%', '+34Hz', 'tiny'), 'TINY GRANDMA': ('en-US-AvaNeural', '-4%', '+30Hz', 'tiny'),
+    'LAGGY': ('en-US-BrianNeural', '-8%', '-16Hz', 'laggy'), 'THE MOTHERBOARD': ('en-US-MichelleNeural', '-14%', '-26Hz', 'bigmom'),
     'THE STONE GARGOYLE': ('en-US-ChristopherNeural', '-14%', '-36Hz', 'echo'),    # *
 }
 PROXY = ['--proxy', os.environ['HTTPS_PROXY']] if os.environ.get('HTTPS_PROXY') else []   # (a cloud machine reaches the voice service through its proxy)

@@ -34711,6 +34711,138 @@ function nyeFilm(name, done) {
 }
 const nfE = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), nfM = (a, b, u) => a + (b - a) * u, nfU = (t, a, b) => nfE((t - a) / (b - a));
 const NYE_LINES = {};
+/* ---- pictures for the scenes, all in 432 x 240 ---- */
+const nfB = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+const nfBox = (c, x, y, w, h, line) => { nfB(line || '#1b1220', x - 1, y - 1, w + 2, h + 2); nfB(c, x, y, w, h); };
+function nfAt(x, y, s, fn) { ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(s, s); fn(); ctx.restore(); }
+/* one of the family, feet at (x, y), s times as big */
+const nfWho = (who, x, y, s, o) => nfAt(x, y, s, () => nyeWho(who, 0, 0, o || {}));
+const nfBig = (img, x, y, s, f, hop) => nfAt(x, y - (hop || 0), s, () => drawSprite(outlined(img), -9, -img.height - 1, f || 1));
+function nfKinan(x, y, s, o) {   /* Kinan with Mom's toque; o.mom: she is on his shoulders; o.hop, o.f, o.walk, o.sleep (she) */
+  o = o || {}; const f = o.f || 1, im = o.walk && Math.floor(frame / 7) % 2 ? SP.kWalk : SP.kStand;
+  nfAt(x, y - (o.hop || 0), s, () => {
+    ctx.scale(f, 1); ctx.translate(-8, -im.height);
+    if (o.mom) { ctx.drawImage(outlined(o.sleep ? nyeShut('tm') : xLive(NY_LAP)), -3, -16); if (!o.sleep) nyTopHat(-1, -15); }
+    ctx.drawImage(outlined(im), -1, -1);
+    if (o.hat !== false) { const R = nfB; R('#1b1220', 2, -4, 12, 4); R('#1b1220', 1, -2, 14, 5); R('#d8342c', 3, -3, 10, 3); R('#f0685a', 4, -3, 2, 2); R('#a82430', 11, -3, 2, 3); R('#ffffff', 2, 0, 12, 2); R('#c9d8ea', 11, 0, 3, 2); }
+    if (o.mom) { nfB('#1b1220', 1, 7, 4, 6); nfB('#2b2f45', 2, 7, 2, 3); nfB('#e8364b', 2, 10, 2, 2); nfB('#1b1220', 11, 7, 4, 6); nfB('#2b2f45', 12, 7, 2, 3); nfB('#e8364b', 12, 10, 2, 2); }
+  });
+}
+const nfSky = (stops, h) => { const g = ctx.createLinearGradient(0, 0, 0, h || 240); stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c)); ctx.fillStyle = g; ctx.fillRect(0, 0, 432, 240); };
+const nfMix = (a, b, u) => { const h = (s, i) => parseInt(s.slice(i, i + 2), 16); return '#' + [1, 3, 5].map((i) => Math.round(nfM(h(a, i), h(b, i), u)).toString(16).padStart(2, '0')).join(''); };
+/* a time door: a green ring of light with a clock's marks round it */
+function nyeDoor(x, y, h, k, o) {
+  o = o || {}; if (k <= 0) return; const w = h * 0.56 * k, cy = y - h / 2; glowDisc(x, cy, h * 0.9, 'rgba(77,255,160,.5)', 0.5 * k);
+  const E = (c, a, b) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, cy, Math.max(0, a), Math.max(0, b), 0, 0, 6.284); ctx.fill(); };
+  E('#0b2a1c', w / 2 + 2, h / 2 + 2); E('#4dffa0', w / 2, h / 2); E('#1f8a4c', w / 2 - 2, h / 2 - 2); E('#0d3b2a', w / 2 - 4, h / 2 - 4);
+  if (o.in) { ctx.save(); ctx.beginPath(); ctx.ellipse(x, cy, Math.max(0, w / 2 - 4), h / 2 - 4, 0, 0, 6.284); ctx.clip(); o.in(x, cy, w, h); ctx.restore(); }
+  else for (let i = 0; i < 3; i++) { ctx.strokeStyle = 'rgba(125,255,190,' + (0.6 - i * 0.16) + ')'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, cy, Math.max(1, (w / 2 - 6) * ((frame / 50 + i / 3) % 1)), Math.max(1, (h / 2 - 6) * ((frame / 50 + i / 3) % 1)), 0, 0, 6.284); ctx.stroke(); }
+  for (let i = 0; i < 12; i++) { const a = i * 0.5236 - frame / 40; nfB('#eafff2', x + Math.cos(a) * (w / 2 - 1), cy + Math.sin(a) * (h / 2 - 1), 1.6, 1.6); }
+}
+/* Shad's front room on the last night of the year. day: 0 midnight .. 1 seven in the morning; o: {fall: 0..1 (hole in the ceiling), couch: who sits there} */
+function nfRoom(day, o) {
+  o = o || {}; const wall = nfMix('#3b3466', '#d9b98a', day), wall2 = nfMix('#352e5e', '#cdaa78', day), fl = nfMix('#4a3350', '#a8743f', day);
+  nfB(wall, 0, 0, 432, 178); for (let i = 0; i < 18; i++) nfB(wall2, i * 24, 0, 12, 178); nfB(nfMix('#2a2440', '#7a5230', day), 0, 170, 432, 8); nfB(fl, 0, 178, 432, 62); for (let i = 0; i < 4; i++) nfB(nfMix('#3e2a46', '#94632f', day), 0, 190 + i * 14, 432, 1);
+  /* the window: the sky outside, and an eye-sized piece of a very big cat */
+  nfBox(nfMix('#5a4a6a', '#f4f1e8', day), 142, 26, 148, 96); ctx.save(); ctx.beginPath(); ctx.rect(148, 32, 136, 84); ctx.clip();
+  nfB(nfMix('#0c1030', '#8fd0ff', nfE(day * 1.6)), 148, 32, 136, 84); if (day > 0.15 && day < 0.95) { ctx.globalAlpha = Math.sin((day - 0.15) / 0.8 * 3.14) * 0.8; nfB('#ff9a5c', 148, 70, 136, 46); ctx.globalAlpha = 1; }
+  if (day < 0.5) for (let i = 0; i < 26; i++) { ctx.globalAlpha = (1 - day * 2) * ((i * 7 + frame / 20) % 9 < 7 ? 0.9 : 0.3); nfB('#fff', 150 + (i * 53) % 132, 34 + (i * 29) % 56, 1, 1); } ctx.globalAlpha = 1;
+  if (day > 0.4) { const u = (day - 0.4) / 0.6; ctx.fillStyle = '#fff0a8'; ctx.beginPath(); ctx.arc(186, 122 - u * 60, 9, 0, 6.284); ctx.fill(); }
+  for (let i = 0; i < 9; i++) { const bh = 18 + (i * 37) % 30; nfB(nfMix('#161a3a', '#6f86b0', day), 148 + i * 16, 116 - bh, 14, bh); for (let k = 0; k < 3; k++) if ((i + k) % 2) nfB(nfMix('#ffd66b', '#c8d8f0', day), 151 + i * 16, 116 - bh + 4 + k * 8, 3, 3); }
+  if (o.sky) o.sky(); if (o.vader) nfAt(236, 150, 0.8, () => nyeVader(0, 0, 1));
+  ctx.restore(); nfB(nfMix('#5a4a6a', '#f4f1e8', day), 214, 32, 4, 84); nfB(nfMix('#5a4a6a', '#f4f1e8', day), 148, 72, 136, 3); nfBox(nfMix('#6a5a7a', '#e6dcc8', day), 138, 122, 156, 5);
+  for (const x of [128, 290]) { nfBox('#b3303a', x, 18, 16, 114); nfB('#d8505a', x + 2, 18, 3, 114); nfB('#8a2030', x + 11, 18, 3, 114); }
+  /* the clock over the lamp */
+  nyeClock(66, 54, 22, o.clock == null ? 0 : o.clock);
+  /* bunting, the tree still up, the couch */
+  for (let i = 0; i < 13; i++) { const x = 304 + i * 10, y = 26 + Math.sin(i / 12 * 3.14) * 12; ctx.fillStyle = ['#f6c445', '#4a90d8', '#e8364b', '#5fbf4a'][i % 4]; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 8, y); ctx.lineTo(x + 4, y + 8); ctx.fill(); }
+  { const x = 26, y = 180; nfBox('#6a4326', x - 4, y - 14, 8, 14); for (let i = 0; i < 4; i++) { ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.moveTo(x, y - 86 + i * 15); ctx.lineTo(x - 13 - i * 5, y - 52 + i * 14); ctx.lineTo(x + 13 + i * 5, y - 52 + i * 14); ctx.fill(); ctx.fillStyle = i % 2 ? '#2f8a4a' : '#379a55'; ctx.beginPath(); ctx.moveTo(x, y - 84 + i * 15); ctx.lineTo(x - 11 - i * 5, y - 53 + i * 14); ctx.lineTo(x + 11 + i * 5, y - 53 + i * 14); ctx.fill(); } for (let i = 0; i < 9; i++) nfB((frame / 24 + i) % 3 < 1 ? '#fff6c4' : ['#ff6f91', '#f6c445', '#6fc8ff'][i % 3], x - 14 + (i * 11) % 28, y - 62 + i * 5, 2, 2); nyStar(x, y - 88, 5); }
+  const c1 = nfMix('#3a4a8a', '#4f6ac0', day), c2 = nfMix('#2c386c', '#3d549c', day); nfBox(c2, 306, 132, 112, 44); nfBox(c1, 312, 128, 100, 28); nfB(nfMix('#4a5ca0', '#6a84d8', day), 314, 129, 96, 3); nfBox(c1, 298, 142, 16, 40); nfBox(c1, 408, 142, 16, 40); nfBox(nfMix('#44549a', '#5c78d0', day), 315, 156, 46, 14); nfBox(nfMix('#44549a', '#5c78d0', day), 362, 156, 45, 14);
+  if (o.grandpa !== false) { if (o.grandpa === 'big') { nfAt(388, 164, 2, () => { ctx.rotate(-0.1); ctx.drawImage(outlined(SP.gpStand || SP.tgpStand), 0, 0, 18, 14, -9, -18, 18, 14); }); } else nfAt(388, 164, 2, () => ctx.drawImage(outlined(SP.tgpStand), 0, 0, 18, 13, -9, -15, 18, 13)); nyZ(400, 118, frame, '#ffffff'); }
+  if (o.fall) { ctx.fillStyle = '#0b0a18'; ctx.beginPath(); const n = 11; for (let i = 0; i <= n; i++) ctx.lineTo(216 - 30 * o.fall + i * 60 * o.fall / n, i % 2 ? 10 * o.fall : 5 * o.fall); ctx.lineTo(216 + 30 * o.fall, 0); ctx.lineTo(216 - 30 * o.fall, 0); ctx.fill(); }
+  if (day < 0.4) { ctx.fillStyle = 'rgba(14,12,44,' + (0.28 * (1 - day / 0.4)).toFixed(2) + ')'; ctx.fillRect(0, 0, 432, 240); }
+}
+/* mins: how far it is past midnight (minus: before) */
+function nyeClock(x, y, r, mins) {
+  const C = (c, q) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, q, 0, 6.284); ctx.fill(); }; C('#1b1220', r + 3); C('#a8692e', r + 2); C('#fff6dc', r - 1);
+  for (let i = 0; i < 12; i++) { const a = i * 0.5236; nfB('#5a4030', x + Math.sin(a) * (r - 4) - 1, y - Math.cos(a) * (r - 4) - 1, i % 3 ? 1.6 : 3, i % 3 ? 1.6 : 3); }
+  const H = (a, l, w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(a) * l, y - Math.cos(a) * l); ctx.stroke(); };
+  H(mins / 720 * 6.2832, r * 0.45, r / 8, '#1b1220'); H(mins / 60 * 6.2832, r * 0.72, r / 11, '#1b1220'); C('#e8364b', r / 9);
+}
+const nfPuff = (x, y, u, n) => { if (u < 0 || u > 1) return; for (let i = 0; i < (n || 9); i++) { const a = i * 0.7 + 0.3, d = 6 + u * 26, r = (1 - u) * 9; ctx.globalAlpha = 1 - u; ctx.fillStyle = i % 3 ? '#ffffff' : '#b8ffd8'; ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8, r, 0, 6.284); ctx.fill(); } ctx.globalAlpha = 1; };
+const nfPop = (f) => { AudioSys.tone(f, 0.12, { type: 'square', vol: 0.12, slide: f * 2.2 }); AudioSys.noise(0.08, { freq: 2400, vol: 0.12 }); };
+function nfTitle(top, big, small, u) {
+  ctx.globalAlpha = Math.min(1, u * 2); const y = 92 - (1 - nfE(u)) * 14; pzT(top, 216, y - 24, 14, '#c6ffd8', 'center'); nfAt(216, y + 6, 1.7, () => pzT(big, 0, 0, 14, '#ffd84a', 'center')); if (small) pzT(small, 216, y + 40, 14, '#ffffff', 'center'); ctx.globalAlpha = 1;
+}
+/* the family as it was: their places in the room */
+const NF_FAM = [['mStand', 'tmom', 196], ['dStand', 'tdad', 246], ['cStand', 'tchenoa', 292], ['annieStand', 'tannie', 60], ['sStand', 'tshad', 104]];
+NYE_FILMS.opening = () => [
+  /* 1. where the Christmas film stopped: one last firework, without a sound */
+  { t: 6.2, music: null, at: [[0.4, () => AudioSys.tone(392, 5, { type: 'sine', vol: 0.05 })], [2.6, 'no_1']], draw: (t) => {
+    nfSky(['#070a24', '#141a48', '#2a2a6a']); for (let i = 0; i < 70; i++) nfB((i + Math.floor(t * 3)) % 9 ? '#cfd8ff' : '#fff', (i * 67) % 432, (i * 41) % 170, 1, 1);
+    for (let i = 0; i < 20; i++) { const h = 26 + (i * 47) % 58; nfB('#0c1030', i * 22, 240 - h, 21, h); for (let k = 0; k < h / 10 - 1; k++) for (let q = 0; q < 2; q++) if ((i * 3 + k * 5 + q * 7) % 4 < 2) nfB('#e8b84a', i * 22 + 4 + q * 8, 246 - h + k * 10, 4, 4); }
+    const u = nfU(t, 0.2, 2.2), y = 214 - u * 140, x = 230 - u * 14; for (let i = 0; i < 22; i++) { ctx.globalAlpha = (1 - i / 22) * 0.7 * (1 - nfU(t, 2.2, 3)); nfB('#4dffa0', x + i * 0.35, y + i * 4, 2, 4); } ctx.globalAlpha = 1;
+    const p = 1 + Math.sin(t * 6) * 0.12; glowDisc(x, y, 60 * p, 'rgba(77,255,160,.6)', 0.7); nfB('#eafff2', x - 2, y - 2, 5, 5); nfB('#4dffa0', x - 1, y - 4, 3, 9); nfB('#4dffa0', x - 4, y - 1, 9, 3);
+    pzT('NEW YEAR\'S EVE, EDMONTON', 14, 60, 14, '#ffffff', 'left'); if (t > 3.6 && t < 6) pzT('( IT MAKES NO SOUND )', 216, y + 24, 7, '#c6ffd8', 'center');
+  } },
+  /* 2. the hats, and the clock that will not stop */
+  { t: 8.4, at: [[0.2, 'no_2'], [2.2, () => { AudioSys.tone(880, 0.1, { type: 'square', vol: 0.12, slide: 440 }); }], [2.8, 'no_3'], [4.3, () => { for (let i = 0; i < 26; i++) AudioSys.tone(300 + (i % 2) * 90 + i * 12, 0.05, { type: 'square', vol: 0.05, at: i * 0.14 }); AudioSys.tone(160, 3.8, { type: 'sawtooth', vol: 0.05, slide: 620 }); }]], draw: (t) => {
+    const u = nfU(t, 4.2, 8.1), back = t < 2.2 ? 0 : t < 4.2 ? -1 : -1 - u * 1019; nfRoom(t < 4.2 ? 0 : u, { clock: back, grandpa: 'big' });
+    nfAt(0, 0, 1, () => { NF_FAM.forEach(([k, , x]) => { if (SP[k]) nfBig(SP[k], x, 226, 2.4, x > 150 ? -1 : 1, k === 'mStand' ? 0 : Math.abs(Math.sin(t * 5 + x)) * (t < 2 ? 3 : 0)); }); });
+    nfAt(196 - 19, 226 - SP.mStand.height * 2.4, 2.4, () => nyTopHat(0, 1)); nfKinan(146, 226, 2.4, { f: 1 });
+    if (t > 1.2 && t < 4.2) { const k = Math.min(1, (t - 1.2) * 5); pzT('?', 150, 168 - k * 6, 14, '#fff', 'center'); pzT('?', 196, 152 - k * 6, 14, '#fff', 'center'); }
+    ctx.globalAlpha = Math.max(0, Math.sin(Math.min(1, Math.max(0, t - 4) / 1.2) * 3.14)) * 0.4; nfB('#4dffa0', 0, 0, 432, 240); ctx.globalAlpha = 1;
+    if (t > 2.2) nfAt(322, 26, 1, () => { nfBox('#fff6dc', -12, 40, 100, 26); const h = ((24 + Math.floor(back / 60)) % 24), m = ((back % 60) + 60) % 60; pzT((h % 12 || 12) + ':' + String(Math.floor(m)).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'), 38, 54, 14, '#8a2030', 'center', 0); });
+  } },
+  /* 3. pop. pop. pop. */
+  { t: 7.6, at: [0, 1, 2, 3, 4].map((i) => [0.7 + i * 0.62, () => nfPop(420 + i * 90)]).concat([[4.3, 'no_4'], [5.5, 'no_5']]), draw: (t) => {
+    nfRoom(1, { clock: -1020, grandpa: t < 3.9 ? 'big' : true, vader: true });
+    NF_FAM.slice().sort((a, b) => b[2] - a[2]).forEach(([k, w, x], i) => { const at = 0.7 + i * 0.62, up = (t - at) / 0.5; if (t < at) { nfBig(SP[k], x, 226, 2.4, 1); if (w === 'tmom') nfAt(x - 19, 226 - SP.mStand.height * 2.4, 2.4, () => nyTopHat(0, 1)); } else if (w !== 'tmom' || t < 9) { nfWho(w, x, 226, 2.4, { face: i % 2 ? 1 : -1, hop: up > 1 && w !== 'tmom' ? Math.abs(Math.sin(t * 7 + x)) * 4 : 0 }); if (w === 'tmom') nfAt(x - 19, 226 - 15 * 2.4, 2.4, () => nyTopHat(0, 1)); } nfPuff(x, 200, up); });
+    nfKinan(146, 226, 2.4, { f: t < 2 ? -1 : 1, hop: t > 0.7 && t < 3.6 ? Math.abs(Math.sin(t * 8)) * 3 : 0 }); if (t > 3.6 && t < 5.6) pzT('?!', 146, 154, 14, '#ffffff', 'center');
+  } },
+  /* 4. four minutes late to his own entrance */
+  { t: 13.4, music: 'title', at: [[0.5, () => { SFX.stomp && SFX.stomp(); AudioSys.noise(0.5, { freq: 500, vol: 0.3 }); AudioSys.tone(90, 0.4, { type: 'sine', vol: 0.3, slide: 40 }); }], [1.4, 'no_6'], [3.0, 'no_7'], [6.2, 'no_8'], [9.4, 'no_9']], draw: (t) => {
+    const f = Math.min(1, Math.max(0, (t - 0.4) * 5)); ctx.save(); if (t > 0.6 && t < 1.1) ctx.translate(0, Math.round(Math.sin(t * 60) * 3)); nfRoom(1, { clock: -1020, fall: f, vader: true });
+    const y = t < 0.6 ? -20 + Math.max(0, t - 0.4) * 5 * 220 : 222; nfWho('laggy', 218, Math.min(222, y), 2.6, { face: -1, hop: t > 1.2 ? 0 : -6, talk: true }); if (t > 0.6) nfPuff(218, 214, (t - 0.6) / 0.8, 12);
+    nfAt(300, 150 + Math.sin(t * 3) * 6 + Math.max(0, 1 - t / 3) * -80, 1.5, () => drawGlitchyCreature(ctx, 0, 0, 1, { calm: true, wave: true, t: Math.floor(t * 60) }));
+    nfKinan(140, 226, 2.4, { f: 1 }); nfWho('tmom', 176, 226, 2.4, { face: 1 }); nfAt(157, 190, 2.4, () => nyTopHat(0, 1)); nfWho('tchenoa', 40, 226, 2.4, { face: 1, hop: Math.abs(Math.sin(t * 6)) * 4 }); nfWho('tannie', 74, 226, 2.4, { face: 1 }); nfWho('tdad', 106, 226, 2.4, { face: 1, hop: Math.abs(Math.sin(t * 5)) * 3 }); nfWho('tshad', 272, 226, 2.4, { face: -1 }); ctx.restore();
+  } },
+  /* 5. they are already gone */
+  { t: 8.6, at: [[0.2, () => AudioSys.tone(260, 0.8, { type: 'sine', vol: 0.12, slide: 780 })], [0.8, 'no_10'], [3.6, () => { for (let i = 0; i < 4; i++) AudioSys.tone(700 + i * 120, 0.2, { type: 'sine', vol: 0.12, at: i * 0.42, slide: 1500 }); }], [5.7, 'no_11']], draw: (t) => {
+    nfRoom(1, { clock: -1020, fall: 1, vader: true }); const D = [[58, 'SYDNEY'], [140, 'TAIPEI'], [222, 'RIO'], [304, 'NEW YORK']], k = nfU(t, 0.1, 0.9); D.forEach(([x, n]) => { nyeDoor(x, 176, 92, k); if (k > 0.9) pzT(n, x, 72, 7, '#ffffff', 'center'); });
+    ['tchenoa', 'tannie', 'tdad', 'tshad'].forEach((w, i) => { const u = nfU(t, 1 + i * 0.35, 3.6 + i * 0.42), x = nfM(392 - i * 20, D[i][0], u), gone = nfU(t, 3.6 + i * 0.42, 4 + i * 0.42); if (gone < 1) { ctx.globalAlpha = 1 - gone; nfWho(w, x, nfM(228, 176, u), 2.4 - gone, { face: -1, run: true, hop: Math.abs(Math.sin(t * 9 + i)) * 3 }); ctx.globalAlpha = 1; } });
+    if (t > 5.6) { const u = nfU(t, 5.6, 7.6); nyeDoor(386, 176, 70, nfU(t, 5.4, 5.9) * (1 - nfU(t, 7.8, 8.3))); if (u < 1) nfWho('tgrandma', nfM(330, 386, u), nfM(222, 178, u), 2, { face: 1, hop: 0 }); }   /* (nobody notices her until the bonus climb) */
+    nfKinan(214, 232, 2.6, { f: t < 2.4 ? 1 : t < 4 ? -1 : 1, hop: t > 1 && t < 3 ? Math.abs(Math.sin(t * 10)) * 4 : 0 }); nfWho('laggy', 268, 232, 2.4, { face: -1 });
+  } },
+  /* 6. she wants up, and there is a list */
+  { t: 17.4, at: [[0.3, 'no_12'], [2.3, () => SFX.power()], [3.0, 'no_13'], [9.4, 'no_14']], draw: (t) => {
+    nfRoom(1, { clock: -1019 + t / 60, fall: 1, vader: true }); const up = nfU(t, 2.1, 2.7); if (up < 1) { nfWho('tmom', 330 - up * 160, 172 + up * 40 - Math.sin(up * 3.14) * 40, 2.6, { face: -1, hop: t < 2 ? Math.abs(Math.sin(t * 8)) * 3 : 0 }); nfAt(330 - up * 160 - 20, 172 + up * 40 - Math.sin(up * 3.14) * 40 - 39, 2.6, () => nyTopHat(0, 1)); } nfKinan(150, 232, 2.8, { f: 1, mom: up >= 1 }); nfWho('laggy', 60, 232, 2.4, { face: 1 });
+    if (t > 3) { const k = nfE((t - 3) / 0.5), x = 214, y = 16 + (1 - k) * -230; nfBox('#fffdf2', x, y, 124, 168); nfB('#ffd6de', x + 14, y, 1, 168); for (let i = 0; i < 10; i++) nfB('#cfe0f4', x, y + 26 + i * 14, 124, 1); pzT('MOM\'S LIST', x + 62, y + 15, 14, '#5b46a8', 'center', 0);
+      ['SUPPER', 'TEETH', 'BATH', 'PYJAMAS', 'STORY', 'BED'].forEach((w, i) => { if (t < 3.7 + i * 0.75) return; nfBox('#ffffff', x + 22, y + 32 + i * 22, 9, 9, '#5b46a8'); pzT(w, x + 38, y + 37 + i * 22, 14, '#2a2440', 'left', 0); }); }
+  } },
+  /* 7. through the door */
+  { t: 7.2, at: [[0.3, 'no_15'], [3.4, () => { AudioSys.tone(300, 1.2, { type: 'sine', vol: 0.14, slide: 1200 }); }], [4.2, () => { for (const [f, s] of [[523, 0], [659, 0.16], [784, 0.32], [1047, 0.5]]) AudioSys.tone(f, 0.5, { type: 'triangle', vol: 0.18, at: s }); }]], draw: (t) => {
+    if (t < 4) { nfRoom(1, { clock: -1018, fall: 1, vader: true }); nyeDoor(300, 226, 120, 1, { in: () => { nfSky(['#0c1440', '#3a4a9a', '#ff9a6a']); nfB('#f4f6ff', 280, 190, 40, 8); ctx.fillStyle = '#ffffff'; for (const q of [0, 12, 24]) { ctx.beginPath(); ctx.moveTo(282 + q, 190); ctx.quadraticCurveTo(284 + q, 166, 300 + q, 160); ctx.quadraticCurveTo(298 + q, 180, 300 + q, 190); ctx.fill(); } nfB('#22408a', 240, 198, 120, 40); } }); const u = nfU(t, 1.8, 3.8); ctx.globalAlpha = 1 - nfU(t, 3.4, 3.9); nfKinan(nfM(130, 300, u), 232 - Math.sin(nfU(t, 3, 3.9) * 3.14) * 26, 2.8 - u, { f: 1, mom: true, walk: u > 0 && u < 1 }); ctx.globalAlpha = 1; nfWho('laggy', 70, 232, 2.4, { face: 1 }); return; }
+    nfSky(['#05070f', '#101640', '#24307a']); for (let i = 0; i < 60; i++) nfB((i + Math.floor(t * 4)) % 7 ? '#8fa0e0' : '#fff', (i * 67) % 432, (i * 41) % 240, 1, 1); nyeClock(216, 176, 26, -5 + (t - 4) * 1.5); nfTitle('KINAN VS. MOM, NEW YEAR\'S EVE', 'PAST MOM\'S BEDTIME', '', (t - 4) / 0.8);
+  } }
+];
+Object.assign(NYE_LINES, {
+  no_1: ['SHAD', "Huh. That one's a dud.", 1.8],
+  no_2: ['DAD', 'NOBODY SAW THAT.', 1.6],
+  no_3: ['CHENOA', "Is that clock going... BACKWARDS?", 2.4],
+  no_4: ['KINAN', '...Mom?', 1],
+  no_5: ['TINY MOM', 'I have a HAT.', 1.6],
+  no_6: ['LAGGY', 'Did I miss it?', 1.4],
+  no_7: ['GLITCHY', "LAGGY! It's my big brother! He CAME! He's only four minutes late!", 3.8],
+  no_8: ['LAGGY', 'I turned the clock back one little minute. One. It went... a bit further.', 5],
+  no_9: ['LAGGY', "It goes by hats. Whoever has the mom hat is the grown-up. So that's... you. Sorry.", 6],
+  no_10: ['KINAN', "No running in the house! ...Who SAID that?", 3.4],
+  no_11: ['LAGGY', "Ooh. They found my doors. Those go kind of... everywhere.", 4],
+  no_12: ['TINY MOM', 'UP.', 0.8],
+  no_13: ['KINAN', "Her list! Supper. Teeth. Bath. Pyjamas. Story. Bed. She does this EVERY night?", 7],
+  no_14: ['KINAN', "Mom always says you grow when you're asleep. So if they're all asleep at midnight... they'll be big again!", 7],
+  no_15: ['KINAN', "Okay. Four kids to catch, and one on my head. Hold on, Mom.", 4.4]
+});
 /* the hooks the engine calls (one of each) */
 function nyeBuild(a, base, s2) { void a; void base; void s2; }
 function nyeTick() { if (!L || !isNye(L.levelId)) return; nyeRideTick(); nyeLookTick(); }
