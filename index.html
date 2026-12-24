@@ -785,6 +785,16 @@ html.fill.sideways{--hudh:calc(30px + var(--padT))}html.fill.uprightplay{--hudh:
 html:is(.fill,.mapfill.menus) body{padding:0!important;background:#0a0b18}
 html:is(.fill,.mapfill.menus) .app{position:static!important;max-width:none!important;width:100%;padding:0;gap:0}
 html.fill .stage:not(.smashmode):not(.kartmode):not(.buildmode){position:fixed;inset:0;width:auto!important;height:auto!important;max-width:none!important;aspect-ratio:auto;margin:0!important;border:0;border-radius:0;box-shadow:none;padding:0}
+html.fill .stage:is(.smashmode,.kartmode){position:fixed;inset:0;width:auto!important;height:auto!important;max-width:none!important;aspect-ratio:auto;margin:0!important;border:0;border-radius:0;box-shadow:none;padding:0}
+html.fill .stage:is(.smashmode,.kartmode) .toast{top:calc(var(--partytop,20%) + 6px)}   /* (fitParty: under the fighters' bar, or under the item box) */
+html.fill.sideways .pad.smashpad,html.fill.sideways.kartpad .pad{left:calc(var(--padL) + 4px);right:calc(var(--padR) + 4px);bottom:max(9px,env(safe-area-inset-bottom,0px));padding:0;z-index:6}
+/* a laptop or a tablet with a mouse or a trackpad, once a finger has brought the buttons: at the bottom, left and right */
+html.fill:not(.sideways):not(.uprightplay) .pad.smashpad:not([hidden]),html.fill:not(.sideways):not(.uprightplay).kartpad .pad:not([hidden]){position:fixed;top:auto;left:calc(var(--padL) + 4px);right:calc(var(--padR) + 4px);bottom:max(9px,env(safe-area-inset-bottom,0px));padding:0;margin:0;z-index:6;display:flex;align-items:stretch;justify-content:space-between;gap:24px;width:auto;max-width:none;height:auto!important;min-height:0!important;background:none;border:0;box-shadow:none}
+html.fill:not(.sideways):not(.uprightplay) .pad.smashpad :is(.dpad,.acts),html.fill:not(.sideways):not(.uprightplay).kartpad .pad :is(.dpad,.acts){display:grid;align-items:stretch;flex:0 1 440px}
+html.fill:not(.sideways):not(.uprightplay) .pad.smashpad button,html.fill:not(.sideways):not(.uprightplay).kartpad .pad button{height:auto!important;min-height:52px!important;min-width:0;font-size:18px}
+/* held upright: the fight's and the race's buttons in two rows, as they were made (in one row their words were cut off) */
+html.fill.uprightplay .pad.smashpad :is(.dpad,.acts),html.fill.uprightplay.kartpad .pad .acts{display:grid;align-items:stretch}html.fill.uprightplay.kartpad .pad .dpad{align-items:stretch}html.fill.uprightplay.kartpad .pad .acts button{font-size:clamp(14px,3.8vw,20px)}
+html.fill.uprightplay .pad.smashpad button,html.fill.uprightplay.kartpad .pad button{height:auto!important;min-height:72px!important;min-width:0}
 html.fill .stage canvas#cv{object-fit:contain}
 html:is(.fill,.mapfill.menus) .app .hud{position:fixed!important;top:calc(var(--padT) + 4px)!important;left:var(--padL)!important;right:var(--padR)!important;width:auto!important;transform:none!important;margin:0;box-sizing:border-box;z-index:7;background:rgba(14,16,44,.62);border-color:rgba(255,255,255,.35)}
 html:is(.fill,.mapfill.menus):not(.sideways) .hud{padding:1px 10px;border-width:2px}
@@ -9780,7 +9790,7 @@ el.pause.addEventListener('pointerdown', () => clearTimeout(blurResumeT), true);
 /* touchFirst: a phone, tablet or touchscreen computer (it shows the touch buttons and touch words) */
 let touchSeen = false;   /* (2026-12-23: a touch laptop, or a tablet in a cover with a trackpad, says it has a mouse; whoever plays there with fingers had no buttons. The first finger on the game brings them, a key puts them away) */
 const mouseFirst = () => !!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches);
-const padFollow = (touch) => { if (touchSeen === touch || !mouseFirst()) return; touchSeen = touch; if (el.stage && !el.stage.hidden && L) { el.pad.hidden = !touch; el.keys.hidden = touch; } };
+const padFollow = (touch) => { if (touchSeen === touch || !mouseFirst()) return; touchSeen = touch; if (el.stage && !el.stage.hidden && L) { el.pad.hidden = !touch; el.keys.hidden = touch; if (fitFor) fitPicture(); } };   /* (a fight's or a race's picture makes room for the buttons) */
 window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') padFollow(true); }, true);
 window.addEventListener('keydown', (e) => { if (touchSeen && e.isTrusted && /^(Arrow|Space|Key[ADWSX])/.test(e.code || '')) padFollow(false); }, true);
 const touchFirst = () => touchSeen || !mouseFirst();   /* the same test that shows the keys line: a mouse-and-keyboard computer is not touch-first */
@@ -23406,11 +23416,33 @@ function wideCam(c) {
   const end = L && L.explorer ? L.cols * T : L ? Math.min(L.w * T, (L.arenaX + L.arenaW + 1) * T) : GW;
   return clamp(c - (VW - GW) / 2, 0, Math.max(0, end - VW));
 }
-const picFills = () => !el.stage.hidden && !builder && !kart && !smash;
+const picFills = () => !el.stage.hidden && !builder;
+/* FAMILY BRAWL AND THE RACE fill the screen too (2026-12-24): the whole old 432 x 240 picture stays in the part of the screen under the top bar (its top left
+   corner is at PX, PY), and more of the arena or of the road is drawn all around it. PT: the rows under the top bar; PL, PR: the columns beside the notch */
+let PX = 0, PY = 0, PT = 0, PL = 0, PR = 0, fitFor = '';
+const partyNow = () => (kart ? 'kart' : smash ? 'smash' : '');
+function fitParty() {
+  const st = el.stage, a = st.clientWidth, b = st.clientHeight, hud = $('.hud'), top = hud.offsetTop + hud.offsetHeight + 2;
+  if (!(a > 0 && b > top + 40)) return [GW, GH];
+  const de = document.documentElement.classList, up = de.contains('uprightplay'), solid = !el.pad.hidden && !de.contains('sideways') ? el.pad.offsetHeight : 0;   /* solid: buttons one can't see through; the old picture stays above them */
+  let s = Math.min(a / GW, (b - top - (solid ? solid + 16 : 0)) / GH), over = 9999;
+  if (smash && !el.pad.hidden && !solid) {   /* a phone sideways: the arena's floor (row 176) stands above the buttons, at the size the fighters always had */
+    over = Math.min(b, ...[...el.pad.querySelectorAll('button')].map((q) => q.getBoundingClientRect()).filter((q) => q.width).map((q) => q.top));
+    s = Math.max(s * 0.94, Math.min(s, (over - top) / (GROUND * T)));
+  }
+  const w = Math.min(1000, 2 * Math.round(a / s / 2)), h = Math.min(1100, Math.round(b / s));
+  PT = Math.ceil(top / s); PX = (w - GW) / 2; PL = Math.round(hud.offsetLeft / s); PR = Math.round((a - hud.offsetLeft - hud.offsetWidth) / s);
+  const deck = solid ? Math.min(Math.ceil(solid / s) + 8, h - PT - GH) : 0;   /* in the middle between the bar and the buttons */
+  PY = Math.max(PT, Math.min(PT + Math.round((h - PT - deck - GH) * (up ? 0.6 : 0.5)), Math.floor(over / s) - GROUND * T));
+  st.style.setProperty('--partytop', Math.round((PT + (kart ? 48 : 30)) * s) + 'px');   /* the messages go under the fighters' bar, or under the item box */
+  return [w, h];
+}
 function fitPicture() {
   const on = picFills(), de = document.documentElement; let w = GW, h = GH;
   if (de.classList.contains('fill') !== on) de.classList.toggle('fill', on);
-  if (on) {
+  fitFor = partyNow(); PX = PY = PT = PL = PR = 0;
+  if (on && fitFor) [w, h] = fitParty();
+  else if (on) {
     const a = el.stage.clientWidth, b = el.stage.clientHeight, k = GW / GH, r = b > 0 ? a / b : k;
     if (r > k * 1.015) w = Math.min(VW_MAX, 2 * Math.round(GH * r / 2)); else if (r > 0 && r < k / 1.015) h = Math.min(VH_MAX, Math.round(GW / r));   /* (within 1.5 % the picture is left as it is: 16:9 is the shape it was made for) */
   }
@@ -23421,8 +23453,9 @@ function fitPicture() {
   VW = w; VH = h; cv.width = w; cv.height = h; cv.getContext('2d').imageSmoothingEnabled = false; drawnOnce = false;
 }
 function draw() {
-  if (document.documentElement.classList.contains('fill') !== picFills()) fitPicture();
+  if (document.documentElement.classList.contains('fill') !== picFills() || fitFor !== partyNow()) fitPicture();
   if (VW === GW && VH === GH) { drawFrame(); return; }
+  if (fitFor) { W = viewW = VW; H = viewH = VH; try { drawFrame(); } finally { W = viewW = GW; H = viewH = GH; } return; }
   if (morph || puzzle) { drawBoxed(); return; }
   const c0 = camX, y0 = camY;
   camX = wideCam(c0); W = viewW = VW; H = viewH = VH - VT;
@@ -37248,9 +37281,9 @@ function smashKO(f) {
   f.hitBy = null; f.lastHit = -1;   /* that hit is used up: falling off by yourself later is nobody's knockout */
   SFX.lose(); shakeIt(6); flashScreen();
   const C = smash.cam;
-  sparks(clamp(f.x + f.w / 2, C.left + 4, C.left + W / C.z - 4), clamp(f.y, C.top + 4, C.top + H / C.z - 4), 24, ['#fff', '#f6c445', '#ff6fae']);
+  const bx = clamp(f.x + f.w / 2, C.left - PX / C.z + 4, C.left + (W + PX) / C.z - 4), by2 = clamp(f.y, C.top - (PY - PT) / C.z + 4, C.top + (Math.max(VH, H) - PY) / C.z - 4);   /* (where he left the picture; the picture is as big as the screen) */
+  sparks(bx, by2, 24, ['#fff', '#f6c445', '#ff6fae']);
   /* a real KO blast: a white ring bursts out of the blast edge (round-2 P13) */
-  const bx = clamp(f.x + f.w / 2, C.left + 4, C.left + W / C.z - 4), by2 = clamp(f.y, C.top + 4, C.top + H / C.z - 4);
   part(bx, by2, { vx: 0, vy: 0, life: 22, size: 3, type: 'ring', color: '#fff' });
   part(bx, by2, { vx: 0, vy: 0, life: 30, size: 5, type: 'ring', color: '#f6c445' });
   for (let n = 0; n < 14; n++) { const a = n / 14 * 6.284; part(bx, by2, { vx: Math.cos(a) * 2.8, vy: Math.sin(a) * 2.8, life: 24, size: 2, color: n % 2 ? '#fff' : '#ff6fae', glow: true }); }
@@ -37793,10 +37826,12 @@ function drawTraps() {
   }
 }
 function drawSuperFx() {
+  /* the ball and the truck start and end just past the arena: in a wider picture they come in from its edge, very fast, and never appear out of thin air */
+  const mid = AX() + GW / 2, past = PX / smash.cam.z + 30, from = (e, k) => { const d = Math.abs(e.x - mid) - GW / 2 - 4; return PX && d > 0 ? Math.sign(e.x - mid) * past * Math.min(1, d / (k - 10)) : 0; };
   for (const e of smash.fx) {
-    const sx = Math.round(e.x - camX), sy = Math.round(e.y);
+    const sx = Math.round(e.x + (e.kind === 'shad' ? from(e, 20) : e.kind === 'dad' ? from(e, 40) : 0) - camX), sy = Math.round(e.y);
     if (e.kind === 'shad') {   /* the wrecking ball on its chain */
-      ctx.strokeStyle = '#8f95ad'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(Math.round(AX() + W / 2 - camX), Math.round((smash.cam.top || 0) - 20)); ctx.lineTo(sx, sy); ctx.stroke();
+      ctx.strokeStyle = '#8f95ad'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(Math.round(mid - camX), Math.round((smash.cam.top || 0) - 20)); ctx.lineTo(sx, sy); ctx.stroke();
       ctx.fillStyle = '#2b2f45'; ctx.beginPath(); ctx.arc(sx, sy, 15, 0, 6.284); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(sx - 5, sy - 5, 5, 0, 6.284); ctx.fill();
     } else if (e.kind === 'mom') {   /* the cleaning tornado */
@@ -37827,6 +37862,7 @@ function drawSinkDanger() {
   for (let x = x0; x <= x1; x += 6) ctx.lineTo(x, top + Math.sin((x + camX) / 14 + frame / 12) * 2.5);
   ctx.lineTo(x1, bottom); ctx.closePath(); ctx.fill();
   ctx.globalAlpha = 1;
+  if (bottom > top + 120) { ctx.fillStyle = col[1]; ctx.fillRect(x0, top + 120, x1 - x0, bottom - top - 120); }   /* (deep down nothing shines through) */
   ctx.fillStyle = col[2];
   for (let x = x0 + ((frame >> 1) % 12); x <= x1; x += 24) ctx.fillRect(x, Math.round(top + Math.sin((x + camX) / 14 + frame / 12) * 2.5) - 1, 6, 2);   /* crests, foam or sprinkles */
   if (k.kind === 'mud' && frame % 9 === 0) part(C.left + rand(0, W / C.z), k.y + 4, { vx: 0, vy: -0.4, life: 22, size: 2, color: '#c49565', g: 0 });
@@ -37834,12 +37870,12 @@ function drawSinkDanger() {
 }
 function drawSmashBar() {
   /* along the TOP: the see-through buttons sit over the bottom corners on phones and tablets */
-  const S = smash, n = S.fighters.length, cw = Math.floor(W / n), y0 = 0;
-  ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(0, y0, W, 30);
+  const S = smash, n = S.fighters.length, xl = Math.max(0, PL - 6), cw = Math.floor((W - xl - Math.max(0, PR - 6)) / n), y0 = PT;   /* (under the top bar, clear of the notch) */
+  ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(0, 0, W, y0 + 30);
   ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(0, y0 + 30, W, 1);
   const mine = myFighter();
   S.fighters.forEach((f, k) => {
-    const x = k * cw, c = SMASH_CHARS[f.who];
+    const x = xl + k * cw, c = SMASH_CHARS[f.who];
     if (f === mine) { ctx.fillStyle = 'rgba(246,196,69,.10)'; ctx.fillRect(x, y0 + 1, cw, 29); }
     if (f.team) { ctx.fillStyle = TEAM_COLORS[f.team]; ctx.fillRect(x + 1, y0 + 1, cw - 2, 2); }
     const img = fighterImage(Object.assign({}, f, { vx: 0, onGround: true, anim: 0 }));
@@ -37873,21 +37909,28 @@ function drawOffscreen() {
   for (const f of S.fighters) {
     if (f.out || f.ko > 0 || f.x < -999) continue;
     const sx = (f.x + f.w / 2 - C.left) * z, sy = (f.y + f.h / 2 - C.top) * z;
-    if (sx >= 0 && sx <= W && sy >= 31 && sy <= H) continue;
-    const ax = clamp(sx, 10, W - 10), ay = clamp(sy, 42, H - 10), ang = Math.atan2(sy - ay, sx - ax);
+    if (sx >= 0 && sx <= W && sy >= PT + 31 && sy <= H) continue;
+    const ax = clamp(sx, PL + 10, W - PR - 10), ay = clamp(sy, PT + 42, H - 10), ang = Math.atan2(sy - ay, sx - ax);
     ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang);
     ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -6); ctx.lineTo(-5, 6); ctx.closePath();
     ctx.lineWidth = 2; ctx.strokeStyle = '#1b1220'; ctx.stroke();
     ctx.fillStyle = f.team ? TEAM_COLORS[f.team] : SMASH_CHARS[f.who].color; ctx.fill();
     ctx.restore();
-    const lx = clamp(ax - Math.cos(ang) * 14, 8, W - 8), ly = clamp(ay - Math.sin(ang) * 14 + 3, 40, H - 3);
+    const lx = clamp(ax - Math.cos(ang) * 14, 8, W - 8), ly = clamp(ay - Math.sin(ang) * 14 + 3, PT + 40, H - 3);
     ctx.font = 'bold 9px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
     ctx.fillStyle = '#1b1220'; ctx.fillText(f.name.charAt(0), lx + 1, ly + 1); ctx.fillStyle = '#fff'; ctx.fillText(f.name.charAt(0), lx, ly);
   }
 }
+/* a taller picture: a room's wall goes on up to the top of the screen from its first plain row (the darkest of three rows: a speck of light in one of them would be a line) */
+const SMASH_ROOMS = { room: 0, kitchen: 2, studio: 20, art: 0, dinner: 0 };
+function wallUp(y, row) {
+  ctx.drawImage(ctx.canvas, 0, y + row, W, 1, 0, 0, W, y);
+  ctx.globalCompositeOperation = 'darken'; for (const k of [3, 7]) ctx.drawImage(ctx.canvas, 0, y + row + k, W, 1, 0, 0, W, y); ctx.globalCompositeOperation = 'source-over';
+}
 /* a slower fight is drawn where everything is part of the way to its next step, so it moves smoothly instead of
    stopping every few frames (a jump of more than 40 pixels, like coming back in, is drawn as it is) */
-function drawSmash() {
+function drawSmash() { drawSmashSteps(); camX = smash.cam.left; camY = smash.cam.top; }
+function drawSmashSteps() {
   const S = smash, a = S.rate < 1 && S.camPrev && !paused && !(S.online && S.online.role === 'client') ? S.acc : null;
   if (a == null) { drawSmashNow(); return; }
   const keep = { f: S.fighters.map((f) => [f.x, f.y]), s: S.shots.map((s) => [s.x, s.y]), c: [S.cam.left, S.cam.top, S.cam.z] };
@@ -37901,18 +37944,26 @@ function drawSmash() {
   }
 }
 function drawSmashNow() {
+  const cam = smash.cam, z = cam.z;
+  smash.cam = { left: cam.left - PX / z, top: cam.top - PY / z, z: z };   /* what the whole screen shows: the camera's own view and more on every side */
+  try { drawSmashView(cam); } finally { smash.cam = cam; }
+}
+function drawSmashView(cam) {
   const S = smash, th = LV[L.i], C = S.cam, z = C.z;
   const shx = shake > 0.2 ? Math.round(rand(-shake, shake)) : 0;
   const shy = shake > 0.2 ? Math.round(rand(-shake, shake)) : 0;
   ctx.save();
   ctx.translate(shx, shy);
-  camX = C.left; camY = C.top;
-  drawSky(L.i, th);
-  const sink = L.sink ? Math.round(-C.top * 0.35) : 0;   /* far scenery sinks as a sinking stage's camera climbs */
+  camX = cam.left - PX; camY = cam.top;
+  const all = H; H = PY + GH; drawSky(L.i, th); H = all;
+  if (H > PY + GH) { ctx.fillStyle = th.sky[1]; ctx.fillRect(0, PY + GH, W, H - PY - GH); }
+  const sink = PY + (L.sink ? Math.round(-cam.top * 0.35) : 0);   /* far scenery sinks as a sinking stage's camera climbs */
   if (sink) { ctx.save(); ctx.translate(0, sink); }
   drawBackdrop(th, L.i);
   drawAtmosphere(th);
   if (sink) ctx.restore();
+  if (PY && !L.sink && SMASH_ROOMS[th.bg] != null) wallUp(PY, SMASH_ROOMS[th.bg]);
+  camX = C.left; camY = C.top;
   ctx.save();
   ctx.scale(z, z); ctx.translate(0, -C.top);
   viewW = W / z; viewH = H / z;
@@ -37941,19 +37992,19 @@ function drawSmashNow() {
   drawOffscreen();
   if (S.online && S.online.role === 'client' && S.state !== 'over' && S.lastSnap && frame - S.lastSnap > 45 && !NET.reconnect) {   /* the host's game is paused or in the background */
     const host = S.fighters[0], msg = 'Waiting for ' + (host ? host.name : 'the host') + '\'s game…';
-    ctx.fillStyle = 'rgba(10,11,24,.82)'; ctx.fillRect(W / 2 - 112, 64, 224, 26);
-    ctx.font = 'bold 11px "Pixelify Sans",monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#f6c445'; ctx.fillText(msg, W / 2, 81);
+    ctx.fillStyle = 'rgba(10,11,24,.82)'; ctx.fillRect(W / 2 - 112, PY + 64, 224, 26);
+    ctx.font = 'bold 11px "Pixelify Sans",monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#f6c445'; ctx.fillText(msg, W / 2, PY + 81);
   }
   if (S.state === 'countdown') {
     const n = Math.ceil(S.count / 50), label = n > 0 ? String(n) : 'FIGHT!';
     ctx.font = 'bold 30px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#1b1220'; ctx.fillText(label, W / 2 + 2, 112);
-    ctx.fillStyle = '#f6c445'; ctx.fillText(label, W / 2, 110);
+    ctx.fillStyle = '#1b1220'; ctx.fillText(label, W / 2 + 2, PY + 112);
+    ctx.fillStyle = '#f6c445'; ctx.fillText(label, W / 2, PY + 110);
   } else if (S.state === 'over' && (S.winner >= 0 || S.winTeam)) {
     const name = S.winTeam ? TEAM_NAMES[S.winTeam].toUpperCase() + ' TEAM WINS!' : S.fighters[S.winner].name.toUpperCase() + ' WINS!';
     ctx.font = 'bold 24px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#1b1220'; ctx.fillText(name, W / 2 + 2, 112);
-    ctx.fillStyle = S.winTeam ? TEAM_COLORS[S.winTeam] : '#f6c445'; ctx.fillText(name, W / 2, 110);
+    ctx.fillStyle = '#1b1220'; ctx.fillText(name, W / 2 + 2, PY + 112);
+    ctx.fillStyle = S.winTeam ? TEAM_COLORS[S.winTeam] : '#f6c445'; ctx.fillText(name, W / 2, PY + 110);
   }
 }
 /* ---- screens ---- */
@@ -38760,12 +38811,12 @@ function kartPaint(tr) {
   return { full: full, half: half, out: out, canvas: c, size: KS };
 }
 /* ---- the view on the horizon: one strip that wraps all the way around (turning 360 degrees scrolls it once) ---- */
-const KSKY_W = 1680;
+const KSKY_W = 1680, KSKY_UP = 80;   /* KSKY_UP: rows above the old picture, for a taller screen: the tops of the hotel's towers and of the cake volcano */
 function kartSky(tr) {
   const th = KART_THEMES[tr.theme], h = K7.hy, w = KSKY_W, rnd = kSeed(tr.name.length * 131 + 5);
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const x = c.getContext('2d');
-  const grad = (a, b) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, w, h); };
+  const c = document.createElement('canvas'); c.width = w; c.height = h + KSKY_UP;
+  const x = c.getContext('2d'); x.translate(0, KSKY_UP);
+  const grad = (a, b) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); c.high = a; x.fillStyle = g; x.fillRect(0, -KSKY_UP, w, h + KSKY_UP); };
   const rect = (col, x0, y0, ww, hh) => { x.fillStyle = col; x.fillRect(Math.round(x0), Math.round(y0), Math.round(ww), Math.round(hh)); };
   const sky = th.sky;
   if (sky === 'bedroom') {
@@ -39660,7 +39711,7 @@ function kartPartsStep() {
 /* ---- drawing the race ---- */
 let kBuf = null;   /* the floor picture, redrawn every frame */
 function kartFloor() {
-  const K = kart, c = K.cam, hy = K7.hy, rows = H - hy, f = K7.f;
+  const K = kart, c = K.cam, hy = K7.hy + PY, rows = H - hy, f = K7.f;
   if (!kBuf || kBuf.w !== W || kBuf.h !== rows) {
     const cv = document.createElement('canvas'); cv.width = W; cv.height = rows;
     const x = cv.getContext('2d'), img = x.createImageData(W, rows);
@@ -39699,7 +39750,7 @@ function kProj(x, y, z) {
   const d = rx * ca + ry * sa;
   if (d < 8) return null;
   const s = K7.f / d;
-  return { x: W / 2 + (-rx * sa + ry * ca) * s, y: K7.hy + (c.h - (z || 0)) * s, s: s, d: d };
+  return { x: W / 2 + (-rx * sa + ry * ca) * s, y: K7.hy + PY + (c.h - (z || 0)) * s, s: s, d: d };
 }
 let kGiftImg = null;
 function kartGiftSprite() {
@@ -39810,6 +39861,8 @@ function drawKartItemIcon(it, x, y) {
 function drawKartHud() {
   const K = kart, me = kartMe();
   if (!me) return;
+  const xl = Math.max(0, PL - 6), xr = Math.max(0, PR - 6);   /* everything stands under the top bar, clear of the notch */
+  ctx.save(); ctx.translate(xl, PT);
   /* lap and time, top left */
   kText('LAP ' + me.lap + '/' + K.laps, 8, 18, 14, '#f4f1e8');
   kText(kTime(me.done ? me.finishT : K.raceT), 8, 32, 10, '#c9c4bb');
@@ -39820,10 +39873,11 @@ function drawKartHud() {
   ctx.fillStyle = 'rgba(10,11,24,.7)'; ctx.fillRect(8, 56, 64, 8);
   ctx.fillStyle = full ? (Math.floor(K.t / 8) % 2 ? '#f6c445' : '#fff3b0') : KART_DRIVERS[me.who].color; ctx.fillRect(9, 57, Math.round(62 * me.meter / 100), 6);
   kText(full ? '★ ' + KART_SPECIALS[me.who].name.toUpperCase() : 'SPECIAL', 8, 74, 8, full ? '#f6c445' : '#c9c4bb');
+  ctx.translate(-xl, 0);
   if (K.itemNote && K.itemNote.t > 0) { K.itemNote.t--; ctx.font = 'bold 9px "Pixelify Sans",monospace'; kText(K.itemNote.text, W / 2, 50, 9, '#fff3b0', 'center'); }
   /* place, top right */
   const suf = ['st', 'nd', 'rd', 'th', 'th'][me.place - 1] || 'th', pc = ['#f6c445', '#dfe3e8', '#e09a5a', '#f4f1e8', '#f4f1e8'][me.place - 1] || '#f4f1e8';
-  kText(String(me.place), W - 34, 34, 30, pc, 'right'); kText(suf, W - 32, 22, 12, pc, 'left');
+  kText(String(me.place), W - xr - 34, 34, 30, pc, 'right'); kText(suf, W - xr - 32, 22, 12, pc, 'left');
   /* the item box, top middle */
   if (K.state !== 'countdown') {
     const bx = W / 2 - 17, by = 4;
@@ -39833,13 +39887,14 @@ function drawKartHud() {
     else if (me.item) drawKartItemIcon(me.item, W / 2, by + 18);
   }
   /* the little map, right side */
-  const mp = K.map, mx = W - mp.c.width - 4, my = 44;
+  const mp = K.map, mx = W - xr - mp.c.width - 4, my = 44;
   ctx.globalAlpha = 0.9; ctx.drawImage(mp.c, mx, my); ctx.globalAlpha = 1;
   K.karts.slice().sort((a, b) => (a === me) - (b === me)).forEach((k) => {
     const px = mx + k.x * mp.sc + mp.ox, py = my + k.y * mp.sc + mp.oy, r = k === me ? 3.4 : 2.4;
     ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(px, py, r + 1, 0, 6.284); ctx.fill();
     ctx.fillStyle = KART_DRIVERS[k.who].color; ctx.beginPath(); ctx.arc(px, py, r, 0, 6.284); ctx.fill();
   });
+  ctx.translate(0, PY - PT);
   /* the countdown: three birthday candles light up, then GO */
   if (K.state === 'countdown') {
     const lit = K.count <= 60 ? 3 : K.count <= 120 ? 2 : K.count <= 180 ? 1 : 0;
@@ -39860,11 +39915,14 @@ function drawKartHud() {
   }
   if (K.msg) kText(K.msg.text, W / 2, 120, K.msg.text.length > 8 ? 26 : 34, K.msg.col, 'center');
   else if (me.wrongT > 60 && Math.floor(K.t / 20) % 2) kText('WRONG WAY ↩', W / 2, 120, 22, '#ff6b6b', 'center');
+  ctx.restore();
 }
 function drawKart() {
   const K = kart, c = K.cam;
   const off = ((c.a / (Math.PI * 2)) * KSKY_W % KSKY_W + KSKY_W) % KSKY_W;
-  ctx.drawImage(K.sky, -off, 0); ctx.drawImage(K.sky, KSKY_W - off, 0);
+  if (PY > KSKY_UP) { ctx.fillStyle = K.sky.high; ctx.fillRect(0, 0, W, PY); }
+  ctx.drawImage(K.sky, -off, PY - KSKY_UP); ctx.drawImage(K.sky, KSKY_W - off, PY - KSKY_UP);
+  if (PY > KSKY_UP) { const g = ctx.createLinearGradient(0, 0, 0, PY); g.addColorStop(0, 'rgba(8,10,28,.45)'); g.addColorStop(1, 'rgba(8,10,28,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, PY); }   /* (held upright: a deeper sky up high) */
   kartFloor();
   drawKartScene();
   drawVignette();
@@ -42728,7 +42786,9 @@ window.__k11 = window.__k11DevOnly() ? {
     }
     return L.up | 0;
   },
+  fit: () => ({ w: VW, h: VH, x: PX, y: PY, top: PT }),   /* the picture's size, and where Family Brawl's or the race's old 432 x 240 window stands in it */
   probe: () => {
+    if (!P) return null;   /* (a fight or a race) */
     const rows = [];
     const tx = Math.floor(P.x / T), ty = Math.floor(P.y / T);
     for (let y = ty - 5; y <= ty + 3; y++) {
