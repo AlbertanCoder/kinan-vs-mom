@@ -22,7 +22,7 @@ async function open(page: Page, all = true) {
   await page.addInitScript(([k, a]) => { if (!localStorage.getItem('seeded')) { localStorage.setItem('seeded', '1'); localStorage.setItem(k, a); localStorage.setItem(k + '-backup', a); } }, [KEY, JSON.stringify(SAVE)]);
   await page.goto(BASE); await ready(page); if (all) await page.evaluate(() => { (window as unknown as Win).KV_TRY = 1; });
 }
-const press = (page: Page, q: string) => page.evaluate((s) => (document.querySelector(s) as HTMLElement).click(), q);
+const press = async (page: Page, q: string) => { await page.locator(q).first().waitFor({ state: 'attached' }); await page.evaluate((s) => (document.querySelector(s) as HTMLElement).click(), q); };
 const builds = (page: Page): Promise<Build[]> => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).builds, KEY);
 const boss = (page: Page) => page.evaluate(() => (window as unknown as Win).__k11.builder.build().x.boss!);
 async function tap(page: Page, x: number, y: number) {
