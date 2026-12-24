@@ -867,7 +867,7 @@ html.sideways .hud .iconbtn.menubtn{width:auto;min-width:76px;font-size:13px}
 .xpwrap .titlebtn{width:100%;min-height:48px;font-size:16px}
 .giftwrap{grid-template-columns:minmax(0,1fr)}.giftwrap .xpcanvas{cursor:pointer}@media (max-width:420px){.giftform input{font-size:17px;padding:4px 6px}.giftform .btn{padding:4px 10px;font-size:16px}}.giftwrap .xpsay p{margin:0 0 8px}.giftform{display:flex;gap:10px;align-items:stretch}.giftform input{flex:1 1 0;min-width:0;min-height:52px;padding:4px 12px;font:inherit;font-size:20px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;text-align:center;color:#1b1220;background:#fff6dc;border:3px solid var(--edge);border-radius:0}.giftform input::placeholder{color:#7a6a58;letter-spacing:0;text-transform:none}.giftform .btn{min-height:52px;padding:4px 18px;font-size:18px}
 .xpcard{background:#fff8e8;color:#3a2418;border:3px solid #a8232e;border-radius:8px;padding:10px 14px}
-@media (max-width:640px) and (orientation:portrait){.xpsay{min-height:104px;font-size:16px}}
+@media (max-width:640px) and (orientation:portrait){.xpsay{min-height:104px;font-size:16px}html #xpTitle{font-size:clamp(16px,5.4vw,28px);white-space:nowrap}}
 @media (orientation:landscape) and (max-height:500px){
   .xpeye{display:none}
   .xpwrap{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);width:100%;gap:6px 14px;align-items:end}
@@ -33508,6 +33508,25 @@ const XGIFTS = [
   { steps: XPRESENT3, hat: 'topper', first: '🎁 A box from everybody', pet: 'dog1', wish: '🎆 Happy New Year, Kinan!', words: '🎩 <b>THE MIDNIGHT TOP HAT</b> is yours, and 100 candles! It pulls nearby candles' }
 ];
 let xpLoop = 0;
+/* the living room behind the four presents, painted once: windows, panels, a garland, boards and the rug (it was a bare striped wall) */
+const xpRoom = () => picKeep('xproom', 260, 124, () => {
+  const R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }, light = (x, y, r, c) => { const q = ctx.createRadialGradient(x, y, 4, x, y, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(255,180,90,0)'); ctx.fillStyle = q; ctx.fillRect(0, 0, 260, 100); };
+  R('#442a38', 0, 0, 260, 100); for (let x = 0; x < 260; x += 20) R('#4e3242', x, 0, 10, 78);
+  light(34, 86, 92, 'rgba(255,160,70,.34)'); light(228, 40, 96, 'rgba(255,214,130,.30)');
+  R('#7a5058', 0, 76, 260, 2); R('#35202c', 0, 78, 260, 22); for (let x = 3; x < 260; x += 20) { R('#46303c', x, 81, 15, 15); R('#2a1822', x, 95, 15, 1); R('#5c4048', x, 81, 15, 1); } R('#22141c', 0, 98, 260, 2);
+  for (const x of [78, 150]) {   /* a window each side of the box, so whatever jumps out of it is on the plain wall */
+    R('#2a1822', x - 1, 19, 34, 41); R('#d8c8ae', x, 20, 32, 38); R('#101a3e', x + 2, 22, 28, 33); R('#1a2856', x + 2, 40, 28, 15); R('#dfeaf8', x + 2, 51, 28, 4); R('#ffffff', x + 5, 50, 11, 1); R('#d8c8ae', x + 15, 22, 2, 33); R('#d8c8ae', x + 2, 37, 28, 2);
+    R('#8f7f68', x - 2, 58, 36, 2); R('#7a2432', x - 7, 17, 8, 46); R('#7a2432', x + 31, 17, 8, 46); R('#94303e', x - 5, 17, 2, 46); R('#94303e', x + 34, 17, 2, 46); R('#c99a3a', x - 9, 15, 50, 2);
+  }
+  R('#f4f1e8', 170, 26, 5, 5); R('#101a3e', 169, 25, 3, 3);
+  for (let x = 0; x < 260; x++) { const u = (x % 52) / 52, y = 1 + Math.round(Math.sin(u * 3.1416) * 9); R('#1f5c34', x, y, 1, 5); if (x % 2) R('#2f8a4a', x, y + 1, 1, 2); if (x % 3 === 0) R('#2f8a4a', x, y + 5, 1, 1); }
+  for (let x = 52; x < 260; x += 52) { R('#8a1f2c', x - 4, 0, 9, 5); R('#e8364b', x - 4, 0, 4, 4); R('#e8364b', x + 1, 0, 4, 4); R('#e8364b', x - 2, 4, 2, 5); R('#e8364b', x + 1, 4, 2, 5); }
+  R('#8a5a3a', 0, 100, 260, 24); for (let y = 100; y < 124; y += 6) { R('#a06c46', 0, y, 260, 1); R('#74482e', 0, y + 5, 260, 1); for (let x = (y * 7) % 60; x < 260; x += 60) R('#74482e', x, y, 1, 6); }
+  R('rgba(255,170,80,.16)', 4, 100, 58, 12); R('#5a3420', 53, 115, 154, 2);
+  R('#a8323e', 56, 104, 148, 11); R('#c24450', 56, 105, 148, 1); R('#f6c445', 56, 104, 148, 1); R('#f6c445', 56, 113, 148, 1); for (let x = 60; x < 200; x += 12) { R('#7a1f2c', x, 108, 6, 2); R('#f6c445', x + 2, 107, 2, 1); R('#f6c445', x + 2, 110, 2, 1); } for (let y = 105; y < 115; y += 2) { R('#f6e2a8', 53, y, 3, 1); R('#f6e2a8', 204, y, 3, 1); }
+});
+/* what is written on the box is what he sees: blue for Shad's, snow and hoofprints, a very cold one, and one with everybody's tag */
+const XBOXES = [['#3a78a8', '#4f94c8', '#2c5f88'], ['#a8323e', '#c84a56', '#842430'], ['#9fd4ee', '#c8ecfa', '#74b0d2'], ['#6a3ab8', '#8656d4', '#502a90']];
 function xmasPresent(world) {
   world = world || 0;
   Story.stop();   /* (2026-12-22: a level line still waiting used to talk over the present) */
@@ -33543,7 +33562,7 @@ function xmasPresent(world) {
     else if (s.fx === 'wear') {   /* it is his now, to wear in every level (Backpack › Hats takes it off) */
       SFX.heart(); progress.xmas = progress.xmas || {};
       if (!progress.xmas[flag]) { progress.xmas[flag] = 1; progress.wallet = (progress.wallet || 0) + 100; progress.totalCandles = (progress.totalCandles || 0) + 100; }
-      progress.hat = hat; save(); refreshMenuCounters();
+      progress.hat = hat; save(); refreshMenuCounters(true);   /* (candy canes, not candles) */
     } else if (s.fx === 'card') SFX.win();
     else if (s.fx === 'beep') { AudioSys.tone(880, 0.07, { type: 'square', vol: 0.1 }); AudioSys.tone(1320, 0.09, { type: 'square', vol: 0.1, at: 0.12 }); }
     say.innerHTML = s.card
@@ -33562,18 +33581,28 @@ function xmasPresent(world) {
     const keep = ctx, open = step >= 3, sh = (step === 1 || step === 2) && t < 34 ? Math.round(Math.sin(t * 1.7) * 6) : step === 0 && t % 130 < 14 ? Math.round(Math.sin(t) * 2) : 0;
     ctx = g;   /* the cast's own drawing, on this little stage */
     try {
-      g.fillStyle = '#3a2430'; g.fillRect(0, 0, 260, 124); g.fillStyle = '#442c3a'; for (let x = 0; x < 260; x += 20) g.fillRect(x, 0, 10, 100);
-      g.fillStyle = '#8a5a3a'; g.fillRect(0, 100, 260, 24); g.fillStyle = '#a8323e'; g.fillRect(56, 104, 148, 10); g.fillStyle = '#f6c445'; g.fillRect(56, 104, 148, 1); g.fillRect(56, 113, 148, 1);
+      g.drawImage(xpRoom(), 0, 0); g.fillStyle = '#ffffff';
+      for (const wx of [80, 152]) for (let q = 0; q < 9; q++) { const fx = (q * 13 + (frame >> 4)) % 28; if (fx !== 13 && fx !== 14) g.fillRect(wx + fx, 22 + (q * 11 + (frame >> 2)) % 28, 1, 1); }
+      for (let q = 0; q < 20; q++) { const lx = 6 + q * 13, on = (q + (frame >> 5)) % 4; g.fillStyle = on ? ['#e8364b', '#f6c445', '#6fc8ff', '#44c55a'][q % 4] : '#6a4a3a'; g.fillRect(lx, 5 + Math.round(Math.sin((lx % 52) / 52 * 3.1416) * 9), 2, 3); }
       xcastDraw({ who: 'fire', o: {} }, 33, 101); g.save(); g.translate(228, 101); g.scale(0.8, 0.8); g.translate(-228, -101); xcastDraw({ who: 'tree', o: {} }, 228, 101); g.restore();
       const who = [['grandma', 76], ['dad', 92], ['mom', 108], ['chenoa', 166], ['annie', 182], ['shad', 198]];
       who.forEach(([w, x], k) => xcastDraw({ who: w, o: {}, face: x < 130 ? 1 : -1, seed: k * 3, hop: open && step < 5 && (t + k * 9) % 70 < 26 ? 26 - (t + k * 9) % 70 : 0 }, x, 101));
       const bx = 118 + sh, by = 86;   /* the box */
-      const B = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(bx + a, by + b, w, h); };
-      B('#1b1220', -1, -1, 26, 24); B('#3a78a8', 0, 0, 24, 22); B('#f6c445', 10, 0, 4, 22);
-      if (!open) { B('#1b1220', -3, -5, 30, 6); B('#4f94c8', -2, -4, 28, 5); B('#f6c445', 10, -4, 4, 5); B('#f6c445', 4, -10, 7, 6); B('#f6c445', 13, -10, 7, 6); B('#c99a1e', 10, -8, 4, 4); }
-      else {
-        g.save(); g.translate(bx + 34, by + 20); g.rotate(1.2); g.fillStyle = '#4f94c8'; g.fillRect(-14, -3, 28, 5); g.fillStyle = '#f6c445'; g.fillRect(-2, -3, 4, 5); g.restore();
-        if (step === 3) { const img = G.pet === 'elf' ? s2FoeImg('elf') : PET_SPRITES[G.pet], up = Math.min(12, t); g.drawImage(img, bx + 12 - img.width / 2, by - up); B('#3a78a8', 0, 0, 24, 6); B('#f6c445', 10, 0, 4, 6); }
+      const B = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(bx + a, by + b, w, h); }, [bc, bl, bd] = XBOXES[world] || XBOXES[0];
+      if (open && step < 5) glowDisc(bx + 12, by - 6, 38 + Math.sin(t / 12) * 3, 'rgba(255,232,160,.8)', Math.min(0.8, t / 16 + (step - 3)));   /* the light that comes out of it */
+      g.fillStyle = 'rgba(40,14,12,.35)'; g.fillRect(bx - 3, by + 22, 30, 2);
+      B('#1b1220', -1, -1, 26, 24); B(bc, 0, 0, 24, 22); B(bl, 0, 0, 1, 22); B(bd, 22, 0, 2, 22); B(bd, 0, 20, 24, 2); B('#f6c445', 10, 0, 4, 22); B('#c99a1e', 13, 0, 1, 22);
+      if (world === 1) { B('#4a1420', 3, 8, 2, 3); B('#4a1420', 6, 8, 2, 3); B('#4a1420', 16, 13, 2, 3); B('#4a1420', 19, 13, 2, 3); }   /* (hoofprints) */
+      else if (world === 2) { B('#ffffff', 3, 6, 1, 5); B('#ffffff', 1, 8, 5, 1); B('#ffffff', 18, 11, 1, 5); B('#ffffff', 16, 13, 5, 1); }
+      else if (world === 3) for (const [a, b, c] of [[2, 4, '#e8364b'], [16, 3, '#44c55a'], [3, 12, '#6fc8ff'], [17, 11, '#ffb02e'], [5, 17, '#ff6fae']]) { B('#fff6dc', a, b, 5, 4); B(c, a + 1, b + 1, 3, 1); }   /* a tag from everybody */
+      if (!open) {
+        B('#1b1220', -3, -5, 30, 6); B(bl, -2, -4, 28, 5); B(bd, -2, 0, 28, 1); B('#f6c445', 10, -4, 4, 5);
+        B('#1b1220', 2, -11, 9, 8); B('#1b1220', 13, -11, 9, 8); B('#f6c445', 3, -10, 7, 6); B('#f6c445', 14, -10, 7, 6); B('#a87c14', 5, -8, 3, 2); B('#a87c14', 16, -8, 3, 2); B('#ffe58a', 3, -10, 7, 1); B('#ffe58a', 14, -10, 7, 1); B('#c99a1e', 10, -9, 4, 5);
+        if (world === 1 || world === 2) { B('#ffffff', -2, -5, 12, 2); B('#ffffff', 15, -5, 11, 2); B('#ffffff', 0, -3, 5, 1); B('#ffffff', 19, -3, 6, 1); }
+        if (world === 2) for (const [a, h] of [[0, 5], [4, 3], [7, 6], [16, 4], [19, 7], [22, 3]]) { B('#e8f8ff', a, 1, 2, h); B('#e8f8ff', a, 1 + h, 1, 1); }
+      } else {
+        B('#1b1220', -7, 26, 30, 7); B(bl, -6, 27, 28, 5); B(bd, -6, 31, 28, 1); B('#f6c445', 6, 27, 4, 5);   /* the lid lies on the rug (leaning behind Kinan it looked like a tail) */
+        if (step === 3) { const img = G.pet === 'elf' ? s2FoeImg('elf') : PET_SPRITES[G.pet], up = Math.min(12, t); g.drawImage(img, bx + 12 - img.width / 2, by - up); B(bc, 0, 0, 24, 6); B(bl, 0, 0, 24, 1); B('#f6c445', 10, 0, 4, 6); }
         else { const img = G.pet === 'elf' ? s2FoeImg('elf') : PET_SPRITES[G.pet]; g.drawImage(img, 92, 116 - img.height); }
         if (step === 4 && world) drawKinanHat(bx + 4, by - 12 - Math.min(10, t / 2) + Math.sin(t / 14) * 2, hat, g);
         else if (step === 4) xToque(bx + 12, by - 12 - Math.min(10, t / 2) + Math.sin(t / 14) * 2, 1.4);
