@@ -2,6 +2,9 @@
 *Updated by whoever commits last. (Engine engineer — the cutscenes and the menu, 2026-10-28: the C2 commit carries this file.)*
 
 
+## 🧱 THE BIG EDITOR, STEP 2 (2026-12-24, same branch, NOT live)
+The boss maker, the 🤖 robot that tries his boss, the ⚖ weight meter and two lessons: `builder/boss.js`, `docs/BUILDER.md`. Next: step 3, the Power view.
+
 ## 🧱 THE BIG EDITOR, STEP 1 (2026-12-24, branch `claude/charming-davinci-nsjmwy`, NOT live)
 Read **`docs/BUILDER.md`**. The Builder moved to `builder/builder.js`; new levels use the story's engine and 20 new pieces with a lesson each; old levels keep the old engine. Effects are Auto / Low / Medium / High (`fx/high.js`). Phones with no pointer events get a message. **UNVERIFIED:** any real old phone, and High on a real new one.
 

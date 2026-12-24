@@ -32,7 +32,7 @@ async function jump(page: Page, world: number) {   /* JUMP: every world's first 
   await onMap(page, world, 0);
 }
 async function play(page: Page, id: string) {
-  await page.evaluate(() => { ((window as unknown as Win).__k11.progress() as unknown as { xopen: boolean }).xopen = true; });   /* (the 3D opening before Christmas 1 has tests of its own: xmas-films.spec.ts) */
+  await page.evaluate(() => (window as unknown as { __k11: { filmSeen: () => void } }).__k11.filmSeen());   /* (the 3D opening before Christmas 1 has tests of its own: xmas-films.spec.ts) */
   await page.locator('#owPlay').click();
   await page.waitForFunction((want) => (window as unknown as Win).__k11.levelInfo().id === want, id);
 }

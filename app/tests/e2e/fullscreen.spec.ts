@@ -155,8 +155,8 @@ test.describe('Full screen on a computer', () => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await boot(page);
     mkdirSync(SHOTS, { recursive: true });
-    const normal = await layout(page);
     await toMap(page);
+    const normal = await layout(page);   /* the map in the window: its slim bar */
     await page.keyboard.press('f');
     await page.waitForFunction(() => document.documentElement.classList.contains('fsdesk'));
     await page.waitForTimeout(400);   /* the map refits to its new box */

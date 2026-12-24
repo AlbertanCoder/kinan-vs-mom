@@ -37,7 +37,7 @@ async function room(page: Page, size = 'short') {
 const setBoss = (page: Page, d: object) => page.evaluate((o) => { const q = (window as unknown as Win).__k11.builder; q.build().x.boss = q.lab().norm(o); }, d);
 /* the robot's five tries -> how many it won */
 /* from the start of the open level through the whole fight: walk in, fight, and in again after a lost try */
-const beat = (page: Page) => page.evaluate(() => { const q = (window as unknown as Win).__k11, seen: string[] = []; q.freeze(true); for (let i = 0; i < 200; i++) { const st = q.arenaInfo().state; if (seen.indexOf(st) < 0) seen.push(st); if (st === 'fight') q.arenaBot(200); else if (st === 'wait') q.step(10, { right: true }); else break; } q.freeze(false); return seen; });
+const beat = (page: Page) => page.evaluate(() => { const q = (window as unknown as Win).__k11, seen: string[] = []; for (let i = 0; i < 200; i++) { const st = q.arenaInfo().state; if (seen.indexOf(st) < 0) seen.push(st); if (st === 'fight') q.arenaBot(200); else if (st === 'wait') q.step(10, { right: true }); else break; } return seen; });
 async function robot(page: Page, d?: object) {
   if (d) await setBoss(page, d);
   await page.evaluate(() => (window as unknown as Win).__k11.builder.lab().robot()); await expect(page.locator('.vd:not([hidden])')).toBeVisible({ timeout: 90_000 });

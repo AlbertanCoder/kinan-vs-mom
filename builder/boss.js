@@ -118,10 +118,10 @@ function lookBox(look) {   /* how big it really is: the painted part, and where 
   return (boxes[look] = { x0: x0, y0: y0, w: x1 - x0 + 1, h: Math.max(8, FY0 - y0), top: n ? top / n : FX0, foot: Math.max(FY0, y1 + 1) });
 }
 const still = { state: 'wait', t: 0, face: -1, vx: 0, phase: 1, hp: 3, max: 3, cur: null, dir: -1, flash: 0, inv: 0, attackN: 0 };
-function paintHat(x, hat, cx, y, k) {
+function paintHat(x, hat, cx, y, k, down) {
   if (!hat) return;
   const R = (c, a, b, w, h) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
-  x.save(); x.translate(Math.round(cx), Math.round(y) + Math.round(4 * k));   /* worn, not balanced: down over the hair */ x.scale(k, k);
+  x.save(); x.translate(Math.round(cx), Math.round(y + down * k));   /* worn, not balanced: down over the hair */ x.scale(k, k);
   if (hat === 'crown') { R('#1b1220', -7, -8, 14, 9); R('#f6c445', -6, -3, 12, 3); for (const a of [-6, -1, 4]) R('#f6c445', a, -7, 2, 4); R('#c99a1e', -6, -1, 12, 1); R('#e8364b', -1, -3, 2, 2); R('#6fc8ff', -5, -3, 1, 2); R('#6fc8ff', 4, -3, 1, 2); }
   else if (hat === 'party') { for (let q = 0; q < 10; q++) { const w = 2 + q; R('#1b1220', -w / 2 - 1, -10 + q, w + 2, 1); R(['#ff6fae', '#ff6fae', '#f6c445'][q % 3], -w / 2, -10 + q, w, 1); } R('#7be3a3', -2, -13, 4, 3); }
   else if (hat === 'horns') { for (const s of [-1, 1]) { x.save(); x.scale(s, 1); R('#1b1220', 3, -6, 5, 7); R('#1b1220', 5, -9, 4, 5); R('#e9dcc0', 4, -5, 3, 5); R('#e9dcc0', 6, -8, 2, 4); x.restore(); } }
@@ -132,7 +132,7 @@ function paintHat(x, hat, cx, y, k) {
 let work = null, tint = null;
 function lookPaint(d, b) {   /* -> a canvas with the boss on it, its feet at FX0, FY0 */
   if (!work) { work = canv(FW, FH); tint = canv(FW, FH); }
-  const B = lookBox(d.look); lookRaw(work, d.look, b);
+  lookRaw(work, d.look, b);
   const x = work.getContext('2d');
   if (d.color) {
     const t = tint.getContext('2d'); t.globalCompositeOperation = 'source-over'; t.globalAlpha = 1; t.clearRect(0, 0, FW, FH); t.drawImage(work, 0, 0);
@@ -141,7 +141,6 @@ function lookPaint(d, b) {   /* -> a canvas with the boss on it, its feet at FX0
     else { over('color', d.color === 'rainbow' ? 'hsl(' + G.frame * 2 % 360 + ',90%,55%)' : d.color, 0.72); }
     x.globalCompositeOperation = 'destination-in'; x.globalAlpha = 1; x.drawImage(tint, 0, 0); x.globalCompositeOperation = 'source-over';   /* (the colour went over the empty part too: only the boss stays) */
   }
-  paintHat(x, d.hat, B.top, B.y0, clamp(B.w / 24, 0.7, 1.25));
   return work;
 }
 const scaleOf = (d) => { const B = lookBox(d.look); return SIZES[d.size][1] / Math.max(B.h, B.w * 0.62); };
@@ -149,6 +148,7 @@ function bossSize(d) { const B = lookBox(d.look), s = scaleOf(d); return { w: Ma
 function paintAt(c, d, b, cx, bottom, s, sqX, sqY) {
   const f = lookPaint(d, b), k = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false;
   c.drawImage(f, Math.round(cx - FX0 * s * sqX), Math.round(bottom - FY0 * s * sqY + 1), FW * s * sqX, FH * s * sqY); c.imageSmoothingEnabled = k;
+  if (d.hat) { const B = lookBox(d.look), n = clamp(Math.min(B.w, B.h * 1.1) * s / 30, 0.35, 1.5), side = b.face > 0 ? -1 : 1; paintHat(c, d.hat, cx + (B.top - FX0) * s * sqX * side, bottom + 1 - (FY0 - B.y0) * s * sqY, n, d.look[0] === 'b' ? 3.5 : 1.5); }   /* drawn at its own size, so it is sharp on a tiny look too */
 }
 
 /* the things only his bosses throw */
@@ -291,9 +291,9 @@ function fill() {
       '<h4>Who is it?</h4><div class="xgrid">' + all.map((l) => '<button type="button" class="xcard' + (d.look === l ? ' on' : '') + '" data-look="' + l + '">' + pic(l, 52, 44) + '<b>' + escAttr(lookName(l)) + '</b></button>').join('') + '</div>';
   } else if (tab === 'atk') {
     h = '<p class="tiny mlead">Pick up to 4. It uses them in this order.</p><div class="xgrid">' + ATK.map((q) => { const n = d.atk.indexOf(q[0]); return '<button type="button" class="xcard' + (n >= 0 ? ' on' : '') + '" data-atk="' + q[0] + '" aria-pressed="' + (n >= 0) + '">' + (n >= 0 ? '<i class="mnum">' + (n + 1) + '</i>' : '') + pic('atk' + q[0], 52, 40) + '<b>' + q[1] + '</b></button>'; }).join('') + '</div>' +
-      '<h4>What does it throw?</h4><div class="xgrid msmall">' + ITEMS.map((q) => '<button type="button" class="xcard' + (d.item === q[0] ? ' on' : '') + '" data-item="' + q[0] + '">' + pic('item' + q[0], 44, 24) + '<b>' + q[1] + '</b></button>').join('') + '</div>' +
+      '<h4>What does it throw?</h4><div class="xgrid mksm">' + ITEMS.map((q) => '<button type="button" class="xcard' + (d.item === q[0] ? ' on' : '') + '" data-item="' + q[0] + '">' + pic('item' + q[0], 44, 24) + '<b>' + q[1] + '</b></button>').join('') + '</div>' +
       row('How much', MANY, d.many, 'many') +
-      '<h4>Helpers after each hit</h4><div class="xgrid msmall">' + [''].concat(X.foes()).map((f) => '<button type="button" class="xcard' + (d.help === f ? ' on' : '') + '" data-help="' + f + '">' + (f ? pic('f:' + f, 44, 30) + '<b>' + escAttr(X.foeName(f)) + '</b>' : '<b>Nobody</b>') + '</button>').join('') + '</div>';
+      '<h4>Helpers after each hit</h4><div class="xgrid mksm">' + [''].concat(X.foes()).map((f) => '<button type="button" class="xcard' + (d.help === f ? ' on' : '') + '" data-help="' + f + '">' + (f ? pic('f:' + f, 44, 30) + '<b>' + escAttr(X.foeName(f)) + '</b>' : '<b>Nobody</b>') + '</button>').join('') + '</div>';
   } else if (tab === 'fight') {
     h = row('How smart', SMART.map((q) => q[0]), d.smart, 'smart') + '<p class="tiny mlead">' + SMART[d.smart][1] + '</p>' + row('Hits to win', ['1', '2', '3', '4', '5'], d.hearts - 1, 'hearts') + row('Speed', PACE, d.pace, 'pace') + row('Rests', REST, d.rest, 'rest') +
       row('After a hit', ANGRY.map((q) => q[1]), ANGRY.findIndex((q) => q[0] === d.angry), 'angry') + '<h4>What beats it?</h4>' + BEAT.map((q) => '<button type="button" class="xrow mbeat' + (d.beat === q[0] ? ' on' : '') + '" data-beat="' + q[0] + '" aria-pressed="' + (d.beat === q[0]) + '"><span><b>' + q[1] + '</b><small>' + q[2] + '</small></span></button>').join('') +
@@ -547,7 +547,7 @@ function weigh(b) {
 }
 const WEIGHTS = ['Light', 'Medium', 'Heavy'];
 function weightPanel() {
-  const b = nowB(), w = weigh(b), p = X.panel('<h3>⚖️ ' + WEIGHTS[w.lv] + '</h3><p>' + ['Runs well on every phone, even a really old one.', 'Still fine on an old phone. There is room for more.', 'This one is huge! Newer phones and laptops are fine. An old phone may ask to play it on Low.'][w.lv] + '</p><p class="tiny">In this level: ' + w.kinds.foes + (w.kinds.foes === 1 ? ' enemy' : ' enemies') + ', ' + (b.x ? b.x.t.length : 0) + ' pieces' + (w.kinds.boss ? ' and a boss' : '') + '. Things close together weigh the most.</p><button type="button" class="bopt go" id="wOk">Got it</button>');
+  const b = nowB(), w = weigh(b), n = b.x ? b.x.t.filter((t) => t[0] !== 'boss').length : 0, p = X.panel('<h3>⚖️ ' + WEIGHTS[w.lv] + '</h3><p>' + ['Runs well on every phone, even a really old one.', 'Still fine on an old phone. There is room for more.', 'This one is huge! Newer phones and laptops are fine. An old phone may ask to play it on Low.'][w.lv] + '</p><p class="tiny">In this level: ' + w.kinds.foes + (w.kinds.foes === 1 ? ' enemy' : ' enemies') + ', ' + n + (n === 1 ? ' piece' : ' pieces') + (w.kinds.boss ? ' and a boss' : '') + '. Things close together weigh the most.</p><button type="button" class="bopt go" id="wOk">Got it</button>');
   $('#wOk', p).addEventListener('click', () => { SFX.click(); bPanelClose(); });
 }
 
@@ -579,7 +579,7 @@ const LESSONS = {
     '.stage .mk canvas{position:static;inset:auto;touch-action:auto;image-rendering:pixelated;display:block;transform:none}.stage .mk canvas#mkShow{width:100%;height:auto;min-height:0;flex:0 1 auto;object-fit:contain;border:2px solid var(--panel2);border-radius:8px;box-sizing:border-box}' +
     '.stage .bpanel .mksay{margin:0;font-size:12px;line-height:1.25;flex:1 1 auto;min-height:15px;overflow:auto}.mkgo{display:flex;gap:5px;flex-wrap:wrap}.mkgo .bopt{flex:1 1 auto;min-height:38px;justify-content:center}' +
     '.mrow{display:flex;align-items:center;gap:8px;margin:0 0 6px}.mrow>b{flex:0 0 74px;font-size:13px}.mchips{display:flex;flex-wrap:wrap;gap:4px}.stage .mchip{min-height:34px;padding:0 10px}.mkcol{width:34px;height:34px;border-radius:8px;border:3px solid #11132b;outline:2px solid var(--panel2);cursor:pointer;padding:0}.mkcol.on{outline-color:var(--gold);outline-width:3px}' +
-    '.mk .xcard canvas{width:60px;height:auto}.mk .msmall .xcard{min-height:54px}.mk .msmall .xcard canvas{width:52px}.mnum{position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#1b1220;font:700 12px/18px sans-serif}' +
+    '.mk .xcard canvas{width:60px;height:auto}.mk .mksm .xcard{min-height:54px}.mk .mksm .xcard canvas{width:52px}.mnum{position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#1b1220;font:700 12px/18px sans-serif}' +
     '.stage .bpanel .mlead{margin:0 0 6px;color:var(--dim)}.xrow.mbeat.on{border-color:var(--gold);background:#2b2d5a}.mline{display:block;margin:0 0 8px;font-size:13px}.mline b{display:block;margin-bottom:3px}' +
     '.mktour{background:var(--gold);color:#1b1220;border-radius:6px;padding:6px 9px;font-size:14px;line-height:1.25;flex:none}.mktour[hidden]{display:none}.mk .hl{box-shadow:0 0 0 3px var(--gold);animation:mkhl 1s infinite alternate}@keyframes mkhl{to{box-shadow:0 0 0 6px rgba(246,196,69,.55)}}' +
     '.stage .bpanel.vd{left:50%;right:auto;transform:translateX(-50%);width:min(400px,92%);top:auto;bottom:62px;text-align:center;font-size:15px;gap:8px;padding:12px 14px}.vd h3{font-size:20px}.vd .btnrow{justify-content:center;flex-wrap:wrap}.vd .bopt{min-height:40px}.mkpips{display:flex;gap:5px;justify-content:center}.mkpips i{width:26px;height:26px;border-radius:50%;font:700 15px/26px sans-serif;text-align:center;background:#e8364b;color:#fff}.mkpips i.w{background:var(--mint);color:#11331f}' +

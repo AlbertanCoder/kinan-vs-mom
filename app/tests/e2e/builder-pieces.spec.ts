@@ -159,8 +159,8 @@ test.describe('no internet', () => {
     await page.waitForFunction(async () => { for (const n of await caches.keys()) if (await (await caches.open(n)).match('./builder/builder.js')) return !!navigator.serviceWorker.controller; return false; }, null, { timeout: 60_000 });
     await context.setOffline(true); await page.goto(BASE); await ready(page);
     expect(await page.evaluate(() => fetch('/docs/?x=' + Math.random()).then((r) => r.ok, () => false)), 'really offline').toBe(false);
-    await page.evaluate(() => (window as unknown as Win).__k11.builder.make('short')); await expect(page.locator('#bMore')).toBeAttached();
-    await allOpen(page); if (await page.locator('#bTourSkip').count()) await press(page, '#bTourSkip'); await press(page, '#bMore'); await press(page, '[data-piece=boss]'); await page.evaluate(() => (window as unknown as Win).__k11.builder.view(256, 0)); await drag(page, 28, 9, 28, 9); await expect(page.locator('#mkShow')).toBeAttached(); await press(page, '#mkOk');   /* the boss maker too */
+    await allOpen(page); await page.evaluate(() => (window as unknown as Win).__k11.builder.make('short')); await expect(page.locator('#bMore')).toBeAttached();
+    if (await page.locator('#bTourSkip').count()) await press(page, '#bTourSkip'); await press(page, '#bMore'); await press(page, '[data-piece=boss]'); await page.evaluate(() => (window as unknown as Win).__k11.builder.view(256, 0)); await drag(page, 28, 9, 28, 9); await expect(page.locator('#mkShow')).toBeAttached(); await press(page, '#mkOk');   /* the boss maker too */
     await press(page, '#bPlay'); await expect(page.locator('#bBackBtn')).toBeVisible();
     await context.setOffline(false);
   });
