@@ -101,7 +101,8 @@ const P={
   home(X,Y,roof){shadow(X+10,Y+1,13,3);box('#f6ead2',X,Y-12,20,12);px('#1b1220',X-3,Y-20,26,9);px(roof||'#e8364b',X-2,Y-19,24,7);px('rgba(255,255,255,.4)',X-2,Y-19,24,2);box('#7ec8ff',X+3,Y-9,4,4);box('#7ec8ff',X+13,Y-9,4,4);px('#8a5426',X+8,Y-6,4,6);},
   fence(X,Y,n){for(let i=0;i<n;i++){px('#1b1220',X+i*4-1,Y-7,3,8);px('#ffffff',X+i*4,Y-6,1,6);}px('#ffffff',X-1,Y-4,n*4,1);},
   tower(X,Y,w,h,c,win){shadow(X+w/2,Y+1,w*0.7,3);box(c,X,Y-h,w,h);px('rgba(255,255,255,.22)',X,Y-h,3,h);px('rgba(0,0,0,.15)',X+w-3,Y-h,3,h);for(let yy=Y-h+4;yy<Y-6;yy+=6)for(let xx=X+4;xx<X+w-4;xx+=5)px(win||'#d6eaf4',xx,yy,3,3);},
-  sign(X,Y,a,b){px('#1b1220',X+14,Y-10,2,10);box('#2f7d32',X,Y-30,44,20);px('#ffffff',X+1,Y-29,42,1);txt(a,X+3,Y-27,'#ffffff',6,1);if(b)txt(b,X+3,Y-20,'#f6c445',6,1);},
+  sign(X,Y,a,b){const w=Math.max(44,Math.ceil(Math.max(bfWidth(a,6),b?bfWidth(b,6):0))+6);   /* (as wide as its words: WELCOME TO ran over the edge) */
+    px('#1b1220',X+14,Y-10,2,10);box('#2f7d32',X,Y-30,w,20);px('#ffffff',X+1,Y-29,w-2,1);txt(a,X+3,Y-27,'#ffffff',6,1);if(b)txt(b,X+3,Y-20,'#f6c445',6,1);},
   label(X,Y,s,c){if(LBL){LBL.push([X,Y,s,c]);return;}Y+=8;const w=bfWidth(s,8)+8;px('rgba(17,19,43,.88)',X-w/2,Y,w,12);px('rgba(255,255,255,.18)',X-w/2,Y,w,1);txt(s,X-w/2+4,Y+2,c||'#ffffff',8,1);},
   /* ---- Saskatoon ---- */
   kinanHouse(X,Y){shadow(X+43,Y+2,48,5);box('#f6ead2',X,Y-48,86,48);px('#e2d4b4',X,Y-25,86,1);px('#1b1220',X-6,Y-67,98,20);px('#e8364b',X-5,Y-66,96,18);px('#ff7a88',X-5,Y-66,96,4);px('#a8243a',X-5,Y-51,96,3);box('#8a5a32',X+65,Y-76,8,13);

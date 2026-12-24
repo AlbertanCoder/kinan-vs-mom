@@ -7381,6 +7381,7 @@ function arenaNext(b, ph, A) {
 function arenaTired(b, ph, A, how) {
   b.state = how; b.t = Math.round(ph.tired * (A.helped ? 1.4 : 1) * (tough().soft ? 1.3 : 1)) + (how === 'dizzy' ? 20 : 0); b.vx = 0;
   A.marks = []; A.ring = null;
+  for (const q of pops) if (q.soon) q.t = 0;   /* "WAIT TILL HE'S TIRED" is over: it lay right across the word above the arrow */
   if (ph.calm) { A.noteGot = false; for (let k = 0; k < 6; k++) part(b.x + b.w / 2 + rand(-12, 12), b.y + rand(-4, 8), { vx: rand(-0.4, 0.4), vy: rand(-1, -0.4), g: -0.01, life: 70, max: 70, size: 3, color: '#f6c445', type: 'heart' }); }   /* the music worked: he settles */
   if (A.kind === 'goalie') { b.h = 14; b.y = A.floorY - b.h; }
   if (A.K.tall) arenaSize(A, A.K.w, A.K.tall);   /* World 7: the slug stretches up to catch its breath: its head is the soft spot */
@@ -7388,7 +7389,7 @@ function arenaTired(b, ph, A, how) {
   if (A.K.caps) { arenaCapSpawn(A); arenaLog(A, how); return; }   /* World 8: the Raccoon King sits down to count his treasure: a bottle cap glints */
   if (A.K.locks) { A.pads = null; A.walls = null; arenaLockSpawn(A); arenaLog(A, how); return; }   /* World 9: the firewall rests: a logic lock glows */
   if (A.K.task) { x11Rest(A); arenaLog(A, how); return; }   /* World 11: a heart piece, a lost drone, a glowing rock, a pad, a vent, pixels */
-  if (!A.saidStomp) { A.saidStomp = true; pop(b.x - 8, b.y - 26, (A.K.pat || 'STOMP') + ' NOW!', 70, '#f6c445'); }
+  if (!A.saidStomp) { A.saidStomp = true; A.nowT = frame + 70; }   /* the first time, the gold arrow itself says "STOMP NOW!" (a second label floated right through its word) */
   arenaLog(A, how);
 }
 /* World 8 (caps): the next shiny bottle cap glints at its spot (unless one is already out or in Kinan's hand: a cap
@@ -7778,7 +7779,11 @@ function arenaContact(A) {
     if ((b.state === 'tired' || b.state === 'dizzy') && b.inv <= 0 && !A.K.caps && !A.K.task) { arenaHit(b, A); return; }   /* World 8: the King is never stomped: he trades (World 11: nobody is) */
     if (b.state === 'friend') { P.vy = -5; P.y = headY - P.h; arenaHug(A); return; }
     P.vy = -5.6; P.y = headY - P.h; P.cuttable = false;   /* not tired yet: he bounces off, unhurt */
-    if (b.hintT <= 0) { b.hintT = 100; pop(b.x - 20, b.y - 18, A.K.caps && (b.state === 'tired' || b.state === 'dizzy') ? 'BRING HIM THE SHINY BOTTLE CAP!' : A.K.task && (b.state === 'tired' || b.state === 'dizzy') ? x11Nudge(A) : A.K.soon || 'TOO SOON! WAIT TILL ' + A.K.she + "'S TIRED", 60, '#9fe0ff'); SFX.click(); }
+    if (b.hintT <= 0) {
+      const word = A.K.caps && (b.state === 'tired' || b.state === 'dizzy') ? 'BRING HIM THE SHINY BOTTLE CAP!' : A.K.task && (b.state === 'tired' || b.state === 'dizzy') ? x11Nudge(A) : A.K.soon || 'TOO SOON! WAIT TILL ' + A.K.she + "'S TIRED";
+      const half = Math.min(word.length * 2.6 + 4, (A.gateR - A.gateL - 1) * T / 2);   /* (a pop is centred on its x: by a gate, half the words were off the screen) */
+      b.hintT = 100; pop(clamp(b.x - 20, (A.gateL + 1) * T + half - 5, A.gateR * T - half - 5), b.y - 18, word, 60, '#9fe0ff'); pops[pops.length - 1].soon = 1; SFX.click();
+    }
     return;
   }
   if (!overlap(P, b)) return;
@@ -7826,7 +7831,7 @@ function arenaHit(b, A, lamp) {
     SFX.hit(); SFX.stomp();
     P.vy = (input.jump || padIn.jump) ? F.STOMP_HIGH : F.STOMP_LOW; P.y = b.y - P.h; P.cuttable = false; P.squash = 5;
     sparks(b.x + b.w / 2, b.y + 2, 16, ['#f6c445', '#fff', '#ff6fae']);
-    pop(b.x - 4, b.y - 14, A.K.bonk || 'BONK!', 40, '#ff6fae');
+    pop(besideKinan(b.x - 4 + (P.x + P.w / 2 - b.x - 1), b.y - 14, A.K.bonk || 'BONK!'), b.y - 14, A.K.bonk || 'BONK!', 40, '#ff6fae');
   }
   arenaLog(A, 'hit', lamp ? (lamp.task ? { hp: b.hp, task: A.K.task, hug: !!lamp.hug } : lamp.cap ? { hp: b.hp, cap: true } : lamp.lock ? { hp: b.hp, lock: true } : lamp.xf ? { hp: b.hp, xf: A.K.xf } : { hp: b.hp, lamp: true }) : { hp: b.hp });
   A.shots = A.shots.filter((s) => s.friendly); A.marks = []; A.ring = null; A.note = null; A.noteGot = false; A.ink = null;
@@ -12865,12 +12870,18 @@ function updateBro() {
 /* ============================================================
    ENEMIES
    ============================================================ */
+/* a hit word starts beside Kinan, behind his back, not on his face as he bounces up through it */
+function besideKinan(x, y, word) {
+  if (Math.abs(x + 5 - P.x - P.w / 2) > 18 || Math.abs(y - P.y - P.h / 2) > 26) return x;
+  return P.x + P.w / 2 - 5 - (P.face < 0 ? -1 : 1) * (13 + word.length * 2.5);
+}
 function killFoe(f, txt) {
   if (!f.alive) return;
   f.alive = false; f.dead = 0;
   const mult = bumpCombo();
   addScore(50 * mult);
-  pop(f.x + 2, f.y - 6, (txt || 'BONK') + (mult > 1 ? ' x' + mult : ''), 30, mult > 2 ? '#ff6fae' : '#f6c445');
+  const word = (txt || 'BONK') + (mult > 1 ? ' x' + mult : '');
+  pop(besideKinan(f.x + 2, f.y - 6, word), f.y - 6, word, 30, mult > 2 ? '#ff6fae' : '#f6c445');
   sparks(f.x + 6, f.y + 6, 10, ['#f6c445', '#fff', '#ff8a3d']);
   dust(f.x + 6, f.y + 12, 4);
   if (f.loot) { const n = f.loot; f.loot = 0; addCandle(n); pop(f.x, f.y - 16, xLevel() ? 'GOT IT BACK!' : '+1 candle back!', 34, '#f6c445'); if (L && L.snatch) L.gotBack = (L.gotBack || 0) + n; }   /* a magpie drops what it grabbed (World 8: a raccoon too) */
@@ -19140,10 +19151,13 @@ function drawBackdrop(th, i) {
     ctx.globalAlpha = 1;
     for (let k = -1; k < 5; k++) {
       const x = k * 128 - (p3 % 128);
-      ctx.strokeStyle = 'rgba(40,26,16,.4)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(x + 64, 0); ctx.lineTo(x + 64, 20); ctx.stroke();
-      ctx.fillStyle = 'rgba(40,26,16,.45)'; ctx.beginPath(); ctx.arc(x + 64, 30, 13, 0, 6.284); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(x + 60, 26, 4, 0, 6.284); ctx.fill();
+      if (x + 90 < 0 || x + 40 > W) continue;
+      glowDisc(x + 64, 38, 26, 'rgba(255,250,215,.9)', 0.8);   /* a real hanging lamp with a warm light (they were big dark balls) */
+      ctx.fillStyle = 'rgba(70,38,20,.75)'; ctx.fillRect(x + 63, 0, 2, 20);
+      ctx.fillStyle = '#fff6cf'; ctx.beginPath(); ctx.arc(x + 64, 33, 5, 0, 6.284); ctx.fill();
+      ctx.fillStyle = '#b8453a'; ctx.beginPath(); ctx.moveTo(x + 60, 19); ctx.lineTo(x + 68, 19); ctx.lineTo(x + 78, 33); ctx.lineTo(x + 50, 33); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.moveTo(x + 60, 19); ctx.lineTo(x + 63, 19); ctx.lineTo(x + 58, 33); ctx.lineTo(x + 50, 33); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(60,20,16,.35)'; ctx.fillRect(x + 50, 32, 28, 1);
     }
     for (let k = 0; k < 7; k++) {
       const x = ((k * 71 + frame * 0.25) % (W + 60)) - 30;
@@ -19164,7 +19178,7 @@ function drawBackdrop(th, i) {
       ctx.fillStyle = 'rgba(80,45,20,.18)'; ctx.fillRect(x + 8, 124, 36, 18); ctx.fillRect(x + 52, 124, 36, 18);
       ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(x + 24, 131, 3, 3); ctx.fillRect(x + 68, 131, 3, 3);
     }
-    ctx.fillStyle = 'rgba(80,45,20,.35)'; ctx.fillRect(0, GROUND * T - 18, W, 18);
+    ctx.fillStyle = 'rgba(80,45,20,.35)'; ctx.fillRect(0, GROUND * T - 18, W, 34);   /* (down to the trail: a bright strip shone behind everybody's legs) */
   }
   else if (th.bg === 'lego') {
     for (let k = -1; k < 5; k++) {
@@ -19179,9 +19193,10 @@ function drawBackdrop(th, i) {
     }
     for (let k = -1; k < 4; k++) {
       const x = k * 170 - (p2 % 170);
-      ctx.fillStyle = th.mid; ctx.fillRect(x, 96, 56, GROUND * T - 96);
-      ctx.fillStyle = 'rgba(255,255,255,.30)';
-      for (let s = 0; s < 3; s++) { ctx.beginPath(); ctx.arc(x + 10 + s * 18, 92, 5, 0, 6.284); ctx.fill(); }
+      ctx.fillStyle = th.mid; ctx.fillRect(x, 96, 56, 12 * T - 96);   /* (down to the trail: the towers hung one block above it) */
+      ctx.fillStyle = 'rgba(0,0,0,.14)'; for (let y = 112; y < 192; y += 16) ctx.fillRect(x, y, 56, 1); ctx.fillRect(x + 52, 96, 4, 96);
+      ctx.fillStyle = '#4a8fc6'; for (let s = 0; s < 3; s++) ctx.fillRect(x + 5 + s * 18, 91, 10, 5);   /* studs, like on every other brick here */
+      ctx.fillStyle = 'rgba(255,255,255,.35)'; for (let s = 0; s < 3; s++) ctx.fillRect(x + 5 + s * 18, 91, 10, 1);
       ctx.fillStyle = '#e8364b'; ctx.fillRect(x + 8, 118, 14, 9);
       ctx.fillStyle = '#f6c445'; ctx.fillRect(x + 30, 140, 16, 9);
       ctx.fillStyle = '#44c55a'; ctx.fillRect(x + 10, 160, 11, 7);
@@ -19189,8 +19204,11 @@ function drawBackdrop(th, i) {
       ctx.fillStyle = 'rgba(255,255,255,.55)';
       ctx.fillRect(x + 10, 116, 3, 2); ctx.fillRect(x + 33, 138, 3, 2);
     }
-    ctx.fillStyle = 'rgba(0,0,0,.12)';
-    for (let k = -1; k < 6; k++) ctx.fillRect(k * 120 - (p3 % 120) + 20, 140, 40, 10);
+    for (let k = -1; k < 5; k++) {   /* a low wall of big bricks along the street (they were grey bars hanging in the sky, just like platforms) */
+      const x = k * 120 - (p3 % 120);
+      ctx.fillStyle = 'rgba(255,255,255,.26)'; ctx.fillRect(x, 172, 60, 20); ctx.fillRect(x + 6, 168, 10, 4); ctx.fillRect(x + 25, 168, 10, 4); ctx.fillRect(x + 44, 168, 10, 4);
+      ctx.fillStyle = 'rgba(10,60,110,.16)'; ctx.fillRect(x + 60, 172, 60, 20); ctx.fillRect(x + 66, 168, 10, 4); ctx.fillRect(x + 85, 168, 10, 4); ctx.fillRect(x + 104, 168, 10, 4);
+    }
   } else if (th.bg === 'studio') {
     const cg = ctx.createLinearGradient(0, 0, 0, GROUND * T);
     cg.addColorStop(0, '#cdf7e7'); cg.addColorStop(1, '#8fdcb9');
@@ -19230,10 +19248,17 @@ function drawBackdrop(th, i) {
     ctx.beginPath(); ctx.moveTo(-40, 190);
     for (let x = -40; x <= W + 40; x += 8) ctx.lineTo(x, 132 + Math.sin((x + p1) / 60) * 12);
     ctx.lineTo(W + 40, 210); ctx.lineTo(-40, 210); ctx.fill();
+    const strata = L && (L.levelId === '6-3' || L.levelId === '6-7' || L.levelId === '6-8');   /* the badlands: bands of coloured rock in the hills ("Look at those stripes!") */
+    const bands = (y0, amp, len, p, cols) => {   /* one wave of the hill is drawn once and kept, then laid side by side */
+      const per = 2 * Math.PI * len, img = w3Cache('bands:' + len, Math.ceil(per) + 1, 60, (g, w) => cols.forEach((c, k) => { g.strokeStyle = c; g.lineWidth = 3; g.beginPath(); for (let x = -8; x <= w + 8; x += 4) g.lineTo(x, 14 + k * 7 + Math.sin(x / len) * amp); g.stroke(); }));
+      for (let o = -(((p % per) + per) % per); o < W; o += per) { const a = Math.round(o), b = Math.round(o + per); ctx.drawImage(img, 0, 0, b - a, 60, a, y0 - 14, b - a, 60); }
+    };
+    if (strata) bands(139, 11, 60, p1, ['rgba(255,226,180,.5)', 'rgba(120,40,30,.28)', 'rgba(255,214,160,.42)', 'rgba(120,40,30,.24)', 'rgba(255,214,160,.3)']);
     ctx.fillStyle = th.mid;
     ctx.beginPath(); ctx.moveTo(-40, 210);
     for (let x = -40; x <= W + 40; x += 8) ctx.lineTo(x, 160 + Math.sin((x + p2) / 44) * 10);
     ctx.lineTo(W + 40, 220); ctx.lineTo(-40, 220); ctx.fill();
+    if (strata) { bands(167, 9, 44, p2, ['rgba(255,214,160,.38)', 'rgba(60,20,20,.25)', 'rgba(255,214,160,.26)']); }
     for (let k = -1; k < 4; k++) {
       const x = k * 150 - (p3 % 150);
       /* one shape: painted one over the other, the see-through parts of a tree showed as rings and a trunk inside the leaves */
@@ -19264,7 +19289,7 @@ function drawBackdrop(th, i) {
       ctx.arc(x - 2, y + r * 0.7, r * 0.5, 0, 6.284);
       ctx.fill();
     }
-    ctx.fillStyle = 'rgba(30,20,40,.28)'; ctx.fillRect(0, GROUND * T - 10, W, 10);
+    ctx.fillStyle = 'rgba(30,20,40,.28)'; ctx.fillRect(0, GROUND * T - 10, W, 26);   /* (down to the trail, like the kitchen's) */
   }
   else if (th.bg === 'school') {
     glowDisc(372, 40, 40, 'rgba(255,240,170,.75)', 0.7);
@@ -19275,6 +19300,7 @@ function drawBackdrop(th, i) {
       ctx.beginPath(); ctx.arc(x, y, 14, 0, 6.284); ctx.arc(x + 18, y - 6, 18, 0, 6.284); ctx.arc(x + 38, y, 13, 0, 6.284); ctx.fill();
     }
     ctx.fillStyle = 'rgba(60,80,110,.4)'; ctx.fillRect(0, 96, W, 74);
+    ctx.fillStyle = '#8fb07a'; ctx.fillRect(0, 168, W, 24); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(0, 168, W, 1);   /* the school's lawn: the fence, the slide and the swings stood on a strip of sky */
     ctx.fillStyle = 'rgba(255,240,180,.5)';
     for (let k = 0; k < 10; k++) ctx.fillRect(24 + k * 44, 112, 20, 26);
     ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(0, 96, W, 5);
@@ -19357,7 +19383,7 @@ function drawBackdrop(th, i) {
       ctx.fillStyle = 'rgba(255,255,255,.10)';
       ctx.fillRect(x, 92, 2, 96);
     }
-    ctx.fillStyle = 'rgba(8,8,24,.5)'; ctx.fillRect(0, 150, W, 30);
+    ctx.fillStyle = 'rgba(8,8,24,.5)'; ctx.fillRect(0, 150, W, 42);   /* (down to the trail: a lighter strip shone behind everybody's legs) */
   } else if (th.bg === 'cake') {
     glowDisc(W / 2, 190, 170, 'rgba(255,120,50,.5)', 0.8);
     ctx.fillStyle = th.far;
@@ -19425,7 +19451,7 @@ function drawBackdrop(th, i) {
     if (gy > 176) { ctx.fillStyle = th.top || th.ground; ctx.fillRect(-8, 176, W + 16, gy - 176); ctx.fillStyle = th.sunny || (xm ? 'rgba(48,72,150,.45)' : 'rgba(0,0,0,.38)'); ctx.fillRect(-8, 176, W + 16, gy - 176); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(-8, 176, W + 16, 1); }
     drawEarth(th, gy, p3);
   }
-  if (L && !W2BG[th.bg] && th.bg !== 'galaxy') drawEarth(th, 13 * T - (camY <= 0 ? Math.round(camY * 0.6) : 0), p3);   /* World 1 and the like: the foot of a pit showed bright sky or wall; now it looks like the hole it is (from one block down: a dip in the trail keeps its hills) */
+  if (L && !W2BG[th.bg] && th.bg !== 'galaxy') { drawEarth(th, 13 * T - (camY <= 0 ? Math.round(camY * 0.6) : 0), p3); drawPitWalls(th, p3); }   /* World 1 and the like: the foot of a pit showed bright sky or wall; now it looks like the hole it is (from one block down: a dip in the trail keeps its hills) */
   /* soft ground fog (it goes on to the bottom: it used to stop at a hard line behind everybody's legs) */
   const fg = ctx.createLinearGradient(0, GROUND * T - 34, 0, GROUND * T + 6);
   fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, dark ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.16)');
@@ -19434,11 +19460,25 @@ function drawBackdrop(th, i) {
 /* the earth behind a pit: big stones in the ground's own colour, darker the deeper; one picture per colour */
 const earthKept = {};
 function drawEarth(th, gy, p3) { if (gy < H + 8) ctx.drawImage(earthWall(th.ground), (((-8 - p3) % 32) + 32) % 32, 0, W + 16, H + 8 - gy, -8, gy, W + 16, H + 8 - gy); }
+/* a real pit (no ground all the way down) gets its earth wall right up to the rim: with one block of sky left on top it looked like a shallow, flat ditch */
+function drawPitWalls(th, p3) {
+  if (camY !== 0) return;
+  const gy = 12 * T, off = (((-8 - p3) % 32) + 32) % 32, end = Math.min(L.w - 1, Math.floor(camX / T) + 28);
+  const hole = (c) => c >= 0 && c < L.w && !tileAt(c, 12) && !tileAt(c, 13) && !tileAt(c, 14);
+  let tx = Math.max(0, Math.floor(camX / T)); while (hole(tx) && hole(tx - 1)) tx--;
+  for (; tx <= end; tx++) {
+    if (!hole(tx)) continue;
+    const c0 = tx; while (hole(tx + 1)) tx++;
+    if (!tileAt(c0 - 1, 12) || !tileAt(tx + 1, 12)) continue;   /* (a pit at the bottom of a dip has its rim lower down) */
+    const a = Math.max(-8, c0 * T - Math.round(camX)), w = Math.min(W + 8, (tx + 1) * T - Math.round(camX)) - a;
+    if (w > 0) ctx.drawImage(earthWall(th.ground), off + a + 8, 0, w, H - gy, a, gy, w, H - gy);
+  }
+}
 function earthWall(col) {
   if (earthKept[col]) return earthKept[col];
   const c = earthKept[col] = document.createElement('canvas'), w = c.width = W + 64, h = c.height = H - 176 + 16, x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
   x.fillStyle = col; x.fillRect(0, 0, w, h);
-  g.addColorStop(0, 'rgba(0,0,0,.40)'); g.addColorStop(0.8, 'rgba(0,0,0,.62)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  g.addColorStop(0, 'rgba(0,0,0,.40)'); g.addColorStop(0.75, 'rgba(0,0,0,.88)'); x.fillStyle = g; x.fillRect(0, 0, w, h);   /* (nearly black at the bottom: a hole, not a floor) */
   for (let r = 0; r * 12 < h; r++) for (let k = -1; k * 32 < w; k++) {
     const sx = k * 32 + (r % 2) * 16, sy = r * 12;
     x.fillStyle = 'rgba(0,0,0,.20)'; x.fillRect(sx, sy + 11, 32, 1); x.fillRect(sx, sy, 1, 11);
@@ -19558,10 +19598,27 @@ function drawArch(tx, ty) {
      (the frame already shifted it by -camY), so no camY here: subtracting it again made the arch slide (Shad, 2026-10-29) */
   const gx = (tx - 1) * T - Math.round(camX), gy = (ty + 1) * T;
   if (gx <= -80 || gx >= W + 80) return;
-  ctx.fillStyle = '#f4f1e8'; ctx.fillRect(gx, gy - 42, 6, 42); ctx.fillRect(gx + 32, gy - 42, 6, 42);
-  ctx.fillStyle = '#d8b46a'; ctx.fillRect(gx - 4, gy - 50, 44, 8);
-  ctx.fillStyle = '#f6c445'; ctx.fillRect(gx + 13, gy - 58, 12, 9);
-  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(gx + 1, gy - 40, 1, 40); ctx.fillRect(gx + 33, gy - 40, 1, 40);
+  if (!archKept) archKept = paintArch();
+  ctx.drawImage(archKept, gx - 6, gy - 62);
+}
+/* the arch, drawn once and kept: white posts on stone feet, a wooden beam with a string of flags, a golden gift on top
+   (it was three plain boxes, and it stands at the end of every level) */
+let archKept = null;
+function paintArch() {
+  const c = document.createElement('canvas'); c.width = 50; c.height = 62;
+  const x = c.getContext('2d'), R = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+  for (const a of [6, 38]) {
+    R('#1b1220', a - 1, 19, 8, 43); R('#f4f1e8', a, 20, 6, 41); R('#c9c4d4', a + 4, 20, 2, 41); R('#ffffff', a, 20, 1, 41);
+    for (let y = 27; y < 54; y += 9) R('rgba(60,50,80,.22)', a, y, 6, 1);
+    R('#1b1220', a - 2, 55, 10, 7); R('#8d93a3', a - 1, 56, 8, 5); R('#b9bfcc', a - 1, 56, 8, 1); R('#6d7484', a - 1, 60, 8, 1);
+  }
+  ['#e8364b', '#f6c445', '#3fa9f5', '#44c55a'].forEach((col, k) => { const fx = 14 + k * 6; R(col, fx, 21, 5, 2); R(col, fx + 1, 23, 3, 2); R(col, fx + 2, 25, 1, 2); R('rgba(0,0,0,.2)', fx, 21, 5, 1); });   /* the flags */
+  R('#1b1220', 1, 11, 46, 10); R('#c98f4a', 2, 12, 44, 8); R('#e6b873', 2, 12, 44, 2); R('#9a6530', 2, 18, 44, 2);
+  R('rgba(90,50,20,.45)', 6, 15, 11, 1); R('rgba(90,50,20,.45)', 24, 16, 14, 1); R('rgba(90,50,20,.45)', 40, 15, 4, 1);
+  for (const a of [8, 40]) R('#5a3818', a, 14, 2, 2);
+  R('#1b1220', 18, 2, 14, 10); R('#f6c445', 19, 3, 12, 8); R('#ffe48a', 19, 3, 12, 2); R('#d99a24', 19, 9, 12, 2);   /* the golden gift */
+  R('#e8364b', 24, 3, 2, 8); R('#1b1220', 20, 0, 10, 3); R('#e8364b', 21, 1, 3, 2); R('#e8364b', 26, 1, 3, 2); R('#ff8a9a', 24, 1, 2, 2);
+  return c;
 }
 function drawAreaProps() {
   /* §4.1: every in-level seam is marked by a gate landmark; the level's goal is the same picket arch */
@@ -19763,6 +19820,12 @@ function drawTiles(th) {
   ctx.fillStyle = groundShade; ctx.fillRect(0, GROUND * T, viewW, H - GROUND * T);
 }
 /* which: 0 every block, 1 only the ones that stay still, 2 only the ones that move by themselves; (ox, oy) is the picture's top left in the level */
+/* a slope tile's height at one of its 16 columns, in whole pixels, and the snow or icing on top of the ground in the places that have it */
+function slopeColH(tx, ty, t, px) {
+  const g = SLOPE_GRAD[t], run = slopeRun(tx, ty, t), xIn = px + 0.5;
+  return Math.round(clamp((t === 10 || t === 12) ? g * run + g * (xIn / T) : g * run + g * (1 - xIn / T), 0, T));
+}
+function capCrest(tb) { return tb === 'castle' ? '#eef4ff' : tb === 'cake' ? '#ffeaf2' : tb === 'galaxy' ? '#a5ffe0' : null; }
 function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
   const up = L.up | 0, tb = th.tileBg || th.bg;
   for (let ty = y0; ty <= y1; ty++) {
@@ -19775,19 +19838,18 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
       if (isSlope(t)) {
         /* §5.1 slope shading: 3-tone body, 1 px light rim on the mask line,
            1 px dithered transition row where the tone changes */
-        const g = SLOPE_GRAD[t], run = slopeRun(tx, ty, t);
+        const crest = capCrest(tb);
         for (let px = 0; px < T; px++) {
-          const xIn = px + 0.5;
-          const hRaw = (t === 10 || t === 12) ? g * run + g * (xIn / T) : g * run + g * (1 - xIn / T);
-          const h = clamp(hRaw, 0, T);
+          const h = slopeColH(tx, ty, t, px);
           if (h <= 0) continue;
           const topY = sy + T - h;
           ctx.fillStyle = th.ground; ctx.fillRect(sx + px, topY, 1, h);
-          ctx.fillStyle = th.top; ctx.fillRect(sx + px, topY, 1, Math.min(5, h));
-          ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(sx + px, topY, 1, 1);
-          if (h > 5) { ctx.fillStyle = 'rgba(0,0,0,.17)'; ctx.fillRect(sx + px, topY + 5, 1, 1); }
-          if (h > 8 && ((px + tx) % 2 === 0)) { ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(sx + px, topY + 6, 1, 1); }
-          ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(sx + px, sy + T - 1, 1, 1);
+          ctx.fillStyle = th.top; ctx.fillRect(sx + px, topY, 1, Math.min(6, h));
+          if (crest) { ctx.fillStyle = crest; ctx.fillRect(sx + px, topY, 1, Math.min(3, h)); }   /* (snow on the castle's hills too, not only on its flat ground) */
+          else { ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(sx + px, topY, 1, 1); }
+          if (h > 6) { ctx.fillStyle = 'rgba(0,0,0,.17)'; ctx.fillRect(sx + px, topY + 6, 1, 1); }
+          if (h > 8 && ((px + tx) % 2 === 0)) { ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(sx + px, topY + 7, 1, 1); }
+          if (h > 7) { ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(sx + px, sy + T - 1, 1, 1); }
         }
       } else if (t === 1) {
         ctx.fillStyle = th.ground; ctx.fillRect(sx, sy, T, T);
@@ -19800,14 +19862,24 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
         ctx.fillStyle = 'rgba(255,255,255,.04)'; ctx.fillRect(sx + 2, sy + 9, 5, 1);
         const sp = (tx * 7 + ty * 3) % 4;
         ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(sx + 3 + sp, sy + 9 + ((tx * 5) % 3), 2, 1);
-        if (!solid(tx - 1, ty)) { ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(sx, sy, 1, T); }
-        if (!solid(tx + 1, ty)) { ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(sx + T - 1, sy, 1, T); }
+        if (!solid(tx - 1, ty) && !isSlope(tileAt(tx - 1, ty))) { ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(sx, sy, 1, T); }
+        if (!solid(tx + 1, ty) && !isSlope(tileAt(tx + 1, ty))) { ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(sx + T - 1, sy, 1, T); }
         ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(sx, sy + T - 1, T, 1);
-        if (cap) {
+        const over = cap ? tileAt(tx, ty - 1) : 0;
+        if (isSlope(over)) {   /* under a hill's slope there is no grass: only the thin end of the slope's own grass goes on into this block (a whole cap here made every hill look like a ramp laid over a staircase) */
+          const crest = capCrest(tb);
+          for (let px = 0; px < T; px++) {
+            const h = slopeColH(tx, ty - 1, over, px);
+            if (h < 6) { ctx.fillStyle = th.top; ctx.fillRect(sx + px, sy, 1, 6 - h); }
+            if (h < 3 && crest) { ctx.fillStyle = crest; ctx.fillRect(sx + px, sy, 1, 3 - h); }
+            if (h < 1) { ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(sx + px, sy, 1, 1); }
+            if (h < 7) { ctx.fillStyle = 'rgba(0,0,0,.17)'; ctx.fillRect(sx + px, sy + 6 - h, 1, 1); }
+          }
+        } else if (cap) {
           ctx.fillStyle = th.top; ctx.fillRect(sx, sy, T, 6);
           ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(sx, sy, T, 1);
           ctx.fillStyle = 'rgba(0,0,0,.17)'; ctx.fillRect(sx, sy + 6, T, 1);
-          if (tb === 'outdoor' || tb === 'school') {
+          if (tb === 'outdoor') {   /* (no grass on the school's red rubber ground) */
             ctx.fillStyle = '#2f6b3a';
             for (let k = 0; k < 3; k++) {
               const gx = sx + 2 + ((tx * 7 + k * 5) % 12);
@@ -21193,7 +21265,7 @@ function drawArenaTells() {
     }
     const bob = Math.round(Math.sin(frame / 6) * 2);
     ctx.fillStyle = '#f6c445'; ctx.beginPath(); ctx.moveTo(bcx - 5, headY - 12 + bob); ctx.lineTo(bcx + 5, headY - 12 + bob); ctx.lineTo(bcx, headY - 5 + bob); ctx.fill();
-    const word = A.K.pat || 'STOMP';   /* B2: a calm-him boss gets a PAT */
+    const word = (A.K.pat || 'STOMP') + (frame < (A.nowT || 0) ? ' NOW!' : '');   /* B2: a calm-him boss gets a PAT */
     ctx.font = 'bold 7px monospace'; ctx.fillStyle = '#1b1220'; ctx.fillText(word, bcx + 1, headY - 14 + bob); ctx.fillStyle = '#fff3b0'; ctx.fillText(word, bcx, headY - 15 + bob);
   }
   if (b.state === 'friend') {
@@ -26399,6 +26471,7 @@ const W2BG = {
     ctx.beginPath(); ctx.moveTo(-20, 150);
     for (let x = -20; x <= W + 20; x += 10) { const ox = x + (p1 % 10); ctx.lineTo(x, 112 + ((Math.floor((ox + p1) / 10) * 37) % 17)); ctx.lineTo(x + 5, 130); }
     ctx.lineTo(W + 20, 150); ctx.fill();
+    w3Land(147, '#8b8f98', p2);   /* the gravel yard (the puddles lay on the sky) */
     for (let k = -1; k < 4; k++) {   /* the trailers */
       const x = k * 170 - (p2 % 170);
       ctx.fillStyle = '#e3e6ea'; ctx.fillRect(x, 128, 130, 30);
@@ -26445,6 +26518,7 @@ const W2BG = {
     for (let k = -1; k < 6; k++) { const x = k * 90 - (p3 % 90); ctx.fillRect(x, 168, 80, 4); ctx.fillRect(x + 76, 164, 6, 12); }
   },
   truckyard(th, p1, p2, p3) {
+    w3Land(148, '#8f959e', p2);   /* the yard under the trucks (it was sky) */
     ctx.fillStyle = th.far;   /* the shop */
     for (let k = -1; k < 2; k++) {
       const x = k * 420 - (p1 % 420) + 40;
@@ -26623,6 +26697,14 @@ function w3Lamp(x, top, glow) {   /* a street light */
   if (glow) { glowDisc(x - 4, top + 3, 16, 'rgba(255,226,140,.75)', 0.75); ctx.fillStyle = 'rgba(255,226,140,.10)'; ctx.beginPath(); ctx.moveTo(x - 7, top + 3); ctx.lineTo(x - 1, top + 3); ctx.lineTo(x + 14, 176); ctx.lineTo(x - 22, 176); ctx.fill(); }
   ctx.fillStyle = glow ? '#fff3b0' : '#c9c9cf'; ctx.fillRect(x - 6, top + 2, 4, 2);
 }
+/* the land the things in a scene stand on, from its far edge y down to the trail: a light edge, a few darker furrows (without
+   it trees, tents and booths stood on the bare sky) */
+function w3Land(y, color, p) {
+  ctx.fillStyle = color; ctx.fillRect(-8, y, W + 16, 176 - y);
+  ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(-8, y, W + 16, 1);
+  ctx.fillStyle = 'rgba(40,20,20,.12)';
+  for (let k = -1; k < 8; k++) { const x = k * 64 - (p % 64); for (let q = 0, yy = y + 5; yy < 174; q++, yy += 7) ctx.fillRect(x + (q * 23) % 64, yy, 8 + (q % 3) * 4, 1); }
+}
 const W3BG = {
   edmroad(th, p1, p2, p3) {
     const sx = 330 - (p1 % 700);
@@ -26654,6 +26736,7 @@ const W3BG = {
     w3Clouds(p1, 'rgba(255,255,255,.7)');
     edmSkyline(th, p1, 126, false);
     edmSkyline({ far: '#77839a' }, p1 + 170, 140, false);
+    w3Land(139, '#8a909c', p2);   /* (no sky in the gaps between the shops) */
     const cols = [['#8a5a4a', '#e8364b'], ['#5f7090', '#2f5fb3'], ['#9a7a4a', '#44c55a'], ['#7a6a8a', '#ffb02e']];
     for (let k = -1; k < 5; k++) {   /* shops along the street, with striped awnings */
       const x = k * 120 - (p2 % 120), kw = k + Math.floor(p2 / 120) + 2520, c = cols[((kw % 4) + 4) % 4];
@@ -26756,6 +26839,7 @@ const W3BG = {
   jobsite(th, p1, p2, p3) {
     w3Clouds(p1, 'rgba(255,255,255,.75)');
     edmSkyline(th, p1, 132, false);
+    w3Land(131, '#c0a27c', p2);   /* the dirt lot */
     for (let k = -1; k < 2; k++) {   /* a tower crane, its hook swinging */
       const x = k * 420 - (p1 % 420) + 280;
       ctx.fillStyle = '#f2c230'; ctx.fillRect(x, 24, 6, 120); ctx.fillRect(x - 74, 22, 176, 4);
@@ -26828,6 +26912,7 @@ const W3BG = {
     ctx.lineTo(W + 20, 130); ctx.fill();
     ctx.fillStyle = 'rgba(110,160,210,.9)'; ctx.fillRect(0, 124, W, 10);   /* the North Saskatchewan River */
     ctx.fillStyle = 'rgba(255,220,160,.7)'; for (let k = 0; k < 9; k++) ctx.fillRect(((k * 53 - p2 * 0.5 + frame * 0.3) % W + W) % W, 127 + (k % 3) * 2, 7, 1);
+    w3Land(133, '#8f9a56', p2);   /* the near bank */
     for (let k = -1; k < 2; k++) {   /* the funicular: a little car going up and down the bank */
       const x = k * 460 - (p2 % 460) + 300, kw = k + Math.floor(p2 / 460) + 2520, t = (Math.sin(frame / 120 + kw) + 1) / 2;
       ctx.strokeStyle = '#c9c9cf'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, 172); ctx.lineTo(x + 84, 108); ctx.stroke(); ctx.lineWidth = 1;
@@ -26835,6 +26920,7 @@ const W3BG = {
       ctx.fillStyle = '#e8364b'; ctx.fillRect(cx - 7, cy - 9, 14, 9); ctx.fillStyle = '#9fd3f5'; ctx.fillRect(cx - 5, cy - 7, 10, 4);
     }
     for (let r = 0; r < 2; r++) {   /* the trees, green and fall gold */
+      if (r) w3Land(155, '#6f8248', p3);
       const sp = r ? 38 : 44, pp = r ? p3 : p2, base = r ? 168 : 146;
       for (let k = -1; k < W / sp + 2; k++) {
         const x = k * sp - (pp % sp), kk = k + Math.floor(pp / sp), gold = (kk * 7) % 3 === 0, tall = 20 + ((kk * 13) % 3) * 5;
@@ -27008,7 +27094,9 @@ function calRockies(p, base, night) {   /* the Rockies, drawn once and kept: gre
       c.beginPath(); c.moveTo(x, y + 30);
       c.lineTo(x + (lx - x) * 0.28, y + 30 + (ly - y) * 0.28); c.lineTo(x + (rx - x) * 0.22, y + 30 + (ry - y) * 0.4); c.closePath(); c.fill();
     }
-    c.fillStyle = night ? 'rgba(0,0,0,.25)' : 'rgba(60,70,100,.25)'; c.fillRect(0, h - 22, w, 22);
+    const g = c.createLinearGradient(0, h - 44, 0, h);   /* the foot fades into the haze (a flat darker bar with a hard edge ran along it) */
+    g.addColorStop(0, night ? 'rgba(0,0,0,0)' : 'rgba(214,222,236,0)'); g.addColorStop(1, night ? 'rgba(0,0,0,.35)' : 'rgba(214,222,236,.6)');
+    c.fillStyle = g; c.globalCompositeOperation = 'source-atop'; c.fillRect(0, h - 44, w, 44); c.globalCompositeOperation = 'source-over';
   });
   for (let k = -1; k < 3; k++) { const x = k * 480 - (p % 480); if (x > W || x + 480 < 0) continue; ctx.drawImage(img, x, base - 90); }
 }
@@ -27047,6 +27135,7 @@ const W4BG = {
     w3Clouds(p1, 'rgba(255,255,255,.75)');
     calRockies(p1, 120, false);
     calSkyline(th, p1, 132, false);
+    w3Land(131, '#a9acb0', p2);   /* the parade street (the crowd stood on the sky) */
     calBunting(p2, 70);
     const fx = ((frame * 0.5) % (W + 360)) - 180;   /* a parade float going by: a giant cowboy hat on a wagon */
     ctx.fillStyle = '#a8422e'; ctx.fillRect(fx, 132, 130, 22); ctx.fillStyle = '#f6c445'; ctx.fillRect(fx, 150, 130, 4);
@@ -27058,6 +27147,7 @@ const W4BG = {
   },
   breakfast(th, p1, p2, p3) {
     calRockies(p1, 118, false);
+    w3Land(117, '#a9bd6c', p2);   /* the breakfast field */
     for (let k = -1; k < 4; k++) {   /* striped tents */
       const x = k * 150 - (p2 % 150) + 10;
       for (let s = 0; s < 6; s++) { ctx.fillStyle = s % 2 ? '#f4f1e8' : '#d8342c'; ctx.beginPath(); ctx.moveTo(x + 60, 84); ctx.lineTo(x + s * 20, 112); ctx.lineTo(x + s * 20 + 20, 112); ctx.fill(); }
@@ -27085,6 +27175,7 @@ const W4BG = {
   },
   rodeo(th, p1, p2, p3) {
     calRockies(p1, 110, false);
+    w3Land(109, '#d2b083', p1);   /* the sandy arena */
     for (let k = -1; k < 3; k++) {   /* the grandstand full of people */
       const x = k * 300 - (p1 % 300) + 30, kk = k + Math.floor(p1 / 300);   /* the crowd keeps its colours while the screen scrolls */
       ctx.fillStyle = '#6d5a4a'; ctx.beginPath(); ctx.moveTo(x, 132); ctx.lineTo(x + 30, 78); ctx.lineTo(x + 230, 78); ctx.lineTo(x + 260, 132); ctx.fill();
@@ -27122,6 +27213,7 @@ const W4BG = {
   },
   midway(th, p1, p2, p3) {
     calRockies(p1, 112, false);
+    w3Land(111, '#c8936c', p2);   /* the fairground */
     for (let k = -1; k < 2; k++) {   /* the big Ferris wheel, turning, its cars lit */
       const cx = k * 420 - (p1 % 420) + 250, cy = 76, r = 52, a0 = frame / 220;
       ctx.strokeStyle = '#f4f1e8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.284); ctx.stroke();
@@ -27159,16 +27251,20 @@ const W4BG = {
       const gx = ((frame * 0.7 + k * 60) % (W + 80)) - 40, gy = 40 + k * 7, wing = Math.floor(frame / 8 + k) % 2 ? -2 : 1;
       ctx.strokeStyle = '#3a3030'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(gx - 5, gy + wing); ctx.lineTo(gx, gy); ctx.lineTo(gx + 5, gy + wing); ctx.stroke(); ctx.lineWidth = 1;
     }
-    for (let k = -1; k < 10; k++) { const x = k * 48 - (p3 % 48); ctx.fillStyle = '#3f6f3a'; ctx.beginPath(); ctx.ellipse(x + 20, 160, 18, 12, 0, 0, 6.284); ctx.fill(); }
+    w3Land(149, '#86b068', p3);   /* the near bank, with its bushes */
+    for (let k = -1; k < 10; k++) { const x = k * 48 - (p3 % 48); ctx.fillStyle = '#4c8046'; ctx.beginPath(); ctx.ellipse(x + 20, 162, 18, 12, 0, Math.PI, 0); ctx.fill(); }
   },
   dinozoo(th, p1, p2, p3) {
     calRockies(p1, 110, false);
+    w3Land(109, '#b5cf8e', p1);   /* the park's meadow */
     const dino = (x, y, s, kind, c) => {   /* simple dinosaur models: a long-neck, a T-rex, a stegosaurus */
       ctx.fillStyle = c;
-      if (kind === 0) { ctx.beginPath(); ctx.ellipse(x, y, 30 * s, 13 * s, 0, 0, 6.284); ctx.fill(); ctx.fillRect(x + 18 * s, y - 50 * s, 7 * s, 46 * s); ctx.beginPath(); ctx.ellipse(x + 24 * s, y - 52 * s, 9 * s, 5 * s, 0, 0, 6.284); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(x - 26 * s, y); ctx.lineTo(x - 62 * s, y + 6 * s); ctx.lineTo(x - 26 * s, y + 6 * s); ctx.fill(); for (const lx of [-18, -6, 8, 20]) ctx.fillRect(x + lx * s, y + 8 * s, 6 * s, 14 * s); }
-      else if (kind === 1) { ctx.beginPath(); ctx.ellipse(x, y, 20 * s, 14 * s, -0.3, 0, 6.284); ctx.fill(); ctx.fillRect(x + 8 * s, y - 30 * s, 18 * s, 16 * s); ctx.fillRect(x + 20 * s, y - 24 * s, 12 * s, 8 * s);
-        ctx.beginPath(); ctx.moveTo(x - 16 * s, y); ctx.lineTo(x - 48 * s, y + 14 * s); ctx.lineTo(x - 14 * s, y + 8 * s); ctx.fill(); ctx.fillRect(x - 6 * s, y + 10 * s, 6 * s, 16 * s); ctx.fillRect(x + 6 * s, y + 10 * s, 6 * s, 16 * s); }
+      /* each one is ONE shape (all corners clockwise): they are see-through, and every overlapping part showed as a darker box; the T-rex has jaws and an eye now, its head was two squares */
+      const go = (...q) => { ctx.moveTo(x + q[0] * s, y + q[1] * s); for (let k = 2; k < q.length; k += 2) ctx.lineTo(x + q[k] * s, y + q[k + 1] * s); ctx.closePath(); };
+      const oval = (ox, oy, rx, ry, rot) => { ctx.moveTo(x + (ox + rx * Math.cos(rot)) * s, y + (oy + rx * Math.sin(rot)) * s); ctx.ellipse(x + ox * s, y + oy * s, rx * s, ry * s, rot, 0, 6.284); };
+      if (kind === 0) { ctx.beginPath(); oval(0, 0, 30, 13, 0); go(16, -8, 18, -50, 25, -50, 29, -4); oval(25, -52, 9, 5, 0); go(-24, -7, -24, 8, -62, 8); for (const lx of [-20, -8, 8, 20]) ctx.rect(x + lx * s, y + 6 * s, 6 * s, 16 * s); ctx.fill(); }
+      else if (kind === 1) { ctx.beginPath(); oval(0, 0, 20, 14, -0.3); go(2, -10, 8, -26, 14, -33, 28, -33, 40, -28, 40, -22, 24, -21, 37, -16, 35, -12, 22, -13, 18, 0); go(-14, -8, -12, 10, -50, 16);
+        go(-9, 8, 3, 8, -1, 18, 4, 26, -7, 26, -6, 18); go(5, 8, 15, 6, 12, 18, 17, 26, 6, 26, 7, 18); go(18, -4, 26, 0, 25, 3, 16, 2); ctx.fill(); ctx.fillStyle = 'rgba(255,248,220,.9)'; ctx.fillRect(x + 20 * s, y - 29 * s, 2, 2); }
       else { ctx.beginPath(); ctx.ellipse(x, y, 26 * s, 12 * s, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 26 * s, y, 52 * s, 6 * s); ctx.fillStyle = '#c96a3a';
         for (let q = 0; q < 5; q++) { ctx.beginPath(); ctx.moveTo(x - 18 * s + q * 9 * s, y - 9 * s); ctx.lineTo(x - 14 * s + q * 9 * s, y - 19 * s); ctx.lineTo(x - 10 * s + q * 9 * s, y - 9 * s); ctx.fill(); } }
     };
@@ -27190,7 +27286,9 @@ const W4BG = {
     const sx = 330 - (p1 % 700);
     glowDisc(sx, 112, 50, 'rgba(255,170,90,.7)', 0.8); ctx.fillStyle = '#ffd48a'; ctx.beginPath(); ctx.arc(sx, 116, 14, Math.PI, 0); ctx.fill();
     calRockies(p1, 120, false);
+    w3Land(119, '#c0a1a6', p1);   /* (no strip of sky under the mountains) */
     edmSkyline({ far: '#7a5a7a' }, p1, 140, false, 0.9);
+    w3Land(139, '#a97f78', p2);   /* the near streets, in the evening light */
     for (let k = -1; k < 2; k++) { const x = k * 430 - (p2 % 430) + 220; if (x > -40 && x < W + 40) calTower(x, 176, 130, false); }   /* the tower, up close */
     const gust = (frame % 300) < 90;   /* the wind: dust and leaves blowing left */
     if (gust) {
@@ -27201,6 +27299,7 @@ const W4BG = {
   },
   skijump(th, p1, p2, p3) {
     calRockies(p1, 108, true);
+    w3Land(107, '#2c2a54', p1);   /* the dark valley (a pink wedge of sky showed under the mountains) */
     ctx.fillStyle = 'rgba(255,240,200,.25)'; for (let k = 0; k < 30; k++) ctx.fillRect(((k * 41 - p1 * 0.5) % W + W) % W, 150 + (k % 4) * 4, 2, 2);   /* the city lights below */
     ctx.fillStyle = th.mid;   /* the hill */
     ctx.beginPath(); ctx.moveTo(-20, 176); ctx.lineTo(-20, 120); ctx.quadraticCurveTo(200, 90, W + 20, 140); ctx.lineTo(W + 20, 176); ctx.fill();
@@ -27405,6 +27504,37 @@ function vanCedar(x, base, h, dark) {   /* a tall cedar: a straight trunk and dr
     ctx.beginPath(); ctx.moveTo(x, ly); ctx.lineTo(x + lw, ly + h * 0.12); ctx.lineTo(x - lw, ly + h * 0.12); ctx.closePath(); ctx.fill();
   }
 }
+/* the museum's skeletons, drawn once and kept: a long-neck and a T-rex on their stands, a flying reptile on strings */
+function museumBones(c) {
+  const bone = '#c9cfdd', dim = '#8b93a8';
+  const curve = (pts, t) => { const u = 1 - t; return [u * u * u * pts[0] + 3 * u * u * t * pts[2] + 3 * u * t * t * pts[4] + t * t * t * pts[6], u * u * u * pts[1] + 3 * u * u * t * pts[3] + 3 * u * t * t * pts[5] + t * t * t * pts[7]]; };
+  const spine = (n, s0, s1, ...pts) => { for (let k = 0; k <= n; k++) { const [x, y] = curve(pts, k / n), s = Math.max(1, Math.round(s0 + (s1 - s0) * k / n)); c.fillStyle = dim; c.fillRect(Math.round(x), Math.round(y) + 1, s, s); c.fillStyle = bone; c.fillRect(Math.round(x), Math.round(y), s, Math.max(1, s - 1)); if (s > 2) c.fillRect(Math.round(x) + 1, Math.round(y) - 1, 1, 1); } };
+  const line = (w, col, ...p) => { c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.beginPath(); c.moveTo(p[0], p[1]); for (let k = 2; k < p.length; k += 2) c.lineTo(p[k], p[k + 1]); c.stroke(); };
+  const leg = (col, ...p) => { line(3, col, ...p); c.fillStyle = col; for (let k = 0; k < p.length; k += 2) { c.beginPath(); c.arc(p[k], p[k + 1], 2.4, 0, 6.284); c.fill(); } };
+  const ribs = (x0, n, y0, len, lean) => { for (let k = 0; k < n; k++) { const x = x0 + k * 5, h = len * (0.7 + 0.3 * Math.sin((k + 0.5) / n * Math.PI)); c.strokeStyle = bone; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y0); c.quadraticCurveTo(x + 6 * lean, y0 + h * 0.6, x - 1, y0 + h); c.stroke(); } };
+  const stand = (x, w) => { c.fillStyle = '#5b6278'; c.fillRect(x, 140, w, 10); c.fillStyle = '#7d859c'; c.fillRect(x, 140, w, 2); c.fillStyle = '#d9b45a'; c.fillRect(x + w / 2 - 9, 144, 18, 4); };
+  /* the long-neck */
+  stand(24, 150);
+  leg(dim, 84, 78, 92, 104, 88, 126, 90, 138); leg(dim, 130, 78, 124, 104, 128, 126, 126, 138);
+  ribs(88, 9, 74, 34, 1);
+  spine(16, 1, 4, 4, 112, 26, 92, 46, 72, 80, 72); spine(12, 4, 4, 80, 72, 96, 66, 116, 68, 132, 72); spine(20, 4, 3, 132, 72, 158, 74, 150, 30, 176, 14);
+  leg(bone, 80, 76, 74, 102, 80, 124, 78, 138); leg(bone, 134, 76, 138, 102, 134, 124, 136, 138);
+  c.fillStyle = bone; c.beginPath(); c.ellipse(184, 13, 9, 5, 0.25, 0, 6.284); c.fill(); c.fillRect(186, 17, 9, 2); c.fillStyle = '#3a4058'; c.fillRect(182, 11, 3, 2);
+  /* the T-rex, its big jaws open */
+  stand(262, 122);
+  leg(dim, 330, 84, 316, 104, 328, 122, 322, 138);
+  ribs(300, 6, 72, 30, -1);
+  spine(16, 1, 4, 408, 88, 384, 72, 360, 74, 330, 78); spine(9, 4, 4, 330, 78, 318, 74, 306, 72, 296, 66); spine(6, 4, 4, 296, 66, 288, 60, 286, 54, 290, 46);
+  leg(bone, 332, 82, 322, 104, 336, 122, 330, 138); line(3, bone, 330, 138, 320, 138);
+  line(2, bone, 298, 74, 290, 82, 284, 80); line(1, bone, 284, 80, 281, 83);
+  c.fillStyle = bone; c.fillRect(258, 30, 36, 13); c.fillRect(254, 34, 8, 9); c.fillRect(280, 26, 14, 6); c.save(); c.translate(290, 47); c.rotate(-0.28); c.fillRect(-32, 0, 33, 5); c.restore();
+  c.fillStyle = '#3a4058'; c.fillRect(280, 31, 5, 5); c.fillRect(268, 34, 6, 4); c.fillRect(258, 36, 2, 2);
+  c.fillStyle = '#f4f6fb'; for (let k = 0; k < 7; k++) { c.fillRect(256 + k * 4, 43, 2, 4); c.fillRect(260 + k * 4, 52 - Math.round(k * 1.1), 1, 3); }
+  /* the flying reptile, hanging on strings */
+  line(1, 'rgba(160,170,195,.6)', 216, 0, 216, 40); line(1, 'rgba(160,170,195,.6)', 236, 0, 236, 40);
+  spine(6, 2, 3, 214, 42, 220, 40, 230, 40, 238, 38); line(2, bone, 224, 41, 206, 30, 190, 44); line(2, bone, 232, 41, 248, 28, 260, 18); line(1, dim, 206, 30, 212, 50); line(1, dim, 248, 28, 240, 50);
+  c.fillStyle = bone; c.fillRect(238, 35, 6, 4); c.fillRect(243, 37, 9, 1); c.fillRect(233, 32, 6, 2);
+}
 const W5BG = {
   mtnhwy(th, p1, p2, p3) {   /* the highway through the mountains: forested slopes, a winding road, a tunnel */
     w3Clouds(p1, 'rgba(220,226,232,.7)');
@@ -27479,6 +27609,7 @@ const W5BG = {
     ctx.fillStyle = '#9ab0c0'; ctx.fillRect(0, 118, W, 12);   /* far below: the ocean */
     vanTowers(p1 * 0.5, 126, false, 0.35);
     vanMountains(p1, 118, true);
+    w3Land(127, '#b9c7d6', p3);   /* the snowy top the bleachers and the poles stand on */
     ctx.strokeStyle = '#4a4f57'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, 40 + (p2 % 40) * 0); ctx.lineTo(W, 100); ctx.stroke();   /* the gondola cable */
     for (let k = 0; k < 3; k++) {
       const t = ((frame * 0.25 + k * 160 - p2 * 0.3) % (W + 60) + W + 60) % (W + 60) - 30, gy = 40 + t * 60 / W;
@@ -27516,6 +27647,11 @@ const W5BG = {
     for (let r = 0; r < 6; r++) for (let k = -1; k < 14; k++) {
       const x = k * 40 - (p1 % 40) + (r % 2) * 20, y = r * 28;
       ctx.beginPath(); ctx.moveTo(x, y + 28); ctx.lineTo(x + 20, y); ctx.lineTo(x + 40, y + 28); ctx.closePath(); ctx.stroke();
+    }
+    if (L && (L.levelId === '6-5' || L.levelId === '6-castle')) {   /* the dinosaur museum borrows this hall: skeletons on show, not magnets and coils (everybody there talks about them) */
+      const img = w3Cache('fossils', 420, 150, museumBones);
+      ctx.globalAlpha = 0.6; for (let k = -1; k < 3; k++) { const x = k * 420 - (p2 % 420); if (x < W && x > -420) ctx.drawImage(img, x, 26); } ctx.globalAlpha = 1;
+      return;
     }
     for (let k = -1; k < 4; k++) {
       const x = k * 260 - (p2 % 260) + 60, kw = k + Math.floor(p2 / 260) + 2520; if (x < -100 || x > W + 100) continue;
