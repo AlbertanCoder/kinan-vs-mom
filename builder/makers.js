@@ -268,8 +268,9 @@ function hitAt(t) {
     let i = last(b.foes, (f) => { const q = foeBox(f); return t.tx >= q[0] - m && t.tx <= q[2] + m && t.ty >= q[1] - m && t.ty <= q[3] + m; }); if (i >= 0) return { k: 'foe', i: i };
     i = last(b.candles, (c) => is(c, m)); if (i >= 0) return { k: 'candle', i: i };
     if (is(b.start, m)) return { k: 'start' }; if (b.goal && t.tx >= b.goal[0] - m && t.tx <= b.goal[0] + 1 && t.ty <= b.goal[1] && t.ty >= b.goal[1] - 2) return { k: 'goal' };
-    i = last(b.x.t, (q) => q[0] !== 'boss' && t.tx >= q[1] - m && t.tx < q[1] + q[3] + m && t.ty >= q[2] - m && t.ty < q[2] + q[4] + m); if (i >= 0) return { k: 'thing', i: i };
+    i = last(b.x.t, (q) => q[0] !== 'boss' && q[0] !== 'spot' && t.tx >= q[1] - m && t.tx < q[1] + q[3] + m && t.ty >= q[2] - m && t.ty < q[2] + q[4] + m); if (i >= 0) return { k: 'thing', i: i };
     if (v === 3) return { k: 'gift', idx: idx, tx: t.tx, ty: t.ty };
+    i = v || m ? -1 : last(b.x.t, (q) => q[0] === 'spot' && t.tx >= q[1] && t.tx < q[1] + q[3] && t.ty >= q[2] && t.ty < q[2] + q[4]); if (i >= 0) return { k: 'thing', i: i };
     const R = BO.roomOf(b); if (!m && !v && R && t.tx >= R[1] && t.tx < R[1] + R[3] && t.ty >= R[2] && t.ty < R[2] + R[4]) return { k: 'boss' };
   }
   return v ? { k: 'block', idx: idx, tx: t.tx, ty: t.ty } : { k: 'sky' };
@@ -323,6 +324,8 @@ function card(title, body, foot) {
   paint(p); tourPaint(); return p;
 }
 const on = (p, sel, f) => $$(sel, p).forEach((x) => x.addEventListener('click', () => f(x)));
+const ruleBtn = (s) => (X.touring() ? '' : '<button type="button" class="bopt" id="cdRule">📜 ' + s + '</button>');
+const ruleOn = (p, w) => { const q = $('#cdRule', p); if (q) q.addEventListener('click', () => { closeCard(); G.builder.pick = null; X.rule(w); }); };
 function openCard(h) {
   const B = G.builder, b = B.b; B.pick = h; open = { k: h.k }; const keepY = ($('#cdBody') || {}).scrollTop || 0;
   const gone = (f) => { X.push(); f(); X.commit(); X.sync(); SFX.pop(); done(); }, del = '<button type="button" class="bopt" id="cdDel">🧽 Take it away</button>';
@@ -333,9 +336,9 @@ function openCard(h) {
     const f = b.foes[h.i], d = designOf(f), all = X.open('foemaker'), id = typeof f[3] === 'string' ? f[3] : '', same = id ? b.foes.filter((q) => q[3] === id).length : 0;
     const p = card(picTag('foe:' + h.i, 34, 30) + ' ' + escAttr(d.name), row('Size', 'size', VALUES.size, d.size) + (/^(throw|stand|hide)$/.test(d.move) && d.move !== 'throw' ? '' : row('Speed', 'speed', VALUES.speed, d.speed)) +
       (all ? row('Moves', 'move', pickOf('move', d), d.move) + (d.move === 'throw' ? itemRow(d) : '') + row('Stomp', 'stomp', pickOf('stomp', d), d.stomp) + row('Wings', 'wings', VALUES.wings, d.wings) + colors(d.color) : lockLine('foemaker')) +
-      (id && same > 1 ? '<p class="tiny">There are ' + same + ' of these. A change here is only for this one.</p>' : ''), (all ? '<button type="button" class="bopt" id="cdMake">🛠 ' + (id ? 'Change them all' : 'Make it my own') + '</button>' : '') + del);
+      (id && same > 1 ? '<p class="tiny">There are ' + same + ' of these. A change here is only for this one.</p>' : ''), (all ? '<button type="button" class="bopt" id="cdMake">🛠 ' + (id ? 'Change them all' : 'Make it my own') + '</button>' : '') + ruleBtn('When it is beaten...') + del);
     const set = (k, v) => { X.push(); const o = designOf(f), q = Object.assign({}, o, { [k]: v }); delete q.id; delete q.px; if (k === 'item') q.move = 'throw'; b.foes[h.i] = [f[0], f[1], f[2], q]; X.commit(); SFX.click(); openCard(h); X.tour(); };
-    values(p, set); wire(p, () => b.foes.splice(h.i, 1));
+    values(p, set); wire(p, () => b.foes.splice(h.i, 1)); ruleOn(p, { k: 'foe', f: id || f[2] });
     const m = $('#cdMake', p); if (m) m.addEventListener('click', () => { SFX.click(); if (id) { foeMaker(id); return; } if (full('foes')) return; X.push(); const q = Object.assign({}, designOf(f), { id: fresh('foes', 'e') }); delete q.px; put('foes', q); b.foes[h.i] = [f[0], f[1], f[2], q.id]; X.commit(); foeMaker(q.id); });
     return;
   }
@@ -374,7 +377,7 @@ function openCard(h) {
   const sp = t[0] === 'mover' ? (Number.isInteger(t[5]) ? t[5] : 1) : Number.isInteger(t[6]) ? t[6] : 1;
   if (t[0] === 'mover' || t[0] === 'belt') body += row('Speed', 'sp', nums(['Slow', 'Normal', 'Fast']), sp);
   if (t[0] === 'belt') body += row('Goes', 'dir', [[-1, '◀ Left'], [1, 'Right ▶']], t[5] < 0 ? -1 : 1);
-  const p = card(X.iconTag(t[0]) + ' ' + tool.name, body, del); X.icons(p);
+  const p = card(X.iconTag(t[0]) + ' ' + tool.name + (t[0] === 'spot' ? ' ' + 'ABCDEFGH'[t[5] | 0] : ''), body, (t[0] === 'spot' ? ruleBtn('When Kinan gets here...') : '') + del); X.icons(p); if (t[0] === 'spot') ruleOn(p, { k: 'spot', s: t[5] | 0 });
   on(p, '[data-len]', (x) => { const q = x.dataset.len.split(':'), i = Number(q[0]), v = t[i] + Number(q[1]), end = (i === 3 ? t[1] : t[2]) + v; if (v < (t[0] === 'mover' ? 3 : 1) || end > (i === 3 ? b.w : ROWS)) { SFX.pop(); return; } set((o) => { o[i] = v; }); });
   on(p, '[data-k]', (x) => { const i = Number(x.dataset.v); set((o) => { if (x.dataset.k === 'dir') o[5] = i ? 1 : -1; else if (t[0] === 'mover') o[5] = i; else { if (o.length < 6) o[5] = 1; o[6] = i; } }); });
   wire(p, () => X.dropThing(b.x.t[h.i]));
@@ -687,6 +690,8 @@ const foeKey = (id) => JSON.stringify(byId('foes', id)) + (artPx(String((byId('f
 function foeIcon(c, id) { const d = Object.assign(withPx(normFoe(byId('foes', id))), { size: 1 }), q = foeDef(d); drawOn(c, () => fit(c, 30, 26, Math.max(15, q.bw + (d.wings ? 14 : 2)), q.bh + (d.stomp === 'spiky' ? 6 : 1), () => foeOn(d, { cx: 0, by: 0 }))); }
 /* for the tests: what is going on, in numbers */
 const peek = () => { const P = G.P, a = G.foes.filter((f) => f.alive && !f.dead), s = P.face < 0 ? -1 : 1, x = Math.floor((P.x + P.w / 2 + 12) / T), y = Math.floor((P.y + P.h + 3) / T), hole = ![0, 1, 2, 3].some((k) => solid(x, y + k)), wall = solid(x, y - 1); return { x: P.x, y: P.y, vy: P.vy, hp: P.hp, s: s, mine: !!P.mine, air: !P.onGround, foes: a.length, mad: a[0] ? a[0].mad | 0 : 0, foeHp: a[0] ? a[0].hp : 0, edge: hole || wall || a.some((f) => f.x > P.x && f.x - P.x < 34 + f.w / 2), won: !!$('#lsBack') }; };
-return { peek, icon, foeKey, foeIcon, normBlob: BLOB, foeOf, foeDef, foeMake, foeTick, foeTouch, foeGone, foeDraw, shotDraw, begin, feel: feel1, landed, tick, weather, powerOn, powerDraw, powerBar,
+/* a rule changes how the level works, for this try only */
+function setPlace(k, v) { const N = place(); if (!N) return; N.place = normPlace(Object.assign({}, N.place, { [k]: v })); const p = N.place; N.plain = p.grav === 2 && !p.bounce && !p.ice && !p.wind; }
+return { setPlace, peek, icon, foeKey, foeIcon, normBlob: BLOB, foeOf, foeDef, foeMake, foeTick, foeTouch, foeGone, foeDraw, shotDraw, begin, feel: feel1, landed, tick, weather, powerOn, powerDraw, powerBar,
   pointDown, pointMove, pointUp, drawPick, openCard, hitAt, worldPanel, makersPanel, foeMaker, powMaker, painter, start, useFoe, stop: () => { stop(); open = null; }, artPx, artPic, artBox, normFoe, normPow, normPlace, designOf, tourPaint, redraw: () => { if (open && open.k === 'paint' && painter.redraw) painter.redraw(); }, paint, opened: () => (open ? open.k : ''), LESSONS, err: () => drawOn.err, MOVE, STOMP, TOUCH, DOES, CATCH, MAX, PICKS };
 };

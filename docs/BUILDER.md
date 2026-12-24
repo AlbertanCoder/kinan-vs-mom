@@ -47,6 +47,16 @@ As before: `name, theme, w, h, g` (the packed blocks), `candles, foes, gifts, st
 - Open early: the switch, the cards' size and speed, the World panel. After Christmas: `foemaker`, `powmaker`, `paint` (`xonly` in `bookMake`).
 - Lessons: `point`, `place`, `foemaker`, `powmaker`, `paint`. Tests: `app/tests/e2e/builder-power.spec.ts`.
 
+## Rules, goals and story (`builder/rules.js`, `window.KV_RULES`)
+Power view, 📜 Rules: three tabs, Rules / Goal / Story. Everything is words and cards, no number boxes. Every read goes through `norm()`, so a broken save still plays.
+- **A rule** `b.x.rules[]` = `{ w, i, d: [up to 3] }`: WHEN (12), IF (9), DO (17). It reads as a sentence; each coloured word is a button. At most 24 rules, 12 events handled per step, no enemy is added past 24, so rules that set each other off cannot hang the game.
+- **A spot** is a thing in `b.x.t`: `['spot', col, row, w, h, letter]`, eight at most (A to H), seen only in the editor. "The blocks in spot A vanish / come back" keeps what was there; a block never comes back on top of him. Flying to a spot does not count as "getting to" it.
+- **A counter** `b.x.nums[]` = `{ id, name }`, four at most, shown at the top right.
+- **The goal** `b.x.goal` = `{ k, s }`: flag (no entry), candles, foes, boss, clock, alive. Only flag and clock use the flag; with the others it is not drawn and does not win. Clock: too late means the level starts again. Alive: a lost life starts the time again.
+- **The story** `b.x.scene` = `{ a, z }`, six lines each, before the level and after the win, in the game's own talk box. While he builds, the first scene is told once until he changes it.
+- **Early:** all goals, the story, spots, and a starter set (5 WHEN, 2 IF, 6 DO). The rest opens with Christmas (key `allrules`).
+- The boss robot plays without rules. `▶ Play` says so when a goal can't work or a rule has no spot. Lessons: rules, goal, story.
+
 ## Effects (index.html "EFFECTS", `fx/high.js`)
 `FX.lv` 0 Low, 1 Medium, 2 High; `FX.pick` 'auto' or his own choice; kept per device in localStorage `kinan-fx`, not in the save.
 Auto: two slow stretches of 2-3 s = one step down at once; a long easy stretch = one step up, only when a level starts; a step that
@@ -62,6 +72,6 @@ friendly message. Oldest that should work: iPhone 6s on iOS 15, Android 8 with a
 1. Same Builder, new engine; effects. **Built.**
 2. Boss maker, the "Can I beat it?" robot, the weight meter. **Built.**
 3. Power view: enemy maker, power-up maker, pixel paint, gravity, bounce, ice, wind. **Built.**
-4. Rules (WHEN / IF / DO), level goals, a scene before and after.
+4. Rules (WHEN / IF / DO), level goals, a scene before and after. **Built.**
 5. Worlds and sharing (code or QR, nothing online).
 6. Family Brawl stages, then Family Kart tracks.

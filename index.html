@@ -11899,6 +11899,7 @@ function addCandle(n) {
   updHud();
 }
 function hitGift(tx, ty, from) {
+  if (L.mine && BE) BE.rules.event('gift');
   const gk = (ty + (L.up | 0)) * L.w + tx;
   L.g[gk] = 4;
   if (L.hiddenGifts && L.hiddenGifts.delete(gk)) pop(tx * T - 14, ty * T - 22, 'A HIDDEN BLOCK!', 60, '#9fe0ff');
@@ -11965,6 +11966,7 @@ function xPrizeFly(it) {
   if (frame % 5 === 0) part(it.x + 6, it.y + 8, { vx: rand(-0.3, 0.3), vy: rand(-0.2, 0.4), g: 0, life: 22, size: 2, color: '#fff3b0', glow: true });
 }
 function giveItem(kind) {
+  if (L && L.mine && BE && !/^(heart|candles?|gold)$/.test(String(kind))) BE.rules.event('power');
   if (String(kind).slice(0, 2) === 'p:') { if (BE) BE.makers.powerOn(kind.slice(2)); updHud(); return; }   /* his own power-up */
   const xm = !!(L && isXmas(L.levelId));   /* the Christmas levels dress the powers up, and add the tree */
   if (kind === 'tree') { P.orb = 780; SFX.power(); flashScreen(); toast('🎄 <b>CHRISTMAS TREE POWER!</b> Ornaments spin around you and bonk everybody!', 2600); }
@@ -19283,7 +19285,7 @@ function update() {
   if (L.s2) s2After();   /* Season 2: act checkpoints, the mole, the glitch tide and King Crab */
   updateWorld();
   if (puzzle) return;
-  if (L.mine && BE) BE.makers.tick();
+  if (L.mine && BE) { BE.makers.tick(); if (BE.rules.tick()) return; }   /* his power-ups; his rules and his goal (true: the level is over) */
   if (slow) xSlowRun(updateFoes, foes); else updateFoes();
   if (slow) xSlowRun(updateShots, shots); else updateShots();
   updateWorld5();
@@ -19292,7 +19294,7 @@ function update() {
   xcastTick(); toquePull(); xArchTick();   /* the Christmas levels' cast; the Christmas toque */
   if (L.helper) updateGlitchyHelper();
   if (L.arena && !(slow && xSlowFar(L.arena.boss))) arenaUpdate();   /* B1: the boss arena of an authored level */
-  if ((L.custom || L.mine) && boss === 'off' && L.goalBox && overlap(P, L.goalBox)) { customGoal(); return; }   /* your own level: touch the flag */
+  if ((L.custom || L.mine) && boss === 'off' && L.goalBox && overlap(P, L.goalBox) && !(L.mine && BE && !BE.rules.flag())) { customGoal(); return; }   /* your own level: touch the flag */
   /* §4.1 seam: walking past a gate landmark crosses into the next area —
      NO screen, NO cut, NO dialog; the banner slides while play continues */
   if (L.seams && boss === 'off') {
@@ -24455,7 +24457,7 @@ async function goalReached() {
 }
 function drawGoal() {
   if (L && (L.custom || L.mine)) {   /* your own level: its finish flag */
-    if (L.src.goal) ctx.drawImage(SP.flag, L.src.goal[0] * T - Math.round(camX), (L.src.goal[1] + 1) * T - SP.flag.height);
+    if (L.src.goal && !(L.mine && BE && !builder && !BE.rules.flag())) ctx.drawImage(SP.flag, L.src.goal[0] * T - Math.round(camX), (L.src.goal[1] + 1) * T - SP.flag.height);
     return;
   }
   if (L && LV[L.i] && LV[L.i].galaxy) {   /* the World 6 sneak peek ends at a big Power Star */
@@ -40671,12 +40673,15 @@ function buildCustom(b, from) {
 const MINE_CODES = { 10: 1, 11: 1, 12: 1, 13: 1, 20: 1, 21: 5, 22: 5, 23: 5, 24: 5 };   /* 10-13 the hills' slopes, 20 ice, 21 a board to kick, 22 a cracked floor and 23 a crate to slam, 24 an ice block */
 function mineNorm(b) {
   const x = b.x && typeof b.x === 'object' && !Array.isArray(b.x) ? b.x : {}, up = b.h - ROWS, int = Number.isInteger, code = (v) => v >= 10 && v <= 13 || v >= 20 && v <= 24;
-  const things = /^(ladder|vine|water|lava|pipe|door|flag|rope|bars|ring|draft|skate|mover|belt|boss)$/;
+  const things = /^(ladder|vine|water|lava|pipe|door|flag|rope|bars|ring|draft|skate|mover|belt|boss|spot)$/;
   x.c = (Array.isArray(x.c) ? x.c : []).filter((q) => Array.isArray(q) && int(q[0]) && int(q[1]) && q[2] > 0 && code(q[3]) && q[0] >= 0 && q[0] + q[2] <= b.w && q[1] >= -up && q[1] < ROWS);
   x.t = (Array.isArray(x.t) ? x.t : []).filter((q) => Array.isArray(q) && things.test(q[0]) && q.slice(1, 5).every(int) && q[3] > 0 && q[4] > 0).slice(0, 400);
   /* what he made with the makers (builder/makers.js cleans each one when it is used): enemies, power-ups, drawings, and the place itself */
   for (const [k, max] of [['foes', 16], ['pows', 12], ['art', 16]]) if (x[k] != null) { x[k] = (Array.isArray(x[k]) ? x[k] : []).filter((q) => q && typeof q === 'object' && /^[a-z]\d{1,4}$/.test(q.id)).slice(0, max); if (!x[k].length) delete x[k]; }
   if (x.place != null && (typeof x.place !== 'object' || Array.isArray(x.place))) delete x.place;
+  /* his rules, goal, counters and story (builder/rules.js cleans each piece when it is used) */
+  for (const [k, max] of [['rules', 24], ['nums', 4]]) if (x[k] != null) { x[k] = (Array.isArray(x[k]) ? x[k] : []).filter((q) => q && typeof q === 'object').slice(0, max); if (!x[k].length) delete x[k]; }
+  for (const k of ['goal', 'scene']) if (x[k] != null && (typeof x[k] !== 'object' || Array.isArray(x[k]))) delete x[k];
   x.mv = x.mv && typeof x.mv === 'object' ? x.mv : {};
   x.look = x.look && typeof x.look === 'object' ? x.look : {};
   if (x.boss != null && (typeof x.boss !== 'object' || Array.isArray(x.boss))) delete x.boss;
@@ -40769,14 +40774,15 @@ function playCustom(b, opts) {
   const C = b.e === 2 ? buildMine(b, opts.from) : buildCustom(b, opts.from);
   C.noHurt = !!opts.safe; C.opts = opts;
   startStage(C.i, true, C);
-  if (C.mine && BE) BE.makers.begin(b);
+  if (C.mine && BE) { BE.makers.begin(b); BE.rules.begin(b, opts); }
   if (C.mine && opts.from) { for (const c of L.s2.cps) if (c.x <= opts.from[0] * T) { c.hit = true; cpHit = true; } }
   /* ▶ Here from past a checkpoint: it counts as passed, quietly, and a fall brings him back to where he started */
   if (opts.from && L.checkpoint && opts.from[0] * T >= L.checkpoint.x) cpHit = true;
   running = true; run(); draw();
-  paused = false; last = 0; acc = 0;
-  const aim = C.hasBoss ? (b.goal ? 'beat the boss, or get to the 🚩!' : 'beat the boss!') : C.mine && C.arena ? 'beat the boss, then get to the 🚩!' : 'get to the 🚩!';
-  toast('<b>' + escAttr(b.name) + '</b> · ' + aim + (C.noHurt ? ' · 🛡 you can\'t get hurt' : '') + (opts.note ? '<br>' + opts.note : ''), opts.note ? 3400 : 2000);
+  paused = !!advance; last = 0; acc = 0;   /* (his story talks first: the level waits) */
+  const aim = C.mine && BE && BE.rules.aim(b) || (C.hasBoss ? (b.goal ? 'beat the boss, or get to the 🚩!' : 'beat the boss!') : C.mine && C.arena ? 'beat the boss, then get to the 🚩!' : 'get to the 🚩!');
+  const hello = () => toast('<b>' + escAttr(b.name) + '</b> · ' + aim + (C.noHurt ? ' · 🛡 you can\'t get hurt' : '') + (opts.note ? '<br>' + opts.note : ''), opts.note ? 3400 : 2000);
+  if (!(C.mine && BE && BE.rules.later(hello))) hello();
 }
 /* reaching the flag (or beating a copied stage's boss) in your own level */
 function buildId(b) {
@@ -40803,7 +40809,7 @@ function customGoal() {
     else save();
   }
   if (fullRun && !b.temp) { const w = mineSig(b); if (b.won !== w) { b.won = w; if (progress.builds && progress.builds.indexOf(b) >= 0) save(); } }   /* beaten the way it is now: he may share it */
-  bGoalTimer = setTimeout(() => {
+  const done = () => {
     if (b.temp && BE) { BE.lessonWon(b); return; }
     showScreen(
       '<p class="eyebrow">Builder mode · your own level</p>' +
@@ -40821,7 +40827,8 @@ function customGoal() {
     $('#bAgain').addEventListener('click', () => { SFX.click(); playCustom(b, opts); });
     $('#bEdit').addEventListener('click', () => { SFX.click(); editBuild(b, opts.editor ? view : null); });
     $('#bMenu').addEventListener('click', () => { SFX.click(); builderMenu(); });
-  }, 700);
+  };
+  bGoalTimer = setTimeout(() => { if (!(L.mine && BE && BE.rules.after(b, done))) done(); }, 700);   /* his story's last words come first */
 }
 /* what a level is right now, as a short number: any change makes it a different one */
 function mineSig(b) { return talkHash('', JSON.stringify([b.g, b.w, b.h, b.candles, b.foes, b.gifts, b.start, b.goal, b.boss, b.bossAt, b.x && Object.assign({}, b.x, { look: 0, boss: b.x.boss && Object.assign({}, b.x.boss, { bot: 0 }) })])); }
@@ -40857,6 +40864,7 @@ function builderBridge() {
     drawVignette, el, endKart, endSmash, escAttr, feel, FOE, GIFT_KINDS, gridPack, gridUnpack, GROUND, H, input, isSlope, isXmas, levelTag,
     levelTheme, LV, makeFoe, Music, playCustom, pop, ROWS, run, s2Build, save, saveBuild, scrHead, SFX, showGame, showScreen, solid, SP,
     stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen,
+    addCandle, customGoal, giveItem, portraitFor, s2CamSnap, say,
     drawPickup, flashScreen, hurt, killFoe, moveX, part, sparks, updHud,
     ARENA_KINDS, ARENA_LINES, ARENA_ROLLERS, arenaBotInput, arenaSprites, drawArenaBody, drawArenaShot, FX, fxSet, mineSig, update,
     get botRun() { return botRun; }, set botRun(v) { botRun = v; },
@@ -40867,6 +40875,7 @@ function builderBridge() {
     get foes() { return foes; }, set foes(v) { foes = v; },
     get shots() { return shots; }, set shots(v) { shots = v; },
     get bosses() { return bosses; }, set bosses(v) { bosses = v; },
+    get got() { return got; },
     get items() { return items; }, set items(v) { items = v; },
     get candles() { return candles; }, set candles(v) { candles = v; },
     get pets() { return pets; }, set pets(v) { pets = v; },
@@ -40893,7 +40902,7 @@ function builderBridge() {
 }
 function builderNeed() {
   if (BE) return Promise.resolve(BE);
-  if (!builderP) builderP = (window.KV_BUILDER && window.KV_BOSS && window.KV_MAKERS ? Promise.resolve() : owScripts(['builder/boss.js', 'builder/makers.js', 'builder/builder.js'])).then(() => { if (!BE) { BE = window.KV_BUILDER(builderBridge()); BE.bind(); } return BE; }).catch((e) => { builderP = null; throw e; });
+  if (!builderP) builderP = (window.KV_BUILDER && window.KV_BOSS && window.KV_MAKERS && window.KV_RULES ? Promise.resolve() : owScripts(['builder/boss.js', 'builder/makers.js', 'builder/rules.js', 'builder/builder.js'])).then(() => { if (!BE) { BE = window.KV_BUILDER(builderBridge()); BE.bind(); } return BE; }).catch((e) => { builderP = null; throw e; });
   return builderP;
 }
 let builderTok = 0;
@@ -42564,7 +42573,7 @@ window.__k11 = window.__k11DevOnly() ? {
     ents: puzzle.ents.map((e) => ({ x: e.x, on: !!e.on })), gold: puzzle.gold ? Object.assign({}, puzzle.gold) : null } : null),
   pieces: () => pieces.map((pc) => ({ x: pc.x, y: pc.y, j: pc.j, got: hasGold(L.i, pc.j), cool: pieceCool[pc.j] })),
   builder: {
-    menu: () => builderMenu(), lab: () => BE.boss, makers: () => BE.makers, build: () => (builder ? builder.b : null), startLesson: (id) => BE.lessonStart(id),
+    menu: () => builderMenu(), lab: () => BE.boss, makers: () => BE.makers, rules: () => BE.rules, build: () => (builder ? builder.b : null), startLesson: (id) => BE.lessonStart(id),
     lessons: () => Object.keys(BE.LESSONS), lesson: () => BE.lessonSteps().map((q) => ({ mark: q.mark || null, drag: q.drag || null, paint: !!q.paint, say: q.say })),
     ride: () => (L && P ? { rope: !!P.s2rope, th: P.s2rope ? P.s2rope.th : 0, om: P.s2rope ? P.s2rope.om || 0 : 0, bar: !!P.s2bar, ride: !!P.rideM, mv: L.tw && L.tw.movers[0] ? { x: L.tw.movers[0].x, dir: L.tw.movers[0].dir } : null, hp: P.hp } : null),
     make: (size) => { const b = BE.newBuild(size || 'short'); saveBuild(b); BE.editBuild(b); return progress.builds.length - 1; },

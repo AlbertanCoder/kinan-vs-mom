@@ -2,8 +2,11 @@
 *Updated by whoever commits last. (Engine engineer — the cutscenes and the menu, 2026-10-28: the C2 commit carries this file.)*
 
 
+## 🧱 THE BIG EDITOR, STEP 4 (2026-12-25, same branch, NOT live; comes out with the New Year's Eve expansion)
+Rules (WHEN / IF / DO), spots, counters, six goals, a scene before and after, three lessons: `builder/rules.js`, `docs/BUILDER.md`. Next: step 5, worlds and sharing.
+
 ## 🧱 THE BIG EDITOR, STEP 3 (2026-12-25, same branch, NOT live; comes out with the New Year's Eve expansion)
-The Power view (tap anything, its card opens), the enemy maker, the power-up maker, the pixel paint, the World panel, five lessons: `builder/makers.js`, `docs/BUILDER.md`. Next: step 4, rules and story.
+The Power view (tap anything, its card opens), the enemy maker, the power-up maker, the pixel paint, the World panel, five lessons: `builder/makers.js`, `docs/BUILDER.md`. Step 4 is above.
 
 ## 🧱 THE BIG EDITOR, STEP 2 (2026-12-24, same branch, NOT live)
 The boss maker, the 🤖 robot that tries his boss, the ⚖ weight meter and two lessons: `builder/boss.js`, `docs/BUILDER.md`. Next: step 3, the Power view.
