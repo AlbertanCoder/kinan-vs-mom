@@ -97,7 +97,8 @@ self.addEventListener('fetch', (event) => {
   /* pages: network first, cached copy when offline. The game page is index.html; World 12's 3D
      levels are their own page (3d/level-12-1.html?level=...), cached without its query */
   if (req.mode === 'navigate') {
-    const game = url.origin === location.origin && /\/(index\.html)?$/.test(url.pathname);
+    /* (only the game's own address: Kinan's present lives in a folder of this site, and its page was kept as the game's offline copy) */
+    const home = new URL('./', location.href).pathname, game = url.origin === location.origin && (url.pathname === home || url.pathname === home + 'index.html');
     const key = game ? './index.html' : url.origin + url.pathname;
     event.respondWith(
       fetch(req)
