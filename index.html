@@ -3900,13 +3900,14 @@ function buildLevel(def) {
   /* Season 2 (Shad's playtest: the gate "sunken into the ground"): ground there is solid rows over a low floor, so the gate
      between two acts stands on the first solid tile from the top at its column, not on the floor line */
   if (s2.moves) for (const sm of seams) for (let y = -up; y < ROWS; y++) if (g[(y + up) * w + sm.x] === 1) { sm.ty = y - 1; break; }
+  const arches = isXmas(def.id) ? xArchSet(g, w, up, seams, goal, arena) : null;
   return {
     i: 0, g, w, foes, candles, gifts, checkpoint, song: def.song || null, petSpot: null, petCrate, talk,
     arenaX: w + 4, arenaW: 28, len: cols, buildPads: [], ice: false, wind: false, up: up,   /* no arena: the boss gate can never fire; up: Season 2's tall levels */
     startT: [sp.col, sp.row], newWorld: true, th: levelTheme(def.theme),
     src: { name: def.id + ' ' + def.name },
     authored: true, levelId: def.id, levelName: def.name, levelWorld: def.world, levelSlot: def.slot, levelDef: def,
-    area: areas[0].id, areas, seams, pipes, secretList, golden, goal, cleared: false, clearT: 0, returned: false,
+    arches: arches, area: areas[0].id, areas, seams, pipes, secretList, golden, goal, cleared: false, clearT: 0, returned: false,
     secretAt, secretPrizes, secretExit, secretsFound: secretList.map(() => false), hiddenGifts,
     toyBricks: !!def.toyBricks,   /* 1-4 Brick City: its bricks are the floor, stairs and bridges — they never break */
     boards: boards,   /* taekwondo: the wooden boards (cells of g holding a solid 5 that a KICK breaks) */
@@ -19121,7 +19122,7 @@ function update() {
   updateWorld5();
   if (L.tw) twistsPost();   /* World 7: slug slime, the seawall waves, the bridge sway, the overhead signs */
   updatePets();
-  xcastTick(); toquePull();   /* the Christmas levels' cast; the Christmas toque */
+  xcastTick(); toquePull(); xArchTick();   /* the Christmas levels' cast; the Christmas toque */
   if (L.helper) updateGlitchyHelper();
   if (L.arena && !(slow && xSlowFar(L.arena.boss))) arenaUpdate();   /* B1: the boss arena of an authored level */
   if (L.custom && boss === 'off' && L.goalBox && overlap(P, L.goalBox)) { customGoal(); return; }   /* your own level: touch the flag */
@@ -19809,31 +19810,54 @@ function hydroVacSide(x, y, s, c) {
 /* the same picket arch, dressed for Christmas: ribbon round the posts, a garland under the beam, a bow on the golden box;
    snow on top outside; the one at the end of the level has a star and lights that blink. Painted once, then kept */
 const xArchKept = {};
-function xArch(gx, gy, goal) {
-  const th = L.th || LV[L.i], out = !['wood', 'plank', 'clock', 'marble', 'earth', 'brass', 'sand'].includes(th.xskin), key = (out ? 1 : 0) + (goal ? 2 : 0);
+/* THE ARCH IS REAL (2026-12-24, Shad played it: "there's a trampoline, with a wooden platform on top. No matter how hard Keenan tries, he
+   can't jump to get to it"): it was only a picture, and its beam looks like every other shelf. In the Christmas levels the beam is a shelf
+   (a jump away from the floor), and the golden present on it opens when he touches it, from above or with his head */
+const XARCH_CANES = 5;
+function xArchSet(g, w, up, seams, goal, arena) {
+  const list = seams.filter((s) => !(arena && arena.K.xf === 'bread' && s.x > arena.gateR)).map((s) => ({ tx: s.x - 2, ty: s.ty, open: false }));   /* (the front door is the gate there) */
+  if (goal) list.push({ tx: goal.tx, ty: goal.ty, open: false });
+  const cells = new Set();
+  for (const a of list) for (let d = -1; d <= 1; d++) { const k = (a.ty - 2 + up) * w + a.tx + d; if (g[k] === 0) { g[k] = 7; cells.add(k); } }
+  return { list: list, cells: cells };
+}
+const xArchAt = (tx, ty) => (L.arches ? L.arches.list.find((a) => a.tx === tx && a.ty === ty) : null);
+function xArchTick() {
+  if (!L.arches || P.dead) return;
+  for (const a of L.arches.list) {
+    if (a.open) continue;
+    const x = a.tx * T + 1, y = (a.ty - 2) * T - 10;
+    if (P.x >= x + 14 || P.x + P.w <= x || P.y >= y + 10 || P.y + P.h <= y) continue;
+    a.open = true; addCandle(XARCH_CANES); SFX.gift(); pop(x, y - 10, '+' + XARCH_CANES, 40, null, true); sparks(x + 7, y + 4, 14, ['#f6c445', '#fff', '#ff6fae']);
+  }
+}
+function xArch(gx, gy, goal, open) {
+  gx += 5;   /* the beam lies right over its three tiles, its top on the top of the tiles */
+  const th = L.th || LV[L.i], out = !['wood', 'plank', 'clock', 'marble', 'earth', 'brass', 'sand'].includes(th.xskin), key = (out ? 1 : 0) + (goal ? 2 : 0) + (open ? 4 : 0);
   let c = xArchKept[key];
   if (!c) {
     c = xArchKept[key] = document.createElement('canvas'); c.width = 60; c.height = 84;
     const x = c.getContext('2d'), F = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a + 10, b + 84, w, h); };   /* (0, 0) is the foot of the left post */
     for (const p of [0, 32]) { F('#2a1c2c', p - 1, -43, 8, 43); F('#f4f1e8', p, -42, 6, 41); F('#ffffff', p + 1, -42, 1, 40); for (let q = 0; q < 5; q++) for (let k = 0; k < 6; k++) F(k === 5 ? '#a8263a' : '#d8344a', p + k, -38 + q * 8 - (k >> 1), 1, 3); F('#cfc8ba', p + 5, -42, 1, 5); F('#2a1c2c', p - 2, -3, 10, 3); F('#d8b46a', p - 1, -3, 8, 2); }
+    x.translate(0, 2);
     F('#2a1c2c', -5, -51, 48, 10); F('#d8b46a', -4, -50, 46, 8); F('#f0d494', -4, -50, 46, 1); F('#a8803e', -4, -43, 46, 1); F('#b8924e', 4, -47, 9, 1); F('#b8924e', 24, -46, 11, 1);
     for (let k = 0; k < 44; k++) { const y = -42 + Math.round(Math.sin(k / 43 * Math.PI) * 4); F('#1c4a2a', k - 3, y, 1, 4); F(k % 3 ? '#2f8a4a' : '#46b062', k - 3, y, 1, 3); }   /* the garland */
     for (const [k, col] of [[2, '#e8364b'], [10, '#ffd84a'], [19, '#e8364b'], [28, '#ffd84a'], [36, '#e8364b']]) { F('#2a1c2c', k - 1, -40 + (k > 5 && k < 34 ? 3 : 1), 4, 4); F(col, k, -39 + (k > 5 && k < 34 ? 3 : 1), 2, 2); }
-    F('#2a1c2c', 12, -60, 14, 10); F('#f6c445', 13, -59, 12, 9); F('#ffe79a', 13, -59, 12, 1); F('#c8942a', 13, -51, 12, 1); F('#d8344a', 18, -59, 2, 9);   /* the golden box and its ribbon */
-    if (!goal) { F('#d8344a', 14, -63, 4, 3); F('#d8344a', 20, -63, 4, 3); F('#ff7a8a', 15, -63, 2, 1); F('#ff7a8a', 21, -63, 2, 1); F('#a8263a', 18, -61, 2, 2); }
+    if (!open) { F('#2a1c2c', 12, -60, 14, 10); F('#f6c445', 13, -59, 12, 9); F('#ffe79a', 13, -59, 12, 1); F('#c8942a', 13, -51, 12, 1); F('#d8344a', 18, -59, 2, 9); }   /* the golden box and its ribbon */
+    if (!goal && !open) { F('#d8344a', 14, -63, 4, 3); F('#d8344a', 20, -63, 4, 3); F('#ff7a8a', 15, -63, 2, 1); F('#ff7a8a', 21, -63, 2, 1); F('#a8263a', 18, -61, 2, 2); }
     if (out) { F('#f4f8fc', -5, -53, 17, 4); F('#f4f8fc', 26, -53, 17, 4); F('#ffffff', -4, -54, 14, 2); F('#ffffff', 28, -54, 13, 2); F('#f4f8fc', -3, -49, 4, 2); F('#f4f8fc', 6, -49, 3, 1); F('#f4f8fc', 31, -49, 5, 2); F('#c3d2ea', -3, -47, 4, 1); F('#c3d2ea', 31, -47, 5, 1); }
-    if (goal) { for (const [w, y] of [[2, -75], [4, -73], [14, -70], [10, -68], [8, -66], [10, -64]]) F('#8a5a10', 19 - w / 2 - 1, y - 1, w + 2, 4); for (const [w, y, h] of [[2, -75, 2], [4, -73, 3], [14, -70, 2], [10, -68, 2], [8, -66, 2]]) F('#ffd84a', 19 - w / 2, y, w, h); F('#ffd84a', 14, -64, 3, 2); F('#ffd84a', 21, -64, 3, 2); F('#fff6c8', 18, -73, 2, 7); }
+    if (goal) { if (open) x.translate(0, 9); for (const [w, y] of [[2, -75], [4, -73], [14, -70], [10, -68], [8, -66], [10, -64]]) F('#8a5a10', 19 - w / 2 - 1, y - 1, w + 2, 4); for (const [w, y, h] of [[2, -75, 2], [4, -73, 3], [14, -70, 2], [10, -68, 2], [8, -66, 2]]) F('#ffd84a', 19 - w / 2, y, w, h); F('#ffd84a', 14, -64, 3, 2); F('#ffd84a', 21, -64, 3, 2); F('#fff6c8', 18, -73, 2, 7); }
   }
-  if (goal) glowDisc(gx + 19, gy - 69, 20, 'rgba(255,216,90,.6)', 0.55 + Math.sin(frame / 16) * 0.15);
+  if (goal) glowDisc(gx + 19, gy - (open ? 58 : 67), 20, 'rgba(255,216,90,.6)', 0.55 + Math.sin(frame / 16) * 0.15);
   ctx.drawImage(c, gx - 10, gy - 84);
-  if (goal) for (let k = 0; k < 6; k++) { ctx.fillStyle = (Math.floor(frame / 20) + k) % 3 ? ['#ff6a7a', '#ffe27a', '#7ae8a0', '#8ad0ff'][k % 4] : '#5a4a3a'; ctx.fillRect(gx - 1 + k * 8, gy - 46, 2, 2); }
+  if (goal) for (let k = 0; k < 6; k++) { ctx.fillStyle = (Math.floor(frame / 20) + k) % 3 ? ['#ff6a7a', '#ffe27a', '#7ae8a0', '#8ad0ff'][k % 4] : '#5a4a3a'; ctx.fillRect(gx - 1 + k * 8, gy - 44, 2, 2); }
 }
 function drawArch(tx, ty, goal) {
   /* the picket arch over cols tx-1..tx+1, standing on row ty+1: a gate IN the terrain. Drawn inside drawTiles' camera
      (the frame already shifted it by -camY), so no camY here: subtracting it again made the arch slide (Shad, 2026-10-29) */
   const gx = (tx - 1) * T - Math.round(camX), gy = (ty + 1) * T;
   if (gx <= -80 || gx >= W + 80) return;
-  if (isXmas(L.levelId)) { xArch(gx, gy, !!goal); return; }
+  if (isXmas(L.levelId)) { const a = xArchAt(tx, ty); xArch(gx, gy, !!goal, !!(a && a.open)); return; }
   if (!archKept) archKept = paintArch();
   ctx.drawImage(archKept, gx - 6, gy - 62);
 }
@@ -20117,7 +20141,7 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
   for (let ty = y0; ty <= y1; ty++) {
     for (let tx = x0; tx <= x1; tx++) {
       const t = L.g[(ty + up) * L.w + tx];
-      if (!t || which && (which === 2) !== tileLive(t) || L.pzClear && L.pzClear.has((ty + up) * L.w + tx)) continue;
+      if (!t || which && (which === 2) !== tileLive(t) || L.pzClear && L.pzClear.has((ty + up) * L.w + tx) || L.arches && L.arches.cells.has((ty + up) * L.w + tx)) continue;
       const sx = tx * T - ox, sy = ty * T - oy;
       const cap = !solid(tx, ty - 1);
       if (th.xskin && (t === 1 || t === 7 && !L.sink) && xSkinTile(th, t, tx, ty, sx, sy)) continue;   /* (the Christmas places) */

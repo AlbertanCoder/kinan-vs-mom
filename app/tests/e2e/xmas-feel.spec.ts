@@ -141,3 +141,38 @@ test('Robin\'s hose lets go: whoever got away goes on walking or flying, nobody 
   });
   expect(r.let_go, 'some foes got away from the hose').toBeGreaterThan(2); expect(r.stuck).toEqual([]);
 });
+
+/* Shad, 2026-12-24: "There's a trampoline, with a wooden platform on top. No matter how hard Keenan tries, he can't jump to get to it.
+   ... You can't have something he can't reach." The arch at the end of every part was only a picture. */
+test('every arch is a platform he can jump on, and the golden present on it opens', async ({ page }) => {
+  test.setTimeout(120_000); await open(page);
+  const r = await page.evaluate(() => {
+    type Arch = { tx: number; ty: number; open: boolean };
+    const k = (window as unknown as Win).__k11, O = { left: false, right: false, jump: false }, bad: string[] = []; let n = 0; const W = () => k.petWorld() as unknown as { P: { x: number; y: number; onGround: boolean }; L: { arches: { list: Arch[] } } };
+    for (let q = 1; q <= 29; q++) {
+      const id = 'xmas-' + q; k.playLevel(id);
+      for (let i = 0; i < W().L.arches.list.length; i++) {
+        n++; let ok = false;
+        for (const [from, wait] of [[0, 30], [-2, 30], [2, 30], [0, 400], [-2, 400]]) {   /* (now and then a wall stands beside it, or a line of talk holds him) */
+          k.playLevel(id); k.godMode(true); k.clearFoes(); k.storyStop(); const L = W().L, a = L.arches.list[i]; k.place((a.tx + from) * 16 + 3, (a.ty + 1) * 16 - 16); k.step(wait, O); k.storyStop(); if (!W().P.onGround) continue;
+          let on = false; k.step(1, { ...O, jump: true, tapJump: true });
+          for (let f = 0; f < 70 && W().L === L; f++) { const d = a.tx * 16 + 3 - W().P.x; k.step(1, { left: d < -3, right: d > 3, jump: f < 30 }); if (W().P.onGround && f > 5) { on = Math.abs(W().P.y + 16 - (a.ty - 2) * 16) < 1; break; } }
+          if (W().L === L) k.step(20, O); if (on && a.open) { ok = true; break; }
+        }
+        if (!ok) bad.push(id + ' c' + W().L.arches.list[i].tx);
+      }
+    }
+    return { n, bad };
+  });
+  expect(r.n, 'an arch at the end of every part').toBeGreaterThan(80); expect(r.bad).toEqual([]);
+});
+
+test('Christmas 1: off the trampoline and onto the platform beside it, with plain keys', async ({ page }) => {
+  await open(page); await start(page, 'xmas-1');
+  const r = await page.evaluate(() => {
+    const k = (window as unknown as Win).__k11, O = { left: false, right: false, jump: false }, P = () => k.petWorld().P; k.storyStop(); k.clearFoes(); k.place(83 * 16, 176); k.step(20, O); let top = 999;
+    for (let f = 0; f < 300; f++) { const d = 92 * 16 + 3 - (P().x + P().vx * 9); k.step(1, { left: d < -10, right: d > 6, jump: false }); top = Math.min(top, P().y); if (P().onGround && P().y < 140) break; }
+    return { top, x: P().x / 16, feet: P().y + 16 };
+  });
+  expect(r.top, 'the trampoline throws him up').toBeLessThan(60); expect(r.feet, 'he stands on the beam').toBe(144); expect(r.x).toBeGreaterThan(90); expect(r.x).toBeLessThan(94);
+});
