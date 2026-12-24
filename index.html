@@ -19218,13 +19218,16 @@ function drawBackdrop(th, i) {
     for (let x = -40; x <= W + 40; x += 8) ctx.lineTo(x, 132 + Math.sin((x + p1) / 60) * 12);
     ctx.lineTo(W + 40, 210); ctx.lineTo(-40, 210); ctx.fill();
     const strata = L && (L.levelId === '6-3' || L.levelId === '6-7' || L.levelId === '6-8');   /* the badlands: bands of coloured rock in the hills ("Look at those stripes!") */
-    const bands = (y0, amp, len, p, cols) => cols.forEach((c, k) => { ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); for (let x = -8; x <= W + 8; x += 16) ctx.lineTo(x, y0 + k * 7 + Math.sin((x + p) / len) * amp); ctx.stroke(); });
+    const bands = (y0, amp, len, p, cols) => {   /* one wave of the hill is drawn once and kept, then laid side by side */
+      const per = 2 * Math.PI * len, img = w3Cache('bands:' + len, Math.ceil(per) + 1, 60, (g, w) => cols.forEach((c, k) => { g.strokeStyle = c; g.lineWidth = 3; g.beginPath(); for (let x = -8; x <= w + 8; x += 4) g.lineTo(x, 14 + k * 7 + Math.sin(x / len) * amp); g.stroke(); }));
+      for (let o = -(((p % per) + per) % per); o < W; o += per) { const a = Math.round(o), b = Math.round(o + per); ctx.drawImage(img, 0, 0, b - a, 60, a, y0 - 14, b - a, 60); }
+    };
     if (strata) bands(139, 11, 60, p1, ['rgba(255,226,180,.5)', 'rgba(120,40,30,.28)', 'rgba(255,214,160,.42)', 'rgba(120,40,30,.24)', 'rgba(255,214,160,.3)']);
     ctx.fillStyle = th.mid;
     ctx.beginPath(); ctx.moveTo(-40, 210);
     for (let x = -40; x <= W + 40; x += 8) ctx.lineTo(x, 160 + Math.sin((x + p2) / 44) * 10);
     ctx.lineTo(W + 40, 220); ctx.lineTo(-40, 220); ctx.fill();
-    if (strata) { bands(167, 9, 44, p2, ['rgba(255,214,160,.38)', 'rgba(60,20,20,.25)', 'rgba(255,214,160,.26)']); ctx.lineWidth = 1; }
+    if (strata) { bands(167, 9, 44, p2, ['rgba(255,214,160,.38)', 'rgba(60,20,20,.25)', 'rgba(255,214,160,.26)']); }
     for (let k = -1; k < 4; k++) {
       const x = k * 150 - (p3 % 150);
       /* one shape: painted one over the other, the see-through parts of a tree showed as rings and a trunk inside the leaves */
