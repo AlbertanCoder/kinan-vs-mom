@@ -7354,6 +7354,7 @@ function arenaNext(b, ph, A) {
 function arenaTired(b, ph, A, how) {
   b.state = how; b.t = Math.round(ph.tired * (A.helped ? 1.4 : 1) * (tough().soft ? 1.3 : 1)) + (how === 'dizzy' ? 20 : 0); b.vx = 0;
   A.marks = []; A.ring = null;
+  for (const q of pops) if (q.soon) q.t = 0;   /* "WAIT TILL HE'S TIRED" is over: it lay right across the word above the arrow */
   if (ph.calm) { A.noteGot = false; for (let k = 0; k < 6; k++) part(b.x + b.w / 2 + rand(-12, 12), b.y + rand(-4, 8), { vx: rand(-0.4, 0.4), vy: rand(-1, -0.4), g: -0.01, life: 70, max: 70, size: 3, color: '#f6c445', type: 'heart' }); }   /* the music worked: he settles */
   if (A.kind === 'goalie') { b.h = 14; b.y = A.floorY - b.h; }
   if (A.K.tall) arenaSize(A, A.K.w, A.K.tall);   /* World 7: the slug stretches up to catch its breath: its head is the soft spot */
@@ -7751,7 +7752,11 @@ function arenaContact(A) {
     if ((b.state === 'tired' || b.state === 'dizzy') && b.inv <= 0 && !A.K.caps && !A.K.task) { arenaHit(b, A); return; }   /* World 8: the King is never stomped: he trades (World 11: nobody is) */
     if (b.state === 'friend') { P.vy = -5; P.y = headY - P.h; arenaHug(A); return; }
     P.vy = -5.6; P.y = headY - P.h; P.cuttable = false;   /* not tired yet: he bounces off, unhurt */
-    if (b.hintT <= 0) { b.hintT = 100; pop(b.x - 20, b.y - 18, A.K.caps && (b.state === 'tired' || b.state === 'dizzy') ? 'BRING HIM THE SHINY BOTTLE CAP!' : A.K.task && (b.state === 'tired' || b.state === 'dizzy') ? x11Nudge(A) : A.K.soon || 'TOO SOON! WAIT TILL ' + A.K.she + "'S TIRED", 60, '#9fe0ff'); SFX.click(); }
+    if (b.hintT <= 0) {
+      const word = A.K.caps && (b.state === 'tired' || b.state === 'dizzy') ? 'BRING HIM THE SHINY BOTTLE CAP!' : A.K.task && (b.state === 'tired' || b.state === 'dizzy') ? x11Nudge(A) : A.K.soon || 'TOO SOON! WAIT TILL ' + A.K.she + "'S TIRED";
+      const half = Math.min(word.length * 2.6 + 4, (A.gateR - A.gateL - 1) * T / 2);   /* (a pop is centred on its x: by a gate, half the words were off the screen) */
+      b.hintT = 100; pop(clamp(b.x - 20, (A.gateL + 1) * T + half - 5, A.gateR * T - half - 5), b.y - 18, word, 60, '#9fe0ff'); pops[pops.length - 1].soon = 1; SFX.click();
+    }
     return;
   }
   if (!overlap(P, b)) return;
