@@ -254,7 +254,7 @@ const A={
 
 /* ================= THE 12 WORLDS =================
    Each world lives in worlds/wNN.js and registers itself with KINAN.W.push({...}). */
-const MAIN=[],XM=[]; /* the main game's worlds (KINAN.W) and the Christmas worlds (KINAN.X, map/worlds/xmas.js) */
+const MAIN=[],XM=[],NY=[]; /* NY: the New Year's Eve map (KINAN.NY, map/worlds/nye.js) */ /* the main game's worlds (KINAN.W) and the Christmas worlds (KINAN.X, map/worlds/xmas.js) */
 let W=MAIN; /* the set on the screen: mount() picks it (opts.set) */
 const homes=(list)=>list.map(([a,b,c])=>['home',a,b,c]);
 /* ================= BUILD A WORLD MAP ================= */
@@ -327,17 +327,19 @@ function onBridge(w,X,Y){return (w.bridgeBoxes||[]).some(([a,b,c,d])=>X>=a&&X<=c
    world's day list (drawn over the night, in full light) and the trail appear on the finished map */
 const veiled=(w,e)=>[e.a,e.b].some(k=>typeof k==='number'&&w.stops[k].hide);
 function unveil(w,t){if(!w.stops.some(s=>s.hide&&s.state!=='locked'))return;for(const a of (w.day||[]))A[a[0]](t,...a.slice(1));
-  for(const e of w.E)if(veiled(w,e))for(const[c,wd]of [['#8a6420',9],['#f4dca8',7],['#fff1c8',2]]){G.strokeStyle=c;G.lineWidth=wd;G.lineJoin=G.lineCap='round';G.beginPath();e.geo.forEach(([a,b],i)=>i?G.lineTo(a,b):G.moveTo(a,b));G.stroke();}}
+  if(w.crayon){G.save();G.lineJoin=G.lineCap='round';G.strokeStyle='#e8433f';G.lineWidth=4;G.setLineDash([1,11]);for(const e of w.E)if(veiled(w,e)&&[e.a,e.b].every(k=>w.stops[k].state!=='locked')){G.beginPath();e.geo.forEach(([a,b],i)=>i?G.lineTo(a,b):G.moveTo(a,b));G.stroke();}G.restore();}   /* the New Year's Eve sheet: the same dots */
+  for(const e of w.E)if(veiled(w,e)&&(!w.crayon||[e.a,e.b].every(k=>w.stops[k].state!=='locked')))for(const[c,wd]of w.crayon?[]:[['#8a6420',9],['#f4dca8',7],['#fff1c8',2]]){G.strokeStyle=c;G.lineWidth=wd;G.lineJoin=G.lineCap='round';G.beginPath();e.geo.forEach(([a,b],i)=>i?G.lineTo(a,b):G.moveTo(a,b));G.stroke();}}
 function drawPath(w,g){G=g;g.lineJoin='round';g.lineCap='round';
   const stroke=(pts,c,wd,dash)=>{if(pts.length<2)return;g.strokeStyle=c;g.lineWidth=wd;g.setLineDash(dash||[]);g.beginPath();pts.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.stroke();g.setLineDash([]);};
   /* Shad: one solid trail per world. tan = the warm yellow trail of the real cities */
   const PS={tan:['#7a5420','#f0cf6a','#fff0b0'],gravel:['#4a3a2a','#b8ac94','#d8cfba'],sand:['#8a6420','#f4dca8','#fff1c8'],brick:['#1b1220','#f6c445','#ffe58a'],metal:['#2b2f45','#c9d0dc','#ffffff'],snow:['#6b7090','#eef2fa','#ffffff'],candy:['#7d1f33','#ffffff','#e8364b']};
   const onRoad=(X,Y)=>(w.roads||[]).some(r=>polyDist(r,X,Y)<9);
   w.E.forEach(e=>{if(e.road||veiled(w,e))return; /* on a road, the road IS the path */
-    const style=e.style||w.path||'tan';const floating=style==='neon'||style==='glass'||style==='rainbow';
+    const style=e.style||w.path||'tan';const floating=style==='neon'||style==='glass'||style==='rainbow'||style==='crayon';
     const runs=[];let run=[];for(const q of e.geo){const show=floating||!(onRoad(q[0],q[1])||onBridge(w,q[0],q[1])||!w.M(q[0],q[1]));if(show)run.push(q);else{if(run.length>1)runs.push(run);run=[];}}if(run.length>1)runs.push(run);
     for(const r of runs){if(!floating&&segLen(r)<16)continue;
       if(style==='rainbow'){['#9b2d6b','#2a5bd7','#44c55a','#f6c445','#ff8a3d','#e8364b'].forEach((c,i)=>stroke(r,c,12-i*2));}
+      else if(style==='crayon'){stroke(r,'#e8433f',4,[1,11]);stroke(r.map(([a,b],i)=>[a+Math.sin(i*.9)*.8,b+Math.cos(i*1.3)*.8]),'#c22a30',2.2,[1,11]);}   /* New Year's Eve: a dotted line, pressed hard */
       else if(style==='neon'){stroke(r,'#3a1070',9);stroke(r,'#ff3df0',6,[22,5]);stroke(r,'#00ffd0',3,[14,9,4,6]);}
       else if(style==='glass'){stroke(r,'rgba(120,220,255,.28)',14);stroke(r,'rgba(190,240,255,.55)',8);stroke(r,'rgba(255,255,255,.9)',2);stroke(r,'rgba(255,255,255,.7)',1,[2,7]);}
       else{const c=PS[style]||PS.tan;stroke(r,c[0],9);stroke(r,c[1],7);if(style==='candy'){g.lineCap='butt';stroke(r,c[2],7,[6,6]);g.lineCap='round';}else stroke(r,c[2],2);}}});
@@ -649,7 +651,7 @@ function fit(){if(!scr||!root)return;const w0=cur(),de=document.documentElement,
 let said='';
 function words(){const c=root&&root.querySelector('.km-cap');if(!c||!opts.words)return;const w=cur(),s=w.stops[walk?walk.to:at];const q=cross?[crossLabel(W[cross.other],cross.dir),'']:fly?['','']:opts.words(s,w)||['',''];
   const k=q.join('|');if(k===said)return;said=k;c.textContent='';const b=document.createElement('b'),i=document.createElement('span');b.textContent=q[0];i.textContent=q[1]||'';c.appendChild(b);c.appendChild(i);c.classList.toggle('on',!!q[0]);}
-function mount(host,o){unmount();opts=o||{};W=opts.set==='xmas'?XM:MAIN;said='';wi=0;at=0;W.sort((a,b)=>(a.bonus?1:0)-(b.bonus?1:0)||a.n-b.n);css();   /* the 3D bonus after every trail world */
+function mount(host,o){unmount();opts=o||{};W=opts.set==='xmas'?XM:opts.set==='nye'?NY:MAIN;said='';wi=0;at=0;W.sort((a,b)=>(a.bonus?1:0)-(b.bonus?1:0)||a.n-b.n);css();   /* the 3D bonus after every trail world */
   root=document.createElement('div');root.className='km-root';
   root.innerHTML='<div class="km-side km-l"><button type="button" class="km-btn" id="owPrev" aria-label="Walk back to the last stop">◀</button><button type="button" class="km-btn" id="owNext" aria-label="Walk on to the next stop">▶</button></div>'+
     '<div class="km-stage"><div class="km-screen"></div></div>'+
@@ -732,7 +734,7 @@ function plaque(name){if(bfWidth(name,10)+34>VW)name=name.split('  -  ')[0];cons
 function crossLabel(o,d){return o.travel?o.hud:(d>0?'ON TO ':'BACK TO ')+wName(o)+'  '+o.hud;}
 function hud(){if(!FILL)return hudIn();const v=VW,n=hudNext.length;x.save();x.translate(SF[0],OB[1]);VW=v-SF[0]-SF[1];try{hudIn();}finally{VW=v;x.restore();}for(let i=n;i<hudNext.length;i++){hudNext[i][0]+=SF[0];hudNext[i][1]+=OB[1];}}
 function hudIn(){G=x;const hw=(cross&&cross.d>cross.len/2)?W[cross.other]:cur();const s=hw.travel?hw.hud:wName(hw)+(VW<432?'':'   '+hw.hud);const w=bfWidth(s,9)+14;hudNext.push([6,6,w,18]);px('rgba(17,19,43,.86)',6,6,w,18);px('#3a3f86',6,6,w,1);px('#3a3f86',6,23,w,1);txt(s,12,11,'#f6c445',9,1);
-  const cs=(opts.cane?'CANDY CANES  ':'CANDLES  ')+(opts.candles?opts.candles():0),cw=Math.max(82,bfWidth(cs,8)+16),cx0=VW-6-cw;hudNext.push([cx0,6,cw,18]);px('rgba(17,19,43,.86)',cx0,6,cw,18);px('#3a3f86',cx0,6,cw,1);px('#3a3f86',cx0,23,cw,1);txt(cs,cx0+8,11,'#eef0ff',8,0);
+  const cs=(opts.treat||(opts.cane?'CANDY CANES':'CANDLES'))+'  '+(opts.candles?opts.candles():0),cw=Math.max(82,bfWidth(cs,8)+16),cx0=VW-6-cw;hudNext.push([cx0,6,cw,18]);px('rgba(17,19,43,.86)',cx0,6,cw,18);px('#3a3f86',cx0,6,cw,1);px('#3a3f86',cx0,23,cw,1);txt(cs,cx0+8,11,'#eef0ff',8,0);
   /* taekwondo (2026-10-28): Kinan's belt, a small belt icon + "BLUE BELT  2 STRIPES", left of the candles (under them when the world name is long) */
   const b=opts.belt?opts.belt():null;if(!b)return;
   const bs=b.label,bw=bfWidth(bs,8)+32,row1=cx0-4-bw>6+w+4,bx0=row1?cx0-4-bw:VW-6-bw,by=row1?6:26;
@@ -844,5 +846,5 @@ const api={
   worlds:()=>W.slice().sort((a,b)=>(a.bonus?1:0)-(b.bonus?1:0)||a.n-b.n).map(w=>({n:w.n,travel:!!w.travel,bonus:!!w.bonus,hud:w.hud,stops:w.stops.map(s=>({name:s.name,st:s.st,kind:kindOf(s)}))}))
 };
 /* world files register with KINAN.W.push({...}) and use the drawing helpers below */
-window.KINAN=Object.assign(api,{textW:bfWidth,W:MAIN,X:XM,P,A,GROUND,RIM,LINE,CLIFFS,WATER,px,box,shadow,spr,txt,hash,poly,polyDist,homes,mapleLeaf,g:()=>G,start:()=>{},goWorld,cur:()=>cur(),KINAN_SPRITE:KINAN,LEGS,PAL});
+window.KINAN=Object.assign(api,{textW:bfWidth,W:MAIN,X:XM,NY,P,A,GROUND,RIM,LINE,CLIFFS,WATER,px,box,shadow,spr,txt,hash,poly,polyDist,homes,mapleLeaf,g:()=>G,start:()=>{},goWorld,cur:()=>cur(),KINAN_SPRITE:KINAN,LEGS,PAL});
 })();

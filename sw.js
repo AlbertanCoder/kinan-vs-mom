@@ -17,7 +17,7 @@ const MAP_FILES = [
   './map/engine.js',
   './map/worlds/w01.js', './map/worlds/w02.js', './map/worlds/w03.js', './map/worlds/w04.js', './map/worlds/w05.js',
   './map/worlds/w06.js', './map/worlds/w06t.js', './map/worlds/w07.js', './map/worlds/w08.js', './map/worlds/w09.js',
-  './map/worlds/w09t.js', './map/worlds/w10.js', './map/worlds/w11.js', './map/worlds/w12.js', './map/worlds/w12i.js', './map/worlds/w13.js', './map/worlds/w14.js', './map/worlds/w15.js', './map/worlds/xmas.js',
+  './map/worlds/w09t.js', './map/worlds/w10.js', './map/worlds/w11.js', './map/worlds/w12.js', './map/worlds/w12i.js', './map/worlds/w13.js', './map/worlds/w14.js', './map/worlds/w15.js', './map/worlds/xmas.js', './map/worlds/nye.js',
   './map/worlds/w12_3d.js', './map/worlds/w12_models.js',
   './map/worlds/vendor/three-0.160.0/build/three.module.js',
   './map/worlds/vendor/three-0.160.0/examples/jsm/environments/RoomEnvironment.js',
