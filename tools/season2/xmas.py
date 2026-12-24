@@ -45,7 +45,7 @@ LAND = {1: (3, 'hills', .8), 2: (3, 'mix', .7), 3: (4, 'steps', .9), 4: (3, 'ste
         19: (3, 'steps', .7), 20: (4, 'steps', .8), 21: (5, 'steps', .9), 22: (3, 'steps', .8), 23: (4, 'steps', .8), 24: (4, 'mix', .8),
         25: (3, 'hills', .8), 26: (3, 'hills', .8), 27: (3, 'mix', .8), 28: (4, 'mix', .8), 29: (2, 'hills', .5)}
 # how wide the pits are, in turn: never the same one twice running (he clears 6)
-PITS = [(.0, [2, 3, 3, 4, 2]), (.3, [3, 4, 2, 4, 3]), (.45, [4, 3, 5, 2, 4]), (.6, [4, 5, 3, 5, 4]), (.75, [5, 4, 5, 3, 5])]
+PITS = [(.0, [2, 2, 3, 2]), (.15, [2, 3, 2, 3, 2]), (.3, [3, 2, 3, 3, 2]), (.45, [3, 4, 2, 3, 4]), (.6, [4, 3, 4, 3, 4]), (.75, [4, 3, 5, 3, 4])]   # as wide as in Worlds 1 to 3 (2026-12-24, Shad: it was harder than the original)
 # the garland of bells in each level, a carol in four parts (index.html T1_TUNES). None in 6 (everybody is asleep) and 16 (its own toy is bells he must NOT touch)
 TUNES = {1: 'jingle', 2: 'deck', 3: 'house', 4: 'jolly', 5: 'tree', 7: 'wish', 8: 'king', 9: 'jingle', 10: 'joy', 11: 'deck', 12: 'house', 13: 'wish', 14: 'jolly', 15: 'king',
          17: 'tree', 18: 'joy', 19: 'auld', 20: 'jolly', 21: 'jingle', 22: 'king', 23: 'auld', 24: 'auld', 25: 'tree', 26: 'jolly', 27: 'joy', 28: 'wish', 29: 'jingle'}
@@ -82,10 +82,10 @@ def boards(self):
         for r in range(8, 12): self.tile('board', c, r)
     self.cand([[x + 6, 10]]); self.c += 7
 Act.boards = boards
-def sky(a, prize='candle'):   # World 2's boots: a cloud shelf only the second jump reaches, candy canes along it, a gift over it
+def sky(a, prize='candle'):   # World 2's boots: a cloud shelf a second jump reaches easily (and one good jump just), candy canes along it, a gift over it
     x = a.c; a.run(14, foes=1); k = TOP.setdefault('sky', 0) % 3; TOP['sky'] += 1
-    for c, r in [[(c, 6) for c in range(4, 11)], [(c, 6) for c in range(3, 6)] + [(c, 5) for c in range(6, 9)] + [(c, 6) for c in range(9, 12)], [(c, 6) for c in range(3, 9)] + [(c, 4) for c in range(10, 13)]][k]: a.tile('shelf', x + c, r)
-    a.cand([[x + c, 5 - (k == 1 and 5 < c < 9)] for c in range(4, 9)]); a.tile('gift', x + 7, 1 if k == 1 else 2, prize)
+    for c, r in [[(c, 8) for c in range(4, 11)], [(c, 8) for c in range(3, 6)] + [(c, 7) for c in range(6, 9)] + [(c, 8) for c in range(9, 12)], [(c, 8) for c in range(3, 9)] + [(c, 6) for c in range(10, 13)]][k]: a.tile('shelf', x + c, r)
+    a.cand([[x + c, 7 - (k == 1 and 5 < c < 9)] for c in range(4, 9)]); a.tile('gift', x + 7, 3 if k == 1 else 4, prize)
 def icewall(a, mug=False):   # World 3: a wall of ice across the path. Hot chocolate melts it; two kicks break a block
     x = a.c; a.run(15, foes=0, cand=False)
     if mug: a.tile('gift', x + 3, 8, 'mug')
@@ -281,7 +281,7 @@ L = lv(CITY, 2, 'THE MAGPIE JOB', 403, 'deck', 0.2, 'snow')
 a = L.act('THE FROZEN RIVER')
 a.say(2, 'SHAD', "Welcome to the big city, bud! It's minus thirty. So, basically T-shirt weather.")
 a.run(16); cast(a, 11, 'shad', bark='HEY, BUD!'); a.gap(3); T1.trade(a)
-a.say(a.c - 3, 'SHAD', 'The river is frozen solid, so I brought the toboggan. Hold on, and JUMP the cracks!', hold=True)
+a.say(a.c - 3, 'SHAD', 'The river is frozen solid, so I brought the toboggan. Hold on, and JUMP the cracks!', fx='now')
 a.skatest(46, gaps=2); a.run(12)
 cast(a, a.c - 5, 'grandma', bark='COME HERE, YOU!', gift='heart')
 a.say(a.c - 8, 'GRANDMA (EDMONTON)', "There's my sweetheart! Oh, you're so SKINNY! And where's your TOQUE?!")
@@ -308,7 +308,7 @@ a.run(16); cast(a, 11, 'shad', bark='MEASURE TWICE!'); a.gap(3); a.run(12, fly=T
 a.say(a.c, 'DAD', 'I love it up here, bud. My jokes are finally going over... hee hee... over everybody\'s... HAHAHA...', fx='wheeze')
 a.say(a.c, 'KINAN', "...Heads. Over everybody's heads. Yes, Dad. They really are.")
 T1.puff(a); a.run(12); cast(a, a.c - 5, 'dad', bark='GET IT?'); a.gap(3); a.run(12)
-a.say(a.c - 2, 'SHAD', 'Rope of Christmas lights! Jump on, press ◀ ▶ with the swing to go higher, and JUMP to let go.', hold=True)
+a.say(a.c - 2, 'SHAD', 'Rope of Christmas lights! Jump on, press ◀ ▶ with the swing to go higher, and JUMP to let go.', fx='now')
 a.ropes(10, practice=True); a.run(14, foes=0)
 cast(a, a.c - 6, 'cat2', bark='...MEOW.', act='dash')
 a.say(a.c - 9, 'KINAN', 'Vader! What are YOU doing up here? And why are you covered in wrapping paper?')
@@ -402,7 +402,7 @@ a.say(12, 'DAD', "(asleep) Zzz... knock knock... zzz... who's there... zzz... sn
 a.say(13, 'KINAN', 'He tells jokes in his SLEEP.')
 T1.nap_dad(a); cast(a, 25, 'grandpa', hat=False, bark='TWO OUT OF TEN.')
 a.gap(3); a.run(12, fly=True); a.gap(3); a.run(8)
-a.say(a.c - 3, 'KINAN', '(whispering) When she SNORES, I walk. When she stops... I stop.', hold=True)
+a.say(a.c - 3, 'KINAN', '(whispering) When she SNORES, I walk. When she stops... I stop.', fx='now')
 T1.nap_mom(a); a.gap(3); a.run(12)
 a.say(a.c - 8, 'CHENOA', "Little bro?! I'm NOT eating Santa's cookies. You didn't see me. I didn't see you. Go.")
 cast(a, a.c - 5, 'chenoa', bark='CRUNCH.', gift=5)
@@ -478,7 +478,7 @@ L = lv(RINK, 8, 'THE BACKYARD RINK', 407, 'jingle', 0.28, 'snow')
 a = L.act('THE FLOODED YARDS')
 a.say(2, 'SHAD', 'Somebody must have seen that sleigh, bud. The rink has the best view of the sky. Come on!')
 a.run(16); cast(a, 11, 'shad', bark='CAR! ...GAME ON!'); t2.stone_net(a); a.run(10)
-a.say(a.c - 3, 'SHAD', 'The whole lane is ice. Toboggan time! JUMP the cracks!', hold=True)
+a.say(a.c - 3, 'SHAD', 'The whole lane is ice. Toboggan time! JUMP the cracks!', fx='now')
 a.skatest(46, gaps=2); a.run(6, foes=0); shapes.sled(a); a.run(14); cast(a, a.c - 5, 'dog1', bark='WOOF!', gift=3)
 zone(a, 'ice'); a = L.act('THE SNOWBANKS')
 a.say(3, 'DAD', 'Why did the hockey rink get so hot, bud? After the game... hee hee... all the FANS... HAHAHA...', fx='wheeze')
@@ -510,7 +510,7 @@ a = L.act('ALL ABOARD')
 a.say(2, 'CHENOA', 'The beeper is getting LOUDER, little bro. North! Follow the train!')
 at(a, 0); a.run(16); cast(a, 11, 'chenoa', bark='CHOO CHOO!'); room(a, 'train', before=0, after=4)
 at(a, 1); a.run(9, foes=0); cast(a, a.c - 5, 'shad', bark='ALL ABOARD, BUD!')
-a.say(a.c - 7, 'SHAD', "We're riding on the ROOF, bud! JUMP over the low cables. And under a sign, stay LOW: no jumping!", hold=True)
+a.say(a.c - 7, 'SHAD', "We're riding on the ROOF, bud! JUMP over the low cables. And under a sign, stay LOW: no jumping!", fx='now')
 ride0 = a.c; pit(a, 2)
 x = car(a, 1, 17); a.g(x, x + 16); a.sol(x + 3, 10, x + 4, 11); a.sol(x + 7, 8, x + 8, 11); a.sol(x + 9, 10, x + 10, 11)          # a flatcar full of crates
 a.cand([[x + 3, 9], [x + 5, 7], [x + 7, 7], [x + 10, 9], [x + 13, 10], [x + 14, 10]]); a.tile('gift', x + 10, 6, NEW[XW(9)]); a.foe(x + 5); a.foe(x + 12); a.c += 17
@@ -869,7 +869,7 @@ L = lv(CITY, 24, 'MIDNIGHT', 416, 'jingle', 0.42, 'snow')
 a = L.act('ONE MINUTE LEFT')
 a.say(2, 'KINAN', 'The clock is ticking again! ONE minute! I have to get home and solve this case. ALL the suspects are there!')
 a.run(16); toys_w4.fuse1(a, visible='heart'); a.run(14, hidden=True); a.gap(3); a.run(12); toys_w4.again(a); a.run(12)
-a.say(a.c - 3, 'SHAD', '(on the phone) Take the toboggan, bud! Down the river valley! JUMP the cracks!', hold=True)
+a.say(a.c - 3, 'SHAD', '(on the phone) Take the toboggan, bud! Down the river valley! JUMP the cracks!', fx='now')
 a.skatest(46, gaps=2); a.run(12); toys_w4.fuse2(a); a.run(14); cast(a, a.c - 5, 'moose', bark='I AM STILL A REINDEER.', gift='heart')
 a.say(a.c, "THE GRUMPY SNOWMAN", 'Nobody ever gave us presents, kid. So I knitted HATS! One for every cousin. They cried. It was icicles.')
 a.say(a.c + 1, 'KINAN', "Case closed. The HAT case. That's the best one yet.")
@@ -1130,7 +1130,7 @@ a.run(10, foes=1); x = a.c; a.run(12, foes=0, cand=False); shapes.level(a, x, x 
 a.run(14, foes=2, fly=True)
 
 a = L.act('TURN IT BACK')
-a.say(3, 'SHAD', "Found it, bud! The year clock. Grab the gold part, and PUSH the hand back. It's a BIG one.", hold=True)
+a.say(3, 'SHAD', "Found it, bud! The year clock. Grab the gold part, and PUSH the hand back. It's a BIG one.", fx='now')
 a.run(14, foes=0); cast(a, 9, 'shad', bark='PUSH, BUD!'); a.cps.append([12, GROUND])
 turn(a, 'may'); a.say(a.c, 'KINAN', "It works! Flowers! Spring! ...We're going BACKWARDS!")
 a.run(16, foes=0); a.foe(a.c - 8, 'bee'); a.stairs(); a.run(8, foes=0)
@@ -1141,7 +1141,7 @@ x = a.c; a.run(18, foes=0); shapes.level(a, x, x + 17); a.extra.setdefault('ice'
 a.say(a.c - 1, 'KINAN', 'Just a little bit more. Easy... easy...')
 turn(a, 'oct'); a.say(a.c, 'GRANDPA', "(on the phone) October? That's scarecrow season. Still outstanding in his field! Tell your dad that one's mine.")
 a.run(16, foes=0); a.foe(a.c - 6, 'crow'); a.run(10, foes=0)
-a.say(a.c - 8, 'ANNIE', '(on the phone) That last hand is on a SPRING, detective! Bump it three times. NOT four!', hold=True)
+a.say(a.c - 8, 'ANNIE', '(on the phone) That last hand is on a SPRING, detective! Bump it three times. NOT four!', fx='now')
 x = a.c; a.run(16, foes=0, cand=False); shapes.level(a, x, x + 15); jul(a, 'tap', x + 8, 12)
 x = a.c; a.run(58, foes=0, cand=False); shapes.level(a, x, x + 57); cast(a, x + 5, 'snowman', bark='I MISS MY STRAW.'); cast(a, x + 12, 'dad', bark='NOBODY SAW THAT.'); cast(a, x + 17, 'mom', bark='COCOA TIME!'); cast(a, x + 21, 'homey'); cast(a, x + 27, 'grandma', bark='HELLO, SWEETHEART!', gift='heart'); cast(a, x + 30, 'chenoa', bark='THE KITCHEN IS CLOSED!'); cast(a, x + 33, 'dog1', bark='WOOF!'); cast(a, x + 36, 'annie', bark='EXACTLY THREE!'); cast(a, x + 40, 'shad', bark='MY PLANK!')
 a.say(x + 6, 'KINAN', "Snow! Dark! Minus thirty! I've never been so happy to be this COLD!")

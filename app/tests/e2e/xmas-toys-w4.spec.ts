@@ -22,9 +22,8 @@ const isTouch = (name: string) => /touch|phone|mobile|tablet/.test(name);
 /* one real press: the key, or a thumb that rests on the button for a moment (a plain tap is shorter than any thumb) */
 async function hold(page: Page, touch: boolean, what: 'jump' | 'left' | 'right', ms: number) {
   if (!touch) { await page.keyboard.press({ jump: 'Space', left: 'ArrowLeft', right: 'ArrowRight' }[what], { delay: ms }); return; }
-  const b = (await page.locator(what === 'jump' ? '#pad .win[data-k="jump"]' : '#pad .fzone').first().boundingBox())!, c = await page.context().newCDPSession(page), x = b.x + b.width / 2, y = b.y + b.height / 2;
+  const b = (await page.locator(`#pad .win[data-k="${what}"]:visible`).first().boundingBox())!, c = await page.context().newCDPSession(page), x = b.x + b.width / 2, y = b.y + b.height / 2;
   await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-  if (what !== 'jump') await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (what === 'left' ? -50 : 50), y }] });   /* (the walking thumb lands anywhere on the left and slides) */
   await page.waitForTimeout(ms);
   await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await c.detach();
 }

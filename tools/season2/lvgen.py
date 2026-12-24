@@ -58,7 +58,7 @@ class Act:
         if kind is None: kind = self.rand.choice(W['fly'] if fly else W['walk'])
         if r is None: r = 7 if kind in W['fly'] else GROUND - 1
         self.foes.append([c, r, kind])
-    def say(self, col, who, text, secs=None, hold=False, fx=None):   # fx: 'wheeze' | 'laugh' | 'walkoff' (never with hold)
+    def say(self, col, who, text, secs=None, hold=False, fx=None):   # fx: 'wheeze' | 'laugh' | 'walkoff' (never with hold) | 'now' (how to do the thing right ahead: said at once, he runs on)
         self.talk.append([col, who, text] + ([None, 'hold'] if hold else [None, fx] if fx else []))   # (the game times each line: len / 15 s, 2.4-6 s; see Level.place_talk)
 
     # ---------------- beats ----------------

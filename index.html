@@ -167,6 +167,8 @@ html.sideways:not(.kartpad) .pad.dpad2:not(.smashpad) .acts button.held{opacity:
 html.sideways .stage.s2play .bossline{top:40px;max-width:min(84%,680px)!important}   /* (sideways the HUD bar sits over the picture's top: the line goes just under it) */
 /* Worlds 12-15, holding a rope (2026-11-14): ▲ ▼ climb it, beside ◀ ▶ */
 .pad.ropepad .dpad .smashonly{display:block}.pad.ropepad .dpad{grid-template-columns:1fr .8fr 1fr;grid-template-rows:1fr 1fr}.pad.ropepad .dpad [data-k="left"]{grid-column:1;grid-row:1/3}.pad.ropepad .dpad [data-k="up"]{grid-column:2;grid-row:1;min-height:36px;font-size:18px}.pad.ropepad .dpad [data-k="down"]{grid-column:2;grid-row:2;min-height:36px;font-size:18px}.pad.ropepad .dpad [data-k="right"]{grid-column:3;grid-row:1/3}   /* ◀ [▲ over ▼] ▶ (Shad 2026-11-14) */
+.pad.xpad .dpad{position:relative}.pad.xpad.xud:not(.smashpad) .dpad .smashonly{display:block;position:absolute;bottom:calc(100% + 10px);z-index:6;width:calc(50% - 6px)!important;height:clamp(56px,9vw,92px)!important;min-height:0!important;font-size:24px!important;pointer-events:auto;opacity:.45}
+.pad.xpad.xud .dpad [data-k="up"]{right:0}.pad.xpad.xud .dpad [data-k="down"]{left:0}.pad.xpad.xud .dpad .smashonly.useful{opacity:.95;color:#7be3a3!important}
 .pad .kartonly{display:none}html.kartpad .pad .kartonly{display:block}
 /* a race: ★ ITEM HOP on top, BRAKE and a big GAS under them, so one thumb slides from GAS up to HOP or across to BRAKE */
 html.kartpad .pad .acts{grid-template-columns:1fr 1fr 1.2fr;grid-template-rows:auto auto}
@@ -3737,7 +3739,7 @@ function voWarmLevel(def) {
 function talkHash(who, text) { let h = 0x811c9dc5; const s = who + '|' + text; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
 function buildLevel(def) {
   if (typeof s2RopePad === 'function') s2RopePad(false);   /* (a new level: no rope buttons) */
-  if (typeof s2DpadOn === 'function') s2DpadOn((def.world | 0) >= 12);   /* Worlds 12-15: the cross */
+  if (typeof s2DpadOn === 'function') s2DpadOn((def.world | 0) >= 12, isXmas(def.id));   /* Worlds 12-15: the cross. Christmas: the original's own big buttons */
   el.stage.classList.toggle('xmasplay', isXmas(def.id));
   const list = Array.isArray(def.areas) ? def.areas : [def];
   const cols = list.reduce((n, a) => n + a.cols, 0);
@@ -3858,10 +3860,10 @@ function buildLevel(def) {
       const clipS = self.KINAN_TALK_CLIPS ? self.KINAN_TALK_CLIPS[talkHash(t[1], t[2])] : null;
       const readS = t[3] || Math.max(2.4, Math.min(6, t[2].length / 15));
       if (STORY && STORY.lines) STORY.lines[id] = [t[1], t[2], clipS ? Math.max(readS, Math.round((clipS + 0.4) * 10) / 10) : readS, clipS ? 'audio/talk/' + talkHash(t[1], t[2]) + '.mp3' : null];
-      const hold = t[4] === 'hold';   /* 2026-11-04 final QC: Kinan stands still for this line (Shad's note on the desk, 11-secret); see Story.holding */
-      if (STORY) { STORY.fx = STORY.fx || {}; if (t[4] && !hold) STORY.fx[id] = t[4]; else delete STORY.fx[id]; }   /* 'wheeze' | 'laugh' | 'walkoff' (block "WHEEZE-LAUGH") */
+      const hold = t[4] === 'hold', now = t[4] === 'now';   /* 2026-11-04 final QC: Kinan stands still for this line (Shad's note on the desk, 11-secret); see Story.holding */
+      if (STORY) { STORY.fx = STORY.fx || {}; if (t[4] && !hold && !now) STORY.fx[id] = t[4]; else delete STORY.fx[id]; }   /* 'wheeze' | 'laugh' | 'walkoff' (block "WHEEZE-LAUGH") */
       talk.push({ x: (talkBase + t[0]) * T, id: id, done: false });
-      TALK_AT[id] = { x: (talkBase + t[0]) * T, lvl: def.id, group: def.id + ':' + (talkBase + t[0]), last: false, hold: hold };
+      TALK_AT[id] = { x: (talkBase + t[0]) * T, lvl: def.id, group: def.id + ':' + (talkBase + t[0]), last: false, hold: hold, now: now };
     });
     talkBase += a.cols;
   });
@@ -11288,7 +11290,7 @@ function updatePlayer() {
   const slime = !ice && P.onGround && onSlime(P.x + P.w / 2);   /* a giant banana slug's slime: a bit slippery */
   const F = feel(), newFeel = F === FEEL;
   const acc = (P.onGround ? (ice ? 0.16 : (slime ? 0.3 : 0.55)) : 0.38) * (P.zoomiesT > 0 ? 1.65 : 1), max = rush ? 3.7 : (input.runHeld ? 4.2 : RUN_MAX);   /* hold SHIFT to run (round-2 P10) */
-  const accN = newFeel ? (P.onGround ? (ice ? F.ACC_ICE : (slime ? F.ACC_SLIME : F.ACC_GROUND)) : F.ACC_AIR) * (P.zoomiesT > 0 ? 1.65 : 1) : acc;
+  const accN = newFeel ? (P.onGround ? (ice ? (xLevel() ? 0.23 : F.ACC_ICE) : (slime ? F.ACC_SLIME : F.ACC_GROUND)) : F.ACC_AIR) * (P.zoomiesT > 0 ? 1.65 : 1) : acc;
   const run = wantRun();   /* §1.1 WALK_MAX / RUN_MAX: which input means "run" is the Auto-run setting's (V2) */
   let maxN = newFeel ? (rush ? F.RUSH_MAX : (run ? F.RUN_MAX : F.WALK_MAX)) : max;
   if (L.tw && L.tw.moss && L.tw.moss[twC] && P.onGround && boss === 'off' && Math.abs(P.y + P.h - L.tw.floorY[twC]) < 6) maxN = Math.min(maxN, F.WALK_MAX * 0.6);   /* World 7: sticky moss — a slow walk across it (the feel numbers stay the table's) */
@@ -11313,7 +11315,7 @@ function updatePlayer() {
     if (P.vx < 0 && P.onGround) { P.skid = 6; dust(P.x + 5, P.y + P.h, 2, 'rgba(244,241,232,.5)'); }
     P.vx = Math.min(maxN, P.vx + (P.onGround && P.vx < 0 ? F.ACC_SKID : accN)); P.face = 1;
   } else {
-    if (newFeel) P.vx *= P.onGround ? (ice ? 0.975 : (slime ? 0.93 : F.FRIC_GROUND)) : F.FRIC_AIR;
+    if (newFeel) P.vx *= P.onGround ? (ice ? (xLevel() ? 0.93 : 0.975) : (slime ? 0.93 : F.FRIC_GROUND)) : F.FRIC_AIR;
     else P.vx *= P.onGround ? (ice ? 0.975 : (slime ? 0.93 : 0.76)) : 0.96;
     if (Math.abs(P.vx) < 0.08) P.vx = 0;
     if (ice && Math.abs(P.vx) > 1 && frame % 4 === 0) part(P.x + 5, P.y + P.h, { vx: -P.vx * 0.2, vy: -0.3, life: 14, size: 1, color: '#ffffff', g: 0 });
@@ -11374,6 +11376,7 @@ function updatePlayer() {
   if (L.s2 && !P.slam) s2Tick(left, right, holdJump);   /* Season 2: climbing, swimming, wall jumps, ledges, warps set vx / vy here */
 
   const hitWall = moveX(P);
+  if (L.s2 && xLevel()) xStepUp(hitWall || (right && !left ? 1 : left && !right ? -1 : 0));
   if (hitWall && L.hiddenGifts && L.hiddenGifts.size) {   /* walked into a hidden gift block: it pops too */
     const wx = hitWall > 0 ? Math.floor((P.x + P.w) / T) : Math.floor((P.x - 1) / T);
     for (let ty = Math.floor(P.y / T); ty <= Math.floor((P.y + P.h - 1) / T); ty++) {
@@ -11779,6 +11782,18 @@ function breakBrick(tx, ty) {
   L.bricksBroken = (L.bricksBroken || 0) + 1;
   for (const f of foes) if (f.alive && f.x + f.w > x && f.x < x + T && Math.abs(f.y + f.h - y) < 5) killFoe(f, 'BONK');
 }
+/* Christmas (2026-12-23, Shad: "if I wanted to jump on top of a block to get like a Santa hat, that felt harder than it should
+   have been"): what pops out of a block waits half a second on top of it, then hops off on his side and lands where he can walk up to
+   it. It stays where it is when there is no floor on either side */
+function xPrizeHop(it) {
+  const c = Math.floor((it.x + it.w / 2) / T), r = Math.floor((it.y + it.h + 16) / T), d = P.x + P.w / 2 < it.x + it.w / 2 ? -1 : 1;
+  const ok = (q) => {
+    if (solid(q, r - 1) || solid(q, r)) return false;
+    for (let y = r; y < ROWS; y++) { const t = tileAt(q, y); if (solid(q, y) || t === 7 || isSlope(t)) return !(L.s2 && L.s2.hazards.some((Z) => q * T + 8 > Z.x0 && q * T + 8 < Z.x1 && y * T >= Z.y0)); }
+    return false;
+  };
+  for (const s of [d, -d]) if (ok(c + s)) { it.hop = { t: 0, x0: it.x, x1: (c + s) * T + 2, y0: it.y }; return; }
+}
 function giveItem(kind) {
   const xm = !!(L && isXmas(L.levelId));   /* the Christmas levels dress the powers up, and add the tree */
   if (kind === 'tree') { P.orb = 780; SFX.power(); flashScreen(); toast('🎄 <b>CHRISTMAS TREE POWER!</b> Ornaments spin around you and bonk everybody!', 2600); }
@@ -11897,7 +11912,9 @@ function updateWorld() {
       it.x += clamp(P.x - it.x, -3, 3);
       it.y += clamp(P.y - it.y, -3, 3);
     }
-    if (it.rise > 0) { it.y -= 0.9; it.rise--; }
+    if (it.rise > 0) { it.y -= 0.9; it.rise--; if (!it.rise && xLevel()) it.sit = 26; }
+    else if (it.sit > 0) { if (!--it.sit) xPrizeHop(it); }
+    else if (it.hop) { const q = it.hop, u = Math.min(1, ++q.t / 16); it.x = q.x0 + (q.x1 - q.x0) * u; it.y = q.y0 - Math.sin(u * 2.4) * 12; if (u >= 1) { it.hop = null; it.drop = 2.6; } }
     if (it.drop > 0) {   /* a slam's prize falls and lands on the first solid tile under it (2026-10-31) */
       const col = Math.floor((it.x + it.w / 2) / T), ny = it.y + it.drop, row = Math.floor((ny + it.h) / T);
       if (row >= ROWS || solid(col, row) || tileAt(col, row) === 7 || isSlope(tileAt(col, row))) { it.y = Math.min(row, ROWS) * T - it.h; it.drop = 0; } else it.y = ny;   /* (Shad 2026-11-10: a heart slammed out over a wooden ledge fell through it: shelves stop it now) */
@@ -13206,6 +13223,33 @@ function s2WallSide() {
   for (let ty = top; ty <= bot; ty++) { if (solid(r, ty)) return 1; if (solid(l, ty)) return -1; }
   return 0;
 }
+/* THE ORIGINAL'S JUMP IN THE CHRISTMAS LEVELS (2026-12-23, Shad: "jumping on top of stuff felt like it's harder"). Season 2's wall
+   slide and wall jump were on everywhere: a second tap of JUMP beside a block threw him away from it, whatever he held. They now
+   work only where they are for: between two high walls (both go on three rows over his head, at most five tiles apart) */
+function xBetween(side) {
+  if (P.onGround) return false;
+  const q = side || (P.s2wallT > 0 ? P.s2wall : 0); if (!q) return false;
+  const r = Math.floor(P.y / T), c = q > 0 ? Math.floor((P.x + P.w + 1) / T) : Math.floor((P.x - 2) / T);
+  if (!solid(c, r) || !solid(c, r - 3)) return false;
+  for (let k = 2; k <= 7; k++) if (solid(c - q * k, r)) return solid(c - q * k, r - 3);
+  return false;
+}
+/* and a jump that is a hair too low still makes it: when his feet are within 7 pixels of the top (of a shelf he comes up through, or
+   of a block he pushes against), he steps up onto it */
+const XSTEP = 7;
+function xStepUp(hitWall) {
+  if (P.onGround || P.dead || P.slam || P.s2climb || P.s2swim || P.s2rope || P.s2bar || P.s2warp || P.zip || P.rideM || P.vy < -1.6 || P.vy > 3) return;
+  const feet = P.y + P.h, ty = Math.floor(feet / T), d = feet - ty * T; if (!(d > 0.01 && d <= XSTEP)) return;
+  const c = hitWall > 0 ? Math.floor((P.x + P.w + 1) / T) : Math.floor((P.x - 2) / T);   /* (hitWall: the side he pushes to; a wall there stops him only every third frame, so the push itself counts) */
+  if (hitWall && solid(c, ty) && !solid(c, ty - 1) && !solid(c, ty - 2)) {
+    P.y = ty * T - P.h; P.x += hitWall * 2; P.vy = 0;
+  } else if (P.vy >= 0) {
+    const c0 = Math.floor((P.x + 2) / T), c1 = Math.floor((P.x + P.w - 3) / T);
+    if (tileAt(c0, ty) !== 7 && tileAt(c1, ty) !== 7) return;
+    if (solid(Math.floor(P.x / T), ty - 1) || solid(Math.floor((P.x + P.w - 1) / T), ty - 1)) return;
+    P.y = ty * T - P.h; P.vy = Math.max(P.vy, 0.1);
+  }
+}
 /* the warp in progress: in (24 frames: he sinks into a pipe or chute, or fades into a doorway), across, out (16) */
 function s2WarpTick() {
   const s = P.s2warp, w = s.w;
@@ -13274,7 +13318,7 @@ function s2Tick(left, right, holdJump) {
     P.s2climb = c; input.jumpBuf = 0; P.s2ledge = null;
   }
   if (P.s2climbCd > 0) P.s2climbCd--;
-  if (c && !P.s2climb && P.onGround) s2First('climb', (c.vine ? 'VINE!' : 'LADDER!') + (el.pad.classList.contains('dpad2') && !el.pad.hidden ? ' Hold ▲ or JUMP to climb' : ' Hold JUMP to climb'));   /* the first time he stands at one (2026-11-11 play-test: no hint said how) */
+  if (c && !P.s2climb && P.onGround) s2First('climb', (c.vine ? 'VINE!' : 'LADDER!') + ((el.pad.classList.contains('dpad2') || el.pad.classList.contains('xpad')) && !el.pad.hidden ? ' Hold ▲ or JUMP to climb' : ' Hold JUMP to climb'));   /* the first time he stands at one (2026-11-11 play-test: no hint said how) */
   if (P.s2climb) {
     const C = P.s2climb;
     /* step off sideways: an arrow alone drops him off, an arrow with a fresh JUMP tap jumps off. An arrow with JUMP HELD
@@ -13325,6 +13369,7 @@ function s2Tick(left, right, holdJump) {
      (2026-11-10, a phone): thumbs keep holding the old direction after a kick, which pulled Kinan back so he stopped short
      of the other wall. Now a kick carries him across whatever is held (P.s2kick), and for a while after a kick any wall he
      reaches holds him in a slow slide, held toward or not, so tapping JUMP at each wall is enough */
+  if (!P.s2kick && xLevel() && !xBetween(side)) { P.s2wallT = 0; return; }   /* Christmas: beside a block he jumps and falls as in Worlds 1-11 */
   if (P.s2kick) {
     const K2 = P.s2kick; K2.t++;
     if (P.onGround || K2.t > 70) P.s2kick = null;
@@ -13518,10 +13563,15 @@ const S2_ROPE = { RG: 0.55, PUSH: 0.0007, DAMP: 0.998, A_MAX: 1.2, R_MIN: 24 }; 
 const S2_ROPE_TIP = 'Kinan! Press left and right with the swing, back and forth, to swing higher. Then jump as you swing forward!';   /* Glitchy, after the 3rd miss at a rope gap */
 /* the phone's ▲ ▼ show only while Kinan holds a rope (they climb it) */
 let s2PadRope = false;
-function s2RopePad(on) { if (on === s2PadRope) return; s2PadRope = on; el.pad.classList.toggle('ropepad', on && !el.pad.classList.contains('dpad2')); }
+function s2RopePad(on) { if (on === s2PadRope) return; s2PadRope = on; el.pad.classList.toggle('ropepad', on && !el.pad.classList.contains('dpad2') && !el.pad.classList.contains('xpad')); }
 /* the Season 2 cross (Worlds 12-15): on for their levels; ▲ ▼ glow while they do something */
 let s2Glow = 0;
-function s2DpadOn(on) { el.pad.classList.toggle('dpad2', !!on); el.stage.classList.toggle('s2play', !!on); if (!on) el.stage.classList.remove('xmasplay'); if (on) el.pad.classList.remove('ropepad'); s2Glow = -1; s2HubPaint(); }
+/* THE CHRISTMAS BUTTONS (2026-12-23, Shad played it on a tablet: "The controls aren't really what I expected... it didn't feel
+   as easy to navigate or play as the original"): the special had Season 2's small floating cross. Now it has the very same two
+   big ◀ ▶ and the big JUMP as Worlds 1-11, in the same places. ▲ ▼ are two more buttons right over them, and only while they do
+   something (a ladder, a rope, a way down); ◀ ▶ never move */
+let xpT = 0;
+function s2DpadOn(on, xm) { el.pad.classList.toggle('dpad2', !!on && !xm); el.pad.classList.toggle('xpad', !!on && !!xm); el.pad.classList.remove('xud'); xpT = 0; el.stage.classList.toggle('s2play', !!on); if (!on) el.stage.classList.remove('xmasplay'); if (on) el.pad.classList.remove('ropepad'); s2Glow = -1; s2HubPaint(); }
 function s2HubPaint() {   /* the middle of the cross in the arms' colour (each screen style has its own) */
   const hub = el.pad.querySelector('.dhub'), arm = el.pad.querySelector('.dpad [data-k="left"]');
   if (!hub || !arm || !el.pad.classList.contains('dpad2')) return;
@@ -13529,12 +13579,17 @@ function s2HubPaint() {   /* the middle of the cross in the arms' colour (each s
 }
 window.addEventListener('resize', () => setTimeout(s2HubPaint, 60));
 function s2PadGlow(S) {
-  if (!el.pad.classList.contains('dpad2')) return;
+  const xp = el.pad.classList.contains('xpad');
+  if (!xp && !el.pad.classList.contains('dpad2')) return;
   const cx = P.x + P.w / 2, cy = P.y + P.h / 2, rope = !!(P.s2rope && !P.s2rope.ring);
   const lad = !!P.s2climb || (S.climbs.length > 0 && !!s2ClimbAt(cx, cy)), lad2 = !!P.s2climb || (S.climbs.length > 0 && !!s2ClimbAt(cx, cy + T));
-  const up = rope || lad, dn = rope || lad2 || !!P.s2bar || (!P.onGround && !P.dead && !P.s2swim) || (S.warps.length > 0 && !!s2WarpUnder());
+  const up = rope || lad, dn = rope || lad2 || !!P.s2bar || (!xp && !P.onGround && !P.dead && !P.s2swim) || (S.warps.length > 0 && !!s2WarpUnder());   /* (Christmas has the original's own ▼ over JUMP for the slam) */
+  if (xp) {   /* they stay a moment, so they never flicker while he runs past a ladder */
+    if (up || dn) xpT = 24; else if (xpT > 0 && --xpT > 0) return;
+    el.pad.classList.toggle('xud', up || dn);
+  }
   const v = (up ? 1 : 0) + (dn ? 2 : 0); if (v === s2Glow) return; s2Glow = v;
-  for (const b of el.pad.querySelectorAll('.dpad [data-k="up"], .fpad [data-f="up"]')) b.classList.toggle('useful', up);
+  for (const b of el.pad.querySelectorAll('.dpad [data-k="up"], .fpad [data-f="up"]')) b.classList.toggle('useful', up);   /* (the Christmas pair is hidden when it does nothing) */
   for (const b of el.pad.querySelectorAll('.dpad [data-k="down"], .fpad [data-f="down"]')) b.classList.toggle('useful', dn);
 }
 /* the world moves: true = this frame is handled (s2Tick returns) */
@@ -17429,7 +17484,7 @@ function s2Respawn() {
   }
   return spot;
 }
-function s2CamSnap() { camY = clamp(Math.round(P.y + P.h / 2 - H * 0.55), camTopY(), 0); }
+function s2CamSnap() { xCamT = null; camY = xCamCalm(xcBoss()) ? xCamWant() : clamp(Math.round(P.y + P.h / 2 - H * 0.55), camTopY(), 0); }
 /* the bosses, the tide, the flags and the dark (over everything in the level) */
 function drawS2Bosses() {
   for (const B of L.s2.bosses) if (B.tree) s2TreeNuts(B);
@@ -18901,11 +18956,29 @@ function updateCamera3() {
   wantY = clamp(wantY, camTopY(), 0);
   if (xcB && (xcB.state === 'fight' || xcB.state === 'friend') && P.x + P.w > xcB.x0 && P.y < xcB.summitY) wantY = Math.max(-L.up * T, xcB.summitY - H * 0.86);   /* at the top of a big climb the floor sits low: the whole fight shows under the captions */
   if (pzR) wantY = Math.max(-L.up * T, pzR.fy - 204);   /* the floor low: the whole board shows under the captions */
+  const xCalm = !pzR && xCamCalm(xcB); if (xCalm) wantY = xCamWant(); else xCamT = null;
   const t4C = t4Cam(); if (t4C != null) wantY = clamp(t4C, -L.up * T, wantY);   /* the toys of Christmas World 4 */
-  camY += (wantY - camY) * (wantY < camY ? 0.10 : 0.06);
+  camY += (wantY - camY) * (wantY < camY ? 0.10 : xCalm ? 0.09 : 0.06);
+  if (xCalm && Math.abs(wantY - camY) < 0.5) camY = wantY;
   /* Season 2 (2026-11-10): in a tall level a long fall outruns that gentle follow (at 9 px/f a 0.06 follow lags 150 px and
      Kinan dropped out of the picture), so the camera never lets him come closer than 32 px to the bottom edge */
   if ((L.up | 0) > 0) { const lo = P.y + P.h + 32 - H; if (camY < lo) camY = Math.min(lo, 0); }
+}
+/* THE CHRISTMAS CAMERA HOLDS STILL (2026-12-23, Shad: "it felt awkward... it felt glitchy"). The special's levels are taller than the
+   original's, so the camera followed every single jump up and down: measured, the picture moved ten times as much as in World 1.
+   Now it does what World 1's does: it holds still while he jumps, and only when he STANDS clearly higher or lower than before (or is
+   about to leave the picture) does it glide to a new height, with his feet where the original has them, low in the picture */
+let xCamT = null;
+const XCAM_FEET = 186, XCAM_HI = 146, XCAM_LO = 204;
+const xCamCalm = (xcB) => xLevel() && (L.up | 0) > 0 && !(xcB && xcB.state !== 'wait' && P.x + P.w > xcB.x0 - 2 * T && P.x < xcB.x1) && !(L.s2 && L.s2.bosses.some((b) => b.kind === 'tide' && P.x + P.w > b.x0 - T && P.x < b.x1 + T));
+function xCamWant() {
+  const lo = -(L.up | 0) * T, feet = P.y + P.h, fit = (v) => clamp(Math.round(v), lo, 0);
+  if (xCamT == null) xCamT = fit(P.onGround || !(camY < 0) ? feet - XCAM_FEET : camY);
+  const held = P.onGround || P.s2climb || P.s2rope || P.s2bar || P.s2swim || P.zip || P.rideM, at = feet - xCamT;
+  if (held && (at < XCAM_HI || at > XCAM_LO)) xCamT = fit(feet - XCAM_FEET);
+  else if (at < 58) xCamT = fit(feet - 58);                          /* high in the air: never up behind the top bar */
+  else if (at > XCAM_LO + 6 && P.vy > 0) xCamT = fit(feet - XCAM_LO + 14);   /* a long fall: he sees where he lands */
+  return xCamT;
 }
 /* how high the camera may rise. A tall homemade level has its extra rows; an authored level (QA 2026-10-28:
    on big bounces Kinan went up to 49 px off the top of the picture) gets headroom above row 0 only while
@@ -19002,7 +19075,7 @@ function update() {
       SFX.win();
     }
   }
-  if (L.talk) for (const t of L.talk) if (!t.done && P.x > t.x && P.x < t.x + 24 * T) { t.done = true; Story.add([t.id], 'open'); }   /* World 6: a level's story lines, said as Kinan walks past (within 24 tiles: a respawn or a jump far past one does not say it out of place) */
+  if (L.talk) for (const t of L.talk) if (!t.done && P.x > t.x && P.x < t.x + 24 * T) { t.done = true; if (TALK_AT[t.id] && TALK_AT[t.id].now) Story.arrive(t.x + 3 * T); Story.add([t.id], 'open'); }   /* 'now' (Christmas, 2026-12-24): how to do the thing right ahead takes the place of older talk, and he keeps running: nothing takes the controls from a child in the middle of a level. World 6: a level's story lines, said as Kinan walks past (within 24 tiles: a respawn or a jump far past one does not say it out of place) */
   kickHintCheck();   /* taekwondo: "Tap KICK" / "Press X" near the first board, until one is broken */
   slamHintCheck();   /* the butt slam: "Tap ▼ in the air" / "Press ↓ in the air" near the first cracked board or crate, until one is smashed */
   /* M4b: the goal — a non-blocking LEVEL CLEAR, a short victory lap, then back to the map */

@@ -390,8 +390,9 @@ function pageInstall() {
           if (!M.stuck && M.g.s === 'home' && P.onGround) { const d = M.g.x - 15 - cx; q.jump = d < 0 && cx > M.x - 3 * T && q.jump; q.dir = d > 6 ? 1 : d < -6 ? -1 : 0; if (d < -6 && Math.abs(P.vx) < 0.2) { q.jump = true; q.holdN = 14; } if (Math.abs(d) <= 6) { if (P.face < 0) q.dir = 1; else q.fire = m.f % 10 === 0; } continue; }
           if (!M.stuck) { q.dir = 0; q.jump = false; continue; }
         }
+        if (m.t1back === t) { if (P.onGround && m.f - m.lastPress > 4) m.t1back = null; else { q.dir = Math.abs(cx - t.x) > 4 ? Math.sign(t.x - cx) : 0; q.jump = false; continue; } }   /* (on his way back up on it) */
         if (on && h > 4) still();
-        else if (P.onGround && h > 4 && cx > t.x && feet > t.y + 2 && cx - t.x < 6 * T && t.y - feet > -5 * T) { q.dir = -1; q.jump = cx - t.x < t.w / 2 + 22; q.holdN = 20; }   /* beside it, in front of a wall too high: back up on it */
+        else if (P.onGround && h > 4 && cx > t.x && feet > t.y + 2 && cx - t.x < 6 * T && t.y - feet > -5 * T) { q.dir = -1; q.jump = cx - t.x < t.w / 2 + 22; q.holdN = 20; if (q.jump) m.t1back = t; }   /* beside it, in front of a wall too high: back up on it */
       }
       if (L.t1.box && q.fire && !L.t1.box.by) { let n = 0; for (const f of m.foesNow || []) if (f.alive && Math.abs(f.x - cx) < 70 && Math.abs(f.y - P.y) < 40) n++; q.fire = false; if (n > 2 && L.s2.toy1.every((p) => (p.k !== 'pdoor' && p.k !== 'claw') || Math.abs(p.c * T - cx) > 26 * T)) q.fire = true; }
       if ((t.k === 'claw' || t.k === 'pdoor') && Math.abs(t.c * T - cx) < 26 * T) {
