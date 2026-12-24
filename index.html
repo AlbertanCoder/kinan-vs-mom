@@ -990,10 +990,10 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .sheetbox{padding:14px 16px}.sheetbox .sheetx{top:4px;right:4px}.sheetbox h2{padding-right:52px}
 
 /* ---- toy blocks: every button of the menus ---- */
-:is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx),.toughb{--c:var(--blk);background:var(--c);border:3px solid var(--ink);border-image:var(--px) 1 / 3px;border-radius:0;background-clip:padding-box;color:var(--text);box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -5px 0 rgba(0,0,0,.26)}
-:is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx):not(:disabled):hover,.toughb:hover{background-color:var(--c);background-clip:padding-box;filter:brightness(1.1)}
-:is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx):not(:disabled):active,.toughb:active{transform:translateY(2px);box-shadow:inset 0 3px 0 rgba(0,0,0,.2)}
-:is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx,input,textarea,a):focus-visible,.toughb:focus-visible,#menuBtn:focus-visible,#owHost .km-btn:focus-visible{outline:4px solid #fff3b0;outline-offset:2px}
+:is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx,.pickbtn,.arenabtn),.toughb{--c:var(--blk);background:var(--c);border:3px solid var(--ink);border-image:var(--px) 1 / 3px;border-radius:0;background-clip:padding-box;color:var(--text);box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -5px 0 rgba(0,0,0,.26)}
+:is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx,.pickbtn,.arenabtn):not(:disabled):hover,.toughb:hover{background-color:var(--c);background-clip:padding-box;filter:brightness(1.1)}
+:is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx,.pickbtn,.arenabtn):not(:disabled):active,.toughb:active{transform:translateY(2px);box-shadow:inset 0 3px 0 rgba(0,0,0,.2)}
+:is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx,.pickbtn,.arenabtn,input,textarea,a):focus-visible,.toughb:focus-visible,#menuBtn:focus-visible,#owHost .km-btn:focus-visible{outline:4px solid #fff3b0;outline-offset:2px}
 :is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn).go{--c:var(--gold);color:#241a05;box-shadow:inset 0 3px 0 #ffe58a,inset 0 -5px 0 #c98f1e}
 :is(.menu,.sheet,.screen) :is(.btn,.mitem).c-red{--c:#b3303e}.mitem.c-map{--c:#2f7d45}.mitem.c-pets{--c:#2f69b8}.mitem.c-shop{--c:#a83a78}
 :is(.menu,.sheet,.screen) .mitem.kofi{--c:var(--pink);color:#2a0d1c}
@@ -1078,6 +1078,24 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .screen .lede,.howto li,.credits,.petcard span,.petcard em,.hatbtn,.shopcard small,.friendbtn small,.screen .tiny,.modebtn small{font-family:var(--read)}
 .screen .eyebrow{font:400 18px/1.1 var(--display);letter-spacing:.05em;text-transform:none;color:var(--gold)}
 .scrc.fillscr{min-height:100%;align-content:center}
+/* the party games' front pages: the family on a stage, one line, the big buttons; Builder's rows */
+.gcast{--z:6;--ph:150px;list-style:none;margin:0;padding:16px 10px 12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:linear-gradient(rgba(255,214,120,.1),transparent 70%),var(--sign);border:3px solid var(--ink);text-align:center;justify-items:center}
+.gcast li{display:grid;justify-items:center;align-content:start;gap:2px;min-width:0;width:100%}
+.gpic{display:grid;align-items:end;justify-items:center;width:100%;height:var(--ph);border-bottom:7px solid var(--wood);box-shadow:0 3px 0 var(--ink);margin-bottom:9px}.gpic img{image-rendering:pixelated}
+.gpic .fig{width:calc(var(--w)*var(--z)*1px);height:calc(var(--h)*var(--z)*1px)}.gpic .ride{width:min(94%,calc(var(--ph) + 8px));height:auto;max-height:var(--ph);object-fit:contain;object-position:50% 100%;margin-bottom:-6px}
+.gcast b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em}.gcast small{font:600 14px/1.2 var(--read);color:#dcdaf0;padding:0 4px}
+.mbig.ghome{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));max-height:none}:is(.screen) .mitem.c-go{--c:var(--gold);color:#241a05}
+.bfolders.bktabs{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}.bnew{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.bnew>b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:150px}.bnew .btn{min-height:48px;margin:0}
+.bnew select{min-height:48px;max-width:min(360px,100%);flex:0 1 auto;padding:4px 10px;background:var(--sign);color:var(--text);border:3px solid var(--signb);border-radius:0;font:600 15px var(--read)}
+.hgo{min-height:48px;min-width:110px;padding:4px 18px 6px;font-size:19px;margin:0}
+.screen .opt{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px}.opt>b:first-child{font:400 18px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:168px}.opt .optn{font:400 22px/1 var(--display);min-width:24px;text-align:center}.opt .btn{margin:0;min-height:44px}
+.screen .pickgrid{margin:0;gap:10px}.screen .pickbtn{padding:10px 6px 12px;gap:3px;align-content:end;color:var(--text)}.screen .pickbtn b{font-size:18px}.screen .pickbtn small{font:600 13px/1.2 var(--read);color:#e4e2f4}.screen .pickbtn .pstats{font-size:12.5px;line-height:1.35}.screen .pickbtn .pstats b{font:inherit;font-weight:800;color:var(--gold)}
+.screen .pickbtn.on{--c:#2f69b8;border-image-source:var(--pxl);box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -5px 0 rgba(0,0,0,.26)}
+.screen .arenarow{margin:0;gap:8px}.screen .arenabtn{min-height:44px;padding:4px 12px 7px;font:700 13.5px/1.1 var(--body)}.screen .arenabtn:disabled{opacity:1;--c:#232757;color:#9a9ec8}.screen .arenabtn:disabled b{color:#9a9ec8}
+.screen .arenabtn.on{--c:var(--gold);color:#241a05;box-shadow:inset 0 3px 0 #ffe58a,inset 0 -5px 0 #c98f1e}.screen .arenabtn.on b{color:#241a05}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(760px,100%);margin:0 auto}.roomcard{display:grid;justify-items:center;align-content:space-between;gap:8px;padding:18px 14px;background:var(--sign);border:3px solid var(--ink);text-align:center}.roomcard .uipic{width:54px;height:54px;image-rendering:pixelated}
+.roomcard>b{font:400 21px/1.1 var(--display);color:var(--gold);letter-spacing:.03em}.roomcard>span{font:600 15px/1.35 var(--read)}.roomcard .btn{min-height:52px;margin:0}.codeline{display:flex;gap:10px;align-items:stretch;justify-content:center}.codeline .codein{border:3px solid var(--signb);border-radius:0}
+.bempty{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;background:var(--sign)}.bempty .uipic{image-rendering:pixelated}
 .wallet{font-family:var(--display);color:var(--text)}.scrright .wallet{padding:8px 12px;background:var(--sign);border:3px solid var(--signb);box-shadow:0 0 0 3px var(--ink);white-space:nowrap}
 .wallet .candle-ico{margin-top:0}
 .screen #shopMsg:empty{display:none}
@@ -1178,6 +1196,15 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 .toughb{min-height:44px;font-size:15px}
 }
 @media (min-width:641px) and (max-width:900px) and (min-height:561px){.menu .mcol .mitem{font-size:14px;gap:6px;padding:4px 7px 6px}.mtoggle::after{width:20px}}
+/* the party games' front pages on small screens */
+@media (max-width:640px) and (orientation:portrait){.mbig.ghome{grid-template-columns:minmax(0,1fr);gap:8px}.ghome .mitem.big{min-height:76px;grid-template:auto auto/64px 1fr;align-content:center;justify-items:start;text-align:left;column-gap:12px;row-gap:1px;padding:8px 14px 11px}.ghome .mitem.big::before{grid-row:1/span 2;width:56px;height:56px;min-height:0}.ghome .mitem.big::after{grid-column:2}.bnew>b{min-width:100%}.bnew:not(.bcopy) .btn{flex:1 1 40%}.bnew .btn{padding:4px 10px 6px}}
+@media (max-width:640px) and (orientation:portrait){.gcast{--z:3;--ph:76px;padding:12px 4px 10px}.gcast b{font-size:16px;letter-spacing:0}.gcast small{font-size:12px;overflow-wrap:anywhere}.gpic{margin-bottom:6px}}
+@media (max-width:400px){.gcast small{display:none}}
+@media (max-width:640px) and (orientation:portrait){.rooms{grid-template-columns:minmax(0,1fr)}.opt>b:first-child{min-width:100%}.screen .pickgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hgo{min-width:0;padding:3px 12px 5px;font-size:16px;min-height:44px}}
+@media (max-height:500px){.hgo{min-width:0;min-height:44px;font-size:17px;padding:3px 14px 5px}.screen .pickgrid{gap:7px}.screen .pickbtn{padding:5px 4px 8px;gap:1px}.screen .pickbtn b{font-size:15.5px}.screen .pickbtn small{font-size:12px;line-height:1.1}.screen .pickbtn .pstats{font-size:11.5px;line-height:1.2}.screen .opt{font-size:13.5px}.opt>b:first-child{font-size:16px;min-width:140px}.roomcard{padding:9px 12px;gap:5px}.roomcard .uipic{width:32px;height:32px}.roomcard>span{font-size:13.5px}.roomcard .btn{min-height:44px}.codeline .codein{padding:0 6px;font-size:24px}}
+@media (max-height:500px){.gcast{--z:3;--ph:72px;padding:6px 6px 6px}.gpic{margin-bottom:4px;border-bottom-width:5px}.gcast b{font-size:16px}.gcast small{font-size:12px;line-height:1.1}.screen .gcast+.lede{font-size:14.5px;line-height:1.2}.ghome .mitem.big{min-height:84px}.ghome .mitem.big::before{min-height:28px;max-height:44px}.bempty{padding:6px 12px}.scrhead~.scrv .bnew{gap:8px}.bnew .btn,.bnew select{min-height:44px;font-size:14.5px}.bnew>b{min-width:112px;font-size:16px}.bnew select{max-width:250px}.scrhead h1.title .t2 small{white-space:nowrap}}
+@media (max-height:380px){.gcast{--z:2;--ph:48px}.gcast small{font-size:11.5px}.ghome .mitem.big{min-height:76px;padding:4px 6px 7px}.bnew .btn{padding:4px 12px 6px}}
+@media (max-height:340px){.gcast small,.bempty .uipic{display:none}.bempty{padding:3px 10px}}
 @media (hover:none){.mhint{display:none}}
 /* <<< THE BIRTHDAY BOARD */
 </style>
@@ -10418,6 +10445,10 @@ const UI_ART = {
   disk: [['#2f7fd0', 2, 2, 12, 13], ['#6fc8ff', 2, 2, 12, 1], ['#f4f1e8', 4, 9, 8, 6], ['#aeb6c2', 5, 2, 6, 4], ['#1b1e46', 8, 3, 2, 2], ['#a7a9cc', 5, 11, 6, 1]],
   box: [['#c98f52', 2, 5, 12, 10], ['#e0b27a', 2, 5, 12, 2], ['#8a5a2a', 7, 5, 2, 10], ['#7be3a3', 7, 0, 2, 3], ['#7be3a3', 5, 1, 6, 1]],
   phone: [['#3b3f4a', 4, 0, 8, 15], ['#7ec8ff', 5, 2, 6, 10], ['#f6c445', 7, 4, 2, 4], ['#f6c445', 6, 7, 4, 1], ['#f6c445', 7, 8, 2, 1], ['#dfe5ee', 7, 13, 2, 1]],
+  globe: [['#4a8fe0', 4, 1, 8, 14], ['#4a8fe0', 2, 3, 12, 10], ['#4a8fe0', 1, 5, 14, 6], ['#8ec4ff', 4, 2, 4, 1], ['#6cc644', 4, 4, 4, 4], ['#6cc644', 3, 6, 3, 2], ['#6cc644', 9, 8, 4, 3], ['#6cc644', 10, 4, 3, 2], ['#6cc644', 6, 11, 3, 2]],
+  shield: [['#6fc8ff', 3, 2, 10, 7], ['#6fc8ff', 4, 9, 8, 2], ['#6fc8ff', 5, 11, 6, 2], ['#6fc8ff', 7, 13, 2, 1], ['#cfeeff', 3, 2, 10, 1], ['#f4f1e8', 7, 4, 2, 7], ['#f4f1e8', 5, 6, 6, 2]],
+  robot: [['#aeb6c2', 3, 5, 10, 8], ['#dfe5ee', 3, 5, 10, 1], ['#1b1e46', 4, 7, 8, 4], ['#7be3a3', 5, 8, 2, 2], ['#7be3a3', 9, 8, 2, 2], ['#aeb6c2', 7, 2, 2, 3], ['#e8364b', 7, 1, 2, 2], ['#7b8494', 1, 7, 2, 4], ['#7b8494', 13, 7, 2, 4]],
+  wheel: [['#8f97a6', 4, 1, 8, 14], ['#8f97a6', 1, 4, 14, 8], ['#8f97a6', 2, 2, 12, 12], ['#1b1e46', 5, 3, 6, 10], ['#1b1e46', 3, 5, 10, 6], ['#aeb6c2', 3, 7, 10, 2], ['#aeb6c2', 7, 8, 2, 5], ['#e8364b', 6, 6, 4, 4]],
   shoe: [['#e8364b', 2, 5, 5, 6], ['#e8364b', 5, 7, 8, 4], ['#ff8a9a', 2, 5, 5, 1], ['#f4f1e8', 7, 7, 1, 2], ['#f4f1e8', 9, 8, 1, 2], ['#f4f1e8', 2, 11, 13, 2]],
   spark: [['#f6c445', 5, 3, 2, 9], ['#f6c445', 2, 6, 8, 2], ['#fff3b0', 5, 6, 2, 2], ['#ff6fae', 11, 9, 1, 5], ['#ff6fae', 9, 11, 5, 1], ['#6fc8ff', 11, 2, 2, 2]],
   buzz: [['#3b3f4a', 5, 2, 6, 12], ['#7be3a3', 6, 4, 4, 7], ['#f6c445', 2, 5, 1, 6], ['#f6c445', 13, 5, 1, 6]],
@@ -23064,7 +23095,7 @@ function pagerFor(view) {
 }
 /* the title and the presents are ONE page (2026-12-23, the phone check: on an iPhone SE upright and on many phones sideways page 1 was the
    heading alone; no PLAY to be seen, no letter from Shad): a little too tall, everything on them gets a little smaller until it fits */
-const PAGE_ONE = '.titlewrap,.xpwrap', PAGE_LEAF = 'button,a,p,li,h1,h2,h3,form,canvas,img,svg,label,.xpwrap,.petcard,.shopcard';
+const PAGE_ONE = '.titlewrap,.xpwrap,.ghome,.bempty', PAGE_LEAF = 'button,a,p,li,h1,h2,h3,form,canvas,img,svg,label,.xpwrap,.petcard,.shopcard';
 function pagerFit(P) {
   const c = P.content, v = P.view, ok = () => v.scrollHeight <= v.clientHeight + 1; if (c.style.zoom) c.style.zoom = ''; c.classList.remove('tight');
   if (v.clientHeight < 60 || !(c.matches(PAGE_ONE) || c.querySelector(PAGE_ONE))) return false;
@@ -34529,6 +34560,22 @@ function startOver() {
 function scrHead(id, title, right, back) {
   return '<div class="scrhead"><button class="btn mback" id="' + id + '" type="button">◀ ' + (back || 'Back') + '</button><h1 class="title"><span class="t2">' + title + '</span></h1><div class="scrright">' + (right || '') + '</div></div>';
 }
+/* the front page of a party game (2026-12-24: it was a page of small print, two or three pages on a phone): who is in it on a stage, one
+   line, the big buttons. Its rules are cards on a page of their own. cast: [picture, name, a few words]; tiles: [id, colour, picture, words, small line] */
+const gamePic = (c, fig) => '<img alt="" src="' + c.toDataURL() + '" style="--w:' + c.width + ';--h:' + c.height + '" class="' + (fig ? 'fig' : 'ride') + '">';   /* a figure: whole screen pixels to one of the game's (--z) */
+function gameHome(back, name, right, cast, line, tiles) {
+  showScreen(scrHead(back, name, right) +
+    '<ul class="gcast">' + cast.map(([pic, n, w]) => '<li><span class="gpic">' + pic + '</span><b>' + n + '</b><small>' + w + '</small></li>').join('') + '</ul>' +
+    '<p class="lede mid">' + line + '</p>' +
+    '<div class="mgrid mbig ghome" style="--n:' + tiles.length + '">' + tiles.map(([id, cls, , words, sub]) => '<button class="mitem big ' + cls + '" id="' + id + '" type="button" data-sub="' + sub + '">' + words + '</button>').join('') + '</div>');
+  tiles.forEach(([id, , pic]) => uiIco('#' + id, uiPic(pic)));
+  el.screen.querySelector('.scrc').classList.add('fillscr');
+}
+function gameHow(back, name, cards, go) {
+  showScreen(scrHead(back, name + ' <small>How to play</small>') + '<ul class="howto">' + cards.map(([pic, words]) => '<li>' + uiImg(pic) + '<span>' + words + '</span></li>').join('') + '</ul>');
+  el.screen.querySelector('.scrc').classList.add('fillscr');
+  $('#' + back).addEventListener('click', () => { SFX.click(); go(); });
+}
 const HOW_TABS = [['moves', 'Moves'], ['treasure', 'Treasure'], ['family', 'Family'], ['games', 'Games'], ['story', 'Story']];
 function howToScreen(back, tab) {   /* back: where Back goes (the title by default, or the world map). 2026-12-23: five short pages, it was one wall of text (ten screens on a phone) */
   Music.play('title'); tab = tab || 'moves';
@@ -36365,7 +36412,7 @@ const DROP_INFO = {
 };
 function itemsRowHTML() {
   const on = progress.smashItems !== false;
-  return '<p class="tiny"><b>Birthday items</b> <button class="btn ghost small" type="button" id="itemsBtn" aria-pressed="' + on + '">' + (on ? 'ON 🎁' : 'OFF') + '</button> 🍰 🎉 ❤ ⛑️ 🎈 ⭐ 🍭 fall from the sky during the fight</p>';
+  return '<p class="tiny opt"><b>Birthday items</b> <button class="btn ghost small" type="button" id="itemsBtn" aria-pressed="' + on + '">' + (on ? 'ON 🎁' : 'OFF') + '</button> <span>🍰 🎉 ❤ ⛑️ 🎈 ⭐ 🍭 fall from the sky</span></p>';
 }
 function bindItemsRow(root) {
   const b = $('#itemsBtn', root);
@@ -36380,7 +36427,7 @@ function bindItemsRow(root) {
 }
 function speedRowHTML() {
   const cur = SMASH_SPEEDS[progress.smashSpeed] ? progress.smashSpeed : 'normal';
-  return '<p class="tiny"><b>Speed</b> ' + [['relaxed', 'Relaxed'], ['normal', 'Normal'], ['fast', 'Fast']].map((s) => '<button class="btn small' + (cur === s[0] ? ' go' : ' ghost') + '" type="button" data-speed="' + s[0] + '">' + s[1] + '</button>').join(' ') + '</p>';
+  return '<p class="tiny opt"><b>Speed</b> ' + [['relaxed', 'Relaxed'], ['normal', 'Normal'], ['fast', 'Fast']].map((s) => '<button class="btn small' + (cur === s[0] ? ' go' : ' ghost') + '" type="button" data-speed="' + s[0] + '">' + s[1] + '</button>').join(' ') + '</p>';
 }
 function bindSpeedRow(root) {
   $$('[data-speed]', root).forEach((b) => b.addEventListener('click', () => {
@@ -37042,7 +37089,7 @@ function endSmash() {
   el.pow.textContent = 'POW'; el.pow.disabled = true; el.pow.classList.remove('super'); el.pow.title = '';
   camY = 0;
 }
-const SMASH_DESC = { kinan: 'Quick and light', shad: 'Strong all-rounder', chenoa: 'Longest reach', mom: 'Balanced and tricky', dad: 'Slow and heavy, biggest hits' };
+const SMASH_DESC = { kinan: 'Quick and light', shad: 'Strong all-rounder', chenoa: 'Longest reach', mom: 'Balanced and tricky', dad: 'Slow, biggest hits' };
 const starRow = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
 function pickCard(who, sel, attr) {
   const c = SMASH_CHARS[who];
@@ -37050,27 +37097,21 @@ function pickCard(who, sel, attr) {
     imgOf(fighterImage({ who: who, vx: 0, onGround: true, anim: 0, look: lookFor(who) }), 3) +
     '<b>' + c.name + '</b><small>' + SMASH_DESC[who] + '</small><small class="pstats">⭐ Super: <b>' + escAttr(c.superName) + '</b><br>speed ' + starRow(c.stars[0]) + '<br>power ' + starRow(c.stars[1]) + '</small></button>';
 }
+const BRAWL_HOW = [
+  ['glove', '👊 <b>Attack</b> any time. Tap for quick hits, tap again for a combo, hold for a big charged hit. With ▲ or ▼ it hits up or low.'],
+  ['spark', '✨ <b>Special</b>: three moves. On its own or with ◀ ▶, with ▲ (it lifts you back to the stage) and with ▼. Each needs a short wait.'],
+  ['star', 'Hitting fills your <b>Super</b> meter. When it shines, ✨ does your Super move.'],
+  ['shield', '🛡 <b>Shield</b>: hold to block; with ◀ or ▶ you roll away. Jumping on heads still bonks!'],
+  ['gift', '<b>Birthday items</b> fall from the sky: 🍰 Sugar Rush, 🎉 3 big popper shots, ❤ heals, ⛑️ blocks a hit, 🎈 floaty jumps, ⭐ a full Super, 🍭 harder hits.'],
+  ['globe', '<b>Online:</b> one player makes a room and gets a 4-letter code; everyone else types it in. Any phone, tablet or computer.']];
 function smashMenu() {
   endSmash();
   Music.play('title');
   el.stageLbl.textContent = 'FAMILY BRAWL';
-  showScreen(
-    '<p class="eyebrow">Family Brawl · the whole family in one ring</p>' +
-    '<h1 class="title"><span class="t1">Family Brawl</span><span class="t2">Knock everyone else off the stage.</span></h1>' +
-    '<p class="lede">Everyone fights their own way: <b>Kinan</b> is quick and light, <b>Shad</b> a strong all-rounder, <b>Chenoa</b> has the longest reach, <b>Mom</b> is balanced and tricky, and <b>Dad</b> is slow and heavy with the biggest hits. 3 hearts each; last one standing wins.</p>' +
-    '<ul class="smhow"><li>👊 <b>Attack</b> any time: tap for quick hits (tap again for a combo), hold for a big charged hit. With ▲ or ▼ it hits up or low.</li>' +
-    '<li>✨ <b>Special</b>: three moves, each with a short wait: on its own or with ◀ ▶ (side), with ▲ (up: it lifts you back to the stage), with ▼ (down).</li>' +
-    '<li>⭐ Hitting fills your <b>Super</b> meter. When it shines, ✨ does your Super move.</li>' +
-    '<li>🛡 <b>Shield</b>: hold to block; with ◀ or ▶ you roll away. Jumping on heads still bonks!</li></ul>' +
-    '<p class="tiny">🎁 Birthday items fall from the sky: 🍰 Sugar Rush, 🎉 3 big popper shots, ❤ heals, ⛑️ a hard hat that blocks a hit, 🎈 floaty jumps, ⭐ a full Super, 🍭 a giant lollipop for harder hits. 🌊 Four sinking stages make you keep climbing.</p>' +
-    '<div class="btnrow">' +
-    '<button class="btn go" id="smOnline" type="button">🌐 Play online · up to 5 players</button>' +
-    '<button class="btn" id="smCpu" type="button">🤖 Play vs. the computer</button>' +
-    (keyboardLikely() ? '<button class="btn" id="smLocal" type="button">👫 Two players, one keyboard</button>' : '') +
-    '<button class="btn ghost" id="smBack" type="button">Title screen</button>' +
-    '</div>' +
-    '<p class="tiny">Online: one player makes a room and gets a 4-letter code; everyone else types it in. Works from the game\'s web address on any phone, tablet or computer.</p>'
-  );
+  gameHome('smBack', 'Family Brawl', '', SMASH_ORDER.map((w) => [gamePic(fighterImage({ who: w, vx: 0, onGround: true, anim: 0, look: lookFor(w) }), 1), SMASH_CHARS[w].name, SMASH_DESC[w]]),
+    '<b>Knock everyone else off the stage.</b> 3 hearts each; last one standing wins.', [['smCpu', 'c-go', 'robot', 'Fight the computer', 'Up to ' + (SMASH_MAX - 1) + ' at once']]
+      .concat(keyboardLikely() ? [['smLocal', 'c-map', 'glove', 'Two players', 'On one keyboard']] : [], [['smOnline', 'c-pets', 'globe', 'Play online', 'Up to 5 players'], ['smHow', 'c-shop', 'how', 'How to play', 'Moves and items']]));
+  $('#smHow').addEventListener('click', () => { SFX.click(); gameHow('smHowBack', 'Family Brawl', BRAWL_HOW, smashMenu); });
   $('#smOnline').addEventListener('click', () => { AudioSys.init(); SFX.click(); smashOnlineScreen(); });
   const lb = $('#smLocal'); if (lb) lb.addEventListener('click', () => { AudioSys.init(); SFX.click(); smashPickScreen('local'); });
   $('#smCpu').addEventListener('click', () => { AudioSys.init(); SFX.click(); smashPickScreen('cpu'); });
@@ -37078,7 +37119,7 @@ function smashMenu() {
 }
 let smashPicks = { p1: 'kinan', p2: 'shad', cpuN: 2, arena: -1, level: 'medium', teams: false };
 function arenaRowHTML(sel) {
-  return '<p class="tiny"><b>Arena</b> · beat a stage in the story to unlock its arena · 🌊 = a sinking stage</p><div class="arenarow">' + ARENAS.map((a, i) => {
+  return '<p class="tiny opt"><b>Arena</b> <span>Beat a stage in the story to open its arena · 🌊 = a sinking stage</span></p><div class="arenarow">' + ARENAS.map((a, i) => {
     const open = arenaUnlocked(i), need = a.unlock != null ? a.unlock : i;
     const lock = '🔒 Beat ' + (need > 10 ? 'World 2 stage ' + (need - 10) : 'stage ' + (need + 1));
     return '<button type="button" class="arenabtn' + (sel === i ? ' on' : '') + (a.sink ? ' sinkbtn' : '') + '" data-arena="' + i + '"' + (open ? '' : ' disabled') + (a.about ? ' title="' + escAttr(a.about) + '"' : '') + '>' +
@@ -37094,10 +37135,10 @@ function bindArenaRow(root, onPick) {
 }
 /* how smart the computer players are, and teams (shared by the computer screen and the host's room) */
 function levelRowHTML(cur) {
-  return '<p class="tiny"><b>How smart are the computers?</b> ' + ['easy', 'medium', 'hard'].map((l) => '<button class="btn small' + (cur === l ? ' go' : ' ghost') + '" type="button" data-level="' + l + '">' + l.charAt(0).toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>';
+  return '<p class="tiny opt"><b>How smart?</b> ' + ['easy', 'medium', 'hard'].map((l) => '<button class="btn small' + (cur === l ? ' go' : ' ghost') + '" type="button" data-level="' + l + '">' + l.charAt(0).toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>';
 }
 function teamsRowHTML(on) {
-  return '<p class="tiny"><b>Teams</b> <button class="btn small' + (!on ? ' go' : ' ghost') + '" type="button" data-teams="0">Everyone for themselves</button> <button class="btn small' + (on ? ' go' : ' ghost') + '" type="button" data-teams="1">🔴 Red vs 🔵 Blue</button></p>';
+  return '<p class="tiny opt"><b>Teams</b> <button class="btn small' + (!on ? ' go' : ' ghost') + '" type="button" data-teams="0">Everyone for themselves</button> <button class="btn small' + (on ? ' go' : ' ghost') + '" type="button" data-teams="1">🔴 Red vs 🔵 Blue</button></p>';
 }
 function bindLevelTeams(root, onLevel, onTeams) {
   $$('[data-level]', root).forEach((b) => b.addEventListener('click', () => { SFX.click(); onLevel(b.dataset.level); $$('[data-level]', root).forEach((o) => { o.classList.toggle('go', o === b); o.classList.toggle('ghost', o !== b); }); }));
@@ -37108,15 +37149,13 @@ function smashPickScreen(mode) {
   if (!arenaUnlocked(smashPicks.arena)) smashPicks.arena = newestArena();
   const cards = (sel, tag) => '<div class="pickgrid">' + SMASH_ORDER.map((w) => pickCard(w, sel, 'data-tag="' + tag + '"')).join('') + '</div>';
   showScreen(
-    '<p class="eyebrow">Family Brawl · ' + (mode === 'local' ? 'two players, one keyboard' : 'you vs. the computer') + '</p>' +
-    '<h1 class="title"><span class="t2">Pick your fighters</span></h1>' +
-    '<p class="tiny"><b>Player 1</b> ' + (mode === 'local' ? '(arrows · . attack · / special · Right Shift shield)' : '(you)') + '</p>' + cards(smashPicks.p1, 'p1') +
-    (mode === 'local' ? '<p class="tiny"><b>Player 2</b> (A D W S · F attack · G special · H shield)</p>' + cards(smashPicks.p2, 'p2')
-      : '<p class="tiny"><b>Computer players:</b> <button class="btn ghost small" type="button" id="cpuLess">−</button> <b id="cpuN">' + smashPicks.cpuN + '</b> <button class="btn ghost small" type="button" id="cpuMore">+</button> · they fight each other too</p>' +
+    scrHead('smBack', mode === 'local' ? 'Pick your fighters' : 'Pick a fighter', '<button class="btn go hgo" id="smGo" type="button">FIGHT!</button>') +
+    (mode === 'local' ? '<p class="tiny opt"><b>Player 1</b> <span>arrows · . attack · / special · Right Shift shield</span></p>' : '') + cards(smashPicks.p1, 'p1') +
+    (mode === 'local' ? '<p class="tiny opt"><b>Player 2</b> <span>A D W S · F attack · G special · H shield</span></p>' + cards(smashPicks.p2, 'p2')
+      : '<p class="tiny opt"><b>Computer players</b> <button class="btn ghost small" type="button" id="cpuLess" aria-label="Fewer">−</button> <b class="optn" id="cpuN">' + smashPicks.cpuN + '</b> <button class="btn ghost small" type="button" id="cpuMore" aria-label="More">+</button> <span>they fight each other too</span></p>' +
         levelRowHTML(smashPicks.level) + teamsRowHTML(smashPicks.teams)) +
     itemsRowHTML() + speedRowHTML() +
-    arenaRowHTML(smashPicks.arena) +
-    '<div class="btnrow"><button class="btn go" id="smGo" type="button">FIGHT!</button><button class="btn" id="smBack" type="button">Back</button></div>'
+    arenaRowHTML(smashPicks.arena)
   );
   $$('.pickbtn', el.screen).forEach((b) => b.addEventListener('click', () => {
     SFX.click(); smashPicks[b.dataset.tag] = b.dataset.who;
@@ -37539,14 +37578,12 @@ function smashClientEvent(m) {
 function smashOnlineScreen(prefill) {
   Music.play('title');
   showScreen(
-    '<p class="eyebrow">Family Brawl · online</p>' +
-    '<h1 class="title"><span class="t2">Play with the family, anywhere</span></h1>' +
-    '<p class="lede">One person taps <b>Make a room</b> and gets a 4-letter code. Everyone else taps <b>Join</b> and types it. Up to 5 in a fight. Everyone needs internet; the game\'s web address works on any phone, tablet or computer.</p>' +
-    '<div class="btnrow"><button class="btn go" id="smMake" type="button">Make a room</button></div>' +
-    '<p class="tiny">or join a friend\'s room:</p>' +
-    '<div class="btnrow"><input class="codein" id="smCode" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE" value="' + escAttr(prefill || '') + '"><button class="btn" id="smJoin" type="button">Join</button></div>' +
-    '<div class="btnrow"><button class="btn ghost" id="smBack" type="button">Back</button></div>'
+    scrHead('smBack', 'Play online') +
+    '<p class="lede mid">Up to 5 in a fight. Everyone needs internet; the game\'s web address works on any phone, tablet or computer.</p>' +
+    '<div class="rooms"><div class="roomcard">' + uiImg('home') + '<b>New room</b><span>You get a 4-letter code. Tell it to everybody.</span><button class="btn go" id="smMake" type="button">Make a room</button></div>' +
+    '<div class="roomcard">' + uiImg('talk') + '<b>Join a room</b><span>Type the code that somebody gave you.</span><div class="codeline"><input class="codein" id="smCode" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE" value="' + escAttr(prefill || '') + '"><button class="btn" id="smJoin" type="button">Join</button></div></div></div>'
   );
+  el.screen.querySelector('.scrc').classList.add('fillscr');
   $('#smMake').addEventListener('click', () => { AudioSys.init(); SFX.click(); smashLobbyScreen(roomCode(), 'host'); });
   const go = () => {
     const code = $('#smCode').value.toUpperCase().replace(/[^A-Z]/g, '');
@@ -38964,7 +39001,7 @@ function kartPickCard(who, sel, attr) {
 }
 function trackRowHTML(sel) {
   const best = progress.kartBest || {};
-  return '<p class="tiny"><b>Track</b> · beat a stage in the story to unlock its track</p><div class="arenarow">' + KART_TRACKS.map((t, i) => {
+  return '<p class="tiny opt"><b>Track</b> <span>Beat a stage in the story to open its track</span></p><div class="arenarow">' + KART_TRACKS.map((t, i) => {
     const open = trackUnlocked(i), b = best[i];
     return '<button type="button" class="arenabtn' + (sel === i ? ' on' : '') + '" data-track="' + i + '"' + (open ? '' : ' disabled') + '>' +
       '<b>' + (i + 1) + '</b> ' + (open ? t.name + (b ? ' · best ' + ['🥇', '🥈', '🥉', '4th', '5th'][b.place - 1] : '') : '🔒 Beat stage ' + (t.stage + 1)) + '</button>';
@@ -38977,23 +39014,22 @@ function bindTrackRow(root, onPick) {
     $$('.arenabtn[data-track]', root).forEach((o) => o.classList.toggle('on', o === b));
   }));
 }
+const KART_HOW = [
+  ['wheel', 'Hold <b>GAS</b> to go and <b>BRAKE</b> to slow down (keep holding it to back up). Steer with ◀ ▶, or switch on <b>Tilt to steer</b>.'],
+  ['shoe', 'Tap <b>HOP</b> to hop. Hold it while you turn to <b>drift</b>, and let go after the sparks: boost!'],
+  ['gift', '<b>ITEM</b> uses what a gift box gave you: 🍰 a speed boost, 🎂 three of them, 🍌 banana peel, 🎈 water balloon, 🧁 sticky frosting, 🎉 chases the one ahead, ⭐ birthday star.'],
+  ['candle', 'Candles fill your <b>★ SPECIAL</b>. Everybody has a different one: Mom has a laundry lob, Dad a hydro vac.'],
+  ['again', 'Stuck, or facing the wrong way? Open the menu and tap <b>Reset kart</b>, or press <b>R</b>.'],
+  ['globe', '<b>Online:</b> one player makes a room and gets a 4-letter code; everyone else types it in.']];
 function kartMenu() {
   if (kart) endKart();
   if (smash) endSmash();
   Music.play('title');
   el.stageLbl.textContent = 'FAMILY KART';
-  showScreen(
-    '<p class="eyebrow">Family Kart · race the whole family</p>' +
-    '<h1 class="title"><span class="t1">Family Kart</span><span class="t2">Five drivers. Five very different rides.</span></h1>' +
-    '<div class="kartrow">' + KART_ORDER.map((w) => imgOf(kartCard(w), 1)).join('') + '</div>' +
-    '<p class="lede">Kinan\'s <b>red go-kart</b>, Shad\'s <b>2019 Chevy Trax Premier</b>, Chenoa\'s <b>ETS bus</b>, Mom\'s <b>washer-dryer-dishwasher</b> and Dad\'s <b>hydro vac truck</b>. Three laps, gift boxes full of birthday items, and candles to collect for the Party Shop.</p>' +
-    '<div class="btnrow">' +
-    '<button class="btn go" id="kRace" type="button">🏁 Race the computer</button>' +
-    '<button class="btn" id="kOnline" type="button">🌐 Race online · up to 5 players</button>' +
-    '<button class="btn ghost" id="kBack" type="button">Title screen</button>' +
-    '</div>' +
-    '<p class="tiny">Hold <b>GAS</b> to go and <b>BRAKE</b> to slow down (keep holding it to back up). Steer with ◀ ▶, or switch on <b>Tilt to steer</b> and turn the phone or iPad like a wheel. Tap <b>HOP</b> to hop; hold it while you turn to <b>drift</b> (holding HOP keeps the gas on), and let go after the sparks for a boost. <b>ITEM</b> uses what you got from a gift box: 🍰 a speed boost, 🎂 three speed boosts, 🍌 banana peel, 🎈 water balloon, 🧁 sticky frosting, 🎉 party popper (it chases the one ahead), ⭐ birthday star. Candles fill your <b>★ SPECIAL</b>: Kinan\'s turbo, Shad\'s slam, Chenoa\'s plates, Mom\'s laundry lob, Dad\'s hydro vac. Stuck or facing the wrong way? Pause and tap <b>↩ Reset kart</b> — or press <b>R</b>.</p>'
-  );
+  gameHome('kBack', 'Family Kart', '', KART_ORDER.map((w) => [gamePic(kartCard(w), 0), KART_DRIVERS[w].name, KART_DRIVERS[w].ride]),
+    '<b>Five drivers. Five very different rides.</b> Three laps, gift boxes full of birthday items, and candles for the Party Shop.',
+    [['kRace', 'c-go', 'flag', 'Race the computer', 'You against the family'], ['kOnline', 'c-pets', 'globe', 'Race online', 'Up to 5 players'], ['kHow', 'c-shop', 'how', 'How to play', 'Driving and items']]);
+  $('#kHow').addEventListener('click', () => { SFX.click(); gameHow('kHowBack', 'Family Kart', KART_HOW, kartMenu); });
   $('#kRace').addEventListener('click', () => { AudioSys.init(); SFX.click(); kartPickScreen(); });
   $('#kOnline').addEventListener('click', () => { AudioSys.init(); SFX.click(); kartOnlineScreen(); });
   $('#kBack').addEventListener('click', () => { SFX.click(); netLeave(); titleScreen(); });
@@ -39002,14 +39038,12 @@ function kartPickScreen() {
   Music.play('title');
   if (!trackUnlocked(kartPicks.track)) kartPicks.track = newestTrack();
   showScreen(
-    '<p class="eyebrow">Family Kart · race the computer</p>' +
-    '<h1 class="title"><span class="t2">Pick your ride</span></h1>' +
+    scrHead('kBack', 'Pick a ride', '<button class="btn go hgo" id="kGo" type="button">RACE!</button>') +
     '<div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, kartPicks.who, 'data-tag="kart"')).join('') + '</div>' +
     trackRowHTML(kartPicks.track) +
-    '<p class="tiny"><b>Steering help</b> <button type="button" class="arenabtn" id="kAssist">' + (progress.kartAssist === false ? 'OFF' : 'ON 🛞') + '</button> keeps you on the road when you are not steering</p>' +
-    (tiltPossible() ? '<p class="tiny"><b>Tilt to steer</b> <button type="button" class="arenabtn" id="kTilt">' + (progress.kartTilt ? 'ON 📱' : 'OFF') + '</button> turn the phone or iPad like a steering wheel</p>' : '') +
-    '<p class="tiny"><b>Computer drivers</b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + ((progress.kartLevel || 'normal') === l ? ' on' : '') + '" data-lvl="' + l + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>' +
-    '<div class="btnrow"><button class="btn go" id="kGo" type="button">RACE!</button><button class="btn" id="kBack" type="button">Back</button></div>'
+    '<p class="tiny opt"><b>Steering help</b> <button type="button" class="arenabtn" id="kAssist">' + (progress.kartAssist === false ? 'OFF' : 'ON 🛞') + '</button> <span>keeps you on the road</span></p>' +
+    (tiltPossible() ? '<p class="tiny opt"><b>Tilt to steer</b> <button type="button" class="arenabtn" id="kTilt">' + (progress.kartTilt ? 'ON 📱' : 'OFF') + '</button> <span>turn the phone or iPad like a steering wheel</span></p>' : '') +
+    '<p class="tiny opt"><b>Computer drivers</b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + ((progress.kartLevel || 'normal') === l ? ' on' : '') + '" data-lvl="' + l + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>'
   );
   $$('.pickbtn[data-tag="kart"]', el.screen).forEach((b) => b.addEventListener('click', () => {
     SFX.click(); kartPicks.who = b.dataset.who;
@@ -39215,14 +39249,12 @@ function kartPeerBack(id) {
 function kartOnlineScreen(prefill) {
   Music.play('title');
   showScreen(
-    '<p class="eyebrow">Family Kart · online</p>' +
-    '<h1 class="title"><span class="t2">Race the family, anywhere</span></h1>' +
-    '<p class="lede">One person taps <b>Make a room</b> and gets a 4-letter code. Everyone else taps <b>Join</b> and types it. Up to 5 in a race; computer drivers can fill the empty spots. Everyone needs internet.</p>' +
-    '<div class="btnrow"><button class="btn go" id="kMake" type="button">Make a room</button></div>' +
-    '<p class="tiny">or join a race room:</p>' +
-    '<div class="btnrow"><input class="codein" id="kCode" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE" value="' + escAttr(prefill || '') + '"><button class="btn" id="kJoin" type="button">Join</button></div>' +
-    '<div class="btnrow"><button class="btn ghost" id="kBack" type="button">Back</button></div>'
+    scrHead('kBack', 'Race online') +
+    '<p class="lede mid">Up to 5 in a race; computer drivers can fill the empty spots. Everyone needs internet.</p>' +
+    '<div class="rooms"><div class="roomcard">' + uiImg('home') + '<b>New room</b><span>You get a 4-letter code. Tell it to everybody.</span><button class="btn go" id="kMake" type="button">Make a room</button></div>' +
+    '<div class="roomcard">' + uiImg('talk') + '<b>Join a room</b><span>Type the code that somebody gave you.</span><div class="codeline"><input class="codein" id="kCode" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE" value="' + escAttr(prefill || '') + '"><button class="btn" id="kJoin" type="button">Join</button></div></div></div>'
   );
+  el.screen.querySelector('.scrc').classList.add('fillscr');
   $('#kMake').addEventListener('click', () => { AudioSys.init(); SFX.click(); kartLobbyScreen(roomCode(), 'host'); });
   const go = () => {
     const code = $('#kCode').value.toUpperCase().replace(/[^A-Z]/g, '');
@@ -39626,9 +39658,8 @@ function builderMenu() {
   delConfirm = -1;
   const all = progress.builds || [], list = all.filter((b) => (b.folder || 'work') === bFolder), full = all.length >= BMAXN, practice = all.filter((b) => b.practice)[0];
   showScreen(
-    '<p class="eyebrow">Builder mode · make your own levels</p>' +
-    '<h1 class="title"><span class="t1">Builder</span><span class="t2">Build it. Play it. Make it harder.</span></h1>' +
-    '<div class="bfolders">' + BFOLDERS.map((f) => '<button class="btn small' + (bFolder === f[0] ? ' go' : '') + '" type="button" data-folder="' + f[0] + '">' + f[2] + ' ' + f[1] + ' (' + all.filter((b) => (b.folder || 'work') === f[0]).length + ')</button>').join(' ') + '</div>' +
+    scrHead('bBack', 'Builder <small>Build it. Play it. Make it harder.</small>', '<p class="wallet"><b>' + all.length + '</b><span> of ' + BMAXN + ' levels</span></p>') +
+    '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + ' (' + all.filter((b) => (b.folder || 'work') === f[0]).length + ')</b></button>').join('') + '</div>' +
     (list.length ? '<ul class="buildgrid">' + list.map((b) => {
       const k = all.indexOf(b);
       return '<li class="bcard"><canvas width="180" height="60" data-thumb="' + k + '" aria-hidden="true"></canvas>' +
@@ -39637,13 +39668,11 @@ function builderMenu() {
         '<span class="bcardbtns"><button class="btn small go" type="button" data-play="' + k + '">▶ Play</button> <button class="btn small" type="button" data-edit="' + k + '">🔨 Build</button> ' +
         '<button class="btn small" type="button" data-move="' + k + '">' + (bFolder === 'done' ? '↩ Move to Working on it' : '✅ Move to Finished') + '</button> <button class="btn small ghost" type="button" data-del="' + k + '">Delete</button></span></li>';
     }).join('') + '</ul>'
-      : '<p class="tiny">' + (bFolder === 'done' ? 'No finished levels yet. When a level is ready, press ✅ Move to Finished on it.' : (all.length ? 'Nothing in here right now.' : 'No levels yet. Make your first one!')) + '</p>') +
-    (full ? '<p class="tiny">' + BMAXN + ' levels is the most: delete one to make another.</p>'
-      : '<p class="tiny"><b>New level:</b> ' + BSIZE_NAMES.map((s) => '<button class="btn small' + (s[0] === 'medium' ? ' go' : '') + '" type="button" data-new="' + s[0] + '">' + s[1] + '</button>').join(' ') + '</p>' +
-        '<p class="tiny"><b>Or copy a story stage you have reached:</b> <select id="bCopyPick" aria-label="Story stage to copy">' + copyableStages().map((i) => '<option value="' + i + '">' + escAttr(stageName(i) + ' · ' + LV[i].place) + '</option>').join('') +
-        '</select> <button class="btn small" type="button" id="bCopyGo">Copy it</button></p>') +
-    '<p class="tiny">' + all.length + ' of ' + BMAXN + ' levels' + (full && !practice ? '' : ' · <button class="btn small ghost" type="button" id="bTourGo">🎓 Show me how</button>') + '</p>' +
-    '<div class="btnrow"><button class="btn ghost" id="bBack" type="button">Title screen</button></div>'
+      : '<p class="lede mid bempty">' + uiImg('brick') + (bFolder === 'done' ? 'No finished levels yet. When a level is ready, press ✅ Move to Finished on it.' : (all.length ? 'Nothing in here right now.' : 'No levels yet. Make your first one!')) + '</p>') +
+    (full ? '<p class="tiny">' + BMAXN + ' levels is the most: delete one to make another.' + (practice ? ' <button class="btn ghost" type="button" id="bTourGo">Show me how</button>' : '') + '</p>'
+      : '<div class="bnew"><b>New level</b>' + BSIZE_NAMES.map((s) => '<button class="btn' + (s[0] === 'medium' ? ' go' : '') + '" type="button" data-new="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>' +
+        '<div class="bnew bcopy"><b>Or copy a stage</b><select id="bCopyPick" aria-label="Story stage to copy">' + copyableStages().map((i) => '<option value="' + i + '">' + escAttr(stageName(i) + ' · ' + LV[i].place) + '</option>').join('') +
+        '</select><button class="btn" type="button" id="bCopyGo">Copy it</button><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>')
   );
   $$('canvas[data-thumb]', el.screen).forEach((c) => bThumb(c, all[Number(c.dataset.thumb)]));
   $$('[data-folder]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); bFolder = x.dataset.folder; builderMenu(); }));
