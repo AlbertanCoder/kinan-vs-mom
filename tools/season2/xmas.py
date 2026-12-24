@@ -285,8 +285,8 @@ cast(a, h + 1, 'dad', bark='HEE HEE HEE!'); a.cps.append([x + 49, GROUND])
 row(a, x + 51, 9, 'bbb'); trail(a, x + 50, 5); pit(a)
 x = floor(a, 15); trail(a, x + 4, 2); a.tile('spring', x + 7, 12); a.cand([[x + 7, 9], [x + 7, 7], [x + 7, 5], [x + 8, 4], [x + 8, 6], [x + 8, 8]]); a.foe(x + 11, 'penguin')   # 1-1's bouncy pillow, for fun
 a = L.act('THE SNOW FORTS')
-a.say(3, 'CHENOA', '(on the phone) Snow forts, little bro? GO! I want to hear the CRUNCH all the way in Edmonton!')
-a.say(4, 'MOM', 'I knitted you a SPARE toque, Kinan. It takes one hit for you. Do NOT lose this one too.', fx='now')   # ('now': somebody who runs the whole way hears it at the toque, not three jokes later)
+a.say(3, 'MOM', 'I knitted you a SPARE toque, Kinan. It takes one hit for you. Do NOT lose this one too.', fx='now')   # ('now': somebody who runs the whole way hears it at the toque, not three jokes later)
+a.say(4, 'CHENOA', '(on a video call) Snow forts, little bro? GO! I want to hear the CRUNCH all the way in Edmonton!')   # (after Mom: a 'now' line cuts off whoever talks before it, and Chenoa's call was on for a blink)
 x = floor(a, 32); cast(a, 6, 'mom', bark='NOT TOO HIGH!'); trail(a, 7, 3); f = 12
 a.sol(f, 11, f + 2, 11); a.sol(f + 1, 10, f + 2, 10); a.sol(f + 2, 9, f + 15, 9)   # 1-4's fort: three steps, a long roof to run on or under, two blocks, a top floor
 a.sol(f + 4, 7, f + 7, 7); _sh.sh(a, f + 8, f + 11, 5); a.tile('gift', f + 10, 2, 'toque')
@@ -324,7 +324,7 @@ a.say(x + 4, 'DAD', "Well... that's what I call a clean getaway.")
 a.say(x + 5, 'MOM', 'Robin. NOT now.')
 a.say(x + 6, 'KINAN', "Nobody move! I'm on the case. And everybody is a suspect. Even you, Mom.")
 clue(a, x + 27, 'A black feather. Very shiny. Smells like garbage.')
-a.say(x + 28, 'CHENOA', '(on the phone) A black feather? Those are big city magpies, little bro. Come to the city!')
+a.say(x + 28, 'CHENOA', '(on a video call) A black feather? Those are big city magpies, little bro. Come to the city!')
 L.write(OUT + 'l01.js', HD)
 
 # ---- 2 THE MAGPIE JOB: the frozen river valley, downtown, the magpies in tinsel. The toy: something shiny, and the flock that wants it ----
