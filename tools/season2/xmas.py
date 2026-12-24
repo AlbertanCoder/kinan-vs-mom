@@ -179,13 +179,14 @@ PZ_SAY = {
               ['DAD', "First trip, bud: who can you take, so that the ones you LEAVE get along? And later, you may bring somebody BACK."],
               ['DAD', "I used to be scared of cable cars, bud. But now I'm OVER it."]),
     'stars': ('annie', ['ANNIE', "Draw the star picture in ONE go, detective! Bonk one star after the other, and never use a line TWICE."],
-              ['ANNIE', "It matters where you START, detective. Count the lines at every star. Two of the stars are special!"],
+              ['ANNIE', "Count the lines at every star, detective. Some pictures have two SPECIAL stars. START there!"],   # (true in all three: the first has none, the house and the hard one have two)
               ['DAD', "Santa's house has a special room for this, bud. The DRAWING room!"]),
     # the last level's own case. The rest of its lines are in index.html (CASE_SAY)
     'case': (None, ['KINAN', "Six clues in bags. Six suspects in a row. Whose is whose? Bonk the block under the right one!"],
              ['GRANDPA', '(on the phone) Read EVERY word on that board, Kinan. And when you think you have the thief... count the clues again.'],
              ['KINAN', "It was EVERYBODY!"]),   # (said the moment he rings the bell)
 }
+PZ_HINT2 = {'lights': ['ANNIE', "If the last one stays dark, bonk the FIRST bulb and go again."]}   # the second sentence of a hint (easy and medium, four bulbs: without it the hint often ended with one dark bulb; with five, on hard, that never happens)
 def room(a, kind, before=2, after=8, light=0):   # light: one step easier (a level right after a big boss is a breather)
     who, say_in, hint, done = PZ_SAY[kind]
     if before: a.run(before, foes=0, cand=False)
@@ -194,6 +195,7 @@ def room(a, kind, before=2, after=8, light=0):   # light: one step easier (a lev
     if who: p['who'] = who
     if light: p['light'] = light
     p['say'] = {'in': say_in, 'hint': hint, 'done': done}
+    if kind in PZ_HINT2: p['say']['hint2'] = PZ_HINT2[kind]
     a.extra.setdefault('puzzles', []).append(p); a.c += 28
     if after: a.run(after)
     return x
