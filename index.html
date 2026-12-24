@@ -13393,12 +13393,14 @@ function s2Tick(left, right, holdJump) {
     const q = s2ClimbAt(cx, cy + T);
     if (q && (P.s2climb === q || (!P.s2climb && !solid(Math.floor(cx / T), Math.floor((P.y + P.h + 2) / T))))) { c = q; if (!P.s2climb) { P.s2climb = q; P.y += 3; P.onGround = false; P.s2climbCd = 0; P.s2ledge = null; input.jumpBuf = 0; } }
   }
+  /* Christmas (2026-12-24): an arrow INTO the wall beside a ladder means "up there!": it threw him off, and he fell the whole way down, more than half of the time he let go of JUMP at the top and pressed ▶ */
+  const up1 = S.climbs.length > 0 && xLevel() && (left !== right) && !input.down && !(input.jumpBuf > 0) && solid(Math.floor(cx / T) + (right ? 1 : -1), Math.floor((P.y + P.h - 2) / T));
   if (P.s2climb && !c) {   /* climbed past the top: a little hop up onto the ledge */
     P.s2climb = null; P.s2climbCd = 24;   /* (not caught again on the way down onto the ledge) */
-    if ((holdJump || input.up) && P.vy <= 0) { P.vy = -4.6; P.cuttable = false; }
+    if ((holdJump || input.up || up1) && P.vy <= 0) { P.vy = -4.6; P.cuttable = false; }
   }
   /* (2026-11-14: ▲ climbs too, the Season 2 cross's ▲; JUMP still does) */
-  if (!P.s2climb && c && !(P.s2climbCd > 0) && (input.down && P.onGround ? cy < c.bot - T : (input.jumpBuf > 0 || (holdJump && !P.onGround) || (input.up && !input.down)))) {
+  if (!P.s2climb && c && !(P.s2climbCd > 0) && (input.down && P.onGround ? cy < c.bot - T : (input.jumpBuf > 0 || (holdJump && !P.onGround) || (input.up && !input.down) || (up1 && !P.onGround && P.vy > 0)))) {
     if (input.down && P.onGround) P.y += 3;   /* climbing down through a shelf: start below its top so it never catches him */
     P.s2climb = c; input.jumpBuf = 0; P.s2ledge = null;
   }
@@ -13408,13 +13410,13 @@ function s2Tick(left, right, holdJump) {
     const C = P.s2climb;
     /* step off sideways: an arrow alone drops him off, an arrow with a fresh JUMP tap jumps off. An arrow with JUMP HELD
        keeps climbing (2026-11-11 play-test: a kid holding ▶ and JUMP at a ladder ran straight past it) */
-    if ((left || right) && (!holdJump || input.jumpBuf > 0)) {
+    if ((left || right) && (!holdJump || input.jumpBuf > 0) && !up1) {
       P.s2climb = null; P.s2climbCd = 12; P.vx = (right ? 1 : -1) * 1.6;
       P.vy = input.jumpBuf > 0 || holdJump ? F.JUMP_V * 0.8 : 0;
       input.jumpBuf = 0; return;
     }
     P.vx = 0; P.x += ((C.x + (T - P.w) / 2) - P.x) * 0.35;
-    P.vy = holdJump || input.up ? -S2_CLIMB_UP : input.down ? S2_CLIMB_DOWN : S2_CLIMB_SLIDE;
+    P.vy = holdJump || input.up || up1 ? -S2_CLIMB_UP : input.down ? S2_CLIMB_DOWN : S2_CLIMB_SLIDE;
     if ((holdJump || input.up) && Math.floor(P.anim * 2) !== P.s2step) { P.s2step = Math.floor(P.anim * 2); s2Sound(C.vine ? 'rustle' : 'creak'); }
     if (P.onGround && P.vy > 0) { P.s2climb = null; P.vy = 0; }
     P.coyote = 0; input.jumpBuf = 0; P.cuttable = false;
@@ -16975,6 +16977,7 @@ T1.lamp = {
     if (o.road) {
       if (o.all && t1Unlit(o.g)) { if (near && frame % 90 === 0 && q.lit) t1Pop(q.x, q.y - 60, 'ONE IS STILL ASLEEP!', '#ffffff', 60); }
       else if (q.lit && q.len < q.x1 - q.x0) { q.len = Math.min(q.x1 - q.x0, q.len + 7); if (frame % 5 === 0) AudioSys.tone(300 + q.len * 2, 0.05, { type: 'triangle', vol: 0.04 }); }
+      else if (q.lit && o.fade && near && q.tail) { q.lit = frame || 1; q.tail = 0; sparks(q.x, q.y - 30, 8, ['#ffe07a', '#7dffb0', '#fff']); }   /* (put back by the lamp while the lights were still fading: he ran into the gap three times, a heart each) */
       else if (q.lit && o.fade && !(near && !q.tail)) { const wait = Math.round(o.fade * (tough().soft ? 1.6 : tough().more ? 0.8 : 1)); if (frame - q.lit > wait) { q.tail += tough().soft ? 1.3 : 1.9; if (q.tail > q.len && !near) { q.lit = 0; q.len = 0; q.tail = 0; } } }
       /* he walks on it, up and down with it */
       const y = t1RoadY(q, cx), was = q.ride; q.ride = 0;
@@ -24758,9 +24761,9 @@ T4.beat = {
       R('#c9b070', w - 4, 15, 9, 2); R('#e6ecf6', -7, 12, 6, 2);
     } else if (p.look === 'cake') {
       R('#1b1220', 2, -1, w - 4, 16); R('#ff9ac2', 3, 0, w - 6, 5); R('#ffd3e4', 3, 0, w - 6, 2); R('#fff4e0', 3, 5, w - 6, 9); R('#d98a5a', 3, 9, w - 6, 2); for (let k = 5; k < w - 6; k += 7) R('#ff9ac2', k, 5, 3, 3 + (k % 3)); R('#1b1220', -2, 14, w + 4, 4); R('#d9e4f4', -1, 15, w + 2, 2);
-      for (const k of [8, (w >> 1) - 1, w - 11]) { R('#6fc8ff', k, -7, 3, 7); R('#ffffff', k, -5, 3, 1); R('#ffb03a', k, -11, 3, 4); R('#ffe07a', k + 1, -10, 1, 2); }
+      for (const k of [8, (w >> 1) - 1, w - 11]) { R('#1b1220', k - 1, -11, 7, 5); R('#1b1220', k - 1, -8, 5, 8); R('#ffffff', k, -10, 5, 2); R('#ffffff', k, -9, 3, 9); R('#e8364b', k + 3, -10, 2, 3); for (const q of [-9, -5, -1]) R('#e8364b', k, q, 3, 2); }   /* (candy canes: birthday candles belong to the birthday game) */
     } else if (p.look === 'popcorn') {
-      const J = [[2, 0], [9, -3], [16, 0], [23, -3], [30, 0], [6, 3], [13, 3], [20, 3], [27, 3]]; for (const [a, b] of J) if (a < w - 6) { R('#1b1220', a - 1, b - 1, 10, 9); R('#fff1c4', a, b, 8, 7); R('#ffffff', a + 1, b, 4, 3); R('#f6c96a', a + 4, b + 4, 3, 2); }
+      const J = []; for (let a = 2, k = 0; a < w - 9; a += 7, k++) J.push([a, k % 2 ? -3 : 0]); for (let a = 6; a < w - 11; a += 7) J.push([a, 3]);   /* (as wide as the bucket: he stood on thin air over its right half) */ for (const [a, b] of J) { R('#1b1220', a - 1, b - 1, 10, 9); R('#fff1c4', a, b, 8, 7); R('#ffffff', a + 1, b, 4, 3); R('#f6c96a', a + 4, b + 4, 3, 2); }
       R('#1b1220', 7, 11, w - 14, 11); for (let k = 0; k < w - 16; k += 4) R(k % 8 ? '#ffffff' : '#e8364b', 8 + k, 12, 4, 9);
       for (const [a, b] of [[-6, 6], [w + 1, 2], [w - 2, 12], [-2, 16]]) { R('#fff1c4', a, b, 4, 4); R('#ffffff', a, b, 2, 2); }
     } else if (p.look === 'balloon') {
@@ -30561,8 +30564,9 @@ W3.hush = {
     if (o.jolt > 0) o.jolt--;
     if (o.up > 0) { o.up--; if (o.mode !== 'loud' && o.up > 40 && o.up % 26 === 0) W3.hush.toss(o); if (!o.up) { o.n = 0; if (o.mode !== 'loud') AudioSys.tone(220, 0.5, { type: 'sine', vol: 0.05, slide: 110 }); } return; }
     if (!inn) { o.n = Math.max(0, o.n - 0.004); o.was = false; o.fall = 0; return; }
-    if (!o.was) { o.was = true; if (!o.said) { o.said = true; toastHold = 0; toast(o.mode === 'loud' ? '🔔 <b>UH-OH.</b> He is asleep right in the way. How do you wake somebody up?' : '🤫 <b>SHHH!</b> Everybody is asleep. Do not touch the bells!', 3000); } }
+    if (!o.was) { o.was = true; if (o.said !== 1 + deaths) { o.said = 1 + deaths; toastHold = 0; toast(o.mode === 'loud' ? '🔔 <b>UH-OH.</b> He is asleep right in the way. How do you wake somebody up?' : '🤫 <b>SHHH!</b> Everybody is asleep. Do not touch the bells!', 3000); } }   /* (and again after a death) */
     if (o.done) return;
+    if (o.mode === 'loud' && (o.long = (o.long || 0) + 1) % 900 === 0) { toastHold = 0; toast('🔔 <b>STILL SNORING!</b> Ring the bells, kick, be LOUD!', 3000); }   /* (every 15 s he stands there) */
     if (P.onGround) { if (o.fall > 8.2) hushNoise(o, 0.1); o.fall = 0; } else o.fall = Math.max(o.fall, P.vy);
     if (P.kickT > 0) { if (!o.kick) hushNoise(o, 0.12); o.kick = true; } else o.kick = false;
     if (P.slamLand > 0) { if (!o.slam) hushNoise(o, 0.35); o.slam = true; } else o.slam = false;
@@ -30594,12 +30598,12 @@ W3.bell = {
   ring(o) {
     o.cd = 34; o.sv = (P.vx || 0.6) * 0.09 + 0.12 * (P.vx < 0 ? -1 : 1);
     if (o.off) { AudioSys.noise(0.08, { filter: 'lowpass', freq: 500, vol: 0.06 }); popIn(o.x - 8, o.y - 20, 'mmf.', 30, '#c9d8ea'); return; }
-    xJingle(); popIn(o.x - 14, o.y - 22, 'JINGLE!', 40, '#ffe07a'); hushNoise(hushOf(o.x), 0.36);
+    xJingle(); popIn(o.x - 14, o.y - 22, 'JINGLE!', 40, '#ffe07a'); hushNoise(hushOf(o.x), o.len < 1 ? 0.3 : 0.36);
   },
   tick(o) {
     o.sv += -o.sw * 0.02; o.sv *= 0.965; o.sw += o.sv; if (o.cd > 0) { o.cd--; return; }
     const bx = o.x + Math.sin(o.sw) * 10; if (o.big == null) { const h = hushOf(o.x); o.big = h && h.mode === 'loud' ? 13 : 5; }   /* (the ones he WANTS to ring are easy to hit) */
-    if (!P.dead && bx > P.x - o.big && bx < P.x + P.w + o.big && o.y > P.y - 6 && o.y < P.y + P.h + 5) W3.bell.ring(o);
+    if (!P.dead && bx > P.x - o.big && bx < P.x + P.w + o.big && o.y > P.y - (o.len < 1 ? 10 : 6) && o.y < P.y + P.h + 5) W3.bell.ring(o);   /* (a bell in a doorway hangs right in front of his face: he walked through it and it did not ring) */
   },
   draw(o, x) {
     const L0 = o.len * T, px = x, py = Math.round(o.y - L0), bx = Math.round(x + Math.sin(o.sw) * 14), by = Math.round(o.y - Math.abs(Math.sin(o.sw)) * 2), C = HUSH_C[o.c];
@@ -30672,7 +30676,7 @@ W3.wand = {
       if (s.dead) continue;
       for (const q of w3All()) {
         if (q.k === 'mirror' && s.vx < 0 && Math.abs(s.x - q.x) < 3 && Math.abs(s.y - q.y) < 40) { s.x = q.x; s.vx = 0; s.vy = -2.6; q.flash = 14; AudioSys.tone(1500, 0.12, { type: 'triangle', vol: 0.05, slide: 2200 }); }
-        else if (q.k === 'turn' && s.vy < 0 && Math.abs(s.x - q.x) < 9 && s.y < q.y) { s.y = q.y; s.vy = 0; s.vx = 2.6; s.to = q.to; q.flash = 14; AudioSys.tone(1800, 0.12, { type: 'triangle', vol: 0.05, slide: 2500 }); }
+        else if (q.k === 'turn' && s.vy < 0 && Math.abs(s.x - q.x) < 20 && s.y < q.y) { s.x = q.x; s.y = q.y; s.vy = 0; s.vx = 2.6; s.to = q.to; q.flash = 14; AudioSys.tone(1800, 0.12, { type: 'triangle', vol: 0.05, slide: 2500 }); }
         else if (q.k === 'cube' && !q.open && spellHit(s, q.x - 22, q.y, 44, 30)) { W3.wand.end(o, s, true); W3.cube.open(q); }
         else if (q.k === 'cage' && !q.open && spellHit(s, q.x, q.y, q.w, q.h)) { W3.wand.end(o, s, true); q.open = 1; SFX.gift(); w3Quack(0.8); L.shake = 6; sparks(q.x + q.w / 2, q.y + q.h / 2, 24, ['#ffffff', '#a8e0ff']); popIn(q.x - 4, q.y - 14, 'THE ICE IS OPEN!', 90, '#a8e0ff'); }
       }
@@ -30743,7 +30747,7 @@ W3.cube = {
   tick(o) {
     if (o.what === 'snow' && o.open && o.wait < 48) { o.wait++; if (o.wait % 8 === 0) { AudioSys.noise(0.05, { freq: 900, vol: 0.05 }); sparks(o.x - 16 + Math.random() * 32, o.y + 30, 2, ['#ffffff']); } return; }   /* it rattles first: get out from under it! */
     if (o.fall) for (const s of o.fall) {
-      if (s.on) { s.on++; continue; } s.vy = Math.min(4, s.vy + 0.12); s.y += s.vy; s.x += s.vx; s.a += 0.1;
+      if (s.on) { s.on++; if (o.what === 'sock' && !P.dead && Math.abs(P.x + P.w / 2 - s.x) < 13 && P.y + P.h > s.y - 12 && P.y < s.y + 6) { o.fall = []; SFX.pop(); popIn(s.x - 14, s.y - 26, 'A SOCK!', 40, '#7be3a3'); addCandle(1); break; } continue; } s.vy = Math.min(4, s.vy + 0.12); s.y += s.vy; s.x += s.vx; s.a += 0.1;
       if (o.what === 'snow' && !s.off && !P.dead && s.x > P.x - 7 && s.x < P.x + P.w + 7 && s.y > P.y - 6 && s.y < P.y + P.h) { hurt(s); s.off = true; s.on = 1; sparks(s.x, s.y, 8, ['#ffffff']); }
       if (s.y > o.fy - 5) { s.y = o.fy - 5; s.on = 1; if (o.what === 'snow') { sparks(s.x, s.y, 8, ['#ffffff', '#c9dcf0']); SFX.thud(); } else w3Quack(0.9); }
     }
@@ -30782,7 +30786,7 @@ W3.kite = {
   blows(o, v) { return !v.off || tough() === TOUGH.easy || o.t % (v.on + v.off) < v.on; },
   tick(o) {
     const cx = P.x + P.w / 2, inn = !P.dead && cx > o.x && cx < o.x1 && P.y + P.h < o.y + 3 * T; w3Bar(o, o.x, o.x1);
-    if (inn && !o.said && o.hint) { o.said = true; toastHold = 0; toast('🧣 <b>HOLD JUMP</b> in the wind: the scarf is a kite! <b>LET GO</b> to come down.', 3600); }
+    const lost = 1 + deaths + (L.falls | 0); if (inn && o.said !== lost && !(o.t < (o.next || 0))) { o.said = lost; o.next = o.t + 300; toastHold = 0; toast('🧣 <b>HOLD JUMP</b> in the wind: the scarf is a kite! <b>LET GO</b> to come down.', 3600); }
     const hold = inn && !P.onGround && (input.jump || padIn.jump) && P.vy > -5.6 && !P.slam;
     if (!hold) { if (o.open && inn && !P.onGround) AudioSys.noise(0.1, { filter: 'lowpass', freq: 900, vol: 0.05 }); o.open = 0; return; }
     if (!o.open) { AudioSys.noise(0.14, { filter: 'lowpass', freq: 1500, vol: 0.08 }); sparks(cx, P.y - 6, 5, ['#e8364b', '#ffffff']); } o.open++; P.cuttable = false;
@@ -31234,6 +31238,7 @@ PZV.rush = {
   ctl: (R) => JR_COLS[R.s.n].map((c, k) => [c, k]), init(R) { R.ask = 0; R.sw = 0; R.bye = 0; R.tips = 0; }, enter(R) { R.ask = 260; }, back(R) { R.ask = 170; SFX.save(); }, busy: (R) => R.sw > 0 || R.bye > 0,
   again(x, y) { ctx.fillStyle = '#1b1220'; ctx.fillRect(x + 7, y + 2, 18, 9); ctx.fillRect(x + 11, y + 11, 4, 3); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 8, y + 3, 16, 7); ctx.fillStyle = '#c2323e'; for (const q of [10, 15, 20]) ctx.fillRect(x + q, y + 5, 2, 3); },
   did(R, k, res, was) {
+    if (res === 'no') return;   /* (2026-12-24, the bug hunt) a table that has its plate already: it said YUM again, the plate in the window went away and the right table did not count for a second */
     const x = (JR_COLS[R.s.n][k] + 1) * T, w = JR_WHO[was.folks[was.seat[k]]];
     if (res === 'wrong') { R.ask = 120; R.lock = 24; pzToot(); pzFace('icing', pick(['WRONG TABLE!', 'NOT MINE!', 'OOPS!'])); return; }
     AudioSys.tone(1318, 0.2, { type: 'triangle', vol: 0.14 }); AudioSys.tone(1760, 0.3, { type: 'triangle', vol: 0.1, at: 0.08 }); R.tips++; R.yum = { k: k, t: 40 };
@@ -34139,7 +34144,10 @@ function xmasPresent(world) {
     const said = s.voice || (s.card ? 'Merry Christmas, bud! Love, your big bro.' : s.say);
     VO.playFile(lineClip([s.who, said]), { html: '<b>' + s.who + ':</b> ' + said, who: whoOfVoice(s.who) });
   };
-  btn.addEventListener('click', () => { AudioSys.init(); if (step >= STEPS.length - 1) { SFX.click(); if (world === 3) xmasLast(); else xmasScreen({ world: world, after: true }); return; } step++; show(); });
+  let openAt = performance.now() + 700;   /* (2026-12-24, the bug hunt) Space and Enter did nothing here; and he still mashes JUMP when it opens: one line at a time */
+  if (keyboardSeen) btn.focus({ preventScroll: true });
+  btn.addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat) btn.click(); });   /* (the game's own keys stop Space before a button hears it) */
+  btn.addEventListener('click', () => { if (performance.now() < openAt) return; openAt = performance.now() + 600; AudioSys.init(); if (step >= STEPS.length - 1) { SFX.click(); if (world === 3) xmasLast(); else xmasScreen({ world: world, after: true }); return; } step++; show(); });
   const tick = () => {
     if (id !== xpLoop || curScreen !== 'xmaspresent' || !cv.isConnected) return;
     t++; frame++;
@@ -34203,7 +34211,11 @@ function xmasLast() {
   const cv = $('#xpCanvas'), g = cv.getContext('2d'), btn = $('#xpBtn'), say = $('#xpSay'), id = ++xpLoop;
   say.innerHTML = '<div class="xpcard">A small box, a bit squashed. There is too much tape on it.</div>';
   if (keyboardSeen) btn.focus({ preventScroll: true });   /* (Enter and Space open it) */
+  btn.addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat) btn.click(); });   /* (the game's own keys stop Space before a button hears it) */
+  let openAt = performance.now() + 900;   /* (2026-12-24, the bug hunt) a boy who taps fast went past the last present in 2 seconds, every line cut off: each one stays for a moment */
   btn.addEventListener('click', () => {
+    if (performance.now() < openAt) return;
+    openAt = performance.now() + 2200; btn.style.opacity = 0.45; clearTimeout(btn.dim); btn.dim = setTimeout(() => { btn.style.opacity = 1; }, 2200);   /* (the button shows that it waits) */
     AudioSys.init();
     if (step >= XLAST.length - 1) { SFX.click(); xmasScreen({ world: 3, after: true }); return; }
     step++; t = 0; const s = XLAST[step];

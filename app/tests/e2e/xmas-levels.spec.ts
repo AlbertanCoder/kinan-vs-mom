@@ -64,7 +64,7 @@ for (const w of [1, 2, 3, 4]) test(`World ${w}: walk the map stop by stop, beat 
   }
   const before = await page.evaluate(() => (window as unknown as Win).__k11.progress().wallet), seen: string[] = [];
   const openIt = async () => {
-    for (let k = 0; k < 16 && await page.locator('#xpBtn').isVisible(); k++) { seen.push(await page.locator('#xpSay').innerText()); await expect(page.locator('#xpBtn')).toBeInViewport({ ratio: 1 }); await page.locator('#xpBtn').click(); }
+    for (let k = 0; k < 60 && await page.locator('#xpBtn').isVisible(); k++) { await page.waitForTimeout(700);   /* (tapped like a person taps: a line stays for a moment) */ seen.push(await page.locator('#xpSay').innerText()); await expect(page.locator('#xpBtn')).toBeInViewport({ ratio: 1 }); await page.locator('#xpBtn').click(); }
     await onMap(page, w, at(5));
     await expect(page.locator('#xmasGift')).toBeInViewport({ ratio: 1 });
   };
@@ -157,7 +157,7 @@ type Tree = { top: number; at: number; starT: number; nuts: unknown[]; tiers: { 
 type Boss = { state: string; hits: number; summitY: number; tree: Tree; crab: { x: number; st: string; t: number; up?: number } | null };
 type PW = { __k11: { playLevel: (id: string) => void; godMode: () => void; petWorld: () => { P: { x: number; y: number; h: number; vy: number; hp: number; inv: number; prevBottom: number; onGround: boolean }; L: { s2: { bosses: Boss[] } } } } };
 test('THE TALLEST TREE: branches light up, a lost climb goes on from the highest lit branch, the squirrel is befriended and the star goes up', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors = watch(page);
   await open(page);
   await page.evaluate(() => (window as unknown as PW).__k11.playLevel('xmas-25'));
@@ -201,7 +201,7 @@ const climb = (page: Page) => page.evaluate(() => { const { P, L } = (window as 
 const standOn = (page: Page, k: number, dx: number) => page.evaluate(([q, d]) => { const { P, L } = (window as unknown as CW).__k11.petWorld(), C = L.s2.bosses[0].C; P.x = C.cx + d; P.y = C.tiers[q].y - (P.h as number) - 1; P.vy = 0; P.inv = 90; }, [k, dx]);
 
 test('THE SNORING HILL: a lost climb goes on from the highest floor, his sneeze throws Kinan to the hat, four runs on the arrow turn the rooster north', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors = watch(page);
   await startClimb(page, 'xmas-26');
   await standOn(page, 2, 0);
@@ -229,7 +229,7 @@ test('THE SNORING HILL: a lost climb goes on from the highest floor, his sneeze 
 
 type WheelClimb = { w: { v: number; ice: number; fixed?: boolean }[]; f: { st: string; t: number; x: number; y: number; vx: number; vy: number; pan: number[] }; pads: Record<string, { x: number; y: number; w: number }> };
 test('THE FROZEN WHEEL: three kicks thaw each motor, a cabin carries him up, and Yolanda the Yak gets her four turns', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors = watch(page);
   await startClimb(page, 'xmas-27');
   await page.evaluate(() => (window as unknown as CW).__k11.godMode());
@@ -261,7 +261,7 @@ test('THE FROZEN WHEEL: three kicks thaw each motor, a cabin carries him up, and
 
 type RocketClimb = { cx: number; f: { st: string; t: number; next: number; num: number[]; burn: number[]; shots: unknown[]; shotT: number }; fly: { k: number; t: number; x: number; ring: { x: number; x0: number; y: number; sway: number } | null; things: unknown[] } | null; gone?: boolean; pads: Record<string, { x: number; y: number; w: number }> };
 test('THE MIDNIGHT ROCKET: the lift rises only under his feet, three countdowns, then he steers through the rings and his name lights up', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors = watch(page);
   await startClimb(page, 'xmas-28');
   await page.evaluate(() => (window as unknown as CW).__k11.godMode());

@@ -97,3 +97,12 @@ test('Christmas 14: the marshmallow that goes first does not push him into the h
     for (let t = 0; t < 2; t++) { until(() => pc() > M.Z.x0 - 10, 600, () => (pc() < M.x && pc() > M.x - 30 && P().onGround ? { right: true, jump: true, tapJump: true } : { right: true, jump: !P().onGround && P().vy < 0 })); const h = P().hp; st({ right: true, jump: true, tapJump: true }); until(() => P().hp < h || P().dead, 200, { right: true, jump: true }); until(() => false, 2); }
     const h = P().hp, c0 = pc(); let far = 0, hurt = false; for (let i = 0; i < 300; i++) { st({}); if (P().dead || P().hp < h) hurt = true; else far = Math.max(far, Math.abs(pc() - c0)); } return { hurt, still: far < 24 };`)).toEqual({ hurt: false, still: true });
 });
+
+test('ladders beside a wall: at the top he lets go and presses the arrow into the wall, and he is up there, not down on the floor again', async ({ page }) => {
+  expect(await run(page, `go('xmas-17'); st({}); const c = W().L.s2.climbs.find((q) => q.x > 120 * 16 && q.x < 130 * 16), bad = []; if (!c) return ['no ladder']; const P = () => W().P;
+    for (let hold = 60; hold <= 144; hold += 6) { W().P.hp = W().P.max; k.clearFoes(); k.place(c.x - 12, c.bot - 16); until(() => false, 20); st({ up: true, right: true }); until(() => P().s2climb, 60, { right: true, up: true }); until(() => false, hold, { up: true }); const on = !!P().s2climb || P().y < c.bot - 64; until(() => P().onGround && P().x > c.x + 14, 200, { right: true }); if (!on || P().y > c.top || P().x < c.x + 10) bad.push(hold + ': ' + (P().x / 16).toFixed(1) + ' ' + ((P().y + 16) / 16).toFixed(1)); } return bad;`)).toEqual([]);
+});
+
+test('Christmas 5: put back beside the lamp while its lights still fade, he runs through it and they are whole again', async ({ page }) => {
+  expect(await run(page, `go('xmas-5'); st({}); k.clearFoes(); const q = W().L.s2.toy1.filter((t) => t.k === 'lamp' && t.o.road)[1]; k.place((q.c - 3) * 16, q.r * 16); until(() => q.lit, 100, { right: true }); until(() => false, 175); const f0 = W().L.falls | 0; until(() => W().P.x > (q.c + 20) * 16 || W().P.dead, 500, { right: true }); return { falls: (W().L.falls | 0) - f0 <= 1, over: W().P.x > (q.c + 20) * 16 };`)).toEqual({ falls: true, over: true });
+});
