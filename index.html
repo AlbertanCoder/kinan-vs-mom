@@ -19402,7 +19402,7 @@ function drawBackdrop(th, i) {
 }
 /* the earth behind a pit: big stones in the ground's own colour, darker the deeper; one picture per colour */
 const earthKept = {};
-function drawEarth(th, gy, p3) { if (gy < H + 8) ctx.drawImage(earthWall(th.ground), (((-8 - p3) % 32) + 32) % 32, 0, W + 16, H + 8 - gy, -8, gy, W + 16, H + 8 - gy); }
+function drawEarth(th, gy, p3) { if (gy < H + 8) ctx.drawImage(th.xskin === 'cloud' ? cloudWell() : earthWall(th.ground), (((-8 - p3) % 32) + 32) % 32, 0, W + 16, H + 8 - gy, -8, gy, W + 16, H + 8 - gy); }
 function earthWall(col) {
   if (earthKept[col]) return earthKept[col];
   const c = earthKept[col] = document.createElement('canvas'), w = c.width = W + 64, h = c.height = H - 176 + 16, x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
@@ -19414,6 +19414,16 @@ function earthWall(col) {
     x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(sx + 1, sy, 31, 1); x.fillRect(sx + 7, sy + 5, 6, 1); x.fillRect(sx + 20, sy + 8, 4, 1);
   }
   x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, 0, w, 2);   /* the shadow of the edge above */
+  return c;
+}
+/* up in the clouds a gap has no stones behind it: it goes down through more clouds, bluer the deeper */
+function cloudWell() {
+  if (earthKept.cloud) return earthKept.cloud;
+  const c = earthKept.cloud = document.createElement('canvas'), w = c.width = W + 64, h = c.height = H - 176 + 16, x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#6a74c4'); g.addColorStop(1, '#2c2c74'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  for (const [y, r, o, col] of [[50, 15, 16, 'rgba(78,86,170,.9)'], [38, 14, 0, 'rgba(104,114,196,.85)'], [24, 13, 16, 'rgba(140,152,222,.8)'], [8, 13, 0, 'rgba(190,200,244,.85)'], [-5, 12, 16, 'rgba(232,238,255,.9)']]) {
+    x.fillStyle = col; for (let k = -1; k * 32 < w + 32; k++) { x.beginPath(); x.arc(k * 32 + o, y, r, 0, 6.284); x.fill(); x.beginPath(); x.arc(k * 32 + o + 15, y + 2, r - 4, 0, 6.284); x.fill(); }
+  }
   return c;
 }
 /* stable ambient specks per world (no per-frame randomness) */
@@ -19522,11 +19532,34 @@ function hydroVacSide(x, y, s, c) {
   P(O, 72, -14, 4, 11); P('#c9d0dc', 73, -14, 2, 10);                                                   /* the dig tube */
   ctx.restore();
 }
-function drawArch(tx, ty) {
+/* the same picket arch, dressed for Christmas: ribbon round the posts, a garland under the beam, a bow on the golden box;
+   snow on top outside; the one at the end of the level has a star and lights that blink. Painted once, then kept */
+const xArchKept = {};
+function xArch(gx, gy, goal) {
+  const th = L.th || LV[L.i], out = !['wood', 'plank', 'clock', 'marble', 'earth', 'brass'].includes(th.xskin), key = (out ? 1 : 0) + (goal ? 2 : 0);
+  let c = xArchKept[key];
+  if (!c) {
+    c = xArchKept[key] = document.createElement('canvas'); c.width = 60; c.height = 84;
+    const x = c.getContext('2d'), F = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a + 10, b + 84, w, h); };   /* (0, 0) is the foot of the left post */
+    for (const p of [0, 32]) { F('#2a1c2c', p - 1, -43, 8, 43); F('#f4f1e8', p, -42, 6, 41); F('#ffffff', p + 1, -42, 1, 40); for (let q = 0; q < 5; q++) for (let k = 0; k < 6; k++) F(k === 5 ? '#a8263a' : '#d8344a', p + k, -38 + q * 8 - (k >> 1), 1, 3); F('#cfc8ba', p + 5, -42, 1, 5); F('#2a1c2c', p - 2, -3, 10, 3); F('#d8b46a', p - 1, -3, 8, 2); }
+    F('#2a1c2c', -5, -51, 48, 10); F('#d8b46a', -4, -50, 46, 8); F('#f0d494', -4, -50, 46, 1); F('#a8803e', -4, -43, 46, 1); F('#b8924e', 4, -47, 9, 1); F('#b8924e', 24, -46, 11, 1);
+    for (let k = 0; k < 44; k++) { const y = -42 + Math.round(Math.sin(k / 43 * Math.PI) * 4); F('#1c4a2a', k - 3, y, 1, 4); F(k % 3 ? '#2f8a4a' : '#46b062', k - 3, y, 1, 3); }   /* the garland */
+    for (const [k, col] of [[2, '#e8364b'], [10, '#ffd84a'], [19, '#e8364b'], [28, '#ffd84a'], [36, '#e8364b']]) { F('#2a1c2c', k - 1, -40 + (k > 5 && k < 34 ? 3 : 1), 4, 4); F(col, k, -39 + (k > 5 && k < 34 ? 3 : 1), 2, 2); }
+    F('#2a1c2c', 12, -60, 14, 10); F('#f6c445', 13, -59, 12, 9); F('#ffe79a', 13, -59, 12, 1); F('#c8942a', 13, -51, 12, 1); F('#d8344a', 18, -59, 2, 9);   /* the golden box and its ribbon */
+    if (!goal) { F('#d8344a', 14, -63, 4, 3); F('#d8344a', 20, -63, 4, 3); F('#ff7a8a', 15, -63, 2, 1); F('#ff7a8a', 21, -63, 2, 1); F('#a8263a', 18, -61, 2, 2); }
+    if (out) { F('#f4f8fc', -5, -53, 17, 4); F('#f4f8fc', 26, -53, 17, 4); F('#ffffff', -4, -54, 14, 2); F('#ffffff', 28, -54, 13, 2); F('#f4f8fc', -3, -49, 4, 2); F('#f4f8fc', 6, -49, 3, 1); F('#f4f8fc', 31, -49, 5, 2); F('#c3d2ea', -3, -47, 4, 1); F('#c3d2ea', 31, -47, 5, 1); }
+    if (goal) { for (const [w, y] of [[2, -75], [4, -73], [14, -70], [10, -68], [8, -66], [10, -64]]) F('#8a5a10', 19 - w / 2 - 1, y - 1, w + 2, 4); for (const [w, y, h] of [[2, -75, 2], [4, -73, 3], [14, -70, 2], [10, -68, 2], [8, -66, 2]]) F('#ffd84a', 19 - w / 2, y, w, h); F('#ffd84a', 14, -64, 3, 2); F('#ffd84a', 21, -64, 3, 2); F('#fff6c8', 18, -73, 2, 7); }
+  }
+  if (goal) glowDisc(gx + 19, gy - 69, 20, 'rgba(255,216,90,.6)', 0.55 + Math.sin(frame / 16) * 0.15);
+  ctx.drawImage(c, gx - 10, gy - 84);
+  if (goal) for (let k = 0; k < 6; k++) { ctx.fillStyle = (Math.floor(frame / 20) + k) % 3 ? ['#ff6a7a', '#ffe27a', '#7ae8a0', '#8ad0ff'][k % 4] : '#5a4a3a'; ctx.fillRect(gx - 1 + k * 8, gy - 46, 2, 2); }
+}
+function drawArch(tx, ty, goal) {
   /* the picket arch over cols tx-1..tx+1, standing on row ty+1: a gate IN the terrain. Drawn inside drawTiles' camera
      (the frame already shifted it by -camY), so no camY here: subtracting it again made the arch slide (Shad, 2026-10-29) */
   const gx = (tx - 1) * T - Math.round(camX), gy = (ty + 1) * T;
   if (gx <= -80 || gx >= W + 80) return;
+  if (isXmas(L.levelId)) { xArch(gx, gy, !!goal); return; }
   ctx.fillStyle = '#f4f1e8'; ctx.fillRect(gx, gy - 42, 6, 42); ctx.fillRect(gx + 32, gy - 42, 6, 42);
   ctx.fillStyle = '#d8b46a'; ctx.fillRect(gx - 4, gy - 50, 44, 8);
   ctx.fillStyle = '#f6c445'; ctx.fillRect(gx + 13, gy - 58, 12, 9);
@@ -19535,7 +19568,7 @@ function drawArch(tx, ty) {
 function drawAreaProps() {
   /* §4.1: every in-level seam is marked by a gate landmark; the level's goal is the same picket arch */
   for (const s of L.seams || []) if (!(L.arena && L.arena.K.xf === 'bread' && s.x > L.arena.gateR)) drawArch(s.x - 2, s.ty);   /* (the front door is the gate there) */
-  if (L.goal) drawArch(L.goal.tx, L.goal.ty);
+  if (L.goal) drawArch(L.goal.tx, L.goal.ty, true);
   const SX = L.secretExit;
   if (SX && SX.open) {   /* the secret exit: a glowing little door, 2 tiles tall */
     const dx = SX.tx * T - Math.round(camX), dy = (SX.ty - 1) * T, glow = 0.45 + Math.sin(frame / 9) * 0.2;   /* no camY: see drawArch */
@@ -19632,6 +19665,8 @@ function drawChunks(name, key, x0, x1, y0, y1, paint) {
    blocks around it decide its edges, so the kept pictures stay right (tools: pixcmp).
    ============================================================ */
 for (const [k, v] of Object.entries({ 400: 'snow', 401: 'plank', 402: 'snow', 403: 'snow', 404: 'shingle', 421: 'snow', 422: 'snow', 405: 'wood', 406: 'wood', 407: 'ice', 408: 'wood', 409: 'wafer', 410: 'cloud', 411: 'cloud', 412: 'clock', 413: 'steel', 414: 'marble', 415: 'brass', 416: 'stall', 417: 'stall', 418: 'ice', 419: 'earth', 420: 'rock' })) S2_LOOKS[k].xskin = v;
+/* the strip of floor behind everybody's legs: it was one night blue everywhere, so it lay like grey tape in the brown, the pink and the ice-blue places */
+for (const [k, v] of Object.entries({ 401: 'rgba(58,28,12,.55)', 405: 'rgba(36,12,30,.55)', 406: 'rgba(70,20,24,.38)', 409: 'rgba(206,112,116,.34)', 410: 'rgba(104,120,206,.40)', 411: 'rgba(104,120,206,.40)', 412: 'rgba(38,18,16,.55)', 414: 'rgba(28,30,44,.55)', 415: 'rgba(46,28,58,.55)', 418: 'rgba(38,112,176,.46)', 419: 'rgba(48,24,12,.58)' })) S2_LOOKS[k].sunny = v;
 const xFilled = (tx, ty) => solid(tx, ty) || isSlope(tileAt(tx, ty));   /* a hill is ground too: no snow under it, no edge beside it */
 function xSkinTile(th, t, tx, ty, x, y, bare) {   /* bare: no top (under a slope's own snow) */
   const K = th.xskin, u = !bare && !xFilled(tx, ty - 1), d = !xFilled(tx, ty + 1), l = !xFilled(tx - 1, ty), r = !xFilled(tx + 1, ty), thin = u && d, h = ((Math.imul(tx + 7, 73856093) ^ Math.imul(ty + 99, 19349663)) >>> 7) % 97;   /* the same block always gets the same speck */
@@ -33390,13 +33425,13 @@ Object.assign(S2BG_LAYERS, {
   xclouds(o, p1, p2) { for (const [p, y, c, r] of [[p1 * 0.7, 156, 'rgba(150,160,220,.7)', 22], [p1, 168, 'rgba(200,208,245,.85)', 20], [p2, 182, '#eef2ff', 18]]) bgKeep('xclouds' + y, p, 0, 130, H - 130, (P1) => s2bgRep(P1, 96, (x, k) => { ctx.fillStyle = c; for (let q = 0; q < 5; q++) { ctx.beginPath(); ctx.arc(x + q * 20 + 8, y + s2bgH(k * 5 + q, 5) * 2, r - (q % 2) * 5, 0, 6.284); ctx.fill(); } })); },
   xhouse(o, p1, p2) {
     s2bgRep(p2, 20, (x) => { ctx.fillStyle = 'rgba(255,255,255,.035)'; ctx.fillRect(x, 0, 10, 150); });
-    ctx.fillStyle = '#3a2430'; ctx.fillRect(0, 146, W, 30); ctx.fillStyle = '#5a3a44'; ctx.fillRect(0, 144, W, 3); s2bgRep(p2, 26, (x) => { ctx.fillStyle = '#2c1a26'; ctx.fillRect(x + 3, 151, 20, 21); });
+    ctx.fillStyle = o.day ? '#7e5242' : '#3a2430'; ctx.fillRect(0, 146, W, 30); ctx.fillStyle = o.day ? '#c4946e' : '#5a3a44'; ctx.fillRect(0, 144, W, 3); s2bgRep(p2, 26, (x) => { ctx.fillStyle = o.day ? '#6a4236' : '#2c1a26'; ctx.fillRect(x + 3, 151, 20, 21); if (o.day) { ctx.fillStyle = 'rgba(255,225,180,.16)'; ctx.fillRect(x + 3, 172, 20, 1); } });   /* (in the morning the panels are warm wood, not midnight purple) */
     s2bgRep(p2, 172, (x, k) => {
       ctx.fillStyle = '#e8dcc8'; ctx.fillRect(x + 12, 48, 46, 58); ctx.fillStyle = o.day ? '#9fd0f0' : '#14204a'; ctx.fillRect(x + 15, 51, 40, 52); ctx.fillStyle = o.day ? '#fff2a8' : '#f4f1e8'; ctx.beginPath(); ctx.arc(x + 44, 63, 5, 0, 6.284); ctx.fill();
       for (let q = 0; q < 12; q++) ctx.fillRect(x + 16 + (q * 13 + (frame >> 3)) % 37, 52 + (q * 17 + (frame >> 1)) % 49, 1, 1);
       ctx.fillRect(x + 15, 97, 40, 6); ctx.fillStyle = '#e8dcc8'; ctx.fillRect(x + 34, 51, 2, 52); ctx.fillRect(x + 15, 76, 40, 2); ctx.fillStyle = '#8a2a38'; ctx.fillRect(x + 6, 44, 9, 68); ctx.fillRect(x + 55, 44, 9, 68);
       const pet = PET_DEFS[((k % 6) + 6) % 6], img = PET_SPRITES[pet.id]; ctx.fillStyle = '#b8923a'; ctx.fillRect(x + 88, 62, 34, 30); ctx.fillStyle = '#6a8a9a'; ctx.fillRect(x + 91, 65, 28, 24); ctx.drawImage(img, Math.round(x + 105 - img.width / 2), 89 - img.height);
-      ctx.fillStyle = '#c99a5a'; ctx.fillRect(x + 142, 96, 4, 50); ctx.fillStyle = '#ffe0a0'; ctx.beginPath(); ctx.moveTo(x + 136, 98); ctx.lineTo(x + 152, 98); ctx.lineTo(x + 148, 82); ctx.lineTo(x + 140, 82); ctx.fill(); glowDisc(x + 144, 96, 30, 'rgba(255,210,130,.35)', 0.5);
+      ctx.fillStyle = '#8a6234'; ctx.fillRect(x + 137, 172, 14, 4); ctx.fillStyle = '#c99a5a'; ctx.fillRect(x + 142, 96, 4, 76); ctx.fillRect(x + 138, 171, 12, 2); ctx.fillStyle = '#ffe0a0'; ctx.beginPath(); ctx.moveTo(x + 136, 98); ctx.lineTo(x + 152, 98); ctx.lineTo(x + 148, 82); ctx.lineTo(x + 140, 82); ctx.fill(); glowDisc(x + 144, 96, 30, 'rgba(255,210,130,.35)', 0.5);
     });
     s2bgRep(p2, 44, (x) => { ctx.strokeStyle = '#2a7a42'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x + 22, 14, 23, 0.25, Math.PI - 0.25); ctx.stroke(); ctx.lineWidth = 1; for (let q = 0; q < 5; q++) { ctx.fillStyle = ['#e8364b', '#f6c445', '#6fc8ff'][(q + Math.floor(frame / 24)) % 3]; ctx.fillRect(x + 4 + q * 9, 23 + [0, 9, 13, 9, 0][q], 3, 3); } ctx.fillStyle = '#e8364b'; ctx.fillRect(x - 4, 14, 8, 6); });
   }
