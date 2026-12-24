@@ -50,13 +50,23 @@ test('the cross: a thumb that slides from left to right in a bow, drifts or land
     const held = () => [...pad.querySelectorAll<HTMLElement>('button.held')].map((b) => b.dataset.k).join('+');
     const path = (pts: number[][]) => { const seen: string[] = []; pts.forEach(([x, y], i) => { ev(i ? 'pointermove' : 'pointerdown', cx + x * R, cy + y * R); const h = held(); if (h !== seen[seen.length - 1]) seen.push(h); }); ev('pointerup', cx, cy); return seen.join('>'); };
     const line = (n: number, f: (u: number) => number[]) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
-    return { bows: [-0.45, -0.2, 0, 0.2, 0.45].flatMap((a) => [path(line(30, (u) => [-0.7 + 1.4 * u, a * Math.sin(Math.PI * u)])), path(line(30, (u) => [0.7 - 1.4 * u, a * Math.sin(Math.PI * u)]))]),
+    return { bows: [-0.34, -0.2, 0, 0.2, 0.34].flatMap((a) => [path(line(30, (u) => [-0.7 + 1.4 * u, a * Math.sin(Math.PI * u)])), path(line(30, (u) => [0.7 - 1.4 * u, a * Math.sin(Math.PI * u)]))]),
       drift: [path(line(20, (u) => [0.7, -1.05 * u])), path(line(20, (u) => [-0.7, 1.05 * u]))], toDown: path(line(20, (u) => [0.7 - 0.7 * u, 0.7 * u])), toUp: path(line(20, (u) => [0.7 - 0.7 * u, -0.7 * u])), climb: path(line(10, (u) => [0.3 * u, -0.7])),
-      middle: path([[0, 0], [0.4, 0]]), corners: [path([[0.7, 0.7]]), path([[0.7, -0.7]]), path([[-0.7, 0.7]]), path([[-0.7, -0.7]])], under: path([[-0.8, 1.05]]), stays: JSON.stringify(pad.querySelector('.xplus')!.getBoundingClientRect()) === JSON.stringify(box), left: held() };
+      onDown: [[0.25, 0.42], [-0.3, 0.5], [0, 0.42], [0.3, 0.9]].map((to) => path([[0.7, 0], to])), middle: path([[0, 0], [0.4, 0]]), corners: [path([[0.7, 0.7]]), path([[0.7, -0.7]]), path([[-0.7, 0.7]]), path([[-0.7, -0.7]])], under: path([[-0.8, 1.05]]), stays: JSON.stringify(pad.querySelector('.xplus')!.getBoundingClientRect()) === JSON.stringify(box), left: held() };
   });
   expect(r.bows).toEqual(['left>right', 'right>left', 'left>right', 'right>left', 'left>right', 'right>left', 'left>right', 'right>left', 'left>right', 'right>left']);
-  expect(r.drift).toEqual(['right', 'left']); expect(r.toDown).toBe('right>down'); expect(r.toUp).toBe('right>up'); expect(r.climb).toBe('up'); expect(r.middle).toBe('>right'); expect(r.corners).toEqual(['right', 'right', 'left', 'left']); expect(r.under).toBe('left');
+  expect(r.drift).toEqual(['right', 'left']); expect(r.toDown).toBe('right>down'); expect(r.toUp).toBe('right>up'); expect(r.onDown, 'a running thumb that is on the drawn DOWN means DOWN').toEqual(Array(4).fill('right>down')); expect(r.climb).toBe('up'); expect(r.middle).toBe('>right'); expect(r.corners).toEqual(['right', 'right', 'left', 'left']); expect(r.under).toBe('left');
   expect(r.stays, 'the cross stays where it is').toBe(true); expect(r.left, 'every arrow let go').toBe('');
+});
+
+test('a tablet or a short phone held upright: every button of a Christmas level is wholly on the screen', async ({ page }, info) => {
+  test.skip(!/touch|phone|mobile|tablet/.test(info.project.name), 'touch buttons');
+  await open(page); await start(page, 'xmas-1');
+  for (const [width, height] of [[768, 1024], [768, 954], [810, 1080], [820, 1106], [1024, 1366], [390, 664], [375, 553]]) {   /* 54% of an iPad's height for the deck, under a picture that takes 55%: half of KICK, JUMP and DOWN were below the glass */
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(300);
+    const r = await page.evaluate(() => ({ up: document.documentElement.classList.contains('uprightplay'), cut: [...document.querySelectorAll<HTMLElement>('#pad button, #pad .xplus')].filter((e) => { const q = e.getBoundingClientRect(); return q.width > 0 && (q.left < -1 || q.right > innerWidth + 1 || q.bottom > innerHeight + 1); }).map((e) => e.dataset.k || 'cross'), jump: Math.round(document.querySelector('#pad .jump')!.getBoundingClientRect().height) }));
+    expect(r, `${width}x${height}`).toEqual({ up: true, cut: [], jump: 84 });
+  }
 });
 
 test('at the top of a ladder DOWN climbs down it', async ({ page }) => {

@@ -174,6 +174,7 @@ html.sideways .stage.s2play .bossline{top:40px;max-width:min(84%,680px)!importan
 html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad{--xd:clamp(136px,46.5vw,204px);--xl:-9px;display:block!important;position:relative}
 html.sideways:not(.kartpad) .pad.xpad:not(.smashpad) .dpad{--xd:clamp(168px,52vmin,226px);--xl:0px;flex:none;width:var(--xd);height:var(--xd)}
 @media (max-width:1100px) and (orientation:portrait) and (min-width:600px){html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad{--xd:250px;--xl:22px}}
+html.uprightplay .pad.xpad:not(.smashpad){min-height:0;flex:0 1 54vh}   /* a tablet held upright: the deck gets what is left under the picture (54vh ran off the bottom of the screen, with half of the buttons) */
 html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad::before{content:'';position:absolute;left:-90px;bottom:-60px;width:calc(var(--xl) + var(--xd) + 120px);height:calc(var(--xd) + 94px)}   /* a thumb just outside the cross counts too */
 html:not(.kartpad) .pad.xpad:not(.smashpad) .xplus{display:block;position:absolute;left:var(--xl);bottom:0;width:var(--xd);height:var(--xd);overflow:visible;pointer-events:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
 .xplus path{fill:#1b1e46;stroke:#f4f1e8;stroke-width:2.5;stroke-linejoin:round}.xplus circle{fill:rgba(0,0,0,.22);stroke:rgba(244,241,232,.3);stroke-width:1.1}
@@ -9731,8 +9732,8 @@ function bindPad() {
   const pad = el.pad, fingers = new Map();   /* finger (pointer id) -> { group, b: the button it holds } */
   const groupOf = (b) => (b ? b.closest('.dpad, .acts') : null);
   /* THE CHRISTMAS CONTROLLER: a fixed cross. The arrow is the way the thumb points from its middle, and ◀ ▶ get the wider share (running is most
-     of the game), so they are easier to hit than the two buttons of Worlds 1-11. A thumb that runs keeps running until it is well inside ▲ or ▼
-     (a thumb slides from ◀ to ▶ in a bow, and ▼ in the air is a slam), and one that climbs keeps climbing */
+     of the game), so they are easier to hit than the two buttons of Worlds 1-11. A thumb that runs keeps running until it is on the ▲ or ▼ he sees
+     (not at its very edge: a thumb slides from ◀ to ▶ in a bow, and ▼ in the air is a slam), and one that climbs keeps climbing */
   const xplus = pad.querySelector('.xplus');
   const crossBox = () => { const r = pad.classList.contains('xpad') && !pad.classList.contains('smashpad') ? xplus.getBoundingClientRect() : null; return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, R: r.width / 2 } : null; };
   const onCross = (x, y, group) => {
@@ -9743,7 +9744,7 @@ function bindPad() {
   const crossAt = (x, y, from) => {
     const c = crossBox(), dx = (x - c.x) / c.R, dy = (y - c.y) / c.R, ax = Math.abs(dx), ay = Math.abs(dy), was = from ? from.dataset.k : '', side = dx < 0 ? 'left' : 'right';
     let k;
-    if (was === 'left' || was === 'right') k = ay > 0.52 && ay > ax * 1.9 ? (dy < 0 ? 'up' : 'down') : ax < 0.08 ? was : side;
+    if (was === 'left' || was === 'right') k = ay > 0.38 && (ax < 0.33 || ay > ax * 1.9) ? (dy < 0 ? 'up' : 'down') : ax < 0.08 ? was : side;
     else if (was) k = ax > 0.3 && ax > ay * 0.9 ? side : ay < 0.08 ? was : dy < 0 ? 'up' : 'down';
     else k = Math.max(ax, ay) < 0.12 ? '' : ax >= ay * 0.55 && (ax > 0.36 || ay < 0.24) ? side : dy < 0 ? 'up' : 'down';
     return k ? dBtn(k) : null;
