@@ -7799,7 +7799,7 @@ function arenaHit(b, A, lamp) {
     SFX.hit(); SFX.stomp();
     P.vy = (input.jump || padIn.jump) ? F.STOMP_HIGH : F.STOMP_LOW; P.y = b.y - P.h; P.cuttable = false; P.squash = 5;
     sparks(b.x + b.w / 2, b.y + 2, 16, ['#f6c445', '#fff', '#ff6fae']);
-    pop(b.x - 4, b.y - 14, A.K.bonk || 'BONK!', 40, '#ff6fae');
+    pop(besideKinan(b.x - 4 + (P.x + P.w / 2 - b.x - 1), b.y - 14, A.K.bonk || 'BONK!'), b.y - 14, A.K.bonk || 'BONK!', 40, '#ff6fae');
   }
   arenaLog(A, 'hit', lamp ? (lamp.task ? { hp: b.hp, task: A.K.task, hug: !!lamp.hug } : lamp.cap ? { hp: b.hp, cap: true } : lamp.lock ? { hp: b.hp, lock: true } : lamp.xf ? { hp: b.hp, xf: A.K.xf } : { hp: b.hp, lamp: true }) : { hp: b.hp });
   A.shots = A.shots.filter((s) => s.friendly); A.marks = []; A.ring = null; A.note = null; A.noteGot = false; A.ink = null;
@@ -12834,12 +12834,18 @@ function updateBro() {
 /* ============================================================
    ENEMIES
    ============================================================ */
+/* a hit word starts beside Kinan, behind his back, not on his face as he bounces up through it */
+function besideKinan(x, y, word) {
+  if (Math.abs(x + 5 - P.x - P.w / 2) > 18 || Math.abs(y - P.y - P.h / 2) > 26) return x;
+  return P.x + P.w / 2 - 5 - (P.face < 0 ? -1 : 1) * (13 + word.length * 2.5);
+}
 function killFoe(f, txt) {
   if (!f.alive) return;
   f.alive = false; f.dead = 0;
   const mult = bumpCombo();
   addScore(50 * mult);
-  pop(f.x + 2, f.y - 6, (txt || 'BONK') + (mult > 1 ? ' x' + mult : ''), 30, mult > 2 ? '#ff6fae' : '#f6c445');
+  const word = (txt || 'BONK') + (mult > 1 ? ' x' + mult : '');
+  pop(besideKinan(f.x + 2, f.y - 6, word), f.y - 6, word, 30, mult > 2 ? '#ff6fae' : '#f6c445');
   sparks(f.x + 6, f.y + 6, 10, ['#f6c445', '#fff', '#ff8a3d']);
   dust(f.x + 6, f.y + 12, 4);
   if (f.loot) { const n = f.loot; f.loot = 0; addCandle(n); pop(f.x, f.y - 16, xLevel() ? 'GOT IT BACK!' : '+1 candle back!', 34, '#f6c445'); if (L && L.snatch) L.gotBack = (L.gotBack || 0) + n; }   /* a magpie drops what it grabbed (World 8: a raccoon too) */
