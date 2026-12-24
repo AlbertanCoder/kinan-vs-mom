@@ -749,6 +749,7 @@ function pageInstall() {
       if (P.onGround) {
         const wt = B.look === 'wheel' ? B.C.w && !B.C.w[0].v ? B.C.tiers[1].y : B.C.w && !B.C.w[1].fixed && B.C.at >= 2 && !(B.C.w[1].v && Math.abs(feet - B.C.tiers[3].y) < 24) ? B.C.tiers[3].y : null : null;   /* the frozen wheel: never past a motor that still has to be cracked */
         const can = m.cpl.filter((q) => q.k === 1).concat(pads).filter((q) => (wt == null || q.y >= wt - 4) && q.pad !== P.rideM && q.y < feet - 8 && feet - q.y <= reach);
+        if (B.look === 'wheel' && can.some((q) => !q.pad || q.pad.dy <= 0.05)) for (let i = can.length - 1; i >= 0; i--) if (can[i].pad && can[i].pad.dy > 0.05) can.splice(i, 1);   /* the wheel: never onto a cabin on its way down (round and round, once in thirty runs) */
         let best = null; for (const q of can) if (!best || (gap(q) < 84) > (gap(best) < 84) || ((gap(q) < 84) === (gap(best) < 84) && (q.y < best.y - 4 || (Math.abs(q.y - best.y) <= 4 && gap(q) < gap(best))))) best = q;
         if (B.look === 'giant' && B.C.at === 4 && !P.rideM) { best = null; tx = B.C.cx + 60; still = Math.abs(tx - cx) < 8; }   /* on his nose: wait for the sneeze */
         if (B.look === 'wheel' && B.C.w && (B.C.at === 1 || B.C.at === 3) && !P.rideM && Math.abs(feet - B.C.tiers[B.C.at].y) < 60 && !B.C.w[B.C.at === 3 ? 1 : 0].v) { best = null; tx = B.C.cx; if (Math.abs(cx - tx) < 16 && m.f - (m.lastPress || 0) > 30) { wantJump = true; holdN = 12; } still = !wantJump && Math.abs(cx - tx) < 10; }   /* a frozen motor: land on it */
