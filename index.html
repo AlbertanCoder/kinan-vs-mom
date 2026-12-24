@@ -4019,7 +4019,7 @@ function playLevel(idOrDef) {
    another app opens), and he came back to the start of a level of five minutes. The last flag he reached is in the save now: opened from the
    map again within two days, the level goes on there, with the candy canes and the boots he had. Restart starts over; a finished level
    forgets it. A flag behind a boss's door is not kept: the boss he has beaten would be missing (he comes back in front of the door) */
-const xFlagSpot = (F) => { const c = L.s2.cps.find((q) => Math.abs(q.x - F.x) < 2), r = (L.s2.pz || []).find((R) => Math.abs(R.c0 * T + PZ_COLS * T - 40 - F.x) < 2); return !!(c || r); };
+const xFlagSpot = (F) => { const c = L.s2.cps.find((q) => Math.abs(q.x - F.x) < 2), r = (L.s2.pz || []).find((R) => Math.abs(R.c0 * T + PZ_COLS * T - 40 - F.x) < 2), a = L.arena && L.arena.cp && L.arena.cp.x < L.arena.gateL * T && Math.abs(L.arena.cp.x - F.x) < 2; return !!(c || r || a); };   /* (a: the flag in front of the boss's door) */
 function xFlagKeep() {
   if (!cpHit || L.cleared || P.dead || spawn.x < 8 * T || !isXmas(L.levelId)) return;
   const key = Math.round(spawn.x) + '_' + Math.round(spawn.y); if (L.xKept === key) return; L.xKept = key;
@@ -11548,6 +11548,7 @@ function updatePlayer() {
     const toSafe = trench && lastSafe.x;
     P.x = boss === 'fight' ? (L.arenaX + 2) * T : (toSafe ? lastSafe.x : cpHit ? spawn.x : lastSafe.x || spawn.x);
     P.y = boss === 'fight' ? (GROUND - 1) * T : (toSafe ? lastSafe.y : cpHit ? spawn.y : lastSafe.y || spawn.y);
+    if (toSafe && isXmas(L.levelId)) xSafeFloor();
     if (toSafe) {   /* a few columns of run-up, on the side he came from (first only for the toboggan; 2026-12-23: put back right at the edge with the run button still held, he fell in three times in a second, a heart each) */
       if (isXmas(L.levelId)) P.s2sk = 0;
       const row = Math.floor((P.y + P.h + 2) / T), back = fellAt >= P.x ? -1 : 1, x0 = P.x, n = P.s2skate && isXmas(L.levelId) ? 5 : 4;
@@ -11631,6 +11632,7 @@ function noteDeathSpot(x) {
 function maybeOfferHelp(sp) {
   if (!sp || sp.n < (arenaSpot(sp) && isXmas(L.levelId) ? 3 : tough().help) || glitchyOffer || L.cleared || !running) return;
   if (isXmas(L.levelId) && (L.saidNo || []).some((x) => Math.abs(x - sp.x) < 2 * HELP_SPOT) && sp.n < 3 * tough().help) return;   /* (he said no here: the question comes back only if it stays really hard) */
+  if (isXmas(L.levelId) && L.s2 && L.s2.bosses.some((b) => b.state === 'climb' || b.state === 'rise') && !L.s2.hazards.some((q) => sp.x > q.x0 - T && sp.x < q.x1 + T)) return;   /* (2026-12-24, the hunt: on a climb there is no path to make, every floor he has reached is saved anyway) */
   if (L.s2 && L.s2.lostAt != null && frame - L.s2.lostAt < 300) return;   /* he just lost to a summit boss: that one is slower now (s2LostTo); there is no path to show up there */
   glitchyOffer = sp;
   input.left = input.right = input.jump = false; input.jumpBuf = 0;
@@ -11724,6 +11726,20 @@ function drawGlitchyHelper() {
     if ((frame + q.tx * 11) % 30 < 4) { ctx.fillStyle = '#fff'; ctx.fillRect(sx + 7, sy - 2, 2, 2); }
   }
 }
+/* Christmas: his last safe floor can be gone by the time he is put back on it (the magpies' bridge folds up while he falls): he fell again and again
+   until he had no heart left. Nothing under it any more: the nearest real ground, on the left first (that side he can always go on from) */
+function xSafeFloor() {
+  const top = (x, y) => {   /* the row he would stand on, or -1 over a pit */
+    const c = Math.floor(x / T); let r = Math.floor(y / T); while (r < ROWS && !(tileAt(c, r) === 7 || isSlope(tileAt(c, r)) || solid(c, r))) r++;
+    return r >= ROWS || L.s2.hazards.some((Z) => x > Z.x0 && x < Z.x1 && r * T > Z.y0) ? -1 : r;
+  }, feet = P.y + P.h, c0 = Math.floor(P.x / T);
+  if (top(P.x + 1, feet - 3) >= 0 || top(P.x + P.w - 1, feet - 3) >= 0) return;
+  for (let d = 1; d < 80; d++) {
+    const c = d < 40 ? c0 - d : c0 + d - 39, r = c > 0 && c < L.w - 1 ? top((c + 0.5) * T, feet - 5 * T) : -1;
+    if (r < 0 || isSlope(tileAt(c, r)) || solid(c, r - 1) || solid(c, r - 2)) continue;
+    P.x = c * T + 3; P.y = r * T - P.h; lastSafe = { x: P.x, y: P.y }; return;
+  }
+}
 function levelRespawn() {
   deaths++;
   const s2spot = L.s2 ? s2Respawn() : null;   /* Season 2: count the try for its act; a lost boss fight starts fresh */
@@ -11733,6 +11749,7 @@ function levelRespawn() {
   const sp = noteDeathSpot(L.deathX != null ? L.deathX : P.x);
   L.deathX = null;
   P.hp = P.max; P.dead = 0; P.inv = 110; P.vx = 0; P.vy = 0; P.rest = isXmas(L.levelId) ? 1800 : 0;
+  for (const f of foes) if (f.vacKeep) { if (f.alive && !f.vx) { f.vx = f.vacKeep; if (f.def.beh === 'flyer') f.originX = f.x; } f.vacKeep = 0; }   /* (Dad's hose was on them: they stood there for good) */
   shots = []; dad = null; bro = null;
   P.x = spawn.x; P.y = spawn.y;   /* the checkpoint once he touched it, else the level's start */
   if (s2spot) { P.x = s2spot.x; P.y = s2spot.y; }   /* Season 2: a lost summit fight starts over at the summit */
@@ -14045,7 +14062,7 @@ function xIceTick() {
     if (P.warm > 0 && Math.abs(b.x + 8 - cx) < 26 && Math.abs(b.y + 8 - cy) < 26) { b.melt = (b.melt || 0) + 1; if (b.melt > 6) xIceBreak(b, 'melt'); continue; }
     if (P.kickT > 0 && !b.hit && overlap(kickBox(), { x: b.x, y: b.y, w: T, h: T })) { b.hit = true; b.hp--; if (b.hp <= 0) xIceBreak(b); else { SFX.thud(); sparks(b.x + 8, b.y + 8, 4, ['#ffffff']); } }
     if (!(P.kickT > 0)) b.hit = false;
-    if (!L.iceSaid && Math.abs(b.x + 8 - cx) < 22 && Math.abs(b.y - cy) < 30 && !(P.warm > 0)) { L.iceSaid = true; toast('🧊 <b>ICE!</b> Kick it, or find some hot chocolate to melt it.', 2600); }
+    if (!(L.iceSaid > frame) && Math.abs(b.x + 8 - cx) < 22 && Math.abs(b.y - cy) < 30 && !(P.warm > 0)) { L.iceSaid = frame + 900;   /* (again after 15 s: it used to be said once a level) */ toast('🧊 <b>ICE!</b> Kick it, or find some hot chocolate to melt it.', 2600); }
   }
 }
 function xIceDraw() {
@@ -15855,6 +15872,8 @@ const xcSay = (rows) => rows.map((q) => s2Say(q[0], q[1], q[2] || 3, true));
 function xcTick(B) {
   const C = B.C, K = XC_LOOKS[B.look], inside = P.x + P.w > B.x0 && P.x < B.x1, last = C.tiers.length - 1;
   C.t++;
+  /* (2026-12-24, the bug hunt) the goal's block and a second jump took him over the wall beside it while he waited for the last talk: he fell past the whole climb to the end of the map, the goal far over him, and no way back. Nobody leaves a climb to the right */
+  if (B.state !== 'wait' && P.x + P.w > B.x1) { P.x = B.x1 - P.w; if (P.vx > 0) P.vx = 0; }
   if (!C.set) { C.set = true; for (const m of (L.tw && L.tw.movers) || []) if (m.kind === 'pad' && !m.ride) C.pads[m.id] = m; }
   if (K.tick) K.tick(B, inside);
   if (B.state === 'wait') {
@@ -15896,7 +15915,7 @@ function xcWin(B) {   /* the character at the top is a friend now */
 }
 function xcRespawn(B) {   /* back on the highest floor he has reached; a lost fight goes on at the summit, one step back */
   const C = B.C, K = XC_LOOKS[B.look];
-  if (B.state === 'fight') { B.hits = Math.max(0, B.hits - 1); B.waves = []; K.start(B, true); return { x: B.x0 + T + 3, y: B.summitY - P.h }; }
+  if (B.state === 'fight') { if (!isXmas(L.levelId)) B.hits = Math.max(0, B.hits - 1); B.waves = []; K.start(B, true); return { x: B.x0 + T + 3, y: B.summitY - P.h }; }
   C.lift = null; C.stood = C.top; if (K.reset) K.reset(B);
   return xcTop(B);
 }
@@ -16862,15 +16881,16 @@ T1.shiny = {
   tick(q) {
     const o = q.o, cx = P.x + P.w / 2, n = q.B.length, cols = o.bridge; q.t++; if (q.cd > 0) q.cd--;
     /* him and it */
-    if (q.s !== 'carry' && q.s !== 'back' && q.s !== 'gone' && !q.on1 && !q.cd && !P.dead && q.s !== 'air' && Math.abs(cx - q.x) < 15 && Math.abs(P.y + 9 - q.y) < 17) {
+    if (q.thrown && (q.s === 'home' || q.s === 'back' || q.s === 'rest' && Math.abs(cx - q.x) > 26)) q.thrown = 0;   /* (thrown on the plate while he stood on it: it came down on his head and he had it again, every time) */
+    if (q.s !== 'carry' && q.s !== 'back' && q.s !== 'gone' && !q.on1 && !q.thrown && !q.cd && !P.dead && q.s !== 'air' && Math.abs(cx - q.x) < 15 && Math.abs(P.y + 9 - q.y) < 17) {
       q.s = 'carry'; q.cd = 14; q.ct = 0; xJingle(); t1Pop(q.x, q.y - 26, 'SO SHINY!', '#ffe07a', 50); sparks(q.x, q.y, 12, ['#ffd85a', '#fff', '#ffe9a0']); if (n) { AudioSys.tone(900, 0.06, { type: 'square', vol: 0.05 }); AudioSys.tone(760, 0.08, { type: 'square', vol: 0.05, at: 0.09 }); }
     }
     if (q.s === 'carry') {
       q.ct++; q.x = cx; q.y = P.y - 9 + Math.sin(q.t / 8);
       const pl = o.plate, px = pl ? (q.c + pl[0] + pl[1] / 2) * T : 0;
-      if (P.kickT > 0 && P.kickT < KICK_F - 2 && !q.cd) { q.s = 'air'; q.cd = 34; q.a = 0; q.fx = q.x; q.fy = q.y; q.tx = pl && Math.abs(px - cx) < 9 * T ? px : cx + P.face * 4 * T; const g = t1Ground(q.tx, P.y); if (g == null || t1Pit(q.tx, g + 4)) q.tx = cx; SFX.pew(); }
+      if (P.kickT > 0 && P.kickT < KICK_F - 2 && !q.cd) { q.s = 'air'; q.cd = 34; q.a = 0; q.fx = q.x; q.fy = q.y; q.tx = pl && Math.abs(px - cx) < 9 * T ? px : cx + P.face * 4 * T; const g = t1Ground(q.tx, P.y); if (g == null || t1Pit(q.tx, g + 4)) q.tx = cx; q.thrown = pl && q.tx === px ? 1 : 0; SFX.pew(); }
       if (q.ct > 1 && P.dead || (o.to != null && P.x > (q.c + o.to) * T)) q.s = 'back';
-      if (pl && !q.told && n && Math.abs(px - cx) < 4 * T && P.onGround) { q.told = 1; t1Pop(cx, P.y - 34, 'KICK = THROW IT!', '#ffffff', 90); }
+      if (q.told > 0) q.told--; if (pl && !q.told && n && Math.abs(px - cx) < 6 * T && P.onGround) { q.told = 260; t1Pop(cx, P.y - 34, touchFirst() ? 'KICK = THROW IT!' : 'X (KICK) = THROW IT!', '#ffffff', 110); }   /* (again and again as long as he has it: it was said once, under three birds) */
       /* the flock holds on to him in the air */
       if (n && !P.onGround && q.up) {
         if (o.lift) {
@@ -16909,7 +16929,7 @@ T1.shiny = {
     /* the bridge: a plank more for as long as they sit on the plate */
     if (cols) {
       const pl = o.plate, on = sat === n && sat > 0 && q.x > (q.c + pl[0]) * T && q.x < (q.c + pl[0] + pl[1]) * T; if (on !== q.on1) { q.on1 = on; if (on) { SFX.thud(); t1Pop(q.x, q.y - 40, 'CLONK!', '#ffe07a', 50); } }
-      if (q.t % 5 === 0 && (on ? q.press < cols[1] : q.press > 0 && !t1OnBridge(q))) { const c = on ? q.press++ : --q.press, i = (q.r + 1 + (L.up | 0)) * L.w + q.c + cols[0] + c; L.g[i] = on ? 7 : 0; AudioSys.tone(on ? 300 + c * 40 : 500 - c * 20, 0.05, { type: 'square', vol: 0.05 }); if (on) dust((q.c + cols[0] + c) * T + 8, (q.r + 1) * T, 1); }
+      if (q.t % 5 === 0 && (on ? q.press < cols[1] : q.press > 0 && !t1OnBridge(q))) { const c = on ? q.press++ : --q.press, i = (q.r + 1 + (L.up | 0)) * L.w + q.c + cols[0] + c; L.g[i] = on ? 7 : (L.helperTiles || []).some((h) => h.tx === q.c + cols[0] + c && h.ty === q.r + 1) ? 1 : 0; AudioSys.tone(on ? 300 + c * 40 : 500 - c * 20, 0.05, { type: 'square', vol: 0.05 }); if (on) dust((q.c + cols[0] + c) * T + 8, (q.r + 1) * T, 1); }
     }
   },
   draw(q, ox) {
@@ -18245,6 +18265,7 @@ function updateShots() {
     if (solid(btx, bty)) {
       b.life = 0;
       if (isBoard(btx, bty)) breakBoard(btx, bty);   /* fixes run 2: confetti cracks a wooden board too; a brick only stops it */
+      else if (L.iceBlk && L.iceBlk.size) { const ib = L.iceBlk.get((bty + (L.up | 0)) * L.w + btx); if (ib && --ib.hp <= 0) xIceBreak(ib); else if (ib) { SFX.thud(); sparks(ib.x + 8, ib.y + 8, 4, ['#ffffff']); } }   /* Christmas: with the snowball launcher POW never kicks, so a snowball has to do it, or an ice wall is the end of the level */
     }
     for (const f of foes) if (b.life > 0 && f.alive && !f.hidden && !f.def.tough && overlap(b, f)) { killFoe(f, 'POP!'); b.life = 0; }
     if (b.life > 0) for (const bs of bosses) {
@@ -25126,16 +25147,17 @@ TOY2.cloud = {
     o.vx *= 0.965; if (Math.abs(o.vx) < 0.06) o.vx = 0;
     o.x += o.vx;
     if (o.x < o.xa || o.x + ww > o.xb) { o.x = clamp(o.x, o.xa, o.xb - ww); if (Math.abs(o.vx) > 0.8) { toy2Boof(0.07); o.sq = 1; } o.vx = 0; }   /* it docks there */
-    const far = Math.abs(o.x - o.hx) > 12, wants = P && P.x < o.hx + 30 && P.x + 40 > o.xa - 90;   /* he waits where it started: it comes back soon; else after ten seconds */
+    const far = Math.abs(o.x - o.hx) > 12 || o.idle > 0 || !!o.max && o.n > 0, wants = P && P.x < o.hx + 30 && P.x + 40 > o.xa - 90;   /* he waits where it started: it comes back soon; else after ten seconds */
     if (on || o.vx || !far) o.idle = 0; else o.idle++;
     if (o.idle > (wants && !o.rain ? 50 : 600)) { const d = o.hx - o.x; o.x += clamp(d, -1.6, 1.6); if (Math.abs(d) < 2) { o.x = o.hx; o.n = 0; o.idle = 0; } }
     o.sq = on ? Math.min(1, o.sq + 0.25) : Math.max(0, o.sq - 0.08);
     m.x = o.x; m.y = o.y + Math.round(o.sq * 3);
   },
-  near(o) { const b = kickBox(); return !o.gone && (P.rideM === o.m || b.x - 12 < o.m.x + o.m.w && b.x + b.w + 12 > o.m.x && b.y - 34 < o.m.y + 14 && b.y + b.h > o.m.y); },
+  near(o) { const b = kickBox(); return !o.gone && (P.rideM === o.m || b.x - 12 < o.m.x + o.m.w && b.x + b.w + 12 > o.m.x && b.y - this.up(o) < o.m.y + 14 && b.y + b.h > o.m.y); },
+  up: (o) => (o.max || o.rain ? 34 : 56),   /* (2026-12-24, the hunt) the first cloud: he has walked under it into the valley, and a kick there counts too */
   tick(o) {
     const m = o.m, on = toy2On(m);
-    if (!o.gone && toy2Kick(o, m.x, m.y - (on ? 24 : 0), m.w, on ? 60 : 14, 34)) {
+    if (!o.gone && toy2Kick(o, m.x, m.y - (on ? 24 : 0), m.w, on ? 60 : 14, this.up(o))) {
       if (o.max && o.n >= o.max) {   /* used up: a puff, and a new one where it started */
         o.gone = 90; m.off = true; toy2Boof(0.14); for (let k = 0; k < 14; k++) part(m.x + rand(0, m.w), m.y + rand(0, 10), { vx: rand(-1, 1), vy: rand(-1, 0.4), g: -0.01, life: 34, size: 3, color: k % 2 ? '#ffffff' : '#cfdcff' }); pop(m.x + m.w / 2 - 12, m.y - 12, 'POOF!', 40, '#ffffff');
       } else {
@@ -25145,6 +25167,7 @@ TOY2.cloud = {
     }
     if (on && !o.was) { toy2Boof(0.06); o.did = o.did || !!o.rain && o.did; if (o.rain) { if (!(o.wet > 0)) { AudioSys.noise(1.6, { filter: 'highpass', freq: 3800, vol: 0.05 }); pop(m.x + m.w / 2 - 14, m.y - 26, 'SPLOOSH!', 40, '#8fd0ff'); } o.wet = 210; } }
     o.was = on;
+    if (on && o.rain && !(o.wet > 0) && !(o.bowT > 0) && o.sun && m.x + m.w / 2 > o.X(o.sun[0]) - 6) o.wet = 60;   /* (2026-12-24, the hunt) he rode it into the sun after its rain was over, and nothing happened: in the sun it rains again under him */
     if (o.wet > 0) {
       o.wet--; const cx = o.x + m.w / 2;
       if (o.pot && Math.abs(cx - o.px - 16) < 30 && o.grow < 1) { if (!o.grow) SFX.power(); o.grow = Math.min(1, o.grow + 0.011); if (o.grow === 1) { SFX.flag(); pop(o.px - 6, o.pt - 22, 'THANK YOU!', 60, '#ffe27a'); sparks(o.px + 16, o.pt, 12, ['#ffe27a', '#ff9bc8', '#fff']); } }
@@ -25372,6 +25395,7 @@ const TOY2_YUM = ['CRUNCH!', 'CHOMP!', 'NOM NOM!', 'MMM!', 'CRUNCH!', 'YUM!'];
 function toy2Crumbs(x, y, n) { for (let k = 0; k < n; k++) part(x + rand(-7, 7), y + rand(-7, 7), { vx: rand(-1.8, 1.2), vy: rand(-2.4, 0), life: 34, size: k % 3 ? 2 : 3, color: ['#c98a4a', '#8a5226', '#fff4e4', '#4a2a16'][k & 3] }); }
 function toy2Yum(o, x, y) { o.yum = (o.yum || 0) + 1; AudioSys.noise(0.07, { filter: 'highpass', freq: 1500, vol: 0.13 }); AudioSys.noise(0.06, { filter: 'bandpass', freq: 900, vol: 0.12 }); AudioSys.tone(190 + (o.yum % 4) * 30, 0.07, { type: 'square', vol: 0.05, slide: 110 }); pop(x - 14, y - 14, TOY2_YUM[o.yum % 6], 34, '#fff4e4'); toy2Crumbs(x, y, 12); }
 const toy2Free = (x0, x1) => { if (P.x < x1 + 3 && P.x + P.w > x0 - 3) return false; for (const f of foes) if (f.alive && f.x < x1 + 2 && f.x + (f.w || 14) > x0 - 2) return false; return true; };   /* nobody stands where a cookie is about to be baked again */
+function toy2Shoo(x0, x1) { if (P.dead || !P.onGround || P.x >= x1 + 3 || P.x + P.w <= x0 - 3 || solid(Math.floor((P.x - 3) / T), Math.floor((P.y + P.h - 3) / T))) return; P.x -= 1.5; if (frame % 9 === 0) dust(P.x + P.w, P.y + P.h, 1); }   /* (2026-12-24, the hunt) he waits on the very spot where it comes back: a gentle push aside, or it never does */
 function toy2Ding(x, y) { AudioSys.tone(1568, 0.3, { type: 'triangle', vol: 0.07 }); pop(x, y, 'DING!', 40, '#ffe27a'); }
 function toy2Biscuit(x, y, k, icing) { const C = ctx; C.fillStyle = '#b06a32'; C.fillRect(x, y, 16, 16); C.fillStyle = '#c98246'; C.fillRect(x, y, 16, 3); C.fillRect(x, y, 2, 16); C.fillStyle = '#8f5224'; C.fillRect(x + 14, y, 2, 16); C.fillRect(x, y + 14, 16, 2); C.fillStyle = '#4a2a16'; C.fillRect(x + 3 + (k * 5) % 8, y + 5 + (k * 3) % 6, 3, 3); C.fillRect(x + 9 - (k * 3) % 6, y + 10 - (k * 7) % 5, 2, 2); if (icing) { C.fillStyle = '#fff4f8'; C.fillRect(x, y, 16, 4); C.fillRect(x + 1 + (k % 3), y + 4, 4, 3); C.fillRect(x + 9 + (k % 2), y + 4, 4, 2); C.fillStyle = ['#e8364b', '#2f9a5a', '#3f8fe0', '#ffc83a'][k % 4]; C.fillRect(x + 6, y + 1, 2, 2); } }
 TOY2.cookie = {
@@ -25422,7 +25446,8 @@ TOY2.tower = {
       o.v += 0.0011; o.a += o.v;
       if (o.a >= 1.5708) { o.a = 1.5708; o.st = 'down'; o.t = 0; o.sink = 0; SFX.slam(); shakeIt(7); for (let k = 0; k < 22; k++) part(o.px + rand(0, o.n * T), o.Y(13), { vx: rand(-0.8, 0.8), vy: rand(-3.6, -1), life: 40, size: 3, color: k % 3 ? '#8a5a3a' : '#fff4f8' }); toy2Crumbs(o.px + o.n * 8, o.Y(12), 12); }
     } else if (o.st === 'down') { o.t++; if (o.t > 330) o.sink += 0.2; if (o.t === 330 && P.x < o.px + o.n * T) pop(o.px + o.n * 8 - 20, o.Y(9), 'SOGGY...', 60, '#ffe9c9'); if (o.sink > 30) { o.st = 'gone'; o.t = 60; } }
-    else if (--o.t <= 0 && toy2Free(o.px - 32, o.px)) { o.st = 'up'; o.a = 0; o.b = 0; o.sink = 0; this.set(o, 5); if (Math.abs(P.x - o.px) < W) toy2Ding(o.px - 30, o.Y(8)); }
+    else if (--o.t <= 0 && !toy2Free(o.px - 32, o.px)) toy2Shoo(o.px - 32, o.px);
+    else if (o.t <= 0) { o.st = 'up'; o.a = 0; o.b = 0; o.sink = 0; this.set(o, 5); if (Math.abs(P.x - o.px) < W) toy2Ding(o.px - 30, o.Y(8)); }
   },
   see(o) { return { st: o.st, front: o.px - 32, far: o.px + o.n * T, sink: o.sink, z0: o.px - 90, z1: o.px + o.n * T }; },
   draw(o, ox) {
@@ -25459,7 +25484,8 @@ TOY2.cube = {
       if (o.melt % 60 === 0 && o.melt > o.life * 0.6 && on) AudioSys.tone(740, 0.05, { type: 'square', vol: 0.04 });
       if (!on && P.onGround && P.x < o.xa - 8 && o.x > o.xa + 40) o.idle++; else o.idle = 0;   /* he fell off, and waits where it started */
       if (o.melt >= o.life || o.idle > 70) { o.st = 'gone'; o.t = 70; m.off = true; toy2Boof(0.08); pop(o.x, o.Y(12) - 16, 'ALL GONE!', 44, '#ffffff'); for (let k = 0; k < 10; k++) part(o.x + rand(0, o.w), o.Y(12) + 6, { vx: rand(-1, 1), vy: rand(-1.6, -0.4), life: 30, size: 2, color: '#ffffff' }); }
-    } else if (o.st === 'gone' && --o.t <= 0 && toy2Free(o.X(o.post[0]), o.X(o.post[1] + 1))) { this.shelf(o); this.posts(o, 5); if (Math.abs(P.x - o.xa) < W) toy2Ding(o.xa, o.Y(5)); }
+    } else if (o.st === 'gone' && --o.t <= 0 && !toy2Free(o.X(o.post[0]), o.X(o.post[1] + 1) + 12)) toy2Shoo(o.X(o.post[0]), o.X(o.post[1] + 1) + 12);
+    else if (o.st === 'gone' && o.t <= 0) { this.shelf(o); this.posts(o, 5); if (Math.abs(P.x - o.xa) < W) toy2Ding(o.xa, o.Y(5)); }
     m.off = o.st !== 'float'; m.w = o.w; m.x = o.x; m.y = o.st === 'float' ? o.Y(12) + (on ? 2 : 0) : o.Y(12);
   },
   tick(o) {
@@ -30398,11 +30424,11 @@ W3.mallow = {
       o.was = on; if (o.sea.t < 60) W3.mallow.look(o); return;
     }
     if (o.slot != null && o.vy > 0) W3.mallow.look(o);
-    const v = o.two ? 12 : 9.3;
+    const v = o.two ? 12.4 : 9.3;
     if (on) { if (!o.press) { malSquish(); o.sv = 0; o.touched = true; } o.press++; o.sq = Math.min(1, o.sq + 0.17); P.y = o.y - malTall(o) - P.h; if (o.press > 7) go(v); return; }
     if (o.press) { if (P.vy < -4) go(v); else o.press = 0; }
     if (P.kickT > 0 && !o.hit && overlap(kickBox(), box)) { o.hit = true; o.sq = 0.55; o.sv = 0; malSquish(1.2); if (o.free) { o.vx = P.face * 4.6; o.touched = true; } sparks(P.face > 0 ? o.x : o.x + MAL.w, P.y + 8, 5, ['#ffffff', '#ffd0dc']); } else if (!(P.kickT > 0)) o.hit = false;
-    if (P.y + P.h > box.y + 7 && P.y < o.y - 1 && P.x + P.w > o.x && P.x < o.x + MAL.w) {   /* against its side: he pushes it along */
+    if (P.y + P.h > box.y + 7 && P.y < o.y - 1 && P.x + P.w > o.x && P.x < o.x + MAL.w && !(o.help && o.vx > 0)) {   /* against its side: he pushes it along (one that goes first by itself slides past him: it used to shove him in, 2026-12-24) */
       const d = P.x + P.w / 2 < o.x + MAL.w / 2 ? 1 : -1, push = d > 0 ? input.right || padIn.right : input.left || padIn.left;
       P.x = d > 0 ? o.x - P.w : o.x + MAL.w; if (P.vx * d > 0.9) P.vx = 0.9 * d;
       if (push && o.free && P.onGround) { o.vx = d * Math.max(1.15, Math.abs(o.vx)); o.sq = Math.max(o.sq, 0.12); if (o.t % 16 === 0) { malSquish(0.45); dust(o.x + (d > 0 ? 0 : MAL.w), o.y, 1); } }
@@ -30459,7 +30485,7 @@ W3.pedal = {
     else { for (let k = 0; k < 3; k++) { const a = k * 1.047 + 0.52; ctx.moveTo(-Math.cos(a) * 6.5, -Math.sin(a) * 6.5); ctx.lineTo(Math.cos(a) * 6.5, Math.sin(a) * 6.5); } ctx.stroke(); }
     ctx.restore();
     if (o.fx > 0) { o.fx--; ctx.strokeStyle = o.s ? '#ffffff' : '#6fc8ff'; ctx.globalAlpha = o.fx / 30; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y - 6, (30 - o.fx) * 6, Math.PI, 6.284); ctx.stroke(); ctx.globalAlpha = 1; }
-    if (!o.touched && Math.abs(P.x - o.x) < 130) w3Arrow(x, y - 34, 0);
+    if (!o.touched && Math.abs(P.x - o.x) < 160) w3Arrow(x, y - 34, 0);
   },
 };
 W3.pond = {
@@ -30483,6 +30509,7 @@ W3.fall = {
   pads(o) { const n = Math.floor((o.y - o.top) / (3 * T)); for (let k = 0; k < n; k++) { const last = k === n - 1, m = w3Pad(o, last ? 47 : 30, (q) => { q.x = o.x + (last || (k + o.n0) % 2 === 0 ? 1 : 17); q.y = o.y - (k + 1) * 3 * T; q.off = !o.s; }, { id: 'w3f' + o.n + '_' + k, off: true }); m.path = (q) => { q.x = m.x; q.y = m.y; }; o.pads.push(m); } },
   ice(o, s) { o.s = s; o.fz = 0; },
   tick(o) {
+    if (!o.s && !P.dead && P.x < o.x + o.w + 12 && P.x > o.x - 5 * T && P.y + P.h > o.top) { o.lost = (o.lost || 0) + 1; if (o.lost % 480 === 0) { const p = w3All().filter((q) => q.k === 'pedal' && o.x >= q.a && o.x < q.b)[0]; if (p) { p.touched = false; popIn(o.x - 56, o.y - 40, 'THE PEDAL! MAKE IT ICE!', 150, '#ffe07a'); } } }   /* (8 s under it: the way up is said again) */
     if (o.s || P.dead) { if (o.s) o.fz = Math.min(1, (o.fz || 0) + 0.06); return; }
     if (P.x + P.w > o.x + 4 && P.x < o.x + o.w - 4 && P.y < o.y && P.y + P.h > o.top) { if (!P.onGround) P.vy = Math.max(P.vy, P.vy < 0 ? P.vy * 0.86 : 2.4); if (o.t % 4 === 0) part(P.x + rand(0, 10), P.y, { vx: rand(-1.4, 1.4), vy: rand(-1.4, -0.2), life: 20, size: 2, color: '#d8f2ff', g: 0.12 }); if (!o.wet) { o.wet = true; s2Sound('splash'); popIn(P.x - 12, P.y - 14, 'BRRR!', 40, '#d8f2ff'); } } else o.wet = false;
   },
@@ -30828,7 +30855,7 @@ W3.horses = {
     o.m = []; for (let k = 0; k < o.n; k++) { const m = w3Pad(o, 32, (m) => { const [x, y] = W3.horses.at(o, k); m.x = x - 16; m.y = y; }, { id: 'w3h' + o.n + k + Math.round(o.x) }); m.path = (q, n) => { const a = (n % 50) / 50 * 6.2832; q.x = o.x - Math.cos(a) * o.half - 16; q.y = o.y - 14 - Math.sin(a) * 13; }; o.m.push(m); }
   },
   tick(o) {
-    const on = o.m.includes(P.rideM); if (o.run > 0 && !(on && o.run < 60)) o.run--; o.w += clamp((o.run > 0 ? 0.0152 : 0) - o.w, -0.0002, 0.0005); if (o.w < 0) o.w = 0; o.a = (o.a + o.w) % 6.2832;
+    const on = o.m.includes(P.rideM); if (on && o.w > 0.003 && o.run < 60) o.run = 60; else if (o.run > 0) o.run--;   /* (hopping from horse to horse used to run it out under him) */ o.w += clamp((o.run > 0 ? 0.0152 : 0) - o.w, -0.0002, 0.0005); if (o.w < 0) o.w = 0; o.a = (o.a + o.w) % 6.2832;
     if (o.run > 0 && o.t % 12 === 0 && Math.abs(P.x - o.x) < 20 * T) { const s = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1047, 988, 784, 698, 587]; AudioSys.tone(s[(o.t / 12) % 16], 0.16, { type: 'square', vol: 0.014 }); }
     if (on && !o.was) AudioSys.tone(500, 0.12, { type: 'triangle', vol: 0.05, slide: 760 }); o.was = on;
   },

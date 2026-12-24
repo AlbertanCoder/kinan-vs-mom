@@ -79,3 +79,21 @@ test('Christmas: hands and knees through a low gap, and a turn like a paper figu
   expect(await see('xmas-1', 0, 0, lr)).toEqual({ crawl: false, turn: true });
   expect(await see('1-1', 0, 0, lr)).toEqual({ crawl: false, turn: false });
 });
+
+/* ---- what the bug hunters found the same day ---- */
+test('the climbs: on the top, while somebody still talks, he cannot hop over the wall and fall out of the level', async ({ page }) => {
+  expect(await run(page, `const out = {}; for (const id of ['xmas-26', 'xmas-27', 'xmas-28']) { go(id); until(() => false, 3); k.godMode(true); const B = W().L.s2.bosses[0]; k.place(B.startX - 20, 160); until(() => false, 60, { right: true }); k.place(B.x0 + 80, B.summitY - 16); until(() => false, 30); k.xcWin();
+      let f = 0, over = false; until(() => { over = over || W().P.x > B.x1 + 8; return over || W().L.cleared; }, 3600, () => { const i = { right: true, jump: f % 24 < 14, tapJump: f % 24 === 0 }; f++; return i; }); out[id] = over ? 'over the wall' : W().L.cleared ? 'home' : 'still there'; } return out;`)).toEqual({ 'xmas-26': 'home', 'xmas-27': 'home', 'xmas-28': 'home' });
+});
+
+test('he leaves in the middle of a boss fight and comes back: he stands in front of the boss\'s door, not far behind it', async ({ page }) => {
+  expect(await run(page, `const bad = []; let n = 0; for (let l = 1; l <= 29; l++) { k.xflag(null); go('xmas-' + l); st({}); const A = W().L.arena; if (!A || !A.cp || A.cp.x >= A.gateL * 16) continue; n++; for (const c of W().L.s2.cps) if (c.x < A.gateL * 16) { k.teleport(c.x); until(() => false, 40); }
+      k.godMode(true); k.place(A.cp.x - 64, (A.floorRow - 1) * 16 - 16); if (!until(() => A.state === 'fight', 900, { right: true })) { bad.push('xmas-' + l + ' no fight'); continue; } until(() => false, 30); k.playLevel('xmas-' + l); if (!k.xflagBack('xmas-' + l)) bad.push('xmas-' + l + ' no flag'); k.storyStop(); until(() => false, 20); const back = A.gateL - pc() / 16; if (back > 12 || back < 0) bad.push('xmas-' + l + ' ' + back.toFixed(0) + ' columns before the door'); }
+    k.xflag(null); return n >= 10 ? bad : ['only ' + n];`)).toEqual([]);
+});
+
+test('Christmas 14: the marshmallow that goes first does not push him into the hot chocolate', async ({ page }) => {
+  expect(await run(page, `go('xmas-14'); st({}); k.clearFoes(); const M = W().L.s2.w3.filter((o) => o.k === 'mallow')[1], P = () => W().P; k.place(184 * 16, 9 * 16 - 16); until(() => P().onGround, 60);
+    for (let t = 0; t < 2; t++) { until(() => pc() > M.Z.x0 - 10, 600, () => (pc() < M.x && pc() > M.x - 30 && P().onGround ? { right: true, jump: true, tapJump: true } : { right: true, jump: !P().onGround && P().vy < 0 })); const h = P().hp; st({ right: true, jump: true, tapJump: true }); until(() => P().hp < h || P().dead, 200, { right: true, jump: true }); until(() => false, 2); }
+    const h = P().hp, c0 = pc(); let far = 0, hurt = false; for (let i = 0; i < 300; i++) { st({}); if (P().dead || P().hp < h) hurt = true; else far = Math.max(far, Math.abs(pc() - c0)); } return { hurt, still: far < 24 };`)).toEqual({ hurt: false, still: true });
+});

@@ -53,7 +53,8 @@ TUNES = {1: 'jingle', 2: 'deck', 3: 'house', 4: 'jolly', 5: 'tree', 7: 'wish', 8
 # They are dropped when a level is written, so that not one brick or present moves
 QUIET = ["It's... around.", 'somebody built the biggest snow forts EVER', 'Robin. NOT now.', 'can I hear WIND on the phone? Are you on a ROOF', "just on... a very high floor", 'WOW. A real toy workshop!',
          'a SLEIGH up there?!', 'Whose is it?', 'He tells jokes in his SLEEP.', 'Pancakes first, dear.', 'I can hear wind. Again.', "I'm... upstairs, Mom!", 'Not in front of the big man.',
-         "Everybody stay together! And where's your toque", 'MOTHER!', 'The lights are back ON!', 'Just a little bit more. Easy', "I've never been so happy to be this COLD"]
+         "Everybody stay together! And where's your toque", 'MOTHER!', 'The lights are back ON!', 'Just a little bit more. Easy', "I've never been so happy to be this COLD",
+         'That gift had a snowball launcher in it']   # (13: the gift there holds hot chocolate)
 def lv(W, n, name, theme, song, tier, hazard):
     W = dict(W, n=25 + (n - 1) // 6)   # (each Christmas world has its own number, so no two levels claim one slot)
     L = Level(W, 'xmas-%d' % n, (n - 1) % 6 + 1, name, theme, hazard=hazard, flags={'crawl': True, 'song': song})
