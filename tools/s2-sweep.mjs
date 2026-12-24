@@ -555,7 +555,8 @@ function pageInstall() {
       if (px1 > edge - 4 || cx > edge - 8) return { to: cx + 60, jump: 14 };
       return { to: Math.max(cx + 20, edge + 6) };
     },
-    cookie(g, m, q) { const { P } = g; if (!q.front) return null; const d = q.front - (P.x + P.w); return d > 10 ? P.rideM && d > 34 ? null : { to: q.front - 6 } : { fire: true, face: 1 }; },
+    cookie(g, m, q) { const { P } = g; if (!q.front) return null; const d = q.front - (P.x + P.w); if (d <= 10) { m.ck = (m.ck || 0) + 1; if (m.ck > 130) m.ck = 0; if (m.ck > 70) return { to: P.x + 70 }; }   /* bitten through at his own height, up on a step: on into the hole (he kicked at nothing for ever) */
+      return d > 10 ? P.rideM && d > 34 ? null : { to: q.front - 6 } : { fire: true, face: 1 }; },
     tower(g, m, q) { const { P } = g, cx = P.x + P.w / 2, d = q.front - (P.x + P.w); if (q.st === 'up') return d > 8 ? { to: q.front - 6 } : { fire: true, face: 1 }; return q.st === 'down' && (q.sink < 3 || cx > q.front + 60) ? { to: cx + 60 } : cx < q.front + 30 ? { still: true } : { to: cx + 60 }; },
     cube(g, m, q) {
       const { P } = g, cx = P.x + P.w / 2, mid = q.x + q.w / 2;
