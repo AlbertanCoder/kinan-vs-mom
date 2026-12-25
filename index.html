@@ -1213,10 +1213,19 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .overpic{display:grid;place-items:center;min-height:0}.overpic img{image-rendering:pixelated;width:min(250px,80%);height:auto;max-height:230px;object-fit:contain}.overwrap>.wrapnote{font:600 16px/1.3 var(--read)}.overwrap>.wrapnote b{display:block;font:400 25px/1.2 var(--display);color:var(--gold)}.overwrap>.wrapnote small{display:block;font-size:13.5px;color:#c9c6e6}
 .screen .overlist{grid-column:2;grid-row:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-self:center;text-align:left}.overlist li{display:grid;grid-template-columns:44px minmax(88px,auto) minmax(0,1fr) auto;align-items:center;gap:0 12px;margin:0;min-height:58px;padding:6px 16px 8px 10px;background:var(--sign);border:3px solid var(--ink)}
 .overlist i{font:400 20px/1 var(--display);text-align:center}.overlist li>b{font:400 21px/1.1 var(--display);letter-spacing:.03em}.overlist span{font:600 14.5px/1.2 var(--read);color:#dcdaf0}.overlist em{font:700 17px/1.1 var(--read);font-variant-numeric:tabular-nums}.overlist li.me{background:#2f3f86;box-shadow:inset 0 0 0 2px var(--gold)}
+/* the Family Cup: its numbers on the tracks, the line over the standing, the podium */
+.cupno{position:absolute;top:4px;left:4px;min-width:26px;padding:3px 0 4px;text-align:center;background:var(--gold);font:400 18px/1 var(--display);border:2px solid var(--ink)}.cupno.cupno{color:var(--ink)}.incup.incup{outline:3px solid var(--gold);outline-offset:-3px}.cuprow .picbtn:not(.incup):not(.pmake){opacity:.6}.arenabtn.shut{opacity:.7}
+.wherebtn .uipic{flex:none;width:38px;height:38px;image-rendering:pixelated}.wherebtn small{display:block;font:600 12.5px/1.1 var(--read);color:#dcdaf0}.cups{display:inline-flex;gap:12px;align-items:center;justify-content:center;font:400 19px/1 var(--display);color:var(--gold)}.cups>span{display:inline-flex;align-items:center;gap:4px}.cups .uipic{width:32px;height:32px;image-rendering:pixelated}
+.overlist li.lhead{display:block;min-height:0;padding:0 0 2px;background:none;border:0;color:var(--gold);font:400 19px/1.1 var(--display)}.overlist u{text-decoration:none;font-weight:800;white-space:nowrap}.overlist .up{color:#8df0a6}.overlist .down{color:#ff9f9f}
+.podium{--pz:4;grid-column:2;grid-row:1/-1;align-self:center;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;gap:6px}.podium li{display:grid;justify-items:center;gap:4px;min-width:0}.podium img{width:calc(var(--w)*var(--pz)*1px);height:calc(var(--h)*var(--pz)*1px);image-rendering:pixelated}.podium b{font:400 19px/1.1 var(--display)}
+.podium i{display:grid;place-content:center;gap:4px;width:100%;height:calc(var(--s)*var(--sz,4)*1px);background:var(--st);border:3px solid var(--ink);box-shadow:inset 0 4px 0 rgba(255,255,255,.4);color:var(--ink);font:400 32px/1 var(--display);text-align:center}.podium small{font:700 14px/1 var(--read)}.podium .p1{--s:46;--st:#f6c445}.podium .p2{--s:36;--st:#cdd5e3}.podium .p3{--s:28;--st:#d98a4e}.podium :is(.p4,.p5){--s:17;--st:#a9a2cf}.podium :is(.p4,.p5) i{font-size:24px;gap:3px}.podium .me b{padding:1px 8px 3px;background:#2f3f86;box-shadow:inset 0 0 0 2px var(--gold)}
+.podwrap .overpic .uipic{width:min(190px,60%);height:auto}.overwrap>.cups{justify-self:center}
 /* his lap times under the picture; the fastest is gold */
 .laps{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.laps span{display:grid;gap:2px;padding:5px 11px 6px;background:var(--sign);border:2px solid var(--ink);font:600 13px/1.1 var(--read);color:#c9c6e6}.laps span b{font:700 17px/1.1 var(--read);font-variant-numeric:tabular-nums;color:#fff}.laps .fast,.laps .fast b,.laps p b{color:var(--gold)}.laps .fast{border-color:var(--gold)}.laps p{flex:1 0 100%;margin:0;font:600 14.5px/1.25 var(--read);color:#dcdaf0}
-@media (max-width:700px){.overwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.screen .overlist{grid-column:1;grid-row:auto}.overpic img{max-height:130px}}
+@media (max-height:500px){.wherebtn .uipic{width:30px;height:30px}}
+@media (max-width:700px){.podium{--pz:3;--sz:3;grid-column:1;grid-row:auto;gap:4px}.podium b{font-size:15px}.podium small{font-size:12px}.podwrap .overpic .uipic{width:90px}.overwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.screen .overlist{grid-column:1;grid-row:auto}.overpic img{max-height:130px}}
 @media (max-height:500px) and (min-width:560px){.overwrap{grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px 18px}.screen .overlist{grid-column:2;grid-row:1/-1;gap:5px}.overwrap>h1.title .t1{font-size:32px;line-height:1.05}.overpic img{height:clamp(50px,100svh - 284px,104px);width:auto;max-width:100%}.overwrap>.wrapnote{font-size:13px;line-height:1.2}.overwrap>.wrapnote b{font-size:19px}.overwrap>.wrapnote small{font-size:12px}
+.podium{--pz:3;--sz:2.2;grid-column:2;grid-row:1/-1;align-self:end}.podium i,.podium :is(.p4,.p5) i{font-size:20px;border-width:2px;gap:0}.podium b{font-size:15px}.podium small{font-size:12px}.podwrap .overpic .uipic{width:auto;height:clamp(50px,100svh - 290px,104px)}.overlist li.lhead{font-size:15px;padding:0}.overlist li.lhead~li{min-height:36px}.cups .uipic{width:26px;height:26px}.cups{font-size:16px}
 .laps{gap:5px}.laps span{padding:2px 8px 3px;font-size:12px}.laps span b{font-size:14.5px}.laps p{font-size:13px}.overwrap:has(.laps) .overpic img{height:clamp(44px,100svh - 306px,92px)}.overwrap:has(.laps)>.wrapnote b{display:inline;font-size:18px}.overwrap:has(.laps)>.eyebrow{font-size:14px;line-height:1.1}
 .overlist li{min-height:40px;padding:3px 12px 5px 6px;grid-template-columns:36px minmax(70px,auto) minmax(0,1fr) auto;gap:0 9px}.overlist li>b{font-size:17px}.overlist span{font-size:13px}.overlist em{font-size:15px}.overlist i{font-size:17px}}
 /* the button that says where, beside RACE! and FIGHT! */
@@ -1227,7 +1236,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .screen .arenarow.pics{display:grid;grid-template-columns:repeat(var(--c,6),minmax(0,1fr));gap:9px}:is(.screen) .picbtn{display:grid;grid-template-rows:minmax(0,1fr) auto;position:relative;width:100%;min-width:0;height:128px;margin:0;padding:0 0 5px;overflow:hidden;text-align:left}
 .picbtn canvas{display:block;width:100%;height:100%;min-height:0;image-rendering:auto;border-bottom:3px solid var(--ink)}.picbtn .pn{padding:4px 8px 3px;font:700 14px/1.15 var(--body);overflow-wrap:anywhere}.picbtn:disabled canvas{filter:grayscale(1) brightness(.45)}.picbtn.on::after{content:'';position:absolute;inset:0;border:3px solid var(--gold);pointer-events:none}
 .pbest{position:absolute;top:4px;right:4px;padding:2px 6px;background:rgba(15,17,40,.82);color:#fff;font:700 12px/1.2 var(--body)}.pmake{justify-items:center;text-align:center}.pmake i{align-self:center;font:400 46px/1 var(--display);color:var(--gold)}.pmake .pn{font-size:15px}
-.kopts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px 24px}.kopts .opt{flex-wrap:nowrap}.kopts .opt>b:first-child{min-width:0;display:grid;gap:2px}.kopts small{font:600 12.5px/1.1 var(--read);color:#c9c6e6;letter-spacing:0}
+.kopts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px 20px}.kopts .opt{flex-wrap:nowrap}.kopts .opt>b:first-child{min-width:0;display:grid;gap:2px}.kopts small{font:600 12.5px/1.1 var(--read);color:#c9c6e6;letter-spacing:0}
 .pickbtn .kstat{display:grid;grid-template-columns:auto auto;justify-content:center;gap:0 7px;text-align:left}.pstats i{font-style:normal}.kstat span{letter-spacing:.02em}
 .bempty{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;background:var(--sign)}.bempty .uipic{image-rendering:pixelated}
 .wallet{font-family:var(--display);color:var(--text)}.scrright .wallet{padding:8px 12px;background:var(--sign);border:3px solid var(--signb);box-shadow:0 0 0 3px var(--ink);white-space:nowrap}
@@ -1344,7 +1353,8 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 @media (max-height:500px) and (max-width:800px){.screen .howto li{font-size:12.5px;line-height:1.32;padding:6px 8px;gap:8px}.howto li .uipic{width:28px}.hsp{column-gap:9px}}
 @media (max-height:500px) and (max-width:700px){.kopts small{display:none}:is(.screen) .kopts .opt>b:first-child{font-size:13.5px}.screen .pickbtn .kstat{gap:0 4px;font-size:10.5px}.picbtn .pn{font-size:11.5px;padding:2px 4px}}
 @media (max-height:500px) and (max-width:600px){.screen .kartpick small,.screen .pickbtn .pstats{font-size:10.5px}.screen .pickbtn .kstat{font-size:9.5px;gap:0 2px}.kstat span{letter-spacing:-.09em}}
-@media (max-height:500px){.screen .wherebtn{min-height:44px;font-size:13px;gap:6px;padding:3px 7px 5px 4px}.wherebtn canvas{width:54px;height:32px}.wherebtn span{max-width:104px}}
+@media (min-width:900px) and (min-height:501px) and (max-height:800px){.pgnew .picbtn.picbtn{height:98px}.pgpart .kartpick img{height:62px;width:auto}}
+@media (max-height:500px){.kopts{display:grid;grid-template-columns:auto auto;justify-content:start;gap:7px 44px}.screen .wherebtn{min-height:44px;font-size:13px;gap:6px;padding:3px 7px 5px 4px}.wherebtn canvas{width:54px;height:32px}.wherebtn span{max-width:104px}}
 @media (max-height:500px) and (max-width:800px){.screen.pages>.scrhead:has(.wherebtn){padding-right:150px}.scrhead:has(.wherebtn)~.scrfoot .pgw{display:none}.scrhead:has(.wherebtn)~.scrfoot .pgn{min-width:2.4em}.pgpart,.pgnew{gap:7px}.scrhead:has(.wherebtn) h1.title .t2{display:block;font-size:15.5px;line-height:1;padding:3px 8px 4px;max-width:104px}.scrhead:has(.wherebtn) .mback{min-width:0}}
 @media (max-height:500px) and (max-width:640px){.screen:has(.overwrap) .scrfoot .btn{font-size:14px;padding-left:10px;padding-right:10px}.wherebtn canvas{display:none}.scrhead:has(.wherebtn) h1.title .t2{font-size:14px;padding:3px 5px 4px;max-width:86px}.screen .wherebtn{padding:3px 6px 5px;font-size:12px}.wherebtn span{max-width:84px}}
 @media (max-width:640px) and (orientation:portrait){.scrhead:has(.wherebtn){grid-template-columns:auto minmax(0,1fr)}.scrhead:has(.wherebtn) .scrright{grid-column:1/-1;justify-self:stretch}.scrright .wherebtn{flex:1}.wherebtn span{max-width:none}.scrright .wherebtn~.hgo{min-width:104px}.pgpart .opt>b:first-child{min-width:0}.pgpart .opt>span{display:none}.pgpart{gap:8px}:is(.screen) .arenarow.pics .picbtn{height:clamp(84px,calc((100svh - 372px)/var(--ur,4) - 9px),126px)}}
@@ -9845,6 +9855,7 @@ function mergeWins(o) {
   p.bonus3d = { beaten: Object.assign({}, o.bonus3d.beaten, p.bonus3d.beaten), unlocked: Array.from(new Set(p.bonus3d.unlocked.concat(o.bonus3d.unlocked))) };
   p.builds = (p.builds || []).concat(o.builds.filter((b) => !(p.builds || []).some((q) => (q.id || q.name) === (b.id || b.name)))).slice(0, 50);
   for (const id in o.kartTime || {}) { const a = (p.kartTime = p.kartTime || {})[id], b = o.kartTime[id]; if (!a) p.kartTime[id] = b; else if (a.len === b.len) for (const k of ['t', 'lap']) if (b[k] > 0 && !(a[k] > 0 && a[k] <= b[k])) a[k] = b[k]; }
+  if (o.kartCups) { p.kartCups = Object.assign({}, p.kartCups); for (const k in o.kartCups) p.kartCups[k] = Math.max(p.kartCups[k] || 0, o.kartCups[k] || 0); }
   if (o.myWorlds) p.myWorlds = (p.myWorlds || []).concat(o.myWorlds.filter((w) => !(p.myWorlds || []).some((q) => q.id === w.id))).slice(0, 10);
   for (const k of ['myArenas', 'myTracks']) if (o[k]) p[k] = (p[k] || []).concat(o[k].filter((w) => !(p[k] || []).some((q) => q.id === w.id))).slice(0, 12);
   for (const k of ['worldsName', 'glitchyTeam', 'endingSeen', 'introSeen', 's2FinalSeen', 'xmasOpen', 'xopen', 'xrem']) if (o[k]) p[k] = o[k];
@@ -10719,6 +10730,13 @@ $('#restartBtn').addEventListener('click', () => {
   if (L) dropSave(L.i);
   startStage(L ? L.i : 0, true);
 });
+/* leaving in the middle of a Family Cup asks once, wherever the menu would take him */
+const CUP_WAYS = ['#mapBtnP', '#titleBtnP', '#smashBtn', '#kartBtn', '#xmasMenuBtn', '#buildBtn', '#classicBtn', '#jumpBtnP'];
+$('#menu').addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest(CUP_WAYS.join(',')); if (!b || !cupOn()) return;
+  if (!sureTap(b)) { e.stopPropagation(); e.preventDefault(); return; }
+  if (b.id !== 'jumpBtnP') kartCup = null;
+}, true);
 $('#mapBtnP').addEventListener('click', () => {
   SFX.click();
   if (!inGame()) { if (owOn && !owXmas) menuShow(false); else worldMapScreen(); return; }   /* THE MENU outside a game: the map (already there: just close) */
@@ -10848,6 +10866,8 @@ const UI_ART = {
   'look-new': [['#5b3a8c', 1, 1, 14, 5], ['#e0679a', 1, 5, 14, 3], ['#ffb45e', 1, 8, 14, 3], ['#fff3b0', 6, 6, 4, 4], ['#ffd7e6', 2, 3, 4, 1], ['#ffd7e6', 3, 2, 2, 1], ['#3a2a5e', 11, 4, 3, 7], ['#3a2a5e', 12, 3, 1, 1], ['#ffd75e', 12, 6, 1, 1], ['#ffd75e', 12, 8, 1, 1], ['#3f8f5a', 1, 11, 14, 1], ['#6f4a34', 1, 12, 14, 3], ['#8fd06a', 2, 10, 4, 1]],
   menu: [['#f4f1e8', 2, 3, 12, 2], ['#f4f1e8', 2, 7, 12, 2], ['#f4f1e8', 2, 11, 12, 2]]
 };
+/* the Family Cup in gold, silver and bronze (cup1, cup2, cup3) */
+[['#f6c445', '#fff3b0', '#c98a1c'], ['#cdd5e3', '#ffffff', '#8b96ac'], ['#d98a4e', '#ffd2a4', '#9a5324']].forEach(([a, b, c], i) => { UI_ART['cup' + (i + 1)] = [[a, 4, 1, 8, 6], [a, 5, 7, 6, 2], [a, 1, 2, 3, 1], [a, 1, 3, 1, 3], [a, 2, 6, 3, 1], [a, 12, 2, 3, 1], [a, 14, 3, 1, 3], [a, 11, 6, 3, 1], [b, 5, 2, 1, 4], [c, 10, 2, 1, 5], [c, 7, 9, 2, 3], [a, 5, 12, 6, 1], [c, 4, 13, 8, 2], [a, 4, 13, 8, 1]]; });
 const UI_URL = {};
 function uiPic(name) {
   if (UI_URL[name]) return UI_URL[name];
@@ -10999,7 +11019,7 @@ function menuGo(page) {
 function menuRefresh() {
   const g = inGame();
   $('#restartBtn').hidden = !g || !!((smash && smash.online && smash.online.role === 'client') || (kart && kart.online && kart.online.role === 'client'));   /* a joined online player can't restart for the room */
-  $('#resetKartBtn').hidden = !(g && kart); menuEl.classList.toggle('racing', !!(g && kart)); ['#restartBtn', '#mapBtnP', '#titleBtnP'].forEach((q) => sureOff($(q)));
+  $('#resetKartBtn').hidden = !(g && kart); menuEl.classList.toggle('racing', !!(g && kart)); ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
   const mb = $('#mapBtnP'); mb.textContent = g ? mb.textContent.replace(/^[^A-Za-z]+/, '') : 'World map';   /* (its picture is on the button: uiDress) */
   $('#jumpBtnP').hidden = !jumpAllowed(); $('#bookBtn').hidden = !(jumpXmas() || xmasDone() || xjN()) || !xmasOpen();
   $('#xmasMenuBtn').dataset.sub = xmasOpen() ? 'Four snowy mysteries' : 'Still wrapped. No peeking!';
@@ -11346,6 +11366,7 @@ function menuBackTo() {
     const song = Music.name;
     return () => { showGame(true); run(); if (song) Music.play(song); setPaused(true, true); };
   }
+  if (cupOn()) return cupTable;   /* between two races of a cup: back to the standing */
   return menuFrom === 'map' ? worldMapScreen : titleScreen;
 }
 /* leave the game that runs (a level, a race, a fight) the way the Title screen entry always did */
@@ -24481,10 +24502,10 @@ function screenPage(k) {
   return P.k;
 }
 /* go to the page something is on; everything on one page already: it lights up once */
-function pageTo(e) {
+function pageTo(e, quiet) {
   const v = el.screen.querySelector('.scrv'), P = v && v._pager; if (!P || !e) return;
   const t = e.getBoundingClientRect().top - P.content.getBoundingClientRect().top; let k = 0; P.starts.forEach((s, i) => { if (s <= t + 4) k = i; });
-  if (k !== P.k) { pagerGo(P, k); return; } SFX.click(); e.classList.remove('look'); void e.offsetWidth; e.classList.add('look');
+  if (k !== P.k) { pagerGo(P, k); return; } if (quiet) return; SFX.click(); e.classList.remove('look'); void e.offsetWidth; e.classList.add('look');
 }
 function openPanel(id, quiet) {
   const p = $('#' + id); if (!p) return;
@@ -40274,8 +40295,9 @@ function startKart(opts) {
     karts: players.map((p, k) => makeKart(KART_DRIVERS[p.who] ? p.who : 'kinan', k, { cpu: !!p.cpu, peer: p.peer || null, name: p.name || KART_DRIVERS[KART_DRIVERS[p.who] ? p.who : 'kinan'].name, skill: p.skill || 1 })),
     state: 'countdown', signs: tr._signs, count: 230, t: 0, raceT: 0, lapT: [], me: 0, laps: tr.laps || KART_LAPS, cam: { x: 0, y: 0, a: 0, h: 30 },
     boxes: [], cands: [], shots: [], hazards: [], parts: [], floats: [], finished: [], msg: null, endT: 0, netSeen: {},
-    online: opts.online || null, players: players
+    online: opts.online || null, players: players, cup: !!(opts.cup && kartCup)
   };
+  if (!kart.cup) kartCup = null;
   kart.me = opts.online ? opts.online.me : 0;
   kart.karts[kart.me].assist = progress.kartAssist !== false;
   /* the grid: whoever is listed first starts at the back, the computer drivers in front */
@@ -40291,13 +40313,13 @@ function startKart(opts) {
   [0.24, 0.62].forEach((f) => [-0.33, -0.11, 0.11, 0.33].forEach((l) => { const q = kartPointAt(path, path.len * f, l * tr.width); kart.boxes.push({ x: q.x, y: q.y, t: 0 }); }));
   [0.12, 0.33, 0.52, 0.88].forEach((f, j) => { for (let c = 0; c < 5; c++) { const q = kartPointAt(path, path.len * f + c * 24, Math.sin(c * 0.9 + j) * tr.width * 0.24); kart.cands.push({ x: q.x, y: q.y, t: 0 }); } });
   kartCamera(true);
-  el.stageLbl.textContent = 'FAMILY KART · ' + tr.name.toUpperCase() + (kart.online ? ' · ROOM ' + NET.code : '');
+  el.stageLbl.textContent = (kart.cup ? 'CUP ' + (kartCup.at + 1) + '/' + kartCup.tracks.length + ' · ' : 'FAMILY KART · ') + tr.name.toUpperCase() + (kart.online ? ' · ROOM ' + NET.code : '');
   el.hearts.innerHTML = ''; el.cnt.hidden = true; el.scoreEl.hidden = true; el.petStat.hidden = true;
   el.comboEl.hidden = true; el.bossHud.hidden = true; el.stage.classList.remove('bosstalk');
   el.stage.classList.remove('bossmode', 'smashmode'); el.stage.classList.add('kartmode');
   $('#restartBtn').textContent = 'Restart the race';
   $('#restartBtn').hidden = !!(kart.online && kart.online.role === 'client');
-  $('#mapBtnP').textContent = 'Leave the race';
+  $('#mapBtnP').textContent = kart.cup ? 'Leave the cup' : 'Leave the race';
   el.keys.textContent = '↑ gas · ↓ brake (hold = back up) · ← → steer · SPACE hop (hold while turning = drift) · X item · C special · Esc menu';
   kTilt.base = null; kTilt.v = null; if (progress.kartTilt) listenTilt();   /* tilt: how you hold it at the start is straight ahead */
   $('#pad .jump').textContent = 'HOP';
@@ -41061,7 +41083,7 @@ function drawKart() {
 }
 
 /* ---- the Family Kart screens ---- */
-let kartPicks = { who: 'kinan', track: -1, cpuN: 4 };
+let kartPicks = { who: 'kinan', track: -1, cpuN: 4, cup: false };
 /* what each ride is really good at, 1 to 5 stars: straight from KART_DRIVERS, the numbers it drives with */
 const KART_GOOD = (() => { const L = Object.values(KART_DRIVERS), out = {}; for (const w in KART_DRIVERS) out[w] = [['speed', 'top'], ['pick-up', 'accel'], ['steering', 'grip'], ['weight', 'weight']].map(([n, k]) => { const v = L.map((d) => d[k]), lo = Math.min(...v), hi = Math.max(...v); return [n, 1 + Math.round((KART_DRIVERS[w][k] - lo) / (hi - lo) * 4)]; }); return out; })();
 function kartPickCard(who, sel, attr) {
@@ -41081,10 +41103,10 @@ function kartBestTag(id) {
   const b = (progress.kartBest || {})[id], q = kartBestOf(id), m = b && ['🥇', '🥈', '🥉'][b.place - 1]; if (!b && !q) return null;
   return { tag: '<small class="pbest">' + (q && q.t ? (m ? m + ' ' : '') + kTime(q.t) : 'best ' + (m || b.place + 'th')) + '</small>' };
 }
-function trackRowHTML(sel, own) {
+function trackRowHTML(sel, own, cup) {   /* cup: the numbers of the cup's tracks, they get their place in it */
   const all = KART_TRACKS.every((t, i) => trackUnlocked(i));
-  return '<div class="pgnew" data-title="Pick a track"><p class="tiny opt phead' + (all ? ' bare' : '') + '"><b>Track</b>' + (all ? '' : ' <span>Beat a stage in the story to open its track</span>') + '</p>' + partyRowHTML('t', sel, KART_TRACKS.map((t, i) => {
-    const open = trackUnlocked(i); return [i, open ? t.name : '🔒 Beat stage ' + (t.stage + 1), open, open ? kartBestTag(i) : null];
+  return '<div class="pgnew' + (cup ? ' cuprow' : '') + '" data-title="' + (cup ? 'Family Cup' : 'Pick a track') + '"><p class="tiny opt phead' + (all && !cup ? ' bare' : '') + '"><b>' + (cup ? 'The cup' : 'Track') + '</b>' + (cup ? ' <span>' + cup.length + ' races with points. Tap a track for one race</span>' : all ? '' : ' <span>Beat a stage in the story to open its track</span>') + '</p>' + partyRowHTML('t', sel, KART_TRACKS.map((t, i) => {
+    const open = trackUnlocked(i); return [i, open ? t.name : '🔒 Beat stage ' + (t.stage + 1), open, cup && cup.indexOf(i) >= 0 ? { tag: '<b class="cupno">' + (cup.indexOf(i) + 1) + '</b>' + (kartBestTag(i) || { tag: '' }).tag, cls: ' incup' } : open ? kartBestTag(i) : null];
   }), own) + '</div>';
 }
 function bindTrackRow(root, onPick) {
@@ -41109,7 +41131,8 @@ function kartMenu() {
   if (smash) endSmash();
   Music.play('title');
   el.stageLbl.textContent = 'FAMILY KART';
-  gameHome('kBack', 'Family Kart', '', KART_ORDER.map((w) => [gamePic(kartCard(w), 0), KART_DRIVERS[w].name, KART_DRIVERS[w].ride]),
+  kartCup = null;
+  gameHome('kBack', 'Family Kart', cupShelf(), KART_ORDER.map((w) => [gamePic(kartCard(w), 0), KART_DRIVERS[w].name, KART_DRIVERS[w].ride]),
     '<b>Five drivers. Five very different rides.</b> Three laps, gift boxes full of birthday items, and candles for the Party Shop.',
     [['kRace', 'c-go', 'flag', 'Race the computer', 'You against the family'], ['kOnline', 'c-pets', 'globe', 'Race online', 'Up to 5 players'], ['kHow', 'c-shop', 'how', 'How to play', 'Driving and items']]);
   $('#kHow').addEventListener('click', () => { SFX.click(); gameHow('kHowBack', 'Family Kart', KART_HOW, kartMenu); });
@@ -41117,28 +41140,33 @@ function kartMenu() {
   $('#kOnline').addEventListener('click', () => { AudioSys.init(); SFX.click(); kartOnlineScreen(); });
   $('#kBack').addEventListener('click', () => { SFX.click(); netLeave(); titleScreen(); });
 }
-function kartPickScreen() {
-  Music.play('title');
+function kartPickScreen(atTracks) {
+  Music.play('title'); kartCup = null; const T = cupTracks(); if (!T.length) kartPicks.cup = false; const cup = kartPicks.cup;
   if (!trackUnlocked(kartPicks.track)) kartPicks.track = lastTrack(true);
   showScreen(
-    scrHead('kBack', 'Pick a ride', whereBtn('kWhere', 't', kartPicks.track) + '<button class="btn go hgo" id="kGo" type="button">RACE!</button>') +
+    scrHead('kBack', 'Pick a ride', (cup ? '<button type="button" class="btn wherebtn" id="kWhere" title="The tracks of the cup">' + uiImg('cup1') + '<span>Family Cup<small>' + T.length + ' races</small></span></button>' : whereBtn('kWhere', 't', kartPicks.track)) + '<button class="btn go hgo" id="kGo" type="button">RACE!</button>') +
     '<div class="pgpart"><div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, kartPicks.who, 'data-tag="kart"')).join('') + '</div><div class="kopts">' +
+    '<p class="tiny opt"><b>Race</b> <button type="button" class="arenabtn' + (cup ? '' : ' on') + '" data-kmode="one">One race</button> <button type="button" class="arenabtn' + (cup ? ' on' : '') + (T.length ? '' : ' shut') + '" data-kmode="cup">' + (T.length ? '🏆' : '🔒') + ' Family Cup</button></p>' +
     '<p class="tiny opt"><b>Computer drivers<small>how fast they are</small></b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + ((progress.kartLevel || 'normal') === l ? ' on' : '') + '" data-lvl="' + l + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>' +
     '<p class="tiny opt"><b>Steering help<small>stay on the road</small></b> <button type="button" class="arenabtn" id="kAssist">' + (progress.kartAssist === false ? 'OFF' : 'ON 🛞') + '</button></p>' +
     (tiltPossible() ? '<p class="tiny opt"><b>Tilt to steer<small>like a steering wheel</small></b> <button type="button" class="arenabtn" id="kTilt">' + (progress.kartTilt ? 'ON 📱' : 'OFF') + '</button></p>' : '') + '</div></div>' +
-    trackRowHTML(kartPicks.track, true)
+    trackRowHTML(cup ? -1 : kartPicks.track, true, cup && T)
   );
   $$('.pickbtn[data-tag="kart"]', el.screen).forEach((b) => b.addEventListener('click', () => {
     SFX.click(); kartPicks.who = b.dataset.who;
     $$('.pickbtn[data-tag="kart"]', el.screen).forEach((o) => o.classList.toggle('on', o === b));
   }));
-  bindTrackRow(el.screen, (i) => { kartPicks.track = i; whereSet('kWhere', 't', i); }); bindPartyRow('t'); partyFrom = '';
-  $('#kWhere').addEventListener('click', () => pageTo($('.arenarow', el.screen)));
+  $$('[data-kmode]', el.screen).forEach((b) => b.addEventListener('click', () => {
+    SFX.click(); const on = b.dataset.kmode === 'cup'; if (on && !T.length) { toast('🏆 ' + cupNeeds(), 4200); return; }
+    if (on !== cup) { kartPicks.cup = on; kartPickScreen(); }
+  }));
+  bindTrackRow(el.screen, (i) => { kartPicks.track = i; if (cup) { kartPicks.cup = false; kartPickScreen(true); } else whereSet('kWhere', 't', i); }); bindPartyRow('t'); partyFrom = '';
+  $('#kWhere').addEventListener('click', () => pageTo($('.arenarow', el.screen))); if (atTracks) pageTo($('.arenarow', el.screen), true);
   $('#kAssist').addEventListener('click', () => { SFX.click(); progress.kartAssist = progress.kartAssist === false; save(); $('#kAssist').textContent = progress.kartAssist === false ? 'OFF' : 'ON 🛞'; });
   const kt = $('#kTilt'); if (kt) kt.addEventListener('click', () => { SFX.click(); setKartTilt(!progress.kartTilt, kt); });
   $$('.kartlvl', el.screen).forEach((b) => b.addEventListener('click', () => { SFX.click(); progress.kartLevel = b.dataset.lvl; save(); $$('.kartlvl', el.screen).forEach((o) => o.classList.toggle('on', o === b)); }));
   $('#kBack').addEventListener('click', () => { SFX.click(); kartMenu(); });
-  $('#kGo').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (progress.kartTilt) tiltAllowed(); kartKeepPick(); playKart(kartCpuRace(kartPicks.who, kartPicks.track)); });   /* the tap that lets an iPhone or iPad use motion */
+  $('#kGo').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (progress.kartTilt) tiltAllowed(); if (cup) { cupStart(kartPicks.who); return; } kartKeepPick(); playKart(kartCpuRace(kartPicks.who, kartPicks.track)); });   /* the tap that lets an iPhone or iPad use motion */
 }
 /* you plus the other four family members, driven by the computer. Each one is tuned against YOUR ride's speed, so
    any ride can win, and who is fastest changes from race to race. Easy, Normal or Hard (remembered). */
@@ -41159,10 +41187,10 @@ function kartFinalRows() {
 }
 /* HOW IT ENDED (a race and a fight): one page on every screen (2026-12-25: a phone held sideways showed two of the five and an empty half; who he was and
    his candles were on page 2). Beside each other when the screen is wide: who won and the candles, and everybody in a row of their own.
-   rows: [place, name, its colour, small words, what stands at the end, his own] */
-function partyOver(eyebrow, head, pic, rows, candles) {
+   rows: [place, name, its colour, small words, what stands at the end, his own]; over: a line over them */
+function partyOver(eyebrow, head, pic, rows, candles, over) {
   return '<div class="overwrap"><p class="eyebrow">' + eyebrow + '</p><h1 class="title"><span class="t1">' + head + '</span></h1><div class="overpic">' + pic + '</div>' + (candles || '') +
-    '<ol class="credits overlist">' + rows.map((r) => '<li' + (r[5] ? ' class="me"' : '') + '><i>' + r[0] + '</i><b style="color:' + r[2] + '">' + r[1] + '</b><span>' + r[3] + '</span><em>' + r[4] + '</em></li>').join('') + '</ol></div>';
+    '<ol class="credits overlist">' + (over ? '<li class="lhead">' + over + '</li>' : '') + rows.map((r) => '<li' + (r[5] ? ' class="me"' : '') + '><i>' + r[0] + '</i><b style="color:' + r[2] + '">' + r[1] + '</b><span>' + r[3] + '</span><em>' + r[4] + '</em></li>').join('') + '</ol></div>';
 }
 /* his laps, and his best on this track: the new one is kept, and said when there was one to beat (a lap also when he did not get home in time) */
 function kartLaps(K, me) {
@@ -41172,6 +41200,65 @@ function kartLaps(K, me) {
   (progress.kartTime = progress.kartTime || {})[K.ti] = now;
   const say = was && less(t, was.t) ? '<b>⭐ New best! ' + kTime(t) + '</b> It was ' + kTime(was.t) + '.' : was && less(lap, was.lap) ? '<b>⭐ New best lap! ' + kTime(lap) + '</b> It was ' + kTime(was.lap) + '.' : now.t ? (was && was.t ? 'Your best here is ' : 'Your time to beat here: ') + kTime(now.t) + '.' : '';
   return '<div class="laps" id="kLaps">' + laps.map((q, i) => '<span' + (laps.length > 1 && i === fast ? ' class="fast"' : '') + '>Lap ' + (i + 1) + (laps.length > 1 && i === fast ? ' ★' : '') + '<b>' + kTime(q) + '</b></span>').join('') + (say ? '<p id="kBestSay">' + say + '</p>' : '') + '</div>';
+}
+/* THE FAMILY CUP (2026-12-25): four races in a row (three while only three tracks are open) with points for each; the four others are the same drivers, as quick
+   as in the first one. kartCup: { tracks, at: how many are done, players, pts: { who: points }, order: who stands where, was: before this race, last: who came home
+   how, page: his part of the page between the races, place and win: at the end }. Offline, on the game's own tracks. The save has kartCups { n: cups finished,
+   gold, silver, bronze }: optional, like kartTime */
+const CUP_PTS = [10, 7, 5, 3, 1], CUP_WIN = [60, 40, 25, 10, 10], CUP_KIND = ['gold', 'silver', 'bronze'], PLACES = ['1st', '2nd', '3rd', '4th', '5th'];
+let kartCup = null;
+/* in the middle of one: in its race, or on the page between two */
+const cupOn = () => !!kartCup && (kart ? kart.cup : kartCup.at < kartCup.tracks.length && !el.screen.hidden && !!$('#cupNext'));
+/* the open tracks take turns: every cup starts two further on; the easy ones first. None: fewer than three are open */
+function cupTracks() {
+  const o = KART_TRACKS.map((t, i) => i).filter((i) => trackUnlocked(i)), n = ((progress.kartCups || {}).n || 0) * 2;
+  return o.length < 3 ? [] : o.slice(0, 4).map((q, k) => o[(n + k) % o.length]).sort((a, b) => a - b);
+}
+function cupNeeds() {
+  const shut = KART_TRACKS.filter((t, i) => !trackUnlocked(i)).map((t) => t.stage + 1).sort((a, b) => a - b).slice(0, 3 - KART_TRACKS.filter((t, i) => trackUnlocked(i)).length);
+  return '<b>The Family Cup</b> needs three open tracks. Beat ' + (shut.length > 1 ? 'stages ' : 'stage ') + shut.join(' and ') + ' in the story!';
+}
+/* the cups he has, one of each colour with its number */
+const cupShelf = () => { const q = progress.kartCups || {}, L = CUP_KIND.map((k, i) => [i + 1, q[k] || 0, k]).filter((a) => a[1]); return L.length ? '<span class="cups" title="Your cups">' + L.map((a) => '<span>' + uiImg('cup' + a[0]).replace('alt=""', 'alt="' + a[2] + ' cups"') + a[1] + '</span>').join('') + '</span>' : ''; };
+const cupRace = () => playKart({ players: kartCup.players, track: kartCup.tracks[kartCup.at], cup: true });
+function cupStart(who) {
+  const T = cupTracks(); if (!T.length) return;
+  kartCup = { tracks: T, at: 0, players: kartCpuRace(who, T[0]).players, pts: {}, order: [], was: [], last: [], page: null }; cupRace();
+}
+/* one race is over (list: who came home, in order): the points, and after the last one the cup and its candles, kept at once */
+function cupCount(list) {
+  const C = kartCup; list.forEach((w, i) => { C.pts[w] = (C.pts[w] || 0) + CUP_PTS[i]; });
+  C.last = list; C.was = C.order; C.order = list.slice().sort((a, b) => C.pts[b] - C.pts[a] || list.indexOf(a) - list.indexOf(b)); C.at++;   /* the same points: whoever was better just now */
+  if (C.at < C.tracks.length) return;
+  const p = C.order.indexOf(C.players[0].who), q = progress.kartCups = Object.assign({}, progress.kartCups); q.n = (q.n || 0) + 1; if (CUP_KIND[p]) q[CUP_KIND[p]] = (q[CUP_KIND[p]] || 0) + 1;
+  C.place = p; C.win = CUP_WIN[p]; progress.wallet = (progress.wallet || 0) + C.win;
+}
+/* between two races: how he did, and the standing with who moved up */
+function cupTable() {
+  const C = kartCup; if (!C) { kartMenu(); return; }
+  const n = C.tracks.length, over = C.at >= n, me = C.players[0].who, nx = !over && KART_TRACKS[C.tracks[C.at]], q = C.page;
+  showScreen(
+    partyOver('Race ' + C.at + ' of ' + n + ' · ' + q.track, q.head, imgOf(kartCard(me), 1), C.order.map((w, i) => {
+      const at = C.last.indexOf(w), up = C.was.length ? C.was.indexOf(w) - i : 0;
+      return [['🥇', '🥈', '🥉', '4th', '5th'][i], KART_DRIVERS[w].name, KART_DRIVERS[w].color, '+' + CUP_PTS[at] + ' for ' + PLACES[at] + (up > 0 ? ' <u class="up">▲ up ' + up + '</u>' : up < 0 ? ' <u class="down">▼ down ' + -up + '</u>' : ''), C.pts[w] + ' points', w === me];
+    }), q.mine, over ? 'The cup is over' : 'The cup so far') +
+    '<div class="btnrow"><button class="btn go" id="cupNext" type="button">' + (over ? 'To the podium!' : 'Next race: ' + escAttr(nx.name)) + '</button>' + (over ? '' : '<button class="btn ghost" id="cupLeave" type="button">Leave the cup</button>') + '</div>');
+  $('#cupNext').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (over) cupPodium(); else cupRace(); });
+  const lv = $('#cupLeave'); if (lv) lv.addEventListener('click', () => { if (!sureTap(lv)) return; SFX.click(); kartCup = null; kartMenu(); });
+}
+/* the end: everybody on the podium, his cup and its candles */
+function cupPodium() {
+  const C = kartCup; if (!C) { kartMenu(); return; }
+  const me = C.players[0].who, p = C.place, step = (i) => { const w = C.order[i]; return '<li class="p' + (i + 1) + (w === me ? ' me' : '') + '">' + gamePic(fighterImage({ who: w, look: w === 'kinan' ? progress.outfit : null, vx: 0, onGround: true, anim: 0 }), 1) + '<b style="color:' + KART_DRIVERS[w].color + '">' + KART_DRIVERS[w].name + '</b><i>' + (i + 1) + '<small>' + C.pts[w] + ' points</small></i></li>'; };
+  showScreen(
+    '<div class="overwrap podwrap"><p class="eyebrow">The Family Cup</p><h1 class="title"><span class="t1">' + (p === 0 ? 'You won the cup!' : PLACES[p] + ' place') + '</span></h1><div class="overpic">' + (p < 3 ? uiImg('cup' + (p + 1)).replace('alt=""', 'alt="the ' + CUP_KIND[p] + ' cup"') : imgOf(kartCard(me), 1)) + '</div>' +
+    '<p class="wrapnote" id="cupEarned"><b><i class="candle-ico"></i>+' + C.win + ' candles</b> for the Party Shop<small>' + (p < 3 ? 'The ' + CUP_KIND[p] + ' cup is yours to keep.' : 'The first three get a cup. Next time!') + '</small></p>' + cupShelf() +
+    '<ol class="podium">' + [3, 1, 0, 2, 4].map(step).join('') + '</ol></div>' +
+    '<div class="btnrow"><button class="btn go" id="cupAgain" type="button">Another cup</button><button class="btn" id="kPick" type="button">Change ride or track</button><button class="btn ghost" id="kLeave" type="button">Leave</button></div>');
+  if (p < 3) { confetti(); SFX.win(); }
+  $('#cupAgain').addEventListener('click', () => { AudioSys.init(); SFX.click(); cupStart(me); });
+  $('#kPick').addEventListener('click', () => { SFX.click(); kartPickScreen(); });
+  $('#kLeave').addEventListener('click', () => { SFX.click(); kartMenu(); });
 }
 function kartResults(given) {
   const K = kart;
@@ -41183,15 +41270,16 @@ function kartResults(given) {
   progress.kartBest = progress.kartBest || {};
   const b = progress.kartBest[K.ti];
   if (!b || place < b.place || (place === b.place && me.finishT < b.t)) progress.kartBest[K.ti] = { place: place, t: me.finishT };
-  const laps = kartLaps(K, me); save();
+  const laps = kartLaps(K, me); if (K.cup && kartCup) cupCount(rows.map((r) => r.k.who)); save();
   const online = K.online, ti = K.ti, who = me.who, own = typeof ti === 'string' ? ti : '', trName = K.track.name; if (own && me.done) partyDone(own);
   endKart();
   Music.play('title');
-  const medal = ['🥇', '🥈', '🥉', '4th', '5th'];
+  const medal = ['🥇', '🥈', '🥉', '4th', '5th'], head = place === 1 ? 'You won!' : (['', '1st', '2nd', '3rd', '4th', '5th'][place] + ' place');
+  const mine = laps + '<p class="wrapnote" id="kEarned"><b><i class="candle-ico"></i>+' + earned + ' candles</b> for the Party Shop<small>' + me.got + ' picked up + ' + bonus + ' for ' + (place === 1 ? 'winning' : 'finishing ' + ['', '1st', '2nd', '3rd', '4th', '5th'][place]) + '</small></p>';
+  if (K.cup && kartCup) { kartCup.page = { track: escAttr(trName), head: head, mine: mine }; cupTable(); if (place === 1) confetti(); return; }
   showScreen(
-    partyOver('Family Kart · ' + escAttr(trName), place === 1 ? 'You won!' : (['', '1st', '2nd', '3rd', '4th', '5th'][place] + ' place'), imgOf(kartCard(who), 1),
-      rows.map((r, i) => [medal[i], escAttr(r.k.name), KART_DRIVERS[r.k.who].color, KART_DRIVERS[r.k.who].ride, r.done ? kTime(r.t) : 'still driving', r.k === me]),
-      laps + '<p class="wrapnote" id="kEarned"><b><i class="candle-ico"></i>+' + earned + ' candles</b> for the Party Shop<small>' + me.got + ' picked up + ' + bonus + ' for ' + (place === 1 ? 'winning' : 'finishing ' + ['', '1st', '2nd', '3rd', '4th', '5th'][place]) + '</small></p>') +
+    partyOver('Family Kart · ' + escAttr(trName), head, imgOf(kartCard(who), 1),
+      rows.map((r, i) => [medal[i], escAttr(r.k.name), KART_DRIVERS[r.k.who].color, KART_DRIVERS[r.k.who].ride, r.done ? kTime(r.t) : 'still driving', r.k === me]), mine) +
     '<div class="btnrow">' +
     (!online || online.role === 'host' ? '<button class="btn go" id="kAgain" type="button">Race again</button>' : '<p class="tiny">Waiting for the host to start the next race…</p>') +
     (!online && !own && trackUnlocked(ti + 1) ? '<button class="btn" id="kNext" type="button">Next track</button>' : '') +
@@ -41480,6 +41568,7 @@ function bindWheel() {
 function kartRestart() {
   const K = kart; if (!K) return;
   if (K.online) { if (K.online.role === 'host') kartNetStart(); return; }
+  if (K.cup && kartCup) { cupRace(); return; }   /* this race once more, the points from before it stay */
   playKart(kartCpuRace(kartMe().who, K.ti));
 }
 /* stuck against a wall or the wrong way round? Put the kart back on the road
@@ -43545,7 +43634,7 @@ window.__k11 = window.__k11DevOnly() ? {
   kart: {
     start: (o) => playKart(o),
     cpuRace: (who, track) => playKart(kartCpuRace(who, track)),
-    state: () => (kart ? { t: kart.t, state: kart.state, laps: kart.laps, count: kart.count, raceT: kart.raceT, track: kart.ti, me: kart.me, online: kart.online, len: Math.round(kart.path.len), lapT: kart.lapT.slice(),
+    state: () => (kart ? { t: kart.t, state: kart.state, laps: kart.laps, count: kart.count, raceT: kart.raceT, track: kart.ti, me: kart.me, online: kart.online, len: Math.round(kart.path.len), lapT: kart.lapT.slice(), cup: kart.cup ? kartCup : null,
       karts: kart.karts.map((k) => ({ slot: k.slot, who: k.who, name: k.name, x: Math.round(k.x), y: Math.round(k.y), a: Math.round(k.a * 100) / 100, v: Math.round(k.v * 100) / 100, z: Math.round(k.z * 10) / 10,
         lap: k.lap, prog: Math.round(k.prog), place: k.place, done: k.done, finishT: k.finishT, item: k.item, roulette: k.roulette, candles: k.candles, got: k.got, spin: k.spinT, boost: k.boostT, star: k.starT,
         drift: k.drift, driftT: k.driftT, air: !!k.air, trick: !!k.trick, lat: Math.round(k.lat), cpu: !!k.cpu, remote: !!k.remote, left: !!k.left, peer: k.peer, auto: !!k.auto, meter: k.meter, itemN: k.itemN, vacT: k.vacT, st: Math.round(k.st * 100) / 100, assist: k.assist })),
