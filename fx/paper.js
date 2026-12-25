@@ -21,9 +21,15 @@ const R = new T.WebGLRenderer({ canvas: gl, antialias: true, powerPreference: 'h
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.2;
 let dead = false, W = 432, H = 240, pw = 0, ph = 0, css = '', S = null, clock = 0, lastT = 0, dt = 1 / 60;
 gl.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; showing(false); });
-/* a slower phone: fewer pixels, a step at a time, before anything else has to go. Kept for the next race */
+/* A slower device: fewer pixels, a step at a time; then (on Auto) without the light effects of High; then the look of before, for these two
+   games only. What it came to is kept: the pixels until the game is closed, the rest for some days (index.html, paperSlow). */
 let res = 1, slow = 0, seen = 0; try { res = clamp(Number(sessionStorage.getItem('kinan-paper-res')) || 1, 0.5, 1); } catch (e) { res = 1; }
-function pace(ms) { if (navigator.webdriver || ms > 250 || document.hidden) return; if (++seen < 40) return; slow = slow * 0.96 + ms * 0.04; if (seen < 110) return; if (slow > 21 && !(slow > 31 && slow < 35.6) && res > 0.5) {   /* (33 is an iPhone saving its battery: not slow) */ res = Math.max(0.5, res * 0.82); seen = 0; slow = 0; try { sessionStorage.setItem('kinan-paper-res', String(res)); } catch (e) { res = Math.max(0.5, res); } } else seen = 60; }
+function pace(ms, forced) {
+  if ((navigator.webdriver && !forced) || ms > 250 || document.hidden) return; if (++seen < 40) return; slow = slow ? slow * 0.96 + ms * 0.04 : ms; if (seen < 110) return; seen = 60;
+  const saver = G.idle ? G.idle > 28 : slow > 31 && slow < 35.6;   /* an iPhone saving its battery shows 30 pictures a second on purpose: that is not slow */
+  if (slow <= 21 || saver && slow < 37) return; seen = 0; slow = 0;
+  if (res > 0.72 || res > 0.5 && G.lv < 2) { res = Math.max(0.5, res * 0.82); try { sessionStorage.setItem('kinan-paper-res', String(res)); } catch (e) { slow = 0; } } else G.slower();
+}
 function place() {
   let w = cv.offsetWidth, h = cv.offsetHeight, x = cv.offsetLeft, y = cv.offsetTop; if (!w || !h) return false;
   W = cv.width; H = cv.height; const r = W / H, cover = cv.style.objectFit === 'cover', wide = w / h > r;
@@ -195,7 +201,7 @@ function render(o = {}) {
 function flock(sc, max, shape) {
   const m = new T.InstancedMesh(shape || new T.PlaneGeometry(1, 1), paper({ side: T.DoubleSide, grain: 0.1 }), max); m.frustumCulled = false; m.castShadow = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.setColorAt(0, col0.set('#fff')); sc.add(m);
   const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = V(0, 0, 0), Z = V(1, 1, 1); let n = 0;
-  return { m, begin() { n = 0; }, put(x, y, z, s, a, b, c, col, sy) { if (n >= max) return; P.set(x, y, z); Q.setFromEuler(E.set(a, b, c)); Z.set(s, sy || s, s); m.setMatrixAt(n, M.compose(P, Q, Z)); const k = anyCol(col); m.instanceColor.setXYZ(n, k[0], k[1], k[2]); n++; }, end() { m.count = n; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } };
+  return { m, begin() { n = 0; }, put(x, y, z, s, a, b, c, col, sy) { if (n >= max) return; if (S) { const c = S.cam.position, d = Math.hypot(x - c.x, y - c.y, z - c.z); if (d < 34) return; if (d < 90) s *= d / 90; }   /* (right in front of your eyes a scrap would hide the road) */ P.set(x, y, z); Q.setFromEuler(E.set(a, b, c)); Z.set(s, sy || s, s); m.setMatrixAt(n, M.compose(P, Q, Z)); const k = anyCol(col); m.instanceColor.setXYZ(n, k[0], k[1], k[2]); n++; }, end() { m.count = n; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } };
 }
 const anyKept = {};
 function anyCol(c) { if (anyKept[c]) return anyKept[c]; const m = /rgba?\(([^)]+)\)/.exec(c); let k; if (m) { const q = m[1].split(',').map(Number); col0.setRGB(q[0] / 255, q[1] / 255, q[2] / 255, T.SRGBColorSpace); k = [col0.r, col0.g, col0.b]; } else k = rgb(c); return (anyKept[c] = k); }
@@ -352,7 +358,7 @@ return {
   kart: safe((K) => { if (!begin()) return false; if (!kt || kt.K !== K || kt.lv !== G.lv) { stop(); showing(true); const a0 = performance.now(); kartOpen(K); openMs = Math.round(performance.now() - a0); kt.lv = G.lv; } kartDraw(K); return true; }),
   /* a fight, L its stage, th the stage's colours, (sx, sy) how far the picture shakes */
   brawl: safe(([S1, L, th, sx, sy]) => { if (!begin()) return false; if (!br || br.id !== S1.fighters || br.L !== L || br.lv !== G.lv) { stop(); showing(true); br = { id: S1.fighters, L, lv: G.lv }; S = brawls.open(S1, L, th, { stage, hour }).st; } brawls.draw(S1, L, sx, sy, { W, H, dt, clock, bitsStep, render }); return true; }),
-  kartProj, stop,
+  kartProj, stop, pace,
   /* an empty sharp picture to draw the scores on, in the game's own measures */
   hud() { const k = clamp(Math.ceil(pw / W), 2, 4); if (hc.width !== W * k || hc.height !== H * k) { hc.width = W * k; hc.height = H * k; } hx.setTransform(1, 0, 0, 1, 0, 0); hx.globalAlpha = 1; hx.globalCompositeOperation = 'source-over'; hx.clearRect(0, 0, hc.width, hc.height); hx.setTransform(k, 0, 0, k, 0, 0); hx.imageSmoothingEnabled = false; hx.textBaseline = 'alphabetic'; return hx; },
   info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles, w: pw, h: ph, res, why, open: openMs })

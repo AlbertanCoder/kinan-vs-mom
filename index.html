@@ -19409,7 +19409,7 @@ function fxJudge(list, idle) {
   return slow < 0.06 && w80 < 5.5 && !(idle > 28) ? 'easy' : 'fine';
 }
 function fxSample(dt, work, forced) {
-  if (FX.pick !== 'auto' || dt <= 0 || dt > 250 || (navigator.webdriver && !forced)) return;
+  if (FX.pick !== 'auto' || dt <= 0 || dt > 250 || (paperFx && (kart || smash) && paperNow()) || (navigator.webdriver && !forced)) return;
   FX.frames.push([dt, work]); FX.t += dt; FX.seen++;
   if (FX.frames.length < 120 && FX.t < 3000) return;
   const v = fxJudge(FX.frames, FX.idle); FX.frames.length = 0; FX.t = 0;
@@ -19441,11 +19441,18 @@ function fxHigh() {
 /* PAPER 3D (2026-12-25): Family Kart and Family Brawl as a world of cut paper. fx/paper.js and three.js come when one of the two is opened,
    on Medium and High. Low, a phone without 3D, or while the files are still coming: the look of before. */
 let paperP = null, paperFx = null, paperNo = false;
+/* too much for this device, on Auto: first without the light effects of High, then the look of before, in these two games only. After a week it is tried again */
+let paperTop = 2; try { const q = JSON.parse(localStorage.getItem('kinan-paper-top') || 'null'); if (q && Date.now() - q.at < 6048e5 && (q.top === 0 || q.top === 1)) paperTop = q.top; } catch (e) { paperTop = 2; }
+const paperCap = () => (FX.pick === 'auto' ? Math.min(FX.lv, paperTop) : FX.lv);
+function paperSlower() {
+  if (FX.pick !== 'auto') return; paperTop = Math.max(0, paperCap() - 1); try { localStorage.setItem('kinan-paper-top', JSON.stringify({ top: paperTop, at: Date.now() })); } catch (e) { /* only for now, then */ }
+  if (!paperTop) toast('This game now has the <b>simpler look</b>, so it runs smoothly.', 3000);
+}
 function paperBridge() {
-  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kWrap: kWrap, fighterPic: fighterPic, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return FX.lv; }, get shake() { return shake; } };
+  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kWrap: kWrap, fighterPic: fighterPic, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
 }
 function paperWarm() {
-  if (paperP || paperNo || FX.lv < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
+  if (paperP || paperNo || paperCap() < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
   paperP = owScripts(['fx/paper-worlds.js', 'fx/paper-brawl.js', 'fx/paper.js']).then(() => window.KV_PAPER_THREE()).then((T) => { paperFx = window.KV_PAPER(T, paperBridge()); }).catch((e) => { paperP = null; paperNo = !!window.KV_PAPER; });
 }
 /* a fighter as one small picture, the hat on, for the paper look to cut out; and an item. Each is made once */
@@ -19463,8 +19470,8 @@ function fighterPic(f) {
 const itemPic = (kind) => paperPic('item ' + kind, 12, 12, () => drawPickup(kind, 0, 0, 0));
 const paperClear = () => { mainCtx.save(); mainCtx.setTransform(1, 0, 0, 1, 0, 0); mainCtx.clearRect(0, 0, cv.width, cv.height); mainCtx.restore(); };
 /* a race or a fight that has started in one look goes on in it: never a change in the middle (only when he picks Low himself, or it can't go on) */
-const paperFor = (o) => { if (o.look == null && o.state !== 'countdown') o.look = !!paperNow(); return o.look === false ? null : paperNow(); };
-const paperNow = () => (paperFx && FX.lv > 0 && !paperFx.dead ? paperFx : null);
+const paperFor = (o) => { if (o.look == null && o.state !== 'countdown') o.look = !!paperNow(); const X = o.look === false ? null : paperNow(); if (!X && paperFx) paperFx.stop(); return X; };
+const paperNow = () => (paperFx && paperCap() > 0 && !paperFx.dead ? paperFx : null);
 const mainCtx = ctx;
 /* LOW: the background is painted once and stands still (a train level's city keeps rushing by: that is the level) */
 let stillBg = null;
@@ -42724,6 +42731,8 @@ window.__k11 = window.__k11DevOnly() ? {
       ramps: (kart.track._ramps || []).map((r) => Math.round(r.s)), movers: (kart.movers || []).map((m) => [m.kind, Math.round(m.x), Math.round(m.y), Math.round(m.z)]),
       shots: kart.shots.map((s) => s.kind), hazards: kart.hazards.length, boxes: kart.boxes.filter((b) => !b.t).length, endT: kart.endT, seen: kart.netSeen } : null),
     autopilot: (on) => { window.__kartAuto = !!on; },
+    frameMs: (n) => { const a = []; for (let k = 0; k < n; k++) { const t0 = performance.now(); update(); draw(); a.push(performance.now() - t0); } a.sort((x, y) => x - y); return a[n >> 1]; },   /* what one frame costs this computer (without its graphics chip) */
+    paperPace: (ms, n) => { for (let k = 0; k < n; k++) if (paperNow()) paperFx.pace(ms, true); return paperTop; },   /* test hook: n frames of ms milliseconds */
     paper: () => (paperFx ? Object.assign({ on: !!paperNow() }, paperFx.info()) : null),   /* the paper look: is it on, and how much it draws */
     give: (item) => { const k = kartMe(); if (k) { k.item = item; k.itemN = item === 'cake3' ? 3 : 1; k.roulette = 0; } return !!k; },
     meter: (slot, v) => { const k = kart && kart.karts[slot == null ? kart.me : slot]; if (k) k.meter = v; return !!k; },
