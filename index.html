@@ -13735,6 +13735,7 @@ function drawS2Hazards() {
   for (const Z of L.s2.hazards) {
     const x0 = Math.max(0, Z.x0 - ox), x1 = Math.min(W, Z.x1 - ox); if (x1 <= x0) continue;
     const RS = S2_RISES[Z.look] || S2_RISES.glitch, top = Z.y0 + 4;
+    if (L.th && L.th.lk) { L.th.lk.pool(x0, x1, top, deepTo(Z.y1) + 8, Z.look === 'snow' ? [160, 190, 220] : RS.fill.match(/[0-9.]+/g).slice(0, 3).map(Number), Z.look === 'snow' ? '#ffffff' : RS.top, RS.bits, ox, Z.look); continue; }   /* the new look: the same trench, painted deep */
     ctx.fillStyle = Z.look === 'snow' ? 'rgba(160,190,220,.9)' : RS.fill.replace(/[0-9.]+\)$/, '.92)'); ctx.fillRect(x0, top, x1 - x0, deepTo(Z.y1) - top + 8); deepShade(x0, x1 - x0, Z.y1);
     for (let x = x0; x < x1; x += 4) { const k = Math.round(Math.sin((x + ox) / 6 + frame / 7) * 1.5); ctx.fillStyle = Z.look === 'snow' ? '#ffffff' : RS.top; ctx.fillRect(x, top + k, 4, 2); }
     for (let i = 0; i < 5; i++) { const gx = x0 + ((i * 37 + frame * (i % 2 + 1)) % Math.max(1, x1 - x0)), gy = top + 5 + ((i * 13 + (frame >> 1)) % Math.max(1, Z.y1 - top - 4)); ctx.fillStyle = RS.bits[i % 2]; ctx.fillRect(gx, gy, 2, 2); }
@@ -17771,9 +17772,12 @@ function drawS2Bosses() {
       if (B.state !== 'wait' && B.tideY < B.bottom + 30) {   /* the glitch tide: magenta water with glitchy squares */
         const x0 = Math.max(0, B.x0 - ox), x1 = Math.min(W, B.x1 - ox), top = B.tideY;
         if (x1 > x0) {
-          const RS = S2_RISES[B.look] || S2_RISES.glitch; ctx.fillStyle = RS.fill; ctx.fillRect(x0, top, x1 - x0, Math.max(0, (H > GH ? Math.max(B.bottom + 32, Math.round(camY) + H) : B.bottom + 32) - top));
+          const RS = S2_RISES[B.look] || S2_RISES.glitch, lk = B.look !== 'gargoyle' && L.th && L.th.lk;
+          if (lk) lk.pool(x0, x1, Math.round(top), Math.max(top + 4, H > GH ? Math.max(B.bottom + 32, Math.round(camY) + H) : B.bottom + 32), RS.fill.match(/[0-9.]+/g).slice(0, 3).map(Number), RS.top, RS.bits, ox, B.look, B.look === 'lava' ? 0.12 : 0.35); else {
+          ctx.fillStyle = RS.fill; ctx.fillRect(x0, top, x1 - x0, Math.max(0, (H > GH ? Math.max(B.bottom + 32, Math.round(camY) + H) : B.bottom + 32) - top));
           for (let x = x0; x < x1; x += 4) { const k = Math.round(Math.sin((x + ox) / 6 + frame / 7) * 2); ctx.fillStyle = RS.top; ctx.fillRect(x, top + k, 4, 2); }
           for (let i = 0; i < 10; i++) { const gx = x0 + ((i * 53 + frame * (i % 3 + 1)) % Math.max(1, x1 - x0)), gy = top + 6 + ((i * 37 + frame) % 60); ctx.fillStyle = RS.bits[i % 2]; ctx.fillRect(gx, gy, 3, 3); }
+          }
           if (B.look === 'gargoyle' && B.state === 'rise') s2GargoyleChaser(B, ox);
         }
       }
@@ -23473,16 +23477,16 @@ function drawStageWeather() {
     }
   }
 }
-function drawVignette(light) {
-  const k = (light ? 1 : 0) + '|' + W + 'x' + H;
+function drawVignette(light, up) {   /* up: held upright, how much sky there is above the level (the darker edge goes round the whole picture, not across the sky) */
+  const F = H + (up || 0), k = (light ? 1 : 0) + '|' + W + 'x' + F;
   if (!vignettes[k]) {
-    const c = vignettes[k] = document.createElement('canvas'); c.width = W; c.height = H;
+    const c = vignettes[k] = document.createElement('canvas'); c.width = W; c.height = F;
     const v = c.getContext('2d');
-    const g = v.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, H * 0.95);
+    const g = v.createRadialGradient(W / 2, F / 2, F * 0.42, W / 2, F / 2, F * 0.95);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, light ? 'rgba(0,0,0,.15)' : 'rgba(0,0,0,.30)');
-    v.fillStyle = g; v.fillRect(0, 0, W, H);
+    v.fillStyle = g; v.fillRect(0, 0, W, F);
   }
-  ctx.drawImage(vignettes[k], 0, 0);
+  ctx.drawImage(vignettes[k], 0, -(up || 0));
 }
 /* World 11's flat-plane 3D look: every exposed tile face gains depth (light top face,
    dark right side) so the level reads as extruded blocks — while gravity, collision and
@@ -23714,7 +23718,7 @@ function drawFrame() {
   if (L.arena) drawArenaTells();   /* B1: "!", "?", the STOMP arrow and the heart, never dimmed by a night tint */
   if (cy) ctx.restore();
   ctx.restore();
-  drawVignette(true);
+  drawVignette(true, VT);
   if (L.arena && L.arena.w10 && L.arena.w10.tearN) w10DrawTear();   /* World 10, THE TURN: the picture tears sideways */
   if (L.authored) drawCallWindow();   /* World 8 (8-5): Milo's face on the video call while he talks */
 }

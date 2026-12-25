@@ -152,7 +152,7 @@ window.KV_LOOK = function (B) {
         if (q.live) { const P = S.pen || (S.pen = brush(g, 1e9)); P.g = g; const pen = g === S.penG ? S.pen : (S.penG = g, S.pen = brush(g, 1e9)); for (let x = off; x < W; x += w) q.live(pen, x, t, W, lite); }
       });
       /* he has climbed a little: the floor of the level goes down faster than the picture, so the picture's own foot goes on under it */
-      if (climb > 0) { g.fillStyle = def.foot || mix(def.ground, '#150d2a', 0.4); g.fillRect(0, FLOOR, W, 60); if (!def.foot) for (const f of foot) for (let x = f[1]; x < W; x += f[2]) g.drawImage(f[0], 0, f[3], f[2], 1, x, FLOOR, f[2], 60); }   /* (every layer's own foot, far to near: a gap in the nearest one shows the next, never black) */
+      if (climb > 0) { const deep = Math.max(60, B.H - FLOOR); g.fillStyle = def.foot || mix(def.ground, '#150d2a', 0.4); g.fillRect(0, FLOOR, W, deep); if (!def.foot) for (const f of foot) for (let x = f[1]; x < W; x += f[2]) g.drawImage(f[0], 0, f[3], f[2], 1, x, FLOOR, f[2], deep); if (deep > 60) { const q = g.createLinearGradient(0, FLOOR, 0, FLOOR + deep); q.addColorStop(0, 'rgba(10,6,24,0)'); q.addColorStop(0.5, 'rgba(10,6,24,.5)'); g.fillStyle = q; g.fillRect(0, FLOOR, W, deep); } }   /* (every layer's own foot, far to near: a gap in the nearest one shows the next, never black) */
     };
     /* inside the ground, below the level's picture: x0 .. x1 on the screen, y: the level's bottom edge, h: how much of it shows */
     S.under = function (x0, w, y, h) {
@@ -163,8 +163,8 @@ window.KV_LOOK = function (B) {
     S.air = function (up) {
       const g = B.ctx, W = B.W, cam = B.camX, t = B.frame, lite = B.lite;
       if (def.shafts && !lite) for (const s of def.shafts) {
-        const w = s.w; s.c = s.c && s.for === S ? s.c : (s.for = S, canvas(w + 160, FLOOR + 40, (P) => { const k = P.g; for (const [x, y0, y1, ww, lean, col, a] of s.list) { const q = k.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, fade(col, a)); q.addColorStop(0.55, fade(col, a * 0.5)); q.addColorStop(1, fade(col, 0)); k.fillStyle = q; for (const [e, z] of [[0, 0.8], [2, 0.7], [5, 0.7]]) { k.globalAlpha = z; k.beginPath(); k.moveTo(80 + x + e, y0); k.lineTo(80 + x + ww - e, y0); k.lineTo(80 + x + ww + lean + e * 0.5, y1); k.lineTo(80 + x + lean - e, y1); k.fill(); } k.globalAlpha = 1; } }));
-        g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = B.reduced ? 0.85 : 0.82 + Math.sin(t / 95) * 0.18; for (let x = -Math.round(mod(cam * s.p, w)); x < W + 80; x += w) g.drawImage(s.c, x - 80, 0); g.restore();
+        const w = s.w; s.c = s.c && s.for === S ? s.c : (s.for = S, canvas(w + 160, FLOOR + 40 + (s.up = Math.max(0, ...s.list.map((q) => -q[1]))), (P) => { const k = P.g; for (const [x, y0, y1, ww, lean, col, a] of s.list) { const q = k.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, fade(col, a)); q.addColorStop(0.55, fade(col, a * 0.5)); q.addColorStop(1, fade(col, 0)); k.fillStyle = q; for (const [e, z] of [[0, 0.8], [2, 0.7], [5, 0.7]]) { k.globalAlpha = z; k.beginPath(); k.moveTo(80 + x + e, y0); k.lineTo(80 + x + ww - e, y0); k.lineTo(80 + x + ww + lean + e * 0.5, y1); k.lineTo(80 + x + lean - e, y1); k.fill(); } k.globalAlpha = 1; } }, s.up));   /* (a beam may start high above the level: it shows on an upright phone) */
+        g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = B.reduced ? 0.85 : 0.82 + Math.sin(t / 95) * 0.18; for (let x = -Math.round(mod(cam * s.p, w)); x < W + 80; x += w) g.drawImage(s.c, x - 80, -s.up); g.restore();
       }
       const a = def.air; if (!a) return; const K = AIR[Array.isArray(a) ? a[0] : a]; if (!K) return;
       const cols = Array.isArray(a) && a.length > 1 ? a.slice(1) : K.c, n = lite ? Math.ceil(K.n / 3) : Math.round(K.n * W / 432), H = FLOOR + up, tt = B.reduced ? t * 0.25 : t;
@@ -178,6 +178,30 @@ window.KV_LOOK = function (B) {
       }
       g.globalAlpha = 1;
     };
+    /* what fills the trenches of Worlds 12 to 15 (the portal's glitch, lava, flood water, snow): deep, glowing, alive. Same edges as before: only paint.
+       x0..x1, top..y1 on the screen; col: its colour as [r, g, b]; rim: the surface; bits: its two sparks */
+    S.pool = function (x0, x1, top, y1, col, rim, bits, ox, kind, see) {   /* see: how much of what is in it still shows (the rising tide) */
+      const g = B.ctx, t = B.reduced ? B.frame * 0.3 : B.frame, w = x1 - x0, h = y1 - top, c = (k, a) => 'rgba(' + col.map((v) => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))).join(',') + ',' + a + ')', snow = kind === 'snow', hot = kind === 'lava', wet = kind === 'flood' || kind === 'tide';
+      const q = g.createLinearGradient(0, top, 0, top + Math.min(h, 230)); const o = 1 - (see || 0); q.addColorStop(0, c(0.12, 0.95 * o)); q.addColorStop(0.16, c(-0.12, 0.95 * o)); q.addColorStop(0.55, c(-0.5, Math.min(0.98, o + 0.1))); q.addColorStop(1, c(-0.78, 0.98)); g.fillStyle = q; g.fillRect(x0, top, w, h);
+      g.save(); g.beginPath(); g.rect(x0, top - 40, w, h + 40); g.clip();
+      /* slow bands that slide past each other */
+      for (let r = 0, y = top + 12; y < y1 && r < 14; r++, y += 13 + (r % 3) * 4) { g.fillStyle = r % 2 ? c(0.3, 0.13) : c(-0.6, 0.2); const m = 58 + (r * 23) % 40; for (let x = x0 - mod(ox * 1 + (r % 2 ? 1 : -1) * t * (0.18 + (r % 3) * 0.08) + r * 31, m); x < x1; x += m) g.fillRect(Math.round(x), y, 16 + (r * 11) % 26, r % 3 ? 2 : 3); }
+      /* sparks, bubbles or embers on their way up; the biggest in front */
+      const n = Math.min(46, Math.max(5, Math.round(w * Math.min(h, 200) / 760)));
+      for (let i = 0; i < n; i++) { const z = SC[i % 80], hh = Math.min(h, 220) + 8, y = top + hh - mod(z[1] * hh + i * 17 + t * (0.16 + z[2] * 0.42), hh), up = 1 - (y - top) / hh, x = x0 + mod(z[0] * w * 1.3 + i * 29 + Math.sin(t / 34 + i) * 5, Math.max(1, w)), e = i % 7 === 0 ? 4 : i % 3 ? 2 : 3;
+        g.globalAlpha = (0.2 + 0.75 * up) * (0.6 + 0.4 * Math.sin(t / 15 + i * 2)); g.fillStyle = i % 5 === 0 ? '#ffffff' : bits[i % 2]; if ((wet || snow) && e > 2) { g.fillRect(Math.round(x), Math.round(y), e, 1); g.fillRect(Math.round(x), Math.round(y) + e, e, 1); g.fillRect(Math.round(x) - 1, Math.round(y) + 1, 1, e - 1); g.fillRect(Math.round(x) + e, Math.round(y) + 1, 1, e - 1); } else g.fillRect(Math.round(x), Math.round(y), e, e); }
+      g.globalAlpha = 1;
+      /* the surface: a darker swell behind, the bright one in front with its shine */
+      const y0 = (x, f, a) => Math.round(Math.sin((x + ox) / f + t / 9) * a + Math.sin((x + ox) / (f * 2.7) - t / 23) * a * 0.7);
+      for (let x = x0 - mod(ox, 2) - 2; x < x1; x += 2) { const b = y0(x + 40, 9, 1.7) - 3, k = y0(x, 6, 1.5); g.fillStyle = c(-0.3, 0.9); g.fillRect(x, top + b, 2, 6); g.fillStyle = c(0.22, 1); g.fillRect(x, top + k + 1, 2, 5); g.fillStyle = rim; g.fillRect(x, top + k, 2, 2); if (mod(x + ox + (t >> 2), 46) < 9) { g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(x, top + k + 3, 2, 1); } }
+      /* what jumps out of it: little squares of the glitch, drops, embers */
+      if (!snow && !lite1()) for (let i = 0; i < Math.max(1, Math.round(w / 40)); i++) { const T0 = 92 + i * 13 % 50, u = mod(t + i * 41, T0) / T0; if (u > 0.55) continue; const v = u / 0.55, x = x0 + mod(i * 61 + Math.floor((t + i * 41) / T0) * 37, Math.max(1, w - 8)) + 4 + v * 6, y = top - Math.sin(v * Math.PI) * (10 + i * 7 % 9); g.globalAlpha = 1 - v * 0.6; g.fillStyle = i % 2 ? rim : bits[i % 2 ? 0 : 1]; g.fillRect(Math.round(x), Math.round(y), hot || wet ? 2 : 3, hot || wet ? 2 : 3); }
+      g.globalAlpha = 1;
+      /* its light on the air above, and the dark where it meets the walls */
+      if (!lite1()) { const l = g.createLinearGradient(0, top - 26, 0, top + 2); l.addColorStop(0, c(0.3, 0)); l.addColorStop(1, c(0.3, hot ? 0.4 : snow ? 0.12 : 0.28)); g.globalCompositeOperation = 'lighter'; g.fillStyle = l; g.fillRect(x0, top - 26, w, 28); g.globalCompositeOperation = 'source-over'; }
+      g.restore();
+    };
+    const lite1 = () => B.lite;
     /* the real things of this level, in front of the place and behind the blocks */
     /* water (or mud, lava, paint) in the holes of the floor */
     const hole = (c) => c >= 0 && c < L.w && (B.tileAt(c, 12) === 0 || B.tileAt(c, 12) === 7 || dressed(c, 12)) && !B.tileAt(c, 13) && !B.tileAt(c, 14);
