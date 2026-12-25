@@ -132,7 +132,7 @@
   run(204, 213, 2); run(216, 221, 2); run(224, 229, 2);
   fire(238, 240, 120, 0); fire(244, 240, 120, 120);
   run(232, 237, 2); run(239, 243, 2);
-  TL.gift.push([248, 8, 'heart']);
+  TL.brick.push([248, 8]);                                               /* past the finish: a brick, not a present he can never open */
   SK.push(['glitchy', 247, 6, 248, 7]);                                  /* Glitchy peeks over the goal, then ducks away (a decoration) */
 
   function arcRun(c0, c1) { for (var c = c0; c <= c1; c += 2) if (H[c] != null) cd.push([c, stand(c)]); }

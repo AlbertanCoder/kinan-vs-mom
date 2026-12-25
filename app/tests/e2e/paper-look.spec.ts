@@ -39,8 +39,8 @@ test('every track and every stage can be drawn in paper, and the paper goes away
 test('Low has the look of before; picking Low in the middle of a race goes on in the old look', async ({ page }) => {
   await open(page, 'low'); await run(page, (k) => { k.kart.menu(); }); await race(page, 0); await page.waitForTimeout(1200); expect(await look(page)).toBeNull(); expect(await seen(page)).toBe(false);
   expect(await page.evaluate(() => !!(window as Any).KV_PAPER), 'nothing of it is even loaded').toBe(false);
-  await run(page, (k) => k.fx.set('medium')); if (!(await files(page, 'kart'))) return; await race(page, 0); await page.waitForTimeout(200); expect(await seen(page)).toBe(true); await run(page, (k) => k.fx.set('low')); await page.waitForTimeout(200);
-  expect(await seen(page)).toBe(false); expect(await page.evaluate(() => (document.querySelector('.paperhud') as HTMLElement).style.display)).toBe('none'); expect(await run(page, (k) => k.kart.state().state)).toBe('race');
+  await run(page, (k) => k.fx.set('medium')); if (!(await files(page, 'kart'))) return; await race(page, 0); await page.waitForTimeout(200); expect(await seen(page)).toBe(true); await run(page, (k) => k.fx.set('low'));
+  await expect.poll(() => seen(page), { timeout: 8000 }).toBe(false); expect(await page.evaluate(() => (document.querySelector('.paperhud') as HTMLElement).style.display)).toBe('none'); expect(await run(page, (k) => k.kart.state().state)).toBe('race');
 });
 
 test('a lost 3D picture (the phone took it away): the race goes on in the old look', async ({ page }) => {
@@ -49,6 +49,14 @@ test('a lost 3D picture (the phone took it away): the race goes on in the old lo
   expect(await seen(page)).toBe(false); expect((await look(page)).on).toBe(false); const t = await run(page, (k) => { k.step(60, {}); return k.kart.state().state; }); expect(t).toBe('race');
   /* the game's own picture is painted again, not left empty */
   expect(await page.evaluate(() => { const c = document.querySelector('#cv') as HTMLCanvasElement, d = c.getContext('2d')!.getImageData(c.width >> 1, c.height >> 1, 8, 8).data; return d[3]; })).toBe(255);
+});
+
+test('the picture goes closer on a rising stage and on a tall screen; the camera of the rules (it says where the bottom is) does not', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); await open(page, 'medium'); test.skip(!(await files(page, 'kart')), 'no 3D in this browser');
+  const see = () => run(page, (k) => { const s = k.smash.state(), f = s.fighters[0]; return { eye: k.smash.eye(), z: s.cam.z, gone: f.ko > 0 || f.out }; });
+  for (const a of [11, 13]) { await fight(page, a); await run(page, (k) => { k.smash.tweak(0, { inv: 9999 }); }); await page.waitForTimeout(500); const s = await see(); expect(s.gone).toBe(false); expect([a, s.eye.z > 1.3]).toEqual([a, true]); expect(s.z, 'the rules: never closer than 1 here').toBeLessThanOrEqual(1); }
+  await fight(page, 0); await page.waitForTimeout(400); expect((await see()).eye.z).toBeGreaterThan(1.3);
+  await run(page, (k) => k.fx.set('low')); await page.waitForTimeout(300); expect((await see()).eye, 'the old look keeps its own view').toBeNull();
 });
 
 test('his own stage and his own track, with everything chosen, are the same in both looks', async ({ page }) => {

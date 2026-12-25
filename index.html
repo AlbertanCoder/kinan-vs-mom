@@ -11764,8 +11764,8 @@ function glitchyShowWay(sp) {
   if (arenaSpot(sp)) { arenaHelp(L.arena); return; }   /* B1: in a boss fight Glitchy pesters the boss instead */
   const tx = Math.floor(sp.x / T);
   /* the deadly gap nearest the spot: nothing to stand on in the bottom two rows */
-  /* Christmas: a pit there is a trench with a floor far down, which the test never saw: he promised a safe path and made none (2026-12-24) */
-  const xm = isXmas(L.levelId) && L.s2, trench = (c) => L.s2.hazards.some((Z) => !Z.soft && c * T + 8 > Z.x0 && c * T + 8 < Z.x1);
+  /* Worlds 12 to 15 and Christmas: a pit there is a trench with a floor far down, which the test never saw: he promised a safe path and made none (2026-12-24, 12-26) */
+  const xm = !!L.s2, trench = (c) => L.s2.hazards.some((Z) => !Z.soft && c * T + 8 > Z.x0 && c * T + 8 < Z.x1);
   const pit = (c) => c > 0 && c < L.w - 1 && (xm ? trench(c) : !solid(c, ROWS - 1) && !solid(c, ROWS - 2) && tileAt(c, ROWS - 1) !== 7 && tileAt(c, ROWS - 2) !== 7);
   let best = null;
   for (let d = 0; d <= 8 && best == null; d++) { if (pit(tx - d)) best = tx - d; else if (pit(tx + d)) best = tx + d; }
@@ -12313,7 +12313,7 @@ function openCheckpointLoadout() {
   if (smash || kart) { toast('🐾 <b>Pet loadout</b> is for Story mode — pets follow Kinan on the world map and stages.', 2200); return false; }
   const onMap = L && L.explorer;
   const allowed = onMap || (cpHit && boss !== 'fight' && !L.custom && !LV[L.i].challenge);
-  if (!allowed) { toast('Pets can be changed on the world map, or at activated checkpoints outside bosses and challenges.', 2200); return false; }
+  if (!allowed) { toastHold = 0; toast('Pets can be changed on the world map, or at activated checkpoints outside bosses and challenges.', 2200); return false; }
   autoSave();
   petLoadoutScreen(() => { showGame(true); applyPetLoadout(); run(); setPaused(true, true); });   /* back in the stage, still paused (run(): the screen had stopped the loop) */
   return true;
@@ -12372,7 +12372,7 @@ function updatePets() {
         const nearBosses = boss === 'fight' ? bosses.filter((b) => !b.out && Math.abs(b.x - P.x) < 170) : [];
         if (nearFoes.length || nearBosses.length) {
           nearFoes.forEach((f) => {
-            f.stun = Math.max(f.stun || 0, 90); if (f.vx) f.goVx = f.vx;   /* (where he was going: updateFoes gives it back in the Christmas levels) */
+            f.stun = Math.max(f.stun || 0, 90); if (f.vx) f.goVx = f.vx;   /* (where he was going: updateFoes gives it back) */
             f.vx = 0; f.charge = 0;
             popIn(f.x - 8, f.y - 10, 'WOOF! STUNNED', 40, '#7be3a3');
           });
@@ -13001,14 +13001,14 @@ function updateVac() {
       if (!f.alive || f.def.tough || f.x < camX - 10 || f.x > camX + W + 10) return;
       /* pulled toward the nozzle THROUGH moveX, so a wall stops it (the glitch hunt caught a 1-3 egg dragged into a wall and
          left inside it when the special ended); flyers float over the scenery by design */
-      if (f.vx && xLevel()) f.vacKeep = f.vx;
+      if (f.vx) f.vacKeep = f.vx;
       if (f.def.beh === 'flyer') f.x += clamp(nozzle - f.x, -3, 3);
       else { f.vx = clamp(nozzle - f.x, -3, 3); moveX(f); }
       f.vx = 0;
       if (Math.abs(f.x - nozzle) < 10) { killFoe(f, 'SLURP!'); n++; }
     });
     if (n) dad.sucked = (dad.sucked || 0) + n;
-    /* the Christmas special: whoever gets away from the hose goes on the way they were going (they stood in one spot for good, a bird
+    /* whoever gets away from the hose goes on the way they were going (they stood in one spot for good, a bird
        now and then inside a wall) */
     if (dad.vac === 0) foes.forEach((f) => { if (!f.vacKeep) return; if (f.alive && f.vx === 0) { f.vx = f.vacKeep; if (f.def.beh === 'flyer') f.originX = f.x; } f.vacKeep = 0; });
     if (dad.vac === 0 && dad.sucked) toast('<b>DAD SPECIAL:</b> Hydro vac! 💨 Sucked up ' + dad.sucked + '!', 1900);
@@ -14691,7 +14691,7 @@ function pzTick() {
     if (R.hop > 0) R.hop--; if (R.lock > 0) R.lock--; if (R.nudge > 0) R.nudge--;
     if (V.tick) V.tick(R, inside);
     if (R.state === 'open') { if (R.open < 60) { R.open++; if (R.open === 40) for (let r = R.fr - 4; r < R.fr; r++) pzTile(R.c0 + PZ_COLS - 1, r, 0); if (R.open % 6 === 0) dust(R.x0 + PZ_COLS * T - 8, R.fy, 2); } if (R.open === 40) { cpHit = true; spawn = { x: R.x0 + PZ_COLS * T - 40, y: R.fy - P.h }; } }
-    for (const f of foes) if (f.alive && f.x + f.w > R.x0 + 12 && f.x < R.x0 + (PZ_COLS + (R.state === 'open' && inside ? 10 : 0)) * T && f.y + f.h > R.fy - PZ_UP * T) killFoe(f, 'SHHH!');   /* no monsters where he has to think, and none waiting right behind the door when it opens */
+    for (const f of foes) if (f.alive && f.x + f.w > R.x0 + (inside ? -48 : 12) && f.x < R.x0 + (PZ_COLS + (R.state === 'open' && inside ? 10 : 0)) * T && f.y + f.h > R.fy - PZ_UP * T) killFoe(f, 'SHHH!');   /* no monsters where he has to think, none waiting right behind the door when it opens, and while he is in there none in the way in either */
     if (!inside || P.dead) { R.g0 = true; continue; }
     if (R.state === 'new') { R.state = 'live'; toastHold = 0; toast('🧩 <b>' + PZ_NAMES[R.kind] + '</b>', 2600, true); pzFirst(R); SFX.gift(); R.hop = 40; if (V.enter) V.enter(R); }
     if (R.out) pzReturn(R);
@@ -18210,12 +18210,12 @@ function updateFoes() {
     f.t++;
     if (f.hurtT > 0) f.hurtT--;
     if (f.dizzy > 0) { foeDizzyTick(f); continue; }   /* taekwondo: kicked — knocked back, then dizzy (stompable, harmless) */
-    /* Christmas (Shad, 2026-12-24: the snowballs froze when the dog barked, and "they didn't ever unstuck"): a stunned foe keeps its walk for
-       afterwards, and falls to the floor if it was in the air */
-    const xm = isXmas(L.levelId); if (xm && (f.stun > 0 || f.distract > 0)) { if (f.vx) f.goVx = f.vx; else if (!f.goVx && !f.perchVx && f.def.beh === 'walker' && f.baseVx) f.goVx = Math.abs(f.baseVx) * (f.face < 0 ? -1 : 1); if (f.def.beh !== 'flyer') { f.vy = Math.min(6.5, (f.vy || 0) + 0.3); f.vx = 0; moveY(f); } }
+    /* (Shad, 2026-12-24: the snowballs froze when the dog barked, and "they didn't ever unstuck"; 2026-12-26: in every world, not only at
+       Christmas): a stunned foe keeps its walk for afterwards, and falls to the floor if it was in the air */
+    if (f.stun > 0 || f.distract > 0) { if (f.vx) f.goVx = f.vx; else if (!f.goVx && !f.perchVx && f.def.beh === 'walker' && f.baseVx) f.goVx = Math.abs(f.baseVx) * (f.face < 0 ? -1 : 1); if (f.def.beh !== 'flyer') { f.vy = Math.min(6.5, (f.vy || 0) + 0.3); f.vx = 0; moveY(f); } }
     if (f.stun > 0) { f.stun--; f.vx = 0; f.charge = 0; continue; }
     if (f.distract > 0) { f.distract--; f.vx = 0; continue; }
-    if (xm && f.goVx) { if (!f.vx) f.vx = f.goVx; f.goVx = 0; }
+    if (f.goVx) { if (!f.vx) f.vx = f.goVx; f.goVx = 0; }
     const beh = f.def.beh; if (f.def.mine) BE.makers.foeTick(f);
     if (beh === 'flyer') {
       if (f.flee) {   /* a magpie getting away (with a candle, if it got one) */
@@ -38214,12 +38214,14 @@ function drawDaylight(th) {
 /* someone out of the picture (knocked high, or far up a sinking tower): a little arrow in their colour at the edge,
    with their first letter */
 function drawOffscreen() {
-  const S = smash, C = S.cam, z = C.z;
+  const S = smash, C = S.cam, z = C.z, put = [];
   for (const f of S.fighters) {
     if (f.out || f.ko > 0 || f.x < -999) continue;
     const sx = (f.x + f.w / 2 - C.left) * z, sy = (f.y + f.h / 2 - C.top) * z;
     if (sx >= 0 && sx <= W && sy >= PT + 31 && sy <= H) continue;
-    const ax = clamp(sx, PL + 10, W - PR - 10), ay = clamp(sy, PT + 42, H - 10), ang = Math.atan2(sy - ay, sx - ax);
+    let ax = clamp(sx, PL + 10, W - PR - 10), ay = clamp(sy, PT + 42, H - 10);
+    for (let k = 0; k < 4 && put.some((q) => Math.abs(q[0] - ax) < 17 && Math.abs(q[1] - ay) < 17); k++) ax += ax > W / 2 ? -18 : 18;   /* two at one place stand next to each other */
+    put.push([ax, ay]); const ang = Math.atan2(sy - ay, sx - ax);
     ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang);
     ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -6); ctx.lineTo(-5, 6); ctx.closePath();
     ctx.lineWidth = 2; ctx.strokeStyle = '#1b1220'; ctx.stroke();
@@ -38252,10 +38254,29 @@ function drawSmashSteps() {
     S.cam.left = keep.c[0]; S.cam.top = keep.c[1]; S.cam.z = keep.c[2];
   }
 }
+/* the paper look's own eye (2026-12-25): on a tall screen and on the sinking stages the game's camera stands so far back that everyone is tiny,
+   so the picture goes closer to this screen's own fighter (arrows at the edge show the others). Only the picture: smash.cam stays the camera of the
+   rules (on a sinking stage it also says where the bottom is) */
+function smashEye(cam) {
+  const S = smash, me = myFighter(), tall = VH > VW * 1.2;
+  if (!(L.sink || tall) || S.local2 || !me || me.out || !paperFor(S)) { S.eye = null; return cam; }
+  let z = Math.max(cam.z, tall ? 1.45 : 1.08); const at = (q) => (q * VH - PY) / z, gone = me.ko > 0 || me.x < -999, E = S.eye;
+  let left = cam.left + W / cam.z / 2 - W / z / 2, top = L.sink ? cam.top + H / cam.z - H / z : GROUND * T - at(tall ? 0.64 : 0.8);
+  if (!gone) {
+    const mx = me.x + me.w / 2, feet = me.y + me.h; let near = null, d = 1e9;
+    S.fighters.forEach((f) => { if (f === me || f.out || f.ko > 0 || f.x < -999) return; const q = Math.hypot(f.x - me.x, f.y - me.y); if (q < d) { d = q; near = f; } });
+    const go = near ? clamp((near.x - me.x) / 2, -W / z * 0.2, W / z * 0.2) : 0; left = clamp(mx + go - W / z / 2, AX() - 40, Math.max(AX() - 40, AX() + W + 40 - W / z));
+    if (L.sink) { top = feet - at(tall ? 0.58 : 0.66) + (near ? clamp((near.y - me.y) / 2, -24, 0) : 0); if (L.sink.y - feet < 190) top = Math.max(top, L.sink.y + 14 - at(tall ? 0.78 : 0.97)); }   /* the danger comes into view early */
+    top = Math.min(top, me.y - 24 - at(tall ? 0.24 : 0.3));
+  } else { z = cam.z; left = cam.left; top = cam.top; }   /* knocked out: he watches the whole stage until he is back */
+  const now = performance.now(), dt = E ? now - E.now : 1e9, k = dt > 250 || Math.abs(S.t - (E ? E.t : 0)) > 30 ? 1 : 1 - Math.exp(-dt / 190);
+  S.eye = E && k < 1 ? { left: E.left + (left - E.left) * k, top: E.top + (top - E.top) * k, z: E.z + (z - E.z) * k } : { left: left, top: top, z: z }; S.eye.now = now; S.eye.t = S.t;
+  return S.eye;
+}
 function drawSmashNow() {
-  const cam = smash.cam, z = cam.z;
+  const rules = smash.cam, cam = smashEye(rules), z = cam.z;
   smash.cam = { left: cam.left - PX / z, top: cam.top - PY / z, z: z };   /* what the whole screen shows: the camera's own view and more on every side */
-  try { drawSmashView(cam); } finally { smash.cam = cam; if (inPaper) ctx = mainCtx; }
+  try { drawSmashView(cam); } finally { smash.cam = rules; if (inPaper) ctx = mainCtx; }
 }
 /* how his own stages and tracks look without the paper look: the hour as a tint, what falls from the sky, and the things he put there */
 const PARTY_TINT = [null, '#ffd9b8', '#fffbe8', '#ffbf9f', '#5a66c8'];
@@ -42764,6 +42785,7 @@ window.__k11 = window.__k11DevOnly() ? {
       shots: smash.shots.map((s) => s.kind), itemsOn: smash.itemsOn, traps: smash.traps.map((t) => t.kind), fx: smash.fx.map((e) => e.kind), teams: smash.teams, level: smash.level, winTeam: smash.winTeam,
       sink: L && L.sink ? { kind: L.sink.kind, y: Math.round(L.sink.y), wait: L.sink.wait, cleared: L.sink.cleared } : null, cam: { left: Math.round(smash.cam.left), top: Math.round(smash.cam.top), z: Math.round(smash.cam.z * 100) / 100 },
       drops: smash.drops.map((d) => ({ kind: d.kind, x: Math.round(d.x), y: Math.round(d.y), landed: !!d.landed, life: d.life })) } : null),
+    eye: () => (smash && smash.eye ? { left: smash.eye.left, top: smash.eye.top, z: smash.eye.z } : null),   /* where the paper picture looks from, when it isn't the camera of the rules */
     drop: (kind, x) => !!(smash && spawnDrop(kind, x)),
     tweak: (slot, o) => { const f = smash && smash.fighters[slot]; if (f) Object.assign(f, o); return !!f; },
     set: (o) => { if (smash) Object.assign(smash, o); return !!smash; },
