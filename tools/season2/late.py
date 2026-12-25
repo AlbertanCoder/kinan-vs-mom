@@ -89,3 +89,6 @@ def court(a, look, width=30, cols=25, pit=None):
     a.cps = [[2, 12], [c0 - 3, 12]]; a.c = x + width + 4
     return c0
 def monkey(a): court(a, 'monkey')
+def snowmonkey(a):
+    c = court(a, 'snowmonkey') + 1   # the first column of the yard: 8 of bank, 9 of spring, 8 of bank, and a bamboo bar over the spring
+    a.l_bars.append([c + 7, c + 17, 8])

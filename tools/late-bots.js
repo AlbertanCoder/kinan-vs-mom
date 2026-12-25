@@ -75,6 +75,17 @@ window.BOTS = {
     if (st === 'pick' && !F.fly.length) { const x = F.bs[F.on].x; if (P.onGround) { if (Math.abs(cx - x) < 24) go(x + (cx < x ? -36 : 36), 2); else if (go(x + (cx < x ? -36 : 36), 6)) k.jump = 1; } else { go(x, 3); k.jump = P.vy < 0 ? 1 : 0; } return k; }
     const ok = (x) => F.fly.every((m) => Math.abs(x - m.x1) > 24); if (!ok(cx)) { let best = null; for (let x = F.lo + 14; x < F.hi - 14; x += 6) if (ok(x) && (best == null || Math.abs(x - cx) < Math.abs(best - cx))) best = x; if (best != null) go(best, 3); }
     return k; }; },
+  snowmonkey(timid) { return (c) => {
+    const { P, F } = c, k = {}, cx = c.cx, st = F.st; const go = (x, tol) => { if (cx < x - tol) k.right = 1; else if (cx > x + tol) k.left = 1; else return true; return false; }, side = (x) => (x < F.mid ? 0 : 1);
+    if (P.s2bar) { const to = F.in >= 0 ? side(F.x) : side(cx), J = F.jet, x = J ? J.x : 0; if (J && J.n < J.w + 44 && Math.abs(cx - x) > 18 && (to ? x > cx : x < cx) && Math.abs(cx - x) < 40 && (timid || J.n + (Math.abs(cx - x) + 24) / 1.7 > J.w)) return k; k[to ? 'right' : 'left'] = 1; return k; }
+    const bad = F.fly.map((m) => [m.x1, 24]), ok = (x) => bad.every(([b, w]) => Math.abs(x - b) > w) && (x < F.p0 - 8 || x > F.p1 + 8);
+    if ((st === 'hide' || st === 'up') && !F.fly.length) {
+      if (side(cx) !== side(F.x)) { if (!P.onGround) { k[side(F.x) ? 'right' : 'left'] = 1; return k; } if (go(side(cx) ? F.p1 + 14 : F.p0 - 14, 5)) k.jump = 1; return k; }
+      if (st === 'up') { const sx = F.x + (cx < F.x ? -34 : 34); if (!P.onGround) { go(F.x, 3); k.jump = P.vy < 0 ? 1 : 0; } else if (go(sx, 8)) k.jump = 1; return k; }
+      if (P.onGround) go(F.x + (side(F.x) ? (F.x > F.hi - 60 ? -40 : 40) : (F.x < F.lo + 60 ? 40 : -40)), 6); return k;
+    }
+    if (!ok(cx)) { let best = null; for (let x = F.lo + 12; x < F.hi - 12; x += 6) if (ok(x) && side(x) === side(cx) && (best == null || Math.abs(x - cx) < Math.abs(best - cx))) best = x; if (best != null) go(best, 3); }
+    return k; }; },
   idle() { return () => ({}); }
 };
 /* a climb by waypoints: ['walk', k] ['up', k, row] (ladder or vine) ['hop', k, row] ['bar', k0, k1] ... ; k: columns from the tower's left wall */

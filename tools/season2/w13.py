@@ -70,7 +70,7 @@ a.say(2, 'ANNIE', 'Osaka Castle! Toyotomi Hideyoshi started building it in 1583.
 a.run(12); a.ropes(10); a.run(10, fly=True); a.stairs(); a.bars(10); a.run(12)
 a = L.act('THE SNOWY COURTYARD')
 a.say(2, 'GLITCHY', '(from a snow pile) Beep! Kinan! Snowballs! Many snowballs!')
-a.run(6); arena(a, 'snowmonkey'); a.run(12)
+a.run(6); late.snowmonkey(a); a.run(12)
 L.write(OUT + 'fort.js', HD)
 
 # ---- 13-5 THE ROBOT CAFE ----
