@@ -46,6 +46,7 @@ test('every Super is worth about one knockout against three rivals who are hurt'
   await open(page);
   const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, W = ['kinan', 'shad', 'chenoa', 'mom', 'dad'], out: Any = {};
     for (const who of W) { let ko = 0; const n = 22; for (let i = 0; i < n; i++) { w.__seed(i * 31 + 5); w.fight({ arena: i % 11, level: 'hard', teams: true, players: [{ who, team: 1 }, ...W.filter((q) => q !== who).slice(0, 3).map((q) => ({ who: q, cpu: true, team: 2 }))] });
+      const at = [w.f(0), w.f(1)]; [1, 0].forEach((s, j) => k.smash.tweak(s, { x: at[j].x, y: at[j].y }));   /* among them, not at the end of the row (since 2026-12-25 player 1 starts on the left) */
       for (const s of [1, 2, 3]) k.smash.tweak(s, { dmg: 80 }); k.step(30 + i * 7, {}); const me = w.f(0), near = k.smash.state().fighters.slice(1).filter((f: Any) => f.ko === 0).sort((a: Any, b: Any) => Math.abs(a.x - me.x) - Math.abs(b.x - me.x))[0];
       k.smash.tweak(0, { meter: 100, inv: 400, dmg: 0, face: near && near.x < me.x ? -1 : 1 }); const s0 = k.smash.state().fighters.map((f: Any) => f.stocks); k.smash.setInput(0, { fireBuf: 10 }); k.step(240, {}); k.smash.state().fighters.forEach((f: Any, j: number) => { if (j) ko += s0[j] - f.stocks; }); }
       out[who] = ko / n; } return out; });

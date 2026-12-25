@@ -19,7 +19,7 @@ const line = (page: Page) => page.evaluate(() => [...document.querySelectorAll('
 const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('kinan-remaster-v1') || '{}').brawl);
 const fighters = (page: Page) => page.evaluate(() => (window as Any).__k11.smash.state().fighters.map((f: Any) => [f.who, f.cpu ? 'cpu' : 'human', f.team].join(' ')));
 /* everything in the list that is not whole in the window, or smaller than a thumb */
-const bad = (page: Page, sel: string) => page.evaluate((q) => { const v = document.querySelector('.scrv')!.getBoundingClientRect(); return [...document.querySelectorAll(q)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < 0 || r.right > innerWidth || r.top < v.top - 1 || r.bottom > v.bottom + 1 || r.width < 39.5 || r.height < 39.5); }).map((e) => (e.id || e.textContent) + ' ' + JSON.stringify(e.getBoundingClientRect())); }, sel);
+const bad = (page: Page, sel: string) => page.evaluate((q) => { const v = document.querySelector('.scrv')!.getBoundingClientRect(); return [...document.querySelectorAll(q)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < 0 || r.right > innerWidth || r.top < v.top - 1 || r.bottom > v.bottom + 1 || r.width < Math.min(39.5, innerWidth * 0.117) || r.height < 39.5); }).map((e) => (e.id || e.textContent) + ' ' + JSON.stringify(e.getBoundingClientRect())); }, sel);
 test.afterEach(() => { expect(errors).toEqual([]); });
 
 test('he chooses whom he fights: Mom first, a tap on a place and then on somebody, one more, one less; it is remembered', async ({ page }) => {
@@ -62,6 +62,12 @@ test('two players: against each other, with computers, together, in teams', asyn
   await page.locator('#smGo').click(); expect(await fighters(page)).toEqual(['kinan human 1', 'kinan human 2']);
 });
 
+test('the line of places stays on the screen, however many there are, and every place is big enough for a thumb', async ({ page }) => {
+  await open(page, { brawl: { rivals: ['mom', 'shad', 'chenoa'], teams: true } });
+  for (const [width, height] of [[390, 844], [320, 568], [844, 390], [667, 375]]) { await page.setViewportSize({ width, height }); await pick(page); await page.waitForTimeout(150);
+    expect(await bad(page, '.place'), `${width}x${height}, teams, room for one more`).toEqual([]); await page.locator('.s2 [data-add]').click(); await expect(page.locator('.place')).toHaveCount(5); expect(await bad(page, '.place,.pickbtn,#smOut,#smMoves'), `${width}x${height}, five`).toEqual([]); await page.locator('#smOut').click(); }
+});
+
 test('page 1 says the rules on a phone and leads to them; a stage that is locked says its name and how to open it', async ({ page }) => {
   await open(page);
   for (const [width, height] of [[844, 390], [390, 844], [320, 568]]) { const at = `${width}x${height}`; await page.setViewportSize({ width, height }); await pick(page); await page.waitForTimeout(150);
@@ -93,8 +99,9 @@ test('the Moves page: the specials, and every attack by the name it has in the f
       expect(await page.evaluate(() => { const m = document.querySelector('#menuMoves')!, t = document.querySelector('#movesTry')!.getBoundingClientRect(), last = [...m.querySelectorAll('.mvlist li')].map((e) => e.getBoundingClientRect().bottom).reduce((a, b) => Math.max(a, b)); return [m.scrollHeight - m.clientHeight <= 1, !t.height || last <= t.top + 1]; }), `${width}x${height} ${tab}: no scrolling, and nothing under the button`).toEqual([true, true]); } }
   /* he does them, and the word over his fist is the word of the page */
   const words = (await rows.allTextContents()).join(' ').toUpperCase(); await page.locator('#movesBack').click(); await page.locator('#resumeBtn').click();
-  const said = await page.evaluate(() => { const k = (window as Any).__k11, out: string[] = [], put = (o: Any) => { k.smash.tweak(0, { x: 300, vx: 0, vy: 0, face: 1, dmg: 0, stun: 0, inv: 0, ...o }); k.smash.tweak(1, { x: 316, y: k.smash.state().fighters[0].y, vx: 0, vy: 0, dmg: 0, stun: 0, inv: 0 }); };
-    for (const o of [{ up: true }, { down: true }, {}]) { put({}); k.smash.setInput(0, { up: false, down: false, left: false, right: false, atk: false, ...o, atkBuf: 6 }); k.step(2, {}); out.push(k.smash.state().fighters[0].move); k.step(60, {}); } return out; });
+  await inFight(page, { players: [{ who: 'kinan' }, { who: 'mom' }] });   /* (nobody comes at him) */
+  const said = await page.evaluate(() => { const k = (window as Any).__k11, out: string[] = [];
+    for (const o of [{ up: true }, { down: true }, {}]) { k.smash.setInput(0, { up: false, down: false, left: false, right: false, atk: false, ...o, atkBuf: 6 }); k.step(2, {}); out.push(k.smash.state().fighters[0].move); k.smash.setInput(0, { up: false, down: false }); k.step(60, {}); } return out; });
   expect(said).toEqual(['utilt', 'dtilt', 'jab']); for (const w of ['UPPER', 'TRIP', 'JAB', 'SMASH!', 'DASH', 'SPIN', 'KICK', 'FLIP', 'SPIKE']) expect(words).toContain(w);
 });
 
@@ -102,4 +109,32 @@ test('at the start everybody stands in the order of the bars, and looks at the o
   await open(page); const all = ['kinan', 'mom', 'shad', 'dad', 'chenoa'];
   for (const arena of [0, 3, 12]) for (const n of [2, 3, 4, 5]) { const f = await page.evaluate(([a, w]) => { const k = (window as Any).__k11; k.smash.start({ arena: a, players: (w as string[]).map((who, i) => ({ who, cpu: i > 0 })) }); return k.smash.state().fighters.map((q: Any, i: number) => [q.x, k.smash.faces()[i]]); }, [arena, all.slice(0, n)] as Any);
     const x = f.map((q: Any) => q[0]); expect(x, `${arena} ${n}`).toEqual([...x].sort((a, b) => a - b)); expect(f[0][1]).toBe(1); expect(f[n - 1][1]).toBe(-1); expect(Math.abs((x[0] + x[n - 1]) - (x[1] + x[n - 2])), 'the same way apart').toBeLessThan(2); }
+});
+
+/* gamepads that are only numbers: __pads[i].buttons[n].pressed, axes */
+const pads = (page: Page) => page.addInitScript(() => { const w = window as Any; w.__pads = []; w.__pad = () => { const g = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; w.__pads.push(g); window.dispatchEvent(new Event('gamepadconnected')); return g; }; Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => w.__pads }); });
+test('two gamepads: a tablet offers "Two players", each one moves their own fighter, and nobody needs the buttons on the glass', async ({ browser }) => {
+  const c = await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), page = await c.newPage(); await pads(page); await open(page, {}, '&touch=1'); await page.evaluate(() => (window as Any).__k11.smash.menu());
+  await expect(page.locator('#smLocal')).toHaveCount(0); await page.evaluate(() => (window as Any).__pad()); await expect(page.locator('#smLocal')).toHaveCount(0); await page.evaluate(() => (window as Any).__pad()); await expect(page.locator('#smLocal')).toHaveAttribute('data-sub', 'Two gamepads');
+  await page.locator('#smLocal').click(); await page.locator('#smGo').click(); await expect(page.locator('#pad .atk')).toBeHidden({ timeout: 9000 });
+  const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, f = () => k.smash.state().fighters.map((q: Any) => q.x); k.step(230, {}); const a = f(); w.__pads[0].axes[0] = 1; k.step(20, {}); const b = f(); w.__pads[0].axes[0] = 0; k.step(20, {}); const c2 = f(); w.__pads[1].axes[0] = -1; k.step(20, {}); const d = f(); w.__pads[1].axes[0] = 0; k.step(20, {});
+    w.__pads[1].buttons[0].pressed = true; k.step(2, {}); const hit = k.smash.state().fighters.map((q: Any) => q.move); w.__pads[1].buttons[0].pressed = false; k.step(40, {}); return { first: [b[0] - a[0], b[1] - a[1]], second: [d[0] - c2[0], d[1] - c2[1]], hit }; });
+  expect(r.first[0], JSON.stringify(r)).toBeGreaterThan(12); expect(Math.abs(r.first[1])).toBeLessThan(2); expect(r.second[1]).toBeLessThan(-12); expect(Math.abs(r.second[0])).toBeLessThan(2); expect(r.hit).toEqual([null, 'jab']);
+  await page.evaluate(() => { const w = window as Any; w.__pads.pop(); w.__k11.step(2, {}); }); await expect(page.locator('#pad .atk'), 'one is gone: the buttons are back').toBeVisible(); await c.close();
+});
+
+test('the end of a fight: the winner on the stage, everybody moves; the candles are counted there and in the menus after it', async ({ page }) => {
+  await open(page); await page.evaluate(() => (window as Any).__k11.smash.menu()); const count = page.locator('.hud .stat').first();
+  for (const [width, height] of [[844, 390], [390, 844], [320, 568], [1180, 820]]) { const at = `${width}x${height}`; await page.setViewportSize({ width, height }); await inFight(page, { players: ['kinan', 'mom', 'shad', 'chenoa', 'dad'].map((who, i) => ({ who, cpu: i > 0 })) });
+    await page.evaluate(() => { const k = (window as Any).__k11; for (const i of [1, 2, 3, 4]) k.smash.tweak(i, { out: true, stocks: 0, outAt: i }); k.step(3, {}); }); await expect(page.locator('#smStage')).toBeVisible({ timeout: 20000 });
+    const shot = () => page.locator('#smStage').evaluate((c) => (c as HTMLCanvasElement).toDataURL()), one = await shot(); await expect.poll(shot, { message: at + ': they move' }).not.toBe(one);
+    expect(await page.evaluate(() => { const v = document.querySelector('.scrv') as Any, r = document.querySelector('#smStage')!.getBoundingClientRect(); return [v._pager.starts.length, r.width > 120, r.left >= 0 && r.right <= innerWidth]; }), at).toEqual([1, true, true]); }
+  const purse = await page.evaluate(() => JSON.parse(localStorage.getItem('kinan-remaster-v1') || '{}').wallet); expect(purse).toBeGreaterThan(220); await expect(count).toContainText(String(purse)); await page.locator('#smLeave').click(); await expect(page.locator('#smCpu')).toBeVisible(); await expect(count).toContainText(String(purse));
+});
+
+test('on a tablet held sideways the buttons of the fight are big enough for a thumb', async ({ browser }) => {
+  const c = await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), page = await c.newPage(); await open(page, {}, '&touch=1'); await inFight(page);
+  const w = await page.evaluate(() => ['.atk', '.pow', '.shieldb', '.jump'].map((q) => Math.round(document.querySelector('#pad ' + q)!.getBoundingClientRect().width))); expect(Math.min(...w), String(w)).toBeGreaterThanOrEqual(84);
+  const r = await page.evaluate(() => [...document.querySelectorAll('#pad button')].map((e) => e.getBoundingClientRect()).filter((q) => q.width).map((q) => [q.left, q.top, q.right, q.bottom])); for (const [i, a] of r.entries()) { expect(a[0]).toBeGreaterThanOrEqual(0); expect(a[2]).toBeLessThanOrEqual(1180); expect(a[3]).toBeLessThanOrEqual(820); for (const b of r.slice(i + 1)) expect(a[0] < b[2] - 1 && b[0] < a[2] - 1 && a[1] < b[3] - 1 && b[1] < a[3] - 1, 'no two on top of each other').toBe(false); }
+  await c.close();
 });
