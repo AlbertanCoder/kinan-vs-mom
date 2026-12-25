@@ -1570,6 +1570,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
         <button class="mitem" id="howBtn" type="button">How to play</button>
         <button class="mitem" id="introBtn" type="button">Watch the intro</button>
         <button class="mitem" id="endingBtn" type="button" hidden>Watch the ending</button>
+        <button class="mitem" id="finaleBtn" type="button" hidden>Watch the finale</button>
         <button class="mitem" id="galleryBtn" type="button" hidden>Memory gallery</button>
         <button class="mitem" id="titleBtnP" type="button">Title screen</button>
       </div>
@@ -5674,14 +5675,18 @@ const cutBox = document.getElementById('cut'), cutCv = document.getElementById('
 const cutCtx = cutCv.getContext('2d');
 /* a scene is 432 x 240; on another shape of screen its outermost rows of pixels run on to the edges, so there are never black bars (2026-12-24, Shad: "the entire game fits every screen it's on") */
 const cutBack = document.getElementById('cutBack'), cutBackCtx = cutBack.getContext('2d');
-function cutEdges() {
+function cutEdges(plain, side) {
   const a = cutBox.clientWidth, b = cutBox.clientHeight; if (!a || !b) return;
   /* a phone held sideways: the scene stands at the top and its floor goes on below it, so the words lie under their feet, not on them (2026-12-25, the Inspector) */
   const low = a > b && b <= 500, cw = Math.min(a, (low ? b - 48 : b) * 1.8), s = 432 / cw, w = Math.max(432, Math.round(a * s)), h = Math.max(240, Math.round(b * s)), x = Math.floor((w - 432) / 2), y = low ? 0 : Math.floor((h - 240) / 2);
   if (cutBack.width !== w || cutBack.height !== h) { cutBack.width = w; cutBack.height = h; }
   const g = cutBackCtx; g.imageSmoothingEnabled = false;
+  /* where the picture ends in one plain colour and something moves over its edge (the names of the credits, a photograph's frame), the edge is not pulled out: only that
+     colour goes on (2026-12-25: every name that came up from below was smeared into a bar code over the strip under the scene) */
+  if (plain) { g.drawImage(cutCv, 0, 0, 1, 1, 0, 0, w, h); return; }
   if (x > 0) { g.drawImage(cutCv, 0, 0, 1, 240, 0, y, x + 2, 240); g.drawImage(cutCv, 431, 0, 1, 240, x + 430, y, w - x - 430, 240); }
   if (y > 0) g.drawImage(cutCv, 0, 0, 432, 1, x, 0, 432, y + 2);
+  if (x > 0 && side) for (const f of [0, 1]) { g.save(); g.translate(f ? 2 * (x + 432) : 2 * x, y); g.scale(-1, 1); g.drawImage(side, x, 0); g.restore(); }   /* a street goes on as a street (its mirror picture, nobody in it) */
   const d = h - y - 238; if (d > 2) { g.drawImage(cutCv, 0, 239, 432, 1, x, y + 238, 432, d); if (x > 0) { g.drawImage(cutCv, 0, 239, 1, 1, 0, y + 238, x + 1, d); g.drawImage(cutCv, 431, 239, 1, 1, x + 431, y + 238, w - x - 431, d); } if (low) { g.fillStyle = 'rgba(5,6,15,.45)'; g.fillRect(0, 240, w, h - 240); } }
 }
 /* the bedroom, beat by beat: [what happens, the line spoken (or none), the shortest the beat lasts in ms] */
@@ -5695,7 +5700,7 @@ const Cut = {
   startedAt: 0, log: [], q: [], qTimer: 0, subTimer: 0, subUntil: 0, finT: 0, finishing: false, moving: false, notice: null, world: 0, film: null,
   state() { return { on: Cut.on, mode: Cut.mode, phase: Cut.phase, film: !!Cut.film, beat: Cut.beat >= 0 && Cut.beats[Cut.beat] ? Cut.beats[Cut.beat].name : null, t: Math.round(Cut.t), total: Math.round(Cut.total), replay: Cut.replay, lines: Cut.log.slice(), sub: cutSub.hidden ? '' : cutSub.textContent,
     belt: Cut.belt ? { rank: Cut.belt.rank, from: Cut.belt.from, catchup: Cut.belt.catchup, call: Cut.belt.call, line: Cut.belt.line, lines: Cut.belt.lines.slice(), team: (Cut.belt.team || []).slice() } : null,
-    ending: Cut.ending ? { beat: Cut.ending.beat, t: Math.round(Cut.ending.t), beats: Cut.ending.beats.map((b) => b.name), lines: Cut.ending.lines.slice(), skips: Cut.ending.skips, replay: !!Cut.ending.replay, peek: !!Cut.ending.peek, card: !!Cut.ending.card } : null }; }   /* belt: the last belt scene (block "BELT SCENES"); ending: the last ending (block "THE ENDING") */
+    ending: Cut.ending ? { beat: Cut.ending.beat, t: Math.round(Cut.ending.t), beats: Cut.ending.beats.map((b) => b.name), durs: Cut.ending.beats.map((b) => b.dur), lines: Cut.ending.lines.slice(), skips: Cut.ending.skips, replay: !!Cut.ending.replay, peek: !!Cut.ending.peek, card: !!Cut.ending.card } : null }; }   /* belt: the last belt scene (block "BELT SCENES"); ending: the last ending (block "THE ENDING") */
 };
 const cutLine = (id) => (STORY && STORY.lines[id]) || null;
 const cutMs = (id) => { const d = cutLine(id); return d ? Math.round(lineSecs(d) * 1000) : 0; };
@@ -6041,7 +6046,7 @@ const SABUMNIM = ['....kkkkkkkk....', '...kHHHHHHHHk...', '..kQHHHHHHHHQk..', '.
   'kswwwwwwwkwwwwsk', 'ksHHHHHHHHHHHHsk', '..kwwwwHwHwwwk..', '..kwwwwwwwwwwk..', '..kwwww..wwwwk..', '...wwww..wwww...', '...wwww..wwww...', '...ssss..ssss...'];
 /* each one in two parts: the top bows from the waist, the bottom (with the belt) stays put */
 const BELT_SP = { kTop: bake(KINAN_GI.slice(0, 12)), kBot: bake(KINAN_GI.slice(12)), sTop: bake(SABUMNIM.slice(0, 14)), sBot: bake(SABUMNIM.slice(14)) };
-const BELT_BEATS = [['in', 700], ['bow', 1400], ['tie', 1700], ['line', 0], ['bowback', 1400], ['banner', 2300], ['out', 500]];
+const BELT_BEATS = [['in', 700], ['bow', 1400], ['tie', 1700], ['line', 0], ['bowback', 1400], ['banner', 2300], ['out', 500]], BELT_BLACK_BEATS = { tie: 2400, banner: 4800 };   /* (the black belt, the biggest reward there is, takes its time: 2026-12-25) */
 /* the belt scene owed now: null, or { rank, catchup } (a save from before belts had none: one catch-up for 2+ castles) */
 function beltPending() {
   const r = beltRank(), seen = progress.beltSeen;
@@ -6060,7 +6065,7 @@ function cutBelt(rank, catchup, notice) {
   cutBox.hidden = false; cutBox.classList.remove('onmap'); cutSub.hidden = true;
   Story.cut();   /* a story line waits for Sabumnim (Story.blocked) */
   let at = 0;
-  Cut.beats = BELT_BEATS.map(([name, min]) => { const id = name === 'line' ? line : null; const b = { name, id, at, dur: id ? Math.max(2600, cutMs(id) + 400) : min }; at += b.dur; return b; });
+  Cut.beats = BELT_BEATS.map(([name, min]) => { const id = name === 'line' ? line : null; const b = { name, id, at, dur: id ? Math.max(2600, cutMs(id) + 400) : (rank >= BELT_BLACK && BELT_BLACK_BEATS[name]) || min }; at += b.dur; return b; });
   Cut.total = at; Cut.t = 0; Cut.beat = -1; Cut.last = 0;
   if (!beltFilm()) beltDraw();   /* the switch for the new scenes is on: a small 3D film instead. It comes back here (beltDraw) if it can't play */
   return true;
@@ -6171,7 +6176,7 @@ function beltHallBg() {
   for (let k = 0; k < 6; k++) { cutRect(c, '#3b2a1a', 187 + k * 10, 94, 9, 22); cutRect(c, '#f2dcab', 188 + k * 10, 95, 7, 20); cutRect(c, '#d9b77a', 191 + k * 10, 95, 1, 20); }
   cutRect(c, '#b8875a', 0, 150, 432, 22); cutRect(c, '#8f6440', 0, 150, 432, 2); cutRect(c, '#d9a877', 0, 171, 432, 1);
   for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) cutRect(c, (i + j) % 2 ? '#2f5fb3' : '#c8323c', i * 48, 172 + j * 34, 48, 34);
-  for (let i = 0; i <= 9; i++) cutRect(c, 'rgba(255,255,255,.16)', i * 48, 172, 1, 68);
+  for (let i = 1; i < 9; i++) cutRect(c, 'rgba(255,255,255,.16)', i * 48, 172, 1, 68);   /* (not at the very edge: pulled out over a wide screen it made the mats there pale) */
   cutRect(c, 'rgba(255,255,255,.16)', 0, 206, 432, 1); cutRect(c, 'rgba(0,0,0,.2)', 0, 172, 432, 3);
   return (beltHall = cv);
 }
@@ -6191,9 +6196,9 @@ function beltFig(c, top, bot, cx, floorY, face, s, bow, rank) {
   c.drawImage(top, -w / 2, -top.height * s, w, top.height * s);
   c.restore();
 }
-function beltSparkle(c, x, y, t) {
+function beltSparkle(c, x, y, t, k1 = 1) {
   for (let k = 0; k < 7; k++) {
-    const a = t / 140 + k * 0.9, r = 6 + ((t / 9 + k * 13) % 18);
+    const a = t / 140 + k * 0.9, r = (6 + ((t / 9 + k * 13) % 18)) * k1;
     const px = Math.round(x + Math.cos(a) * r), py = Math.round(y + Math.sin(a) * r * 0.6);
     cutRect(c, k % 2 ? '#fff3b0' : '#ffffff', px - 1, py, 3, 1); cutRect(c, k % 2 ? '#fff3b0' : '#ffffff', px, py - 1, 1, 3);
   }
@@ -6220,15 +6225,53 @@ function beltBanner(c, rank, alpha) {
   c.textAlign = 'center'; c.font = "700 24px 'Pixelify Sans', monospace";
   c.fillStyle = '#1b1220'; c.fillText('NEW BELT!', K.cx + 1, 13); c.fillStyle = '#f6c445'; c.fillText('NEW BELT!', K.cx, 12);
   c.textAlign = 'left'; c.font = lay.font; c.fillStyle = '#f4f1e8'; c.fillText(lay.label, lay.text.x, lay.text.y);
-  cutRect(c, '#1b1220', I.x, I.y, I.w, I.h); cutRect(c, nb.color, I.x + 1, I.y + 1, 12, I.h - 2); cutRect(c, nb.tip || nb.color, I.x + 13, I.y + 1, 12, I.h - 2); cutRect(c, nb.dark, I.x + 10, I.y, 6, I.h);
+  cutRect(c, nb.color === '#1d1a20' ? '#ffd95a' : '#1b1220', I.x, I.y, I.w, I.h);   /* (the black one had no edge on the dark sign) */
+  cutRect(c, nb.color, I.x + 1, I.y + 1, 12, I.h - 2); cutRect(c, nb.tip || nb.color, I.x + 13, I.y + 1, 12, I.h - 2); cutRect(c, nb.color === '#1d1a20' ? nb.light : nb.dark, I.x + 10, I.y, 6, I.h);
   for (let k = 0; k < nb.stripes; k++) cutRect(c, '#ffffff', I.x + 18 + k * 2, I.y + 1, 1, I.h - 2);
   c.restore(); c.textAlign = 'left';
   return lay;
 }
+/* a belt by itself, lying flat, the knot in the middle at cx */
+function beltBar(c, cx, y, w, h, nb) {
+  const x = Math.round(cx - w / 2), m = Math.round(w / 2), k = Math.max(4, Math.round(h * 0.9)); y = Math.round(y);
+  cutRect(c, nb.tip || nb.color === '#1d1a20' ? '#ffd95a' : '#1b1220', x - 1, y - 1, w + 2, h + 2); cutRect(c, nb.color, x, y, m, h); cutRect(c, nb.tip || nb.color, x + m, y, w - m, h); cutRect(c, nb.dark, x + m - (k >> 1), y - 1, k, h + 2);
+  for (let i = 0; i < nb.stripes; i++) cutRect(c, '#ffffff', x + w - 4 - i * 4, y, 2, h);
+}
+/* the tablet he calls on, from near: Sabumnim fills the picture as anybody does on a call (2026-12-25: he stood far back in the hall, as small as a thumb). R: where it stands, and its size */
+function beltTablet(c, R, bow, held, wave, clap) {
+  Cut.callBox = { x: R.x, y: R.y, w: 244 * R.s, h: 156 * R.s };
+  c.save(); c.translate(Math.round(R.x), Math.round(R.y)); c.scale(R.s, R.s);
+  cutRect(c, '#0d0e18', 0, 0, 244, 156); cutRect(c, '#262a3d', 2, 2, 240, 152); cutRect(c, '#0d0e18', 10, 10, 224, 132); cutRect(c, '#3a3f5a', 120, 4, 4, 2);   /* the camera */
+  c.beginPath(); c.rect(12, 12, 220, 128); c.clip();
+  c.drawImage(beltHallBg(), 106, 50, 220, 128, 12, 12, 220, 128); cutRect(c, 'rgba(255,244,220,.28)', 12, 12, 220, 128);
+  const hop = clap ? Math.round(Math.abs(Math.sin(Cut.t / 150)) * 3) : 0; beltFig(c, BELT_SP.sTop, BELT_SP.sBot, 122, 172 - hop, 1, 6, bow * 0.6, null);
+  if (held) { const y = 122 - wave * 22; beltBar(c, 122, y, 128, 11, held); for (const q of [54, 180]) { cutRect(c, '#1b1220', q - 1, y - 4, 12, 19); cutRect(c, '#d9a066', q, y - 3, 10, 17); } }   /* he holds the new one up to the camera */
+  cutRect(c, 'rgba(0,0,0,.5)', 12, 12, 220, 11); cutRect(c, '#7be3a3', 17, 15, 5, 5); c.fillStyle = '#f4f1e8'; c.font = "700 8px 'Pixelify Sans', monospace"; c.textBaseline = 'top'; c.textAlign = 'left'; c.fillText('SABUMNIM · VIDEO CALL', 26, 13);
+  cutRect(c, '#d92b45', 214, 129, 12, 8); cutRect(c, '#ffffff', 217, 132, 6, 2);   /* hang up, in the corner */
+  c.restore();
+}
+/* THE BLACK BELT, drawn (2026-12-25: it was tied in half a second, like the yellow one, and then nothing moved for fifteen). The same story as in its film: the old belt goes up and away; at every
+   word he says a friend has a belt of their own colour over them; the five of them fly to Kinan, and the black one comes down. Seconds of his recording: the five words, "Your black belt", "...Kinan" */
+const BLACK_WORDS = [[0.9, 'COURTESY'], [1.7, 'INTEGRITY'], [3.45, 'PERSEVERANCE'], [5.45, 'SELF-CONTROL'], [7.25, 'INDOMITABLE SPIRIT']], BLACK_FLY = 11.35, BLACK_ON = 13.12, BLACK_COL = [2, 3, 1, 6, 7];
+function beltTeam(c, who, x, y, s, hop) { const img = { MOM: SP.mStand, DAD: SP.dStand, CHENOA: SP.cStand, SHAD: SP.sStand, ANNIE: SP.annieStand }[who]; if (!img) return; const w = img.width * s, h = img.height * s; c.save(); c.imageSmoothingEnabled = false; c.translate(x, 0); c.scale(-1, 1); c.drawImage(img, -w / 2, y - h - hop, w, h); c.restore(); }
+function beltBlackShow(c, T, X, Y, feet) {
+  const now = BLACK_WORDS.filter((q) => T >= q[0]).length - 1, waist = [X, Y - 22];
+  if (now >= 0 && T < 9.2) { const t = T - BLACK_WORDS[now][0], z = t < 0.18 ? 0.6 + 0.4 * t / 0.18 : 1; c.save(); c.translate(X, 42); c.scale(z, z); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = "700 18px 'Pixelify Sans', monospace"; c.fillStyle = '#1b1220'; c.fillText(BLACK_WORDS[now][1], 1, 2); c.fillStyle = beltOf(BLACK_COL[now]).light; c.fillText(BLACK_WORDS[now][1], 0, 0); c.restore(); }
+  Cut.belt.team.forEach((_, i) => { if (T < BLACK_WORDS[i][0]) return; const t = T - BLACK_WORDS[i][0], k = clamp((T - BLACK_FLY - i * 0.12) / 0.75, 0, 1); if (k >= 1) return; const e = k * k * (3 - 2 * k), x0 = X + (i - 2) * 37, y0 = feet - 66 - Math.sin(T * 3 + i) * 2 - 26 * Math.max(0, 1 - t / 0.25); beltBar(c, x0 + (waist[0] - x0) * e, y0 + (waist[1] - y0) * e - Math.sin(e * Math.PI) * 34, 30, 6, beltOf(BLACK_COL[i])); });
+  if (T >= BLACK_FLY + 0.5 && T < BLACK_ON) { const e = clamp((T - BLACK_FLY - 0.5) / (BLACK_ON - BLACK_FLY - 0.5), 0, 1), y = 18 + (waist[1] - 18) * e * e; const g = c.createRadialGradient(X, y, 2, X, y, 60); g.addColorStop(0, 'rgba(255,217,90,.75)'); g.addColorStop(1, 'rgba(255,217,90,0)'); c.fillStyle = g; c.fillRect(X - 60, y - 60, 120, 120); beltBar(c, X, y, 58, 9, beltOf(BELT_BLACK)); }
+  const f = T - BLACK_ON; if (f >= 0 && f < 0.9) { const r = 24 + f * 190, g = c.createRadialGradient(waist[0], waist[1], 1, waist[0], waist[1], r); g.addColorStop(0, 'rgba(255,244,190,' + (0.95 * (1 - f / 0.9)).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,217,90,0)'); c.fillStyle = g; c.fillRect(0, 0, 432, 240); }
+}
+/* light behind him, in the colour of the belt: it fades before the edges, so nothing is pulled out over them (cutEdges); and paper bits */
+function beltShine(c, nb, k) {
+  const col = nb.color === '#1d1a20' ? '#ffd95a' : nb.light, t = Cut.t / 1000; c.save(); c.beginPath(); c.rect(0, 0, 432, 196); c.clip(); c.globalAlpha = 0.34 * k; const g = c.createRadialGradient(216, 150, 10, 216, 150, 196); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g;
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + t * 0.22; c.beginPath(); c.moveTo(216, 150); c.lineTo(216 + Math.cos(a) * 200, 150 + Math.sin(a) * 200); c.lineTo(216 + Math.cos(a + 0.27) * 200, 150 + Math.sin(a + 0.27) * 200); c.fill(); } c.restore();
+  const C = [col, nb.color === '#1d1a20' ? '#fff3c0' : nb.color, '#ffffff', '#f6c445']; c.save(); for (let i = 0; i < 34; i++) { const q = (t * (0.2 + (i % 5) * 0.03) + i * 0.137) % 1, y = 70 + q * 150; c.globalAlpha = k * Math.min(1, (1 - q) * 5, q * 8); c.fillStyle = C[i % 4]; c.fillRect(Math.round(14 + (i * 67) % 404 + Math.sin(t * 3 + i) * 5), Math.round(y), 3, i % 3 ? 2 : 4); } c.restore();
+}
 function beltPaint() {
   const c = cutCtx, B = Cut.belt, b = Cut.beats[Math.max(0, Cut.beat)], name = Cut.beat >= 0 ? b.name : 'in';
   const p = Cut.beat >= 0 ? clamp((Cut.t - b.at) / Math.max(1, b.dur), 0, 1) : 0, wave = Math.sin(p * Math.PI);
-  const tied = Cut.beat > 2 || (name === 'tie' && p >= 0.5), rank = tied ? B.rank : B.from;
+  const T = Cut.beat >= 0 ? (Cut.t - b.at) / 1000 : 0, black = !!B.team, last = name === 'banner' || name === 'out';
+  const tied = black ? Cut.beat > 3 || (name === 'line' && T >= BLACK_ON) : Cut.beat > 2 || (name === 'tie' && p >= 0.5), rank = tied ? B.rank : black && (Cut.beat > 2 || (name === 'tie' && p >= 0.3)) ? null : B.from;
   const sBow = name === 'bow' ? wave * 0.55 : name === 'tie' && !B.call ? wave * 0.18 : 0, kBow = name === 'bowback' ? wave * 0.55 : 0;
   c.imageSmoothingEnabled = false;
   if (!B.call) {
@@ -6239,40 +6282,28 @@ function beltPaint() {
     beltFig(c, BELT_SP.kTop, BELT_SP.kBot, 266, 214, -1, 3, kBow, rank);
     if (name === 'tie' && p > 0.35 && p < 0.9) beltSparkle(c, 266, 214 - 16, Cut.t);   /* at his waist */
   } else {
-    /* by video call (World 3 on): Kinan, far from home, faces the tablet; Sabumnim in the hall on its screen */
+    /* by video call (World 3 on): Kinan, far from home, faces the tablet; Sabumnim in the hall on its screen. At NEW BELT! the picture goes to Kinan, big, with the belt on, and the call stands small beside him, clapping
+       (2026-12-25: the words hung over the call and over his face) */
+    const z = last ? (name === 'out' ? 1 : ((q) => q * q * (3 - 2 * q))(clamp(T / 0.4, 0, 1))) : 0, mix = (q, w) => q + (w - q) * z, nb = beltOf(B.rank), KX = black ? 324 : 354, R = black ? { x: 8, y: 14, s: 0.84 } : { x: 28, y: 16, s: 1 };
     const g = c.createLinearGradient(0, 0, 0, 240); g.addColorStop(0, '#1d2448'); g.addColorStop(1, '#3a2f5c');
     c.fillStyle = g; c.fillRect(0, 0, 432, 240);
     cutRect(c, 'rgba(255,255,255,.05)', 0, 196, 432, 44); cutRect(c, 'rgba(0,0,0,.25)', 0, 196, 432, 2);
-    const glow = c.createRadialGradient(180, 100, 30, 180, 100, 190); glow.addColorStop(0, 'rgba(255,224,150,.16)'); glow.addColorStop(1, 'rgba(255,224,150,0)');
+    const glow = c.createRadialGradient(150, 96, 30, 150, 96, 190); glow.addColorStop(0, 'rgba(255,224,150,' + (0.16 * (1 - z)).toFixed(3) + ')'); glow.addColorStop(1, 'rgba(255,224,150,0)');
     c.fillStyle = glow; c.fillRect(0, 0, 432, 240);   /* the screen's soft glow */
-    cutRect(c, '#0d0e18', 58, 24, 244, 156); cutRect(c, '#262a3d', 60, 26, 240, 152); cutRect(c, '#0d0e18', 68, 34, 224, 132);
-    cutRect(c, '#3a3f5a', 178, 28, 4, 2);   /* the camera */
-    c.save(); c.beginPath(); c.rect(70, 36, 220, 128); c.clip();
-    c.drawImage(beltHallBg(), 60, 40, 330, 190, 70, 36, 220, 127);
-    beltFig(c, BELT_SP.sTop, BELT_SP.sBot, 180, 152, 1, 2, sBow, null);
-    if (name === 'tie') {   /* he holds the new belt up to the camera */
-      const nb = beltOf(B.rank), y = 152 - 8 * 2 * 2 - wave * 6;
-      cutRect(c, '#1b1220', 150, y - 1, 60, 8); cutRect(c, nb.color, 151, y, 29, 6); cutRect(c, nb.tip || nb.color, 180, y, 29, 6); cutRect(c, nb.dark, 177, y - 1, 7, 8);
-      for (let k = 0; k < nb.stripes; k++) cutRect(c, '#ffffff', 199 + k * 3, y, 1, 6);
+    if (z > 0) beltShine(c, nb, z);
+    beltTablet(c, { x: mix(R.x, 8), y: mix(R.y, 80), s: mix(R.s, 0.44) }, sBow, name === 'tie' ? nb : null, wave, last);
+    if (black) {   /* World 11: the whole team is there, watching the call (and cheering at the end) */
+      if (z < 1) { cutRect(c, 'rgba(18,12,40,' + (0.55 * (1 - z)).toFixed(3) + ')', 232, 142, 184, 6); }
+      B.team.forEach((who, k) => { const said = name === 'line' && T >= BLACK_WORDS[k][0] && T < BLACK_WORDS[k][0] + 0.5, joy = last || (name === 'line' && T >= BLACK_ON); beltTeam(c, who, mix(KX + (k - 2) * 37, [30, 88, 316, 360, 404][k]), mix(142, 232), mix(2, 3), said ? Math.sin((T - BLACK_WORDS[k][0]) * 2 * Math.PI) * 9 : joy ? Math.abs(Math.sin(Cut.t / 140 + k)) * (last ? 8 : 4) : 0); });
     }
-    cutRect(c, 'rgba(0,0,0,.45)', 70, 36, 220, 11);
-    cutRect(c, '#7be3a3', 75, 39, 5, 5);
-    c.fillStyle = '#f4f1e8'; c.font = "700 7px 'Pixelify Sans', monospace"; c.textBaseline = 'top'; c.textAlign = 'left'; c.fillText('SABUMNIM · VIDEO CALL', 84, 38);
-    cutRect(c, 'rgba(0,0,0,.45)', 70, 154, 220, 10); cutRect(c, '#d92b45', 272, 155, 12, 8); cutRect(c, '#ffffff', 275, 158, 6, 2);   /* hang up, in the corner */
-    c.restore();
-    if (B.team) {   /* World 11: the black belt, with the whole team gathered round Kinan, watching the call (and cheering at the end) */
-      const cheer = name === 'banner' || name === 'out';
-      B.team.forEach((who, k) => {
-        const img = { MOM: SP.mStand, DAD: SP.dStand, CHENOA: SP.cStand, SHAD: SP.sStand, ANNIE: SP.annieStand }[who];
-        if (!img) return;
-        const x = [282, 306, 330, 392, 412][k], hop = cheer ? Math.round(Math.abs(Math.sin(Cut.t / 140 + k)) * 4) : 0, w = img.width * 2, h = img.height * 2;
-        c.save(); c.imageSmoothingEnabled = false; c.translate(x, 0); c.scale(-1, 1); c.drawImage(img, -w / 2, 214 - h - hop, w, h); c.restore();
-      });
-    }
-    beltFig(c, BELT_SP.kTop, BELT_SP.kBot, 362, 222, -1, 3, kBow, rank);
-    if (name === 'tie' && p > 0.45) beltSparkle(c, 362, 222 - 16, Cut.t);
+    const hop = last && T < 0.9 ? Math.round(Math.sin(clamp((T - 0.3) / 0.6, 0, 1) * Math.PI) * 12) : 0;
+    beltFig(c, BELT_SP.kTop, BELT_SP.kBot, mix(KX, 216), mix(black ? 206 : 218, 232) - hop, -1, mix(black ? 4 : 5, 8), kBow, rank);
+    if (black && name === 'tie' && p >= 0.3) { const q = (p - 0.3) / 0.7; c.save(); c.globalAlpha = 1 - q; beltBar(c, KX + Math.sin(q * 9) * 12, 180 - q * q * 170, 56 - 20 * q, 8, beltOf(B.from)); c.restore(); }
+    if (black && name === 'line') beltBlackShow(c, T, KX, 206, 142);
+    if (name === 'tie' && p > 0.45 && !black) beltSparkle(c, KX, 218 - 24, Cut.t, 2);
+    if (last) beltSparkle(c, 216, 232 - 40, Cut.t, black ? 4 : 3);
   }
-  if (name === 'banner' || name === 'out') Cut.bannerLayout = beltBanner(c, B.rank, name === 'banner' ? Math.min(1, p * 5) : 1 - p);   /* NEW BELT! and what it is */
+  if (name === 'banner' || name === 'out') Cut.bannerLayout = beltBanner(c, B.rank, name === 'out' ? 1 - p : B.call ? clamp((T - 0.3) / 0.3, 0, 1) : Math.min(1, p * 5));   /* NEW BELT! and what it is */
   const fade = name === 'in' ? 1 - p : name === 'out' ? p : 0;
   if (fade > 0) { c.fillStyle = 'rgba(5,6,15,' + fade.toFixed(3) + ')'; c.fillRect(0, 0, 432, 240); }
 }
@@ -6372,8 +6403,15 @@ const S2_END_BEATS = END_BEATS_FIT([
   { name: 'credits', min: 24000, lines: [] }
 ]);
 const S2_END_CARD = ['SEASON 2: AROUND THE WORLD', 'World 12: India', 'then Japan, Mexico and France'];
-/* the Season 2 finale (after 15-castle): home with Glitchy for good; then, on the shelf, the globe lights up new countries */
+/* the Season 2 finale (after 15-castle), 2026-12-25 (a blind reviewer: "the real ending is smaller than World 11's"): the one dance under the tower that Dad asked for becomes a
+   street party, one long table with the family and everybody they made friends with in four countries; the long way home over all four of them; home; the photograph of
+   that evening, and the name of the game on it. Then the credits with everybody in them, and only after those the globe that lights up (docs/STORY-BIBLE.md: where the story goes
+   next). The words at the table are recordings the game had already. */
 const S2_FINAL_LINES = {
+  s2p_mom_01: ['MOM', 'Everybody made it! Oh, Kinan, you were wonderful.', 4],
+  s2p_glitchy_01: ['GLITCHY', 'Ooooh... beep!', 1.4],
+  s2p_dad_01: ['DAD', 'I burped at the supper table, bud. Your mom said, what do you say? So I said, ENCORE!', 5.7],
+  s2p_kinan_01: ['KINAN', 'Dad... that one was actually kind of good.', 3],
   s2f_kinan_01: ['KINAN', 'Home. For REAL this time. ...Right, Glitchy?', 3],
   s2f_glitchy_01: ['GLITCHY', 'Namaste. Arigato gozaimasu. Hola. Merci... FAMILLE. Home!', 4.2],
   s2f_mom_01: ['MOM', 'Everybody inside. Pyjamas, and nobody touches that globe.', 3.4],
@@ -6383,20 +6421,92 @@ const S2_FINAL_LINES = {
 };
 if (STORY && STORY.lines) for (const id of Object.keys(S2_FINAL_LINES)) STORY.lines[id] = S2_FINAL_LINES[id].concat([null]);
 const S2_FINAL_BEATS = END_BEATS_FIT([
+  { name: 's2feast', min: 28000, lines: [[2700, 's2p_mom_01'], [8300, 's2p_glitchy_01'], [10600, 's2p_dad_01'], [18900, 's2p_kinan_01']] },
+  { name: 's2fly', min: 11000, lines: [] },
   { name: 's2fin', min: 12000, lines: [[1000, 's2f_kinan_01'], [4600, 's2f_glitchy_01'], [9200, 's2f_mom_01']] },
-  { name: 's2glow', min: 13000, lines: [[3800, 's2f_shad_01'], [7200, 's2f_annie_01'], [10800, 's2f_kinan_02']] },
-  { name: 'tbc', min: 9000, lines: [] },
-  { name: 'credits', min: 24000, lines: [] }
+  { name: 's2photo', min: 12000, lines: [] },
+  { name: 'credits', min: 42000, lines: [] },
+  { name: 's2glow', min: 13000, lines: [[3800, 's2f_shad_01'], [7200, 's2f_annie_01'], [10800, 's2f_kinan_02']] }
 ]);
-const S2_FINAL_CARD = ['SEASON 2 COMPLETE!', 'India, Japan, Mexico and France', 'New countries are glowing... Worlds 16-22 are coming!'];
-/* the card under TO BE CONTINUED (S2_END_CARD, after the Season 2 finale S2_FINAL_CARD) once its words have typed out. (Until
+/* the words on the photograph; and one small line at the very end */
+const S2_FINAL_CARD = ['KINAN vs. WORLDS', 'SEASON 2 COMPLETE!', 'India, Japan, Mexico and France'], S2_NEXT = 'Worlds 16-22 are coming!';
+/* the four goodbyes on the way home, where each is said: [the word, who waves] */
+const S2_BYES = [['AU REVOIR!', ['pigeon', 'gargoyle', 'goat', 'books']], ['NAMASTE!', ['frog', 'monkey', 'cub', 'ladoo']], ['SAYONARA!', ['samurai', 'snowmonkey', 'kitsune', 'sushi']], ['ADIÓS!', ['iguana', 'axolotl', 'runner', 'band']]];
+const S2_FEAST = 'ONE BIG TABLE', S2_CHEESE = 'EVERYBODY SAY FROMAGE!', S2_PHOTO_SAYS = 'Paris. One table. Everybody.', S2_PHOTO_AT = 24600, S2_TITLE_AT = 4200;   /* ms: when the photograph is taken (s2feast), when the name comes up on it (s2photo) */
+/* what the table is lit by: the golden candles he found himself, in any world */
+const endGold = () => { const n = goldenTotal(); return n > 1 ? 'Lit by the ' + n + ' golden candles you found' : 'With friends from India, Japan, Mexico and France'; };
+/* the card under TO BE CONTINUED (S2_END_CARD) once its words have typed out. (Until
    2026-11-12 the World 12 sneak-peek card stood there: "WORLD 12 SNEAK PEEK: Four levels of 3D Saskatoon are open now. Much more
    is coming!"; 3D Saskatoon is the bonus now, past the 11-castle on the map.) */
 const END_PEEK_AT = 3000;   /* ms into the TO BE CONTINUED beat: after its 18 letters have typed out (18 x 140 ms) */
-const END_CREDITS = [['KINAN vs. WORLDS', 'title'], ['STARRING', 'head'], ['Kinan', 'name'], ['THE TEAM', 'head'], ['Mom', 'name'], ['Dad', 'name'], ['Big Sis Chenoa', 'name'], ['Big Bro Shad', 'name'],
+/* EVERYBODY KINAN MADE FRIENDS WITH, world by world (2026-12-25: the finale after World 15 named only those of Worlds 1 to 11). One small picture each, for the
+   drawn scenes here and for the film (film/ending.js, which makes it thick), so the two never show somebody different. n: the name in the credits. px: how big a pixel
+   is in the film. The late bosses are the pictures of their own fights, at half the size: then their pixels are as big as the family's. */
+const END_FRIENDS = {
+  neighbour: { n: 'the Nosy Neighbour', land: 'canada', px: 0.074, pic: () => SP.nStand },
+  bronco: { n: 'Bronco', land: 'canada', px: 0.058, map: { b: '#6b452a', l: '#8a5f3e', d: '#2a1a10', h: '#f4f1e8', m: '#c98d63', y: '#f6c445', r: '#d8342c' }, rows: ['................h..h', '...............hh..h', '......kkkkkk...hbbbh', '.....klllllllkkbbbbb', '..kkkllllllllllbbkbb', '.dkbbbbbbrbbbbbbbbmm', '.dkbbbbbbrbbbbbbbbmm', 'd.kbbbbbbrbbbbbbkkyk', 'd.kbbbbbbrbbbbbbk...', '..kbbbbbbrbbbbbk....', '..kbbkkkkkkkbbbk....', '..kddk.....kddk.....', '..kddk.....kddk.....'] },
+  magpie: { n: 'the Magpies', land: 'canada', px: 0.05, map: { d: '#22222c', w: '#f4f1e8', b: '#2f6ab8', g: '#3f9a8a', a: '#4a4a56' }, rows: ['...........kkkk...', '..........kddddk..', '..........kdwkdkk.', '.........kddkkdaak', '.........kdddddkk.', '.......kkkdddddk..', '.....kkwwwkdddk...', '...kkddwwwwkwwk...', '..kbbdddwwwwwwk...', '.kgbbbdddwwwwk....', 'kgggbbkkkwwwk.....', 'kggkkk...kaak.....', 'kkk......ka.a.....', '.........aa.aa....'] },
+  robo: { n: 'Robo-Rex', land: 'canada', px: 0.066, map: { g: '#5aa25a', d: '#3a6a3a', m: '#aab2be', r: '#7bff8a', w: '#f4f1e8' }, rows: ['..........kkkkkkkk..', '..........kmmmmmmmk.', '..........kgggrrggk.', '..........kgggrrggk.', '..........kgggggggk.', '..........kwgwgwgk..', '.....kkkkkkgggkkk...', '....kggggggggk......', 'k..kgmmmmmmggkkk....', 'dk.kggggggggggdk....', 'dddkgmmmmmmggkk.....', '.dddggggggggk.......', '...kkggggggk........', '....kddkkddk........', '....kddk.kddk.......', '....kkkk.kkkk.......'] },
+  slug: { n: 'the Banana Slug', land: 'canada', px: 0.062, map: { y: '#f0d040', Y: '#fbe87a', d: '#b8942a', b: '#6a5420' }, rows: ['.............k...k..', '............kYk.kYk.', '.............kk.kk..', '.............kykyk..', '............kyyyyyk.', '............kkyykyk.', '...........kyyyyyyyk', '.....kkkkkkkyykkkyyk', '...kkYYYYYYYyyyyyyk.', '..kYYyybyyyyybyyyyk.', '.kYyyyyyybyyyyyyyk..', 'kyybyyyyyyyybyyyk...', 'kddddddddddddddk....', '.kkkkkkkkkkkkkk.....'] },
+  drizzle: { n: 'Drizzle', land: 'canada', px: 0.06, rows: ['....kkkk..kkk...', '...kaaaakkaaak..', '..kaaaaaaaaaaak.', '.kaaaaaaaaaaaaak', 'kaaawkaaaawkaaak', 'kaaawkaaaawkaaak', 'kaaaaaaaaaaaaaak', 'kaaaaakkkkaaaaak', 'kAaaaaaaaaaaaaAk', '.kAAAAAAAAAAAAk.', '..kkkkkkkkkkkk..', '...j..j..j..j...'] },
+  octopus: { n: 'the Big Octopus', land: 'canada', px: 0.062, map: { p: '#e8668a', P: '#ff9ab4', d: '#b03e68', w: '#ffffff' }, rows: ['......kkkkkk......', '....kkPPPPppkk....', '...kPPPppppppdk...', '..kPPpppppppppdk..', '..kPpppppppppppk..', '..kppwwppppwwppk..', '..kppwkppppwkppk..', '..kppppppppppppk..', '..kpppkppppkpppk..', '...kpppkkkkpppk...', 'kk.kkppppppppkk.kk', 'kpkkppppppppppkkpk', '.kppkpkppppkpkppk.', '..kkkpk.kk.kpkkk..', '..kppk.kppk.kppk..', '..kkk...kk...kkk..'] },
+  raccoon: { n: 'the Raccoon King', land: 'canada', px: 0.058, map: { g: '#8f94a4', d: '#5a5e70', w: '#f4f1e8', m: '#2a2630', y: '#ffd45a', r: '#c2283c', R: '#8f1730' }, rows: ['....y.y.y.y.....', '....yyyyyyy.....', '...kk.....kk....', '...kgkkkkkgk....', '...kggggggggk...', '..kgmmmggmmmk...', '..kgmwmggmwmk...', '..kwggmmmggwk...', '...kwwwmwwwk....', '..krrwwwwwrrk...', '.krrkwwwwwkrrk..', '.krRkwwwwwkRrk.d', '.krRkgwwwgkRrkgd', '.krrkgggggkrrkdg', '..kkkddkddkkk.gd', '....kkk.kkk...d.'] },
+  brickrex: { n: 'Brick-Rex', land: 'canada', px: 0.066, map: { r: '#e8364b', y: '#ffd45a', b: '#2f6ae0', g: '#44c55a', w: '#ffffff', o: '#ff8a3d' }, rows: ['...........r.r.r....', '..........krrrrrrk..', '..........krrwkrrk..', '..........krrkkrrrk.', '..........kyyyyyyyk.', '..........kwkwkwkk..', '.....b.b.kbbbkkk....', '....kbbbbbbbbk......', 'y..kbbbbyybbbkkk....', 'yk.kggggyyggggok....', 'yyykggggggggggk.....', '.oookrrrrrrrrk......', '...kkrrrrrrrk.......', '....kyyk.kyyk.......', '....kyyk.kyyk.......', '....kbbbkkbbbk......'] },
+  alpha: { n: 'the Alpha T-Rex', land: 'canada', px: 0.078, map: { g: '#7a9a4a', d: '#55722f', l: '#c8d08a', w: '#ffffff', p: '#ff9a6a', b: '#a8c86a' }, rows: ['............bbb.....', '...........bkbbb....', '...........bbbb.....', '..........kkkkkkkk..', '..........kgdgdgggk.', '..........kggwkgggk.', '..........kggkkgggk.', '..........kggggggggk', '..........klwlwlwlk.', '.....kkkkkkggkkkkk..', '....kgdgdgdggk......', 'g..kgggggggggkkk....', 'dk.kggggggglllpk....', 'gddkgggggglllkk.....', '.gdgggggggllk.......', '...kkggggglk........', '....kggk.kggk.......', '....kddk.kddk.......', '....kkkkkkkkkk......'] },
+  milo: { n: 'Milo', land: 'canada', px: 0.056, map: { h: '#5a3a22', s: '#e8b48a', m: '#a8452f', g: '#3f8a3a', G: '#2f6a2a', j: '#3f64b0', w: '#ffffff', r: '#e8364b' }, rows: ['....kkkkkkkk....', '...khhhhhhhhk...', '..khhhhhhhhhhk..', '..khhsssssshhk..', '..khsskssksshk..', '..kssskssksssk..', '..kssssssssssk..', '...ksssmmsssk...', '....kkkkkkkk....', '...kggggggggk...', '..ksgggwwgggsk..', '..kskggwwggksk..', '..kkkggggggkkk..', '....kjjjjjjk....', '....kjjkkjjk....', '...krrrkkrrrk...'] },
+  aiden: { n: 'Aiden', land: 'canada', px: 0.056, map: { h: '#241a18', s: '#c98d63', m: '#8f3a2a', b: '#2f6ae0', B: '#2450b0', w: '#ffffff', j: '#4a4f57', o: '#ff8a3d' }, rows: ['....kkkkkkkk....', '...kbbbbbbbbk...', '..kbbbbbbbbbbkk.', '..kBBBBBBBBBBBBk', '..khsssssssshk..', '..kssskssksssk..', '..kssssssssssk..', '...ksssmmsssk...', '....kkkkkkkk....', '...kwwwwwwwwk...', '..ksbbbbbbbbsk..', '..kskwwwwwwksk..', '..kkkbbbbbbkkk..', '....kjjjjjjk....', '....kjjkkjjk....', '...koookkoook...'] },
+  monkey: { n: 'the Market Monkey', land: 'india', px: 0.06, pic: () => endHalf(monkeyPic('happy', 'sit', 0)) },
+  frog: { n: 'the Monsoon Frog', land: 'india', px: 0.066, pic: () => endHalf(frogPic('happy', 0, 0)) },
+  cub: { n: 'the Tiger Cub', land: 'india', px: 0.062, map: { o: '#f39a3a', d: '#4a2a1a', w: '#fff4e0', p: '#ff9ab0' }, rows: ['.........kk...kk.', '........kdokkkodk', '........koodododk', '.kk.....koooooook', 'kdok....kokoookok', 'kook....kowwpwwok', '.kodk.kkkwwkkkwwk', '..kokkododkwwwwk.', '..koododoodokkk..', '...koododoodok...', '...koooooooook...', '...kwokkkkkwok...', '...kwwk...kwwk...', '...kkkk...kkkk...'] },
+  ladoo: { n: 'the Ladoo Lady', land: 'india', px: 0.076, map: { o: '#f39a2a', O: '#ffc05a', b: '#b8783a', B: '#8a5428', p: '#e0407a', q: '#b02a5e', y: '#f6c445', s: '#b97f57', h: '#2a1a14', r: '#e8364b' }, rows: ['......oOo.......', '....oOoooOo.....', '...oooOoOooo....', '..kbBbBbBbBbk...', '...kBbBbBbBk....', '....kkkkkkkk....', '...kpppppppqk...', '..kpphhhhhhpqk..', '..kphssrssshqk..', '..kpsksssskspk..', '..kpsssssssspk..', '..kpsskkksssqk..', '...kpsssssspqk..', '..kyppppppppyqk.', '.kspyppppppyqqsk', '.ksppyppppyqqqsk', '..kpppyyyyqqqqk.', '..kpppppppqqqqk.', '...kyyyyyyyyyk..', '...kskk..kksk...'] },
+  snowmonkey: { n: 'the Snow Monkey', land: 'japan', px: 0.062, pic: () => endHalf(snowMonkeyPic('happy', 'sit', 0)) },
+  samurai: { n: 'the Samurai Armour', land: 'japan', px: 0.062, pic: () => endHalf(samuraiPic('happy', 'stand', 0)) },
+  kitsune: { n: 'the Kitsune', land: 'japan', px: 0.07, pic: () => s2FoeImg('kitsune') },
+  sushi: { n: 'the Sushi Robot', land: 'japan', px: 0.076, pic: () => s2FoeImg('robot') },
+  axolotl: { n: 'the Giant Axolotl', land: 'mexico', px: 0.066, pic: () => endHalf(axolotlPic('happy', 'sit', 0)) },
+  iguana: { n: 'the Lava Iguana', land: 'mexico', px: 0.062, pic: () => endHalf(iguanaPic('happy', 'up', 0)) },
+  runner: { n: 'the Road Runner', land: 'mexico', px: 0.066, pic: () => s2FoeImg('roadrunner') },
+  band: { n: 'the Boat Band', land: 'mexico', px: 0.076, map: { y: '#e8b840', Y: '#f6d870', r: '#e83a3a', s: '#c98d63', h: '#2a1a14', t: '#2a3a7a', T: '#3f56a8', w: '#f4f1e8', g: '#c8783a', G: '#8a4a22', n: '#5a3018' }, rows: ['......kkkkk.......', '.....kYyyyyk......', '.....kyrryrk......', 'kkkkkkyyyyykkkkkk.', 'kYyryryryryryryyk.', '.kkkkkkkkkkkkkkk..', '...khsssssssshk...', '...kssksssskssk...', '...kssssssssssk...', '...ksskhhhhkssk...', '....kssskkkssk....', '...ktTrrrrrrTtkgk.', '..ktTTTwrrwTTkngk.', '..ktsgggGwTskgnk..', '..ksgggggGgnnnk...', '..kkggnngGsskk....', '...kgggggGTtk.....', '...kkgggGkTtk.....', '....ktykkkytk.....', '....kttk.kttk.....', '....kkkk.kkkk.....'] },
+  pigeon: { n: 'the Pigeon King', land: 'france', px: 0.062, pic: () => endHalf(pigeonPic('happy', 'sit', 0)) },
+  gargoyle: { n: 'the Stone Gargoyle', land: 'france', px: 0.062, pic: () => endHalf(gargoylePic(0, 'happy', 'sit', 0)) },
+  goat: { n: 'the Mountain Goat', land: 'france', px: 0.07, pic: () => s2FoeImg('goat') },
+  books: { n: 'the Bookseller', land: 'france', px: 0.076, map: { b: '#3a5aa8', B: '#2a3f7e', s: '#ecbd98', h: '#9a9aa6', w: '#f4f1e8', g: '#4a7a4a', G: '#365a36', r: '#c83a4a', y: '#f6c445', j: '#5a4a3a', c: '#7a5a8a' }, rows: ['......kk........', '...kkkbbkkk.....', '..kbbbbbbbbBk...', '..kBbbbbbbBBk...', '..khhsssssshhk..', '..khkkkskkkshk..', '..kskwkkkwksk...', '..ksskkskkssk...', '..kshhhhhhhsk...', '...khhkkkhhk....', '..kggwwrrwggk...', '.kgggwrrrwgggk..', '.kgggkkkkkkkkkk.', '.ksgkrrrkyyykccc', '.kssykrrrkyyykcc', '..kkkkkkkkkkkkkk', '...kGgggggGk....', '...kjjjjjjjk....', '...kjjkkkjjk....', '...kkkk.kkkk....'] }
+};
+/* half the size: of every four pixels the colour there is most of (so an eye stays an eye), and no empty edge */
+function endHalf(im) {
+  const w = im.width, h = im.height, D = im.getContext('2d').getImageData(0, 0, w, h).data, W2 = w >> 1, H2 = h >> 1, out = []; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+  for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) {
+    const n = {}; let all = 0; for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const o = ((y * 2 + j) * w + x * 2 + i) * 4; if (D[o + 3] < 128) continue; all++; const q = 'rgb(' + D[o] + ',' + D[o + 1] + ',' + D[o + 2] + ')'; n[q] = (n[q] || 0) + 1; }
+    if (all < 2) continue; out.push([x, y, Object.keys(n).sort((a, b) => n[b] - n[a])[0]]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  const c = document.createElement('canvas'); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1; const g = c.getContext('2d'); for (const [x, y, q] of out) { g.fillStyle = q; g.fillRect(x - x0, y - y0, 1, 1); }
+  return c;
+}
+const endPics = {};
+function endPic(id) { const F = END_FRIENDS[id]; return endPics[id] || (endPics[id] = F.pic ? F.pic() : bakeMap(F.rows, F.map || {})); }
+/* a picture as rows of letters and what colour each letter is: that is how the film likes them */
+function endRows(im) {
+  const w = im.width, D = im.getContext('2d').getImageData(0, 0, w, im.height).data, map = {}, key = { '#1b1220': 'k' }, rows = [];
+  for (let y = 0; y < im.height; y++) { let r = ''; for (let x = 0; x < w; x++) { const o = (y * w + x) * 4; if (D[o + 3] < 128) { r += '.'; continue; } const q = '#' + [0, 1, 2].map((i) => D[o + i].toString(16).padStart(2, '0')).join(''); if (!key[q]) { key[q] = String.fromCharCode(256 + Object.keys(key).length); map[key[q]] = q; } r += key[q]; } rows.push(r); }
+  return { rows: rows, map: map };
+}
+/* the pictures beside a name in the credits */
+function endFace(name) {
+  const own = { Kinan: () => [endKinan()], Mom: () => [SP.mStand], Dad: () => [SP.dStand], 'Big Sis Chenoa': () => [SP.cStand], 'Big Bro Shad': () => [SP.sStand], Annie: () => [SP.annieStand], 'the Grandmas': () => [SP.ghStand, SP.goStand], Sabumnim: () => [bake(SABUMNIM)],
+    GRANDPA: () => { if (!SP.gpStand) { SP.gpStand = bake(legs(GRANDPA, LEGS.stand, 'q')); SP.gpSit = bake(GRANDPA); } return [SP.gpStand]; },
+    Glitchy: () => { const c = document.createElement('canvas'); c.width = c.height = 26; drawGlitchyCreature(c.getContext('2d'), 13, 17, 1, { calm: true, t: 0 }); return [c]; } };
+  if (endPics[name]) return endPics[name]; const p = PET_DEFS.find((q) => q.label === name), id = Object.keys(END_FRIENDS).find((q) => END_FRIENDS[q].n === name);
+  const l = own[name] ? own[name]() : p ? [PET_SPRITES[p.id]] : id ? [endPic(id)] : []; if (name !== 'Kinan') endPics[name] = l; return l;
+}
+/* Kinan as he is now: the clothes, the hat and the belt he has won */
+function endKinan(jump) { const c = document.createElement('canvas'), im = kinanSprites(progress.outfit)[jump ? 'kJump' : 'kStand']; c.width = 24; c.height = 36; const g = c.getContext('2d'); g.drawImage(im, 4, 18); if (beltRank() > 0 && !jump) { g.save(); g.translate(4, 18); drawBeltOn(g, beltRank()); g.restore(); } drawKinanHat(4, 18, progress.hat, g); return c; }
+const END_TEAM = [['KINAN vs. WORLDS', 'title'], ['STARRING', 'head'], ['Kinan', 'name'], ['THE TEAM', 'head'], ['Mom', 'name'], ['Dad', 'name'], ['Big Sis Chenoa', 'name'], ['Big Bro Shad', 'name'],
   ['Annie', 'name'], ['Glitchy', 'name'], ['THE FAMILY', 'head'], ['GRANDPA', 'name'], ['the Grandmas', 'name'], ['Sabumnim', 'name'], ['THE PETS', 'head'], ['Ginger', 'name'], ['Chikastino', 'name'],
-  ['Vader', 'name'], ['Hunter', 'name'], ['Duchess', 'name'], ['Tuxedo', 'name'], ['FRIENDS MADE ON THE WAY', 'head'], ['Bronco', 'name'], ['Robo-Rex', 'name'], ['Drizzle', 'name'],
-  ['the Raccoon King', 'name'], ['Brick-Rex', 'name'], ['the Alpha T-Rex', 'name'], ['Milo', 'name'], ['Aiden', 'name'], ['', 'gap'], ["Made for Kinan's 11th birthday", 'made'], ['by Big Bro Shad', 'made'], ['', 'gap'], ['HAPPY BIRTHDAY, KINAN!', 'title']];
+  ['Vader', 'name'], ['Hunter', 'name'], ['Duchess', 'name'], ['Tuxedo', 'name']], END_MADE = [['', 'gap'], ["Made for Kinan's 11th birthday", 'made'], ['by Big Bro Shad', 'made'], ['', 'gap']],
+  endMet = (land) => Object.keys(END_FRIENDS).filter((k) => END_FRIENDS[k].land === land).map((k) => [END_FRIENDS[k].n, 'name']);
+const END_CREDITS = END_TEAM.concat([['FRIENDS MADE ON THE WAY', 'head']], endMet('canada'), END_MADE, [['HAPPY BIRTHDAY, KINAN!', 'title']]);
+/* the credits after World 15 name everybody of both journeys (2026-12-25: they were World 11's again) */
+const S2_FINAL_CREDITS = END_TEAM.concat([['FRIENDS FROM CANADA', 'head']], endMet('canada'), ...['india', 'japan', 'mexico', 'france'].map((l) => [['FRIENDS FROM ' + l.toUpperCase(), 'head']].concat(endMet(l))), END_MADE, [['THE WORLD IS', 'title'], ['FULL OF FRIENDS!', 'title']]);
 /* the ending plays now: false when it can't (another cutscene is on) */
 function cutEnding(o) {
   o = o || {};
@@ -6422,6 +6532,9 @@ function endingNext() {
   if (E.beats[E.beat].name === 'tbc') SFX.boss();
   if (E.beats[E.beat].name === 'credits' && !Cut.film) Music.play('title');
 }
+const END_PLAIN = ['name', 'tbc', 'credits', 's2photo'];   /* beats on one plain colour (cutEdges) */
+/* the words after the ending are up: under TO BE CONTINUED, or on the photograph of the finale */
+const endCardOn = (E) => { const n = E.beats[E.beat] && E.beats[E.beat].name; return (n === 'tbc' && E.t > END_PEEK_AT) || (n === 's2photo' && E.t > S2_TITLE_AT); };
 /* a tap / key / SKIP: on to the next beat (the 3D cutscene holds its first 3 s) */
 function endingSkip() {
   const E = Cut.ending;
@@ -6443,14 +6556,14 @@ function endingFinish(skipped) {
 }
 function endingFrame(ts) {
   if (!Cut.on || Cut.mode !== 'ending') return;
-  const E = Cut.ending, dt = Cut.last ? Math.min(100, ts - Cut.last) : 0;
+  const E = Cut.ending, dt = Cut.last ? Math.min(Cut.film ? 260 : 100, ts - Cut.last) : 0;   /* (a film on a slow computer: under 10 pictures a second its clock fell behind the voices) */
   Cut.last = ts;
   if (Cut.film && !Cut.film.up) { Cut.raf = requestAnimationFrame(endingFrame); return; }   /* the film is on its way: the clock waits */
   E.t += dt * Cut.speed; Cut.t += dt * Cut.speed;
   const b = E.beats[E.beat];
   while (b && E.said < b.lines.length && E.t >= b.lines[E.said][0]) { const id = b.lines[E.said][1]; E.said++; E.lines.push(id); cutSay(id); cutHeard(id); }
   if (b && E.t >= b.dur) { endingNext(); if (!Cut.on) return; }
-  if (Cut.film) { if (E.beats[E.beat].name === 'tbc' && E.t > END_PEEK_AT) E.card = true; Cut.film.film.frame(E.beat, E.t); } else { endingPaint(); cutEdges(); }
+  if (Cut.film) { if (endCardOn(E)) E.card = true; Cut.film.film.frame(E.beat, E.t); } else { endingPaint(); const q = E.beats[E.beat].name; cutEdges(END_PLAIN.includes(q) || (q === 's2feast' && E.t > S2_PHOTO_AT), q === 's2feast' && E.t > 350 && E.t < E.beats[E.beat].dur - 350 ? s2Side() : null); }
   Cut.raf = requestAnimationFrame(endingFrame);
 }
 /* THE ENDING AS A FILM (2026-12-25, with the new look, like the opening: newCuts): film/ending.js draws the beats instead of endingPaint. The
@@ -6476,7 +6589,8 @@ function endingFilm() {
     mark(true); window.addEventListener('pagehide', bye);
     const v = progress.vol || {}, k = (n) => clamp((v[n] == null ? 100 : v[n]) / 100, 0, 1);
     me.film = m.play({ host: cutBox, before: cutSub, three: XFILM3, last: E.final, beats: E.beats.map((b) => ({ name: b.name, dur: b.dur, lines: b.lines.map(([at, id]) => { const d = cutLine(id); return [at, id, d[0], d[1], cutMs(id)]; }) })),
-      words: { card: E.final ? S2_FINAL_CARD : S2_END_CARD, cardAt: END_PEEK_AT, credits: END_CREDITS }, audio: AudioSys.ctx, sound: AudioSys.on, vol: { voice: progress.voices === false ? 0 : k('vo'), music: k('music'), sfx: k('sfx') },
+      words: { card: E.final ? S2_FINAL_CARD : S2_END_CARD, cardAt: E.final ? S2_TITLE_AT : END_PEEK_AT, credits: E.final ? S2_FINAL_CREDITS : END_CREDITS, feast: S2_FEAST, cheese: S2_CHEESE, gold: endGold(), byes: S2_BYES, next: S2_NEXT, photoAt: S2_PHOTO_AT, says: S2_PHOTO_SAYS },
+      gold: goldenTotal(), belt: beltRank() > 0 ? beltOf(beltRank()) : null, friends: Object.fromEntries(Object.keys(END_FRIENDS).filter((k) => E.final || END_FRIENDS[k].land === 'canada').map((k) => [k, Object.assign({ n: END_FRIENDS[k].n, px: END_FRIENDS[k].px }, endRows(endPic(k)))])), audio: AudioSys.ctx, sound: AudioSys.on, vol: { voice: progress.voices === false ? 0 : k('vo'), music: k('music'), sfx: k('sfx') },
       onReady: () => { clearTimeout(slow); wait.remove(); me.up = true; }, onFail: () => me.end('failed') });
   }).catch(() => me.end('failed'));
 }
@@ -6620,7 +6734,8 @@ function endingPaint() {
       c.restore();
     }
     if (part2 && t > 15000) endBanner(c, 'HAPPY 11TH BIRTHDAY, KINAN!', null, Math.min(1, (t - 15000) / 600));
-  } else if (name === 's2home' || name === 's2party' || name === 's2globe' || name === 's2india' || name === 's2fin' || name === 's2glow') {
+  } else if (name === 's2home' || name === 's2party' || name === 's2globe' || name === 's2india' || name === 's2fin' || name === 's2glow' || name === 's2feast' || name === 's2fly' || name === 's2photo') {
+    if (endCardOn(E)) E.card = true;
     s2EndPaint(c, name, t, b.dur, team);
   } else if (name === 'teaser') {   /* WORLD 12: a flight over Saskatoon in 3D */
     const cam = { yaw: 0.35 - 0.3 * k, pitch: 0.42, dist: 300, f: 300, cx: 216, cy: 150, ly: 0, px: -20, pz: 120 + 340 * k };
@@ -6641,28 +6756,32 @@ function endingPaint() {
     if (t > END_PEEK_AT) {   /* Season 2: where the story goes next */
       E.card = true;
       c.save(); c.globalAlpha = Math.min(1, (t - END_PEEK_AT) / 700); c.textAlign = 'center'; c.font = "700 11px 'Pixelify Sans', monospace";
-      (E.final ? S2_FINAL_CARD : S2_END_CARD).forEach((txt, i) => { const y = 160 + i * 15; c.fillStyle = '#1b1220'; c.fillText(txt, 217, y + 1); c.fillStyle = i === 0 ? '#f6c445' : i === 1 ? '#f4f1e8' : '#7be3a3'; c.fillText(txt, 216, y); });
+      S2_END_CARD.forEach((txt, i) => { const y = 160 + i * 15; c.fillStyle = '#1b1220'; c.fillText(txt, 217, y + 1); c.fillStyle = i === 0 ? '#f6c445' : i === 1 ? '#f4f1e8' : '#7be3a3'; c.fillText(txt, 216, y); });
       c.restore();
     }
     drawGlitchyCreature(c, 396, 226, 1.6, { calm: Math.floor(t / 600) % 4 !== 0, t: Math.floor(t / 16) });
-  } else if (name === 'credits') {   /* the cast by their labels, scrolling up; who made it at the end */
-    c.fillStyle = '#0b0d20'; c.fillRect(0, 0, 432, 240);
-    let y = Math.max(250 - t / 24, 120 - 574);   /* the list stops once HAPPY BIRTHDAY, KINAN! reaches the middle and holds there until the fade (no empty black at the end) */
+  } else if (name === 'credits') {   /* the cast by their labels, scrolling up, each with a picture (2026-12-25; the film has them walk by); who made it at the end */
+    c.fillStyle = '#1d2452'; c.fillRect(0, 0, 432, 240);   /* (light enough for a black cat) */
+    const list = E.final ? S2_FINAL_CREDITS : END_CREDITS, tall = (n) => Math.max(...endFace(n).map((im) => im.height)), high = (q) => (q[1] === 'title' ? 34 : q[1] === 'head' ? 30 : q[1] === 'gap' ? 18 : q[1] === 'made' ? 16 : 2 * tall(q[0]) + 8), all = list.reduce((n, q) => n + high(q), 0);
+    let y = Math.max(250 - t * (250 - 137 + all) / (b.dur - 4400), 137 - all);   /* the list stops once its last line is in the middle, and holds there for four seconds */
     c.textAlign = 'center';
-    for (const [txt, kind] of END_CREDITS) {
-      const h = kind === 'title' ? 34 : kind === 'head' ? 24 : kind === 'gap' ? 18 : 16;
-      if (y > -20 && y < 260) {
-        c.font = kind === 'title' ? "700 20px 'Pixelify Sans', monospace" : kind === 'head' ? "700 10px 'Pixelify Sans', monospace" : "700 12px 'Pixelify Sans', monospace";
+    for (const q of list) {
+      const [txt, kind] = q, h = high(q), m = Math.round(y + h / 2);
+      if (y + h > 0 && y < 240) {
+        c.font = kind === 'title' ? "700 20px 'Pixelify Sans', monospace" : kind === 'head' ? "700 11px 'Pixelify Sans', monospace" : "700 13px 'Pixelify Sans', monospace";
         c.fillStyle = kind === 'title' ? '#f6c445' : kind === 'head' ? '#7be3a3' : kind === 'made' ? '#ff9ac8' : '#f4f1e8';
-        c.fillText(txt, 216, y);
+        if (kind === 'name') { const F = endFace(txt); let x = 196 - F.reduce((n, im) => n + im.width * 2 + 4, 0); c.textAlign = 'left'; c.fillText(txt, 206, m + 5); for (const im of F) { c.drawImage(im, x, m - im.height, im.width * 2, im.height * 2); x += im.width * 2 + 4; } c.textAlign = 'center'; }
+        else c.fillText(txt, 216, m + 5);
       }
       y += h;
     }
     c.textAlign = 'left';
+    for (const [y0, d] of [[0, 1], [240, -1]]) { const g = c.createLinearGradient(0, y0, 0, y0 + d * 34); g.addColorStop(0, '#1d2452'); g.addColorStop(1, 'rgba(29,36,82,0)'); c.fillStyle = g; c.fillRect(0, d > 0 ? 0 : 206, 432, 34); }   /* a name comes out of the dark and goes back into it */
   }
   const fade = Math.min(1, t / 350, (b.dur - t) / 350);
   if (fade < 1) { c.fillStyle = 'rgba(5,6,15,' + (1 - Math.max(0, fade)).toFixed(3) + ')'; c.fillRect(0, 0, 432, 240); }
   if (E.beats[E.beat].hold && t < E.beats[E.beat].hold) return;
+  if (name === 's2photo' || (name === 's2feast' && t > S2_PHOTO_AT)) return;   /* nothing beside the photograph */
   c.font = "700 7px 'Pixelify Sans', monospace"; c.fillStyle = 'rgba(244,241,232,.55)'; c.textAlign = 'right'; c.fillText('TAP FOR THE NEXT PART', 426, 236); c.textAlign = 'left';
 }
 
@@ -6720,9 +6839,30 @@ function s2EndPaint(c, name, t, dur, team) {
     if (t > pull) { const k = Math.min(1, (t - pull) / 1400); gxx += (gx - gxx) * k; gyy += (gy - gyy) * k; sc = 1.6 * (1 - k) + 0.05; }
     if (sc > 0.08) drawGlitchyCreature(c, gxx, gyy, sc, { calm: t < touch, t: Math.floor(t / 16) });
     if (t > pull + 1400 && t < pull + 1900) { c.fillStyle = 'rgba(255,255,255,' + (1 - (t - pull - 1400) / 500).toFixed(2) + ')'; c.fillRect(0, 0, 432, 240); }
+  } else if (name === 's2feast') {   /* the street party under the tower: one long table, everybody at it, and a photograph of it */
+    const shot = t > S2_PHOTO_AT;
+    s2Feast(c, shot ? S2_PHOTO_AT + 400 : t, dur, shot);
+    if (t < 6400 && t > 700) endBanner(c, S2_FEAST, endGold(), Math.min(1, (t - 700) / 400, (6400 - t) / 400));
+    if (t > S2_PHOTO_AT - 2100 && !shot) endBanner(c, S2_CHEESE, '', Math.min(1, (t - S2_PHOTO_AT + 2100) / 200));
+    if (shot) { s2Frame(c, 0); const f = 1 - (t - S2_PHOTO_AT) / 900; if (f > 0) { c.fillStyle = 'rgba(255,255,255,' + f.toFixed(2) + ')'; c.fillRect(0, 0, 432, 240); } }
+  } else if (name === 's2fly') {   /* the long way home: the red plane goes round the world, over everybody who waves */
+    const g = c.createLinearGradient(0, 0, 0, 240); g.addColorStop(0, '#12143c'); g.addColorStop(0.7, '#5a3a8e'); g.addColorStop(1, '#ff9a7a'); c.fillStyle = g; c.fillRect(0, 0, 432, 240); stars(50);
+    const cx = 216, cy = 372, R = 196, turn = t / dur * 4.9 - 0.35, each = 1.05, at = (a, r) => [cx + Math.sin(a) * r, cy - Math.cos(a) * r];
+    c.fillStyle = 'rgba(126,200,255,.25)'; c.beginPath(); c.arc(cx, cy, R + 9, 0, 6.284); c.fill(); c.fillStyle = '#2a6ab0'; c.beginPath(); c.arc(cx, cy, R, 0, 6.284); c.fill();
+    c.save(); c.beginPath(); c.arc(cx, cy, R, 0, 6.284); c.clip(); for (let i = 0; i < 6; i++) { const a = i * each - turn, col = ['#6ab04a', '#d8b060', '#5aa86a', '#e0a050', '#7ac85a', '#5aa04a'][i]; if (Math.abs(a) > 1.4) continue; for (let k = -5; k <= 5; k++) { const [X, Y] = at(a + k * 0.06, R - 3), d = 16 - Math.abs(k) * 2 + (k * 7 + i) % 3 * 3; cutRect(c, col, X - 9, Y - 4, 19, d + 6); } } c.restore();
+    S2_BYES.forEach(([word, who], i) => { const a = i * each - turn; if (Math.abs(a) > 1.3) return; who.forEach((id, k) => { const im = endPic(id), b = a + (k - 1.5) * 0.17; if (Math.abs(b) > 0.78) return; const [X, Y] = at(b, R + 1 + Math.abs(Math.sin(t / 170 + k)) * 4); c.save(); c.translate(Math.round(X), Math.round(Y)); c.rotate(b); c.drawImage(im, Math.round(-im.width / 2), -im.height); c.restore(); }); if (Math.abs(a) < 0.62) { const [X, Y] = at(a, R + 58); c.textAlign = 'center'; c.font = "700 15px 'Pixelify Sans', monospace"; c.fillStyle = '#1b1220'; c.fillText(word, X + 1, Y + 1); c.fillStyle = '#ffe9a8'; c.fillText(word, X, Y); c.textAlign = 'left'; } });
+    { const a = 4 * each - turn, [X, Y] = at(a, R); if (Math.abs(a) < 1.3) { c.save(); c.translate(X, Y); c.rotate(a); cutRect(c, '#e6d6b8', -16, -18, 32, 18); cutRect(c, '#8a3a2e', -20, -26, 40, 9); cutRect(c, '#ffe9a8', -10, -12, 6, 6); cutRect(c, '#ffe9a8', 5, -12, 6, 6); cutRect(c, '#5a3a1e', -3, -10, 6, 10); c.restore(); } }
+    /* the plane: open at the top, because everybody wants to look */
+    const px = Math.round(-80 + 296 * cutEase(t / 1500)), py = Math.round(72 + Math.sin(t / 420) * 4), heads = [SP.cStand, SP.annieStand, SP.mStand, endKinan(), SP.sStand, SP.dStand]; for (let i = 0; i < 7; i++) cutRect(c, 'rgba(255,255,255,.7)', px - 104 - i * 13 - (t / 20) % 13, py + 9, 6, 2);
+    for (let i = 0; i < 20; i++) { const x = i * 24 - (t / 60) % 24 - 6, r = 11 + (i * 5) % 7; c.fillStyle = '#ffd9c8'; c.beginPath(); c.arc(x, 238, r + 2, 0, 6.284); c.fill(); } cutRect(c, '#6a4a8e', 0, 233, 432, 7); for (let i = 0; i < 20; i++) { const x = i * 24 - (t / 60) % 24 - 6, r = 9 + (i * 5) % 7; c.fillStyle = '#6a4a8e'; c.beginPath(); c.arc(x, 240, r, 0, 6.284); c.fill(); }   /* the world comes up out of clouds, so nothing is cut off at the edge */
+    heads.forEach((im, i) => { const top = i === 3 ? 8 : 0, y = py - 21 + (i % 2) * 2 + Math.round(Math.sin(t / 200 + i)); c.drawImage(im, 0, top, im.width, 21, px - 78 + i * 24 - (i === 3 ? 6 : 0), y - (i === 3 ? 15 : 0), im.width * 1.5, 31); });
+    cutRect(c, '#1b1220', px - 88, py - 1, 170, 23); cutRect(c, '#e8364b', px - 86, py + 1, 166, 19); cutRect(c, '#fff4e0', px - 86, py + 7, 166, 4); cutRect(c, '#1b1220', px - 98, py - 21, 20, 26); cutRect(c, '#fff4e0', px - 96, py - 19, 16, 24); cutRect(c, '#e8364b', px - 96, py - 19, 16, 7); cutRect(c, '#1b1220', px - 30, py + 11, 66, 11); cutRect(c, '#fff4e0', px - 28, py + 13, 62, 7); cutRect(c, '#5a4038', px + 84, py + 10 - Math.abs(Math.sin(t / 30)) * 18, 4, Math.abs(Math.sin(t / 30)) * 36 + 2); cutRect(c, '#ffd45a', px + 82, py + 7, 7, 7);
+    drawGlitchyCreature(c, px - 100, py - 34 + Math.round(Math.sin(t / 190) * 3), 1.2, { calm: true, wave: true, t: Math.floor(t / 16) });
+  } else if (name === 's2photo') {   /* the photograph stays, and the name of the game comes up on it */
+    s2Feast(c, S2_PHOTO_AT + 400 + (t % 100000), dur, true); s2Frame(c, cutEase((t - S2_TITLE_AT) / 700));
   } else if (name === 's2glow') {   /* the finale: the globe quiet on the shelf... then one by one, new countries light up */
-    c.fillStyle = '#141632'; c.fillRect(0, 0, 432, 240); stars(30);
-    cutRect(c, '#6a4a2a', 120, 176, 192, 8); cutRect(c, '#4a3220', 128, 184, 8, 56); cutRect(c, '#4a3220', 296, 184, 8, 56);
+    c.fillStyle = '#141632'; c.fillRect(0, 0, 432, 240); stars(30); cutRect(c, '#3a2a4a', 0, 218, 432, 2); cutRect(c, '#241c3c', 0, 220, 432, 20);
+    cutRect(c, '#6a4a2a', 120, 176, 192, 8); cutRect(c, '#4a3220', 128, 184, 8, 44); cutRect(c, '#4a3220', 296, 184, 8, 44);
     const cx = 216, cy = 118, R = 54;
     c.fillStyle = '#1b1220'; c.beginPath(); c.arc(cx, cy, R + 2, 0, 6.284); c.fill(); c.fillStyle = '#2a6ab0'; c.beginPath(); c.arc(cx, cy, R, 0, 6.284); c.fill();
     c.save(); c.beginPath(); c.arc(cx, cy, R, 0, 6.284); c.clip(); c.fillStyle = '#5aa04a';
@@ -6731,7 +6871,9 @@ function s2EndPaint(c, name, t, dur, team) {
     const pins = [[-30, -18], [8, -14], [30, 14], [-24, 22], [46, 0], [-4, 6], [18, -30]];
     pins.forEach(([u, v], i) => { const on = t > 2600 + i * 900; if (!on) return; const p = 2 + Math.sin(t / 140 + i) * 1.5; c.fillStyle = 'rgba(246,196,69,.35)'; c.beginPath(); c.arc(cx + u, cy + v, p + 5, 0, 6.284); c.fill(); c.fillStyle = ['#f6c445', '#ff6fae', '#7be3a3', '#6fc8ff'][i % 4]; c.beginPath(); c.arc(cx + u, cy + v, p, 0, 6.284); c.fill(); });
     if (t > 2600) { c.fillStyle = 'rgba(246,196,69,' + (0.08 + 0.05 * Math.sin(t / 200)) + ')'; c.beginPath(); c.arc(cx, cy, R + 18, 0, 6.284); c.fill(); }
-    const gl = team.find((m) => m[0] === 'GLITCHY'); if (gl) { const im = gl[1]; c.drawImage(im, 330, 150 + Math.round(Math.sin(t / 250) * 4), im.width * 2, im.height * 2); }
+    const sees = t > 3600, W2 = (im, x, y, f) => cutSpr(c, im, x, y + (t > 10800 ? -Math.round(Math.abs(Math.sin(t / 150 + x)) * 5) : 0), f, 2); if (sees) { W2(SP.sStand, 84, 226, 1); W2(endKinan(), 46, 228, 1); } if (t > 7200) W2(SP.annieStand, 392, 226, -1);
+    drawGlitchyCreature(c, 346, 200 + Math.round(Math.sin(t / 250) * 4), 1.6, { calm: true, t: Math.floor(t / 16) });
+    if (t > dur - 3000) { c.save(); c.globalAlpha = Math.min(1, (t - dur + 3000) / 500); c.textAlign = 'center'; c.font = "700 10px 'Pixelify Sans', monospace"; c.fillStyle = '#7be3a3'; c.fillText(S2_NEXT, 216, 216); c.restore(); }
   } else {   /* s2india: the globe turns to India; Annie knows those sounds */
     c.fillStyle = '#0b0d20'; c.fillRect(0, 0, 432, 240); stars(60);
     const cx = 216, cy = 120, R = 70, spin = Math.min(1, t / 3000);
@@ -6745,6 +6887,54 @@ function s2EndPaint(c, name, t, dur, team) {
     const annie = team[0][1]; c.drawImage(annie, 70 - annie.width, 220 - annie.height * 2, annie.width * 2, annie.height * 2);
     for (let i = 0; i < 6; i++) { const nx = 320 + i * 14, ny = 60 + Math.sin(t / 300 + i) * 10 - ((t / 20 + i * 15) % 40); c.fillStyle = 'rgba(246,196,69,' + (0.4 + (i % 3) * 0.2) + ')'; c.font = "700 12px 'Pixelify Sans', monospace"; c.fillText('♪', nx, ny + 60); }
   }
+}
+/* ---- the party after World 15, drawn. Everybody has a place. [who, where, how far down he stands] ---- */
+const S2_BACK = [['frog', 32], ['monkey', 84], ['snowmonkey', 126], ['samurai', 166], ['axolotl', 268], ['iguana', 318], ['gargoyle', 366], ['pigeon', 408]];
+let s2Town = null;
+function s2TownBg() {   /* Paris in the evening: pale houses with blue roofs, the iron tower, a street of round stones. Painted once */
+  if (s2Town) return s2Town; const cv = document.createElement('canvas'); cv.width = 432; cv.height = 240; const c = cv.getContext('2d'), g = c.createLinearGradient(0, 0, 0, 180); g.addColorStop(0, '#11143e'); g.addColorStop(0.55, '#4a357c'); g.addColorStop(1, '#e0806a'); c.fillStyle = g; c.fillRect(0, 0, 432, 240);
+  const half = (y) => 3 + Math.pow(clamp((y - 8) / 150, 0, 1), 2.3) * 44; for (let y = 8; y < 160; y += 2) { const w = half(y); cutRect(c, '#5a3a3a', 216 - w - 1, y, 2 * w + 2, 2); for (const s of [-1, 1]) cutRect(c, (y >> 2) % 2 ? '#ffc864' : '#e09a48', 216 + (s < 0 ? -w : w - Math.max(2, w * 0.3)), y, Math.max(2, w * 0.3), 2); if (y % 8 === 0) cutRect(c, '#ffe0a0', 216 - w, y, 2 * w, 1); }
+  c.fillStyle = g; c.beginPath(); c.ellipse(216, 162, 25, 34, 0, 0, 6.284); c.fill(); for (const [y, w] of [[62, 13], [104, 24]]) { cutRect(c, '#5a3a3a', 216 - w - 1, y - 1, 2 * w + 2, 6); cutRect(c, '#ffd880', 216 - w, y, 2 * w, 4); } cutRect(c, '#ffe9a8', 215, 3, 2, 7);
+  [[0, 66, 62], [60, 54, 52], [112, 76, 44], [276, 74, 46], [320, 52, 54], [372, 64, 62]].forEach(([x, y, w], i) => { cutRect(c, '#1b1220', x - 1, y - 1, w + 2, 170 - y); cutRect(c, ['#e8d6b8', '#dcc6a4', '#efe0c6'][i % 3], x, y, w, 168 - y); c.fillStyle = '#1b1220'; c.beginPath(); c.moveTo(x - 3, y + 1); c.lineTo(x + 5, y - 17); c.lineTo(x + w - 5, y - 17); c.lineTo(x + w + 3, y + 1); c.fill(); c.fillStyle = '#4a5a8a'; c.beginPath(); c.moveTo(x - 1, y); c.lineTo(x + 6, y - 15); c.lineTo(x + w - 6, y - 15); c.lineTo(x + w + 1, y); c.fill();
+    for (let q = x + 7; q < x + w - 8; q += 14) { cutRect(c, '#ffe58a', q + 1, y - 11, 5, 7); for (let r = y + 8; r < 150; r += 22) { cutRect(c, '#1b1220', q - 1, r - 1, 10, 14); cutRect(c, (q + r) % 5 ? '#ffe39a' : '#6a5a8a', q, r, 8, 12); cutRect(c, '#4a5a8a', q - 3, r + 11, 14, 2); } } });
+  cutRect(c, '#4a3f66', 0, 166, 432, 74); for (let y = 0; y < 8; y++) for (let x = -1; x < 28; x++) cutRect(c, ['#6a5c88', '#5e5180', '#74669a'][(x * 3 + y * 5 + 30) % 3], x * 16 + (y % 2) * 8, 168 + y * 9, 14, 7);
+  return (s2Town = cv);
+}
+/* the street beside the picture, for a wider screen: the same houses and the end of the table, nobody at it */
+let s2SideCv = null;
+function s2Side() { if (s2SideCv) return s2SideCv; const cv = document.createElement('canvas'); cv.width = 432; cv.height = 240; const c = cv.getContext('2d'); c.drawImage(s2TownBg(), 0, 0); s2Cloth(c); return (s2SideCv = cv); }
+function s2Cloth(c) { cutRect(c, '#1b1220', 0, 199, 432, 24); cutRect(c, '#fff8ea', 0, 200, 432, 4); cutRect(c, '#e8dcc8', 0, 204, 432, 18); for (let i = 0; i < 72; i++) { const k = (i % 9) / 9; cutRect(c, i % 3 ? '#ff9a2a' : '#ffd45a', i * 6, 204 + 26 * k * (1 - k), 5, 5); } }
+function s2Feast(c, t, dur, photo) {
+  const still = photo; if (photo) { c.save(); c.translate(0, -15); }   /* the photograph is taken a little lower down: the small ones in front are on it too */
+  const joke = t > 18300 && t < 23000, glad = t > S2_PHOTO_AT - 2100 || joke, hop = (i, h) => (glad && !still ? Math.round(Math.abs(Math.sin(t / 150 + i * 1.3)) * h) : 0); c.imageSmoothingEnabled = false; c.drawImage(s2TownBg(), 0, 0);
+  for (let i = 0; i < 26; i++) if ((Math.floor(t / 130) + i * 7) % 9 === 0) cutRect(c, '#ffffff', 216 + Math.sin(i * 2.4) * (4 + i * 1.5), 20 + i * 5, 2, 2);   /* the tower twinkles */
+  /* lanterns, paper flags and light bulbs over the street */
+  for (const [y0, sag, n] of [[34, 26, 0], [58, 20, 1]]) for (let i = 0; i <= 36; i++) { const x = i * 12, k = ((x + n * 72) % 144) / 144, y = y0 + sag * 4 * k * (1 - k); cutRect(c, '#2a2040', x, y, 12, 1); if (i % 6 === 3 && !n) { cutRect(c, '#1b1220', x - 1, y + 1, 11, 11); cutRect(c, '#e8364b', x, y + 2, 9, 9); cutRect(c, '#ff8a7a', x + 2, y + 3, 2, 7); cutRect(c, '#f6c445', x + 2, y + 1, 5, 1); cutRect(c, '#f6c445', x + 2, y + 11, 5, 1); } else if (n && i % 2) { cutRect(c, ['#ff6fae', '#f6c445', '#44c55a', '#6fc8ff'][(i >> 1) % 4], x, y + 1, 9, 6); cutRect(c, '#4a357c', x + 4, y + 3, 1, 2); cutRect(c, '#4a357c', x + 2, y + 6, 1, 1); cutRect(c, '#4a357c', x + 6, y + 6, 1, 1); } else cutRect(c, (i + Math.floor(t / 300)) % 4 ? '#ffe9a8' : '#ffffff', x, y + 1, 3, 3); }
+  S2_BACK.forEach(([id, x], i) => cutSpr(c, endPic(id), x, 178 - hop(i, 5), x > 216 && id !== 'axolotl' ? -1 : 1, 2));
+  /* who sits at the table. Kinan stands on his chair, so that his belt is seen */
+  const up = (a, b) => (t > a && t < b ? Math.round(Math.abs(Math.sin(t / 130)) * 3) : 0);
+  [[endPic('ladoo'), 26], [endPic('sushi'), 64], [SP.annieStand, 100], [SP.mStand, 140, up(2700, 7600)], [SP.cStand, 262], [SP.dStand, 300, (t > 10600 && t < 18300 ? 8 : 0) + up(10600, 18000)], [SP.sStand, 338], [endPic('books'), 376, 0, -1], [endPic('band'), 412, 0, -1]].forEach(([im, x, y, f], i) => cutSpr(c, im, x, 201 - (y || 0) - hop(i + 3, 5), f || (x > 216 ? -1 : 1), 2));
+  cutRect(c, '#1b1220', 203, 186, 27, 16); cutRect(c, '#a8683a', 205, 188, 23, 4); cutRect(c, '#7a4a2a', 206, 192, 4, 10); cutRect(c, '#7a4a2a', 223, 192, 4, 10);
+  cutSpr(c, endKinan(), 200, 187 - hop(1, 6), 1, 2);
+  if (t > 10600 && t < 18300) { cutRect(c, '#1b1220', 274, 166, 8, 10); cutRect(c, '#ff9a4a', 275, 169, 6, 6); cutRect(c, '#ffffff', 275, 167, 6, 2); }   /* he says it with his glass up */
+  drawGlitchyCreature(c, 236, 172 + Math.round(Math.sin(t / 260) * 3) - hop(9, 8), 1.5, { calm: true, wave: glad, t: Math.floor(t / 16) });
+  /* the table: a white cloth with a garland of marigolds, something to eat from four countries, and his golden candles */
+  s2Cloth(c);
+  const eat = [(x) => { for (const [u, v] of [[0, 0], [6, 0], [12, 0], [3, -5], [9, -5], [6, -10]]) { cutRect(c, '#1b1220', x + u - 1, 193 + v, 7, 7); cutRect(c, '#f39a2a', x + u, 194 + v, 5, 5); cutRect(c, '#ffc870', x + u + 1, 195 + v, 1, 1); } },
+    (x) => { for (let k = 0; k < 3; k++) { cutRect(c, '#1b1220', x + k * 8 - 1, 193, 8, 7); cutRect(c, '#ffffff', x + k * 8, 196, 6, 3); cutRect(c, ['#ff7a5a', '#ffb0a0', '#e8364b'][k], x + k * 8, 194, 6, 2); } }, (x) => { cutRect(c, '#1b1220', x - 1, 191, 14, 9); cutRect(c, '#e83a3a', x, 194, 12, 5); for (let k = 0; k < 4; k++) cutRect(c, '#d89a4a', x + 1 + k * 3, 184 + (k % 2) * 2, 2, 10); }, (x) => { for (let k = 0; k < 2; k++) { cutRect(c, '#1b1220', x + k * 13 - 1, 193, 13, 7); cutRect(c, '#e0a04a', x + k * 13, 194, 11, 5); cutRect(c, '#b8742a', x + k * 13 + 3, 194, 1, 5); cutRect(c, '#b8742a', x + k * 13 + 7, 194, 1, 5); } }];
+  [[0, 40], [1, 84], [2, 122], [3, 152], [0, 244], [1, 282], [2, 318], [3, 352], [0, 396]].forEach(([k, x]) => eat[k](x));
+  const n = Math.min(28, goldenTotal()), gold = n > 1, q = gold ? n : 6; for (let i = 0; i < q; i++) { const x = Math.round(8 + (i + 0.5) * 416 / q), im = (gold ? SP.goldCandle : SP.litCandle)[CANDLE_FLICK[Math.floor(t / 110 + i) % 4]], G = c.createRadialGradient(x, 190, 1, x, 190, 11); G.addColorStop(0, 'rgba(255,214,110,.34)'); G.addColorStop(1, 'rgba(255,214,110,0)'); c.fillStyle = G; c.fillRect(x - 11, 179, 22, 22); c.drawImage(im, x - (im.width >> 1), 201 - im.height); }
+  [['cub', 54, 1], ['kitsune', 116, 1], ['runner', 316, -1], ['goat', 376, -1]].forEach(([id, x, f], i) => cutSpr(c, endPic(id), x, 238 - hop(i + 5, 7) - (photo ? 5 : 0), f, 2)); cutSpr(c, PET_SPRITES.dog1, 216, 238 - hop(2, 9) - (photo ? 5 : 0), 1, 2);
+  if (glad && !still) for (let i = 0; i < 30; i++) cutRect(c, ['#ff9a2a', '#ffd45a', '#ff7ab4', '#ffffff'][i % 4], (i * 53 + t / 30) % 432, (i * 29 + t / 14) % 200, 3, 3);   /* marigold and rose petals */
+  if (photo) c.restore();
+}
+/* a photograph: a white edge, broad at the bottom, with what somebody wrote on it. k: how far the name of the game is up */
+function s2Frame(c, k) {
+  for (const [x, y, w, h] of [[0, 0, 432, 7], [0, 7, 8, 233], [424, 7, 8, 233], [0, 218, 432, 22]]) cutRect(c, '#0b0d20', x, y, w, h); for (const [x, y, w, h] of [[8, 7, 416, 5], [8, 7, 5, 226], [419, 7, 5, 226], [8, 217, 416, 16]]) cutRect(c, '#fffaf0', x, y, w, h);
+  c.textAlign = 'center'; c.font = "700 12px 'Pixelify Sans', monospace"; c.fillStyle = '#4a357c'; c.fillText(S2_PHOTO_SAYS, 216, 229);
+  if (k > 0) { c.save(); c.globalAlpha = Math.min(1, k); const g = c.createLinearGradient(0, 12, 0, 92); g.addColorStop(0, 'rgba(17,16,52,.92)'); g.addColorStop(0.72, 'rgba(17,16,52,.75)'); g.addColorStop(1, 'rgba(17,16,52,0)'); c.fillStyle = g; c.fillRect(13, 12, 406, 80);
+    [["700 34px 'Pixelify Sans', monospace", '#f6c445', 42], ["700 16px 'Pixelify Sans', monospace", '#ffffff', 60], ["700 12px 'Pixelify Sans', monospace", '#7be3a3', 74]].forEach(([f, col, y], i) => { c.font = f; c.fillStyle = '#1b1220'; c.fillText(S2_FINAL_CARD[i], 217, y + 2 - Math.round((1 - k) * 8)); c.fillStyle = col; c.fillText(S2_FINAL_CARD[i], 216, y - Math.round((1 - k) * 8)); }); c.restore(); }
+  c.textAlign = 'left';
 }
 function cutRect(c, col, X, Y, w, h) { c.fillStyle = col; c.fillRect(Math.round(X), Math.round(Y), Math.round(w), Math.round(h)); }
 function cutSpr(c, img, cx, bottom, face, s) {
@@ -11413,7 +11603,7 @@ function uiPic(name) {
 const uiImg = (name) => '<img class="uipic" alt="" width="36" height="36" src="' + uiPic(name) + '">';
 function uiIco(q, url) { const e = typeof q === 'string' ? $(q) : q; if (e) { e.style.setProperty('--ico', 'url(' + url + ')'); e.classList.add('pi'); } }
 /* the pictures that never change */
-Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'home', restartBtn: 'again', movesBtn: 'spark', s2QuitBtn: 'flag', resetKartBtn: 'road',
+Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', finaleBtn: 'globe', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'home', restartBtn: 'again', movesBtn: 'spark', s2QuitBtn: 'flag', resetKartBtn: 'road',
   mapBtnP: 'map', shopBtn: 'bag', roomBtn: 'bed', xmasMenuBtn: 'tree', smashBtn: 'glove', kartBtn: 'kart', buildBtn: 'brick', classicBtn: 'stick', autoRunBtn: 'shoe', tiltBtnP: 'kart', snd: 'sound', voicesBtn: 'talk', subsBtn: 'words',
   fxBtn: 'spark', buzzBtn: 'buzz', padSizeBtn: 'pad', padLightBtn: 'pad', padUpBtn: 'pad', padBtnP: 'pad', moveSaveBtn: 'box', moveCopy: 'copy', moveEnter: 'pen', installBtnP: 'phone' }).forEach(([id, pic]) => uiIco('#' + id, uiPic(pic)));
 document.documentElement.style.setProperty('--lit', 'url(' + uiPic('candle') + ')'); document.documentElement.style.setProperty('--unlit', 'url(' + uiPic('out') + ')');
@@ -11943,7 +12133,7 @@ $('#roomBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); co
 $('#howBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); if (kart || smash) { Music.play('title'); gameHow('howBack', kart ? 'Family Kart' : 'Family Brawl', kart ? KART_HOW() : BRAWL_HOW, back); } else howToScreen(back); });   /* in a race the race's own help, in a fight the fight's */
 $('#introBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); cutIntro({ replay: true, back: back }); });
 /* World 11: the ending again (it shows once the ending has been seen) */
-$('#endingBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); if (!cutEnding({ replay: true, back: back }) && back) back(); });
+for (const [id, fin] of [['#endingBtn', false], ['#finaleBtn', true]]) $(id).addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); if (!cutEnding({ replay: true, s2final: fin, back: back }) && back) back(); });   /* World 11's, and the finale after World 15 (2026-12-25: that one could be seen only once) */
 /* the 3D World 12's memory gallery (3d/js/gallery.js): over the menu; BACK lands on the menu again. The button shows only in the developer view of all of 3D Saskatoon (__k11.bonus3dFull) */
 function galleryOpen() { return import('./3d/js/gallery.js').then((m) => m.openGallery({})).catch((e) => { toast('The gallery did not load. Try again in a moment!'); console.warn('gallery', e); }); }
 $('#galleryBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); galleryOpen(); });
@@ -39334,6 +39524,7 @@ function applyGameName() {
   if (el.stageLbl && /^KINAN vs\. (MOM|WORLDS)/.test(el.stageLbl.textContent)) el.stageLbl.textContent = el.stageLbl.textContent.replace(/^KINAN vs\. (MOM|WORLDS)/, gameLabel());
   const eb = document.getElementById('endingBtn');
   if (eb) eb.hidden = !progress.endingSeen;   /* the menu replays the ending once it has been seen */
+  const fb = document.getElementById('finaleBtn'); if (fb) fb.hidden = !progress.s2FinalSeen;
 }
 function titleScreen() {
   if (smash) endSmash();
@@ -47334,6 +47525,7 @@ window.__k11 = window.__k11DevOnly() ? {
   /* fixes run 2: World 11's black belt scene (beltBlackScene); window.__k11BlackDone records the castle's callback */
   beltBlack: () => beltBlackScene((skipped) => { window.__k11BlackDone = { skipped: skipped, at: Date.now() }; }),
   bannerLayout: () => Cut.bannerLayout || null,
+  beltCall: () => ({ call: Cut.callBox || null, beats: Cut.mode === 'belt' ? Cut.beats.map((b) => [b.name, b.dur]) : [] }),   /* where the tablet stood in the last picture; how long each step lasts */
   /* fixes run 2: call a family helper now ('dad' = Dad's heal, Mom's care package in Worlds 2+; 'bro' = Big Bro's
      CONSTRUCTION SLAM) and read where he is: his box, how he came (run / leap / leapt), and whether it touches a solid tile */
   famCall: (who) => {
@@ -47369,9 +47561,12 @@ window.__k11 = window.__k11DevOnly() ? {
   /* World 11: the ending (its beats, lines and credits), the game's name, Glitchy on the team; endingPlay() replays it */
   ending: () => ({ name: gameName(), label: gameLabel(), title: document.title, worldsName: !!progress.worldsName, glitchyTeam: !!progress.glitchyTeam, endingSeen: !!progress.endingSeen,
     beats: S2_END_BEATS.map((b) => b.name), lines: Object.keys(END_LINES).map((id) => [id, END_LINES[id][0], END_LINES[id][1]]), credits: END_CREDITS.map((c) => c[0]),
-    card: S2_END_CARD.join(' · '), finalCard: S2_FINAL_CARD.join(' · '), s2EndingDue: !!progress.s2EndingDue,
+    card: S2_END_CARD.join(' · '), finalCard: S2_FINAL_CARD.join(' · '), finalBeats: S2_FINAL_BEATS.map((b) => [b.name, b.min]), finalCredits: S2_FINAL_CREDITS.map((c) => c.slice()), next: S2_NEXT,
+    faces: (name) => endFace(name).map((im) => [im.width, im.height]), s2EndingDue: !!progress.s2EndingDue,
     menuBtn: !!document.getElementById('endingBtn') && !document.getElementById('endingBtn').hidden }),
-  endingPlay: () => cutEnding({ replay: true }),
+  endingPlay: (final) => cutEnding({ replay: true, s2final: !!final }),
+  /* to beat `name`, ms into it (what was to be said before that is not said) */
+  endingGo: (name, ms) => { const E = Cut.ending, i = E ? E.beats.findIndex((b) => b.name === name) : -1; if (i < 0) return false; E.beat = Cut.beat = i; E.t = ms || 0; E.said = E.beats[i].lines.filter((l) => l[0] < E.t).length; VO.stop(); cutSub.hidden = true; return true; },
   /* THE MENU: open / page */
   menu: () => ({ open: menuIsOpen(), page: menuPage, from: menuFrom }),
   padView: () => { const V = padView; return { on: V.on, l: V.l, r: V.r, k: V.k, cam: V.cam, plain: wideCam(camX), left: V.left, right: V.right, faintL: V.fl > 0, faintR: V.fr > 0, lift: V.lift, y: VT - camY - V.lift - Math.round(V.down), room: V.room, down: Math.round(V.down), dot: cv.getBoundingClientRect().width / VW }; },   /* the buttons over the picture (padCam) */
