@@ -258,6 +258,7 @@ window.KV_LOOK = function (B) {
       S.pits(); const g = B.ctx, W = B.W, cam = Math.round(B.camX), t = B.frame;
       for (const o of S.things) {
         const x = o.x - cam; if (x > W + 4 || x + o.w < -4) continue;
+        if (o.d.thin) { g.save(); g.translate(x + o.m[0], 0); o.d.live(null, t, B); g.restore(); continue; }   /* (such a place keeps its own picture) */
         if (!o.c) o.c = canvas(o.w, o.h, (P) => o.d.paint(P, o.w - o.m[0] - o.m[2], o.h - o.m[1] - o.m[3]), o.m[1], false, o.m[0]);
         g.drawImage(o.c, x, o.y); if (o.d.live) { g.save(); g.translate(x + o.m[0], o.y + o.m[1]); o.d.live(brush(g, 1e9), t, B); g.restore(); }
       }
@@ -267,6 +268,7 @@ window.KV_LOOK = function (B) {
   }
 
   const K = { mix: mix, lit: lit, fade: fade, rnd: rnd, hash: hash, T: T, FLOOR: FLOOR, mod: mod, pic: canvas };   /* pic(w, h, paint(P)): one small picture, kept by who asks for it (a coat that swings) */
+  K.place = (id) => (B.rooms ? B.rooms(id) : []);   /* 2026-12-25: the places that both looks share (index.html, block "THE LONGER LEVELS"), put into a look's `dress` */
   if (window.KV_SCENERY) window.KV_SCENERY(K);   /* looks/scenery.js: K.S, K.tiles */
   const worlds = {}; let cur = null;
   return {

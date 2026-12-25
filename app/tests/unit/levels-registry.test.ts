@@ -245,3 +245,19 @@ describe('the Christmas levels (levels/xmas/)', () => {
     }
   });
 });
+
+/* `play` (2026-12-25): things to touch in the longer levels of Worlds 2 and 3 */
+describe('things to touch (play)', () => {
+  const base = () => { const { ctx, K, run } = sandbox(); run('w02/l06.js'); void ctx; return { K, def: JSON.parse(JSON.stringify(K.get('2-6'))) as Def }; };
+  it('a good list passes, a box outside the level, a wrong word for `how` or no sound is a problem', () => {
+    const { K, def } = base(), at = [[60, 7, 61, 9]]; expect(K.validate({ ...def, play: [{ at, tone: 'ding', say: 'A' }] })).toEqual([]);
+    for (const bad of [{ at }, { at: [], tone: 'ding' }, { at: [[60, 7, 61]], tone: 'ding' }, { at: [[61, 7, 60, 9]], tone: 'ding' }, { at: [[60, 7, 9999, 9]], tone: 'ding' }, { at, tone: 'ding', how: 'fly' }]) expect(K.validate({ ...def, play: [bad] }).join(' '), JSON.stringify(bad)).toContain('play');
+    expect(K.validate({ ...def, play: 'ding' }).join(' ')).toContain('play');
+  });
+  it('every sound a level asks for is one the game has (or notes), and there is a word for each box', () => {
+    const { K, run } = sandbox(), html = readFileSync(join(ROOT, 'index.html'), 'utf8'), names = [...html.slice(html.indexOf('const PLAY_SOUND = {'), html.indexOf('function playSet(')).matchAll(/^ {2}(\w+): \(\) =>/gm)].map((m) => m[1]); expect(names.length).toBeGreaterThan(10);
+    let n = 0; for (const f of filesOnDisk().filter((q) => /^w0[23]/.test(q))) run(f);
+    for (const id of K.list()) for (const q of ((K.get(id) as Def).play || []) as { at: Cell[]; tone: string; say?: string | string[] }[]) { n++; expect(names.includes(q.tone) || /^[a-gA-G]+$/.test(q.tone), `${id}: ${q.tone}`).toBe(true); if (Array.isArray(q.say)) expect(q.say.length, id).toBe(q.at.length); }
+    expect(n).toBeGreaterThan(10);
+  });
+});

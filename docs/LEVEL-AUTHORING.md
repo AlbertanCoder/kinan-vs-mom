@@ -146,6 +146,7 @@ In the air, DOWN (↓ / S, a gamepad's down, the touch ▼ that shows beside JUM
 - `flags: [[col, row]]` — more checkpoints of the same kind, after the first one (2026-12-25). Put one wherever a fall would cost more than about 12 seconds, and one a few steps before every pit that comes after a long stretch.
 - `notes: { col, tune, end }` — a music mat on the floor (1-1): one pad of 2 columns for each letter of `tune` (`cdefgabCDEFG`); each pad plays its note when he runs over it, and `end` is the word shown when all were played.
 - `hot: { from, to, word, end }` — a pretend-lava rug on the floor between two columns (1-2): it never hurts; a foot on it says `word` and hops, and whoever crosses without touching it reads `end`.
+- `play: [{ at: [[c0, r0, c1, r1], …], say, tone, how, end }]` — things to touch (2026-12-25, the longer levels of Worlds 2 and 3): hens, bells, keys of a keyboard, cars that honk. When Kinan comes into box n its word pops up (`say`: one word, or a list with one a box), it sounds (`tone`: a name of `PLAY_SOUND` in index.html, or notes like `'cegC'`, one a box) and its picture moves. `how`: `'in'` (left out), `'fall'` (only on his way down: a hoop), `'land'` (only with his feet on it). All boxes touched: `end` and a jingle, and it can be played again. Nothing but sound, words and pictures: it never moves or hurts him.
 - `spawn: { col, row }` — the tile Kinan stands IN (feet rest on row + 1). Default `{ col: 2, row: 11 }`.
 - `goal: { col, row }` — the picket arch. When Kinan's middle crosses that column: a non-blocking **LEVEL CLEAR** banner, a 2-second victory lap (he can't be hurt), then back to the map (today: the title screen — the overworld map is not integrated yet). Exactly one per level.
 
@@ -160,6 +161,20 @@ In the air, DOWN (↓ / S, a gamepad's down, the touch ▼ that shows beside JUM
 | 1-4 | 107–282 (176) | the brick dinosaur, the brick train, the harbour | 153, 208, 282 |
 
 Their pictures lie in `looks/w01.js` (the `dress…b` lists and `dress14`, new look) and in `index.html` (`FUN_BACK` and `FUN_SKIN`, original look), both placed by column: **whoever moves a column in these levels moves them there too.** `app/tests/e2e/first-levels.spec.ts` runs all four with real keys and tries every jump of the new parts.
+
+### 4.4c Six longer levels of Worlds 2 and 3 (2026-12-25)
+They were over in 16 to 21 seconds for a robot that plays them with real keys on Medium; now it needs 25 to 27. Each got one new place early on, and, behind a flag in its last third, one small test of its own idea. The new columns:
+
+| Level | Columns (before) | New place | Test, its flag |
+|---|---|---|---|
+| 2-5 | 291 (189) | 57–118 Hoops Night, the foam pit | 224–263 three springboards, 225 |
+| 2-6 | 297 (216) | 52–101 the kitchen, the dish sink, the lunch belt | 239–269 the flying trays, 240 |
+| 2-7 | 304 (216) | 54–113 the big keyboard, the invader of bricks, the cable duct | 249–276 the light bars, 250 |
+| 3-1 | 297 (216) | 79–131 the hen house, the orchard over the root cellar, the hay wagon | 242–269 the windmill, 243 |
+| 3-2 | 297 (216) | 70–122 the car carrier, the truck wash, the tires | 242–269 the trucks in the mud, 243 |
+| 3-5 | 297 (216) | 79–131 the barrel drums, two pumpjacks that carry him, the pig in the pipe | 246–273 nodding time, 247 |
+
+Their pictures: `LONG_ROOMS` in `index.html` (block "THE LONGER LEVELS"), **one drawing for both looks**, placed by column; the new look asks for them with `K.place(id)` in the level's `dress`. Whoever moves a column in these levels moves it there, in the level's `play` / `rides` / `belts` …, and in `looks/w02.js` / `looks/w03.js` too. `app/tests/e2e/longer-levels-b.spec.ts` plays each from start to goal in both looks, tries every jump from end to end (every candle, gift and secret can be had, no dead end), and checks both flags.
 
 ### 4.5 What the engine adds for you
 Flat run-out ground after the goal and a world wall at the very end; the §1.1 feel, §2 slopes and §3 camera (every authored level runs the new engine); the legacy HUD, hearts, the ☰ MENU (it is the pause), pets and Shad's checkpoint drop-in.
