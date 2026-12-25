@@ -234,5 +234,9 @@
   function off(w) { if (w.lit) { w.lit = false; w.lights = null; w.night = undefined; } }
   let stampN = 0;   /* a painted map is a big picture: only the last three stay in memory */
   function few(all, w) { w.seenAt = ++stampN; const on = all.filter((q) => q.base && q.lk).sort((a, b) => b.seenAt - a.seenAt); for (const q of on.slice(3)) { q.base = null; q.lights = null; q.overs = null; } }
-  window.KV_MAPS = { props, ground, roads, trail, more, open, close, over, air, off, few };
+  /* the wood where two worlds meet (map/engine.js, seamWood): tall trees, and low ones beside the road */
+  const wood = (snow) => { const f = snow ? [fir(0, 1), fir(0, 1), fir(1, 0)] : [crown('dark', 0), crown('green', 1), fir(0, 0), crown('dark', 2), fir(1, 0), crown('green', 0)], low = canvas(17, 13);
+    low.imageSmoothingEnabled = false; low.drawImage(crown(snow ? 'dark' : 'green', 1), 0, 0, 21, 17, 0, 0, 17, 13);
+    return { tall: f, low: [low.canvas] }; };
+  window.KV_MAPS = { props, ground, roads, trail, more, open, close, over, air, off, few, wood };
 })();

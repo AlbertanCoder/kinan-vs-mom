@@ -59,7 +59,7 @@ test('how a ladder is climbed stands in the message box, long enough to read, th
     if (n < 3) { expect(r.first).toContain('LADDER! Hold ▲ to climb'); expect(r.later, 'still there after two seconds').toBe(r.first); expect(r.px).toBeGreaterThanOrEqual(14); } else expect(r.first).not.toContain('LADDER!');
   }
   await done();
-  const pc = await device(browser, 1366, 768, false); await go(pc.page, '12-3'); expect(await pc.page.locator('#keys').textContent()).toContain('↑ ↓ climb'); await go(pc.page, '1-1'); expect(await pc.page.locator('#keys').textContent()).not.toContain('climb'); await pc.done();
+  const pc = await device(browser, 1366, 768, false); await go(pc.page, '12-3'); expect(await pc.page.locator('#keys').textContent()).toContain('↑↓ climb'); await go(pc.page, '1-1'); expect(await pc.page.locator('#keys').textContent()).not.toContain('climb'); await pc.done();
 });
 
 test('a boss\'s long hint on a sideways phone: the words leave the fight free', async ({ browser }) => {

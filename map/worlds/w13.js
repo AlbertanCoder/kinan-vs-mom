@@ -34,9 +34,10 @@
       {at:[600, 260],name:"13-5  THE ROBOT CAFE",st:"lock"},
       {at:[560, 340],name:"13-6  THE KOI POND GARDENS",st:"lock"},
       {at:[700, 320],name:"13-7  THE HOT SPRINGS VALLEY",st:"lock"},
-      {at:[660, 460],name:"SECRET  CHERRY BLOSSOM NIGHT",st:"secret"},
-      {at:[840, 220],name:"13-8  MOUNT FUJI",st:"lock"},
+      {at:[660, 460],name:"SECRET  CHERRY BLOSSOM NIGHT",st:"secret",via:[[698, 350], [690, 375], [690, 432], [678, 452]]},
+      {at:[840, 220],name:"13-8  MOUNT FUJI",st:"lock",via:[[678, 452], [690, 432], [690, 375], [735, 345], [775, 290], [800, 240]]},
       {at:[920, 330],name:"CASTLE  HIMEJI CASTLE  -  THE SAMURAI ARMOUR",st:"boss"}],
+    bridges:[[690, 403, "wood"]],
     props:[
       ["w13_neon", 20, 190],
       ["w13_neon", 120, 180],

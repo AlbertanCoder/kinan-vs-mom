@@ -19,7 +19,7 @@
     where:"Shad's dream trip: the Mexico City market, the Pyramid of the Sun, the Xochimilco canals, a dig site, the jungle temple, the cenotes, the Day of the Dead parade, the cactus desert, Chichen Itza at dawn, and the volcano.",
     marks:"Market stalls, papel picado, pyramids, flower boats, a cenote, marigolds, cactus, the volcano, the airport.",
     size:[1000,540],ground:"grass",water:"blue",cliff:'rock',path:'tan',
-    rivers:[{"pts": [[-20, 330], [180, 340], [300, 320], [440, 350]], "w": 12}],
+    rivers:[{"pts": [[-20, 330], [180, 340], [300, 320], [420, 345], [456, 400], [450, 470], [480, 560]], "w": 12}],
     lakes:[[330, 330, 40, 16], [620, 420, 26, 12]],
     zones:[{k:'paved',r:[0,0,220,240]},{k:'sand',f:(X,Y)=>X>660&&Y<300},{k:'forest',f:(X,Y)=>X>420&&X<680&&Y>360},{k:'badlands',f:(X,Y)=>X>820&&Y>300}],
     roads:[[[0, 220], [160, 210], [300, 240], [460, 230], [620, 260], [780, 240], [1000, 250]]],

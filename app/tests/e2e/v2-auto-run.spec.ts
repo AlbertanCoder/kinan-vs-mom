@@ -79,7 +79,7 @@ test.describe('V2 · auto-run', () => {
     await page.locator('#menuBack').click();
     await page.locator('#resumeBtn').click();
     expect((await page.evaluate(() => (window as unknown as Win).__k11.progress())).autoRun).toBe(false);
-    await expect(page.locator('#keys')).toContainText('hold SHIFT to run');
+    await expect(page.locator('#keys')).toContainText('SHIFT run');
     expect(await topSpeed(page, ['ArrowRight'])).toBe(1.9);
     expect(await topSpeed(page, ['Shift', 'ArrowRight'])).toBe(3.2);
     await page.reload();
@@ -119,12 +119,12 @@ test.describe('V2 · auto-run', () => {
     await boot(page);
     await floor(page);
     const fine = await page.evaluate(() => matchMedia('(hover:hover) and (pointer:fine)').matches);
-    if (fine) await expect(page.locator('#keys')).toContainText('Kinan runs by himself');
-    expect(await page.locator('#keys').textContent()).toContain('hold SHIFT or X to walk');
+    if (fine) await expect(page.locator('#keys')).toBeVisible();
+    expect(await page.locator('#keys').textContent()).toContain('SHIFT walk');   /* 2026-12-25: key caps and a word each */
     await page.evaluate(() => (window as unknown as { __k11: { worldMap: () => void } }).__k11.worldMap());
     await page.locator('#menuBtn').click();   /* 2026-10-28: How to play is in THE MENU */
     await page.locator('#howBtn').click();
-    await expect(page.locator('.howto')).toContainText('Kinan runs by himself');
+    await expect(page.locator('.howto')).toContainText(/Hold [▶→] to run\. Kinan speeds up by himself/);   /* 2026-12-25: "Kinan runs by himself" had players wait for him */
     await expect(page.locator('#howAutoRun')).toHaveText(/Auto-run: ON/);
     if (testInfo.project.name === 'desktop-chromium') await page.screenshot({ path: fileURLToPath(new URL('../../v2-shots/how-to-auto-run.png', import.meta.url)) });
     await page.locator('#howAutoRun').click();
