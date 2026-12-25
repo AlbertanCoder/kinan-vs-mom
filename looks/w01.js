@@ -492,17 +492,17 @@ window.KV_LOOKS.w01 = function (K) {
       P.R(OUT, -3, 0, w + 6, 10); P.R('#c07f4c', -2, 1, w + 4, 8); P.R('#ffe0a8', -2, 1, w + 4, 1); P.R('#dea26a', -2, 2, w + 4, 2); P.R('#8a5535', -2, 8, w + 4, 1); P.R(OUT, 3, 9, w - 6, 7); P.R('#8a5535', 4, 10, w - 8, 5); P.R('#a86c42', 4, 10, w - 8, 1);
       P.R('#d8465a', 62, 1, 68, 11); P.R('#ff9a9a', 62, 1, 68, 1); P.R('#8a2a40', 62, 11, 68, 1); for (let x = 64; x < 130; x += 6) { P.R('#ffd98a', x, 9, 2, 1); P.R('#ffd98a', x, 12, 1, 3); P.R('#ffd98a', x + 3, 12, 1, 2); } for (let x = 70; x < 126; x += 14) P.star('#ffe6b0', x, 6, 2);   /* the runner */
     } },
-    { at: [116, 10, 117, 11], m: [2, 0, 1, 0], paint(P, w, h) {   /* the side table */
+    { at: [292, 10, 293, 11], m: [2, 0, 1, 0], paint(P, w, h) {   /* the side table */
       P.R(OUT, -2, 0, 35, 7); P.R('#c07f4c', -1, 1, 33, 5); P.R('#ffe0a8', -1, 1, 33, 1); P.R(OUT, 1, 6, 30, 26); P.box('#9a6040', 2, 7, 28, 24); P.box('#b87a50', 5, 10, 22, 8); P.box('#b87a50', 5, 21, 22, 8); for (const y of [13, 24]) { P.R(OUT, 13, y, 7, 3); P.R('#ffd98a', 14, y, 5, 2); } } },
-    { at: [118, 9, 127, 10], m: [2, 0, 2, 16], paint(P, w) {   /* the TV unit */
+    { at: [294, 9, 303, 10], m: [2, 0, 2, 16], paint(P, w) {   /* the TV unit */
       legs(P, [2, 154], 30, 18, '#5a3424'); P.R('rgba(16,8,30,.3)', 6, 33, 148, 3); P.R(OUT, -2, 0, w + 4, 33); P.R('#6a4232', -1, 1, w + 2, 31); P.R('#d8a068', -1, 1, w + 2, 1); P.R('#a87048', -1, 2, w + 2, 3); P.R('#3a2220', -1, 5, w + 2, 1); P.R('#3a2220', -1, 30, w + 2, 2);
       for (const [x, q] of [[34, 40], [78, 40], [122, 34]]) { P.R(OUT, x, 8, q, 21); P.R('#8a5a40', x + 1, 9, q - 2, 19); P.R('#b88058', x + 1, 9, q - 2, 1); } books(P, 38, 27, 30, 14, 5); P.R('#2a2438', 82, 14, 32, 12); P.R('#6a6484', 82, 14, 32, 1); P.R('#58e0a0', 86, 21, 2, 2); P.R('#ff6a6a', 90, 21, 2, 2); P.R('#c8c0e0', 98, 19, 12, 4); P.R(OUT, 127, 14, 22, 12); P.R('#e8e0f0', 128, 15, 20, 10); P.R('#4a86c8', 131, 18, 4, 4); P.R('#d8465a', 140, 18, 4, 4); } },
-    { at: [122, 7, 124, 8], m: [5, 4, 5, 0], paint(P) {   /* the TV */
+    { at: [298, 7, 300, 8], m: [5, 4, 5, 0], paint(P) {   /* the TV */
       P.ln(OUT, 18, -4, 12, -4, 1); P.R(OUT, -5, -1, 58, 31); P.R('#4a4462', -4, 0, 56, 29); P.R('#9a94b8', -4, 0, 56, 1); P.R('#141026', -1, 3, 50, 23); P.fadeV(0, 4, 48, 21, ['#4a9ae0', '#bfe8ff'], 5); P.R('#f4f8ff', 0, 19, 48, 6); P.R(OUT, 16, 29, 16, 3); P.R('#6a6484', 17, 29, 14, 2); P.R('#ff5a5a', 46, 27, 2, 1); },
       live(P, t) { const k = (t >> 1) % 60, x = k < 30 ? 6 + k : 66 - k; P.R('#d8465a', x, 14, 5, 6); P.R('#c8906a', x + 1, 10, 4, 4); P.R('#2a1a18', x + 1, 9, 4, 2); P.ln('#c08a58', x + (k < 30 ? 5 : -1), 15, x + (k < 30 ? 9 : -4), 21, 1); P.R('#1b1220', x + (k < 30 ? 11 : -7), 21, 3, 2); P.R('rgba(255,255,255,.14)', 0, 4 + (t >> 2) % 21, 48, 1); } },
     { at: [92, 6, 94, 6], m: [8, 0, 8, 34], paint(P) {   /* the floor lamp: its shade is the step up to the heart */
       P.glow('#ffd27a', 24, 24, 34, 0.55, 24); P.R(OUT, 22, 24, 5, 26); P.R('#c89a48', 23, 24, 3, 26); P.R('#ffe6a0', 23, 24, 1, 26); P.poly(OUT, [-1, 0, 49, 0, 56, 27, -8, 27]); P.poly('#ffd68a', [0, 1, 48, 1, 54, 26, -6, 26]); P.poly('#fff0c0', [4, 1, 20, 1, 16, 26, 0, 26]); P.R('#c8645a', -6, 23, 60, 3); P.R('#c8645a', 0, 1, 48, 2); P.R('#ffffff', 0, 1, 48, 1); for (let x = -4; x < 54; x += 5) P.R('#e8a04a', x, 27, 2, 3); } },
-    { at: [147, 5, 150, 5], m: [3, 0, 3, 62], paint(P) {   /* the coat shelf */
+    { at: [323, 5, 326, 5], m: [3, 0, 3, 62], paint(P) {   /* the coat shelf */
       P.R(OUT, -3, 0, 70, 9); P.R('#c07f4c', -2, 1, 68, 7); P.R('#ffe0a8', -2, 1, 68, 1); P.R('#8a5535', -2, 7, 68, 1); P.R('#6a4232', 0, 9, 64, 8); P.R('#8a5a40', 0, 9, 64, 1);
       for (const [x, c, l] of [[3, '#d0546a', 40], [21, '#3f74b8', 48], [40, '#e0a03c', 36]]) { P.R('#ffd98a', x + 6, 12, 3, 4); P.poly(OUT, [x + 7, 14, x - 2, 22, x - 3, 17 + l, x + 19, 17 + l, x + 17, 22]); P.poly(c, [x + 7, 15, x - 1, 23, x - 2, 16 + l, x + 18, 16 + l, x + 16, 23]); P.R(lit(c, -0.35), x + 7, 20, 1, l - 5); P.R(lit(c, 0.3), x, 24, 1, l - 9); for (let q = 0; q < 3; q++) P.R('#ffe9b0', x + 9, 24 + q * 7, 1, 1); } P.R('#58a878', 57, 14, 4, 34); P.R('#a8e0b8', 57, 14, 1, 34); P.R('#58a878', 55, 40, 3, 14); } }
   ];
@@ -519,6 +519,143 @@ window.KV_LOOKS.w01 = function (K) {
     P.g.save(); P.g.globalAlpha = 0.85; const B0 = '#e0d4c0'; P.oval(B0, 170, 260, 14, 9); P.R('#17132e', 164, 256, 5, 4); P.R(B0, 180, 262, 12, 4); for (let q = 0; q < 5; q++) P.R('#17132e', 181 + q * 2, 266, 1, 2); P.ln(B0, 158, 264, 60, 290, 3); for (let q = 0; q < 9; q++) { P.ln(B0, 150 - q * 10, 267 + q * 2.6, 146 - q * 10, 284 + q * 2 + Math.sin(q / 8 * 3.1) * 12, 2); } P.g.restore();   /* and a dinosaur nobody has noticed yet */
     P.text('SHH', 200, 240, '#c8b8e0');
   }
+
+  /* ---- 1-2, the middle (2026-12-25): the blanket fort, the lava rug, the hall and its stairs. Columns 107 to 282 ---- */
+  const QC = ['#d0546a', '#3f8a9a', '#e0a03c', '#7a5ab0', '#5a9c68', '#e8dcc8', '#c86a3c', '#4a70b8'];
+  /* a patchwork blanket: squares with a pattern each, sewn together */
+  function quilt(P, x, y, w, h, seed) {
+    for (let b = 0; b < h; b += 16) for (let a = 0; a < w; a += 16) {
+      const q = K.hash(a / 16 + seed, b / 16 + 3), c = QC[q % 8], d = QC[(q + 3) % 8], X = x + a, Y = y + b, W = Math.min(16, w - a), H = Math.min(16, h - b); P.R(c, X, Y, W, H);
+      const k = (q >> 3) % 5; if (k === 0) { for (let r = 3; r < H - 1; r += 5) for (let s = 3 + (r % 2) * 2; s < W - 1; s += 5) P.R(lit(c, 0.5), X + s, Y + r, 2, 2); } else if (k === 1) for (let s = 3; s < W; s += 5) P.R(lit(d, 0.1), X + s, Y, 2, H); else if (k === 2) { if (H > 12) P.star('#ffe9b0', X + 7, Y + 7, 3); } else if (k === 3) { P.R(lit(c, 0.22), X, Y + 4, W, 3); P.R(lit(c, 0.22), X + 6, Y, 3, H); }
+      P.R(lit(c, -0.3), X, Y + H - 1, W, 1); P.R(lit(c, -0.3), X + W - 1, Y, 1, H); for (let s = 2; s < W; s += 4) P.R(lit(c, 0.55), X + s, Y, 2, 1);
+    }
+  }
+  /* a blanket over a solid slab: it sags a little, hangs over the edge in front, pegs hold it. bumps: [[x0, x1, y]] = where its top is */
+  function blanket(P, w, h, top, seed) {
+    for (let x = -5; x < w + 5; x++) { const y = top(x), e = h + 7 + Math.round(Math.abs(Math.sin((x + 5) / 26 * Math.PI)) * 6); P.R(OUT, x, y - 1, 1, e - y + 2); }
+    P.g.save(); P.g.beginPath(); for (let x = -4; x < w + 4; x++) { const y = top(x), e = h + 7 + Math.round(Math.abs(Math.sin((x + 5) / 26 * Math.PI)) * 6); P.g.rect(x, y, 1, e - y); } P.g.clip();
+    quilt(P, -4, 0, w + 8, h + 16, seed); for (let x = 22; x < w; x += 26) { P.R('rgba(20,8,34,.26)', x - 2, 0, 3, h + 16); P.R('rgba(255,240,220,.14)', x + 1, 0, 2, h + 16); } P.R('rgba(20,8,34,.18)', -4, h - 2, w + 8, 3); P.g.restore();
+    for (let x = -4; x < w + 4; x++) { const y = top(x); P.R('rgba(255,250,235,.62)', x, y, 1, 1); P.R('rgba(255,250,235,.22)', x, y + 1, 1, 2); const e = h + 6 + Math.round(Math.abs(Math.sin((x + 5) / 26 * Math.PI)) * 6); P.R('#fff0d4', x, e, 1, 1); if (x % 3 === 0) P.R('#e8c89a', x, e + 1, 1, 2); }
+  }
+  const peg = (P, x, y) => { P.R(OUT, x - 2, y - 5, 5, 11); P.R('#e8b878', x - 1, y - 4, 3, 9); P.R('#8a5a34', x - 1, y - 1, 3, 1); };
+  const fortLights = (at) => { P_HANG(at, 118, 146, 238, 146, 8, 15); P_HANG(at, 238, 146, 374, 146, 6, 15); P_HANG(at, 374, 146, 508, 146, 8, 15); P_HANG(at, 566, 162, 690, 162, 4, 14); P_HANG(at, 690, 162, 810, 162, 4, 14); };
+  function P_HANG(at, x0, y0, x1, y1, sag, step) { const n = x1 - x0; for (let i = Math.floor(step / 2); i <= n; i += step) at(x0 + i, Math.round(y0 + Math.sin(i / n * Math.PI) * sag)); }
+  function fort(P, w) {
+    /* the chairs that carry it, their backs up behind the blanket */
+    for (const [x, y] of [[104, 100], [478, 100], [548, 116], [786, 116]]) { P.R(OUT, x - 1, y - 1, 7, 193 - y); P.R(WOOD, x, y, 5, 192 - y); P.R('#d89a68', x, y, 1, 192 - y); P.R(OUT, x + 25, y - 1, 7, 193 - y); P.R(WOOD, x + 26, y, 5, 192 - y); P.R('#d89a68', x + 26, y, 1, 192 - y); for (const q of [4, 14]) { P.R(OUT, x + 5, y + q - 1, 21, 6); P.R('#c08a58', x + 5, y + q, 21, 4); P.R('#ffd8a0', x + 5, y + q, 21, 1); } P.disc('#d89a68', x + 2, y - 1, 3); P.disc('#d89a68', x + 28, y - 1, 3); }
+    /* the broom that holds the peak up, with the flag of the fort */
+    P.R(OUT, 309, 26, 5, 166); P.R('#c89458', 310, 26, 3, 166); P.R('#ffd8a0', 310, 26, 1, 166); P.R(OUT, 303, 12, 17, 16); P.R('#e0b050', 304, 13, 15, 14); for (let q = 0; q < 15; q += 3) P.R('#b07c2c', 304 + q, 14, 1, 13); P.R('#c8465a', 304, 22, 15, 2);
+    P.poly(OUT, [313, 31, 366, 35, 356, 47, 366, 60, 313, 61]); P.poly('#2f3a68', [313, 32, 363, 36, 354, 47, 363, 59, 313, 60]); P.R('#4a5a98', 313, 32, 40, 1); P.disc('#ffe6a0', 333, 46, 8); P.R(OUT, 329, 43, 2, 3); P.R(OUT, 336, 43, 2, 3); P.R(OUT, 329, 49, 9, 1); P.R(OUT, 328, 48, 1, 1); P.R(OUT, 338, 48, 1, 1);
+    /* inside the big tent: the light comes through the cloth */
+    P.R(OUT, 114, 142, 396, 50); P.fadeV(115, 142, 394, 50, ['#6a2f3c', '#7c3a3c', '#8a4a3e'], 6); for (let x = 115, n = 0; x < 508; x += 18, n++) { P.R(['rgba(255,150,120,.12)', 'rgba(120,200,220,.10)', 'rgba(255,210,120,.13)', 'rgba(190,140,240,.11)'][n % 4], x, 142, 18, 50); P.R('rgba(20,8,34,.22)', x, 142, 1, 50); }
+    P.glow('#ffc06a', 200, 178, 60, 0.6, 34); P.glow('#ffc06a', 310, 170, 80, 0.45, 40); P.glow('#ffc06a', 440, 178, 64, 0.6, 34);
+    const note = (x, y, c, f) => { P.R(OUT, x - 1, y - 1, 20, 17); P.R('#fff4dc', x, y, 18, 15); P.R(c, x + 8, y - 2, 2, 3); f(x, y); };
+    note(150, 152, '#d8465a', (x, y) => { P.poly('#4a9a6a', [x + 2, y + 13, x + 9, y + 3, x + 16, y + 13]); P.disc('#f0c040', x + 14, y + 4, 2); }); note(394, 152, '#3f7ac8', (x, y) => { P.R('#d8703c', x + 4, y + 7, 10, 6); P.poly('#d8465a', [x + 2, y + 7, x + 9, y + 2, x + 16, y + 7]); }); note(462, 154, '#4a9a6a', (x, y) => { P.disc('#e8b890', x + 9, y + 6, 4); P.R('#4a2a24', x + 5, y + 2, 8, 2); P.R('#d8465a', x + 5, y + 11, 8, 3); });
+    pillow(P, 126, 177, '#4a86c8'); pillow(P, 141, 178, '#e0a03c'); books(P, 172, 191, 26, 12, 9); P.R(OUT, 208, 181, 14, 11); P.R('#e8dcf0', 209, 182, 12, 9); P.R('#d8465a', 209, 185, 12, 3); P.R(OUT, 221, 184, 4, 5); P.R('#fff', 210, 180, 9, 2);   /* cocoa */
+    P.poly(OUT, [427, 172, 453, 172, 449, 192, 431, 192]); P.poly('#f4ecdc', [429, 173, 451, 173, 448, 191, 432, 191]); for (const q of [432, 439, 446]) P.R('#d8465a', q, 173, 3, 18); for (let q = 0; q < 12; q++) P.disc(q % 2 ? '#fff4c8' : '#ffe08a', 431 + (q * 7) % 19, 171 - (q * 5) % 5, 2);   /* popcorn */
+    pillow(P, 474, 177, '#9a5cc0'); pillow(P, 488, 176, '#5a9c68');
+    /* inside the small one: sleeping bags, a jar of glow-worms */
+    P.R(OUT, 562, 158, 252, 34); P.fadeV(563, 158, 250, 34, ['#33406c', '#3f5484', '#4a6a90'], 4); for (let x = 563, n = 0; x < 812; x += 20, n++) P.R(n % 2 ? 'rgba(160,220,255,.10)' : 'rgba(20,8,34,.16)', x, 158, 20, 34);
+    P.glow('#a8f0a0', 692, 180, 50, 0.6, 30); for (const [x, c] of [[582, '#c8465a'], [734, '#e0a03c']]) { P.round(OUT, x - 1, 179, 54, 13); P.round(c, x, 180, 52, 11); P.R(lit(c, 0.35), x + 2, 180, 48, 1); for (let q = 14; q < 50; q += 9) P.R(lit(c, -0.3), x + q, 181, 1, 10); P.round('#f4ecf8', x + 1, 177, 13, 9); }
+    P.R(OUT, 684, 170, 17, 22); P.R('rgba(170,240,190,.45)', 685, 173, 15, 18); P.R('#c89458', 684, 169, 17, 4); P.R('rgba(255,255,255,.5)', 687, 175, 1, 14);
+    /* a rabbit on the look-out, standing on the small blanket */
+    { const x = 780, y = 144; P.oval(OUT, x, y - 9, 9, 10); P.oval('#e8dcf0', x, y - 9, 8, 9); P.oval(OUT, x, y - 24, 8, 8); P.oval('#e8dcf0', x, y - 24, 7, 7); for (const k of [-4, 3]) { P.R(OUT, x + k - 1, y - 43, 5, 14); P.R('#e8dcf0', x + k, y - 42, 3, 13); P.R('#f0a0b8', x + k + 1, y - 40, 1, 9); } P.R(OUT, x - 5, y - 26, 2, 2); P.R('#f08aa0', x - 1, y - 23, 2, 2); P.R('#d8465a', x - 6, y - 17, 13, 3); P.ln(OUT, x - 6, y - 22, x - 24, y - 26, 5); P.ln('#e0b050', x - 6, y - 22, x - 23, y - 26, 3); P.disc('#bfe8ff', x - 24, y - 26, 2); }
+    fortLights.wire = 1; P.hang(OUT, 118, 144, 238, 144, 8, 0); P.hang(OUT, 238, 144, 374, 144, 6, 0); P.hang(OUT, 374, 144, 508, 144, 8, 0); P.hang(OUT, 566, 160, 690, 160, 4, 0); P.hang(OUT, 690, 160, 810, 160, 4, 0);
+    /* the sign by the door */
+    P.g.save(); P.g.translate(0, 0); P.R('#e8d8c0', 20, 52, 1, 14); P.R('#e8d8c0', 74, 52, 1, 14); P.R(OUT, 9, 64, 78, 34); P.R('#c08a58', 10, 65, 76, 32); P.R('#ffd8a0', 10, 65, 76, 1); P.R('#8a5a34', 10, 80, 76, 1); P.big('SECRET', 27, 69, '#fff4dc', 1, true); P.big('FORT', 34, 85, '#ffe08a', 1, true); P.star('#ffe08a', 18, 88, 2); P.star('#ffe08a', 77, 88, 2); P.g.restore();
+  }
+  function fortLive(P, t, B, x0) {   /* the little lights wake up as he comes by; the glow-worms */
+    const kx = near(B, x0); let n = 0;
+    fortLights((x, y) => { const c = ['#ffd35c', '#ff8a7a', '#8ae0ff', '#a8f0a0', '#e0a8ff'][n++ % 5], on = Math.max(0.16, Math.min(1, 1.25 - Math.abs(kx - x) / 90)), tw = B.reduced ? 1 : 0.8 + 0.2 * Math.sin(t / 9 + n * 2); P.R(OUT, x - 1, y - 3, 3, 2); P.R(on > 0.3 ? c : lit(c, -0.45), x - 1, y - 1, 3, 4); if (on > 0.3) { P.g.globalAlpha = on * tw * 0.34; P.disc(c, x, y + 1, 7); P.g.globalAlpha = 1; P.R('#ffffff', x, y, 1, 1); } });
+    for (let q = 0; q < 6; q++) { const a = Math.sin(t / 19 + q * 1.9), b = Math.cos(t / 23 + q * 2.7); P.g.globalAlpha = 0.5 + 0.5 * Math.sin(t / 11 + q); P.R('#e8ffb0', 692 + a * 5, 182 + b * 6, 2, 2); P.g.globalAlpha = 1; }
+  }
+  /* THE FLOOR IS LAVA */
+  function lavaRoom(P, w) {
+    /* the sofa that gave its cushions away */
+    P.g.save(); P.g.translate(94, 0); const c = '#8a4a6a'; P.round(OUT, -1, 116, 192, 76); P.round(c, 0, 117, 190, 74); P.R(lit(c, 0.3), 3, 117, 184, 1); P.R(lit(c, 0.12), 0, 119, 190, 4); P.R('#3a1c34', 18, 160, 154, 26); P.R('#c8b8a0', 18, 160, 154, 2); for (let q = 24; q < 168; q += 12) { P.ln('#a89cb8', q, 164, q + 6, 168); P.ln('#a89cb8', q + 6, 168, q, 172); P.ln('#a89cb8', q, 172, q + 6, 176); P.ln('#a89cb8', q + 6, 176, q, 180); } for (const x of [-9, 171]) { P.round(OUT, x - 1, 138, 30, 54); P.round(lit(c, 0.08), x, 139, 28, 52); P.R(lit(c, 0.4), x + 2, 139, 24, 1); }
+    P.R('#fff4dc', 72, 128, 46, 17); P.R(OUT, 72, 145, 46, 1); P.text('GONE TO', 81, 131, '#8a3a4a'); P.text('SEA', 89, 138, '#8a3a4a'); P.g.restore();
+    /* the banner, in crayon */
+    P.R('#e8d8c0', 40, 12, 1, 20); P.R('#e8d8c0', 252, 12, 1, 20); P.poly(OUT, [26, 28, 268, 32, 266, 72, 24, 68]); P.poly('#fff4dc', [28, 30, 266, 34, 264, 70, 26, 66]); P.big('THE FLOOR', 44, 38, '#c8303c', 1, true); P.big('IS LAVA!', 154, 40, '#e8602c', 2, true); for (let q = 0; q < 9; q++) { P.poly('#ff8a3c', [44 + q * 11, 65, 49 + q * 11, 54 - (q * 3) % 4, 54 + q * 11, 65]); P.poly('#ffd35c', [47 + q * 11, 65, 49 + q * 11, 59, 52 + q * 11, 65]); }
+    /* the paper volcano: brown paper, sticky tape, and streamers */
+    P.g.save(); P.g.translate(330, 0); P.poly(OUT, [-6, 192, 58, 66, 76, 62, 106, 62, 122, 66, 190, 192]); P.poly('#9a6240', [-2, 191, 60, 68, 78, 64, 104, 64, 120, 68, 186, 191]); P.poly('#b87a50', [-2, 191, 60, 68, 78, 64, 70, 104, 48, 140, 34, 191]); P.poly('#7c4a34', [150, 191, 128, 150, 118, 100, 104, 64, 120, 68, 186, 191]); for (const [a, b, e, f] of [[62, 88, 42, 150], [96, 84, 104, 160], [116, 110, 146, 176], [40, 130, 20, 180]]) P.ln('#6a3c2a', a, b, e, f);
+    P.oval(OUT, 90, 66, 34, 7); P.oval('#ff7a2c', 90, 66, 31, 5); P.oval('#ffd35c', 90, 65, 22, 3); for (const [x, l, a] of [[66, 62, -8], [84, 70, 3], [104, 70, 12]]) { P.poly('#e8482c', [x - 5, 66, x + 6, 66, x + 8 + a, 66 + l, x + a + 1, 74 + l, x - 6 + a, 66 + l]); P.poly('#ff9a3c', [x - 3, 66, x + 2, 66, x + 3 + a, 62 + l, x - 2 + a, 62 + l]); }
+    for (const [x, y] of [[30, 158], [128, 134], [152, 180]]) { P.R('rgba(255,250,220,.55)', x, y, 14, 5); } P.R('#fff4dc', 58, 152, 66, 13); P.R(OUT, 58, 165, 66, 1); P.text('MOUNT BOOM', 71, 156, '#8a3a4a'); P.g.restore();
+    P.glow('#ff8a3c', 420, 62, 80, 0.5);
+    /* a palm tree of paper rolls, a dragon by the crayons */
+    { const x = 556; for (let q = 0; q < 7; q++) { P.R(OUT, x - 6, 176 - q * 15, 14, 16); P.R(q % 2 ? '#c89458' : '#b07c48', x - 5, 177 - q * 15, 12, 14); P.R('#f0c890', x - 5, 177 - q * 15, 12, 1); } for (const [a, b] of [[-34, 18], [-26, -12], [0, -24], [28, -12], [36, 18]]) { P.poly(OUT, [x - 3, 84, x + a * 0.6 - 7, 78 + b * 0.6, x + a - 2, 90 + b, x + a * 0.6 + 8, 88 + b * 0.6, x + 5, 88]); P.poly('#4aa05c', [x - 1, 84, x + a * 0.6 - 5, 80 + b * 0.6, x + a, 88 + b, x + a * 0.6 + 6, 86 + b * 0.6, x + 3, 87]); P.ln('#a8e0a0', x, 84, x + a, 88 + b); } P.disc('#8a5a34', x - 5, 90, 4); P.disc('#8a5a34', x + 6, 91, 4); }
+    P.R(OUT, 618, 38, 134, 92); P.R('#d8a878', 620, 40, 130, 88); P.R('#fff8ea', 624, 44, 122, 80); { const g = '#4a9a6a', x = 624, y = 44; P.poly(g, [x + 16, y + 66, x + 26, y + 40, x + 50, y + 30, x + 76, y + 40, x + 88, y + 26, x + 82, y + 14, x + 98, y + 8, x + 112, y + 18, x + 108, y + 26, x + 98, y + 28, x + 94, y + 50, x + 80, y + 66]); P.poly('#7ac08a', [x + 40, y + 34, x + 54, y + 4, x + 62, y + 20, x + 76, y + 12, x + 70, y + 38]); for (let q = 0; q < 5; q++) P.poly('#e8a03c', [x + 22 + q * 9, y + 44 - q * 3, x + 27 + q * 9, y + 34 - q * 3, x + 31 + q * 9, y + 42 - q * 3]); P.R(OUT, x + 100, y + 14, 3, 3); P.poly('#e8602c', [x + 108, y + 22, x + 120, y + 20, x + 117, y + 27, x + 121, y + 32, x + 108, y + 27]); P.text('RAAAR', x + 74, y + 70, '#c8303c'); P.R('#58a868', x + 6, y + 68, 60, 3); }
+    P.R(OUT, 662, 128, 4, 64); P.R('#8a5a34', 610, 186, 0, 0);
+    veil(P, 0, 0, w, 192, 'rgba(60,22,52,.16)'); P.glow('#ff7a3c', w / 2, 192, 360, 0.42, 70);
+  }
+  function lavaLive(P, t, B) {   /* the volcano blows paper balls and streamers when he stands before it */
+    const d = near(B, 163 * 16 + 420), on = Math.abs(d) < 110;
+    for (let q = 0; q < 7; q++) { const f = ((t + q * 23) % 150) / 150, s = (q % 2 ? 1 : -1) * (12 + q * 8), h = on ? 58 : 16; if (!on && q > 2) continue; const x = 420 + s * f * (on ? 1.5 : 0.5), y = 62 - Math.sin(f * Math.PI) * h + f * f * (on ? 50 : 6); if (f > 0.93) continue; const c = ['#ff7a2c', '#ffd35c', '#e8482c'][q % 3]; P.disc(OUT, x, y, 5); P.disc(c, x, y, 4); P.R(lit(c, 0.5), x - 2, y - 2, 2, 1); }
+    for (let q = 0; q < 5; q++) { const h = 10 + Math.sin(t / 8 + q * 2) * (on ? 7 : 3); P.poly(q % 2 ? '#ffc84a' : '#ff7a2c', [400 + q * 9, 64, 405 + q * 9 + Math.sin(t / 11 + q) * 3, 64 - h - (on ? 9 : 0), 410 + q * 9, 64]); }
+  }
+  const cushion = (c, o) => (P, w, h) => {
+    const n = Math.round(h / 16); for (let k = 0; k < n; k++) { const y = k * 16, q = k ? lit(c, -0.16) : c; P.round(OUT, -2, y - 1, w + 4, 18); P.round(q, -1, y, w + 2, 16); P.R(lit(q, 0.55), 1, y, w - 2, 1); P.R(lit(q, 0.24), 0, y + 1, w, 4); P.R(lit(q, -0.28), 0, y + 12, w, 3); P.R(lit(q, 0.35), -1, y + 11, w + 2, 1); for (const x of o === 'star' ? [9, w - 11] : [Math.round(w / 2) - 1]) { P.ln(lit(q, -0.24), x - 6, y + 3, x + 1, y + 7); P.ln(lit(q, -0.24), x + 8, y + 3, x + 1, y + 7); P.ln(lit(q, 0.3), x - 5, y + 10, x + 1, y + 7); P.ln(lit(q, 0.3), x + 7, y + 10, x + 1, y + 7); P.R(lit(q, -0.55), x, y + 6, 3, 3); P.R(lit(q, 0.5), x, y + 6, 1, 1); } }
+    if (o === 'stool') { P.R(OUT, 3, h - 4, 5, 4); P.R(OUT, w - 8, h - 4, 5, 4); } if (o === 'star') P.star('#ffe9b0', w / 2, 8, 3);
+  };
+  /* THE HALL AND THE STAIRS. x 0 = column 212; the stairs go up at x 192-384, the landing is y 96 to x 720, down to x 800 */
+  function hall(P, w) {
+    const W1 = '#3f6f6a', T0 = -60;
+    P.R(OUT, -14, T0, w + 28, 252); P.R(W1, 0, T0, w, 252); for (let x = 0; x < w; x += 24) { P.R(lit(W1, 0.07), x, T0, 12, 212); for (let y = T0 + 8 + (x / 24 % 2) * 14; y < 132; y += 28) { P.star(lit(W1, 0.26), x + 6, y, 2); P.R('#e8c878', x + 6, y, 1, 1); } }
+    P.R(OUT, 0, 146, w, 46); P.R('#e8d4b8', 0, 147, w, 45); P.R('#fff6e4', 0, 147, w, 2); P.R('#b89878', 0, 150, w, 1); for (let x = 8; x < w; x += 44) { P.R('#c8ac8c', x, 156, 34, 28); P.R('#f4e4cc', x + 1, 157, 33, 27); P.R('#dcc4a4', x + 2, 158, 31, 25); } P.R('#a88868', 0, 187, w, 5);
+    P.R(OUT, 0, T0, w, 9); P.R('#e8d4b8', 0, T0, w, 7); P.R('#fff6e4', 0, T0 + 5, w, 1);
+    /* the way in: coats on their hooks, boots under them, a bench */
+    P.R(OUT, 118, 76, 66, 7); P.R('#a8683c', 119, 77, 64, 5); P.R('#ffc890', 119, 77, 64, 1); coat(P, 134, 88, '#c8543c', 46, 'coat'); coat(P, 166, 88, '#3f6fa8', 52, 'plaid'); boots(P, 124, 191, '#4a9a6a'); boots(P, 156, 191, '#e0a03c');
+    P.R(OUT, 24, 60, 74, 48); P.R('#c89458', 25, 61, 72, 46); P.fadeV(29, 65, 64, 38, ['#bfe0e8', '#8ab8c8', '#6a98ac'], 6); P.poly('rgba(255,255,255,.35)', [34, 103, 48, 103, 72, 65, 58, 65]); P.R('#ffe6b0', 25, 61, 72, 1);   /* the hall mirror */
+    /* the stair wall: the family, going up */
+    const sky = (x, y, ww, h) => P.fadeV(x, y, ww, h, ['#6ab0e0', '#bfe4f4'], 4);
+    frame(P, 206, 82, 34, 30, '#c89458', (x, y, ww, h) => { P.fadeV(x, y, ww, h, ['#d8a878', '#e8c8a0'], 4); face(P, x + 9, y + 16, '#c8906a', '#3a2420', '#c8465a'); face(P, x + 22, y + 14, '#d8a080', '#5a3428', '#4a86c8'); P.R('#c8465a', x, y + 25, ww, 5); });
+    frame(P, 258, 56, 30, 34, '#e0c068', (x, y, ww, h) => { sky(x, y, ww, h); P.poly('#f4f8ff', [x, y + 34, x, y + 26, x + 30, y + 22, x + 30, y + 34]); P.disc('#ffffff', x + 15, y + 24, 6); P.disc('#ffffff', x + 15, y + 14, 4); P.R(OUT, x + 13, y + 13, 1, 1); P.R(OUT, x + 16, y + 13, 1, 1); P.R('#ff8a3c', x + 15, y + 15, 4, 1); P.R('#d8465a', x + 11, y + 18, 9, 2); });
+    frame(P, 304, 24, 38, 30, '#c89458', (x, y, ww, h) => { P.fadeV(x, y, ww, h, ['#f0b070', '#f8d8a0'], 4); P.poly('#6a5a9a', [x, y + 22, x + 12, y + 10, x + 22, y + 18, x + 30, y + 8, x + 38, y + 20, x + 38, y + 30, x, y + 30]); P.R('#4a86a8', x, y + 23, ww, 7); P.R('#c8584a', x + 14, y + 22, 10, 3); P.poly('#fff', [x + 19, y + 21, x + 19, y + 13, x + 25, y + 21]); });
+    /* the landing: a round window with a seat under it, and Grandma, who winks (hallLive) */
+    P.glow('#ffe6a0', 446, 42, 90, 0.4); P.disc(OUT, 446, 40, 33); P.disc('#e8d4b8', 446, 40, 32); P.disc('#a88868', 446, 40, 28); P.g.save(); P.g.beginPath(); P.g.arc(446, 40, 27, 0, 7); P.g.clip(); P.fadeV(418, 12, 56, 56, ['#5aa8e0', '#9ad4f0', '#d8f0f4'], 6); P.oval('#ffffff', 436, 30, 12, 4); P.oval('#ffffff', 444, 27, 8, 4); P.oval('#58a858', 462, 66, 20, 16); P.oval('#7ac068', 458, 62, 10, 8); P.oval('#4a9048', 424, 72, 18, 12); P.g.restore(); P.R('#e8d4b8', 444, 12, 4, 56); P.R('#e8d4b8', 418, 38, 56, 4); P.R('#fff6e4', 444, 12, 1, 56);
+    P.R(OUT, 408, 82, 76, 14); P.R('#c08a58', 409, 83, 74, 12); P.R('#ffd8a0', 409, 83, 74, 1); P.round('#c8465a', 411, 77, 70, 7); P.R('#ff9a9a', 413, 77, 66, 1); pillow(P, 412, 66, '#e0a03c');
+    P.R(OUT, 624, 2, 34, 94); P.R('#8a5034', 625, 3, 32, 92); P.poly(OUT, [620, 3, 641, -10, 662, 3]); P.poly('#a86440', [623, 2, 641, -8, 659, 2]); P.R('#d8965a', 625, 3, 1, 92); P.disc(OUT, 641, 18, 12); P.disc('#fff6e4', 641, 18, 11); P.ln(OUT, 641, 18, 641, 10, 2); P.ln(OUT, 641, 18, 647, 20, 1); for (const [a, b] of [[641, 9], [650, 18], [641, 27], [632, 18]]) P.R('#8a5034', a, b, 1, 1); P.R('#2a1828', 631, 36, 20, 50); P.R('#6a3a28', 630, 35, 22, 1);
+    P.poly(OUT, [544, 97, 550, 97, 558, 61, 551, 60]); P.poly('#c07f4c', [546, 95, 549, 95, 556, 62, 553, 62]); P.disc('#ffd98a', 552, 70, 2);   /* the lid of the hatch, open */
+    P.R(OUT, 680, 74, 22, 22); P.R('#c8683c', 681, 75, 20, 20); P.R('#ffa878', 681, 75, 20, 2); for (const [a, b] of [[-14, -14], [-8, -26], [0, -32], [9, -25], [15, -12]]) { P.ln('#3f8a50', 691, 76, 691 + a, 76 + b, 3); P.oval('#5ab068', 691 + a, 76 + b, 5, 4); }
+    /* the banister: up, along, down */
+    const surf = (x) => (x < 192 ? 192 : x < 384 ? 192 - (x - 192) / 2 : x < 720 ? 96 : x < 800 ? 96 + (x - 720) : 192), rail = [[196, 384], [384, 720], [720, 796]];
+    for (let x = 200; x < 796; x += 12) { const y = surf(x); if (x > 600 && x < 664) continue; P.R(OUT, x - 1, y - 26, 5, 27); P.R('#fff2dc', x, y - 26, 3, 27); P.R('#c8b090', x + 2, y - 26, 1, 27); }
+    for (const [a, b] of rail) for (let x = a; x < b; x++) { if (x > 600 && x < 664) continue; const y = Math.round(surf(x)) - 31; P.R(OUT, x, y - 1, 1, 8); P.R('#a8623c', x, y, 1, 6); P.R('#ffb880', x, y, 1, 1); }
+    for (const [x, y] of [[190, 192], [382, 96], [596, 96], [664, 96], [716, 96], [796, 192]]) { P.R(OUT, x - 1, y - 42, 11, 42); P.R('#a8623c', x, y - 41, 9, 41); P.R('#e09a68', x, y - 41, 1, 41); P.disc(OUT, x + 4, y - 45, 6); P.disc('#e8b060', x + 4, y - 45, 5); P.R('#fff0c0', x + 2, y - 48, 2, 2); }
+    /* down in the hall: the long mirror table, umbrellas, the door mat, a map of the city */
+    P.R(OUT, 850, 60, 92, 56); P.R('#c89458', 851, 61, 90, 54); P.R('#f4ecd8', 854, 64, 84, 48); for (let q = 0; q < 6; q++) P.R('#d8c8a8', 858 + q * 14, 64, 1, 48); for (let q = 0; q < 4; q++) P.R('#d8c8a8', 854, 72 + q * 11, 84, 1); P.poly('#7ab8d8', [854, 96, 874, 90, 890, 98, 912, 84, 938, 78, 938, 86, 914, 92, 892, 106, 874, 98, 854, 104]); P.disc('#d8465a', 898, 74, 3); P.R('#d8465a', 898, 76, 1, 4); P.text('HOME', 904, 72, '#8a3a4a');
+    P.R(OUT, 1000, 128, 92, 6); P.R('#a8623c', 1001, 129, 90, 4); P.R('#ffb880', 1001, 129, 90, 1); for (const x of [1006, 1080]) { P.R(OUT, x - 1, 134, 7, 58); P.R('#8a4a30', x, 134, 5, 58); } P.R(OUT, 1026, 110, 14, 18); P.R('#4a86c8', 1027, 111, 12, 17); for (const [a, c] of [[-8, '#ff9ab8'], [0, '#ffe08a'], [8, '#ff8a7a']]) { P.ln('#4a9a5a', 1033, 111, 1033 + a, 98); P.disc(c, 1033 + a, 96, 4); P.R('#ffffff', 1033 + a, 95, 1, 1); } P.R(OUT, 1054, 118, 24, 10); P.R('#d8465a', 1055, 119, 22, 8); P.R(OUT, 1052, 113, 28, 5); P.R('#e87a7a', 1053, 114, 26, 3); P.disc('#fff', 1066, 123, 2);
+    frame(P, 1024, 44, 44, 34, '#e0c068', (x, y, ww, h) => { sky(x, y, ww, h); P.R('#e8c050', x, y + 22, ww, 12); for (let q = 0; q < ww; q += 3) P.R('#c89830', x + q, y + 24 + q % 4, 1, 8); P.R('#a83c34', x + 26, y + 8, 9, 16); P.poly('#6a2a28', [x + 24, y + 9, x + 30, y + 3, x + 37, y + 9]); });
+    for (const x of [-12, w - 4]) { P.R(OUT, x - 1, T0, 18, 252); P.R('#c08a58', x, T0, 16, 252); P.R('#ffd8a0', x, T0, 1, 252); P.R('#8a5a34', x + 11, T0, 5, 252); }
+    veil(P, 0, T0, w, 252, 'rgba(26,34,52,.20)'); P.glow('#ffe0a0', 150, 60, 130, 0.22); P.glow('#ffe0a0', 960, 50, 160, 0.2);
+  }
+  function hallLive(P, t, B) {
+    const k = B.reduced ? 0 : Math.round(Math.sin(t / 26) * 6); P.ln('#d8a848', 641, 38, 641 + k, 74, 1); P.disc('#ffd98a', 641 + k, 77, 5); P.R('#fff6d0', 639 + k, 74, 2, 2);   /* the pendulum */
+    /* Grandma in her frame: her eyes go with him, and when he is right in front of her she winks */
+    const d = near(B, 212 * 16 + 526), e = d < -30 ? -1 : d > 30 ? 1 : 0, wink = Math.abs(d) < 40; frame(P, 500, 16, 34, 40, '#e0c068', (x, y, ww, h) => { P.fadeV(x, y, ww, h, ['#5a4a7a', '#8a6a90'], 4); P.poly('#4a9a8a', [x + 3, y + 40, x + 8, y + 29, x + 26, y + 29, x + 31, y + 40]); P.disc('#e8e4f0', x + 17, y + 13, 11); P.disc('#e8e4f0', x + 17, y + 4, 5); P.oval('#d8a080', x + 17, y + 18, 8, 9); P.R('#e8e4f0', x + 9, y + 9, 17, 4); P.R(OUT, x + 10, y + 15, 6, 5); P.R(OUT, x + 19, y + 15, 6, 5); P.R('#ffffff', x + 11, y + 16, 4, 3); P.R(wink ? '#d8a080' : '#ffffff', x + 20, y + 16, 4, 3); P.R(OUT, x + 12 + e, y + 16, 2, 3); if (wink) P.R(OUT, x + 20, y + 18, 4, 1); else P.R(OUT, x + 21 + e, y + 16, 2, 3); P.R('#a83c4c', x + 14, y + 23, wink ? 7 : 6, 1); if (wink) { P.R('#a83c4c', x + 13, y + 22, 1, 1); P.R('#a83c4c', x + 21, y + 22, 1, 1); } P.R('#ffffff', x + 13, y + 31, 9, 2); });
+  }
+  function cubby(P, w, h) {   /* the cubbyhole under the landing: a reading corner nobody told him about */
+    P.fadeV(0, 0, w, h, ['#4a2c38', '#6a4040', '#7a4c42'], 8); for (let x = 0; x < w; x += 14) P.R('rgba(20,8,30,.28)', x, 0, 1, h);
+    P.glow('#ffc46a', 128, 30, 90, 0.75, 60); P.R(OUT, 127, 0, 2, 16); P.poly(OUT, [116, 28, 122, 14, 135, 14, 141, 28]); P.poly('#e8b060', [118, 27, 123, 15, 134, 15, 139, 27]); P.R('#fff6c8', 122, 28, 13, 3);
+    for (const y of [26, 50]) { P.R(OUT, 26, y, 70, 5); P.R('#b87a4a', 27, y + 1, 68, 3); P.R('#ffd0a0', 27, y + 1, 68, 1); } books(P, 30, 26, 60, 18, 21); books(P, 42, 50, 50, 17, 27); P.R(OUT, 30, 39, 10, 11); P.R('#4a86c8', 31, 40, 8, 10);
+    P.oval(OUT, 104, 70, 25, 12); P.oval('#5a9c68', 104, 70, 24, 11); P.oval('#8ac890', 98, 65, 13, 5); P.R('#fff4dc', 98, 58, 13, 8); P.R('#c8465a', 98, 58, 13, 1); P.R(OUT, 104, 58, 1, 8);
+    P.R('#fff4dc', 152, 34, 36, 14); P.R(OUT, 152, 48, 36, 1); P.text('READING', 156, 36, '#8a3a4a'); P.text('SHHH!', 160, 42, '#8a3a4a');
+    P.R(OUT, 142, 0, 1, 14); P.R(OUT, 193, 0, 1, 14);
+  }
+  const stairCap = (tx) => (tx >= 224 && tx <= 261 ? ['#b8404e', '#ff8a8a', '#4a1c2c', 6] : tx >= 267 && tx <= 272 ? ['#4a86b0', '#a8d8f0', '#1c3a58', 6] : tx >= 126 && tx <= 132 ? [[(b) => '#e8dcf4', '#ffffff', '#5a4a78', 6]][0] : null);
+  const dress12b = [
+    { at: [108, 0, 161, 11], deco: true, m: [10, 0, 10, 0], paint: fort, live(P, t, B) { fortLive(P, t, B, 108 * 16); } },
+    { at: [112, 10, 113, 11], m: [2, 2, 2, 0], paint: cushion('#7a5ab0', 'stool') },
+    { at: [115, 7, 139, 8], m: [6, 3, 6, 18], paint(P, w, h) { blanket(P, w, h, (x) => (x < 124 ? 16 : x < 129 ? 16 - (x - 123) * 3 : x < 271 ? 0 : x < 276 ? (x - 270) * 3 : 16), 4); peg(P, 2, 17); peg(P, w - 3, 17); peg(P, 200, 1); } },
+    { at: [143, 9, 158, 9], m: [6, 3, 6, 18], paint(P, w, h) { blanket(P, w, h, () => 0, 31); peg(P, 2, 1); peg(P, w - 3, 1); } },
+    { at: [163, 0, 211, 11], deco: true, m: [4, 0, 4, 0], paint: lavaRoom, live: lavaLive },
+    ...[[169, 11, 171, '#d8a040'], [175, 11, 177, '#4a90a8'], [181, 10, 183, '#9a5cc0', 'stool'], [187, 11, 189, '#58a068'], [193, 10, 195, '#c86a90', 'stool'], [206, 11, 208, '#5a78c8']].map(([a, r, b, c, o]) => ({ at: [a, r, b, 11], m: [3, 2, 3, 0], paint: cushion(c, o || 'star') })),
+    { at: [199, 9, 202, 11], m: [10, 32, 10, 0], paint(P, w, h) {   /* the big armchair: he climbs its seat */
+      const c = '#c8643c'; P.round(OUT, 3, -31, w - 6, 46); P.round(lit(c, -0.14), 4, -30, w - 8, 44); P.R(lit(c, 0.3), 7, -30, w - 14, 1); for (const [a, b] of [[20, -18], [43, -18], [31, -8]]) { P.R(lit(c, -0.5), a, b, 3, 2); P.R(lit(c, 0.3), a, b, 1, 1); } P.round('rgba(40,14,30,.22)', 4, -30, w - 8, 44);
+      P.R(OUT, -1, -1, w + 2, h + 1); P.R(c, 0, 0, w, h); P.R(lit(c, 0.55), 0, 0, w, 1); P.R(lit(c, 0.25), 0, 1, w, 5); P.R(lit(c, -0.35), 0, 15, w, 2); P.R(lit(c, -0.12), 0, 17, w, h - 17); P.R(lit(c, 0.2), 0, 17, w, 1); for (let x = 4; x < w; x += 6) P.R(lit(c, -0.3), x, h - 7, 2, 6); P.R(lit(c, -0.4), 0, h - 8, w, 1);
+      for (const x of [-9, w - 5]) { P.round(OUT, x - 1, 9, 16, h - 9); P.round(lit(c, 0.1), x, 10, 14, h - 11); P.R(lit(c, 0.5), x + 2, 10, 10, 1); P.disc(lit(c, -0.3), x + 7, 18, 4); P.disc(lit(c, 0.25), x + 7, 18, 2); } } },
+    { at: [212, 0, 282, 11], deco: true, m: [16, 60, 16, 0], paint: hall, live: hallLive },
+    { at: [240, 7, 253, 11], deco: true, m: [0, 16, 0, 0], paint: cubby }
+  ];
 
   /* ======================= 1-3 THE KITCHEN: breakfast chaos in the sun ======================= */
   const CREAM = '#f6e6c4', TEAL = '#3f9a98';
@@ -995,7 +1132,7 @@ window.KV_LOOKS.w01 = function (K) {
           const f = x + 358; if (f > -50 && f < W + 50) for (let q = 0; q < 7; q++) { const h = 9 + Math.sin(t / 5 + q * 2.1) * 4 + (q % 3) * 3; P.R('#ff7a2c', f - 15 + q * 4, 176 - h, 4, h); P.R('#ffc04a', f - 14 + q * 4, 176 - h * 0.6, 2, h * 0.6); if (q % 2) P.R('#fff0b0', f - 14 + q * 4, 172, 2, 4); }   /* the fire */
         } }],
       shafts: [{ p: 0.5, w: 1040, list: [[60, 42, 190, 57, -62, '#ffe6b0', 0.16], [121, 42, 190, 57, -62, '#ffe6b0', 0.16], [630, 42, 190, 57, -62, '#ffe6b0', 0.16], [691, 42, 190, 57, -62, '#ffe6b0', 0.16]] }],
-      tile: living, caps: (tx) => { const c = couchAt(tx); return c ? [lit(c[2], 0.28), lit(c[2], 0.6), OUT, 5] : ['#dc9c5e', '#ffe0a8', '#4a2a24', 5]; }, drip: false, dress: dress12, under: { w: 520, paint: basement }, spring: ['#d0546a', '#ffe0a8', '#8a5535']
+      tile: living, caps: (tx, ty) => { const c = couchAt(tx), q = ty < 12 && stairCap(tx); if (q) return q; return c ? [lit(c[2], 0.28), lit(c[2], 0.6), OUT, 5] : ['#dc9c5e', '#ffe0a8', '#4a2a24', 5]; }, drip: false, dress: dress12.concat(dress12b), under: { w: 520, paint: basement }, spring: ['#d0546a', '#ffe0a8', '#8a5535']
     },
     '1-3': {
       ground: '#8a5a4a', top: '#fff2dc', brick: '#d8704a', sky: yardSky, air: ['dust', '#fff6d8', '#ffffff'],

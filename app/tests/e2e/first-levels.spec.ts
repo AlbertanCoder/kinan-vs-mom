@@ -6,12 +6,13 @@ import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
 /* the new part of each level: its first and its last column (docs/LEVEL-AUTHORING.md, "The first four levels") */
 const NEW: { id: string; from: number; to: number; cols: number }[] = [
-  { id: '1-1', from: 87, to: 286, cols: 335 }
+  { id: '1-1', from: 87, to: 286, cols: 335 },
+  { id: '1-2', from: 107, to: 282, cols: 338 }
 ];
 
 type P0 = { x: number; y: number; w: number; h: number; vx: number; vy: number; hp: number; max: number; inv: number; dead: number; onGround: boolean; springy: boolean; slam: unknown };
 type Flag = { tx: number };
-type Lv = { w: number; g: Uint8Array; gifts: Record<string, string>; boards: Set<number>; slabs: Map<number, string>; checkpoint: Flag; goal: Flag; secretsFound: boolean[]; fun: { flags: Flag[]; notes: { x: number; tune: string; seen: Set<number>; lit: number[] } | null } | null };
+type Lv = { w: number; g: Uint8Array; gifts: Record<string, string>; boards: Set<number>; slabs: Map<number, string>; checkpoint: Flag; goal: Flag; secretsFound: boolean[]; levelId: string; fun: { flags: Flag[]; notes: { x: number; tune: string; seen: Set<number>; lit: number[] } | null; hot: { won: number; cool: number } | null } | null };
 type Foe = { alive: boolean; x: number; y: number };
 type Candle = { x: number; y: number; got: boolean; gold?: boolean };
 type Dev = {
@@ -144,5 +145,39 @@ test('1-1: the music mat plays the whole tune when he runs over it, and a second
   });
   expect(r.heard).toBe(r.tune); expect(r.tune).toBe('ggagCbggagDC'); expect(r.most).toBeGreaterThanOrEqual(11);
   expect([r.flag0, r.flag]).toEqual([false, true]);
+  expect(errors).toEqual([]);
+});
+
+test('1-2: a foot on the lava rug says HOT! and hurts nobody; over it on the cushions alone wins the cheer', async ({ page }) => {
+  const errors = await boot(page, 1);
+  const r = await page.evaluate(() => {
+    const k = (window as unknown as Win).__k11, go = (hop: boolean): { hot: number; won: boolean; hp: number; x: number } => {
+      k.playLevel('1-2'); k.storyStop(); k.clearFoes(); k.freeze(false); const { P, L } = k.petWorld(), Q = L.fun!.hot!, hp = P.hp; let hot = 0, won = false, up = 0; k.place(163 * 16, 160); k.step(20, { right: false, left: false, jump: false });
+      const to = [170.5, 176.5, 182.5, 188.5, 194.5, 201, 207.5, 213]; let aim = 0;   /* the middle of every cushion, then the floor behind the rug */
+      for (let i = 0; i < 60 * 20 && P.x < 212 * 16; i++) {
+        const w = k.petWorld(), mid = P.x + P.w / 2, wall = w.solid(Math.floor((P.x + P.w + 3) / 16), Math.floor((P.y + P.h - 4) / 16)), edge = mid < 168 * 16 ? mid > 166 * 16 - 8 : !w.solid(Math.floor((P.x + P.w + 4) / 16), Math.floor((P.y + P.h + 4) / 16));
+        if (P.onGround && up <= 0 && (hop ? edge : wall)) { up = 30; if (hop) while (aim < to.length - 1 && to[aim] * 16 < mid + 24) aim++; }
+        const D = hop && !P.onGround ? Math.sign(Math.round((to[aim] * 16 - mid - P.vx * 7) / 6)) : 1;   /* in the air he steers for the middle of the next cushion */
+        k.step(1, { right: D > 0, left: D < 0, jump: up > 0, tapJump: up === 30 }); if (up > 0) up--;
+        if (Q.cool === 46) hot++; if (Q.won > 0) won = true;
+      }
+      k.step(40, { right: false, left: false, jump: false }); if (Q.won > 0) won = true; return { hot, won, hp: P.hp - hp, x: Math.round(P.x / 16) };
+    };
+    return { floor: go(false), cushions: go(true) };
+  });
+  expect(r.floor.hot).toBeGreaterThan(1); expect(r.floor).toMatchObject({ won: false, hp: 0 });
+  expect(r.cushions).toMatchObject({ hot: 0, won: true, hp: 0 });
+  expect(errors).toEqual([]);
+});
+
+test('1-2: down through the hatch in the landing into the cubbyhole, and its cushion throws him out again', async ({ page }) => {
+  const errors = await boot(page, 1);
+  const r = await page.evaluate(() => {
+    const k = (window as unknown as Win).__k11; k.playLevel('1-2'); k.storyStop(); k.clearFoes(); k.freeze(false); const { P } = k.petWorld(), N = { right: false, left: false, jump: false, down: false };
+    k.place(241 * 16, 80); k.step(8, N); const top = P.y; for (let i = 0; i < 60 && P.x < 244 * 16; i++) k.step(1, { ...N, right: true }); k.step(60, N); const inside = P.y;
+    let n = 0; while (P.x < 249 * 16 + 11 && n++ < 200) k.step(1, { ...N, right: true }); let high = 1e9; for (let i = 0; i < 150; i++) { k.step(1, i < 6 ? N : { ...N, right: P.y < 60 }); high = Math.min(high, P.y); if (P.onGround && P.y < 100 && i > 20) break; }
+    return { top, inside, high, end: P.y, ground: P.onGround, hp: P.hp };
+  });
+  expect(r.top).toBeLessThan(96); expect(r.inside).toBeGreaterThan(165); expect(r.high).toBeLessThan(80); expect(r.end).toBeLessThan(96); expect(r.ground).toBe(true);
   expect(errors).toEqual([]);
 });

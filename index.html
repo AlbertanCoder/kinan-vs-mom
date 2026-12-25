@@ -12286,11 +12286,12 @@ function drawDinoFriend() {
 const FUN_HZ = { c: 262, d: 294, e: 330, f: 349, g: 392, a: 440, b: 494, C: 523, D: 587, E: 659, F: 698, G: 784 };
 const FUN_KEY = { c: '#e8465a', d: '#f08a3c', e: '#f0c040', f: '#58b85a', g: '#3fa0d8', a: '#5a6ad8', b: '#9a5ac8', C: '#e8465a', D: '#f08a3c', E: '#f0c040', F: '#58b85a', G: '#3fa0d8' };
 function funSet(def) {
-  if (!def.flags && !def.notes) return null;
-  const N = def.notes;
+  if (!def.flags && !def.notes && !def.hot) return null;
+  const N = def.notes, Q = def.hot;
   return {
     flags: (def.flags || []).map(([c, r]) => ({ tx: c, ty: r, x: c * T })),
-    notes: N ? { x: N.col * T, y: (N.row || 12) * T, tune: N.tune, on: -1, lit: N.tune.split('').map(() => 0), seen: new Set(), end: N.end || '' } : null
+    notes: N ? { x: N.col * T, y: (N.row || 12) * T, tune: N.tune, on: -1, lit: N.tune.split('').map(() => 0), seen: new Set(), end: N.end || '' } : null,
+    hot: Q ? { x0: Q.from * T, x1: (Q.to + 1) * T, y: (Q.row || 12) * T, word: Q.word || 'HOT!', end: Q.end || '', clean: false, last: 0, cool: 0, smoke: 0, won: 0 } : null
   };
 }
 function funTick() {
@@ -12299,6 +12300,21 @@ function funTick() {
     cpHit = true; spawn = { x: q.x, y: (q.ty - 1) * T };
     SFX.flag(); toast('<b>CHECKPOINT!</b> 🚩 Saved.', 1300);
     sparks(q.x + 6, (q.ty - 1) * T, 12, ['#44c55a', '#fff', '#f6c445']);
+  }
+  const Q = F.hot;
+  if (Q) {   /* THE FLOOR IS LAVA: a rug that hurts nobody. A foot on it: HOT! and smoking shoes; over it on the cushions alone: a cheer */
+    if (Q.cool > 0) Q.cool--; if (Q.smoke > 0) Q.smoke--; if (Q.won > 0) Q.won--;
+    if (Q.last < Q.x0 && mid >= Q.x0) Q.clean = true;
+    if (mid >= Q.x0 && mid < Q.x1 && P.onGround && !P.dead && Math.abs(feet - Q.y) < 3) {
+      Q.clean = false; Q.smoke = 50;
+      if (!Q.cool) { Q.cool = 46; pop(P.x - 4, P.y - 12, Q.word, 34, '#ffb03c'); dust(mid, feet - 2, 6, 'rgba(255,190,110,.8)'); AudioSys.tone(196, 0.1, { type: 'triangle', vol: 0.1 }); AudioSys.tone(147, 0.12, { type: 'triangle', vol: 0.08, at: 0.06 }); }
+    }
+    if (Q.smoke && frame % 5 === 0) part(mid + rand(-4, 4), feet - 2, { vx: rand(-0.2, 0.2), vy: -0.6, g: -0.01, life: 22, size: 2, color: 'rgba(244,241,232,.6)' });
+    if (Q.clean && mid >= Q.x1 && P.onGround) {
+      Q.clean = false; Q.won = 200; if (Q.end) pop(P.x - 10, P.y - 22, Q.end, 100, '#ffe08a');
+      [523, 659, 784, 1047].forEach((f, i) => AudioSys.tone(f, 0.24, { type: 'triangle', vol: 0.1, at: i * 0.07 })); sparks(mid, P.y, 22, ['#f6c445', '#fff', '#ff7a4a']);
+    }
+    Q.last = mid;
   }
   const N = F.notes;
   if (N) {
@@ -12322,9 +12338,19 @@ function funTick() {
   }
 }
 /* drawn over the blocks, in both looks */
-function funDraw() {
+function funDraw(lk) {
   const F = L.fun, ox = Math.round(camX), R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
   for (const q of F.flags) if (q.x - ox > -20 && q.x - ox < W + 20) cpFlag(q.tx, q.ty, cpHit && spawn.x >= q.x);
+  const A = !lk && FUN_SKIN[L.levelId];
+  if (A) for (const [a, r, b, q, kind, c] of A) { const x = a * T - ox, w = (b - a + 1) * T; if (x < W + 24 && x + w > -24) { ctx.save(); ctx.translate(x, r * T); SKIN[kind](FB, w, (q - r + 1) * T, c); ctx.restore(); } }
+  const H = F.hot;
+  if (H && H.x0 - ox < W + 8 && H.x1 - ox > -8) {   /* the lava rug, cut out of paper: waves, bubbles, a glow */
+    const y = H.y, a = Math.max(0, H.x0 - ox), b = Math.min(W, H.x1 - ox), m = reduced ? 0 : frame;
+    R('#1b1220', a - 2, y - 1, b - a + 4, 13); R('#c8302c', a, y, b - a, 11); R('#8a1c2c', a, y + 9, b - a, 2);
+    for (let x = Math.floor((a + ox) / 4) * 4 - ox; x < b; x += 4) { const h = Math.round(Math.sin((x + ox) / 11 + m / 16) * 1.6 + Math.sin((x + ox) / 5 - m / 23)); R('#ff7a2c', x, y, 4, 4 + h); R('#ffc84a', x, y, 4, 2 + (h > 0 ? 1 : 0)); }
+    for (let i = 0, n = Math.round((H.x1 - H.x0) / 38); i < n; i++) { const x = H.x0 + 18 + i * 38 + (i * 13) % 17 - ox, f = ((m + i * 37) % 90) / 90; if (x < a || x > b - 4 || f > 0.8) continue; const r = f < 0.7 ? Math.round(1 + f * 4) : 5; if (f < 0.7) { R('#ff9a3c', x - r, y - r + 2, r * 2, r); R('#ffe08a', x - r + 1, y - r + 2, 1, 1); } else { R('#ffe08a', x - 5, y - 6, 2, 2); R('#ffe08a', x + 4, y - 7, 2, 2); R('#ffe08a', x, y - 9, 1, 2); } }
+    glowDisc((a + b) / 2, y + 2, 130, 'rgba(255,110,50,.5)', 0.35);
+  }
   const N = F.notes;
   if (N && N.x - ox < W + 8 && N.x + N.tune.length * 32 - ox > -8) {
     const x0 = N.x - ox, w = N.tune.length * 32;
@@ -12354,6 +12380,12 @@ const FB = {
   glow(c, x, y, r, a) { glowDisc(x, y, r, c, a); }
 };
 const FUN_BACK = {};
+/* the original look's blocks that are a thing of their own here: FUN_SKIN[level] = [[first column, first row, last column, last row, kind, colour], ...] */
+const FUN_SKIN = {};
+const SKIN = {
+  cushion(B, w, h, c) { B.R('#1b1220', 0, 0, w, h); B.R(c, 1, 1, w - 2, h - 1); B.R('rgba(255,255,255,.3)', 2, 1, w - 4, 2); B.R('rgba(0,0,0,.22)', 1, h - 4, w - 2, 4); for (let y = 16; y < h; y += 16) B.R('rgba(0,0,0,.35)', 1, y - 1, w - 2, 1); for (let x = 12; x < w - 6; x += 20) B.R('rgba(0,0,0,.28)', x, 7, 3, 2); },
+  blanket(B, w, h, c) { const C = ['#a83c4c', '#c08a3c', '#3f7c8c', '#7a4a96', '#4a8c58', '#cfc6dc']; for (let x = 0, n = 0; x < w; x += 16, n++) { const q = C[(n * 5 + c) % 6], y = h - 3 + (n % 2) * 3; B.R('#1b1220', x, 0, 16, y + 1); B.R(q, x, 1, 16, y - 1); B.R('rgba(255,255,255,.28)', x, 1, 16, 2); B.R('rgba(0,0,0,.2)', x, y - 3, 16, 3); B.R('rgba(255,255,255,.25)', x + 6, 7, 4, 1); B.R('rgba(255,255,255,.25)', x + 7, 6, 2, 3); B.R('rgba(0,0,0,.2)', x + 15, 1, 1, y - 1); } }
+};
 /* 1-1: the closet, the top shelf of toys, the music corner, the big bed */
 FUN_BACK['1-1'] = [
   [88, 150, (B, t, kx, ky, w) => {   /* THE CLOSET: coats, hat boxes, four bulbs; the three nearest coats swing as he runs by */
@@ -12411,6 +12443,46 @@ FUN_BACK['1-1'] = [
     const x = o + 146; if (Math.abs(kx - x) < 40 && ky > 184) { B.glow('rgba(255,214,140,.6)', x, 184, 18, 0.8); B.disc('#8a5a34', x, 188, 8, 4); B.disc('#8a5a34', x, 183, 6, 5); B.disc('#8a5a34', x - 5, 179, 2); B.disc('#8a5a34', x + 5, 179, 2); B.R('#1b1220', x - 3, 181, 1, 2); B.R('#1b1220', x + 3, 181, 1, 2); } else if (t % 170 > 9) for (const a of [-6, 3]) { B.R('#fff6c0', x + a, 185, 4, 4); B.R('#1b1220', x + a + 1, 186, 2, 2); }
     B.box('#6a4634', o + 414, 138, 44, 54); B.R('rgba(0,0,0,.25)', o + 418, 146, 36, 17); B.R('rgba(0,0,0,.25)', o + 418, 168, 36, 17); B.R('#6a4634', o + 440, 122, 3, 16); B.poly('#e8bc6c', [o + 433, 122, o + 450, 122, o + 446, 106, o + 437, 106]); B.glow('rgba(255,200,110,.5)', o + 441, 116, 34, 0.8);
     B.box('#4a3040', o + 332, 14, 70, 50); B.box('#a83c4c', o + 340, 49, 14, 15); B.box('#38709c', o + 358, 43, 17, 21); B.box('#4a8c58', o + 379, 51, 13, 13);
+  }]
+];
+/* 1-2: the blanket fort, the lava rug, the hall and its stairs */
+FUN_SKIN['1-2'] = [[112, 10, 113, 11, 'cushion', '#7a5aa0'], [115, 8, 122, 8, 'blanket', 0], [132, 8, 139, 8, 'blanket', 3], [123, 7, 131, 8, 'blanket', 2], [143, 9, 158, 9, 'blanket', 1],
+  [169, 11, 171, 11, 'cushion', '#c8963c'], [175, 11, 177, 11, 'cushion', '#4a88a0'], [181, 10, 183, 11, 'cushion', '#8a5ab0'], [187, 11, 189, 11, 'cushion', '#4f9460'], [193, 10, 195, 11, 'cushion', '#b86084'], [199, 9, 202, 11, 'cushion', '#b85a38'], [206, 11, 208, 11, 'cushion', '#5470b0']];
+FUN_BACK['1-2'] = [
+  [108, 161, (B, t, kx) => {   /* THE BLANKET FORT */
+    for (const [x, y] of [[104, 100], [478, 100], [548, 116], [786, 116]]) { B.R('#7a4a30', x, y, 5, 192 - y); B.R('#7a4a30', x + 26, y, 5, 192 - y); B.R('#a06a44', x, y + 4, 31, 4); B.R('#a06a44', x, y + 14, 31, 4); }
+    B.R('#b08850', 310, 20, 3, 172); B.poly('#c8a044', [303, 24, 306, 8, 317, 8, 320, 24]); B.poly('#2f3a68', [313, 32, 363, 36, 354, 47, 363, 59, 313, 60]); B.disc('#ffe6a0', 333, 46, 8); B.R('#1b1220', 329, 43, 2, 3); B.R('#1b1220', 336, 43, 2, 3); B.R('#1b1220', 329, 49, 9, 1);
+    B.R('#5a2a3a', 112, 140, 400, 52); for (let x = 112; x < 512; x += 36) B.R('rgba(255,190,130,.1)', x, 140, 18, 52); B.R('#2f3c62', 560, 158, 256, 34); for (let x = 560; x < 816; x += 40) B.R('rgba(160,220,255,.08)', x, 158, 20, 34);
+    for (const x of [200, 440]) B.glow('rgba(255,192,106,.5)', x, 176, 44, 0.8); B.glow('rgba(168,240,160,.5)', 692, 180, 34, 0.8);
+    B.box('#38588c', 126, 180, 20, 12); B.box('#b88c34', 144, 181, 20, 11); ['#a83c4c', '#38588c', '#c08a3c', '#4a8c58', '#7a4a96'].forEach((c, n) => B.R(c, 174 + n * 5, 180, 4, 12)); B.box('#cfc6dc', 209, 182, 12, 10); B.poly('#efe4cc', [429, 173, 451, 173, 448, 192, 432, 192]); for (const q of [432, 439, 446]) B.R('#a83c4c', q, 173, 3, 19); for (let q = 0; q < 6; q++) B.disc('#fff0c0', 431 + q * 4, 171 - q % 2 * 2, 3); B.box('#7a5aa0', 474, 180, 20, 12); B.box('#4a8c58', 490, 180, 18, 12);
+    for (const [x, c] of [[582, '#a83c4c'], [734, '#b88c34']]) { B.box(c, x, 181, 52, 11); B.box('#cfc6dc', x, 178, 13, 9); } B.R('rgba(170,240,190,.4)', 685, 173, 15, 19); B.R('#8a5c3a', 684, 170, 17, 4);
+    { const x = 780, y = 144; B.disc('#cfc6dc', x, y - 9, 8, 9); B.disc('#cfc6dc', x, y - 24, 7); B.R('#cfc6dc', x - 5, y - 42, 3, 13); B.R('#cfc6dc', x + 3, y - 42, 3, 13); B.R('#1b1220', x - 5, y - 26, 2, 2); B.R('#a83c4c', x - 6, y - 17, 13, 3); B.poly('#c8a044', [x - 6, y - 25, x - 24, y - 29, x - 24, y - 24, x - 6, y - 21]); }
+    let n = 0; for (const [x0, x1, y, s] of [[118, 508, 146, 8], [566, 810, 162, 4]]) for (let x = x0 + 7; x < x1; x += 15) { const on = Math.max(0.15, Math.min(1, 1.25 - Math.abs(kx - x) / 90)), yy = y + Math.abs(Math.sin((x - x0) / 40)) * s; ctx.globalAlpha = on; B.R(['#ffd35c', '#ff8a7a', '#8ae0ff', '#a8f0a0', '#e0a8ff'][n++ % 5], x, yy, 3, 4); if (on > 0.5) B.glow('rgba(255,220,150,.5)', x + 1, yy + 2, 8, 0.7); ctx.globalAlpha = 1; }
+    B.R('#c9b48a', 20, 52, 1, 14); B.R('#c9b48a', 74, 52, 1, 14); B.box('#7a5236', 10, 65, 76, 32); B.text('SECRET', 25, 69, '#ffe9a8', 2); B.text('FORT', 33, 83, '#ffe9a8', 2);
+  }],
+  [163, 211, (B, t, kx) => {   /* THE FLOOR IS LAVA */
+    B.box('#6a3a54', 94, 118, 190, 74); B.R('#3a1c34', 112, 160, 154, 28); for (let q = 118; q < 262; q += 12) { B.R('#a8a4b8', q, 166, 6, 1); B.R('#a8a4b8', q + 5, 166, 1, 8); B.R('#a8a4b8', q, 174, 6, 1); B.R('#a8a4b8', q, 174, 1, 8); } B.box('#7a4460', 84, 140, 28, 52); B.box('#7a4460', 265, 140, 28, 52); B.box('#efe4cc', 166, 128, 46, 17); B.text('GONE TO', 175, 131, '#8a3a4a'); B.text('SEA', 183, 138, '#8a3a4a');
+    B.poly('#efe4cc', [28, 30, 266, 34, 264, 70, 26, 66]); B.text('THE FLOOR', 44, 38, '#a8303c', 2); B.text('IS LAVA!', 140, 44, '#c8502c', 3); for (let q = 0; q < 8; q++) B.poly('#e87a3c', [44 + q * 11, 65, 49 + q * 11, 54 - (q * 3) % 4, 54 + q * 11, 65]);
+    B.poly('#7a4a34', [328, 192, 390, 68, 408, 64, 434, 64, 450, 68, 516, 192]); B.poly('rgba(255,220,180,.14)', [328, 192, 390, 68, 408, 64, 400, 104, 378, 140, 364, 192]); B.disc('#e87a3c', 420, 66, 31, 5); for (const [x, l, a] of [[396, 62, -8], [414, 70, 3], [434, 70, 12]]) { B.poly('#c8402c', [x - 5, 66, x + 6, 66, x + 8 + a, 66 + l, x + a + 1, 74 + l, x - 6 + a, 66 + l]); B.poly('#e8903c', [x - 3, 66, x + 2, 66, x + 3 + a, 62 + l, x - 2 + a, 62 + l]); } B.box('#efe4cc', 388, 152, 66, 13); B.text('MOUNT BOOM', 401, 156, '#8a3a4a'); B.glow('rgba(255,138,60,.4)', 420, 62, 70, 0.8);
+    const on = Math.abs(kx - 420) < 110; for (let q = 0; q < (on ? 7 : 3); q++) { const f = ((t + q * 23) % 150) / 150, s = (q % 2 ? 1 : -1) * (12 + q * 8), x = 420 + s * f * (on ? 1.5 : 0.5), y = 62 - Math.sin(f * Math.PI) * (on ? 58 : 16) + f * f * (on ? 50 : 6); if (f < 0.93) B.disc(['#e87a3c', '#ffd35c', '#c8402c'][q % 3], x, y, 4); }
+    { const x = 556; for (let q = 0; q < 7; q++) B.box(q % 2 ? '#a87c48' : '#8a6038', x - 5, 177 - q * 15, 12, 15); for (const [a, b] of [[-34, 18], [-26, -12], [0, -24], [28, -12], [36, 18]]) B.poly('#3f8450', [x - 1, 84, x + a * 0.6 - 5, 80 + b * 0.6, x + a, 88 + b, x + a * 0.6 + 6, 86 + b * 0.6, x + 3, 87]); }
+    B.box('#8a5c3a', 620, 40, 130, 88); B.R('#efe4cc', 624, 44, 122, 80); { const x = 624, y = 44; B.poly('#3f8450', [x + 16, y + 66, x + 26, y + 40, x + 50, y + 30, x + 76, y + 40, x + 88, y + 26, x + 82, y + 14, x + 98, y + 8, x + 112, y + 18, x + 108, y + 26, x + 98, y + 28, x + 94, y + 50, x + 80, y + 66]); B.poly('#6aa878', [x + 40, y + 34, x + 54, y + 4, x + 62, y + 20, x + 76, y + 12, x + 70, y + 38]); B.R('#1b1220', x + 100, y + 14, 3, 3); B.poly('#c8502c', [x + 108, y + 22, x + 120, y + 20, x + 117, y + 27, x + 121, y + 32, x + 108, y + 27]); B.text('RAAAR', x + 74, y + 70, '#a8303c'); } B.R('#6a4634', 662, 128, 4, 64);
+    B.box('#a04c34', 578, 116, 62, 30);
+  }],
+  [212, 282, (B, t, kx, ky, w) => {   /* THE HALL AND THE STAIRS */
+    B.R('#355c58', 0, -24, w, 216); for (let x = 0; x < w; x += 24) B.R('rgba(255,255,255,.05)', x, -24, 12, 172); B.box('#c8b090', 0, 147, w, 45); for (let x = 8; x < w; x += 44) B.R('rgba(90,50,30,.2)', x, 156, 34, 28);
+    B.box('#7a5236', 119, 77, 64, 5); const coat = (x, c, l) => { B.poly(c, [x - 6, 84, x + 6, 84, x + 14, 92, x + 14, 112, x + 9, 112, x + 9, 84 + l, x - 9, 84 + l, x - 9, 112, x - 14, 112, x - 14, 92]); B.R('rgba(0,0,0,.3)', x, 86, 1, l - 4); }; coat(134, '#a04c34', 46); coat(166, '#38588c', 52); B.box('#8a5c3a', 25, 61, 72, 46); B.R('#8ab8c8', 29, 65, 64, 38); B.poly('rgba(255,255,255,.3)', [34, 103, 48, 103, 72, 65, 58, 65]);
+    const pic = (x, y, ww, h, f) => { B.box('#a87c48', x - 3, y - 3, ww + 6, h + 6); f(x, y, ww, h); }, face = (x, y, s, h, c) => { B.R(c, x - 3, y + 4, 8, 5); B.R(h, x - 3, y - 4, 8, 7); B.R(s, x - 2, y - 2, 6, 6); B.R('#1b1220', x - 1, y, 1, 1); B.R('#1b1220', x + 2, y, 1, 1); };
+    pic(206, 82, 34, 30, (x, y, a, b) => { B.R('#d8b088', x, y, a, b); face(x + 9, y + 16, '#c8906a', '#3a2420', '#a83c4c'); face(x + 22, y + 14, '#d8a080', '#5a3428', '#38588c'); }); pic(258, 56, 30, 34, (x, y, a, b) => { B.R('#8ab8d8', x, y, a, b); B.R('#f0f4ff', x, y + 26, a, 8); B.disc('#fff', x + 15, y + 23, 6); B.disc('#fff', x + 15, y + 14, 4); B.R('#e8803c', x + 15, y + 15, 4, 1); }); pic(304, 24, 38, 30, (x, y, a, b) => { B.R('#e8b888', x, y, a, b); B.poly('#5a4a8a', [x, y + 22, x + 12, y + 10, x + 22, y + 18, x + 30, y + 8, x + 38, y + 20, x + 38, y + 30, x, y + 30]); B.R('#3f7a9a', x, y + 23, a, 7); });
+    B.disc('#c8b090', 446, 40, 32); B.disc('#7ab8e0', 446, 40, 27); B.disc('#fff', 438, 32, 11, 4); B.disc('#4a8c50', 458, 60, 9, 5); B.R('#c8b090', 444, 12, 4, 56); B.R('#c8b090', 418, 38, 56, 4); B.box('#8a5c3a', 409, 83, 74, 13); B.box('#a83c4c', 411, 77, 70, 7);
+    const d = kx - 526, e = d < -30 ? -1 : d > 30 ? 1 : 0, wink = Math.abs(d) < 40; pic(500, 16, 34, 40, (x, y, a, b) => { B.R('#5a4a7a', x, y, a, b); B.poly('#3f8478', [x + 3, y + 40, x + 8, y + 29, x + 26, y + 29, x + 31, y + 40]); B.disc('#d8d4e0', x + 17, y + 13, 11); B.disc('#d8d4e0', x + 17, y + 4, 5); B.disc('#c8906a', x + 17, y + 18, 8, 9); B.R('#1b1220', x + 10, y + 15, 6, 5); B.R('#1b1220', x + 19, y + 15, 6, 5); B.R('#fff', x + 11, y + 16, 4, 3); B.R(wink ? '#c8906a' : '#fff', x + 20, y + 16, 4, 3); B.R('#1b1220', x + 12 + e, y + 16, 2, 3); B.R('#1b1220', wink ? x + 20 : x + 21 + e, wink ? y + 18 : y + 16, wink ? 4 : 2, wink ? 1 : 3); B.R('#a83c4c', x + 14, y + 23, 7, 1); });
+    B.box('#6a3a28', 625, -6, 32, 102); B.disc('#efe4cc', 641, 18, 11); B.R('#1b1220', 640, 10, 1, 9); B.R('#1b1220', 641, 18, 6, 1); B.R('#2a1828', 631, 36, 20, 50); const k = reduced ? 0 : Math.round(Math.sin(t / 26) * 6); B.poly('#c8a044', [640, 38, 642, 38, 642 + k, 74, 640 + k, 74]); B.disc('#e0b850', 641 + k, 76, 5);
+    B.box('#a04c34', 681, 75, 20, 21); for (const [a, b] of [[-14, -14], [-6, -26], [6, -25], [15, -12]]) B.disc('#4a8c50', 691 + a, 76 + b, 6, 5);
+    const surf = (x) => (x < 192 ? 192 : x < 384 ? 192 - (x - 192) / 2 : x < 720 ? 96 : x < 800 ? 96 + (x - 720) : 192); for (let x = 200; x < 796; x += 12) if (x < 600 || x > 664) B.R('#d8c8ac', x, surf(x) - 26, 3, 27); B.poly('#8a5236', [192, 160, 384, 64, 600, 64, 600, 70, 385, 70, 192, 166]); B.poly('#8a5236', [664, 64, 720, 64, 798, 160, 798, 167, 719, 70, 664, 70]); for (const [x, y] of [[190, 192], [382, 96], [596, 96], [664, 96], [716, 96], [796, 192]]) { B.box('#8a5236', x, y - 41, 9, 41); B.disc('#c8a044', x + 4, y - 45, 5); }
+    B.R('#4a2c38', 448, 112, 224, 80); for (let x = 448; x < 672; x += 28) B.R('rgba(255,255,255,.04)', x, 112, 14, 80); B.glow('rgba(255,196,106,.5)', 576, 142, 70, 0.9); B.poly('#e0a850', [566, 139, 571, 127, 582, 127, 587, 139]); B.R('#1b1220', 576, 112, 1, 15); for (const y of [138, 162]) { B.R('#8a5c3a', 475, y, 68, 3); for (let q = 0; q < 12; q++) B.R(['#a83c4c', '#38588c', '#c08a3c', '#4a8c58', '#7a4a96'][(q * 3 + y) % 5], 480 + q * 5, y - 13 - (q * 7) % 4, 4, 13 + (q * 7) % 4); } B.disc('#4a8c58', 552, 182, 24, 10); B.box('#efe4cc', 600, 146, 36, 14); B.text('READING', 604, 148, '#8a3a4a'); B.text('SHHH!', 608, 154, '#8a3a4a');
+    B.poly('#8a5c3a', [545, 96, 550, 96, 557, 61, 553, 61]);
+    B.box('#8a5c3a', 851, 61, 90, 54); B.R('#e0d8c4', 854, 64, 84, 48); B.poly('#6aa0b8', [854, 96, 874, 90, 890, 98, 912, 84, 938, 78, 938, 86, 914, 92, 892, 106, 874, 98, 854, 104]); B.disc('#a83c4c', 898, 74, 3); B.text('HOME', 904, 72, '#8a3a4a'); B.box('#8a5236', 1001, 129, 90, 5); B.R('#6a3a28', 1006, 134, 5, 58); B.R('#6a3a28', 1080, 134, 5, 58); B.box('#38588c', 1027, 111, 12, 18); for (const [a, c] of [[-8, '#e08aa0'], [0, '#e0c070'], [8, '#d8705c']]) B.disc(c, 1033 + a, 98, 4); B.box('#a83c4c', 1055, 115, 22, 14);
+    for (const x of [-10, w - 6]) B.box('#7a5236', x, -24, 16, 216);
   }]
 ];
 function funBack() {
@@ -21134,7 +21206,7 @@ function cpFlag(tx, ty, on) {
 function drawProps(th) {
   for (const pc of pieces) if (!hasGold(L.i, pc.j)) drawPiece(Math.round(pc.x - camX), pc.y, frame + pc.j * 30);
   if (L.checkpoint) cpFlag(L.checkpoint.tx, L.checkpoint.ty, cpHit && !(L.fun && spawn.x < L.checkpoint.x));
-  if (L.fun) funDraw();
+  if (L.fun) funDraw(th.lk);
   if (crate && !crate.open) {
     const sx = Math.round(crate.x - camX), sy = Math.round(crate.y);
     const bob = Math.round(Math.sin(crate.t / 14));
