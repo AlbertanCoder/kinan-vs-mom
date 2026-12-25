@@ -26205,7 +26205,7 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
     for (let k = 0; k < 16; k++) { const y = 40 + (k * 41) % 150, x = W - ((tw.t * 11 + k * 131) % (W + 80)); ctx.moveTo(x, y); ctx.lineTo(x + 26 + (k % 4) * 8, y); }
     ctx.stroke();
   }
-  if (tw && tw.fish) {   /* World 8, the aquarium tunnel: the water behind the glass, fish and rays going by, a shark now and then */
+  if (tw && tw.fish && !(th.lk && th.lk.def.fish === false)) {   /* World 8, the aquarium tunnel: the water behind the glass, fish and rays going by, a shark now and then */
     const fy = th.lk ? -VT : 0; ctx.fillStyle = 'rgba(30,110,170,.35)'; ctx.fillRect(0, fy, W, H - fy);
     ctx.fillStyle = 'rgba(160,220,255,.12)'; for (let k = 0; k < 6; k++) { const x = ((k * 97 - camX * 0.3) % (W + 60) + W + 60) % (W + 60) - 30; ctx.fillRect(x, fy, 10 + k % 3 * 6, H - fy); }   /* light from above */
     for (let k = 0; k < 9; k++) {

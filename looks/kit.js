@@ -143,16 +143,16 @@ window.KV_LOOK = function (B) {
     }
     /* the place behind the level. up: how many pixels above y 0 are in the picture */
     S.back = function (up, climb) {
-      const g = B.ctx, W = B.W, cam = B.camX, t = B.frame, lite = B.lite; let foot = null;
+      const g = B.ctx, W = B.W, cam = B.camX, t = B.frame, lite = B.lite, foot = [];
       if (def.sky) { const c = sky(W); if (up > UP) { g.fillStyle = S.skyTop; g.fillRect(0, -up, W, up - UP + 1); } g.drawImage(c, 0, -UP); }
       (def.layers || []).forEach((q, n) => {
         const w = q.w, off = -Math.round(mod(cam * q.p, w)), y = q.y || 0, h = q.h || FLOOR - y;
         if (q.over && up > -y) { g.fillStyle = q.over; g.fillRect(0, -up, W, y + up); }
-        if (q.paint) { const c = S.pics[n] || (S.pics[n] = canvas(w, h, (P) => q.paint(P, w, h), -y, true)); for (let x = off; x < W; x += w) g.drawImage(c, x, y); if (y + h >= FLOOR && q.foot !== false) foot = [c, off, w, FLOOR - y - 1]; }
+        if (q.paint) { const c = S.pics[n] || (S.pics[n] = canvas(w, h, (P) => q.paint(P, w, h), -y, true)); for (let x = off; x < W; x += w) g.drawImage(c, x, y); if (climb > 0 && y + h >= FLOOR && q.foot !== false) foot.push([c, off, w, FLOOR - y - 1]); }
         if (q.live) { const P = S.pen || (S.pen = brush(g, 1e9)); P.g = g; const pen = g === S.penG ? S.pen : (S.penG = g, S.pen = brush(g, 1e9)); for (let x = off; x < W; x += w) q.live(pen, x, t, W, lite); }
       });
       /* he has climbed a little: the floor of the level goes down faster than the picture, so the picture's own foot goes on under it */
-      if (climb > 0) { if (def.foot) { g.fillStyle = def.foot; g.fillRect(0, FLOOR, W, 60); } else if (foot) for (let x = foot[1]; x < W; x += foot[2]) g.drawImage(foot[0], 0, foot[3], foot[2], 1, x, FLOOR, foot[2], 60); else { g.fillStyle = mix(def.ground, '#150d2a', 0.4); g.fillRect(0, FLOOR, W, 60); } }
+      if (climb > 0) { g.fillStyle = def.foot || mix(def.ground, '#150d2a', 0.4); g.fillRect(0, FLOOR, W, 60); if (!def.foot) for (const f of foot) for (let x = f[1]; x < W; x += f[2]) g.drawImage(f[0], 0, f[3], f[2], 1, x, FLOOR, f[2], 60); }   /* (every layer's own foot, far to near: a gap in the nearest one shows the next, never black) */
     };
     /* inside the ground, below the level's picture: x0 .. x1 on the screen, y: the level's bottom edge, h: how much of it shows */
     S.under = function (x0, w, y, h) {
