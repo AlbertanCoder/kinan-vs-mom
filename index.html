@@ -14293,11 +14293,14 @@ function boardBitsTick() {
 }
 /* the first board near Kinan, until he has broken one: KINAN's line rides the level's talk; this is the button hint */
 function kickHintCheck() {
-  if (!L || !L.authored || !L.boards || !L.boards.size || L.kickHinted || progress.kickLearned || L.cleared) return;
+  if (!L || !L.authored || !L.boards || !L.boards.size || progress.kickLearned || L.cleared) return;
+  /* cut off after a moment by other words (1-1: Ginger joins one second later, for whoever runs on)? Then it comes again at a board */
+  if (L.kickHinted && frame - L.kickHintAt < 130 && !/ the board!/.test(el.toast.textContent)) { L.kickHinted = false; }
+  if (L.kickHinted) return;
   for (const gk of L.boards) {
     const tx = gk % L.w, ty = Math.floor(gk / L.w) - (L.up | 0);
     if (Math.abs(tx * T + 8 - (P.x + P.w / 2)) < (Story.cur ? 2 : 3.2) * T && Math.abs(ty * T + 8 - (P.y + P.h / 2)) < 2 * T) {   /* (when he is AT the board: it came up at once in 1-1, over the first words) */
-      L.kickHinted = true;
+      L.kickHinted = true; L.kickHintAt = frame;
       toast(touchFirst() ? '🥋 Tap <b>KICK</b> to break the board!' : '🥋 Press <b>X</b> to kick the board!', 3600);
       return;
     }

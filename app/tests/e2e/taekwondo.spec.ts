@@ -79,11 +79,16 @@ test.describe('Taekwondo · the kick', () => {
     expect(errors).toEqual([]);
   });
 
-  test('1-1: the first time, a hint near the board says how to kick, and Kinan says Sabumnim\'s line', async ({ page }, info) => {
+  test('1-1: the first time he stands at the board (not before), a hint says how to kick, and Kinan says Sabumnim\'s line', async ({ page }, info) => {
     const errors = watchErrors(page);
     await boot(page);
+    /* not at once, over the first words of the level (2026-12-25): only when he stands at the board */
     await page.evaluate(() => { const k = (window as unknown as Win).__k11; k.playLevel('1-1'); k.clearFoes(); k.step(2); });
-    expect((await kick(page)).hint).toBe(true);
+    expect((await kick(page)).hint, 'at the start of the level').toBe(false);
+    await page.evaluate(() => { const k = (window as unknown as Win).__k11; for (let i = 0; i < 160 && !/JOINED/.test(document.getElementById('toast')!.textContent!); i++) k.step(1, { right: true }); k.step(2, { right: false }); });   /* he runs on: Ginger's words cut the hint off */
+    await expect(page.locator('#toast')).toContainText('JOINED THE TEAM'); expect((await kick(page)).hint, 'cut off, so not given yet').toBe(false);
+    await page.evaluate(() => { const k = (window as unknown as Win).__k11; for (let i = 0; i < 200 && !k.kickInfo().hint; i++) k.step(1, { left: true }); k.step(1, { left: false }); });
+    expect((await kick(page)).hint, 'at the board').toBe(true);
     await expect(page.locator('#toast')).toContainText(info.project.name === 'touch-tablet-chromium' ? 'Tap KICK' : 'Press X');
     await page.locator('#cv').screenshot({ path: info.outputPath('board-1-1.png') });   /* for a look by eye (test-results) */
     await page.evaluate(() => (window as unknown as Win).__k11.step(70, { right: true }));
