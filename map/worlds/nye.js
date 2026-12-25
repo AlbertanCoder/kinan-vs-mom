@@ -60,7 +60,7 @@
   const star=(X,Y,r,c,l)=>{const p=[];for(let i=0;i<10;i++){const a=-1.571+i*.6283,q=i%2?r*.45:r;p.push([X+Math.cos(a)*q,Y+Math.sin(a)*q]);}fill(c,p,l);};
   A.n_stars=function(t){for(const s of W0.stops)if(s.state==='beaten'){const[X,Y]=s.at,b=Math.sin(t/500+X)*.6;star(X+17,Y-17,11+b,'#ffd23a','#c88a10');star(X+16,Y-18,6,'#fff0a8',0);}};
   A.n_mother=function(t,X,Y){if(W0.stops[6].state==='locked')return;const y=Y+Math.sin(t/900)*3;fill('#3f7a5a',[[X-46,y-8],[X-34,y-24],[X+34,y-24],[X+46,y-8],[X+34,y+6],[X-34,y+6]],'#1f4a34');for(let i=0;i<9;i++)px((Math.floor(t/260)+i)%3?'#ffd93d':'#7dff9a',X-38+i*9,y-4,4,3);disc('#f7a861',X-22,y-28,8,6);disc('#f7a861',X+22,y-28,8,6);px(O,X-13,y-18,5,2);px(O,X+8,y-18,5,2);line(O,1.6,[[X-6,y-10],[X+6,y-10]]);word('???',X,y-46,'#e8433f',14);};
-  A.n_door=function(t,X,Y){if(W0.stops[7].state==='locked')return;const p=.5+.5*Math.sin(t/300);disc('rgba(77,255,160,'+(.25+p*.2)+')',X,Y-18,24,26,0);box('#3f7a5a',X-11,Y-36,22,36);box('#7dffb8',X-8,Y-33,16,33);px('#ffd93d',X+4,Y-16,3,3);word("LAGGY'S ROOM",X,Y+6,'#1f7a4a',8);word('(he is late)',X,Y+17,'#1f7a4a',7);};
+  A.n_door=function(t,X,Y){if(W0.stops[7].state==='locked')return;const p=.5+.5*Math.sin(t/300);disc('rgba(77,255,160,'+(.25+p*.2)+')',X,Y-18,24,26,0);box('#3f7a5a',X-11,Y-36,22,36);box('#7dffb8',X-8,Y-33,16,33);px('#ffd93d',X+4,Y-16,3,3);word("LAGGY'S ROOM",X,Y-62,'#1f5a3a',8);word('(he is late)',X,Y-51,'#1f5a3a',7);};
   const W0={n:1,tag:"NEW YEAR'S EVE",hud:"PAST MOM'S BEDTIME",name:"Past Mom's Bedtime",size:[920,560],mode:'islands',crayon:true,end:'EVERYBODY IS BIG AGAIN. HAPPY NEW YEAR!',shut:'SOMEBODY IS STILL UP',
     ground:'n_green',water:'n_sea',cliff:'n_paper',path:'crayon',fx:'none',
     blobs:[[130,170,86],[210,150,84],[262,196,66],[90,116,60],[196,250,44],
@@ -70,8 +70,8 @@
       [630,130,82],[716,134,78],[756,190,50],[650,210,50],
       [764,418,70],[826,424,58],[716,430,46]],
     zones:[{k:'n_white',f:(X,Y)=>X<330&&Y<112+Math.sin(X/20)*8},{k:'n_yellow',f:(X,Y)=>X<290&&X>214&&Y>120},{k:'n_pink',f:(X,Y)=>X>270&&X<410&&Y>310},{k:'n_purple',f:(X,Y)=>X>400&&X<480&&Y<200},{k:'n_yellow',f:(X,Y)=>X>420&&X<590&&Y>226},{k:'n_pink',f:(X,Y)=>X>690&&X<830&&Y>90&&Y<250},{k:'n_orange',f:(X,Y)=>X>640&&Y>340}],
-    stops:[{at:[778,430],name:'1  SYDNEY: SUPPER',st:'open'},{at:[742,196],name:'2  TAIPEI: TEETH',st:'lock'},{at:[352,414],name:'3  RIO: BATH',st:'lock'},{at:[446,152],name:'BONUS  A GLASS OF WATER',st:'secret'},{at:[268,204],name:'4  NEW YORK: PYJAMAS',st:'lock'},{at:[126,170],name:'5  HOME: STORY AND BED',st:'lock'},{at:[112,72],name:'6  ? ? ?',st:'boss',hide:true},{at:[70,400],name:"LAGGY'S ROOM",st:'secret',hide:true}],
-    edges:[[0,1,[[850,350],[822,262]]],[1,2,[[676,268],[592,410],[470,452],[420,398]]],[2,3,[[404,330],[388,220]]],[2,4,[[352,322],[320,262]]],[4,5,[[230,176],[176,206]]],[5,6,[[96,140],[104,104]]],[5,7,[[92,250],[64,330]]]],
+    stops:[{at:[778,430],name:'1  SYDNEY: SUPPER',st:'open'},{at:[742,196],name:'2  TAIPEI: TEETH',st:'lock'},{at:[352,414],name:'3  RIO: BATH',st:'lock'},{at:[446,152],name:'BONUS  A GLASS OF WATER',st:'secret'},{at:[268,204],name:'4  NEW YORK: PYJAMAS',st:'lock'},{at:[126,170],name:'5  HOME: STORY AND BED',st:'lock'},{at:[118,84],name:'6  ? ? ?',st:'boss',hide:true},{at:[168,372],name:"LAGGY'S ROOM",st:'secret',hide:true}],
+    edges:[[0,1,[[850,350],[822,262]]],[1,2,[[676,268],[592,410],[470,452],[420,398]]],[2,3,[[404,330],[388,220]]],[2,4,[[352,322],[320,262]]],[4,5,[[230,176],[176,206]]],[5,6,[[96,140],[104,104]]],[5,7,[[128,262],[176,312]]]],
     props:[['n_sheet',0,-9999,920,560],['n_sun',846,70],['n_sign',560,32],
       ['n_sydney',742,404],['n_kangaroo',716,452],['n_tree',832,462,.8],['n_flower',806,462,'#e8433f'],['n_flower',690,440,'#bd98e4'],
       ['n_taipei',712,176],['n_house',620,150,'#f7c62a'],['n_pine',590,130,1],['n_pine',606,122,.8],['n_tree',664,116,.9],['n_house',772,164,'#8ab0e8'],['n_flower',700,216,'#e8433f'],['n_tree',640,226,.8],
@@ -80,11 +80,11 @@
       ['n_york',262,176],['n_flower',240,250,'#e8433f'],['n_tree',212,262,.8],['n_truck',186,226],
       ['n_home',88,170],['n_pine',58,190,1],['n_pine',40,176,.8],['n_pine',160,118,.9],['n_pine',178,126,1.1],['n_pine',200,112,.8],['n_tree',152,196,.8],
       ['n_elephant',500,300],['n_palm',540,366],['n_flower',506,392,'#e8433f'],
-      ['n_vader',626,498],['n_whale',204,440],['n_whale',402,500],['n_cloud',330,60,.9],['n_cloud',676,56,.7],['n_cloud',222,380,.7],['n_cloud',866,302,.7],
-      ['n_word',640,424,'VADER  (yes to scale)',O,8],['n_word',204,456,'a fish',"#3a68a8",8],
+      ['n_vader',626,498],['n_whale',120,488],['n_whale',402,500],['n_cloud',330,60,.9],['n_cloud',676,56,.7],['n_cloud',60,330,.7],['n_cloud',866,302,.7],
+      ['n_word',640,424,'VADER  (yes to scale)',O,8],['n_word',120,504,'a fish',"#3a68a8",8],
       ['n_label',778,444,'SYDNEY'],['n_label',748,210,'TAIPEI'],['n_label',356,428,'RIO'],['n_label',446,166,'EDINBURGH'],['n_label',274,218,'NEW YORK'],['n_label',126,184,'HOME'],['n_word',510,316,'(a elefant)','#7a8098',7]],
     scatter:[],cast:[1],
-    day:[['n_mother',178,70],['n_door',40,386]],
+    day:[['n_mother',184,88],['n_door',206,376]],
     anim:[['n_plane',40,300,840],['n_zzz',566,452],['n_stars']]};
   K.NY.push(W0);
 })(KINAN);

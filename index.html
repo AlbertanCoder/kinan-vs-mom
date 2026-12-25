@@ -1190,6 +1190,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .pad.nyunder .dpad,.pad.nyunderr .acts{opacity:.22;transition:opacity .2s}html.fill:has(.stage:is(.bosstalk,.bossmode) .bossline:not([hidden])) .keys{visibility:hidden}
 .nyfilm .nyskip{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));min-height:44px;font-size:15px}.nytap{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));color:#ffe9a8;background:rgba(10,12,34,.72);border-radius:8px;padding:6px 10px;font-size:14px;letter-spacing:.04em;pointer-events:none}
 .stage.s2play.nyeplay .bossline{font-size:clamp(13px,2vw,19px)!important;padding:5px 12px}.stage.s2play.nyeplay .toast{font-size:clamp(13px,1.9vw,18px)!important}.stage.nyeplay:not(.bossmode):has(.bossline:not([hidden])) .toast{visibility:hidden}
+#owHost.nyemap .storysub,html.sideways #owHost.nyemap .storysub{font-size:clamp(14px,2.1vw,20px);padding:4px 12px}
 .titlego .modebtn .mico{display:grid;place-items:center;width:58px}.titlego .modebtn .uipic{width:54px;height:54px}
 .titlego .modebtn small{font-weight:700}.titlego .xmasbtn small{white-space:normal;overflow:visible;text-overflow:clip}
 .titlego.two .titlerow,.titlego .titlerow{width:min(480px,100%);margin:0 auto}
@@ -1272,10 +1273,11 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 /* the party games' front pages on small screens */
 @media (max-width:640px) and (orientation:portrait){.mbig.ghome{grid-template-columns:minmax(0,1fr);gap:8px}.ghome .mitem.big{min-height:76px;grid-template:auto auto/64px 1fr;align-content:center;justify-items:start;text-align:left;column-gap:12px;row-gap:1px;padding:8px 14px 11px}.ghome .mitem.big::before{grid-row:1/span 2;width:56px;height:56px;min-height:0}.ghome .mitem.big::after{grid-column:2}.bnew>b{min-width:100%}.bnew:not(.bcopy) .btn{flex:1 1 40%}.bnew .btn{padding:4px 10px 6px}}
 @media (max-width:640px) and (orientation:portrait){.gcast{--z:3;--ph:76px;padding:12px 4px 10px}.gcast b{font-size:16px;letter-spacing:0}.gcast small{font-size:12px;overflow-wrap:anywhere}.gpic{margin-bottom:6px}}
+@media (max-width:640px) and (orientation:portrait){.menu .jlevel{padding:2px 5px 5px;gap:0}.menu .jlevel span,.menu .jlevel small{line-height:1.05}}   /* a name on three lines fits its card in Firefox too */
 @media (max-width:400px){.gcast small{display:none}}
 @media (max-width:640px) and (orientation:portrait){.rooms{grid-template-columns:minmax(0,1fr)}.opt>b:first-child{min-width:100%}.screen .pickgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hgo{min-width:0;padding:3px 12px 5px;font-size:16px;min-height:44px}}
 @media (max-height:500px){.hgo{min-width:0;min-height:44px;font-size:17px;padding:3px 14px 5px}.screen .pickgrid{gap:7px}.screen .pickbtn{padding:5px 4px 8px;gap:1px}.screen .pickbtn b{font-size:15.5px}.screen .pickbtn small{font-size:12px;line-height:1.1}.screen .pickbtn .pstats{font-size:11.5px;line-height:1.2}.screen .opt{font-size:13.5px}.opt>b:first-child{font-size:16px;min-width:140px}.roomcard{padding:9px 12px;gap:5px}.roomcard .uipic{width:32px;height:32px}.roomcard>span{font-size:13.5px}.roomcard .btn{min-height:44px}.codeline .codein{padding:0 6px;font-size:24px}}
-@media (max-height:500px){.gcast{--z:3;--ph:72px;padding:6px 6px 6px}.gpic{margin-bottom:4px;border-bottom-width:5px}.gcast b{font-size:16px}.gcast small{font-size:12px;line-height:1.1}.screen .gcast+.lede{font-size:14.5px;line-height:1.2}.ghome .mitem.big{min-height:84px}.ghome .mitem.big::before{min-height:28px;max-height:44px}.bempty{padding:6px 12px}.scrhead~.scrv .bnew{gap:8px}.bnew .btn,.bnew select{min-height:44px;font-size:14.5px}.bnew>b{min-width:112px;font-size:16px}.bnew select{max-width:250px}.scrhead h1.title .t2 small{white-space:nowrap}}
+@media (max-height:500px){.gcast{--z:3;--ph:72px;padding:5px 6px 4px}.gpic{margin-bottom:4px;border-bottom-width:5px}.gcast b{font-size:16px}.gcast small{font-size:12px;line-height:1.1}.screen .gcast+.lede{font-size:14.5px;line-height:1.2}.ghome .mitem.big{min-height:84px}.ghome .mitem.big::before{min-height:28px;max-height:44px}.bempty{padding:6px 12px}.scrhead~.scrv .bnew{gap:8px}.bnew .btn,.bnew select{min-height:44px;font-size:14.5px}.bnew>b{min-width:112px;font-size:16px}.bnew select{max-width:250px}.scrhead h1.title .t2 small{white-space:nowrap}}
 @media (max-height:380px){.gcast{--z:2;--ph:48px}.gcast small{font-size:11.5px}.ghome .mitem.big{min-height:76px;padding:4px 6px 7px}.bnew .btn{padding:4px 12px 6px}}
 @media (max-height:340px){.gcast small,.bempty .uipic{display:none}.bempty{padding:3px 10px}}
 @media (hover:none){.mhint{display:none}}
@@ -34500,7 +34502,7 @@ function nyeScreen(o) {
   } else if (Number.isInteger(o.at)) { progress.nye.at = o.at; save(); }
   showScreen('<div class="owscr" id="owHost" role="region" aria-label="New Year\'s Eve map"><p class="owload">🎆 Loading the map…</p></div>');
   el.screen.classList.add('owmode');
-  owOn = true; owNye = true;
+  owOn = true; owNye = true; { const h = $('#owHost'); if (h) h.classList.add('nyemap'); }
   const tok = ++owToken;
   Music.play('nyemap'); curScreen = 'nye';
   el.stageLbl.textContent = gameLabel() + " · NEW YEAR'S EVE";
