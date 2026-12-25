@@ -5432,8 +5432,45 @@ function cutBelt(rank, catchup, notice) {
   let at = 0;
   Cut.beats = BELT_BEATS.map(([name, min]) => { const id = name === 'line' ? line : null; const b = { name, id, at, dur: id ? Math.max(2600, cutMs(id) + 400) : min }; at += b.dur; return b; });
   Cut.total = at; Cut.t = 0; Cut.beat = -1; Cut.last = 0;
-  beltPaint(); cutEdges();
-  Cut.raf = requestAnimationFrame(beltFrame);
+  if (!beltFilm()) beltDraw();   /* the switch for the new scenes is on: a small 3D film instead. It comes back here (beltDraw) if it can't play */
+  return true;
+}
+function beltDraw() { beltPaint(); cutEdges(); Cut.raf = requestAnimationFrame(beltFrame); }
+/* THE BELT SCENES AS FILMS (2026-12-25, a try-out behind the same switch as the new opening, newCuts() above): film/belt.js, a short one for every
+   belt, each in a place of its own. Same line, same recording, same moments (BELT_BEATS) and everything around it (once, saved at the start, the notice, the
+   fight that waits) as always. SKIP, a tap and a key are the cutscene box's own. No file, no 3D or too slow: the drawn scene takes over from the step the
+   film had got to. */
+const BELT_PLACES = ['hall0', 'hall1', 'hall2', 'oil', 'kitchen', 'rodeo', 'badlands', 'pier', 'treasure', 'stage', 'lawn', 'heart'];   /* by belt, as his lines are */
+function beltFilm() {
+  if (!newCuts()) return false;
+  try { const died = localStorage.getItem('kv-film') === 'belt'; localStorage.removeItem('kv-film'); if (died) return false; } catch (e) { /* no store */ }   /* the page died in the middle of the last one: this one without it */
+  let told = false, slow = 0, tune = null;
+  const wait = document.createElement('p'), mark = (on) => { try { if (on) localStorage.setItem('kv-film', 'belt'); else localStorage.removeItem('kv-film'); } catch (e) { /* no store */ } }, bye = () => mark(false);
+  const me = Cut.film = { film: null, end(how) {
+    if (told) return; told = true; clearTimeout(slow); clearTimeout(file); wait.remove(); mark(false); window.removeEventListener('pagehide', bye); if (Cut.film === me) Cut.film = null;
+    if (me.film) me.film.stop();   /* (nothing happens if it has ended by itself) */
+    cutBox.classList.remove('film'); if (tune && !Music.name) Music.play(tune);
+    if (how === 'gone' || !Cut.on || Cut.phase !== 'belt') return;
+    if (how === 'done') { cutFinish(false); return; }
+    if (Cut.beat >= 0) { const b = Cut.beats[Cut.beat]; if (b.id) Cut.belt.lines.pop(); Cut.t = b.at; Cut.beat--; }   /* the drawn scene, from the start of this step */
+    Cut.last = 0; beltDraw();
+  } };
+  wait.className = 'cutwait'; wait.textContent = '🥋'; wait.setAttribute('aria-hidden', 'true');
+  cutBox.classList.add('film'); cutBox.insertBefore(wait, cutSub);
+  AudioSys.init();
+  slow = setTimeout(() => me.end('failed'), 10000);   /* no first picture after 10 seconds */
+  const file = setTimeout(() => { if (!me.film) me.end('failed'); }, 6000);   /* its own file has not come at all */
+  xfilmGet('belt').then((m) => {
+    clearTimeout(file); if (told) return;
+    mark(true); window.addEventListener('pagehide', bye);
+    const B = Cut.belt, d = cutLine(B.line), v = progress.vol || {}, k = (n) => clamp((v[n] == null ? 100 : v[n]) / 100, 0, 1), all = []; for (let r = B.from + 1; r <= B.rank; r++) all.push(beltOf(r));
+    me.film = m.play({ rank: B.rank, from: B.from, belt: beltOf(B.rank), was: beltOf(B.from), all: all, label: beltLabel(B.rank), icon: beltIconSvg(B.rank), call: B.call, catchup: B.catchup, place: B.catchup ? (B.call ? 'road' : 'hall0') : BELT_PLACES[B.rank], line: { id: B.line, who: d[0], text: d[1], secs: BELT_CLIP_SECS[B.line] || lineSecs(d) },
+      host: cutBox, before: cutSub, three: XFILM3, skip: false, subs: !document.documentElement.classList.contains('nosubs'),
+      clip: () => lineClip(d), audio: AudioSys.ctx, sound: AudioSys.on, vol: { voice: progress.voices === false ? 0 : k('vo'), music: k('music'), sfx: k('sfx') },
+      onStart: () => { clearTimeout(slow); wait.remove(); tune = Music.name; Music.stop(); }, onLine: (id) => Cut.belt.lines.push(id),
+      onBeat: (name) => { const i = Cut.beats.findIndex((b) => b.name === name); if (i < 0) return; Cut.beat = i; Cut.t = Cut.beats[i].at; if (name === 'bowback') { cutHeard(B.line); save(); } },
+      onDone: (how) => me.end(how === 'done' ? 'done' : 'failed') });
+  }).catch(() => me.end('failed'));
   return true;
 }
 /* THE BLACK BELT (fixes run 2): for World 11's castle to call right before Glitchy's Last Stand (World 11 is not built
@@ -34481,7 +34518,7 @@ const xmasPrizeWords = (world) => XGIFTS[world].words.replace(/candles/g, 'candy
 /* THE FILMS (2026-12-24): about a minute of 3D each, in a file of its own (film/) that is fetched when it is wanted and starts nothing
    by itself. `then(how)` is called once: 'done', 'skipped' (its Skip button, Escape, B or Start on a gamepad) or 'failed' (no file,
    no 3D, too slow): then the special goes on the way it did before there were films. */
-const XFILMS = { intro: { file: 'film/opening.js', name: 'KvmOpening', alone: true }, opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
+const XFILMS = { intro: { file: 'film/opening.js', name: 'KvmOpening', alone: true }, belt: { file: 'film/belt.js', name: 'KvmBelt', alone: true }, opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
 let xfilm = null;
 /* a file that waits for nobody and that nobody waits for: the map loads while the opening plays, and a film that hangs may not hold it up */
 function xfilmAlone(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + '?v=' + window.KV_BUILD; s.async = true; s.onload = () => ok(); s.onerror = () => { s.remove(); no(new Error('could not load ' + src)); }; document.body.appendChild(s); }); }
