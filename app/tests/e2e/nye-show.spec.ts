@@ -50,3 +50,27 @@ for (const lite of [false, true]) test(`the fireworks${lite ? ' on a weak device
   expect(r.done).toBe(true); expect(r.most).toBeLessThanOrEqual(3); expect(r.peak).toBeLessThanOrEqual(r.cap); if (lite) expect(r.cap).toBe(400); expect(r.peak).toBeGreaterThan(200);
   expect(Math.abs(r.late - 240)).toBeLessThanOrEqual(2); expect(r.seconds).toBeLessThan(150); expect(r.hp).toBe(true); expect(errors).toEqual([]);
 });
+test('the fireworks obey gravity, air and wind: thrown out, braked, sinking, and what falls never rises again', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => {
+    type Fl = { kind: string; n: number; t: number; T: number; R: number; el: number; g: number; c: number; k: number; K: { fall: number }; px: Float32Array; py: Float32Array; vx: Float32Array; vy: Float32Array };
+    type E = { reset: () => void; tick: () => void; clock: number; breeze: number; wind: number; fl: Fl[]; smoke: { y: number; x: number }[]; n: number; stars: number; cap: () => number; glow: (...a: unknown[]) => void; fly: (...a: unknown[]) => Fl | null; air: (f: object, u: number, vx: number, vy: number, k: number) => number[]; hang: (f: Fl, x: number, y: number, vx: number, vy: number, a: number, fall: number) => number[] };
+    const F = (window as unknown as { __nye: { fw: () => E } }).__nye.fw(); let again = 0, trailUp = 0, bad = 0, smoke = false; const reach: Record<string, number> = {}, sunk: Record<string, number> = {}, braked: [string, number, number][] = [];
+    for (const kind of ['ball', 'ring', 'palm', 'willow', 'rays', 'splash']) for (const R of [24, 60, 110]) for (const breeze of [-0.058, 0, 0.058]) {
+      F.reset(); F.breeze = F.wind = breeze; const f = F.fly(kind, 216, 80, R, 'gold', {})!, fell = new Uint8Array(f.n), first = Math.max(...f.vx); let far = 0, sum = 0, later = 0, top = 0;
+      for (let i = 0; i < f.T; i++) {
+        F.tick(); for (let j = 0; j < f.n; j++) { if (!Number.isFinite(f.px[j] + f.py[j])) bad++; if (f.vy[j] > 1e-3) fell[j] = 1; else if (fell[j] && f.vy[j] < -1e-3) again++; } if (i === 20) later = Math.max(...f.vx); top = Math.min(top, f.py.reduce((a, q) => a + q, 0) / f.n);
+        if (i % 40 === 5) for (let j = 0; j < f.n; j += 3) { let y0 = 1e9, down = false; for (let a = 0; a < 170; a += 5) { const y = F.hang(f, 0, 0, f.vx[j], f.vy[j], a, f.K.fall / 60)[1]; if (y0 < 1e8) { if (y > y0 + 1e-4) down = true; else if (down && y < y0 - 1e-4) trailUp++; } y0 = y; } }
+      }
+      for (let j = 0; j < f.n; j++) { far = Math.max(far, Math.abs(f.px[j])); sum += f.py[j]; } braked.push([kind, R, +(later / first).toFixed(2)]);   /* a big one is thrown hard, so the air stops it hard */
+      if (!breeze && R === 60) { reach[kind] = far / R; sunk[kind] = sum / f.n - top; }
+    }
+    const mean = (b: number) => { F.reset(); F.breeze = F.wind = b; const f = F.fly('ball', 216, 80, 60, 'gold', {})!; for (let i = 0; i < f.T; i++) F.tick(); return f.px.reduce((a, q) => a + q, 0) / f.n; };
+    F.reset(); F.breeze = 0; const g = F.fly('ball', 0, 0, 60, 'gold', {})!; let y = 0, v = 0; const free = { c: 0, g: g.g }; F.wind = 0; for (let i = 0; i < 60; i++) { v = F.air(free, 0, 0, v, 1)[1]; y += v; }
+    F.reset(); F.glow(200, 90, 50, 'gold', 0.6); const y0 = F.smoke.map((s) => s.y); for (let i = 0; i < 100; i++) F.tick(); smoke = JSON.stringify(F.smoke.map((s) => s.y)) === JSON.stringify(y0) && y0.length > 0;
+    return { smoke, again, trailUp, bad, reach, sunk, braked: braked.filter((q) => q[2] > (q[1] < 30 ? 0.9 : 0.62)), metres: y * 1.4, wind: mean(0.05) - mean(-0.05) };
+  });
+  expect(r.again).toBe(0); expect(r.trailUp).toBe(0); expect(r.bad).toBe(0); expect(r.smoke).toBe(true); expect(r.braked).toEqual([]); expect(r.wind).toBeGreaterThan(5);
+  expect(r.metres).toBeGreaterThan(4.7); expect(r.metres).toBeLessThan(5.1);   /* the real gravity: 4.9 metres in the first second, with no air */
+  for (const k of ['ball', 'ring', 'palm', 'willow', 'rays']) { expect(r.reach[k], `${k}: as wide as it should be`).toBeGreaterThan(0.75); expect(r.reach[k], k).toBeLessThan(1.35); expect(r.sunk[k], `${k}: the whole burst sinks`).toBeGreaterThan(3); }
+});
