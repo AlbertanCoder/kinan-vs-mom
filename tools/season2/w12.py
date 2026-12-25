@@ -1,5 +1,6 @@
 import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from lvgen import *
+from climbs4 import wheels, wheels2
 OUT = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', '..', 'levels') + '/w12/'
 W = {'n': 12, 'treat': 'ladoo', 'walk': ['macaque', 'rickshaw', 'peacock', 'macaque'], 'fly': ['paperkite', 'crow', 'paperkite'], 'fish': 'fish'}
 HD = 'WORLD 12 - INDIA, Annie\'s home (docs/STORY-BIBLE.md, docs/WORLDS-12-15-PLAN.md). Move: CRAWL. Tool: the flashlight. Candles are ladoos.'
@@ -140,11 +141,10 @@ L = lv('12-8', 10, 'MUMBAI IN THE MONSOON', 309, up=40)
 a = L.act('THE RAINY STREETS')
 a.say(2, 'DAD', "It's raining cats and dogs! ...Vader, Chikastino, I was not talking about you.")
 a.run(12); a.tunnel(8); a.gap(3); a.run(10, hidden=True); a.shelves(visible='heart'); a.gap(4); a.run(12)
-a = L.act('THE FLOOD!')
+a = L.act('THE WATER WHEELS')
 a.say(2, 'ANNIE', 'The monsoon is getting stronger. The streets are filling with water!')
 a.run(6)
-shaft(a, 'flood', None, floors=5, conns=['ladder', 'vine'], say=['ANNIE', 'Hai Rabba! The flood is rising! Up the rooftops, Kinan. CLIMB!'],
-      done=['MOM', 'You made it to the top! Oh, Kinan, I was so worried.'])
+wheels(a, done=['MOM', 'You made it to the top! Oh, Kinan, I was so worried.'])   # (2026-12-25: a climb of its own, tools/season2/climbs4.py)
 # the golden candle and the third secret on the climb
 a.golden = {'col': a.c - 15, 'row': a.summit - 1}; a.secrets.append({'kind': 'hidden', 'col': a.c - 15, 'row': a.summit - 1, 'prize': 'GOLDEN CANDLE'})
 L.write(OUT + 'l08.js', HD)
@@ -157,7 +157,7 @@ a.run(12); a.gap(3); a.run(10, fly=True); a.tunnel(8); a.gap(4); a.run(10); a.st
 a = L.act("THE FROG'S TOWER")
 a.say(2, 'GLITCHY', '(from the top) Kinan! Up here! A big frog is guarding me!')
 a.run(6)
-S = shaft(a, 'flood', 'frog', floors=5, conns=['vine', 'ladder'], after=[
+wheels2(a, after=[
     ['GLITCHY', 'Kinan! You came! NAMASTE! ...Annie taught me. Namaste!', 3.4],
     ['ANNIE', 'Shabash, Glitchy! Your first Punjabi... wait. Why is the globe glowing again?', 3.4],
     ['KINAN', 'GLITCHY! The portal is pulling him away again! Where is it taking him?', 3.4],

@@ -36,7 +36,9 @@ Candles become **ladoos**. Backdrops: Diwali lights, kites over the rooftops. Ch
 7. 12-6 KERALA BACKWATERS: houseboats, swimming, water foes.
 8. 12-7 THE TIGER RESERVE (Sundarbans): mangrove vines, a gentle tiger chase (it just wants to play).
 9. SECRET: THE TAJ AT MOONLIGHT (bonus: candles in the garden pools, the Taj Mahal backdrop).
-10. 12-8 MUMBAI MONSOON: **flood chase** up the city's rooftops.
+10. 12-8 MUMBAI MONSOON: up the **water wheels** (2026-12-25; it was a flood): ride a bucket, step off before it tips. The
+   castle has the same idea with levers that turn a wheel round. (Every climb: `tools/season2/climbs4.py` and index.html,
+   "THE WORLD CLIMBS".)
 11. CASTLE: THE GATEWAY — the **Monsoon Frog**, a giant frog in a flooding arena (rising water, lily pads); free Glitchy;
     the portal yanks him to Japan.
 

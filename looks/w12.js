@@ -875,7 +875,7 @@ window.KV_LOOKS.w12 = function (K) {
     ground: '#424a6c', top: '#b8c8e4', brick: '#d8485a', sky: monSky, air: ['rain', '#c8dcff', '#a8c4f0'],
     layers: [{ p: 0.04, w: 860, y: -400, h: 540, paint: monClouds }, { p: 0.08, w: 820, y: -70, h: 264, paint: monFar }, { p: 0.17, w: 882, y: -400, h: 594, paint: monMid }, { p: 0.31, w: 1042, y: -20, h: 214, paint: monStreet, live(P, x, t, W, lite) { for (let q = 0; q < (lite ? 8 : 22); q++) { const X = x + (q * 97) % 1042, f = (t / 22 + q * 0.37) % 1; if (X < -10 || X > W + 10) continue; P.R('#d8ecff', X - f * 4, 184 + (q * 5) % 9, 2 + f * 8, 1); } } }, { p: 0.55, w: 1040, y: 10, h: 184, paint: monNear, foot: false }],
     tile: with7(paving({ stone: '#4a5276', top: '#b8c8e4', brick: '#d8586a', inlay: '#7ab8e0', inlay2: '#ffc878' }), bamboo7), caps: ['#b8c8e4', '#ffffff', '#1c2244', 5], under: { w: 520, paint: monUnder }, foot: '#4a5478',
-    dress: [{ at: [84, -33, 111, 11], deco: true, m: [0, 0, 0, 0], paint: tenement }, { at: [14, 4, 21, 10], m: [4, 2, 20, 20], paint: deckerBus }, { at: [83, -33, 83, 8], m: [2, 2, 2, 2], paint: houseWall }, { at: [112, -33, 112, 11], m: [2, 2, 2, 1], paint: houseWall }]
+    dress: [{ at: [84, -33, 111, -25], deco: true, m: [0, 0, 0, 0], paint: (P, W) => tenement(P, W, 720) /* the room at the top; the climb under it paints its own wall (index.html, THE WORLD CLIMBS) */ }, { at: [14, 4, 21, 10], m: [4, 2, 20, 20], paint: deckerBus }, { at: [83, -33, 83, 8], m: [2, 2, 2, 2], paint: houseWall }, { at: [112, -33, 112, 11], m: [2, 2, 2, 1], paint: houseWall }]
   };
 
   /* ======================= 12-CASTLE THE SEA GATE: the storm comes in from the sea, one yellow line of light under it ======================= */
@@ -931,7 +931,7 @@ window.KV_LOOKS.w12 = function (K) {
     ground: '#4a5270', top: '#c8d4e4', brick: '#2a6ad8', sky: stoSky, air: ['rain', '#c8dcff', '#a8c4f0'],
     layers: [{ p: 0.04, w: 900, y: -400, h: 560, paint: stoClouds }, { p: 0.12, w: 900, y: -20, h: 214, paint: stoSea, live(P, x, t, W, lite) { for (let q = 0; q < (lite ? 6 : 16); q++) { const X = x + (q * 113) % 900, k = Math.sin(t / 24 + q * 1.9); if (X > -20 && X < W + 10 && k > 0) P.R('#e8fcf8', X, 150 + (q * 7) % 36, 3 + k * 8, 1); } } }, { p: 0.27, w: 1040, y: -10, h: 204, paint: stoMain }, { p: 0.54, w: 1040, y: 60, h: 134, paint: stoNear, foot: false }],
     tile: with7(paving({ stone: '#525a7c', top: '#c8d4e4', brick: '#3f78d8', inlay: '#e0b870', inlay2: '#7ab8d8' }), plankChain), caps: ['#c8d4e4', '#ffffff', '#1c2244', 5], under: { w: 520, paint: stoUnder }, foot: '#3a4466',
-    dress: [{ at: [82, -33, 109, 11], deco: true, paint: frogTower }, { at: [27, 4, 34, 10], m: [3, 2, 3, 18], paint: boatHouse }, { at: [55, 8, 63, 11], m: [2, 2, 2, 1], paint: carved({ c: '#8a86a0', top: '#d8e0ec', a: '#e0b060', b: '#5a9ab8' }) }, { at: [81, -33, 81, 8], m: [2, 2, 2, 2], paint: towerStone }, { at: [110, -33, 110, 11], m: [2, 2, 2, 1], paint: towerStone }]
+    dress: [{ at: [82, -33, 109, -25], deco: true, m: [0, 0, 0, 0], paint: (P, W) => frogTower(P, W, 720) }, { at: [27, 4, 34, 10], m: [3, 2, 3, 18], paint: boatHouse }, { at: [55, 8, 63, 11], m: [2, 2, 2, 1], paint: carved({ c: '#8a86a0', top: '#d8e0ec', a: '#e0b060', b: '#5a9ab8' }) }, { at: [81, -33, 81, 8], m: [2, 2, 2, 2], paint: towerStone }, { at: [110, -33, 110, 11], m: [2, 2, 2, 1], paint: towerStone }]
   };
 
   /* ======================= 12-SECRET THE WHITE PALACE BY MOONLIGHT: as if the moon had built it ======================= */
