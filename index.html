@@ -2292,7 +2292,7 @@ const Music = {
   beat(txt) { const q = txt.trim().split(/\s+/); return q.map((t, i) => { if (t === '.' || t === '-') return 0; let n = 1; while (q[i + n] === '-') n++; return [t, n]; }); },
   write(t) {
     const B = t.bar, R = { t: t, bar: B, spb: 60 / t.bpm / t.beat, swing: t.swing || 0, bars: [], ch: [], lead: [], harm: [], bad: [] }, scale = [];
-    const ton = this.chord(t.key).root, tr = t.shift || 0, maj = [0, 2, 4, 5, 7, 9, 11];
+    const ton = this.chord(t.key).root, memo = {}, tr = t.shift || 0, maj = [0, 2, 4, 5, 7, 9, 11];
     for (const l of 'cdefgab') scale.push(this.bar(l, t.sig).notes[0][1] % 12);
     /* the minor version of a happy tune: the third, the sixth and the seventh go down (the seventh stays up in the chord that leads home) */
     const dark = (pc, c) => { const d = (pc - ton + 12) % 12; return d === 4 || d === 9 ? -1 : d === 11 && (c.root - ton + 12) % 12 !== 7 ? -1 : 0; };
@@ -2302,11 +2302,12 @@ const Music = {
       ls.forEach((txt, k) => {
         const names = cs[k].trim().split(/\s+/), s0 = R.bars.length * B, up = f.indexOf('^') >= 0 ? 12 : f.indexOf('_') >= 0 ? -12 : 0;
         for (let i = 0; i < B; i++) {
-          const nm = names[Math.floor(i * names.length / B)], c0 = this.chord(nm); if (!c0) { R.bad.push('chord ' + nm); return; }
+          const nm = names[Math.floor(i * names.length / B)]; R.lead[s0 + i] = R.harm[s0 + i] = 0; if (memo[nm]) { R.ch[s0 + i] = memo[nm]; continue; }
+          const c0 = this.chord(nm); if (!c0) { R.bad.push('chord ' + nm); return; }
           const c = Object.assign({ name: nm }, c0), sh = t.minor && c.pcs.every((q) => maj.indexOf((q - ton + 12) % 12) >= 0) ? (q) => dark(q, c0) : () => 0;
           c.dark = sh; c.root = (c0.root + sh(c0.root) + tr + 24) % 12; c.low = (c0.low + sh(c0.low) + tr + 24) % 12; c.five = (c0.five + sh(c0.five) + tr + 24) % 12; c.pcs = c0.pcs.map((q) => (q + sh(q) + tr + 24) % 12);
           const lo = t.arpLow || 55; c.tones = c.pcs.map((q) => lo + ((q - lo) % 12 + 12) % 12).sort((x, y) => x - y); while (c.tones.length < 6) c.tones.push(c.tones[c.tones.length - c.pcs.length] + 12);
-          R.ch[s0 + i] = c; R.lead[s0 + i] = R.harm[s0 + i] = 0;
+          R.ch[s0 + i] = memo[nm] = c;
         }
         const b = this.bar(txt, t.sig); if (b.len !== B) R.bad.push(o + ' bar ' + (k + 1) + ': ' + b.len + ' steps, not ' + B);
         for (const n of b.notes) {
@@ -2597,7 +2598,7 @@ const WORLD_TUNES = {
     title: 'Montreal swing', key: 'Eb', sig: '_b_e_a', bpm: 152, beat: 2, bar: 8, swing: 0.33, vol: 0.286, mix: [1, 1.08, 0.97, 2, 1.57], echo: 0.1, echoSteps: 2,
     lead: 'clarinet', lead2: 'horn', harm: 'soft', arp: 'strum', low: 'upright', bassLow: 39,
     parts: {
-      a: ['Eb6 | Cm7 | Fm7 | Bb7', "b2 g b e'2 c' b | g2 z e g a b g | a2 z c' a g f e | d f a c' ~b2 z2"],
+      a: ['Eb6 | Cm7 | Fm7 | Bb7', "b2 g b e'2 c' b | g2 z e g b a g | a2 z c' a g f e | d f a c' ~b2 z2"],
       b: ['Eb6 | C7 | Fm7 Bb7 | Eb6', "b2 g b e'2 c' b | g2 z =e g b c' b | a c' a f d f a b | g2 e2 z4"],
       c: ['Eb6 | C7 | Fm7 Bb7 | Eb6', "b2 g b e'2 c' b | c'2 z b g =e c g | a2 f a b a f d | e2 z b ~e'2 z2"],
       d: ['Ab6 | Adim7 | Eb6 | C7', "c'3 a f2 e2 | c'3 =a _g2 e2 | b3 g e2 g2 | b2 g2 =e2 c2"],
