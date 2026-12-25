@@ -40169,7 +40169,7 @@ function kartStep(k) {
   const ice = kartOnIce(k), hill = kartHillAt(tr, k.x, k.y), up = hill.x * Math.cos(k.a) + hill.y * Math.sin(k.a);   /* up: how steep, the way it is going */
   /* a quick start: press GAS while the last light is on (not before) */
   if (!racing) { if (inp.gas) k.rev = (k.rev || 0) + 1; else k.rev = 0; }
-  else if (k.rev) { if (k.rev > 4 && k.rev < 72 && !k.cpu) { k.boostT = Math.max(k.boostT, 60); kartBoostFx(k); kart.floats.push({ x: k.x, y: k.y, z: 26, text: 'QUICK START!', t: 50, col: '#f6c445' }); } k.rev = 0; }
+  else if (k.rev) { if (k.rev > 4 && k.rev < 72 && !k.cpu) { k.boostT = Math.max(k.boostT, 60); kartBoostFx(k); kart.floats.push({ k: k, x: k.x, y: k.y, z: 26, text: 'QUICK START!', t: 50, col: '#f6c445' }); } k.rev = 0; }
   const steer = k.st, steerDir = Math.abs(steer) > 0.35 ? Math.sign(steer) : 0;
   /* hop; landing from a hop while turning starts a drift */
   if (inp.jumpBuf > 0) inp.jumpBuf--;
@@ -40182,7 +40182,7 @@ function kartStep(k) {
     if (k.z <= 0) {
       k.z = 0; k.vz = 0;
       if (k.slamT) kartSlamLand(k);
-      if (k.air) { k.air = false; if (k.trick) { k.trick = false; k.trickA = 0; k.boostT = Math.max(k.boostT, 50); kartBoostFx(k); kart.floats.push({ x: k.x, y: k.y, z: 26, text: 'TRICK!', t: 45, col: '#6fc8ff' }); } }
+      if (k.air) { k.air = false; if (k.trick) { k.trick = false; k.trickA = 0; k.boostT = Math.max(k.boostT, 50); kartBoostFx(k); kart.floats.push({ k: k, x: k.x, y: k.y, z: 26, text: 'TRICK!', t: 45, col: '#6fc8ff' }); } }
       if (inp.jump && steerDir && k.v > 1.6 && !k.drift) { k.drift = steerDir; k.driftT = 0; }
     }
   }
@@ -40294,7 +40294,7 @@ function kartTow(k) {
     if (f > 24 && f < 150 && Math.abs(dy * c - dx * s) < 15 && Math.abs(kAng(o.a - k.a)) < 0.5) { by = o; break; }
   }
   k.tow = clamp((k.tow || 0) + (by ? 1 : -3), 0, 100);
-  if (k.tow >= 100) { k.tow = 0; k.boostT = Math.max(k.boostT, 45); kartBoostFx(k); kart.floats.push({ x: k.x, y: k.y, z: 26, text: 'SLINGSHOT!', t: 45, col: '#9fe0ff' }); }
+  if (k.tow >= 100) { k.tow = 0; k.boostT = Math.max(k.boostT, 45); kartBoostFx(k); kart.floats.push({ k: k, x: k.x, y: k.y, z: 26, text: 'SLINGSHOT!', t: 45, col: '#9fe0ff' }); }
   return k.tow / 100;
 }
 function kartFinish(k) {
@@ -40363,7 +40363,7 @@ const KART_SPECIALS = {
 };
 function kartSpecial(k) {
   const K = kart, mine = k === kartMe(), fx = Math.cos(k.a), fy = Math.sin(k.a);
-  K.floats.push({ x: k.x, y: k.y, z: 34, text: KART_SPECIALS[k.who].name.toUpperCase() + '!', t: 70, col: KART_DRIVERS[k.who].color });
+  K.floats.push({ k: k, x: k.x, y: k.y, z: 34, text: KART_SPECIALS[k.who].name.toUpperCase() + '!', t: 70, col: KART_DRIVERS[k.who].color });
   if (k.who === 'kinan') { k.boostT = Math.max(k.boostT, 120); k.starT = Math.max(k.starT, 120); kartBoostFx(k); if (mine) SFX.power(); }
   else if (k.who === 'shad') { k.vz = 3.6; k.z = 0.01; k.slamT = 1; if (mine) SFX.jump(); }
   else if (k.who === 'chenoa' || k.who === 'mom') {
@@ -40434,7 +40434,7 @@ function kartSpin(k, by) {
   if (k.starT > 0 || k.spinT > 0 || k.done && k !== kartMe()) return;
   k.spinT = 70; k.v *= 0.45; k.drift = 0; k.driftT = 0;
   k.candles = Math.max(0, k.candles - 2);
-  kart.floats.push({ x: k.x, y: k.y, z: 24, text: 'OOPS!', t: 50, col: '#ff6fae' });
+  kart.floats.push({ k: k, x: k.x, y: k.y, z: 24, text: 'OOPS!', t: 50, col: '#ff6fae' });
   if (k === kartMe()) { SFX.hurt(); buzz(50); }
 }
 function kartCollide() {
@@ -40486,7 +40486,7 @@ function kartPickups() {
     for (const h of K.hazards) {
       if (h.hit || k.z > 4 || Math.hypot(h.x - k.x, h.y - k.y) > k.r + 7) continue;
       h.hit = true;
-      if (h.kind === 'frosting') { k.v *= 0.45; k.boostT = 0; kart.floats.push({ x: k.x, y: k.y, z: 24, text: 'STICKY!', t: 40, col: '#ff9cc6' }); }   /* sticky: slows you right down */
+      if (h.kind === 'frosting') { k.v *= 0.45; k.boostT = 0; kart.floats.push({ k: k, x: k.x, y: k.y, z: 24, text: 'STICKY!', t: 40, col: '#ff9cc6' }); }   /* sticky: slows you right down */
       else kartSpin(k, null);
       if (K.online) kartNetEvent('hz', { x: Math.round(h.x), y: Math.round(h.y) });
     }
@@ -40623,13 +40623,16 @@ function drawKartScene() {
   for (const s of K.shots) { const p = kProj(s.x, s.y, 7); if (p) list.push({ p: p, o: s, t: 'shot' }); }
   for (const k of K.karts) { const p = kProj(k.x, k.y, 0); if (p && p.x > -140 && p.x < W + 140) list.push({ p: p, o: k, t: 'kart' }); }
   list.sort((a, b) => b.p.d - a.p.d);
+  /* nothing may hide your own ride: what is nearer than it and lies over it is only a shade of itself (the paper look opens a hole round it: fx/paper.js) */
+  const me = kartMe(), m0 = me && K.state !== 'countdown' ? kProj(me.x, me.y, me.z) : null, mw = m0 ? 15 * m0.s : 0;
+  const veil = (p, w, h) => { ctx.globalAlpha = m0 && p.d < m0.d - 5 && Math.abs(p.x - m0.x) < w / 2 + mw && p.y - h < m0.y && p.y > m0.y - 34 * m0.s ? 0.2 : 1; };
   for (const it of list) {
-    const p = it.p, o = it.o;
+    const p = it.p, o = it.o; ctx.globalAlpha = 1;
     if (it.t === 'deco') {
-      const img = o.img, sc = p.s / KDECO_PX * (o.big || 1);
+      const img = o.img, sc = p.s / KDECO_PX * (o.big || 1); veil(p, img.width * sc, img.height * sc);
       ctx.drawImage(img, Math.round(p.x - img.width * sc / 2), Math.round(p.y - img.height * sc), Math.max(1, Math.round(img.width * sc)), Math.max(1, Math.round(img.height * sc)));
     } else if (it.t === 'mov') {
-      const img = o.img, sc = p.s / KDECO_PX, gp = kProj(o.x, o.y, 0);
+      const img = o.img, sc = p.s / KDECO_PX, gp = kProj(o.x, o.y, 0); veil(p, img.width * sc, img.height * sc);
       if (gp && o.kind !== 'geyser') { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(gp.x, gp.y, img.width * sc * 0.4, img.width * sc * 0.12, 0, 0, 6.284); ctx.fill(); }
       ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y));
       if (KMOVER[o.kind].roll) ctx.rotate(kart.raceT * 0.15 * o.side);
@@ -40667,23 +40670,24 @@ function drawKartScene() {
         ctx.fillStyle = '#ff6fae'; ctx.beginPath(); ctx.moveTo(p.x - r, p.y + r); ctx.lineTo(p.x, p.y - r * 1.3); ctx.lineTo(p.x + r, p.y + r); ctx.fill();
         ctx.fillStyle = '#f6c445'; ctx.fillRect(Math.round(p.x - r * 0.5), Math.round(p.y + r * 0.2), Math.max(1, Math.round(r)), Math.max(1, Math.round(r * 0.4)));
       }
-    } else drawKartRide(o, p);
+    } else { if (o !== me) veil(p, 34 * p.s, 40 * p.s); drawKartRide(o, p); }
   }
+  ctx.globalAlpha = 1;
   for (const q of K.parts) { const p = kProj(q.x, q.y, q.z); if (!p) continue; const sz = Math.max(1, Math.round(q.sz * p.s * 0.5)); ctx.fillStyle = q.col; ctx.fillRect(Math.round(p.x - sz / 2), Math.round(p.y - sz / 2), sz, sz); }
   ctx.textAlign = 'center';
-  for (const f of K.floats) { const p = kProj(f.x, f.y, f.z); if (!p) continue; ctx.font = 'bold 12px "Pixelify Sans",monospace'; ctx.fillStyle = '#1b1220'; ctx.fillText(f.text, p.x + 1, p.y + 1); ctx.fillStyle = f.col; ctx.fillText(f.text, p.x, p.y); }
+  kartWords(kProj);
 }
 function drawKartRide(k, p) {
   const rs = kartRideSprites(k.who), c = kart.cam;
   const rel = kAng(k.a + k.spinA + (k.trickA || 0) - Math.atan2(k.y - c.y, k.x - c.x));
-  const fi = ((Math.round(rel / (Math.PI / 8)) % 16) + 16) % 16, img = rs.frames[fi], sc = p.s * KVOX / KV_S;
+  const fi = ((Math.round(rel / (Math.PI / 8)) % 16) + 16) % 16, img = rs.frames[fi], sc = p.s * KVOX / KV_S, al = ctx.globalAlpha;   /* al: under 1 while it is between the camera and you */
   ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, k.r * p.s * 0.95, k.r * p.s * 0.34, 0, 0, 6.284); ctx.fill();
-  if (k.starT > 0) glowDisc(p.x, p.y - 8 * p.s, 26 * p.s, ['rgba(255,111,174,.8)', 'rgba(246,196,69,.8)', 'rgba(111,200,255,.8)'][Math.floor(kart.t / 4) % 3], 0.8);
-  if (k.boostT > 0) glowDisc(p.x, p.y - 4 * p.s, 16 * p.s, 'rgba(255,176,46,.7)', 0.5);
-  if (k.spinT > 0 && Math.floor(kart.t / 4) % 2) ctx.globalAlpha = 0.6;
+  if (al === 1 && k.starT > 0) glowDisc(p.x, p.y - 8 * p.s, 26 * p.s, ['rgba(255,111,174,.8)', 'rgba(246,196,69,.8)', 'rgba(111,200,255,.8)'][Math.floor(kart.t / 4) % 3], 0.8);
+  if (al === 1 && k.boostT > 0) glowDisc(p.x, p.y - 4 * p.s, 16 * p.s, 'rgba(255,176,46,.7)', 0.5);
+  if (al === 1 && k.spinT > 0 && Math.floor(kart.t / 4) % 2) ctx.globalAlpha = 0.6;
   ctx.drawImage(img, Math.round(p.x - rs.ax * sc), Math.round(p.y - rs.ay * sc - k.z * p.s), Math.round(rs.cw * sc), Math.round(rs.ch * sc));
   ctx.globalAlpha = 1;
-  if (k !== kartMe() && p.d < 520 && p.d > 30) {   /* who is who */
+  if (al === 1 && k !== kartMe() && p.d < 520 && p.d > 30) {   /* who is who */
     const ty = Math.round(p.y + (rs.tops[fi] - rs.ay) * sc - k.z * p.s - 2);
     ctx.font = 'bold 8px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
     ctx.fillStyle = '#1b1220'; ctx.fillText(k.name, p.x + 1, ty + 1);
@@ -40708,6 +40712,31 @@ function drawKartItemIcon(it, x, y) {
 let paperHud = false;
 function hudCard(x, y, w, h) { ctx.fillStyle = 'rgba(27,18,32,.35)'; ctx.fillRect(x + 2, y + 2, w, h); ctx.fillStyle = '#f7efdc'; ctx.fillRect(x, y, w, h); ctx.fillStyle = '#e2d3b0'; ctx.fillRect(x, y + h - 2, w, 2); ctx.fillRect(x + w - 2, y, 2, h); }
 function hudInk(txt, x, y, size, col, align) { if (!paperHud) { kText(txt, x, y, size, col, align); return; } ctx.font = 'bold ' + size + 'px "Pixelify Sans",monospace'; ctx.textAlign = align || 'left'; ctx.fillStyle = '#2b1a24'; ctx.fillText(txt, x, y); }
+/* THE WORDS OVER A RIDE (SLINGSHOT!, OOPS!, a special's name). They stayed where they were said while the ride drove on, so yours slid under the camera, off the
+   bottom of the picture or under the buttons (2026-12-25). They go with their ride now, and never leave the free part of the picture: under the top bar, clear of
+   the cards, the big words in the middle, the buttons and each other. Yours comes first; of the others only the nearest one's, and only where there is room. at: where a place of the race is on the picture. The boxes are left, top, right, bottom */
+let kPadBox = { at: 0, L: [] };
+function kartTaken() {
+  const K = kart, xl = Math.max(0, PL - 6), xr = Math.max(0, PR - 6), now = performance.now(), out = [[xl, PT, xl + 82, PT + 82], [W - xr - 88, PT, W, PT + 126]];
+  if (now - kPadBox.at > 400 || now < kPadBox.at) {   /* (where the buttons are is asked for twice a second, and only while there are words) */
+    const r = cv.getBoundingClientRect(), q = r.width / W || 1; kPadBox = { at: now, L: el.pad.hidden ? [] : $$('button', el.pad).map((b) => b.getBoundingClientRect()).filter((b) => b.width > 0).map((b) => [(b.left - r.left) / q - 3, (b.top - r.top) / q - 3, (b.right - r.left) / q + 3, (b.bottom - r.top) / q + 3]) };
+  }
+  if (K.itemNote && K.itemNote.t > 0) out.push([W / 2 - 110, PT + 41, W / 2 + 110, PT + 59]); if (K.state !== 'countdown') out.push([W / 2 - 21, PT, W / 2 + 21, PT + 42]);
+  if (K.msg) out.push([W / 2 - 120, PY + 90, W / 2 + 120, PY + 128]); return out.concat(kPadBox.L);
+}
+function kartWords(at) {
+  const K = kart, me = kartMe(); if (!K.floats.length) return; const taken = kartTaken(), x0 = Math.max(4, PL), x1 = W - Math.max(4, PR), y0 = PT + 3, y1 = H - 5; K.words = [];
+  const far = (f) => (f.k === me ? -1 : Math.hypot(f.x - me.x, f.y - me.y)); let other = 0;
+  for (const f of K.floats.slice().sort((a, b) => far(a) - far(b))) {
+    const k = f.k; if (k !== me && other) break; const p = at(k.x, k.y, f.z + (k.z || 0) + (k === me ? 12 : 22)); if (!p || (k !== me && (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1))) continue;
+    ctx.font = 'bold 12px "Pixelify Sans",monospace'; const w = Math.ceil(ctx.measureText(f.text).width) / 2 + 3, h = 15, B = [p.x - w, p.y - 11, p.x + w, p.y + 4];
+    const go = (dx, dy) => { B[0] += dx; B[2] += dx; B[1] += dy; B[3] += dy; }, inside = () => go(Math.max(0, x0 - B[0]) || Math.min(0, x1 - B[2]), Math.max(0, y0 - B[1]) || Math.min(0, y1 - B[3])), hits = () => taken.filter((q) => B[0] < q[2] && B[2] > q[0] && B[1] < q[3] && B[3] > q[1])[0]; inside();
+    for (let n = 0, q; k === me && n < 8 && (q = hits()); n++) {   /* out of the way by the shortest road that stays in the picture */
+      const L = [[q[0] - B[2], 0], [q[2] - B[0], 0], [0, q[1] - B[3]], [0, q[3] - B[1]]].filter((m) => B[0] + m[0] >= x0 && B[2] + m[0] <= x1 && B[1] + m[1] >= y0 && B[3] + m[1] <= y1).sort((a, b) => Math.abs(a[0] + a[1]) - Math.abs(b[0] + b[1])); if (!L.length) break; go(L[0][0], L[0][1]);
+    }
+    if (k !== me) { if (hits()) continue; other = 1; } taken.push(B.slice()); K.words.push({ text: f.text, me: k === me, box: B, h: h }); kText(f.text, (B[0] + B[2]) / 2, B[3] - 4, 12, f.col, 'center');
+  }
+}
 function drawKartHud() {
   const K = kart, me = kartMe();
   if (!me) return;
@@ -40773,7 +40802,7 @@ function drawKartHud() {
 /* the paper look: the race itself is on the sharp canvas behind this one; here only the names, the little words and the score */
 function drawKartPaper(X) {
   paperClear(); ctx = X.hud(); paperHud = true;
-  try { for (const f of kart.floats) { const p = X.kartProj(f.x, f.y, f.z); if (p) kText(f.text, p.x, p.y, 12, f.col, 'center'); } drawKartHud(); } finally { paperHud = false; ctx = mainCtx; }
+  try { drawKartHud(); kartWords(X.kartProj); } finally { paperHud = false; ctx = mainCtx; }
 }
 function drawKart() {
   const X = paperFor(kart); if (X && ctx === mainCtx && X.kart(kart)) { drawKartPaper(X); return; }
@@ -41008,7 +41037,7 @@ function kartOnEvent(m) {
   if (m.t === 'item' && k && k.remote) {
     if (m.it === 'frosting' || m.it === 'banana') K.hazards.push({ kind: m.it, x: m.x, y: m.y, owner: m.s, age: 0 });
     else if (m.it === 'balloon' || m.it === 'popper' || m.it === 'plate' || m.it === 'laundry') K.shots.push({ kind: m.it, x: m.x, y: m.y, a: m.a, v: m.v, life: m.it === 'popper' || m.it === 'laundry' ? 420 : 300, owner: m.s, idx: -1, s: 0, lat: 0, ta: 0, bounces: 3, age: 0, target: m.tg, id: m.id });
-  } else if (m.t === 'hit') { K.shots = K.shots.filter((s) => !(m.id && s.id === m.id)); if (k) K.floats.push({ x: k.x, y: k.y, z: 24, text: 'OOPS!', t: 50, col: '#ff6fae' }); }
+  } else if (m.t === 'hit') { K.shots = K.shots.filter((s) => !(m.id && s.id === m.id)); if (k) K.floats.push({ k: k, x: k.x, y: k.y, z: 24, text: 'OOPS!', t: 50, col: '#ff6fae' }); }
   else if (m.t === 'hz') { K.hazards = K.hazards.filter((h) => Math.hypot(h.x - m.x, h.y - m.y) > 4); }
   else if (m.t === 'slam') { for (const o of K.karts) if (!o.remote && o !== k && Math.hypot(o.x - m.x, o.y - m.y) < 110) kartSpin(o, k); }
   else if (m.t === 'vac' && k) k.vacT = 140;
