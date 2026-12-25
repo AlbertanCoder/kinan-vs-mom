@@ -40,7 +40,7 @@ window.KV_LOOK = function (B) {
   const fade = (c, a) => { const q = rgb(c); return 'rgba(' + q.map(Math.round).join() + ',' + a + ')'; };
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const FONT = { A: '757557', B: '656656', C: '34443', D: '65556', E: '74647', F: '74644', G: '34553', H: '55755', I: '72227', J: '11152', K: '55655', L: '44447', M: '57755', N: '67555', O: '25552', P: '65644', Q: '25563', R: '65655', S: '34216', T: '72222', U: '55557', V: '55552', W: '55775', X: '55255', Y: '55222', Z: '71247', 0: '75557', 1: '26227', 2: '61247', 3: '61216', 4: '55711', 5: '74616', 6: '34757', 7: '71122', 8: '75757', 9: '75716', '!': '22202', '?': '61202', "'": '22000', '.': '00002', '-': '00700', '+': '02720', '&': '25253', ' ': '00000', '#': '57575', ':': '02020', '/': '11244' };
-  FONT.A = '25755'; FONT.B = '65656';
+  FONT['='] = '07070'; FONT.A = '25755'; FONT.B = '65656';
   /* the taller letters, 5 x 7: two hex digits a row */
   const BIG = { A: '0e11111f111111', B: '1e11111e11111e', C: '0e11101010110e', D: '1e11111111111e', E: '1f10101e10101f', F: '1f10101e101010', G: '0e11101711110f', H: '1111111f111111', I: '0e04040404040e', J: '0702020202120c', K: '11121418141211', L: '1010101010101f', M: '111b1515111111', N: '11191513111111', O: '0e11111111110e', P: '1e11111e101010', Q: '0e11111115120d', R: '1e11111e141211', S: '0f10100e01011e', T: '1f040404040404', U: '1111111111110e', V: '11111111110a04', W: '11111115151b11', X: '11110a040a1111', Y: '11110a04040404', Z: '1f01020408101f', 0: '0e11131519110e', 1: '040c040404040e', 2: '0e11010608101f', 3: '1e01010e01011e', 4: '02060a121f0202', 5: '1f101e0101110e', 6: '0608101e11110e', 7: '1f010204080808', 8: '0e11110e11110e', 9: '0e11110f01020c', '!': '04040404040004', '?': '0e110106040004', "'": '04040800000000', '-': '0000001f000000', '.': '00000000000c0c', ',': '000000000c0408', '&': '0c121408151209', ':': '000c0c000c0c00', '/': '01010204081010', ' ': '00000000000000' };
   function brush(g, w, wrap) {
@@ -85,6 +85,13 @@ window.KV_LOOK = function (B) {
       clip(x, y, ww, h, f) { g.save(); g.beginPath(); g.rect(x, y, ww, h); g.clip(); f(); g.restore(); }
     };
     return P;
+  }
+  /* what stands under a street, seen through a gap in it. 'stone': an old quay wall with piles; 'paper': the edges of pages; 'cloud': nothing but dusk */
+  function wallPaint(P, c, kind) { c = lit(c, 0.1);
+    P.R(c, 0, 0, 192, 96); if (kind === 'cloud') { for (let i = 0; i < 14; i++) P.R(lit(c, 0.1), (i * 53) % 192, 6 + (i * 29) % 84, 14 + i % 4 * 6, 1); return; }
+    if (kind === 'paper') { for (let y = 3; y < 96; y += 4) P.R(lit(c, y % 8 === 3 ? 0.13 : -0.16), 0, y, 192, 1); for (let i = 0; i < 9; i++) P.R(lit(c, 0.24), (i * 67) % 192, 3 + (i * 28) % 92, 18, 1); return; }
+    for (let y = 0, r = 0; y < 96; y += 12, r++) { P.R(lit(c, -0.34), 0, y + 11, 192, 1); P.R(lit(c, 0.16), 0, y, 192, 1); for (let x = (r % 2) * 12; x < 192; x += 24) { const k = (x * 7 + r * 31) % 5; if (k < 2) P.R(lit(c, k ? 0.07 : -0.1), x, y + 1, 23, 10); P.R(lit(c, -0.34), x + 23, y, 1, 11); } }
+    for (const x of [34, 130]) { P.R(lit(c, -0.5), x - 1, 0, 11, 96); P.R(lit(c, 0.2), x, 0, 9, 96); P.R(lit(c, 0.36), x + 1, 0, 2, 96); P.R(lit(c, -0.05), x + 6, 0, 3, 96); for (const y of [20, 68]) { P.R(lit(c, -0.4), x - 1, y, 11, 4); P.R(lit(c, 0.3), x, y, 9, 1); } } for (let i = 0; i < 12; i++) P.R(lit(c, 0.2), (i * 71) % 190, 16 + (i * 37) % 76, 3, 1);
   }
   function canvas(w, h, paint, dy, wrap, dx) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.translate(dx || 0, dy || 0); paint(brush(g, w, wrap)); return c; }
 
@@ -156,7 +163,7 @@ window.KV_LOOK = function (B) {
         if (q.live) { const P = S.pen || (S.pen = brush(g, 1e9)); P.g = g; const pen = g === S.penG ? S.pen : (S.penG = g, S.pen = brush(g, 1e9)); for (let x = off; x < W; x += w) q.live(pen, x, t, W, lite); }
       });
       /* he has climbed a little: the floor of the level goes down faster than the picture, so the picture's own foot goes on under it */
-      if (climb > 0) { const deep = Math.max(60, B.H - FLOOR); g.fillStyle = def.foot || mix(def.ground, '#150d2a', 0.4); g.fillRect(0, FLOOR, W, deep); if (!def.foot) for (const f of foot) for (let x = f[1]; x < W; x += f[2]) g.drawImage(f[0], 0, f[3], f[2], 1, x, FLOOR, f[2], deep); if (deep > 60) { const q = g.createLinearGradient(0, FLOOR, 0, FLOOR + deep); q.addColorStop(0, 'rgba(10,6,24,0)'); q.addColorStop(0.5, 'rgba(10,6,24,.5)'); g.fillStyle = q; g.fillRect(0, FLOOR, W, deep); } }   /* (every layer's own foot, far to near: a gap in the nearest one shows the next, never black) */
+      if (climb > 0) { const deep = Math.max(60, B.H - FLOOR); g.fillStyle = def.foot || mix(def.ground, '#150d2a', 0.4); g.fillRect(0, FLOOR, W, deep); if (def.wall) { const c = S.wal || (S.wal = canvas(192, 96, (P) => wallPaint(P, def.foot, def.wall), 0, true)); for (let x = -Math.round(mod(cam * 0.3, 192)); x < W; x += 192) for (let y = 0; y < deep; y += 96) g.drawImage(c, x, FLOOR + y); } if (!def.foot) for (const f of foot) for (let x = f[1]; x < W; x += f[2]) g.drawImage(f[0], 0, f[3], f[2], 1, x, FLOOR, f[2], deep); if (deep > 60) { const q = g.createLinearGradient(0, FLOOR, 0, FLOOR + deep); q.addColorStop(0, 'rgba(10,6,24,0)'); q.addColorStop(0.5, 'rgba(10,6,24,.5)'); g.fillStyle = q; g.fillRect(0, FLOOR, W, deep); } }   /* (every layer's own foot, far to near: a gap in the nearest one shows the next, never black) */
     };
     /* the Builder's screen: the same place behind the blocks he is putting down. sink: how far it has gone down because he looks up; far: only the sky (zoomed out) */
     S.room = function (sink, climb, far) {
@@ -264,7 +271,7 @@ window.KV_LOOK = function (B) {
         g.drawImage(o.c, x, o.y); if (o.d.live) { g.save(); g.translate(x + o.m[0], o.y + o.m[1]); o.d.live(brush(g, 1e9), t, B); g.restore(); }
       }
     };
-    S.free = function () { for (const c of S.pics.concat(S.things.map((o) => o.c), [S.skyPic, S.und])) if (c) c.width = 0; S.pics = []; S.skyPic = S.und = null; for (const o of S.things) o.c = null; for (const s of def.shafts || []) if (s.for === S && s.c) { s.c.width = 0; s.c = null; } };
+    S.free = function () { for (const c of S.pics.concat(S.things.map((o) => o.c), [S.skyPic, S.und, S.wal])) if (c) c.width = 0; S.pics = []; S.skyPic = S.und = S.wal = null; for (const o of S.things) o.c = null; for (const s of def.shafts || []) if (s.for === S && s.c) { s.c.width = 0; s.c = null; } };
     return S;
   }
 

@@ -124,53 +124,26 @@ window.KV_NYE.ny6 = function (K, G) {
   };
 
   /* ============ 3: above the clouds, where the sky is somebody ============ */
-  /* the face, dot by dot, once: [without its eyes' colour, the lids over them, the lids shut]. 380 x 200, its middle at 190, 88 */
-  const FW = 380, FH = 200, CX = 190, EY = 78, EX = 38, EW = 21;
-  const eyeTop = (u) => -7.8 * Math.pow(1 - u * u, 0.7) + (u > 0 ? -1.2 : 0.8) * u * u, eyeLow = (u) => 7.5 * Math.pow(1 - u * u, 0.8) - 1;   /* u: -1 the inner corner, 1 the outer */
+  /* her: the Motherboard's own screen, big as the morning, with a frame of cloud, two curls of cloud and the eyes that follow him. 300 x 180, once */
+  const FW = 300, FH = 180;
   const face = () => {
-    const D = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], px = (c) => mix(c, c, 0).match(/\w\w/g).map((v) => parseInt(v, 16));
-    const SK = ['#a04a86', '#c4608a', '#e07e8e', '#f49c92', '#ffb89c', '#ffd2ae', '#ffe6c4'].map(px), HA = ['#54297e', '#6d3590', '#8a479c', '#aa5ca2', '#cc7aa4', '#eca0a4'].map(px), EYE = ['#ffe8d8', '#ffd4c4', '#e8a8b0'].map(px);
-    const [c, g] = sheet(FW, FH), [l, lg] = sheet(FW, FH), [s, sg] = sheet(FW, FH), A = g.createImageData(FW, FH), B = lg.createImageData(FW, FH), C = sg.createImageData(FW, FH);
-    const dot = (I, i, q, a) => { I.data[i] = q[0]; I.data[i + 1] = q[1]; I.data[i + 2] = q[2]; I.data[i + 3] = a; }, tone = (R, v, d) => { v = Math.max(0, Math.min(0.999, v)) * (R.length - 1); const n = Math.floor(v); return R[n + (v - n > d ? 1 : 0)]; }, bump = (x, y, a, b, rx, ry) => Math.exp(-((x - a) * (x - a) / (rx * rx) + (y - b) * (y - b) / (ry * ry)));
-    for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
-      const i = (y * FW + x) * 4, d = (D[(y & 3) * 4 + (x & 3)] + 0.5) / 16, X = x - CX, Y = y - 88, jaw = Y > 0 ? 82 - Y * Y * 0.0042 : 82, nx = X / jaw, ny = Y / 86, r = Math.sqrt(nx * nx + ny * ny);
-      /* the hair line: a soft parting in the middle */
-      const part = -62 + Math.pow(Math.abs(X + 5) / 66, 2.7) * 40, skin = r < 1 && Y > part;
-      if (skin) {
-        let v = 0.74 - nx * 0.10 - ny * 0.05 - Math.pow(r, 5) * 0.42 - Math.max(0, 1 - (Y - part) / 16) * 0.2;
-        v += bump(X, Y, -4, -36, 34, 18) * 0.13 + bump(X, Y, -2, 14, 5, 22) * 0.15 - bump(X, Y, 9, 17, 5, 12) * 0.11 - bump(X, Y, 1, 28, 11, 4) * 0.2 + bump(X, Y, -40, 24, 20, 13) * 0.10 + bump(X, Y, 36, 24, 18, 13) * 0.06 + bump(X, Y, 0, 56, 16, 8) * 0.10 - bump(X, Y, 0, 47, 15, 3) * 0.14;
-        for (const e of [-1, 1]) v -= bump(X, Y, e * EX, -20, 24, 7) * 0.2;
-        let q = tone(SK, v, d); const bl = bump(X, Y, -48, 26, 17, 10) + bump(X, Y, 48, 26, 17, 10); if (bl * 0.75 > d + 0.12) q = [(q[0] + 240) / 2, (q[1] + 96) / 2, (q[2] + 118) / 2];
-        dot(A, i, q, 255); dot(B, i, q, 255); dot(C, i, q, 255);
-        for (const e of [-1, 1]) { const u = (X * e - EX) / EW; if (u > -1 && u < 1) { const h = y - EY, t = eyeTop(u), b = eyeLow(u); if (h > t && h < b) { dot(A, i, h < t + 3 ? EYE[2] : h < t + 5 && d > 0.5 ? EYE[1] : EYE[0], 255); dot(B, i, q, 0); } } }
-      } else {
-        /* the hair: long strands that run out into the morning clouds */
-        const ax = Math.abs(X), s1 = X < 0 ? -1 : 1, out = 116 + Math.sin(y / 15 + s1) * 6 + Math.max(0, y - 90) * 0.62 + Math.sin(y / 7) * 3, topY = 4 + ax * ax * 0.0028 + Math.sin(ax / 9) * 1.6; if (ax < out && y > topY) { const k = Math.min(1, (out - ax) / 34, (y - topY) / 12), f = ax * 0.062 - y * 0.012 + Math.sin(y / 26 + ax / 40) * 1.5, st = Math.sin(f * 5.2) * 0.5 + Math.sin(f * 11 + 1) * 0.22; let v = 0.36 + st * 0.3 - X * 0.0012 + (1 - k) * 0.3 - (r < 1.12 ? 0.24 : 0); v += bump(ax, y, 58, 22, 26, 9) * 0.3; if (k > d * 0.95) { const q = tone(HA, v, d); dot(A, i, q, 255); dot(B, i, q, 255); dot(C, i, q, 255); } }
-      }
-    }
-    g.putImageData(A, 0, 0); lg.putImageData(B, 0, 0); sg.putImageData(C, 0, 0);
-    const R = (h, c2, x, y, w, k) => { h.fillStyle = c2; h.fillRect(Math.round(x), Math.round(y), w, k); };
-    for (const h of [g, lg, sg]) {
-      for (const e of [-1, 1]) for (let q = -24; q <= 24; q++) { const f = (q + 24) / 48, y = EY - 23 - Math.sin(Math.pow(f, 0.8) * PI) * 6 + f * 3, th = f < 0.12 || f > 0.9 ? 1 : f < 0.7 ? 3 : 2; R(h, '#8a4088', CX + e * (EX + q) , y, 1, th); }   /* kind brows */
-      R(h, '#b8587c', CX - 9, 88 + 27, 4, 1); R(h, '#b8587c', CX + 5, 88 + 27, 4, 1); R(h, '#c86a84', CX - 3, 88 + 29, 6, 1);
-      for (let q = -23; q <= 23; q++) { const f = q / 23, y = 88 + 41 - f * f * 5 - (Math.abs(f) > 0.86 ? 1 : 0), up = (1 - f * f) * 4 - Math.exp(-q * q / 9) * 1.6, lo = (1 - f * f) * 5; if (Math.abs(q) < 20) { R(h, '#d85c7c', CX + q, y - up, 1, up + 0.6); R(h, '#ea7c8c', CX + q, y + 1, 1, lo); if (q > -11 && q < 4) R(h, '#ffb0a8', CX + q, y + 2, 1, 1); } R(h, '#8a3468', CX + q, y, 1, 1); }   /* a small smile that has been up all night */
-      R(h, '#b04a78', CX - 25, 88 + 34, 2, 2); R(h, '#b04a78', CX + 24, 88 + 34, 2, 2);
-      /* stars in her hair, and a moon to hold it */
-      for (const [x, y, k] of [[74, 60, 1], [92, 26, 0], [120, 14, 1], [262, 20, 0], [296, 48, 1], [312, 88, 0], [70, 104, 0], [54, 138, 1], [318, 130, 1], [240, 8, 0]]) { R(h, '#fff0c8', x, y, 1, 1); if (k) { R(h, 'rgba(255,240,200,.6)', x - 1, y, 3, 1); R(h, 'rgba(255,240,200,.6)', x, y - 1, 1, 3); } }
-      for (let q = -9; q <= 9; q++) { const a = Math.sqrt(81 - q * q), b2 = 49 - (q + 2) * (q + 2), b = b2 > 0 ? Math.sqrt(b2) : -1, x0 = 268 - a, x1 = b < 0 ? 268 + a : 272 - b; if (x1 > x0) { R(h, '#ffe6a8', x0, 34 + q, Math.round(x1 - x0), 1); R(h, '#fff8dc', x0, 34 + q, 1, 1); } }
-    }
-    const line = (h, f, col) => { for (const e of [-1, 1]) for (let q = -EW; q <= EW + 3; q++) { const u = Math.min(1, q / EW), y = EY + f(u) - (q > EW ? (q - EW) * 1.2 : 0); R(h, col, CX + e * (EX + q) - (e < 0 ? 1 : 0), y - 1, 1, q > -EW * 0.6 ? 3 : 2); if (q > 4 && q % 5 === 0) { R(h, col, CX + e * (EX + q + 1), y - 3, 1, 2); R(h, col, CX + e * (EX + q + 2), y - 4, 1, 1); } } };
-    line(lg, eyeTop, '#5a2470'); for (const e of [-1, 1]) for (let q = -EW + 4; q < EW; q++) { const u = q / EW; R(lg, '#c8688c', CX + e * (EX + q), EY + eyeLow(u), 1, 1); if (Math.abs(u) < 0.8) R(lg, '#c4688e', CX + e * (EX + q), EY + eyeTop(u) - 5, 1, 1); }
-    for (const e of [-1, 1]) for (let q = -EW; q <= EW + 1; q++) { const u = Math.min(1, q / EW), y = EY + 4.5 * Math.sqrt(Math.max(0, 1 - u * u)); R(sg, '#5a2470', CX + e * (EX + q), y, 1, 2); if (q > 2 && q % 5 === 0) { R(sg, '#5a2470', CX + e * (EX + q + 1), y + 2, 1, 2); } if (Math.abs(u) < 0.8) R(sg, '#c4688e', CX + e * (EX + q), EY - 6 * Math.sqrt(1 - u * u), 1, 1); }
-    return [c, l, s];
+    const [c, g] = sheet(FW, FH), R = (q, x, y, w, h) => { g.fillStyle = q; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }, disc = (q, x, y, r) => { for (let i = -Math.floor(r); i <= r; i++) { const h = Math.round(Math.sqrt(r * r - i * i)); R(q, x - h, y + i, h * 2, 1); } };
+    const puffs = []; for (let i = 0; i < 13; i++) { const u = i / 12; puffs.push([46 + u * 208, 26 + (i % 2) * 5, 17 + (i * 5) % 7], [46 + u * 208, 142 + (i % 2) * 4, 18 + (i * 3) % 7]); } for (let i = 0; i < 7; i++) { const y = 36 + i * 17; puffs.push([42 - (i % 2) * 6, y, 17 + i % 3 * 3], [258 + (i % 2) * 6, y, 17 + i % 3 * 3]); }
+    for (const [q, d, k] of [['#8a4490', 2, 2], ['#c8648c', 0, 0], ['#ee9490', -3, -3], ['#ffc49c', -6, -7]]) for (const [x, y, r] of puffs) disc(q, x + d * 0.7, y + d, Math.max(3, r + k));
+    /* the curls: a spiral of cloud on each side of her head */
+    for (const e of [-1, 1]) for (const [q, w, o] of [['#8a4490', 6, 1], ['#ee9490', 4.4, 0], ['#ffd8ac', 2, -1.4]]) for (let a = 0; a < 15; a += 0.06) { const r = 25 - a * 1.5; if (r < 3) break; disc(q, 150 + e * (100 + Math.cos(a) * r), 28 + Math.sin(a) * r + o, w); }
+    /* the glass: warm, with lines across it and a light in one corner */
+    const G0 = ['#5e2a78', '#6c3280', '#7c3c88', '#8c488e']; for (let y = 34; y < 136; y++) { const s = y < 38 ? 38 - y : y > 131 ? y - 131 : 0; R('#ffd8ac', 60 + s, y, 180 - s * 2, 1); } for (let y = 38; y < 132; y++) { const s = y < 42 ? 42 - y : y > 127 ? y - 127 : 0; R(G0[Math.min(3, Math.floor((y - 38 + (y % 2) * 6) / 25))], 64 + s, y, 172 - s * 2, 1); if (y % 5 === 0) R('rgba(255,210,190,.09)', 64 + s, y, 172 - s * 2, 1); } for (let i = 0; i < 26; i++) R('rgba(255,236,220,.13)', 72 + i * 0.6, 44 + i, 26 - i * 0.7, 1);
+    for (const e of [-1, 1]) { R('rgba(255,150,170,.4)', 150 + e * 58 - 9, 98, 18, 6); R('rgba(255,150,170,.55)', 150 + e * 58 - 6, 99, 12, 3); } return c;
   };
-  const iris = () => { const [c, g] = sheet(23, 23); for (const [r, q] of [[10, '#4a2070'], [9, '#7a48b8'], [7, '#9a68d4'], [4.4, '#2c1248']]) { g.fillStyle = q; for (let y = -11; y <= 11; y++) { const s = r * r - y * y; if (s > 0) { const h = Math.round(Math.sqrt(s)); g.fillRect(11 - h, 11 + y, h * 2 + 1, 1); } } } g.fillStyle = '#d0a0f0'; g.fillRect(9, 17, 6, 1); g.fillRect(8, 16, 2, 1); g.fillRect(14, 16, 2, 1); g.fillStyle = '#fff6e8'; g.fillRect(6, 5, 4, 4); g.fillRect(14, 13, 2, 2); return c; };
   const look = { x: 0, y: 0 };
   const faceLive = (P, x, t, W) => {
     if (G.fight) return; const cam = G.camX + G.from, a = Math.max(0, Math.min(1, (G.gate - 480 - cam) / 110)); if (a <= 0) return;   /* she is gone before the boss's gate is near */
-    const L = keep('face', face), I = keep('iris', iris), [b, g] = keep('buf', () => sheet(FW, FH)), X = Math.round(x + W * 0.66 - CX), top = -3, near = (v, m) => Math.max(-m, Math.min(m, v)), px = G.P ? G.P.x - cam : W / 2;
-    look.x += (near((px - X - CX) / 18, 7) - look.x) * 0.08; look.y += (near(((G.P && G.P.y || 150) - 90) / 30, 3) - look.y) * 0.08; g.clearRect(0, 0, FW, FH); g.drawImage(L[0], 0, 0); for (const e of [-1, 1]) g.drawImage(I, Math.round(CX + e * EX - 11 + look.x), Math.round(EY - 12 + look.y)); g.drawImage(mod(t, 290) < 11 ? L[2] : L[1], 0, 0);
-    P.g.save(); P.g.globalAlpha = 0.94 * a; P.g.drawImage(b, X, top); P.g.restore();
+    const X = Math.round(x + W * 0.66 - 150), top = 4, near = (v, m) => Math.max(-m, Math.min(m, v)), px = G.P ? G.P.x - cam : W / 2, C = '#ffe9b8', R = (c, q, y, w, h) => P.R(c, X + q, top + y, w, h);
+    look.x += (near((px - X - 150) / 22, 6) - look.x) * 0.08; look.y += (near(((G.P && G.P.y || 150) - 90) / 30, 3) - look.y) * 0.08;
+    P.g.save(); P.g.globalAlpha = 0.96 * a; P.g.drawImage(keep('face', face), X, top); const shut = mod(t, 290) < 11;
+    for (const e of [-1, 1]) { const q = 150 + e * 34; R(C, q - 15, 56, 30, 3); if (shut) { R(C, q - 13, 80, 26, 3); continue; } R(C, q - 13, 66, 26, 26); R('#5e2a78', q - 5 + look.x, 74 + look.y, 11, 12); R('#ffffff', q - 3 + look.x, 76 + look.y, 3, 3); }
+    R(C, 136, 113, 28, 3); R(C, 132, 110, 4, 3); R(C, 164, 110, 4, 3); P.g.restore();
   };
   const bankOf = (P, w, y, s, C, seed, o) => {   /* a sea of clouds: heaps that join up, darker towards their feet */
     const r = rnd(seed); P.fadeV(0, y - s * 0.1, w, 194 - y + s * 0.1, [C[1], C[0], o.deep]); const L = [], n = Math.round(w / (s * 0.66)); for (let i = 0; i < n; i++) L.push([Math.round((i + r(0.5)) * w / n), y + r(s * 0.3), s * r(0.62, 1.12)]);

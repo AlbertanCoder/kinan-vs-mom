@@ -1229,8 +1229,8 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .nyfilm{position:fixed;inset:0;background:#05060f;z-index:5;display:grid;place-items:center;cursor:pointer}.nyfilm canvas{width:min(100vw,180vh);height:auto;max-height:100vh;image-rendering:pixelated;object-fit:contain}
 .nysub{position:absolute;left:50%;transform:translateX(-50%);bottom:max(4vh,env(safe-area-inset-bottom));width:max-content;max-width:min(760px,90vw,166vh);text-align:center;color:#fff;font-size:clamp(16px,3.4vh,24px);line-height:1.3;font-weight:700;background:rgba(10,12,34,.82);border-radius:10px;padding:8px 14px}.nysub:empty{display:none}.nysub b{color:#ffd84a}
 .stage.nyeplay:has(#glitchyAsk:not([hidden]))~.pad{opacity:.12}.pad.nyunder .dpad,.pad.nyunderr .acts{opacity:.22;transition:opacity .2s}.pad.nyshow .dpad{opacity:.16!important}.pad.nyshow .acts{opacity:.4!important}.pad.nyshow #powBtn{visibility:hidden}html.fill:has(.stage:is(.bosstalk,.bossmode) .bossline:not([hidden])) .keys{visibility:hidden}
-.nyfilm .nyskip{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));min-height:44px;font-size:15px}.nytap{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 54px);color:#ffe9a8;background:rgba(10,12,34,.72);border-radius:8px;padding:6px 10px;font-size:14px;letter-spacing:.04em;pointer-events:none;animation:nytapgo .8s 2.6s forwards}@keyframes nytapgo{to{opacity:0}}
-.stage.s2play.nyeplay.bossmode .bossbar{visibility:visible!important;opacity:1!important;display:block!important;left:8px!important;right:auto!important;width:auto!important;min-width:0!important;transform:none!important;margin:0!important;padding:4px 7px!important;top:8px!important;z-index:8}html:is(.sideways,.fill) .stage.s2play.nyeplay.bossmode .bossbar{top:calc(var(--hudh) + 9px)!important}.stage.s2play.nyeplay.bossmode .bossbar .bname{display:none}.stage.nyeplay.bossmode .bossbar .pip{width:20px!important;height:9px!important;flex:none!important}html:is(.sideways,.fill):not(.uprightplay):has(.pad:not([hidden])) .stage.s2play.nyeplay:is(.bossmode,.bosstalk) .bossline{max-width:calc(100% - 2 * (2 * clamp(80px,11vw,128px) + 32px))!important;font-size:14px!important}
+.nyfilm .nyskip{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));min-height:44px;font-size:15px}.nytap{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));color:#ffe9a8;background:rgba(10,12,34,.72);border-radius:8px;padding:6px 10px;font-size:14px;letter-spacing:.04em;pointer-events:none;animation:nytapgo .8s 2.6s forwards}@keyframes nytapgo{to{opacity:0}}@media (max-height:480px){.nytap{font-size:12px;padding:4px 8px}}
+.stage.s2play.nyeplay.bossmode .bossbar{visibility:visible!important;opacity:1!important;display:block!important;left:8px!important;right:auto!important;width:auto!important;min-width:0!important;transform:none!important;margin:0!important;padding:4px 7px!important;top:8px!important;z-index:8}html:is(.sideways,.fill) .stage.s2play.nyeplay.bossmode .bossbar{top:calc(var(--hudh) + 9px)!important}.stage.s2play.nyeplay.bossmode .bossbar .bname{display:none}html.uprightplay .stage.s2play.nyeplay.bossmode .bossbar{top:calc(var(--hudh) + 66px)!important;left:50%!important;transform:translateX(-50%)!important}.stage.nyeplay.bossmode .bossbar .pip{width:20px!important;height:9px!important;flex:none!important}html:is(.sideways,.fill):not(.uprightplay):has(.pad:not([hidden])) .stage.s2play.nyeplay:is(.bossmode,.bosstalk) .bossline{max-width:calc(100% - 2 * (2 * clamp(80px,11vw,128px) + 32px))!important;font-size:14px!important}
 .stage.s2play.nyeplay .bossline{font-size:clamp(13px,2vw,19px)!important;padding:5px 12px}.stage.s2play.nyeplay .toast{font-size:clamp(13px,1.9vw,18px)!important}.stage.nyeplay:not(.bossmode):has(.bossline:not([hidden])) .toast{visibility:hidden}
 #owHost.nyemap .storysub,html.sideways #owHost.nyemap .storysub{font-size:clamp(14px,2.1vw,20px);padding:4px 12px}
 .titlego .modebtn .mico{display:grid;place-items:center;width:58px}.titlego .modebtn .uipic{width:54px;height:54px}
@@ -1578,17 +1578,17 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
      file; registry.js holds the data contract and loads them (window.KinanLevels). -->
 <!-- KV_BUILD: this build's number, the same as sw.js CACHE (app/tests/unit/levels-registry.test.ts checks). Every script is
      asked for with ?v=KV_BUILD, so an old copy kept by the browser is never mixed with a new page. Bump both together. -->
-<script>window.KV_BUILD='106';
+<script>window.KV_BUILD='107';
 /* a script of the page that did not arrive is asked for again, three times */
 window.kvAgain=function(s,n){n=n||1;if(n>3)return;setTimeout(function(){var t=document.createElement('script');t.src=s.src.replace(/&r=.*$/,'')+'&r='+n;t.onerror=function(){window.kvAgain(t,n+1);};document.head.appendChild(t);},400*n);};</script>
-<script src="levels/manifest.js?v=106" onerror="kvAgain(this)"></script>
-<script src="levels/registry.js?v=106" onerror="kvAgain(this)"></script>
+<script src="levels/manifest.js?v=107" onerror="kvAgain(this)"></script>
+<script src="levels/registry.js?v=107" onerror="kvAgain(this)"></script>
 <!-- V1: the Worlds 1-5 story lines (GENERATED by tools/story-lines.mjs; block "STORY LINES" plays them) -->
-<script src="audio/lines/lines.js?v=106" onerror="kvAgain(this)"></script>
-<script src="audio/dad-lines.js?v=106" onerror="kvAgain(this)"></script>
-<script src="audio/story-fixes.js?v=106" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips.js?v=106" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips-all.js?v=106" onerror="kvAgain(this)"></script>
+<script src="audio/lines/lines.js?v=107" onerror="kvAgain(this)"></script>
+<script src="audio/dad-lines.js?v=107" onerror="kvAgain(this)"></script>
+<script src="audio/story-fixes.js?v=107" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips.js?v=107" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips-all.js?v=107" onerror="kvAgain(this)"></script>
 <script>
 /* ============================================================
    M1 QUARANTINE — legacy 3D experiment (reference only)
@@ -36531,7 +36531,8 @@ function nyRoomPic(a, b, u) { const R = NYR.on; if (!R) return false; try { cons
 /* a painted wall of a boss room, its foot on the floor f; false: the flat one */
 function nyWallPic(name, lo, hi, f) { const R = NYR.all; if (!R || hi <= lo) return false; try { ctx.drawImage(R.wall(name, hi - lo), lo, f - 240); return true; } catch (e) { NYR.all = null; console.warn('nye rooms', e); return false; } }
 /* Shad's front room on the last night of the year. day: 0 midnight .. 1 seven in the morning; o: {fall: 0..1 (hole in the ceiling), couch: who sits there} */
-function nfRoom(day, o) {
+function nfRoom(day, o) { nfRoom0(day, o); if (NYR.on) for (const [k, x, y, f] of [['cat3', 334, 160, 1], ['cat1', 330, 202, -1], ['dog1', 372, 206, -1], ['dog2', 410, 200, -1], ['cat4', 100, 190, 1]]) if (PET_SPRITES[k]) nfBig(PET_SPRITES[k], x, y, 2, f); }
+function nfRoom0(day, o) {
   o = o || {}; const wall = nfMix('#3b3466', '#d9b98a', day), wall2 = nfMix('#352e5e', '#cdaa78', day), fl = nfMix('#4a3350', '#a8743f', day);
   const R = NYR.on; if (!R) { nfB(wall, 0, 0, 432, 178); for (let i = 0; i < 18; i++) nfB(wall2, i * 24, 0, 12, 178); nfB(nfMix('#2a2440', '#7a5230', day), 0, 170, 432, 8); nfB(fl, 0, 178, 432, 62); for (let i = 0; i < 4; i++) nfB(nfMix('#3e2a46', '#94632f', day), 0, 190 + i * 14, 432, 1); }
   /* the window: the sky outside, and an eye-sized piece of a very big cat */
@@ -36871,6 +36872,10 @@ const NYPIT = {
 function nyPit(Z, x0, x1, ox) {   /* draws one gap; false: the old look */
   const k = L.th && L.th.skyKey, C = NYPITS[k]; if (!C || Z.look !== 'tide') return false;
   const top = Z.y0 + 4, w = x1 - x0, bot = deepTo(Z.y1) + 8, dry = k === 443;
+  const sea = !dry && L.tw && L.tw.t4.find((t) => (t.o.duck || t.o.style === 'ferry' || t.o.style === 'gondola') && t4X(t, t.o.duck ? t.o.drift[0][0] : 8 / T) < Z.x1 - T && t4X(t, t.o.duck ? t.o.path[t.o.path.length - 1][0] + 3.8 : t.o.w) > Z.x0 + T);
+  if (sea) {   /* the bay and the harbour draw their own water up to the brim: this is only the deep under it */
+    const c = sea.o.duck ? '#1c5aa8' : '#1f5fb8'; nfB(c, x0, top - 6, w, bot - top + 6); for (let i = 0; i < 60; i++) { const x = Z.x0 + (i * 83) % (Z.x1 - Z.x0) - ox + (frame >> 3) % 9, y = top + 6 + (i * 41) % 74; if (x > x0 && x < x1 - 10) nfB('rgba(120,190,245,.4)', x, y, 5 + i % 7, 1); } deepShade(x0, w, Z.y1); return true;
+  }
   const im = picKeep('nypit' + k, 128, 36, () => { nfB(C[0], 0, 0, 128, 36); if (NYPIT[k]) { NYPIT[k](); return; } for (let y = 8; y < 36; y++) { nfB(C[1], 0, y, 128, y > 20 || y % 3 === 0 || y > 13 && y % 3 === 1 ? 1 : 0); } for (let i = 0; i < 26; i++) { const x = nyGh(i, 1) * 31 % 124, y = 4 + nyGh(i, 2) % 28; nfB(i % 7 === 0 ? C[3][1] : C[3][0], x, y, 3 + i % 6, 1); } nfB('rgba(4,6,30,.16)', 0, 20, 128, 16); });
   if (bot > top + 36) nfB(dry ? '#0c0a16' : C[1], x0, top + 36, w, bot - top - 36);
   const go = dry || k === 444 ? 0 : frame >> 3; for (let x = x0; x < x1;) { const s = (((x + ox + go) % 128) + 128) % 128, n = Math.min(128 - s, x1 - x); ctx.drawImage(im, s, 0, n, 36, x, top, n, 36); x += n; }
@@ -36938,7 +36943,7 @@ function nyHoles() {
   for (const Z of L.s2.hazards) {
     const x0 = Math.max(0, Z.x0 - ox), x1 = Math.min(W, Z.x1 - ox), top = Z.y0 + 6; if (x1 <= x0 || Z.look !== 'tide' || Z.soft) continue;
     if (Z.nyLip === undefined) { const up = (c) => { let y = Math.min(ROWS - 1, Math.floor(Z.y0 / T)); while (y > -(L.up | 0) && tileAt(c, y - 1) === 1) y--; return tileAt(c, y) === 1 ? y * T : top - 14; }; Z.nyLip = Math.min(top - 6, Math.max(up(Math.floor(Z.x0 / T) - 1), up(Math.floor(Z.x1 / T)))); }
-    const y = Z.nyLip - 1, g = ctx.createLinearGradient(0, y, 0, y + 26); g.addColorStop(0, 'rgba(7,5,20,.62)'); g.addColorStop(1, 'rgba(7,5,20,.9)'); ctx.fillStyle = g; ctx.fillRect(x0, y, x1 - x0, top - y);
+    const y = Z.nyLip - 1, g = ctx.createLinearGradient(0, y, 0, y + 26); const wl = !!L.nyLk; g.addColorStop(0, wl ? 'rgba(7,5,20,.5)' : 'rgba(7,5,20,.62)'); g.addColorStop(1, wl ? 'rgba(7,5,20,.18)' : 'rgba(7,5,20,.9)'); ctx.fillStyle = g; ctx.fillRect(x0, y, x1 - x0, top - y);
   }
 }
 function nyProps(th) {   /* right before the blocks are drawn */
@@ -37113,7 +37118,7 @@ const NYPIC = { p: {}, of: {}, L: null, set: null, t: 0, bad: {} };
 const nyPaintBridge = { get P() { return P; }, get L() { return L; }, get frame() { return frame; }, get camX() { return camX; }, get W() { return W; }, get fight() { return !!(L && L.arena && L.arena.state !== 'wait'); }, get gate() { return L && L.arena ? L.arena.gateL * T : 1e9; }, get from() { return NYBG.from; }, reduced: reduced, vader(x, y, k) { nyVaderFar(x, y, k); }, clock(x, y, r, t) { nyeClock(x, y, r, t); }, lights(c) { nyLightsN(c); } };
 function nyPaintWarm(n) { if (n === 5 || n === 6) nyRoomsWarm();
   if (!(n >= 1 && n <= 8)) return null;
-  if (!NYPIC.p[n]) NYPIC.p[n] = owScripts((window.KV_LOOK ? [] : ['looks/scenery.js', 'looks/kit.js']).concat(window.KV_NYE && window.KV_NYE.kit ? [] : ['nye/paint.js'], 'nye/look' + n + '.js')).then(() => { if (!lookKit) lookKit = window.KV_LOOK(lookBridge()); NYPIC.of[n] = window.KV_NYE['ny' + n](lookKit.K, nyPaintBridge); if (stillBg) stillBg.L = null; }).catch((e) => { console.warn('nye look', e); NYPIC.p[n] = null; NYPIC.bad[n] = 1; });
+  if (!NYPIC.p[n]) NYPIC.p[n] = owScripts((window.KV_LOOK ? [] : ['looks/scenery.js', 'looks/kit.js']).concat(window.KV_NYE && window.KV_NYE.kit ? [] : ['nye/paint.js'], 'nye/look' + n + '.js')).then(() => { if (!lookKit) lookKit = window.KV_LOOK(lookBridge()); NYPIC.of[n] = window.KV_NYE['ny' + n](lookKit.K, nyPaintBridge); NYPIC.of[n].forEach((d, z) => { d.wall = n === 5 ? 'paper' : n === 6 && z === 2 ? 'cloud' : 'stone'; }); if (stillBg) stillBg.L = null; }).catch((e) => { console.warn('nye look', e); NYPIC.p[n] = null; NYPIC.bad[n] = 1; });
   return NYPIC.p[n];
 }
 function nyPainted(k, z) {
@@ -37190,7 +37195,7 @@ const FW = {
   },
   draw() {
     if (!this.x) return; this.late = Math.max(0, (this.late || 0) + (this.behind > 1 ? 1 : -0.5)); this.behind = 0; if (this.late > 60 && this.lv) { this.lv--; this.late = 0; }   /* a phone that can't keep up: fewer sparks, the same booms */
-    ctx.save(); if (this.flash > 0) { ctx.fillStyle = 'rgba(' + this.flashC.join(',') + ',' + this.flash.toFixed(3) + ')'; ctx.fillRect(0, 0, W, 260); }
+    ctx.save(); if (this.flash > 0) { ctx.fillStyle = 'rgba(' + this.flashC.join(',') + ',' + this.flash.toFixed(3) + ')'; ctx.fillRect(0, -700, W, 1000); }
     for (const s of this.smoke) { const a = Math.min(1, s.t / 20) * (1 - s.t / 190); this.disc(s.x, s.y, s.r, 'rgba(' + this.lightC.map((v) => Math.round(90 + (v - 90) * Math.round(s.lit * 5) / 5 * 0.6)).join(',') + ',.5)', 0.18 * a + s.lit * 0.16 * a); }
     for (const g of this.glows) { const u = 1 - g.t / g.d; this.disc(g.x, g.y, g.r * (0.3 + 0.7 * u), 'rgba(' + g.c.join(',') + ',.9)', 0.85 * u); if (g.t < 9) { ctx.globalAlpha = 1 - g.t / 9; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(g.x, g.y, g.r * 0.13 * (1 - g.t / 12), 0, 6.284); ctx.fill(); ctx.globalAlpha = 1; } }
     ctx.globalCompositeOperation = 'lighter'; const heat = (u) => (u < 0.08 ? 0 : u < 0.2 ? 1 : u < 0.45 ? 2 : u < 0.68 ? 3 : u < 0.86 ? 4 : 5);
@@ -37334,7 +37339,7 @@ NYE_FILMS.ending = () => {
     /* 5. and then one joke: somebody has been awake the whole time */
     { t: 6.6, fade: 0, at: [[0.9, () => AudioSys.tone(70, 1.4, { type: 'sine', vol: 0.3, slide: 52 })], [2.6, () => AudioSys.tone(520, 0.7, { type: 'triangle', vol: 0.12, slide: 880 })], [4.7, () => SFX.click()]], draw: (t) => {
       const o = nfU(t, 0.7, 1.6) * (t > 2.4 && t < 2.6 ? 0.1 : 1) * (1 - nfU(t, 4.7, 4.85)); nfB('#03040c', 0, 0, 432, 240); ctx.save(); ctx.beginPath(); ctx.rect(66, 24, 300, 176); ctx.clip(); nfB('#141226', 66, 24, 300, 176); ctx.strokeStyle = 'rgba(80,74,110,.5)'; ctx.lineWidth = 2; for (let i = 0; i < 40; i++) { const x = 70 + (i * 61) % 292, y = 28 + (i * 43) % 168; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 5, y + 9); ctx.stroke(); }
-      ctx.fillStyle = '#05050c'; ctx.beginPath(); ctx.ellipse(216, 112, 128, 6 + 76 * o, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.ellipse(216, 112, 120, 70 * o, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#e8a020'; ctx.beginPath(); ctx.ellipse(216, 112, 82, 60 * o, 0, 0, 6.284); ctx.fill(); const lx = t > 2.6 ? Math.sin((t - 2.6) * 2.2) * 26 : 0; ctx.fillStyle = '#05050c'; ctx.beginPath(); ctx.ellipse(216 + lx, 112, t > 3 ? 34 : 13, 60 * o, 0, 0, 6.284); ctx.fill(); ctx.globalAlpha = o; nfB('#ffffff', 176 + lx, 78, 20, 16); nfB('#ffffff', 244 + lx, 136, 8, 7); ctx.globalAlpha = 1; ctx.restore();
+      ctx.fillStyle = '#05050c'; ctx.beginPath(); ctx.ellipse(216, 112, 128, 6 + 76 * o, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.ellipse(216, 112, 120, 70 * o, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#e8a020'; ctx.beginPath(); ctx.ellipse(216, 112, 82, 60 * o, 0, 0, 6.284); ctx.fill(); const lx = t > 2.6 ? Math.sin((t - 2.6) * 2.2) * 26 : 0; ctx.fillStyle = '#05050c'; ctx.beginPath(); ctx.ellipse(216 + lx, 112, t > 3 ? 34 : 13, 60 * o, 0, 0, 6.284); ctx.fill(); if (o > 0.6) { ctx.globalAlpha = (o - 0.6) * 2.5; nfB('#ffffff', 176 + lx, 78, 20, 16); nfB('#ffffff', 244 + lx, 136, 8, 7); ctx.globalAlpha = 1; } ctx.restore();
       const F = '#2c2a4e'; nfB(F, 58, 16, 316, 9); nfB(F, 58, 199, 316, 10); nfB(F, 58, 16, 9, 192); nfB(F, 365, 16, 9, 192); nfB(F, 212, 24, 8, 176); nfB(F, 66, 108, 300, 7);
       if (t > 4.9) { pzT('MRROW.', 216, 224, 14, '#ffffff', 'center'); }
     } },
@@ -37365,7 +37370,7 @@ function nfPyjamas() {
 /* the kitchen, New Year's morning: sun through the curtains, last night's paper chain, too much on the fridge */
 function nfKitchen(t) {
   const R = NYR.on, win = () => { nfB('#a8dcff', 27, 29, 82, 62); nfB('#d8f0ff', 27, 60, 82, 31); glowDisc(88, 46, 26, 'rgba(255,236,150,.9)', 0.9); nfB('#fff0a8', 82, 40, 12, 12); for (let i = 0; i < 6; i++) { const h = 12 + (i * 37) % 17; nfB('#b8c8e0', 27 + i * 14, 85 - h, 12, h); } nfB('#ffffff', 27, 84, 82, 7); };
-  if (R) { win(); if (nyRoomPic('kitchen')) { nyeClock(402, 46, 15, 545 + t); return; } }
+  if (R) { win(); if (nyRoomPic('kitchen')) { nyeClock(338, 44, 14, 545 + t); return; } }
   nfB('#f0dcb4', 0, 0, 432, 150); for (let i = 0; i < 18; i++) nfB('#e8d2a4', i * 24, 0, 12, 150); nfB('#8fb8b0', 0, 128, 432, 58); for (let y = 0; y < 3; y++) for (let x = 0; x < 28; x++) nfB((x + y) % 2 ? '#a4cac2' : '#98c0b8', x * 16 + 1, 131 + y * 16, 14, 14); nfB('#6a4a34', 0, 126, 432, 3); nfB('#6a4a34', 0, 178, 432, 8); nfB('#b98a5a', 0, 186, 432, 54); for (let r = 0; r < 4; r++) { nfB('#a4764a', 0, 186 + r * 14, 432, 1); for (let i = 0; i < 8; i++) nfB('#a4764a', i * 60 + (r % 2) * 30, 186 + r * 14, 1, 14); }
   /* the window */
   nfBox('#ffffff', 22, 24, 92, 72); win(); nfB('#ffffff', 66, 29, 4, 62); nfB('#ffffff', 27, 57, 82, 3); for (const x of [15, 107]) { nfBox('#e86a5a', x, 18, 14, 84); for (let y = 0; y < 5; y++) nfB('#ffffff', x + 2 + (y % 2) * 5, 26 + y * 15, 4, 4); } nfBox('#8a5c3a', 10, 14, 116, 5);
@@ -37397,7 +37402,7 @@ function nyeBuild(a, base, s2) { void a; void base; const tw = s2 && s2.tw; void
 let nyLate = null;
 function nyeLate(kind) { if (kind !== 'heal' || L.nyHelped || nyLate) return; L.nyHelped = 1; nyLate = { L: L, t: 0, x: 0, y: 0 }; }
 function nyeLateTick() {
-  const q = nyLate; if (!q) return; if (q.L !== L) { nyLate = null; return; } if (P.dead) { return; } q.t++;
+  const q = nyLate; if (!q) return; if (q.L !== L) { nyLate = null; return; } if (P.dead) { return; } if (q.t === 239 && !(L.arena && L.arena.state === 'fight') && (q.w = (q.w || 0) + 1) < 420 && (Story.cur || Story.q.length || (L.talk || []).some((t) => !t.done && t.x > P.x - 2 * T && t.x < P.x + 14 * T))) return; q.t++;   /* (he lets somebody finish who is explaining a toy) */
   if (q.t === 240) { q.x = P.x + P.face * 34; q.y = Math.max(40, P.y - 40); AudioSys.tone(300, 0.4, { type: 'sine', vol: 0.12, slide: 900 }); s2Say('LAGGY', "I'm here! I brought a heart! ...Am I too late?", 0); }
   if (q.t === 270) items.push({ x: q.x - 6, y: q.y, w: 12, h: 12, kind: 'heart', rise: 0, got: false });
   if (q.t > 380) nyLate = null;

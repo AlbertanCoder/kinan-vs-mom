@@ -54,3 +54,14 @@ describe("the painted places of the New Year's Eve special (nye/)", () => {
     for (const k of ['bed', 'board']) expect(R.wall(k, 400).width).toBe(400);
   });
 });
+
+describe('the words on the signs', () => {
+  it('uses only letters that the painted alphabet has (a missing one becomes a question mark)', () => {
+    const src = readFileSync(join(ROOT, 'looks/kit.js'), 'utf8'), line = src.split('\n').filter((l) => /^ {2}(const )?FONT\b/.test(l)).join('\n');
+    const box: Record<string, unknown> = {}; createContext(box); runInContext(`${line}\nthis.F = FONT;`, box);
+    const have = new Set(Object.keys(box.F as object)), wrong: string[] = [];
+    for (const f of [...Array.from({ length: 8 }, (_, i) => `nye/look${i + 1}.js`), 'nye/rooms.js', 'nye/paint.js'])
+      for (const m of readFileSync(join(ROOT, f), 'utf8').matchAll(/(?:N\.board|N\.neon|\.text)\([^'"]*?(['"])(.+?)\1/g)) for (const ch of m[2].toUpperCase()) if (ch !== ' ' && !/^(#|rgba)/.test(m[2]) && !have.has(ch)) wrong.push(`${f}: "${m[2]}" has ${ch}`);
+    expect(have.has('=')).toBe(true); expect(wrong).toEqual([]);
+  });
+});

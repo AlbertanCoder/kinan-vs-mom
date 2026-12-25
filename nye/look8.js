@@ -86,7 +86,7 @@ window.KV_NYE.ny8 = function (K, G) {
     t(610, 120); P.oval(OUT, 650, 130, 19, 17); P.oval('#2c6a8a', 650, 130, 17, 15); P.R('#9ad0e0', 636, 120, 28, 1); P.R(OUT, 638, 112, 24, 3); P.R('#4a8a6a', 641, 132, 2, 12); P.R('#4a8a6a', 645, 136, 2, 8); P.oval('#e8904a', 654, 130, 5, 3); P.poly('#e8904a', [659, 130, 664, 126, 664, 134]); P.R(OUT, 651, 129, 1, 1); note(P, 676, 128, 'FED: SOON', '#a8c8a0');
   };
   const deskLive = (P, x, t, W, lite) => {
-    G.vader(x + 560, 200, 1.05); const X = x + 150 + 29; if (X > W || X < -80) return; const u = t % 1500, p = Math.min(0.99, 1 - Math.pow(1 - Math.min(1, u / 1300), 3)), n = u > 1400 ? 1 : 2; P.text(n === 1 ? 'OOPS. AGAIN.' : 'LOADING' + '...'.slice(0, Math.floor(t / 30) % 4), X + 16, 106, MINT); P.R('#1c5a44', X + 10, 116, 58, 7); P.R(MINT, X + 11, 117, Math.round(56 * p), 5); P.R('#c8ffe0', X + 11, 117, Math.round(56 * p), 1); P.text(Math.floor(p * 100) + '%'.replace('%', ' OF 100'), X + 17, 126, '#2fa878'); if (!lite) P.R('rgba(180,255,220,.10)', X, 98 + (t >> 2) % 36, 78, 1);
+    G.vader(x + 560, 200, 1.05); const X = x + 150 + 29; if (X > W || X < -80) return; const u = t % 1500, p = Math.min(0.99, 1 - Math.pow(1 - Math.min(1, u / 1300), 3)), n = u > 1400 ? 1 : 2; P.text(n === 1 ? 'OOPS. AGAIN.' : 'LOADING' + '...'.slice(0, Math.floor(t / 30) % 4), X + 16, 106, MINT); P.R('#1c5a44', X + 10, 116, 58, 7); P.R(MINT, X + 11, 117, Math.round(56 * p), 5); P.R('#c8ffe0', X + 11, 117, Math.round(56 * p), 1); P.text(Math.floor(p * 100) + ' OF 100', X + 17, 126, '#2fa878'); if (!lite) P.R('rgba(180,255,220,.10)', X, 98 + (t >> 2) % 36, 78, 1);
   };
 
   /* ============ 3: the works of the biggest clock ============ */
