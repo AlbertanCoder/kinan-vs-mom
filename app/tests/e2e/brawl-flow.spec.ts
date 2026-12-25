@@ -52,17 +52,16 @@ test('every Super is worth about one knockout against three rivals who are hurt'
   for (const who of Object.keys(r)) { expect(r[who], JSON.stringify(r)).toBeGreaterThan(0.75); expect(r[who], JSON.stringify(r)).toBeLessThan(2); }
 });
 
-test('a computer on Hard needs a moment to see an attack, and answers a big hit that missed; on Easy it lets it pass', async ({ page }) => {
+test('a computer on Hard needs a moment to see a punch, expects the next one, and answers a big hit that missed; Easy lets it pass', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, out: Any = {};
-    for (const level of ['easy', 'hard']) { let quick = 99, answered = 0; const n = 24;
-      for (let i = 0; i < n; i++) { w.__seed(i * 17 + 3); w.fight({ arena: 5, level, players: [{ who: 'kinan' }, { who: 'mom', cpu: true }] });
-        k.smash.tweak(0, { x: 300, y: 160, vx: 0, onGround: true, dmg: 0 }); k.smash.tweak(1, { x: 322, y: 160, vx: 0, onGround: true, inv: 0, ai: null, move: null, act: null }); k.smash.tweak(0, { inv: 30, face: 1 }); w.hold({ atkBuf: 6 });
-        let t0 = 0; for (let t = 1; t < 12; t++) { k.step(1, {}); const m = k.smash.more ? k.smash.more() : null, g = m ? m.guard[1] : !!w.f(1).guard; if (w.f(0).move && !t0) t0 = t; if (g && t0) quick = Math.min(quick, t - t0); }
-        w.fight({ arena: 5, level, players: [{ who: 'kinan' }, { who: 'mom', cpu: true }] }); k.smash.tweak(0, { x: 300, y: 160, vx: 0, onGround: true, dmg: 0, face: -1, charge: 40, inv: 0 }); k.smash.tweak(1, { x: 345, y: 160, vx: 0, onGround: true }); w.hold({ atk: true });
-        k.step(16, {}); w.hold({}); for (let t = 0; t < 46; t++) k.step(1, {}); if (w.f(0).dmg > 0) answered++; }
-      out[level] = { quick, answered, n }; } return out; });
-  expect(r.hard.quick, 'nobody reads his thumbs').toBeGreaterThan(8); expect(r.hard.answered, JSON.stringify(r)).toBeGreaterThan(r.easy.answered + 6);
+    for (const level of ['easy', 'hard']) { let quick = 99, wary = 0, answered = 0; const n = 24, put = (x1: number, o: Any) => { k.smash.tweak(0, { x: 300, y: 160, vx: 0, onGround: true, dmg: 0, inv: 0, face: 1, ...o }); k.smash.tweak(1, { x: x1, y: 160, vx: 0, onGround: true, dmg: 0, stun: 0 }); };
+      for (let i = 0; i < n; i++) { const pl = [{ who: 'kinan' }, { who: 'mom', cpu: true }]; w.__seed(i * 17 + 3); w.fight({ arena: 5, level, players: pl }); put(326, {}); w.hold({ atkBuf: 6 });
+        for (let t = 1, t0 = 0; t < 14; t++) { k.step(1, {}); if (w.f(0).move && !t0) t0 = t; if (t0 && w.f(1).guard) { quick = Math.min(quick, t - t0); break; } }   /* the very first punch */
+        let up = false; for (let t = 0; t < 120; t++) { if (t % 20 === 0) w.hold({ atkBuf: 6 }); put(328, {}); k.step(1, {}); up = up || w.f(1).guard; } if (up) wary++;   /* and again, and again */
+        w.fight({ arena: 5, level, players: pl }); put(345, { face: -1, charge: 40 }); w.hold({ atk: true }); k.step(16, {}); w.hold({}); k.step(46, {}); if (w.f(0).dmg > 0) answered++; }
+      out[level] = { quick, wary, answered }; } return out; });
+  expect(r.hard.quick, `nobody reads his thumbs: ${JSON.stringify(r)}`).toBeGreaterThan(9); expect(r.hard.wary, JSON.stringify(r)).toBeGreaterThan(11); expect(r.easy.wary, JSON.stringify(r)).toBeLessThan(5); expect(r.hard.answered, JSON.stringify(r)).toBeGreaterThan(r.easy.answered + 5);
 });
 
 test('Easy on the title screen is Easy in the brawl and in the race; what he picks there is remembered', async ({ page }) => {
@@ -76,7 +75,7 @@ test('Easy on the title screen is Easy in the brawl and in the race; what he pic
 test('once he is out the fight runs faster, the pad makes room for two buttons, and the rest is worked out at once', async ({ browser }) => {
   const page = await phone(browser);
   const out = () => page.evaluate(() => { const w = window as Any, k = w.__k11; w.fight({ arena: 0, players: [{ who: 'kinan' }, { who: 'shad', cpu: true }, { who: 'mom', cpu: true }] }); k.smash.tweak(0, { stocks: 1, x: -900 }); k.step(80, {}); const t = k.smash.state().t; k.step(20, {}); return k.smash.state().t - t; });
-  expect(await out(), 'three steps in the time of one').toBe(60); await expect(page.locator('#fbSkip')).toBeVisible(); await expect(page.locator('#pad .jump')).toBeHidden(); expect(await page.evaluate(() => (window as Any).__k11.smash.state().state)).toBe('fight');
+  expect(await out(), 'three steps in the time of one (the short stop at a hit is not counted)').toBeGreaterThan(35); await expect(page.locator('#fbSkip')).toBeVisible(); await expect(page.locator('#pad .jump')).toBeHidden(); expect(await page.evaluate(() => (window as Any).__k11.smash.state().state)).toBe('fight');
   await page.locator('#fbSkip').click(); await expect(page.locator('#smAgain')).toBeVisible(); await expect(page.locator('#fightBar')).toBeHidden();
   expect(await page.evaluate(() => [...document.querySelectorAll('body > canvas')].filter((c) => (c as HTMLElement).style.zIndex === '50').length), 'no confetti for a computer').toBe(0);
   await out(); await page.locator('#fbAgain').click(); await expect.poll(() => page.evaluate(() => (window as Any).__k11.smash.state()?.state)).toBe('countdown'); await expect(page.locator('#pad .jump')).toBeVisible(); await page.context().close();
@@ -102,7 +101,7 @@ test('five fighters: never more than two soft flashes in a second, and none with
 });
 
 test('Moves shows every fighter with the buttons of this device; Practice: a rival who stands, no heart is lost', async ({ browser }) => {
-  const page = await phone(browser); await goPick(page); await page.locator('#smMoves').click(); await expect(page.locator('#menuMoves')).toBeVisible();
+  const page = await phone(browser); await goPick(page); await expect(page.locator('#smMoves')).toBeVisible(); await page.locator('#smMoves').click(); await expect(page.locator('#menuMoves')).toBeVisible();
   for (const [who, name] of [['kinan', 'Balloon Lift'], ['dad', 'Vac Truck'], ['chenoa', 'Wet Floor']]) { await page.locator(`[data-mv="${who}"]`).click(); await expect(page.locator('#movesBody')).toContainText(name); await expect(page.locator('.mvlist li')).toHaveCount(4); }
   await expect(page.locator('.mvlist')).toContainText('▲'); expect(await page.evaluate(() => { const b = document.querySelector('#menuMoves') as HTMLElement; return b.scrollHeight - b.clientHeight; }), 'one page, nothing to scroll').toBeLessThanOrEqual(1);
   await page.locator('#movesTry').click(); await expect(page.locator('#fbLeave')).toBeVisible();

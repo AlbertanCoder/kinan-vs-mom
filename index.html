@@ -38394,9 +38394,9 @@ function smashFx() {
    quick jab always lands); wait: after a bout he stands and looks for a moment; punish: a big hit that missed gets an answer; edge: he waits at the edge for
    whoever has to come back, Easy steps away from it instead; hop: he comes in with a jump kick; roll: out of a corner with a roll */
 const CPU_LEVEL = {
-  easy: { think: 22, aggro: 0.35, block: 0.12, combo: 0.15, smash: 0.12, special: 0.03, recover: 0.6, miss: 0.25, react: 30, wait: 0.5, punish: 0, edge: 0, hop: 0, roll: 0 },
-  medium: { think: 12, aggro: 0.6, block: 0.45, combo: 0.5, smash: 0.45, special: 0.06, recover: 0.9, miss: 0.12, react: 20, wait: 0.12, punish: 0.35, edge: 0.3, hop: 0.05, roll: 0.15 },
-  hard: { think: 7, aggro: 0.8, block: 0.85, combo: 0.85, smash: 0.8, special: 0.09, recover: 1, miss: 0.06, react: 14, wait: 0, punish: 0.95, edge: 0.85, hop: 0.12, roll: 0.5 }
+  easy: { think: 22, aggro: 0.35, block: 0.12, combo: 0.15, smash: 0.12, special: 0.03, recover: 0.6, miss: 0.25, react: 30, wait: 0.5, punish: 0, edge: 0, hop: 0, roll: 0, wary: 0 },
+  medium: { think: 12, aggro: 0.57, block: 0.45, combo: 0.45, smash: 0.42, special: 0.06, recover: 0.9, miss: 0.13, react: 20, wait: 0.2, punish: 0.35, edge: 0.3, hop: 0.05, roll: 0.15, wary: 0.12 },
+  hard: { think: 7, aggro: 0.8, block: 0.85, combo: 0.85, smash: 0.8, special: 0.09, recover: 1, miss: 0.1, react: 14, wait: 0, punish: 0.95, edge: 0.85, hop: 0.12, roll: 0.5, wary: 0.6 }
 };
 function cpuThink(f) {
   if (f.out || f.ko > 0 || f.away) return;
@@ -38420,18 +38420,23 @@ function cpuThink(f) {
   const sink = L.sink, floor0 = L.floor[0] * T, floor1 = (L.floor[1] + 1) * T;
   const wayUp = sink && !f.onGround && (f.wet || f.vy > 0 && f.y + f.h > sink.y - 3 * T) ? sinkWay(f) : 0, offStage = sink ? f.wet || wayUp !== 0 : f.x + f.w < floor0 || f.x > floor1 || f.y > GROUND * T;
   /* what he has seen by now: how long each rival has been at it (charging, hitting, a special), and whose big hit went past him */
-  const saw = A.saw || (A.saw = {}); let missed = null;
+  const saw = A.saw || (A.saw = {}), hab = A.hab || (A.hab = []); let missed = null;
+  while (hab.length && hab[0].t < S.t - 150) hab.shift();
   for (const o of rivalsLeft) {
+    if (!saw[o.slot] && o.move && Math.abs(o.x - f.x) < 60 && Math.abs(o.y - f.y) < 30) hab.push({ t: S.t + lv.react, o: o.slot });   /* a quick punch is over before he could answer it, but he remembers it */
     saw[o.slot] = o.move || o.charge > 0 || (o.act && o.act.kind !== 'rise') ? (saw[o.slot] || 0) + 1 : 0;
     const m = o.move && MOVES[o.move.id]; if (m && m.smash && saw[o.slot] >= lv.react && o.move.t >= m.start + m.active && !o.move.hit.length && Math.abs(o.x - f.x) < 70 && Math.abs(o.y - f.y) < 26) missed = o;
   }
   /* the shield: when an attack he has seen is coming and it's close (more often on Hard) */
   const threat = rivalsLeft.some((o) => saw[o.slot] >= lv.react && o !== missed && Math.abs(o.x - f.x) < 36 && Math.abs(o.y - f.y) < 24)
     || S.shots.some((s) => rivals(S.fighters[s.owner], f) && (s.age || 0) >= lv.react && Math.abs(s.x - f.x) < 60 && Math.abs(s.y - f.y) < 26 && Math.sign(f.x - s.x) === Math.sign(s.vx || 1));
+  /* somebody who has punched twice in the last moments and still stands there will do it again: the shield is up BEFORE the next one (nobody reads his thumbs; walk up, wait, and the shield is gone) */
+  const wary = lv.wary && f.onGround && !(A.guardT > 0) && S.t > (A.waryAt || 0) && f.gHP > 35 && rivalsLeft.some((o) => o.onGround && !(o.stun > 0) && Math.abs(o.x - f.x) < 34 && Math.abs(o.y - f.y) < 20 && (f.x - o.x) * o.face > 0 && hab.filter((q) => q.o === o.slot && q.t <= S.t).length > 1);
   if (f.cpuT % lv.think === 0) {
     /* right above a rival who is down on the floor: keep walking, to reach the shelf's edge and drop down to them */
     A.dir = adx > 20 ? Math.sign(dx) : (dy > 40 && f.onGround && !sink && f.y + f.h < (GROUND - 2) * T ? (A.dir || Math.sign(AX() + W / 2 - (f.x + f.w / 2)) || 1) : (Math.random() < 0.3 ? -Math.sign(dx || 1) : 0));
     if (threat && f.onGround && Math.random() < lv.block * (f.who === 'dad' ? 0.7 : 1)) { A.guardT = 14; A.rollTo = Math.random() < lv.roll && f.gHP < 70 ? Math.sign(AX() + W / 2 - f.x) || 1 : 0; }   /* block, and hold it a moment (Hard blocks far more); a shield that gets small: away with a roll, to the middle */
+    else if (wary) { A.waryAt = S.t + 40; if (Math.random() < lv.wary) { A.guardT = ri(14, 24); A.rollTo = 0; } }
     if (A.plan && A.plan !== 'smash' && A.plan !== 'super' && lv.wait && Math.random() < lv.wait) A.rest = ri(24, 60);   /* that was a bout: look first */
     A.plan = '';
     if (missed && !(A.guardT > 0) && Math.random() < lv.punish) { A.tgt = missed.slot; A.until = S.t + 60; A.dir = Math.sign(missed.x - f.x); A.plan = Math.abs(missed.x - f.x) < 26 * c.reach + 6 ? 'jab' : ''; A.jabs = 3; A.jabT = 0; }
