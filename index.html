@@ -12552,6 +12552,7 @@ function glitchyShowWay(sp) {
     sparks(f.x + 6, f.y + 6, 10, ['#7be3a3', '#ff6fae', '#fff']);
     pop(f.x - 2, f.y - 6, 'POOF!', 30, '#7be3a3');
   }
+  if (L.tw && L.tw.trial && sp.x > L.tw.trial.x0 - 4 * T && sp.x < L.tw.trial.x1 + 4 * T) { L.tw.trial.calm = true; toX = Math.max(toX, L.tw.trial.x1 + 2 * T); if (L.tw.trial.art.help) L.tw.trial.art.help(L.tw.trial); }   /* the test of a level (Worlds 4 to 7): the things that got him stay away */
   L.helper = { x: P.x, y: P.y - 34, toX: toX, t: 0 };
   toastHold = 0;
   toast('✨ <b>GLITCHY:</b> Follow me!' + (made ? ' I made you a safe path.' : ' I cleared the way.'), 2600);
@@ -28213,6 +28214,7 @@ function twistsOf(def, a, base, tw, w, set) {
   }
   if (a.w3) tw.on = true;
   rideBuild(a, base, tw);   /* the Christmas places' own moving footholds */
+  if (a.trial) trBuild(a, base, tw);   /* Worlds 4 to 7: the one real test of the level */
   t4Build(a, base, tw);   /* the toys of Christmas World 4 */
   if (a.toys2) toys2Build(a, base, tw);   /* TOYS OF CHRISTMAS WORLD 2 */
   if (a.spray) { tw.spray = true; tw.on = true; }   /* the wind's warning and gust are the falls' SPRAY: mist and droplets, not rain streaks (10-2) */
@@ -28257,6 +28259,7 @@ function rideBuild(a, base, tw) {
 const RIDE_LOOK = { cloud: ['#eef4ff', '#ffffff', '#9fb0dc', '#c9d6f4'], puff: ['#c9d2ee', '#eef4ff', '#8494c4', '#a9b6de'], ice: ['#a8dcf6', '#f2fcff', '#4f8fc0', '#7cc0e6'], brass: ['#d9a53a', '#ffe7a0', '#7a5214', '#f6c445'], bob: ['#d9a53a', '#ffe7a0', '#7a5214', '#f6c445'],
   wood: ['#a8743f', '#e0b070', '#4a2f18', '#6b4423'], girder: ['#e8923a', '#ffc987', '#8a4a14', '#5a5f6a'], wafer: ['#d9a066', '#ffe9c9', '#8a5428', '#ffffff'], bone: ['#e6dcc0', '#fffaf0', '#8f8468', '#c9b88a'], lantern: ['#c23a48', '#ffb0a0', '#5a1420', '#f6c445'], tray: ['#c9ced6', '#ffffff', '#6a7280', '#e8364b'], cuckoo: ['#7a4a2a', '#c98a4e', '#2f1a0e', '#f6c445'] };
 function rideDraw(m, x, y) {
+  if (m.ride === 'tr') { trPad(m, x, y); return; }   /* the test of a level in Worlds 4 to 7 */
   if (m.ride === 't4') { T4[m.toy.k].pad(m, x, y); return; }   /* a toy of Christmas World 4 */
   if (m.look === 'w3' || m.own) return;   /* (World 3's toys, and the climbs of Worlds 12-15, draw themselves) */
   const C = RIDE_LOOK[m.look] || RIDE_LOOK.wood, w = m.w, R = (c, a, b, p, q) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, p, q); };
@@ -28307,7 +28310,7 @@ function rideBacks(cx) {   /* the wheels, the rods and the chains, behind everyt
     ctx.fillStyle = C[2]; ctx.beginPath(); ctx.arc(x, y, 11, 0, 6.284); ctx.fill(); ctx.fillStyle = C[1]; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.284); ctx.fill(); ctx.fillStyle = C[2]; ctx.fillRect(x - 2, y - 2, 4, 4);
   }
   for (const m of tw.movers) {
-    if (!m.ride || m.x - cx > W + 60 || m.x + m.w - cx < -60) continue;
+    if (!m.ride || m.ride === 'tr' || m.x - cx > W + 60 || m.x + m.w - cx < -60) continue;
     const C = RIDE_LOOK[m.look] || RIDE_LOOK.wood;
     if (m.ride === 'swing') {
       const px = m.px - cx, bx = m.x + m.w / 2 - cx, thin = m.look !== 'bob';
@@ -28323,6 +28326,188 @@ function rideBacks(cx) {   /* the wheels, the rods and the chains, behind everyt
     }
   }
 }
+/* ===== THE ONE REAL TEST OF EVERY LEVEL, WORLDS 4 TO 7 =====
+   (2026-12-25, a blind reviewer: "Worlds 1 to 11 are too easy, a robot that holds right, jumps and kicks gets through; then World 12
+   is a wall".) Every numbered level has ONE place in its second half where he has to look, wait for the moment or choose. It is made of
+   the level's own idea, a checkpoint flag stands shortly before it and a prize lies behind it. Level data (tiles, the area's own columns):
+     trial: { art, at: [c0, c1], say, pads: [...], things: [...], cover: [[c0, r0, c1, r1], ...] }
+   art: its picture and its rules, TR_ART[art]. say: the words when he gets there.
+   pads: what he can stand on (movers of kind 'pad': landing, riding and the jump up through them are the engine's). things: what gets him.
+     both: { c, r, w, h?, ...} and how they move:
+       k: [[frame, col, row, on?], ...], per, ph?   a way from point to point, again and again (on 0: not there); e: 1 starts and stops softly
+       stops: [col, row, step, stops, go, stay]     the same from stop to stop: `go` frames for `step` columns, then `stay` frames of waiting
+       n: 3                                         three of them on the same way, evenly spread over `per`
+       swing: [col, row, len, degrees], per, ph?    hangs from (col, row) and swings
+       trig: 'step' (he stands on it) or a column (he comes past it): it waits at the start of k until then, runs it once and is back after `per`
+       grp, late: pads of one group start together, each `late` frames after the first one
+     things: fx 'hurt' (a heart), 'bump' (it only knocks him back), 'push' (v: pixels a frame, blows him along), 'lift' (v: carries him up); warn: [[f0, f1], ...] its picture warns
+       then; tall things (cover: 1) do not see him inside a `cover` box
+   One clock runs them all. It starts when he comes near and starts again when he was sent back, so what he learned stays true. On Easy it
+   goes slower and the footholds are a tile wider, on Hard it goes faster. When he asks Glitchy for help the things stay away.
+   __k11.trial() tells the state, __k11.trialPlan() is the robot that knows the place (it tries the real keys out in its head first). */
+const TR_ART = {};
+const trPace = () => (tough().soft ? 0.78 : tough().more ? 1.12 : 1);
+const trR = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+/* a box with the dark outline of the new look, a light edge on top and a dark one below */
+function trBox(c, x, y, w, h, lite, dark) { trR('#1b1220', x - 1, y - 1, w + 2, h + 2); trR(c, x, y, w, h); if (lite) trR(lite, x, y, w, Math.min(2, h)); if (dark) trR(dark, x, y + h - 2, w, 2); }
+function trDisc(c, x, y, r) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
+function trLine(c, x0, y0, x1, y1, w) { ctx.strokeStyle = c; ctx.lineWidth = w || 1; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+/* a picture made once: f(paint) draws w x h pixels with paint(colour, x, y, w, h); after that it is only copied */
+const TR_PIC = {};
+function trPic(id, w, h, f) {
+  let c = TR_PIC[id]; if (!c) { c = TR_PIC[id] = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), R = (col, x, y, a, b) => { g.fillStyle = col; g.fillRect(x, y, a, b); }; R.g = g; f(R, w, h); }
+  return c;
+}
+function trWay(d, u, m) {   /* where the way d.k is at frame u */
+  const K = d.k; let i = K.length - 1; while (i > 0 && u < K[i][0]) i--;
+  const a = K[i], b = K[i + 1]; let f = b ? clamp((u - a[0]) / (b[0] - a[0]), 0, 1) : 0; if (d.e) f = f * f * (3 - 2 * f);
+  m.x = (a[1] + (b ? (b[1] - a[1]) * f : 0) + m.base) * T; m.y = (a[2] + (b ? (b[2] - a[2]) * f : 0)) * T; m.on = a[3] !== 0;
+}
+function trMove(m, q) {   /* one frame of a pad or a thing: its x, y and whether it is there */
+  const d = m.tr;
+  if (d.trig) {
+    const g = d.grp ? q.grp[d.grp] || (q.grp[d.grp] = { u: -1 }) : m.own;
+    if (g.u < 0 && !P.dead && (d.trig === 'step' ? P.rideM === m && P.onGround : P.x + P.w / 2 > (d.trig + m.base) * T && P.x < q.x1)) { g.u = 0; g.f = q.f; }
+    if (g.u >= 0 && g.f !== q.f) { g.f = q.f; g.u += q.dt; if (g.u >= d.per) g.u = -1; }
+    m.u = g.u < 0 ? 0 : Math.max(0, g.u - (d.late || 0)); m.run = g.u >= 0 && m.u > 0;
+  } else m.u = d.per ? (q.t + m.ph) % d.per : 0;
+  if (d.swing) { const s = d.swing, an = Math.sin(m.u / d.per * 6.2832) * s[3] * 0.01745; m.x = (s[0] + m.base) * T + 8 + Math.sin(an) * s[2] * T - m.w / 2; m.y = s[1] * T + Math.cos(an) * s[2] * T; m.on = true; }
+  else if (d.k) trWay(d, m.u, m);
+  else { m.x = (d.c + m.base) * T; m.y = d.r * T; m.on = true; }
+  if (m.wide && !d.swing) m.x -= T / 2;
+}
+const trPadF = (m) => { const q = L.tw.trial; if (!q.dt) return; trMove(m, q); m.off = !m.on; if (q.art.padTick) q.art.padTick(m, q); };
+function trBuild(a, base, tw) {
+  const D = a.trial, art = TR_ART[D.art], q = tw.trial = { d: D, art: art, base: base, x0: (base + D.at[0]) * T, x1: (base + D.at[1] + 1) * T, t: 0, f: 0, dt: trPace(), sent: 0, hits: 0, tries: 0, near: false, calm: false, grp: {}, s: {}, pads: [], things: [],
+    cover: (D.cover || []).map((c) => ({ x: (base + c[0]) * T, y: c[1] * T, w: (c[2] - c[0] + 1) * T, h: (c[3] - c[1] + 1) * T })) };
+  const many = (d) => Array.from({ length: d.n || 1 }, (_, i) => ({ tr: d, i: i, base: base, own: { u: -1 }, ph: (d.ph || 0) + (d.n ? i * d.per / d.n : 0), x: 0, y: 0, u: 0, on: true }));
+  for (const d of (D.pads || []).concat(D.things || [])) if (d.stops) {   /* from stop to stop: [col, row, columns to the next stop, stops, frames on the way, frames it waits] */
+    const [c, r, step, n, go, stay] = d.stops; d.per = n * (go + stay); d.k = []; for (let i = 0; i < n; i++) d.k.push([i * (go + stay), c + i * step, r], [i * (go + stay) + go, c + (i + 1) * step, r]);
+  }
+  for (const d of D.pads || []) for (const m of many(d)) {
+    m.wide = tough().soft && !d.fix; Object.assign(m, { kind: 'pad', ride: 'tr', look: art.look || 'tr', w: (d.w + (m.wide ? 1 : 0)) * T, h: 6, f: trPadF, dx: 0, dy: 0 }); if (D.hole) m.hole = [(base + D.hole[0]) * T, (base + D.hole[1] + 1) * T];
+    trMove(m, q); m.off = !m.on; m.x0 = m.x; m.y0 = m.y; q.pads.push(m); tw.movers.push(m);
+  }
+  for (const d of D.things || []) for (const m of many(d)) { m.w = (d.w || 1) * T; m.h = (d.h || 1) * T; trMove(m, q); q.things.push(m); }
+  if (art.make) art.make(q); tw.on = true;
+}
+function trReset(q) {
+  q.t = 0; q.f = 0; q.grp = {}; for (const m of q.pads.concat(q.things)) m.own = { u: -1 };
+  if (q.art.reset) q.art.reset(q);
+}
+const trWarns = (m) => (m.tr.warn || []).some((w) => m.u >= w[0] && m.u < w[1]);
+function trPre() {   /* the clock, before anything moves */
+  const q = L.tw.trial, sent = (L.falls | 0) + deaths; q.near = P.x > q.x0 - 9 * T && P.x < q.x1 + 14 * T;
+  if (sent !== q.sent) { q.sent = sent; if (q.near) q.tries++; trReset(q); }
+  q.dt = q.near ? trPace() : 0; q.t += q.dt; q.f++; if (!q.near && q.t > 0 && Math.abs(P.x - q.x0) > 40 * T) trReset(q);
+  if (q.near && !q.said && !q.sim && P.x > q.x0 - 5 * T && P.x < q.x0 + 3 * T && q.d.say) { q.said = true; toastHold = 0; toast(q.d.say, 3200); }
+  if (q.dt) for (const m of q.things) { const x = m.x, y = m.y; trMove(m, q); m.dx = m.x - x; m.dy = m.y - y; }
+  if (q.dt && q.art.tick) q.art.tick(q);
+}
+function trPost() {   /* what the things do to him */
+  const q = L.tw.trial; if (!q.near || q.calm || P.dead || boss !== 'off' || L.cleared) return;
+  const hid = q.cover.some((c) => overlap(P, c));
+  for (const m of q.things) {
+    const d = m.tr; if (!m.on || d.fx === 'show' || d.cover && hid) continue;
+    const i = (d.in == null ? 2 : d.in) - (q.sim ? q.safe | 0 : 0); if (!overlap(P, { x: m.x + i, y: m.y + i, w: m.w - 2 * i, h: m.h - 2 * i })) continue;
+    if (d.fx === 'push') { const v = P.vx; P.vx = d.v; moveX(P); P.vx = v; }
+    else if (d.fx === 'lift') { P.vy = Math.max(-(d.v || 2.2), P.vy - 1.1); P.onGround = false; P.rideM = null; }
+    else if (d.fx === 'bump') { if (!(m.cd > q.f)) { m.cd = q.f + 40; P.vx = P.x + P.w / 2 < m.x + m.w / 2 ? -2.6 : 2.6; P.vy = Math.min(P.vy, -1.5); P.onGround = false; P.rideM = null; if (!q.sim) { q.bumps = (q.bumps | 0) + 1; SFX.thud(); pop(P.x - 4, P.y - 12, 'BONK!', 26, '#ffd27a'); } else q.hits++; } }
+    else trHit(q, m.x + m.w / 2);
+  }
+  if (q.art.post) q.art.post(q);
+}
+function trHit(q, x) { if (P.inv > 0 || P.dead) return; q.hits++; if (!q.sim) hurt(x); }
+function trBack(cx) { const q = L.tw.trial; if (q.art.back && q.x1 - cx > -80 && q.x0 - cx < W + 80) { ctx.save(); q.art.back(q, cx); ctx.restore(); } }
+function trMid(cx) { const q = L.tw.trial; if (q.art.mid && q.x1 - cx > -80 && q.x0 - cx < W + 80) { ctx.save(); q.art.mid(q, cx); ctx.restore(); } }
+/* `hole: [c0, c1]`: what moves in it is seen only inside it (a car comes out from under the road) */
+function trClip(q) { const h = q.d.hole; if (!h) return; ctx.beginPath(); ctx.rect((h[0] + q.base) * T - Math.round(camX), -200, (h[1] - h[0] + 1) * T, 700); ctx.clip(); }
+function trPad(m, x, y) { const q = L.tw.trial; if (m.off && !q.art.ghost) return; ctx.save(); trClip(q); q.art.pad(m, x, y, q); ctx.restore(); }
+function trThings(cx, over) {
+  const q = L.tw.trial; if (q.calm || !q.art.thing || q.x1 - cx < -160 || q.x0 - cx > W + 160) return;
+  for (const m of q.things) { if (!m.on || !!m.tr.over !== over) continue; const x = Math.round(m.x - cx), y = Math.round(m.y); if (x > W + 40 || x + m.w < -40) continue; ctx.save(); q.art.thing(m, x, y, q); ctx.restore(); }
+  if (over && q.art.front) { ctx.save(); q.art.front(q, cx); ctx.restore(); }
+}
+/* the robot that knows the test of a level in Worlds 4 to 7 (2026-12-25; dev only): from where he stands it tries out waiting, walking and
+   jumping with the game's own movers and the player's own step, and keeps the first chain that brings him to the far side.
+   Returns the keys of every frame (1 left, 2 right, 4 jump), or null. to: how far he shall get (px); safe: how many pixels he keeps away from
+   edges and dangers (a careful child does not land on the last inch of a roof). */
+function trPilot(o) {
+  const tw = L.tw, q = tw && tw.trial; if (!q || !P || P.dead) return null; o = o || {};
+  const goal = o.to || q.x1 + 4, max = o.max || 6000, vary = q.pads.concat(q.things), inp = Object.assign({}, input), sound = AudioSys.on;
+  const KEEP = ['x', 'y', 'dx', 'dy', 'u', 'on', 'off', 'run', 'n'];
+  const nums = (s) => { const r = {}; for (const k in s) if (typeof s[k] === 'number' || typeof s[k] === 'boolean') r[k] = s[k]; return r; };
+  const take = () => ({ P: Object.assign({}, P), tw: nums(tw), q: nums(q), grp: JSON.stringify(q.grp), s: JSON.stringify(q.s), v: vary.map((m) => { const r = { own: Object.assign({}, m.own) }; for (const k of KEEP) r[k] = m[k]; return r; }), oth: tw.movers.filter((m) => m.ride !== 'tr').map((m) => [m, nums(m)]), g: q.art.tiles ? L.g.slice() : null, falls: L.falls, lost: heartsLost, cam: camX, saf: Object.assign({}, lastSafe) });
+  const give = (s) => { for (const k in P) if (!(k in s.P)) delete P[k]; Object.assign(P, s.P); Object.assign(tw, s.tw); Object.assign(q, s.q); q.grp = JSON.parse(s.grp); q.s = JSON.parse(s.s); vary.forEach((m, i) => { Object.assign(m, s.v[i]); m.own = Object.assign({}, s.v[i].own); }); for (const [m, n] of s.oth) Object.assign(m, n); if (s.g) L.g.set(s.g); L.falls = s.falls; heartsLost = s.lost; camX = s.cam; hitStop = 0; lastSafe = Object.assign({}, s.saf); };
+  const start = take(), pt = parts ? parts.length : 0; AudioSys.on = false; P.inv = 0; q.sim = true; q.safe = o.safe | 0; let hits0 = q.hits;
+  const frameOf = (k, first) => { input.left = !!(k & 1); input.right = !!(k & 2); input.jump = !!(k & 4); if (first) input.jumpBuf = 8; twistsPre(); updatePlayer(); if (!P.dead) twistsPost(); return !P.dead && P.y < H - 14 && q.hits === hits0 && !hitStop && L.falls === start.falls; };
+  const MOVES = [[0, 6], [0, 20], [2, 5], [2, 12], [2, 26], [1, 6], [1, 14]];   /* [keys, frames]; then the jumps: [keys, frames held, frames the way is held] */
+  for (const d of [2, 1]) for (const h of d === 2 ? [3, 9, 16, 30] : [6, 30]) for (const s of d === 2 ? [8, 16, 26, 99] : [16, 99]) MOVES.push([d, h, s]); MOVES.push([0, 30, 0]);
+  const firm = () => {   /* letting go now, does he still come to rest well on it? */
+    const c = P.x + P.w / 2, e = c + P.vx * 5, r = P.rideM; if (r) return Math.min(c, e) > r.x + o.safe && Math.max(c, e) < r.x + r.w - o.safe;
+    const f = Math.floor((P.y + P.h + 3) / T); return [Math.min(c, e) - o.safe / 2, Math.max(c, e) + o.safe / 2].every((x) => solid(Math.floor(x / T), f) || solid(Math.floor(x / T), f + 1) || tileAt(Math.floor(x / T), f) === 7);
+  };
+  const root = { s: take(), x: P.x, t: 0, up: null, keys: [] }, open = [root], seen = new Set(); let best = null, n = 0;
+  const keyOf = (t) => [Math.round(P.x / 5), Math.round(P.y / 6), Math.round(P.vx * 1.4), Math.floor(t / 9), P.rideM ? 1 : 0].join();
+  while (open.length && n < max && !best) {
+    let bi = 0; for (let i = 1; i < open.length; i++) if (open[i].f > open[bi].f) bi = i; const N = open.splice(bi, 1)[0];
+    for (const m of MOVES) {
+      n++; give(N.s); hits0 = q.hits; let ok = true, t = 0; const ks = [];
+      if (m.length === 2) { for (; t < m[1] && ok; t++) { ks.push(m[0]); ok = frameOf(m[0]); if (ok && !P.onGround && t > 1) break; } if (ok && !P.onGround) { for (let a = 0; a < 70 && ok && !P.onGround; a++, t++) { ks.push(m[0]); ok = frameOf(m[0]); } } }
+      else { ks.push(0); ok = frameOf(0); for (t = 1; t < 110 && ok; t++) { const k = (t <= m[1] ? 4 : 0) | (t <= m[2] ? m[0] : 0); ks.push(k); ok = frameOf(k, t === 1); if (ok && t > 3 && P.onGround) { t++; break; } } }
+      if (!ok || !P.onGround || o.safe && !firm()) continue;
+      const T1 = N.t + ks.length; if (T1 > (o.time || 2400)) continue; const k = keyOf(T1); if (seen.has(k)) continue; seen.add(k);
+      const G = q.art.aim ? q.art.aim(q) : P.x, C = { s: null, x: P.x, t: T1, up: N, keys: ks, f: G - T1 * 0.35 - (m.length > 2 ? 5 : 0) };
+      if (P.x >= goal && (!P.rideM || P.rideM.ride !== 'tr')) { best = C; break; }
+      C.s = take(); open.push(C);
+    }
+  }
+  give(start); q.sim = false; Object.assign(input, inp); AudioSys.on = sound; if (parts && parts.length > pt) parts.length = pt;
+  if (!best) return null; const out = []; for (let c = best; c.up; c = c.up) out.unshift(...c.keys);
+  return { keys: out, n: n, frames: out.length };
+}
+/* the dev bot's hands in a test: it does what trPilot found (a boss fight plays itself in auto() in the same way) */
+function trAuto() {
+  const q = L && L.tw && L.tw.trial; if (!q || q.calm || P.dead) return false;
+  if (q.plan && q.plan.length) { const k = q.plan.shift(); input.left = !!(k & 1); input.right = !!(k & 2); input.jump = !!(k & 4); if (k & 4 && !(q.k0 & 4)) input.jumpBuf = 8; q.k0 = k; return true; }
+  if (!P.onGround || P.x < q.x0 - 12 || P.x > q.x1 || (q.idle | 0) > q.f) return false;
+  const r = trPilot(); if (!r) { q.idle = q.f + 90; return false; }
+  q.plan = r.keys; q.k0 = 0; return trAuto();
+}
+/* ---- the pictures (and a few rules of their own), level by level ---- */
+const trX = (q, c) => (c + q.base) * T, TR_OUT = '#1b1220';
+/* a pole or a beam of metal: a dark outline, light on its left or upper side */
+function trBar(x, y, w, h, c, lite, dark) { trR(TR_OUT, x - 1, y - 1, w + 2, h + 2); trR(c, x, y, w, h); if (w > h) { trR(lite, x, y, w, 1); trR(dark, x, y + h - 1, w, 1); } else { trR(lite, x, y, 1, h); trR(dark, x + w - 1, y, 1, h); } }
+/* 4-1 THE UNDERPASS: cars and vans from one red light to the next, under a low bridge */
+function trCar(R, w, h, C, van, i) {
+  const g = '#2a3a52', y1 = h - 9; R(TR_OUT, 0, 0, w, 3); R(van ? C[1] : '#c9ced6', 1, 0, w - 2, 2); if (!van) for (let x = 5; x < w - 4; x += 12) R('#6a7280', x, 2, 2, 3);
+  const top = van ? 2 : 5; R(TR_OUT, van ? 0 : 5, top, van ? w - 9 : w - 18, h - top - 7); R(C[0], van ? 1 : 6, top, van ? w - 11 : w - 20, h - top - 8); R(C[1], van ? 1 : 6, top, van ? w - 11 : w - 20, 1);
+  R(TR_OUT, 0, h - 25 + (van ? 6 : 0), w, 19 - (van ? 6 : 0)); R(C[0], 1, h - 24 + (van ? 6 : 0), w - 2, 16 - (van ? 6 : 0)); R(C[1], 1, h - 24 + (van ? 6 : 0), w - 2, 1); R(C[2], 1, h - 11, w - 2, 3);
+  if (van) { R(TR_OUT, w - 14, 9, 10, 18); R('#a8d8f0', w - 13, 10, 8, 14); R('#e4f6ff', w - 12, 10, 2, 14); R('#fff6e0', 6, 12, w - 26, 20); R(C[2], 6, 31, w - 26, 1); for (let k = 0; k < 4; k++) { R('#e8a04a', 11 + k * 8, 16, 6, 6); R('#a8622a', 11 + k * 8, 21, 6, 1); R('#fff0c0', 12 + k * 8, 17, 2, 1); } R(C[0], 10, 25, w - 34, 2); R(C[2], 14, 28, w - 42, 1); }
+  else { for (const [a, b] of [[9, 15], [27, 15]]) { R(g, a, 7, b, 10); R('#8cc4e4', a, 7, b, 8); R('#d8f0fc', a + 2, 7, 3, 8); } R('#f0c8a4', 33, 10, 5, 5); R(['#4a2f1a', '#2a2430', '#c8803c'][i % 3], 32, 8, 7, 3); R(C[2], 25, h - 22, 1, 12); R(TR_OUT, 28, h - 19, 4, 1); }
+  R('#fff6c0', w - 3, h - 19, 3, 4); R('#ff5a4a', 0, h - 19, 2, 5); R('#3a4056', 0, h - 9, w, 2);
+  for (const x of [12, w - 14]) { R.g.fillStyle = TR_OUT; R.g.beginPath(); R.g.arc(x, y1 + 2, 7, 0, 7); R.g.fill(); R.g.fillStyle = '#8a90a8'; R.g.beginPath(); R.g.arc(x, y1 + 2, 3, 0, 7); R.g.fill(); R('#e4e8f0', x - 1, y1, 2, 2); }
+}
+TR_ART.underpass = {
+  red: (q) => (q.t % 120) >= 72,
+  street(q, cx) {   /* the lower street: its wall with lamps, the road */
+    const x0 = trX(q, q.d.hole[0]) - cx, w = (q.d.hole[1] - q.d.hole[0] + 1) * T; trR('#3c4258', x0, 192, w, 48); trR('#4e566e', x0, 192, w, 3); trR('#2a2e40', x0, 226, w, 14); for (let x = 4; x < w; x += 40) trR('#e8d27a', x0 + x, 232, 18, 2);
+    for (let x = 24; x < w; x += 64) { trR('#2e3346', x0 + x - 24, 195, 1, 31); trR(TR_OUT, x0 + x - 7, 200, 14, 6); trR('#ffe9a8', x0 + x - 6, 201, 12, 4); glowDisc(x0 + x, 206, 22, 'rgba(255,226,150,.5)', 0.5); }
+  },
+  mid(q, cx) {   /* the street, the low bridge over it and its light */
+    this.street(q, cx); const x = trX(q, 225) - cx, w = 64, red = this.red(q), soon = !red && (q.t % 120) > 56;
+    for (const a of [2, w - 12]) trBar(x + a, 176, 10, 64, '#8c93a8', '#bcc3d4', '#5a6078');
+    trBox('#8a91a6', x, 96, w, 80, '#c4cadc', '#5a6078'); for (let y = 108; y < 172; y += 12) { trR('#767d94', x, y, w, 1); for (let k = (y / 12) % 2 * 8; k < w; k += 16) trR('#767d94', x + k, y - 11, 1, 11); }
+    trR('#5c6280', x - 4, 92, w + 8, 6); trR('#eceae4', x - 4, 92, w + 8, 1); for (let k = 0; k < w + 6; k += 9) trR('#6a7490', x - 3 + k, 82, 2, 10); trR('#a8b4cc', x - 4, 81, w + 8, 2);
+    trBox('#f6c445', x + 7, 150, 50, 20, '#ffe9a0', '#b8862a'); for (let k = 0; k < 6; k++) { trR('#1b1220', x + 9 + k * 8, 151, 4, 3); trR('#1b1220', x + 9 + k * 8, 166, 4, 3); } tinyText('LOW BRIDGE', x + 12, 158, '#1b1220');
+    trBox('#2a2e40', x - 12, 112, 11, 27); trDisc(red ? '#ff5a4a' : '#5a2a34', x - 6.5, 118, 3.5); trDisc(!red && soon ? '#ffc84a' : '#5a4a2a', x - 6.5, 125.5, 3.5); trDisc(!red && !soon ? '#5ae07a' : '#24503a', x - 6.5, 133, 3.5);
+    glowDisc(x - 6, red ? 118 : soon ? 125 : 133, 16, red ? 'rgba(255,90,74,.6)' : soon ? 'rgba(255,200,74,.6)' : 'rgba(90,224,122,.6)', 0.6);
+  },
+  pad(m, x, y, q) {
+    const low = m.tr.low, h = 238 - y, w = m.w, C = [['#e8485a', '#ff9a90', '#a02c44'], ['#4a90d8', '#a8d4ff', '#2c5a98'], ['#e8a03c', '#ffd88a', '#a8662a'], ['#5aa86a', '#a8e0a8', '#2f6e48'], ['#8a68b8', '#c8a8ec', '#5a3f88'], ['#e4e8f0', '#ffffff', '#98a2ba']][(m.i * 2 + (low ? 1 : 0)) % 6];
+    ctx.drawImage(trPic('car' + low + m.i + w, w, h, (R) => trCar(R, w, h, C, !low, m.i)), x, y); if (this.red(q)) trR('#ff8a7a', x, y + h - 19, 3, 5);
+  }
+};
 /* ===== TOYS OF CHRISTMAS WORLD 4 =====
    (2026-12-23, an outside check: "the ideas are far better than the running and jumping between them") One toy to a level,
    used three times: easy, then with something at stake, then with a thought in it. Level data: toys4: [[kind, col, row, {...}]]:
@@ -29394,7 +29579,7 @@ TOY2.gantry = {   /* a signal bridge over the track: two posts carry it, a green
   }
 };
 function twistsPre() {   /* before Kinan moves: the movers move (and carry him), the gust clock, the magnets */
-  const tw = L.tw; tw.t++;
+  const tw = L.tw; tw.t++; if (tw.trial) trPre();
   if (tw.ride) { const on = P.x > tw.ride[0] * T && P.x < tw.ride[1] * T; tw.rideV = clamp(tw.rideV + (on ? 0.03 : -0.05), 0, 5); tw.rideX += tw.rideV; }   /* xmas-9: the train pulls out when he is on board, and rolls into the last station */
   if (tw.c11) twists11Pre();   /* World 11: the flipped controls' markers */
   if (tw.swCd > 0) tw.swCd--;
@@ -29483,7 +29668,7 @@ function moverLand() {   /* after Kinan's fall this frame: a plank, pulley or bo
   if (P.onGround || P.vy < 0 || P.dead) return;
   for (const m of L.tw.movers) {
     if (m.off) continue;   /* World 10: a neon sign that is dark holds nothing */
-    if (P.x + P.w <= m.x + 1 || P.x >= m.x + m.w - 1) continue;
+    if (P.x + P.w <= m.x + 1 || P.x >= m.x + m.w - 1 || m.hole && (P.x + P.w <= m.hole[0] || P.x >= m.hole[1])) continue;   /* (hole: a car that is still under the road carries nobody) */
     if (P.prevBottom <= m.y + 5 && P.y + P.h >= m.y) { P.y = m.y - P.h; P.vy = 0; P.onGround = true; P.landTile = 7; P.rideM = m; return; }
   }
 }
@@ -29565,7 +29750,7 @@ function flipCircuit() {   /* a circuit switch: the red blocks and the blue bloc
   else toast(tw.sw ? '🔵 <b>CLICK!</b> Blue blocks on, red blocks off' : '🔴 <b>CLICK!</b> Red blocks on, blue blocks off', 1200);
 }
 function twistsPost() {   /* after the foes: slug slime, the seawall waves, the bridge sway, the signs */
-  const tw = L.tw;
+  const tw = L.tw; if (tw.trial) trPost();
   if (tw.c11) twists11Post();   /* World 11: stud switches, laser gates, the wand, glass bridges, portals, the baby dino */
   if (tw.lowGrav) {   /* World 9: the space centre's low-gravity zones (updatePlayer lightens his gravity there) */
     const inZ = !!tw.lowGrav[twCol(P.x + P.w / 2)] && boss === 'off';
@@ -29615,7 +29800,7 @@ function twistsPost() {   /* after the foes: slug slime, the seawall waves, the 
 /* the bot's eyes (dev auto()): a low cable just ahead is jumped like a gap */
 const twistJumpAhead = () => !!(L && L.tw && L.tw.signs && L.tw.signs.some((s) => s.kind === 'jump' && s.x - (P.x + P.w) > 0 && s.x - (P.x + P.w) < 22));
 function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Canada Place's sails (World 7's storm), Drizzle's storm */
-  const tw = L.tw;
+  const tw = L.tw; if (tw && tw.trial) trBack(Math.round(camX));
   if (tw && tw.lowGrav) {   /* World 9: a low-gravity zone glows soft purple, with sparkles floating up and its sign at the way in */
     const c0 = Math.floor(camX / T) - 1, c1 = Math.ceil((camX + W) / T) + 1, signs = [], G = (k) => tw.lowGrav[clamp(k, 0, L.w - 1)];   /* (past the level's ends as in its first and last column) */
     for (let k = c0; k <= c1; k++) {
@@ -29868,6 +30053,7 @@ function drawTwists() {   /* in the level, before the foes and Kinan */
     for (const x of [ax, bx]) { ctx.fillStyle = '#5a5f6a'; ctx.beginPath(); ctx.arc(x, p.top, 4, 0, 6.284); ctx.fill(); ctx.fillStyle = '#c9ccd2'; ctx.fillRect(x - 1, p.top - 1, 2, 2); }
   }
   rideBacks(cx);   /* Christmas: gear wheels, pendulum rods, chains */
+  if (tw.trial) trMid(cx);
   t4Each('back', cx);   /* the toys of Christmas World 4 */
   drawTrack10(cx);   /* World 10: the elevator rails, the clock hands' arms and hubs, under the platforms */
   for (const m of tw.movers) {
@@ -29889,6 +30075,7 @@ function drawTwists() {   /* in the level, before the foes and Kinan */
     else if (m.kind === 'neon' || m.kind === 'lift' || m.kind === 'hand') drawMover10(m, x, y);   /* World 10: a neon sign, the yellow elevator, a clock hand's platform */
     else if (m.ride) rideDraw(m, x, y);   /* the Christmas places' own */
   }
+  if (tw.trial) trThings(cx, false);
   drawTwists11(cx, k0, k1);   /* World 11: the console's skins, signs, switches, lasers, vents, glass, portals, the baby dino */
   drawTwists9(cx, k0, k1);   /* World 9: zip lines, escalators, firewall walls */
   drawTwists10(cx, k0, k1);   /* World 10: water curtains */
@@ -30280,6 +30467,7 @@ function drawTwists9(cx, k0, k1) {   /* World 9: zip lines (TYROLIENNE), escalat
 }
 function drawTwistsOver() {   /* over Kinan: wind streaks and sideways rain, the splash, the umbrella while he floats */
   const tw = L.tw;
+  if (tw && tw.trial) trThings(Math.round(camX), true);
   if (tw && tw.c11) drawTwists11Over(tw);   /* World 11: the 3-2-1 and the flipped-controls tag, the wand, the portal flash */
   if (tw && tw.wind && (tw.warn || tw.gustOn) && tw.wind[twCol(camX + W / 2)]) {
     const ph = tw.t % 330, n = tw.gustOn ? 26 : Math.round(4 + ph / 60 * 12), sp = tw.gustOn ? 10 : 5;
@@ -46310,6 +46498,9 @@ window.__k11 = window.__k11DevOnly() ? {
   warpBoss: () => { P.x = (L.arenaX + 4) * T; P.y = (GROUND - 1) * T; },
   killBosses: () => { bosses.forEach((b) => { b.inv = 0; if (!b.out) damage(b, b.hp); }); },
   godMode: () => { P.inv = 9e9; },
+  /* Worlds 4 to 7, the one real test of a level: its state, and the keys that bring him through it from where he stands (trPilot) */
+  trial: () => { const q = L && L.tw && L.tw.trial; return q ? { art: q.d.art, c0: q.x0 / T, c1: q.x1 / T - 1, t: Math.round(q.t), near: q.near, calm: q.calm, tries: q.tries, hits: q.hits, pads: q.pads.map((m) => ({ x: Math.round(m.x), y: Math.round(m.y), w: m.w, off: !!m.off, run: !!m.run })), things: q.things.map((m) => ({ x: Math.round(m.x), y: Math.round(m.y), w: m.w, h: m.h, on: !!m.on, fx: m.tr.fx || 'hurt' })) } : null; },
+  trialPlan: (o) => trPilot(o),
   tough: (k) => { if (k) setTough(k); return Object.assign({ id: progress.tough, ease: bossEase() }, tough()); },   /* easy, medium, hard */
   give: (kind) => giveItem(kind),
   xcWin: () => xcWin(xcBoss()),
@@ -46649,6 +46840,7 @@ window.__k11 = window.__k11DevOnly() ? {
     const holdRun = !!(opts && opts.run);   /* { run: true } holds RUN (the §1.1 RUN_MAX gaps need it) */
     for (let k = 0; k < n; k++) {
       if (L && L.arena && arenaLive()) { input.fireHeld = false; arenaBotInput(); update(1 / 60); continue; }   /* B1: a boss fight plays itself */
+      if (trAuto()) { input.runHeld = false; update(1 / 60); continue; }   /* Worlds 4 to 7: so does the test of a level */
       input.runHeld = false;   /* B2: the boss bot's run to a tired boss ends with the fight */
       const flipped = !!(L && L.tw && L.tw.flipOn);   /* World 11: the bot presses the key that moves him right, as a kid would */
       input.right = !flipped; input.left = flipped;

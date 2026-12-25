@@ -1,0 +1,66 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/* THE ONE REAL TEST OF EVERY LEVEL, WORLDS 4 TO 7 (2026-12-25). A blind reviewer: a robot that holds right, jumps and kicks goes through these
+   levels, then World 12 is a wall. Now every numbered level has one place that asks for a look, for the right moment or for a choice
+   (`trial` in the level files, index.html "THE ONE REAL TEST OF EVERY LEVEL"). For every level here:
+   - the level passes the gate, and a checkpoint flag stands at most eight columns before the test,
+   - the robot that knows the place goes from the start to the goal with real keys, and through the test without a scratch,
+   - the plain robot (right, jump, kick) does not simply walk through it: from the flag it is sent back at least once in five tries,
+   - a clumsy child (a few frames early or late, the button held too short or too long) gets through,
+   - on Easy the test is slower and its footholds are wider. */
+const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html`;
+/* level: [the picture, the first and the last column of the test] */
+const LEVELS: Record<string, [string, number, number]> = {
+  '4-1': ['underpass', 209, 244]
+};
+type R = { cleared: boolean; lost: number; hurts: string; noplan: number; best: number; cols: number; sec: number; none?: boolean };
+type W = Window & { __k11: any; KinanLevels: any; __trialRun: (id: string, o: object) => R };
+
+async function open(page: Page, tough: string): Promise<string[]> {
+  const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.addInitScript((t) => { HTMLMediaElement.prototype.play = () => Promise.resolve();
+    localStorage.setItem('kinan-remaster-v1', JSON.stringify({ unlocked: 60, beaten: [1, 2, 3], introSeen: true, portraitOk: true, tough: t, toughSet: true, levelsBeaten: { '1-1': 1 }, bTour: 1 })); }, tough);
+  await page.goto(`${BASE}?devtools=1&look=0`);
+  await page.waitForFunction(() => { const w = window as unknown as W; return !!(w.__k11 && w.KinanLevels && w.KinanLevels.ready); });
+  await page.addScriptTag({ path: 'tests/e2e/trials.robot.js' });
+  return errors;
+}
+const run = (page: Page, id: string, o: object) => page.evaluate(([id, o]) => (window as unknown as W).__trialRun(id as string, o as object), [id, o] as const);
+
+for (const [id, [art, c0, c1]] of Object.entries(LEVELS)) {
+  test(`${id}: the test (${art}) can be done with real keys, bites the plain robot, and a clumsy child gets through`, async ({ page }) => {
+    test.setTimeout(240_000);
+    const errors = await open(page, 'medium');
+    const info = await page.evaluate((id) => {
+      const w = window as unknown as W; w.__k11.playLevel(id); const L = w.__k11.petWorld().L, t = w.__k11.trial(), d = w.__k11.levels().levels.find((x: { id: string }) => x.id === id);
+      const flags = (L.fun ? L.fun.flags.map((f: { tx: number }) => f.tx) : []).concat(L.checkpoint.tx).filter((c: number) => c <= t.c0 + 4);
+      return { art: t.art, c0: t.c0, c1: t.c1, flag: Math.max(...flags), problems: d.problems.concat(d.lint) };
+    }, id);
+    expect(info).toMatchObject({ art, c0, c1, problems: [] }); expect(info.c0 - info.flag, 'the flag stands shortly before it').toBeLessThanOrEqual(8);
+    const all = await run(page, id, { seed: 0 });
+    console.log(`${id} start to goal: ${all.sec} s, sent back ${all.lost}, plans that failed ${all.noplan}`);
+    expect(all.cleared, 'the robot that knows it gets to the goal').toBe(true);
+    const only = await run(page, id, { seed: 0, at: true }); expect({ lost: only.lost, hurts: only.hurts, past: only.best > c1 }, 'the test itself, done right').toEqual({ lost: 0, hurts: '', past: true });
+    const blind = []; for (let seed = 1; seed <= 5; seed++) blind.push(await run(page, id, { seed, at: true, blind: true, max: 25, lives: 2 }));
+    expect(blind.some((r) => r.lost > 0 || r.hurts !== '' || r.best <= c1), 'right, jump and kick alone is not enough').toBe(true);
+    const child = []; for (let seed = 1; seed <= 4; seed++) child.push(await run(page, id, { seed, at: true, max: 90 }));
+    console.log(`${id} a clumsy child is sent back: ${child.map((r) => r.lost).join(' ')} · the plain robot: ${blind.map((r) => r.lost + (r.best > c1 ? '' : ' (stuck)')).join(', ')}`);
+    expect(child.filter((r) => r.best > c1).length, 'a clumsy child gets through').toBeGreaterThanOrEqual(3);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('on Easy the tests are slower and the footholds a tile wider, on Hard they are quicker; what he learned stays true after he was sent back', async ({ page }) => {
+  await open(page, 'medium');
+  const out = await page.evaluate((id) => {
+    const k = (window as unknown as W).__k11, one = (tough: string) => {
+      k.tough(tough); k.playLevel(id); k.storyStop(); k.freeze(false); const t0 = k.trial(), still = { left: false, right: false, jump: false }; k.petWorld().P.inv = 9e9; k.place((t0.c0 + 1) * 16, 176); k.step(100, still);
+      const a = k.trial(); k.place((t0.c0 + 8) * 16, 260); k.step(2, still); return { t: a.t, w: a.pads.map((p: { w: number }) => p.w), after: k.trial().t };
+    };
+    const r = { easy: one('easy'), medium: one('medium'), hard: one('hard') }; k.tough('medium'); return r;
+  }, '4-1');
+  expect(out.easy.t).toBeLessThan(out.medium.t - 15); expect(out.hard.t).toBeGreaterThan(out.medium.t + 8);
+  for (const [i, w] of out.easy.w.entries()) expect(w).toBe(out.medium.w[i] + 16);
+  expect(out.medium.after, 'the clock starts again').toBeLessThan(6);
+});

@@ -241,7 +241,7 @@ window.KV_LOOKS.w04 = function (K) {
         for (const x of [0, 118]) { P.R(OUT, x - 1, 12, 8, 166); P.R('#7c86a0', x, 12, 6, 166); P.R('#b8c0d4', x, 12, 2, 166); } P.R(OUT, 0, 22, 124, 7); P.R('#7c86a0', 0, 23, 124, 5); P.R('#b8c0d4', 0, 23, 124, 1); for (let x = 8; x < 116; x += 12) { P.ln('#5a6480', x, 29, x + 6, 72); P.ln('#5a6480', x + 12, 29, x + 6, 72); } P.R(OUT, 0, 72, 124, 5); P.R('#7c86a0', 0, 73, 124, 3); P.oval('#5a3c30', 100, 14, 14, 6); for (let q = 0; q < 14; q++) P.ln(q % 2 ? '#8a6448' : '#6a4a38', 87 + q * 2, 10 + (q * 5) % 7, 95 + q * 2, 8 + (q * 7) % 9); P.R('#ffd35c', 108, 8, 2, 2); P.R('#d8e8f8', 94, 9, 2, 1);
       } },
       ...[[195, 5, 'STOP'], [198, 2, 'SLOW']].map(([x, y, s]) => ({ at: [x, y, x + 1, y], m: [2, 3, 2, 14], paint(P, w) { P.R(OUT, -2, -1, w + 4, 27); P.R('#2f8a58', -1, 0, w + 2, 25); P.R('#f4fff4', -1, 0, w + 2, 2); P.R('#f4fff4', -1, 23, w + 2, 1); P.R('#4cac74', -1, 2, w + 2, 1); P.text(s, 9, 7, '#ffffff'); P.text('?', 15, 15, '#ffe08a'); } })),
-      { at: [221, 4, 231, 9], deco: true, m: [4, 4, 4, 0], paint(P, w, h) {   /* WELCOME */
+      { at: [257, 4, 267, 9], deco: true, m: [4, 4, 4, 0], paint(P, w, h) {   /* WELCOME */
         for (const x of [16, w - 22]) { P.R(OUT, x - 1, 40, 8, h - 40); P.R('#9a6a44', x, 40, 6, h - 40); P.R('#d8a068', x, 40, 2, h - 40); } P.R(OUT, -3, -3, w + 6, 53); P.R('#2f8a58', -2, -2, w + 4, 51); P.R('#f4fff4', 1, 1, w - 2, 1); P.R('#f4fff4', 1, 45, w - 2, 1); P.R('#f4fff4', 1, 1, 1, 45); P.R('#f4fff4', w - 2, 1, 1, 45); P.text('WELCOME TO', 68, 6, '#ffe9b0'); P.big('EDMONTON', 40, 15, '#ffffff', 2); P.text('YOU MADE IT', 24, 36, '#ffe08a'); P.text('ALMOST', 112, 36, '#ffe08a'); veil(P, w + 8, -4, 60, '#a8cce0', 0.2);
       } }
     ]
