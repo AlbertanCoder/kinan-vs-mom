@@ -1408,7 +1408,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 .nextup i{position:absolute;left:0;bottom:0;height:3px;width:var(--f,0%);background:var(--gold)}.nextup.can{border-color:var(--gold);color:var(--gold)}
 .treat-ico{display:inline-block;vertical-align:-3px;margin:-2px 4px -1px 0;image-rendering:pixelated}
 .more.nextbuy b{color:inherit}
-.shopcell{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:7px;min-width:0}.shopcell .mitem.big{min-height:0}#roomBtn{min-height:44px;padding:3px 8px 5px;font-size:15px}#roomBtn.can{box-shadow:inset 0 0 0 2px var(--gold)}
+.shopcell{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:7px;min-width:0}.shopcell.solo{display:contents}.shopcell:not(.solo) .mitem.big{min-height:0;padding:6px 8px 8px}.shopcell:not(.solo) .mitem.big::before{min-height:24px}#roomBtn{min-height:44px;padding:3px 8px 5px;font-size:15px}#roomBtn.can{box-shadow:inset 0 0 0 2px var(--gold)}
 .roomsign{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:54px;padding:6px 14px 8px;text-align:left;font:inherit;color:var(--text);cursor:pointer;background:#a83a78;border:3px solid var(--ink);border-image:var(--px) 1 / 3px;background-clip:padding-box;box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -5px 0 rgba(0,0,0,.26);touch-action:manipulation}
 .roomsign:hover{filter:brightness(1.1)}.roomsign:focus-visible,.rspot:focus-visible,.nextup:focus-visible{outline:4px solid #fff3b0;outline-offset:2px}.roomsign b{display:block;font:400 20px/1.1 var(--display);letter-spacing:.03em}.roomsign small{display:block;font:700 14px/1.2 var(--read)}.roomsign em{font-style:normal}
 .screen .shopcard.can small{color:#241a05;background:var(--gold);padding:1px 9px 2px;border-radius:3px}.screen .shopcard.save{position:relative}.screen .shopcard.save::after{content:'';position:absolute;left:8%;bottom:4px;height:3px;width:84%;background:linear-gradient(90deg,var(--gold) var(--f),rgba(0,0,0,.35) var(--f))}
@@ -11528,7 +11528,7 @@ function menuShow(on, page) {
     $('#galleryBtn').hidden = !owBonusFull;   /* the 3D World 12's memory gallery stays off the live site (the 3D bonus is the four-level sneak peek) */
     menuGo(page || 'main');
   }
-  menuEl.hidden = !on;
+  menuEl.hidden = !on; if (on) menuRoomFit();
   el.menuBtn.setAttribute('aria-expanded', String(!!on));
   if (on && keyboardSeen) { const f = menuEl.querySelector('.mpage:not([hidden]) button:not([hidden])'); if (f) f.focus({ preventScroll: true }); }
 }
@@ -11544,8 +11544,15 @@ function menuGo(page) {
   if (page === 'jump') jumpRefresh();
   if (page === 'settings') settingsRefresh();
   if (page === 'party') partyRefresh();
-  menuEl.dataset.page = page; menuArt(page);
+  menuEl.dataset.page = page; menuArt(page); if (page === 'main') menuRoomFit();
 }
+/* Kinan's room has its own small button under the Shop, where there is a place for it: the menu's first page never scrolls. On a small phone, and on a phone in a level with every
+   button showing, it steps aside (the Shop has a sign to the room right at its top) */
+function menuRoomFit() {
+  const m = $('#menuMain'), c = m.querySelector('.shopcell'); if (menuEl.hidden || m.hidden) return;
+  c.classList.remove('solo'); $('#roomBtn').hidden = false; if (m.scrollHeight > m.clientHeight + 1) { c.classList.add('solo'); $('#roomBtn').hidden = true; }
+}
+window.addEventListener('resize', () => menuRoomFit());
 /* what this menu offers here: Restart while a game runs, Back on the road in a race (first, and far from Restart, which is last there), the World map entry's words */
 function menuRefresh() {
   const g = inGame();
