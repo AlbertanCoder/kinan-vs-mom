@@ -1,4 +1,5 @@
 import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import late
 from lvgen import *
 OUT = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', '..', 'levels') + '/w13/'
 W = {'n': 13, 'treat': 'sushi', 'walk': ['kitsune', 'robot', 'snowball', 'kitsune'], 'fly': ['lantern', 'crane', 'lantern'], 'fish': 'koi'}
@@ -144,7 +145,7 @@ a.run(12); a.ropes(10); a.run(10, fly=True); a.bars(10); a.run(10); a.rings(10);
 a = L.act('THE KEEP')
 a.say(2, 'GLITCHY', '(from the top) Kinan! An old suit of samurai armour WOKE UP! It is guarding me!')
 a.run(6)
-shaft(a, 'glitch', 'samurai', floors=5, conns=['ladder', 'vine'], after=[
+late.samurai(a, 0.5, [
     ['ANNIE', 'He bowed! Kinan, bow back! Samurai bowed before AND after a match, to say thank you.', 3.6],
     ['KINAN', 'Thank you for the match, sir. ...Annie, you are the BEST tour guide ever.', 3.2],
     ['GLITCHY', 'Kinan! Arigato... GOZAIMASU! The WHOLE thing! Just like Annie said!', 3.2],

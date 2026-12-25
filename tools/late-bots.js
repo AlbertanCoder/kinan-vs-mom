@@ -15,7 +15,7 @@ window.X = (() => {
     /* bot(ctx) gives keys; runs until done(ctx) or n frames */
     run(bot, n, o) { K.freeze(false); try { return X.run2(bot, n, o); } finally { K.freeze(true); } },
     run2(bot, n, o) { o = o || {}; const log = []; let f = 0, last = ''; const hp0 = w().P.hp; X.lost = X.lost || 0; let hp = hp0, dead = 0;
-      for (; f < n; f++) { const q = w(), B = X.B(), F = B.lb; const c = { P: q.P, L: q.L, B, F, T: 16, solid: q.solid, tileAt: q.tileAt, f, cx: q.P.x + q.P.w / 2, feet: q.P.y + q.P.h };
+      for (; f < n; f++) { const q = w(), B = X.B(), F = B.lb || {}; const c = { P: q.P, L: q.L, B, F, T: 16, solid: q.solid, tileAt: q.tileAt, f, cx: q.P.x + q.P.w / 2, feet: q.P.y + q.P.h };
         X.step(bot(c)); const P = w().P; if (P.hp < hp) { log.push([f, 'hurt', F.last || F.st, F.st, Math.round(P.x), Math.round(P.y), B.hits]); X.lost += hp - P.hp; } if (P.dead && !X.wd) { dead++; log.push([f, 'DEAD']); } X.wd = P.dead; hp = P.hp;
         if (o.log && F.st !== last) { log.push([f, F.st, B.hits]); last = F.st; }
         if (B.state === 'friend' && !o.on || o.stop && o.stop(B)) break; }
@@ -25,6 +25,7 @@ window.X = (() => {
   return X;
 })();
 // policies: what a good player does, from what can be seen on the screen
+const clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
 window.BOTS = {
   frog(o) { let jh = 0; o = o || {}; return (c) => {
     const { P, B, F } = c, k = {}, fl = F.floor, cx = c.cx, D = F.dir, st = F.st; const jump = () => { if (P.onGround) jh = 14; };
@@ -42,6 +43,14 @@ window.BOTS = {
       const w = F.waves.find((v) => Math.abs(v.x - cx) < 34 && Math.sign(cx - v.x) === Math.sign(v.v)); if (w) jump();
     }
     if (jh > 0) { k.jump = 1; jh--; } return k; }; },
+  samurai() { let jh = 0; return (c) => {
+    const { P, F } = c, k = {}, cx = c.cx, st = F.st, mid = (F.lo + F.hi) / 2; const go = (x, tol) => { if (cx < x - tol) k.right = 1; else if (cx > x + tol) k.left = 1; else return true; return false; };
+    if (P.s2bar) { if (st !== 'gather' && st !== 'storm') k.down = 1; return k; }
+    if (st === 'draw' || st === 'dash') { if (F.line === 'high') { if (st === 'dash' || F.t < 24) k.down = 1; } else if (P.onGround && (st === 'draw' ? F.t <= 3 : F.n < 2)) jh = 14; }
+    else if (st === 'gather') { if (go(clampTo(cx, F.bar.x0 + 16, F.bar.x1 - 16), 6) && P.onGround && F.t < 60) jh = 16; }
+    else if (st === 'bow') k.down = 1; else if (st === 'storm') { if (P.onGround) jh = 16; }
+    else go(mid + (F.side ? -40 : 40), 20);
+    if (jh > 0) { k.jump = 1; jh--; } return k; }; },
   idle() { return () => ({}); }
 };
 /* a climb by waypoints: ['walk', k] ['up', k, row] (ladder or vine) ['hop', k, row] ['bar', k0, k1] ... ; k: columns from the tower's left wall */
@@ -52,9 +61,17 @@ window.CLIMB = (steps, o) => { let i = 0, jh = 0, wait = 0, tr = [], t0 = 0; o =
   if (s[0] === 'walk') { if (go(5)) next(); }
   else if (s[0] === 'up') { const r = s[2] * 16; if (c.feet <= r + 1 && P.onGround) { next(); return k; } if (go(3) || P.s2climb) { k.left = k.right = 0; k.up = 1; } }
   else if (s[0] === 'hop') { const r = s[2] * 16; if (P.onGround && Math.abs(c.feet - r) < 3 && Math.abs(cx - x) < (s[3] || 14)) { next(); return k; } go(4); if (P.onGround && c.feet > r + 3 && Math.abs(cx - x) < (s[4] || 60)) jh = 16; else if (P.onGround && Math.abs(c.feet - r) < 3 && !c.solid(Math.floor((cx + (k.right ? 14 : -14)) / 16), Math.floor((c.feet + 4) / 16)) && c.tileAt(Math.floor((cx + (k.right ? 14 : -14)) / 16), Math.floor((c.feet + 4) / 16)) !== 7) jh = 16; if (jh > 0) { k.jump = 1; jh--; } }
+  else if (s[0] === 'rope') {   /* ['rope', k, row, k2]: up the rope at k to over the floor at row, swing towards k2 and let go */
+    const r = s[2] * 16, x2 = X0 + s[3] * 16 + 8, R = P.s2rope;
+    if (!R) { if (P.onGround && c.feet <= r + 1) { next(); return k; } if (P.onGround) { if (go(5)) jh = 14; } else if (wait) { if (cx < x2) k.right = 1; else k.left = 1; } if (jh > 0) { k.jump = 1; jh--; } }
+    else { wait = 1; const d = x2 > cx ? 1 : -1; if (R.r > 60 && P.y > r - 74) k.up = 1; else { const w = R.om > 0 ? 1 : -1; if (w > 0) k.right = 1; else k.left = 1; const out = Math.sin(R.th) * R.r * Math.sign(x2 - R.ax); if (out > 26 && w === Math.sign(x2 - R.ax) && P.y + 16 < r - 6) { k.jump = 1; } } } }
+  else if (s[0] === 'bar') {   /* ['bar', k0, k1, row]: jump up into the bars at k0, hand over hand to k1 */
+    const x1 = X0 + s[2] * 16 + 8, d = x1 > x ? 1 : -1; if (P.onGround && (cx - x1) * d > -14 && c.feet <= s[3] * 16 + 4) { next(); return k; }
+    if (P.s2bar) { wait = 1; if (d > 0) k.right = 1; else k.left = 1; } else if (!wait) { if (go(5) && P.onGround) jh = 12; if (jh > 0) { k.jump = 1; jh--; } } else { if (d > 0) k.right = 1; else k.left = 1; if (P.onGround && c.feet > s[3] * 16 + 8) wait = 0; } }
   else if (s[0] === 'fn') { const r = s[2](c, k, x, go); if (r === true) next(); else return r || k; }
   return k; }; f.tr = tr; return f; };
 window.TOWERS = {
   old: [['walk', 24], ['up', 24, 6], ['walk', 3], ['up', 3, 0], ['walk', 24], ['up', 24, -6], ['walk', 3], ['up', 3, -12], ['walk', 24], ['up', 24, -18], ['walk', 3], ['up', 3, -24]],
+  samurai: [['up', 25, 6], ['rope', 13, 0, 8], ['up', 2, -6], ['bar', 6, 23, -6], ['hop', 25, -9], ['hop', 21, -12], ['rope', 13, -18, 8], ['up', 1, -24]],
   frog: [['up', 25, 6], ['walk', 3], ['hop', 2, 3], ['hop', 3, 0], ['walk', 25], ['up', 25, -6], ['hop', 4, -6], ['hop', 2, -9], ['hop', 3, -12], ['up', 25, -18], ['up', 1, -24]]
 };

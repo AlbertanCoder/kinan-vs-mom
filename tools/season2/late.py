@@ -2,6 +2,7 @@
 were lvgen.shaft (the same six floors and ladders) and all four yards lvgen.arena (the same shelves and holes). Now each is built round its own fight
 (index.html, THE BOSSES OF WORLDS 12 TO 15), and each tower goes up its own way, with the move of its world:
   frog()      12  slabs with a crawl under a low beam, broken ledges, vines at changing ends; at the top the flooded hall with its lily pads
+  samurai()   13  ropes that hang down through the floors (climb, swing, let go) and a long row of monkey bars; at the top one smooth hall
 A tower: 28 columns between two walls, the top floor at row S; s2boss.lb holds what the fight needs (columns of the act)."""
 from lvgen import GROUND
 def tower(a, look, summit, lb, S=-24, spd=None, after=None, gate=24):
@@ -31,3 +32,17 @@ def frog(a, spd, after):
     a.boss['lb'] = {'water': [L0 + 4, L0 + 19], 'pads': 4, 'hatch': [L0, L0 + 2]}
     canes(a, L0, [(18, 11), (10, 5), (12, 5), (14, 5), (25, 8), (1, 2), (11, -1), (13, -1), (19, -1), (21, -1), (25, -4), (17, -7), (11, -7), (5, -7), (10, -13), (12, -13), (14, -13), (16, -13), (12, -19), (16, -19)])
     a.foe(L0 + 16, r=3, fly=True); a.foe(L0 + 9, r=-10, fly=True)
+
+def samurai(a, spd, after):
+    S = -24; L0 = tower(a, 'glitch', 'samurai', {'hatch': None}, S, spd, after)
+    # floor 1, and a rope that hangs down through the hole in floor 2: climb it, swing, let go
+    shelf(a, L0, 0, 27, 6); a.ladders.append([L0 + 25, 6, 11]); shelf(a, L0, 0, 9, 0); shelf(a, L0, 17, 27, 0); a.l_ropes.append([L0 + 13, -5, 10])
+    # floor 3: two landings, and the monkey bars between them
+    a.ladders.append([L0 + 2, -6, -1]); shelf(a, L0, 0, 6, -6); shelf(a, L0, 21, 27, -6); a.l_bars.append([L0 + 5, L0 + 22, -10])
+    # up the steps on the right to floor 4, the second rope up to floor 5
+    shelf(a, L0, 24, 27, -9); shelf(a, L0, 0, 23, -12); shelf(a, L0, 0, 9, -18); shelf(a, L0, 17, 27, -18); a.l_ropes.append([L0 + 13, -23, 10])
+    # the top hall: one smooth floor
+    a.ladders.append([L0 + 1, S, -19]); shelf(a, L0, 0, 2, S); a.sol(L0 + 3, S, L0 + 27, S)
+    a.boss['lb'] = {'hatch': [L0, L0 + 2]}
+    canes(a, L0, [(6, 11), (14, 11), (19, 5), (13, 1), (13, -2), (5, -1), (22, -1), (24, -1), (9, -7), (12, -7), (15, -7), (18, -7), (25, -10), (18, -13), (8, -13), (13, -16), (13, -20), (22, -19), (24, -19), (5, -19)])
+    a.foe(L0 + 20, r=3, fly=True); a.foe(L0 + 5, r=-15, fly=True)
