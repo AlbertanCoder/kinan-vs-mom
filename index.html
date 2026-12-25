@@ -13342,6 +13342,35 @@ LONG_ROOMS['3-1'] = (() => {
   };
 })();
 /* ---- 3-1: done ---- */
+/* ---- 3-2 ---- */
+LONG_ROOMS['3-2'] = (() => {
+  const car = (B, x, y, c, k, t) => { const j = k > 0.1 ? (t >> 1) % 2 : 0; y -= j; if (B.N) { B.R(ROOM_OUT, x - 1, y - 13, 42, 10); B.poly(ROOM_OUT, [x + 7, y - 12, x + 12, y - 22, x + 29, y - 22, x + 36, y - 12]); } B.poly(c, [x + 9, y - 12, x + 13, y - 21, x + 28, y - 21, x + 34, y - 12]); B.R('#bfe4f4', x + 13, y - 19, 6, 6); B.R('#bfe4f4', x + 21, y - 19, 8, 6); B.R(c, x, y - 12, 40, 8); B.R(B.lit(c, 0.4), x, y - 12, 40, 1); B.R(B.lit(c, -0.25), x, y - 6, 40, 2); for (const q of [9, 31]) { B.disc(ROOM_OUT, x + q, y - 4, 5); B.disc('#8a8aa0', x + q, y - 4, 2); } B.R('#ffe9a0', x + 37, y - 11, 3, 3); if (k) B.glow('rgba(255,236,160,.9)', x + 40, y - 9, 26, k); };
+  return { haze: ['#a8608c', 0.14], old: ['#2c1c40', 0.2],
+    rooms: [
+      { c: [70, 90], still(B) {   /* THE CAR CARRIER */
+        for (const x of [104, 176, 262]) B.rod('#8a88b0', x, 112, x, 162, 4); B.R('#5a5a78', 96, 176, 176, 6); for (const x of [118, 142, 236]) { B.disc(ROOM_OUT, x, 184, 8); B.disc('#5a5a78', x, 184, 6); B.disc('#c8c8d8', x, 184, 2); }
+        B.sign('NEW CARS', 20, 118, 58, 14, '#ffd35c', '#5a2a3a'); B.rod('#8a88b0', 48, 133, 48, 176, 3);
+      }, live(B, t, kx, ky, w, lit) { car(B, 104, 160, '#e8604a', lit(0, 0), t); car(B, 184, 160, '#4ab088', lit(0, 1), t); car(B, 136, 112, '#ffd35c', lit(0, 2), t); car(B, 204, 112, '#8a7ae0', lit(0, 3), t); } },
+      { c: [91, 112], still(B) {   /* THE TRUCK WASH, cut open */
+        B.box('#4a8ab8', 34, 96, 284, 96); B.fade(36, 98, 280, 92, ['#3a6a98', '#5aa8cc']); for (let y = 104; y < 190; y += 12) for (let x = 36 + (y % 24 ? 10 : 0); x < 314; x += 20) B.R('rgba(255,255,255,.14)', x, y, 18, 1);
+        B.box('#e8604a', 96, 34, 160, 24); B.text('TRUCK WASH', 106, 40, '#fff6e4', 3); for (const x of [112, 238]) B.rod('#8a88b0', x, 58, x, 80, 3);
+        for (const x of [86, 150, 214]) { B.R('#2c4a70', x - 15, 98, 30, 5); } B.box('#ffd35c', 40, 140, 22, 40); B.text('SOAP', 43, 156, '#5a2a3a'); B.sign('RINSE', 256, 104, 44, 12, '#8ad8f0', '#1c3a5a');
+      }, live(B, t, kx, ky, w, lit) { const C = ['#ff5a7a', '#ffc23c', '#5ad08a']; for (let q = 0; q < 3; q++) { const x = 86 + q * 64, k = lit(1, q), sp = t * (k ? 0.5 : 0.09) + q; B.rod('#d8dcec', x, 103, x, 190, 3); for (let y = 0; y < 8; y++) { const r = 12 + Math.sin(sp + y * 1.3) * 3, yy = 112 + y * 10; if (B.N) B.disc(ROOM_OUT, x, yy, r + 1, 6); B.disc(y % 2 ? C[q] : B.lit(C[q], 0.3), x, yy, r, 5); B.R('#ffffff', x + Math.sin(sp * 1.4 + y) * r * 0.7 - 1, yy - 2, 3, 2); } }
+        for (let q = 0; q < 16; q++) { const f = ((t + q * 23) % 170) / 170; B.disc('rgba(255,255,255,.42)', 50 + (q * 61) % 250 + Math.sin(f * 8 + q) * 5, 188 - f * 88, 1 + q % 4); }
+      }, front(B, t, kx, ky) { for (let q = 0; q < 17; q++) { const x = 66 + q * 11, d = Math.abs(x - kx), y = 189 - (q * 5) % 5 + (d < 14 && ky > 180 ? 5 : 0); B.disc('rgba(255,255,255,.86)', x, y, 4 + q % 3); B.R('#ffffff', x - 2, y - 2, 2, 1); } } },
+      { c: [113, 121], still(B) { for (const [x, y] of [[14, 185], [14, 174], [62, 185], [62, 174], [62, 163]]) { B.disc(ROOM_OUT, x, y, 13, 6); B.disc('#4a4a60', x, y - 1, 12, 5); B.disc(ROOM_OUT, x, y - 2, 5, 2); } B.sign('TIRES', 84, 122, 44, 14, '#ffd35c', '#5a2a3a'); B.rod('#8a88b0', 106, 137, 106, 192, 3); } },
+      { c: [242, 269], still(B) {   /* THE MUD: the road crew has a sign for everything */
+        B.sign('ROAD CLOSED', 18, 92, 84, 16, '#ff9a3c', '#3a1a20'); B.sign('TRY THE TRUCKS', 14, 110, 92, 14, '#fff4dc', '#8a3a48'); for (const x of [26, 94]) B.rod('#8a88b0', x, 124, x, 192, 3);
+        for (const x of [212, 282]) B.rod('#8a88b0', x, 102, x, 192, 4);
+        for (const [x, w] of [[112, 80], [208, 80], [304, 80]]) { B.R('#6a4630', x, 200, w, 40); B.R('#a87848', x, 200, w, 2); for (let q = 0; q < 9; q++) B.R(q % 2 ? '#8a5e3c' : '#583826', x + 4 + (q * 17) % (w - 14), 206 + (q * 7) % 26, 9, 2); }
+      }, live(B, t) { for (const x of [18, 100]) if ((t >> 4) % 2 === (x > 50 ? 1 : 0)) { B.ball('#ffb03c', x, 88, 4); B.glow('rgba(255,190,80,.9)', x, 88, 22, 0.7); } for (let q = 0; q < 6; q++) { const f = ((t + q * 37) % 140) / 140, x = 124 + (q % 3) * 96 + (q * 23) % 50; if (f > 0.6) B.disc('#a87848', x, 201, 2 + (f - 0.6) * 9, 1 + (f - 0.6) * 6); } } }
+    ],
+    skin: [[73, 11, 74, 11, (B, w, h) => { B.R(ROOM_OUT, 0, 0, w, h); B.R('#ffb03c', 1, 1, w - 2, h - 2); for (let x = -4; x < w; x += 12) B.poly('#3a2a44', [Math.max(1, x), h - 2, Math.max(1, x + 5), 1, Math.min(w - 1, x + 10), 1, Math.min(w - 1, x + 5), h - 2]); B.R('#ffffff', 0, 0, w, 1); }],
+      [76, 10, 86, 10, (B, w, h) => { B.R(ROOM_OUT, 0, 0, w, h); B.R('#e8e0f0', 0, 0, w, 3); B.R('#3f8ad8', 1, 4, w - 2, 9); B.R('#8ac0f8', 1, 4, w - 2, 1); for (let x = 6; x < w; x += 14) B.R('#1c4a88', x, 7, 6, 4); }], [87, 9, 89, 11, (B, w, h) => { B.R(ROOM_OUT, 0, 0, w, h - 6); B.R('#3f8ad8', 1, 1, w - 2, h - 9); B.R('#ffffff', 0, 0, w, 1); B.R('#8ac0f8', 1, 1, w - 2, 3); B.R('#bfe4f4', 22, 7, 22, 14); B.R('#ffffff', 22, 7, 22, 1); B.R('#1c4a88', 1, 28, w - 2, 3); B.R('#ffe9a0', w - 5, 31, 4, 5); B.disc(ROOM_OUT, 24, 40, 8); B.disc('#5a5a78', 24, 40, 6); B.disc('#c8c8d8', 24, 40, 2); }],
+      [93, 5, 110, 5, ROOM_SKIN.body('#d8504a')]]
+  };
+})();
+/* ---- 3-2: done ---- */
 /* (the longer levels: done) */
 const roomKept = { id: '', N: false, pics: new Map(), pens: {} };
 function roomPic(R, N, haze) {   /* the still part of one place: painted once, thrown away with the level */
@@ -30200,6 +30229,15 @@ function drawTwists() {   /* in the level, before the foes and Kinan */
 }
 function drawRoller(m, x, y) {   /* World 9's rollers: the roof of a horse carriage, the seat of an office chair, the deck of a scooter */
   const dir = m.dir || 1, w = m.w, step = Math.floor(L.tw.t / 8) % 2;
+  if (m.look === 'truck') {   /* 3-2 (2026-12-25): a truck that creeps through the mud, up to its axles; its flat roof is the way over */
+    const c = ['#d8504a', '#3f8ad8', '#e0a83c'][Math.floor(m.xa / T) % 3], R = (k, a, b, p, q) => { ctx.fillStyle = k; ctx.fillRect(Math.round(x + a), Math.round(y + b), p, q); }, cab = dir > 0 ? w : -20, j = step;
+    ctx.save(); ctx.beginPath(); for (let q = twCol(m.x - 26); q <= twCol(m.x + w + 26); q++) ctx.rect(x + q * T - Math.round(m.x), y - 4, T, solid(q, 12) ? 196 - y : 100); ctx.clip();   /* its wheels are in the hole, not on the road */
+    R('#1b1220', -1, 0, w + 2, 45); R(c, 0, 5, w, 36); R('#f8f0e4', 0, 0, w, 4); R('#ffffff', 0, 0, w, 1); R('rgba(0,0,0,.24)', 0, 36, w, 5); R('rgba(255,255,255,.28)', 0, 5, w, 1); for (let q = 7; q < w; q += 8) R('rgba(0,0,0,.14)', q, 7, 1, 28);
+    R('#fff4dc', w / 2 - 13, 14, 26, 11); R('#1b1220', w / 2 - 13, 25, 26, 1); ctx.fillStyle = c; ctx.font = 'bold 8px monospace'; ctx.fillText('SLOW', Math.round(x + w / 2 - 10), Math.round(y + 23));
+    R('#1b1220', cab, 11 + j, 20, 34); R(c, cab + 1, 12 + j, 18, 30); R('#bfe4f4', cab + (dir > 0 ? 8 : 3), 15 + j, 9, 9); R('#ffffff', cab + (dir > 0 ? 8 : 3), 15 + j, 9, 1); R('#ffe9a0', cab + (dir > 0 ? 17 : 0), 30 + j, 3, 4);
+    for (const q of [8, w - 10, cab + 10]) { R('#1b1220', q - 7, 40, 14, 14); R('#5a5a78', q - 3, 44, 6, 6); }
+    R('#6a4630', -8 + (dir > 0 ? 0 : -18), 49, w + 34, 20); for (let q = 0; q < w + 28; q += 9) R('#a87848', q - 6 + (dir > 0 ? 0 : -18) + (step ? 3 : 0), 49, 5, 2); ctx.restore(); return;
+  }
   if (m.look === 'carriage') {
     /* its wheels stand on the street UNDER its roof (Shad 2026-11-14: bump a gift block from the roof and the wheels and the
        horse jumped up onto the blocks: the search took the first solid tile from the top of the screen, the bumped block) */

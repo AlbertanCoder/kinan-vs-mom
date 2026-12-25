@@ -213,17 +213,17 @@ window.KV_LOOKS.w03 = function (K) {
     layers: [{ p: 0.05, w: 880, y: -270, h: 420, paint: roadClouds }, { p: 0.13, w: 760, y: 90, h: 102, paint: roadFar }, { p: 0.34, w: 1100, y: 10, h: 182, paint: roadMain, live(P, x, t, W) { const X = x + 143; if (X > -20 && X < W + 20) for (let q = 0; q < 4; q++) { const f = (t / 110 + q / 4) % 1; P.g.globalAlpha = (1 - f) * 0.5; P.R('#ffe8d8', X + Math.sin(f * 7 + q) * 3, 82 - f * 30, 3 + f * 5, 3); } P.g.globalAlpha = 1; } }],
     tile: roadTile, caps: ['#6a6290', '#ffd8a0', '#443c64', 6], under: { w: 500, paint: roadUnder },
     dress: [
-      { at: [7, 9, 11, 11], m: [0, 0, 6, 0], paint: pickup('#3f9ad0') }, { at: [48, 9, 52, 11], m: [0, 0, 6, 0], paint: pickup('#e8604a') }, { at: [128, 9, 132, 11], m: [0, 0, 6, 0], paint: pickup('#4ab088') }, { at: [153, 9, 157, 11], m: [0, 0, 6, 0], paint: pickup('#a86ad0') }, { at: [193, 9, 197, 11], m: [0, 0, 6, 0], paint: pickup('#f0b03c') },
+      { at: [7, 9, 11, 11], m: [0, 0, 6, 0], paint: pickup('#3f9ad0') }, { at: [48, 9, 52, 11], m: [0, 0, 6, 0], paint: pickup('#e8604a') }, { at: [181, 9, 185, 11], m: [0, 0, 6, 0], paint: pickup('#4ab088') }, { at: [206, 9, 210, 11], m: [0, 0, 6, 0], paint: pickup('#a86ad0') }, { at: [274, 9, 278, 11], m: [0, 0, 6, 0], paint: pickup('#f0b03c') },
       boom(20, 23, 5, 32), boom(121, 126, 5, 32), boom(162, 165, 5, 32),
-      { at: [15, 8, 22, 11], m: [0, 0, 6, 0], paint: vacTruck('#e8604a') }, { at: [81, 8, 88, 11], m: [0, 0, 6, 0], paint: vacTruck('#3f8ad8', 'GULP') }, { at: [116, 8, 123, 11], m: [0, 0, 6, 0], paint: vacTruck('#f08a3c') }, { at: [161, 8, 168, 11], m: [0, 0, 6, 0], paint: vacTruck('#4ab088', 'WATER') },
-      { at: [28, 8, 38, 11], m: [0, 0, 6, 0], paint: pipeTruck('#4ab088', ['#e8a0b0', '#8ad0f0', '#f0d07a']) }, { at: [93, 8, 103, 11], m: [0, 0, 6, 0], paint: pipeTruck('#a86ad0', ['#f0d07a', '#e8a0b0', '#8ad0f0']) }, { at: [174, 8, 184, 11], m: [0, 0, 6, 0], paint: pipeTruck('#e8604a', ['#8ad0f0', '#f0d07a', '#a8e0a0']) },
-      { at: [55, 7, 67, 11], m: [0, 0, 6, 0], paint: semi('#d8486a', 128, 'SNACKS') }, { at: [135, 7, 147, 11], m: [0, 0, 6, 0], paint: semi('#3f8ad8', 0, 'PILLOWS') },
-      { at: [78, 10, 79, 11], paint: barrier }, { at: [113, 10, 114, 11], paint: barrier },
-      { at: [158, 2, 160, 2], m: [4, 0, 4, 150], paint(P, w, h) { P.R('rgba(46,28,70,.9)', 21, 14, 7, 130); P.R('rgba(168,140,190,.9)', 22, 14, 2, 130); P.R(OUT, -3, 0, w + 6, 17); P.R('#2f8a78', -2, 1, w + 4, 14); P.R('#ffffff', -3, 0, w + 6, 1); P.R('#a8f0d0', -2, 1, w + 4, 1); P.R('#1c5a58', -2, 13, w + 4, 2); P.big('SLOW', 13, 5, '#ffffff'); } },
-      { at: [199, 7, 208, 7], m: [3, 0, 3, 64], paint(P, w, h) {   /* the big board that says he has arrived */
+      { at: [15, 8, 22, 11], m: [0, 0, 6, 0], paint: vacTruck('#e8604a') }, { at: [134, 8, 141, 11], m: [0, 0, 6, 0], paint: vacTruck('#3f8ad8', 'GULP') }, { at: [169, 8, 176, 11], m: [0, 0, 6, 0], paint: vacTruck('#f08a3c') }, { at: [214, 8, 221, 11], m: [0, 0, 6, 0], paint: vacTruck('#4ab088', 'WATER') },
+      { at: [28, 8, 38, 11], m: [0, 0, 6, 0], paint: pipeTruck('#4ab088', ['#e8a0b0', '#8ad0f0', '#f0d07a']) }, { at: [146, 8, 156, 11], m: [0, 0, 6, 0], paint: pipeTruck('#a86ad0', ['#f0d07a', '#e8a0b0', '#8ad0f0']) }, { at: [227, 8, 237, 11], m: [0, 0, 6, 0], paint: pipeTruck('#e8604a', ['#8ad0f0', '#f0d07a', '#a8e0a0']) },
+      { at: [55, 7, 67, 11], m: [0, 0, 6, 0], paint: semi('#d8486a', 128, 'SNACKS') }, { at: [188, 7, 200, 11], m: [0, 0, 6, 0], paint: semi('#3f8ad8', 0, 'PILLOWS') },
+      { at: [131, 10, 132, 11], paint: barrier }, { at: [166, 10, 167, 11], paint: barrier },
+      { at: [211, 2, 213, 2], m: [4, 0, 4, 150], paint(P, w, h) { P.R('rgba(46,28,70,.9)', 21, 14, 7, 130); P.R('rgba(168,140,190,.9)', 22, 14, 2, 130); P.R(OUT, -3, 0, w + 6, 17); P.R('#2f8a78', -2, 1, w + 4, 14); P.R('#ffffff', -3, 0, w + 6, 1); P.R('#a8f0d0', -2, 1, w + 4, 1); P.R('#1c5a58', -2, 13, w + 4, 2); P.big('SLOW', 13, 5, '#ffffff'); } },
+      { at: [280, 7, 289, 7], m: [3, 0, 3, 64], paint(P, w, h) {   /* the big board that says he has arrived */
         for (const x of [14, w - 20]) { P.R(OUT, x - 1, 44, 9, 36); P.R('#a8704c', x, 44, 7, 36); P.R('#e8b080', x, 44, 2, 36); } P.R(OUT, -3, 0, w + 6, 48); P.R('#c88a54', -2, 0, w + 4, 7); P.R('#fff0c8', -3, 0, w + 6, 1); P.R('#f0b880', -2, 1, w + 4, 2); P.R('#8a5236', -2, 6, w + 4, 1); P.fadeV(0, 8, w, 37, ['#ff9a7a', '#ffc87a', '#ffeaa8'], 5); P.poly('#6a3c78', [0, 45, 0, 34, 26, 24, 50, 36, 84, 26, 120, 36, w, 28, w, 45]); for (let q = 0; q < 9; q++) S.pine(P, 8 + q * 18, 45, 14 + (q * 7) % 9, '#3f6a5a', { out: '#243c40' }); P.big('WELCOME', w / 2 - 25, 13, '#5a2c5c', 1, true); P.R('#8a5236', -2, 45, w + 4, 2);
       } }
-    ]
+    ].concat(K.place('3-2'))
   };
 
   /* ======================= 3-3 CAMP BREAKFAST: five in the morning, and somebody is already frying ======================= */

@@ -10,7 +10,8 @@ const LEVELS: Level[] = [
   { id: '2-5', cols: 291, parts: [[57, 118], [224, 263]], flag: 225, was: 15.9 },
   { id: '2-6', cols: 297, parts: [[52, 101], [239, 269]], flag: 240, was: 18.1 },
   { id: '2-7', cols: 304, parts: [[54, 113], [249, 276]], flag: 250, was: 19.4 },
-  { id: '3-1', cols: 297, parts: [[79, 131], [242, 269]], flag: 243, was: 18.9 }
+  { id: '3-1', cols: 297, parts: [[79, 131], [242, 269]], flag: 243, was: 18.9 },
+  { id: '3-2', cols: 297, parts: [[70, 122], [242, 269]], flag: 243, was: 19.0, via: [[51, 8], [56, 6, 60]] }
 ];
 
 type Run = { sec: number; cleared: boolean; falls: number; deaths: number; hurt: number; passed: Record<string, number>; log: unknown[] };
