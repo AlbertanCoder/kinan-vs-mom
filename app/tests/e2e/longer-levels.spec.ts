@@ -9,7 +9,9 @@ const NEW: { id: string; from: number; to: number; cols: number }[] = [
   { id: '1-6', from: 162, to: 269, cols: 297 },
   { id: '1-7', from: 162, to: 269, cols: 297 },
   { id: '1-8', from: 189, to: 296, cols: 324 },
-  { id: '2-1', from: 162, to: 269, cols: 297 }
+  { id: '2-1', from: 162, to: 269, cols: 297 },
+  { id: '2-2', from: 162, to: 269, cols: 297 },
+  { id: '2-3', from: 162, to: 269, cols: 297 }
 ];
 
 for (const look of [1, 0]) {
@@ -124,5 +126,40 @@ test('2-1: every bus honks its own note, the bus wash foams him up and lets him 
     return { honked, choir, foam, clean, on, popped, over: P.x - x0, riding: P.y + P.h === bus.y, dead: !!P.dead };
   });
   expect(r).toMatchObject({ honked: [1, 2, 3, 0], choir: true, clean: true, on: true, popped: true, riding: true, dead: false }); expect(r.foam).toBeGreaterThan(20); expect(r.over).toBeGreaterThan(40);
+  expect(errors).toEqual([]);
+});
+
+test('2-2: six lockers bang open one after the other, a slide through the bottles is a STRIKE, a slamming door stops him, shoves nobody under it and lets him through', async ({ page }) => {
+  const errors = await boot(page, 1);
+  const r = await page.evaluate(() => {
+    const k = (window as unknown as Win).__k11; k.playLevel('2-2'); k.storyStop(); k.clearFoes(); k.freeze(false);
+    const { P, L } = k.petWorld(), N = { right: false, left: false, jump: false }, toy = (n: string) => L.fun!.play.find((q) => q.kind === n)!;
+    const bang = toy('bang'), bowl = toy('bowl'), open: number[] = []; let party = 0, strike = 0;
+    for (const c of bang.at as number[]) { k.place(bang.x + c * 16 + 7, 170); k.step(6, N); open.push(bang.seen.size || 6); party = Math.max(party, bang.won); }
+    k.place(bowl.x - 20, 100); for (let i = 0; i < 100; i++) { k.step(1, { right: true }); strike = Math.max(strike, bowl.won); }
+    const down = (bowl.p as { n: number }[]).filter((p) => p.n).length;
+    const door = (L.tw as unknown as { fws: { c: number; shut: boolean }[] }).fws[0], shutNow = (v: boolean): void => { for (let i = 0; i < 400 && door.shut !== v; i++) k.step(1, N); };
+    k.place((door.c - 2) * 16, 170); shutNow(false); shutNow(true); k.step(30, { right: true }); const stopped = P.x + P.w <= door.c * 16 + 1; shutNow(false); k.step(14, { right: true }); const through = P.x > door.c * 16;
+    k.step(1, N); shutNow(true); shutNow(false); k.place(door.c * 16 + 4, 170); shutNow(true); k.step(2, N); const out = P.x + P.w <= door.c * 16 + 1 || P.x >= (door.c + 1) * 16 - 1;
+    return { open, party: party > 0, strike: strike > 0, down, stopped, through, out, hp: P.hp === P.max };
+  });
+  expect(r).toEqual({ open: [1, 2, 3, 4, 5, 6], party: true, strike: true, down: 8, stopped: true, through: true, out: true, hp: true });
+  expect(errors).toEqual([]);
+});
+
+test('2-3: three taps make the paper volcano go off, his running lights all eight lamps of the wheel, the pads carry him over all three holes', async ({ page }) => {
+  const errors = await boot(page, 1);
+  const r = await page.evaluate(() => {
+    const k = (window as unknown as Win).__k11; k.playLevel('2-3'); k.storyStop(); k.clearFoes(); k.freeze(false);
+    const { P } = k.petWorld(), N = { right: false, left: false, jump: false }, R = { right: true }, toy = (n: string) => k.petWorld().L.fun!.play.find((q) => q.kind === n)!;
+    const mix = toy('mix'), wheel = toy('wheel'), taps: number[] = [];
+    for (const i of [2, 0, 1]) { k.place(mix.x + (mix.at as number[])[i] * 16 + 3, 170); k.step(4, N); k.step(1, { jump: true, tapJump: true }); k.step(22, { jump: true, tapJump: false }); k.step(30, N); taps.push((mix.in as number[]).length); }
+    const went = (mix.go as number) > 0, kind = mix.kind2; k.step(220, N); const calm = mix.go === 0 && (mix.in as number[]).length === 0;
+    k.place(wheel.x + 40, 170); let lit = 0, won = 0; for (let i = 0; i < 400 && !won; i++) { const x = P.x > wheel.x + 100 ? N : R; k.step(1, { right: x === R, left: false }); lit = Math.max(lit, wheel.lit as number); won = Math.max(won, wheel.won); }
+    const hp = P.hp; k.place(229 * 16, 170); k.step(4, N); let low = 0, flights = 0, up = false;
+    for (let i = 0; i < 260 && P.x < 258 * 16; i++) { const at = P.x / 16 + 1, go = P.onGround && at > 233.4 && at < 234.4; k.step(1, { right: true, jump: go || P.vy < 0, tapJump: go }); if (P.vy < -9 && !up) flights++; up = P.vy < -2; low = Math.max(low, P.y); }
+    return { taps, went, kind, calm, lit, won: won > 0, flights, over: P.x > 257 * 16, hp: P.hp === hp, low: low < 192 };
+  });
+  expect(r).toEqual({ taps: [1, 2, 3], went: true, kind: 2, calm: true, lit: 8, won: true, flights: 2, over: true, hp: true, low: true });
   expect(errors).toEqual([]);
 });

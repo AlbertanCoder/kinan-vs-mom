@@ -13304,6 +13304,152 @@ TOY.wash = {
 RIDE_OWN.soap = (B, m, x, y) => { const c = x + m.w / 2, k = m.n ? Math.sin(m.n * 0.9) : 0; B.g.save(); B.g.globalAlpha = 0.35; B.oval('#a8e8ff', c, y + 13, 25 + k, 14); B.g.globalAlpha = 1; B.R('#ffffff', c - 15, y, 30, 1); for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; B.R(['#ffffff', '#ffc0e8', '#a8f0ff', '#fff0a0'][i % 4], c + Math.cos(a) * (25 + k) - 1, y + 13 + Math.sin(a) * 13.5 - 1, 2, 2); } B.oval('#ffffff', c - 13, y + 7, 5, 2.5); B.R('#ffffff', c + 12, y + 18, 4, 2); B.g.restore(); };
 /* a small bus on the hook of the crane */
 RIDE_OWN.crane = (B, m, x, y) => { const c = x + m.w / 2, j = Math.round((m.x0 / T - 233) / 8), i = [1, 0, 3][j]; inkBox(B, '#5a6484', c - 9, 11, 18, 7); for (const q of [c - 6, c + 6]) { B.disc(INK, q, 10, 3); B.disc('#c8cede', q, 10, 2); } B.R(INK, c - 1, 18, 2, y - 50); B.R('#ffd35c', c - 4, y - 34, 8, 6); B.ln(INK, c, y - 28, x + 5, y, 1); B.ln(INK, c, y - 28, x + m.w - 6, y, 1); miniBus(B, x, y, m.w, 30, BUS_C[i], j + 5); };
+
+/* ---- 2-2 HALLWAY RUSH goes on: lockers full of surprises, the janitor's den, the sock slide, the slamming doors ---- */
+const LOCK_C = ['#f4b83c', '#e8665a', '#4a9ac0', '#5ab088', '#9a70c0', '#f08a4a'];
+const hallLock = (B, x, y, w, h, c) => { inkBox(B, c, x, y, w, h); B.R(mixCol(c, '#ffffff', 0.42), x, y, w, 1); for (let q = 0; q < 3; q++) B.R(mixCol(c, '#150d2a', 0.45), x + 4, y + 4 + q * 3, w - 8, 1); if (h > 40) for (let q = 0; q < 2; q++) B.R(mixCol(c, '#150d2a', 0.45), x + 4, y + h - 9 + q * 3, w - 8, 1); B.R('#fff0b8', x + w - 5, y + Math.round(h * 0.5) - 2, 2, 6); };
+const lockRow = (B, w, h, k) => { for (let x = 0, i = k; x < w; x += 16, i++) hallLock(B, x, 4, 16, h - 5, LOCK_C[(i * 5) % 6]); inkBox(B, '#dce8f0', 0, 0, w, 4); };
+const plasticPin = (B, x, y, r, c) => { B.g.save(); B.g.translate(x, y); B.g.rotate(r); inkBox(B, '#e8f6ff', -3, -13, 6, 12); B.R(c, -3, -9, 6, 4); B.R('#ffffff', -2, -12, 1, 10); B.R(INK, -2, -17, 4, 4); B.R(c, -1, -16, 2, 3); B.g.restore(); };
+PLACE['2-2'] = [
+  { at: [162, 0, 197, 13], paint(B) {   /* the wall: a line of paper letters, pictures; below: the janitor's den */
+    B.hang(B.old ? '#8a7a9a' : INK, 20, 30, 340, 30, 20, 0); ['S', 'U', 'R', 'P', 'R', 'I', 'S', 'E', '!'].forEach((c, i) => { const x = 40 + i * 32, y = 34 + Math.sin((x - 20) / 320 * 3.14) * 20; inkBox(B, LOCK_C[i % 6], x, y, 20, 22); bigText(B, c, x + 4, y + 3, '#ffffff', 3); });
+    B.R('#241c30', 336, 192, 176, 32); B.R('#4a3c5c', 339, 192, 170, 29); for (let q = 0; q < 10; q++) B.R('#574869', 341 + q * 17, 195 + (q % 2) * 12, 15, 10); for (const x of [372, 470]) { B.R(INK, x, 192, 1, 5); B.poly('#ffd35c', [x - 5, 201, x + 6, 201, x + 3, 196, x - 2, 196]); B.glow('#ffe0a0', x, 208, 28, 0.9); }
+    B.R('#c89058', 348, 194, 2, 27); B.R('#f4ecdc', 343, 213, 12, 8); for (let q = 0; q < 6; q++) B.R('#c8b8a8', 344 + q * 2, 214, 1, 7); inkBox(B, '#e8665a', 484, 209, 15, 12); B.R('#ffffff', 484, 209, 15, 3); inkBox(B, '#c88a4a', 404, 206, 22, 14); B.disc(INK, 410, 213, 4); B.disc('#ffe9a0', 410, 213, 2); B.R('#5af0c0', 417, 209, 7, 3); B.ln(INK, 422, 206, 430, 196, 1);
+    inkBox(B, '#4a78b8', 436, 211, 26, 4); B.R('#4a78b8', 436, 199, 4, 12); for (const x of [437, 459]) B.R(INK, x, 215, 2, 6); B.text('NAP CORNER', 388, 197, '#ffe9b0');
+    goldFrame(B, 520, 74, 34, 28, 'NO RUNNING', (Q, x, y, w, h) => { Q.R('#fff4dc', x, y, w, h); Q.disc('#e8364b', x + 17, y + 14, 12); Q.disc('#fff4dc', x + 17, y + 14, 9); Q.disc(INK, x + 19, y + 8, 2); Q.ln(INK, x + 18, y + 10, x + 16, y + 16, 2); Q.ln(INK, x + 16, y + 16, x + 21, y + 20, 1); Q.ln(INK, x + 16, y + 16, x + 11, y + 19, 1); Q.ln('#e8364b', x + 9, y + 6, x + 25, y + 22, 2); });
+  } },
+  { at: [186, 9, 190, 11], blocks: true, paint: (B, w, h) => lockRow(B, w, h, 0) },
+  { at: [198, 0, 227, 11], m: [0, 10, 0, 0], paint(B) {   /* THE SOCK SLIDE: a gate with a sign, a rail, a big board with the lanes */
+    signBoard(B, 'SOCK SLIDE|SHOES OFF', 18, 58, '#fff4dc', 2, 0, '#e8665a'); for (let q = 0; q < 6; q++) { const x = 156 + q * 9; B.R('#ffffff', x + 2, 93, 1, 3); B.R(LOCK_C[q], x, 95, 5, 8); B.R(LOCK_C[q], x + 2, 100, 5, 3); B.R('#ffffff', x, 95, 5, 2); }
+    B.ln(B.old ? '#c8a04a' : INK, 226, 104, 338, 160, 4); B.ln('#ffd35c', 226, 103, 338, 159, 2); for (let q = 0; q < 5; q++) { const x = 230 + q * 26; B.R(INK, x, 106 + q * 13, 3, 28); B.R('#d8a040', x, 106 + q * 13, 2, 27); }
+    inkBox(B, '#3a4a78', 392, 82, 82, 44); bigText(B, 'BOWLING', 401, 87, '#ffe08a', 2); B.text('IN SOCKS', 417, 101, '#8ae0ff'); for (let q = 0; q < 5; q++) { B.disc('#ffffff', 405 + q * 14, 116, 4); if (q < 3) { B.ln('#e8364b', 403 + q * 14, 114, 407 + q * 14, 118, 1); B.ln('#e8364b', 407 + q * 14, 114, 403 + q * 14, 118, 1); } }
+    for (const [x, y] of [[26, 176], [40, 180], [18, 184]]) { B.R(['#e8665a', '#4a9ac0', '#5ab088'][x % 3], x, y, 10, 6); B.R('#ffffff', x + 1, y + 2, 5, 2); }
+  } },
+  { at: [228, 0, 269, 11], m: [0, 10, 0, 0], paint(B) {   /* THE SLAMMING DOORS: a clock that is in a hurry, a poster; at the end: hooks with coats, a fountain */
+    for (const [a, b] of [[48, 112], [208, 272], [368, 448]]) { B.R('rgba(30,16,50,.45)', a, 128, b - a, 64); B.R('rgba(255,255,255,.12)', a, 128, b - a, 2); }
+    signBoard(B, 'DOORS SLAM|LOOK FIRST', 46, 22, '#e8364b', 1, 0, '#ffffff');
+    inkBox(B, '#a86a50', 496, 98, 150, 6); for (let q = 0; q < 7; q++) { const x = 504 + q * 20, c = LOCK_C[(q * 5) % 6]; B.R('#c8cede', x + 4, 103, 2, 5); if (q % 3 === 1) { inkBox(B, c, x - 2, 110, 14, 17); B.R('#ffffff', x, 118, 10, 5); } else { inkPoly(B, c, [x + 1, 108, x + 9, 108, x + 13, 140, x - 3, 140]); B.R(mixCol(c, '#150d2a', 0.3), x + 5, 110, 1, 30); } }
+    signBoard(B, 'YOU ARE|LATE', 560, 50, '#4a9ac0', 2, 0, '#ffffff');
+  }, live(B, t) { const x = 186, y = 40, a = t / 6, b = t / 60; B.disc(INK, x, y, 17); B.disc('#e8665a', x, y, 16); B.disc('#fff4dc', x, y, 13); for (let i = 0; i < 12; i++) B.R(INK, x + Math.sin(i / 6 * 3.1416) * 11 - 0.5, y - Math.cos(i / 6 * 3.1416) * 11 - 0.5, 1, 1); B.ln(INK, x, y, x + Math.sin(b) * 6, y - Math.cos(b) * 6, 2); B.ln('#e8364b', x, y, x + Math.sin(a) * 10, y - Math.cos(a) * 10, 1); } },
+  ...[[231, 234, 1], [241, 244, 3], [251, 255, 2]].map(([a, b, k]) => ({ at: [a, 5, b, 7], blocks: true, paint: (B, w, h) => lockRow(B, w, h, k) })),
+  { at: [258, 10, 259, 11], blocks: true, paint(B, w, h) { inkBox(B, '#b8784a', 0, 4, w, h - 5); inkBox(B, '#e8665a', -1, 0, w + 2, 5); for (const [x, y] of [[3, 8], [18, 8], [3, 19], [18, 19]]) { B.R('#4a2c34', x, y, 12, 8); B.R(LOCK_C[(x + y) % 6], x + 2, y + 3, 8, 4); B.R('#ffffff', x + 2, y + 6, 9, 1); } } }
+];
+/* six lockers: each one bangs open when he comes by, with something else in it; all six: a party */
+const BANGS = ['BOING!', 'QUACK!', 'FWOOSH!', 'TROOOT!', 'MEOW?', 'EWW, SOCKS!'];
+TOY.bang = {
+  set(q) { q.o = q.at.map(() => 0); q.w = Math.max(...q.at) + 2; q.seen = new Set(); q.won = 0; },
+  tick(q, s) {
+    if (q.won > 0) q.won--; q.at.forEach((c, i) => {
+      const x = q.x + c * T + 12, d = Math.abs(s.mid - x); if (q.o[i]) { q.o[i]++; if (d > 220) q.o[i] = 0; return; } if (d > 9 || s.dead || s.feet < q.y - 60) return;
+      q.o[i] = 1; q.seen.add(i); AudioSys.noise(0.07, { filter: 'lowpass', freq: 900, vol: 0.2 }); pop(x - BANGS[i].length * 2.5, q.y - 76, BANGS[i], 50, '#ffe08a');
+      const F = [[[300, 0], [600, 0.08], [420, 0.16]], [[500, 0], [380, 0.1], [500, 0.24], [380, 0.34]], [[700, 0], [880, 0.07], [1100, 0.14]], [[196, 0], [185, 0.16], [175, 0.32], [156, 0.48]], [[900, 0], [1200, 0.08], [800, 0.2]], [[220, 0], [180, 0.1]]][i]; for (const [f, a] of F) AudioSys.tone(f, i === 3 ? 0.18 : 0.12, { type: i === 3 || i === 1 ? 'square' : 'triangle', vol: i === 3 || i === 1 ? 0.05 : 0.1, at: a });
+      if (q.seen.size === q.at.length) { q.seen.clear(); q.won = 170; sparks(P.x + 5, P.y - 30, 30, LOCK_C); toyTune([523, 659, 784, 1047, 784, 1047], 0.09); pop(P.x - 30, P.y - 36, 'LOCKER PARTY!', 100, '#ffffff'); }
+    });
+  },
+  back(B, q, x) {
+    q.at.forEach((c, i) => {
+      const X = x + c * T, Y = q.y - 66, n = q.o[i], u = Math.min(1, n / 7), C = LOCK_C[i]; if (!n) { hallLock(B, X, Y, 24, 65, C); if (!B.old) B.R('rgba(255,255,255,.25)', X + 2, Y + 2, 2, 60); return; }
+      B.R(INK, X - 1, Y - 1, 26, 67); B.R('#2a1c3c', X, Y, 24, 65); B.R('#4a3464', X, Y + 18, 24, 2); inkPoly(B, C, [X, Y, X, Y + 65, X - 13 * u, Y + 69, X - 13 * u, Y + 4]); B.R(mixCol(C, '#150d2a', 0.3), X - 11 * u, Y + 10, 8 * u, 1); B.R(mixCol(C, '#150d2a', 0.3), X - 11 * u, Y + 13, 8 * u, 1);
+      const m = X + 12, wob = reduced ? 0 : Math.sin(n / 6) * 4 * Math.max(0.25, 1 - n / 90);
+      if (i === 0) { const h = 10 + 26 * Math.min(1, n / 5) + (reduced ? 0 : Math.cos(n / 5) * 8 * Math.max(0, 1 - n / 70)); for (let k = 0; k < 7; k++) B.R(k % 2 ? '#c8cede' : '#8a94ac', m - 5 + wob * k / 7, Y + 64 - (k + 1) * h / 7, 10, 2); B.disc(INK, m + wob, Y + 58 - h, 9); B.disc('#ffd9b0', m + wob, Y + 58 - h, 8); B.R('#e8364b', m + wob - 1, Y + 57 - h, 3, 3); B.R(INK, m + wob - 4, Y + 54 - h, 2, 2); B.R(INK, m + wob + 3, Y + 54 - h, 2, 2); B.poly('#4a9ac0', [m + wob - 7, Y + 51 - h, m + wob + 7, Y + 51 - h, m + wob, Y + 39 - h]); B.disc('#ffe04a', m + wob, Y + 39 - h, 2); }
+      else if (i === 1) for (let k = 0; k < 5; k++) { const f = Math.min(1, Math.max(0, (n - k * 5) / 16)), dx = [-4, 5, 0, -18, 26][k], y = Y + 22 + (39 - (k === 2 ? 7 : 0)) * f * f; B.oval(INK, m + dx * f, y, 6, 5); B.oval('#ffd23c', m + dx * f, y, 5, 4); B.disc('#ffd23c', m + dx * f + 3, y - 5, 3); B.R('#f08a34', m + dx * f + 6, y - 5, 3, 2); B.R(INK, m + dx * f + 4, y - 6, 1, 1); }
+      else if (i === 2) for (let k = 0; k < 4; k++) { const y = Y + 40 - Math.min(n * 0.5, 62 + k * 7), dx = (k - 1.5) * Math.min(9, n / 5) + (reduced ? 0 : Math.sin(n / 24 + k) * 2); B.ln('rgba(255,255,255,.7)', m + dx, y + 8, m, Y + 60, 1); inkOval(B, ['#e8465a', '#3fa0d8', '#58b85a', '#ffb83c'][k], m + dx, y, 7, 8); B.R('#ffffff', m + dx - 4, y - 4, 2, 3); }
+      else if (i === 3) { const s = reduced ? 0 : Math.abs(Math.sin(n / 14)) * 14 * (n < 60 ? 1 : 0); B.R('#d8a040', m - 9, Y + 30, 20, 3); B.R('#ffe08a', m - 9, Y + 30, 20, 1); B.R('#d8a040', m - 9, Y + 38, 24 + s, 3); B.R('#d8a040', m + 13 + s, Y + 30, 3, 11); B.R('#d8a040', m + 8, Y + 30, 6 + s, 3); inkPoly(B, '#ffc84a', [m - 8, Y + 28, m - 4, Y + 34, m - 4, Y + 38, m - 12, Y + 46, m - 14, Y + 26]); if (n < 60) for (let k = 0; k < 2; k++) B.R('#ffe9a0', m - 14 + k * 9, Y + 18 - (n + k * 9) % 22, 3, 4); }
+      else if (i === 4) { B.oval(INK, m, Y + 56, 11, 9); B.oval('#e8a050', m, Y + 56, 10, 8); B.disc(INK, m, Y + 44, 7); B.disc('#e8a050', m, Y + 44, 6); B.poly('#e8a050', [m - 6, Y + 42, m - 5, Y + 34, m - 1, Y + 39]); B.poly('#e8a050', [m + 6, Y + 42, m + 5, Y + 34, m + 1, Y + 39]); const bl = !reduced && n % 90 < 6; for (const d of [-3, 2]) B.R(bl ? '#a86a2c' : '#2a5a3c', m + d, Y + 43, 2, bl ? 1 : 3); B.R('#ff9ab8', m - 1, Y + 47, 2, 1); B.R('#ffd98a', m - 5, Y + 53, 10, 2); }
+      else for (let k = 0; k < 14; k++) { const f = Math.min(1, Math.max(0, (n - k * 2) / 14)), dx = ((k * 37) % 40) - 20, y = Y + 14 + (46 - (k % 4) * 4) * f * f; const sx = m + dx * f; B.R(INK, sx - 5, y - 1, 11, 7); B.R(LOCK_C[k % 6], sx - 4, y, 9, 5); B.R('#ffffff', sx - 4, y + 2, 4, 1); }
+    });
+  }
+};
+/* bowling in socks: who slides through the bottles knocks them over; all of them in one go: STRIKE! */
+TOY.bowl = {
+  set(q) { q.p = Array.from({ length: q.pins }, (_, i) => ({ x: (q.w - 5) * T - 40 + i * 11, y: i % 2 ? -3 : 0, n: 0, d: 0 })); q.won = 0; q.t = 0; q.wee = 0; },
+  tick(q, s) {
+    if (q.won > 0) q.won--; const u = s.mid - q.x; let up = 0;
+    if (s.ground && !s.dead && u > 0 && u < 7 * T && s.vx > 1.6) { if (!q.wee) { q.wee = 1; pop(P.x - 14, P.y - 20, 'WHEEEE!', 60, '#8ae0ff'); AudioSys.tone(500, 0.5, { type: 'triangle', vol: 0.08, slide: 900 }); } if (frame % 3 === 0) part(P.x + 3, P.y + P.h, { vx: -1, vy: -0.5, life: 16, size: 2, color: '#ffffff', g: 0 }); } else if (u < -40 || u > q.w * T + 40) q.wee = 0;
+    for (const p of q.p) { if (p.n) { p.n++; continue; } if (!s.dead && s.feet > q.y - 14 && Math.abs(u - p.x) < 8 && Math.abs(s.vx) > 0.6) { p.n = 1; p.d = s.vx > 0 ? 1 : -1; q.t = 0; AudioSys.noise(0.06, { filter: 'bandpass', freq: 1700 + p.x % 5 * 200, vol: 0.12 }); } else up++; }
+    if (!up && !q.won && !q.done) { q.done = true; q.won = 150; pop(P.x - 16, P.y - 26, 'STRIKE!', 90, '#ffe04a'); sparks(P.x + 5, P.y, 24, LOCK_C); toyTune([523, 659, 784, 1047, 1319], 0.07); }
+    if (up < q.p.length && Math.abs(u - q.p[0].x) > 240 && ++q.t > 240) { for (const p of q.p) p.n = 0; q.done = false; q.t = 0; }   /* somebody puts them up again */
+  },
+  over(B, q, x) { q.p.forEach((p, i) => { const c = ['#e8465a', '#3fa0d8', '#58b85a'][i % 3]; if (!p.n) { plasticPin(B, x + p.x, q.y + p.y, 0, c); return; } const f = Math.min(1, p.n / 34), dx = p.d * (14 + (i * 7) % 22) * f, y = q.y - Math.sin(f * 3.14) * (22 + (i * 5) % 16) - (f === 1 ? 2 : 0); plasticPin(B, x + p.x + dx, y, p.d * (f === 1 ? 1.571 : f * (7.85 + (i % 2) * 6.28)), c); }); }
+};
+/* a lamp of the hall on two chains, wide enough to stand on */
+RIDE_OWN.lampe = (B, m, x, y) => { const w = m.w; for (const q of [4, w - 6]) B.R(B.old ? '#8a7a9a' : INK, x + q, -12, 1, y + 12); B.poly('rgba(255,244,190,.16)', [x, y + 9, x + w, y + 9, x + w + 14, y + 60, x - 14, y + 60]); inkBox(B, '#dce8f0', x - 2, y, w + 4, 5); B.R('#ffffff', x - 2, y, w + 4, 1); B.R('#ffe9a0', x + 1, y + 6, w - 2, 3); B.glow('#ffe9a0', x + w / 2, y + 10, 24, 0.7); };
+/* the slamming doors: `firewalls` with this look. (B, f, x, y, h): f.shut, f.warn */
+const DOOR_OWN = {
+  locker(B, f, x, y, h) {
+    const c = LOCK_C[f.c % 6], j = f.warn && !reduced ? (Math.floor(L.tw.t / 3) % 2) : 0; B.R(INK, x - 1, y - 3, 18, 3); B.R('#dce8f0', x, y - 2, 16, 1);
+    if (f.shut) { hallLock(B, x, y, 16, h - 1, c); inkBox(B, '#fff4dc', x + 3, y + 20, 9, 11); B.R('#e8364b', x + 5, y + 22, 5, 5); B.R('#e8364b', x + 5, y + 28, 5, 2); }
+    else { inkBox(B, mixCol(c, '#150d2a', 0.2), x - 2 + j, y, 4, h - 1); B.R('#fff0b8', x + 2 + j, y + h / 2 - 3, 2, 6); if (f.warn) { B.R('rgba(255,224,74,.28)', x + 3, y, 13, h - 1); if (Math.floor(L.tw.t / 5) % 2) { B.R('#e8364b', x + 6, y + 14, 4, 12); B.R('#e8364b', x + 6, y + 29, 4, 4); } } }
+  }
+};
+
+/* ---- 2-3 THE SCIENCE LAB goes on: the paper volcano, the hamsters' power station, the electric floor from pad to pad ---- */
+const MIX_C = ['#ff5a7a', '#ffd23c', '#4ab8ff'], LAB_C = ['#5af0c0', '#ff7ac8', '#ffc24a', '#6ac8ff', '#b88aff', '#a8f05a'];
+const labFlask = (B, x, y, c, k) => { B.glow(c, x, y - 7, 15, 0.7); if (k % 2) { inkOval(B, '#d8ecff', x, y - 6, 6, 6); B.oval(c, x, y - 4, 5, 4); inkBox(B, '#d8ecff', x - 2, y - 17, 4, 6); } else { inkPoly(B, '#d8ecff', [x - 7, y, x - 2, y - 10, x - 2, y - 15, x + 2, y - 15, x + 2, y - 10, x + 7, y]); B.poly(c, [x - 6, y, x - 3, y - 6, x + 3, y - 6, x + 6, y]); } B.R('#ffffff', x - 3, y - 6, 1, 3); };
+const ham = (B, x, y, c, t) => { const k = t == null ? 0 : Math.round(Math.sin(t) * 1.4); inkOval(B, c, x, y - 6 + k * 0.4, 8, 6); B.oval('#fff4e0', x + 1, y - 4, 5, 3); B.disc(mixCol(c, '#150d2a', 0.2), x + 1, y - 12, 2); B.disc(mixCol(c, '#150d2a', 0.2), x + 6, y - 11, 2); B.R(INK, x + 5, y - 8, 2, 2); B.R('#ff9ab0', x + 8, y - 6, 1, 1); B.R('#ffb8a0', x - 4 + k * 2, y - 1, 3, 2); B.R('#ffb8a0', x + 3 - k * 2, y - 1, 3, 2); };
+PLACE['2-3'] = [
+  { at: [162, 0, 197, 13], paint(B) {   /* the table of the volcano: its pipes, a blackboard with a sum, the boards that crack */
+    B.R(INK, 30, 103, 300, 9); B.R('#8a98d0', 30, 104, 300, 7); B.R('#d8e4ff', 30, 105, 300, 2); for (const x of [60, 190, 300]) { B.R(INK, x, 101, 10, 13); B.R('#6a78c0', x + 1, 102, 8, 11); } B.R(INK, 322, 103, 9, 30); B.R('#8a98d0', 323, 104, 7, 28);
+    inkBox(B, '#8a6240', 34, 24, 104, 56); B.R('#2f5a4a', 38, 28, 96, 48); for (let q = 0; q < 3; q++) { B.disc(MIX_C[q], 52 + q * 20, 42, 5); B.R('#ffffff', 49 + q * 20, 39, 2, 2); if (q < 2) { B.R('#f0fff4', 60 + q * 20, 41, 5, 1); B.R('#f0fff4', 62 + q * 20, 39, 1, 5); } } B.ln('#f0fff4', 101, 42, 122, 42, 1); B.poly('#f0fff4', [119, 38, 126, 42, 119, 46]); bigText(B, 'BIG MESS', 53, 53, '#ffe08a', 2); B.text('ASK YOUR TEACHER', 53, 67, '#a8d8c0'); B.R('#ffffff', 100, 78, 8, 3);
+    /* the volcano: paper on a wire frame, painted by class 1B */
+    B.oval('rgba(20,10,40,.4)', 384, 191, 78, 6); inkPoly(B, '#8a5a4a', [308, 192, 330, 160, 346, 140, 358, 122, 372, 110, 396, 110, 410, 124, 420, 142, 438, 162, 460, 192]); B.poly('#a8705a', [318, 188, 344, 148, 364, 122, 372, 114, 374, 128, 354, 162, 340, 190]); B.poly('#6a4040', [396, 114, 412, 134, 436, 168, 452, 190, 424, 190, 408, 150]); for (let q = 0; q < 14; q++) B.R(q % 2 ? '#c08a6a' : '#744a40', 330 + (q * 37) % 100, 150 + (q * 23) % 38, 9, 2);
+    B.oval(INK, 384, 111, 14, 5); B.oval('#ff7a3c', 384, 111, 12, 3.5); B.glow('#ff9a4a', 384, 108, 26, 0.8); for (const [x, y, h] of [[374, 112, 16], [384, 113, 24], [394, 112, 14]]) { B.R('#ff8a3c', x - 2, y, 4, h); B.R('#ffd35c', x - 1, y, 1, h - 4); } inkBox(B, '#fff4dc', 352, 170, 62, 13); B.text('MOUNT BLURP', 361, 174, '#e8465a');
+    for (const x of [322, 446]) B.poly('#5ab05a', [x - 6, 192, x, 176, x + 6, 192]);
+    signBoard(B, 'WEAK FLOOR|DO NOT SLAM', 446, 122, '#ffc24a', 1, 192, INK); B.R('#241c40', 448, 208, 48, 16); B.glow('#5af0c0', 472, 214, 22, 0.6);
+  } },
+  { at: [198, 0, 227, 11], m: [0, 10, 0, 0], paint(B) {   /* THE POWER STATION: the stand of the wheel, cables, and the hamsters' loft with its glass tubes */
+    inkPoly(B, '#5a68b0', [140, 192, 156, 128, 164, 128, 180, 192, 170, 192, 160, 146, 150, 192]); signBoard(B, 'RUN! WE NEED|THE LIGHT', 14, 62, '#4a7af0', 1, 192, '#ffffff');
+    inkBox(B, '#3a4688', 14, 128, 40, 63); for (let q = 0; q < 3; q++) { B.R('#1c2250', 18, 133 + q * 18, 32, 14); B.R(LAB_C[q], 21, 137 + q * 18, 10 + q * 7, 6); }
+    /* the loft (the shelf at row 4), its tubes */
+    const tube = (x0, y0, x1, y1) => { B.ln(INK, x0, y0, x1, y1, 15); B.ln(B.old ? '#8ac8e8' : '#7ab8e0', x0, y0, x1, y1, 13); B.ln('#c8ecff', x0, y0, x1, y1, 9); B.ln('#ffffff', x0 - 2, y0 - 3, x1 - 2, y1 - 3, 1); }; tube(326, 96, 326, 178); tube(326, 178, 466, 178); tube(466, 178, 466, 96); inkBox(B, '#e0a868', 330, 80, 122, 5);
+    for (const [x, c] of [[346, '#ff7ac8'], [372, '#ffc24a'], [410, '#5af0c0']]) { inkPoly(B, c, [x, 126, x, 112, x + 10, 103, x + 20, 112, x + 20, 126]); B.disc(INK, x + 10, 118, 4); B.disc('#ffe9a0', x + 10, 118, 3); } inkBox(B, '#8a98d0', 340, 126, 104, 4); B.text('HAMSTER HOTEL', 368, 134, '#ffe9b0'); inkOval(B, '#e0a03c', 398, 124, 5, 4); inkOval(B, '#e0a03c', 440, 122, 6, 5);
+  }, live(B, t) { const u = (t * 1.2) % 300; if (u < 140) ham(B, 326 + u, 183, '#e0a868', t / 2); const v = (t * 0.9 + 160) % 340; if (v < 140) ham(B, 326 + v, 183, '#d8d0c8', t / 2 + 1); } },
+  { at: [228, 0, 269, 13], m: [0, 10, 0, 0], paint(B) {   /* THE ELECTRIC FLOOR: coils between the holes, a sign; behind it the jars and the bones that wave */
+    signBoard(B, 'FLOOR IS|LIGHTNING', 22, 92, '#ffc24a', 1, 192, INK); for (const x of [96, 240, 384]) { B.R('#141030', x, 192, 80, 32); for (const q of [x + 1, x + 71]) { inkBox(B, '#5a68b0', q, 200, 8, 24); for (let y = 203; y < 222; y += 4) B.R('#c8744a', q - 1, y, 10, 2); } }
+    inkBox(B, '#4a5498', 492, 84, 78, 107); for (let r = 0; r < 4; r++) { B.R('#1c2458', 496, 89 + r * 26, 70, 21); for (let q = 0; q < 4; q++) labFlask(B, 505 + q * 17, 109 + r * 26, LAB_C[(q * 2 + r) % 6], q + r); }
+    inkBox(B, '#5a3a5c', 600, 180, 46, 12); B.R('#8a98d0', 622, 78, 2, 102); B.text('BONES', 614, 184, '#ffe9b0');
+  }, live(B, t, q) {
+    for (const [i, x] of [96, 240, 384].entries()) if ((t + i * 40) % 110 < 64) { let a = x + 9, b = 206; const s = (t >> 2) + i * 7; for (let n = 1; n < 8; n++) { const X = x + 9 + n * 8.7, Y = 206 + ((s * 13 + n * 29) % 17) - 8; B.ln('#8ac8ff', a, b, X, Y, 3); B.ln('#ffffff', a, b, X, Y, 1); a = X; b = Y; } B.glow('#8ac8ff', x + 40, 204, 46, 0.6); }
+    const near = Math.abs(q.kx - 623) < 90, w = near ? Math.sin(t / 6) * 7 : 0, c = '#f4f0e4', X = 623; B.disc(INK, X, 88, 10); B.disc(c, X, 88, 9); B.R(c, X - 5, 95, 10, 5); B.R(INK, X - 5, 86, 3, 4); B.R(INK, X + 2, 86, 3, 4); for (let k = 0; k < 4; k++) B.R(INK, X - 4 + k * 2.5, 97, 1, 3); B.R(c, X - 1, 100, 3, 34); for (let k = 0; k < 4; k++) { B.R(c, X - 9, 106 + k * 5, 19, 2); } B.R(c, X - 7, 133, 15, 4);
+    B.ln(c, X - 6, 137, X - 7, 156, 3); B.ln(c, X - 7, 156, X - 6, 176, 2); B.ln(c, X + 7, 137, X + 8, 156, 3); B.ln(c, X + 8, 156, X + 7, 176, 2); B.ln(c, X - 9, 106, X - 14, 122, 2); B.ln(c, X - 14, 122, X - 11, 138, 2); if (near) { B.ln(c, X + 9, 106, X + 18, 98, 2); B.ln(c, X + 18, 98, X + 20 + w, 80, 2); B.disc(c, X + 20 + w, 78, 3); } else { B.ln(c, X + 9, 106, X + 14, 122, 2); B.ln(c, X + 14, 122, X + 11, 138, 2); }
+  } }
+];
+/* three taps over his head: bump them all, and the paper volcano goes off. The tap that was first says what comes out of it */
+TOY.mix = {
+  set(q) { q.in = []; q.go = 0; q.won = 0; q.kind2 = 0; q.w = q.v + 8; q.drop = [0, 0, 0]; q.on = -1; },
+  tick(q, s) {
+    if (q.won > 0) q.won--; for (let i = 0; i < 3; i++) if (q.drop[i] > 0) q.drop[i]--; let on = -1;
+    if (q.go > 0) { q.go--; const X = q.x + (q.v + 2) * T, Y = q.y - 84; if (q.go > 40 && q.go % 2 === 0) part(X + rand(-7, 7), Y, { vx: rand(-1.9, 1.9), vy: rand(-4.4, -2), life: 80, size: 3 + (q.go % 3), color: q.kind2 === 0 ? ['#ffb0d0', '#ff7ac8', '#ffffff'][q.go % 3] : q.kind2 === 1 ? ['#ffe04a', '#ffffff', '#ffb83c'][q.go % 3] : ['#a8e8ff', '#5ab8ff', '#ffffff'][q.go % 3], g: 0.09, glow: q.kind2 === 1 }); if (!q.go) q.in = []; return; }
+    if (!s.dead) q.at.forEach((c, i) => { if (Math.abs(s.mid - q.x - c * T - 8) < 12 && P.y < q.y - 52 && P.y + P.h > q.y - 74) on = i; });
+    if (on >= 0 && on !== q.on && !q.in.includes(on)) { q.in.push(on); q.drop[on] = 40; AudioSys.tone([392, 494, 587][on], 0.2, { type: 'sine', vol: 0.14, slide: [392, 494, 587][on] * 1.5 }); pop(q.x + q.at[on] * T - 8, q.y - 92, ['PLIP!', 'PLOP!', 'PLUP!'][q.in.length - 1], 40, MIX_C[on]);
+      if (q.in.length === 3) { q.go = 200; q.won = 200; q.kind2 = q.in[0]; shakeIt(5); AudioSys.noise(1.2, { filter: 'lowpass', freq: 520, vol: 0.22 }); pop(q.x + q.v * T - 24, q.y - 130, ['FOAM-CANO!', 'GLITTER-CANO!', 'BUBBLE-CANO!'][q.kind2], 110, MIX_C[q.kind2]); toyTune([196, 262, 330, 392, 523, 784], 0.08); } }
+    q.on = on;
+  },
+  back(B, q, x) {
+    q.at.forEach((c, i) => { const X = x + c * T + 8, y = q.y - 88, on = q.in.includes(i); B.R(INK, X - 7, y + 2, 15, 6); B.R('#c8d4ff', X - 6, y + 3, 13, 4); B.R(INK, X - 4, y + 7, 9, 13); B.R(MIX_C[i], X - 3, y + 8, 7, 11); B.R('#ffffff', X - 2, y + 9, 1, 8); inkBox(B, on ? '#5a68b0' : MIX_C[i], X - 8, y + 20, 17, 6); B.R('rgba(255,255,255,.5)', X - 8, y + 20, 17, 1); if (q.drop[i]) { const u = 1 - q.drop[i] / 40; B.R(MIX_C[i], X - 1, y + 26 + u * u * 70, 4, 7); } else if (!on && !reduced && (frame + i * 20) % 90 < 40) { B.R('#ffffff', X - 1, y - 6, 3, 3); } });
+    /* the glass at the volcano's foot shows what is in it already */
+    const X = x + q.v * T - 34, Y = q.y; inkBox(B, '#d8ecff', X, Y - 32, 20, 31); q.in.forEach((k, n) => { B.R(MIX_C[k], X + 2, Y - 3 - (n + 1) * 8, 16, 8); }); B.R('#ffffff', X + 3, Y - 29, 2, 24);
+  },
+  over(B, q, x) {
+    if (!q.go) return; const X = x + (q.v + 2) * T, Y = q.y - 82, u = Math.min(1, (200 - q.go) / 60), f = Math.min(1, q.go / 40), C = q.kind2 === 0 ? ['#ffd0e4', '#ff9ac8'] : q.kind2 === 1 ? ['#fff0a0', '#ffc83c'] : ['#d8f4ff', '#7ac8ff'];
+    for (let i = 0; i < 26; i++) { const a = i / 26, side = i % 2 ? 1 : -1, r = (7 - a * 2) * f, d = a * u; B.disc(C[1], X + side * (8 + d * 58), Y + d * d * 40 + d * 38, r + 1); B.disc(C[0], X + side * (8 + d * 58), Y + d * d * 40 + d * 38 - 1, r); } const h = 26 * f * u + (reduced ? 0 : Math.sin(q.go / 3) * 4); B.oval(C[1], X, Y - h / 2, 13, h / 2 + 7); B.oval(C[0], X, Y - h / 2 - 1, 11, h / 2 + 5);
+  }
+};
+/* a hamster wheel for Kinan: a belt carries him back, his running turns the wheel and lights the lamps */
+TOY.wheel = {
+  set(q) { q.a = 0; q.pow = 0; q.v = 0; q.won = 0; q.lit = 0; },
+  tick(q, s) {
+    const inside = !s.dead && s.mid > q.x + 8 && s.mid < q.x + q.w * T - 8 && s.feet > q.y - 60, v = inside && s.ground ? Math.abs(s.vx) : 0; q.v += (v - q.v) * 0.08; q.a += q.v * 0.02 * (s.vx < 0 ? -1 : 1); q.pow = Math.max(0, Math.min(100, q.pow + (v > 1 ? 1.4 : -0.35))); if (q.won > 0) q.won--;
+    const n = Math.floor(q.pow / 12.5); if (n > q.lit) { AudioSys.tone(330 + n * 70, 0.1, { type: 'triangle', vol: 0.09 }); if (n === 8 && !q.won) { q.won = 200; pop(P.x - 18, P.y - 30, 'FULL POWER!', 100, '#ffe04a'); toyTune([523, 659, 784, 1047, 1319, 1568], 0.06); sparks(q.x + q.w * 8, q.y - 110, 26, LAB_C); } } q.lit = n;
+  },
+  back(B, q, x) {
+    const X = x + q.w * 8, Y = q.y - 50, r = 54; B.disc(B.old ? 'rgba(210,236,255,.35)' : 'rgba(120,150,230,.35)', X, Y, r - 4); for (let i = 0; i < 6; i++) { const a = q.a + i * 1.0472; B.ln('#8a98d0', X, Y, X + Math.cos(a) * (r - 4), Y + Math.sin(a) * (r - 4), 2); }
+    for (let i = 0; i < 56; i++) { const a = i / 56 * 6.2832; B.R(INK, X + Math.cos(a) * r - 3, Y + Math.sin(a) * r - 3, 7, 7); } for (let i = 0; i < 56; i++) { const a = i / 56 * 6.2832; B.R('#c8d4ff', X + Math.cos(a) * r - 2, Y + Math.sin(a) * r - 2, 5, 5); } for (let i = 0; i < 18; i++) { const a = q.a + i * 0.349; B.R('#ff7a5a', X + Math.cos(a) * (r - 5) - 1, Y + Math.sin(a) * (r - 5) - 1, 3, 3); } B.disc(INK, X, Y, 6); B.disc('#ffc24a', X, Y, 5);
+    for (let i = 0; i < 8; i++) { const lx = x + 2 + i * 20, ly = q.y - 136 + Math.abs(i - 3.5) * 3, on = q.won ? ((q.won >> 3) + i) % 2 === 0 || q.won < 40 : i < q.lit; B.R(INK, lx - 2, ly - 5, 5, 5); if (on) B.glow(LAB_C[i % 6], lx, ly + 4, 22, 1); B.disc(INK, lx, ly + 4, 6); B.disc(on ? mixCol(LAB_C[i % 6], '#ffffff', 0.35) : '#4a5490', lx, ly + 4, 5); B.R('#ffffff', lx - 2, ly + 1, 2, 2); }
+  }
+};
+/* a red magnet that hovers */
+RIDE_OWN.magno = (B, m, x, y) => { const w = m.w; inkBox(B, '#e8465a', x, y, w, 8); B.R('#ffd0c8', x, y, w, 1); for (const q of [x, x + w - 8]) { inkBox(B, '#e8465a', q, y + 8, 8, 8); B.R('#f0f4ff', q, y + 14, 8, 5); } if (!reduced) for (let i = 0; i < 3; i++) { const u = (frame + i * 14) % 42; B.g.globalAlpha = 1 - u / 42; B.R('#8af0ff', x + 4 - u * 0.1, y + 21 + u * 0.4, 2, 2); B.R('#8af0ff', x + w - 5 + u * 0.1, y + 21 + u * 0.4, 2, 2); } B.g.globalAlpha = 1; };
 /* ---- (the end of the places of the longer levels) ---- */
 /* ============================================================
    LITTLE THINGS OF THE FIRST FOUR LEVELS (2026-12-25; the owner: 1-1 to 1-4 were over in a quarter of a minute). Their new middle
@@ -29939,7 +30085,7 @@ function twistsPre() {   /* before Kinan moves: the movers move (and carry him),
     const ph = (tw.t + f.ph) % f.per, shut = ph >= f.open;
     f.warn = !shut && ph >= f.open - 50;
     if (shut === f.shut) continue;
-    f.shut = shut;
+    f.shut = shut; if (f.look === 'locker' && Math.abs(f.c * T - P.x) < 11 * T) AudioSys.noise(shut ? 0.1 : 0.05, { filter: 'lowpass', freq: shut ? 900 : 1700, vol: shut ? 0.16 : 0.05 });   /* 2-2: BANG */
     const x0 = f.c * T, y0 = f.r0 * T, y1 = (f.r1 + 1) * T;
     for (let rr = f.r0; rr <= f.r1; rr++) L.g[(rr + (L.up | 0)) * L.w + f.c] = shut ? 5 : 0;
     if (shut) {
@@ -30058,7 +30204,7 @@ function twistsPost() {   /* after the foes: slug slime, the seawall waves, the 
     tw.inLow = inZ;
     if (inZ && !P.onGround) tw.lowAir = (tw.lowAir || 0) + 1;
   }
-  if (tw.fws && !tw.fwSaid) for (const f of tw.fws) if (Math.abs(f.c * T - P.x) < 7 * T) { tw.fwSaid = true; toast('🔥 <b>FIREWALL!</b> Wait for it to open, then GO!', 1500); break; }
+  if (tw.fws && !tw.fwSaid) for (const f of tw.fws) if (Math.abs(f.c * T - P.x) < 7 * T) { tw.fwSaid = true; toast(f.look === 'locker' ? '🚪 <b>SLAM!</b> Wait for it to open, then GO!' : '🔥 <b>FIREWALL!</b> Wait for it to open, then GO!', 1500); break; }
   if (tw.slugTrail) {   /* every slug leaves a slime trail; it dries up after about 6 s */
     for (const f of foes) if (f.alive && f.def && f.def.kind === 'slug' && Math.abs(f.y + f.h - tw.floorY[twCol(f.x + f.w / 2)]) < 5) slimeAt(f.x + f.w / 2, 360);
     if (L.slimeT && !L.arena) for (let k = 0; k < L.slimeT.length; k++) if (L.slimeT[k] > 0) L.slimeT[k]--;
@@ -30736,6 +30882,7 @@ function drawTwists9(cx, k0, k1) {   /* World 9: zip lines (TYROLIENNE), escalat
   for (const f of tw.fws || []) {
     const x = f.c * T - cx; if (x < -T || x > W + T) continue;
     const y0 = f.r0 * T, y1 = (f.r1 + 1) * T, h = y1 - y0;
+    if (DOOR_OWN[f.look]) { DOOR_OWN[f.look](placeBrush(ctx, L.th && L.th.lk), f, x, y0, h); continue; }   /* 2-2: the slamming locker doors */
     if (f.look === 'mirror') {   /* World 10 (10-8): a glass door of the Mirror Maze: silver glass while shut, a faint frame while open, a cyan flicker as the warning */
       ctx.fillStyle = '#2a1846'; ctx.fillRect(x - 1, y0 - 3, T + 2, 3); ctx.fillRect(x - 1, y1 - 2, T + 2, 2);
       if (f.shut) {
