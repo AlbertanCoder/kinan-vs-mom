@@ -906,6 +906,7 @@ html.sideways .hud .iconbtn.menubtn{width:auto;min-width:76px;font-size:13px}
 /* the title (2026-10-28): PLAY / CONTINUE, then Start over and Menu side by side */
 /* HOW TOUGH? easy, medium, hard: one row on the title and in the Settings (2026-12-23) */
 .toughrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;width:100%}
+.lookrow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:center;width:100%;grid-column:1/-1;margin-bottom:2px}.mcol .lookrow .toughq{grid-column:auto;width:min-content;min-width:58px}.lookrow .toughsay{display:none}
 .titlego .toughrow{grid-column:1/-1;justify-self:center;width:min(480px,100%)}
 .toughq,.toughsay{grid-column:1/-1;text-align:center;font-size:12.5px;line-height:1.2}
 .toughq{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -1198,6 +1199,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 /* ---- sizes ---- */
 @media (min-height:660px){.menuart{display:block}.menubox{max-height:calc(100% - 128px);height:min(620px,100%)}.menuwrap{justify-content:center}}
 @media (min-height:660px) and (max-height:779px) and (min-width:641px){.menubox{max-height:calc(100% - 85px)}}
+@media (min-height:800px) and (min-width:641px){.menubox{height:min(700px,100%);max-height:calc(100% - 100px)}}
 @media (max-width:640px){   /* a phone upright (and a narrow window) */
 .menubox,.sheetbox{border-width:12px;border-image-width:12px}
 .menubox{height:min(660px,100%)}
@@ -1228,7 +1230,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .settabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:none}
 .settab{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:3px 6px 6px;font:700 15px/1 var(--body)}
 .settab.pi::before{width:27px;height:27px}.menu .settab:not(.on){--c:#232757;color:#cfd2ee}.menu .settab.on{--c:var(--gold);color:#241a05}
-.setgrid{display:block;align-content:start}.setgrp,.setgrp[data-grp=save]{display:none}.setgrp.on{display:grid;gap:9px}.setsign{display:none}
+.setgrid{display:block;align-content:start}.lookrow{grid-template-columns:repeat(2,minmax(0,1fr))}.mcol .lookrow .toughq{grid-column:1/-1;width:auto}@media (min-height:561px){.lookrow .toughsay{display:block}}.setgrp,.setgrp[data-grp=save]{display:none}.setgrp.on{display:grid;gap:9px}.setsign{display:none}
 }
 @media (min-width:900px) and (min-height:600px){.howto li{font-size:19px;padding:18px;gap:14px}.howto li .uipic{width:48px;height:auto;image-rendering:pixelated}.howto{gap:14px;margin-top:8px}}
 @media (max-width:640px){.howtabs{grid-template-columns:repeat(3,minmax(0,1fr))}.bk-jokes{grid-template-columns:repeat(6,minmax(0,1fr))}.bk-pieces{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-canes{gap:4px}.menu .bk-canes .bk b{font-size:12.5px}.menu .bk-canes .bk small{font-size:11px}.settab{flex-direction:column;gap:1px;min-height:58px;font-size:13.5px}.setgrp.on{grid-template-columns:minmax(0,1fr)}.menu .mcol .mitem{min-height:50px}}
@@ -1434,6 +1436,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
           <h3 class="setsign">Game</h3>
           <div class="toughrow" id="toughSet" role="radiogroup" aria-label="How tough?"></div>
           <button class="mitem mtoggle" id="autoRunBtn" type="button" title="On: Kinan runs by himself (hold SHIFT or X to walk). Off: hold SHIFT to run">Auto-run: ON</button>
+          <div class="lookrow" id="lookSet" role="radiogroup" aria-label="The look of Worlds 1 to 15"></div>
           <button class="mitem mtoggle" id="tiltBtnP" type="button" hidden>Tilt to steer: OFF</button>
         </section>
         <section class="mcol setgrp" data-grp="sound" aria-label="Sound">
@@ -1451,7 +1454,6 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
           <h3 class="setsign">Picture</h3>
           <button class="mitem" id="fullBtn" type="button">⛶ Fullscreen</button>
           <button class="mitem mtoggle" id="fxBtn" type="button">Effects: FULL</button>
-          <button class="mitem mtoggle" id="lookBtn" type="button">Worlds 1-15: ORIGINAL look</button>
           <button class="mitem mtoggle" id="buzzBtn" type="button" hidden>Vibration: ON</button>
         </section>
         <section class="mcol setgrp" data-grp="save" aria-label="Save and app">
@@ -5148,7 +5150,7 @@ function cutRoom() {
 const NEW_CUTS = 'kinan-new-cuts';
 let newCutsNow = null;   /* (a device that keeps nothing: for this visit only) */
 (() => { const v = new URLSearchParams(location.search).get('cuts'); if (v !== '1' && v !== '0') return; newCutsNow = v === '1'; try { if (newCutsNow) localStorage.setItem(NEW_CUTS, '1'); else localStorage.removeItem(NEW_CUTS); } catch (e) { /* no store */ } })();
-function newCuts() { if (newCutsNow !== null) return newCutsNow; try { return localStorage.getItem(NEW_CUTS) === '1'; } catch (e) { return false; } }
+function newCuts() { if (newCutsNow !== null) return newCutsNow; try { if (localStorage.getItem(NEW_CUTS) === '1') return true; } catch (e) { /* no store */ } return lookOn(); }   /* the new look brings the new scenes with it */
 function cutFilm() {
   if (!newCuts()) return false;
   /* the page died in the middle of it (out of memory) and came back by itself: once without it */
@@ -10646,6 +10648,8 @@ const UI_ART = {
   belt: [['#9b5de5', 1, 5, 14, 3], ['#c49cf5', 1, 5, 14, 1], ['#7a3fd0', 6, 4, 4, 5], ['#9b5de5', 4, 9, 3, 5], ['#9b5de5', 9, 9, 3, 5]],
   hat: [['#f6c445', 4, 4, 8, 5], ['#fff3b0', 5, 4, 5, 1], ['#f6c445', 2, 9, 12, 2], ['#b9861c', 2, 11, 12, 1], ['#b9861c', 7, 3, 2, 6]],
   crown: [['#f6c445', 2, 8, 12, 5], ['#f6c445', 2, 4, 2, 4], ['#f6c445', 7, 3, 2, 5], ['#f6c445', 12, 4, 2, 4], ['#e8364b', 7, 9, 2, 2], ['#6fc8ff', 4, 9, 1, 2], ['#6fc8ff', 11, 9, 1, 2]],
+  'look-old': [['#6fc8ff', 1, 2, 14, 12], ['#f4f1e8', 3, 4, 4, 2], ['#5fae4a', 1, 10, 14, 4], ['#a8703c', 1, 12, 14, 2]],
+  'look-new': [['#5b3a8c', 1, 1, 14, 5], ['#e0679a', 1, 5, 14, 3], ['#ffb45e', 1, 8, 14, 3], ['#fff3b0', 6, 6, 4, 4], ['#ffd7e6', 2, 3, 4, 1], ['#ffd7e6', 3, 2, 2, 1], ['#3a2a5e', 11, 4, 3, 7], ['#3a2a5e', 12, 3, 1, 1], ['#ffd75e', 12, 6, 1, 1], ['#ffd75e', 12, 8, 1, 1], ['#3f8f5a', 1, 11, 14, 1], ['#6f4a34', 1, 12, 14, 3], ['#8fd06a', 2, 10, 4, 1]],
   menu: [['#f4f1e8', 2, 3, 12, 2], ['#f4f1e8', 2, 7, 12, 2], ['#f4f1e8', 2, 11, 12, 2]]
 };
 const UI_URL = {};
@@ -19930,7 +19934,7 @@ function drawPits(th) {
 }
 /* the earth behind a pit: big stones in the ground's own colour, darker the deeper; one picture per colour */
 const earthKept = {};
-function drawEarth(th, gy, p3) { if (gy < H + 8) ctx.drawImage(th.xskin === 'cloud' ? cloudWell() : earthWall(th.ground), (((-8 - p3) % 32) + 32) % 32, 0, W + 16, H + 8 - gy, -8, gy, W + 16, H + 8 - gy); }
+function drawEarth(th, gy, p3) { if (gy < H + 8 && !(th.lk && th.xskin !== 'cloud' && th.lk.bank(gy, H + 8 - gy, p3))) ctx.drawImage(th.xskin === 'cloud' ? cloudWell() : earthWall(th.ground), (((-8 - p3) % 32) + 32) % 32, 0, W + 16, H + 8 - gy, -8, gy, W + 16, H + 8 - gy); }
 /* a real pit (no ground all the way down) gets its earth wall right up to the rim: with one block of sky left on top it looked like a shallow, flat ditch */
 function drawPitWalls(th, p3) {
   if (camY !== 0) return;
@@ -20537,6 +20541,7 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
         /* B1: an arena gate — drawArena() draws it (it rises and falls) */
       } else if (t === 5 && L.pipeCells && L.pipeCells.size && L.pipeCells.has((ty + up) * L.w + tx)) {
         /* a steel riser — drawAreaProps() draws it */
+      } else if (t === 5 && th.lk) { th.lk.gate(tx, ty, sx, sy);   /* the new look's own */
       } else if (t === 5) {
         ctx.fillStyle = '#242642'; ctx.fillRect(sx, sy, T, T);
         ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(sx + 2, sy, 2, T); ctx.fillRect(sx + T - 4, sy, 2, T);
@@ -36716,8 +36721,19 @@ $('#fxBtn').addEventListener('click', () => {
   applyLite(); save(); SFX.click();
 });
 /* the original look or the new one, at any moment, also in the middle of a level */
-function lookLabel() { const b = $('#lookBtn'); if (b) { b.textContent = 'Worlds 1-15: ' + (lookOn() ? 'NEW' : 'ORIGINAL') + ' look'; b.setAttribute('aria-pressed', String(lookOn())); } }
-$('#lookBtn').addEventListener('click', () => { store.set(LOOK_KEY, lookOn() ? 0 : 1); SFX.click(); lookLabel(); lookSet(); lookWarm(L && L.levelId ? Number(String(L.levelId).split('-')[0]) : (progress.wmap && progress.wmap.w) || 1); if (L && P && !el.stage.hidden) draw(); });
+const LOOKS = [['ORIGINAL', 'look-old', 'The way it always was.'], ['NEW LOOK', 'look-new', 'Every place painted again, like the Christmas levels.']];
+function lookLabel() {
+  const box = $('#lookSet'); if (!box) return;
+  if (!box.firstChild) {
+    box.innerHTML = '<span class="toughq">Worlds 1 to 15</span>' + LOOKS.map((q, i) => '<button type="button" class="toughb t-medium" role="radio" data-look="' + i + '" title="' + escAttr(q[2]) + '"><i aria-hidden="true">' + uiImg(q[1]) + '</i>' + q[0] + '</button>').join('') + '<small class="toughsay" aria-live="polite"></small>';
+    box.addEventListener('click', (e) => { const b = e.target.closest('[data-look]'); if (b) { SFX.click(); lookPick(Number(b.dataset.look)); } });
+    box.addEventListener('keydown', (e) => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault(); e.stopPropagation(); lookPick(e.key === 'ArrowRight' ? 1 : 0); const b = box.querySelector('[aria-checked="true"]'); if (b) b.focus(); });
+  }
+  const now = lookOn() ? 1 : 0;
+  for (const b of box.querySelectorAll('[data-look]')) { const on = Number(b.dataset.look) === now; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle('on', on); }
+  box.querySelector('.toughsay').textContent = LOOKS[now][2];
+}
+function lookPick(n) { store.set(LOOK_KEY, n ? 1 : 0); lookLabel(); lookSet(); lookWarm(L && L.levelId ? Number(String(L.levelId).split('-')[0]) : (progress.wmap && progress.wmap.w) || 1); if (L && P && !el.stage.hidden) draw(); }
 lookLabel();
 /* V2 auto-run: the pause menu's switch, the How to play switch and the keys line under the picture */
 const KEYS_AUTO = '← → move (Kinan runs by himself · hold SHIFT or X to walk) · SPACE jump (hold = higher) · X kick (pow with a Party Popper) · Esc menu · M mute';
