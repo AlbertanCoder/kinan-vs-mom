@@ -63,6 +63,15 @@ for (const k of ['basic', 'lambert', 'phong', 'standard', 'depth', 'sprite']) {
     .replace(/vec4 mvPosition = modelViewMatrix \* vec4\( 0\.0, 0\.0, 0\.0, 1\.0 \);/, 'vec4 mvPosition=modelMatrix*vec4(0.,0.,0.,1.);mvPosition.y+=kHillY(mvPosition.xz);mvPosition=viewMatrix*mvPosition;');
 }
 const setHills = (H) => { hillV[0].x = Math.min(12, H.length); H.slice(0, 12).forEach((h, i) => hillV[i + 1].set(h[0], h[1], h[2], h[3])); };
+/* three.js leaves out what is not in view, and it judges by the flat ground: on a hill the wheels of your own ride were left out (2026-12-25). So the judge lifts things too */
+{
+  const F = T.Frustum.prototype, was = F.intersectsSphere, at = new T.Sphere();
+  F.intersectsSphere = function (s) {
+    const n = hillV[0].x; if (!n) return was.call(this, s); let y = 0; at.copy(s);
+    for (let i = 1; i <= n; i++) { const h = hillV[i], x = (s.center.x - h.x) / h.w, z = (s.center.z - h.y) / h.w, q = 1 - x * x - z * z; if (q > 0) y += h.z * q * q * q; }
+    at.center.y += y; at.radius *= 1.6; return was.call(this, at);
+  };
+}
 function paper(o = {}, batch = false) {
   const keep = Object.assign({}, o); delete keep.grain; const m = new T.MeshLambertMaterial(keep), amt = o.grain == null ? 0.34 : o.grain;
   m.onBeforeCompile = (s) => {
@@ -368,7 +377,7 @@ function kartDraw(K) {
     if (k.starT > 0) { const h = (f0 * 0.02 + i * 0.2) % 1; o.mat.emissive.setHSL(h, 0.9, 0.5); o.mat.emissiveIntensity = 0.55; o.gw.material.color.setHSL(h, 0.9, 0.6); } else { o.mat.emissiveIntensity = 0; o.gw.material.color.set('#ffb02e'); }
     if (!K.over && k.driftT > 2 && k.z <= 0 && f0 !== X.lastF && f0 % 2 === 0) for (const w of o.wheels) if (!w.front) { P3.set(w.h.position.x, 0, w.h.position.z).applyQuaternion(o.g.quaternion); const id = X.skN++ % 260; M4.compose(V(k.x + P3.x, ROAD + 0.3, k.y + P3.z), Qt.setFromEuler(Eu.set(-PI / 2, 0, -(k.a - k.slide * 0.5) + 0, 'YXZ')), S3.set(k.v * 2.4, 2.4, 1)); X.sk.setMatrixAt(id, M4); X.sk.count = Math.min(260, X.skN); X.sk.instanceMatrix.needsUpdate = true; }
   });
-  X.tags.forEach((s, i) => { if (!s) return; const k = K.karts[i], d = X.st.cam.position.distanceTo(X.rides[i].g.position); s.visible = d < 520 && d > 120 && K.state !== 'countdown' || (K.state === 'countdown' && K.count < 80); s.position.set(k.x, X.rides[i].seat.y + 26 + d * 0.012 + X.rides[i].g.position.y, k.y); const q = clamp(d, 90, 420) * 0.055 * (H > W ? 1.2 : 1); s.scale.set(q * s.userData.r, q, 1); });
+  X.tags.forEach((s, i) => { if (!s) return; const k = K.karts[i], d = X.st.cam.position.distanceTo(X.rides[i].g.position); s.visible = d < 520 && d > 120 && K.state !== 'countdown' && (K.state !== 'race' || (k.x - me.x) * Math.cos(me.a) + (k.y - me.y) * Math.sin(me.a) > 10) /* whoever is behind you has no name over your head */ || (K.state === 'countdown' && K.count < 80); s.position.set(k.x, X.rides[i].seat.y + 26 + d * 0.012 + X.rides[i].g.position.y, k.y); const q = clamp(d, 90, 420) * 0.055 * (H > W ? 1.2 : 1); s.scale.set(q * s.userData.r, q, 1); });
   /* never two names on top of each other: the nearer one stays */
   { const L = X.tags.filter((s) => s && s.visible).map((s) => { pv.copy(s.position).project(X.st.cam); return { s, x: pv.x * W / 2, y: pv.y * H / 2, d: s.position.distanceTo(X.st.cam.position) }; }).sort((a, b) => a.d - b.d); L.forEach((a, i) => { if (i > 2) { a.s.visible = false; return; } for (let j = 0; j < i; j++) if (L[j].s.visible && Math.abs(L[j].x - a.x) < 46 && Math.abs(L[j].y - a.y) < 15) { a.s.visible = false; break; } }); }
   /* gift boxes burst into scraps */
