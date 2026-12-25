@@ -75,3 +75,31 @@ test('the cards show speed, power, weight and reach, from the numbers they fight
   await open(page); await pick(page); const w = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.pickbtn')].map((b) => [(b as HTMLElement).dataset.who, [...b.querySelectorAll('.kstat i')].map((i) => i.textContent + ' ' + (i.nextElementSibling!.textContent!.match(/★/g) || []).length)])));
   expect(w.kinan).toEqual(['speed 5', 'power 1', 'weight 1', 'reach 1']); expect(w.dad).toContain('weight 5'); expect(w.chenoa).toContain('reach 5'); expect(w.dad).toContain('power 5');
 });
+
+const inFight = (page: Page, o: Any = {}) => page.evaluate((q) => { const k = (window as Any).__k11; k.smash.start({ arena: 0, speed: 'fast', items: false, players: [{ who: 'kinan' }, { who: 'mom', cpu: true }], ...q }); k.step(200, {}); }, o);
+test('the pause menu of a fight: Resume, Rematch, Moves and Leave are the big ones; after it Pets and Shop are back', async ({ page }) => {
+  await open(page); const big = () => page.evaluate(() => [...document.querySelectorAll('#menuMain .mbig .mitem')].filter((e) => (e as HTMLElement).getBoundingClientRect().width).map((e) => e.textContent!.trim()));
+  await page.evaluate(() => (window as Any).__k11.smash.menu());
+  for (const [width, height] of [[844, 390], [320, 568], [1180, 820]]) { await page.setViewportSize({ width, height }); await inFight(page); await page.locator('#menuBtn').click(); expect(await big()).toEqual(['Resume', 'Rematch', 'Moves', 'Leave the fight']); await expect(page.locator('#petsBtnP')).toBeHidden(); await expect(page.locator('#shopBtn')).toBeHidden();
+    expect(await page.locator('#menuMain').evaluate((e) => e.scrollHeight - e.clientHeight), `${width}x${height}: all on one page`).toBeLessThanOrEqual(1); await page.locator('#menuX').click(); }
+  await page.locator('#menuBtn').click(); await page.locator('#mapBtnP').click(); await page.waitForTimeout(400); await page.locator('#mapBtnP').click(); await expect(page.locator('#smCpu')).toBeVisible();
+  await page.locator('#menuBtn').click(); expect(await big()).toEqual(['Resume', 'World map', 'Pets', 'Shop']); expect(await page.evaluate(() => [...document.querySelectorAll('#menuMore .mitem')].slice(0, 3).map((e) => e.id))).toEqual(['restartBtn', 's2QuitBtn', 'movesBtn']); await expect(page.locator('#restartBtn')).toBeHidden(); expect(await page.locator('#restartBtn').getAttribute('class')).not.toMatch(/\bbig\b/);
+});
+
+test('the Moves page: the specials, and every attack by the name it has in the fight; whole on every screen', async ({ page }) => {
+  await open(page); await inFight(page); await page.locator('#menuBtn').click(); await page.locator('#movesBtn').click(); const rows = page.locator('.mvlist li:visible');
+  for (const [width, height] of [[844, 390], [390, 844], [320, 568], [1180, 820], [1366, 768]]) { await page.setViewportSize({ width, height });
+    for (const [tab, n] of [['sp', 4], ['at', 6]] as [string, number][]) { await page.locator(`#mvTabs [data-mt="${tab}"]`).click(); await expect(rows).toHaveCount(n);
+      expect(await page.evaluate(() => { const m = document.querySelector('#menuMoves')!, t = document.querySelector('#movesTry')!.getBoundingClientRect(), last = [...m.querySelectorAll('.mvlist li')].map((e) => e.getBoundingClientRect().bottom).reduce((a, b) => Math.max(a, b)); return [m.scrollHeight - m.clientHeight <= 1, !t.height || last <= t.top + 1]; }), `${width}x${height} ${tab}: no scrolling, and nothing under the button`).toEqual([true, true]); } }
+  /* he does them, and the word over his fist is the word of the page */
+  const words = (await rows.allTextContents()).join(' ').toUpperCase(); await page.locator('#movesBack').click(); await page.locator('#resumeBtn').click();
+  const said = await page.evaluate(() => { const k = (window as Any).__k11, out: string[] = [], put = (o: Any) => { k.smash.tweak(0, { x: 300, vx: 0, vy: 0, face: 1, dmg: 0, stun: 0, inv: 0, ...o }); k.smash.tweak(1, { x: 316, y: k.smash.state().fighters[0].y, vx: 0, vy: 0, dmg: 0, stun: 0, inv: 0 }); };
+    for (const o of [{ up: true }, { down: true }, {}]) { put({}); k.smash.setInput(0, { up: false, down: false, left: false, right: false, atk: false, ...o, atkBuf: 6 }); k.step(2, {}); out.push(k.smash.state().fighters[0].move); k.step(60, {}); } return out; });
+  expect(said).toEqual(['utilt', 'dtilt', 'jab']); for (const w of ['UPPER', 'TRIP', 'JAB', 'SMASH!', 'DASH', 'SPIN', 'KICK', 'FLIP', 'SPIKE']) expect(words).toContain(w);
+});
+
+test('at the start everybody stands in the order of the bars, and looks at the others', async ({ page }) => {
+  await open(page); const all = ['kinan', 'mom', 'shad', 'dad', 'chenoa'];
+  for (const arena of [0, 3, 12]) for (const n of [2, 3, 4, 5]) { const f = await page.evaluate(([a, w]) => { const k = (window as Any).__k11; k.smash.start({ arena: a, players: (w as string[]).map((who, i) => ({ who, cpu: i > 0 })) }); return k.smash.state().fighters.map((q: Any, i: number) => [q.x, k.smash.faces()[i]]); }, [arena, all.slice(0, n)] as Any);
+    const x = f.map((q: Any) => q[0]); expect(x, `${arena} ${n}`).toEqual([...x].sort((a, b) => a - b)); expect(f[0][1]).toBe(1); expect(f[n - 1][1]).toBe(-1); expect(Math.abs((x[0] + x[n - 1]) - (x[1] + x[n - 2])), 'the same way apart').toBeLessThan(2); }
+});

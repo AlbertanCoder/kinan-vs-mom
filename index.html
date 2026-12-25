@@ -153,11 +153,16 @@ html.fill .stage.watching .toast{top:calc(var(--partytop,20%) + 6px)!important;b
 .mvlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .mvlist li{display:flex;align-items:center;gap:10px;margin:0;padding:7px 10px;background:rgba(27,18,32,.3);border-radius:8px;min-width:0}.mvlist li.sup{background:rgba(255,111,174,.2)}
 .mvlist b{display:block;color:var(--gold);font-size:15px}.mvlist span{font-size:13.5px;line-height:1.25}.mvlist i{font-style:normal;opacity:.85}
-.mvkey{display:flex;gap:3px;flex:none;min-width:78px;justify-content:center}.mvkey kbd{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;box-sizing:border-box;border-radius:9px;background:#1b1e46;border:2px solid rgba(255,255,255,.8);color:#fff;font:800 14px/1 inherit}.mvkey kbd.p{background:var(--pink);color:var(--night)}
+.mvkey{display:flex;gap:3px;flex:none;min-width:78px;justify-content:center}.mvkey kbd{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;box-sizing:border-box;border-radius:9px;background:#1b1e46;border:2px solid rgba(255,255,255,.8);color:#fff;font:800 14px/1 var(--read)}.mvkey kbd.p{background:var(--pink);color:var(--night)}
 @media (max-width:560px){.mvlist{grid-template-columns:1fr}}
 @media (min-width:760px) and (min-height:600px){#movesBody{gap:14px}.mvpic{font-size:16px;min-height:84px}.mvlist{gap:10px}.mvlist li{padding:12px 14px;gap:14px}.mvlist b{font-size:19px}.mvlist span{font-size:16.5px}.mvkey{min-width:96px}.mvkey kbd{min-width:40px;height:40px;font-size:17px}}
+/* the specials or the attacks: the two buttons on top say which */
+.mvkey kbd.a{background:#ff8a3d;color:#2a1408}.held .mvkey kbd{box-shadow:0 0 0 3px rgba(255,138,61,.45)}.menu .mvlist span{font-family:var(--read)}.mvstars.pstats{display:grid;grid-template-columns:repeat(4,auto auto);justify-content:center;gap:0 8px;margin:0;font:600 14px/1.2 var(--read)}.mvstars i{font-style:normal;text-align:right}.mvstars span{letter-spacing:.04em;color:var(--gold)}
+.mvtabs{display:flex;gap:6px;margin-right:52px}.mvtabs .btn{margin:0;min-height:44px;padding:3px 12px 6px;font-size:15px}.menu .mvtabs .btn:not(.on){--c:#232757;color:#cfd2ee}.menu .mvtabs .btn.on{--c:var(--gold);color:#241a05}[data-mt="sp"] [data-ml="at"],[data-mt="at"] [data-ml="sp"]{display:none}
 #movesTry{align-self:center;flex:none}#movesTry[hidden]{display:none}
 @media (max-height:500px){#movesBody{gap:7px;justify-content:center}.mvpic{min-height:50px;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:4px 2px}.mvpic img{max-height:42px;width:auto}.mvlist li{padding:5px 9px;min-height:52px}.mvlist span{font-size:13px;line-height:1.2}#movesTry{min-height:42px;padding:4px 20px}}
+@media (max-width:560px){#menuMoves .mhead{grid-template-columns:auto minmax(0,1fr)}#menuMoves .mtitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.mvtabs{justify-self:stretch;min-width:0}.mvtabs .btn{flex:1 1 0;min-width:0;padding:3px 4px 6px}.mvstars.pstats{grid-template-columns:repeat(2,auto auto)}.mvlist{gap:5px}.mvlist li{padding:5px 8px}}
+@media (max-width:350px) and (max-height:600px){#menuHint{display:none}#movesBody{gap:6px}.mvpic{min-height:52px;padding:2px 1px 3px;font-size:12px}.mvpic img{width:auto;height:32px}.mvtabs{gap:3px;margin-right:46px}.mvtabs .btn{font-size:12px;letter-spacing:0;padding:3px 0 6px}#menuMoves .mhead{gap:5px}.mvstars.pstats{font-size:12.5px}.mvkey{min-width:68px;gap:2px}.mvkey kbd{height:28px;min-width:28px;padding:0 4px;font-size:12.5px}.mvlist{gap:4px}.mvlist li{padding:3px 6px;gap:7px}.mvlist b{font-size:14px;line-height:1.1}.mvlist span{font-size:12.5px;line-height:1.15}#movesTry{display:none}}   /* (Practice has a big button of its own on the front page) */
 
 /* THE SEASON 2 D-PAD (Shad 2026-11-14, Worlds 12-15 on phones and tablets): one joined cross. ◀ ▶ are the long arms
    (running is most of the game), ▲ ▼ the short ones and they glow when they do something (a rope, a ladder, the air);
@@ -1638,7 +1643,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
     <!-- JUMP TO A LEVEL (2026-11-10, Shad): pick a world, then a level; Kinan lands on that stop of the map -->
     <!-- FAMILY BRAWL: what each fighter can do (2026-12-25), from the pick page and from a fight's pause -->
     <div class="mpage" id="menuMoves" hidden>
-      <div class="mhead"><button class="btn mback" id="movesBack" type="button">◀ Back</button><h2 class="mtitle">Moves</h2></div>
+      <div class="mhead"><button class="btn mback" id="movesBack" type="button">◀ Back</button><h2 class="mtitle">Moves</h2><div class="mvtabs" id="mvTabs" role="tablist"><button class="btn" type="button" role="tab" data-mt="sp">Specials</button><button class="btn" type="button" role="tab" data-mt="at">Attacks</button></div></div>
       <div id="movesBody"></div>
       <button class="btn go" id="movesTry" type="button">Try them in Practice</button>
     </div>
@@ -11418,7 +11423,7 @@ function uiDress(g) {
   uiIco('#petsBtnP', (UI_URL['p' + eq[0]] = UI_URL['p' + eq[0]] || PET_SPRITES[eq[0] || 'cat1'].toDataURL()));
   const wm = progress.wmap, cm = progress.wallet || 0;
   $('#resumeBtn').dataset.sub = g ? 'Keep playing' : menuFrom === 'map' ? 'Back to the map' : 'Close the menu';
-  $('#mapBtnP').dataset.sub = g && !(L && L.authored && !L.mine) ? '' : 'World ' + (wm ? wm.w : 1);
+  $('#mapBtnP').dataset.sub = g && smash ? 'Somebody else, another stage' : g && !(L && L.authored && !L.mine) ? '' : 'World ' + (wm ? wm.w : 1);
   $('#petsBtnP').dataset.sub = eq.length ? eq.map((id) => petName(id)).join(' + ') : 'Pick a cat and a dog';
   $('#shopBtn').dataset.sub = caneShop(cm + (cm === 1 ? ' candle' : ' candles') + ' to spend');
   const n = $$('#menuMore .mitem').filter((b) => !b.hidden).length;
@@ -11542,11 +11547,20 @@ function menuGo(page) {
   menuEl.dataset.page = page; menuArt(page);
 }
 /* what this menu offers here: Restart while a game runs, Back on the road in a race (first, and far from Restart, which is last there), the World map entry's words */
+/* in a fight the four big ones are Resume, Rematch, Moves and Leave (2026-12-25, the review: Pets and the Shop were big in the middle of a fight, Rematch and Moves small under them); anywhere else everything
+   goes back to its place */
+function menuFight(on) {
+  const big = $('#menuMain .mbig'), more = $('#menuMore'), R = $('#restartBtn'), M = $('#movesBtn'), way = $('#mapBtnP');
+  menuEl.classList.toggle('fighting', on); $('#petsBtnP').hidden = $('#shopBtn').hidden = on;
+  if (on) { big.insertBefore(R, way); big.insertBefore(M, way); R.dataset.sub = 'From the start'; M.dataset.sub = 'What every button does'; }
+  else if (R.parentNode !== more) { more.insertBefore(R, more.firstChild); more.insertBefore(M, $('#s2QuitBtn').nextSibling); }
+  for (const b of [R, M]) b.classList.toggle('big', on);
+}
 function menuRefresh() {
   const g = inGame();
   $('#restartBtn').hidden = !g || !!((smash && smash.online && smash.online.role === 'client') || (kart && kart.online && kart.online.role === 'client'));   /* a joined online player can't restart for the room */
-  $('#resetKartBtn').hidden = !(g && kart); $('#movesBtn').hidden = !(g && smash); menuEl.classList.toggle('racing', !!(g && kart)); ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
-  $('#padBtnP').hidden = !(g && !kart && !smash && touchFirst()); $('#introBtn').hidden = !$('#padBtnP').hidden;   /* in a level, on a phone or a tablet: how big his buttons are (the intro is on the title's menu and the map's) */
+  $('#resetKartBtn').hidden = !(g && kart); $('#movesBtn').hidden = !(g && smash); menuEl.classList.toggle('racing', !!(g && kart)); menuFight(!!(g && smash)); ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
+  $('#padBtnP').hidden = !(g && !kart && !smash && touchFirst()); $('#introBtn').hidden = !$('#padBtnP').hidden || !!(g && smash);   /* in a level, on a phone or a tablet: how big his buttons are (the intro is on the title's menu and the map's) */
   const mb = $('#mapBtnP'); mb.textContent = g ? mb.textContent.replace(/^[^A-Za-z]+/, '') : 'World map';   /* (its picture is on the button: uiDress) */
   $('#jumpBtnP').hidden = !jumpAllowed(); $('#bookBtn').hidden = !(jumpXmas() || xmasDone() || xjN()) || !xmasOpen();
   $('#xmasMenuBtn').dataset.sub = xmasOpen() ? 'Four snowy mysteries' : 'Still wrapped. No peeking!';
@@ -40248,7 +40262,9 @@ const SMASH_CHARS = {
 };
 const SMASH_ORDER = ['kinan', 'shad', 'chenoa', 'mom', 'dad'];
 const SMASH_STOCKS = 3, SMASH_MAX = 5, ARENA_PAD = 6;   /* ARENA_PAD: tiles of open air past each screen edge (the blast zones) */
-const SMASH_SPOTS = [13, 7, 19, 10, 16];                 /* starting tiles across the main floor, by player slot */
+const SMASH_SPOTS = [7, 10, 13, 16, 19];                 /* starting tiles across the main floor, from left to right */
+/* who stands on which of the five, by how many there are (2026-12-25, the review: player 1 has the bar on the left and began on the right): in the order of the bars, the same way apart on both sides */
+const SMASH_STAND = { 1: [2], 2: [1, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4] };
 const SINK_DROPS = { flood: ['#bfe2ff', '#5fb4ff', '#fff'], frosting: ['#ff9ccc', '#fff0f7', '#fff'], mud: ['#8a5c33', '#c49565', '#5d3f26'] };
 const SMASH_BAR = 32, SMASH_ROOF = 2, SMASH_SAVE = 4;   /* above this line a jump runs out of breath; how fast somebody falls below the stage */
 const SMASH_RUN = 2.45;                                  /* top running speed before each fighter's own speed (the story's is 3) */
@@ -40490,8 +40506,8 @@ function sinkSpawnX(home, y0) {
   return home;
 }
 function placeFighter(f, fromTop) {
-  const S = smash, sink = L.sink, tx = ARENA_PAD + (L.spots || SMASH_SPOTS)[f.slot % SMASH_SPOTS.length];
-  f.x = tx * T + 3;
+  const S = smash, sink = L.sink, spots = (L.spots || SMASH_SPOTS).slice().sort((a, b) => a - b), at = SMASH_STAND[S ? S.fighters.length : 5] || SMASH_STAND[5], tx = ARENA_PAD + spots[at[f.slot % at.length]];
+  f.x = tx * T + 3; if (!fromTop) f.face = at[f.slot % at.length] > 2 ? -1 : 1;   /* (looking at the others) */
   if (sink && fromTop && S && S.cam) { f.y = S.cam.top + 12; f.x = sinkSpawnX(tx, f.y) * T + 3; }   /* a sinking stage: back in from the top of the view, over a platform above the danger */
   else if (sink) f.y = groundYAt(tx, f.h, (GROUND - 1) * T);   /* a sinking stage: start on the floor */
   else f.y = fromTop ? (GROUND - 10) * T : groundYAt(tx, f.h);
@@ -42182,14 +42198,26 @@ const MOVES_SAY = {
   mom: ['A heavy basket flies in a high bow.', 'The highest leap of all, back to the stage.', 'Socks on the floor. Whoever steps on them is stuck.', 'A tornado sweeps the floor and pulls everybody in.'],
   dad: ['Sucks a rival in and spits him out. A shield stops it.', 'A jet of water lifts you up, back to the stage.', 'The ground shakes on both sides.', 'The big truck drives right across the stage.']
 };
+/* the attacks everybody has (2026-12-25, the review: this page showed the specials alone, and nothing said that ▲ with 👊 hits upwards). [button, held?, whose names, what it does]:
+   the names come from the table he fights with */
+const ATK_ROWS = [
+  ['', 0, ['jab', 'jab3'], 'Tap, tap, tap: a quick combo.'], ['', 1, ['fsmash'], 'Hold, then let go: the longer, the harder.'],
+  ['▲', 0, ['utilt'], 'Over your head. Hold it for a big one.'], ['▼', 0, ['dtilt'], 'Low, at their feet.'],
+  ['run', 0, ['dash'], 'While you run.'], ['air', 0, ['nair', 'fair', 'uair', 'dair'], 'In the air: alone, ◀ ▶, ▲ or ▼.']];
+const atkName = (who, id) => { const t = ((SMASH_CHARS[who].moves || {})[id] || MOVES[id]).txt; return t.charAt(0) + t.slice(1).toLowerCase(); };
+let movesTab = 'sp';   /* a small screen shows one of the two lists */
 function movesDraw() {
-  const w = movesWho, c = SMASH_CHARS[w], S = inGame() ? smash : null, keys = !touchFirst(), two = keys && S && S.local2, sp = two ? '/' : 'X', k = (...a) => '<span class="mvkey">' + a.map((q) => '<kbd' + (q === '✨' || q === 'SUPER' ? ' class="p"' : '') + '>' + q + '</kbd>').join('') + '</span>';
-  const how = keys ? [k(sp), k('↑', sp), k('↓', sp), k(sp)] : [k('✨'), k('▲', '✨'), k('▼', '✨'), k('SUPER')], names = [c.sp.side, c.sp.up, c.sp.down, c.superName];
+  const w = movesWho, c = SMASH_CHARS[w], S = inGame() ? smash : null, keys = !touchFirst(), two = keys && S && S.local2, sp = two ? '/' : 'X', at = keys ? two ? '.' : 'Z' : '👊', k = (...a) => '<span class="mvkey">' + a.map((q) => '<kbd' + (q === '✨' || q === 'SUPER' ? ' class="p"' : q === at ? ' class="a"' : '') + '>' + q + '</kbd>').join('') + '</span>';
+  const how = keys ? [k(sp), k('↑', sp), k('↓', sp), k(sp)] : [k('✨'), k('▲', '✨'), k('▼', '✨'), k('SUPER')], names = [c.sp.side, c.sp.up, c.sp.down, c.superName], arrows = (t) => (keys ? t.replace('◀ ▶', '← →').replace('▲', '↑').replace('▼', '↓') : t), word = { run: '◀ ▶', air: 'air' };
   $('#movesTry').hidden = !!(S && (S.online || S.practice || partyFrom));
-  $('#movesBody').innerHTML = '<div class="mvwho" role="tablist" aria-label="Fighter">' + SMASH_ORDER.map((q) => '<button type="button" role="tab" class="mvpic' + (q === w ? ' on' : '') + '" aria-selected="' + (q === w) + '" data-mv="' + q + '">' + imgOf(fighterImage({ who: q, vx: 0, onGround: true, anim: 0, look: lookFor(q) }), 2) + '<b>' + SMASH_CHARS[q].name + '</b></button>').join('') + '</div>' +
-    '<ul class="mvlist">' + names.map((n, i) => '<li' + (i === 3 ? ' class="sup"' : '') + '>' + how[i] + '<div><b>' + (i === 3 ? '⭐ ' : '') + escAttr(n) + '</b><span>' + MOVES_SAY[w][i] + (i === 3 ? ' <i>When your meter is full.</i>' : '') + '</span></div></li>').join('') + '</ul>';
+  $('#movesBody').innerHTML = '<div class="mvwho" role="tablist" aria-label="Fighter">' + SMASH_ORDER.map((q) => '<button type="button" role="tab" class="mvpic' + (q === w ? ' on' : '') + '" aria-selected="' + (q === w) + '" data-mv="' + q + '">' + imgOf(fighterImage({ who: q, vx: 0, onGround: true, anim: 0, look: lookFor(q) }), 2) + '<b>' + SMASH_CHARS[q].name + '</b></button>').join('') + '</div>' + pickStars(w).replace('kstat', 'kstat mvstars') +
+    '<ul class="mvlist" data-ml="sp" aria-label="Specials">' + names.map((n, i) => '<li' + (i === 3 ? ' class="sup"' : '') + '>' + how[i] + '<div><b>' + (i === 3 ? '⭐ ' : '') + escAttr(n) + '</b><span>' + MOVES_SAY[w][i] + (i === 3 ? ' <i>When your meter is full.</i>' : '') + '</span></div></li>').join('') + '</ul>' +
+    '<ul class="mvlist" data-ml="at" aria-label="Attacks">' + ATK_ROWS.map(([b, held, ids, say]) => '<li' + (held ? ' class="held"' : '') + '>' + k(...(b ? [arrows(word[b] || b)] : []), at) + '<div><b>' + [...new Set(ids.map((id) => atkName(w, id)))].map(escAttr).join(' · ') + '</b><span>' + arrows(say) + '</span></div></li>').join('') + '</ul>';
+  movesTabs();
   $$('[data-mv]', $('#movesBody')).forEach((b) => b.addEventListener('click', () => { SFX.click(); movesWho = b.dataset.mv; movesDraw(); const n = $('[data-mv="' + movesWho + '"]'); if (n && keyboardSeen) n.focus({ preventScroll: true }); }));
 }
+function movesTabs() { $('#movesBody').dataset.mt = movesTab; $$('#mvTabs [data-mt]').forEach((b) => { const on = b.dataset.mt === movesTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }); }
+$('#mvTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-mt]'); if (b) { SFX.click(); movesTab = b.dataset.mt; movesTabs(); } });
 /* PRACTICE: one rival who stands still (or walks, or fights back), nobody loses a heart, and he leaves when he likes */
 const PRAC = [['stand', 'Rival: stands'], ['walk', 'Rival: walks'], ['fight', 'Rival: fights']];
 function practiceStart(who) {
@@ -47101,6 +47129,7 @@ window.__k11 = window.__k11DevOnly() ? {
       drops: smash.drops.map((d) => ({ kind: d.kind, x: Math.round(d.x), y: Math.round(d.y), landed: !!d.landed, life: d.life })) } : null),
     eye: () => (smash && smash.eye ? { left: smash.eye.left, top: smash.eye.top, z: smash.eye.z } : null),   /* where the paper picture looks from, when it isn't the camera of the rules */
     count: () => (smash ? smashCountBox() : null), more: () => (smash ? { watch: !!smash.watch, practice: smash.practice, safe: smash.fighters.map(smashSafe), guard: smash.fighters.map((f) => f.guard), move: smash.fighters.map((f) => (f.move ? f.move.id : '')) } : null),
+    faces: () => (smash ? smash.fighters.map((f) => f.face) : []),
     drop: (kind, x) => !!(smash && spawnDrop(kind, x)),
     tweak: (slot, o) => { const f = smash && smash.fighters[slot]; if (f) Object.assign(f, o); return !!f; },
     set: (o) => { if (smash) Object.assign(smash, o); return !!smash; },
