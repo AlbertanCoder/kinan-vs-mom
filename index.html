@@ -5779,6 +5779,7 @@ function cutEnding(o) {
   Cut.ending = { final: !!o.s2final, beat: -1, t: 0, beats: (o.s2final ? S2_FINAL_BEATS : S2_END_BEATS).map((b) => Object.assign({}, b, { dur: Math.max(b.min, b.lines.length ? b.lines[b.lines.length - 1][0] + cutMs(b.lines[b.lines.length - 1][1]) + 900 : 0) })), lines: [], said: 0, skips: 0, replay: !!o.replay, done: false };
   Cut.beats = Cut.ending.beats; Cut.total = Cut.beats.reduce((s, b) => s + b.dur, 0); Cut.t = 0; Cut.last = 0;
   Music.play('final'); SFX.win(); applyGameName();
+  endingFilm();
   endingNext();
   Cut.raf = requestAnimationFrame(endingFrame);
   return true;
@@ -5789,7 +5790,7 @@ function endingNext() {
   cutSub.hidden = true;
   if (E.beat >= E.beats.length) { endingFinish(false); return; }
   if (E.beats[E.beat].name === 'tbc') SFX.boss();
-  if (E.beats[E.beat].name === 'credits') Music.play('title');
+  if (E.beats[E.beat].name === 'credits' && !Cut.film) Music.play('title');
 }
 /* a tap / key / SKIP: on to the next beat (the 3D cutscene holds its first 3 s) */
 function endingSkip() {
@@ -5814,12 +5815,40 @@ function endingFrame(ts) {
   if (!Cut.on || Cut.mode !== 'ending') return;
   const E = Cut.ending, dt = Cut.last ? Math.min(100, ts - Cut.last) : 0;
   Cut.last = ts;
+  if (Cut.film && !Cut.film.up) { Cut.raf = requestAnimationFrame(endingFrame); return; }   /* the film is on its way: the clock waits */
   E.t += dt * Cut.speed; Cut.t += dt * Cut.speed;
   const b = E.beats[E.beat];
   while (b && E.said < b.lines.length && E.t >= b.lines[E.said][0]) { const id = b.lines[E.said][1]; E.said++; E.lines.push(id); cutSay(id); cutHeard(id); }
   if (b && E.t >= b.dur) { endingNext(); if (!Cut.on) return; }
-  endingPaint(); cutEdges();
+  if (Cut.film) { if (E.beats[E.beat].name === 'tbc' && E.t > END_PEEK_AT) E.card = true; Cut.film.film.frame(E.beat, E.t); } else { endingPaint(); cutEdges(); }
   Cut.raf = requestAnimationFrame(endingFrame);
+}
+/* THE ENDING AS A FILM (2026-12-25, a try-out behind the same switch as the opening: newCuts): film/ending.js draws the beats instead of endingPaint. The
+   clock, the lines, the subtitles, SKIP and what is saved all stay here. No file, no 3D, too slow, or lost halfway: endingPaint goes on from that very moment. */
+function endingFilm() {
+  if (!newCuts()) return;
+  try { const died = localStorage.getItem('kv-film') === 'end2'; localStorage.removeItem('kv-film'); if (died) return; } catch (e) { /* no store */ }   /* the page died in the middle of it: once without */
+  const E = Cut.ending, wait = document.createElement('p'), mark = (on) => { try { if (on) localStorage.setItem('kv-film', 'end2'); else localStorage.removeItem('kv-film'); } catch (e) { /* no store */ } }, bye = () => mark(false);
+  let told = false, slow = 0;
+  const me = Cut.film = { film: null, up: false, end(how) {
+    if (told) return; told = true; clearTimeout(slow); wait.remove(); mark(false); window.removeEventListener('pagehide', bye); if (Cut.film === me) Cut.film = null;
+    if (me.film) me.film.stop();
+    cutBox.classList.remove('film');
+    const b = E.beats[Math.min(E.beat, E.beats.length - 1)]; Music.play(b && b.name === 'credits' ? 'title' : 'final');   /* the game's music is where the drawn scene would have it */
+  } };
+  wait.className = 'cutwait'; wait.textContent = '🌍'; wait.setAttribute('aria-hidden', 'true');
+  cutBox.classList.add('film'); cutBox.insertBefore(wait, cutSub);
+  AudioSys.init(); Music.stop();   /* the film has its own music */
+  slow = setTimeout(() => me.end('failed'), 10000);   /* no first picture after 10 seconds */
+  const file = setTimeout(() => { if (!me.film) me.end('failed'); }, 6000);   /* its own file has not come at all */
+  xfilmGet('end2').then((m) => {
+    clearTimeout(file); if (told) return;
+    mark(true); window.addEventListener('pagehide', bye);
+    const v = progress.vol || {}, k = (n) => clamp((v[n] == null ? 100 : v[n]) / 100, 0, 1);
+    me.film = m.play({ host: cutBox, before: cutSub, three: XFILM3, last: E.final, beats: E.beats.map((b) => ({ name: b.name, dur: b.dur, lines: b.lines.map(([at, id]) => { const d = cutLine(id); return [at, id, d[0], d[1], cutMs(id)]; }) })),
+      words: { card: E.final ? S2_FINAL_CARD : S2_END_CARD, cardAt: END_PEEK_AT, credits: END_CREDITS }, audio: AudioSys.ctx, sound: AudioSys.on, vol: { voice: progress.voices === false ? 0 : k('vo'), music: k('music'), sfx: k('sfx') },
+      onReady: () => { clearTimeout(slow); wait.remove(); me.up = true; }, onFail: () => me.end('failed') });
+  }).catch(() => me.end('failed'));
 }
 /* a 3D point on the cutscene canvas: world x right, y up, z away; the camera orbits (yaw), looks down a little (pitch) */
 function endProj(x, y, z, cam) {
@@ -34518,7 +34547,7 @@ const xmasPrizeWords = (world) => XGIFTS[world].words.replace(/candles/g, 'candy
 /* THE FILMS (2026-12-24): about a minute of 3D each, in a file of its own (film/) that is fetched when it is wanted and starts nothing
    by itself. `then(how)` is called once: 'done', 'skipped' (its Skip button, Escape, B or Start on a gamepad) or 'failed' (no file,
    no 3D, too slow): then the special goes on the way it did before there were films. */
-const XFILMS = { intro: { file: 'film/opening.js', name: 'KvmOpening', alone: true }, belt: { file: 'film/belt.js', name: 'KvmBelt', alone: true }, opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
+const XFILMS = { intro: { file: 'film/opening.js', name: 'KvmOpening', alone: true }, belt: { file: 'film/belt.js', name: 'KvmBelt', alone: true }, end2: { file: 'film/ending.js', name: 'KvmEnding', alone: true }, opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
 let xfilm = null;
 /* a file that waits for nobody and that nobody waits for: the map loads while the opening plays, and a film that hangs may not hold it up */
 function xfilmAlone(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + '?v=' + window.KV_BUILD; s.async = true; s.onload = () => ok(); s.onerror = () => { s.remove(); no(new Error('could not load ' + src)); }; document.body.appendChild(s); }); }
