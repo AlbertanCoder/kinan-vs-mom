@@ -13450,6 +13450,78 @@ TOY.wheel = {
 };
 /* a red magnet that hovers */
 RIDE_OWN.magno = (B, m, x, y) => { const w = m.w; inkBox(B, '#e8465a', x, y, w, 8); B.R('#ffd0c8', x, y, w, 1); for (const q of [x, x + w - 8]) { inkBox(B, '#e8465a', q, y + 8, 8, 8); B.R('#f0f4ff', q, y + 14, 8, 5); } if (!reduced) for (let i = 0; i < 3; i++) { const u = (frame + i * 14) % 42; B.g.globalAlpha = 1 - u / 42; B.R('#8af0ff', x + 4 - u * 0.1, y + 21 + u * 0.4, 2, 2); B.R('#8af0ff', x + w - 5 + u * 0.1, y + 21 + u * 0.4, 2, 2); } B.g.globalAlpha = 1; };
+
+/* ---- 2-4 THE LIBRARY STACKS goes on: pop-up books, the quiet zone, the rolling ladder, the towers with their flying books ---- */
+const BOOK_C = ['#c8485a', '#3f8a78', '#d8923c', '#4a6ab0', '#8a5aa0', '#5a9a4a', '#e8c04a'];
+const bookRow = (B, x, y, w, h, s) => { for (let q = 0, i = s; q < w - 3; i++) { const a = 3 + (i * 7) % 4, k = Math.min(a, w - q), t = h - (i * 5) % 5, c = BOOK_C[(i * 3) % 7]; if ((i * 11) % 9 === 4) { q += 3; continue; } B.R(c, x + q, y + h - t, k - 0.6, t); B.R('rgba(255,255,255,.35)', x + q, y + h - t, 1, t); B.R(i % 2 ? '#ffe9b0' : 'rgba(20,10,30,.35)', x + q, y + h - t + 3, k - 0.6, 1); q += k; } };
+const bookCase = (B, x, y, w, h, s, name) => { inkBox(B, '#8a4a3c', x, y, w, h); B.R('#e8b06a', x, y, w, 5); B.R('#fff0c8', x, y, w, 1); B.R('#5a2c34', x, y + 5, w, 1); const n = Math.max(1, Math.floor((h - 8) / 18)), g = (h - 8) / n; for (let k = 0; k < n; k++) { const Y = y + 7 + k * g; B.R('#3a1c2c', x + 4, Y, w - 8, g - 3); bookRow(B, x + 5, Y + 2, w - 10, g - 5, s + k * 5); B.R('#b87048', x + 3, Y + g - 3, w - 6, 3); } if (name) { inkBox(B, '#fff4dc', x + w / 2 - 6, y + 8, 12, 9); B.text(name, x + w / 2 - 1.5, y + 10, '#8a3448'); } };
+PLACE['2-4'] = [
+  { at: [189, 0, 224, 11], paint(B) {   /* the children's corner: a garland of paper bats and stars, a carpet, cushions */
+    B.hang(B.old ? '#8a7a6a' : INK, 10, 20, 280, 20, 20, 30, (x, y, k) => { if (k % 2) { B.poly('#ffd35c', [x, y, x + 3, y + 6, x + 9, y + 6, x + 4, y + 10, x + 6, y + 16, x, y + 12, x - 6, y + 16, x - 4, y + 10, x - 9, y + 6, x - 3, y + 6]); } else { B.poly('#8a5aa0', [x - 10, y + 2, x - 3, y + 5, x, y + 2, x + 3, y + 5, x + 10, y + 2, x + 6, y + 12, x + 2, y + 9, x, y + 13, x - 2, y + 9, x - 6, y + 12]); } }); B.hang(B.old ? '#8a7a6a' : INK, 280, 20, 560, 20, 20, 30, (x, y, k) => B.disc(['#e8665a', '#5ab088', '#4a9ac0', '#f4b83c'][k % 4], x, y + 5, 5));
+    for (const [x, c] of [[148, '#e8665a'], [322, '#5ab088'], [520, '#4a9ac0']]) { inkOval(B, c, x, 187, 13, 5); B.oval('rgba(255,255,255,.35)', x - 3, 185, 6, 2); }
+    signBoard(B, 'OPEN ME', 530, 124, '#8a5aa0', 1, 192, '#ffffff');
+  } },
+  { at: [225, 0, 254, 11], m: [0, 10, 0, 0], paint(B) {   /* THE QUIET ZONE: a bookcase up to the ceiling, its rail for the ladder, the loft with a lamp and a chair */
+    bookCase(B, 20, 20, 188, 171, 3, ''); inkBox(B, '#d8a040', 14, 56, 280, 4); for (const x of [16, 150, 288]) B.R(INK, x, 60, 3, 5);
+    inkBox(B, '#fff4dc', 58, 26, 112, 20); bigText(B, 'QUIET, PLEASE', 64, 30, '#8a3448', 2);
+    bookCase(B, 310, 86, 150, 105, 21, ''); inkBox(B, '#a8485a', 420, 40, 26, 24); B.R('#d07a84', 420, 40, 26, 3); inkBox(B, '#c85a6c', 416, 52, 34, 10); B.R(INK, 346, 24, 2, 40); inkPoly(B, '#ffd98a', [334, 30, 360, 30, 354, 16, 340, 16]); B.glow('#ffe6a0', 347, 34, 34, 0.8); B.poly('rgba(255,236,170,.2)', [336, 30, 358, 30, 380, 64, 316, 64]);
+    B.oval(INK, 290, 184, 8, 8); B.R(INK, 282, 184, 16, 8); inkBox(B, '#fff4dc', 272, 162, 36, 9); B.text('M. MOUSE', 275, 164, '#8a3448');
+  } },
+  { at: [255, 0, 296, 11], m: [0, 10, 0, 0], paint(B) {   /* THE TOWERS: tall windows of dust and light, a sign, heaps of books on the floor */
+    signBoard(B, 'BOOKS FLY|MIND YOUR HEAD', 36, 74, '#3f8a78', 1, 192, '#ffffff'); for (const x of [230, 372, 520]) { B.poly('rgba(255,236,170,.13)', [x, -10, x + 40, -10, x - 30, 192, x - 100, 192]); }
+    for (const [x, n] of [[586, 3], [632, 4]]) for (let k = 0; k < n; k++) inkBox(B, BOOK_C[(k * 3 + x) % 7], x + (k % 2) * 3, 186 - k * 6, 24, 5);
+  } },
+  ...[[262, 9, 264, 'I', 2], [269, 8, 272, 'J', 9], [278, 7, 281, 'K', 14], [287, 7, 290, 'L', 20], [291, 10, 292, '', 31]].map(([a, r, b, s, k]) => ({ at: [a, r, b, 11], blocks: true, paint: (B, w, h) => bookCase(B, 0, 0, w, h - 1, k, s) }))
+];
+/* three giant books: each one unfolds when he comes near */
+const POPUPS = [
+  (B, t) => {   /* a ship on paper waves */
+    B.g.save(); B.g.translate(0, -14); B.g.rotate(Math.sin(t / 22) * 0.07); inkPoly(B, '#a8623c', [-34, -10, 36, -10, 26, 10, -24, 10]); B.R('#e8a868', -32, -9, 66, 3); for (const x of [-14, 0, 14]) { B.disc(INK, x, 1, 4); B.disc('#ffe9a0', x, 1, 3); } inkBox(B, '#8a5a3c', -2, -66, 4, 56); inkPoly(B, '#fff4dc', [4, -62, 30, -40, 4, -18]); inkPoly(B, '#ffe0c0', [-5, -58, -26, -36, -5, -20]); B.R('#e8465a', 9, -44, 10, 3); B.R('#e8465a', 9, -36, 14, 3); B.poly('#e8465a', [-2, -66, -18, -72, -2, -78]); B.g.restore();
+    for (let r = 0; r < 2; r++) for (let q = 0; q < 6; q++) B.poly(r ? '#4a9ad8' : '#7ac8f0', [-54 + q * 18 + r * 7 + Math.sin(t / 16 + r * 2) * 3, r * 4, -45 + q * 18 + r * 7 + Math.sin(t / 16 + r * 2) * 3, -11 + r * 5, -36 + q * 18 + r * 7 + Math.sin(t / 16 + r * 2) * 3, r * 4]); },
+  (B, t) => {   /* a castle; somebody green looks over the wall */
+    const u = Math.max(0, Math.sin(t / 40)), Y = -58 - u * 22; B.oval(INK, 4, Y, 12, 10); B.oval('#6ac05a', 4, Y, 11, 9); B.oval('#a8e088', 13, Y + 3, 7, 5); B.R(INK, 17, Y + 1, 2, 2); B.disc('#ffffff', 5, Y - 6, 4); B.R(INK, 6, Y - 7, 2, 4); B.poly('#e8a83c', [-6, Y - 6, -10, Y - 15, -2, Y - 9]); B.R('#6ac05a', -6, Y + 4, 14, 34); if (u > 0.9) for (let k = 0; k < 3; k++) B.disc(['#ffe04a', '#ff9a3c', '#e8465a'][k], 24 + k * 7, Y + 3 + Math.sin(t / 3 + k) * 2, 4 + k);
+    for (const x of [-46, 26]) { inkBox(B, '#b8b0d0', x, -64, 22, 64); for (let q = 0; q < 3; q++) inkBox(B, '#d8d0ec', x - 1 + q * 9, -72, 6, 9); B.R(INK, x + 8, -48, 6, 11); B.R('#ffe9a0', x + 9, -47, 4, 9); } inkBox(B, '#c8c0e0', -24, -42, 50, 42); for (let q = 0; q < 5; q++) inkBox(B, '#d8d0ec', -23 + q * 10, -48, 6, 7); B.disc(INK, 1, -15, 10); B.R(INK, -9, -15, 20, 15); B.R('#8a5a3c', -7, -14, 16, 14); B.R('#5a3a2c', 0, -20, 1, 20); for (const [x, c] of [[-35, '#e8465a'], [37, '#4a9ac0']]) { B.R(INK, x, -90, 1, 18); B.poly(c, [x + 1, -90, x + 13, -85, x + 1, -80]); } },
+  (B, t) => {   /* a rocket on its way */
+    const y = -30 - (t % 200 < 120 ? Math.min(46, t % 200 * 0.55) : 46 * (1 - (t % 200 - 120) / 80)); inkPoly(B, '#3a3470', [-52, 0, -52, -76, 52, -76, 52, 0]); for (let q = 0; q < 16; q++) B.R(q % 3 ? '#ffffff' : '#ffe08a', -48 + (q * 37) % 96, -72 + (q * 29) % 66, 1 + q % 2, 1 + q % 2); B.disc('#e8a05a', 32, -56, 9); B.R('#ffe0a0', 18, -56, 28, 2); B.disc('#c8d0e8', -36, -20, 7); B.R('#98a0c0', -38, -22, 3, 3);
+    B.poly('#ffb03c', [-6, y + 16, 6, y + 16, 0, y + 28 + (t >> 2) % 3 * 3]); inkPoly(B, '#f4f0ff', [-8, y + 16, -8, y - 6, 0, y - 22, 8, y - 6, 8, y + 16]); B.poly('#e8465a', [-7, y - 8, 0, y - 22, 7, y - 8]); B.disc(INK, 0, y, 4); B.disc('#8ae0ff', 0, y, 3); inkPoly(B, '#e8465a', [-8, y + 6, -15, y + 18, -8, y + 16]); inkPoly(B, '#e8465a', [8, y + 6, 15, y + 18, 8, y + 16]); }
+];
+TOY.popup = {
+  set(q) { q.o = q.at.map(() => 0); q.w = Math.max(...q.at) + 8; q.seen = new Set(); q.won = 0; },
+  tick(q, s) {
+    if (q.won > 0) q.won--; q.at.forEach((c, i) => {
+      const x = q.x + (c + 4) * T, d = Math.abs(s.mid - x); if (q.o[i]) { q.o[i]++; if (d > 260) q.o[i] = 0; return; } if (d > 52 || s.dead) return;
+      q.o[i] = 1; q.seen.add(i); AudioSys.noise(0.22, { filter: 'highpass', freq: 1300, vol: 0.09 }); toyTune([[392, 523, 659], [330, 392, 494, 330], [440, 660, 990]][i], 0.09); pop(x - 14, q.y - 100, ['AHOY!', 'RAAAR!', 'LIFT-OFF!'][i], 54, ['#8ad8ff', '#a8e088', '#ffd35c'][i]);
+      if (q.seen.size === 3) { q.seen.clear(); q.won = 160; toyTune([523, 659, 784, 1047, 1319], 0.09); sparks(x, q.y - 60, 26, BOOK_C); }
+    });
+  },
+  back(B, q, x) {
+    q.at.forEach((c, i) => {
+      const X = x + (c + 4) * T, Y = q.y, n = q.o[i], u = n ? Math.min(1, n / 12) + (n < 40 ? Math.sin(Math.min(1, n / 40) * 9.4) * 0.16 * (1 - n / 40) : 0) : 0, C = BOOK_C[[3, 0, 4][i]];
+      if (n) { inkPoly(B, C, [X - 62, Y - 1, X - 58, Y - 8, X + 58, Y - 8, X + 62, Y - 1]); B.poly('#fff8e8', [X - 58, Y - 3, X - 54, Y - 9, X, Y - 6, X + 54, Y - 9, X + 58, Y - 3]); B.R('#c8b8a0', X - 1, Y - 7, 2, 5); B.g.save(); B.g.translate(X, Y - 7); B.g.scale(1, Math.max(0.04, u)); POPUPS[i](B, reduced ? 60 : n); B.g.restore(); }
+      else { inkBox(B, C, X - 31, Y - 14, 62, 13); B.R('#fff8e8', X - 29, Y - 11, 60, 7); B.R('#c8b8a0', X - 29, Y - 8, 60, 1); B.R(mixCol(C, '#ffffff', 0.35), X - 31, Y - 14, 62, 1); B.R('#ffe08a', X - 12, Y - 13, 24, 1); }
+    });
+  }
+};
+/* the quiet zone: the needle goes up with his steps and jumps; too loud, and the owl says SHHH. Who is quiet for a while sees the mouse */
+TOY.hush = {
+  set(q) { q.noise = 0; q.sh = 0; q.calm = 0; q.mouse = 0; q.won = 0; q.air = false; },
+  tick(q, s) {
+    const inside = !s.dead && s.mid > q.x && s.mid < q.x + q.w * T; if (q.sh > 0) q.sh--; if (q.won > 0) q.won--; if (q.mouse > 0) q.mouse--;
+    q.noise = Math.max(0, q.noise - 0.8); if (!inside) { q.calm = 0; q.air = !s.ground; return; } if (s.ground) { q.noise += Math.abs(s.vx) > 1.7 ? 1.7 : 0; if (q.air) q.noise += 16; } q.air = !s.ground; q.noise = Math.min(100, q.noise);
+    if (q.noise > 88 && !q.sh) { q.sh = 170; AudioSys.noise(0.7, { filter: 'highpass', freq: 3200, vol: 0.07 }); pop(q.x + q.w * T - 18, q.y - 116, 'SHHHHH!', 80, '#fff4dc'); q.noise = 40; }
+    q.calm = q.noise < 2 ? q.calm + 1 : 0; if (q.calm === 110 && !q.mouse) { q.mouse = 420; q.won = 200; toyTune([1568, 1976, 1760, 2349], 0.1, 0.05); pop(q.x + 262, q.y - 38, 'PSST...', 90, '#ffe9b0'); }
+  },
+  back(B, q, x) {
+    const X = x + q.w * T + 6, Y = q.y - 100, look = P.x + 5 - q.x < q.w * T ? -1 : 1;   /* the owl on its post */
+    inkBox(B, '#8a5a3c', X - 2, Y + 12, 4, 88); inkBox(B, '#a8623c', X - 14, Y + 10, 28, 4); inkOval(B, '#a87a5a', X, Y - 4, 12, 14); B.oval('#e8c8a0', X, Y + 1, 7, 8); for (let k = 0; k < 3; k++) B.R('#a87a5a', X - 4 + k * 3, Y + k % 2 * 3, 2, 2); B.poly('#a87a5a', [X - 11, Y - 12, X - 10, Y - 21, X - 3, Y - 15]); B.poly('#a87a5a', [X + 11, Y - 12, X + 10, Y - 21, X + 3, Y - 15]); for (const d of [-5, 5]) { B.disc(INK, X + d, Y - 9, 5); B.disc('#fff4c0', X + d, Y - 9, 4); B.R(INK, X + d - 1 + look * (q.sh ? 0 : 2), Y - 10, 2, 3); } B.poly('#f0a03c', [X - 2, Y - 7, X + 2, Y - 7, X, Y - 2]); if (q.sh > 60) { B.ln('#8a5a3c', X + 11, Y + 2, X + 2, Y - 3, 4); }
+    const gx = x + 104, gy = q.y - 126; B.disc(INK, gx, gy, 15); B.disc('#fff4dc', gx, gy, 14); for (let k = 0; k <= 8; k++) { const a = -2.4 + k * 0.6; B.disc(k < 4 ? '#5ab05a' : k < 7 ? '#f0b83c' : '#e8364b', gx + Math.sin(a) * 11, gy - Math.cos(a) * 11, 1.6); } const a = -2.4 + q.noise / 100 * 4.8; B.ln(INK, gx, gy, gx + Math.sin(a) * 9, gy - Math.cos(a) * 9, 2); B.disc('#8a3448', gx, gy, 2);
+    if (q.mouse) { const u = 420 - q.mouse, X0 = x + 274, d = u < 100 ? u * 0.7 : u > 320 ? Math.max(0, (420 - u) * 0.7) : 70, mx = X0 - d, dir = u > 320 ? 1 : -1, y = q.y; B.oval(INK, mx, y - 5, 8, 5); B.oval('#b8b0c8', mx, y - 5, 7, 4); B.disc('#b8b0c8', mx + dir * 7, y - 7, 4); B.disc('#ffb8c8', mx + dir * 5, y - 12, 2.5); B.R(INK, mx + dir * 9, y - 8, 1, 1); B.ln('#ffb8c8', mx - dir * 7, y - 4, mx - dir * 15, y - 8, 1); if (u >= 100 && u <= 320) { B.R('#c8485a', mx - 14, y - 8, 9, 6); B.R('#ffffff', mx - 13, y - 7, 7, 4); if (u % 60 < 30) B.text('?', mx - 11, y - 18, '#fff4dc'); } }
+  }
+};
+/* a ladder on wheels: its top step carries him along the shelves */
+RIDE_OWN.rolladder = (B, m, x, y) => { const f = 192 - y, w = m.w; for (const q of [2, w - 5]) { B.R(INK, x + q - 1, y - 34, 5, f + 30); B.R('#c88a4a', x + q, y - 34, 3, f + 30); B.R('#ffd98a', x + q, y - 34, 1, f + 30); } for (let q = -26; q < f - 6; q += 11) if (Math.abs(q) > 3) { B.R(INK, x + 5, y + q, w - 10, 4); B.R('#e8b06a', x + 5, y + q + 1, w - 10, 2); } inkBox(B, '#e8b06a', x - 2, y, w + 4, 5); B.R('#fff0c8', x - 2, y, w + 4, 1); for (const q of [4, w - 4]) { B.disc(INK, x + q, y + f - 4, 4); B.disc('#8a94ac', x + q, y + f - 4, 2.5); } B.R(INK, x + 1, y - 38, w - 2, 5); B.R('#d8a040', x + 2, y - 37, w - 4, 3); };
+/* an open book that flies; stand on it too long and it dives away (a crumb), or it just hovers (a drift) */
+RIDE_OWN.book = (B, m, x, y) => { const c = x + m.w / 2, w = m.w / 2, k = reduced ? 0 : Math.sin((frame + m.x0) / (m.n ? 3 : 9)) * 4, C = BOOK_C[Math.round(m.x0 / 16) % 7]; for (const d of [-1, 1]) { inkPoly(B, C, [c, y + 4, c + d * (w + 3), y + 1 - k * 0.5, c + d * (w + 3), y + 5 - k * 0.5, c, y + 9]); B.poly('#fff8e8', [c, y + 3, c + d * w, y - k * 0.5, c + d * w, y + 3 - k * 0.5, c, y + 6]); B.R('#c8b8a0', c + d * w * 0.5 - 4, y + 2 - k * 0.2, 8, 1); } B.R(INK, c - 1, y + 3, 2, 6); if (m.n) for (let q = 0; q < 2; q++) B.R('#fff8e8', c - 8 + q * 14 + Math.sin(frame / 4 + q) * 3, y + 14 + (frame + q * 7) % 12, 4, 3); };
 /* ---- (the end of the places of the longer levels) ---- */
 /* ============================================================
    LITTLE THINGS OF THE FIRST FOUR LEVELS (2026-12-25; the owner: 1-1 to 1-4 were over in a quarter of a minute). Their new middle
