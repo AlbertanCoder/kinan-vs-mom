@@ -41267,10 +41267,11 @@ function kartResults(given) {
   const me = kartMe(), place = rows.findIndex((r) => r.k === me) + 1;
   const bonus = [15, 10, 6, 3, 1][place - 1] || 0, earned = me.got + bonus;
   progress.wallet = (progress.wallet || 0) + earned;
+  const laps = kartLaps(K, me);   /* (first: it reads the best time from before) */
   progress.kartBest = progress.kartBest || {};
   const b = progress.kartBest[K.ti];
   if (!b || place < b.place || (place === b.place && me.finishT < b.t)) progress.kartBest[K.ti] = { place: place, t: me.finishT };
-  const laps = kartLaps(K, me); if (K.cup && kartCup) cupCount(rows.map((r) => r.k.who)); save();
+  if (K.cup && kartCup) cupCount(rows.map((r) => r.k.who)); save();
   const online = K.online, ti = K.ti, who = me.who, own = typeof ti === 'string' ? ti : '', trName = K.track.name; if (own && me.done) partyDone(own);
   endKart();
   Music.play('title');
@@ -43648,6 +43649,7 @@ window.__k11 = window.__k11DevOnly() ? {
     give: (item) => { const k = kartMe(); if (k) { k.item = item; k.itemN = item === 'cake3' ? 3 : 1; k.roulette = 0; } return !!k; },
     meter: (slot, v) => { const k = kart && kart.karts[slot == null ? kart.me : slot]; if (k) k.meter = v; return !!k; },
     wheel: () => ({ v: kWheel.v, id: kWheel.id }),
+    at: (x, y, h) => { const p = paperFx && paperFx.kartProj(x, y, h); return p && [p.x / W, p.y / H, p.d]; },   /* where a place of the race is on the paper picture (0 to 1, from the top left) */
     signs: () => (kart ? kart.signs : null),   /* the arrow boards: where, and which way the bend goes (1 right, -1 left) */
     hill: (s) => { const o = kartPointAt(kart.path, s, 0), h = kartHillAt(kart.track, o.x, o.y); return { h: h.h, up: h.x * Math.cos(o.a) + h.y * Math.sin(o.a) }; },   /* how high the road is there, and how steep going forwards */
     put: (slot, s, lat, o) => { const k = kart.karts[slot], q = kartPointAt(kart.path, s, lat || 0); Object.assign(k, { x: q.x, y: q.y, a: q.a, s: s, idx: -1, v: 0, z: 0, vz: 0, slide: 0, drift: 0, kx: 0, ky: 0, boostT: 0, tow: 0, spinT: 0 }, o || {}); return true; },
