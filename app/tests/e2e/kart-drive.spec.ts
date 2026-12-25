@@ -96,3 +96,10 @@ test('nobody stays stuck: from the slow ground beside the road, any way round, h
     const len = D.K.state().len, half = D.WIDTH[t] / 2; for (let s = 80; s < len - 80; s += help ? 400 : 200) for (const side of [-1, 1]) { D.K.put(0, s, side * (half + 55), { v: 0, prog: 100, lap: 1, assist: help }); D.K.tweak(0, { a: D.me().a + Math.random() * 2.4 - 1.2 }); D.gas(420); n++; if (Math.abs(D.me().prog - 100) < 230) stuck++; } } return { n, stuck }; });
   expect(r.n).toBeGreaterThan(300); expect(r.stuck, `of ${r.n} places`).toBeLessThan(4);
 });
+
+test('the hum of the ride climbs with the speed, squeals in a drift, is quiet in the pause and after the race; the tune hurries in the last lap', async ({ page }) => {
+  await open(page); await page.mouse.click(5, 5); await page.keyboard.press('Shift');
+  const r = await page.evaluate(() => { const D = (window as Any).__kd, K = D.K, s = () => K.sound(), out: Any = {}; D.alone(0, [{ who: 'kinan' }]); out.slow = s().hum; D.gas(120); out.fast = s().hum; out.tune = s().tune; out.rate = s().rate; D.gas(9, { jump: true, left: true }); K.tweak(0, { z: 0, vz: 0, drift: -1, driftT: 60 }); D.gas(9, { jump: true, left: true }); out.drift = s().hum;
+    D.X.freeze(true); D.X.step(2, {}); out.paused = s().hum; D.X.freeze(false); D.gas(9); out.again = !!s().hum; const len = K.state().len; K.put(0, len - 20, 0, { v: 3, prog: len * 2 - 20, lap: 2 }); D.gas(30); out.last = s().rate; K.put(0, len - 20, 0, { v: 3, prog: len * 3 - 20, lap: 3 }); D.gas(40); out.done = s().hum; K.start({ track: 5, players: [{ who: 'dad' }] }); out.next = [s().tune, s().rate]; return out; });
+  test.skip(!r.fast, 'no sound in this browser'); expect(r.fast.f).toBeGreaterThan(r.slow.f * 1.5); expect(r.fast.squeal).toBe(0); expect(r.drift.squeal).toBeGreaterThan(0.1); expect(r.paused).toBeNull(); expect(r.again).toBe(true); expect(r.last).toBeGreaterThan(r.rate * 1.1); expect(r.done).toBeNull(); expect(r.next).toEqual(['w10', 1.3]);
+});
