@@ -65,12 +65,12 @@ window.KV_LOOKS.w06 = function (K) {
   function hill(B, o) {
     const s = o.seed || Math.round(o.x), F = SHAPE[o.kind || 'cone'], D = o.dir || 1, K1 = o.k || Math.max(3, o.w / 16), cap = o.cap && pk(o.cap), ch = o.cap ? Math.max(3, Math.round(o.h * 0.07)) : 0;
     for (let j = 0; j < o.h; j++) {
-      const t = (j + 0.5) / o.h, e = 1 + (vn(j * 0.21, s, 7) - 0.5) * 0.12, hl = F(t) * o.w / 2 * e, hr = F(t) * o.w / 2 * (2 - e), y = Math.round(o.y - o.h + j), top = cap && j < ch;
+      const t = (j + 0.5) / o.h, e = 1 + (vn(j * 0.21, s, 7) - 0.5) * 0.12, hl = F(t) * o.w / 2 * e, hr = F(t) * o.w / 2 * (2 - e), y = Math.round(o.y - o.h + j), top = cap && j < ch; let na = -1, nb = -1;
       for (let i = -Math.round(hl); i <= hr; i++) {
         const x = Math.round(o.x + i), u = i < 0 ? i / hl : i / hr;
         if (top) { const k = j === 0 ? 0.42 : i * D < -hl * 0.5 ? 0.16 : j >= ch - 1 ? -0.4 : (h2(x >> 2, j >> 1, s) - 0.6) * 0.3; B.px(tone(cap, k), x, y); continue; }
-        const a = u * K1 * 0.5 + (vn(u * 3.2 + 9, j * 0.05, s) - 0.5) * 1.5 + 40, f = a - Math.floor(a), rib = f < 0.42 ? 0.2 : f > 0.86 ? -0.34 : -0.07;
-        let L = 0.56 - u * 0.36 * D + rib * Math.min(1, 0.35 + t * 1.6) + (vn(x * 0.23, y * 0.35, s + 3) - 0.5) * 0.24; if (cap && j < ch + 3) L -= 0.3;
+        if (na < 0 || !(i & 3)) na = vn(u * 3.2 + 9, j * 0.05, s); if (nb < 0 || x & 1) nb = vn(x * 0.23, y * 0.35, s + 3); const a = u * K1 * 0.5 + (na - 0.5) * 1.5 + 40, f = a - Math.floor(a), rib = f < 0.42 ? 0.2 : f > 0.86 ? -0.34 : -0.07;
+        let L = 0.56 - u * 0.36 * D + rib * Math.min(1, 0.35 + t * 1.6) + (nb - 0.5) * 0.24; if (cap && j < ch + 3) L -= 0.3;
         L += BAY[(y & 3) * 4 + (x & 3)] * 0.1; const q = L < 0.2 ? 0 : L < 0.42 ? 1 : L < 0.68 ? 2 : L < 0.9 ? 3 : 4;
         B.px(o.L(y + Math.sin(x * 0.021 + s) * 2.4 + Math.sin(x * 0.083) * 1.1)[q], x, y);
       }
@@ -92,8 +92,8 @@ window.KV_LOOKS.w06 = function (K) {
   function hoodoo(B, x, y, h, w, o) {
     o = o || {}; const s = o.seed || Math.round(x * 3 + h), D = o.dir || 1, cap = pk(o.cap || '#6e4238'), ch = Math.max(4, Math.round(w * (o.round ? 0.46 : 0.42))), cw = w * (o.brim || 0.86), st = h - ch;
     for (let j = 0; j < st; j++) {
-      const t = j / st, r = w / 2 * (0.6 + 0.2 * vn(j * 0.16, 1, s) + (t > 0.62 ? Math.pow((t - 0.62) / 0.38, 1.6) * 0.75 : 0)), sh = (vn(j * 0.07, 5, s) - 0.5) * w * 0.12, yy = Math.round(y - st + j);
-      for (let i = -Math.round(r); i <= r; i++) { const u = i / r, X = Math.round(x + sh + i); let L = 0.6 - u * 0.42 * D + (vn(X * 0.3, yy * 0.2, s) - 0.5) * 0.3; if (j < 4) L -= 0.36 - j * 0.07; if (h2(X >> 1, yy >> 3, s) > 0.9) L -= 0.16; L += BAY[(yy & 3) * 4 + (X & 3)] * 0.1; B.px(o.L(yy + Math.sin(X * 0.09) * 1.2)[L < 0.2 ? 0 : L < 0.42 ? 1 : L < 0.68 ? 2 : L < 0.9 ? 3 : 4], X, yy); }
+      const t = j / st, r = w / 2 * (0.6 + 0.2 * vn(j * 0.16, 1, s) + (t > 0.62 ? Math.pow((t - 0.62) / 0.38, 1.6) * 0.75 : 0)), sh = (vn(j * 0.07, 5, s) - 0.5) * w * 0.12, yy = Math.round(y - st + j); let nn = -1;
+      for (let i = -Math.round(r); i <= r; i++) { const u = i / r, X = Math.round(x + sh + i); if (nn < 0 || X & 1) nn = vn(X * 0.3, yy * 0.2, s); let L = 0.6 - u * 0.42 * D + (nn - 0.5) * 0.3; if (j < 4) L -= 0.36 - j * 0.07; if (h2(X >> 1, yy >> 3, s) > 0.9) L -= 0.16; L += BAY[(yy & 3) * 4 + (X & 3)] * 0.1; B.px(o.L(yy + Math.sin(X * 0.09) * 1.2)[L < 0.2 ? 0 : L < 0.42 ? 1 : L < 0.68 ? 2 : L < 0.9 ? 3 : 4], X, yy); }
     }
     const sh = (vn(0, 5, s) - 0.5) * w * 0.12;
     for (let j = 0; j < ch; j++) { const t = j / (ch - 1), r = cw / 2 * (o.round ? Math.sqrt(Math.max(0.05, 1 - Math.pow(Math.max(0, 0.82 - t) / 0.86, 2))) * (t > 0.86 ? 0.9 : 1) : t < 0.3 ? 0.72 + t : t > 0.75 ? 1 - (t - 0.75) * 0.8 : 1), yy = Math.round(y - h + j); for (let i = -Math.round(r); i <= r; i++) { const X = Math.round(x + sh + i), u = i / r, k = j === 0 ? 0.44 : j === 1 ? 0.24 : j >= ch - 1 ? -0.46 : j >= ch - 2 ? -0.26 : -u * 0.2 * D + (h2(X >> 1, yy >> 1, s) - 0.5) * 0.16; B.px(tone(cap, k), X, yy); } }
@@ -467,10 +467,10 @@ window.KV_LOOKS.w06 = function (K) {
   /* what is down in the coulee, y 0 is the level's floor: little hoodoos, a creek, and the blue shade of the depth */
   function couleeDeep(g, w, h) {
     const B = sheet(w, h, true), L = layersOf(HOO, 31, 4, 9, ['#a8708c', 0.34]), F = layersOf(HOO, 31, 4, 9, ['#d8947c', 0.5]);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) B.px(F(y * 1.6 + Math.sin(x / w * PI * 6) * 5 + Math.sin(x / w * PI * 20) * 2)[vn(x / 5, y / 3, 4, w / 4) > 0.7 ? 3 : 2], x, y);
+    B.d.fill(pk('#2f1f47')); for (let y = 0; y < 236; y++) for (let x = 0; x < w; x++) B.px(F(y * 1.6 + Math.sin(x / w * PI * 6) * 5 + Math.sin(x / w * PI * 20) * 2)[vn(x / 5, y / 3, 4, w / 4) > 0.7 ? 3 : 2], x, y);
     const c = (x) => 58 + Math.sin(x / w * PI * 2) * 16 + Math.sin(x / w * PI * 6 + 1) * 5; for (let x = 0; x < w; x++) { const y = Math.round(c(x)); for (let q = -2; q < 12; q++) B.px(pk(q < 0 ? '#8aa86a' : q === 0 ? '#f4fbe8' : q < 4 ? '#7cc8c8' : q < 9 ? '#4a9cb0' : '#6a8a5a'), x, y + q); if (h2(x >> 2, 1, 5) > 0.7) B.px(pk('#dff6f0'), x, y + 5); }
-    const r = rnd(3); for (let i = 0; i < 26; i++) { const x = (i + 0.5) / 26 * w + r(10), ww = 12 + r(10); hoodoo(B, x, 40 + r(16), 22 + r(26), ww, { L: L, seed: i + 3, cap: '#9a5c64', dir: -1 }); } for (let i = 0; i < 20; i++) { const x = (i + 0.2) / 20 * w + r(10), ww = 20 + r(14), y = 120 + r(70); hoodoo(B, x, y, 44 + r(50), ww, { L: L, seed: i + 40, cap: '#8a5060', dir: -1 }); }
-    for (let i = 0; i < 26; i++) sage(B, r(w), 74 + r(60), 12 + r(10), i % 2 ? '#7a8a5e' : '#8c7a6a', i + 1); for (let y = 60; y < h; y++) { const f = Math.min(1, (y - 60) / 170); for (let x = 0; x < w; x++) { const v = B.d[y * w + x]; B.d[y * w + x] = pmix(v, pk('#2c1c44'), Math.round(f * 14) / 14 * 0.94); } }
+    const r = rnd(3); for (let i = 0; i < 14; i++) { const x = (i + 0.5) / 14 * w + r(10), ww = 12 + r(10); hoodoo(B, x, 40 + r(16), 22 + r(26), ww, { L: L, seed: i + 3, cap: '#9a5c64', dir: -1 }); } for (let i = 0; i < 10; i++) { const x = (i + 0.2) / 10 * w + r(10), ww = 20 + r(14), y = 120 + r(70); hoodoo(B, x, y, 44 + r(50), ww, { L: L, seed: i + 40, cap: '#8a5060', dir: -1 }); }
+    for (let i = 0; i < 13; i++) sage(B, r(w), 74 + r(60), 12 + r(10), i % 2 ? '#7a8a5e' : '#8c7a6a', i + 1); for (let y = 60; y < 236; y++) { const f = Math.min(1, (y - 60) / 170); for (let x = 0; x < w; x++) { const v = B.d[y * w + x]; B.d[y * w + x] = pmix(v, pk('#2c1c44'), Math.round(f * 14) / 14 * 0.94); } }
     g.drawImage(B.pic(), 0, 0);
   }
   /* a hoodoo he stands on: these columns, down into the valley. The hat's upper edge is the block's, all its width */
