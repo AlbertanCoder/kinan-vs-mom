@@ -1402,6 +1402,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 @media (max-height:340px){.pickbtn:not(.kartpick) small:not(.pstats){display:none}.gcast small,.bempty .uipic{display:none}.bempty{padding:3px 10px}}
 @media (hover:none){.mhint{display:none}}
 /* <<< THE BIRTHDAY BOARD */
+@media (max-height:500px) and (orientation:landscape){.askrow{display:flex;width:auto}}@media (max-height:350px){.askscr .scrart{display:none}}   /* (sideways the two answers stand side by side) */
 /* KINAN'S ROOM (2026-12-25): one picture as big as the screen lets it be; the things in it are buttons that lie over it */
 .stat.nextup{position:relative;overflow:hidden;font:700 14px/1.2 var(--read);color:var(--text);cursor:pointer;min-width:0;max-width:230px;touch-action:manipulation}.stat.nextup span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nextup i{position:absolute;left:0;bottom:0;height:3px;width:var(--f,0%);background:var(--gold)}.nextup.can{border-color:var(--gold);color:var(--gold)}
@@ -1414,12 +1415,12 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 .roomscr .scrv{flex:1 1 0;min-height:0}.roomscr .scrc{display:flex;flex-direction:column;height:100%;gap:8px;padding:0}.roomscr .scrfoot{display:none}
 .roombox{position:relative;flex:1 1 0;min-height:0;overflow:hidden;border:3px solid var(--ink)}.roombox canvas{position:absolute;left:0;top:0;image-rendering:pixelated}.roomspots{position:absolute;inset:0}
 .rspot{position:absolute;padding:0;margin:0;background:none;border:0;cursor:pointer;touch-action:manipulation;color:#fff}
-.rspot::before{content:'';position:absolute;inset:-3px}.rspot i{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);white-space:nowrap;font:700 12px/1 var(--read);font-style:normal;padding:2px 4px;background:rgba(17,14,40,.82);color:#e9e6ff;border-radius:2px;pointer-events:none}.rspot i:empty{display:none}.rspot[data-id=scope] i{bottom:auto;top:24%}.rspot.can i{background:var(--gold);color:#241a05}
+.rspot::before{content:'';position:absolute;inset:-5px}.rspot i{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);white-space:nowrap;font:700 12px/1 var(--read);font-style:normal;padding:2px 4px;background:rgba(17,14,40,.82);color:#e9e6ff;border-radius:2px;pointer-events:none}.rspot i:empty{display:none}.rspot[data-id=scope] i{bottom:auto;top:24%}.rspot.can i{background:var(--gold);color:#241a05}
 .roombar{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;min-height:64px;padding:6px 10px;background:#11132b;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--panel2)}
 .roombar canvas{width:52px;height:52px;image-rendering:pixelated}.rbw b{display:block;font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em}.rbw span{display:block;font:700 15px/1.25 var(--read)}.rbw span b{display:inline;font:inherit;color:inherit}
 .rbgo{display:flex;align-items:center;gap:12px}.rbneed{position:relative;padding-bottom:7px;font:700 16px/1.1 var(--read);white-space:nowrap;color:var(--gold)}.rbneed .candle-ico{margin-left:7px}.rbneed u{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gold) var(--f),#2b2f63 var(--f))}
 .roombar .btn{min-height:48px;min-width:112px;padding:4px 14px 7px;font-size:17px;line-height:1.05}.roombar .btn[disabled]{opacity:1;--c:#2f7d45}.roombar .btn[aria-pressed=true]{--c:#2f7d45}
-.roomscr.slim>.scrhead{grid-template-columns:auto auto minmax(0,1fr);gap:8px;padding-bottom:5px}.slim>.scrhead h1.title{grid-column:auto}.slim>.scrhead h1.title .t2{font-size:15px;padding:3px 7px 4px;max-width:96px;line-height:1}.slim .roombar{min-height:0;padding:2px 8px;gap:2px 8px}.slim .roombar canvas{width:36px;height:36px}.slim .rbw b{font-size:15px}.slim .rbw span{font-size:13px;line-height:1.12}.slim .rbgo{gap:8px}.slim .rbneed{font-size:14px}.slim .roombar .btn{min-height:42px;min-width:84px;padding:3px 9px 5px;font-size:14.5px}.roomscr.slim .scrright{display:none}
+.roomscr.slim>.scrhead{grid-template-columns:auto auto minmax(0,1fr);gap:8px;padding-bottom:5px}.slim>.scrhead h1.title{grid-column:auto}.slim>.scrhead h1.title .t2{font-size:15px;padding:3px 7px 4px;max-width:96px;line-height:1}.slim .roombar{min-height:0;padding:2px 8px;gap:2px 8px}.slim .roombar canvas{width:36px;height:36px}.slim .rbw b{font-size:15px}.slim .rbw span{font-size:13px;line-height:1.12}.slim .rbgo{gap:8px}.slim .rbneed{font-size:14px}.slim .roombar .btn{min-height:42px;min-width:84px;padding:3px 9px 5px;font-size:14.5px}.roomscr.slim .scrright,.roomscr.oneroom .scrright .wallet{display:none}.rspot[hidden]{display:none}@media (max-width:340px){.oneroom>.scrhead h1.title .t2{font-size:17px;padding:5px 7px 6px}}#roomSwap{padding:3px 9px 6px;min-height:46px;font-size:14px;line-height:1.05;max-width:86px}
 @media (max-width:640px) and (orientation:portrait){.roombar{grid-template-columns:auto minmax(0,1fr);min-height:132px;align-content:center}.rbgo{grid-column:1/-1;justify-content:space-between}.rbgo .btn{flex:0 1 auto;min-width:150px}.rbgo .rbneed[hidden]+.btn{flex:1}.nextup{display:none}}
 </style>
 </head>
@@ -39148,20 +39149,20 @@ function roomFrame(R, w, h, t) {
   for (const [x, y] of [[0, 0], [w - 9, 0], [0, h - 9], [w - 9, h - 9]]) { R('#1b1220', x, y, 9, 9); R('#ffc93a', x + 1, y + 1, 7, 7); R('#a8222f', x + 3, y + 3, 3, 3); R('#fff3b0', x + 1, y + 1, 7, 1); }
   const L0 = 2 * (w + h), p = (t / 14) % L0, [x, y] = p < w ? [p, 1] : p < w + h ? [w - 3, p - w] : p < 2 * w + h ? [2 * w + h - p, h - 3] : [1, L0 - p]; R('#ffffff', x - 2, y, 5, 1); R('#ffffff', x, y - 2, 1, 5);   /* a gleam that runs round it */
 }
-/* the whole house. O: { rows, x, y (the corner of the first room), ground } */
+/* the whole house. O: { rows (1: the rooms side by side, 2: one above the other, 0: one room at a time), x, y (the corner of the first room) } */
 function roomHouse(g, VW, VH, O, t, V) {
-  const { R, D } = roomPen(g, 0, 0), snow = xmasSeason(), n = O.rows, w = O.rows === 2 ? ROOM_W : ROOM_W * 2 + 4, h = O.rows === 2 ? ROOM_H * 2 + 4 : ROOM_H, x = O.x, y = O.y;
+  const { R, D } = roomPen(g, 0, 0), snow = xmasSeason(), n = O.rows, w = O.rows !== 1 ? ROOM_W : ROOM_W * 2 + 4, h = O.rows === 2 ? ROOM_H * 2 + 4 : ROOM_H, x = O.x, y = O.y;
   ['#0b1038', '#131c50', '#1d2a68', '#2a3b80'].forEach((c, k) => R(c, 0, VH * k / 4, VW, VH / 4 + 1)); for (let k = 0; k < 60; k++) if ((roomSay3(t, 9, 500) + k * 7) % 9) R(k % 3 ? '#8fa2dc' : '#ffffff', (k * 73 + 11) % VW, (k * 37 + 5) % Math.max(20, Math.round(VH * 0.7)), 1, 1);
   if (VW - x - w > 30) D('#f7efc8', VW - 14, 16, 7);
   const gy = y + h + 3; if (gy < VH) { R(snow ? '#eef4ff' : '#4f9a4a', 0, gy - 2, VW, VH); R(snow ? '#c3d3f0' : '#3a7a38', 0, gy + 5, VW, VH); }
   for (let k = 0; k < 8; k++) { const a = k % 2 ? VW - (k * 5 + 4) : k * 5 + 4, b = gy - 1; if (a > x - 12 && a < x + w + 12) continue; for (let q = 0; q < 4; q++) R(snow ? '#2b5a6e' : '#1f5a38', a - 8 + q * 2, b - 9 - q * 6, 17 - q * 4, 7); R('#6b4226', a - 1, b - 3, 3, 4); if (snow) R('#dfeaff', a - 2, b - 29, 5, 2); }
   if (y > 14) {   /* there is room for the roof: with snow on it at Christmas, and the chimney's smoke */
-    const flag = roomDone() && y > 45, top = Math.min(y - 13, 46, flag ? y - 24 : 99), cx = O.rows === 2 ? x + 128 : x + 268; R('#1b1220', cx - 8, y - top - 9, 17, 12); R('#8f4a3a', cx - 7, y - top - 8, 15, 12); R('#b87058', cx - 7, y - top - 8, 15, 2); if (snow) R('#ffffff', cx - 8, y - top - 9, 17, 3); for (let k = 0; k < 4; k++) { const f = (t / 2600 + k / 4) % 1; g.globalAlpha = 0.34 * (1 - f); D('#dfe5ee', cx + Math.round(Math.sin(f * 5 + k) * 4 + f * 8), Math.round(y - top - 12 - f * 24), 2 + Math.round(f * 3)); g.globalAlpha = 1; }
+    const flag = roomDone() && y > 45, top = Math.min(y - 13, 46, flag ? y - 24 : 99), cx = n !== 1 ? x + 128 : x + 268; R('#1b1220', cx - 8, y - top - 9, 17, 12); R('#8f4a3a', cx - 7, y - top - 8, 15, 12); R('#b87058', cx - 7, y - top - 8, 15, 2); if (snow) R('#ffffff', cx - 8, y - top - 9, 17, 3); for (let k = 0; k < 4; k++) { const f = (t / 2600 + k / 4) % 1; g.globalAlpha = 0.34 * (1 - f); D('#dfe5ee', cx + Math.round(Math.sin(f * 5 + k) * 4 + f * 8), Math.round(y - top - 12 - f * 24), 2 + Math.round(f * 3)); g.globalAlpha = 1; }
     for (let k = 0; k <= top - 4; k++) { const i = Math.round((top - 4 - k) * 1.1), yy = y - 4 - (top - 4) + k; R('#1b1220', x - 9 + i, yy, w + 18 - i * 2, 1); R(k < 4 && snow ? '#ffffff' : k % 5 === 4 ? '#8a2832' : '#a8323e', x - 7 + i, yy, w + 14 - i * 2, 1); }
     R('#1b1220', x - 10, y - 5, w + 20, 5); R(snow ? '#ffffff' : '#c8945a', x - 9, y - 4, w + 18, 2); if (snow) for (let q = 0; q < w / 9; q++) R(RAINBOW[(q + roomSay3(t, 6, 380)) % 6], x - 4 + q * 9, y - 1, 2, 2);
-    if (flag) roomPennant(R, x + (n === 2 ? 24 : 40), y - top + 6, t);
+    if (flag) roomPennant(R, x + (n !== 1 ? 24 : 40), y - top + 6, t);
   }
-  R('#1b1220', x - 4, y - 3, w + 8, h + 6); R('#c98a5a', x - 3, y - 2, w + 6, h + 4); for (const b of [0, 1]) { const bx = x + (n === 2 ? 0 : b * (ROOM_W + 4)), by = y + (n === 2 ? b * (ROOM_H + 4) : 0); R('#1b1220', bx - 1, by - 1, ROOM_W + 2, ROOM_H + 2); roomPaint(g, b, bx, by, t, V); }
+  R('#1b1220', x - 4, y - 3, w + 8, h + 6); R('#c98a5a', x - 3, y - 2, w + 6, h + 4); for (const b of n ? [0, 1] : [V.room]) { const bx = x + (n === 1 ? b * (ROOM_W + 4) : 0), by = y + (n === 2 ? b * (ROOM_H + 4) : 0); R('#1b1220', bx - 1, by - 1, ROOM_W + 2, ROOM_H + 2); roomPaint(g, b, bx, by, t, V); }
 }
 /* ---- the page ---- */
 let roomTok = 0;
@@ -39172,8 +39173,8 @@ const ROOM_TALK = {   /* (words only: they are read, not heard) */
 function roomScreen(back, cane) {   /* cane: opened from the shop of a Christmas level, where it is all candy canes */
   Music.play('title');
   cane = cane === undefined ? shopX() : cane; const W0 = cane ? caneWords : (h) => h, tok = ++roomTok, n0 = nextBuy(), first = ROOM.find((q) => n0 && q.id === n0.id) || ROOM.find((q) => !roomHas(q.id)) || ROOM[0];
-  const V = { sel: first.id, at: 0, poke: {}, bits: [], cheer: 0, talk: null, t0: performance.now() }, now = () => performance.now() - V.t0 + 60000;
-  showScreen(W0(scrHead('roomBack', "Kinan's room <small id=\"roomN\"></small>", '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>')) +
+  const V = { sel: first.id, room: first.b, at: 0, got: -999, poke: {}, bits: [], cheer: 0, talk: null, t0: performance.now() }, now = () => performance.now() - V.t0 + 60000;
+  showScreen(W0(scrHead('roomBack', "Kinan's room <small id=\"roomN\"></small>", '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p><button class="btn" id="roomSwap" type="button" hidden>Next room ▶</button>')) +
     '<div class="roombox"><canvas id="roomCv" role="img" aria-label="The house, cut open: Kinan\'s room and the living room"></canvas><div class="roomspots" id="roomSpots">' + ROOM.map((q) => '<button type="button" class="rspot" data-id="' + q.id + '"><i></i></button>').join('') + '</div></div>' +
     '<div class="roombar" id="roomBar"><canvas id="rbPic" width="44" height="44" aria-hidden="true"></canvas><div class="rbw" aria-live="polite"><b id="rbName"></b><span id="rbLine"></span></div><div class="rbgo"><div class="rbneed" id="rbNeed"></div><button class="btn" id="roomGo" type="button"></button></div></div>');
   curScreen = 'room'; el.screen.classList.add('roomscr');
@@ -39182,17 +39183,21 @@ function roomScreen(back, cane) {   /* cane: opened from the shop of a Christmas
   /* where everything goes: the rooms side by side or one above the other, whichever is bigger; what is left over is roof, sky and garden. A phone held sideways has the words up beside the Back button */
   const fit = () => {
     const slim = innerHeight < 500 && innerWidth > innerHeight, head = el.screen.querySelector('.scrhead'); if (slim !== (bar.parentNode === head)) { if (slim) head.insertBefore(bar, head.lastElementChild); else home.appendChild(bar); } el.screen.classList.toggle('slim', slim);
-    const bw = box.clientWidth, bh = box.clientHeight, key = [bw, bh, slim].join(); if (!bw || !bh || key === lay) return; lay = key;
-    const two = [[1, ROOM_W * 2 + 12, ROOM_H + 7], [2, ROOM_W + 8, ROOM_H * 2 + 11]].map(([rows, w, h]) => ({ rows: rows, w: w, h: h, s: Math.min(bw / w, bh / h) })).sort((a, b) => b.s - a.s)[0], dpr = window.devicePixelRatio || 1; let s = two.s; if (dpr < 1.5 && s > 2) s = Math.floor(s * 2) / 2;
+    const bw = box.clientWidth, bh = box.clientHeight, key = [bw, bh, slim].join(); if (!bw || !bh || key === lay) return false; lay = key;
+    const ways = [[1, ROOM_W * 2 + 12, ROOM_H + 7], [2, ROOM_W + 8, ROOM_H * 2 + 11], [0, ROOM_W + 8, ROOM_H + 7]].map(([rows, w, h]) => ({ rows: rows, w: w, h: h, s: Math.min(bw / w, bh / h) })), both = ways[0].s >= ways[1].s ? ways[0] : ways[1],
+      two = ways[2].s > both.s * 1.25 && both.s < 1.7 ? ways[2] : both, dpr = window.devicePixelRatio || 1; let s = two.s; if (dpr < 1.5 && s > 2) s = Math.floor(s * 2) / 2;
     VW = Math.ceil(bw / s); VH = Math.ceil(bh / s); const spare = VH - two.h, low = spare > 16 ? Math.min(14, Math.round(spare * 0.22)) : 0; O = { rows: two.rows, s: s, x: Math.round((VW - two.w) / 2) + 4, y: VH - low - two.h + 3 };
     cv.width = VW; cv.height = VH; cv.style.width = VW * s + 'px'; cv.style.height = VH * s + 'px';
+    $('#roomSwap').hidden = !!O.rows; el.screen.classList.toggle('oneroom', !O.rows);   /* a small phone held upright: one room at a time, or the things are too small for a finger (the candles are in the top bar) */
     spots.forEach((e) => { const q = ROOM_BY[e.dataset.id], x = O.x + (O.rows === 1 ? q.b * (ROOM_W + 4) : 0) + q.r[0], y = O.y + (O.rows === 2 ? q.b * (ROOM_H + 4) : 0) + q.r[1]; e.style.left = x * s + 'px'; e.style.top = y * s + 'px'; e.style.width = q.r[2] * s + 'px'; e.style.height = q.r[3] * s + 'px'; });
+    return true;
   };
   const next = () => { const o = ROOM.filter((q) => !roomOpen(q)); return o.length ? o[0].w : 0; };
   const draw = () => {
     const q = ROOM_BY[V.sel], own = roomHas(q.id), open = roomOpen(q), have = progress.wallet || 0, can = open && !own && have >= q.price, nw = next(), Q = V.talk && V.talk[0];
+    if (O && !O.rows) spots.forEach((e) => { e.hidden = ROOM_BY[e.dataset.id].b !== V.room; }); else spots.forEach((e) => { e.hidden = false; });
     $('#walletN').textContent = have; $('#roomN').textContent = roomN() + ' of ' + ROOM.length; refreshMenuCounters(cane);
-    spots.forEach((e) => { const p = ROOM_BY[e.dataset.id], o = roomHas(p.id), b = roomOpen(p), c = b && !o && have >= p.price; e.className = 'rspot' + (o ? ' own' : b ? ' sale' : ' shut') + (c ? ' can' : '') + (p.id === V.sel ? ' on' : ''); e.firstChild.textContent = o ? '' : b ? p.price : p.w === nw ? 'World ' + p.w : '';
+    spots.forEach((e) => { const p = ROOM_BY[e.dataset.id], o = roomHas(p.id), b = roomOpen(p), c = b && !o && have >= p.price; e.className = 'rspot' + (o ? ' own' : b ? ' sale' : ' shut') + (c ? ' can' : '') + (p.id === V.sel ? ' on' : ''); e.firstChild.textContent = o ? '' : c && V.tap === p.id ? 'Tap again!' : b ? p.price : p.w === nw ? 'World ' + p.w : '';
       e.setAttribute('aria-label', o ? p.name + ', yours' : b ? p.name + ', ' + p.price + W0(' candles') : 'Beat World ' + p.w); });
     const pic = $('#rbPic'), x = pic.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 44, 44); x.imageSmoothingEnabled = false; bar.classList.toggle('says', !!Q);
     if (Q) { const im = new Image(); im.onload = () => { if (V.talk && V.talk[0] === Q) x.drawImage(im, 0, 0, 44, 44); }; im.src = portraitFor(Q[0], 'h'); }
@@ -39204,30 +39209,33 @@ function roomScreen(back, cane) {   /* cane: opened from the shop of a Christmas
     go.hidden = !Q && !own && !open; go.disabled = !Q && own && !q.wish; go.className = 'btn' + (Q || can ? ' go' : ''); go.setAttribute('aria-pressed', String(!!(!Q && (own && q.wish ? roomOn(q.id) : !own && !can && goal))));
     go.textContent = Q ? (V.talk.length > 1 ? 'Next ▶' : 'Thank you!') : own ? (q.wish ? (roomOn(q.id) ? 'It is ON' : 'It is OFF') : 'Yours ✓') : can ? 'Buy it!' : goal ? 'Saving for it ✓' : 'Save for this';
   };
-  const pick = (id, quiet) => { if (V.sel === id && !V.talk) return; V.sel = id; V.at = performance.now(); V.talk = null; if (!quiet) SFX.click(); draw(); };
+  const pick = (id, quiet) => { if (V.sel === id && !V.talk) return; V.sel = id; V.tap = ''; V.room = ROOM_BY[id].b; V.at = performance.now(); V.talk = null; if (!quiet) SFX.click(); draw(); };
   const burst = (q, n) => { for (let k = 0; k < n; k++) V.bits.push({ b: q.b, x: q.r[0] + q.r[2] / 2, y: q.r[1] + q.r[3] / 2, vx: rand(-1.6, 1.6), vy: rand(-2.6, -0.4), c: k % 3 ? '#fff3b0' : pick2(), s: ri(1, 2), n: ri(26, 54) }); }, pick2 = () => RAINBOW[ri(0, 5)];
   const poke = (q) => { V.poke[q.id] = now(); if (q.id === 'beds') SFX.meow(); else if (q.id === 'robot' || q.id === 'glitch') { AudioSys.tone(980, 0.09, { type: 'square', vol: 0.06 }); AudioSys.tone(1240, 0.09, { type: 'square', vol: 0.06, at: 0.12 }); } else if (q.id === 'confetti' || q.id === 'pinata') { SFX.pop(); burst(q, 46); } else if (q.id === 'boots' || q.id === 'moose') SFX.stomp(); else SFX.candle(); };
   const buy = (q) => {
     if (roomHas(q.id) || !roomOpen(q) || (progress.wallet || 0) < q.price) return;
-    progress.wallet -= q.price; progress.owned.push('room:' + q.id); if (progress.roomGoal === q.id) delete progress.roomGoal; const kept = save(true), n = roomN(); poke(q); burst(q, 34); V.cheer = now(); if (n === ROOM.length) SFX.win(); else SFX.power();
+    V.tap = ''; V.got = performance.now(); progress.wallet -= q.price; progress.owned.push('room:' + q.id); if (progress.roomGoal === q.id) delete progress.roomGoal; const kept = save(true), n = roomN(); poke(q); burst(q, 34); V.cheer = now(); if (n === ROOM.length) SFX.win(); else SFX.power();
     if (!kept) toast('This device is out of room, so it will be gone next time.', 3200);
     if (n === ROOM.length) { V.talk = ROOM_TALK.full.slice(); ROOM.forEach((p) => burst(p, 6)); } else if (n === ROOM.length >> 1) V.talk = ROOM_TALK.half.slice(); draw();
   };
   const act = () => {   /* the button of the bar */
-    const q = ROOM_BY[V.sel]; if (V.talk) { SFX.click(); V.talk.shift(); if (!V.talk.length) V.talk = null; draw(); return; }
+    const q = ROOM_BY[V.sel]; if (performance.now() - V.got < 500) return;   /* (a double tap on Buy it! must not switch the new thing off, or skip what Mom says) */
+    if (V.talk) { SFX.click(); V.talk.shift(); if (!V.talk.length) V.talk = null; draw(); return; }
     if (roomHas(q.id)) { if (!q.wish) return; const off = Object.assign({}, progress.roomOff); if (off[q.id]) delete off[q.id]; else off[q.id] = 1; progress.roomOff = off; save(); SFX.save(); draw(); return; }
     if (!roomOpen(q)) return; if ((progress.wallet || 0) >= q.price) { buy(q); return; } if (progress.roomGoal === q.id) delete progress.roomGoal; else progress.roomGoal = q.id; save(); SFX.save(); draw();
   };
   $('#roomGo').addEventListener('click', act);
   spots.forEach((e) => {
     e.addEventListener('focus', () => pick(e.dataset.id, true));
-    e.addEventListener('click', () => { const q = ROOM_BY[e.dataset.id], again = V.sel === q.id && !V.talk && performance.now() - V.at > 350; if (!again) { if (V.sel !== q.id || V.talk) pick(q.id); if (roomHas(q.id)) poke(q); else SFX.click(); return; } if (roomHas(q.id)) poke(q); else if (roomOpen(q) && (progress.wallet || 0) >= q.price) buy(q); else SFX.click(); });   /* a second tap on something he can pay: it is his */
+    e.addEventListener('click', () => { const q = ROOM_BY[e.dataset.id], can = roomOpen(q) && !roomHas(q.id) && (progress.wallet || 0) >= q.price, again = can && V.tap === q.id && !V.talk && performance.now() - V.at > 250;
+      if (again) { buy(q); return; } pick(q.id, true); V.tap = can ? q.id : ''; V.at = performance.now(); if (roomHas(q.id)) poke(q); else SFX.click(); draw(); });   /* the first tap only shows it, the second one buys (as in the shop) */
   });
+  $('#roomSwap').addEventListener('click', () => { const b = 1 - V.room, w = ROOM.filter((q) => q.b === b); pick((w.find((q) => roomOpen(q) && !roomHas(q.id)) || w[0]).id); });
   $('#roomBack').addEventListener('click', () => { SFX.click(); roomTok++; (back || titleScreen)(); });
   const still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   const tick = () => {
     if (tok !== roomTok || !cv.isConnected) return; const t = now();
-    if (t - last > (menuEl.hidden ? 40 : 160) && !el.screen.hidden) { last = t; fit(); if (O) { for (const s of V.bits) { s.x += s.vx; s.y += s.vy; s.vy += 0.09; s.n--; } V.bits = V.bits.filter((s) => s.n > 0); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; roomHouse(g, VW, VH, O, still ? 60000 : t, V); } }
+    if (t - last > (menuEl.hidden ? 40 : 160) && !el.screen.hidden) { last = t; if (fit()) draw(); if (O) { for (const s of V.bits) { s.x += s.vx; s.y += s.vy; s.vy += 0.09; s.n--; } V.bits = V.bits.filter((s) => s.n > 0); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; roomHouse(g, VW, VH, O, still ? 60000 : t, V); } }
     if (still) setTimeout(tick, 400); else requestAnimationFrame(tick);
   };
   draw(); tick(); draw(); V.view = () => ({ O: O, VW: VW, VH: VH, sel: V.sel, talk: V.talk && V.talk[0] }); roomScreen.view = V.view;
