@@ -139,9 +139,10 @@ test.describe('B1 · boss arenas load in authored terrain', () => {
       const atStart = a;
       const s = k.step(6, { right: false });
       /* 2026-11-03 audit: the boss's first line waits while a story line is still being said (14 s at most since the
-         2026-11-04 final QC, the longest talk clip), so it is never cut off; the intro subtitle shows once that line is done */
+         2026-11-04 final QC, the longest talk clip), so it is never cut off; the intro subtitle shows once that line is done
+         (2026-12-25: and once the short hint is gone, one box of words at a time) */
       let after = k.arenaInfo()!;
-      for (let n = 0; n < 900 && !after.subtitle; n++) { k.step(1, { right: false }); after = k.arenaInfo()!; }
+      for (let n = 0; n < 1800 && !after.subtitle; n++) { k.step(1, { right: false }); after = k.arenaInfo()!; }
       return { before, atStart, after, moved: s.length, toast: k.levelInfo().toast, dialog: k.levelInfo().dialog };
     }, TO_ARENA);
     expect(r.before.cpHit).toBe(false);
@@ -178,6 +179,8 @@ const FIGHT = `(src, id) => {
     if (b.state === 'tired' || b.state === 'dizzy') { tc.open++; if (a.tell === 'STOMP') tc.stomp++; }
   }
   for (let n = 0; n < 200 && !k.levelInfo().cleared; n++) k.arenaBot(1);
+  /* 2026-12-25: the gate opens at once after the win and the talk goes on, at the goal too: let it be said to the end */
+  for (let n = 0; n < 15000; n++) { const q = k.arenaInfo(); if (!q || !(q.line || q.lineQ.length || (q.w10 && q.w10.end && !q.w10.end.ready))) break; k.step(1, { left: false, right: false, jump: false }); }
   return { a: k.arenaInfo(), frames, hitsTaken, tellChecks: tc, cleared: k.levelInfo().cleared };
 }`;
 
@@ -317,7 +320,7 @@ const LOSE = `(id) => {
   const k = window.__k11;
   let a = k.arenaInfo(), n = 0;
   for (; n < 400 && a.state === 'wait'; n++) a = k.arenaBot(1);
-  for (n = 0; n < 200 && !(a.boss.state === 'pace' || a.boss.state === 'windup'); n++) a = k.arenaBot(1);
+  for (n = 0; n < 2400 && !(a.boss.state === 'pace' || a.boss.state === 'windup'); n++) a = k.arenaBot(1);
   const d0 = a.deaths;
   k.arenaSetHp(1);
   for (n = 0; n < 600 && k.arenaInfo().deaths === d0; n++) {

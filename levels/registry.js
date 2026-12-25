@@ -145,8 +145,8 @@
       if (a.notes != null && !(isInt(a.notes.col) && typeof a.notes.tune === 'string' && /^[cdefgabCDEFG]+$/.test(a.notes.tune) && inside([a.notes.col, 12]) && inside([a.notes.col + 2 * a.notes.tune.length - 1, 12]))) out.push(tag + "notes must be { col, tune: 'ggagCb' } (letters c d e f g a b C D E F G, two columns each) inside the area");
       (a.talk || []).forEach(function (t) {   /* World 6: a story line as Kinan passes a column (LEVEL-AUTHORING §4.4) */
         if (!Array.isArray(t) || !isInt(t[0]) || t[0] < 0 || t[0] >= a.cols || typeof t[1] !== 'string' || !t[1] || typeof t[2] !== 'string' || !t[2] || t[2].length > 140 || (t[3] != null && !(typeof t[3] === 'number' && t[3] > 0 && t[3] <= 8)) ||
-            (t[4] != null && ['wheeze', 'laugh', 'walkoff', 'hold', 'now'].indexOf(t[4]) < 0)) {   /* t[4]: Dad's wheeze-laugh, Mom laughs, Mom walks off (2026-10-29); 'hold': Kinan stands still for the line (2026-11-04); 'now': said at once, over older talk, and he keeps running (2026-12-24) */
-          out.push(tag + 'talk ' + JSON.stringify(t) + " must be [col, 'WHO', 'what they say' (up to 140 letters), seconds?, 'wheeze'|'laugh'|'walkoff'|'hold'|'now'?] inside the area");
+            (t[4] != null && ['wheeze', 'laugh', 'walkoff', 'hold', 'now', 'call'].indexOf(t[4]) < 0)) {   /* t[4]: Dad's wheeze-laugh, Mom laughs, Mom walks off (2026-10-29); 'hold': Kinan stands still for the line (2026-11-04); 'now': said at once, over older talk, and he keeps running (2026-12-24); 'call': said before the black belt's video call, never after it (2026-12-25) */
+          out.push(tag + 'talk ' + JSON.stringify(t) + " must be [col, 'WHO', 'what they say' (up to 140 letters), seconds?, 'wheeze'|'laugh'|'walkoff'|'hold'|'now'|'call'?] inside the area");
         }
       });
       if (a.goal) goals++;
