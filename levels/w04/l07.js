@@ -20,7 +20,8 @@
      81-161 twist (the TERRACE, the checkpoint, a 4-wide ravine, the
      MESA, a 4-wide ravine, the BROW) · 162-242 test (a 5-wide ravine,
      a 5-wide ravine jumped off a hilltop, THE WALTERDALE BRIDGE over the
-     5-wide river channel, the lamp posts, the stairs up to Whyte Ave).
+     5-wide river channel, THE LITTLE RAILWAY (the one real test,
+     2026-12-25), the lamp posts, the stairs up to Whyte Ave).
    Signature set-piece: THE STAIRS + THE FUNICULAR (S1): from the
      lookout, two ways down the valley wall at once: run down the steep
      stairs, or hop down the funicular's glass cars from car to car.
@@ -40,7 +41,7 @@
      "Mill Creek! I fell in here when I was four." · c110 checkpoint,
      Shad: "Why don't rivers ever get lost? They always follow the
      current events." · c187 "A branch. Over a ravine. Great idea,
-     Kinan." · c197 "The bridge is... glinting?" · c239 Shad: "Whyte
+     Kinan." · c197 "The bridge is... glinting?" · c275 Shad: "Whyte
      Ave is up those stairs. Chenoa's working tonight."
    ENGINE REQUESTS: a moving platform for the funicular (an inclined
      elevator car that rides its track up and down the valley wall;
@@ -54,7 +55,7 @@ KinanLevels.register({
   id: '4-7', world: 4, slot: 8, kind: 'level',
   name: 'THE RIVER VALLEY AND FUNICULAR',
   theme: 28,                /* the River Valley Trails: the valley at sunset, spruce, the river */
-  cols: 243,
+  cols: 279,
   heights: [
     /* S1 0-26 the lookout at the top (c0-8) · THE STAIRS down (c9-14, 1:1) beside THE FUNICULAR's three glass cars · the trail */
     96,96,96,96,96,96,96,96,96,112,128,144,160,176,192,192,192,192,192,192,192,192,192,192,192,192,192,
@@ -71,16 +72,20 @@ KinanLevels.register({
     /* S7 162-188 a 5-wide ravine c166-170 · up the hill (c177-180) · a 5-wide ravine c184-188 jumped off the hilltop, THE BRANCH over it */
     192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,184,176,168,160,160,160,160,null,null,null,null,null,
     /* S8 189-215 the bank · THE WALTERDALE BRIDGE deck (c195-209) over the 5-wide river channel c200-204 · the far bank */
-    192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,
+    192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,
+    /* THE LITTLE RAILWAY c212-247 (2026-12-25), the test: a ravine c215-238 with two cars that meet on top of the hill */
+    192,192,192,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+    192,192,192,192,192,192,192,192,192,
+    192,192,192,192,
     /* S9 216-242 reward: THE LAMP POSTS (skill), the stairs up to Whyte Ave */
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
   solid: [
-    [221, 9, 222, 9], [225, 7, 226, 7], [229, 5, 230, 5]   /* S9 THE LAMP POSTS' lamp heads (walk under them) */
+    [257, 9, 258, 9], [261, 7, 262, 7], [265, 5, 266, 5]   /* S9 THE LAMP POSTS' lamp heads (walk under them) */
   ],
   tiles: {
-    gift: [[4, 2, 'popper'], [50, 8], [62, 5], [96, 4, 'heart'], [150, 8], [197, 9, 'gold'], [235, 8, 'heart']],
-    brick: [[3, 2], [5, 2], [49, 8], [51, 8], [61, 5], [63, 5], [95, 4], [97, 4], [234, 8], [236, 8]],
+    gift: [[4, 2, 'popper'], [50, 8], [62, 5], [96, 4, 'heart'], [150, 8], [197, 9, 'gold'], [251, 8, 'heart'], [271, 8, 'candle']],
+    brick: [[3, 2], [5, 2], [49, 8], [51, 8], [61, 5], [63, 5], [95, 4], [97, 4], [270, 8], [272, 8]],
     shelf: [[10, 6], [11, 6], [12, 6], [15, 8], [16, 8], [17, 8], [20, 10], [21, 10], [22, 10],   /* S1 THE FUNICULAR's three glass cars */
             [57, 9], [58, 9], [59, 9], [60, 9], [61, 9], [62, 9], [63, 9], [64, 9], [65, 9], [66, 9], [67, 9], [68, 9],   /* S3 the Mill Creek footbridge */
             [186, 7], [187, 7],           /* S7 THE BRANCH over the ravine (visible secret) */
@@ -100,7 +105,7 @@ KinanLevels.register({
          [155, 10, 'biker'],
          [174, 11, 'bunny'],
          [190, 4, 'goose'],
-         [233, 3, 'magpie'], [238, 11, 'bunny']],
+         [269, 3, 'magpie'], [274, 11, 'bunny']],
   candles: [[3, 5], [5, 5], [6, 5], [7, 5], [10, 5], [11, 5], [12, 5], [15, 7], [16, 7], [17, 7], [20, 9], [21, 9], [22, 9], [18, 11], [19, 11], [25, 11],
             [31, 10], [32, 9], [33, 9], [34, 9], [36, 9], [37, 9], [38, 9], [39, 9],
             [44, 10], [45, 9], [46, 8], [47, 9], [48, 10], [49, 7], [51, 7],
@@ -112,15 +117,20 @@ KinanLevels.register({
             [165, 10], [166, 8], [167, 7], [168, 6], [169, 7], [170, 8], [171, 10], [173, 11], [178, 10], [180, 9], [181, 9], [182, 9], [183, 9],
             [184, 8], [185, 7], [187, 6], [188, 7], [189, 9], [190, 10],
             [192, 11], [193, 11], [195, 11], [201, 7], [202, 7], [203, 7], [204, 7], [205, 7], [206, 7],
-            [200, 10], [201, 9], [202, 9], [203, 9], [204, 10], [211, 11], [212, 11],
-            [219, 11], [220, 11], [222, 8], [226, 6], [234, 7], [236, 7], [237, 11], [238, 10]],
+            [200, 10], [201, 9], [202, 9], [203, 9], [204, 10], [211, 11], [248, 11],
+            [255, 11], [256, 11], [258, 8], [262, 6], [270, 7], [272, 7], [273, 11], [274, 10]],
+  flags: [[210, 11]],
+  /* THE LITTLE RAILWAY (2026-12-25, "too easy"): one car climbs on this side, one on the far side; for a moment both stand on top. That is where he changes */
+  trial: { art: 'funicular', at: [212, 247], hole: [215, 238], say: '🚡 Two cars! Ride up on one, and <b>change on top</b> when the other one is there.',
+    pads: [{ w: 3, per: 290, k: [[0, 215.4, 10.7], [40, 215.4, 10.7], [140, 223.2, 6.2], [190, 223.2, 6.2], [290, 215.4, 10.7]] },
+      { w: 3, per: 290, ph: 262, k: [[0, 235.6, 10.7], [40, 235.6, 10.7], [140, 227.8, 6.2], [190, 227.8, 6.2], [290, 235.6, 10.7]] }] },
   secrets: [
     { kind: 'visible', col: 187, row: 3, prize: 'heart+candles' },                /* THE BRANCH over the ravine: land on it, then jump up */
     { kind: 'hidden', col: 197, row: 9, prize: 'GOLDEN CANDLE + the secret exit', glint240: true, exit: '4-secret' },   /* under the Walterdale Bridge */
-    { kind: 'skill', col: 230, row: 4, prize: 'hat' }                             /* THE LAMP POSTS */
+    { kind: 'skill', col: 266, row: 4, prize: 'hat' }                             /* THE LAMP POSTS */
   ],
   goldenCandle: { col: 197, row: 9 },
   checkpoint: { col: 110, row: 11 },
   spawn: { col: 2, row: 5 },
-  goal: { col: 239, row: 11 }             /* the stairs up to Whyte Ave */
+  goal: { col: 275, row: 11 }             /* the stairs up to Whyte Ave */
 });

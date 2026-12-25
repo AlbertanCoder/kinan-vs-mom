@@ -908,7 +908,7 @@ window.KV_LOOKS.w04 = function (K) {
         for (const d of [8, 0]) for (let q = -8; q <= w + 8; q++) { const f = (q + 8) / (w + 16) * 2 - 1, y = 4 - 122 * (1 - f * f); P.R('#6a3468', q + d * 0.6, y - 1, 1, 11); P.R(d ? '#c898a8' : '#fff4f0', q + d * 0.6, y, 1, 9); if (!d) { P.R('#ffffff', q, y, 1, 2); P.R('#e0b0b8', q, y + 7, 1, 2); } } for (let q = 8; q < w; q += 16) { const f = (q + 8) / (w + 16) * 2 - 1, H = 122 * (1 - f * f); P.R('#e8ccd4', q, 12 - H, 1, H - 10); }
         for (const x of [62, w - 74]) { P.R(OUT, x - 1, 14, 14, 54); P.R('#f0d0d0', x, 14, 12, 54); P.R('#fff4f0', x, 14, 3, 54); P.R('#c898a8', x + 9, 14, 3, 54); } P.R(OUT, -13, -1, w + 26, 16); P.R('#fff4f0', -12, 0, w + 24, 8); P.R('#ffffff', -12, 0, w + 24, 2); P.R('#d8707c', -12, 5, w + 24, 2); P.R('#c898a8', -12, 8, w + 24, 6); for (let q = -8; q < w + 10; q += 12) P.R('#8a5a74', q, 10, 6, 3);
       } },
-      Object.assign({ at: [221, 9, 222, 9] }, lampHead(32)), Object.assign({ at: [225, 7, 226, 7] }, lampHead(64)), Object.assign({ at: [229, 5, 230, 5] }, lampHead(96)),
+      Object.assign({ at: [257, 9, 258, 9] }, lampHead(32)), Object.assign({ at: [261, 7, 262, 7] }, lampHead(64)), Object.assign({ at: [265, 5, 266, 5] }, lampHead(96)),
       { at: [106, 9, 114, 11], deco: true, m: [0, 0, 0, 0], paint(P, w, h) { S.sign(P, 20, h, 'RIVER: THAT WAY', '#6a7a58', { post: 22, wood: '#8a5448' }); P.R(OUT, 98, h - 12, 38, 4); P.R('#c88a5c', 99, h - 11, 36, 2); P.R(OUT, 102, h - 8, 3, 8); P.R(OUT, 129, h - 8, 3, 8); } }
     ]
   };

@@ -12,7 +12,7 @@ window.__trialRun = (id, o) => {
   const { P, L } = W(), d0 = W().deaths, hurts = [], falls = []; let n = 0, hp = P.hp, seen = L.falls | 0, dd = d0, lost = 0, inT = 0, tIn = 0, plans = 0, noplan = 0, best = 0; const lostAt = [];
   const step = (m) => { press(m); const x0 = P.x; k.step(1); n++; if (P.hp < hp) hurts.push(Math.round(P.x / T)); hp = P.hp; const f = L.falls | 0, dn = W().deaths; if (f !== seen || dn !== dd) { lost++; lostAt.push(Math.round(x0 / T)); seen = f; dd = dn; for (const b of [1, 2, 4, 8]) { held[b] = true; key(b, 0); } return false; } return true; };
   if (o.at) { const c = o.at === true ? (L.fun && L.fun.flags.length ? L.fun.flags.filter((f) => f.tx <= tr.c0 + 2).pop().tx : tr.c0 - 4) : o.at; let y = 0; for (let r = 14; r > 2; r--) if (W().solid(c, r) && !W().solid(c, r - 1)) { y = r * T - 16; break; } k.place(c * T - 6, y); for (let i = 0; i < 30; i++) step(0); }
-  let far = P.x, farAt = 0; const out = () => ({ id, cols: L.len, sec: Math.round(n / 6) / 10, cleared: k.levelInfo().cleared, lost, lostAt: lostAt.join(), hurts: hurts.join(), plans, noplan, inTrial: Math.round(tIn / 6) / 10, best: Math.round(best / T), at: Math.round(P.x / T) + ',' + Math.round(P.y / T), log: o.log ? log : undefined }); const log = [];
+  let far = P.x, farAt = 0, askAt = 0; const out = () => ({ id, cols: L.len, sec: Math.round(n / 6) / 10, cleared: k.levelInfo().cleared, lost, lostAt: lostAt.join(), hurts: hurts.join(), plans, noplan, inTrial: Math.round(tIn / 6) / 10, best: Math.round(best / T), at: Math.round(P.x / T) + ',' + Math.round(P.y / T), log: o.log ? log : undefined }); const log = [];
   while (!k.levelInfo().cleared && n < 60 * (o.max || 240) && lost < (o.lives || 99)) {
     const x = P.x; if (x > best) best = x;
     if (o.at && x > (tr.c1 + 1) * T && P.onGround) break;
@@ -29,7 +29,11 @@ window.__trialRun = (id, o) => {
       }
       tIn += n - t0; continue;
     }
-    /* the rest of the level: right, jump at gaps, walls and foes */
+    /* the rest of the level: right, jump at gaps, walls and foes. Where that went wrong once (he fell, or he does not get on) he tries it out first too */
+    if (!o.at && !o.blind && P.onGround && !P.dead && n > (askAt || 0)) {
+      const w0 = lostAt.find((c) => c * T > x - 8 && c * T < x + 6 * T), stuck = n - farAt > 200;
+      if (w0 !== undefined || stuck) { const hp0 = P.hp, pl = k.trialPlan({ to: stuck ? Math.max(far, x) + 5 * T : (w0 + 5) * T, max: 2500, time: 900 }); askAt = n + 60; if (pl) { for (const m of pl.keys) if (!step(m) || P.hp < hp0) break; if (P.x > far) { far = P.x; farAt = n; } continue; } }
+    }
     let m = 2; const w = W(); if (P.onGround) { const fx = Math.floor((P.x + P.w + 4) / T), fy = Math.floor((P.y + P.h + 4) / T), r = P.rideM, gap = r ? P.x + P.w + 4 > r.x + r.w : !w.solid(fx, fy) && !w.solid(fx, fy + 1) && !w.solid(fx, fy + 2) && !k.probe().standOn, wall = w.solid(Math.floor((P.x + P.w + 2) / T), Math.floor((P.y + P.h - 4) / T));
       if (!held[4] && (gap || wall || w.foes.some((f) => f.alive && f.x > P.x && f.x - P.x < 30 && Math.abs(f.y - P.y) < 22) || n - farAt > 150 && n % 40 < 2)) m |= 4; } else if (P.vy < 0) m |= 4;
     if (w.foes.some((f) => f.alive && f.x > P.x && f.x - P.x < 44 && Math.abs(f.y - P.y) < 26) && n % 30 < 4) m |= 8;
