@@ -12833,10 +12833,11 @@ function drawDinoFriend() {
 const FUN_HZ = { c: 262, d: 294, e: 330, f: 349, g: 392, a: 440, b: 494, C: 523, D: 587, E: 659, F: 698, G: 784 };
 const FUN_KEY = { c: '#e8465a', d: '#f08a3c', e: '#f0c040', f: '#58b85a', g: '#3fa0d8', a: '#5a6ad8', b: '#9a5ac8', C: '#e8465a', D: '#f08a3c', E: '#f0c040', F: '#58b85a', G: '#3fa0d8' };
 function funSet(def) {
-  if (!def.flags && !def.notes && !def.hot) return null;
+  if (!def.flags && !def.notes && !def.hot && !def.play) return null;
   const N = def.notes, Q = def.hot;
   return {
     flags: (def.flags || []).map(([c, r]) => ({ tx: c, ty: r, x: c * T })),
+    play: playSet(def),   /* things to touch, in the longer levels of Worlds 2 and 3 (block "THE LONGER LEVELS") */
     notes: N ? { x: N.col * T, y: (N.row || 12) * T, tune: N.tune, on: -1, lit: N.tune.split('').map(() => 0), seen: new Set(), end: N.end || '' } : null,
     hot: Q ? { x0: Q.from * T, x1: (Q.to + 1) * T, y: (Q.row || 12) * T, word: Q.word || 'HOT!', end: Q.end || '', clean: false, last: 0, cool: 0, smoke: 0, won: 0 } : null
   };
@@ -12848,6 +12849,7 @@ function funTick() {
     SFX.flag(); toast('<b>CHECKPOINT!</b> 🚩 Saved.', 1300);
     sparks(q.x + 6, (q.ty - 1) * T, 12, ['#44c55a', '#fff', '#f6c445']); autoSave(); xFlagKeep();   /* (and it is kept when he leaves in the middle) */
   }
+  if (F.play) playTick(F.play);
   const Q = F.hot;
   if (Q) {   /* THE FLOOR IS LAVA: a rug that hurts nobody. A foot on it: HOT! and smoking shoes; over it on the cushions alone: a cheer */
     if (Q.cool > 0) Q.cool--; if (Q.smoke > 0) Q.smoke--; if (Q.won > 0) Q.won--;
@@ -12890,6 +12892,7 @@ function funDraw(lk) {
   for (const q of F.flags) if (q.x - ox > -20 && q.x - ox < W + 20) cpFlag(q.tx, q.ty, cpHit && spawn.x >= q.x);
   const A = !lk && FUN_SKIN[L.levelId];
   if (A) for (const [a, r, b, q, kind, c] of A) { const x = a * T - ox, w = (b - a + 1) * T; if (x < W + 24 && x + w > -24) { ctx.save(); ctx.translate(x, r * T); SKIN[kind](FB, w, (q - r + 1) * T, c); ctx.restore(); } }
+  if (!lk) roomSkins(ox);
   const H = F.hot;
   if (H && H.x0 - ox < W + 8 && H.x1 - ox > -8) {   /* the lava rug, cut out of paper: waves, bubbles, a glow */
     const y = H.y, a = Math.max(0, H.x0 - ox), b = Math.min(W, H.x1 - ox), m = reduced ? 0 : frame;
@@ -13118,7 +13121,152 @@ FUN_BACK['1-4'] = [
     const q = Math.abs(P.x - 207 * T - 957) < 110 ? Math.sin(t / 5) * 3 : 0; B.disc('#b8503c', 957, 72, 9, 5); for (const m of [-1, 1]) { B.R('#1b1220', 957 + m * 4, 63, 2, 4); B.disc('#c8684c', 957 + m * 15, 61 + q * m, 3); B.poly('#b8503c', [957 + m * 8, 69, 957 + m * 8, 71, 957 + m * 15, 63 + q * m, 957 + m * 14, 61 + q * m]); }
   }]
 ];
+/* ============================================================
+   THE LONGER LEVELS: 2-5 to 2-8 and 3-1 to 3-8 (2-5 .. 3-8 were run through in a quarter of a minute, 2026-12-25). Each got one
+   more place of its own and, behind a flag in its last third, one little test of what the level teaches. Two things here:
+   play: [{ at: [[c0, r0, c1, r1], ...], say, tone, how, end }]   (level file) things to touch. He comes into box n: its word pops up
+        (say: one word, or a list, one a box), it sounds (tone: a list of notes 'cegC', or a name of PLAY_SOUND) and its picture moves.
+        how: 'in' (left out), 'fall' (only on his way down: a hoop), 'land' (only with his feet on it). All of them touched: `end` and a jingle.
+        Nothing but sound, words and pictures: no jump, no speed, no hurt.
+   LONG_ROOMS[level] = { haze, old, rooms: [{ c: [first column, last column], still(B, w), live(B, t, kx, ky, w, lit) }], skin: [[c0, r0, c1, r1, paint(B, w, h)]] }
+        the scenery of the new part, for both looks from one drawing: B is roomPen() below, B.N says it is the new look (things get a dark
+        outline and painted light there; the original look stays flat). still() is drawn once and kept, live() every frame: x 0 is the first
+        column's left edge, y as in the level; kx, ky: where Kinan is in it; lit(k, n): 1 .. 0 after box n of `play` k was touched,
+        lit.n(k): how many of them so far. front(): like live(), in front of him (foam he sinks into).
+   ============================================================ */
+const PLAY_SOUND = {
+  ding: () => { AudioSys.tone(1319, 0.3, { type: 'triangle', vol: 0.13 }); AudioSys.tone(1760, 0.4, { type: 'triangle', vol: 0.07, at: 0.05 }); },
+  bell: () => { for (let i = 0; i < 4; i++) AudioSys.tone(i % 2 ? 1175 : 1480, 0.09, { type: 'square', vol: 0.035, at: i * 0.07 }); },
+  honk: () => { for (const f of [233, 294]) { AudioSys.tone(f, 0.12, { type: 'sawtooth', vol: 0.05 }); AudioSys.tone(f, 0.3, { type: 'sawtooth', vol: 0.055, at: 0.17 }); } },
+  drum: () => { AudioSys.tone(150, 0.16, { type: 'sine', vol: 0.24, slide: 70 }); AudioSys.noise(0.05, { filter: 'bandpass', freq: 900, vol: 0.05 }); },
+  soft: () => { AudioSys.noise(0.2, { filter: 'lowpass', freq: 520, vol: 0.16 }); AudioSys.tone(196, 0.14, { type: 'sine', vol: 0.09, slide: 110 }); },
+  swish: () => { AudioSys.noise(0.24, { filter: 'highpass', freq: 2600, vol: 0.09 }); [659, 880].forEach((f, i) => AudioSys.tone(f, 0.2, { type: 'triangle', vol: 0.1, at: 0.12 + i * 0.08 })); },
+  splash: () => { AudioSys.noise(0.32, { filter: 'lowpass', freq: 1500, vol: 0.13 }); [523, 698, 932].forEach((f, i) => AudioSys.tone(f, 0.07, { type: 'sine', vol: 0.07, at: 0.05 + i * 0.05, slide: f + 200 })); },
+  cluck: () => { [620, 540, 820].forEach((f, i) => AudioSys.tone(f, 0.06, { type: 'square', vol: 0.035, at: i * 0.08, slide: f + 90 })); },
+  key: () => { AudioSys.noise(0.03, { filter: 'highpass', freq: 3400, vol: 0.09 }); AudioSys.tone(880, 0.05, { type: 'square', vol: 0.03 }); },
+  steam: () => { AudioSys.noise(0.5, { filter: 'highpass', freq: 3000, vol: 0.08 }); AudioSys.tone(740, 0.35, { type: 'triangle', vol: 0.06, slide: 960 }); },
+  clang: () => { AudioSys.tone(392, 0.4, { type: 'square', vol: 0.03 }); AudioSys.tone(587, 0.5, { type: 'triangle', vol: 0.09 }); AudioSys.tone(1109, 0.3, { type: 'triangle', vol: 0.04 }); },
+  boing: () => { AudioSys.tone(262, 0.25, { type: 'triangle', vol: 0.13, slide: 640 }); },
+  sizzle: () => { AudioSys.noise(0.45, { filter: 'highpass', freq: 4200, vol: 0.07 }); AudioSys.tone(523, 0.1, { type: 'triangle', vol: 0.08 }); }
+};
+function playSet(def) {
+  return def.play ? def.play.map((q) => ({ at: q.at.map(([a, b, c, d]) => [a * T, b * T, (c + 1) * T, (d + 1) * T]), say: q.say, tone: q.tone, how: q.how || 'in', end: q.end || '', lit: q.at.map(() => 0), seen: new Set(), on: -1, won: 0 })) : null;
+}
+function playTick(list) {
+  const mid = P.x + P.w / 2, feet = P.y + P.h;
+  for (const Q of list) {
+    if (Q.won > 0) Q.won--;
+    let on = -1; for (let i = 0; i < Q.at.length; i++) { if (Q.lit[i] > 0) Q.lit[i]--; const [a, b, c, d] = Q.at[i]; if (mid >= a && mid < c && (Q.how === 'land' ? P.onGround && feet > b && feet <= d + 2 : feet > b && P.y < d) && !(Q.how === 'fall' && P.vy <= 0.5) && !P.dead) on = i; }
+    if (on === Q.on) continue; Q.on = on; if (on < 0) continue;
+    Q.lit[on] = 60; const [a, b, c] = Q.at[on], w = Array.isArray(Q.say) ? Q.say[on % Q.say.length] : Q.say, notes = !PLAY_SOUND[Q.tone] && Q.tone;
+    if (w) pop(clamp((a + c) / 2 - w.length * 2, a - 8, c + 8), Math.max(20, Math.min(b, P.y) - 8), w, 40, '#ffe08a');
+    if (notes) { const f = FUN_HZ[notes[on % notes.length]]; AudioSys.tone(f, 0.36, { type: 'triangle', vol: 0.18 }); AudioSys.tone(f * 2, 0.2, { vol: 0.03 }); part(mid, b - 4, { vx: 0, vy: -0.7, g: 0, life: 34, max: 34, size: 1, type: 'note', color: FUN_KEY[notes[on % notes.length]] }); } else if (Q.tone) PLAY_SOUND[Q.tone]();
+    Q.seen.add(on); if (Q.seen.size < Q.at.length) continue;
+    Q.seen.clear(); Q.won = 200; if (!Q.end) continue;   /* all of them: a cheer, and it can be played again */
+    pop(P.x - 10, P.y - 26, Q.end, 100, '#ffe08a'); [523, 659, 784, 1047].forEach((f, i) => AudioSys.tone(f, 0.26, { type: 'triangle', vol: 0.1, at: 0.25 + i * 0.07 })); for (let i = 0; i < Q.at.length; i++) sparks((Q.at[i][0] + Q.at[i][2]) / 2, Q.at[i][1] + 4, 7, ['#f6c445', '#fff', '#ff7a4a']);
+  }
+}
+const ROOM_OUT = '#1b1220', ROOM_UP = 176, ROOM_FONT = Object.assign({}, TINY, { 0: '75557', 2: '61247', 3: '61216', 4: '55711', 5: '74616', 6: '34757', 7: '71122', 8: '75757', 9: '75716', '.': '00002', '-': '00700', '+': '02720', ':': '02020', "'": '22000', '=': '07070', '>': '42124' });
+const roomMix = (a, b, f) => { const p = (c, k) => parseInt(c.slice(1 + k * 2, 3 + k * 2), 16); let s = '#'; for (let k = 0; k < 3; k++) s += Math.round(p(a, k) + (p(b, k) - p(a, k)) * f).toString(16).padStart(2, '0'); return s; };
+/* the brush of these places: whole pixels, one hand for both looks. haze: [colour, how much]: what stands in the background is a little paler (or darker) than what he can touch */
+function roomPen(g, N, haze) {
+  const tone = {}, C = (c) => (c[0] !== '#' || !haze ? c : tone[c] || (tone[c] = roomMix(c, haze[0], haze[1]))), lit = (c, f) => (c[0] !== '#' ? c : roomMix(c, f > 0 ? '#fff4dc' : '#150d2a', Math.abs(f)));
+  const B = {
+    g: g, N: N, lit: lit,
+    R(c, x, y, w, h) { g.fillStyle = C(c); g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); },
+    box(c, x, y, w, h) { x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h); if (N) { B.R(ROOM_OUT, x - 1, y - 1, w + 2, h + 2); B.R(c, x, y, w, h); B.R(lit(c, 0.42), x, y, w, 1); B.R(lit(c, 0.18), x, y + 1, 1, h - 1); if (h > 5) B.R(lit(c, -0.24), x, y + h - 2, w, 2); if (w > 5) B.R(lit(c, -0.18), x + w - 2, y + 1, 2, h - 1); } else { B.R(c, x, y, w, h); B.R('rgba(255,255,255,.2)', x, y, w, 1); B.R('rgba(0,0,0,.22)', x, y + h - 2, w, 2); B.R('rgba(0,0,0,.13)', x + w - 2, y, 2, h); } },
+    poly(c, a) { g.fillStyle = C(c); let y0 = 1e9, y1 = -1e9; for (let i = 1; i < a.length; i += 2) { y0 = Math.min(y0, a[i]); y1 = Math.max(y1, a[i]); } for (let y = Math.floor(y0); y < y1; y++) { const m = y + 0.5, xs = []; for (let i = 0, n = a.length; i < n; i += 2) { const b0 = a[i + 1], b1 = a[(i + 3) % n]; if ((b0 <= m) !== (b1 <= m)) xs.push(a[i] + (m - b0) / (b1 - b0) * (a[(i + 2) % n] - a[i])); } xs.sort((p, q) => p - q); for (let i = 0; i + 1 < xs.length; i += 2) { const p = Math.round(xs[i]), q = Math.round(xs[i + 1]); if (q > p) g.fillRect(p, y, q - p, 1); } } },
+    disc(c, x, y, r, ry) { ry = ry == null ? r : ry; g.fillStyle = C(c); for (let q = Math.ceil(-ry); q <= ry; q++) { const s = 1 - q * q / (ry * ry || 1); if (s < 0) continue; const h = Math.round(r * Math.sqrt(s)); if (h > 0) g.fillRect(Math.round(x) - h, Math.round(y) + q, h * 2, 1); } },
+    /* a round thing with some body */
+    ball(c, x, y, r, ry) { ry = ry == null ? r : ry; if (N) B.disc(ROOM_OUT, x, y, r + 1, ry + 1); B.disc(lit(c, -0.22), x, y, r, ry); B.disc(c, x - r * 0.1, y - ry * 0.12, r * 0.86, ry * 0.84); B.disc(lit(c, 0.35), x - r * 0.36, y - ry * 0.42, r * 0.3, ry * 0.24); },
+    ln(c, x0, y0, x1, y1, w) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); w = w || 1; g.fillStyle = C(c); for (let i = 0; i <= n; i++) g.fillRect(Math.round(x0 + (x1 - x0) * i / n - w / 2), Math.round(y0 + (y1 - y0) * i / n - w / 2), w, w); },
+    rod(c, x0, y0, x1, y1, w) { if (N) B.ln(ROOM_OUT, x0, y0, x1, y1, w + 2); B.ln(c, x0, y0, x1, y1, w); if (w > 2) B.ln(lit(c, 0.35), x0 - 0.5, y0 - w / 3, x1 - 0.5, y1 - w / 3, 1); },
+    text(s, x, y, c, k) { k = k || 1; g.fillStyle = c; for (const ch of s) { const f = ROOM_FONT[ch] || ROOM_FONT['?']; for (let r = 0; r < 5; r++) for (let q = 0; q < 3; q++) if (+f[r] & (4 >> q)) g.fillRect(Math.round(x) + q * k, Math.round(y) + r * k, k, k); x += 4 * k; } },
+    /* a board with a word in the middle of it */
+    sign(s, x, y, w, h, c, ink, k) { k = k || 1; B.box(c, x, y, w, h); B.text(s, x + (w - s.length * 4 * k + k) / 2, y + (h - 5 * k) / 2, ink, k); },
+    fade(x, y, w, h, cs) { const n = Math.max(2, Math.min(h >> 2, 10)); for (let q = 0; q < n; q++) { const f = q / (n - 1) * (cs.length - 1), i = Math.min(cs.length - 2, Math.floor(f)); B.R(roomMix(cs[i], cs[i + 1], f - i), x, y + Math.round(h * q / n), w, Math.ceil(h / n)); } },
+    glow(c, x, y, r, a) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a == null ? 0.5 : a; const k = g.createRadialGradient(x, y, 0, x, y, r); k.addColorStop(0, c); k.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = k; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); },
+    dots(cs, n, x, y, w, h, s) { for (let q = 0; q < n; q++) { const a = (q * 7919 + 131) % 997 / 997, b = (q * 6133 + 57) % 991 / 991; B.R(cs[q % cs.length], x + a * (w - 2), y + b * (h - 2), s || 2, s || 2); } },
+    /* somebody who looks on: up: 0 .. 1, his arms */
+    kid(x, y, shirt, hair, skin, up) { B.R('#2f3a5a', x - 4, y - 7, 3, 7); B.R('#2f3a5a', x + 1, y - 7, 3, 7); B.box(shirt, x - 5, y - 17, 10, 11); B.box(skin, x - 4, y - 26, 8, 8); B.R(hair, x - 5, y - 28, 10, 4); B.R(ROOM_OUT, x - 2, y - 22, 1, 2); B.R(ROOM_OUT, x + 2, y - 22, 1, 2); const a = up ? y - 24 : y - 15; B.R(skin, x - 8, a, 3, 8); B.R(skin, x + 6, a, 3, 8); }
+  };
+  return B;
+}
+const LONG_ROOMS = {};
+/* blocks that are a thing of their own there (skin: [..., paint]) */
+const ROOM_SKIN = {
+  /* soft things on top of each other */
+  stack: (cs) => (B, w, h) => { const n = Math.round(h / 16); for (let q = 0; q < n; q++) { const c = cs[q % cs.length], y = q * 16; B.R(ROOM_OUT, 0, y, w, 16); B.R(c, 1, y, w - 2, 15); B.R(B.lit(c, 0.4), 1, y, w - 2, 2); B.R(B.lit(c, -0.3), 1, y + 12, w - 2, 3); B.R('rgba(255,246,228,.75)', w / 2 - 5, y + 5, 10, 4); } B.R('#ffffff', 0, 0, w, 1); },
+  /* a cupboard, a crate, a tank ... one body with a word on it */
+  body: (c, word, ink) => (B, w, h) => { B.R(ROOM_OUT, 0, 0, w, h); B.R(c, 1, 0, w - 2, h - 1); B.R(B.lit(c, 0.5), 0, 0, w, 1); B.R(B.lit(c, 0.26), 1, 1, w - 2, 2); B.R(B.lit(c, -0.24), 1, h - 4, w - 2, 3); B.R(B.lit(c, -0.16), w - 4, 3, 3, h - 7); if (word) { const k = word.length * 8 + 6 < w && h > 20 ? 2 : 1, x = (w - word.length * 4 * k + k) / 2, y = (h - 5 * k) / 2; B.R('rgba(255,246,228,.9)', x - 3, y - 3, word.length * 4 * k - k + 6, 5 * k + 6); B.text(word, x, y, ink || ROOM_OUT, k); } },
+  /* narrow doors side by side */
+  lockers: (c) => (B, w, h) => { B.R(ROOM_OUT, 0, 0, w, h); for (let x = 0; x < w; x += 16) { B.R(c, x + 1, 1, 14, h - 2); B.R(B.lit(c, 0.35), x + 1, 1, 14, 1); B.R(B.lit(c, -0.2), x + 13, 2, 2, h - 3); if (h > 14) { for (let q = 0; q < 3; q++) B.R(B.lit(c, -0.4), x + 4, 4 + q * 3, 7, 1); B.R('#ffe08a', x + 11, Math.min(h - 4, h / 2), 2, 3); } } B.R('#ffffff', 0, 0, w, 1); },
+  /* planks on posts */
+  wood: (c) => (B, w, h) => { B.R(ROOM_OUT, 0, 0, w, h); for (let y = 0; y < h; y += 8) { B.R(B.lit(c, (y >> 3) % 2 ? -0.06 : 0.04), 1, y, w - 2, 7); B.R(B.lit(c, 0.3), 1, y, w - 2, 1); for (let x = 5 + (y * 5) % 11; x < w - 4; x += 17) B.R(B.lit(c, -0.28), x, y + 3, 5, 1); } B.R('#ffffff', 0, 0, w, 1); }
+};
+/* ---- 2-5 ---- */
+LONG_ROOMS['2-5'] = {
+  haze: ['#8cbccc', 0.16], old: ['#2c2448', 0.2],
+  rooms: [
+    { c: [57, 93], still(B) {   /* HOOPS NIGHT: a stand with a crowd, two hoops from the roof, the mats up to the diving board */
+      for (let q = 3; q >= 0; q--) B.box('#c89058', 70 + q * 6, 176 - q * 17, 130 - q * 12, 16);
+      B.sign('HOOPS NIGHT', 78, 96, 104, 17, '#d8504a', '#fff6e4', 2);
+      for (const [x, y] of [[270, 78], [470, 46]]) { for (const d of [-22, 22]) B.rod('#6a7a98', x + 30 + d, -176, x + 30 + d, y - 40, 3); B.box('#f0f4f8', x - 4, y - 46, 68, 44); B.R('#d8504a', x + 14, y - 30, 32, 2); B.R('#d8504a', x + 14, y - 30, 2, 22); B.R('#d8504a', x + 44, y - 30, 2, 22); }
+      B.rod('#6a7a98', 366, -176, 366, 66, 3); B.rod('#6a7a98', 414, -176, 414, 66, 3);
+      B.box('#4a5a80', 512, 118, 40, 74); B.sign('JUMP', 516, 128, 32, 13, '#ffd35c', '#5a2a1a'); B.poly('#ffd35c', [526, 148, 538, 148, 538, 158, 544, 158, 532, 172, 520, 158, 526, 158]);
+    }, live(B, t, kx, ky, w, lit) {
+      const up = (n) => (lit(0, n) > 0.05 && (t >> 3) % 2 ? 1 : 0), C = ['#c84a50', '#3f7ac8', '#e0a83c', '#4aa87a', '#8a6ac0'], H = ['#3a2430', '#8a5a34', '#c8a050'], S = ['#e8bc98', '#b07850', '#8a5a40'], any = lit(0, 0) || lit(0, 1) || lit(0);
+      for (let q = 0; q < 9; q++) { const r = q % 3, x = 90 + (q % 3) * 36 + r * 6 + (q > 5 ? 14 : 0), y = 176 - Math.floor(q / 3) * 17; B.kid(x, y - (any && (t + q * 5 >> 3) % 2 ? 3 : 0), C[q % 5], H[q % 3], S[(q * 2) % 3], any ? (t + q * 5 >> 3) % 2 : 0); }
+      B.box('#1f2440', 352, 66, 78, 34); B.text('KINAN', 360, 71, '#8af0c0', 1); B.text(String(lit.n(0) * 2), 366, 80, '#ffb84a', 3); B.text('BEAR', 396, 71, '#ff9a8a', 1); B.text('0', 402, 80, '#ff6a5a', 3);
+      for (const [n, x, y] of [[0, 270, 78], [1, 470, 46]]) { const k = lit(0, n), s = k > 0 ? Math.round(Math.sin(k * 40) * 4 * k) : 0; B.R('#e8602c', x + 2, y, 56, 4); B.R('#ffb070', x + 2, y, 56, 1); for (let q = 0; q <= 6; q++) { B.ln('#f4f8fc', x + 4 + q * 9, y + 4, x + 12 + q * 6 + s, y + 26, 1); B.ln('#d0dcea', x + 56 - q * 9, y + 4, x + 48 - q * 6 + s, y + 26, 1); } if (k) B.glow('rgba(255,220,130,.8)', x + 30, y + 10, 46, k * 0.7); }
+      { const b = Math.abs(Math.sin(t / 13)) * 26; B.ball('#d8804a', 236, 182 - b, 8); B.ln('#6a3420', 229, 182 - b, 243, 182 - b); }
+    } },
+    { c: [94, 118], still(B) {   /* the foam pit under the swings, the climbing wall */
+      B.box('#8a5a34', -8, 0, 262, 9); for (const x of [22, 238]) B.box('#8a5a34', x, 9, 7, 60);
+      B.R('#241c3c', 0, 192, 236, 34); B.fade(0, 192, 236, 32, ['#3a2e5a', '#241c3c']); const C = ['#e8604a', '#ffc23c', '#4aa87a', '#3f8ad8', '#a070c8', '#f08ab0'];
+      for (let q = 0; q < 46; q++) { const x = 2 + (q * 47) % 216, y = 198 + (q * 13) % 20; B.box(C[(q * 5) % 6], x, y, 12, 11); }
+      B.sign('FOAM', 88, 150, 58, 17, '#4aa87a', '#ffffff', 2); B.rod('#6a7a98', 116, 168, 116, 194, 3);
+      B.box('#c8b8a0', 250, 20, 98, 124); for (let y = 24; y < 140; y += 20) for (let x = 252; x < 344; x += 24) B.R('rgba(90,60,70,.14)', x, y, 22, 1); for (let q = 0; q < 26; q++) { const x = 258 + (q * 37) % 80, y = 30 + (q * 29) % 104; B.ball(C[q % 6], x, y, 4 + q % 2, 3); }
+      B.box('#8a5a34', 288, 26, 44, 5); B.R('#6a7a98', 309, 31, 2, 10);
+    }, live(B, t, kx, ky, w, lit) { const k = lit(1, 0), s = k ? Math.round(Math.sin(k * 44) * 7 * k) : 0; B.ball('#e0aa3c', 310 + s, 50, 10, 9); B.R('#ffe9a0', 301 + s, 57, 19, 3); B.disc('#8a5a1c', 310 - s, 62, 3); B.R('#c84a50', 309 + s, 64, 2, 12); if (k) B.glow('rgba(255,220,130,.8)', 310, 50, 40, k * 0.8); { const u = lit(0, 2), y = 116; B.rod('#6a7a98', 40, 9, 40, y - 6, 2); B.R('#e8602c', 14, y, 52, 4); B.R('#ffb070', 14, y, 52, 1); for (let q = 0; q <= 5; q++) { B.ln('#f4f8fc', 16 + q * 9.6, y + 4, 24 + q * 6.4, y + 22 + u * 6, 1); B.ln('#d0dcea', 64 - q * 9.6, y + 4, 56 - q * 6.4, y + 22 + u * 6, 1); } } },
+    front(B, t, kx, ky) { const C = ['#e8604a', '#ffc23c', '#4aa87a', '#3f8ad8', '#a070c8', '#f08ab0']; for (let q = 0; q < 17; q++) { const x = 6 + q * 13, d = x - kx, in_ = ky > 200 && Math.abs(d) < 20, hop = in_ ? -Math.round(4 + 3 * Math.sin(t / 4 + q)) : 0; if (x < 214) B.box(C[(q * 5 + 2) % 6], x + (in_ ? Math.sign(d) * 5 : 0), 214 + (q * 7) % 5 + hop, 11, 11); } } },
+    { c: [224, 263], still(B) {   /* three springboards, three words */
+      for (const [x, s, c] of [[44, 'SHORT', '#4aa87a'], [168, 'LONG', '#3f7ac8'], [344, 'HIGH', '#d8504a']]) { B.rod('#6a7a98', x + 20, 92, x + 20, 192, 3); B.sign(s, x - 6, 60, 54, 32, c, '#ffffff', 2); }
+      B.R('#c89058', 512, 164, 90, 6); for (const x of [518, 590]) B.R('#8a5a34', x, 170, 5, 22); B.ball('#d8804a', 540, 156, 7); B.ball('#e0e4ec', 560, 157, 6); B.box('#3f7ac8', 572, 146, 14, 18);
+      for (const x of [100, 260, 430, 600]) { B.rod('#6a7a98', x, -176, x, -8, 2); B.poly('#e8f0f8', [x - 14, -8, x + 14, -8, x + 8, -18, x - 8, -18]); B.glow('rgba(255,240,190,.6)', x, 4, 60, 0.45); }
+    } }
+  ],
+  skin: [[62, 11, 63, 11, (B, w, h) => { B.R(ROOM_OUT, 0, 0, w, 4); B.R('#a8b8d0', 0, 0, w, 3); B.R('#ffffff', 0, 0, w, 1); for (let x = 4; x < w; x += 9) B.ball(['#d8804a', '#e0e4ec', '#c85a5a'][x % 3], x + 1, 8, 4); for (const x of [0, w - 2]) B.R('#6a7a98', x, 3, 2, 10); B.R('#6a7a98', 0, 11, w, 2); B.disc(ROOM_OUT, 5, 14, 2); B.disc(ROOM_OUT, w - 5, 14, 2); void h; }],
+    [89, 10, 90, 11, ROOM_SKIN.stack(['#ffc23c', '#3f7ac8'])], [91, 8, 93, 13, ROOM_SKIN.stack(['#e8584a', '#4aa87a', '#ffc23c', '#3f7ac8'])], [114, 9, 118, 9, ROOM_SKIN.lockers('#4a8ab8')], [114, 10, 114, 10, ROOM_SKIN.lockers('#4a8ab8')], [118, 10, 118, 11, ROOM_SKIN.lockers('#4a8ab8')], [242, 7, 243, 11, ROOM_SKIN.stack(['#3f7ac8', '#ffc23c', '#e8584a', '#4aa87a', '#a070c8'])]]
+};
+/* ---- 2-5: done ---- */
+/* (the longer levels: done) */
+const roomKept = { id: '', N: false, pics: new Map(), pens: {} };
+function roomPic(R, N, haze) {   /* the still part of one place: painted once, thrown away with the level */
+  if (roomKept.id !== L.levelId || roomKept.N !== N) { for (const c of roomKept.pics.values()) c.width = 0; roomKept.pics.clear(); roomKept.id = L.levelId; roomKept.N = N; }
+  let c = roomKept.pics.get(R); if (c) return c;
+  const w = (R.c[1] - R.c[0] + 1) * T; c = document.createElement('canvas'); c.width = w + 64; c.height = ROOM_UP + 240; const g = c.getContext('2d'); g.translate(32, ROOM_UP); R.still(roomPen(g, N, haze), w); roomKept.pics.set(R, c); return c;
+}
+function roomDraw(R, N, haze, x, front) {   /* x: its left edge on the screen; front: what is in front of him */
+  if (R.still && !front) ctx.drawImage(roomPic(R, N, haze), x - 32, -ROOM_UP);
+  const go = front ? R.front : R.live; if (!go) return; const F = L.fun && L.fun.play, lit = (k, n) => { const Q = F && F[k]; return !Q ? 0 : n == null ? Math.min(1, Q.won / 60) : (Q.lit[n] || 0) / 60; }; lit.n = (k) => (F && F[k] ? F[k].won ? F[k].at.length : F[k].seen.size : 0);
+  const key = (N ? 'n' : 'o') + (front ? 'f' : ''), pen = roomKept.pens[key] && roomKept.pens[key].g === ctx && roomKept.pens[key].id === L.levelId ? roomKept.pens[key] : (roomKept.pens[key] = Object.assign(roomPen(ctx, N, front ? null : haze), { id: L.levelId }));
+  ctx.save(); ctx.translate(x, 0); go(pen, reduced ? 0 : frame, P.x + P.w / 2 - R.c[0] * T, P.y + P.h, (R.c[1] - R.c[0] + 1) * T, lit); ctx.restore();
+}
+function roomsBack() {   /* the original look: behind the blocks */
+  const Z = LONG_ROOMS[L.levelId]; if (!Z) return; const ox = Math.round(camX);
+  for (const R of Z.rooms) { const x = R.c[0] * T - ox; if (x < W + 32 && x + (R.c[1] - R.c[0] + 1) * T > -32) roomDraw(R, false, Z.old, x); }
+}
+function roomsFront(N) { const Z = LONG_ROOMS[L.levelId]; if (Z) for (const R of Z.rooms) if (R.front) { const x = R.c[0] * T - Math.round(camX); if (x < W + 32 && x + (R.c[1] - R.c[0] + 1) * T > -32) roomDraw(R, N, null, x, true); } }
+function roomSkins(ox) { const Z = LONG_ROOMS[L.levelId]; if (Z && Z.skin) for (const [a, r, b, q, paint] of Z.skin) { const x = a * T - ox, w = (b - a + 1) * T; if (x < W + 24 && x + w > -24) { ctx.save(); ctx.translate(x, r * T); paint(roomPen(ctx, false), w, (q - r + 1) * T); ctx.restore(); } } }
+/* the new look asks here for what stands in a level (looks/kit.js, K.place): the same places as `dress` */
+function roomsDress(id) {
+  const Z = LONG_ROOMS[id]; if (!Z) return [];
+  return Z.rooms.map((R) => ({ at: [R.c[0], 0, R.c[1], 14], deco: true, m: [4, 0, 4, 0], thin: true, paint: () => undefined, live: () => roomDraw(R, true, Z.haze, 0) }))
+    .concat((Z.skin || []).map(([a, r, b, q, paint]) => ({ at: [a, r, b, q], m: [8, 24, 8, 8], paint: (P, w, h) => paint(roomPen(P.g, true), w, h) })));
+}
 function funBack() {
+  roomsBack();
   const Q = FUN_BACK[L.levelId]; if (!Q) return;
   const ox = Math.round(camX);
   for (const [a, b, paint] of Q) {
@@ -22488,7 +22636,7 @@ const LOOK_KEY = 'kinan-look', lookOn = () => store.get(LOOK_KEY, 1) === 1;
 { const m = /[?&]look=([01])/.exec(location.search); if (m) store.set(LOOK_KEY, Number(m[1])); }
 let lookKit = null; const lookP = {}, lookBad = {};   /* lookBad: paintings that could not even be made (until the next visit). One that breaks while it is drawn: draw(), L.lookOff */
 function lookBridge() {
-  return { solid: solid, tileAt: tileAt, isSlope: isSlope, reduced: reduced, get L() { return L; }, get ctx() { return ctx; }, get camX() { return camX; }, get camY() { return camY; }, get W() { return W; }, get H() { return H; }, get VT() { return VT; }, get frame() { return frame; }, get lite() { return !!progress.lite; }, get P() { return P; }, glowDisc: glowDisc };
+  return { solid: solid, tileAt: tileAt, isSlope: isSlope, reduced: reduced, get L() { return L; }, get ctx() { return ctx; }, get camX() { return camX; }, get camY() { return camY; }, get W() { return W; }, get H() { return H; }, get VT() { return VT; }, get frame() { return frame; }, get lite() { return !!progress.lite; }, get P() { return P; }, glowDisc: glowDisc, rooms: roomsDress };
 }
 function lookWarm(world, mine) {   /* fetched while he reads the map */
   const w = 'w' + String(world).padStart(2, '0'); if (!lookOn() && !mine || !(world >= 1 && world <= 15)) return null;
@@ -27054,6 +27202,7 @@ function drawFrame() {
   drawHelpers();
   drawPets();
   if (L.t1 && L.t1.box) t1BoxDraw(); else drawPlayer();   /* TOYS OF CHRISTMAS WORLD 1: wrapped up as a present */
+  if (L.fun) roomsFront(!!th.lk);   /* the longer levels: foam he sinks into, suds */
   pzFront();
   t4Each('front', Math.round(camX));   /* the toys of Christmas World 4 */
   if (L.s2 && (L.s2.water.length || L.s2.hazards.length)) drawS2Front();   /* Season 2: the water, over Kinan */

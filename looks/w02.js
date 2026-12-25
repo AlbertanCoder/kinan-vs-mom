@@ -617,8 +617,8 @@ window.KV_LOOKS.w02 = function (K) {
   const RED = '#ec4a3c', truckWheel = (P, x, y) => { P.disc(OUT, x, y, 11); P.disc('#3c3a50', x, y, 10); P.disc('#5a5870', x - 1, y - 1, 8); P.disc(OUT, x, y, 6); P.disc('#ffc83c', x, y, 5); P.disc('#fff0a8', x - 1, y - 1, 2); P.R(OUT, x - 1, y - 1, 2, 2); };
   const gymTile = (() => { const st = tiles.wood({ wood: '#a8643c', top: '#ffc878', brick: '#ec4a3c', shelf: '#e0a870', legs: '#8aa4c0' }); return (P, t, tx, ty, i) => {
     if (t === 2) { P.R(OUT, 0, 0, 16, 16); toyBrick(P, 0, 0, 16, tx % 2 ? '#ec4a3c' : '#ffc23c'); return; }
-    if (t === 7 && tx >= 88 && tx <= 101) { P.R(OUT, i.l ? 0 : -1, 0, 17, 7); P.R('#d8e4f0', 0, 1, 16, 5); P.R('#ffffff', 0, 0, 16, 2); P.R('#8a9cb8', 0, 5, 16, 1); P.R('#ec4a3c', 5, 2, 6, 3); return; }
-    if (t === 7 && tx >= 49 && tx <= 56) { P.R(OUT, i.l ? 0 : -1, 0, 17, 9); P.R('#d87a4a', 0, 1, 16, 7); P.R('#fff0d0', 0, 0, 16, 1); P.R('#f0a870', 0, 1, 16, 2); P.R('#9a4a34', 0, 6, 16, 2); P.R('#ffd8a8', 7, 4, 2, 1); return; }
+    if (t === 7 && tx >= 150 && tx <= 163) { P.R(OUT, i.l ? 0 : -1, 0, 17, 7); P.R('#d8e4f0', 0, 1, 16, 5); P.R('#ffffff', 0, 0, 16, 2); P.R('#8a9cb8', 0, 5, 16, 1); P.R('#ec4a3c', 5, 2, 6, 3); return; }
+    if (t === 7 && (tx >= 49 && tx <= 56 || tx >= 250 && tx <= 252)) { P.R(OUT, i.l ? 0 : -1, 0, 17, 9); P.R('#d87a4a', 0, 1, 16, 7); P.R('#fff0d0', 0, 0, 16, 1); P.R('#f0a870', 0, 1, 16, 2); P.R('#9a4a34', 0, 6, 16, 2); P.R('#ffd8a8', 7, 4, 2, 1); return; }
     st(P, t, tx, ty, i); if (t !== 1) return;
     if (ty === 11) { P.R('#3f7ac8', 0, 0, 16, 16); P.R('#5a98e0', 0, 0, 16, 4); P.R('#2c5a9c', 0, 12, 16, 4); P.R('#fff6e4', 0, 8, 16, 1); return; }
     if (!i.u) return; P.R('#ffd48c', 0, 0, 16, 5); P.R('#fff6dc', 0, 0, 16, 1); P.R('#e8a85c', 0, 4, 16, 1); P.R('#5a3038', 0, 5, 16, 1); const L = tx % 24; if (L === 4 || L === 5) P.R('#ec4a3c', 0, 1, 16, 3); else if (L === 13) P.R('#3f7ac8', 0, 1, 16, 3); else if (L === 18) P.R('#ffffff', 0, 1, 16, 3); else if (i.h % 5 === 1) P.R('#ffffff', 3 + i.h % 7, 2, 5, 1);
@@ -629,31 +629,31 @@ window.KV_LOOKS.w02 = function (K) {
       const on = t % 60 < 30; for (const b of [258, 470, 750, 900]) { const X = x + b; if (X < -20 || X > W + 20) continue; const k = t >> 1 & 1; P.R('#8a9ab8', X - 5 + k * 5, 98, 3, 4); if (on) { P.g.globalAlpha = 0.8; for (const s of [-1, 1]) { P.R('#fff0a8', X + s * (13 + k) - 1, 84, 2, 8); P.R('#fff0a8', X + s * (17 + k) - 1, 82, 2, 12); } P.g.globalAlpha = 1; } }
       for (let q = 0; q < 6; q++) { const X = x + 40 + q * 36, y = 178 - (q % 3) * 24; if ((t + q * 17) % 80 < 34 && X > -9 && X < W + 9) { P.R('#e8bc98', X, y - 24, 2, 5); P.R('#e8bc98', X + 8, y - 24, 2, 5); } }   /* arms go up */
     } }],
-    tile: gymTile, caps: (tx) => (tx >= 127 && tx <= 135 ? ['#5a98e0', '#e0f0ff', '#1c3a6a', 5] : ['#ffd48c', '#fff6dc', '#5a3038', 5]), under: { w: 480, paint: gymUnder },
+    tile: gymTile, caps: (tx) => (tx >= 189 && tx <= 197 ? ['#5a98e0', '#e0f0ff', '#1c3a6a', 5] : ['#ffd48c', '#fff6dc', '#5a3038', 5]), under: { w: 480, paint: gymUnder },
     dress: [
       { at: [16, 10, 17, 11], paint: (P, w, h) => vault(P, w, h, '#4aa87a') }, { at: [23, 8, 24, 11], paint: (P, w, h) => vault(P, w, h, '#3f7ac8') },
       { at: [30, 10, 36, 10], m: [8, 0, 8, 9], paint(P, w) {   /* practice smoke: it may be walked on, nobody knows why */
         const r = rnd(4); for (let q = 0; q < 20; q++) P.disc('#4a4468', -2 + q * (w + 4) / 19, 12 + r(4), 7 + r(2)); for (let q = 0; q < 20; q++) P.disc('#8a84ac', -2 + q * (w + 4) / 19, 11 + r(4), 6 + r(2)); for (let q = 0; q < 16; q++) P.disc('#b8b4d0', 2 + q * (w - 4) / 15, 8 + r(3), 5 + r(1)); P.hole(-8, -8, w + 16, 8); P.R('#8a84ac', 0, 1, w, 5); P.R('#d8d4ec', 0, 1, w, 3); P.R('#ffffff', 0, 0, w, 1); P.R('#4a4468', -1, 0, 1, 9); P.R('#4a4468', w, 0, 1, 9); for (let q = 6; q < w; q += 17) { P.R('#d8d4ec', q, 9 + q % 3, 6, 1); P.R('#6a6490', q + 5, 14 + q % 2, 7, 1); }
       } },
       { at: [49, 6, 56, 11], deco: true, paint(P, w, h) { for (const x of [68, 112]) { P.R('rgba(60,72,110,.95)', x, 8, 6, h - 12); P.R('rgba(150,172,206,.95)', x + 1, 8, 4, h - 12); P.R('rgba(230,240,250,.95)', x + 1, 8, 1, h - 12); P.R('#3c4870', x - 8, h - 4, 22, 4); P.R('#96acce', x - 8, h - 4, 22, 1); } } },
-      { at: [71, 7, 72, 11], paint: (P, w, h) => mats(P, w, h, ['#ffc23c', '#3f7ac8', '#e8584a', '#4aa87a']) }, { at: [144, 6, 145, 11], paint: (P, w, h) => mats(P, w, h, ['#e8584a', '#ffc23c', '#4aa87a', '#3f7ac8', '#a070c8']) },
-      { at: [116, 8, 119, 11], paint: (P, w, h) => vault(P, w, h, '#e8584a', '8') },
-      { at: [89, 1, 101, 8], deco: true, m: [0, 0, 0, 0], paint(P, w, h) {   /* the ladder of the truck, and the window it goes to */
+      { at: [133, 7, 134, 11], paint: (P, w, h) => mats(P, w, h, ['#ffc23c', '#3f7ac8', '#e8584a', '#4aa87a']) }, { at: [206, 6, 207, 11], paint: (P, w, h) => mats(P, w, h, ['#e8584a', '#ffc23c', '#4aa87a', '#3f7ac8', '#a070c8']) },
+      { at: [178, 8, 181, 11], paint: (P, w, h) => vault(P, w, h, '#e8584a', '8') },
+      { at: [151, 1, 163, 8], deco: true, m: [0, 0, 0, 0], paint(P, w, h) {   /* the ladder of the truck, and the window it goes to */
         P.R(OUT, 138, 0, 44, 40); P.R('#e8d4b0', 139, 1, 42, 38); P.R('#fff6e4', 139, 1, 42, 1); P.R(OUT, 143, 5, 34, 30); P.fadeV(144, 6, 32, 28, ['#ffb84a', '#ffe9a8'], 5); P.poly('#ec6a5a', [144, 6, 153, 6, 146, 30, 144, 30]); P.poly('#ec6a5a', [176, 6, 167, 6, 174, 30, 176, 30]); P.R('#e8d4b0', 159, 6, 2, 28);
         const x0 = 14, y0 = h, x1 = 142, y1 = 34; for (const d of [0, 13]) { P.ln(OUT, x0 + d, y0 + 2, x1 + d, y1, 6); } for (let q = 0; q <= 13; q++) { const f = q / 13; P.R('#98a8c4', x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, 13, 2); } for (const d of [0, 13]) { P.ln('#b0bed4', x0 + d, y0 + 2, x1 + d, y1, 4); P.ln('#e8f0f8', x0 + d - 1, y0 + 1, x1 + d - 1, y1 - 1, 1); }
       } },
-      { at: [88, 9, 97, 11], m: [6, 0, 0, 0], paint(P, w, h) {   /* the fire truck, built of toy bricks */
+      { at: [150, 9, 159, 11], m: [6, 0, 0, 0], paint(P, w, h) {   /* the fire truck, built of toy bricks */
         P.R(OUT, -5, 28, 6, 12); P.R('#d8e4f0', -5, 29, 5, 9); for (let y = 0; y < 3; y++) for (let x = y % 2 ? -16 : 0; x < w; x += 32) P.clip(0, 0, w, h, () => toyBrick(P, x, y * 16, 32, y === 1 ? '#fff0e0' : lit(RED, (x / 32 + y) % 3 === 1 ? -0.08 : 0)));
         for (const x of [40, 74, 108]) { P.R(OUT, x, 14, 28, 22); P.R('#8a9cb8', x + 1, 15, 26, 20); P.R('#d8e4f0', x + 1, 15, 26, 1); for (let q = 0; q < 6; q++) P.R('#5a6c8c', x + 2, 18 + q * 3, 24, 1); P.R('#ffc23c', x + 11, 23, 5, 3); } P.disc(OUT, 148, 26, 9); P.disc('#ffc23c', 148, 26, 8); P.disc('#c88a2c', 148, 26, 5); P.disc('#ffc23c', 148, 26, 2);
         P.R(OUT, 0, 40, w, 8); P.R('#3c3a50', 0, 41, w, 6); truckWheel(P, 24, h - 11); P.R('#ffffff', 0, 0, w, 1); P.R('#ffa898', 0, 1, w, 1); P.R(OUT, 0, 0, 1, h);
       } },
-      { at: [98, 8, 101, 11], m: [0, 9, 6, 0], paint(P, w, h) {
+      { at: [160, 8, 163, 11], m: [0, 9, 6, 0], paint(P, w, h) {
         for (let y = 0; y < 4; y++) for (let x = y % 2 ? -16 : 0; x < w; x += 32) P.clip(0, 0, w, h, () => toyBrick(P, x, y * 16, 32, y === 2 ? '#fff0e0' : lit(RED, (x / 32 + y) % 2 ? -0.08 : 0)));
         P.R(OUT, 8, 8, 24, 24); P.fadeV(9, 9, 22, 22, ['#6ac0f0', '#d8f8ff'], 4); P.R('#ffffff', 11, 11, 3, 14); P.R(OUT, 38, 8, 26, 24); P.fadeV(39, 9, 25, 22, ['#6ac0f0', '#d8f8ff'], 4); P.poly('#ffffff', [44, 29, 50, 10, 54, 10, 48, 29]); P.disc('#c89868', 20, 24, 6); P.R('#ffc23c', 13, 16, 15, 4); P.R(OUT, 22, 23, 1, 2); P.text('FIRE', 10, 38, '#d8402c'); P.R('#ffe08a', 58, 39, 6, 7); P.R('#ffffff', 60, 40, 4, 3);
         P.R(OUT, 0, 56, w + 5, 8); P.R('#3c3a50', 0, 57, w + 4, 6); P.R('#d8e4f0', w - 2, 52, 7, 8); truckWheel(P, 28, h - 11); P.R('#ffffff', 0, 0, w, 1); P.R('#ffa898', 0, 1, w, 1); P.R(OUT, w - 1, 0, 1, 52); P.R(OUT, 0, 0, 1, 16);
         P.R('rgba(30,30,60,.9)', 42, -7, 14, 7); P.R('#5aa0f0', 43, -6, 12, 6);
       }, live(P, t) { if (t % 24 < 12) { P.R('#d8f0ff', 44, -5, 5, 4); P.glow('#6ab8ff', 48, -3, 22, 0.7); } } }
-    ]
+    ].concat(K.place('2-5'))
   };
 
   /* ======================= 2-FORT THE GOALIE'S NET: the evening match, the whole school in the stand ======================= */

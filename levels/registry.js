@@ -141,6 +141,7 @@
         if (!inside(c) || typeof c[2] !== 'string' || !c[2] || (c[3] != null && typeof c[3] !== 'object')) out.push(tag + 'cast ' + JSON.stringify(c) + " must be [col, row, 'who', { options }?] inside the area");
       });
       (a.flags || []).forEach(function (f) { if (!inside(f)) out.push(tag + 'flags ' + JSON.stringify(f) + ' must be [col, row] inside the area'); });   /* 2026-12-25: more checkpoints */
+      if (a.play != null && !(Array.isArray(a.play) && a.play.every(function (q) { return q && Array.isArray(q.at) && q.at.length && q.at.every(function (r) { return Array.isArray(r) && r.length === 4 && r.every(isInt) && r[0] <= r[2] && r[1] <= r[3] && inside([r[0], r[1]]) && inside([r[2], r[3]]); }) && (q.how == null || ['in', 'fall', 'land'].indexOf(q.how) >= 0) && typeof q.tone === 'string'; }))) out.push(tag + "play must be [{ at: [[col0, row0, col1, row1], ...], say, tone, how: 'in' | 'fall' | 'land', end }] inside the area");   /* 2026-12-25: things to touch */
       if (a.hot != null && !(isInt(a.hot.from) && isInt(a.hot.to) && a.hot.to > a.hot.from && inside([a.hot.from, 12]) && inside([a.hot.to, 12]))) out.push(tag + 'hot must be { from, to, word, end }: a pretend-lava rug on the floor, inside the level');
       if (a.notes != null && !(isInt(a.notes.col) && typeof a.notes.tune === 'string' && /^[cdefgabCDEFG]+$/.test(a.notes.tune) && inside([a.notes.col, 12]) && inside([a.notes.col + 2 * a.notes.tune.length - 1, 12]))) out.push(tag + "notes must be { col, tune: 'ggagCb' } (letters c d e f g a b C D E F G, two columns each) inside the area");
       (a.talk || []).forEach(function (t) {   /* World 6: a story line as Kinan passes a column (LEVEL-AUTHORING §4.4) */
@@ -216,6 +217,7 @@
       (a.toys2 || []).forEach(function (t) { for (var c = t[1], e = (t[3] || {}).end || c; c <= e; c++) toy([c, 0]); });   /* a toy of Christmas World 2 (a truck to drive, a cookie tower to eat): from its first column to its last */
       (a.solid || []).forEach(function (r) { for (var c = r[0]; c <= r[2]; c++) breaks[base + c] = 1; });   /* a wall or step is a height change */
       if (def.hot) for (var hc = def.hot.from; hc <= def.hot.to; hc++) toy([hc, 0]);   /* THE FLOOR IS LAVA (1-2) */
+      (def.play || []).forEach(function (q) { q.at.forEach(function (r) { for (var pc = r[0]; pc <= r[2]; pc++) toy([pc, r[1]]); }); });   /* things to touch (2-5 to 3-8) */
       if (def.notes) for (var nc = def.notes.col; nc < def.notes.col + 2 * def.notes.tune.length; nc++) toy([nc, 0]);   /* a music mat to run over (1-1) */
       if (a.deck) for (var c = a.deck[0]; c <= a.deck[1]; c++) breaks[base + c] = 1;
       var H = a.heights, x = 0;
