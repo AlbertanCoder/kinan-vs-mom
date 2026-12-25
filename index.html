@@ -19478,6 +19478,8 @@ function run() {
    RENDER — backdrop
    ============================================================ */
 const skyCache = {};
+/* a kept picture for every level he has been in adds up over a long evening (a phone's browser has only so much room for pictures): the oldest go, the last ten stay */
+function keepLast(K) { const k = Object.keys(K); for (let i = 0; i < k.length - 10; i++) { const c = K[k[i]]; delete K[k[i]]; if (c && c.getContext) c.width = c.height = 0; } }
 function drawSky(i, th) {
   const key = i + '|' + W + 'x' + H;
   if (!skyCache[key]) {
@@ -19486,7 +19488,7 @@ function drawSky(i, th) {
     const g = x.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
     x.fillStyle = g; x.fillRect(0, 0, W, H);
-    skyCache[key] = c;
+    skyCache[key] = c; keepLast(skyCache);
   }
   ctx.drawImage(skyCache[key], 0, 0);
 }
@@ -19944,7 +19946,7 @@ function drawPitWalls(th, p3) {
   }
 }
 function earthWall(col) {
-  const key = col + W + 'x' + H; if (earthKept[key]) return earthKept[key];
+  const key = col + W + 'x' + H; if (earthKept[key]) return earthKept[key]; keepLast(earthKept);
   const c = earthKept[key] = document.createElement('canvas'), w = c.width = W + 64, h = c.height = H - 176 + 16, x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
   x.fillStyle = col; x.fillRect(0, 0, w, h);
   g.addColorStop(0, 'rgba(0,0,0,.40)'); g.addColorStop(0.75, 'rgba(0,0,0,.88)'); x.fillStyle = g; x.fillRect(0, 0, w, h);   /* (nearly black at the bottom: a hole, not a floor) */
@@ -19958,7 +19960,7 @@ function earthWall(col) {
 }
 /* up in the clouds a gap has no stones behind it: it goes down through more clouds, bluer the deeper */
 function cloudWell() {
-  const key = 'cloud' + W + 'x' + H; if (earthKept[key]) return earthKept[key];
+  const key = 'cloud' + W + 'x' + H; if (earthKept[key]) return earthKept[key]; keepLast(earthKept);
   const c = earthKept[key] = document.createElement('canvas'), w = c.width = W + 64, h = c.height = H - 176 + 16, x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, '#6a74c4'); g.addColorStop(1, '#2c2c74'); x.fillStyle = g; x.fillRect(0, 0, w, h);
   for (const [y, r, o, col] of [[50, 15, 16, 'rgba(78,86,170,.9)'], [38, 14, 0, 'rgba(104,114,196,.85)'], [24, 13, 16, 'rgba(140,152,222,.8)'], [8, 13, 0, 'rgba(190,200,244,.85)'], [-5, 12, 16, 'rgba(232,238,255,.9)']]) {

@@ -6,6 +6,7 @@ window.KV_LOOKS.w14 = function (K) {
   const FIESTA = ['#e8465a', '#f6b83c', '#3f9ad8', '#4ab068', '#f078b0', '#9a62d0', '#f08a3c'];
 
   /* ============ things of Mexico, for several levels ============ */
+  const sunny = (P, x, y, r, c) => { const g = P.g, q = g.createRadialGradient(x, y, r, x, y, r * 5.5); q.addColorStop(0, fade(c, 0.62)); q.addColorStop(0.35, fade(c, 0.26)); q.addColorStop(1, fade(c, 0)); g.save(); g.fillStyle = q; g.fillRect(x - r * 6, y - r * 6, r * 12, r * 12); g.restore(); P.disc(lit(c, -0.06), x, y, r + 3); P.disc(lit(c, 0.4), x, y, r + 1); P.disc('#fffdf0', x, y, r - 1); };
   const haze = (P, c, y, h) => { P.g.save(); P.g.globalCompositeOperation = 'source-atop'; P.g.fillStyle = c; P.g.fillRect(0, y, P.w, h); P.g.restore(); };
   /* papel picado: flags of cut tissue paper on a string */
   function papel(P, x0, y0, x1, y1, sag, cols, k0, big) {
@@ -99,7 +100,7 @@ window.KV_LOOKS.w14 = function (K) {
   /* ======================= 14-1 THE MARKET: late morning, the city is awake ======================= */
   function marketSky(P, w) {
     P.fadeV(0, -400, w, 592, [[0, '#1f62b8'], [0.55, '#3390dc'], [0.78, '#74c4f0'], [0.92, '#cfeef4'], [1, '#fff0cc']], 42);
-    S.sun(P, Math.round(w * 0.64), 50, 12, '#fff0b0');
+    sunny(P, Math.round(w * 0.64), 50, 12, '#ffe08a');
   }
   function marketFar(P, w) {
     const C = ['#a4c8e8', '#d4e8f6', '#f6fbff']; S.cloud(P, 60, 74, 34, C, 3); S.cloud(P, 330, 52, 44, C, 5); S.cloud(P, 610, 88, 38, C, 8); S.cloud(P, 180, -60, 60, C, 2); S.cloud(P, 520, -130, 70, C, 6); S.cloud(P, 380, -230, 46, C, 9);
@@ -281,7 +282,7 @@ window.KV_LOOKS.w14 = function (K) {
     if (o.people) for (let i = 0; i < 16; i++) { const b = 4 + i * 7, X = x + (i % 3 - 1) * 5 * s, Y = y - b * s; if (b < 28) continue; P.R(OUT, X, Y - 3, 2, 3); P.R(FIESTA[i % 7], X, Y - 2, 2, 1); }
   }
   function balloonHot(P, x, y, k, cols) { const W = 13 * k; P.oval(OUT, x, y, W + 1, 15 * k + 1); for (let q = -W; q < W; q++) { const c = cols[Math.floor((q + W) / (W * 2) * 6) % cols.length], h = 15 * k * Math.sqrt(1 - q * q / (W * W)); P.R(q > W * 0.45 ? lit(c, -0.2) : q < -W * 0.5 ? lit(c, 0.24) : c, x + q, y - h, 1, h * 2); } P.R(cols[1], x - W * 0.95, y - 1, W * 1.9, 2 * k); P.ln('#5a4458', x - 5 * k, y + 14 * k, x - 3 * k, y + 21 * k); P.ln('#5a4458', x + 5 * k, y + 14 * k, x + 3 * k, y + 21 * k); P.R(OUT, x - 4 * k, y + 21 * k, 8 * k, 5 * k); P.R('#b87a4a', x - 4 * k + 1, y + 21 * k + 1, 8 * k - 2, 5 * k - 2); P.R('#ffd35c', x - 1, y + 17 * k, 2, 3); }
-  function sunSky(P, w) { P.fadeV(0, -400, w, 592, [[0, '#2a4a94'], [0.5, '#4a78b8'], [0.7, '#a8a8c8'], [0.82, '#f4c08a'], [0.92, '#ffd890'], [1, '#fff0b8']], 44); S.sun(P, Math.round(w * 0.8), 96, 17, '#ffe08a'); S.streaks(P, w, 60, 50, 'rgba(255,240,200,.4)', 9, 5); S.streaks(P, w, -160, 160, 'rgba(255,226,200,.2)', 12, 8); }
+  function sunSky(P, w) { P.fadeV(0, -400, w, 592, [[0, '#2a4a94'], [0.5, '#4a78b8'], [0.7, '#a8a8c8'], [0.82, '#f4c08a'], [0.92, '#ffd890'], [1, '#fff0b8']], 44); sunny(P, Math.round(w * 0.8), 96, 17, '#ffc860'); S.streaks(P, w, 60, 50, 'rgba(255,240,200,.4)', 9, 5); S.streaks(P, w, -160, 160, 'rgba(255,226,200,.2)', 12, 8); }
   function sunFar(P, w) {
     const C = ['#d89a8a', '#f4c8a0', '#fff0cc']; S.cloud(P, 90, 64, 36, C, 4); S.cloud(P, 420, 44, 30, C, 7); S.cloud(P, 600, 84, 28, C, 1); S.cloud(P, 300, -110, 54, C, 5); S.cloud(P, 520, -210, 40, C, 3);
     balloonHot(P, 196, 60, 1, ['#e8465a', '#ffe0a0']); balloonHot(P, 256, 88, 0.7, ['#3f8ad0', '#ffd35c']); balloonHot(P, 506, 36, 1.2, ['#4aa86a', '#fff0d0', '#f08a3c']); balloonHot(P, 560, -60, 1, ['#9a62d0', '#ffd35c']); balloonHot(P, 120, -90, 1.2, ['#f0489a', '#fff0d0']);
@@ -378,7 +379,7 @@ window.KV_LOOKS.w14 = function (K) {
     P.R(OUT, ax - 1, t + 1, aw + 2, 14); P.R(bo, ax, t + 2, aw, 12); P.R(lit(bo, 0.4), ax, t + 2, aw, 1); P.big(name, ax + aw / 2 - name.length * 3.5 + 1, t + 5, lit(bo, -0.7), 1, true); for (let a = 0; a < 7; a++) { const q = PI + (a + 0.5) / 7 * PI; P.ln(fl[1], ax + aw / 2 + Math.cos(q) * 7, t - 1 + Math.sin(q) * 6, ax + aw / 2 + Math.cos(q) * 14, t - 1 + Math.sin(q) * 12, 2); } P.clip(ax, t - 30, aw, 30, () => { P.disc(fl[1], ax + aw / 2, t + 1, 6); P.disc(lit(fl[1], 0.4), ax + aw / 2 - 1, t - 1, 4); });
   }
   const BOATS = [];
-  function canalSky(P, w) { P.fadeV(0, -400, w, 592, [[0, '#2a7ec8'], [0.55, '#4aaae4'], [0.78, '#8edcf0'], [0.92, '#dcf8ec'], [1, '#fff8d8']], 42); S.sun(P, Math.round(w * 0.3), 58, 12, '#fff4b8'); }
+  function canalSky(P, w) { P.fadeV(0, -400, w, 592, [[0, '#2a7ec8'], [0.55, '#4aaae4'], [0.78, '#8edcf0'], [0.92, '#dcf8ec'], [1, '#fff8d8']], 42); sunny(P, Math.round(w * 0.3), 58, 12, '#ffe890'); }
   function canalFar(P, w) {
     const C = ['#a8d8e8', '#dcf2f6', '#fbffff']; S.cloud(P, 60, 88, 40, C, 2); S.cloud(P, 300, 60, 50, C, 5); S.cloud(P, 560, 96, 36, C, 6); S.cloud(P, 420, -70, 60, C, 4); S.cloud(P, 120, -120, 50, C, 7); S.cloud(P, 600, -220, 56, C, 3);
     twoVolcanoes(P, 330, 150, 0.62, '#9cc8dc', '#fbffff', {}); S.ridge(P, w, 146, [[4, 2, 1], [2, 6, 0]], '#a4d4d0', 200, { rim: '#c8ece0' });
@@ -471,7 +472,7 @@ window.KV_LOOKS.w14 = function (K) {
     bird: [[4, 5, 6, 5], [6, 6, 2, 2, 1], [1, 7, 4, 2], [8, 9, 7, 6], [12, 7, 6, 3], [14, 4, 5, 3], [9, 15, 2, 3], [12, 15, 2, 3]], sun: [[7, 7, 6, 6], [9, 9, 2, 2, 1], [9, 2, 2, 4], [9, 14, 2, 4], [2, 9, 4, 2], [14, 9, 4, 2], [4, 4, 2, 2], [14, 4, 2, 2], [4, 14, 2, 2], [14, 14, 2, 2]], corn: [[8, 2, 5, 11], [9, 4, 1, 1, 1], [11, 6, 1, 1, 1], [9, 8, 1, 1, 1], [11, 10, 1, 1, 1], [4, 8, 3, 7], [14, 8, 3, 7], [9, 13, 3, 5]], cat: [[4, 4, 3, 3], [13, 4, 3, 3], [4, 6, 12, 9], [6, 8, 2, 2, 1], [12, 8, 2, 2, 1], [9, 11, 2, 1, 1], [7, 13, 6, 1, 1], [6, 15, 2, 3], [12, 15, 2, 3]], moon: [[5, 3, 6, 3], [3, 5, 5, 9], [5, 13, 6, 3], [13, 8, 3, 3], [14, 7, 1, 5], [12, 9, 5, 1]], wave: [[2, 14, 16, 3], [2, 4, 3, 11], [4, 4, 10, 3], [11, 6, 3, 6], [7, 9, 5, 3]], hand: [[5, 8, 10, 8], [5, 3, 2, 6], [8, 2, 2, 7], [11, 2, 2, 7], [14, 4, 2, 6], [2, 10, 4, 2], [8, 11, 4, 3, 1]], house: [[2, 14, 16, 4], [4, 10, 12, 4], [6, 6, 8, 4], [9, 6, 2, 12, 1], [7, 3, 6, 3]]
   };
   function glyph(P, n, x, y, c, k) { k = k || 1; P.R(lit(c, -0.3), x, y, 20 * k, 20 * k); P.R(lit(c, -0.46), x, y, 20 * k, 1); P.R(lit(c, -0.46), x, y, 1, 20 * k); P.R(lit(c, 0.3), x, y + 20 * k, 20 * k, 1); for (const [a, b, w, h, hole] of GLYPH[n]) { if (hole) { P.R(lit(c, -0.4), x + a * k, y + b * k, w * k, h * k); continue; } P.R(lit(c, -0.55), x + a * k + 1, y + b * k + 1, w * k, h * k); P.R(c, x + a * k, y + b * k, w * k, h * k); P.R(lit(c, 0.4), x + a * k, y + b * k, w * k, 1); } }
-  function digSky(P, w) { P.fadeV(0, -400, w, 592, [[0, '#2f7aa8'], [0.55, '#5aa8c4'], [0.78, '#a4d4d4'], [0.92, '#f4ecc8'], [1, '#ffe4a8']], 42); S.sun(P, Math.round(w * 0.5), 54, 13, '#fff0b0'); }
+  function digSky(P, w) { P.fadeV(0, -400, w, 592, [[0, '#2f7aa8'], [0.55, '#5aa8c4'], [0.78, '#a4d4d4'], [0.92, '#f4ecc8'], [1, '#ffe4a8']], 42); sunny(P, Math.round(w * 0.5), 54, 13, '#ffe08a'); }
   function digFar(P, w) {
     const C = ['#c4d0c8', '#eae8d4', '#fffcec']; S.cloud(P, 120, 70, 42, C, 4); S.cloud(P, 520, 88, 34, C, 7); S.cloud(P, 380, -80, 56, C, 5); S.cloud(P, 60, -190, 46, C, 3); S.cloud(P, 610, -140, 40, C, 8);
     S.ridge(P, w, 128, [[14, 1, 1], [6, 3, 0], [3, 7, 2]], '#a8b4ac', 200, { rim: '#ccd4bc', fade: '#d4c8a4' }); sunPyramid(P, 200, 150, 0.36, '#b0a088', { green: '#8aa070' }); S.ridge(P, w, 148, [[5, 2, 0], [2, 7, 0]], '#c4b088', 200, { rim: '#e8d4a4', tuft: '#a8a070' }); for (let i = 0; i < 30; i++) S.bush(P, i * 23 + (i * 11) % 9, 152 + (i * 5) % 8, 10 + (i * 7) % 9, ['#8aa070', '#98a868'][i % 2]);
@@ -704,7 +705,7 @@ window.KV_LOOKS.w14 = function (K) {
     for (let i = 0; i < W / 9; i++) { const X = x + 6 + r(W - 14), t = r(h * 0.5), H = 8 + r(h * 0.3); P.R(lit(c, -0.32), X, y - h + 4 + t, 1, H); P.R(lit(c, 0.26), X + 1, y - h + 4 + t, 1, H); } P.R(lit(c, 0.6), x, y - h, W, 2); for (let i = 0; i < W / 14; i++) S.bush(P, x + 6 + r(W - 12), y - h + 1, 4, '#8a9a50');
     if (o.arch) { P.oval(OUT, x + W / 2, y - h * 0.42, W * 0.2 + 1, h * 0.26 + 1); P.oval(lit(c, -0.4), x + W / 2, y - h * 0.42, W * 0.2, h * 0.26); P.g.globalCompositeOperation = 'destination-out'; P.oval('#000', x + W / 2 + 4, y - h * 0.42 + 1, W * 0.2 - 4, h * 0.26 - 2); P.g.globalCompositeOperation = 'source-over'; }
   }
-  function desertSky(P, w) { P.fadeV(0, -400, w, 592, [[0, '#2a5aa0'], [0.5, '#4a8ac0'], [0.72, '#8ac0c8'], [0.86, '#ffd89a'], [1, '#ff9a5a']], 44); S.sun(P, Math.round(w * 0.16), 92, 16, '#fff0a8'); }
+  function desertSky(P, w) { P.fadeV(0, -400, w, 592, [[0, '#2a5aa0'], [0.5, '#4a8ac0'], [0.72, '#8ac0c8'], [0.86, '#ffd89a'], [1, '#ff9a5a']], 44); sunny(P, Math.round(w * 0.16), 92, 16, '#ffd880'); }
   function desertFar(P, w) {
     const C = ['#d8a090', '#ffd0a0', '#fff4d0']; S.cloud(P, 330, 60, 46, C, 3); S.cloud(P, 560, 84, 34, C, 6); S.cloud(P, 150, -60, 52, C, 5); S.cloud(P, 480, -150, 60, C, 2); S.cloud(P, 60, -220, 40, C, 8);
     twoVolcanoes(P, 440, 150, 0.9, '#b87890', '#ffe8d8', { smoke: '#e8b8b0' });
@@ -826,7 +827,7 @@ window.KV_LOOKS.w14 = function (K) {
   const dress148 = [{ at: [68, -33, 95, 11], deco: true, paint: watchTower }, { at: [45, 2, 46, 7], m: [1, 0, 1, 1], paint: obsidian }];
 
   /* ======================= 14-fort THE JUNGLE TEMPLE: green morning light, mist, roots over everything ======================= */
-  function jungleSky(P, w) { P.fadeV(0, -400, w, 592, [[0, '#1f6a80'], [0.5, '#3fa0a0'], [0.75, '#8ad4b4'], [0.9, '#d8f4c0'], [1, '#f8ffd0']], 42); S.sun(P, Math.round(w * 0.24), 60, 15, '#fffcc8'); }
+  function jungleSky(P, w) { P.fadeV(0, -400, w, 592, [[0, '#1f6a80'], [0.5, '#3fa0a0'], [0.75, '#8ad4b4'], [0.9, '#d8f4c0'], [1, '#f8ffd0']], 42); sunny(P, Math.round(w * 0.24), 60, 15, '#fff0a0'); }
   function combTemple(P, x, y, s, c, o) {   /* a small house on a steep stepped hill, a roof comb over it. x: middle, y: foot */
     o = o || {}; const L = lit(c, 0.3), D = lit(c, -0.3), R = (k, a, b, w, h) => P.R(k, x + a * s, y - b * s, Math.max(1, w * s), Math.max(1, h * s)); const T = [[62, 18], [54, 15], [46, 15], [39, 14]]; let b = 0; T.forEach(([e, h]) => { b += h; R(OUT, -e - 1, b + 1, e * 2 + 2, h + 2); R(c, -e, b, e * 2, h); R(L, -e, b, e * 2, 2); R(D, e * 0.4, b - 2, e * 0.6, h - 2); R(lit(c, -0.45), -e, b - h + 2, e * 2, 2); for (let q = -e + 4; q < e - 5; q += 9) R(lit(c, -0.16), q, b - 5, 1, h - 7); });
     R(OUT, -13, b + 1, 26, b + 1); R(lit(c, 0.14), -12, b, 24, b); for (let q = 0; q < b; q += 3) R(lit(c, -0.3), -12, q + 1, 24, 1); R(L, -13, b, 3, b); R(D, 10, b, 3, b);
@@ -955,7 +956,7 @@ window.KV_LOOKS.w14 = function (K) {
     if (s > 0.8) for (const d of [-1, 1]) { serpentHead(P, x + d * 26 * s - 8, y - 2, 0.6); }
   }
   function dawnFar(P, w) {
-    const C = ['#c890c8', '#ffc0c0', '#fff0d8']; S.sun(P, 392, 128, 17, '#fff4c0'); S.cloud(P, 90, 66, 46, C, 3); S.cloud(P, 560, 84, 50, C, 6); S.cloud(P, 330, -60, 60, C, 2); S.cloud(P, 120, -170, 52, C, 5); S.cloud(P, 540, -240, 48, C, 7);
+    const C = ['#c890c8', '#ffc0c0', '#fff0d8']; sunny(P, 392, 128, 17, '#ffd890'); S.cloud(P, 90, 66, 46, C, 3); S.cloud(P, 560, 84, 50, C, 6); S.cloud(P, 330, -60, 60, C, 2); S.cloud(P, 120, -170, 52, C, 5); S.cloud(P, 540, -240, 48, C, 7);
     for (let i = 0; i < 70; i++) { const x = i * (w / 70); P.disc(['#a890b8', '#b498bc'][i % 2], x, 150 + (i * 7) % 6, 7 + i % 4); } P.R('#a890b8', 0, 152, w, 50); haze(P, 'rgba(255,214,200,.4)', 134, 60);
   }
   function dawnMain(P, w) {   /* p 0.16: the pyramid stands in a wide lawn, mist round its foot */
