@@ -789,13 +789,15 @@ function hud(){if(!FILL)return hudIn();const v=VW,n=hudNext.length;x.save();x.tr
 function hudIn(){G=x;const hw=(cross&&cross.d>cross.len/2)?W[cross.other]:cur();const s=hw.travel?hw.hud:wName(hw)+(VW<432?'':'   '+hw.hud);const w=bfWidth(s,9)+14;hudNext.push([6,6,w,18]);px('rgba(17,19,43,.86)',6,6,w,18);px('#3a3f86',6,6,w,1);px('#3a3f86',6,23,w,1);txt(s,12,11,'#f6c445',9,1);
   const cs=(opts.cane?'CANDY CANES  ':'CANDLES  ')+(opts.candles?opts.candles():0),cw=Math.max(82,bfWidth(cs,8)+16),cx0=VW-6-cw;hudNext.push([cx0,6,cw,18]);px('rgba(17,19,43,.86)',cx0,6,cw,18);px('#3a3f86',cx0,6,cw,1);px('#3a3f86',cx0,23,cw,1);txt(cs,cx0+8,11,'#eef0ff',8,0);
   /* taekwondo (2026-10-28): Kinan's belt, a small belt icon + "BLUE BELT  2 STRIPES", left of the candles (under them when the world name is long) */
-  const b=opts.belt?opts.belt():null;if(!b)return;
+  const b=opts.belt?opts.belt():null;let gy=26;const goal=()=>{   /* what he saves for (2026-12-25): the thing, how many candles more, a gold line that fills */
+    const g=opts.goal?opts.goal():null;if(!g)return;const gw=bfWidth(g.label,8)+16,gx=VW-6-gw;hudNext.push([gx,gy,gw,18]);px('rgba(17,19,43,.86)',gx,gy,gw,18);px('#3a3f86',gx,gy,gw,1);px('#3a3f86',gx,gy+16,gw,2);px('#f6c445',gx,gy+16,Math.round(gw*g.f),2);txt(g.label,gx+8,gy+5,g.f>=1?'#f6c445':'#eef0ff',8,0);};
+  if(!b){goal();return;}
   const bs=b.label,bw=bfWidth(bs,8)+32,row1=cx0-4-bw>6+w+4,bx0=row1?cx0-4-bw:VW-6-bw,by=row1?6:26;
   hudNext.push([bx0,by,bw,18]);px('rgba(17,19,43,.86)',bx0,by,bw,18);px('#3a3f86',bx0,by,bw,1);px('#3a3f86',bx0,by+17,bw,1);
   const ix=bx0+6,iy=by+4,R=b.tip||b.color;px('#1b1220',ix-1,iy+1,18,5);px(b.color,ix,iy+2,8,3);px(R,ix+8,iy+2,8,3);
   for(let k=0;k<b.stripes;k++)px('#ffffff',ix+11+k*2,iy+2,1,3);
   px('#1b1220',ix+5,iy,6,7);px(b.dark,ix+6,iy+1,4,5);px('#1b1220',ix+4,iy+6,4,5);px('#1b1220',ix+8,iy+6,4,5);px(b.color,ix+5,iy+6,2,4);px(R,ix+9,iy+6,2,4);
-  txt(bs,ix+24,by+5,'#eef0ff',8,0);}
+  txt(bs,ix+24,by+5,'#eef0ff',8,0);gy=row1?26:46;goal();}
 function glitchLevel(){const w=cur();const n=Math.max(1,lastStop(w));let v=at;if(walk)v=walk.from+(walk.to-walk.from)*Math.min(1,walk.d/Math.max(1,walk.len));return Math.max(0,Math.min(1,v/n));}
 /* lvl 0..1: World 11 starts with light scanlines and ends torn, flickering and colour-split */
 function glitchFx(t,strong,lvl){lvl=lvl||0;const a=0.08+0.1*lvl;for(let y=0;y<VH;y+=3){x.fillStyle='rgba(0,0,0,'+a+')';x.fillRect(0,y,VW,1);}
