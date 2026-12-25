@@ -26,7 +26,7 @@ const press = async (page: Page, q: string) => { await page.locator(q).first().w
 const builds = (page: Page): Promise<Build[]> => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).builds, KEY);
 const boss = (page: Page) => page.evaluate(() => (window as unknown as Win).__k11.builder.build().x.boss!);
 async function tap(page: Page, x: number, y: number) {
-  const p = await page.evaluate(([tx, ty]) => { const s = (window as unknown as Win).__k11.builder.state(), r = document.querySelector('.stage canvas')!.getBoundingClientRect(); return [r.left + ((tx + 0.5) * 16 - s.cam) * s.zoom / 432 * r.width, r.top + ((ty + 0.5) * 16 - s.camY) * s.zoom / 240 * r.height]; }, [x, y]);
+  const p = await page.evaluate(([tx, ty]) => { const s = (window as unknown as Win).__k11.builder.state(), r = document.querySelector('.stage canvas')!.getBoundingClientRect(); return [r.left + ((tx + 0.5) * 16 - s.cam) * s.zoom / 432 * r.width, r.top + ((ty + 0.5) * 16 - s.camY) * s.zoom / 432 * r.width]; }, [x, y]);
   await page.mouse.click(p[0], p[1]);
 }
 /* a level with a room for a boss, the maker open */

@@ -35,7 +35,7 @@ const allOpen = (page: Page) => page.evaluate(() => { (window as unknown as Win)
 /* the middle of a square, on the screen */
 const at = (page: Page, x: number, y: number) => page.evaluate(([tx, ty]) => {
   const s = (window as unknown as Win).__k11.builder.state(), r = document.querySelector('.stage canvas')!.getBoundingClientRect();
-  return [r.left + ((tx + 0.5) * 16 - s.cam) * s.zoom / 432 * r.width, r.top + ((ty + 0.5) * 16 - s.camY) * s.zoom / 240 * r.height];
+  return [r.left + ((tx + 0.5) * 16 - s.cam) * s.zoom / 432 * r.width, r.top + ((ty + 0.5) * 16 - s.camY) * s.zoom / 432 * r.width];
 }, [x, y]);
 async function drag(page: Page, x0: number, y0: number, x1: number, y1: number) {
   const a = await at(page, x0, y0), b = await at(page, x1, y1);
