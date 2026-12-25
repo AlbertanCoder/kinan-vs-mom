@@ -69,8 +69,8 @@ KinanLevels.register({
     192,192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
     /* S9 216-242 THE T-REX HALL: its bones from the tail (c217) to the skull (c228-230) · a 5-wide pit c226-230 under its jaws */
     192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,
-    /* S10 243-269 the garden: two 5-wide ponds c246-250 and c255-259 around a planter (c251-254) */
-    192,192,192,null,null,null,null,null,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,
+    /* S10 243-269 the garden after closing time (2026-12-25, the test, c233-262): three glass cases to hide behind · a 5-wide pond c255-259 */
+    192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,
     /* S11 270-296 the ice age hall: a 5-wide pit c272-276 up onto the mammoth's plinth (c277-280), a 4-wide pit c281-284 down */
     192,192,null,null,null,null,null,176,176,176,176,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,
     /* S12 297-323 reward: THE GIFT SHOP (the Pop Pad and the Squish Pal on the shelf), the gift row, the way out */
@@ -93,8 +93,7 @@ KinanLevels.register({
       [138, 8],   /* S6 */
       [170, 5, 'gold'],   /* S7 THE ARMOURED DINOSAUR'S CASE: the glinting block (hidden) */
       [190, 8], [212, 8],   /* S8 */
-      [236, 8],   /* S9 */
-      [265, 8],   /* S10 */
+      [265, 8, 'heart'],   /* S10 behind the test */
       [292, 8],   /* S11 */
       [306, 8, 'heart'],   /* S12 the gift row */
       [308, 8], [310, 8, 'umbrella'], [312, 8]   /* S12 */
@@ -150,8 +149,8 @@ KinanLevels.register({
     [139, 11, 'babydino'], [150, 5, 'camera'],   /* S6 */
     [163, 11, 'robot'], [175, 5, 'camera'],   /* S7 */
     [192, 11, 'robot'], [198, 5, 'camera'], [210, 11, 'babydino'],   /* S8 */
-    [220, 11, 'robot'], [233, 5, 'camera'], [238, 11, 'raccoon'],   /* S9 */
-    [248, 5, 'camera'], [257, 6, 'camera'], [264, 11, 'robot'],   /* S10 */
+    [220, 11, 'robot'],   /* S9 */
+    [270, 11, 'robot'],   /* S10 (in the garden only the searchlights) */
     [274, 5, 'camera'], [290, 11, 'raccoon'],   /* S11 */
     [305, 11, 'babydino']   /* S12 */
   ],
@@ -169,12 +168,17 @@ KinanLevels.register({
     [178, 8], [179, 8], [180, 8], [181, 8], [182, 9], [183, 10], [189, 11], [190, 11], [191, 11], [192, 11], [193, 11], [194, 11], [195, 9], [196, 8],
     [197, 8], [198, 8], [199, 9], [200, 11], [204, 9], [205, 9], [206, 9], [203, 6], [204, 6], [205, 6], [206, 6], [207, 6], [209, 11], [211, 11],
     [213, 11], [217, 8], [218, 8], [220, 6], [221, 6], [222, 6], [224, 4], [225, 4], [226, 4], [225, 11], [226, 9], [227, 8], [228, 8], [229, 8],
-    [230, 9], [231, 11], [232, 11], [235, 11], [238, 11], [241, 11], [245, 11], [246, 9], [247, 8], [248, 8], [249, 8], [250, 9], [251, 11], [252, 11],
+    [230, 9], [231, 11], [232, 11], [235, 11], [238, 11], [241, 11], [244, 11], [246, 11], [248, 11], [250, 11], [251, 11], [252, 11],
     [253, 11], [254, 11], [255, 9], [256, 8], [257, 8], [258, 8], [259, 9], [260, 11], [261, 11], [263, 11], [265, 11], [267, 11], [271, 11], [272, 9],
     [273, 8], [274, 8], [275, 8], [276, 9], [277, 10], [278, 10], [279, 10], [280, 10], [281, 9], [282, 8], [283, 8], [284, 8], [285, 9], [286, 10],
     [287, 11], [289, 11], [291, 11], [293, 11], [295, 11], [298, 11], [299, 11], [300, 11], [301, 11], [302, 9], [303, 9], [306, 7], [308, 7], [310, 7],
     [312, 7], [314, 11], [315, 11], [316, 11], [317, 11], [318, 11]
   ],
+  flags: [[231, 11]],
+  /* THE SEARCHLIGHTS (2026-12-25, "too easy"): two cameras on a rail light up the garden, to and fro. Who stands behind a glass case is not seen; the others go back to the door */
+  trial: { art: 'lamps', at: [234, 262], say: '🔦 The museum is closed! Hide <b>behind the glass cases</b> until the light has passed.',
+    things: [{ w: 3.6, h: 8, fx: 'see', in: 0, cover: 1, n: 2, per: 420, say: 'The light saw you! Back to the door.', k: [[0, 262, 4], [15, 262, 4], [205, 234.5, 4], [225, 234.5, 4], [415, 262, 4], [420, 262, 4]] }],
+    cover: [[238, 8, 239, 11], [244, 8, 245, 11], [250, 8, 251, 11]] },
   secrets: [
     { kind: 'visible', col: 119, row: 7, prize: 'heart+candles' },   /* THE FLYING REPTILE: a full jump onto its wing */
     { kind: 'hidden', col: 170, row: 5, prize: 'GOLDEN CANDLE', glint240: true },   /* THE ARMOURED DINOSAUR'S CASE: the glinting block over the glass */

@@ -28420,7 +28420,7 @@ function trPost() {   /* what the things do to him */
   if (q.art.post) q.art.post(q);
 }
 /* as if he had fallen into a hole: a heart, and back to the flag */
-function trSend(q, say) { if (P.inv > 0 || P.dead) return; q.hits++; if (q.sim) return; P.y = H + 60; P.vy = 0; P.rideM = null; P.onGround = false; if (say) { toastHold = 0; toast(say, 1500); } }
+function trSend(q, say, sure) { if (P.inv > 0 && !sure || P.dead || P.y > H) return; q.hits++; if (q.sim) return; P.y = H + 60; P.vy = 0; P.rideM = null; P.onGround = false; if (say) { toastHold = 0; toast(say, 1500); } }
 function trHit(q, x) { if (P.inv > 0 || P.dead) return; q.hits++; if (!q.sim) hurt(x); }
 function trBack(cx) { const q = L.tw.trial; if (q.art.back && q.x1 - cx > -80 && q.x0 - cx < W + 80) { ctx.save(); q.art.back(q, cx); ctx.restore(); } }
 function trMid(cx) { const q = L.tw.trial; if (q.art.mid && q.x1 - cx > -80 && q.x0 - cx < W + 80) { ctx.save(); q.art.mid(q, cx); ctx.restore(); } }
@@ -28447,6 +28447,7 @@ function trPilot(o) {
   const frameOf = (k, first) => { input.left = !!(k & 1); input.right = !!(k & 2); input.jump = !!(k & 4); if (first) input.jumpBuf = 8; twistsPre(); updatePlayer(); if (!P.dead) twistsPost(); return !P.dead && P.y < H - 14 && q.hits === hits0 && !hitStop && L.falls === start.falls; };
   const MOVES = [[0, 6], [0, 20], [2, 5], [2, 12], [2, 26], [1, 6], [1, 14]];   /* [keys, frames]; then the jumps: [keys, frames held, frames the way is held] */
   for (const d of [2, 1]) for (const h of d === 2 ? [3, 9, 16, 30] : [6, 30]) for (const s of d === 2 ? [8, 16, 26, 99] : [16, 99]) MOVES.push([d, h, s]); MOVES.push([0, 30, 0]);
+  if (q.art.walk) MOVES.splice(0, 99, [0, 8], [0, 30], [2, 6], [2, 14], [2, 30], [1, 14], [2, 30, 99]);   /* a place to walk and to hide: fewer things to try */
   const firm = () => {   /* letting go now, does he still come to rest well on it? */
     const c = P.x + P.w / 2, e = c + P.vx * 5, r = P.rideM, k = r ? o.safe + Math.min(8, Math.abs(r.dx) * 5) : 0; if (r) return Math.min(c, e) > r.x + k && Math.max(c, e) < r.x + r.w - k;
     const f = Math.floor((P.y + P.h + 3) / T); return [Math.min(c, e) - o.safe / 2, Math.max(c, e) + o.safe / 2].every((x) => solid(Math.floor(x / T), f) || solid(Math.floor(x / T), f + 1) || tileAt(Math.floor(x / T), f) === 7);
@@ -28682,6 +28683,28 @@ TR_ART.lifts = {
   },
   pad(m, x, y) { const w = m.w, c = x + w / 2; trLine(TR_OUT, c, y - 34, c, y - 26, 3); trLine('#c0d0ff', c, y - 34, c, y - 26, 1); for (const s of [0, w - 2]) { trLine(TR_OUT, c, y - 26, x + s + 1, y - 14, 3); trLine('#c0d0ff', c, y - 26, x + s + 1, y - 14, 1); trR(TR_OUT, x + s - 1, y - 14, 4, 15); trR('#c0d0ff', x + s, y - 14, 2, 15); } trBox('#f0a83c', x, y, w, 5, '#ffe0a0', '#a8642c'); trR(TR_OUT, x + 3, y + 6, w - 6, 2); trLine('#8a94b8', x + 4, y + 8, x + 4, y + 13, 1); trLine('#8a94b8', x + w - 4, y + 8, x + w - 4, y + 13, 1); trR('#8a94b8', x + 3, y + 13, w - 6, 1); },
   thing(m, x, y, q) { const i = q.things.indexOf(m), c = x + m.w / 2, C = ['#e8465a', '#3aa86a', '#4a78d0', '#e8a03c', '#a85ac8', '#38b0c0'][i % 6]; trR(TR_OUT, c - 7, y + 9, 14, 15); trR(C, c - 6, y + 10, 12, 13); trR('#ffffff', c - 6, y + 14, 12, 2); trDisc(TR_OUT, c, y + 5, 6); trDisc('#f0c8a4', c, y + 5, 5); trR(C, c - 5, y - 1, 10, 4); trDisc('#ffffff', c, y - 1, 2); trR('#2a2e40', c - 5, y + 4, 10, 3); trR('#8ad8f0', c - 4, y + 4, 8, 1); trR(TR_OUT, c - 11, y + 27, 22, 3); trR('#ffd84a', c - 10, y + 28, 21, 1); }
+};
+/* 6-5 THE SEARCHLIGHTS: two cameras on a rail; the light they throw is what sees him, a glass case hides him */
+TR_ART.lamps = {
+  walk: true,
+  see(m, q) { const f = clamp((P.y + P.h - 62) / 130, 0, 1), d = Math.sign(m.dx) || 1, c = m.x + m.w / 2 - d * 14 * (1 - f), h = 2 + (m.w / 2 - 5) * f + (q.sim && q.safe ? 6 + Math.abs(m.dx) * 5 : 0); if (P.x + P.w > c - h && P.x < c + h) trSend(q, m.tr.say, true); },   /* only the light itself, it is narrow at the top; it sees him too while he blinks */
+  back(q, cx) { const x0 = trX(q, 232) - cx, x1 = trX(q, 266) - cx; trBar(x0, 46, x1 - x0, 4, '#5a6a8c', '#c8d8f0', '#2a3052'); for (let x = x0 + 20; x < x1; x += 80) { trR(TR_OUT, x - 1, -20, 4, 66); trR('#8a9ab4', x, -20, 2, 66); } },
+  thing(m, x, y, q) {
+    const c = x + m.w / 2, d = Math.sign(m.dx) || 1, hx = c - d * 14, see = q.cover.some((k) => overlap(P, k)) && overlap(P, m); ctx.globalAlpha = 0.34; ctx.fillStyle = see ? '#c8f0c0' : '#ffe890'; ctx.beginPath(); ctx.moveTo(hx - 3, 62); ctx.lineTo(hx + 3, 62); ctx.lineTo(x + m.w, 192); ctx.lineTo(x, 192); ctx.fill(); ctx.globalAlpha = 0.28; ctx.beginPath(); ctx.moveTo(hx - 2, 62); ctx.lineTo(hx + 2, 62); ctx.lineTo(x + m.w - 9, 192); ctx.lineTo(x + 9, 192); ctx.fill();
+    ctx.globalAlpha = 0.6; trR('#fff6c0', x + 1, 190, m.w - 2, 3); ctx.globalAlpha = 1; glowDisc(hx, 61, 16, 'rgba(255,240,170,.9)', 0.9);
+    trBox('#3a4466', hx - 4, 44, 8, 8, '#8a9ab4', '#1c2444'); trBox('#e4ecf4', hx - 8, 51, 16, 9, '#ffffff', '#8a9ab4'); trDisc(TR_OUT, hx + d * 2, 60, 4); trDisc('#fff6c0', hx + d * 2, 60, 3); trR(frame % 40 < 20 ? '#ff5a4a' : '#7a2430', hx - d * 6, 53, 2, 2);
+  },
+  front(q, cx) {   /* the cases stand before him: he is seen through the glass, and dimmer while they hide him */
+    q.cover.forEach((k, i) => {
+      const x = Math.round(k.x - cx) - 4, w = k.w + 8, y = k.y - 4, h = 192 - y, hid = overlap(P, k); if (x > W + 20 || x + w < -20) return;
+      trBox('#6a4a5c', x - 2, 178, w + 4, 14, '#c8a878', '#3a2438'); trR('#e8c888', x + w / 2 - 9, 182, 18, 5); trR('#6a4a5c', x + w / 2 - 7, 184, 14, 1); trR(TR_OUT, x - 2, y - 4, w + 4, 6); trR('#8a9ab4', x - 1, y - 3, w + 2, 4); trR('#e4ecf4', x - 1, y - 3, w + 2, 1);
+      ctx.globalAlpha = hid ? 0.5 : 0.34; trR('#4a9cc4', x, y + 2, w, h - 16); ctx.globalAlpha = 1; for (const a of [x - 1, x + w - 1]) { trR(TR_OUT, a - 1, y, 4, h - 14); trR('#c8d8f0', a, y, 2, h - 14); } ctx.globalAlpha = 0.5; for (let s = 0; s < 14; s++) { trR('#ffffff', x + 24 - s, y + 6 + s * 2, 3, 2); } ctx.globalAlpha = 1;
+      const b = '#f4ecd8', c = x + w / 2, Y = 176; if (i === 0) { trR(b, c - 9, Y - 30, 18, 2); for (let s = -8; s <= 8; s += 4) trR(b, c + s, Y - 29, 1, 9); trR(b, c - 15, Y - 34, 8, 5); trR(b, c - 7, Y - 28, 2, 26); trR(b, c + 6, Y - 28, 2, 26); trR(b, c + 9, Y - 28, 7, 2); }
+      else if (i === 1) { for (let s = 0; s < 22; s++) { const an = s * 0.42, r = 2 + s * 0.55; trDisc(s % 2 ? '#e8b888' : '#c88a5c', c + Math.cos(an) * r, Y - 16 + Math.sin(an) * r, 2.6); } }
+      else { trDisc(b, c, Y - 22, 9); trR(b, c - 6, Y - 16, 12, 7); trDisc('#3a4466', c - 4, Y - 22, 2.5); trDisc('#3a4466', c + 4, Y - 22, 2.5); for (let s = -4; s <= 4; s += 2) trR('#3a4466', c + s, Y - 12, 1, 4); }
+      if (hid) tinyText('SAFE', c - 8, y - 11, '#c8f0c0');
+    });
+  }
 };
 /* ===== TOYS OF CHRISTMAS WORLD 4 =====
    (2026-12-23, an outside check: "the ideas are far better than the running and jumping between them") One toy to a level,
