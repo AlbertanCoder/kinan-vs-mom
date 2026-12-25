@@ -6,7 +6,7 @@ const SND = {
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     try {
       const ac = this.ac = new A(); this.out = ac.createGain(); this.out.gain.value = this.on ? 0.9 : 0;
-      const c = ac.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; this.out.connect(c); /* the loudest moments stay clean on a small speaker */ const lim = ac.createDynamicsCompressor(), post = ac.createGain(); lim.threshold.value = -5; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12; post.gain.value = 0.74; c.connect(lim); lim.connect(post); /* and whatever still gets past is rounded off, never cut */ const top = ac.createWaveShaper(), cv = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = (i - 1024) / 1024 * 2, a = Math.abs(x); cv[i] = Math.sign(x) * (a < 0.6 ? a : 0.6 + 0.26 * Math.tanh((a - 0.6) / 0.26)); } top.curve = cv; const half = ac.createGain(); half.gain.value = 0.5; post.connect(half); half.connect(top); top.connect(ac.destination);
+      const c = ac.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; this.out.connect(c); /* Mom talks past the echo, so she sounds here exactly as she does in the game */ this.mom = ac.createGain(); this.mom.gain.value = this.out.gain.value; this.mom.connect(c); /* the loudest moments stay clean on a small speaker */ const lim = ac.createDynamicsCompressor(), post = ac.createGain(); lim.threshold.value = -5; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12; post.gain.value = 0.74; c.connect(lim); lim.connect(post); /* and whatever still gets past is rounded off, never cut */ const top = ac.createWaveShaper(), cv = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = (i - 1024) / 1024 * 2, a = Math.abs(x); cv[i] = Math.sign(x) * (a < 0.6 ? a : 0.6 + 0.26 * Math.tanh((a - 0.6) / 0.26)); } top.curve = cv; const half = ac.createGain(); half.gain.value = 0.5; post.connect(half); half.connect(top); top.connect(ac.destination);
       /* the room itself: a short warm echo, so nothing sounds as if it came out of a tin */
       try { const ir = ac.createBuffer(2, ac.sampleRate * 0.9 | 0, ac.sampleRate); for (let ch = 0; ch < 2; ch++) { const q = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < q.length; i++) { const t = i / ac.sampleRate; lp += ((Math.random() * 2 - 1) - lp) * (0.5 - 0.4 * Math.min(1, t * 1.6)); q[i] = t < 0.012 ? 0 : lp * Math.exp(-t * 6.2); } } const cv = ac.createConvolver(), wet = ac.createGain(); cv.buffer = ir; wet.gain.value = 0.2; this.out.connect(cv); cv.connect(wet); wet.connect(c); } catch (e) { /* dry, then */ }
       this.mus = ac.createGain(); this.mus.gain.value = 0.3; this.mus.connect(this.out); this.fx = ac.createGain(); this.fx.connect(this.out);
@@ -22,7 +22,7 @@ const SND = {
       if (this.song) this.music(...this.song);
     } catch (e) { this.ac = null; }
   },
-  mute(m) { this.on = !m; if (this.out) this.out.gain.setTargetAtTime(m ? 0 : 0.9, this.ac.currentTime, 0.03); },
+  mute(m) { this.on = !m; if (this.out) for (const o of [this.out, this.mom]) o.gain.setTargetAtTime(m ? 0 : 0.9, this.ac.currentTime, 0.03); },
   /* paper and tape sound where the finger is. x: 0 left edge of the screen, 1 right edge */
   side(x) { if (!this.ac) return; const v = clamp((x - 0.5) * 1.3, -0.65, 0.65); for (const l of [this.rf, this.rc, this.tl]) if (l && l.p) l.p.pan.setTargetAtTime(v, this.ac.currentTime, 0.03); },
   /* fingers taking hold of paper */
@@ -69,7 +69,7 @@ const SND = {
   fanfare() { [[523, 0], [659, 0.12], [784, 0.24], [1047, 0.36], [784, 0.54], [1047, 0.66]].forEach(([f, a], i) => { const l = i > 4 ? 1.3 : 0.2; this.tone(f, l, 0.22, 'triangle', a); this.tone(f / 2, l, 0.14, 'square', a); this.tone(f * 1.5, l, 0.08, 'triangle', a); }); },
   async voice(name) {
     if (!this.ac) return 0;
-    try { const b = this.buf[name] || (this.buf[name] = await this.ac.decodeAudioData(await (await fetch('audio/' + name + '.mp3')).arrayBuffer())); if (this.vs) try { this.vs.stop(); } catch (e) { /* already over */ } const s = this.vs = this.ac.createBufferSource(), g = this.ac.createGain(); g.gain.value = 1.5; s.buffer = b; s.connect(g); g.connect(this.out); s.start(); this.duck(b.duration); return b.duration; } catch (e) { return 0; }
+    try { const b = this.buf[name] || (this.buf[name] = await this.ac.decodeAudioData(await (await fetch('audio/' + name + '.mp3')).arrayBuffer())); if (this.vs) try { this.vs.stop(); } catch (e) { /* already over */ } const s = this.vs = this.ac.createBufferSource(), g = this.ac.createGain(); g.gain.value = 1.5; s.buffer = b; s.connect(g); g.connect(/^m(om)?_/.test(name) ? this.mom : this.out); s.start(); this.duck(b.duration); return b.duration; } catch (e) { return 0; }
   },
   /* three old tunes that belong to everybody. m: [note, beats], h: [chord, beats], up: beats before the first full bar, bar: beats in a bar */
   songs: (() => {
