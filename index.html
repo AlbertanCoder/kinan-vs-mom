@@ -1191,7 +1191,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .bnew select{min-height:48px;max-width:min(360px,100%);flex:0 1 auto;padding:4px 10px;background:var(--sign);color:var(--text);border:3px solid var(--signb);border-radius:0;font:600 15px var(--read)}
 .hgo{min-height:48px;min-width:110px;padding:4px 18px 6px;font-size:19px;margin:0}
 .screen .opt{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px}.opt>b:first-child{font:400 18px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:168px}.opt .optn{font:400 22px/1 var(--display);min-width:24px;text-align:center}.opt .btn{margin:0;min-height:44px}
-.screen .pickgrid{margin:0;gap:10px}.screen .pickbtn{padding:10px 6px 12px;gap:3px;align-content:end;color:var(--text)}.screen .pickbtn b{font-size:18px}.screen .pickbtn small{font:600 13px/1.2 var(--read);color:#e4e2f4}.screen .pickbtn .pstats{font-size:12.5px;line-height:1.35}.screen .pickbtn .pstats b{font:inherit;font-weight:800;color:var(--gold)}
+.screen .pickgrid{margin:0;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr))}.screen .pickbtn{min-width:0;padding:10px 6px 12px;gap:3px;align-content:end;color:var(--text)}.screen .pickbtn b{font-size:18px}.screen .pickbtn small{font:600 13px/1.2 var(--read);color:#e4e2f4}.screen .pickbtn .pstats{font-size:12.5px;line-height:1.35}.screen .pickbtn .pstats b{font:inherit;font-weight:800;color:var(--gold)}
 .screen .pickbtn.on{--c:#2f69b8;border-image-source:var(--pxl);box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -5px 0 rgba(0,0,0,.26)}
 .screen .arenarow{margin:0;gap:8px}.screen .arenabtn{min-height:44px;padding:4px 12px 7px;font:700 13.5px/1.1 var(--body)}.screen .arenabtn:disabled{opacity:1;--c:#232757;color:#9a9ec8}.screen .arenabtn:disabled b{color:#9a9ec8}
 .screen .arenabtn.on{--c:var(--gold);color:#241a05;box-shadow:inset 0 3px 0 #ffe58a,inset 0 -5px 0 #c98f1e}.screen .arenabtn.on b{color:#241a05}
@@ -1319,7 +1319,12 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 @media (max-width:400px){.gcast small{display:none}}
 @media (max-width:640px) and (orientation:portrait){.rooms{grid-template-columns:minmax(0,1fr)}.opt>b:first-child{min-width:100%}.screen .pickgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hgo{min-width:0;padding:3px 12px 5px;font-size:16px;min-height:44px}}
 @media (max-height:500px){.hgo{min-width:0;min-height:44px;font-size:17px;padding:3px 14px 5px}.screen .pickgrid{gap:7px}.screen .pickbtn{padding:5px 4px 8px;gap:1px}.screen .pickbtn b{font-size:15.5px}.screen .pickbtn small{font-size:12px;line-height:1.1}.screen .pickbtn .pstats{font-size:11.5px;line-height:1.2}.screen .opt{font-size:13.5px}.opt>b:first-child{font-size:16px;min-width:140px}.roomcard{padding:9px 12px;gap:5px}.roomcard .uipic{width:32px;height:32px}.roomcard>span{font-size:13.5px}.roomcard .btn{min-height:44px}.codeline .codein{padding:0 6px;font-size:24px}}
+@media (max-width:640px) and (orientation:portrait){.screen .arenarow.pics{grid-template-columns:repeat(2,minmax(0,1fr))}:is(.screen) .picbtn{height:112px}.kopts .opt>b:first-child{min-width:0}.screen .kartpick small,.screen .pickbtn .pstats{font-size:11.5px}.screen .pickbtn .kstat{font-size:10.5px;gap:0 3px}.kstat span{letter-spacing:-.05em}}
+@media (max-height:500px){.screen .arenarow.pics{gap:7px}@media (min-width:560px){.screen .arenarow.pics{grid-template-columns:repeat(var(--pc),minmax(0,1fr))}}:is(.screen) .picbtn{height:calc((100svh - 166px)/var(--pr,2) - 7px);padding-bottom:4px}.picbtn .pn{font-size:12.5px;padding:2px 6px}:is(.screen) .kartpick img{width:auto;max-width:86%;height:clamp(28px,70svh - 222px,60px)}.screen .pickbtn .kstat{line-height:1.12}.kopts{gap:6px 14px}.kopts small{font-size:11.5px}.kopts .opt>b:first-child{min-width:0}.pbest{font-size:11px;top:2px;right:2px;padding:1px 4px}}
+@media (max-height:500px) and (max-width:800px){.screen .arenarow.pics{grid-template-columns:repeat(var(--sc),minmax(0,1fr))}:is(.screen) .picbtn{height:calc((100svh - 166px)/2 - 7px)}.kartpick .pstats:not(.kstat) i{display:none}.kopts{gap:6px 9px}.kopts .opt{gap:6px}:is(.screen) .kopts .opt>b:first-child{font-size:14.5px}.kopts small{font-size:11px}:is(.screen) .kopts .arenabtn{padding:4px 8px 7px}}
 @media (max-height:500px){.gcast{--z:3;--ph:72px;padding:6px 6px 6px}.gpic{margin-bottom:4px;border-bottom-width:5px}.gcast b{font-size:16px}.gcast small{font-size:12px;line-height:1.1}.screen .gcast+.lede{font-size:14.5px;line-height:1.2}.ghome .mitem.big{min-height:84px}.ghome .mitem.big::before{min-height:28px;max-height:44px}.bempty{padding:6px 12px}.scrhead~.scrv .bnew{gap:8px}.bnew .btn,.bnew select{min-height:44px;font-size:14.5px}.bnew>b{min-width:112px;font-size:16px}.bnew select{max-width:250px}.scrhead h1.title .t2 small{white-space:nowrap}}
+@media (max-height:500px) and (max-width:700px){.kopts small{display:none}:is(.screen) .kopts .opt>b:first-child{font-size:13.5px}.screen .pickbtn .kstat{gap:0 4px;font-size:10.5px}.picbtn .pn{font-size:11.5px;padding:2px 4px}}
+@media (max-height:500px) and (max-width:600px){.screen .kartpick small,.screen .pickbtn .pstats{font-size:10.5px}.screen .pickbtn .kstat{font-size:9.5px;gap:0 2px}.kstat span{letter-spacing:-.09em}}
 @media (max-height:380px){.gcast{--z:2;--ph:48px}.gcast small{font-size:11.5px}.ghome .mitem.big{min-height:76px;padding:4px 6px 7px}.bnew .btn{padding:4px 12px 6px}}
 @media (max-height:340px){.gcast small,.bempty .uipic{display:none}.bempty{padding:3px 10px}}
 @media (hover:none){.mhint{display:none}}
@@ -37334,8 +37339,53 @@ function partyPlay(id) {
 function partyBuild(id) { partyFrom = ''; builderThen(() => BE.party.edit(id)); }
 /* a fight or a race on one of his is over: now he can share it */
 function partyDone(id) { const l = progress[id[0] === 'a' ? 'myArenas' : 'myTracks'], o = (Array.isArray(l) ? l : []).filter((q) => q && q.id === id)[0], n = o && (id[0] === 'a' ? arenaNorm : trackNorm)(o); if (!n) return; o.ok = partySig(n); (progress.bLearn = progress.bLearn || {})[id[0] === 'a' ? 'arena' : 'track'] = 1; save(); }
-/* the row with his own, above the story's (not in an online room: the others don't have them) */
-function partyRowHTML(k, sel) { return '<div class="arenarow"><b class="partyh">' + (k === 'a' ? 'My stages' : 'My tracks') + '</b>' + partyList(k).map((o) => '<button type="button" class="arenabtn' + (sel === o.id ? ' on' : '') + '" data-' + (k === 'a' ? 'arena' : 'track') + '="' + o.id + '">🔨 ' + escAttr(o.name) + '</button>').join('') + '<button type="button" class="btn small" id="partyMake">+ Make one</button></div>'; }
+/* choosing where to race or fight (2026-12-25: it was a page of names): a card with a small picture for each, his own first and "Make one" last (not in an
+   online room: the others don't have his). k: 'a' stages, 't' tracks; list: [id, its name, open, extra] */
+function partyRowHTML(k, sel, list, own) {
+  const card = (id, name, open, more) => '<button type="button" class="arenabtn picbtn' + (sel === id ? ' on' : '') + (more && more.cls || '') + '" data-' + (k === 'a' ? 'arena' : 'track') + '="' + id + '"' + (open ? '' : ' disabled') + (more && more.title ? ' title="' + escAttr(more.title) + '"' : '') + '><canvas data-pick="' + id + '" aria-hidden="true"></canvas>' + (more && more.tag || '') + '<span class="pn">' + name + '</span></button>';
+  const all = (own ? partyList(k).map((o) => card(o.id, '🔨 ' + escAttr(o.name), true)) : []).concat(list.map((q) => card(q[0], q[1], q[2], q[3])), own ? ['<button type="button" class="btn picbtn pmake" id="partyMake"><i aria-hidden="true">+</i><span class="pn">Make one</span></button>'] : []), n = all.length;
+  /* on a phone held sideways: as many beside and under each other as leave the last page fullest */
+  const fit = (L) => L.map((q) => { const m = q[0] * q[1], pages = Math.ceil(n / m); return [pages + 1.5 * (pages - n / m), q]; }).sort((a, b) => a[0] - b[0])[0][1], big = fit([[4, 2], [5, 2], [6, 2], [5, 3], [6, 3]]), low = fit([[4, 2], [5, 2], [6, 2]]);
+  return '<div class="arenarow pics" style="--c:' + (n < 9 ? 4 : n < 11 ? 5 : 6) + ';--pc:' + big[0] + ';--pr:' + big[1] + ';--sc:' + low[0] + '">' + all.join('') + '</div>';
+}
+/* THE SMALL PICTURES: a track from above, from its own loop and colours; a stage painted by the game itself, from its own blocks. Each is made once for its size */
+const pickKept = new Map();
+function paintPicks(root) {
+  const todo = [], put = (c, k) => { c.width = k.width; c.height = k.height; c.getContext('2d').drawImage(k, 0, 0); };
+  $$('canvas[data-pick]', root).forEach((c) => {
+    const id = partyKey(c.dataset.pick), track = c.parentNode.dataset.track != null, own = typeof id === 'string' ? partyList(track ? 't' : 'a').filter((o) => o.id === id)[0] : null, d = Math.min(2, window.devicePixelRatio || 1), w = Math.round((c.clientWidth || 160) * d), h = Math.round((c.clientHeight || 80) * d);
+    const key = (track ? 't' : 'a') + (own ? JSON.stringify(own) : id) + '|' + w + 'x' + h, k = pickKept.get(key); if (k) put(c, k); else todo.push([c, key, id, track, w, h]);
+  });
+  const go = () => {   /* a few at a time, so the page is there at once */
+    const t = performance.now(); while (todo.length && performance.now() - t < 12) {
+      const [c, key, id, track, w, h] = todo.shift(); if (!c.isConnected) continue; const k = document.createElement('canvas'); k.width = w; k.height = h; (track ? trackPic : stagePic)(k, id); if (pickKept.size > 60) pickKept.delete(pickKept.keys().next().value); pickKept.set(key, k); put(c, k);
+    } if (todo.length) setTimeout(go, 0);
+  }; go();
+}
+function trackPic(c, id) {
+  const tr = trackOf(id), x = c.getContext('2d'), W1 = c.width, H1 = c.height, th = kartTheme(tr), P = kartPath(tr).P, u = Math.min(W1 / 150, H1 / 80), rnd = kSeed(String(tr.name).length * 71 + 9); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of P) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+  x.fillStyle = th.ground[0]; x.fillRect(0, 0, W1, H1); for (let i = 0; i < 70; i++) { x.fillStyle = th.ground[1 + i % (th.ground.length - 1)]; x.fillRect(rnd() * W1, rnd() * H1, 4 * u, 2.5 * u); }
+  const m = 9 * u, k = Math.min((W1 - 2 * m) / (x1 - x0), (H1 - 2 * m) / (y1 - y0)), X = (q) => W1 / 2 + (q - (x0 + x1) / 2) * k, Y = (q) => H1 / 2 + (q - (y0 + y1) / 2) * k, L = P.filter((p, i) => i % 4 === 0).map((p) => [X(p.x), Y(p.y)]);
+  /* what stands beside its road, where there is room */
+  const deco = tr.d ? tr.d.map((q) => [PARTY_THINGS[q[0]], X(q[1] * 8), Y(q[2] * 8), 0]) : []; if (!tr.own) for (let i = 0; i < 60 && deco.length < 13; i++) deco.push([th.deco[i % th.deco.length], 9 * u + rnd() * (W1 - 18 * u), 17 * u + rnd() * (H1 - 19 * u), 1]);
+  const line = (w, col, dash, off) => { x.beginPath(); L.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath(); x.lineWidth = w * u; x.strokeStyle = col; x.setLineDash((dash || []).map((q) => q * u)); x.lineDashOffset = (off || 0) * u; x.stroke(); x.setLineDash([]); };
+  x.lineJoin = 'round'; line(13.5, 'rgba(20,12,30,.28)'); line(11.5, th.wall[0]); th.wall.slice(1).forEach((q, i) => line(11.5, q, [5, 5 * (th.wall.length - 1)], -5 * (i + 1))); line(9, th.curb[0]); line(9, th.curb[1], [4, 4]); line(6.8, th.road[0]);
+  if (th.bands) line(3, th.bands[1] || th.bands[0]); else if (th.lane) line(0.8, th.lane, [4, 4]);
+  { const a = P[0], n = 4, s = 6.8 * u / n; x.save(); x.translate(X(a.x), Y(a.y)); x.rotate(a.a); for (let i = 0; i < 2; i++) for (let j = 0; j < n; j++) { x.fillStyle = (i + j) % 2 ? '#1b1220' : '#ffffff'; x.fillRect((i - 1) * s, (j - n / 2) * s, s, s); } x.restore(); }
+  x.imageSmoothingEnabled = false; const put = []; for (const [kind, px, py, free] of deco.sort((a, b) => a[2] - b[2])) { const g = KDECO[kind], s = (free ? 15 : 10) * u / Math.max(g.w, g.h); if (L.some((p) => Math.hypot(p[0] - px, p[1] - py + 5 * u) < (free ? 15 : 8) * u) || put.some((p) => Math.hypot(p[0] - px, p[1] - py) < (free ? 19 : 9) * u)) continue; put.push([px, py]); x.drawImage(partyImg(kind), px - g.w * s / 2, py - g.h * s, g.w * s, g.h * s); }
+  if (PARTY_TINT[tr.sky]) { x.globalCompositeOperation = 'multiply'; x.fillStyle = PARTY_TINT[tr.sky]; x.fillRect(0, 0, W1, H1); }
+}
+function stagePic(c, id) {
+  const x = c.getContext('2d'), was = [L, ctx, camX, camY, viewW, viewH, P], a = arenaOf(id), mine = typeof id === 'string', z = Math.max(c.width / 432, c.height / 236), h = c.height / z; x.imageSmoothingEnabled = false; x.save(); x.scale(z, z); x.translate(-(432 - c.width / z) / 2, 0);
+  try {
+    L = buildArena(id); ctx = x; camX = ARENA_PAD * T; camY = L.up ? (GROUND + 0.2) * T - h : 0; viewW = 440; viewH = 240; P = null; const th = LV[L.i], y = L.up ? -camY : -((GROUND + 1.35) * T - h);
+    x.save(); x.translate(0, L.up ? 0 : Math.min(0, y)); if (!L.up && y > 0) { x.fillStyle = th.sky[0]; x.fillRect(0, 0, 440, y + 1); x.translate(0, y); } drawSky(L.i, th); drawBackdrop(th, L.i); if (mine && PARTY_TINT[a.sky]) { x.globalCompositeOperation = 'multiply'; x.fillStyle = PARTY_TINT[a.sky]; x.fillRect(0, 0, 440, 260); } x.restore();
+    x.save(); x.translate(0, y); drawTiles(mine && a.tl != null ? LV[a.tl] : th); partyThings(); x.restore();
+    if (L.sink) { const col = { flood: ['#3f86bd', '#bfe2ff'], frosting: ['#ff8fc0', '#ffe0ee'], mud: ['#5d3f26', '#8a6440'], lego: ['rgba(20,14,40,.7)', '#f6c445'] }[L.sink.kind]; x.fillStyle = col[0]; x.fillRect(0, h - 2.1 * T, 440, 3 * T); x.fillStyle = col[1]; for (let q = 0; q < 440; q += 18) x.fillRect(q, h - 2.1 * T + (q / 18 % 2 ? 0 : 3), 18, 4); }
+  } catch (e) { stagePic.err = e; /* a picture is only a picture */ }
+  x.restore(); [L, ctx, camX, camY, viewW, viewH, P] = was;
+}
 function bindPartyRow(k) { const b = $('#partyMake'); if (b) b.addEventListener('click', () => { SFX.click(); builderThen(() => BE.party.make(k)); }); }
 const partyKey = (v) => (/^\d+$/.test(v) ? Number(v) : v);
 const arenaTheme = (i) => (ARENAS[i] && ARENAS[i].theme != null ? ARENAS[i].theme : i);
@@ -38822,15 +38872,14 @@ function smashMenu() {
   $('#smBack').addEventListener('click', () => { SFX.click(); netLeave(); titleScreen(); });
 }
 let smashPicks = { p1: 'kinan', p2: 'shad', cpuN: 2, arena: -1, level: 'medium', teams: false };
-function arenaRowHTML(sel) {
-  return '<p class="tiny opt"><b>Arena</b> <span>Beat a stage in the story to open its arena · 🌊 = a sinking stage</span></p><div class="arenarow">' + ARENAS.map((a, i) => {
+function arenaRowHTML(sel, own) {
+  return '<p class="tiny opt phead"><b>Arena</b> <span>' + (ARENAS.every((a, i) => arenaUnlocked(i)) ? '' : 'Beat a stage in the story to open its arena · ') + '🌊 = a sinking stage</span></p>' + partyRowHTML('a', sel, ARENAS.map((a, i) => {
     const open = arenaUnlocked(i), need = a.unlock != null ? a.unlock : i;
-    const lock = '🔒 Beat ' + (need > 10 ? 'World 2 stage ' + (need - 10) : 'stage ' + (need + 1));
-    return '<button type="button" class="arenabtn' + (sel === i ? ' on' : '') + (a.sink ? ' sinkbtn' : '') + '" data-arena="' + i + '"' + (open ? '' : ' disabled') + (a.about ? ' title="' + escAttr(a.about) + '"' : '') + '>' +
-      '<b>' + (i + 1) + '</b> ' + (open ? (a.sink ? '🌊 ' : '') + a.name : lock) + '</button>';
-  }).join('') + '</div>';
+    return [i, open ? (a.sink ? '🌊 ' : '') + a.name : '🔒 Beat ' + (need > 10 ? 'World 2 stage ' + (need - 10) : 'stage ' + (need + 1)), open, { cls: a.sink ? ' sinkbtn' : '', title: a.about }];
+  }), own);
 }
 function bindArenaRow(root, onPick) {
+  paintPicks(root);
   $$('.arenabtn', root).forEach((b) => b.addEventListener('click', () => {
     if (b.disabled) return;
     SFX.click(); onPick(partyKey(b.dataset.arena));
@@ -38859,7 +38908,7 @@ function smashPickScreen(mode) {
       : '<p class="tiny opt"><b>Computer players</b> <button class="btn ghost small" type="button" id="cpuLess" aria-label="Fewer">−</button> <b class="optn" id="cpuN">' + smashPicks.cpuN + '</b> <button class="btn ghost small" type="button" id="cpuMore" aria-label="More">+</button> <span>they fight each other too</span></p>' +
         levelRowHTML(smashPicks.level) + teamsRowHTML(smashPicks.teams)) +
     itemsRowHTML() + speedRowHTML() +
-    partyRowHTML('a', smashPicks.arena) + arenaRowHTML(smashPicks.arena)
+    arenaRowHTML(smashPicks.arena, true)
   );
   $$('.pickbtn', el.screen).forEach((b) => b.addEventListener('click', () => {
     SFX.click(); smashPicks[b.dataset.tag] = b.dataset.who;
@@ -40832,20 +40881,21 @@ function drawKart() {
 
 /* ---- the Family Kart screens ---- */
 let kartPicks = { who: 'kinan', track: -1, cpuN: 4 };
+/* what each ride is really good at, 1 to 5 stars: straight from KART_DRIVERS, the numbers it drives with */
+const KART_GOOD = (() => { const L = Object.values(KART_DRIVERS), out = {}; for (const w in KART_DRIVERS) out[w] = [['speed', 'top'], ['pick-up', 'accel'], ['steering', 'grip'], ['weight', 'weight']].map(([n, k]) => { const v = L.map((d) => d[k]), lo = Math.min(...v), hi = Math.max(...v); return [n, 1 + Math.round((KART_DRIVERS[w][k] - lo) / (hi - lo) * 4)]; }); return out; })();
 function kartPickCard(who, sel, attr) {
   const d = KART_DRIVERS[who];
   return '<button type="button" class="pickbtn kartpick' + (sel === who ? ' on' : '') + '" ' + attr + ' data-who="' + who + '">' + imgOf(kartCard(who), 1) +
-    '<b>' + d.name + '</b><small>' + d.ride + '</small></button>';
+    '<b>' + d.name + '</b><small>' + d.ride + '</small><small class="pstats"><i>' + KART_SPECIALS[who].icon + ' </i><b>' + KART_SPECIALS[who].name + '</b></small><small class="pstats kstat">' + KART_GOOD[who].map((q) => '<i>' + q[0] + '</i><span>' + starRow(q[1]) + '</span>').join('') + '</small></button>';
 }
-function trackRowHTML(sel) {
+function trackRowHTML(sel, own) {
   const best = progress.kartBest || {};
-  return '<p class="tiny opt"><b>Track</b> <span>Beat a stage in the story to open its track</span></p><div class="arenarow">' + KART_TRACKS.map((t, i) => {
-    const open = trackUnlocked(i), b = best[i];
-    return '<button type="button" class="arenabtn' + (sel === i ? ' on' : '') + '" data-track="' + i + '"' + (open ? '' : ' disabled') + '>' +
-      '<b>' + (i + 1) + '</b> ' + (open ? t.name + (b ? ' · best ' + ['🥇', '🥈', '🥉', '4th', '5th'][b.place - 1] : '') : '🔒 Beat stage ' + (t.stage + 1)) + '</button>';
-  }).join('') + '</div>';
+  return '<p class="tiny opt phead"><b>Track</b>' + (KART_TRACKS.every((t, i) => trackUnlocked(i)) ? '' : ' <span>Beat a stage in the story to open its track</span>') + '</p>' + partyRowHTML('t', sel, KART_TRACKS.map((t, i) => {
+    const open = trackUnlocked(i), b = best[i]; return [i, open ? t.name : '🔒 Beat stage ' + (t.stage + 1), open, b && open ? { tag: '<small class="pbest">best ' + ['🥇', '🥈', '🥉', '4th', '5th'][b.place - 1] + '</small>' } : null];
+  }), own);
 }
 function bindTrackRow(root, onPick) {
+  paintPicks(root);
   $$('.arenabtn[data-track]', root).forEach((b) => b.addEventListener('click', () => {
     if (b.disabled) return;
     SFX.click(); onPick(partyKey(b.dataset.track));
@@ -40879,11 +40929,11 @@ function kartPickScreen() {
   if (!trackUnlocked(kartPicks.track)) kartPicks.track = newestTrack();
   showScreen(
     scrHead('kBack', 'Pick a ride', '<button class="btn go hgo" id="kGo" type="button">RACE!</button>') +
-    '<div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, kartPicks.who, 'data-tag="kart"')).join('') + '</div>' +
-    partyRowHTML('t', kartPicks.track) + trackRowHTML(kartPicks.track) +
-    '<p class="tiny opt"><b>Steering help</b> <button type="button" class="arenabtn" id="kAssist">' + (progress.kartAssist === false ? 'OFF' : 'ON 🛞') + '</button> <span>keeps you on the road</span></p>' +
-    (tiltPossible() ? '<p class="tiny opt"><b>Tilt to steer</b> <button type="button" class="arenabtn" id="kTilt">' + (progress.kartTilt ? 'ON 📱' : 'OFF') + '</button> <span>turn the phone or iPad like a steering wheel</span></p>' : '') +
-    '<p class="tiny opt"><b>Computer drivers</b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + ((progress.kartLevel || 'normal') === l ? ' on' : '') + '" data-lvl="' + l + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>'
+    '<div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, kartPicks.who, 'data-tag="kart"')).join('') + '</div><div class="kopts">' +
+    '<p class="tiny opt"><b>Computer drivers<small>how fast they are</small></b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + ((progress.kartLevel || 'normal') === l ? ' on' : '') + '" data-lvl="' + l + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>' +
+    '<p class="tiny opt"><b>Steering help<small>stay on the road</small></b> <button type="button" class="arenabtn" id="kAssist">' + (progress.kartAssist === false ? 'OFF' : 'ON 🛞') + '</button></p>' +
+    (tiltPossible() ? '<p class="tiny opt"><b>Tilt to steer<small>like a steering wheel</small></b> <button type="button" class="arenabtn" id="kTilt">' + (progress.kartTilt ? 'ON 📱' : 'OFF') + '</button></p>' : '') + '</div>' +
+    trackRowHTML(kartPicks.track, true)
   );
   $$('.pickbtn[data-tag="kart"]', el.screen).forEach((b) => b.addEventListener('click', () => {
     SFX.click(); kartPicks.who = b.dataset.who;
