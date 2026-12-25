@@ -207,7 +207,7 @@ html:is(.sideways,.fill) .stage.s2play .bossline{top:40px;max-width:min(84%,680p
    same spot as in Worlds 1-11, nothing else. ▼ in the air is the butt slam. bindPad reads which way the thumb points from the middle of the cross */
 .xplus{display:none}
 html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad{--xd:clamp(136px,46.5vw,204px);--xl:-9px;display:block!important;position:relative}
-html.sideways:not(.kartpad) .pad.xpad:not(.smashpad) .dpad{--xd:clamp(168px,52vmin,226px);--xl:0px;flex:none;width:var(--xd);height:var(--xd)}
+html.sideways:not(.kartpad) .pad.xpad:not(.smashpad) .dpad{--xd:clamp(143px,44vmin,226px);--xl:0px;flex:none;width:var(--xd);height:var(--xd)}
 @media (max-width:1100px) and (orientation:portrait) and (min-width:600px){html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad{--xd:250px;--xl:22px}}
 html.uprightplay .pad.xpad:not(.smashpad){min-height:0;flex:0 1 54vh}   /* a tablet held upright: the deck gets what is left under the picture (54vh ran off the bottom of the screen, with half of the buttons) */
 html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad::before{content:'';position:absolute;left:-90px;bottom:-60px;width:calc(var(--xl) + var(--xd) + 120px);height:calc(var(--xd) + 94px)}   /* a thumb just outside the cross counts too */
@@ -811,6 +811,7 @@ html.sideways:not(.kartpad) .pad.dpad2:not(.smashpad) .dpad [data-k="left"]{bord
 html.sideways:not(.kartpad) .pad.ropepad:not(.smashpad) .dpad [data-k="up"],html.sideways:not(.kartpad) .pad.ropepad:not(.smashpad) .dpad [data-k="down"]{width:clamp(80px,11vw,128px);height:calc((clamp(80px,11vw,128px) - 6px) / 2);border-radius:18px;font-size:24px}
 html.sideways:not(.kartpad) .pad:not(.smashpad) .acts button.jump{order:2;width:clamp(98px,13.5vw,152px);height:clamp(98px,13.5vw,152px);border-radius:50%;font-size:19px;background:rgba(246,196,69,.45);border-color:rgba(255,236,170,.9)}
 html.sideways:not(.kartpad) .pad:not(.smashpad) .acts button.pow,html.sideways:not(.kartpad) .pad:not(.smashpad) .acts button.spec{order:1;width:clamp(68px,9vw,104px);height:clamp(68px,9vw,104px);border-radius:50%;font-size:14px;margin-bottom:clamp(40px,6vw,70px)}
+@media (orientation:landscape) and (max-height:500px){html.sideways:not(.kartpad) .pad:not(.smashpad) .acts button.pow,html.sideways:not(.kartpad) .pad:not(.smashpad) .acts button.spec{margin-bottom:clamp(27px,4.4vw,56px)}}   /* a phone: KICK no higher than JUMP and the cross (2026-12-25: it stood on the ground just where monsters and holes come into view) */
 html.sideways:not(.kartpad) .pad:not(.smashpad) button.held{opacity:1;background:rgba(255,255,255,.32)}
 html:is(.sideways,.fill) .stage:not(.smashmode):not(.kartmode) .dialog{bottom:auto;top:calc(var(--hudh) + 12px)}   /* story boxes sit at the top: the bottom corners belong to the thumbs */
 /* THE PICTURE FILLS THE SCREEN (2026-12-24, Shad: "the entire game fits every screen it's on"). html.fill: a level is on. The picture goes from edge to edge (under the
@@ -14670,7 +14671,7 @@ function s2Build(a, base, s2, set, gi, pipeCells) {
   for (const [key, vine] of [['ladders', false], ['vines', true]]) {
     for (const [c, r0, r1] of a[key] || []) s2.climbs.push({ x: (base + c) * T, top: Math.min(r0, r1) * T, bot: (Math.max(r0, r1) + 1) * T, vine: vine });
   }
-  for (const [c0, r0, c1, r1] of a.water || []) s2.water.push({ x0: (base + c0) * T, y0: r0 * T, x1: (base + c1 + 1) * T, y1: (r1 + 1) * T });
+  for (const [c0, r0, c1, r1] of a.water || []) s2.water.push({ x0: (base + c0) * T, y0: r0 * T, x1: (base + c1 + 1) * T, y1: (r1 + 1) * T, look: a.pool || null });
   for (const w of a.warps || []) {
     const kind = w.kind === 'door' || w.kind === 'chute' ? w.kind : 'pipe', col = base + w.col, len = Math.max(1, w.len || 2);
     const wp = { kind: kind, col: col, row: w.row, len: len, to: w.to ? { col: base + w.to.col, row: w.to.row } : null, said: false, still: 0 };
@@ -14902,6 +14903,8 @@ function s2Tick(left, right, holdJump) {
 function drawS2Back() {
   const S = L.s2, ox = Math.round(camX), y0 = camY - T, y1 = camY + H + T;
   drawS2World();
+  for (const r of S.water) if (S2_POOLS[r.look]) s2PoolBack(r, ox);
+  if (S2_LIGHTS[S.light]) s2LampDraw(ox);
   for (const c of S.climbs) {
     const x = c.x - ox;
     if (x < -T || x > W + T || c.bot < y0 || c.top > y1) continue;
@@ -14968,6 +14971,7 @@ function drawS2Front() {
   const S = L.s2, ox = Math.round(camX);
   if (S.hazards.length) drawS2Hazards();
   for (const r of S.water) {
+    if (S2_POOLS[r.look]) { s2PoolFront(r, ox); continue; }   /* Worlds 12 to 15: every pool its own (THE PLACES OF WORLDS 12 TO 15) */
     const x0 = Math.max(0, r.x0 - ox), x1 = Math.min(W, r.x1 - ox);
     if (x1 <= x0 || r.y1 < camY || r.y0 > camY + H) continue;
     if (progress.lite) { ctx.fillStyle = 'rgba(46,130,214,.5)'; ctx.fillRect(x0, r.y0, x1 - x0, deepTo(r.y1) - r.y0); deepShade(x0, x1 - x0, r.y1); ctx.fillStyle = '#d6f0ff'; ctx.fillRect(x0, r.y0, x1 - x0, 2); continue; }   /* Low: one colour, a flat line on top */
@@ -15015,13 +15019,14 @@ function s2HazardTick() {
       sparks(P.x + P.w / 2, Z.y0 + 4, 8, ['#fff', '#7be3a3']); pop(P.x - 10, P.y - 16, 'TRY AGAIN!', 50, '#7be3a3');
       return;
     }
-    sparks(P.x + P.w / 2, Z.y0 + 4, 10, (S2_RISES[Z.look] || S2_RISES.glitch).bits.concat('#fff')); P.y = H + 11; P.s2trench = true; return;   /* the pit rule: a heart, back to safe ground */
+    if (!s2PitSplash(Z)) sparks(P.x + P.w / 2, Z.y0 + 4, 10, (S2_RISES[Z.look] || S2_RISES.glitch).bits.concat('#fff')); P.y = H + 11; P.s2trench = true; return;   /* the pit rule: a heart, back to safe ground */
   }
 }
 function drawS2Hazards() {
   const ox = Math.round(camX);
   for (const Z of L.s2.hazards) {
     const x0 = Math.max(0, Z.x0 - ox), x1 = Math.min(W, Z.x1 - ox); if (x1 <= x0) continue;
+    if (S2_PITS[Z.look]) { s2PitDraw(Z, S2_PITS[Z.look], x0, x1, ox); continue; }   /* Worlds 12 to 15: every place its own (THE PLACES OF WORLDS 12 TO 15) */
     const RS = S2_RISES[Z.look] || S2_RISES.glitch, top = Z.y0 + 4;
     if (L.th && L.th.lk) { L.th.lk.pool(x0, x1, top, deepTo(Z.y1) + 8, Z.look === 'snow' ? [160, 190, 220] : RS.fill.match(/[0-9.]+/g).slice(0, 3).map(Number), Z.look === 'snow' ? '#ffffff' : RS.top, RS.bits, ox, Z.look); continue; }   /* the new look: the same trench, painted deep */
     ctx.fillStyle = Z.look === 'snow' ? 'rgba(160,190,220,.9)' : RS.fill.replace(/[0-9.]+\)$/, '.92)'); ctx.fillRect(x0, top, x1 - x0, deepTo(Z.y1) - top + 8); deepShade(x0, x1 - x0, Z.y1);
@@ -15029,6 +15034,391 @@ function drawS2Hazards() {
     for (let i = 0; i < 5; i++) { const gx = x0 + ((i * 37 + frame * (i % 2 + 1)) % Math.max(1, x1 - x0)), gy = top + 5 + ((i * 13 + (frame >> 1)) % Math.max(1, Z.y1 - top - 4)); ctx.fillStyle = RS.bits[i % 2]; ctx.fillRect(gx, gy, 2, 2); }
   }
 }
+/* THE PLACES OF WORLDS 12 TO 15: begin */
+/* ============================================================
+   THE PLACES OF WORLDS 12 TO 15 (2026-12-25, a blind review: "India, Japan, Mexico and France look built from one kit": the same purple goo in every
+   hole, the same see-through box of water between two pillars, the same flashlight). Every level has a danger of its own in its holes now, its own kind of
+   pool and its own light. Only the picture, the sound and the small word: where a hole begins and ends, what the water does and what it costs him stay.
+     in a level file an area says   hazard: a name of S2_PITS   pool: a name of S2_POOLS   light: a name of S2_LIGHTS (beside dark: 'torch')
+     tools/season2/places.py says which level has which; "glitch" (the purple one) is left where the story speaks of it: 12-1's last act and the portal's own core
+   Painted with the brushes of the climbs (ocR a box, ocE an oval, ocP a shape, ocL a line), the same in both looks; what stands still is painted once (picKeep).
+   ============================================================ */
+const plT = () => (reduced ? frame * 0.3 : frame), plH = (a, b) => whHash(a | 0, b | 0), PLO = '#1b1220';
+const plWave = (x, ox, t, a) => Math.round(Math.sin((x + ox) / 7 + t / 10) * a + Math.sin((x + ox) / 17 - t / 23) * a * 0.7);
+/* ---- what lies, swims, burns or pokes in the holes: (x, y) is a point of the surface, t the clock, k its number ---- */
+const PLB = {
+  boil(X, w, y, t, C, n) {   /* fat bubbles that swell and pop */
+    for (let i = 0; i < n; i++) {
+      const T0 = 74 + i * 31 % 47, c = t + i * 53, u = (c % T0) / T0, x = X + 6 + plH(i, Math.floor(c / T0)) * (w - 12), r = 2.5 + (i * 7 % 5) * 0.8, yy = y + plWave(x, 0, t, 1);
+      if (u < 0.72) { const k = Math.max(0.8, r * u / 0.72); ocE(ocLit(C[1], -0.35), x, yy + 1, k + 1, k + 0.4); ocE(C[2], x, yy + 0.6, k, k - 0.4); if (k > 1.8) ocR('#ffffff', x - k * 0.5, yy - k * 0.5, 1, 1); }
+      else if (u < 0.86) { const v = (u - 0.72) / 0.14; for (const s of [-1, 0, 1]) ocR(C[3], x + s * (2 + v * 5), yy - 3 - v * 6 + Math.abs(s) * 3, 2, 2); }
+    }
+  },
+  steam(X, w, y, t, c, n, hi) {   /* it curls up over the edge, so the hole is seen from far away */
+    for (let i = 0; i < n; i++) { const T0 = 120 + i * 17 % 40, u = ((t + i * 61) % T0) / T0, x = X + (i + 0.5) * w / n + Math.sin(t / 26 + i * 2 + u * 4) * 5, r = 3 + u * 6; ctx.globalAlpha = Math.sin(u * Math.PI) * 0.42; ocE(c, x, y - 4 - u * (hi || 42), r, r * 0.8); ocE(c, x + 4, y - 8 - u * (hi || 42), r * 0.6); } ctx.globalAlpha = 1;
+  },
+  puff(X, w, y, t, C, n) {   /* a little blast of powder: up, round, and gone */
+    for (let i = 0; i < n; i++) { const T0 = 130 + i * 37 % 60, c = t + i * 71, u = (c % T0) / T0; if (u > 0.55) continue; const v = u / 0.55, x = X + 9 + plH(i + 3, Math.floor(c / T0)) * (w - 18), col = C[(i + Math.floor(c / T0)) % C.length]; ctx.globalAlpha = (1 - v) * 0.85; for (let j = 0; j < 5; j++) { const a = j / 5 * OC_TAU + i, r = v * 9; ocE(j % 2 ? col : ocLit(col, 0.25), x + Math.cos(a) * r, y - 4 - Math.sqrt(v) * 26 + Math.sin(a) * r * 0.7, 2.4 + v * 3.6); } } ctx.globalAlpha = 1;
+  },
+  flame(x, y, s, t, a, b, c) { const f = Math.sin(t / 4 + x) * s * 0.22; ocP(a, [x - s * 0.5, y, x - s * 0.62, y - s * 0.6, x + f, y - s * 1.9, x + s * 0.62, y - s * 0.6, x + s * 0.5, y]); ocP(b, [x - s * 0.32, y, x - s * 0.36, y - s * 0.5, x + f * 0.7, y - s * 1.25, x + s * 0.36, y - s * 0.5, x + s * 0.32, y]); ocE(c, x, y - s * 0.3, s * 0.22, s * 0.34); },
+  zap(x, y, t, k, c) { const n = Math.floor(t / 5) + k * 7; if (plH(n, k) > 0.42) return; let X = x, Y = y; const p = [X, Y]; for (let i = 0; i < 4; i++) { X += (plH(n, i + 9) - 0.5) * 16; Y -= 5 + plH(n, i + 3) * 3; p.push(X, Y); } ocL(c, 3, p); ocL('#ffffff', 1, p); glowDisc(x, y - 8, 20, 'rgba(160,230,255,.5)', 0.8); },
+  spike(x, y, w, h, c, l, o, tip) { ocP(o || PLO, [x - w / 2 - 1, y, tip || x, y - h - 2, x + w / 2 + 1, y]); ocP(c, [x - w / 2, y, tip || x, y - h, x + w / 2, y]); ocP(l, [x - w / 2, y, tip || x, y - h, x - w * 0.08, y]); },
+  glint(X, w, y, t, n, c) { for (let i = 0; i < n; i++) { const c0 = t + i * 67, u = (c0 % 100) / 100; if (u > 0.22) continue; const x = X + 8 + plH(i, Math.floor(c0 / 100) + 5) * (w - 16), yy = y - 8 + plH(i + 5, Math.floor(c0 / 100)) * 12, r = Math.sin(u / 0.22 * Math.PI) * 4; ocR(c, x - r, yy, r * 2 + 1, 1); ocR(c, x, yy - r, 1, r * 2 + 1); } },
+  rush(X, w, y, h, t, c, n, v) { for (let i = 0; i < n; i++) { const l = 8 + i * 13 % 17, x = X + (plH(i, 2) * w * 2 + t * v * (1 + plH(i, 4))) % (w + l) - l, a = Math.max(X, x), b = Math.min(X + w, x + l); if (b > a) ocR(c, a, y + 3 + plH(i, 7) * (h - 6), b - a, i % 3 ? 1 : 2); } },
+  whirl(x, y, r, t, c, d) { for (let i = 0; i < 3; i++) { const q = r * (1 - i * 0.28); ctx.strokeStyle = i ? c : d; ctx.lineWidth = 1.5; for (let j = 0; j < 3; j++) { const a = -t / 11 * (1 + i * 0.5) + j * 2.1; ctx.beginPath(); ctx.ellipse(x, y + i * 2, q, q * 0.32, 0, a, a + 1.3); ctx.stroke(); } } ctx.lineWidth = 1; ocE(PLO, x, y + 6, r * 0.24, r * 0.11); }
+};
+const PLT = {   /* the things in it */
+  cane(x, y, t, k) { const b = Math.sin(t / 18 + k) * 1.4; ctx.save(); ctx.translate(Math.round(x), Math.round(y + b)); ctx.rotate(k % 2 ? 0.2 : -0.24); ocR(PLO, -10, -3, 20, 6); ocR('#9ac04a', -9, -2, 18, 4); ocR('#d4e88a', -9, -2, 18, 1); for (const q of [-4, 2]) ocR('#5a7a2a', q, -2, 1, 4); ocE('#fff3c4', 9, 0, 1.4, 2); ctx.restore(); },
+  anise(x, y, t, k) { const b = Math.sin(t / 20 + k) * 1.2, a0 = t / 90 + k; for (let i = 0; i < 8; i++) { const a = a0 + i * 0.785; ocL('#4a2412', 2.4, [x, y + b, x + Math.cos(a) * 6, y + b + Math.sin(a) * 3.4]); } for (let i = 0; i < 8; i++) { const a = a0 + i * 0.785; ocR('#e0a060', x + Math.cos(a) * 4, y + b + Math.sin(a) * 2.4, 1, 1); } ocE('#8a4a20', x, y + b, 1.6); },
+  stick(x, y, t, k) { const b = Math.sin(t / 16 + k) * 1.3; ctx.save(); ctx.translate(Math.round(x), Math.round(y + b)); ctx.rotate(k % 2 ? -0.35 : 0.3); ocR(PLO, -9, -3, 18, 6); ocR('#a85a28', -8, -2, 16, 4); ocR('#d88a4a', -8, -2, 16, 1); ocR('#6a3414', -8, 1, 16, 1); ctx.restore(); },
+  croc(x, y, t, k, q) {   /* two eyes on the water, and now and then: SNAP */
+    const T0 = 210 + k * 29, u = ((t + k * 97) % T0) / T0, d = k % 2 ? -1 : 1, up = u < 0.5 ? 0 : u < 0.6 ? (u - 0.5) * 10 : u < 0.84 ? 1 : Math.max(0, 1 - (u - 0.84) * 9), gape = u > 0.62 && u < 0.8 ? Math.min(1, (u - 0.62) * 14) : 0, g = q.skin || ['#4f7a34', '#86b05a', '#2e4e24'], yy = Math.round(y + 3 - up * 9);
+    ctx.save(); ctx.translate(Math.round(x), 0); ctx.scale(d, 1); ocE(PLO, -7, yy - 1, 9.4, 5.4); ocE(g[0], -7, yy - 1, 8.4, 4.4); if (up > 0.05) { const a = gape * 9; ocP(PLO, [-3, yy - 4, 21, yy - 2 - a, 22, yy + 2 - a, -2, yy + 3]); ocP(g[0], [-3, yy - 3, 20, yy - 1 - a, 21, yy + 1 - a, -2, yy + 2]); ocP(g[1], [-3, yy - 3, 20, yy - 1 - a, 14, yy - a * 0.7, -2, yy - 1]);
+      ocP(PLO, [-5, yy + 1, 20, yy + 2 + a * 0.4, 20, yy + 6 + a * 0.4, -5, yy + 7]); ocP(g[1], [-4, yy + 2, 19, yy + 3 + a * 0.4, 18, yy + 5 + a * 0.4, -4, yy + 6]); if (a > 1) ocP('#c8504a', [-2, yy + 1.5, 16, yy + 1 - a * 0.8, 17, yy + 2 + a * 0.3]); for (let i = 0; i < 5; i++) { ocP('#ffffff', [2 + i * 4, yy + 2 - a * (0.2 + i * 0.2), 4 + i * 4, yy + 5 - a * (0.2 + i * 0.2), 6 + i * 4, yy + 2 - a * (0.2 + i * 0.2)]); } ocR(PLO, 18, yy - 3 - a, 2, 1); }
+    for (let i = 0; i < 3; i++) ocP(g[2], [-14 + i * 4, yy - 4, -12 + i * 4, yy - 7, -10 + i * 4, yy - 4]); ocE(PLO, -4, yy - 5, 3.4); ocE('#ffe45c', -4, yy - 5.4, 2.4); ocR(PLO, -4, yy - 7, 1, 4); ctx.restore(); ocR('rgba(255,255,255,.55)', x - 15, y + 2, 7, 1); ocR('rgba(255,255,255,.55)', x + 7, y + 3, 8, 1);
+  },
+  crab(x, y, t, k) {
+    const s = Math.sin(t / 30 + k * 2) * 5, u = Math.max(0, Math.sin(t / 22 + k * 1.7)), X = Math.round(x + s), Y = Math.round(y + 2 - u * 6), o = Math.sin(t / 5 + k) > 0 ? 2 : 0; for (const d of [-1, 1]) { ocL(PLO, 4, [X + d * 5, Y, X + d * 10, Y - 5]); ocL('#e8542e', 2.2, [X + d * 5, Y, X + d * 10, Y - 5]); ocE(PLO, X + d * 11, Y - 8, 4.4); ocE('#ff7a4a', X + d * 11, Y - 8, 3.4); ocP('#3a2418', [X + d * 11, Y - 8, X + d * 11 - 1 - o, Y - 13, X + d * 11 + 1 + o, Y - 13]); ocR(PLO, X + d * 2 - 1, Y - 8, 2, 4); ocE('#ffffff', X + d * 2, Y - 8, 1.6); ocR(PLO, X + d * 2, Y - 8, 1, 1); }
+    ocE(PLO, X, Y, 8, 5); ocE('#e8542e', X, Y, 7, 4); ocE('#ff9a6a', X - 1, Y - 1.4, 4.4, 1.7);
+  },
+  diya(x, y, t, k) { const b = Math.sin(t / 17 + k) * 1.4; ocP(PLO, [x - 8, y - 3 + b, x + 8, y - 3 + b, x + 4, y + 4 + b, x - 4, y + 4 + b]); ocP('#c86a34', [x - 7, y - 2 + b, x + 7, y - 2 + b, x + 3, y + 3 + b, x - 3, y + 3 + b]); ocR('#ffe08a', x - 6, y - 3 + b, 12, 1); PLB.flame(x, y - 3 + b, 4, t, '#ff7a2c', '#ffd35c', '#ffffff'); },
+  brolly(x, y, t, k) { const b = Math.sin(t / 13 + k) * 2, r = Math.sin(t / 19 + k) * 0.25; ctx.save(); ctx.translate(Math.round(x), Math.round(y + b)); ctx.rotate(3.14 + r); ocE(PLO, 0, 0, 13, 10, 0, 3.14, 6.283); for (let i = 0; i < 4; i++) ocP(i % 2 ? '#ffffff' : '#e8465a', [-12 + i * 6, 0, -6 + i * 6, 0, 0, -9]); ocL(PLO, 1.6, [0, 0, 0, 10, 3, 12]); ctx.restore(); },
+  can(x, y, t, k) { const b = Math.sin(t / 15 + k) * 1.8; ctx.save(); ctx.translate(Math.round(x), Math.round(y + b)); ctx.rotate(Math.sin(t / 22 + k) * 0.4); ocR(PLO, -6, -7, 12, 13); ocR('#4a90c8', -5, -6, 10, 11); ocR('#a0d4f0', -5, -6, 2, 11); ocR(PLO, -5, -7, 10, 1); ctx.restore(); },
+  rock(x, y, k) { const h = 15 + k * 7 % 9; ocP(PLO, [x - 14, y + 60, x - 7, y - h * 0.5, x + 1, y - h - 2, x + 7, y - h * 0.4, x + 14, y + 60]); ocP('#5a6070', [x - 13, y + 60, x - 6, y - h * 0.4, x + 1, y - h, x + 6, y - h * 0.3, x + 13, y + 60]); ocP('#8a94a8', [x - 13, y + 60, x - 6, y - h * 0.4, x + 1, y - h, x - 1, y + 2, x - 6, y + 60]); },
+  spray(x, y, t, k) { for (let i = 0; i < 3; i++) ocE('#ffffff', x - 6 + i * 6, y + 2 + Math.sin(t / 8 + i + k) * 1.2, 4, 1.8); const u = (t + k * 40) % 90 / 90; if (u < 0.5) { ctx.globalAlpha = 1 - u * 2; for (let i = -3; i < 4; i++) ocE('#ffffff', x + i * (3 + u * 5), y - 2 - Math.sin(Math.min(1, u * 2.4) * Math.PI) * (16 - Math.abs(i) * 4), 2.4); ctx.globalAlpha = 1; } },
+  sign(x, y, t, k) { const b = Math.sin(t / 19 + k), on = plH(Math.floor(t / 7), k) > 0.3; ctx.save(); ctx.translate(Math.round(x), Math.round(y - 5 + b)); ctx.rotate(-0.28); ocR(PLO, -14, -8, 28, 16); ocR('#2a2440', -13, -7, 26, 14); const c = on ? '#ff5aa8' : '#7a3a5c'; ocL(c, 1.6, [-9, 4, -9, -4, -4, 4, -4, -4]); ocL(on ? '#5af0ff' : '#2a6070', 1.6, [1, -4, 9, -4, 1, 4, 9, 4]); ctx.restore(); if (on) glowDisc(x, y - 6, 24, 'rgba(255,90,170,.4)', 0.8); PLB.zap(x + 10, y - 4, t, k, '#7ae8ff'); },
+  noodle(x, y, t, k) { const b = Math.sin(t / 24 + k); for (let i = 0; i < 3; i++) { const p = []; for (let j = 0; j < 7; j++) p.push(x - 13 + j * 4.4, y + 2 + i * 3 + b + Math.sin(j * 1.3 + i * 2 + k) * 2.2); ocL('#b8742c', 3, p); ocL('#ffe49a', 1.8, p); } },
+  egg(x, y, t, k) { const b = Math.sin(t / 18 + k) * 1.4; ocE(PLO, x, y + b, 8, 5.4); ocE('#fff6e4', x, y + b, 7, 4.4); ocE('#ff9a2c', x + 0.5, y + 0.4 + b, 3.6, 2.5); ocE('#ffd07a', x, y - 0.4 + b, 1.4, 0.8); },
+  naruto(x, y, t, k) { const b = Math.sin(t / 21 + k) * 1.3; for (let i = 0; i < 8; i++) ocE(PLO, x + Math.cos(i * 0.785) * 6, y + b + Math.sin(i * 0.785) * 3.6, 2.6); for (let i = 0; i < 8; i++) ocE('#ffffff', x + Math.cos(i * 0.785) * 5.6, y + b + Math.sin(i * 0.785) * 3.2, 2); ocE('#ffffff', x, y + b, 5.6, 3.4); ocL('#ff6a9a', 1.4, [x + 3, y + b, x + 1, y - 2 + b, x - 2.6, y - 0.6 + b, x - 1.4, y + 1.6 + b, x + 0.8, y + 0.6 + b]); },
+  whisk(x, y, t, k) { const a = Math.sin(t / 5) * 0.16; ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(a + 0.2); ocR(PLO, -4, -24, 8, 14); ocR('#e0c078', -3, -23, 6, 12); ocR('#fff0b8', -3, -23, 2, 12); ocR('#7a3a5a', -3, -13, 6, 2); for (let i = -2; i < 3; i++) ocL('#d8b468', 1.2, [i, -11, i * 2.4, -4, i * 1.6, 3]); ctx.restore(); ocE('#e0f4a8', x, y + 2, 12 + Math.sin(t / 6) * 2, 3); },
+  floe(x, y, t, k) { const b = Math.sin(t / 26 + k) * 1.2, X = Math.round(x), Y = Math.round(y + b), w = 11 + k * 5 % 6; ocP(PLO, [X - w - 1, Y - 1, X - w + 4, Y - 6, X + w - 2, Y - 5, X + w + 1, Y, X + w - 5, Y + 5, X - w + 3, Y + 4]); ocP('#a8d4f0', [X - w, Y - 1, X - w + 4, Y - 5, X + w - 2, Y - 4, X + w, Y, X + w - 5, Y + 4, X - w + 3, Y + 3]); ocP('#ffffff', [X - w + 1, Y - 1, X - w + 4, Y - 5, X + w - 2, Y - 4, X + w - 2, Y - 1]); PLB.spike(X + (k % 2 ? 3 : -4), Y - 3, 7, 10, '#c8e8fa', '#ffffff', '#4a7aa8'); },
+  kappa(x, y, t, k) {   /* the water imp of the old stories: a bowl of water on his head, and cold hands */
+    const u = Math.sin(t / 34 + k * 2.4), up = clamp(u * 1.6, 0, 1), Y = Math.round(y + 7 - up * 14), X = Math.round(x + Math.sin(t / 60 + k) * 4); if (up > 0) { for (const d of [-1, 1]) { ocL(PLO, 4, [X + d * 8, y + 3, X + d * 12, Y + 1]); ocL('#5aa86a', 2.4, [X + d * 8, y + 3, X + d * 12, Y + 1]); ocE(PLO, X + d * 12, Y, 3.4); ocE('#7ac88a', X + d * 12, Y, 2.6); } } for (let i = -3; i < 4; i++) ocL(PLO, 2.4, [X + i * 2, Y - 6, X + i * 3.2, Y - 1]); ocE(PLO, X, Y, 8.4, 7.4); ocE('#5aa86a', X, Y, 7.4, 6.4); ocE('#8ad89a', X - 1, Y + 1, 5, 3.4); ocE(PLO, X, Y - 6, 7, 2.8); ocE('#d8f4ff', X, Y - 6.4, 5.8, 1.8); ocE('#5ab0e0', X, Y - 6, 4.4, 1); for (const d of [-1, 1]) { ocE('#ffffff', X + d * 3, Y - 1.6, 2.2); ocR(PLO, X + d * 3, Y - 2, 1, 2); } ocP(PLO, [X - 3, Y + 1.6, X + 3, Y + 1.6, X, Y + 5]); ocP('#ffc83c', [X - 2, Y + 2, X + 2, Y + 2, X, Y + 4.2]); },
+  chili(x, y, t, k) { const b = Math.sin(t / 17 + k) * 1.4, d = k % 2 ? 1 : -1; ocL(PLO, 6, [x - 7 * d, y - 1 + b, x, y + 1.4 + b, x + 7 * d, y - 2 + b]); ocL('#e8281e', 4, [x - 7 * d, y - 1 + b, x, y + 1.4 + b, x + 6 * d, y - 1.6 + b]); ocL('#ff8a6a', 1, [x - 6 * d, y - 2 + b, x, y + 0.2 + b]); ocL('#3f9a3a', 2.4, [x - 7 * d, y - 1 + b, x - 11 * d, y - 4 + b]); },
+  spoon(x, y, t, k) { const a = Math.sin(t / 22 + k) * 0.14 + (k % 2 ? 0.4 : -0.4); ctx.save(); ctx.translate(Math.round(x), Math.round(y + 2)); ctx.rotate(a); ocR(PLO, -2.4, -30, 5, 30); ocR('#d89a54', -1.4, -29, 3, 29); ocR('#ffd8a0', -1.4, -29, 1, 29); for (const q of [-24, -20]) ocR('#e8465a', -1.4, q, 3, 2); ocE(PLO, 0, 1, 6, 4); ocE('#c07a3a', 0, 1, 5, 3); ctx.restore(); },
+  nut(x, y, t, k) { const b = Math.sin(t / 14 + k); for (let i = 0; i < 5; i++) { const X = x - 7 + plH(k, i) * 14, Y = y + 1 + b + plH(k + 3, i) * 3; ocE(PLO, X, Y, 2.4, 1.6); ocE('#ffeec0', X, Y - 0.3, 1.6, 1); } },
+  veg(x, y, t, k) { const b = Math.sin(t / 19 + k) * 1.3; if (k % 3 === 0) { ocE(PLO, x, y + b, 7, 4.6); ocE('#4aa83c', x, y + b, 6, 3.8); ocE('#d8f08a', x, y + b, 4.8, 2.9); for (let i = 0; i < 6; i++) ocL('#8ac84a', 0.8, [x, y + b, x + Math.cos(i) * 4.4, y + b + Math.sin(i) * 2.6]); } else { ocE(PLO, x, y + b, 6, 4); ocE(k % 3 === 1 ? '#ffffff' : '#ff6a4a', x, y + b, 5, 3.2); ocE(k % 3 === 1 ? '#e8c8f0' : '#c8301e', x, y + b, 3, 1.8); ocE(k % 3 === 1 ? '#ffffff' : '#ffd07a', x, y + b, 1.4, 0.9); } },
+  snap(x, y, t, k) {   /* a plant with teeth: it opens, it waits, it shuts */
+    const u = ((t + k * 43) % 130) / 130, o = u < 0.6 ? 0.85 + Math.sin(t / 9 + k) * 0.12 : u < 0.66 ? 0.85 - (u - 0.6) * 14 : u < 0.8 ? 0.02 : (u - 0.8) * 4.2, X = Math.round(x + Math.sin(t / 30 + k) * 2), Y = Math.round(y - 10 - (k % 2) * 4); ocL(PLO, 5, [x, y + 14, x + 3, y, X, Y]); ocL('#4a9a3c', 3, [x, y + 14, x + 3, y, X, Y]); ocP('#6ac04a', [x + 2, y + 2, x + 12, y - 4, x + 14, y + 1]);
+    for (const s of [-1, 1]) { ctx.save(); ctx.translate(X, Y); ctx.rotate(s * o * 0.9 - (s < 0 ? 0.3 : -0.3)); ocE(PLO, s * 1, -6, 6.4, 8.4); ocE('#7ad04a', s * 1.4, -6, 5.2, 7.2); ocE('#ff5a7a', -s * 0.6, -6, 3.2, 5.8); for (let i = 0; i < 4; i++) ocP('#fffbe8', [-s * 2.2, -11 + i * 3, -s * 6, -10 + i * 3, -s * 2.2, -8.6 + i * 3]); ctx.restore(); } },
+  bone(x, y, t, k) { if (k % 2) { for (let i = 0; i < 4; i++) { ctx.strokeStyle = PLO; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x + i * 6 - 8, y + 6, 5, 16 - i * 2, 0, 3.5, 5.6); ctx.stroke(); ctx.strokeStyle = '#f4e8cc'; ctx.lineWidth = 2; ctx.stroke(); } ctx.lineWidth = 1; } else { ocE(PLO, x, y - 5, 9, 7.4); ocE('#f4e8cc', x, y - 5, 8, 6.4); ocP(PLO, [x + 4, y - 7, x + 19, y - 3, x + 18, y + 3, x + 2, y + 2]); ocP('#f4e8cc', [x + 4, y - 6, x + 18, y - 2, x + 17, y + 2, x + 2, y + 1]); ocE(PLO, x + 1, y - 6, 2.4); ocR(PLO, x + 14, y - 3, 2, 1); for (let i = 0; i < 4; i++) ocP('#ffffff', [x + 6 + i * 3, y + 1, x + 7.4 + i * 3, y + 5, x + 8.8 + i * 3, y + 1]); } },
+  marigold(x, y, k, s) { const c = k % 3 ? '#ff9a1e' : '#ffc82c'; ocE(PLO, x, y, 5.4 * s, 4.6 * s); for (let i = 0; i < 8; i++) ocE(c, x + Math.cos(i * 0.785) * 3 * s, y + Math.sin(i * 0.785) * 2.5 * s, 1.9 * s); ocE(ocLit(c, 0.35), x, y, 2 * s, 1.7 * s); },
+  toast(x, y, t, k) { const b = Math.sin(t / 20 + k) * 1.4; ocP(PLO, [x - 11, y - 3 + b, x + 11, y - 4 + b, x + 10, y + 4 + b, x - 10, y + 4 + b]); ocP('#c87a34', [x - 10, y - 2 + b, x + 10, y - 3 + b, x + 9, y + 3 + b, x - 9, y + 3 + b]); ocP('#ffd860', [x - 10, y - 3 + b, x + 10, y - 4 + b, x + 7, y + b, x + 5, y + 3 + b, x + 3, y + b, x - 4, y + b, x - 6, y + 4 + b, x - 8, y + b]); ocR('#fff4b0', x - 7, y - 3 + b, 9, 1); },
+  buoy(x, y, t, k) { const b = Math.sin(t / 12 + k) * 2.4; ctx.save(); ctx.translate(Math.round(x), Math.round(y + b)); ctx.rotate(Math.sin(t / 17 + k) * 0.3); ocE(PLO, 0, 0, 8, 7); ocE('#e8364b', 0, 0, 7, 6); ocR('#ffffff', -7, -1, 14, 3); ocR(PLO, -1, -14, 2, 8); ocP('#ffd35c', [1, -14, 9, -11, 1, -8]); ctx.restore(); },
+  post(x, y, t, k) { ocR(PLO, x - 5, y - 13, 10, 40); ocR('#6a4a30', x - 4, y - 12, 8, 40); ocR('#a07a50', x - 4, y - 12, 2, 40); ocR('#3f7a4a', x - 4, y + 2, 8, 4); ocR(PLO, x - 5, y - 8, 10, 3); ocR('#8a94a8', x - 4, y - 7, 8, 1); ocE('#ffffff', x, y + 1, 7 + Math.sin(t / 6 + k), 1.8); },
+  ghost(x, y, t, k) { const u = Math.sin(t / 40 + k * 2.1), Y = Math.round(y - 3 - Math.max(0, u) * 13), X = Math.round(x + Math.sin(t / 33 + k) * 5); ctx.globalAlpha = 0.5 + Math.max(0, u) * 0.45; ocP('#e8fff0', [X - 7, Y + 12, X - 7, Y - 2, X - 4, Y - 8, X + 4, Y - 8, X + 7, Y - 2, X + 7, Y + 12, X + 3, Y + 8, X, Y + 12, X - 3, Y + 8]); for (const d of [-1, 1]) ocE('#24403a', X + d * 2.6, Y - 2, 1.5, 2.2); ocE('#24403a', X, Y + 3, 1.6, u > 0.5 ? 2.6 : 1); ctx.globalAlpha = 1; },
+  bee(x, y, t, k) { const X = x + Math.sin(t / 21 + k * 2) * 13, Y = y - 16 + Math.sin(t / 13 + k * 3) * 7, d = Math.cos(t / 21 + k * 2) > 0 ? 1 : -1; ocE('rgba(230,246,255,.85)', X - 1, Y - 4, 2.4, frame % 4 < 2 ? 3 : 1.4); ocE(PLO, X, Y, 4.4, 3.4); ocE('#ffd02c', X, Y, 3.6, 2.6); ocR(PLO, X - 1, Y - 3, 1, 5); ocR(PLO, X + 1, Y - 3, 1, 5); ocR(PLO, X + d * 3, Y - 1, 1, 1); ocP(PLO, [X - d * 4, Y - 1, X - d * 7, Y, X - d * 4, Y + 1]); },
+  bucket(x, y, t, k) { const b = Math.sin(t / 40 + k) * 1.5; ctx.save(); ctx.translate(Math.round(x), Math.round(y + b)); ctx.rotate(-0.4); ocP(PLO, [-8, -9, 8, -9, 6, 6, -6, 6]); ocP('#e8465a', [-7, -8, 7, -8, 5, 5, -5, 5]); ocR('#ffe08a', -6, -4, 12, 2); ocL(PLO, 1.4, [-7, -9, 0, -16, 7, -9]); ctx.restore(); },
+  fork(x, y, t, k) { const a = Math.sin(t / 25 + k) * 0.12 + (k % 2 ? 0.45 : -0.4); ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(a); ocR(PLO, -1.6, -30, 4, 24); ocR('#c8d0e0', -0.6, -29, 2, 23); ocR(PLO, -2.6, -36, 6, 11); ocR(k % 2 ? '#e8465a' : '#3f8ad0', -1.6, -35, 4, 9); ocR(PLO, -6, -9, 12, 11); ocR('#d8954a', -5, -8, 10, 9); ocR('#ffe0a0', -5, -8, 10, 3); ocP('#ffe45c', [-6, -2, 6, -2, 5, 5, 2, 1, -1, 6, -4, 1]); ctx.restore(); },
+  brush(x, y, t, k) { const a = Math.sin(t / 24 + k) * 0.14 + (k % 2 ? 0.5 : -0.5); ctx.save(); ctx.translate(Math.round(x), Math.round(y + 2)); ctx.rotate(a); ocR(PLO, -2, -34, 5, 24); ocR(k % 2 ? '#3f8ad0' : '#e8a03c', -1, -33, 3, 23); ocR(PLO, -3, -12, 7, 6); ocR('#c8d0e0', -2, -11, 5, 4); ocP(PLO, [-4, -7, 5, -7, 1, 4]); ocP(['#ffd84a', '#ff5a7a', '#5ad0f0'][k % 3], [-3, -6, 4, -6, 1, 2]); ctx.restore(); },
+  bulb(x, y, k, on) { ocE(PLO, x, y, 5.4); ocE(on ? '#ffe89a' : '#c89a4a', x, y, 4.4); ocE(on ? '#ffffff' : '#e8c88a', x - 1, y - 1, 1.6); ocR(PLO, x - 2.4, y + 4, 5, 4); ocR('#8a94a8', x - 1.4, y + 4, 3, 3); },
+  cactus(x, y, k) {
+    const c = '#3f9a4a', l = '#8ad06a', d = '#246a3a', f = ['#ff6fae', '#ffd35c', '#ff7a4a'][k % 3];
+    if (k % 3 === 0) { const h = 25 + k % 4 * 3; ocR(PLO, x - 5, y - h, 10, h + 30); ocE(PLO, x, y - h, 5, 4); ocR(c, x - 4, y - h, 8, h + 30); ocE(c, x, y - h, 4, 3); ocR(l, x - 3, y - h, 1, h + 30); ocR(d, x + 1, y - h, 1, h + 30); for (const s of [-1, 1]) { ocL(PLO, 7, [x + s * 4, y - h * 0.4, x + s * 10, y - h * 0.4, x + s * 10, y - h * 0.75]); ocL(c, 5, [x + s * 4, y - h * 0.4, x + s * 10, y - h * 0.4, x + s * 10, y - h * 0.75]); } for (let i = 0; i < 9; i++) ocR('#fffbe0', x - 6 + (i % 3) * 5, y - h + 3 + i * 3, 2, 1); ocE(f, x, y - h - 3, 3, 2); }
+    else if (k % 3 === 1) { for (const [a, b, r] of [[0, 0, 7], [-6, -10, 6], [6, -11, 6.4], [1, -20, 5]]) { ocE(PLO, x + a, y + b, r + 1, r + 2); ocE(c, x + a, y + b, r, r + 1); ocE(l, x + a - 1.4, y + b - 2, r * 0.5, r * 0.6); for (let i = 0; i < 4; i++) ocR('#fffbe0', x + a - r + 2 + i * 3, y + b - 3 + (i % 2) * 5, 1, 2); } ocE(f, x + 1, y - 26, 3, 2); ocE(f, x - 7, y - 17, 2.4, 1.8); }
+    else { ocE(PLO, x, y - 3, 11, 12); ocE(c, x, y - 3, 10, 11); for (let i = -2; i < 3; i++) { ocL(i % 2 ? l : d, 1.4, [x + i * 1.4, y - 13, x + i * 4.2, y - 2, x + i * 3, y + 7]); ocR('#fffbe0', x + i * 4, y - 6, 1, 3); ocR('#fffbe0', x + i * 3.6, y + 1, 1, 3); } ocE(f, x, y - 14, 4, 2.4); ocE('#ffffff', x, y - 14.6, 1.4, 0.8); }
+  },
+  agave(x, y, k) { const c = k % 2 ? '#4a9a8c' : '#5aa86a', l = ocLit(c, 0.35); for (const i of [-3, 3, -2, 2, -1, 1, 0]) { const a = i * 0.34, h = 30 - Math.abs(i) * 3; ocP(PLO, [x - 4, y + 6, x + Math.sin(a) * h, y + 4 - Math.cos(a) * h - 2, x + 4, y + 6]); ocP(c, [x - 3, y + 6, x + Math.sin(a) * h, y + 4 - Math.cos(a) * h, x + 3, y + 6]); ocL(l, 1, [x - 1, y + 4, x + Math.sin(a) * h * 0.86, y + 4 - Math.cos(a) * h * 0.86]); ocR('#ff7a5a', x + Math.sin(a) * h - 1, y + 3 - Math.cos(a) * h, 2, 2); } },
+  rose(x, y, k) { const c = ['#e8283e', '#ff5a7a', '#c81e3c'][k % 3]; ocE(PLO, x, y, 6, 5.4); ocE(c, x, y, 5, 4.4); ocE(ocLit(c, 0.3), x - 1, y - 1, 3, 2.4); ocL(ocLit(c, -0.35), 1, [x - 2, y, x, y - 2, x + 2, y, x, y + 1.4]); }
+};
+/* THE HOLES. w: the small word when he falls in; c: [deep, body, light, shine]; bits: what flies up; snd: how it sounds;
+   kind: 'wet' (waves) | 'dust' (heaps of powder, sand) | 'bed' (things that poke) | 'deep' (a dark drop) | 'fog'; boil: bubbles; steam, puff: how much of it, sc: its colour; on: what is in it (PLT), gap: how far apart;
+   still(w, k): painted once, y 0 is the surface, the hole's edge (the ground he stands on) is at -20 and the picture's foot at 60; live(X, w, y, t, k): every frame */
+const S2_PITS = {
+  /* India */
+  syrup: { w: 'HOT SYRUP!', c: ['#5a2408', '#b8620f', '#eb9a2c', '#ffe9a0'], bits: ['#ffd36a', '#d8801c'], snd: 'goo', boil: 1, steam: 1, on: ['cane'] },   /* sugar cane boiled down to brown sugar, as they do it in Punjab */
+  chai: { w: 'HOT CHAI!', c: ['#5c2c14', '#b0703c', '#d8a066', '#fff0d4'], bits: ['#fff0d4', '#c88a50'], snd: 'goo', boil: 1, steam: 1.4, on: ['anise', 'stick'] },
+  spice: { w: 'ACHOO!', kind: 'dust', c: ['#7a1a10', '#d8401a', '#f59a24', '#ffd84a'], bits: ['#ff8a2c', '#e8361e'], snd: 'poof', puff: 1, heaps: ['#e8401c', '#f59a24', '#ffcf3a', '#c82a1e'],
+    still(w, k) { const x = k % 2 ? w - 15 : 15; ctx.save(); ctx.translate(x, -4); ctx.rotate(k % 2 ? 0.7 : -0.7); ocR(PLO, -3, -15, 6, 14); ocR('#f0c050', -2, -14, 4, 13); ocR('#fff0b0', -2, -14, 1, 13); ocE(PLO, 0, 1, 7, 6); ocE('#d8a030', 0, 1, 6, 5); ocE('#ff7a2c', 0, 0, 4.4, 3); ctx.restore(); } },
+  dye: { w: 'SPLOTCH!', cs: [['#0e4a5c', '#1a9ab0', '#4fd0d8', '#dcffff'], ['#8a4a08', '#eca01c', '#ffcf4a', '#fff6cc'], ['#6a1024', '#d8304a', '#ff6a6a', '#ffe0d8'], ['#1c4a1c', '#4aa83a', '#8ad860', '#f0ffd0']], bits: ['#4fd0d8', '#ffcf4a'], snd: 'goo', boil: 1, on: ['stick'],   /* the printers' dye pots, every hole another colour */
+    still(w, k) { const c = [['#e8465a', '#ffd8b0'], ['#2a7ac0', '#e0f4ff'], ['#f0a02c', '#fff4c8'], ['#d8407a', '#ffe0ec']][k % 4]; for (const [x, h] of [[k % 2 ? 1 : w - 15, 19]]) { ocR(PLO, x - 1, -21, 16, h + 2); ocR(c[0], x, -20, 14, h); for (let y = -17; y < h - 24; y += 7) { ocR(c[1], x, y, 14, 1); for (let q = 2; q < 13; q += 4) { ocR(c[1], x + q, y + 2, 2, 2); ocR(c[1], x + q + 1, y + 1, 1, 4); } } ocR(ocLit(c[0], -0.3), x + 12, -20, 2, h); } } },
+  moat: { w: 'SNAP!', c: ['#12302a', '#2c6a52', '#5aa87a', '#d8f8d0'], bits: ['#8ad8a0', '#ffffff'], snd: 'splash', on: ['croc'], gap: 46, skin: ['#5a8a3c', '#9ac462', '#2e4e24'] },
+  oil: { w: 'HOT OIL!', c: ['#4a1c08', '#a8560c', '#f0a424', '#fff2b0'], bits: ['#ffd35c', '#ff7a2c'], snd: 'fire', glow: '255,180,70', on: ['diya'], gap: 30, live(X, w, y, t) { for (let i = 0; i * 11 < w - 8; i++) PLB.flame(X + 7 + i * 11, y + 1 + plWave(X + i * 11, 0, t, 1), 4 + (i * 5 % 4), t + i * 9, '#ff6a1c', '#ffc83c', '#fffbe0'); } },   /* the lamps' oil, alight */
+  crabs: { w: 'PINCH!', c: ['#3a2618', '#6e4c30', '#98704a', '#d8b888'], bits: ['#e8542e', '#98704a'], snd: 'goo', boil: 0.5, on: ['crab'], gap: 24 },
+  swamp: { w: 'SNAP!', c: ['#20240e', '#4e5a28', '#7a8a44', '#d0d898'], bits: ['#a8b868', '#ffffff'], snd: 'splash', on: ['croc'], gap: 44, skin: ['#6a7a3c', '#a4b060', '#3e4a22'], still(w, k) { for (const [x, d] of [[2, 1], [w - 2, -1]]) for (let i = 0; i < 3; i++) { ocL(PLO, 4, [x, -18 + i * 6, x + d * (7 + i * 3), -6 + i * 3, x + d * (8 + i * 4), 64]); ocL('#8a6a48', 2, [x, -18 + i * 6, x + d * (7 + i * 3), -6 + i * 3, x + d * (8 + i * 4), 64]); } } },
+  drain: { w: 'WHOOSH!', c: ['#2a3440', '#586a72', '#8ea2a4', '#eef6f0'], bits: ['#dcecec', '#8ea2a4'], snd: 'splash', on: ['brolly', 'can'], gap: 34, live(X, w, y, t) { PLB.rush(X, w, y, 26, t, '#c4d4d4', Math.ceil(w / 6), 3.2); PLB.whirl(X + w / 2, y + 7, Math.min(20, w * 0.32), t, '#eef6f0', '#3a4850'); } },   /* the monsoon runs away down the street's drain */
+  surf: { w: 'SPLASH!', c: ['#123a4c', '#2a6e84', '#5aa8b4', '#ffffff'], bits: ['#ffffff', '#a8e0ec'], snd: 'splash', on: ['spray'], gap: 24, amp: 3, still(w, k) { const n = Math.max(1, Math.floor((w - 12) / 24)); for (let i = 0; i < n; i++) PLT.rock((w - n * 24) / 2 + (i + 0.5) * 24, 1, i + k); } },
+  /* Japan */
+  neon: { w: 'BZZZT!', c: ['#0c0a24', '#1c1a4c', '#3c3a8c', '#9ae8ff'], bits: ['#7ae8ff', '#ff5aa8'], snd: 'zap', on: ['sign'], gap: 60, live(X, w, y, t) { const C = ['#ff4aa0', '#3ae0ff', '#ffe04a', '#a86aff']; for (let i = 0; i * 9 < w - 6; i++) for (let j = 0; j < 7; j++) { const s = Math.sin(t / 9 + j * 1.4 + i) * 2.4; ctx.globalAlpha = 0.75 - j * 0.09; ocR(C[(i * 3 + 1) % 4], X + 4 + i * 9 + s, y + 5 + j * 4, 4 - j * 0.3, 2); } ctx.globalAlpha = 1; PLB.zap(X + w * 0.3, y, t, 3, '#ff7ac0'); PLB.zap(X + w * 0.8, y, t, 5, '#7ae8ff'); } },   /* the lights of the city in a dark canal, and a sign that fell in */
+  rails: { w: 'WHOOSH!', kind: 'deep', c: ['#14141c', '#3a3a48', '#5a5a6c', '#ffe45c'], bits: ['#ffe45c', '#9ae0ff'], snd: 'zap',   /* the track, rushing by under the train */
+    live(X, w, y, t) { const v = (t * 7) % 22; for (let i = 0; i < 26; i++) ocR(i % 2 ? '#6a6a7c' : '#4a4a5a', X + ((plH(i, 3) * (w + 20) - t * 7) % (w + 20) + w + 20) % (w + 20) - 10, y + 8 + plH(i, 8) * 18, 5, 2); for (let x = -v; x < w + 22; x += 22) { ocR(PLO, X + x, y + 11, 13, 6); ocR('#8a7a68', X + x + 1, y + 12, 11, 4); ocR('#b8a68c', X + x + 1, y + 12, 11, 1); } ocR(PLO, X, y + 5, w, 5); ocR('#aab4c8', X, y + 6, w, 3); ocR('#ffffff', X, y + 6, w, 1); for (let i = 0; i < 5; i++) ocR('rgba(220,232,255,.5)', X + ((i * 47 - t * 9) % (w + 40) + w + 40) % (w + 40) - 40, y - 12 + i * 5, 26, 1); PLB.zap(X + w * 0.25, y + 5, t, 2, '#9ae0ff'); PLB.zap(X + w * 0.7, y + 5, t, 6, '#ffe45c'); },
+    still(w) { for (let x = 0; x < w; x += 12) { ocP('#ffd02c', [x, -4, x + 6, -4, x + 2, 1, x - 4, 1]); ocP(PLO, [x + 6, -4, x + 12, -4, x + 8, 1, x + 2, 1]); } } },
+  shoots: { w: 'POKE!', kind: 'bed', c: ['#0e2414', '#1c3c20', '#3a6a34', '#d8f0a0'], bits: ['#a8d86a', '#5aa04a'], snd: 'boing', steam: 0.5, sc: '#d8f0d0', still(w) { for (let r = 0; r < 2; r++) for (let i = 0, x = 6 + r * 6; x < w - 4; x += 12, i++) { const h = 24 + plH(i, r + 4) * 9 - r * 5, y = 26 + r * 10; PLB.spike(x, y, 11, h, r ? '#8aca54' : '#5aa044', r ? '#dcf89a' : '#a0d870'); for (let q = 0; q < 3; q++) ocL('#2e5a26', 1, [x - 4 + q * 0.8, y - 4 - q * 8, x, y - 8 - q * 8, x + 4 - q * 0.8, y - 4 - q * 8]); } } },   /* young bamboo, as sharp as a pencil */
+  foxfire: { w: 'FOX FIRE!', kind: 'deep', c: ['#06061c', '#101034', '#24286a', '#7ab8ff'], bits: ['#7ab8ff', '#e0f4ff'], snd: 'fire', glow: '110,170,255', live(X, w, y, t) { for (let i = 0; i * 13 < w - 6; i++) PLB.flame(X + 7 + i * 13, y + 8 + Math.sin(t / 14 + i * 2) * 3, 6 + (i * 7 % 4), t + i * 13, '#2a5ae0', '#6ac0ff', '#ffffff'); for (let i = 0; i < Math.ceil(w / 50); i++) { const u = ((t / 170 + i * 0.37) % 1), x = X + (i + 0.5) * w / Math.ceil(w / 50) + Math.sin(u * 9 + i) * 9; ctx.globalAlpha = Math.sin(u * 3.14); PLB.flame(x, y - 6 - u * 26, 4, t, '#2a5ae0', '#6ac0ff', '#ffffff'); ctx.globalAlpha = 1; } } },   /* the blue lights the foxes make, at the fox shrine */
+  ramen: { w: 'HOT SOUP!', c: ['#6a2c0c', '#c0722a', '#e8a850', '#fff0c0'], bits: ['#ffe49a', '#e8a850'], snd: 'goo', boil: 0.8, steam: 1.3, on: ['noodle', 'egg', 'naruto'], gap: 25 },
+  coolant: { w: 'ZAP!', c: ['#04281e', '#0c7a50', '#3ae08a', '#dcffe8'], bits: ['#6affb0', '#ffffff'], snd: 'zap', glow: '80,255,160', boil: 1, live(X, w, y, t) { PLB.zap(X + w * 0.2, y, t, 1, '#aaffd0'); PLB.zap(X + w * 0.62, y, t, 4, '#aaffd0'); }, still(w) { for (const [x, d] of [[0, 1], [w, -1]]) { ocL(PLO, 6, [x, -12, x + d * 9, -12, x + d * 9, 12]); ocL('#4a5a78', 4, [x, -12, x + d * 9, -12, x + d * 9, 12]); ocL('#a0b4d8', 1, [x, -13, x + d * 8, -13, x + d * 8, 12]); } } },   /* what keeps the robots' brains cool */
+  matcha: { w: 'HOT TEA!', c: ['#26400e', '#5a8a20', '#92c23c', '#eaffb0'], bits: ['#c8f06a', '#eaffb0'], snd: 'goo', boil: 0.7, steam: 1.3, on: ['whisk'], gap: 62 },
+  hell: { w: 'TOO HOT!', c: ['#5c0e0a', '#c03018', '#f0683a', '#ffd8a0'], bits: ['#ff9a5a', '#ffe0b0'], snd: 'goo', boil: 1.6, steam: 2.2, still(w) { for (const [x, d] of [[0, 1], [w, -1]]) for (let i = 0; i < 6; i++) { ocE('#8a6a20', x + d * (i % 3) * 3, -17 + i * 4, 5 - i % 2, 3); ocE('#ffe06a', x + d * (i % 3) * 3, -18 + i * 4, 4 - i % 2, 2); } } },   /* the red springs that are only for looking at */
+  crack: { w: 'BRRR!', kind: 'deep', c: ['#04102c', '#123c74', '#3a86c0', '#e0f8ff'], bits: ['#ffffff', '#9fdcff'], snd: 'ice', steam: 0.6, sc: '#dff2ff', still(w) { for (const [x, d] of [[0, 1], [w, -1]]) { let p = 0; for (let i = 0; i < 8; i++) { const y = -20 + i * 11, n = (8 - i) * Math.min(3.4, w / 24) + plH(i, w + (d > 0 ? 1 : 2)) * 6; ocP(ocMix('#d4f2ff', '#0e3468', i / 8), [x, y, x + d * Math.max(n, p), y, x + d * n, y + 11, x, y + 11]); ocP(ocMix('#ffffff', '#1c5a98', i / 8), [x, y, x + d * Math.max(n, p), y, x + d * (Math.max(n, p) - 4), y + 3, x, y + 3]); p = n; } for (let i = 0; i < 3; i++) PLB.spike(x + d * (5 + i * 7), -19, 6, -(17 - i * 4), '#c8ecff', '#ffffff', '#3a78b0'); ocE('#ffffff', x + d * 3, -20, 8, 3.4); } } },   /* a crack in the ice, blue and very deep */
+  floes: { w: 'BRRR!', c: ['#061a38', '#124a7c', '#2f86b8', '#e8faff'], bits: ['#ffffff', '#a8d4f0'], snd: 'ice', steam: 0.7, sc: '#e8f6ff', on: ['floe'], gap: 27 },
+  kappa: { w: 'KAPPA!', c: ['#0a2620', '#1c5a4a', '#3a9a78', '#d0ffe0'], bits: ['#8ad8a0', '#d8f4ff'], snd: 'splash', on: ['kappa'], gap: 40, still(w) { for (let i = 0; i < Math.floor(w / 34); i++) { const x = 14 + i * 34; ocE(PLO, x, 4, 8, 3.4); ocE('#4aa84a', x, 3.6, 7, 2.6); ocP('#1c5a4a', [x, 3.6, x + 7, 1, x + 7, 5]); } } },
+  petals: { w: 'WHIRL!', c: ['#140a2c', '#33205c', '#6a4494', '#ffd0ea'], bits: ['#ffb0d8', '#ffffff'], snd: 'splash', live(X, w, y, t) { const n = Math.max(1, Math.round(w / 70)); for (let j = 0; j < n; j++) { const x = X + (j + 0.5) * w / n, r = Math.min(26, w * 0.4); PLB.whirl(x, y + 7, r, t, '#ffc0e0', '#8a5ab8'); for (let i = 0; i < 14; i++) { const u = (t / 200 + i / 14) % 1, a = -t / 16 * (1 + u) + i * 2.4, q = (1 - u) * (r + 12); ocR(i % 3 ? '#ffb0d8' : '#ffffff', x + Math.cos(a) * q, y + 7 + Math.sin(a) * q * 0.34 - 2, 3, 2); } } } },
+  /* Mexico */
+  mole: { w: 'HOT MOLE!', c: ['#24100a', '#5a2814', '#8a4826', '#e8b070'], bits: ['#8a4826', '#ffeec0'], snd: 'goo', boil: 1.5, steam: 1.1, on: ['nut', 'chili', 'spoon'], gap: 27 },
+  obsidian: { w: 'SHARP!', kind: 'bed', c: ['#0a0812', '#1c1830', '#3c3458', '#d8ccff'], bits: ['#d8ccff', '#4a4068'], snd: 'boing', glint: '#f0eaff', still(w) { for (let r = 0; r < 2; r++) for (let i = 0, x = 5 + r * 7; x < w - 3; x += 13, i++) { const h = 22 + plH(i, r + 1) * 17 - r * 8, tip = x + (plH(i, r + 5) - 0.5) * 12; PLB.spike(x, 26 + r * 12, 13, h, r ? '#3a3258' : '#241e3a', r ? '#8a7cb8' : '#5a4e84', '#07050c', tip); ocL('#c8b8f8', 1, [x - 2, 22 + r * 12, tip - 0.5, 28 + r * 12 - h]); } } },   /* black volcano glass: Teotihuacan was built on it */
+  salsa: { w: 'HOT SALSA!', c: ['#5a0c08', '#c42414', '#f05a30', '#ffd8a0'], bits: ['#ff7a4a', '#8ad860'], snd: 'goo', boil: 1, steam: 0.6, on: ['veg', 'chili', 'veg'], gap: 20 },
+  tar: { w: 'STICKY TAR!', c: ['#050508', '#17161e', '#34323e', '#8a88a0'], bits: ['#34323e', '#8a88a0'], snd: 'goo', boil: 0.8, on: ['bone'], gap: 44, slow: 1 },   /* a tar pit: how the bones got here */
+  snapper: { w: 'CHOMP!', c: ['#0c2410', '#285a24', '#4e8a3a', '#c8f090'], bits: ['#7ad04a', '#ff5a7a'], snd: 'boing', on: ['snap'], gap: 25 },
+  crystal: { w: 'SHARP!', kind: 'bed', c: ['#04101e', '#0c3a50', '#1f7a94', '#d0fcff'], bits: ['#a8f4ff', '#ffffff'], snd: 'boing', glow: '120,230,255', glint: '#ffffff', still(w) { for (let r = 0; r < 2; r++) for (let i = 0, x = 7 + r * 9; x < w - 5; x += 17, i++) { const h = 26 + plH(i, r + 2) * 18 - r * 12, X = x + (plH(i, r + 7) - 0.5) * 16, y = 28 + r * 14; ocP('#04141e', [x - 6, y, X - 5, y - h + 6, X, y - h - 2, X + 5, y - h + 6, x + 6, y]); ocP('#7adcf0', [x - 5, y, X - 4, y - h + 6, X, y - h, X + 4, y - h + 6, x + 5, y]); ocP('#e0fcff', [x - 5, y, X - 4, y - h + 6, X, y - h, X - 1, y - h + 7, x - 1, y]); ocP('#2f9ab8', [x + 2.5, y, X + 2, y - h + 6, X + 4, y - h + 6, x + 5, y]); } } },   /* the crystals that grow in the caves of Mexico: big, bright and sharp */
+  ofrenda: { w: 'HOT HOT!', kind: 'bed', c: ['#2a0c14', '#6a2418', '#b8501c', '#ffe08a'], bits: ['#ff9a1e', '#ffe08a'], snd: 'fire', glow: '255,170,60', still(w) { for (let i = 0, x = 4; x < w; x += 7, i++) for (let r = 0; r < 4; r++) PLT.marigold(x + (r % 2) * 4 - 1, 5 + r * 8 + plH(i, r) * 3, i + r, 1); for (let i = 0, x = 8; x < w - 4; x += 13, i++) { const h = 11 + plH(i, 3) * 9; ocR(PLO, x - 4, 6 - h, 8, h + 3); ocR(['#ffffff', '#ffd8e8', '#d8f0ff'][i % 3], x - 3, 7 - h, 6, h + 1); ocR('rgba(0,0,0,.15)', x + 1, 7 - h, 2, h + 1); ocE('#ffffff', x, 7 - h, 3, 1); } },   /* marigolds and a hundred candles */
+    live(X, w, y, t) { for (let i = 0, x = 8; x < w - 4; x += 13, i++) PLB.flame(X + x, y + 6 - (11 + plH(i, 3) * 9), 4, t + i * 11, '#ff7a1c', '#ffd35c', '#ffffff'); } },
+  cactus: { w: 'OUCH!', kind: 'bed', c: ['#3a2010', '#8a5a30', '#c08a50', '#ffe0a8'], bits: ['#6ac04a', '#ff6fae'], snd: 'boing', still(w, k) { for (let x = 9, i = 0; x < w - 5; x += 17, i++) PLT.cactus(x, 14, i + k); } },
+  agave: { w: 'OUCH!', kind: 'bed', c: ['#2c1a1c', '#6a4038', '#a86a50', '#ffe0a8'], bits: ['#5aa86a', '#ff7a5a'], snd: 'boing', still(w, k) { for (let x = 13, i = 0; x < w - 6; x += 24, i++) PLT.agave(x, 14, i + k); } },
+  /* France */
+  onion: { w: 'HOT SOUP!', c: ['#3c1c0a', '#8a4c1c', '#c07c34', '#ffe0a0'], bits: ['#ffd860', '#c07c34'], snd: 'goo', boil: 1, steam: 1.2, on: ['toast', 'spoon'], gap: 30 },   /* the soup of the house, with cheese on toast */
+  soot: { w: 'POOF!', kind: 'deep', c: ['#0a080e', '#1e1a26', '#3a3244', '#ff9a4a'], bits: ['#3a3444', '#ff9a4a'], snd: 'poof', still(w) { for (let x = 11, i = 0; x < w - 6; x += 23, i++) { const h = 12 + plH(i, 4) * 8; ocR(PLO, x - 8, 14 - h, 16, 50); ocR('#a8543a', x - 7, 15 - h, 14, 48); ocR('#d8845a', x - 7, 15 - h, 3, 48); ocR(PLO, x - 9, 13 - h, 18, 5); ocR('#c86a48', x - 8, 14 - h, 16, 3); ocE('#1a0c10', x, 14 - h, 6, 2); ocE('#ff7a2c', x, 14.6 - h, 4, 1.2); } },
+    live(X, w, y, t) { for (let x = 11, i = 0; x < w - 6; x += 23, i++) { const h = 12 + plH(i, 4) * 8; for (let j = 0; j < 4; j++) { const u = ((t / 110 + i * 0.31 + j / 4) % 1); ctx.globalAlpha = (1 - u) * 0.6; ocE(j % 2 ? '#4a4454' : '#2c2834', X + x + Math.sin(u * 5 + i) * 6, y + 12 - h - u * 34, 3 + u * 7, 3 + u * 6); } ctx.globalAlpha = 1; const v = (t / 60 + i * 0.4) % 1; ocR(v < 0.5 ? '#ffd35c' : '#ff7a2c', X + x + Math.sin(v * 8 + i) * 7, y + 10 - h - v * 30, 2, 2); } } },   /* hot chimneys, a long way down */
+  weir: { w: 'WHOOSH!', c: ['#12302c', '#2e6a5c', '#64a890', '#f4fff8'], bits: ['#ffffff', '#a0d8c4'], snd: 'splash', on: ['post', 'buoy'], gap: 30, amp: 2, live(X, w, y, t) { PLB.rush(X, w, y, 26, t, '#c8ecdc', Math.ceil(w / 5), 2.8); PLB.whirl(X + w * 0.62, y + 8, Math.min(18, w * 0.28), t, '#f4fff8', '#1c4a40'); for (let x = 3; x < w; x += 6) ocE('#ffffff', X + x, y + 1 + Math.sin(t / 5 + x) * 1.4, 3.4, 1.6); } },   /* where the river falls over its weir */
+  boo: { w: 'BOO!', kind: 'fog', c: ['#0c2420', '#2a6a54', '#6ac8a0', '#e8fff0'], bits: ['#e8fff0', '#6ac8a0'], snd: 'boo', glow: '140,255,200', on: ['ghost'], gap: 26 },   /* somebody down here likes a joke */
+  roses: { w: 'THORNS!', kind: 'bed', c: ['#0c200e', '#1c4a20', '#3a7a34', '#ffc0c8'], bits: ['#e8283e', '#3a7a34'], snd: 'boing', still(w) { for (let i = 0; i < Math.ceil(w / 7); i++) { const x = i * 7 + 3, p = [x - 8, 40, x + plH(i, 1) * 8 - 4, 18, x + plH(i, 2) * 16 - 8, 2, x + plH(i, 3) * 20 - 10, -9 - plH(i, 5) * 7]; ocL('#0c200e', 4, p); ocL(i % 2 ? '#3f8a3a' : '#2c6a2e', 2.4, p); for (let j = 2; j < 8; j += 2) ocP('#ffe8c8', [p[j] - 1, p[j + 1], p[j] + (j % 4 ? 5 : -5), p[j + 1] - 3, p[j] + 1, p[j + 1] + 2]); } for (let i = 0; i < w / 9; i++) { ocE('#0c200e', 4 + i * 9, 14 + plH(i, 9) * 14, 4.4, 3.4); ocE('#4a9a40', 4 + i * 9, 13.6 + plH(i, 9) * 14, 3.4, 2.4); } for (let i = 0, x = 9; x < w - 6; x += 15, i++) PLT.rose(x, 2 + plH(i, 6) * 12 - 4, i); } },
+  honey: { w: 'STICKY!', c: ['#6a3404', '#d88a0c', '#ffbc2c', '#fff2a8'], bits: ['#ffd02c', '#d88a0c'], snd: 'goo', boil: 0.5, slow: 1, on: ['bee'], gap: 23, still(w) { for (const [x0, d] of [[0, 1], [w, -1]]) for (let r = 0; r < 5; r++) for (let q = 0; q < 2 + (r % 2 ? 0 : 1); q++) { const x = x0 + d * (4 + q * 8 + (r % 2) * 4), y = -17 + r * 6, h = (a) => [x - a, y - a * 0.5, x, y - a, x + a, y - a * 0.5, x + a, y + a * 0.5, x, y + a, x - a, y + a * 0.5]; ocP('#8a4c08', h(5)); ocP('#ffc83c', h(4)); ocP(r % 3 ? '#e89a14' : '#fff0a0', h(2.4)); } } },
+  sands: { w: 'GLUG!', kind: 'dust', c: ['#5a4426', '#b8965c', '#dcbf86', '#fff2cc'], bits: ['#dcbf86', '#b8965c'], snd: 'poof', on: ['bucket'], gap: 90, heaps: ['#d0b074', '#dcbf86', '#c4a264'], live(X, w, y, t) { const n = Math.max(1, Math.round(w / 62)); for (let j = 0; j < n; j++) { const x = X + (j + 0.5) * w / n; for (let i = 0; i < 5; i++) { const u = 1 - ((t / 210 + i / 5) % 1); ctx.strokeStyle = i % 2 ? '#8a6a3a' : '#fff2cc'; ctx.globalAlpha = Math.min(1, u * 2) * 0.9; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(x, y + 8, u * 25, u * 7, 0, 0, OC_TAU); ctx.stroke(); } ctx.globalAlpha = 1; ctx.lineWidth = 1; ocE('#3a2a16', x, y + 9, 4, 1.8); } } },   /* the bay is famous for it: sand that swallows */
+  fondue: { w: 'FONDUE!', c: ['#8a5408', '#e8b02c', '#ffdc5c', '#fffbd0'], bits: ['#ffe45c', '#fffbd0'], snd: 'goo', boil: 1.4, steam: 0.9, on: ['fork', 'toast'], gap: 34, still(w) { for (const [x, d] of [[0, 1], [w, -1]]) for (let i = 0; i < 3; i++) { ocR('#ffdc5c', x + d * (1 + i * 4) - (d < 0 ? 3 : 0), -20, 3, 12 + (i * 7 + 5) % 13); ocE('#ffdc5c', x + d * (2.4 + i * 4), -8 + (i * 7 + 5) % 13, 2, 2.4); ocR('#fffbd0', x + d * (1 + i * 4) - (d < 0 ? 3 : 0), -20, 1, 8); } } },   /* a whole valley of melted cheese */
+  bulbs: { w: 'BZZZT!', kind: 'bed', c: ['#14102c', '#3a2a50', '#6a4a70', '#ffe89a'], bits: ['#ffe89a', '#ffffff'], snd: 'zap', glow: '255,220,120', still(w) { for (let r = 0; r < 4; r++) for (let i = 0, x = 6 + (r % 2) * 5; x < w - 3; x += 11, i++) PLT.bulb(x, -1 + r * 9 + plH(i, r) * 4, i, false); ocL(PLO, 3, [0, -12, w * 0.25, 0, w * 0.5, -6, w * 0.75, 2, w, -12]); ocL('#4a7a4a', 1.4, [0, -12, w * 0.25, 0, w * 0.5, -6, w * 0.75, 2, w, -12]); },
+    live(X, w, y, t) { for (let r = 0; r < 3; r++) for (let i = 0, x = 6 + (r % 2) * 5; x < w - 3; x += 11, i++) if (plH(i + r * 40, Math.floor(t / 9 + plH(i, r) * 8)) > 0.62) PLT.bulb(X + x, y - 1 + r * 9 + plH(i, r) * 4, i, true); PLB.zap(X + w * 0.3, y - 4, t, 2, '#ffe45c'); PLB.zap(X + w * 0.75, y - 4, t, 5, '#9ae0ff'); } },   /* the tower's spare lights, all of them on */
+  paint: { w: 'WET PAINT!', c: ['#101c4c', '#24489c', '#4a86d8', '#ffe06a'], bits: ['#ffe06a', '#4a86d8'], snd: 'goo', on: ['brush'], gap: 40, live(X, w, y, t) { const C = ['#ffe06a', '#7ac0f0', '#ffffff', '#f0a030', '#2a60c0']; for (let j = 0; j * 26 < w; j++) for (let i = 0; i < 5; i++) { ctx.strokeStyle = C[(i + j) % 5]; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X + 13 + j * 26, y + 15, 2.4 + i * 2.6, t / 40 * (i % 2 ? 1 : -1) + i, t / 40 * (i % 2 ? 1 : -1) + i + 4.2); ctx.stroke(); } ctx.lineWidth = 1; } }   /* somebody left the lids off */
+};
+/* the older ones keep their paint and get their word too */
+const S2_PIT_WORDS = { glitch: ['GLITCH!', 'zap'], lava: ['HOT HOT HOT!', 'fire'], flood: ['SPLASH!', 'splash'], tide: ['SPLASH!', 'splash'], snow: ['BRRR!', 'ice'] };
+function s2PitDraw(Z, q, x0, x1, ox) {
+  const X = Z.x0 - ox, w = Z.x1 - Z.x0, y = Z.y0 + 4, bot = deepTo(Z.y1) + 8, k = Math.round(Z.x0 / T) % 7 + (L.s2.hazards.indexOf(Z) | 0), C = q.cs ? q.cs[(L.s2.hazards.indexOf(Z) | 0) % q.cs.length] : q.c, t = plT() * (q.slow ? 0.5 : 1), kind = q.kind || 'wet', lite = progress.lite;
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y - 70, x1 - x0, bot - y + 70); ctx.clip();
+  const g = ctx.createLinearGradient(0, y, 0, y + Math.max(60, Math.min(bot - y, 220))), dark = kind === 'deep' || kind === 'bed'; g.addColorStop(0, dark ? C[1] : C[2]); g.addColorStop(dark ? 0.3 : 0.14, dark ? ocMix(C[1], C[0], 0.6) : C[1]); g.addColorStop(0.62, C[0]); g.addColorStop(1, ocLit(C[0], -0.6)); ctx.fillStyle = g;
+  if (dark) { ctx.fillRect(x0, y - 2, x1 - x0, bot - y + 2); const h = ctx.createLinearGradient(0, y - 20, 0, y); h.addColorStop(0, 'rgba(12,8,24,.0)'); h.addColorStop(1, C[1]); ctx.fillStyle = h; ctx.fillRect(x0, y - 20, x1 - x0, 20); }
+  else if (kind === 'fog') { ctx.fillRect(x0, y, x1 - x0, bot - y); for (let r = 0; r < 3; r++) for (let x = -20; x < w + 20; x += 16) ocE(ocMix(C[1], C[2], r / 2), X + x + Math.sin(t / 40 + r * 2) * 9 + r * 6, y - 2 + r * 7 + Math.sin(t / 30 + x) * 2, 13, 7); }
+  else ctx.fillRect(x0, y, x1 - x0, bot - y);
+  const pic = picKeep('pit' + Z.look + w + '_' + k, w, 90, () => {
+    ctx.translate(0, 28);
+    if (q.heaps) { for (let r = 0; r < 3; r++) for (let i = -1, d = q.heaps.length > 3 ? 19 : 27; i * d < w + 20; i++) { const c = q.heaps[(i + r + 9) % q.heaps.length], x = i * d + r * 9 + plH(i, r) * 6, h = 13 + plH(i + 3, r) * 6, y = 14 + r * 9, a = d * 0.75; ocP(ocLit(c, -0.45), [x - a - 1, y + 20, x - a - 1, y, x - 2, y - h - 1, x + 3, y - h - 1, x + a + 1, y, x + a + 1, y + 20]); ocP(c, [x - a, y + 20, x - a, y, x - 2, y - h, x + 3, y - h, x + a, y, x + a, y + 20]); ocP(ocLit(c, 0.3), [x - a + 1, y, x - 2, y - h, x + 1, y - h, x - d * 0.2, y]); ocP(ocLit(c, -0.2), [x + d * 0.3, y, x + 2, y - h, x + 3, y - h, x + a, y, x + a, y + 20, x + d * 0.4, y + 20]); for (let j = 0; j < 9; j++) ocR(ocLit(c, j % 2 ? 0.45 : -0.3), x - d * 0.4 + plH(j, i) * d * 0.8, y - 4 + plH(j, i + 5) * 10, 1, 1); } }
+    if (q.still) q.still(w, k);
+    { const f = ctx.createLinearGradient(0, 32, 0, 60); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, '#000000'); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = f; ctx.fillRect(0, 32, w, 40); ctx.globalCompositeOperation = 'source-over'; }   /* (held upright he looks far down: nothing ends in a straight cut there) */
+    /* a clear edge: what is in the hole has crept up its two walls */
+    if (kind === 'wet' || q.heaps) { const c = q.heaps ? q.heaps : [C[1], C[2], C[3]]; for (const [x, d] of [[0, 1], [w, -1]]) for (let i = 0; i < 9; i++) { const n = Math.round(2 + plH(i, k + (d > 0 ? 0 : 5)) * 3.4 * (1 - i / 14)); ocR(c[Math.min(c.length - 1, i % 3)], d > 0 ? x : x - n, 2 - i * 2, n, 2); } }
+  });
+  ctx.drawImage(pic, X, y - 28);
+  if (kind === 'wet') {   /* its waves, with a shine */
+    const amp = q.amp || 1.4; for (let x = x0 - (((x0 + ox) % 2) + 2) % 2; x < x1; x += 2) { const b = plWave(x + 40, ox, t, amp) - 3, m = plWave(x, ox, t, amp); ocR(ocLit(C[1], -0.18), x, y + b, 2, 5); ocR(C[2], x, y + m, 2, 5); ocR(C[3], x, y + m, 2, 2); if ((((x + ox + (t >> 2)) % 46) + 46) % 46 < 8) ocR('#ffffff', x, y + m + 3, 2, 1); }
+    if (!lite) for (let i = 0; i < Math.ceil(w / 14); i++) ocR(i % 3 ? C[2] : C[3], X + ((plH(i, 11) * w + t * (0.1 + plH(i, 12) * 0.2)) % w), y + 9 + plH(i, 13) * 15, 4 + i % 4 * 2, 1);
+  }
+  if (q.live && !(lite && kind === 'wet')) q.live(X, w, y, t, k);
+  if (q.on) { const d = q.gap || 28, n = Math.max(1, Math.floor((w - 12) / d)), s = (w - n * d) / 2; for (let i = 0; i < n; i++) { const m = PLT[q.on[(i + k) % q.on.length]]; m(X + s + (i + 0.5) * d, y + 1, t, i + k, q); } }
+  if (q.boil && !lite) PLB.boil(X, w, y + 1, t, C, Math.max(2, Math.round(w / 17 * q.boil)));
+  if (q.glint) PLB.glint(X, w, y, t, Math.max(2, Math.round(w / 34)), q.glint);
+  if (q.puff && !lite) PLB.puff(X, w, y, t, q.heaps, Math.max(1, Math.round(w / 34)));
+  if (q.glow && !lite) { const l = picKeep('pitglow' + q.glow, 64, 32, () => { const l = ctx.createRadialGradient(32, 32, 0, 32, 32, 32); l.addColorStop(0, 'rgba(' + q.glow + ',.42)'); l.addColorStop(1, 'rgba(' + q.glow + ',0)'); ctx.fillStyle = l; ctx.fillRect(0, 0, 64, 32); }); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(l, X - 4, y - 46, w + 8, 52); ctx.globalCompositeOperation = 'source-over'; }   /* its light on the air above it: round, no box */
+  if (q.steam && !lite) PLB.steam(X, w, y, t, q.sc || '#ffffff', Math.max(1, Math.round(w / 26 * q.steam)), 44);
+  ctx.restore(); ctx.lineWidth = 1; ctx.globalAlpha = 1;
+}
+/* he falls in: a splash of what is in it, its sound, a small word. He makes the same soft face as in every hole */
+function s2PitSplash(Z) {
+  const q = S2_PITS[Z.look], old = S2_PIT_WORDS[Z.look]; if (!q && !old) return false; const bits = q ? q.bits : (S2_RISES[Z.look] || S2_RISES.glitch).bits, snd = q ? q.snd : old[1], x = P.x + P.w / 2, y = Z.y0 + 2, A = AudioSys;
+  for (let i = 0; i < (progress.lite ? 8 : 20); i++) { const a = -0.35 - (i % 10) / 9 * 2.44, v = 1.7 + (i * 7 % 5) * 0.55; part(x + Math.cos(a) * 5, y, { vx: Math.cos(a) * v, vy: Math.sin(a) * v * 1.35, life: 26 + i % 4 * 6, size: i % 3 ? 2 : 3, color: i % 5 === 0 ? '#ffffff' : bits[i % 2], g: 0.16 }); }
+  pop(clamp(x - 18, Z.x0 - 8, Z.x1 - 30), Z.y0 - 34, q ? q.w : old[0], 130, q ? (q.c || q.cs[0])[3] : '#ffd8fb');
+  if (snd === 'goo') { A.noise(0.22, { filter: 'lowpass', freq: 420, vol: 0.16 }); A.tone(170, 0.24, { type: 'sine', vol: 0.12, slide: 70 }); A.tone(110, 0.16, { type: 'sine', vol: 0.1, slide: 190, at: 0.2 }); }
+  else if (snd === 'splash') { A.noise(0.34, { filter: 'bandpass', freq: 1500, vol: 0.13 }); A.tone(420, 0.16, { type: 'sine', vol: 0.06, slide: 160 }); }
+  else if (snd === 'poof') { A.noise(0.4, { filter: 'highpass', freq: 1700, vol: 0.09 }); A.noise(0.18, { filter: 'lowpass', freq: 500, vol: 0.12 }); }
+  else if (snd === 'zap') { for (let i = 0; i < 4; i++) A.tone(900 - i * 130, 0.05, { type: 'square', vol: 0.045, at: i * 0.05, slide: 300 }); A.noise(0.16, { filter: 'highpass', freq: 3000, vol: 0.05 }); }
+  else if (snd === 'fire') { A.noise(0.5, { filter: 'lowpass', freq: 900, vol: 0.14 }); A.noise(0.25, { filter: 'highpass', freq: 2600, vol: 0.04, at: 0.06 }); }
+  else if (snd === 'ice') { [1568, 2093, 1760].forEach((f, i) => A.tone(f, 0.16, { type: 'triangle', vol: 0.06, at: i * 0.05 })); A.noise(0.2, { filter: 'highpass', freq: 4200, vol: 0.05 }); }
+  else if (snd === 'boo') A.tone(330, 0.5, { type: 'sine', vol: 0.12, slide: 520 });
+  else { A.tone(260, 0.2, { type: 'triangle', vol: 0.12, slide: 620 }); A.tone(620, 0.16, { type: 'triangle', vol: 0.08, slide: 380, at: 0.12 }); }
+  return true;
+}
+/* ---- THE POOLS. What he does in the water stays (s2InWater); the box it lies in is painted as a place of its own.
+   back(w): the inside, painted once, behind Kinan: (0, 0) is the water's top left corner, the floor is at 80; it may stand up behind the banks (y down to -60, 48 to either side)
+   rim(w): what hangs over the edges, in front of him, painted once; live: moves behind him; over: rides on the water in front of him; t: the water's colour, a: how strong; s: the shine on top ---- */
+const PLK = 48, PLU = 60;
+const plDeep = (w, a, b) => ocFade(0, 0, w, 82, [a, b], 9);
+const plSteps = (w, n, sx, c, o) => { for (let i = 0; i < n; i++) { const y = 6 + i * (76 / n), h = 76 / n + 1, q = i * sx, C = ocMix(c, o || '#14506e', i / n * 0.6); for (const [x, a] of [[q, sx], [w - q - sx, sx]]) { ocR(C, x, y, a + 1, 82 - y); ocR(ocLit(C, 0.35), x, y, a + 1, 2); ocR(ocLit(C, -0.25), x, y + 2, a + 1, 1); } } };   /* stairs down into it from both sides */
+const plJet = (x0, y0, x1, y1, h, t, c, n) => { for (let i = 0; i < (n || 16); i++) { const u = ((i / (n || 16)) + t / 46) % 1, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * h; ocR(i % 3 ? c : '#ffffff', x - 1, y - 1, 2 + (i % 2), 3); } ocE('#ffffff', x1, y1, 4 + Math.sin(t / 4) * 1.4, 1.4); };
+const plRock = (x, y, a, b, c, m) => { ocE(PLO, x, y, a + 1, b + 1); ocE(c, x, y, a, b); ocE(ocLit(c, 0.28), x - a * 0.25, y - b * 0.35, a * 0.55, b * 0.42); ocE(ocLit(c, -0.25), x + a * 0.2, y + b * 0.55, a * 0.62, b * 0.28); if (m) { ocE(m, x - a * 0.1, y - b * 0.72, a * 0.66, b * 0.26); ocE(ocLit(m, 0.3), x - a * 0.3, y - b * 0.8, a * 0.24, b * 0.12); } };
+const plSwim = (X, w, t, k, v) => { const p = w - 34, u = ((t * v + k * 71) % (p * 2) + p * 2) % (p * 2); return [X + 17 + (u < p ? u : p * 2 - u), u < p ? 1 : -1]; };
+const PLF = {   /* on and in the water */
+  pad(x, y, r, c) { ocE(PLO, x, y + 0.6, r + 1, r * 0.34 + 1); ocE(c || '#3f9a4a', x, y, r, r * 0.34); ocE(ocLit(c || '#3f9a4a', 0.3), x - r * 0.25, y - 0.6, r * 0.5, r * 0.14); ocL('#1f5a34', 1, [x, y, x + r * 0.8, y + 0.6]); },
+  lotus(x, y, c, s) { s = s || 1; for (const [a, b] of [[-6, -2], [6, -2], [-4, -5], [4, -5], [0, -7]]) { ocP(PLO, [x - 2.6 * s, y + 1, x + a * 1.2 * s, y + b * 1.2 * s - 1, x + 2.6 * s, y + 1]); ocP(a ? c : ocLit(c, 0.35), [x - 1.8 * s, y, x + a * s, y + b * s, x + 1.8 * s, y]); } ocE('#ffe06a', x, y - 1, 1.6 * s, 1.2 * s); },
+  koi(x, y, d, a, b, t, s) { s = s || 1; const q = Math.sin(t / 6 + x / 20) * 2.4 * s; ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(d, 1); ocP(PLO, [-7 * s, 0, -14 * s, -5 * s + q, -13 * s, 5 * s + q]); ocE(PLO, 0, 0, 10 * s, 4.6 * s); ocP(b, [-7 * s, 0, -13 * s, -4 * s + q, -12 * s, 4 * s + q]); ocE(a, 0, 0, 9 * s, 3.6 * s); ocE(b, 2 * s, -1 * s, 3 * s, 2 * s); ocE(b, -4 * s, 0, 2.4 * s, 2 * s); ocR(PLO, 6 * s, -1, 1, 1); ocP(ocLit(a, 0.2), [0, 2 * s, -4 * s, 6 * s, 3 * s, 3 * s]); ctx.restore(); },
+  petals(X, w, y, t, C, n) { for (let i = 0; i < n; i++) { const x = X + 6 + ((plH(i, 21) * w + t * (0.12 + plH(i, 5) * 0.12)) % (w - 12)); ocR(C[i % C.length], x, y - 1 + Math.sin(t / 14 + i) * 1.6, 3, 2); } },
+  hyacinth(x, y, k) { for (const a of [-6, 0, 6]) { ocE(PLO, x + a, y, 5, 3.4); ocE('#4aa84a', x + a, y - 0.4, 4, 2.6); ocE('#8ad86a', x + a - 1, y - 1.2, 1.6, 1); } ocR(PLO, x - 2, y - 13, 5, 12); for (let i = 0; i < 4; i++) { ocR(i % 2 ? '#b08af0' : '#d4b8ff', x - 1, y - 12 + i * 3, 3, 2); ocR('#ffe06a', x, y - 11 + i * 3, 1, 1); } },
+  drops(X, w, t, n, c) { for (let i = 0; i < n; i++) { const u = ((t / 130 + i * 0.29) % 1), x = X + 8 + plH(i, 31) * (w - 16) + Math.sin(u * 9 + i) * 2; ocR(c, x, 206 - u * 58, 2, 2); } },
+  sheen(X, w, y, t, c) { ctx.globalAlpha = 0.24; for (let i = 0; i < w / 15; i++) { const x = X + 4 + i * 15 + Math.sin(t / 27 + i * 1.7) * 5, h = 12 + Math.sin(t / 19 + i) * 6; ocP(c, [x, y + 3, x + 4, y + 3, x + 1 + h * 0.4, y + 5 + h, x - 1 + h * 0.4, y + 5 + h]); } ctx.globalAlpha = 1; }
+};
+const S2_POOLS = {
+  /* India */
+  sarovar: { t: '30,120,190', a: 0.24, s: ['#ffffff', '#ffe9a0'],   /* a temple's bathing tank: marble steps, a golden dome, lotus */
+    back(w) { plDeep(w, '#5ac0d8', '#0e4a7a'); plSteps(w, 6, 9, '#f4eee0'); const m = w / 2; for (let i = 0; i < 6; i++) ocR(i % 2 ? '#ffd35c' : '#f0a830', m - 18 + i * 1.6 + (i % 2) * 3, 8 + i * 8, 36 - i * 4, 3);
+      for (let x = -46; x < w + 46; x += 13) { ocR(PLO, x - 1, -15, 5, 16); ocR('#fffaf0', x, -14, 3, 15); ocE('#ffd35c', x + 1.5, -16, 2.4); } ocR(PLO, -48, -13, w + 96, 4); ocR('#fffaf0', -48, -12, w + 96, 2); ocR('#d8c8a8', -48, -3, w + 96, 3);
+      ocR(PLO, m - 19, -30, 38, 30); ocR('#fff4dc', m - 18, -29, 36, 29); ocArch('#c89a4a', m, 0, 18, 24, 1); ocArch('#6a3a20', m, 0, 13, 20, 1); ocE(PLO, m, -31, 14, 12, 0, 3.14, 6.283); ocE('#ffc83c', m, -31, 13, 11, 0, 3.14, 6.283); ocE('#fff0a0', m - 4, -36, 4, 3.4); ocR(PLO, m - 1, -50, 3, 9); ocR('#ffd35c', m, -49, 1, 8); for (const d of [-1, 1]) { ocE('#ffc83c', m + d * 17, -31, 4, 4, 0, 3.14, 6.283); } },
+    rim(w) { for (const [x, d] of [[0, 1], [w, -1]]) { for (let i = 0; i < 9; i++) PLT.marigold(x + d * (2 + Math.sin(i / 8 * Math.PI) * 5), -1 + i * 3.4, i, 0.62); } },
+    over(X, w, y, t) { for (let i = 0; i < 4; i++) { const x = X + 20 + i * (w - 40) / 3, b = Math.sin(t / 18 + i) * 1.2; PLF.pad(x, y + 1 + b, 10); if (i % 3 !== 1) PLF.lotus(x - 1, y - 1 + b, '#ff8ab8'); } } },
+  haveli: { t: '20,110,170', a: 0.24, s: ['#ffffff', '#a8f0ff'],   /* the court of an old merchant's house: blue tiles, scalloped arches */
+    back(w) { plDeep(w, '#3aa8c8', '#123a7a'); for (let y = 0; y < 80; y += 12) for (let x = 0; x < w; x += 12) { const c = (x / 12 + y / 12) % 2 ? '#2f78b8' : '#e8f4f4', q = ocMix(c, '#123a7a', y / 105); ocR(q, x, y, Math.min(11, w - x), 11); ocE(ocMix((x / 12 + y / 12) % 2 ? '#ffd35c' : '#d8504a', '#123a7a', y / 110), x + 5.5, y + 5.5, 2.4); } for (let x = 6; x < w - 14; x += 26) { ocArch('#8a3a2a', x + 12, 80, 24, 46, 1); ocArch('#123058', x + 12, 80, 19, 41, 1); } ocR(PLO, -48, -7, w + 96, 7); ocR('#f0c070', -48, -6, w + 96, 5); for (let x = -46; x < w + 46; x += 9) ocP('#c8503a', [x, -5, x + 6, -5, x + 3, -1]);
+      const m = w / 2; ocR(PLO, m - 16, -40, 32, 34); ocR('#e8a860', m - 15, -39, 30, 32); ocE(PLO, m, -24, 11, 11); ocE('#9aa4b8', m, -24, 10, 10); for (const d of [-1, 1]) { ocE('#7a849a', m + d * 10, -25, 5, 8); ocR(PLO, m + d * 4 - 1, -27, 2, 3); } ocL('#7a849a', 5, [m, -20, m, -10]); ocE('#ffd35c', m, -31, 3, 2); },
+    live(X, w, y, t) { plJet(X + w / 2, y - 9, X + w / 2, y + 2, 0, t, '#d8f6ff', 9); }, over(X, w, y, t) { PLF.petals(X, w, y, t, ['#ff9a1e', '#ff5a7a', '#ffd35c'], 14); PLT.diya(X + w * 0.24, y - 1, t, 1); PLT.diya(X + w * 0.76, y - 1, t, 4); } },
+  stepwell: { t: '24,96,120', a: 0.24, s: ['#d8f4e8', '#ffd890'], glow: '255,180,90',   /* the zigzag stairs go down, down, down */
+    back(w) { ocR('#b87a44', 0, 0, w, 82); for (let r = 0; r < 4; r++) for (let x = (r % 2) * 16 - 16; x < w + 16; x += 32) { const y = r * 20, c = ocMix('#e0a868', '#1a3a50', r / 5.4); ocP(ocLit(c, -0.45), [x, y + 20, x + 16, y + 1, x + 32, y + 20]); for (let i = 0; i < 5; i++) { ocR(c, x + 16 - i * 3.2 - 4, y + 3 + i * 3.6, 4, 17 - i * 3.6); ocR(ocLit(c, 0.35), x + 16 - i * 3.2 - 4, y + 3 + i * 3.6, 4, 1); ocR(ocLit(c, -0.16), x + 16 + i * 3.2, y + 3 + i * 3.6, 4, 17 - i * 3.6); ocR(ocLit(c, 0.2), x + 16 + i * 3.2, y + 3 + i * 3.6, 4, 1); } } ocR('#5a3418', 0, 0, w, 2); },
+    rim(w) { for (const [x, d] of [[0, 1], [w, -1]]) for (let i = 0; i < 3; i++) { const a = 12 - i * 4, X = d > 0 ? x : x - a; ocR(PLO, X, i * 5, a, 5); ocR('#d89a58', X, i * 5, a, 4); ocR('#f4c890', X, i * 5, a, 1); } },
+    over(X, w, y, t) { for (const [u, k] of [[0.2, 1], [0.52, 3], [0.83, 5]]) PLT.diya(X + w * u, y - 1, t, k); } },
+  backwater: { t: '20,120,110', a: 0.26, s: ['#e8ffe0', '#8ae0c0'],   /* a canal of the backwaters: red stone steps, a sunken pot, water hyacinths */
+    back(w) { plDeep(w, '#3aa89a', '#0c3c44'); plSteps(w, 4, 13, '#c86a48', '#0c3c44'); for (let x = 30, i = 0; x < w - 30; x += 19, i++) { ocL('#1f7a5a', 3, [x, 82, x + 4, 62, x - 3, 44 + plH(i, 3) * 18]); ocL('#4ab87a', 1, [x, 82, x + 4, 62, x - 3, 46 + plH(i, 3) * 18]); } const m = w * 0.62; ocE(PLO, m, 73, 12, 9); ocE('#a85a38', m, 73, 11, 8); ocE('#e09a68', m - 4, 70, 4, 3); ocE('#3a1c14', m + 8, 68, 4, 3);
+      for (const x of [w * 0.34, w * 0.7]) { ocR(PLO, x - 4, -26, 8, 108); ocR('#8a6a48', x - 3, -25, 6, 107); ocR('#b89468', x - 3, -25, 2, 107); for (let y = -20; y < 80; y += 9) ocR('#5a4028', x - 3, y, 6, 1); } ocL('#e0d0a0', 1.6, [w * 0.34, -20, w * 0.52, -9, w * 0.7, -20]); for (let i = 1; i < 6; i++) ocP(['#ff6a4a', '#ffd35c', '#4ac0e0'][i % 3], [w * (0.34 + i * 0.06) - 3, -18 + Math.sin(i * 0.52) * 9, w * (0.34 + i * 0.06) + 3, -18 + Math.sin(i * 0.52) * 9, w * (0.34 + i * 0.06), -10 + Math.sin(i * 0.52) * 9]); },
+    live(X, w, y, t) { for (let i = 0; i < 3; i++) { const [x, d] = plSwim(X, w, t, i, 0.4 + i * 0.1); ctx.globalAlpha = 0.5; PLF.koi(x, y + 40 + i * 9, d, '#0c5a5a', '#0c5a5a', t, 0.8); ctx.globalAlpha = 1; } }, over(X, w, y, t) { for (let i = 0; i < 3; i++) PLF.hyacinth(X + 15 + i * (w - 30) / 2, y + 1 + Math.sin(t / 20 + i) * 1.3, i); } },
+  mangrove: { t: '50,90,50', a: 0.27, s: ['#e0f0b0', '#a8c078'],   /* tiger country: brown-green water between the roots of the mangroves */
+    back(w) { plDeep(w, '#7a9a5a', '#1c2e1c'); for (let i = 0; i < Math.ceil(w / 22); i++) { const x = i * 22 + 6, h = -22 - plH(i, 2) * 16; for (const d of [-1, 1]) for (let j = 0; j < 3; j++) { const p = [x, h + j * 10, x + d * (8 + j * 5), 6 + j * 8, x + d * (10 + j * 5), 82]; ocL('#241a12', 5, p); ocL(j % 2 ? '#6a4a30' : '#7e5c3c', 3, p); } ocL('#241a12', 9, [x, -58, x, h + 4]); ocL('#7a5a3a', 6, [x, -58, x, h + 4]); } for (let r = 0; r < 2; r++) for (let x = -14; x < w + 16; x += 9) { const y = -53 + r * 6 + plH(x + 20, r) * 6; ocE('#16301a', x, y + 1, 8, 6); ocE(r ? '#4a8a3c' : '#2f6a34', x, y, 7, 5); ocE(r ? '#8ac05a' : '#4a8a3c', x - 2, y - 2, 3, 1.8); } for (let i = 0; i < w / 6; i++) ocL('#2c2016', 2, [i * 6 + 3, 82, i * 6 + 3 + plH(i, 4) * 3, 74 - plH(i, 6) * 9]); },
+    rim(w) { for (const [x, d] of [[0, 1], [w, -1]]) for (let j = 0; j < 3; j++) { const p = [x - d * 6, -2 + j * 4, x + d * (6 + j * 3), 10 + j * 9, x + d * (4 + j * 4), 80]; ocL('#241a12', 5, p); ocL('#8a6844', 3, p); ocL('#b89468', 1, [p[0], p[1] - 1, p[2] - d, p[3]]); } for (const x of [-4, w + 4]) for (let i = 0; i < 5; i++) { ocE('#1c3a1c', x + (i - 2) * 7, -3 + (i % 2) * 3, 6, 4); ocE('#4a8a3c', x + (i - 2) * 7, -4 + (i % 2) * 3, 5, 3); } },
+    over(X, w, y, t) { for (let i = 0; i < 6; i++) { const x = X + 14 + ((plH(i, 8) * w + t * 0.1) % (w - 28)); ocE(PLO, x, y + 1, 4, 2); ocE(i % 2 ? '#c8b03c' : '#6a9a3c', x, y + 0.6, 3, 1.3); } } },
+  moonpool: { t: '40,110,180', a: 0.21, s: ['#ffffff', '#d8e8ff'],   /* the long pool before the white palace: its dome stands in it upside down */
+    back(w) { plDeep(w, '#86c8ea', '#1c4a88'); const m = w / 2; ctx.globalAlpha = 0.85; ocR('#e8f2ff', m - 30, 2, 60, 22); for (const d of [-1, 1]) { ocR('#dcebff', m + d * 38 - 2, 2, 4, 38); ocE('#dcebff', m + d * 38, 41, 3, 4); ocArch('#9ac0e8', m + d * 18, 20, 10, 15, 1); } ocE('#f8fcff', m, 32, 15, 16); ocP('#f8fcff', [m - 4, 46, m + 4, 46, m, 58]); ocArch('#7aa8d8', m, 24, 16, 20, 1); ctx.globalAlpha = 1; for (let y = 6; y < 60; y += 7) ocR('rgba(60,120,180,.35)', m - 46, y, 92, 1);
+      ocR('#f8f4ec', 0, 70, w, 12); for (let x = 5; x < w; x += 15) { ocP('#c8504a', [x, 76, x + 4, 72, x + 8, 76, x + 4, 80]); ocP('#3f9a7a', [x + 2, 76, x + 4, 74, x + 6, 76, x + 4, 78]); } for (const x of [0, w - 6]) { ocR('#fffaf0', x, 0, 6, 82); ocR('#d8d0c0', x + 5, 0, 1, 82); }
+      ocR(PLO, -48, -8, w + 96, 8); ocR('#fffaf0', -48, -7, w + 96, 6); for (let x = -44; x < w + 44; x += 12) { ocE('#d86a5a', x, -4, 2, 1.6); ocE('#4a9a7a', x + 6, -4, 1.4, 1.4); } },
+    live(X, w, y, t) { for (const u of [0.2, 0.5, 0.8]) { const x = X + w * u, h = 24 + Math.sin(t / 15 + u * 9) * 3; for (const d of [-1, 1]) plJet(x, y - 1, x + d * 9, y + 1, h, t, '#e0f4ff', 11); } } },
+  /* Japan */
+  goldfish: { t: '40,150,230', a: 0.18, s: ['#ffffff', '#c8f4ff'],   /* the goldfish stall of the summer fair: a big blue tub, paper scoops */
+    back(w) { plDeep(w, '#a8ecff', '#3a9ad8'); for (let y = 20; y < 80; y += 15) for (let x = (y / 15 | 0) % 2 * 10; x < w; x += 20) { ctx.strokeStyle = 'rgba(255,255,255,.65)'; ctx.lineWidth = 2; for (const r of [8, 4]) { ctx.beginPath(); ctx.arc(x, y + 6, r, 3.14, 6.283); ctx.stroke(); } } ocR('#2f78c8', 0, 74, w, 8);
+      for (const x of [2, w - 6]) { ocR(PLO, x - 1, -58, 6, 58); ocR('#c89a68', x, -58, 4, 58); } ocR(PLO, 0, -58, w, 21); for (let x = 0; x < w; x += 12) { ocR((x / 12) % 2 ? '#ffffff' : '#e8364b', x, -57, Math.min(12, w - x), 14); ocE((x / 12) % 2 ? '#ffffff' : '#e8364b', x + 6, -43, 6, 5, 0, 0, 3.15); } for (let x = 16; x < w - 8; x += 26) { ocE(PLO, x, -29, 7, 8); ocE('#ff6a4a', x, -29, 6, 7); ocE('#ffd0a0', x - 1, -30, 3, 4); ocR(PLO, x - 3, -37, 6, 2); } },
+    rim(w) { for (const [x, d] of [[0, 1], [w, -1]]) { const a = d > 0 ? x - 5 : x - 6; ocR(PLO, a - 1, -5, 13, 87); ocR('#4ab0f0', a, -4, 11, 86); ocR('#a0e0ff', a, -4, 3, 86); ocR('#2470b8', a + 8, -4, 3, 86); ocE('#ffffff', a + 5.5, -4, 6, 2.4); } },
+    live(X, w, y, t) { for (let i = 0; i < 9; i++) { const [x, d] = plSwim(X, w, t, i, 0.35 + plH(i, 2) * 0.5); PLF.koi(x, y + 15 + (i * 17 % 52), d, i % 4 === 3 ? '#4a4458' : i % 3 ? '#ff5a2c' : '#ffb84a', i % 2 ? '#ffffff' : '#ffd8a0', t + i * 9, 0.5); } },
+    over(X, w, y, t) { for (const [u, k] of [[0.26, 1], [0.7, 2]]) { const x = X + w * u, b = Math.sin(t / 17 + k) * 1.3; ocL(PLO, 4, [x + 7, y - 1 + b, x + 16, y - 7 + b]); ocL(k % 2 ? '#ff5a8a' : '#ffd35c', 2, [x + 7, y - 1 + b, x + 16, y - 7 + b]); ocE(PLO, x, y + b, 8, 3.4); ocE(k % 2 ? '#ff5a8a' : '#ffd35c', x, y + b, 7, 2.6); ocE('#ffffff', x, y + b, 5, 1.6); } } },
+  bamboo: { t: '30,120,90', a: 0.24, s: ['#f0fff0', '#a8e8c0'],   /* a spring in the bamboo wood: mossy stones, a pipe of bamboo */
+    back(w) { plDeep(w, '#5ac0a0', '#123c3c'); for (let r = 0; r < 4; r++) for (let x = (r % 2) * 14 - 6, i = 0; x < w + 10; x += 27, i++) plRock(x + plH(i, r) * 6, 16 + r * 20, 14 + plH(i, r + 3) * 3, 10, ocMix('#7a8a80', '#123c3c', r / 4.6), r < 2 ? '#5a9a4a' : null); for (let i = 0; i < w / 14; i++) { const x = i * 14 + 5; const h = 30 + plH(i, 9) * 28; ocR(PLO, x - 1, -h - 1, 6, h + 1); ocR(i % 3 ? '#5a9a3c' : '#7ab84a', x, -h, 4, h); ocR('#b8e07a', x, -h, 1, h); ocR('#d8f0a0', x, -h, 4, 2); for (let y = 8; y < h - 4; y += 14) ocR('#2e5a26', x, -y - i % 3 * 3, 4, 1); if (i % 2) { ocL('#3f7a30', 2, [x + 2, -h * 0.6, x + 9, -h * 0.6 - 5]); ocL('#8ac85a', 1.6, [x + 6, -h * 0.6 - 3, x + 12, -h * 0.6 - 9]); } } },
+    rim(w) { for (const [x, d] of [[0, 1], [w, -1]]) { plRock(x - d * 3, 6, 10, 8, '#8a968c', '#6aaa4a'); plRock(x - d * 1, 72, 9, 9, '#5a6a64'); for (let i = 0; i < 5; i++) { const a = -0.5 - i * 0.5; ocL('#1c4a24', 3, [x - d * 8, 0, x - d * 8 + Math.cos(a) * 9, -4 + Math.sin(a) * 6, x - d * 8 + Math.cos(a) * 14, -2 + Math.sin(a) * 4]); ocL('#5ab04a', 1.6, [x - d * 8, 0, x - d * 8 + Math.cos(a) * 9, -4 + Math.sin(a) * 6, x - d * 8 + Math.cos(a) * 14, -2 + Math.sin(a) * 4]); } } },
+    live(X, w, y, t) { const u = (t % 260) / 260, tip = u > 0.8 && u < 0.92 ? (u - 0.8) * 7 : 0; for (const [q, d] of [[0.3, 1], [0.76, -1]]) { const x = X + w * q; ocR(PLO, x - 1, y - 24, 5, 25); ocR('#8a6a48', x, y - 23, 3, 24); ctx.save(); ctx.translate(x + 1, y - 16); ctx.scale(d, 1); ctx.rotate(0.12 + (d < 0 ? tip : 0)); ocR(PLO, -13, -4, 34, 8); ocR('#8ac84a', -12, -3, 32, 6); ocR('#d8f08a', -12, -3, 32, 1); ocR('#3f7a30', 2, -3, 1, 6); ocE('#24441c', 20, 0, 1.6, 2.6); ctx.restore(); plJet(x + 1 + d * 21, y - 13, x + 1 + d * 26, y + 2, 1, t, '#d8fff0', 9); } },
+    over(X, w, y, t) { for (let i = 0; i < 6; i++) { const x = X + 10 + ((plH(i, 9) * w + t * 0.13) % (w - 20)), b = Math.sin(t / 13 + i); ocP(PLO, [x - 6, y + b, x, y - 2.4 + b, x + 6, y + b, x, y + 2.4 + b]); ocP('#a8d85a', [x - 5, y + b, x, y - 1.4 + b, x + 5, y + b, x, y + 1.4 + b]); } } },
+  koi: { t: '30,110,120', a: 0.21, s: ['#f4ffff', '#ffd0e4'],   /* the koi pond: round rocks, a stone lantern, big slow fish */
+    back(w) { plDeep(w, '#4ab0a8', '#0e3a4c'); for (let i = 0; i < w / 9; i++) ocE(ocMix(['#a8b0a0', '#7a8a8c', '#c0b498'][i % 3], '#0e3a4c', 0.45), i * 9 + 4, 78 + plH(i, 2) * 3, 6, 4.4); for (const [x, d] of [[0, 1], [w, -1]]) { plRock(x + d * 3, 70, 24, 17, '#46606a'); plRock(x + d * 6, 46, 15, 14, '#54707a'); plRock(x + d * 2, 22, 14, 13, '#6a868c', '#4a9a5a'); } const m = w * 0.66; plRock(m, 1, 22, 8, '#8a9698', '#6aaa5a'); ocR(PLO, m - 4, -24, 8, 20); ocR('#a8b0b0', m - 3, -23, 6, 19); ocR(PLO, m - 10, -34, 20, 12); ocR('#b8c0bc', m - 9, -33, 18, 10); ocR('#ffe08a', m - 5, -32, 10, 8); ocR('#8a9698', m - 1, -32, 2, 8); ocP(PLO, [m - 17, -33, m - 9, -44, m + 9, -44, m + 17, -33]); ocP('#98a4a4', [m - 15, -34, m - 8, -43, m + 8, -43, m + 15, -34]); ocE(PLO, m, -46, 4); ocE('#b8c0bc', m, -46, 3); for (let i = 0; i < 6; i++) ocL(i % 2 ? '#3f8a4a' : '#6ab05a', 2, [w * 0.2 + i * 4, 2, w * 0.2 + i * 5 - 5, -22 - i % 3 * 7]); for (const i of [0, 2, 4]) { ocE('#7a5ad0', w * 0.2 + i * 5 - 5, -24 - i % 3 * 7, 4, 3); ocE('#ffe06a', w * 0.2 + i * 5 - 5, -23 - i % 3 * 7, 1.4, 1); } },
+    rim(w) { for (const [x, d] of [[0, 1], [w, -1]]) { plRock(x - d * 9, 1, 11, 7, '#9aa6a4', '#6aaa5a'); plRock(x + d * 1, 5, 9, 8, '#7e8e90', '#5a9a52'); plRock(x - d * 1, 24, 7, 11, '#66787e'); plRock(x + d * 0, 74, 10, 10, '#4a5e68'); } },
+    live(X, w, y, t) { const C = [['#ffffff', '#ff5a2c'], ['#ff8a2c', '#ffffff'], ['#ffe08a', '#e8a01e'], ['#ffffff', '#2c2838']]; for (let i = 0; i < 4; i++) { const [x, d] = plSwim(X + 12, w - 24, t, i, 0.24 + i * 0.07); PLF.koi(x, y + 22 + i * 13 + Math.sin(t / 30 + i) * 3, d, C[i][0], C[i][1], t + i * 20, 1.05); } },
+    over(X, w, y, t) { for (let i = 0; i < 4; i++) { const x = X + 24 + i * (w - 48) / 3, b = Math.sin(t / 19 + i * 2); PLF.pad(x, y + 1 + b, 8 + i % 2 * 3); if (i % 2) PLF.lotus(x, y - 1 + b, '#ffffff', 0.8); } PLF.petals(X, w, y, t, ['#ffb0d0', '#ffffff'], 8); } },
+  tub: { t: '40,150,150', a: 0.21, s: ['#ffffff', '#d8fff4'], steam: 1.4,   /* a bath house's wooden tub: hot, steaming, with yuzu fruit in it */
+    back(w) { plDeep(w, '#7ad8d0', '#1c5a6a'); for (let x = 0; x < w; x += 11) { const c = ocMix(['#e0a868', '#d0945a', '#eab87a'][(x / 11) % 3], '#2a6a72', 0.34); ocR(c, x, 0, Math.min(10, w - x), 82); ocR(ocLit(c, 0.25), x, 0, 1, 82); ocR(ocLit(c, -0.35), x + 10, 0, 1, 82); } for (const y of [14, 56]) { ocR('#7a3a1c', 0, y, w, 5); ocR('#d88a4a', 0, y + 1, w, 2); } const m = w / 2; ocR(PLO, m - 30, -58, 60, 36); ocR('#243a78', m - 29, -57, 58, 34); ocR(PLO, m - 1, -44, 2, 22); for (const q of [-15, 0, 15]) ocL('#ffffff', 2.6, [m + q - 3, -34, m + q + 1, -40, m + q - 3, -45, m + q + 1, -50]); ocE('#ffffff', m, -30, 18, 3.4); ocE('#243a78', m, -31, 15, 2); for (const x of [m - 33, m + 30]) { ocR(PLO, x - 1, -58, 5, 58); ocR('#8a5a34', x, -58, 3, 58); } },
+    rim(w) { for (const [x, d] of [[0, 1], [w, -1]]) { const a = d > 0 ? x - 8 : x - 7; ocR(PLO, a - 1, -6, 17, 88); for (let i = 0; i < 3; i++) { ocR(['#e8b478', '#d49a5c', '#c08448'][d > 0 ? i : 2 - i], a + i * 5, -5, 5, 87); ocR('#8a5a34', a + i * 5 + 4, -5, 1, 87); } for (const y of [8, 60]) { ocR('#7a3a1c', a, y, 15, 5); ocR('#f0a868', a, y + 1, 15, 1); } ocR('#ffe0b0', a, -5, 15, 2); } },
+    over(X, w, y, t) { for (let i = 0; i < 6; i++) { const x = X + 18 + i * (w - 36) / 5 + Math.sin(t / 40 + i) * 3, b = Math.sin(t / 16 + i * 2) * 1.4; ocE(PLO, x, y + b, 4.6); ocE('#ffd42c', x, y + b, 3.6); ocE('#fff4a0', x - 1, y - 1 + b, 1.2); ocR('#4a8a3c', x, y - 4 + b, 1, 1); } } },
+  lanterns: { t: '60,50,140', a: 0.24, s: ['#ffe0f0', '#a890f0'],   /* the hidden garden at night: paper lanterns on the water */
+    back(w) { plDeep(w, '#4a3a90', '#140c38'); const m = w * 0.42; ocE('#ffe8b0', m, 26, 14, 13); for (let y = 16; y < 40; y += 5) ocR('#4a3a90', m - 16 + (y % 3), y, 32, 1); for (let i = 0; i < 26; i++) ocR(i % 3 ? '#c8b8ff' : '#ffffff', plH(i, 1) * w, 6 + plH(i, 2) * 66, 1 + i % 2, 1); for (const [x, d] of [[0, 1], [w, -1]]) { plRock(x + d * 5, 72, 19, 14, '#3a3060'); plRock(x + d * 2, 48, 12, 13, '#443a70'); } for (let i = 0; i < 9; i++) { const x = w * 0.68 + i * 5; ocL('#120a2c', 2, [x, 6, x + 3, -26 - plH(i, 4) * 22]); if (i % 2) ocE('#5a3a4a', x + 3, -28 - plH(i, 4) * 22, 1.8, 6); } },
+    over(X, w, y, t) { for (let i = 0; i < 4; i++) { const x = X + 22 + i * (w - 44) / 3 + Math.sin(t / 50 + i) * 5, b = Math.sin(t / 21 + i * 2) * 1.6, c = ['#ffb03c', '#ff6a8a', '#ffd86a', '#8ad0ff'][i]; ocR('#5a3420', x - 8, y - 1 + b, 16, 3); ocR(PLO, x - 7, y - 16 + b, 14, 15); ocR(c, x - 6, y - 15 + b, 12, 13); ocR('#fff4c8', x - 3, y - 12 + b, 6, 8); ocR(PLO, x - 1, y - 15 + b, 1, 13); glowDisc(x, y - 9 + b, 24, 'rgba(255,190,90,.5)', 0.7); } PLF.petals(X, w, y, t, ['#ffb0d8', '#ffffff'], 12); } },
+  /* Mexico */
+  serpent: { t: '20,130,140', a: 0.22, s: ['#f0fffa', '#8af0d8'],   /* the old city's basin: two stone serpents pour the water in */
+    back(w) { plDeep(w, '#4ac8b8', '#0e4a5a'); for (let r = 0; r < 5; r++) { const c = ocMix('#c8b08a', '#0e4a5a', r / 6.4); for (let i = -1; i * 28 < w; i++) { const x = Math.max(0, i * 28 + (r % 2) * 14), e = Math.min(w, i * 28 + (r % 2) * 14 + 27); if (e <= x) continue; ocR(c, x, r * 16 + 1, e - x, 15); ocR(ocLit(c, 0.25), x, r * 16 + 1, e - x, 1); } } for (let x = 2; x < w - 14; x += 18) { const c = '#d8503a', y = 27; ocR(c, x, y + 9, 14, 3); ocR(c, x + 11, y, 3, 10); ocR(c, x + 4, y, 8, 3); ocR(c, x + 4, y, 3, 7); } for (let x = 1; x < w; x += 6) ocR((x % 4) ? '#3ae0c8' : '#ffe08a', x, 46, 4, 4); ocR(PLO, -48, -7, w + 96, 7); ocR('#d8c49a', -48, -6, w + 96, 5); for (let x = -46; x < w + 46; x += 10) ocR('#b8543a', x, -5, 5, 2);
+      for (const [x, d] of [[15, 1], [w - 15, -1]]) { ctx.save(); ctx.translate(x, -20); ctx.scale(d, 1); for (let i = 0; i < 9; i++) { const a = 2.2 + i * 0.29, X = Math.cos(a) * 25, Y = Math.sin(a) * 23; ocP(PLO, [Math.cos(a - 0.24) * 10, Math.sin(a - 0.24) * 10, X * 1.08, Y * 1.08, Math.cos(a + 0.24) * 10, Math.sin(a + 0.24) * 10]); ocP(['#3aa86a', '#e8503a', '#3ae0c8'][i % 3], [Math.cos(a - 0.16) * 10, Math.sin(a - 0.16) * 10, X, Y, Math.cos(a + 0.16) * 10, Math.sin(a + 0.16) * 10]); }
+        ocR(PLO, -12, -12, 34, 14); ocR('#c8b894', -11, -11, 32, 12); ocR('#eadfc0', -11, -11, 32, 3); ocE(PLO, 20, -11, 5); ocE('#c8b894', 20, -11, 4); ocE(PLO, 21, -11, 1.4); ocR(PLO, -12, 1, 32, 8); ocR('#8a2c1c', -4, 2, 23, 6); ocR(PLO, -12, 8, 32, 12); ocR('#b8a884', -11, 9, 30, 10); ocR('#dcd0b0', -11, 9, 30, 2); for (const q of [2, 8, 14]) { ocP('#ffffff', [q, 1, q + 5, 1, q + 2.5, 7]); } ocP('#ffffff', [15, 9, 19, 9, 17, 4]); ocR('#ff5a4a', 14, 5, 9, 2); ocE(PLO, 0, -6, 6, 5.4); ocE('#ffffff', 0, -6, 5, 4.4); ocE('#3ae0c8', 1, -5.6, 3); ocE(PLO, 1.6, -5.6, 1.5); ocR(PLO, -7, -13, 14, 3); ocR('#e8503a', -6, -12, 12, 1); for (let q = -8; q < 16; q += 7) ocR('#8a7c5c', q, 12, 4, 4); ctx.restore(); } },
+    live(X, w, y, t) { plJet(X + 36, y - 15, X + 50, y + 2, 2, t, '#d0fff4', 12); plJet(X + w - 36, y - 15, X + w - 50, y + 2, 2, t, '#d0fff4', 12); }, over(X, w, y, t) { PLF.petals(X, w, y, t, ['#ff9a1e', '#ffd35c'], 9); } },
+  canal: { t: '30,120,80', a: 0.24, s: ['#f0ffe0', '#a8e09a'],   /* between the floating gardens: a woven fence of willow, reeds, axolotls */
+    back(w) { plDeep(w, '#5ab88a', '#143c34'); for (let r = 0; r < 9; r++) for (let x = 0; x < w; x += 10) { const c = ocMix((x / 10 + r) % 2 ? '#b8844a' : '#8a5e34', '#143c34', 0.16 + r / 16); ocE(c, x + 5, 12 + r * 8, 6, 3.4); ocR(ocLit(c, 0.25), x + 1, 10 + r * 8, 7, 1); } for (let x = 8; x < w; x += 22) { ocR('#1c1410', x - 3, -9, 7, 91); ocR(ocMix('#a87a48', '#143c34', 0.2), x - 2, -8, 5, 90); ocR('#d8a868', x - 2, -8, 1, 40); } for (let i = 0; i < Math.ceil(w / 10); i++) { if (i % 5 === 2) continue; const x = i * 10 + 3, h = -18 - plH(i, 3) * 26; ocL(PLO, 4, [x, 4, x + plH(i, 5) * 8 - 4, h]); ocL(i % 2 ? '#4a9a4a' : '#7ac05a', 2, [x, 4, x + plH(i, 5) * 8 - 4, h]); } for (let i = 0; i < 6; i++) { const x = 10 + i * (w - 20) / 5, y = -22 - plH(i, 7) * 14; for (let j = 0; j < 5; j++) ocE(['#ff5a8a', '#ffd35c', '#ff8a3c'][i % 3], x + Math.cos(j * 1.26) * 3, y + Math.sin(j * 1.26) * 3, 2.2); ocE('#ffffff', x, y, 1.6); } },
+    rim(w) { for (const [x, d] of [[0, 1], [w, -1]]) for (let i = 0; i < 6; i++) { const X = x - d * 8 + d * i * 3.4; ocL(PLO, 3.4, [X, 14 + i * 6, X + d * 2, -4 - (i % 3) * 5]); ocL(i % 2 ? '#5ab04a' : '#8ad05a', 1.8, [X, 14 + i * 6, X + d * 2, -4 - (i % 3) * 5]); } },
+    live(X, w, y, t) { for (let i = 0; i < 3; i++) { const [x, d] = plSwim(X + 8, w - 16, t, i + 1, 0.22 + i * 0.08), yy = y + 26 + i * 17, c = ['#ffb8d0', '#f0e0c0', '#8a7ac0'][i], q = Math.sin(t / 8 + i) * 2; ctx.save(); ctx.translate(Math.round(x), Math.round(yy)); ctx.scale(d, 1); ocP(PLO, [-5, -3, -17, -3 + q, -17, 3 + q, -5, 3]); ocP(c, [-5, -2, -16, -1.6 + q, -16, 1.6 + q, -5, 2]); ocE(PLO, 0, 0, 7, 4); ocE(c, 0, 0, 6, 3); ocE(PLO, 8, -0.6, 6, 5); ocE(c, 8, -0.6, 5, 4); for (const s of [-1, 0, 1]) ocL('#ff5a7a', 1.6, [4, -2 + s, 1 - Math.abs(s), -7 + s * 3 + q * 0.4]); ocR(PLO, 10, -2, 1, 2); ocR(PLO, 9, 1, 3, 1); ctx.restore(); } },
+    over(X, w, y, t) { PLF.hyacinth(X + w * 0.28, y + 1 + Math.sin(t / 18) * 1.2, 1); PLF.hyacinth(X + w * 0.74, y + 1 + Math.sin(t / 18 + 2) * 1.2, 2); PLF.petals(X, w, y, t, ['#ff5a8a', '#ffd35c'], 7); } },
+  cenote: { t: '20,150,190', a: 0.19, s: ['#f0ffff', '#8af4f0'], glow: '90,230,240',   /* a round sinkhole of clear blue water; the trees' roots hang down to it */
+    back(w) { plDeep(w, '#6af0e8', '#0c5a8c'); const m = w / 2; ctx.globalAlpha = 0.35; ocP('#ffffff', [m - 12, 0, m + 10, 0, m + 28, 82, m - 32, 82]); ocP('#ffffff', [m - 4, 0, m + 4, 0, m + 12, 82, m - 10, 82]); ctx.globalAlpha = 1; for (const [x, d] of [[0, 1], [w, -1]]) for (let r = 0; r < 6; r++) { const n = [9, 13, 10, 16, 21, 27][r] + plH(r, d + 3) * 5, c = ocMix('#e0d0a8', '#0c5a8c', r / 8); ocP(ocLit(c, -0.3), [x, r * 14, x + d * (n + 2), r * 14 + 3, x + d * n, r * 14 + 12, x, r * 14 + 15]); ocP(c, [x, r * 14, x + d * n, r * 14 + 2, x + d * (n - 2), r * 14 + 10, x, r * 14 + 13]); ocP(ocLit(c, 0.35), [x, r * 14, x + d * n, r * 14 + 2, x + d * (n - 3), r * 14 + 4, x, r * 14 + 3]); } for (let i = 0; i < 9; i++) { const x = m - 34 + i * 8; plRock(x, 80, 6 + i % 3 * 2, 4 + i % 2 * 3, '#2f8aa0'); }
+      { const p = []; for (let x = -30; x <= w + 30; x += 20) p.push(x, -52 + Math.sin(x / 31) * 3); ocL('#3a2818', 8, p); ocL('#8a6240', 5, p); ocL('#c09a68', 1.4, p.map((v, i) => (i % 2 ? v - 2 : v))); } for (let i = 0; i < Math.ceil(w / 13); i++) { const x = i * 13 + 4, e = 14 + plH(i, 4) * 40, p = [x, -58, x + plH(i, 1) * 8 - 4, -30, x + plH(i, 2) * 10 - 5, 0, x + plH(i, 3) * 8 - 4, e]; ocL('#3a2818', 3.6, p); ocL(i % 2 ? '#a87c50' : '#8a6240', 2, p); for (let j = 0; j < 3; j++) ocL('#8a6240', 1, [p[4], p[5] + j * 4, p[4] + (j - 1) * 6, p[7] - 4 + j * 4]); if (i % 3 === 1) for (let j = 0; j < 4; j++) ocE(j % 2 ? '#4a9a4a' : '#7ac85a', x + (j % 2) * 4 - 2, -46 + j * 9, 4, 2.4); } for (let x = -34; x < w + 36; x += 8) { const y = -55 + plH(x + 40, 6) * 5; ocE('#16401e', x, y + 1, 7, 4.4); ocE(x % 3 ? '#4a9a4a' : '#2f7a3c', x, y, 6, 3.6); ocE('#9ad86a', x - 2, y - 1, 2.4, 1.2); } },
+    rim(w) { for (const [x, d] of [[0, 1], [w, -1]]) { ocP(PLO, [x, -2, x + d * 14, 3, x + d * 9, 12, x + d * 12, 20, x + d * 4, 28, x, 30]); ocP('#d8c8a0', [x, -1, x + d * 12, 4, x + d * 8, 11, x + d * 10, 19, x + d * 3, 26, x, 28]); ocP('#fff0cc', [x, -1, x + d * 12, 4, x + d * 9, 6, x, 3]); for (let i = 0; i < 4; i++) { ocL('#1c4a24', 3, [x - d * 2, 0, x + d * (4 + i * 4), -5 + i * 2, x + d * (8 + i * 4), 2 + i * 5]); ocL('#6ac05a', 1.6, [x - d * 2, 0, x + d * (4 + i * 4), -5 + i * 2, x + d * (8 + i * 4), 2 + i * 5]); } } },
+    live(X, w, y, t) { for (let i = 0; i < 5; i++) { const [x, d] = plSwim(X + 12, w - 24, t, i, 0.4 + i * 0.07); PLF.koi(x, y + 24 + i * 10, d, i % 2 ? '#ffe08a' : '#4a78c8', '#ffffff', t + i * 8, 0.42); } } },
+  /* France */
+  fountain: { t: '40,120,170', a: 0.21, s: ['#ffffff', '#c8ecf4'],   /* a fountain of the squares: green bronze, four jets, coins for wishes */
+    back(w) { plDeep(w, '#8accd8', '#1f5a7c'); const m = w / 2; for (let i = 0; i < 4; i++) { const c = ocMix('#dcd2bc', '#1f5a7c', 0.12 + i * 0.16); ocE(c, m, 4 + i * 6, w / 2 - i * 5, 74 - i * 6, 0, 0, 3.15); ocE(ocLit(c, -0.12), m, 4 + i * 6, w / 2 - i * 5 - 2, 71 - i * 6, 0, 0, 3.15); } for (let i = 0; i < 16; i++) { const x = m + (plH(i, 1) - 0.5) * w * 0.55, y = 60 + plH(i, 2) * 12; ocE('#a8701c', x, y + 0.6, 2.6, 1.6); ocE(i % 4 ? '#ffd35c' : '#e8eef4', x, y, 2.4, 1.4); }
+      ocR(PLO, m - 4, -14, 8, 90); ocR('#4a8a7a', m - 3, -13, 6, 88); ocR('#8ac8b0', m - 3, -13, 2, 88); for (const [y, r] of [[-4, 24], [-26, 14]]) { ocE(PLO, m, y, r + 1, 8, 0, 0, 3.15); ocE('#4a8a7a', m, y, r, 7, 0, 0, 3.15); ocR(PLO, m - r - 2, y - 3, r * 2 + 4, 4); ocR('#8ac8b0', m - r - 1, y - 2, r * 2 + 2, 2); for (let q = -r + 4; q < r; q += 7) ocE('#2f6a5a', m + q, y + 3, 2, 1.6); } ocR(PLO, m - 3, -42, 6, 14); ocR('#4a8a7a', m - 2, -41, 4, 13); ocE(PLO, m, -45, 5, 6); ocE('#8ac8b0', m, -45, 4, 5); },
+    rim(w) { for (const [x, d] of [[0, 1], [w, -1]]) { const a = d > 0 ? x - 6 : x - 4; ocR(PLO, a - 1, -5, 12, 11); ocR('#f0e8d4', a, -4, 10, 9); ocR('#ffffff', a, -4, 10, 2); ocR('#b8ac94', a, 3, 10, 2); } },
+    live(X, w, y, t) { const m = X + w / 2; for (const d of [-1, 1]) { plJet(m + d * 2, y - 48, m + d * 13, y - 28, 9, t, '#d8f4ff', 10); plJet(m + d * 14, y - 28, m + d * 25, y - 5, 5, t, '#d8f4ff', 11); plJet(m + d * 24, y - 5, m + d * 38, y + 2, 9, t, '#d8f4ff', 12); } } },
+  lock: { t: '30,90,80', a: 0.26, s: ['#e8fff4', '#8ac8b0'],   /* a lock on the canal: two great wooden gates, wet bricks, a ladder */
+    back(w) { plDeep(w, '#4a9a8a', '#0e2e30'); ocWall(0, 0, w, 82, '#5a6a5c', 16, 8, 0.2); ctx.globalAlpha = 0.45; plDeep(w, '#4a9a8a', '#0e2e30'); ctx.globalAlpha = 1; for (let x = 0; x < w; x += 7) { const h = 6 + plH(x, 3) * 14; ocR('#3f8a4a', x, 0, 5, h); ocR('#6ab85a', x, 0, 2, h * 0.7); } const L0 = w * 0.5; for (const x of [L0 - 7, L0 + 5]) ocR('#1c2a2c', x, -8, 3, 90); for (let y = -4; y < 80; y += 8) { ocR('#1c2a2c', L0 - 7, y, 15, 3); ocR('#8a9a9c', L0 - 7, y, 15, 1); } for (let i = 0; i < 5; i++) { ocR('#ffffff', L0 + 22, 8 + i * 14, 9, 1); ocR('#ffffff', L0 + 22, 15 + i * 14, 5, 1); }
+      for (const [x, d] of [[0, 1], [w, -1]]) { const a = d > 0 ? x : x - 24; ocR(PLO, a, -16, 24, 98); for (let i = 0; i < 4; i++) { ocR(i % 2 ? '#7a5234' : '#8e6240', a + 1 + i * 5.6, -15, 5, 97); ocR('#b8885a', a + 1 + i * 5.6, -15, 1, 97); } for (const y of [-10, 22, 58]) { ocR(PLO, a, y, 24, 6); ocR('#4a5a60', a + 1, y + 1, 22, 4); for (let i = 0; i < 4; i++) ocR('#a8b8c0', a + 3 + i * 6, y + 2, 2, 2); } const b = d > 0 ? -47 : w - 24; ocR(PLO, b, -25, 71, 10); ocR('#2c2c34', b + 1, -24, 69, 8); ocR('#ffffff', d > 0 ? b + 1 : b + 52, -24, 18, 8); ocR('rgba(255,255,255,.2)', b + 1, -24, 69, 2); } },
+    live(X, w, y, t) { for (const [x, d, q] of [[X + 24, 1, 6], [X + w - 24, -1, 13], [X + 24, 1, -7]]) plJet(x, y + q - 8, x + d * (16 + q % 4), y + 2, 0, t, '#e0fff4', 10); }, over(X, w, y, t) { for (let i = 0; i < 5; i++) ocE('#ffffff', X + 34 + (i % 2 ? w - 74 : 0) + i * 3, y + 1 + Math.sin(t / 5 + i), 3, 1.3); PLT.buoy(X + w * 0.68, y - 1, t, 2); } },
+  cistern: { t: '20,80,100', a: 0.26, s: ['#d0f0f4', '#6ab0c0'], glow: '120,200,230',   /* the old waterworks under the city: vaults on pillars */
+    back(w) { plDeep(w, '#2f6a80', '#081c2c'); for (let x = -8, i = 0; x < w; x += 34, i++) { ocArch('#0a2030', x + 20, 82, 27, 78); ocArch('#123a50', x + 20, 82, 21, 70); ocArch('#1c5068', x + 21, 82, 13, 56); } for (let x = -5; x < w + 5; x += 34) { ocR('#0a1420', x, 14, 9, 68); ocR('#6a8a94', x + 1, 14, 7, 68); ocR('#a0c0c8', x + 1, 14, 2, 68); ocR('#0a1420', x - 3, 10, 15, 6); ocR('#8aa8b0', x - 2, 11, 13, 4); for (let y = 26; y < 80; y += 14) ocR('#3a5a68', x + 1, y, 7, 1); } ocR('#0a1420', -48, -9, w + 96, 9); ocR('#8a8478', -48, -8, w + 96, 7); for (let x = -46; x < w + 46; x += 16) ocR('#4a463c', x, -8, 1, 7); },
+    live(X, w, y, t) { PLF.sheen(X, w, y, t, '#a8e8f8'); }, over(X, w, y, t) { for (let i = 0; i < 3; i++) { const T0 = 110 + i * 23, u = ((t + i * 40) % T0) / T0, x = X + w * (0.2 + i * 0.3); if (u < 0.3) ocR('#d0f0ff', x, y - 60 + u * 200, 1, 4); else { ctx.globalAlpha = 1 - (u - 0.3) / 0.7; ctx.strokeStyle = '#d0f4ff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(x, y + 1, (u - 0.3) * 24, (u - 0.3) * 6, 0, 0, OC_TAU); ctx.stroke(); ctx.globalAlpha = 1; } } } },
+  basin: { t: '30,130,200', a: 0.19, s: ['#ffffff', '#ffe9a0'],   /* the king's water games: marble, gold, and jets as high as a house */
+    back(w) { plDeep(w, '#8adcf4', '#2070b0'); for (let x = 3; x < w; x += 30) { ocArch('#e8e0d0', x + 13, 82, 26, 66); ocArch('#4aa8d4', x + 13, 82, 20, 60); ocE('#f0c040', x + 13, 34, 5, 4.4, 0, 3.14, 6.283); for (const q of [-3, 0, 3]) ocL('#a8701c', 1, [x + 13, 34, x + 13 + q, 30]); } ocR('#f8f4ec', 0, 72, w, 10); for (let x = 0; x < w; x += 10) ocR((x / 10) % 2 ? '#2f6ab0' : '#ffffff', x, 74, 9, 6);
+      ocR(PLO, -48, -7, w + 96, 7); ocR('#fffaf0', -48, -6, w + 96, 5); ocR('#e8c050', -48, -3, w + 96, 1); const m = w / 2; ocE(PLO, m, -6, 22, 9, 0, 3.14, 6.283); ocE('#e8b030', m, -6, 21, 8, 0, 3.14, 6.283); ocL(PLO, 7, [m - 8, -14, m - 3, -24, m + 4, -30, m + 2, -37]); ocL('#ffd35c', 5, [m - 8, -14, m - 3, -24, m + 4, -30, m + 2, -37]); ocE(PLO, m - 3, -15, 14, 8); ocE('#ffd35c', m - 3, -15, 13, 7); ocE('#fff0a0', m - 7, -18, 7, 3); ocP('#e8a830', [m - 16, -18, m - 4, -20, m - 12, -9]); ocE(PLO, m + 3, -38, 4.4); ocE('#ffd35c', m + 3, -38, 3.6); ocP('#ff8a2c', [m + 6, -39, m + 12, -37, m + 6, -36]); ocR(PLO, m + 4, -39, 1, 1); },
+    rim(w) { for (const [x, d] of [[-7, 1], [w + 7, -1]]) { ocE(PLO, x, -4, 7, 5); ocE('#ffd35c', x, -4, 6, 4); ocE(PLO, x + d * 3, -8, 3.4); ocE('#ffe89a', x + d * 3, -8, 2.6); ocR(PLO, x + d * 3, -9, 1, 1); ocE('#c88a1c', x - d * 4, 0, 4, 2); } },   /* two golden frogs */
+    live(X, w, y, t) { for (let i = 0; i < 4; i++) { const x = X + w * [0.12, 0.3, 0.7, 0.88][i], h = 34 + (i % 3 ? 14 : 0) + Math.sin(t / 17 + i) * 4; for (const d of [-1, 1]) plJet(x, y - 6, x + d * 7, y, h, t + i * 9, '#d8f6ff', 13); } }, over(X, w, y, t) { plJet(X - 1, y - 7, X + 24, y + 1, 9, t, '#d8f6ff', 11); plJet(X + w + 1, y - 7, X + w - 24, y + 1, 9, t, '#d8f6ff', 11); } },
+  sea: { t: '20,110,150', a: 0.24, s: ['#ffffff', '#c8f4ec'], amp: 2.6,   /* the bay when the tide is in: sand, posts full of mussels, real waves */
+    back(w) { plDeep(w, '#5ac0c4', '#0e4a6a'); ocP('#c8b07c', [0, 82, 0, 38, 16, 50, 34, 66, w * 0.5, 74, w - 34, 66, w - 16, 50, w, 38, w, 82]); ocP('#ecd8a4', [0, 42, 0, 38, 16, 50, 34, 66, w * 0.5, 74, w - 34, 66, w - 16, 50, w, 38, w, 42, w - 16, 54, w - 34, 70, w * 0.5, 78, 34, 70, 16, 54]); for (let i = 0; i < 24; i++) ocR('#a88c5a', plH(i, 1) * w, 74 + plH(i, 2) * 7, 2, 1); for (let i = 0; i < 7; i++) { const x = 26 + i * (w - 52) / 6; ocL('#1c5a3c', 4, [x, 74, x + 4, 60, x - 3, 48, x + 2, 36 + plH(i, 5) * 12]); ocL('#4aa05a', 2, [x, 74, x + 4, 60, x - 3, 48, x + 2, 36 + plH(i, 5) * 12]); } const s = w * 0.6; for (let i = 0; i < 5; i++) ocL('#ff7a4a', 4, [s, 75, s + Math.cos(i * 1.257 - 1.57) * 7, 75 + Math.sin(i * 1.257 - 1.57) * 5]); ocE('#ffb08a', s, 75, 2);
+      for (let x = 12, i = 0; x < w; x += 24, i++) { const h = -20 - plH(i, 8) * 14; ocR(PLO, x - 4, h, 9, 60); ocR('#7a6248', x - 3, h + 1, 7, 58); ocR('#a88c68', x - 3, h + 1, 2, 58); for (let j = 0; j < 9; j++) ocE(j % 2 ? '#1c2434' : '#3a4660', x - 2 + plH(i, j) * 6, 2 + j * 4, 2.4, 1.8); } ocL('#e0d0a0', 1.6, [12, -14, 24, -8, 36, -16, 48, -9, 60, -15]); },
+    live(X, w, y, t) { for (let i = 0; i < 3; i++) { const [x, d] = plSwim(X + 8, w - 16, t, i, 0.5 + i * 0.12); PLF.koi(x, y + 28 + i * 12, d, '#c8d8e8', '#5a88b0', t, 0.6); } }, over(X, w, y, t) { for (let i = 0; i < w / 9; i++) { const x = X + 4 + i * 9, u = Math.sin(t / 15 + i * 0.9); if (u > 0) ocE('#ffffff', x, y - 1 - u * 2.4, 5, 1.8); } } },
+  icelake: { t: '40,120,200', a: 0.19, s: ['#ffffff', '#c8f0ff'],   /* a lake of the high mountains, open only in the middle */
+    back(w) { plDeep(w, '#9ae4f4', '#134a8a'); ctx.globalAlpha = 0.5; ocP('#ffffff', [w * 0.12, 4, w * 0.3, 40, w * 0.42, 16, w * 0.6, 56, w * 0.86, 4]); ocP('#7ab8e0', [w * 0.3, 40, w * 0.42, 16, w * 0.5, 34, w * 0.6, 56, w * 0.52, 4, w * 0.2, 4]); ctx.globalAlpha = 1; for (let y = 8; y < 60; y += 6) ocR('rgba(40,110,180,.3)', 0, y, w, 1); for (const [x, d] of [[0, 1], [w, -1]]) for (let r = 0; r < 6; r++) { const n = [30, 24, 17, 12, 8, 5][r], c = ocMix('#e8faff', '#2f78c0', r / 6); ocP(c, [x, r * 13, x + d * n, r * 13, x + d * (n - 5), r * 13 + 13, x, r * 13 + 13]); ocP('#ffffff', [x, r * 13, x + d * n, r * 13, x + d * (n - 2), r * 13 + 2, x, r * 13 + 2]); } for (let x = 8; x < w; x += 15) plRock(x, 81, 8, 5, '#3a6a9a'); },
+    rim(w) { for (const [x, d] of [[0, 1], [w, -1]]) { const n = 26; ocP(PLO, [x - d * 2, -4, x + d * (n - 4), -3, x + d * n, 2, x + d * (n - 7), 6, x - d * 2, 7]); ocP('#c8ecff', [x - d * 2, -3, x + d * (n - 5), -2, x + d * (n - 2), 2, x + d * (n - 8), 5, x - d * 2, 6]); ocP('#ffffff', [x - d * 2, -3, x + d * (n - 5), -2, x + d * (n - 8), 0, x - d * 2, 1]); for (let i = 0; i < 4; i++) { const q = 3 + i * 5, h = 14 - i * 2 + plH(i, d + 2) * 5; ocP('#5a9ad0', [x + d * q - 3, 5, x + d * q + 3, 5, x + d * q, 5 + h]); ocP('#e0f6ff', [x + d * q - 2, 5, x + d * q + 1, 5, x + d * q - 0.5, 3 + h]); } ocE('#ffffff', x - d * 3, -4, 9, 4); } },
+    live(X, w, y, t) { for (let i = 0; i < 2; i++) { const [x, d] = plSwim(X + 16, w - 32, t, i, 0.45); PLF.koi(x, y + 42 + i * 14, d, '#a8b8c8', '#ff8a7a', t, 0.75); } }, over(X, w, y, t) { for (let i = 0; i < 2; i++) { const x = X + w * (0.42 + i * 0.2) + Math.sin(t / 40 + i) * 4, b = Math.sin(t / 22 + i * 2); ocP(PLO, [x - 9, y + b, x - 5, y - 4 + b, x + 7, y - 3 + b, x + 9, y + 1 + b, x + 3, y + 3 + b, x - 6, y + 3 + b]); ocP('#ffffff', [x - 8, y + b, x - 4, y - 3 + b, x + 6, y - 2 + b, x + 8, y + 1 + b, x + 2, y + 2 + b, x - 5, y + 2 + b]); } } },
+  tank: { t: '70,60,200', a: 0.21, s: ['#f0e0ff', '#7af0ff'],   /* the machine that keeps the portal cool */
+    back(w) { plDeep(w, '#4a5ad8', '#1a0c48'); for (let x = 0; x < w; x += 24) { ocR('#0c0824', x, 0, 4, 82); ocR('#6a6aa8', x + 1, 0, 1, 82); } for (const y of [18, 58]) { ocR('#0c0824', 0, y, w, 5); ocR('#5a5a98', 0, y + 1, w, 2); } for (let i = 0; i * 24 < w - 20; i++) { const x = i * 24 + 14; ocR('#0c0824', x - 7, 27, 14, 26); ocE(['#7af0ff', '#ff7ae0', '#ffe06a'][i % 3], x, 40, 4.4, 9); ocE('#ffffff', x - 1, 36, 1.6, 4); } ocR(PLO, -48, -12, w + 96, 12); ocR('#4a4a78', -48, -11, w + 96, 10); ocR('#8a8ac0', -48, -11, w + 96, 2); for (let x = -44; x < w + 44; x += 14) ocE('#c8c8f0', x, -5, 1.6); const m = w / 2; ocE(PLO, m, -22, 13); ocE('#c8c8e8', m, -22, 12); ocE('#ffffff', m, -22, 9); ocL('#ff4a6a', 2, [m, -22, m + 6, -27]); for (const d of [-1, 1]) { ocL(PLO, 7, [m + d * 13, -20, m + d * 34, -20, m + d * 34, 6]); ocL('#c04ad8', 5, [m + d * 13, -20, m + d * 34, -20, m + d * 34, 6]); ocL('#ff9af0', 1, [m + d * 13, -22, m + d * 33, -22]); } },
+    rim(w) { for (const [x, d] of [[0, 1], [w, -1]]) { const a = d > 0 ? x - 4 : x - 6; ocR(PLO, a - 1, -5, 12, 87); ocR('#5a5a90', a, -4, 10, 86); ocR('#a8a8dc', a, -4, 2, 86); for (let y = 4; y < 78; y += 15) { ocR('#0c0824', a + 3, y, 5, 8); ocR(y % 2 ? '#7af0ff' : '#ff7ae0', a + 4, y + 1, 3, 6); } } },
+    live(X, w, y, t) { PLF.drops(X, w, t * 1.6, 16, '#c8f4ff'); } },
+  lilies: { t: '60,90,180', a: 0.16, s: ['#f4f0ff', '#b8a8f0'],   /* he swims in the painter's own pond: every bit of it is a dab of the brush */
+    back(w) { plDeep(w, '#7a9ad8', '#2a4a8a'); const C = ['#5a8ad0', '#7ab0d8', '#8a7ac8', '#4a9a8a', '#b8a0e0', '#6ac0a8', '#3a5aa0']; for (let i = 0; i < w * 5; i++) { const y = plH(i, 3) * 80; ocR(ocMix(C[i % 7], '#24407c', y / 150), plH(i, 1) * w - 3, y, 6 + i % 5, 2); } for (let i = 0; i < 9; i++) { const x = i * w / 8; for (let y = -56; y < 34; y += 4) ocR(['#4a8a4a', '#7ab05a', '#2f6a4a'][(y + i + 60) % 3], x + Math.sin(y / 14 + i) * 4, y, 3, 4); }
+      for (let x = 0; x <= w; x += 3) { const u = x / w * 2 - 1, y = -20 + u * u * 18; ocR(PLO, x, y - 1, 4, 7); ocR(x % 2 ? '#3f9a6a' : '#5ab87a', x, y, 4, 4); ocR('#8ad89a', x, y, 4, 1); ocR(x % 2 ? '#3f9a6a' : '#5ab87a', x, y - 13, 4, 2); if (x % 12 === 0) ocR('#2f7a54', x, y - 13, 2, 14); }
+      for (const x of [0, w - 7]) { ocR('#8a5a14', x, 0, 7, 82); ocR('#ffd86a', x + 1, 0, 2, 82); ocR('#e0a83c', x + 3, 0, 3, 82); for (let y = 4; y < 80; y += 9) ocE('#fff0a8', x + 3.5, y, 2, 2.6); } ocR('#8a5a14', 0, 75, w, 7); ocR('#ffd86a', 0, 76, w, 2); ocR('#e0a83c', 0, 78, w, 3); },
+    over(X, w, y, t) { for (let i = 0; i < 6; i++) { const x = X + 18 + i * (w - 36) / 5, b = Math.sin(t / 26 + i * 1.6); for (let j = 0; j < 7; j++) ocR(j % 3 ? '#4a9a6a' : '#8ac87a', x - 10 + j * 3, y + b + (j % 2), 4, 2); if (i % 2 === 0) for (let j = 0; j < 6; j++) ocR(['#ff9ac0', '#ffffff', '#ffd0e0'][j % 3], x - 4 + j * 1.6, y - 4 + b + (j % 2) * 2, 3, 2); } } }
+};
+function s2PoolBack(r, ox) {
+  const q = S2_POOLS[r.look], X = r.x0 - ox, w = r.x1 - r.x0, y = r.y0; if (X > W + PLK || X + w < -PLK || y > camY + H) return;
+  const pic = picKeep('pool' + r.look + w, w + PLK * 2, 82 + PLU, () => { ctx.translate(PLK, PLU); ctx.beginPath(); ctx.rect(-PLK, -PLU, w + PLK * 2, PLU); ctx.rect(0, 0, w, 80); ctx.clip(); q.back(w); }); ctx.drawImage(pic, X - PLK, y - PLU); ctx.lineWidth = 1;
+  if (!progress.lite) { ctx.save(); if (q.live) q.live(X, w, y, plT()); PLF.sheen(X, w, y, plT(), '#ffffff'); PLF.drops(X, w, plT(), Math.ceil(w / 34), 'rgba(240,255,255,.8)'); ctx.restore(); ctx.lineWidth = 1; }
+}
+function s2PoolFront(r, ox) {
+  const q = S2_POOLS[r.look], X = r.x0 - ox, w = r.x1 - r.x0, y = r.y0, t = plT(), h = deepTo(r.y1) - y, x0 = Math.max(0, X), x1 = Math.min(W, X + w); if (X > W + PLK || X + w < -PLK || r.y1 < camY || y > camY + H) return;
+  if (x1 > x0) { ocR('rgba(' + q.t + ',' + q.a + ')', x0, y, x1 - x0, h); ocR('rgba(' + q.t + ',' + (q.a * 0.4).toFixed(2) + ')', x0, y + 30, x1 - x0, Math.max(0, h - 30)); }
+  if (q.rim) { const pic = picKeep('poolrim' + r.look + w, w + PLK * 2, 82 + PLU, () => { ctx.translate(PLK, PLU); q.rim(w); }); ctx.drawImage(pic, X - PLK, y - PLU); }
+  for (let x = x0; x < x1; x += 2) { const m = plWave(x, ox, t, q.amp || 1.1); ocR(q.s[0], x, y + m, 2, 2); ocR(q.s[1], x, y + m + 2, 2, 1); }
+  ctx.save(); if (q.over) q.over(X, w, y, progress.lite ? 0 : t); if (q.steam && !progress.lite) PLB.steam(X, w, y, t, '#ffffff', Math.max(2, Math.round(w / 24 * q.steam)), 48); ctx.restore(); ctx.lineWidth = 1; ctx.globalAlpha = 1;
+}
+/* ---- THE LIGHTS of the four dark places (12-5, 13-5, 14-5, 15-3 were one and the same flashlight). They still hand him a flashlight there (they say so), but its beam is another one in each,
+   and the place has lights of its own, in the wall, on a string or on the ground (s2Lamps finds the spots: every few columns, on every floor):
+     oil: clay lamps in niches, lit one after another as he comes by   paper: paper lanterns that light up in front of him, each with a note of its own
+     candle: candles among marigolds; the water itself shines   moon: moonlight through the street's gratings, always there
+   len, sp: how long and wide his beam is; glow: its colour; r: the ring of light round him; every: columns from one lamp to the next; up: how high it hangs over the floor; need: rows of air it wants; at: how near he must come; rock, night: the colour of the dark itself ---- */
+const S2_LIGHTS = {
+  oil: { rock: '64,34,16', night: '22,12,14', len: 200, sp: 0.44, glow: '255,214,140', r: 48, every: 6, up: 34, need: 4, at: 34, R: 50, warm: '255,176,80',
+    lit(i) { AudioSys.noise(0.12, { filter: 'lowpass', freq: 900, vol: 0.07 }); AudioSys.tone([196, 220, 262, 294][i % 4], 0.3, { type: 'sine', vol: 0.06 }); },
+    draw(x, y, m, t, i) { ocArch(PLO, x, y + 14, 25, 33, 1); ocArch('#c88a54', x, y + 13, 23, 31, 1); ocArch('#e8b480', x, y + 13, 19, 28, 1); ocArch(m ? '#7a3a18' : '#2c1a18', x, y + 13, 15, 25, 1); ocR(PLO, x - 13, y + 13, 26, 5); ocR('#e8b480', x - 12, y + 14, 24, 2); ocP(PLO, [x - 7, y + 7, x + 9, y + 6, x + 4, y + 13, x - 4, y + 13]); ocP('#c86a34', [x - 6, y + 8, x + 8, y + 7, x + 3, y + 12, x - 3, y + 12]); if (m) PLB.flame(x + 5, y + 7, 4 + m, t + i * 7, '#ff7a2c', '#ffd35c', '#ffffff'); } },
+  paper: { rock: '34,20,66', night: '12,8,34', len: 150, sp: 0.3, glow: '220,240,255', r: 40, every: 5, up: 56, need: 5, at: 84, ahead: 1, R: 50, warm: '255,150,120',
+    lit(i) { AudioSys.tone([523, 587, 659, 784, 880, 1047, 880, 784][i % 8], 0.36, { type: 'triangle', vol: 0.06 }); },
+    draw(x, y, m, t, i) { const c = ['#ff5a4a', '#ffb03c', '#ff7ab8', '#5ad0c8', '#ffe07a', '#8a9aff'][i % 6], k = m ? ocMix('#5a5468', c, m) : '#5a5468', X = x + Math.sin(t / 34 + i) * 2; ocL(PLO, 1.4, [x, y - 26, X, y - 11]); ocR(PLO, X - 4, y - 13, 8, 3); ocE(PLO, X, y, 11, 11); ocE(k, X, y, 10, 10); ocE(ocLit(k, m ? 0.55 : 0.1), X - 1, y, 6, 8); for (const q of [-6, -2, 2, 6]) ocR(ocLit(k, -0.25), X - Math.sqrt(100 - q * q), y + q, Math.sqrt(100 - q * q) * 2, 1); ocR(PLO, X - 4, y + 10, 8, 3); ocL(PLO, 2, [X, y + 13, X, y + 19]); ocL(m ? '#ffe07a' : '#5a5468', 1, [X, y + 13, X, y + 19]); } },
+  candle: { rock: '6,40,58', night: '4,16,32', len: 140, sp: 0.4, glow: '255,226,150', r: 49, every: 6, up: 0, need: 3, at: 36, R: 46, warm: '255,190,80',
+    lit(i) { AudioSys.tone([392, 440, 494, 587, 659][i * 2 % 5], 0.22, { type: 'sine', vol: 0.08 }); AudioSys.tone([784, 880, 988, 1175, 1319][i * 2 % 5], 0.1, { type: 'sine', vol: 0.03 }); },
+    draw(x, y, m, t, i) { for (const [d, h, w] of [[-8, 9, 5], [8, 7, 5], [0, 15, 6]]) { ocR(PLO, x + d - w / 2 - 1, y - h - 1, w + 2, h + 1); ocR(m ? '#fff2d0' : '#b8a890', x + d - w / 2, y - h, w, h); ocR(m ? '#ffd890' : '#a09078', x + d - w / 2, y - h, w, 2); if (m) PLB.flame(x + d, y - h, 3 + m, t + d * 5 + i * 3, '#ff8a2c', '#ffe05c', '#ffffff'); else ocR(PLO, x + d, y - h - 3, 1, 3); } for (let j = 0; j < 6; j++) PLT.marigold(x - 14 + j * 5.6, y - 2 - (j % 2), i + j, 0.7); } },
+  moon: { rock: '20,28,62', night: '8,12,34', len: 165, sp: 0.3, glow: '200,220,255', r: 42, every: 10, up: 88, need: 7, on: 1, R: 30, warm: '170,205,255',
+    draw(x, y, m, t, i) { ocArch('#0a0c1c', x, y + 16, 30, 34); ocArch('#8a90a8', x, y + 15, 28, 32); ocArch('#24408a', x, y + 13, 22, 28); ocE('#f4f8ff', x + (i % 3 - 1) * 4, y - 4, 5); ocE('#24408a', x + (i % 3 - 1) * 4 + 2.4, y - 5, 4); for (const [a, b] of [[-7, 4], [6, 7], [-3, 9], [8, -4]]) ocR('#ffffff', x + a, y + b, 1, 1); for (const q of [-6, 0, 6]) ocR('#0a0c1c', x + q - 1, y - 14, 2, 28); ocR('#0a0c1c', x - 11, y + 1, 22, 2); ocR('#0a0c1c', x - 17, y + 15, 34, 5); ocR('#a8b0c8', x - 16, y + 16, 32, 2); } }
+};
+/* where they are: on every floor of the dark part with room enough above it, not over a hole or a pool; found once, the first time the level is drawn */
+function s2Lamps() {
+  const S = L.s2, K = S2_LIGHTS[S.light]; if (S.lamps) return S.lamps; S.lamps = []; if (!K) return S.lamps;
+  const off = (x) => S.hazards.some((z) => x > z.x0 - 22 && x < z.x1 + 22) || S.water.some((z) => x > z.x0 - 20 && x < z.x1 + 20);
+  for (const [d0, d1] of S.dark) for (let c = Math.floor(d0 / T) + 3; c < d1 / T - 2; c += K.every) {
+    if (off(c * T + 8)) continue; let last = 99;
+    for (let r = 13; r > 2 - L.up; r--) { if (!solid(c, r + 1) || last - r < K.need + 1) continue; let ok = true; for (let k = 0; k < K.need && ok; k++) for (const q of [0, -1, 1]) if (solid(c + q, r - k)) ok = false; if (!ok || (!K.up && (!solid(c - 1, r + 1) || !solid(c + 1, r + 1)))) continue; last = r; S.lamps.push({ x: c * T + 8, y: (r + 1) * T - K.up, f: (r + 1) * T, i: S.lamps.length, m: K.on ? 1 : 0, go: !!K.on }); }
+  }
+  S.lamps.sort((a, b) => a.x - b.x || b.y - a.y); S.lamps.forEach((l, i) => { l.i = i; });
+  return S.lamps;
+}
+function s2LampTick() {
+  const K = S2_LIGHTS[L.s2.light], px = P.x + P.w / 2, py = P.y + P.h, d = P.face < 0 ? -1 : 1;
+  for (const l of s2Lamps()) {
+    if (l.go) { if (l.m < 1) l.m = Math.min(1, l.m + 0.06); continue; }
+    const q = (l.x - px) * (K.ahead ? d : 1); if ((K.ahead ? q < -20 || q > K.at : Math.abs(q) > K.at) || Math.abs(l.f - py) > 74) continue;
+    l.go = true; K.lit(l.i); if (!reduced) for (let k = 0; k < 7; k++) part(l.x, l.y, { vx: (k - 3) * 0.35, vy: -0.7 - (k % 3) * 0.3, life: 22, size: 2, color: k % 2 ? '#ffe9a0' : '#ffffff', g: 0.04 });
+  }
+}
+const s2LampSeen = (l, ox) => l.x - ox > -90 && l.x - ox < W + 90 && l.y > camY - VT - 90 && l.y < camY + H + 90;
+function s2LampDraw(ox) { const K = S2_LIGHTS[L.s2.light], t = plT(); for (const l of s2Lamps()) if (s2LampSeen(l, ox)) K.draw(Math.round(l.x - ox), l.y, l.m, t, l.i); ctx.lineWidth = 1; }
+/* rubbed out of the dark (on its sheet), then their own warm light on the picture; the shining pools and holes give light as well */
+const s2Ray = (l, ox, dy) => { const x = l.x - ox, y = l.y - dy, f = l.f - dy; return [x - 9, y - 10, x + 10, y - 10, x + 62, f, x + 14, f]; };
+function s2LampCut(ox) {
+  const K = S2_LIGHTS[L.s2.light], Y = Math.round(camY), t = plT(), soft = picKeep('lampcut', 128, 128, () => { const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.95)'); g.addColorStop(0.45, 'rgba(0,0,0,.72)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128); });
+  for (const l of s2Lamps()) if (l.m && s2LampSeen(l, ox)) {
+    const r = K.R * l.m * (1 + Math.sin(t / 7 + l.i * 3) * 0.03); ctx.drawImage(soft, l.x - ox - r, l.y - Y - r - (K.up ? 0 : 10), r * 2, r * 2);
+    if (K.on) { ctx.globalAlpha = 0.34; ocP('#000000', s2Ray(l, ox, Y)); const q = s2Ray(l, ox, Y); ocP('#000000', [q[0] + 4, q[1], q[2] - 4, q[3], q[4] - 9, q[5], q[6] + 9, q[7]]); ctx.globalAlpha = 1; ctx.drawImage(soft, l.x - ox + 38 - 36, l.f - Y - 12, 72, 24); }
+  }
+  for (const z of L.s2.hazards) if (S2_PITS[z.look] && S2_PITS[z.look].glow && z.x1 - ox > -40 && z.x0 - ox < W + 40) { ctx.globalAlpha = 0.8; ctx.drawImage(soft, z.x0 - ox - 22, z.y0 - Y - 44, z.x1 - z.x0 + 44, 104); ctx.globalAlpha = 1; }
+  for (const w of L.s2.water) if (S2_POOLS[w.look] && S2_POOLS[w.look].glow && w.x1 - ox > -40 && w.x0 - ox < W + 40) { ctx.globalAlpha = 0.72; ctx.drawImage(soft, w.x0 - ox - 30, w.y0 - Y - 34, w.x1 - w.x0 + 60, w.y1 - w.y0 + 76); ctx.globalAlpha = 1; }
+}
+function s2LampGlow(ox) {
+  const K = S2_LIGHTS[L.s2.light], t = plT(), g = picKeep('lampglow' + L.s2.light, 128, 128, () => { const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(' + K.warm + ',.4)'); g.addColorStop(1, 'rgba(' + K.warm + ',0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128); });
+  ctx.globalCompositeOperation = 'lighter';
+  for (const l of s2Lamps()) if (l.m && s2LampSeen(l, ox)) {
+    const r = K.R * 1.1 * l.m; ctx.drawImage(g, l.x - ox - r, l.y - r - (K.up ? 0 : 10), r * 2, r * 2);
+    if (K.on) { ocP('rgba(' + K.warm + ',.13)', s2Ray(l, ox, 0)); if (!progress.lite) for (let k = 0; k < 6; k++) { const u = (t / 260 + k / 6 + l.i * 0.13) % 1, x = l.x - ox + 4 + u * 34 + Math.sin(t / 40 + k * 2) * 7; ctx.globalAlpha = Math.sin(u * Math.PI) * 0.7; ocR('#e8f2ff', x, l.y + u * (l.f - l.y), 1, 1); } ctx.globalAlpha = 1; }   /* dust in the moonbeam */
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+/* THE PLACES OF WORLDS 12 TO 15: end */
 /* the first time a move turns up in a level. How it is done (`how`) stands in the message box, big enough to read, the first three times he meets it at all; from then on, and for a mere cheer,
    the small words over his head (2026-12-25, a play-test on a phone: "LADDER! Hold ▲" was tiny green words over a busy picture, gone in a second) */
 function s2First(key, text, col, how) {
@@ -15250,7 +15640,7 @@ function s2WorldMoves(left, right, holdJump) {
     if (P.s2glide) {
       let draft = null;
       for (const D of S.drafts) if (cx >= D.x0 && cx < D.x1 && P.y + P.h > D.y0 && P.y < D.y1) { draft = D; break; }
-      if (draft) { P.s2gvy = Math.max(-2.6, (P.s2gvy == null ? P.vy : P.s2gvy) - 0.32); P.vy = P.s2gvy; if (frame % 10 === 0) part(cx + rand(-6, 6), P.y + P.h + 4, { vx: 0, vy: -1.2, life: 20, size: 1, color: 'rgba(255,255,255,.8)', g: 0 }); }
+      if (draft) { P.s2gvy = Math.max(-(draft.v || 2.6), (P.s2gvy == null ? P.vy : P.s2gvy) - 0.32); P.vy = P.s2gvy; if (frame % 10 === 0) part(cx + rand(-6, 6), P.y + P.h + 4, { vx: 0, vy: -1.2, life: 20, size: 1, color: 'rgba(255,255,255,.8)', g: 0 }); }
       /* (2026-12-25, the Inspector: from the tall ladder of 15-1 one glide went over 74 blocks of the level. In World 15 the jacket carries him softly for a second,
          then he sinks faster and faster; an updraft fills it again) */
       P.s2gt = draft ? 0 : (P.s2gt || 0) + 1; const sink = S.sinks ? Math.min(3, 1 + Math.max(0, P.s2gt - 62) * 0.045) : 1;
@@ -15375,7 +15765,7 @@ function drawS2World() {
   const S = L.s2, ox = Math.round(camX);
   for (const B of S.bosses) if (B.lb && LB[B.lb.look].back && B.lb.hi - ox > -80 && B.lb.lo - ox < W + 80) LB[B.lb.look].back(B, B.lb, ox);   /* Worlds 12 to 15: what a fight has behind Kinan */
   for (const B of S.bosses) if (B.tree) s2TreeBoughs(B); else if (B.C) xcFront(B); else if (B.own) ocFront(ocOf());
-  for (const D of S.drafts) {
+  for (const D of S.drafts) { if (D.own) continue;   /* (the winds of a climb draw themselves) */
     const x0 = Math.max(0, D.x0 - ox), x1 = Math.min(W, D.x1 - ox); if (x1 <= x0) continue;
     const dw = D.x1 - D.x0, dh = D.y1 - D.y0;   /* a column of wind: soft at its sides and thin at its top (a flat pale box with hard edges looked like glass) */
     ctx.drawImage(picKeep('draft' + dw + 'x' + dh, dw, dh, () => {
@@ -17111,14 +17501,15 @@ function s2TorchDark(a, b, ox, e0, e1) {
      light only ever takes dark away, so it never darkens a place outside the slice (2026-11-11 play-test: 12-5's lit climb
      showed a black ball over Kinan with a grey cone) */
   const d = P.face < 0 ? -1 : 1, cx = Math.round(P.x + P.w / 2 - ox), cy = Math.round(P.y + P.h / 2) - Math.round(camY), keep = ctx;
-  const lamp = (id, col) => picKeep(id + d, 270, 200, () => {   /* the glow round him and the cone the way he faces; he stands at 50 (or 220), 100 */
+  const K = S2_LIGHTS[L.s2.light], len = K ? K.len : 210, sp0 = K ? K.sp : 0.5, r1 = K ? K.r : 44;   /* Worlds 12 to 15: four dark places, four lights (S2_LIGHTS) */
+  const lamp = (id, col) => picKeep(id + d + (K ? L.s2.light : ''), 270, 200, () => {   /* the glow round him and the cone the way he faces; he stands at 50 (or 220), 100 */
     const x = d > 0 ? 50 : 220, y = 100, rad = (r0, r1) => { const g = ctx.createRadialGradient(x, y, r0, x, y, r1); g.addColorStop(0, col(1)); g.addColorStop(1, col(0)); return g; };
-    if (id === 'torchcut') { ctx.fillStyle = rad(26, 44); ctx.fillRect(0, 0, 270, 200); }
-    ctx.fillStyle = rad(id === 'torchcut' ? 160 : 10, 208);
-    for (let k = 0; k < 9; k++) { const sp = 0.50 - k * 0.02; ctx.globalAlpha = id === 'torchcut' ? 0.34 : 0.13; ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + d * 210, y - 4 - 210 * sp); ctx.lineTo(x + d * 210, y + 4 + 210 * sp); ctx.lineTo(x, y + 4); ctx.fill(); }
+    if (id === 'torchcut') { ctx.fillStyle = rad(26, r1); ctx.fillRect(0, 0, 270, 200); }
+    ctx.fillStyle = rad(id === 'torchcut' ? len * 0.76 : 10, len - 2);
+    for (let k = 0; k < 9; k++) { const sp = sp0 - k * 0.02; ctx.globalAlpha = id === 'torchcut' ? 0.34 : 0.13; ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + d * len, y - 4 - len * sp); ctx.lineTo(x + d * len, y + 4 + len * sp); ctx.lineTo(x, y + 4); ctx.fill(); }
     ctx.globalAlpha = 1; });
-  const lx = cx - (d > 0 ? 50 : 220), ly = cy - 100, cut = lamp('torchcut', (q) => 'rgba(0,0,0,' + q + ')'), glow = lamp('torchglow', (q) => 'rgba(255,238,170,' + q * 0.3 + ')'), lit = !!(L.th && L.th.lk), dark = lit ? 'rgba(10,8,30,.74)' : 'rgba(6,6,18,.86)';   /* (the new look's rooms may be made out in the dark) */
-  if (e0 <= -32 && e1 >= W + 32) {   /* deep in the mine, no daylight in sight: the lamp's piece of the dark is one kept picture, with plain dark round it (no sheet to make every frame) */
+  const lx = cx - (d > 0 ? 50 : 220), ly = cy - 100, cut = lamp('torchcut', (q) => 'rgba(0,0,0,' + q + ')'), glow = lamp('torchglow', (q) => 'rgba(' + (K ? K.glow : '255,238,170') + ',' + q * 0.3 + ')'), lit = !!(L.th && L.th.lk), dark = K ? 'rgba(' + K.night + (lit ? ',.74)' : ',.86)') : lit ? 'rgba(10,8,30,.74)' : 'rgba(6,6,18,.86)';   /* (the new look's rooms may be made out in the dark) */
+  if (!K && e0 <= -32 && e1 >= W + 32) {   /* deep in the mine, no daylight in sight: the lamp's piece of the dark is one kept picture, with plain dark round it (no sheet to make every frame) */
     const Y = Math.round(camY), y0 = clamp(ly, -VT, H), y1 = clamp(ly + 200, -VT, H), x0 = clamp(lx, 0, W), x1 = clamp(lx + 270, 0, W);
     const im = picKeep('torchlit' + (lit ? 'n' : '') + d, 270, 200, () => { ctx.fillStyle = dark; ctx.fillRect(0, 0, 270, 200); ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(cut, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(glow, 0, 0); });
     ctx.fillStyle = dark; ctx.fillRect(0, Y - VT - 4, W, y0 + VT + 4); ctx.fillRect(0, Y + y1, W, H + 4 - y1); ctx.fillRect(0, Y + y0, x0, y1 - y0); ctx.fillRect(x1, Y + y0, W - x1, y1 - y0);
@@ -17127,12 +17518,12 @@ function s2TorchDark(a, b, ox, e0, e1) {
   const c = s2TorchDark.c || (s2TorchDark.c = document.createElement('canvas')); if (c.width !== W || c.height !== H + VT) { c.width = W; c.height = H + VT; }
   ctx = c.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, VT);   /* (y 0 of the sheet is the level's top edge, the sky of an upright picture above it) */
   ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, -VT, W, H + VT); ctx.fillStyle = dark; ctx.fillRect(a, -VT, b - a, H + VT);
-  ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(cut, lx, ly);
+  ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(cut, lx, ly); if (K) s2LampCut(ox);
   const door = (l) => picKeep('torchdoor' + l, 32, 1, () => { for (let k = 0; k < 32; k++) { ctx.fillStyle = 'rgba(0,0,0,' + ((l ? 32 - k : k + 1) / 32).toFixed(3) + ')'; ctx.fillRect(k, 0, 1, 1); } });
   if (e0 > -32 && e0 < W) ctx.drawImage(door(1), e0, -VT, 32, H + VT); if (e1 > 0 && e1 < W + 32) ctx.drawImage(door(0), e1 - 32, -VT, 32, H + VT);   /* daylight comes in at both ends */
   ctx = keep;
   ctx.drawImage(c, 0, Math.round(camY) - VT);
-  ctx.save(); ctx.beginPath(); ctx.rect(a, camY - VT - 4, b - a, H + VT + 8); ctx.clip(); ctx.drawImage(glow, lx, ly + Math.round(camY)); ctx.restore();   /* the beam's warm light, only where it is dark */
+  ctx.save(); ctx.beginPath(); ctx.rect(a, camY - VT - 4, b - a, H + VT + 8); ctx.clip(); ctx.drawImage(glow, lx, ly + Math.round(camY)); if (K) s2LampGlow(ox); ctx.restore();   /* the beam's warm light, only where it is dark */
 }
 /* each world's candles are its own treat (Shad: food and festivals) */
 function s2TreatDraw(kind, sx, y) {   /* painted once per kind */
@@ -17315,12 +17706,13 @@ const ocOf = () => (L && L.tw && L.tw.own) || null;
 const ocWrap = (a) => { a = (a + Math.PI) % OC_TAU; return (a < 0 ? a + OC_TAU : a) - Math.PI; };
 const ocNear = (y) => Math.abs(y - camY - H / 2) < H * 0.75;
 function ocPads(b, base, tw) {   /* the level is built: the climb's moving footholds join its movers */
-  const q = b.own, x0 = (base + b.col0) * T, K = OC_LOOKS[q.k];
+  const q = b.own, x0 = (base + b.col0) * T;
   const O = { k: q.k, q: q, x0: x0, x1: (base + b.col1 + 1) * T, foot: 12 * T, sum: b.summitRow * T, t: 0, top: -1, lift: null, pads: [], drops: [], seen: {},
     tiers: q.tiers.map(([r, a, z, s]) => ({ y: r * T, x0: x0 + a * T, x1: x0 + (z + 1) * T, sx: x0 + (s == null ? (a + z) / 2 : s) * T + 3 })) };
   const pad = (w, more) => { const m = Object.assign({ kind: 'pad', own: true, ride: 'own', x0: 0, y0: 0, x: 0, y: 0, w: w, h: 6, dx: 0, dy: 0, nx: 0, ny: 0, f: (p) => { p.x = p.nx; p.y = p.ny; p.off = p.noff; } }, more); O.pads.push(m); tw.movers.push(m); return m; };
-  pad(1, { off: true, noff: true, f: () => { if (L && L.tw === tw && P) { O.t++; K.pre(O); } }, path: (m) => { m.x = m.y = 0; m.off = true; } });   /* the first one drives the machine */
-  K.make(O, q, pad); K.pre(O, true); for (const m of O.pads) if (m.path && m.nx) { m.x = m.nx; m.y = m.ny; m.off = m.noff; }
+  O.ks = [q.k].concat(q.k2 || []).map((k) => OC_LOOKS[k]); O.mid = q.mid == null ? null : q.mid * T; if (q.flag) O.flag = { n: q.flag[0], x: x0 + q.flag[1] * T, c: q.flag[2], t: -1 };   /* (a climb of two halves) */
+  pad(1, { off: true, noff: true, f: () => { if (L && L.tw === tw && P) { O.t++; for (const k of O.ks) k.pre(O); } }, path: (m) => { m.x = m.y = 0; m.off = true; } });   /* the first one drives the machine */
+  for (const K of O.ks) { K.make(O, q, pad); K.pre(O, true); } for (const m of O.pads) if (m.path && m.nx) { m.x = m.nx; m.y = m.ny; m.off = m.noff; }
   tw.own = O; tw.on = true;
 }
 function ocKicked(o, w, h) {   /* a kick (or the Confetti Blaster) hits o (its middle): once for every kick */
@@ -17331,8 +17723,9 @@ function ocKicked(o, w, h) {   /* a kick (or the Confetti Blaster) hits o (its m
   return false;
 }
 function ocTick(B) {
-  const O = ocOf(), K = OC_LOOKS[O.k], feet = P.y + P.h, inside = P.x + P.w > O.x0 && P.x < O.x1;
-  if (K.tick) K.tick(O, B);
+  const O = ocOf(), feet = P.y + P.h, inside = P.x + P.w > O.x0 && P.x < O.x1;
+  for (const K of O.ks) if (K.tick) K.tick(O, B);
+  if (O.flag && O.flag.t >= 0) O.flag.t++;
   for (const d of O.drops) {   /* treats that fell out of something: they bounce once, and he picks them up */
     d.t++; if (d.t < 0) continue; d.vy = Math.min(4, d.vy + 0.2); d.x = clamp(d.x + d.vx, O.x0 + 2, O.x1 - 14); d.y += d.vy;
     if (d.y > d.floor - 11) { d.y = d.floor - 11; d.vy = d.vy > 1.6 ? -d.vy * 0.4 : 0; d.vx *= 0.7; }
@@ -17343,7 +17736,7 @@ function ocTick(B) {
   if (!inside || P.dead || !P.onGround) return;
   const n = O.tiers.length, r = P.rideM, k = r ? (r.tier == null ? -1 : r.tier) : O.tiers.findIndex((q) => Math.abs(feet - q.y) < 3 && P.x + P.w > q.x0 && P.x < q.x1), top = O.tiers[O.top];
   if (B.state === 'rise' && k > O.top) {   /* saved: a fall or a lost climb goes on from here */
-    O.top = k; SFX.flag(); pop(P.x - 14, P.y - 18, 'SAVED!  ' + (k + 1) + ' of ' + n, 74, '#f6c445'); sparks(P.x + 5, P.y + 8, 10, ['#f6c445', '#ffffff', '#6fc8ff']);
+    const half = O.flag && O.flag.t < 0 && k >= O.flag.n; if (half) O.flag.t = 0; O.top = k; SFX.flag(); pop(P.x - 14, P.y - 18, (half ? 'HALF WAY!  ' : 'SAVED!  ') + (k + 1) + ' of ' + n, half ? 110 : 74, '#f6c445'); sparks(P.x + 5, P.y + 8, 10, ['#f6c445', '#ffffff', '#6fc8ff']);
     [523, 659, 784].forEach((f, i) => AudioSys.tone(f * Math.pow(2, k / 6), 0.14, { type: 'triangle', vol: 0.06, at: i * 0.06 }));
   }
   const to = B.state === 'rise' ? top && { x: top.sx, y: top.y - P.h } : { x: O.x0 + T + 3, y: O.sum - P.h };   /* (in the fight and after it: the summit) */
@@ -17378,17 +17771,19 @@ const ocWall = (x, y, w, h, c, bw, bh, d) => {   /* courses of stone or brick */
   ocR(c, x, y, w, h); for (let r = 0; r * bh < h; r++) for (let i = -1; i * bw < w; i++) { const X = x + i * bw + (r % 2 ? bw / 2 : 0), v = whHash(i + 7, r + 3), a = Math.max(x, X), b = Math.min(x + w, X + bw), Y = y + r * bh, hh = Math.min(bh, y + h - Y); if (b <= a) continue; ocR(ocLit(c, (v - 0.5) * (d || 0.1)), a, Y, b - a, hh); ocR(ocLit(c, 0.08), a, Y, b - a, 1); ocR(ocLit(c, -0.2), a, Y + hh - 1, b - a, 1); if (X >= x) ocR(ocLit(c, -0.2), X, Y, 1, hh); if (v > 0.8) ocR(ocLit(c, -0.1), a + 3, Y + 3, Math.min(5, b - a), 1); }
 };
 const ocRing = (x, y, r, w, n, a, b) => { ocE('#1b1220', x, y, r + w + 1); for (let i = 0; i < n; i++) { const p = i / n * OC_TAU, q = (i + 0.92) / n * OC_TAU; ctx.fillStyle = i % 2 ? a : b; ctx.beginPath(); ctx.arc(x, y, r + w, p, q); ctx.arc(x, y, r, q, p, true); ctx.closePath(); ctx.fill(); } };   /* a round window's stones */
-function ocBoard(id, paint) { const O = ocOf(); return picKeep('oc' + id, O.x1 - O.x0, O.foot - O.sum, paint); }
 function ocBack(O) {   /* the painted wall from under the summit to the floor, then the machine behind the ledges */
-  const ox = Math.round(camX), x = O.x0 - ox, K = OC_LOOKS[O.k]; if (O.x1 - ox < -60 || x > W + 60) return;
-  const c = ocBoard(O.q.back, () => K.paint[O.q.back](O, O.x1 - O.x0, O.foot - O.sum)), y0 = Math.max(0, Math.floor(camY) - 4 - O.sum), y1 = Math.min(c.height, Math.ceil(camY + H) + 4 - O.sum);
-  if (y1 > y0) ctx.drawImage(c, 0, y0, c.width, y1 - y0, x, O.sum + y0, c.width, y1 - y0);
-  ctx.save(); if (K.back) K.back(O, ox); ctx.restore(); ctx.lineWidth = 1;
+  const ox = Math.round(camX), x = O.x0 - ox, w = O.x1 - O.x0; if (x + w < -60 || x > W + 60) return;
+  for (const [i, K] of O.ks.entries()) {   /* (a climb of two halves has two walls: from the middle floor down, and from there up to the roof over the top) */
+    const id = i ? O.q.back2 : O.q.back, a = i ? O.sum - 10 * T : O.mid == null ? O.sum : O.mid, b = i ? O.mid : O.foot, y0 = Math.max(a, Math.floor(camY - VT) - 4), y1 = Math.min(b, Math.ceil(camY + H) + 4); if (y1 <= y0) continue;
+    ctx.drawImage(picKeep('oc' + id, w, b - a, () => K.paint[id](i ? { sum: a, q: { art: O.q.art2 } } : { sum: a, q: O.q }, w, b - a)), 0, y0 - a, w, y1 - y0, x, y0, w, y1 - y0);
+    if (K.view) { ctx.save(); ctx.beginPath(); ctx.rect(x, y0, w, y1 - y0); ctx.clip(); K.view(O, ox); ctx.restore(); ctx.lineWidth = 1; }
+  }
+  for (const K of O.ks) { ctx.save(); if (K.back) K.back(O, ox); ctx.restore(); ctx.lineWidth = 1; } ocFlag(O, ox);
 }
-function ocFront(O) { const ox = Math.round(camX); if (O.x1 - ox < -60 || O.x0 - ox > W + 60) return; ctx.save(); OC_LOOKS[O.k].front(O, ox); ctx.restore(); ctx.lineWidth = 1; for (const d of O.drops) if (d.t >= 0) s2TreatDraw(L.s2.treat, Math.round(d.x - ox), Math.round(d.y)); }
+function ocFront(O) { const ox = Math.round(camX); if (O.x1 - ox < -60 || O.x0 - ox > W + 60) return; for (const K of O.ks) { ctx.save(); K.front(O, ox); ctx.restore(); ctx.lineWidth = 1; } for (const d of O.drops) if (d.t >= 0) s2TreatDraw(L.s2.treat, Math.round(d.x - ox), Math.round(d.y)); }
 function ocOver(O) {
-  const ox = Math.round(camX), K = OC_LOOKS[O.k]; if (O.x1 - ox < -60 || O.x0 - ox > W + 60) return;
-  if (K.over) { ctx.save(); K.over(O, ox); ctx.restore(); ctx.lineWidth = 1; }
+  const ox = Math.round(camX); if (O.x1 - ox < -60 || O.x0 - ox > W + 60) return;
+  for (const K of O.ks) if (K.over) { ctx.save(); K.over(O, ox); ctx.restore(); ctx.lineWidth = 1; }
   if (!O.lift) return;
   const x = Math.round(P.x + 5 - ox), y = Math.round(P.y + P.h / 2), w = Math.sin(frame / 7) * 1.2;   /* the soap bubble */
   ocE('rgba(160,220,255,.22)', x, y, 17 + w, 17 - w); ctx.strokeStyle = 'rgba(235,248,255,.9)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.lineWidth = 1;
@@ -17484,7 +17879,7 @@ OC_LOOKS.wheels = {
     });
   },
   bucket(m, ox, st) {
-    const w = m.w, x = m.x + w / 2 - ox, y = m.y; if (x < -40 || x > W + 40 || y < camY - 40 || y > camY + H + 30) return;
+    const w = m.w, x = m.x + w / 2 - ox, y = m.y; if (x < -40 || x > W + 40 || y < camY - VT - 40 || y > camY + H + 30) return;
     const sh = m.warn ? Math.sin(frame * 0.9) * 0.09 : 0; ctx.save(); ctx.translate(Math.round(x), Math.round(y) + 1); if (m.tilt || sh) ctx.rotate(m.sg * m.tilt * 2 + sh);
     ctx.drawImage(this.pot(st, w), -w / 2 - 5, -6);
     if (m.full) { ocR('#2f7fd0', -w / 2 + 1, -2, w - 2, 2); ocR('#9fdcff', -w / 2 + 2 + (Math.floor(frame / 9) + m.j) % 4, -2, 6, 1); ocR('#9fdcff', 2 + (Math.floor(frame / 11) + m.j) % 5, -2, 4, 1); }
@@ -17492,10 +17887,10 @@ OC_LOOKS.wheels = {
     if (m.warn && P.rideM === m && frame % 14 < 9) { ocR('#1b1220', x - 3, y - 41, 6, 15); ocR('#ff5a4a', x - 2, y - 40, 4, 8); ocR('#ff5a4a', x - 2, y - 30, 4, 3); }
   },
   water(x, y0, y1, w, k) {   /* a falling stream, its foam where it lands */
-    const a = Math.max(y0, camY - 8), b = Math.min(y1, camY + H + 8); if (b <= a || x < -30 || x > W + 30) return;
+    const a = Math.max(y0, camY - VT - 8), b = Math.min(y1, camY + H + 8); if (b <= a || x < -30 || x > W + 30) return;
     x = Math.round(x - w / 2); ocR('rgba(40,96,170,.75)', x - 1, a, w + 2, b - a); ocR('#5aaef0', x, a, w, b - a); ocR('#a8dcff', x + 1, a, 2, b - a);
     for (let i = 0; i < 5; i++) { const h = 14 + (i * 7) % 12, X = x + 1 + (i * 5 + 2) % Math.max(1, w - 2), n = 74 + i * 9; for (let y = y0 + (frame * (3 + i % 2) + i * 31 + k * 17) % n - n; y < y1; y += n) { const p = Math.max(a, y), q = Math.min(b, y + h); if (q > p) ocR(i % 2 ? '#e8f8ff' : '#3a86d8', X, p, i % 2 ? 1 : 2, q - p); } }
-    if (y1 < camY + H + 10 && y1 > camY - 10) for (let i = 0; i < 7; i++) { const u = (frame / 16 + i * 0.37) % 1; ocE(i % 2 ? '#ffffff' : '#bfe6ff', x + w / 2 + Math.sin(i * 2.6) * (w * 0.5 + u * 9), y1 - 1 - u * 7, 3.4 * (1 - u) + 0.6); }
+    if (y1 < camY + H + 10 && y1 > camY - VT - 10) for (let i = 0; i < 7; i++) { const u = (frame / 16 + i * 0.37) % 1; ocE(i % 2 ? '#ffffff' : '#bfe6ff', x + w / 2 + Math.sin(i * 2.6) * (w * 0.5 + u * 9), y1 - 1 - u * 7, 3.4 * (1 - u) + 0.6); }
   },
   trough(x0, x1, y, st) {   /* the wooden (or stone) channel the water comes along */
     const a = Math.min(x0, x1), w = Math.abs(x1 - x0), c = st === 'gate' ? '#8a90b0' : '#9a6a44'; ocR('#1b1220', a - 1, y - 1, w + 2, 13); ocR(c, a, y, w, 11); ocR(ocLit(c, 0.35), a, y, w, 1); ocR(ocLit(c, -0.3), a, y + 8, w, 3); ocR('#3a86d8', a, y + 1, w, 3);
@@ -17644,7 +18039,7 @@ OC_LOOKS.drums = {
   },
   back(O, ox) {
     const pp = O.q.paper; if (pp) {   /* the paper ceiling under the top floor */
-      const x0 = O.x0 + pp[0] * T - ox, x1 = O.x0 + (pp[1] + 1) * T - ox, y = O.sum + 8; if (y < camY + H + 10 && y > camY - 50) {
+      const x0 = O.x0 + pp[0] * T - ox, x1 = O.x0 + (pp[1] + 1) * T - ox, y = O.sum + 8; if (y < camY + H + 10 && y > camY - VT - 50) {
         ocR('#1b1220', x0 - 3, y - 1, x1 - x0 + 6, 28); ocR(O.cranes ? '#3a2c4a' : '#ffeec4', x0, y, x1 - x0, 24); if (!O.cranes) { ocR('#ffd890', x0, y + 14, x1 - x0, 10); ctx.globalAlpha = 0.5; ocE('#e8a070', (x0 + x1) / 2, y + 12, 9); ctx.globalAlpha = 1; } else for (let x = x0, i = 0; x < x1; x += 8, i++) if (Math.abs(x + ox - O.rip) > 13) { ocP('#ffeec4', [x, y, x + 8, y, x + 8, y + 8 + (i * 5) % 9, x + 4, y + 14 + (i * 7) % 8, x, y + 9 + (i * 3) % 8]); }
         for (let x = x0; x <= x1; x += 16) ocR('#5a3428', x - 1, y - 1, 2, 26); ocR('#5a3428', x0, y + 11, x1 - x0, 2); ocR('#7a4a34', x0 - 3, y + 23, x1 - x0 + 6, 5); ocR('#b07a50', x0 - 3, y + 23, x1 - x0 + 6, 1);
       }
@@ -17665,7 +18060,7 @@ OC_LOOKS.drums = {
   }),
   front(O, ox) {
     for (const m of O.drums) {
-      const x = Math.round(m.x - ox), y = Math.round(m.y), sq = m.hit < 10 ? Math.sin(m.hit / 10 * Math.PI * 3) * (1 - m.hit / 10) * (2 + m.lv) : 0; if (x > W + 50 || x < -m.w - 50 || y > camY + H + 40 || y < camY - 80) continue;
+      const x = Math.round(m.x - ox), y = Math.round(m.y), sq = m.hit < 10 ? Math.sin(m.hit / 10 * Math.PI * 3) * (1 - m.hit / 10) * (2 + m.lv) : 0; if (x > W + 50 || x < -m.w - 50 || y > camY + H + 40 || y < camY - VT - 80) continue;
       if (m.look === 'post') { const by = O.q.drums[m.i].post * T, cx = x + m.w / 2; ocR('#1b1220', cx - 5, y + m.bh, 10, by - y - m.bh); ocR('#6a3c2c', cx - 4, y + m.bh, 8, by - y - m.bh); ocR('#a86a48', cx - 4, y + m.bh, 2, by - y - m.bh); ocP('#1b1220', [cx - 18, y + m.bh - 1, cx + 18, y + m.bh - 1, cx + 5, y + m.bh + 14, cx - 5, y + m.bh + 14]); ocP('#8a5238', [cx - 16, y + m.bh, cx + 16, y + m.bh, cx + 4, y + m.bh + 12, cx - 4, y + m.bh + 12]); }
       ctx.drawImage(this.body(m), x - 10, y - 5);
       ocE('#1b1220', x + m.w / 2, y + 2, m.w / 2 + 2, 6); ocE('#c8a878', x + m.w / 2, y + 2, m.w / 2 + 1, 5); ocE(m.hit < 8 ? '#ffffff' : '#fff2d8', x + m.w / 2, y + 2 + sq * 0.7, m.w / 2 - 2, 3.8); ocE('#e0c8a0', x + m.w / 2, y + 2.4 + sq, m.w / 5, 1.6);
@@ -17683,7 +18078,7 @@ OC_LOOKS.drums = {
     }
     if (O.top < 0 && !O.drums[0].done) { const m = O.drums[0]; if (m.hit > 200) ocArrow(m.x + m.w / 2 - ox, m.y - 24, 'd'); }
     if ((O.lit || 0) < 2 && O.top >= 0) for (const m of O.lamps) if (m.st === 'moor' && (m.i === 0 ? O.top === 0 : P.y < m.y0q + 8 && P.y > m.y0q - 60)) { toy2Hint(m.x + 21 - ox, m.y - 4 - (P.rideM === m ? 24 : 0), 'kick', P.x < m.x + 21 ? 1 : -1); break; }
-    if (O.cranes) for (const c of O.cranes) if (c.t >= 0 && c.y > camY - 30) this.crane(Math.round(c.x - ox), Math.round(c.y), c.t + c.p * 9, c.vx < 0 ? -1 : 1);
+    if (O.cranes) for (const c of O.cranes) if (c.t >= 0 && c.y > camY - VT - 30) this.crane(Math.round(c.x - ox), Math.round(c.y), c.t + c.p * 9, c.vx < 0 ? -1 : 1);
   },
   paint: {
     keep(O, WW, HH) {   /* inside the white castle: dark timber, plaster, gold screens, windows onto the blossom night */
@@ -17763,7 +18158,7 @@ OC_LOOKS.geysers = {
   tick(O, B) {
     const r = P.rideM;
     for (const m of O.heads) {
-      if (m.fling) { m.fling = false; if (r === m) { P.vy = -8.6; P.onGround = false; P.rideM = null; P.cuttable = false; P.springy = true; P.coyote = 0; P.stretch = 8; SFX.power(); ocSpill(O, m.cx, m.ny - 4, 6, O.sum, 0.5); } }
+      if (m.fling) { m.fling = false; if (r === m) { P.vy = -8.6; P.onGround = false; P.rideM = null; P.cuttable = false; P.springy = true; P.coyote = 0; P.stretch = 8; SFX.power(); ocSpill(O, m.cx, m.ny - 4, 6, ocMid(O), 0.5); } }
       if (m.big && !m.hola && m.st === 'glow') { m.hola = true; pop(m.cx - 16, m.ny + 6, '¡HOLA!', 80, '#ffe28a'); AudioSys.tone(196, 0.3, { type: 'triangle', vol: 0.1 }); AudioSys.tone(262, 0.5, { type: 'triangle', vol: 0.1, at: 0.22 }); }
       const wet = m.y0q - m.ny; if (wet > 10 && !progress.lite && O.t % 3 === 0 && ocNear(m.ny)) part(m.cx + rand(-m.w * 0.4, m.w * 0.4), m.ny + 16, { vx: rand(-1, 1), vy: rand(-0.6, 0.8), life: 26, size: rand(1, 2.4), color: O.t % 2 ? '#ffffff' : '#bfeaf6' });
       if (m.st === 'glow' && !progress.lite && O.t % 5 === 0) for (const s of [-1, 1]) part(m.cx + s * (m.big ? 46 : 23), m.base - (m.big ? 30 : 15), { vx: s * 0.8, vy: -0.4, life: 22, size: 2, color: '#f4f0ff' });   /* steam out of its ears */
@@ -17805,7 +18200,7 @@ OC_LOOKS.geysers = {
   },
   back(O, ox) {
     for (const m of O.heads) {
-      const x = Math.round(m.cx - ox), b = m.base; if (x < -80 || x > W + 80 || b < camY - 60 || m.y1q > camY + H + 40) continue;
+      const x = Math.round(m.cx - ox), b = m.base; if (x < -80 || x > W + 80 || b < camY - VT - 60 || m.y1q > camY + H + 40) continue;
       if (m.post != null) {   /* the pillar under a head that stands higher */
         const w = m.big ? 78 : 34, q = this.STONE[m.col] || this.STONE[0], c = ocLit(q[0], -0.3), y1 = m.post; ocR('#1b1220', x - w / 2 - 1, b, w + 2, y1 - b); ocR(c, x - w / 2, b, w, y1 - b); ocR(ocLit(c, 0.16), x - w / 2, b, 4, y1 - b); ocR(ocLit(c, -0.24), x + w / 2 - 7, b, 7, y1 - b); for (let y = b + 14, i = 0; y < y1 - 2; y += 13, i++) { ocR(ocLit(c, -0.34), x - w / 2, y, w, 1); ocR(ocLit(c, 0.1), x - w / 2, y + 1, w, 1); if (i % 2 === 0 && y + 12 < y1) for (let u = -w / 2 + 5; u < w / 2 - 10; u += 9) { ocR(ocLit(c, -0.4), x + u, y + 4, 6, 6); ocR(q[1], x + u + 1, y + 5, 4, 1); ocR(q[1], x + u + 1, y + 5, 1, 4); } }
         ocR('#1b1220', x - w / 2 - 6, b - 1, w + 12, 9); ocR(ocLit(c, 0.25), x - w / 2 - 5, b, w + 10, 7); ocR(ocLit(c, 0.5), x - w / 2 - 5, b, w + 10, 1); ocR(ocLit(c, -0.2), x - w / 2 - 5, b + 5, w + 10, 2);
@@ -17825,7 +18220,7 @@ OC_LOOKS.geysers = {
   },
   front(O, ox) {
     for (const m of O.heads) {
-      const x = Math.round(m.cx - ox); if (x < -80 || x > W + 80 || m.base < camY - 20 || m.y1q > camY + H + 60) continue; const k = m.big ? 2.15 : 1, shake = m.st === 'glow' ? (frame % 4 < 2 ? 1 : -1) * (m.big ? 1.4 : 0.8) : 0, y = Math.round(m.ny), top = m.y0q;
+      const x = Math.round(m.cx - ox); if (x < -80 || x > W + 80 || m.base < camY - VT - 20 || m.y1q > camY + H + 60) continue; const k = m.big ? 2.15 : 1, shake = m.st === 'glow' ? (frame % 4 < 2 ? 1 : -1) * (m.big ? 1.4 : 0.8) : 0, y = Math.round(m.ny), top = m.y0q;
       const mo = m.st === 'glow' ? 1 : m.st === 'up' || m.st === 'stay' ? 2 : 0; ctx.drawImage(this.pic(m.big, m.col, m.eye, m.lamp, mo), Math.round(x - 28 * k + shake), Math.round(m.base - 37 * k));
       if (top - y > 2) this.spout(x, y + 14, m.base - 34 * k, m.big ? 40 : 20, O.t + m.i * 13);
       ctx.drawImage(this.hat(m.w, m.col), Math.round(m.x - ox) - 3 + (m.warn ? (frame % 4 < 2 ? 1 : -1) : Math.round(shake)), y - 1);
@@ -17929,6 +18324,7 @@ OC_LOOKS.lifts = {
       if (g.at !== Math.min(n, q.perch.length - 1)) { g.at = Math.min(n, q.perch.length - 1); g.st = 'fly'; g.t = 0; if (loud) AudioSys.noise(0.4, { filter: 'bandpass', freq: 500, vol: 0.07 }); return; }
       g.dir = hx > g.x ? 1 : -1;
       if (q.garg === 'weight' && V.heavy) { if (P.rideM === V.a && V.st === 'rest') { g.st = 'warn'; g.t = 0; g.pair = V; growl(); } }
+      else if (O.flag && O.top === O.flag.n) { if (g.t % 110 === 60 && loud) pop(g.x + 12, g.y - 40, 'z Z z', 60, '#d8dcf4'); }   /* half-way he sleeps on the railing, and Kinan can rest */
       else if (n > 0 && g.t > (q.rest || 210) && Math.abs(feet - O.tiers[O.top].y) < 60) { g.st = 'warn'; g.t = 0; g.pair = null; growl(); }
     } else if (g.st === 'fly') { const s = sit(g.at); if (to(O.x0 + s[0] * T, s[1] * T, 3.4)) { g.st = 'sit'; g.t = 0; } }
     else if (g.st === 'warn') { if (g.t > (g.pair ? 46 : 54)) { g.st = g.pair ? 'dive' : 'glide'; g.t = 0; if (!g.pair) { g.gy = O.tiers[O.top].y - 3; g.dir = g.x < (O.x0 + O.x1) / 2 ? 1 : -1; } if (loud) AudioSys.noise(0.5, { filter: 'bandpass', freq: 700, vol: 0.09 }); } }
@@ -17940,7 +18336,7 @@ OC_LOOKS.lifts = {
   },
   tick(O, B) {
     this.garg(O, B);
-    const V = O.pairs[O.pairs.length - 1]; if (!O.show && V.st === 'go' && P.rideM === V.b && V.b.y0q - V.b.ny > 14) {   /* the surprise near the top: the whole tower sparkles, the clock strikes */
+    const V = O.pairs[O.pairs.length - 1]; if (!O.show && O.mid == null && V.st === 'go' && P.rideM === V.b && V.b.y0q - V.b.ny > 14) {   /* the surprise near the top: the whole tower sparkles, the clock strikes */
       O.show = 1; [523, 659, 784, 1047, 1319].forEach((f, i) => AudioSys.tone(f, 0.7, { type: 'triangle', vol: 0.055, at: i * 0.12 })); AudioSys.tone(196, 1.4, { type: 'sine', vol: 0.12, at: 0.1 }); AudioSys.tone(196, 1.4, { type: 'sine', vol: 0.1, at: 0.9 }); ocSpill(O, V.b.cx, O.sum - 40, 6, O.sum, 0);
     }
     if (O.show) O.show++;
@@ -17956,7 +18352,7 @@ OC_LOOKS.lifts = {
   },
   C: { iron: { m: '#c8803c', g: '#f0b050', cab: '#d89040', cable: '#e8d8b0' }, core: { m: '#8a6ad0', g: '#e8b84a', cab: '#6a52b8', cable: '#ffe28a' } },
   back(O, ox) {
-    const c = this.C[O.q.back], see = (y0, y1) => y1 > camY - 30 && y0 < camY + H + 30;
+    const c = this.C[O.q.back], see = (y0, y1) => y1 > camY - VT - 30 && y0 < camY + H + 30;
     for (const [k, r, R, n, s] of O.q.gears || []) { const x = O.x0 + k * T - ox, y = r * T; if (see(y - R, y + R)) this.gear(x, y, R, n, (O.t / 160 + O.show / 40) * s, ocLit(c.m, R > 22 ? -0.34 : -0.18), c.g); }
     for (const V of O.pairs) {
       const a = V.a, b = V.b, ax = a.cx - ox, bx = b.cx - ox; if (!see(Math.min(b.ny, V.wb, V.wa) - 60, Math.max(a.ny, b.ny) + 40)) continue;
@@ -17988,19 +18384,19 @@ OC_LOOKS.lifts = {
     if (dz) for (let i = 0; i < 3; i++) { const a = t / 9 + i * OC_TAU / 3, X = x + 3 * dir + Math.cos(a) * 14, Y = y - 38 + Math.sin(a) * 4; ocP('#1b1220', [X, Y - 5, X + 5, Y, X, Y + 5, X - 5, Y]); ocP('#ffe45c', [X, Y - 3.4, X + 3.4, Y, X, Y + 3.4, X - 3.4, Y]); }
   },
   front(O, ox) {
-    for (const V of O.pairs) for (const m of [V.a, V.b]) { const x = Math.round(m.cx - ox), y = Math.round(m.y); if (x < -50 || x > W + 50 || y < camY - 60 || y > camY + H + 60) continue; const wob = m.warn ? (frame % 4 < 2 ? 1 : -1) : 0; if (m.cab === 'b' && V.st !== 'rest') glowDisc(x, y + 4, 40, 'rgba(255,224,140,.5)', 0.7); ctx.drawImage(this.cabin(m.cab, O.q.back, V.heavy), x - 32 + wob, y - 42); }
+    for (const V of O.pairs) for (const m of [V.a, V.b]) { const x = Math.round(m.cx - ox), y = Math.round(m.y); if (x < -50 || x > W + 50 || y < camY - VT - 60 || y > camY + H + 60) continue; const wob = m.warn ? (frame % 4 < 2 ? 1 : -1) : 0; if (m.cab === 'b' && V.st !== 'rest') glowDisc(x, y + 4, 40, 'rgba(255,224,140,.5)', 0.7); ctx.drawImage(this.cabin(m.cab, O.q.back, V.heavy), x - 32 + wob, y - 42); }
     const g = O.g, s = O.q.perch[g.at]; if (g.st === 'sit' || g.st === 'warn') { const x = Math.round(O.x0 + s[0] * T - ox), y = s[1] * T; ocR('#1b1220', x - 17, y - 1, 34, 8); ocR('#8a86a0', x - 16, y, 32, 6); ocR('#c8c4d8', x - 16, y, 32, 1); ocP('#1b1220', [x - 10, y + 7, x + 10, y + 7, x, y + 16]); ocP('#6e6a88', [x - 8, y + 6, x + 8, y + 6, x, y + 14]); }   /* his stone bracket */
   },
   over(O, ox) {
     const g = O.g, V = O.pairs[Math.min(O.top + 1, O.pairs.length - 1)], B = L.s2.bosses.find((b) => b.own);
     if (O.show && O.show < 420) for (let i = 0; i < 90; i++) {   /* the lights of the tower sparkle */
-      const n = O.show + i * 17, s = n % 50, e = Math.floor(n / 50); if (s > 14) continue; const x = Math.round(O.x0 + whHash(i, 3 + e) * (O.x1 - O.x0) - ox), y = Math.round(O.sum - 90 + whHash(i, 8 + e) * (O.foot - O.sum + 90)), r = Math.round(2 + (s < 7 ? s : 14 - s) / 7 * 5); if (y < camY - 10 || y > camY + H + 10) continue;
+      const n = O.show + i * 17, s = n % 50, e = Math.floor(n / 50); if (s > 14) continue; const x = Math.round(O.x0 + whHash(i, 3 + e) * (O.x1 - O.x0) - ox), y = Math.round(O.sum - 90 + whHash(i, 8 + e) * (O.foot - O.sum + 90)), r = Math.round(2 + (s < 7 ? s : 14 - s) / 7 * 5); if (y < camY - VT - 10 || y > camY + H + 10) continue;
       ocR(i % 5 ? '#ffffff' : '#ffe28a', x - r, y, r * 2 + 1, 1); ocR(i % 5 ? '#ffffff' : '#ffe28a', x, y - r, 1, r * 2 + 1); ocR('#ffffff', x - 1, y - 1, 3, 3);
     }
     if (!(g.st === 'gone' && g.t > 160)) {
       if (g.st === 'warn' && g.pair) { const a = g.pair.a, u = g.t / 46; ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(a.cx - ox, a.y, 44 - u * 18, 11 - u * 4, 0, 0, OC_TAU); ctx.stroke(); ctx.strokeStyle = '#ff7a3a'; ctx.lineWidth = 2; ctx.stroke(); }
       if (g.st === 'warn' && !g.pair && O.top >= 0) { const y = O.tiers[O.top].y - 12, d = g.x < (O.x0 + O.x1) / 2 ? 1 : -1; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(frame / 3); for (let i = 1; i < 6; i++) { const X = g.x - ox + d * i * 34; ocP('#ff8a2c', [X - d * 5, y - 6, X + d * 4, y, X - d * 5, y + 6, X - d, y]); } ctx.globalAlpha = 1; }   /* this way he comes */
-      this.stone(g.x - ox, g.y + (g.st === 'warn' && frame % 4 < 2 ? 1 : 0), g.st, g.flap, g.dir, g.st === 'sit' && g.flap % 150 < 8);
+      this.stone(g.x - ox, g.y + (g.st === 'warn' && frame % 4 < 2 ? 1 : 0), g.st, g.flap, g.dir, g.st === 'sit' && (g.flap % 150 < 8 || O.flag && O.top === O.flag.n));
       if (g.st === 'warn') { const x = Math.round(g.x - ox), y = Math.round(g.y - 50); ocR('#1b1220', x - 4, y - 8, 8, 17); ocR('#ffb02e', x - 2, y - 6, 4, 8); ocR('#ffb02e', x - 2, y + 4, 4, 3); }
     }
     if (O.top < 0 && B && B.state === 'rise') { if (V.st === 'rest' && P.rideM !== V.a) ocArrow(V.a.cx - ox, V.a.y - 50, 'd'); else if ((V.st === 'hold' || V.st === 'go') && P.rideM !== V.b) ocArrow(V.b.cx - ox, V.b.y - 50, 'd'); }
@@ -18040,6 +18436,217 @@ OC_LOOKS.lifts = {
     }
   }
 };
+/* THE SECOND HALVES: begin */
+/* ---- THE SECOND HALF OF TWO CLIMBS (2026-12-25: the last climbs of Worlds 14 and 15 were over in 14 and 10 seconds, on three ledges). Both are twice
+   as high now. Half-way there is a floor to rest on, with a flag and a heart, and from there he climbs in a way he did not know yet:
+     World 14  'stones'  he RUNS on the spot on a round sun stone, and it rolls up a toothed rail: the teeth are on the other side after every bend, so he
+                         turns round; old snakes blow steam across the way (it only pushes the stone back a little)
+     World 15  'winds'   out in the open he hops into the wind, holds JUMP, and his jacket carries him up: a still wind, one that wanders, two that take turns
+   A level says it in own: { k: the first half, mid: the row of the floor half-way, flag: [ledge, column, three colours], k2: the second half, back2: its wall,
+   art2 }. The machines of the first half do not know about it. ---- */
+const ocMid = (O) => (O.mid == null ? O.sum : O.mid);
+function ocFlag(O, ox) {   /* the flag half-way: it goes up when he comes */
+  const F = O.flag; if (!F) return; const x = Math.round(F.x - ox), y = O.tiers[F.n].y; if (x < -60 || x > W + 60 || y < camY - VT - 10 || y > camY + H + 90) return;
+  const o = '#1b1220', u = F.t < 0 ? 0 : Math.min(1, F.t / 46), top = y - 74, Y = y - 24 - (y - 24 - top - 4) * u * u * (3 - 2 * u); ocR(o, x - 7, y - 7, 15, 7); ocR('#8a86a0', x - 6, y - 6, 13, 6); ocR('#c8c4d8', x - 6, y - 6, 13, 1); ocR(o, x - 2, top, 5, 70); ocR('#e8c878', x - 1, top, 3, 70); ocR('#fff3c4', x - 1, top, 1, 70); ocE(o, x + 0.5, top - 3, 4.4); ocE('#f6c445', x + 0.5, top - 3, 3.4); ocE('#fff3c4', x - 0.5, top - 4, 1.2);
+  if (u > 0.95) glowDisc(x + 18, top + 14, 40, 'rgba(255,240,190,.5)', 0.5);
+  for (let i = 0; i < 33; i++) { const w = Math.sin((O.t - i * 3.2) / 9) * (0.5 + i / 11) * (0.4 + u * 0.6), c = i === 0 || i === 32 ? o : F.c[Math.floor((i - 1) / 10.4)]; ocR(o, x + 3 + i, Y + w - 1, 1, 22); ocR(c, x + 3 + i, Y + w, 1, 20); if (Math.cos((O.t - i * 3.2) / 9) > 0.4) { ctx.globalAlpha = 0.22; ocR('#ffffff', x + 3 + i, Y + w, 1, 20); ctx.globalAlpha = 1; } }
+}
+/* WORLD 14, THE SUN STONES. discs: [{ n: the ledge it stands on (0: the first), c: its middle, r: that ledge's row, to: the row its top reaches, run: 'rl' which way he runs,
+   stretch after stretch (the teeth are on the other side), rad, big: 1 (the last one throws him to the top), jets: [[row, side, start]] }] */
+OC_LOOKS.stones = {
+  make(O, q, pad) {
+    O.discs = q.discs.map((d, i) => {
+      const r = d.rad || 20, cx = O.x0 + d.c * T, y0 = d.r * T - r * 2 - 6, y1 = d.to * T, n = d.run.length, w = Math.round(r * 1.6);
+      const V = { i: i, n: d.n, r: r, cx: cx, base: d.r * T, y0: y0, len: y0 - y1, run: [...d.run].map((c) => (c === 'r' ? 1 : -1)), big: !!d.big, u: 0, seg: 0, a: 0, v: 0, push: 0, off: 99, stuck: 0, clk: 0, done: 0, glad: 0,
+        jets: (d.jets || []).map(([row, side, at]) => ({ y: row * T, side: side, at: at || 0, eye: 0, on: false })) };
+      V.b = Array.from({ length: n + 1 }, (_, k) => V.len * k / n);
+      V.m = pad(w, { disc: V, tier: d.n, nx: cx - w / 2, ny: y0, path: (p, t) => { p.x = cx - w / 2; p.y = y0 + (y1 - y0) * t / 1000; p.off = false; } }); return V;
+    });
+  },
+  pre(O, first) {
+    if (first) return;
+    for (const V of O.discs) {
+      const m = V.m, on = P.rideM === m && !O.lift && !P.dead, end = V.u >= V.len; let d = 0; V.off = on ? 0 : V.off + 1;
+      for (const j of V.jets) { const p = (O.t + j.at) % 200; j.warn = p > 78 && p <= 124; j.on = p > 124; j.p = p; j.eye += clamp((p > 78 ? 1 : 0) - j.eye, -0.08, 0.09); if (p === 125 && ocNear(j.y)) AudioSys.noise(0.9, { filter: 'bandpass', freq: 2400, vol: 0.07 }); }
+      if (V.push > 0) { V.push--; d = -2.4; }
+      else if (on && !(end && !V.big)) {   /* he runs on the spot, the stone turns under him and climbs its rail. At a bend it waits till he turns round, and it never falls back past one */
+        const go = P.vx * V.run[V.seg]; d = go * 0.4; if (V.seg < V.run.length - 1 && V.u >= V.b[V.seg + 1] - 4 && go < 0) { V.seg++; d = -go * 0.4;   /* (a little before the bend counts too: while he turns he runs slowly, and the stone sinks a hair) */ if (ocNear(m.ny)) AudioSys.tone(392, 0.12, { type: 'triangle', vol: 0.06 }); }
+        V.stuck = V.u >= V.b[V.seg + 1] && go > 0.5 ? V.stuck + 1 : 0; if (V.stuck === 16) pop(P.x - 26, P.y - 26, 'TURN ROUND!', 70, '#ffe28a');
+        const j = V.jets.find((q) => q.on && q.p < 190 && P.y < q.y + 9 && P.y + P.h > q.y - 9); if (j) { V.push = 20; AudioSys.noise(0.4, { filter: 'bandpass', freq: 1500, vol: 0.12 }); AudioSys.tone(220, 0.3, { type: 'triangle', vol: 0.07, slide: 110 }); pop(P.x - 12, P.y - 22, 'WHOOSH!', 50, '#e8fbff'); sparks(P.x + 5, P.y + 8, 10, ['#ffffff', '#d8f2ff', '#bfeaf6']); }
+      } else if (!on && V.off > 46 && V.u > 0) { d = -2.2; V.back = true; }   /* nobody on it: it rolls back down to its ledge */
+      const was = V.u; V.u = clamp(V.u + d, V.back ? 0 : Math.min(was, V.b[V.seg]), V.back ? V.len : V.b[V.seg + 1]); if (V.back) { while (V.seg > 0 && V.u < V.b[V.seg]) V.seg--; if (V.u <= 0 || on) V.back = false; }
+      const k = V.u - was; V.v = k; if (on && !(end && !V.big)) { V.a -= (V.push > 0 ? -k * V.run[V.seg] : P.vx * 0.4) / V.r; P.x += clamp(m.nx + m.w / 2 - P.w / 2 - P.x, -4, 4); } else V.a -= k * V.run[V.seg] / V.r;
+      V.clk += Math.abs(k); if (V.clk > 13) { V.clk = 0; if (ocNear(m.ny)) AudioSys.tone(196 + V.u * 0.9 + V.i * 40, 0.05, { type: 'square', vol: 0.022 }); }
+      m.ny = V.y0 - V.u; if (V.u >= V.len && was < V.len && on) { V.glad = 90; [523, 659, 784].forEach((f, i) => AudioSys.tone(f, 0.16, { type: 'triangle', vol: 0.06, at: i * 0.07 })); if (V.big) V.fling = true; } if (V.glad > 0) V.glad--;
+    }
+  },
+  tick(O, B) {
+    const V = O.discs.find((q) => P.rideM === q.m);
+    if (V && !O.ran && !V.big) { O.ran = 1; pop(P.x - 34, P.y - 30, 'RUN ON THE STONE!', 130, '#ffe28a'); }
+    for (const V of O.discs) if (V.fling) {   /* the great one is so glad that it jumps: up he goes, through the floor of the crater's rim */
+      V.fling = false; if (P.rideM === V.m) { P.vy = -8.8; P.onGround = false; P.rideM = null; P.cuttable = false; P.springy = true; P.coyote = 0; P.stretch = 8; SFX.power(); ocSpill(O, V.cx, V.m.ny - 4, 6, O.sum, -0.5); O.show = 1; [523, 659, 784, 1047].forEach((f, i) => AudioSys.tone(f, 0.6, { type: 'triangle', vol: 0.06, at: i * 0.1 })); }
+    }
+    if (O.show) O.show++;
+    if (!progress.lite && V && Math.abs(V.v) > 0.5 && O.t % 6 === 0) part(V.cx - V.run[V.seg] * (V.r + 3), V.m.ny + V.r, { vx: rand(-0.6, 0.6), vy: 0.6, life: 20, size: 1, color: '#ffd35c' });
+  },
+  throws: (O) => O.discs.filter((V) => V.big).map((V) => [Math.floor(V.cx / T), Math.floor((V.y0 - V.len) / T) - 1, 5]),
+  /* ---- its drawing ---- */
+  ring(r, big) {   /* the stone's rim, which turns: rays, dots, teeth */
+    return picKeep('ocsunr' + r + big, r * 2 + 12, r * 2 + 12, () => {
+      ctx.translate(r + 6, r + 6); const o = '#1b1220', n = Math.round(r * 0.8), c = big ? '#ffc85a' : '#e8b88c'; for (let i = 0; i < n; i++) { const a = i * OC_TAU / n; ocL(o, 6, [Math.cos(a) * (r - 4), Math.sin(a) * (r - 4), Math.cos(a) * (r + 1), Math.sin(a) * (r + 1)]); } ocE(o, 0, 0, r + 0.6); for (let i = 0; i < n; i++) { const a = i * OC_TAU / n; ocL(ocLit(c, -0.2), 3.6, [Math.cos(a) * (r - 4), Math.sin(a) * (r - 4), Math.cos(a) * (r + 1), Math.sin(a) * (r + 1)]); }
+      ocE(ocLit(c, -0.22), 0, 0, r - 1); ocE(c, -0.8, -0.8, r - 2.4); ocE(ocLit(c, -0.42), 0, 0, r - 5); for (let i = 0; i < 12; i++) { const a = i * OC_TAU / 12, b = 0.17; ocP(i % 2 ? '#4ab8a4' : '#ff8a4a', [Math.cos(a - b) * r * 0.56, Math.sin(a - b) * r * 0.56, Math.cos(a) * (r - 5.6), Math.sin(a) * (r - 5.6), Math.cos(a + b) * r * 0.56, Math.sin(a + b) * r * 0.56]); ocE('#fff0c8', Math.cos(a + 0.26) * (r - 7.4), Math.sin(a + 0.26) * (r - 7.4), 1); } ocE(o, 0, 0, r * 0.6);
+    });
+  },
+  face(x, y, r, V) {   /* its face stays upright: it looks up, laughs at the top, and blows its cheeks when the steam pushes */
+    const o = '#1b1220', c = V.big ? '#ffd87a' : '#f0c49a', bl = (frame + V.i * 40) % 170 < 7, lk = V.off < 40 ? -1.2 : 0.4; ocE(c, x, y, r * 0.54); ocE(ocLit(c, 0.4), x - r * 0.1, y - r * 0.12, r * 0.38);
+    for (const s of [-1, 1]) { ocE('#ff9a7a', x + s * r * 0.34, y + r * 0.14, r * 0.1, r * 0.07); if (V.glad > 0 || bl) ocL(o, 1.4, [x + s * r * 0.2 - 2.4, y - r * 0.08, x + s * r * 0.2, y - r * 0.08 - (bl ? 0 : 2.4), x + s * r * 0.2 + 2.4, y - r * 0.08]); else { ocE('#ffffff', x + s * r * 0.2, y - r * 0.1, 2.8, 3); ocE(o, x + s * r * 0.2 + (V.off < 40 ? V.run[V.seg] * 0.7 : 0), y - r * 0.1 + lk, 1.5); } }
+    if (V.push > 0) ocE(o, x, y + r * 0.26, 2.4, 2.8); else { ocE(o, x, y + r * 0.2, r * 0.19, V.off < 40 || V.glad > 0 ? r * 0.17 : r * 0.08, 0, 0, Math.PI); if (V.off < 40) ocR('#ff7a6a', x - 1.6, y + r * 0.27, 3, 2); }
+  },
+  post(x, y0, y1, w) {   /* one of the two pillars of a rail */
+    const o = '#1b1220', c = '#8a5a68'; ocR(o, x - w / 2 - 1, y0, w + 2, y1 - y0); ocR(c, x - w / 2, y0, w, y1 - y0); ocR(ocLit(c, 0.24), x - w / 2, y0, 2, y1 - y0); ocR(ocLit(c, -0.28), x + w / 2 - 3, y0, 3, y1 - y0); for (let y = y1 - 16; y > y0 + 6; y -= 16) { ocR(ocLit(c, -0.34), x - w / 2, y, w, 1); ocR('#4ab8a4', x - 2, y + 5, 4, 1); ocR('#4ab8a4', x - 2, y + 5, 1, 5); ocR('#4ab8a4', x - 2, y + 9, 4, 1); }
+    ocR(o, x - w / 2 - 4, y0 - 7, w + 8, 9); ocR('#c8906a', x - w / 2 - 3, y0 - 6, w + 6, 7); ocR('#ffd8a0', x - w / 2 - 3, y0 - 6, w + 6, 1);
+  },
+  back(O, ox) {
+    for (const V of O.discs) {
+      const x = Math.round(V.cx - ox), g = V.r + 11, y0 = V.y0 - V.len + V.r - 6, y1 = V.base; if (x < -70 || x > W + 70 || y1 < camY - VT - 10 || y0 > camY + H + 20) continue;
+      ctx.globalAlpha = 0.34; ocR('#1c0e2c', x - g + 5, y0, g * 2 - 10, y1 - y0); ctx.globalAlpha = 1; for (const s of [-1, 1]) this.post(x + s * g, y0, y1, 11);
+      V.run.forEach((d, k) => {   /* the teeth: on the side he runs away from */
+        const a = V.y0 + V.r - V.b[k] + (k ? -3 : V.r), b = V.y0 + V.r - V.b[k + 1] + 3, X = x - d * (g - 6), hot = V.off < 40 && V.seg === k; for (let y = Math.round(a); y > b; y -= 6) { ocP('#1b1220', [X, y + 1, X + d * 6, y - 2, X, y - 5]); ocP(hot ? '#ffe28a' : '#e0a848', [X, y, X + d * 4.6, y - 2, X, y - 4]); }
+        const m = (a + b) / 2, A = x + d * g; ctx.globalAlpha = hot ? 0.75 + 0.25 * Math.sin(frame / 5) : 0.8; ocP('#1b1220', [A - d * 5, m - 7, A + d * 5.4, m, A - d * 5, m + 7]); ocP(hot ? '#fff3c4' : '#ffb84a', [A - d * 3.6, m - 4.6, A + d * 3.4, m, A - d * 3.6, m + 4.6]); ctx.globalAlpha = 1; });
+      ocP('#1b1220', [x - V.r - 5, y1, x - V.r * 0.7, y1 - 9, x + V.r * 0.7, y1 - 9, x + V.r + 5, y1]); ocP('#a86a58', [x - V.r - 3, y1, x - V.r * 0.7 + 1, y1 - 8, x + V.r * 0.7 - 1, y1 - 8, x + V.r + 3, y1]); ocR('#e8b088', x - V.r * 0.7 + 1, y1 - 8, V.r * 1.4 - 2, 1);
+    }
+  },
+  snake(x, y, d, j) {   /* an old stone snake's head on the pillar: its eyes light up, then it blows */
+    const o = '#1b1220', c = '#5aa08c', l = '#a8e0c8'; ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(d, 1); if (j.eye > 0.1) glowDisc(d > 0 ? 0 : 0, 0, 26, 'rgba(255,170,80,.6)', j.eye * 0.7);
+    for (let i = 0; i < 4; i++) ocP(i % 2 ? '#ff8a4a' : '#e8465a', [-10 - i, -8 + i * 5, -19 + Math.abs(i - 1.5) * 2, -11 + i * 7, -9, -3 + i * 4]); ocP(o, [-12, -10, 4, -11, 15, -5, 16, 0, 6, 1, 6, 4, 15, 5, 13, 10, -12, 10]); ocP(c, [-11, -9, 3, -10, 14, -4, 15, -1, 4, 0, 4, 5, 13, 6, 12, 9, -11, 9]); ocP(l, [-11, -9, 3, -10, 13, -4.6, 2, -6.6, -11, -6]); ocP('#fff6e0', [10, -1, 12, 3, 13.4, -1]); if (j.warn || j.on) ocE('#ffb06a', 7, 2.4, 3, 1.8);
+    ocE(o, 1, -6, 3.6); ocE(j.eye > 0.4 ? '#ffe45c' : '#f0e8d8', 1, -6, 2.6); ocE(o, 1.6, -6, 1.1); ctx.restore();
+  },
+  front(O, ox) {
+    for (const V of O.discs) {
+      const x = Math.round(V.cx - ox), y = V.m.y + V.r + 1; if (x < -70 || x > W + 70 || V.base < camY - VT - 10 || V.y0 - V.len > camY + H + 60) continue;
+      for (const j of V.jets) { const g = V.r + 11; this.snake(x - j.side * g, j.y, j.side, j); }
+      if (y < camY - VT - 50 || y > camY + H + 50) continue; if (V.big) glowDisc(x, y, V.r + 26, 'rgba(255,190,80,.55)', 0.6 + 0.2 * Math.sin(frame / 20)); else if (V.off < 40) glowDisc(x, y, V.r + 16, 'rgba(255,210,120,.5)', 0.5);
+      const im = this.ring(V.r, V.big ? 1 : 0); ctx.save(); ctx.translate(x, Math.round(y)); ctx.rotate(V.a); ctx.drawImage(im, -V.r - 6, -V.r - 6); ctx.restore(); this.face(x, Math.round(y), V.r, V);
+    }
+  },
+  over(O, ox) {
+    const B = L.s2.bosses.find((b) => b.own), at = V => V.n === O.top; if (!B || B.state !== 'rise') return;
+    for (const V of O.discs) {
+      const x = Math.round(V.cx - ox); if (x < -70 || x > W + 70) continue;
+      for (const j of V.jets) if ((j.on || j.warn) && ocNear(j.y)) { const g = V.r + 11 - 14, X = x - j.side * g, w = g * 2 + 8, u = j.on ? Math.min(1, (j.p - 124) / 8, (200 - j.p) / 10) : 0.12; for (let i = 0; i < 9; i++) { const q = i / 8; if (q > u) break; const r = 3 + q * 7, b = Math.sin(frame / 3 + i * 2) * 2; ocE('rgba(216,242,255,.45)', X + j.side * q * w, j.y + 2 + b, r + 3, r + 1); ocE('rgba(255,255,255,.85)', X + j.side * q * w, j.y + 2 - b * 0.6, r, r * 0.72); } }
+      if (!at(V) || O.lift) continue; const d = V.run[V.seg], y = V.m.y;
+      if (P.rideM === V.m) { if (Math.abs(P.vx) < 1 || V.stuck > 0) { const s = V.u >= V.b[V.seg + 1] && V.seg < V.run.length - 1 ? -d : d, j = V.jets.find((q) => (q.on || q.warn) && q.y < P.y + 4 && q.y > P.y - 44); if (!j) ocArrow(x + s * 26, y - 14, s > 0 ? 'r' : 'l'); } }
+      else if (P.onGround && V.i === 0) ocArrow(x, y - 16, 'd');
+    }
+  },
+  paint: {
+    rim(O, WW, HH) { O.H = HH;   /* 14-8, the second half: out of the mountain. The valley with its lights, the other volcano in the snow, a sea of clouds, and over it all the snake of stars */
+      const o = '#1b1220', S0 = O.sum, h1 = (i, k) => whHash(i, k); ocFade(0, 0, WW, HH, ['#0c0c30', '#141440', '#241c5c', '#46287a', '#8a3a80', '#d85a78', '#ff9a5a', '#ffcf78'], 96);
+      ctx.save(); ctx.translate(120, 190); ctx.rotate(0.5); for (let i = 0; i < 520; i++) { const x = -280 + h1(i, 1) * 760, w = (h1(i, 2) + h1(i, 3) + h1(i, 8) - 1.5) * 74; ocE(i % 3 ? 'rgba(190,170,255,.05)' : 'rgba(255,220,240,.05)', x, w, 7 + h1(i, 4) * 13, 5 + h1(i, 5) * 8); if (i % 2) ocR('rgba(255,250,240,.8)', x, w * 0.7, 1, 1); } ctx.restore();   /* the Milky Way */
+      for (let i = 0; i < 300; i++) { const y = Math.pow(h1(i, 7), 1.5) * HH * 0.7; ocR(['#ffffff', '#cfe0ff', '#ffe8c0'][i % 3], h1(i, 6) * WW, y, i % 11 ? 1 : 2, i % 11 ? 1 : 2); }
+      const M = [262, 84]; ocGlow('#ffeec8', M[0], M[1], 150, 0.5); ocE('#fff6dc', M[0], M[1], 44); ocE('#ffeab8', M[0] + 5, M[1] + 5, 37); ocE('#fff6dc', M[0] - 3, M[1] - 3, 38); for (const [a, b, r] of [[-14, -10, 8], [12, 6, 11], [-6, 18, 6], [20, -16, 5], [-24, 10, 4]]) ocE('rgba(226,190,140,.5)', M[0] + a, M[1] + b, r, r * 0.8);
+      ctx.save(); ctx.translate(0, 150); const sn = [[40, 214], [64, 176], [40, 140], [70, 108], [118, 118], [140, 84], [118, 50], [146, 24], [188, 34], [206, 58]]; ocL('rgba(150,220,255,.32)', 7, sn.flat()); ocL('rgba(190,236,255,.75)', 1.4, sn.flat()); for (const [x, y] of sn) { ocGlow('#bfe8ff', x, y, 13, 0.8); ocE('#ffffff', x, y, 2.4); } for (const [a, b] of [[222, 46], [226, 66], [214, 78], [204, 22]]) { ocL('rgba(190,236,255,.6)', 1, [206, 58, a, b]); ocE('#ffffff', a, b, 1.6); } ctx.restore();   /* the feathered snake, in stars */
+      ctx.save(); ctx.translate(0, HH - 576); HH = 576;   /* (from here on: the land, measured from the middle floor up) */
+      /* the other volcano, with snow on its head and a little smoke */
+      const V = [300, 262]; for (let i = 0; i < 9; i++) ocE('rgba(255,200,190,' + (0.32 - i * 0.03) + ')', V[0] + 6 + i * 9, V[1] - 6 - i * 8, 9 + i * 3, 6 + i * 2); ocP('#5a3078', [80, HH - 60, 180, 398, 250, 306, 284, 264, 318, 264, 352, 312, 420, 404, WW + 60, HH - 60]); ocP('#7a4490', [80, HH - 60, 180, 398, 250, 306, 284, 264, 300, 264, 290, 320, 250, 400, 220, HH - 60]); ocP('#ffe4ec', [250, 306, 284, 264, 318, 264, 352, 312, 338, 326, 328, 312, 316, 334, 302, 314, 288, 332, 276, 312, 262, 324]); ocP('#ffffff', [250, 306, 284, 264, 300, 264, 294, 306, 286, 324, 276, 312, 262, 324]); ocE('#ff8a5a', 301, 264, 15, 3.4); ocE('#ffe07a', 301, 264, 10, 2);
+      for (let z = 0; z < 3; z++) for (let i = 0; i < 15; i++) { const x = i * 34 - 20 + z * 13, y = 372 + z * 22 + Math.sin(i * 1.7 + z) * 7, r = 20 + h1(i, z + 11) * 13; ocE(['#c86a92', '#f09a92', '#ffc8a4'][z], x, y, r * 1.3, r * 0.6); ocE(['#e88aa0', '#ffb8a0', '#ffe4c0'][z], x - 3, y - 4, r, r * 0.38); }   /* the sea of clouds */
+      ocFade(0, 424, WW, HH - 424, ['#a84a72', '#6a3468', '#3a2454', '#2c1c48'], 26); for (let z = 0; z < 3; z++) { ctx.fillStyle = ['#7a3a70', '#54305f', '#38264e'][z]; ctx.beginPath(); ctx.moveTo(-4, HH); for (let x = -4; x <= WW + 8; x += 8) ctx.lineTo(x, 438 + z * 26 + Math.sin(x / (47 - z * 9) + z * 2) * (13 - z * 2) + Math.sin(x / 19 + z) * 3); ctx.lineTo(WW + 8, HH); ctx.fill(); }
+      ocE('#ffb890', 118, 494, 66, 9); ocE('#ffe4b8', 112, 492, 48, 5); ocE('#fff6dc', 108, 491, 20, 2);   /* the lake */
+      for (let i = 0; i < 120; i++) { const x = 170 + h1(i, 21) * 250, y = 478 + h1(i, 22) * 44; ocR(['#ffd873', '#ffb84a', '#fff0b8'][i % 3], x, y, i % 7 ? 1 : 2, i % 7 ? 1 : 2); } ocGlow('#ffc870', 300, 500, 90, 0.4); ocR('#4a2c5a', 292, 474, 15, 24); ocP('#4a2c5a', [289, 475, 299.5, 460, 310, 475]); ocR('#ffd873', 297, 480, 5, 7); ocR('#fff0b8', 299, 452, 1, 9); ocR('#fff0b8', 296, 455, 7, 1);   /* a village with its church tower */
+      ctx.restore(); HH = O.H;   /* the mountain's own shoulder on both sides */
+      for (const s of [0, 1]) { const X = (x) => (s ? WW - x : x); let y = HH, i = 0; ctx.fillStyle = o; ctx.beginPath(); ctx.moveTo(X(-2), HH); const p = []; for (; y > 40; y -= 13, i++) { const x = (y / HH) * 30 + 9 + h1(i, 30 + s) * 13; p.push(X(x), y); } ctx.beginPath(); ctx.moveTo(X(-2), HH); for (let k = 0; k < p.length; k += 2) ctx.lineTo(p[k] + (s ? -2 : 2), p[k + 1]); ctx.lineTo(X(-2), 24); ctx.fill(); ctx.fillStyle = '#5a2c48'; ctx.beginPath(); ctx.moveTo(X(-2), HH); for (let k = 0; k < p.length; k += 2) ctx.lineTo(p[k], p[k + 1]); ctx.lineTo(X(-2), 28); ctx.fill(); for (let k = 0; k < p.length; k += 2) { ocE('#8a4a5a', p[k] - (s ? -7 : 7), p[k + 1], 5, 3); if (k % 6 === 0) { const x = p[k] - (s ? -4 : 4), Y = p[k + 1]; for (let q = -2; q < 3; q++) ocL('#4a9a70', 2, [x, Y, x + q * 4, Y - 9 + Math.abs(q) * 2]); } } }
+      const rock = (x, y, r) => { ocE(o, x, y, r + 1, r * 0.72 + 1); ocE('#6a3448', x, y, r, r * 0.72); ocE('#a85a58', x - r * 0.2, y - r * 0.24, r * 0.6, r * 0.3); };
+      const flags = (x0, y0, x1, y1) => { const C = ['#e8465a', '#ffd35c', '#4ab068', '#3f9ad8', '#f078b0', '#ff9a3c'], n = Math.round((x1 - x0) / 17); let px = x0, py = y0; for (let i = 1; i <= n; i++) { const u = i / n, X = x0 + (x1 - x0) * u, Y = y0 + (y1 - y0) * u + Math.sin(u * Math.PI) * 13; ocL('#f8e8d0', 1, [px, py, X, Y]); const x = (px + X) / 2, y = (py + Y) / 2 + 1, c = C[i % 6]; ocR(o, x - 7, y - 1, 14, 14); ocR(c, x - 6, y, 12, 12); ocR(ocLit(c, 0.4), x - 6, y, 12, 1); for (const [a, b] of [[-3, 3], [3, 3], [0, 6], [-3, 9], [3, 9]]) ocR(ocLit(c, -0.45), x + a - 1, y + b, 2, 2); px = X; py = Y; } };
+      const fire = (x, y) => { ocGlow('#ff9a40', x, y - 12, 74, 0.5); ocP(o, [x - 15, y - 10, x + 15, y - 10, x + 9, y + 1, x - 9, y + 1]); ocP('#c8805a', [x - 13, y - 9, x + 13, y - 9, x + 8, y, x - 8, y]); ocR('#f0b088', x - 13, y - 9, 26, 1); ocP('#ff7a2c', [x - 11, y - 10, x - 8, y - 22, x - 3, y - 16, x + 1, y - 31, x + 6, y - 17, x + 10, y - 21, x + 11, y - 10]); ocP('#ffe07a', [x - 6, y - 10, x - 3, y - 17, x + 1, y - 22, x + 6, y - 10]); };
+      const bench = (x, y) => { ocR(o, x - 23, y - 15, 46, 7); ocR('#c8906a', x - 22, y - 14, 44, 5); ocR('#ffd8a0', x - 22, y - 14, 44, 1); for (const s of [-1, 1]) { ocR(o, x + s * 15 - 5, y - 9, 10, 9); ocR('#9a6058', x + s * 15 - 4, y - 8, 8, 8); } ['#e8465a', '#ffd35c', '#3f9ad8', '#4ab068'].forEach((c, i) => ocR(c, x - 12 + i * 6, y - 16, 6, 9)); ocR('#ffffff', x - 12, y - 16, 24, 1); const X = x + 19; ocE(o, X, y - 20, 5.4); ocE('#c8643c', X, y - 20, 4.4); ocR(o, X - 3, y - 27, 7, 4); ocR('#e89060', X - 2, y - 26, 5, 2); ocR('rgba(255,255,255,.6)', X - 1, y - 33, 1, 4); ocR('rgba(255,255,255,.5)', X + 1, y - 36, 1, 5); };   /* a blanket on the bench and a jug of hot chocolate */
+      for (const [k, x, y, a, b] of O.q.art || []) { const X = x * T, Y = y * T - S0; if (k === 'flags') flags(X, Y, a * T, b * T - S0); else if (k === 'fire') fire(X, Y); else if (k === 'rock') rock(X, Y, a); else bench(X, Y); }
+    }
+  },
+  /* what moves in the wide view: golden butterflies that fly up with him, a shooting star, and at the very top a rain of petals */
+  view(O, ox) {
+    for (let i = 0; i < (progress.lite ? 8 : 20); i++) { const v = whHash(i, 40), sp = 0.32 + v * 0.3, h = O.mid - O.sum + 160, y = O.mid - ((O.t * sp + i * 97) % h), x = Math.round(O.x0 + 30 + whHash(i, 41) * (O.x1 - O.x0 - 60) + Math.sin(O.t / 40 + i * 2) * 22 - ox), f = Math.abs(Math.sin(O.t / 5 + i)) * 4 + 1; if (y < camY - VT - 8 || y > camY + H + 8 || y > O.mid - 16) continue; for (const s of [-1, 1]) { ocP('#3a1a2c', [x, y - 1, x + s * (f + 1.6), y - 6, x + s * (f + 1.6), y + 1, x, y + 1]); ocP('#ff9a2c', [x, y - 0.6, x + s * f, y - 5, x + s * f, y, x, y + 0.6]); ocP('#ffd35c', [x, y + 1, x + s * f * 0.8, y + 1, x + s * f * 0.6, y + 4]); } }
+    const t = O.t % 520; if (t < 34) { const x = O.x0 + 90 + t * 6 - ox, y = O.sum + 40 + t * 2.4; ocL('rgba(255,255,255,.8)', 1.6, [x - 26, y - 10, x, y]); ocE('#ffffff', x, y, 2); }
+    if (O.show && O.show < 460) for (let i = 0; i < 60; i++) { const y = O.sum - 120 + ((O.show * (0.8 + whHash(i, 50) * 0.6) + i * 23) % 300), x = Math.round(O.x0 + whHash(i, 51) * (O.x1 - O.x0) + Math.sin(O.show / 20 + i) * 12 - ox); if (y > camY - VT - 6 && y < camY + H + 6) { ocE(i % 3 ? '#ff9a2c' : '#ffd35c', x, y, 2.6, 1.6, O.show / 14 + i); } }
+  }
+};
+/* WORLD 15, THE WINDS. winds: [{ n: the ledge they start from, c: the middle, r0, r1: from row to row, w: half as wide (px), v: how fast it lifts, sway: columns it wanders to each side,
+   per: frames for there and back, beat: [frames it blows, frames of a whole turn, start] }]. The glide is World 15's own (hold JUMP while he falls); here the winds are the stairs. */
+OC_LOOKS.winds = {
+  make(O, q) {
+    O.winds = q.winds.map((d, i) => ({ i: i, n: d.n, cx: O.x0 + d.c * T, x: O.x0 + d.c * T, y0: d.r1 * T, y1: d.r0 * T, w: d.w || 26, v: d.v || 1.5, sway: (d.sway || 0) * T, per: d.per || 420, beat: d.beat || null, k: d.beat ? 0 : 1, last: !!d.last, D: { x0: -9, x1: -9, y0: 0, y1: 0, v: 1.5, own: true } }));
+    O.cock = q.cock ? { x: O.x0 + q.cock[0] * T, y: q.cock[1] * T, a: 0 } : null;
+  },
+  pre(O, first) {
+    if (first) return; if (!L.s2.drafts.includes(O.winds[0].D)) for (const V of O.winds) L.s2.drafts.push(V.D);
+    for (const V of O.winds) {
+      V.x = V.cx + Math.sin(O.t / V.per * OC_TAU) * V.sway; let on = true; if (V.beat) { const [a, all, at] = V.beat, p = (O.t + at) % all; on = p < a; V.warn = p > all - 46; if (p === 0 && ocNear((V.y0 + V.y1) / 2)) AudioSys.noise(1.1, { filter: 'bandpass', freq: 900, vol: 0.07 }); if (V.last && on) V.p = p; }
+      V.k = clamp(V.k + (on ? 0.07 : -0.09), 0, 1); const D = V.D; D.x0 = V.x - V.w; D.x1 = V.x + V.w; D.y0 = V.y0; D.y1 = V.k > 0.3 ? V.y1 : V.y0; D.v = V.v;
+    }
+  },
+  tick(O) {
+    const V = O.winds.find((q) => P.s2glide && P.x + 5 > q.D.x0 && P.x + 5 < q.D.x1 && P.y + P.h > q.D.y0 && P.y < q.D.y1); O.fly = V || null;
+    if (V && !O.flew) { O.flew = 1; pop(P.x - 24, P.y - 26, 'UP, UP, UP!', 90, '#bfe8ff'); }
+    if (V && V.last && !O.show && P.y < V.y1 - (V.y1 - V.y0) * 0.35) {   /* near the top: the whole tower sparkles, and its bell rings */
+      O.show = 1; [523, 659, 784, 1047, 1319].forEach((f, i) => AudioSys.tone(f, 0.7, { type: 'triangle', vol: 0.055, at: i * 0.12 })); AudioSys.tone(196, 1.4, { type: 'sine', vol: 0.12, at: 0.1 }); AudioSys.tone(196, 1.4, { type: 'sine', vol: 0.1, at: 0.9 }); ocSpill(O, V.x, O.sum - 40, 6, O.sum, 0);
+    }
+  },
+  throws: (O) => O.winds.flatMap((V) => { const A = O.winds.find((q) => q.n === V.n), up = (q) => [Math.floor(q.cx / T), Math.floor(q.y1 / T) - 1, Math.round((q.y1 - V.y0) / T) + 1]; return A === V ? [up(V)] : [up(A), up(V)]; }),   /* (from one wind over into the next) */
+  /* ---- its drawing ---- */
+  back(O, ox) {
+    for (const V of O.winds) {
+      const x = V.x - ox, h = V.y1 - V.y0; if (x < -70 || x > W + 70 || V.y1 < camY - VT - 10 || V.y0 > camY + H + 10) continue; const k = V.beat ? 0.12 + V.k * 0.88 : 1;
+      ctx.globalAlpha = k; ctx.drawImage(picKeep('ocwind' + V.w, V.w * 2, 128, () => { const w = V.w * 2, g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(200,236,255,0)'); g.addColorStop(0.24, 'rgba(200,236,255,.34)'); g.addColorStop(0.5, 'rgba(226,246,255,.2)'); g.addColorStop(0.76, 'rgba(200,236,255,.34)'); g.addColorStop(1, 'rgba(200,236,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, 128); const f = ctx.createLinearGradient(0, 0, 0, 128); f.addColorStop(0, '#000'); f.addColorStop(0.2, 'rgba(0,0,0,0)'); f.addColorStop(0.94, 'rgba(0,0,0,0)'); f.addColorStop(1, '#000'); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = f; ctx.fillRect(0, 0, w, 128); }), Math.round(x - V.w), V.y0, V.w * 2, h); ctx.globalAlpha = 1;
+      const n = progress.lite ? 7 : 15; for (let i = 0; i < n; i++) { const y = V.y1 - ((O.t * 2.4 * (0.4 + V.k * 0.6) + i * 0.618 % 1 * h) % h), u = whHash(i, 60 + V.i) * 2 - 1, X = x + u * V.w * 0.8; if (y < camY - VT - 20 || y > camY + H + 20) continue; ctx.globalAlpha = k * 0.85; ocL('#ffffff', 1, [X, y, X + Math.sin(y / 17 + i) * 3, y - 8, X + Math.sin(y / 17 + i + 1) * 4, y - 17]); ctx.globalAlpha = 1; }
+      if (V.k > 0.2) for (let i = 0; i < 6; i++) {   /* leaves and paper birds that ride it */
+        const y = V.y1 - ((O.t * V.v * 1.05 + i * h / 6) % h), a = O.t / 17 + i * 2.1, X = Math.round(x + Math.sin(a) * V.w * 0.72); if (y < camY - VT - 10 || y > camY + H + 10) continue; if (i % 2) { const s = Math.cos(a) > 0 ? 1 : -1; ocP('#1b1220', [X - s * 8, y - 3, X + s * 8, y - 1, X - s * 6, y + 5]); ocP('#ffffff', [X - s * 6, y - 2, X + s * 6, y - 1, X - s * 5, y + 1]); ocP('#c8d8f0', [X - s * 5, y + 1, X + s * 6, y - 1, X - s * 4.6, y + 3.6]); } else { ocE('#1b1220', X, y, 4.6, 3, a); ocE(i % 4 ? '#ffb84a' : '#f0783c', X, y, 3.7, 2.1, a); }
+      }
+      if (V.beat || V.sway) { const y = Math.round(V.y1), b = V.beat ? V.k : 1; ocP('#1b1220', [x - V.w * 0.7 - 2, y - 7, x + V.w * 0.7 + 2, y - 7, x + V.w * 0.44, y + 5, x - V.w * 0.44, y + 5]); ocP('#c8803c', [x - V.w * 0.7, y - 6, x + V.w * 0.7, y - 6, x + V.w * 0.42, y + 4, x - V.w * 0.42, y + 4]); ocR('#ffd890', x - V.w * 0.7, y - 6, V.w * 1.4, 1); for (let i = -2; i < 3; i++) ocR('#5e3038', x + i * V.w * 0.24 - 1, y - 4, 2, 6); if (V.warn || b > 0.5) glowDisc(x, y - 4, V.w + 12, 'rgba(190,232,255,.6)', V.warn ? 0.4 + 0.4 * Math.sin(frame / 3) : 0.6); }   /* the brass horn it comes out of */
+    }
+    const C = O.cock; if (C) {   /* a golden rooster turns to the wind that blows */
+      const x = Math.round(C.x - ox), y = C.y, V = O.winds.filter((q) => q.beat).sort((a, b) => b.k - a.k || (b.warn ? 1 : 0) - (a.warn ? 1 : 0))[0], want = V && V.x > C.x ? 1 : -1; C.a += (want - C.a) * 0.07; if (x > -40 && x < W + 40) { ocR('#1b1220', x - 1, y - 44, 4, 44); ocR('#e8b050', x, y - 44, 2, 44); ocR('#1b1220', x - 9, y - 40, 20, 3); ocR('#ffe28a', x - 8, y - 39, 18, 1); ctx.save(); ctx.translate(x + 1, y - 44); ctx.scale(Math.abs(C.a) < 0.12 ? 0.12 : C.a, 1); ocP('#1b1220', [-15, -20, -5, -10, 3, -10, 5, -21, 13, -21, 18, -16, 12, -13, 10, -2, 3, 1, -7, 1, -13, -6]); ocP('#f6c445', [-13, -17, -5, -8, 4, -8, 6, -19, 12, -19, 15, -16, 11, -14, 9, -3, 3, 0, -6, 0, -11, -6]); ocP('#e8465a', [6, -20, 7, -25, 9, -21, 11, -25, 13, -20]); ocP('#ffe9a8', [-4, -7, 5, -7, 2, -2, -4, -2]); ocR('#1b1220', 10, -18, 2, 2); ctx.restore(); } }
+  },
+  front() {},
+  over(O, ox) {
+    const B = L.s2.bosses.find((b) => b.own), V = O.winds.find((q) => q.n === O.top); if (!B || B.state !== 'rise' || !V || O.lift || O.fly) return;
+    if (P.onGround && V.i < 2) { const x = Math.round(V.x - ox), y = V.y1 - 74; ocArrow(x, y, 'u'); if (V.i === 0 && Math.abs(P.x - V.x) < 110 && O.t % 190 === 0) pop(P.x - 34, P.y - 24, 'JUMP, AND HOLD IT!', 120, '#bfe8ff'); }
+  },
+  paint: {
+    paris(O, WW, HH) { O.H = HH;   /* 15-8, the second half: over the roofs. The whole city with its lights, the river, balloons, clouds under his feet, and at the top only the moon and the stars */
+      const o = '#1b1220', S0 = O.sum, h1 = (i, k) => whHash(i, k), c = '#b86a3c', l = '#ffc070', d = '#6a3438'; ocFade(0, 0, WW, HH, ['#080a28', '#0e1038', '#18184e', '#282664', '#443680', '#744a90', '#b0648e', '#f0946e'], 96);
+      for (let i = 0; i < 340; i++) { const y = Math.pow(h1(i, 7), 1.4) * HH * 0.72; ocR(['#ffffff', '#cfe0ff', '#ffe8c0'][i % 3], h1(i, 6) * WW, y, i % 9 ? 1 : 2, i % 9 ? 1 : 2); }
+      const M = [112, 86]; ocGlow('#e8f0ff', M[0], M[1], 170, 0.5); ocE('#fbfdff', M[0], M[1], 58); ocE('#dfe6f8', M[0] + 7, M[1] + 7, 48); ocE('#fbfdff', M[0] - 4, M[1] - 4, 50); for (const [a, b, r] of [[-18, -14, 10], [16, 8, 14], [-8, 24, 8], [26, -20, 6], [-32, 12, 6]]) ocE('rgba(170,184,220,.5)', M[0] + a, M[1] + b, r, r * 0.8);
+      /* the city down there: avenues of light that run to the round square, the river, the white church on its hill */
+      const G = 396; ctx.save(); ctx.translate(0, HH - 576); HH = 576; ocFade(0, G, WW, HH - G, ['#4a3474', '#38285c', '#281e48', '#1e1838'], 24); ocP('#5c4488', [286, G + 3, 330, G - 24, 356, G - 28, 384, G - 22, 430, G + 3]); for (const [x, r] of [[350, 8], [337, 4.6], [363, 4.6]]) { ocE('#fff4dc', x, G - 34 + (r < 6 ? 5 : 0), r, r * 1.2); ocR('#fff4dc', x - r, G - 34 + (r < 6 ? 5 : 0), r * 2, 11); } ocGlow('#fff0c8', 350, G - 32, 40, 0.5);
+      for (let i = 0; i < 240; i++) { const u = Math.pow(h1(i, 13), 0.7), y = G + 5 + u * 74, x = h1(i, 12) * WW; ocR(['#ffd873', '#ffb060', '#fff0b8', '#ff9a70'][i % 4], x, y, u > 0.5 ? 2 : 1, 1); } for (let a = 0; a < 9; a++) { const x1 = -60 + a * 72; for (let i = 0; i < 20; i++) { const u = i / 19; ocR('#ffe8a8', 190 + (x1 - 190) * u, G + 10 + u * u * 66, 1 + u, 1); } } ocGlow('#ffd890', 190, G + 10, 46, 0.6);
+      const rv = (u) => [410 - 330 * u + Math.sin(u * 5.4) * 50 * (0.35 + u), G + 9 + u * u * 84, 5 + u * 27];
+      for (const [e, cc] of [[2.4, '#1a1a40'], [0, '#3a5aa0'], [-3, '#4a70bc']]) for (let i = 0; i < 90; i++) { const [x, y, w] = rv(i / 89); if (w + e > 1) ocE(cc, x, y, w + e, Math.max(0.6, w * 0.24 + e * 0.4)); } for (let i = 0; i < 60; i++) { const [x, y, w] = rv(h1(i, 14)); ocR(i % 3 ? '#ffd890' : '#a8ccff', x + (h1(i, 15) - 0.5) * w * 1.3, y + (h1(i, 17) - 0.5) * w * 0.3, 2 + h1(i, 16) * w * 0.2, 1); }   /* the river winds through it, with its bridges and a little boat */
+      for (const u of [0.3, 0.5, 0.78]) { const [x, y, w] = rv(u), h = 2 + u * 5, W2 = w * 0.92; ocE('#1a1a40', x, y, W2 + 1, h + 1, 0, Math.PI, OC_TAU); ocE('#9484b8', x, y, W2, h, 0, Math.PI, OC_TAU); for (let i = 0; i < 3; i++) ocE('#2c4484', x + (i - 1) * w * 0.52, y + 0.6, w * 0.2, h * (i === 1 ? 0.62 : 0.4), 0, Math.PI, OC_TAU); for (let i = -2; i < 3; i++) ocR('#fff4c0', x + i * w * 0.36, y - h * Math.sqrt(1 - (i * 0.39) * (i * 0.39)) - 2, 1, 2); }   /* (round stone bridges: nothing down there may look like a ledge) */
+      { const [x, y] = rv(0.64); ocP('#1a1a40', [x - 13, y - 3, x + 13, y - 3, x + 9, y + 3, x - 9, y + 3]); ocP('#fff6e8', [x - 11, y - 2, x + 11, y - 2, x + 8, y + 2, x - 8, y + 2]); ocR('#1a1a40', x - 8, y - 8, 16, 6); ocR('#ffd873', x - 7, y - 7, 14, 4); for (let i = 0; i < 4; i++) ocR('#1a1a40', x - 4 + i * 4, y - 7, 1, 4); }
+      for (let z = 0; z < 2; z++) for (let i = 0; i < 13; i++) { const w = 30 + h1(i, z + 60) * 22, x = i * 38 - 14 + z * 15, h = 46 + h1(i, z + 63) * 26 - z * 16, y = HH - h, cc = z ? '#2c2450' : '#40346c'; ocR(o, x - 1, y, w + 2, h); ocR(cc, x, y, w, h); ocP(o, [x - 3, y + 2, x + 4, y - 12, x + w - 4, y - 12, x + w + 3, y + 2]); ocP(z ? '#4a5486' : '#5c6a9c', [x - 1, y + 1, x + 5, y - 10, x + w - 5, y - 10, x + w + 1, y + 1]); ocR('#94a4d0', x + 5, y - 10, w - 10, 1); ocR(o, x + w * 0.6, y - 21, 9, 12); ocR('#a8604c', x + w * 0.6 + 1, y - 20, 7, 10); for (let a = 5; a < w - 6; a += 10) for (let b = 7; b < h - 4; b += 14) if (h1(i * 7 + a, b + z) > 0.36) { ocR('#ffe08a', x + a, y + b, 5, 7); ocR(cc, x + a + 2, y + b, 1, 7); } }
+      for (let z = 0; z < 3; z++) for (let i = 0; i < 13; i++) { const x = i * 40 - 20 + z * 17, y = 306 + z * 15 + Math.sin(i * 1.9 + z) * 8, r = 18 + h1(i, z + 71) * 14; if (h1(i, z + 74) < 0.24) continue; ctx.globalAlpha = 0.66; ocE(['#7a64ac', '#a87cb8', '#e0a0b8'][z], x, y, r * 1.4, r * 0.5); ocE(['#9a84c8', '#c8a0cc', '#ffd0d0'][z], x - 3, y - 4, r, r * 0.3); ctx.globalAlpha = 1; }
+      ctx.restore(); HH = O.H;
+      /* the tower grows thin up here: two legs with their lace, no floors and no beams in between (the ledges he can stand on are the only bars there are); on the top a mast with the great light */
+      const Z = 160, at = (y, s) => { const u = (y - Z) / (HH - Z), e = 14 + (1 - u) * (1 - u) * 40; return s < 0 ? e : WW - e; };
+      for (const s of [-1, 1]) for (const k of [0, 1]) for (let y = HH; y > Z; y -= 16) { const a = at(y, s), b = at(y - 16, s), Y = y - 16; if (!k) { ocL(o, 17, [a, y, b, Y]); continue; } ocL(d, 14, [a, y, b, Y]); ocL(c, 2.4, [a - 6, y, b + 5, Y]); ocL(c, 2.4, [a + 6, y, b - 5, Y]); ocL(l, 1.6, [a - 7, y, b - 7, Y]); ocL(c, 1.8, [a + 7, y, b + 7, Y]); if ((y / 16 | 0) % 2) ocE('#fff4c0', a, y - 8, 1.6); }
+      const m = WW / 2; ocP(o, [m - 9, Z, m - 3, 34, m + 3, 34, m + 9, Z]); ocP(c, [m - 7, Z, m - 2, 35, m + 2, 35, m + 7, Z]); for (let y = Z - 6, i = 0; y > 44; y -= 12, i++) { const w = 2 + (y - 34) / 26; ocL(d, 1.4, [m - w, y, m + w, y - 11]); ocL(d, 1.4, [m + w, y, m - w, y - 11]); ocR(l, m - w, y, 1, 1); } ocR(o, m - 12, 32, 24, 5); ocR(l, m - 11, 33, 22, 2); ocR(o, m - 7, 17, 14, 16); ocR('#fff6d0', m - 6, 18, 12, 14); ocP(o, [m - 9, 18, m, 9, m + 9, 18]); ocP(c, [m - 7, 17, m, 10, m + 7, 17]); ocGlow('#fff0c0', m, 25, 70, 0.7);
+      const lamp = (x, y) => { ocL(o, 2, [x, y - 16, x, y]); ocR(o, x - 6, y - 1, 12, 14); ocR('#ffe08a', x - 5, y, 10, 12); ocR('#fffbe0', x - 3, y + 2, 5, 7); ocR(l, x - 7, y - 3, 14, 3); ocGlow('#ffc870', x, y + 6, 66, 0.45); };
+      const bulbs = (x0, y0, x1, y1) => { const C = ['#ffd35c', '#ff7aa0', '#8adcf0', '#ffa050', '#b0f08a'], n = Math.round((x1 - x0) / 16); let a = x0, b = y0; for (let i = 1; i <= n; i++) { const u = i / n, X = x0 + (x1 - x0) * u, Y = y0 + (y1 - y0) * u + Math.sin(u * Math.PI) * 16; ocL('#2a1a3a', 1.4, [a, b, X, Y]); a = X; b = Y; if (i < n) { ocE(o, X, Y + 4, 4); ocE(C[i % 5], X, Y + 4, 3); ocR('#ffffff', X - 1, Y + 2, 1, 1); } } };
+      const table = (x, y) => { ocR(o, x - 1, y - 62, 4, 62); ocR('#f0e8dc', x, y - 62, 2, 62); for (let i = 0; i < 8; i++) ocP(i % 2 ? '#ffffff' : '#e8465a', [x + 1, y - 74, x - 33 + i * 8.5, y - 56, x - 24.5 + i * 8.5, y - 56]); ocL(o, 1.4, [x - 33, y - 56, x + 1, y - 75, x + 35, y - 56]); for (let i = 0; i < 8; i++) ocE(i % 2 ? '#ffffff' : '#e8465a', x - 28.7 + i * 8.5, y - 56, 4.2, 3, 0, 0, Math.PI); ocR(o, x - 21, y - 21, 44, 5); ocR('#fff6e8', x - 20, y - 20, 42, 3); for (const s of [-1, 1]) { const X = x + 1 + s * 31; ocR(o, X - 8, y - 13, 16, 4); ocR('#4a80c8', X - 7, y - 12, 14, 2); ocR(o, X + s * 6 - 1, y - 28, 3, 28); ocR('#7ab4ec', X + s * 6, y - 27, 1, 27); ocR(o, X - s * 6, y - 10, 2, 10); } for (const [X, k] of [[x - 11, '#8adcf0'], [x + 13, '#ffb0c8']]) { ocR(o, X - 4, y - 29, 9, 9); ocR(k, X - 3, y - 28, 7, 7); ocR('#8a4a30', X - 3, y - 28, 7, 2); ocR('rgba(255,255,255,.6)', X - 1, y - 35, 1, 4); ocR('rgba(255,255,255,.5)', X + 1, y - 38, 1, 5); } ocE('#e0a050', x + 1, y - 23, 5, 2.4); ocE('#ffd890', x, y - 24, 3, 1); };   /* a table with a parasol, two cups of hot chocolate and a croissant */
+      const scope = (x, y) => { ocR(o, x - 4, y - 24, 8, 24); ocR('#4a80c8', x - 3, y - 23, 6, 23); ctx.save(); ctx.translate(x, y - 28); ctx.rotate(-0.3); ocR(o, -14, -6, 30, 12); ocR('#7ab4ec', -13, -5, 28, 10); ocR('#c8e8ff', -13, -5, 28, 2); ocR('#f0b050', 11, -6, 4, 12); ctx.restore(); };
+      for (const [q, x, y, a, b] of O.q.art || []) { const X = x * T, Y = y * T - S0; if (q === 'lamp') lamp(X, Y); else if (q === 'bulbs') bulbs(X, Y, a * T, b * T - S0); else if (q === 'scope') scope(X, Y); else table(X, Y); }
+    }
+  },
+  /* what moves in the wide view: hot-air balloons that rise with him, the tower's great light that goes round */
+  view(O, ox) {
+    const a = O.t / 150, x0 = (O.x0 + O.x1) / 2 - ox, y0 = O.sum - 135; if (y0 > camY - VT - 300 && y0 < camY + H + 300) for (const q of [0, Math.PI]) { const k = Math.cos(a + q), s = Math.abs(Math.sin(a + q)); ctx.globalAlpha = 0.03 + 0.035 * s; for (let i = 0; i < 4; i++) { const e = 1 - i * 0.24, m = y0 + 85 - 15 * s, r = (45 + 55 * s) * e; ocP('#fff6d0', [x0, y0, x0 + k * 520, m - r, x0 + k * 520, m + r]); } ctx.globalAlpha = 1; }
+    for (const [i, c, b, r, z, k] of [[0, 23.4, -31, 24, '#e8465a', '#ffe08a'], [1, 3.6, -41, 19, '#3f9ad8', '#ffffff'], [2, 24, -53, 27, '#8a5ad0', '#ffb0d8']]) {
+      const x = Math.round(O.x0 + c * T + Math.sin(O.t / 130 + i * 2) * 9 - ox), y = Math.round(b * T + Math.sin(O.t / 74 + i) * 6); if (y < camY - VT - 70 || y > camY + H + 60) continue; glowDisc(x, y + r * 0.4, r * 1.7, 'rgba(255,210,130,.5)', 0.55);
+      const im = picKeep('ocball' + i, r * 2 + 6, r * 3 + 8, () => { ctx.translate(r + 3, r + 3); const o = '#1b1220'; ocL(o, 1, [-r * 0.5, r * 0.8, -5, r * 1.6]); ocL(o, 1, [r * 0.5, r * 0.8, 5, r * 1.6]); ocE(o, 0, 0, r + 1.4); ocP(o, [-r * 0.86, r * 0.52, r * 0.86, r * 0.52, r * 0.3, r * 1.24, -r * 0.3, r * 1.24]); ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, Math.PI * 0.82, Math.PI * 0.18); ctx.lineTo(r * 0.24, r * 1.18); ctx.lineTo(-r * 0.24, r * 1.18); ctx.closePath(); ctx.clip(); ocR(z, -r, -r, r * 2, r * 3); for (const u of [-0.74, 0, 0.74]) ocE(k, u * r, 0, r * (u ? 0.17 : 0.24), r * 1.3); ocR('rgba(255,255,255,.3)', -r, -r * 0.24, r * 2, 3); ocE('rgba(255,255,255,.35)', -r * 0.4, -r * 0.5, r * 0.3, r * 0.4); ctx.restore(); ocR(o, -7, r * 1.6 - 1, 14, 10); ocR('#c8803c', -6, r * 1.6, 12, 8); ocR('#ffd890', -6, r * 1.6, 12, 2); });
+      ctx.drawImage(im, x - r - 3, y - r - 3);
+    }
+  }
+};
+/* THE SECOND HALVES: end */
 /* THE WORLD CLIMBS: end */
 /* ============================================================
    THE BOSSES OF WORLDS 12 TO 15 (2026-12-25, Shad: "make the bosses of the late worlds their own"). Until then the four castles were one fight with four
@@ -20673,7 +21280,7 @@ function s2BuildMore(a, base, s2) {
   for (const [c, r] of a.s2checkpoints || []) s2.cps.push({ x: (base + c) * T, y: r * T, tx: base + c, ty: r, hit: false });
   xIceBuild(a, base, s2); pzBuild(a, base, s2); julBuild(a, base, s2); w3Build(a, base, s2);
   toy1Build(a, base, s2);   /* TOYS OF CHRISTMAS WORLD 1 */
-  if (a.dark) { s2.dark.push([base * T, (base + a.cols) * T]); if (a.dark === 'torch') s2.torch = true; }
+  if (a.dark) { s2.dark.push([base * T, (base + a.cols) * T]); if (a.dark === 'torch') s2.torch = true; if (a.light) s2.light = a.light; }
   const b = a.s2boss;
   if (!b) return;
   if (b.kind === 'climb') { s2.bosses.push(xcMake(b, base)); return; }   /* the big climbs */
@@ -20747,6 +21354,7 @@ function s2After() {
   }
   if (L.areas) { const k = L.areas.findIndex((a) => P.x >= a.from * T && P.x < a.to * T); if (k >= 0 && S.stats.actT[k] == null) S.stats.actT[k] = stageTime; }
   if (S.hazards.length) s2HazardTick();
+  if (S2_LIGHTS[S.light]) s2LampTick();
   xIceTick(); pzTick(); julTick(); w3Tick();
   toy1Tick();   /* TOYS OF CHRISTMAS WORLD 1 */
   t4Tick();   /* the toys of Christmas World 4 */
@@ -21062,9 +21670,9 @@ function drawS2Bosses() {
     const a = Math.max(0, x0 - ox), b = Math.min(W, x1 - ox);
     if (b <= a) continue;
     if (S.torch) {   /* rock all round, growing in from the mine's two ends */
-      const e0 = Math.round(x0 - ox), e1 = Math.round(x1 - ox), i0 = clamp(e0 + 32, a, b), i1 = clamp(e1 - 32, i0, b);
-      const rock = (l) => picKeep('rockdoor' + l, 32, 1, () => { for (let k = 0; k < 32; k++) { ctx.fillStyle = 'rgba(38,26,18,' + ((l ? k : 31 - k) / 32 * 0.55).toFixed(3) + ')'; ctx.fillRect(k, 0, 1, 1); } });
-      ctx.fillStyle = 'rgba(38,26,18,.55)'; ctx.fillRect(i0, camY - VT - 4, i1 - i0, H + VT + 8);   /* (VT: held upright, the picture goes on above the level's top edge) */
+      const e0 = Math.round(x0 - ox), e1 = Math.round(x1 - ox), i0 = clamp(e0 + 32, a, b), i1 = clamp(e1 - 32, i0, b), rk = S2_LIGHTS[S.light] ? S2_LIGHTS[S.light].rock : '38,26,18';
+      const rock = (l) => picKeep('rockdoor' + l + rk, 32, 1, () => { for (let k = 0; k < 32; k++) { ctx.fillStyle = 'rgba(' + rk + ',' + ((l ? k : 31 - k) / 32 * 0.55).toFixed(3) + ')'; ctx.fillRect(k, 0, 1, 1); } });
+      ctx.fillStyle = 'rgba(' + rk + ',.55)'; ctx.fillRect(i0, camY - VT - 4, i1 - i0, H + VT + 8);   /* (VT: held upright, the picture goes on above the level's top edge) */
       if (e0 > -32) ctx.drawImage(rock(1), e0, camY - VT - 4, 32, H + VT + 8); if (e1 < W + 32) ctx.drawImage(rock(0), e1 - 32, camY - VT - 4, 32, H + VT + 8);
       s2TorchDark(a, b, ox, e0, e1); continue;   /* India: the flashlight's beam */
     }
@@ -27063,7 +27671,7 @@ function wideCam(c) {
    so he stands beside the arrows at the start and beside KICK at the goal. Only what is drawn: the game's own camera, and everything that asks it, stays as it was.
    On a tablet the buttons lie lower than the ground: nothing moves there. In a boss fight the picture holds still and shows the whole arena, and there (and over a
    puzzle room's blocks) the buttons go faint instead (Settings > Picture has their size and a lighter look) */
-const padView = { L: null, cls: '', key: '', at: 0, n: 0, ms: 0, on: false, left: [], right: [], l: 0, r: 0, k: 0, ml: 0, mr: 0, cam: null, fl: 0, fr: 0, words: null, wat: 0, lift: 0, room: 0, down: 0, hi: [], to: 0, gy: 192, l0: 0, r0: 0 };   /* room: how much lower the picture can look, so that the ground lies above the buttons (padRoom); down: how much it does now */
+const padView = { L: null, cls: '', key: '', at: 0, n: 0, ms: 0, on: false, left: [], right: [], l: 0, r: 0, k: 0, ml: 0, mr: 0, cam: null, fl: 0, fr: 0, words: null, wat: 0, lift: 0, room: 0, down: 0, low: 0, hi: [], to: 0, gy: 192, l0: 0, r0: 0 };   /* room: how much lower the picture can look, so that the ground lies above the buttons (padRoom); down: how much it does now */
 function padLow() {   /* how far the buttons reach in from the left and the right over somebody who stands on the ground under him */
   const V = padView, R = pzNow();
   if (R) V.gy = R.fr * T;
@@ -27138,7 +27746,7 @@ function padLift(cy) {
 /* NOTHING UNDER THE BUTTONS (2026-12-25, the Inspector: on a phone the buttons lay over monsters, pits and bosses, 1-3 and every castle). A phone held sideways, in
    a level: the picture shows a little more (at most 15 %), and it looks a little lower, so the ground's edge, and all who stand on it, are above the buttons;
    the buttons lie on the earth. When Kinan (or a boss) is high up, it goes back up to him. Only the picture: the level, the speed, the jumps are what they were */
-const PADMAX = 276, PADLOW = 22;
+const PADMAX = 276, PADLOW = 14;   /* (22 till the cross and KICK got lower, 2026-12-25: the less the picture has to look down, the less the ground sinks under the buttons when he is high up) */
 const padRoomNow = () => !!(L && P && !kart && !smash && !builder && !morph && !puzzle && !L.explorer && !el.pad.hidden && !el.stage.hidden && document.documentElement.classList.contains('sideways'));
 function padRoom(a, b) {   /* how many dots high the picture is, from where the highest button begins (not the cross's upper arm: it is narrow, and padCam keeps him clear of it) */
   const q = el.stage.getBoundingClientRect(), k = progress.padSize + !!progress.padUp + a + 'x' + b + el.pad.className.replace(/ ?faint[lr]/g, ''), V = padView;
@@ -27147,7 +27755,10 @@ function padRoom(a, b) {   /* how many dots high the picture is, from where the 
   const h = clamp(2 * Math.ceil((12 * T - PADLOW) * b / V.top / 2), GH, PADMAX); V.room = clamp(Math.ceil(12 * T - V.top / b * h) + 3, 0, 42); V.to = V.room; return h;
 }
 function padDown(cy) {
-  const V = padView, to = !V.on || !V.room ? 0 : V.room;
+  const V = padView; if (V.n < 2) { V.hi.length = 0; V.low = 0; }   /* (what was high up in the level before says nothing here) */
+  /* a floor one row lower than the usual ground (4-3, 9-fort), or a camera that still looks up (beside a tower): as much further down */
+  const deep = V.on && V.room && V.gy <= 13 * T ? clamp(V.gy - cy - 12 * T, 0, 24) : V.low; V.low = V.n < 4 ? deep : V.low + clamp(deep - V.low, -0.6, 0.6);
+  const to = !V.on || !V.room ? 0 : V.room + V.low;
   if (!to && !V.down) { V.to = 0; return cy; }
   /* the highest of Kinan and the bosses in the last second and a half must be clear of the bars at the top */
   const A = L.arena, bar = V.bar || 30, live = A && A.boss && (A.state === 'fight' || A.state === 'intro') ? A.boss.y - 14 : 999; let top = Math.min(P.y - 8, live);
@@ -47109,7 +47720,7 @@ window.__k11 = window.__k11DevOnly() ? {
     toy1Cells((k) => padCells.add(k));   /* TOYS OF CHRISTMAS WORLD 1 */
     const onZip = (cx, cy) => ((L.tw && L.tw.zips) || []).some((z) => { const u = (cx * T + 8 - z.x0) / (z.x1 - z.x0); return u >= 0 && u <= 1 && Math.abs(cy * T - (z.y0 + (z.y1 - z.y0) * u) - 8) <= 28; });   /* hanging from the cable */
     const stand = (x, y) => !sol(x, y) && !inHaz(x, y) && (padCells.has(x + ',' + y) || sol(x, y + 1) || tl(x, y + 1) === 7 || tl(x, y + 1) === 6);
-    const jUp = julNow() ? julNow().floats.filter((f) => f.k === 'ball').map((f) => [Math.floor((f.x + 13) / T), Math.floor((f.y + 17) / T) - 1, 8]).concat(julNow().fans.map((F) => [Math.floor(F.x / T) + 1, F.y / T - 1, (F.y - F.top) / T + 2])) : w3Ups().concat(ocOf() && OC_LOOKS[ocOf().k].throws ? OC_LOOKS[ocOf().k].throws(ocOf()) : []);   /* July: the beach balls and Annie's fan throw him up */
+    const jUp = julNow() ? julNow().floats.filter((f) => f.k === 'ball').map((f) => [Math.floor((f.x + 13) / T), Math.floor((f.y + 17) / T) - 1, 8]).concat(julNow().fans.map((F) => [Math.floor(F.x / T) + 1, F.y / T - 1, (F.y - F.top) / T + 2])) : w3Ups().concat(ocOf() ? ocOf().ks.flatMap((K) => (K.throws ? K.throws(ocOf()) : [])) : []);   /* July: the beach balls and Annie's fan throw him up */
     const key = (x, y) => x + ',' + y, seen = new Set(), q = [];
     const add = (x, y) => { if (x < 0 || x >= W2 || y < -up || y >= ROWS) return; const k = key(x, y); if (!seen.has(k)) { seen.add(k); q.push([x, y]); } };
     const sx = Math.floor((P.x + P.w / 2) / T); let sy = Math.floor((P.y + P.h - 1) / T); add(sx, sy);
@@ -47569,7 +48180,7 @@ window.__k11 = window.__k11DevOnly() ? {
   endingGo: (name, ms) => { const E = Cut.ending, i = E ? E.beats.findIndex((b) => b.name === name) : -1; if (i < 0) return false; E.beat = Cut.beat = i; E.t = ms || 0; E.said = E.beats[i].lines.filter((l) => l[0] < E.t).length; VO.stop(); cutSub.hidden = true; return true; },
   /* THE MENU: open / page */
   menu: () => ({ open: menuIsOpen(), page: menuPage, from: menuFrom }),
-  padView: () => { const V = padView; return { on: V.on, l: V.l, r: V.r, k: V.k, cam: V.cam, plain: wideCam(camX), left: V.left, right: V.right, faintL: V.fl > 0, faintR: V.fr > 0, lift: V.lift, y: VT - camY - V.lift - Math.round(V.down), room: V.room, down: Math.round(V.down), dot: cv.getBoundingClientRect().width / VW }; },   /* the buttons over the picture (padCam) */
+  padView: () => { const V = padView; return { on: V.on, l: V.l, r: V.r, k: V.k, cam: V.cam, plain: wideCam(camX), left: V.left, right: V.right, faintL: V.fl > 0, faintR: V.fr > 0, lift: V.lift, y: VT - camY - V.lift - Math.round(V.down), room: V.room, down: Math.round(V.down), bar: V.bar, hi: V.hi.length ? Math.min(...V.hi) : null, dot: cv.getBoundingClientRect().width / VW }; },   /* the buttons over the picture (padCam) */
   talkBox: (t) => { Story.stop(); storyBox.innerHTML = t || ''; storyBox.hidden = !t; talkPlace(); },   /* words in the talk's box, as if somebody said them */
   /* M4b levels as files (docs/LEVEL-AUTHORING.md §6) */
   playLevel: (idOrDef) => playLevel(idOrDef),
