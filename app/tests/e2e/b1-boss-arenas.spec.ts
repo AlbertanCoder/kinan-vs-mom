@@ -314,17 +314,18 @@ test.describe('B1 · every boss is beaten by a fair scripted run, and gets smart
 
 /* ---- no game over, and the helper works in a boss fight ---- */
 const LOSE = `(id) => {
-  /* re-enter, drop to one heart, walk into the busy boss until the heart goes, then the respawn */
+  /* re-enter, drop to one heart, walk into the busy boss until the heart goes, then the respawn (2026-12-25: in a castle a touch costs nothing, what he throws does: there Kinan just stands about in the middle) */
   const k = window.__k11;
   let a = k.arenaInfo(), n = 0;
   for (; n < 400 && a.state === 'wait'; n++) a = k.arenaBot(1);
   for (n = 0; n < 200 && !(a.boss.state === 'pace' || a.boss.state === 'windup'); n++) a = k.arenaBot(1);
   const d0 = a.deaths;
   k.arenaSetHp(1);
-  for (n = 0; n < 2400 && k.arenaInfo().deaths === d0; n++) {   /* (2026-12-25: a touch costs nothing in a castle, what is thrown does: a little longer) */
+  for (n = 0; n < 2400 && k.arenaInfo().deaths === d0; n++) {
     const b = k.arenaInfo();
     const toward = b.boss.x + b.boss.w / 2 > b.px + 5;
-    k.step(1, { right: toward, left: !toward });
+    const mid = (b.gateL + b.gateR + 1) * 8 - b.px - 5, castle = /castle/.test(id);
+    k.step(1, castle ? { right: mid > 4, left: mid < -4 } : { right: toward, left: !toward });
   }
   k.step(1, { right: false, left: false });
   return k.arenaInfo();

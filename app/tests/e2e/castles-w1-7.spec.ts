@@ -33,7 +33,8 @@ async function open(page: Page): Promise<string[]> {
 }
 
 const CASTLES: { id: string; own: string; sec: [number, number] }[] = [
-  { id: '1-castle', own: 'socks', sec: [40, 80] }
+  { id: '1-castle', own: 'socks', sec: [40, 80] },
+  { id: '2-castle', own: 'bigbell', sec: [36, 80] }
 ];
 
 for (const c of CASTLES) {
@@ -78,4 +79,15 @@ test('1-castle: jumping on Mom wins nothing and never hurts; a sock is picked up
     return out; });
   const say = JSON.stringify(r); expect(r.head.up, say).toBeGreaterThan(0); expect(r.head, say).toMatchObject({ phase: 1, hp: 3, hearts: 3 });
   expect(r.one, say).toMatchObject({ held: 0, phase: 1 }); expect(r.pair, say).toBe(2); expect(r.wrong, say).toEqual({ held: true, got: 0, lies: true }); expect(r.pile && r.fold, say).toBe(true);
+});
+
+test('2-castle: the bell over the desk rings the round in only while the hand of the clock is on the gold; too early or too late costs nothing', async ({ page }) => {
+  test.setTimeout(60_000); await open(page);
+  const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, out: Any[] = []; w.begin('2-castle'); const X = k.petWorld().L.arena.xf, bell = (on: number) => { w.quiet(300); const A = k.petWorld().L.arena; A.shots.length = 0; A.marks.length = 0; X.still = 0; const a = k.arenaInfo(), right = [[0, 1], [1, 0, 1], [0, 1, 0]][a.boss.phase - 1][X.rung];
+      k.place((a.gateL + 1 + a.gateR) * 8 + (right ? 88 : -88) - 5, a.floorY - 48 - 16); k.step(6, {}); X.a = (((X.g + X.dir * on) % 1) + 1) % 1; const was = [a.boss.phase, X.rung]; w.key({ jump: true }, 14); k.step(30, {}); const z = k.arenaInfo(), l = z.log.filter((e: Any) => e.ev === 'ring').pop(); out.push({ on, was, now: [z.boss.phase, X.rung], hearts: z.hp, ring: l && l.on }); };
+    bell(-0.3); bell(0.3); bell(-0.02); bell(-0.02); const mid = k.arenaInfo(); w.until((a: Any) => a.boss.phase === 2 && a.boss.state === 'charge'); const b = k.arenaInfo(), hp = b.hp;
+    /* his run hurts who stands in its way; he himself, walking about, does not */
+    k.petWorld().P.inv = 0; k.place(b.boss.x + b.boss.w / 2 - 5, b.floorY - 16); k.step(3, {}); const run = hp - k.arenaInfo().hp; k.step(200, {}); w.quiet(300); k.arenaSetHp(3); const q = k.arenaInfo(); k.place(q.boss.x + q.boss.w / 2 - 5, q.floorY - 16); k.step(30, {}); return { out, phase: mid.boss.phase, run, walk: 3 - k.arenaInfo().hp }; });
+  const say = JSON.stringify(r); expect(r.out[0], say).toMatchObject({ ring: false, was: [1, 0], now: [1, 0], hearts: 3 }); expect(r.out[1], say).toMatchObject({ ring: false, now: [1, 0], hearts: 3 });
+  expect(r.out[2], say).toMatchObject({ ring: true, now: [1, 1] }); expect(r.out[3], say).toMatchObject({ ring: true, was: [1, 1] }); expect(r.phase, say).toBe(2); expect(r.run, say).toBe(1); expect(r.walk, say).toBe(0);
 });

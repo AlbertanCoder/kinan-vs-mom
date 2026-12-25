@@ -38811,6 +38811,24 @@ function cfSafe(A, more, w) {
   const pc = xfPc(), bad = A.marks.map((m) => m.x).concat(A.shots.filter((s) => !s.roll && !s.friendly && s.tx != null).map((s) => s.tx), more || []);
   let best = pc, d = 1e9; for (let x = xfLo(A) + 10; x <= xfHi(A) - 10; x += 4) { if (bad.some((q) => Math.abs(q - x) < (w || 25))) continue; const e = Math.abs(x - pc) + bad.filter((q) => (q - pc) * (q - x) < 0).length * 30; if (e < d) { d = e; best = x; } } return best;
 }
+/* his old moves (arenaBossAI: the walk, the fake, everything he throws, his run) go on as they were, but he never sits down to be stomped: a run into the gate only
+   costs him a moment. Wind-ups are a step slower after lost tries (cfEase) */
+function cfMoves(A, ph) {
+  const b = A.boss, was = b.state; if (b.state === 'hurt') { xfClock(b); b.vx = 0; const m = (xfLo(A) + xfHi(A)) / 2 - b.w / 2; b.x += clamp(m - b.x, -2, 2); if (b.t <= 0) { arenaPhaseStart(b, A); arenaPace(b, ph, A); } return; }
+  A.saidStomp = true; arenaBossAI(A);
+  if (b.state === 'windup' && was !== 'windup') { const e = 1 + 0.14 * clamp(A.tries - 1 - (tough().soft ? 1 : 2), 0, 3); if (e > 1) { b.t = Math.round(b.t * e); const w = A.log[A.log.length - 1]; if (w && w.ev === 'windup') w.wind = b.t; } }
+  if (b.state === 'tired' || b.state === 'dizzy') { b.state = 'recover'; b.t = 46; b.atk = ph.pattern.length; }
+}
+/* touching him: only a run or a jump of his can hurt, everything else is a bounce or a push */
+function cfTouch(A, word) { const b = A.boss; if (!P.dead && CALM_MOVE[b.state] && b.inv <= 0 && !(A.calm > 0) && !(b.state === 'leap' && b.t > 9)) { if (overlap(P, { x: b.x + 2, y: b.y + 3, w: b.w - 4, h: b.h - 3 })) hurt(b.x + b.w / 2); } else cfBump(A, word); }
+/* a run of his is coming at Kinan (for the robots) */
+const cfRun = (A, n) => { const b = A.boss, d = xfPc() - (b.x + b.w / 2); return b.state === 'charge' && sign(d) === b.dir && Math.abs(d) < b.w / 2 + 6 + Math.abs(b.vx) * (n || 11); };
+/* a word beside a thing, with a little arrow towards it (d: which way it points); xfArrow's look, for where the words of the fight lie over the top of the picture */
+function cfSign(x, y, word, color, d) {
+  const hw = word.length * 2.2 + 4, bob = Math.round(Math.sin(frame / 6) * 2); x = clamp(Math.round(x), hw + 2, W - hw - 2); y = Math.round(y);
+  ctx.fillStyle = 'rgba(17,14,30,.82)'; ctx.fillRect(Math.round(x - hw), y - 5, Math.round(hw * 2), 10); ctx.textAlign = 'center'; ctx.font = 'bold 7px monospace'; ctx.fillStyle = '#fff3b0'; ctx.fillText(word, x, y + 3); ctx.textAlign = 'left';
+  const a = x + d * (hw + 3 + bob); ctx.fillStyle = color || '#f6c445'; ctx.beginPath(); ctx.moveTo(a, y - 5); ctx.lineTo(a + d * 7, y); ctx.lineTo(a, y + 5); ctx.fill();
+}
 /* ---------- World 1: MOM, THE ROOM INSPECTOR. The first castle teaches: dodge what comes, then pick it up. Socks belong in pairs ---------- */
 XF.socks = {
   C: ['#e8364b', '#2f8fe0', '#f0a818', '#3fae5a'],
@@ -38943,6 +38961,82 @@ Object.assign(ARENA_KINDS.mom, {
     { walk: 0.4, windup: 78, rest: 56, tired: 100, pattern: ['toss'], n: 1, speed: 1 },
     { walk: 0.6, windup: 62, rest: 48, tired: 100, pattern: ['toss', 'roll'], n: 1, speed: 1.12, feint: true },
     { walk: 0.8, windup: 50, rest: 40, tired: 100, pattern: ['toss', 'roll'], n: 1, speed: 1.25, feint: true, predict: true }
+  ]
+});
+/* ---------- World 2: THE PRINCIPAL. He lives by the bell. Two school bells hang over the two desks and the clock of the tower says when: up on the desk, wait for it, and
+   jump into the bell while the hand is on the gold. Too early or too late is no harm: the bell swings itself out and the hand comes round again ---------- */
+XF.bigbell = {
+  PLAN: [[0, 1], [1, 0, 1], [0, 1, 0]], TURN: [400, 350, 310], HALF: [0.1, 0.082, 0.07],
+  at: (A, k) => (xfLo(A) + xfHi(A)) / 2 + (k ? 88 : -88), top: (A) => A.floorY - 80,   /* a bell's mouth, a small jump over the desk (low enough to be seen under the words at the top of a phone) */
+  fresh: () => ({ phase: 0, rung: 0, a: 0.4, g: 0, dir: 1, still: 0, swing: [0, 0], hot: false, early: 0, say: 0 }),
+  half(A, X) { return this.HALF[X.phase - 1] * (tough().soft ? 1.35 : tough().more ? 0.85 : 1) * (A.helped ? 1.3 : 1); },
+  v(A, X) { return cfFast(A, 1 / this.TURN[X.phase - 1]); },
+  wrap: (a) => a - Math.round(a),
+  /* the next gold piece: far enough ahead of the hand to walk to the other desk, at the sides of the dial, where no words lie over it */
+  gold(X) { let best = 0, d = 9; for (const g of [0.25, 0.36, 0.64, 0.75]) { const q = (((g - X.a) * X.dir) % 1 + 1) % 1; if (q >= 0.5 && q < d) { d = q; best = g; } } X.g = best; },
+  tick(A, b, ph, X) {
+    if (X.phase !== b.phase && b.state !== 'hurt') { X.phase = b.phase; X.rung = 0; X.still = 0; X.dir = b.phase === 3 ? -1 : 1; this.gold(X); }
+    cfMoves(A, ph); if (A.state !== 'fight' || b.state === 'hurt' || b.state === 'intro' || !X.phase) return;
+    cfTouch(A, 'NO JUMPING ON STAFF!');
+    const v = this.v(A, X), was = this.wrap(X.a - X.g) * X.dir; X.a = ((X.a + v * X.dir) % 1 + 1) % 1; const now = this.wrap(X.a - X.g) * X.dir, h = this.half(A, X);
+    X.hot = Math.abs(now) <= h; if (X.still > 0) X.still--; for (const k of [0, 1]) if (X.swing[k] > 0) X.swing[k]--;
+    for (const q of [3, 2, 1]) if (was < -h - q * 0.07 && now >= -h - q * 0.07) AudioSys.tone(880, 0.04, { type: 'triangle', vol: 0.09 });   /* tick, tick, tick ... */
+    if (was < -h && now >= -h) AudioSys.tone(1319, 0.16, { type: 'triangle', vol: 0.12 });   /* ... and now */
+    const k = this.PLAN[b.phase - 1][X.rung], x = this.at(A, k), y = this.top(A);
+    if (P.dead || X.still > 0 || !(P.vy < 0 || P.y < y + 6) || !overlap(P, { x: x - 14, y: y - 16, w: 28, h: 16 })) return;
+    P.vy = Math.max(P.vy, 1.2); P.cuttable = false; X.swing[k] = 90; const on = Math.abs(now) <= h + v * 7;   /* (a breath of grace on both sides) */
+    AudioSys.tone(on ? 523 : 196, on ? 1.1 : 0.5, { wave: 'bell', type: 'triangle', vol: 0.2 }); if (on) AudioSys.tone(784, 1.1, { type: 'triangle', vol: 0.12, at: 0.12 });
+    arenaLog(A, 'ring', { on: on, k: k, off: Math.round(now * 100) / 100 });
+    if (!on) { X.still = 100; pop(cfX(A, x), y - 26, now < 0 ? 'TOO EARLY!' : 'TARDY!', 60, '#9fe0ff'); return; }
+    X.rung++; sparks(x, y - 6, 18, ['#ffd86a', '#fff', '#f6c445']); rings.push({ x: x, y: y - 8, r: 6, t: 20 });
+    if (X.rung >= this.PLAN[b.phase - 1].length) { cfWon(A, x, 'ON TIME!'); return; }
+    X.still = 30; if (b.phase === 3) X.dir = -X.dir; this.gold(X); const left = this.PLAN[b.phase - 1].length - X.rung; pop(cfX(A, x), y - 26, 'ON TIME! ' + (left > 1 ? left : 'ONE') + ' MORE!', 70, '#7be3a3');
+  },
+  bell(x, y, lit, sw) {   /* a school bell, its mouth at y */
+    ctx.save(); ctx.translate(Math.round(x), y - 26); if (sw > 0) ctx.rotate(Math.sin(sw / 4) * 0.3 * sw / 90); const R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(a, b, w, h); }, C = lit ? ['#ffd44a', '#fff2a8', '#c8871e'] : ['#a8884a', '#cdb27a', '#6e5428'];
+    R('#1b1220', -2, -2, 5, 5); R('#1b1220', -7, 1, 15, 4); R('#1b1220', -10, 4, 21, 14); R('#1b1220', -13, 17, 27, 7); R('#1b1220', -3, 22, 7, 7);
+    R(C[0], -6, 2, 13, 4); R(C[0], -9, 5, 19, 13); R(C[0], -12, 18, 25, 5); R(C[1], -7, 5, 4, 12); R(C[1], -11, 18, 8, 2); R(C[2], 6, 5, 4, 13); R(C[2], 4, 20, 9, 3); R(C[2], -9, 14, 19, 1); R('#e8e4f0', -2, 23, 5, 5); ctx.restore();
+  },
+  back(A, cx) {
+    /* the clock of the tower. The new look has a dial there whose hands turn for fun: this face covers it, with one hand and the gold */
+    const X = A.xf, f = A.floorY, mx = Math.round((xfLo(A) + xfHi(A)) / 2 - cx), my = f - 104, r = 60, T2 = Math.PI * 2, an = (a) => a * T2 - Math.PI / 2, disc = (c, q) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(mx, my, q, 0, T2); ctx.fill(); }, on = A.state === 'fight' && X.phase > 0, done = A.state === 'friend' || A.state === 'open';
+    disc('#1b1220', r + 3); disc('#8a5a3a', r + 2); disc('#d8a05c', r - 1); disc('#1b1220', r - 4); disc('#f6e6c0', r - 5); disc('#fff6dc', r - 14);
+    if (on || done) { const h = done ? 0.5 : this.half(A, X); ctx.fillStyle = X.hot || done ? '#ffd44a' : '#f0b43c'; ctx.beginPath(); ctx.moveTo(mx, my); ctx.arc(mx, my, r - 6, an(X.g - h), an(X.g + h)); ctx.closePath(); ctx.fill(); if (X.hot) glowDisc(mx + Math.cos(an(X.g)) * 36, my + Math.sin(an(X.g)) * 36, 30, 'rgba(255,220,90,.8)', 0.9); }
+    for (let k = 0; k < 12; k++) { const a = an(k / 12), q = k % 3 ? 3 : 7; ctx.strokeStyle = '#5a3a3c'; ctx.lineWidth = k % 3 ? 2 : 3; ctx.beginPath(); ctx.moveTo(mx + Math.cos(a) * (r - 8), my + Math.sin(a) * (r - 8)); ctx.lineTo(mx + Math.cos(a) * (r - 8 - q), my + Math.sin(a) * (r - 8 - q)); ctx.stroke(); }
+    const a = an(X.a), ca = Math.cos(a), sa = Math.sin(a), L2 = r - 15; for (const [c, w, l] of [['#1b1220', 7, L2 + 2], ['#e0364a', 4, L2]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(mx - ca * 9, my - sa * 9); ctx.lineTo(mx + ca * l, my + sa * l); ctx.stroke(); } ctx.lineWidth = 1;
+    ctx.fillStyle = '#e0364a'; ctx.beginPath(); ctx.moveTo(mx + ca * (L2 + 6), my + sa * (L2 + 6)); ctx.lineTo(mx + ca * (L2 - 6) - sa * 6, my + sa * (L2 - 6) + ca * 6); ctx.lineTo(mx + ca * (L2 - 6) + sa * 6, my + sa * (L2 - 6) - ca * 6); ctx.fill();
+    ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(mx, my, 6, 0, T2); ctx.fill(); ctx.fillStyle = '#ffd86a'; ctx.beginPath(); ctx.arc(mx, my, 4, 0, T2); ctx.fill();
+    if (on && A.boss.phase === 3) { const s = X.dir, q = frame / 26 * s; ctx.strokeStyle = '#5a7ad0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, 17, q, q + 1.7); ctx.stroke(); ctx.lineWidth = 1; const e = s > 0 ? q + 1.7 : q; ctx.fillStyle = '#5a7ad0'; ctx.beginPath(); ctx.arc(mx + Math.cos(e) * 17, my + Math.sin(e) * 17, 3, 0, T2); ctx.fill(); }   /* (which way it runs now) */
+    const plan = on ? this.PLAN[X.phase - 1] : [], next = on && A.boss.state !== 'hurt' ? plan[X.rung] : -1;
+    for (const k of [0, 1]) { const x = Math.round(this.at(A, k) - cx), y = this.top(A), R = cfR(x, 0, 1); R('#1b1220', -1, -200, 3, y + 174); R('#c8a878', 0, -200, 1, y + 174); if (k === next || done) glowDisc(x, y - 12, X.hot || done ? 34 : 22, 'rgba(255,220,100,.7)', X.hot || done ? 1 : 0.5); this.bell(x, y, k === next || done, X.swing[k]); }
+    for (let k = 0; k < plan.length; k++) { const x = mx + (k - (plan.length - 1) / 2) * 14, R = cfR(x, my + r + 9, 1), c = k < X.rung ? '#ffd44a' : '#5a4a6a'; R('#1b1220', -5, -5, 11, 11); R(c, -3, -3, 7, 7); if (k < X.rung) R('#fff2a8', -2, -2, 3, 3); }   /* a lamp for every bell of this round */
+  },
+  front() {},
+  tells(A, cx) {
+    const X = A.xf, b = A.boss; if (A.state !== 'fight' || b.state === 'hurt' || b.state === 'intro' || !X.phase) return; const k = this.PLAN[b.phase - 1][X.rung], x = this.at(A, k) - cx, y = this.top(A) - 4;
+    if (X.still > 0) return; const up = P.y + P.h < A.floorY - 40 && Math.abs(xfPc() - this.at(A, k)) < 30;
+    cfSign(x + (k ? 1 : -1) * 40, y, X.hot ? 'JUMP!' : up ? 'WAIT...' : 'THIS BELL', X.hot ? '#ffe27a' : up ? '#9fe0ff' : '#f6c445', k ? -1 : 1);
+  },
+  bot(A) {
+    const X = A.xf, b = A.boss, pc = xfPc(), f = A.floorY; if (!X.phase || b.state === 'hurt') return { dir: 0 };
+    const k = this.PLAN[b.phase - 1][X.rung], x = this.at(A, k), up = P.y + P.h < f - 40, bad = cfUnder(A, 20), to = bad ? clamp(cfSafe(A), xfLo(A) + 10, xfHi(A) - 10) : x; let jump = false, dir = Math.abs(to - pc) > 4 ? sign(to - pc) : 0;
+    const in7 = this.wrap(X.a + this.v(A, X) * 8 * X.dir - X.g) * X.dir;
+    if (!bad && up && P.onGround && Math.abs(pc - x) < 9 && Math.abs(in7) < this.half(A, X) * 0.7 && X.still <= 0) jump = true;
+    if (!bad && !up && P.onGround && Math.abs(pc - x) < 18) jump = true;
+    if (cfRun(A) && !up) { jump = true; dir = -b.dir; } else if (cfComing(A) && !up) jump = true;
+    return { dir: dir, jump: jump };
+  },
+  info: (X) => ({ rung: X.rung, a: Math.round(X.a * 100) / 100, g: X.g, dir: X.dir, hot: X.hot, still: X.still })
+};
+Object.assign(ARENA_KINDS.principal, {
+  xf: 'bigbell', bonk: 'ON TIME!',
+  hint: 'Jump into the <b>BELL</b> when the clock is on <b>GOLD!</b>',
+  next: ['🔔 <b>RIGHT ON TIME!</b> ', '🔔 <b>ON TIME AGAIN!</b> '],
+  smarter: ['Now he RUNS in the halls. <b>Jump over him!</b>', 'Uh-oh: the clock runs <b>BACKWARDS!</b>'],
+  phases: [
+    { walk: 0.55, windup: 70, rest: 84, tired: 60, pattern: ['rain', 'toss'], n: 3, speed: 1.0 },
+    { walk: 0.8, windup: 58, rest: 70, tired: 60, pattern: ['rain', 'charge'], n: 3, speed: 1.15, feint: true },
+    { walk: 1.0, windup: 48, rest: 60, tired: 60, pattern: ['rain', 'toss', 'charge'], n: 3, speed: 1.25, feint: true, predict: true }
   ]
 });
 /* THE CASTLES OF WORLDS 1 TO 7: end */
