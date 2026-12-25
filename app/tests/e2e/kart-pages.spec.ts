@@ -233,6 +233,14 @@ test('the Family Cup with tracks still shut: three open ones are enough, with fe
   /* it is really over: the menu does not ask any more, and a single race is a single race */
   await race(page); expect(await run(page, (k) => k.kart.state().cup)).toBeNull(); await page.locator('#menuBtn').click(); await expect(page.locator('#mapBtnP')).toHaveText(/Leave the race/); await page.locator('#mapBtnP').click(); await expect(page.locator('#kRace')).toBeVisible(); expect((await saved(page)).kartCups).toBeUndefined();
 });
+test('Best time: alone on the track without gift boxes, against his own best; it gives no place and no medal', async ({ page }) => {
+  await open(page, '', { kartTime: { 0: { t: 20000, lap: 6000 } } }); await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); await page.locator('[data-kmode="alone"]').click(); await expect(page.locator('#kWhere')).toHaveText('Bedroom Speedway'); await page.locator('#kGo').click();
+  await expect.poll(() => run(page, (k) => { const s = k.kart.state(); return s && [s.alone, s.karts.length, s.boxes, s.track]; })).toEqual([true, 1, 0, 0]);
+  /* Restart keeps it what it is */
+  await page.locator('#menuBtn').click(); await page.locator('#restartBtn').click(); await page.waitForTimeout(450); await page.locator('#restartBtn').click(); expect(await run(page, (k) => k.kart.state().karts.length)).toBe(1);
+  await home(page, ['kinan']); await expect(page.locator('h1.title')).toHaveText('New best!'); await expect(page.locator('#kBestSay')).toHaveText(/New best! .* It was 5:33\.3/); const s = await saved(page); expect(s.kartTime[0].t).toBeLessThan(20000); expect(s.kartBest?.[0]).toBeUndefined();
+  await page.locator('#kAgain').click(); await expect.poll(() => run(page, (k) => k.kart.state()?.alone)).toBe(true); await page.locator('#menuBtn').click(); await page.locator('#mapBtnP').click(); await expect(page.locator('#kRace')).toBeVisible();
+});
 test('a save from before loads as it was: nothing new is written into it until he plays', async ({ page }) => {
   await open(page, '', { kartBest: { 0: { place: 1, t: 5000 } }, wallet: 7 }); await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); const s = await saved(page); for (const k of ['kartTime', 'kartCups', 'kartLast', 'smashLast']) expect(s[k], k).toBeUndefined(); expect(s.kartBest).toEqual({ 0: { place: 1, t: 5000 } }); expect(s.wallet).toBe(7);
 });
