@@ -65,6 +65,16 @@ Builder, third tab: 🗺️ My worlds (open from the first day).
 - **Opening one:** `read()` checks the code, unzips at most 3 MB, keeps known fields only, strips `<>&"'` from every word, and runs `bNorm`. Nothing is saved until he presses Keep it. The 50 levels stay the most. Locked pieces play fine in a level from somebody.
 - The picture was read back from screenshots by a separate QR reader (jsQR). **UNVERIFIED:** a real phone's camera.
 
+## His own Brawl stages and Kart tracks (`builder/party.js`, `window.KV_PARTY`)
+Builder, fourth tab: 🥊 Brawl + Kart (open from the first day; the looks open with the story's own arenas and tracks). Twelve of each at most.
+- **What is saved** and how it is cleaned: `arenaNorm` / `trackNorm` in `index.html`, block "HIS OWN BRAWL STAGES AND KART TRACKS". That part is in
+  `index.html` because Family Brawl and Family Kart use his stages without opening the Builder. One of his is known by its id (`'a…'`, `'t…'`) where a story one has a number: `arenaOf`, `trackOf`.
+- **A stage** `progress.myArenas[]` = `{ id, name, theme, f, t }`: the floor always exists (9 to 25 wide, always in the middle), `t` = blocks (up to 5 high), shelves and springs (up to 8). Everybody starts over the floor (`spots`).
+- **A track** `progress.myTracks[]` = `{ id, name, theme, w, size, pts, ramp, boost, ice, mov }`: he draws a loop; `fixLoop()` closes it, smooths it, sizes it and pushes parts apart. `faults()` is the judge (too close, too sharp, too short, too long; a crossing is fine). Nothing is saved that fails it, so every saved track can be driven.
+- **Playing:** `partyPlay(id)`; `partyFrom` remembers that he came from the Builder, so Leave goes back there. His row stands above the story's on both pick screens, **not in an online room** (the other phones don't have it).
+- **Sharing:** `KB1.` a stage, `KT1.` a track, through `worlds.js`; first one fight or one race to the end on it (`ok === partySig(o)`). A track from outside must pass `faults()`.
+- Lessons: the first stage and the first track are the lesson (the 🎓 line on the picture); 🎓 Show me brings it back. Tests: `builder-party.spec.ts`.
+
 ## Effects (index.html "EFFECTS", `fx/high.js`)
 `FX.lv` 0 Low, 1 Medium, 2 High; `FX.pick` 'auto' or his own choice; kept per device in localStorage `kinan-fx`, not in the save.
 Auto: two slow stretches of 2-3 s = one step down at once; a long easy stretch = one step up, only when a level starts; a step that
@@ -82,4 +92,4 @@ friendly message. Oldest that should work: iPhone 6s on iOS 15, Android 8 with a
 3. Power view: enemy maker, power-up maker, pixel paint, gravity, bounce, ice, wind. **Built.**
 4. Rules (WHEN / IF / DO), level goals, a scene before and after. **Built.**
 5. Worlds and sharing (code or QR, nothing online). **Built.**
-6. Family Brawl stages, then Family Kart tracks.
+6. Family Brawl stages, then Family Kart tracks. **Built.**

@@ -10,26 +10,27 @@ const bosses = readFileSync(new URL('builder/boss.js', root), 'utf8');
 const makers = readFileSync(new URL('builder/makers.js', root), 'utf8');
 const rules = readFileSync(new URL('builder/rules.js', root), 'utf8');
 const worlds = readFileSync(new URL('builder/worlds.js', root), 'utf8');
+const party = readFileSync(new URL('builder/party.js', root), 'utf8');
 const sw = readFileSync(new URL('sw.js', root), 'utf8');
 const names = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').split(',').map((q) => q.trim().split(/[:\s(]/)[0]).filter(Boolean);
 const start = html.indexOf('function builderBridge()');
 const bridge = html.slice(start, html.indexOf('\n}\n', start));
 
 describe('the Builder in a file of its own', () => {
-  it.each([['the editor', editor], ['the boss maker', bosses], ['the Power view', makers], ['the rules', rules], ['the worlds', worlds]])('every name %s takes is on the bridge', (_, src) => {
+  it.each([['the editor', editor], ['the boss maker', bosses], ['the Power view', makers], ['the rules', rules], ['the worlds', worlds], ['the stages and tracks', party]])('every name %s takes is on the bridge', (_, src) => {
     const m = /const \{([\s\S]*?)\} = G;/.exec(src)!;
     expect(start).toBeGreaterThan(0);
     const missing = names(m[1]).filter((n) => !new RegExp(`\\b${n.replace('$', '\\$')}(?![\\w$])`).test(bridge) && !/^\$+$/.test(n));
     expect(missing).toEqual([]);
   });
   it('every live value (G.x) it reads has a getter, and every one it sets has a setter', () => {
-    const code = (editor + bosses + makers + rules + worlds).replace(/\/\*[\s\S]*?\*\//g, '');
+    const code = (editor + bosses + makers + rules + worlds + party).replace(/\/\*[\s\S]*?\*\//g, '');
     const read = new Set(Array.from(code.matchAll(/\bG\.([A-Za-z_]\w*)/g), (q) => q[1]));
     const set = new Set(Array.from(code.matchAll(/\bG\.([A-Za-z_]\w*) = /g), (q) => q[1]));
     expect(Array.from(read).filter((n) => !new RegExp(`get ${n}\\(\\)`).test(bridge))).toEqual([]);
     expect(Array.from(set).filter((n) => !new RegExp(`set ${n}\\(`).test(bridge))).toEqual([]);
   });
-  it('is kept for playing with no internet', () => { expect(sw).toContain("'./builder/builder.js'"); expect(sw).toContain("'./builder/boss.js'"); expect(sw).toContain("'./builder/makers.js'"); expect(sw).toContain("'./builder/rules.js'"); expect(sw).toContain("'./builder/worlds.js'"); });
+  it('is kept for playing with no internet', () => { expect(sw).toContain("'./builder/builder.js'"); expect(sw).toContain("'./builder/boss.js'"); expect(sw).toContain("'./builder/makers.js'"); expect(sw).toContain("'./builder/rules.js'"); expect(sw).toContain("'./builder/party.js'"); expect(sw).toContain("'./builder/worlds.js'"); });
   it('High effects too', () => { expect(sw).toContain("'./fx/high.js'"); });
   it('is not inside index.html any more', () => { expect(html).not.toContain('function builderToolbar()'); });
 });

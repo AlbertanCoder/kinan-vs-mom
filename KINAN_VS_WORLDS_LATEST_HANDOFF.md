@@ -2,8 +2,11 @@
 *Updated by whoever commits last. (Engine engineer — the cutscenes and the menu, 2026-10-28: the C2 commit carries this file.)*
 
 
+## 🧱 THE BIG EDITOR, STEP 6 (2026-12-25, same branch, NOT live)
+His own Family Brawl stages and Family Kart tracks he draws with a finger: `builder/party.js`, `docs/BUILDER.md`. All six steps are built.
+
 ## 🧱 THE BIG EDITOR, STEP 5 (2026-12-25, same branch, NOT live; comes out with the New Year's Eve expansion)
-His own worlds (a map, a castle, a secret level) and sharing by code, QR picture or link: `builder/worlds.js`, `docs/BUILDER.md`. Next: step 6, Brawl stages and Kart tracks.
+His own worlds (a map, a castle, a secret level) and sharing by code, QR picture or link: `builder/worlds.js`, `docs/BUILDER.md`. Step 6 is above.
 
 ## 🧱 THE BIG EDITOR, STEP 4 (2026-12-25, same branch, NOT live; comes out with the New Year's Eve expansion)
 Rules (WHEN / IF / DO), spots, counters, six goals, a scene before and after, three lessons: `builder/rules.js`, `docs/BUILDER.md`. Step 5 is above.

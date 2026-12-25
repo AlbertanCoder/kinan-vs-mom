@@ -44,7 +44,7 @@ const BSIZE_NAMES = [['short', 'Short'], ['medium', 'Medium'], ['long', 'Long'],
 const BMAXW = 1200, BMINW = 40, BSTEP = 25, BMAXN = 50, BFILLMAX = 900;   /* 1200 blocks = 4 story stages */
 const BDRAG = ['ground', 'brick', 'gift', 'shelf', 'spring', 'candle', 'erase'];   /* tools you can drag to paint with */
 const BBLOCKS = ['ground', 'brick', 'gift', 'shelf', 'spring'];
-const BFOLDERS = [['work', 'Working on it', '🔨'], ['done', 'Finished', '✅'], ['worlds', 'My worlds', '🗺️']];
+const BFOLDERS = [['work', 'Working on it', '🔨'], ['done', 'Finished', '✅'], ['worlds', 'My worlds', '🗺️'], ['party', 'Brawl + Kart', '🥊']];
 /* his own bosses (builder/boss.js): what that file needs from this one */
 const BO = window.KV_BOSS(G, {
   panel: (h) => bPanel(h), push: () => bPush(), commit: () => builderCommit(), toolbar: () => builderToolbar(), saveBuild: saveBuild, tour: () => bTourCheck(), play: () => bPlayFrom(false),
@@ -70,7 +70,8 @@ const RL = window.KV_RULES(G, {
   lesson: (id) => lessonStart(id), open: (k) => xOpen(k), hint: (k) => xHint(k), metFoes: () => Object.keys(FOE).filter((k) => k !== 'pothole' && xOpen('foe:' + k)), foeName: (k) => foeName(k), icons: (p) => xIconsIn(p), power: () => powerOn()
 });
 /* his own worlds, and sharing (builder/worlds.js) */
-const WD = window.KV_WORLDS(G, { menu: (tab) => { if (tab) bFolder = tab; else if (bFolder === 'worlds') bFolder = 'work'; builderMenu(); }, thumb: (c, b) => bThumb(c, b), heavyAsk: (b, go) => heavyAsk(b, go), heavy: (b) => BO.weigh(b).lv === 2, freeName: (n) => bFreeName(n, false) });
+const WD = window.KV_WORLDS(G, { menu: (tab) => { if (tab) bFolder = tab; else if (bFolder === 'worlds') bFolder = 'work'; builderMenu(); }, thumb: (c, b) => bThumb(c, b), heavyAsk: (b, go) => heavyAsk(b, go), heavy: (b) => BO.weigh(b).lv === 2, freeName: (n) => bFreeName(n, false), party: () => PT });
+const PT = window.KV_PARTY(G, { menu: (tab) => { if (tab) bFolder = tab; builderMenu(); }, first: (h, go) => WD.tryFirst(h, go), send: (a, b, c) => WD.send(a, b, c, false), code: (k, o) => WD.code(k, o), enter: () => WD.enter('', 'party') });
 const isNew = (b) => b.e === 2;   /* a level on the new engine: it can use the pieces behind + More */
 let bFolder = 'work';  /* which folder the Builder menu shows */
 let delConfirm = -1;   /* two-tap Delete: the button asks "Delete?" before it acts (round-2 M2) */
@@ -151,8 +152,8 @@ function builderMenu() {
   const all = G.progress.builds || [], list = all.filter((b) => (b.folder || 'work') === bFolder), full = all.length >= BMAXN, practice = all.filter((b) => b.practice)[0];
   showScreen(
     scrHead('bBack', 'Builder <small>Build it. Play it. Make it harder.</small>', '<p class="wallet"><b>' + all.length + '</b><span> of ' + BMAXN + ' levels</span></p>') +
-    '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + ' (' + (f[0] === 'worlds' ? WD.worlds().length : all.filter((b) => (b.folder || 'work') === f[0]).length) + ')</b></button>').join('') + '</div>' +
-    (bFolder === 'worlds' ? WD.listHtml() : (list.length ? '<ul class="buildgrid">' + list.map((b) => {
+    '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + ' (' + (f[0] === 'worlds' ? WD.worlds().length : f[0] === 'party' ? PT.count() : all.filter((b) => (b.folder || 'work') === f[0]).length) + ')</b></button>').join('') + '</div>' +
+    (bFolder === 'worlds' ? WD.listHtml() : bFolder === 'party' ? PT.listHtml() : (list.length ? '<ul class="buildgrid">' + list.map((b) => {
       const k = all.indexOf(b);
       return '<li class="bcard"><canvas width="180" height="60" data-thumb="' + k + '" aria-hidden="true"></canvas>' +
         '<input class="bname" data-k="' + k + '" maxlength="24" value="' + escAttr(b.name) + '" aria-label="Level name">' +
@@ -166,7 +167,7 @@ function builderMenu() {
         '<div class="bnew bcopy"><b>Or copy a stage</b><select id="bCopyPick" aria-label="Story stage to copy">' + copyableStages().map((i) => '<option value="' + i + '">' + escAttr(stageName(i) + ' · ' + LV[i].place) + '</option>').join('') +
         '</select><button class="btn" type="button" id="bCopyGo">Copy it</button><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>'))
   );
-  if (bFolder === 'worlds') WD.listBind(el.screen, builderMenu);
+  if (bFolder === 'worlds') WD.listBind(el.screen, builderMenu); if (bFolder === 'party') PT.listBind(el.screen, builderMenu);
   $$('canvas[data-thumb]', el.screen).forEach((c) => bThumb(c, all[Number(c.dataset.thumb)]));
   $$('[data-folder]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); bFolder = x.dataset.folder; builderMenu(); }));
   $$('[data-new]', el.screen).forEach((x) => x.addEventListener('click', () => { AudioSys.init(); SFX.click(); const b = newBuild(x.dataset.new); saveBuild(b); bFolder = 'work'; editBuild(b); }));
@@ -1445,5 +1446,5 @@ function lessonWon(b) {
   document.head.appendChild(s);
 })();
 
-return { boss: BO, makers: MK, rules: RL, worlds: WD, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, builderToolbar, bClampCam, newBuild, copyStage };
+return { boss: BO, makers: MK, rules: RL, worlds: WD, party: PT, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, builderToolbar, bClampCam, newBuild, copyStage };
 };

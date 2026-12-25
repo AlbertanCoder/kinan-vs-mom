@@ -1150,7 +1150,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .gpic .fig{width:calc(var(--w)*var(--z)*1px);height:calc(var(--h)*var(--z)*1px)}.gpic .ride{width:min(94%,calc(var(--ph) + 8px));height:auto;max-height:var(--ph);object-fit:contain;object-position:50% 100%;margin-bottom:-6px}
 .gcast b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em}.gcast small{font:600 14px/1.2 var(--read);color:#dcdaf0;padding:0 4px}
 .mbig.ghome{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));max-height:none}:is(.screen) .mitem.c-go{--c:var(--gold);color:#241a05}
-.bfolders.bktabs{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}.bnew{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.bnew>b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:150px}.bnew .btn{min-height:48px;margin:0}
+.bfolders.bktabs{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}@media (max-width:560px){.bfolders.bktabs{grid-template-columns:repeat(2,minmax(0,1fr))}}.partyh{align-self:center;font:400 17px/1.1 var(--display);color:var(--gold);margin-right:4px}.bnew{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.bnew>b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:150px}.bnew .btn{min-height:48px;margin:0}
 .bnew select{min-height:48px;max-width:min(360px,100%);flex:0 1 auto;padding:4px 10px;background:var(--sign);color:var(--text);border:3px solid var(--signb);border-radius:0;font:600 15px var(--read)}
 .hgo{min-height:48px;min-width:110px;padding:4px 18px 6px;font-size:19px;margin:0}
 .screen .opt{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px}.opt>b:first-child{font:400 18px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:168px}.opt .optn{font:400 22px/1 var(--display);min-width:24px;text-align:center}.opt .btn{margin:0;min-height:44px}
@@ -9506,6 +9506,7 @@ function loadProgress() {
   out.wonWorlds = Array.isArray(p.wonWorlds) ? p.wonWorlds.map(Number).filter((n) => n >= 2 && n <= 11) : [];
   out.builds = Array.isArray(p.builds) ? p.builds.filter(bNorm).slice(0, 50) : [];
   if (p.myWorlds != null) out.myWorlds = Array.isArray(p.myWorlds) ? p.myWorlds.filter((w) => w && typeof w === 'object').slice(0, 10) : [];   /* his own worlds (builder/worlds.js cleans each one) */
+  for (const k of ['myArenas', 'myTracks']) if (p[k] != null) out[k] = Array.isArray(p[k]) ? p[k].filter((w) => w && typeof w === 'object').slice(0, 12) : [];   /* his own Brawl stages and Kart tracks (cleaned when they are used) */
   /* which homemade levels already banked their one-time candles (round-2 P2) */
   out.buildCoins = {};
   if (p.buildCoins && typeof p.buildCoins === 'object') {
@@ -9618,6 +9619,7 @@ function mergeWins(o) {
   p.bonus3d = { beaten: Object.assign({}, o.bonus3d.beaten, p.bonus3d.beaten), unlocked: Array.from(new Set(p.bonus3d.unlocked.concat(o.bonus3d.unlocked))) };
   p.builds = (p.builds || []).concat(o.builds.filter((b) => !(p.builds || []).some((q) => (q.id || q.name) === (b.id || b.name)))).slice(0, 50);
   if (o.myWorlds) p.myWorlds = (p.myWorlds || []).concat(o.myWorlds.filter((w) => !(p.myWorlds || []).some((q) => q.id === w.id))).slice(0, 10);
+  for (const k of ['myArenas', 'myTracks']) if (o[k]) p[k] = (p[k] || []).concat(o[k].filter((w) => !(p[k] || []).some((q) => q.id === w.id))).slice(0, 12);
   for (const k of ['worldsName', 'glitchyTeam', 'endingSeen', 'introSeen', 's2FinalSeen', 'xmasOpen', 'xopen', 'xrem']) if (o[k]) p[k] = o[k];
   if (!(p.clearDue || []).length) p.clearDue = o.clearDue;
 }
@@ -10488,6 +10490,7 @@ $('#mapBtnP').addEventListener('click', () => {
   if (!inGame()) { if (owOn && !owXmas) menuShow(false); else worldMapScreen(); return; }   /* THE MENU outside a game: the map (already there: just close) */
   if (L && L.explorer) { setPaused(false); return; }   /* already on the world map: close the pause (round-2 M1) */
   setPaused(false); running = false; Music.stop();
+  if (partyFrom && (smash || kart)) { if (smash) endSmash(); else endKart(); partyBuild(partyFrom); return; }   /* trying his own stage or track: back to building it */
   if (smash) { const online = smash.online; endSmash(); if (online) netLeave(); smashMenu(); return; }
   if (kart) { const online = kart.online; endKart(); if (online) netLeave(); kartMenu(); return; }
   if (L && L.opts && L.opts.world && BE) { BE.worlds.map(L.opts.world); return; }   /* a level of his own world: back to its map */
@@ -11089,7 +11092,7 @@ $('#moveYes').addEventListener('click', () => {
 });
 /* a level or a world somebody made (builder/worlds.js): the link holds it after the #, which a browser never sends to anybody */
 function mailFromLink() {
-  const m = /^#k=(K[LW][01]\.[\w.-]+)$/.exec(location.hash || ''); if (!m) return;
+  const m = /^#k=(K[LWBT][01]\.[\w.-]+)$/.exec(location.hash || ''); if (!m) return;
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* the address keeps it */ }
   builderThen(() => BE.worlds.enter(m[1]));
 }
@@ -35640,7 +35643,7 @@ function startOverScreen() {
 function startOver() {
   clearBank(true);
   const gold = {}; for (const id in progress.goldenCandles || {}) if (isXmas(id)) gold[id] = progress.goldenCandles[id];
-  const keep = { builds: progress.builds || [], myWorlds: progress.myWorlds || [], bTour: progress.bTour,   /* his own levels are his */
+  const keep = { builds: progress.builds || [], myWorlds: progress.myWorlds || [], myArenas: progress.myArenas || [], myTracks: progress.myTracks || [], bTour: progress.bTour,   /* his own levels are his */
     xmas: progress.xmas || {}, xmap: progress.xmap, jokes: progress.jokes, goldenCandles: gold, xmasOpen: progress.xmasOpen,   /* and Christmas is a game of its own: its levels, jokes, puzzle pieces, golden canes and presents stay */
     subtitles: progress.subtitles !== false, voices: progress.voices !== false };   /* fixes run 2: this device's Subtitles / Voices choice stays */
   Story.stop();
@@ -36813,14 +36816,70 @@ const ARENAS = [
   { name: 'Cake Volcano Rising', layout: 'sink', sink: 'frosting', theme: 10, unlock: 10, about: 'pink frosting rises' },
   { name: 'Oilfield Mud Pit', layout: 'sink', sink: 'mud', theme: 13, unlock: 13, about: 'the mud swallows the ground' }
 ];
+/* ---- HIS OWN BRAWL STAGES AND KART TRACKS (2026-12-25; made in the Builder: builder/party.js) ----
+   progress.myArenas [{ id: 'a…', name, theme, f: [first, last] floor column (0-26), t: [[column, rows above the floor, 2 block | 6 spring | 7 shelf]], ok }]
+   progress.myTracks [{ id: 't…', name, theme, w: 0-2 road width, size, pts: [[x, y]] the loop, ramp: [part of the lap], boost: [...], ice: [[from, long]], mov: [kind, how many] | null, ok }]
+   ok: partySig() of it when a fight or a race on it was finished (only then he can share it). Everything is cleaned here, every time.
+   In Family Brawl and Family Kart one of them is known by its id, where a story stage is known by its number. */
+const partyText = (s) => String(s == null ? '' : s).replace(/[<>&"'`\\]/g, '').slice(0, 24), partyId = (k, id) => typeof id === 'string' && new RegExp('^' + k + '[a-z0-9]{1,24}$').test(id);
+const partySig = (o) => moveCheck(JSON.stringify(o.id[0] === 'a' ? [o.theme, o.f, o.t] : [o.theme, o.w, o.size, o.pts, o.ramp, o.boost, o.ice, o.mov]));
+function arenaNorm(a) {
+  if (!a || typeof a !== 'object' || !partyId('a', a.id)) return null;
+  const f = Array.isArray(a.f) ? a.f : [4, 22], l = clamp(Math.round(f[0]) || 0, 1, 9), seen = {}, out = { id: a.id, name: partyText(a.name).trim() || 'My stage', theme: ARENAS.some((q, i) => arenaTheme(i) === a.theme) ? a.theme : 0, f: [l, 26 - l], t: [] };
+  for (const q of (Array.isArray(a.t) ? a.t : []).slice(0, 300)) if (Array.isArray(q) && q.length === 3 && q.every(Number.isInteger) && q[0] >= 1 && q[0] <= 25 && q[1] >= 1 && (q[2] === 2 && q[1] <= 5 || (q[2] === 6 || q[2] === 7) && q[1] <= 8) && !seen[q[0] + '|' + q[1]]) { seen[q[0] + '|' + q[1]] = 1; out.t.push([q[0], q[1], q[2]]); }
+  if (typeof a.ok === 'string') out.ok = a.ok; if (a.mail) out.mail = 1; return out;
+}
+function trackNorm(t) {
+  if (!t || typeof t !== 'object' || !partyId('t', t.id)) return null;
+  const part = (v) => typeof v === 'number' && v > 0 && v < 1, size = t.size === 2048 ? 2048 : 1536, some = (v, n) => (Array.isArray(v) ? v : []).filter(part).slice(0, n);
+  const pts = (Array.isArray(t.pts) ? t.pts : []).filter((q) => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1])).slice(0, 32).map((q) => [clamp(Math.round(q[0]), 100, size - 100), clamp(Math.round(q[1]), 100, size - 100)]);
+  const out = { id: t.id, name: partyText(t.name).trim() || 'My track', theme: Object.prototype.hasOwnProperty.call(KART_THEMES, t.theme) ? t.theme : 'bedroom', w: t.w === 0 || t.w === 2 ? t.w : 1, size: size, pts: pts.length >= 6 ? pts : [], ramp: some(t.ramp, 4), boost: some(t.boost, 4),
+    ice: (Array.isArray(t.ice) ? t.ice : []).filter((z) => Array.isArray(z) && part(z[0]) && part(z[1]) && z[1] <= 0.1).slice(0, 3).map((z) => [z[0], z[1]]), mov: Array.isArray(t.mov) && Object.prototype.hasOwnProperty.call(KMOVER, t.mov[0]) && t.mov[1] >= 1 ? [t.mov[0], Math.min(4, Math.round(t.mov[1]))] : null };
+  if (typeof t.ok === 'string') out.ok = t.ok; if (t.mail) out.mail = 1; return out;
+}
+const partyList = (k) => { const v = progress[k === 'a' ? 'myArenas' : 'myTracks']; return (Array.isArray(v) ? v : []).map(k === 'a' ? arenaNorm : trackNorm).filter((o) => o && (k === 'a' || o.pts.length)).slice(0, 12); };
+const mineArena = (id) => (partyId('a', id) && partyList('a').filter((o) => o.id === id)[0]) || null;
+/* a story arena by its number, or one of his by its id */
+const arenaOf = (i) => (typeof i === 'string' ? mineArena(i) : ARENAS[i]);
+let mineTr = null;   /* the last track of his that was used: its pictures are kept for the next race */
+function trackOf(i) {
+  if (typeof i !== 'string') return KART_TRACKS[i];
+  const t = partyId('t', i) && partyList('t').filter((o) => o.id === i)[0]; if (!t) return null;
+  const key = t.name + partySig(t); if (mineTr && mineTr.key === key) return mineTr;
+  const home = KART_TRACKS.filter((q) => q.theme === t.theme)[0];
+  return (mineTr = { key: key, name: t.name, stage: home ? home.stage : 0, theme: t.theme, width: [92, 112, 136][t.w], size: t.size, pts: t.pts, rampAt: t.ramp, boostAt: t.boost, ice: t.ice, movers: t.mov ? [t.mov] : [] });
+}
+function buildMineArena(a) {
+  const w = 27 + ARENA_PAD * 2, A = ARENA_PAD, g = new Uint8Array(w * ROWS), n = a.f[1] - a.f[0];
+  for (let x = a.f[0]; x <= a.f[1]; x++) { g[GROUND * w + A + x] = 1; g[(GROUND + 1) * w + A + x] = 1; }
+  for (const q of a.t) g[(GROUND - q[1]) * w + A + q[0]] = q[2];
+  return { i: a.theme, g: g, w: w, foes: [], candles: [], gifts: {}, checkpoint: null, petSpot: null, arenaX: A, arenaW: 27, len: 27, smash: true, floor: [A + a.f[0], A + a.f[1]], arena: a.id,
+    spots: [0.5, 0.12, 0.88, 0.3, 0.7].map((f) => Math.round(a.f[0] + n * f)) };   /* where everybody starts: over the floor, however wide it is */
+}
+let partyFrom = '';   /* he came from the Builder to try this one: leaving goes back there */
+function partyPlay(id) {
+  AudioSys.init();
+  if (id[0] === 't') { if (progress.kartTilt) tiltAllowed(); playKart(kartCpuRace(kartPicks.who, id)); }
+  else playSmash({ players: [{ who: smashPicks.p1, look: lookFor(smashPicks.p1) }].concat(SMASH_ORDER.filter((w) => w !== smashPicks.p1).slice(0, 2).map((w) => ({ who: w, cpu: true }))), arena: id, items: progress.smashItems !== false, level: 'easy', speed: smashSpeedPick() });
+  partyFrom = id;
+}
+function partyBuild(id) { partyFrom = ''; builderThen(() => BE.party.edit(id)); }
+/* a fight or a race on one of his is over: now he can share it */
+function partyDone(id) { const l = progress[id[0] === 'a' ? 'myArenas' : 'myTracks'], o = (Array.isArray(l) ? l : []).filter((q) => q && q.id === id)[0], n = o && (id[0] === 'a' ? arenaNorm : trackNorm)(o); if (!n) return; o.ok = partySig(n); (progress.bLearn = progress.bLearn || {})[id[0] === 'a' ? 'arena' : 'track'] = 1; save(); }
+/* the row with his own, above the story's (not in an online room: the others don't have them) */
+function partyRowHTML(k, sel) { return '<div class="arenarow"><b class="partyh">' + (k === 'a' ? 'My stages' : 'My tracks') + '</b>' + partyList(k).map((o) => '<button type="button" class="arenabtn' + (sel === o.id ? ' on' : '') + '" data-' + (k === 'a' ? 'arena' : 'track') + '="' + o.id + '">🔨 ' + escAttr(o.name) + '</button>').join('') + '<button type="button" class="btn small" id="partyMake">+ Make one</button></div>'; }
+function bindPartyRow(k) { const b = $('#partyMake'); if (b) b.addEventListener('click', () => { SFX.click(); builderThen(() => BE.party.make(k)); }); }
+const partyKey = (v) => (/^\d+$/.test(v) ? Number(v) : v);
 const arenaTheme = (i) => (ARENAS[i] && ARENAS[i].theme != null ? ARENAS[i].theme : i);
 function arenaUnlocked(i) {
+  if (typeof i === 'string') return !!mineArena(i);
   const a = ARENAS[i]; if (!a) return false;
   const need = a.unlock != null ? a.unlock : i;
   return need === 0 || (need <= 10 && !!progress.won) || progress.beaten.indexOf(need) >= 0;
 }
 function newestArena() { let best = 0; for (let i = 0; i < 11; i++) if (arenaUnlocked(i)) best = i; return best; }
 function buildArena(ai) {
+  const own = typeof ai === 'string' && mineArena(ai); if (own) return buildMineArena(own);
   ai = ARENAS[ai] ? ai : 0;
   if (ARENAS[ai].layout === 'sink') return buildSinkArena(ai);
   const w = 27 + ARENA_PAD * 2, A = ARENA_PAD, lay = ARENAS[ai].layout;
@@ -36888,7 +36947,7 @@ function sinkSpawnX(home, y0) {
   return home;
 }
 function placeFighter(f, fromTop) {
-  const S = smash, sink = L.sink, tx = ARENA_PAD + SMASH_SPOTS[f.slot % SMASH_SPOTS.length];
+  const S = smash, sink = L.sink, tx = ARENA_PAD + (L.spots || SMASH_SPOTS)[f.slot % SMASH_SPOTS.length];
   f.x = tx * T + 3;
   if (sink && fromTop && S && S.cam) { f.y = S.cam.top + 12; f.x = sinkSpawnX(tx, f.y) * T + 3; }   /* a sinking stage: back in from the top of the view, over a platform above the danger */
   else if (sink) f.y = groundYAt(tx, f.h, (GROUND - 1) * T);   /* a sinking stage: start on the floor */
@@ -36909,7 +36968,7 @@ function startSmash(opts) {
   puzzle = null;
   stopTyping(false);
   if (advance) { advance = null; el.dialog.hidden = true; el.portrait.style.visibility = 'hidden'; Music.duck(false); }
-  const arena = ARENAS[opts.arena] ? opts.arena : newestArena();
+  const arena = arenaOf(opts.arena) ? opts.arena : newestArena();
   L = buildArena(arena); P = null;
   foes = []; shots = []; blasts = []; allyShots = []; bosses = []; allies = []; items = []; candles = [];
   pops = []; parts = []; rings = []; trail = []; pets = { cats: [], dogs: [] }; dad = null; bro = null; crate = null;
@@ -36933,7 +36992,7 @@ function startSmash(opts) {
   if (mine && !mine.cpu) mine.input = input;              /* this device's player uses the pad / keys */
   if (smash.local2 && smash.fighters[1]) smash.fighters[1].input = input2;
   smashCamera(true);
-  el.stageLbl.textContent = 'FAMILY BRAWL · ' + ARENAS[arena].name.toUpperCase() + (smash.online ? ' · ROOM ' + NET.code : '');
+  el.stageLbl.textContent = 'FAMILY BRAWL · ' + arenaOf(arena).name.toUpperCase() + (smash.online ? ' · ROOM ' + NET.code : '');
   el.hearts.innerHTML = ''; el.cnt.hidden = true; el.scoreEl.hidden = true; el.petStat.hidden = true;
   el.comboEl.hidden = true; el.bossHud.hidden = true; el.stage.classList.remove('bosstalk');
   el.stage.classList.remove('bossmode'); el.stage.classList.add('smashmode'); el.pad.classList.add('smashpad'); s2DpadOn(false);
@@ -38217,6 +38276,7 @@ const BRAWL_HOW = [
   ['gift', '<b>Birthday items</b> fall from the sky: 🍰 Sugar Rush, 🎉 3 big popper shots, ❤ heals, ⛑️ blocks a hit, 🎈 floaty jumps, ⭐ a full Super, 🍭 harder hits.'],
   ['globe', '<b>Online:</b> one player makes a room and gets a 4-letter code; everyone else types it in. Any phone, tablet or computer.']];
 function smashMenu() {
+  partyFrom = '';
   endSmash();
   Music.play('title');
   el.stageLbl.textContent = 'FAMILY BRAWL';
@@ -38241,7 +38301,7 @@ function arenaRowHTML(sel) {
 function bindArenaRow(root, onPick) {
   $$('.arenabtn', root).forEach((b) => b.addEventListener('click', () => {
     if (b.disabled) return;
-    SFX.click(); onPick(Number(b.dataset.arena));
+    SFX.click(); onPick(partyKey(b.dataset.arena));
     $$('.arenabtn', root).forEach((o) => o.classList.toggle('on', o === b));
   }));
 }
@@ -38267,13 +38327,13 @@ function smashPickScreen(mode) {
       : '<p class="tiny opt"><b>Computer players</b> <button class="btn ghost small" type="button" id="cpuLess" aria-label="Fewer">−</button> <b class="optn" id="cpuN">' + smashPicks.cpuN + '</b> <button class="btn ghost small" type="button" id="cpuMore" aria-label="More">+</button> <span>they fight each other too</span></p>' +
         levelRowHTML(smashPicks.level) + teamsRowHTML(smashPicks.teams)) +
     itemsRowHTML() + speedRowHTML() +
-    arenaRowHTML(smashPicks.arena)
+    partyRowHTML('a', smashPicks.arena) + arenaRowHTML(smashPicks.arena)
   );
   $$('.pickbtn', el.screen).forEach((b) => b.addEventListener('click', () => {
     SFX.click(); smashPicks[b.dataset.tag] = b.dataset.who;
     $$('.pickbtn[data-tag="' + b.dataset.tag + '"]', el.screen).forEach((o) => o.classList.toggle('on', o === b));
   }));
-  bindArenaRow(el.screen, (i) => { smashPicks.arena = i; });
+  bindArenaRow(el.screen, (i) => { smashPicks.arena = i; }); bindPartyRow('a'); partyFrom = '';
   bindItemsRow(el.screen); bindSpeedRow(el.screen);
   bindLevelTeams(el.screen, (l) => { smashPicks.level = l; }, (t) => { smashPicks.teams = t; });
   const less = $('#cpuLess'), more = $('#cpuMore');
@@ -38324,6 +38384,7 @@ function smashResults() {
   const place = mine ? (S.winTeam ? (mine.team === S.winTeam ? 0 : 1) : order.indexOf(mine)) : -1, kos = mine ? mine.kos || 0 : 0, bonus = [15, 10, 6, 3, 1][place] || 0;
   const earned = mine ? 5 + 3 * kos + bonus : 0;
   if (earned) { progress.wallet = (progress.wallet || 0) + earned; save(); }
+  const own = typeof S.arena === 'string' ? S.arena : ''; if (own) partyDone(own);
   endSmash();
   Music.play('title');
   const head = S.winTeam ? TEAM_NAMES[S.winTeam] + ' team wins!' : (win ? escAttr(win.name) + ' wins!' : 'Draw!');
@@ -38335,12 +38396,13 @@ function smashResults() {
       ' + ' + bonus + ' for ' + (place === 0 ? 'winning' : ['', '2nd', '3rd', '4th', '5th'][place] + ' place') + ')</p>' : '') +
     '<div class="btnrow">' +
     (!online || online.role === 'host' ? '<button class="btn go" id="smAgain" type="button">Rematch</button>' : '<p class="tiny">Waiting for the host to start the next fight…</p>') +
-    (online ? '<button class="btn" id="smLobby" type="button">Back to the room</button>' : '<button class="btn" id="smPick" type="button">Change fighters</button>') +
+    (online ? '<button class="btn" id="smLobby" type="button">Back to the room</button>' : '<button class="btn" id="smPick" type="button">Change fighters</button>') + (own ? '<button class="btn" id="smBuild" type="button">🔨 Change the stage</button>' : '') +
     '<button class="btn ghost" id="smLeave" type="button">Leave</button></div>'
   );
   if ((win && (!online || online.me === win.slot)) || (S.winTeam && mine && mine.team === S.winTeam)) confetti();
   const again = $('#smAgain'); if (again) again.addEventListener('click', () => { SFX.click(); if (online) netStartFight(); else playSmash(smashAgainOpts(lastSmash)); });
   const lob = $('#smLobby'); if (lob) lob.addEventListener('click', () => { SFX.click(); smashLobbyScreen(); });
+  const sb = $('#smBuild'); if (sb) sb.addEventListener('click', () => { SFX.click(); partyBuild(own); });
   const pk = $('#smPick'); if (pk) pk.addEventListener('click', () => { SFX.click(); smashPickScreen(lastSmash.local2 ? 'local' : 'cpu'); });
   $('#smLeave').addEventListener('click', () => { SFX.click(); netLeave(); smashMenu(); });
 }
@@ -38811,7 +38873,7 @@ const KART_TRACKS = [
   { name: 'Birthday Cake Volcano', stage: 10, theme: 'cake', width: 100, size: 2048, ramps: 3, movers: [['gumdrop', 3], ['geyser', 3]],
     pts: [[300, 1850], [900, 1880], [1500, 1850], [1800, 1700], [1820, 1450], [1600, 1330], [1150, 1360], [850, 1300], [700, 1150], [820, 1000], [1150, 980], [1500, 1000], [1780, 900], [1800, 650], [1600, 520], [1300, 560], [1050, 480], [980, 300], [750, 220], [450, 260], [260, 420], [240, 750], [380, 950], [300, 1150], [220, 1400], [240, 1650]] }
 ];
-function trackUnlocked(i) { const t = KART_TRACKS[i]; return !!t && (t.stage === 0 || !!progress.won || progress.beaten.indexOf(t.stage) >= 0); }
+function trackUnlocked(i) { if (typeof i === 'string') return !!trackOf(i); const t = KART_TRACKS[i]; return !!t && (t.stage === 0 || !!progress.won || progress.beaten.indexOf(t.stage) >= 0); }
 function newestTrack() { let b = 0; KART_TRACKS.forEach((t, i) => { if (trackUnlocked(i)) b = i; }); return b; }
 
 /* the centre line: a smooth closed curve through the points, cut into short pieces */
@@ -38954,7 +39016,7 @@ function kartPaint(tr) {
   for (let r = 0; r < 2; r++) for (let k = 0; k < nsq; k++) { x.fillStyle = (r + k) % 2 ? '#1b1220' : '#ffffff'; x.fillRect(-sq + r * sq, -tr.width / 2 + k * sq, sq, sq); }
   x.restore();
   /* boost arrows on the road: drive over them for a burst of speed */
-  tr._boosts = [0.42, 0.78].map((f) => ({ s: path.len * f, lat: 0 }));
+  tr._boosts = (tr.boostAt || [0.42, 0.78]).map((f) => ({ s: path.len * f, lat: 0 }));
   tr._boosts.forEach((b) => {
     const q = kartPointAt(path, b.s, b.lat);
     x.save(); x.translate(q.x, q.y); x.rotate(q.a);
@@ -38964,7 +39026,7 @@ function kartPaint(tr) {
     x.restore();
   });
   /* ramps: yellow and black stripes across the road with arrows; drive over one for a jump */
-  tr._ramps = kartStraightSpots(tr, tr.ramps || 0).map((sv) => ({ s: sv }));
+  tr._ramps = (tr.rampAt ? tr.rampAt.map((f) => path.len * f) : kartStraightSpots(tr, tr.ramps || 0)).map((sv) => ({ s: sv }));
   tr._ramps.forEach((r) => {
     const q = kartPointAt(path, r.s, 0);
     x.save(); x.translate(q.x, q.y); x.rotate(q.a);
@@ -39410,7 +39472,8 @@ function startKart(opts) {
   stopTyping(false);
   if (advance) { advance = null; el.dialog.hidden = true; el.portrait.style.visibility = 'hidden'; Music.duck(false); }
   if (smash) endSmash();
-  const ti = KART_TRACKS[opts.track] ? opts.track : 0, tr = KART_TRACKS[ti];
+  const ti = trackOf(opts.track) ? opts.track : 0, tr = trackOf(ti);
+  if (mineTr && mineTr !== tr) mineTr = null;
   KART_TRACKS.forEach((t) => { if (t !== tr) { t._tex = null; t._sky = null; t._deco = null; } });   /* keep only one track's pictures in memory */
   const path = kartPath(tr);
   if (!tr._tex) tr._tex = kartPaint(tr);
@@ -40129,7 +40192,7 @@ function trackRowHTML(sel) {
 function bindTrackRow(root, onPick) {
   $$('.arenabtn[data-track]', root).forEach((b) => b.addEventListener('click', () => {
     if (b.disabled) return;
-    SFX.click(); onPick(Number(b.dataset.track));
+    SFX.click(); onPick(partyKey(b.dataset.track));
     $$('.arenabtn[data-track]', root).forEach((o) => o.classList.toggle('on', o === b));
   }));
 }
@@ -40141,6 +40204,7 @@ const KART_HOW = [
   ['again', 'Stuck, or facing the wrong way? Open the menu and tap <b>Reset kart</b>, or press <b>R</b>.'],
   ['globe', '<b>Online:</b> one player makes a room and gets a 4-letter code; everyone else types it in.']];
 function kartMenu() {
+  partyFrom = '';
   if (kart) endKart();
   if (smash) endSmash();
   Music.play('title');
@@ -40159,7 +40223,7 @@ function kartPickScreen() {
   showScreen(
     scrHead('kBack', 'Pick a ride', '<button class="btn go hgo" id="kGo" type="button">RACE!</button>') +
     '<div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, kartPicks.who, 'data-tag="kart"')).join('') + '</div>' +
-    trackRowHTML(kartPicks.track) +
+    partyRowHTML('t', kartPicks.track) + trackRowHTML(kartPicks.track) +
     '<p class="tiny opt"><b>Steering help</b> <button type="button" class="arenabtn" id="kAssist">' + (progress.kartAssist === false ? 'OFF' : 'ON 🛞') + '</button> <span>keeps you on the road</span></p>' +
     (tiltPossible() ? '<p class="tiny opt"><b>Tilt to steer</b> <button type="button" class="arenabtn" id="kTilt">' + (progress.kartTilt ? 'ON 📱' : 'OFF') + '</button> <span>turn the phone or iPad like a steering wheel</span></p>' : '') +
     '<p class="tiny opt"><b>Computer drivers</b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + ((progress.kartLevel || 'normal') === l ? ' on' : '') + '" data-lvl="' + l + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>'
@@ -40168,7 +40232,7 @@ function kartPickScreen() {
     SFX.click(); kartPicks.who = b.dataset.who;
     $$('.pickbtn[data-tag="kart"]', el.screen).forEach((o) => o.classList.toggle('on', o === b));
   }));
-  bindTrackRow(el.screen, (i) => { kartPicks.track = i; });
+  bindTrackRow(el.screen, (i) => { kartPicks.track = i; }); bindPartyRow('t'); partyFrom = '';
   $('#kAssist').addEventListener('click', () => { SFX.click(); progress.kartAssist = progress.kartAssist === false; save(); $('#kAssist').textContent = progress.kartAssist === false ? 'OFF' : 'ON 🛞'; });
   const kt = $('#kTilt'); if (kt) kt.addEventListener('click', () => { SFX.click(); setKartTilt(!progress.kartTilt, kt); });
   $$('.kartlvl', el.screen).forEach((b) => b.addEventListener('click', () => { SFX.click(); progress.kartLevel = b.dataset.lvl; save(); $$('.kartlvl', el.screen).forEach((o) => o.classList.toggle('on', o === b)); }));
@@ -40202,23 +40266,24 @@ function kartResults(given) {
   const b = progress.kartBest[K.ti];
   if (!b || place < b.place || (place === b.place && me.finishT < b.t)) progress.kartBest[K.ti] = { place: place, t: me.finishT };
   save();
-  const online = K.online, ti = K.ti, who = me.who;
+  const online = K.online, ti = K.ti, who = me.who, own = typeof ti === 'string' ? ti : '', trName = K.track.name; if (own && me.done) partyDone(own);
   endKart();
   Music.play('title');
   const medal = ['🥇', '🥈', '🥉', '4th', '5th'];
   showScreen(
-    '<p class="eyebrow">Family Kart · ' + escAttr(KART_TRACKS[ti].name) + '</p>' +
+    '<p class="eyebrow">Family Kart · ' + escAttr(trName) + '</p>' +
     '<h1 class="title"><span class="t1">' + (place === 1 ? 'You won!' : (['', '1st', '2nd', '3rd', '4th', '5th'][place] + ' place')) + '</span><span class="t2">' + imgOf(kartCard(who), 1) + '</span></h1>' +
     '<ul class="credits">' + rows.map((r, i) => '<li>' + medal[i] + ' <b style="color:' + KART_DRIVERS[r.k.who].color + '">' + escAttr(r.k.name) + '</b> · ' + KART_DRIVERS[r.k.who].ride + ' · ' + (r.done ? kTime(r.t) : 'still driving') + '</li>').join('') + '</ul>' +
     '<p class="wrapnote" id="kEarned"><i class="candle-ico"></i>+' + earned + ' candles for the Party Shop (' + me.got + ' picked up + ' + bonus + ' for ' + (place === 1 ? 'winning' : 'finishing ' + ['', '1st', '2nd', '3rd', '4th', '5th'][place]) + ')</p>' +
     '<div class="btnrow">' +
     (!online || online.role === 'host' ? '<button class="btn go" id="kAgain" type="button">Race again</button>' : '<p class="tiny">Waiting for the host to start the next race…</p>') +
-    (!online && trackUnlocked(ti + 1) ? '<button class="btn" id="kNext" type="button">Next track</button>' : '') +
-    (online ? '<button class="btn" id="kLobby" type="button">Back to the room</button>' : '<button class="btn" id="kPick" type="button">Change ride or track</button>') +
+    (!online && !own && trackUnlocked(ti + 1) ? '<button class="btn" id="kNext" type="button">Next track</button>' : '') +
+    (online ? '<button class="btn" id="kLobby" type="button">Back to the room</button>' : '<button class="btn" id="kPick" type="button">Change ride or track</button>') + (own ? '<button class="btn" id="kBuild" type="button">🔨 Change the track</button>' : '') +
     '<button class="btn ghost" id="kLeave" type="button">Leave</button></div>'
   );
   if (place === 1) confetti();
   const again = $('#kAgain'); if (again) again.addEventListener('click', () => { SFX.click(); if (online) kartNetStart(); else playKart(kartCpuRace(who, ti)); });
+  const kb = $('#kBuild'); if (kb) kb.addEventListener('click', () => { SFX.click(); partyBuild(own); });
   const nx = $('#kNext'); if (nx) nx.addEventListener('click', () => { SFX.click(); kartPicks.track = ti + 1; playKart(kartCpuRace(who, ti + 1)); });
   const pk = $('#kPick'); if (pk) pk.addEventListener('click', () => { SFX.click(); kartPickScreen(); });
   const lb = $('#kLobby'); if (lb) lb.addEventListener('click', () => { SFX.click(); kartLobbyScreen(); });
@@ -40819,6 +40884,7 @@ function builderBridge() {
     levelTheme, LV, makeFoe, Music, playCustom, pop, ROWS, run, s2Build, save, saveBuild, scrHead, SFX, showGame, showScreen, solid, SP,
     stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen,
     buildId, confetti, moveB64, moveCheck, moveDrawQr, moveUnB64, moveZip, MOVE_ZIP, qrMatrix, uiCast,
+    ARENAS, arenaNorm, arenaTheme, arenaUnlocked, buildMineArena, KART_OFF, KART_THEMES, KART_TRACKS, kartPath, kartPointAt, partyPlay, partySig, trackNorm, trackUnlocked,
     addCandle, customGoal, giveItem, portraitFor, s2CamSnap, say,
     drawPickup, flashScreen, hurt, killFoe, moveX, part, sparks, updHud,
     ARENA_KINDS, ARENA_LINES, ARENA_ROLLERS, arenaBotInput, arenaSprites, drawArenaBody, drawArenaShot, FX, fxSet, mineSig, update,
@@ -40857,7 +40923,7 @@ function builderBridge() {
 }
 function builderNeed() {
   if (BE) return Promise.resolve(BE);
-  if (!builderP) builderP = (window.KV_BUILDER && window.KV_BOSS && window.KV_MAKERS && window.KV_RULES && window.KV_WORLDS ? Promise.resolve() : owScripts(['builder/boss.js', 'builder/makers.js', 'builder/rules.js', 'builder/worlds.js', 'builder/builder.js'])).then(() => { if (!BE) { BE = window.KV_BUILDER(builderBridge()); BE.bind(); } return BE; }).catch((e) => { builderP = null; throw e; });
+  if (!builderP) builderP = (window.KV_BUILDER && window.KV_BOSS && window.KV_MAKERS && window.KV_RULES && window.KV_WORLDS && window.KV_PARTY ? Promise.resolve() : owScripts(['builder/boss.js', 'builder/makers.js', 'builder/rules.js', 'builder/worlds.js', 'builder/party.js', 'builder/builder.js'])).then(() => { if (!BE) { BE = window.KV_BUILDER(builderBridge()); BE.bind(); } return BE; }).catch((e) => { builderP = null; throw e; });
   return builderP;
 }
 let builderTok = 0;
@@ -42528,7 +42594,7 @@ window.__k11 = window.__k11DevOnly() ? {
     ents: puzzle.ents.map((e) => ({ x: e.x, on: !!e.on })), gold: puzzle.gold ? Object.assign({}, puzzle.gold) : null } : null),
   pieces: () => pieces.map((pc) => ({ x: pc.x, y: pc.y, j: pc.j, got: hasGold(L.i, pc.j), cool: pieceCool[pc.j] })),
   builder: {
-    menu: () => builderMenu(), lab: () => BE.boss, makers: () => BE.makers, rules: () => BE.rules, worlds: () => BE.worlds, build: () => (builder ? builder.b : null), startLesson: (id) => BE.lessonStart(id),
+    menu: () => builderMenu(), lab: () => BE.boss, makers: () => BE.makers, rules: () => BE.rules, worlds: () => BE.worlds, party: () => BE.party, build: () => (builder ? builder.b : null), startLesson: (id) => BE.lessonStart(id),
     lessons: () => Object.keys(BE.LESSONS), lesson: () => BE.lessonSteps().map((q) => ({ mark: q.mark || null, drag: q.drag || null, paint: !!q.paint, say: q.say })),
     ride: () => (L && P ? { rope: !!P.s2rope, th: P.s2rope ? P.s2rope.th : 0, om: P.s2rope ? P.s2rope.om || 0 : 0, bar: !!P.s2bar, ride: !!P.rideM, mv: L.tw && L.tw.movers[0] ? { x: L.tw.movers[0].x, dir: L.tw.movers[0].dir } : null, hp: P.hp } : null),
     make: (size) => { const b = BE.newBuild(size || 'short'); saveBuild(b); BE.editBuild(b); return progress.builds.length - 1; },
