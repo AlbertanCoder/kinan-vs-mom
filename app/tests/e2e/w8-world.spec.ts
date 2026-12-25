@@ -715,7 +715,7 @@ const PICTURE = `async () => {
 
 test.describe('World 8 · the Toronto looks', () => {
   test("every World 8 level wears its own Toronto look (none borrows another world's) and draws it without errors; 8-2's viaduct opens onto the sky", async ({ page }, testInfo) => {
-    test.setTimeout(120_000);
+    test.setTimeout(120_000); await page.addInitScript(() => localStorage.setItem('kinan-look', '0'));   /* the original look (the new one: looks.spec.ts) */
     const errors = watchErrors(page);
     await boot(page);
     const pics: Record<string, Pic> = {};

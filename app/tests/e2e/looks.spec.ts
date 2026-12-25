@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/* The new look of Worlds 1 to 15 (looks/, 2026-12-25): the switch in Settings, kept on the device, off to begin with; it changes the painting and nothing
+/* The new look of Worlds 1 to 15 (looks/, 2026-12-25): the switch in Settings, kept on the device, on from the start; it changes the painting and nothing
    of the play. Christmas and the puzzle rooms keep their own look. */
 const URL = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
 type K11 = { lookNow: () => string | null; playLevel: (id: string) => void; storyStop: () => void; petWorld: () => { P: { x: number; y: number; hp: number }; L: { g: ArrayLike<number>; w: number }; foes: { x: number; y: number }[] }; step: (n: number, i?: object) => void; godMode: (on: boolean) => void };
@@ -14,16 +14,15 @@ async function open(page: Page, q = ''): Promise<string[]> {
 const play = (page: Page, id: string): Promise<void> => page.evaluate((i) => { const k = (window as unknown as Win).__k11; k.playLevel(i); k.storyStop(); }, id);
 const now = (page: Page): Promise<string | null> => page.evaluate(() => (window as unknown as Win).__k11.lookNow());
 
-test('off to begin with; the button in Settings puts it on and off, also in the middle of a level, and it is kept', async ({ page }) => {
-  const errors = await open(page); await play(page, '1-1'); expect(await now(page)).toBeNull();
+test('the new look from the start; the button in Settings brings the original back, also in the middle of a level, and it is kept', async ({ page }) => {
   const asked: string[] = []; page.on('request', (r) => { if (/\/looks\//.test(r.url())) asked.push(r.url()); });
+  const errors = await open(page); await play(page, '1-1'); await expect.poll(() => now(page)).toBe('1-1');
   const press = () => page.evaluate(() => (document.querySelector('#lookSet [aria-checked="false"]') as HTMLButtonElement).click()), chosen = page.locator('#lookSet [aria-checked="true"]');
-  await expect(chosen).toHaveText('ORIGINAL'); await press(); await expect(chosen).toHaveText('NEW LOOK');
-  await expect.poll(() => now(page)).toBe('1-1'); expect(asked.length).toBe(3);
-  await press(); expect(await now(page)).toBeNull(); await press(); expect(await now(page)).toBe('1-1');
-  await page.reload(); await page.waitForFunction(() => !!(window as unknown as Win).__k11 && !!(window as unknown as Win).KinanLevels?.ready);
-  await play(page, '2-1'); await expect.poll(() => now(page)).toBe('2-1'); await expect(chosen).toHaveText('NEW LOOK');
-  await press(); await play(page, '2-1'); expect(await now(page)).toBeNull(); expect(errors).toEqual([]);
+  await expect(chosen).toHaveText('NEW LOOK'); await press(); await expect(chosen).toHaveText('ORIGINAL'); expect(await now(page)).toBeNull();
+  await press(); expect(await now(page)).toBe('1-1'); await press(); expect(await now(page)).toBeNull();
+  asked.length = 0; await page.reload(); await page.waitForFunction(() => !!(window as unknown as Win).__k11 && !!(window as unknown as Win).KinanLevels?.ready);
+  await play(page, '2-1'); await page.waitForTimeout(700); expect(await now(page)).toBeNull(); await expect(chosen).toHaveText('ORIGINAL'); expect(asked, 'the original fetches no paintings').toEqual([]);
+  await press(); await expect.poll(() => now(page)).toBe('2-1'); expect(asked.length).toBe(3); expect(errors).toEqual([]);
 });
 
 /* a fair comparison: every run on a fresh page, the clocks stopped and chance always the same, so the original repeats itself exactly */
@@ -46,7 +45,7 @@ test('it is only paint: the same steps lead to the same place, with the same blo
 test('the world maps change with the look, and the original maps come back without one pixel changed', async ({ page }) => {
   test.setTimeout(240_000);
   type Map1 = { full: () => string[]; looked: () => boolean; W: { n: number; base: unknown; lights: unknown; bonus?: boolean }[]; warp: (n: number, k: number) => unknown; state: () => { world: number } };
-  const errors = await open(page), warned: string[] = []; page.on('console', (m) => { if (/look map/.test(m.text())) warned.push(m.text()); });
+  const errors = await open(page, '&look=0'), warned: string[] = []; page.on('console', (m) => { if (/look map/.test(m.text())) warned.push(m.text()); });
   await page.evaluate(() => (document.querySelector('#startBtn') as HTMLButtonElement).click()); await page.waitForFunction(() => (window as unknown as { KINAN?: Map1 }).KINAN?.state().world === 1);
   await page.waitForFunction(() => { (window as unknown as Win).__k11.storyStop(); return !!(window as unknown as { KINAN: { W: { stops: { state?: string }[] }[] } }).KINAN.W[0].stops[0].state; }, null, { polling: 200 });   /* past the opening film: until then the map does not know which stops are open */
   const all = () => page.evaluate(() => (window as unknown as { KINAN: Map1 }).KINAN.full()), looked = () => page.evaluate(() => (window as unknown as { KINAN: Map1 }).KINAN.looked());

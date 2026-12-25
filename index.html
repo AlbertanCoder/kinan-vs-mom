@@ -5231,11 +5231,12 @@ function cutRoom() {
   cutRoomPaint(); cutEdges();
   Cut.raf = requestAnimationFrame(cutRoomFrame);
 }
-/* THE OPENING AS A FILM (2026-12-25, a try-out; Shad decides): the bedroom part of the opening in the style of the Christmas film (3D that
+/* THE OPENING AS A FILM (2026-12-25): the bedroom part of the opening in the style of the Christmas film (3D that
    looks 2D), film/opening.js. Same story, same lines, same recordings; then the flight over the real map goes on as always (cutToMap).
-   OFF unless this device has it switched on: ?cuts=1 in the address switches it on, ?cuts=0 off again (localStorage 'kinan-new-cuts', not in
-   the save). It is not in the offline list (sw.js) while it is a try-out: only a device that has it on fetches it. On, but no file, no 3D or too slow: the drawn bedroom plays, from the line it had got to. SKIP, a tap or a key work as always:
-   the film sits in the cutscene's own box, under its SKIP button, and has no button or keys of its own. */
+   It comes with the new look (Settings, on from the start); in the original look the drawn bedroom plays. For trying out: ?cuts=1 in the address
+   shows the films in either look, ?cuts=0 takes that back (localStorage 'kinan-new-cuts', not in the save). No file, no 3D or too slow: the drawn
+   bedroom plays, from the line it had got to. SKIP, a tap or a key work as always: the film sits in the cutscene's own box, under its SKIP button,
+   and has no button or keys of its own. */
 const NEW_CUTS = 'kinan-new-cuts';
 let newCutsNow = null;   /* (a device that keeps nothing: for this visit only) */
 (() => { const v = new URLSearchParams(location.search).get('cuts'); if (v !== '1' && v !== '0') return; newCutsNow = v === '1'; try { if (newCutsNow) localStorage.setItem(NEW_CUTS, '1'); else localStorage.removeItem(NEW_CUTS); } catch (e) { /* no store */ } })();
@@ -5525,7 +5526,7 @@ function cutBelt(rank, catchup, notice) {
   return true;
 }
 function beltDraw() { beltPaint(); cutEdges(); Cut.raf = requestAnimationFrame(beltFrame); }
-/* THE BELT SCENES AS FILMS (2026-12-25, a try-out behind the same switch as the new opening, newCuts() above): film/belt.js, a short one for every
+/* THE BELT SCENES AS FILMS (2026-12-25, with the new look, like the opening, newCuts() above): film/belt.js, a short one for every
    belt, each in a place of its own. Same line, same recording, same moments (BELT_BEATS) and everything around it (once, saved at the start, the notice, the
    fight that waits) as always. SKIP, a tap and a key are the cutscene box's own. No file, no 3D or too slow: the drawn scene takes over from the step the
    film had got to. */
@@ -5912,7 +5913,7 @@ function endingFrame(ts) {
   if (Cut.film) { if (E.beats[E.beat].name === 'tbc' && E.t > END_PEEK_AT) E.card = true; Cut.film.film.frame(E.beat, E.t); } else { endingPaint(); cutEdges(); }
   Cut.raf = requestAnimationFrame(endingFrame);
 }
-/* THE ENDING AS A FILM (2026-12-25, a try-out behind the same switch as the opening: newCuts): film/ending.js draws the beats instead of endingPaint. The
+/* THE ENDING AS A FILM (2026-12-25, with the new look, like the opening: newCuts): film/ending.js draws the beats instead of endingPaint. The
    clock, the lines, the subtitles, SKIP and what is saved all stay here. No file, no 3D, too slow, or lost halfway: endingPaint goes on from that very moment. */
 function endingFilm() {
   if (!newCuts()) return;
@@ -19663,9 +19664,9 @@ function fxHigh() {
   if (!highP) highP = owScripts(['fx/high.js']).then(() => { highFx = window.KV_FX(highBridge()); fxHigh(); }).catch(() => { highP = null; });
 }
 /* THE NEW LOOK OF WORLDS 1 TO 15 (2026-12-25, Shad: "make it look like that", the Christmas edition; "as long as you can have the option of going to the original").
-   looks/kit.js and looks/wNN.js hold it and are fetched only when it is on. Off (the way it starts): the original, not one pixel different. On this device
+   looks/kit.js and looks/wNN.js hold it and are fetched only when it is on. On from the start (Shad, 2026-12-25: "with the new look ... in the settings if you want the original"); off: the original, not one pixel different. On this device
    only (kinan-look), not in the save. ?look=1 and ?look=0 switch it too. A level or a file that is missing simply keeps the original look */
-const LOOK_KEY = 'kinan-look', lookOn = () => store.get(LOOK_KEY, 0) === 1;
+const LOOK_KEY = 'kinan-look', lookOn = () => store.get(LOOK_KEY, 1) === 1;
 { const m = /[?&]look=([01])/.exec(location.search); if (m) store.set(LOOK_KEY, Number(m[1])); }
 let lookKit = null; const lookP = {}, lookBad = {};   /* lookBad: levels whose painting failed (until the next visit) */
 function lookBridge() {
