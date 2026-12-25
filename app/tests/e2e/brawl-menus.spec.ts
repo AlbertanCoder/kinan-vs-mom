@@ -96,13 +96,13 @@ test('the Moves page: the specials, and every attack by the name it has in the f
   await open(page); await inFight(page); await page.locator('#menuBtn').click(); await page.locator('#movesBtn').click(); const rows = page.locator('.mvlist li:visible');
   for (const [width, height] of [[844, 390], [390, 844], [320, 568], [1180, 820], [1366, 768]]) { await page.setViewportSize({ width, height });
     for (const [tab, n] of [['sp', 4], ['at', 6]] as [string, number][]) { await page.locator(`#mvTabs [data-mt="${tab}"]`).click(); await expect(rows).toHaveCount(n);
-      expect(await page.evaluate(() => { const m = document.querySelector('#menuMoves')!, t = document.querySelector('#movesTry')!.getBoundingClientRect(), last = [...m.querySelectorAll('.mvlist li')].map((e) => e.getBoundingClientRect().bottom).reduce((a, b) => Math.max(a, b)); return [m.scrollHeight - m.clientHeight <= 1, !t.height || last <= t.top + 1]; }), `${width}x${height} ${tab}: no scrolling, and nothing under the button`).toEqual([true, true]); } }
-  /* he does them, and the word over his fist is the word of the page */
-  const words = (await rows.allTextContents()).join(' ').toUpperCase(); await page.locator('#movesBack').click(); await page.locator('#resumeBtn').click();
+      for (const who of ['shad', 'chenoa', 'mom', 'dad', 'kinan']) { await page.locator(`[data-mv="${who}"]`).click(); expect(await page.evaluate(() => { const m = document.querySelector('#menuMoves')!, t = document.querySelector('#movesTry')!.getBoundingClientRect(), last = [...m.querySelectorAll('.mvlist li')].map((e) => e.getBoundingClientRect().bottom).reduce((a, b) => Math.max(a, b)); return [m.scrollHeight - m.clientHeight <= 1, !t.height || last <= t.top + 1]; }), `${width}x${height} ${tab} ${who}: no scrolling, and nothing under the button`).toEqual([true, true]); } } }
+  /* every name of the table he fights with is there, whoever it is; and the buttons are the right ones */
+  for (const who of ['kinan', 'shad', 'chenoa', 'mom', 'dad']) { await page.locator(`[data-mv="${who}"]`).click(); const words = (await rows.locator('b').allTextContents()).join(' · ').toUpperCase(), names = await page.evaluate((w) => (window as Any).__k11.smash.names(w), who); for (const id of Object.keys(names).filter((q) => q !== 'jab2' && q !== 'usmash')) expect(words, `${who} ${id}`).toContain(names[id]); } await page.locator('#movesBack').click(); await page.locator('#resumeBtn').click();
   await inFight(page, { players: [{ who: 'kinan' }, { who: 'mom' }] });   /* (nobody comes at him) */
   const said = await page.evaluate(() => { const k = (window as Any).__k11, out: string[] = [];
     for (const o of [{ up: true }, { down: true }, {}]) { k.smash.setInput(0, { up: false, down: false, left: false, right: false, atk: false, ...o, atkBuf: 6 }); k.step(2, {}); out.push(k.smash.state().fighters[0].move); k.smash.setInput(0, { up: false, down: false }); k.step(60, {}); } return out; });
-  expect(said).toEqual(['utilt', 'dtilt', 'jab']); for (const w of ['UPPER', 'TRIP', 'JAB', 'SMASH!', 'DASH', 'SPIN', 'KICK', 'FLIP', 'SPIKE']) expect(words).toContain(w);
+  expect(said).toEqual(['utilt', 'dtilt', 'jab']);
 });
 
 test('at the start everybody stands in the order of the bars, and looks at the others', async ({ page }) => {

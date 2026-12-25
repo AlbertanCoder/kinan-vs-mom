@@ -157,7 +157,7 @@ html.fill .stage.watching .toast{top:calc(var(--partytop,20%) + 6px)!important;b
 @media (max-width:560px){.mvlist{grid-template-columns:1fr}}
 @media (min-width:760px) and (min-height:600px){#movesBody{gap:14px}.mvpic{font-size:16px;min-height:84px}.mvlist{gap:10px}.mvlist li{padding:12px 14px;gap:14px}.mvlist b{font-size:19px}.mvlist span{font-size:16.5px}.mvkey{min-width:96px}.mvkey kbd{min-width:40px;height:40px;font-size:17px}}
 /* the specials or the attacks: the two buttons on top say which */
-.mvkey kbd.a{background:#ff8a3d;color:#2a1408}.held .mvkey kbd{box-shadow:0 0 0 3px rgba(255,138,61,.45)}.menu .mvlist span{font-family:var(--read)}.mvstars.pstats{display:grid;grid-template-columns:repeat(4,auto auto);justify-content:center;gap:0 8px;margin:0;font:600 14px/1.2 var(--read)}.mvstars i{font-style:normal;text-align:right}.mvstars span{letter-spacing:.04em;color:var(--gold)}
+.mvkey kbd.a{background:#ff8a3d;color:#2a1408}.mvlist li.own{box-shadow:inset 3px 0 0 var(--gold)}.held .mvkey kbd{box-shadow:0 0 0 3px rgba(255,138,61,.45)}.menu .mvlist span{font-family:var(--read)}.mvstars.pstats{display:grid;grid-template-columns:repeat(4,auto auto);justify-content:center;gap:0 8px;margin:0;font:600 14px/1.2 var(--read)}.mvstars i{font-style:normal;text-align:right}.mvstars span{letter-spacing:.04em;color:var(--gold)}
 .mvtabs{display:flex;gap:6px;margin-right:52px}.mvtabs .btn{margin:0;min-height:44px;padding:3px 12px 6px;font-size:15px}.menu .mvtabs .btn:not(.on){--c:#232757;color:#cfd2ee}.menu .mvtabs .btn.on{--c:var(--gold);color:#241a05}[data-mt="sp"] [data-ml="at"],[data-mt="at"] [data-ml="sp"]{display:none}
 #movesTry{align-self:center;flex:none}#movesTry[hidden]{display:none}
 @media (max-height:500px){#movesBody{gap:7px;justify-content:center}.mvpic{min-height:50px;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:4px 2px}.mvpic img{max-height:42px;width:auto}.mvlist li{padding:5px 9px;min-height:52px}.mvlist span{font-size:13px;line-height:1.2}#movesTry{min-height:42px;padding:4px 20px}}
@@ -42212,7 +42212,8 @@ const ATK_ROWS = [
   ['', 0, ['jab', 'jab3'], 'Tap, tap, tap: a quick combo.'], ['', 1, ['fsmash'], 'Hold, then let go: the longer, the harder.'],
   ['▲', 0, ['utilt'], 'Over your head. Hold it for a big one.'], ['▼', 0, ['dtilt'], 'Low, at their feet.'],
   ['run', 0, ['dash'], 'While you run.'], ['air', 0, ['nair', 'fair', 'uair', 'dair'], 'In the air: alone, ◀ ▶, ▲ or ▼.']];
-const atkName = (who, id) => { const t = ((SMASH_CHARS[who].moves || {})[id] || MOVES[id]).txt; return t.charAt(0) + t.slice(1).toLowerCase(); };
+/* a fighter's own version of an attack (SMASH_CHARS[who].moves, with a name and a line of its own) comes before everybody's */
+const atkOf = (who, id) => (SMASH_CHARS[who].moves || {})[id] || MOVES[id], atkName = (who, id) => { const t = atkOf(who, id).txt; return t.charAt(0) + t.slice(1).toLowerCase(); };
 let movesTab = 'sp';   /* a small screen shows one of the two lists */
 function movesDraw() {
   const w = movesWho, c = SMASH_CHARS[w], S = inGame() ? smash : null, keys = !touchFirst(), two = keys && S && S.local2, sp = two ? '/' : 'X', at = keys ? two ? '.' : 'Z' : '👊', k = (...a) => '<span class="mvkey">' + a.map((q) => '<kbd' + (q === '✨' || q === 'SUPER' ? ' class="p"' : q === at ? ' class="a"' : '') + '>' + q + '</kbd>').join('') + '</span>';
@@ -42220,7 +42221,7 @@ function movesDraw() {
   $('#movesTry').hidden = !!(S && (S.online || S.practice || partyFrom));
   $('#movesBody').innerHTML = '<div class="mvwho" role="tablist" aria-label="Fighter">' + SMASH_ORDER.map((q) => '<button type="button" role="tab" class="mvpic' + (q === w ? ' on' : '') + '" aria-selected="' + (q === w) + '" data-mv="' + q + '">' + imgOf(fighterImage({ who: q, vx: 0, onGround: true, anim: 0, look: lookFor(q) }), 2) + '<b>' + SMASH_CHARS[q].name + '</b></button>').join('') + '</div>' + pickStars(w).replace('kstat', 'kstat mvstars') +
     '<ul class="mvlist" data-ml="sp" aria-label="Specials">' + names.map((n, i) => '<li' + (i === 3 ? ' class="sup"' : '') + '>' + how[i] + '<div><b>' + (i === 3 ? '⭐ ' : '') + escAttr(n) + '</b><span>' + MOVES_SAY[w][i] + (i === 3 ? ' <i>When your meter is full.</i>' : '') + '</span></div></li>').join('') + '</ul>' +
-    '<ul class="mvlist" data-ml="at" aria-label="Attacks">' + ATK_ROWS.map(([b, held, ids, say]) => '<li' + (held ? ' class="held"' : '') + '>' + k(...(b ? [arrows(word[b] || b)] : []), at) + '<div><b>' + [...new Set(ids.map((id) => atkName(w, id)))].map(escAttr).join(' · ') + '</b><span>' + arrows(say) + '</span></div></li>').join('') + '</ul>';
+    '<ul class="mvlist" data-ml="at" aria-label="Attacks">' + ATK_ROWS.map(([b, held, ids, say]) => { const own = ids.map((id) => atkOf(w, id)).filter((m) => m.say); return '<li class="' + (held ? 'held' : '') + (own.length ? ' own' : '') + '">' + k(...(b ? [arrows(word[b] || b)] : []), at) + '<div><b>' + [...new Set(ids.map((id) => atkName(w, id)))].map(escAttr).join(' · ') + '</b><span>' + (own.length && ids.length < 3 ? escAttr(own[0].say) : arrows(say)) + '</span></div></li>'; }).join('') + '</ul>';
   movesTabs();
   $$('[data-mv]', $('#movesBody')).forEach((b) => b.addEventListener('click', () => { SFX.click(); movesWho = b.dataset.mv; movesDraw(); const n = $('[data-mv="' + movesWho + '"]'); if (n && keyboardSeen) n.focus({ preventScroll: true }); }));
 }
@@ -47156,11 +47157,12 @@ window.__k11 = window.__k11DevOnly() ? {
       drops: smash.drops.map((d) => ({ kind: d.kind, x: Math.round(d.x), y: Math.round(d.y), landed: !!d.landed, life: d.life })) } : null),
     eye: () => (smash && smash.eye ? { left: smash.eye.left, top: smash.eye.top, z: smash.eye.z } : null),   /* where the paper picture looks from, when it isn't the camera of the rules */
     count: () => (smash ? smashCountBox() : null), more: () => (smash ? { watch: !!smash.watch, practice: smash.practice, safe: smash.fighters.map(smashSafe), guard: smash.fighters.map((f) => f.guard), move: smash.fighters.map((f) => (f.move ? f.move.id : '')) } : null),
-    faces: () => (smash ? smash.fighters.map((f) => f.face) : []),
     drop: (kind, x) => !!(smash && spawnDrop(kind, x)),
     tweak: (slot, o) => { const f = smash && smash.fighters[slot]; if (f) Object.assign(f, o); return !!f; },
     set: (o) => { if (smash) Object.assign(smash, o); return !!smash; },
     setInput: (slot, o) => { const f = smash && smash.fighters[slot]; if (!f) return false; Object.assign(f.input, o); return true; },
+    faces: () => (smash ? smash.fighters.map((f) => f.face) : []),
+    names: (who) => Object.fromEntries(Object.keys(MOVES).map((id) => [id, atkOf(who, id).txt])),   /* what his attacks are called in the fight */
     cpu: (slot, on) => { const f = smash && smash.fighters[slot]; if (f) f.cpu = !!on; return !!f; },
     autopilot: (on) => { window.__smashAuto = !!on; if (!on) Object.assign(input, { left: false, right: false, up: false, down: false, jump: false, atk: false, shield: false }); },   /* off: let go of the buttons it was holding */
     net: () => ({ status: NET.status, mode: NET.mode, code: NET.code, role: NET.role, peers: Object.keys(NET.peers).map((id) => Object.assign({ id: id }, NET.peers[id])), selfId: NET.selfId, error: NET.error, ping: NET.ping, lib: !!NET.lib,
