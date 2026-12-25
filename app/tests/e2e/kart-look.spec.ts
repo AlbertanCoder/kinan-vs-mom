@@ -116,7 +116,7 @@ test('the words over your ride stay in the free part of the picture, clear of th
         const w = window as Any, out: Any[] = [], hud = document.querySelector('.hud')!.getBoundingClientRect().bottom, pad = [...document.querySelectorAll('#pad button')].map((b) => b.getBoundingClientRect()).filter((b) => b.width > 0);
         /* a slingshot at full speed, and three words at once at the edge of the road */
         for (const say of ['tow', 'special']) {
-          if (say === 'tow') k.kart.tweak(0, { tow: 120 }); else { k.kart.meter(0, 100); k.kart.tweak(0, { tow: 120 }); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', code: 'KeyC', bubbles: true })); }
+          if (say === 'tow') k.kart.tweak(0, { tow: 120 }); else { k.kart.meter(0, 100); k.kart.tweak(0, { tow: 120, spinT: 0 }); /* (nobody uses his special while he spins) */ window.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', code: 'KeyC', bubbles: true })); }
           for (let f = 0; f < 44; f++) { w.__words = []; k.kart.frameMs(1); out.push({ say, f, words: w.__words.slice(-1), hud, pad: pad.map((p) => [p.left, p.top, p.right, p.bottom]) }); }
           window.dispatchEvent(new KeyboardEvent('keyup', { key: 'c', code: 'KeyC', bubbles: true }));
         }
