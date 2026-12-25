@@ -149,7 +149,7 @@
   /* ---- THE CENTRAL HALL (254-299): Shad's handmade console, glowing ---- */
   box(274, 10, 275, 11, 'console');                                      /* the memory gift on its stand */
   box(262, 10, 263, 11, 'file'); box(286, 10, 287, 11, 'file');
-  TL.gift.push([258, 8, 'heart'], [280, 8, 'cake'], [298, 8, 'heart']); TL.brick.push([257, 8], [259, 8]);
+  TL.gift.push([258, 8, 'heart'], [280, 8, 'cake']); TL.brick.push([257, 8], [259, 8], [298, 8]);   /* (298 is past the finish: a brick, not a present he can never open) */
   fo.push([268, 11, 'roomba']);
   run(255, 261, 2); run(264, 272, 2); run(277, 285, 2); run(288, 297, 2);
 

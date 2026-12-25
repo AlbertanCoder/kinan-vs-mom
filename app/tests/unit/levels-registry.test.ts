@@ -212,7 +212,9 @@ describe('wiring: the page and the service worker see every level', () => {
     for (const t of tags) expect(t).toMatch(new RegExp(`\\?v=${build}$`));
   });
   it('sw.js asks for its lists by the build number (an update within ten minutes must not keep the old lists offline)', () => {
-    expect(sw).toContain("const V = '?v=' + CACHE.split('-v')[1];");
+    /* what the line really gives (until 2026-12-26 it gave "s-mom", the wrong piece of the cache's name, in every build) */
+    const v = new Function(/const CACHE = '[^']+';/.exec(sw)![0] + /const V = [^\n]+;/.exec(sw)![0] + ' return V;')() as string;
+    expect(v).toBe('?v=' + /KV_BUILD\s*=\s*'(\d+)'/.exec(html)![1]);
     const calls = sw.match(/^importScripts\(.*?\);/gm) || [];
     expect(calls.length).toBeGreaterThan(4);
     for (const c of calls) expect(c).toMatch(/^importScripts\('\.\/[\w/-]+\.js' \+ V\);$/);
