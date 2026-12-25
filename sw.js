@@ -80,6 +80,9 @@ function keepAll(cache, list) {
 /* the name a file is kept under: without the build number (?v=91) or the try (&r=1) */
 const plain = (req) => { const u = new URL(req.url); return /^\?v=\d+(&r=\d+)?$/.test(u.search) ? u.origin + u.pathname : req; };
 
+/* the present's page, asked for with no internet and never opened here before: a few words, not the game's title screen (2026-12-26) */
+const NEEDS_NET = () => new Response('<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>No internet</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#141432;color:#f4f1e8;font:700 20px/1.5 sans-serif;padding:20px;box-sizing:border-box"><p>This page needs the internet.<br>Connect, then try again.</p><p><a href="" style="color:#f6c445">Try again</a></p></body></html>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
@@ -118,7 +121,7 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match(key, { ignoreSearch: true })
-          .then((hit) => hit || caches.match('./index.html'))
+          .then((hit) => hit || (url.pathname.startsWith(home + 'present/') ? NEEDS_NET() : caches.match('./index.html')))
           .then((hit) => hit || caches.match('./'))
           .then((hit) => hit || Response.error()))
     );

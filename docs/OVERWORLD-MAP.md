@@ -76,8 +76,7 @@ The title shows only **PLAY / CONTINUE**, **Start over** (when there is a game t
 in the header's top corner opens the same panel on every screen: Resume · World map · Pets · Shop · Settings · How to play
 · Watch the intro · More games (Family Brawl, Family Kart, Builder, Classic stages) · Title screen (+ Restart / Reset kart
 while a game runs). In a level it is the pause. Settings: the sound switch, music / sound effects / voice volumes,
-captions, the device voice, Auto-run, effects, vibration, fullscreen, Install the app, **Support future worlds** (Ko-fi:
-`KOFI_URL`, today `https://ko-fi.com/albertancoder`; shown only while it is set and never during play, opens a new tab)
+captions, the device voice, Auto-run, effects, vibration, fullscreen, Install the app
 and the credits. The map has no button row of its own any more (its ◀ ▶ PLAY stay); Esc or P opens the menu.
 
 ### The new look (2026-12-25, `looks/maps.js`, index.html `lookMaps`)
