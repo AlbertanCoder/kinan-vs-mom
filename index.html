@@ -15769,20 +15769,20 @@ function s2TorchDark(a, b, ox, e0, e1) {
     ctx.globalAlpha = 1; });
   const lx = cx - (d > 0 ? 50 : 220), ly = cy - 100, cut = lamp('torchcut', (q) => 'rgba(0,0,0,' + q + ')'), glow = lamp('torchglow', (q) => 'rgba(255,238,170,' + q * 0.3 + ')'), dark = 'rgba(6,6,18,.86)';
   if (e0 <= -32 && e1 >= W + 32) {   /* deep in the mine, no daylight in sight: the lamp's piece of the dark is one kept picture, with plain dark round it (no sheet to make every frame) */
-    const Y = Math.round(camY), y0 = clamp(ly, 0, H), y1 = clamp(ly + 200, 0, H), x0 = clamp(lx, 0, W), x1 = clamp(lx + 270, 0, W);
+    const Y = Math.round(camY), y0 = clamp(ly, -VT, H), y1 = clamp(ly + 200, -VT, H), x0 = clamp(lx, 0, W), x1 = clamp(lx + 270, 0, W);
     const im = picKeep('torchlit' + d, 270, 200, () => { ctx.fillStyle = dark; ctx.fillRect(0, 0, 270, 200); ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(cut, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(glow, 0, 0); });
-    ctx.fillStyle = dark; ctx.fillRect(0, Y - 4, W, y0 + 4); ctx.fillRect(0, Y + y1, W, H + 4 - y1); ctx.fillRect(0, Y + y0, x0, y1 - y0); ctx.fillRect(x1, Y + y0, W - x1, y1 - y0);
+    ctx.fillStyle = dark; ctx.fillRect(0, Y - VT - 4, W, y0 + VT + 4); ctx.fillRect(0, Y + y1, W, H + 4 - y1); ctx.fillRect(0, Y + y0, x0, y1 - y0); ctx.fillRect(x1, Y + y0, W - x1, y1 - y0);
     ctx.drawImage(im, lx, Y + ly); return;
   }
-  const c = s2TorchDark.c || (s2TorchDark.c = document.createElement('canvas')); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
-  ctx = c.getContext('2d');
-  ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H); ctx.fillStyle = dark; ctx.fillRect(a, 0, b - a, H);
+  const c = s2TorchDark.c || (s2TorchDark.c = document.createElement('canvas')); if (c.width !== W || c.height !== H + VT) { c.width = W; c.height = H + VT; }
+  ctx = c.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, VT);   /* (y 0 of the sheet is the level's top edge, the sky of an upright picture above it) */
+  ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, -VT, W, H + VT); ctx.fillStyle = dark; ctx.fillRect(a, -VT, b - a, H + VT);
   ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(cut, lx, ly);
   const door = (l) => picKeep('torchdoor' + l, 32, 1, () => { for (let k = 0; k < 32; k++) { ctx.fillStyle = 'rgba(0,0,0,' + ((l ? 32 - k : k + 1) / 32).toFixed(3) + ')'; ctx.fillRect(k, 0, 1, 1); } });
-  if (e0 > -32 && e0 < W) ctx.drawImage(door(1), e0, 0, 32, H); if (e1 > 0 && e1 < W + 32) ctx.drawImage(door(0), e1 - 32, 0, 32, H);   /* daylight comes in at both ends */
+  if (e0 > -32 && e0 < W) ctx.drawImage(door(1), e0, -VT, 32, H + VT); if (e1 > 0 && e1 < W + 32) ctx.drawImage(door(0), e1 - 32, -VT, 32, H + VT);   /* daylight comes in at both ends */
   ctx = keep;
-  ctx.drawImage(c, 0, Math.round(camY));
-  ctx.save(); ctx.beginPath(); ctx.rect(a, camY - 4, b - a, H + 8); ctx.clip(); ctx.drawImage(glow, lx, ly + Math.round(camY)); ctx.restore();   /* the beam's warm light, only where it is dark */
+  ctx.drawImage(c, 0, Math.round(camY) - VT);
+  ctx.save(); ctx.beginPath(); ctx.rect(a, camY - VT - 4, b - a, H + VT + 8); ctx.clip(); ctx.drawImage(glow, lx, ly + Math.round(camY)); ctx.restore();   /* the beam's warm light, only where it is dark */
 }
 /* each world's candles are its own treat (Shad: food and festivals) */
 function s2TreatDraw(kind, sx, y) {   /* painted once per kind */
@@ -15837,7 +15837,7 @@ function xGrowlChase(B, x, top, h) {
 /* the avalanche: a wall of snow from the left edge of the screen to its front, tumbling snowballs at the front */
 function s2ChaseDraw(B, ox) {
   if (B.state === 'wait' || B.wallX < -900) return;
-  const x = Math.round(B.wallX - ox) + 6, top = camY - 4, h = H + 8;
+  const x = Math.round(B.wallX - ox) + 6, top = camY - VT - 4, h = H + VT + 8;
   if (x < -30) return;
   const own = { 'xmas-10': xIcingChase, 'xmas-24': xGrowlChase }[L.levelId]; if (own) { own(B, x, top, h); return; }
   ctx.fillStyle = 'rgba(232,240,250,.96)'; ctx.fillRect(-4, top, Math.max(0, x + 4), h);
@@ -17760,14 +17760,14 @@ function drawS2Bosses() {
     if (S.torch) {   /* rock all round, growing in from the mine's two ends */
       const e0 = Math.round(x0 - ox), e1 = Math.round(x1 - ox), i0 = clamp(e0 + 32, a, b), i1 = clamp(e1 - 32, i0, b);
       const rock = (l) => picKeep('rockdoor' + l, 32, 1, () => { for (let k = 0; k < 32; k++) { ctx.fillStyle = 'rgba(38,26,18,' + ((l ? k : 31 - k) / 32 * 0.55).toFixed(3) + ')'; ctx.fillRect(k, 0, 1, 1); } });
-      ctx.fillStyle = 'rgba(38,26,18,.55)'; ctx.fillRect(i0, camY - 4, i1 - i0, H + 8);
-      if (e0 > -32) ctx.drawImage(rock(1), e0, camY - 4, 32, H + 8); if (e1 < W + 32) ctx.drawImage(rock(0), e1 - 32, camY - 4, 32, H + 8);
+      ctx.fillStyle = 'rgba(38,26,18,.55)'; ctx.fillRect(i0, camY - VT - 4, i1 - i0, H + VT + 8);   /* (VT: held upright, the picture goes on above the level's top edge) */
+      if (e0 > -32) ctx.drawImage(rock(1), e0, camY - VT - 4, 32, H + VT + 8); if (e1 < W + 32) ctx.drawImage(rock(0), e1 - 32, camY - VT - 4, 32, H + VT + 8);
       s2TorchDark(a, b, ox, e0, e1); continue;   /* India: the flashlight's beam */
     }
-    ctx.fillStyle = 'rgba(38,26,18,.55)'; ctx.fillRect(a, camY - 4, b - a, H + 8);   /* rock all round: underground, not outdoors */
+    ctx.fillStyle = 'rgba(38,26,18,.55)'; ctx.fillRect(a, camY - VT - 4, b - a, H + VT + 8);   /* rock all round: underground, not outdoors */
     const cx = P.x + P.w / 2 - ox, cy = P.y + P.h / 2, g = ctx.createRadialGradient(cx, cy, 34, cx, cy, 120);
     g.addColorStop(0, 'rgba(6,6,18,0)'); g.addColorStop(1, 'rgba(6,6,18,.82)');
-    ctx.fillStyle = g; ctx.fillRect(a, camY - 4, b - a, H + 8);
+    ctx.fillStyle = g; ctx.fillRect(a, camY - VT - 4, b - a, H + VT + 8);
   }
   if (S.warps.length) drawS2Hints();   /* the pipe / chute / door bubbles, over the dark */
   drawS2Listen();
@@ -26177,10 +26177,10 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
     const c0 = Math.max(0, Math.floor(camX / T) - 1), c1 = Math.min(L.w - 1, Math.ceil((camX + W) / T) + 1), signs = [];
     for (let k = c0; k <= c1; k++) {
       if (!tw.lowGrav[k]) continue;
-      const x = Math.round(k * T - camX), yy = Math.round(Math.round(camY) * 0.4);
+      const x = Math.round(k * T - camX), up = th.lk ? VT : 0, yy = Math.round(Math.round(camY) * 0.4) - up, H1 = H + up;
       let al = .16; if (th.xskin) { let e = 9; for (let d = 1; d < e; d++) if (k - d > 0 && !tw.lowGrav[k - d] || k + d < L.w && !tw.lowGrav[k + d]) e = d; al = Math.round(.16 * e / 9 * 1000) / 1000; }   /* (Christmas: the glow thins out over its last columns) */
-      ctx.fillStyle = `rgba(150,120,255,${al})`; ctx.fillRect(x, yy, T, H);
-      ctx.fillStyle = 'rgba(220,210,255,.7)'; for (let q = 0; q < 2; q++) ctx.fillRect(x + ((k * 7 + q * 9) % 14), yy + H - ((tw.t * 0.5 + k * 37 + q * 90) % H), 1, 2);
+      ctx.fillStyle = `rgba(150,120,255,${al})`; ctx.fillRect(x, yy, T, H1);
+      ctx.fillStyle = 'rgba(220,210,255,.7)'; for (let q = 0; q < 2; q++) ctx.fillRect(x + ((k * 7 + q * 9) % 14), yy + H1 - ((tw.t * 0.5 + k * 37 + q * 90) % H1), 1, 2);
       if (!tw.lowGrav[k - 1]) {
         if (!th.xskin) { ctx.fillStyle = 'rgba(190,170,255,.8)'; ctx.fillRect(x, yy, 1, H); }
         signs.push(x + 2);
@@ -26206,8 +26206,8 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
     ctx.stroke();
   }
   if (tw && tw.fish) {   /* World 8, the aquarium tunnel: the water behind the glass, fish and rays going by, a shark now and then */
-    ctx.fillStyle = 'rgba(30,110,170,.35)'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = 'rgba(160,220,255,.12)'; for (let k = 0; k < 6; k++) { const x = ((k * 97 - camX * 0.3) % (W + 60) + W + 60) % (W + 60) - 30; ctx.fillRect(x, 0, 10 + k % 3 * 6, H); }   /* light from above */
+    const fy = th.lk ? -VT : 0; ctx.fillStyle = 'rgba(30,110,170,.35)'; ctx.fillRect(0, fy, W, H - fy);
+    ctx.fillStyle = 'rgba(160,220,255,.12)'; for (let k = 0; k < 6; k++) { const x = ((k * 97 - camX * 0.3) % (W + 60) + W + 60) % (W + 60) - 30; ctx.fillRect(x, fy, 10 + k % 3 * 6, H - fy); }   /* light from above */
     for (let k = 0; k < 9; k++) {
       const dir = k % 3 === 0 ? 1 : -1, spd = 0.35 + (k % 4) * 0.18, span = W + 120;
       const x = dir > 0 ? ((tw.t * spd + k * 157) % span) - 60 : W + 60 - ((tw.t * spd + k * 157) % span), y = 30 + (k * 37) % 130 + Math.sin((tw.t + k * 40) / 30) * 4;
@@ -26238,7 +26238,7 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
     ctx.fillStyle = 'rgba(40,50,70,.45)'; for (let q = 0; q < 12; q++) ctx.fillRect(Math.round(x + (3 + q * 5.6) * s), Math.round(base - 5 * s), 2, 2);
     ctx.globalAlpha = a;
   };
-  if (L.levelWorld === 7 && th && th.bg === 'storm5') sails(Math.round(W * 0.58 - (camX * 0.12) % 600), 150, 1, L.sunny ? '#e6ebf0' : '#9aa3b2');
+  if (L.levelWorld === 7 && th && th.bg === 'storm5' && !th.lk) sails(Math.round(W * 0.58 - (camX * 0.12) % 600), 150, 1, L.sunny ? '#e6ebf0' : '#9aa3b2');
   if (tw && tw.storm != null && camX + W > tw.storm * T) {   /* Drizzle, grown into a huge dark storm over Canada Place */
     const k = clamp((camX + W - tw.storm * T) / (10 * T), 0, 1), cx = Math.round(W * 0.66), cy = 34;
     ctx.globalAlpha = k;

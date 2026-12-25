@@ -1035,5 +1035,82 @@ window.KV_LOOKS.w10 = function (K) {
     dress: [bandstand, bigTent, partyHamper, rapids, listener]
   };
 
+  /* ======================= 10-SECRET THE FIREWORKS BARGE: black water, the falls lit in one colour after the other, and the whole sky busy ======================= */
+  const FWK = ['#ff5a7a', '#ffd24a', '#5ae0ff', '#8aff8a', '#c88aff', '#ff9a4a'];
+  function bargeSky(P, w) { P.fadeV(0, -400, w, 592, [[0, '#04061c'], [0.5, '#0c1038'], [0.76, '#1c1a5a'], [0.88, '#3a2874'], [1, '#5a3a80']], 40); S.stars(P, 0, -396, w, 470, 190, 21); S.moon(P, Math.round(w * 0.16), 20, 13, '#fff2cc'); }
+  /* smoke that hangs in the air after the last ones, and bursts that stand still far off */
+  function smoke(P, w) { for (const [x, y, s, c] of [[120, 40, 70, '#5a4a9a'], [420, 10, 90, '#4a5aa0'], [640, 60, 60, '#6a4a90'], [300, -110, 90, '#3a4a90'], [600, -180, 80, '#4a3a80'], [80, -220, 70, '#3a3a78']]) mist(P, x, y, s, 0.13, x, c); }
+  const rays = (P, x, y, R, c, k, n, a) => { n = n || 20; P.g.globalAlpha = a == null ? 1 : a; for (let i = 0; i < n; i++) { const u = i * PI * 2 / n + (i % 2) * 0.06, r = R * (i % 2 ? 1 : 0.72), X = x + Math.cos(u) * r * k, Y = y + Math.sin(u) * r * k + k * k * R * 0.22; P.R(i % 3 ? lit(c, 0.25) : '#ffffff', X - 2, Y - 1, 4, 3); P.R(c, x + Math.cos(u) * r * k * 0.86 - 1, y + Math.sin(u) * r * k * 0.86 + k * k * R * 0.17, 3, 3); P.R(lit(c, -0.15), x + Math.cos(u) * r * k * 0.7, y + Math.sin(u) * r * k * 0.7 + k * k * R * 0.12, 2, 2); if (i % 2) P.R(lit(c, -0.35), x + Math.cos(u) * r * k * 0.52, y + Math.sin(u) * r * k * 0.52 + k * k * R * 0.07, 2, 2); } P.g.globalAlpha = 1; };
+  function bursts(P, x, t, W, lite) {
+    const B = [[80, 30, 46], [240, 12, 58], [400, 34, 44], [560, 14, 54], [170, -90, 60], [400, -120, 64], [560, -190, 56], [310, -230, 60]]; for (let i = 0; i < B.length; i++) { if (lite && i % 2) continue; const [a, b, R] = B[i], q = mod(t + i * 57, 230), X = Math.round(x + a); if (X < -80 || X > W + 80) continue; const c = FWK[(i + Math.floor((t + i * 57) / 230)) % 6];
+      if (q < 40) { const y = 170 + (b - 170) * (1 - Math.pow(1 - q / 40, 2)); P.R('#fff2c8', X, y, 2, 4); P.R('#ff9a4a', X, y + 5, 1, 5); P.R('#a85a4a', X, y + 12, 1, 5); } else if (q < 130) { const k = Math.sqrt(Math.min(1, (q - 40) / 62)), a2 = q < 90 ? 1 : 1 - (q - 90) / 40; P.glow(c, X, b, R * 1.5, q < 58 ? 0.6 : 0.26 * a2); rays(P, X, b, R, c, k, i % 3 === 0 ? 24 : 18, a2); if (i % 3 === 1) rays(P, X, b, R * 0.5, FWK[(i + 2) % 6], k, 10, a2); } }
+  }
+  /* tall hotels, every window lit, and their light on the water */
+  function hotelsNight(P, w) {
+    const r = rnd(12); for (const [x, y, a, n] of [[16, 66, 50, 0], [78, 34, 42, 1], [130, 82, 60, 0], [470, 58, 46, 0], [528, 22, 52, 2], [592, 76, 56, 0], [660, 44, 44, 1], [716, 90, 40, 0]]) { const c = ['#2a2660', '#302a6c', '#262258'][n]; P.R(OUT, x - 1, y - 1, a + 2, 140 - y); P.R(c, x, y, a, 140 - y); P.R(lit(c, 0.3), x, y, 2, 140 - y); P.R(lit(c, -0.3), x + a - 5, y, 5, 140 - y); for (let q = y + 7; q < 134; q += 7) for (let k = x + 5; k < x + a - 7; k += 7) { const l = r(); P.R(l < 0.6 ? '#ffd98a' : l < 0.7 ? '#8af0ff' : lit(c, -0.25), k, q, 4, 3); if (l < 0.2) P.R('#fff6d8', k, q, 4, 1); } const h = HOT[(x * 7) % 6]; P.R(h, x, y - 2, a, 2); P.glow(h, x + a / 2, y - 1, a * 0.6, 0.4, 10); if (n === 2) { P.poly(OUT, [x + 12, y, x + a / 2, y - 24, x + a - 12, y]); P.poly('#4a3a8a', [x + 14, y - 1, x + a / 2, y - 22, x + a - 14, y - 1]); P.R('#ff5a7a', x + a / 2 - 1, y - 30, 2, 8); P.glow('#ff5a7a', x + a / 2, y - 30, 18, 0.7); } }
+    for (let i = 0; i < 30; i++) { const x = i * w / 30 + (i * 11) % 9; P.disc('#1a2448', x, 138, 8 + i % 5); P.disc('#24305a', x - 2, 135, 4 + i % 3); if (i % 2) { P.R('#ffd98a', x + 4, 137, 2, 2); P.glow('#ffb45c', x + 5, 138, 9, 0.6); } } haze(P, 'rgba(50,40,120,.22)', 0, 146);
+  }
+  const NL = (x) => { const f = (x - 460) / 240; return 62 + (1 - f * f) * 12; };
+  function nightFalls(P, w) {
+    P.fadeV(0, 134, w, 60, ['#2a2a78', '#181a54', '#0e1238', '#0a0c2a'], 8); cliff(P, 676, 940, 60, 142, '#3a3468', 8, { moss: '#3a5a6a', trees: ['#2a3a5a', '#34466a', '#243252', '#4a3a5a'] }); cliff(P, -20, 246, 58, 142, '#3a3468', 3, { moss: '#3a5a6a', trees: ['#2a3a5a', '#34466a', '#243252', '#4a3a5a'] });
+    falls(P, 236, 686, NL, 140, ['#6a78c8', '#a8b4f0', '#e8ecff', '#ffffff'], 21); for (let x = 236; x < 686; x++) { P.R('#b8c8ff', x, NL(x) - 4, 1, 3); P.R('#ffffff', x, NL(x) - 5, 1, 1); }
+    /* the lamps on the far shore */
+    for (const x of [270, 340, 580, 650]) { P.R(OUT, x - 3, 136, 7, 5); P.R('#ffffff', x - 2, 135, 5, 2); }
+    for (const [x, s] of [[280, 60], [360, 74], [460, 86], [560, 74], [640, 60]]) mist(P, x, 146, s, 0.3, x, '#c8ccff'); { const r = rnd(3); for (let i = 0; i < 120; i++) P.R(i % 3 ? 'rgba(170,180,255,.4)' : 'rgba(4,6,30,.5)', r(w), 146 + r(46), 6 + r(18), 1); }
+    for (const [x, c] of [[40, '#ffd98a'], [96, '#ff8ad0'], [150, '#8af0ff'], [760, '#ffd98a'], [830, '#8af0ff'], [880, '#ff8ad0']]) for (let y = 146; y < 190; y += 3) P.R(fade(c, 0.5 - (y - 146) / 110), x + Math.sin(y * 0.9) * 3, y, 5 + (y - 146) / 9, 1);
+  }
+  const LAMPS = [[70, 220, 255], [255, 90, 170], [150, 110, 255], [90, 240, 150], [255, 200, 80]];
+  function nightFallsLive(P, x, t, W, lite) {
+    const q = t / 260, a = LAMPS[Math.floor(q) % 5], b = LAMPS[(Math.floor(q) + 1) % 5], f = Math.min(1, mod(q, 1) * 3), c = a.map((v, i) => Math.round(v + (b[i] - v) * f)).join(','), g = P.g, X = Math.round(x);
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(' + c + ')'; g.beginPath(); g.moveTo(X + 236, 141); for (let i = 0; i <= 18; i++) g.lineTo(X + 236 + i * 25, Math.round(NL(236 + i * 25)) - 1); g.lineTo(X + 686, 141); g.fill(); g.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < (lite ? 2 : 5); i++) P.R('rgba(' + c + ',.09)', X + 236 - i * 9, 141 + i * 3, 450 + i * 18, 50 - i * 3);
+    if (!lite) for (const s of [270, 340, 580, 650]) { g.fillStyle = 'rgba(' + c + ',.16)'; g.beginPath(); g.moveTo(X + s, 136); g.lineTo(X + s - 34, 64); g.lineTo(X + s + 34, 64); g.fill(); }
+    run(P, x, 240, 682, NL, 140, '#ffffff', t, lite ? 10 : 34, W);
+  }
+  /* boats full of people who came to look */
+  function nightRiver(P, w) {
+    for (let x = 0; x < w; x += 2) { const y = 166 + Math.round(Math.sin(x / w * PI * 2 * 9) * 1.4); P.R('#12164a', x, y, 2, 194 - y); P.R('#5a68c8', x, y, 2, 1); } const r = rnd(9); for (let i = 0; i < 130; i++) P.R(i % 3 ? 'rgba(130,150,250,.45)' : 'rgba(4,6,30,.5)', r(w), 170 + r(22), 5 + r(14), 1);
+    for (const [x, k, c] of [[90, 100, '#ff5a7a'], [420, 120, '#5ae0ff'], [780, 96, '#ffd24a']]) { tourBoat(P, x, 176, k, { band: '#3a3a8a', hull: '#a8a4d8' }); for (let q = 0; q < k; q += 8) { P.R('#ffe9a0', x + 6 + q * 0.9, 176 - k * 0.13 - 3, 2, 2); } P.hang('#5a5a9a', x + 4, 176 - k * 0.2, x + k * 0.5, 176 - k * 0.52, 3, 0); P.hang('#5a5a9a', x + k * 0.5, 176 - k * 0.52, x + k, 176 - k * 0.2, 3, 0); for (let q = 0; q <= 8; q++) { const f = q / 8, X = x + 4 + f * (k - 4), Y = 176 - k * (0.2 + 0.32 * (1 - Math.abs(f * 2 - 1))) + 2; P.R(HOT[q % 6], X, Y, 3, 3); P.glow(HOT[q % 6], X + 1, Y + 1, 9, 0.7); } for (let y = 178; y < 192; y += 2) P.R(fade(c, 0.4), x + k * 0.2 + Math.sin(y) * 4, y, k * 0.6, 1); }
+    haze(P, 'rgba(40,40,120,.2)', 90, 104);
+  }
+  function bargeNear(P, w) {
+    const D = '#4a5488'; for (const [x0, x1] of [[0, 210], [320, 560], [660, 860]]) { for (let x = x0; x < x1; x += 26) { P.R(OUT, x - 1, 160, 5, 32); P.R(D, x, 161, 3, 31); P.R(lit(D, 0.4), x, 161, 1, 31); } for (const y of [160, 172]) { P.R(OUT, x0, y, x1 - x0 - 12, 4); P.R(D, x0, y + 1, x1 - x0 - 12, 2); P.R(lit(D, 0.5), x0, y + 1, x1 - x0 - 12, 1); } }
+    /* tubes for the rockets, coils of fuse, a board with buttons */
+    for (const x of [250, 610]) { for (let q = 0; q < 5; q++) { const c = FWK[q]; P.R(OUT, x - 26 + q * 11, 166 - q % 2 * 4, 10, 26 + q % 2 * 4); P.R(lit(c, -0.35), x - 25 + q * 11, 167 - q % 2 * 4, 8, 25 + q % 2 * 4); P.R(c, x - 25 + q * 11, 167 - q % 2 * 4, 3, 25 + q % 2 * 4); P.R('#fff2d8', x - 25 + q * 11, 172, 8, 3); } P.R(OUT, x - 30, 182, 62, 10); P.R('#6a5a80', x - 29, 183, 60, 9); }
+    { const x = 910; P.R(OUT, x, 150, 48, 42); P.R('#3a3a6a', x + 1, 151, 46, 41); P.R('#12123a', x + 5, 155, 38, 14); P.text('PUSH ME', x + 10, 157, '#8aff8a'); P.text('NOT YET', x + 10, 163, '#ff5a7a'); P.disc(OUT, x + 24, 180, 8); P.disc('#c82a4a', x + 24, 180, 7); P.disc('#ff7a8a', x + 22, 178, 3); }
+    for (const x of [300, 590, 880]) { P.R(OUT, x - 1, 138, 4, 54); P.R('#5a5a9a', x, 138, 2, 54); P.disc(OUT, x + 1, 136, 6); P.disc('#ffcf7a', x + 1, 136, 5); P.disc('#fff6d8', x, 135, 3); P.glow('#ffa04a', x + 1, 136, 50, 0.7); }
+    { const x = 430; P.oval(OUT, x, 188, 18, 6); for (let q = 0; q < 3; q++) { P.oval('#7a4a4a', x, 187 - q * 4, 17 - q, 4); P.oval('#d8907a', x, 186 - q * 4, 16 - q, 3); } P.star('#ffe9a0', x + 18, 176, 1); }
+    haze(P, 'rgba(40,36,110,.3)', 90, 104);
+  }
+  /* under the barges: the show for those who live below */
+  function nightDeep(P, w, h) {
+    P.fadeV(0, 0, w, h, ['#1a1f66', '#121650', '#0c0f3c', '#070926'], 18); const r = rnd(61); for (let i = 0; i < 24; i++) { const x = r(w), c = FWK[i % 6]; for (let y = 0; y < 60; y += 4) P.R(fade(c, 0.24 * (1 - y / 60)), x + Math.sin(y * 0.5 + i) * 5, y, 10 - y / 8, 2); }
+    for (const [x, k] of [[90, 300], [350, 336]]) for (let y = 0; y < k; y += 9) { P.R(OUT, x - 3, y, 7, 8); P.R('#5a68a8', x - 2, y + 1, 5, 6); P.R('#1a1f56', x, y + 2, 1, 4); }
+    /* light fish making a burst of their own */
+    for (const [cx, cy, R, c] of [[210, 96, 58, '#5ae0ff'], [440, 70, 44, '#ff8ad0'], [470, 210, 60, '#ffd24a']]) { for (let i = 0; i < 26; i++) { const a = i * PI * 2 / 13 + (i > 12 ? 0.24 : 0), q = i > 12 ? R * 0.55 : R, x = cx + Math.cos(a) * q, y = cy + Math.sin(a) * q; P.oval(OUT, x, y, 6, 4); P.oval(c, x, y, 5, 3); P.poly(c, [x - Math.cos(a) * 4, y - Math.sin(a) * 4, x - Math.cos(a) * 9 - Math.sin(a) * 3, y - Math.sin(a) * 9 + Math.cos(a) * 3, x - Math.cos(a) * 9 + Math.sin(a) * 3, y - Math.sin(a) * 9 - Math.cos(a) * 3]); P.R('#ffffff', x + Math.cos(a) * 2, y + Math.sin(a) * 2, 2, 2); P.glow(c, x, y, 12, 0.5); } P.glow(c, cx, cy, R * 1.2, 0.3); }
+    { const x = 210, y = 224; P.oval(OUT, x, y - 14, 21, 19); P.oval('#c85a9a', x, y - 14, 20, 18); P.oval('#ff9ac8', x - 5, y - 20, 11, 8); for (const q of [-7, 7]) { P.disc('#ffffff', x + q, y - 14, 5); P.disc(OUT, x + q + 1, y - 13, 2); } P.R(OUT, x - 4, y - 5, 9, 2); for (let i = 0; i < 8; i++) { const X = x - 15 + i * 4.3; P.hang(OUT, X, y, X + (i - 3.5) * 11, y + (i < 1 || i > 6 ? -30 : 24), 10, 0); P.hang('#c85a9a', X, y - 1, X + (i - 3.5) * 11, y - 1 + (i < 1 || i > 6 ? -30 : 24), 10, 0); P.hang('#c85a9a', X, y, X + (i - 3.5) * 11, y + (i < 1 || i > 6 ? -30 : 24), 10, 0); } P.ln('#fff2d8', x + 54, y - 32, x + 66, y - 52, 1); P.R(OUT, x - 8, y - 38, 16, 7); P.R(OUT, x - 12, y - 32, 24, 3); }   /* the conductor */
+    for (let i = 0; i < 9; i++) { const x = 40 + i * 58, y = 330 + (i * 13) % 22, c = ['#5a6ab8', '#6a5aa8', '#4a7ab8'][i % 3]; P.oval(OUT, x, y, 16, 9); P.oval(c, x, y, 15, 8); P.poly(c, [x - 12, y, x - 23, y - 7, x - 23, y + 7]); P.disc('#ffffff', x + 8, y - 2, 3); P.R(OUT, x + 8, y - 4, 2, 2); P.R(OUT, x + 9, y + 4, 4, 1); }   /* the audience looks up */
+    P.text('OOOH', 150, 306, '#8ab0ff'); P.text('AAAH', 330, 312, '#ff9ad0'); S.ridge(P, w, h - 34, [[7, 2, 0], [4, 5, 1]], '#1c2256', h, { rim: '#4a58a8', fade: '#0c0f30' }); for (let i = 0; i < 50; i++) P.R('rgba(180,200,255,.5)', r(w), r(h), 1, 1);
+  }
+  const bargeTile = (P, t, tx, ty, i) => {
+    if (t === 2) return void K.brick(P, tx, ty, i, '#c8486a'); if (t === 7) return void K.shelf(P, tx, ty, i, '#8a94c8', '#ffd24a');
+    const h = i.h, B = '#2c3468', c = FWK[Math.floor(tx / 6) % 6]; P.R(B, 0, 0, 16, 16); P.R(lit(B, K.hash(tx >> 1, ty) % 4 * 0.03), 0, 0, 16, 16); if (tx % 2 === 0) { P.R(lit(B, -0.35), 0, 0, 1, 16); P.R(lit(B, 0.18), 1, 0, 1, 16); } P.R(lit(B, -0.3), 0, 15, 16, 1); for (const y of [2, 12]) { P.R(lit(B, 0.35), 5, y, 1, 1); P.R(lit(B, 0.35), 12, y, 1, 1); P.R(lit(B, -0.4), 5, y + 1, 2, 1); P.R(lit(B, -0.4), 12, y + 1, 2, 1); } if (h % 7 === 0) { P.R('#6a4058', h % 8, 4, 6, 7); P.R('#8a5060', h % 8, 4, 4, 1); }
+    if (ty === 13 && !i.u) { if (tx % 5 === 2) { P.disc(OUT, 8, 6, 6); P.disc('#8a94c8', 8, 6, 5); P.disc('#ffcf7a', 8, 6, 3); P.R('#fff6d8', 6, 4, 2, 2); P.R('rgba(255,190,100,.22)', 0, 2, 16, 10); } P.R(fade(c, 0.5), 0, 13, 16, 1); }
+    if (ty >= 14) P.R('rgba(20,30,110,.35)', 0, 0, 16, 16);
+    if (i.l) { P.R('#8a94c8', 0, 0, 2, 16); } if (i.r) P.R('rgba(6,6,30,.6)', 14, 0, 2, 16); if (i.d) P.R('rgba(6,6,30,.6)', 0, 14, 16, 2);
+    if (i.u) { const U = '#a88a94'; P.R(U, 0, 0, 16, 6); P.R('#ffe9d0', 0, 0, 16, 1); P.R(lit(U, 0.2), 0, 1, 16, 1); P.R(lit(U, -0.3), 0, 5, 16, 1); P.R(OUT, 0, 6, 16, 1); P.R(OUT, tx & 1 ? 0 : 8, 1, 1, 5); P.R(lit(U, -0.2), 2 + h % 8, 3, 4, 1); for (let q = 0; q < 16; q += 8) P.poly('#ffd24a', [q, 10, q + 3, 7, q + 7, 7, q + 4, 10]); P.R('rgba(10,8,30,.6)', 0, 10, 16, 1); if (h % 4 === 0) P.R(fade(c, 0.4), h % 9, 1, 6, 2); }
+  };
+  const rocketBox = (at, s) => ({ at: at, m: [6, 30, 6, 0], paint(P, w, h) {
+    for (const [x, c, k] of [[10, 0, 22], [22, 1, 16], [35, 2, 24], [48, 3, 18], [60, 4, 26], [71, 5, 17]]) { P.R('#a87a5a', x, -k, 1, k); P.R(OUT, x - 4, -k - 1, 9, 13); P.R(FWK[c], x - 3, -k, 7, 12); P.R(lit(FWK[c], 0.45), x - 3, -k, 2, 12); P.R('#fff2d8', x - 3, -k + 4, 7, 2); P.poly(OUT, [x - 5, -k, x, -k - 8, x + 6, -k]); P.poly('#fff2d8', [x - 3, -k - 1, x, -k - 6, x + 4, -k - 1]); }
+    P.R(OUT, -1, 0, w + 2, h); P.R('#8a5a4a', 0, 0, w, h); for (let y = 8; y < h; y += 10) { P.R('#b87a5c', 0, y, w, 8); P.R('#e8a87a', 0, y, w, 1); P.R('#8a5446', 0, y + 7, w, 1); } for (const x of [0, w - 7]) { P.R(OUT, x - (x ? 1 : 0), 6, 8, h - 6); P.R('#d8966a', x, 6, 7, h - 6); P.R('#ffc89a', x, 6, 1, h - 6); P.R('#5a3a3a', x + 3, 12, 2, 2); P.R('#5a3a3a', x + 3, 40, 2, 2); }
+    P.R(OUT, 13, 9, 54, 15); P.R('#3a1f4a', 14, 10, 52, 13); P.big(s, 40 - s.length * 3 + 1, 13, '#ffd24a', 1); P.R(OUT, -5, -1, w + 10, 8); P.R('#e8b07a', -4, 0, w + 8, 6); P.R('#fff0d0', -4, 0, w + 8, 1); P.R('#a86a4a', -4, 4, w + 8, 2); closet(P, 16, 64, h);
+  } });
+  LOOKS['10-secret'] = {
+    ground: '#2c3468', top: '#a88a94', brick: '#c8486a', sky: bargeSky, air: ['spark', '#ffd24a', '#ff8ad0', '#5ae0ff'], pit: { c: ['#0a0d34', '#1c2470', '#5a68d8', '#ffe0f0'], y: 6 }, spring: ['#ff5a7a', '#fff6ea', '#ffd24a'], skins: (k) => k !== 'launchpad',
+    layers: [{ p: 0.02, w: 740, y: -300, h: 420, paint: smoke }, { p: 0.08, w: 780, y: -12, h: 160, paint: hotelsNight }, { p: 0.1, w: 700, y: 0, live: bursts }, { p: 0.18, w: 920, y: 30, h: 164, paint: nightFalls, live: nightFallsLive }, { p: 0.34, w: 960, y: 100, h: 94, paint: nightRiver }, { p: 0.55, w: 1000, y: 100, h: 94, paint: bargeNear }],
+    tile: bargeTile, caps: ['#a88a94', '#ffe9d0', '#14143a', 5], under: { w: 560, paint: nightDeep },
+    dress: [rocketBox([86, 9, 90, 11], 'BOOM'), rocketBox([160, 9, 164, 11], 'POP')]
+  };
+
   return LOOKS;
 };
