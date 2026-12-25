@@ -534,7 +534,7 @@ window.KV_LOOKS.w02 = function (K) {
     ground: '#6e4038', top: '#e8b06a', brick: '#c86a4a', sky: libSky, air: ['dust', '#ffe6b0', '#fff6d8', '#ffc87a'], spring: ['#b8485a', '#ffe6b0', '#8a5248'],
     layers: [{ p: 0.16, w: 640, y: 20, h: 172, paint: libTrees }, { p: 0.45, w: 1100, y: -300, h: 492, over: '#1e1026', paint: libWall }],
     tile: tiles.wood({ wood: '#6e4038', top: '#e8b06a', shelf: '#c07a4a', legs: '#f0c04a', brick: '#c86a4a' }), caps: ['#e8b06a', '#fff0c8', '#4a2430', 5], under: { w: 520, paint: libUnder },
-    dress: later([
+    dress: [
       { at: [7, 10, 10, 11], m: [0, 20, 0, 0], paint(P, w, h) {   /* the desk where books come home */
         P.R(OUT, 0, 0, w, h); P.R('#8a4a3c', 1, 5, w - 2, h - 6); for (let x = 4; x < w - 6; x += 19) { P.box('#a8623c', x, 9, 17, 19); } P.R(OUT, 12, 12, 40, 11); P.R('#2f6a58', 13, 13, 38, 9); P.R('#7ac8a8', 13, 13, 38, 1); P.text('RETURNS', 18, 15, '#ffe6b0'); P.R('#e8b06a', 0, 0, w, 5); P.R('#fff0c8', 0, 0, w, 1); P.R('#a8623c', 0, 4, w, 1); P.R(OUT, 0, 5, w, 1); P.R(OUT, 0, 0, 1, h); P.R(OUT, w - 1, 0, 1, h); deskLamp(P, 54, 0); P.disc('#f0c04a', 7, -2, 3); P.R('#8a5a24', 4, -1, 7, 1); P.R('#8a5a24', 7, -6, 1, 1);
       } },
@@ -544,14 +544,14 @@ window.KV_LOOKS.w02 = function (K) {
         P.R('rgba(20,8,26,.34)', 6, 32, w - 12, 32); for (const x of [2, w - 12]) { P.R(OUT, x - 1, 31, 12, 33); P.R('#8a4a3c', x, 31, 10, 33); P.R('#c88058', x, 31, 2, 33); P.R('#5a2c34', x + 8, 31, 2, 33); P.R('#a8623c', x - 1, 58, 12, 5); }
         P.R(OUT, 0, 0, w, 32); P.R('#a8623c', 1, 6, w - 2, 25); for (const x of [4, 41, 78]) { P.box('#c07a4a', x, 10, 31, 17); P.R('#8a4a3c', x + 2, 12, 27, 1); P.R(OUT, x + 11, 17, 9, 4); P.R('#f0c04a', x + 12, 18, 7, 2); } P.R('#8a4a3c', 1, 29, w - 2, 2); P.R('#e8b06a', 0, 0, w, 5); P.R('#fff0c8', 0, 0, w, 1); P.R('#f4c88a', 0, 1, w, 1); P.R('#a8623c', 0, 4, w, 1); P.R(OUT, 0, 5, w, 1); P.R(OUT, 0, 0, 1, 32); P.R(OUT, w - 1, 0, 1, 32);
       } },
-      pile(66, 1), aStack(74, 5, 79, 'D', 21), aStack(83, 5, 87, 'E', 27, '#94503c'), aStack(90, 8, 94, 'F', 33),
+      pile(66, 1), aStack(74, 5, 78, 'D', 21), aStack(83, 5, 87, 'E', 27, '#94503c'), aStack(90, 8, 94, 'F', 33),
       { at: [112, 10, 113, 11], paint: cards }, { at: [114, 8, 115, 11], paint: cards },
-      aStack(140, 5, 145, 'G', 39, '#94503c'), aStack(150, 5, 155, 'H', 45), aStack(156, 8, 157, '', 81, '#8a5040'), aStack(158, 10, 159, '', 85), pile(163, 4), pile(169, 7),
+      aStack(140, 5, 145, 'G', 39, '#94503c'), aStack(151, 5, 155, 'H', 45), aStack(156, 8, 157, '', 81, '#8a5040'), aStack(158, 10, 159, '', 85), pile(163, 4), pile(169, 7),
       { at: [203, 10, 205, 11], m: [6, 22, 6, 0], paint(P, w, h) {   /* Vader's armchair */
         P.round(OUT, 2, -21, w - 4, 30); P.round('#8a3448', 3, -20, w - 6, 28); P.round('#a8485a', 5, -18, w - 12, 22); P.R('#d07a84', 6, -19, w - 16, 2); for (const [x, y] of [[14, -10], [24, -12], [34, -10]]) P.R('#6a2438', x, y, 2, 2); P.round(OUT, -5, 3, 13, 30); P.round('#a8485a', -4, 4, 11, 27); P.R('#d07a84', -3, 4, 8, 2); P.round(OUT, w - 8, 3, 13, 30); P.round('#8a3448', w - 7, 4, 11, 27); P.R('#c06a78', w - 6, 4, 8, 2);
         P.R(OUT, 0, 0, w, 10); P.R('#c85a6c', 0, 0, w, 9); P.R('#ffc0c0', 0, 0, w, 1); P.R('#e88a90', 0, 1, w, 2); P.R('#8a3448', 0, 8, w, 1); P.R('#a8485a', 7, 10, w - 14, 18); P.R('#7a2c40', 7, 26, w - 14, 3); P.R('#6a3a3a', 1, 29, 5, 3); P.R('#6a3a3a', w - 6, 29, 5, 3);
       } }
-    ], 189, 108)
+    ]
   };
 
   /* ======================= 2-5 THE GYM: a bright hall, every bell rings, the fire drill is an obstacle course ======================= */
