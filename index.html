@@ -27114,7 +27114,7 @@ function drawFrame() {
   if (!th.lk || th.mlook) drawDaylight(th);
   if (cy) { ctx.save(); ctx.translate(0, -cy); }
   if (hi) hi.light();   /* (before the warnings: they are never dimmed or changed) */
-  if (roomFly.length) roomFlies();
+  if (roomOn('flies')) roomFlies();
   drawParticles();
   if (L.arena) drawArenaTells();   /* B1: "!", "?", the STOMP arrow and the heart, never dimmed by a night tint */
   if (cy) ctx.restore();
@@ -38928,8 +38928,8 @@ function shopTap(id, from) {
 /* ============================================================
    KINAN'S ROOM (2026-12-25; a blind play-test: "the shop is bought out in World 5, after that candles are only hearts").
    The Party Shop costs 2,030 candles in all; one careful walk through Worlds 1 to 15 finds about 23,000. The room is what they are
-   for: two souvenirs from each of the first ten worlds, one from each of the last five, and five big wishes that do something he can
-   see in the levels (the shoes, the pets' collars, the fireflies, the confetti; the last one is the family's portrait). A thing goes on
+   for: two souvenirs from each of the first ten worlds, one from each of the last five, four big wishes that do something he can
+   see in the levels (the shoes, the pets' collars, the fireflies, the confetti) and, last of all, the family's portrait. A thing goes on
    sale when its world's castle is beaten, and the prices rise all the way: the whole room is about two thirds of all there is to find
    (app/tests/e2e/room-shop.spec.ts counts it again from the level files).
    One picture: the house cut open, his room and the living room (side by side, or one above the other on a phone held upright), drawn
@@ -39089,15 +39089,19 @@ function roomBoom() {   /* LEVEL CLEAR: both corners of the picture go BOOM */
 }
 /* ---- the picture ---- */
 const roomPen = (g, ox, oy) => { const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(ox + Math.round(x), oy + Math.round(y), Math.round(w), Math.round(h)); }; return { R: R, D: (c, x, y, r) => { for (let q = -r; q <= r; q++) { const w = Math.round(Math.sqrt(r * r + r * 0.6 - q * q)); if (w > 0) R(c, x - w, y + q, w * 2 + 1, 1); } } }; };
-let roomPad = null;
-/* one thing, with the dark edge everything in the game has. look: '' as it is, else the one colour of its shadow on the wall */
+const ROOM_KEPT = {}, GLOW_KEPT = {}, ROOM_MUTE = { drawImage() {}, save() {}, restore() {}, beginPath() {}, rect() {}, clip() {} };
+/* one thing, with the dark edge everything in the game has: first every rectangle of it a dot bigger and dark, then the thing itself (its pictures of pets and people have an edge
+   already). look: '' as it is, else the one colour of its shadow on the wall; a shadow is painted once and kept */
 function roomThing(g, q, x, y, t, poke, look) {
-  const wide = q.wide && !look, w = (wide ? ROOM_W : q.r[2]) + 4, h = q.r[3] + 6; if (!roomPad) roomPad = [0, 1].map(() => document.createElement('canvas').getContext('2d'));
-  const [a, b] = roomPad; for (const c of [a, b]) if (c.canvas.width < w || c.canvas.height < h) { c.canvas.width = Math.max(w, c.canvas.width); c.canvas.height = Math.max(h, c.canvas.height); }
-  a.setTransform(1, 0, 0, 1, 0, 0); a.globalAlpha = 1; a.clearRect(0, 0, a.canvas.width, a.canvas.height); a.save(); a.translate(2, 4); const p = roomPen(a, 0, 0); q.paint(p.R, p.D, t, a, poke || 0, look ? false : !q.wish || roomOn(q.id) || t === 0, !!look); a.restore();
-  b.globalCompositeOperation = 'copy'; b.drawImage(a.canvas, 0, 0); b.globalCompositeOperation = 'source-in'; b.fillStyle = look || '#1b1220'; b.fillRect(0, 0, b.canvas.width, b.canvas.height); b.globalCompositeOperation = 'source-over';
-  const put = (c, dx, dy) => g.drawImage(c.canvas, 0, 0, w, h, x - 2 + dx, y - 4 + dy, w, h);
-  if (look) { put(b, 0, 0); return; } for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) put(b, dx, dy); put(a, 0, 0);
+  const on = !q.wish || roomOn(q.id) || t === 0;
+  if (!look) {
+    g.save(); g.translate(x, y); const p = roomPen(g, 0, 0), E = (c, a, b, w, h) => { a = Math.round(a); b = Math.round(b); w = Math.round(w); h = Math.round(h); if (w < 1 || h < 1) return; g.fillRect(a - 1, b, w + 2, h); g.fillRect(a, b - 1, w, h + 2); };
+    g.fillStyle = '#1b1220'; q.paint(E, (c, a, b, r) => { for (let k = -r; k <= r; k++) { const w = Math.round(Math.sqrt(r * r + r * 0.6 - k * k)); if (w > 0) E(c, a - w, b + k, w * 2 + 1, 1); } }, t, ROOM_MUTE, poke || 0, on, false);
+    q.paint(p.R, p.D, t, g, poke || 0, on, false); g.restore(); return;
+  }
+  const key = q.id + '|' + look; let c = ROOM_KEPT[key];
+  if (!c) { c = ROOM_KEPT[key] = document.createElement('canvas'); c.width = q.r[2] + 4; c.height = q.r[3] + 6; const k = c.getContext('2d'); k.save(); k.translate(2, 4); const p = roomPen(k, 0, 0); q.paint(p.R, p.D, 0, k, 0, false, true); k.restore(); k.globalCompositeOperation = 'source-in'; k.fillStyle = look; k.fillRect(0, 0, c.width, c.height); }
+  g.drawImage(c, x - 2, y - 4);
 }
 /* the two empty rooms, painted once each */
 const ROOM_BACK = {};
@@ -39126,7 +39130,10 @@ function roomBack(b, snow) {
   return (ROOM_BACK[key] = c);
 }
 /* a glow without a hard edge, in the picture's own dots */
-const roomGlow = (g, x, y, r, c, a) => { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; const k = g.createRadialGradient(x, y, 0, x, y, r); k.addColorStop(0, c); k.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = k; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); };
+const roomGlow = (g, x, y, r, c, a) => {
+  r = Math.round(r); let G = GLOW_KEPT[c + r]; if (!G) { G = GLOW_KEPT[c + r] = document.createElement('canvas'); G.width = G.height = r * 2; const q = G.getContext('2d'), k = q.createRadialGradient(r, r, 0, r, r, r); k.addColorStop(0, c); k.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = k; q.fillRect(0, 0, r * 2, r * 2); }
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.drawImage(G, Math.round(x) - r, Math.round(y) - r); g.restore();
+};
 /* room b of the house, its corner at x, y. V: what the page knows (V.sel, V.poke, V.fresh) */
 function roomPaint(g, b, x, y, t, V) {
   g.save(); g.beginPath(); g.rect(x, y, ROOM_W, ROOM_H); g.clip(); g.translate(x, y); g.drawImage(roomBack(b, xmasSeason()), 0, 0); const { R } = roomPen(g, 0, 0);
@@ -39208,7 +39215,7 @@ function roomScreen(back, cane) {   /* cane: opened from the shop of a Christmas
       e.setAttribute('aria-label', o ? p.name + ', yours' : b ? p.name + ', ' + p.price + W0(' candles') : 'Beat World ' + p.w); });
     const pic = $('#rbPic'), x = pic.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 44, 44); x.imageSmoothingEnabled = false; bar.classList.toggle('says', !!Q);
     if (Q) { const im = new Image(); im.onload = () => { if (V.talk && V.talk[0] === Q) x.drawImage(im, 0, 0, 44, 44); }; im.src = portraitFor(Q[0], 'h'); }
-    else { const k = Math.min(1, 40 / Math.max(q.r[2] + 4, q.r[3] + 4)); x.setTransform(k, 0, 0, k, 22 - q.r[2] * k / 2, 22 - q.r[3] * k / 2 + 1); roomThing(x, q.wide ? Object.assign({}, q, { paint: (R, D, t, c, p, on) => q.paint(R, D, t, c, p, on, true) }) : q, 0, 0, 0, 0, open || own ? '' : '#0b0f2c'); }
+    else { const k = Math.min(1, 40 / Math.max(q.r[2] + 4, q.r[3] + 4)); x.setTransform(k, 0, 0, k, 22 - q.r[2] * k / 2, 22 - q.r[3] * k / 2 + 1); roomThing(x, q.wide ? Object.assign({}, q, { id: q.id + '_', wide: 0, paint: (R, D, t, c, p, on) => q.paint(R, D, t, c, p, on, true) }) : q, 0, 0, 0, 0, open || own ? '' : '#0b0f2c'); }
     $('#rbName').textContent = Q ? Q[1] : open || own ? q.name : ROOM_BIG[q.id] || 'Something from World ' + q.w;
     $('#rbLine').innerHTML = W0(Q ? escAttr(Q[2]) : !open && !own ? '<b>Beat World ' + q.w + '</b> and it goes on sale.' : escAttr(q.wish || q.say));
     const need = $('#rbNeed'), go = $('#roomGo'), goal = progress.roomGoal === q.id;
@@ -39245,7 +39252,7 @@ function roomScreen(back, cane) {   /* cane: opened from the shop of a Christmas
     if (t - last > (menuEl.hidden ? 40 : 160) && !el.screen.hidden) { last = t; if (fit()) draw(); if (O) { for (const s of V.bits) { s.x += s.vx; s.y += s.vy; s.vy += 0.09; s.n--; } V.bits = V.bits.filter((s) => s.n > 0); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; roomHouse(g, VW, VH, O, still ? 60000 : t, V); } }
     if (still) setTimeout(tick, 400); else requestAnimationFrame(tick);
   };
-  draw(); tick(); draw(); V.view = () => ({ O: O, VW: VW, VH: VH, sel: V.sel, talk: V.talk && V.talk[0] }); roomScreen.view = V.view;
+  draw(); tick(); draw();
 }
 /* the way in from the shop: a sign as wide as the page, with the house on it */
 function roomSignHTML() {
