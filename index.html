@@ -42784,11 +42784,11 @@ function refreshLobby() {
    16 directions, so they turn as you pass them.
    ============================================================ */
 const KART_DRIVERS = {
-  kinan: { name: 'Kinan', ride: 'Red go-kart', top: 3.26, accel: 0.085, grip: 0.050, weight: 1, color: '#ff6b7a' },
-  shad: { name: 'Shad', ride: '2019 Chevy Trax Premier', top: 3.275, accel: 0.066, grip: 0.046, weight: 2, color: '#ff8a3d' },
-  chenoa: { name: 'Chenoa', ride: 'ETS city bus', top: 3.30, accel: 0.056, grip: 0.043, weight: 3, color: '#5be37a' },
-  mom: { name: 'Mom', ride: 'Washer-dryer-dishwasher', top: 3.27, accel: 0.074, grip: 0.047, weight: 2, color: '#f39ac0' },
-  dad: { name: 'Dad', ride: 'Hydro vac truck', top: 3.32, accel: 0.050, grip: 0.041, weight: 4, color: '#6fc8ff' }
+  kinan: { name: 'Kinan', ride: 'Red go-kart', top: 3.22, accel: 0.095, grip: 0.052, weight: 1, color: '#ff6b7a' },
+  shad: { name: 'Shad', ride: '2019 Chevy Trax Premier', top: 3.28, accel: 0.068, grip: 0.046, weight: 2, color: '#ff8a3d' },
+  chenoa: { name: 'Chenoa', ride: 'ETS city bus', top: 3.32, accel: 0.056, grip: 0.043, weight: 3, color: '#5be37a' },
+  mom: { name: 'Mom', ride: 'Washer-dryer-dishwasher', top: 3.25, accel: 0.080, grip: 0.048, weight: 2, color: '#f39ac0' },
+  dad: { name: 'Dad', ride: 'Hydro vac truck', top: 3.36, accel: 0.048, grip: 0.040, weight: 4, color: '#6fc8ff' }
 };
 const KART_ORDER = ['kinan', 'shad', 'chenoa', 'mom', 'dad'];
 const KART_CUT = 34;   /* how far from the road the arrows of a short cut lie */
@@ -43628,7 +43628,7 @@ const kWrap = (d, len) => (d > len / 2 ? d - len : (d < -len / 2 ? d + len : d))
    Steering hard rubs off a little speed, less for a ride that steers well. A drift rubs off none and pays a boost: it is the fast way through a real bend. */
 const kartRub = (d) => 0.045 + (0.05 - d.grip) * 5.5, KART_SPARKS = [50, 100, 156], KART_PAY = [34, 62, 100];   /* blue, orange, pink: how long to hold it, how long the boost is */
 /* their colours, and the hot middle of each (orange sparks on the orange road of the bedroom could not be seen); which stage a drift has reached: 0 none yet, 1 blue, 2 orange, 3 pink */
-const KART_GLOW = [['#ffe9b8', '#ffffff'], ['#2fb0ff', '#eafaff'], ['#ff7a12', '#fff3a0'], ['#ff3f9e', '#ffe6f3']], kartStage = (k) => (!k.drift ? 0 : k.driftT > KART_SPARKS[2] ? 3 : k.driftT > KART_SPARKS[1] ? 2 : k.driftT > KART_SPARKS[0] ? 1 : 0);
+const KART_GLOW = [['#ffe9b8', '#ffffff'], ['#2fb0ff', '#eafaff'], ['#ff5c00', '#fff0a0'], ['#ff3f9e', '#ffe6f3']], kartStage = (k) => (!k.drift ? 0 : k.driftT > KART_SPARKS[2] ? 3 : k.driftT > KART_SPARKS[1] ? 2 : k.driftT > KART_SPARKS[0] ? 1 : 0);
 /* how fast a drift turns: q 1 = steering into the bend (tight), 0 = hands off (a normal bend), -1 = steering out (nearly straight on, to hold it through a long gentle one) */
 const kartDriftTurn = (d, q) => 0.0185 + (q > 0 ? 0.54 * d.grip : 0.0135) * q;
 /* STEERING HELP is a safety net, not a driver. at: how far past the edge of the road it lets you go (minus: before it), max: how hard it steers, see: how many steps ahead it looks, slow: how much it eases off the gas to make the bend (only for somebody who isn't steering).
