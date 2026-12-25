@@ -1,0 +1,65 @@
+import { expect, test } from '@playwright/test';
+import { boot, explore, run, type Win } from './long-level-robot';
+
+/* 1-5 to 2-4 are places to look around in too (2026-12-25; an outside look at the game: a robot runs through them in 14 to 22 seconds). Each got a new part
+   between its second flag and its old ending: a robot with real keys runs the whole level, an explorer finds everything there is in the new part, and
+   every toy of it is played with. Their scenery: index.html, block "THE PLACES OF THE LONGER LEVELS". */
+const NEW: { id: string; from: number; to: number; cols: number }[] = [
+  { id: '1-5', from: 135, to: 288, cols: 316 }
+];
+
+for (const look of [1, 0]) {
+  test.describe(look ? 'the longer levels, new look' : 'the longer levels, original look', () => {
+    for (const lv of NEW) {
+      test(`${lv.id}: a runner with real keys is on his way for at least 24 seconds, and never falls`, async ({ page }) => {
+        test.setTimeout(90000);
+        const errors = await boot(page, look);
+        const r = await run(page, lv.id);
+        expect(r.cleared, 'he reaches the goal').toBe(true);
+        expect([r.falls, r.deaths], 'he never falls and never starts over').toEqual([0, 0]);
+        expect(r.sec).toBeGreaterThanOrEqual(24); expect(r.sec).toBeLessThanOrEqual(45);
+        /* a fall never costs a runner more than 12 seconds: from every hole back to the flag before it (or the start) */
+        const [flags, pits] = await page.evaluate((id) => { const w = window as unknown as Win, L = w.__k11.petWorld().L, H = w.KinanLevels.get(id).heights; return [[L.checkpoint, ...(L.fun ? L.fun.flags : [])].map((f) => f.tx).sort((a, b) => a - b), H.map((h, c) => (h === null && H[c - 1] !== null ? c : -1)).filter((c) => c >= 0)]; }, lv.id);
+        for (const c of pits.filter((q) => q >= lv.from)) { const f = flags.filter((x) => x <= c).pop() as number; expect(r.passed['c' + c] - r.passed[f], `the hole at ${c}, the flag at ${f}`).toBeLessThanOrEqual(12); }
+        expect(errors).toEqual([]);
+      });
+
+      test(`${lv.id}: every candle, gift, door and box of the new part can be had`, async ({ page }) => {
+        test.setTimeout(150000);
+        const errors = await boot(page, look);
+        const lint = await page.evaluate((id) => { const K = (window as unknown as Win).KinanLevels, d = K.get(id); return { lint: K.lint(d), cols: d.cols, secrets: d.secrets.length, problems: K.problems() }; }, lv.id);
+        expect(lint).toEqual({ lint: [], cols: lv.cols, secrets: 3, problems: [] });
+        const r = await explore(page, lv.id, lv.from, lv.to);
+        expect(r.spots).toBeGreaterThan(130); expect(r.candles).toBeGreaterThan(25);
+        expect({ candles: r.missedCandles, gifts: r.missedGifts, boards: r.boards, slabs: r.slabs }).toEqual({ candles: [], gifts: [], boards: [], slabs: [] });
+        expect(errors).toEqual([]);
+      });
+
+      test(`${lv.id}: the new part is drawn from end to end without a slip`, async ({ page }) => {
+        const errors = await boot(page, look);
+        await page.evaluate((id) => { const k = (window as unknown as Win).__k11; k.playLevel(id); k.storyStop(); }, lv.id);
+        if (look) await page.waitForFunction(() => !!(window as unknown as Win).__k11.lookNow());
+        await page.evaluate(([a, b]) => { const k = (window as unknown as Win).__k11; k.freeze(true); for (let c = a - 10; c <= b + 10; c += 9) { k.place(c * 16, 150); k.petWorld().P.inv = 9e9; k.drawOnce(); } }, [lv.from, lv.to]);
+        if (look) expect(await page.evaluate(() => !!(window as unknown as Win).__k11.lookNow()), 'the painting did not break').toBe(true);
+        expect(errors).toEqual([]);
+      });
+    }
+  });
+}
+
+test('1-5: the hopscotch lights up square by square and cheers after the eighth; the sprinkler wets him; a rubber duck carries him over the pool', async ({ page }) => {
+  const errors = await boot(page, 1);
+  const r = await page.evaluate(() => {
+    const k = (window as unknown as Win).__k11; k.playLevel('1-5'); k.storyStop(); k.clearFoes(); k.freeze(false);
+    const { P, L } = k.petWorld(), N = { right: false, left: false, jump: false }, toy = (n: string) => L.fun!.play.find((q) => q.kind === n)!;
+    const hop = toy('hop'), spray = toy('spray'), pool = toy('pool'); let most = 0, won = 0, wet = 0;
+    k.place(136 * 16, 170); k.step(10, N);
+    for (let i = 0; i < 260 && P.x < 155 * 16 - 12; i++) { k.step(1, { right: true }); most = Math.max(most, hop.seen.size); won = Math.max(won, hop.won); }
+    k.place(178 * 16, 120); for (let i = 0; i < 400; i++) { k.step(1, N); wet = Math.max(wet, spray.wet as number); }
+    const duck = L.tw.movers.find((m) => m.look === 'duck')!; k.place(duck.x + 8, 150); k.step(40, N); const on = [Math.round(P.y + P.h), pool.in], x0 = P.x; k.step(60, N); const rode = Math.abs(P.x - x0) > 2;
+    k.place(241.4 * 16, 200); k.step(20, N); return { most, won, wet, on, rode, swims: pool.in, hp: P.hp === P.max, dead: P.dead };
+  });
+  expect(r.most).toBeGreaterThanOrEqual(7); expect(r.won).toBeGreaterThan(0); expect(r.wet).toBeGreaterThan(0);
+  expect(r).toMatchObject({ on: [192, false], rode: true, swims: true, hp: true });
+  expect(errors).toEqual([]);
+});

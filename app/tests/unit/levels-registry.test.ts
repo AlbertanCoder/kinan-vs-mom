@@ -95,14 +95,14 @@ describe('level files (M4b)', () => {
     const s = sandbox();
     s.run('w01/l05.js');
     const d = s.K.get('1-5')!;
-    expect(d).toMatchObject({ world: 1, slot: 5, name: 'THE FRONT YARD', cols: 162, theme: 5 });
-    expect(d.heights).toHaveLength(162);
+    expect(d).toMatchObject({ world: 1, slot: 5, name: 'THE FRONT YARD', cols: 316, theme: 5 });
+    expect(d.heights).toHaveLength(316);
     expect(d.secrets!.map((x) => x.kind)).toEqual(['visible', 'hidden', 'skill']);
     expect(d.goldenCandle).toEqual({ col: 38, row: 9 });
     expect(d.checkpoint).toEqual({ col: 96, row: 11 });
-    expect(d.goal).toEqual({ col: 160, row: 11 });
-    expect(d.foes).toHaveLength(10);
-    expect(d.candles).toHaveLength(29);
+    expect(d.goal).toEqual({ col: 314, row: 11 });
+    expect(d.foes).toHaveLength(19);
+    expect(d.candles).toHaveLength(101);
   });
 });
 

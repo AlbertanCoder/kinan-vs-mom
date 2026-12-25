@@ -12823,6 +12823,194 @@ function drawDinoFriend() {
   ctx.fillText(LV[L.i].dinoFriend === 'brachiosaurus' ? '🦕' : '🦖', x, y);
 }
 /* ============================================================
+   THE PLACES OF THE LONGER LEVELS 1-5 TO 2-4 (2026-12-25; an outside look at the game: a robot runs through them in 14 to 22 seconds).
+   Each got a new part between its second flag and its old ending. What is to see and to play with there stands here, one entry a level:
+     PLACE[level] = [{ at: [c0, r0, c1, r1], m: [l, t, r, b], blocks, paint(B, w, h), live(B, t, q) }, ...]
+        a picture behind these cells, painted once (x 0, y 0 is the corner of the first cell; m: how far it reaches out of them). blocks: true: it takes
+        the place of the blocks and shelves in them. live(): what moves on it, every frame; q.kx, q.ky: where Kinan is, in the picture's own dots
+     play: [[kind, col, row, { ... }], ...] in the level file: a toy of TOY below. Only paint, sound and words: no jump, no speed, no hurt is any different
+   The same painting serves both looks: B is a brush of whole dots with dark outlines in the new look (looks/kit.js), of smooth shapes without them in the original one.
+   ============================================================ */
+const PLACE = {}, TOY = {}, INK = '#1b1220';
+const TINY_NUM = { 0: '75557', 1: '26227', 2: '61247', 3: '61216', 4: '55711', 5: '74616', 6: '34757', 7: '71222', 8: '75757', 9: '75716' };
+const softBrush = (g) => {
+  const B = {
+    g: g, old: true,
+    R(c, x, y, w, h) { if (w > 0 && h > 0) { g.fillStyle = c; g.fillRect(x, y, w, h); } },
+    box(c, x, y, w, h) { B.R(c, x, y, w, h); B.R('rgba(255,255,255,.2)', x, y, w, 1); B.R('rgba(0,0,0,.18)', x, y + h - 2, w, 2); B.R('rgba(0,0,0,.1)', x + w - 2, y, 2, h - 2); },
+    poly(c, a) { g.fillStyle = c; g.beginPath(); for (let i = 0; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.closePath(); g.fill(); },
+    oval(c, x, y, rx, ry) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, 6.284); g.fill(); },
+    disc(c, x, y, r) { B.oval(c, x, y, r, r); },
+    ln(c, x0, y0, x1, y1, w) { g.strokeStyle = c; g.lineWidth = w || 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); },
+    hang(c, x0, y0, x1, y1, sag, step, at) { const n = Math.abs(x1 - x0), f = (i) => y0 + (y1 - y0) * i / n + Math.sin(i / n * Math.PI) * sag; if (c) { g.strokeStyle = c; g.lineWidth = 1; g.beginPath(); for (let i = 0; i <= n; i += 4) g.lineTo(x0 + i, f(i)); g.stroke(); } if (step && at) for (let i = Math.floor(step / 2), k = 0; i <= n; i += step) at(x0 + i, f(i), k++); },
+    text(s, x, y, c, k) { k = k || 1; for (const ch of String(s).toUpperCase()) { const f = TINY[ch] || TINY_NUM[ch] || TINY['?']; for (let r = 0; r < 5; r++) for (let q = 0; q < 3; q++) if (+f[r] & (4 >> q)) B.R(c, x + q * k, y + r * k, k, k); x += 4 * k; } return x; },
+    glow(c, x, y, r, a) { const k = g.createRadialGradient(x, y, 0, x, y, r); k.addColorStop(0, c); k.addColorStop(1, 'rgba(255,255,255,0)'); g.save(); g.globalAlpha = (a == null ? 1 : a) * 0.5; g.fillStyle = k; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); }
+  };
+  return B;
+};
+const placeBrush = (g, lk) => (lk && lookKit && lookKit.K.brush ? lookKit.K.brush(g, 1e9) : softBrush(g));
+/* a shape, an oval with a dark line round it (new look only) */
+const inkPoly = (B, c, a, o) => { if (!B.old) for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) B.poly(o || INK, a.map((v, k) => v + (k % 2 ? j : i))); B.poly(c, a); };
+const inkOval = (B, c, x, y, rx, ry, o) => { if (!B.old) B.oval(o || INK, x, y, rx + 1, ry + 1); B.oval(c, x, y, rx, ry); };
+const inkBox = (B, c, x, y, w, h) => B.box(c, x, y, w, h, INK);
+/* a board with words, on one or two posts down to `foot` */
+const signBoard = (B, s, x, y, c, k, foot, ink) => { const l = String(s).split('|'), w = Math.max(...l.map((q) => q.length)) * 4 * k + 7, h = l.length * 7 * k + 5; if (foot) for (const q of w > 60 ? [x + 6, x + w - 10] : [x + w / 2 - 2]) inkBox(B, '#8a6240', q, y + h, 4, foot - y - h); inkBox(B, c, x, y, w, h); l.forEach((q, i) => B.text(q, x + 4 + Math.round((w - 7 - q.length * 4 * k) / 2), y + 3 + i * 7 * k, ink || '#fff4dc', k)); return w; };
+/* leaves: a heap of round tufts, dark below, light on top; seeded, so it is the same tree every time */
+const leafy = (B, x, y, rx, ry, c, seed) => { const T4c = [mixCol(c, '#150d2a', 0.42), mixCol(c, '#150d2a', 0.18), c, mixCol(c, '#fff4a0', 0.26)], n = Math.round(rx / 5) + 4; for (let k = 0; k < 4; k++) for (let i = 0; i < n; i++) { const h = ((i * 73 + k * 31 + (seed || 0) * 17) % 97) / 97, a = (i + h * 0.5) / n * 6.283, d = k < 2 ? 0.72 : 0.5 - k * 0.05; const r = Math.max(4, ry * (0.42 - k * 0.075)); if (!k && !B.old) B.disc(INK, x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d + 2, r + 1); B.disc(T4c[k], x + Math.cos(a) * rx * d - k, y + Math.sin(a) * ry * d + 3 - k * 2.6, r); if (k === 3 && !B.old) B.R(T4c[2], x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d - 6, 3, 2); } B.oval(T4c[1], x, y + 1, rx * 0.72, ry * 0.7); for (let i = 0; i < n * 3; i++) { const a = i * 2.4, d = Math.sqrt((i + 0.5) / (n * 3)) * 0.86; const q = i % 3; B.R(T4c[q === 0 ? 0 : q === 1 ? 2 : 3], x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d - 1, 4 + q, 2); } };
+const mixCol = (a, b, f) => { const p = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), q = p(b); return '#' + p(a).map((v, i) => Math.round(v + (q[i] - v) * f).toString(16).padStart(2, '0')).join(''); };
+/* the original look's way of showing them (in the new look they are `dress` of the painting: looks/kit.js asks lookBridge().places) */
+let placePics = null;
+function placePaint(front) {
+  const list = PLACE[L.levelId]; if (!list) return;
+  if (!placePics || placePics.L !== L) { if (placePics) for (const c of placePics.c) if (c) c.width = 0; placePics = { L: L, c: [] }; }
+  const ox = Math.round(camX);
+  list.forEach((d, i) => {
+    if (!!d.blocks !== front) return;
+    const m = d.m || [0, 0, 0, 0], w = (d.at[2] - d.at[0] + 1) * T, h = (d.at[3] - d.at[1] + 1) * T, x = d.at[0] * T - ox, y = d.at[1] * T; if (x - m[0] > W + 4 || x + w + m[2] < -4) return;
+    if (d.paint) {
+      let c = placePics.c[i];   /* twice as fine as the level's dots: smooth shapes stay smooth on a big screen */
+      if (!c) { c = placePics.c[i] = document.createElement('canvas'); c.width = (w + m[0] + m[2]) * 2; c.height = (h + m[1] + m[3]) * 2; const g = c.getContext('2d'); g.scale(2, 2); g.translate(m[0], m[1]); d.paint(softBrush(g), w, h); }
+      const s = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; ctx.drawImage(c, x - m[0], y - m[1], w + m[0] + m[2], h + m[1] + m[3]); ctx.imageSmoothingEnabled = s;
+    }
+    if (d.live) { ctx.save(); ctx.translate(x, y); d.live(softBrush(ctx), reduced ? 0 : frame, placeQ(d.at)); ctx.restore(); }
+  });
+}
+const placeQ = (at) => ({ kx: P.x + P.w / 2 - at[0] * T, ky: P.y + P.h - at[1] * T, bolt: progress.lite });
+const placesOf = (id) => (PLACE[id] || []).map((d) => ({ at: d.at, m: d.m, deco: !d.blocks, paint: d.paint || (() => {}), live: d.live && ((B, t) => d.live(B, reduced ? 0 : t, placeQ(d.at))) }));
+/* the toys: set(q) at the start, tick(q, s) every step (s: mid, feet, ground, dead), back(B, q, x) behind Kinan, over(B, q, x) in front of him; x: where q.x is on the screen */
+const toySet = (def) => (def.play || []).map(([kind, col, row, o]) => { const q = Object.assign({ kind: kind, col: col, row: row, x: col * T, y: row * T, w: 8 }, o); if (TOY[kind].set) TOY[kind].set(q); return q; });
+function toyTick() { const s = { mid: P.x + P.w / 2, feet: P.y + P.h, ground: P.onGround, dead: !!P.dead, vx: P.vx }; for (const q of L.fun.play) if (Math.abs(q.x + q.w * 8 - s.mid) < q.w * 8 + 400) TOY[q.kind].tick(q, s); }
+function toyDraw(layer) { const ox = Math.round(camX), B = placeBrush(ctx, L.th && L.th.lk); for (const q of L.fun.play) { const x = q.x - ox, f = TOY[q.kind][layer]; if (f && x < W + 160 && x + q.w * T > -160) { ctx.save(); f(B, q, x); ctx.restore(); } } }
+const toyTune = (list, gap, vol) => list.forEach((f, i) => AudioSys.tone(f, 0.22, { type: 'triangle', vol: vol || 0.1, at: i * (gap || 0.07) }));
+/* rides (moving footholds, `rides:` in a level) with a picture of their own: look -> draw(B, m, x, y) */
+const RIDE_OWN = {};
+
+/* ---- 1-5 THE FRONT YARD goes on: the driveway, the sprinkler hill with a burrow in it, the tree house, the paddling pool, washing day ---- */
+const flowerOn = (B, x, y, h, c, f) => { const k = f || 0; B.ln('#3f8a3a', x, y, x + k, y - h, 1); B.R('#58a84a', x - 2, y - h * 0.4, 2, 1); B.R(c, x + k - 1, y - h - 3, 3, 1); B.R(c, x + k - 2, y - h - 2, 5, 1); B.R(c, x + k - 1, y - h - 1, 3, 1); B.R('#ffe08a', x + k, y - h - 2, 1, 1); };
+PLACE['1-5'] = [
+  { at: [135, 0, 164, 11], paint(B, w) {   /* THE DRIVEWAY: the garage stands open, everything the family owns is in it */
+    const y1 = 192, gx = 26, gw = 190, dark = B.old ? '#4a3a4c' : '#2c2036';
+    inkPoly(B, '#9a4a3c', [gx - 12, 92, gx + gw / 2, 40, gx + gw + 12, 92, gx + gw + 12, 98, gx - 12, 98]); for (let q = 0; q < 6; q++) B.ln(B.old ? 'rgba(60,20,20,.25)' : '#7c3830', gx + gw / 2 - 12 - q * 15, 48 + q * 8, gx + gw / 2 + 12 + q * 15, 48 + q * 8, 1); B.R('#d0705a', gx - 12, 92, gw + 24, 1);
+    inkBox(B, '#e8d8b0', gx, 98, gw, y1 - 98); for (let y = 104; y < y1; y += 7) B.R('rgba(120,80,40,.18)', gx, y, gw, 1);
+    B.R(INK, gx + 15, 107, gw - 30, y1 - 107); B.R(dark, gx + 17, 109, gw - 34, y1 - 109); B.glow('rgba(255,214,130,.8)', gx + gw / 2, 116, 70, 0.8); B.box('#f4f1e8', gx + 15, 102, gw - 30, 6); for (let q = 1; q < 6; q++) B.R('rgba(0,0,0,.15)', gx + 15 + q * 27, 102, 1, 6);
+    B.R('#c9ccd8', gx + gw / 2 - 1, 109, 1, 5); B.disc('#ffe9a0', gx + gw / 2, 116, 3);
+    /* the shelves: paint tins, skates, a globe, a box of Christmas lights */
+    for (const y of [133, 152]) B.box('#a87648', gx + 20, y, 58, 3); [['#5a90d8', 23], ['#e8465a', 32], ['#58b85a', 41], ['#f0c040', 50]].forEach(([c, x]) => { B.box('#c9ccd8', gx + x, 124, 7, 9); B.R(c, gx + x, 126, 7, 4); }); B.disc('#4aa0c8', gx + 67, 128, 5); B.R('#7ac86a', gx + 64, 126, 4, 3); B.box('#b8864a', gx + 23, 141, 24, 11); B.text('XMAS', gx + 26, 144, '#5a3a1e'); for (let q = 0; q < 5; q++) B.disc(['#ff6a6a', '#8ae08a', '#ffd35c'][q % 3], gx + 24 + q * 5, 140, 1); B.poly('#f4f1e8', [gx + 54, 143, gx + 60, 143, gx + 62, 148, gx + 68, 148, gx + 68, 150, gx + 54, 150]); B.R('#c9ccd8', gx + 53, 151, 16, 1);
+    /* tools on the wall, a sled, the hockey net, a red wagon */
+    B.ln('#c98a4a', gx + 88, 122, gx + 88, 160, 2); B.poly('#c9ccd8', [gx + 83, 160, gx + 94, 160, gx + 92, 176, gx + 85, 176]); B.ln('#c98a4a', gx + 100, 122, gx + 100, 172, 2); for (let q = 0; q < 5; q++) B.R('#7ab04a', gx + 95 + q * 2, 172, 1, 7); B.R('#7ab04a', gx + 95, 171, 10, 1);
+    B.R('#d8405a', gx + 114, 146, 2, 45); B.R('#d8405a', gx + 164, 146, 2, 45); B.R('#d8405a', gx + 114, 146, 52, 2); for (let q = 0; q < 9; q++) B.R('rgba(240,240,250,.4)', gx + 118 + q * 5, 149, 1, 42); for (let q = 0; q < 8; q++) B.R('rgba(240,240,250,.4)', gx + 116, 152 + q * 5, 48, 1); B.R(INK, gx + 136, 187, 8, 4);
+    inkBox(B, '#d8342c', gx + 26, 172, 44, 11); B.R('#ff8a7a', gx + 26, 172, 44, 2); for (const x of [34, 62]) { B.disc(INK, gx + x, 186, 6); B.disc('#c9ccd8', gx + x, 186, 3); } B.ln(INK, gx + 70, 176, gx + 82, 160, 2);
+    /* the hoop over the door, the trike and the bucket of chalk */
+    inkBox(B, '#f4f1e8', gx + gw / 2 - 15, 60, 30, 21); B.R('#e8465a', gx + gw / 2 - 6, 68, 12, 1); B.R('#e8465a', gx + gw / 2 - 6, 68, 1, 9); B.R('#e8465a', gx + gw / 2 + 5, 68, 1, 9); B.R('#f08a3c', gx + gw / 2 - 8, 79, 16, 2); for (let q = 0; q < 5; q++) B.ln('#f4f1e8', gx + gw / 2 - 7 + q * 3.5, 81, gx + gw / 2 - 4 + q * 2, 92, 1);
+    for (const [x, c] of [[232, '#f0c040'], [270, '#58a8d8']]) { inkOval(B, '#3f9a48', x + 6, 186, 13, 9); B.oval('#66c05a', x + 3, 182, 8, 4); for (let q = 0; q < 5; q++) B.R(q % 2 ? c : '#ffffff', x - 4 + q * 5, 181 + (q * 7) % 8, 2, 2); }
+    /* the lemonade stand's posts and what hangs on them */
+    for (const x of [324, 412]) inkBox(B, '#f4f1e8', x, 124, 4, 68); B.hang('#8a6240', 328, 134, 412, 134, 9, 14, (x, y, k) => B.poly(['#ff6fae', '#ffe08a', '#6fc8ff', '#8ae08a'][k % 4], [x - 4, y, x + 4, y, x, y + 7]));
+    signBoard(B, 'WET PAINT|ALMOST', 434, 160, '#f4f1e8', 1, 192, '#c8302c');
+  } },
+  { at: [156, 10, 159, 11], m: [2, 18, 2, 0], blocks: true, paint(B, w, h) {   /* the lemonade stand: a counter with a jug, lemons and a price a child made up */
+    inkBox(B, '#ffd84a', 0, 0, w, h); for (let x = 0; x < w; x += 16) B.R('#fff0a8', x, 5, 8, h - 5); inkBox(B, '#c98a4a', -2, 0, w + 4, 5); B.R('#1b1220', 7, 12, w - 14, 15); B.R('#f4f1e8', 8, 13, w - 16, 13); B.text('LEMONADE', 16, 14, '#3f8a3a'); B.text('2 HUGS', 20, 20, '#d8405a');
+    B.R(INK, 6, -15, 12, 15); B.R('#fff6b0', 7, -14, 10, 14); B.R('#ffe04a', 7, -9, 10, 9); B.R('#ffffff', 8, -13, 1, 11); B.R(INK, 18, -11, 3, 7); B.R('#8ad8f0', 9, -8, 3, 3); for (let q = 0; q < 3; q++) { B.R(INK, 26 + q * 9, -8, 7, 8); B.R('#dff4ff', 27 + q * 9, -7, 5, 7); B.R('#ffe04a', 27 + q * 9, -4, 5, 4); } inkOval(B, '#ffe04a', 56, -3, 4, 3); B.R('#7ab04a', 59, -6, 2, 2);
+  } },
+  { at: [155, 7, 160, 7], m: [2, 0, 2, 5], blocks: true, paint(B, w) { for (let q = 0; q < 12; q++) { const c = q % 2 ? '#ffffff' : '#ff6a5a'; B.R(INK, q * 8 - 1, 0, 10, 17); B.R(c, q * 8, 1, 8, 13); B.R(q % 2 ? '#d8d8e8' : '#c83c38', q * 8, 10, 8, 4); B.oval(c, q * 8 + 4, 14, 4, 4); } B.R('#ffffff', 0, 0, w, 2); } },
+  { at: [165, 0, 200, 11], paint(B) {   /* THE SPRINKLER HILL: a gnome, a hose, sunflowers as tall as Dad */
+    inkOval(B, '#3f9a48', 118, 142, 16, 7); B.oval('#66c05a', 114, 138, 10, 4); for (let q = 0; q < 7; q++) flowerOn(B, 104 + q * 5, 143, 5 + (q * 5) % 6, ['#ff7a9a', '#ffffff', '#ffd35c', '#b890ff'][q % 4]);
+    B.poly(INK, [240, 121, 249, 121, 245, 107]); B.poly('#e8465a', [241, 121, 248, 121, 245, 109]); B.R('#f2c4a0', 241, 121, 8, 5); B.poly('#ffffff', [240, 125, 250, 125, 245, 134]); B.box('#4a78c8', 240, 131, 10, 13); B.R(INK, 243, 122, 1, 1); B.R(INK, 246, 122, 1, 1);
+    B.ln('#2f8a5a', 180, 143, 232, 143, 2); B.ln('#2f8a5a', 232, 143, 236, 139, 2);
+    /* the wheelbarrow and the row of sunflowers */
+    inkPoly(B, '#c83c38', [446, 162, 486, 162, 478, 178, 454, 178]); B.R('#ff8a7a', 447, 162, 38, 2); inkOval(B, '#6a4428', 466, 161, 17, 4); for (let q = 0; q < 6; q++) flowerOn(B, 453 + q * 5, 160, 6 + (q * 7) % 8, ['#ff9ac0', '#ffd35c', '#ffffff'][q % 3]); B.ln('#8a6240', 484, 164, 504, 158, 2); B.disc(INK, 452, 185, 6); B.disc('#c9ccd8', 452, 185, 2); B.R(INK, 478, 178, 2, 14);
+  }, live(B, t, q) { for (let i = 0; i < 4; i++) { const x = 522 + i * 15, h = 62 + (i * 23) % 26, k = Math.max(-1, Math.min(1, (q.kx - x) / 90)) * 3 + Math.sin(t / 40 + i) * 2; B.ln('#3f8a3a', x, 192, x + k * 0.5, 192 - h, 3); B.R('#58a84a', x - 7, 192 - h * 0.45, 8, 3); B.R('#58a84a', x + 2, 192 - h * 0.62, 7, 3); inkOval(B, '#f6b83a', x + k, 188 - h, 10, 10, '#a86a14'); B.disc('#ffd86a', x + k, 188 - h, 7); B.disc('#6a4020', x + k, 188 - h, 4); B.R('#ffffff', x + k - 2, 187 - h, 1, 1); B.R('#ffffff', x + k + 2, 187 - h, 1, 1); } } },   /* (the sunflowers turn their faces after him) */
+  { at: [177, 12, 190, 13], paint(B, w, h) {   /* the burrow under the hill: a family of rabbits lives here, and has gone shopping */
+    B.R(B.old ? '#6a4630' : '#3a2230', 0, 0, w, h); for (let q = 0; q < 24; q++) B.R('rgba(255,200,140,.08)', (q * 53) % w, (q * 17) % h, 6, 2); B.glow('rgba(255,196,110,.9)', 46, 14, 44, 0.9);
+    B.oval(INK, 14, 32, 11, 21); B.oval('#a8683c', 14, 32, 9, 19); B.disc('#ffd84a', 20, 24, 1); B.oval('#dff4ff', 14, 19, 3, 3);
+    B.R(INK, 43, 0, 1, 6); B.poly('#ffd84a', [39, 10, 49, 10, 47, 5, 41, 5]); B.box('#a87648', 60, 13, 42, 2); for (let q = 0; q < 6; q++) { B.poly('#ff8a3c', [62 + q * 7, 13, 66 + q * 7, 13, 64 + q * 7, 4]); B.R('#58b84a', 63 + q * 7, 1, 2, 4); }
+    B.box('#c98a4a', 29, 7, 12, 12); B.R('#fff4dc', 31, 9, 8, 8); B.R('#b0a0b8', 33, 9, 1, 3); B.R('#b0a0b8', 36, 9, 1, 3); B.disc('#b0a0b8', 35, 14, 2);
+    B.box('#a87648', 66, 24, 24, 3); B.R('#7a5030', 69, 27, 2, 5); B.R('#7a5030', 85, 27, 2, 5); B.R('#ffffff', 74, 20, 5, 4); B.oval('#d8405a', 58, 30, 6, 3); B.oval('#4a90d8', 97, 30, 6, 3); B.text('BACK SOON', 112, 8, '#e8c8a0'); for (let q = 0; q < 5; q++) B.ln('#7a5038', 160 + q * 13, 0, 157 + q * 13, 7 + (q * 5) % 9, 1);
+  } },
+  { at: [201, 0, 230, 11], m: [0, 90, 60, 0], paint(B) {   /* THE TREE HOUSE: a maple with a cabin in its crown */
+    const bark = '#8a5a38', dk = '#5c3a28';
+    leafy(B, 250, -36, 110, 46, '#4a9a42', 3); leafy(B, 150, -2, 52, 28, '#4a9a42', 5); leafy(B, 352, 2, 58, 30, '#4a9a42', 7);
+    inkPoly(B, bark, [226, 192, 234, 150, 233, 68, 270, 68, 268, 150, 280, 192, 262, 186, 252, 192, 240, 186]); B.poly(dk, [262, 68, 270, 68, 268, 150, 280, 192, 266, 187, 259, 150]); for (let q = 0; q < 12; q++) B.R(q % 2 ? dk : '#a87448', 238 + (q * 11) % 24, 78 + q * 9, 2, 6 + q % 5); B.oval(dk, 249, 118, 5, 7); B.oval(INK, 249, 119, 3, 5);
+    inkPoly(B, bark, [264, 76, 268, 62, 376, 58, 376, 64, 290, 74]); inkPoly(B, bark, [236, 128, 236, 116, 162, 108, 128, 126, 128, 130, 164, 116]); inkPoly(B, bark, [236, 160, 236, 150, 116, 144, 64, 150, 64, 154, 116, 151]);
+    /* the cabin: planks, a round window, a red roof, a flag, a rope ladder */
+    inkBox(B, '#c98a52', 204, 12, 88, 52); for (let y = 19; y < 62; y += 8) B.R('rgba(90,50,20,.35)', 204, y, 88, 1); for (let q = 0; q < 8; q++) B.R('rgba(90,50,20,.3)', 212 + (q * 31) % 76, 12 + (q % 6) * 8, 1, 8);
+    inkPoly(B, '#c8443c', [194, 13, 248, -20, 302, 13, 302, 17, 194, 17]); B.R('#ff8a7a', 196, 12, 104, 1); for (let q = 0; q < 3; q++) B.ln('rgba(60,10,20,.35)', 238 - q * 14, -8 + q * 8, 258 + q * 14, -8 + q * 8, 1);
+    B.disc(INK, 226, 36, 9); B.disc('#ffe9a0', 226, 36, 7); B.R('#8a5a38', 225, 29, 2, 14); B.R('#8a5a38', 219, 35, 14, 2); B.R(INK, 256, 26, 22, 38); B.R('#7a4a2c', 258, 28, 18, 36); B.disc('#ffd84a', 272, 47, 1);
+    for (const x of [200, 214]) B.ln('#d8b878', x, 66, x, 176, 1); for (let y = 74; y < 176; y += 9) B.box('#c98a52', 199, y, 17, 3);
+    leafy(B, 196, -8, 26, 14, '#5cb04c', 2); leafy(B, 304, -6, 26, 14, '#5cb04c', 9);
+    /* what lies about at its foot: a ball, a telescope box, toadstools */
+    inkOval(B, '#e8465a', 92, 185, 7, 7); B.R('#ffffff', 86, 184, 13, 2); for (const [x, h] of [[300, 9], [312, 6], [150, 7]]) { B.R('#f4ecd8', x - 1, 192 - h, 3, h); inkOval(B, '#e8465a', x, 191 - h, 5, 3); B.R('#ffffff', x - 2, 189 - h, 1, 1); B.R('#ffffff', x + 2, 190 - h, 1, 1); }
+  }, live(B, t) { const k = Math.sin(t / 14) * 2; B.R('#c9ccd8', 247, -46, 2, 28); B.poly('#ffd84a', [249, -45, 268 + k, -40, 249, -34]); B.R(INK, 254, -41, 2, 2); B.R(INK, 254, -38, 5, 1); } },
+  { at: [205, 9, 207, 9], blocks: true, paint: (B, w) => plankOn(B, w) }, { at: [209, 7, 211, 7], blocks: true, paint: (B, w) => plankOn(B, w) }, { at: [213, 4, 219, 4], blocks: true, paint: (B, w) => { plankOn(B, w); for (let x = 6; x < w; x += 18) B.R('#8a5a38', x, 9, 4, 6); B.R('#8a5a38', 33, 2, 45, 7); B.text('TOP SECRET', 36, 3, '#ffe9a0'); } },
+  { at: [231, 0, 250, 11], paint(B) {   /* THE PADDLING POOL: a parasol, two chairs, a beach bag */
+    B.box('#f4f1e8', 63, 104, 3, 88); for (let q = 0; q < 6; q++) { const a = 24 + q * 14; inkPoly(B, q % 2 ? '#ffffff' : '#3fa0d8', [65, 88, a, 112, a + 14, 112]); } B.disc('#f0c040', 65, 87, 3);
+    for (const [x, c] of [[24, '#ff8a5a'], [262, '#58b85a']]) { B.ln('#c98a4a', x, 191, x + 16, 158, 2); B.ln('#c98a4a', x + 22, 191, x + 4, 172, 2); inkPoly(B, c, [x + 12, 150, x + 18, 152, x + 8, 178, x + 24, 180, x + 24, 184, x + 1, 181]); B.ln('#ffffff', x + 13, 158, x + 6, 176, 1); }
+    inkBox(B, '#ff9ac0', 286, 178, 20, 14); B.ln(INK, 289, 178, 296, 169, 1); B.ln(INK, 303, 178, 296, 169, 1); B.R('#ffffff', 289, 183, 14, 2); B.disc('#ffe08a', 293, 175, 3);
+    signBoard(B, 'NO DIVING|SPLASHING OK', 112, 158, '#3f78c0', 1, 192);
+  } },
+  { at: [251, 0, 290, 11], paint(B) {   /* WASHING DAY: the line over the three bumps */
+    for (const x of [8, 210, 412, 614]) { inkBox(B, '#e8e4f0', x, 86, 4, 106); inkBox(B, '#e8e4f0', x - 10, 84, 24, 4); }
+    inkBox(B, '#c98a52', 584, 176, 26, 14); for (let q = 0; q < 5; q++) B.R('rgba(80,40,10,.35)', 587 + q * 5, 178, 2, 10); B.oval('#f4f1ff', 597, 175, 11, 4);
+  }, live(B, t, q) {
+    for (let s = 0; s < 3; s++) { const x0 = 10 + s * 202, W1 = [['tee', '#e8465a'], ['sock', '#ffe08a'], ['pants', '#4a78c8'], ['sheet', '#e8e4ff'], ['sock', '#8ae08a'], ['dress', '#ff9ac0'], ['tee', '#58a8d8'], ['sock', '#ff8a5a'], ['sheet', '#ffe9b8']];
+      B.hang('#f4f1e8', x0, 88, x0 + 202, 88, 12, 34, (x, y, k) => { const [d, c] = W1[(k + s * 4) % 9], near = Math.abs(q.kx - x) < 40 ? 5 : 2, w = Math.sin(t / 16 + x / 25) * near; y += 1;
+        if (d === 'tee') B.poly(c, [x - 11, y + 5, x - 6, y, x + 6, y, x + 11, y + 5, x + 7, y + 9, x + 7 + w, y + 24, x - 7 + w, y + 24, x - 7, y + 9]); else if (d === 'pants') B.poly(c, [x - 7, y, x + 7, y, x + 8 + w, y + 28, x + 2 + w, y + 28, x, y + 10, x - 2 + w, y + 28, x - 8 + w, y + 28]); else if (d === 'dress') B.poly(c, [x - 5, y, x + 5, y, x + 11 + w, y + 27, x - 11 + w, y + 27]); else if (d === 'sheet') { B.poly(c, [x - 14, y, x + 14, y, x + 14 + w, y + 32, x - 14 + w, y + 32]); B.poly('rgba(120,110,190,.25)', [x - 2, y, x + 2, y, x + 3 + w, y + 32, x - 1 + w, y + 32]); } else B.poly(c, [x - 3, y, x + 3, y, x + 3 + w, y + 12, x + 9 + w, y + 14, x + 9 + w, y + 18, x - 3 + w, y + 18]);
+        B.R('#c98a4a', x - 5, y - 3, 2, 5); B.R('#c98a4a', x + 4, y - 3, 2, 5); }); }
+  } }
+];
+function plankOn(B, w) { B.R(INK, -1, 0, w + 2, 10); for (let x = 0; x < w; x += 24) { const n = Math.min(24, w - x); B.box('#c98a52', x, 1, n, 8); B.R('#5c3a28', x + 2, 4, 1, 1); B.R('#5c3a28', x + n - 4, 4, 1, 1); } B.R('#e8b47a', 0, 1, w, 1); }
+/* a chalk hopscotch on the ground: every square he touches lights up and plays a note, one higher than the last; all of them: a cheer */
+TOY.hop = {
+  set(q) { q.w = q.n * 2; q.lit = new Array(q.n).fill(0); q.seen = new Set(); q.on = -1; q.won = 0; },
+  tick(q, s) {
+    for (let i = 0; i < q.n; i++) if (q.lit[i] > 0) q.lit[i]--; if (q.won > 0) q.won--;
+    const k = s.ground && !s.dead && Math.abs(s.feet - q.y) < 3 ? Math.floor((s.mid - q.x) / 32) : -1, on = k >= 0 && k < q.n ? k : -1;
+    if (on !== q.on && on >= 0) {
+      if (on === 0) q.seen.clear(); q.seen.add(on); q.lit[on] = 40; AudioSys.tone([392, 440, 523, 587, 659, 784, 880, 1047][on % 8], 0.2, { type: 'triangle', vol: 0.15 }); part(s.mid, q.y - 4, { vx: 0, vy: -0.8, g: 0, life: 26, size: 2, color: '#ffffff' });
+      if (q.seen.size === q.n) { q.seen.clear(); q.won = 120; pop(P.x - 14, P.y - 22, q.end || 'HOPSCOTCH!', 90, '#ffe08a'); toyTune([523, 659, 784, 1047, 1319]); sparks(s.mid, P.y, 20, ['#ff9ac0', '#ffe08a', '#8ad8ff', '#fff']); }
+    } q.on = on;
+  },
+  back(B, q, x) {
+    const C = ['#ff9ac0', '#ffd86a', '#8ad8ff', '#a8e88a', '#c8a8ff', '#ffb07a', '#ff9ac0', '#ffd86a'], y = q.y;
+    B.R(INK, x - 26, y - 1, q.n * 32 + 52, 20); B.R('#b8bcc8', x - 25, y, q.n * 32 + 50, 18); B.R('#dfe2ea', x - 25, y, q.n * 32 + 50, 3); B.R('#8a90a0', x - 25, y + 15, q.n * 32 + 50, 3); for (let i = -1; i < q.n / 2 + 1; i++) B.R('#9aa0b0', x + i * 64 + 15, y + 3, 1, 12);
+    for (let i = 0; i < q.n; i++) { const a = x + i * 32, l = q.lit[i] > 0 || q.won && (q.won >> 3) % q.n === i, c = C[i % 8]; if (l) { B.R(c, a + 2, y + 3, 28, 12); B.glow(c, a + 16, y + 4, 26, 0.6); } for (const [p, r, w, h] of [[1, 3, 30, 1], [1, 14, 30, 1], [1, 3, 1, 12], [30, 3, 1, 12]]) B.R(l ? '#ffffff' : c, a + p, y + r, w, h); B.text(String(i + 1), a + 13, y + 4, l ? '#1b1220' : '#5a6070', 2); }
+  }
+};
+/* a lawn sprinkler: its fan of water swings to and fro with a rainbow in it; under it he gets wet and laughs about it */
+TOY.spray = {
+  set(q) { q.w = 1; q.t = 0; q.wet = 0; q.said = 0; },
+  tick(q, s) {
+    q.t++; if (q.wet > 0) q.wet--; if (q.said > 0) q.said--; const d = s.mid - q.x - 8, a = Math.sin(q.t / 70) * 0.9;   /* where the fan points */
+    if (!s.dead && Math.abs(d) < q.r * T && s.feet > q.y - 84 && s.feet < q.y + 60 && Math.abs(d / (q.r * T) - a) < 0.5) {
+      if (!q.wet && !q.said) { q.said = 260; pop(P.x - 8, P.y - 16, 'SPLISH SPLASH!', 60, '#8ad8ff'); AudioSys.noise(0.4, { filter: 'bandpass', freq: 1800, vol: 0.07 }); toyTune([784, 988, 1175, 1568], 0.06, 0.06); } q.wet = 90;
+    }
+    if (q.wet && q.t % 6 === 0) part(s.mid + rand(-5, 5), P.y + rand(2, 12), { vx: 0, vy: 0.4, g: 0.12, life: 18, size: 1, color: '#8ad8ff' });
+  },
+  back(B, q, x) {
+    const g = B.g, cx = x + 8, y = q.y - 6, a = Math.sin(q.t / 70) * 0.9, R0 = q.r * T; if (!progress.lite) ['#ff6a6a', '#ffb04a', '#ffe86a', '#7ae08a', '#6ab8ff', '#b88aff'].forEach((c, i) => { g.globalAlpha = 0.24 + (q.wet ? 0.24 : 0); g.strokeStyle = c; g.lineWidth = 3.2; g.beginPath(); g.arc(cx, y + 26, R0 * 0.82 - i * 3, Math.PI * 1.04, Math.PI * 1.96); g.stroke(); }); g.globalAlpha = 1;
+    for (let j = 0; j < 7; j++) { const an = a + (j - 3) * 0.12, vx = Math.sin(an) * 3.1, vy = -5.2 + Math.abs(j - 3) * 0.12; for (let i = progress.lite ? 3 : 1; i < 13; i++) { const u = (i + (q.t * 0.25 + j * 0.37) % 1) * 4.2, X = cx + vx * u * 0.8, Y = y + vy * u * 0.62 + 0.042 * u * u; if (Y > y + 44) break; B.R(i % 3 ? 'rgba(190,236,255,.85)' : '#ffffff', X, Y, i % 3 ? 1 : 2, 2); } }
+    B.box('#f0c040', cx - 5, y, 10, 4); B.box('#3fa0d8', cx - 8, y + 4, 16, 3); B.R(INK, cx - 1, y - 2, 2, 2);
+  }
+};
+/* a paddling pool let into the lawn: its floor is two blocks down. A splash when he falls in, rings where he wades; the rubber ducks (rides, look 'duck') quack when he lands on one */
+TOY.pool = {
+  set(q) { q.t = 0; q.in = false; q.rings = []; q.drip = 0; q.duck = null; },
+  tick(q, s) {
+    q.t++; const inx = s.mid > q.x && s.mid < q.x + q.w * T, wet = inx && s.feet > q.y + 8; q.rings = q.rings.filter((r) => ++r.t < 46);
+    if (wet && !q.in) { AudioSys.noise(0.35, { filter: 'lowpass', freq: 1300, vol: 0.13 }); pop(P.x - 4, q.y - 20, 'SPLASH!', 40, '#8ad8ff'); for (let i = 0; i < 16; i++) part(s.mid + rand(-6, 6), q.y + 4, { vx: rand(-1.5, 1.5), vy: rand(-3, -1), life: 30, size: 2, color: i % 3 ? '#8ad8ff' : '#ffffff' }); }
+    if (wet) { q.drip = 80; if (q.t % 14 === 0 && Math.abs(s.vx) > 0.4) q.rings.push({ x: s.mid - q.x, t: 0 }); } else if (q.drip > 0 && --q.drip % 7 === 0) part(s.mid + rand(-5, 5), s.feet - 6, { vx: 0, vy: 0.5, life: 14, size: 1, color: '#8ad8ff' });
+    q.in = wet; const m = P.rideM && P.rideM.look === 'duck' ? P.rideM : null; if (m && m !== q.duck) { pop(m.x + 6, m.y - 26, 'QUACK!', 36, '#ffe08a'); AudioSys.tone(620, 0.09, { type: 'sawtooth', vol: 0.06, slide: 380 }); AudioSys.tone(560, 0.1, { type: 'sawtooth', vol: 0.05, slide: 330, at: 0.12 }); } q.duck = m;
+  },
+  back(B, q, x) { const w = q.w * T; B.R('#2f86c0', x, q.y + 4, w, 28); for (let i = 0; i < w; i += 16) { B.R('rgba(255,255,255,.12)', x + i, q.y + 4, 8, 28); B.disc(['#ffd84a', '#ff9ac0', '#8ae08a'][(i / 16) % 3], x + i + 8, q.y + 22, 3); } B.R('#1f5f94', x, q.y + 29, w, 3); },
+  over(B, q, x) {
+    const w = q.w * T, y = q.y + 7, m = reduced ? 0 : q.t; B.R('rgba(90,190,240,.42)', x, y, w, 25); for (let i = 0; i < w; i += 4) { const h = Math.round(Math.sin((i + m * 0.8) / 9) + Math.sin((i - m * 0.5) / 5) * 0.6); B.R('#d8f6ff', x + i, y - 1 + h, 4, 1); B.R('rgba(150,220,255,.8)', x + i, y + h, 4, 2); }
+    for (const r of q.rings) { B.R('rgba(255,255,255,' + (0.8 - r.t / 60) + ')', x + r.x - r.t / 2, y + 1, 5, 1); B.R('rgba(255,255,255,' + (0.8 - r.t / 60) + ')', x + r.x + r.t / 2 - 5, y + 1, 5, 1); }
+    for (const a of [x - 7, x + w - 3]) { B.R(INK, a - 1, q.y - 7, 12, 9); B.R('#ff6a9a', a, q.y - 6, 10, 7); B.R('#ffb8d0', a + 1, q.y - 6, 8, 2); B.R('#ffffff', a + 3, q.y - 3, 4, 2); }
+  }
+};
+RIDE_OWN.duck = (B, m, x, y) => { const w = m.w, k = reduced ? 0 : Math.round(Math.sin(frame / 18 + m.x0) * 1); y += 2; inkOval(B, '#ffd23c', x + w / 2 - 2, y + 7, w / 2, 7); B.oval('#fff09a', x + w / 2 - 4, y + 3, w / 2 - 5, 2.5); inkOval(B, '#ffd23c', x + w - 5, y - 8 + k, 7, 6); B.R('#ff8a3c', x + w + 1, y - 8 + k, 6, 3); B.R(INK, x + w - 3, y - 11 + k, 2, 2); B.poly('#f0b020', [x + 6, y + 6, x + 18, y + 5, x + 14, y + 11]); B.R('#fff6c0', x + 2, y - 1, w - 14, 1); };
+RIDE_OWN.tyre = (B, m, x, y) => { const w = m.w, c = x + w / 2; inkOval(B, '#3a3846', c, y + 7, w / 2 + 1, 8); B.oval('#5a586a', c, y + 4, w / 2 - 3, 3); B.oval(B.old ? '#7fae78' : '#241c30', c, y + 8, w / 2 - 8, 3); for (let q = 0; q < 6; q++) B.R('#23212c', x + 2 + q * 5, y + 11, 2, 2); B.R('#8a889a', x + 5, y, w - 10, 1); };
+/* ---- (the end of the places of the longer levels) ---- */
+/* ============================================================
    LITTLE THINGS OF THE FIRST FOUR LEVELS (2026-12-25; the owner: 1-1 to 1-4 were over in a quarter of a minute). Their new middle
    parts bring a few toys along, and the level file names them (levels/w01/l01.js .. l04.js, docs/LEVEL-AUTHORING.md §3):
      flags: [[col, row], ...]       more checkpoints: the same flag, the same words (row: the one he stands in, 11 on the floor)
@@ -12833,16 +13021,16 @@ function drawDinoFriend() {
 const FUN_HZ = { c: 262, d: 294, e: 330, f: 349, g: 392, a: 440, b: 494, C: 523, D: 587, E: 659, F: 698, G: 784 };
 const FUN_KEY = { c: '#e8465a', d: '#f08a3c', e: '#f0c040', f: '#58b85a', g: '#3fa0d8', a: '#5a6ad8', b: '#9a5ac8', C: '#e8465a', D: '#f08a3c', E: '#f0c040', F: '#58b85a', G: '#3fa0d8' };
 function funSet(def) {
-  if (!def.flags && !def.notes && !def.hot) return null;
+  if (!def.flags && !def.notes && !def.hot && !def.play) return null;
   const N = def.notes, Q = def.hot;
   return {
-    flags: (def.flags || []).map(([c, r]) => ({ tx: c, ty: r, x: c * T })),
+    flags: (def.flags || []).map(([c, r]) => ({ tx: c, ty: r, x: c * T })), play: toySet(def),   /* (play: the longer levels' toys, block "THE PLACES OF THE LONGER LEVELS") */
     notes: N ? { x: N.col * T, y: (N.row || 12) * T, tune: N.tune, on: -1, lit: N.tune.split('').map(() => 0), seen: new Set(), end: N.end || '' } : null,
     hot: Q ? { x0: Q.from * T, x1: (Q.to + 1) * T, y: (Q.row || 12) * T, word: Q.word || 'HOT!', end: Q.end || '', clean: false, last: 0, cool: 0, smoke: 0, won: 0 } : null
   };
 }
 function funTick() {
-  const F = L.fun, feet = P.y + P.h, mid = P.x + P.w / 2;
+  const F = L.fun, feet = P.y + P.h, mid = P.x + P.w / 2; if (F.play.length) toyTick();
   for (const q of F.flags) if (P.x > q.x && !(cpHit && spawn.x >= q.x)) {
     cpHit = true; spawn = { x: q.x, y: (q.ty - 1) * T };
     SFX.flag(); toast('<b>CHECKPOINT!</b> 🚩 Saved.', 1300);
@@ -12888,6 +13076,7 @@ function funTick() {
 function funDraw(lk) {
   const F = L.fun, ox = Math.round(camX), R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
   for (const q of F.flags) if (q.x - ox > -20 && q.x - ox < W + 20) cpFlag(q.tx, q.ty, cpHit && spawn.x >= q.x);
+  if (!lk) placePaint(true); if (F.play.length) toyDraw('back');
   const A = !lk && FUN_SKIN[L.levelId];
   if (A) for (const [a, r, b, q, kind, c] of A) { const x = a * T - ox, w = (b - a + 1) * T; if (x < W + 24 && x + w > -24) { ctx.save(); ctx.translate(x, r * T); SKIN[kind](FB, w, (q - r + 1) * T, c); ctx.restore(); } }
   const H = F.hot;
@@ -13119,7 +13308,7 @@ FUN_BACK['1-4'] = [
   }]
 ];
 function funBack() {
-  const Q = FUN_BACK[L.levelId]; if (!Q) return;
+  placePaint(false); const Q = FUN_BACK[L.levelId]; if (!Q) return;
   const ox = Math.round(camX);
   for (const [a, b, paint] of Q) {
     const x = a * T - ox, w = (b - a + 1) * T; if (x > W + 24 || x + w < -24) continue;
@@ -22488,7 +22677,7 @@ const LOOK_KEY = 'kinan-look', lookOn = () => store.get(LOOK_KEY, 1) === 1;
 { const m = /[?&]look=([01])/.exec(location.search); if (m) store.set(LOOK_KEY, Number(m[1])); }
 let lookKit = null; const lookP = {}, lookBad = {};   /* lookBad: paintings that could not even be made (until the next visit). One that breaks while it is drawn: draw(), L.lookOff */
 function lookBridge() {
-  return { solid: solid, tileAt: tileAt, isSlope: isSlope, reduced: reduced, get L() { return L; }, get ctx() { return ctx; }, get camX() { return camX; }, get camY() { return camY; }, get W() { return W; }, get H() { return H; }, get VT() { return VT; }, get frame() { return frame; }, get lite() { return !!progress.lite; }, get P() { return P; }, glowDisc: glowDisc };
+  return { solid: solid, tileAt: tileAt, isSlope: isSlope, reduced: reduced, get L() { return L; }, get ctx() { return ctx; }, get camX() { return camX; }, get camY() { return camY; }, get W() { return W; }, get H() { return H; }, get VT() { return VT; }, get frame() { return frame; }, get lite() { return !!progress.lite; }, get P() { return P; }, glowDisc: glowDisc, places: placesOf };
 }
 function lookWarm(world, mine) {   /* fetched while he reads the map */
   const w = 'w' + String(world).padStart(2, '0'); if (!lookOn() && !mine || !(world >= 1 && world <= 15)) return null;
@@ -27066,7 +27255,7 @@ function drawFrame() {
   drawShots();
   if (L.arena) drawArenaShots();
   if (L.arena && L.arena.xf) XF[L.arena.K.xf].front(L.arena, Math.round(camX));   /* the Christmas finales: what is in front of Kinan */
-  drawWorld5Fx();
+  drawWorld5Fx(); if (L.fun && L.fun.play.length) toyDraw('over');   /* (the paddling pool's water, over his feet) */
   if (L.authored) drawTwistsOver();   /* World 7: wind streaks, the splash, Drizzle's storm, the umbrella over a floating Kinan */
   if (!th.lk) drawStageWeather();
   if (L.mine && BE) BE.makers.weather();
@@ -28258,6 +28447,7 @@ const RIDE_LOOK = { cloud: ['#eef4ff', '#ffffff', '#9fb0dc', '#c9d6f4'], puff: [
   wood: ['#a8743f', '#e0b070', '#4a2f18', '#6b4423'], girder: ['#e8923a', '#ffc987', '#8a4a14', '#5a5f6a'], wafer: ['#d9a066', '#ffe9c9', '#8a5428', '#ffffff'], bone: ['#e6dcc0', '#fffaf0', '#8f8468', '#c9b88a'], lantern: ['#c23a48', '#ffb0a0', '#5a1420', '#f6c445'], tray: ['#c9ced6', '#ffffff', '#6a7280', '#e8364b'], cuckoo: ['#7a4a2a', '#c98a4e', '#2f1a0e', '#f6c445'] };
 function rideDraw(m, x, y) {
   if (m.ride === 't4') { T4[m.toy.k].pad(m, x, y); return; }   /* a toy of Christmas World 4 */
+  if (RIDE_OWN[m.look]) { RIDE_OWN[m.look](placeBrush(ctx, L.th && L.th.lk), m, x, y); return; }   /* the longer levels' own: a rubber duck, a tyre ... */
   if (m.look === 'w3' || m.own) return;   /* (World 3's toys, and the climbs of Worlds 12-15, draw themselves) */
   const C = RIDE_LOOK[m.look] || RIDE_LOOK.wood, w = m.w, R = (c, a, b, p, q) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, p, q); };
   let sh = 0;
@@ -30049,6 +30239,7 @@ function drawBoat10(m, x, y) {   /* World 10's boats: the little tour boat (whit
   }
 }
 function drawMover10(m, x, y) {   /* a neon sign, the yellow outside elevator, a platform riding a clock hand */
+  if (RIDE_OWN[m.look]) { RIDE_OWN[m.look](placeBrush(ctx, L.th && L.th.lk), m, x, y); return; }   /* the longer levels' own (1-6: a studio lamp) */
   const tw = L.tw;
   if (m.kind === 'neon') {
     const hue = ['#ff3df0', '#00ffd0', '#f6c445'][((m.x0 / T) | 0) % 3], ph = (tw.t + m.ph) % m.per;
