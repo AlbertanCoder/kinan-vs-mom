@@ -1188,7 +1188,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .nyfilm{position:fixed;inset:0;background:#05060f;z-index:5;display:grid;place-items:center;cursor:pointer}.nyfilm canvas{width:min(100vw,180vh);height:auto;max-height:100vh;image-rendering:pixelated;object-fit:contain}
 .nysub{position:absolute;left:50%;transform:translateX(-50%);bottom:max(4vh,env(safe-area-inset-bottom));width:max-content;max-width:min(760px,90vw);text-align:center;color:#fff;font-size:clamp(16px,3.4vh,24px);line-height:1.3;font-weight:700;background:rgba(10,12,34,.82);border-radius:10px;padding:8px 14px}.nysub:empty{display:none}.nysub b{color:#ffd84a}
 .pad.nyunder .dpad,.pad.nyunderr .acts{opacity:.22;transition:opacity .2s}.pad.nyshow .dpad{opacity:.16!important}.pad.nyshow .acts{opacity:.4!important}.pad.nyshow #powBtn{visibility:hidden}html.fill:has(.stage:is(.bosstalk,.bossmode) .bossline:not([hidden])) .keys{visibility:hidden}
-.nyfilm .nyskip{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));min-height:44px;font-size:15px}.nytap{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));color:#ffe9a8;background:rgba(10,12,34,.72);border-radius:8px;padding:6px 10px;font-size:14px;letter-spacing:.04em;pointer-events:none}
+.nyfilm .nyskip{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));min-height:44px;font-size:15px}.nytap{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));color:#ffe9a8;background:rgba(10,12,34,.72);border-radius:8px;padding:6px 10px;font-size:14px;letter-spacing:.04em;pointer-events:none;animation:nytapgo .8s 4s forwards}@keyframes nytapgo{to{opacity:0}}html:is(.sideways,.fill):not(.uprightplay):has(.pad:not([hidden])) .stage.s2play.nyeplay:is(.bossmode,.bosstalk) .bossline{max-width:calc(100% - 2 * (2 * clamp(80px,11vw,128px) + 32px))!important;font-size:14px!important}
 .stage.s2play.nyeplay .bossline{font-size:clamp(13px,2vw,19px)!important;padding:5px 12px}.stage.s2play.nyeplay .toast{font-size:clamp(13px,1.9vw,18px)!important}.stage.nyeplay:not(.bossmode):has(.bossline:not([hidden])) .toast{visibility:hidden}
 #owHost.nyemap .storysub,html.sideways #owHost.nyemap .storysub{font-size:clamp(14px,2.1vw,20px);padding:4px 12px}
 .titlego .modebtn .mico{display:grid;place-items:center;width:58px}.titlego .modebtn .uipic{width:54px;height:54px}
@@ -5031,7 +5031,7 @@ function storyPetJoin(petId) {
 function storyLevelClear() {
   if (!STORY || !L || !L.authored) return;
   const ids = (STORY.clear[L.levelId] || []).filter((id) => PET_JOIN_IDS.indexOf(id) < 0 && !Story.heard(id) && !Story.has(id));
-  if (ids.length) Story.add(ids, 'story', true); else Story.bark('clear');
+  if (ids.length) Story.add(ids, 'story', true); else if (!L.nyShow) Story.bark('clear');   /* (not over the last fireworks) */
 }
 /* Robin's dad joke for this level (Worlds 3-5): at the checkpoint, or 40% in when there is none. Never waits for anything */
 function storyJokeCheck() {
@@ -11791,7 +11791,7 @@ function glitchyShowWay(sp) {
       L.helperTiles.push({ tx: c, ty: r });
       made++;
     }
-    toX = (c1 + 3) * T;
+    toX = (c1 + 3) * T; L.helpWall = isNye(L.levelId) && solid(c1 + 1, r - 5);   /* (some toys of New Year's Eve end on a high wall: there he only cannot fall any more) */
   }
   for (const f of foes) if (f.alive && Math.abs(f.x - sp.x) < 12 * T) {
     f.alive = false; f.dead = 0;
@@ -11800,7 +11800,7 @@ function glitchyShowWay(sp) {
   }
   L.helper = { x: P.x, y: P.y - 34, toX: toX, t: 0 };
   toastHold = 0;
-  toast('✨ <b>GLITCHY:</b> Follow me!' + (made ? ' I made you a safe path.' : ' I cleared the way.'), 2600);
+  toast('✨ <b>GLITCHY:</b> Follow me!' + (made ? L.helpWall ? " Now you can't fall in. Ride it to the top!" : ' I made you a safe path.' : ' I cleared the way.'), 2600);
   SFX.power();
 }
 function updateGlitchyHelper() {
@@ -19167,7 +19167,7 @@ function updateCamera3() {
   camLead += (clamp(P.vx * 8, -24, 24) - camLead) * 0.10;
   /* X: deadzone 48 px around Kinan + lead — the camera breathes inside the
      box and glides 0.14/f toward its edge outside it (never snaps) */
-  const dx = (P.x + P.w / 2 + camLead) - (camX + W / 2);
+  const dx = (P.x + P.w / 2 + camLead + nyeShift()) - (camX + W / 2);
   let wantX = camX;
   if (Math.abs(dx) > 24) wantX = camX + dx - Math.sign(dx) * 24;
   /* NEVER-CLAMP-ON-FUN: near an arena wall the follow slows ×0.5 — slowing
@@ -34611,8 +34611,11 @@ const nyShutPic = {};
 function nyeShut(k) {   /* the same face with its eyes closed */
   if (nyShutPic[k]) return nyShutPic[k]; const img = SP[k + 'Stand'], c = document.createElement('canvas'), F = X_LIVE[k]; c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
   if (F && F.e.length) { const p = g.getImageData(F.s[0], F.s[1], 1, 1).data, skin = 'rgb(' + p[0] + ',' + p[1] + ',' + p[2] + ')'; for (const [x, y] of F.e) { g.fillStyle = skin; g.fillRect(x, y, 1, 1); } for (const [x, y] of F.e.slice(F.e.length / 2)) { g.fillStyle = 'rgba(40,16,10,.7)'; g.fillRect(x - (x > 6 ? 0 : 1), y, 2, 1); } }
-  return (nyShutPic[k] = c);
+  if (k === 'k') nyeBrows(g); return (nyShutPic[k] = c);
 }
+/* Kinan at bedtime: the same face without the frown */
+function nyeBrows(g) { const p = g.getImageData(7, 3, 1, 1).data; g.fillStyle = 'rgb(' + p[0] + ',' + p[1] + ',' + p[2] + ')'; for (const [x, y] of [[5, 3], [6, 3], [9, 3], [10, 3]]) g.fillRect(x, y, 1, 1); g.fillStyle = 'rgba(40,16,10,.4)'; for (const x of [6, 9]) g.fillRect(x, 2, 1, 1); }
+function nyeSoft() { if (nyShutPic.soft) return nyShutPic.soft; const im = SP.kStand, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); nyeBrows(g); return (nyShutPic.soft = c); }
 /* Laggy: his picture arrives a little after he does (o.late: how far behind it is) */
 function nyeLaggy(x, y, o) {
   o = o || {}; const f = o.face || 1, bob = Math.round(Math.sin(frame / 22) * 2) - 3 - (o.hop || 0), im = o.run && Math.floor(frame / 9) % 2 ? SP.lagWalk : SP.lagStand;
@@ -34856,7 +34859,7 @@ T4.wave = {
         if (t.c >= per) { t.c = 0; t.count++; if (t.count < 7) { t4Snd(300 + t.count * 40, 0.1, { type: 'triangle', vol: 0.1 }); t4Puff(0.35, 700, 0.07); const f = o.push || 1, X0 = t4X(t, p0[0]); t.small.push({ x: o.duck ? eyeR() + 10 : f > 0 ? X0 - 40 : X0 + (o.zone || 9) * T, f: o.duck ? -1 : f, y: o.duck ? 0 : t4Y(t, base), hit: 0, n: t.count, end: o.duck ? eyeL() - 30 : f > 0 ? X0 + (o.zone || 9) * T : X0 - 60 }); } else { t.st = 'big'; t.small = []; t.d = 0; t.g = 0; t.rode = 0; t4Snd(70, 1.4, { type: 'sine', vol: 0.2, slide: 150 }); t4Puff(1.6, 420, 0.2); popIn(clamp(t4X(t, t.x7) + 32, eyeL() + 40, eyeR() - 40), t4Y(t, t.h7) - 50, 'SEVEN!', 60, '#ffd84a'); } }
       }
     } else if (t.st === 'big') {
-      const path = o.path, h0 = path[0][1]; if (t.g < 26) { t.g++; t.h7 = (o.duck ? this.at(path, t.x7) : h0) + (o.duck ? 0 : (t.g / 26) * 0.9 - 0.2); } else { t.d += S; const dx = path[0][0] + t.d; t.x7 = Math.min(path[path.length - 1][0], dx); t.h7 = Math.max(o.duck ? 0 : 0.7, this.at(path, t.x7)); if (dx >= path[path.length - 1][0] + (me ? 3.2 : 0.4)) { t.st = 'gone'; t.g = 0; t.last = [t.x7, t.h7]; t4Puff(1.1, 900, 0.18); sparks(t4X(t, t.x7) + 40, t4Y(t, t.h7), 24, ['#ffffff', '#9fe8ff', '#4aa8e8']); t.x7 = p0[0]; t.h7 = base; } }
+      const path = o.path, h0 = path[0][1]; if (t.g < 26) { t.g++; t.h7 = (o.duck ? this.at(path, t.x7) : h0) + (o.duck ? 0 : (t.g / 26) * 0.9 - 0.2); } else { t.d += S; const dx = path[0][0] + t.d; t.x7 = Math.min(path[path.length - 1][0], dx); t.h7 = Math.max(o.duck ? 0 : 0.7, this.at(path, t.x7)); if (dx >= path[path.length - 1][0] + (me ? o.duck ? 1e9 : 3.2 : 0.4)) { t.st = 'gone'; t.g = 0; t.last = [t.x7, t.h7]; t4Puff(1.1, 900, 0.18); sparks(t4X(t, t.x7) + 40, t4Y(t, t.h7), 24, ['#ffffff', '#9fe8ff', '#4aa8e8']); t.x7 = p0[0]; t.h7 = base; } }
       /* the big one picks him up off the sand */
       const m = t.pad, cx = P.x + P.w / 2, x = t4X(t, t.x7), y = t4Y(t, t.h7), fy = P.y + P.h; if (t.st === 'big' && !o.duck && P.rideM !== m && !P.dead && cx > x + 2 && cx < x + m.w - 2 && fy > y - 1 && fy < y + 34 && P.vy >= 0) { P.y = y - P.h; P.vy = 0.2; P.onGround = false; P.prevBottom = y; if (!t.rode) { t.rode = 1; popIn(cx, y - 40, 'WHOOOOSH!', 50, '#9fe8ff'); } }
     } else { t.g++; if (t.g > 40) { t.st = 'count'; t.count = t.near && !t.o.duck ? 3 : 0; t.c = 0; t.idle = 0; } }
@@ -34902,7 +34905,7 @@ T4.zip = {
   tick(t) {
     const o = t.o, S = nyD(0.115, 0.1, 0.13); let on = null;
     for (const Z of t.z) {
-      if (P.rideM === Z.m && !P.dead) { on = Z; Z.idle = 0; const d = input.right ? 1 : input.left ? -1 : 0, stop = d > 0 ? Z.s >= Z.len : Z.s <= 0; if (d && !stop) { Z.v = clamp(Z.v + d * 0.012, -S, S); if (d * Z.v < 0) Z.v = 0; const m = Z.m; P.x = clamp(P.x, m.x + 1, m.x + m.w - P.w - 1); P.vx = 0; } else Z.v *= 0.7; const s0 = Z.s; Z.s = clamp(Z.s + Z.v, 0, Z.len); if (Math.abs(Z.s - s0) > 0.01 && t.n % 3 === 0) t4Snd(240 + Z.s * 26, 0.03, { type: 'square', vol: 0.035 }); if (Z.s >= Z.len && s0 < Z.len) { SFX.click(); popIn(Z.m.x + 20, Z.m.y - 30, 'ZIIIIP!', 44, '#ffd84a'); } }
+      if (P.rideM === Z.m && !P.dead) { on = Z; Z.idle = 0; const d = input.right || padIn.right ? 1 : input.left || padIn.left ? -1 : 0, stop = d > 0 ? Z.s >= Z.len : Z.s <= 0; if (d && !stop) { Z.v = clamp(Z.v + d * 0.012, -S, S); if (d * Z.v < 0) Z.v = 0; const m = Z.m; P.x = clamp(P.x, m.x + 1, m.x + m.w - P.w - 1); P.vx = 0; } else Z.v *= 0.7; const s0 = Z.s; Z.s = clamp(Z.s + Z.v, 0, Z.len); if (Math.abs(Z.s - s0) > 0.01 && t.n % 3 === 0) t4Snd(240 + Z.s * 26, 0.03, { type: 'square', vol: 0.035 }); if (Z.s >= Z.len && s0 < Z.len) { SFX.click(); popIn(Z.m.x + 20, Z.m.y - 30, 'ZIIIIP!', 44, '#ffd84a'); } }
       else { Z.v = 0; const a = t4X(t, Z.q.path[0][0]); if (Z.s > 0 && P.onGround && !P.rideM && (P.x < a + 30 || P.x > t.x + t.w - 20) && ++Z.idle > 60) Z.s = Math.max(0, Z.s - 0.2); }
     }
     if (t.reset && t.near) { t.reset = 0; for (const b of t.mobs) { b.x = t4X(t, b.d); b.st = 'on'; b.vy = 0; b.y = -999; } } if (P.dead) t.reset = 1;
@@ -35012,20 +35015,20 @@ T4.spark = {
     if (!t.on) { if (t.tail.length) t.tail.shift(); if (!t.cd && Math.abs(P.x + P.w / 2 - sx) < 13 && Math.abs(P.y + P.h / 2 - sy) < 22) { const w = this.next(t, o.start, false); t.on = { w: w, s: 0 }; t.rides++; SFX.power(); t4Snd(200, 0.5, { type: 'sawtooth', vol: 0.09, slide: 1600 }); } else return; }
     const Q = t.on, v = nyD(0.155, 0.122, 0.185); Q.s += v; P.nySpark = 2; if (t.n % 5 === 0) t4Snd(420 + (t.n * 37) % 260, 0.05, { type: 'sawtooth', vol: 0.025 });
     if (Q.s >= Q.w.len) { const id = Q.w.b; const over = Q.s - Q.w.len; if ((o.switches || []).includes(id) && !t.sw[id]) { t.sw[id] = 1; SFX.gift(); popIn(t4X(t, o.nodes[id][0]), t4Y(t, o.nodes[id][1]) - 16, 'DOOR OPEN!', 60, '#7be3a3'); }
-      if ((o.cut || []).includes(id)) { this.leave(t, true); return; } const w = this.next(t, id, !!input.jump); if (!w) { const [x, y] = this.xy(t, Q.w, Q.w.len); P.x = x - P.w / 2; P.y = y - P.h / 2 - 4; this.leave(t, false); return; } if (t.W.filter((q) => q.a === id && this.open(t, q)).length > 1) t4Snd(input.jump ? 990 : 660, 0.08, { type: 'square', vol: 0.08 }); Q.w = w; Q.s = over; }
-    const [x, y] = this.xy(t, Q.w, Q.s); P.x = x - P.w / 2; P.y = y - P.h / 2; P.vx = 0; P.vy = 0; P.face = Q.w.q[0] >= Q.w.p[0] ? 1 : -1; P.onGround = false; P.s2glide = false; P.s2glideNo = true; P.coyote = 0; input.jumpBuf = 0; t.tail.push([x, y]); if (t.tail.length > 9) t.tail.shift(); if (t.n % 3 === 0) part(x, y, { vx: rand(-1, 1), vy: rand(-1, 1), g: 0.02, life: 16, size: 2, color: pick(['#8ad0ff', '#ffffff', '#ffd84a']) });
+      if ((o.cut || []).includes(id)) { this.leave(t, true); return; } const w = this.next(t, id, !!(input.jump || padIn.jump)); if (!w) { const [x, y] = this.xy(t, Q.w, Q.w.len); P.x = x - P.w / 2; P.y = y - P.h / 2 - 4; this.leave(t, false); return; } if (t.W.filter((q) => q.a === id && this.open(t, q)).length > 1) t4Snd(input.jump || padIn.jump ? 990 : 660, 0.08, { type: 'square', vol: 0.08 }); Q.w = w; Q.s = over; }
+    const [x, y] = this.xy(t, Q.w, Q.s); P.x = x - P.w / 2; P.y = y - P.h / 2; P.vx = 0; P.vy = 0; P.face = Q.w.q[0] >= Q.w.p[0] ? 1 : -1; P.onGround = false; P.s2glide = false; P.s2glideNo = true; P.slam = null; P.coyote = 0; input.jumpBuf = 0; t.tail.push([x, y]); if (t.tail.length > 9) t.tail.shift(); if (t.n % 3 === 0) part(x, y, { vx: rand(-1, 1), vy: rand(-1, 1), g: 0.02, life: 16, size: 2, color: pick(['#8ad0ff', '#ffffff', '#ffd84a']) });
   },
   back(t, ox) {
     const o = t.o, Q = t.on, line = (w, c, lw, off) => { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(t4X(t, w.p[0]) - ox, t4Y(t, w.p[1]) + (off || 0)); ctx.lineTo(t4X(t, w.q[0]) - ox, t4Y(t, w.q[1]) + (off || 0)); ctx.stroke(); };
     ctx.lineCap = 'round'; for (const w of t.W) line(w, '#0a0f1e', 7); for (const w of t.W) { const sh = !this.open(t, w), bad = this.dead(t, w); line(w, sh ? '#4a4660' : bad ? '#8a4a4a' : '#d9973a', 4); line(w, sh ? '#6a6480' : bad ? '#c86a6a' : '#ffcf7a', 1.2, -1); }
     /* the way he will take: it glows */
-    if (Q) { const ahead = []; let id = Q.w.b, n = 0; ahead.push(Q.w); let w = this.next(t, id, !!input.jump); if (w) ahead.push(w); void n; for (const z of ahead) { line(z, 'rgba(160,225,255,.85)', 3); } }
+    if (Q) { const ahead = []; let id = Q.w.b, n = 0; ahead.push(Q.w); let w = this.next(t, id, !!(input.jump || padIn.jump)); if (w) ahead.push(w); void n; for (const z of ahead) { line(z, 'rgba(160,225,255,.85)', 3); } }
     ctx.lineCap = 'butt';
     for (const id in o.nodes) { const [x, y] = [Math.round(t4X(t, o.nodes[id][0]) - ox), Math.round(t4Y(t, o.nodes[id][1]))], outs = t.W.filter((w) => w.a === id).length; if (x < -40 || x > W + 40) continue;
       if (id === o.start) { nfBox('#e8ecf4', x - 10, y - 12, 20, 24); nfB('#1b1220', x - 5, y - 6, 3, 6); nfB('#1b1220', x + 2, y - 6, 3, 6); nfB('#1b1220', x - 2, y + 3, 4, 4); if (!Q && frame % 40 < 26) { nyBolt(x, y - 24, 1); } if (!Q && t.near) pzArrow(x, y - 34 + Math.sin(frame / 7) * 2, 'down', '#8ad0ff'); }
       else if ((o.cut || []).includes(id)) { for (let k = 0; k < 4; k++) nfB(['#ffd84a', '#ff5a5a', '#ffffff'][(k + (frame >> 2)) % 3], x + Math.cos(k * 1.6 + frame / 3) * 6 - 1, y + Math.sin(k * 1.6 + frame / 3) * 6 - 1, 3, 3); nfBox('#e8364b', x - 6, y - 24, 12, 12); pzT('X', x, y - 15, 7, '#ffffff', 'center', 0); }
       else if ((o.switches || []).includes(id)) { nfBox(t.sw[id] ? '#3fbf6a' : '#5a5470', x - 9, y - 9, 18, 18); nyBolt(x, y, 1); }
-      else if (outs > 1) { nfBox('#24406a', x - 6, y - 6, 12, 12); nfB('#8ad0ff', x - 3, y - 3, 6, 6); if (t.near && t.W.filter((w) => w.a === id && this.open(t, w)).length > 1) { const no = this.dead(t, this.next(t, id, true)), ok = Q && !!input.jump !== no, w = no ? 'NO JUMP' : 'HOLD JUMP'; nfB('rgba(10,12,34,.82)', x - w.length * 3 - 4, y - 32, w.length * 6 + 8, 11); pzT(w, x, y - 24, 8, ok ? '#7be3a3' : no ? '#ffb0b0' : '#ffffff', 'center'); pzArrow(x, no ? y + 14 : y - 14, no ? 'down' : 'up', ok ? '#7be3a3' : '#ffd84a'); } }
+      else if (outs > 1) { nfBox('#24406a', x - 6, y - 6, 12, 12); nfB('#8ad0ff', x - 3, y - 3, 6, 6); if (t.near && t.W.filter((w) => w.a === id && this.open(t, w)).length > 1) { const no = this.dead(t, this.next(t, id, true)), ok = Q && !!(input.jump || padIn.jump) !== no, w = no ? 'NO JUMP' : 'HOLD JUMP'; nfB('rgba(10,12,34,.82)', x - w.length * 3 - 4, y - 32, w.length * 6 + 8, 11); pzT(w, x, y - 24, 8, ok ? '#7be3a3' : no ? '#ffb0b0' : '#ffffff', 'center'); pzArrow(x, no ? y + 14 : y - 14, no ? 'down' : 'up', ok ? '#7be3a3' : '#ffd84a'); } }
       else { nfB('#0a0f1e', x - 4, y - 4, 8, 8); nfB('#c9d2de', x - 3, y - 3, 6, 6); } }
     for (const k in (o.doors || {})) { const w = t.W[k], sh = !this.open(t, w), x = Math.round(t4X(t, lerp(w.p[0], w.q[0], 0.35)) - ox), y = Math.round(t4Y(t, lerp(w.p[1], w.q[1], 0.35))); if (sh) { nfBox('#e8364b', x - 5, y - 11, 10, 22); nfB('#ffffff', x - 3, y - 2, 6, 3); } else { nfBox('#3fbf6a', x - 5, y - 19, 10, 6); nfBox('#3fbf6a', x - 5, y + 13, 10, 6); } }
   },
@@ -35233,7 +35236,7 @@ XF.feed = {
     ctx.restore();
     R('#1b1220', x - 27, y - 8, 54, 9); R('#ffffff', x - 26, y - 7, 52, 6); R('#d8dfee', x - 26, y - 3, 52, 2);   /* the tray */
     if (X.arm > 0) nyFood(this.FOOD[X.n % 5], x + f * 20, y - 12 - (16 - X.arm), 1); else if (!done) nyFood(this.FOOD[X.n % 5], x + f * 20, y - 13, 0.9);
-    if (X.mouth === 2 && b.state === 'pace') { for (let k = 0; k < 3; k++) { const q = ((frame * 1.6 + k * 16) % 48); ctx.globalAlpha = 1 - q / 48; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(x, y - 13, 22 + q, d > 0 ? -0.5 : 2.64, d > 0 ? 0.5 : 3.64); ctx.stroke(); } } ctx.globalAlpha = 1; pzT('NOOOOO!', x + (frame % 6 < 3 ? 1 : 0), y - 58, 14, '#ff5a78', 'center'); }
+    if (X.mouth === 2 && b.state === 'pace') { for (let k = 0; k < 3; k++) { const q = ((frame * 1.6 + k * 16) % 48); ctx.globalAlpha = 1 - q / 48; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(x, y - 13, 22 + q, d > 0 ? -0.5 : 2.64, d > 0 ? 0.5 : 3.64); ctx.stroke(); } } ctx.globalAlpha = 1; for (const d of [-1, 1]) pzT('NOOO!', x + d * 66 + (frame % 6 < 3 ? 1 : 0), y - 20, 14, '#ff5a78', 'center'); }
     if (X.mouth === 1 && b.state === 'pace') pzT('N' + 'N'.repeat(Math.min(5, Math.floor((X.t0 - X.t) / 10))) + '...', x, y - 58, 14, '#ffd0dd', 'center');
     if (zz) { nyStar(x + 14, y - 28, 5); nyZ(x - f * 16, y - 36, frame); }
   },
@@ -35659,7 +35662,7 @@ XF.bed = {
   tells(A, cx) {
     const X = A.xf, f = A.floorY, won = xfWon(A); if (A.state !== 'fight' || A.boss.state !== 'pace') return;
     if (X.st === 'warn' || X.st === 'look') { pzT(X.st === 'warn' ? 'THE LOOK! STAND STILL!' : 'DO NOT MOVE!', xfPc() - cx, P.y - 34, 7, X.st === 'warn' ? '#ffd84a' : '#ff8a8a', 'center'); return; }
-    if (won === 0) xfArrow((X.glass ? this.bed(A) - 44 : this.tap(A)) - cx, f - (X.glass ? 40 : 48), X.glass ? 'BRING IT TO HER' : 'WATER', '#8ad0ff'); else if (won === 1 && X.seen < 2) xfArrow(this.spots(A)[X.seen] - cx, f - (X.seen ? 34 : 82), X.seen ? 'CHECK THE TOY BOX' : 'CHECK THE CLOSET', '#7be3a3'); else if (X.st === 'floor') xfArrow(xfLo(A) + 66 - cx, f - 50, 'PICK HER UP', '#ffb0c8'); else if (X.st === 'carry' && !input.right) xfArrow(xfPc() - cx, P.y - 34, 'HOLD RIGHT', '#d8d0ff');
+    if (won === 0) xfArrow((X.glass ? this.bed(A) - 44 : this.tap(A)) - cx, f - (X.glass ? 40 : 48), X.glass ? 'BRING IT TO HER' : 'WATER', '#8ad0ff'); else if (won === 1 && X.seen < 2) xfArrow(this.spots(A)[X.seen] - cx, f - (X.seen ? 34 : 82), X.seen ? 'CHECK THE TOY BOX' : 'CHECK THE CLOSET', '#7be3a3'); else if (X.st === 'floor') xfArrow(xfLo(A) + 66 - cx, f - 50, 'PICK HER UP', '#ffb0c8'); else if (X.st === 'carry' && !input.right && !padIn.right) xfArrow(xfPc() - cx, P.y - 34, 'HOLD RIGHT', '#d8d0ff');
   },
   after(A) {   /* the way out waits for two quiet seconds: she sleeps, and holds on to his shirt. Then she comes along, asleep */
     const X = A.xf, b = A.boss; X.socks = []; X.marks = null; L.nyNight = 1; if (X.hold == null) { X.hold = 260; X.at = P.x; }
@@ -36280,12 +36283,12 @@ const NYOLD = {}; for (const k in NYPLACE) {
    they cool from white through their colour to an ember and go out one by one; thin smoke hangs behind and the next burst lights it. FW.lv 0 low, 1 medium, 2 high: fewer sparks, never fewer booms ==== */
 const FW_HUE = { gold: [255, 206, 92], red: [255, 74, 82], green: [92, 255, 138], blue: [96, 170, 255], purple: [196, 120, 255], pink: [255, 130, 200], orange: [255, 146, 40], white: [255, 250, 236], mint: [123, 255, 214], lime: [206, 255, 70] };
 const FW = {
-  MAX: 3000, n: 0, x: null, y: null, vx: null, vy: null, t: null, life: null, hue: null, g: null, d: null, z: null, tw: null, shells: [], glows: [], smoke: [], rings: [], grid: [], blocks: [], later: [], lastFlash: -99, clock: 0, light: 0, lightC: [255, 220, 150], sounds: [], peak: 0, booms: [], flashes: [],
+  MAX: 3000, n: 0, x: null, y: null, vx: null, vy: null, t: null, life: null, hue: null, g: null, d: null, z: null, tw: null, shells: [], glows: [], smoke: [], rings: [], grid: [], blocks: [], words: [], later: [], lastFlash: -99, clock: 0, light: 0, lightC: [255, 220, 150], sounds: [], peak: 0, booms: [], flashes: [],
   cap() { return [400, 1200, 2600][this.lv]; }, lv: 2, names: Object.keys(FW_HUE), pal: null,
   reset() {
     if (!this.x) { for (const k of ['x', 'y', 'vx', 'vy', 'life', 'g', 'd', 'tw']) this[k] = new Float32Array(this.MAX); for (const k of ['t', 'hue', 'z']) this[k] = new Uint16Array(this.MAX); }
     if (!this.pal) this.pal = this.names.map((k) => { const c = FW_HUE[k], mix = (a, b, u) => a.map((v, i) => Math.round(v + (b[i] - v) * u)), S = [[255, 255, 255], mix([255, 255, 255], c, 0.45), c, c, mix(c, [120, 30, 16], 0.45), mix(c, [70, 16, 12], 0.8)]; return S.map((q) => 'rgb(' + q.join(',') + ')'); });
-    this.n = 0; this.shells = []; this.glows = []; this.smoke = []; this.rings = []; this.grid = []; this.blocks = []; this.later = []; this.clock = 0; this.light = 0; this.lastFlash = -99; this.sounds = []; this.peak = 0; this.booms = []; this.flashes = [];
+    this.n = 0; this.shells = []; this.glows = []; this.smoke = []; this.rings = []; this.grid = []; this.blocks = []; this.words = []; this.later = []; this.clock = 0; this.light = 0; this.lastFlash = -99; this.sounds = []; this.peak = 0; this.booms = []; this.flashes = [];
     this.lv = progress.lite ? 0 : (navigator.hardwareConcurrency || 4) <= 4 || !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 1 : 2;
   },
   count(n) { return Math.max(6, Math.round(n * this.cap() / 2600)); },
@@ -36312,11 +36315,13 @@ const FW = {
     else if (k === 'crackle') for (let i = 0; i < [8, 14, 22][this.lv]; i++) S.noise(0.03, { filter: 'highpass', freq: rand(2600, 6000), vol: rand(0.05, 0.16), at: Math.random() * 0.8 });
     else if (k === 'pff') S.noise(0.3, { filter: 'bandpass', freq: 700, vol: 0.16 }); else if (k === 'pop') { S.tone(420, 0.09, { type: 'sine', vol: 0.2, slide: 900 }); S.noise(0.1, { filter: 'bandpass', freq: 1200, vol: 0.1 }); }
   },
+  /* words across the sky, dot by dot out of one spark; k: how big a dot is, hold: how long they stand */
+  write(s, x, y, k, hue, hold) { const w = s.length * 6 * k - k, P0 = []; [...s].forEach((q, i) => PZ_FONT[q].split(',').forEach((h, r) => { const v = parseInt(h, 16); for (let b = 0; b < 5; b++) if (v >> (4 - b) & 1) P0.push([x - w / 2 + (i * 6 + b) * k, y + r * k]); })); this.words.push({ x: x, y: y + 3 * k, k: k, p: P0, c: 'rgb(' + FW_HUE[hue].join(',') + ')', t: 0, d: hold }); },
   boom(x, y, p) { this.snd('boom', p == null ? 0.5 : p, x, y); if (!reduced) shakeIt(p > 0.7 ? 4 : 2); },
   tick() {
     if (!this.x) this.reset(); this.clock++; const wind = Math.sin(this.clock / 210) * 0.006; for (let i = 0; i < this.n; i++) { const d = this.d[i]; this.vx[i] = this.vx[i] * d + wind; this.vy[i] = this.vy[i] * d + this.g[i]; this.x[i] += this.vx[i]; this.y[i] += this.vy[i]; if (++this.t[i] >= this.life[i] || this.y[i] > 236) { const j = --this.n; if (i !== j) { for (const k of ['x', 'y', 'vx', 'vy', 't', 'life', 'hue', 'g', 'd', 'z', 'tw']) this[k][i] = this[k][j]; i--; } } }
     for (const s of this.shells) { s.t++; if (s.t >= s.d) { s.gone = 1; s.fn(s.x, s.y1); } } this.shells = this.shells.filter((s) => !s.gone); for (const g of this.glows) g.t++; this.glows = this.glows.filter((g) => g.t < g.d); for (const s of this.smoke) { s.t++; s.x += 0.06; s.y -= 0.05; s.r += 0.05; s.lit *= 0.95; } this.smoke = this.smoke.filter((s) => s.t < 190); for (const r of this.rings) r.t++; this.rings = this.rings.filter((r) => r.t < 60);
-    if (this.light > 0.01) this.light *= 0.95; if (this.flash > 0.004) this.flash *= 0.86; else this.flash = 0; const now = this.later.filter((q) => q.at <= this.clock); this.later = this.later.filter((q) => q.at > this.clock); for (const q of now) q.fn(); for (const g of this.grid) g.t++; this.grid = this.grid.filter((g) => g.t < g.d); for (const g of this.blocks) g.t++; this.blocks = this.blocks.filter((g) => g.t < g.d);
+    if (this.light > 0.01) this.light *= 0.95; if (this.flash > 0.004) this.flash *= 0.86; else this.flash = 0; const now = this.later.filter((q) => q.at <= this.clock); this.later = this.later.filter((q) => q.at > this.clock); for (const q of now) q.fn(); for (const g of this.grid) g.t++; this.grid = this.grid.filter((g) => g.t < g.d); for (const g of this.words) g.t++; this.words = this.words.filter((g) => g.t < g.d + 40); for (const g of this.blocks) g.t++; this.blocks = this.blocks.filter((g) => g.t < g.d);
   },
   draw() {
     if (!this.x) return; ctx.save(); if (this.flash > 0) { ctx.fillStyle = 'rgba(' + this.flashC.join(',') + ',' + this.flash.toFixed(3) + ')'; ctx.fillRect(0, 0, W, 260); }
@@ -36326,7 +36331,8 @@ const FW = {
     for (let i = 0; i < this.n; i++) { const u = this.t[i] / this.life[i]; if (this.tw[i] && u > 0.35 && (i + (this.clock >> 2)) % 3 === 0) continue; const z = this.z[i], vx = this.vx[i], vy = this.vy[i], x = this.x[i], y = this.y[i], fast = Math.abs(vx) + Math.abs(vy); ctx.fillStyle = this.pal[this.hue[i]][heat(u)]; if (fast > 0.7) { ctx.lineWidth = z; ctx.strokeStyle = ctx.fillStyle; const k = Math.min(5, 1.5 + fast * 1.6); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - vx * k, y - vy * k); ctx.stroke(); } else { ctx.fillRect(x, y, z, z); if (z < 3) { ctx.globalAlpha = 0.45; ctx.fillRect(x - vx * 5, y - vy * 5, 1, 1); ctx.globalAlpha = 1; } } }
     for (const s of this.shells) { const u = s.t / s.d, x = lerp(s.x0, s.x, u), y = lerp(s.y0, s.y1, 1 - (1 - u) * (1 - u)); ctx.strokeStyle = '#ffd88a'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x, y); const v = Math.max(0, u - 0.24); ctx.lineTo(lerp(s.x0, s.x, v), lerp(s.y0, s.y1, 1 - (1 - v) * (1 - v))); ctx.stroke(); }
     for (const g of this.grid) { const a = g.t < g.fold ? Math.min(1, g.t / 14) : Math.max(0, 1 - (g.t - g.fold) / 50), k = g.t < g.fold ? 1 : 1 + (g.t - g.fold) / 26; ctx.globalAlpha = a; ctx.strokeStyle = '#6ab0ff'; ctx.lineWidth = 1; for (let r = 0; r <= 6; r++) for (const v of [0, 1]) { ctx.beginPath(); for (let q = 0; q <= 6; q++) { const p = (v ? r : q) - 3, s = (v ? q : r) - 3, bend = g.t > g.fold ? Math.sin(p * 0.9 + s * 0.6 + g.t / 9) * (g.t - g.fold) * 0.5 : 0; ctx.lineTo(g.x + p * 14 * k, g.y + s * 11 * k + bend); } ctx.stroke(); } ctx.globalAlpha = 1; }
-    ctx.globalCompositeOperation = 'source-over'; for (const b of this.blocks) { const k = Math.min(1, b.t / 6); ctx.globalAlpha = Math.min(1, (b.d - b.t) / 8); nfB('#ffffff', b.x - 8 * k, b.y - 8 * k, 16 * k, 16 * k); nfB(b.c, b.x - 7 * k, b.y - 7 * k, 14 * k, 14 * k); ctx.globalAlpha = 1; }
+    ctx.globalCompositeOperation = 'source-over'; for (const g of this.words) { const u = Math.min(1, g.t / 30), e = 1 - (1 - u) * (1 - u) * (1 - u), f = Math.max(0, g.t - g.d), z = g.k > 2 ? g.k - 1 : g.k; ctx.globalAlpha = Math.max(0, 1 - f / 40); g.p.forEach(([a, b], i) => { ctx.fillStyle = (i * 7 + (g.t >> 3)) % 9 === 0 ? '#ffffff' : g.c; ctx.fillRect(Math.round(g.x + (a - g.x) * e), Math.round(g.y + (b - g.y) * e + f * f * 0.012 * (1 + (i % 5) * 0.2)), z, z); }); ctx.globalAlpha = 1; }
+    for (const b of this.blocks) { const k = Math.min(1, b.t / 6); ctx.globalAlpha = Math.min(1, (b.d - b.t) / 8); nfB('#ffffff', b.x - 8 * k, b.y - 8 * k, 16 * k, 16 * k); nfB(b.c, b.x - 7 * k, b.y - 7 * k, 14 * k, 14 * k); ctx.globalAlpha = 1; }
     for (const r of this.rings) { const u = r.t / 60; ctx.globalAlpha = 1 - u; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3 * (1 - u) + 0.6; ctx.beginPath(); ctx.arc(r.x, r.y, 10 + u * 170, 0, 6.284); ctx.stroke(); pzT('BOOM!', r.x, r.y + 6, r.p > 0.6 ? 28 : 14, '#ffd84a', 'center'); ctx.globalAlpha = 1; } ctx.restore();
   }
 };
@@ -36354,11 +36360,12 @@ T4.show = {
     if (t.st === 'far') { if (t.near && P.x > t.x + 40 && !P.dead) this.hush(t); return; }
     if (!t.done && P.x > t.x + t.w - 62 && !(progress.nye && progress.nye.end && t.total > 300)) { P.x = t.x + t.w - 62; P.vx = Math.min(0, P.vx); if (!(t.rope > t.total)) { t.rope = t.total + 150; popIn(P.x - 20, P.y - 26, "WAIT! THERE'S MORE BOOM!", 60, '#ffd84a'); } }
     if (P.x < t.x + 4) P.x = t.x + 4;
-    if (t.st === 'hush' && t.c >= 120) { t.i = 0; t.st = 'lit'; t.c = 0; t4Snd(660, 0.1, { type: 'triangle', vol: 0.12 }); }
+    if (t.st === 'hush') { const k = [120, 180, 240].indexOf(t.c); if (k >= 0) { FW.write(String(3 - k), FW_MID(), 58, 9, ['blue', 'pink', 'gold'][k], 40); t4Snd(k === 2 ? 990 : 780, 0.12, { type: 'triangle', vol: 0.14 }); } }
+    if (t.st === 'hush' && t.c >= 300) { t.i = 0; t.st = 'lit'; t.c = 0; t4Snd(660, 0.1, { type: 'triangle', vol: 0.12 }); }
     else if (t.st === 'lit') { const m = t.pads8[t.i], me = P.rideM === m; if (me && t.air > 4 || t.c > 240) { this.go(t); return; } if (t.c % 46 === 20) this.far(t); t.air = P.onGround ? 0 : t.air + 1; }
     else if (t.st === 'sky') { const [, , d] = FW_SHOW[t.i]; if (!t.popped && t.c >= t.boomAt) { t.popped = true; if (t.pop1) this.pop(t, t.pop1); if (t.i === 0) s2Say('THE MOTHERBOARD', '...Oh.', 0); if (FW_SHOW[t.i][0] === 'laggy') s2Say('LAGGY', 'That one was MINE! MOM! I was ON TIME!', 0); } if (t.c >= d) { if (++t.i >= N) { t.st = 'last'; t.c = 0; this.song(); } else { t.st = 'lit'; t.c = 0; t.air = 0; t4Snd(660 + t.i * 40, 0.1, { type: 'triangle', vol: 0.12 }); } } }
     else if (t.st === 'over') { if (t.c % 38 === 4 && t.total < 9000) this.far(t); }
-    else if (t.st === 'last') { if (t.c === 60 || t.c === 120 || t.c === 180) this.far(t); if (t.c === 262) { FW_WHO.all(); } if (t.c === 520) { t4Snd(420, 0.5, { type: 'sine', vol: 0.09, slide: 250 }); popIn(P.x, P.y - 30, '(a small yawn)', 90, '#d8d0ff'); } if (t.c === 610) { t.st = 'over'; t.done = true; Story.q.length = 0; if (!L.cleared) levelClear('🎆 <b>HAPPY NEW YEAR!</b>'); } }
+    else if (t.st === 'last') { if (t.c === 60 || t.c === 120 || t.c === 180) this.far(t); if (t.c === 262) { FW_WHO.all(); } if (t.c === 372) { FW.write('HAPPY NEW YEAR', FW_MID(), 52, 4, 'gold', 420); FW.write('2027', FW_MID(), 88, 6, 'pink', 420); FW.snd('crackle'); } if (t.c === 520) { t4Snd(420, 0.5, { type: 'sine', vol: 0.09, slide: 250 }); popIn(P.x, P.y - 30, '(a small yawn)', 90, '#d8d0ff'); } if (t.c === 610) { t.st = 'over'; t.done = true; Story.q.length = 0; if (!L.cleared) levelClear('🎆 <b>HAPPY NEW YEAR!</b>'); } }
   },
   far(t) { const c = FW.names[(t.total >> 3) % 9], x = 40 + (t.total * 67) % 352, y = 58 + (t.total * 31) % 50; FW.ball(x, y, 20, c, { n: 34 }); FW.glow(x, y, 18, c, 0.18); if (t.c % 92 === 20) FW.snd('pop'); },   /* somebody else's, far away over the city */
   song() { const at0 = 0.1; let at = at0; for (const [n, b] of [[76, 1], [72, 1.2], [69, 0.7], [69, 1], [67, 1]]) { for (const [k, v] of [[0, 0.13], [-12, 0.07], [4, 0.05]]) AudioSys.tone(440 * Math.pow(2, (n + k - 69) / 12), b * 0.95, { type: 'triangle', vol: v, at: at }); at += b * 0.87; } for (const k of [84, 72, 64, 60, 48]) AudioSys.tone(440 * Math.pow(2, (k - 69) / 12), 3.2, { type: 'triangle', vol: 0.12, at: at }); },   /* the last line of Auld Lang Syne; its last high note is when they all go up together (262 frames) */
@@ -36373,12 +36380,13 @@ T4.show = {
     nyeLaggy(Math.round(t4X(t, 11.9) - ox), y, { face: -1, hop: t.st !== 'far' && t.i > 3 ? 4 : 0 }); nfAt(t4X(t, 11.9) - ox + 16, y - 34 + Math.sin(frame / 20) * 4, 1, () => drawGlitchyCreature(ctx, 0, 0, 1, { calm: true, wave: true, t: frame }));
   },
   pad(m, x, y) { const t = m.toy, lit = t.st === 'lit' && t.i === m.no, used = t.i > m.no || t.i === m.no && t.st !== 'lit', c = ['#ffce5c', '#ff82c8', '#60aaff', '#5cff8a', '#ff9228', '#ceff46', '#7bffd6', '#ffe9a8'][m.no]; nfB('#1b1220', x - 1, y - 1, m.w + 2, 10); nfB(used ? '#3a3a5a' : lit ? c : '#6a6a8a', x, y, m.w, 8); nfB('rgba(255,255,255,.5)', x, y, m.w, 1); nfB('#1b1220', x + m.w / 2 - 5, y - 9, 10, 9); nfB(used ? '#2a2a3a' : '#c9d2de', x + m.w / 2 - 4, y - 8, 8, 8); if (lit) { glowDisc(x + m.w / 2, y - 4, 26, 'rgba(255,236,170,.8)', 0.6 + Math.sin(frame / 7) * 0.2); pzArrow(x + m.w / 2, y - 18 + Math.sin(frame / 7) * 2, 'down', '#ffd84a'); pzT('JUMP!', x + m.w / 2, y - 32, 7, '#ffffff', 'center'); } },
-  front(t, ox) { if (L.nyMomOn != null) { const u = t.total - L.nyMomOn, k = u < 10 ? 0.6 + u / 25 : 1, im = nyMomBig(); nfAt(Math.round(P.x + P.w / 2 - ox) - P.face * 2, P.y + P.h - 12 + (P.onGround && Math.abs(P.vx) > 0.4 ? Math.sin(frame / 4) : 0), k, () => { ctx.scale(P.face, 1); ctx.rotate(-1.25); ctx.drawImage(im, -im.width / 2, -im.height + 14); }); } },
+  front(t, ox) { if (L.nyMomOn != null) { const u = t.total - L.nyMomOn, k = u < 10 ? 0.6 + u / 11 : 1.5, im = nyMomBig(), ax = Math.round(P.x + P.w / 2 - ox); for (const d of [-7, 5]) { nfB('#1b1220', ax + d - 1, P.y - 9, 4, 17); nfB('#e8b088', ax + d, P.y - 8, 2, 9); nfB('#e8364b', ax + d, P.y + 1, 2, 6); } nfAt(Math.round(P.x + P.w / 2 - ox) - P.face * 20, P.y - 18 + (P.onGround && Math.abs(P.vx) > 0.4 ? Math.sin(frame / 4) : 0), k, () => { ctx.scale(P.face, 1); ctx.rotate(1.5); ctx.drawImage(im, -im.width / 2, -im.height); }); } },
   wish(t, q) {
     const wall = (to) => t.pads8.some((k) => { const d = to > q.cx ? k.x - q.cx : q.cx - k.x - k.w; return d > -2 && d < 14; }); if (t.done) return { tx: q.cx + 60, stay: 1, jump: wall(q.cx + 60) ? 10 : 0, to: { x0: q.cx + 40, x1: q.cx + 90, y: t.y } };
     if (t.st !== 'lit') return { tx: t.st === 'far' ? t.x + 60 : q.cx, stay: 1 }; const m = t.pads8[t.i], x = m.x + m.w / 2; return { tx: x, jump: Math.abs(x - q.cx) < 26 || wall(x) ? 10 : 0, stay: 1, to: { x0: m.x, x1: m.x + m.w, y: m.y, pad: m } };
   }
 };
+const FW_MID = () => Math.round(eyeL() - camX + VW / 2);   /* the middle of the picture, on a wide screen too */
 const camY0 = () => camY; const nyMomBig = () => picKeep('nymombig', SP.mStand.width + 2, SP.mStand.height + 2, () => { ctx.drawImage(outlined(SP.mStand), 0, 0); });
 /* THE LAST STRETCH of the bonus and of the secret: nothing to do but walk under it. Over the castle for Grandma, softly; in Laggy's room every clock strikes twelve at once (he is only a little late), and all the Kinans of the last minute come to the party */
 T4.party = {
@@ -36407,7 +36415,7 @@ function nfBedroom(m, o) {
 /* the bed; k: how far the blanket is up; he is in it */
 function nfBed(o) {
   o = o || {}; const x = 262, y = 206; nfBox('#7a4f30', x + 138, y - 74, 9, 78); nfBox('#7a4f30', x - 8, y - 42, 8, 46); nfBox('#8a5c3a', x, y - 24, 138, 16); nfBox('#e8ecf8', x, y - 38, 138, 15); nfBox('#ffffff', x + 98, y - 52, 38, 17); nfB('#d8def0', x + 98, y - 38, 38, 3);
-  if (o.kid !== false) nfAt(x + 112, y - 50 + (o.breath || 0), 2.2, () => { ctx.save(); ctx.beginPath(); ctx.rect(-14, -11, 28, 14); ctx.clip(); const im = o.shut ? nyeShut('k') : SP.kStand; ctx.rotate(0.12); ctx.drawImage(outlined(im), -9, -8); ctx.restore(); });
+  if (o.kid !== false) nfAt(x + 112, y - 50 + (o.breath || 0), 2.2, () => { ctx.save(); ctx.beginPath(); ctx.rect(-14, -11, 28, 14); ctx.clip(); const im = o.shut ? nyeShut('k') : nyeSoft(); ctx.rotate(0.12); ctx.drawImage(outlined(im), -9, -8); ctx.restore(); });
   const b = (o.breath || 0); nfBox('#3f62b4', x - 2, y - 46 + b, 102, 38 - b); nfB('#5a80d6', x - 2, y - 46 + b, 102, 5); for (let i = 0; i < 6; i++) nyStar(x + 10 + i * 16, y - 28 + (i % 2) * 9, 3, '#ffd84a');
 }
 const nfMomSit = (x, y, o) => { o = o || {}; nfBig(o.shut ? nyeShut('m') : SP.mStand, x, y, 2.4, o.f || 1); };   /* on the far side of his bed: the bed is drawn over her */
@@ -36436,8 +36444,8 @@ NYE_FILMS.ending = () => {
     { t: 8.4, music: null, at: [[0.8, 'ne_1'], [5.2, () => soft(60)]], draw: (t) => {
       nfRoom(0, { clock: 5, grandpa: 'big', vader: true, sky: () => { if (t < 6) for (let i = 0; i < 3; i++) { const u = (t * 0.5 + i * 0.37) % 1, x = 168 + i * 44, y = 54 + (i % 2) * 14; ctx.globalAlpha = 1 - u; for (let k = 0; k < 12; k++) nfB(['#ffd84a', '#7be3a3', '#ff8ad0'][i], x + Math.cos(k * 0.524) * u * 20, y + Math.sin(k * 0.524) * u * 16 + u * u * 6, 2, 2); ctx.globalAlpha = 1; } } });
       const z = t > 4.6; [['dStand', 60], ['cStand', 104], ['annieStand', 146], ['sStand', 256]].forEach(([k, x], i) => nfBig(SP[k], x, 226, 2.4, x < 200 ? 1 : -1, t < 5 ? Math.abs(Math.sin(t * 5 + i)) * 3 : 0)); nfBig(SP.mStand, 206, 226, 2.4, 1);
-      nfAt(340, z ? 166 : 164, 2.4, () => { const im = z ? nyeShut('k') : SP.kStand; ctx.rotate(z ? 0.5 * nfU(t, 4.6, 5.4) : 0); ctx.drawImage(outlined(im), -9, -im.height + 6); if (z) nfAt(0, 0, 1, () => {}); }); if (z) nyZ(352, 116, frame, '#ffffff');
-      if (t < 2) { ctx.globalAlpha = Math.min(1, (2 - t) * 2); pzT('FIVE MINUTES LATER', 216, 150, 14, '#ffffff', 'center'); ctx.globalAlpha = 1; }
+      nfAt(340, z ? 166 : 164, 2.4, () => { const im = z ? nyeShut('k') : nyeSoft(); ctx.rotate(z ? 0.5 * nfU(t, 4.6, 5.4) : 0); ctx.drawImage(outlined(im), -9, -im.height + 6); if (z) nfAt(0, 0, 1, () => {}); }); if (z) nyZ(352, 116, frame, '#ffffff');
+      if (t < 2) { ctx.globalAlpha = Math.min(1, (2 - t) * 2); pzT('FIVE MINUTES LATER', 150, 160, 14, '#ffffff', 'center'); ctx.globalAlpha = 1; }
     } },
     /* 2. up he goes */
     { t: 7.4, at: [[0.4, 'ne_2'], [3.6, 'ne_3']], draw: (t) => {
@@ -36491,10 +36499,14 @@ function nyeLateDraw() { const q = nyLate; if (!q || q.t < 240) return; const k 
 function nyePads() {
   const el1 = el.pad; if (!el1 || el1.hidden || !document.documentElement.classList.contains('sideways')) { if (nyePads.on) { nyePads.on = 0; el1 && el1.classList.remove('nyunder', 'nyunderr', 'nyshow'); } return; }
   const c = el.stage.querySelector('canvas'), r = c && c.getBoundingClientRect(); if (!r || !(r.width > 0)) return; const u = (P.x + P.w / 2 - eyeL()) / VW, v = (P.y + P.h - camY) / H, x = r.left + u * r.width, y = r.top + v * r.height;
-  { const t = L && L.nyShow; el1.classList.toggle('nyshow', !!(t && t.st !== 'far' && !L.cleared)); }   /* the fireworks: only a faint JUMP and arrows, the family is standing there */
-  for (const [q, k] of [['.dpad', 'nyunder'], ['.acts', 'nyunderr']]) { const z = el1.querySelector(q), b = z && z.getBoundingClientRect(); el1.classList.toggle(k, !!(b && b.width > 0 && x > b.left - 14 && x < b.right + 14 && y > b.top - 6)); } nyePads.on = 1;
+  { const t = L && L.nyShow; el1.classList.toggle('nyshow', !!(t && t.st !== 'far')); }   /* the fireworks: only a faint JUMP and arrows, the family is standing there */
+  for (const [q, k] of [['.dpad', 'nyunder'], ['.acts', 'nyunderr']]) { const z = el1.querySelector(q), b = z && z.getBoundingClientRect(); el1.classList.toggle(k, !!(k === 'nyunderr' && L.arena && L.arena.state === 'fight' && L.arena.xf && L.arena.xf.bell && L.arena.xf.bell.st === 'open' && L.arena.xf.bell.s < 0) || !!(b && b.width > 0 && x > b.left - 14 && x < b.right + 14 && y > b.top - 6)); } nyePads.on = 1;
 }
-function nyeTick() { if (!L || !isNye(L.levelId)) return; if (frame % 8 === 0) nyePads(); nyeRideTick(); nyeLookTick(); nyeLateTick(); }
+/* on such a phone he stands a little left of the middle: what comes next is not under JUMP */
+const nyeShift = () => (L && nyePads.on && isNye(L.levelId) ? 48 : 0);
+/* nobody walks up to him while he is still reading: at the start of a level they wait for his first few steps */
+function nyeWait() { if (L.nyGo) return; if (!L.nyWait) L.nyWait = { x: P.x, f: foes.map((f) => [f, f.x, f.y]) }; if (Math.abs(P.x - L.nyWait.x) > 40) { L.nyGo = 1; L.nyWait = null; return; } for (const [f, x, y] of L.nyWait.f) if (Math.abs(x - P.x) < 640) { f.x = x; f.y = y; } }
+function nyeTick() { if (!L || !isNye(L.levelId)) return; nyeWait(); if (frame % 8 === 0) nyePads(); nyeRideTick(); nyeLookTick(); nyeLateTick(); }
 function nyeDraw() { if (L && isNye(L.levelId)) nyeLateDraw(); }
 function nyeFront() { if (L && isNye(L.levelId)) { if (L.nyNight && L.arena && camX > (L.arena.gateL - 2) * T) { L.nyNt = Math.min(1, (L.nyNt || 0) + 0.02); ctx.fillStyle = 'rgba(12,8,44,' + (0.12 * L.nyNt).toFixed(2) + ')'; ctx.fillRect(-VW, -40, VW * 3, 400); } nyeLookDraw(); } }   /* (ny-5: after the last page the lights are low, all the way out) */
 { const mk = T4; for (const k in mk) if (mk[k].wish) { const m0 = mk[k].make; mk[k].make = function (t, o, tw) { t.wish = (z, q) => mk[k].wish(z, q); m0.call(this, t, o, tw); }; } }   /* (the robot reads its hints from the toy itself) */
