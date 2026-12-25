@@ -1185,6 +1185,9 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 :is(.screen) .titlego .nyebtn{--c:#2f3f9a;background:#2f3f9a;border-color:var(--edge);box-shadow:inset 0 3px 0 #7288e8,inset 0 -5px 0 #1a2460}
 .titlego.two .xmasbtn+.nyebtn{grid-column:1/-1}
 @media (orientation:landscape) and (max-height:500px){.titlego.two:has(.xmasbtn+.nyebtn){grid-template-columns:1fr 1fr 1fr}.titlego.two .xmasbtn+.nyebtn{grid-column:auto}.titlego.two:has(.xmasbtn+.nyebtn) .modebtn .mico{display:none}}
+.nylock{display:grid;gap:8px;justify-items:center;width:min(94vw,760px);margin:0 auto}.nylock .xpcanvas{cursor:pointer;width:min(100%,390px);height:auto}.nylock p{margin:0;min-height:2.5em;text-align:center;font-size:17px;line-height:1.25}.nlword{width:min(100%,420px);min-height:46px;padding:4px 10px;font-size:26px;font-weight:700;letter-spacing:.12em;line-height:36px;text-align:center;color:#1b1220;background:#fff6dc;border:3px solid var(--edge);white-space:nowrap;overflow:hidden}.nlword i{font-style:normal;opacity:.45}.nlkeys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;width:100%;max-width:470px}.nlkeys button{min-height:46px;padding:0;font:inherit;font-size:21px;font-weight:700;color:#fff;background:#2f3f9a;border:3px solid var(--edge);box-shadow:inset 0 2px 0 #7288e8,inset 0 -4px 0 #1a2460;touch-action:manipulation;cursor:pointer}.nlkeys button:active{background:#7288e8}.nlkeys .go{background:#2f8a4a;box-shadow:inset 0 2px 0 #7ad89a,inset 0 -4px 0 #17502a}
+@media (max-width:374px) and (orientation:portrait){.nylock .xpcanvas{width:58%}}
+@media (orientation:landscape) and (max-height:560px){.nylock p{align-self:center}.nylock{gap:5px;grid-template-columns:auto minmax(0,1fr);width:min(96vw,860px)}.nylock .xpcanvas{width:210px;grid-row:1/3}.nylock p{min-height:0;font-size:15px}.nlkeys{grid-column:1/-1;max-width:none;grid-template-columns:repeat(14,minmax(0,1fr))}.nylock .titlebtn{grid-column:1/-1}}
 .nyfilm{position:fixed;inset:0;background:#05060f;z-index:5;display:grid;place-items:center;cursor:pointer}.nyfilm canvas{width:min(100vw,180vh);height:auto;max-height:100vh;image-rendering:pixelated;object-fit:contain}
 .nysub{position:absolute;left:50%;transform:translateX(-50%);bottom:max(4vh,env(safe-area-inset-bottom));width:max-content;max-width:min(760px,90vw,166vh);text-align:center;color:#fff;font-size:clamp(16px,3.4vh,24px);line-height:1.3;font-weight:700;background:rgba(10,12,34,.82);border-radius:10px;padding:8px 14px}.nysub:empty{display:none}.nysub b{color:#ffd84a}
 .stage.nyeplay:has(#glitchyAsk:not([hidden]))~.pad{opacity:.12}.pad.nyunder .dpad,.pad.nyunderr .acts{opacity:.22;transition:opacity .2s}.pad.nyshow .dpad{opacity:.16!important}.pad.nyshow .acts{opacity:.4!important}.pad.nyshow #powBtn{visibility:hidden}html.fill:has(.stage:is(.bosstalk,.bossmode) .bossline:not([hidden])) .keys{visibility:hidden}
@@ -10612,6 +10615,7 @@ const UI_ART = {
   robot: [['#aeb6c2', 3, 5, 10, 8], ['#dfe5ee', 3, 5, 10, 1], ['#1b1e46', 4, 7, 8, 4], ['#7be3a3', 5, 8, 2, 2], ['#7be3a3', 9, 8, 2, 2], ['#aeb6c2', 7, 2, 2, 3], ['#e8364b', 7, 1, 2, 2], ['#7b8494', 1, 7, 2, 4], ['#7b8494', 13, 7, 2, 4]],
   wheel: [['#8f97a6', 4, 1, 8, 14], ['#8f97a6', 1, 4, 14, 8], ['#8f97a6', 2, 2, 12, 12], ['#1b1e46', 5, 3, 6, 10], ['#1b1e46', 3, 5, 10, 6], ['#aeb6c2', 3, 7, 10, 2], ['#aeb6c2', 7, 8, 2, 5], ['#e8364b', 6, 6, 4, 4]],
   shoe: [['#e8364b', 2, 5, 5, 6], ['#e8364b', 5, 7, 8, 4], ['#ff8a9a', 2, 5, 5, 1], ['#f4f1e8', 7, 7, 1, 2], ['#f4f1e8', 9, 8, 1, 2], ['#f4f1e8', 2, 11, 13, 2]],
+  lock: [['#8a93a8', 4, 2, 2, 6], ['#8a93a8', 10, 2, 2, 6], ['#8a93a8', 4, 1, 8, 2], ['#f6c445', 3, 7, 10, 8], ['#ffe58a', 3, 7, 10, 2], ['#1b1220', 7, 10, 2, 3]],
   spark: [['#f6c445', 5, 3, 2, 9], ['#f6c445', 2, 6, 8, 2], ['#fff3b0', 5, 6, 2, 2], ['#ff6fae', 11, 9, 1, 5], ['#ff6fae', 9, 11, 5, 1], ['#6fc8ff', 11, 2, 2, 2]],
   buzz: [['#3b3f4a', 5, 2, 6, 12], ['#7be3a3', 6, 4, 4, 7], ['#f6c445', 2, 5, 1, 6], ['#f6c445', 13, 5, 1, 6]],
   heart: [['#e8364b', 3, 3, 4, 3], ['#e8364b', 9, 3, 4, 3], ['#e8364b', 2, 4, 12, 4], ['#e8364b', 4, 8, 8, 2], ['#e8364b', 6, 10, 4, 2], ['#e8364b', 7, 12, 2, 1], ['#ffd0e4', 4, 4, 2, 2]],
@@ -34432,16 +34436,19 @@ const xmasPrizeWords = (world) => XGIFTS[world].words.replace(/candles/g, 'candy
    Everything of it is in this block, plus small hooks (search nye); levels/nye/ is written by tools/season2/nye.py.
      progress.nye { 'ny-1': 1, ..., at: his stop on the map, open: the opening was seen, end: the last scene was seen }
    It never touches progress.xmas or the world map, and nobody has to finish Christmas first.
-   NYE_LIVE: nothing goes live without Shad's own yes. Until then only a device opened with ?nye=1 sees it (?nye=0 hides it again).
+   Every device keeps it closed until the passcode was typed on it (nyeLockScreen); ?nye=0 closes a device again.
    ============================================================ */
-const NYE_LIVE = false;
 const NYE_KEY = 'kinan-nye-open-v1';
 const NYE_FOE0 = new Set(Object.keys(FOE));   /* the monsters there were before this special (see the end of the block) */
 let nyeHere = false;   /* opened in this visit (also when the browser keeps nothing) */
-function nyeOpen() { return NYE_LIVE || nyeHere || store.get(NYE_KEY, 0) === 1 || !!(window.__k11DevOnly && window.__k11DevOnly()); }
-function nyeUnlock(on) { nyeHere = !!on; store.set(NYE_KEY, on ? 1 : 0); }
-/* the title's button: from New Year's Eve to the middle of January; on a device that was opened by hand, always */
-function nyeSeason(d) { d = d || new Date(); const m = d.getMonth(), day = d.getDate(); return nyeHere || store.get(NYE_KEY, 0) === 1 || (NYE_LIVE && ((m === 11 && day === 31) || (m === 0 && day <= 15))); }
+function nyeOpen() { return nyeHere || store.get(NYE_KEY, 0) === 1 || !!(progress.nye && progress.nye.key) || !!(window.__k11DevOnly && window.__k11DevOnly()); }
+/* true: this device will remember it. Kept twice, in a key of its own and in the save, so a damaged save or Start over never closes it */
+function nyeUnlock(on) {
+  nyeHere = !!on; progress.nye = progress.nye || {}; if (on) progress.nye.key = 1; else delete progress.nye.key;
+  const kept = store.set(NYE_KEY, on ? 1 : 0), saved = save(); if (!on) save();   /* (twice: the backup copy of the save too) */ return kept || saved;
+}
+/* the title's button: always there (Annie's own link has only her world) */
+const nyeButton = () => !GUEST;
 /* id, the place, the level's name, what the map says before, what it says after, the tag on the stage */
 const NYE_LEVELS = [
   ['ny-1', 'SYDNEY', 'OPEN WIDE!', 'Supper for Tiny Chenoa. It is 7 AM at home, and almost midnight here', 'Tiny Chenoa ate three whole bites', 'SYDNEY · HOME: 7 AM'],
@@ -34461,7 +34468,7 @@ const nyeCan = (id) => nyeWon(id) || !NYE_AFTER[id] || nyeWon(NYE_AFTER[id]);
 const nyeBuilt = (id) => !!(window.KinanLevels && KinanLevels.get && KinanLevels.get(id));
 function nyeClean(o) {   /* a save's nye part, whatever is in it (called while the save loads: it may use nothing that is defined later) */
   const r = {}; if (!o || typeof o !== 'object' || Array.isArray(o)) return r;
-  for (const k in o) if (/^(ny-[1-8]|open|end|look|glow)$/.test(k) && o[k]) r[k] = 1;
+  for (const k in o) if (/^(ny-[1-8]|open|end|look|glow|key)$/.test(k) && o[k]) r[k] = 1;
   if (Number.isInteger(o.at) && o.at >= 0 && o.at < 8) r.at = o.at;
   return r;
 }
@@ -34552,7 +34559,7 @@ function nyeWords(s) {
   return [q[1] + ': ' + q[2], won ? '⭐ ' + q[4] + (goldenHas(s.id) ? '' : ' · a golden sparkler is still hiding!') : '🌙 ' + q[3]];
 }
 function nyeScreen(o) {
-  if (!nyeOpen()) { titleScreen(); return; }
+  if (!nyeOpen()) { nyeLockScreen(); return; }   /* still a secret on this device */
   o = o || {}; progress.nye = progress.nye || {};
   if (!progress.nye.open && !o.won && !nyeScreen.film) { nyeScreen.film = 1; nyeOpening(() => { nyeScreen.film = 0; progress.nye.open = 1; save(); nyeCalm(); nyeScreen(o); }); return; }   /* the story starts before the map does */
   { const c = clearBank('nye'); if (c && !o.won) { o.won = c.won; o.first = true; } }
@@ -35941,6 +35948,69 @@ const NYE_LINES = {};
 /* THE OPENING, in 3D where the device can: the last fourteen seconds of the Christmas film (the light without a bang, the hats, the clock going back a minute), and then straight on with the rest. No 3D, too slow or no file: the whole of it in flat pictures */
 const NYE_HINT3D = { name: 'NyeHint3D', get p() { return xfilmGet('ending').then((m) => ({ prepare: m.prepare, play: (o) => m.play(Object.assign({}, o, { hint: 'only' })) })); } };
 function nyeOpening(done) { XFILMS.nyhint = NYE_HINT3D; if (progress.lite) { nyeFilm('opening', done); return; } xfilmPlay('nyhint', (how) => { if (how === 'skipped') done(); else nyeFilm('opening', done, how === 'failed' ? 0 : 1); }); el.stageLbl.textContent = gameLabel() + " · NEW YEAR'S EVE"; }
+/* ---- STILL A SECRET (2026-12-25, Shad: "maybe I can give him a passcode"): every device keeps the special closed until the passcode was
+   typed on it, once. Until then nothing says what is behind the door. The passcode is not written here, only its check; capitals, spaces,
+   signs and accents don't matter. The letters are the game's own big buttons, so a phone's keyboard never comes up (on Christmas Eve typing
+   into a box did not work in a home-screen app); a real keyboard and pasting work as well. ?nye=<the passcode> opens a device too. ---- */
+const NYE_SEALS = ['13v77gt0pu9q9x'];
+const nyeLetters = (s) => String(s || '').normalize('NFD').toUpperCase().replace(/[^A-Z]/g, '');
+const nyeFits = (code) => { const c = nyeLetters(code); return c.length > 3 && c.length < 30 && NYE_SEALS.includes(moveCheck('midnight|' + c) + moveCheck(c.split('').reverse().join('') + '|door')); };
+Object.assign(NYE_LINES, {
+  nl_a: ['DAD', "Top secret, bud. I asked for the passcode too. Shad said no.", 4],
+  nl_b: ['MOM', "Don't look at me, mister. Nobody tells me anything.", 3.6],
+  nl_n: ['DAD', "Nope, that's not it, bud. Ask Shad for the passcode.", 3.8]
+});
+function nyeLockScreen() {
+  Story.stop(); owLeave();
+  const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  showScreen('<p class="eyebrow">🔒 Top secret</p><h1 class="title"><span class="t2">What is the passcode?</span></h1>' +
+    '<div class="xpwrap nylock"><canvas id="nlPic" class="xpcanvas" width="260" height="84" role="img" aria-label="A door with a big padlock on it"></canvas>' +
+    '<p id="nlSay" aria-live="polite">Tap the letters. <b>Shad</b> has the passcode.</p><div id="nlWord" class="nlword" role="status" aria-label="What you typed"></div>' +
+    '<div class="nlkeys">' + abc.split('').map((c) => '<button type="button" data-k="' + c + '">' + c + '</button>').join('') + '<button type="button" id="nlDel" aria-label="Take the last letter away">⌫</button><button type="button" id="nlGo" class="go">OK</button></div>' +
+    '<button class="btn titlebtn" id="nlBack" type="button">◀ Back to the game</button></div>');
+  { const sc = el.screen.querySelector('.scrc'); if (sc) sc.classList.add('midscr'); }
+  curScreen = 'nyelock'; el.stageLbl.textContent = gameLabel() + ' · TOP SECRET';
+  const say = $('#nlSay'), word = $('#nlWord'), cv = $('#nlPic'), g = cv.getContext('2d'), id = ++xpLoop, D = document, on = () => curScreen === 'nyelock' && word.isConnected, busy = () => !$('#menu').hidden;
+  let typed = '', shake = 0, t = 0, n = 0, open = 0;
+  const speak = (k) => { const l = NYE_LINES[k]; say.innerHTML = '<b>' + l[0] + ':</b> ' + escAttr(l[1]); VO.playFile(lineClip(l), { html: say.innerHTML, who: whoOfVoice(l[0]) }); };
+  VO.warm(['nl_a', 'nl_b', 'nl_n'].map((k) => lineClip(NYE_LINES[k])));
+  const show = () => { word.innerHTML = typed ? escAttr(typed) + '<i>_</i>' : '<small>. . . .</small>'; };
+  const go = () => {
+    if (open) return; if (!typed) { SFX.thud(); shake = 26; say.innerHTML = 'Tap the letters. <b>Shad</b> has the passcode.'; return; }
+    if (!nyeFits(typed)) { SFX.thud(); shake = 34; speak('nl_n'); typed = ''; show(); return; }
+    open = 1; const kept = nyeUnlock(true); SFX.win(); say.innerHTML = '<b>THAT IS IT!</b>';
+    setTimeout(() => { if (!on()) return; off(); nyeScreen(); if (!kept) toast('This browser keeps nothing (a private window?), so it will ask again next time.', 5200); }, 900);
+  };
+  const add = (s) => { if (open) return; const c = nyeLetters(s); if (!c) return; typed = (typed + c).slice(0, 24); SFX.click(); show(); if (nyeFits(typed)) go(); };   /* (the right word opens by itself) */
+  const del = () => { if (open) return; typed = typed.slice(0, -1); SFX.click(); show(); };
+  const key = (e) => {
+    if (!on()) { off(); return; } if (busy() || e.ctrlKey || e.metaKey || e.altKey) return;
+    const at = D.activeElement, btn = at && at.closest && at.closest('#screen button');
+    if (/^\p{L}$/u.test(e.key)) add(e.key); else if (e.key === 'Backspace') del(); else if (e.key === 'Enter' && !btn) go(); else if (e.key === ' ' && !btn) { /* spaces don't matter */ } else return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  };
+  const paste = (e) => { if (!on()) { off(); return; } if (busy()) return; add((e.clipboardData || { getData: () => '' }).getData('text')); };
+  const off = () => { window.removeEventListener('keydown', key, true); D.removeEventListener('paste', paste); };
+  window.addEventListener('keydown', key, true); D.addEventListener('paste', paste);
+  $$('.nlkeys button', el.screen).forEach((b) => b.addEventListener('click', (e) => { AudioSys.init(); if (e.detail) b.blur(); if (b.id === 'nlDel') del(); else if (b.id === 'nlGo') go(); else add(b.dataset.k); }));   /* (a tapped letter does not keep the Enter key) */
+  cv.addEventListener('click', () => { AudioSys.init(); SFX.thud(); shake = 26; speak(n++ % 2 ? 'nl_b' : 'nl_a'); });
+  $('#nlBack').addEventListener('click', () => { AudioSys.init(); SFX.click(); off(); titleScreen(); });
+  show();
+  const tick = () => {
+    if (id !== xpLoop || !on()) return; t++; if (shake > 0) shake--;
+    const keep = ctx, sh = shake ? Math.round(Math.sin(t * 1.7) * Math.min(4, shake / 5)) : 0, F = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); }; ctx = g;
+    try {
+      F('#171c45', 0, 0, 260, 84); for (let k = 0; k < 13; k++) F(k % 2 ? '#1c2250' : '#1a1f4b', k * 20, 0, 20, 68); F('#3a2a4a', 0, 68, 260, 16); F('#54406a', 0, 68, 260, 2);
+      const x = 102 + sh, o = open ? Math.min(30, open++ * 1.6) : 0;   /* the door */
+      F('#0a0f26', x - 6, 2, 68, 66); F('#8a5a34', x - 4, 4, 64, 64); F(open ? '#fff1b0' : '#0a0f26', x, 8, 56, 60); const w = 56 - o; F('#5d3a86', x, 8, w, 60); F('#7450a4', x + 3, 11, w - 6, 24); F('#7450a4', x + 3, 40, w - 6, 25); F('#5d3a86', x + 7, 15, w - 14, 16); F('#5d3a86', x + 7, 44, w - 14, 17);
+      if (!open) { F('#0a0f26', x + 18, 26, 20, 26); F('#8a93a8', x + 22, 22, 3, 10); F('#8a93a8', x + 31, 22, 3, 10); F('#8a93a8', x + 22, 20, 12, 3); F('#f6c445', x + 19, 31, 18, 18); F('#ffe58a', x + 19, 31, 18, 3); F('#1b1220', x + 26, 36, 4, 5); F('#1b1220', x + 27, 40, 2, 5); }
+      const KS = kinanSprites(progress.outfit), up = open || t % 100 < 14, im = outlined(up ? KS.kJump : KS.kStand); g.drawImage(im, 178, 72 - im.height - (up ? 5 : 0));
+      xcastDraw({ who: 'cat1', o: {}, face: 1, seed: 0, hop: 0 }, 70, 72); xcastDraw({ who: 'dog1', o: {}, face: 1, seed: 4, hop: shake ? 20 : 0 }, 50, 72);
+    } catch (e) { /* a drawing that fails never closes the screen */ } finally { ctx = keep; }
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
 /* ---- pictures for the scenes, all in 432 x 240 ---- */
 const nfB = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 const nfBox = (c, x, y, w, h, line) => { nfB(line || '#1b1220', x - 1, y - 1, w + 2, h + 2); nfB(c, x, y, w, h); };
@@ -37938,10 +38008,10 @@ function titleScreen() {
     '<p class="eyebrow titleeye">' + (xs ? 'A Christmas present from Shad' : 'A birthday game from Shad · Saskatoon, Saskatchewan') + '</p>' +
     '<h1 class="title"><span class="t1">' + gameName() + '</span><span class="t2">Birthday Remaster</span></h1>' +
     '</div><div class="titleside">' +
-    '<div class="titlego' + (xs || nyeSeason() ? ' two' : '') + '">' +
+    '<div class="titlego' + (xs || nyeButton() ? ' two' : '') + '">' +
     '<button class="modebtn go btnbeat" id="startBtn" type="button"><span class="mico">' + uiImg('cake') + '</span><span class="mt"><b>PLAY · ' + (mapGo ? 'CONTINUE' : 'START') + '</b><small id="saveNote">' + escAttr(playSub) + '</small></span></button>' +
     (xs ? '<button class="modebtn xmasbtn" id="xmasBtn" type="button"><span class="mico">' + uiImg(xmasOpen() ? 'tree' : 'gift') + '</span><span class="mt"><b>CHRISTMAS SPECIAL</b><small>' + (!xmasOpen() ? 'Still wrapped. No peeking!' : xmasDone() ? xmasDone() + ' of ' + xmasShown().length + ' levels solved' : '4 mysteries · ' + XMAS_LEVELS.filter(([id]) => !isXBonus(id)).length + ' new levels + ' + Object.keys(XMAS_BONI).filter((id) => !XMAS_BONI[id].secret).length + ' big climbs') + '</small></span></button>' : '') +
-    (nyeSeason() ? '<button class="modebtn xmasbtn nyebtn" id="nyeBtn" type="button"><span class="mico">' + uiImg('spark') + '</span><span class="mt"><b>PAST MOM\'S BEDTIME</b><small>' + escAttr(nyeSub()) + '</small></span></button>' : '') +
+    (nyeButton() ? '<button class="modebtn xmasbtn nyebtn' + (nyeOpen() ? '' : ' shut') + '" id="nyeBtn" type="button"><span class="mico">' + (nyeOpen() ? uiImg('spark') : uiImg('lock')) + '</span><span class="mt"><b>' + (nyeOpen() ? "PAST MOM'S BEDTIME" : 'TOP SECRET') + '</b><small>' + (nyeOpen() ? escAttr(nyeSub()) : 'You need the passcode') + '</small></span></button>' : '') +
     '<div class="toughrow" id="toughTitle" role="radiogroup" aria-label="How tough?"></div>' +
     '<div class="titlerow">' +
     '<button class="btn titlebtn" id="titleMenuBtn" type="button" aria-haspopup="dialog" aria-controls="menu">☰ Menu</button>' +
@@ -39102,7 +39172,19 @@ function initPWA() {
   add('icon', 'icons/icon-192.png');
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    window.addEventListener('load', () => setTimeout(newerBuild, 2500)); document.addEventListener('visibilitychange', () => { if (!document.hidden) newerBuild(); });
   }
+}
+/* an app on the home screen can stay open for days, with the game of the day it was opened (2026-12-25: a lock that was long gone still showed there).
+   On the title screen, when it opens and when he comes back to it, it asks the site for the newest number, and starts again if there is a newer game */
+function newerBuild() {
+  const idle = () => curScreen === 'title' && !document.hidden && $('#menu').hidden;
+  if (!idle() || navigator.onLine === false) return;
+  fetch('sw.js?now=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((s) => {
+    const m = /const CACHE = 'kinan-vs-mom-v(\d+)'/.exec(s), last = (() => { try { return Number(sessionStorage.getItem('kv-newer')) || 0; } catch (e) { return Infinity; } })();
+    if (!m || Number(m[1]) <= Number(window.KV_BUILD) || Date.now() - last < 120000 || !idle()) return;   /* (never twice in two minutes: the page itself may arrive a little later) */
+    sessionStorage.setItem('kv-newer', String(Date.now())); location.reload();
+  }).catch(() => {});
 }
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -44599,10 +44681,11 @@ if (GIFT_LINK) {
   else if (giftFits(GIFT_LINK)) { if (giftOpen()) strip(); xmasScreen({ notice: 'YOUR PRESENT IS OPEN!  MERRY CHRISTMAS!' }); }
   else { strip(); giftScreen(true); }   /* (any other gift link: the Christmas map) */
 }
-/* ?nye=1 opens this device for the New Year's Eve special and goes straight to its map; ?nye=0 hides it again */
-try { const q = new URLSearchParams(location.search).get('nye'); if (q === '1') {   /* the button stays on this device; the address does not keep the word, so a copied link never gives the surprise away */
-      nyeUnlock(true); if (store.get(NYE_KEY, 0) === 1) { const u = new URLSearchParams(location.search); u.delete('nye'); const w = u.toString(); history.replaceState(history.state, '', location.pathname + (w ? '?' + w : '') + location.hash); }
-      nyeScreen(); } else if (q === '0') { nyeUnlock(false); titleScreen(); } } catch (e) { console.warn('[nye]', e); }
+/* ?nye=<the passcode> opens this device for the New Year's Eve special and goes to its map; ?nye=0 closes it again; ?nye=1 (after a repair) is its map, or the lock */
+try { const q = new URLSearchParams(location.search).get('nye'); if (q) {
+      const kept = nyeFits(q) ? nyeUnlock(true) : q === '0' ? nyeUnlock(false) : true;
+      if (kept) { const u = new URLSearchParams(location.search); u.delete('nye'); const w = u.toString(); history.replaceState(history.state, '', location.pathname + (w ? '?' + w : '') + location.hash); }   /* the word does not stay in the address */
+      if (q === '0') titleScreen(); else nyeScreen(); } } catch (e) { console.warn('[nye]', e); }
 /* ?xmas=1 opens straight onto the Christmas levels */
 try { if (!GIFT_LINK && new URLSearchParams(location.search).get('xmas') === '1') xmasScreen(); } catch (e) { /* the title screen it is */ }
 /* a shared room link (…?smash=ABCD) opens the join screen with the code filled in */

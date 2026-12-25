@@ -106,7 +106,7 @@ self.addEventListener('fetch', (event) => {
     const home = new URL('./', location.href).pathname, game = url.origin === location.origin && (url.pathname === home || url.pathname === home + 'index.html');
     const key = game ? './index.html' : url.origin + url.pathname;
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })   /* (always ask the site: it lets a browser keep the page for ten minutes, and an update stayed away that long) */
         .then((res) => {
           /* only a good copy may replace the offline one: a 404/500 or a Wi-Fi sign-in page must not */
           if (res && res.ok && url.origin === location.origin) {
