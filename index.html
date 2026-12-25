@@ -7275,7 +7275,7 @@ const ARENA_KINDS = {
     name: 'MOM, THE ROOM INSPECTOR', who: 'MOM', she: 'SHE', w: 18, h: 27, scale: 1.6,
     shot: 'sock', roller: 'laundry', minion: 'sock',
     hint: 'Dodge the socks. When she sits down to fold, <b>STOMP!</b>',
-    smarter: ['She FAKES a throw now: the real one starts with a STOMP.', 'She aims where you are GOING now.'],
+    smarter: ['She FAKES throws now: a real one starts with a STOMP.', 'She aims where you are GOING now.'],
     ways: { toss: 'Socks fly at you: keep moving!', roll: 'The laundry pile rolls: JUMP it!', slam: 'Red ring: run out of it, then jump the wave!' },
     friend: '💖 <b>MOM IS PROUD OF YOU!</b> Go give her a hug.',
     lines: { intro: ['w01_mom_03', 'w01_kinan_14', 'w01_mom_04'], retry: ['w01_mom_03'], phase: [null, 'w01_mom_08', 'w01_mom_07'],
@@ -22478,7 +22478,7 @@ function update() {
       SFX.win();
     }
   }
-  if (L.talk) for (const t of L.talk) if (!t.done && P.x > t.x && P.x < t.x + 24 * T) { t.done = true; if (TALK_AT[t.id] && TALK_AT[t.id].call) Story.q = Story.q.filter((x) => !TALK_AT[x.id]); if (TALK_AT[t.id] && TALK_AT[t.id].now) Story.arrive(t.x + 3 * T); Story.add([t.id], 'open'); }   /* 'now' (Christmas, 2026-12-24): how to do the thing right ahead takes the place of older talk, and he keeps running: nothing takes the controls from a child in the middle of a level. World 6: a level's story lines, said as Kinan walks past (within 24 tiles: a respawn or a jump far past one does not say it out of place) */
+  if (L.talk) for (const t of L.talk) if (!t.done && P.x > t.x && P.x < t.x + 24 * T) { t.done = true; if (TALK_AT[t.id] && TALK_AT[t.id].call && progress.blackBelt === true) continue; if (TALK_AT[t.id] && TALK_AT[t.id].call) Story.q = Story.q.filter((x) => !TALK_AT[x.id]); if (TALK_AT[t.id] && TALK_AT[t.id].now) Story.arrive(t.x + 3 * T); Story.add([t.id], 'open'); }   /* 'now' (Christmas, 2026-12-24): how to do the thing right ahead takes the place of older talk, and he keeps running: nothing takes the controls from a child in the middle of a level. World 6: a level's story lines, said as Kinan walks past (within 24 tiles: a respawn or a jump far past one does not say it out of place) */
   kickHintCheck();   /* taekwondo: "Tap KICK" / "Press X" near the first board, until one is broken */
   slamHintCheck();   /* the butt slam: "Tap ▼ in the air" / "Press ↓ in the air" near the first cracked board or crate, until one is smashed */
   /* M4b: the goal — a non-blocking LEVEL CLEAR, a short victory lap, then back to the map */
@@ -46954,6 +46954,7 @@ window.__k11 = window.__k11DevOnly() ? {
   /* THE MENU: open / page */
   menu: () => ({ open: menuIsOpen(), page: menuPage, from: menuFrom }),
   padView: () => { const V = padView; return { on: V.on, l: V.l, r: V.r, k: V.k, cam: V.cam, plain: wideCam(camX), left: V.left, right: V.right, faintL: V.fl > 0, faintR: V.fr > 0, lift: V.lift, y: VT - camY - V.lift - Math.round(V.down), room: V.room, down: Math.round(V.down), dot: cv.getBoundingClientRect().width / VW }; },   /* the buttons over the picture (padCam) */
+  toast: (h, ms) => { toast(h, ms); return true; },
   talkBox: (t) => { Story.stop(); storyBox.innerHTML = t || ''; storyBox.hidden = !t; talkPlace(); },   /* words in the talk's box, as if somebody said them */
   /* M4b levels as files (docs/LEVEL-AUTHORING.md §6) */
   playLevel: (idOrDef) => playLevel(idOrDef),

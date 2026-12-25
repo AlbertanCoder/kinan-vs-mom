@@ -26,7 +26,7 @@ test('every fort and castle of Worlds 1 to 11 speaks in short lines, one for eac
     expect(words(k.hint), `${k.kind}: ${k.hint}`).toBeLessThanOrEqual(12);
     for (const s of k.smarter) expect(words(s), `${k.kind}: ${s}`).toBeLessThanOrEqual(11);
     for (const [m, t] of Object.entries(k.ways || {})) expect(words(t), `${k.kind} ${m}: ${t}`).toBeLessThanOrEqual(10);
-    if (!k.own && k.kind !== 'glitchy-last') for (const m of k.moves) expect(k.ways && k.ways[m], `${k.kind}: a hint for ${m}`).toBeTruthy();   /* (glitchy-last: every move is one he has beaten before; own: a fight with rules and words of its own) */
+    if (!k.own && k.kind !== 'glitchy-last') for (const m of k.moves) expect(k.ways && (k.ways[m] || k.ways[m.replace(/\d$/, '')]), `${k.kind}: a hint for ${m}`).toBeTruthy();   /* ('pinch2' is two pinches) */   /* (glitchy-last: every move is one he has beaten before; own: a fight with rules and words of its own) */
   }
 });
 
@@ -44,7 +44,7 @@ test('the boss waits until the opening words are gone, a tap is "next", and afte
     const a1 = k.arenaInfo(), log = a1.voiceLog.slice(), begun = a1.log.some((e: { ev: string }) => e.ev === 'windup');
     /* he loses his last heart to a tentacle */
     for (let i = 0; i < 2400 && !k.arenaInfo().log.some((e: { ev: string; atk: string }) => e.ev === 'attack' && e.atk === 'grab'); i++) k.step(1, {});
-    k.arenaSetHp(1); k.hurtMe();
+    k.arenaSetHp(1); const P = k.petWorld().P; P.toque = P.hat = P.power = null; k.hurtMe();   /* (nothing on his head that would save him) */
     for (let i = 0; i < 400 && k.arenaInfo().state !== 'wait'; i++) k.step(1, {});
     const said = k.arenaInfo().voiceLog.length;
     for (let i = 0; i < 300 && k.arenaInfo().state === 'wait'; i++) k.step(1, { right: true });
@@ -114,10 +114,12 @@ test('nobody loses a heart at a start or at a flag before he has touched a butto
 
 test('"someone\'s calling" is said before the black belt\'s call, and not once he has the belt', async ({ page }) => {
   await boot(page);
-  const run = async () => {
-    await page.evaluate(async () => { const k = (window as unknown as Win).__k11; await k.playLevel('11-castle'); k.storyStop(); k.place(88 * 16, 11 * 16); k.step(20, { right: true }); k.step(1, { right: false }); });
-    let said = ''; for (let n = 0; n < 24; n++) { said += await page.locator('#storyLine').textContent(); await page.waitForTimeout(100); } return said;
-  };
+  /* everything said or waiting to be said while he comes up to the fight */
+  const run = () => page.evaluate(async () => {
+    const k = (window as unknown as Win).__k11; await k.playLevel('11-castle'); k.storyStop(); k.place(88 * 16, 11 * 16); const all: string[] = [];
+    for (let n = 0; n < 60; n++) { k.step(1, { right: n < 20 }); const s = k.storyInfo(); for (const id of [s.cur, ...s.queue]) if (id) all.push(k.storyLine(id)); }
+    return all.join('|');
+  });
   expect(await run()).toContain("someone's calling");
   await page.evaluate(() => { const S = JSON.parse(localStorage.getItem('kinan-remaster-v1')!); S.blackBelt = true; sessionStorage.setItem('belt', JSON.stringify(S)); });
   await page.addInitScript(() => { const b = sessionStorage.getItem('belt'); if (b) for (const k of ['kinan-remaster-v1', 'kinan-remaster-v1-backup']) localStorage.setItem(k, b); });
@@ -131,9 +133,9 @@ test('the boss bar of Worlds 12 to 15 says who it is', async ({ page }) => {
   await boot(page);
   const names = await page.evaluate(async () => {
     const w = window as unknown as Win, out: [string, string][] = [];
-    for (let i = 12; i <= 15; i++) for (const s of ['castle', 'fort', '1', '2', '3', '4', '5', '6', '7', '8']) { const id = `${i}-${s}`; if (!w.KinanLevels.get(id)) continue; await w.__k11.playLevel(id); for (const n of w.__k11.s2BossNames()) out.push([id, n]); }
+    for (let i = 12; i <= 15; i++) for (const s of ['fort', 'castle']) { const id = `${i}-${s}`; if (!w.KinanLevels.get(id)) continue; await w.__k11.playLevel(id); for (const n of w.__k11.s2BossNames()) out.push([id, n]); }
     return out;
   });
-  expect(names.length, JSON.stringify(names)).toBeGreaterThanOrEqual(4);
+  expect(names.length, JSON.stringify(names)).toBeGreaterThanOrEqual(8);
   for (const [id, name] of names) { expect(name, id).not.toBe('BOSS'); expect(String(name).length, id).toBeGreaterThan(3); }
 });
