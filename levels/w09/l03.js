@@ -40,6 +40,10 @@
      blue train on rubber tires going by now and then (the parked
      trains are World 7's train cars: white with a blue stripe).
    ENGINE REQUESTS: none.
+   THE TEST (2026-12-25): THE METRO ROOF (S9, 214-230): a work train goes
+     to and fro over a 15-wide open track. Ride on its roof; two signals
+     hang low over it: hop over each, or they push him off. A flag right
+     before it (c211).
    ============================================================ */
 KinanLevels.register({
   id: '9-3', world: 9, slot: 3, kind: 'level',
@@ -59,7 +63,7 @@ KinanLevels.register({
     [231, 238, 1],   /* E8 S9 up */
     [247, 254, 1.2]   /* E9 S10 down to the SORTIE */
   ],
-  trainCars: [[34, 51], [198, 218]],   /* the parked trains (World 7's train cars: their roofs are the floor) */
+  trainCars: [[34, 51], [198, 214]],   /* the parked trains (World 7's train cars: their roofs are the floor) */
   heights: [
     /* S1 0-26 the entrance (128), E1 down (c10-17) to the platform */
     128,128,128,128,128,128,128,128,128,128,136,144,152,160,168,176,184,192,192,192,192,192,192,192,192,192,192,
@@ -76,14 +80,15 @@ KinanLevels.register({
     /* S7 162-188 the checkpoint, THE HIGH LEDGE (c160-162 row 4), E7 fast down (c169-176), a 5 gap c181-185 */
     128,128,128,128,128,128,128,136,144,152,160,168,176,184,192,192,192,192,192,null,null,null,null,null,192,192,192,
     /* S8 189-215 a 3 gap c195-197, THE SECOND TRAIN: car C (c198-205), the coupling c206-208, car D (c209-218) */
-    192,192,192,192,192,192,null,null,null,160,160,160,160,160,160,160,160,null,null,null,160,160,160,160,160,160,160,
-    /* S9 216-242 car D's end, a 4 gap c219-222, E8 up (c231-238) */
-    160,160,160,null,null,null,null,192,192,192,192,192,192,192,192,184,176,168,160,152,144,136,128,128,128,128,128,
+    192,192,192,192,192,192,null,null,null,160,160,160,160,160,160,160,160,null,null,null,160,160,160,160,160,160,null,
+    /* S9 216-242 THE METRO ROOF (test) over a 15-wide track c215-229, E8 up (c231-238) */
+    null,null,null,null,null,null,null,null,null,null,null,null,null,null,192,184,176,168,160,152,144,136,128,128,128,128,128,
     /* S10 243-269 E9 fast down (c247-254), the gift row, the SORTIE */
     128,128,128,128,136,144,152,160,168,176,184,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
   solid: [
-    [84, 3, 88, 6]   /* S4 THE DEPARTURES BOARD hanging over the platform (the hidden gift is one of its panels) */
+    [84, 3, 88, 6],   /* S4 THE DEPARTURES BOARD hanging over the platform (the hidden gift is one of its panels) */
+    [220, 10, 220, 10], [226, 10, 226, 10]   /* S9 THE METRO ROOF's two signals */
   ],
   open: [[20, 13, 22, 13]],   /* SLAM SPOT (butt slam, 2026-10-29): the pocket under the cracked platform boards, solid floor under it */
   tiles: {
@@ -98,13 +103,14 @@ KinanLevels.register({
       [138, 8],   /* S6 */
       [165, 4],   /* S7 on the concourse */
       [192, 8],   /* S8 */
-      [228, 8],   /* S9 */
-      [258, 8, 'heart'], [260, 8, 'cake']   /* S10 the gift row */
-    ],
+        /* S9 */
+      [258, 8, 'heart'], [260, 8, 'cake'],   /* S10 the gift row */
+    [241, 4]   /* S9 behind the test */
+  ],
     brick: [
       [4, 4], [6, 4],   /* S1 */
       [137, 8], [139, 8],   /* S6 */
-      [227, 8], [229, 8],   /* S9 */
+        /* S9 */
       [259, 8]   /* S10 */
     ],
     shelf: [
@@ -122,9 +128,11 @@ KinanLevels.register({
     [111, 3, 'scanner'], [122, 3, 'scanner'],   /* S5 over the mezzanine */
     [137, 11, 'mallwalker'], [148, 7, 'scanner'],   /* S6 */
     [166, 3, 'scanner'], [178, 11, 'roomba'], [184, 6, 'scanner'],   /* S7 */
-    [191, 11, 'mallwalker'], [201, 5, 'scanner'], [212, 5, 'scanner'],   /* S8 over the second train */
-    [227, 11, 'roomba'], [234, 5, 'scanner'], [240, 3, 'scanner'],   /* S9 */
-    [250, 5, 'scanner'], [261, 11, 'roomba']   /* S10 */
+    [191, 11, 'mallwalker'], [201, 5, 'scanner'],   /* S8 over the second train */
+    [240, 3, 'scanner'],   /* S9 */
+    [250, 5, 'scanner'], [261, 11, 'roomba'],   /* S10 */
+    [234, 5, 'scanner'],   /* S9 */
+    [200, 9, 'roomba']   /* S8 */
   ],
   candles: [[20, 13], [21, 13], [22, 13],
     [3, 7], [5, 6], [7, 7], [9, 7], [11, 8], [13, 9], [15, 10], [17, 11], [19, 11], [22, 11], [24, 11], [26, 11],
@@ -134,9 +142,10 @@ KinanLevels.register({
     [109, 7], [113, 7], [115, 7], [116, 6], [117, 4], [119, 6], [120, 7], [122, 7], [124, 7], [126, 8], [128, 9], [130, 10], [132, 11], [134, 11],
     [136, 11], [140, 10], [141, 9], [142, 8], [143, 8], [144, 9], [145, 10], [147, 11], [149, 11], [151, 10], [153, 9], [155, 8], [157, 7], [159, 7], [160, 3], [162, 3],
     [163, 7], [167, 7], [169, 7], [171, 8], [173, 9], [175, 10], [177, 11], [179, 10], [180, 9], [181, 8], [182, 8], [183, 8], [184, 8], [185, 9], [186, 10], [188, 11],
-    [190, 11], [193, 11], [194, 10], [195, 9], [196, 8], [197, 8], [199, 9], [203, 9], [205, 9], [206, 8], [207, 8], [208, 8], [210, 9], [212, 9], [214, 9],
-    [216, 9], [218, 9], [219, 8], [220, 7], [221, 7], [222, 7], [223, 8], [224, 9], [226, 11], [231, 10], [233, 9], [235, 8], [237, 7], [239, 7], [241, 7],
-    [243, 7], [245, 7], [247, 7], [249, 8], [251, 9], [253, 10], [256, 11], [258, 10], [260, 10], [262, 11], [264, 11], [266, 11]
+    [190, 11], [193, 11], [194, 10], [195, 9], [196, 8], [197, 8], [199, 9], [203, 9], [205, 9], [206, 8], [207, 8], [208, 8], [210, 9], 
+    [233, 9], [235, 8], [237, 7], [239, 7], [241, 7],
+    [243, 7], [245, 7], [247, 7], [249, 8], [251, 9], [253, 10], [256, 11], [258, 10], [260, 10], [262, 11], [264, 11], [266, 11],
+    [212, 9], [214, 8], [217, 9], [220, 8], [223, 9], [226, 8], [229, 9], [232, 10]   /* S9 THE METRO ROOF */
   ],
   secrets: [
     { kind: 'visible', col: 118, row: 4, prize: 'heart+candles' },   /* THE MÉTRO SIGN: jump up onto the ledge over the gap */
@@ -145,6 +154,9 @@ KinanLevels.register({
   ],
   goldenCandle: { col: 86, row: 6 },
   checkpoint: { col: 164, row: 7 },
+  flags: [[211, 9]],   /* a flag right before the test, on car D */
+  trial: { from: 214, to: 230 },
+  rides: [['drift', 220, 11, 5, 5, 440, 0, 'metro']],   /* THE METRO ROOF: a little work train goes to and fro on the open track */
   spawn: { col: 2, row: 7 },
   goal: { col: 267, row: 11 },   /* SORTIE: up and out at the foot of Mount Royal */
   talk: [
