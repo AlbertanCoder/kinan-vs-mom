@@ -1,0 +1,30 @@
+/* The game's Google fonts, kept here so everything works offline (sw.js precaches this folder).
+   Downloaded 2026-10-27 from fonts.googleapis.com (latin subset; both are variable fonts, so one file covers 400-700).
+   Pixelify Sans without its joined letters (fi looked like an A: tools/font/no-ligatures.py, 2026-12-23).
+   Pixelify Sans and Nunito are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org). */
+/* (two rules, 400 and 700, as in index.html: only then do the KV Clear letters below join them) */
+@font-face {
+  font-family: 'Pixelify Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(pixelify-sans-latin.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Pixelify Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(pixelify-sans-latin.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(nunito-latin.woff2) format('woff2');
+}
+/* KV Clear (tools/font/clear.py), the same as in index.html: 2 5 7 B C E F G J L S T Z e, easy to tell apart
+   (until 2026-12-24 the 3D levels still had the old ones: WORLD 12-5 read as 12-S) */
+@font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:400;font-display:block;unicode-range:U+32,U+35,U+37,U+42,U+43,U+45,U+46,U+47,U+4a,U+4c,U+53,U+54,U+5a,U+65;src:url(data:font/woff2;base64,d09GMgABAAAAAAJsAAoAAAAACGAAAAIiAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAgQAKixSIdwE2AiQDIAsgAAQgBWMHIBtzBhCeBXaL81EsFrEZprExPmyP+1g8fL8f7dz3/orJ9E2ihohXhlJNQiZ1SITKRrTyrbrs9HJ5SOavmXqqphd0F/HtgC5jrlnl+P/j3mljbF/Cbc2s7tW91uIE+vQv+qOxrK1Zomtw1GXUttiySreo38d1MWkZqtLuUU678VKFgic4cJc+hlH388f/p+TP0dTzh7mpNqNdFlRbeHZtp2ZZpVETpqzZsmvfOVfcL8nTr9oQnP2V8uu+zdNQ9pTKvyAqqtnq1ZE1uWwQT4kvpF5A0YJYrUqdKtNeq1rVn1QWAvlmNLgVdRqI+3PlBvkQQx7qgYKAAq1AmYU8ixysZQvCeP+3chGDQq4OUOeRWm/Vc2/2fw5KJfQ80PquMbTBVXyOg950oIH9URg/uEMwS/qvGl1+NPSS+idueHMdcvn61Wgc/ZJoefbqFbd1woaHZG/m2JtHDvmmxQFyFzPvq06zwj04jvsGMWYheEj4NQhGHvojz4Gvdw8ye3Gng15QvuX8LOc4PF4BjzAo0THx2kitkBkC8F2B7Zb1xuukFzh+pVE/CtdH/yzipaWfXfXmOhvatRIxiYgTN6/zvRkEgr5vv99M5/9V53wKP07aBz01X/5NDekFskSL6OuaT7vpEgv0b10yUtn7vhJoMqIOJJ7zhUkBQjWi9FyValkUNUKzphgxaTS09/xrPvbJ3S5vzwXD1jxz321x1zPue+g5KINnHgA=) format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:700;font-display:block;unicode-range:U+32,U+35,U+37,U+42,U+43,U+45,U+46,U+47,U+4a,U+4c,U+53,U+54,U+5a,U+65;src:url(data:font/woff2;base64,d09GMgABAAAAAAJ4AAoAAAAACFAAAAIuAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAgQAKiwyIdwE2AiQDIAsgAAQgBVoHIBtqBgguCuyG4xOddiNhOEM13kgvWtsISToJyP3eNkmBaDwgKwYFZOwXrkL3wDrUtfcqyk8nN/+OdiAINE5brbgsPCtgBU7BWsDGi889YO+u7eBtgBKQIl4OLA9B4v//v3d6G2NqZG3N9L9/uq1FsCj7v7GBojXE8rUwoAQ3xlYVMpa69XD/KmbZ2XhEKZ7GlC9P4B1w5r6DQffJ/v8mfQSLSbvcKyKhThJQJ88jGlRJCgwaMWbJmk3b9py4z4x+3aIV/u6v9N/fTmdFFpkLIC9iLVNKWum6DjwQPoktgDzBwiKFShXG4ZJWGn9SkOcUXwa6ClAa2t9LE41u8wPFoldAlCqzTGC9bB+aq2IqBNhWFcUemKarXAqTBkC7qimyrZJAVLF9PnTKPIZluZoH9wg3YenlLLqDkagVFfzSm6ik9VEeZrrGzeQbVR1h0wyhWFYRCC9wXCLy4l+VoGovyvMN0TQ3h3pCaeCGpu5Ahgi5eJyGiUFcCloqThVB1CKAXC0dsMnFJ/7IU+QF+KeeH1JaZd6MCllq8OwPLB9uUzDxg7BSeprhacvI5qGN21h6mmCjbmfit21jHQfuK9XSkEz25o7hVn7mjoK8qTeDgMBz/8+Ry0FfRSn9hl/GnfppM9lX7IiRRBB4VbPiqRkzVfqNCwVCxSUiaKvUrbR7BCvzjAogKELb+ihPkSTkFQuqlLHCqEjb1vbDPPUVdy+z5UCXJY/uXXu36IWNficpAAA=) format('woff2')}
