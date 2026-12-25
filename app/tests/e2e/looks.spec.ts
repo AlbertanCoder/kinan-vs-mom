@@ -43,6 +43,21 @@ test('it is only paint: the same steps lead to the same place, with the same blo
   for (const id of ['1-1', '2-3', '4-2', '6-1', '8-4', '10-3', '12-2', '14-1', '15-3']) { const old = await run(id, false), neu = await run(id, true); expect(old.on).toBeNull(); expect(neu.on).toBe(id); expect(neu.out, id).toEqual(old.out); }
 });
 
+test('the world maps change with the look, and the original maps come back without one pixel changed', async ({ page }) => {
+  test.setTimeout(240_000);
+  type Map1 = { full: () => string[]; looked: () => boolean; W: { n: number; base: unknown; lights: unknown; bonus?: boolean }[]; warp: (n: number, k: number) => unknown; state: () => { world: number } };
+  const errors = await open(page), warned: string[] = []; page.on('console', (m) => { if (/look map/.test(m.text())) warned.push(m.text()); });
+  await page.evaluate(() => (document.querySelector('#startBtn') as HTMLButtonElement).click()); await page.waitForFunction(() => (window as unknown as { KINAN?: Map1 }).KINAN?.state().world === 1);
+  const all = () => page.evaluate(() => (window as unknown as { KINAN: Map1 }).KINAN.full()), looked = () => page.evaluate(() => (window as unknown as { KINAN: Map1 }).KINAN.looked());
+  const press = () => page.evaluate(() => (document.querySelector('#lookSet [aria-checked="false"]') as HTMLButtonElement).click());
+  expect(await looked()).toBe(false); const old = await all(); await press(); await expect.poll(looked).toBe(true); const neu = await all();
+  const names = await page.evaluate(() => (window as unknown as { KINAN: Map1 }).KINAN.W.map((w) => (w.bonus ? 'bonus' : String(w.n))));
+  neu.forEach((p, i) => { if (names[i] !== 'bonus') expect(p === old[i], `map ${names[i]}`).toBe(false); });
+  expect(await page.evaluate(() => (window as unknown as { KINAN: Map1 }).KINAN.W.filter((w) => w.lights).length)).toBeLessThanOrEqual(3);   /* only the last three stay in memory */
+  await press(); await expect.poll(looked).toBe(false); const back = await all(); back.forEach((p, i) => expect(p === old[i], `map ${names[i]} back`).toBe(true));
+  expect(errors).toEqual([]); expect(warned).toEqual([]);
+});
+
 test('Christmas keeps its own look, and a look that does not arrive leaves the original', async ({ page }) => {
   await page.route(/\/looks\/w03\.js/, (r) => r.abort());
   const errors = await open(page, '&look=1'); await play(page, 'xmas-2'); expect(await now(page)).toBeNull();

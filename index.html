@@ -4704,7 +4704,7 @@ function worldMapScreen(o) {
   el.stageLbl.textContent = gameLabel() + ' · WORLD MAP';
   applyGameName();
   refreshMenuCounters();
-  Promise.all([owNeedEngine(), levelsHere()]).then(() => {
+  Promise.all([owNeedEngine().then(lookMaps), levelsHere()]).then(() => {
     const host = $('#owHost');
     if (tok !== owToken || !owOn || !host || el.screen.hidden) return;
     host.textContent = '';
@@ -19420,6 +19420,14 @@ function lookWarm(world) {   /* fetched while he reads the map */
   const w = 'w' + String(world).padStart(2, '0'); if (!lookOn() || !(world >= 1 && world <= 15)) return null;
   if (!lookP[w]) lookP[w] = owScripts(window.KV_LOOK ? ['looks/' + w + '.js'] : ['looks/scenery.js', 'looks/kit.js', 'looks/' + w + '.js']).then(() => { if (!lookKit) lookKit = window.KV_LOOK(lookBridge()); lookSet(); }).catch(() => { lookP[w] = null; });
   return lookP[w];
+}
+/* the world maps in the new look (looks/maps.js, hooked into map/engine.js): on, or off again, before or while a map is open */
+let lookMapP = null;
+function lookMaps() {
+  const K = window.KINAN; if (!K || !K.look) return Promise.resolve();
+  if (!lookOn()) { K.look(null); return Promise.resolve(); }
+  if (!lookMapP) lookMapP = owScripts(['looks/maps.js']).catch(() => { lookMapP = null; });
+  return lookMapP.then(() => { K.look(lookOn() ? window.KV_MAPS : null); }).catch((e) => { console.warn('look map', e); K.look(null); });
 }
 function lookSet() {   /* puts the look of this level on, or takes it off */
   if (!L || !L.authored || !L.levelId || isXmas(L.levelId)) return;
@@ -36733,7 +36741,7 @@ function lookLabel() {
   for (const b of box.querySelectorAll('[data-look]')) { const on = Number(b.dataset.look) === now; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle('on', on); }
   box.querySelector('.toughsay').textContent = LOOKS[now][2];
 }
-function lookPick(n) { store.set(LOOK_KEY, n ? 1 : 0); lookLabel(); lookSet(); lookWarm(L && L.levelId ? Number(String(L.levelId).split('-')[0]) : (progress.wmap && progress.wmap.w) || 1); if (L && P && !el.stage.hidden) draw(); }
+function lookPick(n) { store.set(LOOK_KEY, n ? 1 : 0); lookLabel(); lookSet(); lookWarm(L && L.levelId ? Number(String(L.levelId).split('-')[0]) : (progress.wmap && progress.wmap.w) || 1); lookMaps(); if (L && P && !el.stage.hidden) draw(); }
 lookLabel();
 /* V2 auto-run: the pause menu's switch, the How to play switch and the keys line under the picture */
 const KEYS_AUTO = '← → move (Kinan runs by himself · hold SHIFT or X to walk) · SPACE jump (hold = higher) · X kick (pow with a Party Popper) · Esc menu · M mute';
