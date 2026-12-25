@@ -1187,7 +1187,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .gpic .fig{width:calc(var(--w)*var(--z)*1px);height:calc(var(--h)*var(--z)*1px)}.gpic .ride{width:min(94%,calc(var(--ph) + 8px));height:auto;max-height:var(--ph);object-fit:contain;object-position:50% 100%;margin-bottom:-6px}
 .gcast b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em}.gcast small{font:600 14px/1.2 var(--read);color:#dcdaf0;padding:0 4px}
 .mbig.ghome{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));max-height:none}:is(.screen) .mitem.c-go{--c:var(--gold);color:#241a05}
-.bfolders.bktabs{grid-template-columns:repeat(5,minmax(0,1fr));margin:0}@media (max-width:560px){.bfolders.bktabs{grid-template-columns:repeat(2,minmax(0,1fr))}.bfolders .bktab:last-child{grid-column:1/-1}}.partyh{align-self:center;font:400 17px/1.1 var(--display);color:var(--gold);margin-right:4px}.bnew{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.bnew>b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:150px}.bnew .btn{min-height:48px;margin:0}
+.bfolders.bktabs{grid-template-columns:repeat(5,minmax(0,1fr));margin:0}@media (max-width:560px){.bfolders.bktabs{grid-template-columns:repeat(2,minmax(0,1fr))}.bfolders .bktab:last-child{grid-column:1/-1}}.bnew{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.bnew>b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:150px}.bnew .btn{min-height:48px;margin:0}
 .bnew select{min-height:48px;max-width:min(360px,100%);flex:0 1 auto;padding:4px 10px;background:var(--sign);color:var(--text);border:3px solid var(--signb);border-radius:0;font:600 15px var(--read)}
 .hgo{min-height:48px;min-width:110px;padding:4px 18px 6px;font-size:19px;margin:0}
 .screen .opt{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px}.opt>b:first-child{font:400 18px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:168px}.opt .optn{font:400 22px/1 var(--display);min-width:24px;text-align:center}.opt .btn{margin:0;min-height:44px}
@@ -1197,6 +1197,8 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .screen .arenabtn.on{--c:var(--gold);color:#241a05;box-shadow:inset 0 3px 0 #ffe58a,inset 0 -5px 0 #c98f1e}.screen .arenabtn.on b{color:#241a05}
 .rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(760px,100%);margin:0 auto}.roomcard{display:grid;justify-items:center;align-content:space-between;gap:8px;padding:18px 14px;background:var(--sign);border:3px solid var(--ink);text-align:center}.roomcard .uipic{width:54px;height:54px;image-rendering:pixelated}
 .roomcard>b{font:400 21px/1.1 var(--display);color:var(--gold);letter-spacing:.03em}.roomcard>span{font:600 15px/1.35 var(--read)}.roomcard .btn{min-height:52px;margin:0}.codeline{display:flex;gap:10px;align-items:stretch;justify-content:center}.codeline .codein{border:3px solid var(--signb);border-radius:0}
+/* an online room: the code on the left, who is in it on the right; the same space between everything (cards stuck to the words above them, and a page began with the edge of the last one) */
+#lobby{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}#lobby>*{margin:0}.roomtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 26px;align-items:start}.roomtop>div>:first-child{margin-top:0}#lobbyList{grid-template-columns:minmax(0,1fr);gap:0;margin:4px 0 8px}.roomtop .opt>b:first-child{min-width:0}.roomtop .opt{gap:4px 8px}.roomtop .why{margin:8px 0 0}
 /* how a race or a fight ended (partyOver): who won on the left, everybody on the right */
 .overwrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px 26px;align-items:center;width:min(1040px,100%);margin:0 auto}.overwrap>*{grid-column:1;margin:0;text-align:center}.overwrap>h1.title{margin:0}.overwrap>h1.title .t1{font-size:clamp(38px,4.7vw,60px);line-height:1.1}.scrc:has(>.overwrap){min-height:100%;align-content:center}
 .overpic{display:grid;place-items:center;min-height:0}.overpic img{image-rendering:pixelated;width:min(250px,80%);height:auto;max-height:230px;object-fit:contain}.overwrap>.wrapnote{font:600 16px/1.3 var(--read)}.overwrap>.wrapnote b{display:block;font:400 25px/1.2 var(--display);color:var(--gold)}.overwrap>.wrapnote small{display:block;font-size:13.5px;color:#c9c6e6}
@@ -1317,7 +1319,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 @media (max-width:640px) and (orientation:portrait){.mbig.ghome{grid-template-columns:minmax(0,1fr);gap:8px}.ghome .mitem.big{min-height:76px;grid-template:auto auto/64px 1fr;align-content:center;justify-items:start;text-align:left;column-gap:12px;row-gap:1px;padding:8px 14px 11px}.ghome .mitem.big::before{grid-row:1/span 2;width:56px;height:56px;min-height:0}.ghome .mitem.big::after{grid-column:2}.bnew>b{min-width:100%}.bnew:not(.bcopy) .btn{flex:1 1 40%}.bnew .btn{padding:4px 10px 6px}}
 @media (max-width:640px) and (orientation:portrait){.gcast{--z:3;--ph:76px;padding:12px 4px 10px}.gcast b{font-size:16px;letter-spacing:0}.gcast small{font-size:12px;overflow-wrap:anywhere}.gpic{margin-bottom:6px}}
 @media (max-width:400px){.gcast small{display:none}}
-@media (max-width:640px) and (orientation:portrait){.rooms{grid-template-columns:minmax(0,1fr)}.opt>b:first-child{min-width:100%}.screen .pickgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hgo{min-width:0;padding:3px 12px 5px;font-size:16px;min-height:44px}}
+@media (max-width:640px) and (orientation:portrait){.rooms,.roomtop{grid-template-columns:minmax(0,1fr)}.opt>b:first-child{min-width:100%}.screen .pickgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hgo{min-width:0;padding:3px 12px 5px;font-size:16px;min-height:44px}}
 @media (max-height:500px){.hgo{min-width:0;min-height:44px;font-size:17px;padding:3px 14px 5px}.screen .pickgrid{gap:7px}.screen .pickbtn{padding:5px 4px 8px;gap:1px}.screen .pickbtn b{font-size:15.5px}.screen .pickbtn small{font-size:12px;line-height:1.1}.screen .pickbtn .pstats{font-size:11.5px;line-height:1.2}.screen .opt{font-size:13.5px}.opt>b:first-child{font-size:16px;min-width:140px}.roomcard{padding:9px 12px;gap:5px}.roomcard .uipic{width:32px;height:32px}.roomcard>span{font-size:13.5px}.roomcard .btn{min-height:44px}.codeline .codein{padding:0 6px;font-size:24px}}
 @media (max-width:640px) and (orientation:portrait){.screen .arenarow.pics{grid-template-columns:repeat(2,minmax(0,1fr))}:is(.screen) .picbtn{height:112px}.kopts .opt>b:first-child{min-width:0}.screen .kartpick small,.screen .pickbtn .pstats{font-size:11.5px}.screen .pickbtn .kstat{font-size:10.5px;gap:0 3px}.kstat span{letter-spacing:-.05em}}
 @media (max-height:500px){.screen .arenarow.pics{gap:7px}@media (min-width:560px){.screen .arenarow.pics{grid-template-columns:repeat(var(--pc),minmax(0,1fr))}}:is(.screen) .picbtn{height:calc((100svh - 166px)/var(--pr,2) - 7px);padding-bottom:4px}.picbtn .pn{font-size:12.5px;padding:2px 6px}:is(.screen) .kartpick img{width:auto;max-width:86%;height:clamp(28px,70svh - 222px,60px)}.screen .pickbtn .kstat{line-height:1.12}.kopts{gap:6px 14px}.kopts small{font-size:11.5px}.kopts .opt>b:first-child{min-width:0}.pbest{font-size:11px;top:2px;right:2px;padding:1px 4px}}
@@ -39376,18 +39378,18 @@ function refreshLobby() {
   }));
   const n = peers.length + 1;
   box.innerHTML =
-    '<p class="eyebrow">Family Brawl · ' + (NET.role === 'host' ? 'your room' : 'joined room') + '</p>' +
+    '<div class="roomtop"><div><p class="eyebrow">Family Brawl · ' + (NET.role === 'host' ? 'your room' : 'joined room') + '</p>' +
     '<h1 class="title"><span class="t2">Room code</span><span class="t1 roomcode">' + (NET.code || '----').split('').join(' ') + '</span></h1>' +
     (NET.role === 'host' ? '<p class="tiny">Tell everyone the code, or send them the link:<br><span class="mono">' + escAttr(link) + '</span></p>' +
       '<div class="btnrow"><button class="btn" id="smShare" type="button">Share the link</button></div>' : '') +
-    (NET.status === 'loading' ? '<p class="tiny">Connecting…</p>' : '') +
+    (NET.status === 'loading' && NET.role !== 'host' ? '<p class="tiny">Connecting…</p>' : '') +
     (NET.error ? '<p class="tiny" style="color:#ff6b6b">' + escAttr(NET.error) + '</p>' : '') +
-    '<p class="eyebrow">In the room · ' + n + ' of ' + SMASH_MAX + '</p><ul class="credits" id="lobbyList">' + rows.join('') + '</ul>' +
-    '<p class="tiny"><b>Your fighter</b></p><div class="pickgrid">' + SMASH_ORDER.map((w) => pickCard(w, NET.myWho, 'data-tag="net"')).join('') + '</div>' +
+    '</div><div><p class="eyebrow">In the room · ' + n + ' of ' + SMASH_MAX + '</p><ul class="credits" id="lobbyList">' + rows.join('') + '</ul>' +
+    (NET.role === 'host' && startWhy(n + (NET.cpuN || 0)) ? '<p class="tiny why">' + startWhy(n + (NET.cpuN || 0)) + '</p>' : '') + '</div></div>' +
+    '<p class="tiny opt phead"><b>Your fighter</b></p><div class="pickgrid">' + SMASH_ORDER.map((w) => pickCard(w, NET.myWho, 'data-tag="net"')).join('') + '</div>' +
     (NET.role === 'host' ? itemsRowHTML() + speedRowHTML() +
-      '<p class="tiny"><b>Computer players:</b> <button class="btn ghost small" type="button" id="netCpuLess">−</button> <b>' + (NET.cpuN || 0) + '</b> <button class="btn ghost small" type="button" id="netCpuMore">+</button></p>' +
+      '<p class="tiny opt"><b>Computer players</b> <button class="btn ghost small" type="button" id="netCpuLess">−</button> <b class="optn">' + (NET.cpuN || 0) + '</b> <button class="btn ghost small" type="button" id="netCpuMore">+</button></p>' +
       levelRowHTML(NET.level || 'medium') + teamsRowHTML(!!NET.teams) + arenaRowHTML(arenaUnlocked(NET.arena) ? NET.arena : (NET.arena = newestArena())) : '') +
-    (NET.role === 'host' && startWhy(n + (NET.cpuN || 0)) ? '<p class="tiny why">' + startWhy(n + (NET.cpuN || 0)) + '</p>' : '') +
     '<div class="btnrow">' +
     (NET.role === 'host' ? '<button class="btn go' + (startWhy(n + (NET.cpuN || 0)) ? ' off" aria-disabled="true"' : '"') + ' id="smStart" type="button">START THE FIGHT · ' + (n + Math.min(NET.cpuN || 0, SMASH_MAX - n)) + ' fighter' + (n + Math.min(NET.cpuN || 0, SMASH_MAX - n) === 1 ? '' : 's') + '</button>' : '<p class="tiny">Waiting for the host to start the fight…</p>') +
     '<button class="btn ghost" id="smLeave" type="button">Leave the room</button></div>';
@@ -41183,17 +41185,17 @@ function refreshKartLobby() {
   }));
   const n = peers.length + 1;
   box.innerHTML =
-    '<p class="eyebrow">Family Kart · ' + (NET.role === 'host' ? 'your race room' : 'joined race room') + '</p>' +
+    '<div class="roomtop"><div><p class="eyebrow">Family Kart · ' + (NET.role === 'host' ? 'your race room' : 'joined race room') + '</p>' +
     '<h1 class="title"><span class="t2">Room code</span><span class="t1 roomcode">' + (NET.code || '----').split('').join(' ') + '</span></h1>' +
     (NET.role === 'host' ? '<p class="tiny">Tell everyone the code, or send them the link:<br><span class="mono">' + escAttr(link) + '</span></p>' +
       '<div class="btnrow"><button class="btn" id="kShare" type="button">Share the link</button></div>' : '') +
-    (NET.status === 'loading' ? '<p class="tiny">Connecting…</p>' : '') +
+    (NET.status === 'loading' && NET.role !== 'host' ? '<p class="tiny">Connecting…</p>' : '') +
     (NET.error ? '<p class="tiny" style="color:#ff6b6b">' + escAttr(NET.error) + '</p>' : '') +
-    '<p class="eyebrow">In the room · ' + n + ' of 5</p><ul class="credits" id="lobbyList">' + rows.join('') + '</ul>' +
-    '<p class="tiny"><b>Your ride</b></p><div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, NET.myWho, 'data-tag="knet"')).join('') + '</div>' +
-    (NET.role === 'host' ? trackRowHTML(trackUnlocked(NET.arena) ? NET.arena : (NET.arena = newestTrack())) +
-      '<p class="tiny"><b>Computer drivers</b> <button class="btn ghost small" type="button" id="kFill" aria-pressed="' + kartFill + '">' + (kartFill ? 'ON 🤖' : 'OFF') + '</button> fill the empty spots up to 5</p>' : '') +
-    (NET.role === 'host' && startWhy(kartFill ? 2 : n, true) ? '<p class="tiny why">' + startWhy(kartFill ? 2 : n, true) + '</p>' : '') +
+    '</div><div><p class="eyebrow">In the room · ' + n + ' of 5</p><ul class="credits" id="lobbyList">' + rows.join('') + '</ul>' +
+    (NET.role === 'host' ? '<p class="tiny opt"><b>Computer drivers</b> <button class="btn ghost small" type="button" id="kFill" aria-pressed="' + kartFill + '">' + (kartFill ? 'ON 🤖' : 'OFF') + '</button> <span>fill the empty spots up to 5</span></p>' : '') +
+    (NET.role === 'host' && startWhy(kartFill ? 2 : n, true) ? '<p class="tiny why">' + startWhy(kartFill ? 2 : n, true) + '</p>' : '') + '</div></div>' +
+    '<p class="tiny opt phead"><b>Your ride</b></p><div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, NET.myWho, 'data-tag="knet"')).join('') + '</div>' +
+    (NET.role === 'host' ? trackRowHTML(trackUnlocked(NET.arena) ? NET.arena : (NET.arena = newestTrack())) : '') +
     '<div class="btnrow">' +
     (NET.role === 'host' ? '<button class="btn go' + (startWhy(kartFill ? 2 : n, true) ? ' off" aria-disabled="true"' : '"') + ' id="kStart" type="button">START THE RACE · ' + n + ' player' + (n === 1 ? '' : 's') + '</button>' : '<p class="tiny">Waiting for the host to start the race…</p>') +
     '<button class="btn ghost" id="kLeave" type="button">Leave the room</button></div>';
