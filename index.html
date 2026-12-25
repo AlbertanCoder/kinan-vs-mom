@@ -40267,7 +40267,7 @@ function playKart(opts) {
 const kWrap = (d, len) => (d > len / 2 ? d - len : (d < -len / 2 ? d + len : d));
 /* HOW IT DRIVES (2026-12-25: a review said "the race drives itself": GAS alone won, and a drift turned a go-kart 260 degrees before the pink sparks).
    Steering hard rubs off a little speed, less for a ride that steers well. A drift rubs off none and pays a boost: it is the fast way through a real bend. */
-const kartRub = (d) => 0.045 + (0.05 - d.grip) * 5.5,  KART_SPARKS = [50, 100, 165], KART_PAY = [34, 62, 100];   /* blue, orange, pink: how long to hold it, how long the boost is */
+const kartRub = (d) => 0.045 + (0.05 - d.grip) * 5.5, KART_SPARKS = [50, 100, 156], KART_PAY = [34, 62, 100];   /* blue, orange, pink: how long to hold it, how long the boost is */
 /* how fast a drift turns: q 1 = steering into the bend (tight), 0 = hands off (a normal bend), -1 = steering out (nearly straight on, to hold it through a long gentle one) */
 const kartDriftTurn = (d, q) => 0.0185 + (q > 0 ? 0.54 * d.grip : 0.0135) * q;
 /* STEERING HELP is a safety net, not a driver. at: how far past the edge of the road it lets you go (minus: before it), max: how hard it steers, see: how many steps ahead it looks, slow: how much it eases off the gas to make the bend (only for somebody who isn't steering) */
@@ -40493,7 +40493,7 @@ function kartFinish(k) {
 /* THE COMPUTER DRIVERS (2026-12-25: they followed the middle of the road blindly, sat behind the snowplow for up to 29 s, never drifted, and kept a banana or
    three cakes in their hands for the whole race). They drive by the same rules as he does: a line to the inside of the bend, round what is in the way, and
    drifts for the boost. drift: how often they drift at a real bend, spark: how long they hold it, eyes: how often they see a peel or a puddle in time */
-const KART_CPU = { easy: { drift: 0, spark: 0, eyes: 0.2, line: 0.2, trick: 0.2, cut: 0.15 }, normal: { drift: 0.4, spark: 165, eyes: 0.5, line: 0.35, trick: 0.45, cut: 0.25 }, hard: { drift: 0.9, spark: 165, eyes: 0.75, line: 0.45, trick: 0.8, cut: 0.4 } };
+const KART_CPU = { easy: { drift: 0, spark: 0, eyes: 0.2, line: 0.2, trick: 0.2, cut: 0.15 }, normal: { drift: 0.4, spark: 156, eyes: 0.5, line: 0.35, trick: 0.45, cut: 0.25 }, hard: { drift: 0.9, spark: 156, eyes: 0.75, line: 0.45, trick: 0.8, cut: 0.4 } };
 /* where to steer to get round things: out of nine places across the road, the one nearest to where it wants to be that is free */
 function kartDodge(k, want, q) {
   const K = kart, path = K.path, half = K.track.width / 2 - k.r * 0.7, see = 50 + k.v * 48, L = [];
@@ -41132,9 +41132,10 @@ function kartPickScreen() {
   $('#kBack').addEventListener('click', () => { SFX.click(); kartMenu(); });
   $('#kGo').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (progress.kartTilt) tiltAllowed(); playKart(kartCpuRace(kartPicks.who, kartPicks.track)); });   /* the tap that lets an iPhone or iPad use motion */
 }
-/* you plus the other four family members, driven by the computer. Each one is tuned against YOUR ride's speed, so
-   any ride can win, and who is fastest changes from race to race. Easy, Normal or Hard (remembered). */
-const KART_LEVELS = { easy: [0.8, 0.83, 0.86, 0.89], normal: [0.87, 0.89, 0.91, 0.93], hard: [0.91, 0.93, 0.95, 0.97] };
+/* you plus the other four family members, driven by the computer. Each one drives a
+   little under what its own ride can do, and who gets which skill changes from race to race. It does not look at YOUR ride (it did until 2026-12-25,
+   which took back every star of speed he picked). Easy, Normal or Hard (remembered). */
+const KART_LEVELS = { easy: [0.8, 0.83, 0.86, 0.89], normal: [0.877, 0.897, 0.917, 0.937], hard: [0.91, 0.93, 0.95, 0.97] };
 function kartSkills(who, others) {
   const f = (KART_LEVELS[progress.kartLevel] || KART_LEVELS.normal).slice().sort(() => Math.random() - 0.5);
   return others.map((w, k) => f[k % f.length]);
