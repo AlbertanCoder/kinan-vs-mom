@@ -801,7 +801,7 @@ html.fill.uprightplay .pad.smashpad button,html.fill.uprightplay.kartpad .pad bu
 html.fill .stage canvas#cv{object-fit:contain}
 html:is(.fill,.mapfill.menus) .app .hud{position:fixed!important;top:calc(var(--padT) + 4px)!important;left:var(--padL)!important;right:var(--padR)!important;width:auto!important;transform:none!important;margin:0;box-sizing:border-box;z-index:7;background:rgba(14,16,44,.62);border-color:rgba(255,255,255,.35)}
 /* Family Brawl on a phone held sideways: no bar with a name on it, only MENU; the fighters' bars move up beside it and the arena gets the room (2026-12-25) */
-html.fill.sideways .app:has(.stage.smashmode:not([hidden])) .hud{left:auto!important;background:none!important;border-color:transparent!important;box-shadow:none!important;padding:1px 0!important}
+html.fill.sideways .app:has(.stage.smashmode:not([hidden])) .hud{left:auto!important;background:none!important;border-color:transparent!important;box-shadow:none!important;padding:1px 0!important;margin-left:var(--padL)!important}   /* (the margin: the room beside the notch, read by fitParty) */
 html.fill.sideways .stage.smashmode .toast{top:auto!important;bottom:max(8px,env(safe-area-inset-bottom,0px));max-width:calc(100% - 430px)}   /* the words stand between the thumbs, in front of the stage: up there somebody may be flying */
 html.fill.sideways .app:has(.stage.smashmode:not([hidden])) .hud .hud-l{display:none}
 html:is(.fill,.mapfill.menus):not(.sideways) .hud{padding:1px 10px;border-width:2px}
@@ -23941,7 +23941,7 @@ function fitParty() {
     s = Math.max(s * 0.94, Math.min(s, (over - top) / (GROUND * T)));
   }
   const w = Math.min(1000, 2 * Math.round(a / s / 2)), h = Math.min(1100, Math.round(b / s));
-  PT = Math.ceil(top / s); PX = (w - GW) / 2; PL = Math.round(hud.offsetLeft / s); PR = Math.round((a - hud.offsetLeft - (beside ? 0 : hud.offsetWidth)) / s) + (beside ? 6 : 0);
+  PT = Math.ceil(top / s); PX = (w - GW) / 2; PL = Math.round((beside ? parseFloat(getComputedStyle(hud).marginLeft) || 0 : hud.offsetLeft) / s); PR = Math.round((a - hud.offsetLeft - (beside ? 0 : hud.offsetWidth)) / s) + (beside ? 6 : 0);
   const deck = solid ? Math.min(Math.ceil(solid / s) + 8, h - PT - GH) : 0;   /* in the middle between the bar and the buttons */
   PY = Math.max(PT, Math.min(PT + Math.round((h - PT - deck - GH) * (up ? 0.6 : 0.5)), Math.floor(over / s) - GROUND * T));
   st.style.setProperty('--partytop', Math.round((PT + (kart ? 48 : 30)) * s) + 'px');   /* the messages go under the fighters' bar, or under the item box */
@@ -43170,7 +43170,7 @@ window.__k11 = window.__k11DevOnly() ? {
     }
     return L.up | 0;
   },
-  fit: () => ({ w: VW, h: VH, x: PX, y: PY, top: PT, right: PR }),   /* the picture's size, and where Family Brawl's or the race's old 432 x 240 window stands in it */
+  fit: () => ({ w: VW, h: VH, x: PX, y: PY, top: PT, left: PL, right: PR }),   /* the picture's size, and where Family Brawl's or the race's old 432 x 240 window stands in it */
   probe: () => {
     if (!P) return null;   /* (a fight or a race) */
     const rows = [];
