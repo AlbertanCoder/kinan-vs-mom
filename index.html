@@ -39773,22 +39773,22 @@ function kartDecor(tr) {
   }
   return mine.concat(out);
 }
-/* the little map in the corner */
-function kartMinimap(tr) {
-  const path = kartPath(tr), P = path.P, S = 78;
+/* the little map in the corner; card: on its bit of cream paper, four times as sharp (the paper look) */
+function kartMinimap(tr, card) {
+  const path = kartPath(tr), P = path.P, S = 78, q = card ? 4 : 1;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   P.forEach((p) => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
   const sc = (S - 10) / Math.max(x1 - x0, y1 - y0), ox = (S - (x1 - x0) * sc) / 2 - x0 * sc, oy = (S - (y1 - y0) * sc) / 2 - y0 * sc;
-  const c = document.createElement('canvas'); c.width = c.height = S;
-  const x = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = c.height = S * q;
+  const x = c.getContext('2d'); x.scale(q, q);
   const line = () => { x.beginPath(); P.forEach((p, i) => (i ? x.lineTo(p.x * sc + ox, p.y * sc + oy) : x.moveTo(p.x * sc + ox, p.y * sc + oy))); x.closePath(); };
   x.lineJoin = 'round';
-  line(); x.lineWidth = 7; x.strokeStyle = 'rgba(10,11,24,.7)'; x.stroke();
-  line(); x.lineWidth = 3.5; x.strokeStyle = 'rgba(244,241,232,.95)'; x.stroke();
+  line(); x.lineWidth = card ? 6.5 : 7; x.strokeStyle = card ? '#4a3442' : 'rgba(10,11,24,.7)'; x.stroke();
+  line(); x.lineWidth = card ? 3.6 : 3.5; x.strokeStyle = card ? '#fffdf6' : 'rgba(244,241,232,.95)'; x.stroke();
   const st = kartPointAt(path, 0, 0);
   x.fillStyle = '#1b1220'; x.fillRect(Math.round(st.x * sc + ox) - 3, Math.round(st.y * sc + oy) - 3, 6, 6);
   x.fillStyle = '#ffffff'; x.fillRect(Math.round(st.x * sc + ox) - 3, Math.round(st.y * sc + oy) - 3, 3, 3); x.fillRect(Math.round(st.x * sc + ox), Math.round(st.y * sc + oy), 3, 3);
-  return { c: c, sc: sc, ox: ox, oy: oy };
+  return { c: c, S: S, sc: sc, ox: ox, oy: oy };
 }
 /* ---- the rides: little block models (x across, y back to front, z up), turned into pictures
    from 16 directions the first time they are needed ---- */
@@ -40738,9 +40738,10 @@ function drawKartHud() {
     if (me.roulette) drawKartItemIcon(KIT[Math.floor(K.t / 4) % KIT.length], W / 2, by + 18);
     else if (me.item) drawKartItemIcon(me.item, W / 2, by + 18);
   }
-  /* the little map, right side */
-  const mp = K.map, mx = W - xr - mp.c.width - 4, my = 44;
-  ctx.globalAlpha = 0.9; ctx.drawImage(mp.c, mx, my); ctx.globalAlpha = 1;
+  /* the little map, right side: on a card like the lap's, so it can be read over snow, bricks and sky (2026-12-25: it had nothing behind it) */
+  const mp = paperHud ? K.mapCard || (K.mapCard = kartMinimap(K.track, true)) : K.map, mx = W - xr - mp.S - 5, my = 44;
+  if (paperHud) { hudCard(mx - 2, my - 2, mp.S + 4, mp.S + 4); ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(mp.c, mx, my, mp.S, mp.S); ctx.restore(); }
+  else { ctx.fillStyle = 'rgba(10,11,24,.62)'; ctx.fillRect(mx - 2, my - 2, mp.S + 4, mp.S + 4); ctx.drawImage(mp.c, mx, my); }
   K.karts.slice().sort((a, b) => (a === me) - (b === me)).forEach((k) => {
     const px = mx + k.x * mp.sc + mp.ox, py = my + k.y * mp.sc + mp.oy, r = k === me ? 3.4 : 2.4;
     ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(px, py, r + 1, 0, 6.284); ctx.fill();
