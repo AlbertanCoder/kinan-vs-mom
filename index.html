@@ -1186,9 +1186,9 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .titlego.two .xmasbtn+.nyebtn{grid-column:1/-1}
 @media (orientation:landscape) and (max-height:500px){.titlego.two:has(.xmasbtn+.nyebtn){grid-template-columns:1fr 1fr 1fr}.titlego.two .xmasbtn+.nyebtn{grid-column:auto}.titlego.two:has(.xmasbtn+.nyebtn) .modebtn .mico{display:none}}
 .nyfilm{position:fixed;inset:0;background:#05060f;z-index:5;display:grid;place-items:center;cursor:pointer}.nyfilm canvas{width:min(100vw,180vh);height:auto;max-height:100vh;image-rendering:pixelated;object-fit:contain}
-.nysub{position:absolute;left:50%;transform:translateX(-50%);bottom:max(4vh,env(safe-area-inset-bottom));width:max-content;max-width:min(760px,90vw);text-align:center;color:#fff;font-size:clamp(16px,3.4vh,24px);line-height:1.3;font-weight:700;background:rgba(10,12,34,.82);border-radius:10px;padding:8px 14px}.nysub:empty{display:none}.nysub b{color:#ffd84a}
+.nysub{position:absolute;left:50%;transform:translateX(-50%);bottom:max(4vh,env(safe-area-inset-bottom));width:max-content;max-width:min(760px,90vw,166vh);text-align:center;color:#fff;font-size:clamp(16px,3.4vh,24px);line-height:1.3;font-weight:700;background:rgba(10,12,34,.82);border-radius:10px;padding:8px 14px}.nysub:empty{display:none}.nysub b{color:#ffd84a}
 .stage.nyeplay:has(#glitchyAsk:not([hidden]))~.pad{opacity:.12}.pad.nyunder .dpad,.pad.nyunderr .acts{opacity:.22;transition:opacity .2s}.pad.nyshow .dpad{opacity:.16!important}.pad.nyshow .acts{opacity:.4!important}.pad.nyshow #powBtn{visibility:hidden}html.fill:has(.stage:is(.bosstalk,.bossmode) .bossline:not([hidden])) .keys{visibility:hidden}
-.nyfilm .nyskip{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));min-height:44px;font-size:15px}.nytap{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));color:#ffe9a8;background:rgba(10,12,34,.72);border-radius:8px;padding:6px 10px;font-size:14px;letter-spacing:.04em;pointer-events:none;animation:nytapgo .8s 2.6s forwards}@keyframes nytapgo{to{opacity:0}}
+.nyfilm .nyskip{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));min-height:44px;font-size:15px}.nytap{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 54px);color:#ffe9a8;background:rgba(10,12,34,.72);border-radius:8px;padding:6px 10px;font-size:14px;letter-spacing:.04em;pointer-events:none;animation:nytapgo .8s 2.6s forwards}@keyframes nytapgo{to{opacity:0}}
 .stage.s2play.nyeplay.bossmode .bossbar{visibility:visible!important;opacity:1!important;display:block!important;left:8px!important;right:auto!important;width:auto!important;min-width:0!important;transform:none!important;margin:0!important;padding:4px 7px!important;top:8px!important;z-index:8}html:is(.sideways,.fill) .stage.s2play.nyeplay.bossmode .bossbar{top:calc(var(--hudh) + 9px)!important}.stage.s2play.nyeplay.bossmode .bossbar .bname{display:none}.stage.nyeplay.bossmode .bossbar .pip{width:20px!important;height:9px!important;flex:none!important}html:is(.sideways,.fill):not(.uprightplay):has(.pad:not([hidden])) .stage.s2play.nyeplay:is(.bossmode,.bosstalk) .bossline{max-width:calc(100% - 2 * (2 * clamp(80px,11vw,128px) + 32px))!important;font-size:14px!important}
 .stage.s2play.nyeplay .bossline{font-size:clamp(13px,2vw,19px)!important;padding:5px 12px}.stage.s2play.nyeplay .toast{font-size:clamp(13px,1.9vw,18px)!important}.stage.nyeplay:not(.bossmode):has(.bossline:not([hidden])) .toast{visibility:hidden}
 #owHost.nyemap .storysub,html.sideways #owHost.nyemap .storysub{font-size:clamp(14px,2.1vw,20px);padding:4px 12px}
@@ -17820,6 +17820,7 @@ function drawS2Listen() {
   window.__k11Listen = frame;   /* (dev: the frame it was last drawn, for the checks) */
   let near = false; if (L.xcast) for (const c of L.xcast) if (c.o.bark && c.cd > 330 && Math.abs(c.x - P.x) < 110) near = true;   /* (Christmas: somebody beside him is calling out: under his feet then, not over their words) */
   const cx = Math.round(P.x + P.w / 2 - camX), top = Math.round(P.y) + (near ? P.h + 10 : -24) + Math.round(Math.sin(frame / 10)), dots = '...'.slice(0, 1 + Math.floor(frame / 20) % 3);
+  const nyB = L.cleared && isNye(L.levelId); if (nyB) { ctx.save(); ctx.translate(cx, top + 14); ctx.scale(1.75, 1.75); ctx.translate(-cx, -top - 14); }   /* (New Year's Eve: a sign one can read on a phone) */
   ctx.font = "700 8px 'Pixelify Sans', monospace";
   const word = L.cleared && L.clearT % 260 > 130 ? (keyboardLikely() ? 'JUMP: NEXT' : 'TAP: NEXT') : 'LISTEN' + dots;   /* at the goal, waiting for the family's last words: how to go on */
   const tw = Math.round(ctx.measureText(/NEXT/.test(word) ? word : 'LISTEN...').width) + 8;   /* (capitals: the thin l and i of "listen" blurred into one blob at this size) */
@@ -17827,7 +17828,7 @@ function drawS2Listen() {
   ctx.fillStyle = '#f4f1e8'; ctx.fillRect(cx - (tw >> 1), top, tw, 11); ctx.fillRect(cx - 2, top + (near ? -3 : 11), 4, 3);
   ctx.fillStyle = '#1b1220'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   ctx.fillText(word, cx - (tw >> 1) + 4, top + 2);
-  ctx.textBaseline = 'alphabetic';
+  ctx.textBaseline = 'alphabetic'; if (nyB) ctx.restore();
 }
 function s2Pips(B, n) {   /* the boss's hits left. 2026-12-23: a small bar in the corner, over the words being said (drawn on the picture it sat behind them), and never over a boss who stands high up */
   const left = Math.max(0, n - B.hits), key = n + '/' + left; s2PipsAt = frame;
@@ -19185,7 +19186,7 @@ function updateCamera3() {
   if (pzR) { const d = pzR.x0 - camX; camX = clamp(Math.abs(d) < 1.5 ? pzR.x0 : Math.round(camX + clamp(d * 0.12, -7, 7) + Math.sign(d) * 0.5), 0, L.w * T - W); }
   else if (xcB && xcB.state !== 'wait' && P.x + P.w > xcB.x0 && P.x < xcB.x1) { const d = (XC_LOOKS[xcB.look].whole && xcB.state === 'fight' ? xcB.x0 - 8 : xcB.C.cx - W / 2 + (P.x + P.w / 2 - xcB.C.cx) * (xcB.state === 'climb' ? 0.4 : 0.26)) - camX; camX = clamp(Math.round(camX + (Math.abs(d) > 260 ? d : clamp(d * 0.1, -5, 5))), lo, hi); }
   else if (arenaLive() || (L && L.arena && (L.arena.w10 || L.arena.xf) && L.arena.state === 'friend')) camX = arenaCamX(camX);   /* B1: the camera glides onto the arena and frames the whole fight (World 10: and its ending, until the gates open) */
-  else camX = clamp(Math.round(camX + (wantX - camX) * (nearWall ? 0.07 : 0.14)), lo, hi);
+  else camX = clamp(Math.round(camX + nyeCamStep((wantX - camX) * (nearWall ? 0.07 : 0.14))), lo, hi);
   /* Y: deadzone 40 px — follow up 0.10 / down 0.06 with a 12 px landing lead
      when vy > 6; apex-lead: a fast rise whose predicted apex would exit the
      top of the view lifts the camera FIRST (never clip a jump) */
@@ -19222,7 +19223,7 @@ function xCamWant() {
   if (xCamT == null) xCamT = fit(P.onGround || !(camY < 0) ? feet - XCAM_FEET : camY);
   const held = P.onGround || P.s2climb || P.s2rope || P.s2bar || P.s2swim || P.zip || P.rideM, at = feet - xCamT;
   if (held && (at < (at >= XCAM_PERCH && xCamPerch() ? XCAM_PERCH : XCAM_HI) || at > XCAM_LO)) xCamT = fit(feet - XCAM_FEET);
-  else if (at < 58) xCamT = fit(feet - 58);                          /* high in the air: never up behind the top bar */
+  else if (at < (isNye(L.levelId) ? NYE_HEAD : 58)) xCamT = fit(feet - (isNye(L.levelId) ? NYE_HEAD : 58));                          /* high in the air: never up behind the top bar */
   else if (at > XCAM_LO + 6 && P.vy > 0) xCamT = fit(feet - XCAM_LO + 14);   /* a long fall: he sees where he lands */
   return xCamT;
 }
@@ -19246,7 +19247,7 @@ function arenaCamX(cx) {
   else want = clamp(P.x + P.w / 2 + camLead - W / 2, A.gateL * T, Math.min(maxX, (A.gateR + 1) * T - W));
   const d = want - cx;
   if (Math.abs(d) <= 1) return want;
-  const stepX = d * 0.14;
+  const stepX = typeof nyeCamStep === 'function' ? nyeCamStep(d * 0.14) : d * 0.14;
   return Math.round(cx + (Math.abs(stepX) < 1 ? sign(d) : stepX));
 }
 function updateCamera3OrLegacy() {
@@ -34932,11 +34933,14 @@ T4.wave = {
   },
   back(t, ox) {
     if (t.o.duck) { const D = t.o.drift, x0 = t4X(t, D[0][0] - 0.4) - ox, x1 = t4X(t, t.o.path[t.o.path.length - 1][0] + 3.8) - ox, y0 = t4Y(t, 0.1); ctx.fillStyle = '#1c5aa8'; ctx.fillRect(x0, y0, x1 - x0, 80); ctx.fillStyle = '#2f86d8'; ctx.fillRect(x0, y0, x1 - x0, 7); for (let x = Math.floor(x0 / 9) * 9; x < x1; x += 9) { ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(x + (t.n / 3 % 9), y0 + Math.sin(x / 11 + t.n / 14) * 1.5, 5, 1); } }
-    const o = t.o, b = o.board || [2, 0], x = Math.round(t4X(t, b[0]) - ox), y = t4Y(t, b[1]), R = nfB, n = t.st === 'big' ? 7 : t.count;   /* the lifeguard's number board: how many waves so far */
-    R('#1b1220', x - 1, y - 62, 5, 62); R('#e8e0d0', x, y - 62, 3, 62); nfBox('#ffffff', x - 26, y - 84, 56, 26); nfBox(n === 7 ? '#ffd84a' : '#2f6ad0', x - 24, y - 82, 52, 22); for (let k = 0; k < 7; k++) { const on = k < n; nfB(on ? (k === 6 ? '#e8364b' : '#ffd84a') : '#1c3f80', x - 21 + k * 6.6, y - 66, 5, 4); } pzT(n ? String(n) : '-', x + 2, y - 69, 14, n === 7 ? '#e8364b' : '#ffffff', 'center');
+    const o = t.o, b = o.board || [2, 0], x = Math.round(t4X(t, b[0]) - ox), y = t4Y(t, b[1]), R = nfB, n = t.st === 'big' ? 7 : t.count, z = b[2] || 62;   /* the lifeguard's number board: how many waves so far */
+    R('#1b1220', x - 1, y - z, 5, z); R('#e8e0d0', x, y - z, 3, z); nfBox('#ffffff', x - 26, y - z - 22, 56, 26); nfBox(n === 7 ? '#ffd84a' : '#2f6ad0', x - 24, y - z - 20, 52, 22); for (let k = 0; k < 7; k++) { const on = k < n; nfB(on ? (k === 6 ? '#e8364b' : '#ffd84a') : '#1c3f80', x - 21 + k * 6.6, y - z - 4, 5, 4); } pzT(n ? String(n) : '-', x + 2, y - z - 7, 14, n === 7 ? '#e8364b' : '#ffffff', 'center');
   },
   pad(m, x, y) {
-    const t = m.toy, o = t.o, R = nfB, gy = t.y + (o.low || 0) * T; if (t.st === 'big' || (t.st === 'gone' && o.duck)) this.crest(x - 4, y + (o.duck ? 6 : 0), m.w + 8, Math.max(8, gy - y + (o.duck ? 24 : 0)), 1, true);
+    const t = m.toy, o = t.o, R = nfB, gy = t.y + (o.low || 0) * T; if (t.st === 'big' || (t.st === 'gone' && o.duck)) {
+      if (o.duck) this.crest(x - 4, y + 6, m.w + 8, Math.max(8, gy - y + 24), 1, true);
+      else { const ox = m.x - x, r0 = Math.floor((m.y + 4) / T); ctx.save(); ctx.beginPath(); for (let c = Math.floor((m.x - 40) / T); c * T < m.x + m.w + 32; c++) { let r = r0; while (r < ROWS && !solid(c, r)) r++; ctx.rect(c * T - ox, y - 60, T, r * T - (y - 60)); } ctx.clip(); this.crest(x - 4, y, m.w + 8, Math.max(8, (o.low ? ROWS * T - 6 : gy) - y), 1, true); ctx.restore(); }   /* (the water ends on whatever it stands on: it ran down over the bricks) */
+    }
     if (o.duck) { ctx.save(); ctx.translate(x + m.w / 2, y); ctx.rotate(Math.sin(t.n / 16) * 0.03 - (t.st === 'big' && t.g >= 26 ? 0.06 : 0)); const E = (c, a, b, p, q) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(a, b, p, q, 0, 0, 6.284); ctx.fill(); };
       E('#1b1220', 0, 9, m.w / 2 + 5, 13); E('#ffd030', 0, 9, m.w / 2 + 3.5, 11.5); E('#ffe878', -4, 5, m.w / 2 - 4, 5.5); E('#e8a818', 2, 17, m.w / 2 - 5, 3); R('#1b1220', -m.w / 2 - 9, -3, 11, 9); R('#ffd030', -m.w / 2 - 8, -2, 11, 7); E('#1b1220', m.w / 2 + 3, -10, 12.5, 12); E('#ffd030', m.w / 2 + 3, -10, 11, 10.5); E('#ffe878', m.w / 2, -14, 5, 3.6); R('#1b1220', m.w / 2 + 12, -11, 13, 8); R('#ff8a2e', m.w / 2 + 12, -10, 12, 6); R('#c85a10', m.w / 2 + 12, -7, 12, 1); E('#1b1220', m.w / 2 + 6, -13, 2.6, 3); R('#ffffff', m.w / 2 + 6, -15, 2, 2); ctx.restore(); }
   },
@@ -36028,10 +36032,10 @@ NYE_FILMS.opening = () => [
   } },
   /* 4. four minutes late to his own entrance */
   { t: 13.4, music: 'title', at: [[0.5, () => { SFX.stomp && SFX.stomp(); AudioSys.noise(0.5, { freq: 500, vol: 0.3 }); AudioSys.tone(90, 0.4, { type: 'sine', vol: 0.3, slide: 40 }); }], [1.4, 'no_6'], [3.0, 'no_7'], [6.2, 'no_8'], [9.4, 'no_9']], draw: (t) => {
-    const f = Math.min(1, Math.max(0, (t - 0.4) * 5)); ctx.save(); if (t > 0.6 && t < 1.1) ctx.translate(0, Math.round(Math.sin(t * 60) * 3)); nfRoom(1, { clock: -1020, fall: f, vader: true });
+    const f = Math.min(1, Math.max(0, (t - 0.4) * 5)), zm = 1 + nfU(t, 9.2, 11) * 0.42; ctx.save(); ctx.translate(166, 226); ctx.scale(zm, zm); ctx.translate(-166, -226);   /* (the rule of the whole story: a step closer, and the hat glows) */ if (t > 0.6 && t < 1.1) ctx.translate(0, Math.round(Math.sin(t * 60) * 3)); nfRoom(1, { clock: -1020, fall: f, vader: true });
     const y = t < 0.6 ? -20 + Math.max(0, t - 0.4) * 5 * 220 : 222; nfWho('laggy', 218, Math.min(222, y), 2.6, { face: -1, hop: t > 1.2 ? 0 : -6, talk: true }); if (t > 0.6) nfPuff(218, 214, (t - 0.6) / 0.8, 12);
     nfAt(300, 150 + Math.sin(t * 3) * 6 + Math.max(0, 1 - t / 3) * -80, 1.5, () => drawGlitchyCreature(ctx, 0, 0, 1, { calm: true, wave: true, t: Math.floor(t * 60) }));
-    nfKinan(140, 226, 2.4, { f: 1 }); nfWho('tmom', 176, 226, 2.4, { face: 1 }); nfAt(157, 190, 2.4, () => nyTopHat(0, 1)); nfWho('tchenoa', 40, 226, 2.4, { face: 1, hop: Math.abs(Math.sin(t * 6)) * 4 }); nfWho('tannie', 74, 226, 2.4, { face: 1 }); nfWho('tdad', 106, 226, 2.4, { face: 1, hop: Math.abs(Math.sin(t * 5)) * 3 }); nfWho('tshad', 272, 226, 2.4, { face: -1 }); ctx.restore();
+    nfKinan(140, 226, 2.4, { f: 1 }); nfWho('tmom', 176, 226, 2.4, { face: 1 }); { const u = nfU(t, 9.4, 10), k = u ? Math.abs(Math.sin((t - 9.4) * 3.2)) : 0; if (u) glowDisc(157, 180 - k * 7, 34 * u, 'rgba(255,220,120,.9)', 0.55 + 0.3 * k); nfAt(157, 190 - k * 9, 2.4, () => nyTopHat(0, 1)); if (u && t > 11.4) nfAt(140, 146 - Math.sin(t * 5) * 3, 1, () => { nyPoly('#1b1220', -8, -10, 8, -10, 0, 4); nyPoly('#ffd84a', -6, -9, 6, -9, 0, 2); }); } nfWho('tchenoa', 40, 226, 2.4, { face: 1, hop: Math.abs(Math.sin(t * 6)) * 4 }); nfWho('tannie', 74, 226, 2.4, { face: 1 }); nfWho('tdad', 106, 226, 2.4, { face: 1, hop: Math.abs(Math.sin(t * 5)) * 3 }); nfWho('tshad', 272, 226, 2.4, { face: -1 }); ctx.restore();
   } },
   /* 5. they are already gone */
   { t: 8.6, at: [[0.2, () => AudioSys.tone(260, 0.8, { type: 'sine', vol: 0.12, slide: 780 })], [0.8, 'no_10'], [3.6, () => { for (let i = 0; i < 4; i++) AudioSys.tone(700 + i * 120, 0.2, { type: 'sine', vol: 0.12, at: i * 0.42, slide: 1500 }); }], [5.7, 'no_11']], draw: (t) => {
@@ -36545,7 +36549,7 @@ function nyRoofs(d, near) { s2bgRep(nyFar(d), 360, (x) => { [[0, 58, 46], [48, 7
 const NYOLD = {}; for (const k in NYPLACE) {
   NYOLD[k] = S2BG_LAYERS[k];
   S2BG_LAYERS[k] = (o, p1, p2) => {
-    const A = L && L.areas, z = A && P ? clamp(A.findIndex((a) => P.x < a.to * T), 0, 2) : 0;
+    const A = L && L.areas, i = A && P ? A.findIndex((a) => P.x < a.to * T) : 0, z = i < 0 ? Math.min(2, A.length - 1) : Math.min(i, 2);   /* (past the finish it stays the last place: the good night belongs to it) */
     if (!L || L.nyBg == null) { if (L) { L.nyBg = z; L.nyBt = 0; } } else if (L.nyBg !== z || L.nyBt > 0) { L.nyBt = (L.nyBt || 0) + 1; if (L.nyBt === 14) L.nyBg = z; if (L.nyBt >= 28) L.nyBt = 0; }
     NYBG.z = L ? L.nyBg || 0 : 0; NYBG.from = A && A[NYBG.z] ? A[NYBG.z].from * T : 0;
     ctx.save(); NYPLACE[k][NYBG.z](p1, p2); ctx.restore(); if (L && L.nyBt) { ctx.fillStyle = 'rgba(14,12,44,' + (1 - Math.abs(14 - L.nyBt) / 14).toFixed(2) + ')'; ctx.fillRect(0, -700, W, 952); }
@@ -36819,25 +36823,33 @@ function nyeGoalAt() { const A = L.arena, B = A && A.state === 'fight' && A.xf &
 function nyePads() {
   const el1 = el.pad; if (!el1 || el1.hidden || !document.documentElement.classList.contains('sideways')) { if (nyePads.on) { nyePads.on = 0; el1 && el1.classList.remove('nyunder', 'nyunderr', 'nyshow'); } return; }
   const c = el.stage.querySelector('canvas'), r = c && c.getBoundingClientRect(); if (!r || !(r.width > 0)) return; const u = (P.x + P.w / 2 - eyeL()) / VW, v = (P.y + P.h - camY - nyeLiftY) / H, x = r.left + u * r.width, y = r.top + v * r.height;
-  { const t = L && L.nyShow; el1.classList.toggle('nyshow', !!(t && t.st !== 'far')); }   /* the fireworks: only a faint JUMP and arrows, the family is standing there */
+  { const t = L && L.nyShow; el1.classList.toggle('nyshow', !!(L && L.cleared || t && t.st !== 'far')); }   /* the fireworks: only a faint JUMP and arrows, the family is standing there */
   for (const [q, k] of [['.dpad', 'nyunder'], ['.acts', 'nyunderr']]) { const z = el1.querySelector(q), b = z && z.getBoundingClientRect(); el1.classList.toggle(k, nyeGoalAt() === (k === 'nyunder' ? -1 : 1) || !!(b && b.width > 0 && x > b.left - 14 && x < b.right + 14 && y > b.top - 6)); } nyePads.on = 1;
 }
 /* ...and the picture slides up, as on a tablet: more earth and water below, so the buttons lie on the ground and not on what is coming. Only the picture: the game's own camera stays as it is.
    -1: not here. Never so far that he goes behind the top bar; less in a big room (her face is up there), not at the fireworks */
 let nyeLiftY = 0;
-const NYE_LOW = 34;
+const NYE_LOW = 34, NYE_HEAD = 86;   /* the top of Mom's hat is this far above his feet, with the bar: nearer to the top of the picture they never come */
+/* the view never starts with a jerk (a boss room's gate, the way out again): it gets faster little by little */
+let nyeCv = 0;
+function nyeCamStep(d) { if (!L || !isNye(L.levelId)) return d; const m = Math.abs(nyeCv) + 1.5; if (Math.abs(d) > m && Math.abs(P.vx) < 6) d = Math.sign(d) * m; nyeCv = d; return d; }
+/* put back after a fall or a zap: the picture is with him at once, and comes up out of the dark, no hard cut */
+function nyeJumpTick() {
+  if (L.nyDip > 0) L.nyDip--; const q = L.nyPx; L.nyPx = P.x; if (q == null || Math.abs(P.x - q) < 60 || P.dead || pzNow()) return; L.nyDip = 18; nyeCv = 0;
+  if (!arenaLive()) camX = clamp(Math.round(P.x + P.w / 2 - W * 0.42), 0, Math.min(L.w * T - W, (L.arenaX + L.arenaW + 1) * T - W));
+}
 function nyeLift() {
   if (!L || !P || !isNye(L.levelId) || VT || L.explorer || builder || morph || puzzle || !el.pad || el.pad.hidden || !document.documentElement.classList.contains('sideways')) { nyeLiftY = 0; return -1; }
-  const A = L.arena, big = A && A.state !== 'wait' && A.state !== 'open', want = L.nyShow || pzNow() ? 0 : clamp(P.y + P.h - camY - 72, 0, big ? (A.K.xf === 'mother' ? 11 : 16) : NYE_LOW); if (L.nyLiftOn !== 1) { L.nyLiftOn = 1; nyeLiftY = want; }
+  const A = L.arena, big = A && A.state !== 'wait' && A.state !== 'open', want = L.nyShow || pzNow() ? 0 : clamp(P.y + P.h - camY - NYE_HEAD, 0, big ? (A.K.xf === 'mother' ? 28 : 16) : NYE_LOW); if (L.nyLiftOn !== 1) { L.nyLiftOn = 1; nyeLiftY = want; }
   nyeLiftY += (want - nyeLiftY) * 0.1; if (Math.abs(want - nyeLiftY) < 0.6) nyeLiftY = want; return Math.round(nyeLiftY);
 }
 /* on such a phone he stands a little left of the middle: what comes next is not under JUMP */
 const nyeShift = () => (L && nyePads.on && isNye(L.levelId) ? 48 : 0);
 /* nobody walks up to him while he is still reading: at the start of a level they wait for his first few steps */
 function nyeWait() { if (L.nyGo) return; if (!L.nyWait) L.nyWait = { x: P.x, f: foes.map((f) => [f, f.x, f.y]) }; if (Math.abs(P.x - L.nyWait.x) > 40) { L.nyGo = 1; L.nyWait = null; return; } for (const [f, x, y] of L.nyWait.f) if (Math.abs(x - P.x) < 640) { f.x = x; f.y = y; } }
-function nyeTick() { if (!L || !isNye(L.levelId)) return; nyeWait(); if (frame % 8 === 0) nyePads(); nyeRideTick(); nyeLookTick(); nyeLateTick(); }
+function nyeTick() { if (!L || !isNye(L.levelId)) return; nyeJumpTick(); nyeWait(); if (frame % 8 === 0) nyePads(); nyeRideTick(); nyeLookTick(); nyeLateTick(); }
 function nyeDraw() { if (!L || !isNye(L.levelId)) return; for (const f of foes) { const x = f.x + f.w / 2 - camX; if (f.alive && x > -20 && x < W + 20) glowDisc(Math.round(x), Math.round(f.y + f.h / 2), Math.max(f.w, f.h) * 0.5 + 9, 'rgba(255,236,200,.85)', 0.5); } nyeLateDraw(); }   /* (a soft light behind every small monster: brown on stone was hard to see) */
-function nyeFront() { if (L && isNye(L.levelId)) { if (L.nyNight && L.arena && camX > (L.arena.gateL - 2) * T) { L.nyNt = Math.min(1, (L.nyNt || 0) + 0.02); ctx.fillStyle = 'rgba(12,8,44,' + (0.12 * L.nyNt).toFixed(2) + ')'; ctx.fillRect(-VW, -40, VW * 3, 400); } nyeLookDraw(); } }   /* (ny-5: after the last page the lights are low, all the way out) */
+function nyeFront() { if (L && isNye(L.levelId)) { if (L.nyDip > 0) { ctx.fillStyle = 'rgba(8,6,24,' + (Math.min(1, L.nyDip / 14) * 0.92).toFixed(2) + ')'; ctx.fillRect(-VW, Math.round(camY) - 60, VW * 3, 700); } if (L.nyNight && L.arena && camX > (L.arena.gateL - 2) * T) { L.nyNt = Math.min(1, (L.nyNt || 0) + 0.02); ctx.fillStyle = 'rgba(12,8,44,' + (0.12 * L.nyNt).toFixed(2) + ')'; ctx.fillRect(-VW, -40, VW * 3, 400); } nyeLookDraw(); } }   /* (ny-5: after the last page the lights are low, all the way out) */
 { const mk = T4; for (const k in mk) if (mk[k].wish) { const m0 = mk[k].make; mk[k].make = function (t, o, tw) { t.wish = (z, q) => mk[k].wish(z, q); m0.call(this, t, o, tw); }; } }   /* (the robot reads its hints from the toy itself) */
 Object.assign(Music.tracks, {
   nyedin: { bpm: 126, chords: [[45, 57, 60, 64], [43, 55, 59, 62], [41, 53, 57, 60], [43, 55, 59, 62]], lead: [81, 0, 79, 81, 0, 76, 72, 0, 74, 76, 0, 79, 76, 0, 74, 72, 74, 0, 71, 74, 0, 79, 81, 0, 79, 76, 0, 74, 69, 0, 0, 0], arp: [0, 2, 3, 2, 0, 2, 3, 2], drums: 'soft' },

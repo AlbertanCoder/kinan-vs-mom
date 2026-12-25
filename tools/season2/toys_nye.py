@@ -84,7 +84,7 @@ def wave3(a, golden=True):      # two waves with two counts: the first one up to
     a.cand([[x + 7, 8], [x + 10, 6], [x + 13, 3], [x + 20, 4], [x + 28, 3], [x + 31, 1], [x + 34, 0], [x + 38, 0], [x + 42, 8], [x + 44, 9]])
     if golden: gold(a, x + 12, 0)
     toy(a, 'wave', x, 18, path=[[3, 0], [7, 1.6], [11, 8.4], [14.4, 6.5], [15.6, 6.5]], pw=4, per=42, start=1, zone=12, board=[2, 0], calm='SWOOSH!', bank=[0, 18], way=[['pad', 0], ['at', 18, 25, 6]])
-    toyr(a, 'wave', x + 18, 29, 6, path=[[2.6, 0], [6, 1.2], [13, 4.4], [15.2, 4.4]], low=6, pw=4, per=44, start=3, zone=6, push=-1, board=[1, 0], bank=[0, 8], way=[['pad', 0], ['at', 19, 21, 4]])
+    toyr(a, 'wave', x + 18, 29, 6, path=[[2.6, 0], [6, 1.2], [13, 4.4], [15.2, 4.4]], low=6, pw=4, per=44, start=3, zone=6, push=-1, board=[1, 0, 7], bank=[0, 8], way=[['pad', 0], ['at', 19, 21, 4]])
 
 # ---- 4 THE ZIPPER
 def zip1(a, visible=None):      # safe: ride it over the gap; the floor closes behind him. Then it climbs
