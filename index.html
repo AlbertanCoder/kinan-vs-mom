@@ -22918,8 +22918,10 @@ function w10DrawGran(A, g, X, fy) {
 function w10DrawGranAt(A, g, X, fy, k) {
   const ed = g.id === 'ed', st = ed ? SP.ghStand : SP.goStand, wk = ed ? SP.ghWalk : SP.goWalk, cxg = X(g.x + g.w / 2), S = A.w10;
   if (g.st === 'sit' || g.st === 'tired') {   /* sitting down (on the blanket, or puffing on the grass) */
+    if (k < 1) { ctx.save(); ctx.translate(cxg, 0); ctx.scale(k, 1); ctx.translate(-cxg, 0); }   /* (the paper turn, sitting too) */
     w10DrawSitting(st, cxg, fy - 3, g.face, 1.6, 12);
     ctx.fillStyle = ed ? '#9b2d6b' : '#6b6f7a'; ctx.fillRect(cxg - 6 + g.face * 3, fy - 7, 12, 5);
+    if (k < 1) ctx.restore();
     if (g.st === 'tired') {
       for (let k = 0; k < 3; k++) { const a = ((frame + k * 20) % 60) / 60; ctx.fillStyle = 'rgba(255,255,255,' + (0.8 - a * 0.7).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(cxg + (k - 1) * 6, fy - 26 - a * 14, 2 + a * 3, 0, 6.284); ctx.fill(); }
       ctx.fillStyle = '#7fd3ff'; ctx.fillRect(cxg + 7, fy - 20 + (frame % 30) / 6, 1, 2);
