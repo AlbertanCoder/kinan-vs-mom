@@ -159,8 +159,8 @@ function bar() {
 }
 const mover = (th) => { const t = KART_TRACKS.filter((q) => q.theme === th)[0]; return t ? t.movers[0][0] : 'ball'; };
 function looks(k) {
-  if (k === 't') return KART_TRACKS.map((t, i) => [t.theme, { bedroom: 'Bedroom', kitchen: 'Kitchen', lego: 'Brick town', snow: 'Snow', playground: 'Playground', cake: 'Cake' }[t.theme], trackUnlocked(i), 'Beat stage ' + (t.stage + 1)]);
-  const seen = {}; return ARENAS.map((a, i) => { const th = arenaTheme(i); if (seen[th]) return null; seen[th] = 1; return [th, LV[th].place, arenaUnlocked(i), 'Beat ' + (th > 10 ? 'World 2 stage ' + (th - 10) : 'stage ' + (th + 1))]; }).filter(Boolean);
+  if (k === 't') return KART_TRACKS.map((t, i) => [t.theme, { bedroom: 'Bedroom', kitchen: 'Kitchen', lego: 'Brick town', snow: 'Snow', playground: 'Playground', cake: 'Cake' }[t.theme], trackUnlocked(i) || !!window.KV_TRY, 'Beat stage ' + (t.stage + 1)]);
+  const seen = {}; return ARENAS.map((a, i) => { const th = arenaTheme(i); if (seen[th]) return null; seen[th] = 1; return [th, LV[th].place, arenaUnlocked(i) || !!window.KV_TRY, 'Beat ' + (th > 10 ? 'World 2 stage ' + (th - 10) : 'stage ' + (th + 1))]; }).filter(Boolean);
 }
 const plain = (o) => JSON.stringify(Object.assign({}, o, { ok: undefined, name: undefined, id: undefined }));
 function remember() { view.hist.push(plain(find(view.id))); if (view.hist.length > 40) view.hist.shift(); }
