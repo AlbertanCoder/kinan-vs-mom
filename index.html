@@ -19621,7 +19621,7 @@ function fxHigh() {
    only (kinan-look), not in the save. ?look=1 and ?look=0 switch it too. A level or a file that is missing simply keeps the original look */
 const LOOK_KEY = 'kinan-look', lookOn = () => store.get(LOOK_KEY, 1) === 1;
 { const m = /[?&]look=([01])/.exec(location.search); if (m) store.set(LOOK_KEY, Number(m[1])); }
-let lookKit = null; const lookP = {}, lookBad = {};   /* lookBad: levels whose painting failed (until the next visit) */
+let lookKit = null; const lookP = {}, lookBad = {};   /* lookBad: paintings that could not even be made (until the next visit). One that breaks while it is drawn: draw(), L.lookOff */
 function lookBridge() {
   return { solid: solid, tileAt: tileAt, isSlope: isSlope, reduced: reduced, get L() { return L; }, get ctx() { return ctx; }, get camX() { return camX; }, get camY() { return camY; }, get W() { return W; }, get H() { return H; }, get VT() { return VT; }, get frame() { return frame; }, get lite() { return !!progress.lite; }, glowDisc: glowDisc };
 }
@@ -19646,14 +19646,14 @@ const MORE_PLACES = { 'p1-fort': [7, 'The Back Fence'], 'p1-8': [29, 'Dinner Str
 const mineLook = (th, style, bg, gs) => { const of = (v) => (MORE_PLACES[v] ? v.slice(1) : MINE_LOOKS[v]); if (style === 'new' && of(bg)) th.mlook = [of(bg), of(gs) || of(bg)]; return th; };
 function mineLookSet() {
   const old = L.thOld || L.th, q = old.mlook, key = q.join('+'), wait = [...new Set(q.map((id) => Number(id.split('-')[0])))]; let lk = null;
-  if (!lookBad[key]) { if (lookKit) try { lk = lookKit.mine(q[0], q[1], L); } catch (e) { lookBad[key] = String(e); console.warn('look', key, e); } if (!lk && !lookBad[key]) wait.forEach((w) => lookWarm(w, true)); }
+  if (!lookBad[key] && !L.lookOff) { if (lookKit) try { lk = lookKit.mine(q[0], q[1], L); } catch (e) { lookBad[key] = String(e); console.warn('look', key, e); } if (!lk && !lookBad[key]) wait.forEach((w) => lookWarm(w, true)); }
   L.thOld = old; L.th = lk ? Object.assign({}, old, { lk: lk, xskin: 'look', ground: lk.def.ground || old.ground, top: lk.def.top || old.top, brick: lk.def.brick || old.brick }) : old;
 }
 function lookSet() {   /* puts the look of this level on, or takes it off */
   if (L && (L.thOld || L.th || {}).mlook) { mineLookSet(); return; }
   if (!L || !L.authored || !L.levelId || isXmas(L.levelId)) return;
   const old = L.thOld || L.th; let lk = null;
-  if (lookOn() && !lookBad[L.levelId]) { if (lookKit) try { lk = lookKit.of(L.levelId, L); } catch (e) { lk = null; } if (!lk) lookWarm(Number(String(L.levelId).split('-')[0])); }
+  if (lookOn() && !L.lookOff) { if (lookKit) try { lk = lookKit.of(L.levelId, L); } catch (e) { lk = null; } if (!lk) lookWarm(Number(String(L.levelId).split('-')[0])); }
   L.thOld = old; L.th = lk ? Object.assign({}, old, { lk: lk, xskin: 'look', ground: lk.def.ground || old.ground, top: lk.def.top || old.top, brick: lk.def.brick || old.brick }) : old;
   if (!lk && lookKit) lookKit.clear();
 }
@@ -23959,12 +23959,16 @@ function fitPicture() {
   for (const K of [skyCache, bgKept, earthKept, vignettes, AMB]) if (Object.keys(K).length > 24) for (const k in K) delete K[k];   /* (a window that is dragged bigger and smaller leaves nothing behind) */
   VW = w; VH = h; cv.width = w; cv.height = h; cv.getContext('2d').imageSmoothingEnabled = false; drawnOnce = false; padView.at = 0;
 }
-/* the new look may never spoil a game: if one of its paintings ever fails, this level goes on in the original look, in the same picture */
+/* the new look may never spoil a game: if one of its paintings ever fails, this one picture is drawn in the original look and the next one is tried again.
+   Three failures close together: this level goes on in the original look (L.lookOff says why). Only this one, only until it is opened again: one slip no longer
+   takes the new look away until the page is loaded again (2026-12-25: any monster in the Builder did) */
 function draw() {
   const g = ctx, c0 = camX, y0 = camY;
   try { drawNow(); } catch (e) {
     if (!(L && L.th && L.th.lk)) throw e;
-    const id = L.th.mlook ? L.th.mlook.join('+') : L.levelId; lookBad[id] = String(e); console.warn('look', id, e); ctx = g; camX = c0; camY = y0; W = viewW = GW; H = viewH = GH; cv.width = VW; g.imageSmoothingEnabled = false; lookSet(); drawNow();
+    const th = L.th, q = L.lookErr || (L.lookErr = { n: 0, at: frame }); q.n = frame - q.at < 600 ? q.n + 1 : 1; q.at = frame;
+    console.warn('look', th.lk.id, e); ctx = g; camX = c0; camY = y0; W = viewW = GW; H = viewH = GH; cv.width = VW; g.imageSmoothingEnabled = false;
+    if (q.n > 2) { L.lookOff = String(e); lookSet(); drawNow(); } else { L.th = L.thOld; try { drawNow(); } finally { L.th = th; } }
   }
 }
 function drawNow() {
@@ -30576,8 +30580,8 @@ const paperOn = () => !!(L && L.th && L.th.lk), flatOn = () => !!L && (isXmas(L.
 function paperEdge(x, y, h, bare) { x = Math.round(x) - 1; y = Math.round(y); if (!bare) { ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 1, y, 4, h); } ctx.fillStyle = '#fff6e2'; ctx.fillRect(x, y + 1, 1, h - 2); ctx.fillStyle = '#cdbb98'; ctx.fillRect(x + 1, y + 1, 1, h - 2); }
 /* o: whoever it is; x: his middle; face: where he looks; show: false = always the face (he talks, winds up, is a friend now); n: how long a turn takes (new look) */
 function xTurn(o, x, face, show, n) {
-  face = face < 0 ? -1 : 1;
-  const d = P.x + P.w / 2 - x; let q = xTurnC.get(o);
+  face = face < 0 ? -1 : 1; if (!P) show = false;   /* (nobody is playing: the Builder's screen and its little pictures. They simply look the way they look) */
+  const d = P ? P.x + P.w / 2 - x : 0; let q = xTurnC.get(o);
   let back = show !== false && Math.abs(d) > 9 && d * face < 0; if (show !== false && Math.abs(d) <= 9 && q) back = q.face === face ? q.back : false;   /* (right beside him nothing flickers) */
   if (!q || frame - q.seen > 30 || frame < q.seen) { q = { face: face, back: back, f0: face, b0: back, at: -99, seen: frame }; xTurnC.set(o, q); }
   q.seen = frame;
