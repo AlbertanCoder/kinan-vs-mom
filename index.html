@@ -228,7 +228,7 @@ html.kartpad .pad .acts{grid-template-columns:1fr 1fr 1.2fr;grid-template-rows:a
 html.kartpad .pad .acts .spec{grid-column:1;grid-row:1}html.kartpad .pad .acts .pow{grid-column:2;grid-row:1}html.kartpad .pad .acts .jump{grid-column:3;grid-row:1}
 html.kartpad .pad .acts .brakeb{grid-column:2;grid-row:2}html.kartpad .pad .acts .gasb{grid-column:3;grid-row:2}
 html.kartpad .pad .acts button{min-height:56px}
-.pad button.gasb{background:#5be37a;color:var(--night);font-size:20px}.pad button.gasb.goon{animation:goon .7s ease-in-out infinite alternate}@keyframes goon{from{box-shadow:0 0 0 0 rgba(91,227,122,.9)}to{box-shadow:0 0 0 12px rgba(91,227,122,.25);filter:brightness(1.25)}}.pad button.brakeb{background:#e8364b;color:#fff;font-size:15px}
+.pad button.gasb{background:#5be37a;color:var(--night);font-size:20px}.pad button.goon{animation:goon .7s ease-in-out infinite alternate}@keyframes goon{from{box-shadow:0 0 0 0 rgba(91,227,122,.9)}to{box-shadow:0 0 0 12px rgba(91,227,122,.25);filter:brightness(1.25)}}.pad button.brakeb{background:#e8364b;color:#fff;font-size:15px}
 .pad.smashpad .dpad{grid-template-columns:1fr 1fr .7fr;grid-template-rows:1fr 1fr}
 .pad.smashpad .dpad [data-k="left"]{grid-column:1;grid-row:1/3}.pad.smashpad .dpad [data-k="right"]{grid-column:2;grid-row:1/3}
 .pad.smashpad .dpad [data-k="up"]{grid-column:3;grid-row:1;min-height:36px;font-size:18px}.pad.smashpad .dpad [data-k="down"]{grid-column:3;grid-row:2;min-height:36px;font-size:18px}
@@ -400,7 +400,7 @@ html:is(.sideways,.fill) .hud{flex-wrap:nowrap}html:is(.sideways,.fill) .hud-l{f
 html.sideways .hud-r{flex:0 0 auto;margin-left:auto}
 html.sideways .lvl{font-size:clamp(11px,1.3vw,14px)}
 html.sideways .hearts{font-size:14px}
-html.sideways .stat{font-size:11.5px;padding:1px 5px}
+html.sideways .stat{font-size:clamp(12.5px,1.25vw,15px);padding:1px 5px}
 html.sideways .iconbtn{width:28px;height:25px;font-size:12px}
 html.sideways .stage{width:auto;height:calc(var(--vh) - 60px);max-width:100%;margin:0 auto}
 html.sideways .pad{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;gap:0;margin:0;padding:0 4px 4px;pointer-events:none;z-index:5}
@@ -420,7 +420,7 @@ html.uprightplay .app{gap:8px}
 html.uprightplay .hud{padding:4px 8px;gap:4px 6px;font-size:13px}
 html.uprightplay .lvl{font-size:12.5px}@media (max-width:599px){html.uprightplay:is(.fill,:not(.fill)) .hud .hud-l .lvl{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:11.5px;line-height:1.15;letter-spacing:.02em}}   /* (a long name takes two lines: "WORLD 9 CASTLE · A…") */
 html.uprightplay .hearts{font-size:14px}
-html.uprightplay .stat{font-size:12px;padding:1px 5px}
+html.uprightplay .stat{font-size:clamp(12.5px,1.9vw,15px);padding:1px 5px}
 /* 2026-11-05 (Shad, final QC): held upright, the picture runs EDGE TO EDGE (no side margins or side borders): on a wide
    Android phone (a Pixel 7, 412 px across) the picture with 8 px margins was only a quarter of the screen (the devices-smoke
    test's floor); edge to edge it is about 28%, and about 34% on an iPhone 13. Nothing is cropped; sideways layouts are untouched. */
@@ -1566,7 +1566,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
         <section class="mcol setgrp" data-grp="game" aria-label="Game">
           <h3 class="setsign">Game</h3>
           <div class="toughrow" id="toughSet" role="radiogroup" aria-label="How tough?"></div>
-          <button class="mitem mtoggle" id="autoRunBtn" type="button" title="On: Kinan runs by himself (hold SHIFT or X to walk). Off: hold SHIFT to run">Auto-run: ON</button>
+          <button class="mitem mtoggle" id="autoRunBtn" type="button" title="On: Kinan runs as soon as you hold a direction (hold SHIFT or X to walk). Off: hold SHIFT to run">Auto-run: ON</button>
           <div class="lookrow" id="lookSet" role="radiogroup" aria-label="The look of Worlds 1 to 15"></div>
           <button class="mitem mtoggle" id="tiltBtnP" type="button" hidden>Tilt to steer: OFF</button>
         </section>
@@ -4997,7 +4997,7 @@ function xmasScreen(o) {
       gift.type = jump.type = 'button'; gift.className = jump.className = 'km-btn km-jump';
       gift.id = 'xmasGift'; gift.textContent = '🎁'; gift.setAttribute('aria-label', 'Open the present'); gift.hidden = true;
       gift.addEventListener('click', () => { AudioSys.init(); SFX.click(); xmasOpenBox((progress.xmap || spot).w - 1); });
-      jump.id = 'owJump'; jump.textContent = 'JUMP'; jump.setAttribute('aria-label', 'Jump to a Christmas world or level');
+      jump.id = 'owJump'; jump.textContent = 'LEVELS'; jump.setAttribute('aria-label', 'Jump to a Christmas world or level');
       jump.addEventListener('click', () => { SFX.click(); jumpWorld = 0; menuShow(true, 'jump'); });
       r.insertBefore(jump, r.firstChild); r.insertBefore(gift, jump);
     }
@@ -5311,7 +5311,7 @@ function worldMapScreen(o) {
     const jr = host.querySelector('.km-r');
     if (jr && !o.replay) {
       const jb = document.createElement('button');
-      jb.type = 'button'; jb.className = 'km-btn km-jump'; jb.id = 'owJump'; jb.textContent = 'JUMP';
+      jb.type = 'button'; jb.className = 'km-btn km-jump'; jb.id = 'owJump'; jb.textContent = 'LEVELS';
       jb.setAttribute('aria-label', 'Jump to a world or level you have reached');
       jb.addEventListener('click', () => { SFX.click(); jumpWorld = 0; menuShow(true, 'jump'); });
       jr.insertBefore(jb, jr.firstChild);
@@ -21113,6 +21113,24 @@ function slamBtnShow() {
   if (b.hidden === on) b.hidden = !on;
 }
 /* the first cracked board or crate near Kinan, until he has slammed one: the button hint (KINAN's line rides the level's talk) */
+/* THE FIRST SECONDS OF THE GAME (2026-12-25): "Kinan runs by himself" had taught players to wait for him. Whoever stands still in 1-1 and has not finished a level yet sees what to hold,
+   over his head, and the button for it breathes; gone for good once he is on his way */
+function goHintTick() {
+  let say = '';
+  if (L && L.levelId === '1-1' && !L.goDone && !L.cleared && !(progress.beaten || []).length && boss === 'off') {
+    if (L.goX == null) L.goX = P.x;
+    if (Math.abs(P.x - L.goX) > 3 * T) L.goDone = true;
+    L.goT = input.left || input.right || Math.abs(P.vx) > 0.3 ? 0 : (L.goT | 0) + 1;
+    if (!L.goDone && L.goT > 80) say = touchFirst() ? 'Hold ▶ to run' : 'Hold → to run';
+  }
+  if (L && say !== (L.goSay || '')) { L.goSay = say; const b = $('#pad [data-k="right"]'); if (b) b.classList.toggle('goon', !!say); }
+}
+function goHintDraw() {
+  if (!L.goSay) return;
+  ctx.save(); ctx.font = 'bold 10px "Pixelify Sans",monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const w = Math.ceil(ctx.measureText(L.goSay).width) + 12, x = clamp(Math.round(P.x + P.w / 2 - camX - w / 2), 4, W - w - 4), y = Math.round(P.y - camY - 30 - Math.abs(Math.sin(frame / 14)) * 2);
+  ctx.fillStyle = 'rgba(10,11,24,.86)'; ctx.fillRect(x, y, w, 16); ctx.fillRect(x + (w >> 1) - 2, y + 16, 4, 2); ctx.fillStyle = Math.floor(frame / 20) % 2 ? '#5be37a' : '#fff3b0'; ctx.fillText(L.goSay, x + 6, y + 12); ctx.restore();
+}
 function slamHintCheck() {
   if (!L || !L.authored || !L.slabs || !L.slabs.size || L.slamHinted || progress.slamLearned || L.cleared) return;
   for (const gk of L.slabs.keys()) {
@@ -22362,6 +22380,7 @@ function update() {
     }
   }
   if (L.talk) for (const t of L.talk) if (!t.done && P.x > t.x && P.x < t.x + 24 * T) { t.done = true; if (TALK_AT[t.id] && TALK_AT[t.id].now) Story.arrive(t.x + 3 * T); Story.add([t.id], 'open'); }   /* 'now' (Christmas, 2026-12-24): how to do the thing right ahead takes the place of older talk, and he keeps running: nothing takes the controls from a child in the middle of a level. World 6: a level's story lines, said as Kinan walks past (within 24 tiles: a respawn or a jump far past one does not say it out of place) */
+  goHintTick();      /* "Hold ▶ to run" in the first seconds of 1-1 */
   kickHintCheck();   /* taekwondo: "Tap KICK" / "Press X" near the first board, until one is broken */
   slamHintCheck();   /* the butt slam: "Tap ▼ in the air" / "Press ↓ in the air" near the first cracked board or crate, until one is smashed */
   /* M4b: the goal — a non-blocking LEVEL CLEAR, a short victory lap, then back to the map */
@@ -27053,7 +27072,7 @@ function drawFrame() {
   for (const b of bosses) { drawBoss(b); drawBrickRexCore(b); drawAlphaReunion(b); }
   drawHelpers();
   drawPets();
-  if (L.t1 && L.t1.box) t1BoxDraw(); else drawPlayer();   /* TOYS OF CHRISTMAS WORLD 1: wrapped up as a present */
+  if (L.t1 && L.t1.box) t1BoxDraw(); else drawPlayer(); goHintDraw();   /* TOYS OF CHRISTMAS WORLD 1: wrapped up as a present */
   pzFront();
   t4Each('front', Math.round(camX));   /* the toys of Christmas World 4 */
   if (L.s2 && (L.s2.water.length || L.s2.hazards.length)) drawS2Front();   /* Season 2: the water, over Kinan */
@@ -38965,7 +38984,7 @@ function titleScene(xmas) {
   const cv = document.createElement('canvas'); cv.className = 'titlecv'; cv.id = 'titleCv'; cv.setAttribute('aria-hidden', 'true');
   el.screen.insertBefore(cv, el.screen.firstChild); el.screen.classList.add('scened');
   const g = cv.getContext('2d'), tok = ++titleTok, still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let VW = 0, VH = 0, last = -99, low = -1, lowAt = 0;
+  let VW = 0, VH = 0, last = -99, low = -1, lowAt = 0, treeK = 1, treeAt = -1;
   const hash = (n) => { const v = Math.sin(n * 127.1) * 43758.5; return v - Math.floor(v); };
   const paint = (t) => {
     const bw = el.screen.clientWidth, bh = el.screen.clientHeight; if (!bw || !bh) return;
@@ -38990,13 +39009,18 @@ function titleScene(xmas) {
     for (let k = 0; k < Math.ceil(VW / 26); k++) { const x = k * 26 + hash(k) * 16, y = fy - 14 + hash(k + 5) * 8, h = 20 + hash(k + 9) * 12; g.fillStyle = xmas ? '#2b5a6e' : '#1f4a34'; for (let q = 0; q < 3; q++) { g.beginPath(); g.moveTo(x - 8 + q * 1.6, y - q * h / 4); g.lineTo(x, y - q * h / 4 - h / 2); g.lineTo(x + 8 - q * 1.6, y - q * h / 4); g.fill(); } if (xmas) R('#dfeaff', x - 2, y - h - 1, 4, 2); }
     R(top, 0, fy, VW, VH - fy); R(xmas ? '#c3d3f0' : '#3a7a38', 0, fy + 7, VW, VH - fy); R('#ffffff', 0, fy, xmas ? VW : 0, 2);
     /* home */
-    const side = VW > 380 && VH < 235, hx = side ? 14 : Math.round(cx - Math.min(VW * 0.46, 168)), tx = side ? VW - 44 : Math.round(cx + Math.min(VW * 0.40, 142));   /* side: a phone sideways, the house and the tree stand left and right of the buttons, not behind them */ R('#1b1220', hx - 1, fy - 45, 74, 46); R('#c98a5a', hx, fy - 44, 72, 44); R('#b4764a', hx, fy - 4, 72, 4);
+    const side = VW > 380 && VH < 235, hx = side ? 14 : Math.round(cx - Math.min(VW * 0.46, 168)), tx = side ? VW - 44 : Math.round(cx + Math.min(VW * 0.40, 142));   /* side: a phone sideways, the house and the tree stand left and right of the buttons, not behind them */
+    if (lowAt !== treeAt) {   /* the star stays in sight: a tree that would reach behind a button or the candles' line is a little smaller (2026-12-25) */
+      treeAt = lowAt; const cr = cv.getBoundingClientRect(), roof = Math.max(0, ...[...el.screen.querySelectorAll('button,#goldTip')].map((b) => b.getBoundingClientRect()).filter((r) => r.width && r.left - cr.left < (tx + 13) * s && r.right - cr.left > (tx - 13) * s).map((r) => (r.bottom - cr.top) / s));
+      treeK = clamp((fy - roof - 5) / 121, 0.55, side ? 0.84 : 1);
+    }
+    R('#1b1220', hx - 1, fy - 45, 74, 46); R('#c98a5a', hx, fy - 44, 72, 44); R('#b4764a', hx, fy - 4, 72, 4);
     g.fillStyle = '#1b1220'; g.beginPath(); g.moveTo(hx - 8, fy - 43); g.lineTo(hx + 36, fy - 76); g.lineTo(hx + 80, fy - 43); g.fill(); g.fillStyle = xmas ? '#f4f8ff' : '#a8323e'; g.beginPath(); g.moveTo(hx - 5, fy - 44); g.lineTo(hx + 36, fy - 74); g.lineTo(hx + 77, fy - 44); g.fill(); if (xmas) { g.fillStyle = '#a8323e'; g.beginPath(); g.moveTo(hx + 6, fy - 44); g.lineTo(hx + 36, fy - 66); g.lineTo(hx + 66, fy - 44); g.fill(); }
     [[8, -34], [48, -34], [48, -18]].forEach(([a, b]) => { R('#1b1220', hx + a - 1, fy + b - 1, 17, 13); R('#ffd98a', hx + a, fy + b, 15, 11); R('#8a5a34', hx + a + 7, fy + b, 1, 11); }); R('#1b1220', hx + 23, fy - 23, 15, 23); R('#7a3024', hx + 24, fy - 22, 13, 22); R('#f6c445', hx + 34, fy - 12, 2, 2);
     const keep = ctx, f0 = frame; ctx = g; frame = Math.floor(t / 16.7);
     try {
       glowDisc(hx + 56, fy - 24, 34, 'rgba(255,205,120,.45)', 0.5);
-      if (xmas) { for (let q = 0; q < 17; q++) R(['#e8364b', '#f6c445', '#44c55a', '#6fc8ff'][(q + Math.floor(t / 360)) % 4], hx - 4 + q * 5, fy - 42 + (q % 2), 3, 3); g.save(); g.translate(tx, fy + 1); if (side) g.scale(0.84, 0.84); xcastDraw({ who: 'tree', o: {} }, 0, 0); g.restore(); }
+      if (xmas) { for (let q = 0; q < 17; q++) R(['#e8364b', '#f6c445', '#44c55a', '#6fc8ff'][(q + Math.floor(t / 360)) % 4], hx - 4 + q * 5, fy - 42 + (q % 2), 3, 3); g.save(); g.translate(tx, fy + 1); g.scale(treeK, treeK); xcastDraw({ who: 'tree', o: {} }, 0, 0); g.restore(); }
       const fam = [['grandpa', -92], ['grandma', -74], ['dad', -52], ['mom', -31], ['cat2', -14], ['dog1', 24], ['shad', 42], ['annie', 62], ['chenoa', 82]], sp = Math.min(1, VW / 215);
       if (crowd) fam.forEach(([w, x], k) => xcastDraw({ who: w, o: { hat: xmas ? undefined : false }, face: x < 0 ? 1 : -1, seed: k * 3, hop: Math.floor(t / 17 + k * 97) % 380 < 26 ? 26 - Math.floor(t / 17 + k * 97) % 380 : 0 }, Math.round(cx + x * sp), fy + 5));
       const im = kinanSprites(progress.outfit).kStand, kb = Math.floor(t / 440) % 2; if (crowd) { g.save(); g.translate(cx + 5, fy + 9); g.scale(1.35, 1.35); g.drawImage(im, -im.width / 2, -im.height + kb); if (xmas) xToque(1, -im.height + 1 + kb, 0.9, -1); g.restore(); }
@@ -39084,7 +39108,7 @@ function howToScreen(back, tab) {   /* back: where Back goes (the title by defau
   Music.play('title'); tab = tab || 'moves';
   const li = (pic, words) => '<li>' + pic + '<span>' + words + '</span></li>', P1 = {
     moves: () => '<ul class="howto">' +
-      li(uiImg('shoe'), '<b>Kinan runs by himself.</b> Big gaps (4 and 5 tiles wide) need a running jump. <span class="keysonly">On a keyboard, hold SHIFT or X to walk. With Auto-run off, hold SHIFT to run. </span><button class="mitem mtoggle autorun" id="howAutoRun" type="button">Auto-run: ON</button>') +
+      li(uiImg('shoe'), '<b>Hold ' + (touchFirst() ? '▶' : '→') + ' to run.</b> Kinan speeds up by himself: big gaps (4 and 5 tiles wide) need a run-up. ' + (touchFirst() ? '' : '<span class="keysonly">Hold SHIFT or X to walk. With Auto-run off, hold SHIFT to run. </span>') + '<button class="mitem mtoggle autorun" id="howAutoRun" type="button">Auto-run: ON</button>') +
       li(uiImg('spring'), '<b>Tap jump</b> for a hop. <b>Hold</b> it for a big jump.') +
       li(uiImg('star'), '<b>Jump on monsters</b> to bonk them. Bonk another one before you land: combo!') +
       li(uiImg('belt'), '<b>KICK</b> (X) breaks wooden boards and makes small monsters dizzy. Never kick a boss: calm them down.') +
@@ -46711,6 +46735,7 @@ window.__k11 = window.__k11DevOnly() ? {
   x11TipNow: (move) => { const A = L && L.arena; if (!A || !A.x || !A.K.tips) return null; A.x.lastMove = move; x11Tip(A); return Object.assign({}, A.tips[A.tips.length - 1]); },
   arenaLines: () => Object.keys(ARENA_LINES).map((id) => ({ id: id, who: ARENA_LINES[id][0], text: ARENA_LINES[id][1], seconds: ARENA_LINES[id][2], clip: !ARENA_LINES[id][3] })),
   arenaKinds: () => Object.keys(ARENA_KINDS).map((k) => ({ kind: k, name: ARENA_KINDS[k].name, phases: ARENA_KINDS[k].phases.length, lines: JSON.parse(JSON.stringify(ARENA_KINDS[k].lines)) })),
+  goSay: () => (L && L.goSay) || '',   /* "Hold ▶ to run" over his head in the first seconds of 1-1 */
   freeze: (on) => { Story.probe = !!on; paused = !!on; pausedByUser = !!on; input.left = input.right = input.jump = false; return paused; },   /* hold one frame (screenshots) */
   arenaPilot: () => {   /* the fight's robot at the game's own speed, till the exit gate opens (the voice playthrough) */
     const go = () => {
