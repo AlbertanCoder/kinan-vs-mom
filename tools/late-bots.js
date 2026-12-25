@@ -93,6 +93,13 @@ window.BOTS = {
     if (st === 'stuck' || st === 'drain') { const cn = F.can[F.k], sx = cn.x0 - 12; if (P.onGround && P.y + P.h > F.floor + 4) { k[cx < F.x ? 'left' : 'right'] = 1; k.jump = 1; return k; } if (st === 'drain') { go(sx, 4); return k; } if (P.onGround) { if (go(sx, 6)) { k.jump = 1; k.right = 1; } } else { k[cx < F.x - 3 ? 'right' : cx > F.x + 3 ? 'left' : 'none'] = 1; k.jump = P.vy < 0 ? 1 : 0; } return k; }
     const ok = (x) => F.fly.every((m) => Math.abs(x - m.x1) > 24) && !gap(x); if (!ok(cx) || !P.onGround) { let best = null; for (let x = F.lo + 10; x < F.hi - 10; x += 5) if (ok(x) && (best == null || Math.abs(x - cx) < Math.abs(best - cx))) best = x; if (best != null) go(best, 3); }
     return k; }; },
+  pigeon(timid) { let kt = 0; return (c) => {
+    const { P, F } = c, k = {}, cx = c.cx, st = F.st; const go = (x, tol) => { if (cx < x - tol) k.right = 1; else if (cx > x + tol) k.left = 1; else return true; return false; };
+    if (kt > 0) kt--; const b = F.birds.find((q) => (q.d > 0 ? cx > q.x : cx < q.x) && Math.abs(q.x - cx) < 52); if (b && P.onGround) k.jump = 1; if (!P.onGround && P.vy < 0) k.jump = 1;
+    if (st === 'puff' || st === 'shot') { if (Math.abs(cx - F.mx) < 34) { const l = F.mx - 40 > F.lo + 8, r = F.mx + 40 < F.hi - 8, d = !l ? 1 : !r ? -1 : F.st === 'puff' && Math.abs(F.ch[F.k] - F.mx) > 20 ? (F.ch[F.k] > F.mx ? -1 : 1) : cx < F.mx ? -1 : 1; k[d > 0 ? 'right' : 'left'] = 1; } return k; }
+    if (st === 'perch' && !(timid && F.n < 90)) { const q = cx < (F.lo + F.hi) / 2 ? 0 : 1, x = F.bk[q] + (q ? -20 : 20); if (go(x, 4)) { if ((P.face > 0) !== !!q) k[q ? 'right' : 'left'] = 1; else if (!kt) { k.kick = 1; kt = 30; } } return k; }
+    if (st === 'peck' || st === 'fly' && F.then === 'crumbs') { if (!P.onGround) { k[cx < F.x - 3 ? 'right' : cx > F.x + 3 ? 'left' : 'none'] = 1; return k; } const s = cx < F.x ? -1 : 1; if (go(F.x + s * 38, 5) && st === 'peck') { k.jump = 1; k[s < 0 ? 'right' : 'left'] = 1; } return k; }
+    return k; }; },
   idle() { return () => ({}); }
 };
 /* a climb by waypoints: ['walk', k] ['up', k, row] (ladder or vine) ['hop', k, row] ['bar', k0, k1] ... ; k: columns from the tower's left wall */

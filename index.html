@@ -17290,6 +17290,109 @@ LB.axolotl = {
     if (st === 'stuck') lbArrow(x, F.bed - 62); if (st === 'dizzy') lbStars(x, F.bed - 54, 16); if (B.state === 'friend') lbHearts(x, y - 34);
   }
 };
+/* ---- WORLD 15, the fort: THE PIGEON KING of the roofs. He shoots out of the chimneys (the smoke says which one), and then sits up on one, out of breath and very hungry. Nobody
+   gets him down from there, but bread does: kick a bread basket, the crumbs fly, he comes and pecks, and sees nothing else: jump on his crown ---- */
+function pigeonPic(m, pose, br) {   /* m: calm warn tired dizzy happy; pose: sit ball up down peck */
+  return lbPic('pig' + m + pose + br, 84, 70, (Q) => {
+    const G = '#8e9ab8', D = '#66708e', L = '#c4ccde', V = '#c8344c', cx = 40, fly = pose === 'up' || pose === 'down', ball = pose === 'ball', peck = pose === 'peck', cy = ball ? 38 : fly ? 40 : 45, hx = ball ? 58 : peck ? 60 : fly ? 56 : 52, hy = ball ? 30 : peck ? 52 + br * 5 : fly ? 27 : 26 - br;
+    /* tail, cape */
+    Q.part(() => { Q.poly(D, fly || ball ? [24, cy - 4, 6, cy - 8, 3, cy + 1, 7, cy + 7, 24, cy + 7] : [24, 46, 8, 56, 6, 62, 12, 65, 28, 58]); }); for (let k = 0; k < 3; k++) Q.ln('#4e5674', 22, cy + (fly || ball ? 0 : 5) + k, fly || ball ? 7 : 11, (fly || ball ? cy - 4 + k * 5 : 58 + k * 2));
+    if (pose === 'up') Q.part(() => { Q.poly(D, [46, 34, 40, 6, 32, 2, 30, 14, 24, 10, 26, 22, 20, 20, 30, 36]); }); if (pose === 'down') Q.part(() => Q.poly(D, [46, 40, 48, 62, 41, 66, 38, 56, 34, 62, 30, 52, 32, 40]));
+    /* legs */
+    if (!fly && !ball) for (const x of [36, 46]) Q.part(() => { Q.limb('#f08a5a', [[x, 56, 2], [x + 1, 64, 1.8]]); for (const q of [-4, 1, 6]) Q.limb('#f08a5a', [[x + 1, 65, 1.6], [x + 1 + q, 67, 1.1]]); }); else Q.part(() => { Q.limb('#f08a5a', [[34, cy + 11, 2], [24, cy + 14, 1.6]]); Q.limb('#f08a5a', [[38, cy + 12, 2], [29, cy + 17, 1.6]]); });
+    /* a big round body */
+    Q.part(() => { Q.ball(G, cx, cy, 20, fly || ball ? 13.5 : 15); }); Q.ball(L, cx + 6, cy + 4, 12, 9);
+    /* the neck: green and violet, as pigeons' are */
+    Q.part(() => { Q.limb('#4fa08a', [[cx + 11, cy - 5, 9], [(cx + 11 + hx) / 2, (cy - 5 + hy) / 2, 8], [hx, hy + 2, 7.4]]); }); const nx = (cx + 11 + hx) / 2, ny = (cy - 5 + hy) / 2; for (let k = 0; k < 16; k++) { const a = k * 2.4, r = 2 + (k * 7) % 6; Q.R(k % 3 ? '#9a6ac0' : '#7fe0b8', nx + 2 + Math.cos(a) * r, ny + 4 + Math.sin(a) * r * 0.8, 2, 1); }
+    /* a red cape with a white fur edge */
+    if (!ball) { Q.part(() => { Q.poly(V, fly ? [46, cy - 13, 30, cy - 16, 8, cy - 14 - br * 3, 4, cy - 6, 24, cy - 3, 42, cy - 2] : [48, cy - 14, 32, cy - 15, 18, cy - 4, 12, cy + 12, 22, cy + 10, 34, cy + 2, 46, cy - 2]); }); Q.part(() => { Q.limb('#ffffff', [[nx - 6, ny + 7, 3.4], [nx + 2, ny + 10, 3.6], [nx + 9, ny + 7, 3]]); }); for (const [x, y] of [[-5, 6], [0, 10], [5, 9], [9, 6]]) Q.R('#3a3048', nx + x, ny + y, 1, 2); }
+    /* the near wing, two dark bars */
+    if (pose === 'up') { Q.part(() => Q.poly(G, [48, 40, 52, 12, 46, 3, 41, 13, 35, 7, 33, 18, 26, 14, 26, 27, 20, 26, 28, 43])); Q.ln(D, 44, 34, 46, 12); Q.ln(D, 38, 34, 36, 16); Q.ln(D, 32, 36, 28, 22); }
+    else if (pose === 'down') { Q.part(() => Q.poly(G, [50, 38, 46, 58, 38, 68, 34, 57, 28, 65, 25, 53, 18, 57, 26, 36])); Q.ln(D, 42, 42, 38, 60); Q.ln(D, 35, 42, 29, 58); }
+    else { Q.part(() => { Q.ball(G, cx - 5, cy + 1, 14, 9.6); Q.poly(G, [cx - 14, cy - 4, cx - 25, cy + 9, cx - 8, cy + 10]); }); for (const q of [0, 5]) Q.limb('#4e5674', [[cx - 6 + q, cy + 6, 1.3], [cx - 11 + q, cy - 1, 1.3]]); }
+    /* the head, the beak, the crown */
+    Q.part(() => Q.ball(G, hx, hy, 9.4, 8.8));
+    if (peck) { Q.part(() => Q.poly('#f0b45a', [hx + 2, hy + 6, hx + 9, hy + 4, hx + 8, hy + 13])); } else if (m === 'tired') { Q.part(() => { Q.poly('#f0b45a', [hx + 7, hy - 1, hx + 18, hy + 1, hx + 7, hy + 4]); Q.poly('#d08a3a', [hx + 6, hy + 5, hx + 14, hy + 9, hx + 5, hy + 8]); }); Q.limb('#ff8aa8', [[hx + 11, hy + 7, 1.4], [hx + 12, hy + 11, 1.4]]); }
+    else { Q.part(() => { Q.poly('#f0b45a', [hx + 7, hy - 1, hx + 19, hy + 3, hx + 7, hy + 6]); }); Q.ln('#a8682a', hx + 8, hy + 3, hx + 17, hy + 3); } Q.part(() => Q.ball('#ffffff', hx + 9, hy - 1, 2.2, 1.8));
+    const e = { calm: 'calm', warn: 'angry', tired: 'sleepy', dizzy: 'dizzy', happy: 'happy' }[m]; lbEye(Q, hx + 1, hy - 2, 3, peck ? 'shut' : e, { iris: '#f07a1c', lid: D, lx: 1 });
+    const kx = hx - 3, ky = hy - 8; Q.part(() => { Q.poly('#f6c445', [kx - 8, ky, kx - 10, ky - 10, kx - 5, ky - 5, kx - 1, ky - 13, kx + 3, ky - 5, kx + 8, ky - 10, kx + 7, ky + 1]); }); Q.R('#fff3b8', kx - 7, ky - 2, 13, 1); Q.R('#e8364b', kx - 2, ky - 4, 3, 3); for (const [x, y] of [[-10, -11], [-1, -14], [8, -11]]) Q.part(() => Q.ball('#ff6f8a', kx + x, ky + y, 1.8, 1.8));
+  });
+}
+LB.pigeon = {
+  art: pigeonPic,
+  need: 4, tall: 52,
+  make(B, F) {
+    F.ch = [0.27, 0.5, 0.73].map((k) => Math.round(F.lo + (F.hi - F.lo) * k)); F.top = F.floor - 50; F.bk = [F.lo + 30, F.hi - 30]; F.wire = F.floor - 104; F.seat = F.floor - 55;   /* the bunting; the middle chimney, where he rests: no jump gets up to his crown there, and on a phone held sideways he is in the picture */ this.home(B, F);
+  },
+  home(B, F) { F.k = 1; F.x = F.ch[1]; F.y = F.seat; F.dir = -1; F.cr = []; F.birds = []; F.warn = null; F.bw = [0, 0]; F.shot = 0; },
+  idle(B, F) { F.dir = P.x > F.x ? 1 : -1; },
+  begin(B, F) { this.home(B, F); lbGo(F, 'hello', 100); },
+  clear(B, F) { F.birds = []; F.warn = null; F.cr = []; },
+  calm(B, F) { F.birds = []; F.warn = null; const x = F.ch[1] + 40; F.x += clamp(x - F.x, -2, 2); F.y += (F.floor - F.y) * 0.08; F.dir = P.x > F.x ? 1 : -1; F.bw = [0, 0]; if (!F.cr.length) for (let k = 0; k < 7; k++) F.cr.push({ x: x + (k - 3) * 9, y: F.floor - 2, vx: 0, vy: 0 }); },
+  fly(F, x, y, n, then) { F.ax = F.x; F.ay = F.y; F.bx = x; F.by = y; F.ln = n; F.then = then; if (Math.abs(x - F.x) > 3) F.dir = x > F.x ? 1 : -1; lbGo(F, 'fly', 0); },
+  /* out of the chimney and down to the mark */
+  arc(F, u) { const a = F.ch[F.k], y0 = F.top + 8, y1 = F.floor - 14; return [a + (F.mx - a) * u, y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * (78 - 26 * u)]; },
+  tick(B, F, r) {
+    const st = F.st, cx = P.x + P.w / 2, T0 = tough(), ease = bossEase(); F.bw[0] *= 0.93; F.bw[1] *= 0.93;
+    for (const c of F.cr) { if (c.y < F.floor - 2 || c.vy < 0) { c.vy += 0.22; c.x += c.vx; c.y += c.vy; if (c.y >= F.floor - 2) { c.y = F.floor - 2; c.vy = c.vx = 0; } } }
+    /* from the third round on two of his court fly over the roof, low: their line is shown, jump over them */
+    if (F.warn) { F.warn.t--; if (F.warn.t <= 0) { const w = F.warn; F.warn = null; AudioSys.noise(0.3, { filter: 'bandpass', freq: 1500, vol: 0.1 }); for (const q of [0, 26]) F.birds.push({ x: (w.d > 0 ? F.lo : F.hi) - w.d * q, d: w.d }); } }
+    for (const b of F.birds) { b.x += b.d * 3.6 * waveV(1); if (b.x > F.lo - 4 && b.x < F.hi + 4 && lbTouch({ x: b.x - 7, y: F.floor - 15, w: 14, h: 11 })) lbHurt(F, b.x, 'court'); if (b.d > 0 ? b.x > F.hi + 10 : b.x < F.lo - 10) b.gone = true; } F.birds = F.birds.filter((b) => !b.gone);
+    if (st === 'hello') { F.dir = cx > F.x ? 1 : -1; if (F.t <= 0) this.go(F, r); }
+    else if (st === 'fly') {
+      const u = Math.min(1, F.n / F.ln), e = u * u * (3 - 2 * u); F.x = F.ax + (F.bx - F.ax) * e; F.y = F.ay + (F.by - F.ay) * e - Math.sin(u * Math.PI) * (F.then === 'crumbs' ? 0 : 26); if (F.n % 14 === 5) AudioSys.noise(0.06, { filter: 'lowpass', freq: 600, vol: 0.07 });
+      if (u >= 1) { const t = F.then; if (t === 'chimney') lbGo(F, 'in', 24); else if (t === 'seat') { lbGo(F, 'perch', Math.round([420, 390, 360, 330][r] * ease * (T0.soft ? 1.35 : 1))); lbTell(F, 'bread', '🥖 He is hungry! <b>KICK a bread basket</b>: the crumbs bring him down.', 3600, 3); } else { SFX.thud(); lbGo(F, 'peck', Math.round([190, 172, 154, 138][r] * Math.min(1.7, ease) * (T0.soft ? 1.3 : T0.more ? 0.9 : 1))); lbTell(F, 'peck', '👑 He sees only crumbs: <b>jump on his crown!</b>', 2600, 3); } }
+    }
+    else if (st === 'in') { F.y = F.floor; if (F.t <= 0) { F.mx = clamp(cx, F.lo + 12, F.hi - 12); lbGo(F, 'puff', Math.max(42, warnT([68, 62, 56, 50][r]))); F.t0 = F.t; F.dir = F.mx > F.ch[F.k] ? 1 : -1; AudioSys.noise(0.4, { filter: 'lowpass', freq: 380, vol: 0.14 }); lbTell(F, 'puff', '💨 A chimney puffs: he shoots to the <b>red mark</b>!', 2800, 2); if (r > 1 && F.shot % 2 === 1 && !F.birds.length) F.warn = { d: Math.random() < 0.5 ? 1 : -1, t: Math.max(60, warnT(72)), t0: Math.max(60, warnT(72)) }; } }
+    else if (st === 'puff') { if (F.t <= 0) { lbGo(F, 'shot', 0); AudioSys.tone(180, 0.25, { type: 'square', vol: 0.08, slide: 300 }); sparks(F.ch[F.k], F.top, 10, ['#d8d8e4', '#9a9ab0']); } }
+    else if (st === 'shot') { const u = Math.min(1, F.n / Math.round([60, 56, 52, 48][r] / waveV(1))), q = this.arc(F, u); F.x = q[0]; F.y = q[1] + 14; if (u > 0.3 && lbTouch({ x: F.x - 13, y: q[1] - 9, w: 26, h: 20 })) lbHurt(F, F.x, 'shot'); if (u >= 1) { F.y = F.floor; SFX.thud(); sparks(F.x, F.floor - 3, 10, ['#c8c4d8', '#8a84a8']); lbGo(F, 'land', 26); } }
+    else if (st === 'land') { if (F.t <= 0) { F.shot++; if (F.shot >= [2, 3, 3, 4][r] - (T0.soft ? 1 : 0)) { F.shot = 0; this.fly(F, F.ch[1], F.seat, 60, 'seat'); } else this.go(F, r); } }
+    else if (st === 'perch') {
+      F.y = F.seat; F.dir = cx > F.x ? 1 : -1;
+      for (const k of [0, 1]) { const x = F.bk[k], box = { x: x - 15, y: F.floor - 28, w: 30, h: 28 }; if (F.n < 8 || !(P.kickT > 0 && overlap(kickBox(), box))) continue;
+        F.bw[k] = 1; F.cr = []; F.mk = k; SFX.thud(); for (let q = 0; q < 12; q++) F.cr.push({ x: x, y: F.floor - 24, vx: (k ? -1 : 1) * (0.9 + (q * 7 % 12) * 0.16), vy: -3 - (q * 5 % 12) * 0.12 }); pop(x - 12, F.floor - 46, 'CRUMBS!', 46, '#f6d08a'); this.fly(F, x + (k ? -1 : 1) * 64, F.floor, 58, 'crumbs'); F.dir = k ? 1 : -1; return; }
+      if (F.t <= 0) { F.miss++; this.go(F, r); }
+    }
+    else if (st === 'peck') {
+      F.y = F.floor; if (F.n % 16 === 8) { AudioSys.tone(900, 0.03, { type: 'square', vol: 0.05 }); if (F.cr.length > 2) F.cr.pop(); }
+      if (lbOn({ x: F.x - 20, y: F.floor - 40, w: 40, h: 34 }) === 1) { P.vy = -6.6; P.cuttable = false; F.cr = []; if (!lbGot(B, F, 'BONK!')) lbGo(F, 'dizzy', 50); return; }
+      if (F.t <= 0) { F.miss++; F.cr = []; this.go(F, r); }
+    }
+    else if (st === 'dizzy') { if (F.t <= 0) this.go(F, Math.min(3, B.hits)); }
+  },
+  /* into a chimney: one that does not stand right beside Kinan */
+  go(F, r) { const cx = P.x + P.w / 2; let k = Math.random() * 3 | 0; if (Math.abs(F.ch[k] - cx) < 50) k = (k + 1) % 3; if (k === F.k && F.shot) { k = (k + 1) % 3; if (Math.abs(F.ch[k] - cx) < 50) k = (k + 1) % 3; } F.k = k; this.fly(F, F.ch[k], F.top - 4, 44, 'chimney'); },
+  chimney(k) { return lbPic('pgch' + k, 44, 56, (Q) => {
+    const c = '#c8806a'; Q.part(() => { Q.R(c, 7, 16, 30, 40); }); for (let y = 18; y < 56; y += 5) for (let x = 7 - (y % 2) * 4; x < 37; x += 9) { Q.R('#a8604e', Math.max(7, x), y + 4, Math.min(9, 37 - x), 1); if (x > 7) Q.R('#a8604e', x, y, 1, 4); } Q.R('#e0a08a', 7, 16, 3, 40); Q.R('#96523f', 33, 16, 4, 40); Q.part(() => Q.R('#e8dcc8', 3, 11, 38, 7)); Q.R('#fff6e4', 3, 11, 38, 2); Q.R('#b8a890', 3, 16, 38, 2);
+    Q.part(() => Q.poly('#d0683c', [13, 1, 31, 1, 33, 11, 11, 11])); Q.R('#4a2430', 15, 1, 14, 2);
+  }); },
+  basket(k) { return lbPic('pgbk' + k, 44, 44, (Q) => {
+    for (const [x, y, u, v] of [[14, 24, 8, 5], [20, 24, 17, 1], [26, 24, 27, 2], [31, 24, 37, 6]]) { Q.part(() => Q.limb('#e0a04a', [[x, y, 3.4], [u, v + 2, 3]])); for (const t of [0.25, 0.5, 0.75]) Q.ln('#ffe0a0', x + (u - x) * t - 2, y + (v - y) * t, x + (u - x) * t + 2, y + (v - y) * t - 1); }
+    Q.part(() => Q.poly('#b8844c', [6, 22, 38, 22, 35, 42, 9, 42])); for (let y = 24; y < 41; y += 4) for (let x = 8 + (y >> 2) % 2 * 3; x < 35; x += 6) { Q.R('#dcb078', x, y, 4, 1); Q.R('#8a5c30', x, y + 2, 4, 1); } Q.part(() => { Q.poly('#ffffff', [5, 20, 39, 20, 38, 27, 31, 31, 24, 27, 16, 31, 8, 27]); }); for (let x = 8; x < 37; x += 6) Q.R('#e8364b', x, 21, 2, 6); Q.R('#e8364b', 7, 23, 30, 1);
+  }); },
+  back(B, F, ox) {
+    const y = F.floor, st = F.st;
+    /* bunting between two roofs */
+    ctx.strokeStyle = LB_OUT; ctx.lineWidth = 2; ctx.beginPath(); for (let k = 0; k <= 20; k++) { const u = k / 20, X = F.lo + (F.hi - F.lo) * u - ox, Y = F.wire - 22 + 25 * (1 - Math.pow(Math.abs(u * 2 - 1), 2)); ctx[k ? 'lineTo' : 'moveTo'](X, Y); } ctx.stroke(); for (let k = 1; k < 20; k++) { const u = k / 20, X = Math.round(F.lo + (F.hi - F.lo) * u - ox), Y = Math.round(F.wire - 22 + 25 * (1 - Math.pow(Math.abs(u * 2 - 1), 2))); ctx.fillStyle = ['#3f6fb8', '#ffffff', '#e8364b'][k % 3]; for (let q = 0; q < 5; q++) ctx.fillRect(X - 4 + q, Y + 1 + q, 9 - q * 2, 1); }
+    /* he comes out from inside: behind the pot */
+    if (st === 'puff' && F.t < 16) { ctx.save(); ctx.beginPath(); ctx.rect(F.ch[F.k] - ox - 30, y - 140, 60, 86); ctx.clip(); lbPut(pigeonPic('warn', 'sit', 0), F.ch[F.k] - ox, F.top + 46 - (16 - F.t) * 0.9, 46, 67, { dir: F.dir }); ctx.restore(); }
+    for (let k = 0; k < 3; k++) { const on = st === 'puff' && F.k === k, X = F.ch[k] - ox; ctx.drawImage(this.chimney(0), Math.round(X - 22 + (on && F.t < 30 ? (frame % 4 < 2 ? 1 : -1) : 0)), y - 56);
+      const n = on ? 8 : F.k === k && st === 'in' ? 3 : 0; for (let q = 0; q < n; q++) { const f = (frame / (on ? 34 : 60) + q / n) % 1, a = Math.sin(f * Math.PI) * (on ? 0.85 : 0.5); ctx.fillStyle = q % 2 ? 'rgba(236,236,246,' + a.toFixed(2) + ')' : 'rgba(176,176,200,' + a.toFixed(2) + ')'; ctx.beginPath(); ctx.ellipse(X + Math.sin(f * 5 + q) * 5, y - 58 - f * 34, 5 + f * 9, 4 + f * 7, 0, 0, 6.284); ctx.fill(); } }
+    for (const k of [0, 1]) { const w = F.bw[k]; lbPut(this.basket(0), F.bk[k] - ox, y, 22, 43, { rot: Math.sin(frame / 2.4) * w * 0.12, dir: k ? -1 : 1 }); }
+  },
+  draw(B, F, ox) {
+    const st = F.st, x = F.x - ox, y = F.floor, fr = B.state === 'friend';
+    if (st === 'puff') { const f = 1 - F.t / (F.t0 || 60), X = Math.round(F.mx - ox); for (let i = 4; i < 36 * Math.min(1, f * 3); i += 3) { const q = this.arc(F, i / 36); ctx.fillStyle = LB_OUT; ctx.fillRect(Math.round(q[0] - ox) - 3, Math.round(q[1]) - 3, 6, 6); ctx.fillStyle = f > 0.66 ? (frame % 6 < 3 ? '#ff4a5e' : '#ffd36a') : '#ff8a5a'; ctx.fillRect(Math.round(q[0] - ox) - 2, Math.round(q[1]) - 2, 4, 4); } ctx.fillStyle = 'rgba(232,54,75,' + (0.4 + f * 0.35).toFixed(2) + ')'; ctx.beginPath(); ctx.ellipse(X, y - 1, 18, 4, 0, 0, 6.284); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(X, y - 1, 18 - 12 * f, 4, 0, 0, 6.284); ctx.stroke(); lbBang(X, y - 10); }
+    if (F.warn) { const w = F.warn, f = 1 - w.t / w.t0; lbLine((w.d > 0 ? F.lo : F.hi) - ox, y - 10, (w.d > 0 ? F.hi : F.lo) - ox, y - 10, f, 7); }
+    for (const b of F.birds) { const c = lbPic('pgbird' + (frame >> 2) % 2, 26, 22, (Q) => { const up = (frame >> 2) % 2; Q.part(() => Q.poly('#8a94b0', [2, 11, 9, 9, 9, 14])); Q.part(() => Q.ball('#c4ccde', 13, 12, 7, 5)); Q.part(() => Q.ball('#8e9ab8', 19, 9, 4, 3.8)); Q.part(() => Q.poly('#f0b45a', [22, 8, 26, 10, 22, 11])); Q.R(LB_OUT, 20, 8, 1, 2); Q.part(() => Q.poly('#66708e', up ? [9, 11, 8, 1, 16, 10] : [9, 12, 8, 21, 16, 13])); }); lbPut(c, b.x - ox, y - 10, 13, 12, { dir: b.d }); }
+    for (const c of F.cr) { ctx.fillStyle = LB_OUT; ctx.fillRect(Math.round(c.x - ox) - 2, Math.round(c.y) - 2, 5, 4); ctx.fillStyle = '#ffd890'; ctx.fillRect(Math.round(c.x - ox) - 1, Math.round(c.y) - 1, 3, 2); }
+    if (st === 'in' || st === 'puff') return;
+    const fly = st === 'fly' || st === 'shot', m = fr ? 'happy' : st === 'shot' ? 'warn' : st === 'perch' ? 'tired' : st === 'dizzy' ? 'dizzy' : 'calm', br = Math.sin(frame / (st === 'perch' ? 6 : 15)) > 0 ? 1 : 0, pose = st === 'shot' ? 'ball' : st === 'fly' ? (F.n % 14 < 7 ? 'up' : 'down') : st === 'peck' ? 'peck' : 'sit';
+    if (fly) { let rot = 0; if (st === 'shot') { const n = Math.max(1, Math.round([60, 56, 52, 48][Math.min(3, B.hits)] / waveV(1))), u = Math.min(1, F.n / n), q = this.arc(F, Math.min(1, u + 0.03)), p = this.arc(F, Math.max(0, u - 0.03)); rot = clamp(Math.atan2(q[1] - p[1], Math.abs(q[0] - p[0]) + 0.6), -1.2, 1.2) * F.dir; } const hid = st === 'fly' && F.then === 'chimney' ? clamp((F.n - F.ln + 10) / 10, 0, 1) : 0; lbPut(pigeonPic(m, pose, 0), x, st === 'shot' ? F.y - 14 : F.y - 20, 40, 40, { dir: F.dir, rot: rot, sx: 1 - hid * 0.4, sy: 1 - hid * 0.5 }); lbShade(x, y - 1, 14, 0.22); }
+    else lbPut(pigeonPic(m, pose, st === 'peck' ? (F.n % 16 < 8 ? 0 : 1) : br), x, F.y, 40, 67, { dir: F.dir, sy: st === 'land' && F.n < 8 ? 0.84 : 1, sx: st === 'land' && F.n < 8 ? 1.12 : 1 });
+    if (st === 'perch') for (const k of [0, 1]) lbArrow(F.bk[k] - ox, y - 46); if (st === 'peck') lbArrow(x + F.dir * 8, y - 50); if (st === 'dizzy') lbStars(x + F.dir * 12, F.y - 58, 14); if (fr) lbHearts(x, F.y - 58);
+  }
+};
 /*LB-END*/
 /* ============================================================
    THE BIG CLIMBS (2026-12-23, the Christmas bonus levels after THE TALLEST TREE: xmas-26 the sleeping giant; the owner: "more

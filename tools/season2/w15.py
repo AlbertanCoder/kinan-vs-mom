@@ -78,7 +78,7 @@ a.say(2, 'GLITCHY', '(from the roof) Coo... COO! Kinan, the pigeons think I am a
 a.run(12); a.tower('ladder'); a.glide(14); a.run(10, fly=True); a.dashgap(6); a.run(12)
 a = L.act("THE PIGEON KING'S ROOF")
 a.say(2, 'KINAN', 'A pigeon... with a CROWN?')
-a.run(6); arena(a, 'pigeon'); a.run(12)
+a.run(6); late.pigeon(a); a.run(12)
 L.write(OUT + 'fort.js', HD)
 
 # ---- 15-5 THE LAVENDER FIELDS ----

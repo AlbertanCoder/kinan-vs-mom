@@ -95,3 +95,4 @@ def snowmonkey(a):
     c = court(a, 'snowmonkey') + 1   # the first column of the yard: 8 of bank, 9 of spring, 8 of bank, and a bamboo bar over the spring
     a.l_bars.append([c + 7, c + 17, 8])
 def axolotl(a): court(a, 'axolotl', canals=[(3, 6), (10, 14), (18, 21)])
+def pigeon(a): court(a, 'pigeon')
