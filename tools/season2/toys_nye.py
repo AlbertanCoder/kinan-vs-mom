@@ -53,3 +53,33 @@ def wave3(a, golden=True):      # two waves with two counts: the first one up to
     if golden: gold(a, x + 12, 0)
     toy(a, 'wave', x, 18, path=[[3, 0], [7, 1.6], [11, 8.4], [14.4, 6.5], [15.6, 6.5]], pw=4, per=42, start=1, zone=12, board=[2, 0], calm='SWOOSH!', bank=[0, 18], way=[['pad', 0], ['at', 18, 25, 6]])
     toyr(a, 'wave', x + 18, 29, 6, path=[[2.6, 0], [6, 1.2], [13, 4.4], [15.2, 4.4]], low=6, pw=4, per=44, start=3, zone=6, push=-1, board=[1, 0], bank=[0, 8], way=[['pad', 0], ['at', 19, 21, 4]])
+
+# ---- 4 THE ZIPPER
+def zip1(a, visible=None):      # safe: ride it over the gap; the floor closes behind him. Then it climbs
+    x = a.c; a.g(x, x + 7); pit(a, x + 8, x + 26); a.g(x + 27, x + 36); wall(a, x + 27, x + 30, 5)
+    a.cand([[x + 11 + 2 * k, 9] for k in range(4)] + [[x + 20, 7], [x + 22, 6], [x + 24, 5], [x + 28, 5], [x + 30, 5], [x + 33, 9]]); visible and seen(a, x + 15, 6, visible)
+    toy(a, 'zip', x, 37, zips=[{'path': [[8.2, .05], [17, .05], [26, 4.5]]}], calm='ZIPPED!', bank=[0, 8], way=[['pad', 0], ['at', 27, 31, 5]], hop=1)
+def zip2(a):                    # a closed floor full of pigeons in pyjamas: this one opens the floor in front of it, right under them. (And then there is no floor)
+    x = a.c; a.g(x, x + 7); wall(a, x + 4, x + 7, 3); pit(a, x + 8, x + 41); a.g(x + 42, x + 48); wall(a, x + 42, x + 45, 3)
+    a.cand([[x + 13 + 3 * k, 6] for k in range(9)] + [[x + 43, 7], [x + 45, 7]]); a.foe(x + 25, r=3, fly=True)
+    toy(a, 'zip', x, 49, zips=[{'path': [[9.3, 3.05], [40.8, 3.05]], 'ahead': 1}], mobs=[18, 21, 27, 31, 35, 38], bank=[0, 4], way=[['at', 4, 8, 3], ['pad', 0], ['at', 42, 46, 3]], hop=1)
+def zip3(a, golden=True):       # two of them: the second one starts over the gap, where there is no floor until the first one has made it. Walk back on that floor, too, for the golden one
+    x = a.c; a.g(x, x + 7); pit(a, x + 8, x + 34); a.g(x + 35, x + 45); wall(a, x + 35, x + 38, 10); wall(a, x + 26, x + 27, 4)
+    sh(a, x + 10, x + 11, top(4)); a.cand([[x + 10, 9], [x + 13, 9], [x + 16, 9], [x + 19, 9], [x + 24, 6], [x + 27, 4], [x + 30, 2], [x + 36, 0], [x + 38, 0], [x + 42, 9]])
+    if golden: gold(a, x + 10, 6)
+    toy(a, 'zip', x, 46, zips=[{'path': [[8.2, .05], [24, .05]]}, {'path': [[15.5, 1.6], [17.5, 1.6], [34, 9.6]]}], turn=12, calm='ZIPPED!', bank=[0, 8], way=[['pad', 0], ['pad', 1], ['at', 35, 39, 10]], hop=1)
+
+# ---- 5 THE POP-UP BOOK: what she says comes true
+def book1(a, visible=None):     # safe: one word, one jump on the page corner, one bridge
+    x = a.c; a.g(x, x + 7); pit(a, x + 8, x + 24); a.g(x + 25, x + 30)
+    a.cand([[x + 10 + 2 * k, 9] for k in range(7)]); visible and seen(a, x + 16, 6, visible)
+    toy(a, 'book', x, 31, words=['bridge'], tab=3, bridge=[8, 25, .05], calm='THE END!', bank=[0, 8], way=[['at', 25, 30, 0]])
+def book2(a):                   # she tells it herself now: "and the floor was LAVA!" onto the books. "And there was a DRAGON!" jump
+    x = a.c; a.g(x, x + 45)
+    a.cand([[x + 8 + 6 * k, 9] for k in range(6)] + [[x + 11 + 6 * k, 11] for k in range(5)])
+    toy(a, 'book', x, 46, lava=[5, 40], auto=['lava', 'dragon'], steps=[[7 + 6 * k, .95, 2.4] for k in range(6)], calm='THE END!', bank=[0, 5], way=[['at', 41, 46, 0]])
+def book3(a, golden=True):      # a balloon goes nowhere without hot air. And what is hot?
+    x = a.c; a.g(x, x + 29); wall(a, x + 22, x + 25, 8)
+    a.cand([[x + 9, 9], [x + 13, 8], [x + 18, 6], [x + 18, 4], [x + 23, 2], [x + 25, 2], [x + 28, 9]])
+    if golden: gold(a, x + 18, 1)
+    toy(a, 'book', x, 30, words=['balloon', 'lava'], tab=3, lava=[7, 22], steps=[[8.2, 1, 2.4], [12.6, 1, 2.4]], balloon={'dx': 17, 'w': 3, 'h0': 1, 'h1': 8.5}, calm='THE END!', bank=[0, 7], way=[['pad', 1], ['pad', 2], ['pad', 3], ['at', 22, 26, 8]])
