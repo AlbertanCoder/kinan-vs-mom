@@ -76,9 +76,14 @@ The title shows only **PLAY / CONTINUE**, **Start over** (when there is a game t
 in the header's top corner opens the same panel on every screen: Resume · World map · Pets · Shop · Settings · How to play
 · Watch the intro · More games (Family Brawl, Family Kart, Builder, Classic stages) · Title screen (+ Restart / Reset kart
 while a game runs). In a level it is the pause. Settings: the sound switch, music / sound effects / voice volumes,
-captions, the device voice, Auto-run, effects, vibration, fullscreen, Install the app, **Support future worlds** (Ko-fi:
-`KOFI_URL`, today `https://ko-fi.com/albertancoder`; shown only while it is set and never during play, opens a new tab)
+captions, the device voice, Auto-run, effects, vibration, fullscreen, Install the app
 and the credits. The map has no button row of its own any more (its ◀ ▶ PLAY stay); Esc or P opens the menu.
+
+### The new look (2026-12-25, `looks/maps.js`, index.html `lookMaps`)
+With NEW LOOK chosen in Settings the maps of Worlds 1 to 15 are painted like the Christmas maps: evening light, lit windows, street lamps, long
+shadows, soft ground, deep water. `KINAN.look(KV_MAPS)` hands the painter to `map/engine.js` (`build`, `lookOf`), `KINAN.look(null)` gives the
+original back; with it off not one pixel differs (`app/tests/e2e/looks.spec.ts`). Trails, stops and walking are the same data in both.
+Only the last three painted maps stay in memory. The Christmas maps and the 3D bonus are never touched by it.
 
 ## 2. Files
 | Path | What |

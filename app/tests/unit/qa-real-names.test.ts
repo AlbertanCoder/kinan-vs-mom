@@ -66,6 +66,11 @@ describe('QA follow-up: look-alike names on screen, no family surname', () => {
     }
     expect(hits).toEqual([]);
   });
+  it('no real attraction name on a painted sign (the new look of Worlds 1 to 15, the films)', () => {
+    const hits: string[] = [];
+    for (const dir of ['looks', 'film']) for (const f of readdirSync(join(ROOT, dir)).filter((x) => x.endsWith('.js'))) for (const m of readFileSync(join(ROOT, dir, f), 'utf8').matchAll(/'([^'\n]{3,60})'/g)) if (REAL.test(m[1])) hits.push(`${dir}/${f}: ${m[1]}`);
+    expect(hits).toEqual([]);
+  });
   it("the Edmonton grandma's surname is in no file the game ships", () => {
     const hits: string[] = [];
     const walk = (dir: string) => {

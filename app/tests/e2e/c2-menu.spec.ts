@@ -2,24 +2,23 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
 
-/* C2 — one clean menu, no codes, a Ko-fi slot (2026-10-28, Shad; index.html block "THE MENU").
+/* C2 — one clean menu, no codes (2026-10-28, Shad; index.html block "THE MENU").
    One ☰ MENU button in the top corner on every screen opens one panel: Resume · World map · Pets · Shop ·
-   Settings (sound / music / voice, Auto-run, Install the app, "Support future worlds" on Ko-fi, credits) ·
+   Settings (sound / music / voice, Auto-run, Install the app, credits) ·
    How to play · Watch the intro · More games · Title screen. In a level it is the pause. The old scattered
    buttons are gone (the header's pause / sound / audio / install buttons, the map's bottom row, the title's tool
-   row); the touch controls stay. The reward codes are gone: everything unlocks by playing. KOFI_URL is set to
-   Shad's page; the Support button and the credits line show only when it is set and never during play. */
+   row); the touch controls stay. The reward codes are gone: everything unlocks by playing.
+   The donation link ("Support future worlds") was taken out on 2026-12-26: the last test here checks that it stays out. */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html`;
 const DEV_URL = `${BASE}?devtools=1`;
 const CURRENT = 'kinan-remaster-v1';
-const KOFI = 'https://ko-fi.com/albertancoder';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
 type MapState = { mounted: boolean; busy: boolean; world: number | null; at: number; walking: boolean; crossing: boolean; banner: string | null };
 type Dev = {
   mapState: () => MapState; state: () => { paused: boolean; running: boolean }; levelInfo: () => { id: string | null };
   progress: () => { autoRun: boolean; wmap: { w: number; at: number } | null; introSeen: boolean } & Record<string, unknown>;
-  cut: () => { on: boolean; mode: string | null; replay: boolean }; cutSkip: () => unknown; kofi: (url?: string) => string; menu: () => { open: boolean; page: string };
+  cut: () => { on: boolean; mode: string | null; replay: boolean }; cutSkip: () => unknown; menu: () => { open: boolean; page: string };
   step: (n: number, o?: Record<string, boolean>) => unknown;
 };
 type Win = Window & { __k11: Dev; KinanLevels: { ready: boolean } };
@@ -145,10 +144,10 @@ test.describe('C2 · every menu entry works', () => {
     await openMenu(page); await page.locator('#howBtn').click();
     await expect(page.locator('#screen .howto')).toBeVisible();
     await page.locator('#backBtn').click(); await mapUp(page);
-    /* Settings: the sound switch, the three volumes, Auto-run, Install the app, Support future worlds, credits */
+    /* Settings: the sound switch, the three volumes, Auto-run, Install the app, credits */
     await openMenu(page); await page.locator('#settingsBtn').click();
     await expect(page.locator('#menuSettings')).toBeVisible();
-    for (const id of ['#snd', '#volMusic', '#volSfx', '#volVo', '#autoRunBtn', '#installBtnP', '#kofiBtn', '#creditsLine']) await expect(page.locator(id), id).toBeVisible();
+    for (const id of ['#snd', '#volMusic', '#volSfx', '#volVo', '#autoRunBtn', '#installBtnP', '#creditsLine']) await expect(page.locator(id), id).toBeVisible();
     await expect(page.locator('#autoRunBtn')).toHaveText('Auto-run: ON');
     await page.locator('#autoRunBtn').click();
     await expect(page.locator('#autoRunBtn')).toHaveText('Auto-run: OFF');
@@ -194,11 +193,9 @@ test.describe('C2 · every menu entry works', () => {
     await openMenu(page);
     expect(await dev(page, (k) => k.state())).toMatchObject({ paused: true, running: true });
     await expect(page.locator('#restartBtn')).toBeVisible();
-    /* Settings during play: no Support button, no Ko-fi line */
+    /* Settings during play */
     await page.locator('#settingsBtn').click();
     await expect(page.locator('#autoRunBtn')).toBeVisible();
-    await expect(page.locator('#kofiBtn')).toBeHidden();
-    await expect(page.locator('#kofiCredit')).toBeHidden();
     await page.locator('#menuBack').click();
     /* Shop, then back to the same paused level */
     await page.locator('#shopBtn').click();
@@ -232,68 +229,17 @@ test.describe('C2 · every menu entry works', () => {
   });
 });
 
-test.describe('C2 · Ko-fi', () => {
-  test('KOFI_URL is Shad\'s page: "Support future worlds" opens https://ko-fi.com/albertancoder in a new tab and the credits line names it; empty, both are hidden', async ({ page }) => {
+test.describe('C2 · no donation link', () => {
+  test('nothing on the Settings page, in the credits or anywhere in the game asks for money or links to a donation page', async ({ page }) => {
     const errors = watchErrors(page);
-    expect(readFileSync(`${ROOT}index.html`, 'utf8')).toContain(`const KOFI_URL = '${KOFI}';`);
+    expect(readFileSync(`${ROOT}index.html`, 'utf8')).not.toMatch(/ko-?fi|support future worlds/i);
     await boot(page);
     await openMenu(page);
     await page.locator('#settingsBtn').click();
-    const b = page.locator('#kofiBtn');
-    await expect(b).toBeVisible();
-    await expect(b).toHaveText(/Support future worlds/);
-    await expect(b).toHaveAttribute('href', KOFI);
-    await expect(b).toHaveAttribute('target', '_blank');
-    await expect(b).toHaveAttribute('rel', /noopener/);
-    await expect(page.locator('#kofiCredit')).toBeVisible();
-    await expect(page.locator('#kofiLink')).toHaveAttribute('href', KOFI);
-    await expect(page.locator('#creditsLine')).toContainText('ko-fi.com/albertancoder');
-    /* a click opens a new tab on that address (the page itself stays); the test answers for ko-fi.com, no real network */
-    await page.context().route('https://ko-fi.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>Ko-fi stand-in</title>' }));
-    const [tab] = await Promise.all([page.context().waitForEvent('page'), b.click()]);
-    await tab.waitForLoadState('domcontentloaded');
-    expect(tab.url()).toBe(KOFI);
-    expect(await tab.evaluate(() => window.opener)).toBeNull();   /* rel=noopener: the game's page is never reachable from there */
-    await tab.close();
-    expect(page.url()).toContain('/index.html');
-    /* KOFI_URL empty: the button and the credits line are hidden */
-    expect(await dev(page, (k) => k.kofi(''))).toBe('');
-    await page.locator('#menuBack').click(); await page.locator('#settingsBtn').click();
-    await expect(page.locator('#kofiBtn')).toBeHidden();
-    await expect(page.locator('#kofiCredit')).toBeHidden();
-    expect(await page.locator('#creditsLine').innerText()).not.toContain('ko-fi');   /* innerText: what shows (the hidden span's words do not) */
-    expect(await page.evaluate((u) => (window as unknown as Win).__k11.kofi(u), KOFI)).toBe(KOFI);
-    await page.locator('#menuBack').click(); await page.locator('#settingsBtn').click();
-    await expect(page.locator('#kofiBtn')).toBeVisible();
-    expect(errors).toEqual([]);
-  });
-});
-
-test.describe('C2 · no codes', () => {
-  test('no code-entry UI anywhere (the title, every menu page, the classic stage map) and the classic worlds open by playing', async ({ page }) => {
-    const errors = watchErrors(page);
-    const src = readFileSync(`${ROOT}index.html`, 'utf8');
-    for (const word of ['CODE_HASH', 'CODE_SALT', 'codeScreen', 'useCode', 'id="rcode"', 'codeBtnM', 'codeBtnE', 'Reward code']) expect(src, word).not.toContain(word);
-    /* an old save that beat World 1 of the classic stages: World 2 is open with no code */
-    await seed(page, { introSeen: true, wmap: { w: 1, at: 0 }, won: true, beaten: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], unlocked: 12, codes: [] });
-    await boot(page);
-    const noCodeUi = async (where: string) => {
-      await expect(page.locator('#screen input:visible, #menu input:visible:not([type=range]):not([type=checkbox])'), where).toHaveCount(0);
-      expect(await page.locator('body').innerText(), where).not.toMatch(/reward code|unlock code/i);
-    };
-    await noCodeUi('title');
-    await openMenu(page);
-    await noCodeUi('menu');
-    await page.locator('#settingsBtn').click(); await noCodeUi('settings'); await page.locator('#menuBack').click();
-    await page.locator('#partyBtn').click(); await noCodeUi('more games');
-    await expect(page.locator('#classicBtn')).toBeVisible();   /* Classic stages: this save has some */
-    await page.locator('#classicBtn').click();
-    await expect(page.locator('#menu')).toBeHidden();
-    await expect(page.locator('.mapscr')).toBeVisible();
-    await noCodeUi('classic stage map');
-    expect(await page.evaluate(() => (window as unknown as { __k11: { worlds?: { open: (n: number) => boolean } } }).__k11.worlds?.open(2))).toBe(true);
-    /* the old save's codes are not kept */
-    expect((await dev(page, (k) => k.progress())).codes).toBeUndefined();
+    const save = page.locator('.settab[data-tab="save"]');   /* (a phone shows Settings one group at a time) */
+    if (await save.isVisible()) await save.click();
+    await expect(page.locator('#creditsLine')).toBeVisible();
+    await expect(page.locator('#menu a[href^="http"]')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 });

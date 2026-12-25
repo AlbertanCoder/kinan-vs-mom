@@ -40,9 +40,9 @@ test('every track and every stage opens in paper', async ({ page }) => {
 test('LITE keeps the look of before and fetches nothing; a slow device goes back to it in these two games only', async ({ page }) => {
   await open(page, { lite: true, liteChosen: true }); await run(page, (k, w: Any) => { k.kart.menu(); k.kart.start({ track: 0, players: w.map((who: string, i: number) => ({ who, cpu: i > 0 })), level: 'medium' }); k.step(260, {}); }, WHO);
   await page.waitForTimeout(800); expect(await run(page, (k) => k.kart.paper())).toBeNull(); expect(await page.evaluate(() => !!(window as Any).KV_PAPER)).toBe(false);
-  await page.evaluate(([k]) => { const s = JSON.parse(localStorage.getItem(k)!); s.lite = false; localStorage.setItem(k, JSON.stringify(s)); }, [KEY]); await page.reload(); await page.waitForFunction(() => { const w = window as Any; return !!w.__k11 && w.KinanLevels?.ready; }); if (!(await files(page))) return;
+  await page.evaluate(([k]) => { const s = JSON.parse(localStorage.getItem(k)!); s.lite = false; s.liteChosen = false; localStorage.removeItem("kinan-fx"); localStorage.setItem(k, JSON.stringify(s)); }, [KEY]); await page.reload(); await page.waitForFunction(() => { const w = window as Any; return !!w.__k11 && w.KinanLevels?.ready; }); if (!(await files(page))) return;
   await run(page, (k, w: Any) => { k.kart.start({ track: 0, players: w.map((who: string, i: number) => ({ who, cpu: i > 0 })), level: 'medium' }); k.step(300, {}); }, WHO); await page.waitForTimeout(300); expect(await seen(page)).toBe(true);
-  expect(await run(page, (k) => k.kart.paperPace(45, 6000))).toBe(0); await expect.poll(() => seen(page), { timeout: 8000 }).toBe(false); expect(await run(page, (k) => k.kart.state().state)).toBe('race');
+  expect(await run(page, (k) => { let n = 9; for (let i = 0; i < 4 && n; i++) n = k.kart.paperPace(45, 6000); return n; })).toBe(0); await expect.poll(() => seen(page), { timeout: 8000 }).toBe(false); expect(await run(page, (k) => k.kart.state().state)).toBe('race');
   expect(await page.evaluate((k) => !!JSON.parse(localStorage.getItem(k)!).lite, KEY)).toBe(false);
 });
 

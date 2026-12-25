@@ -22,7 +22,6 @@ async function look(page: Page, root: string): Promise<Look> {
     const shown = (e: Element) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden'; };
     const name = (e: Element) => (e.id ? '#' + e.id : e.className) + ' "' + (e.textContent || '').trim().slice(0, 24) + '"';
     let list = Array.from(root.querySelectorAll('button,a[href],input,textarea')).filter(shown);
-    list = list.filter((e) => e.id !== 'kofiLink');   /* a link inside the small print: the button above it does the same */
     /* a paged screen: only what this page shows (the pager covers the rest) */
     const v = root.querySelector('.scrv') as HTMLElement | null, cur = root.querySelector('.scrcurtain') as HTMLElement | null;
     if (v) {
