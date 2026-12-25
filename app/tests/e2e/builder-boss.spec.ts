@@ -144,3 +144,18 @@ test('both lessons, start to end', async ({ page }) => {
   await press(page, '#vBack'); await expect(page.locator('#mkTour')).toContainText('your turn');
   expect((await builds(page)).length).toBe(1);   /* the lessons leave nothing behind */
 });
+
+test('in the new look a boss of his own goes round like paper too, in the original look it is mirrored at once', async ({ page }) => {
+  await open(page); await room(page); await setBoss(page, { name: 'Zog', look: 'f:sock', atk: ['toss'] }); await press(page, '#mkOk'); await press(page, '#bDone');
+  const turn = (style: string) => page.evaluate(async (st) => {
+    const k = (window as unknown as { __k11: Record<string, (...a: unknown[]) => unknown> & Win['__k11'] }).__k11, b = JSON.parse(localStorage.getItem('kinan-remaster-v1')!).builds.length - 1;
+    k.builder.edit(b); (k.builder.build() as unknown as { look: { style?: string } }).look.style = st === 'new' ? 'new' : undefined; k.builder.play(b);
+    for (let i = 0; st === 'new' && i < 400 && !k.lookNow(); i++) await new Promise((r) => setTimeout(r, 50));
+    k.freeze(true); for (let i = 0; i < 200 && k.arenaInfo().state === 'wait'; i++) k.step(10, { right: true });
+    const w = k.petWorld() as { L: { arena: { boss: { face: number } } }; draw: () => void }, o = w.L.arena.boss, C = CanvasRenderingContext2D.prototype, keep = C.scale, out: number[] = [];
+    o.face = 1; w.draw();
+    for (let i = 0; i < 24; i++) { k.step(1, {}); o.face = -1; let thin = 1; C.scale = function (x: number, y: number) { if (y === 1 && x > 0 && x < thin) thin = x; keep.call(this, x, y); }; w.draw(); C.scale = keep; out.push(thin); }
+    k.freeze(false); return { look: !!k.lookNow(), least: Math.min(...out) };
+  }, style);
+  expect(await turn('new')).toEqual({ look: true, least: expect.closeTo(0.12, 1) }); expect(await turn('old')).toEqual({ look: false, least: 1 });
+});

@@ -22048,7 +22048,11 @@ function drawArena() {
   if (b.state === 'friend') sqY = 1 + Math.abs(Math.sin(frame / 10)) * 0.04;
   if (b.flash > 0 && frame % 4 < 2) ctx.globalAlpha = 0.55;
   else if (A.calm > 0 && A.state === 'fight') ctx.globalAlpha = A.calm < 45 && frame % 8 < 4 ? 1 : 0.58;   /* the safe moment: see-through, then blinking */
-  if (K.paint) K.paint(A, b, bcx + ox, bottom, sqX, sqY);   /* a boss from the Builder */
+  if (K.paint) {   /* a boss from the Builder; in a level of his in the new look he turns round like paper as well */
+    const tn = paperOn() ? xTurn(b, b.x + b.w / 2, b.face, false, PAPER_BIG) : null, f0 = b.face, px = bcx + ox;
+    if (tn && tn.k < 1) { ctx.save(); ctx.translate(px, 0); ctx.scale(tn.k, 1); ctx.translate(-px, 0); b.face = tn.face; K.paint(A, b, px, bottom, sqX, sqY); b.face = f0; ctx.restore(); }
+    else K.paint(A, b, px, bottom, sqX, sqY);
+  }
   else drawArenaBody(A, b, bsx, ox, sqX, sqY, img, tired);
   if (A.K.task) { const ga = ctx.globalAlpha; ctx.globalAlpha = 1; drawArenaW11(A, cx, true); ctx.globalAlpha = ga; }   /* World 11: the heart piece, the drone, the baby, the pixels (over the boss) */
   if (A.ink || A.cap || A.capHeld) {   /* World 8: the octopus's ink cloud, the shiny bottle cap (never dimmed by the boss's flash) */
