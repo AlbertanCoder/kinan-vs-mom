@@ -5140,7 +5140,7 @@ function cutRoom() {
 /* THE OPENING AS A FILM (2026-12-25, a try-out; Shad decides): the bedroom part of the opening in the style of the Christmas film (3D that
    looks 2D), film/opening.js. Same story, same lines, same recordings; then the flight over the real map goes on as always (cutToMap).
    OFF unless this device has it switched on: ?cuts=1 in the address switches it on, ?cuts=0 off again (localStorage 'kinan-new-cuts', not in
-   the save). On, but no file, no 3D or too slow: the drawn bedroom plays, from the line it had got to. SKIP, a tap or a key work as always:
+   the save). It is not in the offline list (sw.js) while it is a try-out: only a device that has it on fetches it. On, but no file, no 3D or too slow: the drawn bedroom plays, from the line it had got to. SKIP, a tap or a key work as always:
    the film sits in the cutscene's own box, under its SKIP button, and has no button or keys of its own. */
 const NEW_CUTS = 'kinan-new-cuts';
 let newCutsNow = null;   /* (a device that keeps nothing: for this visit only) */
