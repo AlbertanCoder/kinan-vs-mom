@@ -34378,6 +34378,7 @@ const xmasPrizeWords = (world) => XGIFTS[world].words.replace(/candles/g, 'candy
    ============================================================ */
 const NYE_LIVE = false;
 const NYE_KEY = 'kinan-nye-open-v1';
+const NYE_FOE0 = new Set(Object.keys(FOE));   /* the monsters there were before this special (see the end of the block) */
 let nyeHere = false;   /* opened in this visit (also when the browser keeps nothing) */
 function nyeOpen() { return NYE_LIVE || nyeHere || store.get(NYE_KEY, 0) === 1 || !!(window.__k11DevOnly && window.__k11DevOnly()); }
 function nyeUnlock(on) { nyeHere = !!on; store.set(NYE_KEY, on ? 1 : 0); }
@@ -36515,6 +36516,8 @@ if (window.__k11DevOnly && window.__k11DevOnly()) window.__nye = {   /* for the 
   lite: (v) => { progress.lite = !!v; }, fw: () => FW, films: () => Object.keys(NYE_FILMS), lines: () => NYE_LINES, clean: (o) => nyeClean(o),
   save: () => progress.nye, set: (o) => { progress.nye = nyeClean(o); save(); }, look: () => nyeLookGive(), P: () => P, L: () => L, foes: () => foes, setFrame: (n) => { frame = n; }, tough: (t) => { progress.tough = t; }
 };
+/* its monsters are a surprise: the levels find them by name, but no list of monsters (the Builder's) shows them */
+for (const k of Object.keys(FOE)) if (!NYE_FOE0.has(k)) Object.defineProperty(FOE, k, { enumerable: false });
 /* ==== NYE BLOCK END ==== */
 const XFILMS = { opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
 let xfilm = null;
