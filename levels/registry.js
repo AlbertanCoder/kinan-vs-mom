@@ -201,6 +201,7 @@
       /* B1: a boss arena is the level's finale: the boss is its toy, and the acts (gap caps) are the thirds
          of the platforming before its left gate */
       if (a.arena) { for (var ac = a.arena.col - 1; ac <= a.arena.col + a.arena.cols; ac++) toy([ac, 0]); actCols = Math.min(actCols, base + a.arena.col - 1); }
+      (Array.isArray(a.s2boss) ? a.s2boss : a.s2boss ? [a.s2boss] : []).forEach(function (b) { for (var bc = b.col0; bc <= b.col1; bc++) toy([bc, 0]); });   /* a boss's yard of Season 2: the same */
       TOY_KEYS.forEach(function (key) { ((a.tiles || {})[key] || []).forEach(toy); });
       (a.foes || []).forEach(toy); (a.pipes || []).forEach(toy);
       /* Christmas: the finish is a platform with a present on it, and nothing past it can be reached: the rule must not ask for a toy there
