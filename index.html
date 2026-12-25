@@ -1213,8 +1213,11 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .overpic{display:grid;place-items:center;min-height:0}.overpic img{image-rendering:pixelated;width:min(250px,80%);height:auto;max-height:230px;object-fit:contain}.overwrap>.wrapnote{font:600 16px/1.3 var(--read)}.overwrap>.wrapnote b{display:block;font:400 25px/1.2 var(--display);color:var(--gold)}.overwrap>.wrapnote small{display:block;font-size:13.5px;color:#c9c6e6}
 .screen .overlist{grid-column:2;grid-row:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-self:center;text-align:left}.overlist li{display:grid;grid-template-columns:44px minmax(88px,auto) minmax(0,1fr) auto;align-items:center;gap:0 12px;margin:0;min-height:58px;padding:6px 16px 8px 10px;background:var(--sign);border:3px solid var(--ink)}
 .overlist i{font:400 20px/1 var(--display);text-align:center}.overlist li>b{font:400 21px/1.1 var(--display);letter-spacing:.03em}.overlist span{font:600 14.5px/1.2 var(--read);color:#dcdaf0}.overlist em{font:700 17px/1.1 var(--read);font-variant-numeric:tabular-nums}.overlist li.me{background:#2f3f86;box-shadow:inset 0 0 0 2px var(--gold)}
+/* his lap times under the picture; the fastest is gold */
+.laps{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.laps span{display:grid;gap:2px;padding:5px 11px 6px;background:var(--sign);border:2px solid var(--ink);font:600 13px/1.1 var(--read);color:#c9c6e6}.laps span b{font:700 17px/1.1 var(--read);font-variant-numeric:tabular-nums;color:#fff}.laps .fast,.laps .fast b,.laps p b{color:var(--gold)}.laps .fast{border-color:var(--gold)}.laps p{flex:1 0 100%;margin:0;font:600 14.5px/1.25 var(--read);color:#dcdaf0}
 @media (max-width:700px){.overwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.screen .overlist{grid-column:1;grid-row:auto}.overpic img{max-height:130px}}
 @media (max-height:500px) and (min-width:560px){.overwrap{grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px 18px}.screen .overlist{grid-column:2;grid-row:1/-1;gap:5px}.overwrap>h1.title .t1{font-size:32px;line-height:1.05}.overpic img{height:clamp(50px,100svh - 284px,104px);width:auto;max-width:100%}.overwrap>.wrapnote{font-size:13px;line-height:1.2}.overwrap>.wrapnote b{font-size:19px}.overwrap>.wrapnote small{font-size:12px}
+.laps{gap:5px}.laps span{padding:2px 8px 3px;font-size:12px}.laps span b{font-size:14.5px}.laps p{font-size:13px}.overwrap:has(.laps) .overpic img{height:clamp(44px,100svh - 306px,92px)}.overwrap:has(.laps)>.wrapnote b{display:inline;font-size:18px}.overwrap:has(.laps)>.eyebrow{font-size:14px;line-height:1.1}
 .overlist li{min-height:40px;padding:3px 12px 5px 6px;grid-template-columns:36px minmax(70px,auto) minmax(0,1fr) auto;gap:0 9px}.overlist li>b{font-size:17px}.overlist span{font-size:13px}.overlist em{font-size:15px}.overlist i{font-size:17px}}
 /* the button that says where, beside RACE! and FIGHT! */
 .screen .wherebtn{display:flex;align-items:center;gap:9px;margin:0;min-height:48px;min-width:0;padding:4px 12px 6px 6px;text-align:left;font-size:15.5px;line-height:1.1}.wherebtn canvas{flex:none;width:72px;height:38px;border:2px solid var(--ink)}.wherebtn span{max-width:150px;overflow-wrap:anywhere}
@@ -1343,7 +1346,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 @media (max-height:500px) and (max-width:600px){.screen .kartpick small,.screen .pickbtn .pstats{font-size:10.5px}.screen .pickbtn .kstat{font-size:9.5px;gap:0 2px}.kstat span{letter-spacing:-.09em}}
 @media (max-height:500px){.screen .wherebtn{min-height:44px;font-size:13px;gap:6px;padding:3px 7px 5px 4px}.wherebtn canvas{width:54px;height:32px}.wherebtn span{max-width:104px}}
 @media (max-height:500px) and (max-width:800px){.screen.pages>.scrhead:has(.wherebtn){padding-right:150px}.scrhead:has(.wherebtn)~.scrfoot .pgw{display:none}.scrhead:has(.wherebtn)~.scrfoot .pgn{min-width:2.4em}.pgpart,.pgnew{gap:7px}.scrhead:has(.wherebtn) h1.title .t2{display:block;font-size:15.5px;line-height:1;padding:3px 8px 4px;max-width:104px}.scrhead:has(.wherebtn) .mback{min-width:0}}
-@media (max-height:500px) and (max-width:640px){.wherebtn canvas{display:none}.scrhead:has(.wherebtn) h1.title .t2{font-size:14px;padding:3px 5px 4px;max-width:86px}.screen .wherebtn{padding:3px 6px 5px;font-size:12px}.wherebtn span{max-width:84px}}
+@media (max-height:500px) and (max-width:640px){.screen:has(.overwrap) .scrfoot .btn{font-size:14px;padding-left:10px;padding-right:10px}.wherebtn canvas{display:none}.scrhead:has(.wherebtn) h1.title .t2{font-size:14px;padding:3px 5px 4px;max-width:86px}.screen .wherebtn{padding:3px 6px 5px;font-size:12px}.wherebtn span{max-width:84px}}
 @media (max-width:640px) and (orientation:portrait){.scrhead:has(.wherebtn){grid-template-columns:auto minmax(0,1fr)}.scrhead:has(.wherebtn) .scrright{grid-column:1/-1;justify-self:stretch}.scrright .wherebtn{flex:1}.wherebtn span{max-width:none}.scrright .wherebtn~.hgo{min-width:104px}.pgpart .opt>b:first-child{min-width:0}.pgpart .opt>span{display:none}.pgpart{gap:8px}:is(.screen) .arenarow.pics .picbtn{height:clamp(84px,calc((100svh - 372px)/var(--ur,4) - 9px),126px)}}
 @media (max-height:380px){.gcast{--z:2;--ph:48px}.gcast small{font-size:11.5px}.ghome .mitem.big{min-height:76px;padding:4px 6px 7px}.bnew .btn{padding:4px 12px 6px}}
 @media (max-height:340px){.pickbtn:not(.kartpick) small:not(.pstats){display:none}.gcast small,.bempty .uipic{display:none}.bempty{padding:3px 10px}}
@@ -9841,6 +9844,7 @@ function mergeWins(o) {
   p.pets.ids = Array.from(new Set(p.pets.ids.concat(o.pets.ids)));
   p.bonus3d = { beaten: Object.assign({}, o.bonus3d.beaten, p.bonus3d.beaten), unlocked: Array.from(new Set(p.bonus3d.unlocked.concat(o.bonus3d.unlocked))) };
   p.builds = (p.builds || []).concat(o.builds.filter((b) => !(p.builds || []).some((q) => (q.id || q.name) === (b.id || b.name)))).slice(0, 50);
+  for (const id in o.kartTime || {}) { const a = (p.kartTime = p.kartTime || {})[id], b = o.kartTime[id]; if (!a) p.kartTime[id] = b; else if (a.len === b.len) for (const k of ['t', 'lap']) if (b[k] > 0 && !(a[k] > 0 && a[k] <= b[k])) a[k] = b[k]; }
   if (o.myWorlds) p.myWorlds = (p.myWorlds || []).concat(o.myWorlds.filter((w) => !(p.myWorlds || []).some((q) => q.id === w.id))).slice(0, 10);
   for (const k of ['myArenas', 'myTracks']) if (o[k]) p[k] = (p[k] || []).concat(o[k].filter((w) => !(p[k] || []).some((q) => q.id === w.id))).slice(0, 12);
   for (const k of ['worldsName', 'glitchyTeam', 'endingSeen', 'introSeen', 's2FinalSeen', 'xmasOpen', 'xopen', 'xrem']) if (o[k]) p[k] = o[k];
@@ -37428,7 +37432,7 @@ function partyDone(id) { const l = progress[id[0] === 'a' ? 'myArenas' : 'myTrac
    online room: the others don't have his). k: 'a' stages, 't' tracks; list: [id, its name, open, extra] */
 function partyRowHTML(k, sel, list, own) {
   const card = (id, name, open, more) => '<button type="button" class="arenabtn picbtn' + (sel === id ? ' on' : '') + (more && more.cls || '') + '" data-' + (k === 'a' ? 'arena' : 'track') + '="' + id + '"' + (open ? '' : ' disabled') + (more && more.title ? ' title="' + escAttr(more.title) + '"' : '') + '><canvas data-pick="' + id + '" aria-hidden="true"></canvas>' + (more && more.tag || '') + '<span class="pn">' + name + '</span></button>';
-  const all = (own ? partyList(k).map((o) => card(o.id, '🔨 ' + escAttr(o.name), true)) : []).concat(list.map((q) => card(q[0], q[1], q[2], q[3])), own ? ['<button type="button" class="btn picbtn pmake" id="partyMake"><i aria-hidden="true">+</i><span class="pn">Make one</span></button>'] : []), n = all.length;
+  const all = (own ? partyList(k).map((o) => card(o.id, '🔨 ' + escAttr(o.name), true, k === 't' ? kartBestTag(o.id) : null)) : []).concat(list.map((q) => card(q[0], q[1], q[2], q[3])), own ? ['<button type="button" class="btn picbtn pmake" id="partyMake"><i aria-hidden="true">+</i><span class="pn">Make one</span></button>'] : []), n = all.length;
   /* on a phone held sideways: as many beside and under each other as leave the last page fullest */
   const fit = (L) => L.map((q) => { const m = q[0] * q[1], pages = Math.ceil(n / m); return [pages + 1.5 * (pages - n / m), q]; }).sort((a, b) => a[0] - b[0])[0][1], big = fit([[4, 2], [5, 2], [6, 2], [5, 3], [6, 3]]), low = fit([[4, 2], [5, 2], [6, 2]]);
   const rows = Math.ceil(n / 2);   /* a phone held upright: two beside each other, its pages all as full */
@@ -40268,7 +40272,7 @@ function startKart(opts) {
   kart = {
     ti: ti, track: tr, path: path, tex: tr._tex, sky: tr._sky, deco: tr._deco, map: tr._map,
     karts: players.map((p, k) => makeKart(KART_DRIVERS[p.who] ? p.who : 'kinan', k, { cpu: !!p.cpu, peer: p.peer || null, name: p.name || KART_DRIVERS[KART_DRIVERS[p.who] ? p.who : 'kinan'].name, skill: p.skill || 1 })),
-    state: 'countdown', signs: tr._signs, count: 230, t: 0, raceT: 0, me: 0, laps: tr.laps || KART_LAPS, cam: { x: 0, y: 0, a: 0, h: 30 },
+    state: 'countdown', signs: tr._signs, count: 230, t: 0, raceT: 0, lapT: [], me: 0, laps: tr.laps || KART_LAPS, cam: { x: 0, y: 0, a: 0, h: 30 },
     boxes: [], cands: [], shots: [], hazards: [], parts: [], floats: [], finished: [], msg: null, endT: 0, netSeen: {},
     online: opts.online || null, players: players
   };
@@ -40355,6 +40359,7 @@ function kartUpdate() {
     if (k.cpu || k.auto || (window.__kartAuto && k === me)) kartAI(k);
     kartStep(k);
   }
+  if (me && K.lapT.length < (me.done ? K.laps : me.lap - 1)) K.lapT.push(me.done ? me.finishT : K.raceT);   /* his lap times: when each lap was over */
   kartCollide();
   kartPickups();
   kartVacStep();
@@ -41064,11 +41069,22 @@ function kartPickCard(who, sel, attr) {
   return '<button type="button" class="pickbtn kartpick' + (sel === who ? ' on' : '') + '" ' + attr + ' data-who="' + who + '">' + imgOf(kartCard(who), 1) +
     '<b>' + d.name + '</b><small>' + d.ride + '</small><small class="pstats"><i>' + KART_SPECIALS[who].icon + ' </i><b>' + KART_SPECIALS[who].name + '</b></small><small class="pstats kstat">' + KART_GOOD[who].map((q) => '<i>' + q[0] + '</i><span>' + starRow(q[1]) + '</span>').join('') + '</small></button>';
 }
+/* HIS BEST ON A TRACK: kartTime { track: { t: the whole race, lap: his fastest lap, len: how long his own track was then (built differently it is another
+   track) } }, in frames. A save from before has the time of his best place. null: he has not finished there yet */
+function kartBestOf(id) {
+  const own = typeof id === 'string', q = (progress.kartTime || {})[id], b = (progress.kartBest || {})[id];
+  if (q && (!own || q.len === Math.round(kartPath(trackOf(id)).len))) return q;
+  return !own && b && b.t > 0 ? { t: b.t, lap: 0 } : null;
+}
+/* the corner of a track's card: his best place there and his best time */
+function kartBestTag(id) {
+  const b = (progress.kartBest || {})[id], q = kartBestOf(id), m = b && ['🥇', '🥈', '🥉'][b.place - 1]; if (!b && !q) return null;
+  return { tag: '<small class="pbest">' + (q && q.t ? (m ? m + ' ' : '') + kTime(q.t) : 'best ' + (m || b.place + 'th')) + '</small>' };
+}
 function trackRowHTML(sel, own) {
-  const best = progress.kartBest || {};
   const all = KART_TRACKS.every((t, i) => trackUnlocked(i));
   return '<div class="pgnew" data-title="Pick a track"><p class="tiny opt phead' + (all ? ' bare' : '') + '"><b>Track</b>' + (all ? '' : ' <span>Beat a stage in the story to open its track</span>') + '</p>' + partyRowHTML('t', sel, KART_TRACKS.map((t, i) => {
-    const open = trackUnlocked(i), b = best[i]; return [i, open ? t.name : '🔒 Beat stage ' + (t.stage + 1), open, b && open ? { tag: '<small class="pbest">best ' + ['🥇', '🥈', '🥉', '4th', '5th'][b.place - 1] + '</small>' } : null];
+    const open = trackUnlocked(i); return [i, open ? t.name : '🔒 Beat stage ' + (t.stage + 1), open, open ? kartBestTag(i) : null];
   }), own) + '</div>';
 }
 function bindTrackRow(root, onPick) {
@@ -41148,6 +41164,15 @@ function partyOver(eyebrow, head, pic, rows, candles) {
   return '<div class="overwrap"><p class="eyebrow">' + eyebrow + '</p><h1 class="title"><span class="t1">' + head + '</span></h1><div class="overpic">' + pic + '</div>' + (candles || '') +
     '<ol class="credits overlist">' + rows.map((r) => '<li' + (r[5] ? ' class="me"' : '') + '><i>' + r[0] + '</i><b style="color:' + r[2] + '">' + r[1] + '</b><span>' + r[3] + '</span><em>' + r[4] + '</em></li>').join('') + '</ol></div>';
 }
+/* his laps, and his best on this track: the new one is kept, and said when there was one to beat (a lap also when he did not get home in time) */
+function kartLaps(K, me) {
+  const laps = K.lapT.map((t, i) => t - (K.lapT[i - 1] || 0)); if (!laps.length) return '';
+  const lap = Math.min(...laps), fast = laps.indexOf(lap), was = kartBestOf(K.ti), t = me.done ? me.finishT : 0, less = (a, b) => a > 0 && b > 0 && a < b && kTime(a) !== kTime(b), low = (a, b) => (a > 0 && b > 0 ? Math.min(a, b) : a || b || 0);
+  const now = { t: low(t, was && was.t), lap: low(lap, was && was.lap) }; if (typeof K.ti === 'string') now.len = Math.round(K.path.len);
+  (progress.kartTime = progress.kartTime || {})[K.ti] = now;
+  const say = was && less(t, was.t) ? '<b>⭐ New best! ' + kTime(t) + '</b> It was ' + kTime(was.t) + '.' : was && less(lap, was.lap) ? '<b>⭐ New best lap! ' + kTime(lap) + '</b> It was ' + kTime(was.lap) + '.' : now.t ? (was && was.t ? 'Your best here is ' : 'Your time to beat here: ') + kTime(now.t) + '.' : '';
+  return '<div class="laps" id="kLaps">' + laps.map((q, i) => '<span' + (laps.length > 1 && i === fast ? ' class="fast"' : '') + '>Lap ' + (i + 1) + (laps.length > 1 && i === fast ? ' ★' : '') + '<b>' + kTime(q) + '</b></span>').join('') + (say ? '<p id="kBestSay">' + say + '</p>' : '') + '</div>';
+}
 function kartResults(given) {
   const K = kart;
   if (!K) return;
@@ -41158,7 +41183,7 @@ function kartResults(given) {
   progress.kartBest = progress.kartBest || {};
   const b = progress.kartBest[K.ti];
   if (!b || place < b.place || (place === b.place && me.finishT < b.t)) progress.kartBest[K.ti] = { place: place, t: me.finishT };
-  save();
+  const laps = kartLaps(K, me); save();
   const online = K.online, ti = K.ti, who = me.who, own = typeof ti === 'string' ? ti : '', trName = K.track.name; if (own && me.done) partyDone(own);
   endKart();
   Music.play('title');
@@ -41166,7 +41191,7 @@ function kartResults(given) {
   showScreen(
     partyOver('Family Kart · ' + escAttr(trName), place === 1 ? 'You won!' : (['', '1st', '2nd', '3rd', '4th', '5th'][place] + ' place'), imgOf(kartCard(who), 1),
       rows.map((r, i) => [medal[i], escAttr(r.k.name), KART_DRIVERS[r.k.who].color, KART_DRIVERS[r.k.who].ride, r.done ? kTime(r.t) : 'still driving', r.k === me]),
-      '<p class="wrapnote" id="kEarned"><b><i class="candle-ico"></i>+' + earned + ' candles</b> for the Party Shop<small>' + me.got + ' picked up + ' + bonus + ' for ' + (place === 1 ? 'winning' : 'finishing ' + ['', '1st', '2nd', '3rd', '4th', '5th'][place]) + '</small></p>') +
+      laps + '<p class="wrapnote" id="kEarned"><b><i class="candle-ico"></i>+' + earned + ' candles</b> for the Party Shop<small>' + me.got + ' picked up + ' + bonus + ' for ' + (place === 1 ? 'winning' : 'finishing ' + ['', '1st', '2nd', '3rd', '4th', '5th'][place]) + '</small></p>') +
     '<div class="btnrow">' +
     (!online || online.role === 'host' ? '<button class="btn go" id="kAgain" type="button">Race again</button>' : '<p class="tiny">Waiting for the host to start the next race…</p>') +
     (!online && !own && trackUnlocked(ti + 1) ? '<button class="btn" id="kNext" type="button">Next track</button>' : '') +
@@ -43520,7 +43545,7 @@ window.__k11 = window.__k11DevOnly() ? {
   kart: {
     start: (o) => playKart(o),
     cpuRace: (who, track) => playKart(kartCpuRace(who, track)),
-    state: () => (kart ? { t: kart.t, state: kart.state, laps: kart.laps, count: kart.count, raceT: kart.raceT, track: kart.ti, me: kart.me, online: kart.online, len: Math.round(kart.path.len),
+    state: () => (kart ? { t: kart.t, state: kart.state, laps: kart.laps, count: kart.count, raceT: kart.raceT, track: kart.ti, me: kart.me, online: kart.online, len: Math.round(kart.path.len), lapT: kart.lapT.slice(),
       karts: kart.karts.map((k) => ({ slot: k.slot, who: k.who, name: k.name, x: Math.round(k.x), y: Math.round(k.y), a: Math.round(k.a * 100) / 100, v: Math.round(k.v * 100) / 100, z: Math.round(k.z * 10) / 10,
         lap: k.lap, prog: Math.round(k.prog), place: k.place, done: k.done, finishT: k.finishT, item: k.item, roulette: k.roulette, candles: k.candles, got: k.got, spin: k.spinT, boost: k.boostT, star: k.starT,
         drift: k.drift, driftT: k.driftT, air: !!k.air, trick: !!k.trick, lat: Math.round(k.lat), cpu: !!k.cpu, remote: !!k.remote, left: !!k.left, peer: k.peer, auto: !!k.auto, meter: k.meter, itemN: k.itemN, vacT: k.vacT, st: Math.round(k.st * 100) / 100, assist: k.assist })),
