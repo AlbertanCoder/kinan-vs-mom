@@ -14011,7 +14011,7 @@ function s2PadGlow(S) {
   if (!xp && !el.pad.classList.contains('dpad2')) return;
   const cx = P.x + P.w / 2, cy = P.y + P.h / 2, rope = !!(P.s2rope && !P.s2rope.ring);
   const lad = !!P.s2climb || (S.climbs.length > 0 && !!s2ClimbAt(cx, cy)), lad2 = !!P.s2climb || (S.climbs.length > 0 && !!s2ClimbAt(cx, cy + T));
-  const up = rope || lad, dn = rope || lad2 || !!P.s2bar || (!xp && !P.onGround && !P.dead && !P.s2swim) || (S.warps.length > 0 && !!s2WarpUnder());   /* (Christmas: ▼ slams in the air too, but it would blink with every jump) */
+  const up = rope || lad, dn = rope || lad2 || !!P.s2bar || (!xp && !P.onGround && !P.dead && !P.s2swim) || (S.warps.length > 0 && !!s2WarpUnder()) || lbDown();   /* (Christmas: ▼ slams in the air too, but it would blink with every jump) */
   const v = (up ? 1 : 0) + (dn ? 2 : 0); if (v === s2Glow) return; s2Glow = v;
   for (const b of el.pad.querySelectorAll('.dpad [data-k="up"], .fpad [data-f="up"]')) b.classList.toggle('useful', up);
   for (const b of el.pad.querySelectorAll('.dpad [data-k="down"], .fpad [data-f="down"]')) b.classList.toggle('useful', dn);
@@ -14194,7 +14194,7 @@ function s2WorldMoves(left, right, holdJump) {
   /* CRAWLING (India): a ceiling right over his head while he stands: down on hands and knees */
   if (S.crawl) {
     const was = P.s2crawl;
-    P.s2crawl = false;
+    P.s2crawl = false; lbDuck();
     if (P.onGround) { const ty = Math.floor((P.y - 2) / T); for (let tx = Math.floor((P.x + 1) / T); tx <= Math.floor((P.x + P.w - 2) / T); tx++) if (solid(tx, ty)) P.s2crawl = true; }
     if (P.s2crawl) { P.vx = clamp(P.vx, -1.7, 1.7); if (!was) { s2First('crawl', 'CRAWL!'); AudioSys.noise(0.06, { filter: 'lowpass', freq: 500, vol: 0.05 }); } if (Math.abs(P.vx) > 0.3 && frame % 14 === 0) AudioSys.noise(0.03, { filter: 'bandpass', freq: 1200, vol: 0.025 }); }
   }
@@ -14279,6 +14279,7 @@ function s2ChaseTick(B) {
 /* the sky-high things behind Kinan: ropes, monkey bars, rings, updrafts, the skate streets */
 function drawS2World() {
   const S = L.s2, ox = Math.round(camX);
+  for (const B of S.bosses) if (B.lb && LB[B.lb.look].back && B.lb.hi - ox > -80 && B.lb.lo - ox < W + 80) LB[B.lb.look].back(B, B.lb, ox);   /* Worlds 12 to 15: what a fight has behind Kinan */
   for (const B of S.bosses) if (B.tree) s2TreeBoughs(B); else if (B.C) xcFront(B);
   for (const D of S.drafts) {
     const x0 = Math.max(0, D.x0 - ox), x1 = Math.min(W, D.x1 - ox); if (x1 <= x0) continue;
@@ -16199,6 +16200,345 @@ function s2GargoyleChaser(B, ox) {
   ctx.fillStyle = '#ffb02e'; ctx.fillRect(x + 13, y + 4, 4, 3); ctx.fillRect(x + 21, y + 4, 4, 3);
   ctx.fillStyle = '#1b1220'; ctx.fillRect(x + 11, y - 5, 3, 5); ctx.fillRect(x + 24, y - 5, 3, 5); ctx.fillRect(x + 15, y + 10, 8, 2);
 }
+/*LB-BEGIN*/
+/* ============================================================
+   THE BOSSES OF WORLDS 12 TO 15 (2026-12-25, Shad: "make the bosses of the late worlds their own"). Until then the four castles were one fight with four
+   sprites and the four forts another. Now each has one idea of its own, answered with what its world taught, and none is beaten: each is calmed.
+     castles (at the top of their tower, B.kind 'tide', B.summit in LB):  frog, samurai, iguana, gargoyle
+     forts (between two gates, B.kind 'late'):                            monkey, snowmonkey, axolotl, pigeon
+   One engine (lbTick) and a table LB: { need: how often he must be reached, duck: true (▼ on the ground = down flat) or 'bow',
+     make(B, F, a, base): once, as the level is built. begin(B, F, again): the fight starts (again: after a lost try). tick(B, F, body): a frame of it.
+     calm(B, F): every frame once he is a friend. draw(B, F, ox): him and his things. bot(B, F): what a robot has to know (the checks) }
+   F = B.lb: { st: what he is doing, t: frames left of it, n: frames since it began, x, y: his feet, dir, look for the rest in each fight }.
+   The rules of the house: every attack is shown first (warnT, never under 0.6 s), there is always a safe place, a touch that is no attack never hurts,
+   a hit clears the arena, lost tries make him slower (bossEase). The recorded words are in S2_POPPERS and S2_SUMMITS; new hints are short notices without a voice.
+   Other bosses (King Crab, the mole, Christmas) do not come here.
+   ============================================================ */
+const LB = {}, LB_OUT = '#1b1220';
+/* ---- a painter for pixel characters: shaded balls, limbs and plates, light from above and the left, a dark line round every part. Painted once a pose, then kept ---- */
+const lbKept = new Map(), lbRgbKept = {};
+const lbRgb = (c) => lbRgbKept[c] || (lbRgbKept[c] = [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)));
+/* five tones of a colour, light to dark: the light is warm, the shade goes to blue */
+const lbRamp = (() => { const kept = {}, mix = (a, b, f) => '#' + a.map((v, i) => Math.round(v + (b[i] - v) * f).toString(16).padStart(2, '0')).join('');
+  return (c) => (Array.isArray(c) ? c : kept[c] || (kept[c] = [mix(lbRgb(c), [255, 250, 225], 0.55), mix(lbRgb(c), [255, 244, 214], 0.24), c, mix(lbRgb(c), [34, 18, 66], 0.27), mix(lbRgb(c), [28, 14, 56], 0.5)])); })();
+function lbPic(key, w, h, paint) {
+  let c = lbKept.get(key); if (c) return c;
+  if (lbKept.size > 420) lbKept.clear();
+  c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'), im = g.createImageData(w, h), D = im.data; let A = D;   /* A: the sheet being painted on */
+  const dot = (x, y, col) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= w || y >= h) return; const o = (y * w + x) * 4, q = lbRgb(col); A[o] = q[0]; A[o + 1] = q[1]; A[o + 2] = q[2]; A[o + 3] = 255; };
+  const tone = (R, nx, ny) => { const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), l = -0.42 * nx - 0.66 * ny + 0.62 * nz; return R[l > 0.93 ? 0 : l > 0.7 ? 1 : l > 0.24 ? 2 : l > -0.14 ? 3 : 4]; };
+  const Q = {
+    w: w, h: h, dot: dot,
+    R(col, x, y, ww, hh) { for (let q = Math.round(y); q < Math.round(y + hh); q++) for (let p = Math.round(x); p < Math.round(x + ww); p++) dot(p, q, col); },
+    /* a round thing. o.k: a cap on how dark it gets; o.cut(x, y): leave these pixels out */
+    ball(col, x, y, rx, ry, o) { const R = lbRamp(col); ry = ry || rx; for (let q = Math.floor(y - ry); q <= y + ry; q++) for (let p = Math.floor(x - rx); p <= x + rx; p++) { const nx = (p + 0.5 - x) / rx, ny = (q + 0.5 - y) / ry; if (nx * nx + ny * ny > 1 || o && o.cut && o.cut(p, q)) continue; dot(p, q, o && o.flat ? R[2] : tone(R, nx, ny)); } },
+    /* a limb, a tail, a neck: [[x, y, r], ...] */
+    limb(col, pts) {
+      const R = lbRamp(col); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y, r] of pts) { x0 = Math.min(x0, x - r); y0 = Math.min(y0, y - r); x1 = Math.max(x1, x + r); y1 = Math.max(y1, y + r); }
+      for (let q = Math.floor(y0); q <= y1; q++) for (let p = Math.floor(x0); p <= x1; p++) {
+        let best = 1, bx = 0, by = 0; const X = p + 0.5, Y = q + 0.5;
+        for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], f = clamp(((X - a[0]) * dx + (Y - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1), r = a[2] + (b[2] - a[2]) * f, nx = (X - a[0] - dx * f) / r, ny = (Y - a[1] - dy * f) / r, d = nx * nx + ny * ny; if (d < best) { best = d; bx = nx; by = ny; } }
+        if (best < 1) dot(p, q, tone(R, bx, by));
+      }
+    },
+    /* a flat plate: lit along its upper and left edge, dark along the lower and right one. o.flat: one tone */
+    poly(col, a, o) {
+      const R = lbRamp(col), inside = (X, Y) => { let k = false; for (let i = 0, n = a.length; i < n; i += 2) { const x0 = a[i], y0 = a[i + 1], x1 = a[(i + 2) % n], y1 = a[(i + 3) % n]; if ((y0 <= Y) !== (y1 <= Y) && X < x0 + (Y - y0) / (y1 - y0) * (x1 - x0)) k = !k; } return k; };
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < a.length; i += 2) { x0 = Math.min(x0, a[i]); x1 = Math.max(x1, a[i]); y0 = Math.min(y0, a[i + 1]); y1 = Math.max(y1, a[i + 1]); }
+      for (let q = Math.floor(y0); q <= y1; q++) for (let p = Math.floor(x0); p <= x1; p++) { const X = p + 0.5, Y = q + 0.5; if (!inside(X, Y)) continue; let t = 2; if (!(o && o.flat)) { if (!inside(X, Y - 1)) t = 1; else if (!inside(X, Y + 1)) t = 4; else if (!inside(X + 1, Y)) t = 3; else if (!inside(X - 1, Y)) t = 1; else if (Y > y0 + (y1 - y0) * 0.72) t = 3; } dot(p, q, R[t]); }
+    },
+    ln(col, x0, y0, x1, y1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) dot(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), col); },
+    /* rows of letters, one a pixel; map: { letter: colour } */
+    map(rows, x, y, m) { rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (m[r[i]]) dot(x + i, y + j, m[r[i]]); }); },
+    /* one part: painted on its own sheet, a dark line drawn round it, then laid over the parts before it. o.out: another line colour, false: none */
+    part(f, o) {
+      const keep = A; A = new Uint8ClampedArray(w * h * 4); f(); const S = A, q = lbRgb(o && o.out || LB_OUT); A = keep;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = (y * w + x) * 4; if (S[k + 3]) { A[k] = S[k]; A[k + 1] = S[k + 1]; A[k + 2] = S[k + 2]; A[k + 3] = 255; } else if (!(o && o.out === false) && (x > 0 && S[k - 1] || x < w - 1 && S[k + 7] || y > 0 && S[k - w * 4 + 3] || y < h - 1 && S[k + w * 4 + 3])) { A[k] = q[0]; A[k + 1] = q[1]; A[k + 2] = q[2]; A[k + 3] = 255; } }
+    },
+    /* everything so far, rubbed out where f(x, y) says so */
+    rub(f) { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (f(x, y)) A[(y * w + x) * 4 + 3] = 0; }
+  };
+  paint(Q); g.putImageData(im, 0, 0); lbKept.set(key, c); return c;
+}
+/* put a picture down: (ax, ay) of it stands at (x, y). o: { dir: -1 mirrored, sx, sy: squash and stretch, rot, a: alpha } */
+function lbPut(c, x, y, ax, ay, o) {
+  o = o || {}; const dir = o.dir < 0 ? -1 : 1; ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (o.a != null) ctx.globalAlpha = o.a; if (o.rot) ctx.rotate(o.rot); ctx.scale(dir * (o.sx || 1), o.sy || 1); ctx.drawImage(c, -ax, -ay); ctx.restore();
+}
+/* the eyes every one of them has, so a mood is read the same way on all eight. (x, y): the middle; r: how big; k: the mood */
+function lbEye(Q, x, y, r, k, o) {
+  o = o || {}; const W = o.white || '#ffffff', D = LB_OUT, I = o.iris || '#1b1220', lx = o.lx == null ? 1 : o.lx, ly = o.ly || 0;
+  if (k === 'happy') { for (let i = -r; i <= r; i++) Q.R(D, x + i, y + Math.round((i * i) / (r * r) * 3) - 2, 1, 2); return; }
+  if (k === 'shut') { for (let i = -r; i <= r; i++) Q.R(D, x + i, y + (Math.abs(i) < r ? 1 : 0), 1, 1); return; }
+  const big = k === 'wide' ? 1 : 0; Q.part(() => Q.ball([W, W, W, '#dfe4f2', '#c4cbe2'], x + 0.5, y + 0.5, r + 0.6 + big, r + 0.6 + big));
+  if (k === 'dizzy') { for (let i = -r + 1; i < r; i++) { Q.dot(x + i, y + i, D); Q.dot(x + i, y - i, D); } return; }
+  const pr = k === 'wide' ? Math.max(1, r - 2) : Math.max(1, r - 1);
+  Q.ball([I, I, I, I, I], x + 0.5 + lx, y + 0.5 + ly, pr + 0.3, pr + 0.4); if (r >= 3 && I !== D) Q.ball([D, D, D, D, D], x + 0.5 + lx, y + 0.5 + ly, Math.max(0.8, pr - 1), pr - 0.6); Q.dot(x + lx - (r > 2 ? 1 : 0), y + ly - 1, W);
+  const lid = o.lid || '#1b1220';
+  if (k === 'angry') { for (let i = -r - 1; i <= r + 1; i++) { const e = Math.round((o.near ? -i : i) * 0.55); Q.R(lid, x + i, y - r - 1, 1, Math.max(1, 2 + e)); } }
+  else if (k === 'sleepy') { for (let i = -r; i <= r; i++) Q.R(lid, x + i, y - r, 1, r + 1); Q.R(D, x - r, y + 1, r * 2 + 1, 1); }
+}
+/* ---- the engine ---- */
+const lbOf = (B) => (B.lb ? LB[B.lb.look] : null);
+/* the fight that is on (forts and castle tops), or null */
+const lbLive = () => (L && L.s2 && L.s2.bosses.find((B) => B.lb && (B.state === 'crab' || B.state === 'fight'))) || null;
+function lbMake(B, a, base) {   /* once, as the level is built: his things stand there before the fight and after it */
+  const F = B.lb = { look: B.summit || B.look, st: 'away', t: 0, n: 0, x: 0, y: 0, dir: -1, hurtT: 0, notes: {}, things: [] };
+  F.g = (c) => (base + c) * T;   /* a column of the act, in pixels */
+  F.floor = B.kind === 'tide' ? B.summitY : B.floorY; F.lo = B.x0; F.hi = B.kind === 'tide' ? B.gateCol * T : B.x1;   /* the ground he fights on, from wall to gate */
+  if (a.s2boss.lb && a.s2boss.lb.hatch) F.hatch = a.s2boss.lb.hatch.map((c) => base + c);
+  LB[F.look].make(B, F, a, base);
+}
+/* a shelf or a pad of the fight that can be stood on (the level's movers carry him, moverLand). f(m): where it is this frame */
+function lbPad(tw, o, f) { const m = Object.assign({ kind: 'pad', lb: true, h: 6, x0: 0, y0: 0, x: 0, y: 0, dx: 0, dy: 0, off: false, f: f }, o); f(m); m.x0 = m.x; m.y0 = m.y; tw.movers.push(m); return m; }
+function lbGo(F, st, t) { F.st = st; F.t = t || 0; F.n = 0; }
+/* a short notice without a voice: at most n times a fight try (1) */
+function lbTell(F, key, html, ms, n) { if ((F.notes[key] = (F.notes[key] || 0) + 1) > (n || 1)) return; toastHold = 0; toast(html, ms || 2600, true); }
+/* Kinan as the attacks see him: ▼ on the ground makes him low */
+const lbBody = () => { const k = P.s2duck && P.onGround ? (P.s2bow ? 6 : 8) : 0; return { x: P.x + 1, y: P.y + k, w: P.w - 2, h: P.h - k }; };
+const lbTouch = (box) => overlap(lbBody(), box);
+function lbHurt(F, x, why) { if (P.inv > 0 || P.dead) return false; const hp = P.hp; hurt(x); F.last = why || F.st; F.hurtT = 40; return P.hp !== hp || P.dead; }
+/* he comes down on this box from above: 1; any other touch: -1 */
+function lbOn(box) { if (!overlap(P, box)) return 0; return P.vy > 0 && (P.prevBottom || P.y + P.h) <= box.y + 8 ? 1 : -1; }
+/* he has been reached once more */
+function lbGot(B, F, word) {
+  const K = LB[F.look]; B.hits++; F.miss = 0; F.lastT = frame; SFX.stomp(); flashScreen(); pop(F.x - 14, F.y - (K.tall || 40) - 8, word || 'BOING!', 46, '#f6c445'); sparks(F.x, F.y - (K.tall || 40) * 0.7, 14, ['#f6c445', '#ffffff', '#ff6fae']);
+  if (B.hits >= K.need) { lbWin(B, F); return true; }
+  const w = B.kind === 'tide' ? S2_SUMMITS[F.look] : S2_POPPERS[F.look]; s2Banner(B.hits === K.need - 1 ? 'ONE MORE!' : w.smart[Math.min(1, B.hits - 1)]); return false;
+}
+function lbWin(B, F) {
+  B.state = 'friend'; lbGo(F, 'friend', 0); lbGates(B, false); Music.play(L.song || 'stage'); SFX.win(); P.s2duck = false;
+  if (B.kind === 'tide') { B.talkIds = [s2Say(S2_SUMMITS[F.look].who, S2_SUMMITS[F.look].friend, 3.4)]; s2AfterLines(B); addCandle(15); pop(P.x, P.y - 20, '+15', 50, null, true); }
+  else { s2Say(B.cr.who, B.cr.friend, 3.4); addCandle(10); pop(P.x, P.y - 20, '+10', 50, null, true); }
+  for (let k = 0; k < 8; k++) part(F.x + rand(-14, 14), F.y - (LB[F.look].tall || 40), { vx: rand(-0.4, 0.4), vy: -0.6, life: 60, size: 2, color: '#ff6fae', glow: true, g: 0 });
+}
+function lbGates(B, shut) {
+  const F = B.lb;
+  if (B.kind === 'tide') {   /* the gate before Glitchy; and the opening he climbed up through is shut while they are at it (it is a shelf with a ladder in it) */
+    s2Gate(B.gateCol, B.gateTop, Math.round(B.summitY / T) - 1, shut); const r = Math.round(B.summitY / T) + (L.up | 0);
+    if (F.hatch) for (let c = F.hatch[0]; c <= F.hatch[1]; c++) L.g[r * L.w + c] = shut ? 1 : 7;
+    for (const c of L.s2.climbs) if (c.x >= B.x0 && c.x < B.x1 && Math.abs(c.top - B.summitY) <= T && c.bot > B.summitY + T) { c.top = B.summitY + (shut ? T : 0); c.shut = shut; }
+    if (shut) for (const p of pets.cats.concat(pets.dogs)) if (p.y + p.h > B.summitY + 2) p.pb = null;   /* a pet still on the ladder comes up to him */
+    return;
+  }
+  s2Gate(B.gateL, B.rTop, B.rBot, shut); s2Gate(B.gateR, B.rTop, B.rBot, shut);
+}
+/* the fight starts. again: after a lost try (a castle: at the top, without the hello) */
+function lbStart(B, again) {
+  const F = B.lb; B.hits = 0; F.hurtT = 0; F.miss = 0; F.notes = {}; F.lastT = frame; lbGates(B, true); LB[F.look].begin(B, F, again);
+  if (B.kind === 'tide') { if (!again) s2Say(S2_SUMMITS[F.look].who, S2_SUMMITS[F.look].start, 2.6); AudioSys.tone(110, 0.5, { type: 'sawtooth', vol: 0.08, slide: 70 }); }
+  else { Music.play('boss'); s2SayAll([[B.cr.who, B.cr.start], [B.cr.helper || 'GLITCHY', B.cr.tip]]); }
+}
+/* a frame of it (a castle's fight: from s2TideTick; a fort's: from s2After) */
+function lbTick(B) {
+  const F = B.lb, K = LB[F.look]; F.n++; if (F.t > 0) F.t--; if (F.hurtT > 0) F.hurtT--;
+  if (B.state === 'friend') { if (K.calm) K.calm(B, F); return; }
+  K.tick(B, F, Math.min(3, B.hits));
+}
+function lbFortTick(B) {
+  if (B.state === 'wait') {
+    if (P.x > B.x0 + 1.5 * T && P.x < B.x1 - 1.5 * T && !P.dead) { B.state = 'fight'; lbStart(B, false); } else { const K = LB[B.lb.look]; B.lb.n++; if (K.idle) K.idle(B, B.lb); }
+    return;
+  }
+  lbTick(B);
+}
+/* a lost try: a castle's fight starts over at the top (returns where he stands), a fort opens its gates and waits */
+function lbLost(B) {
+  const F = B.lb, K = LB[F.look]; P.s2duck = false; if (K.clear) K.clear(B, F);
+  if (B.kind === 'tide') { lbStart(B, true); return { x: K.spot ? K.spot(B, F) : B.x0 + T + 3, y: B.summitY - P.h }; }
+  lbGates(B, false); B.state = 'wait'; B.hits = 0; lbGo(F, 'away', 0); if (K.home) K.home(B, F); return null;
+}
+/* ▼ on the ground, in the fights that need it: flat on his belly under what flies over (World 12's crawl), or a bow (World 13) */
+function lbDuck() {
+  const B = lbLive(), k = B && LB[B.lb.look].duck; P.s2duck = false; if (!k) { P.s2bow = 0; return; }
+  if (!P.onGround || P.dead || P.slam || !(input.down || padIn.down)) { P.s2bow = 0; return; }
+  P.s2duck = true; if (k === 'bow') { P.s2bow = Math.min(60, (P.s2bow || 0) + 1); P.vx *= 0.6; } else { P.s2crawl = true; P.vx = clamp(P.vx, -1.7, 1.7); }
+}
+/* the ▼ button glows while it is the answer */
+const lbDown = () => { const B = lbLive(), K = B && LB[B.lb.look]; return !!(K && K.down && K.down(B, B.lb)); };
+/* the picture holds still and shows the whole fight; the floor sits low */
+const lbCamX = (B) => (B.kind === 'tide' ? B.x0 - T : B.gateL * T + ((B.gateR - B.gateL + 1) * T - W) / 2);
+/* on a phone held sideways the buttons lie over the bottom of the picture (padView): in these fights the picture goes up till the ground stands clear of them (only the ▲ arm
+   reaches higher), and what is spare beside the arena goes to the left, where the arrows are */
+function lbPadLift(cy, V) {
+  const B = lbLive(); if (!B || !V.left.length) return 0; const up = Math.min(...V.left.map((r) => r.y)), y = Math.min(...V.left.filter((r) => r.y > up + 4).concat(V.right).map((r) => r.y));
+  return clamp(B.lb.floor - cy - Math.max(138, y - 1), 0, 72);
+}
+function lbPadCam(c, V) { const B = lbLive() || V.lbB; if (!B) return c; V.lbB = B; const f = V.lb * V.lb * (3 - 2 * V.lb); return Math.round(c + Math.min(0, (B.kind === 'tide' ? B.gateCol + 2 : B.gateR + 1) * T - VW - c) * f); }
+/* marks every fight uses */
+function lbBang(x, y) { if (frame % 16 >= 11) return; x = Math.round(x); y = Math.round(y); ctx.fillStyle = LB_OUT; ctx.fillRect(x - 3, y - 13, 6, 14); ctx.fillStyle = '#ff4a5e'; ctx.fillRect(x - 2, y - 12, 4, 8); ctx.fillRect(x - 2, y - 3, 4, 3); ctx.fillStyle = '#ffb3bb'; ctx.fillRect(x - 2, y - 12, 1, 8); }
+function lbArrow(x, y) { const b = Math.round(Math.sin(frame / 5) * 2); x = Math.round(x); y = Math.round(y) + b; ctx.fillStyle = LB_OUT; ctx.fillRect(x - 8, y - 11, 17, 5); ctx.fillRect(x - 6, y - 7, 13, 4); ctx.fillRect(x - 4, y - 4, 9, 3); ctx.fillRect(x - 2, y - 2, 5, 3); ctx.fillStyle = '#f6c445'; ctx.fillRect(x - 7, y - 10, 15, 3); ctx.fillRect(x - 5, y - 7, 11, 3); ctx.fillRect(x - 3, y - 4, 7, 2); ctx.fillRect(x - 1, y - 2, 3, 2); ctx.fillStyle = '#fff3b8'; ctx.fillRect(x - 7, y - 10, 15, 1); }
+function lbStars(x, y, r) { for (let k = 0; k < 4; k++) { const a = frame / 11 + k * 1.571, X = Math.round(x + Math.cos(a) * r), Y = Math.round(y + Math.sin(a) * 3); ctx.fillStyle = LB_OUT; ctx.fillRect(X - 2, Y - 1, 5, 3); ctx.fillRect(X - 1, Y - 2, 3, 5); ctx.fillStyle = k % 2 ? '#ffffff' : '#f6c445'; ctx.fillRect(X - 1, Y, 3, 1); ctx.fillRect(X, Y - 1, 1, 3); } }
+function lbHearts(x, y, n) { for (let k = 0; k < (n || 3); k++) { const f = ((frame / 70 + k * 0.37) % 1), X = Math.round(x + Math.sin(frame / 20 + k * 2.2) * 9 + (k - 1) * 8), Y = Math.round(y - f * 20); ctx.globalAlpha = Math.min(1, (1 - f) * 2); ctx.fillStyle = '#ff6fae'; ctx.fillRect(X - 2, Y, 2, 2); ctx.fillRect(X + 1, Y, 2, 2); ctx.fillRect(X - 2, Y + 1, 5, 2); ctx.fillRect(X - 1, Y + 3, 3, 1); ctx.fillRect(X, Y + 4, 1, 1); ctx.globalAlpha = 1; } }
+const lbShade = (x, y, w, a) => { ctx.fillStyle = 'rgba(10,8,30,' + (a || 0.3) + ')'; ctx.beginPath(); ctx.ellipse(Math.round(x), y, w, Math.max(2, w * 0.17), 0, 0, 6.284); ctx.fill(); };
+/* a warned line, walked by light: from (x0, y0) to (x1, y1); f: 0..1 how near the attack is */
+function lbLine(x0, y0, x1, y1, f, h) {
+  const n = Math.max(1, Math.hypot(x1 - x0, y1 - y0)), an = Math.atan2(y1 - y0, x1 - x0), hot = f > 0.66, k = Math.min(1, f * 5), len = Math.round(n * k), a = (h || 6) / 2; ctx.save(); ctx.translate(Math.round(x0), Math.round(y0)); if (y0 !== y1) ctx.rotate(an); else if (x1 < x0) ctx.scale(-1, 1);
+  ctx.fillStyle = 'rgba(27,18,32,.75)'; ctx.fillRect(0, -a - 1, len, a * 2 + 2); ctx.fillStyle = hot ? (frame % 6 < 3 ? '#ff4a5e' : '#ffd36a') : '#c8323e'; ctx.fillRect(0, -a, len, a * 2);
+  ctx.fillStyle = hot ? '#ffffff' : '#ffd36a'; for (let q = (frame * 1.5) % 12 - 4; q < len - 4; q += 12) for (let r = 0; r < a * 2; r++) { const d = Math.round(a - Math.abs(r - a + 0.5)), X = Math.round(q + d); if (X >= 0) ctx.fillRect(X, -a + r, 4, 1); }
+  ctx.restore();
+}
+/* water, mud or lava of a fight, drawn over what stands in it */
+function lbPool(x0, x1, top, bot, look, ox, a) {
+  const RS = S2_RISES[look] || S2_RISES.flood, a0 = Math.max(0, x0 - ox), a1 = Math.min(W, x1 - ox); if (a1 <= a0) return;
+  if (L.th && L.th.lk) { L.th.lk.pool(a0, a1, Math.round(top), bot, RS.fill.match(/[0-9.]+/g).slice(0, 3).map(Number), RS.top, RS.bits, ox, look, a == null ? 0.3 : a); return; }
+  ctx.fillStyle = RS.fill.replace(/[0-9.]+\)$/, '.8)'); ctx.fillRect(a0, top, a1 - a0, bot - top); for (let x = Math.floor(a0 / 4) * 4; x < a1; x += 4) { const k = Math.round(Math.sin((x + ox) / 6 + frame / 9) * 1.4); ctx.fillStyle = RS.top; ctx.fillRect(Math.max(a0, x), top + k, Math.min(4, a1 - x), 2); }
+}
+function lbDraw(B, ox) {
+  const F = B.lb, K = LB[F.look]; if (F.hi - ox < -80 || F.lo - ox > W + 80) return;
+  K.draw(B, F, ox);
+  if ((B.state === 'crab' || B.state === 'fight')) s2Pips(B, K.need);
+}
+/* ---- WORLD 12, the castle: THE MONSOON FROG in his flooded hall. His sticky tongue shoots at head height: lie flat (World 12's crawl) and it flies over and
+   STICKS to the wall. Now it is a bridge: up on it, over the lily pads that sink under a boy who stands on them, and bounce on his head. Then he leaps to the
+   other bank, and from the second round on his landing sends a wave through the water: jump it ---- */
+const FROG_G = '#4aa84a', FROG_Y = '#f0e08a';
+function frogPic(m, br, leg) {   /* m: calm warn lick stuck dazed happy leap */
+  return lbPic('frog' + m + br + leg, 72, 62, (Q) => {
+    const up = leg === 'leap', low = leg === 'low' ? 3 : 0, dk = '#2f7f3f', spot = (x, y, a, b) => Q.ball(['#6cc45a', '#3a9044', '#348a40', '#2a7038', '#245f34'], x, y, a, b);
+    /* the hind leg behind him */
+    if (up) { Q.part(() => { Q.limb(dk, [[20, 40, 6], [9, 47, 4.5], [14, 56, 3]]); Q.limb(dk, [[14, 56, 2.4], [5, 59, 1.8]]); Q.limb(dk, [[14, 56, 2.4], [10, 60, 1.6]]); }); }
+    else Q.part(() => { Q.limb(dk, [[12, 56.5, 2.4], [24, 57, 2.2]]); Q.ball(dk, 15, 47 + low, 11, 9); });
+    /* the far arm */
+    Q.part(() => { if (up) Q.limb(dk, [[50, 40, 3.4], [60, 44, 2.6], [66, 41, 2]]); else Q.limb(dk, [[50, 45, 3.6], [54, 57, 2.6], [58, 58, 1.8]]); });
+    /* the body: back, spots, belly */
+    Q.part(() => {
+      Q.ball(FROG_G, 30, 41 + low, 21, 15 - low + br * 0.6); spot(17, 34 + low, 4, 3); spot(26, 31 + low, 3, 2); spot(11, 41 + low, 3, 2.4);
+      Q.ball(FROG_Y, 40, 47 + low, 14, 9.5 - low * 0.6, { cut: (x, y) => y > 57 }); for (let k = 0; k < 3; k++) Q.ln('#d2bc62', 34 + k * 4, 49 + low + k % 2, 37 + k * 4, 49 + low + k % 2);
+    });
+    /* the near hind leg folded, long toes */
+    if (up) Q.part(() => { Q.limb(FROG_G, [[24, 46, 7], [12, 52, 5], [20, 59, 3]]); Q.limb(FROG_G, [[20, 59, 2.4], [30, 60, 1.6]]); });
+    else Q.part(() => { Q.ball(FROG_G, 21, 49 + low * 0.6, 11.5, 8.5); spot(18, 46 + low * 0.6, 3.4, 2.4); Q.limb(FROG_G, [[13, 57.4, 2.6], [31, 58, 2.4]]); for (const x of [27, 31, 35]) Q.limb(FROG_G, [[x - 4, 58, 1.8], [x, 59, 1.6]]); });
+    /* throat: it fills like a balloon while he waits */
+    Q.part(() => Q.ball(FROG_Y, 47, 39 + low, 9 + br * 1.3, 6.5 + br * 1.4));
+    /* head */
+    const hy = 27 + low - (m === 'stuck' ? 1 : 0);
+    Q.part(() => { Q.ball(FROG_G, 40, hy, 19, 12.5); spot(27, hy - 3, 3, 2); });
+    Q.part(() => { Q.ball(FROG_G, 30, hy - 12, 7.4, 7); }); Q.part(() => Q.ball(FROG_G, 53, hy - 11, 6.6, 6.4));
+    const e = { calm: 'calm', warn: 'angry', lick: 'angry', stuck: 'wide', dazed: 'dizzy', happy: 'happy', leap: 'calm' }[m];
+    lbEye(Q, 31, hy - 12, 4, e, { iris: '#c8641e', lid: dk, lx: 1 }); lbEye(Q, 54, hy - 11, 4, e, { iris: '#c8641e', lid: dk, lx: 1, near: true });
+    /* mouth */
+    if (m === 'lick' || m === 'stuck') { Q.part(() => Q.ball('#8a2438', 52, hy + 4, 8, 6.4)); Q.ball('#d84a68', 52, hy + 7, 5, 3); }
+    else if (m === 'warn') { Q.part(() => Q.ball('#8a2438', 50, hy + 4, 8, 3)); for (let x = 24; x < 43; x++) Q.R('#1f5a30', x, hy + 4 + (x > 38 ? 1 : 0), 1, 1); }
+    else { const s = m === 'happy' ? 4 : m === 'dazed' ? -2 : 1.5; for (let x = 25; x < 59; x++) { const f = (x - 25) / 33, y = Math.round(hy + 4 + Math.sin(f * Math.PI) * s); Q.R('#1f5a30', x, y, 1, 1); Q.R('#8ad070', x, y + 1, 1, 1); } if (m === 'happy') { Q.ball(['#ff9ab0', '#ff9ab0', '#ff9ab0', '#ff9ab0', '#ff9ab0'], 26, hy - 1, 3, 1.6); Q.R('#c8465e', 40, hy + 9, 7, 2); } }
+    Q.R('#1f5a30', 56, hy - 2, 1, 1); Q.R('#1f5a30', 53, hy - 2, 1, 1);
+    /* the lotus he wears in the rain */
+    Q.part(() => { const c = ['#ffe6f2', '#ffb8d8', '#ff8cbc', '#d8609c', '#a83f7c'], x = 42, y = hy - 13; Q.ball(c, x - 4.5, y, 3, 2); Q.ball(c, x + 4.5, y, 3, 2); Q.ball(c, x - 2.5, y - 2, 2, 3.4); Q.ball(c, x + 2.5, y - 2, 2, 3.4); Q.ball(c, x, y - 2, 2, 4); Q.R('#ffe07a', x - 1, y - 1, 2, 2); });
+    /* the near arm */
+    Q.part(() => { if (up) { Q.limb(FROG_G, [[42, 42, 4], [54, 48, 3], [62, 47, 2]]); } else { Q.limb(FROG_G, [[41, 45 + low, 4], [44, 56, 2.8]]); for (const x of [41, 46, 50]) Q.limb(FROG_G, [[44, 57, 2], [x, 58.6, 1.6]]); } });
+  });
+}
+LB.frog = {
+  art: frogPic,
+  need: 4, duck: true, tall: 44,
+  down: (B, F) => (F.st === 'aim' || F.st === 'lick') && !F.band,
+  make(B, F, a, base) {
+    const q = a.s2boss.lb; F.w0 = F.g(q.water[0]); F.w1 = F.g(q.water[1] + 1); F.top = F.floor + 7; F.spots = [(F.lo + F.w0) / 2, (F.w1 + F.hi) / 2]; F.waves = []; F.len = 0; F.band = 0;
+    const n = q.pads, w = 38, gap = (F.w1 - F.w0 - n * w) / (n + 1); F.movers = [];
+    F.pads = Array.from({ length: n }, (_, k) => lbPad({ movers: F.movers }, { w: w, k: k, s: 0, on: 0 }, (m) => {
+      const live = B.state === 'crab', mine = live && P && P.rideM === m; m.on = mine ? m.on + 1 : 0;   /* it holds him for a moment, then it goes under */
+      if (mine && m.on > 22) m.s += tough().soft ? 0.11 : tough().more ? 0.19 : 0.15; else if (!mine) m.s = Math.max(0, m.s - 0.5);
+      let b = Math.sin((L && L.tw ? L.tw.t : 0) / 26 + k * 1.7) * 1.2; for (const v of F.waves) { const d = Math.abs(v.x - m.x - w / 2); if (d < 40) b -= (1 - d / 40) * 5; }
+      m.x = F.w0 + gap + k * (w + gap); m.y = F.floor + m.s + b;
+    }));
+    F.tongue = lbPad({ movers: F.movers }, { w: 10, tongue: true }, (m) => { m.off = !(F.st === 'stuck' && B.state === 'crab'); if (m.off) return; const mx = F.x + F.dir * 20; m.x = Math.min(mx, F.end); m.w = Math.abs(F.end - mx); m.y = F.floor - (F.band ? 8 : 18); });
+    F.side = 1; F.x = F.spots[1]; F.y = F.floor; F.dir = -1;
+  },
+  begin(B, F, again) { F.side = 1; F.x = F.spots[1]; F.y = F.floor; F.dir = -1; F.waves = []; F.volley = 0; for (const m of F.pads) m.s = 0; lbGo(F, 'sit', again ? 70 : 170); },
+  clear(B, F) { F.waves = []; },
+  water(B, F, live) {   /* it throws him back up; in the fight it costs a heart */
+    if (P.dead || P.x + P.w < F.w0 + 1 || P.x > F.w1 - 1 || P.y + P.h < F.top + 6 || P.y > F.floor + 48) return;
+    if (live && F.st !== 'dazed' && F.st !== 'snap') lbHurt(F, P.x + P.w / 2, 'water'); if (P.dead) return;
+    P.vy = -8.4; P.cuttable = false; P.stretch = 8; SFX.spring(); sparks(P.x + 5, F.top, 10, ['#d6ecdc', '#9fc0a0', '#ffffff']);
+  },
+  calm(B, F) { this.water(B, F, false); F.dir = P.x > F.x ? 1 : -1; for (const v of F.waves) v.x += v.v; F.waves = []; },
+  leap(B, F, r) {   /* to the bank he is not on */
+    const near = P.x + P.w / 2 < (F.w0 + F.w1) / 2 ? 0 : 1; F.to = 1 - near; F.fx = F.x; F.dir = F.to === F.side ? F.dir : F.to > F.side ? 1 : -1; lbGo(F, 'crouch', warnT(36)); AudioSys.tone(180, 0.2, { type: 'square', vol: 0.05, slide: 320 });
+  },
+  tick(B, F, r) {
+    this.water(B, F, true);
+    for (const v of F.waves) { v.x += v.v; v.t++; if (lbTouch({ x: v.x - 4, y: F.floor - 11, w: 8, h: 14 })) lbHurt(F, v.x, 'wave'); }
+    F.waves = F.waves.filter((v) => v.x > F.lo + 4 && v.x < F.hi - 4);
+    const cx = P.x + P.w / 2, bandY = F.floor - (F.band ? 8 : 18), mouth = F.x + F.dir * 20, wall = F.dir < 0 ? F.lo : F.hi;
+    const on = lbOn({ x: F.x - 18, y: F.y - 40, w: 36, h: 18 });
+    if (F.st === 'sit') {
+      F.dir = cx < F.x ? -1 : 1;
+      if (F.t <= 0 && !F.waves.length) { if (Math.abs(cx - F.x) < 74) this.leap(B, F, r); else { F.volley = [1, 1, 2, 2][r]; this.aim(B, F, r); } }
+    } else if (F.st === 'aim') {
+      if (F.t <= 0) { lbGo(F, 'lick', 0); F.len = 0; AudioSys.noise(0.16, { filter: 'bandpass', freq: 900, vol: 0.12 }); AudioSys.tone(500, 0.1, { vol: 0.08, slide: 200 }); }
+    } else if (F.st === 'lick') {
+      const full = Math.abs(wall - mouth); F.len = Math.min(full, F.len + waveV(21)); const tip = mouth + F.dir * F.len;
+      if (lbTouch({ x: Math.min(mouth, tip), y: bandY, w: F.len, h: 6 })) lbHurt(F, F.x, F.band ? 'low' : 'tongue');
+      if (F.len >= full) { F.end = wall; SFX.stomp(); sparks(wall, bandY + 2, 8, ['#ff9ab0', '#ffffff']);
+        if (--F.volley > 0) lbGo(F, 'back', 14); else { lbGo(F, 'stuck', Math.round([190, 165, 150, 135][r] * bossEase() * (tough().soft ? 1.25 : tough().more ? 0.9 : 1))); lbTell(F, 'stuck', '👅 <b>HIS TONGUE IS STUCK!</b> Run along it and jump on his head!', 3000, 2); } }
+    } else if (F.st === 'back') { F.len = Math.abs(wall - mouth) * F.t / 14; if (F.t <= 0) this.aim(B, F, r); }
+    else if (F.st === 'stuck') {
+      if (on === 1) { P.vy = -7; P.cuttable = false; F.len = 0; F.waves = []; if (!lbGot(B, F)) lbGo(F, 'dazed', 54); return; }
+      if (F.t <= 0) { F.len = 0; SFX.pop(); F.miss++; lbGo(F, 'snap', 24); }
+    } else if (F.st === 'dazed' || F.st === 'snap') { if (F.t <= 0 && (P.onGround || F.n > 120)) this.leap(B, F, r); }
+    else if (F.st === 'crouch') { if (F.t <= 0) { lbGo(F, 'air', 0); F.air = 46; SFX.jump(); s2Sound('stroke'); } }
+    else if (F.st === 'air') {
+      const f = Math.min(1, F.n / F.air); F.x = F.fx + (F.spots[F.to] - F.fx) * f; F.y = F.floor - Math.sin(f * Math.PI) * (F.to === F.side ? 46 : 74);
+      if (f >= 1) {
+        F.y = F.floor; F.side = F.to; SFX.stomp(); shakeIt(2); sparks(F.x, F.floor - 2, 14, ['#d6ecdc', '#ffffff', '#9fc0a0']);
+        if (lbTouch({ x: F.x - 22, y: F.floor - 30, w: 44, h: 30 })) lbHurt(F, F.x, 'land');
+        const d = F.side ? -1 : 1, x0 = F.side ? F.w1 - 6 : F.w0 + 6, v = d * waveV([0, 2.5, 2.8, 2.8][r]);   /* it rolls over the pads and the other bank to the wall; he waits till it is gone */
+        if (r >= 1) { F.waves.push({ x: x0, v: v, t: 0 }); lbTell(F, 'wave', '🌊 <b>A WAVE!</b> Jump over it!', 2200); } if (r >= 3) F.waves.push({ x: x0 - d * 104, v: v, t: 0 });
+        lbGo(F, 'sit', pauseT([70, 40, 34, 30][r]));
+      }
+      return;
+    }
+    if (on === 1 && F.st !== 'stuck') { P.vy = -6.4; P.cuttable = false; SFX.spring(); if (F.st !== 'dazed') lbTell(F, 'notyet', '🐸 Boing! Wait until his <b>tongue is stuck</b>.', 2400); }
+    else if (on === -1 && F.st !== 'air') { P.vx = cx < F.x ? -3 : 3; }   /* round and soft: he only nudges him off */
+  },
+  aim(B, F, r) {
+    F.dir = P.x + P.w / 2 < F.x ? -1 : 1; F.band = r >= 3 && F.volley === 2 ? 1 : 0; lbGo(F, 'aim', warnT([56, 50, 44, 40][r])); F.t0 = F.t; AudioSys.tone(F.band ? 300 : 620, 0.12, { vol: 0.07 });
+    if (F.band) lbTell(F, 'low', '👅 A <b>LOW</b> one! Jump over it!', 2400); else lbTell(F, 'duck', '👅 <b>DUCK!</b> Hold ' + arrowWord('▼', '↓') + ' and lie flat!', 3000, 2);
+  },
+  lily(m) {
+    const w = m.w; return lbPic('lily' + (m.k % 2), w + 8, 30, (Q) => {
+      for (const x of [10, w / 2 + 3, w - 4]) Q.part(() => Q.limb('#3f7a5a', [[x, 8, 1.4], [x + 3, 16, 1.2], [x - 1, 26, 0.9]]));
+      Q.part(() => Q.ball('#2f8a4c', w / 2 + 4, 8, w / 2 + 1, 7, { cut: (x, y) => y < 6 })); Q.part(() => Q.poly(['#c8f08a', '#a0e070', '#74cc5c', '#4aa850', '#2f8a4c'], [1, 6, 5, 3, w + 2, 3, w + 6, 6, w + 1, 9, 6, 9]));
+      for (let k = 0; k < 6; k++) Q.ln('#4aa850', w / 2 + 4, 6, 7 + k * (w - 6) / 5, k % 2 ? 4 : 8); if (m.k % 2 === 0) Q.R('#2f8a4c', w / 2 + 2, 7, 5, 2);
+    });
+  },
+  back(B, F, ox) {   /* what he stands on is behind Kinan */
+    for (const m of F.pads) ctx.drawImage(this.lily(m), Math.round(m.x - ox) - 4, Math.round(m.y) - 4);
+    for (const s of [0, 1]) {   /* the painted posts his tongue sticks to */
+      const x = (s ? F.hi : F.lo) - ox, c = lbPic('frogpost', 12, 40, (Q) => { Q.part(() => { Q.R('#8a4a3a', 2, 4, 8, 35); Q.R('#c8785a', 2, 4, 2, 35); Q.R('#5a2c30', 8, 4, 2, 35); for (const y of [8, 18, 28]) { Q.R('#f0b040', 2, y, 8, 3); Q.R('#fff0b0', 2, y, 8, 1); } }); Q.part(() => Q.ball('#f0b040', 6, 4, 4, 3.4)); });
+      if (!s) ctx.drawImage(c, x - 6, F.floor - 39); else if (B.state !== 'friend') ctx.drawImage(c, x - 6, F.floor - 39);
+    }
+  },
+  draw(B, F, ox) {
+    const x = F.x - ox, y = F.y, st = F.st, bandY = F.floor - (F.band ? 8 : 18), mouth = x + F.dir * 20;
+    lbPool(F.w0, F.w1, F.top, F.floor + 48, 'flood', ox, 0.32);
+    for (const m of F.pads) if (m.s < 7) {   /* the pads float: their front edge is over the water; one that is about to go under blinks */
+      const X = Math.round(m.x - ox) - 4, Y = Math.round(m.y) - 4; ctx.drawImage(this.lily(m), 0, 5, m.w + 8, 9, X, Y + 5, m.w + 8, 9);
+      if (m.on > 30 && frame % 12 < 6) { ctx.fillStyle = '#ffffff'; ctx.fillRect(X + 4, Y + 6, m.w, 1); }
+    }
+    for (const v of F.waves) {   /* a roll of water with a white crest */
+      const c = lbPic('frogwave', 30, 22, (Q) => Q.part(() => { Q.poly(['#d8f0e4', '#a8d0b8', '#78a890', '#5a8a78', '#466e66'], [1, 21, 6, 12, 12, 5, 19, 3, 24, 7, 21, 9, 18, 9, 18, 13, 22, 18, 29, 21]); Q.ln('#ffffff', 12, 6, 19, 4); Q.ln('#ffffff', 19, 4, 23, 7); Q.ln('#e8fff4', 7, 13, 11, 8); }, { out: '#24483f' }));
+      lbPut(c, v.x - ox, F.floor + (v.x < F.w0 || v.x > F.w1 ? 1 : 6), 17, 20, { dir: Math.sign(v.v) });
+    }
+    if (st === 'crouch' || st === 'air') { const tx = F.spots[F.to] - ox, hot = st === 'air' || F.t < 14; ctx.fillStyle = hot ? 'rgba(232,54,75,.6)' : 'rgba(255,211,106,.5)'; ctx.beginPath(); ctx.ellipse(tx, F.floor - 1, 22, 4, 0, 0, 6.284); ctx.fill(); if (B.state !== 'friend') lbBang(tx, F.floor - 8); }
+    if (st === 'aim') lbLine(mouth, bandY + 3, (F.dir < 0 ? F.lo : F.hi) - ox, bandY + 3, 1 - F.t / Math.max(1, F.t0), 6);
+    const m = st === 'aim' ? 'warn' : st === 'lick' || st === 'back' ? 'lick' : st === 'stuck' ? 'stuck' : st === 'dazed' || st === 'snap' ? 'dazed' : st === 'friend' ? 'happy' : st === 'air' ? 'leap' : 'calm';
+    const br = st === 'sit' || st === 'friend' ? Math.round((Math.sin(frame / 13) + 1) * 1.5) : 0, leg = st === 'air' ? 'leap' : st === 'crouch' || st === 'aim' ? 'low' : 'sit';
+    if (st !== 'air') lbShade(x, F.floor - 1, 24, 0.35);
+    const tug = st === 'stuck' ? Math.round(Math.sin(F.n / 4) * 2) : 0, sq = st === 'crouch' ? 1 - 0.14 * Math.min(1, F.n / 14) : st === 'sit' && F.n < 9 ? 0.8 + F.n * 0.022 : st === 'friend' ? 1 + Math.abs(Math.sin(frame / 12)) * 0.05 : 1 + Math.sin(frame / 13) * 0.012;
+    const air = st === 'air' ? Math.min(1, F.n / F.air) : 0; lbPut(frogPic(m, br, leg), x - F.dir * tug, y - (st === 'air' ? 14 : 0), 34, st === 'air' ? 45 : 59, { dir: F.dir, sx: 2 - sq, sy: sq, rot: st === 'air' ? F.dir * (air - 0.5) * 0.9 : 0 });
+    if (st === 'lick' || st === 'back' || st === 'stuck') {
+      const len = st === 'stuck' ? Math.abs(F.end - F.x - F.dir * 20) : F.len, x0 = Math.round(Math.min(mouth, mouth + F.dir * len)), w = Math.round(len), old = st === 'stuck' && F.t < 46 && frame % 8 < 4;
+      const sag = (q) => (st === 'stuck' ? 0 : Math.round(Math.sin(q / 11 + frame) * 1));
+      for (let q = 0; q < w; q += 4) { const k = Math.min(4, w - q), Y = bandY + sag(q); ctx.fillStyle = LB_OUT; ctx.fillRect(x0 + q, Y - 1, k, 8); ctx.fillStyle = old ? '#ffffff' : '#f0708c'; ctx.fillRect(x0 + q, Y, k, 6); ctx.fillStyle = '#ffb0c0'; ctx.fillRect(x0 + q, Y, k, 2); ctx.fillStyle = '#c04868'; ctx.fillRect(x0 + q, Y + 5, k, 1); }
+      const tx = Math.round(mouth + F.dir * len); ctx.drawImage(lbPic('frogtip', 16, 16, (Q) => Q.part(() => Q.ball('#f0708c', 8, 8, 6.5, 6))), tx - 8 - F.dir * 3, bandY - 5);
+    }
+    if (st === 'aim') lbBang(x + F.dir * 4, y - 54);
+    if (st === 'stuck') { lbArrow(x, y - 54); for (let k = 0; k < 2; k++) { const f = (frame / 26 + k * 0.5) % 1; ctx.fillStyle = '#bfe8ff'; ctx.fillRect(Math.round(x - F.dir * (10 + f * 12)), Math.round(y - 40 - f * 10), 2, 3); } }
+    if (st === 'dazed') lbStars(x + F.dir * 4, y - 52, 15); if (st === 'friend') lbHearts(x, y - 50);
+  }
+};
+/*LB-END*/
 /* ============================================================
    THE BIG CLIMBS (2026-12-23, the Christmas bonus levels after THE TALLEST TREE: xmas-26 the sleeping giant; the owner: "more
    levels like the big tree"). One engine, and a look (XC_LOOKS) for each:
@@ -17650,6 +17990,10 @@ function s2BuildMore(a, base, s2) {
     s2.bosses.push({ kind: 'tide', look: S2_RISES[b.look] ? b.look : 'glitch', spd: b.spd || 1, after: b.after || null, summit: b.crab ? (S2_SUMMITS[b.summit] ? b.summit : 'crab') : null, say: b.say || null, done: b.done || null, x0: (base + b.col0) * T, x1: (base + b.col1 + 1) * T, startX: (base + b.startCol) * T, bottom: 12 * T, stopY: b.stopRow * T,
       summitY: b.summitRow * T, cx0: (base + cr[0]) * T, cx1: (base + cr[1] + 1) * T, gateCol: base + (b.gateCol | 0), gateTop: b.summitRow - 7, lockGoal: true, hop: !!b.hop, tree: b.tree ? s2TreeMake(b, base) : null,
       state: 'wait', tideY: 12 * T + 40, hits: 0, t: 0, crab: null, bubbles: [], waves: [] });
+    if (b.lb && LB[b.summit]) lbMake(s2.bosses[s2.bosses.length - 1], a, base);   /* Worlds 12 to 15: a fight of his own at the top */
+  } else if (b.kind === 'late') {   /* the forts of Worlds 12 to 15 */
+    const B = { kind: 'late', look: b.look, cr: S2_POPPERS[b.look], x0: (base + b.col0 + 1) * T, x1: (base + b.col1) * T, gateL: base + b.col0, gateR: base + b.col1, rTop: b.rowTop, rBot: 11, floorY: 12 * T, state: 'wait', hits: 0, t: 0 };
+    s2.bosses.push(B); lbMake(B, a, base);
   } else if (b.kind === 'chase') {
     s2.bosses.push({ kind: 'chase', look: b.look || 'snow', x0: base * T, startX: (base + b.startCol) * T, endX: (base + b.col1) * T, spd: b.spd || 0,
       say: b.say || ['ANNIE', 'AVALANCHE! Run, Kinan, RUN! Do not look back!'], done: b.done || ['GLITCHY', 'Phew! We out-ran it!'], state: 'wait', wallX: -999, t: 0 });
@@ -17713,7 +18057,7 @@ function s2After() {
   t4Tick();   /* the toys of Christmas World 4 */
   if (L.tw && L.tw.toys2) toys2Tick();
   xFlagKeep();
-  for (const B of S.bosses) { if (P.slow > 0 && frame % 3 && !(B.crab && B.state === 'crab' && !xSlowFar(B.crab))) continue; if (B.kind === 'mole') s2MoleTick(B); else if (B.C) xcTick(B); else if (B.kind === 'chase') s2ChaseTick(B); else s2TideTick(B); }
+  for (const B of S.bosses) { if (P.slow > 0 && frame % 3 && !(B.crab && B.state === 'crab' && !xSlowFar(B.crab))) continue; if (B.lb && !B.lb.set) { B.lb.set = true; if (B.lb.movers && L.tw) { L.tw.movers.push(...B.lb.movers); L.tw.on = true; } } if (B.kind === 'mole') s2MoleTick(B); else if (B.kind === 'late') lbFortTick(B); else if (B.C) xcTick(B); else if (B.kind === 'chase') s2ChaseTick(B); else s2TideTick(B); }
 }
 function s2BoxHit(box) {   /* 1 = a stomp from above, -1 = bumped into it, 0 = no touch */
   if (!overlap(P, box)) return 0;
@@ -17813,7 +18157,7 @@ function s2TideTick(B) {
       const k = clamp((B.bottom - B.tideY) / Math.max(1, B.bottom - B.stopY), 0, 1);
       if (B.tree) { B.tideY = B.bottom + 400; s2TreeTick(B); }
       else B.tideY = Math.max(B.stopY, B.tideY - (0.56 + 0.26 * k) * (B.spd || 1) * tough().rise * (B.tries ? Math.max(0.6, 1 - 0.1 * B.tries) : 1));   /* about 20 s floor to summit: a steady climber stays ahead; a long stop and it catches up */
-      if (P.onGround && P.y + P.h <= B.summitY + 1 && inShaft) { if (B.summit) { if (B.tree) { B.tree.nuts = []; s2TreeLight(B, B.tree.tiers.length - 1); Music.play('boss'); } B.state = 'crab'; B.t = 0; s2CrabStart(B); } else { B.state = 'friend'; Music.play(L.song || 'stage'); SFX.win(); B.talkIds = B.done ? [s2Say(B.done[0], B.done[1], 3)] : []; s2AfterLines(B); } }
+      if (P.onGround && P.y + P.h <= B.summitY + 1 && inShaft) { if (B.summit) { if (B.tree) { B.tree.nuts = []; s2TreeLight(B, B.tree.tiers.length - 1); Music.play('boss'); } B.state = 'crab'; B.t = 0; if (B.lb) lbStart(B, false); else s2CrabStart(B); } else { B.state = 'friend'; Music.play(L.song || 'stage'); SFX.win(); B.talkIds = B.done ? [s2Say(B.done[0], B.done[1], 3)] : []; s2AfterLines(B); } }
     }
     if (inShaft && P.y + P.h > B.tideY + 5 && !P.dead) {   /* it stings and pops him up; it never drowns him */
       if (P.inv <= 0) { hurt({ x: P.x + P.w / 2, y: P.y + P.h }); sparks(P.x + 5, B.tideY, 10, S2_RISES[B.look].bits.concat('#fff')); }
@@ -17823,7 +18167,7 @@ function s2TideTick(B) {
       }
     } else if (B.hop && B.state === 'rise' && inShaft && P.onGround && !P.rideM && !P.dead && P.y + P.h < B.tideY - 8 && (!B.high || P.y < B.high.y - 4)) B.high = { x: P.x, y: P.y };   /* the highest solid floor he has stood on */
   }
-  if (B.state === 'crab') s2CrabTick(B);
+  if (B.lb) { if (B.state === 'crab' || B.state === 'friend') lbTick(B); } else if (B.state === 'crab') s2CrabTick(B);
   if (B.state === 'friend') B.tideY = B.tree ? B.bottom + 400 : Math.min(B.bottom + 40, B.tideY + 2.2);
   if (B.tree) s2TreeGlow(B);
   s2TopGlitchyTick(B);   /* Glitchy at the castle top: freed, then pulled on (or, in France, free for good) */
@@ -17914,8 +18258,9 @@ function s2Respawn() {
   let spot = null;
   for (const B of S.bosses) {
     if (B.state === 'friend' || B.state === 'wait' || B.state === 'done') continue;
-    if (B.state === 'fight' || B.state === 'crab' && B.crab || B.kind === 'mole') s2LostTo(B);
+    if (B.state === 'fight' || B.state === 'crab' && (B.crab || B.lb) || B.kind === 'mole') s2LostTo(B);
     if (B.C) { spot = xcRespawn(B); continue; }   /* a big Christmas climb */
+    if (B.lb && (B.state === 'crab' || B.kind === 'late')) { spot = lbLost(B) || spot; if (B.kind === 'late') Music.play(L.song || 'stage'); continue; }   /* Worlds 12 to 15: again from the top of the tower, or from the fort's gate */
     if (B.kind === 'tide' && B.state === 'rise' && !B.tree && isXmas(L.levelId)) B.tries = (B.tries || 0) + 1;   /* (2026-12-23, the inspection: the cocoa beat a careful climber again and again) every new try it rises a tenth slower */
     if (B.kind === 'tide' && B.state === 'crab' && B.crab) {
       B.hits = 0; B.bubbles = []; B.waves = []; B.hitCd = 0; s2CrabStart(B, true);
@@ -17950,6 +18295,7 @@ function drawS2Bosses() {
   }
   for (const B of S.bosses) {
     if (B.kind === 'chase') { s2ChaseDraw(B, ox); continue; }
+    if (B.kind === 'late') { lbDraw(B, ox); continue; }
     if (B.C) { XC_LOOKS[B.look].over(B, ox); continue; }
     if (B.kind === 'mole') {
       const HC = S2_POP_HOLES[B.look] || S2_POP_HOLES.mole, RC = S2_POP_ROCKS[B.look] || S2_POP_ROCKS.mole;
@@ -18004,6 +18350,7 @@ function drawS2Bosses() {
         for (const wv of B.waves) { ctx.fillStyle = '#ffd36a'; ctx.fillRect(wv.x - ox - 3, B.summitY - 8, 6, 8); ctx.fillStyle = '#fff'; ctx.fillRect(wv.x - ox - 1, B.summitY - 10, 2, 3); }
         if (c.st !== 'friend') s2Pips(B, 4);
       }
+      if (B.lb) lbDraw(B, ox);
       s2TopGlitchyDraw(B, ox);   /* Glitchy (and the globe's portal) at the castle top */
     }
   }
@@ -19402,8 +19749,10 @@ function updateCamera3() {
   const nearWall = boss !== 'off' && (P.x < wallLo + 32 || P.x > wallHi - 32);
   const xcB = xcBoss();   /* a big Christmas climb: the giant (the wheel, the rocket) stays in the middle of the picture */
   const pzR = pzNow();   /* a puzzle room is one screen: the picture holds still */
+  const lbB = lbLive();
   if (pzR) { const d = pzR.x0 - camX; camX = clamp(Math.abs(d) < 1.5 ? pzR.x0 : Math.round(camX + clamp(d * 0.12, -7, 7) + Math.sign(d) * 0.5), 0, L.w * T - W); }
   else if (xcB && xcB.state !== 'wait' && P.x + P.w > xcB.x0 && P.x < xcB.x1) { const d = (XC_LOOKS[xcB.look].whole && xcB.state === 'fight' ? xcB.x0 - 8 : xcB.C.cx - W / 2 + (P.x + P.w / 2 - xcB.C.cx) * (xcB.state === 'climb' ? 0.4 : 0.26)) - camX; camX = clamp(Math.round(camX + (Math.abs(d) > 260 ? d : clamp(d * 0.1, -5, 5))), lo, hi); }
+  else if (lbB) { const d = clamp(Math.round(lbCamX(lbB)), 0, L.w * T - W) - camX; camX = Math.abs(d) < 1.5 ? camX + d : Math.round(camX + clamp(d * 0.12, -7, 7) + Math.sign(d) * 0.5); }
   else if (arenaLive() || (L && L.arena && (L.arena.w10 || L.arena.xf) && L.arena.state === 'friend')) camX = arenaCamX(camX);   /* B1: the camera glides onto the arena and frames the whole fight (World 10: and its ending, until the gates open) */
   else camX = clamp(Math.round(camX + (wantX - camX) * (nearWall ? 0.07 : 0.14)), lo, hi);
   /* Y: deadzone 40 px — follow up 0.10 / down 0.06 with a 12 px landing lead
@@ -19418,6 +19767,7 @@ function updateCamera3() {
   }
   wantY = clamp(wantY, camTopY(), 0);
   if (xcB && (xcB.state === 'fight' || xcB.state === 'friend') && P.x + P.w > xcB.x0 && P.y < xcB.summitY) wantY = Math.max(-L.up * T, xcB.summitY - H * 0.86);   /* at the top of a big climb the floor sits low: the whole fight shows under the captions */
+  if (lbB) wantY = Math.max(-L.up * T, lbB.lb.floor - H * 0.86);   /* Worlds 12 to 15: the whole fight, its floor low */
   if (pzR) wantY = Math.max(-L.up * T, pzR.fy - 204);   /* the floor low: the whole board shows under the captions */
   const xCalm = !pzR && xCamCalm(xcB); if (xCalm) wantY = xCamWant(); else xCamT = null;
   const t4C = t4Cam(); if (t4C != null) wantY = clamp(t4C, -L.up * T, wantY);   /* the toys of Christmas World 4 */
@@ -21180,6 +21530,11 @@ function drawPlayer() {
   ctx.translate(sx + 8, sy + 18);
   if (P.skid > 0) ctx.rotate(P.face * -0.2094);   /* §1.2: lean back 12° while skidding */
   if (P.slam === 'spin') { ctx.translate(0, -9); ctx.rotate(P.face * (1 - P.slamT / SLAM_SPIN) * 6.2832); ctx.translate(0, 9); }
+  if (P.s2bow > 0 && P.onGround && !kpose) {   /* a bow (World 13's samurai): his legs stand, he bends at the waist */
+    const k = Math.min(1, P.s2bow / 8), im = outlined(img), hip = 12; if (P.face < 0) ctx.scale(-1, 1);
+    ctx.drawImage(im, 0, hip, im.width, im.height - hip, -9, -19 + hip, im.width, im.height - hip); ctx.translate(0, -18 + hip); ctx.rotate(1.1 * k); ctx.drawImage(im, 0, 0, im.width, hip + 1, -9, -hip - 1, im.width, hip + 1); ctx.fillStyle = beltOf(beltRank()).color; ctx.fillRect(-4, -2, 8, 2);
+    ctx.restore(); ctx.globalAlpha = 1; return;
+  }
   if (s2lie) { ctx.translate(0, -8 + (Math.floor(P.anim * 3) % 2)); ctx.rotate(P.face * 1.5708); ctx.translate(0, 9); }   /* crawling: lying forward, a little wriggle */   /* the butt slam: one full spin round his middle */
   ctx.scale(scaleX, scaleY);
   ctx.translate(-8, -18);
@@ -23974,6 +24329,7 @@ function padCam(c) {
   if (V.L !== L) { V.L = L; V.n = 0; V.at = 0; }
   if (--V.at <= 0) padMeasure();
   const fresh = V.n++ < 2 || V.n < 90 && V.on && !was;   /* a level that has just begun starts right there */
+  V.lb = clamp((V.lb || 0) + (V.on && lbLive() ? 0.04 : -0.04), 0, 1); if (V.lb > 0) c = lbPadCam(c, V);
   if (!V.on && V.k < 0.01) { V.k = 0; return c; }
   const go = (a, b, f) => (fresh || Math.abs(b - a) < 0.004 ? b : a + (b - a) * (1 - Math.pow(1 - f, ms / 16.7))), room = pzNow(), h = VW / 2, el0 = V.l + 11, er0 = V.r - 11;
   V.k = V.on ? go(V.k, padFight() ? 0 : 1, 0.06) : go(V.k, 0, 0.2);
@@ -23997,7 +24353,7 @@ function padFade() {
 }
 /* a long line at the bottom of a puzzle room: the picture goes up a little (12 dots at most) while it is said, so the words lie under his feet */
 function padLift(cy) {
-  const V = padView, R = V.on && V.words && pzNow(), to = R ? clamp(R.fy - cy - V.words.y + 1, 0, clamp(-cy, 0, 12)) : 0;
+  const V = padView, R = V.on && V.words && pzNow(), to = R ? clamp(R.fy - cy - V.words.y + 1, 0, clamp(-cy, 0, 12)) : V.on ? lbPadLift(cy, V) : 0;
   V.lift += (to - V.lift) * 0.12; if (Math.abs(to - V.lift) < 0.2) V.lift = to;
   return cy + V.lift;
 }
@@ -24127,7 +24483,7 @@ function drawFrame() {
   pzBack();   /* the puzzle rooms' walls (the case room's door stands in front of the party) */
   if (VT) skyAbove(th, cy);
   if (th.lk) th.lk.objects();
-  drawTiles(th); if (H > GH) groundBelow(th, cy);
+  drawTiles(th); if (H > GH || cy > 0) groundBelow(th, cy);
   if (L.look3d) drawFlat3D(th);
   drawProps(th);
   if (L.authored) drawAreaProps();   /* M4b: the gate arches + hose pipes of an authored level */
@@ -25234,6 +25590,7 @@ function twistsOf(def, a, base, tw, w, set) {
   if (!tw.floorY) tw.floorY = new Int16Array(w).fill(-1);   /* the trail floor (px) of every column: moss, slime and ice lie on it */
   for (let c = 0; c < a.cols; c++) if (a.heights[c] != null) tw.floorY[base + c] = a.heights[c];
   if (a.s2boss && a.s2boss.kind === 'climb') { xcPads(a.s2boss, base, tw); tw.on = true; }   /* a big Christmas climb's moving pads */
+  if (a.s2boss && a.s2boss.lb) tw.on = true;   /* Worlds 12 to 15: what a fight has to stand on moves with the level's movers */
   if (a.slugTrail) { tw.slugTrail = true; tw.on = true; }
   for (const p of a.planks || []) tw.movers.push({ kind: 'plank', x0: (base + p[0]) * T, y0: p[1] * T, w: (p[2] || 2) * T, h: 6, amp: p[3] == null ? 6 : p[3], per: p[4] || 150, ph: p[5] || 0, sw: p[6] || 0 });
   for (const q of a.pulleys || []) {
@@ -42808,7 +43165,7 @@ window.__k11 = window.__k11DevOnly() ? {
   foes: () => foes.map((f) => ({ type: f.type, x: f.x, y: f.y, alive: f.alive, swim: !!f.swim })),   /* Season 2 tests: where the foes are */
   itemsAt: () => items.map((it) => ({ kind: it.kind, x: it.x, y: it.y, drop: it.drop || 0, got: !!it.got })),   /* Season 2 tests: the prizes out of gift blocks */
   s2Freeze: (on) => { if (L && L.s2) L.s2.freeze = !!on; return !!(L && L.s2 && L.s2.freeze); },
-  s2: () => (L && L.s2 ? { bosses: L.s2.bosses.map((b) => ({ kind: b.kind, state: b.state, hits: b.hits, hole: b.hole, tideY: b.tideY, summitY: b.summitY, crab: b.crab ? { x: b.crab.x, w: b.crab.w, h: b.crab.h, st: b.crab.st } : null })), cps: L.s2.cps.map((c) => c.hit), goldGot: !!L.s2.goldGot, warps: L.s2.warps.map((w) => w.still), me: { slam: P.slam || null, warp: !!P.s2warp, climb: !!P.s2climb, ledge: !!P.s2ledge, swim: !!P.s2swim, kick: !!P.s2kick, inv: P.inv }, stats: L.s2.stats, locked: s2GoalLocked(), cleared: !!L.cleared } : null),
+  s2: () => (L && L.s2 ? { bosses: L.s2.bosses.map((b) => ({ kind: b.kind, state: b.state, hits: b.hits, hole: b.hole, tideY: b.tideY, summitY: b.summitY, crab: b.crab ? { x: b.crab.x, w: b.crab.w, h: b.crab.h, st: b.crab.st } : null, lb: b.lb ? { look: b.lb.look, st: b.lb.st, t: b.lb.t, x: b.lb.x, y: b.lb.y, floor: b.lb.floor, lo: b.lb.lo, hi: b.lb.hi, need: LB[b.lb.look].need } : null })), cps: L.s2.cps.map((c) => c.hit), goldGot: !!L.s2.goldGot, warps: L.s2.warps.map((w) => w.still), me: { slam: P.slam || null, warp: !!P.s2warp, climb: !!P.s2climb, ledge: !!P.s2ledge, swim: !!P.s2swim, kick: !!P.s2kick, inv: P.inv }, stats: L.s2.stats, locked: s2GoalLocked(), cleared: !!L.cleared } : null),
   ropeTune: (o) => Object.assign(S2_ROPE, o || {}),   /* dev: the real rope's numbers (S2_ROPE) */
   candlePic: (gold) => candleImg(0, gold).toDataURL(),
   s2info: () => ({ crawl: !!P.s2crawl, rope: P.s2rope ? { th: P.s2rope.th, om: P.s2rope.om, r: P.s2rope.r, len: P.s2rope.len, ring: P.s2rope.ring, t: P.s2rope.t } : null, bar: !!P.s2bar, glide: !!P.s2glide, skate: !!P.s2skate, sk: P.s2sk || 0, dash: P.s2dash || 0,
@@ -42903,13 +43260,14 @@ window.__k11 = window.__k11DevOnly() ? {
     foes.forEach((f) => { const fx = Math.floor((f.x + f.w / 2) / T), fy = Math.floor((f.y + f.h / 2) / T);
       if (sol(fx, fy)) out.issues.push(['foe inside a wall', f.type, fx, fy]);
       else if (inHaz(fx, fy + 1) && f.def.beh !== 'flyer') out.issues.push(['foe over a hazard', f.type, fx, fy]); });
-    S.climbs.forEach((c) => { const x = Math.floor(c.x / T), t0 = Math.floor(c.top / T);
+    S.climbs.forEach((c) => { const x = Math.floor(c.x / T), t0 = Math.floor(c.top / T); if (c.shut) return;   /* (the hatch at the top of a castle's tower is shut while they fight) */
       if (![-1, 0, 1].some((dx) => stand(x + dx, t0 - 1) || stand(x + dx, t0))) out.issues.push(['ladder top leads nowhere', x, t0]); });
     const goal = L.goal; if (goal && !reachSpots.some(([x, y]) => Math.abs(x - goal.tx) <= 2 && Math.abs(y - goal.ty) <= 1)) out.issues.push(['goal not reachable', goal.tx, goal.ty]);
     out.total = candles.length; out.spots = reachSpots.length;
     return out;
   },
   beatLevel: (id) => owLevelBeaten(id, 0),   /* dev: count a level as beaten (map tests) */
+  lateBosses: () => LB,   /* Worlds 12 to 15: the table of their fights (tests, their pictures) */
   s2BossHits: (n) => { for (const B of L.s2 ? L.s2.bosses : []) if (B.state !== 'friend' && B.state !== 'wait') B.hits = n; return true; },   /* dev: skip ahead in a fight */   /* Worlds 12-15 moves (dev) */
   where: () => ({ x: P.x, y: P.y, w: P.w, h: P.h, vx: P.vx, vy: P.vy, onGround: P.onGround, hp: P.hp, camX: camX, camY: camY, up: L ? L.up | 0 : 0, levelId: L ? L.levelId || null : null, cols: L ? L.w : 0 }),
   morph: () => (morph ? morph.t : null),   /* the "world goes 3D" cutscene */

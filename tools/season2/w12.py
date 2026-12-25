@@ -1,4 +1,5 @@
 import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import late
 from lvgen import *
 OUT = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', '..', 'levels') + '/w12/'
 W = {'n': 12, 'treat': 'ladoo', 'walk': ['macaque', 'rickshaw', 'peacock', 'macaque'], 'fly': ['paperkite', 'crow', 'paperkite'], 'fish': 'fish'}
@@ -157,7 +158,7 @@ a.run(12); a.gap(3); a.run(10, fly=True); a.tunnel(8); a.gap(4); a.run(10); a.st
 a = L.act("THE FROG'S TOWER")
 a.say(2, 'GLITCHY', '(from the top) Kinan! Up here! A big frog is guarding me!')
 a.run(6)
-S = shaft(a, 'flood', 'frog', floors=5, conns=['vine', 'ladder'], after=[
+late.frog(a, 0.56, [
     ['GLITCHY', 'Kinan! You came! NAMASTE! ...Annie taught me. Namaste!', 3.4],
     ['ANNIE', 'Shabash, Glitchy! Your first Punjabi... wait. Why is the globe glowing again?', 3.4],
     ['KINAN', 'GLITCHY! The portal is pulling him away again! Where is it taking him?', 3.4],

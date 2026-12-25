@@ -1,0 +1,60 @@
+/* THE CHECKS OF THE BOSSES OF WORLDS 12 TO 15 (index.html, "THE BOSSES OF WORLDS 12 TO 15"): put into the page with ?devtools=1 by app/tests/e2e/late-bosses.spec.ts and
+   tools/s2-sweep.mjs. window.X: load a level, step the game a frame at a time with nothing but the keys a player has. window.BOTS: for every fight what a good player does,
+   from what can be seen on the screen. window.TOWERS and CLIMB: the way up each castle's tower, from foothold to foothold. Not part of the game (never loaded by index.html) */
+window.X = (() => {
+  const K = window.__k11; let W = null;
+  const w = () => (W = K.petWorld()), I = () => w().input;
+  const X = {
+    level(id, tough) { K.storyStop(); if (tough) K.tough(tough); K.playLevel(id); K.freeze(true); K.storyStop(); K.clearFoes(); X.B0(); },
+    B0() { return w().L.s2.bosses[0]; }, B() { return X.B0(); }, F() { return X.B0().lb; },
+    /* straight to the top of the tower, standing where the climb ends */
+    top(x) { const B = X.B(); B.state = 'rise'; B.tideY = B.stopY; const P = w().P; K.place(x == null ? B.x0 + 20 : x, B.summitY - P.h); for (let i = 0; i < 3; i++) X.step({}); },
+    fort() { const B = X.B(); K.place(B.x0 + 2 * 16, B.floorY - w().P.h); for (let i = 0; i < 3; i++) X.step({}); },
+    keys(k) { const i = I(); i.left = !!k.left; i.right = !!k.right; i.up = !!k.up; i.down = !!k.down; if (k.jump && !X.pj) i.jumpBuf = 8; X.pj = !!k.jump; i.jump = !!k.jump; if (k.kick && !X.pk) i.fireBuf = 10; X.pk = !!k.kick; i.fireHeld = !!k.kick; if (k.down && !X.pd && !w().P.onGround) i.slamBuf = 6; X.pd = !!k.down; },
+    step(k) { X.keys(k || {}); K.freeze2 ? 0 : 0; w().update(1 / 60); },
+    /* bot(ctx) gives keys; runs until done(ctx) or n frames */
+    run(bot, n, o) { K.freeze(false); try { return X.run2(bot, n, o); } finally { K.freeze(true); } },
+    run2(bot, n, o) { o = o || {}; const log = []; let f = 0, last = ''; const hp0 = w().P.hp; X.lost = X.lost || 0; let hp = hp0, dead = 0;
+      for (; f < n; f++) { const q = w(), B = X.B(), F = B.lb; const c = { P: q.P, L: q.L, B, F, T: 16, solid: q.solid, tileAt: q.tileAt, f, cx: q.P.x + q.P.w / 2, feet: q.P.y + q.P.h };
+        X.step(bot(c)); const P = w().P; if (P.hp < hp) { log.push([f, 'hurt', F.last || F.st, F.st, Math.round(P.x), Math.round(P.y), B.hits]); X.lost += hp - P.hp; } if (P.dead && !X.wd) { dead++; log.push([f, 'DEAD']); } X.wd = P.dead; hp = P.hp;
+        if (o.log && F.st !== last) { log.push([f, F.st, B.hits]); last = F.st; }
+        if (B.state === 'friend' && !o.on || o.stop && o.stop(B)) break; }
+      return { f, sec: Math.round(f / 6) / 10, state: X.B().state, hits: X.B().hits, dead, hp: w().P.hp, log }; },
+    draw() { K.drawOnce(); }
+  };
+  return X;
+})();
+// policies: what a good player does, from what can be seen on the screen
+window.BOTS = {
+  frog(o) { let jh = 0; o = o || {}; return (c) => {
+    const { P, B, F } = c, k = {}, fl = F.floor, cx = c.cx, D = F.dir, st = F.st; const jump = () => { if (P.onGround) jh = 14; };
+    const bank = cx < (F.w0 + F.w1) / 2 ? 0 : 1, safe = (s) => (s ? F.w1 + 14 : F.w0 - 16);
+    const go = (x, tol) => { if (cx < x - (tol || 4)) k.right = 1; else if (cx > x + (tol || 4)) k.left = 1; };
+    const over = () => { /* hop from pad to pad when walking on the water row */ if (P.onGround && P.y + P.h < fl + 8) { const d = k.right ? 1 : k.left ? -1 : 0; if (d) { const ahead = cx + d * 12; const onPad = F.pads.some((m) => ahead > m.x + 2 && ahead < m.x + m.w - 2) || ahead < F.w0 || ahead > F.w1; if (!onPad) jump(); } } };
+    if (st === 'stuck') {
+      const top = fl - (F.band ? 8 : 18), onT = P.onGround && Math.abs(c.feet - top) < 4; const d = F.x - cx;
+      if (Math.abs(d) > 40) { go(F.x); if (P.onGround && !onT) jump(); } else { go(F.x, 5); if (P.onGround) jump(); }
+    } else if ((st === 'aim' && F.t < 22 || st === 'lick') && !F.band) { if (P.onGround) k.down = 1; else { const m = safe(bank); if (cx > F.w0 && cx < F.w1) { const pd = F.pads.slice().sort((a, b) => Math.abs(a.x + 19 - cx) - Math.abs(b.x + 19 - cx))[0]; go(pd.x + 19); } else go(m); } }
+    else if (st === 'aim' && F.band) { go(safe(bank)); if (F.t <= 1) jump(); over(); }
+    else if (st === 'lick' && F.band) { if (P.onGround) jump(); }
+    else {
+      const far = st === 'crouch' || st === 'air' ? 1 - F.to : F.side ? 0 : 1; go(safe(far), 6); over();
+      const w = F.waves.find((v) => Math.abs(v.x - cx) < 34 && Math.sign(cx - v.x) === Math.sign(v.v)); if (w) jump();
+    }
+    if (jh > 0) { k.jump = 1; jh--; } return k; }; },
+  idle() { return () => ({}); }
+};
+/* a climb by waypoints: ['walk', k] ['up', k, row] (ladder or vine) ['hop', k, row] ['bar', k0, k1] ... ; k: columns from the tower's left wall */
+window.CLIMB = (steps, o) => { let i = 0, jh = 0, wait = 0, tr = [], t0 = 0; o = o || {}; const f = (c) => {
+  const { P, B } = c, k = {}, X0 = B.x0, s = steps[i], cx = c.cx, x = s ? X0 + s[1] * 16 + 8 : 0; f.i = i; if (!s) return k; t0++;
+  const go = (tol) => { const px = cx + (P.onGround ? P.vx * 3.2 : 0); if (Math.abs(cx - x) <= tol) return true; if (px < x - tol) k.right = 1; else if (px > x + tol) k.left = 1; return false; }; const next = () => { tr.push([i, t0]); i++; wait = 0; };
+  if (o.slow && (c.f % o.slow[0]) < o.slow[1]) return k;
+  if (s[0] === 'walk') { if (go(5)) next(); }
+  else if (s[0] === 'up') { const r = s[2] * 16; if (c.feet <= r + 1 && P.onGround) { next(); return k; } if (go(3) || P.s2climb) { k.left = k.right = 0; k.up = 1; } }
+  else if (s[0] === 'hop') { const r = s[2] * 16; if (P.onGround && Math.abs(c.feet - r) < 3 && Math.abs(cx - x) < (s[3] || 14)) { next(); return k; } go(4); if (P.onGround && c.feet > r + 3 && Math.abs(cx - x) < (s[4] || 60)) jh = 16; else if (P.onGround && Math.abs(c.feet - r) < 3 && !c.solid(Math.floor((cx + (k.right ? 14 : -14)) / 16), Math.floor((c.feet + 4) / 16)) && c.tileAt(Math.floor((cx + (k.right ? 14 : -14)) / 16), Math.floor((c.feet + 4) / 16)) !== 7) jh = 16; if (jh > 0) { k.jump = 1; jh--; } }
+  else if (s[0] === 'fn') { const r = s[2](c, k, x, go); if (r === true) next(); else return r || k; }
+  return k; }; f.tr = tr; return f; };
+window.TOWERS = {
+  old: [['walk', 24], ['up', 24, 6], ['walk', 3], ['up', 3, 0], ['walk', 24], ['up', 24, -6], ['walk', 3], ['up', 3, -12], ['walk', 24], ['up', 24, -18], ['walk', 3], ['up', 3, -24]],
+  frog: [['up', 25, 6], ['walk', 3], ['hop', 2, 3], ['hop', 3, 0], ['walk', 25], ['up', 25, -6], ['hop', 4, -6], ['hop', 2, -9], ['hop', 3, -12], ['up', 25, -18], ['up', 1, -24]]
+};
