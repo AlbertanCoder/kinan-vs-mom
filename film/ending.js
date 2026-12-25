@@ -252,7 +252,7 @@ class Scene {
     this.M = { vc: lamb('#ffffff', { vertexColors: true }), lit: flat('#ffffff', { vertexColors: true }), out: flat('#ffffff', { vertexColors: true }) };
     this.L = {}; this.c = {}; this.look(DARK); this.shot({ x: 0, y: 1.5, w: 9, h: 5 }); this.fit(w, h);
   }
-  fit(w, h) { this.w = w; this.h = h; this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+  fit(w, h) { this.w = w; this.h = h; this.cam.aspect = w / h; /* a phone held sideways: a strip more at the bottom, so the words lie under the feet, not on them */ if (w > h && h < 520) this.cam.setViewOffset(w, h, -w * 0.045, 0, w * 1.09, h * 1.09); else this.cam.clearViewOffset(); this.cam.updateProjectionMatrix(); }
   /* tick: as long as the film runs. on, after, anim: until the next beat begins */
   after(s, f) { this.timers.push({ t: this.t + s, f }); }
   at(s, f) { this.timers.push({ t: Math.max(s, 0), f }); }

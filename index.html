@@ -90,7 +90,7 @@ html.fsdesk .app{max-width:880px;justify-content:center}
 html.fsdesk .stage{max-width:100%}
 html.fsdesk .titlecast{display:none}
 html.fsdesk .cut #cutCv{width:min(var(--fsw),calc(var(--fsh) * 1.8))}
-html.canfs .keys::after,html.canfs .mhint::after{content:' · F full screen'}
+html.canfs .mhint::after{content:' · F full screen'}html:not(.canfs) .keys .kfs{display:none}
 @supports not (aspect-ratio: 1 / 1){
   .stage{height:0;padding-top:55.56%}
   .stage canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -817,7 +817,9 @@ html:is(.fill,.mapfill.menus) :is(.rotatehint,.mobilefoot){display:none!importan
 html:is(.fill,.mapfill.menus).uprightplay .hud{gap:4px 6px;padding:1px 6px}html:is(.fill,.mapfill.menus).uprightplay .hud-r{flex:0 0 auto;margin-left:auto}html:is(.fill,.mapfill.menus).uprightplay .hearts{flex:none}
 html.fill.uprightplay .stage.s2play.xmasplay .bossline,html.fill.uprightplay .stage .bossline{top:auto!important;bottom:calc(270px + env(safe-area-inset-bottom,0px))!important}
 html.fill.uprightplay .stage.s2play.xmasplay.pzroom .toast.pztitle{bottom:calc(270px + env(safe-area-inset-bottom,0px))}
-html.fill .keys{position:fixed;left:0;right:0;bottom:6px;z-index:5;color:#fff;opacity:.72;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
+html.fill .keys{position:fixed;left:0;right:0;bottom:7px;z-index:5;color:#fff;font-size:18px;font-weight:600;opacity:.94;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
+.keys span{white-space:nowrap;margin:0 9px}.keys b{color:var(--gold)}.keys kbd{display:inline-block;min-width:26px;box-sizing:border-box;margin-right:4px;padding:1px 6px 2px;border:2px solid #cfd6ff;border-bottom-width:4px;border-radius:6px;background:#1a1e48;color:#fff;font:700 .92em/1.15 var(--body);text-align:center;text-shadow:none}
+html.fill .stage.smashmode~.keys,html.fill .stage.kartmode~.keys{font-size:15px}
 /* the world map the same way (map/engine.js fit() sets html.mapfill): the map is the whole screen, the bar and the buttons lie on it */
 html :is(.xe,.xo){--bar:0px}   /* the two 3D films cover the whole screen, no black strips over and under them */
 html.mapfill.menus .screen.owmode{position:fixed;inset:0;margin:0;padding:0;border:0;border-image:none;border-radius:0;box-shadow:none;background:#0a0b18;max-width:none}
@@ -961,6 +963,7 @@ html.uprightplay .stage.s2play.xmasplay.pzroom .toast.pztitle{top:auto!important
    where they are; the picture makes room for him (padView, wideCam), and what still comes to lie under them shows through: that side goes faint. Settings >
    Picture: smaller or bigger (every button stays 44 px or more to a finger), and lighter. The levels only; held upright they are not over the game */
 html.sideways.padsmall{--pk:.8}html.sideways.padlarge{--pk:1.2}
+html.sideways.padup:not(.kartpad) .pad:not(.smashpad) :is(.dpad,.acts){translate:0 -34px}
 html.sideways:is(.padsmall,.padlarge):not(.kartpad) .pad:not(.smashpad):not(.ropepad) .dpad{transform:scale(var(--pk));transform-origin:0 100%}
 html.sideways:is(.padsmall,.padlarge):not(.kartpad) .pad:not(.smashpad) .acts{transform:scale(var(--pk));transform-origin:100% 100%}
 html.sideways:is(.padsmall,.padlarge):not(.kartpad) .pad.dpad2:not(.smashpad) .fpad{width:calc(118px * var(--pk));height:calc(118px * var(--pk))}
@@ -968,7 +971,7 @@ html.sideways.padsmall:not(.kartpad) .pad.dpad2:not(.smashpad) .acts button:is(.
 html.sideways.padsmall:not(.kartpad) #pad:not(.smashpad) .acts button.slamb{width:57px;height:57px}
 html.sideways:not(.kartpad) .pad:not(.smashpad) :is(.dpad,.acts){transition:opacity .2s}
 @media (max-height:560px){html.sideways.padlight:not(.kartpad) .pad:not(.smashpad) :is(.dpad,.acts){opacity:.6}html.sideways.padlight:not(.kartpad) .pad.dpad2:not(.smashpad) .fpad:not(.on){opacity:.22}}
-@media (min-width:641px) and (min-height:561px){.setgrp>#padLightBtn,.setgrp>#padHint{display:none}}   /* (a tablet: its buttons lie on the ground, not on the game; Settings is one page there and has room for the size only) */
+@media (min-width:641px) and (min-height:561px){.setgrp>:is(#padLightBtn,#padUpBtn,#padHint){display:none}}   /* (a tablet: its buttons lie on the ground, not on the game; Settings is one page there and has room for the size only) */
 html.sideways:not(.kartpad) .pad.faintl:not(.smashpad) .dpad,html.sideways:not(.kartpad) .pad.faintr:not(.smashpad) .acts{opacity:.42}
 html.sideways:not(.kartpad) .pad.dpad2.faintl:not(.smashpad) .fpad{opacity:.2}html.sideways:not(.kartpad) .pad.dpad2.faintl:not(.smashpad) .fpad.on{opacity:.6}
 /* THE TALK IS BIG ENOUGH TO READ (2026-12-26, an outside check: what they say in the levels was 11 px high on a phone, and the line with the keys tiny on a
@@ -993,7 +996,8 @@ html.sideways .stage:has(>.pause:not([hidden]))~.pad :is(.dpad,.acts,.fpad){opac
 html .stage .bossline.thin{opacity:.4}   /* he jumped up behind the words */
 /* a computer: the talk stands above the line with the keys, not on it */
 html.fill:not(.sideways):not(.uprightplay) .stage:not(.s2play):not(.smashmode):not(.kartmode):not(.buildmode) .bossline,html.fill:not(.sideways):not(.uprightplay) .stage.s2play:is(.bossmode,.bosstalk,.pzroom):not(.sumtop) .bossline{bottom:32px!important}
-@media (max-width:1110px){html.fill .keys{font-size:14px}html.fill:not(.sideways):not(.uprightplay) .stage:not(.s2play):not(.smashmode):not(.kartmode):not(.buildmode) .bossline,html.fill:not(.sideways):not(.uprightplay) .stage.s2play:is(.bossmode,.bosstalk,.pzroom):not(.sumtop) .bossline{bottom:46px!important}}   /* (a small window: that line takes two rows) */
+@media (max-width:1110px){html.fill .keys{font-size:15px}.keys span{margin:0 6px}}
+html.fill:not(.sideways):not(.uprightplay) .stage:not(.s2play):not(.smashmode):not(.kartmode):not(.buildmode) .bossline,html.fill:not(.sideways):not(.uprightplay) .stage.s2play:is(.bossmode,.bosstalk,.pzroom):not(.sumtop) .bossline{bottom:46px!important}   /* (the talk stands above the line with the keys) */
 @media (orientation:landscape) and (max-height:500px){.titlego{margin:4px 0 0;gap:8px}.titlerow .titlebtn{min-height:42px}}
 /* the title screen (Shad, 2026-10-29): Kinan's picture, the title, PLAY, Start over / Menu and the golden-candle line,
    the same upright and sideways. Upright: one centred column in the middle of the panel. Sideways on a phone (Shad's
@@ -1055,6 +1059,7 @@ html .modebtn #saveNote{white-space:normal;overflow:visible;text-overflow:clip}
 .cut canvas{display:block;width:min(100vw,calc(100vh * 1.8));height:auto;aspect-ratio:432/240;image-rendering:pixelated;image-rendering:crisp-edges}
 @supports (height:100dvh){.cut canvas{width:min(100vw,calc(100dvh * 1.8))}}
 .cut #cutBack{position:absolute;inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto}.cut #cutCv{position:relative}   /* the scene's own edges run on to the screen's edges */
+@media (orientation:landscape) and (max-height:500px){.cut{align-items:flex-start}.cut #cutCv{width:min(100vw,calc((100dvh - 48px) * 1.8))}}   /* (cutEdges: room for the words under the scene) */
 .cut.onmap canvas{display:none}
 .cutsub{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(92vw,760px);margin:0;padding:6px 12px;background:rgba(11,13,32,.92);border:2px solid var(--edge);border-radius:6px;font-family:var(--body);font-size:clamp(13px,2.4vw,19px);line-height:1.3;text-align:center;pointer-events:none}
 .cutsub b{color:var(--gold)}
@@ -1131,7 +1136,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .setgrp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-content:start;padding:0 0 4px}
 .setgrp[data-grp=save]{display:flex;flex-flow:row wrap}.setgrp[data-grp=save]>.mitem{flex:1 1 30%}.setgrp[data-grp=save]>:not(.mitem){flex:1 1 100%}
 .setgrp[data-grp=game]{grid-area:g}.setgrp[data-grp=sound]{grid-area:s}.setgrp[data-grp=picture]{grid-area:p}.setgrp[data-grp=save]{grid-area:v}
-.setgrp>.setsign,.setgrp>.toughrow,.setgrp>.arow:not(#volCapsRow),.setgrp>.mcredits,.setgrp>#padHint,.setgrp>#padLightBtn,.setgrp[data-grp=game]>.mitem{grid-column:1/-1}
+.setgrp>.setsign,.setgrp>.toughrow,.setgrp>.arow:not(#volCapsRow),.setgrp>.mcredits,.setgrp>#padHint,.setgrp[data-grp=game]>.mitem{grid-column:1/-1}
 .setsign{display:flex;align-items:center;gap:8px;margin:0;padding:0 0 4px;font:400 20px/1 var(--display);letter-spacing:.04em;color:var(--gold);border-bottom:3px solid var(--signb)}
 .setsign.pi::before{width:27px;height:27px}
 .menu .mcol .mitem{min-height:48px;font-size:15.5px;justify-content:flex-start;padding:5px 10px 7px}
@@ -1419,7 +1424,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
       <button class="win gasb kartonly" type="button" data-k="gas" aria-label="Gas">GAS</button>
     </div>
   </div>
-  <p class="keys" id="keys" hidden>← → move (Kinan runs by himself · hold SHIFT or X to walk) · SPACE jump (hold = higher) · X kick (pow with a Party Popper) · Esc menu · M mute</p>
+  <p class="keys" id="keys" hidden></p>
   <p class="rotatehint" id="rotateHint">↻ Rotate your device for a bigger view</p>
 
   <section class="screen win" id="screen"></section>
@@ -1479,6 +1484,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
         <button class="mitem" id="jumpBtnP" type="button" title="Go straight to any world or level you have reached">Jump to a level</button>
         <button class="mitem c-xmas" id="bookBtn" type="button" hidden>Christmas book</button>
         <button class="mitem" id="settingsBtn" type="button">Settings</button>
+        <button class="mitem" id="padBtnP" type="button" title="How big and how high the buttons on the screen are" hidden>Buttons</button>
         <button class="mitem" id="partyBtn" type="button">More games</button>
         <button class="mitem" id="howBtn" type="button">How to play</button>
         <button class="mitem" id="introBtn" type="button">Watch the intro</button>
@@ -1522,7 +1528,8 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
           <button class="mitem" id="fullBtn" type="button">⛶ Fullscreen</button>
           <button class="mitem mtoggle" id="fxBtn" type="button">Effects: Auto</button>
           <button class="mitem mtoggle" id="buzzBtn" type="button" hidden>Vibration: ON</button>
-          <button class="mitem" id="padSizeBtn" type="button" title="The buttons in the levels, with the phone or tablet held sideways" hidden>Buttons: NORMAL</button>
+          <button class="mitem" id="padSizeBtn" type="button" title="The buttons in the levels, with the phone or tablet held sideways" hidden>Button size: NORMAL</button>
+          <button class="mitem" id="padUpBtn" type="button" title="How high the buttons of the levels are, with the phone held sideways" hidden>Button place: LOW</button>
           <button class="mitem mtoggle" id="padLightBtn" type="button" title="See more of the game through the buttons, with the phone or tablet held sideways" hidden>Lighter buttons: OFF</button>
           <p class="tiny" id="padHint" hidden>Buttons: the ones in the levels, when you hold it sideways.</p>
         </section>
@@ -5154,11 +5161,13 @@ const cutCtx = cutCv.getContext('2d');
 const cutBack = document.getElementById('cutBack'), cutBackCtx = cutBack.getContext('2d');
 function cutEdges() {
   const a = cutBox.clientWidth, b = cutBox.clientHeight; if (!a || !b) return;
-  const r = a / b, w = r > 1.8 ? Math.round(240 * r) : 432, h = r > 1.8 ? 240 : Math.round(432 / r), x = Math.floor((w - 432) / 2), y = Math.floor((h - 240) / 2);
+  /* a phone held sideways: the scene stands at the top and its floor goes on below it, so the words lie under their feet, not on them (2026-12-25, the Inspector) */
+  const low = a > b && b <= 500, cw = Math.min(a, (low ? b - 48 : b) * 1.8), s = 432 / cw, w = Math.max(432, Math.round(a * s)), h = Math.max(240, Math.round(b * s)), x = Math.floor((w - 432) / 2), y = low ? 0 : Math.floor((h - 240) / 2);
   if (cutBack.width !== w || cutBack.height !== h) { cutBack.width = w; cutBack.height = h; }
   const g = cutBackCtx; g.imageSmoothingEnabled = false;
-  if (x > 0) { g.drawImage(cutCv, 0, 0, 1, 240, 0, 0, x + 2, 240); g.drawImage(cutCv, 431, 0, 1, 240, x + 430, 0, w - x - 430, 240); }
-  if (y > 0) { g.drawImage(cutCv, 0, 0, 432, 1, 0, 0, 432, y + 2); g.drawImage(cutCv, 0, 239, 432, 1, 0, y + 238, 432, h - y - 238); }
+  if (x > 0) { g.drawImage(cutCv, 0, 0, 1, 240, 0, y, x + 2, 240); g.drawImage(cutCv, 431, 0, 1, 240, x + 430, y, w - x - 430, 240); }
+  if (y > 0) g.drawImage(cutCv, 0, 0, 432, 1, x, 0, 432, y + 2);
+  const d = h - y - 238; if (d > 2) { g.drawImage(cutCv, 0, 239, 432, 1, x, y + 238, 432, d); if (x > 0) { g.drawImage(cutCv, 0, 239, 1, 1, 0, y + 238, x + 1, d); g.drawImage(cutCv, 431, 239, 1, 1, x + 431, y + 238, w - x - 431, d); } if (low) { g.fillStyle = 'rgba(5,6,15,.45)'; g.fillRect(0, 240, w, h - 240); } }
 }
 /* the bedroom, beat by beat: [what happens, the line spoken (or none), the shortest the beat lasts in ms] */
 const CUT_ROOM = [['dawn', null, 1800], ['wake', 'w01_kinan_19', 2800], ['card', 'w01_shad_05', 2700], ['peek', 'w01_kinan_02', 4400],
@@ -9634,7 +9643,7 @@ const DEFAULT_PROGRESS = { unlocked: 1, beaten: [], stars: {}, bestScore: {}, to
   wallet: 0, owned: [], outfit: 'classic', trail: 'none', costumes: {}, gold: {}, smashItems: true, wonWorlds: [], builds: [], buildCoins: {}, bossLosses: {},
   vol: { music: 100, sfx: 100, vo: 100 }, deviceVoice: true, captions: false,   /* 2026-10-31 (Shad: "a lot of the characters' voices don't work"): ON by default. 41% of the written dialog lines have no recording (Annie and Grandpa have none at all, Glitchy has 2), and the device voice is what fills those in. A recorded clip always wins; the Settings switch still turns this off for good. */
   subtitles: true, voices: true,   /* fixes run 2: Settings "Subtitles" and "Voices" switches (both ON unless he turns one off) */
-  padSize: 'normal', padLight: false,   /* Settings > Picture: the buttons of the levels, held sideways: 'small', 'normal' or 'large', and lighter */
+  padSize: 'normal', padLight: false, padUp: false,   /* Settings > Picture: the buttons of the levels, held sideways: 'small', 'normal' or 'large', and lighter */
   tough: 'medium', toughSet: false,   /* HOW TOUGH? easy, medium or hard; toughSet: he has picked one himself */
   autoRun: true,   /* V2: Kinan runs by himself; holding SHIFT or X walks. Off = classic hold-to-run (wantRun()) */
   storyHeard: {},   /* V1: the story lines already heard to the end (each is said once) */
@@ -9787,7 +9796,7 @@ function loadProgress() {
   delete out.narration;
   out.tough = TOUGH_IDS.indexOf(p.tough) >= 0 ? p.tough : 'medium'; out.toughSet = p.toughSet === true;
   out.autoRun = p.autoRun !== false;   /* V2: on unless switched off (old saves too) */
-  out.padSize = PAD_SIZES.indexOf(p.padSize) >= 0 ? p.padSize : 'normal'; out.padLight = p.padLight === true;   /* the buttons as they always were, unless he chose */
+  out.padSize = PAD_SIZES.indexOf(p.padSize) >= 0 ? p.padSize : 'normal'; out.padLight = p.padLight === true; out.padUp = p.padUp === true;   /* the buttons as they always were, unless he chose */
   out.storyHeard = {};
   if (p.storyHeard && typeof p.storyHeard === 'object' && !Array.isArray(p.storyHeard)) for (const k in p.storyHeard) if (/^[a-z0-9_]{1,40}$/.test(k) && p.storyHeard[k]) out.storyHeard[k] = 1;
   /* 2026-11-03 (Shad, audit answer 12): sound captions start OFF (they covered the picture); speech subtitles stay on.
@@ -10851,7 +10860,7 @@ function uiIco(q, url) { const e = typeof q === 'string' ? $(q) : q; if (e) { e.
 /* the pictures that never change */
 Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'home', restartBtn: 'again', s2QuitBtn: 'flag', resetKartBtn: 'again',
   mapBtnP: 'map', shopBtn: 'bag', xmasMenuBtn: 'tree', smashBtn: 'glove', kartBtn: 'kart', buildBtn: 'brick', classicBtn: 'stick', autoRunBtn: 'shoe', tiltBtnP: 'kart', snd: 'sound', voicesBtn: 'talk', subsBtn: 'words',
-  fxBtn: 'spark', buzzBtn: 'buzz', padSizeBtn: 'pad', padLightBtn: 'pad', moveSaveBtn: 'box', moveCopy: 'copy', moveEnter: 'pen', installBtnP: 'phone' }).forEach(([id, pic]) => uiIco('#' + id, uiPic(pic)));
+  fxBtn: 'spark', buzzBtn: 'buzz', padSizeBtn: 'pad', padLightBtn: 'pad', padUpBtn: 'pad', padBtnP: 'pad', moveSaveBtn: 'box', moveCopy: 'copy', moveEnter: 'pen', installBtnP: 'phone' }).forEach(([id, pic]) => uiIco('#' + id, uiPic(pic)));
 document.documentElement.style.setProperty('--lit', 'url(' + uiPic('candle') + ')'); document.documentElement.style.setProperty('--unlit', 'url(' + uiPic('out') + ')');
 /* the pictures and small lines that follow the save: his outfit, the pet beside him, the world he is in, his candles */
 function uiDress(g) {
@@ -10988,6 +10997,7 @@ function menuRefresh() {
   const g = inGame();
   $('#restartBtn').hidden = !g || !!((smash && smash.online && smash.online.role === 'client') || (kart && kart.online && kart.online.role === 'client'));   /* a joined online player can't restart for the room */
   $('#resetKartBtn').hidden = !(g && kart);
+  $('#padBtnP').hidden = !(g && !kart && !smash && touchFirst()); $('#introBtn').hidden = !$('#padBtnP').hidden;   /* in a level, on a phone or a tablet: how big his buttons are (the intro is on the title's menu and the map's) */
   const mb = $('#mapBtnP'); mb.textContent = g ? mb.textContent.replace(/^[^A-Za-z]+/, '') : 'World map';   /* (its picture is on the button: uiDress) */
   $('#jumpBtnP').hidden = !jumpAllowed(); $('#bookBtn').hidden = !(jumpXmas() || xmasDone() || xjN()) || !xmasOpen();
   $('#xmasMenuBtn').dataset.sub = xmasOpen() ? 'Four snowy mysteries' : 'Still wrapped. No peeking!';
@@ -20223,11 +20233,11 @@ function drawBackdrop(th, i) {
     /* the Christmas levels have hills: the street (the snow, the floor) goes on from the backdrop's foot to the lowest ground, and the earth starts there */
     /* (2026-12-23) the same in every world: most trails run one block lower than the backdrop's foot, and a flat dark bar stood behind
        everybody's legs; and the earth in a pit is a wall of stone now, lighter at the top, not one flat dark patch */
-    const xm = L && isXmas(L.levelId), gy = L && camY <= 0 ? Math.round(12 * T - camY * 0.6) : 176;
+    const xm = L && isXmas(L.levelId), gy = L && !L.explorer ? Math.round(12 * T - camY * 0.6) : 176;
     if (gy > 176) { ctx.fillStyle = th.top || th.ground; ctx.fillRect(-8, 176, W + 16, gy - 176); ctx.fillStyle = th.sunny || (xm ? 'rgba(48,72,150,.45)' : 'rgba(0,0,0,.38)'); ctx.fillRect(-8, 176, W + 16, gy - 176); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(-8, 176, W + 16, 1); }
     drawEarth(th, gy, p3);
   }
-  if (L && !W2BG[th.bg] && th.bg !== 'galaxy') { drawEarth(th, 13 * T - (camY <= 0 ? Math.round(camY * 0.6) : 0), p3); drawPitWalls(th, p3); }   /* World 1 and the like: the foot of a pit showed bright sky or wall; now it looks like the hole it is (from one block down: a dip in the trail keeps its hills) */
+  if (L && !W2BG[th.bg] && th.bg !== 'galaxy') { drawEarth(th, 13 * T - (L.explorer ? 0 : Math.round(camY * 0.6)), p3); drawPitWalls(th, p3); }   /* World 1 and the like: the foot of a pit showed bright sky or wall; now it looks like the hole it is (from one block down: a dip in the trail keeps its hills) */
   /* soft ground fog (it goes on to the bottom: it used to stop at a hard line behind everybody's legs) */
   const fg = ctx.createLinearGradient(0, GROUND * T - 34, 0, GROUND * T + 6);
   fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, dark ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.16)');
@@ -20253,7 +20263,7 @@ function pitsOf() {
   return out;
 }
 function drawPits(th) {
-  if (!L.g || !W2BG[th.bg] || camY > 0 || isXmas(L.levelId)) return;
+  if (!L.g || !W2BG[th.bg] || L.explorer || isXmas(L.levelId)) return;
   const im = earthWall(th.ground), ox = Math.round(camX), p3 = Math.round(camX * 0.55), dy = Math.round(camY * 0.6);
   const pits = pitsOf();
   for (const [a, b] of L.lows) { const x0 = a <= 0 ? 0 : Math.max(0, a - ox), w = (b >= L.w * T ? W : Math.min(W, b - ox)) - x0; if (w > 0) { ctx.fillStyle = th.top || th.ground; ctx.fillRect(x0, 12 * T - dy, w, T); ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.fillRect(x0, 12 * T - dy, w, T); } }
@@ -20261,16 +20271,16 @@ function drawPits(th) {
     const x0 = Math.max(0, a - ox), x1 = Math.min(W, b - ox), y = lip - dy;
     if (x1 <= x0 || y >= H) continue;
     if (up < lip) ctx.drawImage(picKeep('pitdusk', 1, 32, () => { for (let k = 0; k < 32; k++) { ctx.fillStyle = 'rgba(0,0,0,' + (k * k / 1024 * 0.6).toFixed(3) + ')'; ctx.fillRect(0, k, 1, 1); } }), x0, up - dy, x1 - x0, lip - up);   /* (between two high banks it grows dark on the way down) */
-    ctx.drawImage(im, ((((x0 - p3) % 32) + 32) % 32), 0, x1 - x0, H + 8 - y, x0, y, x1 - x0, H + 8 - y);
+    ctx.drawImage(im, ((((x0 - p3) % 32) + 32) % 32), 0, x1 - x0, H + 24 - y, x0, y, x1 - x0, H + 24 - y);
   }
 }
 /* the earth behind a pit: big stones in the ground's own colour, darker the deeper; one picture per colour */
 const earthKept = {};
-function drawEarth(th, gy, p3) { if (gy < H + 8 && !(th.lk && th.xskin !== 'cloud' && th.lk.bank(gy, H + 8 - gy, p3))) ctx.drawImage(th.xskin === 'cloud' ? cloudWell() : earthWall(th.ground), (((-8 - p3) % 32) + 32) % 32, 0, W + 16, H + 8 - gy, -8, gy, W + 16, H + 8 - gy); }
+function drawEarth(th, gy, p3) { const h = H + (camY > 0 ? 24 : 8) - gy; if (h > 0 && !(th.lk && th.xskin !== 'cloud' && th.lk.bank(gy, h, p3))) ctx.drawImage(th.xskin === 'cloud' ? cloudWell() : earthWall(th.ground), (((-8 - p3) % 32) + 32) % 32, 0, W + 16, h, -8, gy, W + 16, h); }
 /* a real pit (no ground all the way down) gets its earth wall right up to the rim: with one block of sky left on top it looked like a shallow, flat ditch */
 function drawPitWalls(th, p3) {
-  if (camY !== 0) return;
-  const gy = 12 * T, off = (((-8 - p3) % 32) + 32) % 32, end = Math.min(L.w - 1, Math.floor((camX + W) / T) + 1);
+  if (camY < 0 || L.explorer) return;
+  const gy = 12 * T - Math.round(camY * 0.6), b = H + (camY > 0 ? 24 : 0), off = (((-8 - p3) % 32) + 32) % 32, end = Math.min(L.w - 1, Math.floor((camX + W) / T) + 1);
   const hole = (c) => c >= 0 && c < L.w && !tileAt(c, 12) && !tileAt(c, 13) && !tileAt(c, 14);
   let tx = Math.max(0, Math.floor(camX / T)); while (hole(tx) && hole(tx - 1)) tx--;
   for (; tx <= end; tx++) {
@@ -20278,13 +20288,13 @@ function drawPitWalls(th, p3) {
     const c0 = tx; while (hole(tx + 1)) tx++;
     if (!tileAt(c0 - 1, 12) || !tileAt(tx + 1, 12)) continue;   /* (a pit at the bottom of a dip has its rim lower down) */
     const a = Math.max(-8, c0 * T - Math.round(camX)), w = Math.min(W + 8, (tx + 1) * T - Math.round(camX)) - a;
-    if (w > 0 && th.lk && th.xskin !== 'cloud' && th.lk.well(a, w, gy, H - gy, p3)) continue;
-    if (w > 0) ctx.drawImage(th.xskin === 'cloud' ? cloudWell() : earthWall(th.ground), off + a + 8, 0, w, H - gy, a, gy, w, H - gy);
+    if (w > 0 && th.lk && th.xskin !== 'cloud' && th.lk.well(a, w, gy, b - gy, p3)) continue;
+    if (w > 0) ctx.drawImage(th.xskin === 'cloud' ? cloudWell() : earthWall(th.ground), off + a + 8, 0, w, b - gy, a, gy, w, b - gy);
   }
 }
 function earthWall(col) {
   const key = col + W + 'x' + H; if (earthKept[key]) return earthKept[key]; keepLast(earthKept);
-  const c = earthKept[key] = document.createElement('canvas'), w = c.width = W + 64, h = c.height = H - 176 + 16, x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
+  const c = earthKept[key] = document.createElement('canvas'), w = c.width = W + 64, h = c.height = H - 176 + 40, x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
   x.fillStyle = col; x.fillRect(0, 0, w, h);
   g.addColorStop(0, 'rgba(0,0,0,.40)'); g.addColorStop(0.75, 'rgba(0,0,0,.88)'); x.fillStyle = g; x.fillRect(0, 0, w, h);   /* (nearly black at the bottom: a hole, not a floor) */
   for (let r = 0; r * 12 < h; r++) for (let k = -1; k * 32 < w; k++) {
@@ -20298,7 +20308,7 @@ function earthWall(col) {
 /* up in the clouds a gap has no stones behind it: it goes down through more clouds, bluer the deeper */
 function cloudWell() {
   const key = 'cloud' + W + 'x' + H; if (earthKept[key]) return earthKept[key]; keepLast(earthKept);
-  const c = earthKept[key] = document.createElement('canvas'), w = c.width = W + 64, h = c.height = H - 176 + 16, x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
+  const c = earthKept[key] = document.createElement('canvas'), w = c.width = W + 64, h = c.height = H - 176 + 40, x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, '#6a74c4'); g.addColorStop(1, '#2c2c74'); x.fillStyle = g; x.fillRect(0, 0, w, h);
   for (const [y, r, o, col] of [[50, 15, 16, 'rgba(78,86,170,.9)'], [38, 14, 0, 'rgba(104,114,196,.85)'], [24, 13, 16, 'rgba(140,152,222,.8)'], [8, 13, 0, 'rgba(190,200,244,.85)'], [-5, 12, 16, 'rgba(232,238,255,.9)']]) {
     x.fillStyle = col; for (let k = -1; k * 32 < w + 32; k++) { x.beginPath(); x.arc(k * 32 + o, y, r, 0, 6.284); x.fill(); x.beginPath(); x.arc(k * 32 + o + 15, y + 2, r - 4, 0, 6.284); x.fill(); }
@@ -23986,7 +23996,14 @@ function wideCam(c) {
    so he stands beside the arrows at the start and beside KICK at the goal. Only what is drawn: the game's own camera, and everything that asks it, stays as it was.
    On a tablet the buttons lie lower than the ground: nothing moves there. In a boss fight the picture holds still and shows the whole arena, and there (and over a
    puzzle room's blocks) the buttons go faint instead (Settings > Picture has their size and a lighter look) */
-const padView = { L: null, cls: '', key: '', at: 0, n: 0, ms: 0, on: false, left: [], right: [], l: 0, r: 0, k: 0, ml: 0, mr: 0, cam: null, fl: 0, fr: 0, words: null, wat: 0, lift: 0 };
+const padView = { L: null, cls: '', key: '', at: 0, n: 0, ms: 0, on: false, left: [], right: [], l: 0, r: 0, k: 0, ml: 0, mr: 0, cam: null, fl: 0, fr: 0, words: null, wat: 0, lift: 0, room: 0, down: 0, hi: [], to: 0, gy: 192, l0: 0, r0: 0 };   /* room: how much lower the picture can look, so that the ground lies above the buttons (padRoom); down: how much it does now */
+function padLow() {   /* how far the buttons reach in from the left and the right over somebody who stands on the ground under him */
+  const V = padView, R = pzNow();
+  if (R) V.gy = R.fr * T;
+  else if (L && P && !L.explorer) { const c = clamp(Math.floor((P.x + P.w / 2) / T), 0, L.w - 1); let q = Math.max(0, Math.floor((P.y + P.h - 2) / T)); while (q < ROWS && !solid(c, q) && !isSlope(tileAt(c, q))) q++; if (q < ROWS) V.gy = q * T; }
+  const g = V.gy - camY, low = (r) => r.y + V.to < g - 4 && r.y + V.to + r.h > g - 24;
+  V.l0 = Math.max(0, ...V.left.filter(low).map((r) => r.x + r.w)); V.r0 = Math.min(VW, ...V.right.filter(low).map((r) => r.x));
+}
 function padMeasure() {   /* where the buttons are, in the picture's own dots */
   const V = padView, de = document.documentElement.classList, pad = el.pad, st = el.stage, q = cv.getBoundingClientRect(), s = q.width ? VW / q.width : 0;
   const rects = (sel) => [...pad.querySelectorAll(sel)].map((b) => b.getBoundingClientRect()).filter((r) => r.width > 0);
@@ -23997,9 +24014,9 @@ function padMeasure() {   /* where the buttons are, in the picture's own dots */
   const X = shown && pad.classList.contains('xpad') ? rects('.xplus')[0] : null, D = shown && pad.classList.contains('dpad2');
   const A = !shown ? [] : X ? [{ left: X.left, right: X.right, top: X.top + X.height * .32, bottom: X.top + X.height * .68 }, { left: X.left + X.width * .32, right: X.left + X.width * .68, top: X.top, bottom: X.bottom }] : rects(D ? '.fpad' : '.dpad button');
   const B = shown ? rects('.acts button:not(.slamb)') : [], box = (r) => ({ x: (r.left - q.left) * s, y: (r.top - q.top) * s - VT, w: (r.right - r.left) * s, h: (r.bottom - r.top) * s });
+  { const hud = $('.hud'), bb = $('.bossbar'), e = bb && !bb.hidden && bb.offsetWidth ? bb : hud, r = e.getBoundingClientRect(); V.bar = s > 0 ? (r.bottom - q.top) * s + 3 : 30; }
   V.key = 'x'; V.on = shown && side; V.left = V.on ? A.map(box) : []; V.right = V.on ? B.map(box) : [];
-  const low = (r) => r.y < 12 * T - 4 && r.y + r.h > 12 * T - 24;   /* over somebody who stands on the ground (row 12) */
-  V.l = Math.max(0, ...V.left.filter(low).map((r) => r.x + r.w)); V.r = Math.min(VW, ...V.right.filter(low).map((r) => r.x));
+  padLow();
   const lx = Math.max(0, ...(X && side ? A.slice(1) : A).map((r) => r.right - q.left)), rx = Math.max(0, ...B.map((r) => q.right - r.left)), top = Math.min(q.bottom, ...A.concat(B).map((r) => r.top));
   st.style.setProperty('--lx', Math.round(lx + 8) + 'px'); st.style.setProperty('--rx', Math.round(rx + 8) + 'px'); if (up) st.style.setProperty('--deck', Math.round(q.bottom - top) + 'px');
 }
@@ -24008,10 +24025,10 @@ const padFight = () => { if (arenaLive() || el.stage.classList.contains('bossmod
 function padCam(c) {
   const V = padView, was = V.on, now = performance.now(), ms = clamp(now - V.ms, 1, 200); V.ms = now;
   if (V.L !== L) { V.L = L; V.n = 0; V.at = 0; }
-  if (--V.at <= 0) padMeasure();
+  if (--V.at <= 0) padMeasure(); else if (V.on) padLow();
   const fresh = V.n++ < 2 || V.n < 90 && V.on && !was;   /* a level that has just begun starts right there */
   if (!V.on && V.k < 0.01) { V.k = 0; return c; }
-  const go = (a, b, f) => (fresh || Math.abs(b - a) < 0.004 ? b : a + (b - a) * (1 - Math.pow(1 - f, ms / 16.7))), room = pzNow(), h = VW / 2, el0 = V.l + 11, er0 = V.r - 11;
+  const go = (a, b, f) => (fresh || Math.abs(b - a) < 0.004 ? b : a + (b - a) * (1 - Math.pow(1 - f, ms / 16.7))), room = pzNow(), h = VW / 2; V.l = go(V.l, V.l0, 0.1); V.r = go(V.r, V.r0, 0.1); const el0 = V.l + 11, er0 = V.r - 11;
   V.k = V.on ? go(V.k, padFight() ? 0 : 1, 0.06) : go(V.k, 0, 0.2);
   V.ml = go(V.ml, room ? Math.min(h - 46, el0 + 26) : h - 46, 0.1); V.mr = go(V.mr, room ? Math.max(h + 46, er0 - 26) : h + 46, 0.1);
   const x = P.x + P.w / 2 - c, a = Math.min(el0, V.ml - 5), b = Math.max(er0, V.mr + 5); let to = x;
@@ -24037,10 +24054,32 @@ function padLift(cy) {
   V.lift += (to - V.lift) * 0.12; if (Math.abs(to - V.lift) < 0.2) V.lift = to;
   return cy + V.lift;
 }
+/* NOTHING UNDER THE BUTTONS (2026-12-25, the Inspector: on a phone the buttons lay over monsters, pits and bosses, 1-3 and every castle). A phone held sideways, in
+   a level: the picture shows a little more (at most 15 %), and it looks a little lower, so the ground's edge, and all who stand on it, are above the buttons;
+   the buttons lie on the earth. When Kinan (or a boss) is high up, it goes back up to him. Only the picture: the level, the speed, the jumps are what they were */
+const PADMAX = 276, PADLOW = 22;
+const padRoomNow = () => !!(L && P && !kart && !smash && !builder && !morph && !puzzle && !L.explorer && !el.pad.hidden && !el.stage.hidden && document.documentElement.classList.contains('sideways'));
+function padRoom(a, b) {   /* how many dots high the picture is, from where the highest button begins (not the cross's upper arm: it is narrow, and padCam keeps him clear of it) */
+  const q = el.stage.getBoundingClientRect(), k = progress.padSize + !!progress.padUp + a + 'x' + b + el.pad.className.replace(/ ?faint[lr]/g, ''), V = padView;
+  if (V.topFor !== k || !V.top) { const t = [...el.pad.querySelectorAll('.acts :is(.jump,#powBtn,.pow,.spec), .dpad button:not(.smashonly), .fpad')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => r.top - q.top); V.top = t.length ? Math.min(...t) : 0; V.topFor = k; }
+  if (!(V.top > b * 0.4)) { V.room = 0; return GH; }
+  const h = clamp(2 * Math.ceil((12 * T - PADLOW) * b / V.top / 2), GH, PADMAX); V.room = clamp(Math.ceil(12 * T - V.top / b * h) + 3, 0, 42); V.to = V.room; return h;
+}
+function padDown(cy) {
+  const V = padView, to = !V.on || !V.room ? 0 : V.room;
+  if (!to && !V.down) { V.to = 0; return cy; }
+  /* the highest of Kinan and the bosses in the last second and a half must be clear of the bars at the top */
+  const A = L.arena, bar = V.bar || 30, live = A && A.boss && (A.state === 'fight' || A.state === 'intro') ? A.boss.y - 14 : 999; let top = Math.min(P.y - 8, live);
+  for (const b of bosses) if (b.alive !== false && Math.abs(b.x - camX - GW / 2) < VW) top = Math.min(top, b.y - 10);
+  V.hi.push(top - cy); if (V.hi.length > 90) V.hi.shift();
+  const free = Math.min(...V.hi) - bar, want = clamp(free, 0, to); V.to = want; if (V.n < 4) V.down = Math.min(to, want);
+  V.down += clamp((want - V.down) * 0.07, -1.2, 0.8); if (Math.abs(want - V.down) < 0.3) V.down = want;
+  return cy + Math.round(V.down);
+}
 const picFills = () => !el.stage.hidden && !builder;
 /* FAMILY BRAWL AND THE RACE fill the screen too (2026-12-24): the whole old 432 x 240 picture stays in the part of the screen under the top bar (its top left
    corner is at PX, PY), and more of the arena or of the road is drawn all around it. PT: the rows under the top bar; PL, PR: the columns beside the notch */
-let PX = 0, PY = 0, PT = 0, PL = 0, PR = 0, PB = 30, fitFor = '';   /* PB: how high the fighters' bars are */
+let PX = 0, PY = 0, PT = 0, PL = 0, PR = 0, PB = 30, fitFor = '', padFor = false;   /* PB: how high the fighters' bars are */
 const partyNow = () => (kart ? 'kart' : smash ? 'smash' : '');
 function fitParty() {
   const st = el.stage, a = st.clientWidth, b = st.clientHeight, hud = $('.hud'), beside = !!smash && document.documentElement.classList.contains('sideways'), top = beside ? hud.offsetTop : hud.offsetTop + hud.offsetHeight + 2;   /* beside: the fighters' bars stand beside MENU, not under it */
@@ -24063,11 +24102,12 @@ function fitPicture() {
   const on = picFills(), de = document.documentElement; let w = GW, h = GH;
   if (de.classList.contains('fill') !== on) de.classList.toggle('fill', on);
   if (touchSeen || de.classList.contains('fingers')) { const up = fingerPlay(true), si = fingerPlay(false); de.classList.toggle('fingers', up || si); if (!(MQ_PORT && MQ_PORT.matches)) de.classList.toggle('uprightplay', up); de.classList.toggle('sideways', si || !!(MQ_LAND && MQ_LAND.matches)); }
-  fitFor = partyNow(); PX = PY = PT = PL = PR = 0; PB = 30;
+  fitFor = partyNow(); padFor = padRoomNow(); if (!padFor) padView.room = 0; PX = PY = PT = PL = PR = 0; PB = 30;
   if (on && fitFor) [w, h] = fitParty();
   else if (on) {
     const a = el.stage.clientWidth, b = el.stage.clientHeight, k = GW / GH, r = b > 0 ? a / b : k;
-    if (r > k * 1.015) w = Math.min(VW_MAX, 2 * Math.round(GH * r / 2)); else if (r > 0 && r < k / 1.015) h = Math.min(VH_MAX, Math.round(GW / r));   /* (within 1.5 % the picture is left as it is: 16:9 is the shape it was made for) */
+    if (padFor && r > k / 1.015) h = padRoom(a, b);
+    if (r > k * 1.015 || h > GH) w = Math.min(VW_MAX, 2 * Math.round(h * r / 2)); else if (r > 0 && r < k / 1.015) h = Math.min(VH_MAX, Math.round(GW / r));   /* (within 1.5 % the picture is left as it is: 16:9 is the shape it was made for) */
   } else if (builder && BE) [w, h] = BE.picSize();   /* the Builder says how much of the level he sees */
   cv.style.objectFit = on && w === GW && h === GH ? 'cover' : '';   /* (a hair off the usual shape, like 16:9: no thin dark lines along two edges) */
   VT = on && h - GH > 160 ? Math.round((h - GH - 160) * 0.55) : 0;   /* held upright: part of the extra height is sky, part is ground (the buttons sit on it) */
@@ -24088,7 +24128,7 @@ function draw() {
   }
 }
 function drawNow() {
-  if (document.documentElement.classList.contains('fill') !== picFills() || fitFor !== partyNow()) fitPicture();
+  if (document.documentElement.classList.contains('fill') !== picFills() || fitFor !== partyNow() || padFor !== padRoomNow()) fitPicture();
   padView.cam = null;
   if (builder) { W = viewW = VW; H = viewH = VH; try { drawFrame(); } finally { W = viewW = GW; H = viewH = GH; } return; }
   if (VW === GW && VH === GH && (!L || !P || kart || smash || el.pad.hidden || L.explorer || morph || puzzle)) { drawFrame(); return; }
@@ -24096,7 +24136,7 @@ function drawNow() {
   if (morph || puzzle) { drawBoxed(); return; }
   const c0 = camX, y0 = camY;
   camX = wideCam(c0); W = viewW = VW; H = viewH = VH - VT;
-  if (L && L.explorer) { camY = clamp(y0, 0, Math.max(0, L.rows * T - VH)); H = viewH = VH; } else if (L && P) { padView.cam = camX = padCam(camX); camY = padLift(camY); padFade(); }
+  if (L && L.explorer) { camY = clamp(y0, 0, Math.max(0, L.rows * T - VH)); H = viewH = VH; } else if (L && P) { padView.cam = camX = padCam(camX); camY = padLift(padDown(camY)); padFade(); }
   try {
     if (!VT || L && L.explorer) drawFrame();
     else {
@@ -24136,7 +24176,7 @@ function drawFrame() {
   if (cy) { ctx.save(); ctx.translate(0, Math.round(-cy * 0.4)); }
   if (th.lk) {   /* the new look */
     const c0 = camX; if (L.tw && L.tw.rush) camX += L.tw.ride ? L.tw.rideX : L.tw.t * 5; try { th.lk.back(VT + Math.round(-cy * 0.4), -cy); } finally { camX = c0; }
-    { const p3 = Math.round(camX * 0.55); drawEarth(th, 12 * T - (camY <= 0 ? Math.round(camY * 0.6) : 0), p3); drawPitWalls(th, p3); }   /* the hole of a pit */
+    { const p3 = Math.round(camX * 0.55); drawEarth(th, 12 * T - (L.explorer ? 0 : Math.round(camY * 0.6)), p3); drawPitWalls(th, p3); }   /* the hole of a pit */
   } else if (L.tw && L.tw.rush) {   /* World 7, the moving train: the city rushes past behind (the roofs stay the ground) */
     const c0 = camX; camX += L.tw.ride ? L.tw.rideX : L.tw.t * 5; drawBackdrop(th, L.th ? L.th.bgI : L.i); camX = c0;
   } else if (progress.lite && viewW === W) backdropLow(th, L.th ? L.th.bgI : L.i);
@@ -36168,7 +36208,7 @@ function startOver() {
   const gold = {}; for (const id in progress.goldenCandles || {}) if (isXmas(id)) gold[id] = progress.goldenCandles[id];
   const keep = { builds: progress.builds || [], myWorlds: progress.myWorlds || [], myArenas: progress.myArenas || [], myTracks: progress.myTracks || [], bTour: progress.bTour,   /* his own levels are his */
     xmas: progress.xmas || {}, xmap: progress.xmap, jokes: progress.jokes, goldenCandles: gold, xmasOpen: progress.xmasOpen,   /* and Christmas is a game of its own: its levels, jokes, puzzle pieces, golden canes and presents stay */
-    subtitles: progress.subtitles !== false, voices: progress.voices !== false, padSize: progress.padSize, padLight: progress.padLight };   /* fixes run 2: this device's Subtitles / Voices choice stays (and its buttons) */
+    subtitles: progress.subtitles !== false, voices: progress.voices !== false, padSize: progress.padSize, padLight: progress.padLight, padUp: progress.padUp };   /* fixes run 2: this device's Subtitles / Voices choice stays (and its buttons) */
   Story.stop();
   progress = Object.assign(GUEST ? guestSeed() : JSON.parse(JSON.stringify(DEFAULT_PROGRESS)), JSON.parse(JSON.stringify(keep)));   /* Annie's link: World 9 again */
   progress.sound = AudioSys.on;
@@ -37201,11 +37241,13 @@ function openInstall() {
 /* Settings > Picture: how big the buttons of the levels are and how much one sees through them (a phone or a tablet held sideways) */
 function applyPads() {
   const de = document.documentElement.classList, n = progress.padSize, t = touchFirst();
-  de.toggle('padsmall', n === 'small'); de.toggle('padlarge', n === 'large'); de.toggle('padlight', !!progress.padLight); padView.at = 0;
-  const a = $('#padSizeBtn'), b = $('#padLightBtn'); a.hidden = b.hidden = $('#padHint').hidden = !t;
-  a.textContent = 'Buttons: ' + n.toUpperCase(); b.textContent = 'Lighter buttons: ' + (progress.padLight ? 'ON' : 'OFF'); b.setAttribute('aria-pressed', String(!!progress.padLight));
+  de.toggle('padsmall', n === 'small'); de.toggle('padlarge', n === 'large'); de.toggle('padlight', !!progress.padLight); padView.at = 0; padView.topFor = ''; padFor = null;
+  const a = $('#padSizeBtn'), b = $('#padLightBtn'), u = $('#padUpBtn'); a.hidden = b.hidden = u.hidden = $('#padHint').hidden = !t;
+  a.textContent = 'Button size: ' + n.toUpperCase(); u.textContent = 'Button place: ' + (progress.padUp ? 'HIGHER' : 'LOW'); de.toggle('padup', !!progress.padUp); b.textContent = 'Lighter buttons: ' + (progress.padLight ? 'ON' : 'OFF'); b.setAttribute('aria-pressed', String(!!progress.padLight));
 }
 $('#padSizeBtn').addEventListener('click', () => { progress.padSize = PAD_SIZES[(PAD_SIZES.indexOf(progress.padSize) + 1) % 3] || 'normal'; save(); applyPads(); SFX.click(); });
+$('#padUpBtn').addEventListener('click', () => { progress.padUp = !progress.padUp; save(); applyPads(); SFX.click(); });
+$('#padBtnP').addEventListener('click', () => { SFX.click(); menuGo('settings'); setTab('picture'); });
 $('#padLightBtn').addEventListener('click', () => { progress.padLight = !progress.padLight; save(); applyPads(); SFX.click(); });
 function applyLite() {
   progress.lite = FX.lv === 0;   /* (the save may come from another device: here it is this device that counts) */
@@ -37257,13 +37299,19 @@ function lookPick(n) { store.set(LOOK_KEY, n ? 1 : 0); lookLabel(); lookSet(); l
 lookLabel();
 /* V2 auto-run: the pause menu's switch, the How to play switch and the keys line under the picture */
 let keysClimb = false;   /* a level with ladders, ropes and pipes (Worlds 12-15, Christmas, his own): the line names ↑ ↓ too */
-const KEYS_AUTO = '← → move (Kinan runs by himself · hold SHIFT or X to walk) · SPACE jump (hold = higher) · X kick (pow with a Party Popper) · Esc menu · M mute';
-const KEYS_HOLD = '← → move · hold SHIFT to run (big gaps need it) · SPACE jump (hold = higher) · X kick (pow with a Party Popper) · Esc menu · M mute';
+/* THE LINE WITH THE KEYS (2026-12-25, the Inspector: tiny on a laptop): every key is a little key cap one can read from a chair, and a word or two beside it; How to play has the rest */
+const KEYCAP = /^(P[12]: )?((?:[←→↑↓]|Right Shift|SPACE|SHIFT|Esc|A D|[A-Z.,/])(?: [←→↑↓])*) (.+)$/;
+function keysSay(t) {
+  el.keys.textContent = '';
+  (t + (/^P1/.test(t) ? '' : ' · F full screen')).split(/ · | {3,}/).forEach((q) => { const m = KEYCAP.exec(q), s = document.createElement('span'); if (m) { if (m[1]) { const b = document.createElement('b'); b.textContent = m[1]; s.append(b); } m[2].split(/ (?=[←→↑↓D])/).forEach((k) => { const c = document.createElement('kbd'); c.textContent = k; s.append(c); }); s.append(' ' + m[3]); if (m[2] === 'F' && /full/.test(q)) s.className = 'kfs'; } else s.textContent = q; el.keys.append(s, ' '); });
+}
+const KEYS_AUTO = '← → move · SPACE jump (hold = higher) · X kick · SHIFT walk · Esc menu · M mute';
+const KEYS_HOLD = '← → move · SHIFT run · SPACE jump (hold = higher) · X kick · Esc menu · M mute';
 function applyAutoRun() {
   const on = progress.autoRun !== false;
   const b = $('#autoRunBtn'); if (b) { b.textContent = 'Auto-run: ' + (on ? 'ON' : 'OFF'); b.setAttribute('aria-pressed', String(on)); }
   const h = $('#howAutoRun'); if (h) { h.textContent = 'Auto-run: ' + (on ? 'ON' : 'OFF'); h.setAttribute('aria-pressed', String(on)); }
-  if (el.keys) el.keys.textContent = (on ? KEYS_AUTO : KEYS_HOLD).replace(' · X kick', keysClimb ? ' · ↑ ↓ climb · X kick' : ' · X kick');
+  if (el.keys) keysSay((on ? KEYS_AUTO : KEYS_HOLD).replace(' · X kick', keysClimb ? ' · ↑ ↓ climb · X kick' : ' · X kick'));
 }
 function toggleAutoRun() {
   progress.autoRun = progress.autoRun === false;
@@ -37612,8 +37660,8 @@ function startSmash(opts) {
   $('#restartBtn').textContent = 'Rematch';
   $('#restartBtn').hidden = !!(smash.online && smash.online.role === 'client');
   $('#mapBtnP').textContent = 'Leave the fight';
-  el.keys.textContent = smash.local2 ? 'P1: ← → move · ↑ jump · ↓ · . attack · / special · Right Shift shield   P2: A D move · W jump · S · F attack · G special · H shield'
-    : '← → move · ↑ or SPACE jump · ↓ · Z attack (hold = smash) · X special (with ↑ or ↓) · C shield · Esc menu';
+  keysSay(smash.local2 ? 'P1: ← → move · ↑ jump · . attack · / special · Right Shift shield   P2: A D move · W jump · F attack · G special · H shield'
+    : '← → move · SPACE jump · Z attack (hold = smash) · X special (with ↑ or ↓) · C shield · Esc menu');
   updateSmashPow(true);
   Music.play('boss');
   SFX.boss();
@@ -39138,7 +39186,7 @@ function endSmash() {
   el.cnt.hidden = false; el.scoreEl.hidden = false;
   $('#restartBtn').textContent = 'Restart stage'; $('#restartBtn').hidden = false;
   $('#mapBtnP').textContent = 'Stage map';
-  el.keys.textContent = '← → move · SPACE jump (hold = higher) · SHIFT run · X pow · Esc menu · M mute';
+  applyAutoRun();
   el.pow.textContent = 'POW'; el.pow.disabled = true; el.pow.classList.remove('super'); el.pow.title = '';
   camY = 0;
 }
@@ -40439,7 +40487,7 @@ function startKart(opts) {
   $('#restartBtn').textContent = 'Restart the race';
   $('#restartBtn').hidden = !!(kart.online && kart.online.role === 'client');
   $('#mapBtnP').textContent = 'Leave the race';
-  el.keys.textContent = '↑ gas · ↓ brake (hold = back up) · ← → steer · SPACE hop (hold while turning = drift) · X item · C special · Esc menu';
+  keysSay('↑ gas · ↓ brake · ← → steer · SPACE hop (hold + turn = drift) · X item · C special · Esc menu');
   kTilt.base = null; kTilt.v = null; if (progress.kartTilt) listenTilt();   /* tilt: how you hold it at the start is straight ahead */
   $('#pad .jump').textContent = 'HOP';
   el.pow.textContent = 'ITEM'; el.pow.disabled = true;
@@ -40455,7 +40503,7 @@ function endKart() {
   el.cnt.hidden = false; el.scoreEl.hidden = false;
   $('#restartBtn').textContent = 'Restart stage'; $('#restartBtn').hidden = false;
   $('#mapBtnP').textContent = 'Stage map';
-  el.keys.textContent = '← → move · SPACE jump (hold = higher) · SHIFT run · X pow · Esc menu · M mute';
+  applyAutoRun();
   $('#pad .jump').textContent = 'JUMP';
   el.pow.textContent = 'POW'; el.pow.disabled = true;
   $('#specBtn').hidden = true; $('#specBtn').textContent = '★';
@@ -43500,7 +43548,7 @@ window.__k11 = window.__k11DevOnly() ? {
   endingPlay: () => cutEnding({ replay: true }),
   /* THE MENU: open / page */
   menu: () => ({ open: menuIsOpen(), page: menuPage, from: menuFrom }),
-  padView: () => { const V = padView; return { on: V.on, l: V.l, r: V.r, k: V.k, cam: V.cam, plain: wideCam(camX), left: V.left, right: V.right, faintL: V.fl > 0, faintR: V.fr > 0, lift: V.lift, y: VT - camY - V.lift, dot: cv.getBoundingClientRect().width / VW }; },   /* the buttons over the picture (padCam) */
+  padView: () => { const V = padView; return { on: V.on, l: V.l, r: V.r, k: V.k, cam: V.cam, plain: wideCam(camX), left: V.left, right: V.right, faintL: V.fl > 0, faintR: V.fr > 0, lift: V.lift, y: VT - camY - V.lift - Math.round(V.down), room: V.room, down: Math.round(V.down), dot: cv.getBoundingClientRect().width / VW }; },   /* the buttons over the picture (padCam) */
   talkBox: (t) => { Story.stop(); storyBox.innerHTML = t || ''; storyBox.hidden = !t; talkPlace(); },   /* words in the talk's box, as if somebody said them */
   /* M4b levels as files (docs/LEVEL-AUTHORING.md §6) */
   playLevel: (idOrDef) => playLevel(idOrDef),

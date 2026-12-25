@@ -350,7 +350,7 @@ class Scene {
     this.glowTex = tex(64, 64, (c) => { const q = c.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(0.25, 'rgba(255,255,255,.55)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, 64, 64); });
     this.c = { x: 0, y: 1.5, z: 0, w: 9, h: 5, pw: 5, yaw: 0, pitch: 0.18, sub: 0.07 }; this.fit(w, h);
   }
-  fit(w, h) { this.w = w; this.h = h; this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+  fit(w, h) { this.w = w; this.h = h; this.cam.aspect = w / h; /* a phone held sideways: a strip more at the bottom, so the words lie under the feet, not on them */ if (w > h && h < 520) this.cam.setViewOffset(w, h, -w * 0.045, 0, w * 1.09, h * 1.09); else this.cam.clearViewOffset(); this.cam.updateProjectionMatrix(); }
   after(s, f) { this.timers.push({ t: this.t + s, f }); }
   tick(f) { this.ticks.push(f); return f; }
   anim(d, f, done) { const a = { t: 0, d, f, done }; this.anims.push(a); return a; }
