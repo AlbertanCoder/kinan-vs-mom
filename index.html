@@ -28585,6 +28585,27 @@ TR_ART.jets = {
     if (frame % 3 === 0) part(m.x + rand(0, w), m.y + 6, { vx: rand(-0.9, 0.9), vy: rand(-0.6, 0.4), life: 20, size: 1, color: '#d8fbff' });
   }
 };
+/* 4-5 THE ZAMBONIS: one on the ice, one in a swim ring in the lagoon */
+TR_ART.zamboni = {
+  mid(q, cx) {
+    const x0 = trX(q, 198) - cx, w = 12 * T; trR('#8cd4ee', x0, 208, w, 92); trR('#3a78bc', x0, 222, w, 78); for (let x = 0; x < w; x += 8) { const s = Math.round(Math.sin((x + frame * 0.8) / 14) * 1.5); trR('#8cd4ee', x0 + x, 206 + s, 8, 5); trR('#ffffff', x0 + x, 206 + s, 8, 1); }
+    if (!lookOn()) for (const [c, r, n] of [[196, 7, 2], [210, 8, 1]]) { const x = trX(q, c) - cx; trBox('#bfe8f8', x, r * T, n * T, (12 - r) * T, '#ffffff', '#6a7ab4'); trR('#ffffff', x + 3, r * T + 14, 2, 30); }
+    for (const c of [195, 211]) { const x = trX(q, c) - cx; trBox('#d8465a', x + 1, 176, 14, 9, '#ff9a90', '#8a2438'); trR('#ffffff', x + 4, 180, 8, 1); trR('#ffffff', c === 195 ? x + 7 : x + 7, 178, 1, 5); }
+  },
+  pad(m, x, y, q) {
+    const ring = m === q.pads[1], w = m.w, right = m.dx > 0.02 || (m.dx > -0.02 && !m.left); m.left = !right; if (ring && frame % 6 === 0 && Math.abs(m.dx) > 0.3) part(m.x + (right ? 2 : w - 2), 205, { vx: right ? -0.5 : 0.5, vy: -0.6, life: 22, size: 1, color: '#ffffff' });
+    if (ring) y += Math.round(Math.sin(frame / 22)); const p = trPic('zam', 64, 37, (R, W, h) => {
+      R(TR_OUT, 0, 0, 44, h - 4); R('#f4f1e8', 1, 1, 42, h - 7); R('#ffffff', 1, 1, 42, 2); R('#c8c0b4', 1, h - 11, 42, 4); R('#2f8ad0', 1, 16, 42, 6); R('#9ad4f8', 1, 16, 42, 1); R('#d8465a', 1, 23, 42, 2);
+      R(TR_OUT, 43, 0, 21, 5); R('#d8465a', 43, 1, 20, 3); R('#ff9a90', 43, 1, 20, 1); R(TR_OUT, 60, 4, 3, 12); R('#8a94b8', 61, 4, 1, 12); R(TR_OUT, 43, 15, 21, h - 19); R('#2f8ad0', 43, 16, 20, h - 22); R('#9ad4f8', 43, 16, 20, 1); R('#fff6c0', 60, 19, 3, 4);
+      R('#f0c8a4', 49, 7, 6, 6); R('#d8465a', 48, 5, 8, 3); R('#ffffff', 50, 4, 3, 1); R('#3a5a88', 47, 13, 9, 3); R('#1b1220', 53, 9, 1, 1); R(TR_OUT, 58, 11, 1, 5);
+      for (const X of [6, 26, 48]) { R.g.fillStyle = TR_OUT; R.g.beginPath(); R.g.arc(X + 4, h - 6, 6, 0, 7); R.g.fill(); R.g.fillStyle = '#8a90a8'; R.g.beginPath(); R.g.arc(X + 4, h - 6, 2.5, 0, 7); R.g.fill(); }
+    });
+    ctx.save(); if (!right) { ctx.translate(x + w, 0); ctx.scale(-w / 64, 1); ctx.drawImage(p, 0, y); } else ctx.drawImage(p, x, y, w, 37); ctx.restore(); trR('#ffffff', x + 2, y, w - 4, 1);
+    if (!ring) { const f = right ? x - 6 : x + w; trR('rgba(255,255,255,.8)', f, 190, 7, 1); return; }
+    for (const [a, c] of [[7, TR_OUT], [6, '#f6c445']]) { trR(c, x - 6, y + 32 - a, w + 12, a * 2); trDisc(c, x - 6, y + 32, a); trDisc(c, x + w + 6, y + 32, a); } trR('#fff0b8', x - 6, y + 27, w + 12, 2); for (let k = 0; k < 5; k++) trR('#ffffff', x - 4 + k * (w + 8) / 5, y + 29, 7, 8);
+  },
+  thing() {}
+};
 /* ===== TOYS OF CHRISTMAS WORLD 4 =====
    (2026-12-23, an outside check: "the ideas are far better than the running and jumping between them") One toy to a level,
    used three times: easy, then with something at stake, then with a thought in it. Level data: toys4: [[kind, col, row, {...}]]:
