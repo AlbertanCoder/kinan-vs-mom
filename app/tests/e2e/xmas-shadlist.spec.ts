@@ -68,7 +68,8 @@ test('no birthday candles in Christmas: a candy cane comes out of every box, and
   expect(await run(page, `const pic = () => [k.candlePic(false), k.candlePic(true)], out = []; go('1-1'); st({}); const old = pic(); for (const id of ['xmas-1', 'xmas-9', 'xmas-29']) { go(id); st({}); const p = pic(); out.push(p[0] !== old[0] && p[1] !== old[1]); } go('6-1'); st({}); const again = pic(); out.push(again[0].length === old[0].length && again[1].length === old[1].length); return out;`)).toEqual([true, true, true, true]);
 });
 
-test('Christmas: hands and knees through a low gap, and a turn like a paper figure; Worlds 1 to 15 as they were', async ({ page }) => {
+test('Christmas: hands and knees through a low gap, and a turn like a paper figure; Worlds 1 to 15 in the original look as they were', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('kinan-look', '0'));   /* (in the new look he turns like paper there too: paper-turn.spec.ts) */
   await run(page, 'return 1;');
   const see = (id: string, x: number, y: number, keys: string) => page.evaluate(([i, px, py, ks]) => new Promise<{ crawl: boolean; turn: boolean }>((done) => {
     const k = (window as unknown as { __k11: Record<string, (...a: unknown[]) => unknown> }).__k11, O = { left: false, right: false, jump: false }; k.playLevel(i); k.storyStop(); k.step(3, O); k.clearFoes(); k.godMode(true); if (px) k.place(px, py); k.step(20, O); k.storyStop(); k.step(4, { ...O, right: true }); let crawl = false, turn = false, n = 0;

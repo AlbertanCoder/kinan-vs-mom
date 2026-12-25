@@ -391,7 +391,7 @@ const CASTLES_1_6 = Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`${n}-cast
 async function seed(page: Page, data: Record<string, unknown>): Promise<void> {
   await page.addInitScript(({ key, d }) => {
     if (sessionStorage.getItem('tkd-seeded')) return;
-    sessionStorage.setItem('tkd-seeded', '1');
+    sessionStorage.setItem('tkd-seeded', '1'); localStorage.setItem('kinan-look', '0');   /* the drawn belt scenes of the original look; the 3D ones: worlds-films.spec.ts */
     localStorage.setItem(key, JSON.stringify(Object.assign({ unlocked: 1, beaten: [] }, d)));
   }, { key: CURRENT, d: data });
 }

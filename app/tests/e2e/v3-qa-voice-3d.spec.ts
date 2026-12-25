@@ -45,7 +45,7 @@ async function boot(page: Page): Promise<void> {
 test.describe('V3 · iOS: one voice player, unlocked on the first tap', () => {
   test('the first tap makes the voice player and plays a silent blip on it; the opening cutscene, the map intro, a level opener and a boss line all reuse that one element', async ({ page }) => {
     const errors = watchErrors(page);
-    await spy(page);
+    await spy(page); await page.addInitScript(() => localStorage.setItem('kinan-look', '0'));   /* the opening of the original look: the 3D films talk through the game's sound system instead (worlds-films.spec.ts) */
     await boot(page);
     expect(await page.evaluate(() => (window as unknown as Win).__srcLog.length)).toBe(0);   /* the title: nothing yet */
     await page.locator('#startBtn').click({ force: true });

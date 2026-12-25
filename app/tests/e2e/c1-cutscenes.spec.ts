@@ -49,6 +49,7 @@ async function seed(page: Page, data: Record<string, unknown>): Promise<void> {
   }, { key: CURRENT, d: data });
 }
 async function boot(page: Page, url = DEV_URL): Promise<void> {
+  await page.addInitScript(() => localStorage.setItem('kinan-look', '0'));   /* the scenes of the original look; the 3D ones: worlds-films.spec.ts */
   await page.goto(url);
   await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
 }
