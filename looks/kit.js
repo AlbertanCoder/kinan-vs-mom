@@ -159,6 +159,16 @@ window.KV_LOOK = function (B) {
       const u = def.under; if (!u) return false; if (!S.und) S.und = canvas(u.w, 420, (P) => u.paint(P, u.w, 420), 0, true);
       const g = B.ctx, cam = Math.round(B.camX); g.save(); g.beginPath(); g.rect(x0, y, w, h); g.clip(); for (let x = -mod(cam, u.w); x < x0 + w; x += u.w) if (x + u.w > x0) for (let d = 0; d < h; d += 420) g.drawImage(S.und, x, y + d); g.restore(); return true;
     };
+    /* a hole in the floor, seen into: the ground's own picture on its far side (it moves slower, so it has depth), darker the deeper, with its two sides catching a little light at the top.
+       x, w: on the screen; y: the floor; h: how much of it shows; p: how far the far side has moved */
+    S.well = function (x, w, y, h, p) {
+      const u = def.under; if (!u) return false; if (!S.und) S.und = canvas(u.w, 420, (P) => u.paint(P, u.w, 420), 0, true);
+      const g = B.ctx, deep = def.foot || mix(def.ground, '#0b0820', 0.75); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+      for (let X = -mod(p, u.w); X < x + w; X += u.w) if (X + u.w > x) for (let d = 0; d < h; d += 420) g.drawImage(S.und, X, y + d);
+      const q = g.createLinearGradient(0, y, 0, y + Math.max(h, 48)); q.addColorStop(0, fade('#0b0820', 0.42)); q.addColorStop(Math.min(1, 48 / Math.max(h, 48)), fade('#0b0820', 0.7)); q.addColorStop(1, fade('#0b0820', 0.86)); g.fillStyle = q; g.fillRect(x, y, w, h);
+      for (const k of [0, 1]) { const e = k ? x + w : x, i = k ? -1 : 1, X = (n, m) => (i > 0 ? e + n : e - n - m); g.fillStyle = fade('#0b0820', 0.35); g.fillRect(X(3, 5), y, 5, h); g.fillStyle = mix(deep, def.ground, 0.45); g.fillRect(X(0, 3), y, 3, h); g.fillStyle = mix(def.ground, '#ffffff', 0.12); g.fillRect(X(2, 1), y, 1, Math.min(h, 40)); }
+      g.restore(); return true;
+    };
     /* sunbeams, and what floats in them */
     S.air = function (up) {
       const g = B.ctx, W = B.W, cam = B.camX, t = B.frame, lite = B.lite;

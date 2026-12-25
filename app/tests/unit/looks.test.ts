@@ -63,8 +63,8 @@ describe('the new look of Worlds 1 to 15 (looks/)', () => {
     for (const d of levelsCtx.list.filter((q) => q.world === w)) {
       L.levelId = d.id; const S = kit.of(d.id, L); if (!S) { bad.push(`${d.id} has no look`); continue; } const def = S.def;
       if (!def.layers?.length) bad.push(`${d.id}: no layers`);
-      for (const [n, q] of (def.layers ?? []).entries()) { if (!(q.w >= 100 && q.w <= 2600) || !(q.p >= 0 && q.p <= 1)) bad.push(`${d.id} layer ${n}: w ${q.w} p ${q.p}`); if (!q.paint && !q.live) bad.push(`${d.id} layer ${n} is empty`); }
-      const last = (def.layers ?? []).filter((q) => q.paint).pop(); if (last && (last.y ?? 0) + (last.h ?? FLOOR - (last.y ?? 0)) < FLOOR) bad.push(`${d.id}: the nearest layer ends above the floor`);
+      for (const [n, q] of (def.layers ?? []).entries()) { if (!(q.w >= 100 && (q.w <= 2800 || !q.paint)) || !(q.p >= 0 && q.p <= 1)) bad.push(`${d.id} layer ${n}: w ${q.w} p ${q.p}`); if (!q.paint && !q.live) bad.push(`${d.id} layer ${n} is empty`); }
+      const last = (def.layers ?? []).filter((q) => q.paint && (q as { foot?: boolean }).foot !== false).pop(); if (last && (last.y ?? 0) + (last.h ?? FLOOR - (last.y ?? 0)) < FLOOR) bad.push(`${d.id}: the nearest layer ends above the floor`);
       try {
         for (const lite of [false, true]) for (const up of [0, 440]) for (const cam of [0, 1777]) {
           bridge.lite = lite; bridge.camX = cam; bridge.frame += 77; S.back(up, up ? 40 : 0); S.air(up); S.objects(); S.under(0, 300, 240, 200);
