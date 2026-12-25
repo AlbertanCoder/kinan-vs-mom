@@ -3,6 +3,8 @@
 - `0001-Phone-held-sideways...`: the same plus the three phone fixes: buttons no longer stand on Kinan, bigger talk, no donation link (on top of a2f61dc).
 - `tryout-pack.cjs`: makes the private try-out copy of the new look (node tryout-pack.cjs <game folder> <new folder>).
 
+- `0002-Upright-phones-Safari...`: on top of 0001: the dark of the sky no longer lies over the level on an upright phone in Safari's engine (answer A, December 25: 0001 and 0002 together are the December 26 version).
+
 ## Checks for the December 26 version (2026-12-25)
 
 - `upgrade-check.cjs <old folder> <new folder>`: a device plays on build 102 with its offline copy, then build 103 comes to the same address. Save, volumes, difficulty and map place stay; the old offline copy goes away; levels start with and without internet.
