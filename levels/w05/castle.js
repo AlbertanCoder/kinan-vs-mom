@@ -15,33 +15,23 @@
      9-tile runway, a 6-tile island, a 5-pit, a heart in a brick shelf,
      the checkpoint right before the gate) · the ARENA: the Grandstand
      stage, 24 tiles of dirt, framed on one screen, fireworks overhead.
-   The fight (index.html ARENA_KINDS.bronco, 3 phases, one per pat):
-   REAL STRATEGY: a scared bull can't be patted. A glowing ♪ (the music
-     that calms him) floats in on the side away from him; Kinan has to
-     grab it while dodging, and only then, once Bronco finishes what he
-     is doing, does he settle down — PAT! No music by the end of the
-     pattern = still spooked, and round he goes again (the music waits).
-     1 (dumb)     fireworks fall on shadows marked on the floor (three),
-                  then he CHARGES across the stage (jump him) and crashes
-                  into the far gate; the music sits on the floor
-     2 (smarter)  FAKES a charge (the real one starts with a STOMP); new:
-                  a pinwheel skitters along the dirt (jump it), four
-                  fireworks, and the charge now TURNS at the gate (a fresh
-                  "!") and comes BACK; the music floats up high: jump
-                  for it
-     3 (smartest) knows where Kinan is GOING: four fireworks aimed ahead;
-                  new: he STAMPS and a dust wave runs out both ways (jump
-                  it); a pinwheel, the double charge
-   The toughest fight so far: the shortest tells of any boss yet (0.9 /
-   0.73 / 0.63 s, never under 0.6 s), the shortest rests, the longest
-   patterns, and the music to fetch on top. Glitchy still offers his help
-   after 5 lost fights.
+   The fight (index.html "THE CASTLES OF WORLDS 1 TO 7", XF.rodeo, 2026-12-25;
+   before that a note to catch and three pats): HOLD ON TILL THE SONG
+   ENDS. A round begins with a fright (dodge it); then Kinan lands on his
+   back. There the song that calms him plays, twelve notes; every bang in
+   the sky makes him buck to one side, and the arrow says which way to
+   lean. Falling off costs no heart, and the song waits where it stopped.
+     1  fireworks on shadows marked on the floor, and he CHARGES across
+        the stage (jump him)
+     2  he bucks harder; on foot a pinwheel skitters along the dirt, he
+        FAKES a charge, and the charge TURNS at the gate and comes BACK
+     3  hay bales: a press of JUMP and both of them are over; on foot he
+        STAMPS as well, a dust wave runs out both ways
+   Every tell is 0.6 s or more.
    Calmed: Bronco lies down in the straw · Robin: "Look at that. He's
    calming down. You did that, bud." · Kinan: "Bronco's my friend now!
    Who wants a ride?" Beating him opens World 5's exit on the map: east,
    to the badlands.
-   Not built: the bible's "safe gates" (Kinan opening pen gates for him)
-   — the music is the calming tool.
    Gaps (thirds of the platforming before the gate, cols 0-80): act 1 3
      · act 2 4, 4 · act 3 5, 5. Castle slot: exempt from secrets.
    ============================================================ */

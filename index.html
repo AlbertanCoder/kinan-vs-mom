@@ -39131,9 +39131,181 @@ Object.assign(ARENA_KINDS.foreman, {
   next: ['🦺 <b>SAFETY FIRST!</b> ', '🦺 <b>SAFETY SECOND!</b> '],
   smarter: ['Now pipes roll. <b>JUMP</b> them, even on STOP!', 'He <b>FAKES,</b> and his megaphone blows you back!'],
   phases: [
-    { walk: 0, windup: 50, rest: 58, tired: 82, pattern: ['stop', 'rain'], n: 2, speed: 1 },
-    { walk: 0, windup: 46, rest: 48, tired: 78, pattern: ['stop', 'rain', 'roll'], n: 2, speed: 1.1, feint: true },
-    { walk: 0, windup: 42, rest: 40, tired: 74, pattern: ['stop', 'rain', 'roll', 'blow'], n: 4, speed: 1.3, feint: true }
+    { walk: 0, windup: 54, rest: 58, tired: 82, pattern: ['stop', 'rain'], n: 2, speed: 1 },
+    { walk: 0, windup: 50, rest: 48, tired: 78, pattern: ['stop', 'rain', 'roll'], n: 2, speed: 1.1, feint: true },
+    { walk: 0, windup: 46, rest: 40, tired: 74, pattern: ['stop', 'rain', 'roll', 'blow'], n: 4, speed: 1.3, feint: true }
+  ]
+});
+/* ---------- World 4: CHENOA, THE DINNER RUSH. Her plates are HOT in the air (dodge them); on the floor they spin on their rim and cool: KICK them back. A good waitress never
+   drops a plate, so she catches every one, and the tower on her tray grows until even she cannot hold it ---------- */
+XF.plates = {
+  NEED: [4, 6, 7], LIE: [300, 260, 230],
+  fresh: () => ({ phase: 0, n: 0, pl: [], wob: 0, tip: 0, lost: 0 }),
+  tick(A, b, ph, X) {
+    if (X.phase !== b.phase && b.state !== 'hurt') { X.phase = b.phase; X.n = 0; X.pl = []; }
+    cfMoves(A, ph); if (b.state === 'hurt') { X.pl = []; return; }
+    A.shots = A.shots.filter((s) => { if (s.kind !== 'plate' || s.friendly) return true; X.pl.push({ x: s.x + s.w / 2, y: s.y + s.h, vx: s.vx, vy: s.vy, g: s.g, tx: s.tx, st: 'fly', t: 0 }); return false; });
+    cfTouch(A, 'NOT ON MY SHIFT!'); if (X.wob > 0) X.wob--;
+    const life = Math.round(this.LIE[b.phase - 1] * (tough().soft ? 1.4 : 1) * (A.helped ? 1.4 : 1)), lo = xfLo(A) + 9, hi = xfHi(A) - 9;
+    for (const s of X.pl) {
+      s.t++;
+      if (s.st === 'fly') {
+        s.vy += s.g; s.x = clamp(s.x + s.vx, lo, hi); s.y += s.vy; if (s.t % 4 === 0) part(s.x, s.y - 4, { vx: 0, vy: -0.6, g: 0, life: 18, size: 1, color: '#ffb38a' });
+        const f = arenaFloorAt(A, s.x); if (s.vy > 0 && s.y >= f && s.y - s.vy <= f + 2) { s.y = f; s.st = 'spin'; s.t = 0; SFX.click(); AudioSys.tone(1480, 0.12, { type: 'triangle', vol: 0.08 }); dust(s.x, f, 2, 'rgba(255,255,255,.6)'); arenaLog(A, 'lies', { x: Math.round(s.x) }); }
+        else if (s.y > A.floorY + 4) { s.y = A.floorY; s.st = 'spin'; s.t = 0; }
+        else if (!P.dead && overlap(P, { x: s.x - 6, y: s.y - 7, w: 12, h: 7 })) { s.st = 'gone'; sparks(s.x, s.y, 6, ['#fff', '#cfe4ff']); hurt(s.x); }
+      } else if (s.st === 'spin') { if (s.t > life) { s.st = 'gone'; dust(s.x, s.y, 4, 'rgba(255,255,255,.6)'); SFX.click(); } }
+      else if (s.st === 'back') {   /* on its way to her: she catches every one, wherever she stands */
+        const u = Math.min(1, s.t / s.tf), tx = b.x + b.w / 2, ty = this.tray(b) - X.n * 4; s.x = lerp(s.x0, tx, u); s.y = lerp(s.y0, ty, u) - Math.sin(u * Math.PI) * 34;
+        if (u >= 1) {
+          s.st = 'gone'; X.n++; X.wob = 40; SFX.gift(); sparks(tx, ty, 8, ['#fff', '#ffd1e4', '#f6c445']); arenaLog(A, 'caught', { n: X.n }); const need = this.NEED[b.phase - 1];
+          if (X.n >= need) { X.lost = X.n; X.tip = 80; for (let k = 0; k < X.n; k++) part(tx + rand(-6, 6), ty + k * 4, { vx: rand(-2.4, 2.4), vy: rand(-3.4, -1), g: 0.16, life: 60, size: 4, color: k % 2 ? '#ffffff' : '#cfe4ff' }); SFX.thud(); X.pl = []; cfWon(A, tx, ['WHOA! TOO MANY!', 'CLATTER! CRASH!', 'I GIVE UP!'][b.phase - 1]); return; }
+          pop(cfX(A, tx), ty - 16, X.n === 1 ? 'GOT IT!' : need - X.n === 1 ? 'ONE MORE...' : X.n + ' PLATES!', 46, '#ffd1e4');
+        }
+      }
+    }
+    X.pl = X.pl.filter((s) => s.st !== 'gone');
+  },
+  tray: (b) => b.y - 14,
+  kick(A, box) {
+    const X = A.xf, b = A.boss; if (A.state !== 'fight' || b.state === 'hurt') return;
+    for (const s of X.pl) {
+      if (s.st !== 'spin' && s.st !== 'fly' || !overlap(box, { x: s.x - 8, y: s.y - 12, w: 16, h: 12 })) continue;
+      s.st = 'back'; s.t = 0; s.x0 = s.x; s.y0 = s.y; s.tf = Math.round(clamp(Math.abs(b.x + b.w / 2 - s.x) / 5, 22, 52)); SFX.pop(); AudioSys.tone(1175, 0.14, { type: 'triangle', vol: 0.12 }); sparks(s.x, s.y - 4, 8, ['#fff', '#7be3a3']); hitStop = 2; arenaLog(A, 'kicked');
+    }
+  },
+  plate(x, y, hot, a) {   /* a plate from the side; a: how it leans (it spins on its rim) */
+    x = Math.round(x); y = Math.round(y); const w = 10, h = Math.round(Math.abs(Math.sin(a)) * 11) + 3, R = (c, q, r, u, v) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x + q, y - r, u, Math.max(1, v), 0, 0, 6.284); ctx.fill(); }, c = h / 2 + 1;
+    R('#1b1220', 0, c, w + 1, c + 1); R(hot ? '#ff8a5c' : '#ffffff', 0, c, w, c); if (h > 4) { R(hot ? '#e0402c' : '#ff9ac4', 0, c, w - 2, c - 1.5); R(hot ? '#ffb45c' : '#eef4ff', 0, c, w - 4, c - 2.6); }
+  },
+  back(A, cx) {
+    const X = A.xf; for (const s of X.pl) if (s.st === 'fly') { const f = arenaFloorAt(A, s.tx), p = 0.45 + Math.abs(Math.sin(frame / 5)) * 0.4; ctx.fillStyle = 'rgba(10,8,30,.4)'; ctx.beginPath(); ctx.ellipse(s.tx - cx, f - 1, 9, 3, 0, 0, 6.284); ctx.fill(); ctx.strokeStyle = 'rgba(255,80,80,' + p.toFixed(2) + ')'; ctx.beginPath(); ctx.ellipse(s.tx - cx, f - 1, 11, 4, 0, 0, 6.284); ctx.stroke(); }
+  },
+  front(A, cx) {
+    const X = A.xf, b = A.boss; if (X.tip > 0) X.tip--;
+    for (const s of X.pl) {
+      if (s.st === 'fly') { glowDisc(s.x - cx, s.y - 4, 18, 'rgba(255,90,50,.9)', 1); this.plate(s.x - cx, s.y, true, 0.35 + Math.sin(s.t / 3) * 0.2); }
+      else if (s.st === 'back') { glowDisc(s.x - cx, s.y - 4, 12, 'rgba(160,255,200,.7)', 0.7); this.plate(s.x - cx, s.y, false, s.t / 3); }
+      else { const old = s.t > 170 && frame % 10 < 4; if (!old) { glowDisc(s.x - cx, s.y - 5, 15, 'rgba(255,255,220,.6)', 0.8); this.plate(s.x - cx, s.y, false, 0.9 + Math.sin(s.t / 4) * 0.5); } ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(s.x - cx, s.y - 5, 11, s.t / 5, s.t / 5 + 0.9); ctx.arc(s.x - cx, s.y - 5, 11, s.t / 5 + 3.1, s.t / 5 + 3.1); ctx.stroke(); }
+    }
+    if (A.state !== 'fight' || b.state === 'wait' || b.state === 'hurt') return;
+    /* the tray over her head and the tower on it: the higher, the more it sways */
+    const x = b.x + b.w / 2 - cx, y = this.tray(b), sway = (X.n + 1) * 0.55 * Math.sin(frame / 9) * (X.wob > 0 ? 1.8 : 1), R = cfR(x, y, 1);
+    R('#1b1220', -13, 0, 27, 5); R('#c8d0e0', -12, 1, 25, 3); R('#ffffff', -12, 1, 25, 1); R('#1b1220', 8, 4, 4, 9); R('#d8a070', 9, 4, 2, 9);
+    for (let k = 0; k < X.n; k++) { const q = Math.round(sway * k / 3), Y = -4 - k * 4; R('#1b1220', -11 + q, Y, 23, 5); R(k % 2 ? '#ff8fbe' : '#ffffff', -10 + q, Y + 1, 21, 3); R(k % 2 ? '#ffd1e4' : '#ffffff', -10 + q, Y + 1, 21, 1); R(k % 2 ? '#d85a92' : '#b8c4dc', -10 + q, Y + 3, 21, 1); }
+    const need = this.NEED[b.phase - 1], top = -3 - need * 4; ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 16, y + top); ctx.lineTo(x + 16, y + top); ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = '#ffd86a'; ctx.setLineDash([4, 2]); ctx.beginPath(); ctx.moveTo(x - 14, y + top); ctx.lineTo(x + 14, y + top); ctx.stroke(); ctx.setLineDash([]);   /* (this high it falls) */
+  },
+  tells(A, cx) {
+    const X = A.xf; if (A.state !== 'fight' || A.boss.state === 'hurt' || P.dead) return; const pc = xfPc(), s = X.pl.filter((q) => q.st === 'spin').sort((a, b) => Math.abs(a.x - pc) - Math.abs(b.x - pc))[0]; if (s) xfArrow(s.x - cx, s.y - 16, 'KICK IT');
+  },
+  bot(A) {
+    const X = A.xf, b = A.boss, pc = xfPc(); if (b.state === 'hurt') return { dir: 0 }; let dir = 0, jump = false, kick = false;
+    const s = X.pl.filter((q) => q.st === 'spin' && Math.abs(q.y - (P.y + P.h)) < 60).sort((a, c) => Math.abs(a.x - pc) - Math.abs(c.x - pc))[0], fly = X.pl.filter((q) => q.st === 'fly'), hot = (x) => fly.some((q) => { const e = (x - q.tx) * sign(q.vx || 1); return e < 27 && e > -58; }), ring = A.ring && Math.abs(A.ring.x - pc) < 62 ? A.ring : null;
+    if (s) { const d = s.x - pc; if (Math.abs(d) < 20 && Math.abs(s.y - (P.y + P.h)) < 8) { kick = P.face === (sign(d) || P.face); dir = kick ? 0 : sign(d); } else dir = sign(d); if (s.y < P.y + P.h - 20 && Math.abs(d) < 30) jump = true; }
+    else { const want = b.x + b.w / 2 + (pc < b.x + b.w / 2 ? -110 : 110), to = clamp(want, xfLo(A) + 30, xfHi(A) - 30); if (Math.abs(to - pc) > 10) dir = sign(to - pc); }
+    if (hot(pc)) { let best = pc, d = 1e9; for (let x = xfLo(A) + 8; x <= xfHi(A) - 8; x += 4) if (!hot(x) && Math.abs(x - pc) < d) { d = Math.abs(x - pc); best = x; } dir = Math.abs(best - pc) > 2 ? sign(best - pc) : 0; kick = false; const n = fly.find((q) => Math.abs(q.x - pc) < 30 && q.y > P.y - 4); if (n) kick = P.face === sign(n.x - pc); }
+    if (ring) { const bx = ring.x; dir = pc < bx ? -1 : 1; if (pc < xfLo(A) + 16) dir = 1; if (pc > xfHi(A) - 16) dir = -1; kick = false; }
+    if (cfComing(A, 10) || cfRun(A)) jump = true; if (cfRun(A)) dir = -b.dir;
+    return { dir: dir, jump: jump, kick: kick };
+  },
+  info: (X) => ({ n: X.n, pl: X.pl.map((s) => ({ x: Math.round(s.x), y: Math.round(s.y), st: s.st })) })
+};
+Object.assign(ARENA_KINDS.chenoa, {
+  xf: 'plates', bonk: 'WHOA!',
+  hint: 'Dodge her hot plates. Then <b>KICK</b> them back!',
+  next: ['🍽️ <b>TOO MANY PLATES!</b> ', '🍽️ <b>SHE STACKS THEM AGAIN!</b> '],
+  smarter: ['Up on a platform the shockwaves pass <b>UNDER</b> you!', 'It is the dinner RUSH! <b>Jump over her!</b>'],
+  phases: [
+    { walk: 0.65, windup: 56, rest: 50, tired: 46, pattern: ['toss', 'slam'], n: 2, speed: 1.15 },
+    { walk: 0.9, windup: 46, rest: 42, tired: 44, pattern: ['slam', 'toss', 'roll'], n: 3, speed: 1.3, feint: true, platforms: true },
+    { walk: 1.1, windup: 38, rest: 34, tired: 42, pattern: ['toss', 'slam', 'roll', 'charge', 'slam'], n: 3, speed: 1.45, feint: true, predict: true }
+  ]
+});
+/* ---------- World 5: BRONCO. He is not mean, he is scared of the fireworks, and music calms him down. Land on his back, whenever you can, and HOLD ON till the song is over:
+   every bang makes him buck to one side, the arrow says which way to lean. Falling off costs no heart, and the song waits where it stopped ---------- */
+XF.rodeo = {
+  SONG: [440, 550, 660], WILD: [2, 2, 2], PULL: [0.0145, 0.0185, 0.021], EVERY: [84, 70, 66],
+  NOTES: [523, 587, 659, 523, 659, 784, 659, 784, 880, 784, 659, 1047],   /* (twelve notes a song) */
+  fresh: () => ({ phase: 0, on: false, song: 0, lean: 0, side: 0, next: 0, run: 1, hop: 0, hopCd: 0, bale: null, baleT: 0, bang: null, note: -1, falls: 0, t: 0, wild: 1 }),
+  need(A, X) { return Math.round(this.SONG[X.phase - 1] * (tough().soft ? 0.9 : 1) / (A.helped ? 1.25 : 1)); },
+  tick(A, b, ph, X) {
+    X.t++; if (X.phase !== b.phase && b.state !== 'hurt') { X.phase = b.phase; X.song = 0; X.note = -1; X.wild = this.WILD[b.phase - 1]; }
+    if (X.bang && X.bang.t-- <= 0) X.bang = null; if (X.hopCd > 0) X.hopCd--;
+    if (X.on) { this.ride(A, b, ph, X); return; }
+    const was = b.state; cfMoves(A, ph); if (was === 'windup' && b.state !== 'windup' && b.state !== 'feint' && X.wild > 0) { X.wild--; }   /* (a round begins with a fright: he lets nobody near till he has let it out) */
+    if (b.state === 'hurt') { b.y = A.floorY - b.h; return; }
+    if (b.state === 'intro') { cfBump(A); return; }
+    /* on his back: from above, walking or running, any time */
+    if (!P.dead && !X.wild && P.vy > 0 && P.x + P.w > b.x - 2 && P.x < b.x + b.w + 2 && P.y + P.h >= b.y && P.y + P.h <= b.y + 14 && (P.prevBottom || 0) <= b.y + 9) {
+      X.on = true; X.lean = 0; X.side = 0; X.next = 34; X.run = b.face || 1; X.hop = 0; X.bale = null; X.baleT = 120; A.marks = []; A.ring = null; A.shots = A.shots.filter((s) => s.friendly); b.state = 'ride'; b.t = 0; b.feintAt = 0; SFX.spring(); arenaLog(A, 'mount');
+      pop(cfX(A, xfPc()), b.y - 44, X.song > 0 ? 'BACK ON! ♪' : 'YEE-HAW!', 50, '#7be3a3'); return;
+    }
+    cfTouch(A, 'TOO SPOOKED! DODGE FIRST');
+  },
+  buck(A, X, b) {   /* a bang in the sky, and he bucks: never twice as long to one side, never when a bale is close */
+    X.side = X.side ? -X.side : xfPc() * 7 % 2 > 1 ? 1 : -1; if (X.phase > 1 && Math.round(X.song / 7) % 3 === 0) X.side = -X.side; X.next = this.EVERY[X.phase - 1]; X.bang = { x: clamp(b.x + b.w / 2 + X.side * -60, xfLo(A) + 20, xfHi(A) - 20), y: A.floorY - 128, t: 34, c: pick(['#ff6fae', '#6fc8ff', '#f6c445', '#7be3a3']) };
+    AudioSys.noise(0.12, { freq: 500, vol: 0.07 }); arenaLog(A, 'buck', { side: X.side });
+  },
+  ride(A, b, ph, X) {
+    const lo = xfLo(A), hi = xfHi(A), v = cfFast(A, [1.3, 1.5, 1.6][b.phase - 1]); xfClock(b); b.inv = 2; b.flash = 0;
+    b.vx = X.run * v; b.x += b.vx; if (b.x < lo + 4) { b.x = lo + 4; X.run = 1; dust(b.x + 4, A.floorY, 5); } if (b.x > hi - b.w - 4) { b.x = hi - b.w - 4; X.run = -1; dust(b.x + b.w - 4, A.floorY, 5); } b.face = X.run;
+    /* a press of JUMP: both of them hop (over a hay bale, or for fun) */
+    if (X.hop > 0) { X.hop--; if (X.hop === 0) { dust(b.x + b.w / 2, A.floorY, 6); SFX.thud(); } } else if (P.vy < -1 && X.hopCd <= 0) { X.hop = 44; X.hopCd = 52; SFX.jump(); }
+    b.y = A.floorY - b.h - (X.hop > 0 ? Math.sin(X.hop / 44 * Math.PI) * 32 : Math.abs(Math.sin(X.t / 7)) * (X.side ? 6 : 2)); if (X.t % 9 === 0 && !X.hop) dust(b.x + b.w / 2 - X.run * 12, A.floorY, 1);
+    /* the hay bales of the last song */
+    if (b.phase === 3 && !X.bale && --X.baleT <= 0) { const x = b.x + b.w / 2 + X.run * 150; if (x > lo + 24 && x < hi - 24) { X.bale = { x: x, t: 0 }; X.side = 0; X.next = 200; X.lean *= 0.3; arenaLog(A, 'bale'); } }
+    if (X.bale) {
+      const d = (X.bale.x - b.x - b.w / 2) * X.run; X.bale.t++;
+      if (Math.abs(d) < 13 && A.floorY - b.y - b.h < 9) { for (let k = 0; k < 12; k++) part(X.bale.x + rand(-8, 8), A.floorY - rand(2, 14), { vx: rand(-1.6, 1.6), vy: rand(-2.4, -0.6), g: 0.12, life: 40, size: 2, color: k % 2 ? '#f0c850' : '#c89a30' }); X.bale = null; X.baleT = 140; this.off(A, b, X, 'OOPS! THE HAY!'); return; }
+      if (d < -24) { X.bale = null; X.baleT = 130; X.next = 24; SFX.gift(); pop(cfX(A, xfPc()), b.y - 44, 'OVER IT!', 40, '#7be3a3'); }
+    }
+    if (--X.next <= 0) { if (X.bale) X.next = 30; else this.buck(A, X, b); }
+    const l = input.left || padIn.left, r = input.right || padIn.right, press = (r ? 1 : 0) - (l ? 1 : 0), pull = this.PULL[b.phase - 1] * (tough().soft ? 0.72 : tough().more ? 1.18 : 1) / cfEase(A);
+    if (X.side) { if (press === -X.side) X.lean = X.lean * X.side > 0 ? X.lean - X.side * 0.05 : 0; else X.lean += X.side * pull * (press === X.side ? 1.6 : 1); } else X.lean *= 0.9;
+    P.x = b.x + b.w / 2 - P.w / 2 + X.lean * 11; P.y = b.y - P.h + 5 + Math.abs(X.lean) * 4; P.vx = 0; P.vy = 0; P.onGround = true; P.cuttable = false; P.coyote = 0;
+    if (P.dead) { X.on = false; return; }
+    if (Math.abs(X.lean) >= 1) { this.off(A, b, X, 'WHOA! HOP BACK ON!'); return; }
+    X.song++; const n = this.need(A, X), k = Math.floor(X.song / n * 12); if (k > X.note && k < 12) { X.note = k; AudioSys.tone(this.NOTES[k], 0.3, { type: 'triangle', vol: 0.15 }); part(b.x + b.w / 2, b.y - 20, { vx: rand(-0.4, 0.4), vy: -0.9, g: 0, life: 40, size: 2, color: '#fff3b0', glow: true }); }
+    if (X.song >= n) { X.on = false; X.bale = null; P.vy = -5.4; P.vx = -X.run * 1.5; P.y = b.y - P.h - 2; b.y = A.floorY - b.h; b.state = 'pace'; cfWon(A, b.x + b.w / 2, ['EASY, BOY!', 'GOOD BOY!', 'HE LOVES IT!'][b.phase - 1]); }
+  },
+  off(A, b, X, word) {
+    X.on = false; X.falls++; const s = sign(X.lean) || -X.run; X.lean = 0; X.side = 0; P.vy = -4.2; P.vx = s * 2.6; P.y = b.y - P.h - 2; P.inv = Math.max(P.inv, 70); b.y = A.floorY - b.h; b.state = 'recover'; b.t = 70; b.atk = 0; b.vx = 0; SFX.pop(); pop(cfX(A, xfPc()), b.y - 40, word, 70, '#9fe0ff'); arenaLog(A, 'off');
+  },
+  back(A, cx) {
+    const X = A.xf; if (X.bang) { const q = X.bang, u = 1 - q.t / 34, r = 6 + u * 26; ctx.globalAlpha = 1 - u; glowDisc(q.x - cx, q.y, r + 8, q.c, 0.8 * (1 - u)); ctx.globalAlpha = 1 - u; ctx.strokeStyle = q.c; ctx.lineWidth = 2; for (let k = 0; k < 12; k++) { const a = k / 12 * 6.284; ctx.beginPath(); ctx.moveTo(q.x - cx + Math.cos(a) * r * 0.6, q.y + Math.sin(a) * r * 0.6); ctx.lineTo(q.x - cx + Math.cos(a) * r, q.y + Math.sin(a) * r); ctx.stroke(); } ctx.lineWidth = 1; ctx.globalAlpha = 1; }
+    if (X.bale) { const x = X.bale.x - cx, R = cfR(x, A.floorY, 1), h = Math.min(15, X.bale.t * 2); ctx.fillStyle = 'rgba(10,8,30,.35)'; ctx.beginPath(); ctx.ellipse(x, A.floorY - 1, 13, 3, 0, 0, 6.284); ctx.fill(); R('#1b1220', -11, -h, 23, h); R('#e8b838', -10, -h + 1, 21, h - 1); R('#ffe27a', -10, -h + 1, 21, 2); for (let k = -8; k < 10; k += 4) R('#c8922a', k, -h + 4, 1, h - 5); R('#c84838', -5, -h, 2, h); R('#c84838', 5, -h, 2, h); }
+  },
+  front(A, cx) {
+    /* the song: twelve notes over the two of them */
+    const X = A.xf, b = A.boss; if (A.state !== 'fight' || !X.phase || b.state === 'hurt' || !X.on && X.song === 0) return; const n = this.need(A, X), x = clamp(Math.round(b.x + b.w / 2 - cx), 60, W - 60), y = Math.round(A.floorY - b.h - 51), done = X.song / n * 12, w = 104, R = cfR(x, y, 1);
+    R('#1b1220', -w / 2 - 2, -9, w + 4, 19); R('#fff6dc', -w / 2 - 1, -8, w + 2, 17); for (let k = 0; k < 4; k++) R('#d8c49a', -w / 2, -6 + k * 4, w, 1);
+    for (let k = 0; k < 12; k++) { const a = -w / 2 + 4 + k * 8.4, h = Math.round((this.NOTES[k] - 523) / 60), on = k < done, c = on ? (k >= done - 1 ? '#ff5a8a' : '#3f9a5a') : '#cfc2a4'; R(c, Math.round(a), 4 - h, 4, 3); R(c, Math.round(a) + 3, -3 - h, 1, 8); }
+  },
+  tells(A, cx) {
+    const X = A.xf, b = A.boss; if (A.state !== 'fight' || P.dead || b.state === 'hurt' || b.state === 'intro') return; const x = b.x + b.w / 2 - cx;
+    if (!X.on) { if (!X.wild && b.state !== 'windup' && b.state !== 'feint' && b.state !== 'charge') xfArrow(x, b.y - 8, 'HOP ON'); return; }
+    if (X.bale) { const d = (X.bale.x - b.x - b.w / 2) * X.run; xfArrow(X.bale.x - cx, A.floorY - 18, d < 52 ? 'JUMP!' : 'READY...', d < 52 ? '#ffe27a' : '#9fe0ff'); return; }
+    if (!X.side) return; const s = -X.side, late = Math.abs(X.lean) > 0.5, k = late && frame % 8 < 4 ? '#ff8a7a' : '#ffe27a', a = x + s * (34 + Math.round(Math.sin(frame / 5) * 2)), y = b.y - 6, big = late ? 2 : 0;
+    for (const [c, e] of [['#1b1220', 3], [k, 0]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(a + s * (15 + big + e), y); ctx.lineTo(a - s * e * 0.4, y - 12 - big - e); ctx.lineTo(a - s * e * 0.4, y - 5 - e * 0.5); ctx.lineTo(a - s * (11 + e), y - 5 - e * 0.5); ctx.lineTo(a - s * (11 + e), y + 5 + e * 0.5); ctx.lineTo(a - s * e * 0.4, y + 5 + e * 0.5); ctx.lineTo(a - s * e * 0.4, y + 12 + big + e); ctx.fill(); }
+  },
+  bot(A) {
+    const X = A.xf, b = A.boss, pc = xfPc(); if (b.state === 'hurt' || b.state === 'intro') return { dir: 0 };
+    if (X.on) { const d = X.bale ? (X.bale.x - b.x - b.w / 2) * X.run : 999; if (d > 0 && d < 42) { P.onGround = true; return { dir: 0, jump: true }; } return { dir: X.side && Math.abs(X.lean) > 0.2 ? -X.side : 0 }; }
+    const bc = b.x + b.w / 2, d = bc - pc, bad = cfUnder(A, 24); let dir = Math.abs(d) > 4 ? sign(d) : 0, jump = false;
+    if (P.onGround) { if (cfRun(A, 12)) { jump = true; dir = 0; } else if (cfComing(A, 10)) { jump = true; dir = 0; } else if (bad) { const s = cfSafe(A); dir = Math.abs(s - pc) > 3 ? sign(s - pc) : 0; } else if (b.state === 'charge') dir = -b.dir; else if (X.wild) dir = Math.abs(d) < 90 ? -sign(d) || 1 : 0; else if (Math.abs(d) < 44) jump = true; }
+    return { dir: dir, jump: jump };
+  },
+  info: (X) => ({ on: X.on, song: X.song, lean: Math.round(X.lean * 100) / 100, side: X.side, bale: X.bale ? Math.round(X.bale.x) : null, falls: X.falls, wild: X.wild })
+};
+Object.assign(ARENA_KINDS.bronco, {
+  xf: 'rodeo', bonk: 'EASY, BOY!', soon: 'EASY, BOY!',
+  hint: 'Hop on his back. <b>HOLD ON</b> till the song ends!',
+  next: ['🎵 <b>ONE SONG!</b> ', '🎵 <b>HE LIKES THIS ONE!</b> '],
+  smarter: ['He bucks harder now. Press where the <b>ARROW</b> points!', 'Hay bales! <b>JUMP</b> over them together!'],
+  phases: [
+    { walk: 0.7, windup: 50, rest: 44, tired: 40, pattern: ['rain', 'charge', 'rain'], n: 3, speed: 1.2 },
+    { walk: 0.95, windup: 43, rest: 36, tired: 38, pattern: ['roll', 'charge2', 'rain', 'rain'], n: 4, speed: 1.35, feint: true },
+    { walk: 1.15, windup: 37, rest: 28, tired: 36, pattern: ['wave', 'charge2', 'rain', 'roll', 'wave', 'rain'], n: 5, speed: 1.5, feint: true, predict: true }
   ]
 });
 /* THE CASTLES OF WORLDS 1 TO 7: end */

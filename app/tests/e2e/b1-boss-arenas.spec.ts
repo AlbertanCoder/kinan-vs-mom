@@ -241,7 +241,7 @@ test.describe('B1 · every boss is beaten by a fair scripted run, and gets smart
       /* phase 2 feints (and the real attack starts with a STOMP); phase 1 never does */
       expect(evs('feint').filter((e) => e.phase === 1)).toEqual([]);
       expect(evs('feint').filter((e) => e.phase >= 2).length).toBeGreaterThan(0);
-      for (const f of evs('feint')) expect(log[log.indexOf(f) + 1].ev).toBe('stomp');
+      for (const f of evs('feint')) expect(log.slice(log.indexOf(f) + 1).find((e) => ['stomp', 'windup', 'attack', 'hit'].includes(e.ev))?.ev).toBe('stomp');   /* (a castle's own happenings may lie between) */
       /* the befriend moment: the boss's kind words were played */
       expect(a.voiceLog.length).toBeGreaterThan(1);
       expect(errors).toEqual([]);
