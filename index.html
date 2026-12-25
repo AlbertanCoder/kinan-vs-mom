@@ -13306,6 +13306,42 @@ LONG_ROOMS['2-7'] = {
     [100, 11, 107, 11, ROOM_SKIN.body('#4a5c9c')], [102, 10, 105, 10, ROOM_SKIN.body('#6a84c8', 'SERVER')]]
 };
 /* ---- 2-7: done ---- */
+/* ---- 3-1 ---- */
+LONG_ROOMS['3-1'] = (() => {
+  const hen = (B, x, y, c, t, up) => { const p = up ? -Math.round(Math.abs(Math.sin(t / 3)) * 4) : 0; if (B.N) B.poly(ROOM_OUT, [x - 13, y - 17 + p, x - 3, y - 11 + p, x - 7, y - 2 + p]); B.poly(B.lit(c, -0.2), [x - 11, y - 15 + p, x - 3, y - 10 + p, x - 6, y - 3 + p]); B.ball(c, x, y - 7 + p, 8, 6); B.ball(c, x + 6, y - 14 + p, 4); B.R('#e8483c', x + 4, y - 20 + p, 5, 3); B.R('#ffb03c', x + 10, y - 14 + p, 3, 2); B.R('#e8483c', x + 9, y - 11 + p, 2, 3); B.R(ROOM_OUT, x + 7, y - 15 + p, 1, 2); B.R(B.lit(c, -0.25), x - 4, y - 8 + p - (up ? 3 : 0), 7, 3); B.R('#ffb03c', x - 2, y - 2 + p, 1, 2 - p); B.R('#ffb03c', x + 2, y - 2 + p, 1, 2 - p); };
+  const apple = (B, x, y) => { B.ball('#e8443c', x, y, 5); B.R('#6a3e28', x, y - 7, 1, 3); B.R('#6ac04a', x + 1, y - 7, 3, 2); };
+  const tree = (B, x, y, h, r) => { B.rod('#8a5a3c', x, y, x, y - h, 9); B.rod('#8a5a3c', x, y - h * 0.5, x + r * 0.6, y - h * 0.9, 4); B.rod('#8a5a3c', x, y - h * 0.45, x - r * 0.6, y - h * 0.8, 4); for (const [a, b, k] of [[-0.7, 0, 0.62], [0.7, 0.05, 0.6], [0, -0.4, 0.8], [-0.35, 0.3, 0.55], [0.4, 0.32, 0.55]]) B.ball(b > 0.2 ? '#4a9a44' : '#5cb04a', x + a * r, y - h + b * r, r * k, r * k * 0.8); };
+  return { haze: ['#a8d8e8', 0.12], old: ['#24402c', 0.18],
+    rooms: [
+      { c: [79, 102], still(B) {   /* THE HEN HOUSE: on legs, with a ladder and a round window */
+        for (let x = 4; x < 88; x += 17) { B.box('#f8f0e0', x, 160, 7, 32); B.poly('#f8f0e0', [x, 160, x + 3, 154, x + 7, 160]); } B.R('#e0d4c0', 0, 168, 92, 4); B.R('#e0d4c0', 0, 180, 92, 4); B.sign('FRESH EGGS', 20, 128, 60, 15, '#e8b03c', '#5a2a1a'); B.rod('#8a5a3c', 50, 143, 50, 158, 3);
+        B.box('#c8504a', 136, 66, 160, 78); for (let x = 136; x < 296; x += 10) B.R('#a83c40', x, 68, 1, 76); B.poly(ROOM_OUT, [118, 69, 216, 14, 314, 69]); B.poly('#8a5a4a', [123, 66, 216, 17, 309, 66]); B.poly('#a87058', [136, 60, 216, 18, 296, 60]); B.disc(ROOM_OUT, 216, 44, 10); B.disc('#ffe9b0', 216, 44, 8); B.R(ROOM_OUT, 215, 36, 2, 16); B.R(ROOM_OUT, 208, 43, 16, 2);
+        B.box('#5a2a30', 144, 104, 28, 40); B.box('#5a2a30', 260, 104, 28, 40); B.box('#5a2a30', 158, 70, 36, 26); B.box('#5a2a30', 238, 70, 36, 26); for (const [x, y, w] of [[144, 138, 28], [260, 138, 28], [158, 91, 36], [238, 91, 36]]) { B.R('#e8b83c', x, y, w, 5); for (let q = 0; q < w; q += 5) B.R('#fff0a0', x + q, y - 1 - q % 2, 3, 1); }
+        for (const x of [132, 212, 294]) { B.box('#8a5a3c', x, 160, 7, 32); } B.rod('#c88a54', 86, 192, 128, 146, 4); for (let q = 1; q < 5; q++) B.R('#8a5a3c', 88 + q * 8, 188 - q * 9, 9, 2);
+        B.box('#c88a54', 334, 164, 36, 28); B.R('#ffe07a', 338, 160, 28, 5); B.text('CORN', 344, 174, '#5a2a1a');
+      }, live(B, t, kx, ky, w, lit) { const H = [[156, 141, '#ffffff'], [175, 94, '#d88a4a'], [255, 94, '#ffffff'], [272, 141, '#5a4a5a']]; for (let q = 0; q < 4; q++) { const [x, y, c] = H[q]; if (lit.has(0, q)) { B.ball('#fff4e4', x + (q % 2 ? -14 : 14), y - 3, 3, 4); } hen(B, x, y - Math.round(Math.sin(t / 26 + q * 2) * 0.7), c, t, lit(0, q) > 0.2); } } },
+      { c: [103, 120], still(B) {   /* THE ORCHARD, and under it the cellar with the jam */
+        tree(B, 92, 176, 104, 40); tree(B, 186, 176, 118, 44); B.box('#b87a48', 128, 162, 26, 14); for (const x of [133, 141, 149]) B.ball('#e8443c', x, 161, 4);
+        B.R('#3a2430', 14, 192, 260, 34); B.fade(16, 192, 256, 32, ['#5a3a3c', '#3a2430']); for (const y of [205]) B.R('#a8704c', 66, y, 158, 3); for (const x of [66, 140, 222]) B.R('#8a5a3c', x, 192, 3, 32); B.ball('#e8a03c', 232, 217, 8, 7); B.ball('#e8a03c', 60, 219, 6, 5); B.ball('#8ac04a', 50, 221, 4);
+        B.sign('CELLAR', 4, 142, 44, 14, '#c88a54', '#3a1a10'); B.poly('#c88a54', [20, 158, 32, 158, 32, 166, 37, 166, 26, 177, 15, 166, 20, 166]);
+      }, live(B, t, kx, ky, w, lit) { for (const [q, x, y] of [[0, 88, 92], [1, 136, 134], [2, 184, 76], [3, 232, 142]]) { const k = lit(1, q); if (!lit.has(1, q) || k > 0.7) apple(B, x + Math.sin(t / 40 + q) * 1.2, y - (k > 0.7 ? (1 - k) * 30 : 0)); }
+        const n = lit.n(1); for (let q = 0; q < n; q++) apple(B, 134 + q * 5, 157 - (q % 2) * 4);
+        const C = ['#d83c5a', '#f0863c', '#7a4ac0', '#f0c03c', '#c83c8a']; [[88], [104], [136], [184], [200]].forEach(([x], q) => { const k = lit(2, q), y = 205 - Math.round(Math.abs(Math.sin(k * 20)) * 5 * k); B.box(C[q], x - 5, y - 10, 11, 10); B.R('#fff4dc', x - 5, y - 12, 11, 3); B.R('#ffffff', x - 3, y - 8, 2, 5); if (k) B.glow('rgba(255,220,150,.8)', x, y - 6, 22, k * 0.8); }); } },
+      { c: [121, 131], still(B) { for (const x of [70, 136]) { B.disc(ROOM_OUT, x, 180, 12); B.disc('#c8504a', x, 180, 11); B.disc('#6a3e38', x, 180, 8); for (let q = 0; q < 4; q++) { const a = q * Math.PI / 4; B.ln('#c8504a', x - Math.cos(a) * 9, 180 - Math.sin(a) * 9, x + Math.cos(a) * 9, 180 + Math.sin(a) * 9, 1); } B.disc('#ffd35c', x, 180, 2); }
+        B.rod('#8a5a3c', 160, 172, 172, 186, 4); B.sign('OVER OR UNDER?', 24, 112, 70, 14, '#f8f0e0', '#5a2a1a'); B.rod('#8a5a3c', 30, 126, 30, 192, 3); } },
+      { c: [242, 269], still(B) {   /* THE WINDMILL */
+        B.poly(ROOM_OUT, [172, 194, 184, 74, 232, 74, 244, 194]); B.poly('#f4ead8', [175, 192, 187, 76, 229, 76, 241, 192]); B.poly('#d8c8b4', [220, 192, 214, 76, 229, 76, 241, 192]); for (let y = 92; y < 190; y += 14) B.R('rgba(120,80,70,.18)', 180, y, 56, 1); B.poly(ROOM_OUT, [178, 78, 208, 48, 238, 78]); B.poly('#c8504a', [183, 76, 208, 51, 233, 76]);
+        B.box('#6a3e38', 198, 166, 20, 26); B.R('#ffd35c', 213, 178, 2, 3); for (const [x, y] of [[200, 132]]) { B.box('#8ad0f0', x, y, 15, 15); B.R('#fff4dc', x + 7, y, 1, 15); B.R('#fff4dc', x, y + 7, 15, 1); }
+        B.sign('THE LONG WAY UP', 20, 100, 76, 15, '#e8b03c', '#5a2a1a'); B.rod('#8a5a3c', 32, 115, 32, 192, 3); B.rod('#8a5a3c', 84, 115, 84, 192, 3);
+        for (const x of [292, 360]) B.rod('#8a5a3c', x, 86, x, 192, 4); B.box('#e8b03c', 410, 172, 34, 20); for (let q = 0; q < 8; q++) B.R('#b87c28', 412 + q * 4, 174 + (q * 5) % 14, 6, 1);
+      }, live(B, t) { const k = Math.sin(t / 50) * 4; B.R('#8a5a3c', 207, 36, 2, 13); B.poly('#d8504a', [209, 36, 224 + k, 40, 209, 44]); } }
+    ],
+    skin: [[85, 11, 86, 11, ROOM_SKIN.wood('#d89a60')], [87, 9, 97, 9, ROOM_SKIN.wood('#c88a54')],
+      [107, 11, 110, 11, (B, w, h) => { B.R(ROOM_OUT, 0, 0, w, h); B.R('#8a5236', 0, 5, w, h - 6); B.R('#58b83e', 0, 0, w, 5); B.R('#d8ff8a', 0, 0, w, 1); for (let x = 3; x < w; x += 9) { B.R('#6a3e2c', x, 9 + x % 4, 3, 1); B.R('#58b83e', x + 4, 5, 2, 2); } }], [112, 11, 116, 11, (B, w, h) => { B.R(ROOM_OUT, 0, 0, w, h); B.R('#8a5236', 0, 5, w, h - 6); B.R('#58b83e', 0, 0, w, 5); B.R('#d8ff8a', 0, 0, w, 1); for (let x = 3; x < w; x += 9) { B.R('#6a3e2c', x, 9 + x % 4, 3, 1); B.R('#58b83e', x + 4, 5, 2, 2); } }],
+      [124, 10, 130, 10, (B, w, h) => { B.R(ROOM_OUT, 0, 0, w, h); B.R('#e8b83c', 1, 0, w - 2, 9); B.R('#fff4b0', 0, 0, w, 1); for (let q = 0; q < w / 3; q++) B.R(q % 2 ? '#c88c2c' : '#ffe07a', 2 + q * 3, 2 + (q * 5) % 6, 3, 1); B.R('#c8504a', 1, 9, w - 2, h - 10); B.R('#f0887a', 1, 9, w - 2, 1); for (let x = 14; x < w; x += 16) B.R('#8a2c34', x, 9, 1, h - 10); }]]
+  };
+})();
+/* ---- 3-1: done ---- */
 /* (the longer levels: done) */
 const roomKept = { id: '', N: false, pics: new Map(), pens: {} };
 function roomPic(R, N, haze) {   /* the still part of one place: painted once, thrown away with the level */
@@ -28444,7 +28480,7 @@ const twCol = (x) => clamp(Math.floor(x / T), 0, L.w - 1);
      ['gear', col, row, radius, n, w, period, phase, look]     n seats on the rim of a wheel (a minus period turns it the other way)
      ['crumb', col, row, w, frames, look]                      gives way `frames` after he steps on it, and grows back
    They are movers of kind 'pad' (as in THE BIG CLIMBS), so carrying, landing, the reach check and the robot know them already.
-   Looks: cloud, puff, ice, brass, bob, wood, girder, wafer, bone, lantern, tray, cuckoo (RIDE_LOOK).
+   Looks: cloud, puff, ice, brass, bob, wood, girder, wafer, bone, lantern, tray, cuckoo, sail (a windmill's arms) (RIDE_LOOK).
    ============================================================ */
 const RIDE_GONE = 150;
 function rideBuild(a, base, tw) {
@@ -28470,7 +28506,7 @@ function rideBuild(a, base, tw) {
 }
 /* body, light edge, dark edge, trim */
 const RIDE_LOOK = { cloud: ['#eef4ff', '#ffffff', '#9fb0dc', '#c9d6f4'], puff: ['#c9d2ee', '#eef4ff', '#8494c4', '#a9b6de'], ice: ['#a8dcf6', '#f2fcff', '#4f8fc0', '#7cc0e6'], brass: ['#d9a53a', '#ffe7a0', '#7a5214', '#f6c445'], bob: ['#d9a53a', '#ffe7a0', '#7a5214', '#f6c445'],
-  wood: ['#a8743f', '#e0b070', '#4a2f18', '#6b4423'], girder: ['#e8923a', '#ffc987', '#8a4a14', '#5a5f6a'], wafer: ['#d9a066', '#ffe9c9', '#8a5428', '#ffffff'], bone: ['#e6dcc0', '#fffaf0', '#8f8468', '#c9b88a'], lantern: ['#c23a48', '#ffb0a0', '#5a1420', '#f6c445'], tray: ['#c9ced6', '#ffffff', '#6a7280', '#e8364b'], cuckoo: ['#7a4a2a', '#c98a4e', '#2f1a0e', '#f6c445'] };
+  wood: ['#a8743f', '#e0b070', '#4a2f18', '#6b4423'], girder: ['#e8923a', '#ffc987', '#8a4a14', '#5a5f6a'], wafer: ['#d9a066', '#ffe9c9', '#8a5428', '#ffffff'], bone: ['#e6dcc0', '#fffaf0', '#8f8468', '#c9b88a'], lantern: ['#c23a48', '#ffb0a0', '#5a1420', '#f6c445'], tray: ['#c9ced6', '#ffffff', '#6a7280', '#e8364b'], sail: ['#d8a468', '#ffe8c0', '#6a3e38', '#f8f0e0'], cuckoo: ['#7a4a2a', '#c98a4e', '#2f1a0e', '#f6c445'] };
 function rideDraw(m, x, y) {
   if (m.ride === 't4') { T4[m.toy.k].pad(m, x, y); return; }   /* a toy of Christmas World 4 */
   if (m.look === 'w3' || m.own) return;   /* (World 3's toys, and the climbs of Worlds 12-15, draw themselves) */
@@ -28510,6 +28546,12 @@ function rideBacks(cx) {   /* the wheels, the rods and the chains, behind everyt
   const tw = L.tw;
   for (const G of tw.gears || []) {
     const x = Math.round(G.x - cx), y = Math.round(G.y); if (x < -G.r - 40 || x > W + G.r + 40) continue;
+    if (G.look === 'sail') {   /* a windmill (3-1, 2026-12-25): a lath frame with cloth on one side of every arm */
+      const S = RIDE_LOOK.sail, b0 = (tw.t / G.per + G.ph) * 6.2832, at = (a, r, o) => [x + Math.sin(a) * r + Math.cos(a) * o, y - Math.cos(a) * r + Math.sin(a) * o], way = G.per < 0 ? 1 : -1;
+      for (let k = 0; k < G.n; k++) { const a = b0 + k / G.n * 6.2832, Q = [at(a, 14, 0), at(a, G.r - 5, 0), at(a, G.r - 5, 17 * way), at(a, 14, 17 * way)]; ctx.beginPath(); Q.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath(); ctx.fillStyle = S[3]; ctx.globalAlpha = 0.86; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = S[2]; ctx.lineWidth = 1; ctx.stroke();
+        ctx.beginPath(); for (let r = 24; r < G.r - 6; r += 10) { const p = at(a, r, 0), q = at(a, r, 17 * way); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); } ctx.stroke(); const e = at(a, G.r, 0); ctx.strokeStyle = S[2]; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(e[0], e[1]); ctx.stroke(); ctx.strokeStyle = S[0]; ctx.lineWidth = 3; ctx.stroke(); }
+      ctx.fillStyle = S[2]; ctx.beginPath(); ctx.arc(x, y, 9, 0, 6.284); ctx.fill(); ctx.fillStyle = S[1]; ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.284); ctx.fill(); ctx.fillStyle = '#d8504a'; ctx.beginPath(); ctx.arc(x, y, 3, 0, 6.284); ctx.fill(); continue;
+    }
     const C = RIDE_LOOK[G.look] || RIDE_LOOK.brass, a0 = (tw.t / G.per + G.ph) * 6.2832, N = Math.max(10, Math.round(G.r / 5)), r1 = G.r - 5, r0 = r1 - 7;
     ctx.fillStyle = C[2]; ctx.beginPath();
     for (let k = 0; k < N; k++) for (const [d, r] of [[0, r0], [0.18, r1], [0.5, r1], [0.68, r0]]) { const a = a0 + (k + d) / N * 6.2832; ctx.lineTo(x + Math.sin(a) * r, y - Math.cos(a) * r); }
