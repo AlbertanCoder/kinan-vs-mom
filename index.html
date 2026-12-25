@@ -22533,7 +22533,7 @@ function paperSlower() {
   if (!paperTop) toast('This game now has the <b>simpler look</b>, so it runs smoothly.', 3000);
 }
 function paperBridge() {
-  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, fighterPic: fighterPic, safe: (f) => smashSafe(f), driverPic: driverPic, crowdPics: crowdPics, raceCrowd: raceCrowd, itemPic: itemPic, youLabel: youLabel, fightPose: fightPose, poseWarm: poseWarm, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
+  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, fighterPic: fighterPic, safe: (f) => smashSafe(f), driverPic: driverPic, crowdPics: crowdPics, raceCrowd: raceCrowd, itemPic: itemPic, youLabel: youLabel, get barLow() { return PT + PB; }, fightPose: fightPose, poseWarm: poseWarm, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
 }
 function paperWarm() {
   if (paperP || paperNo || paperCap() < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
@@ -41587,23 +41587,31 @@ function tagAt(x, y, fn) {
   const C = smash.cam; ctx.save(); ctx.translate(0, C.top); ctx.scale(1 / C.z, 1 / C.z); fn(Math.round(x * C.z), Math.round((y - C.top) * C.z)); ctx.restore();
 }
 function smashTagLift(S) {
-  const u = inPaper ? 1 : 1.15 / S.cam.z;   /* (a name's size in the stage's own dots) */
+  /* a name's size in the stage's own dots (the paper look writes its own sizes: see X.tags there) */
+  const u = inPaper ? (VH > VW * 1.2 ? 1.4 : 1) / Math.max(S.cam.z * 0.82, Math.min(1, S.cam.z)) : 1.15 / S.cam.z;
   ctx.font = 'bold 8px "Pixelify Sans",monospace';
   const tags = S.fighters.filter((f) => !f.out && !(f.ko > 0) && f.x > -999).map((f) => {
     const you = !!youLabel(f);
-    return { f: f, you: you, x: f.x + f.w / 2, y: f.y + f.h - fighterImage(f).height - 4 - (f.shield > 0 ? 5 : 0),
-      w: (you ? YOU_TAG.w : ctx.measureText(f.name + ' ' + f.dmg + '%').width + 4) * u, top: (you ? YOU_TAG.top : 8) * u, bot: (you ? YOU_TAG.bot : 1) * u, lift: 0 };
+    if (f.tagDmg !== f.dmg) { if (f.dmg > (f.tagDmg || 0)) f.tagHit = S.t; f.tagDmg = f.dmg; }
+    return { f: f, you: you, hit: !you && f.tagHit != null && S.t - f.tagHit < 80 && S.t >= f.tagHit, x: f.x + f.w / 2, y: f.y + f.h - fighterImage(f).height - 4 - (f.shield > 0 ? 5 : 0),
+      w: (you ? YOU_TAG.w : ctx.measureText(f.name + ' ' + f.dmg + '%').width + 4) * u, top: (you ? YOU_TAG.top : 9) * u, bot: (you ? YOU_TAG.bot : 1) * u, lift: 0, dx: 0, on: 1 };
   });
-  tags.sort((a, b) => b.you - a.you || b.y - a.y || a.x - b.x);   /* yours first, then the lowest tag, stay put; the ones above move up */
+  /* yours first, then whoever was just hit, then the lowest: they stay put. (2026-12-25: with four or five in one spot the names piled up into a tower.) The others are only written
+     where there is room for them, or when they are hit, and then they stand beside each other, or one higher */
+  tags.sort((a, b) => b.you - a.you || b.hit - a.hit || b.y - a.y || a.x - b.x);
+  const own = tags.filter((a) => a.you).map((a) => ({ f: a.f, x: a.x, y: a.f.y + a.f.h, w: 22, top: a.f.h + 8, bot: 0, lift: 0, dx: 0 }));   /* (nor over him himself) */
   tags.forEach((a, i) => {
     if (a.you && i === 0) return;
+    const say = tags.slice(0, i).filter((b) => b.on).concat(own), over = (m) => say.find((b) => b.f !== a.f && Math.abs(a.x + a.dx - b.x - b.dx) < (a.w + b.w) / 2 + m && a.y - a.lift - a.top < b.y - b.lift + b.bot + m && b.y - b.lift - b.top < a.y - a.lift + a.bot + m);
+    if (!a.you && !a.hit && tags.length > 2 && S.state !== 'countdown' && over((a.f.tagOn == null ? 1 : a.f.tagOn) > 0.5 ? 0 : 7)) { a.on = 0; return; }
     for (let n = 0; n < 8; n++) {
-      const over = tags.slice(0, i).some((b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && a.y - a.lift - a.top < b.y - b.lift + b.bot && b.y - b.lift - b.top < a.y - a.lift + a.bot);
-      if (!over) break;
-      a.lift += 9 * u;
+      const b = over(0); if (!b) break;
+      const d = a.x + a.dx < b.x + b.dx ? -1 : 1, gap = (a.w + b.w) / 2 - Math.abs(a.x + a.dx - b.x - b.dx);
+      if (n < 2 && gap < 14 * u) a.dx += d * (gap + 1); else a.lift += 9 * u;
+      if (a.lift > 19 * u && !a.you && tags.length > 2) { a.on = 0; break; }   /* (further up nobody knows whose name it is) */
     }
   });
-  for (const a of tags) a.f.tagLift = (a.f.tagLift || 0) + (a.lift - (a.f.tagLift || 0)) * 0.35;
+  for (const a of tags) { const f = a.f, to = (k, v, q) => { f[k] = f[k] == null ? v : f[k] + (v - f[k]) * q; }; to('tagLift', a.lift, 0.35); to('tagDx', a.dx, 0.35); to('tagOn', a.on, 0.2); }
 }
 function drawFighterItems(f, sx, sy, w, h) {
   if (f.float > 0 && !(f.float < 90 && Math.floor(frame / 5) % 2)) {
@@ -41877,9 +41885,9 @@ function drawFighterTag(f) {
   if (f.out || f.ko > 0 || youLabel(f)) return;   /* yours is drawn last, over everything: drawYouTag */
   const c = SMASH_CHARS[f.who], img = fighterImage(f), w = img.width;
   const sx = Math.round(f.x + f.w / 2 - w / 2 - camX), sy = Math.round(f.y + f.h - img.height), tag = f.name + ' ' + f.dmg + '%';
-  tagAt(sx + w / 2, sy - 4 - (f.shield > 0 ? 5 : 0) - Math.round(f.tagLift || 0), (x, y) => {
+  tagAt(sx + w / 2 + Math.round(f.tagDx || 0), sy - 4 - (f.shield > 0 ? 5 : 0) - Math.round(f.tagLift || 0), (x, y) => {
     ctx.font = 'bold ' + (inPaper ? 8 : 9) + 'px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
-    if (!inPaper) { ctx.fillStyle = '#1b1220'; for (const [a, b] of [[1, 1], [-1, 0], [1, 0], [0, -1]]) ctx.fillText(tag, x + a, y + b); ctx.fillStyle = f.team ? TEAM_COLORS[f.team] : c.color; ctx.fillText(tag, x, y); }
+    if (!inPaper && !(f.tagOn < 0.05)) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * (f.tagOn == null ? 1 : f.tagOn); ctx.fillStyle = '#1b1220'; for (const [a, b] of [[1, 1], [-1, 0], [1, 0], [0, -1]]) ctx.fillText(tag, x + a, y + b); ctx.fillStyle = f.team ? TEAM_COLORS[f.team] : c.color; ctx.fillText(tag, x, y); ctx.globalAlpha = ga; }
     if (f.away) { ctx.fillStyle = '#1b1220'; ctx.fillText('reconnecting…', x + 1, y - 9); ctx.fillStyle = '#fff3b0'; ctx.fillText('reconnecting…', x, y - 10); }
     for (let k = 0; k < (f.ammo || 0); k++) { ctx.fillStyle = ['#ff6fae', '#f6c445', '#6fc8ff'][k % 3]; ctx.fillRect(x - 6 + k * 5, y - 13, 3, 3); }   /* popper shots left */
   });
@@ -41890,7 +41898,12 @@ function drawFighterTag(f) {
 function drawYouTag(f) {
   const lab = youLabel(f); if (!lab) return;
   const img = fighterImage(f), cx = Math.round(f.x + f.w / 2 - camX), sy = Math.round(f.y + f.h - img.height);
-  tagAt(cx, sy - 4 - (f.shield > 0 ? 5 : 0) - Math.round(f.tagLift || 0) + Math.round(Math.sin(frame / 7) * 1.5), (x, y) => youPlate(f, lab, x, y));
+  const C = smash.cam, mid = (f.y + f.h / 2 - C.top) * C.z, gone = mid < PT + PB + 1 || mid > H;   /* out of the picture: the arrow at the edge says YOU then */
+  if (!inPaper) smash.youAt = null; if (gone && !inPaper) return;
+  tagAt(cx, sy - 4 - (f.shield > 0 ? 5 : 0) - Math.round(f.tagLift || 0) + Math.round(Math.sin(frame / 7) * 1.5), (x, y) => {
+    if (!inPaper) { y = Math.max(y, PT + PB + 16); x = clamp(x, PL + 14, W - PR - 14); smash.youAt = { x: x, top: y - 14, foot: y }; }   /* never under the bars (2026-12-25: after every high jump YOU was gone, and he with it) */
+    youPlate(f, lab, x, y);
+  });
 }
 function youPlate(f, lab, cx, y) {
   const col = lab === 'P2' ? '#6fc8ff' : '#fff3b0';
@@ -41988,10 +42001,10 @@ function drawSinkDanger() {
 }
 function drawSmashBar() {
   /* along the TOP: the see-through buttons sit over the bottom corners on phones and tablets */
-  const S = smash, n = S.fighters.length, xl = Math.max(0, PL - 6), cw = Math.floor((W - xl - Math.max(0, PR - 6)) / n), y0 = PT;   /* (under the top bar, clear of the notch) */
+  const S = smash, n = S.fighters.length, x0 = Math.max(0, PL - 6), room = W - x0 - Math.max(0, PR - 6), cw = Math.min(Math.floor(room / n), PB > 30 ? 150 : 118), xl = x0 + Math.floor((room - cw * n) / 2), y0 = PT;   /* (under the top bar, clear of the notch. 2026-12-25: no wider than what is written in them, in the middle: two or three went from edge to edge, mostly empty, over the picture) */
   if (!inPaper) {
-  ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(0, 0, W, y0 + PB);
-  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(0, y0 + PB, W, 1);
+  ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(xl, y0, cw * n, PB);
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(xl, y0 + PB, cw * n, 1);
   }
   const mine = myFighter();
   S.fighters.forEach((f, k) => {
@@ -42026,22 +42039,25 @@ function drawDaylight(th) {
 /* someone out of the picture (knocked high, or far up a sinking tower): a little arrow in their colour at the edge,
    with their first letter */
 function drawOffscreen() {
-  const S = smash, C = S.cam, z = C.z, put = [];
+  smash.arrows = [];
+  const S = smash, C = S.cam, z = C.z, put = [], here = [];
+  for (const f of S.fighters) if (!(f.out || f.ko > 0 || f.x < -999)) { const x = (f.x + f.w / 2 - C.left) * z, y = (f.y + f.h / 2 - C.top) * z; if (x >= 0 && x <= W && y >= PT + PB + 1 && y <= H) here.push([x, y]); }
   for (const f of S.fighters) {
     if (f.out || f.ko > 0 || f.x < -999) continue;
-    const sx = (f.x + f.w / 2 - C.left) * z, sy = (f.y + f.h / 2 - C.top) * z;
+    const sx = (f.x + f.w / 2 - C.left) * z, sy = (f.y + f.h / 2 - C.top) * z, you = youLabel(f);
     if (sx >= 0 && sx <= W && sy >= PT + PB + 1 && sy <= H) continue;
-    let ax = clamp(sx, PL + 10, W - PR - 10), ay = clamp(sy, PT + PB + 12, H - 10);
-    for (let k = 0; k < 4 && put.some((q) => Math.abs(q[0] - ax) < 17 && Math.abs(q[1] - ay) < 17); k++) ax += ax > W / 2 ? -18 : 18;   /* two at one place stand next to each other */
-    put.push([ax, ay]); const ang = Math.atan2(sy - ay, sx - ax);
+    const low = sy > H; let ax = clamp(sx, PL + 10, W - PR - 10), ay = clamp(sy, PT + PB + 12, H - (low ? 7 : 10));
+    const full = () => put.some((q) => Math.abs(q[0] - ax) < 26 && Math.abs(q[1] - ay) < 17) || here.some((q) => Math.abs(q[0] - ax) < 11 * z + 14 && Math.abs(q[1] - ay) < 13 * z + 10), way = ax > W / 2 ? -1 : 1;
+    for (let k = 1; k < 14 && full(); k++) ax = clamp(clamp(sx, PL + 10, W - PR - 10) + (k % 2 ? 1 : -1) * way * Math.ceil(k / 2) * 14, PL + 10, W - PR - 10);   /* not on anybody (2026-12-25: at the bottom of a sinking stage it hid the fighters who stood there), and two next to each other */
+    put.push([ax, ay]); S.arrows = put; const ang = Math.atan2(sy - ay, sx - ax);
     ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang);
     ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -6); ctx.lineTo(-5, 6); ctx.closePath();
     ctx.lineWidth = 2; ctx.strokeStyle = '#1b1220'; ctx.stroke();
     ctx.fillStyle = f.team ? TEAM_COLORS[f.team] : SMASH_CHARS[f.who].color; ctx.fill();
     ctx.restore();
-    const lx = clamp(ax - Math.cos(ang) * 14, 8, W - 8), ly = clamp(ay - Math.sin(ang) * 14 + 3, PT + PB + 10, H - 3);
-    ctx.font = 'bold 9px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#1b1220'; ctx.fillText(f.name.charAt(0), lx + 1, ly + 1); ctx.fillStyle = '#fff'; ctx.fillText(f.name.charAt(0), lx, ly);
+    const lx = low ? ax + (ax > W / 2 ? -13 : 13) : clamp(ax - Math.cos(ang) * (you ? 20 : 14), you ? 14 : 8, W - (you ? 14 : 8)), ly = low ? H - 4 : clamp(ay - Math.sin(ang) * (you ? 18 : 14) + 3, PT + PB + 10, H - 3), word = you || f.name.charAt(0);   /* (at the bottom beside the arrow: half as high) */
+    ctx.font = 'bold ' + (you ? 11 : 9) + 'px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#1b1220'; for (const [a, b] of you ? [[1, 1], [-1, 0], [1, 0], [0, -1]] : [[1, 1]]) ctx.fillText(word, lx + a, ly + b); ctx.fillStyle = you ? (you === 'P2' ? '#6fc8ff' : '#ffd84a') : '#fff'; ctx.fillText(word, lx, ly);
   }
 }
 /* a taller picture: a room's wall goes on up to the top of the screen from its first plain row (the darkest of three rows: a speck of light in one of them would be a line) */
@@ -42072,17 +42088,22 @@ function drawSmashSteps() {
 function smashEye(cam) {
   const S = smash, me = myFighter(), tall = VH > VW * 1.2;
   if (!(L.sink || tall) || S.local2 || !me || me.out) { S.eye = null; return cam; }   /* (the simple look needs it just as much: he was 23 dots high on a phone) */
-  let z = Math.max(cam.z, tall ? 1.45 : paperFor(S) ? 1.08 : 1.28); const at = (q) => (q * VH - PY) / z, gone = me.ko > 0 || me.x < -999, E = S.eye;
-  let left = cam.left + W / cam.z / 2 - W / z / 2, top = L.sink ? cam.top + H / cam.z - H / z : GROUND * T - at(tall ? 0.64 : 0.8);
+  const now = performance.now(), E = S.eye, dt = E ? now - E.now : 1e9, cut = dt > 250 || Math.abs(S.t - (E ? E.t : 0)) > 30, gone = me.ko > 0 || me.x < -999;
+  let z = Math.max(cam.z, tall ? 1.45 : paperFor(S) ? 1.08 : 1.28), lo = 0, hi = 0;
+  /* held upright (2026-12-25: they were small, with a wall over them, and a rival was often outside): as close as everybody still fits in, slowly, and the floor low, just over the buttons */
+  if (tall && !gone) { const X = S.fighters.filter((f) => !(f.out || f.ko > 0 || f.x < -999) && (!L.sink || Math.abs(f.y - me.y) < 200)).map((f) => clamp(f.x + f.w / 2, AX() - 20, AX() + W + 20)); lo = Math.min(...X); hi = Math.max(...X); z = clamp(W / (hi - lo + 76), 1.36, L.sink ? 1.75 : 2.05); if (E && !cut) z = E.z + (z - E.z) * (1 - Math.exp(-dt / 700)); }
+  const at = (q) => (q * VH - PY) / z;
+  let left = cam.left + W / cam.z / 2 - W / z / 2, top = L.sink ? cam.top + H / cam.z - H / z : GROUND * T - at(tall ? 0.71 : 0.8);
   if (!gone) {
     const mx = me.x + me.w / 2, feet = me.y + me.h; let near = null, d = 1e9;
     S.fighters.forEach((f) => { if (f === me || f.out || f.ko > 0 || f.x < -999) return; const q = Math.hypot(f.x - me.x, f.y - me.y); if (q < d) { d = q; near = f; } });
     const go = near ? clamp((near.x - me.x) / 2, -W / z * 0.2, W / z * 0.2) : 0; left = clamp(mx + go - W / z / 2, AX() - 40, Math.max(AX() - 40, AX() + W + 40 - W / z));
-    if (L.sink) { top = feet - at(tall ? 0.58 : 0.66) + (near ? clamp((near.y - me.y) / 2, -24, 0) : 0); if (L.sink.y - feet < 190) top = Math.max(top, L.sink.y + 14 - at(tall ? 0.78 : 0.97)); }   /* the danger comes into view early */
+    if (tall && (hi - lo + 60) * z <= W) left = (lo + hi) / 2 - W / z / 2;
+    if (L.sink) { top = feet - at(tall ? 0.63 : 0.66) + (near ? clamp((near.y - me.y) / 2, -24, 0) : 0); if (L.sink.y - feet < 190) top = Math.max(top, L.sink.y + 14 - at(tall ? 0.78 : 0.97)); }   /* the danger comes into view early */
     top = Math.min(top, me.y - 24 - at(tall ? 0.24 : 0.3));
   } else { z = cam.z; left = cam.left; top = cam.top; }   /* knocked out: he watches the whole stage until he is back */
-  const now = performance.now(), dt = E ? now - E.now : 1e9, k = dt > 250 || Math.abs(S.t - (E ? E.t : 0)) > 30 ? 1 : 1 - Math.exp(-dt / 190);
-  S.eye = E && k < 1 ? { left: E.left + (left - E.left) * k, top: E.top + (top - E.top) * k, z: E.z + (z - E.z) * k } : { left: left, top: top, z: z }; S.eye.now = now; S.eye.t = S.t;
+  const k = cut ? 1 : 1 - Math.exp(-dt / 190);
+  S.eye = E && k < 1 ? { left: E.left + (left - E.left) * k, top: E.top + (top - E.top) * k, z: tall ? z : E.z + (z - E.z) * k } : { left: left, top: top, z: z }; S.eye.now = now; S.eye.t = S.t;
   return S.eye;
 }
 function drawSmashNow() {
@@ -42139,7 +42160,8 @@ function drawSmashView(cam) {
   drawSmashShots();
   smashTagLift(S);
   if (!inPaper) for (const f of S.fighters) drawYouRing(f);
-  for (const f of S.fighters) drawFighter(f);
+  const order = S.fighters.filter((f) => !youLabel(f)).concat(S.fighters.filter((f) => youLabel(f)));   /* he himself stands in front of everybody (2026-12-25: he was behind all of them) */
+  for (const f of order) drawFighter(f);
   for (const f of S.fighters) drawFighterTag(f);
   drawSuperFx();
   if (!inPaper) {
@@ -47076,7 +47098,8 @@ window.__k11 = window.__k11DevOnly() ? {
       sink: L && L.sink ? { kind: L.sink.kind, y: Math.round(L.sink.y), wait: L.sink.wait, cleared: L.sink.cleared } : null, cam: { left: Math.round(smash.cam.left), top: Math.round(smash.cam.top), z: Math.round(smash.cam.z * 100) / 100 },
       drops: smash.drops.map((d) => ({ kind: d.kind, x: Math.round(d.x), y: Math.round(d.y), landed: !!d.landed, life: d.life })) } : null),
     eye: () => (smash && smash.eye ? { left: smash.eye.left, top: smash.eye.top, z: smash.eye.z } : null),   /* where the paper picture looks from, when it isn't the camera of the rules */
-    count: () => (smash ? smashCountBox() : null), more: () => (smash ? { watch: !!smash.watch, practice: smash.practice, safe: smash.fighters.map(smashSafe), guard: smash.fighters.map((f) => f.guard), move: smash.fighters.map((f) => (f.move ? f.move.id : '')) } : null),
+    count: () => (smash ? smashCountBox() : null), tags: () => (smash ? { you: smash.youAt || null, bars: PT + PB, on: smash.fighters.map((f) => (f.tagOn == null ? 1 : f.tagOn)), arrows: smash.arrows || [], front: smash.front } : null),   /* what the last picture showed: where YOU stood, whose names, the arrows; front (paper look): how near each of them stood */
+    more: () => (smash ? { watch: !!smash.watch, practice: smash.practice, safe: smash.fighters.map(smashSafe), guard: smash.fighters.map((f) => f.guard), move: smash.fighters.map((f) => (f.move ? f.move.id : '')) } : null),
     drop: (kind, x) => !!(smash && spawnDrop(kind, x)),
     tweak: (slot, o) => { const f = smash && smash.fighters[slot]; if (f) Object.assign(f, o); return !!f; },
     set: (o) => { if (smash) Object.assign(smash, o); return !!smash; },
