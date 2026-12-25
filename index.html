@@ -36290,6 +36290,7 @@ Object.assign(Music.tracks, {
 if (window.__k11DevOnly && window.__k11DevOnly()) window.__nye = {   /* for the tests and the pictures: development pages only */
   screen: (o) => nyeScreen(o), film: (n) => new Promise((r) => nyeFilm(n, r)), filmState: () => NYF.on && { name: NYF.on.name, i: NYF.on.i, n: NYF.on.scenes.length, t: NYF.on.t, log: NYF.on.log.slice(), err: NYF.on.err || null }, filmStep: (s) => { const F = NYF.on; if (!F) return; F.hold = true; for (let k = Math.round(s * 30); k > 0 && !F.over; k--) F.step(1 / 30); }, filmHop: () => NYF.on && NYF.on.hop(), filmTo: (i) => { const F = NYF.on; F.hold = true; F.subUntil = 0; F.i = i - 1; F.next(); },
   draw: (c, fn) => { const k = ctx, p = P, x = camX; ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false; camX = 0; if (!P) P = { x: 0, y: 0, vx: 0, vy: 0, face: 1, anim: 0 }; try { new Function('ctx', 'nyeWho', 'nyeVader', 'nyeLaggy', 'nyStar', 'P', fn)(ctx, nyeWho, nyeVader, nyeLaggy, nyStar, P); } finally { ctx = k; P = p; camX = x; } },
+  lite: (v) => { progress.lite = !!v; }, fw: () => FW, films: () => Object.keys(NYE_FILMS), lines: () => NYE_LINES, clean: (o) => nyeClean(o),
   save: () => progress.nye, set: (o) => { progress.nye = nyeClean(o); save(); }, look: () => nyeLookGive(), P: () => P, L: () => L, foes: () => foes, setFrame: (n) => { frame = n; }, tough: (t) => { progress.tough = t; }
 };
 /* ==== NYE BLOCK END ==== */
