@@ -145,10 +145,11 @@ test('a level from before stays as it was; a copy of it takes the new pieces', a
   await press(page, '#bMore'); await expect(page.locator('#xRenew')).toHaveCount(1); await press(page, '#xNo'); await press(page, '#bDone');
   expect((await builds(page))[0]).toEqual(OLD);
   await page.evaluate(() => (window as unknown as Win).__k11.builder.edit(0)); await press(page, '#bMore'); await press(page, '#xRenew'); await press(page, '#xOk');
-  const [a, c] = await builds(page); expect(a).toEqual(OLD); expect(c.e).toBe(2); expect(c.x!.t).toEqual([['flag', 25, 10, 1, 1]]); expect(c.checkpoint).toBeUndefined(); expect(c.foes).toEqual(OLD.foes);
-  /* the old jump in the old one, the new jump in the new one */
+  const [a, c] = await builds(page); expect(a).toEqual(OLD); expect(c.e).toBe(2); expect(c.x!.t).toEqual([]); expect(c.checkpoint, 'it comes along as it is').toEqual(OLD.checkpoint); expect(c.foes).toEqual(OLD.foes);
+  /* the old jump in the old one and in its copy (2026-12-25: he copied a level and could not get up his own steps any more); a level made new has the new jump */
+  await page.evaluate(() => (window as unknown as Win).__k11.builder.make('short'));
   const jump = (k: number) => page.evaluate((n) => { const q = (window as unknown as Win).__k11; q.freeze(true); q.builder.play(n, { safe: true }); q.step(80, { jump: false }); const y0 = q.where().y; let top = y0; for (let i = 0; i < 70; i++) { q.step(1, { tapJump: i === 0, jump: true }); top = Math.min(top, q.where().y); } q.freeze(false); return (y0 - top) / 16; }, k);
-  const h = [await jump(0), await jump(1)]; expect(h[0]).toBeGreaterThan(4.8); expect(h[1]).toBeGreaterThan(4); expect(h[1]).toBeLessThan(4.7);
+  const h = [await jump(0), await jump(1), await jump(2)]; expect(h[0]).toBeGreaterThan(4.8); expect(h[1]).toBe(h[0]); expect(h[2]).toBeGreaterThan(4); expect(h[2]).toBeLessThan(4.7);
 });
 
 test.describe('no internet', () => {
