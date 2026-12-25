@@ -1119,7 +1119,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .mitem.big::after{content:attr(data-sub);font:700 14px/1.15 var(--read);letter-spacing:0;opacity:.95;min-height:1.15em}
 .mbig{flex:1 1 auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-height:300px}
 .msmall{display:flex;flex-wrap:wrap;--g:10px;gap:var(--g)}
-.msmall .mitem{flex:1 1 calc((100% - (var(--n,3) - 1)*var(--g))/var(--n,3) - 1px);min-width:0;justify-content:flex-start;text-align:left}
+.msmall .mitem{flex:1 1 calc((100% - (var(--n,3) - 1)*var(--g))/var(--n,3) - 1px);min-width:0;justify-content:flex-start;text-align:left}.menu.racing #resetKartBtn{order:-1}.menu.racing #restartBtn{order:9}:is(.menu,.screen) :is(.btn,.mitem).sure.sure{--c:var(--gold);color:#241a05}
 #menuMain{justify-content:space-between}
 .mparty{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}.mparty .wide{grid-column:1/-1;align-self:start}#menuParty .mparty{margin:auto 0;flex-basis:300px;max-height:350px}
 .mhint{margin:0;font:600 13px var(--read)}.menu .tiny{font-family:var(--read);font-size:14px}
@@ -1236,7 +1236,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .friendrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:stretch}.friendrow .friendbtn{margin:0;min-width:0;max-width:none;width:auto}
 .friendbtn small{font-size:12.5px;color:#e6e4f6}
 .howto{gap:10px;grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}.howto li{padding:12px;background:var(--sign);border:3px solid var(--ink);border-radius:0;font-size:15.5px;font-weight:600;line-height:1.4}.howto li .uipic{flex:none;width:36px;height:auto}
-.howto .autorun{min-height:44px;margin-top:6px;padding:4px 10px;font-size:15px;display:flex;width:max-content}
+.hsp{display:grid;gap:2px;margin-top:5px}@media (min-width:560px){.howto li.hwide{grid-column:1/-1}.hwide>span{flex:1}.hsp{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 14px}.hsp b{display:block}}@media (max-width:559px){.howto .hwide{order:1}.howto .hwide~li:nth-last-child(-n+2){order:2}}.howto .autorun{min-height:44px;margin-top:6px;padding:4px 10px;font-size:15px;display:flex;width:max-content}
 .credits{font-weight:600}
 .askscr{justify-items:center;text-align:center}.askrow{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}.askrow .btn{min-height:60px;padding:8px 24px 10px;font-size:20px}
 .pager .btn{min-width:56px;min-height:48px}.pager .pgn{font:700 14px var(--read)}
@@ -1334,6 +1334,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 @media (max-height:500px){.screen .arenarow.pics{gap:7px}@media (min-width:560px){.screen .arenarow.pics{grid-template-columns:repeat(var(--pc),minmax(0,1fr))}}:is(.screen) .picbtn{height:calc((100svh - 166px)/var(--pr,2) - 7px);padding-bottom:4px}.picbtn .pn{font-size:12.5px;padding:2px 6px}:is(.screen) .kartpick img{width:auto;max-width:86%;height:clamp(28px,70svh - 222px,60px)}.screen .pickbtn .kstat{line-height:1.12}.kopts{gap:6px 14px}.kopts small{font-size:11.5px}.kopts .opt>b:first-child{min-width:0}.pbest{font-size:11px;top:2px;right:2px;padding:1px 4px}}
 @media (max-height:500px) and (max-width:800px){.screen .arenarow.pics{grid-template-columns:repeat(var(--sc),minmax(0,1fr))}:is(.screen) .picbtn{height:calc((100svh - 166px)/2 - 7px)}.kartpick .pstats:not(.kstat) i{display:none}.kopts{gap:6px 9px}.kopts .opt{gap:6px}:is(.screen) .kopts .opt>b:first-child{font-size:14.5px}.kopts small{font-size:11px}:is(.screen) .kopts .arenabtn{padding:4px 8px 7px}}
 @media (max-height:500px){.gcast{--z:3;--ph:72px;padding:6px 6px 6px}.gpic{margin-bottom:4px;border-bottom-width:5px}.gcast b{font-size:16px}.gcast small{font-size:12px;line-height:1.1}.screen .gcast+.lede{font-size:14.5px;line-height:1.2}.ghome .mitem.big{min-height:84px}.ghome .mitem.big::before{min-height:28px;max-height:44px}.bempty{padding:6px 12px}.scrhead~.scrv .bnew{gap:8px}.bnew .btn,.bnew select{min-height:44px;font-size:14.5px}.bnew>b{min-width:112px;font-size:16px}.bnew select{max-width:250px}.scrhead h1.title .t2 small{white-space:nowrap}}
+@media (max-height:500px) and (max-width:800px){.screen .howto li{font-size:12.5px;line-height:1.32;padding:6px 8px;gap:8px}.howto li .uipic{width:28px}.hsp{column-gap:9px}}
 @media (max-height:500px) and (max-width:700px){.kopts small{display:none}:is(.screen) .kopts .opt>b:first-child{font-size:13.5px}.screen .pickbtn .kstat{gap:0 4px;font-size:10.5px}.picbtn .pn{font-size:11.5px;padding:2px 4px}}
 @media (max-height:500px) and (max-width:600px){.screen .kartpick small,.screen .pickbtn .pstats{font-size:10.5px}.screen .pickbtn .kstat{font-size:9.5px;gap:0 2px}.kstat span{letter-spacing:-.09em}}
 @media (max-height:380px){.gcast{--z:2;--ph:48px}.gcast small{font-size:11.5px}.ghome .mitem.big{min-height:76px;padding:4px 6px 7px}.bnew .btn{padding:4px 12px 6px}}
@@ -1474,7 +1475,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
       <div class="mgrid msmall" id="menuMore">
         <button class="mitem c-red" id="restartBtn" type="button" hidden>Restart level</button>
         <button class="mitem c-red" id="s2QuitBtn" type="button" hidden title="Stop the test level here and send Shad your feedback">I'm done: send feedback</button>
-        <button class="mitem" id="resetKartBtn" type="button" hidden>Reset kart</button>
+        <button class="mitem c-map" id="resetKartBtn" type="button" hidden>Back on the road</button>
         <button class="mitem" id="jumpBtnP" type="button" title="Go straight to any world or level you have reached">Jump to a level</button>
         <button class="mitem c-xmas" id="bookBtn" type="button" hidden>Christmas book</button>
         <button class="mitem" id="settingsBtn" type="button">Settings</button>
@@ -10684,13 +10685,19 @@ applySubsVoices();
 /* captions for the soundtrack: one label whenever the music changes */
 const musicPlay0 = Music.play.bind(Music);
 Music.play = (name) => { if (name && name !== Music.name) caption('(♪ ' + ({ title: 'menu theme', stage: 'stage theme', boss: 'boss theme', final: 'finale theme', jingle: 'Jingle Bells', deck: 'Deck the Halls', july: 'beach music' }[name] || name + ' music') + ')'); return musicPlay0(name); };
-let againT = 0;
+/* a button that throws something away asks once: the first tap turns it gold ("Sure? Tap again") for four seconds. True: that was the second one */
+const SURE = 'Sure? Tap again';
+function sureTap(b) {
+  const gone = Date.now() - (b._sure || 0), t = [...b.childNodes].find((q) => q.nodeType === 3 && q.textContent.trim()) || b;
+  if (gone < 350) return false;   /* (a double tap is one tap) */
+  if (gone <= 4000) { sureOff(b); return true; }
+  SFX.click(); b._sure = Date.now(); b._was = t.textContent; t.textContent = SURE; b.classList.add('sure'); clearTimeout(b._sureT); b._sureT = setTimeout(() => sureOff(b), 4000); return false;
+}
+function sureOff(b) { clearTimeout(b._sureT); b._sure = 0; b.classList.remove('sure'); const t = [...b.childNodes].find((q) => q.nodeType === 3 && q.textContent.trim()) || b; if (t.textContent === SURE) t.textContent = b._was; }
 $('#restartBtn').addEventListener('click', () => {
-  if (Date.now() - againT < 350) return;   /* (a double tap is one tap) */
-  if (L && L.authored && isXmas(L.levelId) && !kart && !smash && !L.cleared && Date.now() - againT > 4000) {   /* Christmas: one slip of the thumb never costs him the whole level */
-    againT = Date.now(); SFX.click(); const b = $('#restartBtn'), t = [...b.childNodes].find((q) => q.nodeType === 3 && q.textContent.trim()) || b, was = t.textContent; t.textContent = 'Sure? Tap again'; setTimeout(() => { if (t.textContent === 'Sure? Tap again') t.textContent = was; }, 4000); return;
-  }
-  againT = 0; setPaused(false); SFX.click();
+  const xm = L && L.authored && isXmas(L.levelId) && !L.cleared, over = (kart && kartMe() && kartMe().done) || (smash && smash.state === 'over');
+  if ((kart || smash ? !over : xm) && !sureTap($('#restartBtn'))) return;   /* one slip of the thumb never costs him the whole level, race or fight */
+  setPaused(false); SFX.click();
   if (smash) { smashRematch(); return; }
   if (kart) { kartRestart(); return; }
   if (L && L.explorer) { startExplorer(L.explorer, true); return; }   /* the world map: walk it again */
@@ -10791,6 +10798,7 @@ const UI_ART = {
   pad: [['#5b63c4', 2, 5, 12, 5], ['#5b63c4', 1, 8, 4, 5], ['#5b63c4', 11, 8, 4, 5], ['#8a92ee', 2, 5, 12, 1], ['#f4f1e8', 4, 6, 1, 3], ['#f4f1e8', 3, 7, 3, 1], ['#e8364b', 12, 7, 1, 1], ['#f6c445', 10, 8, 1, 1], ['#7be3a3', 11, 6, 1, 1]],
   home: [['#c2323e', 7, 1, 2, 2], ['#c2323e', 5, 2, 6, 2], ['#c2323e', 3, 4, 10, 2], ['#c2323e', 1, 6, 14, 1], ['#c98a5a', 3, 7, 10, 8], ['#7a3024', 8, 9, 3, 6], ['#ffd98a', 4, 9, 3, 3], ['#f6c445', 9, 12, 1, 1]],
   again: [['#7be3a3', 4, 2, 7, 2], ['#7be3a3', 2, 4, 2, 8], ['#7be3a3', 4, 12, 8, 2], ['#7be3a3', 12, 8, 2, 4], ['#7be3a3', 10, 0, 2, 6], ['#7be3a3', 12, 1, 1, 4], ['#7be3a3', 13, 2, 1, 2]],
+  road: [['#2f9a52', 1, 5, 14, 10], ['#6fc8ff', 1, 1, 14, 4], ['#5b6275', 6, 5, 4, 3], ['#5b6275', 5, 8, 6, 3], ['#5b6275', 3, 11, 10, 4], ['#f4f1e8', 7, 6, 2, 2], ['#f4f1e8', 7, 9, 2, 2], ['#f4f1e8', 7, 12, 2, 3], ['#fff3b0', 11, 2, 2, 2]],
   book: [['#a8222f', 2, 1, 12, 13], ['#e8364b', 3, 1, 11, 12], ['#f4f1e8', 3, 13, 11, 1], ['#ff8a9a', 3, 1, 11, 1], ['#f6c445', 6, 4, 5, 1], ['#f6c445', 5, 6, 7, 1], ['#2f9a52', 8, 8, 1, 1], ['#2f9a52', 7, 9, 3, 1], ['#2f9a52', 6, 10, 5, 1]],
   flag: [['#8a5a34', 3, 1, 1, 14], ['#f4f1e8', 4, 2, 9, 6], ['#c9d8ea', 4, 7, 9, 1]],
   tree: [['#8a5a34', 7, 13, 2, 2], ['#2f9a52', 6, 3, 4, 3], ['#2f9a52', 4, 6, 8, 3], ['#2f9a52', 2, 9, 12, 4], ['#23783e', 2, 12, 12, 1], ['#23783e', 4, 8, 8, 1], ['#f6c445', 7, 1, 2, 2], ['#e8364b', 5, 7, 1, 1], ['#6fc8ff', 9, 7, 1, 1], ['#f6c445', 4, 10, 1, 1], ['#ff6fae', 8, 10, 1, 1], ['#e8364b', 11, 11, 1, 1]],
@@ -10841,7 +10849,7 @@ function uiPic(name) {
 const uiImg = (name) => '<img class="uipic" alt="" width="36" height="36" src="' + uiPic(name) + '">';
 function uiIco(q, url) { const e = typeof q === 'string' ? $(q) : q; if (e) { e.style.setProperty('--ico', 'url(' + url + ')'); e.classList.add('pi'); } }
 /* the pictures that never change */
-Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'home', restartBtn: 'again', s2QuitBtn: 'flag', resetKartBtn: 'again',
+Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'home', restartBtn: 'again', s2QuitBtn: 'flag', resetKartBtn: 'road',
   mapBtnP: 'map', shopBtn: 'bag', xmasMenuBtn: 'tree', smashBtn: 'glove', kartBtn: 'kart', buildBtn: 'brick', classicBtn: 'stick', autoRunBtn: 'shoe', tiltBtnP: 'kart', snd: 'sound', voicesBtn: 'talk', subsBtn: 'words',
   fxBtn: 'spark', buzzBtn: 'buzz', padSizeBtn: 'pad', padLightBtn: 'pad', moveSaveBtn: 'box', moveCopy: 'copy', moveEnter: 'pen', installBtnP: 'phone' }).forEach(([id, pic]) => uiIco('#' + id, uiPic(pic)));
 document.documentElement.style.setProperty('--lit', 'url(' + uiPic('candle') + ')'); document.documentElement.style.setProperty('--unlit', 'url(' + uiPic('out') + ')');
@@ -10975,11 +10983,11 @@ function menuGo(page) {
   if (page === 'party') partyRefresh();
   menuEl.dataset.page = page; menuArt(page);
 }
-/* what this menu offers here: Restart while a game runs, Reset kart in a race, the World map entry's words */
+/* what this menu offers here: Restart while a game runs, Back on the road in a race (first, and far from Restart, which is last there), the World map entry's words */
 function menuRefresh() {
   const g = inGame();
   $('#restartBtn').hidden = !g || !!((smash && smash.online && smash.online.role === 'client') || (kart && kart.online && kart.online.role === 'client'));   /* a joined online player can't restart for the room */
-  $('#resetKartBtn').hidden = !(g && kart);
+  $('#resetKartBtn').hidden = !(g && kart); menuEl.classList.toggle('racing', !!(g && kart)); ['#restartBtn', '#mapBtnP', '#titleBtnP'].forEach((q) => sureOff($(q)));
   const mb = $('#mapBtnP'); mb.textContent = g ? mb.textContent.replace(/^[^A-Za-z]+/, '') : 'World map';   /* (its picture is on the button: uiDress) */
   $('#jumpBtnP').hidden = !jumpAllowed(); $('#bookBtn').hidden = !(jumpXmas() || xmasDone() || xjN()) || !xmasOpen();
   $('#xmasMenuBtn').dataset.sub = xmasOpen() ? 'Four snowy mysteries' : 'Still wrapped. No peeking!';
@@ -11354,7 +11362,7 @@ $('#petsBtnP').addEventListener('click', () => {
   petsScreen(menuBackTo());
 });
 $('#shopBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); backpackScreen(back); });
-$('#howBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); howToScreen(back); });
+$('#howBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); if (kart || smash) { Music.play('title'); gameHow('howBack', kart ? 'Family Kart' : 'Family Brawl', kart ? KART_HOW : BRAWL_HOW, back); } else howToScreen(back); });   /* in a race the race's own help, in a fight the fight's */
 $('#introBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); cutIntro({ replay: true, back: back }); });
 /* World 11: the ending again (it shows once the ending has been seen) */
 $('#endingBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); if (!cutEnding({ replay: true, back: back }) && back) back(); });
@@ -36151,7 +36159,7 @@ function gameHome(back, name, right, cast, line, tiles) {
   el.screen.querySelector('.scrc').classList.add('fillscr');
 }
 function gameHow(back, name, cards, go) {
-  showScreen(scrHead(back, name + ' <small>How to play</small>') + '<ul class="howto">' + cards.map(([pic, words]) => '<li>' + uiImg(pic) + '<span>' + words + '</span></li>').join('') + '</ul>');
+  showScreen(scrHead(back, name + ' <small>How to play</small>') + '<ul class="howto">' + cards.map(([pic, words, cls]) => '<li' + (cls ? ' class="' + cls + '"' : '') + '>' + uiImg(pic) + '<span>' + words + '</span></li>').join('') + '</ul>');
   el.screen.querySelector('.scrc').classList.add('fillscr');
   $('#' + back).addEventListener('click', () => { SFX.click(); go(); });
 }
@@ -40539,7 +40547,8 @@ function kartUseItem(k) {
 }
 /* each family member's own special, like in Family Brawl; candles fill the meter */
 const KART_SPECIALS = {
-  kinan: { name: 'Party Popper Turbo', icon: '🎉' }, shad: { name: 'Construction Slam', icon: '🔨' }, chenoa: { name: 'Order Up!', icon: '🍽️' }, mom: { name: 'Laundry Lob', icon: '🧺' }, dad: { name: 'Hydro Vac', icon: '💨' }
+  kinan: { name: 'Party Popper Turbo', icon: '🎉', does: 'a long turbo; nothing hurts him' }, shad: { name: 'Construction Slam', icon: '🔨', does: 'jumps, and all close by spin' }, chenoa: { name: 'Order Up!', icon: '🍽️', does: 'throws three plates' },
+  mom: { name: 'Laundry Lob', icon: '🧺', does: 'laundry chases the one ahead' }, dad: { name: 'Hydro Vac', icon: '💨', does: 'pulls back whoever is ahead' }
 };
 function kartSpecial(k) {
   const K = kart, mine = k === kartMe(), fx = Math.cos(k.a), fy = Math.sin(k.a);
@@ -41027,9 +41036,9 @@ const KART_HOW = [
   ['wheel', 'Hold <b>GAS</b> to go and <b>BRAKE</b> to slow down (keep holding it to back up). Steer with ◀ ▶, or switch on <b>Tilt to steer</b>.'],
   ['shoe', 'Tap <b>HOP</b> to hop. Hold it while you turn to <b>drift</b>, and let go after the sparks: boost! Blue, orange, <b>pink</b>: the longer, the bigger.'],
   ['star', '<b>Tricks:</b> press GAS when the last light is on for a <b>quick start</b>. Stay close behind somebody for a <b>slingshot</b>. In the air over a ramp, tap HOP.'],
+  ['candle', 'Candles fill your <b>★ SPECIAL</b>. Everybody has a different one:<span class="hsp">' + KART_ORDER.map((w) => '<span><b>' + KART_SPECIALS[w].icon + ' ' + KART_DRIVERS[w].name + '</b> ' + KART_SPECIALS[w].does + '</span>').join('') + '</span>', 'hwide'],
   ['gift', '<b>ITEM</b> uses what a gift box gave you: 🍰 a speed boost, 🎂 three of them, 🍌 banana peel, 🎈 water balloon, 🧁 sticky frosting, 🎉 chases the one ahead, ⭐ birthday star.'],
-  ['candle', 'Candles fill your <b>★ SPECIAL</b>. Everybody has a different one: Mom has a laundry lob, Dad a hydro vac.'],
-  ['again', 'Stuck, or facing the wrong way? Open the menu and tap <b>Reset kart</b>, or press <b>R</b>.'],
+  ['road', 'Stuck, or facing the wrong way? Open the menu and tap <b>Back on the road</b>, or press <b>R</b>.'],
   ['globe', '<b>Online:</b> one player makes a room and gets a 4-letter code; everyone else types it in.']];
 function kartMenu() {
   partyFrom = ''; paperWarm();
