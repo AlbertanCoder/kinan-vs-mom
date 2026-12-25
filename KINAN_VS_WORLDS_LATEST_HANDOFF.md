@@ -2,6 +2,27 @@
 *Updated by whoever commits last. (Engine engineer — the cutscenes and the menu, 2026-10-28: the C2 commit carries this file.)*
 
 
+## 2026-12-25: Family Kart and Family Brawl in paper 3D (branch only, NOT live)
+Medium and High effects draw both games as cut paper in 3D: `fx/paper*.js`; Low and old devices keep the old look. His own stages and tracks can have an hour, weather, walls, road colours, laps and things: `builder/party.js`. Read `docs/BUILDER.md`.
+
+## 🧱 THE BIG EDITOR, STEP 6 (2026-12-25, same branch, NOT live)
+His own Family Brawl stages and Family Kart tracks he draws with a finger: `builder/party.js`, `docs/BUILDER.md`. All six steps are built.
+
+## 🧱 THE BIG EDITOR, STEP 5 (2026-12-25, same branch, NOT live; comes out with the New Year's Eve expansion)
+His own worlds (a map, a castle, a secret level) and sharing by code, QR picture or link: `builder/worlds.js`, `docs/BUILDER.md`. Step 6 is above.
+
+## 🧱 THE BIG EDITOR, STEP 4 (2026-12-25, same branch, NOT live; comes out with the New Year's Eve expansion)
+Rules (WHEN / IF / DO), spots, counters, six goals, a scene before and after, three lessons: `builder/rules.js`, `docs/BUILDER.md`. Step 5 is above.
+
+## 🧱 THE BIG EDITOR, STEP 3 (2026-12-25, same branch, NOT live; comes out with the New Year's Eve expansion)
+The Power view (tap anything, its card opens), the enemy maker, the power-up maker, the pixel paint, the World panel, five lessons: `builder/makers.js`, `docs/BUILDER.md`. Step 4 is above.
+
+## 🧱 THE BIG EDITOR, STEP 2 (2026-12-24, same branch, NOT live)
+The boss maker, the 🤖 robot that tries his boss, the ⚖ weight meter and two lessons: `builder/boss.js`, `docs/BUILDER.md`. Next: step 3, the Power view.
+
+## 🧱 THE BIG EDITOR, STEP 1 (2026-12-24, branch `claude/charming-davinci-nsjmwy`, NOT live)
+Read **`docs/BUILDER.md`**. The Builder moved to `builder/builder.js`; new levels use the story's engine and 20 new pieces with a lesson each; old levels keep the old engine. Effects are Auto / Low / Medium / High (`fx/high.js`). Phones with no pointer events get a message. **UNVERIFIED:** any real old phone, and High on a real new one.
+
 ## 🧗 SEASON 2 PLAN (2026-11-10)
 Shad wants the game to go up and down, not only left to right. Read **`docs/SEASON-2-PLAN.md`** first: 32 answered questions and the build order (Phase A: taller levels, up/down camera, ladders, pipes, chutes, secret rooms, better feel, in Worlds 1-11 too; Phase B after World 11: wall jump, ledge grab, climbing, swimming, puzzles, new worlds). Small steps, one per session. Also shipped: **Jump to a level** (Menu and the map's JUMP button, `jump-to-level.spec.ts`).
 ## 🎬 CUTSCENES · ONE MENU · NO CODES · KO-FI (2026-10-28, engine engineer)

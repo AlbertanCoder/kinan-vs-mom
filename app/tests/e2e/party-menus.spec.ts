@@ -37,7 +37,7 @@ test('their rules, the fighters and the rides open, and Back goes back', async (
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto(URL); await page.waitForFunction(() => (window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
   for (const [id, how, back, home, pick, go, back2] of [['#smashBtn', '#smHow', '#smHowBack', '#smCpu', '#smCpu', '#smGo', '#smBack'], ['#kartBtn', '#kHow', '#kHowBack', '#kRace', '#kRace', '#kGo', '#kBack']]) {
-    await open(page, id); await page.locator(how).click(); await expect(page.locator('.howto li')).toHaveCount(6);
+    await open(page, id); await page.locator(how).click(); await expect(page.locator('.howto li')).toHaveCount(7);
     await page.locator(back).click(); await expect(page.locator(home)).toBeVisible();
     await page.locator(pick).click();
     await expect.poll(() => look(page, [go, '.pickgrid']).then((r) => r.out)).toEqual([]);   /* all five on the first page, and the button that starts */
