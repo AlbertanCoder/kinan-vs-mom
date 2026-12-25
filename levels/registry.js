@@ -217,7 +217,7 @@
       (a.toys2 || []).forEach(function (t) { for (var c = t[1], e = (t[3] || {}).end || c; c <= e; c++) toy([c, 0]); });   /* a toy of Christmas World 2 (a truck to drive, a cookie tower to eat): from its first column to its last */
       (a.solid || []).forEach(function (r) { for (var c = r[0]; c <= r[2]; c++) breaks[base + c] = 1; });   /* a wall or step is a height change */
       if (def.hot) for (var hc = def.hot.from; hc <= def.hot.to; hc++) toy([hc, 0]);   /* THE FLOOR IS LAVA (1-2) */
-      (def.play || []).forEach(function (q) { q.at.forEach(function (r) { for (var pc = r[0]; pc <= r[2]; pc++) toy([pc, r[1]]); }); });   /* things to touch (2-5 to 3-8) */
+      (def.play || []).forEach(function (q) { q.at.forEach(function (r) { for (var pc = r[0]; pc <= r[2]; pc++) toy([pc, r[1]]); }); });   /* things to touch (the longer levels of Worlds 2 and 3) */
       if (def.notes) for (var nc = def.notes.col; nc < def.notes.col + 2 * def.notes.tune.length; nc++) toy([nc, 0]);   /* a music mat to run over (1-1) */
       if (a.deck) for (var c = a.deck[0]; c <= a.deck[1]; c++) breaks[base + c] = 1;
       var H = a.heights, x = 0;

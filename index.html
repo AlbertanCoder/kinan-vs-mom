@@ -13122,7 +13122,7 @@ FUN_BACK['1-4'] = [
   }]
 ];
 /* ============================================================
-   THE LONGER LEVELS: 2-5 to 2-8 and 3-1 to 3-8 (2-5 .. 3-8 were run through in a quarter of a minute, 2026-12-25). Each got one
+   THE LONGER LEVELS: 2-5, 2-6, 2-7, 3-1, 3-2 and 3-5 (they were run through in a third of a minute or less, 2026-12-25). Each got one
    more place of its own and, behind a flag in its last third, one little test of what the level teaches. Two things here:
    play: [{ at: [[c0, r0, c1, r1], ...], say, tone, how, end }]   (level file) things to touch. He comes into box n: its word pops up
         (say: one word, or a list, one a box), it sounds (tone: a list of notes 'cegC', or a name of PLAY_SOUND) and its picture moves.
@@ -13363,7 +13363,7 @@ LONG_ROOMS['3-2'] = (() => {
       { c: [242, 269], still(B) {   /* THE MUD: the road crew has a sign for everything */
         B.sign('ROAD CLOSED', 18, 92, 84, 16, '#ff9a3c', '#3a1a20'); B.sign('TRY THE TRUCKS', 14, 110, 92, 14, '#fff4dc', '#8a3a48'); for (const x of [26, 94]) B.rod('#8a88b0', x, 124, x, 192, 3);
         for (const x of [212, 282]) B.rod('#8a88b0', x, 102, x, 192, 4);
-        for (const [x, w] of [[112, 80], [208, 80], [304, 80]]) { B.R('#6a4630', x, 200, w, 40); B.R('#a87848', x, 200, w, 2); for (let q = 0; q < 9; q++) B.R(q % 2 ? '#8a5e3c' : '#583826', x + 4 + (q * 17) % (w - 14), 206 + (q * 7) % 26, 9, 2); }
+        for (const [x, w] of [[112, 80], [208, 80], [304, 80]]) { B.R('#6a4630', x, 200, w, 28); B.R('rgba(106,70,48,.66)', x, 228, w, 6); B.R('rgba(106,70,48,.33)', x, 234, w, 6); B.R('#a87848', x, 200, w, 2); for (let q = 0; q < 9; q++) B.R(q % 2 ? '#8a5e3c' : '#583826', x + 4 + (q * 17) % (w - 14), 205 + (q * 7) % 21, 9, 2); }
       }, live(B, t) { for (const x of [18, 100]) if ((t >> 4) % 2 === (x > 50 ? 1 : 0)) { B.ball('#ffb03c', x, 88, 4); B.glow('rgba(255,190,80,.9)', x, 88, 22, 0.7); } for (let q = 0; q < 6; q++) { const f = ((t + q * 37) % 140) / 140, x = 124 + (q % 3) * 96 + (q * 23) % 50; if (f > 0.6) B.disc('#a87848', x, 201, 2 + (f - 0.6) * 9, 1 + (f - 0.6) * 6); } } }
     ],
     skin: [[73, 11, 74, 11, (B, w, h) => { B.R(ROOM_OUT, 0, 0, w, h); B.R('#ffb03c', 1, 1, w - 2, h - 2); for (let x = -4; x < w; x += 12) B.poly('#3a2a44', [Math.max(1, x), h - 2, Math.max(1, x + 5), 1, Math.min(w - 1, x + 10), 1, Math.min(w - 1, x + 5), h - 2]); B.R('#ffffff', 0, 0, w, 1); }],
