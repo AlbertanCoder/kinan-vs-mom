@@ -78,6 +78,7 @@ const S2_SAID = [   /* said from the code: the tips, the chase's own lines, and 
   ['SHAD', "Measure twice, slam once! 👊 Here's a hard hat! ⛑️"], ['SHAD', "Rebar day is DONE. 👊 Here's a hard hat! ⛑️"], ['GLITCHY', "Okay! You've got this. 💪"]
 ];
 for (const [who, text] of S2_SAID) add(who, cleanSaid(text), 's2 said');
+for (const m of html.matchAll(/s2Say\('([A-Z ]+)', ('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/g)) add(m[1], cleanSaid(vm.runInNewContext(m[2])), 'said from the code');   /* every line written out in the code itself (2026-12-25: ten of New Year's Eve had no recording) */
 for (const m of html.matchAll(/const X[A-Z]_TIP = '([^']*)'/g)) add('ANNIE', m[1], 'a big climb');   /* how to win at the top of the big Christmas climbs */
 { const m = /const S2_ROPE_TIP = '([^']*)'/.exec(html); if (m) add('GLITCHY', m[1], 's2 rope tip'); }   /* Glitchy's rope tip (2026-11-14) */
 for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^w1[2-9]$|^lab$|^(xmas|nye)$/.test(x))) {

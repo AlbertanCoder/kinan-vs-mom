@@ -34386,13 +34386,13 @@ function nyeUnlock(on) { nyeHere = !!on; store.set(NYE_KEY, on ? 1 : 0); }
 function nyeSeason(d) { d = d || new Date(); const m = d.getMonth(), day = d.getDate(); return nyeHere || store.get(NYE_KEY, 0) === 1 || (NYE_LIVE && ((m === 11 && day === 31) || (m === 0 && day <= 15))); }
 /* id, the place, the level's name, what the map says before, what it says after, the tag on the stage */
 const NYE_LEVELS = [
-  ['ny-1', 'SYDNEY', 'OPEN WIDE!', 'Supper for Tiny Chenoa. It is 7 AM at home, and midnight here', 'Tiny Chenoa ate three whole bites', 'SYDNEY, 7 AM'],
-  ['ny-2', 'TAIPEI', 'MINTY FRESH', "Tiny Annie won't brush. She did IMPROVE the toothbrush", 'Tiny Annie: brushed, and only a little bit on fire', 'TAIPEI, 10 AM'],
-  ['ny-3', 'RIO', 'THE SEVENTH WAVE', 'Tiny Dad needs a bath. Tiny Dad found the mud', 'There was a clean kid under there', 'RIO, 9 PM'],
-  ['ny-4', 'NEW YORK', 'THE TALLEST BLANKET FORT IN THE WORLD', 'Pyjamas for Tiny Shad. You need a PERMIT', 'Safety vest pyjamas. They shook hands on it', 'NEW YORK, 11 PM'],
+  ['ny-1', 'SYDNEY', 'OPEN WIDE!', 'Supper for Tiny Chenoa. It is 7 AM at home, and almost midnight here', 'Tiny Chenoa ate three whole bites', 'SYDNEY (HOME: 7 AM)'],
+  ['ny-2', 'TAIPEI', 'MINTY FRESH', "Tiny Annie won't brush. She did IMPROVE the toothbrush", 'Tiny Annie: brushed. The toothbrush: still IMPROVED', 'TAIPEI (HOME: 10 AM)'],
+  ['ny-3', 'RIO', 'THE SEVENTH WAVE', 'Tiny Dad needs a bath. Tiny Dad found the mud', 'There was a clean kid under there', 'RIO (HOME: 9 PM)'],
+  ['ny-4', 'NEW YORK', 'THE TALLEST BLANKET FORT IN THE WORLD', 'Pyjamas for Tiny Shad. You need a PERMIT', 'Safety vest pyjamas. They shook hands on it', 'NEW YORK (HOME: 11 PM)'],
   ['ny-5', 'HOME', 'ONE MORE STORY', "Only Mom is left. She isn't tired. She has NEVER been tired", 'Asleep. Finally. Shhh', 'EDMONTON, ALMOST MIDNIGHT'],
   ['ny-6', 'ABOVE EDMONTON', "SOMEBODY ELSE'S MOM", 'She is looking for her two boys', 'Everybody is big again. Happy New Year!', 'ABOVE EDMONTON'],
-  ['ny-7', 'EDINBURGH', 'A GLASS OF WATER', "Tiny Grandma is at the very top, and she's thirsty. Don't spill!", 'She wanted a different cup', 'EDINBURGH, 6 PM'],
+  ['ny-7', 'EDINBURGH', 'A GLASS OF WATER', "Tiny Grandma is at the very top, and she's thirsty. Don't spill!", 'She wanted a different cup', 'EDINBURGH (HOME: 6 PM)'],
   ['ny-8', "LAGGY'S ROOM", 'TEN SECONDS AGO', "Laggy can't find his watch. Neither can the you from ten seconds ago", 'It was on his arm', "LAGGY'S ROOM, LATE"]
 ];
 const NYE_STOPS = ['ny-1', 'ny-2', 'ny-3', 'ny-7', 'ny-4', 'ny-5', 'ny-6', 'ny-8'];   /* the map's stops, in walking order */
@@ -34473,7 +34473,7 @@ function nyeMapCast(g, w, t) {
 }
 const NYE_MAP_LINES = {
   nm_1a: ['TINY MOM', 'That is the WHOLE world. Shad drawed it.', 3.4],
-  nm_1b: ['KINAN', 'Supper, teeth, bath, pyjamas, story, bed. Okay. First stop: SYDNEY!', 5],
+  nm_1b: ['KINAN', 'Okay. Supper first. How hard can supper BE? First stop: SYDNEY!', 5],
   nm_2a: ['TINY MOM', "One's asleep! Is it MY turn to not sleep?", 3.6],
   nm_3a: ['LAGGY', '...Good luck in SYDNEY!', 2.6],
   nm_3b: ['KINAN', "We're in RIO, Laggy.", 2.2],
@@ -34482,16 +34482,15 @@ const NYE_MAP_LINES = {
   nm_5b: ['TINY MOM', "I'm not a one-left. I'm a BIG GIRL.", 3.4],
   nm_6a: ['KINAN', "Shhh. Nobody. Move.", 2.4],
   nm_6b: ['KINAN', '...What is THAT?', 2],
-  nm_7a: ['TINY MOM', 'GRANDMA snuck out! Grandma is in BIG trouble!', 3.6],
-  nm_z: ['MOM', "Why is there a gold star on my sleeve? ...It's going on the fridge.", 4.6]
+  nm_7a: ['TINY MOM', 'GRANDMA snuck out! Grandma is in BIG trouble!', 3.6]
 };
 function nyeMapSay(o) {
   if (!STORY) return; Object.assign(STORY.lines, NYE_MAP_LINES);
-  const say = nyeWon('ny-6') ? (o.won === 'ny-6' ? ['nm_z'] : []) : o.first && o.won === 'ny-3' && nyeBuilt('ny-7') ? ['nm_7a', 'nm_4a'] : nyeWon('ny-5') ? ['nm_6a', 'nm_6b'] : nyeWon('ny-4') ? ['nm_5a', 'nm_5b'] : nyeWon('ny-3') ? ['nm_4a'] : nyeWon('ny-2') ? ['nm_3a', 'nm_3b'] : nyeWon('ny-1') ? ['nm_2a'] : ['nm_1a', 'nm_1b'];
+  const say = nyeWon('ny-6') ? [] : o.first && o.won === 'ny-3' && nyeBuilt('ny-7') ? ['nm_7a', 'nm_4a'] : nyeWon('ny-5') ? ['nm_6a', 'nm_6b'] : nyeWon('ny-4') ? ['nm_5a', 'nm_5b'] : nyeWon('ny-3') ? ['nm_4a'] : nyeWon('ny-2') ? ['nm_3a', 'nm_3b'] : nyeWon('ny-1') ? ['nm_2a'] : ['nm_1a', 'nm_1b'];
   if (!say.length) return; VO.warm(say.map((id) => lineClip(NYE_MAP_LINES[id]))); Story.add(say, 'story');
 }
 function nyeWords(s) {
-  const q = nyeRow(s.id), won = s.state === 'beaten'; if (s.state === 'locked') return ['? ? ?', !s.built ? 'Coming soon' : '🔒 Put the one before to bed first'];
+  const q = nyeRow(s.id), won = s.state === 'beaten'; if (s.state === 'locked') return ['? ? ?', !s.built ? 'Coming soon' : '🔒 Shhh! The one before this is still up'];
   return [q[1] + ': ' + q[2], won ? '⭐ ' + q[4] + (goldenHas(s.id) ? '' : ' · a golden sparkler is still hiding!') : '🌙 ' + q[3]];
 }
 function nyeScreen(o) {
@@ -34527,7 +34526,7 @@ function nyeScreen(o) {
         go();
       },
       candles: () => progress.wallet || 0,
-      celebrate: next, notice: o.notice || (won === 'ny-6' ? 'EVERYBODY IS BIG AGAIN!' + (nyeBuilt('ny-8') ? "  WAIT. WHOSE DOOR IS THAT?" : '') : won ? (won === 'ny-7' ? 'NOT ONE DROP!' : won === 'ny-8' ? 'HE WAS WEARING IT.' : won === 'ny-5' ? 'SHHH.' : 'ONE MORE ASLEEP!' + (won === 'ny-3' && nyeBuilt('ny-7') && !nyeWon('ny-7') ? '  A BONUS CLIMB IS OPEN TOO!' : '')) : null)
+      celebrate: next, notice: o.notice || (won === 'ny-6' ? (nyeBuilt('ny-7') && !nyeWon('ny-7') ? 'ALL BIG AGAIN! ...WAIT. WHERE IS GRANDMA?' : 'EVERYBODY IS BIG AGAIN!') + (nyeWon('ny-7') && nyeBuilt('ny-8') ? "  WAIT. WHOSE DOOR IS THAT?" : '') : won ? (won === 'ny-7' ? 'OKAY. ONE DROP.' : won === 'ny-8' ? 'HE WAS WEARING IT.' : won === 'ny-5' ? 'SHHH.' : 'SHHH! ONE MORE ASLEEP!' + (won === 'ny-3' && nyeBuilt('ny-7') && !nyeWon('ny-7') ? '  A BONUS CLIMB IS OPEN TOO!' : '')) : null)
     });
     const r = host.querySelector('.km-r');
     if (r) {
@@ -35071,7 +35070,7 @@ function nyDrop(x, y, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, y -
 /* the very top: Tiny Grandma, on the highest tower, and a perfectly good glass */
 T4.granny = {
   make(t) { t.st = 0; t.c = 0; },
-  tick(t) { const pc = P.x + P.w / 2; if (!t.st) { if (!P.dead && Math.abs(pc - t4X(t, t.o.at)) < 34 && P.onGround) { t.st = 1; t.c = 0; SFX.gift(); s2Say('KINAN', "Here, Grandma. Not one drop. ...Okay, ONE drop.", 0); } return; } t.c++; if (t.st === 1 && t.c === 230) { t.st = 2; s2Say('TINY GRANDMA', 'I want a different cup.', 0); popIn(t4X(t, t.o.at), t.y - 46, 'NOT THAT ONE', 60, '#ffd84a'); } else if (t.st === 2 && t.c === 420) { t.st = 3; s2Say('KINAN', "Okay. *turns it around* THIS cup?", 0); } else if (t.st === 3 && t.c === 610) { t.st = 4; SFX.flag(); s2Say('TINY GRANDMA', 'Yes. THAT is a good cup.', 0); } else if (t.st === 4 && t.c === 780) { t.st = 5; } },
+  tick(t) { const pc = P.x + P.w / 2; if (!t.st) { if (!P.dead && Math.abs(pc - t4X(t, t.o.at)) < 34 && P.onGround) { t.st = 1; t.c = 0; SFX.gift(); s2Say('KINAN', "Here, Grandma. Not one drop. ...Okay, ONE drop.", 0); } return; } t.c++; if (t.st === 1 && t.c === 230) { t.st = 2; s2Say('TINY GRANDMA', 'I want a different cup.', 0); popIn(t4X(t, t.o.at), t.y - 46, 'NOT THAT ONE', 60, '#ffd84a'); } else if (t.st === 2 && t.c === 420) { t.st = 3; s2Say('KINAN', "Okay. How about... THIS cup?", 0); } else if (t.st === 3 && t.c === 610) { t.st = 4; SFX.flag(); s2Say('TINY GRANDMA', 'Yes. THAT is a good cup.', 0); } else if (t.st === 4 && t.c === 780) { t.st = 5; } },
   back(t, ox) { const x = Math.round(t4X(t, t.o.at) - ox), f = t.y; nfBox('#5a4a7a', x - 16, f - 8, 32, 8); nfB('#8a5ac0', x - 16, f - 8, 32, 2); nyeWho('tgrandma', x, f - 8, { face: P.x < t4X(t, t.o.at) ? -1 : 1, sleep: t.st === 5, star: t.st === 5, hop: t.st === 4 ? Math.abs(Math.sin(frame / 6)) * 4 : 0 }); if (t.st > 0 && t.st < 5) { nfB('#1b1220', x - 14, f - 24, 9, 12); nfB('#e4f2ff', x - 13, f - 23, 7, 10); nfB('#4aa8f0', x - 13, f - 21 + (t.st === 4 ? 4 : 0), 7, t.st === 4 ? 4 : 8); if (t.st >= 3) nfB('#ff8ad0', x - 11, f - 18, 3, 3); } },
   pad() {}, front() {}, wish: () => 'go'
 };
@@ -35370,7 +35369,7 @@ XF.brush = {
 Object.assign(ARENA_KINDS, {
   'ny-annie': NYK({
     xf: 'brush', name: 'THE BRUSHINATOR', who: 'TINY ANNIE', w: 40, h: 34, soon: 'NOT NOW!', bonk: 'POP!', hugWord: 'GOOD NIGHT!',
-    hint: 'Battery flat? <b>KICK THE PLUG OUT!</b>',
+    hint: 'Battery empty? <b>KICK THE PLUG OUT!</b>',
     smarter: ['It sweeps <b>THERE AND BACK</b> now!', 'It spits mints while <b>CHARGING!</b>'],
     next: ['🔌 <b>UNPLUGGED!</b> ', '🔌 <b>UNPLUGGED TWICE!</b> '], keep: (n) => (n === 1 ? 'It has been unplugged once. TWO more!' : 'It has been unplugged twice. ONE more!'),
     friend: '⭐ <b>OUT OF JUICE!</b> Clean teeth, and a gold star for Tiny Annie. Shhh.',
@@ -35467,7 +35466,7 @@ XF.mud = {
 Object.assign(ARENA_KINDS, {
   'ny-dad': NYK({
     xf: 'mud', name: 'TINY DAD AND THE HYDRO VAC', who: 'TINY DAD', she: 'HE', w: 56, h: 26, soon: 'HE IS TOO MUDDY!', bonk: 'SPLOOSH!', hugWord: 'GOOD NIGHT!',
-    hint: 'Make him <b>PARK ON THE LINE</b> at <b>SEVEN!</b>',
+    hint: 'He parks where <b>YOU</b> are. Get him <b>ON THE LINE</b> at <b>SEVEN!</b>',
     smarter: ['The line <b>MOVES</b>. And he plays tricks!', '<b>HOP OVER</b> the little waves!'],
     next: ['🫧 <b>ONE WASH!</b> ', '🫧 <b>TWO WASHES!</b> '], keep: (n) => (n === 1 ? 'He is still a bit clean from that one wash. TWO more!' : 'He is still nearly clean. ONE more!'),
     friend: '⭐ <b>ALL CLEAN!</b> There was a Dad under there. A gold star for him. Shhh.',
@@ -35564,7 +35563,7 @@ Object.assign(ARENA_KINDS, {
     smarter: ['<b>TWO BLOCKS</b> at a time now!', '<b>BOUNCE</b> off a block, up to the zipper!'],
     next: ['🤐 <b>ONE CORNER!</b> ', '🤐 <b>TWO CORNERS!</b> '], keep: (n) => (n === 1 ? 'One corner is still unzipped. TWO more!' : 'Two corners are still unzipped. ONE more!'),
     friend: '⭐ <b>FLOMP!</b> Tiny Shad gets a gold star, and safety vest pyjamas. Shhh.',
-    lines: { intro: ['ny_sha_1', 'ny_sha_k1', 'ny_sha_2'], retry: ['ny_sha_1'], phase: [null, null, null], first: {}, defeat: ['ny_sha_d1', 'ny_sha_d2', 'ny_sha_d3', 'ny_sha_d4', 'ny_sha_d5'] },
+    lines: { intro: ['ny_sha_1', 'ny_sha_k1', 'ny_sha_2'], retry: ['ny_sha_1'], phase: [null, null, null], first: {}, defeat: ['ny_sha_d1', 'ny_sha_d2', 'ny_sha_d3', 'ny_sha_d4'] },
     phases: [
       { walk: 1, windup: 54, rest: 36, tired: 100, pattern: ['block', 'tape', 'look'], n: 1, speed: 2.7, open: 170 },
       { walk: 1, windup: 48, rest: 28, tired: 100, pattern: ['block', 'tape', 'block', 'look'], n: 2, speed: 3, open: 140, twice: 1 },
@@ -35583,8 +35582,7 @@ Object.assign(ARENA_LINES, {
   ny_sha_d1: ['KINAN', 'What if the pyjamas ARE a safety vest?', 2.6, true],
   ny_sha_d2: ['TINY SHAD', '...With pockets? ...Okay. But I am still in charge of the...', 4.4, true],
   ny_sha_d3: ['TINY MOM', 'Of the WHAT? Somebody wake him up and ASK!', 3, true],
-  ny_sha_d4: ['KINAN', 'No! Nobody wakes ANYBODY up! ...Wow. I get it now.', 3.6, true],
-  ny_sha_d5: ['KINAN', "Four gold stars. There's only one kid left.", 2.8, true]
+  ny_sha_d4: ['KINAN', 'No! Nobody wakes ANYBODY up! ...Wow. I get it now.', 3.6, true]
 });
 /* ONE MORE THING (ny-5, 'bed'): the very first boss fight of the game, turned round. Now she throws the socks and he wants somebody in bed. 1 water (twice: the first is too wet). 2 the closet and the toy box,
    and The Look: stand still while she looks. 3 is no fight at all: he picks her up and walks. One button, ten quiet seconds, and the story */
@@ -35811,7 +35809,7 @@ Object.assign(ARENA_KINDS, {
     hint: 'Off the <b>RED</b> floor! Get the <b>GREEN TICK!</b>',
     smarter: ['On <b>THREE</b>, stand on a <b>LIT</b> tile!', '<b>RING THE BELL</b>, run to the <b>DOOR!</b>'],
     next: ['✅ <b>ONE TICK!</b> ', '✅ <b>TWO TICKS!</b> '], keep: (n) => (n === 1 ? 'The first tick stays. TWO more!' : 'Two ticks stay. ONE more!'),
-    friend: '✅✅✅ <b>THREE TICKS.</b> Then why are they still up?',
+    friend: '✅✅✅ <b>THREE TICKS!</b> Her list is all done.',
     lines: { intro: ['ny_mb_1', 'ny_mb_g1', 'ny_mb_2'], retry: ['ny_mb_2'], phase: [null, 'ny_mb_3', 'ny_mb_4'], first: {}, defeat: ['ny_mb_d1', 'ny_mb_d2', 'ny_mb_d3', 'ny_mb_d4', 'ny_mb_d5'] },
     phases: [
       { walk: 1, windup: 66, rest: 40, tired: 100, pattern: ['grab', 'tick', 'grab', 'grab2', 'grab', 'tick', 'grab2', 'grab'] },
@@ -36353,17 +36351,17 @@ T4.show = {
   tick(t) {
     const N = FW_SHOW.length; if (t.st !== 'far') { FW.tick(); t.total++; } t.c++;
     if (t.st === 'far') { if (t.near && P.x > t.x + 40 && !P.dead) this.hush(t); return; }
-    if (!t.done && P.x > t.x + t.w - 62 && !(progress.nye && progress.nye.end && t.total > 300)) { P.x = t.x + t.w - 62; P.vx = Math.min(0, P.vx); if (!(t.rope > t.total)) { t.rope = t.total + 150; popIn(P.x - 20, P.y - 26, "IT'S NOT OVER YET!", 60, '#ffd84a'); } }
+    if (!t.done && P.x > t.x + t.w - 62 && !(progress.nye && progress.nye.end && t.total > 300)) { P.x = t.x + t.w - 62; P.vx = Math.min(0, P.vx); if (!(t.rope > t.total)) { t.rope = t.total + 150; popIn(P.x - 20, P.y - 26, "WAIT! THERE'S MORE BOOM!", 60, '#ffd84a'); } }
     if (P.x < t.x + 4) P.x = t.x + 4;
     if (t.st === 'hush' && t.c >= 120) { t.i = 0; t.st = 'lit'; t.c = 0; t4Snd(660, 0.1, { type: 'triangle', vol: 0.12 }); }
     else if (t.st === 'lit') { const m = t.pads8[t.i], me = P.rideM === m; if (me && t.air > 4 || t.c > 240) { this.go(t); return; } if (t.c % 46 === 20) this.far(t); t.air = P.onGround ? 0 : t.air + 1; }
-    else if (t.st === 'sky') { const [, , d] = FW_SHOW[t.i]; if (!t.popped && t.c >= t.boomAt) { t.popped = true; if (t.pop1) this.pop(t, t.pop1); if (t.i === 0) s2Say('THE MOTHERBOARD', '...Oh.', 0); if (FW_SHOW[t.i][0] === 'laggy') s2Say('LAGGY', 'I HEARD IT! MOM! I HEARD IT!', 0); } if (t.c >= d) { if (++t.i >= N) { t.st = 'last'; t.c = 0; this.song(); } else { t.st = 'lit'; t.c = 0; t.air = 0; t4Snd(660 + t.i * 40, 0.1, { type: 'triangle', vol: 0.12 }); } } }
+    else if (t.st === 'sky') { const [, , d] = FW_SHOW[t.i]; if (!t.popped && t.c >= t.boomAt) { t.popped = true; if (t.pop1) this.pop(t, t.pop1); if (t.i === 0) s2Say('THE MOTHERBOARD', '...Oh.', 0); if (FW_SHOW[t.i][0] === 'laggy') s2Say('LAGGY', 'That one was MINE! MOM! I was ON TIME!', 0); } if (t.c >= d) { if (++t.i >= N) { t.st = 'last'; t.c = 0; this.song(); } else { t.st = 'lit'; t.c = 0; t.air = 0; t4Snd(660 + t.i * 40, 0.1, { type: 'triangle', vol: 0.12 }); } } }
     else if (t.st === 'over') { if (t.c % 38 === 4 && t.total < 9000) this.far(t); }
     else if (t.st === 'last') { if (t.c === 60 || t.c === 120 || t.c === 180) this.far(t); if (t.c === 262) { FW_WHO.all(); } if (t.c === 520) { t4Snd(420, 0.5, { type: 'sine', vol: 0.09, slide: 250 }); popIn(P.x, P.y - 30, '(a small yawn)', 90, '#d8d0ff'); } if (t.c === 610) { t.st = 'over'; t.done = true; Story.q.length = 0; if (!L.cleared) levelClear('🎆 <b>HAPPY NEW YEAR!</b>'); } }
   },
   far(t) { const c = FW.names[(t.total >> 3) % 9], x = 40 + (t.total * 67) % 352, y = 58 + (t.total * 31) % 50; FW.ball(x, y, 20, c, { n: 34 }); FW.glow(x, y, 18, c, 0.18); if (t.c % 92 === 20) FW.snd('pop'); },   /* somebody else's, far away over the city */
   song() { const at0 = 0.1; let at = at0; for (const [n, b] of [[76, 1], [72, 1.2], [69, 0.7], [69, 1], [67, 1]]) { for (const [k, v] of [[0, 0.13], [-12, 0.07], [4, 0.05]]) AudioSys.tone(440 * Math.pow(2, (n + k - 69) / 12), b * 0.95, { type: 'triangle', vol: v, at: at }); at += b * 0.87; } for (const k of [84, 72, 64, 60, 48]) AudioSys.tone(440 * Math.pow(2, (k - 69) / 12), 3.2, { type: 'triangle', vol: 0.12, at: at }); },   /* the last line of Auld Lang Syne; its last high note is when they all go up together (262 frames) */
-  pop(t, k) { t.big[k] = t.total; SFX.power(); if (k === 'm') { L.nyAlone = true; L.nyMomOn = t.total; shakeIt(3); t4Snd(80, 0.3, { type: 'sine', vol: 0.4, slide: 40 }); popIn(P.x, P.y - 40, '*THUMP*', 70, '#ffd84a'); s2Say('KINAN', "...Hi, Mom. You're heavy.", 0); } },
+  pop(t, k) { t.big[k] = t.total; SFX.power(); if (k === 'm') { L.nyAlone = true; L.nyMomOn = t.total; shakeIt(3); t4Snd(80, 0.3, { type: 'sine', vol: 0.4, slide: 40 }); popIn(P.x, P.y - 40, '*THUMP*', 70, '#ffd84a'); s2Say('KINAN', '...Hi, Mom. You got BIG.', 0); } },
   back(t, ox) {
     if (t.st !== 'far') { ctx.save(); ctx.translate(0, Math.round(camY)); FW.draw(); ctx.restore(); } const f = t.y - camY0(), R = nfB, x0 = Math.round(t.x - ox), w = t.w; void f;
     /* the bridge: its rail, its lamps, lit by the sky */
@@ -36415,7 +36413,7 @@ const nfMomSit = (x, y, o) => { o = o || {}; nfBig(o.shut ? nyeShut('m') : SP.mS
 Object.assign(NYE_LINES, {
   ne_1: ['KINAN', "I'm not tired. I'm the grown-up. I'm staying up till...", 3.6, true],
   ne_2: ['MOM', "Come on, mister. Bedtime.", 2.4, true],
-  ne_3: ['LAGGY', 'Happy New Year, everybody! ...Did I miss it?', 3, true],
+  ne_3: ['LAGGY', 'Happy New Year, everybody! ...I was HERE for it!', 3, true],
   ne_4: ['MOM', 'Once there was a boy who would NOT go to bed.', 3.6, true],
   ne_5: ['KINAN', 'I know this one.', 1.8, true],
   ne_6: ['MOM', 'So he ran. All around the world.', 3, true],
@@ -36426,7 +36424,8 @@ Object.assign(NYE_LINES, {
   ne_11: ['KINAN', 'Did she still love him?', 2.4, true],
   ne_12: ['MOM', '...Every time.', 2.2, true],
   ne_13: ['DAD', "Why is there sand in my ears?", 2.4, true],
-  ne_14: ['SHAD', "Dunno. New pyjamas, though. NICE.", 2.6, true]
+  ne_14: ['SHAD', "Dunno. New pyjamas, though. NICE.", 2.6, true],
+  ne_15: ['MOM', "Why is there a gold star on my sleeve? ...It's going on the fridge.", 4.6, true]
 });
 NYE_FILMS.ending = () => {
   const soft = (n, at, v) => AudioSys.tone(440 * Math.pow(2, (n - 69) / 12), 1.5, { type: 'sine', vol: v || 0.07, at: at || 0 }), tune = (t0) => [67, 72, 72, 72, 76, 74, 72, 74, 76, 72, 72, 76, 79, 81].forEach((n, i) => soft(n - 12, t0 + i * 0.85, 0.045));
@@ -36464,10 +36463,10 @@ NYE_FILMS.ending = () => {
       if (t > 4.9) { pzT('MRROW.', 216, 224, 14, '#ffffff', 'center'); }
     } },
     /* 6. the next morning: the fridge */
-    { t: 9.2, fade: 0.7, music: 'nyemap', at: [[1, 'ne_13'], [4, 'ne_14']], draw: (t) => {
+    { t: 13, fade: 0.7, music: 'nyemap', at: [[1, 'ne_13'], [4, 'ne_14'], [7, 'ne_15'], [10.5, () => SFX.gift()]], draw: (t) => {
       nfB('#e8d8b8', 0, 0, 432, 186); for (let i = 0; i < 18; i++) nfB('#e0cea8', i * 24, 0, 12, 186); nfB('#b98a5a', 0, 186, 432, 54); for (let i = 0; i < 8; i++) nfB('#a87a4c', i * 56, 186, 2, 54); nfBox('#8fd0ff', 26, 34, 70, 56); nfB('#ffffff', 58, 34, 4, 56); nfB('#fff0a8', 72, 42, 14, 14); nfBox('#c98a54', 14, 128, 118, 60); nfB('#e8b078', 14, 128, 118, 6);
       nfBox('#eef2f8', 170, 26, 92, 170); nfB('#ffffff', 173, 28, 6, 166); nfB('#b8c2d2', 170, 86, 92, 3); nfBox('#8a94a8', 248, 48, 4, 26); nfBox('#8a94a8', 248, 100, 4, 40); nfBox('#f4f0e2', 186, 102, 44, 34); nfB('#e8364b', 194, 112, 7, 14); nfB('#5a4a8a', 205, 108, 9, 18);
-      const k = nfU(t, 0.6, 1.5); if (k > 0) { glowDisc(216, 60, 30 * k, 'rgba(255,220,90,.9)', 0.6 * k); nyStar(216, 60, 15 + (1 - k) * 12); } nfBig(SP.mStand, 292, 226, 2.4, -1); nfBig(SP.dStand, 64, 226, 2.4, 1, t > 1 && t < 3.4 ? Math.abs(Math.sin(t * 9)) * 4 : 0); nfBig(SP.sStand, 124, 226, 2.4, 1, t > 4 ? Math.abs(Math.sin(t * 6)) * 4 : 0); { nfB('#6fc8ff', 113, 192, 22, 20); for (let i = 0; i < 6; i++) nfB('#ffffff', 115 + (i * 7) % 18, 195 + (i % 3) * 6, 2, 2); }
+      const k = nfU(t, 10.4, 11.3); if (t < 10.4) nyStar(301, 196, 5); if (k > 0) { glowDisc(216, 60, 30 * k, 'rgba(255,220,90,.9)', 0.6 * k); nyStar(216, 60, 15 + (1 - k) * 12); } nfBig(SP.mStand, 292, 226, 2.4, -1); nfBig(SP.dStand, 64, 226, 2.4, 1, t > 1 && t < 3.4 ? Math.abs(Math.sin(t * 9)) * 4 : 0); nfBig(SP.sStand, 124, 226, 2.4, 1, t > 4 ? Math.abs(Math.sin(t * 6)) * 4 : 0); { nfB('#6fc8ff', 113, 192, 22, 20); for (let i = 0; i < 6; i++) nfB('#ffffff', 115 + (i * 7) % 18, 195 + (i % 3) * 6, 2, 2); }
       nfBig(SP.kStand, 352, 226, 2.4, -1, Math.abs(Math.sin(t * 4)) * 2); 
     } },
     { t: 6, fade: 0.8, draw: (t) => { nfSky(['#070a24', '#141a48', '#3a2a6a']); for (let i = 0; i < 70; i++) nfB('#cfd8ff', (i * 67) % 432, (i * 41) % 190, 1, 1); nfTitle('KINAN VS MOM', 'HAPPY NEW YEAR!', "PAST MOM'S BEDTIME", nfU(t, 0.3, 1.4)); } }
