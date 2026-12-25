@@ -19714,7 +19714,7 @@ function paperSlower() {
   if (!paperTop) toast('This game now has the <b>simpler look</b>, so it runs smoothly.', 3000);
 }
 function paperBridge() {
-  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, fighterPic: fighterPic, driverPic: driverPic, crowdPics: crowdPics, raceCrowd: raceCrowd, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
+  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, fighterPic: fighterPic, driverPic: driverPic, crowdPics: crowdPics, raceCrowd: raceCrowd, itemPic: itemPic, youLabel: youLabel, fightPose: fightPose, poseWarm: poseWarm, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
 }
 function paperWarm() {
   if (paperP || paperNo || paperCap() < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
@@ -19728,9 +19728,22 @@ function paperPic(key, w, h, f) {
   p = { c: c, foot: 4, h: h, dx: 0 }; paperPics.set(key, p); return p;
 }
 let paperIds = new WeakMap(), paperIdN = 0;
-function fighterPic(f) {
-  const img = fighterImage(f), hat = f.who === 'kinan' && f === myFighter() && !(f.shield > 0) ? progress.hat || '' : ''; let id = paperIds.get(img); if (!id) paperIds.set(img, id = ++paperIdN);
+function fighterPic(f, pose) {
+  const img = pose || fighterNow(f), kp = img.kp, hat = f.who === 'kinan' && f === myFighter() && !(f.shield > 0) ? progress.hat || '' : ''; let id = paperIds.get(img); if (!id) paperIds.set(img, id = ++paperIdN);
+  if (kp) {   /* a pose: its picture has room on every side already */
+    const key = id + '|' + hat; let p = paperPics.get(key); if (p) return p; const c = document.createElement('canvas'), keep = ctx; c.width = img.width + 2; c.height = img.height + 2;
+    ctx = c.getContext('2d', { willReadFrequently: true }); ctx.imageSmoothingEnabled = false; try { ctx.drawImage(outlined(img), 0, 0); if (hat) drawKinanHat(kp.x + 1 + kp.hx, kp.y + 1 + kp.hy, hat); } finally { ctx = keep; }
+    p = { c: c, foot: POSE_B + 1, h: kp.h, dx: 0 }; paperPics.set(key, p); return p;
+  }
   return paperPic(id + '|' + hat, img.width, img.height, () => { ctx.drawImage(outlined(img), -1, -1); if (hat) drawKinanHat(0, 0, hat); });
+}
+/* the pictures of the moves are made while the fight counts down, one a frame, so the first punch never stutters */
+const POSE_OWN = { kinan: ['popper', 'lift', 'put'], shad: ['swing_a', 'swing_b', 'swing_c', 'rocket', 'slam'], chenoa: ['serve_a', 'serve_b', 'trays', 'wipe'], mom: ['lob_a', 'lob_b', 'vault', 'put'], dad: ['vac', 'jet', 'stomp_a', 'stomp_b'] };
+function poseWarm() {
+  const S = smash; if (!S) return null;
+  if (!S.warm) { S.warm = []; const all = Object.keys(POSES).filter((k) => /_/.test(k) && !/swing|serve|lob|stomp/.test(k)).concat(['guard', 'hurt', 'hang', 'super']); all.sort((a, b) => /jab|hurt|fsmash|dash/.test(b) - /jab|hurt|fsmash|dash/.test(a)); for (const k of all) S.fighters.forEach((f) => S.warm.push([f, k])); S.fighters.forEach((f) => POSE_OWN[f.who].forEach((k) => S.warm.unshift([f, k]))); }
+  const q = S.warm.shift(); if (!q) return null; const f = q[0];
+  return fighterPic(f, poseImage(f.who, fighterImage({ who: f.who, look: f.look, vx: 0, vy: 0, anim: 0, onGround: true }), q[1]));
 }
 /* who drives, from the front, wearing what he wears now (a hat only on his own Kinan) */
 function driverPic(who, mine) {
@@ -38568,11 +38581,151 @@ function fighterImage(f) {
   if (sp === 'm') return walking && fi ? (cs ? cs.walk : SP.mWalk) : (cs ? cs.stand : SP.mStand);
   return walking && fi ? (cs ? cs.walk : SP.dWalk) : (cs ? cs.stand : SP.dStand);
 }
+/* THE FIGHT, MOVING (2026-12-25, the review: "attackers never move a limb"): every punch, kick, smash, special and
+   Super has a picture of its own. It is made from the fighter's own picture (so costumes come along): the arms and legs
+   are taken off and put back as limbs with an elbow and a knee, and the hand holds what the move is named after. Soft,
+   silly things only. Nothing here changes a rule: which picture it is comes from the move and its frame, so it is the
+   same on a joined phone.
+   A pose: [lean, crouch, front hand, back hand, front foot, back foot, prop, its angle, 1 = big fist], in pixels from the
+   middle between the feet (x ahead, y up is minus), for an 18-row fighter (Chenoa's stretch with her). */
+const POSE_L = 24, POSE_T = 28, POSE_B = 16;
+const POSE_WHO = {   /* sl, hd, lg, sh: where to read the colours of sleeve, hand, trousers, shoe; hip: the last row kept; arm: rows with arms; cut: how much of the arm is sleeve */
+  kinan: { sl: [12, 9], hd: [14, 11], lg: [4, 13], sh: [3, 16], hip: 13, arm: [8, 12], cut: 0.55, smash: 'balloon' },
+  shad: { sl: [2, 9], hd: [5, 5], lg: [4, 13], sh: [4, 17], hip: 13, arm: [7, 11], cut: 0.7, smash: 'mallet', bare: [0, 11, 2] },
+  chenoa: { sl: [2, 10], hd: [1, 14], lg: [4, 18], sh: [4, 21], hip: 18, arm: [9, 16], cut: 0.35, smash: 'tray' },
+  mom: { sl: [2, 9], hd: [1, 11], lg: [4, 13], sh: [4, 17], hip: 13, arm: [8, 12], cut: 0.6, smash: 'pillow' },
+  dad: { sl: [2, 10], hd: [1, 12], lg: [4, 14], sh: [4, 17], hip: 14, arm: [9, 13], cut: 0.7, smash: 'cone' }
+};
+const POSES = {
+  jab_a: [-1, 0, [1, -8], [-6, -7], [3, 0], [-4, 0]], jab_b: [2, 0, [16, -9], [-5, -7], [5, 0], [-5, 0], '', 0, 1], jab_c: [1, 0, [8, -7], [-5, -7], [4, 0], [-4, 0]],
+  jab2_a: [0, 0, [7, -9], [-3, -9], [4, 0], [-4, 0]], jab2_b: [3, 0, [1, -7], [16, -8], [5, 0], [-6, 0], '', 0, 2], jab2_c: [1, 0, [4, -7], [7, -8], [4, 0], [-5, 0]],
+  jab3_a: [-3, 1, [-8, -12], [5, -8], [3, 0], [-5, 0], '', 0, 1], jab3_b: [4, 1, [17, -10], [-8, -9], [7, 0], [-8, 0], '', 0, 1], jab3_c: [3, 1, [11, -4], [-7, -7], [6, 0], [-7, 0]],
+  dash_a: [3, 1, [4, -8], [-5, -7], [5, -2], [-7, 0]], dash_b: [5, 1, [14, -8], [12, -12], [6, 0], [-11, -3], '', 0, 3], dash_c: [2, 1, [9, -6], [-4, -6], [6, 0], [-6, 0]],
+  utilt_a: [-1, 3, [6, -2], [-6, -6], [4, 0], [-4, 0], '', 0, 1], utilt_b: [1, -1, [5, -25], [-7, -5], [3, 0], [-4, 0], '', 0, 1], utilt_c: [0, 0, [8, -15], [-6, -6], [3, 0], [-4, 0]],
+  dtilt_a: [-1, 3, [5, -4], [-6, -4], [4, -2], [-4, 0]], dtilt_b: [-3, 4, [3, -9], [-9, -1], [17, -1], [-3, 0]], dtilt_c: [-1, 3, [5, -5], [-7, -3], [8, 0], [-3, 0]],
+  nair_b: [0, 0, [11, -13], [-11, -13], [9, 1], [-9, 1]],
+  fair_a: [1, 0, [3, -9], [-5, -8], [6, -6], [-3, -2]], fair_b: [-3, 0, [-2, -11], [-10, -9], [18, -8], [-3, 0]], fair_c: [0, 0, [6, -8], [-7, -8], [9, -3], [-3, 0]],
+  uair_a: [0, 1, [5, -5], [-5, -5], [4, -3], [-3, -3]], uair_b: [0, 0, [9, -8], [-9, -8], [3, 7], [-2, 7]],
+  dair_a: [0, 1, [7, -15], [-7, -15], [4, -5], [-3, -5]], dair_b: [0, 0, [9, -18], [-9, -18], [2, 9], [-2, 9]],
+  fsmash_a: [-3, 2, [-7, -13], [-4, -13], [4, 0], [-6, 0], 'smash', -140], fsmash_b: [4, 1, [11, -9], [8, -9], [7, 0], [-8, 0], 'smash', -4], fsmash_c: [4, 2, [10, -5], [7, -6], [7, 0], [-8, 0], 'smash', 32],
+  usmash_a: [0, 4, [7, -4], [4, -4], [5, 0], [-5, 0], 'smash', 20], usmash_b: [0, -1, [4, -20], [0, -20], [3, 0], [-3, 0], 'smash', -86], usmash_c: [-1, 1, [-6, -16], [-7, -14], [4, 0], [-4, 0], 'smash', -160],
+  guard: [-1, 1, [7, -9], [6, -13], [4, 0], [-5, 0]], hurt: [-3, 0, [9, -15], [-9, -14], [7, -3], [-5, -1]], hang: [2, 0, [7, -19], [4, -19], [2, 2], [-3, 2]],
+  cheer_a: [0, 0, [8, -20], [-8, -20], [3, 0], [-3, 0]], cheer_b: [0, 2, [10, -14], [-10, -14], [4, 0], [-4, 0]], super: [0, -1, [8, -21], [-8, -21], [5, 0], [-5, 0]],
+  popper: [-1, 0, [11, -10], [4, -9], [4, 0], [-5, 0], 'popper', -8], lift: [0, 0, [4, -21], [-6, -7], [3, 2], [-2, 3], 'balloons', -90], put: [3, 4, [11, -2], [-6, -5], [5, 0], [-5, 0]],
+  swing_a: [-3, 1, [-6, -14], [-3, -13], [4, 0], [-6, 0], 'plank', -125], swing_b: [4, 1, [10, -9], [7, -9], [7, 0], [-8, 0], 'plank', 0], swing_c: [4, 2, [10, -6], [7, -6], [7, 0], [-8, 0], 'plank', 24],
+  rocket: [0, 0, [3, -19], [0, -19], [2, 2], [-3, 3], 'mallet', -90], slam: [2, 2, [8, -5], [5, -5], [3, -3], [-4, -3], 'mallet', 84],
+  serve_a: [-3, 0, [-7, -14], [-5, -8], [3, 0], [-5, 0], 'plates', 0], serve_b: [3, 0, [13, -14], [-6, -8], [6, 0], [-6, 0], 'tray', -24], trays: [0, 0, [12, -13], [-12, -13], [2, 1], [-2, 1], 'trays', 0], wipe: [3, 4, [12, -1], [-6, -5], [5, 0], [-6, 0], 'cloth', 0],
+  lob_a: [-2, 1, [2, -21], [-4, -21], [4, 0], [-5, 0], 'basket', 0], lob_b: [3, 0, [13, -15], [9, -17], [6, 0], [-6, 0]], vault: [2, 0, [6, -8], [4, -12], [-6, -4], [-9, -2], 'mop', 98],
+  vac: [-2, 1, [9, -6], [3, -6], [5, 0], [-6, 0], 'hose', 0], jet: [0, 0, [3, -4], [-3, -4], [6, -3], [-6, -3], 'jet', 90], stomp_a: [-2, 0, [8, -14], [-8, -14], [7, -8], [-3, 0]], stomp_b: [1, 4, [10, -7], [-10, -7], [6, 0], [-5, 0]]
+};
+const poseBox = new WeakMap();
+/* which pose a fighter is in now, or null for the ordinary pictures; r: how far round he is turned, dx: a step ahead, s: turned about himself */
+function fightPose(f) {
+  const S = smash; if (!S || !f.cds || f.slot == null || f.roll > 0) return null;
+  const c = SMASH_CHARS[f.who], at = (k, r, dx, s) => ({ k: k, r: r || 0, dx: dx || 0, s: s || 0 });
+  if (S.state === 'over' && S.t > 30 && (S.winTeam ? f.team === S.winTeam : S.winner === f.slot) && f.onGround) return at(Math.floor(frame / 14) % 2 ? 'cheer_a' : 'cheer_b');
+  if (f.stun > 0) return at('hurt');
+  if (f.hang > 0) return at('hang');
+  if (f.guard) return at('guard');
+  if (f.charge > 0) return at(f.input && f.input.up ? 'usmash_a' : 'fsmash_a', 0, Math.sin(f.charge * 1.7) * f.charge / 60);
+  if (f.move) {
+    const id = f.move.id, m = MOVES[id], t = f.move.t, a0 = Math.max(1, m.start + c.quick), a1 = a0 + m.active, done = a1 + m.end;
+    if (id === 'nair') return at('nair_b', Math.min(1, t / (a1 + 4)) * 6.283);
+    if (id === 'uair') return at(t < a0 || t > a1 + 5 ? 'uair_a' : 'uair_b', -6.283 * clamp(0.5 + (t - (a0 + a1) / 2) / (done - 3), 0, 1));
+    const ph = t < a0 ? 'a' : t < a1 + Math.min(5, m.end >> 1) ? 'b' : 'c', k = id + '_' + ph; return at(POSES[k] ? k : id + '_a', 0, ph === 'b' ? 1.5 : 0);
+  }
+  const a = f.act;
+  if (a) {
+    const t = a.t || 0;
+    if (a.kind === 'rise') return at({ kinan: 'lift', shad: 'rocket', chenoa: 'trays', mom: 'vault', dad: 'jet' }[f.who], 0, 0, f.who === 'chenoa' ? (26 - t) * 0.55 : 0);
+    if (a.kind === 'slam') return a.phase === 'drop' || !a.phase && f.vy > 0 ? at('slam') : at('rocket');
+    if (a.kind === 'stomp') return at(t < 12 ? 'stomp_a' : 'stomp_b');
+    if (a.kind === 'swing') return at(t < 8 + c.quick ? 'swing_a' : t < 18 ? 'swing_b' : 'swing_c', 0, t >= 8 && t < 18 ? 2 : 0);
+    if (a.kind === 'vac') return at('vac');
+  }
+  if (S.fx.some((e) => e.owner === f.slot && e.t < 26)) return at('super');
+  const since = (d) => SP_COOL[f.who][d] - f.cds[d], sd = f.cds.side > 0 ? since('side') : 99, dn = f.cds.down > 0 ? since('down') : 99;
+  if (sd < 16) { if (f.who === 'kinan') return at('popper', 0, sd < 4 ? -1.5 : 0); if (f.who === 'chenoa') return at(sd < 4 ? 'serve_a' : 'serve_b'); if (f.who === 'mom') return at(sd < 4 ? 'lob_a' : 'lob_b'); }
+  if (dn < 14 && f.onGround) return at(f.who === 'chenoa' ? 'wipe' : 'put');
+  return null;
+}
+/* one pose of one picture, made once and kept */
+function poseImage(who, img, key) {
+  let box = poseBox.get(img); if (!box) poseBox.set(img, box = {}); if (box[key]) return box[key];
+  const Q = POSE_WHO[who], P = POSES[key], h = img.height, hk = h / 18, c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+  c.width = 16 + POSE_L * 2; c.height = h + POSE_T + POSE_B; const ox = POSE_L + 8, gy = POSE_T + h, src = document.createElement('canvas'); src.width = 16; src.height = h; const g = src.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  const D = g.getImageData(0, 0, 16, h).data, col = (p) => { const i = (p[1] * 16 + p[0]) * 4; return D[i + 3] ? 'rgb(' + D[i] + ',' + D[i + 1] + ',' + D[i + 2] + ')' : '#1b1220'; };
+  const light = (cc) => { const v = (cc.match(/^rgb\((\d+),(\d+),(\d+)/) || [0, 27, 18, 32]).slice(1).map(Number); return v[0] + v[1] + v[2] < 230 ? 'rgb(' + v.map((n) => Math.round(n + (150 - n) * 0.2)).join(',') + ')' : cc; };   /* black trousers and shoes a little lighter, or a kick is one dark bar */
+  const sleeve = col(Q.sl), skin = col(Q.hd), leg = light(col(Q.lg)), shoe = light(col(Q.sh)), dark = '#1b1220', lean = P[0], down = Math.round(P[1] * hk), rnd = Math.round;
+  /* the body without its arms (and without what Shad carries) */
+  g.clearRect(0, Q.arm[0], 3, Q.arm[1] - Q.arm[0] + 1); g.clearRect(13, Q.arm[0], 3, Q.arm[1] - Q.arm[0] + 1); if (Q.bare) g.clearRect(0, Q.bare[0], Q.bare[2], Q.bare[1] + 1); g.clearRect(0, Q.hip + 1, 16, h);
+  if (who === 'kinan') g.drawImage(img, 0, 7, 2, 5, 0, 7, 2, 5);   /* his braid stays */
+  const shift = (y) => rnd(lean * (Q.hip - y) / Q.hip), hipY = gy - (h - Q.hip) + down, shY = Q.arm[0] + 1, shoulder = [ox + shift(shY), gy - (h - shY) + down];
+  const dots = (o, x0, y0, x1, y1, w, a, b, cut) => { const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (let i = 0; i <= n; i++) { const k = i / n; o.fillStyle = b && k > cut ? b : a; o.fillRect(rnd(x0 + (x1 - x0) * k - w / 2), rnd(y0 + (y1 - y0) * k - w / 2), w, w); } };
+  const layer = (f) => { const q = document.createElement('canvas'); q.width = c.width; q.height = c.height; const o = q.getContext('2d'); f(o); const s = document.createElement('canvas'); s.width = c.width; s.height = c.height; const e = s.getContext('2d'); e.drawImage(q, 0, 0); e.globalCompositeOperation = 'source-in'; e.fillStyle = dark; e.fillRect(0, 0, s.width, s.height); for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) x.drawImage(s, d[0], d[1]); x.drawImage(q, 0, 0); };
+  const joint = (a, b, len, bend) => { const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, o = Math.sqrt(Math.max(0, len * len - d * d)) / 2 * bend; return [(a[0] + b[0]) / 2 - dy / d * o, (a[1] + b[1]) / 2 + dx / d * o]; };
+  const limb = (o, a, b, len, bend, w, c0, c1, cut) => { const m = joint(a, b, len, bend); dots(o, a[0], a[1], m[0], m[1], w, c0, c1, cut * 2); dots(o, m[0], m[1], b[0], b[1], w, cut > 0.5 ? c0 : c1, c1, Math.max(0, cut * 2 - 1)); };
+  const at = (p) => [ox + p[0] * (hk > 1.1 ? 1.12 : 1), gy + p[1] * hk], hand = at(P[2]), back = at(P[3]), ff = at(P[4]), bf = at(P[5]), fist = P[8] | 0;
+  const foot = (o, p, hip) => { const flat = p[1] > gy - 3 && p[1] <= gy + 0.5, out = Math.abs(p[0] - hip[0]) > 11, X0 = rnd(p[0]), Y0 = rnd(p[1]); if (out && !flat || Math.abs(p[0] - hip[0]) > 13) { o.fillStyle = shoe; o.fillRect(X0 - 1, Y0 - 4, 3, 6); o.fillStyle = who === 'kinan' ? '#f4f1e8' : '#4a3a50'; o.fillRect(X0 + 2, Y0 - 4, 1, 6); } else { o.fillStyle = shoe; o.fillRect(X0 - 2, Y0 - 3, 5, 2); o.fillStyle = who === 'kinan' ? '#f4f1e8' : shoe; o.fillRect(X0 - 2, Y0 - 1, 5, 1); } };
+  const legOf = (o, side, p) => { const hip = [ox + side * 2.5, hipY - 1], t = [p[0], Math.min(p[1] - 2, gy + 20)]; limb(o, hip, t, (h - Q.hip) * 1.15, -1, 3, leg, leg, 1); foot(o, p, hip); };
+  const armOf = (o, side, p, big) => { const a = [shoulder[0] + side * 4, shoulder[1]]; limb(o, a, p, 8 * hk, side > 0 ? 1 : -1, 3, sleeve, skin, Q.cut); const w = big ? 5 : 3; o.fillStyle = skin; o.fillRect(rnd(p[0] - w / 2), rnd(p[1] - w / 2), w, w); if (big) { o.fillStyle = 'rgba(0,0,0,.22)'; o.fillRect(rnd(p[0] - w / 2), rnd(p[1] + 1), w, 1); } };
+  let prop = P[6] === 'smash' ? Q.smash : P[6]; const ang = (P[7] || 0) * Math.PI / 180;
+  const stick = (o, p, a, l0, l1, w, cc) => dots(o, p[0] + Math.cos(a) * l0, p[1] + Math.sin(a) * l0, p[0] + Math.cos(a) * l1, p[1] + Math.sin(a) * l1, w, cc), block = (o, cx, cy, w, hh, cc) => { o.fillStyle = cc; o.fillRect(rnd(cx - w / 2), rnd(cy - hh / 2), w, hh); };
+  const tip = (p, a, l, s) => [p[0] + Math.cos(a) * l - Math.sin(a) * (s || 0), p[1] + Math.sin(a) * l + Math.cos(a) * (s || 0)];
+  const PROP = {
+    balloon: (o) => { stick(o, hand, ang, -2, 13, 4, '#ff8a3d'); stick(o, tip(hand, ang, 0, -1), ang, 1, 11, 1, '#ffd0a0'); const t = tip(hand, ang, 1); block(o, t[0], t[1], 3, 7, '#6fc8ff'); block(o, t[0], t[1], 7, 3, '#6fc8ff'); },
+    mallet: (o) => { stick(o, hand, ang, -3, 9, 2, '#a8692e'); const a2 = ang + Math.PI / 2, t = tip(hand, ang, 11); stick(o, t, a2, -5, 5, 7, '#f6c445'); stick(o, t, a2, -6, -5, 7, '#e8364b'); stick(o, t, a2, 5, 6, 7, '#e8364b'); },
+    tray: (o) => { const t = tip(hand, ang, 5); stick(o, t, ang, -7, 8, 2, '#c9c9cf'); stick(o, t, ang, -6, 7, 1, '#f4f1e8'); },
+    plates: (o) => { block(o, hand[0], hand[1] - 2, 15, 2, '#c9c9cf'); block(o, hand[0] - 3, hand[1] - 5, 6, 3, '#f4f1e8'); block(o, hand[0] + 4, hand[1] - 5, 6, 3, '#f4f1e8'); block(o, hand[0], hand[1] - 8, 6, 3, '#f4f1e8'); },
+    trays: (o) => { for (const p of [hand, back]) { block(o, p[0], p[1] - 2, 14, 2, '#c9c9cf'); block(o, p[0], p[1] - 3, 12, 1, '#f4f1e8'); block(o, p[0], p[1] - 5, 5, 3, '#ff8a3d'); } },
+    pillow: (o) => { const side = ang + Math.PI / 2; for (let l = 0; l <= 13; l += 0.5) stick(o, tip(hand, ang, l), side, l < 1 || l > 12 ? -3.5 : -4.5, l < 1 || l > 12 ? 3.5 : 4.5, 1, l > 12.4 ? '#d8d2c4' : '#f4f1e8'); for (const l of [3, 4, 8, 9]) stick(o, tip(hand, ang, l), side, -4.4, 4.4, 1, l % 5 === 3 ? '#b49ad8' : '#9fc6ee'); },
+    cone: (o) => { const cs = Math.cos(ang), sn = Math.sin(ang); for (let i = -1; i < 12; i++) { const w = Math.max(2, 11 - Math.round(Math.max(0, i) * 0.7)), p = tip(hand, ang, 11 - i); o.fillStyle = i >= 4 && i < 7 ? '#f4f1e8' : '#ff7a1f'; for (let s = -w / 2; s <= w / 2; s += 0.5) o.fillRect(rnd(p[0] - sn * s - 0.5), rnd(p[1] + cs * s - 0.5), 1, 1); } stick(o, tip(hand, ang, 12.5), ang + Math.PI / 2, -7, 7, 2, '#ff7a1f'); },
+    plank: (o) => { stick(o, hand, ang, -4, 22, 4, '#c98f52'); stick(o, tip(hand, ang, 0, 1.5), ang, -4, 22, 1, '#8a5a2b'); stick(o, hand, ang, 17, 18, 4, '#8a5a2b'); },
+    popper: (o) => { stick(o, hand, ang, -1, 3, 3, '#e8364b'); stick(o, hand, ang, 3, 6, 5, '#f6c445'); stick(o, hand, ang, 6, 8, 7, '#e8364b'); [[11, -4, '#ff6fae'], [13, 1, '#6fc8ff'], [10, 5, '#f6c445'], [16, -2, '#44c55a']].forEach((q) => block(o, hand[0] + q[0], hand[1] + q[1], 2, 2, q[2])); },
+    balloons: (o) => { [[-5, -11, '#6fc8ff'], [5, -12, '#f6c445'], [0, -16, '#e8364b']].forEach((q) => { dots(o, hand[0], hand[1], hand[0] + q[0], hand[1] + q[1] + 4, 1, '#f4f1e8'); }); [[-5, -11, '#6fc8ff'], [5, -12, '#f6c445'], [0, -16, '#e8364b']].forEach((q) => { const X0 = rnd(hand[0] + q[0]), Y0 = rnd(hand[1] + q[1]); o.fillStyle = dark; o.fillRect(X0 - 4, Y0 - 4, 9, 9); o.fillStyle = q[2]; o.fillRect(X0 - 3, Y0 - 3, 7, 7); o.fillRect(X0 - 2, Y0 - 4, 5, 9); o.fillStyle = 'rgba(255,255,255,.75)'; o.fillRect(X0 - 2, Y0 - 2, 2, 2); }); },
+    basket: (o) => { const X0 = (hand[0] + back[0]) / 2, Y0 = hand[1] - 4; block(o, X0, Y0, 14, 7, '#e8c98a'); block(o, X0, Y0, 14, 1, '#b8894a'); block(o, X0 - 3, Y0 - 4, 5, 3, '#f39ac0'); block(o, X0 + 3, Y0 - 4, 6, 3, '#f4f1e8'); block(o, X0, Y0 - 6, 5, 3, '#6fc8ff'); },
+    mop: (o) => { stick(o, hand, ang, -10, 17, 2, '#a8692e'); const t = tip(hand, ang, 18); [-4, -2, 0, 2, 4].forEach((s, i) => dots(o, t[0] + s / 2, t[1] - 1, t[0] + s, t[1] + 5 - Math.abs(s) / 2, 2, i % 2 ? '#d8d2c4' : '#f4f1e8')); },
+    cloth: (o) => { block(o, hand[0] + 2, hand[1], 9, 3, '#f4f1e8'); block(o, hand[0] + 2, hand[1], 9, 1, '#6fc8ff'); },
+    hose: (o) => { dots(o, shoulder[0] - 7, hipY + 1, back[0], back[1] + 3, 4, '#4a4f57'); dots(o, back[0], back[1] + 3, hand[0] + 6, hand[1] + 1, 4, '#4a4f57'); block(o, hand[0] + 9, hand[1] + 1, 5, 9, '#9a9aa6'); block(o, hand[0] + 12, hand[1] + 1, 2, 11, '#c9c9cf'); },
+    jet: (o) => { dots(o, shoulder[0], shoulder[1] + 3, ox, hipY + 2, 4, '#4a4f57'); block(o, ox, hipY + 4, 6, 4, '#9a9aa6'); for (let i = 0; i < 18; i++) { const w = 4 + Math.floor(i / 3), y = hipY + 6 + i; o.fillStyle = i % 3 === 0 ? '#ffffff' : '#7cc4f8'; o.fillRect(rnd(ox - w / 2), rnd(y), w, 1); } }
+  };
+  const over = prop === 'hose' || prop === 'popper' || prop === 'tray' || prop === 'cloth';
+  layer((o) => { legOf(o, -1, bf); });
+  if (fist < 2) layer((o) => armOf(o, -1, back, 0));
+  if (prop && PROP[prop] && !over) layer(PROP[prop]);
+  layer((o) => { legOf(o, 1, ff); });
+  for (let y = 0; y <= Q.hip; y++) x.drawImage(src, 0, y, 16, 1, ox - 8 + shift(y), gy - h + y + down, 16, 1);
+  if (prop && over) layer(PROP[prop]);
+  layer((o) => { if (fist > 1) armOf(o, -1, back, 1); armOf(o, 1, hand, fist === 1 || fist === 3 ? 1 : 0); });
+  c.kp = { x: POSE_L, y: POSE_T, w: 16, h: h, hx: shift(3), hy: down }; box[key] = c; return c;
+}
+/* the picture of a fighter right now: a pose, or one of the ordinary pictures */
+function fighterNow(f) {
+  const p = fightPose(f); if (!p) return fighterImage(f);
+  return poseImage(f.who, fighterImage({ who: f.who, look: f.look, vx: 0, vy: 0, anim: 0, onGround: true }), p.k);
+}
+/* the swoosh of a hit: a curved streak as big as what it can hit, sweeping the way the arm or leg goes. k: 0 it starts, 1 it is over */
+function drawSwoosh(f, m, id, b, k, big3) {
+  const x = b.x + b.w / 2 - camX, y = b.y + b.h / 2, rx = b.w / 2 + 1, ry = b.h / 2 + 2, big = m.smash || id === 'jab3', col = SMASH_CHARS[f.who].color;
+  const up = m.y < -8, low = id === 'dtilt' || id === 'dair', all = id === 'nair', a = 1 - Math.max(0, k - 0.6) * 1.6;
+  ctx.save(); if (big3 > 1) { const X0 = f.x + f.w / 2 - camX, Y0 = f.y + f.h; ctx.translate(X0, Y0); ctx.scale(big3, big3); ctx.translate(-X0, -Y0); }   /* (the paper figures are drawn a little bigger) */
+  ctx.translate(x, y); if (f.face < 0) ctx.scale(-1, 1); ctx.globalAlpha = clamp(a, 0, 1);
+  if (id === 'jab' || id === 'jab2' || id === 'dash' || id === 'fair') {   /* straight ahead: a streak that ends in a spark */
+    const x0 = -rx - 2, x1 = rx, h = id === 'fair' || id === 'dash' ? ry * 0.8 : ry * 0.62;
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(x0 + (x1 - x0) * k * 0.6, 0); ctx.quadraticCurveTo(0, -h, x1, -1); ctx.lineTo(x1, 1); ctx.quadraticCurveTo(0, h, x0 + (x1 - x0) * k * 0.6, 0); ctx.fill();
+    const r = 5 + 3 * Math.sin(Math.min(1, k * 1.4) * Math.PI); ctx.fillStyle = '#ffffff'; ctx.beginPath(); for (let i = 0; i < 8; i++) { const q = i / 8 * 6.283 + 0.3, l = i % 2 ? r * 0.34 : r; ctx[i ? 'lineTo' : 'moveTo'](x1 + Math.cos(q) * l, Math.sin(q) * l); } ctx.fill();
+  } else {   /* round: a crescent */
+    const from = all ? -1.6 + k * 6 : up ? 3.3 : low ? 0.1 : -1.9, span = all ? 4.4 : up ? 3.4 : low ? 2.9 : 2.8, e = Math.min(1, 0.35 + k * 1.1), s0 = from + span * Math.max(0, k - 0.45) * 0.8, s1 = from + span * e;
+    const arc = (R, w) => { const n = 14; ctx.beginPath(); for (let i = 0; i <= n; i++) { const q = s0 + (s1 - s0) * i / n; ctx[i ? 'lineTo' : 'moveTo'](Math.cos(q) * rx * R, Math.sin(q) * ry * R); } for (let i = n; i >= 0; i--) { const q = s0 + (s1 - s0) * i / n, t = R - w * Math.sin(i / n * Math.PI * 0.86 + 0.2); ctx.lineTo(Math.cos(q) * rx * t, Math.sin(q) * ry * t); } ctx.closePath(); ctx.fill(); };
+    ctx.fillStyle = big ? '#f6a81e' : col; arc(1.06, big ? 0.62 : 0.5); ctx.fillStyle = big ? '#fff3b0' : '#ffffff'; arc(1, big ? 0.46 : 0.34);
+  }
+  ctx.restore();
+}
 let inPaper = false;
 function drawFighter(f) {
   if (f.out || f.ko > 0) return;
-  const c = SMASH_CHARS[f.who], img = fighterImage(f);
-  const w = img.width, h = img.height;
+  const c = SMASH_CHARS[f.who], img = fighterNow(f), kp = img.kp, ps = kp ? fightPose(f) : null;
+  const w = kp ? kp.w : img.width, h = kp ? kp.h : img.height;
   const sx = Math.round(f.x + f.w / 2 - w / 2 - camX), sy = Math.round(f.y + f.h - h);
   if (!inPaper) {
   if (f.onGround) { ctx.fillStyle = f.team ? TEAM_COLORS[f.team] : 'rgba(0,0,0,.22)'; ctx.globalAlpha = f.team ? 0.55 : 1; ctx.beginPath(); ctx.ellipse(sx + w / 2, sy + h, 7, 2.4, 0, 0, 6.284); ctx.fill(); ctx.globalAlpha = 1; }
@@ -38584,27 +38737,21 @@ function drawFighter(f) {
   ctx.save();
   ctx.translate(sx, sy + (f.squash > 3 ? 1 : (f.stretch > 4 ? -1 : 0)));
   if (f.face < 0) { ctx.translate(w, 0); ctx.scale(-1, 1); }
-  if (!inPaper) ctx.drawImage(outlined(img), -1, -1);
-  if (!inPaper && f.who === 'kinan' && f === myFighter() && !(f.shield > 0)) drawKinanHat(0, 0, progress.hat);
-  if (f.act && f.act.kind === 'vac') {
-    ctx.fillStyle = '#4a4f57'; ctx.fillRect(w - 2, 9, 14, 4);
-    ctx.fillStyle = '#8f95ad'; ctx.fillRect(w + 10, 7, 5, 8);
-    ctx.fillStyle = 'rgba(200,230,255,' + (0.35 + Math.sin(frame / 3) * 0.2) + ')'; ctx.fillRect(w + 15, 8, 6, 6);
+  if (!inPaper) {
+    ctx.save(); if (ps) { ctx.translate(ps.dx + w / 2, h / 2); if (ps.r) ctx.rotate(ps.r); if (ps.s) ctx.scale(Math.cos(ps.s) || 0.05, 1); ctx.translate(-w / 2, -h / 2); }
+    ctx.drawImage(outlined(img), -1 - (kp ? kp.x : 0), -1 - (kp ? kp.y : 0));
+    if (f.who === 'kinan' && f === myFighter() && !(f.shield > 0)) drawKinanHat(kp ? kp.hx : 0, kp ? kp.hy : 0, progress.hat);
+    ctx.restore();
   }
-  if (f.act && f.act.kind === 'swing') {   /* Shad's 2x4 plank, swung from up high to the front */
-    const a = clamp((f.act.t - 4) / 10, 0, 1), ang = -1.9 + a * 2.2;
-    ctx.save(); ctx.translate(w - 3, 9); ctx.rotate(ang); ctx.fillStyle = '#c98f52'; ctx.fillRect(0, -2, 26 * c.reach, 4); ctx.fillStyle = '#8a5a2b'; ctx.fillRect(0, 1, 26 * c.reach, 1); ctx.restore();
+  if (f.act && f.act.kind === 'vac') {   /* the air rushing into the nozzle (the hose itself is in the picture) */
+    for (let i = 0; i < 4; i++) { const k = ((frame * 0.045 + i / 4) % 1), X0 = w + 12 + 46 * (1 - k), H0 = 3 + 13 * (1 - k); ctx.strokeStyle = 'rgba(220,240,255,' + (0.7 * k) + ')'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(X0, h - 6, 2.4, H0, 0, -1.5, 1.5); ctx.stroke(); }
   }
   ctx.restore();
   ctx.globalAlpha = 1;
   /* the swoosh of an attack while it can hit */
   if (f.move) {
     const m = MOVES[f.move.id], a0 = Math.max(1, m.start + c.quick);
-    if (f.move.t >= a0 && f.move.t < a0 + m.active) {
-      const b = moveBox(f, m);
-      ctx.fillStyle = m.smash ? 'rgba(255,243,176,.55)' : 'rgba(255,255,255,.42)';
-      ctx.beginPath(); ctx.ellipse(Math.round(b.x + b.w / 2 - camX), Math.round(b.y + b.h / 2), b.w / 2, b.h / 2, 0, 0, 6.284); ctx.fill();
-    }
+    if (f.move.t >= a0 && f.move.t < a0 + m.active + 3) drawSwoosh(f, m, f.move.id, moveBox(f, m), (f.move.t - a0) / (m.active + 3), inPaper ? 1.3 : 1);
   }
   if (f.guard) {   /* the shield bubble: it shrinks as it wears down (bright and readable — round-2 P14) */
     const r = 6 + (f.gHP / 100) * (Math.max(w, h) / 2 + 4);
@@ -43460,6 +43607,12 @@ window.__k11 = window.__k11DevOnly() ? {
     fill: (on) => { kartFill = !!on; refreshLobby(); }
   },
   smash: {
+    /* every pose of these fighters on one sheet (a picture as text), for looking at them; and the pose one is in now */
+    poses(whos) {
+      const ids = Object.keys(POSES), W0 = 64, H0 = 67, z = 3, cols = 12, list = whos || SMASH_ORDER, c = document.createElement('canvas'), x = c.getContext('2d'), rows = Math.ceil(ids.length / cols); c.width = cols * W0 * z; c.height = rows * list.length * (H0 * z + 12); x.fillStyle = '#8fb4d8'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingEnabled = false; x.font = '12px sans-serif';
+      list.forEach((who, n) => ids.forEach((id, i) => { const im = poseImage(who, fighterImage({ who: who, vx: 0, vy: 0, anim: 0, onGround: true, look: null }), id), X0 = i % cols * W0 * z, Y0 = (Math.floor(i / cols) + n * rows) * (H0 * z + 12); x.drawImage(outlined(im), X0 - z, Y0 + 12 + (H0 - im.height) * z, (im.width + 2) * z, (im.height + 2) * z); x.fillStyle = '#1b1220'; x.fillText(id, X0 + 4, Y0 + 12); })); return c.toDataURL();
+    },
+    pose: (i) => { const f = smash && smash.fighters[i || 0], q = f && fightPose(f); return q ? q.k : ''; },
     start: (o) => playSmash(o),
     arenas: () => ARENAS.map((a, i) => ({ i: i, name: a.name, layout: a.layout, unlocked: arenaUnlocked(i) })),
     state: () => (smash ? { t: smash.t, state: smash.state, winner: smash.winner, online: smash.online, local2: smash.local2, arena: smash.arena,
