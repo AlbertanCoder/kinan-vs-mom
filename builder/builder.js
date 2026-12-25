@@ -304,10 +304,10 @@ function bNeedsMap() { const b = G.builder.b, k = bSteps().pop(); return b.w * T
 /* HOW NEAR HE LOOKS (2026-12-25). 1 is the width the game always had: 27 blocks across. Further away (1/2, 1/4) the level is drawn smaller; nearer than
    1 the picture itself has fewer, bigger dots (B.near: 2 is half as many across), so nothing is drawn differently. On a wide screen he starts at 1.
    Held upright the picture is as tall as the buttons leave it, and he starts so near that the whole height of a level fills it: blocks of
-   24 to 33 px (they were 14), and still every place a lesson or a film points at (cols) */
+   24 to 33 px (they were 14; on a tablet held upright 19 across), and still every place a lesson or a film points at (cols) */
 function bHome() {
   const B = G.builder, a = cv.offsetWidth, h = cv.offsetHeight; if (!(h * 1.7 > a)) return 1;
-  let px = clamp(h / ROWS, 24, 33), n = B.b.cols || 0;
+  let px = clamp(h / ROWS, 24, Math.max(33, h > a ? a / 19 : 0)), n = B.b.cols || 0;
   if (B.tour && B.tour.lesson) { const c = LESSONS[B.tour.lesson].cam || 8; for (const q of LESSON_STEPS) for (const m of [q.mark, q.drag]) if (m) n = Math.max(n, m[0] - c + 1.5, m[2] - c + 1.5); }
   if (n) px = Math.min(px, a / n);
   return Math.max(1, px * 27 / a);
@@ -1567,6 +1567,9 @@ function lessonWon(b) {
     '.bpanel.xmore{background:#11132b;left:6px;right:6px;top:6px;bottom:6px;width:auto;max-height:none;overflow:hidden;gap:4px}' +
     /* sideways the level he builds is as big as the screen allows, like when he plays (💾 goes back to the list, and the menu); held upright the shelf of pieces takes the whole screen */
     'html.sideways .app:has(.stage.buildmode:not([hidden])) .hud{display:none}html.sideways .app:has(.stage.buildmode:not([hidden])) .stage.buildmode{height:var(--sth);width:auto;max-width:none;margin:0 auto}' +
+    /* a tablet held sideways is squarer than the picture (the bottom fifth of the screen was empty): there the picture is as high as the screen, and shows more sky or ground */
+    '@media (orientation:landscape) and (max-aspect-ratio:8/5) and (min-height:501px){html.sideways .app:has(.stage.buildmode:not([hidden])) .stage.buildmode{height:calc(var(--vh) - 12px);width:100%;aspect-ratio:auto}}' +
+    '@media (orientation:portrait) and (min-width:701px){html .app:has(.stage.buildmode:not([hidden])) .stage.buildmode{flex:1 1 0;height:auto;width:100%;max-width:none;aspect-ratio:auto}html .app:has(.stage.buildmode:not([hidden])) .rotatehint{display:none!important}}' +
     '@media (orientation:portrait) and (max-width:700px){.bpanel.xmore{position:fixed;z-index:60;top:max(8px,env(safe-area-inset-top,0px));bottom:max(8px,env(safe-area-inset-bottom,0px));left:8px;right:8px}}' +
     /* THE BUTTONS (2026-12-25: on a phone they were 27 to 34 px wide). --bb: how high they are; they share out the whole width of the screen, also what is left beside the picture */
     '.stage.buildmode{--bb:42px}.btools{gap:4px}.btools .brow{gap:4px}.btools .btool{width:auto;min-width:46px;height:var(--bb);font-size:22px}.btools .bopt,.btools select,.btools .bweigh,.btools .bmode{min-height:var(--bb);min-width:var(--bb);font-size:13px;margin:0}.btools .bhint{font-size:12px}.btools .bhint canvas.xico{display:inline-block}.btools .bmorebtn{width:auto}.btools .xfoe{padding:0 4px}.bbr{display:none}' +
