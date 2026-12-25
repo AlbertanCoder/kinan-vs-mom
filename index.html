@@ -21158,7 +21158,7 @@ function drawPlayer() {
     else if (P.s2swim && !P.onGround) img = P.s2stroke > 0 || Math.floor(frame / 40) % 2 ? KS.s2_swimA : KS.s2_swimB;
     else if (P.s2lock > 4 && KS.kick_air) { img = KS.kick_air; s2face = -P.face; }   /* the taekwondo kick off the wall: his foot on it */
     else if (P.s2rope || P.s2bar) { img = KS.s2_hang; s2face = 1; }   /* hands up on a rope or the monkey bars */
-    else if (P.s2crawl && isXmas(L.levelId) && KS.x_crawlA && !kpose) { img = Math.floor(P.anim * 1.5) % 2 ? KS.x_crawlB : KS.x_crawlA; xcrawl = true; }   /* on his hands and knees */
+    else if (P.s2crawl && flatOn() && KS.x_crawlA && !kpose) { img = Math.floor(P.anim * 1.5) % 2 ? KS.x_crawlB : KS.x_crawlA; xcrawl = true; }   /* on his hands and knees */
     else if (P.s2crawl) { img = Math.floor(P.anim * 3) % 2 ? KS.kWalk : KS.kStand; s2lie = true; }   /* down flat, head first (Shad's audit: he stood up in the tunnel) */
     else if (P.s2glide) {   /* his jacket open like a kite over his head */
       img = KS.s2_hang; s2face = 1; const gx = Math.round(P.x + P.w / 2 - camX), gy = Math.round(P.y) - 8, fl = Math.floor(frame / 8) % 2;
@@ -21207,9 +21207,14 @@ function drawPlayer() {
     ctx.translate(3, 7); ctx.scale(1, 0.6); drawKinanHat(0, 0, progress.hat); if (P.toque) xToque(8, 1, 0.8, 1); if (P.hat) { ctx.fillStyle = '#f6c445'; ctx.fillRect(2, -4, 12, 3); ctx.fillRect(0, -2, 16, 2); }
     ctx.restore(); ctx.globalAlpha = 1; xPowerBar(sx, sy); return;
   }
-  if (flatOn()) { if (img === KS.kStand && walking && P.skid <= 3) img = xStep(KS.kWalk, img, Math.floor(P.anim) + 1); img = xLive(img); }
-  ctx.drawImage(outlined(img), -1, -1);   /* a dark outline so he stands out from busy rooms */
+  let kp = null;
+  if (paperOn() && !s2lie && !s2face && !P.dead && (img === KS.kStand || img === KS.kWalk || img === KS.kJump || img === KS.kFall)) { img = kinanLife(KS, img, walking); kp = img.kp; }
+  else if (flatOn()) { if (img === KS.kStand && walking && P.skid <= 3) img = xStep(KS.kWalk, img, Math.floor(P.anim) + 1); img = xLive(img); }
+  window.__k11Draw.pose = kp ? kp.k : '';
+  ctx.drawImage(outlined(img), -1 - (kp ? kp.x : 0), -1 - (kp ? kp.y : 0));   /* a dark outline so he stands out from busy rooms */
+  if (kp) ctx.translate(0, kp.by);
   drawBeltOn(ctx, beltRank());   /* taekwondo: his belt, tied at the waist (the colour he has earned) */
+  if (kp) ctx.translate(kp.hx, kp.hy - kp.by);   /* the hats ride on his head */
   if (P.kickT > 0) drawKickSwoosh(ctx, KICK_F - P.kickT);
   window.__k11Draw.belt = beltOf(beltRank()).color;
   window.__k11Draw.kick = kpose;
@@ -30740,7 +30745,10 @@ function xStep(walk, stand, n) {   /* a walk in four steps: legs apart, one foot
   return !(n & 1) && walk ? walk : xLiveWho(stand) ? xStepMake(stand)[(n >> 1) & 1] : stand;
 }
 function xTurnSprite(t, img, x, y) {
-  const im = t.back ? xBackOf(img) : xLive(img), w = Math.max(paperOn() ? 1 : 3, Math.round(im.width * t.k));
+  let im = t.back ? xBackOf(img) : xLive(img); const w = Math.max(paperOn() ? 1 : 3, Math.round(im.width * t.k));
+  if (!t.back && paperOn() && t.k >= PAPER_THIN) {   /* the new look: arms that swing, a chest that breathes */
+    const q = familyLife(img); if (q !== img) { const K = q.kp; ctx.save(); ctx.translate(Math.round(x) + K.w / 2, Math.round(y)); ctx.scale(t.face < 0 ? -t.k : t.k, 1); ctx.drawImage(q, -K.w / 2 - K.x, -K.y); ctx.restore(); return; }
+  }
   if (t.k >= 1) { drawSprite(im, x, y, t.face); return; }
   if (t.k < PAPER_THIN && paperOn()) { paperEdge(x + im.width / 2, y, im.height, im.height < 14); return; }
   x = Math.round(x + (im.width - w) / 2); y = Math.round(y);
@@ -38618,6 +38626,13 @@ const POSES = {
   lob_a: [-2, 1, [2, -21], [-4, -21], [4, 0], [-5, 0], 'basket', 0], lob_b: [3, 0, [13, -15], [9, -17], [6, 0], [-6, 0]], vault: [2, 0, [6, -8], [4, -12], [-6, -4], [-9, -2], 'mop', 98],
   vac: [-2, 1, [9, -6], [3, -6], [5, 0], [-6, 0], 'hose', 0], jet: [0, 0, [3, -4], [-3, -4], [6, -3], [-6, -3], 'jet', 90], stomp_a: [-2, 0, [8, -14], [-8, -14], [7, -8], [-3, 0]], stomp_b: [1, 4, [10, -7], [-10, -7], [6, 0], [-5, 0]]
 };
+/* and how they walk and run in the new look: eight pictures to a stride, the arms against the legs. Near foot and near hand over one stride; the
+   others are half a stride behind */
+{
+  const F = [[6, -1], [4, 0], [0, 0], [-4, 0], [-7, -2], [-6, -5], [-1, -5], [4, -4]], N = [[-7, -6], [-5, -6], [0, -5], [5, -7], [8, -9], [7, -8], [3, -6], [-3, -5]], bob = [0, 1, 0, -1], m = (p, k, y) => [p[0] * k, p[1] * (y || 1)];
+  for (let i = 0; i < 8; i++) { const j = (i + 4) % 8; POSES['run' + i] = [2, bob[i % 4], N[i], N[j], F[i], F[j], '', 0, 0, 1]; POSES['walk' + i] = [1, i % 4 === 1 ? 1 : 0, m(N[i], 0.72, 0.88), m(N[j], 0.72, 0.88), m(F[i], 0.62, 0.7), m(F[j], 0.62, 0.7), '', 0, 0, 1]; }
+  Object.assign(POSES, { leap: [1, -1, [7, -17], [-7, -9], [5, -5], [-4, -1], '', 0, 0, 1], fallA: [0, 0, [10, -14], [-10, -13], [4, -1], [-4, -3], '', 0, 0, 1], fallB: [0, 0, [10, -11], [-10, -10], [4, -2], [-4, -2], '', 0, 0, 1], skid: [-2, 1, [8, -9], [5, -12], [7, 0], [2, 0], '', 0, 0, 1], ride: [1, 1, [8, -10], [-8, -9], [5, -2], [-5, -2], '', 0, 0, 1], stretch: [0, -1, [6, -21], [-6, -21], [3, 0], [-3, 0]] });
+}
 const poseBox = new WeakMap();
 /* which pose a fighter is in now, or null for the ordinary pictures; r: how far round he is turned, dx: a step ahead, s: turned about himself */
 function fightPose(f) {
@@ -38649,6 +38664,35 @@ function fightPose(f) {
   if (dn < 14 && f.onGround) return at(f.who === 'chenoa' ? 'wipe' : 'put');
   return null;
 }
+/* Kinan's brows, eyes and mouth one pixel to the side: he looks where he goes */
+function lookAhead(g, d) { const q = g.getImageData(7, 4, 1, 1).data, R = g.getImageData(5, 3, 6, 5); g.fillStyle = 'rgb(' + q[0] + ',' + q[1] + ',' + q[2] + ')'; g.fillRect(5, 3, 6, 5); g.putImageData(R, 5 + d, 3); }
+/* ALIVE IN THE NEW LOOK (2026-12-25, the review: "Kinan himself barely moves"): he runs and walks with his arms, throws them up when he jumps, holds on
+   when he falls, leans back when he skids; standing still he breathes, looks around and now and then has a good stretch. Only the picture */
+const restPic = new WeakMap();
+function restOf(img, who, down, look) {   /* the standing picture breathing out (its upper half a pixel lower), and looking to the side */
+  let all = restPic.get(img); if (!all) restPic.set(img, all = {}); const k = down + '' + look; if (all[k]) return all[k];
+  const w = img.width, h = img.height, hip = who === 'chenoa' ? 16 : 11, a = document.createElement('canvas'), c = document.createElement('canvas'); a.width = c.width = w; a.height = c.height = h; const g = a.getContext('2d', { willReadFrequently: true }), x = c.getContext('2d');
+  g.drawImage(img, 0, 0); if (look) lookAhead(g, look); x.drawImage(a, 0, 0); if (down) { x.clearRect(0, 0, w, hip + 1); x.drawImage(a, 0, 0, w, hip, 0, 1, w, hip); }
+  c.kp = { k: 'rest' + k, x: 0, y: 0, w: w, h: h, hx: 0, hy: down, by: 0 }; return (all[k] = c);
+}
+let idleFrom = 0, idleSeen = -9, stepSeen = -9;
+function kinanLife(KS, img, walking) {
+  if (walking) stepSeen = frame; else if (P.onGround && frame >= stepSeen && frame - stepSeen < 6) walking = true;   /* (pushing against something he keeps stepping, he doesn't flicker) */
+  const base = xLive(KS.kStand), n = Math.floor(P.anim * 2) % 8; if (walking || !P.onGround || frame - idleSeen > 3 || frame < idleSeen) idleFrom = frame; idleSeen = frame;
+  if (!P.onGround) return poseImage('kinan', base, P.vy < 0.4 ? 'leap' : Math.floor(frame / 5) % 2 ? 'fallA' : 'fallB');
+  if (P.skid > 3) return poseImage('kinan', base, 'skid');
+  if (P.s2skate) return poseImage('kinan', base, 'ride');
+  if (walking) return poseImage('kinan', base, (Math.abs(P.vx) > 1.75 ? 'run' : 'walk') + n);
+  const t = frame - idleFrom, q = t % 840; if (t > 420 && q >= 420 && q < 480) return poseImage('kinan', base, 'stretch');
+  return restOf(base, 'kinan', t > 20 && t % 92 > 50 ? 1 : 0, t > 150 && q % 300 > 200 && q % 300 < 246 ? 1 : t > 150 && q % 300 >= 246 && q % 300 < 288 ? -1 : 0);
+}
+/* the family the same way: whoever steps swings the arms, whoever stands breathes */
+const LIFE_WHO = { m: 'mom', d: 'dad', s: 'shad', c: 'chenoa' };
+function familyLife(im) {
+  const k = LIFE_WHO[xLiveWho(im)]; if (!k) return im; const st = SP[xLiveWho(im) + 'Stand'];
+  if (im !== st && im.height === st.height && im !== SP[xLiveWho(im) + 'Jump']) return poseImage(k, st, 'walk' + Math.floor(frame / 4) % 8);
+  return im === st && frame % 104 > 60 ? restOf(im, k, 1, 0) : im;
+}
 /* one pose of one picture, made once and kept */
 function poseImage(who, img, key) {
   let box = poseBox.get(img); if (!box) poseBox.set(img, box = {}); if (box[key]) return box[key];
@@ -38657,6 +38701,7 @@ function poseImage(who, img, key) {
   const D = g.getImageData(0, 0, 16, h).data, col = (p) => { const i = (p[1] * 16 + p[0]) * 4; return D[i + 3] ? 'rgb(' + D[i] + ',' + D[i + 1] + ',' + D[i + 2] + ')' : '#1b1220'; };
   const light = (cc) => { const v = (cc.match(/^rgb\((\d+),(\d+),(\d+)/) || [0, 27, 18, 32]).slice(1).map(Number); return v[0] + v[1] + v[2] < 230 ? 'rgb(' + v.map((n) => Math.round(n + (150 - n) * 0.2)).join(',') + ')' : cc; };   /* black trousers and shoes a little lighter, or a kick is one dark bar */
   const sleeve = col(Q.sl), skin = col(Q.hd), leg = light(col(Q.lg)), shoe = light(col(Q.sh)), dark = '#1b1220', lean = P[0], down = Math.round(P[1] * hk), rnd = Math.round;
+  if (P[9] && who === 'kinan') lookAhead(g, P[9]);
   /* the body without its arms (and without what Shad carries) */
   g.clearRect(0, Q.arm[0], 3, Q.arm[1] - Q.arm[0] + 1); g.clearRect(13, Q.arm[0], 3, Q.arm[1] - Q.arm[0] + 1); if (Q.bare) g.clearRect(0, Q.bare[0], Q.bare[2], Q.bare[1] + 1); g.clearRect(0, Q.hip + 1, 16, h);
   if (who === 'kinan') g.drawImage(img, 0, 7, 2, 5, 0, 7, 2, 5);   /* his braid stays */
@@ -38697,7 +38742,7 @@ function poseImage(who, img, key) {
   for (let y = 0; y <= Q.hip; y++) x.drawImage(src, 0, y, 16, 1, ox - 8 + shift(y), gy - h + y + down, 16, 1);
   if (prop && over) layer(PROP[prop]);
   layer((o) => { if (fist > 1) armOf(o, -1, back, 1); armOf(o, 1, hand, fist === 1 || fist === 3 ? 1 : 0); });
-  c.kp = { x: POSE_L, y: POSE_T, w: 16, h: h, hx: shift(3), hy: down }; box[key] = c; return c;
+  c.kp = { k: key, x: POSE_L, y: POSE_T, w: 16, h: h, hx: shift(3), hy: down, by: down }; box[key] = c; return c;
 }
 /* the picture of a fighter right now: a pose, or one of the ordinary pictures */
 function fighterNow(f) {
