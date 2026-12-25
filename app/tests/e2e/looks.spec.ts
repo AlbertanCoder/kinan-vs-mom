@@ -50,11 +50,23 @@ test('Christmas keeps its own look, and a look that does not arrive leaves the o
   await play(page, '1-2'); expect(await now(page)).toBe('1-2'); expect(errors).toEqual([]);
 });
 
+test('a painting that fails in the middle of a level gives the original look back, and the game goes on', async ({ page }) => {
+  await page.route(/\/looks\/w01\.js/, async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()) + "\n(() => { const f = window.KV_LOOKS.w01; window.KV_LOOKS.w01 = (K) => { const q = f(K); q['1-1'].layers[0].live = (P) => { P.g.save(); P.g.translate(50, 50); if (window.boom) throw new Error('boom'); P.g.restore(); }; return q; }; })();" }); });
+  await page.setViewportSize({ width: 430, height: 932 });
+  const errors = await open(page, '&look=1'); await play(page, '1-1'); await expect.poll(() => now(page)).toBe('1-1');
+  await page.evaluate(() => { (window as unknown as { boom: boolean }).boom = true; });
+  await expect.poll(() => now(page)).toBeNull();
+  const x = () => page.evaluate(() => (window as unknown as Win).__k11.petWorld().P.x), a = await x();
+  const lit = await page.evaluate(() => { const k = (window as unknown as Win & { __k11: K11 & { drawOnce: () => number } }).__k11; k.storyStop(); k.step(40, { right: true }); k.drawOnce(); const c = document.querySelector('#cv') as HTMLCanvasElement, g = c.getContext('2d')!, t = g.getTransform(); return { plain: [t.a, t.b, t.c, t.d, t.e, t.f], corner: g.getImageData(c.width - 3, c.height - 3, 1, 1).data[3] }; });
+  expect(lit).toEqual({ plain: [1, 0, 0, 1, 0, 0], corner: 255 }); expect(await x()).toBeGreaterThan(a);
+  await play(page, '1-2'); await expect.poll(() => now(page)).toBe('1-2'); expect(errors).toEqual([]);
+});
+
 test('every level of the 15 worlds is drawn in the new look, along its whole length', async ({ page }) => {
   test.setTimeout(600_000); const errors = await open(page, '&look=1');
   const ids = await page.evaluate(() => ((window as unknown as { KinanLevels: { list: () => (string | { id: string })[] } }).KinanLevels.list()).map((q) => (typeof q === 'string' ? q : q.id)).filter((i) => /^\d+-/.test(i)));
   expect(ids.length).toBe(165); const none: string[] = [];
   for (const id of ids) { await play(page, id); try { await expect.poll(() => now(page), { timeout: 3000 }).toBe(id); } catch { none.push(id); continue; }
-    await page.evaluate(() => { const k = (window as unknown as Win & { __k11: K11 & { teleport: (x: number) => void; drawOnce: () => number } }).__k11, w = k.petWorld().L.w * 16; k.godMode(true); for (let i = 0; i < 5; i++) { k.teleport(40 + (w - 120) * i / 4); k.storyStop(); k.step(2); k.drawOnce(); } }); }
+    await page.evaluate(() => { const k = (window as unknown as Win & { __k11: K11 & { teleport: (x: number) => void; drawOnce: () => number } }).__k11, w = k.petWorld().L.w * 16; k.godMode(true); for (let i = 0; i < 5; i++) { k.teleport(40 + (w - 120) * i / 4); k.storyStop(); k.step(2); k.drawOnce(); } }); if ((await now(page)) !== id) none.push(id + ' failed while drawing'); }
   expect(none).toEqual([]); expect(errors).toEqual([]);
 });

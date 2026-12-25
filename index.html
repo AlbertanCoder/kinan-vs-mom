@@ -19357,7 +19357,7 @@ function autoLiteSample(dt, forced) {
    only (kinan-look), not in the save. ?look=1 and ?look=0 switch it too. A level or a file that is missing simply keeps the original look */
 const LOOK_KEY = 'kinan-look', lookOn = () => store.get(LOOK_KEY, 0) === 1;
 { const m = /[?&]look=([01])/.exec(location.search); if (m) store.set(LOOK_KEY, Number(m[1])); }
-let lookKit = null; const lookP = {};
+let lookKit = null; const lookP = {}, lookBad = {};   /* lookBad: levels whose painting failed (until the next visit) */
 function lookBridge() {
   return { solid: solid, tileAt: tileAt, isSlope: isSlope, reduced: reduced, get L() { return L; }, get ctx() { return ctx; }, get camX() { return camX; }, get W() { return W; }, get H() { return H; }, get VT() { return VT; }, get frame() { return frame; }, get lite() { return !!progress.lite; }, glowDisc: glowDisc };
 }
@@ -19369,7 +19369,7 @@ function lookWarm(world) {   /* fetched while he reads the map */
 function lookSet() {   /* puts the look of this level on, or takes it off */
   if (!L || !L.authored || !L.levelId || isXmas(L.levelId)) return;
   const old = L.thOld || L.th; let lk = null;
-  if (lookOn()) { if (lookKit) try { lk = lookKit.of(L.levelId, L); } catch (e) { lk = null; } if (!lk) lookWarm(Number(String(L.levelId).split('-')[0])); }
+  if (lookOn() && !lookBad[L.levelId]) { if (lookKit) try { lk = lookKit.of(L.levelId, L); } catch (e) { lk = null; } if (!lk) lookWarm(Number(String(L.levelId).split('-')[0])); }
   L.thOld = old; L.th = lk ? Object.assign({}, old, { lk: lk, xskin: 'look', ground: lk.def.ground || old.ground, top: lk.def.top || old.top, brick: lk.def.brick || old.brick }) : old;
   if (!lk && lookKit) lookKit.clear();
 }
@@ -23547,7 +23547,15 @@ function fitPicture() {
   for (const K of [skyCache, bgKept, earthKept, vignettes, AMB]) if (Object.keys(K).length > 24) for (const k in K) delete K[k];   /* (a window that is dragged bigger and smaller leaves nothing behind) */
   VW = w; VH = h; cv.width = w; cv.height = h; cv.getContext('2d').imageSmoothingEnabled = false; drawnOnce = false;
 }
+/* the new look may never spoil a game: if one of its paintings ever fails, this level goes on in the original look, in the same picture */
 function draw() {
+  const g = ctx, c0 = camX, y0 = camY;
+  try { drawNow(); } catch (e) {
+    if (!(L && L.th && L.th.lk)) throw e;
+    lookBad[L.levelId] = String(e); console.warn('look', L.levelId, e); ctx = g; camX = c0; camY = y0; W = viewW = GW; H = viewH = GH; cv.width = VW; g.imageSmoothingEnabled = false; lookSet(); drawNow();
+  }
+}
+function drawNow() {
   if (document.documentElement.classList.contains('fill') !== picFills() || fitFor !== partyNow()) fitPicture();
   if (VW === GW && VH === GH) { drawFrame(); return; }
   if (fitFor) { W = viewW = VW; H = viewH = VH; try { drawFrame(); } finally { W = viewW = GW; H = viewH = GH; } return; }
