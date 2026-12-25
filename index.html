@@ -144,7 +144,7 @@ html:not(.sideways) .fightbar[data-kind="prac"]{top:calc(var(--partytop,20%) + 4
 .fightbar[data-kind="prac"] .btn{min-height:38px;padding:4px 11px;font-size:12.5px;opacity:.86}
 @media (min-width:900px) and (min-height:600px){.fightbar[data-kind="prac"] .btn{min-height:44px;font-size:15px;padding:6px 14px}}
 html.sideways .fightbar[data-kind="prac"]{top:auto;bottom:max(8px,env(safe-area-inset-bottom,0px));max-width:calc(100vw - 430px)}   /* (between the thumbs, in front of the stage) */
-html.fill .stage.watching .toast{top:calc(var(--partytop,20%) + 6px)!important;bottom:auto!important}
+html.fill .stage.watching .toast{top:calc(var(--partytop,20%) + 6px)!important;bottom:auto!important}.stage.watching .keys,.stage.watching~.keys{visibility:hidden}
 /* what a fighter can do: his picture among the five, four lines with the buttons to press */
 #movesBody{display:flex;flex-direction:column;gap:9px;flex:1 1 auto;min-height:0}
 .mvwho{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
