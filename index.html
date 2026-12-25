@@ -1196,16 +1196,32 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .gpic .fig{width:calc(var(--w)*var(--z)*1px);height:calc(var(--h)*var(--z)*1px)}.gpic .ride{width:min(94%,calc(var(--ph) + 8px));height:auto;max-height:var(--ph);object-fit:contain;object-position:50% 100%;margin-bottom:-6px}
 .gcast b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em}.gcast small{font:600 14px/1.2 var(--read);color:#dcdaf0;padding:0 4px}
 .mbig.ghome{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));max-height:none}:is(.screen) .mitem.c-go{--c:var(--gold);color:#241a05}
-.bfolders.bktabs{grid-template-columns:repeat(5,minmax(0,1fr));margin:0}@media (max-width:560px){.bfolders.bktabs{grid-template-columns:repeat(2,minmax(0,1fr))}.bfolders .bktab:last-child{grid-column:1/-1}}.partyh{align-self:center;font:400 17px/1.1 var(--display);color:var(--gold);margin-right:4px}.bnew{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.bnew>b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:150px}.bnew .btn{min-height:48px;margin:0}
+.bfolders.bktabs{grid-template-columns:repeat(5,minmax(0,1fr));margin:0}@media (max-width:560px){.bfolders.bktabs{grid-template-columns:repeat(2,minmax(0,1fr))}.bfolders .bktab:last-child{grid-column:1/-1}}.bnew{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.bnew>b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:150px}.bnew .btn{min-height:48px;margin:0}
 .bnew select{min-height:48px;max-width:min(360px,100%);flex:0 1 auto;padding:4px 10px;background:var(--sign);color:var(--text);border:3px solid var(--signb);border-radius:0;font:600 15px var(--read)}
 .hgo{min-height:48px;min-width:110px;padding:4px 18px 6px;font-size:19px;margin:0}
 .screen .opt{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px}.opt>b:first-child{font:400 18px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:168px}.opt .optn{font:400 22px/1 var(--display);min-width:24px;text-align:center}.opt .btn{margin:0;min-height:44px}
-.screen .pickgrid{margin:0;gap:10px}.screen .pickbtn{padding:10px 6px 12px;gap:3px;align-content:end;color:var(--text)}.screen .pickbtn b{font-size:18px}.screen .pickbtn small{font:600 13px/1.2 var(--read);color:#e4e2f4}.screen .pickbtn .pstats{font-size:12.5px;line-height:1.35}.screen .pickbtn .pstats b{font:inherit;font-weight:800;color:var(--gold)}
+.screen .pickgrid{margin:0;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr))}.screen .pickbtn{min-width:0;padding:10px 6px 12px;gap:3px;align-content:end;color:var(--text)}.screen .pickbtn b{font-size:18px}.screen .pickbtn small{font:600 13px/1.2 var(--read);color:#e4e2f4}.screen .pickbtn .pstats{font-size:12.5px;line-height:1.35}.screen .pickbtn .pstats b{font:inherit;font-weight:800;color:var(--gold)}
 .screen .pickbtn.on{--c:#2f69b8;border-image-source:var(--pxl);box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -5px 0 rgba(0,0,0,.26)}
 .screen .arenarow{margin:0;gap:8px}.screen .arenabtn{min-height:44px;padding:4px 12px 7px;font:700 13.5px/1.1 var(--body)}.screen .arenabtn:disabled{opacity:1;--c:#232757;color:#9a9ec8}.screen .arenabtn:disabled b{color:#9a9ec8}
 .screen .arenabtn.on{--c:var(--gold);color:#241a05;box-shadow:inset 0 3px 0 #ffe58a,inset 0 -5px 0 #c98f1e}.screen .arenabtn.on b{color:#241a05}
 .rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(760px,100%);margin:0 auto}.roomcard{display:grid;justify-items:center;align-content:space-between;gap:8px;padding:18px 14px;background:var(--sign);border:3px solid var(--ink);text-align:center}.roomcard .uipic{width:54px;height:54px;image-rendering:pixelated}
 .roomcard>b{font:400 21px/1.1 var(--display);color:var(--gold);letter-spacing:.03em}.roomcard>span{font:600 15px/1.35 var(--read)}.roomcard .btn{min-height:52px;margin:0}.codeline{display:flex;gap:10px;align-items:stretch;justify-content:center}.codeline .codein{border:3px solid var(--signb);border-radius:0}
+/* an online room: the code on the left, who is in it on the right; the same space between everything (cards stuck to the words above them, and a page began with the edge of the last one) */
+#lobby{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}#lobby>*{margin:0}.roomtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 26px;align-items:start}.roomtop>div>:first-child{margin-top:0}#lobbyList{grid-template-columns:minmax(0,1fr);gap:0;margin:4px 0 8px}.roomtop .opt>b:first-child{min-width:0}.roomtop .opt{gap:4px 8px}.roomtop .why{margin:8px 0 0}
+/* how a race or a fight ended (partyOver): who won on the left, everybody on the right */
+.overwrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px 26px;align-items:center;width:min(1040px,100%);margin:0 auto}.overwrap>*{grid-column:1;margin:0;text-align:center}.overwrap>h1.title{margin:0}.overwrap>h1.title .t1{font-size:clamp(38px,4.7vw,60px);line-height:1.1}.scrc:has(>.overwrap){min-height:100%;align-content:center}
+.overpic{display:grid;place-items:center;min-height:0}.overpic img{image-rendering:pixelated;width:min(250px,80%);height:auto;max-height:230px;object-fit:contain}.overwrap>.wrapnote{font:600 16px/1.3 var(--read)}.overwrap>.wrapnote b{display:block;font:400 25px/1.2 var(--display);color:var(--gold)}.overwrap>.wrapnote small{display:block;font-size:13.5px;color:#c9c6e6}
+.screen .overlist{grid-column:2;grid-row:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-self:center;text-align:left}.overlist li{display:grid;grid-template-columns:44px minmax(88px,auto) minmax(0,1fr) auto;align-items:center;gap:0 12px;margin:0;min-height:58px;padding:6px 16px 8px 10px;background:var(--sign);border:3px solid var(--ink)}
+.overlist i{font:400 20px/1 var(--display);text-align:center}.overlist li>b{font:400 21px/1.1 var(--display);letter-spacing:.03em}.overlist span{font:600 14.5px/1.2 var(--read);color:#dcdaf0}.overlist em{font:700 17px/1.1 var(--read);font-variant-numeric:tabular-nums}.overlist li.me{background:#2f3f86;box-shadow:inset 0 0 0 2px var(--gold)}
+@media (max-width:700px){.overwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.screen .overlist{grid-column:1;grid-row:auto}.overpic img{max-height:130px}}
+@media (max-height:500px) and (min-width:560px){.overwrap{grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px 18px}.screen .overlist{grid-column:2;grid-row:1/-1;gap:5px}.overwrap>h1.title .t1{font-size:32px;line-height:1.05}.overpic img{height:clamp(50px,100svh - 284px,104px);width:auto;max-width:100%}.overwrap>.wrapnote{font-size:13px;line-height:1.2}.overwrap>.wrapnote b{font-size:19px}.overwrap>.wrapnote small{font-size:12px}
+.overlist li{min-height:40px;padding:3px 12px 5px 6px;grid-template-columns:36px minmax(70px,auto) minmax(0,1fr) auto;gap:0 9px}.overlist li>b{font-size:17px}.overlist span{font-size:13px}.overlist em{font-size:15px}.overlist i{font-size:17px}}
+/* a card with a small picture: where to race or fight. --c: how many side by side; on a phone held sideways --pc, in --pr rows; on a small one --sc, in two (partyRowHTML) */
+.screen .arenarow.pics{display:grid;grid-template-columns:repeat(var(--c,6),minmax(0,1fr));gap:9px}:is(.screen) .picbtn{display:grid;grid-template-rows:minmax(0,1fr) auto;position:relative;width:100%;min-width:0;height:128px;margin:0;padding:0 0 5px;overflow:hidden;text-align:left}
+.picbtn canvas{display:block;width:100%;height:100%;min-height:0;image-rendering:auto;border-bottom:3px solid var(--ink)}.picbtn .pn{padding:4px 8px 3px;font:700 14px/1.15 var(--body);overflow-wrap:anywhere}.picbtn:disabled canvas{filter:grayscale(1) brightness(.45)}.picbtn.on::after{content:'';position:absolute;inset:0;border:3px solid var(--gold);pointer-events:none}
+.pbest{position:absolute;top:4px;right:4px;padding:2px 6px;background:rgba(15,17,40,.82);color:#fff;font:700 12px/1.2 var(--body)}.pmake{justify-items:center;text-align:center}.pmake i{align-self:center;font:400 46px/1 var(--display);color:var(--gold)}.pmake .pn{font-size:15px}
+.kopts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px 24px}.kopts .opt{flex-wrap:nowrap}.kopts .opt>b:first-child{min-width:0;display:grid;gap:2px}.kopts small{font:600 12.5px/1.1 var(--read);color:#c9c6e6;letter-spacing:0}
+.pickbtn .kstat{display:grid;grid-template-columns:auto auto;justify-content:center;gap:0 7px;text-align:left}.pstats i{font-style:normal}.kstat span{letter-spacing:.02em}
 .bempty{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;background:var(--sign)}.bempty .uipic{image-rendering:pixelated}
 .wallet{font-family:var(--display);color:var(--text)}.scrright .wallet{padding:8px 12px;background:var(--sign);border:3px solid var(--signb);box-shadow:0 0 0 3px var(--ink);white-space:nowrap}
 .wallet .candle-ico{margin-top:0}
@@ -1312,9 +1328,14 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 @media (max-width:640px) and (orientation:portrait){.mbig.ghome{grid-template-columns:minmax(0,1fr);gap:8px}.ghome .mitem.big{min-height:76px;grid-template:auto auto/64px 1fr;align-content:center;justify-items:start;text-align:left;column-gap:12px;row-gap:1px;padding:8px 14px 11px}.ghome .mitem.big::before{grid-row:1/span 2;width:56px;height:56px;min-height:0}.ghome .mitem.big::after{grid-column:2}.bnew>b{min-width:100%}.bnew:not(.bcopy) .btn{flex:1 1 40%}.bnew .btn{padding:4px 10px 6px}}
 @media (max-width:640px) and (orientation:portrait){.gcast{--z:3;--ph:76px;padding:12px 4px 10px}.gcast b{font-size:16px;letter-spacing:0}.gcast small{font-size:12px;overflow-wrap:anywhere}.gpic{margin-bottom:6px}}
 @media (max-width:400px){.gcast small{display:none}}
-@media (max-width:640px) and (orientation:portrait){.rooms{grid-template-columns:minmax(0,1fr)}.opt>b:first-child{min-width:100%}.screen .pickgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hgo{min-width:0;padding:3px 12px 5px;font-size:16px;min-height:44px}}
+@media (max-width:640px) and (orientation:portrait){.rooms,.roomtop{grid-template-columns:minmax(0,1fr)}.opt>b:first-child{min-width:100%}.screen .pickgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hgo{min-width:0;padding:3px 12px 5px;font-size:16px;min-height:44px}}
 @media (max-height:500px){.hgo{min-width:0;min-height:44px;font-size:17px;padding:3px 14px 5px}.screen .pickgrid{gap:7px}.screen .pickbtn{padding:5px 4px 8px;gap:1px}.screen .pickbtn b{font-size:15.5px}.screen .pickbtn small{font-size:12px;line-height:1.1}.screen .pickbtn .pstats{font-size:11.5px;line-height:1.2}.screen .opt{font-size:13.5px}.opt>b:first-child{font-size:16px;min-width:140px}.roomcard{padding:9px 12px;gap:5px}.roomcard .uipic{width:32px;height:32px}.roomcard>span{font-size:13.5px}.roomcard .btn{min-height:44px}.codeline .codein{padding:0 6px;font-size:24px}}
+@media (max-width:640px) and (orientation:portrait){.screen .arenarow.pics{grid-template-columns:repeat(2,minmax(0,1fr))}:is(.screen) .picbtn{height:112px}.kopts .opt>b:first-child{min-width:0}.screen .kartpick small,.screen .pickbtn .pstats{font-size:11.5px}.screen .pickbtn .kstat{font-size:10.5px;gap:0 3px}.kstat span{letter-spacing:-.05em}}
+@media (max-height:500px){.screen .arenarow.pics{gap:7px}@media (min-width:560px){.screen .arenarow.pics{grid-template-columns:repeat(var(--pc),minmax(0,1fr))}}:is(.screen) .picbtn{height:calc((100svh - 166px)/var(--pr,2) - 7px);padding-bottom:4px}.picbtn .pn{font-size:12.5px;padding:2px 6px}:is(.screen) .kartpick img{width:auto;max-width:86%;height:clamp(28px,70svh - 222px,60px)}.screen .pickbtn .kstat{line-height:1.12}.kopts{gap:6px 14px}.kopts small{font-size:11.5px}.kopts .opt>b:first-child{min-width:0}.pbest{font-size:11px;top:2px;right:2px;padding:1px 4px}}
+@media (max-height:500px) and (max-width:800px){.screen .arenarow.pics{grid-template-columns:repeat(var(--sc),minmax(0,1fr))}:is(.screen) .picbtn{height:calc((100svh - 166px)/2 - 7px)}.kartpick .pstats:not(.kstat) i{display:none}.kopts{gap:6px 9px}.kopts .opt{gap:6px}:is(.screen) .kopts .opt>b:first-child{font-size:14.5px}.kopts small{font-size:11px}:is(.screen) .kopts .arenabtn{padding:4px 8px 7px}}
 @media (max-height:500px){.gcast{--z:3;--ph:72px;padding:6px 6px 6px}.gpic{margin-bottom:4px;border-bottom-width:5px}.gcast b{font-size:16px}.gcast small{font-size:12px;line-height:1.1}.screen .gcast+.lede{font-size:14.5px;line-height:1.2}.ghome .mitem.big{min-height:84px}.ghome .mitem.big::before{min-height:28px;max-height:44px}.bempty{padding:6px 12px}.scrhead~.scrv .bnew{gap:8px}.bnew .btn,.bnew select{min-height:44px;font-size:14.5px}.bnew>b{min-width:112px;font-size:16px}.bnew select{max-width:250px}.scrhead h1.title .t2 small{white-space:nowrap}}
+@media (max-height:500px) and (max-width:700px){.kopts small{display:none}:is(.screen) .kopts .opt>b:first-child{font-size:13.5px}.screen .pickbtn .kstat{gap:0 4px;font-size:10.5px}.picbtn .pn{font-size:11.5px;padding:2px 4px}}
+@media (max-height:500px) and (max-width:600px){.screen .kartpick small,.screen .pickbtn .pstats{font-size:10.5px}.screen .pickbtn .kstat{font-size:9.5px;gap:0 2px}.kstat span{letter-spacing:-.09em}}
 @media (max-height:380px){.gcast{--z:2;--ph:48px}.gcast small{font-size:11.5px}.ghome .mitem.big{min-height:76px;padding:4px 6px 7px}.bnew .btn{padding:4px 12px 6px}}
 @media (max-height:340px){.gcast small,.bempty .uipic{display:none}.bempty{padding:3px 10px}}
 @media (hover:none){.mhint{display:none}}
@@ -19693,7 +19714,7 @@ function paperSlower() {
   if (!paperTop) toast('This game now has the <b>simpler look</b>, so it runs smoothly.', 3000);
 }
 function paperBridge() {
-  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, fighterPic: fighterPic, driverPic: driverPic, crowdPics: crowdPics, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
+  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, fighterPic: fighterPic, driverPic: driverPic, crowdPics: crowdPics, raceCrowd: raceCrowd, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
 }
 function paperWarm() {
   if (paperP || paperNo || paperCap() < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
@@ -19720,6 +19741,20 @@ function driverPic(who, mine) {
 }
 /* who stands beside the track and cheers: the pets, Annie and the two grandmothers */
 const crowdPics = () => Object.keys(PET_SPRITES).map((id) => ({ id: id, c: PET_SPRITES[id], pet: 1 })).concat([['annie', SP.annieStand], ['gran', SP.ghStand], ['oma', SP.goStand]].map((q) => ({ id: q[0], c: outlined(q[1]) })));
+/* the same ones for the benches of a race (2026-12-25: nine of them close together, each with a black line round its black line, were a tangle of black):
+   no line round them, and the dark edge they are drawn with takes a deeper shade of what it goes round. The cream of the card they are cut from does the rest */
+const raceCrowd = () => [['annie', SP.annieStand], ['gran', SP.ghStand], ['oma', SP.goStand]].map((q) => ({ id: 'r' + q[0], c: softEdge(q[1]) })).concat(Object.keys(PET_SPRITES).map((id) => ({ id: 'r' + id, c: softEdge(bakeMap(PET_ROWS[id].rows, PET_ROWS[id].map)), pet: 1 })));
+const softEdges = new Map();
+function softEdge(img) {
+  if (softEdges.has(img)) return softEdges.get(img); const w = img.width, h = img.height, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, w, h), D = d.data, o = new Uint8ClampedArray(D), at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h || !o[(y * w + x) * 4 + 3] ? -1 : (y * w + x) * 4), N = [[1, 0], [-1, 0], [0, 1], [0, -1]], dark = (i) => o[i] + o[i + 1] + o[i + 2] < 130;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = at(x, y); if (i < 0 || !dark(i) || N.every((q) => at(x + q[0], y + q[1]) >= 0)) continue; let n = 0; const m = [0, 0, 0];
+    for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const j = at(x + u, y + v); if (j >= 0 && !dark(j)) { n++; for (let k = 0; k < 3; k++) m[k] += o[j + k]; } }
+    for (let k = 0; k < 3; k++) D[i + k] = n ? m[k] / n * 0.62 : [74, 62, 92][k];
+  }
+  g.putImageData(d, 0, 0); softEdges.set(img, c); return c;
+}
 const itemPic = (kind) => paperPic('item ' + kind, 12, 12, () => drawPickup(kind, 0, 0, 0));
 const paperClear = () => { mainCtx.save(); mainCtx.setTransform(1, 0, 0, 1, 0, 0); mainCtx.clearRect(0, 0, cv.width, cv.height); mainCtx.restore(); };
 /* a race or a fight that has started in one look goes on in it: never a change in the middle (only when he picks Low himself, or it can't go on) */
@@ -24323,7 +24358,7 @@ function pagerFor(view) {
 }
 /* the title and the presents are ONE page (2026-12-23, the phone check: on an iPhone SE upright and on many phones sideways page 1 was the
    heading alone; no PLAY to be seen, no letter from Shad): a little too tall, everything on them gets a little smaller until it fits */
-const PAGE_ONE = '.titlewrap,.xpwrap,.ghome,.bempty', PAGE_LEAF = 'button,a,p,li,h1,h2,h3,form,canvas,img,svg,label,.xpwrap,.petcard,.shopcard';
+const PAGE_ONE = '.titlewrap,.xpwrap,.ghome,.bempty,.overwrap', PAGE_LEAF = 'button,a,p,li,h1,h2,h3,form,canvas,img,svg,label,.xpwrap,.petcard,.shopcard';
 function pagerFit(P) {
   const c = P.content, v = P.view, ok = () => v.scrollHeight <= v.clientHeight + 1; if (c.style.zoom) c.style.zoom = ''; c.classList.remove('tight');
   if (v.clientHeight < 60 || !(c.matches(PAGE_ONE) || c.querySelector(PAGE_ONE))) return false;
@@ -24350,13 +24385,18 @@ function pagerLayout(P) {
     };
     for (const ch of c.children) add(ch);
     cands.sort((a, b) => a.t - b.t); const cut = [];
+    const isHead = (e) => e.matches('.eyebrow,.phead'), foot = (q) => q.b || (q.b = q.e.getBoundingClientRect().bottom - base);
     while (starts.length < 60) {
       const s = starts[starts.length - 1];
       if (s + H >= total - 1) break;
       let next = -1, ni = -1;
       cands.forEach((q, j) => { if (q.t > s + 4 && q.t <= s + H) { next = q.t; ni = j; } });
-      while (ni > 0 && cands[ni - 1].t > next - 2 && !cands[ni - 1].e.classList.contains('eyebrow')) ni--;   /* the first card of that row */
-      while (ni > 0 && cands[ni - 1].e.classList.contains('eyebrow') && cands[ni - 1].t > s + 4) { ni--; next = cands[ni].t; }   /* a heading goes with its list */
+      if (ni >= 0 && ni + 1 < cands.length && cands.every((q, j) => j > ni || q.e._cut || foot(q) <= s + H - 3)) { ni++; next = cands[ni].t; }   /* the last thing fits whole and the next one begins just under the window: nothing has to go over */
+      /* things side by side are one row, and the row begins where its highest thing begins (2026-12-25: "My stages" stood a little lower than the button
+         beside it, so the page began at the words and the top of the button was left on the page before) */
+      for (let j = ni - 1; j >= 0; j--) if (cands[j].t > s + 4 && !cands[j].e._cut && !isHead(cands[j].e) && foot(cands[j]) > next + 2) { ni = j; next = cands[j].t; }
+      while (ni > 0 && cands[ni - 1].t > next - 2 && !isHead(cands[ni - 1].e)) ni--;   /* the first card of that row */
+      while (ni > 0 && isHead(cands[ni - 1].e) && cands[ni - 1].t > s + 4) { ni--; next = cands[ni].t; }   /* a heading goes with its list */
       if (next > 0 && next < s + H * 0.55) {   /* more than half of the page would stay empty (2026-12-23): the thing that does not fit whole begins on it, and is parted between its own rows */
         const e = (cands.find((q) => q.t >= next - 1) || {}).e, rows = e && !e._cut && !e.matches(PAGE_LEAF) ? Array.from(e.children).map((g) => ({ t: g.getBoundingClientRect().top - base, e: g })).filter((q) => q.t > next + 4) : [];
         if (rows.length) { e._cut = 1; cut.push(e); cands.push.apply(cands, rows); cands.sort((a, b) => a.t - b.t); continue; }
@@ -37353,8 +37393,53 @@ function partyPlay(id) {
 function partyBuild(id) { partyFrom = ''; builderThen(() => BE.party.edit(id)); }
 /* a fight or a race on one of his is over: now he can share it */
 function partyDone(id) { const l = progress[id[0] === 'a' ? 'myArenas' : 'myTracks'], o = (Array.isArray(l) ? l : []).filter((q) => q && q.id === id)[0], n = o && (id[0] === 'a' ? arenaNorm : trackNorm)(o); if (!n) return; o.ok = partySig(n); (progress.bLearn = progress.bLearn || {})[id[0] === 'a' ? 'arena' : 'track'] = 1; save(); }
-/* the row with his own, above the story's (not in an online room: the others don't have them) */
-function partyRowHTML(k, sel) { return '<div class="arenarow"><b class="partyh">' + (k === 'a' ? 'My stages' : 'My tracks') + '</b>' + partyList(k).map((o) => '<button type="button" class="arenabtn' + (sel === o.id ? ' on' : '') + '" data-' + (k === 'a' ? 'arena' : 'track') + '="' + o.id + '">🔨 ' + escAttr(o.name) + '</button>').join('') + '<button type="button" class="btn small" id="partyMake">+ Make one</button></div>'; }
+/* choosing where to race or fight (2026-12-25: it was a page of names): a card with a small picture for each, his own first and "Make one" last (not in an
+   online room: the others don't have his). k: 'a' stages, 't' tracks; list: [id, its name, open, extra] */
+function partyRowHTML(k, sel, list, own) {
+  const card = (id, name, open, more) => '<button type="button" class="arenabtn picbtn' + (sel === id ? ' on' : '') + (more && more.cls || '') + '" data-' + (k === 'a' ? 'arena' : 'track') + '="' + id + '"' + (open ? '' : ' disabled') + (more && more.title ? ' title="' + escAttr(more.title) + '"' : '') + '><canvas data-pick="' + id + '" aria-hidden="true"></canvas>' + (more && more.tag || '') + '<span class="pn">' + name + '</span></button>';
+  const all = (own ? partyList(k).map((o) => card(o.id, '🔨 ' + escAttr(o.name), true)) : []).concat(list.map((q) => card(q[0], q[1], q[2], q[3])), own ? ['<button type="button" class="btn picbtn pmake" id="partyMake"><i aria-hidden="true">+</i><span class="pn">Make one</span></button>'] : []), n = all.length;
+  /* on a phone held sideways: as many beside and under each other as leave the last page fullest */
+  const fit = (L) => L.map((q) => { const m = q[0] * q[1], pages = Math.ceil(n / m); return [pages + 1.5 * (pages - n / m), q]; }).sort((a, b) => a[0] - b[0])[0][1], big = fit([[4, 2], [5, 2], [6, 2], [5, 3], [6, 3]]), low = fit([[4, 2], [5, 2], [6, 2]]);
+  return '<div class="arenarow pics" style="--c:' + (n < 9 ? 4 : n < 11 ? 5 : 6) + ';--pc:' + big[0] + ';--pr:' + big[1] + ';--sc:' + low[0] + '">' + all.join('') + '</div>';
+}
+/* THE SMALL PICTURES: a track from above, from its own loop and colours; a stage painted by the game itself, from its own blocks. Each is made once for its size */
+const pickKept = new Map();
+function paintPicks(root) {
+  const todo = [], put = (c, k) => { c.width = k.width; c.height = k.height; c.getContext('2d').drawImage(k, 0, 0); };
+  $$('canvas[data-pick]', root).forEach((c) => {
+    const id = partyKey(c.dataset.pick), track = c.parentNode.dataset.track != null, own = typeof id === 'string' ? partyList(track ? 't' : 'a').filter((o) => o.id === id)[0] : null, d = Math.min(2, window.devicePixelRatio || 1), w = Math.round((c.clientWidth || 160) * d), h = Math.round((c.clientHeight || 80) * d);
+    const key = (track ? 't' : 'a') + (own ? JSON.stringify(own) : id) + '|' + w + 'x' + h, k = pickKept.get(key); if (k) put(c, k); else todo.push([c, key, id, track, w, h]);
+  });
+  const go = () => {   /* a few at a time, so the page is there at once */
+    const t = performance.now(); while (todo.length && performance.now() - t < 12) {
+      const [c, key, id, track, w, h] = todo.shift(); if (!c.isConnected) continue; const k = document.createElement('canvas'); k.width = w; k.height = h; (track ? trackPic : stagePic)(k, id); if (pickKept.size > 60) pickKept.delete(pickKept.keys().next().value); pickKept.set(key, k); put(c, k);
+    } if (todo.length) setTimeout(go, 0);
+  }; go();
+}
+function trackPic(c, id) {
+  const tr = trackOf(id), x = c.getContext('2d'), W1 = c.width, H1 = c.height, th = kartTheme(tr), P = kartPath(tr).P, u = Math.min(W1 / 150, H1 / 80), rnd = kSeed(String(tr.name).length * 71 + 9); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of P) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+  x.fillStyle = th.ground[0]; x.fillRect(0, 0, W1, H1); for (let i = 0; i < 70; i++) { x.fillStyle = th.ground[1 + i % (th.ground.length - 1)]; x.fillRect(rnd() * W1, rnd() * H1, 4 * u, 2.5 * u); }
+  const m = 9 * u, k = Math.min((W1 - 2 * m) / (x1 - x0), (H1 - 2 * m) / (y1 - y0)), X = (q) => W1 / 2 + (q - (x0 + x1) / 2) * k, Y = (q) => H1 / 2 + (q - (y0 + y1) / 2) * k, L = P.filter((p, i) => i % 4 === 0).map((p) => [X(p.x), Y(p.y)]);
+  /* what stands beside its road, where there is room */
+  const deco = tr.d ? tr.d.map((q) => [PARTY_THINGS[q[0]], X(q[1] * 8), Y(q[2] * 8), 0]) : []; if (!tr.own) for (let i = 0; i < 60 && deco.length < 13; i++) deco.push([th.deco[i % th.deco.length], 9 * u + rnd() * (W1 - 18 * u), 17 * u + rnd() * (H1 - 19 * u), 1]);
+  const line = (w, col, dash, off) => { x.beginPath(); L.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath(); x.lineWidth = w * u; x.strokeStyle = col; x.setLineDash((dash || []).map((q) => q * u)); x.lineDashOffset = (off || 0) * u; x.stroke(); x.setLineDash([]); };
+  x.lineJoin = 'round'; line(13.5, 'rgba(20,12,30,.28)'); line(11.5, th.wall[0]); th.wall.slice(1).forEach((q, i) => line(11.5, q, [5, 5 * (th.wall.length - 1)], -5 * (i + 1))); line(9, th.curb[0]); line(9, th.curb[1], [4, 4]); line(6.8, th.road[0]);
+  if (th.bands) line(3, th.bands[1] || th.bands[0]); else if (th.lane) line(0.8, th.lane, [4, 4]);
+  { const a = P[0], n = 4, s = 6.8 * u / n; x.save(); x.translate(X(a.x), Y(a.y)); x.rotate(a.a); for (let i = 0; i < 2; i++) for (let j = 0; j < n; j++) { x.fillStyle = (i + j) % 2 ? '#1b1220' : '#ffffff'; x.fillRect((i - 1) * s, (j - n / 2) * s, s, s); } x.restore(); }
+  x.imageSmoothingEnabled = false; const put = []; for (const [kind, px, py, free] of deco.sort((a, b) => a[2] - b[2])) { const g = KDECO[kind], s = (free ? 15 : 10) * u / Math.max(g.w, g.h); if (L.some((p) => Math.hypot(p[0] - px, p[1] - py + 5 * u) < (free ? 15 : 8) * u) || put.some((p) => Math.hypot(p[0] - px, p[1] - py) < (free ? 19 : 9) * u)) continue; put.push([px, py]); x.drawImage(partyImg(kind), px - g.w * s / 2, py - g.h * s, g.w * s, g.h * s); }
+  if (PARTY_TINT[tr.sky]) { x.globalCompositeOperation = 'multiply'; x.fillStyle = PARTY_TINT[tr.sky]; x.fillRect(0, 0, W1, H1); }
+}
+function stagePic(c, id) {
+  const x = c.getContext('2d'), was = [L, ctx, camX, camY, viewW, viewH, P], a = arenaOf(id), mine = typeof id === 'string', z = Math.max(c.width / 432, c.height / 236), h = c.height / z; x.imageSmoothingEnabled = false; x.save(); x.scale(z, z); x.translate(-(432 - c.width / z) / 2, 0);
+  try {
+    L = buildArena(id); ctx = x; camX = ARENA_PAD * T; camY = L.up ? (GROUND + 0.2) * T - h : 0; viewW = 440; viewH = 240; P = null; const th = LV[L.i], y = L.up ? -camY : -((GROUND + 1.35) * T - h);
+    x.save(); x.translate(0, L.up ? 0 : Math.min(0, y)); if (!L.up && y > 0) { x.fillStyle = th.sky[0]; x.fillRect(0, 0, 440, y + 1); x.translate(0, y); } drawSky(L.i, th); drawBackdrop(th, L.i); if (mine && PARTY_TINT[a.sky]) { x.globalCompositeOperation = 'multiply'; x.fillStyle = PARTY_TINT[a.sky]; x.fillRect(0, 0, 440, 260); } x.restore();
+    x.save(); x.translate(0, y); drawTiles(mine && a.tl != null ? LV[a.tl] : th); partyThings(); x.restore();
+    if (L.sink) { const col = { flood: ['#3f86bd', '#bfe2ff'], frosting: ['#ff8fc0', '#ffe0ee'], mud: ['#5d3f26', '#8a6440'], lego: ['rgba(20,14,40,.7)', '#f6c445'] }[L.sink.kind]; x.fillStyle = col[0]; x.fillRect(0, h - 2.1 * T, 440, 3 * T); x.fillStyle = col[1]; for (let q = 0; q < 440; q += 18) x.fillRect(q, h - 2.1 * T + (q / 18 % 2 ? 0 : 3), 18, 4); }
+  } catch (e) { stagePic.err = e; /* a picture is only a picture */ }
+  x.restore(); [L, ctx, camX, camY, viewW, viewH, P] = was;
+}
 function bindPartyRow(k) { const b = $('#partyMake'); if (b) b.addEventListener('click', () => { SFX.click(); builderThen(() => BE.party.make(k)); }); }
 const partyKey = (v) => (/^\d+$/.test(v) ? Number(v) : v);
 const arenaTheme = (i) => (ARENAS[i] && ARENAS[i].theme != null ? ARENAS[i].theme : i);
@@ -38878,15 +38963,14 @@ function smashMenu() {
   $('#smBack').addEventListener('click', () => { SFX.click(); netLeave(); titleScreen(); });
 }
 let smashPicks = { p1: 'kinan', p2: 'shad', cpuN: 2, arena: -1, level: 'medium', teams: false };
-function arenaRowHTML(sel) {
-  return '<p class="tiny opt"><b>Arena</b> <span>Beat a stage in the story to open its arena · 🌊 = a sinking stage</span></p><div class="arenarow">' + ARENAS.map((a, i) => {
+function arenaRowHTML(sel, own) {
+  return '<p class="tiny opt phead"><b>Arena</b> <span>' + (ARENAS.every((a, i) => arenaUnlocked(i)) ? '' : 'Beat a stage in the story to open its arena · ') + '🌊 = a sinking stage</span></p>' + partyRowHTML('a', sel, ARENAS.map((a, i) => {
     const open = arenaUnlocked(i), need = a.unlock != null ? a.unlock : i;
-    const lock = '🔒 Beat ' + (need > 10 ? 'World 2 stage ' + (need - 10) : 'stage ' + (need + 1));
-    return '<button type="button" class="arenabtn' + (sel === i ? ' on' : '') + (a.sink ? ' sinkbtn' : '') + '" data-arena="' + i + '"' + (open ? '' : ' disabled') + (a.about ? ' title="' + escAttr(a.about) + '"' : '') + '>' +
-      '<b>' + (i + 1) + '</b> ' + (open ? (a.sink ? '🌊 ' : '') + a.name : lock) + '</button>';
-  }).join('') + '</div>';
+    return [i, open ? (a.sink ? '🌊 ' : '') + a.name : '🔒 Beat ' + (need > 10 ? 'World 2 stage ' + (need - 10) : 'stage ' + (need + 1)), open, { cls: a.sink ? ' sinkbtn' : '', title: a.about }];
+  }), own);
 }
 function bindArenaRow(root, onPick) {
+  paintPicks(root);
   $$('.arenabtn', root).forEach((b) => b.addEventListener('click', () => {
     if (b.disabled) return;
     SFX.click(); onPick(partyKey(b.dataset.arena));
@@ -38915,7 +38999,7 @@ function smashPickScreen(mode) {
       : '<p class="tiny opt"><b>Computer players</b> <button class="btn ghost small" type="button" id="cpuLess" aria-label="Fewer">−</button> <b class="optn" id="cpuN">' + smashPicks.cpuN + '</b> <button class="btn ghost small" type="button" id="cpuMore" aria-label="More">+</button> <span>they fight each other too</span></p>' +
         levelRowHTML(smashPicks.level) + teamsRowHTML(smashPicks.teams)) +
     itemsRowHTML() + speedRowHTML() +
-    partyRowHTML('a', smashPicks.arena) + arenaRowHTML(smashPicks.arena)
+    arenaRowHTML(smashPicks.arena, true)
   );
   $$('.pickbtn', el.screen).forEach((b) => b.addEventListener('click', () => {
     SFX.click(); smashPicks[b.dataset.tag] = b.dataset.who;
@@ -38964,8 +39048,8 @@ function smashResults() {
   const win = S.winner >= 0 ? S.fighters[S.winner] : null;
   /* hearts left first; of those who are out, whoever lasted longer comes higher */
   const order = S.fighters.slice().sort((a, b) => (b.stocks - a.stocks) || (a.out && b.out ? (b.outAt || 0) - (a.outAt || 0) : a.dmg - b.dmg));
-  const rows = order.map((f) =>
-    '<li><b style="color:' + (f.team ? TEAM_COLORS[f.team] : SMASH_CHARS[f.who].color) + '">' + escAttr(f.name) + '</b>' + (f.team ? ' · ' + TEAM_NAMES[f.team] : '') + ' · ' + (f.out ? 'out' : f.stocks + ' ❤') + ' · ' + f.kos + ' KO' + (f.kos === 1 ? '' : 's') + ' · fell ' + f.falls + 'x</li>').join('');
+  const rows = (mine) => order.map((f, i) => [S.winTeam || !win ? '' : ['🥇', '🥈', '🥉', '4th', '5th'][i], escAttr(f.name), f.team ? TEAM_COLORS[f.team] : SMASH_CHARS[f.who].color,
+    (f.team ? TEAM_NAMES[f.team] + ' · ' : '') + f.kos + ' KO' + (f.kos === 1 ? '' : 's') + ' · fell ' + f.falls + 'x', f.out ? 'out' : f.stocks + ' ❤', f === mine]);
   const online = S.online;
   /* candles for the fight, like a Kart race: 5 for playing, 3 per knockout and a bonus for your place (this device's own player) */
   const mine = S.fighters.find((f) => (online ? f.slot === online.me : !f.cpu));
@@ -38977,11 +39061,9 @@ function smashResults() {
   Music.play('title');
   const head = S.winTeam ? TEAM_NAMES[S.winTeam] + ' team wins!' : (win ? escAttr(win.name) + ' wins!' : 'Draw!');
   showScreen(
-    '<p class="eyebrow">Family Brawl · fight over</p>' +
-    '<h1 class="title"><span class="t1">' + head + '</span><span class="t2">' + (win ? imgOf(fighterImage(Object.assign({}, win, { vx: 0, onGround: true, anim: 0 })), 4) : '') + '</span></h1>' +
-    '<ul class="credits">' + rows + '</ul>' +
-    (mine ? '<p class="wrapnote" id="smEarned"><i class="candle-ico"></i>+' + earned + ' candles for the Party Shop (5 for playing' + (kos ? ' + ' + 3 * kos + ' for ' + kos + ' knockout' + (kos === 1 ? '' : 's') : '') +
-      ' + ' + bonus + ' for ' + (place === 0 ? 'winning' : ['', '2nd', '3rd', '4th', '5th'][place] + ' place') + ')</p>' : '') +
+    partyOver('Family Brawl · fight over', head, win ? imgOf(fighterImage(Object.assign({}, win, { vx: 0, onGround: true, anim: 0 })), 6) : '', rows(mine),
+      mine ? '<p class="wrapnote" id="smEarned"><b><i class="candle-ico"></i>+' + earned + ' candles</b> for the Party Shop<small>5 for playing' + (kos ? ' + ' + 3 * kos + ' for ' + kos + ' knockout' + (kos === 1 ? '' : 's') : '') +
+        ' + ' + bonus + ' for ' + (place === 0 ? 'winning' : ['', '2nd', '3rd', '4th', '5th'][place] + ' place') + '</small></p>' : '') +
     '<div class="btnrow">' +
     (!online || online.role === 'host' ? '<button class="btn go" id="smAgain" type="button">Rematch</button>' : '<p class="tiny">Waiting for the host to start the next fight…</p>') +
     (online ? '<button class="btn" id="smLobby" type="button">Back to the room</button>' : '<button class="btn" id="smPick" type="button">Change fighters</button>') + (own ? '<button class="btn" id="smBuild" type="button">🔨 Change the stage</button>' : '') +
@@ -39385,18 +39467,18 @@ function refreshLobby() {
   }));
   const n = peers.length + 1;
   box.innerHTML =
-    '<p class="eyebrow">Family Brawl · ' + (NET.role === 'host' ? 'your room' : 'joined room') + '</p>' +
+    '<div class="roomtop"><div><p class="eyebrow">Family Brawl · ' + (NET.role === 'host' ? 'your room' : 'joined room') + '</p>' +
     '<h1 class="title"><span class="t2">Room code</span><span class="t1 roomcode">' + (NET.code || '----').split('').join(' ') + '</span></h1>' +
     (NET.role === 'host' ? '<p class="tiny">Tell everyone the code, or send them the link:<br><span class="mono">' + escAttr(link) + '</span></p>' +
       '<div class="btnrow"><button class="btn" id="smShare" type="button">Share the link</button></div>' : '') +
-    (NET.status === 'loading' ? '<p class="tiny">Connecting…</p>' : '') +
+    (NET.status === 'loading' && NET.role !== 'host' ? '<p class="tiny">Connecting…</p>' : '') +
     (NET.error ? '<p class="tiny" style="color:#ff6b6b">' + escAttr(NET.error) + '</p>' : '') +
-    '<p class="eyebrow">In the room · ' + n + ' of ' + SMASH_MAX + '</p><ul class="credits" id="lobbyList">' + rows.join('') + '</ul>' +
-    '<p class="tiny"><b>Your fighter</b></p><div class="pickgrid">' + SMASH_ORDER.map((w) => pickCard(w, NET.myWho, 'data-tag="net"')).join('') + '</div>' +
+    '</div><div><p class="eyebrow">In the room · ' + n + ' of ' + SMASH_MAX + '</p><ul class="credits" id="lobbyList">' + rows.join('') + '</ul>' +
+    (NET.role === 'host' && startWhy(n + (NET.cpuN || 0)) ? '<p class="tiny why">' + startWhy(n + (NET.cpuN || 0)) + '</p>' : '') + '</div></div>' +
+    '<p class="tiny opt phead"><b>Your fighter</b></p><div class="pickgrid">' + SMASH_ORDER.map((w) => pickCard(w, NET.myWho, 'data-tag="net"')).join('') + '</div>' +
     (NET.role === 'host' ? itemsRowHTML() + speedRowHTML() +
-      '<p class="tiny"><b>Computer players:</b> <button class="btn ghost small" type="button" id="netCpuLess">−</button> <b>' + (NET.cpuN || 0) + '</b> <button class="btn ghost small" type="button" id="netCpuMore">+</button></p>' +
+      '<p class="tiny opt"><b>Computer players</b> <button class="btn ghost small" type="button" id="netCpuLess">−</button> <b class="optn">' + (NET.cpuN || 0) + '</b> <button class="btn ghost small" type="button" id="netCpuMore">+</button></p>' +
       levelRowHTML(NET.level || 'medium') + teamsRowHTML(!!NET.teams) + arenaRowHTML(arenaUnlocked(NET.arena) ? NET.arena : (NET.arena = newestArena())) : '') +
-    (NET.role === 'host' && startWhy(n + (NET.cpuN || 0)) ? '<p class="tiny why">' + startWhy(n + (NET.cpuN || 0)) + '</p>' : '') +
     '<div class="btnrow">' +
     (NET.role === 'host' ? '<button class="btn go' + (startWhy(n + (NET.cpuN || 0)) ? ' off" aria-disabled="true"' : '"') + ' id="smStart" type="button">START THE FIGHT · ' + (n + Math.min(NET.cpuN || 0, SMASH_MAX - n)) + ' fighter' + (n + Math.min(NET.cpuN || 0, SMASH_MAX - n) === 1 ? '' : 's') + '</button>' : '<p class="tiny">Waiting for the host to start the fight…</p>') +
     '<button class="btn ghost" id="smLeave" type="button">Leave the room</button></div>';
@@ -39844,22 +39926,22 @@ function kartDecor(tr) {
   }
   return mine.concat(out);
 }
-/* the little map in the corner */
-function kartMinimap(tr) {
-  const path = kartPath(tr), P = path.P, S = 78;
+/* the little map in the corner; card: on its bit of cream paper, four times as sharp (the paper look) */
+function kartMinimap(tr, card) {
+  const path = kartPath(tr), P = path.P, S = 78, q = card ? 4 : 1;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   P.forEach((p) => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
   const sc = (S - 10) / Math.max(x1 - x0, y1 - y0), ox = (S - (x1 - x0) * sc) / 2 - x0 * sc, oy = (S - (y1 - y0) * sc) / 2 - y0 * sc;
-  const c = document.createElement('canvas'); c.width = c.height = S;
-  const x = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = c.height = S * q;
+  const x = c.getContext('2d'); x.scale(q, q);
   const line = () => { x.beginPath(); P.forEach((p, i) => (i ? x.lineTo(p.x * sc + ox, p.y * sc + oy) : x.moveTo(p.x * sc + ox, p.y * sc + oy))); x.closePath(); };
   x.lineJoin = 'round';
-  line(); x.lineWidth = 7; x.strokeStyle = 'rgba(10,11,24,.7)'; x.stroke();
-  line(); x.lineWidth = 3.5; x.strokeStyle = 'rgba(244,241,232,.95)'; x.stroke();
+  line(); x.lineWidth = card ? 6.5 : 7; x.strokeStyle = card ? '#4a3442' : 'rgba(10,11,24,.7)'; x.stroke();
+  line(); x.lineWidth = card ? 3.6 : 3.5; x.strokeStyle = card ? '#fffdf6' : 'rgba(244,241,232,.95)'; x.stroke();
   const st = kartPointAt(path, 0, 0);
   x.fillStyle = '#1b1220'; x.fillRect(Math.round(st.x * sc + ox) - 3, Math.round(st.y * sc + oy) - 3, 6, 6);
   x.fillStyle = '#ffffff'; x.fillRect(Math.round(st.x * sc + ox) - 3, Math.round(st.y * sc + oy) - 3, 3, 3); x.fillRect(Math.round(st.x * sc + ox), Math.round(st.y * sc + oy), 3, 3);
-  return { c: c, sc: sc, ox: ox, oy: oy };
+  return { c: c, S: S, sc: sc, ox: ox, oy: oy };
 }
 /* ---- the rides: little block models (x across, y back to front, z up), turned into pictures
    from 16 directions the first time they are needed ---- */
@@ -40240,7 +40322,7 @@ function kartStep(k) {
   const ice = kartOnIce(k), hill = kartHillAt(tr, k.x, k.y), up = hill.x * Math.cos(k.a) + hill.y * Math.sin(k.a);   /* up: how steep, the way it is going */
   /* a quick start: press GAS while the last light is on (not before) */
   if (!racing) { if (inp.gas) k.rev = (k.rev || 0) + 1; else k.rev = 0; }
-  else if (k.rev) { if (k.rev > 4 && k.rev < 72 && !k.cpu) { k.boostT = Math.max(k.boostT, 60); kartBoostFx(k); kart.floats.push({ x: k.x, y: k.y, z: 26, text: 'QUICK START!', t: 50, col: '#f6c445' }); } k.rev = 0; }
+  else if (k.rev) { if (k.rev > 4 && k.rev < 72 && !k.cpu) { k.boostT = Math.max(k.boostT, 60); kartBoostFx(k); kart.floats.push({ k: k, x: k.x, y: k.y, z: 26, text: 'QUICK START!', t: 50, col: '#f6c445' }); } k.rev = 0; }
   const steer = k.st, steerDir = Math.abs(steer) > 0.35 ? Math.sign(steer) : 0;
   /* hop; landing from a hop while turning starts a drift */
   if (inp.jumpBuf > 0) inp.jumpBuf--;
@@ -40253,7 +40335,7 @@ function kartStep(k) {
     if (k.z <= 0) {
       k.z = 0; k.vz = 0;
       if (k.slamT) kartSlamLand(k);
-      if (k.air) { k.air = false; if (k.trick) { k.trick = false; k.trickA = 0; k.boostT = Math.max(k.boostT, 50); kartBoostFx(k); kart.floats.push({ x: k.x, y: k.y, z: 26, text: 'TRICK!', t: 45, col: '#6fc8ff' }); } }
+      if (k.air) { k.air = false; if (k.trick) { k.trick = false; k.trickA = 0; k.boostT = Math.max(k.boostT, 50); kartBoostFx(k); kart.floats.push({ k: k, x: k.x, y: k.y, z: 26, text: 'TRICK!', t: 45, col: '#6fc8ff' }); } }
       if (inp.jump && steerDir && k.v > 1.6 && !k.drift) { k.drift = steerDir; k.driftT = 0; }
     }
   }
@@ -40365,7 +40447,7 @@ function kartTow(k) {
     if (f > 24 && f < 150 && Math.abs(dy * c - dx * s) < 15 && Math.abs(kAng(o.a - k.a)) < 0.5) { by = o; break; }
   }
   k.tow = clamp((k.tow || 0) + (by ? 1 : -3), 0, 100);
-  if (k.tow >= 100) { k.tow = 0; k.boostT = Math.max(k.boostT, 45); kartBoostFx(k); kart.floats.push({ x: k.x, y: k.y, z: 26, text: 'SLINGSHOT!', t: 45, col: '#9fe0ff' }); }
+  if (k.tow >= 100) { k.tow = 0; k.boostT = Math.max(k.boostT, 45); kartBoostFx(k); kart.floats.push({ k: k, x: k.x, y: k.y, z: 26, text: 'SLINGSHOT!', t: 45, col: '#9fe0ff' }); }
   return k.tow / 100;
 }
 function kartFinish(k) {
@@ -40434,7 +40516,7 @@ const KART_SPECIALS = {
 };
 function kartSpecial(k) {
   const K = kart, mine = k === kartMe(), fx = Math.cos(k.a), fy = Math.sin(k.a);
-  K.floats.push({ x: k.x, y: k.y, z: 34, text: KART_SPECIALS[k.who].name.toUpperCase() + '!', t: 70, col: KART_DRIVERS[k.who].color });
+  K.floats.push({ k: k, x: k.x, y: k.y, z: 34, text: KART_SPECIALS[k.who].name.toUpperCase() + '!', t: 70, col: KART_DRIVERS[k.who].color });
   if (k.who === 'kinan') { k.boostT = Math.max(k.boostT, 120); k.starT = Math.max(k.starT, 120); kartBoostFx(k); if (mine) SFX.power(); }
   else if (k.who === 'shad') { k.vz = 3.6; k.z = 0.01; k.slamT = 1; if (mine) SFX.jump(); }
   else if (k.who === 'chenoa' || k.who === 'mom') {
@@ -40505,7 +40587,7 @@ function kartSpin(k, by) {
   if (k.starT > 0 || k.spinT > 0 || k.done && k !== kartMe()) return;
   k.spinT = 70; k.v *= 0.45; k.drift = 0; k.driftT = 0;
   k.candles = Math.max(0, k.candles - 2);
-  kart.floats.push({ x: k.x, y: k.y, z: 24, text: 'OOPS!', t: 50, col: '#ff6fae' });
+  kart.floats.push({ k: k, x: k.x, y: k.y, z: 24, text: 'OOPS!', t: 50, col: '#ff6fae' });
   if (k === kartMe()) { SFX.hurt(); buzz(50); }
 }
 function kartCollide() {
@@ -40557,7 +40639,7 @@ function kartPickups() {
     for (const h of K.hazards) {
       if (h.hit || k.z > 4 || Math.hypot(h.x - k.x, h.y - k.y) > k.r + 7) continue;
       h.hit = true;
-      if (h.kind === 'frosting') { k.v *= 0.45; k.boostT = 0; kart.floats.push({ x: k.x, y: k.y, z: 24, text: 'STICKY!', t: 40, col: '#ff9cc6' }); }   /* sticky: slows you right down */
+      if (h.kind === 'frosting') { k.v *= 0.45; k.boostT = 0; kart.floats.push({ k: k, x: k.x, y: k.y, z: 24, text: 'STICKY!', t: 40, col: '#ff9cc6' }); }   /* sticky: slows you right down */
       else kartSpin(k, null);
       if (K.online) kartNetEvent('hz', { x: Math.round(h.x), y: Math.round(h.y) });
     }
@@ -40694,13 +40776,16 @@ function drawKartScene() {
   for (const s of K.shots) { const p = kProj(s.x, s.y, 7); if (p) list.push({ p: p, o: s, t: 'shot' }); }
   for (const k of K.karts) { const p = kProj(k.x, k.y, 0); if (p && p.x > -140 && p.x < W + 140) list.push({ p: p, o: k, t: 'kart' }); }
   list.sort((a, b) => b.p.d - a.p.d);
+  /* nothing may hide your own ride: what is nearer than it and lies over it is only a shade of itself (the paper look opens a hole round it: fx/paper.js) */
+  const me = kartMe(), m0 = me && K.state !== 'countdown' ? kProj(me.x, me.y, me.z) : null, mw = m0 ? 15 * m0.s : 0;
+  const veil = (p, w, h) => { ctx.globalAlpha = m0 && p.d < m0.d - 5 && Math.abs(p.x - m0.x) < w / 2 + mw && p.y - h < m0.y && p.y > m0.y - 34 * m0.s ? 0.2 : 1; };
   for (const it of list) {
-    const p = it.p, o = it.o;
+    const p = it.p, o = it.o; ctx.globalAlpha = 1;
     if (it.t === 'deco') {
-      const img = o.img, sc = p.s / KDECO_PX * (o.big || 1);
+      const img = o.img, sc = p.s / KDECO_PX * (o.big || 1); veil(p, img.width * sc, img.height * sc);
       ctx.drawImage(img, Math.round(p.x - img.width * sc / 2), Math.round(p.y - img.height * sc), Math.max(1, Math.round(img.width * sc)), Math.max(1, Math.round(img.height * sc)));
     } else if (it.t === 'mov') {
-      const img = o.img, sc = p.s / KDECO_PX, gp = kProj(o.x, o.y, 0);
+      const img = o.img, sc = p.s / KDECO_PX, gp = kProj(o.x, o.y, 0); veil(p, img.width * sc, img.height * sc);
       if (gp && o.kind !== 'geyser') { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(gp.x, gp.y, img.width * sc * 0.4, img.width * sc * 0.12, 0, 0, 6.284); ctx.fill(); }
       ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y));
       if (KMOVER[o.kind].roll) ctx.rotate(kart.raceT * 0.15 * o.side);
@@ -40738,23 +40823,24 @@ function drawKartScene() {
         ctx.fillStyle = '#ff6fae'; ctx.beginPath(); ctx.moveTo(p.x - r, p.y + r); ctx.lineTo(p.x, p.y - r * 1.3); ctx.lineTo(p.x + r, p.y + r); ctx.fill();
         ctx.fillStyle = '#f6c445'; ctx.fillRect(Math.round(p.x - r * 0.5), Math.round(p.y + r * 0.2), Math.max(1, Math.round(r)), Math.max(1, Math.round(r * 0.4)));
       }
-    } else drawKartRide(o, p);
+    } else { if (o !== me) veil(p, 34 * p.s, 40 * p.s); drawKartRide(o, p); }
   }
+  ctx.globalAlpha = 1;
   for (const q of K.parts) { const p = kProj(q.x, q.y, q.z); if (!p) continue; const sz = Math.max(1, Math.round(q.sz * p.s * 0.5)); ctx.fillStyle = q.col; ctx.fillRect(Math.round(p.x - sz / 2), Math.round(p.y - sz / 2), sz, sz); }
   ctx.textAlign = 'center';
-  for (const f of K.floats) { const p = kProj(f.x, f.y, f.z); if (!p) continue; ctx.font = 'bold 12px "Pixelify Sans",monospace'; ctx.fillStyle = '#1b1220'; ctx.fillText(f.text, p.x + 1, p.y + 1); ctx.fillStyle = f.col; ctx.fillText(f.text, p.x, p.y); }
+  kartWords(kProj);
 }
 function drawKartRide(k, p) {
   const rs = kartRideSprites(k.who), c = kart.cam;
   const rel = kAng(k.a + k.spinA + (k.trickA || 0) - Math.atan2(k.y - c.y, k.x - c.x));
-  const fi = ((Math.round(rel / (Math.PI / 8)) % 16) + 16) % 16, img = rs.frames[fi], sc = p.s * KVOX / KV_S;
+  const fi = ((Math.round(rel / (Math.PI / 8)) % 16) + 16) % 16, img = rs.frames[fi], sc = p.s * KVOX / KV_S, al = ctx.globalAlpha;   /* al: under 1 while it is between the camera and you */
   ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, k.r * p.s * 0.95, k.r * p.s * 0.34, 0, 0, 6.284); ctx.fill();
-  if (k.starT > 0) glowDisc(p.x, p.y - 8 * p.s, 26 * p.s, ['rgba(255,111,174,.8)', 'rgba(246,196,69,.8)', 'rgba(111,200,255,.8)'][Math.floor(kart.t / 4) % 3], 0.8);
-  if (k.boostT > 0) glowDisc(p.x, p.y - 4 * p.s, 16 * p.s, 'rgba(255,176,46,.7)', 0.5);
-  if (k.spinT > 0 && Math.floor(kart.t / 4) % 2) ctx.globalAlpha = 0.6;
+  if (al === 1 && k.starT > 0) glowDisc(p.x, p.y - 8 * p.s, 26 * p.s, ['rgba(255,111,174,.8)', 'rgba(246,196,69,.8)', 'rgba(111,200,255,.8)'][Math.floor(kart.t / 4) % 3], 0.8);
+  if (al === 1 && k.boostT > 0) glowDisc(p.x, p.y - 4 * p.s, 16 * p.s, 'rgba(255,176,46,.7)', 0.5);
+  if (al === 1 && k.spinT > 0 && Math.floor(kart.t / 4) % 2) ctx.globalAlpha = 0.6;
   ctx.drawImage(img, Math.round(p.x - rs.ax * sc), Math.round(p.y - rs.ay * sc - k.z * p.s), Math.round(rs.cw * sc), Math.round(rs.ch * sc));
   ctx.globalAlpha = 1;
-  if (k !== kartMe() && p.d < 520 && p.d > 30) {   /* who is who */
+  if (al === 1 && k !== kartMe() && p.d < 520 && p.d > 30) {   /* who is who */
     const ty = Math.round(p.y + (rs.tops[fi] - rs.ay) * sc - k.z * p.s - 2);
     ctx.font = 'bold 8px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
     ctx.fillStyle = '#1b1220'; ctx.fillText(k.name, p.x + 1, ty + 1);
@@ -40779,6 +40865,31 @@ function drawKartItemIcon(it, x, y) {
 let paperHud = false;
 function hudCard(x, y, w, h) { ctx.fillStyle = 'rgba(27,18,32,.35)'; ctx.fillRect(x + 2, y + 2, w, h); ctx.fillStyle = '#f7efdc'; ctx.fillRect(x, y, w, h); ctx.fillStyle = '#e2d3b0'; ctx.fillRect(x, y + h - 2, w, 2); ctx.fillRect(x + w - 2, y, 2, h); }
 function hudInk(txt, x, y, size, col, align) { if (!paperHud) { kText(txt, x, y, size, col, align); return; } ctx.font = 'bold ' + size + 'px "Pixelify Sans",monospace'; ctx.textAlign = align || 'left'; ctx.fillStyle = '#2b1a24'; ctx.fillText(txt, x, y); }
+/* THE WORDS OVER A RIDE (SLINGSHOT!, OOPS!, a special's name). They stayed where they were said while the ride drove on, so yours slid under the camera, off the
+   bottom of the picture or under the buttons (2026-12-25). They go with their ride now, and never leave the free part of the picture: under the top bar, clear of
+   the cards, the big words in the middle, the buttons and each other. Yours comes first; of the others only the nearest one's, and only where there is room. at: where a place of the race is on the picture. The boxes are left, top, right, bottom */
+let kPadBox = { at: 0, L: [] };
+function kartTaken() {
+  const K = kart, xl = Math.max(0, PL - 6), xr = Math.max(0, PR - 6), now = performance.now(), out = [[xl, PT, xl + 82, PT + 82], [W - xr - 88, PT, W, PT + 126]];
+  if (now - kPadBox.at > 400 || now < kPadBox.at) {   /* (where the buttons are is asked for twice a second, and only while there are words) */
+    const r = cv.getBoundingClientRect(), q = r.width / W || 1; kPadBox = { at: now, L: el.pad.hidden ? [] : $$('button', el.pad).map((b) => b.getBoundingClientRect()).filter((b) => b.width > 0).map((b) => [(b.left - r.left) / q - 3, (b.top - r.top) / q - 3, (b.right - r.left) / q + 3, (b.bottom - r.top) / q + 3]) };
+  }
+  if (K.itemNote && K.itemNote.t > 0) out.push([W / 2 - 110, PT + 41, W / 2 + 110, PT + 59]); if (K.state !== 'countdown') out.push([W / 2 - 21, PT, W / 2 + 21, PT + 42]);
+  if (K.msg) out.push([W / 2 - 120, PY + 90, W / 2 + 120, PY + 128]); return out.concat(kPadBox.L);
+}
+function kartWords(at) {
+  const K = kart, me = kartMe(); if (!K.floats.length) return; const taken = kartTaken(), x0 = Math.max(4, PL), x1 = W - Math.max(4, PR), y0 = PT + 3, y1 = H - 5; K.words = [];
+  const far = (f) => (f.k === me ? -1 : Math.hypot(f.x - me.x, f.y - me.y)); let other = 0;
+  for (const f of K.floats.slice().sort((a, b) => far(a) - far(b))) {
+    const k = f.k; if (k !== me && other) break; const p = at(k.x, k.y, f.z + (k.z || 0) + (k === me ? 12 : 22)); if (!p || (k !== me && (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1))) continue;
+    ctx.font = 'bold 12px "Pixelify Sans",monospace'; const w = Math.ceil(ctx.measureText(f.text).width) / 2 + 3, h = 15, B = [p.x - w, p.y - 11, p.x + w, p.y + 4];
+    const go = (dx, dy) => { B[0] += dx; B[2] += dx; B[1] += dy; B[3] += dy; }, inside = () => go(Math.max(0, x0 - B[0]) || Math.min(0, x1 - B[2]), Math.max(0, y0 - B[1]) || Math.min(0, y1 - B[3])), hits = () => taken.filter((q) => B[0] < q[2] && B[2] > q[0] && B[1] < q[3] && B[3] > q[1])[0]; inside();
+    for (let n = 0, q; k === me && n < 8 && (q = hits()); n++) {   /* out of the way by the shortest road that stays in the picture */
+      const L = [[q[0] - B[2], 0], [q[2] - B[0], 0], [0, q[1] - B[3]], [0, q[3] - B[1]]].filter((m) => B[0] + m[0] >= x0 && B[2] + m[0] <= x1 && B[1] + m[1] >= y0 && B[3] + m[1] <= y1).sort((a, b) => Math.abs(a[0] + a[1]) - Math.abs(b[0] + b[1])); if (!L.length) break; go(L[0][0], L[0][1]);
+    }
+    if (k !== me) { if (hits()) continue; other = 1; } taken.push(B.slice()); K.words.push({ text: f.text, me: k === me, box: B, h: h }); kText(f.text, (B[0] + B[2]) / 2, B[3] - 4, 12, f.col, 'center');
+  }
+}
 function drawKartHud() {
   const K = kart, me = kartMe();
   if (!me) return;
@@ -40809,9 +40920,10 @@ function drawKartHud() {
     if (me.roulette) drawKartItemIcon(KIT[Math.floor(K.t / 4) % KIT.length], W / 2, by + 18);
     else if (me.item) drawKartItemIcon(me.item, W / 2, by + 18);
   }
-  /* the little map, right side */
-  const mp = K.map, mx = W - xr - mp.c.width - 4, my = 44;
-  ctx.globalAlpha = 0.9; ctx.drawImage(mp.c, mx, my); ctx.globalAlpha = 1;
+  /* the little map, right side: on a card like the lap's, so it can be read over snow, bricks and sky (2026-12-25: it had nothing behind it) */
+  const mp = paperHud ? K.mapCard || (K.mapCard = kartMinimap(K.track, true)) : K.map, mx = W - xr - mp.S - 5, my = 44;
+  if (paperHud) { hudCard(mx - 2, my - 2, mp.S + 4, mp.S + 4); ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(mp.c, mx, my, mp.S, mp.S); ctx.restore(); }
+  else { ctx.fillStyle = 'rgba(10,11,24,.62)'; ctx.fillRect(mx - 2, my - 2, mp.S + 4, mp.S + 4); ctx.drawImage(mp.c, mx, my); }
   K.karts.slice().sort((a, b) => (a === me) - (b === me)).forEach((k) => {
     const px = mx + k.x * mp.sc + mp.ox, py = my + k.y * mp.sc + mp.oy, r = k === me ? 3.4 : 2.4;
     ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(px, py, r + 1, 0, 6.284); ctx.fill();
@@ -40843,7 +40955,7 @@ function drawKartHud() {
 /* the paper look: the race itself is on the sharp canvas behind this one; here only the names, the little words and the score */
 function drawKartPaper(X) {
   paperClear(); ctx = X.hud(); paperHud = true;
-  try { for (const f of kart.floats) { const p = X.kartProj(f.x, f.y, f.z); if (p) kText(f.text, p.x, p.y, 12, f.col, 'center'); } drawKartHud(); } finally { paperHud = false; ctx = mainCtx; }
+  try { drawKartHud(); kartWords(X.kartProj); } finally { paperHud = false; ctx = mainCtx; }
 }
 function drawKart() {
   const X = paperFor(kart); if (X && ctx === mainCtx && X.kart(kart)) { drawKartPaper(X); return; }
@@ -40860,20 +40972,21 @@ function drawKart() {
 
 /* ---- the Family Kart screens ---- */
 let kartPicks = { who: 'kinan', track: -1, cpuN: 4 };
+/* what each ride is really good at, 1 to 5 stars: straight from KART_DRIVERS, the numbers it drives with */
+const KART_GOOD = (() => { const L = Object.values(KART_DRIVERS), out = {}; for (const w in KART_DRIVERS) out[w] = [['speed', 'top'], ['pick-up', 'accel'], ['steering', 'grip'], ['weight', 'weight']].map(([n, k]) => { const v = L.map((d) => d[k]), lo = Math.min(...v), hi = Math.max(...v); return [n, 1 + Math.round((KART_DRIVERS[w][k] - lo) / (hi - lo) * 4)]; }); return out; })();
 function kartPickCard(who, sel, attr) {
   const d = KART_DRIVERS[who];
   return '<button type="button" class="pickbtn kartpick' + (sel === who ? ' on' : '') + '" ' + attr + ' data-who="' + who + '">' + imgOf(kartCard(who), 1) +
-    '<b>' + d.name + '</b><small>' + d.ride + '</small></button>';
+    '<b>' + d.name + '</b><small>' + d.ride + '</small><small class="pstats"><i>' + KART_SPECIALS[who].icon + ' </i><b>' + KART_SPECIALS[who].name + '</b></small><small class="pstats kstat">' + KART_GOOD[who].map((q) => '<i>' + q[0] + '</i><span>' + starRow(q[1]) + '</span>').join('') + '</small></button>';
 }
-function trackRowHTML(sel) {
+function trackRowHTML(sel, own) {
   const best = progress.kartBest || {};
-  return '<p class="tiny opt"><b>Track</b> <span>Beat a stage in the story to open its track</span></p><div class="arenarow">' + KART_TRACKS.map((t, i) => {
-    const open = trackUnlocked(i), b = best[i];
-    return '<button type="button" class="arenabtn' + (sel === i ? ' on' : '') + '" data-track="' + i + '"' + (open ? '' : ' disabled') + '>' +
-      '<b>' + (i + 1) + '</b> ' + (open ? t.name + (b ? ' · best ' + ['🥇', '🥈', '🥉', '4th', '5th'][b.place - 1] : '') : '🔒 Beat stage ' + (t.stage + 1)) + '</button>';
-  }).join('') + '</div>';
+  return '<p class="tiny opt phead"><b>Track</b>' + (KART_TRACKS.every((t, i) => trackUnlocked(i)) ? '' : ' <span>Beat a stage in the story to open its track</span>') + '</p>' + partyRowHTML('t', sel, KART_TRACKS.map((t, i) => {
+    const open = trackUnlocked(i), b = best[i]; return [i, open ? t.name : '🔒 Beat stage ' + (t.stage + 1), open, b && open ? { tag: '<small class="pbest">best ' + ['🥇', '🥈', '🥉', '4th', '5th'][b.place - 1] + '</small>' } : null];
+  }), own);
 }
 function bindTrackRow(root, onPick) {
+  paintPicks(root);
   $$('.arenabtn[data-track]', root).forEach((b) => b.addEventListener('click', () => {
     if (b.disabled) return;
     SFX.click(); onPick(partyKey(b.dataset.track));
@@ -40907,11 +41020,11 @@ function kartPickScreen() {
   if (!trackUnlocked(kartPicks.track)) kartPicks.track = newestTrack();
   showScreen(
     scrHead('kBack', 'Pick a ride', '<button class="btn go hgo" id="kGo" type="button">RACE!</button>') +
-    '<div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, kartPicks.who, 'data-tag="kart"')).join('') + '</div>' +
-    partyRowHTML('t', kartPicks.track) + trackRowHTML(kartPicks.track) +
-    '<p class="tiny opt"><b>Steering help</b> <button type="button" class="arenabtn" id="kAssist">' + (progress.kartAssist === false ? 'OFF' : 'ON 🛞') + '</button> <span>keeps you on the road</span></p>' +
-    (tiltPossible() ? '<p class="tiny opt"><b>Tilt to steer</b> <button type="button" class="arenabtn" id="kTilt">' + (progress.kartTilt ? 'ON 📱' : 'OFF') + '</button> <span>turn the phone or iPad like a steering wheel</span></p>' : '') +
-    '<p class="tiny opt"><b>Computer drivers</b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + ((progress.kartLevel || 'normal') === l ? ' on' : '') + '" data-lvl="' + l + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>'
+    '<div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, kartPicks.who, 'data-tag="kart"')).join('') + '</div><div class="kopts">' +
+    '<p class="tiny opt"><b>Computer drivers<small>how fast they are</small></b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + ((progress.kartLevel || 'normal') === l ? ' on' : '') + '" data-lvl="' + l + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>' +
+    '<p class="tiny opt"><b>Steering help<small>stay on the road</small></b> <button type="button" class="arenabtn" id="kAssist">' + (progress.kartAssist === false ? 'OFF' : 'ON 🛞') + '</button></p>' +
+    (tiltPossible() ? '<p class="tiny opt"><b>Tilt to steer<small>like a steering wheel</small></b> <button type="button" class="arenabtn" id="kTilt">' + (progress.kartTilt ? 'ON 📱' : 'OFF') + '</button></p>' : '') + '</div>' +
+    trackRowHTML(kartPicks.track, true)
   );
   $$('.pickbtn[data-tag="kart"]', el.screen).forEach((b) => b.addEventListener('click', () => {
     SFX.click(); kartPicks.who = b.dataset.who;
@@ -40940,6 +41053,13 @@ function kartFinalRows() {
   const K = kart, full = K.path.len * K.laps;
   return K.karts.map((k) => [k.slot, Math.round(k.done ? k.finishT : K.raceT + Math.max(0, full - k.prog) / 3.1), k.done ? 1 : 0]).sort((a, b) => a[1] - b[1]);
 }
+/* HOW IT ENDED (a race and a fight): one page on every screen (2026-12-25: a phone held sideways showed two of the five and an empty half; who he was and
+   his candles were on page 2). Beside each other when the screen is wide: who won and the candles, and everybody in a row of their own.
+   rows: [place, name, its colour, small words, what stands at the end, his own] */
+function partyOver(eyebrow, head, pic, rows, candles) {
+  return '<div class="overwrap"><p class="eyebrow">' + eyebrow + '</p><h1 class="title"><span class="t1">' + head + '</span></h1><div class="overpic">' + pic + '</div>' + (candles || '') +
+    '<ol class="credits overlist">' + rows.map((r) => '<li' + (r[5] ? ' class="me"' : '') + '><i>' + r[0] + '</i><b style="color:' + r[2] + '">' + r[1] + '</b><span>' + r[3] + '</span><em>' + r[4] + '</em></li>').join('') + '</ol></div>';
+}
 function kartResults(given) {
   const K = kart;
   if (!K) return;
@@ -40956,10 +41076,9 @@ function kartResults(given) {
   Music.play('title');
   const medal = ['🥇', '🥈', '🥉', '4th', '5th'];
   showScreen(
-    '<p class="eyebrow">Family Kart · ' + escAttr(trName) + '</p>' +
-    '<h1 class="title"><span class="t1">' + (place === 1 ? 'You won!' : (['', '1st', '2nd', '3rd', '4th', '5th'][place] + ' place')) + '</span><span class="t2">' + imgOf(kartCard(who), 1) + '</span></h1>' +
-    '<ul class="credits">' + rows.map((r, i) => '<li>' + medal[i] + ' <b style="color:' + KART_DRIVERS[r.k.who].color + '">' + escAttr(r.k.name) + '</b> · ' + KART_DRIVERS[r.k.who].ride + ' · ' + (r.done ? kTime(r.t) : 'still driving') + '</li>').join('') + '</ul>' +
-    '<p class="wrapnote" id="kEarned"><i class="candle-ico"></i>+' + earned + ' candles for the Party Shop (' + me.got + ' picked up + ' + bonus + ' for ' + (place === 1 ? 'winning' : 'finishing ' + ['', '1st', '2nd', '3rd', '4th', '5th'][place]) + ')</p>' +
+    partyOver('Family Kart · ' + escAttr(trName), place === 1 ? 'You won!' : (['', '1st', '2nd', '3rd', '4th', '5th'][place] + ' place'), imgOf(kartCard(who), 1),
+      rows.map((r, i) => [medal[i], escAttr(r.k.name), KART_DRIVERS[r.k.who].color, KART_DRIVERS[r.k.who].ride, r.done ? kTime(r.t) : 'still driving', r.k === me]),
+      '<p class="wrapnote" id="kEarned"><b><i class="candle-ico"></i>+' + earned + ' candles</b> for the Party Shop<small>' + me.got + ' picked up + ' + bonus + ' for ' + (place === 1 ? 'winning' : 'finishing ' + ['', '1st', '2nd', '3rd', '4th', '5th'][place]) + '</small></p>') +
     '<div class="btnrow">' +
     (!online || online.role === 'host' ? '<button class="btn go" id="kAgain" type="button">Race again</button>' : '<p class="tiny">Waiting for the host to start the next race…</p>') +
     (!online && !own && trackUnlocked(ti + 1) ? '<button class="btn" id="kNext" type="button">Next track</button>' : '') +
@@ -41078,7 +41197,7 @@ function kartOnEvent(m) {
   if (m.t === 'item' && k && k.remote) {
     if (m.it === 'frosting' || m.it === 'banana') K.hazards.push({ kind: m.it, x: m.x, y: m.y, owner: m.s, age: 0 });
     else if (m.it === 'balloon' || m.it === 'popper' || m.it === 'plate' || m.it === 'laundry') K.shots.push({ kind: m.it, x: m.x, y: m.y, a: m.a, v: m.v, life: m.it === 'popper' || m.it === 'laundry' ? 420 : 300, owner: m.s, idx: -1, s: 0, lat: 0, ta: 0, bounces: 3, age: 0, target: m.tg, id: m.id });
-  } else if (m.t === 'hit') { K.shots = K.shots.filter((s) => !(m.id && s.id === m.id)); if (k) K.floats.push({ x: k.x, y: k.y, z: 24, text: 'OOPS!', t: 50, col: '#ff6fae' }); }
+  } else if (m.t === 'hit') { K.shots = K.shots.filter((s) => !(m.id && s.id === m.id)); if (k) K.floats.push({ k: k, x: k.x, y: k.y, z: 24, text: 'OOPS!', t: 50, col: '#ff6fae' }); }
   else if (m.t === 'hz') { K.hazards = K.hazards.filter((h) => Math.hypot(h.x - m.x, h.y - m.y) > 4); }
   else if (m.t === 'slam') { for (const o of K.karts) if (!o.remote && o !== k && Math.hypot(o.x - m.x, o.y - m.y) < 110) kartSpin(o, k); }
   else if (m.t === 'vac' && k) k.vacT = 140;
@@ -41155,17 +41274,17 @@ function refreshKartLobby() {
   }));
   const n = peers.length + 1;
   box.innerHTML =
-    '<p class="eyebrow">Family Kart · ' + (NET.role === 'host' ? 'your race room' : 'joined race room') + '</p>' +
+    '<div class="roomtop"><div><p class="eyebrow">Family Kart · ' + (NET.role === 'host' ? 'your race room' : 'joined race room') + '</p>' +
     '<h1 class="title"><span class="t2">Room code</span><span class="t1 roomcode">' + (NET.code || '----').split('').join(' ') + '</span></h1>' +
     (NET.role === 'host' ? '<p class="tiny">Tell everyone the code, or send them the link:<br><span class="mono">' + escAttr(link) + '</span></p>' +
       '<div class="btnrow"><button class="btn" id="kShare" type="button">Share the link</button></div>' : '') +
-    (NET.status === 'loading' ? '<p class="tiny">Connecting…</p>' : '') +
+    (NET.status === 'loading' && NET.role !== 'host' ? '<p class="tiny">Connecting…</p>' : '') +
     (NET.error ? '<p class="tiny" style="color:#ff6b6b">' + escAttr(NET.error) + '</p>' : '') +
-    '<p class="eyebrow">In the room · ' + n + ' of 5</p><ul class="credits" id="lobbyList">' + rows.join('') + '</ul>' +
-    '<p class="tiny"><b>Your ride</b></p><div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, NET.myWho, 'data-tag="knet"')).join('') + '</div>' +
-    (NET.role === 'host' ? trackRowHTML(trackUnlocked(NET.arena) ? NET.arena : (NET.arena = newestTrack())) +
-      '<p class="tiny"><b>Computer drivers</b> <button class="btn ghost small" type="button" id="kFill" aria-pressed="' + kartFill + '">' + (kartFill ? 'ON 🤖' : 'OFF') + '</button> fill the empty spots up to 5</p>' : '') +
-    (NET.role === 'host' && startWhy(kartFill ? 2 : n, true) ? '<p class="tiny why">' + startWhy(kartFill ? 2 : n, true) + '</p>' : '') +
+    '</div><div><p class="eyebrow">In the room · ' + n + ' of 5</p><ul class="credits" id="lobbyList">' + rows.join('') + '</ul>' +
+    (NET.role === 'host' ? '<p class="tiny opt"><b>Computer drivers</b> <button class="btn ghost small" type="button" id="kFill" aria-pressed="' + kartFill + '">' + (kartFill ? 'ON 🤖' : 'OFF') + '</button> <span>fill the empty spots up to 5</span></p>' : '') +
+    (NET.role === 'host' && startWhy(kartFill ? 2 : n, true) ? '<p class="tiny why">' + startWhy(kartFill ? 2 : n, true) + '</p>' : '') + '</div></div>' +
+    '<p class="tiny opt phead"><b>Your ride</b></p><div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, NET.myWho, 'data-tag="knet"')).join('') + '</div>' +
+    (NET.role === 'host' ? trackRowHTML(trackUnlocked(NET.arena) ? NET.arena : (NET.arena = newestTrack())) : '') +
     '<div class="btnrow">' +
     (NET.role === 'host' ? '<button class="btn go' + (startWhy(kartFill ? 2 : n, true) ? ' off" aria-disabled="true"' : '"') + ' id="kStart" type="button">START THE RACE · ' + n + ' player' + (n === 1 ? '' : 's') + '</button>' : '<p class="tiny">Waiting for the host to start the race…</p>') +
     '<button class="btn ghost" id="kLeave" type="button">Leave the room</button></div>';
