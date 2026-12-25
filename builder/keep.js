@@ -63,6 +63,7 @@ function open(say) {
   let made = null; if (n) code().then((c) => { made = c; }).catch(() => { made = ''; });   /* made before he taps: a phone opens its share sheet only straight from a tap */
   const got = (fn) => () => { SFX.click(); if (made === null) { tell('Packing… tap again in a moment.'); return; } if (!made) { tell('This browser could not pack them.'); return; } fn(made); }, safe = (h) => { kept(); open(h); };
   $('#kkFile').addEventListener('click', got((c) => {
+    let inside = true; try { inside = window.top !== window; } catch (e) { /* inside another page */ } if (inside) { tell('A file can\'t be saved from inside another page. Use 📋 Copy as a code.'); return; }
     const name = 'kinan-builder-' + day() + '.txt', blob = new Blob([text(c)], { type: 'text/plain' }), touch = matchMedia('(pointer: coarse)').matches; let F = null; try { F = new File([blob], name, { type: 'text/plain' }); } catch (e) { F = null; }
     if (touch && F && navigator.canShare && navigator.canShare({ files: [F] })) { navigator.share({ files: [F] }).then(() => safe('✅ Done! Remember where you put it.'), (e) => { if (e && e.name === 'AbortError') tell('Not saved yet.'); else down(); }); return; }
     down(); function down() { const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000); safe('✅ Saved as <b>' + name + '</b>. Look in your downloads.'); }
