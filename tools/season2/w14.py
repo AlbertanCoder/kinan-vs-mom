@@ -1,4 +1,5 @@
 import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import late
 from lvgen import *
 OUT = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', '..', 'levels') + '/w14/'
 W = {'n': 14, 'treat': 'churro', 'walk': ['roadrunner', 'scorpion', 'gecko', 'scorpion'], 'fly': ['pinata', 'alebrije', 'crow'], 'fish': 'fish'}
@@ -72,7 +73,7 @@ a.say(2, 'SHAD', 'A temple in the jungle, bud. Hundreds of years old. We look, a
 a.run(12); a.dashgap(6); a.run(10, fly=True); a.boards(); a.tower('vine'); a.run(12)
 a = L.act('THE FLOODED COURTYARD')
 a.say(2, 'GLITCHY', '(from a pool) Bloop! Kinan! A big pink friend found me!')
-a.run(6); arena(a, 'axolotl'); a.run(12)
+a.run(6); late.axolotl(a); a.run(12)
 L.write(OUT + 'fort.js', HD)
 
 # ---- 14-5 THE CENOTES ----
@@ -149,7 +150,7 @@ a.run(19); a.dashgap(5); a.run(10, fly=True); a.boards(); a.dig(); a.gap(3); a.r
 a = L.act("THE IGUANA'S TOWER")
 a.say(2, 'GLITCHY', '(from the top) Kinan! A big hot lizard is sitting on me!')
 a.run(6)
-shaft(a, 'lava', 'iguana', floors=5, conns=['ladder', 'vine'], after=[
+late.iguana(a, 0.8, [
     ['GLITCHY', 'HOLA, AMIGOS! Shad taught me! Hola, hola, HOLA!', 3.2],
     ['SHAD', 'Best trip of my LIFE, bud. Muchas gracias, Mexico!', 3.2],
     ['KINAN', 'Oh no, the globe is glowing AGAIN! The portal is pulling him over the ocean!', 3.4],

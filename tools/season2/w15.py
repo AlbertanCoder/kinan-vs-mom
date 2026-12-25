@@ -1,4 +1,5 @@
 import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import late
 from lvgen import *
 OUT = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', '..', 'levels') + '/w15/'
 W = {'n': 15, 'treat': 'croissant', 'walk': ['snail', 'goat', 'rat', 'snail'], 'fly': ['pigeon', 'bee', 'pigeon'], 'fish': 'fish'}
@@ -77,7 +78,7 @@ a.say(2, 'GLITCHY', '(from the roof) Coo... COO! Kinan, the pigeons think I am a
 a.run(12); a.tower('ladder'); a.glide(14); a.run(10, fly=True); a.dashgap(6); a.run(12)
 a = L.act("THE PIGEON KING'S ROOF")
 a.say(2, 'KINAN', 'A pigeon... with a CROWN?')
-a.run(6); arena(a, 'pigeon'); a.run(12)
+a.run(6); late.pigeon(a); a.run(12)
 L.write(OUT + 'fort.js', HD)
 
 # ---- 15-5 THE LAVENDER FIELDS ----
@@ -148,7 +149,7 @@ a.run(12); a.tunnel(8); a.ropes(10); a.run(10); a.bars(10); a.run(10); a.rings(1
 a = L.act('THE PORTAL CORE')
 a.say(2, 'GLITCHY', '(from the very top) Kinan! The big stone one is guarding the core!')
 a.run(6)
-shaft(a, 'glitch', 'gargoyle', floors=5, conns=['vine', 'ladder'], after=[
+late.gargoyle(a, 0.62, [
     ['GLITCHY', 'The portal... it is closing! Kinan! I am FREE!', 3],
     ['GLITCHY', 'Namaste. Arigato gozaimasu. Hola. And... merci. Merci, famille.', 3.8],
     ['KINAN', 'Glitchy... that was your best word EVER. Come on. Let\'s go home.', 3.4],
