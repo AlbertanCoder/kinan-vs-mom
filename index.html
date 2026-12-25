@@ -1011,6 +1011,7 @@ html .modebtn #saveNote{white-space:normal;overflow:visible;text-overflow:clip}
 .cut.onmap canvas{display:none}
 .cutsub{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(92vw,760px);margin:0;padding:6px 12px;background:rgba(11,13,32,.92);border:2px solid var(--edge);border-radius:6px;font-family:var(--body);font-size:clamp(13px,2.4vw,19px);line-height:1.3;text-align:center;pointer-events:none}
 .cutsub b{color:var(--gold)}
+.cut.film>canvas{display:none}.cutwait{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,7vmin,48px);opacity:0;animation:cutwait .6s 1s ease-out forwards;pointer-events:none}@keyframes cutwait{to{opacity:.85}}   /* the opening as a 3D film (block "THE OPENING AS A FILM"): the drawn bedroom waits behind it */
 /* Settings "Subtitles: OFF" (fixes run 2): the spoken lines' subtitles stay out of sight (levels, boss fights, cutscenes,
    belt scenes, the map); their timing is untouched, so every scene still moves on when the line would have ended */
 html.nosubs #storyLine,html.nosubs #storyLineMap,html.nosubs #bossLine,html.nosubs #cutSub{display:none !important}
@@ -5060,8 +5061,8 @@ const CUT_COVERS = ['w01_kinan_01', 'w01_kinan_02', 'w01_glitchy_01', 'w01_kinan
 const CUT_LABEL = { w01_shad_05: 'SHAD (GIFT CARD)' };
 const Cut = {
   on: false, mode: null, phase: null, replay: false, back: null, beats: [], total: 0, beat: -1, t: 0, last: 0, raf: 0, speed: 1,
-  startedAt: 0, log: [], q: [], qTimer: 0, subTimer: 0, subUntil: 0, finT: 0, finishing: false, moving: false, notice: null, world: 0,
-  state() { return { on: Cut.on, mode: Cut.mode, phase: Cut.phase, beat: Cut.beat >= 0 && Cut.beats[Cut.beat] ? Cut.beats[Cut.beat].name : null, t: Math.round(Cut.t), total: Math.round(Cut.total), replay: Cut.replay, lines: Cut.log.slice(), sub: cutSub.hidden ? '' : cutSub.textContent,
+  startedAt: 0, log: [], q: [], qTimer: 0, subTimer: 0, subUntil: 0, finT: 0, finishing: false, moving: false, notice: null, world: 0, film: null,
+  state() { return { on: Cut.on, mode: Cut.mode, phase: Cut.phase, film: !!Cut.film, beat: Cut.beat >= 0 && Cut.beats[Cut.beat] ? Cut.beats[Cut.beat].name : null, t: Math.round(Cut.t), total: Math.round(Cut.total), replay: Cut.replay, lines: Cut.log.slice(), sub: cutSub.hidden ? '' : cutSub.textContent,
     belt: Cut.belt ? { rank: Cut.belt.rank, from: Cut.belt.from, catchup: Cut.belt.catchup, call: Cut.belt.call, line: Cut.belt.line, lines: Cut.belt.lines.slice(), team: (Cut.belt.team || []).slice() } : null,
     ending: Cut.ending ? { beat: Cut.ending.beat, t: Math.round(Cut.ending.t), beats: Cut.ending.beats.map((b) => b.name), lines: Cut.ending.lines.slice(), skips: Cut.ending.skips, replay: !!Cut.ending.replay, peek: !!Cut.ending.peek, card: !!Cut.ending.card } : null }; }   /* belt: the last belt scene (block "BELT SCENES"); ending: the last ending (block "THE ENDING") */
 };
@@ -5105,6 +5106,7 @@ function cutBegin(mode) {
 }
 function cutStop(hush) {
   Cut.on = false;
+  if (Cut.film) Cut.film.end('gone');
   cancelAnimationFrame(Cut.raf); Cut.raf = 0;
   clearTimeout(Cut.qTimer); clearTimeout(Cut.subTimer); clearTimeout(Cut.finT);
   Cut.q = []; Cut.finishing = false;
@@ -5131,8 +5133,53 @@ function cutIntro(o) {
   Cut.beats = CUT_ROOM.map(([name, id, min]) => { const b = { name, id, at, dur: Math.max(min, id ? cutMs(id) + 300 : 0) }; at += b.dur; return b; });
   Cut.total = at; Cut.t = 0; Cut.beat = -1; Cut.last = 0;
   owNeedEngine().catch(() => {});   /* the map loads while the bedroom plays */
+  if (cutFilm()) return;   /* the switch for the new opening is on: the same bedroom as a 3D film. It comes back here (cutRoom) if it can't play */
+  cutRoom();
+}
+function cutRoom() {
   cutRoomPaint(); cutEdges();
   Cut.raf = requestAnimationFrame(cutRoomFrame);
+}
+/* THE OPENING AS A FILM (2026-12-25, a try-out; Shad decides): the bedroom part of the opening in the style of the Christmas film (3D that
+   looks 2D), film/opening.js. Same story, same lines, same recordings; then the flight over the real map goes on as always (cutToMap).
+   OFF unless this device has it switched on: ?cuts=1 in the address switches it on, ?cuts=0 off again (localStorage 'kinan-new-cuts', not in
+   the save). It is not in the offline list (sw.js) while it is a try-out: only a device that has it on fetches it. On, but no file, no 3D or too slow: the drawn bedroom plays, from the line it had got to. SKIP, a tap or a key work as always:
+   the film sits in the cutscene's own box, under its SKIP button, and has no button or keys of its own. */
+const NEW_CUTS = 'kinan-new-cuts';
+let newCutsNow = null;   /* (a device that keeps nothing: for this visit only) */
+(() => { const v = new URLSearchParams(location.search).get('cuts'); if (v !== '1' && v !== '0') return; newCutsNow = v === '1'; try { if (newCutsNow) localStorage.setItem(NEW_CUTS, '1'); else localStorage.removeItem(NEW_CUTS); } catch (e) { /* no store */ } })();
+function newCuts() { if (newCutsNow !== null) return newCutsNow; try { return localStorage.getItem(NEW_CUTS) === '1'; } catch (e) { return false; } }
+function cutFilm() {
+  if (!newCuts()) return false;
+  /* the page died in the middle of it (out of memory) and came back by itself: once without it */
+  try { const died = localStorage.getItem('kv-film') === 'intro'; localStorage.removeItem('kv-film'); if (died) return false; } catch (e) { /* no store */ }
+  let told = false, slow = 0;
+  const wait = document.createElement('p'), mark = (on) => { try { if (on) localStorage.setItem('kv-film', 'intro'); else localStorage.removeItem('kv-film'); } catch (e) { /* no store */ } }, bye = () => mark(false);
+  const me = Cut.film = { film: null, end(how) {
+    if (told) return; told = true; clearTimeout(slow); wait.remove(); mark(false); window.removeEventListener('pagehide', bye); if (Cut.film === me) Cut.film = null;
+    if (me.film) me.film.stop();   /* (nothing happens if it has ended by itself) */
+    cutBox.classList.remove('film');
+    if (how === 'gone' || !Cut.on || Cut.phase !== 'room') return;
+    if (how === 'done') { cutToMap(); return; }
+    /* the drawn bedroom, from the beat of the line that was being said */
+    const i = Cut.beats.findIndex((b) => b.id && b.id === Cut.log[Cut.log.length - 1]);
+    if (i > 0) { Cut.log.pop(); Cut.t = Cut.beats[i].at; Cut.beat = i - 1; }
+    Cut.last = 0; cutRoom();
+  } };
+  wait.className = 'cutwait'; wait.textContent = '🎂'; wait.setAttribute('aria-hidden', 'true');
+  cutBox.classList.add('film'); cutBox.insertBefore(wait, cutSub);
+  AudioSys.init();
+  slow = setTimeout(() => me.end('failed'), 10000);   /* no first picture after 10 seconds */
+  const file = setTimeout(() => { if (!me.film) me.end('failed'); }, 6000);   /* its own file has not come at all */
+  xfilmGet('intro').then((m) => {
+    clearTimeout(file); if (told) return;
+    mark(true); window.addEventListener('pagehide', bye);
+    const v = progress.vol || {}, k = (n) => clamp((v[n] == null ? 100 : v[n]) / 100, 0, 1);
+    me.film = m.play({ host: cutBox, before: cutSub, three: XFILM3, skip: false, subs: !document.documentElement.classList.contains('nosubs'),
+      clip: (who, text, id) => lineClip(cutLine(id)), audio: AudioSys.ctx, sound: AudioSys.on, vol: { voice: progress.voices === false ? 0 : k('vo'), music: k('music'), sfx: k('sfx') },
+      onStart: () => { clearTimeout(slow); wait.remove(); }, onLine: (id) => Cut.log.push(id), onDone: (how) => me.end(how === 'done' ? 'done' : 'failed') });
+  }).catch(() => me.end('failed'));
+  return true;
 }
 function cutRoomFrame(ts) {
   if (!Cut.on || Cut.phase !== 'room') return;
@@ -34414,11 +34461,13 @@ const xmasPrizeWords = (world) => XGIFTS[world].words.replace(/candles/g, 'candy
 /* THE FILMS (2026-12-24): about a minute of 3D each, in a file of its own (film/) that is fetched when it is wanted and starts nothing
    by itself. `then(how)` is called once: 'done', 'skipped' (its Skip button, Escape, B or Start on a gamepad) or 'failed' (no file,
    no 3D, too slow): then the special goes on the way it did before there were films. */
-const XFILMS = { opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
+const XFILMS = { intro: { file: 'film/opening.js', name: 'KvmOpening', alone: true }, opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
 let xfilm = null;
+/* a file that waits for nobody and that nobody waits for: the map loads while the opening plays, and a film that hangs may not hold it up */
+function xfilmAlone(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + '?v=' + window.KV_BUILD; s.async = true; s.onload = () => ok(); s.onerror = () => { s.remove(); no(new Error('could not load ' + src)); }; document.body.appendChild(s); }); }
 function xfilmGet(k) {
   const F = XFILMS[k]; if (!F) return Promise.reject(new Error('no film ' + k)); if (window[F.name]) return Promise.resolve(window[F.name]);
-  if (!F.p) F.p = owScripts([F.file]).then(() => { if (!window[F.name]) throw new Error('no ' + F.name); return window[F.name]; }).catch((e) => { F.p = null; throw e; });
+  if (!F.p) F.p = (F.alone ? xfilmAlone(F.file) : owScripts([F.file])).then(() => { if (!window[F.name]) throw new Error('no ' + F.name); return window[F.name]; }).catch((e) => { F.p = null; throw e; });
   return F.p;
 }
 function xfilmWarm(k) { if (XFILMS[k]) xfilmGet(k).then((m) => m.prepare && m.prepare({ three: XFILM3 })).catch(() => { /* the film says so itself when it is wanted */ }); }
@@ -35554,6 +35603,7 @@ function titleScene(xmas) {
     if (!still) requestAnimationFrame(tick); else setTimeout(() => tick(performance.now()), 600);
   };
   tick(performance.now());
+  if (introDue() && newCuts()) setTimeout(() => { if (tok === titleTok && cv.isConnected) xfilmWarm('intro'); }, 1500);   /* (the opening film is fetched while the title is up) */
 }
 /* PLAY: a new save (never on the map, nothing beaten, the opening not seen yet) watches the opening cutscene first,
    which lands on World 1, stop 1 (block "CUTSCENES"); everyone else goes straight to the map at the saved spot */
