@@ -69,6 +69,12 @@ window.BOTS = {
     const bad = []; if (st === 'aim' || st === 'dive') bad.push([F.mx, 58]); for (const d of F.drops) bad.push([d.x, 22]);
     const ok = (x) => bad.every(([b, w]) => Math.abs(x - b) > w); if (!ok(cx)) { let best = null; for (let x = F.lo + 14; x < F.hi - 14; x += 6) if (ok(x) && (best == null || Math.abs(x - cx) < Math.abs(best - cx))) best = x; if (best != null) go(best, 3); }
     return k; }; },
+  monkey() { return (c) => {
+    const { P, F } = c, k = {}, cx = c.cx, st = F.st; const go = (x, tol) => { if (cx < x - tol) k.right = 1; else if (cx > x + tol) k.left = 1; else return true; return false; };
+    if (st === 'aim' && F.t < 14 || st === 'swing') { k.down = 1; return k; }
+    if (st === 'pick' && !F.fly.length) { const x = F.bs[F.on].x; if (P.onGround) { if (Math.abs(cx - x) < 24) go(x + (cx < x ? -36 : 36), 2); else if (go(x + (cx < x ? -36 : 36), 6)) k.jump = 1; } else { go(x, 3); k.jump = P.vy < 0 ? 1 : 0; } return k; }
+    const ok = (x) => F.fly.every((m) => Math.abs(x - m.x1) > 24); if (!ok(cx)) { let best = null; for (let x = F.lo + 14; x < F.hi - 14; x += 6) if (ok(x) && (best == null || Math.abs(x - cx) < Math.abs(best - cx))) best = x; if (best != null) go(best, 3); }
+    return k; }; },
   idle() { return () => ({}); }
 };
 /* a climb by waypoints: ['walk', k] ['up', k, row] (ladder or vine) ['hop', k, row] ['bar', k0, k1] ... ; k: columns from the tower's left wall */

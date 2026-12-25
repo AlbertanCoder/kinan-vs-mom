@@ -78,3 +78,14 @@ def gargoyle(a, spd, after):
     a.boss['lb'] = {'hatch': [L0, L0 + 2]}
     canes(a, L0, [(8, 11), (15, 7), (21, 8), (22, 5), (21, 2), (12, 2), (10, 2), (4, 0), (5, -3), (4, -7), (14, -7), (16, -7), (18, -7), (22, -10), (23, -13), (22, -16), (12, -16), (10, -16), (6, -16), (1, -20)])
     a.foe(L0 + 13, r=-9, fly=True); a.foe(L0 + 12, r=-19, fly=True)
+
+
+# ---- the forts: a courtyard between two gates, 25 columns wide, so that all of it is in the picture. What stands in it is the fight's own (index.html, LB) ----
+def court(a, look, width=30, cols=25, pit=None):
+    """pit: columns (from the left gate) without a floor"""
+    a.route.append(['arena', a.c, [look], {}])
+    x = a.c; a.g(x, x + width + 3); c0 = x + 3
+    a.boss = {'kind': 'late', 'look': look, 'col0': c0, 'col1': c0 + cols + 1, 'rowTop': 1}
+    a.cps = [[2, 12], [c0 - 3, 12]]; a.c = x + width + 4
+    return c0
+def monkey(a): court(a, 'monkey')

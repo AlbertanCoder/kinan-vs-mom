@@ -16914,6 +16914,142 @@ plan(F) {   /* as points the same way apart, so he flies it at one speed, howeve
     if (st === 'aim') lbBang(x, y - 60); if (st === 'rest') { lbArrow(x, y - 54); if (frame % 24 < 12) for (const k of [0, 1]) { ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(Math.round(x + F.dir * (26 + (frame % 24) * 0.5 + k * 5)), Math.round(y - 34 - k * 3), 3, 2); } } if (st === 'dizzy') lbStars(x + F.dir * 8, y - 58, 14); if (st === 'friend') lbHearts(x, y - 60);
   }
 };
+/* ---- WORLD 12, the fort: THE MARKET MONKEY has all the ladoos. He slips under one of three baskets and they change places: keep your eye on his, and jump on it. Whoever
+   loses sight of him only has to wait: his tail comes out, and the basket wobbles ---- */
+function monkeyPic(m, pose, br) {   /* m: calm warn laugh dizzy happy; pose: stand throw swing sit */
+  return lbPic('monk' + m + pose + br, 72, 68, (Q) => {
+    const F = '#a8703c', D = '#7c4c2c', S = '#f2b79a', V = '#c8344c', G = '#f6b83a', cx = 36, sw = pose === 'swing', cy = sw ? 38 : pose === 'sit' ? 48 : 44, hx = cx + (sw ? 5 : 2), hy = cy - (sw ? 13 : 17) - br;
+    /* the tail: a question mark */
+    Q.part(() => Q.limb(F, sw ? [[cx - 9, cy + 8, 2.6], [cx - 20, cy + 10, 2.2], [cx - 28, cy + 2, 2], [cx - 25, cy - 7, 1.8], [cx - 19, cy - 5, 1.6]] : [[cx - 8, 57, 2.8], [cx - 20, 58, 2.4], [cx - 28, 48 - br, 2.2], [cx - 25, 38 - br, 2], [cx - 18, 38 - br, 1.8], [cx - 18, 43 - br, 1.6]]));
+    /* the far arm, the far leg */
+    if (pose === 'throw') Q.part(() => { Q.limb(D, [[cx + 6, cy - 4, 3.6], [cx + 17, cy - 2, 3], [cx + 24, cy - 8, 2.6]]); Q.ball(S, cx + 25, cy - 9, 3, 3); });
+    else if (sw) Q.part(() => { Q.limb(D, [[cx + 8, cy - 6, 3.6], [cx + 21, cy - 18, 3], [cx + 8, cy - 32, 2.6]]); Q.ball(S, cx + 6, cy - 34, 3.2, 3); });
+    else Q.part(() => { Q.limb(D, [[cx + 7, cy - 4, 3.6], [cx + 15, cy + 3, 3], [cx + 10, cy + 9, 2.6]]); });
+    if (sw) Q.part(() => { Q.limb(D, [[cx + 4, cy + 9, 4.4], [cx + 15, cy + 12, 3.4], [cx + 22, cy + 7, 2.6]]); Q.limb(S, [[cx + 22, cy + 7, 2.4], [cx + 27, cy + 5, 1.8]]); });
+    else if (pose !== 'sit') Q.part(() => { Q.limb(D, [[cx + 5, 54, 4.6], [cx + 10, 60, 3.4], [cx + 9, 64, 2.8]]); Q.limb(S, [[cx + 9, 65, 2.4], [cx + 15, 65.4, 2]]); });
+    /* the body, a red waistcoat with a gold edge */
+    Q.part(() => { Q.ball(F, cx, cy + 4, 11.5, 13); Q.ball('#e8c898', cx + 4, cy + 6, 6.4, 9.4); });
+    Q.part(() => { Q.ball(V, cx - 3, cy + 1, 9.6, 10.4, { cut: (x, y) => x > cx + 2 + (y - cy) * 0.12 || y > cy + 8 }); }); for (let k = -7; k < 8; k++) Q.dot(cx + 1 + k * 0.12, cy + 1 + k, G); for (let k = -8; k < 5; k++) Q.dot(cx - 3 + k, cy + 7 + (k > 1 ? 0 : 0), G);
+    for (const k of [0, 5]) Q.R(G, cx - 5, cy - 2 + k, 2, 2);
+    /* a string of marigolds round his neck */
+    Q.part(() => { for (let k = 0; k < 7; k++) { const a = Math.PI * (0.08 + k * 0.14); Q.ball(k % 2 ? '#ffb02c' : '#ff7a2c', cx + 2 + Math.cos(a) * 9, cy - 8 + Math.sin(a) * 9, 2.3, 2.3); } });
+    /* the near leg */
+    if (sw) Q.part(() => { Q.limb(F, [[cx - 4, cy + 11, 5], [cx + 6, cy + 18, 3.8], [cx + 14, cy + 15, 2.8]]); Q.limb(S, [[cx + 14, cy + 15, 2.6], [cx + 20, cy + 13, 2]]); });
+    else if (pose === 'sit') { Q.part(() => { Q.limb(F, [[cx - 6, 58, 5.4], [cx + 5, 53, 4.6], [cx + 12, 60, 3.4]]); Q.limb(S, [[cx + 12, 64, 2.6], [cx + 20, 64.6, 2.2]]); }); }
+    else Q.part(() => { Q.limb(F, [[cx - 5, 54, 5.2], [cx - 7, 60, 3.8], [cx - 6, 64, 3]]); Q.limb(S, [[cx - 6, 65, 2.6], [cx + 1, 65.4, 2.2]]); });
+    /* the head: a crown of fur, a pink face, big ears */
+    for (const [x, c] of [[hx + 13, D], [hx - 13, F]]) { Q.part(() => Q.ball(c, x, hy + 1, 5.4, 5.8)); Q.ball(S, x + (x > hx ? 0.6 : -0.4), hy + 1.6, 3, 3.6); }
+    Q.part(() => { Q.ball(F, hx, hy, 13, 12); Q.limb(F, [[hx - 3, hy - 10, 3], [hx + 1, hy - 15, 1.8], [hx + 5, hy - 15, 0.9]]); });
+    Q.ball(S, hx - 1.6, hy + 0.4, 6.4, 6.4); Q.ball(S, hx + 6.6, hy + 0.4, 6, 6.4); Q.ball(['#ffdcc4', '#fbcfb2', '#f8c4a6', '#e8a88c', '#c88870'], hx + 3, hy + 6, 9, 5.4);
+    Q.R('#8a4a3c', hx + 1, hy + 3, 2, 1); Q.R('#8a4a3c', hx + 5, hy + 3, 2, 1);
+    if (m === 'laugh') { Q.ball(Array(5).fill('#6a1c30'), hx + 3.5, hy + 7, 6, 3.4); Q.R('#ffffff', hx - 1, hy + 4, 9, 2); Q.R('#ff7a8c', hx + 1, hy + 9, 5, 1); }
+    else if (m === 'warn') { Q.R('#4a1c2c', hx - 2, hy + 6, 11, 3); for (let k = 0; k < 5; k++) Q.R('#ffffff', hx - 2 + k * 2.4, hy + 6, 1, 3); }
+    else if (m === 'dizzy') { for (let k = 0; k < 8; k++) Q.dot(hx + k, hy + 7 + (k >> 1) % 2, '#6a2c30'); }
+    else for (let k = 0; k < 9; k++) Q.dot(hx - 1 + k, hy + 6 + Math.round(Math.sin(k / 8 * Math.PI) * 2.6), '#6a2c30');
+    if (m === 'happy') { Q.R('#ff9a8c', hx - 7, hy + 4, 3, 2); Q.R('#ff9a8c', hx + 11, hy + 4, 3, 2); }
+    const e = { calm: 'calm', warn: 'angry', laugh: 'happy', dizzy: 'dizzy', happy: 'happy' }[m]; lbEye(Q, hx - 2, hy - 2, 3, e, { iris: '#5a3014', lid: F, lx: 1 }); lbEye(Q, hx + 7, hy - 2, 3, e, { iris: '#5a3014', lid: F, lx: 1, near: false });
+    /* the near arm, and what he holds */
+    if (pose === 'throw') { Q.part(() => { Q.limb(F, [[cx - 7, cy - 4, 4], [cx - 17, cy - 11, 3.4], [cx - 15, cy - 23, 2.8]]); Q.ball(S, cx - 15, cy - 25, 3.2, 3); }); }
+    else if (sw) Q.part(() => { Q.limb(F, [[cx - 6, cy - 4, 4], [cx - 13, cy - 18, 3.4], [cx - 3, cy - 32, 2.8]]); Q.ball(S, cx - 1, cy - 34, 3.2, 3); });
+    else if (pose === 'sit' && m === 'dizzy') Q.part(() => { Q.limb(F, [[cx - 8, cy - 2, 4], [cx - 14, cy + 8, 3.2], [cx - 10, 62, 2.6]]); Q.ball(S, cx - 9, 63, 3, 2.6); });
+    else { Q.part(() => { Q.limb(F, [[cx - 8, cy - 3, 4], [cx - 10, cy + 6, 3.4], [cx + 5, cy + 5, 2.8]]); Q.ball(S, cx + 7, cy + 4.6, 3, 2.8); }); Q.part(() => Q.ball('#f0a030', cx + 10, cy + 1, 5, 5)); for (const [x, y] of [[8, -1], [11, 2], [12, -1], [9, 3]]) Q.dot(cx + x, cy + y, '#fff0b0'); }
+  });
+}
+const mangoPic = (k) => lbPic('mango' + k, 16, 16, (Q) => { Q.part(() => Q.ball('#f8a82c', 8, 8.6, 6, 5)); Q.ball('#e8583c', 5.6, 7.4, 2.6, 2.4, { flat: true }); Q.R('#ffe9a0', 9, 5, 2, 1); Q.part(() => Q.poly('#5aa844', [9, 3, 14, 0, 13, 5])); });
+const basketPic = (k) => lbPic('mbask' + k, 48, 40, (Q) => {   /* upside down, woven; a cloth band, each in a colour of its own */
+  const c = '#d09a50', B = ['#c8344c', '#2f8a9a', '#7a4ab0'][k]; Q.part(() => Q.poly(c, [12, 6, 36, 6, 43, 37, 5, 37])); for (let y = 8; y < 36; y += 4) for (let x = 5 + (y >> 2) % 2 * 4; x < 44; x += 8) { const l = 12 - (y - 6) * 7 / 31, r = 36 + (y - 6) * 7 / 31; for (let q = 0; q < 5; q++) if (x + q > l && x + q < r - 1) { Q.dot(x + q, y, '#f0c67c'); Q.dot(x + q, y + 1, '#b47c3c'); Q.dot(x + q, y + 3, '#8a5a2c'); } }
+  Q.part(() => Q.poly(B, [9, 18, 39, 18, 40.5, 26, 7.5, 26])); for (let x = 11; x < 39; x += 6) { Q.R('#ffd36a', x, 21, 2, 2); } Q.R('#ffd36a', 9, 18, 30, 1); Q.R('#ffd36a', 8, 25, 32, 1); Q.part(() => Q.limb(c, [[4, 36.6, 2.4], [44, 36.6, 2.4]])); Q.part(() => Q.limb('#b47c3c', [[19, 6, 1.8], [20, 2, 1.8], [28, 2, 1.8], [29, 6, 1.8]])); });
+LB.monkey = {
+  art: monkeyPic, basket: basketPic, mango: mangoPic,
+  need: 4, tall: 46, duck: true,
+  make(B, F) {
+    F.sp = [0.22, 0.5, 0.78].map((k) => Math.round(F.lo + (F.hi - F.lo) * k)); F.roof = F.floor - 74; F.rx = [F.lo + 26, F.hi - 26]; F.side = 1; F.fly = []; F.splat = []; this.home(B, F);
+  },
+  home(B, F) { F.bs = F.sp.map((x, k) => ({ x: x, s: k, up: 0, w: 0, z: 0 })); F.x = F.sp[1] + 44; F.y = F.floor; F.dir = -1; F.on = -1; F.fly = []; F.splat = []; F.swap = null; },
+  idle(B, F) { F.dir = P.x > F.x ? 1 : -1; },
+  begin(B, F) { this.home(B, F); F.side = 1; lbGo(F, 'hello', 100); },
+  clear(B, F) { F.fly = []; F.splat = []; },
+  calm(B, F) { F.fly = []; F.on = -1; F.swap = null; for (const b of F.bs) { b.x += (F.sp[b.s] - b.x) * 0.1; b.up *= 0.9; b.w = 0; } const x = F.sp[1] + 44; F.x += clamp(x - F.x, -1.6, 1.6); F.y += (F.floor - F.y) * 0.2; F.dir = Math.abs(x - F.x) > 2 ? Math.sign(x - F.x) : P.x > F.x ? 1 : -1; },
+  /* a leap from where he is to (x, y), n frames */
+  leap(F, x, y, n, then) { F.ax = F.x; F.ay = F.y; F.bx = x; F.by = y; F.ln = n; F.then = then; F.dir = x > F.x ? 1 : -1; F.up = 30 + Math.abs(x - F.x) * 0.1; lbGo(F, 'leap', 0); SFX.jump && SFX.jump(); },
+  /* a mango to the place where he stands now: the mark is there first */
+  toss(F, x, wait) { x = clamp(x, F.lo + 8, F.hi - 8); F.fly.push({ x0: F.x - F.dir * 14, y0: F.y - 48, x1: x, wait: wait, n: 0, len: Math.round(46 / waveV(1)) }); },
+  swingAt(F, u) { const a = F.side ? F.rx[1] : F.rx[0], b = F.side ? F.rx[0] : F.rx[1], d = Math.abs(u * 2 - 1); return [a + (b - a) * u, F.floor - 11 - (F.floor - 11 - F.roof) * Math.pow(d, 2.4)]; },
+  tick(B, F, r) {
+    const st = F.st, cx = P.x + P.w / 2, T0 = tough();
+    for (const m of F.fly) { if (m.wait > 0) { m.wait--; if (!m.wait) AudioSys.tone(520, 0.12, { type: 'triangle', vol: 0.07, slide: -160 }); continue; } m.n++; const u = m.n / m.len; m.x = m.x0 + (m.x1 - m.x0) * u; m.y = m.y0 + (F.floor - 6 - m.y0) * u - Math.sin(u * Math.PI) * (m.high ? 84 : 34); if ((!m.high || u > 0.6) && lbTouch({ x: m.x - 5, y: m.y - 5, w: 10, h: 10 })) { m.gone = true; lbHurt(F, m.x, 'mango'); } if (u >= 1) { m.gone = true; F.splat.push({ x: m.x1, t: 40 }); SFX.thud(); sparks(m.x1, F.floor - 4, 7, ['#f8a82c', '#ffe07a', '#e8583c']); } }
+    F.fly = F.fly.filter((m) => !m.gone); for (const q of F.splat) q.t--; F.splat = F.splat.filter((q) => q.t > 0);
+    for (const b of F.bs) if (!b.open) b.up *= 0.8;
+    if (st === 'hello') { F.dir = P.x > F.x ? 1 : -1; if (F.t <= 0) this.hide(F, 1); }
+    else if (st === 'leap') { const u = Math.min(1, F.n / F.ln); F.x = F.ax + (F.bx - F.ax) * u; F.y = F.ay + (F.by - F.ay) * u - Math.sin(u * Math.PI) * F.up; if (F.then === 'under' && u > 0.45) F.bs[F.on].up = Math.min(1, (u - 0.45) * 3.4); if (F.then === 'under') F.bs[F.on].open = u < 1; if (u >= 1) { const t = F.then; if (t === 'under') { SFX.thud(); lbGo(F, 'under', 46); lbTell(F, 'eye', '👀 Keep your eye on <b>his</b> basket!', 2600, 2); } else { F.left = [3, 4, 5, 6][r] - (T0.soft ? 1 : 0); F.side = F.x > (F.lo + F.hi) / 2 ? 1 : 0; F.dir = F.side ? -1 : 1; lbGo(F, 'throw', Math.max(38, warnT(46))); } } }
+    else if (st === 'under') { F.x = F.bs[F.on].x; F.y = F.floor; if (F.t <= 0) { F.mix = Math.max(1, [2, 3, 5, 6][r] - (T0.soft ? 1 : 0) + (T0.more ? 1 : 0)); this.next(F, r); } }
+    else if (st === 'mix') {
+      const w = F.swap, u = Math.min(1, F.n / w.n), e = u * u * (3 - 2 * u), A = F.bs[w.a], C = F.bs[w.b]; A.x = F.sp[A.s] + (F.sp[C.s] - F.sp[A.s]) * e; C.x = F.sp[C.s] + (F.sp[A.s] - F.sp[C.s]) * e; A.z = Math.sin(u * Math.PI); C.z = -A.z; if (F.n % 9 === 1) AudioSys.noise(0.04, { filter: 'highpass', freq: 1800, vol: 0.05 });
+      F.x = F.bs[F.on].x; if (u >= 1) { const s = A.s; A.s = C.s; C.s = s; A.z = C.z = 0; A.x = F.sp[A.s]; C.x = F.sp[C.s]; this.next(F, r); }
+    }
+    else if (st === 'pick') {
+      const b = F.bs[F.on], tell = Math.round([70, 110, 150, 180][r] * (T0.soft ? 0.6 : 1) / Math.min(2, bossEase())); F.x = b.x; F.y = F.floor;
+      b.w = F.n > tell ? Math.sin(F.n / 2.6) * ((F.n - tell) % 50 < 26 ? 1 : 0.15) : 0; F.tail = F.n > tell; if (F.n === tell + 1) lbTell(F, 'tail', '🐒 There: his <b>tail</b>! Jump on that basket!', 2800, 3); if (F.tail && F.n % 50 === 4) AudioSys.tone(300, 0.08, { type: 'square', vol: 0.05, slide: 60 });
+      for (let k = 0; k < 3; k++) {
+        const q = F.bs[k], box = { x: q.x - 17, y: F.floor - 34, w: 34, h: 32 }; if (q.tried || lbOn(box) !== 1 && !(P.kickT > 0 && overlap(kickBox(), box))) continue;
+        if (!P.onGround) { P.vy = -6; P.cuttable = false; } sparks(q.x, F.floor - 28, 8, ['#f0c67c', '#b47c3c']);
+        if (k === F.on) { q.up = 1; q.open = true; F.tail = false; if (!lbGot(B, F, 'FOUND!')) lbGo(F, 'dizzy', 56); return; }
+        /* the wrong one: two mangoes jump out of it, and he laughs */
+        q.tried = true; q.open = true; q.up = 1; F.miss++; SFX.thud(); F.tail = false; b.w = 0; for (const d of [-46, 46]) F.fly.push({ x0: q.x, y0: F.floor - 20, x1: clamp(q.x + d, F.lo + 8, F.hi - 8), wait: 0, n: 0, len: Math.max(64, Math.round(74 / waveV(1))), high: 1 }); pop(q.x - 14, F.floor - 52, 'EMPTY!', 46, '#ffffff'); lbGo(F, 'laugh', 76); return;
+      }
+      if (F.n > tell + Math.round(210 * bossEase()) + (T0.soft ? 90 : 0)) { F.tail = false; F.miss++; b.w = 0; b.up = 1; b.open = true; F.y = F.floor; const s = P.x < (F.lo + F.hi) / 2 ? 1 : 0; this.leap(F, F.rx[s], F.roof, 40, 'roof'); }
+    }
+    else if (st === 'laugh') { const b = F.bs[F.on]; b.open = true; b.up = Math.min(1, b.up + 0.1); F.dir = P.x > F.x ? 1 : -1; if (F.t <= 0) { for (const q of F.bs) { q.open = false; q.tried = false; } F.mix = 1 + (r > 1 ? 1 : 0); lbGo(F, 'under', 30); F.again = true; } }
+    else if (st === 'dizzy') { F.bs[F.on].up = 1; if (F.t <= 0) { const s = P.x < (F.lo + F.hi) / 2 ? 1 : 0; this.leap(F, F.rx[s], F.roof, 44, 'roof'); } }
+    else if (st === 'throw') {
+      F.dir = F.side ? -1 : 1; for (const b of F.bs) { b.open = false; b.tried = false; }
+      if (F.n === 1) { this.toss(F, cx, F.t); if (r > 1 && F.left % 2 === 0) this.toss(F, cx + (cx < (F.lo + F.hi) / 2 ? 64 : -64), F.t); lbTell(F, 'mango', '🥭 Mangoes! Get away from the <b>red marks</b>!', 2600, 2); }
+      if (F.t <= 0) { F.left--; if (F.left > 0) lbGo(F, 'throw', Math.max(38, warnT([50, 46, 42, 40][r]))); else if (r >= 1) lbGo(F, 'aim', Math.max(44, warnT(62))); else lbGo(F, 'rest', 40); }
+    }
+    else if (st === 'aim') { if (F.n === 1) { F.t0 = F.t; lbTell(F, 'swing', '🐒 He swings LOW! Lie flat: hold ▼', 2800, 3); AudioSys.tone(240, 0.3, { type: 'triangle', vol: 0.07, slide: 200 }); } if (F.t <= 0) { lbGo(F, 'swing', 0); AudioSys.noise(0.7, { filter: 'bandpass', freq: 700, vol: 0.1 }); } }
+    else if (st === 'swing') { const u = Math.min(1, F.n / Math.round([80, 78, 74, 68][r] / waveV(1))), q = this.swingAt(F, u); F.x = q[0]; F.y = q[1]; if (lbTouch({ x: F.x - 12, y: F.y - 26, w: 24, h: 26 })) lbHurt(F, F.x, 'swing'); if (u >= 1) { F.side = 1 - F.side; F.y = F.roof; F.dir = F.side ? -1 : 1; lbGo(F, 'rest', 34); } }
+    else if (st === 'rest') { if (F.t <= 0 && !F.fly.length) this.hide(F, Math.random() * 3 | 0); }
+  },
+  hide(F, k) { F.on = k; for (const b of F.bs) { b.open = false; b.tried = false; } this.leap(F, F.bs[k].x, F.floor, 50, 'under'); },
+  next(F, r) {
+    if (F.mix <= 0) { lbGo(F, 'pick', 0); if (F.notes.eye <= 1) lbTell(F, 'which', '🧺 Where is he? <b>Jump on</b> that basket!', 2600, 1); return; }
+    F.mix--; let a = Math.random() * 3 | 0, b = (a + 1 + (Math.random() * 2 | 0)) % 3; if (F.mix % 2 === 0 && a !== F.on && b !== F.on) a = F.on; if (a === b) b = (a + 1) % 3; F.swap = { a: a, b: b, n: Math.round([52, 46, 40, 34][r] * Math.min(1.5, bossEase()) * (tough().soft ? 1.25 : 1)) }; lbGo(F, 'mix', 0);
+  },
+  down(B, F) { return F.st === 'aim' || F.st === 'swing'; },
+  stall(k) { return lbPic('mstall' + k, 66, 78, (Q) => {   /* a market stall: his roof */
+    const C = [['#c8344c', '#ffe6b0'], ['#2f8a9a', '#ffe6b0']][k]; for (const x of [8, 54]) Q.part(() => Q.R('#8a5a34', x, 16, 4, 62)); Q.part(() => { Q.R('#a8703c', 6, 54, 54, 6); Q.R('#c89058', 6, 54, 54, 2); }); Q.part(() => Q.R('#7c4c2c', 9, 60, 48, 18)); for (let x = 12; x < 56; x += 8) Q.R('#94603a', x, 61, 5, 17);
+    for (const [x, c] of [[16, '#f8a82c'], [25, '#f8a82c'], [34, '#e8583c'], [43, '#8ac044'], [51, '#8ac044']]) Q.part(() => Q.ball(c, x, 50, 5, 4.6)); for (const [x, c] of [[21, '#ffc04a'], [30, '#f8a82c'], [47, '#a8d85a']]) Q.part(() => Q.ball(c, x, 44, 4.6, 4.2));
+    Q.part(() => { for (let q = 0; q < 6; q++) Q.poly(C[q % 2], [6 + q * 9, 5, 15 + q * 9, 5, 13.4 + q * 10.8 - 3, 20, 2.6 + q * 10.8 - 1, 20], { flat: true }); }); Q.part(() => { for (let q = 0; q < 6; q++) Q.ball(C[q % 2], 7 + q * 10.4, 20, 5.2, 4.6, { flat: true }); }); Q.part(() => Q.R('#d09a50', 4, 2, 58, 4)); Q.R('#f0c67c', 4, 2, 58, 1);
+  }); },
+  /* the baskets: those that stand on the ground behind Kinan, a lifted one in front of the monkey */
+  baskets(F, ox, up) {
+    const st = F.st, same = !tough().soft;
+    for (const b of F.bs.slice().sort((a, c) => a.z - c.z)) {
+      if (b.up > 0.1 !== up) continue; const k = F.bs.indexOf(b), X = b.x - ox, y = F.floor + b.z * 3 - (b.z < 0 ? -b.z * 5 : 0) - b.up * 40; if (k === F.on && F.tail && st === 'pick') { const w = Math.sin(frame / 5) * 4; ctx.save(); for (const [lw, c] of [[7, LB_OUT], [4.6, '#a8703c']]) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(X + 15, F.floor - 4); ctx.quadraticCurveTo(X + 32, F.floor - 4, X + 31 + w, F.floor - 16); ctx.quadraticCurveTo(X + 30 + w * 1.4, F.floor - 25, X + 23 + w, F.floor - 22); ctx.stroke(); } ctx.restore(); }
+      if (b.up < 0.1) lbShade(X, F.floor - 1, 21, 0.3); lbPut(basketPic(same ? 1 : k), X, y, 24, 39, { rot: b.w * 0.09 + (b.up > 0.1 ? b.up * 0.22 : 0) }); if (st === 'pick' && !b.tried && F.n < 90 && frame % 30 < 20) { ctx.fillStyle = LB_OUT; ctx.fillRect(Math.round(X) - 4, F.floor - 58, 9, 13); ctx.fillStyle = '#ffd36a'; ctx.fillRect(Math.round(X) - 2, F.floor - 56, 5, 2); ctx.fillRect(Math.round(X) + 1, F.floor - 55, 2, 4); ctx.fillRect(Math.round(X) - 1, F.floor - 52, 2, 2); ctx.fillRect(Math.round(X) - 1, F.floor - 48, 2, 2); }
+    }
+  },
+  back(B, F, ox) {
+    for (const k of [0, 1]) ctx.drawImage(this.stall(k), Math.round(F.rx[k] - ox - 33), F.floor - 77);
+    /* the ladoos he took, on their brass plate: some more are ours after every catch */
+    const x = Math.round(F.sp[1] - 0.16 * (F.hi - F.lo) - ox); ctx.drawImage(lbPic('mthali' + Math.min(4, B.hits), 46, 34, (Q) => { Q.part(() => Q.poly('#8a5a34', [8, 26, 38, 26, 34, 34, 12, 34])); Q.part(() => Q.ball('#f0b83c', 23, 25, 20, 3.4)); const n = B.hits; [[10, 20], [18, 20], [26, 20], [35, 20], [14, 14], [22, 14], [30, 14], [18, 8], [26, 8], [22, 3]].slice(0, [4, 6, 7, 9, 10][Math.min(4, n)]).forEach(([a, b]) => { Q.part(() => Q.ball('#f0a030', a, b, 4.4, 4.2)); Q.dot(a - 1, b - 1, '#fff0b0'); Q.dot(a + 2, b + 1, '#c87a1c'); }); }), x - 23, F.floor - 33); this.baskets(F, ox, false);
+  },
+  draw(B, F, ox) {
+    const st = F.st, x = F.x - ox, fr = B.state === 'friend';
+    if (st === 'aim' || st === 'swing') { const N = 48, f = st === 'aim' ? 1 - F.t / (F.t0 || 60) : 1; if (st === 'aim') { const k = Math.min(1, f * 4) * N; for (const [w, c] of [[8, 'rgba(27,18,32,.8)'], [6, f > 0.66 ? (frame % 6 < 3 ? '#ff4a5e' : '#ffd36a') : '#c8323e']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); for (let i = 0; i <= k; i++) { const q = this.swingAt(F, i / N); ctx[i ? 'lineTo' : 'moveTo'](Math.round(q[0] - ox), Math.round(q[1] - 12)); } ctx.stroke(); } lbBang((F.lo + F.hi) / 2 - ox, F.floor - 36); }
+      /* the rope he hangs on */
+      const X = (F.lo + F.hi) / 2 - ox, q = [x + F.dir * 3, F.y - 42]; ctx.strokeStyle = LB_OUT; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(X, F.floor - 176); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.strokeStyle = '#c89058'; ctx.lineWidth = 2; ctx.stroke(); }
+    for (const q of F.splat) { ctx.globalAlpha = Math.min(1, q.t / 20); ctx.fillStyle = '#f8a82c'; ctx.beginPath(); ctx.ellipse(Math.round(q.x - ox), F.floor, 9, 2.6, 0, 0, 6.284); ctx.fill(); ctx.globalAlpha = 1; }
+    const him = (o) => { const pose = st === 'throw' ? 'throw' : st === 'swing' || st === 'leap' || st === 'aim' ? 'swing' : st === 'dizzy' || fr ? 'sit' : 'stand', m = fr ? 'happy' : st === 'throw' || st === 'aim' || st === 'swing' ? 'warn' : st === 'laugh' ? 'laugh' : st === 'dizzy' ? 'dizzy' : 'calm', br = Math.sin(frame / (st === 'laugh' ? 3 : 14)) > 0 ? 1 : 0, w = pose === 'swing'; lbPut(monkeyPic(m, pose, w ? 0 : br), x, F.y + (st === 'laugh' ? -Math.abs(Math.sin(frame / 5)) * 4 : 0), 36, w ? 58 : 68, Object.assign({ dir: F.dir, rot: st === 'swing' ? clamp(((F.lo + F.hi) / 2 - F.x) / 260, -0.5, 0.5) * -1 : 0 }, o)); if (st === 'throw' && F.t > 0) ctx.drawImage(mangoPic(0), Math.round(x - F.dir * 15 - 8), Math.round(F.y - 58)); };
+    const hid = st === 'under' || st === 'mix' || st === 'pick'; if (st === 'laugh' || st === 'dizzy' || st === 'leap' && F.then === 'roof') { for (const b of F.bs) if (b.up > 0.1) lbShade(b.x - ox, F.floor - 1, 18, 0.3 * b.up); }
+    if (!hid && !(st === 'leap' && F.then === 'under')) him();
+    if (st === 'leap' && F.then === 'under') him(F.n > F.ln * 0.75 ? { sy: 0.7, sx: 1.05 } : {});
+    this.baskets(F, ox, true);
+    if (st === 'pick' && F.tail) lbArrow(F.x - ox, F.floor - 46);
+    for (const m of F.fly) { const X = Math.round(m.x1 - ox), f = m.wait > 0 ? 0 : m.n / m.len; ctx.fillStyle = 'rgba(232,54,75,' + (0.4 + f * 0.3).toFixed(2) + ')'; ctx.beginPath(); ctx.ellipse(X, F.floor - 1, 12, 3, 0, 0, 6.284); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(X, F.floor - 1, 12 - 8 * f, 3, 0, 0, 6.284); ctx.stroke(); if (f < 0.6) lbBang(X, F.floor - 8); if (m.wait <= 0 && m.n) lbPut(mangoPic(0), m.x - ox, m.y, 8, 8, { rot: m.n * 0.22 }); }
+    if (st === 'dizzy') lbStars(x, F.y - 58, 13); if (fr) lbHearts(x, F.y - 58);
+  }
+};
 /*LB-END*/
 /* ============================================================
    THE BIG CLIMBS (2026-12-23, the Christmas bonus levels after THE TALLEST TREE: xmas-26 the sleeping giant; the owner: "more

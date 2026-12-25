@@ -81,7 +81,7 @@ a.say(2, 'SHAD', 'The Amber Fort, bud! Built hundreds of years ago, up on the hi
 a.run(12); a.stairs(); a.gap(3); a.run(10, fly=True); a.tunnel(8); a.run(10); a.gap(4); a.run(12)
 a = L.act("THE MONKEY'S COURTYARD")
 a.say(2, 'ANNIE', 'There he is! The Market Monkey took ALL the ladoos!')
-a.run(6); arena(a, 'monkey'); a.run(12)
+a.run(6); late.monkey(a); a.run(12)
 L.write(OUT + 'fort.js', HD)
 
 # ---- 12-5 THE STEPWELL ----
