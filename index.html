@@ -1904,19 +1904,41 @@ const AudioSys = {
     o = o || {};
     const c = this.ctx, t0 = c.currentTime + (o.at || 0);
     const osc = c.createOscillator(), g = c.createGain();
-    osc.type = o.type || 'square';
+    if (o.wave) osc.setPeriodicWave(this.wave(o.wave)); else osc.type = o.type || 'square';
+    if (o.det) osc.detune.value = o.det;
     osc.frequency.setValueAtTime(Math.max(20, freq), t0);
     if (o.slide) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.slide), t0 + dur * (o.slideT || 1));
+    const E = o.env; let end = t0 + dur; g.gain.value = 0;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.001, o.vol == null ? 0.16 : o.vol), t0 + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    if (E) {   /* the music's instruments (TUNE_SOUNDS): attack, decay, what is left while the note is held, release */
+      const v = Math.max(0.001, o.vol), left = Math.max(0.0002, v * E[2]); end = Math.max(end, t0 + E[0] + E[1]);
+      g.gain.linearRampToValueAtTime(v, t0 + E[0]); g.gain.exponentialRampToValueAtTime(left, t0 + E[0] + E[1]);
+      g.gain.linearRampToValueAtTime(left * 0.8, end + 0.001); end += E[3]; g.gain.linearRampToValueAtTime(0, end);
+    } else {
+      g.gain.exponentialRampToValueAtTime(Math.max(0.001, o.vol == null ? 0.16 : o.vol), t0 + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, end);
+    }
     if (o.vib) {
       const lfo = c.createOscillator(), lg = c.createGain();
-      lfo.frequency.value = o.vib; lg.gain.value = freq * 0.012;
-      lfo.connect(lg); lg.connect(osc.frequency); lfo.start(t0); lfo.stop(t0 + dur);
+      lfo.frequency.value = o.vib; lg.gain.value = o.vibAt ? 0 : freq * 0.012;
+      if (o.vibAt) { lg.gain.setValueAtTime(0, t0 + o.vibAt); lg.gain.linearRampToValueAtTime(freq * 0.0065, t0 + o.vibAt + 0.2); }   /* a singer's waver comes in late, and softly */
+      lfo.connect(lg); lg.connect(osc.frequency); lfo.start(t0); lfo.stop(end);
     }
-    osc.connect(g); g.connect(o.dest || this.sfx);
-    osc.start(t0); osc.stop(t0 + dur + 0.02);
+    osc.connect(g); g.connect(o.dest || this.sfx); if (o.send) g.connect(o.send);
+    osc.start(t0); osc.stop(end + 0.02);
+  },
+  /* the waves of the music's instruments: how loud the first, second, third ... overtone is (a pulse is worked out). Each is made once */
+  WAVES: {
+    flute: [1, 0.22, 0.12, 0.03], hollow: [1, 0.04, 0.55, 0.03, 0.32, 0.02, 0.18, 0, 0.1, 0, 0.05], organ: [1, 0.75, 0.12, 0.5, 0, 0.12, 0, 0.3], horn: [0.9, 1, 0.85, 0.62, 0.42, 0.3, 0.2, 0.13, 0.08, 0.05],
+    reed: [0.9, 0.7, 0.75, 0.45, 0.5, 0.26, 0.3, 0.16, 0.18, 0.1, 0.1, 0.06], bow: [1, 0.62, 0.5, 0.42, 0.24, 0.26, 0.14, 0.12, 0.1, 0.06, 0.05], pluck: [1, 0.55, 0.28, 0.32, 0.12, 0.1, 0.05],
+    nasal: [0.55, 0.45, 0.95, 0.8, 0.35, 0.5, 0.24, 0.18, 0.1, 0.08], bell: [1, 0.02, 0.1, 0.22, 0, 0.04, 0, 0.08], bass: [1, 0.5, 0.28, 0.14, 0.08, 0.04], growl: [1, 0.7, 0.6, 0.42, 0.34, 0.24, 0.18, 0.12, 0.08]
+  },
+  waves: {},
+  wave(kind) {
+    if (this.waves[kind]) return this.waves[kind];
+    const W = this.WAVES[kind], n = W ? W.length : 24, re = new Float32Array(n + 1), im = new Float32Array(n + 1), duty = kind === 'p12' ? 0.125 : 0.25;
+    for (let i = 1; i <= n; i++) if (W) im[i] = W[i - 1]; else re[i] = 2 / (i * Math.PI) * Math.sin(Math.PI * i * duty);
+    return (this.waves[kind] = this.ctx.createPeriodicWave(re, im));
   },
   noise(dur, o) {
     if (!this.ctx || !this.on) return;
@@ -1924,7 +1946,7 @@ const AudioSys = {
     const c = this.ctx, t0 = c.currentTime + (o.at || 0);
     const src = c.createBufferSource(); src.buffer = this.noiseBuf;
     const f = c.createBiquadFilter(); f.type = o.filter || 'highpass'; f.frequency.value = o.freq || 2000;
-    const g = c.createGain();
+    const g = c.createGain(); g.gain.value = 0;   /* (silent until its moment: the first sample of a noise could slip out at full loudness, a tick on top of the drum) */
     g.gain.setValueAtTime(o.vol == null ? 0.16 : o.vol, t0);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     src.connect(f); f.connect(g); g.connect(o.dest || this.sfx);
@@ -2242,7 +2264,7 @@ if (window.speechSynthesis) {
 }
 
 const Music = {
-  name: null, step: 0, next: 0, ducked: false,
+  name: null, step: 0, next: 0, ducked: false, out: null,
   tracks: {
     july: {
       bpm: 126,   /* a lazy beach tune that keeps forgetting it is not Christmas (OOPS, IT'S JULY) */
@@ -2302,12 +2324,133 @@ const Music = {
       arp: [0, 2, 1, 3, 2, 1, 3, 1], drums: 'soft'
     }
   },
+  /* THE NOTES OF A TUNE (2026-12-25). A world's tune is written in short lines (WORLD_TUNES below): here it becomes plain lists, one entry a
+     step, the first time it is played. Nothing here makes a sound. The old tracks above are played as they always were. */
+  made: {},
+  song(name) {
+    if (this.made[name]) return this.made[name];
+    const tr = this.tracks[name]; if (tr) return (this.made[name] = Object.assign({ old: true, n: 64, spb: 60 / tr.bpm / 2 }, tr));
+    const m = /^w(\d\d)([fs]?)$/.exec(name || ''), w = m && WORLD_TUNES['w' + m[1]]; if (!w) return null;
+    return (this.made[name] = this.write(Object.assign({}, w, m[2] === 'f' ? w.fort : m[2] === 's' ? w.secret : null)));
+  },
+  /* the words of the caption line */
+  title(name) {
+    const m = /^w(\d\d)([fs]?)$/.exec(name || ''), w = m && WORLD_TUNES['w' + m[1]];
+    if (w) return w.title + (m[2] === 'f' ? ', the brave way' : m[2] === 's' ? ', very quiet' : '');
+    return { title: 'menu theme', stage: 'stage theme', boss: 'boss theme', final: 'finale theme', jingle: 'Jingle Bells', deck: 'Deck the Halls', july: 'beach music' }[name] || name + ' music';
+  },
+  /* the tune of a level: its world's own; the fort and the secret level have a version of it; a castle has the world's tune up to the fight */
+  of(id) { const m = /^(\d+)-([1-8]|fort|secret|castle)$/.exec(id || ''), n = m && 'w' + ('0' + m[1]).slice(-2); return n && WORLD_TUNES[n] ? n + (m[2] === 'fort' ? 'f' : m[2] === 'secret' ? 's' : '') : null; },
+  chord(s) {   /* 'F#m7' or 'D/F#': the root, the notes in it, the bass note (0 = C ... 11 = B) */
+    const m = /^([A-G])([#b]?)([a-z0-9]*)(?:\/([A-G])([#b]?))?$/.exec(s), pc = (l, x) => ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[l] + (x === '#' ? 1 : x === 'b' ? 11 : 0)) % 12;
+    if (!m || !CHORDS[m[3]]) return null;
+    const r = pc(m[1], m[2]); return { root: r, low: m[4] ? pc(m[4], m[5]) : r, pcs: CHORDS[m[3]].map((i) => (r + i) % 12), five: (r + (CHORDS[m[3]].find((i) => i > 5 && i < 9) || 7)) % 12 };
+  },
+  /* one bar of melody: letters as in ABC notation (c is the C above middle C, C the one below it, c' one higher), a number = how many
+     steps it lasts, z = a rest, ^ _ = sharp, flat, natural, ~ = he slides up into the note. sig = the key's own sharps or flats */
+  bar(txt, sig) {
+    const out = [], re = /(~?)([\^_=]?)([A-Ga-gz])([,']*)(\d*)/g, S = {}; let m, at = 0;
+    (sig || '').replace(/([\^_])([a-g])/g, (q, x, l) => { S[l] = x; });
+    while ((m = re.exec(txt))) {
+      const len = Number(m[5]) || 1, l = m[3].toLowerCase();
+      if (l !== 'z') { const x = m[2] || S[l]; out.push([at, { c: 60, d: 62, e: 64, f: 65, g: 67, a: 69, b: 71 }[l] + (m[3] === l ? 12 : 0) + (x === '^' ? 1 : x === '_' ? -1 : 0) + 12 * (m[4].split("'").length - m[4].split(',').length), len, m[1] ? 1 : 0]); }
+      at += len;
+    }
+    return { notes: out, len: at };
+  },
+  /* 'x . 5 -': what is played on each step of a bar (or two), and for how many steps */
+  beat(txt) { const q = txt.trim().split(/\s+/); return q.map((t, i) => { if (t === '.' || t === '-') return 0; let n = 1; while (q[i + n] === '-') n++; return [t, n]; }); },
+  write(t) {
+    const B = t.bar, R = { t: t, bar: B, spb: 60 / t.bpm / t.beat, swing: t.swing || 0, bars: [], ch: [], lead: [], harm: [], bad: [] }, scale = [];
+    const ton = this.chord(t.key).root, memo = {}, tr = t.shift || 0, maj = [0, 2, 4, 5, 7, 9, 11];
+    for (const l of 'cdefgab') scale.push(this.bar(l, t.sig).notes[0][1] % 12);
+    /* the minor version of a happy tune: the third, the sixth and the seventh go down (the seventh stays up in the chord that leads home) */
+    const dark = (pc, c) => { const d = (pc - ton + 12) % 12; return d === 4 || d === 9 ? -1 : d === 11 && (c.root - ton + 12) % 12 !== 7 ? -1 : 0; };
+    for (const o of t.order.trim().split(/\s+/)) {
+      const p = t.parts[o[0]], f = o.slice(1), cs = p[0].split('|'), ls = p[1].split('|');
+      if (cs.length !== ls.length) R.bad.push(o + ': ' + cs.length + ' bars of chords, ' + ls.length + ' of melody');
+      ls.forEach((txt, k) => {
+        const names = cs[k].trim().split(/\s+/), s0 = R.bars.length * B, up = f.indexOf('^') >= 0 ? 12 : f.indexOf('_') >= 0 ? -12 : 0;
+        for (let i = 0; i < B; i++) {
+          const nm = names[Math.floor(i * names.length / B)]; R.lead[s0 + i] = R.harm[s0 + i] = 0; if (memo[nm]) { R.ch[s0 + i] = memo[nm]; continue; }
+          const c0 = this.chord(nm); if (!c0) { R.bad.push('chord ' + nm); return; }
+          const c = Object.assign({ name: nm }, c0), sh = t.minor && c.pcs.every((q) => maj.indexOf((q - ton + 12) % 12) >= 0) ? (q) => dark(q, c0) : () => 0;
+          c.dark = sh; c.root = (c0.root + sh(c0.root) + tr + 24) % 12; c.low = (c0.low + sh(c0.low) + tr + 24) % 12; c.five = (c0.five + sh(c0.five) + tr + 24) % 12; c.pcs = c0.pcs.map((q) => (q + sh(q) + tr + 24) % 12);
+          const lo = t.arpLow || 55; c.tones = c.pcs.map((q) => lo + ((q - lo) % 12 + 12) % 12).sort((x, y) => x - y); while (c.tones.length < 6) c.tones.push(c.tones[c.tones.length - c.pcs.length] + 12);
+          R.ch[s0 + i] = memo[nm] = c;
+        }
+        const b = this.bar(txt, t.sig); if (b.len !== B) R.bad.push(o + ' bar ' + (k + 1) + ': ' + b.len + ' steps, not ' + B);
+        for (const n of b.notes) {
+          const c = R.ch[s0 + n[0]]; if (!c) continue;
+          const m = n[1] + c.dark(n[1] % 12) + tr + up; R.lead[s0 + n[0]] = [m, n[2], n[3]];
+          if (f.indexOf('+') < 0) continue;
+          /* the second voice: a third or so below, always a note of the chord on a beat; or one octave below */
+          let d = 12; const has = c.pcs.indexOf(m % 12) >= 0, own = (x) => scale.some((q) => (q + c.dark(q) + tr + 24) % 12 === (m - x) % 12);
+          if (t.second !== 'octave') { d = 0; if (!has && n[0] % t.beat) d = own(3) ? 3 : own(4) ? 4 : 0; for (let x = 3; x < 10 && !d; x++) if (c.pcs.indexOf((m - x) % 12) >= 0) d = x; }
+          if (d) R.harm[s0 + n[0]] = [m - d, n[2], n[3]];
+        }
+        R.bars.push(f);
+      });
+    }
+    R.n = R.bars.length * B; R.bass = this.beat(t.bass); R.comp = this.beat(t.comp); R.low = t.bassLow || 38;
+    const sa = (t.arpLow || 55) + ((ton + tr - (t.arpLow || 55)) % 12 + 12) % 12; R.drone = { S: sa, p: sa + 7, s: sa + 12 };
+    return R;
+  },
+  /* the bass note a pattern asks for: 1 3 5 7 8 of the chord, a = a half step under the next chord's (it walks there) */
+  low(T, s, k) {
+    const c = T.ch[s], at = (pc, from) => from + ((pc - from) % 12 + 12) % 12, r = at(c.low, T.low);
+    if (s % T.bar && c.name !== T.ch[s - 1].name) return r;   /* the chord changes in the middle of the bar: its own bass note first */
+    if (k === '5') { const q = at(c.five, r); return q > T.low + 13 ? q - 12 : q; }
+    if (k === '3') return at(c.pcs[1], r); if (k === '7') return at(c.pcs[3] == null ? c.five : c.pcs[3], r); if (k === '8') return r + 12;
+    if (k === 'a') { const q = at(T.ch[(Math.floor(s / T.bar) + 1) * T.bar % T.n].low, T.low); return q - 1; }
+    return r;
+  },
+  /* one note of one instrument (TUNE_SOUNDS): two slightly different reeds make the accordion, and only a long note wavers */
+  note(I, m, dur, at, loud, bend) {
+    const f = MIDI(m), len = Math.max(0.05, dur * (I.gate || 0.92)), O = this.out;
+    for (const d of I.det ? [-I.det, I.det] : [0]) {
+      const o = { type: I.t, wave: I.w, vol: I.v * loud, env: I.e, det: d, at: at, dest: O.g, send: I.echo && O.echo ? O.echo : null };
+      if (I.vib && len > 0.34 && d <= 0) { o.vib = I.vib; o.vibAt = 0.16; }
+      if (bend || I.scoop) { o.slide = f; o.slideT = Math.min(1, (bend ? 0.07 : 0.03) / len); }
+      AudioSys.tone(bend ? f * 0.915 : I.scoop ? f * 0.97 : f, len, o);
+    }
+  },
+  /* every sound of step s of a world's tune, `at` seconds from now */
+  tick(T, s, at) {
+    const t = T.t, b = s % T.bar, bar = Math.floor(s / T.bar), f = T.bars[bar], sw = (x) => (x % 2 ? T.swing * T.spb : 0), c = T.ch[s], thin = f.indexOf('-') >= 0;
+    const span = (n) => n * T.spb + sw(s + n) - sw(s), S = TUNE_SOUNDS, M = t.mix, loud = b % t.beat ? 0.84 : 1; at += sw(s);
+    const L = T.lead[s], H = T.harm[s], q = T.bass[s % T.bass.length], a = thin && !t.hold ? 0 : T.comp[s % T.comp.length];
+    if (L) this.note(S[f.indexOf('=') >= 0 && t.lead2 || t.lead], L[0], span(L[1]), at, loud * M[0], L[2]);
+    if (H) this.note(S[t.harm || 'soft'], H[0], span(H[1]), at, loud * M[1], H[2]);
+    if (q) this.note(S[t.low || 'bass'], this.low(T, s, q[0]), span(q[1]), at, (b ? 0.86 : 1) * M[2], 0);
+    if (a) for (const k of a[0] === 'x' ? [0, 1, 2] : a[0] === 'y' ? [1, 2] : [a[0]]) this.note(S[t.arp], T.drone[k] || c.tones[k], span(a[1]), at, (a[0] === 'x' ? 0.72 : a[0] === 'y' ? 0.85 : loud) * M[3], 0);
+    if (thin) return;
+    const last = (bar + 1) % 8 === 0 && t.fill ? t.fill : t.drums;
+    for (const row of last) for (const d of DRUMS[row[s % row.length]] || []) {
+      if (d[0]) AudioSys.tone(d[0], d[2], { type: d[4] || 'sine', vol: d[3] * M[4], slide: d[1], at: at, dest: this.out.g }); else AudioSys.noise(d[2], { freq: d[1], vol: d[3] * M[4], at: at, dest: this.out.g, filter: d[4] });
+    }
+  },
+  /* a song has a channel of its own under AudioSys.music (so the volume, the ducking and the mute all still work): it carries the tune's
+     loudness and its echo, and a song that ends goes quiet at once instead of leaving a long note behind */
+  open(T) {
+    const c = AudioSys.ctx, t = T.t || {}, O = this.out = { g: c.createGain(), vol: t.vol || 1, echo: null, nodes: [] };
+    O.g.gain.value = O.vol; O.g.connect(AudioSys.music); O.nodes.push(O.g);
+    if (t.echo) {
+      const inp = c.createGain(), d = c.createDelay(1.2), back = c.createGain(); inp.gain.value = t.echo; back.gain.value = 0.34; d.delayTime.value = Math.min(1.1, T.spb * t.echoSteps);
+      inp.connect(d); d.connect(back); back.connect(d); d.connect(O.g); O.echo = inp; O.nodes.push(inp, d, back);
+    }
+  },
+  fade() {
+    const O = this.out, c = AudioSys.ctx; if (!O || !c) return;
+    this.out = null; O.g.gain.setValueAtTime(O.vol, c.currentTime); O.g.gain.linearRampToValueAtTime(0, c.currentTime + 0.09);
+    setTimeout(() => { for (const n of O.nodes) try { n.disconnect(); } catch (e) {} }, 400);
+  },
   play(name) {
     if (!AudioSys.ctx || this.name === name) return;
-    this.name = name; this.step = 0;
+    this.fade(); this.name = name; this.step = 0;
     this.next = AudioSys.ctx.currentTime + 0.08;
   },
-  stop() { this.name = null; },
+  stop() { this.name = null; this.fade(); },
   duck(on) {
     this.ducked = on;
     if (AudioSys.music && AudioSys.ctx) {
@@ -2316,26 +2459,308 @@ const Music = {
     }
   },
   update() {
-    if (!this.name || !AudioSys.ctx || !AudioSys.on) return;
-    const tr = this.tracks[this.name]; if (!tr) return;
-    const c = AudioSys.ctx, spb = 60 / tr.bpm / 2; /* one eighth note */
+    if (!this.name || !AudioSys.ctx) return;
+    if (!AudioSys.on) { this.fade(); return; }
+    const T = this.song(this.name); if (!T) return;
+    const c = AudioSys.ctx; if (!this.out) this.open(T);
     if (this.next < c.currentTime - 0.5) this.next = c.currentTime + 0.05;
-    let guard = 0;
+    let guard = 0; const off = !musicPref();   /* the music turned all the way down: the tune goes on counting, and no sound is made for nobody */
     while (this.next < c.currentTime + 0.16 && guard++ < 12) {
-      const s = this.step, bar = Math.floor(s / 8) % tr.chords.length, ch = tr.chords[bar];
       const at = Math.max(0, this.next - c.currentTime);
-      const dest = AudioSys.music;
-      if (s % 2 === 0) AudioSys.tone(MIDI(ch[0] - 12), spb * 1.7, { type: 'triangle', vol: 0.20, at: at, dest: dest });
-      const arpNote = ch[tr.arp[s % 8]] + 12;
-      AudioSys.tone(MIDI(arpNote), spb * 0.85, { type: 'square', vol: 0.055, at: at, dest: dest });
-      if (tr.lead && tr.lead[s % tr.lead.length]) AudioSys.tone(MIDI(tr.lead[s % tr.lead.length] + (this.name === 'final' ? 0 : 0)), spb * 0.9, { type: 'square', vol: 0.085, at: at, dest: dest });
-      if (tr.drums === 'hard' || tr.drums === 'pop') {
-        if (s % 4 === 0) AudioSys.tone(120, 0.11, { type: 'sine', vol: 0.22, at: at, slide: 55, dest: dest });
-        if (s % 2 === 1) AudioSys.noise(0.035, { freq: 6500, vol: tr.drums === 'hard' ? 0.055 : 0.04, at: at, dest: dest });
-        if (s % 8 === 4) AudioSys.noise(0.09, { freq: 1800, vol: 0.09, at: at, dest: dest });
-      } else if (s % 8 === 0) AudioSys.tone(110, 0.16, { type: 'sine', vol: 0.14, at: at, slide: 70, dest: dest });
-      this.next += spb; this.step = (s + 1) % 64;
+      if (!off) { if (T.old) this.tickOld(T, this.step, at); else this.tick(T, this.step, at); }
+      this.next += T.spb; this.step = (this.step + 1) % T.n;
     }
+  },
+  tickOld(tr, s, at) {   /* one eighth note of an old track */
+    const spb = tr.spb, bar = Math.floor(s / 8) % tr.chords.length, ch = tr.chords[bar], dest = this.out.g;
+    if (s % 2 === 0) AudioSys.tone(MIDI(ch[0] - 12), spb * 1.7, { type: 'triangle', vol: 0.20, at: at, dest: dest });
+    const arpNote = ch[tr.arp[s % 8]] + 12;
+    AudioSys.tone(MIDI(arpNote), spb * 0.85, { type: 'square', vol: 0.055, at: at, dest: dest });
+    if (tr.lead && tr.lead[s % tr.lead.length]) AudioSys.tone(MIDI(tr.lead[s % tr.lead.length]), spb * 0.9, { type: 'square', vol: 0.085, at: at, dest: dest });
+    if (tr.drums === 'hard' || tr.drums === 'pop') {
+      if (s % 4 === 0) AudioSys.tone(120, 0.11, { type: 'sine', vol: 0.22, at: at, slide: 55, dest: dest });
+      if (s % 2 === 1) AudioSys.noise(0.035, { freq: 6500, vol: tr.drums === 'hard' ? 0.055 : 0.04, at: at, dest: dest });
+      if (s % 8 === 4) AudioSys.noise(0.09, { freq: 1800, vol: 0.09, at: at, dest: dest });
+    } else if (s % 8 === 0) AudioSys.tone(110, 0.16, { type: 'sine', vol: 0.14, at: at, slide: 70, dest: dest });
+  }
+};
+/* ============================================================
+   THE TUNES OF THE WORLDS (2026-12-25)
+   One tune for every world, 1 to 15, all of them new music written for this game: no tune here is anybody else's.
+   Music.of('12-3') says which tune a level plays: its world's own ('w12'); a fort has a braver version of it ('w12f'), the secret
+   level a very quiet one ('w12s'), and a castle has the world's tune up to the fight ('boss' and 'final' stay as they were). A level file
+   that names a "song" of its own keeps it (the Christmas levels do).
+   HOW A TUNE IS WRITTEN (Music.write reads it):
+     title     the words of the caption line    key, sig  the key note, and the key's sharps (^f) or flats (_b)
+     bpm, beat, bar   beats a minute, steps in a beat, steps in a bar (4/4 in eighths: beat 2, bar 8; in sixteenths: 4 and 16;
+               3/4: 2 and 6; 6/8: 3 and 6)      swing     how late every second step comes (0.33 = a triplet feel)
+     parts     four bars each: [the chords, the melody], one bar between two | signs. The melody is written as in ABC notation:
+               c = the C above middle C, C the one below it, c' the one above it, a number = how many steps the note lasts, z = a rest,
+               ^ _ = sharp, flat, natural, ~ = he slides up into the note
+     order     the parts, one after the other; then the tune starts again. + a second voice sings along, - no drums and no chords,
+               = the melody on the other instrument (lead2), ^ or _ an octave up or down
+     bass, comp   what the bass (1 3 5 7 8 of the chord, a = walks to the next one) and the chords (0 to 5 = one note, x = three, y = two)
+               play on each step; - holds the note; S p s = the key note, its fifth, the key note above, whatever the chord is (a drone)
+     hold      the chords play on where the drums rest            drums, fill   one letter a step (DRUMS), fill = every eighth bar
+     vol, mix   how loud it all is; and the melody, the second voice, the bass, the chords and the drums (measured, so that every tune is as
+               loud as 'stage' was and the melody stands in front)
+     fort, secret   what is different in those versions; minor: 1 turns a happy tune into a serious one
+   app/tests/unit/world-tunes.test.ts checks the notes (every bar full, the range, no two tunes alike).
+   ============================================================ */
+const CHORDS = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9], add9: [0, 2, 4, 7], sus2: [0, 2, 7], sus4: [0, 5, 7], sus7: [0, 5, 7, 10], dim: [0, 3, 6], dim7: [0, 3, 6, 9], 5: [0, 7] };
+/* the instruments. t = a plain wave, w = a wave of AudioSys.WAVES, v = how loud, e = [attack, decay, what is left while he holds it, release],
+   gate = how much of its time a note sounds, vib = a held note wavers, det = two reeds a little apart, echo = it goes into the echo, scoop = it starts a little low */
+const TUNE_SOUNDS = {
+  whistle: { w: 'flute', v: 0.13, e: [0.018, 0.09, 0.7, 0.05], vib: 5.6, echo: 1, scoop: 1 },
+  flute: { w: 'flute', v: 0.119, e: [0.035, 0.12, 0.75, 0.09], vib: 5, echo: 1 },
+  pulse: { w: 'p25', v: 0.19, e: [0.005, 0.07, 0.6, 0.03], vib: 6, echo: 1, gate: 0.86 },
+  thin: { w: 'p12', v: 0.284, e: [0.004, 0.06, 0.55, 0.03], echo: 1, gate: 0.85 },
+  square: { t: 'square', v: 0.118, e: [0.005, 0.08, 0.6, 0.03], vib: 5.5, echo: 1, gate: 0.88 },
+  harp: { w: 'reed', v: 0.175, e: [0.03, 0.1, 0.75, 0.06], vib: 5.2, echo: 1, scoop: 1 },
+  fiddle: { w: 'bow', v: 0.155, e: [0.02, 0.08, 0.8, 0.04], vib: 6.2, scoop: 1, echo: 1 },
+  clarinet: { w: 'hollow', v: 0.124, e: [0.015, 0.09, 0.7, 0.04], vib: 5.2, scoop: 1, echo: 1 },
+  organ: { w: 'organ', v: 0.117, e: [0.012, 0.05, 0.85, 0.05], echo: 1 },
+  horn: { w: 'horn', v: 0.184, e: [0.014, 0.07, 0.72, 0.05], vib: 5.8, echo: 1, gate: 0.88 },
+  musette: { w: 'reed', v: 0.117, e: [0.014, 0.05, 0.85, 0.04], det: 9, echo: 1 },
+  pluck: { w: 'pluck', v: 0.193, e: [0.004, 0.55, 0.05, 0.1], echo: 1 },
+  tumbi: { w: 'nasal', v: 0.24, e: [0.004, 0.26, 0.25, 0.05], echo: 1, scoop: 1 },
+  bell: { w: 'bell', v: 0.14, e: [0.004, 0.8, 0.06, 0.12], echo: 1 },
+  /* the second voice and the chords */
+  soft: { w: 'flute', v: 0.057, e: [0.02, 0.1, 0.7, 0.05] },
+  softp: { w: 'p25', v: 0.089, e: [0.006, 0.08, 0.55, 0.03], gate: 0.86 },
+  horn2: { w: 'horn', v: 0.082, e: [0.014, 0.07, 0.72, 0.05], gate: 0.88 },
+  bow2: { w: 'bow', v: 0.069, e: [0.02, 0.08, 0.8, 0.04] },
+  reed2: { w: 'reed', v: 0.077, e: [0.02, 0.06, 0.8, 0.04] },
+  pizz: { w: 'pluck', v: 0.068, e: [0.004, 0.16, 0.05, 0.04] },
+  chip: { t: 'square', v: 0.043, e: [0.004, 0.09, 0.2, 0.03], gate: 0.8 },
+  chip2: { w: 'p12', v: 0.09, e: [0.004, 0.08, 0.25, 0.03], gate: 0.75 },
+  strum: { w: 'pluck', v: 0.07, e: [0.004, 0.13, 0.08, 0.04] },
+  squeeze: { w: 'reed', v: 0.043, e: [0.012, 0.05, 0.7, 0.03], gate: 0.7 },
+  rain: { w: 'bell', v: 0.046, e: [0.004, 0.3, 0.05, 0.08], echo: 1 },
+  drone: { w: 'nasal', v: 0.035, e: [0.02, 0.3, 0.45, 0.2] },
+  /* the bass */
+  bass: { w: 'bass', v: 0.204, e: [0.006, 0.12, 0.6, 0.04], gate: 0.9 },
+  round: { w: 'bass', v: 0.254, e: [0.006, 0.2, 0.3, 0.05], gate: 0.8 },
+  upright: { w: 'bass', v: 0.233, e: [0.006, 0.3, 0.22, 0.05], gate: 0.95 },
+  buzz: { w: 'growl', v: 0.324, e: [0.005, 0.1, 0.5, 0.03], gate: 0.8 }
+};
+/* the drums: [from hertz, to hertz, seconds, loud, wave], or a noise: [0, hertz, seconds, loud, filter] */
+const DRUMS = {
+  k: [[125, 48, 0.12, 0.24]], K: [[140, 45, 0.16, 0.3]], s: [[0, 1700, 0.1, 0.085], [210, 130, 0.07, 0.08, 'triangle']], S: [[0, 1500, 0.13, 0.11], [220, 130, 0.09, 0.1, 'triangle']],
+  c: [[0, 1300, 0.07, 0.07, 'bandpass']], h: [[0, 7500, 0.03, 0.034]], H: [[0, 7000, 0.04, 0.05]], o: [[0, 6500, 0.13, 0.036]], r: [[0, 8200, 0.1, 0.03]], b: [[0, 4500, 0.12, 0.04]],
+  w: [[930, 820, 0.045, 0.075]], W: [[690, 610, 0.05, 0.075]], t: [[104, 62, 0.2, 0.24]], T: [[172, 118, 0.14, 0.18]], n: [[330, 290, 0.05, 0.06, 'triangle'], [0, 2600, 0.028, 0.045, 'bandpass']],
+  p: [[1180, 1172, 0.16, 0.03, 'triangle'], [1790, 1780, 0.09, 0.02, 'triangle']], g: [[2637, 2637, 0.22, 0.02]]
+};
+const WORLD_TUNES = {
+  w01: {   /* home, the morning of his birthday: he skips down the hall and whistles */
+    title: 'Saskatoon morning', key: 'G', sig: '^f', bpm: 128, beat: 2, bar: 8, swing: 0.16, vol: 0.3, mix: [1, 1.06, 0.91, 2.85, 1.41], echo: 0.22, echoSteps: 3,
+    lead: 'whistle', lead2: 'bell', harm: 'soft', arp: 'pizz', low: 'round',
+    parts: {
+      a: ['G | C | G | D7', "d z B d g2 d2 | e z c e a2 g2 | b2 a g d2 B2 | c d e f a4"],
+      b: ['Em | C | Am D7 | G', "g z e g b2 g2 | a z g e g4 | e d c e d c B A | G2 B d g2 z2"],
+      c: ['Em | C | D7 | G', "g z e g b2 a g | e z g a g2 e2 | f d e f a2 c'2 | b2 g2 z4"],
+      d: ['C | D | Bm7 | Em', "e3 f g2 c'2 | a3 g f2 d2 | b3 a f2 d2 | e4 z2 e f"],
+      e: ['C | A7 | D | D7', "g3 a g2 e2 | ^c3 e a2 g2 | f2 z d f2 a2 | c'2 b a f2 d2"]
+    },
+    order: 'a b a+ c+ d= e a+ c+', bass: '1 . 5 . 1 . 5 3', comp: '. 2 . 1 . 2 . 3', drums: ['k..wk..w', '..h.s.hh'], fill: ['k.k.ssws', '..h.s.hh'],
+    fort: { vol: 0.272, mix: [1, 1.07, 1.04, 2.63, 1.97], minor: 1, bpm: 138, swing: 0, lead: 'pulse', lead2: 'square', harm: 'softp', arp: 'chip', low: 'buzz', order: 'a b d e a+ c+', bass: '1 1 . 1 1 . 5 .', drums: ['k..kk.k.', '..s...s.', 'hhhhhhhh'], fill: ['k.k.ssTt'] },
+    secret: { vol: 0.381, mix: [1, 0.85, 0.75, 3.27, 4.52], bpm: 96, swing: 0.2, lead: 'bell', order: 'a- b d e a+ c', bass: '1 - - . 5 - - .', drums: ['h...h...'], fill: ['h...h.h.'], echo: 0.4 }
+  },
+  w02: {   /* school: the bell has rung, everybody down the hallway in step */
+    title: 'Hallway rush', key: 'D', sig: '^f^c', bpm: 152, beat: 2, bar: 8, vol: 0.277, mix: [1, 1.07, 1.1, 2.02, 2], echo: 0.12, echoSteps: 2,
+    lead: 'pulse', lead2: 'whistle', harm: 'softp', arp: 'chip', low: 'bass',
+    parts: {
+      a: ['D | Bm | G | A', "A2 d2 f2 e d | f2 d z b3 a | g2 e g b2 a g | a2 e2 z2 A2"],
+      b: ['D | Bm | Em A7 | D', "d2 f2 a2 g f | b2 f z d3 f | e f g e a g e c | d2 A2 d2 z2"],
+      c: ['D | B7 | Em A7 | D', "d2 f2 a2 d'2 | b2 f ^d f2 b2 | g f e g a g e c | d2 z A d4"],
+      d: ['G | D | E7 | A', "b2 z b a2 g2 | a2 z a f2 d2 | ^g2 z e ^g2 b2 | a2 ^g a e2 c2"],
+      e: ['G | Gm | D | A7', "b2 z d' b2 g2 | _b2 z g _b2 d'2 | a2 f2 d2 f2 | c'2 b a g e c A"]
+    },
+    order: 'a b a+ c+ d e a+ c+', bass: '1 . 5 . 1 . 5 .', comp: '. . x . . . x .', drums: ['k...k...', '..s..ss.', 'h.h.h.h.'], fill: ['k.s.ssss'],
+    fort: { vol: 0.271, mix: [1, 1.07, 0.93, 1.62, 1.86], minor: 1, bpm: 160, lead: 'square', low: 'buzz', order: 'a b d e a+ c+', bass: '1 1 1 . 5 5 5 .', comp: '0 1 2 1 0 1 2 1', drums: ['k.k.k.k.', '..s...ss', 'hhhhhhhh'], fill: ['k.s.sTTt'] },
+    secret: { vol: 0.316, mix: [1, 1.04, 0.87, 3.35, 2.54], bpm: 112, lead: 'whistle', arp: 'pizz', low: 'round', order: 'a- b d e a+ c', bass: '1 - - . 5 - - .', comp: '0 . 2 . 1 . 2 .', drums: ['w.....w.'], fill: ['w...w.w.'], echo: 0.35 }
+  },
+  w03: {   /* Dad's oilfield at night: a slow heavy job, a mouth organ, somebody hits a pipe */
+    title: 'Night shift', key: 'Em', sig: '^f', bpm: 94, beat: 4, bar: 16, vol: 0.298, mix: [1, 1.07, 1.08, 2.21, 1.62], echo: 0.3, echoSteps: 6,
+    lead: 'harp', lead2: 'square', harm: 'reed2', arp: 'chip', low: 'buzz', bassLow: 38,
+    parts: {
+      a: ['Em | A7 | C | B7', "~e4 z2 d e g4 e4 | a4 z2 g a e6 z2 | g4 z2 e g c'4 b4 | a2 f2 ^d2 f2 ~b8"],
+      b: ['Em | A7 | C D | Em', "~e4 z2 d e g4 b4 | a4 g2 e2 ^c4 z4 | e2 g2 c'4 a4 f4 | e8 z4 B2 d2"],
+      c: ['Em | A7 | C B7 | Em', "~e4 z2 d e b4 a2 g2 | a4 e2 ^c2 e8 | g2 e2 c4 B2 ^d2 f2 a2 | g4 f2 g2 e4 z4"],
+      d: ['G | D | Am | Em', "d'8 z2 b2 d'2 b2 | a8 f4 d4 | c'6 b2 a4 e4 | g8 e4 z4"],
+      e: ['G | D | C | B7', "d'8 z2 b2 d'2 b2 | a6 b2 a4 f4 | g6 a2 g4 e4 | f4 ^d4 B4 z4"]
+    },
+    order: 'a_ b_ a+ c+ d= e= a_+ c+', bass: '1 . . 1 . . 5 . 7 . . 5 . . 1 .', comp: '. . . . 1 . 2 . . . . . 1 . 2 .', drums: ['K.......k.k.....', '....S.......S...', 'h.h.h.h.h.h.h.h.', '......p.......p.'], fill: ['K.......k.k.S.SS', '......p...p...p.'],
+    fort: { vol: 0.279, mix: [1, 1.11, 1.02, 2.26, 1.62], bpm: 104, lead: 'square', harm: 'softp', order: 'a b d e a+ c+', bass: '1 . 1 . 1 . 5 . 1 . 1 . 7 . 5 .', drums: ['K..k....K..k....', '....S.......S...', 'hhh.hhh.hhh.hhh.', 'p.....p.........'], fill: ['K..k..TTt.t.S.SS'] },
+    secret: { vol: 0.302, mix: [1, 2.71, 0.94, 2.82, 4.84], bpm: 78, order: 'd- e a c', bass: '1 - - - - - - . 5 - - - - - - .', comp: '0 . 1 . 2 . 3 . 2 . 1 . 2 . 1 .', arp: 'rain', low: 'round', drums: ['h.......h.......', '............p...'], fill: ['h.......h...h...'], echo: 0.45 }
+  },
+  w04: {   /* Edmonton: the big mall, the lights of Whyte Avenue */
+    title: 'Edmonton lights', key: 'Bb', sig: '_b_e', bpm: 116, beat: 4, bar: 16, vol: 0.283, mix: [1, 1.07, 0.94, 2.09, 1.82], echo: 0.16, echoSteps: 3,
+    lead: 'square', lead2: 'thin', harm: 'softp', arp: 'chip2', low: 'bass', bassLow: 39,
+    parts: {
+      a: ['Ebmaj7 | F | Dm7 | Gm7', "g2 z g f2 g b z2 d'2 b2 g2 | a2 z a g2 a c' z2 f2 a2 c'2 | d'3 c' a2 f2 z2 d2 f2 a2 | b4 z2 a g d4 z4"],
+      b: ['Ebmaj7 | F | Bb | Bb', "g2 z g f2 g b z2 d'2 c'2 b2 | a2 z a g2 a c' z2 c'2 b2 a2 | b3 a f2 d2 z2 d2 f2 b2 | d'4 z2 c' b f4 z4"],
+      c: ['Ebmaj7 | F | Gm7 F | Bb', "g2 z g f2 g b z2 d'2 c'2 b2 | a2 z c' a2 f2 z2 c'2 a2 f2 | g3 f g2 b2 a2 c'2 a2 f2 | b4 z2 f b d'4 z4"],
+      d: ['Cm7 | F7 | Bbmaj7 | Gm7', "c'6 b a g4 e4 | a6 b a f4 c4 | b6 a f d4 f4 | g8 z4 f2 g2"],
+      e: ['Cm7 | D7 | Gm7 | F7', "c'6 b a g4 c'4 | d'6 c' a ^f4 d4 | g4 b4 d'4 b4 | a4 c'4 f4 z4"]
+    },
+    order: 'a b a+ c+ d= e= a+ c+', bass: '1 . 8 . 1 . 8 . 1 . 8 . 5 . 8 .', comp: '. . . x . . x . . . . x . . x .', drums: ['k...k...k...k...', '....s.......s...', '..o...o...o...o.', 'h..h...hh..h...h'], fill: ['k...k...k.k.ssss', '..o...o...o...o.'],
+    fort: { vol: 0.27, mix: [1, 1.08, 0.69, 2.04, 1.88], bpm: 128, lead: 'thin', lead2: 'square', order: 'd e a+ b+ d e a+ c+', bass: '1 1 8 1 1 1 8 1 1 1 8 1 5 5 8 5', fill: ['k.k.k.k.ssTTttss'] },
+    secret: { vol: 0.32, mix: [1, 2.62, 0.73, 2.6, 0.65], bpm: 90, lead: 'flute', arp: 'rain', low: 'round', order: 'd- e a c', bass: '1 - - - . . 5 - - - . . 8 . 5 .', comp: '0 . 1 . 2 . 3 . 2 . 1 . 2 . 3 .', drums: ['k.......k.......', 'h...h...h...h...'], fill: ['k.......k...c...'], echo: 0.35 }
+  },
+  w05: {   /* the Calgary Stampede: a fiddle and a two-step */
+    title: 'Stampede two-step', key: 'A', sig: '^f^c^g', bpm: 188, beat: 2, bar: 8, vol: 0.264, mix: [1, 1.07, 1.04, 2.48, 1.84], echo: 0.1, echoSteps: 2,
+    lead: 'fiddle', lead2: 'harp', harm: 'bow2', arp: 'strum', low: 'upright', bassLow: 40,
+    parts: {
+      a: ['A | A | D | E', "e c A c e a e c | B c d e f2 e2 | a f d f a b a f | e g b g ~e4"],
+      b: ['A | A | D E | A', "e c A c e a e c | B c d e f2 e2 | d f a f g e g b | a2 e c A2 z2"],
+      c: ['A | F#m | B7 E7 | A', "e c A c e a e c | f a c' a f2 a2 | ^d f b a g f e d | c2 e2 a2 z2"],
+      d: ['D | A | E | A', "~f3 a f2 d2 | ~e3 a e2 c2 | b3 a g2 e2 | a2 ~c'2 a2 e2"],
+      e: ['D | A | B7 | E7', "~f3 a f2 a2 | ~e3 f e2 c2 | ^d2 f2 a2 f2 | g2 b2 d'2 b2"]
+    },
+    order: 'a b a+ c+ d+ e+ a+ c+ d= e= a+ c+', bass: '1 . . . 5 . . . 1 . . . 5 . 3 .', comp: '. . x . . . x .', drums: ['k...k...', '..s...s.', 'hhHhhhHh'], fill: ['k.s.ssss', 'hhHhhhHh'],
+    fort: { vol: 0.253, mix: [1, 1.07, 0.89, 2.48, 1.57], minor: 1, bpm: 196, order: 'a b a+ c+ d+ e+ a+ c+', bass: '1 . 1 . 5 . 5 .', drums: ['k.k.k.k.', '.ss..sss', 'h.h.h.h.'], fill: ['s.ssTTtt'] },
+    secret: { vol: 0.298, mix: [1, 2.81, 0.8, 3.31, 3.39], bpm: 126, lead: 'harp', order: 'd- e a c', drums: ['h.w.h.w.'], fill: ['h.w.hww.'], comp: '. . 1 2 . . 2 1', arp: 'pizz', echo: 0.35 }
+  },
+  w06: {   /* the badlands: something very big and very old walked here */
+    title: 'Badlands bones', key: 'Dm', sig: '', bpm: 112, beat: 2, bar: 8, vol: 0.292, mix: [1, 1.14, 1.14, 2.95, 1.36], echo: 0.28, echoSteps: 3,
+    lead: 'clarinet', lead2: 'flute', harm: 'reed2', arp: 'pizz', low: 'buzz', bassLow: 38, arpLow: 53,
+    parts: {
+      a: ['Dm | G | Dm | Am', "D2 F A d3 c | B2 d B G4 | F2 A d f3 e | c2 A c E4"],
+      b: ['Dm | G | Bb C | Dm', "D2 F A d3 c | B2 d B g4 | _B2 d f e2 c2 | d6 z2"],
+      c: ['Dm | G | Bb A7 | Dm', "f2 d A f3 e | g2 d B g4 | f d _B d e ^c A e | d4 A2 d2"],
+      d: ['F | C | G | Dm', "a4 f2 c2 | g4 e2 c2 | b2 a g d4 | a3 g f2 d2"],
+      e: ['F | C | Bb | A7', "a4 c'2 a2 | g4 c'2 g2 | f2 d f _b4 | a2 e ^c A4"]
+    },
+    order: 'a b a+ c+ d= e= a+ c+', bass: '1 . 1 . 5 . 1 .', comp: '. 0 . 2 . 1 . 2', drums: ['t.t.T..t', '....s...', 'h.h.h.h.'], fill: ['t.t.TTtt', '....s.s.'],
+    fort: { vol: 0.275, mix: [1, 1.11, 0.86, 2.82, 1.35], bpm: 126, lead: 'square', lead2: 'pulse', harm: 'softp', arp: 'chip', order: 'a b d+ e+ a+ c+', bass: '1 1 1 1 5 5 1 1', drums: ['K.t.K.tt', '..S...S.', 'hhhhhhhh'], fill: ['K.TTttSS'] },
+    secret: { vol: 0.333, mix: [1, 2.71, 0.91, 3.47, 0.54], bpm: 88, lead: 'flute', order: 'a- b d e a c', bass: '1 - - - 5 - - .', comp: '0 . 2 . 1 . 3 .', arp: 'rain', low: 'round', drums: ['t.......'], fill: ['t...T...'], echo: 0.45 }
+  },
+  w07: {   /* Vancouver: rain on the sea wall, tall trees, and the mountains behind them */
+    title: 'Rain on the sea wall', key: 'E', sig: '^f^c^g^d', bpm: 92, beat: 4, bar: 16, vol: 0.3, mix: [1, 1.07, 0.85, 1.88, 0.82], echo: 0.34, echoSteps: 6,
+    lead: 'flute', lead2: 'bell', harm: 'soft', arp: 'rain', low: 'round', bassLow: 40, arpLow: 59,
+    parts: {
+      a: ['Emaj7 | C#m7 | Amaj7 | B', "b6 a2 g4 e4 | g8 f4 e4 | c6 e2 a4 g4 | f12 z4"],
+      b: ['Emaj7 | C#m7 | F#m7 B | E', "b6 a2 g4 b4 | c'8 b4 g4 | a4 c'4 b4 f4 | g12 z4"],
+      c: ['Emaj7 | C#m7 | A B | E', "b6 a2 g4 b4 | e'8 c'4 b4 | a4 e4 f4 a4 | g4 f4 e6 z2"],
+      d: ['Amaj7 | G#m7 | F#m7 | B7', "c'4 z2 b2 a4 e4 | b4 z2 a2 g4 d4 | a4 z2 g2 f4 c4 | B4 d4 f4 a4"],
+      e: ['Amaj7 | G#m7 | C#m7 | B7', "c'4 z2 b2 a4 c'4 | b4 z2 a2 g4 b4 | e'6 c'2 g4 e4 | f8 d4 z4"]
+    },
+    order: 'a- b a+ c+ d= e a+ c+', bass: '1 - - - - - . 5 - - - - 8 - 5 .', comp: '0 2 1 3 2 1 3 2 0 2 1 3 2 1 3 2', drums: ['k.......k.......', '....c.......c...', 'r...r.h.r...r.hh'], fill: ['k.......k.k.....', '....c.......c.cc', 'r...r.h.r...r.hh'],
+    fort: { vol: 0.248, mix: [1, 1.11, 1.24, 2.37, 1.91], bpm: 104, lead: 'pulse', lead2: 'thin', harm: 'softp', arp: 'chip2', low: 'bass', order: 'd e a+ c+ d+ e+ a+ b+', bass: '1 . . 1 . . 1 . 5 . . 5 . . 8 .', drums: ['k..k..k.k..k..k.', '....s.......s...', 'h.hhh.hhh.hhh.hh'], fill: ['k..k..k.ssTTtt..'] },
+    secret: { vol: 0.465, mix: [1, 1.83, 0.53, 1.95, 2.37], bpm: 80, lead: 'bell', order: 'a- b d e a c', drums: ['r.......r.......'], fill: ['r.......r...r...'], comp: '0 . 2 . 1 . 3 . 2 . 1 . 3 . 2 .' }
+  },
+  w08: {   /* Toronto: mind the doors, the subway is leaving */
+    title: 'Subway rush', key: 'Fm', sig: '_b_e_a_d', bpm: 160, beat: 2, bar: 8, vol: 0.283, mix: [1, 1.06, 0.71, 1.86, 1.86], echo: 0.14, echoSteps: 3,
+    lead: 'thin', lead2: 'square', harm: 'softp', arp: 'chip', low: 'buzz', bassLow: 41,
+    parts: {
+      a: ['Fm | Ab | Bbm | C7', "f z f a z f c'2 | a z a c' z a e2 | d' z b d' z b f2 | =e z c =e z g b2"],
+      b: ['Fm | Ab | Db C7 | Fm', "f z f a z f c'2 | c' z a c' z a e'2 | d' z a f =e z g b | a2 f2 z4"],
+      c: ['Fm | Ab | Db C7 | Fm', "f z f a z f c'2 | c' z b a z c' e'2 | d' a f d =e g b =e | f2 c2 f2 z2"],
+      d: ['Db | Eb | Cm7 | Fm', "a3 b a2 f2 | g3 a g2 e2 | b3 a g2 e2 | a2 g2 f4"],
+      e: ['Db | Eb | C7 | C7', "a3 b a2 d'2 | b3 c' b2 g2 | c'2 b g =e2 g2 | b4 g2 =e2"]
+    },
+    order: 'a b a+ c+ d= e= a+ c+', bass: '1 1 1 1 1 1 5 5', comp: '. . x . . x . .', drums: ['k..k..k.', '..s...s.', 'hhhhhhhh'], fill: ['k..k..k.', '..s.ssSS', 'hhhhhhhh'],
+    fort: { vol: 0.276, mix: [1, 1.08, 0.99, 1.97, 1.64], bpm: 144, lead: 'square', order: 'd- e a+ b+ d+ e+ a+ c+', bass: '1 . 1 1 . 1 5 .', drums: ['k..kk...', '....S...', 'h.hhh.hh'], fill: ['k..kTTtt'] },
+    secret: { vol: 0.312, mix: [1, 2.68, 0.85, 3.13, 6.24], bpm: 112, lead: 'flute', order: 'd- e a c', bass: '1 - - . 5 - - .', comp: '0 . 1 . 2 . 1 .', arp: 'rain', low: 'round', drums: ['h..h..h.'], fill: ['h..h..hh'], echo: 0.4 }
+  },
+  w09: {   /* Montreal: a swinging little band in the old town */
+    title: 'Montreal swing', key: 'Eb', sig: '_b_e_a', bpm: 152, beat: 2, bar: 8, swing: 0.33, vol: 0.286, mix: [1, 1.08, 0.97, 2, 1.57], echo: 0.1, echoSteps: 2,
+    lead: 'clarinet', lead2: 'horn', harm: 'soft', arp: 'strum', low: 'upright', bassLow: 39,
+    parts: {
+      a: ['Eb6 | Cm7 | Fm7 | Bb7', "b2 g b e'2 c' b | g2 z e g b a g | a2 z c' a g f e | d f a c' ~b2 z2"],
+      b: ['Eb6 | C7 | Fm7 Bb7 | Eb6', "b2 g b e'2 c' b | g2 z =e g b c' b | a c' a f d f a b | g2 e2 z4"],
+      c: ['Eb6 | C7 | Fm7 Bb7 | Eb6', "b2 g b e'2 c' b | c'2 z b g =e c g | a2 f a b a f d | e2 z b ~e'2 z2"],
+      d: ['Ab6 | Adim7 | Eb6 | C7', "c'3 a f2 e2 | c'3 =a _g2 e2 | b3 g e2 g2 | b2 g2 =e2 c2"],
+      e: ['Fm7 | Bb7 | Eb6 | Bb7', "a3 c' a2 f2 | a3 b a2 d2 | g a b g e g e c | B2 d2 f2 a2"]
+    },
+    order: 'a b a+ c+ d= e= a+ c+', bass: '1 . 3 . 5 . a .', comp: '. . . x . . x .', drums: ['r..rr..r', '..h...h.', 'k.......'], fill: ['r..rr..r', '..h.s.ss', 'k...k...'],
+    fort: { vol: 0.263, mix: [1, 1.07, 0.99, 1.95, 1.97], minor: 1, bpm: 168, lead: 'horn', lead2: 'clarinet', harm: 'horn2', order: 'a b d+ e+ a= b= a+ c+', drums: ['r..rr..r', '..s...s.', 'k..k..k.'], fill: ['r..rTTtt', '..s.s.ss'] },
+    secret: { vol: 0.367, mix: [1, 2.33, 0.81, 2.51, 3.67], bpm: 108, lead: 'bell', order: 'd- e a c', bass: '1 - - . 5 - . .', drums: ['r..r...r'], fill: ['r..rr..r'], echo: 0.3 }
+  },
+  w10: {   /* Niagara Falls: a merry-go-round, lights in the spray */
+    title: 'Carousel by the Falls', key: 'Ab', sig: '_b_e_a_d', bpm: 108, beat: 3, bar: 6, vol: 0.272, mix: [1, 1.08, 1.1, 2.24, 1.22], echo: 0.2, echoSteps: 3,
+    lead: 'organ', lead2: 'bell', harm: 'soft', arp: 'chip2', low: 'round', bassLow: 41,
+    parts: {
+      a: ['Ab | Fm | Db | Eb7', "c2 e a2 e | c'2 a f3 | b2 a f2 d | e2 g b3"],
+      b: ['Ab | Fm | Bbm7 Eb7 | Ab', "c2 e a2 e | c'2 a f2 a | b2 f g2 b | a3 e3"],
+      c: ['Ab | F7 | Bbm7 Eb7 | Ab', "c2 e a2 c' | e'2 c' =a2 f | b2 d' g2 b | a3 z3"],
+      d: ['Db | Dbm | Ab | F7', "f3 d2 f | a3 _f2 a | e3 c2 e | =a3 c'2 =a"],
+      e: ['Bb7 | Eb7 | Ab | Eb7', "b3 f2 =d | e3 g2 b | c'2 a e2 c | B2 e g2 b"]
+    },
+    order: 'a b a+ c+ d e a+ c+ d= e= a= c+', bass: '1 . . 5 . .', comp: '. y y . y y', drums: ['k.....', '...s..', 'g.hh.h'], fill: ['k..k..', '...sss', 'g.hh.h'],
+    fort: { vol: 0.238, mix: [1, 1.1, 0.84, 2.19, 1.93], bpm: 120, lead: 'horn', harm: 'horn2', order: 'd+ e+ a+ b+ d+ e+ a+ c+', bass: '1 . 1 5 . 5', drums: ['k..k..', '..s..s', 'h.hh.h'], fill: ['k.sTtt'] },
+    secret: { vol: 0.357, mix: [1, 0.87, 0.7, 2.11, 2.4], bpm: 80, lead: 'bell', order: 'd- e a c a+ c+', arp: 'rain', comp: '0 1 2 3 2 1', bass: '1 - . 5 - .', drums: ['g.....'], fill: ['g..g..'], echo: 0.35 }
+  },
+  w11: {   /* inside the console: everything runs on a clock, and something stutters */
+    title: 'Inside the console', key: 'F#m', sig: '^f^c^g', bpm: 138, beat: 4, bar: 16, vol: 0.271, mix: [1, 1.08, 0.73, 1.78, 1.68], echo: 0.22, echoSteps: 3,
+    lead: 'thin', lead2: 'pulse', harm: 'softp', arp: 'chip', low: 'buzz', bassLow: 40,
+    parts: {
+      a: ['F#m | D | Bm | C#7', "f z f f z c' z a f2 z2 e2 f2 | d' z d' d' z a z f d2 z2 e2 f2 | b z b b z f z d B2 z2 c2 d2 | ^e z ^e ^e z g z b c'4 z4"],
+      b: ['F#m | D | Bm C#7 | F#m', "f z f f z c' z a f2 z2 a2 c'2 | d' z d' d' z a z f d'2 z2 c'2 b2 | b2 f2 d2 f2 ^e2 g2 b2 g2 | f4 z4 c z e z f4"],
+      c: ['F#m | D | E C#7 | F#m', "a z a a z f z c' a2 z2 g2 f2 | f z f f z a z d' a2 z2 b2 a2 | g2 b2 e'2 b2 ^e2 g2 c'2 b2 | a4 z2 g2 f4 z4"],
+      d: ['D | E | C#m7 | F#m', "a8 d'4 a4 | b8 g4 e4 | g6 e2 c4 e4 | f8 z2 c2 f2 a2"],
+      e: ['D | E | C#7 | C#7', "a8 d'4 f4 | b8 e'4 b4 | c'2 z2 b2 z2 g2 z2 ^e2 z2 | ^e z ^e ^e z g z b c'4 z4"]
+    },
+    order: 'a b a+ c+ d= e= a+ c+', bass: '1 . 1 1 . 1 . 1 1 . 1 1 . 5 . 8', comp: '0 1 2 3 1 2 3 0 2 3 0 1 3 0 1 2', drums: ['k...k...k...k...', '....s.......s..s', 'h.hhh.hhh.hhh.hh'], fill: ['k...k...k.k.k.k.', '....s...ssssSSSS'],
+    fort: { vol: 0.253, mix: [1, 1.08, 0.61, 1.76, 1.68], bpm: 148, lead: 'pulse', lead2: 'square', order: 'd e a+ b+ d+ e+ a+ c+', bass: '1 1 8 1 1 8 1 1 1 1 8 1 5 5 8 5', fill: ['k.k.k.k.TTTTtttt'] },
+    secret: { vol: 0.348, mix: [1, 2.42, 0.72, 1.51, 5.56], bpm: 96, lead: 'bell', arp: 'rain', low: 'round', order: 'd- e a c', bass: '1 - - - - - . . 5 - - - . . 8 .', drums: ['h.......h.......'], fill: ['h...h...h...h...'], echo: 0.4 }
+  },
+  w12: {   /* India, Annie's village in Punjab: one plucked string, a big drum with a bounce, and the note that never stops */
+    title: "Annie's village", key: 'C', sig: '_d_a', bpm: 104, beat: 2, bar: 8, swing: 0.33, vol: 0.309, mix: [1, 1.14, 0.92, 2.32, 1.57], echo: 0.18, echoSteps: 3,
+    lead: 'tumbi', lead2: 'flute', harm: 'reed2', second: 'octave', arp: 'drone', low: 'round', bassLow: 36, arpLow: 48,
+    parts: {
+      a: ['C | C | Dbmaj7 | C', "~g2 g a g f e f | g2 e f e d c2 | d f a2 g f e f | e d e f ~e2 c2"],
+      b: ['C | C | Dbmaj7 | C', "~g2 a b c' b a g | c'2 b a g f e2 | f g a g f e d e | c2 z G c4"],
+      c: ['C | Fm | Dbmaj7 | C', "c'2 c' b c'2 g2 | a2 a g f2 c2 | d e f g a g f e | ~c2 z c c4"],
+      d: ['Fm | Fm | C | C', "f2 a c' c'2 a2 | c'2 d' c' a2 f2 | g2 a b g f e2 | e f g f e2 c2"],
+      e: ['Fm | Dbmaj7 | C | C', "f2 a c' c'2 a2 | d'2 c' a f2 a2 | g2 a b c'2 g2 | c'2 b a g2 z2"]
+    },
+    order: 'a b a+ c+ d= e= a+ c+', bass: '1 - - . . 1 1 .', comp: 'p - s - s - S -', drums: ['t....tt.', 'nnnn.nnn', '..h...h.'], fill: ['t.t..tt.', 'nnnnnnnn', '..h.c.cc'], hold: 1,
+    fort: { vol: 0.263, mix: [1, 1.23, 1.23, 2.45, 1.64], bpm: 116, lead: 'horn', harm: 'horn2', order: 'd e a+ b+ d+ e+ a+ c+', bass: '1 . 1 . . 1 1 .', drums: ['K..t.tt.', 'nnnnnnnn', '..s...s.'], fill: ['K.t.TTtt', 'nnnnnnnn'] },
+    secret: { vol: 0.308, mix: [1, 2.68, 1.01, 4.32, 0.52], bpm: 76, lead: 'flute', order: 'd- e a c', bass: '1 - - - - - - .', drums: ['t.......', '....n.n.'], fill: ['t....t..'], echo: 0.4 }
+  },
+  w13: {   /* Japan: five notes (the black keys of a piano), a plucked string and a garden full of lanterns */
+    title: 'Lantern garden', key: 'Db', sig: '_b_e_a_d_g', bpm: 104, beat: 2, bar: 8, vol: 0.353, mix: [1, 2.6, 0.79, 2.09, 1.38], echo: 0.28, echoSteps: 3,
+    lead: 'pluck', lead2: 'flute', harm: 'pizz', second: 'octave', arp: 'rain', low: 'round', bassLow: 39, arpLow: 56,
+    parts: {
+      a: ['Bbm7 | Ebsus7 | Absus2 | Dbadd9', "b3 a f2 e2 | e f a2 b4 | a3 f e2 B2 | d e f2 a4"],
+      b: ['Bbm7 | Ebsus7 | Absus2 | Dbadd9', "b3 a f2 e2 | b d' e'2 d'4 | b a f a e2 a2 | d6 z2"],
+      c: ['Bbm7 | Ebsus7 | Absus2 | Dbadd9', "f2 a b d'2 b2 | e'3 d' b2 a2 | b a f e a2 f2 | d2 A2 d4"],
+      d: ['Fm7 | Bbm7 | Ebsus7 | Absus2', "a4 f2 e2 | d3 e f2 b2 | a4 e2 d2 | B2 e2 A4"],
+      e: ['Fm7 | Bbm7 | Ebsus7 | Absus2', "a4 b2 a2 | d'3 b a2 f2 | e f a b d'2 b2 | e'4 a4"]
+    },
+    order: 'a b a+ c+ d= e= a+ c+', bass: '1 - - . 5 - . .', comp: '0 . 2 . 3 . 2 1', drums: ['t.......t...T.T.', '..w..w....w..w..', 'h...h...h...h...'], fill: ['t...T.TTt.TTt.t.'],
+    fort: { vol: 0.333, mix: [1, 2.45, 1.04, 1.86, 1.41], bpm: 120, low: 'bass', order: 'd e a+ b+ d+ e+ a+ c+', bass: '1 . 1 . 5 . 1 .', drums: ['K..t..T.K..t.TTT', 'c...c...c...c...', 'hhhhhhhhhhhhhhhh'], fill: ['K.t.T.T.t.t.tttt'] },
+    secret: { vol: 0.451, mix: [1, 1.96, 0.66, 2.6, 1.86], bpm: 80, lead: 'bell', order: 'd- e a c', bass: '1 - - - - - - .', comp: '0 . . 2 . . 3 .', drums: ['........w.......'], fill: ['....w.......w...'], echo: 0.45 }
+  },
+  w14: {   /* Mexico: two trumpets and a big guitar on a boat full of flowers; six quick beats counted in twos, then in threes */
+    title: 'The flower boats', key: 'F', sig: '_b', bpm: 116, beat: 3, bar: 6, vol: 0.247, mix: [1, 1.53, 0.95, 2.09, 1.57], echo: 0.12, echoSteps: 2,
+    lead: 'horn', lead2: 'fiddle', harm: 'horn2', arp: 'strum', low: 'upright', bassLow: 41,
+    parts: {
+      a: ['F | F | C7 | C7', "c2 f a2 f | c'2 a2 f2 | b2 g e2 g | c'2 b2 g2"],
+      b: ['C7 | C7 | F | F', "b2 g e2 g | b2 a2 g2 | a2 f c2 f | f2 z4"],
+      c: ['Bb | F | C7 | F', "d'2 b f2 b | c'2 a2 f2 | g2 b e2 g | f2 c2 f2"],
+      d: ['Bb | F | G7 | C7', "d'3 b2 d' | c'3 a2 c' | =b2 d' =b2 g | c'2 b2 g2"],
+      e: ['Bb | F | C7 | F', "d'3 b2 d' | c'3 a2 f | e g b c' b g | a2 f2 a2"]
+    },
+    order: 'a+ b+ a+ c+ d= e= d+ e+ a+ b+ a+ c+', bass: '1 . . 5 . . 1 . 5 . 3 .', comp: '. y y . y y . . y . y .', drums: ['k..k..k.k.k.', '..s..s..s.s.', 'h.hh.hh.h.h.'], fill: ['k..k..s.s.ss', 'h.hh.hh.h.h.'],
+    fort: { vol: 0.236, mix: [1, 1.51, 0.99, 2.04, 1.41], minor: 1, bpm: 126, order: 'a+ b+ d+ e+ a+ c+ d= e= a+ c+', drums: ['K..t..K.t.t.', '..s..s..s.s.', 'hhhhhhhhhhhh'], fill: ['K..t..T.T.tt', '..s..s..s.ss'] },
+    secret: { vol: 0.294, mix: [1, 1.02, 0.83, 2.69, 6.03], bpm: 84, lead: 'fiddle', order: 'd- e a c a+ c+', arp: 'pizz', comp: '0 1 2 3 2 1', bass: '1 - . 5 - .', drums: ['h.....'], fill: ['h..h..'], echo: 0.3 }
+  },
+  w15: {   /* France: an accordion waltz over the roofs of Paris */
+    title: 'Rooftops of Paris', key: 'Gm', sig: '_b_e', bpm: 178, beat: 2, bar: 6, vol: 0.271, mix: [1, 1.07, 1.12, 3.85, 1.01], echo: 0.14, echoSteps: 4,
+    lead: 'musette', lead2: 'whistle', harm: 'reed2', arp: 'squeeze', low: 'upright', bassLow: 38,
+    parts: {
+      a: ['Gm | Gm | Cm | D7', "g2 d g b d' | c'2 b a g2 | e g c' e' d' c' | a2 ^f2 d2"],
+      b: ['Gm | Cm | D7 | Gm', "g2 d g b d' | e'2 d' c' g2 | ^f a c' d' c' a | g4 z2"],
+      c: ['Gm | Cm | D7 | Gm', "d'2 b d' b g | e'2 c' e' c' g | ^f g a c' b a | g2 d2 g2"],
+      d: ['Bb | F7 | F7 | Bb', "f b d' b f2 | e a c' a e2 | c' b a g f e | d2 f2 b2"],
+      e: ['G7 | Cm | A7 | D7', "=b d' =b g f2 | e g c' g e2 | ^c =e a g =e ^c | d2 ^f a c'2"]
+    },
+    order: 'a b a+ c+ d e a+ c+ d+ e+ a= b= a+ c+', bass: '1 . . . . . 5 . . . . .', comp: '. . x . x .', drums: ['k.....', '..r.r.', '......'], fill: ['k.....', '..r.rr'],
+    fort: { vol: 0.242, mix: [1, 1.06, 0.98, 2.82, 1.95], bpm: 192, lead: 'square', harm: 'softp', arp: 'chip', order: 'a b d+ e+ a= b= d+ e+ a+ c+', bass: '1 . 1 . 5 .', drums: ['K.....', '..s.s.', 'h.hhhh'], fill: ['K.TTtt', '..s.s.'] },
+    secret: { vol: 0.277, mix: [1, 1.05, 1.05, 3.76, 4.03], bpm: 126, lead: 'bell', order: 'd- e a c a+ c+', arp: 'pizz', comp: '0 . 1 . 2 .', bass: '1 - - - . .', drums: ['r.....'], fill: ['r...r.'], echo: 0.35 }
   }
 };
 /* ============================================================
@@ -4113,7 +4538,7 @@ function buildLevel(def) {
   if (s2.moves) for (const sm of seams) for (let y = -up; y < ROWS; y++) if (g[(y + up) * w + sm.x] === 1) { sm.ty = y - 1; break; }
   const arches = isXmas(def.id) ? xArchSet(g, w, up, seams, goal, arena, def) : null;
   return {
-    i: 0, g, w, foes, candles, gifts, checkpoint, song: def.song || null, petSpot: null, petCrate, talk,
+    i: 0, g, w, foes, candles, gifts, checkpoint, song: def.song || (def.mine ? null : Music.of(def.id)), petSpot: null, petCrate, talk,
     arenaX: w + 4, arenaW: 28, len: cols, buildPads: [], ice: false, wind: false, up: up,   /* no arena: the boss gate can never fire; up: Season 2's tall levels */
     startT: [sp.col, sp.row], newWorld: true, th: levelTheme(def.theme),
     src: { name: def.id + ' ' + def.name },
@@ -10779,7 +11204,7 @@ $('#voicesBtn').addEventListener('click', () => {
 applySubsVoices();
 /* captions for the soundtrack: one label whenever the music changes */
 const musicPlay0 = Music.play.bind(Music);
-Music.play = (name) => { if (name && name !== Music.name) caption('(♪ ' + ({ title: 'menu theme', stage: 'stage theme', boss: 'boss theme', final: 'finale theme', jingle: 'Jingle Bells', deck: 'Deck the Halls', july: 'beach music' }[name] || name + ' music') + ')'); return musicPlay0(name); };
+Music.play = (name) => { if (name && name !== Music.name) caption('(♪ ' + Music.title(name) + ')'); return musicPlay0(name); };
 /* a button that throws something away asks once: the first tap turns it gold ("Sure? Tap again") for four seconds. True: that was the second one */
 const SURE = 'Sure? Tap again';
 function sureTap(b) {
@@ -11638,7 +12063,9 @@ function startStage(i, silent, custom) {
   el.stageLbl.textContent = custom ? (custom.authored && !custom.mine ? levelBarName(custom.levelId) + ' · ' + custom.levelName : 'BUILDER · ' + custom.src.name.toUpperCase()) : stageLabel(i);
   $('#mapBtnP').textContent = custom && custom.opts && custom.opts.world ? '🗺️ My world' : custom && (custom.mine || !custom.authored) ? 'My levels' : custom && custom.authored ? (isXmas(custom.levelId) ? '🎄 Christmas levels' : '🗺️ World map') : 'Stage map';
   updHud();
-  Music.play(custom && custom.song ? custom.song : (LV[i].song || (LV[i].final || LV[i].final2 ? 'final' : 'stage')));
+  const tune = custom && custom.song ? custom.song : (LV[i].song || (LV[i].final || LV[i].final2 ? 'final' : 'stage'));
+  if (tune === Music.name && WORLD_TUNES[tune.slice(0, 3)]) Music.stop();   /* a new level: its tune starts from the beginning (a try from a checkpoint never comes through here: there it plays on) */
+  Music.play(tune);
   if (!silent) toast('<b>' + stageName(i).toUpperCase() + '</b> · ' + LV[i].place + ' · ' + LV[i].clock, 1700);
   if (!silent && i === 0 && !progress.hintRun) {   /* one-time starter hint (round-2 P10) */
     progress.hintRun = true; save();
@@ -45053,7 +45480,7 @@ window.__k11 = window.__k11DevOnly() ? {
     for (const n of Object.keys(X_FOE_BACK)) { const im = s2FoeImg(n), bk = xFoeBack(n); out.push([n, !!bk, bk.width === im.width && bk.height === im.height]); put(im, 6); put(bk, 6 + 32 * z); x += 17 * z; } return out; },
   turnOf: (o, x, face, show) => xTurn(o, x, face, show),
   foeRefs: () => foes,
-  audioInfo: () => ({ song: Music.name || null, on: AudioSys.on, band: AudioSys.music ? AudioSys.music.gain.value : null, vol: { music: progress.vol.music, sfx: progress.vol.sfx, vo: progress.vol.vo },
+  audioInfo: () => ({ song: Music.name || null, tune: Music.name ? Music.title(Music.name) : null, step: Music.step, on: AudioSys.on, band: AudioSys.music ? AudioSys.music.gain.value : null, vol: { music: progress.vol.music, sfx: progress.vol.sfx, vo: progress.vol.vo },
     narration: progress.deviceVoice === true, deviceVoice: progress.deviceVoice === true, captions: progress.captions !== false,
     clips: VO.clips ? Object.keys(VO.clips).length : 0, tts: !!window.speechSynthesis }),
   audioCue: (k) => { if (SFX[k]) SFX[k](); return { caption: $('#captions') && !$('#captions').hidden ? $('#captions').textContent : null }; },
