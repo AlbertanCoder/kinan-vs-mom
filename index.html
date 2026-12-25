@@ -12236,7 +12236,7 @@ function updatePlayer() {
     if (frame % 300 === 0) toast('💨 <b>WIND!</b> Keep running!', 1200);
   }
   if (L.tw && L.tw.gust > 0 && !(isXmas(L.levelId) && P.x < 12 * T)) {   /* World 7: a warned gust pushes Kinan back: weaker in the air, never past a slow walk, never off a ledge he stands on */
-    const g = L.tw.gust * (P.onGround ? 0.12 : 0.05), bx = Math.floor((P.x - 4) / T), fy = Math.floor((P.y + P.h + 2) / T);
+    const g = L.tw.gust * (P.onGround ? 0.12 : L.tw.gale && P.x > L.tw.gale[0] && P.x < L.tw.gale[1] ? (tough().soft ? 0.2 : 0.3) : 0.05), bx = Math.floor((P.x - 4) / T), fy = Math.floor((P.y + P.h + 2) / T);
     if (!P.onGround || solid(bx, fy) || tileAt(bx, fy) === 7 || isSlope(tileAt(bx, fy)) || isSlope(tileAt(bx, fy - 1))) P.vx = P.vx < -1.2 ? P.vx : Math.max(-1.2, P.vx - g);
   }
   if (L.tw && L.tw.curtIn) {   /* World 10: a pouring water curtain slows Kinan and pushes him (never hurts); half as strong in the air */
@@ -28158,7 +28158,7 @@ function twistsOf(def, a, base, tw, w, set) {
   if (a.slugTrail) { tw.slugTrail = true; tw.on = true; }
   for (const p of a.planks || []) tw.movers.push({ kind: 'plank', x0: (base + p[0]) * T, y0: p[1] * T, w: (p[2] || 2) * T, h: 6, amp: p[3] == null ? 6 : p[3], per: p[4] || 150, ph: p[5] || 0, sw: p[6] || 0 });
   for (const q of a.pulleys || []) {
-    const pair = { s: 0, drop: (q[5] || 1.5) * T, top: Math.max(8, Math.min(q[1], q[3]) * T - 3 * T) }, wd = (q[4] || 2) * T;
+    const pair = { s: 0, drop: (q[5] || 1.5) * T, top: Math.max(8, Math.min(q[1], q[3]) * T - (q[6] ? 8 : 3) * T), look: q[6] || null }, wd = (q[4] || 2) * T;
     pair.a = { kind: 'pulley', x0: (base + q[0]) * T, y0: q[1] * T, w: wd, h: 6, pair: pair, sign: 1 };
     pair.b = { kind: 'pulley', x0: (base + q[2]) * T, y0: q[3] * T, w: wd, h: 6, pair: pair, sign: -1 };
     tw.movers.push(pair.a, pair.b); tw.pairs.push(pair);
@@ -28213,6 +28213,7 @@ function twistsOf(def, a, base, tw, w, set) {
   }
   if (a.w3) tw.on = true;
   rideBuild(a, base, tw);   /* the Christmas places' own moving footholds */
+  if (a.gale && a.trial) tw.gale = [(base + a.trial.from) * T, (base + a.trial.to + 1) * T];   /* 8-4: in its test a gust in the middle of a jump really blows him short (everywhere else the wind is weak in the air) */
   if (a.trial && tough().soft) tw.easy = true;   /* 2026-12-25: a level's one real test (`trial`, Worlds 4 to 11) is a fifth slower on Easy */
   t4Build(a, base, tw);   /* the toys of Christmas World 4 */
   if (a.toys2) toys2Build(a, base, tw);   /* TOYS OF CHRISTMAS WORLD 2 */
@@ -28256,13 +28257,36 @@ function rideBuild(a, base, tw) {
 }
 /* body, light edge, dark edge, trim */
 const RIDE_LOOK = { cloud: ['#eef4ff', '#ffffff', '#9fb0dc', '#c9d6f4'], puff: ['#c9d2ee', '#eef4ff', '#8494c4', '#a9b6de'], ice: ['#a8dcf6', '#f2fcff', '#4f8fc0', '#7cc0e6'], brass: ['#d9a53a', '#ffe7a0', '#7a5214', '#f6c445'], bob: ['#d9a53a', '#ffe7a0', '#7a5214', '#f6c445'],
-  wood: ['#a8743f', '#e0b070', '#4a2f18', '#6b4423'], girder: ['#e8923a', '#ffc987', '#8a4a14', '#5a5f6a'], wafer: ['#d9a066', '#ffe9c9', '#8a5428', '#ffffff'], bone: ['#e6dcc0', '#fffaf0', '#8f8468', '#c9b88a'], lantern: ['#c23a48', '#ffb0a0', '#5a1420', '#f6c445'], tray: ['#c9ced6', '#ffffff', '#6a7280', '#e8364b'], cuckoo: ['#7a4a2a', '#c98a4e', '#2f1a0e', '#f6c445'] };
+  wood: ['#a8743f', '#e0b070', '#4a2f18', '#6b4423'], girder: ['#e8923a', '#ffc987', '#8a4a14', '#5a5f6a'], wafer: ['#d9a066', '#ffe9c9', '#8a5428', '#ffffff'], bone: ['#e6dcc0', '#fffaf0', '#8f8468', '#c9b88a'], lantern: ['#c23a48', '#ffb0a0', '#5a1420', '#f6c445'], tray: ['#c9ced6', '#ffffff', '#6a7280', '#e8364b'], cuckoo: ['#7a4a2a', '#c98a4e', '#2f1a0e', '#f6c445'],
+  crane: ['#f0b429', '#fff0b0', '#5a6478', '#a86a10'], paddle: ['#c8323c', '#ffd0c0', '#6a1420', '#f6efe0'], cradle: ['#3f7ac8', '#a8d0ff', '#22406e', '#c9d2e4'] };
 /* 2026-12-25: what carries him in the real tests of Worlds 8 to 11 (`trial` in a level file), painted: look -> (m, R(colour, x, y, w, h), its width, x, y). The first line of pixels is where he stands */
 const TRIAL_LOOK = {
   bags: (m, R, w) => {   /* 8-1: a luggage cart: steel, a yellow edge, wheels that turn, cases behind the rail */
     const n = Math.floor(w / 14); for (let k = 0; k < n; k++) { const h = 6 + (k * 5 + 3) % 5, c = ['#e09a34', '#3f8a96', '#c8465a', '#6f58b0'][(k + (m.px0 | 0)) % 4]; R('#1b1220', 3 + k * 14, -h - 1, 13, h + 1); R(c, 4 + k * 14, -h, 11, h); R('rgba(255,255,255,.4)', 4 + k * 14, -h, 11, 1); R('#1b1220', 8 + k * 14, -h - 2, 4, 1); }
     R('#1b1220', -1, -1, w + 2, 9); R('#8fa2c0', 0, 0, w, 7); R('#eef6ff', 0, 0, w, 1); R('#f0c040', 0, 4, w, 2); for (let q = 0; q < w; q += 8) R('#1b1220', q, 4, 4, 2);
     for (const q of [4, w - 11]) { R('#1b1220', q, 8, 7, 6); R('#8a96ac', q + 2, 10, 3, 2); R('#e8f0fa', q + (Math.floor(m.x / 4) % 2 ? 2 : 4), 10, 1, 1); }
+  },
+  crane: (m, R, w) => {   /* 8-2: a yellow girder on a crane's hook */
+    R('#1b1220', -1, -1, w + 2, 10); R('#f0b429', 0, 0, w, 3); R('#fff0b0', 0, 0, w, 1); R('#f0b429', 0, 6, w, 2); R('#a86a10', 0, 7, w, 1); for (let q = 1; q < w - 5; q += 8) { R('#f0b429', q, 3, 2, 3); R('#f0b429', q + 3, 4, 2, 2); } for (const q of [2, w - 5]) R('#5a6478', q, -4, 3, 4);
+  },
+  paddle: (m, R, w) => {   /* 8-6: a red paddle of the steamer's wheel */
+    R('#1b1220', -1, -1, w + 2, 9); R('#c8323c', 0, 0, w, 7); R('#ffd0c0', 0, 0, w, 1); R('#f6efe0', 0, 3, w, 1); R('#7a1822', 0, 6, w, 1); for (let q = 4; q < w - 2; q += 11) R('#ffe9a8', q, 5, 2, 1); if (m.y > 188) for (let q = 0; q < w; q += 5) R('rgba(230,250,255,.8)', q, 9 + (q + Math.floor(m.x)) % 4, 2, 2);
+  },
+  cradle: (m, R, w) => {   /* 8-8: a window washers' cradle: a rail, a bucket, a squeegee */
+    R('#1b1220', 0, -13, w, 1); R('#c9d2e4', 0, -14, w, 1); for (const q of [0, w >> 1, w - 2]) { R('#c9d2e4', q, -13, 2, 13); R('#5a6478', q + 1, -13, 1, 13); }
+    R('#1b1220', 6, -8, 9, 8); R('#4aa8d8', 7, -7, 7, 7); R('#e8faff', 7, -7, 7, 1); R('#f0c040', w - 15, -10, 2, 10); R('#1b1220', w - 19, -11, 10, 2);
+    R('#1b1220', -1, -1, w + 2, 9); R('#3f7ac8', 0, 0, w, 7); R('#a8d0ff', 0, 0, w, 1); R('#22406e', 0, 6, w, 1); for (let q = 4; q < w - 3; q += 8) R('#ffe9a8', q, 3, 2, 2);
+  },
+  scale: (m, R, w) => {   /* 8-7: a pan of the market's fruit scale: brass, a heap of fruit hangs in the net under it */
+    const F = m.sign > 0 ? ['#ffb02e', '#ff8a3c'] : ['#e8364b', '#7ac05a']; for (let q = 0; q < 7; q++) { const a = 6 + q * (w - 14) / 6, b = 7 + (q % 2) * 3 + (q > 1 && q < 5 ? 3 : 0); R('#1b1220', a - 1, b - 1, 7, 7); R(F[q % 2], a, b, 5, 5); R('rgba(255,255,255,.6)', a + 1, b + 1, 1, 1); }
+    R('#1b1220', -1, -1, w + 2, 7); R('#d9a53a', 0, 0, w, 5); R('#fff0b8', 0, 0, w, 1); R('#8a5a14', 0, 4, w, 1); for (const q of [0, w - 2]) R('#8a5a14', q, 1, 2, 3);
+  }
+};
+/* and what holds it, behind him: look -> (the first of them, R, x, y) with R from the pad's corner */
+const TRIAL_BACK = {
+  crane: (m, R) => {   /* the crane stands behind the far edge: a mast, a boom over the gap, a cabin */
+    const a = m.px - m.x, b = m.py - m.y, M = a + 136, Y = '#f0b429', D = '#a86a10', gy = 160 - m.y; R('#1b1220', a - 40, b - 13, 220, 12); R(Y, a - 39, b - 12, 218, 2); R(D, a - 39, b - 4, 218, 2); for (let q = -36; q < 176; q += 10) { R(Y, a + q, b - 10, 2, 3); R(D, a + q + 5, b - 7, 2, 3); }
+    R('#1b1220', M - 1, b - 13, 14, gy - b + 13); R(Y, M, b - 12, 3, gy - b + 12); R(D, M + 9, b - 12, 3, gy - b + 12); for (let q = b - 4; q < gy - 8; q += 12) { R(Y, M + 3, q, 6, 2); R(D, M + 4, q + 5, 5, 2); } R('#1b1220', M - 14, b + 4, 15, 18); R('#f0b429', M - 13, b + 5, 13, 16); R('#bfe8ff', M - 12, b + 7, 8, 7); R('#1b1220', a - 6, b - 2, 12, 7); R('#5a6478', a - 5, b - 1, 10, 5);
   }
 };
 function rideDraw(m, x, y) {
@@ -28316,6 +28340,7 @@ function rideBacks(cx) {   /* the wheels, the rods and the chains, behind everyt
     if (G.look === 'lantern') for (let k = 0; k < N; k++) { const a = a0 + k / N * 6.2832; ctx.fillStyle = (k + Math.floor(frame / 16)) % 3 ? '#ffd84a' : '#ffffff'; ctx.fillRect(Math.round(x + Math.sin(a) * (r0 - 4)) - 1, Math.round(y - Math.cos(a) * (r0 - 4)) - 1, 3, 3); }
     ctx.fillStyle = C[2]; ctx.beginPath(); ctx.arc(x, y, 11, 0, 6.284); ctx.fill(); ctx.fillStyle = C[1]; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.284); ctx.fill(); ctx.fillStyle = C[2]; ctx.fillRect(x - 2, y - 2, 4, 4);
   }
+  for (const m of tw.movers) if (TRIAL_BACK[m.look] && Math.abs(m.x - cx - W / 2) < W) { const x = Math.round(m.x - cx), y = Math.round(m.y); TRIAL_BACK[m.look](m, (c, a, b, p, q) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + a), Math.round(y + b), p, Math.round(q)); }, x, y); }
   for (const m of tw.movers) {
     if (!m.ride || m.x - cx > W + 60 || m.x + m.w - cx < -60) continue;
     const C = RIDE_LOOK[m.look] || RIDE_LOOK.wood;
@@ -29887,7 +29912,8 @@ function drawTwists() {   /* in the level, before the foes and Kinan */
       ctx.strokeStyle = '#8a6a44'; ctx.beginPath(); ctx.moveTo(x + 2, y); ctx.lineTo(x + 2 - m.sw * 0.3, y - 40); ctx.moveTo(x + m.w - 2, y); ctx.lineTo(x + m.w - 2 - m.sw * 0.3, y - 40); ctx.stroke();
       ctx.fillStyle = '#9a6a3a'; ctx.fillRect(x, y, m.w, m.h); ctx.fillStyle = '#c08a4e'; ctx.fillRect(x, y, m.w, 2);
       ctx.fillStyle = '#5a3a1e'; for (let q = 8; q < m.w; q += 8) ctx.fillRect(x + q, y, 1, m.h);
-    } else if (m.kind === 'pulley') {   /* a rope platform with a striped awning edge */
+    } else if (m.kind === 'pulley' && m.pair.look) TRIAL_LOOK[m.pair.look](m, (c, a, b, p, q) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + a), y + b, p, q); }, m.w, x, y);   /* a real test's: [.., .., .., .., w, drop, look] */
+    else if (m.kind === 'pulley') {   /* a rope platform with a striped awning edge */
       ctx.fillStyle = '#7a5530'; ctx.fillRect(x, y, m.w, m.h);
       for (let q = 0; q < m.w; q += 6) { ctx.fillStyle = (q / 6) % 2 ? '#f4f1e8' : '#d8342c'; ctx.fillRect(x + q, y, Math.min(6, m.w - q), 2); }
       ctx.fillStyle = '#4a3420'; ctx.fillRect(x, y + m.h - 1, m.w, 1);

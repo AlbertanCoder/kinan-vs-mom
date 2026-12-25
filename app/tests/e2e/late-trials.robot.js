@@ -52,15 +52,17 @@ window.__trials = () => {
   const where = (P) => { const t = tick(); return [Math.round(P.x / 7), Math.round(P.y / 7), Math.floor(t / 14), P.rideM ? 1 : 0, W().L.tw && W().L.tw.sw ? 1 : 0].join(); };
   /* think: from here to column `to`, best first (far along, few frames) */
   R.think = (to, max) => {
-    const s0 = snap(), t0 = R.frames, open = [{ s: s0, plan: [], x: W().P.x, t: 0 }], seen = new Set(); let n = 0, best = open[0], win = null;
+    const s0 = snap(), t0 = R.frames, open = [{ s: s0, plan: [], x: W().P.x, t: 0, v: 0, at: 0 }], seen = new Set(), been = {}; let n = 0, best = open[0], win = null;   /* been: how often it thought on from the same place: a place that leads nowhere is left in favour of an earlier one */
+    const spot = (P) => P.rideM ? 'm' + W().L.tw.movers.indexOf(P.rideM) : Math.floor(P.x / 32), worth = (q) => q.v - (been[q.at] || 0) * 5;
     while (open.length && n < (max || 1500) && !win) {
-      let bi = 0; for (let i = 1; i < open.length; i++) if (open[i].v > open[bi].v) bi = i; const q = open.splice(bi, 1)[0];
+      let bi = 0; for (let i = 1; i < open.length; i++) if (worth(open[i]) > worth(open[bi])) bi = i; const q = open.splice(bi, 1)[0]; been[q.at] = (been[q.at] || 0) + 1;
       restore(q.s); const w0 = W(), P0 = w0.P, moves = P0.s2bar ? [['bar']] : P0.s2rope ? [['swing', 0.5, 0.3], ['swing', 0.75, 0.5], ['swing', 0.95, 0.6], ['swing', 0.3, 0.1]] : (R.moves || MOVES);
       for (const m of moves) {
         restore(q.s); n++; const f0 = W().L.falls || 0, h0 = W().P.hp, a = R.frames; R.act(m); const { P, L } = W();
         if (lost(f0, h0) || L.cleared) continue; if (!P.onGround && !P.s2rope && !P.s2bar) { if (m[0] !== 'walk') continue; const b = R.frames; for (let i = 0; i < 90 && !P.onGround && !lost(f0, h0); i++) step(); if (!P.onGround || lost(f0, h0)) continue; }
         const k = where(P); if (seen.has(k)) continue; seen.add(k);
-        const e = { s: null, plan: q.plan.concat([m]), x: P.x, t: q.t + R.frames - a }; e.v = P.x / T * 14 - e.t * 0.16 - e.plan.length * 0.5; if (R.score) e.v += R.score(W());
+        const e = { s: null, plan: q.plan.concat([m]), x: P.x, t: q.t + R.frames - a }; e.v = P.x / T * 14 - e.t * 0.16 - e.plan.length * 0.5; if (P.rideM && P.rideM.pair) { const [l, r] = W().L.tw.movers.filter((m) => m.pair === P.rideM.pair).sort((a, b) => a.x - b.x); e.v += Math.max(-45, Math.min(45, l.y - r.y)); }   /* two pans on one rope: the far one has to be up */
+        if (R.score) e.v += R.score(W()); e.at = spot(P);
         if (e.x > best.x) best = e; if (P.x >= to * T && P.onGround && !P.rideM) { win = e; break; } e.s = snap(); open.push(e);
       }
     }

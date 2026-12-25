@@ -28,9 +28,9 @@ const SECRET_FROM: Record<string, number[]> = {
   '8-2': [118, 62, 225],
   '8-3': [57, 171, 227],
   '8-4': [120, 82, 250],
-  '8-5': [120, 230, 200],
-  '8-6': [36, 230, 200],
-  '8-7': [56, 118, 207],
+  '8-5': [120, 230, 150],
+  '8-6': [36, 230, 188],
+  '8-7': [56, 118, 176],
   '8-8': [76, 18, 177]
 };
 /* the high spots with a pit after them: a full-run jump off each must come down on floor. from..to is the top of the
@@ -51,21 +51,21 @@ const HIGH: { id: string; what: string; from: number; to: number; top: number; p
   { id: '8-3', what: 'the arch top', from: 232, to: 234, top: 2, pits: [] },
   { id: '8-4', what: 'the window ledge', from: 126, to: 128, top: 3, pits: [140] },
   { id: '8-4', what: 'the roundhouse roof', from: 257, to: 259, top: 3, pits: [] },
-  { id: '8-5', what: 'the top shelf', from: 206, to: 208, top: 2, pits: [224] },
+  { id: '8-5', what: 'the top shelf', from: 159, to: 161, top: 3, pits: [176] },
   { id: '8-6', what: 'the wheelhouse roof', from: 40, to: 44, top: 5, pits: [61] },
-  { id: '8-6', what: 'the lifeguard chair', from: 206, to: 208, top: 3, pits: [223] },
+  { id: '8-6', what: 'the lifeguard chair', from: 198, to: 200, top: 3, pits: [216] },
   { id: '8-secret', what: 'the lamp gallery', from: 46, to: 56, top: 2, pits: [88] },
   { id: '8-7', what: 'the patio', from: 35, to: 44, top: 10, pits: [45, 76] },
   { id: '8-7', what: 'the garden car', from: 58, to: 63, top: 9, pits: [76] },
   { id: '8-7', what: "the garden car's trellis", from: 60, to: 62, top: 5, pits: [76] },
   { id: '8-7', what: 'the tall shop roof', from: 93, to: 99, top: 6, pits: [113] },
   { id: '8-7', what: 'the taller shop roof', from: 147, to: 153, top: 5, pits: [169] },
-  { id: '8-7', what: 'the rooftop patio rail', from: 213, to: 215, top: 3, pits: [229] },
+  { id: '8-7', what: 'the rooftop patio rail', from: 184, to: 186, top: 3, pits: [202] },
   { id: '8-7', what: 'the tallest shop roof', from: 238, to: 242, top: 5, pits: [] },
   { id: '8-8', what: 'the billboard', from: 80, to: 84, top: 5, pits: [99] },
   { id: '8-8', what: 'the highest roof (act 2)', from: 139, to: 152, top: 7, pits: [153, 172] },
   { id: '8-8', what: 'the antenna', from: 183, to: 185, top: 2, pits: [200] },
-  { id: '8-8', what: 'the highest roof (act 3)', from: 237, to: 248, top: 7, pits: [249, 267] }
+  { id: '8-8', what: 'the highest roof (act 3)', from: 237, to: 248, top: 7, pits: [249, 264] }
 ];
 
 type Secret = { kind: string; col: number; row: number; prize: string; exit?: string };
@@ -520,7 +520,7 @@ test.describe('World 8 · the twists', () => {
     expect(r.b0, 'a brick').toBe(2);
     expect(r.b1, 'bonked from below, it popped').toBe(0);
     expect(r.broken).toBeGreaterThanOrEqual(1);
-    expect(r.switches).toEqual([[97, 8]]);
+    expect(r.switches.slice().sort((a, b) => a[0] - b[0]), 'the build block, and the three of the test (THE SWITCH BRIDGE)').toEqual([[97, 8], [210, 6], [215, 6], [220, 6]]);
     expect(r.red0.every(Boolean), 'the red wall starts solid').toBe(true);
     expect(r.blue0.some(Boolean), 'no bridge yet').toBe(false);
     expect(r.blockedX, 'the red wall stops him').toBeLessThanOrEqual(98 * 16 - 9);
@@ -595,9 +595,9 @@ test.describe('World 8 · the twists', () => {
       return { kinds: info.movers.map((m) => m.kind), xSpan: xs.map(span), ySpan: ys.map(span), on, rode, offBy: Math.round(offBy * 10) / 10, moved: span(kx), falls: k.levelInfo().falls || 0 };
     })()`) as { kinds: string[]; xSpan: number[]; ySpan: number[]; on: boolean; rode: number; offBy: number; moved: number; falls: number };
     console.log('8-6 boats: ' + JSON.stringify(r));
-    expect(r.kinds).toEqual(['boat', 'boat', 'boat', 'boat', 'boat', 'boat', 'boat', 'boat']);
-    for (const s of r.xSpan) expect(s, 'each boat drifts across its gap').toBeGreaterThanOrEqual(15);
-    for (const s of r.ySpan) expect(s, 'each boat bobs').toBeGreaterThan(1);
+    expect(r.kinds, 'seven boats, and the six paddles of the steamer wheel in the last gap (the test)').toEqual([...Array(7).fill('boat'), ...Array(6).fill('pad')]);
+    for (const s of r.xSpan.slice(0, 7)) expect(s, 'each boat drifts across its gap').toBeGreaterThanOrEqual(15);
+    for (const s of r.ySpan.slice(0, 7)) expect(s, 'each boat bobs').toBeGreaterThan(1);
     expect(r.on, 'Kinan lands on the boat').toBe(true);
     expect(r.rode, 'it carries him for the whole 2 s').toBe(120);
     expect(r.offBy, 'he moves with it (stays near its middle)').toBeLessThan(6);
@@ -649,7 +649,7 @@ test.describe('World 8 · the twists', () => {
       /* the bike racks: stand on the top one */
       k.place(124 * 16 + 3, 112); k.step(20, still);
       const rack = k.probe();
-      return { springs: [14, 92, 146, 212, 237].map((c) => k.tile(c, 11)), shop: k.tile(93, 6), blocked, over, onRoof, peak: Math.round(peak), rack: { y: rack.y, onGround: rack.onGround }, falls: k.levelInfo().falls || 0 };
+      return { springs: [14, 92, 146, 183, 237].map((c) => k.tile(c, 11)), shop: k.tile(93, 6), blocked, over, onRoof, peak: Math.round(peak), rack: { y: rack.y, onGround: rack.onGround }, falls: k.levelInfo().falls || 0 };
     })()`) as { springs: number[]; shop: number; blocked: { x: number; top: number }; over: boolean; onRoof: boolean; peak: number; rack: { y: number; onGround: boolean }; falls: number };
     console.log('8-7 awnings: ' + JSON.stringify(r));
     expect(r.springs, 'five springy awnings').toEqual([6, 6, 6, 6, 6]);
