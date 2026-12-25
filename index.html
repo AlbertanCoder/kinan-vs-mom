@@ -19668,7 +19668,7 @@ function paperSlower() {
   if (!paperTop) toast('This game now has the <b>simpler look</b>, so it runs smoothly.', 3000);
 }
 function paperBridge() {
-  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, fighterPic: fighterPic, driverPic: driverPic, crowdPics: crowdPics, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
+  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, fighterPic: fighterPic, driverPic: driverPic, crowdPics: crowdPics, raceCrowd: raceCrowd, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
 }
 function paperWarm() {
   if (paperP || paperNo || paperCap() < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
@@ -19695,6 +19695,20 @@ function driverPic(who, mine) {
 }
 /* who stands beside the track and cheers: the pets, Annie and the two grandmothers */
 const crowdPics = () => Object.keys(PET_SPRITES).map((id) => ({ id: id, c: PET_SPRITES[id], pet: 1 })).concat([['annie', SP.annieStand], ['gran', SP.ghStand], ['oma', SP.goStand]].map((q) => ({ id: q[0], c: outlined(q[1]) })));
+/* the same ones for the benches of a race (2026-12-25: nine of them close together, each with a black line round its black line, were a tangle of black):
+   no line round them, and the dark edge they are drawn with takes a deeper shade of what it goes round. The cream of the card they are cut from does the rest */
+const raceCrowd = () => [['annie', SP.annieStand], ['gran', SP.ghStand], ['oma', SP.goStand]].map((q) => ({ id: 'r' + q[0], c: softEdge(q[1]) })).concat(Object.keys(PET_SPRITES).map((id) => ({ id: 'r' + id, c: softEdge(bakeMap(PET_ROWS[id].rows, PET_ROWS[id].map)), pet: 1 })));
+const softEdges = new Map();
+function softEdge(img) {
+  if (softEdges.has(img)) return softEdges.get(img); const w = img.width, h = img.height, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, w, h), D = d.data, o = new Uint8ClampedArray(D), at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h || !o[(y * w + x) * 4 + 3] ? -1 : (y * w + x) * 4), N = [[1, 0], [-1, 0], [0, 1], [0, -1]], dark = (i) => o[i] + o[i + 1] + o[i + 2] < 130;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = at(x, y); if (i < 0 || !dark(i) || N.every((q) => at(x + q[0], y + q[1]) >= 0)) continue; let n = 0; const m = [0, 0, 0];
+    for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const j = at(x + u, y + v); if (j >= 0 && !dark(j)) { n++; for (let k = 0; k < 3; k++) m[k] += o[j + k]; } }
+    for (let k = 0; k < 3; k++) D[i + k] = n ? m[k] / n * 0.62 : [74, 62, 92][k];
+  }
+  g.putImageData(d, 0, 0); softEdges.set(img, c); return c;
+}
 const itemPic = (kind) => paperPic('item ' + kind, 12, 12, () => drawPickup(kind, 0, 0, 0));
 const paperClear = () => { mainCtx.save(); mainCtx.setTransform(1, 0, 0, 1, 0, 0); mainCtx.clearRect(0, 0, cv.width, cv.height); mainCtx.restore(); };
 /* a race or a fight that has started in one look goes on in it: never a change in the middle (only when he picks Low himself, or it can't go on) */
