@@ -72,7 +72,7 @@ test('slow enemies are slow, and quick again after five seconds', async ({ page 
 
 test('the goals: every candle, all the enemies, stay alive, beat the clock; the flag alone does not win then', async ({ page }) => {
   await open(page);
-  await play(page, { x: { goal: { k: 'candles' } }, candles: [[6, 10], [9, 10]] }, 1); await expect(page.locator('#rlHud')).toContainText('2 to go'); await run(page, (k) => k.step(120, { right: true })); await expect(page.locator('#bAgain')).toBeVisible({ timeout: 10_000 });
+  await play(page, { x: { goal: { k: 'candles' } }, candles: [[33, 10], [36, 10]] }, 1); await expect(page.locator('#rlHud')).toContainText('2 to go'); await run(page, (k) => k.step(480, { right: true })); await expect(page.locator('#bAgain')).toBeVisible({ timeout: 10_000 });
   await play(page, { x: { goal: { k: 'foes' }, rules: [{ w: { k: 'time', n: 5 }, d: [{ k: 'clear' }] }] }, foes: [[14, 10, 'sock']] }, 330); await expect(page.locator('#bAgain')).toBeVisible({ timeout: 10_000 });
   await play(page, { x: { goal: { k: 'alive', s: 15 } } }, 100); await expect(page.locator('#bAgain')).toBeHidden(); await run(page, (k) => k.step(820, {})); await expect(page.locator('#bAgain')).toBeVisible({ timeout: 10_000 });
   await play(page, { x: { goal: { k: 'clock', s: 15 } } }, 880); await run(page, (k) => k.step(30, {})); await expect(page.locator('#toast')).toContainText('Time'); await page.waitForTimeout(1900); expect((await run(page, (k) => k.builder.rules().peek())).clock).toBeLessThan(400);

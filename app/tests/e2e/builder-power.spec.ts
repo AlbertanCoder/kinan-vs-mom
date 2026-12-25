@@ -94,9 +94,9 @@ test('every look, every move and every stomp plays without an error', async ({ p
 
 /* one fall onto the enemy next to him: what is left of it */
 const stomp = async (page: Page, d: Any) => {
-  await run(page, (k, q: Any) => { k.builder.make('short'); const b = k.builder.build(); b.start = [10, 5]; b.x.foes = [q]; b.foes = [[10, 10, 'sock', 'e1']]; }, { ...EVE, ...d });
+  await run(page, (k, q: Any) => { k.builder.make('short'); const b = k.builder.build(); b.start = [10, 1]; b.x.foes = [q]; b.foes = [[10, 10, 'sock', 'e1']]; }, { ...EVE, ...d });
   await press(page, '#bPlay'); await page.waitForTimeout(120);
-  return run(page, (k) => { const h0 = k.builder.makers().peek().hp, o = { lost: 0, up: 0, least: 9, most: 0, mad: 0, foeHp: 9 }; for (let t = 0; t < 70; t++) { k.step(1, {}); const h = k.builder.makers().peek(); o.lost = Math.max(o.lost, h0 - h.hp); if (h.foes && !o.lost) o.up = Math.min(o.up, h.vy); o.least = Math.min(o.least, h.foes); o.most = Math.max(o.most, h.foes); o.mad = Math.max(o.mad, h.mad); if (h.foes) o.foeHp = Math.min(o.foeHp, h.foeHp); } return o; });
+  return run(page, (k) => { const h0 = k.builder.makers().peek().hp, o = { lost: 0, up: 0, least: 9, most: 0, mad: 0, foeHp: 9 }; for (let t = 0; t < 100; t++) { k.step(1, {}); const h = k.builder.makers().peek(); o.lost = Math.max(o.lost, h0 - h.hp); if (h.foes && !o.lost) o.up = Math.min(o.up, h.vy); o.least = Math.min(o.least, h.foes); o.most = Math.max(o.most, h.foes); o.mad = Math.max(o.mad, h.mad); if (h.foes) o.foeHp = Math.min(o.foeHp, h.foeHp); } return o; });
 };
 test('what a stomp does: gone, two little ones, angry, three stomps, a bounce, spikes, candles, wings', async ({ page }) => {
   await open(page);

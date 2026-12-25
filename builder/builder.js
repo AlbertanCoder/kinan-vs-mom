@@ -1193,7 +1193,7 @@ function xMorePanel(tab) {
   const tabs = [['pieces', 'Pieces'], ['foes', 'Enemies'], ['moves', 'Kinan\'s moves']];
   let body = '';
   if (xTab === 'pieces') {
-    body = (powerOn() ? '<h4>Basics</h4><div class="xgrid">' + BTOOLS.map((t) => '<button type="button" class="xcard' + (B.tool === t.id ? ' on' : '') + '" data-basic="' + t.id + '"><span class="mico">' + t.icon + '</span><b>' + t.name + '</b></button>').join('') + '</div>' : '') + XGROUPS.filter((g) => g !== 'Makers' || !powerOn()).map((g) => '<h4>' + g + '</h4><div class="xgrid">' + XTOOLS.filter((t) => t.group === g).map((t) => {
+    body = (powerOn() ? '<h4>Basics</h4><div class="xgrid">' + BTOOLS.map((t) => '<button type="button" class="xcard' + (B.tool === t.id ? ' on' : '') + '" data-basic="' + t.id + '"><span class="mkico">' + t.icon + '</span><b>' + t.name + '</b></button>').join('') + '</div>' : '') + XGROUPS.filter((g) => g !== 'Makers' || !powerOn()).map((g) => '<h4>' + g + '</h4><div class="xgrid">' + XTOOLS.filter((t) => t.group === g).map((t) => {
       const ok = xOpen(t.id), wrapped = !ok && book.xonly[t.id] && !xmasOpen();
       return '<button type="button" class="xcard' + (ok ? '' : ' locked') + (B.tool === t.id ? ' on' : '') + '" data-piece="' + t.id + '"' + (ok ? '' : '') + '>' + (wrapped ? '<span class="xgift">🎁</span>' : xIconTag(t.id)) + '<b>' + (wrapped ? '???' : t.name) + '</b>' + (ok ? '' : xLock) + '</button>';
     }).join('') + '</div>').join('');

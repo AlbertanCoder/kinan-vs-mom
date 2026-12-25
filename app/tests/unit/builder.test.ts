@@ -31,6 +31,14 @@ describe('the Builder in a file of its own', () => {
     expect(Array.from(set).filter((n) => !new RegExp(`set ${n}\\(`).test(bridge))).toEqual([]);
   });
   it('is kept for playing with no internet', () => { expect(sw).toContain("'./builder/builder.js'"); expect(sw).toContain("'./builder/boss.js'"); expect(sw).toContain("'./builder/makers.js'"); expect(sw).toContain("'./builder/rules.js'"); expect(sw).toContain("'./builder/party.js'"); expect(sw).toContain("'./builder/worlds.js'"); });
+  /* the editor's rules stay on the page after he leaves it: a class the menus use too (.mitem, .mhead) once shrank his menu */
+  it.each([['the editor', editor], ['the boss maker', bosses], ['the Power view', makers], ['the rules', rules], ['the worlds', worlds], ['the stages and tracks', party]])('%s styles no class of the menus', (_, src) => {
+    const css = Array.from(src.matchAll(/['`]([^'`\n]*\{[^'`\n]*:[^'`\n]*\}[^'`\n]*)['`]/g), (q) => q[1]).join(' ');
+    const loose = Array.from(css.matchAll(/([^{}]+)\{/g), (q) => q[1]).flatMap((q) => q.split(',')).map((q) => q.trim()).filter((q) => /^\.[a-zA-Z]/.test(q)).map((q) => /^\.([\w-]+)/.exec(q)![1]);
+    const page = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, ''), used = new Set(Array.from(page.matchAll(/class="([^"]+)"/g), (q) => q[1].split(/\s+/)).flat());
+    expect(loose.length).toBeGreaterThan(3);
+    expect(loose.filter((c) => used.has(c) && !['stage', 'screen'].includes(c) && !/^b(back|panel|tool)/.test(c))).toEqual([]);
+  });
   it('High effects too', () => { expect(sw).toContain("'./fx/high.js'"); });
   it('is not inside index.html any more', () => { expect(html).not.toContain('function builderToolbar()'); });
 });

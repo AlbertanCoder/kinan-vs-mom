@@ -319,7 +319,7 @@ function onSide(p) {   /* the card stands on the other side of what he tapped */
 }
 const lockLine = (key) => '<p class="tiny mlock">🔒 ' + X.hint(key) + '</p>';
 function card(title, body, foot) {
-  const p = shell('<div class="mhead"><h3>' + title + '</h3><button type="button" class="bopt go" id="cdOk">Done</button></div><div class="mktour" id="mkTour" hidden></div><div class="xbody" id="cdBody">' + body + '</div>' + (foot ? '<div class="mkgo">' + foot + '</div>' : ''), 'card'); onSide(p);
+  const p = shell('<div class="mkhead"><h3>' + title + '</h3><button type="button" class="bopt go" id="cdOk">Done</button></div><div class="mktour" id="mkTour" hidden></div><div class="xbody" id="cdBody">' + body + '</div>' + (foot ? '<div class="mkgo">' + foot + '</div>' : ''), 'card'); onSide(p);
   $('#cdOk', p).addEventListener('click', () => { SFX.click(); done(); });
   paint(p); tourPaint(); return p;
 }
@@ -353,7 +353,7 @@ function openCard(h) {
   }
   if (h.k === 'block') {
     const v = B.g[h.idx], T0 = X.blocks(), t = T0.filter((q) => q.tile === v)[0];
-    const p = card('🧱 ' + (t ? t.name : v >= 10 && v <= 13 ? 'Hill' : 'Block'), '<h4>Turn it into</h4>' + cards('to', T0.map((q) => [q.tile, q.name]), v, (q) => { const z = T0.filter((o) => o.tile === q[0])[0]; return z.icon ? '<span class="mico">' + z.icon + '</span>' : X.iconTag(z.id); }, true), '<button type="button" class="bopt" id="cdAll">🪣 And all that touch it</button>' + del);
+    const p = card('🧱 ' + (t ? t.name : v >= 10 && v <= 13 ? 'Hill' : 'Block'), '<h4>Turn it into</h4>' + cards('to', T0.map((q) => [q.tile, q.name]), v, (q) => { const z = T0.filter((o) => o.tile === q[0])[0]; return z.icon ? '<span class="mkico">' + z.icon + '</span>' : X.iconTag(z.id); }, true), '<button type="button" class="bopt" id="cdAll">🪣 And all that touch it</button>' + del);
     X.icons(p); let last = null;
     const to = (idx, n) => { B.g[idx] = n; if (n === 3) b.gifts[idx] = b.gifts[idx] || 'candle'; else delete b.gifts[idx]; };
     on(p, '[data-k]', (x) => { const n = T0[Number(x.dataset.v)].tile; X.push(); to(h.idx, n); last = n; X.commit(); SFX.stomp(); openCard(h); });
@@ -383,7 +383,7 @@ function openCard(h) {
   wire(p, () => X.dropThing(b.x.t[h.i]));
 }
 const pickOf = (k, d) => VALUES[k].filter((q, i) => SHORT[k].indexOf(i) >= 0 || q[0] === d[k] || i === 0 && d.look[0] === 'f');
-const itemRow = (d) => '<div class="mrow"><b>Throws</b><div class="mchips mitems">' + BO.ITEMS.map((q, k) => '<button type="button" class="bopt mitem' + (d.item === q[0] ? ' on' : '') + '" data-k="item" data-v="' + k + '" aria-label="' + q[1] + '" title="' + q[1] + '">' + picTag('item:' + q[0], 16, 16) + '</button>').join('') + '</div></div>';
+const itemRow = (d) => '<div class="mrow"><b>Throws</b><div class="mchips mitems">' + BO.ITEMS.map((q, k) => '<button type="button" class="bopt mkitem' + (d.item === q[0] ? ' on' : '') + '" data-k="item" data-v="' + k + '" aria-label="' + q[1] + '" title="' + q[1] + '">' + picTag('item:' + q[0], 16, 16) + '</button>').join('') + '</div></div>';
 const valueOf = (k, i, d) => (k === 'color' ? BO.COLORS[i][0] : k === 'item' ? BO.ITEMS[i][0] : k === 'move*' ? 0 : VALUES[k][i][0]);
 function values(p, set, full1) { $$('[data-k]', p).forEach((x) => x.addEventListener('click', () => { const k = x.dataset.k, row1 = full1 ? null : /^(move|stomp)$/.test(k) ? pickOf(k, designOf(nowB().foes[G.builder.pick.i])) : null, i = Number(x.dataset.v); set(k, row1 ? row1[i][0] : valueOf(k, i)); })); }
 const put = (k, q) => { const b = nowB(); b.x[k] = list(k).filter((o) => o.id !== q.id); b.x[k] = b.x[k].concat(q); };
@@ -396,7 +396,7 @@ const PLACE_SAY = { grav: ['On the Moon you jump sky high and float down.', 'A b
 function worldPanel(say) {
   const b = nowB(), d = normPlace(b.x.place), y = ($('#wdBody') || {}).scrollTop || 0; open = { k: 'world' }; stop();
   const L = (label, k) => row(label, k, VALUES[k], d[k]);
-  const p = shell('<div class="mhead"><h3>🌍 This world</h3><span class="bgap"></span>' + (X.learned('place') ? '<button type="button" class="bopt" id="wdLs">🎓</button>' : '<button type="button" class="bopt hl" id="wdLs">🎓 Show me</button>') + '<button type="button" class="bopt" id="wdLook">🎨 Look and music</button><button type="button" class="bopt go" id="cdOk">Done</button></div><div class="mktour" id="mkTour" hidden></div><p class="mksay" id="mkSay" role="status">' + (say || 'Change how everything works in this level.') + '</p><div class="xbody" id="wdBody">' +
+  const p = shell('<div class="mkhead"><h3>🌍 This world</h3><span class="bgap"></span>' + (X.learned('place') ? '<button type="button" class="bopt" id="wdLs">🎓</button>' : '<button type="button" class="bopt hl" id="wdLs">🎓 Show me</button>') + '<button type="button" class="bopt" id="wdLook">🎨 Look and music</button><button type="button" class="bopt go" id="cdOk">Done</button></div><div class="mktour" id="mkTour" hidden></div><p class="mksay" id="mkSay" role="status">' + (say || 'Change how everything works in this level.') + '</p><div class="xbody" id="wdBody">' +
     L('Gravity', 'grav') + L('Floor', 'bounce') + L('Ground', 'ice') + L('Wind', 'wind') + L('Light', 'dark') + L('Weather', 'sky') + L('Hearts', 'hearts') + '</div>', 'xmore wd');
   if (G.builder.tour) $('#wdLs', p).hidden = true;
   $('#wdBody', p).scrollTop = y;
@@ -411,7 +411,7 @@ function makersPanel() {
   const b = nowB(); open = { k: 'makers' }; stop();
   const mine = (k) => list(k).map((q) => '<button type="button" class="xcard" data-own="' + k + ':' + q.id + '">' + picTag(k + ':' + q.id, 44, 38) + '<b>' + escAttr(clean(q.name, 16) || '?') + '</b></button>').join(''), R = BO.roomOf(b);
   const plus = (key, id, label) => { const ok = X.open(key); return '<button type="button" class="xcard mnew' + (ok ? '' : ' locked') + '" data-new="' + id + '">' + (id === 'boss' ? X.iconTag('boss') : '<span class="mplus">+</span>') + '<b>' + label + '</b>' + (ok ? '' : '<i class="xlock"></i>') + '</button>'; };
-  const p = shell('<div class="mhead"><h3>🛠 Makers</h3><button type="button" class="bopt go" id="cdOk">Close</button></div><p class="xsay" id="xSay" role="status"></p><div class="xbody mkall"><section><h4>My boss</h4><div class="xgrid">' + plus('boss', 'boss', R ? 'Change ' + escAttr(BO.norm(b.x.boss).name) : 'New boss') + '</div></section>' +
+  const p = shell('<div class="mkhead"><h3>🛠 Makers</h3><button type="button" class="bopt go" id="cdOk">Close</button></div><p class="xsay" id="xSay" role="status"></p><div class="xbody mkall"><section><h4>My boss</h4><div class="xgrid">' + plus('boss', 'boss', R ? 'Change ' + escAttr(BO.norm(b.x.boss).name) : 'New boss') + '</div></section>' +
     KINDS.map((q) => '<section><h4>' + q[2] + '</h4><div class="xgrid">' + mine(q[0]) + plus(q[1], q[0], q[3]) + '</div></section>').join('') + '</div>', 'xmore');
   X.icons(p); paint(p); $('#cdOk', p).addEventListener('click', () => { SFX.click(); done(); });
   on(p, '[data-own]', (x) => { const q = x.dataset.own.split(':'); SFX.click(); ({ foes: foeMaker, pows: powMaker, art: painter })[q[0]](q[1]); });
@@ -613,7 +613,7 @@ function painter(id, o) {   /* o: what it is for (an enemy or a power-up in the 
     tourPaint();
   };
   const fromList = () => {
-    const box = $('#pxGo', p), who = X.metFoes().slice(0, 200); const q = document.createElement('div'); q.className = 'pxfrom'; q.innerHTML = '<div class="mhead"><h3>Start from</h3><button type="button" class="bopt" id="pxNo">Back</button></div><div class="xbody"><div class="xgrid mksm">' + who.map((k) => '<button type="button" class="xcard" data-from="' + k + '">' + picTag('look:f:' + k, 40, 34) + '<b>' + escAttr(X.foeName(k)) + '</b></button>').join('') + '</div></div>'; p.appendChild(q); paint(q);
+    const box = $('#pxGo', p), who = X.metFoes().slice(0, 200); const q = document.createElement('div'); q.className = 'pxfrom'; q.innerHTML = '<div class="mkhead"><h3>Start from</h3><button type="button" class="bopt" id="pxNo">Back</button></div><div class="xbody"><div class="xgrid mksm">' + who.map((k) => '<button type="button" class="xcard" data-from="' + k + '">' + picTag('look:f:' + k, 40, 34) + '<b>' + escAttr(X.foeName(k)) + '</b></button>').join('') + '</div></div>'; p.appendChild(q); paint(q);
     on(q, '#pxNo', () => { SFX.click(); q.remove(); }); on(q, '[data-from]', (e) => { SFX.pop(); past.push(px.slice()); px = fromLook(normFoe({ look: 'f:' + e.dataset.from })).split(''); store(); q.remove(); bar(); draw(); say('Now change it any way you like.'); });
   };
   const at = (e) => { const r = pad.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * 16), Math.floor((e.clientY - r.top) / r.height * 16)]; };
@@ -669,10 +669,10 @@ const LESSONS = {
 
 (function css() {
   const s = document.createElement('style');
-  s.textContent = '.stage .bpanel.card{width:min(306px,64%);top:6px;max-height:calc(100% - 12px);overflow:hidden;background:#11132b;gap:5px}.stage .bpanel.card.lft{right:auto;left:6px}.mhead{display:flex;align-items:center;gap:6px;flex:none}.mhead h3{flex:1 1 auto;margin:0;font-size:16px;display:flex;align-items:center;gap:6px;min-width:0}.mhead .bgap{display:none}' +
+  s.textContent = '.stage .bpanel.card{width:min(306px,64%);top:6px;max-height:calc(100% - 12px);overflow:hidden;background:#11132b;gap:5px}.stage .bpanel.card.lft{right:auto;left:6px}.mkhead{display:flex;align-items:center;gap:6px;flex:none}.mkhead h3{flex:1 1 auto;margin:0;font-size:16px;display:flex;align-items:center;gap:6px;min-width:0}.mkhead .bgap{display:none}' +
     '.stage .bpanel canvas[data-mm]{position:static;inset:auto;touch-action:auto;image-rendering:pixelated;display:block;flex:none;transform:none}.card h3 canvas[data-mm]{width:40px;height:35px}.stage .card .mrow{align-items:flex-start;margin-bottom:5px}.stage .card .mrow>b{flex-basis:46px;font-size:12px;line-height:32px}.stage .card .mchip{min-height:32px;padding:0 8px;font-size:12px}.stage .card .mkcol{width:28px;height:28px}.stage .card p{margin:2px 0 6px}.stage .bpanel .mlock{color:var(--gold)}' +
-    '.stage .xcard canvas[data-mm]{height:auto;width:46px}.stage .mksm .xcard canvas[data-mm]{width:36px}.mk .xcard:not(:has(canvas)):not(.mnew),.stage .xcard:not(:has(canvas)):not(:has(span)){min-height:46px}.mitem{padding:2px;min-width:30px;min-height:30px;justify-content:center}.stage .mitem canvas[data-mm]{width:24px;height:24px}.mico{font-size:20px;line-height:26px}.mnumb{min-width:26px;text-align:center;line-height:32px}.mgap{height:8px}' +
-    '.mkall{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;align-content:start}.mkall section{min-width:0}.mkall .xgrid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.mplus{font-size:26px;line-height:36px;color:var(--gold)}.xcard.mnew{border-style:dashed}.wd .mrow>b{flex-basis:66px}.stage .bpanel.wd .mksay{flex:none}.mkgo #pxBin,.mkgo #mkBin{flex:0 0 44px}.bpanel .hl{box-shadow:0 0 0 3px var(--gold);animation:mkhl 1s infinite alternate}.mhead [hidden]{display:none}' +
+    '.stage .xcard canvas[data-mm]{height:auto;width:46px}.stage .mksm .xcard canvas[data-mm]{width:36px}.mk .xcard:not(:has(canvas)):not(.mnew),.stage .xcard:not(:has(canvas)):not(:has(span)){min-height:46px}.mkitem{padding:2px;min-width:30px;min-height:30px;justify-content:center}.stage .mkitem canvas[data-mm]{width:24px;height:24px}.mkico{font-size:20px;line-height:26px}.mnumb{min-width:26px;text-align:center;line-height:32px}.mgap{height:8px}' +
+    '.mkall{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;align-content:start}.mkall section{min-width:0}.mkall .xgrid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.mplus{font-size:26px;line-height:36px;color:var(--gold)}.xcard.mnew{border-style:dashed}.wd .mrow>b{flex-basis:66px}.stage .bpanel.wd .mksay{flex:none}.mkgo #pxBin,.mkgo #mkBin{flex:0 0 44px}.bpanel .hl{box-shadow:0 0 0 3px var(--gold);animation:mkhl 1s infinite alternate}.mkhead [hidden]{display:none}' +
     '.pxl{flex:0 0 auto;display:flex;align-items:center;justify-content:center;height:100%}.stage .mk canvas#pxPad{height:100%;max-height:100%;width:auto;aspect-ratio:1;touch-action:none;border:2px solid var(--panel2);border-radius:8px;box-sizing:border-box;cursor:crosshair}.pxbar{display:flex;flex-wrap:wrap;gap:4px}.pxink{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.pxink .mkcol{width:100%;height:30px}.pxfrom{position:absolute;inset:0;background:#11132b;padding:8px;display:flex;flex-direction:column;gap:6px;border-radius:8px}' +
     '.bmode{position:absolute;left:8px;bottom:58px;display:flex;border:2px solid var(--gold);border-radius:15px;overflow:hidden;background:rgba(17,19,43,.86);pointer-events:auto;padding:0;font:700 12px/1 inherit;font-family:inherit;color:var(--dim);cursor:pointer}.bmode i{font-style:normal;padding:8px 10px}.bmode i.on{background:var(--gold);color:#1b1220}.pwtab{min-height:36px;font-weight:700}.pwtab.on{outline:2px solid var(--gold)}' +
     '@media (orientation:portrait) and (max-width:700px){.bmode{top:calc(100% + 55.6vw - 38px);bottom:auto}.stage .bpanel.card,.stage .bpanel.card.lft{position:fixed;z-index:60;left:8px;right:8px;width:auto;top:auto;bottom:max(8px,env(safe-area-inset-bottom,0px));max-height:46vh}.mkall{grid-template-columns:1fr}.pxl{height:auto}.stage .mk canvas#pxPad{width:min(100%,46vh);height:auto}}' +
