@@ -42,7 +42,7 @@ window.KV_LOOKS.w05 = function (K) {
       for (let p = x0 + 1 + (q % 2) * (st >> 1); p < x1 - 6; p += st) { if (r() < (o.empty || 0.1)) continue; const a = Math.round(p + r(2)), c = CROWD[Math.floor(r(8))], s = ['#e8b48a', '#c88a60', '#8a5a40', '#f0c8a4'][Math.floor(r(4))], k = r(), h = HATS[Math.floor(r(6))]; P.R(c, a, Y - 8, 6, 5); P.R(lit(c, 0.25), a, Y - 8, 1, 5); P.R(s, a + 1, Y - 11, 4, 3); if (k < 0.62) { P.R(h, a - 1, Y - 12, 8, 1); P.R(h, a + 1, Y - 14, 4, 2); P.R(lit(h, -0.35), a + 1, Y - 11, 4, 1); } else { P.R(['#3a2430', '#6a4430', '#a87840'][Math.floor(k * 29) % 3], a + 1, Y - 13, 4, 2); } if (k > 0.9) { P.R(c, a - 1, Y - 13, 1, 5); P.R(c, a + 6, Y - 13, 1, 5); P.R(s, a - 1, Y - 14, 1, 1); P.R(s, a + 6, Y - 14, 1, 1); } } }
   }
   /* a tile() of my own ground, with the bricks and shelves of the kit (or my own) */
-  const mk = (o, ground) => (P, t, tx, ty, i) => { if (t === 2) return void (o.brickFn || K.brick)(P, tx, ty, i, o.brick); if (t === 7) return void (o.shelfFn || K.shelf)(P, tx, ty, i, o.shelf, o.legs); return ground(P, tx, ty, i); };
+  const mk = (o, ground) => (P, t, tx, ty, i) => { if (t === 2) return void (o.brickFn || K.brick)(P, tx, ty, i, o.brick); if (t === 7) return void (o.shelfFn || K.shelf)(P, tx, ty, i, o.shelf || '#a8703c', o.legs); return ground(P, tx, ty, i); };
   /* small words with their middle at x */
   const mid = (P, s, x, y, c, k) => P.text(s, Math.round(x - (String(s).length * 4 - 1) / 2 * (k || 1)), y, c, k);
   const midBig = (P, s, x, y, c, k, bold) => P.big(s, Math.round(x - (String(s).length * (bold ? 7 : 6) - 1) / 2 * (k || 1)), y, c, k, bold);

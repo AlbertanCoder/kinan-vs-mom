@@ -70,7 +70,7 @@ describe('the new look of Worlds 1 to 15 (looks/)', () => {
           bridge.lite = lite; bridge.camX = cam; bridge.frame += 77; S.back(up, up ? 40 : 0); S.air(up); S.objects(); S.under(0, 300, 240, 200);
           for (let y = -3; y < 15; y++) for (let x = 0; x < 30; x++) { const t = cells(x, y); if (t) S.tile(t, x, y, x * T, y * T, false); if (!Array.isArray(S.capsAt(x, y))) bad.push(`${d.id}: caps`); } S.spring(9, 11, 0, 0);
         }
-      } catch (e) { bad.push(`${d.id}: ${(e as Error).message}`); }
+      } catch (e) { bad.push(`${d.id}: ${(e as Error).message} ${String((e as Error).stack).split('\n').slice(3, 8).map((q) => q.trim()).join(' < ')}`); }
     }
     bridge.lite = false; expect(bad).toEqual([]);
   });
