@@ -26,6 +26,8 @@
      (hilltop hops 4/3, the checkpoint, THE OLD SNOW FORT, THE TOBOGGAN
      HILL and the creek, 4 wide) · test 162-242 (the valley 5 wide, the
      back alley 4/5 with the garage roof, the toboggan BOWL at the end).
+   The one real test (2026-12-25): SNOWBALL HILL (c214-249), up a hill
+     while the kids on top roll snowballs down it.
    Signature set-piece: THE TOBOGGAN HILL (S6): climb three terraces to
      the top of the park, slide down the long slope and jump the creek.
    Secrets: visible = the snow fort's lookout, a snowbank ledge over
@@ -47,7 +49,7 @@
      Kinan: "That's the hill! The BIG one!" · c120 a neighbourhood kid
      on the snow fort: "Snowball fight! You're on the other team!" ·
      c148 the top of the toboggan hill, Kinan: "It looked SO much bigger
-     when I was four." · c225 Kinan, finding Sporky: "Sporky! I lost
+     when I was four." · c261 Kinan, finding Sporky: "Sporky! I lost
      you right here!" Dad's joke (World 4 joke book): "What do you call
      a snowman with a six-pack? An abdominal snowman."
    ENGINE REQUESTS: a memory-gift pickup (Sporky, age 4, story bible
@@ -61,7 +63,7 @@ KinanLevels.register({
   id: '4-2', world: 4, slot: 2, kind: 'level',
   name: 'THE OLD NEIGHBOURHOOD',
   theme: 45,                /* borrows the Mountain Top look: snow on the ground, a pale winter sky */
-  cols: 243,
+  cols: 279,
   heights: [
     /* S1 0-26 the old street: the plow ridge (c8-10) · a front-yard snowbank BROW (c14-24) */
     192,192,192,192,192,192,192,192,192,192,192,192,192,192, 184,176,168,160, 160,160,160, 168,176,184,192, 192,192,
@@ -78,8 +80,11 @@ KinanLevels.register({
     /* S7 162-188 the creek's far bank · THE VALLEY: a steep hill up to a long hilltop (c171-176), the valley c177-181 (5), a lower hilltop */
     null,null, 192,192,192,192, 176,160,144, 144,144,144,144,144,144, null,null,null,null,null, 176,176,176, 184,192, 192,192,
     /* S8 189-215 THE BACK ALLEY: a hole c192-195 (4), a snowbank, the garage (c202-204), a hole c205-209 (5) */
-    192,192,192, null,null,null,null, 176,176,176,176, 184,192, 192,192,192, null,null,null,null,null, 192,192,192,192,192,192,
-    /* S9 216-242 reward: the toboggan BOWL (c220-231) with a snowbank trampoline, then the end of the park */
+    192,192,192, null,null,null,null, 176,176,176,176, 184,192, 192,192,192, null,null,null,null,null, 192,192,192,192,
+    /* the test, 214-249 (2026-12-25): SNOWBALL HILL, two climbs with a hollow each (c223-224, c232-233), the top c238-243, the slope down */
+    192,192,192,192, 176,160, 160,160,160,160,160,160,160, 144,128, 128,128,128,128,128,128,128, 112,96, 96,96,96,96,96,96, 112,128,144,160,176,192,
+    192,192,
+    /* S9 216-242 reward: the toboggan BOWL (c256-267) with a snowbank trampoline, then the end of the park */
     192,192,192,192, 200,208, 208,208,208,208,208,208,208,208, 200,192, 192,192,192,192,192,192,192,192,192,192,192
   ],
   solid: [
@@ -88,6 +93,7 @@ KinanLevels.register({
     [116, 8, 126, 10], [116, 11, 119, 11],   /* S5 THE OLD SNOW FORT (row 11 at c120-126 is its secret tunnel) */
     [202, 9, 204, 11]                     /* S8 the garage at the end of the alley: its roof is the launch pad */
   ],
+  open: [[223, 10, 224, 11], [232, 8, 233, 9]],   /* the hollows of SNOWBALL HILL */
   tiles: {
     gift: [[19, 6, 'candle'],                             /* S1 over the snowbank */
            [50, 8, 'heart'],                              /* S2 Grandma's bannock in the snow blocks */
@@ -97,11 +103,11 @@ KinanLevels.register({
            [148, 2, 'popper'],                            /* S6 on top of the toboggan hill */
            [175, 5, 'candle'],                            /* S7 over the hilltop */
            [203, 5, 'candle'],                            /* S8 over the garage */
-           [219, 8, 'cake']],                             /* S9 hot chocolate and cake at the end */
+           [242, 2, 'heart'], [255, 8, 'cake']],                             /* S9 hot chocolate and cake at the end */
     brick: [[48, 8], [49, 8], [51, 8],                    /* S2 packed snow blocks: they crumble when bumped */
             [97, 6], [98, 6],                             /* S4 snow blocks over the little hill */
-            [129, 8], [130, 8], [131, 8]],                /* S5 snow blocks past the fort */
-    spring: [[225, 12]],                                  /* S9 a snowbank trampoline in the bowl */
+            [129, 8], [130, 8], [131, 8], [241, 2], [243, 2]],   /* S5 snow blocks past the fort · on top of SNOWBALL HILL */
+    spring: [[261, 12]],                                  /* S9 a snowbank trampoline in the bowl */
     shelf: [[142, 3], [143, 3], [144, 3],                 /* S6 the old poplar's branch, BEHIND the top of the hill (skill) */
             [124, 5], [125, 5], [126, 5],                 /* S5 the snow fort's lookout over its front wall (visible) */
             [178, 6], [179, 6], [180, 6]]                 /* S7 a floating snowbank over the valley: it catches a short jump */
@@ -114,8 +120,8 @@ KinanLevels.register({
          [122, 7, 'neighbor'], [133, 11, 'bunny'],
          [140, 9, 'bunny'], [154, 4, 'magpie'],
          [166, 11, 'bunny'], [171, 5, 'crow'], [179, 2, 'magpie'],
-         [198, 10, 'bunny'], [207, 4, 'magpie'], [213, 11, 'neighbor'],
-         [236, 6, 'crow']],
+         [198, 10, 'bunny'], [207, 4, 'magpie'], [250, 11, 'neighbor'],
+         [272, 6, 'crow']],
   candles: [[3, 11], [4, 11], [8, 10], [9, 10], [10, 10],
             [15, 9], [16, 8], [17, 8], [18, 8], [20, 8], [22, 8], [23, 9],
             [30, 10], [31, 9], [33, 9], [35, 9], [37, 8], [38, 7], [39, 8], [40, 9],
@@ -127,8 +133,15 @@ KinanLevels.register({
             [159, 8], [160, 7], [161, 6], [162, 6], [163, 7], [142, 2], [144, 2],
             [167, 11], [168, 10], [169, 9], [171, 8], [173, 8], [175, 8], [176, 7], [177, 6], [178, 5], [180, 5], [181, 6], [182, 8], [183, 9],
             [190, 10], [192, 9], [193, 8], [194, 8], [195, 9], [197, 9], [199, 9], [202, 8], [204, 8], [205, 7], [206, 6], [207, 6], [208, 6], [209, 7],
-            [222, 12], [223, 12], [225, 9], [225, 6], [224, 4], [225, 3], [226, 3], [227, 4], [228, 12], [229, 12],
-            [234, 11], [235, 11], [237, 11], [238, 11]],
+            [220, 9], [223, 11], [224, 11], [226, 9], [229, 7], [232, 9], [233, 9], [235, 7], [239, 5], [244, 6], [246, 8], [248, 10],   /* SNOWBALL HILL */
+            [258, 12], [259, 12], [261, 9], [261, 6], [260, 4], [261, 3], [262, 3], [263, 4], [264, 12], [265, 12],
+            [270, 11], [271, 11], [273, 11], [274, 11]],
+  flags: [[212, 11]],
+  /* SNOWBALL HILL (2026-12-25, "too easy"): the kids on the top roll snowballs down, a big one, a small one. Over the small one he jumps, from the
+     big one he hides in a hollow (it rolls over it); whom it catches it takes along to the foot of the hill */
+  trial: { art: 'snowhill', at: [214, 249], say: '⛄ Snowballs! Jump over the small ones. Hide from the <b>big</b> ones in the hollows!',
+    things: [{ w: 2.6, h: 2.6, fx: 'roll', big: 1, in: 5, over: 1, per: 230, k: [[0, 239.2, 3.4], [50, 239.2, 3.4], [67, 236.7, 3.4], [80, 234.7, 5.4], [127, 227.7, 5.4], [140, 225.7, 7.4], [187, 218.7, 7.4], [200, 216.7, 9.4], [214, 214.7, 9.4, 0]] },
+      { w: 1, h: 1, fx: 'bump', per: 230, ph: 115, k: [[0, 240, 5], [15, 240, 5], [28, 237.5, 5], [38, 235.5, 7], [73, 228.5, 7], [83, 226.5, 9], [118, 219.5, 9], [128, 217.5, 11], [140, 215, 11, 0]] }] },
   secrets: [
     { kind: 'visible', col: 125, row: 4, prize: 'heart+candles' },                   /* the snow fort's lookout */
     { kind: 'hidden', col: 119, row: 11, prize: 'GOLDEN CANDLE', glint240: true },   /* the end of the snow fort's secret tunnel */
@@ -137,5 +150,5 @@ KinanLevels.register({
   goldenCandle: { col: 119, row: 11 },
   checkpoint: { col: 110, row: 11 },
   spawn: { col: 2, row: 11 },
-  goal: { col: 239, row: 11 }             /* the end of the park, where Glitchy's trail heads downtown */
+  goal: { col: 275, row: 11 }             /* the end of the park, where Glitchy's trail heads downtown */
 });

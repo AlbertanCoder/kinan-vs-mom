@@ -20,7 +20,8 @@
      and a 3-wide gap, two wagons and a 3-wide gap) · 90-179 twist (the
      infield BOWL, the checkpoint, THE FIRST TURN 4, THE BACKSTRETCH 4,
      the TERRACE and a 4-wide gap) · 180-269 test (THE FINAL TURN 5/5,
-     THE HOMESTRETCH, the finish line MESA).
+     THE HOMESTRETCH with THE MUD HOLE (the one real test, 2026-12-25),
+     the finish line MESA).
    Signature set-piece: THE FIRST TURN (S5): up the steep bank, a
      4-wide gap across the top of the turn, down the far side, the
      wagons thundering past below.
@@ -69,10 +70,10 @@ KinanLevels.register({
     192,192,192,184,176,176,176,176,176,176,168,160,160,160,160,160,160,null,null,null,null,160,160,160,160,160,160,
     /* S8 189-215 THE FINAL TURN: a 5-wide gap c192-196 across the top, down (c201-202), a 5-wide gap c206-210 */
     160,160,160,null,null,null,null,null,160,160,160,160,176,192,192,192,192,null,null,null,null,null,192,192,192,192,192,
-    /* S9 216-242 THE HOMESTRETCH: the tallest chuckwagon (c220-223) with its canvas and the cook's flag (skill) */
-    192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
+    /* S9 216-242 THE HOMESTRETCH: the tallest chuckwagon (c220-223) with its canvas and the cook's flag (skill) · THE MUD HOLE c228-243 (2026-12-25), the test */
+    192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
     /* S10 243-269 reward: the finish line, the winners' MESA (c248-257), Dad's truck */
-    192,192,192,192,192,176,160,160,160,160,160,160,160,176,192,192,192,192,192,192,192,192,192,192,192,192,192
+    null,192,192,192,192,176,160,160,160,160,160,160,160,176,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
   solid: [
     [0, 6, 1, 7], [8, 10, 9, 11], [14, 10, 15, 11], [20, 10, 21, 11],   /* S1 THE STARTING GATE's top beam (a glinting block in it) · the three barrels */
@@ -88,14 +89,14 @@ KinanLevels.register({
       [89, 9], [91, 9, 'heart'],   /* S4 over the bowl */
       [143, 7],   /* S6 */
       [199, 6],   /* S8 */
-      [235, 8],   /* S9 */
+      [245, 8],   /* S9 behind the test */
       [251, 5], [253, 5, 'cake'], [255, 5, 'heart']   /* S10 the winners' circle */
     ],
     brick: [
       [35, 5], [37, 5],   /* S2 */
       [63, 8], [65, 8],   /* S3 */
       [88, 9], [90, 9], [92, 9],   /* S4 */
-      [234, 8], [236, 8],   /* S9 */
+      [244, 8], [246, 8],   /* S9 */
       [252, 5], [254, 5]   /* S10 */
     ],
     shelf: [
@@ -113,8 +114,8 @@ KinanLevels.register({
     [143, 11, 'minibull'], [158, 11, 'corndog'],   /* S6 between the wagons */
     [168, 10, 'haybale'], [186, 3, 'crow'],   /* S7 */
     [203, 3, 'crow'], [213, 11, 'corndog'],   /* S8 */
-    [228, 3, 'goose'], [233, 11, 'haybale'], [239, 11, 'tumbleweed'],   /* S9 */
-    [262, 11, 'corndog']   /* S10 */
+    [218, 1, 'goose'],   /* S9 (nobody walks where the mud hole begins and ends) */
+    [261, 11, 'corndog'], [264, 11, 'haybale']   /* S10 */
   ],
   candles: [
     [3, 11], [4, 11], [5, 7], [8, 9], [9, 9], [11, 8], [14, 9], [15, 9], [17, 8], [20, 9], [21, 9], [23, 11], [26, 11], [30, 10],
@@ -127,10 +128,15 @@ KinanLevels.register({
     [156, 11], [158, 11], [160, 11], [165, 10], [166, 10], [167, 10], [169, 10], [171, 10], [172, 9], [173, 9], [174, 9], [176, 9], [178, 9], [178, 5],
     [179, 7], [180, 6], [181, 6], [182, 7], [183, 9], [184, 9], [186, 9], [188, 9], [191, 9], [192, 7], [193, 6], [194, 6], [195, 6], [196, 7],
     [197, 9], [199, 5], [198, 9], [199, 9], [200, 9], [201, 10], [202, 11], [205, 11], [206, 9], [207, 8], [208, 8], [209, 8], [210, 9], [211, 11],
-    [213, 11], [215, 11], [218, 11], [219, 11], [220, 8], [221, 8], [222, 8], [223, 8], [221, 5], [218, 2], [225, 11], [227, 11], [229, 11], [231, 11],
-    [235, 7], [246, 11], [248, 10], [249, 9], [250, 9], [251, 9], [252, 9], [253, 9], [254, 9], [255, 9], [251, 4], [253, 4], [255, 4], [259, 11],
+    [213, 11], [215, 11], [218, 11], [219, 11], [220, 8], [221, 8], [222, 8], [223, 8], [221, 5], [218, 2], [225, 11], [226, 11], [231, 9], [233, 8],
+    [235, 7], [237, 8], [239, 9], [246, 11], [248, 10], [249, 9], [250, 9], [251, 9], [252, 9], [253, 9], [254, 9], [255, 9], [251, 4], [253, 4], [255, 4], [259, 11],
     [261, 11], [263, 11], [265, 11]
   ],
+  flags: [[225, 11]],
+  /* THE MUD HOLE (2026-12-25, "too easy"): the first wagon sinks slowly under him, the second comes to fetch him and drives off again. Who runs jumps too early, who dreams sinks */
+  trial: { art: 'wagons', at: [226, 246], hole: [228, 243], say: '🐎 The mud eats wagons! Get on, <b>wait for the second one</b>, and hop over in time.',
+    pads: [{ w: 4, per: 420, trig: 'step', grp: 'race', k: [[0, 228.2, 10.4], [20, 228.2, 10.4], [80, 229, 10.6], [150, 229.2, 11.5], [180, 229.2, 15.5], [181, 229.2, 15.5, 0], [380, 228.2, 15.5, 0], [381, 228.2, 15.5], [420, 228.2, 10.4]] },
+      { w: 4, per: 420, trig: 'group', grp: 'race', k: [[0, 239.8, 10.4], [20, 239.8, 10.4], [115, 235, 10.4], [135, 235, 10.4], [215, 239.8, 10.4], [235, 239.8, 10.4], [300, 239.8, 15.5], [301, 239.8, 15.5, 0], [380, 239.8, 15.5, 0], [381, 239.8, 15.5], [420, 239.8, 10.4]] }] },
   secrets: [
     { kind: 'visible', col: 178, row: 6, prize: 'heart+candles' },   /* THE MARSHAL'S FLAG over the terrace gap */
     { kind: 'hidden', col: 0, row: 7, prize: 'GOLDEN CANDLE', glint240: true },   /* THE STARTING GATE's beam, behind the start */
