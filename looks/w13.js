@@ -620,7 +620,7 @@ window.KV_LOOKS.w13 = function (K) {
     ground: '#56668e', top: '#dce8fa', brick: '#3a68b8', sky: herSky, air: ['petal', '#f0b0d0', '#ffd8e8', '#c8d8f4'],
     layers: [{ p: 0.03, w: 860, y: -400, h: 560, paint: herMoon }, { p: 0.1, w: 880, y: -10, h: 204, paint: herCastle }, { p: 0.29, w: 1080, y: 20, h: 174, paint: herMain }, { p: 0.55, w: 1060, y: -110, h: 304, paint: herNear, foot: false }],
     tile: with7(courtTile2, beamPlank), caps: ['#dce8fa', '#ffffff', '#142444', 5], under: { w: 520, paint: herUnder }, foot: '#26355c',
-    dress: [{ at: [90, -33, 117, 11], deco: true, paint: keepInside }, { at: [89, -33, 89, 8], m: [2, 2, 2, 2], paint: keepWall }, { at: [118, -33, 118, 11], m: [2, 2, 2, 1], paint: keepWall }, { at: [89, -34, 118, -34], m: [15, 8, 15, 3], paint: keepTop }]
+    dress: [{ at: [90, -33, 117, -25], deco: true, m: [0, 0, 0, 0], paint: (P, W) => keepInside(P, W, 720) /* the room at the top; the climb under it paints its own wall (index.html, THE WORLD CLIMBS) */ }, { at: [89, -33, 89, 8], m: [2, 2, 2, 2], paint: keepWall }, { at: [118, -33, 118, 11], m: [2, 2, 2, 1], paint: keepWall }, { at: [89, -34, 118, -34], m: [15, 8, 15, 3], paint: keepTop }]
   };
 
   /* ======================= 13-SECRET THE NIGHT OF THE BLOSSOMS: the trees are lit from below, and nobody goes to bed ======================= */
