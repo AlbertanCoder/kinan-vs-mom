@@ -8,7 +8,7 @@ import { expect, test, type Page } from '@playwright/test';
 const URL = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
 const BOTS = fileURLToPath(new globalThis.URL('../../../tools/late-bots.js', import.meta.url));
 /* eslint-disable @typescript-eslint/no-explicit-any */
-type Win = Window & { __k11: any; KinanLevels: any; X: any; BOTS: any; TOWERS: any; CLIMB: any };
+type Win = Window & { __k11: any; KinanLevels: any; X: any; BOTS: any; __climber: any; __climbs: any };
 const FIGHTS: [id: string, who: string, need: number][] = [
   ['12-fort', 'monkey', 4], ['13-fort', 'snowmonkey', 4], ['14-fort', 'axolotl', 4], ['15-fort', 'pigeon', 4], ['12-castle', 'frog', 4], ['13-castle', 'samurai', 4], ['14-castle', 'iguana', 4], ['15-castle', 'gargoyle', 4],
 ];
@@ -17,15 +17,15 @@ async function open(page: Page) {
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => { for (const k of ['kinan-remaster-v1', 'kinan-remaster-v1-backup']) localStorage.setItem(k, JSON.stringify({ unlocked: 200, beaten: [], introSeen: true, portraitOk: true, tough: 'medium', toughSet: true })); });
   await page.goto(URL); await page.waitForFunction(() => !!(window as unknown as Win).__k11 && !!(window as unknown as Win).KinanLevels?.ready);
-  await page.addScriptTag({ path: BOTS });
+  await page.addScriptTag({ path: BOTS }); await page.addScriptTag({ path: 'tests/e2e/own-climbs.robot.js' });
   return errors;
 }
 for (const [id, who, need] of FIGHTS) test(`${id}: ${who} becomes a friend, and nobody gets stuck`, async ({ page }) => {
   const errors = await open(page);
   const r = await page.evaluate(([id, who]) => {
-    const { X, BOTS, TOWERS, CLIMB, __k11: k } = window as unknown as Win, castle = /castle/.test(id), out: any = {};
+    const { X, BOTS, __climber, __climbs, __k11: k } = window as unknown as Win, castle = /castle/.test(id), out: any = {};
     X.level(id, 'medium'); out.audit = k.s2audit();
-    if (castle) { const B = X.B(); k.place(B.x0 - 30, 12 * 16 - 16); X.run(CLIMB(TOWERS[who]), 60 * 60, { stop: (q: any) => q.state === 'crab' }); out.climbed = X.B().state; }
+    if (castle) { const B = X.B(); k.freeze(false); k.place(B.x0 + 40, 12 * 16 - k.petWorld().P.h); k.step(3, {}); const R = __climber(); __climbs[R.O().k](R, true); out.climbed = X.B().state; k.freeze(true); }
     /* he only stands there: tries are lost, the fight starts over, he is made slower for him; and from there it can still be won */
     X.level(id, 'medium'); X.lost = 0; if (castle) X.top(); else X.fort();
     const idle = X.run(BOTS.idle(), 60 * 75, { on: true }); out.idle = { lost: X.lost, dead: idle.dead, state: X.B().state };

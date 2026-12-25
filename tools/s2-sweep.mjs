@@ -622,9 +622,9 @@ function pageInstall() {
   /* THE BOSSES OF WORLDS 12 TO 15 (2026-12-25): tools/late-bots.js knows how each is made a friend, and the way up each tower. false: not there (any more), he walks on */
   function lateBoss(g, m, B) {
     const { P, L, input } = g, cx = P.x + P.w / 2, who = B.lb.look, live = B.state === 'crab' || B.state === 'fight';
-    const tower = B.kind === 'tide' && !live && B.state !== 'friend' && P.x + P.w > B.x0 && P.x < B.x1 + g.T;
+    const tower = B.kind === 'tide' && !B.own && !live && B.state !== 'friend' && P.x + P.w > B.x0 && P.x < B.x1 + g.T;
     if (!live && !tower || P.dead) { m.late = null; return false; }
-    const key = live ? 'fight' : 'tower'; if (!m.late || m.late.key !== key || tower && P.onGround && m.late.bot.i > 0 && P.y + P.h >= 12 * g.T - 2 && m.late.n++ > 240) m.late = { key: key, n: 0, bot: live ? w.BOTS[who]() : w.CLIMB(w.TOWERS[who], a0.clumsy ? { slow: [90, 14] } : null) };
+    const key = live ? 'fight' : 'tower'; if (!m.late || m.late.key !== key || tower && P.onGround && m.late.bot.i > 0 && P.y + P.h >= 12 * g.T - 2 && m.late.n++ > 240) m.late = { key: key, n: 0, bot: w.BOTS[who]() };
     const k2 = m.late.bot({ P, L, B, F: B.lb, T: g.T, solid: g.solid, tileAt: g.tileAt, f: m.f, cx: cx, feet: P.y + P.h }) || {}, was = m.late.was || {};
     m.mode = live ? 'crab' : 'shaft'; m.bossInfo = B.lb.st + ':h' + B.hits; m.dbg = { late: who, key: key, i: m.late.bot.i };
     if (k2.jump && !was.jump) input.jumpBuf = 8; if (k2.kick && !was.kick) input.fireBuf = 10; if (k2.down && !was.down && !P.onGround) input.slamBuf = 6; m.late.was = k2;
@@ -642,6 +642,7 @@ function pageInstall() {
     for (const B of S.bosses) {
       if (B.kind === 'mole' && cx > B.x0 && cx < B.x1 && B.state !== 'wait' && B.state !== 'friend') { mode = 'mole'; bossB = B; }
       if (B.kind === 'climb' && P.x + P.w > B.x0 && P.x < B.x1) { if (B.state === 'fight') { mode = 'cfight'; bossB = B; } else if (B.state === 'climb') { mode = 'climb'; bossB = B; } }
+      if (B.own && B.state === 'rise' && !P.dead && (m.ownT = (m.ownT || 0) + 1) > 90) { P.x = B.x0 + 20; P.y = B.summitY - P.h - 2; P.vx = P.vy = 0; m.ownT = 0; }   /* a world's own climb: app/tests/e2e/own-climbs.spec.ts climbs it with real keys; here he is lifted to its top */
       if (B.lb && lateBoss(g, m, B)) return m.lateDir;   /* the bosses of Worlds 12 to 15: a fight and a tower of their own each */
       if (B.kind === 'tide' && P.x + P.w > B.x0 && P.x < B.x1) {
         if (B.state === 'crab' && B.crab) { mode = 'crab'; bossB = B; }

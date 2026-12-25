@@ -127,6 +127,9 @@ test('Restart in a race asks once, and does not look like "Back on the road"', a
 for (const [game, go, where, start, say, names, own] of [['kart', '#kRace', '#kWhere', '#kGo', 'Pick a track', ['Bedroom Speedway', 'Bricktown Loop'], 'track'], ['smash', '#smCpu', '#smWhere', '#smGo', 'Pick a stage', ["Kinan's Bedroom", 'Brick City'], 'arena']] as [string, string, string, string, string, string[], string][]) {
   test(`page 1 of the choice says where it will be, and takes him there (${game})`, async ({ page }) => {
     await open(page); const here = () => page.locator(where);
+    if (game === 'smash') {   /* the first time: the newest stage he has opened; then the one he picked last */
+      await run(page, (k) => { k.smash.menu(); }); await page.locator(go).click(); await expect(here()).toHaveText('Birthday Cake Volcano'); await page.locator('.arenabtn[data-arena="0"]').evaluate((e: Any) => e.click());
+    }
     for (const [width, height] of SIZES) {
       await page.setViewportSize({ width, height }); await run(page, (k, g: string) => { k[g].menu(); }, game); await page.locator(go).click(); await page.waitForTimeout(200); const at = `${game} ${width}x${height}`;
       await expect(here(), at).toHaveText(names[0]); expect((await whole(page, [where, start, '.pickbtn'])).out, at + ': the place, the button and the five on page 1').toEqual([]); const first = await title(page), pages = (await whole(page, [])).pages;

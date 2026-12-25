@@ -824,7 +824,7 @@ window.KV_LOOKS.w14 = function (K) {
     /* 7, the gate: helpers load the truck */
     { const y = h; hole(224, y - 1, 170, 78, 1); { const x = 164; P.R(OUT, x, y - 44, 82, 36); P.R('#ffc83c', x + 1, y - 43, 80, 34); P.R('#fff0a0', x + 1, y - 43, 80, 3); P.R('#d8902c', x + 1, y - 18, 80, 5); P.R('#fffaf0', x + 1, y - 28, 80, 6); P.R(OUT, x + 82, y - 34, 28, 26); P.R('#ffc83c', x + 82, y - 33, 27, 24); P.R('#a8e0f8', x + 90, y - 31, 14, 10); P.R('#fff8c0', x + 105, y - 18, 4, 5); for (const q of [18, 90]) { P.disc(OUT, x + q, y - 8, 9); P.disc('#8a8098', x + q, y - 8, 5); P.disc('#d8d0e0', x + q, y - 8, 2); } } person(P, 146, y, '#ff8a3c', '#2a1a1c', { hat: '#ffffff' }); person(P, 292, y, '#ff8a3c', '#5a3424', { hat: '#ffffff' }); for (const [x, k] of [[22, 3], [340, 2], [372, 3]]) for (let q = 0; q < k; q++) { P.R(OUT, x, y - 18 - q * 18, 28, 18); P.R('#c88a50', x + 1, y - 17 - q * 18, 26, 16); P.R('#ffcc90', x + 1, y - 17 - q * 18, 26, 1); P.R('#8a5434', x + 1, y - 9 - q * 18, 26, 1); P.disc(['#3f9ad8', '#e8465a', '#4ab068'][q], x + 14, y - 9 - q * 18, 4); } for (let q = 0; q < 4; q++) { P.oval(OUT, 66 + q * 15, y - 62, 6, 5); P.oval('#ffd35c', 66 + q * 15, y - 62, 5, 4); P.R('#ffd35c', 59 + q * 15, y - 60, 14, 2); } lampO(110, 650); lampO(334, 650); }
   }
-  const dress148 = [{ at: [68, -33, 95, 11], deco: true, paint: watchTower }, { at: [45, 2, 46, 7], m: [1, 0, 1, 1], paint: obsidian }];
+  const dress148 = [{ at: [68, -33, 95, -25], deco: true, m: [0, 0, 0, 0], paint: (P, W) => watchTower(P, W, 720) /* the room at the top; the climb under it paints its own wall (index.html, THE WORLD CLIMBS) */ }, { at: [45, 2, 46, 7], m: [1, 0, 1, 1], paint: obsidian }];
 
   /* ======================= 14-fort THE JUNGLE TEMPLE: green morning light, mist, roots over everything ======================= */
   function jungleSky(P, w) { P.fadeV(0, -400, w, 592, [[0, '#1f6a80'], [0.5, '#3fa0a0'], [0.75, '#8ad4b4'], [0.9, '#d8f4c0'], [1, '#f8ffd0']], 42); sunny(P, Math.round(w * 0.24), 60, 15, '#fff0a0'); }
@@ -944,7 +944,7 @@ window.KV_LOOKS.w14 = function (K) {
     /* 7, amethyst, and two windows to the fire */
     { const y = h; for (const x of [96, w - 96]) cut(x, y - 44, 44, 28); for (const [x, s, c] of [[34, 1.2, '#a86ae0'], [158, 1, '#c88af0'], [200, 1.5, '#a86ae0'], [252, 1.3, '#e08ad8'], [292, 1, '#8a5ad0'], [414, 1.3, '#c88af0'], [96, 0.5, '#c88af0'], [350, 0.5, '#a86ae0']]) druse(P, x, y, s, c); }
   }
-  const dress14c = [{ at: [85, -33, 112, 11], deco: true, paint: gemHalls }, { at: [37, 2, 38, 7], m: [1, 0, 1, 1], paint: crystalPost }];
+  const dress14c = [{ at: [85, -33, 112, -25], deco: true, m: [0, 0, 0, 0], paint: (P, W) => gemHalls(P, W, 720) /* the room at the top; the climb under it paints its own wall (index.html, THE WORLD CLIMBS) */ }, { at: [37, 2, 38, 7], m: [1, 0, 1, 1], paint: crystalPost }];
 
   /* ======================= 14-secret CHICHEN ITZA: the first light on the great pyramid ======================= */
   function dawnSky(P, w) { P.fadeV(0, -400, w, 592, [[0, '#4a5ab0'], [0.45, '#7a80d0'], [0.7, '#d8a0d0'], [0.86, '#ffc0b0'], [1, '#ffe8a8']], 44); S.stars(P, 0, -390, w, 260, 40, 4); }

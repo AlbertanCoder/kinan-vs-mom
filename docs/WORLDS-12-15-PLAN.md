@@ -36,7 +36,9 @@ Candles become **ladoos**. Backdrops: Diwali lights, kites over the rooftops. Ch
 7. 12-6 KERALA BACKWATERS: houseboats, swimming, water foes.
 8. 12-7 THE TIGER RESERVE (Sundarbans): mangrove vines, a gentle tiger chase (it just wants to play).
 9. SECRET: THE TAJ AT MOONLIGHT (bonus: candles in the garden pools, the Taj Mahal backdrop).
-10. 12-8 MUMBAI MONSOON: **flood chase** up the city's rooftops.
+10. 12-8 MUMBAI MONSOON: up the **water wheels** (2026-12-25; it was a flood): ride a bucket, step off before it tips. The
+   castle has the same idea with levers that turn a wheel round. (Every climb: `tools/season2/climbs4.py` and index.html,
+   "THE WORLD CLIMBS".)
 11. CASTLE: THE GATEWAY — the **Monsoon Frog**, a giant frog in a flooding arena (rising water, lily pads); free Glitchy;
     the portal yanks him to Japan.
 
@@ -59,7 +61,7 @@ Candles become **sushi** (Amandeep's wish; she also asked for a kimono, so Annie
 9. SECRET: CHERRY BLOSSOM NIGHT (bonus).
 10. 13-8 MOUNT FUJI: the **avalanche chase** down and across the mountain.
 11. CASTLE: HIMEJI CASTLE — the **Samurai Armour** (an old suit of armour the glitch woke up; calmed, it bows and Kinan
-    bows back, Annie's idea); free Glitchy; the portal yanks him over the Pacific to Mexico.
+    bows back, Annie's idea), up the keep on **taiko drums and paper lanterns** (2026-12-25); free Glitchy; the portal yanks him over the Pacific to Mexico.
 
 ## World 14 — MEXICO (Shad's world)
 **Shad has always wanted to go to Mexico** (Shad, 2026-11-10) for the culture, the food and the history. In the game big
@@ -78,8 +80,8 @@ Dead marigolds, alebrije colours. Chase: **rising lava** in the volcano.
 7. 14-6 DAY OF THE DEAD PARADE: a fun, colourful night parade (marigolds, music), floats to ride.
 8. 14-7 THE CACTUS DESERT: wind, tumbleweeds, a road-runner race.
 9. SECRET: CHICHEN ITZA AT DAWN (bonus).
-10. 14-8 THE VOLCANO: the **rising lava chase** up the crater.
-11. CASTLE: THE CRATER'S HEART — the **Lava Iguana**; free Glitchy; the portal yanks him over the Atlantic to France.
+10. 14-8 THE VOLCANO: up the **geyser stairs** (2026-12-25; it was rising lava): stone heads show the order, then blow.
+11. CASTLE: THE CRATER'S HEART — the **Lava Iguana**, over geyser stairs whose order changes every round; free Glitchy; the portal yanks him over the Atlantic to France.
 
 ## World 15 — FRANCE (the Season 2 finale)
 (No romance angle: Shad, 2026-11-10.)
@@ -95,8 +97,8 @@ lights, lavender fields. Chase: **something big chasing** up the tower and throu
 7. 15-6 MONT-SAINT-MICHEL: the sea comes in fast round the island (a **tide chase** up the abbey's island town).
 8. 15-7 THE FRENCH ALPS: gliding from peak to peak, ski lifts.
 9. SECRET: THE ART MUSEUM AFTER DARK (bonus: paintings come to life).
-10. 15-8 THE EIFFEL TOWER: the big climb, **the Gargoyle chases** Kinan up the tower.
-11. CASTLE: THE PORTAL CORE — at the tower's top: the **Stone Gargoyle** calmed, then the portal's core: every move
+10. 15-8 THE EIFFEL TOWER: the big climb on **counterweight lifts and clockwork** (2026-12-25), the Gargoyle gliding across.
+11. CASTLE: THE PORTAL CORE — the same lifts, with the gargoyle himself as the counterweight; at the tower's top: the **Stone Gargoyle** calmed, then the portal's core: every move
     Kinan learned (crawl, ropes, dash kick, glide, wall jump, swim) in one last climb; Glitchy freed for good; the
     portal closes. The family flies home; a teaser for Worlds 16-22.
 

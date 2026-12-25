@@ -1,6 +1,6 @@
 /* THE CHECKS OF THE BOSSES OF WORLDS 12 TO 15 (index.html, "THE BOSSES OF WORLDS 12 TO 15"): put into the page with ?devtools=1 by app/tests/e2e/late-bosses.spec.ts and
    tools/s2-sweep.mjs. window.X: load a level, step the game a frame at a time with nothing but the keys a player has. window.BOTS: for every fight what a good player does,
-   from what can be seen on the screen. window.TOWERS and CLIMB: the way up each castle's tower, from foothold to foothold. Not part of the game (never loaded by index.html) */
+   from what can be seen on the screen. The ways up the castles are climbed by app/tests/e2e/own-climbs.robot.js. Not part of the game (never loaded by index.html) */
 window.X = (() => {
   const K = window.__k11; let W = null;
   const w = () => (W = K.petWorld()), I = () => w().input;
@@ -101,32 +101,4 @@ window.BOTS = {
     if (st === 'peck' || st === 'fly' && F.then === 'crumbs') { if (!P.onGround) { k[cx < F.x - 3 ? 'right' : cx > F.x + 3 ? 'left' : 'none'] = 1; return k; } const s = cx < F.x ? -1 : 1; if (go(F.x + s * 38, 5) && st === 'peck') { k.jump = 1; k[s < 0 ? 'right' : 'left'] = 1; } return k; }
     return k; }; },
   idle() { return () => ({}); }
-};
-/* a climb by waypoints: ['walk', k] ['up', k, row] (ladder or vine) ['hop', k, row] ['bar', k0, k1] ... ; k: columns from the tower's left wall */
-window.CLIMB = (steps, o) => { let i = 0, jh = 0, wait = 0, tr = [], t0 = 0; o = o || {}; const f = (c) => {
-  const { P, B } = c, k = {}, X0 = B.x0, s = steps[i], cx = c.cx, x = s ? X0 + s[1] * 16 + 8 : 0; f.i = i; if (!s) return k; t0++;
-  const go = (tol) => { const px = cx + (P.onGround ? P.vx * 3.2 : 0); if (Math.abs(cx - x) <= tol) return true; if (px < x - tol) k.right = 1; else if (px > x + tol) k.left = 1; return false; }; const next = () => { tr.push([i, t0]); i++; wait = 0; };
-  if (o.slow && (c.f % o.slow[0]) < o.slow[1]) return k;
-  if (s[0] === 'walk') { if (go(5)) next(); }
-  else if (s[0] === 'up') { const r = s[2] * 16; if (c.feet <= r + 1 && P.onGround) { next(); return k; } if (go(3) || P.s2climb) { k.left = k.right = 0; k.up = 1; } }
-  else if (s[0] === 'hop') { const r = s[2] * 16; if (P.onGround && Math.abs(c.feet - r) < 3 && Math.abs(cx - x) < (s[3] || 14)) { next(); return k; } go(4); if (P.onGround && c.feet > r + 3 && Math.abs(cx - x) < (s[4] || 60)) jh = 16; else if (P.onGround && Math.abs(c.feet - r) < 3 && !c.solid(Math.floor((cx + (k.right ? 14 : -14)) / 16), Math.floor((c.feet + 4) / 16)) && c.tileAt(Math.floor((cx + (k.right ? 14 : -14)) / 16), Math.floor((c.feet + 4) / 16)) !== 7) jh = 16; if (jh > 0) { k.jump = 1; jh--; } }
-  else if (s[0] === 'kick') { if (go(4)) next(); else if (P.onGround && Math.abs(P.vx) < 0.2 && t0 % 30 < 6) k.kick = 1; }   /* ['kick', k]: walk to k, through the boards in the way */
-  else if (s[0] === 'wind') {   /* ['wind', k, row, k2]: ride the wind at k up over the floor at row, glide to k2 */
-    const r = s[2] * 16, x2 = X0 + s[3] * 16 + 8; if (P.onGround && c.feet <= r + 3) { next(); return k; } if (P.onGround) { if (go(10)) { k.jump = 1; } return k; }
-    k.jump = 1; if (c.feet < r - 14) { if (cx < x2 - 4) k.right = 1; else if (cx > x2 + 4) k.left = 1; if (Math.abs(cx - x2) < 20) k.jump = 0; } else go(8); }
-  else if (s[0] === 'rope') {   /* ['rope', k, row, k2]: up the rope at k to over the floor at row, swing towards k2 and let go */
-    const r = s[2] * 16, x2 = X0 + s[3] * 16 + 8, R = P.s2rope;
-    if (!R) { if (P.onGround && c.feet <= r + 1) { next(); return k; } if (P.onGround) { if (go(5)) jh = 14; } else if (wait) { if (cx < x2) k.right = 1; else k.left = 1; } if (jh > 0) { k.jump = 1; jh--; } }
-    else { wait = 1; const d = x2 > cx ? 1 : -1; if (R.r > 60 && P.y > r - 74) k.up = 1; else { const w = R.om > 0 ? 1 : -1; if (w > 0) k.right = 1; else k.left = 1; const out = Math.sin(R.th) * R.r * Math.sign(x2 - R.ax); if (out > 26 && w === Math.sign(x2 - R.ax) && P.y + 16 < r - 6) { k.jump = 1; } } } }
-  else if (s[0] === 'bar') {   /* ['bar', k0, k1, row]: jump up into the bars at k0, hand over hand to k1 */
-    const x1 = X0 + s[2] * 16 + 8, d = x1 > x ? 1 : -1; if (P.onGround && (cx - x1) * d > -14 && c.feet <= s[3] * 16 + 4) { next(); return k; }
-    if (P.s2bar) { wait = 1; if (d > 0) k.right = 1; else k.left = 1; } else if (!wait) { if (go(5) && P.onGround) jh = 12; if (jh > 0) { k.jump = 1; jh--; } } else { if (d > 0) k.right = 1; else k.left = 1; if (P.onGround && c.feet > s[3] * 16 + 8) wait = 0; } }
-  else if (s[0] === 'fn') { const r = s[2](c, k, x, go); if (r === true) next(); else return r || k; }
-  return k; }; f.tr = tr; return f; };
-window.TOWERS = {
-  old: [['walk', 24], ['up', 24, 6], ['walk', 3], ['up', 3, 0], ['walk', 24], ['up', 24, -6], ['walk', 3], ['up', 3, -12], ['walk', 24], ['up', 24, -18], ['walk', 3], ['up', 3, -24]],
-  samurai: [['up', 25, 6], ['rope', 13, 0, 8], ['up', 2, -6], ['bar', 6, 23, -6], ['hop', 25, -9], ['hop', 21, -12], ['rope', 13, -18, 8], ['up', 1, -24]],
-  iguana: [['hop', 17, 9], ['hop', 22, 6], ['hop', 20, 3], ['hop', 17, 0], ['kick', 10], ['hop', 5, -3], ['hop', 6, -6], ['kick', 18], ['hop', 22, -9], ['hop', 21, -12], ['hop', 18, -15], ['hop', 15, -18], ['hop', 9, -21], ['up', 1, -24]],
-  gargoyle: [['wind', 21, 3, 17], ['wind', 4, -6, 9], ['wind', 22, -15, 18], ['up', 1, -24]],
-  frog: [['up', 25, 6], ['walk', 3], ['hop', 2, 3], ['hop', 3, 0], ['walk', 25], ['up', 25, -6], ['hop', 4, -6], ['hop', 2, -9], ['hop', 3, -12], ['up', 25, -18], ['up', 1, -24]]
 };
