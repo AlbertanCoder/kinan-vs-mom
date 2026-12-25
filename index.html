@@ -1402,6 +1402,25 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 @media (max-height:340px){.pickbtn:not(.kartpick) small:not(.pstats){display:none}.gcast small,.bempty .uipic{display:none}.bempty{padding:3px 10px}}
 @media (hover:none){.mhint{display:none}}
 /* <<< THE BIRTHDAY BOARD */
+/* KINAN'S ROOM (2026-12-25): one picture as big as the screen lets it be; the things in it are buttons that lie over it */
+.stat.nextup{position:relative;overflow:hidden;font:700 14px/1.2 var(--read);color:var(--text);cursor:pointer;min-width:0;max-width:230px;touch-action:manipulation}.stat.nextup span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nextup i{position:absolute;left:0;bottom:0;height:3px;width:var(--f,0%);background:var(--gold)}.nextup.can{border-color:var(--gold);color:var(--gold)}
+.treat-ico{display:inline-block;vertical-align:-3px;margin:-2px 4px -1px 0;image-rendering:pixelated}
+.more.nextbuy b{color:inherit}
+.shopcell{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:7px;min-width:0}.shopcell .mitem.big{min-height:0}#roomBtn{min-height:44px;padding:3px 8px 5px;font-size:15px}#roomBtn.can{box-shadow:inset 0 0 0 2px var(--gold)}
+.roomsign{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:54px;padding:6px 14px 8px;text-align:left;font:inherit;color:var(--text);cursor:pointer;background:#a83a78;border:3px solid var(--ink);border-image:var(--px) 1 / 3px;background-clip:padding-box;box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -5px 0 rgba(0,0,0,.26);touch-action:manipulation}
+.roomsign:hover{filter:brightness(1.1)}.roomsign:focus-visible,.rspot:focus-visible,.nextup:focus-visible{outline:4px solid #fff3b0;outline-offset:2px}.roomsign b{display:block;font:400 20px/1.1 var(--display);letter-spacing:.03em}.roomsign small{display:block;font:700 14px/1.2 var(--read)}.roomsign em{font-style:normal}
+.screen .shopcard.can small{color:#241a05;background:var(--gold);padding:1px 9px 2px;border-radius:3px}.screen .shopcard.save{position:relative}.screen .shopcard.save::after{content:'';position:absolute;left:8%;bottom:4px;height:3px;width:84%;background:linear-gradient(90deg,var(--gold) var(--f),rgba(0,0,0,.35) var(--f))}
+.roomscr .scrv{flex:1 1 0;min-height:0}.roomscr .scrc{display:flex;flex-direction:column;height:100%;gap:8px;padding:0}.roomscr .scrfoot{display:none}
+.roombox{position:relative;flex:1 1 0;min-height:0;overflow:hidden;border:3px solid var(--ink)}.roombox canvas{position:absolute;left:0;top:0;image-rendering:pixelated}.roomspots{position:absolute;inset:0}
+.rspot{position:absolute;padding:0;margin:0;background:none;border:0;cursor:pointer;touch-action:manipulation;color:#fff}
+.rspot::before{content:'';position:absolute;inset:-3px}.rspot i{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);white-space:nowrap;font:700 12px/1 var(--read);font-style:normal;padding:2px 4px;background:rgba(17,14,40,.82);color:#e9e6ff;border-radius:2px;pointer-events:none}.rspot i:empty{display:none}.rspot[data-id=scope] i{bottom:auto;top:24%}.rspot.can i{background:var(--gold);color:#241a05}
+.roombar{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;min-height:64px;padding:6px 10px;background:#11132b;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--panel2)}
+.roombar canvas{width:52px;height:52px;image-rendering:pixelated}.rbw b{display:block;font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em}.rbw span{display:block;font:700 15px/1.25 var(--read)}.rbw span b{display:inline;font:inherit;color:inherit}
+.rbgo{display:flex;align-items:center;gap:12px}.rbneed{position:relative;padding-bottom:7px;font:700 16px/1.1 var(--read);white-space:nowrap;color:var(--gold)}.rbneed .candle-ico{margin-left:7px}.rbneed u{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gold) var(--f),#2b2f63 var(--f))}
+.roombar .btn{min-height:48px;min-width:112px;padding:4px 14px 7px;font-size:17px;line-height:1.05}.roombar .btn[disabled]{opacity:1;--c:#2f7d45}.roombar .btn[aria-pressed=true]{--c:#2f7d45}
+.roomscr.slim>.scrhead{grid-template-columns:auto auto minmax(0,1fr);gap:8px;padding-bottom:5px}.slim>.scrhead h1.title{grid-column:auto}.slim>.scrhead h1.title .t2{font-size:15px;padding:3px 7px 4px;max-width:96px;line-height:1}.slim .roombar{min-height:0;padding:2px 8px;gap:2px 8px}.slim .roombar canvas{width:36px;height:36px}.slim .rbw b{font-size:15px}.slim .rbw span{font-size:13px;line-height:1.12}.slim .rbgo{gap:8px}.slim .rbneed{font-size:14px}.slim .roombar .btn{min-height:42px;min-width:84px;padding:3px 9px 5px;font-size:14.5px}.roomscr.slim .scrright{display:none}
+@media (max-width:640px) and (orientation:portrait){.roombar{grid-template-columns:auto minmax(0,1fr);min-height:132px;align-content:center}.rbgo{grid-column:1/-1;justify-content:space-between}.rbgo .btn{flex:0 1 auto;min-width:150px}.rbgo .rbneed[hidden]+.btn{flex:1}.nextup{display:none}}
 </style>
 </head>
 <body>
@@ -1413,6 +1432,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
     </div>
     <div class="hud-r">
       <span class="stat" id="cnt" title="Candles"><i class="candle-ico"></i><b>0</b></span>
+      <button class="stat nextup" id="nextUp" type="button" title="Kinan's room" hidden></button>
       <span class="stat" id="petStat" title="Pets" hidden></span>
       <span class="stat" id="scoreEl" title="Golden candles"><i class="candle-ico gold"></i><b>0</b></span>
       <button class="iconbtn menubtn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">☰</span> MENU</button>
@@ -1532,7 +1552,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
         <button class="mitem big go" id="resumeBtn" type="button">Resume</button>
         <button class="mitem big c-map" id="mapBtnP" type="button">World map</button>
         <button class="mitem big c-pets" id="petsBtnP" type="button">Pets</button>
-        <button class="mitem big c-shop" id="shopBtn" type="button">Shop</button>
+        <div class="shopcell"><button class="mitem big c-shop" id="shopBtn" type="button">Shop</button><button class="mitem c-shop" id="roomBtn" type="button">Kinan's room</button></div>
       </div>
       <div class="mgrid msmall" id="menuMore">
         <button class="mitem c-red" id="restartBtn" type="button" hidden>Restart level</button>
@@ -4684,7 +4704,8 @@ function clearMore() {
   if (!L || !L.authored || L.mine) return '';
   const out = []; if (L.golden) out.push(goldenHas(L.levelId) ? cIco(true, xLevel()) + ' Golden candle: yours!' : cIco(true, xLevel()) + ' The golden candle is still hiding here!');
   if (heartsLost === 0 && !deaths) out.push('♥ Not hurt once!');
-  return out.length ? '<br><span class="more">' + out.join(' &nbsp; ') + '</span>' : '';
+  const n = xLevel() ? null : nextBuy((progress.wallet || 0) + got);   /* what he saves for comes closer (2026-12-25) */
+  return (out.length ? '<br><span class="more">' + out.join(' &nbsp; ') + '</span>' : '') + (n ? '<br><span class="more nextbuy">' + cIco(false) + ' ' + nextWords(n) + '</span>' : '');
 }
 /* the goal: a non-blocking banner while Kinan keeps moving (Contract §4.1 —
    no results screen), a short victory lap, then back to the map */
@@ -4692,7 +4713,7 @@ function levelClear(banner) {
   L.cleared = true; L.clearT = 0; if (L.authored && !L.mine) xFlagDrop(L.levelId);
   if (L.levelId === 'xmas-24') xfilmWarm('ending');   /* (its film is fetched while he runs his lap) */
   P.inv = Math.max(P.inv, LEVEL_CLEAR_FRAMES + 30);   /* nothing can hurt him on the victory lap */
-  SFX.win();
+  SFX.win(); roomBoom();
   sparks(P.x + 5, P.y, 18, ['#f6c445', '#fff', '#ff6fae']);
   toastHold = 0;   /* the clear banner always wins over a prize message still showing */
   toast(banner || ('🎉 <b>LEVEL CLEAR!</b> ' + escAttr(levelTag(L.levelId) + ' · ' + L.levelName) + ' · ' + got + (got === 1 ? ' candle' : ' candles') + clearMore()), Math.round(LEVEL_CLEAR_FRAMES * 1000 / 60), true);
@@ -5304,7 +5325,8 @@ function worldMapScreen(o) {
     lookWarm((progress.wmap && progress.wmap.w) || 1);
     window.KINAN.mount(host, {
       world: spot.w, at: spot.at, bonus: spot.b, annotate: owAnnotate, words: owWords, onMove: o.replay ? () => {} : owMoved, onPlay: owPlay, need3D: owNeed3D,
-      candles: () => progress.wallet || 0, celebrate: o.celebrate, won: !!o.won, notice: o.escape || o.ending ? null : o.notice,
+      candles: () => progress.wallet || 0, celebrate: o.celebrate, won: !!o.won,
+      goal: () => { const n = innerWidth <= 640 && innerHeight > innerWidth ? nextBuy() : null; return n && { label: n.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase() + '  ' + (n.left ? n.left + ' MORE' : 'BUY IT!'), f: n.f }; },   /* what he saves for, where the top bar has no room for its sign (a phone held upright) */ notice: o.escape || o.ending ? null : o.notice,
       belt: () => { const r = beltRank(), b = beltOf(r); return { label: beltLabel(r).toUpperCase().replace(' · ', '  '), color: b.color, dark: b.dark, tip: b.tip || null, stripes: b.stripes }; }   /* taekwondo: the belt in the top bar */
     });
     /* JUMP TO A LEVEL (2026-11-10): JUMP beside PLAY opens Menu › Jump to a level */
@@ -10327,6 +10349,9 @@ function loadProgress() {
   out.won = !!out.won; out.sound = out.sound !== false; out.lite = !!out.lite; out.liteChosen = !!out.liteChosen;
   out.wallet = Math.max(0, Math.floor(Number(out.wallet) || 0)); out.totalCandles = Math.max(0, Math.floor(Number(out.totalCandles) || 0));
   for (const k of ['hat', 'outfit', 'trail']) if (typeof out[k] !== 'string') out[k] = DEFAULT_PROGRESS[k];
+  /* KINAN'S ROOM (2026-12-25): what he saves for, and the wishes he switched off. Both may be missing */
+  if (!(typeof p.roomGoal === 'string' && /^[a-z]{2,12}$/.test(p.roomGoal))) delete out.roomGoal;
+  { const o = {}; if (p.roomOff && typeof p.roomOff === 'object' && !Array.isArray(p.roomOff)) for (const k in p.roomOff) if (/^[a-z]{2,12}$/.test(k) && p.roomOff[k]) o[k] = 1; if (Object.keys(o).length) out.roomOff = o; else delete out.roomOff; }
   if (recovered) {
     const restored = writeProgressRecord(SAVE_KEY, out);
     setTimeout(() => toast(restored
@@ -10871,8 +10896,9 @@ function updHud() {
   if (!P) return;
   const hp = Math.max(0, P.hp), max = Math.max(1, P.max);
   setHearts(hp, max);
-  el.cnt.innerHTML = cIco(false, xLevel()) + '<b>' + got + '</b>';
-  el.cnt.title = got + ' of ' + (xLevel() ? Math.max(got, totalCandles) : totalCandles) + (xLevel() ? ' candy canes' : ' candles');
+  const tr = !xLevel() && L && L.s2 && TREAT_WORD[L.s2.treat] ? L.s2.treat : '';   /* Worlds 12 to 15 (2026-12-25): the picture is what he collects there; in his pocket and in the shop they are candles, like all the others */
+  el.cnt.innerHTML = (tr ? treatIco(tr) : cIco(false, xLevel())) + '<b>' + got + '</b>';
+  el.cnt.title = got + ' of ' + (xLevel() ? Math.max(got, totalCandles) : totalCandles) + (xLevel() ? ' candy canes' : tr ? ' ' + TREAT_WORD[tr] : ' candles');
   hudGold(false);
   /* taekwondo: in a level the button is always on — KICK, or POW (shoot) with the Confetti Blaster. A legacy stage keeps the old POW */
   const kickBtn = !!(L && L.authored) && (P.power !== 'popper' || shootoutOn());
@@ -10890,7 +10916,7 @@ function refreshMenuCounters(cane) {
   el.cnt.hidden = false; el.scoreEl.hidden = false;
   el.cnt.innerHTML = cIco(false, cane) + '<b>' + (progress.wallet || 0) + '</b>';
   el.cnt.title = (progress.wallet || 0) + (cane ? ' candy canes' : ' candles') + ' for the Party Shop';
-  hudGold(true, cane);
+  hudGold(true, cane); nextChip();
 }
 /* the HUD's golden candle (Shad's ruling: the old ★ becomes a golden candle). In an authored
    level: this level's golden candle (0/1); in a legacy stage: its 3 puzzle-room golden candles;
@@ -10904,6 +10930,8 @@ let xMenu = false;   /* THE MENU was opened inside a Christmas level: its shop t
 const shopX = () => curXmas() || xMenu && typeof backpackFrom === 'function';
 const caneShop = (h) => (curXmas() || xMenu ? caneWords(h) : h);   /* the shop and the backpack opened from Christmas sell for candy canes */
 const cIco = (gold, cane) => '<i class="candle-ico' + (gold ? ' gold' : '') + (cane ? ' cane' : '') + '"></i>';
+const TREAT_WORD = { ladoo: 'ladoos', sushi: 'pieces of sushi', dango: 'dango', churro: 'churros', croissant: 'croissants' }, TREAT_PIC = {};
+const treatIco = (k) => '<img class="treat-ico" alt="" width="14" height="16" src="' + (TREAT_PIC[k] || (TREAT_PIC[k] = picKeep('treat' + k, 14, 16, () => s2TreatPaint(k, 3, 4)).toDataURL())) + '">';
 const goldenHas = (id) => !!(progress.goldenCandles && progress.goldenCandles[id]);
 const goldenTotal = () => Object.keys(progress.goldenCandles || {}).filter((k) => !/^xmas-/.test(k)).length;   /* the main game's: a Christmas level's is shown on its own screen */
 function hudGold(menu, x) {
@@ -11364,6 +11392,7 @@ const UI_ART = {
   crown: [['#f6c445', 2, 8, 12, 5], ['#f6c445', 2, 4, 2, 4], ['#f6c445', 7, 3, 2, 5], ['#f6c445', 12, 4, 2, 4], ['#e8364b', 7, 9, 2, 2], ['#6fc8ff', 4, 9, 1, 2], ['#6fc8ff', 11, 9, 1, 2]],
   'look-old': [['#6fc8ff', 1, 2, 14, 12], ['#f4f1e8', 3, 4, 4, 2], ['#5fae4a', 1, 10, 14, 4], ['#a8703c', 1, 12, 14, 2]],
   'look-new': [['#5b3a8c', 1, 1, 14, 5], ['#e0679a', 1, 5, 14, 3], ['#ffb45e', 1, 8, 14, 3], ['#fff3b0', 6, 6, 4, 4], ['#ffd7e6', 2, 3, 4, 1], ['#ffd7e6', 3, 2, 2, 1], ['#3a2a5e', 11, 4, 3, 7], ['#3a2a5e', 12, 3, 1, 1], ['#ffd75e', 12, 6, 1, 1], ['#ffd75e', 12, 8, 1, 1], ['#3f8f5a', 1, 11, 14, 1], ['#6f4a34', 1, 12, 14, 3], ['#8fd06a', 2, 10, 4, 1]],
+  bed: [['#a8743a', 1, 3, 2, 12], ['#a8743a', 13, 7, 2, 8], ['#f4f1e8', 3, 7, 4, 3], ['#e8364b', 6, 8, 7, 4], ['#ff8a9a', 6, 8, 7, 1], ['#c98f1e', 3, 11, 10, 2], ['#f6c445', 9, 2, 3, 3], ['#fff3b0', 10, 1, 1, 5], ['#fff3b0', 8, 3, 5, 1]],
   menu: [['#f4f1e8', 2, 3, 12, 2], ['#f4f1e8', 2, 7, 12, 2], ['#f4f1e8', 2, 11, 12, 2]]
 };
 /* the Family Cup in gold, silver and bronze (cup1, cup2, cup3) */
@@ -11382,7 +11411,7 @@ const uiImg = (name) => '<img class="uipic" alt="" width="36" height="36" src="'
 function uiIco(q, url) { const e = typeof q === 'string' ? $(q) : q; if (e) { e.style.setProperty('--ico', 'url(' + url + ')'); e.classList.add('pi'); } }
 /* the pictures that never change */
 Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'home', restartBtn: 'again', movesBtn: 'spark', s2QuitBtn: 'flag', resetKartBtn: 'road',
-  mapBtnP: 'map', shopBtn: 'bag', xmasMenuBtn: 'tree', smashBtn: 'glove', kartBtn: 'kart', buildBtn: 'brick', classicBtn: 'stick', autoRunBtn: 'shoe', tiltBtnP: 'kart', snd: 'sound', voicesBtn: 'talk', subsBtn: 'words',
+  mapBtnP: 'map', shopBtn: 'bag', roomBtn: 'bed', xmasMenuBtn: 'tree', smashBtn: 'glove', kartBtn: 'kart', buildBtn: 'brick', classicBtn: 'stick', autoRunBtn: 'shoe', tiltBtnP: 'kart', snd: 'sound', voicesBtn: 'talk', subsBtn: 'words',
   fxBtn: 'spark', buzzBtn: 'buzz', padSizeBtn: 'pad', padLightBtn: 'pad', padUpBtn: 'pad', padBtnP: 'pad', moveSaveBtn: 'box', moveCopy: 'copy', moveEnter: 'pen', installBtnP: 'phone' }).forEach(([id, pic]) => uiIco('#' + id, uiPic(pic)));
 document.documentElement.style.setProperty('--lit', 'url(' + uiPic('candle') + ')'); document.documentElement.style.setProperty('--unlit', 'url(' + uiPic('out') + ')');
 /* the pictures and small lines that follow the save: his outfit, the pet beside him, the world he is in, his candles */
@@ -11395,7 +11424,7 @@ function uiDress(g) {
   $('#resumeBtn').dataset.sub = g ? 'Keep playing' : menuFrom === 'map' ? 'Back to the map' : 'Close the menu';
   $('#mapBtnP').dataset.sub = g && !(L && L.authored && !L.mine) ? '' : 'World ' + (wm ? wm.w : 1);
   $('#petsBtnP').dataset.sub = eq.length ? eq.map((id) => petName(id)).join(' + ') : 'Pick a cat and a dog';
-  $('#shopBtn').dataset.sub = caneShop(cm + (cm === 1 ? ' candle' : ' candles') + ' to spend');
+  { const n = nextBuy(); $('#shopBtn').dataset.sub = caneShop(cm + (cm === 1 ? ' candle' : ' candles') + ' to spend'); $('#roomBtn').classList.toggle('can', !!n && n.room && !n.left); }
   const n = $$('#menuMore .mitem').filter((b) => !b.hidden).length;
   $('#menuMore').style.setProperty('--n', n <= 4 ? Math.max(1, n) : n <= 6 ? 3 : 4);   /* how many in a row (the last row fills up) */
 }
@@ -11900,6 +11929,7 @@ $('#petsBtnP').addEventListener('click', () => {
   petsScreen(menuBackTo());
 });
 $('#shopBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); backpackScreen(back); });
+$('#roomBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); backpackFrom = back; roomScreen(back); });   /* (backpackFrom: the shop's own way back, and how a Christmas level's shop knows its words) */
 $('#howBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); if (kart || smash) { Music.play('title'); gameHow('howBack', kart ? 'Family Kart' : 'Family Brawl', kart ? KART_HOW() : BRAWL_HOW, back); } else howToScreen(back); });   /* in a race the race's own help, in a fight the fight's */
 $('#introBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); cutIntro({ replay: true, back: back }); });
 /* World 11: the ending again (it shows once the ending has been seen) */
@@ -13134,6 +13164,7 @@ function updateWorld() {
     if (boss === 'off' && !P.dead && overlap(P, pc)) { enterPuzzle(pc); return; }
   }
   if (progress.trail && progress.trail !== 'none' && !P.dead && (Math.abs(P.vx) > 0.6 || !P.onGround) && frame % 3 === 0) trailPart(progress.trail, P.x + 5 - P.face * 4, P.y + P.h - 4);
+  if ((progress.owned || []).length) roomTick();   /* KINAN'S ROOM: the wishes he can see in the levels */
   if (L.checkpoint && (!cpHit || L.fun && spawn.x < L.checkpoint.x) && P.x > L.checkpoint.x) {
     cpHit = true;
     spawn = { x: L.checkpoint.x, y: (L.checkpoint.ty - 1) * T };
@@ -24073,7 +24104,7 @@ function drawPets() {
     ctx.fillStyle = 'rgba(0,0,0,.22)';
     ctx.beginPath(); ctx.ellipse(sx + 6, sy + 9, 5, 1.6, 0, 0, 6.284); ctx.fill();
     ctx.globalAlpha = 0.95;
-    if (paperOn()) xTurnSprite(xTurn(c, c.x + 6, c.face || 1, false), PET_SPRITES[c.id], sx - 1, sy - 1); else drawSprite(PET_SPRITES[c.id], sx - 1, sy - 1, c.face || 1);
+    if (paperOn()) xTurnSprite(xTurn(c, c.x + 6, c.face || 1, false), petPic(c.id), sx - 1, sy - 1); else drawSprite(petPic(c.id), sx - 1, sy - 1, c.face || 1);
     ctx.globalAlpha = 1;
   });
   pets.dogs.forEach((d) => {
@@ -24081,7 +24112,7 @@ function drawPets() {
     const sx = Math.round(d.x - camX) + (d.s2climb ? (Math.floor(frame / 6) % 2 ? 1 : -1) : 0), sy = Math.round(d.y) + (d.s2swim ? Math.round(Math.sin(frame / 8) * 1.5) : 0);
     ctx.fillStyle = 'rgba(0,0,0,.22)';
     ctx.beginPath(); ctx.ellipse(sx + 7, sy + 10, 6, 1.8, 0, 0, 6.284); ctx.fill();
-    if (paperOn()) xTurnSprite(xTurn(d, d.x + 7, d.face || 1, false), PET_SPRITES[d.id], sx - 1, sy - 1); else drawSprite(PET_SPRITES[d.id], sx - 1, sy - 1, d.face || 1);
+    if (paperOn()) xTurnSprite(xTurn(d, d.x + 7, d.face || 1, false), petPic(d.id), sx - 1, sy - 1); else drawSprite(petPic(d.id), sx - 1, sy - 1, d.face || 1);
     if (d.dash) { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(sx + 2, sy - 2, 4, 1); }
   });
 }
@@ -27075,6 +27106,7 @@ function drawFrame() {
   if (!th.lk || th.mlook) drawDaylight(th);
   if (cy) { ctx.save(); ctx.translate(0, -cy); }
   if (hi) hi.light();   /* (before the warnings: they are never dimmed or changed) */
+  if (roomFly.length) roomFlies();
   drawParticles();
   if (L.arena) drawArenaTells();   /* B1: "!", "?", the STOMP arrow and the heart, never dimmed by a night tint */
   if (cy) ctx.restore();
@@ -27264,7 +27296,7 @@ function pagerFor(view) {
 }
 /* the title and the presents are ONE page (2026-12-23, the phone check: on an iPhone SE upright and on many phones sideways page 1 was the
    heading alone; no PLAY to be seen, no letter from Shad): a little too tall, everything on them gets a little smaller until it fits */
-const PAGE_ONE = '.titlewrap,.xpwrap,.ghome,.bempty,.overwrap', PAGE_LEAF = 'button,a,p,li,h1,h2,h3,form,canvas,img,svg,label,.xpwrap,.petcard,.shopcard';
+const PAGE_ONE = '.titlewrap,.xpwrap,.ghome,.bempty,.overwrap,.askscr', PAGE_LEAF = 'button,a,p,li,h1,h2,h3,form,canvas,img,svg,label,.xpwrap,.petcard,.shopcard';
 function pagerFit(P) {
   const c = P.content, v = P.view, ok = () => v.scrollHeight <= v.clientHeight + 1; if (c.style.zoom) c.style.zoom = ''; c.classList.remove('tight');
   if (v.clientHeight < 60 || !(c.matches(PAGE_ONE) || c.querySelector(PAGE_ONE))) return false;
@@ -38885,6 +38917,327 @@ function shopTap(id, from) {
   if (msg) toast(msg, 2600);   /* on any page, the message is seen */
 }
 
+/* ============================================================
+   KINAN'S ROOM (2026-12-25; a blind play-test: "the shop is bought out in World 5, after that candles are only hearts").
+   The Party Shop costs 2,030 candles in all; one careful walk through Worlds 1 to 15 finds about 23,000. The room is what they are
+   for: two souvenirs from each of the first ten worlds, one from each of the last five, and five big wishes that do something he can
+   see in the levels (the shoes, the pets' collars, the fireflies, the confetti; the last one is the family's portrait). A thing goes on
+   sale when its world's castle is beaten, and the prices rise all the way: the whole room is about two thirds of all there is to find
+   (app/tests/e2e/room-shop.spec.ts counts it again from the level files).
+   One picture: the house cut open, his room and the living room (side by side, or one above the other on a phone held upright), drawn
+   with rectangles like everything else. What he has bought stays in progress.owned as 'room:<id>', so an old save, a moved save and two
+   tabs at once need nothing new. Optional in the save: roomGoal (what he saves for), roomOff (a wish switched off).
+   A thing: id, castle, which room (0 his, 1 the living room), [x, y, w, h] in it, name, price, its words, paint(R, D, t, g, poke). R(colour, x, y, w, h) and
+   D(colour, x, y, r) paint inside its box; t: milliseconds; poke: 1 falling to 0 after he taps it. wish: does something in the levels.
+   ============================================================ */
+const ROOM_W = 176, ROOM_H = 112, RAINBOW = ['#ff5a6a', '#ffb02e', '#ffe35a', '#5ad06a', '#5ab8ff', '#c78aff'];
+const roomSay3 = (t, n, ms) => Math.floor(t / ms) % n;
+const ROOM = [
+  { id: 'dino', w: 1, b: 0, r: [5, 28, 24, 22], name: 'Brick dinosaur', price: 80, say: 'Straight from Brick City. Do NOT step on it.', paint(R) {
+    const g = '#3fae5a', l = '#7ad98a', d = '#2a7f42', y = '#f6c445';
+    R(g, 0, 10, 3, 4); R(g, 2, 12, 5, 4); R(g, 5, 9, 13, 8); R(l, 5, 9, 13, 1); R(y, 6, 7, 2, 2); R(y, 10, 7, 2, 2); R(y, 14, 7, 2, 2); R(g, 15, 3, 4, 8); R(g, 15, 1, 8, 5); R(l, 15, 1, 8, 1); R(d, 16, 0, 2, 1); R(d, 20, 0, 2, 1);
+    R(d, 9, 10, 1, 7); R(d, 14, 10, 1, 7); R(d, 5, 13, 13, 1); R(d, 15, 6, 4, 1); R(d, 6, 17, 4, 5); R(d, 13, 17, 4, 5); R(g, 6, 17, 3, 4); R(g, 13, 17, 3, 4); R('#1b1220', 20, 2, 2, 2); R('#ffffff', 20, 2, 1, 1); } },
+  { id: 'globe', w: 1, b: 0, r: [34, 28, 21, 22], name: 'Snow globe', price: 120, say: 'The prairies in winter. Tap it: a blizzard, and no shovelling!', paint(R, D, t, g, poke) {
+    D('#dff2ff', 10, 9, 9); D('#8fc4ec', 10, 9, 8); R('#ffffff', 4, 13, 13, 2); R('#ffffff', 5, 15, 11, 1); R('#ffffff', 7, 16, 7, 1);
+    R('#b3303e', 7, 6, 5, 8); R('#d8505e', 7, 6, 2, 8); R('#6a1f28', 8, 4, 3, 2); R('#b3303e', 12, 10, 4, 4); R('#ffd98a', 8, 8, 1, 1); R('#ffd98a', 10, 10, 1, 1);   /* a grain elevator */
+    const n = poke ? 16 : 6, v = poke ? 26 : 150; for (let k = 0; k < n; k++) { const x = 4 + (k * 7 + (poke ? Math.floor(t / 40) * (k % 2 ? 1 : 12) : 0)) % 13, y = 3 + (Math.floor(t / v) + k * 5) % 10; if ((x - 10) * (x - 10) + (y - 9) * (y - 9) < 50) R('#ffffff', x, y, 1, 1); }
+    R('#ffffff', 5, 4, 2, 1); R('#ffffff', 4, 5, 1, 2); R('#6b4226', 3, 17, 15, 4); R('#8a5a34', 3, 17, 15, 1); R('#f6c445', 8, 18, 5, 2); } },
+  { id: 'mask', w: 2, b: 0, r: [6, 53, 22, 21], name: 'Goalie mask', price: 140, say: 'The school goalie said: keep it. You earned it.', paint(R) {
+    R('#f4f1e8', 5, 1, 12, 17); R('#f4f1e8', 4, 3, 14, 12); R('#c9d3e4', 16, 4, 2, 11); R('#c9d3e4', 6, 17, 10, 1); R('#e8364b', 10, 1, 2, 5); R('#2a5bd7', 4, 9, 3, 2); R('#2a5bd7', 15, 9, 3, 2); R('#e8364b', 4, 11, 4, 1); R('#e8364b', 14, 11, 4, 1);
+    R('#1b1220', 6, 6, 4, 3); R('#1b1220', 12, 6, 4, 3); R('#aeb6c2', 8, 6, 1, 3); R('#aeb6c2', 13, 6, 1, 3); for (const x of [8, 10, 12]) R('#1b1220', x, 12, 1, 4); R('#1b1220', 10, 9, 2, 2); } },
+  { id: 'lab', w: 2, b: 0, r: [131, 47, 20, 18], name: 'Bubbling lab set', price: 170, say: 'From the science lab. Mom says: never on the carpet.', paint(R, D, t, g, poke) {
+    R('#dff2ff', 4, 1, 5, 8); for (let k = 0; k < 5; k++) R('#dff2ff', 3 - k * 0.5 | 0, 8 + k * 2, 7 + k, 2); R('#4ad07a', 2, 11, 9, 2); R('#4ad07a', 1, 13, 11, 5); R('#9af0b0', 2, 11, 9, 1); R('#ffffff', 4, 2, 1, 6);
+    for (let k = 0; k < (poke ? 6 : 3); k++) { const y = 15 - (Math.floor(t / (poke ? 60 : 160)) + k * 5) % 17; R(y > 10 ? '#d8ffe0' : '#9af0b0', 5 + (k * 3 + y) % 3, y, 1 + (y < 3 ? 1 : 0), 1 + (y < 3 ? 1 : 0)); }
+    R('#8a5a34', 12, 10, 8, 2); R('#8a5a34', 12, 16, 8, 2); for (const [x, c] of [[13, '#e8364b'], [16, '#5ab8ff'], [18, '#f6c445']]) { R('#dff2ff', x, 5, 2, 11); R(c, x, 9, 2, 7); } } },
+  { id: 'shoes', w: 2, b: 0, r: [76, 91, 23, 18], name: 'Light-up shoes', price: 400, wish: 'Coloured lights behind your feet, in every level!', say: '', paint(R, D, t, g, poke, on) {
+    R('#c2323e', 0, 9, 23, 9); R('#e8505e', 0, 9, 23, 2); R('#f4f1e8', 8, 12, 7, 4); R('#8f2430', 1, 7, 21, 2);
+    for (const x of [2, 12]) { R('#f4f1e8', x, 2, 4, 5); R('#f4f1e8', x, 4, 9, 3); R('#c9d3e4', x + 7, 5, 2, 2); R('#e8364b', x + 1, 3, 2, 1); R('#2a5bd7', x + 3, 4, 2, 1); for (let k = 0; k < 3; k++) R(on ? RAINBOW[(k * 2 + x + roomSay3(t, 6, poke ? 70 : 260)) % 6] : '#8a8a98', x + k * 3, 7, 3, 2); } } },
+  { id: 'pump', w: 3, b: 1, r: [84, 40, 22, 18], name: 'Little pumpjack', price: 200, say: "From Dad's work. It nods all day, so it agrees with everybody.", paint(R, D, t, g, poke) {
+    const n = Math.sin(t / (poke ? 90 : 520)) * 2.4; R('#5e6674', 1, 16, 20, 2); R('#aeb6c2', 1, 16, 20, 1); R('#e8364b', 9, 9, 2, 7); R('#e8364b', 12, 9, 2, 7); R('#a8222f', 8, 13, 7, 1); R('#f6c445', 17, 11, 4, 5); R('#c98f1e', 17, 15, 4, 1);
+    for (let i = 1; i < 21; i++) R('#e8364b', i, 7 + Math.round((i - 11) / 10 * n), 1, 2); const h = Math.round(-n); R('#e8364b', 0, 4 + h, 4, 7); R('#ff8a9a', 0, 4 + h, 1, 7); R('#1b1220', 1, 11 + h, 1, Math.max(1, 5 - h)); R('#f6c445', 10, 6, 3, 3); R('#5e6674', 18, 6 - h, 3, 5); } },
+  { id: 'moose', w: 3, b: 1, r: [149, 63, 22, 22], name: 'Cuddly moose', price: 230, say: 'The big bull moose, only softer. He takes the best seat.', paint(R, D, t, g, poke) {
+    const a = '#d8b07a', b = '#7a4a2a', h = poke > 0.5 ? -1 : 0; R(a, 0, 1 + h, 2, 5); R(a, 3, 0 + h, 2, 4); R(a, 1, 4 + h, 6, 2); R(a, 20, 1 + h, 2, 5); R(a, 17, 0 + h, 2, 4); R(a, 15, 4 + h, 6, 2); R(b, 4, 11, 14, 10); R('#a06a3e', 7, 14, 8, 6);
+    R(b, 6, 4 + h, 10, 9); R('#c49a6a', 5, 8 + h, 12, 5); R('#1b1220', 7, 9 + h, 1, 2); R('#1b1220', 14, 9 + h, 1, 2); R('#ffffff', 7, 5 + h, 3, 3); R('#ffffff', 12, 5 + h, 3, 3); R('#1b1220', 8, 6 + h, 2, 2); R('#1b1220', 12, 6 + h, 2, 2); R('#e8364b', 5, 13, 12, 2); R('#e8364b', 13, 15, 3, 4); R('#5a3420', 2, 18, 6, 4); R('#5a3420', 14, 18, 6, 4); R('#c49a6a', 3, 19, 3, 2); R('#c49a6a', 16, 19, 3, 2); } },
+  { id: 'burger', w: 4, b: 1, r: [8, 21, 29, 25], name: 'Burger sign', price: 260, glow: '#ff9a5a', say: "From Chenoa's restaurant. It hums when somebody is hungry.", paint(R, D, t, g, poke) {
+    const on = poke ? roomSay3(t, 2, 90) : t % 5200 > 160, c = (q) => (on ? q : '#5a4a6a'); R('#8a8a98', 6, 0, 1, 4); R('#8a8a98', 22, 0, 1, 4); R('#1b1438', 1, 3, 27, 21); R('#3a2a66', 1, 3, 27, 1); R('#3a2a66', 1, 23, 27, 1);
+    const o = c('#ffb84a'), r = c('#ff5a5a'), v = c('#6af08a'); R(o, 9, 6, 11, 1); R(o, 7, 7, 2, 1); R(o, 20, 7, 2, 1); R(o, 6, 8, 1, 3); R(o, 22, 8, 1, 3); R(o, 6, 11, 17, 1); for (const x of [10, 14, 18]) R(c('#fff3b0'), x, 8 + x % 4 / 2, 1, 1);
+    for (let x = 5; x < 24; x += 4) { R(v, x, 13, 2, 1); R(v, x + 2, 14, 2, 1); } R(r, 6, 16, 17, 2); R(o, 6, 19, 17, 1); R(o, 7, 20, 1, 1); R(o, 21, 20, 1, 1); R(o, 8, 21, 13, 1); } },
+  { id: 'pyramid', w: 4, b: 1, r: [147, 37, 24, 21], name: 'Pyramid lamp', price: 290, glow: '#ffe08a', say: 'Glass, like the pyramids by the river. It glows all night.', paint(R, D, t, g, poke) {
+    const a = 0.5 + 0.5 * Math.sin(t / (poke ? 80 : 700)); for (let y = 0; y < 18; y++) { const w = Math.max(1, Math.round(y * 1.05)); R('#7ad0f0', 10 - (w >> 1), 1 + y, w, 1); R('#4a9ad0', 10, 1 + y, Math.ceil(w / 2), 1); }
+    for (let y = 5; y < 18; y += 4) R('#dff6ff', 10 - (Math.round(y * 1.05) >> 1), 1 + y, Math.round(y * 1.05), 1); R('#dff6ff', 10, 1, 1, 18); R(a > 0.5 ? '#fff3b0' : '#ffd96a', 7, 11, 3, 4); R('#ffe08a', 12, 14, 3, 4);
+    for (let y = 0; y < 9; y++) R('#8fe0f8', 20 - (y >> 1), 10 + y, y + 1, 1); R('#fff3b0', 19, 15, 2, 3); R('#5e6674', 0, 19, 24, 2); R('#aeb6c2', 0, 19, 24, 1); } },
+  { id: 'boots', w: 5, b: 1, r: [113, 92, 21, 17], name: 'Cowboy boots', price: 310, say: 'From the big rodeo. The yee-haw you have to bring yourself.', paint(R, D, t, g, poke) {
+    for (const [x, b, h] of [[9, '#7a4522', poke > 0.6 ? 1 : 0], [0, '#a8602e', poke > 0.3 && poke < 0.7 ? 1 : 0]]) { R(b, x + 2, 1 - h, 6, 11); R(b, x + 2, 9 - h, 10, 5); R('#5a3018', x + 2, 14 - h, 10, 1); R('#5a3018', x + 2, 14 - h, 3, 3); R('#d8955a', x + 2, 1 - h, 6, 1); R('#f6c445', x + 4, 4 - h, 2, 2); R('#f6c445', x + 3, 5 - h, 4, 1); R('#d8955a', x + 8, 10 - h, 3, 1); } } },
+  { id: 'ferris', w: 5, b: 0, r: [153, 47, 20, 18], name: 'Little Ferris wheel', price: 340, say: 'It really turns. A very small cowboy rides it.', paint(R, D, t, g, poke) {
+    const a = t / (poke ? 260 : 1900); R('#8a96ac', 8, 8, 1, 10); R('#8a96ac', 11, 8, 1, 10); R('#5e6674', 4, 16, 12, 2);
+    for (let k = 0; k < 24; k++) R('#dfe5ee', Math.round(9.5 + Math.cos(k * 0.2618) * 7), Math.round(8 + Math.sin(k * 0.2618) * 7), 1, 1); for (let k = 0; k < 6; k++) { const c = Math.cos(a + k * 1.0472), s = Math.sin(a + k * 1.0472); for (let q = 2; q < 7; q += 2) R('#aeb6c2', Math.round(9.5 + c * q), Math.round(8 + s * q), 1, 1); R(RAINBOW[k], Math.round(8.5 + c * 7), Math.round(7 + s * 7), 3, 3); } R('#f6c445', 9, 7, 2, 2); } },
+  { id: 'beds', w: 5, b: 1, r: [53, 88, 60, 22], name: 'Beds for the pets', price: 700, wish: 'Everybody sleeps by the fire. In the levels they wear a red collar!', say: '', paint(R, D, t, g, poke, on, sil) {
+    const own = sil ? [] : PET_DEFS.filter((d) => ownsPet(d.id)), bed = (x, y, c) => { R(c[0], x + 1, y + 3, 17, 6); R(c[0], x, y + 4, 19, 4); R(c[1], x + 2, y + 3, 15, 2); R(c[2], x + 1, y + 8, 17, 1); };
+    [['#4a6ac0', '#aebcf0', '#2f4890'], ['#c2414f', '#ffc0c4', '#8a2a36'], ['#3f8a5a', '#b4e8c0', '#2a6040'], ['#8a5ac0', '#dcc0f8', '#5e3a90'], ['#c98a2e', '#ffe0a0', '#8f5e1a'], ['#3f9a9a', '#b4ecec', '#2a6a6a']].forEach((c, k) => {
+      const x = k < 3 ? 2 + k * 19 : (k - 3) * 20, y = k < 3 ? 2 : 12, d = own[k]; bed(x, y, c); if (!d) return; const im = petPic(d.id), up = Math.round(Math.sin(t / 700 + k) * 0.5 + 0.5) + (poke ? Math.round(Math.sin(poke * 9 + k) * 2 + 2) : 0);
+      g.drawImage(im, 0, 0, im.width, im.height - 2, x + 9 - (im.width >> 1), y + 6 - im.height + (up ? 0 : 1) - (poke ? up : 0), im.width, im.height - 2); R(c[0], x + 1, y + 5, 17, 3); R(c[2], x + 1, y + 8, 17, 1); }); } },
+  { id: 'skull', w: 6, b: 0, r: [131, 68, 20, 18], name: 'Dinosaur skull', price: 360, say: 'Only plaster. It still looks hungry.', paint(R, D, t, g, poke) {
+    const o = poke ? Math.round(Math.abs(Math.sin(t / 90)) * 2) : 0, c = '#efe6cc', d = '#c4b48c'; R(c, 7, 1, 12, 9); R(c, 0, 4, 9, 5); R(c, 9, 0, 8, 1); R(d, 7, 9, 12, 1); R('#1b1220', 11, 3, 4, 4); R('#1b1220', 2, 5, 2, 1); R('#1b1220', 7, 5, 2, 3); for (let x = 1; x < 13; x += 2) R('#ffffff', x, 9, 1, 2);
+    R(d, 15, 9, 4, 4 + o); R(c, 2, 12 + o, 15, 2); for (let x = 3; x < 13; x += 2) R('#ffffff', x, 11 + o, 1, 1); R('#6b4226', 9, 14 + o, 2, 2 - Math.min(1, o)); R('#6b4226', 4, 16, 13, 2); R('#8a5a34', 4, 16, 13, 1); } },
+  { id: 'egg', w: 6, b: 0, r: [131, 88, 20, 18], name: 'Dinosaur egg', price: 390, say: 'Warm. It wiggles now and then. That is probably nothing.', paint(R, D, t, g, poke) {
+    const q = t % 7000, x = q < 700 || poke ? Math.round(Math.sin(t / 45)) : 0, look = q > 700 && q < 2300; D('#e8dcb8', 10 + x, 9, 6); R('#e8dcb8', 6 + x, 1, 8, 5); R('#fff6dc', 7 + x, 2, 3, 3); R('#e8dcb8', 5 + x, 4, 10, 6); for (const [a, b, s] of [[6, 7, 2], [12, 5, 2], [9, 11, 2], [13, 10, 1], [10, 3, 1]]) R('#5aa86a', a + x, b, s, s);
+    if (look || poke) { R('#1b1220', 7 + x, 6, 7, 3); R('#1b1220', 6 + x, 7, 1, 1); R('#1b1220', 14 + x, 6, 1, 1); if (t % 900 > 120) { R('#ffe35a', 8 + x, 7, 2, 2); R('#ffe35a', 11 + x, 7, 2, 2); } }
+    R('#c79a3a', 1, 12, 18, 5); R('#e8c060', 0, 13, 20, 2); for (let k = 0; k < 7; k++) R(k % 2 ? '#8f6a20' : '#f0d488', 1 + k * 3, 13 + k % 3, 2, 1); } },
+  { id: 'whales', w: 7, b: 0, r: [62, 15, 31, 30], name: 'Whale mobile', price: 410, say: 'Three whales on strings, swimming round and round.', paint(R, D, t, g, poke) {
+    const a = t / (poke ? 220 : 1500); R('#c9d3e4', 15, 0, 1, 7); R('#a8743a', 4, 6, 23, 1); R('#8a5a34', 4, 7, 23, 1); [[0, 11], [2.1, 20], [4.2, 14]].forEach(([p, y], k) => { const s = Math.sin(a + p), x = Math.round(15 + s * 9), l = Math.cos(a + p) > 0; R('#c9d3e4', x, 8, 1, y - 8);
+      R('#26355e', x - 5, y, 10, 5); R('#26355e', x - 4, y - 1, 8, 1); R('#26355e', x - (l ? 0 : 1), y - 3, 2, 2); R('#ffffff', x - 4, y + 4, 8, 1); R('#ffffff', l ? x + 2 : x - 4, y + 1, 2, 1); R('#26355e', l ? x - 7 : x + 5, y, 2, 1); R('#26355e', l ? x - 7 : x + 6, y - 2, 1, 3); }); } },
+  { id: 'train', w: 7, b: 0, r: [2, 2, 52, 17], name: 'Little sky train', price: 430, say: 'It runs all the way around the room, right on time.', wide: 1, paint(R, D, t, g, poke, on, sil) {
+    const W0 = sil ? 52 : ROOM_W - 2, x0 = sil ? 3 : Math.round(t / (poke ? 9 : 26)) % (W0 + 56) - 52; R('#5e6674', 0, 14, W0, 2); R('#aeb6c2', 0, 14, W0, 1); for (let x = 6; x < W0; x += 20) R('#3b3f4a', x, 16, 2, 2);
+    for (let k = 0; k < 3; k++) { const x = x0 + k * 16; if (x > W0 - 1 || x < -15) continue; R('#1b1220', x - 1, 3, 17, 11); R('#eef2fa', x, 4, 15, 9); R('#2a7bd0', x, 10, 15, 2); R('#f6c445', x, 12, 15, 1); for (let q = 0; q < 3; q++) R('#5a4a8a', x + 2 + q * 4, 5, 3, 4); for (let q = 0; q < 3; q++) if ((q + k) % 3) R('#ffe08a', x + 2 + q * 4, 5, 3, 4); if (k === 2) R('#fff3b0', x + 14, 10, 2, 2); } } },
+  { id: 'raccoon', w: 8, b: 1, r: [62, 37, 20, 21], name: 'Cookie jar', price: 450, say: 'The raccoon guards the cookies. That is why there are none left.', paint(R, D, t, g, poke) {
+    const h = poke ? Math.round(Math.sin(poke * 3.1) * 4) : 0, a = '#9aa2b2', k = '#3b3f4a'; R(a, 3, 10, 14, 11); R('#c9d3e4', 3, 10, 2, 11); R(k, 3, 19, 14, 2); D('#d8a05a', 10, 15, 3); R('#6b4226', 9, 14, 1, 1); R('#6b4226', 11, 16, 1, 1); R('#1b1220', 3, 10, 14, h ? 1 : 0);
+    R(a, 3, 0 - h, 4, 4); R(a, 13, 0 - h, 4, 4); R('#e8b0b8', 4, 1 - h, 2, 2); R('#e8b0b8', 14, 1 - h, 2, 2); R(a, 3, 2 - h, 14, 8); R('#eef2fa', 3, 4 - h, 14, 1); R(k, 3, 5 - h, 5, 3); R(k, 12, 5 - h, 5, 3); R(k, 2, 6 - h, 16, 1); if (t % 3400 > 140) { R('#ffffff', 5, 5 - h, 2, 2); R('#ffffff', 13, 5 - h, 2, 2); R('#1b1220', 6, 6 - h, 1, 1); R('#1b1220', 13, 6 - h, 1, 1); } R('#eef2fa', 8, 7 - h, 4, 3); R('#1b1220', 9, 7 - h, 2, 1); } },
+  { id: 'tank', w: 8, b: 1, r: [5, 49, 34, 25], name: 'Fish tank', price: 470, glow: '#5ac8ff', say: 'Three fish from the glass tunnel. One of them just winked.', paint(R, D, t, g, poke) {
+    R('#3b3f4a', 0, 0, 34, 3); R('#5e6674', 0, 0, 34, 1); R('#1f6fb0', 1, 3, 32, 20); R('#3f9ad8', 1, 3, 32, 8); R('#8fd8ff', 1, 3, 32, 1); R('#d8b878', 1, 20, 32, 3); R('#f0dca0', 1, 20, 32, 1); R('#3b3f4a', 0, 23, 34, 2);
+    for (const [x, h] of [[4, 9], [6, 6], [27, 10], [29, 7]]) for (let y = 0; y < h; y++) R('#3fae5a', x + Math.round(Math.sin(t / 600 + y * 0.8 + x)), 19 - y, 1, 1); R('#c98a5a', 14, 16, 6, 4); R('#1b1220', 16, 18, 2, 2);
+    [['#ff8a3d', 6, 2300, 0], ['#f6c445', 11, 3100, 3], ['#e86aa8', 15, 2700, 5]].forEach(([c, y, v, p]) => { const s = Math.sin(t / (poke ? v / 6 : v) + p), x = Math.round(17 + s * 11), l = Math.cos(t / (poke ? v / 6 : v) + p) > 0; R(c, x - 2, y, 5, 3); R(c, l ? x - 4 : x + 3, y - 1, 2, 5); R('#ffffff', x, y, 1, 3); R('#1b1220', l ? x + 2 : x - 2, y, 1, 1); });
+    for (let k = 0; k < 3; k++) R('#dff6ff', 22 + k % 2, 18 - (Math.floor(t / 130) + k * 6) % 15, 1, 1); R('#ffffff', 2, 5, 1, 6); } },
+  { id: 'flies', w: 8, b: 0, r: [52, 61, 19, 23], name: 'Jar of fireflies', price: 900, glow: '#ffe97a', wish: 'Three of them fly along with you, in every level!', say: '', paint(R, D, t, g, poke, on) {
+    R('#a8743a', 5, 2, 10, 2); R('#6b4226', 5, 4, 10, 1); R('#8fb4c8', 3, 6, 13, 16); R('#5e8aa4', 4, 7, 11, 14); R('#3f6a4a', 4, 18, 11, 3); R('#5aa05a', 5, 16, 1, 3); R('#5aa05a', 9, 15, 1, 4); R('#5aa05a', 12, 16, 1, 3); R('#dff2ff', 4, 7, 1, 9); R('#8fb4c8', 4, 5, 11, 1);
+    for (let k = 0; k < 5; k++) { const b = Math.sin(t / 420 + k * 1.7) > -0.3; if (!b || !on && k) continue; R('#ffe97a', Math.round(9 + Math.sin(t / 900 + k * 2.4) * 4), Math.round(12 + Math.cos(t / 700 + k * 1.9) * 4), 2, 2); } } },
+  { id: 'robot', w: 9, b: 0, r: [153, 88, 20, 18], name: "Annie's robot", price: 490, say: 'Annie built it in one evening. It says: BEEP.', paint(R, D, t, g, poke) {
+    const w = poke || t % 6400 < 900 ? roomSay3(t, 2, 150) * 3 : 0; R('#aeb6c2', 9, 0, 1, 2); R(t % 1200 < 600 ? '#ff5a6a' : '#8a2a36', 8, 0, 3, 1); R('#e8ecf4', 4, 2, 12, 6); R('#1b2a4a', 5, 3, 10, 4); const b = t % 2900 > 130; R('#5af0e0', 7, b ? 4 : 5, 2, b ? 2 : 1); R('#5af0e0', 11, b ? 4 : 5, 2, b ? 2 : 1);
+    R('#2e9a95', 5, 9, 10, 6); R('#6ad8d0', 5, 9, 10, 1); R('#f6c445', 7, 11, 2, 2); R('#ff6fae', 11, 11, 2, 2); R('#e8ecf4', 2, 10, 3, 2); R('#e8ecf4', 15, 10 - w, 3, 2); R('#e8ecf4', 1, 11, 2, 3); R('#e8ecf4', 17, 8 - w, 2, 3); R('#3b3f4a', 3, 15, 14, 3); for (let k = 0; k < 4; k++) R('#8a96ac', 4 + k * 3, 16, 2, 1); } },
+  { id: 'scope', w: 9, b: 0, r: [98, 59, 28, 43], name: 'Telescope', price: 510, say: 'From here you can see every world. Well, almost.', paint(R, D, t, g, poke) {
+    const L0 = (c, x0, y0, x1, y1, w) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) R(c, Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), w, w); };
+    L0('#a8743a', 13, 18, 4, 41, 2); L0('#a8743a', 14, 18, 23, 41, 2); L0('#8a5a34', 14, 18, 14, 40, 2); R('#f6c445', 11, 16, 7, 4); L0('#2f4fa0', 4, 17, 21, 3, 6); L0('#5a7ad8', 5, 16, 21, 3, 2); L0('#f6c445', 19, 2, 21, 0, 7); L0('#dff2ff', 23, 1, 24, 2, 3); R('#1b2a4a', 1, 19, 5, 4); if (poke) R('#ffffff', 25, 1, 2, 2); } },
+  { id: 'butter', w: 10, b: 1, r: [116, 36, 24, 22], name: 'Butterfly flowers', price: 530, say: 'The butterflies come and go. They like it here.', paint(R, D, t, g, poke) {
+    R('#c4683a', 6, 15, 12, 7); R('#e08a5a', 5, 14, 14, 2); for (const [x, y, c] of [[7, 7, '#ff6fae'], [12, 5, '#f6c445'], [17, 8, '#b48af0']]) { R('#3f9a4a', x, y + 2, 1, 13 - y); R('#5ac06a', x + 1, y + 5, 2, 1); R(c, x - 2, y - 1, 5, 3); R(c, x - 1, y - 2, 3, 5); R('#fff3b0', x, y, 1, 1); }
+    [['#ff8a3d', 0, 1700], ['#5ab8ff', 3, 2300]].forEach(([c, p, v]) => { const x = Math.round(12 + Math.sin(t / (poke ? 200 : v) + p) * 9), y = Math.round(4 + Math.sin(t / (poke ? 130 : v * 0.6) + p) * 3), f = roomSay3(t + p * 90, 2, 130); R('#1b1220', x, y, 1, 3); R(c, x - 2 + f, y - 1, 2 - f, 3); R(c, x + 1, y - 1, 2 - f, 3); }); } },
+  { id: 'clock', w: 10, b: 1, r: [111, 9, 25, 25], name: 'Flower clock', price: 560, say: 'It tells the real time. Go on, check!', paint(R, D, t, g) {
+    for (let k = 0; k < 12; k++) { const a = k * 0.5236, x = Math.round(12 + Math.cos(a) * 9), y = Math.round(12 + Math.sin(a) * 9); D(['#ff6fae', '#f6c445', '#b48af0'][k % 3], x, y, 3); } D('#3f9a4a', 12, 12, 8); D('#fff6e0', 12, 12, 7); for (const [x, y] of [[12, 6], [18, 12], [12, 18], [6, 12]]) R('#8a5a34', x, y, 1, 1);
+    const d = new Date(), h = (d.getHours() % 12 + d.getMinutes() / 60) * 0.5236, m = d.getMinutes() * 0.10472; for (let q = 0; q < 4; q++) R('#1b1220', Math.round(12 + Math.sin(h) * q), Math.round(12 - Math.cos(h) * q), 1, 1); for (let q = 0; q < 6; q++) R('#b3303e', Math.round(12 + Math.sin(m) * q), Math.round(12 - Math.cos(m) * q), 1, 1); } },
+  { id: 'confetti', w: 10, b: 1, r: [145, 90, 27, 19], name: 'Confetti cannon', price: 1000, wish: 'BOOM! Confetti rains down on every LEVEL CLEAR!', say: '', paint(R, D, t, g, poke) {
+    const k = poke > 0.7 ? 1 : 0; for (let i = 0; i < 16; i++) { R('#8a4ac0', 6 + i - k, 9 - Math.round(i * 0.45) + k, 2, 8 - Math.round(i * 0.1)); R('#b48af0', 6 + i - k, 9 - Math.round(i * 0.45) + k, 2, 2); } R('#f6c445', 20 - k, 1 + k, 3, 9); R('#f6c445', 11 - k, 6 + k, 2, 9); R('#fff3b0', 15 - k, 7 + k, 2, 2); R('#6b4226', 2, 14, 14, 3); D('#a8743a', 8, 14, 4); D('#f6c445', 8, 14, 1); for (const [a, b] of [[8, 11], [8, 17], [5, 14], [11, 14]]) R('#6b4226', a, b, 1, 1);
+    for (let i = 0; i < 3; i++) R(RAINBOW[i * 2], 23 + i, 1 + i * 2, 1, 1); } },
+  { id: 'glitch', w: 11, b: 0, r: [153, 68, 20, 18], name: "Glitchy's night light", price: 650, glow: '#8a7bff', say: 'He made it himself, out of a very small portal. Beep!', paint(R, D, t, g, poke) {
+    const s = roomSay3(t, 3, poke ? 60 : 300); D('#4a2fae', 10, 7, 8); D(['#8a7bff', '#a08cff', '#7a6af0'][s], 10, 7, 7); D('#2a1a6a', 10, 7, 5); g.drawImage(SP.glitchyStand, 0, 0, 16, 11, 2 + (poke ? s - 1 : 0), 3, 16, 11); R('#5af0e0', 1 + s * 6, 3 + s * 3, 2, 1); R('#ff3df0', 16 - s * 5, 10 - s * 3, 2, 1); R('#3b3f4a', 3, 14, 14, 4); R('#8a96ac', 3, 14, 14, 1); R('#5af0e0', 9, 16, 2, 1); } },
+  { id: 'lamps', w: 12, b: 1, r: [2, 2, 52, 17], name: 'Festival lamps', price: 700, say: "Marigolds and little oil lamps, from Annie's village.", wide: 1, paint(R, D, t, g, poke, on, sil) {
+    const W0 = sil ? 52 : ROOM_W - 4, n = sil ? 2 : 7, seg = W0 / n; for (let k = 0; k < n; k++) for (let i = 0; i < seg; i += 3) { const f = i / seg, y = 1 + Math.round(Math.sin(f * Math.PI) * 6), x = Math.round(k * seg + i); R(Math.round(i / 3) % 2 ? '#ff9a2e' : '#ffd23a', x, y, 3, 3); R('#fff0a0', x + 1, y + 1, 1, 1); }
+    for (let k = 0; k <= n; k++) { const x = Math.min(W0 - 7, Math.max(1, Math.round(k * seg) - 3)), fl = (roomSay3(t + k * 170, 3, 140) - 1) * (poke ? 2 : 1); R('#8a5a34', x + 3, 3, 1, 6); R('#c4683a', x, 12, 7, 3); R('#8f4420', x + 1, 15, 5, 1); R('#ff8a3d', x + 2, 9, 3, 3); R('#fff3b0', x + 3 + (fl > 0 ? 1 : 0) - (fl < 0 ? 1 : 0), 8, 1, 3); } } },
+  { id: 'lantern', w: 13, b: 1, r: [148, 3, 22, 32], name: 'Paper lantern', price: 750, glow: '#ff8a5a', say: 'Warm light from a small street in Japan.', paint(R, D, t, g, poke) {
+    const s = Math.round(Math.sin(t / (poke ? 120 : 1300)) * (poke ? 2 : 1)); R('#3b2618', 10, 0, 1, 5); R('#3b2618', 6 + s, 4, 10, 2); const h = [5, 7, 8, 9, 10, 10, 10, 10, 10, 10, 10, 9, 9, 8, 7, 6, 5]; h.forEach((w, y) => { R(y % 4 === 3 ? '#c23a2e' : '#ef5a3e', 11 + s - w, 6 + y, w * 2, 1); R(y % 4 === 3 ? '#e07a4a' : '#ffb06a', 11 + s - (w >> 1), 6 + y, w, 1); }); R('#ffe0a0', 9 + s, 10, 4, 8);
+    R('#3b2618', 6 + s, 23, 10, 2); R('#f6c445', 10 + s, 25, 2, 2); R('#e8364b', 10 + s, 27, 2, 5); } },
+  { id: 'pinata', w: 14, b: 0, r: [139, 3, 30, 35], name: 'Piñata', price: 800, say: 'Full of candy. Go ahead, tap it!', paint(R, D, t, g, poke) {
+    const s = Math.round(Math.sin(t / (poke ? 80 : 1500)) * (poke ? 3 : 1)), c = ['#ff5a9a', '#f6c445', '#3fb8e8', '#6ad06a', '#ff8a3d']; for (let y = 0; y < 13; y++) R('#c9d3e4', 14 + Math.round(s * y / 13), y, 1, 1);
+    for (let y = 0; y < 10; y++) R(c[(y >> 1) % 5], 5 + s, 14 + y, 17, 1); for (let y = 0; y < 9; y++) R(c[((y >> 1) + 2) % 5], 19 + s, 7 + y, 5, 1); for (let y = 0; y < 6; y++) R(c[((y >> 1) + 4) % 5], 20 + s, 6 + y, 9, 1); R('#3fb8e8', 20 + s, 1, 2, 5); R('#ff5a9a', 24 + s, 2, 2, 4); R('#1b1220', 24 + s, 8, 2, 2); R('#ffffff', 24 + s, 8, 1, 1);
+    for (const [x, k] of [[5, 0], [9, 1], [15, 2], [19, 3]]) for (let y = 0; y < 8; y++) R(c[((y >> 1) + k) % 5], x + s, 24 + y, 3, 1); R('#ff8a3d', 2 + s, 14, 3, 2); R('#ff5a9a', 1 + s, 16, 2, 5); for (let x = 6; x < 22; x += 3) R('#ffffff', x + s, 17, 1, 1); } },
+  { id: 'tower', w: 15, b: 1, r: [40, 47, 20, 57], name: 'Little iron tower', price: 850, glow: '#ffd27a', say: 'All lit up, like a night in Paris.', paint(R, D, t, g, poke) {
+    const n = roomSay3(t, 4, poke ? 70 : 420); for (let y = 3; y < 56; y++) { const f = (y - 3) / 53, w = Math.max(1, Math.round(0.8 + Math.pow(f, 2.1) * 9)); if (y > 44) { const a = Math.round(Math.sqrt(Math.max(0, 1 - Math.pow((56 - y) / 12, 2))) * 5); R('#b08a5a', 10 - w, y, Math.max(2, w - a), 1); R('#8a6a42', 10 + a, y, Math.max(2, w - a), 1); } else { R('#b08a5a', 10 - w, y, w, 1); R('#8a6a42', 10, y, w, 1); if (y % 3 === 0 && w > 2) R('#5e4428', 11 - w, y, w * 2 - 2, 1); } }
+    R('#d8b47a', 5, 42, 10, 2); R('#d8b47a', 7, 26, 6, 2); R('#fff3b0', 9, 0, 2, 3); for (let k = 0; k < 12; k++) { const y = 6 + k * 4, w = Math.round(0.8 + Math.pow((y - 3) / 53, 2.1) * 9); if ((k + n) % 4) R('#ffe9a0', k % 2 ? 9 - w + 1 : 9 + w - 1, y, 1, 1); } R('#5e6674', 0, 55, 20, 2); } },
+  { id: 'portrait', w: 15, b: 1, r: [66, 3, 38, 34], name: 'The family portrait', price: 1200, say: 'Painted in France. Everybody is in it, even the pets.', paint(R, D, t, g, poke, on, sil) {
+    const G0 = !sil && roomDone(), f = G0 ? ['#f6c445', '#fff3b0', '#c98f1e'] : ['#8a5a34', '#b0784a', '#5e3a20']; R(f[2], 0, 0, 38, 34); R(f[0], 0, 0, 37, 33); R(f[1], 0, 0, 37, 1); R(f[1], 0, 0, 1, 33); R(f[2], 3, 3, 32, 28); R('#e8c890', 4, 4, 30, 26); R('#cfa86a', 4, 18, 30, 12); if (sil) return;
+    g.save(); g.beginPath(); g.rect(4, 4, 30, 26); g.clip(); for (const [q, x, y] of [['dStand', 1, 5], ['cStand', 11, 4], ['sStand', 21, 5], ['mStand', 2, 14], ['annieStand', 20, 14], ['kStand', 11, 15]]) { const im = q === 'kStand' ? kinanSprites(progress.outfit).kStand : SP[q]; g.drawImage(im, x, y + (poke && roomSay3(t + x * 40, 2, 130) ? -1 : 0)); } g.restore();
+    const e = roomSay3(t, 40, 90); if (G0) { R('#ffffff', 1 + e % 36, 1, 2, 1); for (const [x, y] of [[0, 0], [35, 0], [0, 31], [35, 31]]) R('#fff3b0', x, y, 3, 3); } } }
+];
+const ROOM_BY = {}; ROOM.forEach((q) => { ROOM_BY[q.id] = q; });
+const ROOM_BIG = { shoes: 'A big wish', beds: 'A big wish', flies: 'A big wish', confetti: 'A big wish', portrait: 'The biggest wish of all' };
+const roomHas = (id) => ownsItem('room:' + id), roomOpen = (q) => !!(progress.levelsBeaten || {})[q.w + '-castle'];
+const roomN = () => ROOM.filter((q) => roomHas(q.id)).length, roomDone = () => roomN() === ROOM.length;
+const roomOn = (id) => roomHas(id) && !(progress.roomOff || {})[id];   /* a wish he has, and has not switched off */
+/* what the next candles are for: the thing he picked to save for, or the cheapest one on sale. Before the first castle, and while everything on sale is his, the cheapest thing in the
+   Party Shop. have: what is in his pocket (and what he has just collected). Nothing left to buy: null */
+function nextBuy(have) {
+  have = have == null ? progress.wallet || 0 : have; const sale = ROOM.filter((q) => roomOpen(q) && !roomHas(q.id)), low = (a) => a.slice().sort((x, y) => x.price - y.price)[0];
+  const q = sale.find((x) => x.id === progress.roomGoal) || low(sale) || low(SHOP.filter((x) => !ownsItem(x.id))); if (!q) return null;
+  return { id: q.id, name: q.name, price: q.price, left: Math.max(0, q.price - have), f: Math.min(1, have / q.price), room: !!ROOM_BY[q.id] };
+}
+const nextWords = (n) => escAttr(n.name) + ': ' + (n.left ? '<b>' + n.left + '</b> more' : 'you can buy it!');
+/* the small sign beside the candles on the title, the map and the shop: "Snow globe: 120 more". A tap on it opens the room */
+function nextChip() {
+  const e = $('#nextUp'), n = curScreen !== 'title' && !owOn || curXmas() ? null : nextBuy(); e.hidden = !n; if (!n) return;
+  const h = '<span>' + nextWords(n) + '</span><i style="--f:' + Math.round(n.f * 100) + '%"></i>'; if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; } e.classList.toggle('can', !n.left);
+}
+$('#nextUp').addEventListener('click', () => { AudioSys.init(); SFX.click(); roomScreen(owOn ? worldMapScreen : titleScreen); });
+/* ---- in the levels ---- */
+const PET_COLLAR = {};
+function petPic(id) {   /* the pets' beds: a red collar with a bell */
+  if (!roomOn('beds')) return PET_SPRITES[id]; if (PET_COLLAR[id]) return PET_COLLAR[id];
+  const s = PET_SPRITES[id], c = document.createElement('canvas'); c.width = s.width; c.height = s.height; const g = c.getContext('2d'); g.drawImage(s, 0, 0);
+  const R = (q, x, y, w, h) => { g.fillStyle = q; g.fillRect(x, y, w, h); }; if (petDef(id).kind === 'cat') { R('#e8364b', 3, 7, 7, 1); R('#f6c445', 6, 7, 2, 2); } else { R('#e8364b', 8, 6, 2, 3); R('#e8364b', 9, 7, 3, 1); R('#f6c445', 10, 8, 2, 2); }
+  return (PET_COLLAR[id] = c);
+}
+let roomFly = [], roomStep = 0;
+/* every tick of a level: the shoes' lights behind his feet, the three fireflies that go where he goes */
+function roomTick() {
+  if (roomOn('shoes') && !P.dead && P.onGround && Math.abs(P.vx) > 0.5 && ++roomStep % 4 === 0) part(P.x + 5 - P.face * 5, P.y + P.h - 2, { vx: 0, vy: 0, g: 0, life: 34, max: 34, size: 3, color: RAINBOW[(roomStep >> 2) % 6], glow: true, more: 1 });
+  if (roomOn('confetti') && L.cleared && L.clearT < 110 && frame % 3 === 0) for (let k = 0; k < 3; k++) roomConfetti(camX + rand(0, W), camY - 6, rand(-0.5, 0.5), rand(0.4, 1.2));
+  if (!roomOn('flies')) { roomFly = []; return; }
+  for (let k = 0; k < 3; k++) {
+    const a = frame / (46 + k * 9) + k * 2.1, x = P.x + 5 - P.face * 13 + Math.cos(a) * (11 + k * 3), y = P.y - 7 + Math.sin(a * 1.7) * 8 - k * 3, f = roomFly[k] || (roomFly[k] = { x: x, y: y });
+    if (Math.abs(x - f.x) + Math.abs(y - f.y) > 180) { f.x = x; f.y = y; } f.x += (x - f.x) * (0.07 + k * 0.015); f.y += (y - f.y) * (0.07 + k * 0.015);
+  }
+}
+function roomFlies() { roomFly.forEach((f, k) => { const x = Math.round(f.x - camX), y = Math.round(f.y), b = 0.55 + 0.45 * Math.sin(frame / 13 + k * 2); ctx.globalAlpha = 0.22 * b; ctx.fillStyle = '#ffe97a'; ctx.fillRect(x - 3, y - 2, 7, 5); ctx.fillRect(x - 2, y - 3, 5, 7); ctx.globalAlpha = 0.5 + 0.5 * b; ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); ctx.fillStyle = '#fffbe0'; ctx.fillRect(x, y, 1, 1); ctx.globalAlpha = 1; }); }
+const roomConfetti = (x, y, vx, vy) => part(x, y, { vx: vx, vy: vy, g: 0.035, drag: 0.985, life: ri(70, 110), max: 110, size: ri(2, 3), color: pick(RAINBOW) });
+function roomBoom() {   /* LEVEL CLEAR: both corners of the picture go BOOM */
+  if (!roomOn('confetti')) return; SFX.thud(); SFX.pop();
+  for (const s of [0, 1]) for (let k = 0; k < 44; k++) roomConfetti(camX + (s ? W - 4 : 4), P.y + P.h - 6, (s ? -1 : 1) * rand(0.8, 4.4), rand(-5.4, -1.8));
+}
+/* ---- the picture ---- */
+const roomPen = (g, ox, oy) => { const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(ox + Math.round(x), oy + Math.round(y), Math.round(w), Math.round(h)); }; return { R: R, D: (c, x, y, r) => { for (let q = -r; q <= r; q++) { const w = Math.round(Math.sqrt(r * r + r * 0.6 - q * q)); if (w > 0) R(c, x - w, y + q, w * 2 + 1, 1); } } }; };
+let roomPad = null;
+/* one thing, with the dark edge everything in the game has. look: '' as it is, else the one colour of its shadow on the wall */
+function roomThing(g, q, x, y, t, poke, look) {
+  const wide = q.wide && !look, w = (wide ? ROOM_W : q.r[2]) + 4, h = q.r[3] + 6; if (!roomPad) roomPad = [0, 1].map(() => document.createElement('canvas').getContext('2d'));
+  const [a, b] = roomPad; for (const c of [a, b]) if (c.canvas.width < w || c.canvas.height < h) { c.canvas.width = Math.max(w, c.canvas.width); c.canvas.height = Math.max(h, c.canvas.height); }
+  a.setTransform(1, 0, 0, 1, 0, 0); a.globalAlpha = 1; a.clearRect(0, 0, a.canvas.width, a.canvas.height); a.save(); a.translate(2, 4); const p = roomPen(a, 0, 0); q.paint(p.R, p.D, t, a, poke || 0, look ? false : !q.wish || roomOn(q.id) || t === 0, !!look); a.restore();
+  b.globalCompositeOperation = 'copy'; b.drawImage(a.canvas, 0, 0); b.globalCompositeOperation = 'source-in'; b.fillStyle = look || '#1b1220'; b.fillRect(0, 0, b.canvas.width, b.canvas.height); b.globalCompositeOperation = 'source-over';
+  const put = (c, dx, dy) => g.drawImage(c.canvas, 0, 0, w, h, x - 2 + dx, y - 4 + dy, w, h);
+  if (look) { put(b, 0, 0); return; } for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) put(b, dx, dy); put(a, 0, 0);
+}
+/* the two empty rooms, painted once each */
+const ROOM_BACK = {};
+function roomBack(b, snow) {
+  const key = b + (snow ? 'x' : ''); if (ROOM_BACK[key]) return ROOM_BACK[key];
+  const c = document.createElement('canvas'); c.width = ROOM_W; c.height = ROOM_H; const g = c.getContext('2d'), { R, D } = roomPen(g, 0, 0), wall = b ? ['#8a4f52', '#955a5a', '#a86a62'] : ['#3f5296', '#4a5fa6', '#5d74ba'];
+  R(wall[0], 0, 0, ROOM_W, 90); if (b) for (let x = 0; x < ROOM_W; x += 12) R(wall[1], x, 0, 6, 90); else for (let y = 4; y < 88; y += 12) for (let x = (y / 12 | 0) % 2 * 8 + 3; x < ROOM_W; x += 16) { R(wall[2], x, y, 1, 1); R(wall[1], x - 1, y, 1, 1); R(wall[1], x + 1, y, 1, 1); R(wall[1], x, y - 1, 1, 1); R(wall[1], x, y + 1, 1, 1); }
+  R('rgba(20,10,40,.22)', 0, 0, ROOM_W, 3); R('#f0dcc0', 0, 87, ROOM_W, 4); R('#c4a884', 0, 90, ROOM_W, 1); for (let y = 91; y < ROOM_H; y += 5) { R(y % 2 ? '#a8693c' : '#b27242', 0, y, ROOM_W, 5); R('#8a5230', 0, y + 4, ROOM_W, 1); for (let x = (y * 7) % 34; x < ROOM_W; x += 34) R('#8a5230', x, y, 1, 4); }
+  const wood = (x, y, w, h) => { R('#1b1220', x - 1, y - 1, w + 2, h + 2); R('#a8743a', x, y, w, h); R('#c8945a', x, y, w, 1); R('#7a4f26', x, y + h - 1, w, 1); };
+  if (!b) {
+    R('#1b1220', 97, 21, 30, 38); R('#f0dcc0', 98, 22, 28, 36); R('#16204e', 100, 24, 24, 31); R('#24326e', 100, 40, 24, 15); for (const [x, y] of [[103, 27], [109, 33], [117, 28], [121, 37], [105, 41], [113, 44]]) R('#ffffff', x, y, 1, 1); D('#fff3c4', 118, 31, 3); if (snow) { R('#dfeaff', 100, 51, 24, 4); R('#ffffff', 100, 51, 24, 1); } else { R('#2f6b3a', 100, 51, 24, 4); }
+    R('#f0dcc0', 111, 24, 2, 31); R('#f0dcc0', 100, 39, 24, 2); R('#e8505e', 96, 20, 32, 3); for (const x of [94, 123]) { R('#c2323e', x, 21, 7, 39); R('#e8505e', x + 1, 21, 2, 39); R('#8f2430', x + 5, 21, 1, 39); }   /* the window over the telescope's place */
+    wood(4, 50, 54, 3);   /* the shelf over the bed */
+    R('#1b1220', 1, 73, 50, 33); R('#7a4f26', 2, 74, 4, 31); R('#a8743a', 2, 74, 2, 31); R('#7a4f26', 47, 86, 4, 19); R('#e8ecf4', 6, 82, 41, 7); R('#ffffff', 7, 78, 13, 7); R('#c9d3e4', 7, 84, 13, 1); R('#c2323e', 19, 82, 28, 17); R('#e8505e', 19, 82, 28, 2); for (let k = 0; k < 4; k++) R('#f6c445', 22 + k * 7, 86 + (k % 2) * 5, 3, 3); R('#8f2430', 6, 99, 41, 4);
+    wood(53, 85, 17, 19); R('#7a4f26', 55, 90, 13, 6); R('#f6c445', 61, 92, 2, 2);   /* the bed and the night stand */
+    R('#1b1220', 128, 43, 48, 64); R('#7a4f26', 129, 44, 46, 62); for (const y of [46, 67, 88]) for (const x of [131, 153]) { R('#33241c', x, y, 20, 18); R('#46332a', x, y, 20, 3); } for (const y of [65, 86]) R('#c8945a', 129, y, 46, 1); R('#c8945a', 129, 44, 46, 1);   /* the bookcase */
+    R('#2f4fa0', 62, 100, 60, 10); R('#2f4fa0', 58, 102, 68, 6); R('#5a7ad8', 66, 102, 52, 6); R('#f6c445', 70, 104, 44, 2);
+  } else {
+    R('#6e3c3a', 0, 66, ROOM_W, 21); R('#8a4f48', 0, 65, ROOM_W, 2); for (let x = 3; x < ROOM_W; x += 16) { R('#5e302e', x, 70, 12, 14); R('#7e4642', x + 1, 71, 10, 12); }
+    wood(3, 75, 37, 29); for (const x of [6, 23]) { R('#7a4f26', x, 79, 14, 21); R('#8f6030', x + 1, 80, 12, 19); R('#f6c445', x === 6 ? 17 : 24, 89, 2, 3); }   /* the cabinet under the tank */
+    R('#1b1220', 61, 60, 46, 45); R('#8f4a3a', 62, 61, 44, 44); for (let r = 0; r < 9; r++) for (let q = 0; q < 6; q++) R(r % 3 ? '#a85f48' : '#b87058', Math.max(62, 58 + q * 9 + (r % 2) * 4), 62 + r * 5, 7, 4); R('#1b1220', 70, 74, 28, 31); wood(59, 58, 50, 4);   /* the fireplace */
+    wood(113, 58, 61, 3);
+    R('#1b1220', 114, 68, 61, 37); R('#2e7a72', 115, 69, 59, 22); R('#46a096', 115, 69, 59, 2); R('#256059', 134, 72, 1, 15); R('#256059', 154, 72, 1, 15); R('#3a8f86', 117, 86, 55, 11); R('#5ab8ac', 117, 86, 55, 2); R('#256059', 117, 96, 55, 6); for (const x of [112, 171]) { R('#1b1220', x - 1, 79, 7, 26); R('#3a8f86', x, 80, 5, 23); R('#5ab8ac', x, 80, 5, 2); } R('#3b2618', 116, 103, 4, 3); R('#3b2618', 169, 103, 4, 3);   /* the sofa */
+    R('#7a2f3a', 40, 101, 84, 10); R('#a84a4e', 43, 102, 78, 8); R('#f0c890', 47, 104, 70, 1); R('#f0c890', 47, 107, 70, 1);
+  }
+  return (ROOM_BACK[key] = c);
+}
+/* a glow without a hard edge, in the picture's own dots */
+const roomGlow = (g, x, y, r, c, a) => { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; const k = g.createRadialGradient(x, y, 0, x, y, r); k.addColorStop(0, c); k.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = k; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); };
+/* room b of the house, its corner at x, y. V: what the page knows (V.sel, V.poke, V.fresh) */
+function roomPaint(g, b, x, y, t, V) {
+  g.save(); g.beginPath(); g.rect(x, y, ROOM_W, ROOM_H); g.clip(); g.translate(x, y); g.drawImage(roomBack(b, xmasSeason()), 0, 0); const { R } = roomPen(g, 0, 0);
+  if (b) { for (let q = 0; q < 6; q++) { const h = 7 + Math.sin(t / 90 + q * 2) * 4; R(q % 2 ? '#ffb02e' : '#ff6a2e', 74 + q * 3.4, 101 - h, 4, h); } R('#fff3b0', 80, 97, 7, 4); R('#6b4226', 73, 101, 22, 3); roomGlow(g, 84, 92, 60, 'rgb(255,140,60)', 0.34 + 0.05 * Math.sin(t / 130)); }
+  else roomGlow(g, 60, 60, 74, 'rgb(255,190,110)', 0.2);
+  if (b) for (const [im, sx] of [[SP.mStand, 118], [SP.dStand, 134]]) { const up = Math.round(Math.sin(t / 900 + sx) * 0.5 + 0.5); g.drawImage(im, 0, 0, im.width, im.height - 5, sx, 74 - up, im.width, im.height - 5); R('#2b2f45', sx + 3, 88, 4, 6); R('#2b2f45', sx + 9, 88, 4, 6); R('#1b1220', sx + 2, 94, 5, 2); R('#1b1220', sx + 9, 94, 5, 2); }   /* Mom and Dad, on the sofa */
+  for (const pass of [0, 1]) for (const q of ROOM) {
+    if (q.b !== b) continue; const own = roomHas(q.id), open = roomOpen(q); if (own !== !!pass) continue;
+    if (!own) { roomThing(g, q, q.r[0], q.r[1], 0, 0, open ? 'rgba(255,240,200,.34)' : 'rgba(16,10,40,.42)'); continue; }
+    const at = V.poke[q.id], p = at ? Math.max(0, 1 - (t - at) / 1500) : 0, jump = p ? Math.round(Math.abs(Math.sin(p * 12)) * 4 * p) : 0;
+    if (q.glow && roomOn(q.id) || q.glow && !q.wish) roomGlow(g, q.r[0] + q.r[2] / 2, q.r[1] + q.r[3] / 2, Math.max(q.r[2], q.r[3]) * 1.15, q.glow, 0.36 + 0.05 * Math.sin(t / 500 + q.w));
+    roomThing(g, q, q.wide ? 1 : q.r[0], q.r[1] - (q.wide ? 0 : jump), t, p, '');
+  }
+  if (!b) { const im = kinanSprites(progress.outfit).kStand, up = V.cheer && t - V.cheer < 1600 ? Math.round(Math.abs(Math.sin((t - V.cheer) / 130)) * 6) : 0; R('rgba(20,10,30,.3)', 104, 107, 16, 2); g.drawImage(outlined(im), 103, 87 - up); const k = ctx; ctx = g; try { drawKinanHat(104, 88 - up, progress.hat, g); } finally { ctx = k; } }
+  for (const s of V.bits) if (s.b === b) R(s.c, s.x, s.y, s.s, s.s);
+  const sel = ROOM_BY[V.sel]; if (sel && sel.b === b) { const [sx, sy, sw, sh] = sel.r, k = roomSay3(t, 2, 420), c = '#fff3b0'; for (const [ax, ay, dx, dy] of [[sx - 2 - k, sy - 2 - k, 1, 1], [sx + sw + 1 + k, sy - 2 - k, -1, 1], [sx - 2 - k, sy + sh + 1 + k, 1, -1], [sx + sw + 1 + k, sy + sh + 1 + k, -1, -1]]) { for (const [col, o] of [['#1b1220', 1], [c, 0]]) { R(col, Math.min(ax, ax + dx * 5) - o, ay - o, 6 + o * 2, 1 + o * 2); R(col, ax - o, Math.min(ay, ay + dy * 5) - o, 1 + o * 2, 6 + o * 2); } } }
+  g.restore();
+}
+/* a flag on a pole: his golden pennant, once everything in the room is his (also over the house on the title) */
+function roomPennant(R, x, y, t) {
+  R('#1b1220', x - 1, y - 27, 4, 28); R('#dfe5ee', x, y - 26, 2, 27); R('#f6c445', x - 1, y - 29, 4, 3);
+  for (let i = 0; i < 24; i++) { const h = Math.round(13 - i * 0.5), k = Math.round(Math.sin(t / 170 - i * 0.42) * Math.min(2, i / 6)); R('#1b1220', x + 2 + i, y - 26 + k + Math.round(i * 0.25) - 1, 1, h + 2); R(i % 24 < 2 ? '#c98f1e' : '#ffc93a', x + 2 + i, y - 26 + k + Math.round(i * 0.25), 1, h); R('#fff3b0', x + 2 + i, y - 26 + k + Math.round(i * 0.25), 1, 1); if (i > 3 && i < 11) { const c = [31, 4, 10, 17, 17][i - 4]; if (c) for (let r = 0; r < 5; r++) if (c & (16 >> r)) R('#a8222f', x + 2 + i, y - 23 + k + Math.round(i * 0.25) + r, 1, 1); } }   /* a K on it */
+}
+/* and a golden frame round the title's picture */
+function roomFrame(R, w, h, t) {
+  for (const [c, a, b] of [['#1b1220', 0, 5], ['#c98f1e', 0, 4], ['#ffc93a', 1, 2], ['#fff3b0', 1, 1]]) { R(c, a, a, w - a * 2, b); R(c, a, h - a - b, w - a * 2, b); R(c, a, a, b, h - a * 2); R(c, w - a - b, a, b, h - a * 2); }
+  for (const [x, y] of [[0, 0], [w - 9, 0], [0, h - 9], [w - 9, h - 9]]) { R('#1b1220', x, y, 9, 9); R('#ffc93a', x + 1, y + 1, 7, 7); R('#a8222f', x + 3, y + 3, 3, 3); R('#fff3b0', x + 1, y + 1, 7, 1); }
+  const L0 = 2 * (w + h), p = (t / 14) % L0, [x, y] = p < w ? [p, 1] : p < w + h ? [w - 3, p - w] : p < 2 * w + h ? [2 * w + h - p, h - 3] : [1, L0 - p]; R('#ffffff', x - 2, y, 5, 1); R('#ffffff', x, y - 2, 1, 5);   /* a gleam that runs round it */
+}
+/* the whole house. O: { rows, x, y (the corner of the first room), ground } */
+function roomHouse(g, VW, VH, O, t, V) {
+  const { R, D } = roomPen(g, 0, 0), snow = xmasSeason(), n = O.rows, w = O.rows === 2 ? ROOM_W : ROOM_W * 2 + 4, h = O.rows === 2 ? ROOM_H * 2 + 4 : ROOM_H, x = O.x, y = O.y;
+  ['#0b1038', '#131c50', '#1d2a68', '#2a3b80'].forEach((c, k) => R(c, 0, VH * k / 4, VW, VH / 4 + 1)); for (let k = 0; k < 60; k++) if ((roomSay3(t, 9, 500) + k * 7) % 9) R(k % 3 ? '#8fa2dc' : '#ffffff', (k * 73 + 11) % VW, (k * 37 + 5) % Math.max(20, Math.round(VH * 0.7)), 1, 1);
+  if (VW - x - w > 30) D('#f7efc8', VW - 14, 16, 7);
+  const gy = y + h + 3; if (gy < VH) { R(snow ? '#eef4ff' : '#4f9a4a', 0, gy - 2, VW, VH); R(snow ? '#c3d3f0' : '#3a7a38', 0, gy + 5, VW, VH); }
+  for (let k = 0; k < 8; k++) { const a = k % 2 ? VW - (k * 5 + 4) : k * 5 + 4, b = gy - 1; if (a > x - 12 && a < x + w + 12) continue; for (let q = 0; q < 4; q++) R(snow ? '#2b5a6e' : '#1f5a38', a - 8 + q * 2, b - 9 - q * 6, 17 - q * 4, 7); R('#6b4226', a - 1, b - 3, 3, 4); if (snow) R('#dfeaff', a - 2, b - 29, 5, 2); }
+  if (y > 14) {   /* there is room for the roof: with snow on it at Christmas, and the chimney's smoke */
+    const flag = roomDone() && y > 45, top = Math.min(y - 13, 46, flag ? y - 24 : 99), cx = O.rows === 2 ? x + 128 : x + 268; R('#1b1220', cx - 8, y - top - 9, 17, 12); R('#8f4a3a', cx - 7, y - top - 8, 15, 12); R('#b87058', cx - 7, y - top - 8, 15, 2); if (snow) R('#ffffff', cx - 8, y - top - 9, 17, 3); for (let k = 0; k < 4; k++) { const f = (t / 2600 + k / 4) % 1; g.globalAlpha = 0.34 * (1 - f); D('#dfe5ee', cx + Math.round(Math.sin(f * 5 + k) * 4 + f * 8), Math.round(y - top - 12 - f * 24), 2 + Math.round(f * 3)); g.globalAlpha = 1; }
+    for (let k = 0; k <= top - 4; k++) { const i = Math.round((top - 4 - k) * 1.1), yy = y - 4 - (top - 4) + k; R('#1b1220', x - 9 + i, yy, w + 18 - i * 2, 1); R(k < 4 && snow ? '#ffffff' : k % 5 === 4 ? '#8a2832' : '#a8323e', x - 7 + i, yy, w + 14 - i * 2, 1); }
+    R('#1b1220', x - 10, y - 5, w + 20, 5); R(snow ? '#ffffff' : '#c8945a', x - 9, y - 4, w + 18, 2); if (snow) for (let q = 0; q < w / 9; q++) R(RAINBOW[(q + roomSay3(t, 6, 380)) % 6], x - 4 + q * 9, y - 1, 2, 2);
+    if (flag) roomPennant(R, x + (n === 2 ? 24 : 40), y - top + 6, t);
+  }
+  R('#1b1220', x - 4, y - 3, w + 8, h + 6); R('#c98a5a', x - 3, y - 2, w + 6, h + 4); for (const b of [0, 1]) { const bx = x + (n === 2 ? 0 : b * (ROOM_W + 4)), by = y + (n === 2 ? b * (ROOM_H + 4) : 0); R('#1b1220', bx - 1, by - 1, ROOM_W + 2, ROOM_H + 2); roomPaint(g, b, bx, by, t, V); }
+}
+/* ---- the page ---- */
+let roomTok = 0;
+const ROOM_TALK = {   /* (words only: they are read, not heard) */
+  half: [['m', 'MOM', 'Half full, mister! And I can STILL see the floor. I am impressed.'], ['s', 'SHAD', "Looking good, bud. I'll put up more shelves."]],
+  full: [['s', 'SHAD', 'That is everything, bud! The best room in all fifteen worlds.'], ['c', 'CHENOA', 'Okay, little bro. We are trading rooms.'], ['m', 'MOM', 'I am so proud of you. ...Now, who is going to dust all this?'], ['k', 'KINAN', 'My own golden flag! It flies over our house now. Look at the title screen!']]
+};
+function roomScreen(back, cane) {   /* cane: opened from the shop of a Christmas level, where it is all candy canes */
+  Music.play('title');
+  cane = cane === undefined ? shopX() : cane; const W0 = cane ? caneWords : (h) => h, tok = ++roomTok, n0 = nextBuy(), first = ROOM.find((q) => n0 && q.id === n0.id) || ROOM.find((q) => !roomHas(q.id)) || ROOM[0];
+  const V = { sel: first.id, at: 0, poke: {}, bits: [], cheer: 0, talk: null, t0: performance.now() }, now = () => performance.now() - V.t0 + 60000;
+  showScreen(W0(scrHead('roomBack', "Kinan's room <small id=\"roomN\"></small>", '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>')) +
+    '<div class="roombox"><canvas id="roomCv" role="img" aria-label="The house, cut open: Kinan\'s room and the living room"></canvas><div class="roomspots" id="roomSpots">' + ROOM.map((q) => '<button type="button" class="rspot" data-id="' + q.id + '"><i></i></button>').join('') + '</div></div>' +
+    '<div class="roombar" id="roomBar"><canvas id="rbPic" width="44" height="44" aria-hidden="true"></canvas><div class="rbw" aria-live="polite"><b id="rbName"></b><span id="rbLine"></span></div><div class="rbgo"><div class="rbneed" id="rbNeed"></div><button class="btn" id="roomGo" type="button"></button></div></div>');
+  curScreen = 'room'; el.screen.classList.add('roomscr');
+  const cv = $('#roomCv'), g = cv.getContext('2d'), box = el.screen.querySelector('.roombox'), bar = $('#roomBar'), spots = $$('.rspot', el.screen), home = bar.parentNode;
+  let O = null, VW = 0, VH = 0, last = -99, lay = '';
+  /* where everything goes: the rooms side by side or one above the other, whichever is bigger; what is left over is roof, sky and garden. A phone held sideways has the words up beside the Back button */
+  const fit = () => {
+    const slim = innerHeight < 500 && innerWidth > innerHeight, head = el.screen.querySelector('.scrhead'); if (slim !== (bar.parentNode === head)) { if (slim) head.insertBefore(bar, head.lastElementChild); else home.appendChild(bar); } el.screen.classList.toggle('slim', slim);
+    const bw = box.clientWidth, bh = box.clientHeight, key = [bw, bh, slim].join(); if (!bw || !bh || key === lay) return; lay = key;
+    const two = [[1, ROOM_W * 2 + 12, ROOM_H + 7], [2, ROOM_W + 8, ROOM_H * 2 + 11]].map(([rows, w, h]) => ({ rows: rows, w: w, h: h, s: Math.min(bw / w, bh / h) })).sort((a, b) => b.s - a.s)[0], dpr = window.devicePixelRatio || 1; let s = two.s; if (dpr < 1.5 && s > 2) s = Math.floor(s * 2) / 2;
+    VW = Math.ceil(bw / s); VH = Math.ceil(bh / s); const spare = VH - two.h, low = spare > 16 ? Math.min(14, Math.round(spare * 0.22)) : 0; O = { rows: two.rows, s: s, x: Math.round((VW - two.w) / 2) + 4, y: VH - low - two.h + 3 };
+    cv.width = VW; cv.height = VH; cv.style.width = VW * s + 'px'; cv.style.height = VH * s + 'px';
+    spots.forEach((e) => { const q = ROOM_BY[e.dataset.id], x = O.x + (O.rows === 1 ? q.b * (ROOM_W + 4) : 0) + q.r[0], y = O.y + (O.rows === 2 ? q.b * (ROOM_H + 4) : 0) + q.r[1]; e.style.left = x * s + 'px'; e.style.top = y * s + 'px'; e.style.width = q.r[2] * s + 'px'; e.style.height = q.r[3] * s + 'px'; });
+  };
+  const next = () => { const o = ROOM.filter((q) => !roomOpen(q)); return o.length ? o[0].w : 0; };
+  const draw = () => {
+    const q = ROOM_BY[V.sel], own = roomHas(q.id), open = roomOpen(q), have = progress.wallet || 0, can = open && !own && have >= q.price, nw = next(), Q = V.talk && V.talk[0];
+    $('#walletN').textContent = have; $('#roomN').textContent = roomN() + ' of ' + ROOM.length; refreshMenuCounters(cane);
+    spots.forEach((e) => { const p = ROOM_BY[e.dataset.id], o = roomHas(p.id), b = roomOpen(p), c = b && !o && have >= p.price; e.className = 'rspot' + (o ? ' own' : b ? ' sale' : ' shut') + (c ? ' can' : '') + (p.id === V.sel ? ' on' : ''); e.firstChild.textContent = o ? '' : b ? p.price : p.w === nw ? 'World ' + p.w : '';
+      e.setAttribute('aria-label', o ? p.name + ', yours' : b ? p.name + ', ' + p.price + W0(' candles') : 'Beat World ' + p.w); });
+    const pic = $('#rbPic'), x = pic.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 44, 44); x.imageSmoothingEnabled = false; bar.classList.toggle('says', !!Q);
+    if (Q) { const im = new Image(); im.onload = () => { if (V.talk && V.talk[0] === Q) x.drawImage(im, 0, 0, 44, 44); }; im.src = portraitFor(Q[0], 'h'); }
+    else { const k = Math.min(1, 40 / Math.max(q.r[2] + 4, q.r[3] + 4)); x.setTransform(k, 0, 0, k, 22 - q.r[2] * k / 2, 22 - q.r[3] * k / 2 + 1); roomThing(x, q.wide ? Object.assign({}, q, { paint: (R, D, t, c, p, on) => q.paint(R, D, t, c, p, on, true) }) : q, 0, 0, 0, 0, open || own ? '' : '#0b0f2c'); }
+    $('#rbName').textContent = Q ? Q[1] : open || own ? q.name : ROOM_BIG[q.id] || 'Something from World ' + q.w;
+    $('#rbLine').innerHTML = W0(Q ? escAttr(Q[2]) : !open && !own ? '<b>Beat World ' + q.w + '</b> and it goes on sale.' : escAttr(q.wish || q.say));
+    const need = $('#rbNeed'), go = $('#roomGo'), goal = progress.roomGoal === q.id;
+    need.innerHTML = Q || own ? '' : !open ? '' : W0(can ? '<b>' + q.price + '</b><i class="candle-ico"></i>' : '<b>' + (q.price - have) + ' more</b><i class="candle-ico"></i><u style="--f:' + Math.round(have / q.price * 100) + '%"></u>'); need.hidden = !need.innerHTML;
+    go.hidden = !Q && !own && !open; go.disabled = !Q && own && !q.wish; go.className = 'btn' + (Q || can ? ' go' : ''); go.setAttribute('aria-pressed', String(!!(!Q && (own && q.wish ? roomOn(q.id) : !own && !can && goal))));
+    go.textContent = Q ? (V.talk.length > 1 ? 'Next ▶' : 'Thank you!') : own ? (q.wish ? (roomOn(q.id) ? 'It is ON' : 'It is OFF') : 'Yours ✓') : can ? 'Buy it!' : goal ? 'Saving for it ✓' : 'Save for this';
+  };
+  const pick = (id, quiet) => { if (V.sel === id && !V.talk) return; V.sel = id; V.at = performance.now(); V.talk = null; if (!quiet) SFX.click(); draw(); };
+  const burst = (q, n) => { for (let k = 0; k < n; k++) V.bits.push({ b: q.b, x: q.r[0] + q.r[2] / 2, y: q.r[1] + q.r[3] / 2, vx: rand(-1.6, 1.6), vy: rand(-2.6, -0.4), c: k % 3 ? '#fff3b0' : pick2(), s: ri(1, 2), n: ri(26, 54) }); }, pick2 = () => RAINBOW[ri(0, 5)];
+  const poke = (q) => { V.poke[q.id] = now(); if (q.id === 'beds') SFX.meow(); else if (q.id === 'robot' || q.id === 'glitch') { AudioSys.tone(980, 0.09, { type: 'square', vol: 0.06 }); AudioSys.tone(1240, 0.09, { type: 'square', vol: 0.06, at: 0.12 }); } else if (q.id === 'confetti' || q.id === 'pinata') { SFX.pop(); burst(q, 46); } else if (q.id === 'boots' || q.id === 'moose') SFX.stomp(); else SFX.candle(); };
+  const buy = (q) => {
+    if (roomHas(q.id) || !roomOpen(q) || (progress.wallet || 0) < q.price) return;
+    progress.wallet -= q.price; progress.owned.push('room:' + q.id); if (progress.roomGoal === q.id) delete progress.roomGoal; const kept = save(true), n = roomN(); poke(q); burst(q, 34); V.cheer = now(); if (n === ROOM.length) SFX.win(); else SFX.power();
+    if (!kept) toast('This device is out of room, so it will be gone next time.', 3200);
+    if (n === ROOM.length) { V.talk = ROOM_TALK.full.slice(); ROOM.forEach((p) => burst(p, 6)); } else if (n === ROOM.length >> 1) V.talk = ROOM_TALK.half.slice(); draw();
+  };
+  const act = () => {   /* the button of the bar */
+    const q = ROOM_BY[V.sel]; if (V.talk) { SFX.click(); V.talk.shift(); if (!V.talk.length) V.talk = null; draw(); return; }
+    if (roomHas(q.id)) { if (!q.wish) return; const off = Object.assign({}, progress.roomOff); if (off[q.id]) delete off[q.id]; else off[q.id] = 1; progress.roomOff = off; save(); SFX.save(); draw(); return; }
+    if (!roomOpen(q)) return; if ((progress.wallet || 0) >= q.price) { buy(q); return; } if (progress.roomGoal === q.id) delete progress.roomGoal; else progress.roomGoal = q.id; save(); SFX.save(); draw();
+  };
+  $('#roomGo').addEventListener('click', act);
+  spots.forEach((e) => {
+    e.addEventListener('focus', () => pick(e.dataset.id, true));
+    e.addEventListener('click', () => { const q = ROOM_BY[e.dataset.id], again = V.sel === q.id && !V.talk && performance.now() - V.at > 350; if (!again) { if (V.sel !== q.id || V.talk) pick(q.id); if (roomHas(q.id)) poke(q); else SFX.click(); return; } if (roomHas(q.id)) poke(q); else if (roomOpen(q) && (progress.wallet || 0) >= q.price) buy(q); else SFX.click(); });   /* a second tap on something he can pay: it is his */
+  });
+  $('#roomBack').addEventListener('click', () => { SFX.click(); roomTok++; (back || titleScreen)(); });
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const tick = () => {
+    if (tok !== roomTok || !cv.isConnected) return; const t = now();
+    if (t - last > (menuEl.hidden ? 40 : 160) && !el.screen.hidden) { last = t; fit(); if (O) { for (const s of V.bits) { s.x += s.vx; s.y += s.vy; s.vy += 0.09; s.n--; } V.bits = V.bits.filter((s) => s.n > 0); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; roomHouse(g, VW, VH, O, still ? 60000 : t, V); } }
+    if (still) setTimeout(tick, 400); else requestAnimationFrame(tick);
+  };
+  draw(); tick(); draw(); V.view = () => ({ O: O, VW: VW, VH: VH, sel: V.sel, talk: V.talk && V.talk[0] }); roomScreen.view = V.view;
+}
+/* the way in from the shop: a sign as wide as the page, with the house on it */
+function roomSignHTML() {
+  const n = nextBuy(), r = n && n.room ? n : null;
+  return '<button type="button" class="roomsign" id="roomSign"><img class="uipic" alt="" width="36" height="36" src="' + uiPic('bed') + '"><span><b>Kinan\'s room</b><small>' + (roomDone() ? 'Everything is yours!' : roomN() + ' of ' + ROOM.length + ' things' + (r ? ' · ' + nextWords(r) : ' · beat World ' + (ROOM.find((q) => !roomOpen(q)) || ROOM[0]).w + ' for something new')) + '</small></span><em>▶</em></button>';
+}
+
 /* the PLAY button's small line. A new save reads how many worlds this build lets him play: the released worlds
    (OW_RELEASED, or a test's __k11.owRelease), so it follows each release by itself (Shad, 2026-10-29: it said a fixed
    "12 worlds"; the rest of the line stays as it was) */
@@ -38949,7 +39302,7 @@ function titleScreen() {
   );
   titleScene(xs); toughPaint();
   { const sc = el.screen.querySelector('.scrc'); if (sc) sc.classList.add('titlescr'); }
-  curScreen = 'title';
+  curScreen = 'title'; nextChip();
   $('#startBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); playEntry(); });
   { const xb = $('#xmasBtn'); if (xb) xb.addEventListener('click', () => { AudioSys.init(); SFX.click(); xmasScreen(); }); }
   $('#titleMenuBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); menuShow(true); });
@@ -38993,6 +39346,7 @@ function titleScene(xmas) {
     const side = VW > 380 && VH < 235, hx = side ? 14 : Math.round(cx - Math.min(VW * 0.46, 168)), tx = side ? VW - 44 : Math.round(cx + Math.min(VW * 0.40, 142));   /* side: a phone sideways, the house and the tree stand left and right of the buttons, not behind them */ R('#1b1220', hx - 1, fy - 45, 74, 46); R('#c98a5a', hx, fy - 44, 72, 44); R('#b4764a', hx, fy - 4, 72, 4);
     g.fillStyle = '#1b1220'; g.beginPath(); g.moveTo(hx - 8, fy - 43); g.lineTo(hx + 36, fy - 76); g.lineTo(hx + 80, fy - 43); g.fill(); g.fillStyle = xmas ? '#f4f8ff' : '#a8323e'; g.beginPath(); g.moveTo(hx - 5, fy - 44); g.lineTo(hx + 36, fy - 74); g.lineTo(hx + 77, fy - 44); g.fill(); if (xmas) { g.fillStyle = '#a8323e'; g.beginPath(); g.moveTo(hx + 6, fy - 44); g.lineTo(hx + 36, fy - 66); g.lineTo(hx + 66, fy - 44); g.fill(); }
     [[8, -34], [48, -34], [48, -18]].forEach(([a, b]) => { R('#1b1220', hx + a - 1, fy + b - 1, 17, 13); R('#ffd98a', hx + a, fy + b, 15, 11); R('#8a5a34', hx + a + 7, fy + b, 1, 11); }); R('#1b1220', hx + 23, fy - 23, 15, 23); R('#7a3024', hx + 24, fy - 22, 13, 22); R('#f6c445', hx + 34, fy - 12, 2, 2);
+    if (roomDone()) { if (VW > VH) roomPennant(R, hx + 35, fy - 73, t); else roomPennant(R, hx + 3, fy - 36, t); }   /* KINAN'S ROOM is complete: his golden pennant on the house (upright, the golden-candle line stands on the top of the roof) */
     const keep = ctx, f0 = frame; ctx = g; frame = Math.floor(t / 16.7);
     try {
       glowDisc(hx + 56, fy - 24, 34, 'rgba(255,205,120,.45)', 0.5);
@@ -39003,6 +39357,7 @@ function titleScene(xmas) {
       if (xmas) { g.save(); g.translate(tx + 2, fy + 8); g.scale(0.7, 0.7); xcastDraw({ who: 'presents', o: {} }, 0, 0); g.restore(); }
     } finally { ctx = keep; frame = f0; }
     if (xmas) for (let k = 0; k < 80; k++) { const v = 0.012 + hash(k) * 0.016; R('rgba(255,255,255,.9)', (hash(k + 3) * VW + Math.sin(t / 1100 + k) * 7 + VW) % VW, (hash(k + 7) * VH + t * v) % VH, k % 4 ? 1 : 2, k % 4 ? 1 : 2); }
+    if (roomDone()) roomFrame(R, VW, VH, t);
   };
   const tick = (t) => {
     if (tok !== titleTok || !cv.isConnected) return;
@@ -39039,11 +39394,11 @@ function startOverScreen() {
   showScreen(
     '<canvas class="scrart" id="overArt" aria-hidden="true"></canvas>' +
     '<h1 class="title"><span class="t2">Start a brand-new game?</span></h1>' +
-    '<p class="lede">The world map goes back to <b>World ' + (GUEST ? 9 : 1) + ', stop 1</b>. Your candles, golden candles, pets, hats, Party Shop things and Kart best times are cleared. Your own <b>Builder levels</b> and your whole <b>Christmas special</b> stay.</p>' +
+    '<p class="lede">The world map goes back to <b>World ' + (GUEST ? 9 : 1) + ', stop 1</b>. Your candles, golden candles, pets, hats, Party Shop things, <b>Kinan\'s room</b> and Kart best times are cleared. Your own <b>Builder levels</b> and your whole <b>Christmas special</b> stay.</p>' +
     '<div class="askrow"><button class="btn go" id="startOverNo" type="button">No, keep my game</button>' +
     '<button class="btn c-red" id="startOverYes" type="button">Yes, start over</button></div>'
   );
-  el.screen.querySelector('.scrc').classList.add('fillscr', 'askscr');
+  el.screen.querySelector('.scrc').classList.add('fillscr', 'askscr'); pagerFor(el.screen.querySelector('.scrv'));   /* one page: the question and its two answers together (2026-12-25: on a phone sideways Yes and No were on page 2) */
   uiCast($('#overArt'), ['mom', 'kinan', 'cat', 'dog'], window.innerWidth < 640 || window.innerHeight < 500 ? 2 : 4);
   $('#startOverNo').addEventListener('click', () => { SFX.click(); titleScreen(); });
   $('#startOverYes').addEventListener('click', () => { SFX.click(); startOver(); titleScreen(); toast('🔄 <b>A brand-new game!</b> Press PLAY to start at World ' + (GUEST ? 9 : 1) + '.', 2600); });
@@ -39188,19 +39543,20 @@ function backpackScreen(from) {
   const card = (it) => {
     const own = ownsItem(it.id), on = own && isEquipped(it);
     const label = on ? 'Wearing ✓' : (own ? 'Tap to wear' : (shopConfirm === it.id ? 'Tap again: buy for ' + it.price + ' <i class="candle-ico"></i>' : it.price + ' <i class="candle-ico"></i>'));
-    return '<button type="button" class="shopcard' + (on ? ' on' : '') + (own ? ' own' : '') + '" data-item="' + it.id + '">' + shopPreview(it) + '<b>' + it.name + '</b><small>' + label + '</small></button>';
+    const f = own ? 0 : Math.min(1, (progress.wallet || 0) / it.price);   /* a price in gold: he can pay it. Else a thin line that fills up */
+    return '<button type="button" class="shopcard' + (on ? ' on' : '') + (own ? ' own' : f >= 1 ? ' can' : ' save') + '" data-item="' + it.id + '"' + (own || f >= 1 ? '' : ' style="--f:' + Math.round(f * 100) + '%"') + '>' + shopPreview(it) + '<b>' + it.name + '</b><small>' + label + '</small></button>';
   };
   const cats = [['outfit', "Kinan's outfits"], ['hat', 'Hats'], ['trail', 'Sparkle trails (when he runs and jumps)'], ['costume', 'Family Brawl costumes']];
   const cards = (c) => '<p class="eyebrow">' + c[1] + '</p><div class="shopgrid">' + SHOP.filter((it) => it.cat === c[0]).map(card).join('') + '</div>';
-  const showCanes = shopX() ? caneWords : (h) => h;
+  const sx = shopX(), showCanes = sx ? caneWords : (h) => h;
   showScreen(showCanes(   /* the things to buy come first; what he has already (the hat locker, a friend to bring) after them */
     scrHead('petsBack', 'Party Shop <small>· Backpack</small>', '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>') +
-    '<p class="tiny" id="shopMsg">' + shopMsg + '</p>' +
+    '<p class="tiny" id="shopMsg">' + shopMsg + '</p>' + roomSignHTML() +
     cats.map((c, k) => cards(c) + (k ? '' : earnHintHTML(shopX()))).join('') +
     '<p class="eyebrow">Hat locker · stars unlock hats · you have ' + stars + ' ★</p><div class="hatrow">' + hats + '</div>' +
     '<p class="eyebrow">Friend Assist · choose at most one</p><div class="btnrow friendrow">' + friendLoadoutHTML() + '</div>'
   ));
-  shopMsg = '';
+  shopMsg = ''; $('#roomSign').addEventListener('click', () => { SFX.click(); shopConfirm = null; roomScreen(() => backpackScreen(backpackFrom), sx); });
   bindPetLoadout(el.screen, () => backpackScreen(from));
   refreshMenuCounters(shopX());   /* the header wallet follows the shop (round-2 P8/M7) */
   $$('.hatbtn', el.screen).forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; progress.hat = b.dataset.hat; save(); SFX.save(); backpackScreen(from); }));
