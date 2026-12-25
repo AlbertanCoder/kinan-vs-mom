@@ -13,7 +13,7 @@
    ============================================================ */
 'use strict';
 window.KV_MAKERS = function (G, X) {
-const { $, $$, bIdx, bPanelClose, bRows, bUp, clamp, cv, drawFoe, drawPickup, escAttr, feel, flashScreen, FOE, FX, GROUND, hurt, input, killFoe, makeFoe, moveX, part, playCustom, pop, ROWS, SFX, solid, SP, sparks, T, tileAt, toast, updHud, W } = G;
+const { $, $$, bIdx, bPanelClose, bRows, bUp, clamp, cv, drawFoe, drawPickup, escAttr, feel, flashScreen, FOE, FX, GROUND, hurt, input, killFoe, LV, makeFoe, moveX, part, playCustom, pop, ROWS, SFX, solid, SP, sparks, T, tileAt, toast, updHud, W } = G;
 const BO = X.BO;
 
 /* ---- the parts ---- */
@@ -269,6 +269,8 @@ function hitAt(t) {
     i = last(b.candles, (c) => is(c, m)); if (i >= 0) return { k: 'candle', i: i };
     if (is(b.start, m)) return { k: 'start' }; if (b.goal && t.tx >= b.goal[0] - m && t.tx <= b.goal[0] + 1 && t.ty <= b.goal[1] && t.ty >= b.goal[1] - 2) return { k: 'goal' };
     i = last(b.x.t, (q) => q[0] !== 'boss' && q[0] !== 'spot' && t.tx >= q[1] - m && t.tx < q[1] + q[3] + m && t.ty >= q[2] - m && t.ty < q[2] + q[4] + m); if (i >= 0) return { k: 'thing', i: i };
+    if (b.checkpoint && !v && Math.abs(t.tx - b.checkpoint[0]) <= m && t.ty < b.checkpoint[1] && t.ty >= b.checkpoint[1] - 2) return { k: 'checkpoint' };   /* (these two: a copied stage's own) */
+    if (b.boss != null && !v && Math.abs(t.tx - b.bossAt - 13) <= 3 && t.ty >= GROUND - 6 && t.ty < GROUND) return { k: 'old' };
     if (v === 3) return { k: 'gift', idx: idx, tx: t.tx, ty: t.ty };
     i = v || m ? -1 : last(b.x.t, (q) => q[0] === 'spot' && t.tx >= q[1] && t.tx < q[1] + q[3] && t.ty >= q[2] && t.ty < q[2] + q[4]); if (i >= 0) return { k: 'thing', i: i };
     const R = BO.roomOf(b); if (!m && !v && R && t.tx >= R[1] && t.tx < R[1] + R[3] && t.ty >= R[2] && t.ty < R[2] + R[4]) return { k: 'boss' };
@@ -278,12 +280,12 @@ function hitAt(t) {
 function pointDown(t) { const B = G.builder; closeCard(); B.pt = { hit: hitAt(t), x: t.tx, y: t.ty, lx: t.lx, ly: t.ly, cam: B.cam, camY: B.camY, moved: false }; B.pick = B.pt.hit.k === 'sky' ? null : B.pt.hit; }
 function pointMove(t) {
   const B = G.builder, p = B.pt, b = B.b; if (!p) return; const h = p.hit;
-  if (/^(sky|block|gift|boss)$/.test(h.k)) { if (p.moved || Math.hypot(t.lx - p.lx, t.ly - p.ly) > 7) { p.moved = true; B.pick = null; B.cam = p.cam - (t.lx - p.lx) / B.zoom; B.camY = p.camY - (t.ly - p.ly) / B.zoom; X.clampCam(); } return; }
+  if (/^(sky|block|gift|boss|old)$/.test(h.k)) { if (p.moved || Math.hypot(t.lx - p.lx, t.ly - p.ly) > 7) { p.moved = true; B.pick = null; B.cam = p.cam - (t.lx - p.lx) / B.zoom; B.camY = p.camY - (t.ly - p.ly) / B.zoom; X.clampCam(); } return; }
   const dx = t.tx - p.x, dy = t.ty - p.y; if (!dx && !dy) return;
   const free = (x, y) => x >= 0 && x < b.w && y >= 1 - bUp(b) && y < ROWS && !B.g[bIdx(b, x, y)], go = (q) => [q[0] + dx, q[1] + dy].concat(q.slice(2));
   const step = (f) => { if (!p.moved) { X.push(); p.moved = true; } f(); p.x = t.tx; p.y = t.ty; };
   if (h.k === 'foe' || h.k === 'candle') { const a = h.k === 'foe' ? b.foes : b.candles, q = go(a[h.i]); if (free(q[0], q[1]) && !a.some((o, i) => i !== h.i && o[0] === q[0] && o[1] === q[1])) step(() => { a[h.i] = q; }); }
-  else if (h.k === 'start' || h.k === 'goal') { const q = go(b[h.k]); if (free(q[0], q[1])) step(() => { b[h.k] = q; }); }
+  else if (h.k === 'start' || h.k === 'goal' || h.k === 'checkpoint') { const q = go(b[h.k]); if (free(q[0], q[1])) step(() => { b[h.k] = q; }); }
   else { const o = b.x.t[h.i], q = X.shift(o, dx, dy); if (q[1] >= 0 && q[1] + q[3] <= b.w && q[2] >= -bUp(b) && q[2] + q[4] <= ROWS) step(() => { X.moveThing(o, dx, dy); X.sync(); }); }
 }
 function pointUp() {
@@ -294,7 +296,7 @@ function pointUp() {
 /* the box round what he tapped */
 function drawPick(box) {
   const B = G.builder, h = B.pick, b = B.b; if (!h) return; let q = null;
-  if (h.k === 'foe' && b.foes[h.i]) { const f = b.foes[h.i], d = foeOf(b, f), v = d ? foeDef(d) : null, m = v ? v.bw * SCALE[d.size] / T + 0.3 : 1, u = v ? v.bh * SCALE[d.size] / T + 0.25 : 1; q = [f[0] + 0.5 - m / 2, f[1] + 1 - u, f[0] - 0.5 + m / 2, f[1]]; } else if (h.k === 'candle' && b.candles[h.i]) q = b.candles[h.i].slice(0, 2).concat(b.candles[h.i].slice(0, 2)); else if (h.k === 'start') q = [b.start[0], b.start[1], b.start[0], b.start[1]]; else if (h.k === 'goal' && b.goal) q = [b.goal[0], b.goal[1] - 2, b.goal[0], b.goal[1]];
+  if (h.k === 'foe' && b.foes[h.i]) { const f = b.foes[h.i], d = foeOf(b, f), v = d ? foeDef(d) : null, m = v ? v.bw * SCALE[d.size] / T + 0.3 : 1, u = v ? v.bh * SCALE[d.size] / T + 0.25 : 1; q = [f[0] + 0.5 - m / 2, f[1] + 1 - u, f[0] - 0.5 + m / 2, f[1]]; } else if (h.k === 'candle' && b.candles[h.i]) q = b.candles[h.i].slice(0, 2).concat(b.candles[h.i].slice(0, 2)); else if (h.k === 'start') q = [b.start[0], b.start[1], b.start[0], b.start[1]]; else if (h.k === 'goal' && b.goal) q = [b.goal[0], b.goal[1] - 2, b.goal[0], b.goal[1]]; else if (h.k === 'checkpoint' && b.checkpoint) q = [b.checkpoint[0], b.checkpoint[1] - 2, b.checkpoint[0], b.checkpoint[1] - 1];
   else if (h.k === 'thing' && b.x.t[h.i]) { const t = b.x.t[h.i]; q = [t[1], t[2], t[1] + t[3] - 1, t[2] + t[4] - 1]; } else if (h.k === 'gift' || h.k === 'block') q = [h.tx, h.ty, h.tx, h.ty];
   if (q) box(q[0], q[1], q[2], q[3], '#f6c445', 'rgba(246,196,69,.12)');
 }
@@ -366,6 +368,12 @@ function openCard(h) {
     wire(p, () => { B.g[h.idx] = 0; delete b.gifts[h.idx]; }); return;
   }
   if (h.k === 'candle') { wire(card('<i class="candle-ico"></i> Candle', '<p>Drag it with your finger to move it.</p>', del), () => b.candles.splice(h.i, 1)); return; }
+  if (h.k === 'checkpoint') { wire(card('🚩 Checkpoint', '<p>When you lose all your hearts, you come back here. Drag it with your finger to move it.</p>', del), () => { delete b.checkpoint; }); return; }
+  if (h.k === 'old') {   /* the boss that came along with a copied stage */
+    const p = card('👑 ' + escAttr(LV[b.boss].boss.title), '<p>It came along from the story. Beat it and you win the level.</p><p class="tiny">Do you want your own boss? Take this one away, or put your boss room down: it takes its place.</p>', (X.open('boss') ? '<button type="button" class="bopt" id="cdMake">🛠 Make my own boss</button>' : '') + del);
+    wire(p, () => { if (!b.goal) b.goal = [Math.min(b.w - 4, b.bossAt + 13), GROUND - 1]; delete b.boss; delete b.bossAt; toast('Boss gone! A 🚩 finish flag is there now: move it anywhere.', 2400); });
+    const m = $('#cdMake', p); if (m) m.addEventListener('click', () => { SFX.click(); start('boss'); }); return;
+  }
   if (h.k === 'goal') { card('🚩 Finish flag', '<p>Touch it and you win. Drag it with your finger to move it.</p>'); return; }
   if (h.k === 'start') {
     const p = card('🧒 Kinan', '<p class="tiny">Drag him to start somewhere else. What can he do in this level?</p>' + X.moveRows());

@@ -10378,7 +10378,7 @@ function refreshMenuCounters(cane) {
 const caneWords = (s) => String(s).split(/(birthday candles?)/i).map((q, i) => (i % 2 ? q : caneWord(q))).join('');   /* (a real birthday candle stays one) */
 const caneWord = (s) => s.replace(/candle-ico(?! cane)/g, 'candle-ico cane').replace(/GOLDEN CANDLE/g, 'GOLDEN CANDY CANE').replace(/\bCANDLE(S?)\b(?!-)/g, 'CANDY CANE$1').replace(/\bCandle(s?)\b(?!-)/g, 'Candy cane$1').replace(/\bcandle(s?)\b(?!-)/g, 'candy cane$1');
 const xLevel = () => !!(L && L.authored && isXmas(L.levelId));
-const prizeHops = () => !!(L && L.mine) || xLevel();   /* where a prize hops down from its box: the Christmas levels, and his own */
+const prizeHops = () => !!(L && L.mine && !L.custom) || xLevel();   /* where a prize hops down from its box: the Christmas levels, and his own (not in a copy of a story stage) */
 let xMenu = false;   /* THE MENU was opened inside a Christmas level: its shop talks Christmas too */
 const shopX = () => curXmas() || xMenu && typeof backpackFrom === 'function';
 const caneShop = (h) => (curXmas() || xMenu ? caneWords(h) : h);   /* the shop and the backpack opened from Christmas sell for candy canes */
@@ -11465,7 +11465,7 @@ function startStage(i, silent, custom) {
   unlockFriendsForStage(i);
   pieces = custom ? [] : findPieces(L); pieceCool = pieces.map(() => 0);
   stageTime = 0; score = 0; combo = 0; comboT = 0; bestCombo = 0; deaths = 0; heartsLost = 0;
-  const thin = custom && custom.mine ? 0 : tough().thin || (!tough().more && /^([2-9]|1[0-5])-1$/.test(L.levelId || '') ? 4 : 0);   /* EASY: every third one stays home. MEDIUM: every fourth, in the first level after a world's big boss (a breather) */
+  const thin = custom && custom.mine && !custom.custom ? 0 : tough().thin || (!tough().more && /^([2-9]|1[0-5])-1$/.test(L.levelId || '') ? 4 : 0);   /* EASY: every third one stays home. MEDIUM: every fourth, in the first level after a world's big boss (a breather) */
   foes = L.foes.map((f, k) => Object.assign(makeFoe(f), { idx: k })).filter((f) => !(thin && f.idx % thin === 1));
     /* idx: which stage enemy this is, for saves */
   if (custom && custom.authored && tough().more && isXmas(custom.levelId)) for (const f of xmasMore(custom)) foes.push(Object.assign(makeFoe(f), { idx: foes.length + 1000, more: true }));
@@ -11499,7 +11499,7 @@ function startStage(i, silent, custom) {
     if (def.kind === 'cat') pets.cats.push({ id: id, def: def, x: P.x + 16 + idx * 14, y: P.y + 7, face: 1 });
     else pets.dogs.push({ id: id, def: def, x: P.x + 66 + idx * 18, y: P.y + 6, t: ri(0, 120), warn: 0, dash: null, face: 1 });
   });
-  if (custom && custom.s2) {   /* Season 2 (Shad 2026-11-10: "he has a cat and a dog, two at a time"): no cat or dog picked on the Pets screen, Vader and Chikastino come along (not Ginger: her higher jump would change the level) */
+  if (custom && custom.s2 && !custom.custom) {   /* Season 2 (Shad 2026-11-10: "he has a cat and a dog, two at a time"): no cat or dog picked on the Pets screen, Vader and Chikastino come along (not Ginger: her higher jump would change the level) */
     if (!pets.cats.length) pets.cats.push({ id: 'cat2', def: petDef('cat2'), x: P.x - 18, y: P.y + 7, face: 1 });
     if (!pets.dogs.length) pets.dogs.push({ id: 'dog1', def: petDef('dog1'), x: P.x - 40, y: P.y + 6, t: ri(0, 120), warn: 0, dash: null, face: 1 });
   }
@@ -12062,14 +12062,25 @@ function levelRespawn() {
   for (const f of foes) if (f.vacKeep) { if (f.alive && !f.vx) { f.vx = f.vacKeep; if (f.def.beh === 'flyer') f.originX = f.x; } f.vacKeep = 0; }   /* (Dad's hose was on them: they stood there for good) */
   shots = []; dad = null; bro = null;
   P.x = spawn.x; P.y = spawn.y;   /* the checkpoint once he touched it, else the level's start */
+  const again = L.custom && boss === 'fight';   /* a copy of a story stage: he comes back where the stage brings him back, at its boss or on the last safe ground */
+  if (again) bossAgain(); else if (L.custom && !cpHit) { P.x = lastSafe.x || spawn.x; P.y = lastSafe.y || spawn.y; }
+  if (L.custom) dadUsedBoss = dadUsedStage = false;
   if (s2spot) { P.x = s2spot.x; P.y = s2spot.y; }   /* Season 2: a lost summit fight starts over at the summit */
   lastSafe = { x: P.x, y: P.y };
   if (L.s2) { P.s2climb = null; P.s2ledge = null; P.s2swim = false; P.s2vy = null; P.s2warp = null; s2CamSnap(); }
   camX = clamp(Math.round(P.x - W * 0.42), 0, Math.min(L.w * T - W, (L.arenaX + L.arenaW + 1) * T - W));
   trail = []; updHud();
   toastHold = 0;
-  toast('💫 ' + (s2spot ? (s2spot.tree ? (xcBoss() || s2spot.hop ? '<b>Back to where you got to!</b>' : '<b>Back to your branch!</b>') : '<b>Back to the summit!</b>') : cpHit ? '<b>Back to the checkpoint!</b>' : '<b>Back to the start!</b>') + ' Full hearts, and your candles are safe.', 2200);
+  toast('💫 ' + (s2spot ? (s2spot.tree ? (xcBoss() || s2spot.hop ? '<b>Back to where you got to!</b>' : '<b>Back to your branch!</b>') : '<b>Back to the summit!</b>') : again ? '<b>So close! Try again!</b>' : L.custom && !cpHit ? '<b>Up again!</b>' : cpHit ? '<b>Back to the checkpoint!</b>' : '<b>Back to the start!</b>') + ' Full hearts, and your candles are safe.', 2200);
   maybeOfferHelp(sp);
+}
+function bossAgain() {   /* a lost fight with a stage's boss starts over at its door */
+  P.x = (L.arenaX + 2) * T; P.y = (GROUND - 1) * T;
+  bosses.forEach((b) => {
+    b.hp = b.max; b.out = false; b.x = b.homeX; b.y = (GROUND) * T - b.h;
+    b.inv = 60; b.state = 'walk'; b.t = 100; b.stun = 0; b.vx = 0; b.pound = false; b.hold = 0;
+  });
+  dadSpecialDone = false; broBoss = false;
 }
 function die() {
   if (running && !L) return;
@@ -12088,14 +12099,7 @@ function die() {
     Music.duck(false);
     P.hp = P.max; P.dead = 0; P.inv = 110; P.vx = 0; P.vy = 0;
     shots = []; dadUsedBoss = false; dadUsedStage = false; dad = null; bro = null;
-    if (atBoss) {
-      P.x = (L.arenaX + 2) * T; P.y = (GROUND - 1) * T;
-      bosses.forEach((b) => {
-        b.hp = b.max; b.out = false; b.x = b.homeX; b.y = (GROUND) * T - b.h;
-        b.inv = 60; b.state = 'walk'; b.t = 100; b.stun = 0; b.vx = 0; b.pound = false; b.hold = 0;
-      });
-      dadSpecialDone = false; broBoss = false;
-    } else {
+    if (atBoss) bossAgain(); else {
       P.x = cpHit ? spawn.x : (lastSafe.x || spawn.x);
       P.y = cpHit ? spawn.y : (lastSafe.y || spawn.y);
       foes.forEach((f) => { if (f.alive) { f.hurtT = 0; } });
@@ -18451,7 +18455,7 @@ function updateFoes() {
         f.x += f.vx;
       if (Math.abs(f.x - f.originX) > 78) f.vx = -f.vx;
       f.y = f.baseY + Math.sin(f.t / 22) * 13;
-      if (L.s2) {   /* Season 2: a bird, a kite or a fish turns at a wall or a pool's bank instead of flying or swimming into it
+      if (L.s2 && !L.custom) {   /* Season 2: a bird, a kite or a fish turns at a wall or a pool's bank instead of flying or swimming into it
                        (2026-11-11 sweep: fish inside the stone banks of 15 pools, a kite inside 12-5's rock) */
         const inWall = (x, y) => { for (let ty = Math.floor((y + 2) / T); ty <= Math.floor((y + f.h - 3) / T); ty++) for (let tx = Math.floor((x + 2) / T); tx <= Math.floor((x + f.w - 3) / T); tx++) if (solid(tx, ty)) return true; return false; };
         if (!inWall(ox, oy)) { if (inWall(f.x, oy)) { f.x = ox; f.vx = -f.vx; } if (inWall(f.x, f.y)) f.y = oy; }
@@ -18793,7 +18797,7 @@ function askHelp() {
 }
 async function bossDefeated() {
   boss = 'done';
-  if (L.custom) { shots = []; blasts = []; allyShots = []; updateBossHud(); customGoal(); return; }   /* a copied stage's boss: no story progress */
+  if (L.custom) { shots = []; blasts = []; allyShots = []; updateBossHud(); if (L.mine && BE && BE.rules.bossOut()) { boss = 'off'; L.arenaX = L.w + 4; Music.play(L.song || 'stage'); return; } customGoal(); return; }   /* a copied stage's boss: no story progress (in Power he may have picked another goal: then the level goes on) */
   if (progress.bossLosses) delete progress.bossLosses[L.i];   /* beaten: the count starts again */
   paused = true;
   shots = []; blasts = []; allyShots = [];
@@ -19472,7 +19476,7 @@ function arenaCamX(cx) {
 }
 function updateCamera3OrLegacy() {
   /* the new game gets the §3 camera; preserved stages keep the frozen legacy follow */
-  if (L && L.newWorld) updateCamera3(); else updateCamera();
+  if (L && (L.newWorld || L.mine && arenaLive())) updateCamera3(); else updateCamera();   /* (his own boss in a copy of a stage: the whole room in the picture) */
 }
 function updateFx() {
   for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= p.drag; p.life--; }
@@ -41493,6 +41497,8 @@ function buildCustom(b, from) {
      x.foes, x.pows, x.art                      his own enemies, power-ups and drawings (builder/makers.js). An enemy in b.foes is
            [col, row, story enemy, own?]: own is an id of x.foes, or { size, speed ... } for just this one; the story enemy is what an
            old copy of the game shows. A gift block with his power-up inside holds 'p:' and its id
+     x.old   1: a copy of a story stage (2026-12-25), or of one of his levels from before: the new pieces, but the jump of 5 blocks, the
+           picture's way of following him, the checkpoint and the boss (b.boss, b.bossAt) of the first engine
      x.place { grav, bounce, ice, wind ... }    how this whole level behaves
      x.look { bg, ground }                      a look from Worlds 6-15 or Christmas (b.look keeps one an old copy knows)
    ============================================================ */
@@ -41511,6 +41517,7 @@ function mineNorm(b) {
   for (const k of ['goal', 'scene']) if (x[k] != null && (typeof x[k] !== 'object' || Array.isArray(x[k]))) delete x[k];
   x.mv = x.mv && typeof x.mv === 'object' ? x.mv : {};
   x.look = x.look && typeof x.look === 'object' ? x.look : {};
+  if (x.old || b.boss != null) x.old = 1; else delete x.old;
   if (x.boss != null && (typeof x.boss !== 'object' || Array.isArray(x.boss))) delete x.boss;
   b.x = x;
 }
@@ -41581,6 +41588,10 @@ function buildMine(b, from) {
   const def = mineDef(b, from), C = buildLevel(def), fh = SP.flag.height;
   C.mine = true; C.src = b; C.th = mineTheme(b); C.iceCells = def.mine.ice.size ? def.mine.ice : null; C.levelName = b.name;
   C.goalBox = b.goal ? { x: b.goal[0] * T - 2, y: (b.goal[1] + 1) * T - fh - 6 * T, w: T + 4, h: fh + 6 * T } : null;
+  if (b.x.old) {   /* what buildCustom gives, so it plays the way the stage does */
+    const O = buildCustom(b, from); C.newWorld = false; for (const k of ['custom', 'i', 'hasBoss', 'checkpoint']) C[k] = O[k];
+    if (O.hasBoss) { C.arenaX = O.arenaX; C.arenaW = O.arenaW; }
+  }
   return C;
 }
 const mineOnIce = () => L.iceCells.has((Math.floor((P.y + P.h + 2) / T) + (L.up | 0)) * L.w + Math.floor((P.x + P.w / 2) / T));

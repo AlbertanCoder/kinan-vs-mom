@@ -109,6 +109,7 @@ function newBuild(size) {
 }
 /* a copy of a story stage to change: blocks, gifts, candles, enemies, the checkpoint and the boss (answer 22). The
    story's ground past the arena's far wall can never be reached or seen, so the copy stops there. */
+const oldX = () => ({ c: [], t: [], mv: { hard: true }, look: {}, old: 1 });
 function copyStage(i) {
   const S = build(i), d = LV[i].boss, w = Math.min(S.w, S.arenaX + 31), g = new Uint8Array(w * ROWS), gifts = {};
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < w; x++) { g[y * w + x] = S.g[y * S.w + x]; if (S.gifts[y * S.w + x]) gifts[y * w + x] = S.gifts[y * S.w + x]; }
@@ -118,6 +119,7 @@ function copyStage(i) {
     start: [2, GROUND - 1], goal: null, folder: 'work', from: i,
     look: { bg: i, ground: i, song: LV[i].song || (LV[i].final || LV[i].final2 ? 'final' : 'stage'), time: 'own' } };
   if (S.checkpoint) b.checkpoint = [S.checkpoint.tx, S.checkpoint.ty];
+  b.e = 2; b.x = oldX();   /* all the pieces and Power at once (2026-12-25: "This level was made before them", said of a copy made a moment ago), and it plays the way the stage does */
   if (d) { b.boss = i; b.bossAt = S.arenaX; } else b.goal = [S.arenaX + 6, GROUND - 1];   /* World 2's goal stages end at Dad's truck: a flag there */
   return b;
 }
@@ -275,7 +277,7 @@ function editBuild(b, view) {
 function bSyncL() {
   const B = G.builder, b = B.b;
   G.L = { i: b.theme, g: B.g, w: b.w, up: bUp(b), foes: [], candles: [], gifts: {}, checkpoint: null, petSpot: null, arenaX: b.w, arenaW: 1, len: b.w, builder: true, th: isNew(b) ? mineTheme(b) : customTheme(b) };
-  if (isNew(b)) { G.L.newWorld = true; xSync(); }
+  if (isNew(b)) { G.L.newWorld = !b.x.old; xSync(); }
   lookSet();
   B.mapM = null;
 }
@@ -1401,17 +1403,9 @@ function xLookPanel() {
 /* ---- a copy of a level from before, on the new engine ---- */
 function renewBuild(b) {
   if (isFull()) { toast(FULL, 2200); return; }
-  const c = JSON.parse(JSON.stringify(b)), hadBoss = c.boss != null, w = c.w;
-  delete c.id; delete c.practice; c.name = bFreeName(b.name.slice(0, 20) + ' new', false); c.folder = 'work'; c.e = 2; c.x = { c: [], t: [], mv: { hard: true }, look: {} };
-  if (c.checkpoint) { c.x.t.push(['flag', c.checkpoint[0], c.checkpoint[1], 1, 1]); delete c.checkpoint; }
-  if (hadBoss) {
-    const g = gridUnpack(c.g, w * bRows(c)); let x = Math.min(w - 4, c.bossAt + 6), y = GROUND - 1;
-    while (y > 1 - bUp(c) && g && g[bIdx(c, x, y)]) y--;
-    if (!c.goal) c.goal = [x, y]; delete c.boss; delete c.bossAt;
-  }
+  const c = JSON.parse(JSON.stringify(b)); delete c.id; delete c.practice; delete c.won; c.name = bFreeName(b.name.slice(0, 20) + ' new', false); c.folder = 'work'; c.e = 2; c.x = oldX();
   saveBuild(c); bFolder = 'work'; editBuild(c);
-  const p = bPanel('<h3>✨ Your copy is ready</h3><p>Tap <b>+ More</b> for ladders, water, hills, ice and more. Your old level is still there, just the way it was.</p><p>One thing changed: here Kinan jumps about <b>4 blocks</b> high, not 5. Play it, and lower any jump that is too high now.</p>' +
-    (hadBoss ? '<p>The boss can\'t come along yet, so there is a 🚩 finish flag where the boss was.</p>' : '') + '<button class="bopt go" type="button" id="xOk">Got it</button>');
+  const p = bPanel('<h3>✨ Your copy is ready</h3><p>Tap <b>+ More</b> for ladders, water, hills, ice and more. ' + (c.boss != null ? 'The boss and the' : 'The') + ' jumps are just like before. Your old level is still there, too.</p><button class="bopt go" type="button" id="xOk">Got it</button>');
   $('#xOk', p).addEventListener('click', () => { SFX.click(); bPanelClose(); });
 }
 
