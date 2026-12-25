@@ -432,8 +432,9 @@ const BEAT_HERE = `() => {
   let a = k.arenaInfo();
   for (let f = 0; f < 40000 && a.state !== 'open'; f++) a = k.arenaBot(1);
   for (let m = 0; m < 3000 && !k.levelInfo().cleared; m++) k.arenaBot(1);
-  for (let m = 0; m < 1500 && !k.levelInfo().returned; m++) k.step(1, { right: true });
-  return { level: k.levelInfo(), deaths: a.deaths, state: a.state, joined: a.w10.joined };
+  const state = a.state;   /* 2026-12-25: the gate is open at once; Mom joins, the cake and THE TURN go on, at the goal too */
+  for (let m = 0; m < 15000 && !k.levelInfo().returned; m++) { k.step(1, { right: true }); a = k.arenaInfo() || a; }
+  return { level: k.levelInfo(), deaths: a.deaths, state, joined: a.w10.joined };
 }`;
 const SECRETS = (n: number): string => JSON.stringify(Array.from({ length: n }, (_, i) => `${i + 1}-secret`));
 const ESCAPES = (n: number): string => JSON.stringify(Object.fromEntries(Array.from({ length: n }, (_, i) => [i + 1, 1])));

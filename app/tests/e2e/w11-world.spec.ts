@@ -169,6 +169,7 @@ test.describe('World 11 · the guardians, the Core Guardian and Glitchy\'s Last 
         k.godMode();
         let a = k.arenaInfo()!;
         for (let n = 0; n < 3000 && a.state !== 'fight'; n++) { if (a.beltWait) k.cutSkip(); a = k.arenaBot(1); }
+        for (let n = 0; n < 2400 && k.arenaInfo()!.boss.state === 'intro'; n++) k.step(1, { left: false, right: false, jump: false });   /* (2026-12-25: he waits till the opening words are over, and a KICK there is 'next') */
         const hitsNow = (): number => k.arenaInfo()!.log.filter((e) => e.ev === 'hit').length;
         let kicks = 0;
         const kickOnce = (): void => {
@@ -297,6 +298,7 @@ test.describe("World 11 · Glitchy's Last Stand", () => {
         k.step(1);
       }
       k.step(40);
+      for (let n = 0; n < 500 && !k.arenaInfo().subtitle; n++) k.step(1);   /* (2026-12-25: the tip comes when 'Back to the checkpoint' has been read, one box at a time) */
       return k.arenaInfo();
     }`;
     await page.evaluate((src) => { (0, eval)(src)('11-castle'); }, TO_ARENA);
@@ -411,7 +413,7 @@ const BEAT_HERE = `() => {
   let a = k.arenaInfo();
   for (let f = 0; f < 40000 && a.state !== 'open'; f++) { if (a.beltWait) k.cutSkip(); a = k.arenaBot(1); }
   for (let m = 0; m < 2500 && !k.levelInfo().cleared; m++) k.arenaBot(1);
-  for (let m = 0; m < 1500 && !k.levelInfo().returned; m++) k.step(1, { right: true });
+  for (let m = 0; m < 6000 && !k.levelInfo().returned; m++) k.step(1, { right: true });   /* (2026-12-25: the last words are said at the goal) */
   return { level: k.levelInfo(), state: a.state, join: a.log.some((e) => e.ev === 'join'), hug: a.log.filter((e) => e.ev === 'hit').pop() };
 }`;
 

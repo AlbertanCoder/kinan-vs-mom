@@ -287,13 +287,13 @@ test.describe('B2 · every World 3-5 boss is beaten by a fair scripted run, and 
       let a = k.arenaInfo()!;
       for (let n = 0; n < 400 && a.state === 'wait'; n++) a = k.arenaBot(1);
       k.godMode();
-      for (let n = 0; n < 2400 && k.arenaInfo()!.boss.state === 'intro'; n++) k.step(1, { left: false, right: false, jump: false });   /* 2026-12-25: he begins when the opening words are over */
       /* keep Kinan away from the music for two whole patterns: on the far side from it, and before it floats in,
          on Bronco's side (it always floats in on the side away from him) */
       const lo = (a.gateL + 1) * 16 + 4, hi = a.gateR * 16 - 20, mid = (lo + hi) / 2;
       let notes = 0;
-      for (let n = 0; n < 1600; n++) {
+      for (let n = 0, all = 0; n < 1600 && all < 4000; all++) {
         a = k.arenaInfo()!;
+        if (a.boss.state !== 'intro') n++;   /* (2026-12-25: he begins when the opening words are over) */
         if (a.note) notes++;
         const x = a.note ? (a.note.x < mid ? hi : lo) : (a.boss.x + a.boss.w / 2 < mid ? lo : hi);
         if (Math.abs(a.px - x) > 4) k.place(x, a.floorY - 18);
