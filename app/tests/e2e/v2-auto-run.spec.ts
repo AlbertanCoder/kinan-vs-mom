@@ -79,7 +79,7 @@ test.describe('V2 · auto-run', () => {
     await page.locator('#menuBack').click();
     await page.locator('#resumeBtn').click();
     expect((await page.evaluate(() => (window as unknown as Win).__k11.progress())).autoRun).toBe(false);
-    await expect(page.locator('#keys')).toContainText('hold SHIFT to run');
+    await expect(page.locator('#keys')).toContainText('SHIFT run');
     expect(await topSpeed(page, ['ArrowRight'])).toBe(1.9);
     expect(await topSpeed(page, ['Shift', 'ArrowRight'])).toBe(3.2);
     await page.reload();
