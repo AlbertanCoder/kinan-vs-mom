@@ -1,0 +1,51 @@
+From 791bd3a701d4d9247fbb0d58599fcdef79d50776 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 07:16:49 +0000
+Subject: [PATCH 9/9] Upright phones: no faint line across the sky at the
+ level's top edge
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01TojNKQ5o3EmCEeJnvjJEqV
+---
+ index.html | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/index.html b/index.html
+index f30405a..35757c0 100644
+--- a/index.html
++++ b/index.html
+@@ -23400,16 +23400,16 @@ function drawStageWeather() {
+     }
+   }
+ }
+-function drawVignette(light) {
+-  const k = (light ? 1 : 0) + '|' + W + 'x' + H;
++function drawVignette(light, up) {   /* up: held upright, how much sky there is above the level (the darker edge goes round the whole picture, not across the sky) */
++  const F = H + (up || 0), k = (light ? 1 : 0) + '|' + W + 'x' + F;
+   if (!vignettes[k]) {
+-    const c = vignettes[k] = document.createElement('canvas'); c.width = W; c.height = H;
++    const c = vignettes[k] = document.createElement('canvas'); c.width = W; c.height = F;
+     const v = c.getContext('2d');
+-    const g = v.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, H * 0.95);
++    const g = v.createRadialGradient(W / 2, F / 2, F * 0.42, W / 2, F / 2, F * 0.95);
+     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, light ? 'rgba(0,0,0,.15)' : 'rgba(0,0,0,.30)');
+-    v.fillStyle = g; v.fillRect(0, 0, W, H);
++    v.fillStyle = g; v.fillRect(0, 0, W, F);
+   }
+-  ctx.drawImage(vignettes[k], 0, 0);
++  ctx.drawImage(vignettes[k], 0, -(up || 0));
+ }
+ /* World 11's flat-plane 3D look: every exposed tile face gains depth (light top face,
+    dark right side) so the level reads as extruded blocks — while gravity, collision and
+@@ -23629,7 +23629,7 @@ function drawFrame() {
+   if (L.arena) drawArenaTells();   /* B1: "!", "?", the STOMP arrow and the heart, never dimmed by a night tint */
+   if (cy) ctx.restore();
+   ctx.restore();
+-  drawVignette(true);
++  drawVignette(true, VT);
+   if (L.arena && L.arena.w10 && L.arena.w10.tearN) w10DrawTear();   /* World 10, THE TURN: the picture tears sideways */
+   if (L.authored) drawCallWindow();   /* World 8 (8-5): Milo's face on the video call while he talks */
+ }
+-- 
+2.43.0
+
