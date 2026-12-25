@@ -2,7 +2,7 @@
    THE NEW LOOK OF WORLDS 1 TO 15 (off until he turns it on: Settings, or ?look=1): the painted places of the Christmas edition for the original levels.
    Only the picture changes: the level, the jumps, the foes and the save are the same.
 
-   index.html fetches this file and looks/wNN.js (one a world) and calls  window.KV_LOOK(bridge) -> { of(id, L), clear() }.
+   index.html fetches this file and looks/wNN.js (one a world) and calls  window.KV_LOOK(bridge) -> { of(id, L), place(id, def, L), clear() }.
    looks/wNN.js:  window.KV_LOOKS.wNN = function (K) { return { '1-1': LOOK, ... } }
 
    A LOOK:
@@ -142,6 +142,9 @@ window.KV_LOOK = function (B) {
       }
       return S.skyPic;
     }
+    const strip = (q, n) => S.pics[n] || (S.pics[n] = canvas(q.w, q.h || FLOOR - (q.y || 0), (P) => q.paint(P, q.w, q.h || FLOOR - (q.y || 0)), -(q.y || 0), true));
+    /* paints one strip that is still missing (more: is there one?), so that a place can be ready before it is seen */
+    S.warm = function () { const n = (def.layers || []).findIndex((q, i) => q.paint && !S.pics[i]); if (n >= 0) strip(def.layers[n], n); }; Object.defineProperty(S, 'more', { get: () => (def.layers || []).some((q, i) => q.paint && !S.pics[i]) });
     /* the place behind the level. up: how many pixels above y 0 are in the picture */
     S.back = function (up, climb) {
       const g = B.ctx, W = B.W, cam = B.camX, t = B.frame, lite = B.lite, foot = [];
@@ -149,7 +152,7 @@ window.KV_LOOK = function (B) {
       (def.layers || []).forEach((q, n) => {
         const w = q.w, off = -Math.round(mod(cam * q.p, w)), y = q.y || 0, h = q.h || FLOOR - y;
         if (q.over && up > -y) { g.fillStyle = q.over; g.fillRect(0, -up, W, y + up); }
-        if (q.paint) { const c = S.pics[n] || (S.pics[n] = canvas(w, h, (P) => q.paint(P, w, h), -y, true)); for (let x = off; x < W; x += w) g.drawImage(c, x, y); if (climb > 0 && y + h >= FLOOR && q.foot !== false) foot.push([c, off, w, FLOOR - y - 1]); }
+        if (q.paint) { const c = strip(q, n); for (let x = off; x < W; x += w) g.drawImage(c, x, y); if (climb > 0 && y + h >= FLOOR && q.foot !== false) foot.push([c, off, w, FLOOR - y - 1]); }
         if (q.live) { const P = S.pen || (S.pen = brush(g, 1e9)); P.g = g; const pen = g === S.penG ? S.pen : (S.penG = g, S.pen = brush(g, 1e9)); for (let x = off; x < W; x += w) q.live(pen, x, t, W, lite); }
       });
       /* he has climbed a little: the floor of the level goes down faster than the picture, so the picture's own foot goes on under it */
@@ -282,6 +285,10 @@ window.KV_LOOK = function (B) {
       const def = Object.assign({}, A, { mine: true, dress: null, skins: false, cars: undefined }); for (const k of ['ground', 'top', 'brick', 'tile', 'caps', 'drip', 'under', 'foot', 'spring', 'pit']) def[k] = G[k];
       if (bg !== gs) def.foot = G.foot; if (cur) cur.free(); cur = make(key, def, L); return cur;
     },
+    /* one place by itself (the New Year's special: nye/lookN.js): back(up, climb), air(up), free() */
+    place(id, def, L) { return make(id, def, L); },
+    /* the brush on a picture of your own */
+    brushOn(c) { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return brush(g, c.width); },
     clear() { if (cur) cur.free(); cur = null; }
   };
 };

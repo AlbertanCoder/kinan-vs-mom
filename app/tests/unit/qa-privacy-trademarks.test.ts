@@ -42,7 +42,7 @@ function files(dir: string, ext: RegExp): string[] {
 describe('QA fix: privacy and trademarks in the shipped files', () => {
   const shipped = [
     'index.html', 'sw.js', 'manifest.webmanifest', 'README.md', 'audio/lines/lines.js', 'audio/vo2/clips.json',
-    ...files('levels', /\.js$/), ...files('map', /\.js$/), ...files('3d', /\.(js|html)$/), ...files('looks', /\.js$/), ...files('film', /\.js$/), ...files('fx', /\.js$/),
+    ...files('levels', /\.js$/), ...files('map', /\.js$/), ...files('3d', /\.(js|html)$/), ...files('looks', /\.js$/), ...files('nye', /\.js$/), ...files('film', /\.js$/), ...files('fx', /\.js$/),
   ];
   it('covers the game files (sanity: the scan really reads them)', () => {
     expect(shipped).toContain('map/worlds/w04.js');
