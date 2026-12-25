@@ -998,6 +998,7 @@ html.sideways.padsmall:not(.kartpad) #pad:not(.smashpad) .acts button.slamb{widt
 html.sideways:not(.kartpad) .pad:not(.smashpad) :is(.dpad,.acts){transition:opacity .2s}
 @media (max-height:560px){html.sideways.padlight:not(.kartpad) .pad:not(.smashpad) :is(.dpad,.acts){opacity:.6}html.sideways.padlight:not(.kartpad) .pad.dpad2:not(.smashpad) .fpad:not(.on){opacity:.22}}
 @media (min-width:641px) and (min-height:561px){.setgrp>#padLightBtn,.setgrp>#padHint{display:none}}   /* (a tablet: its buttons lie on the ground, not on the game; Settings is one page there and has room for the size only) */
+html.sideways .pad.smashpad :is(.dpad,.acts){transition:opacity .16s}html.sideways .pad.smashpad.faintl .dpad,html.sideways .pad.smashpad.faintr .acts{opacity:.28}   /* (Family Brawl: somebody is behind them, smashFade) */
 html.sideways:not(.kartpad) .pad.faintl:not(.smashpad) .dpad,html.sideways:not(.kartpad) .pad.faintr:not(.smashpad) .acts{opacity:.42}
 html.sideways:not(.kartpad) .pad.dpad2.faintl:not(.smashpad) .fpad{opacity:.2}html.sideways:not(.kartpad) .pad.dpad2.faintl:not(.smashpad) .fpad.on{opacity:.6}
 /* THE TALK IS BIG ENOUGH TO READ (2026-12-26, an outside check: what they say in the levels was 11 px high on a phone, and the line with the keys tiny on a
@@ -24052,6 +24053,19 @@ function padFade() {
   if (!V.words || --V.wat <= 0) { const q = cv.getBoundingClientRect(), b = w.getBoundingClientRect(), s = VW / (q.width || 1); V.wat = 6; V.words = { x: (b.left - q.left) * s, y: (b.top - q.top) * s - VT, w: b.width * s, h: b.height * s }; }
   const thin = touchFirst() && !R && overlap(p, V.words); if (w.classList.contains('thin') !== thin) w.classList.toggle('thin', thin);
 }
+/* the same in Family Brawl (2026-12-25, the review: knocked off low on the left he was under ◀ ▶, 17 % of the time he was in trouble there): his own fighter, or a rival close to
+   him, behind the buttons: that side of them turns faint. C: what the whole screen shows */
+function smashFade(C) {
+  const V = padView, pad = el.pad, S = smash;
+  if (V.L !== L || --V.at <= 0) {
+    V.L = L; V.at = 15; V.key = 'x'; V.left = []; V.right = []; const q = cv.getBoundingClientRect(), s = q.width ? VW / q.width : 0;
+    if (s && !pad.hidden && document.documentElement.classList.contains('sideways')) for (const k of ['left', 'right']) V[k] = [...pad.querySelectorAll(k === 'left' ? '.dpad button' : '.acts button')].map((b) => b.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => ({ x: (r.left - q.left) * s, y: (r.top - q.top) * s, w: r.width * s, h: r.height * s }));
+  }
+  const me = myFighter(), on = (f) => f && !f.out && f.ko === 0 && f.x > -999, own = on(me) ? S.fighters.filter((f) => on(f) && (f === me || Math.hypot(f.x - me.x, f.y - me.y) < 60)) : [];
+  const hit = (list) => list.some((r) => own.some((f) => { const h = fighterImage(f).height, x = (f.x - 4 - C.left) * C.z, y = (f.y + f.h - h - C.top) * C.z; return x < r.x + r.w && x + (f.w + 8) * C.z > r.x && y < r.y + r.h && y + h * C.z > r.y; }));
+  V.fl = hit(V.left) ? 20 : Math.max(0, V.fl - 1); V.fr = hit(V.right) ? 20 : Math.max(0, V.fr - 1);
+  pad.classList.toggle('faintl', V.fl > 0); pad.classList.toggle('faintr', V.fr > 0);
+}
 /* a long line at the bottom of a puzzle room: the picture goes up a little (12 dots at most) while it is said, so the words lie under his feet */
 function padLift(cy) {
   const V = padView, R = V.on && V.words && pzNow(), to = R ? clamp(R.fy - cy - V.words.y + 1, 0, clamp(-cy, 0, 12)) : 0;
@@ -38640,12 +38654,18 @@ function drawHardHatOn(cx, top) {
 /* name tags of fighters standing together go one above the other: your YOU stays right over your head and the other
    tags rise out of its way (answer 57); each tag rises 9 px at a time above any tag it would cover */
 const YOU_TAG = { w: 30, top: 20, bot: 3 };   /* the room YOU takes around its spot: plate, arrow, shots left, bounce */
+/* the simple look's names stand on whole dots of the picture, in one size, however far away the stage is (2026-12-25: drawn with the stage they were a blur of 5 dots) */
+function tagAt(x, y, fn) {
+  if (inPaper) { fn(Math.round(x), Math.round(y)); return; }
+  const C = smash.cam; ctx.save(); ctx.translate(0, C.top); ctx.scale(1 / C.z, 1 / C.z); fn(Math.round(x * C.z), Math.round((y - C.top) * C.z)); ctx.restore();
+}
 function smashTagLift(S) {
+  const u = inPaper ? 1 : 1.15 / S.cam.z;   /* (a name's size in the stage's own dots) */
   ctx.font = 'bold 8px "Pixelify Sans",monospace';
   const tags = S.fighters.filter((f) => !f.out && !(f.ko > 0) && f.x > -999).map((f) => {
     const you = !!youLabel(f);
     return { f: f, you: you, x: f.x + f.w / 2, y: f.y + f.h - fighterImage(f).height - 4 - (f.shield > 0 ? 5 : 0),
-      w: you ? YOU_TAG.w : ctx.measureText(f.name + ' ' + f.dmg + '%').width + 4, top: you ? YOU_TAG.top : 8, bot: you ? YOU_TAG.bot : 1, lift: 0 };
+      w: (you ? YOU_TAG.w : ctx.measureText(f.name + ' ' + f.dmg + '%').width + 4) * u, top: (you ? YOU_TAG.top : 8) * u, bot: (you ? YOU_TAG.bot : 1) * u, lift: 0 };
   });
   tags.sort((a, b) => b.you - a.you || b.y - a.y || a.x - b.x);   /* yours first, then the lowest tag, stay put; the ones above move up */
   tags.forEach((a, i) => {
@@ -38653,7 +38673,7 @@ function smashTagLift(S) {
     for (let n = 0; n < 8; n++) {
       const over = tags.slice(0, i).some((b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && a.y - a.lift - a.top < b.y - b.lift + b.bot && b.y - b.lift - b.top < a.y - a.lift + a.bot);
       if (!over) break;
-      a.lift += 9;
+      a.lift += 9 * u;
     }
   });
   for (const a of tags) a.f.tagLift = (a.f.tagLift || 0) + (a.lift - (a.f.tagLift || 0)) * 0.35;
@@ -38702,7 +38722,7 @@ function drawFighter(f) {
   if (f.rush > 0) glowDisc(sx + w / 2, sy + h / 2, 20, 'rgba(255,111,174,.9)', 0.6 + 0.25 * Math.sin(frame / 4));   /* Sugar Rush glow */
   if (f.meter >= 100) glowDisc(sx + w / 2, sy + h / 2, 16, 'rgba(255,243,176,.9)', 0.35 + 0.2 * Math.sin(frame / 5));   /* Super ready */
   if (f.charge > 0) glowDisc(sx + w / 2, sy + h / 2, 10 + f.charge / 6, 'rgba(255,255,255,.95)', 0.3 + f.charge / 120);
-  if (f.roll > 0) ctx.globalAlpha = 0.45; else if (smashSafe(f)) ctx.globalAlpha = 0.74 + 0.2 * Math.sin(frame / 7);
+  if (f.roll > 0) ctx.globalAlpha = 0.45; else if (smashSafe(f)) ctx.globalAlpha = 0.82 + 0.16 * Math.sin(frame / 7);
   }
   ctx.save();
   ctx.translate(sx, sy + (f.squash > 3 ? 1 : (f.stretch > 4 ? -1 : 0)));
@@ -38758,13 +38778,13 @@ function drawYouRing(f) {
 function drawFighterTag(f) {
   if (f.out || f.ko > 0 || youLabel(f)) return;   /* yours is drawn last, over everything: drawYouTag */
   const c = SMASH_CHARS[f.who], img = fighterImage(f), w = img.width;
-  const sx = Math.round(f.x + f.w / 2 - w / 2 - camX), sy = Math.round(f.y + f.h - img.height);
-  ctx.font = 'bold 8px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
-  const tag = f.name + ' ' + f.dmg + '%', tagY = sy - 4 - (f.shield > 0 ? 5 : 0) - Math.round(f.tagLift || 0);
-  if (!inPaper) { ctx.fillStyle = '#1b1220'; ctx.fillText(tag, sx + w / 2 + 1, tagY + 1);
-  ctx.fillStyle = f.team ? TEAM_COLORS[f.team] : c.color; ctx.fillText(tag, sx + w / 2, tagY); }
-  if (f.away) { ctx.fillStyle = '#1b1220'; ctx.fillText('reconnecting…', sx + w / 2 + 1, tagY - 9); ctx.fillStyle = '#fff3b0'; ctx.fillText('reconnecting…', sx + w / 2, tagY - 10); }
-  for (let k = 0; k < (f.ammo || 0); k++) { ctx.fillStyle = ['#ff6fae', '#f6c445', '#6fc8ff'][k % 3]; ctx.fillRect(Math.round(sx + w / 2 - 6 + k * 5), tagY - 13, 3, 3); }   /* popper shots left */
+  const sx = Math.round(f.x + f.w / 2 - w / 2 - camX), sy = Math.round(f.y + f.h - img.height), tag = f.name + ' ' + f.dmg + '%';
+  tagAt(sx + w / 2, sy - 4 - (f.shield > 0 ? 5 : 0) - Math.round(f.tagLift || 0), (x, y) => {
+    ctx.font = 'bold ' + (inPaper ? 8 : 9) + 'px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
+    if (!inPaper) { ctx.fillStyle = '#1b1220'; for (const [a, b] of [[1, 1], [-1, 0], [1, 0], [0, -1]]) ctx.fillText(tag, x + a, y + b); ctx.fillStyle = f.team ? TEAM_COLORS[f.team] : c.color; ctx.fillText(tag, x, y); }
+    if (f.away) { ctx.fillStyle = '#1b1220'; ctx.fillText('reconnecting…', x + 1, y - 9); ctx.fillStyle = '#fff3b0'; ctx.fillText('reconnecting…', x, y - 10); }
+    for (let k = 0; k < (f.ammo || 0); k++) { ctx.fillStyle = ['#ff6fae', '#f6c445', '#6fc8ff'][k % 3]; ctx.fillRect(x - 6 + k * 5, y - 13, 3, 3); }   /* popper shots left */
+  });
 }
 /* the fighter you play says YOU (P1 / P2 on one keyboard) on a dark plate right over your head, drawn after every other
    name tag, hit label and effect so nothing covers it (answer 57); everyone else keeps their name, and online each
@@ -38772,7 +38792,10 @@ function drawFighterTag(f) {
 function drawYouTag(f) {
   const lab = youLabel(f); if (!lab) return;
   const img = fighterImage(f), cx = Math.round(f.x + f.w / 2 - camX), sy = Math.round(f.y + f.h - img.height);
-  const y = sy - 4 - (f.shield > 0 ? 5 : 0) - Math.round(f.tagLift || 0) + Math.round(Math.sin(frame / 7) * 1.5), col = lab === 'P2' ? '#6fc8ff' : '#fff3b0';
+  tagAt(cx, sy - 4 - (f.shield > 0 ? 5 : 0) - Math.round(f.tagLift || 0) + Math.round(Math.sin(frame / 7) * 1.5), (x, y) => youPlate(f, lab, x, y));
+}
+function youPlate(f, lab, cx, y) {
+  const col = lab === 'P2' ? '#6fc8ff' : '#fff3b0';
   ctx.font = 'bold 9px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
   if (!inPaper) {
   const pw = Math.ceil(ctx.measureText(lab).width) + 8, px = Math.round(cx - pw / 2);
@@ -38950,8 +38973,8 @@ function drawSmashSteps() {
    rules (on a sinking stage it also says where the bottom is) */
 function smashEye(cam) {
   const S = smash, me = myFighter(), tall = VH > VW * 1.2;
-  if (!(L.sink || tall) || S.local2 || !me || me.out || !(tall || paperFor(S))) { S.eye = null; return cam; }   /* (held upright the simple look needs it just as much) */
-  let z = Math.max(cam.z, tall ? 1.45 : 1.08); const at = (q) => (q * VH - PY) / z, gone = me.ko > 0 || me.x < -999, E = S.eye;
+  if (!(L.sink || tall) || S.local2 || !me || me.out) { S.eye = null; return cam; }   /* (the simple look needs it just as much: he was 23 dots high on a phone) */
+  let z = Math.max(cam.z, tall ? 1.45 : paperFor(S) ? 1.08 : 1.28); const at = (q) => (q * VH - PY) / z, gone = me.ko > 0 || me.x < -999, E = S.eye;
   let left = cam.left + W / cam.z / 2 - W / z / 2, top = L.sink ? cam.top + H / cam.z - H / z : GROUND * T - at(tall ? 0.64 : 0.8);
   if (!gone) {
     const mx = me.x + me.w / 2, feet = me.y + me.h; let near = null, d = 1e9;
@@ -38967,7 +38990,7 @@ function smashEye(cam) {
 function drawSmashNow() {
   const rules = smash.cam, cam = smashEye(rules), z = cam.z;
   smash.cam = { left: cam.left - PX / z, top: cam.top - PY / z, z: z };   /* what the whole screen shows: the camera's own view and more on every side */
-  try { drawSmashView(cam); } finally { smash.cam = rules; if (inPaper) ctx = mainCtx; }
+  try { smashFade(smash.cam); drawSmashView(cam); } finally { smash.cam = rules; if (inPaper) ctx = mainCtx; }
 }
 /* how his own stages and tracks look without the paper look: the hour as a tint, what falls from the sky, and the things he put there */
 const PARTY_TINT = [null, '#ffd9b8', '#fffbe8', '#ffbf9f', '#5a66c8'];
@@ -39053,7 +39076,7 @@ function endSmash() {
   if (smash) lastSmash = smash;
   if (smash && paperFx) paperFx.stop();
   smash = null; fightBar();
-  el.stage.classList.remove('smashmode'); el.pad.classList.remove('smashpad'); s2RopePad(false);
+  el.stage.classList.remove('smashmode'); el.pad.classList.remove('smashpad', 'faintl', 'faintr'); padView.fl = padView.fr = 0; padView.L = null; s2RopePad(false);
   el.cnt.hidden = false; el.scoreEl.hidden = false;
   $('#restartBtn').textContent = 'Restart stage'; $('#restartBtn').hidden = false;
   $('#mapBtnP').textContent = 'Stage map';
