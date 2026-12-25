@@ -36352,7 +36352,7 @@ function nyePads() {
 }
 function nyeTick() { if (!L || !isNye(L.levelId)) return; if (frame % 8 === 0) nyePads(); nyeRideTick(); nyeLookTick(); nyeLateTick(); }
 function nyeDraw() { if (L && isNye(L.levelId)) nyeLateDraw(); }
-function nyeFront() { if (L && isNye(L.levelId)) { if (L.nyNight && L.arena && camX > (L.arena.gateL - 2) * T) { L.nyNt = Math.min(1, (L.nyNt || 0) + 0.02); ctx.fillStyle = 'rgba(12,8,44,' + (0.4 * L.nyNt).toFixed(2) + ')'; ctx.fillRect(-VW, -40, VW * 3, 400); } nyeLookDraw(); } }   /* (ny-5: after the last page the lights are low, all the way out) */
+function nyeFront() { if (L && isNye(L.levelId)) { if (L.nyNight && L.arena && camX > (L.arena.gateL - 2) * T) { L.nyNt = Math.min(1, (L.nyNt || 0) + 0.02); ctx.fillStyle = 'rgba(12,8,44,' + (0.12 * L.nyNt).toFixed(2) + ')'; ctx.fillRect(-VW, -40, VW * 3, 400); } nyeLookDraw(); } }   /* (ny-5: after the last page the lights are low, all the way out) */
 { const mk = T4; for (const k in mk) if (mk[k].wish) { const m0 = mk[k].make; mk[k].make = function (t, o, tw) { t.wish = (z, q) => mk[k].wish(z, q); m0.call(this, t, o, tw); }; } }   /* (the robot reads its hints from the toy itself) */
 Object.assign(Music.tracks, {
   nyedin: { bpm: 126, chords: [[45, 57, 60, 64], [43, 55, 59, 62], [41, 53, 57, 60], [43, 55, 59, 62]], lead: [81, 0, 79, 81, 0, 76, 72, 0, 74, 76, 0, 79, 76, 0, 74, 72, 74, 0, 71, 74, 0, 79, 81, 0, 79, 76, 0, 74, 69, 0, 0, 0], arp: [0, 2, 3, 2, 0, 2, 3, 2], drums: 'soft' },
