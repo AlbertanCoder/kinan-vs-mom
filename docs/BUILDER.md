@@ -75,6 +75,21 @@ Builder, fourth tab: 🥊 Brawl + Kart (open from the first day; the looks open 
 - **Sharing:** `KB1.` a stage, `KT1.` a track, through `worlds.js`; first one fight or one race to the end on it (`ok === partySig(o)`). A track from outside must pass `faults()`.
 - Lessons: the first stage and the first track are the lesson (the 🎓 line on the picture); 🎓 Show me brings it back. Tests: `builder-party.spec.ts`.
 
+### How they look (2026-12-25)
+🎨 Look and 🌳 Things in the same editor. Only what he chose is saved, so an older stage or track stays just as it was (`partyLook`, `arenaNorm`, `trackNorm`).
+- **Both:** `sky` (morning, day, sunset, night), `air` (snow, rain, leaves, sparkles, confetti, bubbles), `d` the things he put down (22 kinds, `PARTY_THINGS`; the numbers are in saves and codes, so **only add at the end**). Tap a thing again: bigger, small, gone.
+- **A track:** `wl` another world's wall, `rc` road colour (`PARTY_ROADS`), `laps` 1 to 5, `own` (only his things beside the road), any traffic. A thing on the road is not there (`beside` in party.js and `kartDecor` make the same sum); one inside the wall can be bumped into, so it counts for "race it once before you share it".
+- **A stage:** `tl` another world's blocks, `moon` gravity 0.62. Things on a stage are scenery behind the fighters and stand on what is under them.
+- 🎲 Surprise picks a look and things, never the road or the shelves. Walls, blocks and places open with the story; the rest is open from the first day. Undo is on every page.
+
+## The paper look of Family Kart and Family Brawl (`fx/paper.js`, `paper-worlds.js`, `paper-brawl.js`)
+Medium and High draw both games as a small world of cut paper and card in 3D (three.js, the copy the map uses). The files load when one of the two menus opens.
+- **It only draws.** Races and fights are the same code as before. The 3D canvas lies under the game's, the scores are on a sharp one above it (`X.hud()`).
+- `paperFor(kart or smash)` in `index.html` decides for one race or fight; a race that began in one look goes on in it. Every way in is wrapped in `safe()`: an error or a lost 3D context means the old look, never a black picture. `__k11.kart.paper()` says what is on and why not (`why`).
+- **A slow device** (`pace()`): fewer pixels a step at a time; then, on Auto, without the light effects of High; then the old look, for these two games only, tried again after a week (`kinan-paper-top`). Low, or no WebGL 2, is the old look from the start.
+- A test browser gets the old look unless localStorage `kinan-paper-test` is 1. Tests: `paper-look.spec.ts`.
+- **UNVERIFIED:** speed on a real phone. Measured here is only the processor's part, which is about the same as the old look's.
+
 ## Effects (index.html "EFFECTS", `fx/high.js`)
 `FX.lv` 0 Low, 1 Medium, 2 High; `FX.pick` 'auto' or his own choice; kept per device in localStorage `kinan-fx`, not in the save.
 Auto: two slow stretches of 2-3 s = one step down at once; a long easy stretch = one step up, only when a level starts; a step that
@@ -93,3 +108,4 @@ friendly message. Oldest that should work: iPhone 6s on iOS 15, Android 8 with a
 4. Rules (WHEN / IF / DO), level goals, a scene before and after. **Built.**
 5. Worlds and sharing (code or QR, nothing online). **Built.**
 6. Family Brawl stages, then Family Kart tracks. **Built.**
+7. Family Kart and Family Brawl in paper 3D; sky, weather, walls, roads and things in their editor. **Built.**

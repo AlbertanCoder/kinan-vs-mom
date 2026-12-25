@@ -2,6 +2,9 @@
 *Updated by whoever commits last. (Engine engineer — the cutscenes and the menu, 2026-10-28: the C2 commit carries this file.)*
 
 
+## 2026-12-25: Family Kart and Family Brawl in paper 3D (branch only, NOT live)
+Medium and High effects draw both games as cut paper in 3D: `fx/paper*.js`; Low and old devices keep the old look. His own stages and tracks can have an hour, weather, walls, road colours, laps and things: `builder/party.js`. Read `docs/BUILDER.md`.
+
 ## 🧱 THE BIG EDITOR, STEP 6 (2026-12-25, same branch, NOT live)
 His own Family Brawl stages and Family Kart tracks he draws with a finger: `builder/party.js`, `docs/BUILDER.md`. All six steps are built.
 
