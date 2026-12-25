@@ -8,13 +8,13 @@ Medium and High effects draw both games as cut paper in 3D: `fx/paper*.js`; Low 
 ## 🧱 THE BIG EDITOR, STEP 6 (2026-12-25, same branch, NOT live)
 His own Family Brawl stages and Family Kart tracks he draws with a finger: `builder/party.js`, `docs/BUILDER.md`. All six steps are built.
 
-## 🧱 THE BIG EDITOR, STEP 5 (2026-12-25, same branch, NOT live; comes out with the New Year's Eve expansion)
+## 🧱 THE BIG EDITOR, STEP 5 (2026-12-25)
 His own worlds (a map, a castle, a secret level) and sharing by code, QR picture or link: `builder/worlds.js`, `docs/BUILDER.md`. Step 6 is above.
 
-## 🧱 THE BIG EDITOR, STEP 4 (2026-12-25, same branch, NOT live; comes out with the New Year's Eve expansion)
+## 🧱 THE BIG EDITOR, STEP 4 (2026-12-25)
 Rules (WHEN / IF / DO), spots, counters, six goals, a scene before and after, three lessons: `builder/rules.js`, `docs/BUILDER.md`. Step 5 is above.
 
-## 🧱 THE BIG EDITOR, STEP 3 (2026-12-25, same branch, NOT live; comes out with the New Year's Eve expansion)
+## 🧱 THE BIG EDITOR, STEP 3 (2026-12-25)
 The Power view (tap anything, its card opens), the enemy maker, the power-up maker, the pixel paint, the World panel, five lessons: `builder/makers.js`, `docs/BUILDER.md`. Step 4 is above.
 
 ## 🧱 THE BIG EDITOR, STEP 2 (2026-12-24, same branch, NOT live)
