@@ -105,10 +105,10 @@ test('MENU, How to play: the race\'s own help in a race, with all five specials,
   await open(page);
   for (const [game, name, not] of [['kart', /Family Kart/, /monsters/i], ['smash', /Family Brawl/, /monsters|GAS/]] as [string, RegExp, RegExp][]) {
     if (game === 'kart') await race(page); else await run(page, (k) => { k.kart.menu(); k.smash.start({ arena: 0, players: [{ who: 'kinan' }, { who: 'dad', cpu: true }] }); k.step(200, {}); });
-    const t = await run(page, (k, g: string) => k[g].state().t, game); await page.locator('#menuBtn').click(); await page.locator('#howBtn').click();
+    await page.locator('#menuBtn').click(); await expect(page.locator('#menu')).toBeVisible(); const t = await run(page, (k, g: string) => k[g].state().t, game); await page.locator('#howBtn').click();
     await expect(page.locator('.scrhead h1.title')).toHaveText(name); const words = await page.locator('.howto').evaluate((e) => e.textContent || ''); expect(words).not.toMatch(not);
     if (game === 'kart') { expect(words).toMatch(/GAS/); for (const n of NAMES) expect(words, 'the special of ' + n).toMatch(new RegExp(n + '\\s+\\S+.{12,}')); expect(await page.locator('.hsp>span').count()).toBe(5); }
-    await page.locator('.scrhead .mback').click(); await expect(page.locator('#menu')).toBeVisible(); expect(await run(page, (k, g: string) => k[g].state()?.t, game), 'the same one still waits').toBeLessThan(t + 40);
+    await page.locator('.scrhead .mback').click(); await expect(page.locator('#menu')).toBeVisible(); expect(await run(page, (k, g: string) => k[g].state()?.t, game), 'the same one still waits').toBe(t);
     await page.locator('#menuX').click(); await expect.poll(() => run(page, (k, g: string) => k[g].state()?.t, game)).toBeGreaterThan(t + 40);
   }
 });
