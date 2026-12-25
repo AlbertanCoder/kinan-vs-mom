@@ -19361,7 +19361,7 @@ function lookBridge() {
 }
 function lookWarm(world) {   /* fetched while he reads the map */
   const w = 'w' + String(world).padStart(2, '0'); if (!lookOn() || !(world >= 1 && world <= 15)) return null;
-  if (!lookP[w]) lookP[w] = owScripts(window.KV_LOOK ? ['looks/' + w + '.js'] : ['looks/kit.js', 'looks/' + w + '.js']).then(() => { if (!lookKit) lookKit = window.KV_LOOK(lookBridge()); lookSet(); }).catch(() => { lookP[w] = null; });
+  if (!lookP[w]) lookP[w] = owScripts(window.KV_LOOK ? ['looks/' + w + '.js'] : ['looks/scenery.js', 'looks/kit.js', 'looks/' + w + '.js']).then(() => { if (!lookKit) lookKit = window.KV_LOOK(lookBridge()); lookSet(); }).catch(() => { lookP[w] = null; });
   return lookP[w];
 }
 function lookSet() {   /* puts the look of this level on, or takes it off */
@@ -20329,7 +20329,7 @@ function xSkinSlope(th, t, tx, ty, x, y) {
   for (let q = 0; q < T; q++) {
     const a = Math.round(top(q)), b = tx * T + q, drip = th.lk && !th.lk.def.drip || th.xskin === 'plank' || th.xskin === 'marble' || th.xskin === 'brass' ? 0 : (b * 7 + (b >> 2) * 5) % 11 < 4 ? 1 : 0, w = Math.min(C[3] + drip, T - a);
     if (w <= 0) continue;
-    ctx.fillStyle = C[2]; ctx.fillRect(x + q, y + a, 1, Math.min(w + 1, T - a)); ctx.fillStyle = C[0]; ctx.fillRect(x + q, y + a, 1, w); ctx.fillStyle = C[1]; ctx.fillRect(x + q, y + a, 1, Math.min(w, th.xskin === 'cloud' ? 3 : 1));
+    ctx.fillStyle = C[2]; ctx.fillRect(x + q, y + a, 1, Math.min(w + 1, T - a)); ctx.fillStyle = typeof C[0] === 'function' ? C[0](b) : C[0]; ctx.fillRect(x + q, y + a, 1, w); ctx.fillStyle = C[1]; ctx.fillRect(x + q, y + a, 1, Math.min(w, th.xskin === 'cloud' ? 3 : 1));
     if (th.xskin === 'wafer' && b % 9 === 4) { ctx.fillStyle = ['#e8364b', '#44c55a', '#3fa9f5'][(b / 9 | 0) % 3]; ctx.fillRect(x + q, y + a + 2, 1, 1); }
   }
 }
@@ -20485,6 +20485,7 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
         ctx.fillStyle = '#242642'; ctx.fillRect(sx, sy, T, T);
         ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(sx + 2, sy, 2, T); ctx.fillRect(sx + T - 4, sy, 2, T);
         ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(sx, sy + 6, T, 2); ctx.fillRect(sx, sy + 14, T, 2);
+      } else if (t === 6 && th.lk && th.lk.spring(tx, ty, sx, sy)) {   /* the new look's own trampoline */
       } else if (t === 6 && tb === 'sciencedome') {   /* the science dome's springs are magnet pads: red and blue poles, a humming field */
         const floor = tileAt(tx - 1, ty) === 1 || tileAt(tx + 1, ty) === 1, by = floor ? sy : sy + 11, pulse = Math.floor(frame / 6) % 3;   /* a pad set into the floor (the professor's arena) or standing on it */
         if (floor) { ctx.fillStyle = th.ground; ctx.fillRect(sx, sy, T, T); ctx.fillStyle = th.top; ctx.fillRect(sx, sy, T, 2); }
@@ -42377,6 +42378,7 @@ window.__k11 = window.__k11DevOnly() ? {
   xcWin: () => xcWin(xcBoss()),
   hurtMe: () => { P.inv = 0; hurt(P.x + 1); },
   xmasPresent: (n) => xmasPresent(n),   /* one of the four presents */
+  drawOnce: () => { const t = performance.now(); draw(); return performance.now() - t; },   /* how long one picture takes (the look's speed check) */
   lookNow: () => (L && L.th && L.th.lk ? L.th.lk.id : null),   /* the new look of Worlds 1 to 15 is on in this level */
   filmSeen: () => { progress.xopen = true; save(); },   /* (the tests that are not about the 3D opening) */
   xmasOpenBox: (n) => xmasOpenBox(n), film: () => (xfilm ? xfilm.k : null),   /* the present as the game opens it (the last one: the 3D ending) */
