@@ -22,7 +22,7 @@
             Blocks you `dress` lose theirs by themselves. What you leave out, your tile() or dress must paint
      pit    what is in the holes of the floor (left out: a dark shaft): { c: [deep, middle, light, foam], glow: true for lava, slow: 1, y: how far below the floor its face is (4) }: water, mud, lava, paint, with waves that move
      spring [mat, its stripe, frame]: colours of the trampolines (red, cream and blue if left out)
-     dress  [{ at: [col0, row0, col1, row1], m: [left, top, right, bottom], paint(P, w, h), deco, live(P, x, y, t) }]   real things: these blocks of the level are painted as ONE object
+     dress  [{ at: [col0, row0, col1, row1], m: [left, top, right, bottom], paint(P, w, h), deco, live(P, t, B) }]   real things: these blocks of the level are painted as ONE object
             (m: how far it sticks out of its blocks; deco: only a picture, no block is replaced)
    P, the brush: see brush() below. Colours are plain strings.
    ============================================================================ */
@@ -120,6 +120,7 @@ window.KV_LOOK = function (B) {
       i.thin = i.u && i.d; g.save(); g.translate(x, y); try { return def.tile(brush(g, 1e9), t, tx, ty, i) !== false; } finally { g.restore(); }
     };
     /* the old pictures laid over some blocks (`skins` in a level: steel, granite, arcade, tower, car ...): left out when the look says so, or when it dresses those blocks itself */
+    S.noCars = def.cars === false;   /* the train cars of the old look stay away: the look paints them in tile() */
     S.noSkin = (k) => def.skins === false || (Array.isArray(def.skins) && def.skins.indexOf(k[0]) >= 0) || (typeof def.skins === 'function' && !!def.skins(k[0], k[1], k[2])) || dressed(k[1], k[2]);
     S.capsAt = (tx, ty) => (typeof def.caps === 'function' ? def.caps(tx, ty) : def.caps) || [def.top, 'rgba(255,255,255,.34)', 'rgba(0,0,0,.24)', 5];
 
