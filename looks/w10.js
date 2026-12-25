@@ -1112,5 +1112,11 @@ window.KV_LOOKS.w10 = function (K) {
     dress: [rocketBox([86, 9, 90, 11], 'BOOM'), rocketBox([160, 9, 164, 11], 'POP')]
   };
 
+  /* when he climbs, the kit draws the last row (y 191) of the nearest strip again and again below it: a gap in that row would turn black, so every such strip stands on a line in the colour of the place behind it */
+  const FEET = { '10-1': '#352959', '10-2': '#3e9698', '10-3': '#273b43', '10-5': '#51996e', '10-6': '#76ab8c', '10-7': '#76b96b', '10-8': '#6e5a8c', '10-fort': '#72b563', '10-castle': '#69845e', '10-secret': '#181b54' };
+  for (const id in FEET) {
+    const q = LOOKS[id].layers.filter((l) => l.paint && l.foot !== false && (l.y || 0) + (l.h || 192 - (l.y || 0)) >= 192).pop(), p = q.paint, c = FEET[id];
+    q.paint = (P, w, h) => { p(P, w, h); P.g.globalCompositeOperation = 'destination-over'; P.R(c, 0, 191, w, 1); P.g.globalCompositeOperation = 'source-over'; };
+  }
   return LOOKS;
 };
