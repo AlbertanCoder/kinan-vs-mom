@@ -518,7 +518,7 @@ html.sideways .storysub{font-size:11px;padding:2px 8px}
 .btool{width:34px;height:34px;font-size:18px;border-radius:8px;background:rgba(20,22,43,.78);border:2px solid var(--panel2);color:var(--text);cursor:pointer;padding:0}.btool.on{border-color:var(--gold);background:rgba(246,196,69,.28)}
 .bopt{min-height:30px;padding:3px 8px;border-radius:7px;background:rgba(20,22,43,.82);border:2px solid var(--panel2);color:var(--text);font:inherit;font-size:12px;cursor:pointer}.bopt.on{border-color:var(--gold)}.bopt.go{background:var(--gold);color:var(--night);font-weight:700}
 .btools select{min-height:30px;border-radius:7px;background:rgba(20,22,43,.9);color:var(--text);border:2px solid var(--panel2);font:inherit;font-size:12px;max-width:150px}
-.stage.buildmode .toast{top:calc(34% + 4px)}
+.stage.buildmode .toast{top:calc(34% + 4px)}.stage.buildmode #storyLine{display:none}.stage.buildmode .captions{bottom:auto;top:calc(34% + 48px)}#scoreEl.nogold{display:none}
 .bhint{font-size:11px;background:rgba(20,22,43,.78);padding:3px 6px;border-radius:6px}
 .btools .bbot{margin-top:auto}.btools .bgap{flex:1 1 0}
 .bopt[disabled]{opacity:.38;cursor:default}
@@ -10386,6 +10386,7 @@ const cIco = (gold, cane) => '<i class="candle-ico' + (gold ? ' gold' : '') + (c
 const goldenHas = (id) => !!(progress.goldenCandles && progress.goldenCandles[id]);
 const goldenTotal = () => Object.keys(progress.goldenCandles || {}).filter((k) => !/^xmas-/.test(k)).length;   /* the main game's: a Christmas level's is shown on its own screen */
 function hudGold(menu, x) {
+  el.scoreEl.classList.toggle('nogold', !menu && !!L && !!(L.custom || L.mine));   /* his own levels have no golden candles: no "0/3" */
   let txt; const cane = menu ? x || curXmas() : xLevel();
   if (menu && cane) txt = Object.keys(progress.goldenCandles || {}).filter(isXmas).length + '/' + xmasShown().length;   /* on the Christmas map: the golden canes of Christmas */
   else if (!menu && L && L.authored && !L.mine) txt = L.golden ? (goldenHas(L.levelId) ? '1/1' : '0/1') : String(goldenTotal());
@@ -10630,7 +10631,7 @@ function setPaused(on, showMenu) {
   if (on && smash && onl && onl.role === 'client' && NET.send) { NET.lastIn = ''; NET.send.input({ l: false, r: false, j: false, u: false, d: false, a: false, sh: false, jp: NET.jp, fp: NET.fp, ap: NET.ap || 0 }); }
 }
 function togglePause() {
-  if (builder) return;   /* nothing to pause while building */
+  if (builder) { if (!(BE && BE.shut())) menuButton(); return; }   /* building: Esc closes the open card, then it opens THE MENU, as the help promises */
   if (!running || el.stage.hidden) { if (!Cut.on) { menuShow(!menuIsOpen()); SFX.click(); } return; }   /* the title, the map, a menu screen: Esc / P open THE MENU */
   if (!el.dialog.hidden) return;
   if (paused && !pausedByUser) return;
@@ -24300,7 +24301,8 @@ function showScreen(html) {
   owLeave();   /* any other screen replaces the world map (worldMapScreen opens it again after this) */
   running = false; fxIdle();
   curScreen = '';
-  builder = null; $('#btools').hidden = true; el.stage.classList.remove('buildmode');
+  if (builder) { builder = null; applyAutoRun(); }
+  $('#btools').hidden = true; el.stage.classList.remove('buildmode');   /* (the line of keys under the picture was the editor's) */
   $('#bBackBtn').hidden = true; bPanelClose();
   el.dialog.hidden = true;
   if (!el.toast.classList.contains('menutoast')) el.toast.hidden = true;   /* a message over the menus stays up across menu screens until it times out */
@@ -37224,7 +37226,7 @@ function applyAutoRun() {
   const on = progress.autoRun !== false;
   const b = $('#autoRunBtn'); if (b) { b.textContent = 'Auto-run: ' + (on ? 'ON' : 'OFF'); b.setAttribute('aria-pressed', String(on)); }
   const h = $('#howAutoRun'); if (h) { h.textContent = 'Auto-run: ' + (on ? 'ON' : 'OFF'); h.setAttribute('aria-pressed', String(on)); }
-  if (el.keys) el.keys.textContent = (on ? KEYS_AUTO : KEYS_HOLD).replace(' · X kick', keysClimb ? ' · ↑ ↓ climb · X kick' : ' · X kick');
+  if (el.keys && !builder) el.keys.textContent = (on ? KEYS_AUTO : KEYS_HOLD).replace(' · X kick', keysClimb ? ' · ↑ ↓ climb · X kick' : ' · X kick');
 }
 function toggleAutoRun() {
   progress.autoRun = progress.autoRun === false;
@@ -41593,7 +41595,7 @@ function playCustom(b, opts) {
   opts = opts || {};
   clearTimeout(bGoalTimer);
   AudioSys.init();
-  builder = null;
+  builder = null; applyAutoRun();
   $('#btools').hidden = true; el.stage.classList.remove('buildmode'); bPanelClose();
   showGame(true);
   const C = b.e === 2 ? buildMine(b, opts.from) : buildCustom(b, opts.from);
@@ -41634,7 +41636,7 @@ function customGoal() {
     else save();
   }
   if (fullRun && !b.temp) { const w = mineSig(b); if (b.won !== w) { b.won = w; if (progress.builds && progress.builds.indexOf(b) >= 0) save(); } }   /* beaten the way it is now: he may share it */
-  const done = () => {
+  const done = (again) => {
     if (b.temp && BE) { BE.lessonWon(b); return; }
     if (opts.world && BE && BE.worlds.won(opts.world, b, c, all)) return;   /* he came from the map of his own world */
     showScreen(
@@ -41646,15 +41648,16 @@ function customGoal() {
         : (firstBank ? '🎉 First clear! A level pays the candles you collect the first time you beat it — grab candles next run’s way, or build a new level.'
           : (!fullRun ? '🛡️ Practice and checkpoint runs don’t bank candles. Play the whole level from <b>My levels</b> to bank them.'
             : 'This level already banked its candles — build a new level, or play Story stages, Brawl or Kart for more!'))) + '</p>' +
-      '<div class="btnrow"><button class="btn go" id="bAgain" type="button">Play it again</button><button class="btn" id="bEdit" type="button">Keep building</button><button class="btn ghost" id="bMenu" type="button">My levels</button></div>'
+      '<div class="btnrow"><button class="btn go" id="bAgain" type="button">Play it again</button><button class="btn" id="bEdit" type="button">Keep building</button>' + (BE ? '<button class="btn" id="bShare" type="button">📤 Share</button>' : '') + '<button class="btn ghost" id="bMenu" type="button">My levels</button></div>'
     );
     refreshMenuCounters();
-    confetti();
+    if (again !== true) confetti();
+    if (BE) $('#bShare').addEventListener('click', () => { SFX.click(); BE.worlds.shareLevel(b, () => done(true)); });   /* ◀ Back comes back here */
     $('#bAgain').addEventListener('click', () => { SFX.click(); playCustom(b, opts); });
     $('#bEdit').addEventListener('click', () => { SFX.click(); editBuild(b, opts.editor ? view : null); });
     $('#bMenu').addEventListener('click', () => { SFX.click(); builderMenu(); });
   };
-  bGoalTimer = setTimeout(() => { if (!(L.mine && BE && BE.rules.after(b, done))) done(); }, 700);   /* his story's last words come first */
+  bGoalTimer = setTimeout(() => { if (!(L.mine && BE && BE.rules.after(b, () => done()))) done(); }, 700);   /* his story's last words come first */
 }
 /* what a level is right now, as a short number: any change makes it a different one */
 function mineSig(b) { return talkHash('', JSON.stringify([b.g, b.w, b.h, b.candles, b.foes, b.gifts, b.start, b.goal, b.boss, b.bossAt, b.x && Object.assign({}, b.x, { look: 0, boss: b.x.boss && Object.assign({}, b.x.boss, { bot: 0 }) })])); }
@@ -41694,7 +41697,7 @@ function builderBridge() {
     ARENAS, arenaNorm, arenaTheme, arenaUnlocked, buildMineArena, KART_OFF, KART_THEMES, KART_TRACKS, KDECO, KMOVER, kartTheme, PARTY_AIR, PARTY_ROADS, PARTY_SIZE, PARTY_THINGS, PARTY_TINT, partyImg, partyThings, kartHills, kartPath, kartPointAt, partyPlay, partySig, trackNorm, trackUnlocked,
     addCandle, customGoal, giveItem, portraitFor, s2CamSnap, say,
     drawPickup, flashScreen, hurt, killFoe, moveX, part, sparks, updHud,
-    ARENA_KINDS, ARENA_LINES, ARENA_ROLLERS, arenaBotInput, arenaSprites, drawArenaBody, drawArenaShot, fitPicture, FX, fxSet, mineSig, update,
+    ARENA_KINDS, ARENA_LINES, ARENA_ROLLERS, arenaBotInput, arenaSprites, drawArenaBody, drawArenaShot, fitPicture, FX, fxSet, mineSig, screenPage, applyAutoRun, talkEnd: () => { Story.stop(); VO.stop(); }, update,
     get botRun() { return botRun; }, set botRun(v) { botRun = v; },
     get ctx() { return ctx; }, set ctx(v) { ctx = v; },
     get progress() { return progress; },

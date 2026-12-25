@@ -100,7 +100,6 @@ function straight(pts) { const p = kartPath({ pts: pts }), n = pts.length; let b
 const WHY = { small: 'Draw a bigger loop, all the way round.', long: 'Wow, that is too long! Try fewer turns.', close: 'Some parts are too close together. Leave more room.', sharp: 'A corner is too sharp. Make it rounder.' };
 
 /* ============================================================ THE LIST (My levels, the fourth tab) */
-let sure = '';
 const KNAME = { a: 'Brawl stage', t: 'Kart track' };
 function listHtml() {
   const a = list('a'), t = list('t'), all = a.concat(t);
@@ -111,7 +110,7 @@ function listHtml() {
 function listBind(root, again) {
   $$('[data-ppic]', root).forEach((c) => pic(c, find(c.dataset.ppic))); const on = (s, f) => $$(s, root).forEach((x) => x.addEventListener('click', () => { SFX.click(); f(x); }));
   on('[data-pplay]', (x) => go(find(x.dataset.pplay))); on('[data-pedit]', (x) => edit(x.dataset.pedit)); on('[data-pshare]', (x) => share(find(x.dataset.pshare)));
-  on('[data-pdel]', (x) => { const id = x.dataset.pdel; if (sure !== id) { sure = id; x.textContent = 'Delete? Tap again ✓'; x.classList.add('go'); return; } sure = ''; const k = KEY[id[0]]; list(id[0]); G.progress[k] = G.progress[k].filter((q) => q.id !== id); if (G.progress.kartBest) delete G.progress.kartBest[id]; save(); toast('Gone!', 1000); again(); });
+  on('[data-pdel]', (x) => X.sure(x, () => { const id = x.dataset.pdel, k = KEY[id[0]]; list(id[0]); G.progress[k] = G.progress[k].filter((q) => q.id !== id); if (G.progress.kartBest) delete G.progress.kartBest[id]; save(); toast('Gone!', 1000); again(); }));
   on('#kpStage', () => make('a')); on('#kpTrack', () => make('t')); on('#kpCode', () => X.enter());
 }
 function freeName(k, base) { const names = list(k).map((q) => q.name); if (names.indexOf(base) < 0) return base; let n = 2; while (names.indexOf(base.slice(0, 20) + ' ' + n) >= 0) n++; return base.slice(0, 20) + ' ' + n; }

@@ -57,7 +57,7 @@ for (const power of [0, 1]) test(`"Your first level" builds a level, with the ${
   expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).bPower, KEY)).toBe(power);
   /* and "Now I try it": the guide says "tap Bricks at the top", so they are there */
   await tap(page, '#fmMine'); await expect(page.locator('#bTourMsg')).toContainText('Bricks'); await expect(page.locator('[data-tool=brick]')).toBeVisible();
-  await tap(page, '#bTourSkip'); await K(page, (k) => k.builder.make('short')); expect(await page.locator('#pwBuild').count()).toBe(power); expect(said).toEqual([]); await done();
+  await tap(page, '#bTourSkip'); await tap(page, '#bTourSkip');   /* (it asks once) */ await K(page, (k) => k.builder.make('short')); expect(await page.locator('#pwBuild').count()).toBe(power); expect(said).toEqual([]); await done();
 });
 
 test('the Next button at the end of a film can be read', async ({ browser }) => {

@@ -12,7 +12,7 @@ const {
   drawAtmosphere, drawBackdrop, drawDaylight, drawFoe, drawS2Back, drawS2Bosses, drawS2Front, drawSky, drawSlabTile, drawTiles,
   drawVignette, el, endKart, endSmash, escAttr, feel, fitPicture, FOE, GIFT_KINDS, gridPack, gridUnpack, GROUND, H, input, isSlope, isXmas, levelTag,
   levelTheme, LV, makeFoe, Music, playCustom, pop, ROWS, run, s2Build, save, saveBuild, scrHead, SFX, showGame, showScreen, solid, SP,
-  stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen, FX, fxSet, mineSig
+  stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen, FX, fxSet, mineSig, applyAutoRun, screenPage, talkEnd
 } = G;
 const BTOOLS = [
   { id: 'ground', icon: '🟫', name: 'Ground', tile: 1, what: 'ground', help: 'The ground you walk on. Tap to put one down, or drag your finger to paint lots at once.' },
@@ -56,6 +56,7 @@ const BO = window.KV_BOSS(G, {
 });
 /* the Power view and its makers (builder/makers.js) */
 const MK = window.KV_MAKERS(G, {
+  sure: (x, go) => sure(x, go),
   BO: BO, panel: (h) => bPanel(h), push: () => bPush(), commit: () => builderCommit(), toolbar: () => builderToolbar(), sync: () => { xSync(); xTick++; }, tour: () => bTourCheck(), clampCam: () => bClampCam(),
   touring: () => !!(G.builder && G.builder.tour && G.builder.tour.lesson), step: () => LESSON_STEPS[G.builder.tour.step], lesson: (id) => lessonStart(id), learned: (id) => !!(G.progress.bLearn || {})[id] || !!(G.builder && G.builder.tour),
   rule: (w) => RL.about(w), open: (k) => xOpen(k), hint: (k) => xHint(k), met: (k) => xOpen('foe:' + k), metFoes: () => Object.keys(FOE).filter((k) => k !== 'pothole' && xOpen('foe:' + k)), foeName: (k) => foeName(k),
@@ -70,19 +71,26 @@ const RL = window.KV_RULES(G, {
   lesson: (id) => lessonStart(id), open: (k) => xOpen(k), hint: (k) => xHint(k), metFoes: () => Object.keys(FOE).filter((k) => k !== 'pothole' && xOpen('foe:' + k)), foeName: (k) => foeName(k), icons: (p) => xIconsIn(p), power: () => powerOn()
 });
 /* his own worlds, and sharing (builder/worlds.js) */
-const WD = window.KV_WORLDS(G, { menu: (tab) => { if (tab) bFolder = tab; else if (bFolder === 'worlds') bFolder = 'work'; builderMenu(); }, thumb: (c, b) => bThumb(c, b), heavyAsk: (b, go) => heavyAsk(b, go), heavy: (b) => BO.weigh(b).lv === 2, freeName: (n) => bFreeName(n, false), party: () => PT, keep: () => KP });
-const PT = window.KV_PARTY(G, { menu: (tab) => { if (tab) bFolder = tab; builderMenu(); }, first: (h, go) => WD.tryFirst(h, go), send: (a, b, c) => WD.send(a, b, c, false), code: (k, o) => WD.code(k, o), enter: () => WD.enter('', 'party') });
+const WD = window.KV_WORLDS(G, { sure: (x, go) => sure(x, go), menu: (tab) => { if (tab) bFolder = tab; else if (bFolder === 'worlds') bFolder = 'work'; builderMenu(); }, thumb: (c, b) => bThumb(c, b), heavyAsk: (b, go) => heavyAsk(b, go), heavy: (b) => BO.weigh(b).lv === 2, freeName: (n) => bFreeName(n, false), party: () => PT, keep: () => KP });
+const PT = window.KV_PARTY(G, { sure: (x, go) => sure(x, go), menu: (tab) => { if (tab) bFolder = tab; builderMenu(); }, first: (h, go) => WD.tryFirst(h, go), send: (a, b, c) => WD.send(a, b, c, false), code: (k, o) => WD.code(k, o), enter: () => WD.enter('', 'party') });
 /* all his things in one file, and back (builder/keep.js) */
 const KP = window.KV_KEEP(G, { worlds: WD, party: PT, max: BMAXN, freeName: (n) => bFreeName(n, false), menu: (tab) => { if (tab) bFolder = tab; builderMenu(); } });
 /* the how-to films (builder/films.js) */
-const FM = window.KV_FILMS(G, { get LESSONS() { return LESSONS; }, tool: (id) => lessonTool(id), lesson: (id) => lessonStart(id), hint: (id) => xHint((LESSONS[id] || {}).tool || id), open: (id) => { if (!book) bookMake(); const k = (LESSONS[id] || {}).tool || id; return k === 'point' || k === 'rules' || xOpen(k); },
+const FM = window.KV_FILMS(G, { get LESSONS() { return LESSONS; }, tool: (id) => lessonTool(id), lesson: (id) => lessonGo(id), hint: (id) => xHint((LESSONS[id] || {}).tool || id), open: (id) => { if (!book) bookMake(); const k = (LESSONS[id] || {}).tool || id; return k === 'point' || k === 'rules' || xOpen(k); },
   menu: (tab) => { bFolder = tab; builderMenu(); }, road: (f) => window.KV_PARTY_AT(f), party: (k) => PT.film(k), after: () => { PT.film(''); WD.film(null); }, keep: () => KP.open(), world: () => { const k = copyableStages().filter((i) => { const b = copyStage(i); return b.boss != null; })[0], a = [['Up we go', 'short'], ['Jump!', 'medium']].map((q) => { const b = newBuild(q[1]); b.name = q[0]; return b; }); if (k != null) { const b = copyStage(k); b.name = 'Boss time'; a.push(b); } WD.film(a); },
   made: () => { const B = G.builder; return JSON.stringify([B ? [Array.from(B.g), B.b.candles, B.b.foes, B.b.goal, B.b.x] : 0, PT.find('afilm'), PT.find('tfilm'), WD.worlds()]); },   /* what there is now: so a film knows that its step really did something */
   blank: () => { const b = newBuild('short'); b.temp = true; b.view = 'easy'; b.name = 'Film'; b.cols = 23; const keep = G.progress.bTour; G.progress.bTour = 1; lessonFrom = null; editBuild(b); G.progress.bTour = keep; }, practice: () => { bFolder = 'work'; builderMenu(); const x = $('#bTourGo'); if (x) x.click(); } });
 const isNew = (b) => b.e === 2;   /* a level on the new engine: it can use the pieces behind + More */
 let bFolder = 'work';  /* which folder the Builder menu shows */
-let delConfirm = -1;   /* two-tap Delete: the button asks "Delete?" before it acts (round-2 M2) */
-let bSession = null;   /* the last editor: its undo steps, copied chunk, tool and zoom outlast a test play (not saved) */
+let bLast = null;      /* the level he was in last: the menu opens on its page */
+let bSession = null, bOwn = null;   /* the last editor: its undo steps, copied chunk, tool and zoom outlast a test play (not saved); and the last one of a level of his own: they outlast a lesson too */
+/* a button that asks once more before it acts (2026-12-25: "Delete? Tap again" was near-black on dark blue, and so wide that it jumped to
+   another line): the same place, at least the same width, red with white words, and after a few seconds it is itself again */
+function sure(x, go) {
+  if (x._back) { clearTimeout(x._back); x._back = 0; go(x); return; }
+  const was = x.innerHTML, name = x.getAttribute('aria-label'); x.style.minWidth = x.offsetWidth + 'px'; x.classList.add('sure'); x.textContent = 'Sure?'; x.setAttribute('aria-label', 'Sure? Tap again');
+  x._back = setTimeout(() => { x._back = 0; x.classList.remove('sure'); x.innerHTML = was; x.style.minWidth = ''; if (name) x.setAttribute('aria-label', name); else x.removeAttribute('aria-label'); }, 4000);
+}
 let bFree = { top: 0, bot: H };   /* the rows of the picture the toolbars don't cover (picture units, 0 to the picture's height) */
 /* story stages to copy: only ones he has reached, so a copy can't spoil a later boss or the ending */
 function copyableStages() { return themesOpen().filter((i) => i < G.progress.unlocked); }
@@ -148,17 +156,25 @@ function bBadges(b) {
 function bSizeName(b) {
   return (b.w <= 60 ? 'Short' : b.w <= 100 ? 'Medium' : b.w <= 150 ? 'Long' : b.w <= 300 ? 'Extra long' : 'Giant') + (bRows(b) > ROWS ? ' · ' + bRows(b) / ROWS + ' screens tall' : '');
 }
+const menuAgain = () => { const k = screenPage(); builderMenu(); screenPage(k); };   /* after Delete or Move: the same page */
+const isFull = () => (G.progress.builds || []).length >= BMAXN;
+const FULL = BMAXN + ' levels is the most. Delete one to make another.';
+function toCard(b) {   /* the page of the list that this level is on, and a gold line round it: he sees where he was */
+  const i = $('.bname[data-k="' + (G.progress.builds || []).indexOf(b) + '"]', el.screen), c = i && i.closest('.bcard'), v = $('.scrv', el.screen), P = v && v._pager; if (!c) return; c.classList.add('last');
+  if (!P) return; const y = c.getBoundingClientRect().top - v.firstElementChild.getBoundingClientRect().top; let n = 0; P.starts.forEach((s, j) => { if (s <= y + 3) n = j; }); if (n) screenPage(n);
+}
 function builderMenu() {
   if (G.kart) endKart();
   if (G.smash) endSmash();
-  G.builder = null;
+  if (G.builder) { G.builder = null; applyAutoRun(); }
   $('#btools').hidden = true; bPanelClose();
   Music.play('title');
   el.stageLbl.textContent = 'BUILDER MODE';
-  delConfirm = -1;
-  const all = G.progress.builds || [], list = all.filter((b) => (b.folder || 'work') === bFolder), full = all.length >= BMAXN, practice = all.filter((b) => b.practice)[0];
-  /* "New level" stands above his levels: under them it was on the second page as soon as there was one */
-  const make = full ? '' : '<div class="bnew' + (list.length ? ' bnewt' : '') + '"><b>New level</b>' + BSIZE_NAMES.map((s) => '<button class="btn' + (s[0] === 'medium' ? ' go' : '') + '" type="button" data-new="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>';
+  const all = G.progress.builds || [], list = all.filter((b) => (b.folder || 'work') === bFolder).sort((p, q) => (q.at || 0) - (p.at || 0) || all.indexOf(q) - all.indexOf(p)), full = isFull(), practice = all.filter((b) => b.practice)[0];
+  /* "New level" stands above his levels: under them it was on the second page as soon as there was one. The level he worked on last comes first (b.at),
+     then the newest. When his list is full the row stays, and says why it can't make one (2026-12-25: it was just gone) */
+  const wait = bFolder === 'work' ? held.map((b, k) => '<div class="bnew bnewt bheld"><b>🎓 ' + escAttr(b.name.replace('Practice level: ', '')) + ' practice is waiting</b><button class="btn go" type="button" data-hkeep="' + k + '">Keep it</button><button class="btn" type="button" data-hthrow="' + k + '">Throw it away</button></div>').join('') : '';
+  const make = wait + (full ? '<div class="bnew bnewt bfull"><b>New level</b><span>' + FULL + '</span></div>' : '<div class="bnew' + (list.length ? ' bnewt' : '') + '"><b>New level</b>' + BSIZE_NAMES.map((s) => '<button class="btn' + (s[0] === 'medium' ? ' go' : '') + '" type="button" data-new="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>');
   showScreen(
     scrHead('bBack', 'Builder <small' + (list.length || !/work|done/.test(bFolder) ? ' class="bsub"' : '') + '>Build it. Play it. Make it harder.</small>', KP.button()) +
     '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + ' (' + (f[0] === 'worlds' ? WD.worlds().length : f[0] === 'party' ? PT.count() : f[0] === 'learn' ? FM.count() : all.filter((b) => (b.folder || 'work') === f[0]).length) + ')</b></button>').join('') + '</div>' +
@@ -171,9 +187,8 @@ function builderMenu() {
         (isNew(b) || full ? '' : '<button class="btn small" type="button" data-renew="' + k + '">✨ <span class="wd">Copy with new pieces</span><span class="nw">New copy</span></button> ') + '<button class="btn small" type="button" data-move="' + k + '">' + (bFolder === 'done' ? '↩ <span class="wd">Move to Working on it</span><span class="nw">Work on it</span>' : '✅ <span class="wd">Move to Finished</span><span class="nw">Finished</span>') + '</button> <button class="btn small ghost" type="button" data-del="' + k + '">Delete</button></span></li>';
     }).join('') + '</ul>'
       : '<p class="lede mid bempty">' + uiImg('brick') + (bFolder === 'done' ? 'No finished levels yet. When a level is ready, press ✅ Move to Finished on it.' : (all.length ? 'Nothing in here right now.' : 'No levels yet. Make your first one!')) + '</p>') +
-    (full ? '<p class="tiny">' + BMAXN + ' levels is the most: delete one to make another.' + (practice ? ' <button class="btn ghost" type="button" id="bTourGo">Show me how</button>' : '') + '</p>'
-      : (list.length ? '' : make) +
-        '<div class="bnew bcopy"><b>Or copy a stage</b><select id="bCopyPick" aria-label="Story stage to copy">' + copyableStages().map((i) => '<option value="' + i + '">' + escAttr(stageName(i) + ' · ' + LV[i].place) + '</option>').join('') +
+    (list.length ? '' : make) + (full ? (practice ? '<div class="btnrow"><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>' : '')
+      : '<div class="bnew bcopy"><b>Or copy a stage</b><select id="bCopyPick" aria-label="Story stage to copy">' + copyableStages().map((i) => '<option value="' + i + '">' + escAttr(stageName(i) + ' · ' + LV[i].place) + '</option>').join('') +
         '</select><button class="btn" type="button" id="bCopyGo">Copy it</button><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>'))
   );
   const kk = $('#kkGo'); if (kk) kk.addEventListener('click', () => { SFX.click(); KP.open(); });
@@ -194,7 +209,9 @@ function builderMenu() {
     if (!b) { b = newBuild('short'); b.name = bFreeName('Practice level', false); b.practice = true; saveBuild(b); }
     bFolder = b.folder || 'work'; editBuild(b);
   });
-  $$('[data-play]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); const b = all[Number(x.dataset.play)], go = () => playCustom(b); if (!heavyAsk(b, go)) go(); }));
+  $$('[data-hkeep]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); if (isFull()) { toast(FULL, 2200); return; } const b = held.splice(Number(x.dataset.hkeep), 1)[0]; if (!b) return; pracKeep(b); builderMenu(); toast(keptSay(b), 2600); }));
+  $$('[data-hthrow]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); sure(x, () => { held.splice(Number(x.dataset.hthrow), 1); menuAgain(); }); }));
+  $$('[data-play]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); const b = bLast = all[Number(x.dataset.play)], go = () => playCustom(b); if (!heavyAsk(b, go)) go(); }));
   $$('[data-share]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); WD.shareLevel(all[Number(x.dataset.share)]); }));
   $$('[data-edit]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); editBuild(all[Number(x.dataset.edit)]); }));
   $$('[data-renew]', el.screen).forEach((x) => x.addEventListener('click', () => { AudioSys.init(); SFX.click(); renewBuild(all[Number(x.dataset.renew)]); }));
@@ -202,44 +219,41 @@ function builderMenu() {
     const b = all[Number(x.dataset.move)]; if (!b) return;
     b.folder = b.folder === 'done' ? 'work' : 'done'; save(); SFX.click();
     toast('<b>' + escAttr(b.name) + '</b> moved to ' + (b.folder === 'done' ? '✅ Finished' : '🔨 Working on it'), 1600);
-    builderMenu();
+    menuAgain();
   }));
   $$('[data-del]', el.screen).forEach((x) => x.addEventListener('click', () => {
-    const k = Number(x.dataset.del), b = all[k];
-    if (!b) return;
-    if (delConfirm !== k) {   /* two taps, like the shop's buy: no browser popup that a harness can swallow */
-      delConfirm = k;
-      x.textContent = 'Delete? Tap again ✓';
-      x.classList.add('go');
-      SFX.click();
-      return;
-    }
-    all.splice(k, 1); save(); SFX.click();
-    toast('<b>' + escAttr(b.name) + '</b> deleted · ' + all.length + ' of ' + BMAXN + ' levels left', 1800);
-    builderMenu();
+    const b = all[Number(x.dataset.del)]; if (!b) return; SFX.click();
+    sure(x, () => {   /* two taps, like the shop's buy: no browser popup that a harness can swallow */
+      const k = all.indexOf(b); if (k < 0) return; all.splice(k, 1); save();
+      toast('<b>' + escAttr(b.name) + '</b> deleted · ' + all.length + ' of ' + BMAXN + ' levels left', 1800);
+      menuAgain();
+    });
   }));
   $$('.bname', el.screen).forEach((inp) => inp.addEventListener('change', () => { const b = all[Number(inp.dataset.k)]; if (b) { b.name = inp.value.trim().slice(0, 24) || b.name; save(); } }));
   $('#bBack').addEventListener('click', () => { SFX.click(); titleScreen(); });
+  if (bLast) toCard(bLast); bLast = null;
 }
 /* ---- the editor ---- */
+const KEYLINE = 'Click or drag to build · right button erases · wheel or ← → scrolls (SHIFT: up and down) · CTRL + wheel zooms · CTRL + Z undo · Esc menu';
 function editBuild(b, view) {
   MK.stop(); RL.close(); bPanelClose();   /* a panel left open in the level before is not open in this one (a lesson would think its first step was done) */
   AudioSys.init();
   clearTimeout(G.bGoalTimer);
   if (G.kart) endKart();
   /* coming back from a test play: drop anything the stage left open */
-  stopTyping(false);
+  stopTyping(false); talkEnd();   /* the family's talk was for the level: its words lay over the tools for six seconds, and caught the taps */
   if (G.advance) { G.advance = null; el.dialog.hidden = true; el.portrait.style.visibility = 'hidden'; Music.duck(false); }
   el.bossHud.hidden = true; if (el.bossLine) el.bossLine.hidden = true; el.stage.classList.remove('bossmode', 'bosstalk'); el.pause.hidden = true; el.comboEl.hidden = true;
   const ha = $('#helpAsk'); if (ha) ha.hidden = true;
   showGame(true);
   el.pad.hidden = true; $('#bBackBtn').hidden = true;
   const g = isNew(b) ? mineCells(b) : gridUnpack(b.g, b.w * bRows(b)) || new Uint8Array(b.w * bRows(b));
-  const keep = bSession && bSession.b === b ? bSession : null, foes0 = LV[b.theme].foes || ['sock'];
+  if (prac && prac.b !== b) prac = null; if (!b.temp) bLast = b;
+  const keep = [bSession, bOwn].filter((q) => q && q.b === b)[0] || null, foes0 = LV[b.theme].foes || ['sock'];
   G.builder = { b: b, g: g, tool: keep ? keep.tool : 'ground', block: keep ? keep.block : 'ground', foe: keep && (isNew(b) || foes0.indexOf(keep.foe) >= 0) ? keep.foe : foes0[0], recent: keep ? keep.recent : [], steep: keep ? keep.steep : false, pair: null, hill: null, two: null,
     cam: 0, camY: 0, zoom: keep ? keep.zoom : 1, near: keep ? keep.near : 0, home: keep ? keep.home : 0, map: false, mapM: null, down: false, last: '', lastT: null, changed: false, pushed: false,
     undo: keep ? keep.undo : [], redo: keep ? keep.redo : [], sel: null, clip: keep ? keep.clip : null, hover: null, tour: null };
-  bSession = G.builder;
+  bSession = G.builder; if (!b.temp) bOwn = G.builder;
   if (isNew(b)) bookMake();
   if (!G.progress.bTour) G.builder.tour = { step: 0, n: 0 };
   if (powerOn()) { if (!keep) G.builder.tool = 'point'; } else if (G.builder.tool === 'point') G.builder.tool = 'ground';
@@ -249,7 +263,7 @@ function editBuild(b, view) {
   G.boss = 'off'; G.camX = 0; G.camY = 0; G.paused = false;
   el.stageLbl.textContent = 'BUILDER · ' + b.name.toUpperCase();
   el.hearts.innerHTML = ''; el.cnt.hidden = true; el.scoreEl.hidden = true; el.petStat.hidden = true;
-  el.stage.classList.add('buildmode');
+  el.stage.classList.add('buildmode'); el.keys.textContent = KEYLINE;
   builderToolbar();   /* also measures what the toolbars cover */
   if (view) { G.builder.cam = view.cam; G.builder.camY = view.camY; } else G.builder.camY = 1e9;   /* new to it: the ground in full view, above the bottom buttons */
   bClampCam();
@@ -376,7 +390,7 @@ function bSnap() {
     start: b.start.slice(), goal: b.goal ? b.goal.slice() : null, checkpoint: b.checkpoint ? b.checkpoint.slice() : null, boss: b.boss, bossAt: b.bossAt,
     look: Object.assign({}, b.look), theme: b.theme, x: isNew(b) ? { t: b.x.t.map((t) => t.slice()), mv: Object.assign({}, b.x.mv), look: Object.assign({}, b.x.look), boss: b.x.boss ? JSON.parse(JSON.stringify(b.x.boss)) : null, made: JSON.stringify([b.x.foes, b.x.pows, b.x.art, b.x.place, b.x.rules, b.x.nums, b.x.goal, b.x.scene]) } : null };
 }
-function bPush() { const B = G.builder; B.undo.push(bSnap()); if (B.undo.length > 60) B.undo.shift(); B.redo = []; }
+function bPush() { const B = G.builder; B.undo.push(bSnap()); if (B.undo.length > 60) B.undo.shift(); B.redo = []; B.edit = true; }
 function bRestore(s) {
   const B = G.builder, b = B.b;
   B.g = s.g; b.w = s.w; b.h = s.h; b.candles = s.candles; b.foes = s.foes; b.gifts = s.gifts; b.start = s.start; b.goal = s.goal; b.look = s.look; b.theme = s.theme;
@@ -417,6 +431,7 @@ function builderToolbar() {
     '<button type="button" class="bopt" id="bLook" aria-label="Look">🎨<span class="bl"> Look</span></button><button type="button" class="bopt" id="bSize" aria-label="Size">📏<span class="bl"> Size</span></button>' +
     '<button type="button" class="bopt' + (G.progress.bSafe ? ' on' : '') + '" id="bSafe" aria-pressed="' + !!G.progress.bSafe + '" aria-label="Can\'t get hurt">🛡<span class="bl"> ' + (G.progress.bSafe ? 'Can\'t get hurt: ON' : 'Can\'t get hurt: off') + '</span><span class="bs">' + (G.progress.bSafe ? 'ON' : 'off') + '</span></button><i class="bbr"></i>' +
     '<span class="bgap"></span><button type="button" class="bopt" id="bHere" aria-label="Play from here">▶<span class="bl"> Here</span><span class="bs">📍</span></button><button type="button" class="bopt go" id="bPlay" aria-label="Play">▶<span class="bl"> Play</span></button><button type="button" class="bopt" id="bDone" aria-label="Done">💾<span class="bl"> Done</span></button></div>';
+  if (B.b.temp && B.b.lesson) bt.insertAdjacentHTML('beforeend', '<span class="btag">🎓 Practice level</span>');   /* all the time: what he builds here is not in his list (2026-12-25) */
   if (!lesson) { const w = BO.weigh(B.b).lv, q = document.createElement('button'); q.type = 'button'; q.className = 'bweigh w' + w; q.innerHTML = '⚖️<span class="bwl"> ' + BO.WEIGHTS[w] + '</span>'; q.setAttribute('aria-label', 'Weight: ' + BO.WEIGHTS[w]); q.addEventListener('click', () => { SFX.click(); BO.weightPanel(); }); bt.querySelector('.bbot .bgap').after(q); }
   $$('.btool[data-tool]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.tool = x.dataset.tool; B.sel = null; B.pair = null; builderToolbar(); bTourCheck(); }));
   if (!lesson) { const q = document.createElement('button'); q.type = 'button'; q.className = 'bmode'; q.id = 'bMode'; q.setAttribute('aria-label', power ? 'Power view. Tap for Easy' : 'Easy view. Tap for Power'); q.innerHTML = '<i class="' + (power ? '' : 'on') + '">Easy</i><i class="' + (power ? 'on' : '') + '">⚡ Power</i>'; q.addEventListener('click', () => { SFX.click(); powerSet(!powerOn()); }); bt.querySelector('.bbot .bgap').before(q); }
@@ -430,20 +445,20 @@ function builderToolbar() {
   on('bMore', () => { SFX.click(); xMorePanel(); });
   on('bHelpBtn', () => { SFX.click(); if (piece) xHelp(tool); else bHelp(BTOOLS.indexOf(tool)); });
   on('bLeft', () => scroll(-1, 0)); on('bRight', () => scroll(1, 0)); on('bUp', () => scroll(0, -1)); on('bDown', () => scroll(0, 1));
-  on('bTourSkip', () => { SFX.click(); bTourEnd(); });
+  on('bTourSkip', () => { SFX.click(); if (lesson) pracAsk(bTourEnd); else sure($('#bTourSkip', bt), () => bTourEnd()); });   /* the first guide ends for good: it asks once (its Skip stood where step 3 says to tap) */
   on('bUndo', bUndo); on('bRedo', bRedo); on('bZoom', bZoom); on('bZoomIn', bZoomIn);
   on('bLook', () => { SFX.click(); bLookPanel(); });
   on('bSize', () => { SFX.click(); bSizePanel(); });
   on('bSafe', () => { SFX.click(); G.progress.bSafe = !G.progress.bSafe; save(); builderToolbar(); });
   on('bHere', () => { SFX.click(); bPlayFrom(true); });
   on('bPlay', () => { SFX.click(); bPlayFrom(false); });
-  on('bDone', () => { SFX.click(); builderCommit(); if (B.b.temp) { lessonBack(); return; } saveBuild(B.b); builderMenu(); });
+  on('bDone', () => { SFX.click(); builderCommit(); if (B.b.temp) { pracAsk(lessonBack); return; } saveBuild(B.b); bFolder = B.b.folder || 'work'; builderMenu(); });
   if (B.tour) { const s = tourSteps(B)[B.tour.step]; const n = s.hl ? $(s.hl, bt) : null; if (n) n.classList.add('hl'); }
   bFit();
 }
 /* the picture takes the room the buttons leave (held upright), then: which rows of it are free */
-function bFit() { const B = G.builder; if (!B) return; fitPicture(); bMeasureFree(); B.mapM = null; bClampCam(); $('#btools').classList.toggle('flat', (bRows(B.b) * T) * B.zoom <= bFree.bot - bFree.top + 1); }
-function builderCommit() { const B = G.builder; if (!B) return; if (isNew(B.b)) { xPack(); xSync(); } else B.b.g = gridPack(B.g); B.mapM = null; save(); }
+function bFit() { const B = G.builder; if (!B) return; fitPicture(); bMeasureFree(); B.mapM = null; bClampCam(); const bt = $('#btools'), g = $('.btag', bt); bt.classList.toggle('flat', (bRows(B.b) * T) * B.zoom <= bFree.bot - bFree.top + 1); if (g) g.style.top = $$('.brow:not(.bbot):not(.btalk)', bt).reduce((y, r) => Math.max(y, r.offsetTop + r.offsetHeight), cv.offsetTop - bt.offsetTop) + 6 + 'px'; }
+function builderCommit() { const B = G.builder; if (!B) return; if (B.edit) { B.edit = false; B.b.at = Date.now(); } if (isNew(B.b)) { xPack(); xSync(); } else B.b.g = gridPack(B.g); B.mapM = null; save(); }
 /* ▶ Play from the start, or ▶ Here: from the spot he's looking at (answer 21) */
 function bPlayFrom(here) {
   const B = G.builder; if (!B) return;
@@ -687,12 +702,32 @@ function bTourCheck() {
   B.tour.step++;
   const nx = tourSteps(B)[B.tour.step];
   B.tour.n = nx.base ? nx.base(B) : 0;
-  SFX.gift(); builderToolbar();
+  if (B.tour.lesson && B.tour.step === tourSteps(B).length - 1) pracMark();
+  SFX.gift(); builderToolbar(); MK.tourPaint();   /* an open card too: it said "Tap him" when the line below was one step on already */
 }
 function bTourEnd(done) {
   const B = G.builder; if (B && B.tour && B.tour.lesson) { lessonEnd(done); return; }
   if (B) B.tour = null; G.progress.bTour = 1; save(); if (B) builderToolbar();
   if (done) toast('🎓 <b>Tutorial complete!</b> Every level needs a 🚩 finish flag — now go play it!', 3200);   /* round-2 P14 */
+}
+/* Esc: the open card or shelf is closed the way its own button does it; false: nothing was open */
+function shut() {
+  const p = $('#bPanel'); if (!p || p.hidden) return false; const q = $('#mkOk,#cdOk,#rlOk,#rlBack,#plBack,#wOk,#bhOk,#blOk,#bzOk,#xClose,#xOk,#pwNo', p); if (q) q.click(); else { MK.stop(); RL.close(); bPanelClose(); builderToolbar(); } return true;
+}
+/* a mouse (2026-12-25: the wheel did nothing, and the right button put down a brick): the wheel goes along the level, with SHIFT up and down; with CTRL, or two
+   fingers pinching on a trackpad, it zooms, and the spot under the pointer stays there. The right button rubs out */
+let wheelZ = 0, wheelAt = 0;
+function bWheel(e) {
+  const B = G.builder; if (!B) return; e.preventDefault(); if (B.down) return;
+  const u = e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? 400 : 1, dx = e.deltaX * u, dy = e.deltaY * u;
+  if (e.ctrlKey || e.metaKey) {
+    if (Date.now() - wheelAt > 400) wheelZ = 0; wheelAt = Date.now(); wheelZ += dy; if (Math.abs(wheelZ) < 40) return; const out = wheelZ > 0; wheelZ = 0;
+    if (B.map ? out : out ? bStepAt() === bSteps().length - 1 && !bNeedsMap() : !bStepAt()) return;
+    const r = cv.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, map = B.map, x = B.cam + fx * cv.width / B.zoom, y = B.camY + fy * cv.height / B.zoom;
+    if (out) bZoom(); else bZoomIn(); if (B.map || map) return; B.cam = x - fx * cv.width / B.zoom; B.camY = y - fy * cv.height / B.zoom; bClampCam(); return;
+  }
+  if (B.map) return; const k = 1.5 * cv.width / (cv.offsetWidth || 1) / B.zoom, d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+  if (e.shiftKey) B.camY += d * k; else B.cam += d * k; bClampCam();
 }
 function bindBuilder() {
   window.addEventListener('resize', () => requestAnimationFrame(bFit));
@@ -700,6 +735,8 @@ function bindBuilder() {
     const B = G.builder;
     if (!B) return;
     e.preventDefault();
+    if (e.button === 1 || e.button === 2 && (B.map || B.tour && B.tour.lesson)) return;
+    if (e.button === 2) { B.rub = B.tool; B.tool = 'erase'; B.pick = null; }   /* until it is let go */
     try { cv.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }
     const t = builderTile(e);
     if (xFingers(e, t, 'down')) return;
@@ -732,24 +769,31 @@ function bindBuilder() {
       B.lastT = { tx: t.tx, ty: t.ty };
     }
   });
-  const up = (e) => {
+  const up = (e) => { const B = G.builder; if (!B) return; up1(e); if (B.rub && !B.down && G.builder === B) { B.tool = B.rub; B.rub = ''; builderToolbar(); } };
+  const up1 = (e) => {
     const B = G.builder;
-    if (!B) return;
     if (xFingers(e, null, 'up') || !B.down) return;
     B.down = false;
     if (xUp()) return;
     if (B.tool === 'copy' && B.sel) { bCopy(B.sel); B.sel = null; builderToolbar(); return; }
-    if (B.pushed && !B.changed) B.undo.pop();   /* nothing changed: no undo step for it */
+    if (B.pushed && !B.changed) { B.undo.pop(); B.edit = false; }   /* nothing changed: no undo step for it */
     if (B.changed) { builderCommit(); builderToolbar(); }
     bTourCheck();
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', bWheel, { passive: false }); cv.addEventListener('contextmenu', (e) => { if (G.builder) e.preventDefault(); });
   cv.addEventListener('pointerleave', () => { if (G.builder && !G.builder.down) G.builder.hover = null; });
   document.addEventListener('keydown', (e) => {
     if (!G.builder || !(e.ctrlKey || e.metaKey) || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     const k = e.key.toLowerCase();
     if (k === 'z' && !e.shiftKey) { e.preventDefault(); bUndo(); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); bRedo(); }
   });
+  /* THE MENU has ways out of a practice level too: the question comes first, then the button does what it always does */
+  let pass = false;
+  $('#menu').addEventListener('click', (e) => {
+    const x = e.target.closest('button'); if (pass || !x || !(/^(mapBtnP|titleBtnP|jumpBtnP|bookBtn|smashBtn|kartBtn|buildBtn|classicBtn|introBtn|endingBtn|galleryBtn)$/.test(x.id) || G.builder && /^(petsBtnP|shopBtn|howBtn)$/.test(x.id)) || !pracOwn()) return;
+    e.stopImmediatePropagation(); e.preventDefault(); SFX.click(); pracAsk(() => { pass = true; try { x.click(); } finally { pass = false; } });
+  }, true);
   $('#bBackBtn').addEventListener('click', () => {   /* 🔨 one tap from a test play back to building, right where you were */
     if (!G.L || !(G.L.custom || G.L.mine) || G.boss === 'done') return;
     SFX.click();
@@ -1226,7 +1270,7 @@ function xOptsBind(bt) {
   const m = $('#xBoss', bt); if (m) m.addEventListener('click', () => { SFX.click(); BO.maker(); });
   const l2 = $('#xLesson2', bt); if (l2) l2.addEventListener('click', () => { SFX.click(); lessonStart('robot'); });
   const l = $('#xLesson', bt); if (l) l.addEventListener('click', () => { SFX.click(); lessonStart(B.tool); });
-  const lw = $('#xWatch', bt); if (lw) lw.addEventListener('click', () => { SFX.click(); FM.watch(B.tool); });
+  const lw = $('#xWatch', bt); if (lw) lw.addEventListener('click', () => { SFX.click(); const k = B.tool; pracAsk(() => FM.watch(k)); });
 }
 
 /* ---- the + More panel: pieces, enemies, what Kinan can do ---- */
@@ -1356,7 +1400,7 @@ function xLookPanel() {
 
 /* ---- a copy of a level from before, on the new engine ---- */
 function renewBuild(b) {
-  if ((G.progress.builds || []).length >= BMAXN) { toast(BMAXN + ' levels is the most: delete one first.', 2200); return; }
+  if (isFull()) { toast(FULL, 2200); return; }
   const c = JSON.parse(JSON.stringify(b)), hadBoss = c.boss != null, w = c.w;
   delete c.id; delete c.practice; c.name = bFreeName(b.name.slice(0, 20) + ' new', false); c.folder = 'work'; c.e = 2; c.x = { c: [], t: [], mv: { hard: true }, look: {} };
   if (c.checkpoint) { c.x.t.push(['flag', c.checkpoint[0], c.checkpoint[1], 1, 1]); delete c.checkpoint; }
@@ -1428,6 +1472,29 @@ function xDrawThings() {
    ============================================================ */
 const tourSteps = (B) => (B.tour && B.tour.lesson ? LESSON_STEPS : BTOUR);
 let LESSON_STEPS = [], lessonFrom = null;
+/* WHAT HE BUILDS IN A PRACTICE LEVEL (2026-12-25: it was thrown away without a word). A sign says all the time that it is one; and before he leaves it, by any way
+   out, one question, if something in it is his own: different from the level as it began and as it was when the lesson was done (pracMark).
+   held: his list was full, so the level waits on top of the list until he has made room (until the game is closed) */
+let prac = null; const held = [];
+const pracSig = (b) => mineSig(b) + JSON.stringify([b.theme, b.look, b.x.look]);
+const pracAt = () => (prac && prac.b.temp && (G.builder ? G.builder.b === prac.b : !el.stage.hidden ? G.L && G.L.src === prac.b : !!$('#lsBack', el.screen)) ? prac.b : null);   /* he is in it: building, trying it, or on the "You did it!" screen */
+function pracMark() { if (!prac || !G.builder || G.builder.b !== prac.b) return; builderCommit(); prac.done = pracSig(prac.b); }
+function pracOwn() { const b = pracAt(); if (!b || !prac.done || document.body.classList.contains('filming')) return null; if (G.builder) builderCommit(); const s = pracSig(b); return s === prac.done || s === prac.start ? null : b; }
+const keptSay = (b) => 'Kept as <b>' + escAttr(b.name) + '</b>. It is in 🔨 Working on it.';
+function pracKeep(b) { const t = lessonTool(b.lesson); delete b.temp; delete b.lesson; b.name = bFreeName(t.name + ' level', false); b.folder = 'work'; b.at = Date.now(); saveBuild(b); prac = null; }
+function pracHold(b) { held.push(b); prac = null; lessonFrom = null; bFolder = 'work'; builderMenu(); toast('Your level waits here. Delete one, then press <b>Keep it</b>.', 3200); }
+function pracAsk(go) {
+  const b = pracOwn(), full = isFull(); if (!b) { go(); return; } if ($('#bAsk')) return;
+  const d = document.createElement('div'); d.id = 'bAsk'; d.className = 'bask screen'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-labelledby', 'baT');
+  d.innerHTML = '<div class="baskin"><button type="button" class="btn small ghost baskx" id="baStay" aria-label="Go on building here">✕</button><h2 id="baT">🎓 This is a practice level</h2><p>You built something of your own in it. ' + (full ? 'Your list is full: ' + BMAXN + ' levels is the most.' : 'Do you want to keep it?') + '</p>' +
+    '<button type="button" class="btn go" id="baKeep">' + (full ? 'Delete another one first' : 'Keep it as my level') + '</button><button type="button" class="btn" id="baThrow">Throw it away</button></div>';
+  document.body.appendChild(d);
+  const shut = () => { d.remove(); document.removeEventListener('keydown', key, true); }, on = (id, f) => $('#' + id, d).addEventListener('click', () => { SFX.click(); shut(); f(); });
+  const key = (e) => { e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); shut(); } };   /* the game behind it gets no keys */
+  document.addEventListener('keydown', key, true);
+  on('baStay', () => {}); on('baThrow', () => { prac = null; go(); }); on('baKeep', () => { if (full) { pracHold(b); return; } pracKeep(b); go(); toast(keptSay(b), 2600); });
+  $('#baKeep', d).focus({ preventScroll: true });
+}
 const xCount = (kind, m) => G.builder.b.x.t.filter((t) => t[0] === kind && (!m || t[1] <= m[2] && t[1] + t[3] > m[0] && t[2] <= m[3] && t[2] + t[4] > m[1])).length;
 function xFilled(code, m) { const B = G.builder; let n = 0; for (let y = m[1]; y <= m[3]; y++) for (let x = m[0]; x <= m[2]; x++) { const v = B.g[bIdx(B.b, x, y)]; if (typeof code === 'function' ? code(v) : v === code) n++; } return n; }
 /* one drag or a paint over the marked place */
@@ -1458,12 +1525,14 @@ const LESSONS = {
 };
 Object.assign(LESSONS, BO.LESSONS, MK.LESSONS, RL.LESSONS);   /* the boss maker's two; the Power view and its makers */
 const lessonTool = (id) => { const A = LESSONS[id] || {}, t = toolOf(A.tool || id); return { id: t.id, name: A.name || t.name, help: A.help || t.help }; };
-function lessonStart(id) {
+const lessonStart = (id) => pracAsk(() => lessonGo(id));
+function lessonGo(id) {
   const A = LESSONS[id], B = G.builder; if (!A) return;
   if (B && !B.b.temp) { builderCommit(); saveBuild(B.b); lessonFrom = { b: B.b, view: { cam: B.cam, camY: B.camY } }; }
+  if (lessonFrom) lessonFrom.id = id;
   const w = A.w || 44, g = new Uint8Array(w * ROWS), F = (x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g[y * w + x] = v; }, t = lessonTool(id), lk = lessonFrom ? lessonFrom.b : null;
   F(0, 11, w - 1, 14, 1); if (A.lay) A.lay(F);
-  const b = { name: 'Lesson: ' + t.name, theme: lk ? lk.theme : 0, w: w, h: ROWS, g: gridPack(g), candles: [], foes: [], gifts: {}, start: [6, 10], goal: A.goal || [36, 10], folder: 'work', temp: true, lesson: id,
+  const b = { name: 'Practice level: ' + t.name, theme: lk ? lk.theme : 0, w: w, h: ROWS, g: gridPack(g), candles: [], foes: [], gifts: {}, start: [6, 10], goal: A.goal || [36, 10], folder: 'work', temp: true, lesson: id,
     look: lk ? Object.assign({}, lk.look) : { bg: 0, ground: 0, song: 'stage', time: 'own' }, e: 2, x: { c: [], t: [], mv: {}, look: lk && lk.x ? Object.assign({}, lk.x.look) : {} } };
   Object.assign(b, typeof A.things === 'function' ? A.things() : A.things || {});
   if (A.extra) A.extra(b);
@@ -1472,27 +1541,27 @@ function lessonStart(id) {
   const keepTour = G.progress.bTour; G.progress.bTour = 1; editBuild(b); G.progress.bTour = keepTour; RL.forget();
   const N = G.builder; N.tool = t.id; N.tour = { step: 0, n: 0, lesson: id }; N.steep = false;
   if (!el.toast.classList.contains('menutoast')) el.toast.hidden = true;
-  builderToolbar(); N.cam = (A.cam || 8) * T; N.camY = 1e9; bClampCam(); if (A.begin) A.begin();
+  builderToolbar(); N.cam = (A.cam || 8) * T; N.camY = 1e9; bClampCam(); if (A.begin) A.begin(); builderCommit(); prac = { b: b, start: pracSig(b), done: '' };
 }
 function lessonEnd(done) {   /* pressing ▶ Play, or Skip */
   const B = G.builder, id = B.tour.lesson; B.tour = null;
-  if (done) { G.progress.bLearn = G.progress.bLearn || {}; G.progress.bLearn[id] = 1; save(); return; }
+  if (done) { if (prac && !prac.done) pracMark(); G.progress.bLearn = G.progress.bLearn || {}; G.progress.bLearn[id] = 1; save(); return; }
   lessonBack();
 }
 function lessonBack() {
   const F = lessonFrom; lessonFrom = null; bPanelClose();
-  if (F) { const tool = G.builder ? G.builder.b.lesson : ''; bSession = null; editBuild(F.b, F.view); if (tool) { G.builder.tool = lessonTool(tool).id; builderToolbar(); } } else builderMenu();
+  if (F) { editBuild(F.b, F.view); if (F.id) { G.builder.tool = lessonTool(F.id).id; builderToolbar(); } } else builderMenu();
 }
 function lessonWon(b) {
   const id = b.lesson, t = lessonTool(id); if (LESSONS[id].power && lessonFrom) G.progress.bPower = 1;
   const more = id === 'boss' && !(G.progress.bLearn || {}).robot;
   showScreen('<p class="eyebrow">Builder lesson</p><h1 class="title"><span class="t1">You did it!</span><span class="t2">' + escAttr(t.name) + ': learned</span></h1><p class="lede mid">' + escAttr(t.help) + '</p>' +
     '<div class="btnrow"><button class="btn go" id="lsBack" type="button">' + (lessonFrom ? 'Back to my level' : 'My levels') + '</button>' + (more ? '<button class="btn" id="lsNext" type="button">🎓 Next: Can I beat it?</button>' : '') + '<button class="btn" id="lsKeep" type="button">Keep this little level</button></div>');
-  $('#lsBack').addEventListener('click', () => { SFX.click(); G.builder = null; const F = lessonFrom; lessonFrom = null; if (F) { editBuild(F.b, F.view); G.builder.tool = t.id; builderToolbar(); } else builderMenu(); });
+  $('#lsBack').addEventListener('click', () => { SFX.click(); G.builder = null; pracAsk(() => { const F = lessonFrom; lessonFrom = null; if (F) { editBuild(F.b, F.view); G.builder.tool = t.id; builderToolbar(); } else builderMenu(); }); });
   if (more) $('#lsNext').addEventListener('click', () => { SFX.click(); G.builder = null; lessonStart('robot'); });
   $('#lsKeep').addEventListener('click', () => {
-    SFX.click(); if ((G.progress.builds || []).length >= BMAXN) { toast(BMAXN + ' levels is the most: delete one first.', 2200); return; }
-    delete b.temp; delete b.lesson; b.name = bFreeName(t.name + ' level', false); saveBuild(b); lessonFrom = null; bFolder = 'work'; editBuild(b); toast('Kept as <b>' + escAttr(b.name) + '</b>!', 1800);
+    SFX.click(); if (isFull()) { pracHold(b); return; }
+    pracKeep(b); lessonFrom = null; bFolder = 'work'; editBuild(b); toast('Kept as <b>' + escAttr(b.name) + '</b>!', 1800);
   });
 }
 
@@ -1534,11 +1603,17 @@ function lessonWon(b) {
     '.screen .bnewt{margin:0;gap:8px}.screen .bnewt>b{min-width:0}.screen .bnewt+.buildgrid{margin-top:0}' +
     '@media (max-height:500px) and (min-width:560px),(max-width:640px) and (orientation:portrait) and (max-height:700px){.screen .scrhead h1.title .bsub{display:none}}@media (max-height:500px) and (min-width:560px),(max-width:640px) and (orientation:portrait){.screen .bktabs.bfolders{display:flex;flex-wrap:wrap;gap:6px}.screen .bfolders .bktab{flex:1 1 auto;min-height:40px;padding:2px 6px 5px}.screen .bfolders .bktab b{font-size:clamp(12.5px,1.78vw,15px);white-space:nowrap}.screen .bnewt .btn{min-height:42px}}' +
     '@media (max-width:640px) and (orientation:portrait){.screen .bfolders .bktab{padding:2px 4px 5px}.screen .bfolders .bktab b{font-size:clamp(12px,3.3vw,14px)}.screen .bnewt{gap:6px}.screen .bnewt>b{min-width:100%}.screen .bnewt[class] .btn{flex:1 1 auto;padding:4px 6px 7px;font-size:14px}}' +
-    '.bwon{color:var(--gold)}.bhard{color:#ff9a7a}.heavyask{max-width:420px;margin:auto;text-align:center}.bcard .nw{display:none}@media (max-height:500px) and (min-width:480px),(max-height:700px) and (max-width:640px) and (orientation:portrait){.bcard .nw{display:inline}.bcard .wd{display:none}.screen .buildgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:6px}.bcard{display:grid;grid-template-columns:112px 1fr;gap:3px 8px;padding:6px;align-content:start}.bcard canvas{grid-row:1/3}.bcard .bcardbtns{grid-column:1/-1;gap:3px}.bcard .bcardbtns .btn{padding-left:4px;padding-right:4px;white-space:nowrap;margin:0}}@media (max-height:700px) and (max-width:640px) and (orientation:portrait){.bcard .bcardbtns{flex-wrap:nowrap}.bcard .bcardbtns .btn{flex:1 1 auto;padding:2px 0 4px;font-size:12.5px}.bcard>.tiny{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}@media (max-height:350px) and (min-width:560px){.bcard>.tiny{display:none}.bcard canvas{grid-row:1}}' +
+    /* a practice level says so; the question before he leaves it; a button that asks once more */
+    '.btag{position:absolute;left:8px;z-index:7;padding:4px 10px 5px;background:#5a2a86;border:2px solid #d9b8ff;border-radius:7px;color:#fff;font-size:13px;font-weight:700;line-height:1.1;pointer-events:none;white-space:nowrap}.filming .btag{display:none}' +
+    '.bask{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;width:auto;max-width:none;margin:0;padding:10px;border:0;background:rgba(5,6,15,.78)}.baskin{position:relative;width:min(400px,100%);display:flex;flex-direction:column;gap:12px;padding:16px 18px 18px;background:#1b1e46;border:4px solid var(--gold);text-align:center;color:var(--text)}.baskin h2{margin:0 42px;font-size:21px;line-height:1.2;color:var(--gold)}.baskin p{margin:0;font-size:16px;line-height:1.35}.bask .baskin .btn{min-height:54px;margin:0;font-size:18px}.bask .baskin .baskx{position:absolute;right:8px;top:8px;width:44px;min-height:44px;padding:0;font-size:17px}' +
+    'html .btn.sure[class],html .bopt.sure[class]{--c:#b3152b;background:#b3152b;border-color:#ffb9c2;color:#fff;font-weight:700}' +
+    '.screen .bfull span{font-size:15px;line-height:1.25;flex:1 1 200px}.screen .bheld b{flex:1 1 150px}.bcard.last{border-color:var(--gold)}.btalk .bopt::after{inset:0}' +
+    '@media (orientation:portrait) and (max-width:700px){html .stage:has(#bBackBtn:not([hidden])) .toast{margin-top:calc(var(--storyh,0px) + 36px)}}' +   /* (it lay over "Back to building") */
+    '.bwon{color:var(--gold)}.bhard{color:#ff9a7a}.heavyask{max-width:420px;margin:auto;text-align:center}.bcard .nw{display:none}@media (max-height:500px) and (min-width:480px),(max-width:640px) and (orientation:portrait){.bcard .nw{display:inline}.bcard .wd{display:none}.screen .buildgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:6px}.bcard{display:grid;grid-template-columns:112px 1fr;gap:3px 8px;padding:6px;align-content:start}.bcard canvas{grid-row:1/3}.bcard .bcardbtns{grid-column:1/-1;gap:3px}.bcard .bcardbtns .btn{padding-left:4px;padding-right:4px;white-space:nowrap;margin:0}}@media (max-width:640px) and (orientation:portrait){.bcard .bcardbtns{flex-wrap:nowrap}.bcard .bcardbtns .btn{flex:1 1 auto;padding:2px 0 4px;font-size:12.5px}.bcard>.tiny{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}@media (max-height:350px) and (min-width:560px){.bcard>.tiny{display:none}.bcard canvas{grid-row:1}}' +
     '@keyframes xno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.xcard.no,.xrow.no{animation:xno .16s 2}' +
     '@media (max-height:420px){.xcard{min-height:64px}.xgrid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}}@media (prefers-reduced-motion:reduce){.xcard.no,.xrow.no{animation:none}}';
   document.head.appendChild(s);
 })();
 
-return { picSize, boss: BO, makers: MK, rules: RL, worlds: WD, party: PT, films: FM, keep: KP, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, builderToolbar, bClampCam, newBuild, copyStage };
+return { picSize, shut, boss: BO, makers: MK, rules: RL, worlds: WD, party: PT, films: FM, keep: KP, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, builderToolbar, bClampCam, newBuild, copyStage };
 };
