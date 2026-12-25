@@ -5480,11 +5480,11 @@ const Story = {
     if (Story.blocked()) { Story.poll = setTimeout(Story.pump, 250); return; }
     while (Story.q.length && Story.stale(Story.q[0].id)) { Story.late.push(Story.q.shift().id); if (Story.late.length > 300) Story.late.shift(); }
     if (!Story.q.length) return;
-    if (toastUp() && !(L && isXmas(L.levelId))) { if (!Story.holdOn()) { Story.poll = setTimeout(Story.pump, 120); return; } el.toast.hidden = true; }   /* (he stands still for this line: the hint has had its time) */
+    if (toastUp() && !(L && isXmas(L.levelId)) && !lineClip(Story.line(Story.q[0].id))) {   /* (one with a recording is heard at once, and read when the hint is gone) */ if (!Story.holdOn()) { Story.poll = setTimeout(Story.pump, 120); return; } el.toast.hidden = true; }   /* (he stands still for this line: the hint has had its time) */
     if (VO.barkOn && VO.now === VO.barkOn && VO.busy(VO.barkOn) && Date.now() - VO.barkAt < 3500) { Story.poll = setTimeout(Story.pump, 120); return; }   /* somebody's shout finishes first */
     const it = Story.q.shift(), d = Story.line(it.id), fx = (STORY.fx && STORY.fx[it.id]) || null;
     if (TALK_AT[it.id]) Story.started[TALK_AT[it.id].group] = true;
-    Story.cur = { id: it.id, kind: it.kind, d: d, fx: fx, more: toastUp() ? clamp((toastEnd - frame) * 17, 0, 4000) : 0 }; Story.curAt = frame;
+    Story.cur = { id: it.id, kind: it.kind, d: d, fx: fx, t0: performance.now(), more: toastUp() ? clamp((toastEnd - frame) * 17, 0, lineClip(d) ? 1500 : 4000) : 0 }; Story.curAt = frame;
     Story.log.push({ id: it.id, kind: it.kind, src: d[3] || null, clip: lineClip(d), who: d[0], fx: fx, at: Date.now() });
     if (fx === 'wheeze') { Story.wheezes++; SFX.wheeze(); }   /* Dad can't get the joke out: the breathy hee-hee-hee */
     if (Story.log.length > 300) Story.log.shift();
@@ -11197,7 +11197,7 @@ el.dialog.addEventListener('click', advanceDialog);
 /* how long a text stays up: about three words a second, and a moment to look up (2026-12-23: "gone before a child can read it") */
 /* ONE BOX OF WORDS AT A TIME (2026-12-25: a talk bubble and a hint together hid the tops of the ropes in 13-1 and the boss in his own fight).
    A hint, a banner or a checkpoint is short and about right now: it goes first. A line being said steps aside for it (the style sheet), its voice goes on, and
-   it stays up that much longer afterwards; one that has not begun waits. While Kinan stands still for a talk it is the other way round: the hint waits */
+   it stays up a little longer afterwards; one that has not begun waits, unless it has a voice. While Kinan stands still for a talk it is the other way round: the hint waits */
 let toastEnd = 0, toastLate = null;
 const toastUp = () => !el.toast.hidden && el.toast.parentNode === el.stage && !el.stage.hidden && frame < toastEnd && !el.toast.classList.contains('clearcard') && !el.toast.classList.contains('pztitle');
 const readMs = (html) => clamp(1500 + String(html).replace(/<[^>]*>/g, ' ').trim().split(/\s+/).length * 300, 3400, 7000);
@@ -11220,7 +11220,7 @@ function toast(html, ms, hold) {
   el.toast.classList.toggle('pztitle', /^🧩 <b>[^<]+<\/b>$/.test(html));   /* a puzzle room's name: low, clear of its board */
   el.toast.innerHTML = html;
   el.toast.hidden = false; toastEnd = frame + Math.round((ms || 1600) * 0.06);
-  if (Story.cur && !onMenu && toastUp()) Story.cur.more = Math.min(4000, (Story.cur.more || 0) + (ms || 1600));
+  if (Story.cur && !onMenu && toastUp()) { const c = Story.cur, left = lineSecs(c.d) * 1000 - (performance.now() - (c.t0 || 0)); c.more = left > 900 ? Math.max(c.more || 0, Math.min(lineClip(c.d) ? 1500 : 4000, ms || 1600, left)) : 0; }   /* (nearly read already: it does not come back) */
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.toast.hidden = true; }, ms || 1600);
 }
