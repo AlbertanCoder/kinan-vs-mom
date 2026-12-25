@@ -38,7 +38,7 @@ async function play(page: Page, id: string) {
 }
 async function box(page: Page) {   /* a present on the screen (after Christmas 24 the 3D ending plays first: skipped here, xmas-films.spec.ts watches it) */
   await expect(async () => {
-    const skip = page.locator('.xe-skip'); if (await skip.isVisible()) await skip.click({ timeout: 1500 }); await expect(page.locator('#xpBtn')).toBeVisible({ timeout: 500 });
+    const skip = page.locator('.xe-skip'); if (await skip.isVisible()) await skip.click({ timeout: 20_000 }); await expect(page.locator('#xpBtn')).toBeVisible({ timeout: 500 });   /* (a busy computer without a graphics card draws one picture of the film a second: 1.5 s was too short for the press) */
   }).toPass({ timeout: 90_000 });
 }
 async function toGoal(page: Page, last: boolean) {
