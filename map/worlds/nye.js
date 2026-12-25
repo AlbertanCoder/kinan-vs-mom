@@ -81,7 +81,7 @@
       ['n_home',88,170],['n_pine',58,190,1],['n_pine',40,176,.8],['n_pine',160,118,.9],['n_pine',178,126,1.1],['n_pine',200,112,.8],['n_tree',152,196,.8],
       ['n_elephant',500,300],['n_palm',540,366],['n_flower',506,392,'#e8433f'],
       ['n_vader',626,498],['n_whale',120,488],['n_whale',402,500],['n_cloud',330,60,.9],['n_cloud',676,56,.7],['n_cloud',60,330,.7],['n_cloud',866,302,.7],
-      ['n_word',640,424,'VADER  (yes to scale)',O,8],['n_word',120,504,'a fish',"#3a68a8",8],
+      ['n_word',604,424,'VADER  (yes to scale)',O,8],['n_word',120,504,'a fish',"#3a68a8",8],
       ['n_label',778,444,'SYDNEY'],['n_label',748,210,'TAIPEI'],['n_label',356,428,'RIO'],['n_label',446,166,'EDINBURGH'],['n_label',274,218,'NEW YORK'],['n_label',126,184,'HOME'],['n_word',510,316,'(a elefant)','#7a8098',7]],
     scatter:[],cast:[1],
     day:[['n_mother',184,88],['n_door',206,376]],

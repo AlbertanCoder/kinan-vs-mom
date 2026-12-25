@@ -1187,7 +1187,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 @media (orientation:landscape) and (max-height:500px){.titlego.two:has(.xmasbtn+.nyebtn){grid-template-columns:1fr 1fr 1fr}.titlego.two .xmasbtn+.nyebtn{grid-column:auto}.titlego.two:has(.xmasbtn+.nyebtn) .modebtn .mico{display:none}}
 .nyfilm{position:fixed;inset:0;background:#05060f;z-index:5;display:grid;place-items:center;cursor:pointer}.nyfilm canvas{width:min(100vw,180vh);height:auto;max-height:100vh;image-rendering:pixelated;object-fit:contain}
 .nysub{position:absolute;left:50%;transform:translateX(-50%);bottom:max(4vh,env(safe-area-inset-bottom));width:max-content;max-width:min(760px,90vw);text-align:center;color:#fff;font-size:clamp(16px,3.4vh,24px);line-height:1.3;font-weight:700;background:rgba(10,12,34,.82);border-radius:10px;padding:8px 14px}.nysub:empty{display:none}.nysub b{color:#ffd84a}
-.pad.nyunder .dpad,.pad.nyunderr .acts{opacity:.22;transition:opacity .2s}html.fill:has(.stage:is(.bosstalk,.bossmode) .bossline:not([hidden])) .keys{visibility:hidden}
+.pad.nyunder .dpad,.pad.nyunderr .acts{opacity:.22;transition:opacity .2s}.pad.nyshow .dpad{opacity:.16!important}.pad.nyshow .acts{opacity:.4!important}.pad.nyshow #powBtn{visibility:hidden}html.fill:has(.stage:is(.bosstalk,.bossmode) .bossline:not([hidden])) .keys{visibility:hidden}
 .nyfilm .nyskip{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));min-height:44px;font-size:15px}.nytap{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));color:#ffe9a8;background:rgba(10,12,34,.72);border-radius:8px;padding:6px 10px;font-size:14px;letter-spacing:.04em;pointer-events:none}
 .stage.s2play.nyeplay .bossline{font-size:clamp(13px,2vw,19px)!important;padding:5px 12px}.stage.s2play.nyeplay .toast{font-size:clamp(13px,1.9vw,18px)!important}.stage.nyeplay:not(.bossmode):has(.bossline:not([hidden])) .toast{visibility:hidden}
 #owHost.nyemap .storysub,html.sideways #owHost.nyemap .storysub{font-size:clamp(14px,2.1vw,20px);padding:4px 12px}
@@ -4990,6 +4990,7 @@ if (storyBox) storyBox.addEventListener('pointerdown', storySkipTap);
    Esc always opens the menu (c2-menu.spec), in a level Esc is pause and Enter skips */
 window.addEventListener('keydown', (e) => {
   if ((e.code !== 'Enter' && e.code !== 'Space' && e.code !== 'NumpadEnter') || !Story.cur || Cut.on || !el.stage.hidden || !owOn) return;
+  if (owNye) { Story.skip(); return; }   /* (the New Year's map: PLAY is PLAY, the line just makes room) */
   e.preventDefault(); e.stopImmediatePropagation();
   Story.skip();
 }, true);
@@ -7129,6 +7130,7 @@ function arenaLines(A) {
     if (playing && live && (A.lineHold = (A.lineHold || 0) + 1) < 180) A.lineT = 1;
     else { A.lineHold = 0; A.line = null; if (box) box.hidden = true; if (A.state === 'open' && !A.lineQ.length) arenaHud(A); }
   }
+  if (A.lineHush > 0) { A.lineHush--; if (A.state === 'fight') return; }
   if (A.line || !A.lineQ.length) return;
   /* 2026-11-03 audit: a story line still being said finishes first (Dad's 3-castle storm line lost its punchline to the
      Foreman's opener): the fight's line waits for it, 14 s at most (a pet's joins-the-team line runs 7.7 s; Dad's 11-3
@@ -7188,7 +7190,7 @@ function arenaStart(A) {
   Story.q = Story.q.filter((x) => !/^talk_/.test(x.id));   /* World 6: a level's story bubbles not said yet stay on the way in */
   A.lineQ = []; for (const id of (A.tries === 1 ? A.K.lines.intro : A.K.lines.retry)) arenaSay(A, id);
   toastHold = 0;
-  const first = '<b>' + A.K.name + '!</b> ' + (A.kept ? arenaKeep(A)(b.max - b.hp, b.hp) + ' ' : '') + (A.kept && isXmas(L.levelId) && A.K.smarter && A.K.smarter[b.phase - 2] || A.K.hint) + (A.helped ? '<br>✨ Glitchy is bugging ' + (A.K.she === 'SHE' ? 'her' : A.K.she === 'THEY' ? 'them' : 'him') + ' for you.' : ''); toast(first, readMs(first), true);
+  const first = (isNye(L.levelId) ? '' : '<b>' + A.K.name + '!</b> ') + (A.kept ? arenaKeep(A)(b.max - b.hp, b.hp) + ' ' : '') + (A.kept && isXmas(L.levelId) && A.K.smarter && A.K.smarter[b.phase - 2] || A.K.hint) + (A.helped ? '<br>✨ Glitchy is bugging ' + (A.K.she === 'SHE' ? 'her' : A.K.she === 'THEY' ? 'them' : 'him') + ' for you.' : ''); toast(first, readMs(first), true);
   if (A.kept && isXmas(L.levelId) && A.phases.slice(0, b.phase).some((p) => p.platforms)) arenaBuild(A);   /* (2026-12-23) he goes on in round two or three: Shad's platforms stand there again */
   arenaLog(A, 'start', { tries: A.tries });
   if (A.w10) w10Start(A);   /* World 10: from the fight's own checkpoint */
@@ -7952,7 +7954,7 @@ function arenaHit(b, A, lamp) {
   A.lock = null; A.pads = null; A.walls = null;   /* World 9 */
   if (A.x) { A.x.safe = null; A.x.topple = null; A.x.lanes = []; A.x.ghost = null; A.x.pad = null; A.x.vent = null; A.x.pixels = []; A.x.caught = 0; A.x.quake = null; }   /* World 11: the next phase starts clean */
   if (b.hp <= 0) { arenaBefriend(A); return; }
-  b.phase++; b.attackN = 0; b.atk = 0; b.state = 'hurt'; b.t = 80;
+  b.phase++; b.attackN = 0; b.atk = 0; b.state = 'hurt'; b.t = isNye(L.levelId) ? 150 : 80; A.lineHush = isNye(L.levelId) ? 130 : 0;   /* (New Year's Eve: first read the one short rule, then the talk, then the danger) */
   if (isXmas(L.levelId) || tough().soft) { A.calm = tough().soft ? 190 : tough().more ? 110 : 150; A.calmN = 0; A.bump = true; }   /* (the original's castles are tuned to get harder world by world: there it is for EASY) */
   if (A.kind === 'goalie') { b.h = A.K.h; b.y = A.floorY - b.h; }
   if (A.K.tall) arenaSize(A, A.K.w, A.K.h);   /* World 7: the slug lies back down */
@@ -12344,7 +12346,7 @@ function updatePets() {
         P.vaderCd = 480;
         coins.forEach((v) => { v.vader = 180; });
         if (!isXmas(L.levelId)) { popIn(c.x - 8, c.y - 12, 'VADER: CANDLES!', 40, '#9fe0ff'); SFX.meow(); }
-        else if (!L.vaderSaid && !(L.arena && L.arena.state === 'fight')) { L.vaderSaid = frame; popIn(c.x - 8, c.y - 12, 'VADER: CANDY CANES!', 60, '#9fe0ff'); SFX.meow(); }   /* (Christmas: he says it once a level and never in a fight; the canes come all the same) */
+        else if (!L.vaderSaid && !(L.arena && L.arena.state === 'fight')) { L.vaderSaid = frame; popIn(c.x - 8, c.y - 12, isNye(L.levelId) ? 'VADER: SPARKLERS!' : 'VADER: CANDY CANES!', 60, '#9fe0ff'); SFX.meow(); }   /* (Christmas: he says it once a level and never in a fight; the canes come all the same) */
       }
     }
     if (c.id === 'cat3') {   /* Duchess: a snack that heals one heart, every 12 s while one is missing */
@@ -30388,7 +30390,7 @@ function xcastTick() {
     if (c.o.gift && !c.used) {
       c.used = true; c.hop = 26;
       if (c.o.gift === 'heart' && P.hp < P.max) { P.hp++; updHud(); SFX.heart(); pop(P.x - 4, P.y - 16, '+❤', 60, '#ff6fae'); }
-      else { const n = c.o.gift === 'heart' ? 5 : c.o.gift | 0; addCandle(n); updHud(); SFX.win(); pop(P.x - 14, P.y - 16, '+' + n + ' CANDY CANES!', 70, '#f6c445'); }
+      else { const n = c.o.gift === 'heart' ? 5 : c.o.gift | 0; addCandle(n); updHud(); SFX.win(); pop(P.x - 14, P.y - 16, '+' + n + (isNye(L.levelId) ? ' SPARKLERS!' : ' CANDY CANES!'), 70, '#f6c445'); }
       sparks(c.x, c.y - 14, 14, ['#e8364b', '#fff', '#44c55a']);
     }
     if (c.o.act === 'dash') c.run = true;
@@ -34510,9 +34512,9 @@ function nyeScreen(o) {
   Promise.all([nyeNeed(), levelsReady()]).then(() => {
     const host = $('#owHost');
     if (tok !== owToken || !owOn || !host || el.screen.hidden) return;
-    host.textContent = '';
+    host.textContent = ''; refreshMenuCounters();
     window.KINAN.mount(host, {
-      set: 'nye', world: 1, at: nyeSpot(), annotate: nyeAnnotate, words: nyeWords, cast: nyeMapCast, treat: 'SPARKLERS',
+      set: 'nye', world: 1, at: nyeSpot(), annotate: nyeAnnotate, words: nyeWords, cast: nyeMapCast, treat: 'SPARKLERS', bare: true,
       onMove: (n, at) => { progress.nye.at = at; save(); },
       onPlay: (n, i, s) => {
         progress.nye.at = i; save(); AudioSys.init();
@@ -35253,8 +35255,8 @@ XF.feed = {
 Object.assign(ARENA_KINDS, {
   'ny-chenoa': NYK({
     xf: 'feed', name: "TINY CHENOA WON'T EAT", who: 'TINY CHENOA', w: 30, h: 30, soon: 'NOT NOW!', bonk: 'NOM!', hugWord: 'GOOD NIGHT!',
-    hint: 'She throws it all on the floor. When she yells <b>NO</b>, her mouth is open: <b>KICK A BITE IN!</b>',
-    smarter: ['She bangs on the tray now: it rains <b>PEAS</b>! And a bin chicken wants what is on the floor.', 'The high chair has <b>WHEELS</b>, and she <b>TURNS AWAY</b> from you. Get to the side she looks at!'],
+    hint: 'She yells <b>NO</b>? <b>KICK A BITE IN!</b>',
+    smarter: ['Look up: it rains <b>PEAS!</b>', 'Kick from the side <b>SHE LOOKS AT!</b>'],
     next: ['😋 <b>ONE BITE!</b> ', '😋 <b>TWO BITES!</b> '], keep: (n, more) => 'She has not forgotten ' + (n === 1 ? 'that one bite. TWO more!' : 'those two bites. ONE more!'),
     friend: '⭐ <b>THREE BITES!</b> Tiny Chenoa gets a gold star. Shhh.',
     lines: { intro: ['ny_che_1', 'ny_che_k1', 'ny_che_2', 'ny_che_3'], retry: ['ny_che_2'], phase: [null, null, null], first: {}, defeat: ['ny_che_d1', 'ny_che_d2', 'ny_che_d3', 'ny_che_d4'] },
@@ -35357,8 +35359,8 @@ XF.brush = {
 Object.assign(ARENA_KINDS, {
   'ny-annie': NYK({
     xf: 'brush', name: 'THE BRUSHINATOR', who: 'TINY ANNIE', w: 40, h: 34, soon: 'NOT NOW!', bonk: 'POP!', hugWord: 'GOOD NIGHT!',
-    hint: 'Dodge until its battery is flat. When it plugs itself in, <b>KICK THE PLUG OUT!</b>',
-    smarter: ['It sweeps <b>THERE AND BACK</b> now, and half the floor fills with <b>FOAM</b>.', 'IMPROVED again! It spits mints even while it is <b>CHARGING</b>.'],
+    hint: 'Battery flat? <b>KICK THE PLUG OUT!</b>',
+    smarter: ['It sweeps <b>THERE AND BACK</b> now!', 'It spits mints while <b>CHARGING!</b>'],
     next: ['🔌 <b>UNPLUGGED!</b> ', '🔌 <b>UNPLUGGED TWICE!</b> '], keep: (n) => (n === 1 ? 'It has been unplugged once. TWO more!' : 'It has been unplugged twice. ONE more!'),
     friend: '⭐ <b>OUT OF JUICE!</b> Clean teeth, and a gold star for Tiny Annie. Shhh.',
     lines: { intro: ['ny_ann_1', 'ny_ann_k1', 'ny_ann_2'], retry: ['ny_ann_2'], phase: [null, null, null], first: {}, defeat: ['ny_ann_d1', 'ny_ann_d2', 'ny_ann_d3', 'ny_ann_d4'] },
@@ -35396,7 +35398,9 @@ XF.mud = {
       X.t--;
       if (X.st === 'sit' && X.t <= 0) { X.st = 'aim'; X.t = Math.max(38, Math.round(ph.windup * nyD(1, 1.25, 0.9))); X.tx = clamp(xfPc(), lo + b.w / 2 + 4, hi - b.w / 2 - 4); b.face = sign(X.tx - mid) || b.face; X.horn = 20; t4Snd(196, 0.3, { type: 'square', vol: 0.09 }); t4Snd(247, 0.3, { type: 'square', vol: 0.09 }); }
       else if (X.st === 'aim') { if (X.t <= 0) X.st = 'go'; }
-      else if (X.st === 'go') { const d = X.tx - mid; X.vx = clamp(d * 0.2, -ph.speed * sl, ph.speed * sl); b.x = clamp(b.x + X.vx, lo + 2, hi - b.w - 2); X.wheel += X.vx; if (frame % 5 === 0) { dust(mid - sign(d) * 26, f, 2); t4Snd(70 + Math.abs(X.vx) * 8, 0.08, { type: 'sawtooth', vol: 0.03 }); } if (Math.abs(d) < 3) { X.vx = 0; X.st = 'park'; X.t = X.t0 = Math.round(ph.park * (tough().soft ? 1.2 : 1)); X.shots = ph.n; } }
+      else if (X.st === 'go') { const d = X.tx - mid; X.vx = clamp(d * 0.2, -ph.speed * sl, ph.speed * sl); b.x = clamp(b.x + X.vx, lo + 2, hi - b.w - 2); X.wheel += X.vx; if (frame % 5 === 0) { dust(mid - sign(d) * 26, f, 2); t4Snd(70 + Math.abs(X.vx) * 8, 0.08, { type: 'sawtooth', vol: 0.03 }); } if (Math.abs(d) < 3) { X.vx = 0; X.st = 'park'; X.t = X.t0 = Math.round(ph.park * (tough().soft ? 1.2 : 1)); X.shots = ph.n; X.trick = ph.trick && (X.trickN = (X.trickN || 0) + 1) % 2 === 1 ? 40 : 0; } }
+      else if (X.st === 'park' && X.trick > 0 && --X.trick === 0) {   /* he only pretended to park: honk, and off to the other side; the next one is a real one */
+        X.st = 'go'; X.tx = clamp(mid + (mid > (lo + hi) / 2 ? -1 : 1) * 96, lo + b.w / 2 + 4, hi - b.w / 2 - 4); b.face = sign(X.tx - mid) || b.face; X.horn = 40; popIn(mid, b.y - 34, 'JUST KIDDING!', 60, '#ffd84a'); t4Snd(247, 0.12, { type: 'square', vol: 0.1 }); t4Snd(330, 0.2, { type: 'square', vol: 0.1, at: 0.14 }); }
       else if (X.st === 'park') { const e = Math.floor(X.t0 / (ph.n + 1)); if (ph.n && X.shots > 0 && (X.t0 - X.t) === e * (ph.n - X.shots + 1)) { X.shots--; const x1 = clamp(xfPc() + rand(-10, 10), lo + 14, hi - 14); X.mud.push({ x0: mid + b.face * 20, y0: b.y - 4, x1: x1, t: 0, d: Math.round(58 / sl), x: mid, y: b.y }); t4Puff(0.25, 260, 0.12); } if (X.t <= 0) { X.st = 'sit'; X.t = Math.round(ph.rest / sl); } }
       if (!X.wave && ++X.c >= this.per(A)) { X.c = 0; X.count++; if (X.count < 7) { t4Snd(300 + X.count * 40, 0.09, { type: 'triangle', vol: 0.09 }); if (ph.small && X.count % 2 === 0) { const s = X.count % 4 === 0 ? 1 : -1; X.small.push({ x: s > 0 ? lo - 6 : hi + 6, d: s, w: 40 }); } } else { X.wave = { t: 0, h: 0 }; t4Snd(70, 1.2, { type: 'sine', vol: 0.2, slide: 160 }); t4Puff(1.4, 420, 0.2); } }
     }
@@ -35452,15 +35456,15 @@ XF.mud = {
 Object.assign(ARENA_KINDS, {
   'ny-dad': NYK({
     xf: 'mud', name: 'TINY DAD AND THE HYDRO VAC', who: 'TINY DAD', she: 'HE', w: 56, h: 26, soon: 'HE IS TOO MUDDY!', bonk: 'SPLOOSH!', hugWord: 'GOOD NIGHT!',
-    hint: 'He drives to where you stand. Get him to <b>PARK ON THE SPLASH LINE</b> when the seventh wave lands!',
-    smarter: ['The splash line <b>MOVES</b> now. And there is more mud.', 'Little waves on the floor too: <b>HOP OVER THEM</b>. One more wash!'],
+    hint: 'Make him <b>PARK ON THE LINE</b> at <b>SEVEN!</b>',
+    smarter: ['The line <b>MOVES</b>. And he plays tricks!', '<b>HOP OVER</b> the little waves!'],
     next: ['🫧 <b>ONE WASH!</b> ', '🫧 <b>TWO WASHES!</b> '], keep: (n) => (n === 1 ? 'He is still a bit clean from that one wash. TWO more!' : 'He is still nearly clean. ONE more!'),
     friend: '⭐ <b>ALL CLEAN!</b> There was a Dad under there. A gold star for him. Shhh.',
     lines: { intro: ['ny_dad_1', 'ny_dad_k1', 'ny_dad_2'], retry: ['ny_dad_2'], phase: [null, null, null], first: {}, defeat: ['ny_dad_d1', 'ny_dad_d2', 'ny_dad_d3', 'ny_dad_d4'] },
     phases: [
       { walk: 1, windup: 54, rest: 40, tired: 100, pattern: ['go'], n: 1, speed: 2.7, park: 120 },
-      { walk: 1, windup: 50, rest: 30, tired: 100, pattern: ['go'], n: 2, speed: 3, park: 118, move: 1 },
-      { walk: 1, windup: 46, rest: 24, tired: 100, pattern: ['go'], n: 2, speed: 3.3, park: 112, move: 1, small: 1 }
+      { walk: 1, windup: 50, rest: 30, tired: 100, pattern: ['go'], n: 2, speed: 3, park: 118, move: 1, trick: 1 },
+      { walk: 1, windup: 46, rest: 24, tired: 100, pattern: ['go'], n: 2, speed: 3.3, park: 112, move: 1, small: 1, trick: 1 }
     ]
   })
 });
@@ -35545,8 +35549,8 @@ function nyTape(x, y, a) { nfAt(x, y, 1, () => { ctx.rotate(a); for (const [c, r
 Object.assign(ARENA_KINDS, {
   'ny-shad': NYK({
     xf: 'fort', name: "TINY SHAD'S BLANKET FORT", who: 'TINY SHAD', she: 'HE', w: 26, h: 30, soon: 'IT IS LOCKED!', bonk: 'ZIIIP!', hugWord: 'GOOD NIGHT!',
-    hint: 'When he looks for his pencil, one corner is unlocked: <b>JUMP ONTO THE ZIPPER</b> and ride it down!',
-    smarter: ['Now it is <b>TWO BLOCKS</b> at a time, and the tape rolls <b>THERE AND BACK</b>.', 'The last zipper is <b>HIGH UP</b>, over the door. His blocks are foam: <b>BOUNCE</b> off one!'],
+    hint: 'He looks for his pencil? <b>JUMP ON THE ZIPPER!</b>',
+    smarter: ['<b>TWO BLOCKS</b> at a time now!', '<b>BOUNCE</b> off a block, up to the zipper!'],
     next: ['🤐 <b>ONE CORNER!</b> ', '🤐 <b>TWO CORNERS!</b> '], keep: (n) => (n === 1 ? 'One corner is still unzipped. TWO more!' : 'Two corners are still unzipped. ONE more!'),
     friend: '⭐ <b>FLOMP!</b> Tiny Shad gets a gold star, and safety vest pyjamas. Shhh.',
     lines: { intro: ['ny_sha_1', 'ny_sha_k1', 'ny_sha_2'], retry: ['ny_sha_1'], phase: [null, null, null], first: {}, defeat: ['ny_sha_d1', 'ny_sha_d2', 'ny_sha_d3', 'ny_sha_d4', 'ny_sha_d5'] },
@@ -35666,7 +35670,7 @@ Object.assign(ARENA_KINDS, {
   'ny-mom': NYK({
     xf: 'bed', name: 'ONE MORE THING', who: 'TINY MOM', she: 'SHE', w: 20, h: 26, soon: 'SHE IS NOT TIRED!', bonk: 'OKAY...', hugWord: 'GOOD NIGHT.',
     hint: 'She wants a glass of <b>WATER</b>. Mind the socks!',
-    smarter: ['Check the <b>CLOSET</b>, then the <b>TOY BOX</b>. When she gives you <b>THE LOOK</b>, do not move!', '<b>PICK HER UP.</b> Then hold one button, and walk.'],
+    smarter: ['Check for monsters. She looks? <b>FREEZE!</b>', '<b>PICK HER UP.</b> Then hold one button, and walk.'],
     next: ['💧 <b>ONE LESS THING!</b> ', '🚪 <b>NO MONSTERS!</b> '], keep: (n) => (n === 1 ? 'She had her water. There are only two more things.' : 'The closet is fine. There is only ONE more thing.'),
     friend: '⭐ <b>ASLEEP.</b> The fifth gold star. Shhh.',
     lines: { intro: ['ny_bed_1', 'ny_bed_k1', 'ny_bed_2'], retry: ['ny_bed_2'], phase: [null, 'ny_bed_3', null], first: {}, defeat: ['ny_bed_d1', 'ny_bed_d2', 'ny_bed_d3', 'ny_bed_d4', 'ny_bed_d5'] },
@@ -35793,15 +35797,15 @@ function nyTick(x, y, s) { nfAt(x, y, s, () => { ctx.lineJoin = 'miter'; for (co
 Object.assign(ARENA_KINDS, {
   'ny-motherboard': NYK({
     xf: 'mother', name: 'THE MOTHERBOARD', who: 'THE MOTHERBOARD', she: 'SHE', w: 30, h: 30, soon: 'SHE IS NOT ANGRY.', bonk: 'TICK!', hugWord: 'THANK YOU, HONEY.',
-    hint: '<b>HAVE THEY EATEN?</b> She tidies the floor away. Red floor goes next. Reach the <b>GREEN TICK</b>, twice!',
-    smarter: ['<b>HAVE THEY BRUSHED?</b> On <b>THREE</b>, only the lit tiles are safe. Mind the <b>TWO AND A HALF!</b>', '<b>ARE THEY IN PYJAMAS?</b> Under a <b>CHIP</b> she can\'t see you. <b>RING THE BELL</b>, and run to the door: Laggy is one second late.'],
+    hint: 'Off the <b>RED</b> floor! Get the <b>GREEN TICK!</b>',
+    smarter: ['On <b>THREE</b>, stand on a <b>LIT</b> tile!', '<b>RING THE BELL</b>, run to the <b>DOOR!</b>'],
     next: ['✅ <b>ONE TICK!</b> ', '✅ <b>TWO TICKS!</b> '], keep: (n) => (n === 1 ? 'The first tick stays. TWO more!' : 'Two ticks stay. ONE more!'),
     friend: '✅✅✅ <b>THREE TICKS.</b> Then why are they still up?',
     lines: { intro: ['ny_mb_1', 'ny_mb_g1', 'ny_mb_2'], retry: ['ny_mb_2'], phase: [null, 'ny_mb_3', 'ny_mb_4'], first: {}, defeat: ['ny_mb_d1', 'ny_mb_d2', 'ny_mb_d3', 'ny_mb_d4', 'ny_mb_d5'] },
     phases: [
-      { walk: 1, windup: 58, rest: 22, tired: 100, pattern: ['grab', 'grab', 'grab2', 'tick', 'grab', 'grab2', 'grab', 'grab'] },
+      { walk: 1, windup: 66, rest: 40, tired: 100, pattern: ['grab', 'tick', 'grab', 'grab2', 'grab', 'tick', 'grab2', 'grab'] },
       { walk: 1, windup: 52, rest: 34, tired: 100, pattern: ['count', 'grab', 'count', 'tick', 'count', 'grab', 'count'] },
-      { walk: 1, windup: 50, rest: 62, tired: 100, pattern: ['beam', 'grab', 'count', 'beam', 'grab', 'beam', 'count'] }
+      { walk: 1, windup: 50, rest: 76, tired: 100, pattern: ['grab', 'beam', 'grab', 'beam', 'count'] }
     ]
   })
 });
@@ -35844,7 +35848,7 @@ function nyeFilm(name, done, from) {
     while (q.at && F.k < q.at.length && F.t >= q.at[F.k][0]) { const e = q.at[F.k++][1]; if (typeof e === 'string') F.say(e); else e(F.S, F); if (F.over || F.scene !== q) return; }
     if (F.now > F.subUntil && F.talk) { F.talk = null; sub.textContent = ''; }
     const c0 = ctx, p0 = P; ctx = g; camX = 0; frame = Math.floor(F.now * 60); if (!P) P = { x: 0, y: 0, vx: 0, vy: 0, face: 1, anim: 0 };
-    try { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; q.draw(F.t, F.S, F); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; if (!q.flat) { g.drawImage(g.canvas, 0, 24, 432, 216, 0, 0, 432, 216); g.drawImage(g.canvas, 0, 215, 432, 1, 0, 216, 432, 24); } const fd = q.fade == null ? 0.3 : q.fade; if (fd) { const a = Math.max(0, 1 - F.t / fd, 1 - (q.t - F.t) / fd); if (a > 0) { g.globalAlpha = 1; g.fillStyle = 'rgba(5,6,15,' + Math.min(1, a).toFixed(3) + ')'; g.fillRect(0, 0, 432, 240); } } }
+    try { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; q.draw(F.t, F.S, F); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; if (!q.flat) { g.drawImage(g.canvas, 0, 24, 432, 216, 0, 0, 432, 216); g.drawImage(g.canvas, 0, 215, 432, 1, 0, 216, 432, 24); } const fd = q.fade == null ? 0.3 : q.fade; if (fd) { const a = Math.max(0, 1 - F.t / fd, 1 - Math.max(q.t - F.t, F.subUntil - 0.1 - F.now) / fd); if (a > 0) { g.globalAlpha = 1; g.fillStyle = 'rgba(5,6,15,' + Math.min(1, a).toFixed(3) + ')'; g.fillRect(0, 0, 432, 240); } } }
     catch (e) { if (!F.err) console.warn('[nye film]', name, F.i, e); F.err = String(e); }
     finally { ctx = c0; P = p0; }
     if (F.t >= q.t && F.now >= F.subUntil - 0.1) F.next();
@@ -36113,6 +36117,7 @@ const nyPoly = (c, ...p) => { ctx.fillStyle = c; ctx.beginPath(); for (let i = 0
 function nySea(y, c, d) { nfB(c, 0, y, W, 252 - y); for (let i = 0; i < 46; i++) nfB(i % 5 ? 'rgba(160,205,255,.3)' : 'rgba(255,225,160,.5)', ((i * 97 + Math.sin(frame / 40 + i) * 4 - nyFar(d)) % (W + 30) + W + 30) % (W + 30) - 15, y + 3 + (i * 23) % Math.max(12, 188 - y), 6 + i % 7, 1); }
 function nyCity(d, span, c, base, lo, n) { s2bgRep(nyFar(d), span, (x, k) => { const h = lo + s2bgH(k, n) * 9; nfB(c, x, base - h, span - 6, h + 30); for (let r = 0; r < h / 9 - 1; r++) for (let q = 0; q < (span - 12) / 9; q++) if (s2bgH(k * 7 + r * 3 + q, 5) < 2) nyLight(x + 5 + q * 9, base + 4 - h + r * 9, 3, 4, true); }); }
 function nyString(y, d, sag) { const C = ['#ffe27a', '#ff9ab8', '#7be3a3', '#8ad0ff']; s2bgRep(nyFar(d), 96, (x, k) => { for (let i = 0; i < 12; i++) { const yy = y + Math.sin(i / 12 * Math.PI) * sag; nfB('rgba(20,14,40,.8)', x + i * 8, yy, 8, 1); const on = (i + k + (frame >> 4)) % 4 > 0; nfB(on ? C[(i + k + 80) % 4] : '#5a5470', x + i * 8 + 3, yy + 1, 3, 4); } }); }
+const nyVaderFar = (x, y, k) => { ctx.save(); if (L && L.arena && L.arena.state !== 'wait') ctx.globalAlpha = 0.25; nyeVader(x, y, k); ctx.restore(); };   /* (asleep behind every city; hardly there while there is a fight in front of him) */
 const NYPLACE = {
   nysydney: [
     () => {   /* the quay, and the opera house */
@@ -36124,7 +36129,7 @@ const NYPLACE = {
     () => {   /* the little houses behind the bins, washing on the lines */
       nySky(['#1c1040', '#7a3a72', '#e88a6a'], 40); nyCity(0.05, 46, '#3a2058', 168, 60, 5); { const tx = 330 - nyFar(0.06); nfB('#4a2a68', tx, 40, 5, 130); nfB('#4a2a68', tx - 10, 34, 25, 12); nyLight(tx - 8, 38, 21, 3, true); }
       s2bgRep(nyFar(0.14), 78, (x, k) => { const c = ['#8a5a86', '#5a6a9a', '#a8685e', '#4a7a80', '#9a7a56'][s2bgH(k, 5)], d = ['#6a4268', '#444f78', '#824c46', '#345c62', '#765c40'][s2bgH(k, 5)], y = 92 + s2bgH(k, 3) * 8; nfB(c, x, y, 72, 110); nfB(d, x, y, 72, 4); nyPoly(c, x + 20, y, x + 36, y - 14, x + 52, y); nfB(d, x + 66, y, 6, 110); for (const q of [8, 40]) { nfB('#2a1a3a', x + q, y + 14, 18, 22); nyLight(x + q + 2, y + 16, 14, 18, s2bgH(k + q, 3) > 0); nfB('#2a1a3a', x + q + 8, y + 14, 2, 22); } nfB('#f0e6f4', x, y + 42, 68, 2); for (let i = 0; i < 17; i++) nfB('rgba(240,230,244,.75)', x + i * 4, y + 44, 1, 9); nfB('#f0e6f4', x, y + 53, 68, 2); nfB('#2a1a3a', x + 26, y + 62, 18, 40); nyLight(x + 32, y + 66, 5, 8, true); });
-      nyeVader(560 - nyFar(0.22), 182, 1.1);
+      nyVaderFar(560 - nyFar(0.22), 182, 1.1);
       s2bgRep(nyFar(0.26), 150, (x, k) => { nfB('#241432', x + 10, 118, 3, 66); nfB('#241432', x + 132, 118, 3, 66); for (let i = 0; i < 7; i++) { const c = ['#ffffff', '#ff9ab8', '#8ad0ff', '#ffe27a'][(i + k + 40) % 4], w = Math.sin(frame / 24 + i) * 1.5, y = 121 + Math.sin((i + 1) / 8 * Math.PI) * 6; nfB('#cfc4dc', x + 13 + i * 17, y, 17, 1); nfB(c, x + 17 + i * 17 + w, y + 1, 9, i % 2 ? 12 : 8); if (i % 2) nfB(c, x + 14 + i * 17 + w, y + 1, 15, 4); } nfB('#2f6a4a', x + 60, 158, 16, 24); nfB('#4a9a6a', x + 58, 154, 20, 5); nfB('#7a2f3a', x + 80, 160, 15, 22); nfB('#c05060', x + 78, 156, 19, 5); });
     },
     () => {   /* the open harbour, under the big bridge */
@@ -36147,7 +36152,7 @@ const NYPLACE = {
       nySky(['#1a0c3a', '#4a2a7a', '#c8587a'], 50); nyHills('#38225c', '#2c1a4c'); nyLanterns(22);
       const x = 270 - nyFar(0.1), B = 184, c = '#3a9a96', d = '#256e74', l = '#8af0dc'; glowDisc(x, 90, 90, 'rgba(90,230,210,.35)', 0.8); nyPoly(d, x - 38, B, x - 24, B - 44, x + 24, B - 44, x + 38, B);
       for (let k = 0; k < 8; k++) { const y = B - 44 - k * 15, w = 21 - k; nyPoly(k % 2 ? d : c, x - w + 3, y, x - w - 5, y - 15, x + w + 5, y - 15, x + w - 3, y); nfB(l, x - w - 5, y - 15, w * 2 + 10, 1); for (let q = -3; q <= 3; q++) nyLight(x + q * 5 - 1, y - 9, 3, 4, (q + k + (frame >> 4)) % 4 !== 0); }
-      nfB(c, x - 9, B - 174, 18, 12); nfB(l, x - 1, B - 196, 2, 24); nyCity(0.16, 50, '#24163e', 186, 14, 4); nyeVader(660 - nyFar(0.24), 186, 1.05);
+      nfB(c, x - 9, B - 174, 18, 12); nfB(l, x - 1, B - 196, 2, 24); nyCity(0.16, 50, '#24163e', 186, 14, 4); nyVaderFar(660 - nyFar(0.24), 186, 1.05);
     }],
   nyrio: [
     () => {   /* the beach, and the round mountain */
@@ -36157,7 +36162,7 @@ const NYPLACE = {
       nySky(['#0a1040', '#3a4a9a', '#e8a07a'], 40); { const mx = 330; nyDisc(mx, 66, 20, '#ffe9b8', 'rgba(255,220,150,.6)'); nySea(150, '#1a4a8a', 0.05); for (let i = 0; i < 9; i++) nfB('rgba(255,235,180,.55)', mx - 16 + (i * 7) % 13 + Math.sin(frame / 16 + i) * 4, 153 + i * 4, 26 - i, 2); }
       s2bgRep(nyFar(0.06), 330, (x, k) => { ctx.fillStyle = '#2a3a72'; ctx.beginPath(); ctx.moveTo(x - 30, 151); ctx.quadraticCurveTo(x + 110, 64 + s2bgH(k, 3) * 10, x + 260, 151); ctx.fill(); for (let i = 0; i < 46; i++) { const u = 0.12 + (i * 0.61803 % 1) * 0.76, hh = Math.sin(u * Math.PI) * 42, y = 150 - (i * 0.37 % 1) * hh; nfB(['#ff8a6a', '#ffd06a', '#7ad0c0', '#e87aa0'][i % 4], x + u * 230 - 20, y - 5, 6, 5); nyLight(x + u * 230 - 18, y - 4, 2, 2, (i + (frame >> 5)) % 5 > 0); } });
       s2bgRep(nyFar(0.2), 210, (x, k) => { const bx = x + 50 + Math.sin(frame / 80 + k) * 6, y = 170 + Math.sin(frame / 26 + k) * 1.5; nyPoly('#141c3c', bx, y, bx + 40, y, bx + 33, y + 9, bx + 6, y + 9); nyPoly(['#ff6a7a', '#ffd84a', '#7be3a3'][s2bgH(k, 3)], bx + 19, y - 34, bx + 19, y - 3, bx + 38, y - 3); nyPoly('#f4f1fa', bx + 16, y - 28, bx + 16, y - 3, bx + 3, y - 3); });
-      nyeVader(620 - nyFar(0.24), 182, 1.05);
+      nyVaderFar(620 - nyFar(0.24), 182, 1.05);
     },
     () => {   /* the roofs over the town: umbrellas and strings of lights */
       nySky(['#1a0c46', '#8a3a8a', '#ffb06a'], 40); { const x = 330 - nyFar(0.05); ctx.fillStyle = '#4a2a6a'; ctx.beginPath(); ctx.moveTo(x - 220, 190); ctx.quadraticCurveTo(x - 60, 70, x, 62); ctx.quadraticCurveTo(x + 50, 80, x + 240, 190); ctx.fill(); }
@@ -36171,7 +36176,7 @@ const NYPLACE = {
       s2bgRep(nyFar(0.13), 112, (x, k) => { const y = 74 + s2bgH(k, 3) * 12, c = ['#8a4a4a', '#6a4a6a', '#9a6248'][s2bgH(k, 3)]; nfB(c, x, y, 100, 130); for (let i = 0; i < 26; i++) nfB('rgba(0,0,0,.14)', x + (i * 37) % 92, y + 8 + (i * 23) % 104, 8, 1); nfB('#e0c8b0', x - 2, y - 3, 104, 5); for (let r = 0; r < 4; r++) for (const q of [8, 40, 74]) { nfB('#1c1430', x + q, y + 12 + r * 26, 16, 18); nyLight(x + q + 2, y + 14 + r * 26, 12, 14, s2bgH(k * 5 + r * 3 + q, 3) > 0); nfB('#e0c8b0', x + q - 1, y + 30 + r * 26, 18, 2); }
         for (let r = 0; r < 3; r++) { nfB('#201830', x + 34, y + 34 + r * 26, 30, 2); nfB('#201830', x + 34, y + 28 + r * 26, 30, 1); for (let i = 0; i < 6; i++) nfB('#201830', x + 34 + i * 6, y + 28 + r * 26, 1, 7); ctx.strokeStyle = '#201830'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 38, y + 34 + r * 26); ctx.lineTo(x + 58, y + 60 + r * 26); ctx.stroke(); }
         if (s2bgH(k, 2) === 0) { nfB('#2a1c30', x + 20, y - 14, 2, 12); nfB('#2a1c30', x + 40, y - 14, 2, 12); nfB('#7a5a3e', x + 17, y - 34, 28, 21); nfB('#5e4430', x + 17, y - 26, 28, 1); nyPoly('#4a3428', x + 14, y - 34, x + 31, y - 46, x + 48, y - 34); } });
-      nyeVader(600 - nyFar(0.22), 184, 1.05); s2bgRep(nyFar(0.25), 170, (x, k) => { nfB('#1c1430', x + 4, 112, 3, 72); nfB('#1c1430', x + 150, 112, 3, 72); for (let i = 0; i < 5; i++) { const X = x + 18 + i * 27, w = Math.sin(frame / 26 + i) * 1.5, c = ['#8ad0ff', '#ff9ab8', '#ffe27a', '#7be3a3'][(i + k + 40) % 4]; nfB('#cfc4dc', x + 7 + i * 29, 116, 29, 1); nfB(c, X + w, 117, 15, 4); nfB(c, X + 3 + w, 117, 9, 11); nfB(c, X + 3 + w, 128, 4, 10); nfB(c, X + 8 + w, 128, 4, 10); nfB('#ffffff', X + 5 + w, 122, 2, 2); nfB('#ffffff', X + 9 + w, 130, 2, 2); } });
+      nyVaderFar(600 - nyFar(0.22), 184, 1.05); s2bgRep(nyFar(0.25), 170, (x, k) => { nfB('#1c1430', x + 4, 112, 3, 72); nfB('#1c1430', x + 150, 112, 3, 72); for (let i = 0; i < 5; i++) { const X = x + 18 + i * 27, w = Math.sin(frame / 26 + i) * 1.5, c = ['#8ad0ff', '#ff9ab8', '#ffe27a', '#7be3a3'][(i + k + 40) % 4]; nfB('#cfc4dc', x + 7 + i * 29, 116, 29, 1); nfB(c, X + w, 117, 15, 4); nfB(c, X + 3 + w, 117, 9, 11); nfB(c, X + 3 + w, 128, 4, 10); nfB(c, X + 8 + w, 128, 4, 10); nfB('#ffffff', X + 5 + w, 122, 2, 2); nfB('#ffffff', X + 9 + w, 130, 2, 2); } });
     },
     () => {   /* over the roofs, among the tents of the fort */
       nySky(['#0c0e3a', '#3a3a8a', '#a86ab0'], 90); nyDisc(84, 46, 17, '#fff3d0', 'rgba(255,240,200,.6)'); nyCity(0.04, 30, '#23225a', 186, 18, 6);
@@ -36190,7 +36195,7 @@ const NYPLACE = {
       nySky(['#1c2a6a', '#5a6ab8', '#c8b8e8'], 0); const C = nyPaper; for (let i = 0; i < 12; i++) { const x = (i * 89 - nyFar(0.03)) % (W + 40), X = x < -20 ? x + W + 40 : x; nyStar(X, 22 + (i * 37) % 70, 3 + i % 3, '#fff3b0'); } C('#fff3c8', (w) => { ctx.beginPath(); ctx.arc(330, 50, 20 + w, 0.9, 5.2); ctx.quadraticCurveTo(318, 50, 342, 66 + w); ctx.fill(); });
       s2bgRep(nyFar(0.07), 260, (x) => C('#8a9ad8', (w) => { ctx.beginPath(); ctx.moveTo(x - 30 - w, 186); ctx.quadraticCurveTo(x + 110, 96 - w, x + 290 + w, 186); ctx.fill(); }));
       s2bgRep(nyFar(0.13), 132, (x, k) => { const c = ['#e8708a', '#6aa8d8', '#e8b05a', '#7abf8a'][s2bgH(k, 4)], y = 118 + s2bgH(k, 3) * 6; C(c, (w) => { ctx.fillRect(x + 10 - w, y - w, 92 + w * 2, 80); }); C('#ffffff', (w) => { ctx.beginPath(); ctx.moveTo(x + 2 - w, y + 2); ctx.lineTo(x + 56, y - 38 - w); ctx.lineTo(x + 110 + w, y + 2); ctx.fill(); }); nyPoly(['#a84a62', '#4478a8', '#b07c34', '#4a8a5a'][s2bgH(k, 4)], x + 10, y, x + 56, y - 30, x + 102, y); for (const q of [20, 70]) { nfB('#ffffff', x + q, y + 14, 22, 20); nfB('#ffe49a', x + q + 2, y + 16, 18, 16); nfB('#ffffff', x + q + 10, y + 16, 2, 16); } nfB('#7a4a3a', x + 48, y + 26, 16, 40); });
-      nyeVader(640 - nyFar(0.24), 186, 1.05); nyTrees(['#6a9ac0', '#7ab0c8', '#5a88b0']); for (let i = 0; i < 40; i++) { const q = SCATTER[i]; nfB('#ffffff', (q[0] - nyFar(0.2) + Math.sin(frame / 40 + i) * 6 + 9e4) % W, (q[1] + frame * (0.3 + (i % 3) * 0.12)) % 190, 2, 2); }
+      nyVaderFar(640 - nyFar(0.24), 186, 1.05); nyTrees(['#6a9ac0', '#7ab0c8', '#5a88b0']); for (let i = 0; i < 40; i++) { const q = SCATTER[i]; nfB('#ffffff', (q[0] - nyFar(0.2) + Math.sin(frame / 40 + i) * 6 + 9e4) % W, (q[1] + frame * (0.3 + (i % 3) * 0.12)) % 190, 2, 2); }
     }],
   nyspark: [
     (p1) => {   /* over the roofs of the city: the northern lights, wide awake */
@@ -36200,7 +36205,7 @@ const NYPLACE = {
       nySky(['#1a1060', '#3a2aa0', '#1a9a9a'], 0); for (let i = 0; i < 9; i++) { const y = 8 + i * 22; nfB('rgba(140,255,230,.10)', 0, y, W, 1); } s2bgRep(nyFar(0.05), 40, (x) => nfB('rgba(140,255,230,.10)', x, 0, 1, 252));
       s2bgRep(nyFar(0.08), 240, (x, k) => { const C = ['#ffcf4a', '#ff7ac0', '#6af0ff'][s2bgH(k, 3)]; for (let j = 0; j < 3; j++) { const y = 30 + j * 46 + s2bgH(k + j, 3) * 6, pts = [[0, y], [70, y], [90, y + 20], [160, y + 20], [180, y], [240, y]]; ctx.strokeStyle = C; ctx.globalAlpha = 0.45; ctx.lineWidth = 2; ctx.beginPath(); pts.forEach((q) => ctx.lineTo(x + q[0], q[1])); ctx.stroke(); ctx.globalAlpha = 1; const u = (frame * 1.6 + j * 77 + k * 31 + 9999) % 240, yy = u < 70 || u > 180 ? y : u < 90 ? y + u - 70 : u > 160 ? y + 180 - u : y + 20; nfB('#ffffff', x + u - 4, yy - 1, 9, 3); } });
       s2bgRep(nyFar(0.13), 176, (x, k) => { const w = 74 + s2bgH(k, 3) * 12, h = 58 + s2bgH(k, 4) * 14, y = 182 - h; for (let i = 0; i < w / 10; i++) nfB('#ffd98a', x + 24 + i * 10, y - 6, 5, 7); nfBox(['#2a2470', '#5a2a7a', '#1a5a7a'][s2bgH(k, 3)], x + 20, y, w, h + 20); nfB('rgba(255,255,255,.2)', x + 21, y + 1, w - 2, 3); for (let r = 0; r < h / 13 - 1; r++) for (let q = 0; q < w / 13 - 1; q++) nfB((q * 3 + r * 5 + k + (frame >> 4) + 900) % 5 ? 'rgba(255,255,255,.16)' : ['#7bffb0', '#ffe27a', '#ff9ad0'][(q + r) % 3], x + 27 + q * 13, y + 11 + r * 13, 6, 5); });
-      s2bgRep(nyFar(0.2), 118, (x, k) => { const c = ['#3a8af0', '#ff8a4a', '#7a5af0'][s2bgH(k, 3)]; nfB('#0c0a30', x + 40, 144, 22, 44); nfB(c, x + 41, 145, 20, 43); nfB('rgba(255,255,255,.35)', x + 43, 145, 4, 43); nfB('#e8ecf8', x + 41, 143, 20, 5); nfB('#0c0a30', x + 46, 145, 10, 1); }); nyeVader(700 - nyFar(0.22), 188, 1.05);
+      s2bgRep(nyFar(0.2), 118, (x, k) => { const c = ['#3a8af0', '#ff8a4a', '#7a5af0'][s2bgH(k, 3)]; nfB('#0c0a30', x + 40, 144, 22, 44); nfB(c, x + 41, 145, 20, 43); nfB('rgba(255,255,255,.35)', x + 43, 145, 4, 43); nfB('#e8ecf8', x + 41, 143, 20, 5); nfB('#0c0a30', x + 46, 145, 10, 1); }); nyVaderFar(700 - nyFar(0.22), 188, 1.05);
     },
     () => {   /* above the clouds, where the sky is somebody */
       if (L && L.arena && L.arena.state !== 'wait') { nySky(['#04061c', '#0a1038', '#1c2458'], 130); nyEdmonton(); return; }   /* from her door on it is midnight: the fireworks need the dark */
@@ -36214,7 +36219,7 @@ const NYPLACE = {
       nySky(['#22306a', '#7a6ab0', '#ffc09a'], 20); nyEve(); { const x = 340 - nyFar(0.05); nfB('#4a3f72', x - 9, 70, 18, 110); nyPoly('#4a3f72', x - 15, 74, x, 26, x + 15, 74); nfB('#4a3f72', x - 22, 110, 44, 70); for (const d of [-20, 14]) nyPoly('#4a3f72', x + d, 112, x + d + 3, 90, x + d + 6, 112); }
       ctx.fillStyle = '#5a5488'; ctx.beginPath(); ctx.moveTo(0, 252); for (let x = 0; x <= W; x += 12) ctx.lineTo(x, 150 + Math.sin((x + nyFar(0.05)) / 60) * 10); ctx.lineTo(W, 252); ctx.fill();
       s2bgRep(nyFar(0.13), 84, (x, k) => { nfB('#8a7a86', x, 112, 84, 14); nfB('#a89aa4', x - 2, 108, 88, 5); nfB('#8a7a86', x - 9, 112, 18, 100); nfB('#8a7a86', x + 75, 112, 18, 100); ctx.fillStyle = '#8a7a86'; ctx.beginPath(); ctx.moveTo(x, 126); ctx.lineTo(x + 84, 126); ctx.lineTo(x + 84, 170); ctx.arc(x + 42, 170, 33, 0, 3.1416, true); ctx.lineTo(x, 170); ctx.fill(); nfB('#2a2440', x + 40, 92, 2, 16); nyLight(x + 37, 88, 8, 5, true); void k; });
-      { const u = (frame * 0.6) % (W + 400) - 200; nfB('#3a2436', u, 97, 120, 11); for (let i = 0; i < 9; i++) nyLight(u + 6 + i * 13, 99, 8, 5, true); } nyeVader(620 - nyFar(0.24), 192, 1.05);
+      { const u = (frame * 0.6) % (W + 400) - 200; nfB('#3a2436', u, 97, 120, 11); for (let i = 0; i < 9; i++) nyLight(u + 6 + i * 13, 99, 8, 5, true); } nyVaderFar(620 - nyFar(0.24), 192, 1.05);
     },
     () => {   /* the castle, close, on its rock */
       nySky(['#141a4a', '#5a4a9a', '#e8889a'], 70); nyDisc(90, 50, 18, '#fff3d0', 'rgba(255,240,200,.6)'); const x = 200 - nyFar(0.07), R = nfB; nyPoly('#4a3f66', x - 70, 200, x - 20, 132, x + 40, 118, x + 220, 114, x + 270, 142, x + 320, 200); nyPoly('#3a3154', x + 40, 200, x + 70, 150, x + 130, 200, x + 180, 146, x + 230, 200);
@@ -36224,7 +36229,7 @@ const NYPLACE = {
     (p1, p2) => { NYOLD.nylaggy({}, p1, p2, 0); },
     () => {   /* his desk, and the shelf over it */
       nySky(['#2a1a4a', '#5a3a7a'], 0); for (let i = 0; i < W / 24 + 2; i++) nfB('rgba(255,255,255,.04)', i * 24 - nyFar(0.05) % 24, 0, 12, 252);
-      s2bgRep(nyFar(0.1), 230, (x, k) => { nfBox('#7a5a3e', x + 10, 64, 200, 7); for (let i = 0; i < 12; i++) { const h = 22 + s2bgH(k * 3 + i, 4) * 5; nfBox(['#e8364b', '#ffd84a', '#6fc8ff', '#7be3a3', '#ff8ad0'][s2bgH(k + i, 5)], x + 16 + i * 11, 63 - h, 9, h); } nyeClock(x + 176, 44, 17, k * 40 + (frame >> 5)); nfBox('#8a94b0', x + 24, 100, 86, 58); nfB('#0a2a1c', x + 29, 105, 76, 48); pzT(['LOADING...', 'STILL LOADING', 'ALMOST'][s2bgH(k, 3)], x + 67, 126, 7, '#4dffa0', 'center', 0); nfB('#1f5a3a', x + 37, 136, 60, 6); nfB('#4dffa0', x + 37, 136, 4 + (frame / 8 + k * 9 + 900) % 54, 6); nfBox('#5a4a7a', x + 4, 160, 212, 12); nfB('#3a2e56', x + 14, 172, 10, 40); nfB('#3a2e56', x + 196, 172, 10, 40); nfBox('#f4f0e2', x + 134, 140, 34, 20); nfB('#c9b69a', x + 138, 146, 24, 1); nfB('#c9b69a', x + 138, 151, 18, 1); nfBox('#e8708a', x + 178, 142, 14, 18); }); nyeVader(640 - nyFar(0.22), 200, 1.05);
+      s2bgRep(nyFar(0.1), 230, (x, k) => { nfBox('#7a5a3e', x + 10, 64, 200, 7); for (let i = 0; i < 12; i++) { const h = 22 + s2bgH(k * 3 + i, 4) * 5; nfBox(['#e8364b', '#ffd84a', '#6fc8ff', '#7be3a3', '#ff8ad0'][s2bgH(k + i, 5)], x + 16 + i * 11, 63 - h, 9, h); } nyeClock(x + 176, 44, 17, k * 40 + (frame >> 5)); nfBox('#8a94b0', x + 24, 100, 86, 58); nfB('#0a2a1c', x + 29, 105, 76, 48); pzT(['LOADING...', 'STILL LOADING', 'ALMOST'][s2bgH(k, 3)], x + 67, 126, 7, '#4dffa0', 'center', 0); nfB('#1f5a3a', x + 37, 136, 60, 6); nfB('#4dffa0', x + 37, 136, 4 + (frame / 8 + k * 9 + 900) % 54, 6); nfBox('#5a4a7a', x + 4, 160, 212, 12); nfB('#3a2e56', x + 14, 172, 10, 40); nfB('#3a2e56', x + 196, 172, 10, 40); nfBox('#f4f0e2', x + 134, 140, 34, 20); nfB('#c9b69a', x + 138, 146, 24, 1); nfB('#c9b69a', x + 138, 151, 18, 1); nfBox('#e8708a', x + 178, 142, 14, 18); }); nyVaderFar(640 - nyFar(0.22), 200, 1.05);
     },
     () => {   /* the window, wide open on the last night of the year, and the works of the biggest clock */
       nySky(['#0e2a3a', '#1f6a5a'], 0); { const x = 250 - nyFar(0.07); nfBox('#e8f4ec', x - 70, 22, 140, 118); nfB('#0c1440', x - 64, 28, 128, 106); for (let i = 0; i < 30; i++) nfB('#ffffff', x - 62 + (i * 47) % 124, 30 + (i * 31) % 70, 1, 1); for (let i = 0; i < 9; i++) { nfB('#1c2a66', x - 64 + i * 14, 134 - 16 - (i * 7) % 22, 13, 16 + (i * 7) % 22); nyLight(x - 60 + i * 14, 124 - (i * 7) % 18, 3, 3, true); } for (let j = 0; j < 3; j++) { const u = ((frame + j * 60) % 180) / 180, X = x - 36 + j * 36, Y = 54 + (j % 2) * 18; if (u < 0.6) for (let a = 0; a < 12; a++) nfB(['#ff8ab0', '#ffe27a', '#8ad0ff'][j], X + Math.cos(a * 0.524) * u * 28, Y + Math.sin(a * 0.524) * u * 28 + u * u * 8, 2, 2); } nfB('#e8f4ec', x - 2, 22, 4, 118); nfB('#e8f4ec', x - 70, 78, 140, 4); }
@@ -36473,8 +36478,9 @@ function nyeLateTick() {
 function nyeLateDraw() { const q = nyLate; if (!q || q.t < 240) return; const k = Math.min(1, (q.t - 240) / 14, (380 - q.t) / 14); nyeDoor(Math.round(q.x - camX), q.y + 22, 44, k); if (k > 0.6) nyeLaggy(Math.round(q.x - camX), q.y + 20, { face: -P.face }); }
 /* a phone held sideways: the cross and the buttons lie on the picture, so they go faint while he is under them */
 function nyePads() {
-  const el1 = el.pad; if (!el1 || el1.hidden || !document.documentElement.classList.contains('sideways')) { if (nyePads.on) { nyePads.on = 0; el1 && el1.classList.remove('nyunder', 'nyunderr'); } return; }
+  const el1 = el.pad; if (!el1 || el1.hidden || !document.documentElement.classList.contains('sideways')) { if (nyePads.on) { nyePads.on = 0; el1 && el1.classList.remove('nyunder', 'nyunderr', 'nyshow'); } return; }
   const c = el.stage.querySelector('canvas'), r = c && c.getBoundingClientRect(); if (!r || !(r.width > 0)) return; const u = (P.x + P.w / 2 - eyeL()) / VW, v = (P.y + P.h - camY) / H, x = r.left + u * r.width, y = r.top + v * r.height;
+  { const t = L && L.nyShow; el1.classList.toggle('nyshow', !!(t && t.st !== 'far' && !L.cleared)); }   /* the fireworks: only a faint JUMP and arrows, the family is standing there */
   for (const [q, k] of [['.dpad', 'nyunder'], ['.acts', 'nyunderr']]) { const z = el1.querySelector(q), b = z && z.getBoundingClientRect(); el1.classList.toggle(k, !!(b && b.width > 0 && x > b.left - 14 && x < b.right + 14 && y > b.top - 6)); } nyePads.on = 1;
 }
 function nyeTick() { if (!L || !isNye(L.levelId)) return; if (frame % 8 === 0) nyePads(); nyeRideTick(); nyeLookTick(); nyeLateTick(); }

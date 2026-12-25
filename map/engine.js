@@ -734,6 +734,7 @@ function plaque(name){if(bfWidth(name,10)+34>VW)name=name.split('  -  ')[0];cons
 function crossLabel(o,d){return o.travel?o.hud:(d>0?'ON TO ':'BACK TO ')+wName(o)+'  '+o.hud;}
 function hud(){if(!FILL)return hudIn();const v=VW,n=hudNext.length;x.save();x.translate(SF[0],OB[1]);VW=v-SF[0]-SF[1];try{hudIn();}finally{VW=v;x.restore();}for(let i=n;i<hudNext.length;i++){hudNext[i][0]+=SF[0];hudNext[i][1]+=OB[1];}}
 function hudIn(){G=x;const hw=(cross&&cross.d>cross.len/2)?W[cross.other]:cur();const s=hw.travel?hw.hud:wName(hw)+(VW<432?'':'   '+hw.hud);const w=bfWidth(s,9)+14;hudNext.push([6,6,w,18]);px('rgba(17,19,43,.86)',6,6,w,18);px('#3a3f86',6,6,w,1);px('#3a3f86',6,23,w,1);txt(s,12,11,'#f6c445',9,1);
+  if(opts.bare)return;   /* (the bar above says it already, and the drawn title is here) */
   const cs=(opts.treat||(opts.cane?'CANDY CANES':'CANDLES'))+'  '+(opts.candles?opts.candles():0),cw=Math.max(82,bfWidth(cs,8)+16),cx0=VW-6-cw;hudNext.push([cx0,6,cw,18]);px('rgba(17,19,43,.86)',cx0,6,cw,18);px('#3a3f86',cx0,6,cw,1);px('#3a3f86',cx0,23,cw,1);txt(cs,cx0+8,11,'#eef0ff',8,0);
   /* taekwondo (2026-10-28): Kinan's belt, a small belt icon + "BLUE BELT  2 STRIPES", left of the candles (under them when the world name is long) */
   const b=opts.belt?opts.belt():null;if(!b)return;
