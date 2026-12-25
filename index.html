@@ -16216,7 +16216,7 @@ function s2GargoyleChaser(B, ox) {
      s2boss { kind: 'rise', ... every key as always ..., own: { k: the idea, back: its painted wall, tiers: [[row, c0, c1, c], ...]
               (the ledges, bottom first; c: where he is put back), ... that idea's own parts } }
    All columns in `own` count from the room's first inner column (0 to 27), rows are the level's. tools/season2/climbs4.py writes them.
-   An idea (OC_LOOKS): make(O, q, pad), pre(O) before Kinan moves (its footholds: m.nx, m.ny, m.noff), tick(O, B) after,
+   An idea (OC_LOOKS): make(O, q, pad), pre(O) before Kinan moves (its footholds: m.nx, m.ny, m.noff; m.tier: standing on it saves that ledge), tick(O, B) after,
    paint (the wall, once), back / front / over(O, ox) drawing, throws(O): [col, row, rows] of what throws him up (the reach check).
    ============================================================ */
 const OC_LOOKS = {}, OC_TAU = 6.2832;
@@ -16249,16 +16249,25 @@ function ocTick(B) {
   }
   O.drops = O.drops.filter((d) => !d.got && d.t < 1500);
   if (O.lift) { xcLift({ C: O }); return; }
-  if (!inside || P.dead || !P.onGround || P.rideM) return;
-  const n = O.tiers.length, k = O.tiers.findIndex((q) => Math.abs(feet - q.y) < 3 && P.x + P.w > q.x0 && P.x < q.x1), top = O.tiers[O.top];
+  if (!inside || P.dead || !P.onGround) return;
+  const n = O.tiers.length, r = P.rideM, k = r ? (r.tier == null ? -1 : r.tier) : O.tiers.findIndex((q) => Math.abs(feet - q.y) < 3 && P.x + P.w > q.x0 && P.x < q.x1), top = O.tiers[O.top];
   if (B.state === 'rise' && k > O.top) {   /* saved: a fall or a lost climb goes on from here */
     O.top = k; SFX.flag(); pop(P.x - 14, P.y - 18, 'SAVED!  ' + (k + 1) + ' of ' + n, 74, '#f6c445'); sparks(P.x + 5, P.y + 8, 10, ['#f6c445', '#ffffff', '#6fc8ff']);
     [523, 659, 784].forEach((f, i) => AudioSys.tone(f * Math.pow(2, k / 6), 0.14, { type: 'triangle', vol: 0.06, at: i * 0.06 }));
   }
   const to = B.state === 'rise' ? top && { x: top.sx, y: top.y - P.h } : { x: O.x0 + T + 3, y: O.sum - P.h };   /* (in the fight and after it: the summit) */
-  if (to && feet > to.y + P.h + 4.5 * T) { O.lift = { t: 0, x0: P.x, y0: P.y, x1: to.x, y1: to.y }; P.vx = P.vy = 0; SFX.power(); pop(P.x, P.y - 18, 'UP YOU GO!', 60, '#9fe0ff'); }
+  if (!r && to && feet > to.y + P.h + 4.5 * T) { O.lift = { t: 0, x0: P.x, y0: P.y, x1: to.x, y1: to.y }; P.vx = P.vy = 0; SFX.power(); pop(P.x, P.y - 18, 'UP YOU GO!', 60, '#9fe0ff'); }
 }
 const ocSpot = () => { const O = ocOf(), q = O.tiers[O.top]; O.lift = null; return q ? { x: q.sx, y: q.y - P.h, tree: true, hop: true } : null; };
+/* the picture during a climb: his feet low in it, so he sees what comes next above him; it holds still for a hop (not in the fight) */
+function ocCamY() {
+  const O = ocOf(), B = O && L.s2 && L.s2.bosses.find((b) => b.own); if (!B) return null;
+  if (B.state !== 'rise' || P.x + P.w < O.x0 || P.x > O.x1) { O.cam = null; return null; }
+  if (O.cam == null) O.cam = P.y + P.h - 182;
+  const feet = P.y + P.h, at = feet - O.cam;
+  if (O.lift || P.rideM) O.cam = feet - clamp(at, 168, 192); else if (P.onGround) { if (at < 150 || at > 198) O.cam = feet - 182; } else if (at < 66) O.cam = feet - 66; else if (at > 200 && P.vy > 0) O.cam = feet - 200;
+  return O.cam;
+}
 /* ---- the brushes (on the game's own canvas, or a picture kept by picKeep) ---- */
 const ocHex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 const ocMix = (a, b, k) => { const p = ocHex(a), q = ocHex(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
@@ -16604,6 +16613,180 @@ OC_LOOKS.drums = {
       for (const [k, x, y, w, h, v] of O.q.art || []) { const X = x * T, Y = y * T - S0; if (k === 'screen') scr(X, Y, w, h, v); else if (k === 'win') win(X, Y, w, h); else if (k === 'scroll') scroll(X, Y, v || 0); else cho(X, Y); }
       for (const y of R4) { ocR(o, 0, y - 1, WW, 14); ocR('#4c2c38', 0, y, WW, 12); ocR('#7a4c50', 0, y, WW, 2); ocR('#341c2a', 0, y + 9, WW, 3); for (let x = 20; x < WW; x += 37) ocR('#5c3844', x, y + 4, 18, 1); }
       for (const x of B) { ocR(o, x - 1, 0, 16, HH); ocR('#4c2c38', x, 0, 14, HH); ocR('#7a4c50', x, 0, 3, HH); ocR('#341c2a', x + 11, 0, 3, HH); for (const y of R4) { ocR(o, x - 4, y - 5, 22, 24); ocR('#6a4048', x - 3, y - 4, 20, 22); ocR('#a87058', x - 3, y - 4, 20, 2); ocE('#e0b050', x + 7, y + 6, 4.4); ocE('#8a5a2c', x + 7, y + 6, 1.8); } for (let y = 80; y < HH; y += 70) { ocR('#c89a50', x, y, 14, 3); ocR('#fff0b8', x, y, 14, 1); } }
+    }
+  }
+};
+/* ---- WORLD 14: THE GEYSER STAIRS. Old stone heads with stone hats: first their eyes light up one after another (that is the order),
+   then each one blows, and its geyser lifts the hat with him on it. Watch, stand on the right hat in time, ride up, hop to the next.
+   No hat reaches the ledge above alone. The heads keep their own beat; a lost round starts again by itself.
+     stages: [{ heads: [{ c: the middle, r: the row it stands on, up: rows, lv: which step of the stairs, big: 1 (a sleeping giant), post: row }],
+                ways: [[head, head, ...], ...] the orders, round after round, D: frames between two heads, H: how long a hat stays up }]
+   Stage n plays while ledge n is the last one saved (the first one on the floor). ---- */
+OC_LOOKS.geysers = {
+  make(O, q, pad) {
+    O.stages = q.stages.map((s, i) => ({ i: i, ways: s.ways, D: s.D || 120, H: s.H || 110, G: s.G || 42, F: s.F || 30, n: 0, t: -40, way: null, miss: 0, heads: s.heads.map((d, j) => {
+      const w = d.big ? 84 : 44, hh = d.big ? 92 : 40, x = O.x0 + d.c * T, y0 = d.r * T - hh, y1 = y0 - d.up * T;
+      return pad(w, { head: true, si: i, i: j, big: !!d.big, lv: d.lv || 0, col: d.col || 0, base: d.r * T, post: d.post == null ? null : d.post * T, cx: x, y0q: y0, y1q: y1, tier: i > 0 && !d.lv ? i - 1 : null, st: 'sleep', t: 0, eye: 0, lamp: 0, sp: 0, dots: 0, nx: x - w / 2, ny: y0, path: (p, t) => { p.x = x - w / 2; p.y = y0 + (y1 - y0) * t / 1000; p.off = false; } });
+    }) }));
+    O.heads = O.stages.reduce((a, s) => a.concat(s.heads), []); O.babies = [];
+  },
+  note(m, j) { if (ocNear(m.ny)) { const f = [392, 494, 587, 784][j] || 880; AudioSys.tone(f, 0.24, { type: 'triangle', vol: 0.07 }); AudioSys.tone(f / 2, 0.2, { type: 'sine', vol: 0.05 }); } },
+  blow(O, S, m) {
+    m.st = 'up'; m.t = 0; m.sp = 0; m.blown = true;
+    if (ocNear(m.ny)) { AudioSys.noise(m.big ? 1.1 : 0.6, { filter: 'bandpass', freq: 1300, vol: m.big ? 0.14 : 0.09 }); AudioSys.tone(m.big ? 70 : 110, 0.4, { type: 'sine', vol: 0.12, slide: 180 }); if (m.big) shakeIt(2.5); }
+  },
+  pre(O, first) {
+    if (first) return;
+    const B = L.s2 && L.s2.bosses.find((b) => b.own), play = B && B.state === 'rise' && !O.lift;
+    for (const S of O.stages) {
+      const live = play && S.i === O.top + 1, r = P.rideM && P.rideM.head && P.rideM.si === S.i ? P.rideM : null;
+      if (live) {
+        if (S.t < 0 || !S.way) {
+          S.t++; if (S.t >= 0) {   /* a new round. He may already stand on a higher step: then it begins there */
+            const w = S.ways[S.n++ % S.ways.length], up = r && r.st === 'sleep' ? w.findIndex((j) => S.heads[j].lv === r.lv) : 0; S.way = up > 0 ? w.slice(up) : w; S.t = 0; S.miss = 0; S.heads.forEach((m) => { m.dots = 0; m.blown = false; });
+          }
+        } else {
+          S.t++; const n = S.way.filter((j) => !S.heads[j].big).length, t0 = n * S.F + 12;
+          S.way.forEach((j, a) => { const m = S.heads[j]; if (m.big) return;
+            if (S.t === a * S.F + 1) { m.dots = a + 1; m.st = 'show'; m.t = 0; this.note(m, a + (S.i > 0 ? 0 : 1)); }
+            if (S.t === t0 + a * S.D) { m.st = 'glow'; m.t = 0; if (ocNear(m.ny)) AudioSys.noise(0.7, { filter: 'lowpass', freq: 240, vol: 0.14 }); }
+            if (S.t === t0 + a * S.D + S.G) this.blow(O, S, m);
+          });
+          /* he missed it: standing on the ledge, or on a hat that will not go: the round is over sooner */
+          const low = S.t > t0 + S.G + 30 && (P.onGround && !P.rideM || r && r.st === 'sleep' && !S.way.some((j) => S.heads[j] === r && !r.blown)); S.miss = low ? S.miss + 1 : 0;
+          const last = S.heads[S.way[Math.max(0, n - 1)]]; if (S.miss > 34 || last.blown && last.st === 'sleep' && !(r && r.big)) { S.way = null; S.t = S.miss > 34 ? -46 : -24; S.heads.forEach((m) => { m.dots = 0; if (m.big) return; if (m.st === 'glow' || m.st === 'show') m.st = 'sleep'; if (m.st === 'up' || m.st === 'stay') m.st = 'down'; }); }
+        }
+      } else { S.way = null; S.t = Math.min(S.t, -30); if (S.t < -30) S.t = -30; for (const m of S.heads) { if (m.st === 'glow' || m.st === 'show') m.st = 'sleep'; m.dots = 0; } }
+      for (const m of S.heads) if (m.big) {   /* the giant sleeps on, till somebody steps on its hat */
+        if (live && r === m && m.st === 'sleep') { m.st = 'glow'; m.t = 0; if (ocNear(m.ny)) AudioSys.noise(1, { filter: 'lowpass', freq: 200, vol: 0.18 }); } else if (m.st === 'glow' && m.t > S.G + 20) this.blow(O, S, m);
+      }
+      for (const m of S.heads) {
+        m.t++; const open = m.st !== 'sleep' && m.st !== 'down'; if (m.st === 'show' && m.t > S.F - 6) m.st = 'sleep';
+        m.eye += clamp((open ? 1 : 0) - m.eye, -0.08, 0.16); m.lamp += clamp((m.st === 'show' && m.t < S.F - 4 || m.st === 'glow' || m.st === 'up' ? 1 : m.st === 'stay' ? 0.6 : 0) - m.lamp, -0.07, 0.2);
+        if (m.st === 'up') { m.sp = Math.min(2.7, m.sp + 0.16); m.ny -= m.sp; if (m.ny <= m.y1q) { m.ny = m.y1q; m.st = 'stay'; m.t = 0; if (m.big && P.rideM === m && !P.dead) m.fling = true; } }
+        else if (m.st === 'stay') { m.warn = m.t > S.H - 40; if (m.t > S.H) { m.st = 'down'; m.t = 0; m.warn = false; if (ocNear(m.ny)) AudioSys.noise(0.5, { filter: 'lowpass', freq: 800, vol: 0.05 }); } }
+        else if (m.st === 'down') { m.warn = false; m.ny = Math.min(m.y0q, m.ny + 1.9); if (m.ny >= m.y0q) { m.st = 'sleep'; m.t = 0; if (ocNear(m.ny)) AudioSys.noise(0.08, { filter: 'lowpass', freq: 300, vol: 0.1 }); } }
+      }
+    }
+  },
+  tick(O, B) {
+    const r = P.rideM;
+    for (const m of O.heads) {
+      if (m.fling) { m.fling = false; if (r === m) { P.vy = -8.6; P.onGround = false; P.rideM = null; P.cuttable = false; P.springy = true; P.coyote = 0; P.stretch = 8; SFX.power(); ocSpill(O, m.cx, m.ny - 4, 6, O.sum, 0.5); } }
+      if (m.big && !m.hola && m.st === 'glow') { m.hola = true; pop(m.cx - 16, m.ny + 6, '¡HOLA!', 80, '#ffe28a'); AudioSys.tone(196, 0.3, { type: 'triangle', vol: 0.1 }); AudioSys.tone(262, 0.5, { type: 'triangle', vol: 0.1, at: 0.22 }); }
+      const wet = m.y0q - m.ny; if (wet > 10 && !progress.lite && O.t % 3 === 0 && ocNear(m.ny)) part(m.cx + rand(-m.w * 0.4, m.w * 0.4), m.ny + 16, { vx: rand(-1, 1), vy: rand(-0.6, 0.8), life: 26, size: rand(1, 2.4), color: O.t % 2 ? '#ffffff' : '#bfeaf6' });
+      if (m.st === 'glow' && !progress.lite && O.t % 5 === 0) for (const s of [-1, 1]) part(m.cx + s * (m.big ? 46 : 23), m.base - (m.big ? 30 : 15), { vx: s * 0.8, vy: -0.4, life: 22, size: 2, color: '#f4f0ff' });   /* steam out of its ears */
+    }
+    const S = O.stages[O.stages.length - 1], tw = O.q.babies;   /* the surprise near the top of the castle: the others sing along, and somebody small rides with him */
+    if (tw && !O.sang && r && r.si === S.i && r.st === 'up' && r.lv === tw.lv && r.y0q - r.ny > 12) {
+      O.sang = true; for (const m of S.heads) if (m !== r && m.lv === tw.lv) { O.babies.push({ m: m, t: 0 }); this.blow(O, S, m); }
+      [523, 659, 784, 1047].forEach((f, i) => AudioSys.tone(f, 0.5, { type: 'triangle', vol: 0.05, at: i * 0.09 })); for (const b of O.babies) ocSpill(O, b.m.cx, b.m.ny - 6, 3, O.sum, 0);
+    }
+    for (const b of O.babies) b.t++;
+  },
+  throws: (O) => O.heads.filter((m) => m.big).map((m) => [Math.floor(m.cx / T), Math.floor(m.y1q / T) - 1, 4]),
+  /* ---- its drawing ---- */
+  STONE: [['#b87a68', '#7ad0b8'], ['#a48a94', '#ffb84a'], ['#8f7ab8', '#ff8ac0'], ['#6a9a8c', '#ffd35c'], ['#b8809c', '#8ae0f0']],
+  pic(big, col, eye, lamp, mouth) {   /* a carved head: broad and calm, ear rings, a band on the brow; (0, 0) is its foot */
+    const e = Math.round(eye * 3), g = Math.round(lamp * 3), k = big ? 2.15 : 1, q = this.STONE[col] || this.STONE[0];
+    return picKeep('ochead' + (big ? 1 : 0) + col + e + g + mouth, Math.ceil(56 * k), Math.ceil(38 * k), () => {
+      ctx.translate(28 * k, 37 * k); ctx.scale(k, k); const o = '#1b1220', c = q[0], li = ocLit(c, 0.22), hi = ocLit(c, 0.42), da = ocLit(c, -0.24), dd = ocLit(c, -0.46), j = q[1], ln = big ? 0.6 : 1;
+      const f = (p, d) => { ctx.fillStyle = p; ctx.beginPath(); ctx.moveTo(-19 - d, d * 0.4); ctx.lineTo(-20.5 - d, -18); ctx.quadraticCurveTo(-20 - d, -34 - d, -10, -34 - d); ctx.lineTo(10, -34 - d); ctx.quadraticCurveTo(20 + d, -34 - d, 20.5 + d, -18); ctx.lineTo(19 + d, d * 0.4); ctx.closePath(); ctx.fill(); };
+      for (const s of [-1, 1]) { ocE(o, s * 21, -15, 5.2 + ln * 0.4, 7.6 + ln * 0.4); ocE(da, s * 21, -15, 4.6, 7); ocE(o, s * 22, -11, 3.8); ocE(j, s * 22, -11, 3); ocE(ocLit(j, 0.5), s * 22 - 0.6, -11.8, 1.1); ocE(o, s * 22, -10.6, 0.9); }
+      f(o, ln); ctx.save(); f(c, 0); ctx.clip(); ocE(li, -6, -20, 17, 19); ocE(c, -2, -14, 18, 18); ocR(da, 13, -34, 9, 36); ocR(dd, 17.5, -34, 5, 36); ocR(da, -22, -3, 44, 4);
+      ocR(dd, -22, -27.4, 44, 1.2); ocR(da, -22, -36, 44, 9); ocR(li, -22, -35, 34, 1); for (let i = 0; i < 5; i++) { const X = -17 + i * 8.5; ocP(dd, [X - 3, -28, X, -32.6, X + 3, -28]); ocP(j, [X - 1.7, -28.4, X, -31, X + 1.7, -28.4]); }
+      for (const s of [-1, 1]) { ocE(li, s * 12.5, -9, 5, 4.6); ocE(c, s * 12.5, -7.6, 5, 4.4); }
+      ctx.restore();
+      for (const s of [-1, 1]) {   /* its eyes */
+        const x = s * 9; ctx.lineCap = 'round'; ocL(dd, 1.6, [x - 6, -22.4, x, -24.4, x + 6, -22.8]); ocE(o, x, -18.6, 6.6, 1.4 + e * 1.15); if (e === 0) { ocE(li, x, -19.6, 5.6, 2.2); ocL(dd, 1.2, [x - 5.4, -18, x, -16.8, x + 5.4, -18]); } else { ocE(ocMix('#fff6e0', '#ffe45c', g / 3), x, -18.6, 5.6, 0.6 + e * 1.05); ocE(g > 1 ? '#c8501c' : '#3a2438', x, -18.4, 2.2, Math.min(2.6, 0.5 + e * 0.8)); ocE('#ffffff', x - 0.9, -19.4, 0.8); }
+      }
+      ocP(dd, [-3.4, -21, 3.6, -21, 6.4, -11, 4, -9.4, -4, -9.4, -6.4, -11]); ocP(c, [-2.6, -21, 2.4, -21, 5.2, -11.6, 3.4, -10.4, -4, -10.4, -5.4, -11.6]); ocP(hi, [-2, -21, 0, -21, -0.6, -12, -4, -12]); ocE(o, -2.8, -10.3, 1.1, 0.7); ocE(o, 2.6, -10.3, 1.1, 0.7);
+      if (mouth === 2) { ocE(o, 0, -4, 5.4, 4.2); ocE('#7a2438', 0, -3.6, 4, 3); ocE('#ffb06a', 0, -2.4, 2.4, 1.4); } else if (mouth === 1) { ocE(o, 0, -5.4, 9, 3.6); ocE(hi, 0, -6.6, 8, 1.7); ocR('#fff6e0', -5.6, -5.8, 11, 1.8); ocE(li, 0, -3.4, 7, 1.5); } else { ocE(dd, 0, -4.8, 9.4, 3.8); ocE(li, 0, -6, 8.4, 1.9); ocE(c, 0, -3.4, 7.4, 1.7); ocL(o, 1, [-8, -4.9, 0, -4.4, 8, -4.9]); }
+      for (let i = 0; i < 16; i++) ocR(i % 2 ? hi : dd, -17 + whHash(i, col + 3) * 32, -24 + whHash(i, 9) * 22, 1, 1); if (big) { for (const [x, y, r] of [[-15, -33, 4], [-9, -34, 5], [14, -33, 5], [-19, -5, 3.4], [18, -3, 3.4]]) { ocE('#2f5a3c', x, y, r, r * 0.55); ocE('#6aa858', x - 0.4, y - 0.6, r * 0.75, r * 0.36); } ocL('#3f7a48', 0.8, [-12, -32, -13, -26, -11, -22]); ocL(dd, 0.6, [12, -26, 10, -23, 13, -20]); } else ocL(dd, 0.8, [11, -8, 13, -6, 12, -3]);
+    });
+  },
+  hat(w, col) {   /* its stone hat: the step he stands on */
+    const q = this.STONE[col] || this.STONE[0], c = ocMix(q[0], '#f0d8b0', 0.4), j = q[1];
+    return picKeep('ochat' + w + col, w + 6, 20, () => {
+      ctx.translate(3, 1); const o = '#1b1220', da = ocLit(c, -0.24), dd = ocLit(c, -0.46), n = Math.floor((w - 8) / 9), g = (w - n * 9) / 2; ocP(o, [-1, 0, w + 1, 0, w + 1, 6, w - 3, 8, w - 5, 17, 5, 17, 3, 8, -1, 6]); ocP(da, [4, 6, w - 4, 6, w - 6, 16, 6, 16]); ocR(c, 0, 1, w, 5); ocR(ocLit(c, 0.45), 0, 1, w, 1); ocR(dd, 0, 5, w, 1); ocR(dd, 6, 14, w - 12, 2);
+      for (let i = 0; i < n; i++) { const x = g + i * 9; ocR(dd, x + 1, 7, 7, 6); ocR(j, x + 2, 11, 5, 1); ocR(j, x + 2, 8, 1, 4); ocR(j, x + 4, 8, 3, 1); ocR(j, x + 6, 8, 1, 2); }
+    });
+  },
+  back(O, ox) {
+    for (const m of O.heads) {
+      const x = Math.round(m.cx - ox), b = m.base; if (x < -80 || x > W + 80 || b < camY - 60 || m.y1q > camY + H + 40) continue;
+      if (m.post != null) {   /* the pillar under a head that stands higher */
+        const w = m.big ? 78 : 34, q = this.STONE[m.col] || this.STONE[0], c = ocLit(q[0], -0.3), y1 = m.post; ocR('#1b1220', x - w / 2 - 1, b, w + 2, y1 - b); ocR(c, x - w / 2, b, w, y1 - b); ocR(ocLit(c, 0.16), x - w / 2, b, 4, y1 - b); ocR(ocLit(c, -0.24), x + w / 2 - 7, b, 7, y1 - b); for (let y = b + 14, i = 0; y < y1 - 2; y += 13, i++) { ocR(ocLit(c, -0.34), x - w / 2, y, w, 1); ocR(ocLit(c, 0.1), x - w / 2, y + 1, w, 1); if (i % 2 === 0 && y + 12 < y1) for (let u = -w / 2 + 5; u < w / 2 - 10; u += 9) { ocR(ocLit(c, -0.4), x + u, y + 4, 6, 6); ocR(q[1], x + u + 1, y + 5, 4, 1); ocR(q[1], x + u + 1, y + 5, 1, 4); } }
+        ocR('#1b1220', x - w / 2 - 6, b - 1, w + 12, 9); ocR(ocLit(c, 0.25), x - w / 2 - 5, b, w + 10, 7); ocR(ocLit(c, 0.5), x - w / 2 - 5, b, w + 10, 1); ocR(ocLit(c, -0.2), x - w / 2 - 5, b + 5, w + 10, 2);
+      }
+      if (m.lamp > 0.05) glowDisc(x, b - (m.big ? 40 : 18), m.big ? 90 : 48, 'rgba(255,214,110,.55)', m.lamp * 0.8);
+    }
+  },
+  spout(x, y0, y1, w, t) {   /* the geyser: from the crown of the head (y1) up to the hat (y0) */
+    const h = y1 - y0; if (h < 3) return; ocP('rgba(120,200,232,.55)', [x - w * 0.5, y1, x - w * 0.62, y0, x + w * 0.62, y0, x + w * 0.5, y1]); ocP('#8fdcf0', [x - w * 0.38, y1, x - w * 0.46, y0, x + w * 0.46, y0, x + w * 0.38, y1]); ocP('#e8fbff', [x - w * 0.2, y1, x - w * 0.26, y0, x + w * 0.22, y0, x + w * 0.14, y1]);
+    for (let i = 0; i < Math.ceil(h / 9); i++) { const v = whHash(i, 4), y = y1 - ((i * 9 + t * 5.2) % h), u = (v - 0.5) * w * 0.8; ocR(i % 3 ? '#ffffff' : '#5cbcdc', x + u, y, 2, 5 + v * 5); }
+    for (let i = 0; i < 7; i++) { const a = i / 6 - 0.5, b = Math.sin(t / 4 + i * 1.9) * 2; ocE('rgba(255,255,255,.55)', x + a * w * 2.1, y0 + 3 + Math.abs(a) * 5 + b, 6); ocE('#ffffff', x + a * w * 1.7, y0 + 2 + Math.abs(a) * 4 + b, 4); } for (let i = 0; i < 4; i++) ocE('rgba(255,255,255,.6)', x + (i - 1.5) * w * 0.36, y1 + Math.sin(t / 3 + i) * 1.5, 4);
+  },
+  baby(x, y, t, d) {   /* a baby iguana that waves */
+    const f = Math.sin(t / 5) * 3; ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(d, 1); const o = '#1b1220', c = '#7ac850', l = '#c8f08a';
+    ocL(o, 5, [-6, -5, -13, -3, -17, -7 + f * 0.4]); ocL(c, 3, [-6, -5, -13, -3, -17, -7 + f * 0.4]); ocE(o, -1, -6, 9, 6.4); ocE(c, -1, -6, 8, 5.4); ocE(l, 0, -4, 6, 3); for (let i = 0; i < 4; i++) ocP('#ff8a3c', [-8 + i * 4, -10, -6 + i * 4, -15, -4 + i * 4, -10]);
+    ocE(o, 8, -12, 7, 6.4); ocE(c, 8, -12, 6, 5.4); ocE(l, 9.5, -9.6, 4.4, 2.6); ocE('#ffffff', 9, -14, 2.7); ocE(o, 9.8, -13.8, 1.4); ocL(o, 1, [8, -9.4, 11, -8.6, 13, -9.8]); ocR(o, -6, -2, 4, 2); ocR(o, 1, -2, 4, 2); ocL(o, 4, [3, -8, 6, -5 - 0, 11, -5 - f - 4]); ocL(c, 2.2, [3, -8, 6, -5, 11, -5 - f - 4]); ctx.restore();
+  },
+  front(O, ox) {
+    for (const m of O.heads) {
+      const x = Math.round(m.cx - ox); if (x < -80 || x > W + 80 || m.base < camY - 20 || m.y1q > camY + H + 60) continue; const k = m.big ? 2.15 : 1, shake = m.st === 'glow' ? (frame % 4 < 2 ? 1 : -1) * (m.big ? 1.4 : 0.8) : 0, y = Math.round(m.ny), top = m.y0q;
+      const mo = m.st === 'glow' ? 1 : m.st === 'up' || m.st === 'stay' ? 2 : 0; ctx.drawImage(this.pic(m.big, m.col, m.eye, m.lamp, mo), Math.round(x - 28 * k + shake), Math.round(m.base - 37 * k));
+      if (top - y > 2) this.spout(x, y + 14, m.base - 34 * k, m.big ? 40 : 20, O.t + m.i * 13);
+      ctx.drawImage(this.hat(m.w, m.col), Math.round(m.x - ox) - 3 + (m.warn ? (frame % 4 < 2 ? 1 : -1) : Math.round(shake)), y - 1);
+      if (m.dots) {   /* its place in the order: one, two, three lights on the hat */
+        const n = m.dots, X0 = x - (n - 1) * 5 + Math.round(shake), Y = y + 10, on = m.lamp > 0.3; ocR('#1b1220', X0 - 7, Y - 6, n * 10 + 4, 12); ocR('#3a2440', X0 - 6, Y - 5, n * 10 + 2, 10);
+        for (let i = 0; i < n; i++) { ocE(on ? '#ffe45c' : '#d8a040', X0 + i * 10, Y, 3.6); ocE(on ? '#ffffff' : '#ffe08a', X0 + i * 10 - 0.8, Y - 1, 1.5); if (on) glowDisc(X0 + i * 10, Y, 11, 'rgba(255,220,110,.7)', m.lamp); }
+      }
+      if (m.big && m.st === 'sleep' && !m.hola) for (let i = 0; i < 3; i++) { const u = ((O.t / 90 + i / 3) % 1); ctx.globalAlpha = 1 - u; ctx.font = "700 9px 'Pixelify Sans', monospace"; ctx.fillStyle = '#fff6e0'; ctx.fillText('z', x + 34 + u * 16, m.base - 62 - u * 24); ctx.globalAlpha = 1; }
+      const b = O.babies.find((q) => q.m === m); if (b) this.baby(x, y, b.t, m.cx < P.x ? 1 : -1);
+    }
+  },
+  over(O, ox) {
+    if (O.top >= 0) return; const S = O.stages[0]; if (S.n > 3 || P.rideM && P.rideM.head) return; const m = S.way ? S.heads[S.way[0]] : S.heads[0]; if (m.st === 'sleep' || m.st === 'show' || m.st === 'glow') ocArrow(m.cx - ox, m.ny - 20, 'd');
+  },
+  paint: {
+    crater(O, WW, HH) {   /* 14-8: the old stone stairs inside the mountain, windows onto the evening and the fire far away */
+      const o = '#1b1220', S0 = O.sum; ocWall(0, 0, WW, HH, '#66344a', 26, 12, 0.13); ocFade(0, HH - 260, WW, 260, ['#66344a', '#7a3c46'], 1); ocWall(0, HH - 260, WW, 260, '#703a48', 26, 12, 0.13);
+      for (const y of [132, 292, 452]) {   /* a carved band all the way round: steps and suns */
+        ocR(o, 0, y - 1, WW, 22); ocR('#a85a50', 0, y, WW, 20); ocR('#e09a7a', 0, y, WW, 2); ocR('#6a3040', 0, y + 17, WW, 3); for (let x = 6, i = 0; x < WW - 10; x += 26, i++) { if (i % 3 === 2) { ocE('#6a3040', x + 9, y + 10, 7.4); ocE('#f0b060', x + 9, y + 10, 5.4); ocE('#ffe4a0', x + 8, y + 9, 2.6); } else for (const [a, b, w, h] of [[0, 12, 18, 3], [0, 5, 3, 8], [0, 5, 13, 3], [10, 5, 3, 5], [6, 9, 6, 2]]) { ocR('#6a3040', x + a + 1, y + b + 1, w, h); ocR('#4ab8a4', x + a, y + b, w, h); ocR('#a0ecd8', x + a, y + b, w, 1); } }
+      }
+      const hole = (x, y, w, h, k) => {   /* an arch: outside, the mountain, its little fire river, stars */
+        ocArch(o, x, y + 5, w + 18, h + 14); ocArch('#c87a68', x, y + 4, w + 16, h + 12); ocArch('#f0a888', x - 1, y + 3, w + 13, h + 10); ocArch('#8a4a50', x, y + 3, w + 5, h + 5); ocArch(o, x, y, w + 2, h + 1); ctx.save(); ocArch('#2c1a4a', x, y, w, h); ctx.clip();
+        ocFade(x - w / 2, y - h, w, h, ['#2a1a50', '#54246a', '#a83c6a', '#f07a4a', '#ffc860'], 22); for (let i = 0; i < 14; i++) ocR('#ffe8d0', x - w / 2 + whHash(i, k) * w, y - h + whHash(i, k + 5) * h * 0.5, 1, 1);
+        ocE('#ffe8a0', x - w * 0.2, y - h * 0.36, 9); ocGlow('#ffd080', x - w * 0.2, y - h * 0.36, 36, 0.6); ocP('#5a2450', [x - w * 0.3, y, x + w * 0.02, y - h * 0.6, x + w * 0.2, y - h * 0.62, x + w * 0.62, y]); ocP('#7a3258', [x - w * 0.3, y, x + w * 0.02, y - h * 0.6, x + w * 0.08, y - h * 0.6, x - w * 0.04, y]); ocL('#ff8a3c', 4, [x + w * 0.12, y - h * 0.6, x + w * 0.1, y - h * 0.4, x + w * 0.18, y - h * 0.22, x + w * 0.14, y]); ocL('#ffe07a', 1.6, [x + w * 0.12, y - h * 0.6, x + w * 0.1, y - h * 0.4, x + w * 0.18, y - h * 0.22, x + w * 0.14, y]); ocE('rgba(255,190,150,.5)', x + w * 0.14, y - h * 0.72, w * 0.13, 6); ocE('rgba(255,190,150,.35)', x + w * 0.24, y - h * 0.82, w * 0.18, 6);
+        for (let i = 0; i < 6; i++) { const X = x - w / 2 + (i + 0.4) * w / 5.6; ocP('#2e1838', [X - 8, y + 1, X, y - 13 - (i * 7) % 9, X + 8, y + 1]); } ctx.restore(); ocR(o, x - w / 2 - 12, y + 1, w + 24, 7); ocR('#f0a888', x - w / 2 - 11, y + 2, w + 22, 5); ocR('#ffd0b0', x - w / 2 - 11, y + 2, w + 22, 1);
+      };
+      const sun = (x, y, r) => {   /* a great stone sun with a kind face */
+        ocE('rgba(20,8,30,.4)', x + 3, y + 4, r + 3); ocE(o, x, y, r + 2); ocE('#c08a6a', x, y, r); ocE('#e8b88c', x - 1, y - 1, r - 2); ocE('#a86a58', x, y, r - 5); for (let i = 0; i < 16; i++) { const a = i * OC_TAU / 16, b = 0.13; ocP(i % 2 ? '#4ab8a4' : '#f0b060', [x + Math.cos(a - b) * r * 0.62, y + Math.sin(a - b) * r * 0.62, x + Math.cos(a) * (r - 6), y + Math.sin(a) * (r - 6), x + Math.cos(a + b) * r * 0.62, y + Math.sin(a + b) * r * 0.62]); } ocE('#7a3c48', x, y, r * 0.62); ocE('#e8b88c', x, y, r * 0.58); ocE('#ffd8a8', x - r * 0.08, y - r * 0.1, r * 0.46); for (const s of [-1, 1]) { ocE(o, x + s * r * 0.22, y - r * 0.1, r * 0.09, r * 0.12); ocE('#ffffff', x + s * r * 0.22 - 1, y - r * 0.14, 1); ocE('#f0906a', x + s * r * 0.36, y + r * 0.12, r * 0.1, r * 0.07); } ocL(o, 1.6, [x - r * 0.2, y + r * 0.2, x - r * 0.08, y + r * 0.29, x + r * 0.08, y + r * 0.29, x + r * 0.2, y + r * 0.2]);
+      };
+      const torch = (x, y) => { ocGlow('#ff9a40', x, y - 8, 74, 0.5); ocR(o, x - 4, y, 8, 18); ocR('#8a4a34', x - 3, y, 6, 17); ocR('#c8805a', x - 3, y, 2, 17); ocP(o, [x - 9, y - 3, x + 9, y - 3, x + 5, y + 5, x - 5, y + 5]); ocP('#e0a050', [x - 8, y - 2, x + 8, y - 2, x + 4, y + 4, x - 4, y + 4]); ocP('#ff7a2c', [x - 7, y - 3, x - 5, y - 13, x - 1, y - 9, x + 1, y - 20, x + 5, y - 10, x + 7, y - 3]); ocP('#ffe07a', [x - 4, y - 3, x - 2, y - 9, x + 1, y - 13, x + 4, y - 3]); };
+      const flags = (x0, y0, x1, y1) => { const C = ['#e8465a', '#ffd35c', '#4ab068', '#3f9ad8', '#f078b0', '#ff9a3c'], n = Math.round((x1 - x0) / 17); let px = x0, py = y0; for (let i = 1; i <= n; i++) { const u = i / n, X = x0 + (x1 - x0) * u, Y = y0 + (y1 - y0) * u + Math.sin(u * Math.PI) * 13; ocL('#f8e8d0', 1, [px, py, X, Y]); const x = (px + X) / 2, y = (py + Y) / 2 + 1, c = C[i % 6]; ocR(o, x - 7, y - 1, 14, 14); ocR(c, x - 6, y, 12, 12); ocR(ocLit(c, 0.4), x - 6, y, 12, 1); for (const [a, b] of [[-3, 3], [3, 3], [0, 6], [-3, 9], [3, 9]]) ocR(ocLit(c, -0.45), x + a - 1, y + b, 2, 2); ocR('#703a48', x - 6, y + 11, 2, 1); ocR('#703a48', x - 2, y + 11, 2, 1); ocR('#703a48', x + 2, y + 11, 2, 1); px = X; py = Y; } };
+      const pots = (x, y, k) => { const pot = (X, r, c) => { ocE(o, X, y - r, r + 1, r + 1); ocE(c, X, y - r, r); ocE(ocLit(c, 0.3), X - r * 0.3, y - r * 1.1, r * 0.55, r * 0.6); ocR(o, X - r * 0.6 - 1, y - r * 2 - 4, r * 1.2 + 2, 6); ocR(c, X - r * 0.6, y - r * 2 - 3, r * 1.2, 4); for (let q = -2; q < 3; q++) ocR('#fff0d0', X + q * r * 0.34 - 1, y - r + (q & 1), 2, 2); }; pot(x, 11, '#c8643c'); pot(x + 24, 8, k ? '#3f9a9a' : '#d8902c'); if (k) { for (let q = 0; q < 7; q++) { const a = -1.57 + (q - 3) * 0.36; ocL('#2f6a50', 4, [x, y - 24, x + Math.cos(a) * 22, y - 24 + Math.sin(a) * 26]); ocL('#6ac08a', 2, [x, y - 24, x + Math.cos(a) * 21, y - 24 + Math.sin(a) * 25]); } } };
+      for (const [k, x, y, a, b] of O.q.art || []) { const X = x * T, Y = y * T - S0; if (k === 'win') hole(X, Y, a, b, Math.round(x)); else if (k === 'sun') sun(X, Y, a); else if (k === 'torch') torch(X, Y); else if (k === 'flags') flags(X, Y, a * T, b * T - S0); else pots(X, Y, a); }
+      ocFade(0, HH - 26, WW, 26, ['#5a2c40', '#40203a'], 1); for (let x = 0, i = 0; x < WW; x += 22, i++) { ocE(o, x + 8, HH, 15, 9 + (i * 5) % 7); ocE('#7a4454', x + 8, HH + 1, 14, 8 + (i * 5) % 7); ocE('#a86a68', x + 5, HH - 3 - (i * 5) % 5, 6, 2); }
+    },
+    gems(O, WW, HH) {   /* the castle: the caves under the great heart, every one of another crystal */
+      const o = '#140c24', S0 = O.sum, R = [0, 0.37, 0.72, 1].map((u) => Math.round(u * HH)), P3 = [['#4c2468', '#7c3a8c', '#c86ab8', '#ffc8f0'], ['#1c3c5c', '#2c6a7c', '#58b8b8', '#c8fff0'], ['#3a2460', '#5c3a94', '#9a6ae0', '#e8d0ff']];
+      for (let z = 0; z < 3; z++) {
+        const [a, b, c, d] = P3[z], y0 = R[z], h = R[z + 1] - y0; ocFade(0, y0, WW, h, [ocMix(a, '#140c24', 0.35), a, b, ocMix(a, b, 0.4)], 34); for (let i = 0; i < 46; i++) { const X = whHash(i, z) * WW, Y = y0 + whHash(i, z + 9) * h, r = 12 + whHash(i, 5) * 20; ocE(i % 2 ? 'rgba(255,255,255,.035)' : 'rgba(10,4,30,.10)', X, Y, r, r * 0.5); } for (let i = 0; i < 60; i++) ocR(ocMix(c, d, whHash(i, 2)), whHash(i, z + 20) * WW, y0 + whHash(i, z + 30) * h, 1, 1);
+      }
+      const gem = (x, y, w, h, tilt, c, d) => { const X = x + tilt, q = w / 2; ocP(o, [x - q - 1.4, y + 1, X - q - 1.4, y - h + w * 0.7, X, y - h - 2, X + q + 1.4, y - h + w * 0.7, x + q + 1.4, y + 1]); ocP(c, [x - q, y, X - q, y - h + w * 0.7, X, y - h, X + q, y - h + w * 0.7, x + q, y]); ocP(ocMix(c, d, 0.6), [x - q, y, X - q, y - h + w * 0.7, X, y - h, X - q * 0.2, y - h + w * 0.8, x - q * 0.2, y]); ocP(ocLit(c, -0.3), [x + q * 0.45, y, X + q * 0.45, y - h + w * 0.76, X + q, y - h + w * 0.7, x + q, y]); ocL('#ffffff', 1, [x - q * 0.6, y - 3, X - q * 0.6, y - h + w * 0.8]); };
+      const bunch = (x, y, k, z, up) => { const [, , c, d] = P3[z]; ctx.save(); ctx.translate(x, y); if (up) ctx.scale(1, -1); ocGlow(c, 0, -14 * k, 54 * k, 0.42); for (const [a, w, h, t, m] of [[-20, 9, 24, -9, 0.2], [20, 10, 28, 10, 0.3], [-10, 11, 40, -5, 0], [11, 11, 36, 6, 0.1], [0, 14, 54, 1, -0.1]]) gem(a * k, 0, w * k, h * k, t * k, m > 0 ? ocMix(c, d, m) : ocLit(c, m), d); ctx.restore(); };
+      const cave = (x, y, rx, ry, z, k) => {   /* a hole in the rock: another cave behind it */
+        const [a, b, c, d] = P3[z]; ocE(o, x, y, rx + 6, ry + 6); ocE(ocLit(b, 0.1), x, y, rx + 5, ry + 5); ocE(ocMix(b, d, 0.4), x - 1, y - 2, rx + 3, ry + 3); ocE(o, x, y, rx + 1, ry + 1); ctx.save(); ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, OC_TAU); ctx.clip(); ocFade(x - rx, y - ry, rx * 2, ry * 2, [ocMix(a, '#140c24', 0.6), ocMix(a, c, 0.4), ocMix(b, d, 0.55)], 20);
+        if (k === 0) { for (let i = 0; i < 5; i++) gem(x - rx + (i + 0.5) * rx * 0.42, y + ry, 14, ry * (0.7 + whHash(i, 3) * 0.8), (i - 2) * 9, ocMix(b, c, 0.5), d); } else if (k === 1) { ocE('#fff4c8', x + rx * 0.3, y - ry * 0.35, 8); ocGlow('#ffe8a0', x + rx * 0.3, y - ry * 0.35, 34, 0.6); ocR(ocMix(c, d, 0.5), x - rx, y + ry * 0.45, rx * 2, ry); for (let i = 0; i < 5; i++) ocR('#ffffff', x - rx + 8 + i * rx * 0.4, y + ry * 0.55 + (i * 7) % 11, 12, 1); for (const [q, s] of [[-0.5, 1], [0.1, 0.7]]) { ocE(o, x + rx * q, y + ry * 0.45, 13 * s, 6 * s); ocE('#5aa85c', x + rx * q, y + ry * 0.42, 12 * s, 5 * s); } }
+        else { for (let i = 0; i < 16; i++) { const X = x - rx + whHash(i, 1) * rx * 2, Y = y - ry + whHash(i, 6) * ry * 2; ocE('#ffe890', X, Y, 1.6); ocGlow('#ffe890', X, Y, 9, 0.6); } for (let i = 0; i < 6; i++) { const X = x - rx + i * rx * 0.4; ocR(ocMix(a, '#140c24', 0.4), X, y + ry * 0.1, 3, ry); ocE(ocMix(b, '#140c24', 0.2), X + 1, y + ry * 0.1, 15, 10); } } ctx.restore();
+        for (let i = 0; i < 18; i++) { const u = i / 18 * OC_TAU; if (i % 3 !== 1) ocE(i % 2 ? c : d, x + Math.cos(u) * (rx + 3), y + Math.sin(u) * (ry + 3), 1.8); }
+      };
+      for (let z = 1; z < 3; z++) { const [, b, c] = P3[z], y = R[z]; ctx.fillStyle = o; ctx.beginPath(); ctx.moveTo(-2, y - 9); for (let x = 0; x <= WW + 8; x += 8) ctx.lineTo(x, y - 7 + Math.sin(x / 23) * 4 + whHash(x, z) * 3); for (let x = WW + 8; x >= 0; x -= 8) ctx.lineTo(x, y + 10 + Math.sin(x / 17) * 5 + whHash(x, z + 4) * 5); ctx.closePath(); ctx.fill(); ocL(ocMix(b, c, 0.5), 2, Array.from({ length: 58 }, (_, i) => [i * 8, y - 6 + Math.sin(i * 8 / 23) * 4]).flat()); for (let x = 10, i = 0; x < WW; x += 34, i++) { const h = 12 + (i * 11) % 19; ocP(o, [x - 7, y + 8, x + 7, y + 8, x, y + 12 + h]); ocP(ocMix(b, c, 0.4), [x - 5, y + 7, x + 5, y + 7, x, y + 8 + h]); ocP(ocMix(b, '#ffffff', 0.6), [x - 4, y + 7, x - 1, y + 7, x, y + 4 + h]); } }
+      const seam = (x, y, n, z) => { const [, , c, d] = P3[z]; let X = x, Y = y; const p = [X, Y]; for (let i = 0; i < n; i++) { X += 9 + whHash(i, x) * 9; Y += (whHash(i, y) - 0.5) * 20; p.push(X, Y); } ocL('rgba(20,12,36,.5)', 5, p); ocL(c, 2.6, p); ocL(d, 1, p); };
+      for (const [k, x, y, a, b, c, d] of O.q.art || []) { const X = x * T, Y = y * T - S0, z = Y < R[1] ? 0 : Y < R[2] ? 1 : 2; if (k === 'cave') cave(X, Y, a, b, z, c); else if (k === 'gem') bunch(X, Y, a, z, b); else seam(X, Y, a, z); }
+      ocR(o, 0, HH - 12, WW, 12); for (let x = 0, i = 0; x < WW; x += 20, i++) { ocE(o, x + 8, HH, 14, 9 + (i * 5) % 7); ocE('#5c3a94', x + 8, HH + 1, 13, 8 + (i * 5) % 7); ocE('#b48af0', x + 5, HH - 4 - (i * 5) % 5, 5, 1.6); }
     }
   }
 };
@@ -19833,6 +20016,7 @@ function updateCamera3() {
   if (pzR) wantY = Math.max(-L.up * T, pzR.fy - 204);   /* the floor low: the whole board shows under the captions */
   const xCalm = !pzR && xCamCalm(xcB); if (xCalm) wantY = xCamWant(); else xCamT = null;
   const t4C = t4Cam(); if (t4C != null) wantY = clamp(t4C, -L.up * T, wantY);   /* the toys of Christmas World 4 */
+  const ocC = ocCamY(); if (ocC != null) wantY = clamp(Math.round(ocC), -L.up * T, 0);   /* the climbs of Worlds 12 to 15 */
   camY += (wantY - camY) * (wantY < camY ? 0.10 : xCalm ? 0.09 : 0.06);
   if (xCalm && Math.abs(wantY - camY) < 0.5) camY = wantY;
   /* Season 2 (2026-11-10): in a tall level a long fall outruns that gentle follow (at 9 px/f a 0.06 follow lags 150 px and

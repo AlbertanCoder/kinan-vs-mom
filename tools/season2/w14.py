@@ -1,5 +1,6 @@
 import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from lvgen import *
+from climbs4 import geysers, geysers2
 OUT = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', '..', 'levels') + '/w14/'
 W = {'n': 14, 'treat': 'churro', 'walk': ['roadrunner', 'scorpion', 'gecko', 'scorpion'], 'fly': ['pinata', 'alebrije', 'crow'], 'fish': 'fish'}
 HD = "WORLD 14 - MEXICO, Shad's world (docs/STORY-BIBLE.md, docs/WORLDS-12-15-PLAN.md). Move: DASH KICK. Tool: Shad's shovel (slam to dig). Candles are churros."
@@ -125,15 +126,15 @@ a.say(10, 'ANNIE', 'Shad, you have been smiling for three days straight.')
 a.run(12); a.dashgap(6); a.run(10); a.shelves(); a.pool(10); a.run(10); a.spring(); a.dashgap(6); a.run(16)
 L.write(OUT + 'secret.js', HD)
 
-# ---- 14-8 THE VOLCANO (the rising lava) ----
+# ---- 14-8 THE VOLCANO (up the geyser stairs) ----
 L = lv('14-8', 10, 'THE VOLCANO', 349, hazard='lava', up=40)
 a = L.act('THE ASH SLOPES')
 a.say(2, 'SHAD', 'Okay, bud. We climb the volcano, we grab Glitchy, we leave. Nice and quick.')
 a.run(12); a.dashgap(6); a.run(10, hidden=True); a.shelves(visible='heart'); a.boards(); a.run(12)
-a = L.act('THE LAVA RISES!')
+a = L.act('THE GEYSER STAIRS')
 a.say(2, 'GLITCHY', '(from above) Beep! It is getting HOT up here!')
 a.run(6)
-shaft(a, 'lava', None, floors=5, conns=['ladder', 'vine'], done=['SHAD', 'We beat the lava, bud! Now find Glitchy!'])
+geysers(a, done=['SHAD', 'We beat the lava, bud! Now find Glitchy!'])
 a.golden = {'col': a.c - 15, 'row': a.summit - 1}; a.secrets.append({'kind': 'hidden', 'col': a.c - 15, 'row': a.summit - 1, 'prize': 'GOLDEN CANDLE'})
 L.write(OUT + 'l08.js', HD)
 
@@ -149,7 +150,7 @@ a.run(19); a.dashgap(5); a.run(10, fly=True); a.boards(); a.dig(); a.gap(3); a.r
 a = L.act("THE IGUANA'S TOWER")
 a.say(2, 'GLITCHY', '(from the top) Kinan! A big hot lizard is sitting on me!')
 a.run(6)
-shaft(a, 'lava', 'iguana', floors=5, conns=['ladder', 'vine'], after=[
+geysers2(a, after=[
     ['GLITCHY', 'HOLA, AMIGOS! Shad taught me! Hola, hola, HOLA!', 3.2],
     ['SHAD', 'Best trip of my LIFE, bud. Muchas gracias, Mexico!', 3.2],
     ['KINAN', 'Oh no, the globe is glowing AGAIN! The portal is pulling him over the ocean!', 3.4],
