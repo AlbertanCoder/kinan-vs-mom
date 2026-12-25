@@ -13009,6 +13009,107 @@ TOY.pool = {
 };
 RIDE_OWN.duck = (B, m, x, y) => { const w = m.w, k = reduced ? 0 : Math.round(Math.sin(frame / 18 + m.x0) * 1); y += 2; inkOval(B, '#ffd23c', x + w / 2 - 2, y + 7, w / 2, 7); B.oval('#fff09a', x + w / 2 - 4, y + 3, w / 2 - 5, 2.5); inkOval(B, '#ffd23c', x + w - 5, y - 8 + k, 7, 6); B.R('#ff8a3c', x + w + 1, y - 8 + k, 6, 3); B.R(INK, x + w - 3, y - 11 + k, 2, 2); B.poly('#f0b020', [x + 6, y + 6, x + 18, y + 5, x + 14, y + 11]); B.R('#fff6c0', x + 2, y - 1, w - 14, 1); };
 RIDE_OWN.tyre = (B, m, x, y) => { const w = m.w, c = x + w / 2; inkOval(B, '#3a3846', c, y + 7, w / 2 + 1, 8); B.oval('#5a586a', c, y + 4, w / 2 - 3, 3); B.oval(B.old ? '#7fae78' : '#241c30', c, y + 8, w / 2 - 8, 3); for (let q = 0; q < 6; q++) B.R('#23212c', x + 2 + q * 5, y + 11, 2, 2); B.R('#8a889a', x + 5, y, w - 10, 1); };
+
+/* ---- 1-6 BUNNY PHOTO STUDIO goes on: the wishing set, the prop hall with the darkroom under it, the blinking lamps, the red carpet ---- */
+const paperRoll = (B, x, y, w, h, paint) => { for (const q of [x - 9, x + w + 4]) inkBox(B, '#8a84a8', q, y - 6, 5, 198 - y); B.R(INK, x - 1, y, w + 2, h + 1); B.R('#f4f0ff', x, y, w, h); paint(); inkBox(B, '#e8d8b0', x - 14, y - 9, w + 28, 9); B.R('#c8b088', x - 14, y - 9, 6, 9); B.R('#c8b088', x + w + 8, y - 9, 6, 9); };
+const hareHead = (B, x, y, c) => { B.oval(c, x - 3, y - 8, 1.6, 5); B.oval(c, x + 3, y - 8, 1.6, 5); B.oval(c, x, y, 6, 5); B.R(INK, x - 3, y - 1, 1, 2); B.R(INK, x + 2, y - 1, 1, 2); B.R('#ff9ac0', x - 1, y + 1, 2, 1); };
+const umbrellaLamp = (B, x, foot, d) => { B.ln('#8a84a8', x, foot, x, foot - 92, 2); B.ln('#8a84a8', x, foot - 14, x - 12, foot, 2); B.ln('#8a84a8', x, foot - 14, x + 12, foot, 2); inkPoly(B, '#fff4e0', [x - d * 4, foot - 122, x + d * 22, foot - 104, x + d * 14, foot - 84, x - d * 6, foot - 78]); for (const q of [-112, -96]) B.ln('#d8c8e8', x - d * 4, foot + q + 4, x + d * 17, foot - 98, 1); B.glow('#fff0c0', x + d * 18, foot - 98, 40, 0.8); B.R(INK, x + d * 16 - 3, foot - 101, 7, 7); };
+PLACE['1-6'] = [
+  { at: [162, 0, 191, 11], paint(B) {   /* THE WISHING SET: you can be anywhere */
+    paperRoll(B, 46, 30, 190, 148, () => { B.R('#1c1a4a', 46, 30, 190, 148); B.R('#2c2468', 46, 92, 190, 86); B.R('#46307e', 46, 132, 190, 46); for (let i = 0; i < 46; i++) B.R(i % 4 ? '#c8c4ff' : '#ffffff', 50 + (i * 67) % 180, 34 + (i * 41) % 120, i % 9 ? 1 : 2, i % 9 ? 1 : 2);
+      B.disc('#f0a050', 196, 66, 17); B.oval('#ffc880', 191, 61, 9, 7); B.poly('#ffe0b0', [172, 74, 218, 56, 221, 59, 175, 78]); B.disc('#c8d0e8', 76, 66, 10); B.disc('#a0a8c8', 73, 64, 2); B.disc('#a0a8c8', 80, 70, 3);
+      B.poly('#8a84b8', [46, 178, 46, 160, 74, 154, 110, 162, 150, 156, 196, 163, 236, 154, 236, 178]); B.oval('#6a64a0', 90, 168, 9, 3); B.oval('#6a64a0', 186, 170, 12, 3);
+      inkPoly(B, '#f4f0ff', [104, 144, 104, 108, 113, 92, 122, 108, 122, 144]); B.poly('#e8465a', [104, 108, 113, 92, 122, 108]); B.disc(INK, 113, 118, 6); B.disc('#8ad8ff', 113, 118, 4); inkPoly(B, '#e8465a', [104, 130, 95, 148, 104, 146]); inkPoly(B, '#e8465a', [122, 130, 131, 148, 122, 146]); });
+    B.poly('#cfc6e4', [46, 178, 236, 178, 246, 192, 36, 192]); B.poly('#e4dcf4', [46, 178, 236, 178, 238, 181, 44, 181]);
+    umbrellaLamp(B, 18, 192, 1); B.text('MAKE A WISH', 118, 23, '#8a5a2c');
+    /* the wall with last week's best pictures, a stool, a box of hats */
+    for (const [x, y, c] of [[262, 40, '#ff9ac0'], [262, 78, '#8ad8c0'], [384, 36, '#ffd86a'], [414, 52, '#8ab8ff'], [386, 74, '#c8a8ff'], [420, 92, '#ff9ac0']]) { inkBox(B, '#f4f0ff', x, y, 24, 28); B.R(c, x + 3, y + 3, 18, 17); hareHead(B, x + 12, y + 15, '#ffffff'); }
+    inkBox(B, '#c88a58', 426, 164, 24, 4); B.ln('#8a5a3a', 429, 168, 425, 192, 2); B.ln('#8a5a3a', 447, 168, 451, 192, 2); B.oval('#3a3050', 438, 163, 13, 3); B.R('#3a3050', 430, 150, 16, 13); B.R('#e8465a', 430, 158, 16, 3);
+  } },
+  { at: [192, 0, 227, 11], m: [0, 30, 0, 0], paint(B, w) {   /* THE PROP HALL: a little stage, its curtain, everything one can dress up as */
+    inkBox(B, '#5a2c4c', 84, -14, 298, 176); for (let x = 90; x < 380; x += 12) { B.R('#c03a54', x, -10, 9, 170); B.R('#e0566c', x + 2, -10, 2, 170); B.R('#8a2440', x + 8, -10, 3, 170); } B.R('#1c1430', 152, 6, 170, 156); B.glow('#ffd8a0', 236, 60, 110, 0.7);
+    for (let i = 0; i < 12; i++) { const x = 84 + i * 25; inkPoly(B, '#d84a60', [x, -14, x + 25, -14, x + 22, 8, x + 12, 13, x + 3, 8]); B.R('#ffd35c', x + 4, 9, 17, 2); } inkBox(B, '#ffd35c', 80, -20, 306, 7);
+    /* what hangs in the air: a paper moon, a cloud, three stars */
+    B.R('#b0a8d0', 176, 8, 1, 26); inkPoly(B, '#ffe9a0', [170, 36, 180, 33, 174, 44, 176, 55, 186, 62, 173, 62, 165, 54, 164, 44]); B.R('#b0a8d0', 296, 8, 1, 30); for (const [x, r] of [[284, 8], [296, 11], [308, 8]]) B.disc('#e8f0ff', x, 46, r); for (const x of [204, 262]) { B.R('#b0a8d0', x, 8, 1, 14); B.poly('#ffd35c', [x, 21, x + 3, 27, x + 9, 27, x + 4, 31, x + 6, 38, x, 33, x - 6, 38, x - 4, 31, x - 9, 27, x - 3, 27]); }
+    /* the rail of costumes: a dinosaur, a tutu, a pirate, a hero, an astronaut */
+    B.ln('#c8c4e0', 160, 104, 318, 104, 3); for (const x of [160, 317]) B.ln('#c8c4e0', x, 104, x, 160, 3);
+    const hang = (x) => B.poly('#c88a58', [x - 7, 111, x, 105, x + 7, 111]); [176, 204, 232, 262, 294].forEach(hang);
+    inkPoly(B, '#5ab85a', [168, 111, 184, 111, 188, 126, 183, 150, 190, 156, 168, 154, 166, 126]); B.R('#c8f0a0', 172, 118, 9, 28); for (let q = 0; q < 5; q++) B.poly('#ff9a4a', [166, 114 + q * 8, 161, 118 + q * 8, 166, 122 + q * 8]);
+    inkPoly(B, '#ff9ac0', [199, 111, 209, 111, 208, 126, 220, 140, 188, 140, 200, 126]); B.R('#ffd8e8', 190, 137, 28, 2); inkPoly(B, '#3a4a8a', [224, 111, 240, 111, 244, 150, 234, 150, 232, 124, 230, 150, 220, 150]); B.R('#ffd35c', 231, 116, 2, 2); B.R('#ffd35c', 231, 122, 2, 2); B.R('#e8465a', 223, 130, 18, 3);
+    inkPoly(B, '#e8465a', [255, 111, 269, 111, 277, 152, 247, 152]); B.disc('#ffd35c', 262, 124, 5); B.text('K', 261, 122, '#c02838'); inkPoly(B, '#f4f0ff', [286, 111, 302, 111, 305, 128, 301, 153, 295, 153, 294, 138, 293, 153, 287, 153, 283, 128]); B.R('#8ab8ff', 290, 118, 8, 6); B.R('#ff9a4a', 286, 130, 16, 2);
+    inkBox(B, '#4a8a94', 106, 134, 34, 26); B.text('HATS', 115, 144, '#ffffff'); B.R(INK, 112, 121, 16, 13); B.R('#3a3050', 113, 122, 14, 12); B.R('#ffd35c', 113, 130, 14, 2); B.oval('#ff9a4a', 132, 132, 8, 3);
+    /* beside the stage: a rack of props, and the way down */
+    signBoard(B, 'DARKROOM|KNOCK FIRST', 442, 150, '#c02838', 1, 192); inkBox(B, '#8a5a3a', 496, 160, 64, 32); B.R('#6a4028', 527, 161, 2, 30); inkPoly(B, '#ffe04a', [500, 160, 508, 146, 524, 142, 538, 150, 542, 160, 532, 154, 516, 152]); B.disc(INK, 552, 152, 8); B.disc('#58a8d8', 552, 152, 7); B.R('#ffffff', 548, 148, 3, 3);
+    umbrellaLamp(B, 24, 192, 1);
+  } },
+  { at: [201, 12, 219, 13], paint(B, w, h) {   /* the darkroom: red light, trays, pictures drying on a line */
+    B.R('#3a1024', 0, 0, w, h); B.R('#5a1830', 0, 0, w, 12); for (const x of [54, 176]) { B.glow('#ff4a4a', x, 8, 80, 1); B.R(INK, x - 1, 0, 2, 4); B.R('#ff6a5a', x - 5, 4, 11, 4); }
+    B.hang('#ffb0a8', 4, 3, 232, 3, 5, 19, (x, y, k) => { if (k > 11) return; B.R(INK, x - 7, y, 14, 13); B.R('#ffd0c0', x - 6, y + 1, 12, 11); B.R('#a83040', x - 5, y + 2, 10, 7); if (k % 3 === 1) B.R('#ffd0c0', x - 2, y + 4, 4, 5); else hareHead(B, x, y + 8, '#ffd0c0'); });
+    B.box('#7a3a3c', 20, 23, 84, 3); B.R('#4a1c28', 24, 26, 3, 6); B.R('#4a1c28', 96, 26, 3, 6); for (const [x, c] of [[26, '#e8a0a0'], [50, '#c86a78'], [74, '#f0c0a0']]) { B.R(INK, x, 18, 20, 5); B.R(c, x + 1, 19, 18, 3); } B.text('SHH', 128, 22, '#ff9a8a'); B.R(INK, 150, 16, 12, 16); B.R('#8a4a50', 151, 17, 10, 15); B.R('#ffd0a0', 153, 19, 6, 4);
+  } },
+  { at: [228, 0, 269, 11], m: [0, 30, 0, 0], paint(B, w) {   /* THE BLINKING LAMPS: sun, snow and a town at night, one behind each hole; then the wall of the stars */
+    inkBox(B, '#4a4468', 0, 14, 440, 8); for (let x = 4; x < 436; x += 12) B.ln('#8a84a8', x, 21, x + 6, 15, 1);
+    paperRoll(B, 98, 74, 76, 96, () => { B.R('#8ad8f8', 98, 74, 76, 96); B.disc('#fff0a0', 152, 94, 10); B.R('#3fa0c8', 98, 132, 76, 38); B.R('#f0d8a0', 98, 152, 76, 18); B.poly('#ff8a5a', [108, 150, 126, 150, 122, 156, 112, 156]); B.poly('#ffffff', [117, 128, 117, 148, 128, 148]); B.R('#8a5a3a', 116, 126, 1, 24); });
+    paperRoll(B, 210, 74, 76, 96, () => { B.R('#b0c8e8', 210, 74, 76, 96); B.poly('#dce8f8', [210, 150, 232, 110, 250, 140, 268, 104, 286, 146, 286, 170, 210, 170]); B.R('#ffffff', 210, 152, 76, 18); B.disc('#ffffff', 236, 150, 8); B.disc('#ffffff', 236, 138, 5); B.R(INK, 234, 137, 1, 1); B.R(INK, 238, 137, 1, 1); B.R('#ff8a3a', 236, 139, 4, 1); for (let i = 0; i < 18; i++) B.R('#ffffff', 212 + (i * 31) % 72, 78 + (i * 23) % 70, 2, 2); });
+    paperRoll(B, 322, 74, 76, 96, () => { B.R('#241c50', 322, 74, 76, 96); B.disc('#fff4c8', 382, 90, 7); for (let i = 0; i < 6; i++) { const h = 30 + (i * 17) % 34; B.R(i % 2 ? '#40387a' : '#54488e', 322 + i * 13, 170 - h, 12, h); for (let q = 0; q < h / 8 - 1; q++) B.R((q + i) % 3 ? '#ffd98a' : '#2c2458', 325 + i * 13, 174 - h + q * 8, 2, 3); } });
+    /* the wall of the stars */
+    inkBox(B, '#f4ecff', 448, 66, 214, 108); for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) { const X = 454 + x * 35 + (y % 2) * 8, Y = 74 + y * 26; if ((x + y) % 2) B.text('SMILE', X, Y + 5, ['#e8465a', '#3fa0a8', '#c08a20', '#7a5ac8'][y]); else { hareHead(B, X + 10, Y + 11, '#d8c0e8'); } } for (const x of [446, 660]) inkBox(B, '#8a84a8', x, 60, 4, 132);
+    umbrellaLamp(B, 30, 192, 1);
+  } }
+];
+/* stand on the X: 3, 2, 1, CHEESE: the picture on the wall is really the one of this moment (a copy of the screen). Whoever just runs by is snapped too */
+TOY.snap = {
+  set(q) { q.w = 18; q.hold = 0; q.cool = 0; q.take = 0; q.pic = null; q.lit = 0; q.last = 1e9; q.good = false; },
+  tick(q, s) {
+    const m = q.x + 8, on = s.ground && !s.dead && Math.abs(s.mid - m) < 13 && Math.abs(s.feet - q.y) < 3; if (q.cool > 0) q.cool--; if (q.lit > 0) q.lit--;
+    if (on && Math.abs(s.vx) < 0.3 && !q.cool) {
+      q.hold++; const n = [2, 32, 62].indexOf(q.hold); if (n >= 0) { pop(P.x + 1, P.y - 18, String(3 - n), 26, '#ffffff'); AudioSys.tone(660, 0.09, { type: 'triangle', vol: 0.12 }); }
+      if (q.hold === 92) { q.take = 2; q.cool = 200; q.hold = 0; q.good = true; q.won = 160; pop(P.x - 8, P.y - 20, 'CHEESE!', 80, '#ffe08a'); flashScreen(true); toyTune([784, 988, 1175, 1568], 0.06); sparks(s.mid, P.y, 16, ['#ffffff', '#ffe08a', '#ff9ac0']); }
+    } else { q.hold = 0; if (q.last < m && s.mid >= m && !q.cool && !s.dead) { q.take = 1; q.cool = 70; pop(q.x + q.cam * T - 4, q.y - 66, 'CLICK!', 40, '#ffffff'); AudioSys.noise(0.06, { filter: 'highpass', freq: 3000, vol: 0.09 }); } }
+    q.last = s.mid; if (q.take) q.lit = 12;
+  },
+  back(B, q, x) {
+    const m = x + 8, y = q.y; B.poly(INK, [m - 17, y - 1, m + 17, y - 1, m + 20, y + 7, m - 20, y + 7]); B.poly('#fff4dc', [m - 16, y, m + 16, y, m + 19, y + 6, m - 19, y + 6]); for (const d of [-1, 1]) B.poly('#e8364b', [m - d * 13, y, m - d * 8, y, m + d * 14, y + 6, m + d * 9, y + 6]); if (!q.good) { const b = y - 58 + (reduced ? 0 : Math.round(Math.sin(frame / 12) * 3)); inkPoly(B, '#ffe04a', [m - 3, b, m + 3, b, m + 3, b + 8, m + 8, b + 8, m, b + 17, m - 8, b + 8, m - 3, b + 8]); }
+    const c = x + q.cam * T, h = Math.max(-1, Math.min(1, (P.x - q.x - q.cam * T) / 60));   /* the camera looks after him */
+    for (const d of [-11, 0, 11]) B.ln(INK, c, y - 44, c + d, y, 3); B.R(INK, c - 15, y - 68, 30, 24); B.R('#4a4668', c - 14, y - 67, 28, 22); B.R('#6a6690', c - 14, y - 67, 28, 2); B.R(INK, c - 5, y - 73, 11, 6); B.R('#e8364b', c + 9, y - 64, 3, 3); B.disc(INK, c + h * 4, y - 56, 9); B.disc('#7ac8e8', c + h * 4, y - 56, 6); B.disc('#1b2a4a', c + h * 6, y - 56, 3); B.R('#ffffff', c + h * 4 - 4, y - 60, 2, 2); if (q.lit) B.glow('#ffffff', c, y - 72, 60, q.lit / 12);
+    const fx = x + q.fc * T, fy = q.fr * T; inkBox(B, '#d8a040', fx - 5, fy - 5, 82, 62); B.R(INK, fx - 1, fy - 1, 74, 54); if (q.pic) { const g = B.g, z = g.imageSmoothingEnabled; g.imageSmoothingEnabled = !!B.old; g.drawImage(q.pic, fx, fy, 72, 52); g.imageSmoothingEnabled = z; } else { B.R('#3a5a68', fx, fy, 72, 52); B.text('SMILE', fx + 7, fy + 10, '#ffffff', 3); B.text('AT THE X', fx + 5, fy + 32, '#ffe08a', 2); } if (q.good) { inkBox(B, '#e8465a', fx + 4, fy + 47, 64, 11); B.text('STAR OF THE DAY', fx + 7, fy + 50, '#ffffff'); } if (q.lit && q.pic) { B.g.globalAlpha = q.lit / 12; B.R('#ffffff', fx, fy, 72, 52); B.g.globalAlpha = 1; }
+  },
+  over(B, q) {   /* after everything else is drawn: the piece of the screen round him becomes the picture */
+    if (!q.take) return; q.take = 0; const M = ctx.getTransform(), c = q.pic || (q.pic = document.createElement('canvas')); c.width = 216; c.height = 156; const g = c.getContext('2d'), wx = P.x + P.w / 2 - camX - 32, wy = P.y + P.h - 38; g.fillStyle = '#4a7a80'; g.fillRect(0, 0, 216, 156); g.imageSmoothingEnabled = false;
+    try { g.drawImage(cv, wx * M.a + M.e, wy * M.d + M.f, 64 * M.a, 46 * M.d, 0, 0, 216, 156); } catch (e) { q.pic = null; }
+  }
+};
+/* a picture kept by a toy: painted once with the brush of the look */
+const toyPic = (q, key, w, h, paint) => { const lk = !!(L.th && L.th.lk), k = key + lk, z = lk ? 1 : 2, p = q.pics || (q.pics = {}); if (!p[k]) { const c = p[k] = document.createElement('canvas'); c.width = w * z; c.height = h * z; const g = c.getContext('2d'); g.scale(z, z); paint(placeBrush(g, lk), g); } return p[k]; };
+/* boards with a hole for the face, a bench behind them (a shelf, one block high): stand still behind one and be a strong man, a moon walker, a dinosaur. All of them: a cheer */
+const FACES = {
+  strong: ['SO STRONG!', '#ffb83c', (B) => { inkPoly(B, '#e8b088', [4, 24, 9, 22, 25, 22, 30, 24, 28, 38, 6, 38]); B.R('#c02838', 9, 24, 16, 15); B.R('#ffffff', 9, 27, 16, 2); B.R('#ffffff', 9, 32, 16, 2); B.R('#3a3050', 9, 39, 6, 8); B.R('#3a3050', 19, 39, 6, 8); for (const x of [0, 28]) { B.R(INK, x, 19, 6, 14); B.R('#6a6690', x + 1, 20, 4, 12); } B.R('#c8c4e0', 6, 25, 22, 2); }],
+  moon: ['TO THE MOON!', '#8ad8ff', (B) => { inkOval(B, '#f4f0ff', 17, 13, 13, 12); inkPoly(B, '#f4f0ff', [6, 24, 28, 24, 31, 38, 27, 47, 7, 47, 3, 38]); B.R('#8ab8ff', 11, 29, 12, 7); B.R('#e8465a', 12, 31, 2, 2); B.R('#ffe08a', 16, 31, 2, 2); B.R('#ff9a4a', 5, 41, 24, 2); }],
+  dino: ['RAWR!', '#8ae08a', (B) => { inkOval(B, '#5ab85a', 17, 12, 14, 11); inkPoly(B, '#5ab85a', [8, 20, 26, 20, 31, 36, 27, 47, 7, 47, 3, 36]); B.oval('#c8f0a0', 17, 36, 7, 10); for (const x of [5, 12, 19, 26]) B.poly('#ff9a4a', [x, 4, x + 3, 0, x + 5, 4]); B.R('#ffffff', 9, 21, 3, 3); B.R('#ffffff', 22, 21, 3, 3); }]
+};
+TOY.face = {
+  set(q) { q.w = q.who.length * q.gap; q.seen = new Set(); q.stay = 0; q.at = -1; q.won = 0; },
+  tick(q, s) {
+    if (q.won > 0) q.won--; let on = -1; q.who.forEach((_, i) => { if (Math.abs(s.mid - q.x - i * q.gap * T - 17) < 6 && s.ground && !s.dead && Math.abs(s.feet - q.y + 16) < 3) on = i; }); q.stay = on >= 0 && on === q.at && Math.abs(s.vx) < 0.3 ? q.stay + 1 : 0; q.at = on;
+    if (q.stay === 16) { const f = FACES[q.who[on]]; q.seen.add(on); pop(P.x - 10, P.y - 24, f[0], 60, f[1]); toyTune([523 + on * 90, 784 + on * 90], 0.08); sparks(s.mid, P.y - 8, 8, ['#ffffff', f[1]]);
+      if (q.seen.size === q.who.length) { q.seen.clear(); q.won = 160; pop(P.x - 18, P.y - 38, 'WHAT A STAR!', 100, '#ffe08a'); toyTune([523, 659, 784, 1047, 1319]); } }
+  },
+  over(B, q, x) { q.who.forEach((w, i) => { const c = toyPic(q, w, 34, 48, (P2, g) => { FACES[w][2](P2); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.ellipse(17, 32 - 16, 7.5, 7, 0, 0, 6.284); g.fill(); g.globalCompositeOperation = 'source-over'; }); B.g.drawImage(c, x + i * q.gap * T, q.y - 47, 34, 48); }); }
+};
+/* the red carpet: the bunnies' cameras go off while he walks on it */
+TOY.carpet = {
+  set(q) { q.t = 0; q.fl = []; q.on = false; }, tick(q, s) { q.t++; const on = s.mid > q.x && s.mid < q.x + q.w * T && s.feet > q.y - 60; q.fl = q.fl.filter((f) => ++f.t < 9); if (on && !q.on) { pop(P.x - 14, P.y - 24, 'KINAN! KINAN!', 80, '#ffe08a'); toyTune([659, 784, 988], 0.09, 0.07); } if (on && q.t % 11 === 0) { q.fl.push({ x: rand(4, q.w * T - 4), y: rand(60, 110), t: 0 }); AudioSys.noise(0.04, { filter: 'highpass', freq: 3600, vol: 0.05 }); } q.on = on; },
+  back(B, q, x) {
+    const w = q.w * T, y = q.y; B.R(INK, x - 1, y - 1, w + 2, 9); B.R('#c02838', x, y, w, 7); B.R('#ff6a6a', x, y, w, 1); for (let i = 0; i < w; i += 6) B.R('#ffd35c', x + i, y + 7, 3, 2);
+    for (let i = 0; i <= 4; i++) { const a = x + 4 + i * (w - 10) / 4; B.R(INK, a - 1, y - 27, 5, 27); B.R('#ffd35c', a, y - 26, 3, 26); B.disc('#fff0a0', a + 1.5, y - 28, 3); if (i < 4) B.hang(null, a + 3, y - 23, a + (w - 10) / 4, y - 23, 7, 2, (X, Y) => B.R('#c02838', X, Y, 2, 3)); }
+    if (!reduced) for (const f of q.fl) { B.glow('#ffffff', x + f.x, q.y - f.y, 26, (9 - f.t) / 9); B.R('#ffffff', x + f.x - 4, q.y - f.y, 9, 1); B.R('#ffffff', x + f.x, q.y - f.y - 4, 1, 9); }
+  }
+};
+RIDE_OWN.rig = (B, m, x, y) => {   /* a soft lamp on two cables: a foothold while it shines; it flickers before it goes out */
+  const w = m.w, on = !m.off && !(m.warn && Math.floor(frame / 4) % 2); for (const q of [6, w - 7]) B.R('#5a5478', x + q, 24, 1, Math.max(0, y - 24)); B.R(INK, x - 2, y - 1, w + 4, 9);
+  if (m.off) { B.R('#4a4468', x - 1, y, w + 2, 7); B.R('#6a6488', x + 1, y + 2, w - 2, 1); const u = ((L.tw.t + m.ph) % m.per - m.onF) / (m.per - m.onF); B.R('#8ad8c0', x, y + 5, w * u, 1); return; }
+  B.R(on ? '#fff6e0' : '#a89cb8', x - 1, y, w + 2, 7); B.R(on ? '#ffffff' : '#c8bcd8', x - 1, y, w + 2, 2); for (let q = 11; q < w; q += 12) B.R('rgba(90,70,120,.35)', x + q, y + 2, 1, 5); if (on) B.glow('#ffe0a0', x + w / 2, y + 10, 40, 0.32);
+};
 /* ---- (the end of the places of the longer levels) ---- */
 /* ============================================================
    LITTLE THINGS OF THE FIRST FOUR LEVELS (2026-12-25; the owner: 1-1 to 1-4 were over in a quarter of a minute). Their new middle

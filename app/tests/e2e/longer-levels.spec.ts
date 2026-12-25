@@ -5,7 +5,8 @@ import { boot, explore, run, type Win } from './long-level-robot';
    between its second flag and its old ending: a robot with real keys runs the whole level, an explorer finds everything there is in the new part, and
    every toy of it is played with. Their scenery: index.html, block "THE PLACES OF THE LONGER LEVELS". */
 const NEW: { id: string; from: number; to: number; cols: number }[] = [
-  { id: '1-5', from: 135, to: 288, cols: 316 }
+  { id: '1-5', from: 135, to: 288, cols: 316 },
+  { id: '1-6', from: 162, to: 269, cols: 297 }
 ];
 
 for (const look of [1, 0]) {
@@ -61,5 +62,20 @@ test('1-5: the hopscotch lights up square by square and cheers after the eighth;
   });
   expect(r.most).toBeGreaterThanOrEqual(7); expect(r.won).toBeGreaterThan(0); expect(r.wet).toBeGreaterThan(0);
   expect(r).toMatchObject({ on: [192, false], rode: true, swims: true, hp: true });
+  expect(errors).toEqual([]);
+});
+
+test('1-6: 3, 2, 1, CHEESE on the X: the picture on the wall is of him; the boards with a hole make him a star; the lamps go out and come back', async ({ page }) => {
+  const errors = await boot(page, 1);
+  const r = await page.evaluate(() => {
+    const k = (window as unknown as Win).__k11; k.playLevel('1-6'); k.storyStop(); k.clearFoes(); k.freeze(false);
+    const { P, L } = k.petWorld(), N = { right: false, left: false, jump: false }, toy = (n: string) => L.fun!.play.find((q) => q.kind === n)!;
+    const snap = toy('snap'), face = toy('face'), run = snap.x - 40; k.place(run, 170); k.step(10, N); while (P.x < run + 90) k.step(1, { right: true }); k.drawOnce(); const byTheWay = !!snap.pic && !snap.good;
+    k.place(snap.x + 3, 170); k.step(200, N); k.drawOnce(); const pic = snap.pic as HTMLCanvasElement, D = pic.getContext('2d')!.getImageData(0, 0, pic.width, pic.height).data, seen = new Set<number>(); for (let i = 0; i < D.length; i += 4) seen.add((D[i] >> 3) * 1024 + (D[i + 1] >> 3) * 32 + (D[i + 2] >> 3));
+    const said: number[] = []; let star = 0; for (let i = 0; i < 3; i++) { k.place(face.x + i * 48 + 12, 150); for (let n = 0; n < 60; n++) { k.step(1, N); star = Math.max(star, face.won); } said.push(face.seen.size); }
+    const rigs = L.tw.movers.filter((m) => m.look === 'rig'), off = new Set<number>(), on = new Set<number>(); for (let i = 0; i < 260; i++) { k.step(1, N); rigs.forEach((m, j) => (m.off ? off : on).add(j)); }
+    return { byTheWay, good: snap.good, colours: seen.size, said, star, rigs: rigs.length, off: off.size, on: on.size };
+  });
+  expect(r).toMatchObject({ byTheWay: true, good: true, said: [1, 2, 0], rigs: 3, off: 3, on: 3 }); expect(r.colours).toBeGreaterThan(12); expect(r.star).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
