@@ -11,11 +11,13 @@
      layers [{ p, w, y, h, paint(P, w, h), live(P, x, t) }]   far to near. A strip w wide is painted ONCE, then slid along at p times the camera's speed and laid
             side by side, so it may be as rich as you like. It must join up with itself (P draws round the corner by itself). y: where its top is; 192 is the floor.
             live(): what moves on it, drawn every frame, x is where this copy starts on the screen: keep it to a few dozen rectangles
+     foot   a colour: what is under the picture's foot when he has climbed a little (left out: the last row of the nearest strip goes on)
      shafts [{ p, w, list: [[x, y0, y1, width, lean, colour, strength]] }]   sunbeams or lamplight, laid over the place
      under  { w, paint(P, w, h) }: what is inside the ground below the level's own picture (y 0 is the level's bottom edge, h 420): a tall phone and a tablet see a lot of it. It moves with the level
      air    'dust' | 'leaf' | 'petal' | 'fly' | 'snow' | 'spark' | 'bubble' | 'rain' | null, or ['leaf', '#c1', '#c2']
      tile(P, t, tx, ty, i)   one block, its corner at 0,0: t 1 ground, 2 brick, 7 a shelf to jump through. i: { u, d, l, r: open on that side, h: 0..96 always the same for that block, thin }
-     caps   [colour, light edge, dark edge, thickness], or caps(tx, ty) that gives them: the top of a hill (its body is tile 1 without a top)
+     caps   [colour (or a function of the column: b => colour), light edge, dark edge, thickness], or caps(tx, ty) that gives them: the top of a hill (its body is tile 1 without a top)
+     spring [mat, its stripe, frame]: colours of the trampolines (red, cream and blue if left out)
      dress  [{ at: [col0, row0, col1, row1], m: [left, top, right, bottom], paint(P, w, h), deco, live(P, x, y, t) }]   real things: these blocks of the level are painted as ONE object
             (m: how far it sticks out of its blocks; deco: only a picture, no block is replaced)
    P, the brush: see brush() below. Colours are plain strings.
@@ -115,6 +117,15 @@ window.KV_LOOK = function (B) {
     };
     S.capsAt = (tx, ty) => (typeof def.caps === 'function' ? def.caps(tx, ty) : def.caps) || [def.top, 'rgba(255,255,255,.34)', 'rgba(0,0,0,.24)', 5];
 
+    /* a trampoline: a sprung mat in a frame; let into the floor, or standing on it. spring: [mat, its stripe, frame] in a look changes the colours */
+    S.spring = function (tx, ty, x, y) {
+      const P = brush(B.ctx, 1e9), g = B.ctx, C = def.spring || ['#e8405a', '#fff0d8', '#3f7ac8'], floor = B.tileAt(tx - 1, ty) === 1 || B.tileAt(tx + 1, ty) === 1 || filled(tx - 1, ty) || filled(tx + 1, ty), a = B.tileAt(tx - 1, ty) !== 6, b = B.tileAt(tx + 1, ty) !== 6;
+      const q = Math.round(Math.max(0, Math.sin(B.frame / 9)) * 1.4), arrow = Math.floor(B.frame / 7 + tx * 2) % 9;
+      g.save(); g.translate(x, y); if (floor) { P.R('#1b1220', 0, 0, 16, 16); P.R(lit(C[2], -0.6), a ? 1 : 0, 1, 16 - (a ? 1 : 0) - (b ? 1 : 0), 14); P.R(lit(C[2], -0.72), a ? 1 : 0, 12, 16 - (a ? 1 : 0) - (b ? 1 : 0), 4); } else P.R('rgba(12,8,30,.35)', 1, 15, 14, 2);
+      const t0 = floor ? 0 : 5; for (const k of [4, 11]) for (let v = t0 + 5; v < 14; v += 3) { P.R('#1b1220', k - 2, v, 5, 2); P.R('#c8d0e0', k - 2, v, 5, 1); }
+      P.R('#1b1220', a ? 0 : -1, t0 + 1 + q, 16 + (a ? 0 : 1) + (b ? 0 : 1), 5); P.R(C[0], a ? 1 : 0, t0 + 1 + q, 16 - (a ? 1 : 0) - (b ? 1 : 0), 4); for (let k = 0; k < 4; k++) if ((k + tx * 4) % 2) P.R(C[1], k * 4, t0 + 1 + q, 4, 4); P.R(lit(C[0], 0.6), a ? 1 : 0, t0 + 1 + q, 16 - (a ? 1 : 0) - (b ? 1 : 0), 1); P.R('rgba(40,10,40,.3)', a ? 1 : 0, t0 + 4 + q, 16 - (a ? 1 : 0) - (b ? 1 : 0), 1);
+      P.R(lit(C[2], -0.3), a ? 0 : 0, 14, 16, 2); P.R(C[2], 0, 14, 16, 1); g.globalAlpha = 1 - arrow / 9; P.R('#fff3b8', 7, t0 - 3 - arrow, 2, 1); P.R('#fff3b8', 6, t0 - 2 - arrow, 4, 1); P.R('#fff3b8', 5, t0 - 1 - arrow, 2, 1); P.R('#fff3b8', 9, t0 - 1 - arrow, 2, 1); g.globalAlpha = 1; g.restore(); return true;
+    };
     function sky(W) {
       if (!S.skyPic || S.skyW !== W) {
         S.skyW = W; const k = typeof def.sky === 'function' ? def.sky : (P, w) => P.fadeV(0, -UP, w, UP + FLOOR, def.sky, 40);
@@ -124,14 +135,16 @@ window.KV_LOOK = function (B) {
       return S.skyPic;
     }
     /* the place behind the level. up: how many pixels above y 0 are in the picture */
-    S.back = function (up) {
-      const g = B.ctx, W = B.W, cam = B.camX, t = B.frame, lite = B.lite;
+    S.back = function (up, climb) {
+      const g = B.ctx, W = B.W, cam = B.camX, t = B.frame, lite = B.lite; let foot = null;
       if (def.sky) { const c = sky(W); if (up > UP) { g.fillStyle = S.skyTop; g.fillRect(0, -up, W, up - UP + 1); } g.drawImage(c, 0, -UP); }
       (def.layers || []).forEach((q, n) => {
         const w = q.w, off = -Math.round(mod(cam * q.p, w)), y = q.y || 0, h = q.h || FLOOR - y;
-        if (q.paint) { const c = S.pics[n] || (S.pics[n] = canvas(w, h, (P) => q.paint(P, w, h), -y, true)); for (let x = off; x < W; x += w) g.drawImage(c, x, y); }
+        if (q.paint) { const c = S.pics[n] || (S.pics[n] = canvas(w, h, (P) => q.paint(P, w, h), -y, true)); for (let x = off; x < W; x += w) g.drawImage(c, x, y); if (y + h >= FLOOR && q.foot !== false) foot = [c, off, w, FLOOR - y - 1]; }
         if (q.live) { const P = S.pen || (S.pen = brush(g, 1e9)); P.g = g; const pen = g === S.penG ? S.pen : (S.penG = g, S.pen = brush(g, 1e9)); for (let x = off; x < W; x += w) q.live(pen, x, t, W, lite); }
       });
+      /* he has climbed a little: the floor of the level goes down faster than the picture, so the picture's own foot goes on under it */
+      if (climb > 0) { if (def.foot) { g.fillStyle = def.foot; g.fillRect(0, FLOOR, W, 60); } else if (foot) for (let x = foot[1]; x < W; x += foot[2]) g.drawImage(foot[0], 0, foot[3], foot[2], 1, x, FLOOR, foot[2], 60); else { g.fillStyle = mix(def.ground, '#150d2a', 0.4); g.fillRect(0, FLOOR, W, 60); } }
     };
     /* inside the ground, below the level's picture: x0 .. x1 on the screen, y: the level's bottom edge, h: how much of it shows */
     S.under = function (x0, w, y, h) {
@@ -171,6 +184,7 @@ window.KV_LOOK = function (B) {
   }
 
   const K = { mix: mix, lit: lit, fade: fade, rnd: rnd, hash: hash, T: T, FLOOR: FLOOR, mod: mod };
+  if (window.KV_SCENERY) window.KV_SCENERY(K);   /* looks/scenery.js: K.S, K.tiles */
   const worlds = {}; let cur = null;
   return {
     K: K,
