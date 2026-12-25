@@ -8,7 +8,7 @@
        audioBase: 'audio/talk/',
        audio: AudioSys.ctx,     // the game's own AudioContext, so an iPhone that already plays sound plays this too (optional)
        sound: true,             // false: silent, words only
-       hint: true,              // false: without the last 14 seconds, the hint at a New Year's Eve special
+       hint: true,              // false: without the last 14 seconds, the hint at a New Year's Eve special; 'only': nothing but those
        onStart: () => {},       // the picture is up
        onDone: (how) => {}      // ALWAYS called, exactly once: 'done', 'skipped' or 'failed' (no 3D, no file, too slow: carry on with the old scene)
      })                         // gives back { stop() }
@@ -433,6 +433,8 @@ function theEnding(S, over, hint = true) {
   const A = 3.5, wide = { x: 0, y: 1.6, z: 0.3, w: 10.6, h: 4.9, pw: 6.8, pitch: 0.17 };
   S.tapped = (m) => { if (m.userData.legs) { jump(m, 0.4); SND.boing(); } else { m.userData.happy = S.t + 0.8; jump(m, 0.3); m === dog || m === hunter ? SND.bark() : SND.tone(560, 0.22, 0.12, 'sawtooth', 0, 900); } }; S.tappable = all.concat(pets, dog);
 
+  /* hint: 'only' (the New Year's Eve special's opening, 2026-12-25): none of the Christmas scene, only the last seconds, from a room where he already has his top hat on */
+  if (hint === 'only') { P.root.visible = false; topper.visible = true; topper.position.set(0, 14.9, 0); topper.scale.setScalar(1); kinan.userData.body.add(topper); dog.visible = true; dog.userData.y = 0; dog.position.set(-0.75, 0, 1.65); SND.music('deck', 104); SND.lv = 0; newYearHint(S, { mom, kinan, dog, vader, topper, lamp, clock, face, jump }, at, over); S.length = HINT_SECS; return; }
   /* 0: the window. The gray truck has made it to Edmonton */
   S.shot({ x: 0.3, y: 3.5, z: -4.4, w: 5.2, h: 2.9, pw: 3.2, yaw: 0.1, pitch: 0.03, sub: 0 }); S.shot({ x: 0.2, y: 3.45, z: -4.4, w: 4.1, h: 2.4, pw: 2.7, yaw: 0.04, pitch: 0.03, sub: 0 }, 3.3); S.anim(1.7, (k) => { S.truck = 1 - (1 - k) * (1 - k); }, () => { SND.tone(392, 0.12, 0.12, 'square', 0); SND.tone(392, 0.2, 0.12, 'square', 0.18); }); at(0.35, () => S.ui.title(WORDS.place, 2.9));
   /* and the clock, stopped */
@@ -537,7 +539,7 @@ function play(o, over, box) {
     size(); SND.wake(o.audio, o.sound !== false);
     R = new T.WebGLRenderer({ canvas: gl, antialias: true, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; size();
     const clips = Object.keys(LINES).map((k) => SND.load(k, o.clip ? o.clip(LINES[k][0] || 'KINAN', LINES[k][1]) || '' : (o.audioBase || 'audio/') + LINES[k][3] + '.mp3').catch(() => { /* this one gets mumbled */ })), nap = (ms) => new Promise((r) => setTimeout(r, ms)); await nap(30); if (ended) return;
-    S = new Scene(R, W, H, ui); theEnding(S, () => finish('done'), o.hint !== false); await nap(0); if (ended) return;
+    S = new Scene(R, W, H, ui); theEnding(S, () => finish('done'), o.hint === 'only' ? 'only' : o.hint !== false); await nap(0); if (ended) return;
     /* everything is drawn once behind the curtain, so the phone has nothing left to prepare in the middle of the scene */
     S.step(0.001); const hid = [], fc = []; S.scene.traverse((q) => { if (q.isLight) return; if (!q.visible) { q.visible = true; hid.push(q); } if (q.frustumCulled) { q.frustumCulled = false; fc.push(q); } }); if (R.compileAsync && R.extensions.has('KHR_parallel_shader_compile')) await Promise.race([R.compileAsync(S.scene, S.cam), nap(3000)]); if (ended) return; S.draw(); hid.forEach((q) => { q.visible = false; }); fc.forEach((q) => { q.frustumCulled = true; });
     await Promise.race([Promise.all(clips), nap(3500)]); if (ended) return; clearTimeout(late); size(); dark.style.opacity = 0; if (o.onStart) try { o.onStart(); } catch (e) { /* theirs */ } raf = requestAnimationFrame(loop);

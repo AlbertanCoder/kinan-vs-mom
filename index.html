@@ -34504,7 +34504,7 @@ function nyeScreen(o) {
       onPlay: (n, i, s) => {
         progress.nye.at = i; save(); AudioSys.init();
         const go = () => { if (!playLevel(s.id)) { nyeScreen(); return false; } xFlagBack(s.id); return true; };
-        if (s.id === 'ny-1' && !progress.nye.open) nyeFilm('opening', () => { progress.nye.open = 1; save(); go(); }); else go();
+        if (s.id === 'ny-1' && !progress.nye.open) nyeOpening(() => { progress.nye.open = 1; save(); go(); }); else go();
       },
       candles: () => progress.wallet || 0,
       celebrate: next, notice: o.notice || (won === 'ny-6' ? 'EVERYBODY IS BIG AGAIN!' + (nyeBuilt('ny-8') ? "  WAIT. WHOSE DOOR IS THAT?" : '') : won ? (won === 'ny-7' ? 'NOT ONE DROP!' : won === 'ny-8' ? 'HE WAS WEARING IT.' : won === 'ny-5' ? 'SHHH.' : 'ONE MORE ASLEEP!' + (won === 'ny-3' && nyeBuilt('ny-7') && !nyeWon('ny-7') ? '  A BONUS CLIMB IS OPEN TOO!' : '')) : null)
@@ -34515,7 +34515,7 @@ function nyeScreen(o) {
       jump.addEventListener('click', () => { SFX.click(); jumpWorld = 0; menuShow(true, 'jump'); }); r.insertBefore(jump, r.firstChild);
       if (progress.nye.open) {   /* the scenes, once seen, can be seen again */
         const film = document.createElement('button'); film.type = 'button'; film.className = 'km-btn km-jump'; film.id = 'nyeFilms'; film.textContent = '🎬'; film.setAttribute('aria-label', progress.nye.end ? 'Watch the last scene again' : 'Watch the opening again');
-        film.addEventListener('click', () => { SFX.click(); AudioSys.init(); nyeFilm(progress.nye.end && !film.dataset.o ? 'ending' : 'opening', () => nyeScreen()); }); r.insertBefore(film, jump);
+        film.addEventListener('click', () => { SFX.click(); AudioSys.init(); if (progress.nye.end) nyeFilm('ending', () => nyeScreen()); else nyeOpening(() => nyeScreen()); }); r.insertBefore(film, jump);
       }
     }
     nyeMapSay(o); Story.render();
@@ -35739,14 +35739,14 @@ Object.assign(ARENA_LINES, {
    Any line's length is the recording's (lineSecs); a tap or JUMP goes to the next scene, SKIP to the end. nyeFilm calls done once, whatever happens ---- */
 const NYF = { on: null };
 const NYE_FILMS = {};
-function nyeFilm(name, done) {
+function nyeFilm(name, done, from) {
   const scenes = NYE_FILMS[name] && NYE_FILMS[name](); if (!scenes || !scenes.length) { done(); return; }
   if (NYF.on) NYF.on.end(true);
   Story.stop(); owLeave(); running = false; Music.stop();
   showScreen('<div class="nyfilm" id="nyFilm" role="region" aria-label="A scene of the story"><canvas id="nyCv" width="432" height="240"></canvas><div class="nysub" id="nySub" aria-live="polite"></div><button class="btn nyskip" id="nySkip" type="button">SKIP ⏭</button><div class="nytap" id="nyTap">TAP FOR THE NEXT PART</div></div>');
   el.screen.classList.add('owmode'); curScreen = 'nyfilm';
   const cvs = $('#nyCv'), g = cvs.getContext('2d'), sub = $('#nySub'); g.imageSmoothingEnabled = false;
-  const F = NYF.on = { name: name, i: -1, t: 0, k: 0, over: false, last: 0, subUntil: 0, now: 0, scene: null, log: [], S: null, raf: 0, scenes: scenes };
+  const F = NYF.on = { name: name, i: (from || 0) - 1, t: 0, k: 0, over: false, last: 0, subUntil: 0, now: 0, scene: null, log: [], S: null, raf: 0, scenes: scenes };
   const keepP = P, keepL = L, keepCam = camX, keepF = frame;
   Object.assign(STORY.lines, NYE_LINES); VO.warm(Object.keys(NYE_LINES).filter((k) => k.startsWith(name === 'opening' ? 'no_' : 'ne_')).map((id) => lineClip(NYE_LINES[id])));
   F.say = (id) => { const d = NYE_LINES[id]; if (!d) return; F.log.push(id); const html = '<b>' + escAttr(d[0]) + ':</b> ' + escAttr(d[1]); VO.playFile(lineClip(d), { html: html, who: whoOfVoice(d[0]) }); sub.innerHTML = html; F.talk = d[0]; F.subUntil = F.now + Math.max(1.4, lineSecs(d)); };
@@ -35772,6 +35772,9 @@ function nyeFilm(name, done) {
 }
 const nfE = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), nfM = (a, b, u) => a + (b - a) * u, nfU = (t, a, b) => nfE((t - a) / (b - a));
 const NYE_LINES = {};
+/* THE OPENING, in 3D where the device can: the last fourteen seconds of the Christmas film (the light without a bang, the hats, the clock going back a minute), and then straight on with the rest. No 3D, too slow or no file: the whole of it in flat pictures */
+const NYE_HINT3D = { name: 'NyeHint3D', get p() { return xfilmGet('ending').then((m) => ({ prepare: m.prepare, play: (o) => m.play(Object.assign({}, o, { hint: 'only' })) })); } };
+function nyeOpening(done) { XFILMS.nyhint = NYE_HINT3D; if (progress.lite) { nyeFilm('opening', done); return; } xfilmPlay('nyhint', (how) => nyeFilm('opening', done, how === 'failed' ? 0 : 1)); el.stageLbl.textContent = gameLabel() + " · NEW YEAR'S EVE"; }
 /* ---- pictures for the scenes, all in 432 x 240 ---- */
 const nfB = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 const nfBox = (c, x, y, w, h, line) => { nfB(line || '#1b1220', x - 1, y - 1, w + 2, h + 2); nfB(c, x, y, w, h); };
@@ -36290,6 +36293,7 @@ Object.assign(Music.tracks, {
 if (window.__k11DevOnly && window.__k11DevOnly()) window.__nye = {   /* for the tests and the pictures: development pages only */
   screen: (o) => nyeScreen(o), film: (n) => new Promise((r) => nyeFilm(n, r)), filmState: () => NYF.on && { name: NYF.on.name, i: NYF.on.i, n: NYF.on.scenes.length, t: NYF.on.t, log: NYF.on.log.slice(), err: NYF.on.err || null }, filmStep: (s) => { const F = NYF.on; if (!F) return; F.hold = true; for (let k = Math.round(s * 30); k > 0 && !F.over; k--) F.step(1 / 30); }, filmHop: () => NYF.on && NYF.on.hop(), filmTo: (i) => { const F = NYF.on; F.hold = true; F.subUntil = 0; F.i = i - 1; F.next(); },
   draw: (c, fn) => { const k = ctx, p = P, x = camX; ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false; camX = 0; if (!P) P = { x: 0, y: 0, vx: 0, vy: 0, face: 1, anim: 0 }; try { new Function('ctx', 'nyeWho', 'nyeVader', 'nyeLaggy', 'nyStar', 'P', fn)(ctx, nyeWho, nyeVader, nyeLaggy, nyStar, P); } finally { ctx = k; P = p; camX = x; } },
+  opening: () => new Promise((r) => nyeOpening(() => r(1))),
   lite: (v) => { progress.lite = !!v; }, fw: () => FW, films: () => Object.keys(NYE_FILMS), lines: () => NYE_LINES, clean: (o) => nyeClean(o),
   save: () => progress.nye, set: (o) => { progress.nye = nyeClean(o); save(); }, look: () => nyeLookGive(), P: () => P, L: () => L, foes: () => foes, setFrame: (n) => { frame = n; }, tough: (t) => { progress.tough = t; }
 };
