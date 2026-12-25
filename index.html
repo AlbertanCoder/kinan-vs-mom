@@ -1384,6 +1384,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 @media (max-width:400px){.gcast small{display:none}}
 @media (max-width:640px) and (orientation:portrait){.rooms,.roomtop{grid-template-columns:minmax(0,1fr)}.opt>b:first-child{min-width:100%}.screen .pickgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hgo{min-width:0;padding:3px 12px 5px;font-size:16px;min-height:44px}}
 @media (max-height:500px){.hgo{min-width:0;min-height:44px;font-size:17px;padding:3px 14px 5px}.screen .pickgrid{gap:7px}.screen .pickbtn{padding:5px 4px 8px;gap:1px}.screen .pickbtn b{font-size:15.5px}.screen .pickbtn small{font-size:12px;line-height:1.1}.screen .pickbtn .pstats{font-size:11.5px;line-height:1.2}.screen .opt{font-size:13.5px}.opt>b:first-child{font-size:16px;min-width:140px}.roomcard{padding:9px 12px;gap:5px}.roomcard .uipic{width:32px;height:32px}.roomcard>span{font-size:13.5px}.roomcard .btn{min-height:44px}.codeline .codein{padding:0 6px;font-size:24px}}
+.kmirrored .picbtn[data-track] :is(canvas,img){transform:scaleX(-1)}.phead [data-mirror]{margin-left:8px;min-width:112px}
 @media (max-width:640px) and (orientation:portrait){.screen .arenarow.pics{grid-template-columns:repeat(2,minmax(0,1fr))}:is(.screen) .picbtn{height:112px}.kopts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px 20px}.kopts .opt:has(#kGas){gap:6px}.kopts .opt:has(#kGas) .arenabtn{padding-inline:7px}.kopts .opt>b:first-child{min-width:0}.screen .kartpick small,.screen .pickbtn .pstats{font-size:11.5px}.screen .pickbtn .kstat{font-size:10.5px;gap:0 3px}.kstat span{letter-spacing:-.05em}}
 @media (max-width:350px) and (orientation:portrait){.screen .wherebtn{font-size:12px}.screen .pickgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.kopts .opt{flex-wrap:wrap}}
 @media (max-height:500px){.screen .arenarow.pics{gap:7px}@media (min-width:560px){.screen .arenarow.pics{grid-template-columns:repeat(var(--pc),minmax(0,1fr))}}:is(.screen) .picbtn{height:calc((100svh - 166px)/var(--pr,2) - 7px);padding-bottom:4px}.picbtn .pn{font-size:12.5px;padding:2px 6px}:is(.screen) .kartpick img{width:auto;max-width:86%;height:clamp(28px,70svh - 222px,60px)}.screen .pickbtn .kstat{line-height:1.12}.kopts{gap:6px 14px}.kopts small{font-size:11.5px}.kopts .opt>b:first-child{min-width:0}.pbest{font-size:11px;top:2px;right:2px;padding:1px 4px}}
@@ -2265,7 +2266,7 @@ if (window.speechSynthesis) {
 }
 
 const Music = {
-  name: null, step: 0, next: 0, ducked: false, out: null,
+  name: null, step: 0, next: 0, ducked: false, out: null, rate: 1,   /* rate: how fast it is played (the race: quicker in the last lap) */
   tracks: {
     july: {
       bpm: 126,   /* a lazy beach tune that keeps forgetting it is not Christmas (OOPS, IT'S JULY) */
@@ -2448,7 +2449,7 @@ const Music = {
   },
   play(name) {
     if (!AudioSys.ctx || this.name === name) return;
-    this.fade(); this.name = name; this.step = 0;
+    this.fade(); this.name = name; this.step = 0; this.rate = 1;
     this.next = AudioSys.ctx.currentTime + 0.08;
   },
   stop() { this.name = null; this.fade(); },
@@ -2469,7 +2470,7 @@ const Music = {
     while (this.next < c.currentTime + 0.16 && guard++ < 12) {
       const at = Math.max(0, this.next - c.currentTime);
       if (!off) { if (T.old) this.tickOld(T, this.step, at); else this.tick(T, this.step, at); }
-      this.next += T.spb; this.step = (this.step + 1) % T.n;
+      this.next += T.spb / this.rate; this.step = (this.step + 1) % T.n;
     }
   },
   tickOld(tr, s, at) {   /* one eighth note of an old track */
@@ -22552,7 +22553,7 @@ function paperSlower() {
   if (!paperTop) toast('This game now has the <b>simpler look</b>, so it runs smoothly.', 3000);
 }
 function paperBridge() {
-  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, fighterPic: fighterPic, safe: (f) => smashSafe(f), driverPic: driverPic, crowdPics: crowdPics, raceCrowd: raceCrowd, itemPic: itemPic, youLabel: youLabel, fightPose: fightPose, poseWarm: poseWarm, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
+  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, kartStage: kartStage, KART_GLOW: KART_GLOW, kartVacTo: kartVacTo, kartShotZ: kartShotZ, SHOT_BIG: KART_SHOT_BIG, fighterPic: fighterPic, safe: (f) => smashSafe(f), driverPic: driverPic, crowdPics: crowdPics, raceCrowd: raceCrowd, itemPic: itemPic, youLabel: youLabel, fightPose: fightPose, poseWarm: poseWarm, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
 }
 function paperWarm() {
   if (paperP || paperNo || paperCap() < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
@@ -22583,10 +22584,15 @@ function poseWarm() {
   const q = S.warm.shift(); if (!q) return null; const f = q[0];
   return fighterPic(f, poseImage(f.who, fighterImage({ who: f.who, look: f.look, vx: 0, vy: 0, anim: 0, onGround: true }), q[1]));
 }
+/* Chenoa from behind for the race, big and close: plain dark hair, the pony tail (on the other side now), her neck, her apron. (X_BACK's plaits with red bands and the crossed
+   strings under them are fine from far away; close to, they were two eyes and a red mouth, 2026-12-25) */
+const CHENOA_BACK = ['....kkkkkkk.....', '.kkkHHHHHHHk....', 'kHHkHHhHHHhHk...', 'kHyHHhHHHhHHHk..', 'kHHkHhHHhHHHHk..', 'kHHkHHhHHHhHHk..', 'kHHkHHhHHHhHHk..', '.kkkHHHhHHHHHk..',
+  '...kkHHHHHHkk...', '..kHHkSSSSkHHk..', '.kHHHHrrrrHHHHk.', 'kHHHHrrrrrrHHHHk', 'kHHHrrrrrrrrHHHk', 'kSSkrrrrrrrrkSSk', 'kSSkrrrrrrrrkSSk', 'kSSkrrrrrrrrkSSk', '.kkkrrrrrrrrkkk.'];
+let chenoaBack = null;
 /* who drives, from the front, wearing what he wears now (a hat only on his own Kinan) */
 function driverPic(who, mine) {
   const hat = who === 'kinan' && mine ? progress.hat || '' : '', img = fighterImage({ who: who, vx: 0, vy: 0, anim: 0, onGround: true, look: who === 'kinan' && mine ? progress.outfit || '' : '' });
-  let id = paperIds.get(img); if (!id) paperIds.set(img, id = ++paperIdN); const bk = xBackOf(img);
+  let id = paperIds.get(img); if (!id) paperIds.set(img, id = ++paperIdN); const bk = who === 'chenoa' ? chenoaBack || (chenoaBack = bake(CHENOA_BACK.concat(CHENOA.slice(17), CROCS.stand))) : xBackOf(img);
   const one = (key, im, h) => paperPic(key, im.width, im.height, () => { ctx.drawImage(outlined(im), -1, -1); if (h) drawKinanHat(0, 0, h); });
   return { id: id + '|' + hat, c: one('d' + id + '|' + hat, img, hat).c, back: bk === img ? null : one('db' + id, bk, '').c };   /* no picture of his back: the paper look makes one out of the front */
 }
@@ -42459,7 +42465,7 @@ async function netJoin(code, role, mode) {
   netOn('onPeerJoin', (id) => {
     if (NET.room !== room) return;   /* a room we already left */
     NET.peers[id] = NET.peers[id] || { who: null, name: null, role: null, at: Date.now() };
-    hello.send({ who: NET.myWho, role: NET.role, look: lookFor(NET.myWho) }, id);
+    hello.send({ who: NET.myWho, role: NET.role, look: lookFor(NET.myWho), k2: 1 }, id);   /* k2: this phone knows the tracks of 2026-12-25 (kartNetStart) */
     if (NET.role === 'host' && smash && smash.online) smashPeerBack(id);
     if (kart && kart.online) kartPeerBack(id);
     refreshLobby();
@@ -42490,7 +42496,7 @@ async function netJoin(code, role, mode) {
     }
     /* the room already has 5 (with the host): tell a sixth phone, and don't count them in */
     if (NET.role === 'host' && d.role === 'client' && !(NET.peers[id] && NET.peers[id].who) && netPeerList().filter((p) => p !== id && NET.peers[p].who).length >= SMASH_MAX - 1) { hello.send({ full: true }, id); delete NET.peers[id]; refreshLobby(); return; }
-    NET.peers[id] = Object.assign(NET.peers[id] || { at: Date.now() }, { who: d.who, role: d.role, look: d.look || null }); refreshLobby();
+    NET.peers[id] = Object.assign(NET.peers[id] || { at: Date.now() }, { who: d.who, role: d.role, look: d.look || null, k2: !!d.k2 }); refreshLobby();
     /* back in the room after a dropped connection, but the game we were in has ended: wait in the room */
     if (NET.reconnect && d.role === 'host') { const R = NET.reconnect; setTimeout(() => { if (NET.reconnect === R) netRejoinedRoom(); }, 2500); }
   });
@@ -42821,24 +42827,45 @@ const kAng = (a) => { a = (a + Math.PI) % (Math.PI * 2); if (a < 0) a += Math.PI
 
 /* cuts: [where, which side (1 right, -1 left)]: arrows on the slow ground inside a bend. Going for them is shorter and a push, but the ground there is slow, and he gives up the sparks of a drift */
 /* one track per story world; beating that stage in the story unlocks it (the bedroom is free from the start).
-   pts: the centre line, driven in this order; the start line is at the first point; pace: the computer drivers find some tracks easier than a person does, this evens it out */
+   pts: the centre line, driven in this order; the start line is at the first point (or, with from, at that one of them: kartFrom); pace: the computer drivers find some tracks easier than a person does, this evens it out; tune, tempo: which of the tunes of the worlds is played there and how fast (none: the race's own) */
 const KART_TRACKS = [
   { name: 'Bedroom Speedway', pace: 0.985, cuts: [[0.314, -1]], hills: 0.75, stage: 0, theme: 'bedroom', width: 124, ramps: 1, movers: [['roomba', 2]],
     pts: [[380, 1180], [760, 1250], [1140, 1190], [1330, 990], [1340, 720], [1250, 480], [1050, 330], [780, 300], [520, 360], [330, 520], [300, 740], [370, 900], [300, 1050]] },
-  { name: 'Kitchen Counter Circuit', pace: 0.975, cuts: [[0.721, -1]], hills: 0.7, stage: 2, theme: 'kitchen', width: 116, ramps: 1, movers: [['orange', 3]],
+  { name: 'Kitchen Counter Circuit', tune: 'w02', pace: 0.975, cuts: [[0.721, -1]], hills: 0.7, stage: 2, theme: 'kitchen', width: 116, ramps: 1, movers: [['orange', 3]],
     pts: [[300, 1250], [700, 1300], [1080, 1260], [1290, 1100], [1300, 900], [1130, 780], [880, 760], [720, 620], [700, 420], [560, 280], [340, 260], [220, 420], [220, 700], [240, 980]] },
-  { name: 'Bricktown Loop', pace: 0.975, cuts: [[0.271, -1]], hills: 0.8, stage: 3, theme: 'lego', width: 112, ramps: 2, movers: [['brick', 3]],
+  { name: 'Bricktown Loop', tune: 'w11', tempo: 1.08, pace: 0.975, from: 8, set: { boxAt: [0.27, 0.815], boostAt: [0.035, 0.505], rampAt: [0.43, 0.945] }, cuts: [[0.271, -1]], hills: 0.8, stage: 3, theme: 'lego', width: 112, ramps: 2, movers: [['brick', 3]],
     pts: [[300, 1240], [800, 1260], [1230, 1240], [1250, 975], [980, 975], [960, 660], [1260, 640], [1260, 360], [900, 300], [560, 320], [560, 620], [300, 640], [280, 900]] },
-  { name: 'Saskatoon Snow Run', pace: 1.035, cuts: [[0.259, -1]], hills: 1.15, stage: 5, theme: 'snow', width: 110, ramps: 2, ice: [[0.29, 0.06], [0.69, 0.05]], movers: [['plow', 1]],
+  { name: 'Saskatoon Snow Run', tune: 'w01', tempo: 1.12, pace: 1.035, cuts: [[0.259, -1]], hills: 1.15, stage: 5, theme: 'snow', width: 110, ramps: 2, ice: [[0.29, 0.06], [0.69, 0.05]], movers: [['plow', 1]],
     pts: [[240, 1300], [700, 1330], [1150, 1300], [1330, 1150], [1300, 950], [1060, 905], [760, 965], [560, 845], [560, 640], [850, 590], [1150, 620], [1340, 520], [1300, 300], [1000, 220], [650, 260], [380, 220], [220, 420], [250, 700], [290, 960], [240, 1150]] },
-  { name: 'Playground Dash', pace: 1.015, cuts: [[0.352, 1]], hills: 1.1, stage: 7, theme: 'playground', width: 104, size: 2048, ramps: 2, movers: [['ball', 4]],
+  { name: 'Playground Dash', tune: 'w05', pace: 1.015, from: 16, set: { boxAt: [0.25, 0.72], boostAt: [0.365, 0.86], rampAt: [0.42, 0.57] }, cuts: [[0.352, 1]], hills: 1.1, stage: 7, theme: 'playground', width: 104, size: 2048, ramps: 2, movers: [['ball', 4]],
     pts: [[300, 1800], [800, 1850], [1300, 1800], [1700, 1820], [1880, 1600], [1700, 1420], [1300, 1460], [1000, 1360], [1200, 1170], [1550, 1150], [1820, 1000], [1800, 700], [1550, 560], [1200, 640], [950, 520], [1050, 300], [700, 220], [380, 300], [250, 550], [420, 760], [650, 900], [500, 1100], [260, 1250], [240, 1550]] },
-  { name: 'Birthday Cake Volcano', cuts: [[0.381, 1]], hills: 1.3, stage: 10, theme: 'cake', width: 100, size: 2048, ramps: 3, movers: [['gumdrop', 3], ['geyser', 3]],
+  { name: 'Birthday Cake Volcano', tune: 'w10', tempo: 1.3, cuts: [[0.381, 1]], hills: 1.3, stage: 10, theme: 'cake', width: 100, size: 2048, ramps: 3, movers: [['gumdrop', 3], ['geyser', 3]],
     pts: [[300, 1850], [900, 1880], [1500, 1850], [1800, 1700], [1820, 1450], [1600, 1330], [1150, 1360], [850, 1300], [700, 1150], [820, 1000], [1150, 980], [1500, 1000], [1780, 900], [1800, 650], [1600, 520], [1300, 560], [1050, 480], [980, 300], [750, 220], [450, 260], [260, 420], [240, 750], [380, 950], [300, 1150], [220, 1400], [240, 1650]] }
 ];
 /* three tracks (and with them the Family Cup) are open from the start; home on one opens the next, and so does its stage in the story, as always (2026-12-25: a new player had one track of six) */
 const trackHome = (i) => ((progress.kartTime || {})[i] || {}).t > 0 || ((progress.kartBest || {})[i] || {}).t > 0;
 function trackUnlocked(i) { if (typeof i === 'string') return !!trackOf(i); const t = KART_TRACKS[i]; return !!t && (i < 3 || !!progress.won || progress.beaten.indexOf(t.stage) >= 0 || trackHome(i - 1)); }
+/* THE START LINE of two tracks is somewhere else on their loop (2026-12-25: all six began at the bottom left, to the right). from: at which of the points; set: where
+   its gift boxes, arrows and ramps are then. first: how it was before, for an online room with a phone that still has the old game (kartVariant) */
+function kartFrom(t) {
+  const n = t.from, old = { pts: t.pts, cuts: t.cuts, ice: t.ice, boxAt: null, boostAt: null, rampAt: null }, path = kartPath(Object.assign({}, t)); let at = 0; const C = t.pts, m = C.length;
+  for (let i = 0; i < n; i++) at += Math.max(4, Math.ceil(Math.hypot(C[(i + 1) % m][0] - C[i][0], C[(i + 1) % m][1] - C[i][1]) / 7));   /* (as many pieces as kartPath cuts that bit into) */
+  const off = path.cum[at] / path.len, f = (q) => (((q - off) % 1) + 1) % 1;
+  Object.assign(t, { first: old, pts: C.slice(n).concat(C.slice(0, n)), cuts: (t.cuts || []).map((q) => [f(q[0]), q[1]]), ice: (t.ice || []).map((q) => [f(q[0]), q[1]]) }, t.set);
+}
+KART_TRACKS.forEach((t) => { if (t.from) kartFrom(t); });
+/* THE MIRRORED TRACK: the same road the other way round, as in a mirror (2026-12-25). It is a track of its own, made out of the first one: the road, the walls, the things
+   beside it, its hills, arrows and short cuts all change sides here; words and pictures are drawn on it afterwards, so they can always be read. was: with the old start line */
+const kartBare = (t) => { const o = {}; for (const k in t) if (k[0] !== '_') o[k] = t[k]; return o; }, kartFlip = (t) => (t.mir ? -1 : 1);
+function kartVariant(tr, mir, was) {
+  if (was && tr.first) tr = tr._was || (tr._was = Object.assign(kartBare(tr), tr.first));
+  if (!mir) return tr; if (tr._mir) return tr._mir;
+  const S = tr.size || KTW, m = tr._mir = Object.assign(kartBare(tr), { mir: true, of: tr, pts: tr.pts.map((q) => [S - q[0], q[1]]), cuts: (tr.cuts || []).map((q) => [q[0], -q[1]]) }), o = kartPath(tr);
+  m._path = { P: o.P.map((p) => ({ x: S - p.x, y: p.y, a: kAng(Math.PI - p.a) })), cum: o.cum, len: o.len }; return m;
+}
+/* the switch on the choosing page: every race against the computer or the clock on the mirrored track (remembered) */
+const kartMirrorOn = () => store.get('kinan-kart-mirror', 0) === 1;
+function kartMirrorSet(on) { store.set('kinan-kart-mirror', on ? 1 : 0); return kartMirrorOn(); }
 
 /* the centre line: a smooth closed curve through the points, cut into short pieces */
 function kartPath(tr) {
@@ -42879,6 +42906,7 @@ function kartPointAt(path, s, lat) {
 const KART_HILL = [null, [24, 220], [40, 260], [58, 300]];   /* his small, middle and big hill: how high, how wide */
 function kartHills(tr) {
   if (tr._hills) return tr._hills;
+  if (tr.mir) { const S = tr.size || KTW; return (tr._hills = kartHills(tr.of).map((h) => [S - h[0], h[1], h[2], h[3]])); }
   const out = [], q = tr.hills || 0; tr._hills = out;
   for (const u of tr.up || []) { const o = kartPointAt(kartPath(tr), kartPath(tr).len * u[0], 0); out.push([o.x, o.y].concat(KART_HILL[u[1]])); }   /* his own track: where he put them */
   if (!q) return out;
@@ -42963,6 +42991,7 @@ function kartGround(x, th, size, rnd) {
   }
 }
 function kartStraightSpots(tr, n) {
+  if (tr.mir) return kartStraightSpots(tr.of, n);
   const path = kartPath(tr), L = path.len, out = [], avoid = [0, 0.24, 0.62, 0.42, 0.78].map((f) => f * L);
   const bend = (s) => Math.abs(kAng(kartPointAt(path, s + 90, 0).a - kartPointAt(path, s - 90, 0).a));
   const cands = [];
@@ -43033,7 +43062,21 @@ function kartPaint(tr) {
     for (let d = 0; d < zn.len; d += 5) { const q = kartPointAt(path, zn.s + d, 0); x.fillStyle = 'rgba(200,232,255,.5)'; x.beginPath(); x.ellipse(q.x, q.y, tr.width * 0.47, 8, q.a + Math.PI / 2, 0, 6.284); x.fill(); }
     for (let d = 0; d < zn.len; d += 9) { const q = kartPointAt(path, zn.s + d, (rnd() - 0.5) * tr.width * 0.8); x.fillStyle = '#ffffff'; x.fillRect(q.x, q.y, 2, 2); }
   });
-  /* the hills, in this flat picture only a lighter top and a darker foot */
+  /* THE HILLS IN THIS FLAT PICTURE: you could not see them, only feel them (2026-12-25). The ground gets a lighter top and a darker foot; the road is in the shade where it goes
+     up, with steps across it that are closer together the steeper it is, and in the sun where it goes down. Painted once, it costs nothing in the race */
+  if (kartHills(tr).length) {
+    const half = tr.width / 2, L = path.len, at = (s, l) => { const q = kartPointAt(path, s, l); return q; }; let step = 0;
+    for (let s = 0; s < L; s += 6) for (let j = -2; j < 2; j++) {
+      const q = at(s + 3, (j + 0.5) * half / 2), h = kartHillAt(tr, q.x, q.y), up = h.x * Math.cos(q.a) + h.y * Math.sin(q.a); if (Math.abs(up) < 0.03) continue;
+      const a = at(s - 0.5, j * half / 2), b = at(s + 6.5, j * half / 2), c1 = at(s + 6.5, (j + 1) * half / 2), d = at(s - 0.5, (j + 1) * half / 2); x.fillStyle = up > 0 ? 'rgba(24,10,48,' + Math.min(0.42, up * 1.7).toFixed(3) + ')' : 'rgba(255,248,214,' + Math.min(0.42, -up * 1.7).toFixed(3) + ')';
+      x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.lineTo(c1.x, c1.y); x.lineTo(d.x, d.y); x.fill();
+    }
+    for (let s = 0; s < L; s += 3) {
+      const q = at(s, 0), h = kartHillAt(tr, q.x, q.y), up = h.x * Math.cos(q.a) + h.y * Math.sin(q.a); if (Math.abs(up) < 0.05) { step = 0; continue; } step += 3 * Math.abs(up); if (step < 4.5) continue; step = 0;
+      const bow = (o, col, w) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); for (let j = -4; j <= 4; j++) { const e = at(s + o + (up > 0 ? 1 : -1) * (10 - j * j * 0.62), j / 4 * (half - 5)); if (j > -4) x.lineTo(e.x, e.y); else x.moveTo(e.x, e.y); } x.stroke(); };
+      if (up > 0) { bow(0, 'rgba(18,6,36,.55)', 4); bow(4, 'rgba(255,255,255,.4)', 3); } else { bow(0, 'rgba(255,255,255,.5)', 3); }
+    }
+  }
   for (const h of kartHills(tr)) { const g = x.createRadialGradient(h[0], h[1], 0, h[0], h[1], h[3]); g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(0.45, 'rgba(255,255,255,.05)'); g.addColorStop(0.72, 'rgba(20,10,40,.13)'); g.addColorStop(1, 'rgba(20,10,40,0)'); x.fillStyle = g; x.fillRect(h[0] - h[3], h[1] - h[3], h[3] * 2, h[3] * 2); }
   /* read it back once: the full picture, a half-size copy for far away (less shimmer), and a corner of plain ground for outside */
   const data = x.getImageData(0, 0, KS, KS);
@@ -43051,6 +43094,9 @@ function kartPaint(tr) {
 /* ---- the view on the horizon: one strip that wraps all the way around (turning 360 degrees scrolls it once) ---- */
 const KSKY_W = 1680, KSKY_UP = 80;   /* KSKY_UP: rows above the old picture, for a taller screen: the tops of the hotel's towers and of the cake volcano */
 function kartSky(tr) {
+  if (tr.mir) {   /* (nothing is written on it) what stands to the north stays there, east and west change places */
+    const o = kartSky(tr.of), c = document.createElement('canvas'); c.width = o.width; c.height = o.height; c.high = o.high; const x = c.getContext('2d'); x.scale(-1, 1); for (const k of [-0.5, -1.5]) x.drawImage(o, k * o.width, 0); return c;
+  }
   const th = KART_THEMES[tr.theme], h = K7.hy, w = KSKY_W, rnd = kSeed(tr.name.length * 131 + 5);
   const c = document.createElement('canvas'); c.width = w; c.height = h + KSKY_UP;
   const x = c.getContext('2d'); x.translate(0, KSKY_UP);
@@ -43191,6 +43237,7 @@ function kartDecoSprite(kind) {
 }
 /* the roadside things for a track: some just inside the wall (you can bump them), more out past it */
 function kartDecor(tr) {
+  if (tr.mir) { const S = tr.size || KTW; return kartDecor(tr.of).map((o) => { o.x = S - o.x; return o; }); }
   const th = KART_THEMES[tr.theme], path = kartPath(tr), rnd = kSeed(tr.name.length * 997 + 3), out = [];
   const wr = tr.width / 2 + KART_OFF, mine = [];
   for (const q of tr.d || []) {   /* what he put there himself: never on the road */
@@ -43496,7 +43543,7 @@ function makeKart(who, slot, opts) {
 /* the starting grid: two columns behind the line */
 function kartGrid(k, pos) {
   const path = kart.path, row = Math.floor(pos / 2), col = pos % 2;
-  const p = kartPointAt(path, -(44 + row * 64 + col * 30), col ? 30 : -30);
+  const p = kartPointAt(path, -(44 + row * 64 + col * 30), (col ? 30 : -30) * kartFlip(kart.track));
   k.x = p.x; k.y = p.y; k.a = p.a; k.idx = -1;
   kartLocate(path, k);
   k.prog = k.s - path.len;
@@ -43507,9 +43554,10 @@ function startKart(opts) {
   stopTyping(false);
   if (advance) { advance = null; el.dialog.hidden = true; el.portrait.style.visibility = 'hidden'; Music.duck(false); }
   if (smash) endSmash();
-  const ti = trackOf(opts.track) ? opts.track : 0, tr = trackOf(ti);
-  if (mineTr && mineTr !== tr) mineTr = null;
-  KART_TRACKS.forEach((t) => { if (t !== tr) { t._tex = null; t._sky = null; t._deco = null; } });   /* keep only one track's pictures in memory */
+  /* mirror: told by whoever starts it (the cup, the room maker, a test), or else his switch; never by itself in an online room */
+  const ti = trackOf(opts.track) ? opts.track : 0, home = trackOf(ti), mir = opts.mirror == null ? !opts.online && kartMirrorOn() : !!opts.mirror, tr = kartVariant(home, mir, !!opts.was);
+  if (mineTr && mineTr !== home) mineTr = null;
+  KART_TRACKS.concat(mineTr || []).forEach((b) => { for (const t of [b, b._mir, b._was, b._was && b._was._mir]) if (t && t !== tr) { t._tex = null; t._sky = null; t._deco = null; } });   /* keep only one track's pictures in memory */
   const path = kartPath(tr);
   if (!tr._tex) tr._tex = kartPaint(tr);
   if (!tr._sky) tr._sky = kartSky(tr);
@@ -43521,7 +43569,7 @@ function startKart(opts) {
   boss = 'off'; camX = 0; shake = 0; hitStop = 0; cpHit = false; paused = false; pausedByUser = false;
   const players = opts.players.slice(0, 5);
   kart = {
-    ti: ti, track: tr, path: path, tex: tr._tex, sky: tr._sky, deco: tr._deco, map: tr._map,
+    ti: ti, track: tr, mirror: mir, path: path, tex: tr._tex, sky: tr._sky, deco: tr._deco, map: tr._map,
     karts: players.map((p, k) => makeKart(KART_DRIVERS[p.who] ? p.who : 'kinan', k, { cpu: !!p.cpu, peer: p.peer || null, name: p.name || KART_DRIVERS[KART_DRIVERS[p.who] ? p.who : 'kinan'].name, skill: p.skill || 1 })),
     state: 'countdown', signs: tr._signs, count: 230, t: 0, raceT: 0, lapT: [], me: 0, laps: tr.laps || KART_LAPS, cam: { x: 0, y: 0, a: 0, h: 30 },
     boxes: [], cands: [], shots: [], hazards: [], parts: [], floats: [], finished: [], msg: null, endT: 0, netSeen: {},
@@ -43540,10 +43588,10 @@ function startKart(opts) {
     const sv = path.len * (((0.17 + j * 0.13 + n * (0.83 / m[1])) % 0.92) + 0.04), def = KMOVER[m[0]];
     kart.movers.push({ kind: m[0], s0: sv, s: sv, lat: 0, ph: n * 1.9 + j * 0.7, x: 0, y: 0, z: 0, a: 0, side: n % 2 ? 1 : -1, img: kartDecoSprite(def.img), erupt: 0, hz: null });
   } });
-  if (!kart.alone) [0.24, 0.62].forEach((f) => [-0.33, -0.11, 0.11, 0.33].forEach((l) => { const q = kartPointAt(path, path.len * f, l * tr.width); kart.boxes.push({ x: q.x, y: q.y, t: 0 }); }));
-  [0.12, 0.33, 0.52, 0.88].forEach((f, j) => { for (let c = 0; c < 5; c++) { const q = kartPointAt(path, path.len * f + c * 24, Math.sin(c * 0.9 + j) * tr.width * 0.24); kart.cands.push({ x: q.x, y: q.y, t: 0 }); } });
+  if (!kart.alone) (tr.boxAt || [0.24, 0.62]).forEach((f) => [-0.33, -0.11, 0.11, 0.33].forEach((l) => { const q = kartPointAt(path, path.len * f, l * tr.width); kart.boxes.push({ x: q.x, y: q.y, t: 0 }); }));
+  [0.12, 0.33, 0.52, 0.88].forEach((f, j) => { for (let c = 0; c < 5; c++) { const q = kartPointAt(path, path.len * f + c * 24, Math.sin(c * 0.9 + j) * tr.width * 0.24 * kartFlip(tr)); kart.cands.push({ x: q.x, y: q.y, t: 0 }); } });
   kartCamera(true);
-  el.stageLbl.textContent = (kart.cup ? 'CUP ' + (kartCup.at + 1) + '/' + kartCup.tracks.length + ' · ' : kart.alone ? 'BEST TIME · ' : 'FAMILY KART · ') + tr.name.toUpperCase() + (kart.online ? ' · ROOM ' + NET.code : '');
+  el.stageLbl.textContent = (kart.cup ? 'CUP ' + (kartCup.at + 1) + '/' + kartCup.tracks.length + ' · ' : kart.alone ? 'BEST TIME · ' : mir ? '' : 'FAMILY KART · ') + tr.name.toUpperCase() + (mir ? ' · MIRROR' : '') + (kart.online ? ' · ROOM ' + NET.code : '');
   el.hearts.innerHTML = ''; el.cnt.hidden = true; el.scoreEl.hidden = true; el.petStat.hidden = true;
   el.comboEl.hidden = true; el.bossHud.hidden = true; el.stage.classList.remove('bosstalk');
   el.stage.classList.remove('bossmode', 'smashmode'); el.stage.classList.add('kartmode');
@@ -43557,10 +43605,32 @@ function startKart(opts) {
   $('#specBtn').hidden = false; $('#specBtn').disabled = true;
   $('#specBtn').textContent = KART_SPECIALS[kart.karts[kart.me].who].icon;   /* your own special, like in Smash */
   document.documentElement.classList.add('kartpad');
-  Music.play('race');
+  Music.play(tr.tune || 'race'); Music.rate = tr.tempo || 1;
+}
+/* THE SOUND OF YOUR RIDE (2026-12-25: there was the tune and nothing else): a soft hum that climbs with the speed, every ride in a voice of its own, and the tyres in a drift.
+   One set of oscillators for the whole race, under the sound-effects volume and the mute switch. It is told eight times a second what to do and dies away by itself a moment
+   after the last word, so nothing can leave it humming: not a pause, not the results, not another app in front.
+   [the note standing still, its wave, how much higher at full speed, how fast it putters, how loud] */
+const KART_HUM = { kinan: [88, 'sawtooth', 1.5, 27, 1], shad: [66, 'sawtooth', 1.15, 19, 1], chenoa: [49, 'square', 1.05, 12, 0.72], mom: [73, 'triangle', 1.1, 7, 1.7], dad: [44, 'sawtooth', 0.95, 14, 1.15] };
+let kHum = null;
+function kartHush() { const h = kHum; kHum = null; if (!h) return; try { h.out.gain.cancelScheduledValues(0); h.sq.gain.cancelScheduledValues(0); h.end.gain.setTargetAtTime(0, AudioSys.ctx.currentTime, 0.03); h.src.forEach((o) => o.stop(AudioSys.ctx.currentTime + 0.2)); setTimeout(() => h.end.disconnect(), 300); } catch (e) { /* the sound is gone anyway */ } }
+function kartHum(K) {
+  const c = AudioSys.ctx, me = kartMe(); if (!c || !AudioSys.on || !AudioSys.sfx || paused || !me || me.done || K.endT) { if (kHum) kartHush(); return; }
+  if (K.t % 8 && kHum) return; const S = KART_HUM[me.who];
+  if (!kHum || kHum.who !== me.who) {
+    kartHush(); const osc = (type, f) => { const o = c.createOscillator(); o.type = type; o.frequency.value = f; return o; }, gain = (v) => { const g = c.createGain(); g.gain.value = v; return g; };
+    const a = osc(S[1], S[0]), b = osc(S[1], S[0] * 1.5), lfo = osc('sine', S[3]), n = c.createBufferSource(), lp = c.createBiquadFilter(), bp = c.createBiquadFilter(), put = gain(0.8), deep = gain(0.2), half = gain(0.35), out = gain(0), sq = gain(0), end = gain(1);
+    n.buffer = AudioSys.noiseBuf; n.loop = true; lp.type = 'lowpass'; lp.frequency.value = 300; bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 12;
+    a.connect(lp); b.connect(half); half.connect(lp); lp.connect(put); lfo.connect(deep); deep.connect(put.gain); put.connect(out); out.connect(end); n.connect(bp); bp.connect(sq); sq.connect(end); end.connect(AudioSys.sfx);
+    kHum = { who: me.who, a: a, b: b, lfo: lfo, lp: lp, bp: bp, out: out, sq: sq, end: end, src: [a, b, lfo, n], f: 0, v: 0, q: 0 }; kHum.src.forEach((o) => o.start());
+  }
+  const h = kHum, t = c.currentTime, u = clamp(Math.abs(me.v) / 3.3, 0, 1.5), rev = K.state === 'countdown' && me.input.gas ? 0.35 : 0, air = me.z > 0 ? 0.15 : 0, f = S[0] * (1 + (u + rev + air) * S[2]), tell = (p, v, k) => p.setTargetAtTime(v, t, k);
+  const v = (0.03 + 0.03 * Math.min(1, u + rev)) * S[4], q = me.drift && me.z <= 0 ? 0.12 + 0.05 * kartStage(me) : kartOnIce(me) ? 0 : clamp((Math.abs(me.slide || 0) - 0.12) * 0.4, 0, 0.05) * Math.min(1, u);
+  tell(h.a.frequency, f, 0.07); tell(h.b.frequency, f * 1.503, 0.07); tell(h.lfo.frequency, S[3] * (0.7 + u * 0.8), 0.1); tell(h.lp.frequency, 260 + 620 * u, 0.1); tell(h.bp.frequency, 1350 + 170 * kartStage(me) + rand(-90, 90), 0.05);
+  for (const [g, x] of [[h.out.gain, v], [h.sq.gain, q]]) { g.cancelScheduledValues(t); g.setTargetAtTime(x, t, 0.06); g.setTargetAtTime(0, t + 0.4, 0.08); } h.f = f; h.v = v; h.q = q;
 }
 function endKart() {
-  if (kart) lastKart = kart;
+  if (kart) lastKart = kart; kartHush(); Music.rate = 1;
   kart = null; if (paperFx) paperFx.stop();
   el.stage.classList.remove('kartmode');
   el.cnt.hidden = false; el.scoreEl.hidden = false;
@@ -43586,13 +43656,17 @@ const kWrap = (d, len) => (d > len / 2 ? d - len : (d < -len / 2 ? d + len : d))
 /* HOW IT DRIVES (2026-12-25: a review said "the race drives itself": GAS alone won, and a drift turned a go-kart 260 degrees before the pink sparks).
    Steering hard rubs off a little speed, less for a ride that steers well. A drift rubs off none and pays a boost: it is the fast way through a real bend. */
 const kartRub = (d) => 0.045 + (0.05 - d.grip) * 5.5, KART_SPARKS = [50, 100, 156], KART_PAY = [34, 62, 100];   /* blue, orange, pink: how long to hold it, how long the boost is */
+/* their colours, and the hot middle of each (orange sparks on the orange road of the bedroom could not be seen); which stage a drift has reached: 0 none yet, 1 blue, 2 orange, 3 pink */
+const KART_GLOW = [['#ffe9b8', '#ffffff'], ['#2fb0ff', '#eafaff'], ['#ff7a12', '#fff3a0'], ['#ff3f9e', '#ffe6f3']], kartStage = (k) => (!k.drift ? 0 : k.driftT > KART_SPARKS[2] ? 3 : k.driftT > KART_SPARKS[1] ? 2 : k.driftT > KART_SPARKS[0] ? 1 : 0);
 /* how fast a drift turns: q 1 = steering into the bend (tight), 0 = hands off (a normal bend), -1 = steering out (nearly straight on, to hold it through a long gentle one) */
 const kartDriftTurn = (d, q) => 0.0185 + (q > 0 ? 0.54 * d.grip : 0.0135) * q;
-/* STEERING HELP is a safety net, not a driver. at: how far past the edge of the road it lets you go (minus: before it), max: how hard it steers, see: how many steps ahead it looks, slow: how much it eases off the gas to make the bend (only for somebody who isn't steering) */
-const KART_HELP = { easy: { at: -12, max: 0.036, see: 30, slow: 0.04 }, normal: { at: -5, max: 0.03, see: 24, slow: 0.08 }, hard: { at: -4, max: 0.026, see: 18, slow: 0.26 } };
+/* STEERING HELP is a safety net, not a driver. at: how far past the edge of the road it lets you go (minus: before it), max: how hard it steers, see: how many steps ahead it looks, slow: how much it eases off the gas to make the bend (only for somebody who isn't steering).
+   stay: how much of it stays on while he steers himself; rub: how much speed his steering costs him. On Easy half the help stays and steering costs nothing: a beginner who
+   wobbled and steered came in 8 seconds after one who only held GAS, and last (2026-12-25) */
+const KART_HELP = { easy: { at: -12, max: 0.036, see: 30, slow: 0.04, stay: 0.5, rub: 0 }, normal: { at: -5, max: 0.03, see: 24, slow: 0.08, stay: 0, rub: 1 }, hard: { at: -4, max: 0.026, see: 18, slow: 0.26, stay: 0, rub: 1 } };
 const kartLvl = () => (kart.online ? 'normal' : kartLevelNow());
 function kartHelp(k, steer, turn) {
-  const q = KART_HELP[kartLvl()], path = kart.path, v = Math.max(1, k.v), edge = kart.track.width / 2 + q.at, e = kAng(k.a - k.slide - k.ta), free = k.drift ? 1 : 1 - Math.min(1, Math.abs(steer));
+  const q = KART_HELP[kartLvl()], path = kart.path, v = Math.max(1, k.v), edge = kart.track.width / 2 + q.at, e = kAng(k.a - k.slide - k.ta), free = k.drift ? 1 : Math.max(q.stay, 1 - Math.min(1, Math.abs(steer)));
   if (!free) return 0;
   /* the wrong way round and not steering: it slowly turns him to face the race again */
   if (Math.abs(e) > 1.4) return k.drift ? 0 : -Math.sign(e) * 0.03 * free;
@@ -43619,7 +43693,7 @@ function kartAgain() { const K = kart; if (K && !K.online && K.state === 'race' 
 function kartUpdate() {
   const K = kart;
   frame++;
-  pollGamepad();
+  pollGamepad(); kartHum(K);
   if (paused && !K.online) return;   /* online the race goes on for everyone: your own kart just stops while you're paused */
   if (K.again > 0) {   /* back from the menu: 3, 2, 1 (the race ran on at once, in the middle of a bend) */
     if (K.again % 40 === 0) { K.msg = { text: String(K.again / 40), t: 42, col: '#f6c445' }; AudioSys.tone(440, 0.12, { type: 'square', vol: 0.1 }); }
@@ -43659,6 +43733,7 @@ function kartUpdate() {
   kartCamera(false);
   kartPartsStep();
   if (K.msg && --K.msg.t <= 0) K.msg = null;
+  if (K.itemNote && K.itemNote.t > 0) K.itemNote.t--;   /* (counted here, in the race's own steps: it was counted in pictures, so a 120 Hz tablet took it away after half the time) */
   if (me) {
     el.pow.disabled = !(me.item && !me.roulette && K.state === 'race');
     const lbl = me.roulette ? '…' : (me.item ? KIT_ICON[me.item] + (me.item === 'cake3' ? me.itemN : '') : 'ITEM');
@@ -43684,7 +43759,7 @@ function kartStep(k) {
   /* a quick start: press GAS while the last light is on (not before) */
   if (!racing) { if (inp.gas) k.rev = (k.rev || 0) + 1; else k.rev = 0; }
   else if (k.rev) { if (k.rev > 4 && k.rev < 72 && !k.cpu) { k.boostT = Math.max(k.boostT, 60); kartBoostFx(k); kart.floats.push({ k: k, x: k.x, y: k.y, z: 26, text: 'QUICK START!', t: 50, col: '#f6c445' }); } k.rev = 0; }
-  const steer = k.st, steerDir = Math.abs(steer) > 0.35 ? Math.sign(steer) : 0;
+  const steer = k.st, steerDir = Math.abs(steer) > 0.35 ? Math.sign(steer) : 0; if (k.sparkT > 0) k.sparkT--;
   /* hop; landing from a hop while turning starts a drift */
   if (inp.jumpBuf > 0) inp.jumpBuf--;
   /* off a ramp: tap HOP in the air for a trick, and land it for a boost */
@@ -43707,8 +43782,8 @@ function kartStep(k) {
       k.drift = 0; k.driftT = 0;
     } else {
       const was = k.driftT, q = steer * k.drift, n = KART_SPARKS.filter((q) => was > q).length; if (!off) k.driftT += (1.2 + 0.4 * q) * clamp(k.drift * kAng(kartPointAt(path, k.s + 150, 0).a - kartPointAt(path, k.s - 30, 0).a) / 0.45, 0.2, 1);   /* the tighter it turns, the faster it sparks; hardly at all where the road is straight (no zigzagging for boosts), not on the slow ground */
-      if (n && K.t % 2 === 0) kartSpark(k, n > 2 ? '#ff6fae' : n > 1 ? '#ffb02e' : '#6fc8ff');
-      if (k === kartMe()) KART_SPARKS.forEach((q, i) => { if (was <= q && k.driftT > q) AudioSys.tone([520, 660, 880][i], 0.07, { type: 'square', vol: 0.06 }); });
+      if (!off && (n || k.driftT > 6 && K.t % 4 === 0)) kartSpark(k, KART_GLOW[n][K.t % 3 ? 0 : 1], n);
+      KART_SPARKS.forEach((q, i) => { if (was > q || k.driftT <= q) return; kartSparkUp(k, i + 1); });
     }
   }
   /* speed */
@@ -43716,7 +43791,7 @@ function kartStep(k) {
   top *= k.boostT > 0 ? 1.45 : k.starT > 0 ? 1.22 : 1; if (k.boostT > 0) k.boostT--; if (k.starT > 0) k.starT--;   /* (a star on top of a boost used to make it 1.77 times as fast) */
   top *= 1 - clamp(up * 0.6, -0.12, 0.1);   /* a little slower up a hill, faster down */
   top *= 1 + 0.05 * kartTow(k);             /* in the wind shadow of somebody in front */
-  if (!k.drift && k.z <= 0) top *= 1 - Math.abs(steer) * kartRub(d) - (Math.abs(steer) < 0.1 ? (k.helpA || 0) * KART_HELP[kartLvl()].slow : 0);
+  if (!k.drift && k.z <= 0) top *= 1 - Math.abs(steer) * kartRub(d) * (k.cpu ? 1 : KART_HELP[kartLvl()].rub) - (Math.abs(steer) < 0.1 ? (k.helpA || 0) * KART_HELP[kartLvl()].slow : 0);
   if (off && k.boostT <= 0 && k.starT <= 0) { top *= 0.55; if (k.v > 1 && K.t % 3 === 0) kartDust(k); }
   if (k.spinT > 0) { k.spinT--; top *= 0.25; k.spinA += 0.42; } else k.spinA = 0;
   if (!racing || k.paused) top = 0;   /* k.paused: its player paused in an online race */
@@ -43792,7 +43867,7 @@ function kartStep(k) {
   const lap = clamp(Math.floor(k.prog / path.len) + 1, 1, K.laps);
   if (lap > k.lap && !k.done) {
     k.lap = lap;
-    if (k === kartMe()) { if (lap === K.laps) { K.msg = { text: 'FINAL LAP!', t: 110, col: '#ff6fae' }; SFX.flag(); } else { K.msg = { text: 'LAP ' + lap, t: 80, col: '#f4f1e8' }; SFX.click(); } }
+    if (k === kartMe()) { if (lap === K.laps) { K.msg = { text: 'FINAL LAP!', t: 110, col: '#ff6fae' }; SFX.flag(); Music.rate = (tr.tempo || 1) * 1.14; /* the band hurries */ } else { K.msg = { text: 'LAP ' + lap, t: 80, col: '#f4f1e8' }; SFX.click(); } }
   }
   if (!k.done && k.prog >= K.laps * path.len) kartFinish(k);
   /* going the wrong way? */
@@ -43954,7 +44029,7 @@ function kartSpecial(k) {
   } else if (k.who === 'dad') { k.vacT = KART_SPEC.vac; if (mine) AudioSys.noise(1.6, { filter: 'lowpass', freq: 500, vol: 0.14 }); if (K.online) kartNetEvent('vac', { s: k.slot }); }
 }
 /* how far to the side of the road a mover is at that moment of the race (the computer drivers look ahead with it) */
-function kartMoverLat(m, t) { const def = KMOVER[m.kind], w = kart.track.width; return def.along ? Math.sin(t * 0.012 + m.ph) * w * 0.18 : def.geyser ? m.side * (w / 2 + 22) : Math.sin(t * def.sp + m.ph) * (w / 2 - def.r - 4); }
+function kartMoverLat(m, t) { const def = KMOVER[m.kind], w = kart.track.width; return kartFlip(kart.track) * (def.along ? Math.sin(t * 0.012 + m.ph) * w * 0.18 : def.geyser ? m.side * (w / 2 + 22) : Math.sin(t * def.sp + m.ph) * (w / 2 - def.r - 4)); }
 function kartMoversStep() {
   const K = kart, path = K.path, tr = K.track, t = K.raceT;
   for (const m of K.movers || []) {
@@ -43967,7 +44042,7 @@ function kartMoversStep() {
       if (K.state === 'race' && (t + Math.round(m.ph * 60)) % 330 === 0) {
         m.erupt++;
         for (let n = 0; n < 22; n++) K.parts.push({ x: m.x, y: m.y, z: 6, vx: rand(-1.2, 1.2), vy: rand(-1.2, 1.2), vz: rand(2, 4), life: 46, col: pick(['#ffc1d9', '#ff9cc6', '#ffffff']), sz: 3 });
-        if (!m.hz || m.hz.hit) { const hq = kartPointAt(path, m.s, Math.sin(m.ph * 7 + m.erupt) * tr.width * 0.3); m.hz = { kind: 'frosting', x: Math.round(hq.x), y: Math.round(hq.y), owner: -1, age: 0 }; K.hazards.push(m.hz); }
+        if (!m.hz || m.hz.hit) { const hq = kartPointAt(path, m.s, Math.sin(m.ph * 7 + m.erupt) * tr.width * 0.3 * kartFlip(tr)); m.hz = { kind: 'frosting', x: Math.round(hq.x), y: Math.round(hq.y), owner: -1, age: 0 }; K.hazards.push(m.hz); }
       }
       continue;
     }
@@ -43993,12 +44068,28 @@ function kartSlamLand(k) {
   if (k === kartMe()) { SFX.thud(); SFX.stomp(); }
   if (K.online) kartNetEvent('slam', { s: k.slot, x: Math.round(k.x), y: Math.round(k.y) });
 }
+/* whom the vacuum has got hold of right now: the nearest one it pulls (for the picture: the cone of wind goes from the truck to him) */
+function kartVacTo(k) {
+  let best = null, bd = 260; for (const o of kart.karts) { if (o === k || o.starT > 0 || o.left) continue; const dx = o.x - k.x, dy = o.y - k.y, d = Math.hypot(dx, dy); if (d < bd && d > 1 && Math.abs(kAng(Math.atan2(dy, dx) - k.a)) < 0.5) { bd = d; best = o; } } return best;
+}
+/* HOW HIGH A THROWN THING IS DRAWN, how big (KART_SHOT_BIG times its own size) and nothing else: what it hits is the same as ever. A water balloon goes up over your own
+   head and comes down in front of you, then hops along the road (it flew along behind the driver's head, 2026-12-25); the others start high and come down to the road */
+const KART_SHOT_BIG = 2;
+function kartShotZ(s) { const u = Math.min(1, s.age / 40); return s.kind === 'balloon' ? (u < 1 ? 14 + u * -4 + 150 * u * (1 - u) : 10 + Math.abs(Math.sin((s.age - 40) / 8)) * 10) : 11 + 17 * Math.max(0, 1 - s.age / 26); }
+/* the wind of the vacuum in the simple picture: rings that run down a cone into the truck */
+function drawKartVac(k) {
+  const o = kartVacTo(k), a = o ? Math.atan2(o.y - k.y, o.x - k.x) : k.a, L = o ? Math.hypot(o.x - k.x, o.y - k.y) + 6 : 220, x0 = k.x + Math.cos(k.a) * k.len * 0.45, y0 = k.y + Math.sin(k.a) * k.len * 0.45;
+  for (let i = 9; i >= 0; i--) {
+    const q = (i + 1 - (kart.t % 9) / 9) / 10, p = kProj(x0 + Math.cos(a) * L * q, y0 + Math.sin(a) * L * q, 12); if (!p || p.d < 34) continue; const r = (4 + 22 * q) * p.s;
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * 0.8, 0, 0, 6.284); ctx.fillStyle = 'rgba(214,238,255,.13)'; ctx.fill(); ctx.strokeStyle = i % 2 ? 'rgba(255,255,255,.85)' : 'rgba(120,190,240,.85)'; ctx.lineWidth = Math.max(1, 1.5 * p.s); ctx.stroke();
+  }
+}
 /* Dad's hydro vac: whoever is just ahead gets pulled back, Dad gets pulled forward */
 function kartVacStep() {
   const K = kart;
   for (const k of K.karts) {
     if (!(k.vacT > 0)) continue;
-    k.vacT--;
+    k.vacT--; { const o = kartVacTo(k); if (o && o === kartMe() && !(o.vacSaid > K.t)) { o.vacSaid = K.t + 240; K.floats.push({ k: o, x: o.x, y: o.y, z: 26, text: 'PULLED BACK!', t: 60, col: '#9fe0ff' }); if (k !== kartMe()) AudioSys.noise(1.2, { filter: 'lowpass', freq: 600, vol: 0.12 }); } }
     if (!k.remote) k.boostT = Math.max(k.boostT, 2);
     for (const o of K.karts) {
       if (o === k || o.remote || o.starT > 0) continue;
@@ -44121,9 +44212,15 @@ function kartCamera(snap) {
   c.x = me.x - Math.cos(c.a) * me.camD; c.y = me.y - Math.sin(c.a) * me.camD;
   c.h = me.camD * 0.52;
 }
-function kartSpark(k, col) {
-  const bx = k.x - Math.cos(k.a) * k.len * 0.45, by = k.y - Math.sin(k.a) * k.len * 0.45;
-  for (const side of [-1, 1]) kart.parts.push({ x: bx - Math.sin(k.a) * side * k.r * 0.7, y: by + Math.cos(k.a) * side * k.r * 0.7, z: 1, vx: rand(-0.6, 0.6), vy: rand(-0.6, 0.6), vz: rand(0.6, 1.6), life: 14, col: col, sz: 2 });
+/* n: the stage of the drift: every step up they are bigger, more and fly further. lit: in the paper look they shine */
+function kartSpark(k, col, n) {
+  if (kart.parts.length > 260) return; const ca = Math.cos(k.a), sa = Math.sin(k.a), bx = k.x - ca * k.len * 0.45, by = k.y - sa * k.len * 0.45, w = 0.5 + (n || 0) * 0.25;
+  for (const side of [-1, 1]) kart.parts.push({ x: bx - sa * side * k.r * 0.7, y: by + ca * side * k.r * 0.7, z: 1.5, vx: k.v * ca * 0.45 - sa * side * rand(0.1, 0.9) * w + rand(-0.4, 0.4), vy: k.v * sa * 0.45 + ca * side * rand(0.1, 0.9) * w + rand(-0.4, 0.4), vz: rand(0.7, 1.5) + (n || 0) * 0.3, life: 13 + (n || 0) * 2, col: col, sz: 1.8 + (n || 0) * 0.7, lit: 1 });
+}
+/* a drift reaches the next colour: a flash at the wheels (sparkT), a ring of sparks, two quick notes, higher every time */
+function kartSparkUp(k, n) {
+  k.sparkT = 16; for (let p = 0; p < 6 + n * 2; p++) kartSpark(k, KART_GLOW[n][p % 2], n + 1);
+  if (k === kartMe()) { const f = [523, 659, 880][n - 1]; AudioSys.tone(f, 0.08, { type: 'square', vol: 0.09 }); AudioSys.tone(f * 1.5, 0.13, { type: 'square', vol: 0.08, at: 0.06 }); if (n > 2) AudioSys.tone(f * 2, 0.18, { type: 'triangle', vol: 0.12, at: 0.12 }); buzz(12); }
 }
 function kartDust(k) {
   kart.parts.push({ x: k.x - Math.cos(k.a) * k.len * 0.45, y: k.y - Math.sin(k.a) * k.len * 0.45, z: 1, vx: rand(-0.3, 0.3), vy: rand(-0.3, 0.3), vz: 0.4, life: 22, col: 'rgba(240,230,210,.7)', sz: 3 });
@@ -44205,7 +44302,7 @@ function drawKartScene() {
   for (const c of K.cands) if (!c.t) { const p = kProj(c.x, c.y, 3); if (p && p.d < 700) list.push({ p: p, o: c, t: 'cand' }); }
   for (const h of K.hazards) { const p = kProj(h.x, h.y, 0); if (p && p.d < 900) list.push({ p: p, o: h, t: 'hz' }); }
   for (const m of K.movers || []) { const p = kProj(m.x, m.y, m.z); if (p && p.d < 1100 && p.x > -80 && p.x < W + 80) list.push({ p: p, o: m, t: 'mov' }); }
-  for (const s of K.shots) { const p = kProj(s.x, s.y, 7); if (p) list.push({ p: p, o: s, t: 'shot' }); }
+  for (const s of K.shots) { const p = kProj(s.x, s.y, kartShotZ(s)); if (p) list.push({ p: p, o: s, t: 'shot' }); }
   for (const k of K.karts) { const p = kProj(k.x, k.y, 0); if (p && p.x > -140 && p.x < W + 140) list.push({ p: p, o: k, t: 'kart' }); }
   list.sort((a, b) => b.p.d - a.p.d);
   /* nothing may hide your own ride: what is nearer than it and lies over it is only a shade of itself (the paper look opens a hole round it: fx/paper.js) */
@@ -44239,7 +44336,7 @@ function drawKartScene() {
       ctx.fillStyle = '#ff9cc6'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 9 * p.s, 3.2 * p.s, 0, 0, 6.284); ctx.fill();
       ctx.fillStyle = '#ffd0e2'; ctx.beginPath(); ctx.ellipse(p.x - 2 * p.s, p.y - 0.8 * p.s, 4 * p.s, 1.4 * p.s, 0, 0, 6.284); ctx.fill();
     } else if (it.t === 'shot') {
-      const r = Math.max(1.5, 5 * p.s);
+      const r = Math.max(2.5, 5 * KART_SHOT_BIG * p.s), sh = kProj(o.x, o.y, 0); if (sh) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(sh.x, sh.y, r * 0.9, r * 0.3, 0, 0, 6.284); ctx.fill(); }
       if (o.kind === 'plate') {
         ctx.fillStyle = '#c9c9cf'; ctx.beginPath(); ctx.ellipse(p.x, p.y + r * 0.2, r * 1.3, r * 0.55, (K.t + o.id) / 3, 0, 6.284); ctx.fill();
         ctx.fillStyle = '#f4f1e8'; ctx.beginPath(); ctx.ellipse(p.x, p.y, r * 1.3, r * 0.55, (K.t + o.id) / 3, 0, 6.284); ctx.fill();
@@ -44257,7 +44354,7 @@ function drawKartScene() {
       }
     } else { if (o !== me) veil(p, 34 * p.s, 40 * p.s); drawKartRide(o, p); }
   }
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = 1; for (const k of K.karts) if (k.vacT > 0) drawKartVac(k);
   for (const q of K.parts) { const p = kProj(q.x, q.y, q.z); if (!p) continue; const sz = Math.max(1, Math.round(q.sz * p.s * 0.5)); ctx.fillStyle = q.col; ctx.fillRect(Math.round(p.x - sz / 2), Math.round(p.y - sz / 2), sz, sz); }
   ctx.textAlign = 'center';
   kartWords(kProj, K.tagAt);
@@ -44271,8 +44368,13 @@ function drawKartRide(k, p) {
   if (al === 1 && k.boostT > 0) glowDisc(p.x, p.y - 4 * p.s, 16 * p.s, 'rgba(255,176,46,.7)', 0.5);
   if (al === 1 && k.spinT > 0 && Math.floor(kart.t / 4) % 2) ctx.globalAlpha = 0.6;
   ctx.drawImage(img, Math.round(p.x - rs.ax * sc), Math.round(p.y - rs.ay * sc - k.z * p.s), Math.round(rs.cw * sc), Math.round(rs.ch * sc));
-  ctx.globalAlpha = 1;
-  if (al === 1 && k !== kartMe() && p.d < 520 && p.d > 30) {   /* who is who */
+  ctx.globalAlpha = 1; const sg = kartStage(k), up = k.sparkT || 0;
+  if (al === 1 && (sg || up) && k.z <= 0) for (const side of [-1, 1]) {   /* the glow at the back wheels: a dark edge, the colour, a hot middle, so it shows on every road; and the flash when it steps up */
+    const w = kProj(k.x - Math.cos(k.a) * k.len * 0.42 - Math.sin(k.a) * side * k.r * 0.72, k.y - Math.sin(k.a) * k.len * 0.42 + Math.cos(k.a) * side * k.r * 0.72, 2.5); if (!w) continue; const G = KART_GLOW[sg || 1], r = (2 + sg * 0.85 + up * 0.11 + (kart.t + side & 2 ? 0.5 : 0)) * w.s;
+    for (const [c1, q, a1] of [['#1b1220', 1.22, 0.5], [G[0], 1, 1], [G[1], 0.52, 1]]) { ctx.globalAlpha = a1; ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(w.x, w.y, r * q, 0, 6.284); ctx.fill(); }
+    if (up) { ctx.globalAlpha = up / 16; ctx.strokeStyle = G[1]; ctx.lineWidth = Math.max(1, 1.4 * w.s); ctx.beginPath(); ctx.arc(w.x, w.y, r + (16 - up) * 1.3 * w.s, 0, 6.284); ctx.stroke(); } ctx.globalAlpha = 1;
+  }
+  if (al === 1 && k !== kartMe() && p.d < 520 && p.d > 30 && kart.state !== 'countdown') {   /* who is who (not while the candles are lit: the names lay under them) */
     const ty = Math.round(p.y + (rs.tops[fi] - rs.ay) * sc - k.z * p.s - 2);
     ctx.font = 'bold 8px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
     { const w = ctx.measureText(k.name).width / 2 + 2; kart.tagAt.push([p.x - w, ty - 8, p.x + w, ty + 3]); }
@@ -44348,7 +44450,7 @@ function drawKartHud() {
   { const sp = KART_SPECIALS[me.who], t = full ? '★ ' + (sp.short || sp.name.toUpperCase()) : 'SPECIAL'; ctx.font = 'bold 8px "Pixelify Sans",monospace'; hudInk(t, 8, 74, Math.min(8, 8 * 66 / ctx.measureText(t).width), full ? '#f6c445' : '#c9c4bb'); }   /* never wider than its card */
   ctx.restore(); ctx.translate(-xl, 0);
   if (K.itemNote && K.itemNote.t > 0) {   /* what a gift box gave him, under the item: in one line, or on a tall screen in a few, between the cards */
-    const N = K.itemNote, fs = KZ > 1 ? 12 : 9, lh = fs + 3, y = KZ > 1 ? 42 * KZ : 43, L = xl + 81 * KZ, R = W - xr - 85 * KZ, mid = KZ > 1 ? (L + R) / 2 : W / 2; N.t--; ctx.font = 'bold ' + fs + 'px "Pixelify Sans",monospace'; const wide = (t) => Math.ceil(ctx.measureText(t).width);
+    const N = K.itemNote, fs = KZ > 1 ? 12 : 9, lh = fs + 3, y = KZ > 1 ? 42 * KZ : 43, L = xl + 81 * KZ, R = W - xr - 85 * KZ, mid = KZ > 1 ? (L + R) / 2 : W / 2; ctx.font = 'bold ' + fs + 'px "Pixelify Sans",monospace'; const wide = (t) => Math.ceil(ctx.measureText(t).width);
     if (!N.lines || N.fs !== fs) { N.fs = fs; N.lines = [N.text]; if (KZ > 1) { const i = N.text.indexOf(': '), max = R - L - 24; N.lines = [N.text.slice(0, i)]; let l = ''; for (const w of N.text.slice(i + 2).split(' ')) { if (l && wide(l + ' ' + w) > max) { N.lines.push(l); l = w; } else l = l ? l + ' ' + w : w; } N.lines.push(l); } }
     const w = Math.max(...N.lines.map(wide)) + 12, h = N.lines.length * lh + 2, x = Math.round(mid - w / 2); if (paperHud) hudCard(x, y, w, h); else { ctx.fillStyle = 'rgba(10,11,24,.8)'; ctx.fillRect(x, y, w, h); }
     N.lines.forEach((t, i) => hudInk(t, mid, y + lh * (i + 1) - 2, fs, '#fff3b0', 'center')); N.box = [x - 2, PT + y - 2, x + w + 4, PT + y + h + 4];
@@ -44387,15 +44489,19 @@ function drawKartHud() {
   ctx.translate(0, PY - PT);
   /* the countdown: three birthday candles light up, then GO */
   if (K.state === 'countdown') {
-    const lit = K.count <= 60 ? 3 : K.count <= 120 ? 2 : K.count <= 180 ? 1 : 0;
+    const lit = K.count <= 60 ? 3 : K.count <= 120 ? 2 : K.count <= 180 ? 1 : 0, high = KZ > 1 ? 34 : 0; from(W / 2);   /* (bigger on a phone held upright, and up in the sky: clear of the rides) */
     for (let k = 0; k < 3; k++) {
-      const cx = W / 2 - 40 + k * 40, cy = 52;
+      const cx = W / 2 - 30 + k * 30, cy = 25 - high;
       ctx.fillStyle = ['#ff6fae', '#6fc8ff', '#5be37a'][k]; ctx.fillRect(cx - 6, cy - 4, 12, 34);
       ctx.fillStyle = 'rgba(255,255,255,.55)'; for (let s = 0; s < 4; s++) ctx.fillRect(cx - 6, cy + s * 8, 12, 2);
       ctx.fillStyle = '#1b1220'; ctx.fillRect(cx - 1, cy - 9, 2, 5);
       if (k < lit) { glowDisc(cx, cy - 14, 14, 'rgba(255,190,80,.8)', 0.9); ctx.fillStyle = '#ffb02e'; ctx.beginPath(); ctx.ellipse(cx, cy - 15, 4.5, 7, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.ellipse(cx, cy - 13, 2, 3.5, 0, 0, 6.284); ctx.fill(); }
     }
-    if (lit) kText(String(4 - lit), W / 2, 122, 34, '#f6c445', 'center');
+    if (lit) {   /* one big number with a thick dark line round it, under the candles; it pops when it changes */
+      const u = (K.count - 1) % 60 / 60, z = 1 + 0.35 * Math.max(0, u * 5 - 4), t = String(4 - lit); ctx.save(); ctx.translate(W / 2, 90 - high); ctx.scale(z, z); ctx.font = 'bold 60px "Pixelify Sans",monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 11; ctx.strokeText(t, 0, 0); ctx.fillStyle = '#ffd75a'; ctx.fillText(t, 0, 0); ctx.restore();
+    }
+    ctx.restore();
   }
   /* online: the room maker's game stopped sending (in the background, or the screen locked): say so */
   if (K.online && K.online.role === 'client' && K.hostAt && Date.now() - K.hostAt > 1500 && !(K.endT < 0)) {
@@ -44408,10 +44514,31 @@ function drawKartHud() {
   else if (me.wrongT > 60 && Math.floor(K.t / 20) % 2) kText('WRONG WAY ↩', W / 2, 120, 22, '#ff6b6b', 'center');
   ctx.restore();
 }
+/* WHO IS CLOSE BEHIND YOU OR BESIDE YOU and not in the picture (a ride that would hide yours is left out of it, so one was bumped by nobody, 2026-12-25): a small arrow
+   with that driver's face at the bottom edge, between the buttons; it beats when they are about to touch. seen(k): is that ride to be seen right now? */
+const kFaces = {};
+function kartFace(who) { let c = kFaces[who]; if (!c) { const p = driverPic(who, false).c; c = kFaces[who] = document.createElement('canvas'); c.width = 18; c.height = 12; c.getContext('2d').drawImage(p, -15, -19); } return c; }
+function kartClose(seen) {
+  const K = kart, me = kartMe(); K.near = []; if (!me || K.alone || K.state !== 'race' || me.done) return;
+  const c = Math.cos(K.cam.a), s = Math.sin(K.cam.a), R = 11 * KZ, L = [];
+  for (const k of K.karts) {
+    if (k === me || k.left) continue; const dx = k.x - me.x, dy = k.y - me.y, f = dx * c + dy * s, sd = dy * c - dx * s, on = f < 26 && f > -170 && Math.abs(sd) < 120 && !seen(k); k.nearT = clamp((k.nearT || 0) + (on ? 1 : -1), 0, 8);
+    if (k.nearT >= 4 && f < 60) L.push({ k: k, sd: sd, f: f, d: Math.hypot(sd, f) });
+  }
+  if (!L.length) return; const now = performance.now(); if (now - kPadBox.at > 400 || now < kPadBox.at) kartTaken();
+  let x0 = Math.max(0, PL) + R + 6, x1 = W - Math.max(0, PR) - R - 6, y = H - R - 5; for (const b of kPadBox.L) if (b[3] > H - 90) { if (b[2] < W / 2 - R * 2) x0 = Math.max(x0, b[2] + R + 5); else if (b[0] > W / 2 + R * 2) x1 = Math.min(x1, b[0] - R - 5); else y = Math.min(y, b[1] - R - 5); }
+  L.forEach((q) => { const u = clamp(q.sd / 55, -1, 1); q.x = u < 0 ? W / 2 + (W / 2 - x0) * u : W / 2 + (x1 - W / 2) * u; }); L.sort((a, b) => a.x - b.x);
+  for (let i = 1; i < L.length; i++) L[i].x = Math.max(L[i].x, L[i - 1].x + R * 2.3); for (let i = L.length - 1; i >= 0; i--) { L[i].x = Math.min(L[i].x, i === L.length - 1 ? x1 : L[i + 1].x - R * 2.3); }
+  for (const q of L) {
+    const a = Math.atan2(Math.max(4, -q.f), q.sd), col = KART_DRIVERS[q.k.who].color, r = R * (q.d < 60 ? 1 + 0.1 * Math.sin(K.t / 3) : 1), im = kartFace(q.k.who), z = r * 1.5 / im.width; K.near.push([q.k.who, Math.round(q.x), Math.round(y)]);
+    ctx.save(); ctx.translate(Math.round(q.x), Math.round(y)); ctx.save(); ctx.rotate(a); ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.moveTo(r + 7 * KZ, 0); ctx.lineTo(r * 0.55, -r * 0.95); ctx.lineTo(r * 0.55, r * 0.95); ctx.fill(); ctx.fillStyle = q.d < 60 ? '#ff5a5a' : col; ctx.beginPath(); ctx.moveTo(r + 4.5 * KZ, 0); ctx.lineTo(r * 0.6, -r * 0.7); ctx.lineTo(r * 0.6, r * 0.7); ctx.fill(); ctx.restore();
+    ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(0, 0, r + 1, 0, 6.284); ctx.fill(); ctx.fillStyle = q.d < 60 ? '#ff5a5a' : col; ctx.beginPath(); ctx.arc(0, 0, r - 0.5, 0, 6.284); ctx.fill(); ctx.fillStyle = '#f7efdc'; ctx.beginPath(); ctx.arc(0, 0, r - 2.5, 0, 6.284); ctx.fill(); ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -im.width * z / 2, -im.height * z / 2, im.width * z, im.height * z); ctx.restore();
+  }
+}
 /* the paper look: the race itself is on the sharp canvas behind this one; here only the names, the little words and the score */
 function drawKartPaper(X) {
   paperClear(); ctx = X.hud(); paperHud = true;
-  try { drawKartHud(); kartWords(X.kartProj, X.kartTags()); } finally { paperHud = false; ctx = mainCtx; }
+  try { drawKartHud(); kartWords(X.kartProj, X.kartTags()); kartClose(X.kartSeen); } finally { paperHud = false; ctx = mainCtx; }
 }
 function drawKart() {
   const X = paperFor(kart); if (X && ctx === mainCtx && X.kart(kart)) { drawKartPaper(X); return; }
@@ -44423,7 +44550,7 @@ function drawKart() {
   kartFloor();
   drawKartScene(); partyTint(K.track.sky); partyFall(K.track.air, -c.a * 400, 0);
   drawVignette();
-  drawKartHud();
+  drawKartHud(); { const me = kartMe(), m0 = me && kProj(me.x, me.y, 0); if (m0) kartClose((k) => { const p = kProj(k.x, k.y, 0); return !!p && p.x > 4 && p.x < W - 4 && p.y - 26 * p.s < H - 26 && !(p.d < m0.d - 5 && Math.abs(p.x - m0.x) < 17 * p.s + 15 * m0.s && p.y - 40 * p.s < m0.y && p.y > m0.y - 34 * m0.s); });   /* (not one that is only a shade: veil, in drawKartScene) */ }
 }
 
 /* ---- the Family Kart screens ---- */
@@ -44447,14 +44574,16 @@ function kartBestTag(id) {
   const b = (progress.kartBest || {})[id], q = kartBestOf(id), m = b && ['🥇', '🥈', '🥉'][b.place - 1]; if (!b && !q) return null;
   return { tag: '<small class="pbest">' + (q && q.t ? (m ? m + ' ' : '') + kTime(q.t) : 'best ' + (m || b.place + 'th')) + '</small>' };
 }
+const kMirrorSay = () => '⇄ Mirror ' + (kartMirrorOn() ? 'ON' : 'OFF');
 function trackRowHTML(sel, own, cup) {   /* cup: the numbers of the cup's tracks, they get their place in it */
   const all = KART_TRACKS.every((t, i) => trackUnlocked(i));
-  return '<div class="pgnew' + (cup ? ' cuprow' : '') + '" data-title="' + (cup ? 'Family Cup' : 'Pick a track') + '"><p class="tiny opt phead' + (all && !cup ? ' bare' : '') + '"><b>' + (cup ? 'The cup' : 'Track') + '</b>' + (cup ? ' <span>' + cup.length + ' races with points. Tap a track for one race</span>' : all ? '' : ' <span>Come home on a track to open the next one</span>') + '</p>' + partyRowHTML('t', sel, KART_TRACKS.map((t, i) => {
+  return '<div class="pgnew' + (cup ? ' cuprow' : kartMirrorOn() ? ' kmirrored' : '') + '" data-title="' + (cup ? 'Family Cup' : 'Pick a track') + '"><p class="tiny opt phead"><b>' + (cup ? 'The cup' : 'Track') + '</b>' + (cup ? ' <span>' + cup.length + ' races with points, every second one mirrored. Tap a track for one race</span>' : (all ? '' : ' <span>Come home on a track to open the next one</span>') + ' <button type="button" class="arenabtn" data-mirror title="The same road the other way round, as in a mirror">' + kMirrorSay() + '</button>') + '</p>' + partyRowHTML('t', sel, KART_TRACKS.map((t, i) => {
     const open = trackUnlocked(i); return [i, open ? t.name : '🔒 Finish track ' + i, open, cup && cup.indexOf(i) >= 0 ? { tag: '<b class="cupno">' + (cup.indexOf(i) + 1) + '</b>' + (kartBestTag(i) || { tag: '' }).tag, cls: ' incup' } : open ? kartBestTag(i) : null];
   }), own) + '</div>';
 }
 function bindTrackRow(root, onPick) {
   paintPicks(root);
+  $$('[data-mirror]', root).forEach((b) => b.addEventListener('click', () => { SFX.click(); kartMirrorSet(!kartMirrorOn()); b.textContent = kMirrorSay(); b.closest('.pgnew').classList.toggle('kmirrored', kartMirrorOn()); }));   /* (and the little maps turn round with it) */
   $$('.arenabtn[data-track]', root).forEach((b) => b.addEventListener('click', () => {
     if (b.disabled) return;
     SFX.click(); onPick(partyKey(b.dataset.track));
@@ -44573,7 +44702,7 @@ function cupTracks() {
 }
 /* the cups he has, one of each colour with its number */
 const cupShelf = () => { const q = progress.kartCups || {}, L = CUP_KIND.map((k, i) => [i + 1, q[k] || 0, k]).filter((a) => a[1]); return L.length ? '<span class="cups" title="Your cups">' + L.map((a) => '<span>' + uiImg('cup' + a[0]).replace('alt=""', 'alt="' + a[2] + ' cups"') + a[1] + '</span>').join('') + '</span>' : ''; };
-const cupRace = () => playKart({ players: kartCup.players, track: kartCup.tracks[kartCup.at], cup: true });
+const cupRace = () => playKart({ players: kartCup.players, track: kartCup.tracks[kartCup.at], cup: true, mirror: (kartCup.at % 2 === 1) !== kartMirrorOn() });   /* every second race of a cup is mirrored (with his switch on: the others) */
 function cupStart(who) {
   const T = cupTracks();
   kartCup = { tracks: T, at: 0, players: kartCpuRace(who, T[0]).players, pts: {}, order: [], was: [], last: [], page: null }; cupRace();
@@ -44671,14 +44800,17 @@ function kartNetStart() {
   const seen = {};
   players.forEach((p) => { seen[p.who] = (seen[p.who] || 0) + 1; p.name = KART_DRIVERS[p.who].name + (seen[p.who] > 1 ? ' ' + seen[p.who] : ''); });
   if (!trackUnlocked(NET.arena)) NET.arena = lastTrack();
-  NET.send.start({ mode: 'kart', players: players, track: NET.arena });
-  playKart({ players: players, track: NET.arena, online: { role: 'host', me: 0 } });
+  /* k2: the start lines of 2026-12-25, mirror: the mirrored track. Both only when every phone in the room knows them (it says so when it comes in: k2 in its hello);
+     with an older game in the room everybody drives the tracks as that one knows them */
+  const k2 = peers.every((id) => NET.peers[id].k2), mirror = k2 && kartMirrorOn();
+  NET.send.start(Object.assign({ mode: 'kart', players: players, track: NET.arena }, k2 ? { k2: 1 } : null, mirror ? { mirror: 1 } : null));
+  playKart({ players: players, track: NET.arena, mirror: mirror, was: !k2, online: { role: 'host', me: 0 } });
   kartMarkRemote();
 }
 function kartNetClientStart(d) {
   const me = d.players.findIndex((p) => p.peer === NET.selfId);
   if (me < 0) return;
-  playKart({ players: d.players, track: KART_TRACKS[d.track] ? d.track : 0, online: { role: 'client', me: me } });
+  playKart({ players: d.players, track: KART_TRACKS[d.track] ? d.track : 0, mirror: !!d.mirror, was: !d.k2, online: { role: 'client', me: me } });
   kartMarkRemote();
 }
 /* which karts this phone drives: its own, plus the computer drivers if it is the host */
@@ -44926,7 +45058,7 @@ function kartRestart() {
   const K = kart; if (!K) return;
   if (K.online) { if (K.online.role === 'host') kartNetStart(); return; }
   if (K.cup && kartCup) { cupRace(); return; }   /* this race once more, the points from before it stay */
-  playKart(K.alone ? kartAlone(kartMe().who, K.ti) : kartCpuRace(kartMe().who, K.ti));
+  playKart(Object.assign(K.alone ? kartAlone(kartMe().who, K.ti) : kartCpuRace(kartMe().who, K.ti), { mirror: K.mirror }));
 }
 /* stuck against a wall or the wrong way round? Put the kart back on the road
    where it is, facing the race (round-2 M9) */
@@ -47005,8 +47137,10 @@ window.__k11 = window.__k11DevOnly() ? {
   },
   kart: {
     start: (o) => playKart(o),
-    cpuRace: (who, track) => playKart(kartCpuRace(who, track)),
-    state: () => (kart ? { t: kart.t, state: kart.state, laps: kart.laps, count: kart.count, raceT: kart.raceT, track: kart.ti, me: kart.me, online: kart.online, len: Math.round(kart.path.len), lapT: kart.lapT.slice(), cup: kart.cup ? kartCup : null, alone: kart.alone,
+    cpuRace: (who, track, mirror) => playKart(Object.assign(kartCpuRace(who, track), mirror == null ? null : { mirror: mirror })),
+    sound: () => ({ hum: kHum ? { who: kHum.who, f: kHum.f, v: kHum.v, squeal: kHum.q } : null, rate: Music.rate, tune: Music.name }), near: () => (kart && kart.near) || [], note: () => (kart && kart.itemNote ? kart.itemNote.t : 0),
+    mirror: (on) => (on == null ? kartMirrorOn() : kartMirrorSet(on)), drivers: () => KART_DRIVERS, spec: () => KART_LEVELS,
+    state: () => (kart ? { t: kart.t, state: kart.state, laps: kart.laps, count: kart.count, raceT: kart.raceT, track: kart.ti, me: kart.me, online: kart.online, mirror: kart.mirror, len: Math.round(kart.path.len), lapT: kart.lapT.slice(), cup: kart.cup ? kartCup : null, alone: kart.alone,
       karts: kart.karts.map((k) => ({ slot: k.slot, who: k.who, name: k.name, x: Math.round(k.x), y: Math.round(k.y), a: Math.round(k.a * 100) / 100, v: Math.round(k.v * 100) / 100, z: Math.round(k.z * 10) / 10,
         lap: k.lap, prog: Math.round(k.prog), place: k.place, done: k.done, finishT: k.finishT, item: k.item, roulette: k.roulette, candles: k.candles, got: k.got, spin: k.spinT, boost: k.boostT, star: k.starT,
         drift: k.drift, driftT: k.driftT, air: !!k.air, trick: !!k.trick, lat: Math.round(k.lat), cpu: !!k.cpu, remote: !!k.remote, left: !!k.left, peer: k.peer, auto: !!k.auto, meter: k.meter, itemN: k.itemN, vacT: k.vacT, st: Math.round(k.st * 100) / 100, assist: k.assist })),
