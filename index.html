@@ -13240,6 +13240,43 @@ LONG_ROOMS['2-5'] = {
     [89, 10, 90, 11, ROOM_SKIN.stack(['#ffc23c', '#3f7ac8'])], [91, 8, 93, 13, ROOM_SKIN.stack(['#e8584a', '#4aa87a', '#ffc23c', '#3f7ac8'])], [114, 9, 118, 9, ROOM_SKIN.lockers('#4a8ab8')], [114, 10, 114, 10, ROOM_SKIN.lockers('#4a8ab8')], [118, 10, 118, 11, ROOM_SKIN.lockers('#4a8ab8')], [242, 7, 243, 11, ROOM_SKIN.stack(['#3f7ac8', '#ffc23c', '#e8584a', '#4aa87a', '#a070c8'])]]
 };
 /* ---- 2-5: done ---- */
+/* ---- 2-6 ---- */
+LONG_ROOMS['2-6'] = {
+  haze: ['#c8707c', 0.14], old: ['#3a2434', 0.2],
+  rooms: [
+    { c: [52, 83], still(B, w) {   /* THE KITCHEN: the doors, the stove, the pans, the big sink */
+      B.box('#e8dcc4', 8, 84, 66, 108); for (const x of [10, 42]) { B.box('#8ab0c0', x, 88, 30, 102); B.disc(ROOM_OUT, x + 15, 112, 9); B.disc('#ffe9b0', x + 15, 112, 8); B.R('#5a7a90', x + 4, 168, 22, 12); } B.sign('KITCHEN', 6, 64, 70, 16, '#d8504a', '#fff6e4', 2);
+      B.rod('#8a9ab0', 96, 30, 392, 30, 3); for (const x of [120, 240, 372]) B.R('#8a9ab0', x, -176, 2, 206); [[118, '#c8703c', 13], [152, '#5a6478', 11], [184, '#c8703c', 9], [262, '#5a6478', 14], [300, '#c8703c', 11], [336, '#5a6478', 9]].forEach(([x, c, r]) => { B.R('#8a9ab0', x, 31, 2, 9); B.rod('#3a3448', x + 1, 40, x + 1, 58, 3); B.ball(c, x + 1, 58 + r, r); });
+      B.box('#d8d0c4', 106, 126, 66, 66); for (const x of [114, 144]) { B.box('#3a3448', x, 150, 22, 20); B.R('#ff9a4a', x + 2, 160, 18, 8); B.disc('#d8504a', x + 11, 138, 3); } B.R('#3a3448', 104, 122, 70, 4);
+      B.R('#e8f0f4', 180, 198, 210, 30); B.fade(182, 196, 208, 30, ['#6ac0dc', '#3a88b8']); for (const x of [200, 330]) { B.rod('#b8c8d8', x, 192, x, 120, 5); B.rod('#b8c8d8', x, 120, x + 24, 120, 5); B.rod('#b8c8d8', x + 24, 120, x + 24, 134, 5); B.disc('#d8504a', x - 7, 132, 4); B.disc('#3f7ac8', x + 8, 132, 4); }
+      for (let q = 0; q < 5; q++) { B.disc(ROOM_OUT, 250 + q * 13, 104, 11); B.disc('#f4f0e8', 250 + q * 13, 104, 10); B.disc('#a8c8d8', 250 + q * 13, 104, 6); } B.box('#a87848', 236, 114, 82, 6);
+      B.sign('WASH THE PLATES BEFORE THEY WASH YOU', 204, 160, 156, 11, '#fff4dc', '#5a3a50');
+      B.box('#d8e4ec', 404, 38, 84, 90); B.R('#8a9ab0', 446, 40, 2, 86); B.R('#5a6478', 440, 78, 3, 16); B.R('#5a6478', 451, 78, 3, 16); for (const [x, y, c] of [[414, 48, '#ffd35c'], [462, 52, '#ff8ab0'], [418, 100, '#6ad08a'], [466, 96, '#7ab8f0']]) B.box(c, x, y, 12, 10); void w;
+    }, live(B, t, kx, ky, w, lit) {
+      for (const [x, k] of [[125, 0], [155, 20]]) { const c = k ? '#5a8ac0' : '#d8604a'; B.box(c, x - 13, 104, 26, 18); const j = Math.round(Math.abs(Math.sin((t + k) / 7)) * 3); B.box(B.lit(c, 0.2), x - 14, 100 - j, 28, 4); for (let q = 0; q < 3; q++) { const f = ((t + k * 3 + q * 26) % 78) / 78; B.disc('rgba(255,255,255,' + (0.5 * (1 - f)).toFixed(2) + ')', x + Math.sin(f * 7 + q) * 6, 94 - f * 44, 3 + f * 6); } }
+      for (const x of [224, 354]) if ((t + x) % 34 < 18) B.R('#c8f0ff', x - 1, 136 + (t + x) % 34 * 3, 3, 6); const d = Math.sin(t / 30) * 26; B.ball('#ffd24a', 276 + d, 190, 9, 6); B.ball('#ffd24a', 283 + d, 181, 5); B.R('#f08a3c', 288 + d, 181, 4, 2); B.R(ROOM_OUT, 284 + d, 179, 1, 2); void lit;
+    }, front(B, t, kx, ky) {   /* the suds: they part where he wades */
+      B.R('rgba(130,214,240,.42)', 186, 204, 206, 20); for (let q = 0; q < 24; q++) { const x = 190 + q * 8.7, d = x - kx, near = ky > 194 && Math.abs(d) < 16, y = 204 + Math.sin(t / 22 + q * 1.7) * 2 + (near ? 7 : 0), r = 4 + (q * 5) % 4; B.disc('rgba(255,255,255,.92)', x, y, r); B.disc('rgba(200,236,255,.9)', x + 1, y + 1, r - 2); B.R('#ffffff', x - 2, y - 2, 2, 1); }
+      for (let q = 0; q < 7; q++) { const f = ((t + q * 31) % 150) / 150; B.disc('rgba(255,255,255,.35)', 200 + (q * 53) % 180 + Math.sin(f * 9 + q) * 5, 198 - f * 90, 2 + q % 3); }
+    } },
+    { c: [84, 103], still(B) {   /* the lunch belt and its hatch */
+      B.box('#a83c48', 18, 70, 232, 60); B.box('#ffe0a8', 26, 78, 216, 44); B.fade(28, 80, 212, 40, ['#ffcf88', '#ffefc8']); B.sign('ORDER UP', 98, 50, 74, 16, '#d8504a', '#fff6e4', 2); for (const x of [18, 128, 246]) B.R('#7a2434', x, 70, 5, 122);
+      B.box('#5a6478', 28, 190, 200, 3); for (let q = 0; q < 3; q++) B.R('#8a9ab0', 70 + q * 64 + 1, 66, 2, 48);
+    }, live(B, t, kx, ky, w, lit) {
+      B.box('#f4f0e8', 104, 90, 22, 32); B.ball('#e8bc98', 115, 84, 8); B.box('#ffffff', 106, 66 - (lit(0) ? 4 : 0), 18, 12); B.R(ROOM_OUT, 112, 84, 1, 2); B.R(ROOM_OUT, 118, 84, 1, 2); B.R('#c85a5a', 113, 88, 5, 1); const wave = (t >> 4) % 2 ? 4 : 0; B.R('#e8bc98', 98, 94 - wave, 6, 4); B.R('#e8bc98', 126, 98 - (4 - wave), 6, 4);
+      for (let q = 0; q < 3; q++) { const x = 72 + q * 64, k = lit(0, q), s = k ? Math.round(Math.sin(k * 50) * 4 * k) : 0, c = ['#ff9a5a', '#ffd35c', '#6ad08a'][q]; B.ball('#e0aa3c', x + s, 118, 8, 7); B.R('#ffe9a0', x - 9 + s, 123, 18, 3); B.disc('#8a5a1c', x - s, 128, 2); if (k) B.glow('rgba(255,220,130,.8)', x, 118, 34, k * 0.8); B.box(c, x - 9, 48, 18, 14); if (q === 0) { B.disc('#fff4dc', x, 55, 6, 3); B.R('#c8602c', x - 4, 54, 8, 2); } else if (q === 1) { B.poly('#fff0b0', [x - 6, 51, x + 6, 51, x, 61]); B.R('#d8504a', x - 1, 54, 2, 2); } else { B.box('#ff6a8a', x - 4, 52, 8, 7); } }
+      for (let q = 0; q < 4; q++) { const x = 30 + (t * 0.9 + q * 50) % 190; B.R('#c8d4dc', x, 186, 18, 2); if (q % 2) B.ball('#e8584a', x + 9, 181, 4); else { B.box('#ffd35c', x + 4, 180, 10, 5); } }
+    } },
+    { c: [239, 269], still(B) {
+      B.sign('KEEP YOUR TRAY LEVEL', 28, 60, 96, 15, '#fff4dc', '#8a3a48'); B.rod('#8a9ab0', 40, 75, 40, 192, 3); B.rod('#8a9ab0', 112, 75, 112, 176, 3);
+      B.rod('#8a9ab0', 130, 20, 440, 20, 3); for (const x of [150, 285, 420]) B.R('#8a9ab0', x, -176, 2, 196); for (let q = 0; q < 9; q++) { const x = 148 + q * 33; B.R('#8a9ab0', x, 22, 1, 6 + q % 3 * 3); B.ball(['#c8d4dc', '#e8a83c', '#d8604a'][q % 3], x, 34 + q % 3 * 3, 6); }
+      B.box('#c89058', 436, 138, 58, 54); B.sign('DRY!', 440, 146, 50, 16, '#4aa87a', '#ffffff', 2); for (const [x, c] of [[438, '#5a8ac0'], [458, '#d8604a'], [477, '#e8a83c']]) B.box(c, x, 126, 14, 12);
+    }, live(B, t) { for (let q = 0; q < 3; q++) { const x = 170 + q * 112, f = ((t + q * 40) % 120) / 120, y = 196 - Math.sin(Math.min(1, f * 2) * Math.PI) * 12; if (f < 0.5) B.ball('#ff8ab0', x, y, 3); } } }
+  ],
+  skin: [[57, 10, 58, 11, (B, w, h) => { B.R(ROOM_OUT, 0, 0, w, h); B.R('#b07c48', 1, 6, w - 2, h - 7); for (let y = 8; y < h - 2; y += 7) { B.R('#d8a468', 1, y, w - 2, 4); B.R('#8a5a34', 1, y + 4, w - 2, 1); } for (const x of [6, 16, 26]) { B.ball('#4a9a50', x, 5, 6, 5); B.R('#a8e07a', x - 3, 2, 1, 5); } B.R('#ffffff', 0, 0, w, 1); }],
+    [77, 10, 83, 12, ROOM_SKIN.body('#a8c4d0', 'DISHES')], [82, 13, 83, 13, ROOM_SKIN.body('#8aa4b4')]]
+};
+/* ---- 2-6: done ---- */
 /* (the longer levels: done) */
 const roomKept = { id: '', N: false, pics: new Map(), pens: {} };
 function roomPic(R, N, haze) {   /* the still part of one place: painted once, thrown away with the level */

@@ -769,7 +769,7 @@ window.KV_LOOKS.w02 = function (K) {
     P.R(OUT, 346, 190, 112, 70); P.fadeV(349, 193, 106, 64, ['#8ad0ec', '#d8f4ff'], 5); P.R('#fff4dc', 368, 226, 60, 31); P.R('#ff9ab8', 368, 226, 60, 7); P.poly('#ff9ab8', [372, 233, 380, 233, 376, 240]); P.poly('#ff9ab8', [396, 233, 406, 233, 401, 243]); for (let q = 0; q < 4; q++) { P.R('#5a9ad0', 376 + q * 14, 214, 3, 12); P.R('#ffc23c', 376 + q * 14, 210, 3, 4); } P.text('FOR 8TH BIRTHDAY', 370, 198, '#3f6a9c'); for (let q = 0; q < 9; q++) P.poly('#ffffff', [350 + q * 12, 193, 358 + q * 12, 193, 354 + q * 12, 200 + q % 3 * 2]);
     P.R(OUT, 30, 226, 130, 70); P.fadeV(33, 229, 124, 64, ['#8a5a4c', '#c88a5c'], 5); const r = rnd(8); for (let q = 0; q < 40; q++) { const x = 44 + r(100), y = 288 - r(24); P.ln('#d8e4ec', x, y, x + r(-14, 14), y - 8 - r(6), 2); P.oval('#f4f8fc', x, y, 3, 2); } P.text('LOST SPOONS', 74, 236, '#ffe9b0'); P.dark(w / 2, h, w * 0.8, 0.5, 160);
   }
-  const RAMP = (tx) => (tx >= 14 && tx <= 21) || (tx >= 28 && tx <= 40) || (tx >= 85 && tx <= 88) || (tx >= 100 && tx <= 101) || (tx >= 136 && tx <= 150) || (tx >= 156 && tx <= 160) || (tx >= 167 && tx <= 168);
+  const RAMP = (tx) => (tx >= 14 && tx <= 21) || (tx >= 28 && tx <= 40) || (tx >= 135 && tx <= 138) || (tx >= 150 && tx <= 151) || (tx >= 186 && tx <= 200) || (tx >= 206 && tx <= 210) || (tx >= 217 && tx <= 218) || (tx >= 245 && tx <= 246);
   const cafeTile = (() => { const st = tiles.stone({ stone: '#3f7f8a', top: '#fff0d0', brick: '#f0884a', shelf: '#b8ccd8', legs: '#7a94ac' }); return (P, t, tx, ty, i) => {
     if (t === 2) {   /* a pile of lunch trays */
       P.R(OUT, 0, 0, 16, 16); for (let q = 0; q < 3; q++) { const c = ['#f0884a', '#4ab8a8', '#ffc84a'][(q + tx) % 3], y = q * 5; P.R(c, 0, y, 16, 5); P.R(lit(c, 0.55), 0, y, 16, 1); P.R(lit(c, -0.25), 0, y + 3, 16, 1); P.R(OUT, 0, y + 4, 16, 1); P.R(lit(c, -0.45), 5, y + 2, 6, 1); } P.R(OUT, 0, 15, 16, 1); return; }
@@ -791,17 +791,17 @@ window.KV_LOOKS.w02 = function (K) {
     shafts: [{ p: 0.45, w: 1100, list: [[22, 24, 192, 44, 70, '#fff0b8', 0.2], [80, 24, 192, 34, 70, '#fff0b8', 0.18], [130, 24, 192, 44, 70, '#fff0b8', 0.2], [188, 24, 192, 34, 70, '#fff0b8', 0.18]] }],
     tile: cafeTile, caps: (tx) => (RAMP(tx) ? ['#f4884a', '#ffe0b8', '#8a3a34', 5] : ['#fff4dc', '#ffffff', OUT, 6]), under: { w: 500, paint: cafeUnder },
     dress: [
-      { at: [7, 9, 12, 9], m: [0, 0, 0, 32], paint: lunchTable }, { at: [67, 9, 71, 9], m: [0, 0, 0, 32], paint: lunchTable },
+      { at: [7, 9, 12, 9], m: [0, 0, 0, 32], paint: lunchTable }, { at: [117, 9, 121, 9], m: [0, 0, 0, 32], paint: lunchTable },
       jello(57, 9, '#5ad06a'), jello(59, 7, '#ffb83c'), jello(61, 5, '#ff5a7a'),
-      { at: [62, 3, 66, 9], deco: true, m: [2, 0, 2, 0], paint(P, w, h) {   /* the hatch: ORDER UP */
+      { at: [112, 3, 116, 9], deco: true, m: [2, 0, 2, 0], paint(P, w, h) {   /* the hatch: ORDER UP */
         P.R(OUT, -2, 6, w + 4, h - 8); P.R('#e8504a', -1, 7, w + 2, h - 10); P.R('#ffa890', -1, 7, w + 2, 1); P.R('#fff4dc', 4, 12, w - 8, 17); P.big('ORDER', 11, 17, '#c83c3c'); P.big('UP', 50, 17, '#c83c3c'); P.R(OUT, 5, 34, w - 10, 50); P.fadeV(6, 35, w - 12, 48, ['#ffb45c', '#ffe9b0'], 5); P.R('#c88a58', 6, 35, 6, 48); P.R('#c88a58', w - 12, 35, 6, 48); P.disc('#e0588a', 40, 74, 13); P.disc('#ff8ab0', 38, 70, 9); P.disc('#ffe4ec', 35, 66, 3); P.R('#a8c0d0', 24, 78, 33, 5); P.disc('#f0c04a', 62, 80, 4); P.R(OUT, 61, 74, 2, 2); P.R(OUT, -4, 84, w + 8, 8); P.R('#c8d8e4', -3, 85, w + 6, 6); P.R('#ffffff', -3, 85, w + 6, 1); P.R('#a83440', -1, 92, w + 2, h - 95); for (let q = 0; q < w; q += 12) P.R('#8a2838', q, 94, 1, h - 98);
       } },
-      { at: [116, 7, 121, 7], m: [0, 120, 0, 4], paint(P, w, h) { for (const x of [8, w - 12]) { P.R(OUT, x - 1, -120, 5, 120); P.R('#8aa4b8', x, -120, 3, 120); P.R('#ffffff', x, -120, 1, 120); } P.R(OUT, 0, 0, w, 16); P.R('#4ab07a', 1, 1, w - 2, 14); P.R('#d0ffd8', 1, 1, w - 2, 2); P.R('#2f7a58', 1, 12, w - 2, 3); P.R('#ffffff', 0, 0, w, 1); P.big('SALAD', 28, 5, '#ffffff', 1, true); for (const x of [10, 78]) { P.disc('#ff6a5a', x + 4, 8, 3); P.R('#d0ffd8', x + 3, 4, 3, 2); } P.R('rgba(216,248,255,.55)', 2, 16, w - 4, 3); P.R('#ffffff', 2, 19, w - 4, 1); } },
-      { at: [123, 10, 128, 11], paint(P, w, h) {   /* the counter where they serve */
+      { at: [166, 7, 171, 7], m: [0, 120, 0, 4], paint(P, w, h) { for (const x of [8, w - 12]) { P.R(OUT, x - 1, -120, 5, 120); P.R('#8aa4b8', x, -120, 3, 120); P.R('#ffffff', x, -120, 1, 120); } P.R(OUT, 0, 0, w, 16); P.R('#4ab07a', 1, 1, w - 2, 14); P.R('#d0ffd8', 1, 1, w - 2, 2); P.R('#2f7a58', 1, 12, w - 2, 3); P.R('#ffffff', 0, 0, w, 1); P.big('SALAD', 28, 5, '#ffffff', 1, true); for (const x of [10, 78]) { P.disc('#ff6a5a', x + 4, 8, 3); P.R('#d0ffd8', x + 3, 4, 3, 2); } P.R('rgba(216,248,255,.55)', 2, 16, w - 4, 3); P.R('#ffffff', 2, 19, w - 4, 1); } },
+      { at: [173, 10, 178, 11], paint(P, w, h) {   /* the counter where they serve */
         P.R(OUT, 0, 0, w, h); P.R('#8aa4b8', 1, 6, w - 2, h - 7); P.fadeV(5, 9, w - 10, 14, ['#ffb45c', '#ffe9b0'], 3); P.R(OUT, 4, 8, w - 8, 1); for (const [x, c, d] of [[8, '#f0b83c', '#ffe08a'], [30, '#c85a4a', '#ff9a80'], [52, '#5ab04a', '#a8e07a'], [74, '#ff8ab0', '#ffd0dc']]) { P.R('#dcecf4', x - 1, 19, 17, 4); P.oval(c, x + 7, 18, 7, 4); P.oval(d, x + 5, 16, 4, 2); P.R('#dcecf4', x - 1, 20, 17, 2); } P.R('#e8504a', 1, 25, w - 2, 5); P.R('#ffa890', 1, 25, w - 2, 1); P.R('#dcecf4', 0, 0, w, 6); P.R('#ffffff', 0, 0, w, 2); P.R('#8aa4b8', 0, 5, w, 1); P.R(OUT, 0, 6, w, 1); P.R(OUT, 0, 0, 1, h); P.R(OUT, w - 1, 0, 1, h);
       } },
-      { at: [190, 7, 199, 11], deco: true, paint(P, w, h) { for (const x of [4, 74, w - 10]) { P.R('rgba(60,90,110,.85)', x, 8, 6, h - 8); P.R('rgba(168,192,208,.9)', x + 1, 8, 4, h - 8); P.R('rgba(236,246,252,.9)', x + 1, 8, 1, h - 8); } } }
-    ]
+      { at: [271, 7, 280, 11], deco: true, paint(P, w, h) { for (const x of [4, 74, w - 10]) { P.R('rgba(60,90,110,.85)', x, 8, 6, h - 8); P.R('rgba(168,192,208,.9)', x + 1, 8, 4, h - 8); P.R('rgba(236,246,252,.9)', x + 1, 8, 1, h - 8); } } }
+    ].concat(K.place('2-6'))
   };
 
   /* ======================= 2-7 THE COMPUTER LAB: the blinds are down, the pixels are out ======================= */

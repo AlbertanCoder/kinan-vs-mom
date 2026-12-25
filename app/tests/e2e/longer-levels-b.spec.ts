@@ -7,7 +7,8 @@ const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtoo
 /* parts: the new columns (docs/LEVEL-AUTHORING.md §4.4b); test: the flag in front of the test of skill, the last column of it; was: how long the robot needed before */
 type Level = { id: string; cols: number; parts: [number, number][]; flag: number; was: number; via?: number[][]; left?: string };
 const LEVELS: Level[] = [
-  { id: '2-5', cols: 291, parts: [[57, 118], [224, 263]], flag: 225, was: 15.9 }
+  { id: '2-5', cols: 291, parts: [[57, 118], [224, 263]], flag: 225, was: 15.9 },
+  { id: '2-6', cols: 297, parts: [[52, 101], [239, 269]], flag: 240, was: 18.1 }
 ];
 
 type Run = { sec: number; cleared: boolean; falls: number; deaths: number; hurt: number; passed: Record<string, number>; log: unknown[] };
