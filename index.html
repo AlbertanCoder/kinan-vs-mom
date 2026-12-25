@@ -1188,7 +1188,8 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .nyfilm{position:fixed;inset:0;background:#05060f;z-index:5;display:grid;place-items:center;cursor:pointer}.nyfilm canvas{width:min(100vw,180vh);height:auto;max-height:100vh;image-rendering:pixelated;object-fit:contain}
 .nysub{position:absolute;left:50%;transform:translateX(-50%);bottom:max(4vh,env(safe-area-inset-bottom));width:max-content;max-width:min(760px,90vw);text-align:center;color:#fff;font-size:clamp(16px,3.4vh,24px);line-height:1.3;font-weight:700;background:rgba(10,12,34,.82);border-radius:10px;padding:8px 14px}.nysub:empty{display:none}.nysub b{color:#ffd84a}
 .pad.nyunder .dpad,.pad.nyunderr .acts{opacity:.22;transition:opacity .2s}html.fill:has(.stage:is(.bosstalk,.bossmode) .bossline:not([hidden])) .keys{visibility:hidden}
-.nyfilm .nyskip{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));min-height:44px;font-size:15px}.nytap{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));color:rgba(255,255,255,.55);font-size:12px;letter-spacing:.06em}
+.nyfilm .nyskip{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));min-height:44px;font-size:15px}.nytap{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));color:#ffe9a8;background:rgba(10,12,34,.72);border-radius:8px;padding:6px 10px;font-size:14px;letter-spacing:.04em;pointer-events:none}
+.stage.s2play.nyeplay .bossline{font-size:clamp(13px,2vw,19px)!important;padding:5px 12px}.stage.s2play.nyeplay .toast{font-size:clamp(13px,1.9vw,18px)!important}
 .titlego .modebtn .mico{display:grid;place-items:center;width:58px}.titlego .modebtn .uipic{width:54px;height:54px}
 .titlego .modebtn small{font-weight:700}.titlego .xmasbtn small{white-space:normal;overflow:visible;text-overflow:clip}
 .titlego.two .titlerow,.titlego .titlerow{width:min(480px,100%);margin:0 auto}
@@ -3826,7 +3827,7 @@ function talkHash(who, text) { let h = 0x811c9dc5; const s = who + '|' + text; f
 function buildLevel(def) {
   if (typeof s2RopePad === 'function') s2RopePad(false);   /* (a new level: no rope buttons) */
   if (typeof s2DpadOn === 'function') s2DpadOn((def.world | 0) >= 12, isXmas(def.id));   /* Worlds 12-15: the cross. Christmas: the original's own big buttons */
-  el.stage.classList.toggle('xmasplay', isXmas(def.id));
+  el.stage.classList.toggle('xmasplay', isXmas(def.id)); el.stage.classList.toggle('nyeplay', isNye(def.id));
   const list = Array.isArray(def.areas) ? def.areas : [def];
   const cols = list.reduce((n, a) => n + a.cols, 0);
   /* Season 2 (2026-11-10): a tall level has `up` extra rows above row 0 (rows -up .. 14), stored like the Builder's tall
@@ -7172,6 +7173,7 @@ function arenaHud(A) {
 function arenaStart(A) {
   const b = A.boss;
   A.state = 'fight'; A.tries++;
+  if (isNye(L.levelId)) Story.stop();   /* (what was said on the way here is over) */
   arenaGate(A, 'L', true);
   A.shots = []; A.marks = []; A.ring = null; A.spawnQ = []; A.note = null; A.noteGot = false;
   /* the boss clears the room: a stray foe that wandered in is shooed out */
@@ -34401,10 +34403,16 @@ function nyeBeaten(id, sparklers) {
   const add = Math.max(0, Math.floor(Number(sparklers) || 0));
   progress.wallet = (progress.wallet || 0) + add; progress.totalCandles = (progress.totalCandles || 0) + add; save();
 }
+/* the map comes up under a thumb that is still hammering JUMP: nothing counts until it has been still for a moment */
+function nyeCalm() {
+  if (nyeCalm.off) nyeCalm.off(); let last = performance.now(); const T0 = last, all = ['keydown', 'pointerdown', 'mousedown', 'touchstart', 'click'];
+  const f = (e) => { const n = performance.now(), press = e.type !== 'click' && !(e.type === 'keydown' && e.repeat); if (n - last >= 700 || n - T0 > 12000) { nyeCalm.off(); return; } if (e.type === 'keydown' && !/^(Enter| |ArrowUp|z|x|c)$/i.test(e.key)) return; if (press) last = n; e.preventDefault(); e.stopImmediatePropagation(); };
+  all.forEach((q) => addEventListener(q, f, { capture: true, passive: false })); nyeCalm.off = () => { all.forEach((q) => removeEventListener(q, f, { capture: true })); nyeCalm.off = null; };
+}
 function nyeReturn(id) {
   const first = !nyeWon(id); nyeBeaten(id, got);
-  if (id === 'ny-6') { nyeFilm('ending', () => { progress.nye.end = 1; save(); nyeScreen({ won: id, first: first }); }); return; }
-  nyeScreen({ won: id, first: first });
+  if (id === 'ny-6') { nyeFilm('ending', () => { progress.nye.end = 1; save(); nyeCalm(); nyeScreen({ won: id, first: first }); }); return; }
+  nyeCalm(); nyeScreen({ won: id, first: first });
 }
 const nyeShown = () => NYE_LEVELS.filter(([id]) => nyeBuilt(id) && ((id !== 'ny-6' && id !== 'ny-8') || nyeCan(id)));
 function nyeSub() { const n = NYE_LEVELS.filter(([id]) => nyeWon(id)).length, a = nyeShown().length; return n ? n + ' of ' + a + ' put to bed' : 'New! Put the grown-ups to bed'; }
@@ -34480,6 +34488,7 @@ function nyeWords(s) {
 function nyeScreen(o) {
   if (!nyeOpen()) { titleScreen(); return; }
   o = o || {}; progress.nye = progress.nye || {};
+  if (!progress.nye.open && !o.won && !nyeScreen.film) { nyeScreen.film = 1; nyeOpening(() => { nyeScreen.film = 0; progress.nye.open = 1; save(); nyeCalm(); nyeScreen(o); }); return; }   /* the story starts before the map does */
   { const c = clearBank('nye'); if (c && !o.won) { o.won = c.won; o.first = true; } }
   if (!o.won) Story.stop(); else Story.q = [];
   const won = o.won || null, wonAt = won ? NYE_STOPS.indexOf(won) : -1;
@@ -34506,7 +34515,7 @@ function nyeScreen(o) {
       onPlay: (n, i, s) => {
         progress.nye.at = i; save(); AudioSys.init();
         const go = () => { if (!playLevel(s.id)) { nyeScreen(); return false; } xFlagBack(s.id); return true; };
-        if (s.id === 'ny-1' && !progress.nye.open) nyeOpening(() => { progress.nye.open = 1; save(); go(); }); else go();
+        go();
       },
       candles: () => progress.wallet || 0,
       celebrate: next, notice: o.notice || (won === 'ny-6' ? 'EVERYBODY IS BIG AGAIN!' + (nyeBuilt('ny-8') ? "  WAIT. WHOSE DOOR IS THAT?" : '') : won ? (won === 'ny-7' ? 'NOT ONE DROP!' : won === 'ny-8' ? 'HE WAS WEARING IT.' : won === 'ny-5' ? 'SHHH.' : 'ONE MORE ASLEEP!' + (won === 'ny-3' && nyeBuilt('ny-7') && !nyeWon('ny-7') ? '  A BONUS CLIMB IS OPEN TOO!' : '')) : null)
@@ -34978,6 +34987,8 @@ function nyDragon(x, y, open) { nfAt(x, y, 1, () => { const Q = (c, p) => { ctx.
 T4.spark = {
   make(t, o, tw) { t.W = o.wires.map(([a, b]) => { const p = o.nodes[a], q = o.nodes[b]; return { a: a, b: b, p: p, q: q, len: Math.hypot(q[0] - p[0], q[1] - p[1]) }; }); t.on = null; t.cd = 0; t.sw = {}; t.tail = []; t.rides = 0;
     const L0 = t.W.reduce((s, w) => s + w.len, 0); t.car = t4Pad(t, tw, 1.4, (m) => { m.off = true; if (!t.on) { const p = o.nodes[o.start]; m.x = t4X(t, p[0] - 0.7); m.y = t4Y(t, p[1] - 0.6); } }, (m, u) => { let s = u * L0; for (const w of t.W) { if (s <= w.len) { const k = s / w.len; m.x = t4X(t, lerp(w.p[0], w.q[0], k) - 0.7); m.y = t4Y(t, lerp(w.p[1], w.q[1], k) - 0.6); return; } s -= w.len; } }); },
+  /* a wire that can only end in the air is red all the way, so he can see it coming */
+  dead(t, w) { const cut = t.o.cut || [], go = (id, s) => { if (cut.includes(id)) return false; const o = t.W.filter((q) => q.a === id); return !o.length || o.some((q) => !s.includes(q) && go(q.b, s.concat([q]))); }; return w.dd === undefined ? (w.dd = !go(w.b, [w])) : w.dd; },
   open(t, w) { const d = (t.o.doors || {})[t.W.indexOf(w)]; return !d || !!t.sw[d]; },
   next(t, id, high) { const L1 = t.W.filter((w) => w.a === id && this.open(t, w)); if (L1.length < 2) return L1[0] || null; L1.sort((a, b) => (b.q[1] - b.p[1]) / b.len - (a.q[1] - a.p[1]) / a.len); return high ? L1[0] : L1[L1.length - 1]; },
   xy: (t, w, s) => [t4X(t, lerp(w.p[0], w.q[0], s / w.len)), t4Y(t, lerp(w.p[1], w.q[1], s / w.len))],
@@ -34992,7 +35003,7 @@ T4.spark = {
   },
   back(t, ox) {
     const o = t.o, Q = t.on, line = (w, c, lw, off) => { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(t4X(t, w.p[0]) - ox, t4Y(t, w.p[1]) + (off || 0)); ctx.lineTo(t4X(t, w.q[0]) - ox, t4Y(t, w.q[1]) + (off || 0)); ctx.stroke(); };
-    ctx.lineCap = 'round'; for (const w of t.W) line(w, '#0a0f1e', 7); for (const w of t.W) { const sh = !this.open(t, w), bad = (o.cut || []).includes(w.b); line(w, sh ? '#4a4660' : bad ? '#8a4a4a' : '#d9973a', 4); line(w, sh ? '#6a6480' : bad ? '#c86a6a' : '#ffcf7a', 1.2, -1); }
+    ctx.lineCap = 'round'; for (const w of t.W) line(w, '#0a0f1e', 7); for (const w of t.W) { const sh = !this.open(t, w), bad = this.dead(t, w); line(w, sh ? '#4a4660' : bad ? '#8a4a4a' : '#d9973a', 4); line(w, sh ? '#6a6480' : bad ? '#c86a6a' : '#ffcf7a', 1.2, -1); }
     /* the way he will take: it glows */
     if (Q) { const ahead = []; let id = Q.w.b, n = 0; ahead.push(Q.w); let w = this.next(t, id, !!input.jump); if (w) ahead.push(w); void n; for (const z of ahead) { line(z, 'rgba(160,225,255,.85)', 3); } }
     ctx.lineCap = 'butt';
@@ -35000,7 +35011,7 @@ T4.spark = {
       if (id === o.start) { nfBox('#e8ecf4', x - 10, y - 12, 20, 24); nfB('#1b1220', x - 5, y - 6, 3, 6); nfB('#1b1220', x + 2, y - 6, 3, 6); nfB('#1b1220', x - 2, y + 3, 4, 4); if (!Q && frame % 40 < 26) { nyBolt(x, y - 24, 1); } if (!Q && t.near) pzArrow(x, y - 34 + Math.sin(frame / 7) * 2, 'down', '#8ad0ff'); }
       else if ((o.cut || []).includes(id)) { for (let k = 0; k < 4; k++) nfB(['#ffd84a', '#ff5a5a', '#ffffff'][(k + (frame >> 2)) % 3], x + Math.cos(k * 1.6 + frame / 3) * 6 - 1, y + Math.sin(k * 1.6 + frame / 3) * 6 - 1, 3, 3); nfBox('#e8364b', x - 6, y - 24, 12, 12); pzT('X', x, y - 15, 7, '#ffffff', 'center', 0); }
       else if ((o.switches || []).includes(id)) { nfBox(t.sw[id] ? '#3fbf6a' : '#5a5470', x - 9, y - 9, 18, 18); nyBolt(x, y, 1); }
-      else if (outs > 1) { nfBox('#24406a', x - 6, y - 6, 12, 12); nfB('#8ad0ff', x - 3, y - 3, 6, 6); if (t.near && t.W.filter((w) => w.a === id && this.open(t, w)).length > 1) { pzT('JUMP', x, y - 24, 7, input.jump && Q ? '#7be3a3' : '#ffffff', 'center'); pzArrow(x, y - 14, 'up', input.jump && Q ? '#7be3a3' : '#ffd84a'); } }
+      else if (outs > 1) { nfBox('#24406a', x - 6, y - 6, 12, 12); nfB('#8ad0ff', x - 3, y - 3, 6, 6); if (t.near && t.W.filter((w) => w.a === id && this.open(t, w)).length > 1) { const no = this.dead(t, this.next(t, id, true)), ok = Q && !!input.jump !== no, w = no ? 'NO JUMP' : 'HOLD JUMP'; nfB('rgba(10,12,34,.82)', x - w.length * 3 - 4, y - 32, w.length * 6 + 8, 11); pzT(w, x, y - 24, 8, ok ? '#7be3a3' : no ? '#ffb0b0' : '#ffffff', 'center'); pzArrow(x, no ? y + 14 : y - 14, no ? 'down' : 'up', ok ? '#7be3a3' : '#ffd84a'); } }
       else { nfB('#0a0f1e', x - 4, y - 4, 8, 8); nfB('#c9d2de', x - 3, y - 3, 6, 6); } }
     for (const k in (o.doors || {})) { const w = t.W[k], sh = !this.open(t, w), x = Math.round(t4X(t, lerp(w.p[0], w.q[0], 0.35)) - ox), y = Math.round(t4Y(t, lerp(w.p[1], w.q[1], 0.35))); if (sh) { nfBox('#e8364b', x - 5, y - 11, 10, 22); nfB('#ffffff', x - 3, y - 2, 6, 3); } else { nfBox('#3fbf6a', x - 5, y - 19, 10, 6); nfBox('#3fbf6a', x - 5, y + 13, 10, 6); } }
   },
@@ -35267,7 +35278,7 @@ Object.assign(ARENA_LINES, {
 XF.brush = {
   TALL: 62,
   fresh(A) { const b = A.boss; b.y = A.floorY - this.TALL - b.h; b.x = (xfLo(A) + xfHi(A)) / 2 - b.w / 2; return { st: 'sit', t: 50, k: 0, bat: 3, sw: null, mints: [], foam: null, plug: null, side: 1, n: 0, pops: xfWon(A), arm: 0, shake: 0, sweeps: 0 }; },
-  sock: (A, d) => (d < 0 ? xfLo(A) + 12 : xfHi(A) - 12),
+  sock: (A, d) => (d < 0 ? xfLo(A) + 62 : xfHi(A) - 62),
   tick(A, b, ph, X) {
     const f = A.floorY, sl = xfSlow(A), lo = xfLo(A), hi = xfHi(A), mid = b.x + b.w / 2; xfClock(b); if (X.shake > 0) X.shake--;
     if (b.state === 'intro') { if (b.t <= 0) { b.state = 'pace'; X.t = 30; } }
@@ -35369,7 +35380,7 @@ Object.assign(ARENA_LINES, {
 XF.mud = {
   fresh(A) { const b = A.boss; b.y = A.floorY - b.h; b.x = A.homeX || xfHi(A) - 90; return { st: 'sit', t: 50, count: 0, c: 0, zone: 0, zx: (xfLo(A) + xfHi(A)) / 2, wave: null, small: [], mud: [], wash: xfWon(A), vx: 0, tx: 0, wheel: 0, horn: 0, puddles: [], misses: 0 }; },
   per: (A) => Math.round(43 * nyD(1, 1.12, 0.94) / (A.helped ? 0.9 : 1)), ZW: (A) => (A.helped || tough().soft ? 92 : 76),
-  next(A, X) { const lo = xfLo(A), hi = xfHi(A), c = (lo + hi) / 2, S = [c, lo + 84, hi - 84]; X.zone = (X.zone + 1) % 3; X.zx = S[X.zone]; },
+  next(A, X) { const lo = xfLo(A), hi = xfHi(A), c = (lo + hi) / 2, S = [c, lo + 106, hi - 106]; X.zone = (X.zone + 1) % 3; X.zx = S[X.zone]; },
   tick(A, b, ph, X) {
     const f = A.floorY, sl = xfSlow(A), lo = xfLo(A), hi = xfHi(A); xfClock(b); if (X.horn > 0) X.horn--; const mid = b.x + b.w / 2;
     if (b.state === 'intro') { if (b.t <= 0) { b.state = 'pace'; X.t = 20; } }
@@ -35557,7 +35568,7 @@ Object.assign(ARENA_LINES, {
    and The Look: stand still while she looks. 3 is no fight at all: he picks her up and walks. One button, ten quiet seconds, and the story */
 const NY_LULLABY = [60, 60, 67, 67, 69, 69, 67, 0, 65, 65, 64, 64, 62, 62, 60, 0, 67, 67, 65, 65, 64, 64, 62, 0, 67, 67, 65, 65, 64, 64, 62, 0, 60, 60, 67, 67, 69, 69, 67, 0, 65, 65, 64, 64, 62, 62, 60, 0];
 XF.bed = {
-  bed: (A) => xfHi(A) - 58, tap: (A) => xfLo(A) + 34, spots: (A) => [xfLo(A) + 44, (xfLo(A) + xfHi(A)) / 2 - 10],
+  bed: (A) => xfHi(A) - 92, tap: (A) => xfLo(A) + 72, spots: (A) => [xfLo(A) + 78, (xfLo(A) + xfHi(A)) / 2 - 6],
   fresh(A) { const b = A.boss; b.x = this.bed(A) - b.w / 2; b.y = A.floorY - 22 - b.h; if (L) { L.nyAlone = false; } const w = xfWon(A); return { st: 'sit', t: 50, k: 0, socks: [], marks: null, glass: false, got: 0, seen: 0, look: 0, won: w, hp: 3, u: 0, said: 0, note: 0, hop: 0, spill: 0, dim: 0, caught: 0 }; },
   tick(A, b, ph, X) {
     const f = A.floorY, lo = xfLo(A), hi = xfHi(A), sl = xfSlow(A), pc = xfPc(), won = xfWon(A), bed = this.bed(A); xfClock(b); L.nyAlone = X.st !== 'carry' && X.st !== 'tuck'; X.hop++;
@@ -35813,12 +35824,13 @@ function nyeFilm(name, done, from) {
   showScreen('<div class="nyfilm" id="nyFilm" role="region" aria-label="A scene of the story"><canvas id="nyCv" width="432" height="240"></canvas><div class="nysub" id="nySub" aria-live="polite"></div><button class="btn nyskip" id="nySkip" type="button">SKIP ⏭</button><div class="nytap" id="nyTap">TAP FOR THE NEXT PART</div></div>');
   el.screen.classList.add('owmode'); curScreen = 'nyfilm';
   const cvs = $('#nyCv'), g = cvs.getContext('2d'), sub = $('#nySub'); g.imageSmoothingEnabled = false;
-  const F = NYF.on = { name: name, i: (from || 0) - 1, t: 0, k: 0, over: false, last: 0, subUntil: 0, now: 0, scene: null, log: [], S: null, raf: 0, scenes: scenes };
+  const F = NYF.on = { name: name, i: (from || 0) - 1, t: 0, k: 0, over: false, press: performance.now(), last: 0, subUntil: 0, now: 0, scene: null, log: [], S: null, raf: 0, scenes: scenes };
   const keepP = P, keepL = L, keepCam = camX, keepF = frame;
   Object.assign(STORY.lines, NYE_LINES); VO.warm(Object.keys(NYE_LINES).filter((k) => k.startsWith(name === 'opening' ? 'no_' : 'ne_')).map((id) => lineClip(NYE_LINES[id])));
   F.say = (id) => { const d = NYE_LINES[id]; if (!d) return; F.log.push(id); const html = '<b>' + escAttr(d[0]) + ':</b> ' + escAttr(d[1]); VO.playFile(lineClip(d), { html: html, who: whoOfVoice(d[0]) }); sub.innerHTML = html; F.talk = d[0]; F.subUntil = F.now + Math.max(1.4, lineSecs(d)); };
   F.next = () => { F.i++; F.t = 0; F.k = 0; if (F.i >= scenes.length) { F.end(false); return; } F.scene = scenes[F.i]; F.S = {}; if (F.scene.music !== undefined) { Music.stop(); if (F.scene.music) Music.play(F.scene.music); } if (F.scene.start) F.scene.start(F.S); };
-  F.hop = () => { if (F.over || F.now - (F.hopAt || -9) < 0.35) return; F.hopAt = F.now; VO.stop(); F.subUntil = 0; sub.textContent = ''; F.next(); };
+  F.hop = () => { const n = performance.now(), calm = n - F.press; F.press = n; if (F.over || calm < 700 || F.now < 0.7) return;   /* (who still hammers JUMP from the game before it never skips a scene: only a tap after a quiet moment does) */
+    VO.stop(); F.subUntil = 0; sub.textContent = ''; F.next(); };
   F.end = (quiet) => { if (F.over) return; F.over = true; cancelAnimationFrame(F.raf); removeEventListener('keydown', F.key, true); VO.stop(); Music.stop(); NYF.on = null; frame = keepF; P = keepP; camX = keepCam; void keepL; if (!quiet) done(); };
   F.step = (dt) => {   /* one picture; tests call it with their own dt */
     if (F.over) return; F.now += dt; F.t += dt; const q = F.scene;
@@ -35835,7 +35847,8 @@ function nyeFilm(name, done, from) {
   addEventListener('keydown', F.key, true);
   $('#nySkip').addEventListener('click', (e) => { e.stopPropagation(); SFX.click(); F.end(false); });
   $('#nyFilm').addEventListener('pointerdown', (e) => { if (e.target.id !== 'nySkip') F.hop(); });
-  F.next(); F.raf = requestAnimationFrame(loop);
+  F.next(); if (from) { F.t = 1.9; while (F.scene.at && F.k < F.scene.at.length && F.scene.at[F.k][0] < 1.9) F.k++; }   /* (the 3D part has just said the first line) */
+  F.raf = requestAnimationFrame(loop);
 }
 const nfE = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), nfM = (a, b, u) => a + (b - a) * u, nfU = (t, a, b) => nfE((t - a) / (b - a));
 const NYE_LINES = {};

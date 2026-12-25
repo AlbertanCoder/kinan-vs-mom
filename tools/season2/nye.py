@@ -27,7 +27,7 @@ Act.highblock = highblock_ny
 _act = Level.act
 def act_ny(self, name):
     a = _act(self, name)
-    if len(self.acts) == 1 and getattr(self, 'spawn_col', 0): a.cps[0][0] = self.spawn_col - 2
+    if len(self.acts) == 1 and getattr(self, 'spawn_col', 0): a.cps[0][0] = self.spawn_col - 2; a.flat0 = [[0, 14]]   # (level ground under his first steps: he starts on it, not in it)
     return a
 Level.act = act_ny
 def floor(a, n, **k): x = a.c; a.run(n, foes=0, cand=False, **k); return x
