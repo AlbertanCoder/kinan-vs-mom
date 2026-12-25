@@ -67,16 +67,22 @@ window.__explore = (lvl, a0, a1) => {
     const { P, L } = k.petWorld(), W = L.w, at = (g) => [g % W, Math.floor(g / W)], inside = ([x]) => x >= a0 && x <= a1;
     const seen = new Set(), q = [], movers = () => (L.tw ? L.tw.movers.filter((m) => m.kind === 'pad' || m.kind === 'neon') : []);
     const note = () => { const m = P.rideM, i = m ? movers().indexOf(m) : -1, x = Math.floor((P.x + P.w / 2) / 16), y = Math.floor((P.y + P.h - 1) / 16), id2 = i >= 0 ? 'm' + i : `${x},${y}`; if (inside([x]) && !seen.has(id2)) { seen.add(id2); q.push([P.x, P.y, i]); } };
+    const mx = (m) => (m.x == null ? m.x0 : m.x), my = (m) => (m.y == null ? m.y0 : m.y);
     const S = (n, h) => { for (let i = 0; i < n; i++) { P.inv = 9e9; P.hp = P.max; k.step(1, i ? { ...h, tapJump: false, tapFire: false } : h); if (P.dead || P.y > 222) return false; if (P.onGround) note(); } return true; };
     const N = { right: false, left: false, jump: false, down: false }, R = { ...N, right: true }, Lf = { ...N, left: true }, up = { jump: true, tapJump: true }, hold = { jump: true };
     k.place(a0 * 16 + 3, 160); S(20, N);
     const boards = [...L.boards].map(at), slabs = [...L.slabs.keys()].map(at), springs = []; L.g.forEach((t, g) => { if (t === 6) springs.push(at(g)); });
     const near = (list, x, y, d) => list.some(([a, b]) => Math.abs(a - x) <= d && Math.abs(b - y) <= 3), gifts = Object.keys(L.gifts).map(Number);
-    while (q.length) {
-      const [x, y, mi] = q.shift(), tx = Math.floor((x + 5) / 16), ty = Math.floor((y + P.h - 1) / 16), go = [], mvNear = movers().some((m) => Math.abs(m.x - x) < 130), waits = mi >= 0 || mvNear ? [0, 25, 50, 75, 100, 125] : [0];
+    /* what is still lying about: nothing any more = he has been everywhere that matters */
+    const found = () => { const cs = k.petWorld().candles.map((c) => ({ c, at: [Math.floor(c.x / 16), Math.floor(c.y / 16)] })).filter((o) => inside(o.at)), miss = cs.filter((o) => !o.c.got && !o.c.gold).map((o) => o.at), left = gifts.filter((g) => L.g[g] === 3 && inside(at(g))).map((g) => [...at(g), L.gifts[g]]);
+      return { spots: seen.size, movers: movers().length, onMovers: [...seen].filter((s) => s[0] === 'm').length, candles: cs.length, missedCandles: miss, missedGifts: left, boards: [...L.boards].map(at).filter(inside), slabs: [...L.slabs.keys()].map(at).filter(inside) }; };
+    const done = () => { const f = found(); return !(f.missedCandles.length + f.missedGifts.length + f.boards.length + f.slabs.length); };
+    while (q.length && !done()) {
+      const [x, y, mi] = q.shift(), tx = Math.floor((x + 5) / 16), ty = Math.floor((y + P.h - 1) / 16), go = [], mvNear = movers().some((m) => Math.abs(mx(m) - x) < 130), waits = mi >= 0 || mvNear ? (movers().some((m) => m.kind === 'neon') ? [0, 65, 130, 195] : [0, 25, 50, 75, 100, 125]) : [0];
       for (const D of [R, Lf]) {
         go.push(() => S(26, D)); for (const r of [0, 14]) for (const h of [5, 26]) go.push(() => S(r, D) && S(1, { ...D, ...up }) && S(h, { ...D, ...hold }) && S(56 - h, D));
         go.push(() => S(1, { ...N, ...up }) && S(10, { ...N, ...hold }) && S(12, { ...D, ...hold }) && S(30, D));
+        if (mi >= 0) go.push(() => S(70, D), () => S(7, D) && S(1, { ...D, ...up }) && S(26, { ...D, ...hold }) && S(34, D));
         if (mvNear) for (const h of [6, 12, 18]) go.push(() => S(1, { ...D, ...up }) && S(h, { ...D, ...hold }) && S(40, { ...N, ...hold }));
         if (near(boards, tx, ty, 2)) go.push(() => S(1, D) && S(1, { ...N, tapFire: true }) && S(16, N) && S(40, D));
         if (near(springs, tx, ty, 3)) for (const a of [8, 14, 20, 26, 32, 38, 46]) for (const E of [R, Lf, N]) go.push(() => S(1, { ...D, ...up }) && S(a, { ...D, ...hold }) && S(46 - a, N) && S(a % 4 ? 60 : 84, E));
@@ -84,8 +90,9 @@ window.__explore = (lvl, a0, a1) => {
       go.push(() => S(1, { ...N, ...up }) && S(20, { ...N, ...hold }) && S(24, N));
       if (near(slabs, tx, ty, 1)) go.push(() => S(1, { ...N, ...up }) && S(14, { ...N, ...hold }) && S(50, { ...N, down: true }) && S(4, N));
       for (const f of go) for (const wt of waits) {
-        const m = mi >= 0 ? movers()[mi] : null; if (m) { if (m.off) { P.x = 3; k.step(200, N); } k.place(m.x + m.w / 2 - 5, m.y - 16); P.rideM = m; } else k.place(x, y); P.vx = 0; P.springy = false; P.slam = null; if (wt && !S(wt, N)) continue; f(); }
+        if (wt) { P.rideM = null; k.place(a0 * 16 + 3, 160); L.tw.t += wt; S(2, N); }   /* (the machines go by the clock of the level) */
+        const m = mi >= 0 ? movers()[mi] : null; if (m) { if (m.off) { P.x = 3; k.step(200, N); } k.place(mx(m) + m.w / 2 - 5, my(m) - 16); P.rideM = m; } else { P.rideM = null; k.place(x, y); } P.vx = 0; P.springy = false; P.slam = null; { const no = document.getElementById('glitchyNo'); if (no && no.offsetParent) no.click(); }   /* Glitchy asks after a few falls: no, thank you */
+        f(); }
     }
-    const cs = k.petWorld().candles.map((c) => ({ c, at: [Math.floor(c.x / 16), Math.floor(c.y / 16)] })).filter((o) => inside(o.at));
-    return { spots: seen.size, movers: movers().length, onMovers: [...seen].filter((s) => s[0] === 'm').length, candles: cs.length, missedCandles: cs.filter((o) => !o.c.got && !o.c.gold).map((o) => o.at), missedGifts: gifts.filter((g) => L.g[g] === 3 && inside(at(g))).map((g) => [...at(g), L.gifts[g]]), boards: [...L.boards].map(at).filter(inside), slabs: [...L.slabs.keys()].map(at).filter(inside) };
+    return found();
 };

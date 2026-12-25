@@ -13132,7 +13132,7 @@ FUN_BACK['1-4'] = [
         the scenery of the new part, for both looks from one drawing: B is roomPen() below, B.N says it is the new look (things get a dark
         outline and painted light there; the original look stays flat). still() is drawn once and kept, live() every frame: x 0 is the first
         column's left edge, y as in the level; kx, ky: where Kinan is in it; lit(k, n): 1 .. 0 after box n of `play` k was touched,
-        lit.n(k): how many of them so far. front(): like live(), in front of him (foam he sinks into).
+        lit.n(k): how many of them so far, lit.has(k, n): is n one of them. front(): like live(), in front of him (foam he sinks into).
    ============================================================ */
 const PLAY_SOUND = {
   ding: () => { AudioSys.tone(1319, 0.3, { type: 'triangle', vol: 0.13 }); AudioSys.tone(1760, 0.4, { type: 'triangle', vol: 0.07, at: 0.05 }); },
@@ -13277,6 +13277,35 @@ LONG_ROOMS['2-6'] = {
     [77, 10, 83, 12, ROOM_SKIN.body('#a8c4d0', 'DISHES')], [82, 13, 83, 13, ROOM_SKIN.body('#8aa4b4')]]
 };
 /* ---- 2-6: done ---- */
+/* ---- 2-7 ---- */
+LONG_ROOMS['2-7'] = {
+  haze: ['#1c2a60', 0.14], old: ['#141c34', 0.2],
+  rooms: [
+    { c: [54, 86], still(B) {   /* THE BIG KEYBOARD: the screen, the desk it all lies on, a mug as high as a door */
+      B.ln('#8a94b4', 88, 178, 96, 150, 3); B.ln('#8a94b4', 96, 150, 150, 158, 3);
+      B.box('#c8d0e4', 164, 6, 308, 118); B.box('#141a44', 174, 14, 288, 98); B.R('#98a4c4', 290, 124, 56, 28); B.box('#c8d0e4', 262, 150, 112, 10); B.R('#4affa0', 452, 116, 6, 3);
+      B.box('#e0705a', 28, 132, 34, 54); B.rod('#e0705a', 64, 144, 74, 150, 4); B.rod('#e0705a', 74, 150, 64, 168, 4); B.text('CODE', 31, 150, '#fff4dc', 2);
+      B.box('#ffd84a', 480, 70, 34, 34); B.text('ESC?', 485, 78, '#7a4a1c', 1); B.text('NO!', 485, 90, '#7a4a1c', 2); void 0;
+    }, live(B, t, kx, ky, w, lit) {
+      const WORD = 'HELLOKINAN', won = lit(0) > 0; for (let q = 0; q < 10; q++) { const x = 184 + (q > 4 ? 62 + (q - 5) * 27 : q * 20) - (q > 4 ? 44 : 0), X = q < 5 ? 186 + q * 22 : 316 + (q - 5) * 26, on = lit.has(0, q), k = lit(0, q); void x; if (on) B.text(WORD[q], X, 30 - Math.round(k * 5), won && (t >> 3) % 2 ? '#ffffff' : ['#4affa0', '#4ad8ff', '#ff5ac8', '#ffd84a'][q % 4], q < 5 ? 5 : 6); else B.R('#3a4a8c', X, 58, q < 5 ? 14 : 17, 3); }
+      const P1 = [[230, 88], [318, 88], [400, 88]]; for (let q = 0; q < 3; q++) { const [x, y] = P1[q], on = lit.has(1, q), j = Math.round(lit(1, q) * 5); B.R('#3a4a8c', x - 14, 106, 28, 1); if (!on) continue; if (q === 0) { for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2; B.poly('#ffd84a', [x, y - j, x + Math.cos(a - 0.6) * 6, y - j + Math.sin(a - 0.6) * 6, x + Math.cos(a) * 14, y - j + Math.sin(a) * 14, x + Math.cos(a + 0.6) * 6, y - j + Math.sin(a + 0.6) * 6]); } } else if (q === 1) { B.disc('#ff5a7a', x - 5, y - 4 - j, 6); B.disc('#ff5a7a', x + 5, y - 4 - j, 6); B.poly('#ff5a7a', [x - 11, y - 2 - j, x + 11, y - 2 - j, x, y + 12 - j]); } else { B.R('#c88a58', x - 12, y - j, 24, 12); B.R('#ff8ab0', x - 12, y - 4 - j, 24, 6); B.R('#ffffff', x - 12, y - 5 - j, 24, 2); B.R('#fff4dc', x - 1, y - 12 - j, 3, 7); B.R('#ffd84a', x - 1, y - 16 - j, 3, 4); } }
+      if ((t >> 5) % 2 && !won) B.R('#ffffff', 176 + 8, 22, 3, 3);
+    }, front(B, t, kx, ky, w, lit) {   /* the keys go down under his feet */
+      B.R(ROOM_OUT, 156, 176, 328, 14); B.R('#8a96c0', 156, 188, 328, 3); for (let q = 0; q < 10; q++) { const x = 160 + q * 32, dn = kx >= x && kx < x + 32 && ky > 170 ? 3 : 0, c = ['#4affa0', '#4ad8ff', '#ff5ac8', '#ffd84a'][q % 4], k = lit(0, q); B.R('#7a86b4', x + 1, 178, 30, 11); B.R('#e8ecfa', x + 1, 176 + dn, 30, 8); B.R('#ffffff', x + 1, 176 + dn, 30, 1); B.R('#b4bcd8', x + 1, 183 + dn, 30, 1); if (k > 0) B.R(c, x + 1, 176 + dn, 30, 2); B.text('HELLOKINAN'[q], x + 14, 178 + dn, '#24305c'); }
+    } },
+    { c: [87, 97], still(B) { B.sign('INVADER! BONK IT!', 24, 60, 126, 14, '#ff5ac8', '#ffffff', 1); for (const x of [38, 136]) B.rod('#8a94b4', x, -176, x, 59, 2); }, live(B, t) { for (let q = 0; q < 4; q++) { const x = 20 + q * 40 + Math.sin(t / 30) * 10, y = 20 + (q % 2) * 6, c = ['#4affa0', '#4ad8ff', '#ffd84a', '#b478ff'][q], a = (t >> 4) % 2; ['0110110', '0111110', '1101011', '1111111', a ? '1010101' : '0101010'].forEach((r, b) => { for (let i = 0; i < 7; i++) if (r[i] === '1') B.R(c, x + i * 2, y + b * 2, 2, 2); }); } } },
+    { c: [98, 113], still(B) {   /* the server box, and what hums under it */
+      B.fade(4, 194, 216, 30, ['#101a3c', '#0a1028']); for (const [c, y] of [['#4affa0', 198], ['#ff5ac8', 202], ['#4ad8ff', 206]]) B.R(c, 20, y, 190, 1); B.sign('CABLES', 184, 128, 42, 14, '#ffd84a', '#3a2a10'); B.poly('#ffd84a', [198, 144, 212, 144, 212, 152, 218, 152, 205, 166, 192, 152, 198, 152]);
+    }, live(B, t) { for (let q = 0; q < 6; q++) { const x = 20 + (t * (1 + q % 3 * 0.5) + q * 47) % 190; B.R('#ffffff', x, 197 + (q % 3) * 4, 5, 3); } } },
+    { c: [249, 276], still(B) {   /* LOADING */
+      B.box('#c8d0e4', 128, 18, 236, 62); B.box('#141a44', 134, 24, 224, 48); B.rod('#8a94b4', 170, -176, 170, 17, 3); B.rod('#8a94b4', 322, -176, 322, 17, 3);
+      B.box('#5a6ca4', 22, 92, 74, 22); B.text('WAIT FOR', 27, 97, '#d8ffe8'); B.text('THE LIGHT', 27, 105, '#d8ffe8'); B.rod('#8a94b4', 58, 115, 58, 192, 3);
+    }, live(B, t, kx, ky, w, lit) { const n = lit.n(2), won = lit(2) > 0; B.text(n > 3 ? 'DONE!' : 'LOADING' + '...'.slice(0, (t >> 4) % 4), 144, 30, won && (t >> 3) % 2 ? '#ffffff' : '#4affa0', 2); B.R('#4ad8ff', 143, 45, 206, 18); B.R('#0c1230', 145, 47, 202, 14); for (let q = 0; q < Math.max(n * 5, 1 + (t >> 5) % 2); q++) B.R(['#4affa0', '#4ad8ff', '#ff5ac8', '#ffd84a'][Math.floor(q / 5) % 4], 147 + q * 10, 49, 8, 10); B.text(['0', '33', '66', '99', '100'][Math.min(4, n)], 316, 30, '#ffd84a', 2); } }
+  ],
+  skin: [[58, 11, 59, 11, (B, w, h) => { B.R(ROOM_OUT, 0, 2, w, h - 2); B.R(ROOM_OUT, 3, 0, w - 6, 3); B.R('#e0e6f6', 1, 3, w - 2, h - 5); B.R('#ffffff', 3, 1, w - 6, 2); B.R('#98a4c8', 1, h - 5, w - 2, 3); B.R('#5a6894', 21, 1, 1, 8); B.R('#ff5ac8', 24, 4, 3, 4); B.disc('#4affa0', 6, 8, 1); }],
+    [100, 11, 107, 11, ROOM_SKIN.body('#4a5c9c')], [102, 10, 105, 10, ROOM_SKIN.body('#6a84c8', 'SERVER')]]
+};
+/* ---- 2-7: done ---- */
 /* (the longer levels: done) */
 const roomKept = { id: '', N: false, pics: new Map(), pens: {} };
 function roomPic(R, N, haze) {   /* the still part of one place: painted once, thrown away with the level */
@@ -13286,7 +13315,7 @@ function roomPic(R, N, haze) {   /* the still part of one place: painted once, t
 }
 function roomDraw(R, N, haze, x, front) {   /* x: its left edge on the screen; front: what is in front of him */
   if (R.still && !front) ctx.drawImage(roomPic(R, N, haze), x - 32, -ROOM_UP);
-  const go = front ? R.front : R.live; if (!go) return; const F = L.fun && L.fun.play, lit = (k, n) => { const Q = F && F[k]; return !Q ? 0 : n == null ? Math.min(1, Q.won / 60) : (Q.lit[n] || 0) / 60; }; lit.n = (k) => (F && F[k] ? F[k].won ? F[k].at.length : F[k].seen.size : 0);
+  const go = front ? R.front : R.live; if (!go) return; const F = L.fun && L.fun.play, lit = (k, n) => { const Q = F && F[k]; return !Q ? 0 : n == null ? Math.min(1, Q.won / 60) : (Q.lit[n] || 0) / 60; }; lit.n = (k) => (F && F[k] ? F[k].won ? F[k].at.length : F[k].seen.size : 0); lit.has = (k, n) => !!(F && F[k] && (F[k].won || F[k].seen.has(n)));
   const key = (N ? 'n' : 'o') + (front ? 'f' : ''), pen = roomKept.pens[key] && roomKept.pens[key].g === ctx && roomKept.pens[key].id === L.levelId ? roomKept.pens[key] : (roomKept.pens[key] = Object.assign(roomPen(ctx, N, front ? null : haze), { id: L.levelId }));
   ctx.save(); ctx.translate(x, 0); go(pen, reduced ? 0 : frame, P.x + P.w / 2 - R.c[0] * T, P.y + P.h, (R.c[1] - R.c[0] + 1) * T, lit); ctx.restore();
 }
