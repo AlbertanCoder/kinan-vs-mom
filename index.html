@@ -1150,7 +1150,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .gpic .fig{width:calc(var(--w)*var(--z)*1px);height:calc(var(--h)*var(--z)*1px)}.gpic .ride{width:min(94%,calc(var(--ph) + 8px));height:auto;max-height:var(--ph);object-fit:contain;object-position:50% 100%;margin-bottom:-6px}
 .gcast b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em}.gcast small{font:600 14px/1.2 var(--read);color:#dcdaf0;padding:0 4px}
 .mbig.ghome{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));max-height:none}:is(.screen) .mitem.c-go{--c:var(--gold);color:#241a05}
-.bfolders.bktabs{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}@media (max-width:560px){.bfolders.bktabs{grid-template-columns:repeat(2,minmax(0,1fr))}}.partyh{align-self:center;font:400 17px/1.1 var(--display);color:var(--gold);margin-right:4px}.bnew{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.bnew>b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:150px}.bnew .btn{min-height:48px;margin:0}
+.bfolders.bktabs{grid-template-columns:repeat(5,minmax(0,1fr));margin:0}@media (max-width:560px){.bfolders.bktabs{grid-template-columns:repeat(2,minmax(0,1fr))}.bfolders .bktab:last-child{grid-column:1/-1}}.partyh{align-self:center;font:400 17px/1.1 var(--display);color:var(--gold);margin-right:4px}.bnew{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.bnew>b{font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:150px}.bnew .btn{min-height:48px;margin:0}
 .bnew select{min-height:48px;max-width:min(360px,100%);flex:0 1 auto;padding:4px 10px;background:var(--sign);color:var(--text);border:3px solid var(--signb);border-radius:0;font:600 15px var(--read)}
 .hgo{min-height:48px;min-width:110px;padding:4px 18px 6px;font-size:19px;margin:0}
 .screen .opt{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px}.opt>b:first-child{font:400 18px/1.1 var(--display);color:var(--gold);letter-spacing:.03em;min-width:168px}.opt .optn{font:400 22px/1 var(--display);min-width:24px;text-align:center}.opt .btn{margin:0;min-height:44px}
@@ -23906,7 +23906,7 @@ function showScreen(html) {
 /* ---- pages (Shad, 2026-10-21): nothing in the game scrolls. A screen or panel that does not fit flips through
    pages: ◀ ▶ in its foot, a swipe, the mouse wheel or Page Up / Page Down move a whole page, and whatever belongs to
    the next page is covered, so a page never shows half of something. Lists and grids split between their rows. ---- */
-const PAGE_SPLIT = '.shopgrid,.credits,.mapgrid,.hatrow,.petedit,.petgrid,.howto,.bigstats,.modes,.cast,.pickgrid,.buildgrid,.smhow,.arenarow,.kartrow,.btnrow,.btncol,.brow';
+const PAGE_SPLIT = '.shopgrid,.credits,.mapgrid,.hatrow,.petedit,.petgrid,.howto,.bigstats,.modes,.cast,.pickgrid,.buildgrid, .fmgrid,.smhow,.arenarow,.kartrow,.btnrow,.btncol,.brow';
 const PAGE_WRAP = '#lobby,.titlewrap';   /* a wrapper that a screen is drawn inside: page breaks go between its own children */
 function pinActions(root) {   /* the screen's last row of buttons stays at the bottom of the window, on every page */
   const c = root.querySelector('.scrc'), foot = root.querySelector('.scrfoot');
@@ -41147,7 +41147,7 @@ function builderBridge() {
 }
 function builderNeed() {
   if (BE) return Promise.resolve(BE);
-  if (!builderP) builderP = (window.KV_BUILDER && window.KV_BOSS && window.KV_MAKERS && window.KV_RULES && window.KV_WORLDS && window.KV_PARTY ? Promise.resolve() : owScripts(['builder/boss.js', 'builder/makers.js', 'builder/rules.js', 'builder/worlds.js', 'builder/party.js', 'builder/builder.js'])).then(() => { if (!BE) { BE = window.KV_BUILDER(builderBridge()); BE.bind(); } return BE; }).catch((e) => { builderP = null; throw e; });
+  if (!builderP) builderP = (window.KV_BUILDER && window.KV_BOSS && window.KV_MAKERS && window.KV_RULES && window.KV_WORLDS && window.KV_PARTY && window.KV_FILMS ? Promise.resolve() : owScripts(['builder/boss.js', 'builder/makers.js', 'builder/rules.js', 'builder/worlds.js', 'builder/party.js', 'builder/films.js', 'builder/builder.js'])).then(() => { if (!BE) { BE = window.KV_BUILDER(builderBridge()); BE.bind(); } return BE; }).catch((e) => { builderP = null; throw e; });
   return builderP;
 }
 let builderTok = 0;
@@ -42818,7 +42818,7 @@ window.__k11 = window.__k11DevOnly() ? {
     ents: puzzle.ents.map((e) => ({ x: e.x, on: !!e.on })), gold: puzzle.gold ? Object.assign({}, puzzle.gold) : null } : null),
   pieces: () => pieces.map((pc) => ({ x: pc.x, y: pc.y, j: pc.j, got: hasGold(L.i, pc.j), cool: pieceCool[pc.j] })),
   builder: {
-    menu: () => builderMenu(), lab: () => BE.boss, makers: () => BE.makers, rules: () => BE.rules, worlds: () => BE.worlds, party: () => BE.party, build: () => (builder ? builder.b : null), startLesson: (id) => BE.lessonStart(id),
+    menu: () => builderMenu(), lab: () => BE.boss, makers: () => BE.makers, rules: () => BE.rules, worlds: () => BE.worlds, party: () => BE.party, films: () => BE.films, build: () => (builder ? builder.b : null), startLesson: (id) => BE.lessonStart(id),
     lessons: () => Object.keys(BE.LESSONS), lesson: () => BE.lessonSteps().map((q) => ({ mark: q.mark || null, drag: q.drag || null, paint: !!q.paint, say: q.say })),
     ride: () => (L && P ? { rope: !!P.s2rope, th: P.s2rope ? P.s2rope.th : 0, om: P.s2rope ? P.s2rope.om || 0 : 0, bar: !!P.s2bar, ride: !!P.rideM, mv: L.tw && L.tw.movers[0] ? { x: L.tw.movers[0].x, dir: L.tw.movers[0].dir } : null, hp: P.hp } : null),
     make: (size) => { const b = BE.newBuild(size || 'short'); saveBuild(b); BE.editBuild(b); return progress.builds.length - 1; },

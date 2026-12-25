@@ -15,7 +15,8 @@ const newId = (c) => c + Date.now().toString(36) + Math.random().toString(36).sl
 const clean = (s) => String(s == null ? '' : s).replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').slice(0, 24);
 const KEY = { a: 'myArenas', t: 'myTracks' }, NORM = { a: arenaNorm, t: trackNorm };
 function list(k) { const p = G.progress, a = (Array.isArray(p[KEY[k]]) ? p[KEY[k]] : []).map(NORM[k]).filter(Boolean).slice(0, MAXP); p[KEY[k]] = a; return a; }
-const find = (id) => list(String(id)[0] === 't' ? 't' : 'a').filter((q) => q.id === id)[0] || null;
+let film = null;   /* what a how-to film builds on (films.js): in no list and never saved */
+const find = (id) => (film && film.id === id ? film :  list(String(id)[0] === 't' ? 't' : 'a').filter((q) => q.id === id)[0] || null);
 const tried = (o) => !!o.ok && o.ok === partySig(o);
 const ready = (o) => o.id[0] === 'a' || o.pts.length >= 6;
 
@@ -213,7 +214,7 @@ function looks(k) {
 }
 const plain = (o) => JSON.stringify(Object.assign({}, o, { ok: undefined, name: undefined, id: undefined }));
 function remember() { view.hist.push(plain(find(view.id))); if (view.hist.length > 40) view.hist.shift(); }
-function put(o) { const a = list(o.id[0]), i = a.findIndex((q) => q.id === o.id), n = NORM[o.id[0]](o); if (i >= 0 && n) a[i] = n; save(); }
+function put(o) { if (film && film.id === o.id) { film = NORM[o.id[0]](o) || film; return; } const a = list(o.id[0]), i = a.findIndex((q) => q.id === o.id), n = NORM[o.id[0]](o); if (i >= 0 && n) a[i] = n; save(); }
 function change(f) { remember(); const o = find(view.id); f(o); put(o); bar(); paint(); }
 function undo() { const s = view.hist.pop(); if (!s) return; const o = find(view.id); put(Object.assign(JSON.parse(s), { id: o.id, name: o.name })); bar(); paint(); }
 
@@ -297,5 +298,7 @@ function keep(o) { const same = list(o.id[0]).filter((q) => partySig(q) === part
   s.textContent += '.kptabs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;padding-bottom:5px;border-bottom:2px solid var(--ink)}.screen .kpbar .kptabs .btn.small{flex:1 1 auto;padding:3px 6px 6px;font-size:12px}.screen .kpbar.things{grid-template-columns:repeat(4,1fr)}.screen .kpbar.things .btn.small,.screen .kpbar.things:not(.looks) .btn.small{padding:1px 1px 4px;height:auto;min-height:44px}.kpbar.things canvas{display:block;margin:auto;width:37px;height:34px;flex:none}.screen .kpbar.things #kpLooksX,.screen .kpbar.things #kpUndo{grid-column:span 2}@media (max-aspect-ratio:1/1){.screen .kpbar.things{grid-template-columns:repeat(6,1fr)}.screen .kpbar.things #kpLooksX,.screen .kpbar.things #kpUndo{grid-column:span 3}.kptabs{overflow:visible}}@media (max-height:500px) and (min-aspect-ratio:1/1){.kptabs .btn span{display:none}.screen .kpbar .kptabs .btn.small{min-height:36px;font-size:15px}.screen .kpbar .kptabs #kpLooksX span{display:inline;font-size:12px}.screen .kpbar.things #kpLooksX,.screen .kpbar.things #kpUndo{min-height:36px}}';
   document.head.appendChild(s);
 })();
-return { listHtml, listBind, count: () => list('a').length + list('t').length, list, find, edit, make, go, share, unpack, keep, full, pic, tried, fixLoop, faults, wide, state: () => (view ? { id: view.id, tool: view.tool, at: view.at ? { k: view.at.k, ox: view.at.ox, oy: view.at.oy, z: view.z } : null } : null), err: () => paintStage.err };
+/* a throw-away stage or track for a film; '' ends it */
+function filmOn(k) { film = k ? NORM[k](k === 'a' ? { id: 'afilm', name: 'My stage', theme: 0, f: [4, 22], t: [] } : { id: 'tfilm', name: 'My track', theme: 'playground', w: 1, size: 1536, pts: [] }) : null; if (film) edit(film.id); else if (view && String(view.id).slice(1) === 'film') view = null; }
+return { film: filmOn, listHtml, listBind, count: () => list('a').length + list('t').length, list, find, edit, make, go, share, unpack, keep, full, pic, tried, fixLoop, faults, wide, state: () => (view ? { id: view.id, tool: view.tool, at: view.at ? { k: view.at.k, ox: view.at.ox, oy: view.at.oy, z: view.z } : null } : null), err: () => paintStage.err };
 };

@@ -311,7 +311,7 @@ const picTag = (key, w, h) => '<canvas width="' + w + '" height="' + h + '" data
 let open = null;   /* what the open panel is about */
 function closeCard() { if (open || $('#bPanel') && !$('#bPanel').hidden) { stop(); open = null; bPanelClose(); } if (G.builder) G.builder.maker = false; }
 function done() { closeCard(); if (G.builder) { G.builder.pick = null; X.toolbar(); } X.tour(); }
-function shell(html, cls) { const p = X.panel(html); p.classList.add.apply(p.classList, cls.split(' ')); return p; }
+function shell(html, cls) { const o = open, p = X.panel(html); open = o;   /* (a new panel closes the old one, and with it what it was about) */ p.classList.add.apply(p.classList, cls.split(' ')); return p; }
 function onSide(p) {   /* the card stands on the other side of what he tapped */
   const B = G.builder, h = B.pick; let x = null; const b = B.b;
   if (h) x = h.k === 'foe' ? b.foes[h.i][0] : h.k === 'candle' ? b.candles[h.i][0] : h.k === 'thing' ? b.x.t[h.i][1] : h.k === 'start' ? b.start[0] : h.k === 'goal' ? b.goal[0] : h.tx;

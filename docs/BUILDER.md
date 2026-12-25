@@ -75,12 +75,22 @@ Builder, fourth tab: 🥊 Brawl + Kart (open from the first day; the looks open 
 - **Sharing:** `KB1.` a stage, `KT1.` a track, through `worlds.js`; first one fight or one race to the end on it (`ok === partySig(o)`). A track from outside must pass `faults()`.
 - Lessons: the first stage and the first track are the lesson (the 🎓 line on the picture); 🎓 Show me brings it back. Tests: `builder-party.spec.ts`.
 
+- **Hills:** `up: [[where, 1 to 3]]` on a track (at most 8); `kartHills()` / `kartHillAt()` in `index.html` make the ground out of them, for the race and for the picture. The start stays flat.
+- **Style:** `old: 1` on a stage or a track is the original Kinan vs Mom look; without it the paper look, where the device can (`partyOld()` in `paperNow`).
+
 ### How they look (2026-12-25)
 🎨 Look and 🌳 Things in the same editor. Only what he chose is saved, so an older stage or track stays just as it was (`partyLook`, `arenaNorm`, `trackNorm`).
 - **Both:** `sky` (morning, day, sunset, night), `air` (snow, rain, leaves, sparkles, confetti, bubbles), `d` the things he put down (22 kinds, `PARTY_THINGS`; the numbers are in saves and codes, so **only add at the end**). Tap a thing again: bigger, small, gone.
 - **A track:** `wl` another world's wall, `rc` road colour (`PARTY_ROADS`), `laps` 1 to 5, `own` (only his things beside the road), any traffic. A thing on the road is not there (`beside` in party.js and `kartDecor` make the same sum); one inside the wall can be bumped into, so it counts for "race it once before you share it".
 - **A stage:** `tl` another world's blocks, `moon` gravity 0.62. Things on a stage are scenery behind the fighters and stand on what is under them.
 - 🎲 Surprise picks a look and things, never the road or the shelves. Walls, blocks and places open with the story; the rest is open from the first day. Undo is on every page.
+
+## The how-to films (`builder/films.js`, `window.KV_FILMS`)
+Builder, fifth tab: 🎬 How-to films; and 🎬 beside 🎓 Show me on a piece. **Nothing is recorded:** the real Builder works by itself, a hand taps and drags, words explain. So a film needs no download, works offline, and shows the Builder as it is now.
+- **Every lesson is a film.** The steps of `LESSONS` say where to tap (`mark`, `drag`, `hl`, `in`, `cells`); `lessonAct()` does just that and `done()` proves it. A new lesson: put its id on a shelf in `SHELF`.
+- **Films that are no lesson** (first level, race track, brawl stage): `OWN`, steps with `tap`, `look`, `cells`, `at`, `loop`, `road`.
+- They build in a throw-away level, stage or track (`temp`, `PT.film()`). Only `progress.bFilm` (which ones he watched) is saved.
+- `builder-films.spec.ts` plays every film fast and fails when one step did not really happen, or when anything of his changed.
 
 ## The paper look of Family Kart and Family Brawl (`fx/paper.js`, `paper-worlds.js`, `paper-brawl.js`, `paper-rides.js`)
 Medium and High draw both games as a small world of cut paper and card in 3D (three.js, the copy the map uses). The files load when one of the two menus opens.
@@ -89,6 +99,8 @@ Medium and High draw both games as a small world of cut paper and card in 3D (th
 - **The family comes first** (after Shad's grades, 2026-12-25: racing 3 to 6, brawl 4 to 7). In a race the drivers are their own pictures cut out of card (`driver()`, `SEAT`): always turned to the camera, back or face, and they flip over between. No white line round scenery, no blur behind the race, a ride between you and the camera is not drawn. The pets, Annie and the grandmothers cheer (`crowdPics`). In a fight everybody is drawn 1.28 times as big as he is (`BIG`; hits are not changed) and the camera goes closer.
 - **Rides, road, roadside:** `fx/paper-rides.js` (`MAKE` the five card models, `roadTex`, `roadside`: flags, arrow boards, little things). The game's own block models and painted road are only for the old look.
 - **The brawl's own eye:** `smashEye()` in `index.html` moves only the picture closer to this screen's fighter (tall screens, rising stages). `smash.cam` stays the camera of the rules: on a rising stage it says where the bottom is, so never draw by changing it. The family sits on steps beside the stage, above a phone's buttons.
+- **Hills** are made in the shaders: `kHill` lifts every vertex by the height of the ground under it (basic, lambert, phong, standard, depth and sprite are patched once in `fx/paper.js`). `setHills(H)` fills it, `stop()` clears it, so nothing else that uses the same three.js is moved. Only `earthGeo` has extra points, or a hill would have corners.
+- **How it drives and hits** (2026-12-25, in `index.html`, so the same in both looks): quick start, three drift levels, slopes, wind shadow then SLINGSHOT, knocks by weight (`kartCollide`), walls by angle. Brawl: launches in an arc you can bend, fast fall, bounces off walls and floor, pull-up at the edge (`smashLedge`). Tests: `party-physics.spec.ts`.
 - **A slow device** (`pace()`): fewer pixels a step at a time; then, on Auto, without the light effects of High; then the old look, for these two games only, tried again after a week (`kinan-paper-top`). Low, or no WebGL 2, is the old look from the start.
 - A test browser gets the old look unless localStorage `kinan-paper-test` is 1. Tests: `paper-look.spec.ts`.
 - **UNVERIFIED:** speed on a real phone. Measured here is only the processor's part, which is about the same as the old look's.
