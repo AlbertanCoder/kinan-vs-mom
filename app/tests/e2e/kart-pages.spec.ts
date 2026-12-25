@@ -271,3 +271,15 @@ test('the start tells a new driver what to hold; the menu closes with 3, 2, 1; t
   await page.locator('#kPick').click(); await expect(page.locator('#kGas')).toContainText('OFF'); await page.locator('#kGas').click(); await expect(page.locator('#kGas')).toContainText('ON'); expect((await saved(page)).kartGas).toBe(true);
   await page.evaluate(() => { (window as Any).__kartGas = false; }); await page.locator('#kGo').click(); await expect.poll(() => run(page, (k) => k.kart.state()?.state)).toBe('countdown'); await run(page, (k) => { k.step(330, {}); }); expect((await st()).karts[0].prog).toBeGreaterThan(60); expect(await run(page, (k) => k.kart.goSay())).toBe('');
 });
+
+test('Mirror: a switch among the choices, remembered; the little maps turn round, the race is mirrored and says so; the cup has none', async ({ page }) => {
+  await open(page);
+  await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click();
+  const b = page.locator('[data-mirror]'); await expect(b).toHaveCount(1); await expect(b).toHaveText(/Mirror OFF/);
+  await expect(page.locator('.pgn')).toHaveText(/2$/);   /* two pages, as before */
+  await b.click(); await expect(b).toHaveText(/Mirror ON/); await expect(page.locator('.pgnew.kmirrored')).toHaveCount(1);
+  await page.locator('#kGo').click(); await expect(page.locator('#stage')).toBeVisible(); await expect(page.locator('#stageLbl')).toHaveText(/MIRROR/);
+  await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); await expect(b).toHaveText(/Mirror ON/);
+  await page.locator('[data-kmode="cup"]').click(); await expect(b).toHaveCount(0);
+  await page.locator('[data-kmode="one"]').click(); await b.click(); await expect(b).toHaveText(/Mirror OFF/);
+});
