@@ -16790,6 +16790,165 @@ OC_LOOKS.geysers = {
     }
   }
 };
+/* ---- WORLD 15: THE COUNTERWEIGHT LIFTS. Two cabins on one cable: his weight presses the one with the red plate down, so the other goes up,
+   and it stays up while he stands there. When he lets go, a clock ticks: run, hop on, and jump off the top before it runs out.
+     pairs: [{ a: [the middle, r], da: rows it sinks, b: [the middle, r], db: rows the other one rises, wa, wb: the rows of their wheels,
+               dial: [c, r], hold: frames the clock runs, wait: frames before the cabin leaves, sp: its speed, heavy: 1 }]
+     garg: 'glide' the gargoyle flies across the room at his height, 'weight' the heavy cabins need the gargoyle: stand there, he
+           pounces, jump off, and HE is the counterweight.   perch: [[c, r], ...] where he sits on every stage
+   Pair n belongs to ledge n (the first one stands on the floor). ---- */
+OC_LOOKS.lifts = {
+  make(O, q, pad) {
+    O.pairs = q.pairs.map((d, i) => {
+      const V = { i: i, st: 'rest', t: 0, u: 0, dip: 0, spin: 0, heavy: !!d.heavy, hold: d.hold || 190, wait: d.wait || 0, sp: d.sp || 1.3, wa: d.wa * T, wb: d.wb * T, dx: O.x0 + d.dial[0] * T, dy: d.dial[1] * T };
+      const cab = (at, k, rows) => { const x = O.x0 + at[0] * T, y0 = at[1] * T, y1 = y0 + rows * T; return pad(48, { cab: k, pair: i, tier: i > 0 ? i - 1 : null, cx: x, y0q: y0, y1q: y1, nx: x - 24, ny: y0, path: (p, t) => { p.x = x - 24; p.y = y0 + (y1 - y0) * t / 1000; p.off = false; } }); };
+      V.a = cab(d.a, 'a', d.da); V.b = cab(d.b, 'b', -d.db); return V;
+    });
+    const g = q.perch[0]; O.g = { x: O.x0 + g[0] * T, y: g[1] * T, st: 'sit', t: 0, dir: -1, at: 0, flap: 0 }; O.show = 0;
+  },
+  press(O, V, hard) {
+    V.st = 'go'; V.t = 0;
+    if (ocNear(V.a.ny)) { AudioSys.tone(hard ? 82 : 147, 0.3, { type: 'sine', vol: 0.2, slide: 60 }); AudioSys.noise(hard ? 0.35 : 0.1, { filter: 'lowpass', freq: hard ? 420 : 900, vol: hard ? 0.2 : 0.1 }); AudioSys.tone(523, 0.08, { type: 'square', vol: 0.03, at: 0.08 }); AudioSys.tone(784, 0.1, { type: 'square', vol: 0.03, at: 0.16 }); }
+  },
+  pre(O, first) {
+    if (first) return;
+    const r = P.rideM && P.rideM.cab ? P.rideM : null;
+    for (const V of O.pairs) {
+      const on = r === V.a && !O.lift, a = V.a, b = V.b, was = b.ny; V.t++;
+      if (V.st === 'rest') {
+        if (on && !V.heavy && !V.was) this.press(O, V); V.dip += ((on && V.heavy ? 5 : 0) - V.dip) * 0.2; a.ny = a.y0q + V.dip; if (on && V.heavy && !V.was && ocNear(a.ny)) AudioSys.tone(196, 0.16, { type: 'triangle', vol: 0.07, slide: 165 });
+      } else if (V.st === 'go') {
+        a.ny = Math.min(a.y1q, a.ny + (V.heavy ? 5 : 1.4)); if (V.t > V.wait) { V.v = Math.min(V.sp, (V.v || 0) + 0.07); b.ny = Math.max(b.y1q, b.ny - V.v); }
+        if (a.ny >= a.y1q && b.ny <= b.y1q) { V.st = 'hold'; V.t = 0; V.v = 0; V.left = V.hold; if (ocNear(b.ny)) { AudioSys.tone(659, 0.16, { type: 'triangle', vol: 0.07 }); AudioSys.tone(988, 0.24, { type: 'triangle', vol: 0.06, at: 0.1 }); } }
+      } else if (V.st === 'hold') {
+        if (!on) V.left--; b.warn = V.left < 50; const n = V.left > 110 ? 30 : V.left > 50 ? 18 : 9; if (!on && V.left % n === 0 && ocNear(P.y)) AudioSys.tone(V.left % (n * 2) ? 1320 : 990, 0.03, { type: 'square', vol: 0.03 });
+        if (V.left <= 0) { V.st = 'back'; V.t = 0; b.warn = false; if (ocNear(b.ny)) AudioSys.noise(0.3, { filter: 'lowpass', freq: 700, vol: 0.07 }); }
+      } else { a.ny = Math.max(a.y0q, a.ny - 1.1); b.ny = Math.min(b.y0q, b.ny + 1.5); if (a.ny <= a.y0q && b.ny >= b.y0q) { V.st = 'rest'; V.t = 0; V.dip = 0; } }
+      V.was = on && V.st !== 'back'; V.spin += (was - b.ny) / 15; V.u = V.st === 'hold' ? V.left / V.hold : V.st === 'go' ? 1 : 0;
+    }
+  },
+  /* the gargoyle: he sits, watches, warns (a "!"), and then he moves. He is made of stone and not very clever */
+  garg(O, B) {
+    const g = O.g, q = O.q, n = O.top + 1, last = O.pairs.length - 1, hx = P.x + 5, feet = P.y + P.h; g.t++; g.flap++;
+    const V = O.pairs[Math.min(n, last)], sit = (i) => q.perch[Math.min(i, q.perch.length - 1)], to = (x, y, v) => { const dx = x - g.x, dy = y - g.y, d = Math.hypot(dx, dy); if (d <= v) { g.x = x; g.y = y; return true; } g.x += dx / d * v; g.y += dy / d * v; if (Math.abs(dx) > 2) g.dir = dx > 0 ? 1 : -1; return false; };
+    const hit = (w, h) => !P.dead && !O.lift && Math.abs(hx - g.x) < w && P.y < g.y && feet > g.y - h;
+    if (B.state !== 'rise') { if (g.st !== 'gone') { g.st = 'gone'; g.t = 0; } if (g.t < 200) { g.y -= 2; g.x += g.dir * 1.5; } return; }
+    const loud = Math.abs(g.y - P.y) < H, growl = () => { if (loud) AudioSys.tone(110, 0.4, { type: 'sawtooth', vol: 0.06, slide: 70 }); };
+    if (g.st === 'sit') {
+      if (g.at !== Math.min(n, q.perch.length - 1)) { g.at = Math.min(n, q.perch.length - 1); g.st = 'fly'; g.t = 0; if (loud) AudioSys.noise(0.4, { filter: 'bandpass', freq: 500, vol: 0.07 }); return; }
+      g.dir = hx > g.x ? 1 : -1;
+      if (q.garg === 'weight' && V.heavy) { if (P.rideM === V.a && V.st === 'rest') { g.st = 'warn'; g.t = 0; g.pair = V; growl(); } }
+      else if (n > 0 && g.t > (q.rest || 210) && Math.abs(feet - O.tiers[O.top].y) < 60) { g.st = 'warn'; g.t = 0; g.pair = null; growl(); }
+    } else if (g.st === 'fly') { const s = sit(g.at); if (to(O.x0 + s[0] * T, s[1] * T, 3.4)) { g.st = 'sit'; g.t = 0; } }
+    else if (g.st === 'warn') { if (g.t > (g.pair ? 46 : 54)) { g.st = g.pair ? 'dive' : 'glide'; g.t = 0; if (!g.pair) { g.gy = O.tiers[O.top].y - 3; g.dir = g.x < (O.x0 + O.x1) / 2 ? 1 : -1; } if (loud) AudioSys.noise(0.5, { filter: 'bandpass', freq: 700, vol: 0.09 }); } }
+    else if (g.st === 'glide') {   /* across the room, low over the ledge: he hops over */
+      g.y += (g.gy - g.y) * 0.09; g.x += g.dir * 2.3; if (hit(15, 17)) hurt(g.x); const end = g.dir > 0 ? O.x1 - 26 : O.x0 + 26; if ((end - g.x) * g.dir < 0) { g.st = 'fly'; g.t = 0; }
+    } else if (g.st === 'dive') {
+      const a = g.pair.a; if (to(a.cx, a.ny, 7.5)) { g.st = 'dizzy'; g.t = 0; shakeIt(3); this.press(O, g.pair, true); pop(g.x - 14, g.y - 34, 'BONK!', 50, '#ffe28a'); sparks(g.x, g.y - 4, 14, ['#c8c4d8', '#8a86a0', '#ffe28a']); if (hit(20, 24)) hurt(g.x); }
+    } else if (g.st === 'dizzy') { const a = g.pair.a; g.x = a.cx; g.y = a.ny; if (g.pair.st === 'back') { g.st = 'fly'; g.t = 0; } }
+  },
+  tick(O, B) {
+    this.garg(O, B);
+    const V = O.pairs[O.pairs.length - 1]; if (!O.show && V.st === 'go' && P.rideM === V.b && V.b.y0q - V.b.ny > 14) {   /* the surprise near the top: the whole tower sparkles, the clock strikes */
+      O.show = 1; [523, 659, 784, 1047, 1319].forEach((f, i) => AudioSys.tone(f, 0.7, { type: 'triangle', vol: 0.055, at: i * 0.12 })); AudioSys.tone(196, 1.4, { type: 'sine', vol: 0.12, at: 0.1 }); AudioSys.tone(196, 1.4, { type: 'sine', vol: 0.1, at: 0.9 }); ocSpill(O, V.b.cx, O.sum - 40, 6, O.sum, 0);
+    }
+    if (O.show) O.show++;
+  },
+  throws: (O) => O.pairs.map((V) => [Math.floor(V.b.cx / T), Math.floor(V.b.y1q / T) - 1, 4]),
+  /* ---- its drawing ---- */
+  gear(x, y, r, n, a, c, hub) {
+    const im = picKeep('ocgear' + r + '_' + n + c + hub, r * 2 + 12, r * 2 + 12, () => {
+      ctx.translate(r + 6, r + 6); const o = '#1b1220', t = (d, e, cc) => { ctx.fillStyle = cc; ctx.beginPath(); for (let i = 0; i < n * 4; i++) { const p = (i + 0.5) / (n * 4) * OC_TAU, R = i % 4 < 2 ? r + d + e : r - 3.4 + e; if (i) ctx.lineTo(Math.cos(p) * R, Math.sin(p) * R); else ctx.moveTo(Math.cos(p) * R, Math.sin(p) * R); } ctx.closePath(); ctx.fill(); };
+      t(2, 1.4, o); t(2, 0, ocLit(c, -0.16)); ocE(c, -0.6, -0.6, r - 4); ocE(ocLit(c, 0.35), -1.4, -1.4, r - 5.4); ocE(c, 0, 0, r - 6); if (r > 13) { const k = r > 22 ? 6 : 5; ocE(o, 0, 0, r - 7); ocE(ocLit(c, -0.42), 0, 0, r - 8); for (let i = 0; i < k; i++) { const p = i / k * OC_TAU; ocL(o, 6, [0, 0, Math.cos(p) * (r - 7), Math.sin(p) * (r - 7)]); ocL(c, 4, [0, 0, Math.cos(p) * (r - 6), Math.sin(p) * (r - 6)]); ocL(ocLit(c, 0.35), 1, [0, -1, Math.cos(p) * (r - 7), Math.sin(p) * (r - 7) - 1]); } } ocE(o, 0, 0, Math.max(3.4, r * 0.26) + 1); ocE(hub, 0, 0, Math.max(3.4, r * 0.26)); ocE(ocLit(hub, 0.5), -1, -1, Math.max(1, r * 0.1));
+    });
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(a); ctx.drawImage(im, -r - 6, -r - 6); ctx.restore();
+  },
+  C: { iron: { m: '#c8803c', g: '#f0b050', cab: '#d89040', cable: '#e8d8b0' }, core: { m: '#8a6ad0', g: '#e8b84a', cab: '#6a52b8', cable: '#ffe28a' } },
+  back(O, ox) {
+    const c = this.C[O.q.back], see = (y0, y1) => y1 > camY - 30 && y0 < camY + H + 30;
+    for (const [k, r, R, n, s] of O.q.gears || []) { const x = O.x0 + k * T - ox, y = r * T; if (see(y - R, y + R)) this.gear(x, y, R, n, (O.t / 160 + O.show / 40) * s, ocLit(c.m, R > 22 ? -0.34 : -0.18), c.g); }
+    for (const V of O.pairs) {
+      const a = V.a, b = V.b, ax = a.cx - ox, bx = b.cx - ox; if (!see(Math.min(b.ny, V.wb, V.wa) - 60, Math.max(a.ny, b.ny) + 40)) continue;
+      const cable = (p) => { ocL('#1b1220', 3.4, p); ocL(c.cable, 1.4, p); }; cable([ax, V.wa, V.dx - ox, V.dy, bx, V.wb]); cable([ax, V.wa, ax, a.ny - 36]); cable([bx, V.wb, bx, b.ny - 36]);
+      this.gear(ax, V.wa, 13, 10, V.spin, c.m, c.g); this.gear(bx, V.wb, 13, 10, V.spin, c.m, c.g);
+      const x = Math.round(V.dx - ox), y = Math.round(V.dy), u = V.u, hot = V.st === 'hold' && V.left < 50 && frame % 10 < 5;   /* the clock between them */
+      this.gear(x, y, 21, 14, -V.spin * 0.6, c.m, c.g); if (u > 0) glowDisc(x, y, 40, hot ? 'rgba(255,90,70,.6)' : 'rgba(255,220,130,.5)', 0.8); ocE('#1b1220', x, y, 14.5); ocE(c.g, x, y, 13.5); ocE('#fff8e4', x, y, 11.5); if (u > 0) { ctx.fillStyle = hot ? '#ff5a4a' : u < 0.35 ? '#ffa040' : '#6ad08a'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, 10.5, -1.5708, -1.5708 + OC_TAU * Math.min(0.9999, u)); ctx.closePath(); ctx.fill(); }
+      for (let i = 0; i < 12; i++) ocR('#4a2a3c', x + Math.sin(i * OC_TAU / 12) * 9.6 - 0.5, y - Math.cos(i * OC_TAU / 12) * 9.6 - 0.5, i % 3 ? 1 : 2, i % 3 ? 1 : 2); const h = u * OC_TAU; ocL('#2a1a3a', 2, [x, y, x + Math.sin(h) * 8, y - Math.cos(h) * 8]); ocE('#e8465a', x, y, 2);
+    }
+  },
+  cabin(k, look, heavy) {   /* a small open cabin: two ropes, a gold floor. a: the red plate (or a stone face: too heavy for him); b: the bulbs */
+    const c = this.C[look]; return picKeep('occab' + k + look + (heavy ? 1 : 0), 64, 62, () => {
+      ctx.translate(32, 42); const o = '#1b1220', g = c.g, m = c.cab;
+      for (const s of [-1, 1]) { ocL(o, 4, [0, -37, s * 21, 0]); ocL(c.cable, 2, [0, -37, s * 21, 0]); } ocE(o, 0, -37, 5); ocE(g, 0, -37, 4); ocE(o, 0, -37, 1.6);
+      ocP(o, [-25, -1, 25, -1, 25, 7, 18, 13, -18, 13, -25, 7]); ocP(m, [-24, 0, 24, 0, 24, 6, 17, 12, -17, 12, -24, 6]); ocP(ocLit(m, -0.3), [-24, 6, 24, 6, 17, 12, -17, 12]); ocR(g, -24, 0, 48, 2); ocR(ocLit(g, 0.5), -24, 0, 48, 1);
+      if (k === 'a') { if (heavy) { ocP(o, [-12, 5, -16, 0, -7, 4]); ocP(o, [12, 5, 16, 0, 7, 4]); ocP(o, [-13, 4, 13, 4, 10, 18, -10, 18]); ocP('#8a86a0', [-12, 5, 12, 5, 9, 17, -9, 17]); ocP('#b8b4cc', [-12, 5, -4, 5, -5, 17, -9, 17]); ocR('#ffd35c', -6, 8, 3, 3); ocR('#ffd35c', 3, 8, 3, 3); ocR(o, -4, 14, 8, 1); } else { ocR(o, -14, -4, 28, 5); ocR('#e8465a', -13, -3, 26, 3); ocR('#ff9a9a', -13, -3, 26, 1); ocP('#ffe28a', [-4, 5, 4, 5, 0, 10]); } }
+      else for (let i = -2; i < 3; i++) { ocE(o, i * 9, 6, 3); ocE('#fff0a8', i * 9, 6, 2); }
+    });
+  },
+  stone(x, y, st, t, dir, blink) {   /* the gargoyle, (x, y) under his feet */
+    const o = '#1b1220', c = '#8a86a0', l = '#b8b4cc', d = '#5c5872', w = '#6e6a88', dive = st === 'dive', dz = st === 'dizzy', f = dive ? 7 : st === 'warn' ? 9 : Math.sin(t / 4) * 9;
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(dir, 1); const by = dz ? Math.sin(t / 5) : 0;
+    for (const s of [-1, 1]) { const X = s * 6; if (st === 'sit' || dz) { ocP(o, [X, -22, X + s * 11, -32, X + s * 19, -23, X + s * 15, -5, X + s * 9, -8, X + s * 4, -4]); ocP(w, [X, -20, X + s * 11, -30, X + s * 17, -22, X + s * 14, -8, X + s * 9, -11, X + s * 5, -6]); ocL(l, 1, [X, -20, X + s * 11, -30, X + s * 17, -22]); } else { ocP(o, [X, -20, X + s * 12, -28 - f, X + s * 31, -22 - f * 1.7, X + s * 25, -13 - f * 0.6, X + s * 18, -15 - f * 0.4, X + s * 13, -8, X + s * 7, -10]); ocP(w, [X, -19, X + s * 12, -26 - f, X + s * 28, -21 - f * 1.6, X + s * 23, -15 - f * 0.6, X + s * 17, -17 - f * 0.4, X + s * 12, -10, X + s * 7, -12]); ocL(l, 1.2, [X, -19, X + s * 12, -26 - f, X + s * 28, -21 - f * 1.6]); } }
+    ocL(o, 5, [-7, -6, -15, -3, -18, -9]); ocL(c, 2.6, [-7, -6, -15, -3, -18, -9]); ocP(d, [-18, -13, -22, -8, -15, -8]);
+    ocE(o, 0, -11, 11.4, 11); ocE(c, 0, -11, 10.2, 9.8); ocE(l, -2, -13, 6.6, 6.4); ocE(c, 0, -9, 7, 6); for (const s of [-1, 1]) { ocE(o, s * 6, -2.4, 5.2, 3.2); ocE(d, s * 6, -2.6, 4.2, 2.3); for (let i = -1; i < 2; i++) ocR(l, s * 6 + i * 3 - 0.5, -2, 1, 2); }
+    ctx.translate(3, -22 + by); ocP(o, [-8, -4, -12, -16, -3, -9]); ocP(l, [-7.4, -5, -10.6, -13, -4, -8.6]); ocP(o, [8, -4, 12, -16, 3, -9]); ocP(l, [7.4, -5, 10.6, -13, 4, -8.6]); ocE(o, 0, 0, 11, 9.6); ocE(c, 0, 0, 9.9, 8.5); ocE(l, -2, -2.4, 7, 5); ocE(c, 0, 1.6, 8.4, 5.4); ocL(d, 2, [-7, -4.6, -2, -2.6]); ocL(d, 2, [7, -4.6, 2, -2.6]);
+    for (const s of [-1, 1]) { if (dz) { ocL(o, 1.4, [s * 4 - 2, -2, s * 4 + 2, 2]); ocL(o, 1.4, [s * 4 + 2, -2, s * 4 - 2, 2]); } else { ocE(o, s * 4, -0.4, 3.2, blink ? 0.8 : 3); if (!blink) { ocE(st === 'warn' || dive || st === 'glide' ? '#ff8a2c' : '#ffd35c', s * 4, -0.4, 2.4, 2.2); ocE(o, s * 4 + 0.8, -0.2, 1, 1.4); } } }
+    ocE(o, 0, 5, 5.4, 2.6); if (st === 'warn' || dive) ocE('#7a2438', 0, 5.4, 4, 2); else ocE(d, 0, 4.6, 4.4, 1.6); ocP('#fff6e0', [-3.6, 4.6, -2, 8, -0.6, 4.6]); ocP('#fff6e0', [3.6, 4.6, 2, 8, 0.6, 4.6]); ctx.restore();
+    if (dz) for (let i = 0; i < 3; i++) { const a = t / 9 + i * OC_TAU / 3, X = x + 3 * dir + Math.cos(a) * 14, Y = y - 38 + Math.sin(a) * 4; ocP('#1b1220', [X, Y - 5, X + 5, Y, X, Y + 5, X - 5, Y]); ocP('#ffe45c', [X, Y - 3.4, X + 3.4, Y, X, Y + 3.4, X - 3.4, Y]); }
+  },
+  front(O, ox) {
+    for (const V of O.pairs) for (const m of [V.a, V.b]) { const x = Math.round(m.cx - ox), y = Math.round(m.y); if (x < -50 || x > W + 50 || y < camY - 60 || y > camY + H + 60) continue; const wob = m.warn ? (frame % 4 < 2 ? 1 : -1) : 0; if (m.cab === 'b' && V.st !== 'rest') glowDisc(x, y + 4, 40, 'rgba(255,224,140,.5)', 0.7); ctx.drawImage(this.cabin(m.cab, O.q.back, V.heavy), x - 32 + wob, y - 42); }
+    const g = O.g, s = O.q.perch[g.at]; if (g.st === 'sit' || g.st === 'warn') { const x = Math.round(O.x0 + s[0] * T - ox), y = s[1] * T; ocR('#1b1220', x - 17, y - 1, 34, 8); ocR('#8a86a0', x - 16, y, 32, 6); ocR('#c8c4d8', x - 16, y, 32, 1); ocP('#1b1220', [x - 10, y + 7, x + 10, y + 7, x, y + 16]); ocP('#6e6a88', [x - 8, y + 6, x + 8, y + 6, x, y + 14]); }   /* his stone bracket */
+  },
+  over(O, ox) {
+    const g = O.g, V = O.pairs[Math.min(O.top + 1, O.pairs.length - 1)], B = L.s2.bosses.find((b) => b.own);
+    if (O.show && O.show < 420) for (let i = 0; i < 90; i++) {   /* the lights of the tower sparkle */
+      const n = O.show + i * 17, s = n % 50, e = Math.floor(n / 50); if (s > 14) continue; const x = Math.round(O.x0 + whHash(i, 3 + e) * (O.x1 - O.x0) - ox), y = Math.round(O.sum - 90 + whHash(i, 8 + e) * (O.foot - O.sum + 90)), r = Math.round(2 + (s < 7 ? s : 14 - s) / 7 * 5); if (y < camY - 10 || y > camY + H + 10) continue;
+      ocR(i % 5 ? '#ffffff' : '#ffe28a', x - r, y, r * 2 + 1, 1); ocR(i % 5 ? '#ffffff' : '#ffe28a', x, y - r, 1, r * 2 + 1); ocR('#ffffff', x - 1, y - 1, 3, 3);
+    }
+    if (!(g.st === 'gone' && g.t > 160)) {
+      if (g.st === 'warn' && g.pair) { const a = g.pair.a, u = g.t / 46; ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(a.cx - ox, a.y, 44 - u * 18, 11 - u * 4, 0, 0, OC_TAU); ctx.stroke(); ctx.strokeStyle = '#ff7a3a'; ctx.lineWidth = 2; ctx.stroke(); }
+      if (g.st === 'warn' && !g.pair && O.top >= 0) { const y = O.tiers[O.top].y - 12, d = g.x < (O.x0 + O.x1) / 2 ? 1 : -1; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(frame / 3); for (let i = 1; i < 6; i++) { const X = g.x - ox + d * i * 34; ocP('#ff8a2c', [X - d * 5, y - 6, X + d * 4, y, X - d * 5, y + 6, X - d, y]); } ctx.globalAlpha = 1; }   /* this way he comes */
+      this.stone(g.x - ox, g.y + (g.st === 'warn' && frame % 4 < 2 ? 1 : 0), g.st, g.flap, g.dir, g.st === 'sit' && g.flap % 150 < 8);
+      if (g.st === 'warn') { const x = Math.round(g.x - ox), y = Math.round(g.y - 50); ocR('#1b1220', x - 4, y - 8, 8, 17); ocR('#ffb02e', x - 2, y - 6, 4, 8); ocR('#ffb02e', x - 2, y + 4, 4, 3); }
+    }
+    if (O.top < 0 && B && B.state === 'rise') { if (V.st === 'rest' && P.rideM !== V.a) ocArrow(V.a.cx - ox, V.a.y - 50, 'd'); else if ((V.st === 'hold' || V.st === 'go') && P.rideM !== V.b) ocArrow(V.b.cx - ox, V.b.y - 50, 'd'); }
+  },
+  paint: {
+    iron(O, WW, HH) {   /* 15-8: inside the iron tower at night, Paris below and between the bars */
+      const o = '#1b1220', S0 = O.sum, c = '#a8623c', l = '#f0ac64', d = '#5e3038', k = '#7a4438'; ocFade(0, 0, WW, HH, ['#14143c', '#1c1c50', '#2c2868', '#4a3478', '#6a4080'], 70);
+      for (let i = 0; i < 150; i++) ocR(i % 6 ? 'rgba(220,226,255,.7)' : '#fff6d8', whHash(i, 1) * WW, whHash(i, 2) * HH * 0.85, i % 9 ? 1 : 2, 1); ocE('#fff4d0', 352, 150, 21); ocE('#ffe8b0', 357, 154, 15); ocE('#fff4d0', 349, 147, 14); ocGlow('#ffeec0', 352, 150, 90, 0.4);
+      for (const [x, y, s] of [[70, 210, 1], [330, 268, 1.3], [120, 400, 0.9]]) { ctx.globalAlpha = 0.45; for (const [a, b, r] of [[-26, 2, 12], [-8, -4, 17], [14, -1, 14], [30, 4, 9]]) ocE('#7a68b0', x + a * s, y + b * s, r * s, r * 0.55 * s); ctx.globalAlpha = 1; }
+      for (let z = 0; z < 2; z++) for (let i = 0; i < 17; i++) { const w = 24 + whHash(i, z) * 20, x = i * 28 - 10 + z * 11, h = 40 + whHash(i, z + 3) * 34 - z * 14, y = HH - h, cc = z ? '#3a2a5c' : '#4a3a78'; ocR(cc, x, y, w, h); ocP(cc, [x - 2, y + 1, x + 4, y - 9, x + w - 4, y - 9, x + w + 2, y + 1]); ocR(ocLit(cc, 0.16), x + 3, y - 9, w - 6, 1); for (let a = 5; a < w - 5; a += 8) for (let b = 6; b < h - 4; b += 11) if (whHash(i * 7 + a, b + z) > 0.42) ocR(z ? '#ffd880' : '#e8b070', x + a, y + b, 3, 5); }
+      /* the iron: legs, lace, arches */
+      const beam = (x0, y0, x1, y1, w) => { ocL(o, w + 2, [x0, y0, x1, y1]); ocL(c, w, [x0, y0, x1, y1]); ocL(l, 1, [x0, y0 - w * 0.36, x1, y1 - w * 0.36]); const n = Math.round(Math.hypot(x1 - x0, y1 - y0) / 15); for (let i = 1; i < n; i++) ocR('#ffe9a8', x0 + (x1 - x0) * i / n - 1, y0 + (y1 - y0) * i / n - 1, 2, 2); };
+      const F = O.q.floors.map((r) => r * T - S0); let p = 0; ctx.globalAlpha = 0.85; for (const y of F) { beam(20, y - 4, WW / 2, p + 8, 5); beam(WW - 20, y - 4, WW / 2, p + 8, 5); p = y; } ctx.globalAlpha = 1;
+      for (const y of F.slice(0, -1)) { ocR(o, 0, y - 6, WW, 14); ocR(c, 0, y - 5, WW, 11); ocR(l, 0, y - 5, WW, 1); ocR(d, 0, y + 4, WW, 2); for (let x = 5; x < WW; x += 11) ocR('#fff4c0', x, y, 2, 2); for (let x = 20; x < WW - 40; x += 41) { ctx.strokeStyle = k; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + 20, y + 26, 18, Math.PI, OC_TAU); ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = 1.4; ctx.stroke(); } }
+      for (const x of [0, WW - 20]) { ocR(d, x, 0, 20, HH); ocR(c, x + 1, 0, 18, HH); for (let y = 0; y < HH; y += 18) { ocL(d, 3, [x + 3, y, x + 16, y + 17, x + 3, y + 17]); ocL(d, 3, [x + 16, y, x + 3, y + 17]); ocL(l, 1, [x + 3, y - 1, x + 16, y + 16]); } ocR(l, x, 0, 2, HH); ocR(o, x ? x - 1 : 20, 0, 1, HH); }
+      const lamp = (x, y) => { ocL(o, 2, [x, y - 16, x, y]); ocR(o, x - 6, y - 1, 12, 14); ocR('#ffe08a', x - 5, y, 10, 12); ocR('#fffbe0', x - 3, y + 2, 5, 7); ocR(l, x - 7, y - 3, 14, 3); ocGlow('#ffc870', x, y + 6, 66, 0.45); };
+      const bulbs = (x0, y0, x1, y1) => { const C = ['#ffd35c', '#ff7aa0', '#8adcf0', '#ffa050', '#b0f08a'], n = Math.round((x1 - x0) / 16); let a = x0, b = y0; for (let i = 1; i <= n; i++) { const u = i / n, X = x0 + (x1 - x0) * u, Y = y0 + (y1 - y0) * u + Math.sin(u * Math.PI) * 16; ocL('#2a1a3a', 1.4, [a, b, X, Y]); a = X; b = Y; if (i < n) { ocE(o, X, Y + 4, 4); ocE(C[i % 5], X, Y + 4, 3); ocR('#ffffff', X - 1, Y + 2, 1, 1); } } };
+      const scope = (x, y) => { ocR(o, x - 4, y - 24, 8, 24); ocR('#4a80c8', x - 3, y - 23, 6, 23); ctx.save(); ctx.translate(x, y - 28); ctx.rotate(-0.3); ocR(o, -14, -6, 30, 12); ocR('#7ab4ec', -13, -5, 28, 10); ocR('#c8e8ff', -13, -5, 28, 2); ocR('#f0b050', 11, -6, 4, 12); ctx.restore(); };
+      const cafe = (x, y) => { ocR(o, x - 36, y - 58, 72, 58); ocR('#e8506a', x - 35, y - 57, 70, 57); ocR('#ffe8b0', x - 29, y - 38, 58, 24); for (let i = 0; i < 9; i++) ocP(i % 2 ? '#ffffff' : '#e8465a', [x - 38 + i * 8.5, y - 62, x - 29.5 + i * 8.5, y - 62, x - 29.5 + i * 8.5, y - 48, x - 33.7 + i * 8.5, y - 44, x - 38 + i * 8.5, y - 48]); for (let i = 0; i < 6; i++) { ocE(i % 2 ? '#c8703c' : '#f0a860', x - 23 + i * 9, y - 18, 4, 3); ocE('#ffe0a0', x - 24 + i * 9, y - 19, 2, 1); } ocR('#a83050', x - 35, y - 13, 70, 3); ocGlow('#ffe0a0', x, y - 28, 70, 0.35); };
+      for (const [q, x, y, a, b] of O.q.art || []) { const X = x * T, Y = y * T - S0; if (q === 'lamp') lamp(X, Y); else if (q === 'bulbs') bulbs(X, Y, a * T, b * T - S0); else if (q === 'scope') scope(X, Y); else cafe(X, Y); }
+    },
+    core(O, WW, HH) {   /* the castle: inside the portal's machine, its windows look back at the whole trip */
+      const o = '#140c28', S0 = O.sum, g = '#e8b84a', gl = '#fff0b0', gd = '#a8742c'; ocFade(0, 0, WW, HH, ['#4a34a0', '#3c2a88', '#322274', '#281a60'], 60); for (let x = 0; x < WW; x += 56) { ocR('rgba(255,255,255,.045)', x, 0, 2, HH); ocR('rgba(10,4,40,.28)', x + 54, 0, 2, HH); for (let y = 30; y < HH; y += 88) { ocR('rgba(10,4,40,.22)', x + 2, y, 52, 2); ocR('rgba(255,255,255,.05)', x + 2, y + 2, 52, 1); for (const a of [7, 47]) { ocE('#6a52c0', x + a, y + 9, 2); ocE('#a898f0', x + a - 0.5, y + 8.5, 0.8); } } }
+      const tube = (x, y0, y1, a, b) => { ocR(o, x - 9, y0, 18, y1 - y0); ocFade(x - 7, y0, 14, y1 - y0, [a, b, a, b], 40); ocR('rgba(255,255,255,.55)', x - 5, y0, 2, y1 - y0); for (const y of [y0, (y0 + y1) / 2, y1 - 8]) { ocR(o, x - 12, y - 1, 24, 11); ocR(g, x - 11, y, 22, 9); ocR(gl, x - 11, y, 22, 2); ocR(gd, x - 11, y + 7, 22, 2); } ocGlow(a, x, (y0 + y1) / 2, 60, 0.35); };
+      const port = (x, y, r, k) => {   /* a round window onto one of the four countries */
+        ocE(o, x, y, r + 9); for (let i = 0; i < 24; i++) { ctx.fillStyle = i % 2 ? g : gl; ctx.beginPath(); ctx.arc(x, y, r + 8, i / 24 * OC_TAU, (i + 0.94) / 24 * OC_TAU); ctx.arc(x, y, r + 2, (i + 0.94) / 24 * OC_TAU, i / 24 * OC_TAU, true); ctx.closePath(); ctx.fill(); } ocE('#7ae0f0', x, y, r + 2); ocE(o, x, y, r + 0.6);
+        ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, OC_TAU); ctx.clip(); const sky = [['#2a3a78', '#5a6aa8', '#f0b070'], ['#2a2060', '#7a4a90', '#ffb0c8'], ['#3a1a50', '#c8406a', '#ffb850'], ['#1c1c58', '#5a3a88', '#ff9a90']][k]; ocFade(x - r, y - r, r * 2, r * 2, sky, 18); const G = y + r * 0.5;
+        if (k === 0) { ocR('#3a5a8a', x - r, G, r * 2, r); for (let i = 0; i < 5; i++) ocR('#a8d0f0', x - r + 6 + i * r * 0.42, G + 5 + (i * 5) % 9, 9, 1); ocR(o, x - 15, G - 25, 30, 26); ocR('#e0a868', x - 14, G - 24, 28, 25); ocArch('#5a3040', x, G + 1, 12, 18, 1); for (const s of [-1, 1]) { ocR('#e0a868', x + s * 18 - 3, G - 32, 6, 33); ocE('#f8d8a0', x + s * 18, G - 33, 4); } ocE('#f8d8a0', x, G - 26, 8, 7); }
+        else if (k === 1) { ocP('#5a6ab0', [x - r, G + 4, x - 3, y - r * 0.5, x + 5, y - r * 0.5, x + r, G + 4]); ocP('#ffffff', [x - 10, y - r * 0.3, x - 3, y - r * 0.5, x + 5, y - r * 0.5, x + 12, y - r * 0.3, x + 4, y - r * 0.36, x - 2, y - r * 0.26]); ocR('#3a5a58', x - r, G, r * 2, r); for (let i = 0; i < 14; i++) ocE(i % 2 ? '#ffb0d0' : '#f07aa8', x - r + whHash(i, 4) * r * 1.1, y - r * 0.1 + whHash(i, 5) * r * 0.6, 5); ocR('#d8403c', x + r * 0.2, G - 17, 3, 18); ocR('#d8403c', x + r * 0.2 + 16, G - 17, 3, 18); ocR('#d8403c', x + r * 0.2 - 4, G - 20, 27, 4); }
+        else if (k === 2) { ocE('#ffe890', x + r * 0.4, y - r * 0.3, 8); for (let i = 0; i < 4; i++) { ocR('#8a4a58', x - 27 + i * 6, G - 6 - i * 6, 54 - i * 12, 7); ocR('#d88a70', x - 27 + i * 6, G - 6 - i * 6, 54 - i * 12, 1); } ocR('#5a2c40', x - 3, G - 24, 6, 25); ocR('#3a7a4a', x - r, G, r * 2, r); for (const s of [-1, 1]) { ocR('#3f9a5a', x + s * r * 0.7 - 2, G - 14, 4, 16); ocR('#3f9a5a', x + s * r * 0.7 - 7, G - 10, 14, 3); } }
+        else { for (let i = 0; i < 9; i++) ocR(i % 2 ? '#4a3a78' : '#5a4a90', x - r + i * r * 0.25, G - 6 - (i * 7) % 12, r * 0.24, 30); ocP('#e8a050', [x - 13, G + 2, x - 3, y - r * 0.2, x - 1.5, y - r * 0.75, x + 1.5, y - r * 0.75, x + 3, y - r * 0.2, x + 13, G + 2, x + 7, G + 2, x, G - 10, x - 7, G + 2]); ocR('#ffe0a0', x - 7, G - 14, 14, 2); ocR('#ffe0a0', x - 4, y - r * 0.12, 8, 2); ocR('#4a3068', x - r, G + 2, r * 2, r); }
+        ctx.restore(); ocL('rgba(255,255,255,.6)', 2.4, [x - r * 0.72, y - r * 0.3, x - r * 0.5, y - r * 0.62, x - r * 0.24, y - r * 0.78]); for (let i = 0; i < 6; i++) { const a = i / 6 * OC_TAU + 0.5, X = x + Math.cos(a) * (r + 9), Y = y + Math.sin(a) * (r + 9); ocP(o, [X, Y - 7, X + 6, Y, X, Y + 7, X - 6, Y]); ocP(['#8af0ff', '#d0a0ff', '#ff9ac8'][i % 3], [X, Y - 5, X + 4, Y, X, Y + 5, X - 4, Y]); ocR('#ffffff', X - 1, Y - 3, 1, 3); }
+      };
+      const pipe = (p) => { ocL(o, 9, p); ocL(gd, 7, p); ocL(g, 5, p); ocL(gl, 1.4, p.map((v, i) => (i % 2 ? v - 1.4 : v - 0.4))); for (let i = 0; i < p.length; i += 2) { ocE(o, p[i], p[i + 1], 7); ocE(g, p[i], p[i + 1], 6); ocE(gl, p[i] - 1.4, p[i + 1] - 1.6, 2.2); } };
+      for (const [q, x, y, a, b, c] of O.q.art || []) { const X = x * T, Y = y * T - S0; if (q === 'port') port(X, Y, a, b); else if (q === 'tube') tube(X, Y, a * T - S0, b, c); else pipe([X, Y].concat(a.map((v, i) => (i % 2 ? v * T - S0 : v * T)))); }
+      ocR(o, 0, HH - 16, WW, 16); ocR(gd, 0, HH - 14, WW, 14); ocR(g, 0, HH - 14, WW, 8); ocR(gl, 0, HH - 14, WW, 1); for (let x = 8; x < WW; x += 22) { ocE(o, x, HH - 7, 3); ocE('#8af0ff', x, HH - 7, 2); }
+    }
+  }
+};
 /* THE WORLD CLIMBS: end */
 /* ============================================================
    THE BIG CLIMBS (2026-12-23, the Christmas bonus levels after THE TALLEST TREE: xmas-26 the sleeping giant; the owner: "more

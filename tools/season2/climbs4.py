@@ -9,7 +9,7 @@ row -24. Every ledge in `tiers` is saved when he reaches it, and a fall below it
 from lvgen import GROUND
 W, S = 28, -24
 
-def room(a, look, summit, own, tiers, candles, shelves=(), done=None, after=None):
+def room(a, look, summit, own, tiers, candles, shelves=(), done=None, after=None, say=None):
     x = a.c; a.route.append(['shaft', x, [look, summit, 5, W], {}]); a.g(x, x + W + 3); L0, R0 = x + 1, x + W
     a.sol(x, S - 10, x, 8); a.sol(x + W + 1, S - 10, x + W + 1, 11); a.sol(x, S - 10, x + W + 1, S - 10)
     for r, k0, k1 in [t[:3] for t in tiers] + list(shelves) + [(S, 0, W - 1)]:
@@ -17,6 +17,7 @@ def room(a, look, summit, own, tiers, candles, shelves=(), done=None, after=None
     a.cand([[L0 + k, r] for k, r in candles] + [[L0 + k, S - 1] for k in (11, 13, 15)])
     b = {'kind': 'rise', 'look': look, 'col0': L0, 'col1': R0, 'startCol': L0 + 2, 'stopRow': S + 2, 'summitRow': S, 'spd': round(0.64 + 0.14 * a.L.tier, 3)}
     if summit: b.update({'summit': summit, 'crab': [L0 + 1, R0 - 5], 'gateCol': R0 - 3})
+    if say: b['say'] = say
     if done: b['done'] = done
     if after: b['after'] = after
     b['own'] = dict(own, tiers=[list(t) for t in tiers])
@@ -86,3 +87,28 @@ def geysers2(a, after):
                 ['cave', 22.6, -15, 52, 40, 0], ['gem', 25.6, -8, 0.8, 1], ['seam', 1, -20.6, 11], ['gem', 20, -23.6, 0.9, 1], ['gem', 1.4, -11, 0.7, 0]]},
         tiers=[(2, 6, 24, 9), (-11, 0, 17, 10.2)],
         candles=[(5, 7), (11, 7), (17, 7), (8, 1), (14, 1), (20, 1), (11, -3), (17, -3), (14, -7), (8, -7), (19, -8), (3, -12), (10, -12), (15, -12), (7, -16), (13, -16), (10, -20), (4, -20), (15, -20)], after=after)
+
+# ---- WORLD 15: THE COUNTERWEIGHT LIFTS ----
+def lifts(a, say, done):
+    room(a, 'gargoyle', None, {'k': 'lifts', 'back': 'iron', 'floors': [-13.4, -4, 5.4, 12], 'garg': 'glide', 'rest': 230,
+        'perch': [[24.6, 5], [1.8, 1], [25.6, -8.4], [2, -15.4]],
+        'pairs': [{'a': [6, 10.7], 'da': 1.1, 'b': [13, 11.2], 'db': 2.8, 'wa': 6.6, 'wb': 4.6, 'dial': [9.5, 6.4], 'hold': 260},      # press, run, hop on, jump
+                  {'a': [24.6, 3.7], 'da': 1.1, 'b': [18.6, 4.2], 'db': 6.2, 'wa': -1.4, 'wb': -5.4, 'dial': [22.4, -4.2], 'wait': 50, 'hold': 110},   # this one leaves with him, if he is quick
+                  {'a': [13.4, -6.3], 'da': 1.1, 'b': [6.4, -5.8], 'db': 2.9, 'wa': -10.2, 'wb': -12.2, 'dial': [10, -9.6], 'hold': 200},
+                  {'a': [12, -13.3], 'da': 1.1, 'b': [19.6, -12.8], 'db': 8, 'wa': -18.4, 'wb': -23, 'dial': [15.6, -20], 'wait': 62, 'hold': 120}],
+        'gears': [[24, 10.2, 28, 16, 1], [26, 6.6, 15, 10, -1.8], [3.4, 2.6, 24, 14, -1], [6.2, 0.6, 14, 10, 1.7], [22.6, -9.4, 26, 15, 1], [25.4, -7.4, 15, 10, -1.7], [3.6, -19.4, 26, 15, -1], [25, -18.6, 20, 12, 1]],
+        'art': [['cafe', 21, 12], ['scope', 2.6, 12], ['bulbs', 1.4, 6.6, 26.6, 6.6], ['lamp', 12.4, -1.6], ['bulbs', 1.4, -2.8, 26.6, -2.8], ['lamp', 20, -11], ['bulbs', 1.4, -12.2, 26.6, -12.2], ['lamp', 8.4, -19.6], ['bulbs', 1.4, -22.6, 26.6, -22.6]]},
+        tiers=[(5, 15, 26, 21.6), (-5, 4, 16, 10), (-12, 8, 24, 16.4)],
+        candles=[(8, 11), (10, 11), (13, 9), (13, 7), (16, 4), (18, 1), (18, -1), (18, -3), (14, -6), (10, -6), (8, -6), (6, -9), (9, -13), (15, -13), (17, -13), (19, -15), (19, -17), (19, -19), (19, -22)], say=say, done=done)
+
+def lifts2(a, after):
+    room(a, 'glitch', 'gargoyle', {'k': 'lifts', 'back': 'core', 'garg': 'weight', 'rest': 200,
+        'perch': [[3, 6.4], [2.4, 0], [16.6, -14], [21, -20]],
+        'pairs': [{'a': [6.6, 10.5], 'da': 1.3, 'b': [13, 11.2], 'db': 5.8, 'wa': 4.8, 'wb': 1.8, 'dial': [9.6, 2.8], 'wait': 40, 'hold': 170, 'sp': 1.7, 'heavy': 1},   # HE is too light: the gargoyle does it
+                  {'a': [24, .7], 'da': 1.1, 'b': [17.8, 1.2], 'db': 6.6, 'wa': -4.4, 'wb': -8.8, 'dial': [21.4, -7.2], 'wait': 46, 'hold': 90},
+                  {'a': [11.6, -10.5], 'da': 1.3, 'b': [5, -9.8], 'db': 5, 'wa': -15.6, 'wb': -18, 'dial': [8.4, -16.8], 'wait': 34, 'hold': 150, 'sp': 1.7, 'heavy': 1},
+                  {'a': [16, -19.5], 'da': 1.3, 'b': [10, -18.8], 'db': 2.4, 'wa': -22.6, 'wb': -23, 'dial': [13, -22.2], 'wait': 24, 'hold': 150, 'sp': 1.7, 'heavy': 1}],
+        'gears': [[25, 9, 26, 15, 1], [22.4, 7.2, 15, 10, -1.7], [3, -5.6, 24, 14, -1], [23.6, -21, 20, 12, 1], [26, -13, 24, 14, -1], [23.4, -11.4, 14, 10, 1.7]],
+        'art': [['port', 19, 7.6, 34, 0], ['tube', 1.4, 3, 11, '#7ae0f0', '#a070f0'], ['port', 9, -4, 32, 1], ['tube', 26.2, -7, 1.4, '#ff9ad0', '#7a6af0'], ['port', 21, -14.6, 36, 2], ['tube', 1.4, -20, -11, '#7ae0f0', '#a070f0'], ['port', 5, -21, 25, 3], ['pipe', 13, -8, [16, -8, 16, -11, 27, -11]], ['pipe', 0.6, 1, [5, 1, 5, 3.6, 12, 3.6]]]},
+        tiers=[(2, 15, 26, 21), (-9, 3, 15, 13.4), (-18, 7, 19, 12.8)],
+        candles=[(9, 11), (11, 11), (13, 8), (13, 6), (16, 1), (20, 1), (18, -2), (18, -4), (18, -6), (14, -10), (9, -10), (7, -10), (5, -12), (5, -14), (5, -16), (8, -19), (13, -19), (18, -19), (10, -22)], after=after)

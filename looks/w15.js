@@ -571,7 +571,7 @@ window.KV_LOOKS.w15 = function (K) {
     for (const [x, W] of [[50, 130], [300, 160]]) { const y = 290; room(P, x, y, W, 64, ['#2a2450', '#5a4478', '#a87a98'], '#8a7ab8', (X, Yy) => { for (let q = 0; q < W / 26 - 1; q++) { const a = X + 14 + q * 25; P.R(OUT, a - 9, Yy - 14, 20, 14); P.R('#c8803c', a - 8, Yy - 13, 18, 13); P.R('#ffcf80', a - 8, Yy - 13, 18, 1); P.disc(['#fff4e0', '#ffd35c', '#f0a070'][q % 3], a, Yy - 17, 5); P.disc(['#e8465a', '#8a5ac8', '#4ab080'][q % 3], a + 5, Yy - 15, 3); } }); }
   }
   const dress158 = [
-    { at: [50, -2, 53, 11], m: [1, 0, 1, 0], paint: liftShaft }, { at: [87, -33, 114, 11], deco: true, paint: towerInside }, { at: [86, -34, 86, 8], m: [1, 0, 1, 1], paint: girder(-1) }, { at: [115, -34, 115, 11], m: [1, 0, 1, 0], paint: girder(1) }, { at: [87, -34, 114, -34], paint: ironRoof }
+    { at: [50, -2, 53, 11], m: [1, 0, 1, 0], paint: liftShaft }, { at: [87, -33, 114, -25], deco: true, m: [0, 0, 0, 0], paint: (P, W) => towerInside(P, W, 720) /* the room at the top; the climb under it paints its own wall (index.html, THE WORLD CLIMBS) */ }, { at: [86, -34, 86, 8], m: [1, 0, 1, 1], paint: girder(-1) }, { at: [115, -34, 115, 11], m: [1, 0, 1, 0], paint: girder(1) }, { at: [87, -34, 114, -34], paint: ironRoof }
   ];
 
   /* ======================= 15-fort THE PIGEONS' TOWER: over the roofs at dawn, the streets still asleep in the mist ======================= */
@@ -702,7 +702,7 @@ window.KV_LOOKS.w15 = function (K) {
   }
   const dress15c = [
     { at: [14, 4, 21, 10], m: [1, 0, 1, 16], paint: (P, w, h) => coreDesk(P, w, 112) }, { at: [113, -2, 116, 11], m: [1, 0, 1, 0], paint: coreTube }, { at: [139, 9, 141, 11], m: [1, 0, 1, 0], paint: coreGem }, { at: [152, 9, 154, 11], m: [1, 0, 1, 0], paint: coreGem },
-    { at: [174, -33, 201, 11], deco: true, paint: coreInside }, { at: [173, -34, 173, 8], m: [1, 0, 1, 1], paint: coreWall }, { at: [202, -34, 202, 11], m: [1, 0, 1, 0], paint: coreWall }, { at: [174, -34, 201, -34], paint: coreRoof }
+    { at: [174, -33, 201, -25], deco: true, m: [0, 0, 0, 0], paint: (P, W) => coreInside(P, W, 720) /* the room at the top; the climb under it paints its own wall (index.html, THE WORLD CLIMBS) */ }, { at: [173, -34, 173, 8], m: [1, 0, 1, 1], paint: coreWall }, { at: [202, -34, 202, 11], m: [1, 0, 1, 0], paint: coreWall }, { at: [174, -34, 201, -34], paint: coreRoof }
   ];
 
   /* ======================= 15-secret THE ART MUSEUM AFTER DARK: moonlight on the parquet, little lamps over the pictures, and somebody winks ======================= */
