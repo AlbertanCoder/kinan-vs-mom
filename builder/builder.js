@@ -7,7 +7,7 @@
 window.KV_BUILDER = function (G) {
 'use strict';
 const {
-  mineCells, mineTheme, mineThings, mineHills, XMAS_LEVELS, MINE_CODES,
+  lookSet, MINE_LOOKS, MORE_PLACES, mineCells, mineTheme, mineThings, mineHills, XMAS_LEVELS, MINE_CODES,
   $, $$, AudioSys, bIdx, bNorm, bPanelClose, bRows, BSONGS, BTIMES, build, buildLevel, bUp, clamp, creatorActive, customTheme, cv, draw,
   drawAtmosphere, drawBackdrop, drawDaylight, drawFoe, drawS2Back, drawS2Bosses, drawS2Front, drawSky, drawSlabTile, drawTiles,
   drawVignette, el, endKart, endSmash, escAttr, feel, FOE, GIFT_KINDS, gridPack, gridUnpack, GROUND, H, input, isSlope, isXmas, levelTag,
@@ -33,7 +33,7 @@ const BTOOLS = [
 const BHELP_MORE = [
   { icon: '↩', name: 'Undo and redo', help: '↩ takes back the last thing you did. ↪ puts it back again. They still work after you try your level.' },
   { icon: '🔍', name: 'Zoom', help: 'See more of your level at once: each tap on 🔍 zooms out more. On a long level the last step is a map of the whole level: tap a spot on it to jump there. One more tap comes back.' },
-  { icon: '🎨', name: 'Look', help: 'Mix and match: the background, the ground, the song and the time of day.' },
+  { icon: '🎨', name: 'Look', help: 'Mix and match: the style (the new look or the original), the background, the ground, the song and the time of day.' },
   { icon: '📏', name: 'Size', help: 'Make your level longer or shorter, and up to 3 screens tall.' },
   { icon: '🛡', name: "Can't get hurt", help: 'Turn it on to try out your level without losing any hearts.' },
   { icon: '▶', name: 'Play', help: '▶ Here starts right where you are looking. ▶ Play starts at the start. While you play, 🔨 takes you straight back to building.' }
@@ -96,7 +96,7 @@ function newBuild(size) {
   const w = BSIZES[size] || 100, g = new Uint8Array(w * ROWS);
   for (let x = 0; x < w; x++) for (let y = GROUND; y < ROWS; y++) g[y * w + x] = 1;
   return { name: bFreeName('My level', true), theme: 0, w: w, h: ROWS, g: gridPack(g), candles: [], foes: [], gifts: {}, start: [2, GROUND - 1], goal: [w - 4, GROUND - 1],
-    folder: 'work', look: { bg: 0, ground: 0, song: 'stage', time: 'own' }, e: 2, x: { c: [], t: [], mv: {}, look: {} } };
+    folder: 'work', look: { bg: 0, ground: 0, song: 'stage', time: 'own', style: 'new' }, e: 2, x: { c: [], t: [], mv: {}, look: {} } };
 }
 /* a copy of a story stage to change: blocks, gifts, candles, enemies, the checkpoint and the boss (answer 22). The
    story's ground past the arena's far wall can never be reached or seen, so the copy stops there. */
@@ -259,6 +259,7 @@ function bSyncL() {
   const B = G.builder, b = B.b;
   G.L = { i: b.theme, g: B.g, w: b.w, up: bUp(b), foes: [], candles: [], gifts: {}, checkpoint: null, petSpot: null, arenaX: b.w, arenaW: 1, len: b.w, builder: true, th: isNew(b) ? mineTheme(b) : customTheme(b) };
   if (isNew(b)) { G.L.newWorld = true; xSync(); }
+  lookSet();
   B.mapM = null;
 }
 /* what the toolbars cover, in picture units: offsetTop and offsetHeight are layout sizes, so this is the same when
@@ -592,7 +593,7 @@ function bResize(dw, dh) {
   B.g = g; b.w = w; b.h = h; b.gifts = gifts;
   bSyncL(); bClampCam(); builderCommit(); builderToolbar(); SFX.stomp();
 }
-function bPanel(html) { const p = $('#bPanel'); MK.stop(); RL.close(); p.classList.remove('xmore', 'mk', 'vd', 'card', 'lft', 'wd', 'pxp', 'rl'); p.innerHTML = html; p.hidden = false; if (!el.toast.classList.contains('menutoast')) el.toast.hidden = true; return p; }
+function bPanel(html) { const p = $('#bPanel'); MK.stop(); RL.close(); p.classList.remove('xmore', 'lookp', 'mk', 'vd', 'card', 'lft', 'wd', 'pxp', 'rl'); p.innerHTML = html; p.hidden = false; if (!el.toast.classList.contains('menutoast')) el.toast.hidden = true; return p; }
 function bSizePanel() {
   const B = G.builder, b = B.b, rows = bRows(b);
   const shorter = b.w - BSTEP >= BMINW && (b.boss == null || b.bossAt - 2 - BSTEP >= 8);   /* never cut into a boss's arena or the start */
@@ -605,14 +606,30 @@ function bSizePanel() {
   $('#bzLow', p).addEventListener('click', again(0, -1)); $('#bzTall', p).addEventListener('click', again(0, 1));
   $('#bzOk', p).addEventListener('click', () => { SFX.click(); bPanelClose(); });
 }
+/* ---- the style of a level: the game's original look, or the new one (looks/) ---- */
+const styleRow = (b) => {
+  const k = isNew(b) ? placeNow(b, 'bg') : b.look.bg, own = !MINE_LOOKS[k] && !MORE_PLACES[k], on = b.look.style === 'new' && !own;
+  return '<div class="btnrow blstyle" role="radiogroup" aria-label="Style">' + [['new', '✨ New look'], ['old', '👾 Original']].map((q) => {
+    const me = (q[0] === 'new') === on;
+    return '<button type="button" class="bopt' + (me ? ' on' : '') + '" role="radio" aria-checked="' + me + '" data-style="' + q[0] + '"' + (own && q[0] === 'new' ? ' disabled' : '') + '>' + q[1] + '</button>';
+  }).join('') + '</div>' + (own ? '<p class="tiny">This Christmas place has only one look, and it is a pretty one.</p>' : '');
+};
+function styleBind(p, again) {
+  $$('[data-style]', p).forEach((x) => x.addEventListener('click', () => {
+    const b = G.builder.b, on = x.dataset.style === 'new'; SFX.click(); if (on === (b.look.style === 'new')) return;
+    bPush(); if (on) b.look.style = 'new'; else delete b.look.style;
+    bSyncL(); builderCommit(); builderToolbar(); again(); const n = $('#bPanel [data-style="' + x.dataset.style + '"]'); if (n) n.focus();
+  }));
+}
 /* ---- 🎨 look: background, ground, song and time of day, each on its own (answer 7) ---- */
 function bLookPanel() {
   const B = G.builder, b = B.b, lk = b.look, scenes = themesOpen().map((i) => [i, LV[i].place]);
   if (isNew(b)) { xLookPanel(); return; }
   const sel = (id, label, opts, cur) => '<label class="blook">' + label + ' <select id="' + id + '">' + opts.map((o) => '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + escAttr(o[1]) + '</option>').join('') + '</select></label>';
-  const p = bPanel('<h3>🎨 Look</h3>' + sel('blBg', 'Background', scenes, lk.bg) + sel('blGround', 'Ground', scenes, lk.ground) + sel('blSong', 'Song', BSONGS, lk.song) + sel('blTime', 'Time of day', BTIMES, lk.time) +
+  const p = bPanel('<h3>🎨 Look</h3>' + styleRow(b) + sel('blBg', 'Background', scenes, lk.bg) + sel('blGround', 'Ground', scenes, lk.ground) + sel('blSong', 'Song', BSONGS, lk.song) + sel('blTime', 'Time of day', BTIMES, lk.time) +
     '<button class="bopt go" type="button" id="blOk">Done</button>');
   const set = (f) => (e) => { bPush(); f(e.target.value); bSyncL(); builderCommit(); builderToolbar(); };
+  styleBind(p, bLookPanel);
   $('#blBg', p).addEventListener('change', set((v) => { b.look.bg = b.theme = Number(v); B.foe = (LV[b.theme].foes || ['sock'])[0]; }));
   $('#blGround', p).addEventListener('change', set((v) => { b.look.ground = Number(v); }));
   $('#blSong', p).addEventListener('change', set((v) => { b.look.song = v; Music.play(v); }));
@@ -728,7 +745,7 @@ const bFoeCache = {}; let bFoeN = 0;
 function drawBuilder() {
   const B = G.builder, b = B.b, th = G.L.th, z = B.zoom, up = bUp(b);
   G.camX = B.cam; G.camY = B.camY;
-  drawSky(th.skyKey, th);
+  const sinkL = Math.round(-G.camY * 0.4); if (th.lk) th.lk.room(z === 1 ? sinkL : 0, z === 1 ? -G.camY : 0, z !== 1 || B.map); else drawSky(th.skyKey, th);
   if (B.map) {   /* the whole-level map */
     if (!B.mapM) B.mapM = bMapDraw();
     G.ctx.fillStyle = 'rgba(8,8,20,.55)'; G.ctx.fillRect(0, 0, W, H);
@@ -736,7 +753,7 @@ function drawBuilder() {
     drawVignette(true);
     return;
   }
-  if (z === 1) {   /* the far scenery sinks as you look up a tall level (hidden when zoomed out) */
+  if (th.lk) { if (z === 1 && th.tint) { G.ctx.fillStyle = th.tint; G.ctx.fillRect(0, 0, W, H); } } else if (z === 1) {   /* the far scenery sinks as you look up a tall level (hidden when zoomed out) */
     const sink = Math.round(-G.camY * 0.4);
     if (sink) { G.ctx.save(); G.ctx.translate(0, sink); }
     drawBackdrop(th, th.bgI); drawAtmosphere(th);
@@ -746,6 +763,7 @@ function drawBuilder() {
   G.ctx.scale(z, z); G.ctx.translate(0, -Math.round(G.camY));
   G.viewW = W / z; G.viewH = H / z;
   if (isNew(b)) xSyncCells();
+  if (th.lk && z === 1) th.lk.pits();
   drawTiles(th);
   if (isNew(b)) xDrawThings();
   /* gift contents, candles, enemies, the checkpoint, a copied stage's boss, start and finish */
@@ -1261,25 +1279,48 @@ function xHelp(t) {
   $('#bhOk', p).addEventListener('click', () => { SFX.click(); bPanelClose(); });
 }
 
-/* ---- the look of a new level: the story's stages, and every place he has been since ---- */
-function xLookPanel() {
-  const B = G.builder, b = B.b, lk = b.look, xl = b.x.look; if (!book) bookMake();
-  const ids = new Set(themesOpen()); for (const k of Object.keys(book.first)) if (/^look:/.test(k) && xOpen(k)) ids.add(Number(k.slice(5)));
-  const groups = {}, order = [];
-  for (const k of ids) {
-    const th = levelTheme(k); if (!th || th.skyKey !== k) continue;
-    const id = book.first['look:' + k] || '', w = /^(\d+)-/.exec(id), g = isXmas(id) ? 'Christmas' : w ? 'World ' + w[1] : 'More places', n = isXmas(id) ? 99 : w ? Number(w[1]) : 98;
-    if (!groups[g]) { groups[g] = { n: n, list: [] }; order.push(g); }
-    groups[g].list.push([k, th.place]);
+/* ---- the look of a new level: the story's stages, and every place he has been since. A place is a number (levelTheme) or 'p2-4', a story
+   level with a painting of its own (MORE_PLACES). Its little picture is in looks/places-new.jpg or places-old.jpg, at its spot in PLACE_PICS ---- */
+const PLACE_PICS = '0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 130 131 132 133 134 135 136 137 138 139 140 200 201 202 203 204 205 206 207 208 209 210 300 301 302 303 304 305 306 307 308 309 310 320 321 322 323 324 325 326 327 328 329 330 340 341 342 343 344 345 346 347 348 349 350 360 361 362 363 364 365 366 367 368 369 370 p1-fort p1-8 p1-secret p2-1 p2-2 p2-3 p2-4 p2-5 p2-fort p2-6 p2-castle p3-1 p3-fort p3-secret p4-2 p5-secret p6-1 p6-2 p6-4 p6-fort p6-5 p6-castle p7-secret p8-5 400 401 402 403 404 405 406 407 408 409 410 411 412 413 414 415 416 417 418 419 420 421 422 430'.split(' '), PIC_COLS = 12;
+const placeName = (v) => (MORE_PLACES[v] ? MORE_PLACES[v][1] : levelTheme(v).place);
+const placeKey = (v) => (MORE_PLACES[v] ? MORE_PLACES[v][0] : v);
+const placeNow = (b, k) => { const v = b.x.look[k]; return MORE_PLACES[v] || Number.isInteger(v) ? v : b.look[k]; };
+const placePic = (b, v) => { const nw = b.look.style === 'new', i = PLACE_PICS.indexOf(String(nw ? v : placeKey(v))), rows = Math.ceil(PLACE_PICS.length / PIC_COLS); return '<i class="plpic" aria-hidden="true" style="' + (i < 0 ? '' : 'background-image:url(looks/places-' + (nw ? 'new' : 'old') + '.jpg);background-size:' + PIC_COLS * 100 + '% ' + rows * 100 + '%;background-position:' + (i % PIC_COLS) * 100 / (PIC_COLS - 1) + '% ' + Math.floor(i / PIC_COLS) * 100 / (rows - 1) + '%') + '"></i>'; };
+/* every place that is open: [[heading, [place, ...]], ...] in the order of the story; and how many are still to come */
+function placeGroups(b) {
+  if (!book) bookMake();
+  const mine = themesOpen(), old = b.look.style !== 'new', G2 = {}, seen = new Set(); let shut = 0;
+  const put = (v, id, ok) => { if (!ok) { shut++; return; } const w = isXmas(id) ? 99 : parseInt(id, 10) || 98; (G2[w] = G2[w] || []).push(v); };
+  for (const q of PLACE_PICS) {
+    const v = q[0] === 'p' ? q : Number(q), k = placeKey(v); if (old && v !== k) continue;
+    const id = q[0] === 'p' ? q.slice(1) : book.first['look:' + k] || ''; if (levelTheme(k).skyKey !== k || seen.has(v)) continue; seen.add(v);
+    if (isXmas(id) && !xmasOpen()) continue; put(v, id, mine.indexOf(k) >= 0 || xOpen('look:' + k));
   }
-  order.sort((a, z) => groups[a].n - groups[z].n);
-  const cur = (k) => (Number.isInteger(xl[k]) ? xl[k] : lk[k]);
-  const places = (id, label, k) => '<label class="blook">' + label + ' <select id="' + id + '">' + order.map((g) => '<optgroup label="' + g + '">' + groups[g].list.map((o) => '<option value="' + o[0] + '"' + (o[0] === cur(k) ? ' selected' : '') + '>' + escAttr(o[1]) + '</option>').join('') + '</optgroup>').join('') + '</select></label>';
-  const sel = (id, label, opts, c) => '<label class="blook">' + label + ' <select id="' + id + '">' + opts.map((o) => '<option value="' + o[0] + '"' + (o[0] === c ? ' selected' : '') + '>' + escAttr(o[1]) + '</option>').join('') + '</select></label>';
-  const p = bPanel('<h3>🎨 Look</h3>' + places('blBg', 'Background', 'bg') + places('blGround', 'Ground', 'ground') + sel('blSong', 'Song', BSONGS, lk.song) + sel('blTime', 'Time of day', BTIMES, lk.time) + '<button class="bopt go" type="button" id="blOk">Done</button>');
-  const set = (f) => (e) => { bPush(); f(e.target.value); bSyncL(); builderCommit(); builderToolbar(); };
-  const place = (k) => set((v) => { v = Number(v); if (LV[v] && themesOpen().indexOf(v) >= 0) { b.look[k] = v; if (k === 'bg') b.theme = v; delete xl[k]; } else xl[k] = v; });
-  $('#blBg', p).addEventListener('change', place('bg')); $('#blGround', p).addEventListener('change', place('ground'));
+  return { list: Object.keys(G2).map(Number).sort((p, q) => p - q).map((w) => [w === 99 ? 'Christmas' : w === 98 ? 'More places' : 'World ' + w, G2[w]]), shut: shut };
+}
+function placeSet(b, k, v) {
+  if (Number.isInteger(v) && LV[v] && themesOpen().indexOf(v) >= 0) { b.look[k] = v; if (k === 'bg') b.theme = v; delete b.x.look[k]; } else b.x.look[k] = v;
+}
+function xPlacePanel(k) {
+  const b = G.builder.b, now = placeNow(b, k), g = placeGroups(b), same = k === 'ground' && placeNow(b, 'bg') === now;
+  const card = (v, on, name) => '<button type="button" class="xcard plcard' + (on ? ' on' : '') + '" data-place="' + v + '"' + (on ? ' aria-current="true"' : '') + '>' + placePic(b, v) + '<b>' + escAttr(name || placeName(v)) + '</b></button>';
+  const p = bPanel('<div class="xhead"><h3>' + (k === 'bg' ? '🖼️ Where is your level?' : '🟫 Which ground?') + '</h3><button type="button" class="bopt go" id="plBack">◀ Back</button></div><div class="xbody">' +
+    (k === 'ground' ? '<div class="xgrid plgrid">' + card(placeNow(b, 'bg'), same, 'Same as the place') + '</div>' : '') +
+    g.list.map((q) => '<h4>' + q[0] + '</h4><div class="xgrid plgrid">' + q[1].map((v) => card(v, !same && v === now)).join('') + '</div>').join('') + (g.shut ? '<p class="tiny">🔒 ' + g.shut + ' more ' + (g.shut === 1 ? 'place opens' : 'places open') + ' as you play the story.</p>' : '') + '</div>');
+  p.classList.add('xmore'); const on = p.querySelector('.plcard.on'); if (on) on.scrollIntoView({ block: 'center' });
+  $('#plBack', p).addEventListener('click', () => { SFX.click(); xLookPanel(); });
+  $$('[data-place]', p).forEach((x) => x.addEventListener('click', () => {
+    const v = x.dataset.place[0] === 'p' ? x.dataset.place : Number(x.dataset.place), along = placeNow(b, 'bg') === placeNow(b, 'ground');
+    SFX.click(); bPush(); placeSet(b, k, v); if (k === 'bg' && along) placeSet(b, 'ground', v);   /* the ground goes along, until he picks another */
+    if (k === 'bg') { G.builder.foe = (LV[b.theme].foes || ['sock'])[0]; } bSyncL(); builderCommit(); builderToolbar(); xLookPanel();
+  }));
+}
+function xLookPanel() {
+  const B = G.builder, b = B.b, lk = b.look, sel = (id, label, opts, c) => '<label class="blook">' + label + ' <select id="' + id + '">' + opts.map((o) => '<option value="' + o[0] + '"' + (o[0] === c ? ' selected' : '') + '>' + escAttr(o[1]) + '</option>').join('') + '</select></label>';
+  const big = (id, k, label) => { const v = placeNow(b, k), same = k === 'ground' && v === placeNow(b, 'bg'); return '<button type="button" class="plbig" id="' + id + '">' + placePic(b, v) + '<span><small>' + label + '</small><b>' + escAttr(same ? 'Same as the place' : placeName(v)) + '</b></span></button>'; };
+  const p = bPanel('<h3>🎨 Look</h3>' + styleRow(b) + '<div class="pltwo">' + big('blBg', 'bg', 'Place') + big('blGround', 'ground', 'Ground') + '</div>' + sel('blSong', 'Song', BSONGS, lk.song) + sel('blTime', 'Time of day', BTIMES, lk.time) + '<button class="bopt go" type="button" id="blOk">Done</button>');
+  p.classList.add('lookp'); const set = (f) => (e) => { bPush(); f(e.target.value); bSyncL(); builderCommit(); builderToolbar(); };
+  styleBind(p, xLookPanel); $('#blBg', p).addEventListener('click', () => { SFX.click(); xPlacePanel('bg'); }); $('#blGround', p).addEventListener('click', () => { SFX.click(); xPlacePanel('ground'); });
   $('#blSong', p).addEventListener('change', set((v) => { b.look.song = v; Music.play(v); }));
   $('#blTime', p).addEventListener('change', set((v) => { b.look.time = v; }));
   $('#blOk', p).addEventListener('click', () => { SFX.click(); bPanelClose(); });
@@ -1441,6 +1482,7 @@ function lessonWon(b) {
     '@media (orientation:portrait) and (max-width:700px) and (max-height:620px){.stage.buildmode .btools .btool{width:31px;height:31px;font-size:16px}.stage.buildmode .btools .bmorebtn{width:auto}.stage.buildmode .btools .bopt{min-height:31px}}' +
     '.xhead{display:flex;justify-content:space-between;gap:6px;flex:none}.xtabs{display:flex;gap:4px;flex-wrap:wrap}' +
     '.xbody{overflow:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px}.xbody h4{margin:8px 0 4px;font-size:13px;color:var(--gold)}.xbody h4:first-child{margin-top:0}' +
+    '.plpic{display:block;width:100%;height:0;padding-top:56.25%;background-color:#2b2d5a;border-radius:5px;image-rendering:auto}.bpanel .plcard{padding:4px 4px 6px}.bpanel .plcard b{font-size:11px;line-height:1.15}.plgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.pltwo{display:flex;gap:8px;margin:6px 0}.plbig{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px;padding:5px;background:#1c1f42;border:2px solid var(--panel2);border-radius:8px;color:var(--text);font:inherit;text-align:left;cursor:pointer}.plbig small{display:block;font-size:11px;color:var(--dim)}.plbig span{min-width:0}.plbig b{display:block;font-size:12px;line-height:1.2;overflow-wrap:anywhere}@media (max-height:420px){.plbig{flex-direction:row;align-items:center}.plbig .plpic{flex:0 0 50px;width:50px;padding-top:29px}.plbig b{font-size:10px}}@media (orientation:portrait) and (max-width:700px){.bpanel.lookp{position:fixed;z-index:60;left:8px;right:8px;top:auto;bottom:max(8px,env(safe-area-inset-bottom,0px));width:auto;max-height:none}}.blstyle .bopt{flex:1;min-height:40px}' +
     '.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}' +
     '.xcard{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:76px;padding:5px 3px;background:#1c1f42;border:2px solid var(--panel2);border-radius:8px;color:var(--text);font:inherit;font-size:12px;line-height:1.15;cursor:pointer;text-align:center;touch-action:pan-y}' +
     '.stage .xcard canvas.xico{width:40px;height:40px}.stage .xcard canvas[data-foeico]{width:60px;height:52px;image-rendering:pixelated}.xcard small{font-size:11px;color:var(--dim)}.xcard.on{border-color:var(--gold);background:#2b2d5a}' +

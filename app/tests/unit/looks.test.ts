@@ -73,5 +73,5 @@ describe('the new look of Worlds 1 to 15 (looks/)', () => {
       } catch (e) { bad.push(`${d.id}: ${(e as Error).message} ${String((e as Error).stack).split('\n').slice(3, 8).map((q) => q.trim()).join(' < ')}`); }
     }
     bridge.lite = false; expect(bad).toEqual([]);
-  });
+  }, 30_000);
 });

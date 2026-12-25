@@ -19509,8 +19509,8 @@ let lookKit = null; const lookP = {}, lookBad = {};   /* lookBad: levels whose p
 function lookBridge() {
   return { solid: solid, tileAt: tileAt, isSlope: isSlope, reduced: reduced, get L() { return L; }, get ctx() { return ctx; }, get camX() { return camX; }, get camY() { return camY; }, get W() { return W; }, get H() { return H; }, get VT() { return VT; }, get frame() { return frame; }, get lite() { return !!progress.lite; }, glowDisc: glowDisc };
 }
-function lookWarm(world) {   /* fetched while he reads the map */
-  const w = 'w' + String(world).padStart(2, '0'); if (!lookOn() || !(world >= 1 && world <= 15)) return null;
+function lookWarm(world, mine) {   /* fetched while he reads the map */
+  const w = 'w' + String(world).padStart(2, '0'); if (!lookOn() && !mine || !(world >= 1 && world <= 15)) return null;
   if (!lookP[w]) lookP[w] = owScripts(window.KV_LOOK ? ['looks/' + w + '.js'] : ['looks/scenery.js', 'looks/kit.js', 'looks/' + w + '.js']).then(() => { if (!lookKit) lookKit = window.KV_LOOK(lookBridge()); lookSet(); }).catch(() => { lookP[w] = null; });
   return lookP[w];
 }
@@ -19522,7 +19522,19 @@ function lookMaps() {
   if (!lookMapP) lookMapP = owScripts(['looks/maps.js']).catch(() => { lookMapP = null; });
   return lookMapP.then(() => { K.look(lookOn() ? window.KV_MAPS : null); }).catch((e) => { console.warn('look map', e); K.look(null); });
 }
+/* A LEVEL OF HIS OWN in the new look (the Builder's 🎨 Look: b.look.style 'new'): the same paintings, without the things that stand at one spot of the
+   story's level. MINE_LOOKS: a place of the game -> the level whose painting it gets; the Christmas places are painted already */
+const MINE_LOOKS = { 0: '1-1', 1: '1-2', 2: '1-3', 3: '1-4', 4: '1-6', 5: '1-5', 6: '1-7', 7: '2-8', 8: '1-3', 9: '1-castle', 10: '11-5', 11: '3-2', 12: '3-3', 13: '3-4', 14: '3-5', 15: '3-6', 16: '3-7', 17: '3-8', 18: '7-castle', 19: '3-castle', 20: '3-castle', 21: '4-1', 22: '4-3', 23: '4-4', 24: '4-5', 25: '4-fort', 26: '4-6', 27: '4-castle', 28: '4-7', 29: '4-8', 30: '4-7', 31: '5-1', 32: '5-2', 33: '5-3', 34: '5-4', 35: '5-fort', 36: '5-5', 37: '5-6', 38: '5-7', 39: '5-8', 40: '5-castle', 41: '7-1', 42: '7-2', 43: '7-3', 44: '7-5', 45: '7-fort', 46: '7-6', 47: '7-7', 48: '7-8', 49: '7-4', 50: '7-castle', 52: '7-5', 53: '7-2', 54: '7-7', 55: '7-8', 56: '7-1', 57: '2-secret', 58: '1-4', 59: '11-2', 60: '1-4', 61: '11-2', 62: '6-3', 63: '4-secret', 64: '6-6', 65: '6-7', 66: '6-8', 67: '11-3', 68: '11-3', 69: '11-3', 70: '11-3', 71: '11-3', 72: '11-1', 73: '11-6', 74: '11-5', 75: '1-3', 76: '10-castle', 77: '11-1', 78: '6-secret', 79: '11-6', 80: '2-7', 81: '11-castle', 100: '8-1', 101: '8-2', 102: '8-3', 103: '8-4', 104: '8-6', 105: '8-fort', 106: '8-7', 107: '8-8', 108: '8-secret', 109: '8-castle', 110: '9-1', 111: '9-2', 112: '9-3', 113: '9-4', 114: '9-5', 115: '9-fort', 116: '9-6', 117: '9-7', 118: '9-8', 119: '9-secret', 120: '9-castle', 130: '11-1', 131: '11-2', 132: '11-3', 133: '11-4', 134: '11-5', 135: '11-fort', 136: '11-6', 137: '11-7', 138: '11-8', 139: '11-secret', 140: '11-castle', 200: '10-1', 201: '10-2', 202: '10-3', 203: '10-4', 204: '10-5', 205: '10-fort', 206: '10-6', 207: '10-7', 208: '10-8', 209: '10-secret', 210: '10-castle', 300: '12-1', 301: '12-2', 302: '12-3', 303: '12-4', 304: '12-fort', 305: '12-5', 306: '12-6', 307: '12-7', 308: '12-secret', 309: '12-8', 310: '12-castle', 320: '13-1', 321: '13-2', 322: '13-3', 323: '13-4', 324: '13-fort', 325: '13-5', 326: '13-6', 327: '13-7', 328: '13-secret', 329: '13-8', 330: '13-castle', 340: '14-1', 341: '14-2', 342: '14-3', 343: '14-4', 344: '14-fort', 345: '14-5', 346: '14-6', 347: '14-7', 348: '14-secret', 349: '14-8', 350: '14-castle', 360: '15-1', 361: '15-2', 362: '15-3', 363: '15-4', 364: '15-fort', 365: '15-5', 366: '15-6', 367: '15-7', 368: '15-secret', 369: '15-8', 370: '15-castle' };
+/* story levels that share an old place with another level but have a painting of their own: 'p2-4' in b.x.look, with the old place it falls back to */
+const MORE_PLACES = { 'p1-fort': [7, 'The Back Fence'], 'p1-8': [29, 'Dinner Street at Night'], 'p1-secret': [28, 'The Weir'], 'p2-1': [58, 'The Bus Stop'], 'p2-2': [4, 'The School Hallway'], 'p2-3': [47, 'The Science Lab'], 'p2-4': [1, 'The Library'], 'p2-5': [24, 'The Gym'], 'p2-fort': [33, 'The Night Arena'], 'p2-6': [27, 'The Cafeteria'], 'p2-castle': [58, 'The Bell Tower'], 'p3-1': [5, 'The House at the Lake'], 'p3-fort': [43, 'The Moose Forest'], 'p3-secret': [28, 'The Wild River'], 'p4-2': [45, 'The Sledding Hill'], 'p5-secret': [28, 'The River Float'], 'p6-1': [11, 'Into the Valley'], 'p6-2': [37, 'Dinosaur Town'], 'p6-4': [17, 'The Fossil Dig'], 'p6-fort': [44, 'The Swinging Bridge'], 'p6-5': [47, 'The Museum Halls'], 'p6-castle': [47, 'The Museum at Night'], 'p7-secret': [41, 'Sea to Sky'], 'p8-5': [57, 'The Toy Store'] };
+const mineLook = (th, style, bg, gs) => { const of = (v) => (MORE_PLACES[v] ? v.slice(1) : MINE_LOOKS[v]); if (style === 'new' && of(bg)) th.mlook = [of(bg), of(gs) || of(bg)]; return th; };
+function mineLookSet() {
+  const old = L.thOld || L.th, q = old.mlook, key = q.join('+'), wait = [...new Set(q.map((id) => Number(id.split('-')[0])))]; let lk = null;
+  if (!lookBad[key]) { if (lookKit) try { lk = lookKit.mine(q[0], q[1], L); } catch (e) { lookBad[key] = String(e); console.warn('look', key, e); } if (!lk && !lookBad[key]) wait.forEach((w) => lookWarm(w, true)); }
+  L.thOld = old; L.th = lk ? Object.assign({}, old, { lk: lk, xskin: 'look', ground: lk.def.ground || old.ground, top: lk.def.top || old.top, brick: lk.def.brick || old.brick }) : old;
+}
 function lookSet() {   /* puts the look of this level on, or takes it off */
+  if (L && (L.thOld || L.th || {}).mlook) { mineLookSet(); return; }
   if (!L || !L.authored || !L.levelId || isXmas(L.levelId)) return;
   const old = L.thOld || L.th; let lk = null;
   if (lookOn() && !lookBad[L.levelId]) { if (lookKit) try { lk = lookKit.of(L.levelId, L); } catch (e) { lk = null; } if (!lk) lookWarm(Number(String(L.levelId).split('-')[0])); }
@@ -20332,7 +20344,7 @@ function chunkAt(S, cx, cy, paint) {   /* one chunk, painted if it is new or a b
   const id = (cy + 64) * 4096 + cx, bx = cx * CHUNK, by = cy * CHUNK, up = L.up | 0, w = L.w;
   let C = S.m.get(id), stale = false;
   if (!C) {
-    if (S.m.size >= CHUNK_KEEP) { const old = S.m.keys().next().value; S.free.push(S.m.get(old)); S.m.delete(old); }   /* the one not looked at for the longest */
+    if (S.m.size >= (builder ? CHUNK_KEEP * 4 : CHUNK_KEEP)) { const old = S.m.keys().next().value; S.free.push(S.m.get(old)); S.m.delete(old); }   /* the one not looked at for the longest */
     C = S.free.pop();
     if (!C) { const c = document.createElement('canvas'), N = CHUNK + 2; c.width = CHUNK * T + CHUNK_M * 2; c.height = CHUNK * T + CHUNK_M + CHUNK_TOP; C = { c: c, x: c.getContext('2d'), sig: new Uint8Array(N * N), any: false }; }
     stale = true;
@@ -20340,7 +20352,7 @@ function chunkAt(S, cx, cy, paint) {   /* one chunk, painted if it is new or a b
   S.m.set(id, C);
   let q = 0;
   for (let ty = by - 1; ty <= by + CHUNK; ty++) for (let tx = bx - 1; tx <= bx + CHUNK; tx++, q++) {
-    const v = tx < 0 || tx >= w ? 254 : ty < -up || ty >= ROWS ? 253 : L.g[(ty + up) * w + tx] & 255;
+    const i = (ty + up) * w + tx, v = tx < 0 || tx >= w ? 254 : ty < -up || ty >= ROWS ? 253 : L.g[i] === 1 && L.iceCells && L.iceCells.has(i) ? 249 : L.g[i] & 255;   /* 249: the Builder's ice */
     if (C.sig[q] !== v) { C.sig[q] = v; stale = true; }
   }
   if (stale) {
@@ -20518,7 +20530,7 @@ let groundShade = null, groundShadeH = 0;
 function drawTiles(th) {
   const x0 = Math.max(0, Math.floor(camX / T) - 1), x1 = Math.min(L.w - 1, Math.ceil((camX + viewW) / T) + 1), up = L.up | 0, cam = Math.round(camX);
   const y0 = up ? Math.max(-up, Math.floor((camY - VT) / T)) : 0, y1 = up ? Math.min(ROWS - 1, Math.floor((camY + viewH) / T)) : ROWS - 1;
-  if (viewW === W && !builder && x1 >= x0) {
+  if ((builder ? !!th.lk : viewW === W) && x1 >= x0) {   /* the Builder too in the new look: its blocks are paintings, and only the piece with a changed block is painted again */
     drawChunks('tiles', [th.ground, th.top, th.brick, th.tileBg || th.bg, (th.lk ? th.lk.id : th.xskin) || '', L.pzClear ? L.pzClear.size : 0, L.pipeCells ? L.pipeCells.size : 0, L.sink ? L.sink.kind : '', L.arena ? L.arena.gateL + '/' + L.arena.gateR : ''].join(), x0, x1, y0, y1,
       (a, b, c, d, ox, oy) => paintTiles(th, a, b, c, d, ox, oy, 1));
     paintTiles(th, x0, x1, y0, y1, cam, 0, 2);
@@ -23746,7 +23758,7 @@ function draw() {
   const g = ctx, c0 = camX, y0 = camY;
   try { drawNow(); } catch (e) {
     if (!(L && L.th && L.th.lk)) throw e;
-    lookBad[L.levelId] = String(e); console.warn('look', L.levelId, e); ctx = g; camX = c0; camY = y0; W = viewW = GW; H = viewH = GH; cv.width = VW; g.imageSmoothingEnabled = false; lookSet(); drawNow();
+    const id = L.th.mlook ? L.th.mlook.join('+') : L.levelId; lookBad[id] = String(e); console.warn('look', id, e); ctx = g; camX = c0; camY = y0; W = viewW = GW; H = viewH = GH; cv.width = VW; g.imageSmoothingEnabled = false; lookSet(); drawNow();
   }
 }
 function drawNow() {
@@ -23804,7 +23816,7 @@ function drawFrame() {
   if (L.authored) drawTwistsBack(th);   /* World 7: the train's rush lines, Canada Place's sails, Drizzle's storm */
   if (th.lk) th.lk.air(VT + Math.round(-cy * 0.4)); else drawAtmosphere(th);
   if (cy) ctx.restore();
-  if (th.tint && !th.lk) { ctx.fillStyle = th.tint; ctx.fillRect(0, 0, W, H); }   /* time of day washes over the scene (round-2 P14) */
+  if (th.tint && (!th.lk || th.mlook)) { ctx.fillStyle = th.tint; ctx.fillRect(0, 0, W, H); }   /* time of day washes over the scene (round-2 P14) */
   if (boss === 'fight' || boss === 'intro') {
     ctx.globalAlpha = 0.10; ctx.fillStyle = '#ffd6e6';
     ctx.beginPath(); ctx.moveTo(W * 0.16, 0); ctx.lineTo(W * 0.40, GROUND * T); ctx.lineTo(W * 0.04, GROUND * T); ctx.fill();
@@ -23862,7 +23874,7 @@ function drawFrame() {
   if (L.mine && BE) BE.makers.weather();
   if (cy) ctx.restore();
   if (xTreeB) s2TreeWide(); else xcWide();
-  if (!th.lk) drawDaylight(th);
+  if (!th.lk || th.mlook) drawDaylight(th);
   if (cy) { ctx.save(); ctx.translate(0, -cy); }
   if (hi) hi.light();   /* (before the warnings: they are never dimmed or changed) */
   drawParticles();
@@ -40986,6 +40998,7 @@ function bNorm(b) {
   if (b.folder !== 'done') b.folder = 'work';
   const lk = b.look && typeof b.look === 'object' ? b.look : {};
   b.look = { bg: LV[lk.bg] ? lk.bg : b.theme, ground: LV[lk.ground] ? lk.ground : b.theme, song: typeof lk.song === 'string' ? lk.song : 'stage', time: typeof lk.time === 'string' ? lk.time : 'own' };
+  if (lk.style === 'new') b.look.style = 'new';   /* the new look (MINE_LOOKS); without it: the original */
   if (typeof b.name !== 'string') b.name = 'My level';
   if (b.e === 2) mineNorm(b);
   return true;
@@ -41004,7 +41017,7 @@ function customTheme(b) {
     th.tint = tm[3]; th.skyKey = bg + '-' + tm[0];
     if (BOUTSIDE.indexOf(th.bg) >= 0) th.sky = tm[2];
   }
-  return th;
+  return mineLook(th, lk.style, bg, gs);
 }
 /* the saved form -> a level the stage code can play; from = the spot to start at (play from here) */
 function buildCustom(b, from) {
@@ -41069,7 +41082,8 @@ function mineHills(g, w) {   /* a gentle slope is two squares long: a longer row
   return g;
 }
 function mineTheme(b) {
-  const lk = b.x.look, ok = (k) => Number.isInteger(k) && levelTheme(k).skyKey === k, bg = ok(lk.bg) ? lk.bg : b.look.bg, gs = ok(lk.ground) ? lk.ground : b.look.ground;
+  const lk = b.x.look, ok = (k) => Number.isInteger(k) && levelTheme(k).skyKey === k, old = (v) => (typeof v === 'string' && MORE_PLACES[v] ? MORE_PLACES[v][0] : v);
+  const bg = ok(old(lk.bg)) ? old(lk.bg) : b.look.bg, gs = ok(old(lk.ground)) ? old(lk.ground) : b.look.ground;
   const A = levelTheme(bg), B = levelTheme(gs), th = Object.assign({}, A, { ground: B.ground, top: B.top, brick: B.brick, tileBg: B.tileBg || B.bg, xskin: B.xskin });
   const tm = BTIMES.filter((q) => q[0] === b.look.time)[0];
   if (tm && tm[2]) {
@@ -41077,7 +41091,7 @@ function mineTheme(b) {
     th.tint = tm[3]; th.skyKey = bg + '-' + tm[0];
     if (BOUTSIDE.indexOf(th.bg) >= 0) th.sky = tm[2];
   }
-  return th;
+  return mineLook(th, b.look.style, MORE_PLACES[lk.bg] ? lk.bg : bg, MORE_PLACES[lk.ground] ? lk.ground : gs);
 }
 /* the things, said the way a level file says them (s2Build reads it): the level itself and the editor's picture both use this */
 function mineThings(b) {
@@ -41144,7 +41158,7 @@ function playCustom(b, opts) {
   showGame(true);
   const C = b.e === 2 ? buildMine(b, opts.from) : buildCustom(b, opts.from);
   C.noHurt = !!opts.safe; C.opts = opts;
-  startStage(C.i, true, C);
+  startStage(C.i, true, C); lookSet();
   if (C.mine && BE) { BE.makers.begin(b); BE.rules.begin(b, opts); }
   if (C.mine && opts.from) { for (const c of L.s2.cps) if (c.x <= opts.from[0] * T) { c.hit = true; cpHit = true; } }
   /* ▶ Here from past a checkpoint: it counts as passed, quietly, and a fall brings him back to where he started */
@@ -41230,7 +41244,7 @@ function bPanelClose() { const p = $('#bPanel'); if (p) { p.hidden = true; p.inn
 let BE = null, builderP = null;   /* the editor, once its file is here */
 function builderBridge() {
   return {
-    mineCells, mineTheme, mineThings, mineHills, XMAS_LEVELS, MINE_CODES,
+    lookSet, MINE_LOOKS, MORE_PLACES, mineCells, mineTheme, mineThings, mineHills, XMAS_LEVELS, MINE_CODES,
     $, $$, AudioSys, bIdx, bNorm, bPanelClose, bRows, BSONGS, BTIMES, build, buildLevel, bUp, clamp, creatorActive, customTheme, cv, draw,
     drawAtmosphere, drawBackdrop, drawDaylight, drawFoe, drawS2Back, drawS2Bosses, drawS2Front, drawSky, drawSlabTile, drawTiles,
     drawVignette, el, endKart, endSmash, escAttr, feel, FOE, GIFT_KINDS, gridPack, gridUnpack, GROUND, H, input, isSlope, isXmas, levelTag,
@@ -42965,6 +42979,7 @@ window.__k11 = window.__k11DevOnly() ? {
     saved: () => (progress.builds || []).map((b) => ({ name: b.name, w: b.w, h: bRows(b), theme: b.theme, candles: b.candles.length, foes: b.foes.length, folder: b.folder,
       look: b.look, boss: b.boss == null ? null : b.boss, goal: b.goal, bytes: JSON.stringify(b).length }))
   },
+  chunksClear: () => { for (const k in chunkSets) chunkSets[k].L = null; },   /* paint every kept piece of ground again (a test compares it with the kept ones) */
   wmap: { state: () => (WM ? { world: WM.world, sel: WM.sel, s: Math.round(WM.s), target: Math.round(WM.target), walking: WM.walking, reveal: !!WM.reveal,
       canada: WM.canada, openN: WM.openN, shownN: WM.shownN, stops: WM.stops.length, face: WM.face } : null),
     stopXY: (k) => (WM ? WM.stops[k].at.slice() : null), cityXY: (n) => { const t = WM_TRIP[n - 1]; return [wmLon(t.lon), wmLat(t.lat)]; } },

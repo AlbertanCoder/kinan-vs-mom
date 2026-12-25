@@ -89,7 +89,7 @@ test('nothing he picks goes past the limits, and a broken save turns into a boss
 
 test('every look is painted, at a size Kinan can jump on', async ({ page }) => {
   await open(page); await room(page);
-  const r = await page.evaluate(() => { const L = (window as unknown as Win).__k11.builder.lab(), looks = Array.from(document.querySelectorAll<HTMLElement>('[data-look]')).map((q) => q.dataset.look!), bad: string[] = [];
+  const r = await page.evaluate(() => { const L = (window as unknown as Win).__k11.builder.lab(), looks = Array.from(document.querySelectorAll<HTMLElement>('[data-look]:not([role=radio])')).map((q) => q.dataset.look!), bad: string[] = [];
     for (const look of looks) for (const size of [0, 1, 2, 3]) { const d = L.norm({ look, size }), z = L.bossSize(d); if (d.look !== look || z.w < 10 || z.w > 60 || z.h < 10 || z.h > 56) bad.push(look + size); } return { n: looks.length, bad, err: String(L.lookErr()) }; });
   expect(r.n).toBeGreaterThan(90); expect(r.bad).toEqual([]); expect(r.err).toBe('undefined');
 });

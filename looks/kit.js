@@ -108,21 +108,22 @@ window.KV_LOOK = function (B) {
       const [a, b, c, e] = d.at, m = d.m || [0, 0, 0, 0]; if (!d.deco) for (let y = b; y <= e; y++) for (let x = a; x <= c; x++) S.cells.add(key(x, y));
       S.things.push({ d: d, x: a * T - m[0], y: b * T - m[1], w: (c - a + 1) * T + m[0] + m[2], h: (e - b + 1) * T + m[1] + m[3], m: m, c: null });
     }
-    const real = () => B.L === L;   /* (the inside of the ground, painted for a tall picture, is not a place of the level) */
+    const real = () => B.L === S.L;   /* (the inside of the ground, painted for a tall picture, is not a place of the level) */
     const dressed = (x, y) => S.cells.size > 0 && real() && S.cells.has(key(x, y));
     const filled = (x, y) => (B.solid(x, y) || B.isSlope(B.tileAt(x, y))) && !dressed(x, y);
 
     S.tile = function (t, tx, ty, x, y, bare) {
       if (dressed(tx, ty)) return true;
       if (!def.tile) return false;
+      /* (def.mine, a level of his own: every 24 blocks the same, so no zone that belongs to one spot of the story's level) */
       const g = B.ctx, i = { u: !bare && !filled(tx, ty - 1), d: !filled(tx, ty + 1), l: !filled(tx - 1, ty), r: !filled(tx + 1, ty), h: hash(tx, ty) % 97, real: real(), L: L };
       if (t === 7) { i.l = B.tileAt(tx - 1, ty) !== 7; i.r = B.tileAt(tx + 1, ty) !== 7; }
-      i.thin = i.u && i.d; g.save(); g.translate(x, y); try { return def.tile(brush(g, 1e9), t, tx, ty, i) !== false; } finally { g.restore(); }
+      i.thin = i.u && i.d; g.save(); g.translate(x, y); try { return def.tile(brush(g, 1e9), t, def.mine ? mod(tx, 24) : tx, ty, i) !== false; } finally { g.restore(); }
     };
     /* the old pictures laid over some blocks (`skins` in a level: steel, granite, arcade, tower, car ...): left out when the look says so, or when it dresses those blocks itself */
     S.noCars = def.cars === false;   /* the train cars of the old look stay away: the look paints them in tile() */
     S.noSkin = (k) => def.skins === false || (Array.isArray(def.skins) && def.skins.indexOf(k[0]) >= 0) || (typeof def.skins === 'function' && !!def.skins(k[0], k[1], k[2])) || dressed(k[1], k[2]);
-    S.capsAt = (tx, ty) => (typeof def.caps === 'function' ? def.caps(tx, ty) : def.caps) || [def.top, 'rgba(255,255,255,.34)', 'rgba(0,0,0,.24)', 5];
+    S.capsAt = (tx, ty) => (typeof def.caps === 'function' ? def.caps(def.mine ? mod(tx, 24) : tx, ty) : def.caps) || [def.top, 'rgba(255,255,255,.34)', 'rgba(0,0,0,.24)', 5];
 
     /* a trampoline: a sprung mat in a frame; let into the floor, or standing on it. spring: [mat, its stripe, frame] in a look changes the colours */
     S.spring = function (tx, ty, x, y) {
@@ -153,6 +154,12 @@ window.KV_LOOK = function (B) {
       });
       /* he has climbed a little: the floor of the level goes down faster than the picture, so the picture's own foot goes on under it */
       if (climb > 0) { const deep = Math.max(60, B.H - FLOOR); g.fillStyle = def.foot || mix(def.ground, '#150d2a', 0.4); g.fillRect(0, FLOOR, W, deep); if (!def.foot) for (const f of foot) for (let x = f[1]; x < W; x += f[2]) g.drawImage(f[0], 0, f[3], f[2], 1, x, FLOOR, f[2], deep); if (deep > 60) { const q = g.createLinearGradient(0, FLOOR, 0, FLOOR + deep); q.addColorStop(0, 'rgba(10,6,24,0)'); q.addColorStop(0.5, 'rgba(10,6,24,.5)'); g.fillStyle = q; g.fillRect(0, FLOOR, W, deep); } }   /* (every layer's own foot, far to near: a gap in the nearest one shows the next, never black) */
+    };
+    /* the Builder's screen: the same place behind the blocks he is putting down. sink: how far it has gone down because he looks up; far: only the sky (zoomed out) */
+    S.room = function (sink, climb, far) {
+      const g = B.ctx; g.fillStyle = mix(def.ground, '#0b0820', 0.78); g.fillRect(0, 0, B.W, B.H);
+      if (far) { if (def.sky) g.drawImage(sky(B.W), 0, UP - FLOOR, B.W, 2 * FLOOR, 0, 0, B.W, B.H); return; }
+      g.save(); g.translate(0, sink); S.back(sink, climb); S.air(sink); g.restore();
     };
     /* inside the ground, below the level's picture: x0 .. x1 on the screen, y: the level's bottom edge, h: how much of it shows */
     S.under = function (x0, w, y, h) {
@@ -229,9 +236,9 @@ window.KV_LOOK = function (B) {
     const lite1 = () => B.lite;
     /* the real things of this level, in front of the place and behind the blocks */
     /* water (or mud, lava, paint) in the holes of the floor */
-    const hole = (c) => c >= 0 && c < L.w && (B.tileAt(c, 12) === 0 || B.tileAt(c, 12) === 7 || dressed(c, 12)) && !B.tileAt(c, 13) && !B.tileAt(c, 14);
+    const hole = (c) => c >= 0 && c < S.L.w && (B.tileAt(c, 12) === 0 || B.tileAt(c, 12) === 7 || dressed(c, 12)) && !B.tileAt(c, 13) && !B.tileAt(c, 14);
     S.pits = function () {
-      const q = def.pit; if (!q || !L.w) return; const g = B.ctx, W = B.W, cam = Math.round(B.camX), t = B.frame * (q.slow || 1), C = q.c, y = 12 * T + (q.y == null ? 4 : q.y);
+      const q = def.pit; if (!q || !S.L.w) return; const g = B.ctx, W = B.W, cam = Math.round(B.camX), t = B.frame * (q.slow || 1), C = q.c, y = 12 * T + (q.y == null ? 4 : q.y);
       for (let a = Math.max(0, Math.floor(cam / T) - 1), e = Math.floor((cam + W) / T) + 1; a <= e; a++) {
         if (!hole(a)) continue; const a0 = a; while (a < e && hole(a + 1)) a++; const x = a0 * T - cam, w = (a - a0 + 1) * T; g.save(); g.beginPath(); g.rect(x, y - 3, w, 520); g.clip();
         const dp = Math.round(B.camY || 0) + B.H - 240;   /* how far below the level's own edge the picture goes (upright) */
@@ -266,6 +273,14 @@ window.KV_LOOK = function (B) {
     of(id, L) {
       const w = 'w' + String(id.split('-')[0]).padStart(2, '0'); if (!worlds[w]) { if (!window.KV_LOOKS[w]) return null; worlds[w] = window.KV_LOOKS[w](K); }
       const def = worlds[w][id]; if (!def) return null; if (cur) cur.free(); cur = make(id, def, L); return cur;
+    },
+    /* a level of his own (the Builder): the place of one painting, the ground of another, and nothing that belongs to one spot. The same pictures stay while he builds */
+    mine(bg, gs, L) {
+      const key = 'mine ' + bg + '+' + gs; if (cur && cur.id === key) { cur.L = L; return cur; }
+      const get = (id) => { const w = 'w' + String(id.split('-')[0]).padStart(2, '0'); if (!worlds[w]) { if (!window.KV_LOOKS[w]) return null; worlds[w] = window.KV_LOOKS[w](K); } return worlds[w][id] || null; };
+      const A = get(bg), G = get(gs); if (!A || !G) return null;
+      const def = Object.assign({}, A, { mine: true, dress: null, skins: false, cars: undefined }); for (const k of ['ground', 'top', 'brick', 'tile', 'caps', 'drip', 'under', 'foot', 'spring', 'pit']) def[k] = G[k];
+      if (bg !== gs) def.foot = G.foot; if (cur) cur.free(); cur = make(key, def, L); return cur;
     },
     clear() { if (cur) cur.free(); cur = null; }
   };

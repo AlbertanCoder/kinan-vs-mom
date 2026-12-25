@@ -48,6 +48,7 @@ test('the world maps change with the look, and the original maps come back witho
   type Map1 = { full: () => string[]; looked: () => boolean; W: { n: number; base: unknown; lights: unknown; bonus?: boolean }[]; warp: (n: number, k: number) => unknown; state: () => { world: number } };
   const errors = await open(page), warned: string[] = []; page.on('console', (m) => { if (/look map/.test(m.text())) warned.push(m.text()); });
   await page.evaluate(() => (document.querySelector('#startBtn') as HTMLButtonElement).click()); await page.waitForFunction(() => (window as unknown as { KINAN?: Map1 }).KINAN?.state().world === 1);
+  await page.waitForFunction(() => { (window as unknown as Win).__k11.storyStop(); return !!(window as unknown as { KINAN: { W: { stops: { state?: string }[] }[] } }).KINAN.W[0].stops[0].state; }, null, { polling: 200 });   /* past the opening film: until then the map does not know which stops are open */
   const all = () => page.evaluate(() => (window as unknown as { KINAN: Map1 }).KINAN.full()), looked = () => page.evaluate(() => (window as unknown as { KINAN: Map1 }).KINAN.looked());
   const press = () => page.evaluate(() => (document.querySelector('#lookSet [aria-checked="false"]') as HTMLButtonElement).click());
   expect(await looked()).toBe(false); const old = await all(); await press(); await expect.poll(looked).toBe(true); const neu = await all();

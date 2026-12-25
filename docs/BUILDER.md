@@ -12,6 +12,15 @@ As before: `name, theme, w, h, g` (the packed blocks), `candles, foes, gifts, st
   (`[kind, x0, y0, x1, y1, …]`), `mv` the moves he has given Kinan. All new levels are `e: 2`.
 - "Make a copy with the new pieces" (`renewBuild`) turns a copy of an old level into `e: 2`; the old one is never touched.
 
+## New look or original (his levels, `looks/`, 2026-12-25)
+🎨 Look: **✨ New look** (the paintings the story's Worlds 1 to 15 have) or **👾 Original**, for each level by itself (`b.look.style`, `'new'` or nothing). The switch in Settings is for the story only.
+- A new level starts in the new look. A level from before, and a copy of a story stage, stay as they were until he taps the button. **It only paints:** the same steps lead to the same place (`builder-look.spec.ts`).
+- `MINE_LOOKS` (index.html): place number -> the story level whose painting it gets. `MORE_PLACES`: story levels with a painting of their own that had no place number, as `'p2-4'` in `b.x.look.bg` / `.ground`, with the old place they fall back to. Christmas places have their own look already.
+- `mineLook()` puts `[place, ground]` on the theme, `lookSet()` loads the world's file, `mine()` in `looks/kit.js` makes one look out of two paintings. Not there yet, or broken: the original look, and the level plays on.
+- **Pictures of the places** (`xPlacePanel`): `looks/places-new.jpg` and `places-old.jpg`, 12 in a row, in the order of `PLACE_PICS` in builder.js. **A new place needs a new picture in both.**
+- **Speed:** the Builder keeps the painted ground in pieces of 8 by 8 blocks (`drawChunks`), as the game does; only a piece with a changed block (or ice, 249) is painted again.
+- His tracks and stages have the same choice in their own 🎨 Look, page Style (`old: 1` is the original).
+
 ## Pieces, lessons, locks
 - `XTOOLS` the 20 new pieces and the boss maker, `LESSONS` one lesson each, `XMOVES` the moves. The 13 tools of before keep their place; `+ More` opens the shelf.
 - `bookMake()` decides what is open: a piece opens when its level is reached in the story. Everything opens after all four Christmas
