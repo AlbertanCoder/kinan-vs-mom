@@ -48,8 +48,9 @@ function texOf(c, o = {}) {
   if (o.rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(o.rep[0], o.rep[1]); } return t;
 }
 const grainT = (() => { const r = seed(77), c = canvas(128, 128, (g) => { g.fillStyle = '#808080'; g.fillRect(0, 0, 128, 128); for (let k = 0; k < 5200; k++) { const v = 92 + r() * 72 | 0; g.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',.5)'; g.fillRect(r() * 128 | 0, r() * 128 | 0, 1 + (r() < 0.25 ? 2 : 0), 1); } for (let k = 0; k < 90; k++) { const v = r() < 0.5 ? 70 : 190; g.strokeStyle = 'rgba(' + v + ',' + v + ',' + v + ',.35)'; g.lineWidth = 0.7; g.beginPath(); const x = r() * 128, y = r() * 128, a = r() * TAU; g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * 5, y + Math.sin(a) * 5, x + Math.cos(a + 0.6) * 11, y + Math.sin(a + 0.6) * 11); g.stroke(); } }), t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; return t; })();
-const uni = { grainT: { value: grainT }, gScale: { value: 0.022 }, time: { value: 0 } };
-/* o.batch: the shape carries its own edges and pixels (Batch below). o.sway: a hanging thing swings a little */
+const uni = { grainT: { value: grainT }, gScale: { value: 0.022 }, time: { value: 0 }, see: { value: new T.Vector4(0, 0, 1, 0) }, seeA: { value: 0 } };
+/* o.batch: the shape carries its own edges and pixels (Batch below). o.see: it opens like a hole wherever it stands between you and your own ride in a race
+   (see: the middle of the hole in pixels, how wide, how far away the ride is; seeA: how open). Only worn while something does: a phone draws the other kind faster */
 /* hills: every point of a race is lifted by the height of the ground under it, in the drawing step that all materials share. So the road,
    the crowd, the rides and their shadows go up and down together, and a ride tilts by itself. hillV[0].x = how many there are; none = nothing changes. */
 const hillV = Array.from({ length: 13 }, () => new T.Vector4()), HILLS = `uniform vec4 kHill[13];
@@ -73,7 +74,7 @@ const setHills = (H) => { hillV[0].x = Math.min(12, H.length); H.slice(0, 12).fo
   };
 }
 function paper(o = {}, batch = false) {
-  const keep = Object.assign({}, o); delete keep.grain; const m = new T.MeshLambertMaterial(keep), amt = o.grain == null ? 0.34 : o.grain;
+  const keep = Object.assign({}, o); delete keep.grain; delete keep.see; const m = new T.MeshLambertMaterial(keep), amt = o.grain == null ? 0.34 : o.grain;
   m.onBeforeCompile = (s) => {
     s.uniforms.grainT = uni.grainT; s.uniforms.gScale = uni.gScale;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPw;' + (batch ? 'attribute vec4 e;attribute vec2 q;varying vec4 vE;varying vec2 vQ;' : ''))
@@ -82,8 +83,9 @@ function paper(o = {}, batch = false) {
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + (batch ? 'if(vQ.x>0.){vec2 ce=floor(vE.xy/vQ.x);float r=hs(ce+floor(vE.zw));diffuseColor.rgb*=1.+(step(.72,r)*.9-step(r,.3)*.8)*vQ.y;}'
         + 'vec2 ed=min(vE.xy,vE.zw-vE.xy);float ew=clamp(min(vE.z,vE.w)*.05,.12,1.1),px=max(fwidth(vE.x),fwidth(vE.y));float ln=1.-smoothstep(ew*.5,ew+px*.5,min(ed.x,ed.y));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.18+vec3(.07,.065,.05),ln*clamp(1.4-px/ew*.7,0.,1.));' : '')
         + 'float gr=texture2D(grainT,vPw.xz*gScale+vPw.yy*vec2(gScale*.71,gScale)).r-.5;diffuseColor.rgb*=1.+gr*' + amt.toFixed(3) + ';');
+    if (o.see) { s.uniforms.kSee = uni.see; s.uniforms.kSeeA = uni.seeA; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 kSee;uniform float kSeeA;').replace('#include <clipping_planes_fragment>', 'if(1./gl_FragCoord.w<kSee.w){float so=(1.-smoothstep(.8,1.2,length(gl_FragCoord.xy-kSee.xy)/kSee.z))*kSeeA;if(so>fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))))*.98+.01)discard;}\n#include <clipping_planes_fragment>'); }
   };
-  m.customProgramCacheKey = () => 'paper' + (batch ? 'B' : 'A') + amt; return m;
+  m.customProgramCacheKey = () => 'paper' + (batch ? 'B' : 'A') + (o.see ? 'S' : '') + amt; return m;
 }
 /* BATCH: hundreds of little boxes, roofs, tubes and cones in one shape, so a whole world is a handful of drawings for the phone */
 const col0 = new T.Color(), colKept = {};
@@ -303,6 +305,20 @@ function outline(P, size, d) {
 function along(L, step, f) { let left = 0, n = 0; for (let i = 0; i < L.length - 1; i++) { const a = L[i], b = L[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); while (left < l) { const t = left / l; f(lerp(a[0], b[0], t), lerp(a[1], b[1], t), Math.atan2(b[1] - a[1], b[0] - a[0]), n++); left += step; } left -= l; } }
 
 let kt = null;
+/* how high the camera can be over the road: held upright it is highest (kartDraw), and a jump off a ramp takes it with it (31 high at the most, with the ramp) */
+const EYE = { up: 1.3, wide: 1.22 }, eyeOver = (me) => (me.camD * 0.52 * 1.12 + 5 + 31 * 0.55 + 7) * EYE.up + 4;
+/* what stands or hangs along the road, as a map of little squares: the lowest and the highest bit of card over each. With it kartDraw knows whether anything
+   at all is between the camera and your ride, on every track, whatever he put there */
+function tallMap(geo, P, reach) {
+  const C = 12, N = 220, o = -300, lo = new Float32Array(N * N).fill(9e9), hi = new Float32Array(N * N), on = new Uint8Array(N * N), rr = Math.ceil(reach / C), p = geo.attributes.position.array, ix = geo.index.array;
+  for (let i = 0; i < P.length; i += 4) { const cx = Math.round((P[i].x - o) / C), cy = Math.round((P[i].y - o) / C); for (let y = Math.max(0, cy - rr); y <= Math.min(N - 1, cy + rr); y++) { const h = Math.floor(Math.sqrt(Math.max(0, rr * rr - (y - cy) * (y - cy)))); on.fill(1, y * N + Math.max(0, cx - h), y * N + Math.min(N - 1, cx + h) + 1); } }
+  for (let i = 0; i < ix.length; i += 3) {
+    const a = ix[i] * 3, b = ix[i + 1] * 3, c = ix[i + 2] * 3, y1 = Math.max(p[a + 1], p[b + 1], p[c + 1]); if (y1 < 9) continue;
+    const x0 = Math.floor((Math.min(p[a], p[b], p[c]) - o) / C), x1 = Math.floor((Math.max(p[a], p[b], p[c]) - o) / C), z0 = Math.floor((Math.min(p[a + 2], p[b + 2], p[c + 2]) - o) / C), z1 = Math.floor((Math.max(p[a + 2], p[b + 2], p[c + 2]) - o) / C); if (x1 < 0 || z1 < 0 || x0 >= N || z0 >= N || x1 - x0 > 12 || z1 - z0 > 12) continue;   /* (the walls of a room are not beside the road) */
+    const y0 = Math.min(p[a + 1], p[b + 1], p[c + 1]); for (let z = Math.max(0, z0); z <= Math.min(N - 1, z1); z++) for (let x = Math.max(0, x0); x <= Math.min(N - 1, x1); x++) { const k = z * N + x; if (!on[k]) continue; if (y0 < lo[k]) lo[k] = y0; if (y1 > hi[k]) hi[k] = y1; }
+  }
+  return (x, z, a, b) => { const i = Math.floor((x - o) / C), j = Math.floor((z - o) / C); if (i < 0 || j < 0 || i >= N || j >= N) return false; const k = j * N + i; return lo[k] < b && hi[k] > a; };
+}
 const ROAD = 1.6;
 const RIB = [[-1, 0], [-1, 1], [-0.5, 1], [0, 1], [0.5, 1], [1, 1], [1, 0]];   /* the road, cut across */
 /* the ground: one big sheet, cut fine where the hills are */
@@ -314,7 +330,7 @@ function earthGeo(s, size, hh) {
 }
 function kartOpen(K) {
   const tr = K.track, size = K.tex.size, W0 = worlds.kart[tr.theme] || worlds.kart.bedroom, st = stage(hour(W0.light(tr), tr.sky)); S = st; const sc = st.sc, path = K.path, P = path.P, n = P.length;
-  const X = kt = { K, st, tr, size, W0, rides: [], cam: { fov: 0, roll: 0, sh: 0, y: 0 }, was: {}, skid: [] };
+  const X = kt = { K, st, tr, size, W0, rides: [], cam: { fov: 0, roll: 0, sh: 0, y: 0 }, was: {}, skid: [], solid: [], mat: paper({ vertexColors: true }, true), matS: paper({ vertexColors: true, see: true }, true) };
   const hills = G.kartHills(tr), hh = hills.length ? (x, y) => G.kartHillAt(tr, x, y) : null; setHills(hills); X.hy = hh ? (x, y) => hh(x, y).h : () => 0;
   /* the ground: in a room as big as the rug, outside up to the edge of the world */
   const oc = canvas(512, 512, (g) => G.kartGround(g, G.kartTheme(tr), 512, seed(9))), earth = (s) => { const m = new T.Mesh(earthGeo(s, size, hh), paper({ map: texOf(oc, { rep: [s / 512, s / 512] }), grain: 0.42, color: new T.Color().setScalar(W0.bright || 1) })); m.rotation.x = -PI / 2; m.position.set(size / 2, 0, size / 2); m.receiveShadow = true; sc.add(m); };
@@ -333,13 +349,13 @@ function kartOpen(K) {
   X.arrows = tr._boosts.map((q) => { const o = G.kartPointAt(path, q.s, q.lat), b = new Batch(); b.grain(0, 0); for (let k = 0; k < 3; k++) { const x = -15 + k * 11; b.quad([x, 0.6, 17], [x + 6, 0.6, 17], [x + 16, 0.6, 0], [x + 10, 0.6, 0], '#ffffff'); b.quad([x + 10, 0.6, 0], [x + 16, 0.6, 0], [x + 6, 0.6, -17], [x, 0.6, -17], '#ffffff'); } const m = new T.Mesh(b.geo(), lit('#ffb02e', { p: 2 })); m.position.set(o.x, ROAD + 0.2, o.y); m.rotation.y = -o.a; sc.add(m); const g = glow('#ffb02e', 74, 0.35); g.position.set(o.x, 10, o.y); sc.add(g); return m; });
   if (tr._ice.length) { const g = new T.MeshPhongMaterial({ color: '#cfeaff', transparent: true, opacity: 0.55, shininess: 120, specular: '#ffffff', depthWrite: false }); for (const z of tr._ice) { const p = [], ix = [], N = []; let k = 0; for (let d = 0; d <= z.len; d += 14, k++) for (const s of [-1, 1]) { const q = G.kartPointAt(path, z.s + d, s * tr.width * (0.4 + 0.06 * Math.sin(d / 23 + s))); p.push(q.x, ROAD + 0.35, q.y); N.push(0, 1, 0); if (d + 14 <= z.len && s < 0) ix.push(k * 2, k * 2 + 1, k * 2 + 2, k * 2 + 1, k * 2 + 3, k * 2 + 2); } const m = new T.BufferGeometry(); m.setAttribute('position', new T.Float32BufferAttribute(p, 3)); m.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); m.setIndex(ix); sc.add(new T.Mesh(m, g)); } }
   /* the start: a gate of card with a banner and bunting */
-  { const o = G.kartPointAt(path, 0, 0), w = tr.width / 2 + 16, GT = new T.Group(), gb = new Batch(); GT.position.set(o.x, 0, o.y); GT.rotation.y = -o.a; sc.add(GT); X.gateG = GT; for (const d of [-1, 1]) { gb.box(0, 0, d * w, 9, 6, 9, '#2b2440'); for (let k = 0; k < 9; k++) gb.box(0, 6 + k * 9, d * w, 5.4, 9, 5.4, k % 2 ? '#e8364b' : CREAM); gb.ball(0, 91, d * w, 4.6, '#f6c445', 8); } GT.add(gb.mesh());
+  { const o = G.kartPointAt(path, 0, 0), w = tr.width / 2 + 16, GT = new T.Group(), gb = new Batch(); GT.position.set(o.x, 0, o.y); GT.rotation.y = -o.a; sc.add(GT); X.gateG = GT; for (const d of [-1, 1]) { gb.box(0, 0, d * w, 9, 6, 9, '#2b2440'); for (let k = 0; k < 9; k++) gb.box(0, 6 + k * 12, d * w, 5.4, 12, 5.4, k % 2 ? '#e8364b' : CREAM); gb.ball(0, 118, d * w, 4.6, '#f6c445', 8); } const gm = gb.mesh({ mat: X.mat }); GT.add(gm); X.solid.push(gm);   /* (its banner is higher than the camera, too) */
     const c = canvas(180, 34, (g) => { g.fillStyle = '#e8364b'; g.fillRect(0, 0, 180, 34); for (let k = 0; k < 45; k++) for (const y of [0, 1, 6, 7]) { g.fillStyle = (k + y) % 2 ? '#1b1220' : '#fff'; g.fillRect(k * 4, y < 3 ? y * 4 : 34 - (8 - y) * 4, 4, 4); } g.font = 'bold 17px "Pixelify Sans",monospace'; g.textAlign = 'center'; g.fillStyle = '#1b1220'; g.fillText('FAMILY KART', 91, 24); g.fillStyle = '#ffe9a8'; g.fillText('FAMILY KART', 90, 23); });
-    const m = new T.Mesh(new T.BoxGeometry(2.4, 24, w * 2), [0, 1, 2, 3, 4, 5].map((k) => (k < 2 ? paper({ map: texOf(c) }) : paper({ color: CREAM })))); m.position.set(0, 79, 0); m.castShadow = true; GT.add(m); X.gate = m; }
+    const m = new T.Mesh(new T.BoxGeometry(2.4, 24, w * 2), [0, 1, 2, 3, 4, 5].map((k) => (k < 2 ? paper({ map: texOf(c) }) : paper({ color: CREAM })))); m.position.set(0, 102, 0); m.castShadow = true; GT.add(m); X.gate = m; }
   W0.build({ X, sc, st, B, size, tr, K, path, r, near: (x, y) => { let d = 9e9; for (let i = 0; i < n; i += 3) { const q = Math.hypot(P[i].x - x, P[i].y - y); if (q < d) d = q; } return d; } });
   K.deco.forEach((d) => { const s = (d.big || 1.05) * (d.mine ? worlds.small[d.kind] || 1 : 1); B.at(d.x, 0, d.y, r() * TAU, s); (worlds.deco[d.kind] || worlds.deco.block)(B, r); B.up(); });
-  rides.roadside(B, tr, path, (x, y) => { let d = 9e9; for (let i = 0; i < n; i += 2) { const q = Math.hypot(P[i].x - x, P[i].y - y); if (q < d) d = q; } return d; });
-  const all = B.mesh(); all.frustumCulled = false; sc.add(all);
+  rides.roadside(B, tr, path, (x, y) => { let d = 9e9; for (let i = 0; i < n; i += 2) { const q = Math.hypot(P[i].x - x, P[i].y - y); if (q < d) d = q; } return d; }, X.hy, eyeOver(K.karts[K.me]));
+  const all = B.mesh({ mat: X.mat }); all.frustumCulled = false; sc.add(all); X.solid.push(all); X.tall = tallMap(all.geometry, P, tr.width / 2 + G.KART_OFF + 120);
   /* gifts, candles, things on the road */
   X.gifts = K.boxes.map((b, k) => { const m = worlds.gift(k); m.position.set(b.x, 9, b.y); sc.add(m); return m; });
   { const b = new Batch(); b.grain(0, 0); b.tube(0, 0, 0, 1.9, 1.9, 9, 8, ['#ff6fae', '#fff0f7', '#ff6fae', '#ff9ccc'], CREAM); b.tube(0, 9, 0, 0.35, 0.35, 1.4, 4, INK); const g = b.geo(), c = new T.InstancedMesh(g, paper({ vertexColors: true, grain: 0.15 }, true), K.cands.length); c.castShadow = true; c.frustumCulled = false; sc.add(c); const fg = new T.ConeGeometry(1.7, 5, 6), f = new T.InstancedMesh(fg, lit('#ffc04a', { p: 2.4 }), K.cands.length); f.frustumCulled = false; sc.add(f); X.cand = { c, f }; }
@@ -359,13 +375,15 @@ const M4 = new T.Matrix4(), Qt = new T.Quaternion(), Eu = new T.Euler(), P3 = V(
 const setM = (im, i, x, y, z, rx, ry, rz, sx, sy, sz) => { im.setMatrixAt(i, M4.compose(P3.set(x, y, z), Qt.setFromEuler(Eu.set(rx, ry, rz, 'YXZ')), S3.set(sx, sy, sz))); };
 function kartDraw(K) {
   const X = kt, sc = X.st.sc, tr = X.tr, k60 = dt * 60, me = K.karts[K.me], f0 = K.t, path = K.path;
+  /* small things you have just driven past stand between the camera and your ride: they fold away there (0: gone, 1: as big as ever) */
+  const cp0 = X.st.cam.position, cx = me.x - cp0.x, cy = me.y - cp0.z, cd = Math.hypot(cx, cy) || 1, race = K.state !== 'countdown', past = (x, y, r) => { if (!race) return 1; const kx = x - cp0.x, ky = y - cp0.z, al = (kx * cx + ky * cy) / cd; return al < 0 || al > cd - 14 ? 1 : clamp(Math.max((Math.abs(kx * cy - ky * cx) / cd - 16 * al / cd - r) / 12, (al - cd + 34) / 20), 0, 1); };
   /* the rides */
   K.karts.forEach((k, i) => {
     const o = X.rides[i], on = Math.abs(k.lat) < tr.width / 2 + 6; let base = on ? ROAD : 0;
     for (const s of X.ramps) { const d = G.kWrap(k.s - s, path.len); if (d > -20 && d < 16 && Math.abs(k.lat) < tr.width / 2) base += clamp((d + 20) / 34, 0, 1) * 7; }
     o.y = k.z > 0 ? Math.max(base, o.y * 0.9) : lerp(o.y, base, Math.min(1, 0.45 * k60)); if (o.air && k.z <= 0) { o.sq = 1; burst(k.x, 2, k.y, 6, ['#efe6d2', '#d9cdb4'], { v: 1.4, up: 0.7, s: 3, life: 26 }); } o.air = k.z > 0; o.sq = Math.max(0, o.sq - 0.09 * k60);
     o.g.position.set(k.x, o.y + k.z, k.y); o.g.rotation.set(0, -(k.a + k.spinA + (k.trickA || 0)), 0);
-    if (k !== me) { const cam = X.st.cam.position, mx = me.x - cam.x, my = me.y - cam.z, md = Math.hypot(mx, my) || 1, kx = k.x - cam.x, ky = k.y - cam.z, al = (kx * mx + ky * my) / md, side = Math.abs(kx * my - ky * mx) / md, hide = K.state !== 'countdown' && al < md - 12 && side < 40; o.fade = clamp((o.fade == null ? 1 : o.fade) + (hide ? -0.12 : 0.12) * k60, 0, 1); o.man.visible = o.fade > 0.5; o.g.visible = o.fade > 0.02; const f = o.fade < 0.97; if (f !== !!o.mat.transparent) { o.mat.transparent = f; o.mat.needsUpdate = true; o.g.traverse((m) => { if (m.material === rimMat) m.visible = !f; else if (m.material === preMat) m.visible = f; else if (m.material === o.mat) m.renderOrder = f ? 6 : 0; }); } o.mat.opacity = f ? o.fade : 1; }
+    if (k !== me) { const cam = X.st.cam.position, mx = me.x - cam.x, my = me.y - cam.z, md = Math.hypot(mx, my) || 1, kx = k.x - cam.x, ky = k.y - cam.z, al = (kx * mx + ky * my) / md, side = Math.abs(kx * my - ky * mx) / md, hide = K.state !== 'countdown' && al < md - 4 && side < 20 + 26 * Math.max(0, al) / md; o.fade = clamp((o.fade == null ? 1 : o.fade) + (hide ? -0.25 : 0.1) * k60, 0, 1); o.man.visible = o.fade > 0.5; o.g.visible = o.fade > 0.02; const f = o.fade < 0.97; if (f !== !!o.mat.transparent) { o.mat.transparent = f; o.mat.needsUpdate = true; o.g.traverse((m) => { if (m.material === rimMat) m.visible = !f; else if (m.material === preMat) m.visible = f; else if (m.material === o.mat) m.renderOrder = f ? 6 : 0; }); } o.mat.opacity = f ? o.fade : 1; }
     const st = clamp(k.st || 0, -1, 1); o.lean = lerp(o.lean, clamp((k.slide || 0) * 0.32 + st * 0.05 * Math.min(1, k.v / 2), -0.3, 0.3), 0.18 * k60); o.pit = lerp(o.pit, clamp((k.vz || 0) * 0.09, -0.25, 0.3) + (k.boostT > 0 ? 0.09 : 0), 0.2 * k60);
     const j = k.v > 0.3 ? Math.sin(f0 * 0.9 + i * 2) * 0.12 * Math.min(1, k.v) : Math.sin(f0 * 0.5 + i) * 0.08, q = 1 - 0.16 * Math.sin(o.sq * PI); o.body.position.y = j; o.body.rotation.set(o.lean, 0, o.pit); o.body.scale.set(2 - q, q, 2 - q);
     o.spin -= k.v * k60 / 4.2; for (const w of o.wheels) { w.k.rotation.z = o.spin; w.h.rotation.y = w.front ? -st * 0.42 : 0; }
@@ -381,29 +399,37 @@ function kartDraw(K) {
   /* never two names on top of each other: the nearer one stays */
   { const L = X.tags.filter((s) => s && s.visible).map((s) => { pv.copy(s.position).project(X.st.cam); return { s, x: pv.x * W / 2, y: pv.y * H / 2, d: s.position.distanceTo(X.st.cam.position) }; }).sort((a, b) => a.d - b.d); L.forEach((a, i) => { if (i > 2) { a.s.visible = false; return; } for (let j = 0; j < i; j++) if (L[j].s.visible && Math.abs(L[j].x - a.x) < 46 && Math.abs(L[j].y - a.y) < 15) { a.s.visible = false; break; } }); }
   /* gift boxes burst into scraps */
-  K.boxes.forEach((b, i) => { const m = X.gifts[i], on = !b.t; if (X.was['b' + i] && !on) burst(b.x, 10, b.y, 26, m.userData.cols, { v: 2.1, up: 2.6, s: 3.6, vx: Math.cos(me.a) * me.v * 0.6, vz: Math.sin(me.a) * me.v * 0.6 }); if (!X.was['b' + i] && on) m.userData.born = 0; X.was['b' + i] = on; m.visible = on; if (on) { const a = m.userData.born = Math.min(1, (m.userData.born == null ? 1 : m.userData.born) + 0.06 * k60); m.scale.setScalar(ss(a) * (1 + Math.sin(a * PI) * 0.25)); m.position.y = 3.4 + Math.sin(clock * 2.6 + i) * 1.3; m.rotation.y = clock * 1.3 + i; } });
-  K.cands.forEach((c, i) => { const on = !c.t, s = on ? 1 : 0.0001; if (X.was['c' + i] && !on) burst(c.x, 7, c.y, 7, ['#ff9ccc', '#fff3b0', '#f6c445'], { v: 1, up: 1.8, s: 2, life: 40 }); X.was['c' + i] = on; const y = ROAD + 1.4 + Math.sin(clock * 3 + i * 0.7) * 0.8; setM(X.cand.c, i, c.x, y, c.y, 0, clock * 2 + i, 0.12, s, s, s); setM(X.cand.f, i, c.x, y + 12.4, c.y, 0, clock * 9 + i, 0, s, s * (0.85 + Math.sin(clock * 17 + i) * 0.2), s); }); X.cand.c.instanceMatrix.needsUpdate = X.cand.f.instanceMatrix.needsUpdate = true;
-  K.movers.forEach((m, i) => { const o = X.movers[i]; o.position.set(m.x, (m.kind === 'geyser' ? 0 : ROAD) + (m.z || 0), m.y); o.userData.move(m, clock, K); });
+  K.boxes.forEach((b, i) => { const m = X.gifts[i], on = !b.t; if (X.was['b' + i] && !on) burst(b.x, 10, b.y, 26, m.userData.cols, { v: 2.1, up: 2.6, s: 3.6, vx: Math.cos(me.a) * me.v * 0.6, vz: Math.sin(me.a) * me.v * 0.6 }); if (!X.was['b' + i] && on) m.userData.born = 0; X.was['b' + i] = on; m.visible = on; if (on) { const a = m.userData.born = Math.min(1, (m.userData.born == null ? 1 : m.userData.born) + 0.06 * k60); m.scale.setScalar(ss(a) * (1 + Math.sin(a * PI) * 0.25) * Math.max(0.001, past(b.x, b.y, 8))); m.position.y = 3.4 + Math.sin(clock * 2.6 + i) * 1.3; m.rotation.y = clock * 1.3 + i; } });
+  K.cands.forEach((c, i) => { const on = !c.t, s = on ? Math.max(0.0001, past(c.x, c.y, 3)) : 0.0001; if (X.was['c' + i] && !on) burst(c.x, 7, c.y, 7, ['#ff9ccc', '#fff3b0', '#f6c445'], { v: 1, up: 1.8, s: 2, life: 40 }); X.was['c' + i] = on; const y = ROAD + 1.4 + Math.sin(clock * 3 + i * 0.7) * 0.8; setM(X.cand.c, i, c.x, y, c.y, 0, clock * 2 + i, 0.12, s, s, s); setM(X.cand.f, i, c.x, y + 12.4, c.y, 0, clock * 9 + i, 0, s, s * (0.85 + Math.sin(clock * 17 + i) * 0.2), s); }); X.cand.c.instanceMatrix.needsUpdate = X.cand.f.instanceMatrix.needsUpdate = true;
+  K.movers.forEach((m, i) => { const o = X.movers[i]; o.position.set(m.x, (m.kind === 'geyser' ? 0 : ROAD) + (m.z || 0), m.y); o.userData.move(m, clock, K); o.scale.setScalar(Math.max(0.001, past(m.x, m.y, 18))); });
   const keep = (map, list, make, set) => { for (const s of list) { let o = map.get(s); if (!o) { o = make(s); sc.add(o); map.set(s, o); } set(o, s); } if (map.size > list.length) for (const [s, o] of map) if (list.indexOf(s) < 0) { sc.remove(o); map.delete(s); if (o.userData.pop) burst(o.position.x, 6, o.position.z, 14, o.userData.pop, { v: 1.6, up: 1.8, life: 45 }); } };
   keep(X.shots, K.shots, (s) => worlds.shot(s.kind), (o, s) => { o.position.set(s.x, 8 + ROAD, s.y); o.rotation.set(0, clock * 9, 0); });
-  keep(X.hz, K.hazards, (s) => worlds.hazard(s.kind), (o, s) => { o.position.set(s.x, ROAD, s.y); });
-  { const cp = X.st.cam.position; for (const q of X.crowd) { q.L.forEach((a, i) => { const d = Math.hypot(a.x - me.x, a.z - me.y), j = d < 330 ? Math.abs(Math.sin(clock * 7 + a.p)) * 6 : Math.abs(Math.sin(clock * 2.4 + a.p)) * 1.2; setM(q.m, i, a.x, a.y + j, a.z, 0, Math.atan2(cp.x - a.x, cp.z - a.z), Math.sin(clock * 3.5 + a.p) * 0.09, ...(Math.hypot(a.x - cp.x, a.z - cp.z) < 70 ? [0.001, 0.001, 0.001] : [a.s, a.s, a.s])); }); q.m.instanceMatrix.needsUpdate = true; } }
+  keep(X.hz, K.hazards, (s) => worlds.hazard(s.kind), (o, s) => { o.position.set(s.x, ROAD, s.y); o.scale.setScalar(Math.max(0.001, past(s.x, s.y, 8))); });
+  { const cp = X.st.cam.position; for (const q of X.crowd) { q.L.forEach((a, i) => { const d = Math.hypot(a.x - me.x, a.z - me.y), j = d < 330 ? Math.abs(Math.sin(clock * 7 + a.p)) * 6 : Math.abs(Math.sin(clock * 2.4 + a.p)) * 1.2; setM(q.m, i, a.x, a.y + j, a.z, 0, Math.atan2(cp.x - a.x, cp.z - a.z), Math.sin(clock * 3.5 + a.p) * 0.09, ...(Math.hypot(a.x - cp.x, a.z - cp.z) < 70 || past(a.x, a.z, 12) < 0.5 ? [0.001, 0.001, 0.001] : [a.s, a.s, a.s])); }); q.m.instanceMatrix.needsUpdate = true; } }
   X.arrows.forEach((m, i) => { const a = 0.75 + 0.6 * Math.max(0, Math.sin(clock * 6 - i)); m.material.color.set('#ffb02e').multiplyScalar(1.1 + a); }); if (X.gate) X.gate.rotation.z = Math.sin(clock * 1.4) * 0.03;
   const F = X.fl; F.begin(); K.parts.forEach((p, i) => { F.put(p.x, p.z + ROAD, p.y, p.sz * 1.15, p.life * 0.2 + i, p.life * 0.15, 0, p.col); }); bitsStep(F, k60); F.end();
   /* the camera: round from the front at the start, then behind; it leans, shakes and opens up with speed */
   const c = K.cam, cam = X.st.cam, C = X.cam, up = H > W * 1.05, bo = me.boostT > 0 ? 1 : 0; C.fov = lerp(C.fov, bo * 9 + clamp(me.v - 2.4, 0, 1.4) * 2.4, 0.08 * k60); C.roll = lerp(C.roll, clamp(me.slide || 0, -0.6, 0.6) * 0.09, 0.1 * k60); C.y = lerp(C.y, X.rides[K.me].y + me.z * 0.55, 0.25 * k60);
   { const u = K.state === 'countdown' ? clamp((100 - K.count) / 55, 0, 1) : 1, e = u < 1 ? 1 - Math.cos(u * PI * 1.5) * Math.pow(1 - u, 1.4) : 1; X.gateG.visible = u > 0.01; X.gateG.scale.set(1, Math.max(0.01, u && e), 1); }   /* the gate stands up like a page of a pop-up book */
   const f = 210 * (up ? 1.25 : 1), pit = 0.17; let px = c.x, pz = c.y, py = c.h * 1.12 + 5 + C.y, a = c.a, pt = pit;
-  { const z = up ? 0.5 : 0.3; px -= Math.cos(a) * me.camD * z; pz -= Math.sin(a) * me.camD * z; py *= up ? 1.3 : 1.22; }   /* further back and higher: room to see the road */
+  { const z = up ? 0.5 : 0.3; px -= Math.cos(a) * me.camD * z; pz -= Math.sin(a) * me.camD * z; py *= up ? EYE.up : EYE.wide; }   /* further back and higher: room to see the road */
   if (!C.side) { const cost = (sd) => { let w = 0; for (let k = 2; k < 12; k++) { const q = a + k / 12 * 2.35 * sd, d = 165, x = me.x + Math.cos(a) * 30 * k / 12 - Math.cos(q) * d, y = me.y + Math.sin(a) * 30 * k / 12 - Math.sin(q) * d; for (const o of K.deco) { const e = Math.hypot(o.x - x, o.y - y); if (e < 55) w += (55 - e) * (o.big || 1); } let near = 9e9; for (let i = 0; i < path.P.length; i += 3) near = Math.min(near, Math.hypot(path.P[i].x - x, path.P[i].y - y)); if (near > tr.width / 2 + 48) w += 30; } return w; }; C.side = cost(1) <= cost(-1) ? 1 : -1; }
   const show = K.state === 'countdown' ? ss((K.count - 70) / 150) : 0; if (show > 0) { const q = a + show * 2.35 * C.side, d = lerp(me.camD * 1.3, 165, Math.sin(show * PI) * 0.6 + show * 0.4); const mx = me.x + Math.cos(a) * 30 * show, my = me.y + Math.sin(a) * 30 * show; px = mx - Math.cos(q) * d; pz = my - Math.sin(q) * d; py = lerp(py, 46, show); a = q; pt = lerp(pit, 0.17, show); }
   if (me.done && K.state !== 'countdown') { C.end = Math.min(1, (C.end || 0) + 0.006 * k60); const q = a + ss(C.end) * 2.6, d = lerp(me.camD, me.camD * 1.35, C.end); px = me.x - Math.cos(q) * d; pz = me.y - Math.sin(q) * d; a = q; }
   { const h0 = X.hy(px, pz), h1 = X.hy(px + Math.cos(a) * 170, pz + Math.sin(a) * 170), hm = X.hy(me.x, me.y), want = Math.max(h0, h0 * 0.35 + hm * 0.65); C.hy = C.hy == null || show > 0 ? want : lerp(C.hy, want, 0.2 * k60); C.tp = C.tp == null ? 0 : lerp(C.tp, clamp((h1 - want) / 170 * 0.6, -0.16, 0.12), 0.1 * k60); py += Math.max(C.hy, h0 - 4); pt -= C.tp; }   /* over the hills: with the ride, looking up the slope or down it */
   cam.fov = clamp(2 * Math.atan(H / 2 / f) * 180 / PI + C.fov, 20, up ? 88 : 76); cam.aspect = W / H; cam.position.set(px, py + (up ? 4 : 0), pz); cam.up.set(0, 1, 0); cam.lookAt(px + Math.cos(a) * 100, py - Math.tan(pt) * 100 + (up ? -4 : 0), pz + Math.sin(a) * 100); if (G.shake > 0.2) cam.position.y += Math.sin(clock * 70) * G.shake * 0.5; cam.rotateZ(C.roll); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  seeRide(X, K, me, k60);
   X.st.shine(me.x + Math.cos(c.a) * 110, 0, me.y + Math.sin(c.a) * 110); X.air && X.air(cam, k60, me); for (const t of X.st.ticks) t(clock, dt, cam); X.lastF = f0;
   render({ y0: -0.3, y1: up ? 0.9 : 0.94, bloom: X.W0.bloom == null ? 1 : X.W0.bloom, speed: clamp(C.fov / 9 + (me.tow || 0) / 130, 0, 1) * 0.8 });
 }
 const pv = V(0, 0, 0);
+/* NOTHING MAY HIDE YOUR OWN RIDE: is any card between the camera and it? Then everything that is nearer than the ride opens like a hole round it */
+function seeRide(X, K, me, k60) {
+  const cam = X.st.cam, e = cam.position, y = X.rides[K.me].g.position.y, hm = X.hy(me.x, me.y) + y, dx = me.x - e.x, dz = me.y - e.z, d = Math.hypot(dx, dz) || 1, nx = -dz / d, nz = dx / d; let hit = K.state === 'countdown' ? 1 : 0;   /* (worn once at the start, shut: the phone makes it ready then and not in the race) */
+  for (let q = 6; q < d - 12 && !hit; q += 8) { const t = q / d, a = e.y + (hm + 3 - e.y) * t, b = e.y + (hm + 42 - e.y) * t; for (const s of [-15, 0, 15]) { const x = e.x + dx * t + nx * s * t, z = e.z + dz * t + nz * s * t, h = X.hy(x, z); if (X.tall(x, z, a - h, b - h)) { hit = 1; break; } } }
+  X.see = clamp((X.see || 0) + (hit && K.state !== 'countdown' ? 0.2 : -0.12) * k60, 0, 1); const on = hit || X.see > 0; if (on !== X.seeOn) { X.seeOn = on; for (const m of X.solid) m.material = on ? X.matS : X.mat; } uni.seeA.value = X.see; if (!on) return;
+  pv.set(me.x, hm + 17, me.y).applyMatrix4(cam.matrixWorldInverse); const w = -pv.z; pv.applyMatrix4(cam.projectionMatrix); uni.see.value.set((pv.x + 1) / 2 * pw, (pv.y + 1) / 2 * ph, 30 / Math.max(20, w) * ph / 2 / Math.tan(cam.fov * PI / 360), w - 14);
+}
 /* where a place of the race is on the game's picture; null: behind the camera */
 function kartProj(x, y, h) { const cam = kt.st.cam; pv.set(x, h + ROAD + kt.hy(x, y), y).applyMatrix4(cam.matrixWorldInverse); const d = -pv.z; if (d < 6) return null; pv.applyMatrix4(cam.projectionMatrix); return { x: (pv.x + 1) / 2 * W, y: (1 - pv.y) / 2 * H, d }; }
 

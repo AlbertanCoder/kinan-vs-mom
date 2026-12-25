@@ -24300,11 +24300,15 @@ function pagerLayout(P) {
     };
     for (const ch of c.children) add(ch);
     cands.sort((a, b) => a.t - b.t); const cut = [];
+    const foot = (q) => q.b || (q.b = q.e.getBoundingClientRect().bottom - base);
     while (starts.length < 60) {
       const s = starts[starts.length - 1];
       if (s + H >= total - 1) break;
       let next = -1, ni = -1;
       cands.forEach((q, j) => { if (q.t > s + 4 && q.t <= s + H) { next = q.t; ni = j; } });
+      /* things side by side are one row, and the row begins where its highest thing begins (2026-12-25: "My stages" stood a little lower than the button
+         beside it, so the page began at the words and the top of the button was left on the page before) */
+      for (let j = ni - 1; j >= 0; j--) if (cands[j].t > s + 4 && !cands[j].e._cut && !cands[j].e.classList.contains('eyebrow') && foot(cands[j]) > next + 2) { ni = j; next = cands[j].t; }
       while (ni > 0 && cands[ni - 1].t > next - 2 && !cands[ni - 1].e.classList.contains('eyebrow')) ni--;   /* the first card of that row */
       while (ni > 0 && cands[ni - 1].e.classList.contains('eyebrow') && cands[ni - 1].t > s + 4) { ni--; next = cands[ni].t; }   /* a heading goes with its list */
       if (next > 0 && next < s + H * 0.55) {   /* more than half of the page would stay empty (2026-12-23): the thing that does not fit whole begins on it, and is parted between its own rows */
