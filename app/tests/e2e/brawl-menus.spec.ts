@@ -138,3 +138,11 @@ test('on a tablet held sideways the buttons of the fight are big enough for a th
   const r = await page.evaluate(() => [...document.querySelectorAll('#pad button')].map((e) => e.getBoundingClientRect()).filter((q) => q.width).map((q) => [q.left, q.top, q.right, q.bottom])); for (const [i, a] of r.entries()) { expect(a[0]).toBeGreaterThanOrEqual(0); expect(a[2]).toBeLessThanOrEqual(1180); expect(a[3]).toBeLessThanOrEqual(820); for (const b of r.slice(i + 1)) expect(a[0] < b[2] - 1 && b[0] < a[2] - 1 && a[1] < b[3] - 1 && b[1] < a[3] - 1, 'no two on top of each other').toBe(false); }
   await c.close();
 });
+
+test('in an online room Mom is the first computer too, and what the room sends keeps its old shape', async ({ page }) => {
+  await open(page); await page.route((u) => u.hostname !== '127.0.0.1', () => { /* no answer: it stays at "Connecting" */ }); await page.evaluate(() => (window as Any).__k11.smash.menu()); await page.locator('#smOnline').click(); await page.locator('#smMake').click(); await expect(page.locator('#lobbyList')).toBeVisible();
+  await expect(page.locator('#lobby .pickbtn .kstat')).toHaveCount(5); await page.locator('#lobby .pickbtn[data-who="kinan"]').click();
+  await page.evaluate(() => { const k = (window as Any).__k11, w = window as Any; w.__sent = []; k.smash.room({ cpuN: 2, send: new Proxy({}, { get: (_t, n) => (m: Any) => w.__sent.push([n, m]) }) }); k.smash.startFight(); });
+  expect(await fighters(page)).toEqual(['kinan human 0', 'mom cpu 0', 'shad cpu 0']); const sent = await page.evaluate(() => (window as Any).__sent.find((q: Any) => q[0] === 'start')?.[1]); expect(sent.players.map((p: Any) => [p.who, !!p.cpu])).toEqual([['kinan', false], ['mom', true], ['shad', true]]);
+  await page.evaluate(() => (window as Any).__k11.smash.leave());
+});
