@@ -77,7 +77,8 @@ const KP = window.KV_KEEP(G, { worlds: WD, party: PT, max: BMAXN, freeName: (n) 
 /* the how-to films (builder/films.js) */
 const FM = window.KV_FILMS(G, { get LESSONS() { return LESSONS; }, tool: (id) => lessonTool(id), lesson: (id) => lessonStart(id), hint: (id) => xHint((LESSONS[id] || {}).tool || id), open: (id) => { if (!book) bookMake(); const k = (LESSONS[id] || {}).tool || id; return k === 'point' || k === 'rules' || xOpen(k); },
   menu: (tab) => { bFolder = tab; builderMenu(); }, road: (f) => window.KV_PARTY_AT(f), party: (k) => PT.film(k), after: () => { PT.film(''); WD.film(null); }, keep: () => KP.open(), world: () => { const k = copyableStages().filter((i) => { const b = copyStage(i); return b.boss != null; })[0], a = [['Up we go', 'short'], ['Jump!', 'medium']].map((q) => { const b = newBuild(q[1]); b.name = q[0]; return b; }); if (k != null) { const b = copyStage(k); b.name = 'Boss time'; a.push(b); } WD.film(a); },
-  blank: () => { const b = newBuild('short'); b.temp = true; b.name = 'Film'; const keep = G.progress.bTour; G.progress.bTour = 1; lessonFrom = null; editBuild(b); G.progress.bTour = keep; }, practice: () => { bFolder = 'work'; builderMenu(); const x = $('#bTourGo'); if (x) x.click(); } });
+  made: () => { const B = G.builder; return JSON.stringify([B ? [Array.from(B.g), B.b.candles, B.b.foes, B.b.goal, B.b.x] : 0, PT.find('afilm'), PT.find('tfilm'), WD.worlds()]); },   /* what there is now: so a film knows that its step really did something */
+  blank: () => { const b = newBuild('short'); b.temp = true; b.view = 'easy'; b.name = 'Film'; const keep = G.progress.bTour; G.progress.bTour = 1; lessonFrom = null; editBuild(b); G.progress.bTour = keep; }, practice: () => { bFolder = 'work'; builderMenu(); const x = $('#bTourGo'); if (x) x.click(); } });
 const isNew = (b) => b.e === 2;   /* a level on the new engine: it can use the pieces behind + More */
 let bFolder = 'work';  /* which folder the Builder menu shows */
 let delConfirm = -1;   /* two-tap Delete: the button asks "Delete?" before it acts (round-2 M2) */
@@ -238,7 +239,8 @@ function editBuild(b, view) {
     undo: keep ? keep.undo : [], redo: keep ? keep.redo : [], sel: null, clip: keep ? keep.clip : null, hover: null, tour: null };
   bSession = G.builder;
   if (isNew(b)) bookMake();
-  if (G.progress.bPower && isNew(b)) { if (!keep) G.builder.tool = 'point'; } else if (G.builder.tool === 'point') G.builder.tool = 'ground';
+  if (!G.progress.bTour) G.builder.tour = { step: 0, n: 0 };
+  if (powerOn()) { if (!keep) G.builder.tool = 'point'; } else if (G.builder.tool === 'point') G.builder.tool = 'ground';
   if (keep && keep.giftIn) G.builder.giftIn = keep.giftIn;
   bSyncL();
   G.P = null; G.foes = []; G.candles = []; G.items = []; G.bosses = []; G.shots = []; G.pets = { cats: [], dogs: [] }; G.dad = null; G.bro = null; G.crate = null; G.pieces = []; G.puzzle = null;
@@ -246,7 +248,6 @@ function editBuild(b, view) {
   el.stageLbl.textContent = 'BUILDER · ' + b.name.toUpperCase();
   el.hearts.innerHTML = ''; el.cnt.hidden = true; el.scoreEl.hidden = true; el.petStat.hidden = true;
   el.stage.classList.add('buildmode');
-  if (!G.progress.bTour) G.builder.tour = { step: 0, n: 0 };
   builderToolbar();   /* also measures what the toolbars cover */
   if (view) { G.builder.cam = view.cam; G.builder.camY = view.camY; } else G.builder.camY = 1e9;   /* new to it: the ground in full view, above the bottom buttons */
   bClampCam();
@@ -612,12 +613,12 @@ const styleRow = (b) => {
   return '<div class="btnrow blstyle" role="radiogroup" aria-label="Style">' + [['new', '✨ New look'], ['old', '👾 Original']].map((q) => {
     const me = (q[0] === 'new') === on;
     return '<button type="button" class="bopt' + (me ? ' on' : '') + '" role="radio" aria-checked="' + me + '" data-style="' + q[0] + '"' + (own && q[0] === 'new' ? ' disabled' : '') + '>' + q[1] + '</button>';
-  }).join('') + '</div>' + (own ? '<p class="tiny">This Christmas place has only one look, and it is a pretty one.</p>' : '');
+  }).join('') + '</div>' + (own ? '<p class="tiny">This Christmas place has only one look, and it is a pretty one.</p>' : on && G.L.lookOff ? '<p class="tiny">Something in the new look went wrong here, so you see the original. Tap ✨ <b>New look</b> to try again.</p>' : '');
 };
 function styleBind(p, again) {
   $$('[data-style]', p).forEach((x) => x.addEventListener('click', () => {
-    const b = G.builder.b, on = x.dataset.style === 'new'; SFX.click(); if (on === (b.look.style === 'new')) return;
-    bPush(); if (on) b.look.style = 'new'; else delete b.look.style;
+    const b = G.builder.b, on = x.dataset.style === 'new'; SFX.click(); const same = on === (b.look.style === 'new'); if (same && !G.L.lookOff) return;
+    if (!same) bPush(); if (on) b.look.style = 'new'; else delete b.look.style;
     bSyncL(); builderCommit(); builderToolbar(); again(); const n = $('#bPanel [data-style="' + x.dataset.style + '"]'); if (n) n.focus();
   }));
 }
@@ -929,13 +930,13 @@ const xPics = {};
 function xPaint(w, h, f) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const keep = { L: G.L, ctx: G.ctx, camX: G.camX, camY: G.camY, viewW: G.viewW, P: G.P };
-  try { G.ctx = c.getContext('2d'); G.ctx.imageSmoothingEnabled = false; G.camX = 0; G.camY = 0; G.P = null; f(G.ctx); } catch (e) { /* a picture is only a picture */ }
+  try { G.ctx = c.getContext('2d'); G.ctx.imageSmoothingEnabled = false; G.camX = 0; G.camY = 0; G.P = null; f(G.ctx); } catch (e) { c.bad = true; if (window.console) console.warn('picture', e); }   /* a picture is only a picture: it is tried again the next time */
   G.L = keep.L; G.ctx = keep.ctx; G.camX = keep.camX; G.camY = keep.camY; G.viewW = keep.viewW; G.P = keep.P;
   return c;
 }
 function xPic(id) {
   const th = G.L.th, key = id + '|' + th.skyKey + th.ground;
-  if (xPics[key]) return xPics[key];
+  if (xPics[key] && !xPics[key].bad) return xPics[key];
   if (/^(foemaker|powmaker|paint|point)$/.test(id)) return (xPics[key] = xPaint(48, 48, (c) => { c.fillStyle = id === 'paint' || id === 'point' ? '#2b2f5c' : '#5a8fd0'; c.fillRect(0, 0, 48, 48); MK.icon(c, id); }));
   if (id === 'rules' || id === 'spot') return (xPics[key] = xPaint(48, 48, (c) => {
     c.fillStyle = '#5a8fd0'; c.fillRect(0, 0, 48, 48); if (id === 'spot') { c.fillStyle = th.ground; c.fillRect(0, 42, 48, 6); c.fillStyle = th.top; c.fillRect(0, 42, 48, 2); RL.drawSpot(['spot', 0.4, 0.4, 2.2, 2.1, 0], 0, c); return; }
@@ -956,7 +957,7 @@ function xPic(id) {
   return xPics[key];
 }
 function xFoePic(k) {
-  const key = 'foe|' + k + (k.slice(0, 2) === 'd:' ? MK.foeKey(k.slice(2)) : ''); if (xPics[key]) return xPics[key];
+  const key = 'foe|' + k + (k.slice(0, 2) === 'd:' ? MK.foeKey(k.slice(2)) : ''); if (xPics[key] && !xPics[key].bad) return xPics[key];
   return (xPics[key] = xPaint(30, 26, (c) => {
     G.L = { i: 0, g: new Uint8Array(20 * ROWS), w: 20, up: 0, th: G.L.th, gifts: {} };
     if (k.slice(0, 2) === 'd:') { MK.foeIcon(c, k.slice(2)); return; }
@@ -1261,10 +1262,12 @@ function xMovesBind(p, again, say) {
   }));
 }
 /* ---- Easy or Power: two views of the very same level. Easy shows the 13 tools; Power shows four big buttons, and a tap on
-   anything opens its card ---- */
-const powerOn = () => { const B = G.builder; if (!B || !isNew(B.b)) return false; return B.tour && B.tour.lesson ? !!LESSONS[B.tour.lesson].power : !!G.progress.bPower; };
+   anything opens its card. What teaches him brings the view it needs along (a lesson says so, the first guide and the film "Your first level"
+   point at the 13 tools), and his own choice (progress.bPower) is not touched: afterwards it is just there again ---- */
+const powerOn = () => { const B = G.builder; if (!B || !isNew(B.b)) return false; if (B.b.view) return B.b.view === 'power'; return B.tour ? !!(B.tour.lesson && LESSONS[B.tour.lesson].power) : !!G.progress.bPower; };
 function powerSet(v) {
   const B = G.builder; if (!isNew(B.b)) { xMorePanel(); return; }
+  if (B.tour && !B.tour.lesson) { B.tour = null; G.progress.bTour = 1; }   /* he goes his own way: the first guide only knows the Easy tools */
   G.progress.bPower = v ? 1 : 0; save(); MK.stop(); bPanelClose(); B.pick = null; B.sel = null; B.pair = null; B.tool = v ? 'point' : B.tool === 'point' ? 'ground' : B.tool; builderToolbar();
   if (v && !(G.progress.bLearn || {}).point) {
     const p = bPanel('<h3>⚡ Power view</h3><p>It is the same level, but now you can <b>tap anything</b> and change it.</p><div class="btnrow"><button class="bopt go" type="button" id="pwLs">🎓 Show me</button><button class="bopt" type="button" id="pwNo">I\'ll try it myself</button></div>');
