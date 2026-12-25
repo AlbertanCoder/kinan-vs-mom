@@ -23952,9 +23952,9 @@ function fitPicture() {
   else if (on) {
     const a = el.stage.clientWidth, b = el.stage.clientHeight, k = GW / GH, r = b > 0 ? a / b : k;
     if (r > k * 1.015) w = Math.min(VW_MAX, 2 * Math.round(GH * r / 2)); else if (r > 0 && r < k / 1.015) h = Math.min(VH_MAX, Math.round(GW / r));   /* (within 1.5 % the picture is left as it is: 16:9 is the shape it was made for) */
-  }
+  } else if (builder && BE) [w, h] = BE.picSize();   /* the Builder says how much of the level he sees */
   cv.style.objectFit = on && w === GW && h === GH ? 'cover' : '';   /* (a hair off the usual shape, like 16:9: no thin dark lines along two edges) */
-  VT = h - GH > 160 ? Math.round((h - GH - 160) * 0.55) : 0;   /* held upright: part of the extra height is sky, part is ground (the buttons sit on it) */
+  VT = on && h - GH > 160 ? Math.round((h - GH - 160) * 0.55) : 0;   /* held upright: part of the extra height is sky, part is ground (the buttons sit on it) */
   if (w === VW && h === VH && cv.width === w && cv.height === h) return;
   for (const K of [skyCache, bgKept, earthKept, vignettes, AMB]) if (Object.keys(K).length > 24) for (const k in K) delete K[k];   /* (a window that is dragged bigger and smaller leaves nothing behind) */
   VW = w; VH = h; cv.width = w; cv.height = h; cv.getContext('2d').imageSmoothingEnabled = false; drawnOnce = false; padView.at = 0;
@@ -23974,7 +23974,8 @@ function draw() {
 function drawNow() {
   if (document.documentElement.classList.contains('fill') !== picFills() || fitFor !== partyNow()) fitPicture();
   padView.cam = null;
-  if (VW === GW && VH === GH && (!L || !P || kart || smash || el.pad.hidden || L.explorer || morph || puzzle || builder)) { drawFrame(); return; }
+  if (builder) { W = viewW = VW; H = viewH = VH; try { drawFrame(); } finally { W = viewW = GW; H = viewH = GH; } return; }
+  if (VW === GW && VH === GH && (!L || !P || kart || smash || el.pad.hidden || L.explorer || morph || puzzle)) { drawFrame(); return; }
   if (fitFor) { W = viewW = VW; H = viewH = VH; try { drawFrame(); } finally { W = viewW = GW; H = viewH = GH; } return; }
   if (morph || puzzle) { drawBoxed(); return; }
   const c0 = camX, y0 = camY;
@@ -41489,7 +41490,7 @@ function builderBridge() {
     ARENAS, arenaNorm, arenaTheme, arenaUnlocked, buildMineArena, KART_OFF, KART_THEMES, KART_TRACKS, KDECO, KMOVER, kartTheme, PARTY_AIR, PARTY_ROADS, PARTY_SIZE, PARTY_THINGS, PARTY_TINT, partyImg, partyThings, kartHills, kartPath, kartPointAt, partyPlay, partySig, trackNorm, trackUnlocked,
     addCandle, customGoal, giveItem, portraitFor, s2CamSnap, say,
     drawPickup, flashScreen, hurt, killFoe, moveX, part, sparks, updHud,
-    ARENA_KINDS, ARENA_LINES, ARENA_ROLLERS, arenaBotInput, arenaSprites, drawArenaBody, drawArenaShot, FX, fxSet, mineSig, update,
+    ARENA_KINDS, ARENA_LINES, ARENA_ROLLERS, arenaBotInput, arenaSprites, drawArenaBody, drawArenaShot, fitPicture, FX, fxSet, mineSig, update,
     get botRun() { return botRun; }, set botRun(v) { botRun = v; },
     get ctx() { return ctx; }, set ctx(v) { ctx = v; },
     get progress() { return progress; },
@@ -43207,7 +43208,7 @@ window.__k11 = window.__k11DevOnly() ? {
     copy: (i) => { const b = BE.copyStage(i); saveBuild(b); BE.editBuild(b); return progress.builds.length - 1; },
     edit: (k) => BE.editBuild(progress.builds[k]), play: (k, opts) => playCustom(progress.builds[k], opts),
     tool: (t) => { if (builder) { builder.tool = t; BE.builderToolbar(); } return !!builder; },
-    state: () => (builder ? { tool: builder.tool, cam: builder.cam, camY: builder.camY, zoom: builder.zoom, w: builder.b.w, h: bRows(builder.b), theme: builder.b.theme, look: Object.assign({}, builder.b.look),
+    state: () => (builder ? { tool: builder.tool, cam: builder.cam, camY: builder.camY, zoom: builder.zoom * (builder.near || 1), w: builder.b.w, h: bRows(builder.b), theme: builder.b.theme, look: Object.assign({}, builder.b.look),
       start: builder.b.start, goal: builder.b.goal, candles: builder.b.candles.length, foes: builder.b.foes.length, boss: builder.b.boss == null ? null : builder.b.boss, bossAt: builder.b.bossAt,
       checkpoint: builder.b.checkpoint || null, tiles: Array.from(builder.g).reduce((a, v) => (v ? a + 1 : a), 0), gifts: Object.assign({}, builder.b.gifts),
       undo: builder.undo.length, redo: builder.redo.length, clip: builder.clip ? [builder.clip.w, builder.clip.h] : null, tour: builder.tour ? builder.tour.step : null } : null),

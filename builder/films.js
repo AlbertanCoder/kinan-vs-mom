@@ -6,7 +6,7 @@
    ============================================================ */
 'use strict';
 window.KV_FILMS = function (G, X) {
-const { $, $$, AudioSys, escAttr, H, save, SFX, T, toast, W } = G;
+const { $, $$, AudioSys, escAttr, save, SFX, T, toast } = G;
 const cv = $('#cv'), still = matchMedia('(prefers-reduced-motion: reduce)');
 /* the pages of the list: [title, films]. A film that is no lesson has its steps in OWN */
 const SHELF = [
@@ -66,7 +66,7 @@ function wait(R, ms) { return new Promise((ok, no) => { let left = ms, last = no
 const until = async (R, f, ms) => { let n = 0; while (!f() && n < ms) { await wait(R, 60); n += 60; if (R.skip) R.skip = false; } return !!f(); };
 function ptr(on, type, x, y) { on.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 77, pointerType: 'touch', isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: x, clientY: y })); }
 /* where a square of the level is on the screen */
-function cell(x, y) { const B = G.builder, r = cv.getBoundingClientRect(); return [r.left + ((x + 0.5) * T - B.cam) * B.zoom / W * r.width, r.top + ((y + 0.5) * T - B.camY) * B.zoom / H * r.height]; }
+function cell(x, y) { const B = G.builder, r = cv.getBoundingClientRect(); return [r.left + ((x + 0.5) * T - B.cam) * B.zoom / cv.width * r.width, r.top + ((y + 0.5) * T - B.camY) * B.zoom / cv.height * r.height]; }
 const mid = (n) => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 function show(R, p, quick) {
   const w = innerWidth, h = innerHeight, x = Math.max(4, Math.min(w - 8, p[0])), y = Math.max(4, Math.min(h - 8, p[1])); R.at = p; R.hand.style.transition = quick || still.matches ? 'none' : 'transform ' + 0.55 / R.speed + 's cubic-bezier(.3,.1,.2,1)'; R.hand.style.transform = 'translate(' + x + 'px,' + y + 'px)';
