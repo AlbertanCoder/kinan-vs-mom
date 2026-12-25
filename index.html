@@ -517,7 +517,7 @@ html.sideways .storysub{font-size:11px;padding:2px 8px}
 .guestoffer[hidden]{display:none}
 /* every story line can be skipped (Shad, 2026-10-29): a tap on the subtitle, Enter in a level, Esc on the map */
 #storyLine:not([hidden]),#storyLineMap:not([hidden]){pointer-events:auto;cursor:pointer}
-#storyLine:not([hidden])::after,#storyLineMap:not([hidden])::after{content:'⏭';margin-left:8px;font-size:.78em;opacity:.7}
+#storyLine:not([hidden])::after,#storyLineMap:not([hidden])::after{content:'\2060⏭';margin-left:8px;font-size:.78em;opacity:.7}
 #storyLine:not([hidden])[data-next]::after{content:attr(data-next)}
 #storyLine.still:not([hidden])::after{display:inline-block;margin-left:10px;padding:1px 7px;border-radius:5px;background:var(--gold);color:#1b1220;font-weight:700;opacity:1;animation:nextline 1s steps(2) infinite}
 @keyframes nextline{50%{background:#fff3b0}}
@@ -43559,7 +43559,7 @@ function kartUseItem(k) {
 }
 /* each family member's own special, like in Family Brawl; candles fill the meter */
 const KART_SPECIALS = {
-  kinan: { name: 'Party Popper Turbo', short: 'TURBO', icon: '🎉', does: 'a long turbo; nothing hurts him' }, shad: { name: 'Construction Slam', short: 'SLAM', icon: '🔨', does: 'jumps, and all close by spin' }, chenoa: { name: 'Order Up!', icon: '🍽️', does: 'throws three plates' },
+  kinan: { name: 'Party Popper Turbo', short: 'TURBO', icon: '🎉', does: 'a turbo; nothing hurts him' }, shad: { name: 'Construction Slam', short: 'SLAM', icon: '🔨', does: 'jumps, and all close by spin' }, chenoa: { name: 'Order Up!', icon: '🍽️', does: 'three plates; a hit is a tip' },
   mom: { name: 'Laundry Lob', icon: '🧺', does: 'laundry chases the one ahead' }, dad: { name: 'Hydro Vac', icon: '💨', does: 'pulls back whoever is ahead' }
 };
 /* how long each one lasts, in steps: Kinan's turbo; Shad's push after the slam, and how far round it everybody slips; Chenoa's push when she serves and her tip for
