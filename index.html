@@ -28606,6 +28606,20 @@ TR_ART.zamboni = {
   },
   thing() {}
 };
+/* 4-6 THE SWINGING LOADS: a beam with bricks, somebody's sofa and a beam with pipes on the hooks of the cranes */
+TR_ART.cranes = {
+  back(q, cx) { for (const m of q.pads) { const x = trX(q, m.tr.swing[0]) + 8 - cx; trBar(x - 26, -3, 52, 6, '#f4b82c', '#fff0a0', '#a86c14'); trBox('#3a3044', x - 7, 2, 14, 6, '#8a7a98'); } },
+  pad(m, x, y, q) {
+    const s = m.tr.swing, px = trX(q, s[0]) + 8 - camX, w = m.w, c = x + w / 2, i = q.pads.indexOf(m), hx = c + (px - c) * 0.2, hy = y - 30;
+    trLine(TR_OUT, px, 6, hx, hy, 4); trLine('#8a7a70', px, 6, hx, hy, 2); for (const a of [2, w - 2]) { trLine(TR_OUT, hx, hy + 8, x + a, y + 1, 3); trLine('#c8b8a0', hx, hy + 8, x + a, y + 1, 1); } trBox('#f4b82c', hx - 5, hy - 2, 10, 9, '#fff0a0', '#a86c14'); trR(TR_OUT, hx - 1, hy + 7, 3, 3);
+    ctx.drawImage(trPic('load' + i + '.' + w, w, 26, (R, W, h) => {
+      if (i === 1) { R(TR_OUT, 0, 0, W, 20); R('#c84a6c', 1, 1, W - 2, 17); R('#f08aa8', 1, 1, W - 2, 3); R('#a02c50', 1, 14, W - 2, 4); R(TR_OUT, 0, 0, 8, 20); R(TR_OUT, W - 8, 0, 8, 20); R('#e0688c', 1, 1, 6, 18); R('#e0688c', W - 7, 1, 6, 18); R('#f8b0c4', 1, 1, 6, 2); R('#f8b0c4', W - 7, 1, 6, 2); R('#8a2444', Math.round(W / 2), 4, 1, 10); R(TR_OUT, 4, 19, 5, 6); R(TR_OUT, W - 9, 19, 5, 6); R('#8a5a34', 5, 19, 3, 5); R('#8a5a34', W - 8, 19, 3, 5); R('#ffd23c', 14, 6, 8, 6); return; }
+      R(TR_OUT, 0, 0, W, 13); R('#e8703c', 1, 1, W - 2, 11); R('#ffb888', 1, 1, W - 2, 2); R('#a8442c', 1, 4, W - 2, 5); for (let k = 5; k < W - 4; k += 9) R('#5a3030', k, 6, 2, 2); R('#ffb888', 1, 9, W - 2, 1);
+      if (i === 0) { R(TR_OUT, 12, 12, W - 24, 13); for (let r = 0; r < 3; r++) for (let k = 0; k < 5; k++) { const X = 13 + k * 8 - (r % 2) * 3, a = Math.max(13, X), b = Math.min(W - 13, X + 7); if (b > a) R(r % 2 ? '#d8765a' : '#e88a6c', a, 13 + r * 4, b - a, 3); } }
+      else for (let k = 0; k < 4; k++) { R.g.fillStyle = TR_OUT; R.g.beginPath(); R.g.arc(13 + k * 10, 18, 6, 0, 7); R.g.fill(); R.g.fillStyle = '#8ab0c0'; R.g.beginPath(); R.g.arc(13 + k * 10, 18, 5, 0, 7); R.g.fill(); R.g.fillStyle = '#2a3a4c'; R.g.beginPath(); R.g.arc(13 + k * 10, 18, 3, 0, 7); R.g.fill(); }
+    }), x, y);
+  }
+};
 /* ===== TOYS OF CHRISTMAS WORLD 4 =====
    (2026-12-23, an outside check: "the ideas are far better than the running and jumping between them") One toy to a level,
    used three times: easy, then with something at stake, then with a thought in it. Level data: toys4: [[kind, col, row, {...}]]:

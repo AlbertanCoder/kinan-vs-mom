@@ -22,7 +22,8 @@
      WALL) · 81-161 twist (two 4-wide holes with beams in them, the
      checkpoint, THE TOWER CRANE, a 4-wide hole, the rebar and a beam) ·
      162-242 test (THE STEEL FRAME: 5-, 5- and 5-wide holes, THE
-     SCAFFOLD TOWER, Shad's lunch table).
+     SCAFFOLD TOWER, THE SWINGING LOADS (the one real test, 2026-12-25),
+     Shad's lunch table).
    Signature set-piece: THE TOWER CRANE (S5): the concrete core is nine
      tiles tall; the scissor lift in front of it throws Kinan on top,
      the jib runs on from there, high over the site, and a running jump
@@ -42,7 +43,7 @@
      c66 Shad: "That's my form wall. Took me all week. Don't... okay,
      you're on it." · c67 "Is that... my LUNCH up there?" · c110
      checkpoint, Shad: "Why did the carpenter quit? He was board." ·
-     c116 "The scissor lift goes UP, right?" · c239 Shad: "Lunch is on
+     c116 "The scissor lift goes UP, right?" · c275 Shad: "Lunch is on
      me. Grandma packed it."
    ENGINE REQUESTS: crane cables drawn above the hanging beams and a
      steel-beam skin for those solid rows (today plain ground blocks) ·
@@ -54,7 +55,7 @@ KinanLevels.register({
   id: '4-6', world: 4, slot: 7, kind: 'level',
   name: "SHAD'S JOB SITE",
   theme: 26,                /* Shad's Job Site: tower cranes, a half-built tower, safety orange */
-  cols: 243,
+  cols: 279,
   heights: [
     /* S1 0-26 the site gate · the lumber pile (c13-15) · Shad's tool trailer (c19-22) · the first beam (c24-26) */
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
@@ -71,7 +72,11 @@ KinanLevels.register({
     /* S7 162-188 THE STEEL FRAME: a 5-wide hole c166-170 (a beam in it) · a 5-wide hole c177-181 (nothing) */
     192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,
     /* S8 189-215 a 5-wide hole c193-197 (a beam in it) · THE SCAFFOLD TOWER (skill) */
-    192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
+    192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
+    /* THE SWINGING LOADS c212-247 (2026-12-25), the test: a hole c215-241 and three loads on the hooks of the cranes */
+    192,192,192,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+    null,null,null,192,192,192,192,192,192,
+    192,192,192,192,
     /* S9 216-242 reward: Shad's lunch table, the site office */
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
@@ -92,8 +97,8 @@ KinanLevels.register({
   open: [[4, 13, 6, 13], [9, 13, 11, 13]],   /* SLAM SPOTS (butt slam, 2026-10-29): the pockets under the cracked boards, solid floor under them */
   tiles: {
     crack: [[4, 12], [5, 12], [6, 12], [9, 12], [10, 12], [11, 12]],   /* SLAM SPOTS: cracked floorboards over pockets of candles (bonuses, never needed) */
-    gift: [[6, 8, 'hat'], [39, 6], [67, 3, 'gold'], [159, 2], [224, 8, 'heart']],   /* the first gift is a hard hat */
-    brick: [[5, 8], [7, 8], [38, 6], [40, 6], [158, 2], [160, 2], [223, 8], [225, 8]],
+    gift: [[6, 8, 'hat'], [39, 6], [67, 3, 'gold'], [159, 2], [252, 8, 'candle'], [260, 8, 'heart']],   /* the first gift is a hard hat */
+    brick: [[5, 8], [7, 8], [38, 6], [40, 6], [158, 2], [160, 2], [259, 8], [261, 8]],
     spring: [[114, 11], [115, 11]],       /* the scissor lift (it shoots up: BOING) */
     shelf: [[120, 3], [121, 3], [122, 3], [123, 3], [124, 3], [125, 3], [126, 3], [127, 3], [128, 3],
             [129, 3], [130, 3], [131, 3], [132, 3], [133, 3], [134, 3], [135, 3], [136, 3],   /* S5 THE JIB */
@@ -108,8 +113,8 @@ KinanLevels.register({
          [124, 11, 'hopcone'],
          [158, 3, 'magpie'],
          [185, 11, 'cone'],
-         [210, 11, 'cone'], [207, 4, 'magpie'],
-         [230, 11, 'pothole'], [234, 5, 'magpie']],
+         [249, 11, 'cone'], [207, 4, 'magpie'],
+         [266, 11, 'pothole'], [270, 5, 'magpie']],
   candles: [[4, 13], [5, 13], [6, 13], [9, 13], [10, 13], [11, 13],[3, 11], [4, 11], [5, 7], [7, 7], [9, 11], [11, 11], [13, 9], [14, 9], [15, 9], [19, 8], [20, 8], [21, 8], [22, 8], [24, 5], [25, 5], [26, 5],
             [28, 11], [29, 11], [33, 9], [34, 9], [35, 9], [36, 8], [37, 7], [38, 8], [39, 8], [40, 8], [41, 7], [42, 8], [43, 9], [44, 9], [45, 9],
             [33, 13], [35, 13], [37, 13], [39, 13], [41, 13], [43, 13], [48, 11], [49, 11],
@@ -122,8 +127,12 @@ KinanLevels.register({
             [165, 10], [166, 8], [167, 7], [168, 6], [169, 7], [170, 8], [171, 10], [167, 10], [168, 10], [169, 10], [173, 11], [174, 11],
             [176, 10], [177, 8], [178, 7], [179, 6], [180, 7], [181, 8], [182, 10], [186, 11],
             [192, 10], [193, 8], [194, 7], [195, 6], [196, 7], [197, 8], [198, 10], [194, 10], [195, 10], [196, 10],
-            [203, 8], [204, 8], [200, 5], [201, 5], [203, 2], [212, 11], [213, 11],
-            [219, 11], [220, 11], [223, 7], [225, 7], [228, 11], [229, 11], [236, 11], [237, 11], [238, 11]],
+            [203, 8], [204, 8], [200, 5], [201, 5], [203, 2], [248, 11], [249, 11],
+            [255, 11], [256, 11], [259, 7], [261, 7], [264, 11], [265, 11], [272, 11], [273, 11], [274, 11]],
+  flags: [[208, 11]],
+  /* THE SWINGING LOADS (2026-12-25, "too easy"): the cranes are awake again. Two loads swing towards each other: only when they are close he gets over */
+  trial: { art: 'cranes', at: [212, 247], hole: [215, 241], say: '🏗️ The loads swing! Jump when the next one <b>comes to you</b>.',
+    pads: [{ w: 3.5, per: 210, swing: [219, 0, 10.4, 17], ph: 105 }, { w: 3.5, per: 210, swing: [228, 0, 10.4, 17] }, { w: 3.5, per: 210, swing: [237, 0, 10.4, 17], ph: 105 }] },
   secrets: [
     { kind: 'visible', col: 137, row: 7, prize: 'heart+candles' },                /* THE CRANE HOOK: walk off the jib tip */
     { kind: 'hidden', col: 67, row: 3, prize: 'GOLDEN CANDLE', glint240: true },  /* SHAD'S LUNCH BOX over the form wall */
@@ -132,5 +141,5 @@ KinanLevels.register({
   goldenCandle: { col: 67, row: 3 },
   checkpoint: { col: 110, row: 11 },
   spawn: { col: 2, row: 11 },
-  goal: { col: 239, row: 11 }             /* the site office: Shad's lunch table */
+  goal: { col: 275, row: 11 }             /* the site office: Shad's lunch table */
 });

@@ -15,7 +15,8 @@ const LEVELS: Record<string, [string, number, number]> = {
   '4-2': ['snowhill', 214, 249],
   '4-3': ['lrt', 215, 250],
   '4-4': ['jets', 217, 239],
-  '4-5': ['zamboni', 181, 214]
+  '4-5': ['zamboni', 181, 214],
+  '4-6': ['cranes', 212, 247]
 };
 type R = { cleared: boolean; lost: number; hurts: string; noplan: number; best: number; cols: number; sec: number; none?: boolean };
 type W = Window & { __k11: any; KinanLevels: any; __trialRun: (id: string, o: object) => R };
