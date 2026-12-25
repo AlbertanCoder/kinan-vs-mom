@@ -211,8 +211,8 @@ Object.assign(P, {
     build(E, k) { const { B, r } = E, y = E.gy, v = V3(k, 3), C = GREEN[V3(k, 3)], C2 = GREEN[V3(k + 1, 3)]; const bank = (x, w, z, d) => { B.at(x, y, z).grain(4, 0.1).card(-w / 2, w / 2, 24, (u) => 9 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u) / (w / 2), 3)), 0.6) + 0.5, 0, d, '#4fa84a', '#8a6040').up(); }, on = (x, z, ry, s, f) => { B.at(x, y + 8, z, ry, s); f(B, r); B.up(); };
       if (v === 0) { bank(60, 330, -290, 70); on(-60, -320, 0, 1, (b) => bigTree(b, r, C, 230)); on(96, -282, 0, 1.12, tiger); on(190, -300, 0, 1.2, (b) => fern(b, r, C2)); at(E, -250, -300, 0, 1.25, (b) => mangrove(b, r, C2)); at(E, 268, -260, 0, 1.1, (b) => mangrove(b, r, C)); }
       if (v === 1) { bank(-120, 380, -290, 70); on(-216, -300, 0, 1, lookout); on(-60, -276, 0, 1.05, jeep); on(60, -318, 0, 1.3, (b) => fern(b, r, C)); on(240, -340, 0, 1, (b) => bigTree(b, r, C2, 250)); at(E, 160, -240, 0, 1, (b) => mangrove(b, r, C)); on(-286, -300, 0, 1.3, (b) => fern(b, r, C2)); }
-      if (v === 2) { bank(0, 420, -290, 70); on(-160, -330, 0, 1, (b) => bigTree(b, r, C, 240)); on(10, -284, 0, 1.05, (b) => deer(b, 1)); on(70, -296, 0, 0.9, (b) => { b.at(0, 0, 0, PI); deer(b, 0); b.up(); }); on(150, -290, 0, 1.1, peacock); at(E, 264, -280, 0, 1.3, (b) => mangrove(b, r, C2)); on(-60, -320, 0, 1.2, (b) => fern(b, r, C2)); }
-      H.beam(E, v * 90 - 100, y + 330, -250, 120, 460, 0.22, '#f4ffc0', 0.17); H.beam(E, v * 70 + 70, y + 330, -270, 80, 440, 0.2, '#f4ffc0', 0.13);
+      if (v === 2) { bank(0, 420, -290, 70); on(-160, -330, 0, 1, (b) => bigTree(b, r, C, 240)); on(10, -284, 0, 1.05, (b) => deer(b, 1)); on(72, -304, 0, 0.8, (b) => deer(b, 0)); on(150, -290, 0, 1.1, peacock); at(E, 264, -280, 0, 1.3, (b) => mangrove(b, r, C2)); on(-60, -320, 0, 1.2, (b) => fern(b, r, C2)); }
+      H.beam(E, v * 90 - 60, y + 470, -250, 110, 600, 0.22, '#f4ffc0', 0.1);
       for (const x of [-250, -40, 170]) at(E, x + r() * 60, -118, 0, 1, (b) => reeds(b, r, 13, 90, '#6fc04a')); at(E, -140 + v * 130, -122, 0, 0.72, (b) => fern(b, r, C, 0.9)); at(E, 90 - v * 40, -180, 0, 1, (b) => lily(b, r)); } },
 });
 
