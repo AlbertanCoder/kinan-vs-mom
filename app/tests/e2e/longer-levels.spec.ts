@@ -6,7 +6,8 @@ import { boot, explore, run, type Win } from './long-level-robot';
    every toy of it is played with. Their scenery: index.html, block "THE PLACES OF THE LONGER LEVELS". */
 const NEW: { id: string; from: number; to: number; cols: number }[] = [
   { id: '1-5', from: 135, to: 288, cols: 316 },
-  { id: '1-6', from: 162, to: 269, cols: 297 }
+  { id: '1-6', from: 162, to: 269, cols: 297 },
+  { id: '1-7', from: 162, to: 269, cols: 297 }
 ];
 
 for (const look of [1, 0]) {
@@ -77,5 +78,17 @@ test('1-6: 3, 2, 1, CHEESE on the X: the picture on the wall is of him; the boar
     return { byTheWay, good: snap.good, colours: seen.size, said, star, rigs: rigs.length, off: off.size, on: on.size };
   });
   expect(r).toMatchObject({ byTheWay: true, good: true, said: [1, 2, 0], rigs: 3, off: 3, on: 3 }); expect(r.colours).toBeGreaterThan(12); expect(r.star).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
+test('1-7: the big white canvas fills with colour where he walks, and only there; walked along to its end it is a masterpiece', async ({ page }) => {
+  const errors = await boot(page, 1);
+  const r = await page.evaluate(() => {
+    const k = (window as unknown as Win).__k11; k.playLevel('1-7'); k.storyStop(); k.clearFoes(); k.freeze(false);
+    const { P, L } = k.petWorld(), N = { right: false, left: false, jump: false }, q = L.fun!.play.find((t) => t.kind === 'mural')!, done = (): number => (q.c as number[]).filter((v) => v > 0).length;
+    k.place(q.x - 30, 170); k.step(20, N); const none = done(); while (P.x < q.x + 190) k.step(1, { right: true }); const half = done(), wonHalf = q.won; let won = 0; while (P.x < q.x + q.w * 16) { k.step(1, { right: true }); won = Math.max(won, q.won); }
+    k.step(1, N); k.drawOnce(); return { none, half, wonHalf, won: won > 0, all: done() === q.w * 2 };
+  });
+  expect(r).toMatchObject({ none: 0, wonHalf: 0, won: true, all: true }); expect(r.half).toBeGreaterThan(20); expect(r.half).toBeLessThan(30);
   expect(errors).toEqual([]);
 });

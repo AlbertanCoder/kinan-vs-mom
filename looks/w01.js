@@ -1089,6 +1089,7 @@ window.KV_LOOKS.w01 = function (K) {
   }
   /* a canvas on two wires: land on it, bump it from below */
   const canvasOn = (a, b, c, e, k) => ({ at: [a, b, c, e], m: [2, 120, 2, 4], paint(P, w, h) { for (const x of [5, w - 6]) { P.R('rgba(240,232,255,.5)', x, -120, 1, 120); P.R('#ffd98a', x - 1, -4, 3, 4); } P.R(OUT, -2, 0, w + 4, h + 3); P.R('#c88a58', -1, 1, w + 2, h + 1); P.R('#ffe0b0', -1, 1, w + 2, 2); P.R('#8a5a3a', -1, h, w + 2, 2); P.R('#fffaf0', 2, 4, w - 4, h - 5); P.clip(3, 5, w - 6, h - 7, () => ART[k % 6](P, 3, 5, w - 6, h - 7)); P.R('rgba(255,255,255,.3)', 4, 5, 10, 1); } });
+  const later = (list, from, n) => list.map((d) => (d.at[0] >= from ? Object.assign({}, d, { at: [d.at[0] + n, d.at[1], d.at[2] + n, d.at[3]] }) : d));   /* (2026-12-25: 1-7 and 1-8 got a new part before their old ending: what stood there moves along) */
   const dress17 = [
     ...[[6, 9, 8, 9], [10, 7, 12, 7], [56, 9, 58, 9], [60, 6, 62, 6], [83, 9, 85, 9], [87, 7, 89, 7], [91, 5, 94, 5], [170, 9, 171, 9], [174, 7, 175, 7], [178, 5, 179, 5]].map(([a, b, c, e], k) => canvasOn(a, b, c, e, k)),
     ...[[67, 11, 68, 11], [139, 11, 141, 11]].map(([a, b, c, e]) => ({ at: [a, b, c, e], m: [1, 0, 1, 14], paint(P, w, h) { P.R(OUT, -1, 0, w + 2, 29); P.R('#c8a0e8', 0, 1, w, 27); P.R('#f4e4ff', 0, 1, w, 2); P.R('#8a68b0', 0, 24, w, 4); P.R('#ffffff', 2, 5, w - 4, 9); for (let q = 0; q < w - 8; q += 6) P.R(PAINT[(q / 6) % 6], 4 + q, 7, 5, 5); } })),
@@ -1392,7 +1393,7 @@ window.KV_LOOKS.w01 = function (K) {
       ground: '#5e5486', top: '#e4daf2', brick: '#d8587a', sky: yardSky, air: ['bubble', '#ff8ab0', '#ffd98a', '#8ae0f0', '#c8a0ff'],
       layers: [{ p: 0.04, w: 760, y: -220, h: 330, paint: yardClouds }, { p: 0.12, w: 700, y: 20, h: 174, paint: (P, w) => { P.g.translate(0, -30); yardFar(P, w); P.g.translate(0, 30); P.R('#94c878', 0, 158, w, 40); } }, { p: 0.5, w: 1020, y: -200, h: 392, over: '#1e1840', paint: artWall }],
       shafts: [{ p: 0.5, w: 1020, list: [[30, 22, 190, 68, -66, '#e8f0ff', 0.13], [102, 22, 190, 68, -66, '#e8f0ff', 0.13], [600, 22, 190, 68, -66, '#e8f0ff', 0.13], [672, 22, 190, 68, -66, '#e8f0ff', 0.13]] }],
-      pit: { c: ['#8a2468', '#d8408a', '#ff8ab8', '#ffe0ee'], slow: 0.6 }, tile: art, caps: ['#e4daf2', '#ffffff', '#6a5a90', 5], dress: dress17, under: { w: 540, paint: clayRoom }, spring: ['#ffb83c', '#fff4e0', '#a868e0']
+      pit: { c: ['#8a2468', '#d8408a', '#ff8ab8', '#ffe0ee'], slow: 0.6 }, tile: art, caps: ['#e4daf2', '#ffffff', '#6a5a90', 5], dress: later(dress17, 162, 108), under: { w: 540, paint: clayRoom }, spring: ['#ffb83c', '#fff4e0', '#a868e0']
     },
     '1-8': {
       ground: '#443e62', top: '#c4bcd8', brick: '#c85a5a', sky: duskSky, air: ['fly', '#ffe08a', '#ffb0d0'],
