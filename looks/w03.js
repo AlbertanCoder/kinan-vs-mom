@@ -422,14 +422,14 @@ window.KV_LOOKS.w03 = function (K) {
     tile: pumpTile, caps: ['#5ab03c', '#e0ff8a', '#2f6a34', 6], under: { w: 500, paint: pumpUnder },
     dress: [
       ...[[12, '#8ad04a', 0], [30, '#f08ab0', 1], [67, '#5ab8d8', 2], [85, '#ffb03c', 0], [94, '#8ad04a', 1.2], [103, '#f08ab0', 2.4], [112, '#5ab8d8', 3.6]].flatMap(([q, c, a]) => [Object.assign({ at: [q, 11, q + 2, 11] }, skid(c)), jackDeco(q, mix(c, '#d8ecec', 0.28), a)]),
-      { at: [33, 6, 36, 11], paint: tank('#f4ecd8', 'face') }, { at: [70, 3, 72, 11], paint: tank('#e8f0ec', 'flower') }, { at: [88, 6, 90, 11], paint: tank('#8ad0d8', 'sun') }, { at: [97, 6, 99, 11], paint: tank('#f4ecd8', 'bow') }, { at: [106, 6, 108, 11], paint: tank('#f0a8a0', 'face') }, { at: [115, 5, 117, 11], paint: tank('#a8d880', 'YES') },
-      { at: [37, 9, 37, 11], paint: crate }, { at: [73, 6, 73, 11], paint: crate }, { at: [74, 9, 74, 11], paint: crate }, { at: [118, 8, 118, 11], paint: crate }, { at: [119, 10, 119, 11], paint: crate },
-      { at: [198, 8, 211, 11], deco: true, paint(P, w, h) { for (const [x, y] of [[4, 0], [52, 0], [84, -32], [132, -32], [164, -80], [212, -80]]) { P.R(OUT, x - 1, y, 9, h - y); P.R('#8a9aa8', x, y, 7, h - y); P.R('#d8e4e8', x, y, 2, h - y); } for (const [a, b, y] of [[4, 59, 38], [84, 139, 10], [84, 139, 44], [164, 219, -30], [164, 219, 8], [164, 219, 44]]) { P.R(OUT, a, y, b - a, 5); P.R('#8a9aa8', a, y + 1, b - a, 3); P.ln('#a8b8c4', a + 3, y, b - 3, y - 26); } }, m: [0, 84, 0, 0] },
-      { at: [198, 8, 201, 9], paint: tank('#8ad0d8') }, { at: [203, 5, 206, 6], paint: tank('#ffd86a') }, { at: [208, 2, 211, 3], paint: tank('#f08a80') },
+      { at: [33, 6, 36, 11], paint: tank('#f4ecd8', 'face') }, { at: [70, 3, 72, 11], paint: tank('#e8f0ec', 'flower') }, { at: [141, 6, 143, 11], paint: tank('#8ad0d8', 'sun') }, { at: [150, 6, 152, 11], paint: tank('#f4ecd8', 'bow') }, { at: [159, 6, 161, 11], paint: tank('#f0a8a0', 'face') }, { at: [168, 5, 170, 11], paint: tank('#a8d880', 'YES') },
+      { at: [37, 9, 37, 11], paint: crate }, { at: [73, 6, 73, 11], paint: crate }, { at: [74, 9, 74, 11], paint: crate }, { at: [171, 8, 171, 11], paint: crate }, { at: [172, 10, 172, 11], paint: crate },
+      { at: [279, 8, 292, 11], deco: true, paint(P, w, h) { for (const [x, y] of [[4, 0], [52, 0], [84, -32], [132, -32], [164, -80], [212, -80]]) { P.R(OUT, x - 1, y, 9, h - y); P.R('#8a9aa8', x, y, 7, h - y); P.R('#d8e4e8', x, y, 2, h - y); } for (const [a, b, y] of [[4, 59, 38], [84, 139, 10], [84, 139, 44], [164, 219, -30], [164, 219, 8], [164, 219, 44]]) { P.R(OUT, a, y, b - a, 5); P.R('#8a9aa8', a, y + 1, b - a, 3); P.ln('#a8b8c4', a + 3, y, b - 3, y - 26); } }, m: [0, 84, 0, 0] },
+      { at: [279, 8, 282, 9], paint: tank('#8ad0d8') }, { at: [284, 5, 287, 6], paint: tank('#ffd86a') }, { at: [289, 2, 292, 3], paint: tank('#f08a80') },
       { at: [63, 3, 65, 3], m: [4, 0, 4, 112], paint(P, w, h) { P.R('rgba(70,90,110,.95)', 20, 12, 8, 100); P.R('rgba(216,228,232,.95)', 21, 12, 2, 100); for (let y = 24; y < 108; y += 12) P.ln('#c8d4dc', 21, y, 27, y + 10); P.R(OUT, -2, 0, w + 4, 13); P.R('#ffd84a', -1, 0, w + 2, 11); P.R('#ffffff', -2, 0, w + 4, 1); P.R('#fff6a8', -1, 1, w + 2, 2); P.R('#c89424', -1, 8, w + 2, 3); for (const x of [4, 20, 36]) { P.R(OUT, x, 12, 9, 6); P.R('#ffffff', x + 1, 13, 7, 4); } } },
-      { at: [125, 9, 131, 10], m: [4, 0, 4, 16], paint(P, w, h) {   /* the road over the culvert */
+      { at: [178, 9, 184, 10], m: [4, 0, 4, 16], paint(P, w, h) {   /* the road over the culvert */
         P.R(OUT, -3, 0, w + 6, h); P.R('#a8a098', -2, 0, w + 4, 11); P.R('#fff6e0', -3, 0, w + 6, 1); P.R('#d0c8b8', -2, 1, w + 4, 3); P.R(OUT, -2, 11, w + 4, 1); P.R('#8a9aa8', -2, 12, w + 4, h - 13); for (let x = 0; x < w; x += 6) { P.R('#c8d4dc', x, 12, 3, h - 13); P.R('#5a6a80', x + 4, 12, 1, h - 13); } P.R(OUT, -4, 10, 8, 38); P.R('#c8d4dc', -3, 11, 6, 37); P.R(OUT, w - 4, 10, 8, 38); P.R('#c8d4dc', w - 3, 11, 6, 37); } }
-    ]
+    ].concat(K.place('3-5'))
   };
 
   /* ======================= 3-6 THE HYDRO VAC YARD: a clear afternoon, every hose thirsty ======================= */
