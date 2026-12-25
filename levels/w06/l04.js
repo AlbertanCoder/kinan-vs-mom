@@ -95,7 +95,7 @@ KinanLevels.register({
       [195, 5],   /* S8 */
       [231, 8],   /* S9 */
       [253, 7],   /* S10 */
-      [288, 8, 'heart'], [290, 8], [292, 8]   /* S11 */
+      [288, 8, 'heart'], [290, 8]   /* S11 */
     ],
     brick: [
       [6, 8], [7, 8], [9, 8], [10, 8], [11, 8], [13, 8],
@@ -109,6 +109,7 @@ KinanLevels.register({
       [180, 5], [182, 5],   /* S7 */
       [230, 8], [232, 8],   /* S9 */
       [252, 7], [254, 7],   /* S10 */
+      [292, 8],   /* S11 (past the finish: a brick, not a present he can never open) */
       [280, 9],   /* S11 THE SCAFFOLD TOWER: the lower layer */
       [281, 9], [281, 6],   /* S11 THE SCAFFOLD TOWER: the upper layer */
       [282, 9], [282, 6], [283, 9], [283, 6], [284, 9], [284, 6],

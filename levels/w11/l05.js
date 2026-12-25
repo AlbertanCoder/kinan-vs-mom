@@ -136,7 +136,6 @@
   fo.push([221, 11, 'broccoli']);
   /* the mirror's floor c226-261 stays EMPTY (MIRROR KINAN's arena, c232-255) */
   TL.gift.push([224, 8, 'candle']);
-  TL.gift.push([259, 8, 'heart']);
 
   var cdOk = cd.filter(function (p, i) { return !blocked(p[0], p[1]) && cd.findIndex(function (q) { return q[0] === p[0] && q[1] === p[1]; }) === i; });
   KinanLevels.register({
