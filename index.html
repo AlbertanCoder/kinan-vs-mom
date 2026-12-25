@@ -40647,6 +40647,8 @@ function updateFighter(f) {
   if (inp.upT > 0) inp.upT--;
   if (inp.downT > 0) inp.downT--;
   if (f.hang > 0) { smashHang(f); return; }
+  if (inp.down && !f.downWas && !f.cpu) { if (S.t - (f.downAt || -99) < 15 && f.stun === 0 && !f.move && !f.act) shelfDrop(f); f.downAt = S.t; }
+  f.downWas = inp.down;
   const free = f.stun === 0 && !(f.act && f.act.lock) && f.roll === 0;
   /* the shield: hold it on the ground; it shrinks while held and grows back after. Shield + a side = a quick roll. */
   const wantGuard = inp.shield && f.onGround && free && !f.move && f.charge === 0 && f.gHP > 8;
@@ -41263,10 +41265,55 @@ function smashFx() {
    quick jab always lands); wait: after a bout he stands and looks for a moment; punish: a big hit that missed gets an answer; edge: he waits at the edge for
    whoever has to come back, Easy steps away from it instead; hop: he comes in with a jump kick; roll: out of a corner with a roll */
 const CPU_LEVEL = {
-  easy: { think: 22, aggro: 0.35, block: 0.12, combo: 0.15, smash: 0.12, special: 0.03, recover: 0.6, miss: 0.25, react: 30, wait: 0.5, punish: 0, edge: 0, hop: 0, roll: 0, wary: 0 },
-  medium: { think: 12, aggro: 0.57, block: 0.45, combo: 0.45, smash: 0.42, special: 0.06, recover: 0.9, miss: 0.13, react: 20, wait: 0.2, punish: 0.35, edge: 0.3, hop: 0.05, roll: 0.15, wary: 0.12 },
-  hard: { think: 7, aggro: 0.8, block: 0.85, combo: 0.85, smash: 0.8, special: 0.09, recover: 1, miss: 0.1, react: 14, wait: 0, punish: 0.95, edge: 0.85, hop: 0.12, roll: 0.5, wary: 0.6 }
+  easy: { think: 22, dry: 300, aggro: 0.35, block: 0.12, combo: 0.15, smash: 0.12, special: 0.03, recover: 0.6, miss: 0.25, react: 30, wait: 0.5, punish: 0, edge: 0, hop: 0, roll: 0, wary: 0 },
+  medium: { think: 12, dry: 210, aggro: 0.57, block: 0.45, combo: 0.45, smash: 0.42, special: 0.06, recover: 0.9, miss: 0.13, react: 20, wait: 0.2, punish: 0.35, edge: 0.3, hop: 0.05, roll: 0.15, wary: 0.12 },
+  hard: { think: 7, dry: 150, aggro: 0.8, block: 0.85, combo: 0.85, smash: 0.8, special: 0.09, recover: 1, miss: 0.1, react: 14, wait: 0, punish: 0.95, edge: 0.85, hop: 0.12, roll: 0.5, wary: 0.6 }
 };
+/* THE WAY TO HIM (2026-12-25, the review: over a person who stood still the computer paced to and fro on the shelf and never came down, 25 seconds and more in 9 of 44 fights on Hard).
+   Everything one can stand on is a plate: its row, its first and last column, and where one gets from there: off one of its ends, or with a jump. The computer looks for the shortest
+   way from his plate to his rival's, takes its first step and keeps to it until he has landed somewhere else */
+/* DOWN, DOWN: through the shelf he stands on (2026-12-25: whoever stood right under a shelf could only be reached the long way round) */
+function shelfDrop(f) { if (!f.onGround || f.landTile !== 7) return false; f.y += 1.5; f.vy = 2.2; f.onGround = false; f.coyote = 0; f.held = true; return true; }
+function brawlPlates() {
+  const k = L.sink ? L.sink.cleared : 0; if (L.plates && L.platesAt === k) return L.plates;
+  const on = (c, r) => (tileAt(c, r) === 7 || c >= 0 && c < L.w && solid(c, r)) && !solid(c, r - 1), all = [];
+  for (let r = 1 - (L.up | 0); r <= GROUND; r++) for (let x = 0; x < L.w; x++) if (on(x, r)) { const a = x; while (on(x + 1, r)) x++; all.push({ r: r, a: a, b: x, hard: solid(a, r), to: [] }); }
+  const under = (c, r) => all.find((q) => q.r > r && q.a <= c && q.b >= c);   /* (they are in order, from the top) */
+  for (const p of all) {
+    for (const d of [-1, 1]) { const c = d > 0 ? p.b + 1 : p.a - 1; if (solid(c, p.r - 1) || solid(c, p.r)) continue; const q = under(c, p.r) || under(c + d, p.r); if (q) p.to.push({ q: q, d: d, cost: 1 }); }
+    if (!p.hard) for (const q of all) if (q.r > p.r && q.a <= p.b && q.b >= p.a) { const lo = Math.max(p.a, q.a), hi = Math.min(p.b, q.b); if (under(lo, p.r) === q || under(hi, p.r) === q) p.to.push({ q: q, d: 1, thru: true, over: true, cost: 0.8 }); }   /* down through a shelf */
+    for (const q of all) {
+      const gap = Math.max(0, q.a - p.b - 1, p.a - q.b - 1), up = p.r - q.r, over = q.a <= p.b && q.b >= p.a; if (q === p || up > 6 || up < -4 || up < 0 && !gap || L.sink && (up < 1 || gap > 2) || gap > 5 - Math.max(0, up - 3) || over && q.hard && q.a <= p.a && q.b >= p.b) continue;
+      p.to.push({ q: q, d: q.a + q.b > p.a + p.b ? 1 : -1, jump: true, over: over, cost: 1.2 + gap * 0.1 });
+    }
+  }
+  L.platesAt = k; return (L.plates = all);
+}
+const plateUnder = (x, feet) => { const c = Math.floor(x / T); return brawlPlates().find((q) => q.r * T >= feet - 4 && q.a <= c && q.b >= c) || null; };
+function cpuWay(f, t, A) {
+  const S = smash, mx = f.x + f.w / 2, feet = f.y + f.h, tx = t.x + t.w / 2, dry = (q) => !L.sink || L.sink.wait > 0 || q.r * T < L.sink.y - 2 * T; let me = null, G = A.way;
+  if (f.onGround) me = [mx, f.x, f.x + f.w - 1].map((x) => plateUnder(x, feet)).find((q) => q && Math.abs(q.r * T - feet) < 3) || null;
+  const to = plateUnder(tx, t.y + t.h) || t.onGround && (plateUnder(t.x, t.y + t.h) || plateUnder(t.x + t.w - 1, t.y + t.h)) || null; A.same = !!me && me === to;
+  if (G && (S.t > G.until || me && me !== G.from || !dry(G.q) || f.hurl)) { if (S.t > G.until) A.not = G.q; G = A.way = null; }
+  if (!G) {
+    if (!me || !to || me === to || !dry(to)) return null;
+    const cost = new Map([[me, 0]]), first = new Map(), open = [me];
+    while (open.length) {
+      let n = 0; for (let i = 1; i < open.length; i++) if (cost.get(open[i]) < cost.get(open[n])) n = i; const p = open.splice(n, 1)[0]; if (p === to) break;
+      for (const e of p.to) { if (!dry(e.q)) continue; const c = cost.get(p) + e.cost + (p === me ? Math.abs((e.over ? mx : (e.d > 0 ? p.b + 1 : p.a) * T) - mx) / 90 + (A.not === e.q ? 3 : 0) : 0); if (!(cost.get(e.q) <= c)) { cost.set(e.q, c); first.set(e.q, p === me ? e : first.get(p)); if (open.indexOf(e.q) < 0) open.push(e.q); } }
+    }
+    const e = first.get(to); A.not = null; if (!e) return null;
+    const q = e.q; let x = e.d > 0 ? (me.b + 1) * T : me.a * T;   /* where he leaves: the end of his plate, or right under (or, when it is solid, beside) the one above */
+    if (e.jump || e.thru) { x -= e.d * 6; if (e.over) { const lo = Math.max(me.a, q.a) * T + 7, hi = (Math.min(me.b, q.b) + 1) * T - 7; if (!q.hard || e.thru) x = clamp(mx, lo, hi); else { const l = q.a * T - 9, r = (q.b + 1) * T + 9; x = r > (me.b + 1) * T || l >= me.a * T && Math.abs(l - mx) < Math.abs(r - mx) ? l : r; } } }
+    G = A.way = { from: me, q: q, d: e.d, jump: !!e.jump, thru: !!e.thru, x: x, until: S.t + 90 + Math.round(Math.abs(x - mx) / 1.6) };
+  }
+  if (G.thru) { if (f.onGround && Math.abs(G.x - mx) < 8 && f.landTile === 7 && f.stun === 0 && !f.move && !f.act) shelfDrop(f); return f.onGround ? Math.sign(G.x - mx) : 0; }
+  if (f.onGround) { if (G.jump && Math.abs(G.x - mx) < 8) { f.input.jumpBuf = 8; A.hop = 16; return Math.sign(clamp(mx, G.q.a * T + 8, (G.q.b + 1) * T - 8) - mx); } return G.jump ? Math.sign(G.x - mx) : G.d; }
+  if (G.jump && f.vy > -0.6 && f.airJumps > 0 && feet > G.q.r * T - 3) { f.input.jumpBuf = 8; A.hop = 12; }   /* not there yet at the top of the jump: the second one */
+  if (!G.jump) { if (f.vy > 0) f.input.down = true; if ((mx - G.x) * G.d < 7) return G.d; }   /* (DOWN: or he takes hold of the end he has just left) */
+  if (G.q.hard && feet > G.q.r * T && mx > G.q.a * T - 8 && mx < (G.q.b + 1) * T + 8 && G.jump) return mx < (G.q.a + G.q.b + 1) * T / 2 ? -1 : 1;
+  const aim = clamp(tx, G.q.a * T + 8, (G.q.b + 1) * T - 8); return Math.abs(aim - mx) > 5 ? Math.sign(aim - mx) : 0;
+}
 function cpuThink(f) {
   if (f.out || f.ko > 0 || f.away) return;
   const inp = f.input, S = smash, lv = CPU_LEVEL[S.level] || CPU_LEVEL.medium, c = SMASH_CHARS[f.who];
@@ -41301,20 +41348,23 @@ function cpuThink(f) {
     || S.shots.some((s) => rivals(S.fighters[s.owner], f) && (s.age || 0) >= lv.react && Math.abs(s.x - f.x) < 60 && Math.abs(s.y - f.y) < 26 && Math.sign(f.x - s.x) === Math.sign(s.vx || 1));
   /* somebody who has punched twice in the last moments and still stands there will do it again: the shield is up BEFORE the next one (nobody reads his thumbs; walk up, wait, and the shield is gone) */
   const wary = lv.wary && f.onGround && !(A.guardT > 0) && S.t > (A.waryAt || 0) && f.gHP > 35 && rivalsLeft.some((o) => o.onGround && !(o.stun > 0) && Math.abs(o.x - f.x) < 34 && Math.abs(o.y - f.y) < 20 && (f.x - o.x) * o.face > 0 && hab.filter((q) => q.o === o.slot && q.t <= S.t).length > 1);
+  /* nobody stands about for long: too many steps without an attack that could have reached somebody, and he comes straight at him, without waiting, looking or walking off for a cake */
+  const busy = f.move || f.charge > 0 || f.act && f.act.kind !== 'rise';
+  A.dry = busy && rivalsLeft.some((o) => Math.abs(o.x - f.x) < 52 && Math.abs(o.y - f.y) < 34) || S.shots.some((s) => s.owner === f.slot) || t.inv > 30 && t.stun === 0 ? 0 : (A.dry || 0) + 1;
+  const keen = A.dry > lv.dry; if (keen) A.rest = 0;
   if (f.cpuT % lv.think === 0) {
-    /* right above a rival who is down on the floor: keep walking, to reach the shelf's edge and drop down to them */
-    A.dir = adx > 20 ? Math.sign(dx) : (dy > 40 && f.onGround && !sink && f.y + f.h < (GROUND - 2) * T ? (A.dir || Math.sign(AX() + W / 2 - (f.x + f.w / 2)) || 1) : (Math.random() < 0.3 ? -Math.sign(dx || 1) : 0));
+    A.dir = adx > (keen ? 12 : 20) ? Math.sign(dx) : keen ? 0 : Math.random() < 0.3 ? -Math.sign(dx || 1) : 0;
     if (threat && f.onGround && Math.random() < lv.block * (f.who === 'dad' ? 0.7 : 1)) { A.guardT = 14; A.rollTo = Math.random() < lv.roll && f.gHP < 70 ? Math.sign(AX() + W / 2 - f.x) || 1 : 0; }   /* block, and hold it a moment (Hard blocks far more); a shield that gets small: away with a roll, to the middle */
     else if (wary) { A.waryAt = S.t + 40; if (Math.random() < lv.wary) { A.guardT = ri(14, 24); A.rollTo = 0; } }
-    if (A.plan && A.plan !== 'smash' && A.plan !== 'super' && lv.wait && Math.random() < lv.wait) A.rest = ri(24, 60);   /* that was a bout: look first */
+    if (!keen && A.plan && A.plan !== 'smash' && A.plan !== 'super' && lv.wait && Math.random() < lv.wait) A.rest = ri(24, 60);   /* that was a bout: look first */
     A.plan = '';
     if (missed && !(A.guardT > 0) && Math.random() < lv.punish) { A.tgt = missed.slot; A.until = S.t + 60; A.dir = Math.sign(missed.x - f.x); A.plan = Math.abs(missed.x - f.x) < 26 * c.reach + 6 ? 'jab' : ''; A.jabs = 3; A.jabT = 0; }
-    else if (!(A.guardT > 0) && !(A.rest > 0) && Math.random() > lv.miss) {
+    else if (!(A.guardT > 0) && !(A.rest > 0) && (keen || Math.random() > lv.miss)) {
       const close = adx < 26 * c.reach + 6 && Math.abs(dy) < 18, own = { dad: lv.punish > 0.9 ? 14 : 5, shad: 3 }[f.who] || 0;   /* (the slow and heavy ones win with what is their own: Dad's stomp close by, Shad's plank) */
       if (f.meter >= 100 && (adx < 140 || f.who === 'chenoa' || f.who === 'shad')) A.plan = 'super';
       else if (close && (lv.punish < 0.9 || t.stun > 6 || t.move || t.charge > 20) && t.dmg > 80 && f.onGround && Math.random() < lv.smash) A.plan = 'smash';   /* (Hard winds up only when the other one cannot answer) */
       else if (own && f.onGround && adx < 46 && Math.abs(dy) < 14 && t.onGround && f.cds[f.who === 'dad' ? 'down' : 'side'] === 0 && Math.random() < lv.special * own) A.plan = f.who === 'dad' ? 'down' : 'side';
-      else if (close && Math.random() < lv.aggro) { A.plan = dy < -14 ? 'up' : 'jab'; A.jabs = 1 + (Math.random() < lv.combo ? 1 : 0) + (Math.random() < lv.combo ? 1 : 0); A.jabT = 0; }
+      else if (close && (keen || Math.random() < lv.aggro)) { A.plan = dy < -14 ? 'up' : 'jab'; A.jabs = 1 + (Math.random() < lv.combo ? 1 : 0) + (Math.random() < lv.combo ? 1 : 0); A.jabT = 0; }
       else if (!f.onGround && adx < 18 && dy > 10 && Math.random() < lv.aggro) A.plan = 'dair';
       else if (f.onGround && adx > 34 && adx < 74 && Math.abs(dy) < 20 && Math.sign(dx) === f.face && Math.random() < lv.hop) { inp.jumpBuf = 8; A.kick = 12; }
       else if (adx < 160 && Math.abs(dy) < 30 && f.cds.side === 0 && !(f.who === 'dad' && t.guard) && Math.random() < lv.special * (f.who === 'dad' && lv.punish > 0.9 ? 9 : 4)) A.plan = 'side';   /* (a shield holds against the hose) */
@@ -41322,25 +41372,27 @@ function cpuThink(f) {
     }
   }
   /* a birthday item close by and on the same level: go and grab it */
-  if (S.drops && S.drops.length && f.cpuT % 8 === 0 && !A.plan) {
+  if (S.drops && S.drops.length && f.cpuT % 8 === 0 && !A.plan && !keen) {
     let best = null;
     for (const d of S.drops) if (d.landed && Math.abs((d.y + d.h) - (f.y + f.h)) < 40 && Math.abs(d.x - f.x) < 130 && (!best || Math.abs(d.x - f.x) < Math.abs(best.x - f.x))) best = d;
     if (best) A.dir = Math.sign(best.x - f.x);
   }
   let dir = A.dir;
+  const way = offStage || f.stun > 0 ? (A.way = null) : cpuWay(f, t, A); if (way != null && !(A.guardT > 0)) { dir = way; A.rest = A.leap = 0; }
   if (A.kick > 0 && --A.kick === 0 && !f.onGround && !offStage && adx < 40) { dir = Math.sign(dx) || f.face; inp.atkBuf = 6; }
   if (A.rest > 0) { A.rest--; dir = adx < 30 ? 0 : S.t % 40 < 14 ? Math.sign(dx) : 0; }
   /* THE EDGE: somebody he knocked off has to come back past it. Hard waits a step inside and winds up; Easy makes room. Just back from a lost heart nobody can be
      hit: a clever one keeps away until the glow is gone */
   const tOff = !sink && !t.onGround && t.ko === 0 ? (t.hang > 0 ? t.edge.dir : offFloor(t)) : 0;
-  if (!sink && f.onGround && !offStage && !A.plan && (A.guard1 = tOff ? A.guard1 == null ? Math.random() < lv.edge ? 1 : 0 : A.guard1 : null) != null) {
+  if (!sink && f.onGround && !offStage && !A.plan && way == null && (A.guard1 = tOff ? A.guard1 == null ? Math.random() < lv.edge ? 1 : 0 : A.guard1 : null) != null) {
     const spot = (tOff > 0 ? floor0 + 30 : floor1 - 30) - (f.x + f.w / 2);
     if (A.guard1) { dir = Math.abs(spot) > 8 ? Math.sign(spot) : 0; if (!dir) { f.face = -tOff; if (t.hang > 0 || adx < 46 && Math.abs(dy) < 40) { A.plan = 'smash'; A.hold = ri(18, 34); } else if (adx < 150 && Math.abs(dy) < 26 && f.cds.side === 0 && f.cpuT % lv.think === 0 && Math.random() < 0.4) A.plan = 'side'; } }
     else if (lv.edge === 0 && adx < 90) dir = tOff;
-  } else if (t.inv > 30 && f.onGround && !A.plan && lv.punish && adx < 64 && !tOff) dir = -Math.sign(dx || 1);
+  } else if (t.inv > 30 && f.onGround && !A.plan && way == null && lv.punish && adx < 64 && !tOff) dir = -Math.sign(dx || 1);
   /* a sinking stage: when the danger gets close, climb. Aim for the nearest platform 2-5 rows up: a jump-through
      shelf from right under it, a solid one from just beside its end, then steer onto it on the way up */
-  if (sink && sink.wait <= 0 && f.y + f.h > sink.y - 5 * T) {
+  const wet = sink && sink.wait <= 0 && f.y + f.h > sink.y - (A.same || way != null ? 2.5 : 5) * T; if (!wet) A.climb = null;   /* (with somebody to fight there he stays a little longer) */
+  if (wet) {
     const cx = f.x + f.w / 2, fx = Math.floor(cx / T), fy = Math.floor((f.y + f.h + 2) / T);
     if (!A.climb || S.t > A.climb.until || A.climb.ty >= fy) {
       A.climb = null;
@@ -41372,7 +41424,7 @@ function cpuThink(f) {
   const ahead = Math.floor((f.x + f.w / 2 + dir * 12) / T), below = Math.floor((f.y + f.h + 2) / T), landX = (x, ty) => solid(x, ty) || tileAt(x, ty) === 7;
   let drop = -1; for (let ty = below; ty <= Math.min(GROUND, below + (dy > 24 && !sink && lv.recover > 0.3 ? 99 : 3)); ty++) if (landX(ahead, ty)) { drop = ty; break; }
   const safe = drop === below || (drop > below && (landX(ahead + dir, drop) || landX(ahead + dir, drop - 1) || landX(ahead + dir, drop + 1)));
-  if (f.onGround && dir && !safe && !(sink && A.climb)) {
+  if (f.onGround && dir && !safe && !(sink && A.climb) && way == null) {
     /* the rival is that way and there's something to land on within a jump (a shelf, a tower top, the next ledge):
        jump the gap (the second jump on the way if needed) */
     const cxT = Math.floor((f.x + f.w / 2) / T);
@@ -41388,8 +41440,8 @@ function cpuThink(f) {
     else if (!f.onGround && f.vy > -1 && !f.upUsed && f.cds.up === 0 && (f.airJumps === 0 || !sink && f.y > (GROUND - 1) * T)) { inp.up = true; inp.upT = 16; inp.fireBuf = 10; }
   } else if (f.stun > 0 && !f.onGround) dir = f.x + f.w / 2 < AX() + W / 2 ? 1 : -1;
   inp.left = dir < 0; inp.right = dir > 0;
-  if (!offStage && (dy < -24 || (adx < 40 && Math.random() < 0.02)) && f.cpuT % 7 === 0 && f.onGround) { inp.jumpBuf = 8; inp.jump = true; if (dy < -24) A.hop = 16; }   /* up to a rival: a full-height jump */
-  if (!offStage && !f.onGround && f.vy > -0.5 && f.vy < 1.5 && f.airJumps > 0 && dy < -30 && adx < 60 && !(sink && A.climb)) { inp.jumpBuf = 8; A.hop = 12; }   /* still below them at the top of the jump: jump again */
+  if (!offStage && way == null && (dy < -24 || (adx < 40 && Math.random() < 0.02)) && f.cpuT % 7 === 0 && f.onGround) { inp.jumpBuf = 8; inp.jump = true; if (dy < -24) A.hop = 16; }   /* up to a rival: a full-height jump */
+  if (!offStage && way == null && !f.onGround && f.vy > -0.5 && f.vy < 1.5 && f.airJumps > 0 && dy < -30 && adx < 60 && !(sink && A.climb)) { inp.jumpBuf = 8; A.hop = 12; }   /* still below them at the top of the jump: jump again */
   if (A.guardT > 0 && --A.guardT === 0 && f.onGround && adx < 40 && Math.abs(dy) < 18 && Math.random() < lv.punish) { A.jabs = 2; A.jabT = 0; A.plan = f.who === 'dad' && f.cds.down === 0 ? 'down' : 'jab'; f.cpuT = 1; }   /* out of the shield with an answer */
   inp.shield = A.guardT > 0 && !offStage;
   if (inp.shield) { inp.left = inp.right = false; if (A.rollTo && f.guard && A.guardT < 9) { if (A.rollTo > 0) inp.right = true; else inp.left = true; A.rollTo = 0; } }
@@ -41409,7 +41461,7 @@ function cpuThink(f) {
   if (A.leap > 0) { A.leap--; if (!f.onGround && f.vy > 0.5 && f.airJumps > 0) { inp.jumpBuf = 8; A.hop = 12; A.leap = 0; } }
   /* carry out the plan */
   inp.atk = false;
-  const facing = Math.sign(dx) === f.face || adx < 10;
+  const facing = Math.sign(dx) === f.face || adx < 3;   /* (a punch starts in front of him: with his back turned he hit nobody) */
   if (A.plan === 'jab' && facing) {   /* one to three quick taps: a combo, more often on Hard */
     if (A.jabT > 0) A.jabT--;
     else if (A.jabs > 0) { inp.atkBuf = 6; A.jabs--; A.jabT = 7; }
