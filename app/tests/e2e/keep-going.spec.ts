@@ -54,3 +54,18 @@ test('Worlds 12 to 15: a talk never holds him longer than 5 seconds', async ({ p
   });
   console.log('longest stand in frames: ' + JSON.stringify(r)); expect(Math.max(...Object.values(r))).toBeLessThan(300); expect(errors).toEqual([]);
 });
+
+test('1-1 to 1-4: each of their new flags is kept when he leaves in the middle, and gives him back there', async ({ page }) => {
+  test.setTimeout(150_000); const errors = await open(page, { beaten: all });
+  const r = await page.evaluate(() => {
+    const k = (window as any).__k11, bad: string[] = []; let n = 0; const still = { left: false, right: false, up: false, down: false, jump: false };
+    for (const id of ['1-1', '1-2', '1-3', '1-4']) for (let i = 0; ; i++) {
+      k.playLevel(id); k.storyStop(); k.freeze(false); k.step(5, still); const q = k.petWorld().L.fun.flags[i]; if (!q) break; n++;
+      k.place(q.x + 3, (q.ty - 1) * 16); k.step(3, still); const F = k.wflag(); if (!F || F.id !== id || Math.abs(F.x - q.x) > 1) { bad.push(`${id} flag ${i} not kept`); continue; }
+      k.playLevel(id); k.step(2, still); if (!k.xflagBack(id) || Math.abs(k.petWorld().P.x - q.x) > 2) bad.push(`${id} flag ${i} not given back`);
+      k.step(60, still); const P = k.petWorld().P; if (P.dead || Math.abs(P.x - q.x) > 20) bad.push(`${id} flag ${i}: he does not stand there`);
+    }
+    return { bad, n };
+  });
+  expect(r.bad).toEqual([]); expect(r.n).toBe(10); expect(errors).toEqual([]);
+});

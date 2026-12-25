@@ -127,6 +127,7 @@ window.KV_LOOK = function (B) {
 
     /* a trampoline: a sprung mat in a frame; let into the floor, or standing on it. spring: [mat, its stripe, frame] in a look changes the colours */
     S.spring = function (tx, ty, x, y) {
+      if (dressed(tx, ty)) return true;   /* (a mattress) */
       const P = brush(B.ctx, 1e9), g = B.ctx, C = def.spring || ['#e8405a', '#fff0d8', '#3f7ac8'], floor = B.tileAt(tx - 1, ty) === 1 || B.tileAt(tx + 1, ty) === 1 || filled(tx - 1, ty) || filled(tx + 1, ty), a = B.tileAt(tx - 1, ty) !== 6, b = B.tileAt(tx + 1, ty) !== 6;
       const q = Math.round(Math.max(0, Math.sin(B.frame / 9)) * 1.4), arrow = Math.floor(B.frame / 7 + tx * 2) % 9;
       g.save(); g.translate(x, y); if (floor) { P.R('#1b1220', 0, 0, 16, 16); P.R(lit(C[2], -0.6), a ? 1 : 0, 1, 16 - (a ? 1 : 0) - (b ? 1 : 0), 14); P.R(lit(C[2], -0.72), a ? 1 : 0, 12, 16 - (a ? 1 : 0) - (b ? 1 : 0), 4); } else P.R('rgba(12,8,30,.35)', 1, 15, 14, 2);
@@ -265,7 +266,7 @@ window.KV_LOOK = function (B) {
     return S;
   }
 
-  const K = { mix: mix, lit: lit, fade: fade, rnd: rnd, hash: hash, T: T, FLOOR: FLOOR, mod: mod };
+  const K = { mix: mix, lit: lit, fade: fade, rnd: rnd, hash: hash, T: T, FLOOR: FLOOR, mod: mod, pic: canvas };   /* pic(w, h, paint(P)): one small picture, kept by who asks for it (a coat that swings) */
   if (window.KV_SCENERY) window.KV_SCENERY(K);   /* looks/scenery.js: K.S, K.tiles */
   const worlds = {}; let cur = null;
   return {
