@@ -13148,7 +13148,6 @@ const PLAY_SOUND = {
   clang: () => { AudioSys.tone(392, 0.4, { type: 'square', vol: 0.03 }); AudioSys.tone(587, 0.5, { type: 'triangle', vol: 0.09 }); AudioSys.tone(1109, 0.3, { type: 'triangle', vol: 0.04 }); },
   boing: () => { AudioSys.tone(262, 0.25, { type: 'triangle', vol: 0.13, slide: 640 }); },
   oink: () => { [180, 230, 170].forEach((f, i) => AudioSys.tone(f, 0.09, { type: 'sawtooth', vol: 0.05, at: i * 0.1, slide: f + 60 })); },
-  slurp: () => { AudioSys.noise(0.4, { filter: 'bandpass', freq: 700, vol: 0.12 }); AudioSys.tone(170, 0.4, { type: 'triangle', vol: 0.12, slide: 720 }); AudioSys.tone(988, 0.08, { type: 'sine', vol: 0.09, at: 0.4 }); },
   sizzle: () => { AudioSys.noise(0.45, { filter: 'highpass', freq: 4200, vol: 0.07 }); AudioSys.tone(523, 0.1, { type: 'triangle', vol: 0.08 }); }
 };
 function playSet(def) {
@@ -13403,36 +13402,6 @@ LONG_ROOMS['3-5'] = (() => {
   };
 })();
 /* ---- 3-5: done ---- */
-/* ---- 3-6 ---- */
-LONG_ROOMS['3-6'] = (() => {
-  const hose = (B, x, y0, y1) => { for (let y = y0; y < y1; y += 6) { const h = Math.min(6, y1 - y); if (B.N) B.R(ROOM_OUT, x - 9, y, 18, h); B.R('#6a70a8', x - 8, y, 16, h - 1); B.R('#a8b0e0', x - 8, y, 16, 2); B.R('#d8dcf4', x - 6, y, 3, 2); } B.box('#ffc83c', x - 11, y1 - 7, 22, 8); };
-  const air = (B, x, y0, y1, t) => { for (let q = 0; q < 6; q++) { const y = y1 - ((t * 2 + q * 23) % (y1 - y0)); B.R('rgba(232,246,255,.7)', x - 12 + (q * 9) % 24, y, 1, 9); } B.R('rgba(232,246,255,.16)', x - 14, y0, 28, y1 - y0); };
-  const boot = (B, x, y) => { B.box('#8a5a3c', x - 5, y - 12, 7, 10); B.box('#8a5a3c', x - 5, y - 4, 13, 6); B.R('#3a2430', x - 6, y + 2, 15, 2); }, duck = (B, x, y) => { B.ball('#ffd24a', x - 2, y, 7, 5); B.ball('#ffd24a', x + 4, y - 7, 4); B.R('#f0863c', x + 8, y - 7, 4, 2); B.R(ROOM_OUT, x + 5, y - 9, 1, 2); },
-    teddy = (B, x, y) => { B.ball('#b87a48', x, y, 6); B.ball('#b87a48', x, y - 9, 5); B.disc('#b87a48', x - 4, y - 13, 2); B.disc('#b87a48', x + 4, y - 13, 2); B.R(ROOM_OUT, x - 2, y - 10, 1, 1); B.R(ROOM_OUT, x + 2, y - 10, 1, 1); B.R('#e8504a', x - 3, y - 5, 6, 2); };
-  const THING = [(B, x, y) => { B.ball('#d8dcec', x, y - 7, 3, 4); B.rod('#d8dcec', x, y - 3, x, y + 6, 2); }, (B, x, y) => { B.ball('#ffc83c', x, y - 5, 4); B.disc('#6a4a70', x, y - 5, 2); B.rod('#ffc83c', x, y - 1, x, y + 7, 2); B.R('#ffc83c', x, y + 4, 4, 2); }, (B, x, y) => { B.rod('#f4ecd8', x - 8, y + 2, x + 8, y - 4, 4); for (const [a, b] of [[-9, 0], [-8, 5], [9, -7], [10, -2]]) B.disc('#f4ecd8', x + a, y + b, 3); }, (B, x, y) => { B.ball('#5ab8d8', x, y, 8, 6); B.R('#5ab8d8', x + 7, y - 3, 5, 2); B.R('#5ab8d8', x - 11, y - 4, 3, 7); B.disc('#ffffff', x, y - 7, 2); }, (B, x, y) => { B.box('#e8504a', x - 3, y - 9, 6, 10); B.box('#ffffff', x - 3, y - 2, 11, 6); B.R('#e8504a', x + 4, y - 1, 4, 5); }];
-  return { haze: ['#c8c8f0', 0.12], old: ['#2c2a48', 0.18],
-    rooms: [
-      { c: [80, 99], still(B) {   /* THE GLASS HOSE: from the truck to the box of lost things */
-        B.sign('JUMP ON THE VALVES', 60, 92, 92, 14, '#ffc83c', '#3a2a50'); B.rod('#8a90b8', 106, 64, 106, 91, 2);
-        for (const x of [24, 120, 216]) B.rod('#8a90b8', x, -176, x, 40, 2); B.box('#e8f0ff', 0, 40, 290, 22); B.fade(1, 42, 288, 18, ['#a8b8e8', '#c8d8f8']); for (let x = 18; x < 290; x += 48) B.R('#8a90b8', x, 38, 5, 26); B.R('#ffffff', 0, 43, 290, 2);
-        B.box('#e8504a', 262, 62, 40, 14); B.box('#6a5a90', 252, 146, 62, 46); B.text('LOST', 267, 156, '#fff0b0', 2); B.text('+ FOUND', 270, 172, '#fff0b0', 1);
-        for (const [x, y] of [[80, 176], [160, 160], [240, 144]]) { B.rod('#8a90b8', x, y - 2, x, y - 26, 2); }
-      }, live(B, t, kx, ky, w, lit) { [boot, duck, teddy].forEach((f, q) => { const k = lit(0, q); if (k > 0) { const p = 1 - k; f(B, p < 0.8 ? 10 + p / 0.8 * 262 : 282, p < 0.8 ? 53 : 53 + (p - 0.8) * 480); } else if (lit.has(0, q)) f(B, 266 + q * 17, 145); });
-        for (const [q, x, y] of [[0, 80, 150], [1, 160, 134], [2, 240, 118]]) { const k = lit(0, q), a = k * 9; if (B.N) B.disc(ROOM_OUT, x, y, 9); B.disc('#e8504a', x, y, 8); B.disc('#8a2c40', x, y, 5); for (let i = 0; i < 4; i++) B.ln('#ffb0a0', x, y, x + Math.cos(a + i * 1.571) * 7, y + Math.sin(a + i * 1.571) * 7, 1); } } },
-      { c: [100, 117], still(B) {   /* THE DIG: what is in the wall */
-        B.fade(14, 192, 260, 32, ['#8a5a48', '#5a3a48']); for (let q = 0; q < 34; q++) B.disc(q % 3 ? '#a8705a' : '#4a2c40', 20 + (q * 53) % 246, 196 + (q * 11) % 24, 1 + q % 3, 1 + q % 2); B.R('#c89878', 14, 192, 260, 1);
-        B.sign('WE DIG POLITELY', 74, 118, 76, 14, '#fff6e0', '#5a3a70'); for (const x of [82, 142]) B.rod('#8a90b8', x, 132, x, 176, 2); hose(B, 178, -176, 128);
-      }, live(B, t, kx, ky, w, lit) { [80, 112, 144, 192, 224].forEach((x, q) => { const k = lit(1, q), y = 209 - Math.round(k * 5), h = lit.has(1, q); if (h) B.glow('rgba(255,240,170,.8)', x, y, 20, 0.35 + k * 0.5); else { B.g.save(); B.g.globalAlpha = 0.42; } THING[q](B, x, y); if (!h) B.g.restore(); }); air(B, 178, 130, 174, t); } },
-      { c: [118, 127], still(B) { for (const x of [84, 142]) B.rod('#8a90b8', x, 104, x, 192, 3); B.R('#8a90b8', 84, 148, 58, 2); }, live(B, t) { air(B, 64, 60, 190, t); } },
-      { c: [237, 269], still(B) { B.sign('RUN! THE HOSES DO THE REST', 4, 100, 108, 14, '#ffc83c', '#3a2a50'); for (const x of [14, 100]) B.rod('#8a90b8', x, 114, x, 192, 3); hose(B, 216, -176, 28); hose(B, 360, -176, 28); for (const x of [258, 302]) B.rod('#8a90b8', x, -176, x, 84, 2); },
-        live(B, t) { air(B, 216, 30, 190, t); air(B, 360, 30, 190, t + 40); } }
-    ],
-    skin: [...[[4, 11], [9, 10], [14, 9]].map(([c, r]) => [80 + c, r, 80 + c + 1, 11, (B, w, h) => { B.R(ROOM_OUT, 0, 0, w, h); B.R('#e8504a', 2, 0, w - 4, 5); B.R('#ffb0a0', 2, 0, w - 4, 1); B.R(ROOM_OUT, 0, 5, w, 1); B.R('#8a90b8', 1, 6, w - 2, h - 7); B.R('#d8dcf4', 1, 6, w - 2, 1); B.R('#5a5a80', 1, h - 4, w - 2, 3); for (const x of [4, w - 6]) B.R('#ffc83c', x, 9, 2, 2); }]),
-      [104, 11, 114, 11, (B, w, h) => { B.R(ROOM_OUT, 0, 0, w, h); B.R('#a8a4cc', 0, 1, w, h - 4); B.R('#ffffff', 0, 0, w, 1); B.R('#d8d4f0', 0, 1, w, 2); for (let x = 4; x < w; x += 10) { B.R('#7a76a4', x, 5, 5, 1); B.R('#7a76a4', x + 5, 8, 5, 1); } for (let x = 0; x < w; x += 12) B.R(x % 24 ? '#3a2a50' : '#ffc83c', x, h - 3, 12, 2); }],
-      [120, 3, 120, 9, (B, w, h) => { hose(B, 8, 0, h); }]]
-  };
-})();
-/* ---- 3-6: done ---- */
 /* (the longer levels: done) */
 const roomKept = { id: '', N: false, pics: new Map(), pens: {} };
 function roomPic(R, N, haze) {   /* the still part of one place: painted once, thrown away with the level */
