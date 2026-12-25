@@ -151,3 +151,18 @@ test("stars: a line that is not there costs nothing, a dead end starts over by i
   expect((await h.at()).hp).toBeGreaterThanOrEqual(hearts); expect(await piece(page, 'stars')).toBe(1);
   await page.reload(); await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready); expect(await piece(page, 'stars'), 'and it is in the save').toBe(1); expect(h.errors).toEqual([]);
 });
+
+/* 2026-12-25 (a slow tablet's hand strayed back to the way in of the star room, and a snowball was waiting there): while he is in a
+   puzzle room nobody comes to its way in either */
+test('the way in of a puzzle room is safe too, as long as he is in the room', async ({ page }) => {
+  await page.goto(URL); await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
+  const hp = await page.evaluate(() => {
+    const k = (window as any).__k11, still = { left: false, right: false }; k.tough('medium'); k.playLevel('xmas-11');
+    const x0 = k.petWorld().L.s2.pz[0].c0 * 16; k.teleport(x0 - 20); k.storyStop();
+    for (let i = 0; i < 200 && k.petWorld().P.x < x0 + 62; i++) k.step(1, { left: false, right: true });
+    k.step(30, still);
+    for (let i = 0; i < 200 && k.petWorld().P.x > x0 + 24; i++) k.step(1, { left: true, right: false });
+    k.step(900, still); return [k.petWorld().P.hp, !!k.puz()];
+  });
+  expect(hp).toEqual([3, true]);
+});
