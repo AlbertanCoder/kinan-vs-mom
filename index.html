@@ -40911,7 +40911,9 @@ function drawKartHud() {
   if (K.itemNote && K.itemNote.t > 0) { K.itemNote.t--; ctx.font = 'bold 9px "Pixelify Sans",monospace'; if (paperHud) { const nw = Math.ceil(ctx.measureText(K.itemNote.text).width); hudCard(W / 2 - nw / 2 - 6, 43, nw + 12, 14); hudInk(K.itemNote.text, W / 2, 53, 9, '', 'center'); } else kText(K.itemNote.text, W / 2, 50, 9, '#fff3b0', 'center'); }
   /* place, top right */
   const suf = ['st', 'nd', 'rd', 'th', 'th'][me.place - 1] || 'th', pc = ['#f6c445', '#dfe3e8', '#e09a5a', '#f4f1e8', '#f4f1e8'][me.place - 1] || '#f4f1e8';
-  kText(String(me.place), W - xr - 34, 34, 30, pc, 'right'); kText(suf, W - xr - 32, 22, 12, pc, 'left');
+  if (paperHud) {   /* on a card of its own over the map's, in ink: white on white scenery was hard to read (2026-12-25) */
+    const pw = 53, px = W - xr - pw - 5, ink = ['#b87800', '#5f6b80', '#a4562a'][me.place - 1] || '#2b1a24'; hudCard(px, 4, pw, 35); ctx.textAlign = 'right'; ctx.fillStyle = ink; ctx.font = 'bold 30px "Pixelify Sans",monospace'; ctx.fillText(String(me.place), px + 29, 33); ctx.textAlign = 'left'; ctx.font = 'bold 13px "Pixelify Sans",monospace'; ctx.fillText(suf, px + 31, 20);
+  } else { kText(String(me.place), W - xr - 34, 34, 30, pc, 'right'); kText(suf, W - xr - 32, 22, 12, pc, 'left'); }
   /* the item box, top middle */
   if (K.state !== 'countdown' && (!paperHud || me.item || me.roulette)) {
     const bx = W / 2 - 17, by = 4;
