@@ -1357,6 +1357,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 @media (min-width:641px) and (max-width:900px) and (min-height:561px){.menu .mcol .mitem{font-size:14px;gap:6px;padding:4px 7px 6px}.mtoggle::after{width:20px}}
 /* the party games' front pages on small screens */
 @media (max-width:640px) and (orientation:portrait){.mbig.ghome{grid-template-columns:minmax(0,1fr);gap:8px}.ghome .mitem.big{min-height:76px;grid-template:auto auto/64px 1fr;align-content:center;justify-items:start;text-align:left;column-gap:12px;row-gap:1px;padding:8px 14px 11px}.ghome .mitem.big::before{grid-row:1/span 2;width:56px;height:56px;min-height:0}.ghome .mitem.big::after{grid-column:2}.bnew>b{min-width:100%}.bnew:not(.bcopy) .btn{flex:1 1 40%}.bnew .btn{padding:4px 10px 6px}}
+@media (max-width:360px) and (max-height:600px) and (orientation:portrait){.mbig.ghome:has(#smPrac){grid-template-columns:repeat(2,minmax(0,1fr))}.ghome:has(#smPrac) .mitem.big{grid-template:auto auto/1fr;justify-items:center;text-align:center;padding:6px 6px 9px}.ghome:has(#smPrac) .mitem.big::before{grid-row:auto;width:40px;height:40px}.ghome:has(#smPrac) .mitem.big::after{display:none}.ghome:has(#smPrac) .mitem.big:first-child:nth-last-child(odd){grid-column:1/-1}}   /* (2026-12-25) the smallest phone: Practice made it one button more */
 @media (max-width:640px) and (orientation:portrait){.gcast{--z:3;--ph:76px;padding:12px 4px 10px}.gcast b{font-size:16px;letter-spacing:0}.gcast small{font-size:12px;overflow-wrap:anywhere}.gpic{margin-bottom:6px}}
 @media (max-width:400px){.gcast small{display:none}}
 @media (max-width:640px) and (orientation:portrait){.rooms,.roomtop{grid-template-columns:minmax(0,1fr)}.opt>b:first-child{min-width:100%}.screen .pickgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hgo{min-width:0;padding:3px 12px 5px;font-size:16px;min-height:44px}}
@@ -43690,6 +43691,7 @@ window.__k11 = window.__k11DevOnly() ? {
       sink: L && L.sink ? { kind: L.sink.kind, y: Math.round(L.sink.y), wait: L.sink.wait, cleared: L.sink.cleared } : null, cam: { left: Math.round(smash.cam.left), top: Math.round(smash.cam.top), z: Math.round(smash.cam.z * 100) / 100 },
       drops: smash.drops.map((d) => ({ kind: d.kind, x: Math.round(d.x), y: Math.round(d.y), landed: !!d.landed, life: d.life })) } : null),
     eye: () => (smash && smash.eye ? { left: smash.eye.left, top: smash.eye.top, z: smash.eye.z } : null),   /* where the paper picture looks from, when it isn't the camera of the rules */
+    count: () => (smash ? smashCountBox() : null), more: () => (smash ? { watch: !!smash.watch, practice: smash.practice, safe: smash.fighters.map(smashSafe), guard: smash.fighters.map((f) => f.guard), move: smash.fighters.map((f) => (f.move ? f.move.id : '')) } : null),
     drop: (kind, x) => !!(smash && spawnDrop(kind, x)),
     tweak: (slot, o) => { const f = smash && smash.fighters[slot]; if (f) Object.assign(f, o); return !!f; },
     set: (o) => { if (smash) Object.assign(smash, o); return !!smash; },
