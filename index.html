@@ -6556,7 +6556,7 @@ function endingFinish(skipped) {
 }
 function endingFrame(ts) {
   if (!Cut.on || Cut.mode !== 'ending') return;
-  const E = Cut.ending, dt = Cut.last ? Math.min(Cut.film ? 260 : 100, ts - Cut.last) : 0;   /* (a film on a slow computer: under 10 pictures a second its clock fell behind the voices) */
+  const E = Cut.ending, dt = Cut.last ? Math.min(Cut.film ? 1200 : 100, ts - Cut.last) : 0;   /* (a film on a slow computer: its clock fell behind the voices) */
   Cut.last = ts;
   if (Cut.film && !Cut.film.up) { Cut.raf = requestAnimationFrame(endingFrame); return; }   /* the film is on its way: the clock waits */
   E.t += dt * Cut.speed; Cut.t += dt * Cut.speed;

@@ -674,7 +674,7 @@ function play(o, over, box) {
   const show = () => { if (S.light1) { RR.shadowMap.autoUpdate = false; if (fr++ % S.light1 === 0) RR.shadowMap.needsUpdate = true; } S.draw(); }, words = () => { const f = calm ? 0 : 0.8 * Math.max(0, 1 - (S.t - flT) / 0.42) ** 1.6; if (f !== flO) { flO = f; flash.style.opacity = f; } if (!say.hidden && S.t > sayT) say.hidden = true; if (!title.hidden && S.t > titT) title.classList.add('off'); };
   let fr = 0, flO = 0; const loop = (t) => {
     if (ended) return; raf = requestAnimationFrame(loop); const dt = last ? (t - last) / 1000 : 0.016; last = t; if (D.hidden) return;
-    try { for (let left = Math.min(dt, 0.4); left > 0.0005; left -= 0.05) { S.step(Math.min(left, 0.05)); if (ended) return; } /* a slow phone keeps up with the voices */ words(); show(); } catch (e) { return fail(e); }
+    try { for (let left = Math.min(dt, 1.2); left > 0.0005; left -= 0.05) { S.step(Math.min(left, 0.05)); if (ended) return; } /* a slow phone keeps up with the voices */ words(); show(); } catch (e) { return fail(e); }
     if (!ended) pace.tick(dt);
   };
   (async () => {
