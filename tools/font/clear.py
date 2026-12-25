@@ -11,6 +11,7 @@ G = {
  'F': "#####|#....|#....|####.|#....|#....|#....", 'G': ".####|#....|#....|#..##|#...#|#...#|.####", 'J': "..###|...#.|...#.|...#.|...#.|#..#.|.##..",
  'L': "#....|#....|#....|#....|#....|#....|#####", 'T': "#####|..#..|..#..|..#..|..#..|..#..|..#..", 'S': ".####|#....|#....|.###.|....#|....#|####.", 'Z': "#####|....#|...#.|..#..|.#...|#....|#####",
  'e': ".....|.....|.###.|#...#|#####|#....|.####",
+ '(': "..#|.#.|#..|#..|#..|.#.|..#", ')': "#..|.#.|..#|..#|..#|.#.|#..",   # (the font's own read as { and })
 }
 def make(w):
     bold = w == 700; x0, x1, y0, y1, adv = (61, 542, -11, 638, 603) if bold else (60, 525, -12, 631, 586)
@@ -24,7 +25,7 @@ def make(w):
             pen.moveTo((a, c)); pen.lineTo((a, d)); pen.lineTo((b, d)); pen.lineTo((b, c)); pen.closePath()
         for r, row in enumerate(rows):
             for m in re.finditer('#+', row): rect(x0 + m.start() * cw - gx, x0 + m.end() * cw + gx, y1 - (r + 1) * ch - gy, y1 - r * ch + gy)
-        n = nm if nm == '.notdef' else 'u%04x' % ord(nm); glyphs[n] = pen.glyph(); met[n] = (adv, x0)
+        n = nm if nm == '.notdef' else 'u%04x' % ord(nm); glyphs[n] = pen.glyph(); met[n] = (374 if nm in '()' else adv, x0)
         if nm != '.notdef': cmap[ord(nm)] = n
     fb = FontBuilder(1000, isTTF=True); fb.setupGlyphOrder(list(glyphs)); fb.setupCharacterMap(cmap); fb.setupGlyf(glyphs); fb.setupHorizontalMetrics(met)
     fb.setupHorizontalHeader(ascent=920, descent=-280); fb.setupNameTable({'familyName': 'KV Clear', 'styleName': 'Bold' if bold else 'Regular'})
@@ -33,7 +34,7 @@ def make(w):
 rng = ','.join('U+%x' % ord(c) for c in sorted(G))
 css = ''.join("@font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:%d;font-display:block;unicode-range:%s;src:url(data:font/woff2;base64,%s) format('woff2')}" % (w, rng, make(w)) for w in (400, 700))
 p = sys.argv[1]; t = open(p, encoding='utf-8').read()
-line = '/* KV Clear (tools/font/clear.py): 2 5 7 B C E F G J L S T Z e, easy to tell apart */' + css
+line = '/* KV Clear (tools/font/clear.py): 2 5 7 B C E F G J L S T Z e ( ), easy to tell apart */' + css
 if '/* KV Clear' in t: t = re.sub(r'/\* KV Clear.*', lambda m: line, t, count=1)
 else:
     m = re.search(r"@font-face\{font-family:'Pixelify Sans'.*\n", t); t = t[:m.end()] + line + '\n' + t[m.end():]

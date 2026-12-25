@@ -84,15 +84,23 @@ const TINY = {
   sweets: (B, r) => { const c = ['#ff6fae', '#6fc8ff', GOLD, '#5be37a', '#a86fe0'][r() * 5 | 0]; if (r() < 0.6) B.ball(0, 0.6, 0, 2.8, [c, CREAM], 6, 0.8); else B.box(0, 0, 0, 0.6, 6, 0.6, CREAM).at(0, 8, 0, r() * 6, 1, PI / 2).tube(0, -0.6, 0, 2.8, 2.8, 1.2, 10, [c, CREAM], c).up(); }
 };
 const TINYOF = { bedroom: 'toys', kitchen: 'crumbs', lego: 'studs', snow: 'snow', playground: 'grass', cake: 'sweets' };
-function roadside(B, tr, path, near) {
+function roadside(B, tr, path, near, hy, over) {
   const r = seed(path.len | 0), put = TINY[TINYOF[tr.theme] || 'grass'], half = tr.width / 2, step = G.lv > 1 ? 24 : 46; B.grain(0, 0);
   for (let s = 20; s < path.len; s += step) for (const d of [-1, 1]) { const q = G.kartPointAt(path, s + r() * step, d * (half + 15 + r() * 40)); if (near(q.x, q.y) < half + 12) continue; B.at(q.x, 0, q.y, r() * TAU, 0.8 + r() * 0.5); put(B, r); B.up(); }
-  /* strings of flags from side to side */
+  /* strings of flags from side to side, high over the road: whoever drives, however far they jump, the camera goes under them and never through (2026-12-25:
+     they hung as high as the camera, so on a phone a flag lay over your own ride). over: how high the camera can be over the road (paper.js); on a hill
+     it looks over the road ahead, so there they hang that much higher, or a little further along where the road is flatter */
   const C = tr.theme === 'snow' ? [RED, CREAM, '#2f8f5a'] : tr.theme === 'cake' ? ['#ff6fae', CREAM, '#6fc8ff'] : [RED, GOLD, '#3f8fe8', '#5be37a'];
   for (const f of [0.14, 0.29, 0.46, 0.6, 0.73, 0.9]) {
-    const q = G.kartPointAt(path, f * path.len, 0), w = half + 15; let ok = true; for (const d of [-1, 1]) { const e = G.kartPointAt(path, f * path.len, d * w); if (near(e.x, e.y) < half + 10) ok = false; } if (!ok) continue; B.at(q.x, 0, q.y, -q.a);
-    for (const d of [-1, 1]) { B.box(0, 0, d * w, 6, 3, 6, DARK); for (let k = 0; k < 8; k++) B.tube(0, 3 + k * 8, d * w, 1.7, 1.7, 8, 7, k % 2 ? CREAM : C[0]); B.ball(0, 69, d * w, 3, GOLD, 6); }
-    const n = Math.round(w / 6.5), y = (t) => 65 - Math.sin(t * PI) * 12; for (let k = 0; k < n; k++) { const a = k / n, b = (k + 1) / n, za = -w + 2 * w * a, zb = -w + 2 * w * b, m = (za + zb) / 2, c = C[k % C.length], ym = (y(a) + y(b)) / 2 - 11; B.tri([0, y(b), zb], [0, y(a), za], [0, ym, m], c).tri([0, y(a), za], [0, y(b), zb], [0, ym, m], c).quad([0.3, y(a) - 0.5, za], [0.3, y(b) - 0.5, zb], [0.3, y(b) + 0.5, zb], [0.3, y(a) + 0.5, za], CREAM).quad([-0.3, y(b) - 0.5, zb], [-0.3, y(a) - 0.5, za], [-0.3, y(a) + 0.5, za], [-0.3, y(b) + 0.5, zb], CREAM); } B.up();
+    const w = half + 15; let best = null;
+    for (const d of [0, 40, -40, 80, -80, 120, -120]) {
+      const s = f * path.len + d, at = (q) => G.kartPointAt(path, s, q * w), ends = [-1, 1].map(at); if (ends.some((e) => near(e.x, e.y) < half + 10)) continue;
+      let low = Infinity, top = 0; for (let k = -4; k <= 4; k++) { const e = at(k / 4); low = Math.min(low, hy(e.x, e.y)); } for (let k = -50; k <= 150; k += 10) for (const q of [-half, 0, half]) { const e = G.kartPointAt(path, s + k, q); top = Math.max(top, hy(e.x, e.y)); }
+      if (!best || top - low < best.up - 8) best = { s, up: Math.max(0, top - low) }; if (best.up < 8) break;
+    }
+    if (!best) continue; const q = G.kartPointAt(path, best.s, 0), high = over + best.up + 22, seg = (high + 1) / 8; B.at(q.x, 0, q.y, -q.a);
+    for (const d of [-1, 1]) { B.box(0, 0, d * w, 6, 3, 6, DARK); for (let k = 0; k < 8; k++) B.tube(0, 3 + k * seg, d * w, 2, 2, seg, 7, k % 2 ? CREAM : C[0]); B.ball(0, high + 5, d * w, 3.4, GOLD, 6); }
+    const n = Math.round(w / 6.5), y = (t) => high - Math.sin(t * PI) * 10; for (let k = 0; k < n; k++) { const a = k / n, b = (k + 1) / n, za = -w + 2 * w * a, zb = -w + 2 * w * b, m = (za + zb) / 2, c = C[k % C.length], ym = (y(a) + y(b)) / 2 - 12; B.tri([0, y(b), zb], [0, y(a), za], [0, ym, m], c).tri([0, y(a), za], [0, y(b), zb], [0, ym, m], c).quad([0.3, y(a) - 0.5, za], [0.3, y(b) - 0.5, zb], [0.3, y(b) + 0.5, zb], [0.3, y(a) + 0.5, za], CREAM).quad([-0.3, y(b) - 0.5, zb], [-0.3, y(a) - 0.5, za], [-0.3, y(a) + 0.5, za], [-0.3, y(b) + 0.5, zb], CREAM); } B.up();
   }
   /* arrow boards on the outside of the sharp bends */
   let last = -999; for (let s = 0; s < path.len; s += 30) { const a = G.kartPointAt(path, s - 45, 0).a, b = G.kartPointAt(path, s + 45, 0).a, t = Math.atan2(Math.sin(b - a), Math.cos(b - a)); if (Math.abs(t) < 0.62 || s - last < 58) continue; const d = t > 0 ? -1 : 1, q = G.kartPointAt(path, s, d * (half + 48)); if (near(q.x, q.y) < half + 34) continue; last = s;

@@ -76,6 +76,21 @@ test('Low, Medium and High: three different pictures, exactly the same game', as
   await expect(page.locator('.fxover')).toBeHidden();
 });
 
+/* 2026-12-25: with the new look of Worlds 1 to 15 High was asked for and saved, but nothing of it was drawn: it looked like Medium */
+for (const look of [1, 0]) test(`High shows its light in ${look ? 'the new look' : 'the original look'}, and Medium takes it away again`, async ({ page }) => {
+  await page.addInitScript((v) => localStorage.setItem('kinan-look', String(v)), look);
+  await open(page);
+  const lit = () => page.evaluate(() => { const c = document.querySelector('.fxover') as HTMLCanvasElement | null; if (!c || c.hidden || !c.width) return 0; const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let q = 3; q < d.length; q += 160) if (d[q] > 0) n++; return n / (d.length / 160); });
+  for (const id of ['1-1', '3-2', '8-2', '13-1']) {
+    await page.evaluate(async (lv) => { const k = (window as unknown as Win).__k11; await k.fx.set('high'); k.playLevel(lv); k.storyStop(); }, id);
+    if (look) await page.waitForFunction(() => !!(window as unknown as { KV_LOOK?: unknown }).KV_LOOK);
+    await expect.poll(async () => (await fx(page)).hi?.on, { message: id }).toBe(true);
+    await expect.poll(lit, { message: id + ': light on the picture' }).toBeGreaterThan(0.05);
+    await page.evaluate(() => (window as unknown as Win).__k11.fx.set('medium'));
+    await expect.poll(lit, { message: id + ': Medium' }).toBe(0);
+  }
+});
+
 test('a phone with no pointer events (an iPhone 6) gets a friendly message at once', async ({ browser }) => {
   const c = await browser.newContext({ viewport: { width: 375, height: 667 }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 12_5_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1.2 Mobile/15E148 Safari/604.1' });
   const page = await c.newPage();

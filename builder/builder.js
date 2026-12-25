@@ -10,7 +10,7 @@ const {
   lookSet, MINE_LOOKS, MORE_PLACES, mineCells, mineTheme, mineThings, mineHills, XMAS_LEVELS, MINE_CODES,
   $, $$, AudioSys, bIdx, bNorm, bPanelClose, bRows, BSONGS, BTIMES, build, buildLevel, bUp, clamp, creatorActive, customTheme, cv, draw,
   drawAtmosphere, drawBackdrop, drawDaylight, drawFoe, drawS2Back, drawS2Bosses, drawS2Front, drawSky, drawSlabTile, drawTiles,
-  drawVignette, el, endKart, endSmash, escAttr, feel, FOE, GIFT_KINDS, gridPack, gridUnpack, GROUND, H, input, isSlope, isXmas, levelTag,
+  drawVignette, el, endKart, endSmash, escAttr, feel, fitPicture, FOE, GIFT_KINDS, gridPack, gridUnpack, GROUND, H, input, isSlope, isXmas, levelTag,
   levelTheme, LV, makeFoe, Music, playCustom, pop, ROWS, run, s2Build, save, saveBuild, scrHead, SFX, showGame, showScreen, solid, SP,
   stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen, FX, fxSet, mineSig
 } = G;
@@ -77,12 +77,13 @@ const KP = window.KV_KEEP(G, { worlds: WD, party: PT, max: BMAXN, freeName: (n) 
 /* the how-to films (builder/films.js) */
 const FM = window.KV_FILMS(G, { get LESSONS() { return LESSONS; }, tool: (id) => lessonTool(id), lesson: (id) => lessonStart(id), hint: (id) => xHint((LESSONS[id] || {}).tool || id), open: (id) => { if (!book) bookMake(); const k = (LESSONS[id] || {}).tool || id; return k === 'point' || k === 'rules' || xOpen(k); },
   menu: (tab) => { bFolder = tab; builderMenu(); }, road: (f) => window.KV_PARTY_AT(f), party: (k) => PT.film(k), after: () => { PT.film(''); WD.film(null); }, keep: () => KP.open(), world: () => { const k = copyableStages().filter((i) => { const b = copyStage(i); return b.boss != null; })[0], a = [['Up we go', 'short'], ['Jump!', 'medium']].map((q) => { const b = newBuild(q[1]); b.name = q[0]; return b; }); if (k != null) { const b = copyStage(k); b.name = 'Boss time'; a.push(b); } WD.film(a); },
-  blank: () => { const b = newBuild('short'); b.temp = true; b.name = 'Film'; const keep = G.progress.bTour; G.progress.bTour = 1; lessonFrom = null; editBuild(b); G.progress.bTour = keep; }, practice: () => { bFolder = 'work'; builderMenu(); const x = $('#bTourGo'); if (x) x.click(); } });
+  made: () => { const B = G.builder; return JSON.stringify([B ? [Array.from(B.g), B.b.candles, B.b.foes, B.b.goal, B.b.x] : 0, PT.find('afilm'), PT.find('tfilm'), WD.worlds()]); },   /* what there is now: so a film knows that its step really did something */
+  blank: () => { const b = newBuild('short'); b.temp = true; b.view = 'easy'; b.name = 'Film'; b.cols = 23; const keep = G.progress.bTour; G.progress.bTour = 1; lessonFrom = null; editBuild(b); G.progress.bTour = keep; }, practice: () => { bFolder = 'work'; builderMenu(); const x = $('#bTourGo'); if (x) x.click(); } });
 const isNew = (b) => b.e === 2;   /* a level on the new engine: it can use the pieces behind + More */
 let bFolder = 'work';  /* which folder the Builder menu shows */
 let delConfirm = -1;   /* two-tap Delete: the button asks "Delete?" before it acts (round-2 M2) */
 let bSession = null;   /* the last editor: its undo steps, copied chunk, tool and zoom outlast a test play (not saved) */
-let bFree = { top: 0, bot: H };   /* the rows of the picture the toolbars don't cover (picture units, 0-240) */
+let bFree = { top: 0, bot: H };   /* the rows of the picture the toolbars don't cover (picture units, 0 to the picture's height) */
 /* story stages to copy: only ones he has reached, so a copy can't spoil a later boss or the ending */
 function copyableStages() { return themesOpen().filter((i) => i < G.progress.unlocked); }
 /* a free name: "My level 3", or a story stage's place ("Kinan's Bedroom", then "Kinan's Bedroom 2") */
@@ -156,10 +157,12 @@ function builderMenu() {
   el.stageLbl.textContent = 'BUILDER MODE';
   delConfirm = -1;
   const all = G.progress.builds || [], list = all.filter((b) => (b.folder || 'work') === bFolder), full = all.length >= BMAXN, practice = all.filter((b) => b.practice)[0];
+  /* "New level" stands above his levels: under them it was on the second page as soon as there was one */
+  const make = full ? '' : '<div class="bnew' + (list.length ? ' bnewt' : '') + '"><b>New level</b>' + BSIZE_NAMES.map((s) => '<button class="btn' + (s[0] === 'medium' ? ' go' : '') + '" type="button" data-new="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>';
   showScreen(
-    scrHead('bBack', 'Builder <small>Build it. Play it. Make it harder.</small>', KP.button()) +
+    scrHead('bBack', 'Builder <small' + (list.length || !/work|done/.test(bFolder) ? ' class="bsub"' : '') + '>Build it. Play it. Make it harder.</small>', KP.button()) +
     '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + ' (' + (f[0] === 'worlds' ? WD.worlds().length : f[0] === 'party' ? PT.count() : f[0] === 'learn' ? FM.count() : all.filter((b) => (b.folder || 'work') === f[0]).length) + ')</b></button>').join('') + '</div>' +
-    (bFolder === 'worlds' ? WD.listHtml() : bFolder === 'party' ? PT.listHtml() : bFolder === 'learn' ? (bookMake(), FM.listHtml()) : (list.length ? '<ul class="buildgrid">' + list.map((b) => {
+    (bFolder === 'worlds' ? WD.listHtml() : bFolder === 'party' ? PT.listHtml() : bFolder === 'learn' ? (bookMake(), FM.listHtml()) : (list.length ? make + '<ul class="buildgrid">' + list.map((b) => {
       const k = all.indexOf(b);
       return '<li class="bcard"><canvas width="180" height="60" data-thumb="' + k + '" aria-hidden="true"></canvas>' +
         '<input class="bname" data-k="' + k + '" maxlength="24" value="' + escAttr(b.name) + '" aria-label="Level name">' +
@@ -169,7 +172,7 @@ function builderMenu() {
     }).join('') + '</ul>'
       : '<p class="lede mid bempty">' + uiImg('brick') + (bFolder === 'done' ? 'No finished levels yet. When a level is ready, press ✅ Move to Finished on it.' : (all.length ? 'Nothing in here right now.' : 'No levels yet. Make your first one!')) + '</p>') +
     (full ? '<p class="tiny">' + BMAXN + ' levels is the most: delete one to make another.' + (practice ? ' <button class="btn ghost" type="button" id="bTourGo">Show me how</button>' : '') + '</p>'
-      : '<div class="bnew"><b>New level</b>' + BSIZE_NAMES.map((s) => '<button class="btn' + (s[0] === 'medium' ? ' go' : '') + '" type="button" data-new="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>' +
+      : (list.length ? '' : make) +
         '<div class="bnew bcopy"><b>Or copy a stage</b><select id="bCopyPick" aria-label="Story stage to copy">' + copyableStages().map((i) => '<option value="' + i + '">' + escAttr(stageName(i) + ' · ' + LV[i].place) + '</option>').join('') +
         '</select><button class="btn" type="button" id="bCopyGo">Copy it</button><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>'))
   );
@@ -220,7 +223,7 @@ function builderMenu() {
 }
 /* ---- the editor ---- */
 function editBuild(b, view) {
-  MK.stop(); RL.close();   /* a panel left open in the level before is not open in this one (a lesson would think its first step was done) */
+  MK.stop(); RL.close(); bPanelClose();   /* a panel left open in the level before is not open in this one (a lesson would think its first step was done) */
   AudioSys.init();
   clearTimeout(G.bGoalTimer);
   if (G.kart) endKart();
@@ -234,11 +237,12 @@ function editBuild(b, view) {
   const g = isNew(b) ? mineCells(b) : gridUnpack(b.g, b.w * bRows(b)) || new Uint8Array(b.w * bRows(b));
   const keep = bSession && bSession.b === b ? bSession : null, foes0 = LV[b.theme].foes || ['sock'];
   G.builder = { b: b, g: g, tool: keep ? keep.tool : 'ground', block: keep ? keep.block : 'ground', foe: keep && (isNew(b) || foes0.indexOf(keep.foe) >= 0) ? keep.foe : foes0[0], recent: keep ? keep.recent : [], steep: keep ? keep.steep : false, pair: null, hill: null, two: null,
-    cam: 0, camY: 0, zoom: keep ? keep.zoom : 1, map: false, mapM: null, down: false, last: '', lastT: null, changed: false, pushed: false,
+    cam: 0, camY: 0, zoom: keep ? keep.zoom : 1, near: keep ? keep.near : 0, home: keep ? keep.home : 0, map: false, mapM: null, down: false, last: '', lastT: null, changed: false, pushed: false,
     undo: keep ? keep.undo : [], redo: keep ? keep.redo : [], sel: null, clip: keep ? keep.clip : null, hover: null, tour: null };
   bSession = G.builder;
   if (isNew(b)) bookMake();
-  if (G.progress.bPower && isNew(b)) { if (!keep) G.builder.tool = 'point'; } else if (G.builder.tool === 'point') G.builder.tool = 'ground';
+  if (!G.progress.bTour) G.builder.tour = { step: 0, n: 0 };
+  if (powerOn()) { if (!keep) G.builder.tool = 'point'; } else if (G.builder.tool === 'point') G.builder.tool = 'ground';
   if (keep && keep.giftIn) G.builder.giftIn = keep.giftIn;
   bSyncL();
   G.P = null; G.foes = []; G.candles = []; G.items = []; G.bosses = []; G.shots = []; G.pets = { cats: [], dogs: [] }; G.dad = null; G.bro = null; G.crate = null; G.pieces = []; G.puzzle = null;
@@ -246,7 +250,6 @@ function editBuild(b, view) {
   el.stageLbl.textContent = 'BUILDER · ' + b.name.toUpperCase();
   el.hearts.innerHTML = ''; el.cnt.hidden = true; el.scoreEl.hidden = true; el.petStat.hidden = true;
   el.stage.classList.add('buildmode');
-  if (!G.progress.bTour) G.builder.tour = { step: 0, n: 0 };
   builderToolbar();   /* also measures what the toolbars cover */
   if (view) { G.builder.cam = view.cam; G.builder.camY = view.camY; } else G.builder.camY = 1e9;   /* new to it: the ground in full view, above the bottom buttons */
   bClampCam();
@@ -265,43 +268,62 @@ function bSyncL() {
 /* what the toolbars cover, in picture units: offsetTop and offsetHeight are layout sizes, so this is the same when
    the stage is drawn turned on an upright phone */
 function bMeasureFree() {
-  const bt = $('#btools'), ch = cv.offsetHeight || 1, u = H / ch, y0 = cv.offsetTop, base = bt.offsetTop;
+  const bt = $('#btools'), ch = cv.offsetHeight || 1, H = cv.height, u = H / ch, y0 = cv.offsetTop, base = bt.offsetTop;
   let top = 0, bot = H;
   $$('.brow', bt).forEach((r) => {
     const a = (base + r.offsetTop - y0) * u, z = (base + r.offsetTop + r.offsetHeight - y0) * u;
+    if (a >= H || z <= 0) return;   /* (held upright the buttons stand above and under the picture) */
     if (r.classList.contains('bbot')) bot = Math.min(bot, a); else top = Math.max(top, z);
   });
   bFree = { top: clamp(Math.round(top), 0, H * 0.45), bot: clamp(Math.round(bot), H * 0.55, H) };
 }
 /* any row of the level can be scrolled clear of the toolbars; a level smaller than the free space sits in its middle */
 function bClampCam() {
-  const B = G.builder, z = B.zoom, vw = W / z, up = bUp(B.b);
+  const B = G.builder, z = B.zoom, vw = cv.width / z, up = bUp(B.b);
   B.cam = clamp(B.cam, 0, Math.max(0, B.b.w * T - vw));
   const lo = -up * T - bFree.top / z, hi = ROWS * T - bFree.bot / z;
   B.camY = lo <= hi ? clamp(B.camY, lo, hi) : (lo + hi) / 2;
 }
-function bNeedsMap() { const b = G.builder.b; return b.w * T * 0.25 > W || bRows(b) * T * 0.25 > bFree.bot - bFree.top; }
-function bZoomName() { const B = G.builder; return B.map ? 'all' : (B.zoom === 1 ? '' : B.zoom === 0.5 ? '½' : '¼'); }
-function bZoomTo(nz, at) {
+function bNeedsMap() { const b = G.builder.b, k = bSteps().pop(); return b.w * T * k > W || bRows(b) * T * k > bFree.bot - bFree.top; }
+/* HOW NEAR HE LOOKS (2026-12-25). 1 is the width the game always had: 27 blocks across. Further away (1/2, 1/4) the level is drawn smaller; nearer than
+   1 the picture itself has fewer, bigger dots (B.near: 2 is half as many across), so nothing is drawn differently. On a wide screen he starts at 1.
+   Held upright the picture is as tall as the buttons leave it, and he starts so near that the whole height of a level fills it: blocks of
+   24 to 33 px (they were 14), and still every place a lesson or a film points at (cols) */
+function bHome() {
+  const B = G.builder, a = cv.offsetWidth, h = cv.offsetHeight; if (!(h * 1.7 > a)) return 1;
+  let px = clamp(h / ROWS, 24, 33), n = B.b.cols || 0;
+  if (B.tour && B.tour.lesson) { const c = LESSONS[B.tour.lesson].cam || 8; for (const q of LESSON_STEPS) for (const m of [q.mark, q.drag]) if (m) n = Math.max(n, m[0] - c + 1.5, m[2] - c + 1.5); }
+  if (n) px = Math.min(px, a / n);
+  return Math.max(1, px * 27 / a);
+}
+function picSize() {   /* how many dots the picture has: fitPicture() asks */
+  const B = G.builder, a = cv.offsetWidth, b = cv.offsetHeight, tall = b * 1.7 > a, h = bHome();
+  if (B.home !== h) { if (!B.near || B.near === B.home || !tall && B.near > 2) B.near = h; B.home = h; }
+  const w = Math.round(W / B.near); return [w, tall ? Math.round(w * b / a) : Math.round(w * H / W)];
+}
+const bSteps = () => (G.builder.home > 1 ? [3, G.builder.home, 1, 0.5] : [2, 1, 0.5, 0.25]);
+function bStepAt() { const B = G.builder, k = B.zoom * (B.near || 1), s = bSteps(); let n = 0; s.forEach((v, j) => { if (Math.abs(v - k) < Math.abs(s[n] - k)) n = j; }); return n; }
+function bZoomName() { const B = G.builder; return B.map ? 'all' : ['+', '', '½', '¼'][bStepAt()]; }
+function bZoomTo(k, at) {
   const B = G.builder, z = B.zoom;
-  const cx = at ? at.tx * T + T / 2 : B.cam + W / z / 2, cy = at ? at.ty * T + T / 2 : B.camY + H / z / 2;
-  B.map = false; B.zoom = nz;
-  B.cam = cx - W / nz / 2; B.camY = cy - H / nz / 2;
-  builderToolbar(); bClampCam();
+  const cx = at ? at.tx * T + T / 2 : B.cam + cv.width / z / 2, cy = at ? at.ty * T + T / 2 : B.camY + (bFree.top + bFree.bot) / z / 2;
+  B.map = false; B.near = Math.max(1, k); B.zoom = Math.min(1, k);
+  builderToolbar();
+  B.cam = cx - cv.width / B.zoom / 2; B.camY = cy - (bFree.top + bFree.bot) / B.zoom / 2; bClampCam();
 }
-/* 🔍: 1 -> ½ -> ¼ -> (a long or tall level) the whole-level map -> 1 */
+/* 🔍: 1 -> ½ -> ¼ -> (a long or tall level) the whole-level map -> 1; 🔍+ the other way, and nearer than 1 */
 function bZoom() {
-  const B = G.builder;
+  const B = G.builder, s = bSteps(), n = bStepAt();
   SFX.click();
-  if (B.map) { bZoomTo(1); return; }
-  if (B.zoom === 1) bZoomTo(0.5);
-  else if (B.zoom === 0.5) bZoomTo(0.25);
+  if (B.map) { bZoomTo(B.home); return; }
+  if (n < s.length - 1) bZoomTo(s[n + 1]);
   else if (bNeedsMap()) { B.map = true; B.mapM = null; builderToolbar(); toast('Your whole level! Tap a spot to jump there.', 2200); }
-  else bZoomTo(1);
+  else bZoomTo(B.home);
 }
+function bZoomIn() { const B = G.builder, s = bSteps(), n = bStepAt(); SFX.click(); if (B.map) bZoomTo(s[s.length - 1]); else if (n) bZoomTo(s[n - 1]); }
 /* the whole-level map: the level cut into strips, like lines of a book, as big as the free space allows */
 function bMapLayout() {
-  const b = G.builder.b, rows = bRows(b), fh = bFree.bot - bFree.top - 8, gap = 5;
+  const W = cv.width, b = G.builder.b, rows = bRows(b), fh = bFree.bot - bFree.top - 8, gap = 5;
   let best = null;
   for (let n = 1; n <= 16; n++) {
     const cols = Math.ceil(b.w / n), s = Math.min(W / (cols * T), (fh - gap * (n - 1)) / (n * rows * T));
@@ -313,7 +335,7 @@ function bMapLayout() {
 }
 function bMapDraw() {   /* drawn once into its own picture, and again only after a change */
   const B = G.builder, b = B.b, rows = bRows(b), up = rows - ROWS, M = bMapLayout(), th = G.L.th, s = M.s * T;
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
   const x = c.getContext('2d'), col = { 1: th.ground, 2: th.brick, 3: '#d92b45', 4: '#4a4038', 5: '#242642', 6: '#3fa9f5', 7: '#a9743f', 10: th.top, 11: th.top, 12: th.top, 13: th.top, 20: '#a8dcf6', 21: '#d9a566', 22: '#8a5a3a', 23: '#c9923a', 24: '#8fd0f8' };
   const at = (tx) => { const k = Math.floor(tx / M.cols); return { x: (tx - k * M.cols) * s, y: M.y0 + k * (M.stripH + M.gap) }; };
   for (let k = 0; k < M.n && k * M.cols < b.w; k++) {
@@ -370,46 +392,46 @@ function bRedo() { const B = G.builder; if (!B || !B.redo.length) return; B.undo
 function builderToolbar() {
   const B = G.builder, bt = $('#btools');
   if (!B) return;
-  bt.hidden = false;
+  bt.hidden = false; bt.classList.toggle('teach', !!(B.tour && B.tour.lesson));
   const tool = toolOf(B.tool), piece = BTOOLS.indexOf(tool) < 0, power = powerOn(); if (B.tool !== 'point') B.pick = null;
   let opts = '';
   if (B.tool === 'foe' && isNew(B.b)) opts = xFoeOpts();
   else if (piece) opts = xOpts(tool);
   else if (B.tool === 'foe') opts = (LV[B.b.theme].foes || []).map((f) => '<button type="button" class="bopt' + (B.foe === f ? ' on' : '') + '" data-foe="' + f + '">' + f + '</button>').join('');
   else if (B.tool === 'gift') opts = '<span class="bhint">tap a gift block again to change what is inside: <i class="candle-ico"></i>' + (isNew(B.b) ? xGifts().slice(1).map((k) => GIFT_ICON[k]).join(' ') : '🎉 🍰 ❤') + '</span>';
-  else if (B.tool === 'fill') opts = '<span class="bhint">fill with:</span>' + BBLOCKS.map((id) => { const t = BTOOLS.filter((x) => x.id === id)[0]; return '<button type="button" class="bopt' + (B.block === id ? ' on' : '') + '" data-block="' + id + '" aria-label="' + t.name + '">' + t.icon + '</button>'; }).join('');
+  else if (B.tool === 'fill') opts = '<span class="bhint bfw">fill with:</span>' + BBLOCKS.map((id) => { const t = BTOOLS.filter((x) => x.id === id)[0]; return '<button type="button" class="bopt' + (B.block === id ? ' on' : '') + '" data-block="' + id + '" aria-label="' + t.name + '">' + t.icon + '</button>'; }).join('');
   else if (B.tool === 'copy') opts = B.clip ? '<span class="bhint">📋 tap where it goes</span><button type="button" class="bopt" id="bClipNew">✂️<span class="bl"> Copy something else</span></button>' : '<span class="bhint">drag a box around what you want to copy</span>';
-  const lesson = !!(B.tour && B.tour.lesson), bubble = B.tour ? '<div class="brow' + (lesson ? ' blow' : '') + '"><span class="btour" id="bTourMsg">🎓 ' + tourSteps(B)[B.tour.step].say + '</span><button type="button" class="bopt" id="bTourSkip">Skip</button></div>' : '';
+  const lesson = !!(B.tour && B.tour.lesson), bubble = B.tour ? '<div class="brow btalk' + (lesson ? ' blow' : '') + '"><span class="btour" id="bTourMsg">🎓 ' + tourSteps(B)[B.tour.step].say + '</span><button type="button" class="bopt" id="bTourSkip">Skip</button></div>' : '';
   if (lesson) {   /* a lesson: only its one piece, what to do, undo and play (nothing in the way of his finger) */
     bt.innerHTML = '<div class="brow">' + (power ? powerRow(B) : '<span class="bhint">' + (piece ? xIconTag(tool.id) : tool.icon) + ' ' + tool.name + '</span>') + '</div>' + bubble + '<div class="brow bbot"><button type="button" class="bopt" id="bUndo" aria-label="Undo"' + (B.undo.length ? '' : ' disabled') + '>↩</button><span class="bgap"></span><button type="button" class="bopt go" id="bPlay" aria-label="Play">▶ Play</button></div>';
   } else bt.innerHTML =
     '<div class="brow">' + (power ? powerRow(B) + '</div>' : BTOOLS.map((t) => '<button type="button" class="btool' + (B.tool === t.id ? ' on' : '') + '" data-tool="' + t.id + '" title="' + t.name + '" aria-label="' + t.name + '">' + t.icon + '</button>').join('') +
       '<button type="button" class="btool bmorebtn' + (piece ? ' on' : '') + '" id="bMore" title="More pieces" aria-label="More pieces">+<span> More</span></button></div>') +
-    '<div class="brow">' + (tool.id === 'point' ? '' : '<span class="bhint">' + (piece ? xIconTag(tool.id) : tool.icon) + '<span class="bl"> ' + tool.name + '</span></span>') + '<button type="button" class="bopt" id="bHelpBtn" aria-label="How does this tool work?">❓</button>' + opts +
+    '<div class="brow bopts">' + (tool.id === 'point' ? '' : '<span class="bhint">' + (piece ? xIconTag(tool.id) : tool.icon) + '<span class="bl"> ' + tool.name + '</span></span>') + '<button type="button" class="bopt" id="bHelpBtn" aria-label="How does this tool work?">❓</button>' + opts +
     '<span class="bgap"></span><span class="barrows"><button type="button" class="bopt" id="bLeft" aria-label="Scroll left">◀</button><button type="button" class="bopt" id="bRight" aria-label="Scroll right">▶</button>' +
-    '<button type="button" class="bopt" id="bUp" aria-label="Scroll up">▲</button><button type="button" class="bopt" id="bDown" aria-label="Scroll down">▼</button></span></div>' +
+    '<button type="button" class="bopt bv" id="bUp" aria-label="Scroll up">▲</button><button type="button" class="bopt bv" id="bDown" aria-label="Scroll down">▼</button></span></div>' +
     bubble +
     '<div class="brow bbot">' +
     '<button type="button" class="bopt" id="bUndo" aria-label="Undo"' + (B.undo.length ? '' : ' disabled') + '>↩</button><button type="button" class="bopt" id="bRedo" aria-label="Redo"' + (B.redo.length ? '' : ' disabled') + '>↪</button>' +
-    '<button type="button" class="bopt" id="bZoom" aria-label="Zoom out">🔍' + bZoomName() + '</button>' +
+    '<button type="button" class="bopt" id="bZoom" aria-label="Zoom out">🔍' + (bZoomName().replace('+', '') || '−') + '</button><button type="button" class="bopt" id="bZoomIn" aria-label="Zoom in"' + (B.map || bStepAt() ? '' : ' disabled') + '>🔍+</button>' +
     '<button type="button" class="bopt" id="bLook" aria-label="Look">🎨<span class="bl"> Look</span></button><button type="button" class="bopt" id="bSize" aria-label="Size">📏<span class="bl"> Size</span></button>' +
-    '<button type="button" class="bopt' + (G.progress.bSafe ? ' on' : '') + '" id="bSafe" aria-pressed="' + !!G.progress.bSafe + '" aria-label="Can\'t get hurt">🛡<span class="bl"> ' + (G.progress.bSafe ? 'Can\'t get hurt: ON' : 'Can\'t get hurt: off') + '</span><span class="bs">' + (G.progress.bSafe ? 'ON' : 'off') + '</span></button>' +
+    '<button type="button" class="bopt' + (G.progress.bSafe ? ' on' : '') + '" id="bSafe" aria-pressed="' + !!G.progress.bSafe + '" aria-label="Can\'t get hurt">🛡<span class="bl"> ' + (G.progress.bSafe ? 'Can\'t get hurt: ON' : 'Can\'t get hurt: off') + '</span><span class="bs">' + (G.progress.bSafe ? 'ON' : 'off') + '</span></button><i class="bbr"></i>' +
     '<span class="bgap"></span><button type="button" class="bopt" id="bHere" aria-label="Play from here">▶<span class="bl"> Here</span><span class="bs">📍</span></button><button type="button" class="bopt go" id="bPlay" aria-label="Play">▶<span class="bl"> Play</span></button><button type="button" class="bopt" id="bDone" aria-label="Done">💾<span class="bl"> Done</span></button></div>';
-  if (!lesson) { const w = BO.weigh(B.b).lv, q = document.createElement('button'); q.type = 'button'; q.className = 'bweigh w' + w; q.innerHTML = '⚖️ ' + BO.WEIGHTS[w]; q.setAttribute('aria-label', 'Weight: ' + BO.WEIGHTS[w]); q.addEventListener('click', () => { SFX.click(); BO.weightPanel(); }); bt.appendChild(q); }
+  if (!lesson) { const w = BO.weigh(B.b).lv, q = document.createElement('button'); q.type = 'button'; q.className = 'bweigh w' + w; q.innerHTML = '⚖️<span class="bwl"> ' + BO.WEIGHTS[w] + '</span>'; q.setAttribute('aria-label', 'Weight: ' + BO.WEIGHTS[w]); q.addEventListener('click', () => { SFX.click(); BO.weightPanel(); }); bt.querySelector('.bbot .bgap').after(q); }
   $$('.btool[data-tool]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.tool = x.dataset.tool; B.sel = null; B.pair = null; builderToolbar(); bTourCheck(); }));
-  if (!lesson) { const q = document.createElement('button'); q.type = 'button'; q.className = 'bmode'; q.id = 'bMode'; q.setAttribute('aria-label', power ? 'Power view. Tap for Easy' : 'Easy view. Tap for Power'); q.innerHTML = '<i class="' + (power ? '' : 'on') + '">Easy</i><i class="' + (power ? 'on' : '') + '">⚡ Power</i>'; q.addEventListener('click', () => { SFX.click(); powerSet(!powerOn()); }); bt.appendChild(q); }
+  if (!lesson) { const q = document.createElement('button'); q.type = 'button'; q.className = 'bmode'; q.id = 'bMode'; q.setAttribute('aria-label', power ? 'Power view. Tap for Easy' : 'Easy view. Tap for Power'); q.innerHTML = '<i class="' + (power ? '' : 'on') + '">Easy</i><i class="' + (power ? 'on' : '') + '">⚡ Power</i>'; q.addEventListener('click', () => { SFX.click(); powerSet(!powerOn()); }); bt.querySelector('.bbot .bgap').before(q); }
   xIconsIn(bt); xOptsBind(bt);
   $$('[data-foe]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.foe = x.dataset.foe; builderToolbar(); }));
   $$('[data-block]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.block = x.dataset.block; builderToolbar(); }));
   const on = (id, f) => { const n = $('#' + id, bt); if (n) n.addEventListener('click', f); };
-  const scroll = (dx, dy) => { if (B.map) return; B.cam += dx * T * 8 / B.zoom; B.camY += dy * T * 4 / B.zoom; bClampCam(); };
+  const scroll = (dx, dy) => { if (B.map) return; const k = B.zoom * B.near; B.cam += dx * T * 8 / k; B.camY += dy * T * 4 / k; bClampCam(); };
   on('bClipNew', () => { SFX.click(); B.clip = null; builderToolbar(); });
   on('pwPoint', () => { SFX.click(); B.tool = 'point'; B.sel = null; B.pair = null; bPanelClose(); builderToolbar(); }); on('pwBuild', () => { SFX.click(); if (!lesson) xMorePanel('pieces'); }); on('pwMake', () => { SFX.click(); if (!lesson) MK.makersPanel(); }); on('pwWorld', () => { SFX.click(); B.pick = null; MK.worldPanel(); bTourCheck(); }); on('pwRules', () => { SFX.click(); B.pick = null; RL.panel(); });
   on('bMore', () => { SFX.click(); xMorePanel(); });
   on('bHelpBtn', () => { SFX.click(); if (piece) xHelp(tool); else bHelp(BTOOLS.indexOf(tool)); });
   on('bLeft', () => scroll(-1, 0)); on('bRight', () => scroll(1, 0)); on('bUp', () => scroll(0, -1)); on('bDown', () => scroll(0, 1));
   on('bTourSkip', () => { SFX.click(); bTourEnd(); });
-  on('bUndo', bUndo); on('bRedo', bRedo); on('bZoom', bZoom);
+  on('bUndo', bUndo); on('bRedo', bRedo); on('bZoom', bZoom); on('bZoomIn', bZoomIn);
   on('bLook', () => { SFX.click(); bLookPanel(); });
   on('bSize', () => { SFX.click(); bSizePanel(); });
   on('bSafe', () => { SFX.click(); G.progress.bSafe = !G.progress.bSafe; save(); builderToolbar(); });
@@ -417,8 +439,10 @@ function builderToolbar() {
   on('bPlay', () => { SFX.click(); bPlayFrom(false); });
   on('bDone', () => { SFX.click(); builderCommit(); if (B.b.temp) { lessonBack(); return; } saveBuild(B.b); builderMenu(); });
   if (B.tour) { const s = tourSteps(B)[B.tour.step]; const n = s.hl ? $(s.hl, bt) : null; if (n) n.classList.add('hl'); }
-  bMeasureFree(); B.mapM = null; bClampCam();
+  bFit();
 }
+/* the picture takes the room the buttons leave (held upright), then: which rows of it are free */
+function bFit() { const B = G.builder; if (!B) return; fitPicture(); bMeasureFree(); B.mapM = null; bClampCam(); $('#btools').classList.toggle('flat', (bRows(B.b) * T) * B.zoom <= bFree.bot - bFree.top + 1); }
 function builderCommit() { const B = G.builder; if (!B) return; if (isNew(B.b)) { xPack(); xSync(); } else B.b.g = gridPack(B.g); B.mapM = null; save(); }
 /* ▶ Play from the start, or ▶ Here: from the spot he's looking at (answer 21) */
 function bPlayFrom(here) {
@@ -446,7 +470,7 @@ function heavyAsk(b, go) {
 }
 /* somewhere to stand near the left of what's on screen: an empty spot with something under it and no enemy right there */
 function bHereSpot() {
-  const B = G.builder, b = B.b, up = bUp(b), vw = W / B.zoom, tx0 = Math.floor((B.cam + vw * 0.3) / T);
+  const B = G.builder, b = B.b, up = bUp(b), vw = cv.width / B.zoom, tx0 = Math.floor((B.cam + vw * 0.3) / T);
   const y0 = B.camY + bFree.top / B.zoom, y1 = B.camY + bFree.bot / B.zoom;   /* only what he can see between the toolbars */
   const at = (tx, ty) => (ty < -up || ty >= ROWS ? 0 : B.g[bIdx(b, tx, ty)]), hard = (t) => t >= 1 && t <= 6 || t >= 20;
   const foeNear = (tx, ty) => b.foes.some((f) => Math.abs(f[0] - tx) <= 2 && (Math.abs(f[1] - ty) <= 1 || Math.abs(f[1] - 2 - ty) <= 1));
@@ -462,8 +486,8 @@ function bHereSpot() {
 /* Where on the level a finger or mouse is, in normal unrotated coordinates. */
 function builderTile(e) {
   const r = cv.getBoundingClientRect(), z = G.builder.zoom;
-  const lx = (e.clientX - r.left) / r.width * W;
-  const ly = (e.clientY - r.top) / r.height * H;
+  const lx = (e.clientX - r.left) / r.width * cv.width;
+  const ly = (e.clientY - r.top) / r.height * cv.height;
   return { tx: Math.floor((lx / z + G.builder.cam) / T), ty: Math.floor((ly / z + G.builder.camY) / T), lx: lx, ly: ly };
 }
 /* what a tap with the enemy tool puts down: a story enemy, or his own ('d:' and its id) */
@@ -612,12 +636,12 @@ const styleRow = (b) => {
   return '<div class="btnrow blstyle" role="radiogroup" aria-label="Style">' + [['new', '✨ New look'], ['old', '👾 Original']].map((q) => {
     const me = (q[0] === 'new') === on;
     return '<button type="button" class="bopt' + (me ? ' on' : '') + '" role="radio" aria-checked="' + me + '" data-style="' + q[0] + '"' + (own && q[0] === 'new' ? ' disabled' : '') + '>' + q[1] + '</button>';
-  }).join('') + '</div>' + (own ? '<p class="tiny">This Christmas place has only one look, and it is a pretty one.</p>' : '');
+  }).join('') + '</div>' + (own ? '<p class="tiny">This Christmas place has only one look, and it is a pretty one.</p>' : on && G.L.lookOff ? '<p class="tiny">Something in the new look went wrong here, so you see the original. Tap ✨ <b>New look</b> to try again.</p>' : '');
 };
 function styleBind(p, again) {
   $$('[data-style]', p).forEach((x) => x.addEventListener('click', () => {
-    const b = G.builder.b, on = x.dataset.style === 'new'; SFX.click(); if (on === (b.look.style === 'new')) return;
-    bPush(); if (on) b.look.style = 'new'; else delete b.look.style;
+    const b = G.builder.b, on = x.dataset.style === 'new'; SFX.click(); const same = on === (b.look.style === 'new'); if (same && !G.L.lookOff) return;
+    if (!same) bPush(); if (on) b.look.style = 'new'; else delete b.look.style;
     bSyncL(); builderCommit(); builderToolbar(); again(); const n = $('#bPanel [data-style="' + x.dataset.style + '"]'); if (n) n.focus();
   }));
 }
@@ -671,6 +695,7 @@ function bTourEnd(done) {
   if (done) toast('🎓 <b>Tutorial complete!</b> Every level needs a 🚩 finish flag — now go play it!', 3200);   /* round-2 P14 */
 }
 function bindBuilder() {
+  window.addEventListener('resize', () => requestAnimationFrame(bFit));
   cv.addEventListener('pointerdown', (e) => {
     const B = G.builder;
     if (!B) return;
@@ -679,7 +704,7 @@ function bindBuilder() {
     const t = builderTile(e);
     if (xFingers(e, t, 'down')) return;
     B.down = true; B.last = ''; B.lastT = { tx: t.tx, ty: t.ty }; B.grabX = t.lx; B.grabY = t.ly; B.grabCam = B.cam; B.grabCamY = B.camY; B.changed = false; B.pushed = false; B.hover = t;
-    if (B.map) { B.down = false; const m = bMapTile(t.lx, t.ly); if (m) { SFX.click(); bZoomTo(1, m); } return; }   /* the whole-level map: tap = go there */
+    if (B.map) { B.down = false; const m = bMapTile(t.lx, t.ly); if (m) { SFX.click(); bZoomTo(B.home, m); } return; }   /* the whole-level map: tap = go there */
     if (B.tool === 'move') return;
     if (xDown(t)) return;
     if (B.tool === 'copy' && !B.clip) { B.sel = { x0: t.tx, y0: t.ty, x1: t.tx, y1: t.ty }; return; }
@@ -732,7 +757,7 @@ function bindBuilder() {
   });
 }
 function updateBuilder() {
-  const B = G.builder, sp = 6 / B.zoom;
+  const B = G.builder, sp = 6 / (B.zoom * B.near);
   G.frame++;
   if (B.map) return;
   if (input.left || G.padIn.left) B.cam -= sp;
@@ -743,7 +768,7 @@ function updateBuilder() {
 }
 const bFoeCache = {}; let bFoeN = 0;
 function drawBuilder() {
-  const B = G.builder, b = B.b, th = G.L.th, z = B.zoom, up = bUp(b);
+  const B = G.builder, b = B.b, th = G.L.th, z = B.zoom, up = bUp(b), W = cv.width, H = cv.height;
   G.camX = B.cam; G.camY = B.camY;
   const sinkL = Math.round(-G.camY * 0.4); if (th.lk) th.lk.room(z === 1 ? sinkL : 0, z === 1 ? -G.camY : 0, z !== 1 || B.map); else drawSky(th.skyKey, th);
   if (B.map) {   /* the whole-level map */
@@ -803,7 +828,7 @@ function drawBuilder() {
   G.ctx.drawImage(SP.kStand, b.start[0] * T - G.camX, b.start[1] * T);
   if (b.goal) G.ctx.drawImage(SP.flag, b.goal[0] * T - G.camX, (b.goal[1] + 1) * T - SP.flag.height);
   /* outside the level: the space past the end, above the top and below the bottom is shaded */
-  G.ctx.fillStyle = 'rgba(8,8,20,.55)';
+  G.ctx.fillStyle = z < 1 ? 'rgba(8,8,20,.8)' : 'rgba(8,8,20,.55)';
   const endX = b.w * T - G.camX;
   if (endX < G.viewW) G.ctx.fillRect(endX, G.camY, G.viewW - endX, G.viewH);
   if (G.camY < -up * T) G.ctx.fillRect(0, G.camY, G.viewW, -up * T - G.camY);
@@ -929,13 +954,13 @@ const xPics = {};
 function xPaint(w, h, f) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const keep = { L: G.L, ctx: G.ctx, camX: G.camX, camY: G.camY, viewW: G.viewW, P: G.P };
-  try { G.ctx = c.getContext('2d'); G.ctx.imageSmoothingEnabled = false; G.camX = 0; G.camY = 0; G.P = null; f(G.ctx); } catch (e) { /* a picture is only a picture */ }
+  try { G.ctx = c.getContext('2d'); G.ctx.imageSmoothingEnabled = false; G.camX = 0; G.camY = 0; G.P = null; f(G.ctx); } catch (e) { c.bad = true; if (window.console) console.warn('picture', e); }   /* a picture is only a picture: it is tried again the next time */
   G.L = keep.L; G.ctx = keep.ctx; G.camX = keep.camX; G.camY = keep.camY; G.viewW = keep.viewW; G.P = keep.P;
   return c;
 }
 function xPic(id) {
   const th = G.L.th, key = id + '|' + th.skyKey + th.ground;
-  if (xPics[key]) return xPics[key];
+  if (xPics[key] && !xPics[key].bad) return xPics[key];
   if (/^(foemaker|powmaker|paint|point)$/.test(id)) return (xPics[key] = xPaint(48, 48, (c) => { c.fillStyle = id === 'paint' || id === 'point' ? '#2b2f5c' : '#5a8fd0'; c.fillRect(0, 0, 48, 48); MK.icon(c, id); }));
   if (id === 'rules' || id === 'spot') return (xPics[key] = xPaint(48, 48, (c) => {
     c.fillStyle = '#5a8fd0'; c.fillRect(0, 0, 48, 48); if (id === 'spot') { c.fillStyle = th.ground; c.fillRect(0, 42, 48, 6); c.fillStyle = th.top; c.fillRect(0, 42, 48, 2); RL.drawSpot(['spot', 0.4, 0.4, 2.2, 2.1, 0], 0, c); return; }
@@ -956,7 +981,7 @@ function xPic(id) {
   return xPics[key];
 }
 function xFoePic(k) {
-  const key = 'foe|' + k + (k.slice(0, 2) === 'd:' ? MK.foeKey(k.slice(2)) : ''); if (xPics[key]) return xPics[key];
+  const key = 'foe|' + k + (k.slice(0, 2) === 'd:' ? MK.foeKey(k.slice(2)) : ''); if (xPics[key] && !xPics[key].bad) return xPics[key];
   return (xPics[key] = xPaint(30, 26, (c) => {
     G.L = { i: 0, g: new Uint8Array(20 * ROWS), w: 20, up: 0, th: G.L.th, gifts: {} };
     if (k.slice(0, 2) === 'd:') { MK.foeIcon(c, k.slice(2)); return; }
@@ -1170,7 +1195,8 @@ function xFingers(e, t, what) {
   if (f.length >= 2) {
     const x = (f[0].x + f[1].x) / 2, y = (f[0].y + f[1].y) / 2, d = Math.hypot(f[0].x - f[1].x, f[0].y - f[1].y);
     B.cam -= (x - B.two.x) / B.zoom; B.camY -= (y - B.two.y) / B.zoom; B.two.x = x; B.two.y = y;
-    if (d > B.two.d * 1.5 && B.zoom < 1) { B.two.d = d; bZoomTo(B.zoom * 2); } else if (d < B.two.d / 1.5 && B.zoom > 0.25) { B.two.d = Math.max(20, d); bZoomTo(B.zoom / 2); } else bClampCam();
+    const s = bSteps(), n = bStepAt(), m = d > B.two.d * 1.5 ? n - 1 : d < B.two.d / 1.5 ? n + 1 : n;
+    if (m !== n && s[m]) { const w = cv.width; bZoomTo(s[m]); const q = cv.width / w; B.two = { x: x * q, y: y * q, d: Math.max(20, d) * q }; xTouch.forEach((v) => { v.x *= q; v.y *= q; }); } else bClampCam();   /* (nearer, the picture has fewer dots: where his fingers are is counted in them) */
   }
   return true;
 }
@@ -1261,10 +1287,12 @@ function xMovesBind(p, again, say) {
   }));
 }
 /* ---- Easy or Power: two views of the very same level. Easy shows the 13 tools; Power shows four big buttons, and a tap on
-   anything opens its card ---- */
-const powerOn = () => { const B = G.builder; if (!B || !isNew(B.b)) return false; return B.tour && B.tour.lesson ? !!LESSONS[B.tour.lesson].power : !!G.progress.bPower; };
+   anything opens its card. What teaches him brings the view it needs along (a lesson says so, the first guide and the film "Your first level"
+   point at the 13 tools), and his own choice (progress.bPower) is not touched: afterwards it is just there again ---- */
+const powerOn = () => { const B = G.builder; if (!B || !isNew(B.b)) return false; if (B.b.view) return B.b.view === 'power'; return B.tour ? !!(B.tour.lesson && LESSONS[B.tour.lesson].power) : !!G.progress.bPower; };
 function powerSet(v) {
   const B = G.builder; if (!isNew(B.b)) { xMorePanel(); return; }
+  if (B.tour && !B.tour.lesson) { B.tour = null; G.progress.bTour = 1; }   /* he goes his own way: the first guide only knows the Easy tools */
   G.progress.bPower = v ? 1 : 0; save(); MK.stop(); bPanelClose(); B.pick = null; B.sel = null; B.pair = null; B.tool = v ? 'point' : B.tool === 'point' ? 'ground' : B.tool; builderToolbar();
   if (v && !(G.progress.bLearn || {}).point) {
     const p = bPanel('<h3>⚡ Power view</h3><p>It is the same level, but now you can <b>tap anything</b> and change it.</p><div class="btnrow"><button class="bopt go" type="button" id="pwLs">🎓 Show me</button><button class="bopt" type="button" id="pwNo">I\'ll try it myself</button></div>');
@@ -1364,7 +1392,7 @@ function xIceBlocks(L, ox) {
   for (const k of L.xib) { const x = (k % L.w) * T - ox, y = (Math.floor(k / L.w) - L.up) * T, R = (q, a, d, w, h) => { c.fillStyle = q; c.fillRect(x + a, y + d, w, h); }; R('#2f6f9f', 0, 0, 16, 16); R('#8fd0f8', 1, 1, 14, 14); R('#bfe8ff', 1, 1, 14, 5); R('#ffffff', 2, 2, 5, 2); R('#ffffff', 2, 4, 2, 4); R('#6fb4e0', 10, 9, 3, 1); }
 }
 function xDrawThings() {
-  const B = G.builder, b = B.b, c = G.ctx, z = B.zoom, cam = B.cam, camY = B.camY, L = G.L; if (!L.s2) return;
+  const B = G.builder, b = B.b, c = G.ctx, z = B.zoom, cam = B.cam, camY = B.camY, L = G.L, W = cv.width, H = cv.height; if (!L.s2) return;
   xIceBlocks(L, Math.round(cam));
   const n = Math.round(1 / z);
   for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) {
@@ -1476,10 +1504,21 @@ function lessonWon(b) {
     '.bpanel.xmore{background:#11132b;left:6px;right:6px;top:6px;bottom:6px;width:auto;max-height:none;overflow:hidden;gap:4px}' +
     /* sideways the level he builds is as big as the screen allows, like when he plays (💾 goes back to the list, and the menu); held upright the shelf of pieces takes the whole screen */
     'html.sideways .app:has(.stage.buildmode:not([hidden])) .hud{display:none}html.sideways .app:has(.stage.buildmode:not([hidden])) .stage.buildmode{height:var(--sth);width:auto;max-width:none;margin:0 auto}' +
-    '@media (orientation:portrait) and (max-width:700px){.bpanel.xmore{position:fixed;z-index:60;top:max(8px,env(safe-area-inset-top,0px));bottom:max(8px,env(safe-area-inset-bottom,0px));left:8px;right:8px}' +
-    /* and the buttons stand above and under the picture, where there is room, so they cover nothing */
-    '.stage.buildmode{overflow:visible}.stage.buildmode .btools{top:auto;bottom:100%;padding:4px 6px 8px}.stage.buildmode .btools .bbot{position:absolute;left:6px;right:6px;top:calc(100% + 55.6vw + 6px);margin:0}.stage.buildmode .btools .btool{width:38px;height:38px;font-size:19px}.stage.buildmode .btools .bmorebtn{width:auto}.stage.buildmode .btools .bopt{min-height:38px}}' +
-    '@media (orientation:portrait) and (max-width:700px) and (max-height:620px){.stage.buildmode .btools .btool{width:31px;height:31px;font-size:16px}.stage.buildmode .btools .bmorebtn{width:auto}.stage.buildmode .btools .bopt{min-height:31px}}' +
+    '@media (orientation:portrait) and (max-width:700px){.bpanel.xmore{position:fixed;z-index:60;top:max(8px,env(safe-area-inset-top,0px));bottom:max(8px,env(safe-area-inset-bottom,0px));left:8px;right:8px}}' +
+    /* THE BUTTONS (2026-12-25: on a phone they were 27 to 34 px wide). --bb: how high they are; they share out the whole width of the screen, also what is left beside the picture */
+    '.stage.buildmode{--bb:42px}.btools{gap:4px}.btools .brow{gap:4px}.btools .btool{width:auto;min-width:46px;height:var(--bb);font-size:22px}.btools .bopt,.btools select,.btools .bweigh,.btools .bmode{min-height:var(--bb);min-width:var(--bb);font-size:13px;margin:0}.btools .bhint{font-size:12px}.btools .bhint canvas.xico{display:inline-block}.btools .bmorebtn{width:auto}.btools .xfoe{padding:0 4px}.bbr{display:none}' +
+    '@media (max-width:1040px){.btools .bbot .bl{display:none}.btools .bbot .bs{display:inline;font-size:11px;margin-left:2px}}' +
+    'html.sideways .stage.buildmode .btools{left:calc((var(--sth) * 1.8 - 100vw + var(--padL) + var(--padR)) / 2 - 3px);right:calc((var(--sth) * 1.8 - 100vw + var(--padL) + var(--padR)) / 2 - 3px);padding:3px 0}html.sideways .stage.buildmode .btools:not(.teach) .brow:first-child,html.sideways .stage.buildmode .btools:not(.teach) .bbot{background:rgba(11,13,32,.8);border-radius:10px;box-shadow:0 0 0 3px rgba(11,13,32,.8)}html.sideways .stage.buildmode .bpanel.xmore{left:calc((var(--sth) * 1.8 - 100vw + var(--padL) + var(--padR)) / 2 - 6px);right:calc((var(--sth) * 1.8 - 100vw + var(--padL) + var(--padR)) / 2 - 6px);top:0;bottom:0}' +
+    '@media (max-height:500px) and (orientation:landscape){.stage.buildmode{--bb:clamp(36px,10.4vh,44px)}.btools{gap:3px}.btools .btool{flex:1 1 0;min-width:0}.btools .bmorebtn{padding:0;font-size:16px;line-height:1}.btools .bmorebtn span{display:block;font-size:11px}.btools .pwtab{flex:1 1 0}.btools .bbot{flex-wrap:nowrap}.btools .bbot .bopt{flex:1 1 var(--bb);max-width:76px;padding:2px 4px}.btools .bbot .bgap{flex:1 1 0}.btools .bbot #bPlay{flex-grow:1.6;font-size:17px}.btools .bmode i{padding:0 9px}}' +
+    '@media (max-height:500px) and (max-width:720px) and (orientation:landscape){.bwl{display:none}.btools .bweigh{padding:2px 5px}.btools .bmode{font-size:12px}.btools .bmode i{padding:0 6px}}' +
+    /* held upright they stand above and under the picture and cover nothing; the picture gets all the height that is left */
+    '@media (orientation:portrait) and (max-width:700px){html .app:has(.stage.buildmode:not([hidden])) .rotatehint{display:none!important}html .app:has(.stage.buildmode:not([hidden])) .hud{flex-wrap:nowrap;padding-top:2px;padding-bottom:2px}html .app:has(.stage.buildmode:not([hidden])) .hud-l{flex:1 1 0;min-width:0}html .app:has(.stage.buildmode:not([hidden])) .hud-r{flex:0 0 auto;width:auto;margin-left:auto}html .app:has(.stage.buildmode:not([hidden])) .lvl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.stage.buildmode[class]{--bb:clamp(40px,5.7vh,50px);display:flex;flex-direction:column;gap:5px;flex:1 1 0;width:100%;height:auto;max-width:none;min-height:0;margin:0;padding:0;border:0;aspect-ratio:auto;background:none;box-shadow:none}.stage.buildmode canvas#cv{position:relative;order:1;flex:1 1 0;height:0;min-height:0;box-shadow:0 -3px 0 var(--edge),0 3px 0 var(--edge);margin:3px 0}' +
+    '.stage.buildmode .btools:not([hidden]){display:contents}:where(.stage.buildmode) .bpanel{top:calc(var(--bb) * 3 + 22px)}.btools .barrows{margin-left:auto}.stage.buildmode .btools .brow{position:relative;z-index:6;gap:4px;padding:0 6px}.stage.buildmode .btools .btool{flex:1 1 12%;min-width:0;font-size:24px}.stage.buildmode .btools .bmorebtn{padding:0;font-size:18px;line-height:1}.btools .bmorebtn span{display:block;font-size:12px}' +
+    '.stage.buildmode .btools .pwtab{flex:1 1 0;min-width:0;padding:2px 1px;font-size:12px}' +
+    '.stage.buildmode .btools .bopts{height:var(--bb);row-gap:12px;align-content:flex-start;z-index:7}.stage.buildmode .btools .btalk{height:0;top:6px;z-index:7;align-items:center;align-content:flex-start}.stage.buildmode .btools .btalk .btour{max-width:none;flex:1 1 0;font-size:14px}.btools.flat .bv{display:none}.stage.buildmode .btools .bopts .bhint:not(:first-child){order:9}.stage.buildmode .btools .bopts .bfw{display:none}.btools.flat .bopts:has(.bfw){flex-wrap:nowrap}.stage.buildmode .btools.flat .bopts:has(.bfw) .bopt{flex:0 1 var(--bb);min-width:38px;padding:0 2px}' +
+    '.stage.buildmode .btools .bbot{order:2}.stage.buildmode .btools .bbot .bopt{flex:1 1 12%;padding:2px 3px;font-size:14px}.stage.buildmode .btools .bbot .bgap{display:none}.bbr{display:block;flex:0 0 100%;height:0}.btools .bbot .bmode{flex:0 0 auto}.btools .bbot .bweigh{flex:0 1 auto;padding:2px 5px}.bwl{display:none}.btools .bbot #bPlay{flex-grow:2;font-size:18px}.stage.buildmode .btools .blow{order:2;min-height:62px}}' +
+    '@media (orientation:portrait) and (max-width:700px) and (max-height:760px){html .app:has(.stage.buildmode:not([hidden])) .hud{display:none}}' +
     '.xhead{display:flex;justify-content:space-between;gap:6px;flex:none}.xtabs{display:flex;gap:4px;flex-wrap:wrap}' +
     '.xbody{overflow:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px}.xbody h4{margin:8px 0 4px;font-size:13px;color:var(--gold)}.xbody h4:first-child{margin-top:0}' +
     '.plpic{display:block;width:100%;height:0;padding-top:56.25%;background-color:#2b2d5a;border-radius:5px;image-rendering:auto}.bpanel .plcard{padding:4px 4px 6px}.bpanel .plcard b{font-size:11px;line-height:1.15}.plgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.pltwo{display:flex;gap:8px;margin:6px 0}.plbig{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px;padding:5px;background:#1c1f42;border:2px solid var(--panel2);border-radius:8px;color:var(--text);font:inherit;text-align:left;cursor:pointer}.plbig small{display:block;font-size:11px;color:var(--dim)}.plbig span{min-width:0}.plbig b{display:block;font-size:12px;line-height:1.2;overflow-wrap:anywhere}@media (max-height:420px){.plbig{flex-direction:row;align-items:center}.plbig .plpic{flex:0 0 50px;width:50px;padding-top:29px}.plbig b{font-size:10px}}@media (orientation:portrait) and (max-width:700px){.bpanel.lookp{position:fixed;z-index:60;left:8px;right:8px;top:auto;bottom:max(8px,env(safe-area-inset-bottom,0px));width:auto;max-height:none}}.blstyle .bopt{flex:1;min-height:40px}' +
@@ -1491,11 +1530,15 @@ function lessonWon(b) {
     '.xsay{display:none;background:#2b2d5a;border-radius:6px;padding:5px 8px;font-size:13px;flex:none}.bpanel .xsay.show{display:block}' +
     '.xrow{position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 5px;padding:8px 10px;min-height:48px;background:#1c1f42;border:2px solid var(--panel2);border-radius:8px;color:var(--text);font:inherit;cursor:pointer}.xrow b,.xrow small{display:block}.xrow small{font-size:12px;color:var(--dim);line-height:1.25}.xrow.locked .xsw{opacity:.35}' +
     '.xsw{flex:none;width:38px;height:22px;border-radius:11px;background:#3a3d66;position:relative}.xsw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}.xsw.on{background:var(--mint)}.xsw.on::after{left:19px}' +
-    '.bwon{color:var(--gold)}.bhard{color:#ff9a7a}.heavyask{max-width:420px;margin:auto;text-align:center}.bcard .nw{display:none}@media (max-height:500px) and (min-width:480px){.bcard .nw{display:inline}.bcard .wd{display:none}.screen .buildgrid{grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:6px}.bcard{display:grid;grid-template-columns:112px 1fr;gap:3px 8px;padding:6px;align-content:start}.bcard canvas{grid-row:1/3}.bcard .bcardbtns{grid-column:1/-1;gap:3px}.bcard .bcardbtns .btn{padding-left:4px;padding-right:4px;white-space:nowrap;margin:0}}' +
+    /* on a phone the folders are low, one line of words each, and "New level" above a list is one row: the first page is for what is IN the folder */
+    '.screen .bnewt{margin:0;gap:8px}.screen .bnewt>b{min-width:0}.screen .bnewt+.buildgrid{margin-top:0}' +
+    '@media (max-height:500px) and (min-width:560px),(max-width:640px) and (orientation:portrait) and (max-height:700px){.screen .scrhead h1.title .bsub{display:none}}@media (max-height:500px) and (min-width:560px),(max-width:640px) and (orientation:portrait){.screen .bktabs.bfolders{display:flex;flex-wrap:wrap;gap:6px}.screen .bfolders .bktab{flex:1 1 auto;min-height:40px;padding:2px 6px 5px}.screen .bfolders .bktab b{font-size:clamp(12.5px,1.78vw,15px);white-space:nowrap}.screen .bnewt .btn{min-height:42px}}' +
+    '@media (max-width:640px) and (orientation:portrait){.screen .bfolders .bktab{padding:2px 4px 5px}.screen .bfolders .bktab b{font-size:clamp(12px,3.3vw,14px)}.screen .bnewt{gap:6px}.screen .bnewt>b{min-width:100%}.screen .bnewt[class] .btn{flex:1 1 auto;padding:4px 6px 7px;font-size:14px}}' +
+    '.bwon{color:var(--gold)}.bhard{color:#ff9a7a}.heavyask{max-width:420px;margin:auto;text-align:center}.bcard .nw{display:none}@media (max-height:500px) and (min-width:480px),(max-height:700px) and (max-width:640px) and (orientation:portrait){.bcard .nw{display:inline}.bcard .wd{display:none}.screen .buildgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:6px}.bcard{display:grid;grid-template-columns:112px 1fr;gap:3px 8px;padding:6px;align-content:start}.bcard canvas{grid-row:1/3}.bcard .bcardbtns{grid-column:1/-1;gap:3px}.bcard .bcardbtns .btn{padding-left:4px;padding-right:4px;white-space:nowrap;margin:0}}@media (max-height:700px) and (max-width:640px) and (orientation:portrait){.bcard .bcardbtns{flex-wrap:nowrap}.bcard .bcardbtns .btn{flex:1 1 auto;padding:2px 0 4px;font-size:12.5px}.bcard>.tiny{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}@media (max-height:350px) and (min-width:560px){.bcard>.tiny{display:none}.bcard canvas{grid-row:1}}' +
     '@keyframes xno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.xcard.no,.xrow.no{animation:xno .16s 2}' +
     '@media (max-height:420px){.xcard{min-height:64px}.xgrid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}}@media (prefers-reduced-motion:reduce){.xcard.no,.xrow.no{animation:none}}';
   document.head.appendChild(s);
 })();
 
-return { boss: BO, makers: MK, rules: RL, worlds: WD, party: PT, films: FM, keep: KP, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, builderToolbar, bClampCam, newBuild, copyStage };
+return { picSize, boss: BO, makers: MK, rules: RL, worlds: WD, party: PT, films: FM, keep: KP, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, builderToolbar, bClampCam, newBuild, copyStage };
 };
