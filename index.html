@@ -1547,6 +1547,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
         <button class="mitem" id="howBtn" type="button">How to play</button>
         <button class="mitem" id="introBtn" type="button">Watch the intro</button>
         <button class="mitem" id="endingBtn" type="button" hidden>Watch the ending</button>
+        <button class="mitem" id="finaleBtn" type="button" hidden>Watch the finale</button>
         <button class="mitem" id="galleryBtn" type="button" hidden>Memory gallery</button>
         <button class="mitem" id="titleBtnP" type="button">Title screen</button>
       </div>
@@ -5674,7 +5675,7 @@ const Cut = {
   startedAt: 0, log: [], q: [], qTimer: 0, subTimer: 0, subUntil: 0, finT: 0, finishing: false, moving: false, notice: null, world: 0, film: null,
   state() { return { on: Cut.on, mode: Cut.mode, phase: Cut.phase, film: !!Cut.film, beat: Cut.beat >= 0 && Cut.beats[Cut.beat] ? Cut.beats[Cut.beat].name : null, t: Math.round(Cut.t), total: Math.round(Cut.total), replay: Cut.replay, lines: Cut.log.slice(), sub: cutSub.hidden ? '' : cutSub.textContent,
     belt: Cut.belt ? { rank: Cut.belt.rank, from: Cut.belt.from, catchup: Cut.belt.catchup, call: Cut.belt.call, line: Cut.belt.line, lines: Cut.belt.lines.slice(), team: (Cut.belt.team || []).slice() } : null,
-    ending: Cut.ending ? { beat: Cut.ending.beat, t: Math.round(Cut.ending.t), beats: Cut.ending.beats.map((b) => b.name), lines: Cut.ending.lines.slice(), skips: Cut.ending.skips, replay: !!Cut.ending.replay, peek: !!Cut.ending.peek, card: !!Cut.ending.card } : null }; }   /* belt: the last belt scene (block "BELT SCENES"); ending: the last ending (block "THE ENDING") */
+    ending: Cut.ending ? { beat: Cut.ending.beat, t: Math.round(Cut.ending.t), beats: Cut.ending.beats.map((b) => b.name), durs: Cut.ending.beats.map((b) => b.dur), lines: Cut.ending.lines.slice(), skips: Cut.ending.skips, replay: !!Cut.ending.replay, peek: !!Cut.ending.peek, card: !!Cut.ending.card } : null }; }   /* belt: the last belt scene (block "BELT SCENES"); ending: the last ending (block "THE ENDING") */
 };
 const cutLine = (id) => (STORY && STORY.lines[id]) || null;
 const cutMs = (id) => { const d = cutLine(id); return d ? Math.round(lineSecs(d) * 1000) : 0; };
@@ -6150,7 +6151,7 @@ function beltHallBg() {
   for (let k = 0; k < 6; k++) { cutRect(c, '#3b2a1a', 187 + k * 10, 94, 9, 22); cutRect(c, '#f2dcab', 188 + k * 10, 95, 7, 20); cutRect(c, '#d9b77a', 191 + k * 10, 95, 1, 20); }
   cutRect(c, '#b8875a', 0, 150, 432, 22); cutRect(c, '#8f6440', 0, 150, 432, 2); cutRect(c, '#d9a877', 0, 171, 432, 1);
   for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) cutRect(c, (i + j) % 2 ? '#2f5fb3' : '#c8323c', i * 48, 172 + j * 34, 48, 34);
-  for (let i = 0; i <= 9; i++) cutRect(c, 'rgba(255,255,255,.16)', i * 48, 172, 1, 68);
+  for (let i = 1; i < 9; i++) cutRect(c, 'rgba(255,255,255,.16)', i * 48, 172, 1, 68);   /* (not at the very edge: pulled out over a wide screen it made the mats there pale) */
   cutRect(c, 'rgba(255,255,255,.16)', 0, 206, 432, 1); cutRect(c, 'rgba(0,0,0,.2)', 0, 172, 432, 3);
   return (beltHall = cv);
 }
@@ -6213,6 +6214,7 @@ function beltBar(c, cx, y, w, h, nb) {
 }
 /* the tablet he calls on, from near: Sabumnim fills the picture as anybody does on a call (2026-12-25: he stood far back in the hall, as small as a thumb). R: where it stands, and its size */
 function beltTablet(c, R, bow, held, wave, clap) {
+  Cut.callBox = { x: R.x, y: R.y, w: 244 * R.s, h: 156 * R.s };
   c.save(); c.translate(Math.round(R.x), Math.round(R.y)); c.scale(R.s, R.s);
   cutRect(c, '#0d0e18', 0, 0, 244, 156); cutRect(c, '#262a3d', 2, 2, 240, 152); cutRect(c, '#0d0e18', 10, 10, 224, 132); cutRect(c, '#3a3f5a', 120, 4, 4, 2);   /* the camera */
   c.beginPath(); c.rect(12, 12, 220, 128); c.clip();
@@ -6276,7 +6278,7 @@ function beltPaint() {
     if (name === 'tie' && p > 0.45 && !black) beltSparkle(c, KX, 218 - 24, Cut.t, 2);
     if (last) beltSparkle(c, 216, 232 - 40, Cut.t, black ? 4 : 3);
   }
-  if (name === 'banner' || name === 'out') Cut.bannerLayout = beltBanner(c, B.rank, name === 'banner' ? Math.min(1, p * 5) : 1 - p);   /* NEW BELT! and what it is */
+  if (name === 'banner' || name === 'out') Cut.bannerLayout = beltBanner(c, B.rank, name === 'out' ? 1 - p : B.call ? clamp((T - 0.3) / 0.3, 0, 1) : Math.min(1, p * 5));   /* NEW BELT! and what it is */
   const fade = name === 'in' ? 1 - p : name === 'out' ? p : 0;
   if (fade > 0) { c.fillStyle = 'rgba(5,6,15,' + fade.toFixed(3) + ')'; c.fillRect(0, 0, 432, 240); }
 }
@@ -11569,7 +11571,7 @@ function uiPic(name) {
 const uiImg = (name) => '<img class="uipic" alt="" width="36" height="36" src="' + uiPic(name) + '">';
 function uiIco(q, url) { const e = typeof q === 'string' ? $(q) : q; if (e) { e.style.setProperty('--ico', 'url(' + url + ')'); e.classList.add('pi'); } }
 /* the pictures that never change */
-Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'home', restartBtn: 'again', movesBtn: 'spark', s2QuitBtn: 'flag', resetKartBtn: 'road',
+Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', finaleBtn: 'globe', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'home', restartBtn: 'again', movesBtn: 'spark', s2QuitBtn: 'flag', resetKartBtn: 'road',
   mapBtnP: 'map', shopBtn: 'bag', xmasMenuBtn: 'tree', smashBtn: 'glove', kartBtn: 'kart', buildBtn: 'brick', classicBtn: 'stick', autoRunBtn: 'shoe', tiltBtnP: 'kart', snd: 'sound', voicesBtn: 'talk', subsBtn: 'words',
   fxBtn: 'spark', buzzBtn: 'buzz', padSizeBtn: 'pad', padLightBtn: 'pad', padUpBtn: 'pad', padBtnP: 'pad', moveSaveBtn: 'box', moveCopy: 'copy', moveEnter: 'pen', installBtnP: 'phone' }).forEach(([id, pic]) => uiIco('#' + id, uiPic(pic)));
 document.documentElement.style.setProperty('--lit', 'url(' + uiPic('candle') + ')'); document.documentElement.style.setProperty('--unlit', 'url(' + uiPic('out') + ')');
@@ -12091,7 +12093,7 @@ $('#shopBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); co
 $('#howBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); if (kart || smash) { Music.play('title'); gameHow('howBack', kart ? 'Family Kart' : 'Family Brawl', kart ? KART_HOW() : BRAWL_HOW, back); } else howToScreen(back); });   /* in a race the race's own help, in a fight the fight's */
 $('#introBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); cutIntro({ replay: true, back: back }); });
 /* World 11: the ending again (it shows once the ending has been seen) */
-$('#endingBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); if (!cutEnding({ replay: true, back: back }) && back) back(); });
+for (const [id, fin] of [['#endingBtn', false], ['#finaleBtn', true]]) $(id).addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); if (!cutEnding({ replay: true, s2final: fin, back: back }) && back) back(); });   /* World 11's, and the finale after World 15 (2026-12-25: that one could be seen only once) */
 /* the 3D World 12's memory gallery (3d/js/gallery.js): over the menu; BACK lands on the menu again. The button shows only in the developer view of all of 3D Saskatoon (__k11.bonus3dFull) */
 function galleryOpen() { return import('./3d/js/gallery.js').then((m) => m.openGallery({})).catch((e) => { toast('The gallery did not load. Try again in a moment!'); console.warn('gallery', e); }); }
 $('#galleryBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); galleryOpen(); });
@@ -39096,6 +39098,7 @@ function applyGameName() {
   if (el.stageLbl && /^KINAN vs\. (MOM|WORLDS)/.test(el.stageLbl.textContent)) el.stageLbl.textContent = el.stageLbl.textContent.replace(/^KINAN vs\. (MOM|WORLDS)/, gameLabel());
   const eb = document.getElementById('endingBtn');
   if (eb) eb.hidden = !progress.endingSeen;   /* the menu replays the ending once it has been seen */
+  const fb = document.getElementById('finaleBtn'); if (fb) fb.hidden = !progress.s2FinalSeen;
 }
 function titleScreen() {
   if (smash) endSmash();
@@ -46982,6 +46985,7 @@ window.__k11 = window.__k11DevOnly() ? {
   /* fixes run 2: World 11's black belt scene (beltBlackScene); window.__k11BlackDone records the castle's callback */
   beltBlack: () => beltBlackScene((skipped) => { window.__k11BlackDone = { skipped: skipped, at: Date.now() }; }),
   bannerLayout: () => Cut.bannerLayout || null,
+  beltCall: () => ({ call: Cut.callBox || null, beats: Cut.mode === 'belt' ? Cut.beats.map((b) => [b.name, b.dur]) : [] }),   /* where the tablet stood in the last picture; how long each step lasts */
   /* fixes run 2: call a family helper now ('dad' = Dad's heal, Mom's care package in Worlds 2+; 'bro' = Big Bro's
      CONSTRUCTION SLAM) and read where he is: his box, how he came (run / leap / leapt), and whether it touches a solid tile */
   famCall: (who) => {

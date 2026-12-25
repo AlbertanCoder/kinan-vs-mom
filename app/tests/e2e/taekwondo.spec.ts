@@ -608,6 +608,35 @@ test.describe('Taekwondo · belts', () => {
     expect(errors.filter((e) => !(allowed > 0 && /status of 404/.test(e) && allowed--))).toEqual([]);
   });
 
+  /* 2026-12-25: NEW BELT! hung over the video call and over Sabumnim's face, and the black belt, the biggest reward, was gone as quickly as the yellow one */
+  test('NEW BELT! never covers the video call, and the black belt takes its time (drawn scenes)', async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = watchErrors(page);
+    type Box = { x: number; y: number; w: number; h: number };
+    type K = { beltCall: () => { call: Box | null; beats: [string, number][] }; bannerLayout: () => { banner: Box } | null; cut: () => { on: boolean; beat?: string }; cutSkip: () => unknown; beltBlack: () => boolean };
+    const k = <R>(f: (k: K) => R): Promise<R> => page.evaluate(`(${f.toString()})(window.__k11)`) as Promise<R>;
+    const castles = (n: number) => ({ introSeen: true, levelsBeaten: Object.fromEntries(Array.from({ length: n }, (_, i) => [`${i + 1}-castle`, 1])), escapes: Object.fromEntries(Array.from({ length: n }, (_, i) => [i + 1, 1])), wmap: { w: 1, at: 0 } });
+    const watch = async (): Promise<Record<string, number>> => {
+      await expect.poll(() => k((q) => q.cut().beat), { timeout: 60_000, intervals: [60] }).toBe('banner');
+      await page.waitForTimeout(700);
+      const r = await k((q) => ({ call: q.beltCall().call, banner: q.bannerLayout()!.banner, beat: q.cut().beat, beats: q.beltCall().beats }));
+      expect(r.beat).toBe('banner');
+      expect(r.call!.y, 'the call stands under the words').toBeGreaterThanOrEqual(r.banner.y + r.banner.h);
+      return Object.fromEntries(r.beats);
+    };
+    await seed(page, { ...castles(4), beltSeen: 3 });
+    await boot(page);
+    await page.locator('#startBtn').click({ force: true });
+    const purple = await watch();
+    await k((q) => q.cutSkip());
+    await settle(page);
+    expect(await k((q) => q.beltBlack())).toBe(true);
+    const black = await watch();
+    expect(black.banner).toBeGreaterThanOrEqual(purple.banner * 2);
+    expect(black.tie).toBeGreaterThan(purple.tie);
+    expect(errors).toEqual([]);
+  });
+
   /* fixes run 2 (Shad: "the purple belt went over the letters"): the NEW BELT! banner puts the icon beside the name */
   for (const size of [{ name: 'a computer', width: 1280, height: 720 }, { name: 'a phone held sideways', width: 844, height: 390 }]) {
     test(`NEW BELT! banner on ${size.name}: for every belt the icon sits beside its name, never on the letters, inside the banner`, async ({ page }) => {
