@@ -7,7 +7,8 @@ import { boot, explore, run, type Win } from './long-level-robot';
 const NEW: { id: string; from: number; to: number; cols: number }[] = [
   { id: '1-5', from: 135, to: 288, cols: 316 },
   { id: '1-6', from: 162, to: 269, cols: 297 },
-  { id: '1-7', from: 162, to: 269, cols: 297 }
+  { id: '1-7', from: 162, to: 269, cols: 297 },
+  { id: '1-8', from: 189, to: 296, cols: 324 }
 ];
 
 for (const look of [1, 0]) {
@@ -90,5 +91,21 @@ test('1-7: the big white canvas fills with colour where he walks, and only there
     k.step(1, N); k.drawOnce(); return { none, half, wonHalf, won: won > 0, all: done() === q.w * 2 };
   });
   expect(r).toMatchObject({ none: 0, wonHalf: 0, won: true, all: true }); expect(r.half).toBeGreaterThan(20); expect(r.half).toBeLessThan(30);
+  expect(errors).toEqual([]);
+});
+
+test('1-8: the pans in the kitchen ring one by one, the big switch lights BROADWAY, an umbrella throws him to the next one and over to the balcony', async ({ page }) => {
+  const errors = await boot(page, 1);
+  const r = await page.evaluate(() => {
+    const k = (window as unknown as Win).__k11; k.playLevel('1-8'); k.storyStop(); k.clearFoes(); k.freeze(false);
+    const { P, L } = k.petWorld(), N = { right: false, left: false, jump: false }, toy = (n: string) => L.fun!.play.find((q) => q.kind === n)!;
+    const pans = toy('pans'), rang: number[] = [], lights = toy('lights'), heads = pans.p as { x: number; y: number }[]; let bravo = 0;
+    for (const p of heads) { k.place(pans.x + p.x - 5, pans.y + p.y + 4); k.step(2, N); rang.push(pans.seen.size); bravo = Math.max(bravo, pans.won); k.place(pans.x + p.x - 5, 170); k.step(3, N); }
+    k.place(lights.x - 30, 170); k.step(20, N); const dark = lights.n; k.step(20, { right: true }); k.step(150, N); const lit = lights.n as number;
+    const U = L.tw.movers.filter((m) => m.look === 'brolly'), tops: number[] = []; k.place(U[0].x - 30, 100); let up = false; P.vx = 3;
+    for (let i = 0; i < 200 && P.x < 293 * 16; i++) { k.step(1, { right: true }); if (P.vy < -9 && !up) tops.push(Math.round(P.x / 16)); up = P.vy < -2; }
+    k.step(30, N); return { rang, bravo: bravo > 0, dark, lit, umbrellas: U.length, tops, feet: P.y + P.h, dead: P.dead };
+  });
+  expect(r.rang).toEqual([1, 2, 3, 4, 5, 6, 7, 0]); expect(r).toMatchObject({ bravo: true, dark: 0, lit: 24, umbrellas: 3, feet: 80 }); expect(r.tops.length).toBe(3);
   expect(errors).toEqual([]);
 });

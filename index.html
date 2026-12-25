@@ -12853,6 +12853,9 @@ const placeBrush = (g, lk) => (lk && lookKit && lookKit.K.brush ? lookKit.K.brus
 const inkPoly = (B, c, a, o) => { if (!B.old) for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) B.poly(o || INK, a.map((v, k) => v + (k % 2 ? j : i))); B.poly(c, a); };
 const inkOval = (B, c, x, y, rx, ry, o) => { if (!B.old) B.oval(o || INK, x, y, rx + 1, ry + 1); B.oval(c, x, y, rx, ry); };
 const inkBox = (B, c, x, y, w, h) => B.box(c, x, y, w, h, INK);
+/* words in big letters: N and W are hard to read 3 dots wide (W looks like H), so they get 4 and 5 here */
+const BIG_ONES = { N: [4, 9, 13, 11, 9, 9], W: [5, 17, 17, 21, 27, 17], M: [5, 17, 27, 21, 17, 17] };
+const bigText = (B, s, x, y, c, k) => { for (const ch of s) { const G = BIG_ONES[ch]; if (G) { for (let r = 0; r < 5; r++) for (let q = 0; q < G[0]; q++) if (G[r + 1] & (1 << (G[0] - 1 - q))) B.R(c, x + q * k, y + r * k, k, k); x += (G[0] + 1) * k; } else { B.text(ch, x, y, c, k); x += 4 * k; } } return x; };
 /* a board with words, on one or two posts down to `foot` */
 const signBoard = (B, s, x, y, c, k, foot, ink) => { const l = String(s).split('|'), w = Math.max(...l.map((q) => q.length)) * 4 * k + 7, h = l.length * 7 * k + 5; if (foot) for (const q of w > 60 ? [x + 6, x + w - 10] : [x + w / 2 - 2]) inkBox(B, '#8a6240', q, y + h, 4, foot - y - h); inkBox(B, c, x, y, w, h); l.forEach((q, i) => B.text(q, x + 4 + Math.round((w - 7 - q.length * 4 * k) / 2), y + 3 + i * 7 * k, ink || '#fff4dc', k)); return w; };
 /* leaves: a heap of round tufts, dark below, light on top; seeded, so it is the same tree every time */
@@ -13176,6 +13179,74 @@ TOY.mural = {
   }
 };
 RIDE_OWN.canvas = (B, m, x, y) => { const w = m.w; if (m.ride !== 'swing') for (const q of [5, w - 6]) { B.R('rgba(240,232,255,.5)', x + q, -12, 1, Math.max(0, y + 12)); B.R('#ffd98a', x + q - 1, y - 4, 3, 4); } B.R(INK, x - 1, y - 1, w + 2, 18); B.box('#c88a58', x, y, w, 16); B.R('#ffe0b0', x, y, w, 2); B.R('#fffaf0', x + 2, y + 3, w - 4, 11); easelArt[L.tw.movers.indexOf(m) * 3 % 4](B, x + 3, y + 4, w - 6, 9); };
+
+/* ---- 1-8 BROADWAY AVENUE DINNER goes on: through the diner's kitchen, the big switch, over the roofs, the patio umbrellas ---- */
+const cakeOn = (B, x, y, k) => { k %= 5; if (k === 0) { B.R(INK, x - 7, y - 9, 14, 9); B.R('#ff9ac0', x - 6, y - 8, 12, 8); B.R('#ffffff', x - 6, y - 8, 12, 2); B.R('#e8364b', x - 1, y - 11, 3, 3); } else if (k === 1) { B.poly(INK, [x - 8, y, x + 8, y, x + 8, y - 8]); B.poly('#ffd98a', [x - 6, y - 1, x + 7, y - 1, x + 7, y - 6]); B.R('#c02838', x - 2, y - 3, 8, 1); } else if (k === 2) { B.oval(INK, x, y - 4, 8, 5); B.oval('#d88a4a', x, y - 4, 7, 4); B.oval('#ff8ab8', x, y - 6, 6, 2.5); B.oval('#4a2c1c', x, y - 6, 2, 1); } else if (k === 3) { B.R('#c8e8f8', x - 4, y - 6, 8, 5); B.disc('#fff4dc', x, y - 8, 5); B.disc('#c88a58', x + 3, y - 10, 3); B.R('#c8e8f8', x - 1, y - 1, 2, 1); } else { B.R(INK, x - 6, y - 7, 12, 7); B.R('#8a5a38', x - 5, y - 6, 10, 6); B.oval('#fff0f6', x, y - 8, 6, 3); B.R('#e8364b', x, y - 12, 2, 2); } B.R('#ffffff', x - 8, y - 1, 16, 1); };
+const shopWin = (B, x, y, w, h, c) => { inkBox(B, c, x, y, w, h); B.R('#ffe0a0', x + 3, y + 3, w - 6, h - 6); B.R('rgba(255,255,255,.35)', x + 5, y + 4, 4, h - 8); B.R(c, x + w / 2 - 1, y + 3, 2, h - 6); };
+const steelCounter = (dir) => ({ paint(B, w, h) { inkBox(B, '#a8aec8', 0, 0, w, h); B.R('#5a5f80', 0, 6, w, 2); for (let x = 5; x + 32 <= w; x += 38) { B.R('#6a7090', x, 11, 33, h - 14); B.R('#c8cee4', x + 1, 12, 31, h - 17); B.R('#5a5f80', x + 12, 14, 9, 2); } }, live(B, t) { const w = 160; for (let i = 0; i < 6; i++) { const u = (((t * 0.7 * dir + i * 27) % w) + w) % w; if (u > 8 && u < w - 8) cakeOn(B, u, 0, i); } } });
+PLACE['1-8'] = [
+  { at: [189, 0, 226, 11], paint(B, w) {   /* THE KITCHEN of the diner, its front wall taken off */
+    const x0 = 52, x1 = 560; inkBox(B, '#8a3c4c', x0 - 10, 26, x1 - x0 + 20, 14); B.R('#c85a6a', x0 - 10, 26, x1 - x0 + 20, 3); B.R(INK, x0, 40, x1 - x0, 152); B.R('#6ab0a8', x0 + 3, 40, x1 - x0 - 6, 152); for (let y = 0; y < 6; y++) for (let x = 0; x < (x1 - x0) / 16 - 1; x++) if ((x + y) % 2) B.R('rgba(255,255,255,.14)', x0 + 4 + x * 16, 96 + y * 16, 16, 16); B.R('#fff0d8', x0 + 3, 92, x1 - x0 - 6, 3); B.R('#4a8a88', x0 + 3, 40, x1 - x0 - 6, 6);
+    for (const x of [140, 300, 460]) { B.R(INK, x, 40, 1, 9); B.poly('#ffd35c', [x - 10, 57, x + 11, 57, x + 5, 48, x - 4, 48]); B.glow('#ffe0a0', x, 60, 60, 0.7); }
+    /* the hatch with the orders, the stove, the fridge, plates to the ceiling */
+    B.R(INK, 216, 70, 92, 40); B.R('#2c1f4c', 218, 72, 88, 36); for (const [x, c] of [[232, '#e0a880'], [256, '#c8906a'], [284, '#e8c0a0']]) { B.disc(c, x, 92, 6); B.R(['#e8465a', '#3fa0d8', '#58b85a'][x % 3], x - 7, 98, 14, 10); B.R(INK, x - 3, 91, 1, 2); B.R(INK, x + 2, 91, 1, 2); } B.box('#c8cee4', 212, 108, 100, 4); for (let q = 0; q < 6; q++) { B.R('#fff4dc', 220 + q * 15, 68, 8, 11); B.R('#8a7ab0', 222 + q * 15, 71, 4, 1); B.R('#8a7ab0', 222 + q * 15, 74, 5, 1); }
+    inkBox(B, '#e8e4f4', 512, 104, 40, 88); B.R('#b8b4d0', 512, 134, 40, 2); B.R('#8a84a8', 517, 114, 3, 14); B.R('#8a84a8', 517, 142, 3, 22); [['#e8465a', 528, 112], ['#ffd35c', 538, 118], ['#58b85a', 530, 146]].forEach(([c, x, y]) => B.R(c, x, y, 5, 5)); B.R('#fff4dc', 526, 122, 14, 9); B.ln('#3fa0d8', 528, 128, 537, 124, 1);
+    inkBox(B, '#4a4668', 284, 144, 36, 48); B.R('#2c2840', 288, 158, 28, 20); B.glow('#ff8a3c', 302, 170, 20, 0.9); B.R('#ff9a4a', 291, 170, 22, 5); B.R(INK, 290, 130, 24, 14); B.R('#c8cee4', 291, 131, 22, 12); B.R('#8a90b0', 288, 129, 28, 3);
+    for (let q = 0; q < 9; q++) { B.R('#ffffff', 66, 188 - q * 4, 26, 3); B.R('#a8b0d0', 66, 190 - q * 4, 26, 1); }
+    inkBox(B, '#2c1f4c', 330, 2, 152, 22); bigText(B, 'DINER', 338, 8, '#ff8ab8', 2); bigText(B, 'OPEN LATE', 392, 8, '#8ae0ff', 2); for (const x of [340, 470]) B.R(INK, x, 24, 3, 3);
+  }, live(B, t) { for (let i = 0; i < 4; i++) { const u = (t + i * 26) % 100; B.g.globalAlpha = 0.4 * (1 - u / 100); B.disc('#ffffff', 302 + Math.sin((t + i * 40) / 18) * 5, 126 - u * 0.5, 3 + u / 18); } B.g.globalAlpha = 1; } },
+  Object.assign({ at: [196, 10, 205, 11], blocks: true }, steelCounter(1)), Object.assign({ at: [210, 10, 219, 11], blocks: true }, steelCounter(-1)),
+  { at: [227, 0, 254, 11], m: [0, 30, 0, 0], paint(B, w) {   /* the three houses one can walk over: a bakery, a flower shop, a cinema's back wall */
+    const house = (x, y, w, c, d, t2, s) => { inkBox(B, c, x, y, w, 192 - y); for (let r = 0; r < (150 - y) / 7; r++) for (let q = 0; q < w / 14 - 1; q++) if ((q * 5 + r * 3) % 4 === 0) B.R('rgba(20,8,40,.22)', x + 4 + q * 14 + (r % 2) * 6, y + 10 + r * 7, 10, 1); inkBox(B, d, x - 4, y - 7, w + 8, 9); for (const wx of [x + 14, x + w - 34]) for (let wy = y + 16; wy < 122; wy += 32) { B.R(INK, wx - 1, wy - 1, 22, 24); B.R('#ffc870', wx, wy, 20, 22); B.R('#ffe8b0', wx, wy, 20, 5); B.R(INK, wx + 9, wy, 2, 22); B.R(d, wx - 3, wy + 23, 26, 3); } shopWin(B, x + 10, 146, w - 46, 38, d); inkBox(B, '#3a2c5c', x + w - 28, 144, 18, 48); B.R('#ffe0a0', x + w - 25, 148, 12, 20); for (let q = 0; q < w / 12; q++) B.R(q % 2 ? '#ffffff' : t2, x + q * 12, 130, Math.min(12, w - q * 12), 11); if (s) inkBox(B, '#241a44', x + w / 2 - s.length * 4 - 5, 116, s.length * 8 + 8, 13); B.text(s, x + w / 2 - s.length * 4, 118, t2, 2); };
+    house(34, 104, 112, '#7a4a78', '#a878a8', '#ff9ab8', ''); house(158, 80, 84, '#a84a50', '#d88a70', '#ffd35c', 'CAKES'); house(254, 80, 84, '#4a5a98', '#8a9ad0', '#8ae0ff', 'ROSES'); house(348, 104, 92, '#5a7a68', '#98c0a0', '#a8f0b0', 'TOAST');
+    /* on the roofs: a water tank, a cat, a deck chair */
+    for (const x of [66, 116]) B.R(INK, x, 90, 2, 8); inkBox(B, '#241a44', 60, 74, 62, 17); B.text('BAKERY', 67, 78, '#ff9ab8', 2); B.g.save(); B.g.translate(98, 56); B.oval('#e8a050', 286, 36, 8, 6); B.disc('#e8a050', 294, 30, 4); B.R('#e8a050', 291, 25, 2, 3); B.R('#e8a050', 296, 25, 2, 3); B.R('#241c34', 293, 29, 1, 2); B.R('#241c34', 296, 29, 1, 2); B.ln('#e8a050', 278, 38, 272, 30, 2); B.g.restore();
+    for (const [x, c] of [[262, '#ff8ab8'], [272, '#ffd35c'], [282, '#a8a0ff'], [292, '#ff8a5a']]) { B.R('#3a8a5a', x + 2, 176, 2, 9); B.disc(c, x + 3, 174, 4); B.R('#c87850', x - 1, 184, 9, 8); }
+  } },
+  { at: [232, 7, 234, 7], blocks: true, paint: (B, w) => awningOn(B, w, '#ff9ab8') }, { at: [229, 9, 231, 9], blocks: true, paint: (B, w) => awningOn(B, w, '#ffd35c') }, { at: [248, 9, 250, 9], blocks: true, paint: (B, w) => awningOn(B, w, '#a8f0b0') },
+  { at: [255, 0, 296, 11], m: [0, 30, 0, 0], paint(B) {   /* THE PATIO: hedges in boxes, a menu, a balcony with music on it */
+    for (const [x, s, t2] of [[30, 'SOUP', 'OF THE DAY'], [290, 'TACOS', 'YES PLEASE']]) { inkPoly(B, '#6a4a3c', [x, 192, x + 5, 152, x + 41, 152, x + 46, 192]); B.R('#241a34', x + 6, 156, 34, 30); B.text(s, x + 23 - s.length * 2, 160, '#ffe08a'); B.text(t2.split(' ')[0], x + 23 - t2.split(' ')[0].length * 2, 168, '#ffffff'); B.text(t2.split(' ').slice(1).join(' '), x + 23 - t2.split(' ').slice(1).join(' ').length * 2, 176, '#ffffff'); }
+    for (const x of [146, 340, 616]) { inkBox(B, '#8a5a3c', x, 180, 36, 12); for (let q = 0; q < 5; q++) { B.disc('#3a8a5a', x + 4 + q * 7, 177, 5); B.R(['#ff8ab8', '#ffd35c', '#ffffff'][q % 3], x + 3 + q * 7, 173 + q % 2 * 3, 2, 2); } }
+    /* the house with the balcony (the shelf at row 5) */ B.g.save(); B.g.translate(32, 0);
+    inkBox(B, '#6a3c68', 500, 14, 104, 178); inkBox(B, '#a878a8', 494, 6, 116, 10); for (const x of [512, 572]) { B.R(INK, x - 1, 35, 22, 44); B.R('#ffd98a', x, 36, 20, 43); B.R('#fff0c0', x, 36, 20, 8); B.R(INK, x + 9, 36, 2, 43); } B.R(INK, 540, 44, 26, 35); B.R('#3a2454', 541, 45, 24, 34); shopWin(B, 512, 118, 50, 48, '#d88a70'); inkBox(B, '#3a2c5c', 572, 116, 22, 76); B.R('#ffe0a0', 576, 121, 14, 26); inkBox(B, '#241a44', 515, 97, 74, 15); B.text('JAZZ CAT', 520, 100, '#8ae0ff', 2);
+    B.oval('#241c34', 552, 74, 7, 7); B.disc('#241c34', 552, 63, 5); B.R('#241c34', 548, 57, 2, 4); B.R('#241c34', 554, 57, 2, 4); B.R('#d8f05a', 550, 62, 1, 2); B.R('#d8f05a', 553, 62, 1, 2); B.ln('#ffd35c', 556, 66, 566, 74, 3); B.oval('#ffd35c', 568, 74, 4, 3); B.g.restore();
+  }, live(B, t) { for (let i = 0; i < 3; i++) { const u = (t + i * 40) % 120; B.g.globalAlpha = 1 - u / 120; const x = 604 + u * 0.3 + Math.sin(u / 9 + i) * 4, y = 66 - u * 0.4; B.R('#ffe08a', x, y, 3, 2); B.R('#ffe08a', x + 2, y - 7, 1, 8); } B.g.globalAlpha = 1; } },
+  { at: [289, 5, 293, 5], m: [0, 0, 0, 18], blocks: true, paint(B, w) { inkBox(B, '#d8c8e8', 0, 0, w, 5); for (let x = 2; x < w; x += 7) { B.R('#d8c8e8', x, 5, 2, 12); } B.R('#d8c8e8', 0, 16, w, 2); } }
+];
+function awningOn(B, w, c) { B.R(INK, -1, 0, w + 2, 12); for (let x = 0; x < w; x += 8) { B.R((x / 8) % 2 ? '#ffffff' : c, x, 1, 8, 8); B.oval((x / 8) % 2 ? '#ffffff' : c, x + 4, 9, 4, 3); } B.R('#ffffff', 0, 0, w, 2); }
+/* a patio umbrella (a ride that stands still, look 'brolly'): it throws him up like a trampoline (moverLand), and he can jump up through it */
+RIDE_OWN.brolly = (B, m, x, y) => {
+  const C = ['#e8465a', '#3fa0d8', '#e0a03c', '#8a5ac8'][Math.round(m.x / 144) % 4], k = m.hit > 0 ? Math.round(Math.sin(m.hit-- / 16 * 3.14) * 5) : 0, X = x + 16; y -= 1;
+  B.R(INK, X + 6, y + 6, 4, 42); B.R('#c8c4e0', X + 7, y + 6, 2, 42); inkBox(B, '#8a80a8', X - 14, y + 34, 44, 4); B.R('#ffffff', X - 8, y + 30, 6, 4); B.R('#ff9ac0', X + 16, y + 28, 5, 6); B.R(INK, X, y + 46, 16, 2); y += k;
+  inkPoly(B, C, [X - 18, y + 14, X - 13, y + 4, X - 2, y, X + 18, y, X + 29, y + 4, X + 34, y + 14]); B.poly('#fff4e4', [X - 9, y + 14, X - 5, y + 2, X + 3, y, X + 1, y + 14]); B.poly('#fff4e4', [X + 15, y + 14, X + 13, y, X + 21, y + 2, X + 25, y + 14]); for (let q = 0; q < 6; q++) B.oval(q % 2 ? '#fff4e4' : C, X - 14 + q * 9, y + 14, 4.5, 3); B.R('#ffffff', X - 2, y, 20, 2); B.disc('#ffd35c', X + 8, y - 2, 2);
+};
+/* pans on a rail: bump one with your head and it rings; all of them: the cook is happy */
+TOY.pans = {
+  set(q) { q.p = q.at.map((d, i) => ({ x: d * T + 8, y: i % 2 ? 10 : 2, n: i, sw: 0 })); q.w = Math.max(...q.at) + 1; q.seen = new Set(); q.in = -1; q.won = 0; },
+  tick(q, s) {
+    if (q.won > 0) q.won--; let on = -1; for (const p of q.p) { if (p.sw > 0) p.sw--; if (!s.dead && Math.abs(s.mid - q.x - p.x) < 11 && P.y < q.y + p.y + 14 && P.y + P.h > q.y + p.y) on = p.n; }
+    if (on >= 0 && on !== q.in) { const p = q.p[on]; p.sw = 50; q.seen.add(on); AudioSys.tone([392, 440, 494, 523, 587, 659, 740, 784][on % 8] * 2, 0.5, { type: 'triangle', vol: 0.12 }); AudioSys.tone([392, 440, 494, 523, 587, 659, 740, 784][on % 8] * 5.4, 0.18, { vol: 0.03 }); sparks(q.x + p.x, q.y + p.y + 8, 5, ['#ffffff', '#ffe08a']);
+      if (q.seen.size === q.p.length) { q.seen.clear(); q.won = 160; pop(P.x - 26, P.y - 22, 'BRAVO, CHEF!', 100, '#ffe08a'); toyTune([784, 988, 1175, 1568, 1175, 1568], 0.08); } }
+    q.in = on;
+  },
+  back(B, q, x) {
+    const y = q.y - 6; inkBox(B, '#c8cee4', x - 8, y, q.w * T + 16, 3); q.p.forEach((p, i) => { const k = p.sw ? Math.sin(p.sw * 0.7) * p.sw / 12 : 0, X = x + p.x + k, Y = q.y + p.y, c = ['#e8465a', '#c87838', '#4a4668', '#c8a040'][i % 4], r = 5 + (i % 3); B.ln('#3a3450', x + p.x, y + 2, X, Y, 1); B.R(c, X - 1, Y - 1, 3, 5); inkOval(B, c, X, Y + 9, r + 1, r); B.oval(mixCol(c, '#ffffff', 0.35), X - 1, Y + 8, r - 2, r - 3); if (q.seen.has(i)) B.R('#ffffff', X - 2, Y + 5, 2, 2); });
+  }
+};
+/* a big switch: the lamps over the street go on one after the other, a letter with every third */
+TOY.lights = {
+  set(q) { q.n = 0; q.on = false; q.t = 0; q.all = q.word.length * 3; q.won = 0; },
+  tick(q, s) {
+    if (q.won > 0) q.won--; if (!q.on && !s.dead && Math.abs(s.mid - q.x - 8) < 12 && s.feet > q.y - 40) { q.on = true; q.t = 0; AudioSys.noise(0.08, { filter: 'lowpass', freq: 700, vol: 0.2 }); pop(q.x - 4, q.y - 60, 'CLUNK!', 40, '#ffe08a'); }
+    if (q.on && q.n < q.all && ++q.t % 5 === 0) { q.n++; if (q.n % 3 === 0) { AudioSys.tone([523, 587, 659, 784, 880, 988, 1175, 1319][(q.n / 3 - 1) % 8], 0.3, { type: 'triangle', vol: 0.11 }); } if (q.n === q.all) { q.won = 200; sparks(q.x + q.w * 8, 40, 26, ['#ffe08a', '#ff9ab8', '#8ae0ff']); toyTune([1047, 1319, 1568, 2093], 0.08); } }
+  },
+  back(B, q, x) {
+    const y = q.y; inkBox(B, '#6a6690', x - 4, y - 44, 24, 30); B.R('#ffd35c', x - 1, y - 41, 18, 3); B.R(INK, x + 6, y - 36, 4, 18); if (q.on) { B.ln('#c8c4e0', x + 8, y - 28, x + 8, y - 20, 3); B.disc('#58d86a', x + 8, y - 18, 4); } else { B.ln('#c8c4e0', x + 8, y - 28, x + 8, y - 38, 3); B.disc('#e8364b', x + 8, y - 40, 4); } B.R('#4a4668', x + 5, y - 14, 6, 14); if (!q.on) { const b = y - 66 + (reduced ? 0 : Math.round(Math.sin(frame / 12) * 3)); inkPoly(B, '#ffe04a', [x + 5, b, x + 11, b, x + 11, b + 7, x + 16, b + 7, x + 8, b + 15, x, b + 7, x + 5, b + 7]); }
+    const w = q.w * T, C = ['#ffe08a', '#ff9ab8', '#8ae0ff', '#a8f0b0']; B.hang(B.old ? '#4a4468' : INK, x + 10, 24, x + 10 + w / 2, 24, 9, w / 2 / 12, (X, Y, k) => bulb(X, Y, k)); B.hang(B.old ? '#4a4468' : INK, x + 10 + w / 2, 24, x + 10 + w, 24, 9, w / 2 / 12, (X, Y, k) => bulb(X, Y, k + 12));
+    function bulb(X, Y, k) { const on = k < q.n && !(q.won && (q.won >> 3) % 3 === k % 3); if (on) B.glow(C[k % 4], X, Y + 4, 16, 0.7); B.R(INK, X - 1, Y, 3, 2); B.R(on ? C[k % 4] : '#4a4668', X - 1, Y + 2, 3, 4); }
+    for (let i = 0; i < q.word.length; i++) { const X = x + 34 + i * 42, on = (i + 1) * 3 <= q.n, Y = 38; inkBox(B, on ? '#c02848' : '#3a3058', X - 4, Y - 4, 25, 31); B.R(INK, X + 8, 26, 1, 9); bigText(B, q.word[i], X + (q.word[i] === 'W' ? -1 : 2), Y + 2, on ? '#fff0b0' : '#5a5080', 4); if (on) B.glow('#ff9a8a', X + 8, Y + 11, 30, 0.45); }
+  }
+};
 /* ---- (the end of the places of the longer levels) ---- */
 /* ============================================================
    LITTLE THINGS OF THE FIRST FOUR LEVELS (2026-12-25; the owner: 1-1 to 1-4 were over in a quarter of a minute). Their new middle
@@ -29841,7 +29912,7 @@ function moverLand() {   /* after Kinan's fall this frame: a plank, pulley or bo
   for (const m of L.tw.movers) {
     if (m.off) continue;   /* World 10: a neon sign that is dark holds nothing */
     if (P.x + P.w <= m.x + 1 || P.x >= m.x + m.w - 1) continue;
-    if (P.prevBottom <= m.y + 5 && P.y + P.h >= m.y) { P.y = m.y - P.h; P.vy = 0; P.onGround = true; P.landTile = 7; P.rideM = m; return; }
+    if (P.prevBottom <= m.y + 5 && P.y + P.h >= m.y) { P.y = m.y - P.h; P.vy = 0; P.onGround = true; P.landTile = 7; if (m.look === 'brolly') { P.landTile = 6; m.hit = 16; return; } P.rideM = m; return; }   /* (brolly, 1-8: a patio umbrella throws him up like a trampoline) */
   }
 }
 /* World 9: a zip line. In the air, Kinan's hands catch a cable when his head reaches it; he slides down it (faster and

@@ -1398,7 +1398,7 @@ window.KV_LOOKS.w01 = function (K) {
     '1-8': {
       ground: '#443e62', top: '#c4bcd8', brick: '#c85a5a', sky: duskSky, air: ['fly', '#ffe08a', '#ffb0d0'],
       layers: [{ p: 0.08, w: 760, y: 40, h: 154, paint: aveFar }, { p: 0.28, w: 1050, y: -10, h: 204, paint: aveMain }, { p: 0.5, w: 960, y: 30, h: 164, paint: aveNear }],
-      tile: avenue, caps: ['#c4bcd8', '#ffffff', '#3a3458', 6], dress: dress18, under: { w: 500, paint: subwayUnder }, spring: ['#ff9ab8', '#fff0dc', '#6a608c']
+      tile: avenue, caps: ['#c4bcd8', '#ffffff', '#3a3458', 6], dress: later(dress18, 189, 108), under: { w: 500, paint: subwayUnder }, spring: ['#ff9ab8', '#fff0dc', '#6a608c']
     },
     '1-fort': {
       ground: '#7e5432', top: '#8ac048', brick: '#c8703c', sky: goldSky, drip: true, air: ['leaf', '#f0a03c', '#e8703a', '#f6cf5a'],

@@ -72,7 +72,7 @@ export async function explore(page: Page, id: string, c0: number, c1: number): P
     const S = (n: number, h: H): boolean => { for (let i = 0; i < n; i++) { P.inv = 9e9; P.hp = P.max; k.step(1, i ? { ...h, tapJump: false, tapFire: false } : h); if (P.dead || P.y > 222) return false; if (P.onGround) note(); } return true; };
     const N: H = { right: false, left: false, jump: false, down: false }, R: H = { ...N, right: true }, Lf: H = { ...N, left: true }, up = { jump: true, tapJump: true }, hold = { jump: true };
     k.place(a0 * 16 + 3, 160); S(20, N);
-    const boards = [...L.boards].map(at), slabs = [...L.slabs.keys()].map(at), springs: number[][] = []; L.g.forEach((t, g) => { if (t === 6) springs.push(at(g)); });
+    const boards = [...L.boards].map(at), slabs = [...L.slabs.keys()].map(at), springs: number[][] = []; L.g.forEach((t, g) => { if (t === 6) springs.push(at(g)); }); for (const m of L.tw.movers) if (m.look === 'brolly') springs.push([Math.floor(m.x / 16) + 1, Math.floor(m.y / 16)]);
     const near = (list: number[][], x: number, y: number, d: number): boolean => list.some(([a, b]) => Math.abs(a - x) <= d && Math.abs(b - y) <= 3), gifts = Object.keys(L.gifts).map(Number);
     while (q.length) {
       const [x, y] = q.shift() as number[], tx = Math.floor((x + 5) / 16), ty = Math.floor((y + P.h - 1) / 16), go: (() => boolean)[] = [];
