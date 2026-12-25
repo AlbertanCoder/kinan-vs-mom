@@ -37,7 +37,8 @@ const CASTLES: { id: string; own: string; sec: [number, number] }[] = [
   { id: '2-castle', own: 'bigbell', sec: [36, 80] },
   { id: '3-castle', own: 'signs', sec: [36, 80] },
   { id: '4-castle', own: 'plates', sec: [38, 90] },
-  { id: '5-castle', own: 'rodeo', sec: [36, 90] }
+  { id: '5-castle', own: 'rodeo', sec: [36, 90] },
+  { id: '6-castle', own: 'bones', sec: [38, 90] }
 ];
 
 for (const c of CASTLES) {
@@ -139,4 +140,21 @@ test('5-castle: on his back the song plays; leaning against his bucking keeps Ki
     a = w.until((q: Any) => q.xf.bale != null); const f0 = X.falls; for (n = 0; n < 200 && X.falls === f0; n++) k.step(1, {}); out.hay = X.falls - f0; a = w.until((q: Any) => q.xf.bale != null); a = w.until((q: Any) => q.xf.bale == null); out.over = X.falls - f0 - 1; return out; });
   const say = JSON.stringify(r); expect(r.wild, say).toEqual({ on: false, hearts: 3 }); expect(r.on, say).toBe(true); expect(r.fall, say).toMatchObject({ hearts: 3, falls: 1 }); expect(r.fall.n, say).toBeGreaterThan(80); expect(r.fall.song, say).toBeGreaterThan(60);
   expect(r.again, say).toEqual({ on: true, song: true }); expect(r.song, say).toEqual({ phase: 2, falls: 1, hearts: 3 }); expect(r.hay, say).toBe(1); expect(r.over, say).toBe(0);
+});
+
+test('6-castle: a thrown bone makes him forget everything and fetch it; only while he gnaws the wire can be plugged in; too late, and the next bone comes; the baby dino gives its bone back', async ({ page }) => {
+  test.setTimeout(60_000); await open(page);
+  const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, out: Any = {}; w.begin('6-castle'); const A = k.petWorld().L.arena, X = A.xf, b = A.boss, mid = (A.gateL + A.gateR + 1) * 8, still = () => { A.shots.length = 0; A.marks = []; A.ring = null; };
+    const bone = (x: number) => { X.bone = { x, y: A.floorY, vx: 0, vy: 0, st: 'lie', t: 0, up: false, cool: 0 }; X.got = false; }, on = () => { k.place(b.x + b.w / 2 - 5, b.y - 40); for (let i = 0; i < 40; i++) { k.step(1, {}); if (k.arenaInfo().vy < -4) break; } };
+    /* the old way: he only bounces */
+    b.x = mid + 60; w.quiet(300); on(); let a = k.arenaInfo(); out.head = { n: a.xf.n, phase: a.boss.phase, hearts: a.hp };
+    /* walk into a bone, look to the right, kick: he drops what he is about to do and runs for it */
+    k.place(mid - 60, A.floorY - 18); bone(mid - 30); w.quiet(300); for (let i = 0; i < 60 && !X.got; i++) w.key({ right: true }); out.got = X.got; k.step(12, {}); b.state = 'windup'; b.cur = 'wave'; b.t = 40; b.feintAt = 0; w.key({ kick: true }); for (let i = 0; i < 30 && b.state !== 'fetch'; i++) k.step(1, {}); out.fetch = b.state;
+    for (let i = 0; i < 200 && b.state !== 'gnaw'; i++) k.step(1, {}); out.gnaw = b.state; still(); on(); out.one = X.n;
+    /* he gnaws and nobody comes: all eaten, nothing lost, and another bone comes by itself */
+    still(); b.x = mid + 40; b.state = 'pace'; b.t = 200; k.place(mid - 100, A.floorY - 18); bone(mid + 40); X.bone.st = 'fly'; X.bone.t = 20; for (let i = 0; i < 200 && b.state !== 'gnaw'; i++) k.step(1, {}); for (let i = 0; i < 400 && b.state === 'gnaw'; i++) k.step(1, {}); a = k.arenaInfo(); out.late = { n: X.n, bone: a.xf.bone, hearts: a.hp }; a = w.until((q: Any) => q.xf.bone != null, 900); out.next = !!a.xf.bone;
+    /* the last round: a bone nobody takes goes with the baby dino, and a touch brings it back */
+    a = w.until((q: Any) => q.boss.phase === 3 && q.boss.state === 'pace'); out.last = a.boss.phase; k.step(4, {}); still(); b.x = mid - 160; w.quiet(2000); k.place(mid + 110, A.floorY - 18); bone(mid + 60); for (let i = 0; i < 600 && k.arenaInfo().xf.baby !== 'go'; i++) k.step(1, {}); out.baby = k.arenaInfo().xf.baby; const hp = k.arenaInfo().hp; for (let i = 0; i < 300 && !X.got; i++) { const d = X.baby ? X.baby.f.x - k.arenaInfo().px : 0; w.key({ left: d < 0, right: d > 0 }); } out.back = { got: X.got, lost: hp - k.arenaInfo().hp }; return out; });
+  const say = JSON.stringify(r); expect(r.head, say).toEqual({ n: 0, phase: 1, hearts: 3 }); expect(r.got, say).toBe(true); expect(r.fetch, say).toBe('fetch'); expect(r.gnaw, say).toBe('gnaw'); expect(r.one, say).toBe(1);
+  expect(r.late, say).toEqual({ n: 1, bone: null, hearts: 3 }); expect(r.next, say).toBe(true); expect(r.last, say).toBe(3); expect(r.baby, say).toBe('go'); expect(r.back, say).toEqual({ got: true, lost: 0 });
 });

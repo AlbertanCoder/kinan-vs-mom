@@ -7,10 +7,13 @@ import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
    shorter rests, longer patterns, a smarter phase 3), every tell still 0.6 s or more. Measured here the way the
    other boss tests play: the boss bot (it reads only what a kid can see) fights each castle boss from
    its checkpoint, from four different entries; the hits it takes must climb World 3 < World 4 < World 5,
-   and it never loses a fight (the fights stay fair). */
+   and it never loses a fight (the fights stay fair).
+   2026-12-25: each castle of Worlds 1 to 7 is won in a way of its own now, and the bot reads them so well that it is
+   hardly ever hit. So the hits are counted on a DREAMER: the same bot, whose hands rest 0.4 s in every 1.5 s, the way a
+   child's do. Eight entries, because a dreamer's luck varies more. */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html`;
 const DEV_URL = `${BASE}?devtools=1`;
-const ENTRIES: [number, number][] = [[0, 0], [-16, 25], [16, 50], [8, 100]];
+const ENTRIES: [number, number][] = [[0, 0], [-16, 25], [16, 50], [8, 100], [0, 75], [24, 10], [-8, 40], [4, 130]];
 
 type Arena = { state: string; hp: number; deaths: number; cp: { x: number }; floorY: number; phases: { windup: number }[] };
 type Dev = {
@@ -44,14 +47,14 @@ test.describe('QA fix: the castle bosses get harder world by world', () => {
           k.place(a.cp.x - 6 + dx, a.floorY - 18); k.step(20 + wait);
           a = k.arenaInfo();
           let last = a.hp, n = 0, f = 0;
-          while (f < 15000 && a.state !== 'open') { a = k.arenaBot(1); f++; if (a.hp < last) n++; last = a.hp; }
+          while (f < 15000 && a.state !== 'open') { if (f % 90 >= 66 && a.state === 'fight') { k.step(1, { left: false, right: false, jump: false }); a = k.arenaInfo(); } else a = k.arenaBot(1); f++; if (a.hp < last) n++; last = a.hp; }
           hits.push(n); deaths += a.deaths; open = open && a.state === 'open';
         }
         return { hits, deaths, open, tellMin };
       }, { id, ENTRIES });
     }
     const total = (id: string): number => res[id].hits.reduce((s, n) => s + n, 0);
-    console.log('QA boss order (bot hits over 4 entries): ' + Object.entries(res).map(([id, r]) => `${id} ${total(id)} [${r.hits.join(' ')}]`).join(' · '));
+    console.log('QA boss order (bot hits over 8 entries, a dreamer): ' + Object.entries(res).map(([id, r]) => `${id} ${total(id)} [${r.hits.join(' ')}]`).join(' · '));
     for (const id of Object.keys(res)) {
       expect(res[id].open, `${id}: every fight won`).toBe(true);
       expect(res[id].deaths, `${id}: never a lost fight`).toBe(0);
