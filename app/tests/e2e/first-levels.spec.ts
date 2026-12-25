@@ -7,7 +7,8 @@ const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtoo
 /* the new part of each level: its first and its last column (docs/LEVEL-AUTHORING.md, "The first four levels") */
 const NEW: { id: string; from: number; to: number; cols: number }[] = [
   { id: '1-1', from: 87, to: 286, cols: 335 },
-  { id: '1-2', from: 107, to: 282, cols: 338 }
+  { id: '1-2', from: 107, to: 282, cols: 338 },
+  { id: '1-3', from: 109, to: 243, cols: 297 }
 ];
 
 type P0 = { x: number; y: number; w: number; h: number; vx: number; vy: number; hp: number; max: number; inv: number; dead: number; onGround: boolean; springy: boolean; slam: unknown };

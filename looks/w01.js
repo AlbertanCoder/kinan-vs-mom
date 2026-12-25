@@ -707,11 +707,11 @@ window.KV_LOOKS.w01 = function (K) {
     { at: [84, 10, 85, 11], m: [2, 26, 1, 0], paint: chair3(1) }, { at: [98, 10, 99, 11], m: [2, 26, 1, 0], paint: chair3(0) },
     { at: [87, 8, 96, 8], m: [4, 0, 4, 48], paint(P, w) {   /* the kitchen table and its cloth */
       legs(P, [6, 150], 12, 52, '#c08a5a'); P.R(OUT, -4, 0, w + 8, 10); P.R('#d89a60', -3, 1, w + 6, 8); P.R('#fff0c8', -3, 1, w + 6, 1); P.R(OUT, 11, 0, 138, 18); for (let x = 12; x < 148; x += 8) for (let y = 1; y < 17; y += 5) { const c = ((x - 4) / 8 + (y - 1) / 5) % 2 ? '#d8564a' : '#fff6ea'; P.R(c, x, y, Math.min(8, 148 - x), Math.min(5, 17 - y)); } P.R('#ffffff', 12, 1, 136, 1); P.R('rgba(90,20,40,.25)', 12, 14, 136, 3); for (let x = 12; x < 148; x += 8) P.poly('#fff6ea', [x, 17, x + 8, 17, x + 4, 22]); } },
-    { at: [114, 4, 118, 11], m: [2, 0, 2, 0], paint(P, w, h) {   /* THE FRIDGE */
+    { at: [249, 4, 253, 11], m: [2, 0, 2, 0], paint(P, w, h) {   /* THE FRIDGE */
       const c = '#8ad0c8'; P.round(OUT, -2, 0, w + 4, h); P.round(c, -1, 1, w + 2, h - 5); P.R('#e8fffa', 1, 1, w - 2, 2); P.R(lit(c, 0.4), 0, 4, 3, h - 12); P.R(lit(c, -0.22), w - 6, 4, 6, h - 10); P.R(lit(c, -0.5), 0, 38, w, 2); P.R(lit(c, 0.4), 0, 40, w, 1); for (const [y, l] of [[14, 16], [48, 30]]) { P.R(OUT, 7, y, 6, l); P.R('#f0f6fa', 8, y + 1, 4, l - 2); P.R('#a8b8c4', 11, y + 1, 1, l - 2); } P.R(OUT, 0, h - 5, w, 5); P.R('#3a3a4c', 2, h - 5, w - 4, 4);
       P.R('rgba(20,40,60,.3)', 31, 53, 32, 27); P.R('#fff8ea', 30, 51, 32, 27); P.disc('#ffd35c', 38, 58, 3); P.R('#7ac050', 30, 71, 32, 7); P.R('#d8564a', 44, 63, 5, 7); P.R('#c8906a', 45, 59, 4, 4); P.R('#8a58b8', 52, 61, 6, 9); P.R('#c8906a', 53, 57, 4, 4); P.disc('#d8465a', 46, 50, 2);   /* his drawing: him and Mom */
       P.R('#fff2a8', 22, 90, 16, 16); P.R('#c89a4a', 24, 94, 11, 1); P.R('#c89a4a', 24, 97, 9, 1); P.R('#c89a4a', 24, 100, 11, 1); P.disc('#4a86c8', 30, 90, 2); for (const [x, y, c, s] of [[50, 88, '#e8564a', 'K'], [58, 92, '#4a86c8', 'I'], [64, 87, '#ffb03c', 'N']]) P.big(s, x, y, c); P.disc('#ff8a3c', 24, 22, 4); P.R('#3f8a4a', 23, 16, 2, 3); P.star('#ffd35c', 60, 20, 4); } },
-    { at: [120, 8, 125, 11], m: [3, 0, 3, 0], paint(P, w, h) { counter(P, w, h, '#d8785a'); } }
+    { at: [255, 8, 260, 11], m: [3, 0, 3, 0], paint(P, w, h) { counter(P, w, h, '#d8785a'); } }
   ];
   function chair3(l) { return (P) => { const x = l ? -2 : 26; P.R(OUT, x, -26, 7, 27); P.R('#4a9a98', x + 1, -25, 5, 26); P.R('#a0e0d4', x + 1, -25, 1, 26); P.R(OUT, -2, 0, 35, 9); P.R('#4a9a98', -1, 1, 33, 7); P.R('#a0e0d4', -1, 1, 33, 1); P.R('#d8564a', 1, 1, 29, 3); P.R('#ff9a80', 1, 1, 29, 1); legs(P, [1, 26], 9, 23, '#4a9a98'); P.R('#2f6a70', 5, 18, 21, 2); }; }
   function pantry(P, w, h) {   /* under the kitchen: the cold cellar */
@@ -723,6 +723,117 @@ window.KV_LOOKS.w01 = function (K) {
     for (const [x, y] of [[180, 100], [214, 100], [448, 90], [40, 220], [330, 210], [366, 210]]) { P.oval(OUT, x + 14, y + 12, 16, 15); P.oval('#a86a3c', x + 14, y + 12, 14, 13); P.oval('#c88a50', x + 12, y + 9, 9, 8); P.R('#6a6a88', x, y + 4, 28, 2); P.R('#6a6a88', x, y + 17, 28, 2); } P.text('PICKLES', 190, 178, '#e8d8b0'); P.text('DO NOT EAT MOM', 44, 22, '#e8d8b0');
     for (let i = 0; i < 14; i++) { const x = r(w), y = 300 + r(100); P.oval('#120e26', x, y, 9, 7); P.oval('#c89a6a', x, y - 1, 8, 6); P.R('#8a6440', x - 3, y - 2, 1, 1); P.R('#8a6440', x + 2, y, 1, 1); }
   }
+
+  /* ---- 1-3, the middle (2026-12-25): the tall cupboard, the dough, the birthday cake, the milk. Columns 109 to 243 ---- */
+  /* a cookie jar; o: what is in it */
+  function jar(P, x, y, w, h, c, s) {
+    P.R(OUT, x - 1, y - h - 1, w + 2, h + 1); P.R('#dff0f0', x, y - h, w, h); for (let q = 0; q < w * h / 26; q++) { const a = x + 2 + (q * 7) % (w - 6), b = y - 5 - (q * 5) % (h - 8); P.R(lit(c, -0.35), a, b + 3, 4, 1); P.R(c, a, b, 4, 3); P.R(lit(c, 0.4), a, b, 2, 1); } P.R('rgba(255,255,255,.65)', x + 2, y - h + 2, 1, h - 5); P.R(OUT, x - 2, y - h - 6, w + 4, 6); P.R('#d8564a', x - 1, y - h - 5, w + 2, 4); P.R('#ff9a80', x - 1, y - h - 5, w + 2, 1); P.R(OUT, x + w / 2 - 2, y - h - 9, 5, 4); P.R('#ffd98a', x + w / 2 - 1, y - h - 8, 3, 3);
+    if (s) { const l = s.length * 4 - 1; P.R('#fff8ea', x + ((w - l) >> 1) - 2, y - (h >> 1) - 5, l + 4, 9); P.text(s, x + ((w - l) >> 1), y - (h >> 1) - 3, '#8a3a2a'); }
+  }
+  /* a drawer pulled out: its box, its front with a handle, and something looking out of it */
+  const drawer = (c, f) => (P, w, h) => { if (f) f(P, w); for (let y = 0; y < h; y += 32) { const q = lit(c, y ? -0.18 : 0); P.R(OUT, -3, y, w + 5, 32); P.R(q, -2, y + 1, w + 3, 30); P.R(lit(q, 0.45), -2, y + 1, w + 3, 2); P.R(lit(q, 0.2), -2, y + 3, w + 3, 2); P.R(lit(q, -0.25), 2, y + 8, w - 5, 19); P.R(lit(q, 0.12), 3, y + 9, w - 7, 17); P.R(lit(q, -0.4), -2, y + 29, w + 3, 2); P.R(OUT, w / 2 - 9, y + 14, 18, 6); P.R('#ffd98a', w / 2 - 8, y + 15, 16, 3); P.R('#fff4c8', w / 2 - 8, y + 15, 16, 1); } };
+  const whisk = (P, x, y) => { P.R(OUT, x - 1, y - 8, 4, 9); P.R('#c8784a', x, y - 8, 2, 9); P.oval(OUT, x + 1, y - 15, 6, 9); P.oval('#6a4a4a', x + 1, y - 15, 5, 8); for (const q of [-4, -1, 2, 5]) P.R('#e0e8f0', x + q, y - 21 + Math.abs(q - 1), 1, 13 - Math.abs(q - 1)); }, spoon = (P, x, y, c) => { P.R(OUT, x - 1, y - 14, 4, 15); P.R(c, x, y - 14, 2, 15); P.oval(OUT, x + 1, y - 18, 5, 6); P.oval(c, x + 1, y - 18, 4, 5); P.oval(lit(c, -0.25), x + 1, y - 17, 2, 3); };
+  function tallCupboard(P, w, h) {   /* columns 119 to 138, rows 6 to 11: its foot is hollow from column 129 on */
+    const c = '#4f9a8e'; P.R(OUT, -1, 6, w + 2, 58); P.R(c, 0, 7, w, 56); P.R(OUT, -1, 63, 162, 33); P.R(c, 0, 63, 160, 32); P.R(lit(c, -0.6), 0, 90, 160, 6);
+    for (let k = 0; k < 5; k++) { const x = 4 + k * 63, W = 58; P.R(lit(c, -0.35), x, 12, W, 46); P.R(lit(c, 0.12), x + 1, 13, W - 2, 44); P.R(lit(c, -0.16), x + 5, 18, W - 10, 34); P.R(lit(c, 0.3), x + 5, 18, W - 10, 1); P.star('#ffe6a0', x + W / 2, 34, 4); for (const q of [-12, 12]) P.disc('#ff9a80', x + W / 2 + q, 35, 2); P.R(OUT, x + (k % 2 ? 2 : W - 5), 30, 4, 9); P.R('#ffd98a', x + (k % 2 ? 3 : W - 4), 31, 2, 7); }
+    for (let k = 0; k < 3; k++) { const x = 4 + k * 52; P.R(lit(c, -0.35), x, 67, 46, 20); P.R(lit(c, 0.08), x + 1, 68, 44, 18); P.R(OUT, x + 16, 74, 14, 5); P.R('#ffd98a', x + 17, 75, 12, 3); }
+    /* the mouse's kitchen in the hollow foot */
+    P.R(OUT, 160, 63, w - 160, 33); P.fadeV(161, 64, w - 161, 32, ['#4a2a34', '#7a4a3c', '#96604a'], 4); P.R('rgba(20,8,30,.4)', 161, 64, w - 161, 3); P.glow('#ffc46a', 214, 80, 46, 0.7, 24);
+    for (let x = 164; x < w - 4; x += 12) { P.R('rgba(255,220,170,.16)', x, 66, 5, 24); } P.R(OUT, 172, 74, 26, 3); P.R('#d89a5c', 172, 74, 26, 2); for (let q = 0; q < 4; q++) P.R(['#d8564a', '#ffe08a', '#4a86b8', '#fff4dc'][q], 174 + q * 6, 70, 4, 4);
+    P.R(OUT, 238, 79, 24, 3); P.R('#e8b070', 238, 79, 24, 2); P.R(OUT, 248, 82, 3, 13); P.R('#ffe08a', 245, 74, 9, 5); P.R('#e8a03c', 247, 75, 1, 1); P.R('#e8a03c', 251, 76, 2, 1); P.R('#fff', 256, 76, 4, 3); P.R('#fff8ea', 272, 70, 26, 9); P.text('CHEZ', 276, 72, '#8a3a2a'); P.R(OUT, 284, 84, 14, 12); P.R('#d8564a', 285, 85, 12, 11); P.R(OUT, 287, 88, 8, 5); P.R('#ffb03c', 288, 89, 6, 3);
+    P.R(OUT, -3, 0, w + 6, 8); P.R('#f4e8dc', -2, 1, w + 4, 6); P.R('#ffffff', -2, 1, w + 4, 2); P.R('#c0a8a0', -2, 6, w + 4, 1); P.R('rgba(20,8,30,.3)', 0, 8, w, 3);
+  }
+  function mouse(P, t, B) {   /* the cook of the hollow foot: he stirs, and he waves when somebody crawls in */
+    const x = 218, y = 95, near1 = B.P && B.P.y > 165 && Math.abs(near(B, 119 * 16 + x)) < 70, k = B.reduced ? 0 : Math.sin(t / 6), a = '#b8a8b8';
+    P.ln('#e8a0a8', x + 6, y - 2, x + 15, y - 5 + k); P.oval(OUT, x, y - 6, 7, 7); P.oval(a, x, y - 6, 6, 6); P.R('#ffffff', x - 4, y - 8, 7, 7); P.oval(OUT, x - 2, y - 15, 6, 6); P.oval(a, x - 2, y - 15, 5, 5); for (const q of [-6, 3]) { P.disc(OUT, x + q, y - 19, 3); P.disc('#f0b0b8', x + q, y - 19, 2); } P.round('#ffffff', x - 6, y - 26, 10, 6); P.R('#d8d0e0', x - 5, y - 21, 8, 2); P.R(OUT, x - 5, y - 16, 1, 2); P.R(OUT, x - 1, y - 16, 1, 2); P.R('#ff8a9a', x - 8, y - 14, 2, 2);
+    if (near1) { P.ln(a, x - 5, y - 8, x - 11, y - 14 + k * 3, 2); P.R('#ff5a7a', x - 14, y - 26, 2, 2); P.R('#ff5a7a', x - 11, y - 26, 2, 2); P.R('#ff5a7a', x - 14, y - 25, 5, 2); P.R('#ff5a7a', x - 13, y - 23, 3, 1); } else { P.R(OUT, x - 18, y - 8, 11, 8); P.R('#8a94a8', x - 17, y - 7, 9, 7); P.ln('#d89a5c', x - 5, y - 8, x - 13 + k * 2, y - 11, 1); P.R('rgba(255,255,255,.5)', x - 14, y - 14 - (t >> 3) % 4, 2, 2); }
+  }
+  function cupboardTop(P, w) {   /* what stands on the tall cupboard */
+    const Y = 80; P.R('#e8d8c0', 214, 6, 1, 14); P.R('#e8d8c0', 296, 6, 1, 14); jar(P, 6, Y, 26, 34, '#c8844a', ''); jar(P, 40, Y, 22, 26, '#d86a8a', 'JAM'); jar(P, 76, Y, 30, 40, '#b87038', 'NUTS'); P.R(OUT, 150, Y - 30, 18, 30); P.R('#f0a83c', 151, Y - 29, 16, 29); P.R('#fff4dc', 151, Y - 20, 16, 10); P.text('TEA', 154, Y - 18, '#8a3a2a'); jar(P, 176, Y, 28, 32, '#8a5030', ''); jar(P, 252, Y, 26, 30, '#e0a03c', 'OATS'); P.R(OUT, 288, Y - 22, 24, 22); P.R('#4a86b8', 289, Y - 21, 22, 21); P.R('#9ac8f0', 289, Y - 21, 22, 1); P.disc('#fff4dc', 300, Y - 11, 5); P.star('#d8564a', 300, Y - 11, 2);
+    veil(P, 0, 0, w, Y, 'rgba(120,60,40,.18)');
+  }
+  /* the bowl: striped, the dough stands up out of it, and it gives way where he lands */
+  function bowl(P, w, h) {
+    P.poly(OUT, [-6, -1, w + 6, -1, w + 4, 10, w - 10, h, 10, h, -4, 10]); P.poly('#f4f0ea', [-4, 0, w + 4, 0, w + 2, 9, w - 11, h - 1, 11, h - 1, -2, 9]); P.poly('#4a86b8', [-2, 9, w + 2, 9, w - 1, 14, 1, 14]); P.poly('#4a86b8', [3, 18, w - 3, 18, w - 5, 21, 5, 21]); P.poly('rgba(20,40,80,.22)', [w - 18, 0, w + 4, 0, w + 2, 9, w - 11, h - 1, w - 26, h - 1]); P.R('#ffffff', -4, 0, w + 8, 2); P.R('rgba(255,255,255,.8)', 8, 6, 2, 16);
+  }
+  function dough(P, t, B) {
+    const px = near(B, 142 * 16), low = B.P && B.P.springy && B.P.vy < -9.5;
+    for (let x = 0; x < 64; x += 2) { const d = Math.abs(px - x), dip = low && d < 30 ? (1 - d / 30) * 8 : 0, y = Math.round(-Math.sin((x + 2) / 66 * Math.PI) * 8 + dip + (B.reduced ? 0 : Math.sin(t / 18 + x / 9))); P.R(OUT, 16 + x, y - 1, 2, 2); P.R('#f8e4b8', 16 + x, y, 2, 11 - y); P.R('#fff6dc', 16 + x, y, 2, 2); if (x % 14 === 4) P.R('#e0c088', 16 + x, y + 4, 2, 2); }
+    const f = (t % 110) / 110; if (f < 0.6) { const r = Math.round(1 + f * 6); P.oval('#fff6dc', 60, -5, r, r); P.R('#ffffff', 58, -6 - (r >> 1), 1, 1); }
+
+  }
+
+  /* the rail with the pans: they swing and shine when he is up there with them */
+  function panRail(P, w) { P.R(OUT, -4, 0, w + 8, 8); P.R('#e8b068', -3, 1, w + 6, 6); P.R('#ffe6b0', -3, 1, w + 6, 2); P.R('#a87038', -3, 6, w + 6, 1); for (const x of [2, w - 4]) { P.R('#c8b8a8', x, -90, 1, 90); P.disc('#ffd98a', x, 1, 2); } }
+  function pansLive(P, t, B) {
+    const d = near(B, 150 * 16 + 48), up = B.P && B.P.y < 90 && Math.abs(d) < 66;
+    [[10, 8, '#d87a4a'], [32, 6, '#9aa4b8'], [54, 9, '#d8564a'], [78, 7, '#d87a4a']].forEach(([x, r, c], n) => { const a = B.reduced ? 0 : Math.sin(t / (up ? 5 : 26) + n * 1.3) * (up ? 5 : 1.2), X = x + a, Y = 26 + r; P.ln(OUT, x, 7, X, Y - r, 3); P.ln(lit(c, 0.2), x, 7, X, Y - r, 1); P.disc(OUT, X, Y, r + 1); P.disc(c, X, Y, r); P.disc(lit(c, 0.28), X - 2, Y - 2, r * 0.5); P.R('#ffffff', X - r * 0.5, Y - r * 0.6, 2, 2); if (up && (t + n * 13) % 40 < 8) P.star('#fff6c8', X + r - 1, Y - r + 1, 3); });
+    if (up) { const k = (t >> 3) % 2; P.big('CLANG', 104, 14 - k, '#ffe08a', 1, true); }
+  }
+  /* THE BIRTHDAY CAKE */
+  const ICE = ['#ff8a7a', '#ffd35c', '#5ab8e8', '#6ad08a', '#c88af0', '#ffffff'];
+  function layer(P, w, h, c, o) {
+    const r = rnd(o.seed); P.R(OUT, -3, 0, w + 6, h + (o.last ? 0 : 1)); P.R(c, -2, 1, w + 4, h - 1); P.R(lit(c, 0.18), -2, 1, 5, h - 1); P.R(lit(c, -0.16), w - 8, 1, 10, h - 1); if (o.jam) { P.R('#a83c50', -2, o.jam, w + 4, 5); P.R('#e8708a', -2, o.jam, w + 4, 1); P.R('#fff4e0', -2, o.jam + 5, w + 4, 3); }
+    for (let q = 0; q < w * h / 110; q++) { const x = r(w - 6) + 2, y = 16 + r(Math.max(4, h - 20)); P.R(ICE[q % 6], x, y, q % 2 ? 3 : 1, q % 2 ? 1 : 3); }
+    for (let x = -4; x < w + 4; x += 8) { const l = 6 + K.hash(x + 40, o.seed) % (o.drip || 9); P.R(OUT, x, 0, 9, l + 2); P.round('#fff8fc', x, 0, 8, l); P.R('#e8d0e4', x + 6, 3, 2, l - 4); P.R('#ffffff', x + 1, 2, 1, l - 4); } P.R('#ffffff', -4, 0, w + 8, 3); P.R('#f4dcee', -4, 3, w + 8, 2); P.R(OUT, -5, -1, w + 10, 1);
+    if (o.beads) for (let x = 2; x < w - 2; x += 10) { P.disc(OUT, x + 3, h - 4, 4); P.disc(o.beads, x + 3, h - 4, 3); P.R(lit(o.beads, 0.6), x + 2, h - 6, 2, 1); }
+  }
+  function cake1(P, w, h) {
+    layer(P, w, h, '#ffb0c8', { seed: 5, jam: 17, beads: '#fff4e0', last: true });
+    /* the bite: out of its back, with crumbs and tooth marks */
+    P.g.save(); P.g.beginPath(); P.g.rect(496, 14, 110, 20); P.g.clip(); P.poly(OUT, [494, 33, 494, 20, 500, 15, 508, 17, 516, 14, 526, 16, 536, 14, 548, 16, 558, 13, 570, 16, 582, 14, 600, 16, 600, 33]); P.poly('#6a3a2c', [497, 33, 497, 21, 502, 17, 510, 19, 517, 16, 527, 18, 537, 16, 548, 18, 559, 15, 571, 18, 583, 16, 600, 18, 600, 33]); for (let q = 0; q < 26; q++) P.R(q % 3 ? '#8a5038' : '#b8724a', 499 + (q * 17) % 90, 20 + (q * 7) % 11, 2, 1); P.g.restore(); P.R(OUT, 594, 14, 6, 0);
+    for (const [x, y] of [[606, 29], [614, 30], [604, 25], [622, 30]]) { P.R(OUT, x - 1, y - 1, 5, 4); P.R('#ffb0c8', x, y, 3, 2); }
+  }
+  function cake2(P, w, h) { layer(P, w, h, '#fff0d0', { seed: 11, drip: 6, beads: '#ff9ab8' }); P.R('#fff0d0', 146, 14, 158, 10); P.big('HAPPY BIRTHDAY', 150, 15, '#c8465a', 1, true); P.big('KINAN', 264, 15, '#3f7ac8', 1, true); P.star('#ff8a3c', 140, 18, 3); P.star('#ff8a3c', 308, 18, 3); }
+  function cake3(P, w, h) { layer(P, w, h, '#a8dce8', { seed: 23, beads: '#fff4e0' }); for (let x = 14; x < w; x += 30) { P.disc(OUT, x, 22, 5); P.disc('#d8465a', x, 22, 4); P.R('#ff9aa8', x - 2, 20, 2, 1); P.ln('#5a9a5a', x, 18, x + 3, 14); } }
+  function cakeRoom(P, w) {   /* columns 159 to 208 */
+    P.R('#e8d8c0', 14, -8, 1, 30); P.R('#e8d8c0', 106, -8, 1, 30); P.R(OUT, 4, 20, 114, 54); P.R('#fff8ea', 5, 21, 112, 52); P.R('#d8465a', 8, 24, 106, 2); P.R('#d8465a', 8, 68, 106, 2); P.big('DO NOT', 40, 30, '#c8303c', 1, true); P.big('TOUCH!', 26, 41, '#c8303c', 2, true); P.text('MOM', 52, 60, '#5a3a78'); P.R('#ff5a7a', 68, 60, 2, 2); P.R('#ff5a7a', 71, 60, 2, 2); P.R('#ff5a7a', 68, 61, 5, 2); P.R('#ff5a7a', 69, 63, 3, 1); P.R('#ff5a7a', 70, 64, 1, 1);
+    P.glow('#ffe6a0', 400, 70, 190, 0.45); balloon(P, 158, 70, '#5ab8e8', 60); balloon(P, 176, 58, '#ff8a7a', 70); balloon(P, 646, 60, '#6ad08a', 70); balloon(P, 666, 74, '#ffd35c', 60); balloon(P, 684, 56, '#c88af0', 72);
+    P.hang('#fff4dc', 130, 4, 400, 6, 20, 18, (x, y, k) => { P.poly(ICE[k % 5], [x - 5, y, x + 6, y, x, y + 11]); }); P.hang('#fff4dc', 400, 6, 700, 4, 20, 18, (x, y, k) => { P.poly(ICE[(k + 2) % 5], [x - 5, y, x + 6, y, x, y + 11]); });
+    /* the stand under the cake, a pile of plates and forks behind it */
+    P.R(OUT, 96, 186, 612, 6); P.R('#e8f0f4', 97, 187, 610, 4); P.R('#ffffff', 97, 187, 610, 1); for (let q = 0; q < 7; q++) { P.oval(OUT, 744, 190 - q * 5, 21, 4); P.oval(q % 2 ? '#fff8ea' : '#ffd0dc', 744, 189 - q * 5, 20, 3); P.R('#ffffff', 732, 188 - q * 5, 14, 1); } for (const q of [724, 731, 758]) { P.R(OUT, q - 1, 128, 5, 30); P.R('#d0dae8', q, 129, 3, 29); P.R('#d0dae8', q - 2, 124, 1, 8); P.R('#d0dae8', q + 1, 122, 1, 8); P.R('#d0dae8', q + 4, 124, 1, 8); }
+    for (const x of [352, 416]) { P.R(OUT, x - 1, 45, 18, 51); }   /* (the two big candles: cakeLive) */
+  }
+  const CK = { a: 0 };
+  function cakeLive(P, t, B) {   /* the two big candles light up for him when he is on the cake's top */
+    const on = B.P && B.P.y < 98 && Math.abs(near(B, 159 * 16 + 392)) < 170; CK.a = Math.max(0, Math.min(1, CK.a + (on ? 0.06 : -0.03)));
+    for (const [x, c, n] of [[352, '#5ab8e8', 0], [416, '#ff8a7a', 1]]) {
+      P.R(OUT, x - 1, 45, 18, 51); P.R(c, x, 46, 16, 50); P.R(lit(c, 0.45), x, 46, 3, 50); P.R(lit(c, -0.25), x + 13, 46, 3, 50); for (let q = 52; q < 94; q += 9) P.poly('rgba(255,255,255,.55)', [x, q + 5, x + 16, q, x + 16, q + 3, x, q + 8]); P.R(OUT, x + 2, 52, 13, 17); P.R('#fff8ea', x + 3, 53, 11, 15); P.big('1', x + 6, 57, '#c8303c', 1, true); P.R(OUT, x + 7, 39, 2, 7); P.R('#fff8fc', x + 1, 46, 14, 3); P.R('#fff8fc', x + 2, 49, 3, 4); P.R('#fff8fc', x + 10, 49, 3, 6);
+      const a = CK.a, h = Math.round((10 + Math.sin(t / 5 + n * 2) * 2) * a); if (h > 1) { if (!B.lite) { P.g.globalAlpha = 0.22 * a; P.disc('#ffd98a', x + 8, 34, 22); P.g.globalAlpha = 0.3 * a; P.disc('#ffe6a0', x + 8, 34, 13); P.g.globalAlpha = 1; } P.oval('#ff8a2c', x + 8, 40 - h * 0.6, 4 * a, h * 0.8); P.oval('#ffd35c', x + 8, 41 - h * 0.45, 3 * a, h * 0.55); P.R('#fffbe0', x + 7, 41 - h * 0.4, 2, h * 0.4); }
+    }
+    if (CK.a > 0.9) for (let q = 0; q < 10; q++) { const f = ((t + q * 17) % 90) / 90, x = 300 + (q * 53) % 190; P.R(ICE[q % 5], x + Math.sin(f * 9 + q) * 4, 6 + f * 74, 2, 3); }
+  }
+  /* THE MILK LAKE */
+  function milkRoom(P, w) {   /* columns 209 to 243 */
+    /* a cereal box as tall as a house, a spoon, the open fridge light on the way */
+    P.R(OUT, 26, 50, 72, 142); P.R('#e8a03c', 27, 51, 70, 140); P.R('#ffd98a', 27, 51, 70, 2); P.R('#b86c28', 89, 53, 8, 138); P.R('#d8464a', 31, 60, 56, 26); P.big('MOON', 45, 63, '#fff8ea', 1, true); P.big('RINGS', 41, 74, '#ffe08a', 1, true); P.oval(OUT, 59, 134, 25, 19); P.oval('#5ab8e8', 59, 134, 24, 18); P.oval('#fffdf4', 59, 131, 20, 11); for (const [x, y, c] of [[48, 130, '#ff8a7a'], [60, 127, '#ffd35c'], [70, 132, '#6ad08a'], [57, 135, '#c88af0']]) { P.disc(c, x, y, 4); P.disc('#fffdf4', x, y, 1); } P.text('WITH A STAR', 38, 164, '#8a3a2a'); P.text('IN EVERY BOX', 36, 171, '#8a3a2a'); P.star('#fff8ea', 59, 100, 6);
+    P.ln(OUT, 440, 188, 520, 74, 9); P.ln('#c8d4e0', 440, 188, 520, 74, 6); P.ln('#ffffff', 438, 187, 518, 73, 1); P.oval(OUT, 528, 60, 15, 22); P.oval('#c8d4e0', 528, 60, 13, 20); P.oval('#f0f6fc', 525, 56, 7, 13); P.R('#ffffff', 520, 48, 3, 9);
+    P.glow('#dff4ff', 220, 150, 120, 0.3, 70);
+    /* what was spilt */
+    P.oval('rgba(20,8,30,.25)', 150, 192, 70, 5); P.oval('#fffdf4', 164, 190, 52, 4); P.oval('#fffdf4', 268, 190, 46, 4); P.oval('#fffdf4', 380, 190, 30, 3); for (const [x, c] of [[96, '#ff8a7a'], [132, '#ffd35c'], [286, '#6ad08a'], [392, '#c88af0'], [408, '#5ab8e8']]) { P.disc(OUT, x, 186, 6); P.disc(c, x, 186, 5); P.disc('#7a4a3c', x, 186, 1); P.R('#ffffff', x - 3, 183, 2, 1); }
+  }
+  function milkLive(P, t, B) {   /* the milk itself, in the two holes; rings float on it */
+    for (const [x0, n] of [[112, 0], [304, 1]]) { P.g.save(); P.g.beginPath(); P.g.rect(x0, 192, 48, 60); P.g.clip(); for (let x = 0; x < 48; x += 2) { const y = 203 + Math.round(Math.sin(t / 17 + x / 7 + n * 2) * 2); P.R('#ffffff', x0 + x, y, 2, 2); P.R('#f4f0fa', x0 + x, y + 2, 2, 8); P.R('#d8d0ea', x0 + x, y + 10, 2, 50); } for (let q = 0; q < 2; q++) { const x = x0 + 12 + q * 22 + Math.sin(t / 40 + q * 3 + n) * 4, y = 202 + Math.sin(t / 17 + (12 + q * 22) / 7 + n * 2) * 2, c = [['#ff8a7a', '#ffd35c'], ['#5ab8e8', '#6ad08a']][n][q]; P.oval(OUT, x, y, 7, 4); P.oval(c, x, y, 6, 3); P.oval('#f4f0fa', x, y, 2, 1); } P.g.restore(); }
+    for (let q = 0; q < 5; q++) { const f = ((t + q * 9) % 45) / 45; P.R('#ffffff', 172 - f * 14, 178 + f * f * 26, 3, 4); }   /* still pouring */
+  }
+  function milkCarton(P, w, h) {
+    P.poly(OUT, [-10, 8, 2, -1, w + 1, -1, w + 1, h, 2, h, -10, h - 8]); P.poly('#f4f8ff', [-8, 9, 3, 1, 14, 1, 14, h - 1, 3, h - 1, -8, h - 9]); P.R('#f4f8ff', 13, 0, w - 13, h - 1); P.R('#4a86c8', 14, 0, 10, h - 1); P.R('#9ac8f0', 14, 0, 2, h - 1); P.R('#ffffff', 2, 0, w - 2, 1); P.R('#c8d0e8', 24, h - 5, w - 24, 4); P.R(OUT, 26, 7, 32, 17); P.R('#8ad08a', 27, 8, 30, 15); P.R('#ffffff', 34, 11, 13, 7); P.R(OUT, 37, 11, 4, 3); P.R(OUT, 43, 14, 3, 3); P.R('#ffffff', 47, 9, 6, 6); P.R(OUT, 51, 10, 1, 1); P.R('#ffb0b8', 51, 13, 3, 2); for (const q of [35, 38, 43, 46]) P.R('#ffffff', q, 18, 1, 3); P.ln('#f4f8ff', -8, 16, -12, 13, 4);
+  }
+  const cerealBox = (P, w, h) => { P.R(OUT, -2, -1, w + 4, h + 1); P.R('#58a878', -1, 0, w + 2, h); P.R('#a8e0b8', -1, 0, w + 2, 2); P.R('#3a7a58', w - 5, 2, 6, h - 2); P.R('#fff8ea', 3, 8, 21, 9); P.text('OATS', 6, 10, '#3a6a48'); P.disc('#ffe08a', 13, 24, 5); P.R(OUT, 11, 23, 1, 1); P.R(OUT, 15, 23, 1, 1); P.R(OUT, 11, 26, 5, 1); };
+  const cookieTin = (P, w, h) => { P.R(OUT, -2, -2, w + 4, 6); P.R('#c8465a', -1, -1, w + 2, 4); P.R('#ff9aa8', -1, -1, w + 2, 1); P.R(OUT, -1, 4, w + 2, 12); P.R('#d8564a', 0, 4, w, 11); P.R('#fff8ea', 0, 7, w, 5); P.text('COOKIES', 3, 7, '#8a3a2a'); };
+  const dress13b = [
+    { at: [119, 1, 138, 5], deco: true, m: [0, 16, 0, 0], paint: cupboardTop },
+    { at: [113, 10, 115, 11], m: [4, 24, 3, 0], paint: drawer('#e0a04a', (P) => { spoon(P, 9, 0, '#d89a5c'); whisk(P, 28, 0); P.poly('#d8564a', [36, 0, 47, 0, 45, 9, 39, 6]); }) },
+    { at: [116, 8, 118, 11], m: [4, 24, 3, 0], paint: drawer('#d8785a', (P) => { P.R(OUT, 6, -9, 14, 10); P.R('#fff4dc', 7, -8, 12, 9); P.R('#4a86b8', 7, -6, 12, 2); spoon(P, 34, 0, '#c8d4e0'); }) },
+    { at: [119, 6, 138, 11], m: [3, 0, 3, 0], paint: tallCupboard, live: mouse },
+    { at: [126, 5, 127, 5], m: [2, 2, 2, 0], paint: cookieTin },
+    { at: [141, 10, 146, 11], m: [6, 16, 6, 0], paint: bowl, live: dough },
+    { at: [150, 5, 155, 5], m: [4, 90, 4, 0], paint: panRail, live: pansLive },
+    { at: [159, 0, 208, 11], deco: true, m: [4, 8, 4, 0], paint: cakeRoom, live: cakeLive },
+    { at: [166, 10, 202, 11], m: [5, 1, 30, 0], paint: cake1 }, { at: [171, 8, 197, 9], m: [5, 1, 5, 0], paint: cake2 }, { at: [176, 6, 192, 7], m: [5, 1, 5, 0], paint: cake3 },
+    { at: [209, 0, 243, 14], deco: true, m: [4, 0, 4, 0], paint: milkRoom, live: milkLive },
+    { at: [220, 10, 223, 11], m: [14, 1, 2, 0], paint: milkCarton }, { at: [236, 10, 237, 11], m: [2, 1, 2, 0], paint: cerealBox }
+  ];
 
   /* ======================= 1-4 BRICK CITY: the basement, a paper sky and a city of toy bricks ======================= */
   const BR = ['#d8404a', '#f0b83c', '#3f8ad0', '#4aa85c', '#e8783c', '#a868c8', '#e8e4f0'];
@@ -1142,7 +1253,7 @@ window.KV_LOOKS.w01 = function (K) {
           for (const [lx, k] of [[100, 0], [450, 1], [640, 2], [860, 3]]) { const X = x + lx + Math.sin(t / 60 + k) * 2; if (X < -40 || X > W + 40) continue; P.ln('#5a3428', x + lx, -200, X, 18, 1); P.poly('#1b1220', [X - 13, 31, X - 4, 17, X + 5, 17, X + 14, 31]); P.poly('#d8564a', [X - 11, 30, X - 3, 18, X + 4, 18, X + 12, 30]); P.R('#ff9a80', X - 3, 18, 7, 1); P.R('#fff0b0', X - 5, 31, 11, 3); if (!lite) { P.g.globalAlpha = 0.16; P.R('#ffe6a0', X - 16, 31, 33, 5); P.R('#ffe6a0', X - 11, 36, 23, 5); P.g.globalAlpha = 1; } }
         } }],
       shafts: [{ p: 0.5, w: 980, list: [[126, 32, 190, 43, -52, '#fff0c0', 0.17], [173, 32, 190, 43, -52, '#fff0c0', 0.17], [772, 32, 190, 43, -52, '#fff0c0', 0.17], [819, 32, 190, 43, -52, '#fff0c0', 0.17]] }],
-      tile: kitchenFloor, caps: ['#fff4e0', '#ffffff', '#4a2c30', 6], dress: dress13, under: { w: 500, paint: pantry }, spring: ['#c8d4e0', '#ff9a4a', '#8a94a8']
+      tile: kitchenFloor, caps: ['#fff4e0', '#ffffff', '#4a2c30', 6], dress: dress13.concat(dress13b), under: { w: 500, paint: pantry }, spring: ['#c8d4e0', '#ff9a4a', '#8a94a8']
     },
     '1-4': {
       ground: '#3d62a6', top: '#4fb052', brick: '#d8404a', sky: brickSky, air: ['dust', '#ffffff', '#fff0b8'],
