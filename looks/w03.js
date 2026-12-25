@@ -276,7 +276,7 @@ window.KV_LOOKS.w03 = function (K) {
   }; })();
   LOOKS['3-3'] = {
     ground: '#6a4a42', top: '#f0d8b0', brick: '#e8a04a', sky: campSky, air: ['dust', '#fff0c8', '#d8f0f0'], spring: ['#e8786a', '#fff6e8', '#5a6a88'],
-    pit: { c: ['#5a3a3c', '#96664c', '#c8946a', '#ffe4b8'], slow: true, y: 5 },
+    pit: { c: ['#7a4c3c', '#b07c58', '#e0ac7c', '#fff4d8'], slow: true, y: 5 },
     layers: [{ p: 0.05, w: 880, y: -270, h: 380, paint: campClouds }, { p: 0.13, w: 760, y: 90, h: 102, paint: campFar },
       { p: 0.34, w: 990, y: 10, h: 182, paint: campMain, live(P, x, t, W) { for (const [q, y, n] of [[471, 44, 6], [59, 78, 4]]) { const X = x + q; if (X < -30 || X > W + 30) continue; for (let k = 0; k < n; k++) { const f = (t / 170 + k / n) % 1; P.g.globalAlpha = (1 - f) * 0.7; const s = 5 + f * 11; P.R('#fff0e0', X + Math.sin(f * 6 + k) * 4 + f * 14 - s / 2, y - f * 44, s, s * 0.7); } } P.g.globalAlpha = 1; } }],
     tile: campTile, caps: ['#a8866a', '#f0d8b0', '#7a5a4a', 6], under: { w: 500, paint: campUnder },
@@ -356,7 +356,7 @@ window.KV_LOOKS.w03 = function (K) {
   }; })();
   LOOKS['3-4'] = {
     ground: '#6a4838', top: '#ffe8b8', brick: '#a87050', sky: mudSky, air: ['rain', '#e8f8ff', '#c8e4f0'], spring: ['#6ab04a', '#c8f08a', '#8a6248'],
-    pit: { c: ['#4a3230', '#7e5844', '#b08660', '#fff0c8'], slow: true, y: 7 },
+    pit: { c: ['#8a5c3c', '#c08e5c', '#e8bc80', '#fffbe8'], slow: true, y: 6 },
     layers: [{ p: 0.05, w: 900, y: -300, h: 380, paint: mudClouds }, { p: 0.13, w: 760, y: 90, h: 102, paint: mudFar }, { p: 0.34, w: 1000, y: 10, h: 182, paint: mudMain }],
     tile: mudTile, caps: ['#8a6048', '#ffe8b8', '#6a4438', 7], under: { w: 500, paint: mudUnder },
     dress: [

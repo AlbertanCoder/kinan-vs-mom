@@ -391,7 +391,9 @@ window.KV_LOOKS.w05 = function (K) {
     S.ridge(P, w, 152, [[3, 3, 1], [2, 8, 0]], '#c8b070', 200, { fade: '#e8c484', rim: '#f0dc98' }); for (let i = 0; i < 24; i++) { const x = i * 38 + 9, y = 151 + (i * 7) % 5; P.disc('#8ca46c', x, y, 6); P.disc('#a8bc7c', x - 1, y - 2, 4); } veil(P, w, 116, 76, '#fff0c0', 0.1, 0.55);
   }
   const RAIL = '#f4ecdc';
+  let rodRide = null;
   function rodMain(P, w) {
+    rodRide = sprite(P, 70, 60, () => { horse(P, 32, 55, '#8a5438', { run: 1, c: '#c8404a', out: '#5a3a3c' }); guy(P, 33, 34, '#3f8aa0', { hat: '#fff0d0', arm: 1, bust: 1 }); veil(P, 80, 0, 60, '#f4d8a0', 0.2, 0.36); });
     const B = 174;
     for (const [x, h] of [[352, 70], [590, 64], [772, 76], [800, 58], [1000, 72], [1030, 62]]) { P.R('#8a7058', x - 1, B - h * 0.4, 3, h * 0.4); for (let q = 0; q < h; q += 5) { const a = Math.sin(q / h * PI) * 9 + 2; P.oval('#6c9468', x, B - h + q, a + 1, 5); } for (let q = 0; q < h; q += 5) { const a = Math.sin(q / h * PI) * 8 + 1; P.oval('#8cb478', x - 1, B - h + q - 1, a, 4); P.oval('#b4d090', x - 3, B - h + q - 2, a * 0.4, 2); } } veil(P, w, 60, 116, '#e8dca8', 0.2, 0.35);
     /* the grandstand: a roof as long as a street, four storeys of hats */
@@ -417,7 +419,7 @@ window.KV_LOOKS.w05 = function (K) {
   function rodMainLive(P, x, t, W, lite) {
     { const X = x + 832, a0 = t / 26; if (X > -40 && X < W + 40) for (let q = 0; q < 10; q++) { const a = a0 + q * PI / 5; P.ln(q % 2 ? '#f4f0e0' : '#c8c0b4', X + 1 + Math.cos(a) * 4, 56 + Math.sin(a) * 4, X + 1 + Math.cos(a) * 21, 56 + Math.sin(a) * 21, 3); } }
     if (lite) return; /* a rider gallops round the arena, rope in the air */
-    const u = (t * 0.9) % 1040, X = Math.round(x + u); if (X > -60 && X < W + 60) { const j = Math.round(Math.abs(Math.sin(t / 7)) * 3), y = 184 - j; horse(P, X, y, '#8a5438', { run: 1, c: '#c8404a', out: '#5a3a3c' }); guy(P, X + 1, y - 21, '#3f8aa0', { hat: '#fff0d0', arm: 1, bust: 1 }); const a = t / 5; for (let q = 0; q < 14; q++) { const b = q / 14 * PI * 2; P.R('#fff4dc', X + 6 + Math.cos(b) * 13 + Math.cos(a) * 3, y - 47 + Math.sin(b) * 4, 2, 1); } P.ln('#fff4dc', X + 6, y - 36, X + 6 + Math.cos(a) * 12, y - 46); for (let q = 0; q < 5; q++) { const f = ((t / 18 + q / 5) % 1); P.g.globalAlpha = (1 - f) * 0.5; P.disc('#fff0c8', X - 22 - f * 30, 184 - f * 9 - q % 2 * 3, 3 + f * 6); P.g.globalAlpha = 1; } }
+    const u = (t * 0.9) % 1040, X = Math.round(x + u); if (X > -60 && X < W + 60) { const j = Math.round(Math.abs(Math.sin(t / 7)) * 3), y = 184 - j; if (rodRide) P.g.drawImage(rodRide, X - 32, y - 55); const a = t / 5; for (let q = 0; q < 14; q++) { const b = q / 14 * PI * 2; P.R('#fff4dc', X + 6 + Math.cos(b) * 13 + Math.cos(a) * 3, y - 47 + Math.sin(b) * 4, 2, 1); } P.ln('#fff4dc', X + 6, y - 36, X + 6 + Math.cos(a) * 12, y - 46); for (let q = 0; q < 5; q++) { const f = ((t / 18 + q / 5) % 1); P.g.globalAlpha = (1 - f) * 0.5; P.disc('#fff0c8', X - 22 - f * 30, 184 - f * 9 - q % 2 * 3, 3 + f * 6); P.g.globalAlpha = 1; } }
     for (let q = 0; q < 11; q++) { const X2 = Math.round(x + 24 + q * 28), f = Math.sin(t / 24 + q * 0.62); if (X2 < -4 || X2 > W || f < 0.72) continue; const y = 152 - (q * 3) % 7 * 12; P.R('#e8b48a', X2 - 1, y - 18, 2, 3); P.R('#e8b48a', X2 + 7, y - 18, 2, 3); }
   }
   function rodNear(P, w) {
