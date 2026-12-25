@@ -38817,7 +38817,7 @@ function cfMoves(A, ph) {
   const b = A.boss, was = b.state; if (b.state === 'hurt') { xfClock(b); b.vx = 0; const m = (xfLo(A) + xfHi(A)) / 2 - b.w / 2; b.x += clamp(m - b.x, -2, 2); if (b.t <= 0) { arenaPhaseStart(b, A); arenaPace(b, ph, A); } return; }
   A.saidStomp = true; arenaBossAI(A);
   if (b.state === 'windup' && was !== 'windup') { const e = 1 + 0.14 * clamp(A.tries - 1 - (tough().soft ? 1 : 2), 0, 3); if (e > 1) { b.t = Math.round(b.t * e); const w = A.log[A.log.length - 1]; if (w && w.ev === 'windup') w.wind = b.t; } }
-  if (b.state === 'tired' || b.state === 'dizzy') { b.state = 'recover'; b.t = 46; b.atk = ph.pattern.length; }
+  if (b.state === 'tired' || b.state === 'dizzy') { b.state = 'recover'; b.t = ph.tired; b.atk = ph.pattern.length; }
 }
 /* touching him: only a run or a jump of his can hurt, everything else is a bounce or a push */
 function cfTouch(A, word) { const b = A.boss; if (!P.dead && CALM_MOVE[b.state] && b.inv <= 0 && !(A.calm > 0) && !(b.state === 'leap' && b.t > 9)) { if (overlap(P, { x: b.x + 2, y: b.y + 3, w: b.w - 4, h: b.h - 3 })) hurt(b.x + b.w / 2); } else cfBump(A, word); }
@@ -39034,9 +39034,106 @@ Object.assign(ARENA_KINDS.principal, {
   next: ['🔔 <b>RIGHT ON TIME!</b> ', '🔔 <b>ON TIME AGAIN!</b> '],
   smarter: ['Now he RUNS in the halls. <b>Jump over him!</b>', 'Uh-oh: the clock runs <b>BACKWARDS!</b>'],
   phases: [
-    { walk: 0.55, windup: 70, rest: 84, tired: 60, pattern: ['rain', 'toss'], n: 3, speed: 1.0 },
+    { walk: 0.55, windup: 70, rest: 84, tired: 64, pattern: ['rain', 'toss'], n: 3, speed: 1.0 },
     { walk: 0.8, windup: 58, rest: 70, tired: 60, pattern: ['rain', 'charge'], n: 3, speed: 1.15, feint: true },
-    { walk: 1.0, windup: 48, rest: 60, tired: 60, pattern: ['rain', 'toss', 'charge'], n: 3, speed: 1.25, feint: true, predict: true }
+    { walk: 1.0, windup: 48, rest: 60, tired: 56, pattern: ['rain', 'toss', 'charge'], n: 3, speed: 1.25, feint: true, predict: true }
+  ]
+});
+/* ---------- World 3: THE SAFETY FOREMAN. Safety is his whole heart: red light, green light. From his stand in the middle he turns the sign; a safety switch glows at one end
+   of the floor, then at the other. Run on GO, stand still on STOP (a jump on the spot is fine): who runs on STOP is only blown back by the megaphone. And STOP has its
+   reason: that is when the cones come down, to the left and to the right of who stands still ---------- */
+XF.signs = {
+  PLAN: [3, 4, 4], GO: [52, 58, 62], STOP: [104, 98, 94], UP: 40,
+  fresh: () => ({ phase: 0, n: 0, side: 1, light: '', lt: 0, up: 0, cyc: 0, push: 0, grace: 0, flash: 0, caught: 0 }),
+  x: (A, side) => (side > 0 ? xfHi(A) - 15 : xfLo(A) + 15),
+  set(A, X, light, n) { X.light = light; X.lt = n; X.flash = 14; if (light === 'go') { AudioSys.tone(523, 0.08, { type: 'triangle', vol: 0.14 }); AudioSys.tone(784, 0.14, { type: 'triangle', vol: 0.14, at: 0.08 }); } else if (light === 'amber') { AudioSys.tone(1980, 0.22, { type: 'triangle', vol: 0.1, vib: 26 }); } else AudioSys.tone(147, 0.24, { type: 'square', vol: 0.09 }); },
+  go(A, b, ph, X) {
+    X.cyc++; const n = Math.round(this.GO[b.phase - 1]); this.set(A, X, 'go', n);
+    if (ph.pattern.includes('roll')) { cfWind(A, ph.pattern.includes('blow') && X.cyc % 2 === 0 ? 'blow' : 'roll', ph.windup); X.lt = Math.max(n, b.t + 24); } else { b.state = 'pace'; b.t = n; }
+  },
+  amber(A, b, ph, X, real) { this.set(A, X, 'amber', 0); cfWind(A, 'stop', real ? ph.windup * 0.85 : ph.windup); X.lt = b.t; b.feintAt = !real && ph.feint && X.cyc % 3 === 2 ? Math.round(b.t * 0.5) : 0; },
+  tick(A, b, ph, X) {
+    const mid = (xfLo(A) + xfHi(A)) / 2 - b.w / 2, pc = xfPc(); xfClock(b); if (X.flash > 0) X.flash--; b.vx = clamp(mid - b.x, -2.6, 2.6); b.x += b.vx; b.face = sign(pc - (b.x + b.w / 2)) || b.face;
+    if (Math.abs(mid - b.x) < 6 && X.up < 1) { X.up = Math.min(1, X.up + 0.035); if (X.up === 1) dust(b.x + b.w / 2, A.floorY - this.UP, 5); } b.y = A.floorY - b.h - this.UP * X.up - (X.up < 1 ? Math.sin(X.up * Math.PI) * 16 : 0);
+    if (X.phase !== b.phase && b.state !== 'hurt') { X.phase = b.phase; X.n = 0; X.cyc = 0; }
+    if (b.state === 'intro') { if (b.t <= 0 && X.up >= 1) this.go(A, b, ph, X); return; }
+    if (b.state === 'hurt') { X.light = ''; X.push = 0; if (b.t <= 0) this.go(A, b, ph, X); return; }
+    if (X.lt > 0) X.lt--;
+    if (X.light === 'go') {
+      if (b.state === 'windup' && b.t <= 0 && b.cur === 'blow') { cfSay(A, 'blow'); arenaLog(A, 'attack', { atk: 'blow' }); SFX.pew(); b.state = 'blow'; b.t = 44; X.lt = Math.max(X.lt, 54); }   /* the megaphone while he runs: against it he is slower, never stopped */
+      else if (b.state === 'blow') { P.vx = clamp(P.vx - X.side * 0.14, -2.6, 2.6); if (frame % 4 === 0) part(b.x + b.w / 2 - X.side * 12, b.y + 12, { vx: -X.side * 3.2, vy: rand(-0.2, 0.9), g: 0, life: 26, size: 2, color: 'rgba(210,235,255,.8)' }); if (b.t <= 0) { b.state = 'pace'; b.t = 0; } }
+      if (b.state === 'windup' && b.t <= 0) { cfSay(A, 'roll'); arenaShot(A, { kind: 'pipe', roll: true, w: 14, h: 10, x: X.side > 0 ? xfHi(A) - 16 : xfLo(A) + 2, y: A.floorY - 10, vx: -X.side * cfFast(A, 1.7 * ph.speed), g: 0 }); SFX.pew(); arenaLog(A, 'attack', { atk: 'roll' }); b.state = 'pace'; b.t = 0; }
+      if (X.lt <= 0 && b.state !== 'windup') this.amber(A, b, ph, X, false);
+    } else if (X.light === 'amber') {
+      if (b.state === 'feint') { if (b.t <= 0) { arenaRealStomp(b, A); this.amber(A, b, ph, X, true); } }
+      else if (b.feintAt && b.t <= b.feintAt) { b.state = 'feint'; b.t = 34; b.feintAt = 0; this.set(A, X, 'amber', 0); SFX.click(); arenaLog(A, 'feint', { atk: 'stop' }); }
+      else if (b.t <= 0) { arenaLog(A, 'attack', { atk: 'stop' }); this.set(A, X, 'stop', Math.round(this.STOP[b.phase - 1])); X.grace = tough().soft || A.helped ? 26 : tough().more ? 12 : 17; X.caught = 0; b.state = 'recover'; b.t = 0; }
+    } else if (X.light === 'stop') {
+      if (X.grace > 0) { X.grace--; if (X.grace === 0) { cfWind(A, 'rain', 46); this.cones(A, ph, X); } }   /* (where he stands now is safe: the shadows fall on both sides of him) */
+      else if (b.state === 'windup' && b.t <= 0) { cfSay(A, 'rain'); arenaAttack(b, ph, A); }
+      const move = (input.left || input.right || padIn.left || padIn.right) && !P.dead;
+      if (X.push > 0) { X.push--; P.vx = -X.side * 3.9; if (X.push % 3 === 0) part(b.x + b.w / 2 + rand(-6, 6), b.y + 12, { vx: -X.side * 3.4, vy: rand(0.2, 1.2), g: 0, life: 30, size: 2, color: 'rgba(210,235,255,.85)' }); if (X.push === 0) { b.state = 'recover'; b.t = 0; } }
+      else if (move && X.grace <= 0 && !X.caught && P.inv <= 0) {   /* caught: once a STOP, no heart, only the way back */
+        X.caught = 1; X.push = 34; b.state = 'blow'; b.t = 34; A.marks = []; A.shots = A.shots.filter((s) => !s.rain); cfSay(A, 'blow'); SFX.boss(); arenaLog(A, 'caught'); pop(cfX(A, pc), A.floorY - 48, 'STOP MEANS STOP!', 60, '#ff8a7a');
+      }
+      if (X.lt <= 0 && X.push <= 0 && b.state !== 'windup' && !A.shots.some((s) => s.rain)) { A.marks = []; this.go(A, b, ph, X); }
+    }
+    const x = this.x(A, X.side);
+    if (!P.dead && X.push <= 0 && Math.abs(pc - x) < 13 && P.y + P.h > A.floorY - 30) {
+      X.n++; X.side = -X.side; SFX.power(); sparks(x, A.floorY - 22, 14, ['#7be3a3', '#fff', '#f6c445']); arenaLog(A, 'switch', { n: X.n });
+      if (X.n >= this.PLAN[b.phase - 1]) { cfWon(A, x, 'SAFE AND SOUND!'); return; }
+      const left = this.PLAN[b.phase - 1] - X.n; pop(cfX(A, x), A.floorY - 48, 'SAFE! ' + (left > 1 ? left : 'ONE') + ' MORE!', 60, '#7be3a3');
+    }
+  },
+  after(A) { const X = A.xf, b = A.boss; if (X.up > 0) { X.up = Math.max(0, X.up - 0.03); b.y = A.floorY - b.h - this.UP * X.up; } },   /* (he climbs down to him) */
+  cones(A, ph, X) {
+    const pc = xfPc(), lo = xfLo(A) + 8, hi = xfHi(A) - 8; A.marks = []; const d = [X.side * 46, -X.side * 46, X.side * 96, -X.side * 96];
+    for (let k = 0; k < d.length && A.marks.length < ph.n; k++) { const x = pc + d[k]; if (x > lo && x < hi) A.marks.push({ x: x, y: A.floorY }); }
+  },
+  C: { go: ['#2fae5a', '#8af0a8', 'GO'], amber: ['#f0a818', '#ffe27a', 'WAIT'], stop: ['#e0303c', '#ff9a90', 'STOP'], '': ['#5a6078', '#8a92ac', ''] },
+  back(A, cx) {
+    /* his stand: yellow and black tape, a ladder, the lamps of this round; and a safety switch at each end */
+    const X = A.xf, f = A.floorY, mx = (xfLo(A) + xfHi(A)) / 2 - cx, U = this.UP, R = cfR(mx, f, 1), live = A.state === 'fight' && X.light, c = this.C[A.state === 'fight' ? X.light : ''];
+    if (live) for (const s of [-1, 1]) { const g = cfR(this.x(A, s) - cx, f, 1); glowDisc(this.x(A, s) - cx, f - 2, 40, c[0], 0.25); g(c[0], -14, -1, 29, 2); }
+    if (live) { ctx.globalAlpha = 0.5 + (X.flash > 0 ? 0.4 : 0); ctx.fillStyle = c[0]; ctx.fillRect(Math.round(xfLo(A) - cx), f - 1, Math.round(xfHi(A) - xfLo(A)), 2); ctx.globalAlpha = 1; }
+    for (const s of [-1, 1]) { R('#1b1220', s * 19 - 2, -U, 5, U); R('#c84838', s * 19 - 1, -U, 3, U); R('#ff8a70', s * 19 - 1, -U, 1, U); }
+    ctx.strokeStyle = '#8a3428'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(mx - 18, f - 4); ctx.lineTo(mx + 18, f - U + 8); ctx.moveTo(mx + 18, f - 4); ctx.lineTo(mx - 18, f - U + 8); ctx.stroke(); ctx.lineWidth = 1;
+    R('#1b1220', -26, -U - 1, 53, 9); for (let k = 0; k < 13; k++) R(k % 2 ? '#1b1220' : '#f6c445', -25 + k * 4, -U, k === 12 ? 3 : 4, 7); R('#fff2a8', -25, -U, 51, 1);
+    const n = A.state === 'fight' && X.phase ? this.PLAN[X.phase - 1] : 0; for (let k = 0; k < n; k++) { const x = Math.round((k - (n - 1) / 2) * 10); R('#1b1220', x - 4, -U + 10, 8, 8); R(k < X.n ? '#7be3a3' : '#4a4258', x - 3, -U + 11, 6, 6); if (k < X.n) R('#e0ffe8', x - 2, -U + 12, 2, 2); }
+    for (const s of [-1, 1]) {
+      const x = this.x(A, s) - cx, Q = cfR(x, f, 1), on = A.state === 'fight' && X.side === s && X.phase > 0, done = A.state === 'friend' || A.state === 'open'; if (on) glowDisc(x, f - 22, 26, 'rgba(123,227,163,.7)', 0.6 + Math.sin(frame / 8) * 0.25);
+      Q('#1b1220', -3, -14, 7, 14); Q('#8a92ac', -2, -14, 5, 14); Q('#1b1220', -10, -33, 21, 21); Q('#f6c445', -9, -32, 19, 19); Q('#fff2a8', -9, -32, 19, 2); Q('#c8871e', -9, -15, 19, 2); Q('#2a2238', -4, -28, 9, 12); const u = on ? 0 : 6; Q('#1b1220', -7, -28 + u, 15, 6); Q(on || done ? '#7be3a3' : '#c84838', -6, -27 + u, 13, 4); Q('#ffffff', -6, -27 + u, 13, 1);
+    }
+  },
+  front(A, cx) {
+    /* the sign in his hand: a round one for GO, eight corners for STOP; and what it says, once more, over Kinan's head */
+    const X = A.xf, b = A.boss; if (A.state !== 'fight' || X.up < 1 || !X.light) return; const x = Math.round(b.x + b.w / 2 - cx + 27), y = Math.round(b.y + 4), c = this.C[X.light], shape = (r, col) => { ctx.fillStyle = col; ctx.beginPath(); if (X.light === 'stop') for (let k = 0; k < 8; k++) { const a = (k + 0.5) / 8 * Math.PI * 2; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } else ctx.arc(x, y, r, 0, 6.284); ctx.fill(); }, big = X.flash > 7 ? 2 : 0;
+    ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 2, y + 10, 5, 26); ctx.fillStyle = '#e8dcc0'; ctx.fillRect(x - 1, y + 10, 3, 25); ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 13, y + 24, 14, 5); ctx.fillStyle = '#d8a070'; ctx.fillRect(x - 5, y + 24, 6, 4);   /* (his arm) */
+    glowDisc(x, y, 30, c[1], 0.7); shape(18 + big, '#1b1220'); shape(17 + big, '#ffffff'); shape(15 + big, c[0]); ctx.textAlign = 'center'; ctx.font = 'bold ' + (c[2].length > 2 ? 9 : 13) + 'px monospace'; ctx.fillStyle = '#ffffff'; ctx.fillText(c[2], x, y + (c[2].length > 2 ? 3 : 5)); ctx.textAlign = 'left';
+    if (X.push > 0) { const d = -X.side; ctx.strokeStyle = 'rgba(255,240,170,.8)'; for (let k = 1; k <= 4; k++) { ctx.beginPath(); ctx.arc(b.x + b.w / 2 - cx, b.y + 14, 14 + k * 16 + frame % 8, d > 0 ? 0 : Math.PI - 0.9, d > 0 ? 0.9 : Math.PI); ctx.stroke(); } }
+  },
+  tells(A, cx) {
+    const X = A.xf; if (A.state !== 'fight' || !X.light || P.dead) return; const x = xfPc() - cx, y = P.y - 9;
+    if (X.light === 'stop') { const R = cfR(x, y, 1); R('#1b1220', -8, -9, 17, 11); R('#e0303c', -7, -8, 15, 9); R('#ffffff', -4, -7, 3, 7); R('#ffffff', 2, -7, 3, 7); }   /* (two bars: pause) */
+    else if (X.light === 'amber') { const R = cfR(x, y, 1), q = frame % 10 < 5; R('#1b1220', -4, -11, 9, 13); R(q ? '#ffe27a' : '#f0a818', -3, -10, 7, 11); R('#1b1220', -1, -9, 3, 6); R('#1b1220', -1, -2, 3, 2); }
+    else if (X.push <= 0) { const s = this.x(A, X.side) - cx; xfArrow(s, A.floorY - 36, 'SWITCH'); cfSign(x, y - 5, 'RUN!', '#7be3a3', X.side); }
+  },
+  bot(A) {
+    const X = A.xf, b = A.boss, pc = xfPc(), un = cfUnder(A, 22); let dir = 0, jump = cfComing(A, 8);
+    if (X.light === 'go' || X.light === 'amber' && b.t > 14 && b.state !== 'feint') dir = X.side; const ahead = A.shots.find((s) => s.rain && (s.tx - pc) * dir > 0 && Math.abs(s.tx - pc) < 44); if (dir && ahead) dir = 0; if (un && X.light === 'go') dir = X.side;
+    return { dir: dir, jump: jump };
+  },
+  info: (X) => ({ light: X.light, lt: X.lt, side: X.side, n: X.n, push: X.push })
+};
+Object.assign(ARENA_KINDS.foreman, {
+  xf: 'signs', bonk: 'SAFE!',
+  hint: '<b>RUN</b> to the switch on GO. <b>STAND STILL</b> on STOP!',
+  next: ['🦺 <b>SAFETY FIRST!</b> ', '🦺 <b>SAFETY SECOND!</b> '],
+  smarter: ['Now pipes roll. <b>JUMP</b> them, even on STOP!', 'He <b>FAKES,</b> and his megaphone blows you back!'],
+  phases: [
+    { walk: 0, windup: 50, rest: 58, tired: 82, pattern: ['stop', 'rain'], n: 2, speed: 1 },
+    { walk: 0, windup: 46, rest: 48, tired: 78, pattern: ['stop', 'rain', 'roll'], n: 2, speed: 1.1, feint: true },
+    { walk: 0, windup: 42, rest: 40, tired: 74, pattern: ['stop', 'rain', 'roll', 'blow'], n: 4, speed: 1.3, feint: true }
   ]
 });
 /* THE CASTLES OF WORLDS 1 TO 7: end */

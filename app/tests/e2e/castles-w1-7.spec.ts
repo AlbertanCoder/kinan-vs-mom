@@ -34,7 +34,8 @@ async function open(page: Page): Promise<string[]> {
 
 const CASTLES: { id: string; own: string; sec: [number, number] }[] = [
   { id: '1-castle', own: 'socks', sec: [40, 80] },
-  { id: '2-castle', own: 'bigbell', sec: [36, 80] }
+  { id: '2-castle', own: 'bigbell', sec: [36, 80] },
+  { id: '3-castle', own: 'signs', sec: [36, 80] }
 ];
 
 for (const c of CASTLES) {
@@ -90,4 +91,19 @@ test('2-castle: the bell over the desk rings the round in only while the hand of
     k.petWorld().P.inv = 0; k.place(b.boss.x + b.boss.w / 2 - 5, b.floorY - 16); k.step(3, {}); const run = hp - k.arenaInfo().hp; k.step(200, {}); w.quiet(300); k.arenaSetHp(3); const q = k.arenaInfo(); k.place(q.boss.x + q.boss.w / 2 - 5, q.floorY - 16); k.step(30, {}); return { out, phase: mid.boss.phase, run, walk: 3 - k.arenaInfo().hp }; });
   const say = JSON.stringify(r); expect(r.out[0], say).toMatchObject({ ring: false, was: [1, 0], now: [1, 0], hearts: 3 }); expect(r.out[1], say).toMatchObject({ ring: false, now: [1, 0], hearts: 3 });
   expect(r.out[2], say).toMatchObject({ ring: true, now: [1, 1] }); expect(r.out[3], say).toMatchObject({ ring: true, was: [1, 1] }); expect(r.phase, say).toBe(2); expect(r.run, say).toBe(1); expect(r.walk, say).toBe(0);
+});
+
+test('3-castle: run on GO and the switches light in turn; who runs on STOP is blown back and loses no heart; who stands still is safe from the cones', async ({ page }) => {
+  test.setTimeout(60_000); await open(page);
+  const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, out: Any = {}; w.begin('3-castle'); let a = k.arenaInfo();
+    const till = (f: (a: Any) => boolean, h: (a: Any) => Any, n = 900) => { let q = k.arenaInfo(), i = 0; for (; i < n && !f(q); i++) { w.key(h(q)); q = k.arenaInfo(); } return q; };
+    /* runs on through amber and STOP: caught, back, no heart */
+    a = till((q) => q.log.some((e: Any) => e.ev === 'caught'), (q) => ({ right: q.xf.side > 0 && q.px < 1500 || q.xf.light === 'stop', left: false })); const x = a.px; for (let i = 0; i < 40; i++) w.key({ right: true }); a = k.arenaInfo(); out.caught = { back: x - a.px, hearts: a.hp, n: a.xf.n };
+    /* stands still on STOP, right where he is, for three STOPs: not one cone on him */
+    a = till((q) => q.xf.light === 'go', () => ({})); const c0 = a.log.length; a = till((q) => q.log.slice(c0).filter((e: Any) => e.ev === 'attack' && e.atk === 'rain').length >= 3 && q.xf.light === 'go', (q) => (q.xf.light === 'go' && q.xf.lt < 30 ? { right: q.px < 1450, left: q.px > 1450 } : {}), 1600); out.still = { hearts: a.hp, cones: a.log.slice(c0).filter((e: Any) => e.ev === 'attack' && e.atk === 'rain').length, phase: a.boss.phase };
+    /* the switch: to the lit end on GO */
+    const side = a.xf.side, n = a.xf.n; a = w.until((q: Any) => q.xf.n > n || q.boss.phase > 1); out.sw = { n: a.xf.n - n, side: a.xf.side === -side };
+    /* and a cone that lands on him does cost a heart */
+    k.arenaSetHp(3); w.hurtHim(); k.step(2, {}); out.cone = 3 - k.arenaInfo().hp; return out; });
+  const say = JSON.stringify(r); expect(r.caught.back, say).toBeGreaterThan(60); expect(r.caught, say).toMatchObject({ hearts: 3, n: 0 }); expect(r.still, say).toMatchObject({ hearts: 3, cones: 3, phase: 1 }); expect(r.sw, say).toEqual({ n: 1, side: true }); expect(r.cone, say).toBe(1);
 });

@@ -15,25 +15,21 @@
      stairs (a 5-pit after a 9-tile runway, a 3-pit, a heart in a brick
      shelf, the checkpoint right before the gate) · the ARENA: the rig's
      drill floor, 24 tiles of open steel, framed on one screen.
-   The fight (index.html ARENA_KINDS.foreman, 3 phases, one per stomp):
-     1 (dumb)     "Cones! Follow the cones!": three traffic cones fall on
-                  shadows marked on the floor, then a pipe rolls along the
-                  floor (jump it); then he stops for a safety break (a cup
-                  of coffee) — STOMP!
-     2 (smarter)  FAKES (the real one starts with a STOMP); new: his
-                  MEGAPHONE ("Caution tape means caution, kid!") pushes
-                  Kinan back while a pipe rolls; three cones; one little
-                  walking cone comes in (QA 2026-10-28: was four and two)
-     3 (smartest) aims where Kinan is GOING: four cones, three lobbed
-                  hard hats, the megaphone, a pipe — the full safety drill
-   Harder than the Principal: shorter tells (1.0 / 0.8 / 0.67 s, never
-   under 0.6 s), shorter breaks, longer patterns (2 / 3 / 4 attacks).
+   The fight (index.html "THE CASTLES OF WORLDS 1 TO 7", XF.signs, 2026-12-25;
+   before that three stomps): RED LIGHT, GREEN LIGHT. From a stand in the
+   middle he turns his sign: GO, WAIT, STOP. A safety switch glows at one
+   end of the floor, then at the other (the bible's safety-lock switches);
+   run on GO, stand still on STOP. Who runs on STOP is blown back by the
+   megaphone and loses no heart.
+     1  "Cones! Follow the cones!": on STOP they fall to the left and the
+        right of who stands still
+     2  pipes roll as well: jump them, on the spot even on STOP
+     3  he FAKES the sign (the real one starts with a STOMP), and his
+        MEGAPHONE ("Caution tape means caution, kid!") blows on GO
+   Every wind-up is 0.6 s or more.
    Befriended: "Well, I'll be. Safest boss fight I ever saw." · "Here.
    Honorary hard hat. You earned it, kid." Beating him opens World 3's
    exit on the map: the road to Edmonton.
-   Not built: the bible's caution-tape gates and safety-lock switches (a
-   switch-and-gate engine piece does not exist yet) — cones, pipes and
-   the megaphone carry the fight.
    Gaps (thirds of the platforming before the gate, cols 0-80): act 1 3
      · act 2 4 (a plank over it) · act 3 5, 3. Castle slot: exempt from
      secrets.
