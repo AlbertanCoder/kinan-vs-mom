@@ -470,7 +470,7 @@ html:is(.sideways,.fill) .stage.bossmode:not(.smashmode):not(.kartmode) .dialog,
 .stage.sumboss .bossbar{left:8px;transform:none;width:auto;display:flex;align-items:center;gap:7px;padding:4px 8px}.stage.sumboss .bossbar[hidden]{display:none}.stage.sumboss .bname{margin:0;font-size:10px}.stage.sumboss .pip{flex:none;width:17px}
 .stage.sumboss .toast{top:8px!important}html:is(.sideways,.fill) .stage.sumboss .toast{top:calc(var(--hudh) + 8px)!important}
 html:is(.sideways,.fill) .stage:not(.bossmode):not(.smashmode):not(.kartmode):not(.buildmode) .toast{top:calc(var(--hudh) + 8px)}   /* under the HUD bar that lies over the picture (2026-11-11 play-test: CHECKPOINT! sat on the level's name) */
-html:is(.sideways,.fill):not(.kartpad) .stage:not(.smashmode):not(.kartmode) .bossline{max-width:calc(100% - 2 * (2 * clamp(80px,11vw,128px) + 28px));bottom:max(8px,env(safe-area-inset-bottom,0px))}
+html:is(.sideways,.fill):not(.uprightplay):not(.kartpad) .stage:not(.smashmode):not(.kartmode) .bossline{max-width:calc(100% - 2 * (2 * clamp(80px,11vw,128px) + 28px));bottom:max(8px,env(safe-area-inset-bottom,0px))}
 /* V1 story lines: the subtitle at the bottom of the map picture (in a level it is #storyLine, a .bossline) */
 .storysub{position:absolute;left:50%;transform:translateX(-50%);bottom:13.5%;z-index:5;   /* just above the map's stop-name plaque (y 210-234 of 240) */width:max-content;max-width:92%;padding:4px 11px;border-radius:6px;background:rgba(17,19,43,.9);border:2px solid var(--edge);color:#f4f1e8;font-family:Nunito,system-ui,sans-serif;font-size:clamp(11px,2.3vw,15px);line-height:1.25;pointer-events:none;text-align:center}
 .storysub b{color:var(--gold)}
@@ -906,6 +906,7 @@ html.sideways .hud .iconbtn.menubtn{width:auto;min-width:76px;font-size:13px}
 /* the title (2026-10-28): PLAY / CONTINUE, then Start over and Menu side by side */
 /* HOW TOUGH? easy, medium, hard: one row on the title and in the Settings (2026-12-23) */
 .toughrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;width:100%}
+.lookrow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:center;width:100%;grid-column:1/-1;margin-bottom:2px}.mcol .lookrow .toughq{grid-column:auto;width:min-content;min-width:58px}.lookrow .toughsay{display:none}
 .titlego .toughrow{grid-column:1/-1;justify-self:center;width:min(480px,100%)}
 .toughq,.toughsay{grid-column:1/-1;text-align:center;font-size:12.5px;line-height:1.2}
 .toughq{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -1011,6 +1012,7 @@ html .modebtn #saveNote{white-space:normal;overflow:visible;text-overflow:clip}
 .cut.onmap canvas{display:none}
 .cutsub{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(92vw,760px);margin:0;padding:6px 12px;background:rgba(11,13,32,.92);border:2px solid var(--edge);border-radius:6px;font-family:var(--body);font-size:clamp(13px,2.4vw,19px);line-height:1.3;text-align:center;pointer-events:none}
 .cutsub b{color:var(--gold)}
+.cut.film>canvas{display:none}.cutwait{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,7vmin,48px);opacity:0;animation:cutwait .6s 1s ease-out forwards;pointer-events:none}@keyframes cutwait{to{opacity:.85}}   /* the opening as a 3D film (block "THE OPENING AS A FILM"): the drawn bedroom waits behind it */
 /* Settings "Subtitles: OFF" (fixes run 2): the spoken lines' subtitles stay out of sight (levels, boss fights, cutscenes,
    belt scenes, the map); their timing is untouched, so every scene still moves on when the line would have ended */
 html.nosubs #storyLine,html.nosubs #storyLineMap,html.nosubs #bossLine,html.nosubs #cutSub{display:none !important}
@@ -1198,6 +1200,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 /* ---- sizes ---- */
 @media (min-height:660px){.menuart{display:block}.menubox{max-height:calc(100% - 128px);height:min(620px,100%)}.menuwrap{justify-content:center}}
 @media (min-height:660px) and (max-height:779px) and (min-width:641px){.menubox{max-height:calc(100% - 85px)}}
+@media (min-height:800px) and (min-width:641px){.menubox{height:min(700px,100%);max-height:calc(100% - 100px)}}
 @media (max-width:640px){   /* a phone upright (and a narrow window) */
 .menubox,.sheetbox{border-width:12px;border-image-width:12px}
 .menubox{height:min(660px,100%)}
@@ -1228,7 +1231,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .settabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:none}
 .settab{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:3px 6px 6px;font:700 15px/1 var(--body)}
 .settab.pi::before{width:27px;height:27px}.menu .settab:not(.on){--c:#232757;color:#cfd2ee}.menu .settab.on{--c:var(--gold);color:#241a05}
-.setgrid{display:block;align-content:start}.setgrp,.setgrp[data-grp=save]{display:none}.setgrp.on{display:grid;gap:9px}.setsign{display:none}
+.setgrid{display:block;align-content:start}.lookrow{grid-template-columns:repeat(2,minmax(0,1fr))}.mcol .lookrow .toughq{grid-column:1/-1;width:auto}@media (min-height:561px){.lookrow .toughsay{display:block}}.setgrp,.setgrp[data-grp=save]{display:none}.setgrp.on{display:grid;gap:9px}.setsign{display:none}
 }
 @media (min-width:900px) and (min-height:600px){.howto li{font-size:19px;padding:18px;gap:14px}.howto li .uipic{width:48px;height:auto;image-rendering:pixelated}.howto{gap:14px;margin-top:8px}}
 @media (max-width:640px){.howtabs{grid-template-columns:repeat(3,minmax(0,1fr))}.bk-jokes{grid-template-columns:repeat(6,minmax(0,1fr))}.bk-pieces{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-canes{gap:4px}.menu .bk-canes .bk b{font-size:12.5px}.menu .bk-canes .bk small{font-size:11px}.settab{flex-direction:column;gap:1px;min-height:58px;font-size:13.5px}.setgrp.on{grid-template-columns:minmax(0,1fr)}.menu .mcol .mitem{min-height:50px}}
@@ -1434,6 +1437,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
           <h3 class="setsign">Game</h3>
           <div class="toughrow" id="toughSet" role="radiogroup" aria-label="How tough?"></div>
           <button class="mitem mtoggle" id="autoRunBtn" type="button" title="On: Kinan runs by himself (hold SHIFT or X to walk). Off: hold SHIFT to run">Auto-run: ON</button>
+          <div class="lookrow" id="lookSet" role="radiogroup" aria-label="The look of Worlds 1 to 15"></div>
           <button class="mitem mtoggle" id="tiltBtnP" type="button" hidden>Tilt to steer: OFF</button>
         </section>
         <section class="mcol setgrp" data-grp="sound" aria-label="Sound">
@@ -4068,7 +4072,7 @@ function playLevel(idOrDef) {
   }
   const C = buildLevel(def);
   showGame(true);
-  startStage(C.i, true, C);
+  startStage(C.i, true, C); lookSet();
   if (def.heartEvery) nextHeartAt = Math.round(def.heartEvery * xmasHard().canes);   /* Season 2: rarer candle hearts */
   running = true; run(); draw(); paused = false; last = 0; acc = 0;
   const powers = petPowersLine();
@@ -4664,6 +4668,7 @@ function owWords(s) {
   return [nm, what + (s.state === 'locked' ? ' · 🔒 beat the one before it first' : s.built === false ? ' · coming soon' : s.state === 'beaten' ? ' · ✅ beaten' + (goldenHas(s.id) || k !== 'level' ? '' : ', a golden candle is still hiding') : ' · ready to play')];
 }
 function owMoved(n, at, b) {
+  lookWarm(n);
   progress.wmap = b != null ? { w: n, at: at, b: b } : { w: n, at: at };   /* b: Kinan is in the 3D bonus, at its stop b (n / at: the bonus stop) */
   save();
   if (n !== Story.mapWorld) storyArrive(n);   /* V1: a new world on the map: the last world's exit, then this one's intro */
@@ -4710,7 +4715,7 @@ function worldMapScreen(o) {
   el.stageLbl.textContent = gameLabel() + ' · WORLD MAP';
   applyGameName();
   refreshMenuCounters();
-  Promise.all([owNeedEngine(), levelsHere()]).then(() => {
+  Promise.all([owNeedEngine().then(lookMaps), levelsHere()]).then(() => {
     const host = $('#owHost');
     if (tok !== owToken || !owOn || !host || el.screen.hidden) return;
     host.textContent = '';
@@ -4720,6 +4725,7 @@ function worldMapScreen(o) {
     /* BELT SCENES: a belt not given yet (a returning player's catch-up, or one an escape skip left for later) plays as the map opens */
     const due = !o.replay && !o.escape && !o.ending && !Cut.on ? beltPending() : null;
     if (due) o = Object.assign({}, o, { beltNotice: o.notice, notice: null });
+    lookWarm((progress.wmap && progress.wmap.w) || 1);
     window.KINAN.mount(host, {
       world: spot.w, at: spot.at, bonus: spot.b, annotate: owAnnotate, words: owWords, onMove: o.replay ? () => {} : owMoved, onPlay: owPlay, need3D: owNeed3D,
       candles: () => progress.wallet || 0, celebrate: o.celebrate, notice: o.escape || o.ending ? null : o.notice,
@@ -5068,8 +5074,8 @@ const CUT_COVERS = ['w01_kinan_01', 'w01_kinan_02', 'w01_glitchy_01', 'w01_kinan
 const CUT_LABEL = { w01_shad_05: 'SHAD (GIFT CARD)' };
 const Cut = {
   on: false, mode: null, phase: null, replay: false, back: null, beats: [], total: 0, beat: -1, t: 0, last: 0, raf: 0, speed: 1,
-  startedAt: 0, log: [], q: [], qTimer: 0, subTimer: 0, subUntil: 0, finT: 0, finishing: false, moving: false, notice: null, world: 0,
-  state() { return { on: Cut.on, mode: Cut.mode, phase: Cut.phase, beat: Cut.beat >= 0 && Cut.beats[Cut.beat] ? Cut.beats[Cut.beat].name : null, t: Math.round(Cut.t), total: Math.round(Cut.total), replay: Cut.replay, lines: Cut.log.slice(), sub: cutSub.hidden ? '' : cutSub.textContent,
+  startedAt: 0, log: [], q: [], qTimer: 0, subTimer: 0, subUntil: 0, finT: 0, finishing: false, moving: false, notice: null, world: 0, film: null,
+  state() { return { on: Cut.on, mode: Cut.mode, phase: Cut.phase, film: !!Cut.film, beat: Cut.beat >= 0 && Cut.beats[Cut.beat] ? Cut.beats[Cut.beat].name : null, t: Math.round(Cut.t), total: Math.round(Cut.total), replay: Cut.replay, lines: Cut.log.slice(), sub: cutSub.hidden ? '' : cutSub.textContent,
     belt: Cut.belt ? { rank: Cut.belt.rank, from: Cut.belt.from, catchup: Cut.belt.catchup, call: Cut.belt.call, line: Cut.belt.line, lines: Cut.belt.lines.slice(), team: (Cut.belt.team || []).slice() } : null,
     ending: Cut.ending ? { beat: Cut.ending.beat, t: Math.round(Cut.ending.t), beats: Cut.ending.beats.map((b) => b.name), lines: Cut.ending.lines.slice(), skips: Cut.ending.skips, replay: !!Cut.ending.replay, peek: !!Cut.ending.peek, card: !!Cut.ending.card } : null }; }   /* belt: the last belt scene (block "BELT SCENES"); ending: the last ending (block "THE ENDING") */
 };
@@ -5113,6 +5119,7 @@ function cutBegin(mode) {
 }
 function cutStop(hush) {
   Cut.on = false;
+  if (Cut.film) Cut.film.end('gone');
   cancelAnimationFrame(Cut.raf); Cut.raf = 0;
   clearTimeout(Cut.qTimer); clearTimeout(Cut.subTimer); clearTimeout(Cut.finT);
   Cut.q = []; Cut.finishing = false;
@@ -5139,8 +5146,53 @@ function cutIntro(o) {
   Cut.beats = CUT_ROOM.map(([name, id, min]) => { const b = { name, id, at, dur: Math.max(min, id ? cutMs(id) + 300 : 0) }; at += b.dur; return b; });
   Cut.total = at; Cut.t = 0; Cut.beat = -1; Cut.last = 0;
   owNeedEngine().catch(() => {});   /* the map loads while the bedroom plays */
+  if (cutFilm()) return;   /* the switch for the new opening is on: the same bedroom as a 3D film. It comes back here (cutRoom) if it can't play */
+  cutRoom();
+}
+function cutRoom() {
   cutRoomPaint(); cutEdges();
   Cut.raf = requestAnimationFrame(cutRoomFrame);
+}
+/* THE OPENING AS A FILM (2026-12-25, a try-out; Shad decides): the bedroom part of the opening in the style of the Christmas film (3D that
+   looks 2D), film/opening.js. Same story, same lines, same recordings; then the flight over the real map goes on as always (cutToMap).
+   OFF unless this device has it switched on: ?cuts=1 in the address switches it on, ?cuts=0 off again (localStorage 'kinan-new-cuts', not in
+   the save). It is not in the offline list (sw.js) while it is a try-out: only a device that has it on fetches it. On, but no file, no 3D or too slow: the drawn bedroom plays, from the line it had got to. SKIP, a tap or a key work as always:
+   the film sits in the cutscene's own box, under its SKIP button, and has no button or keys of its own. */
+const NEW_CUTS = 'kinan-new-cuts';
+let newCutsNow = null;   /* (a device that keeps nothing: for this visit only) */
+(() => { const v = new URLSearchParams(location.search).get('cuts'); if (v !== '1' && v !== '0') return; newCutsNow = v === '1'; try { if (newCutsNow) localStorage.setItem(NEW_CUTS, '1'); else localStorage.removeItem(NEW_CUTS); } catch (e) { /* no store */ } })();
+function newCuts() { if (newCutsNow !== null) return newCutsNow; try { if (localStorage.getItem(NEW_CUTS) === '1') return true; } catch (e) { /* no store */ } return lookOn(); }   /* the new look brings the new scenes with it */
+function cutFilm() {
+  if (!newCuts()) return false;
+  /* the page died in the middle of it (out of memory) and came back by itself: once without it */
+  try { const died = localStorage.getItem('kv-film') === 'intro'; localStorage.removeItem('kv-film'); if (died) return false; } catch (e) { /* no store */ }
+  let told = false, slow = 0;
+  const wait = document.createElement('p'), mark = (on) => { try { if (on) localStorage.setItem('kv-film', 'intro'); else localStorage.removeItem('kv-film'); } catch (e) { /* no store */ } }, bye = () => mark(false);
+  const me = Cut.film = { film: null, end(how) {
+    if (told) return; told = true; clearTimeout(slow); wait.remove(); mark(false); window.removeEventListener('pagehide', bye); if (Cut.film === me) Cut.film = null;
+    if (me.film) me.film.stop();   /* (nothing happens if it has ended by itself) */
+    cutBox.classList.remove('film');
+    if (how === 'gone' || !Cut.on || Cut.phase !== 'room') return;
+    if (how === 'done') { cutToMap(); return; }
+    /* the drawn bedroom, from the beat of the line that was being said */
+    const i = Cut.beats.findIndex((b) => b.id && b.id === Cut.log[Cut.log.length - 1]);
+    if (i > 0) { Cut.log.pop(); Cut.t = Cut.beats[i].at; Cut.beat = i - 1; }
+    Cut.last = 0; cutRoom();
+  } };
+  wait.className = 'cutwait'; wait.textContent = '🎂'; wait.setAttribute('aria-hidden', 'true');
+  cutBox.classList.add('film'); cutBox.insertBefore(wait, cutSub);
+  AudioSys.init();
+  slow = setTimeout(() => me.end('failed'), 10000);   /* no first picture after 10 seconds */
+  const file = setTimeout(() => { if (!me.film) me.end('failed'); }, 6000);   /* its own file has not come at all */
+  xfilmGet('intro').then((m) => {
+    clearTimeout(file); if (told) return;
+    mark(true); window.addEventListener('pagehide', bye);
+    const v = progress.vol || {}, k = (n) => clamp((v[n] == null ? 100 : v[n]) / 100, 0, 1);
+    me.film = m.play({ host: cutBox, before: cutSub, three: XFILM3, skip: false, subs: !document.documentElement.classList.contains('nosubs'),
+      clip: (who, text, id) => lineClip(cutLine(id)), audio: AudioSys.ctx, sound: AudioSys.on, vol: { voice: progress.voices === false ? 0 : k('vo'), music: k('music'), sfx: k('sfx') },
+      onStart: () => { clearTimeout(slow); wait.remove(); }, onLine: (id) => Cut.log.push(id), onDone: (how) => me.end(how === 'done' ? 'done' : 'failed') });
+  }).catch(() => me.end('failed'));
+  return true;
 }
 function cutRoomFrame(ts) {
   if (!Cut.on || Cut.phase !== 'room') return;
@@ -10616,6 +10668,8 @@ const UI_ART = {
   belt: [['#9b5de5', 1, 5, 14, 3], ['#c49cf5', 1, 5, 14, 1], ['#7a3fd0', 6, 4, 4, 5], ['#9b5de5', 4, 9, 3, 5], ['#9b5de5', 9, 9, 3, 5]],
   hat: [['#f6c445', 4, 4, 8, 5], ['#fff3b0', 5, 4, 5, 1], ['#f6c445', 2, 9, 12, 2], ['#b9861c', 2, 11, 12, 1], ['#b9861c', 7, 3, 2, 6]],
   crown: [['#f6c445', 2, 8, 12, 5], ['#f6c445', 2, 4, 2, 4], ['#f6c445', 7, 3, 2, 5], ['#f6c445', 12, 4, 2, 4], ['#e8364b', 7, 9, 2, 2], ['#6fc8ff', 4, 9, 1, 2], ['#6fc8ff', 11, 9, 1, 2]],
+  'look-old': [['#6fc8ff', 1, 2, 14, 12], ['#f4f1e8', 3, 4, 4, 2], ['#5fae4a', 1, 10, 14, 4], ['#a8703c', 1, 12, 14, 2]],
+  'look-new': [['#5b3a8c', 1, 1, 14, 5], ['#e0679a', 1, 5, 14, 3], ['#ffb45e', 1, 8, 14, 3], ['#fff3b0', 6, 6, 4, 4], ['#ffd7e6', 2, 3, 4, 1], ['#ffd7e6', 3, 2, 2, 1], ['#3a2a5e', 11, 4, 3, 7], ['#3a2a5e', 12, 3, 1, 1], ['#ffd75e', 12, 6, 1, 1], ['#ffd75e', 12, 8, 1, 1], ['#3f8f5a', 1, 11, 14, 1], ['#6f4a34', 1, 12, 14, 3], ['#8fd06a', 2, 10, 4, 1]],
   menu: [['#f4f1e8', 2, 3, 12, 2], ['#f4f1e8', 2, 7, 12, 2], ['#f4f1e8', 2, 11, 12, 2]]
 };
 const UI_URL = {};
@@ -13725,6 +13779,7 @@ function drawS2Hazards() {
   for (const Z of L.s2.hazards) {
     const x0 = Math.max(0, Z.x0 - ox), x1 = Math.min(W, Z.x1 - ox); if (x1 <= x0) continue;
     const RS = S2_RISES[Z.look] || S2_RISES.glitch, top = Z.y0 + 4;
+    if (L.th && L.th.lk) { L.th.lk.pool(x0, x1, top, deepTo(Z.y1) + 8, Z.look === 'snow' ? [160, 190, 220] : RS.fill.match(/[0-9.]+/g).slice(0, 3).map(Number), Z.look === 'snow' ? '#ffffff' : RS.top, RS.bits, ox, Z.look); continue; }   /* the new look: the same trench, painted deep */
     ctx.fillStyle = Z.look === 'snow' ? 'rgba(160,190,220,.9)' : RS.fill.replace(/[0-9.]+\)$/, '.92)'); ctx.fillRect(x0, top, x1 - x0, deepTo(Z.y1) - top + 8); deepShade(x0, x1 - x0, Z.y1);
     for (let x = x0; x < x1; x += 4) { const k = Math.round(Math.sin((x + ox) / 6 + frame / 7) * 1.5); ctx.fillStyle = Z.look === 'snow' ? '#ffffff' : RS.top; ctx.fillRect(x, top + k, 4, 2); }
     for (let i = 0; i < 5; i++) { const gx = x0 + ((i * 37 + frame * (i % 2 + 1)) % Math.max(1, x1 - x0)), gy = top + 5 + ((i * 13 + (frame >> 1)) % Math.max(1, Z.y1 - top - 4)); ctx.fillStyle = RS.bits[i % 2]; ctx.fillRect(gx, gy, 2, 2); }
@@ -15805,22 +15860,22 @@ function s2TorchDark(a, b, ox, e0, e1) {
     ctx.fillStyle = rad(id === 'torchcut' ? 160 : 10, 208);
     for (let k = 0; k < 9; k++) { const sp = 0.50 - k * 0.02; ctx.globalAlpha = id === 'torchcut' ? 0.34 : 0.13; ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + d * 210, y - 4 - 210 * sp); ctx.lineTo(x + d * 210, y + 4 + 210 * sp); ctx.lineTo(x, y + 4); ctx.fill(); }
     ctx.globalAlpha = 1; });
-  const lx = cx - (d > 0 ? 50 : 220), ly = cy - 100, cut = lamp('torchcut', (q) => 'rgba(0,0,0,' + q + ')'), glow = lamp('torchglow', (q) => 'rgba(255,238,170,' + q * 0.3 + ')'), dark = 'rgba(6,6,18,.86)';
+  const lx = cx - (d > 0 ? 50 : 220), ly = cy - 100, cut = lamp('torchcut', (q) => 'rgba(0,0,0,' + q + ')'), glow = lamp('torchglow', (q) => 'rgba(255,238,170,' + q * 0.3 + ')'), lit = !!(L.th && L.th.lk), dark = lit ? 'rgba(10,8,30,.74)' : 'rgba(6,6,18,.86)';   /* (the new look's rooms may be made out in the dark) */
   if (e0 <= -32 && e1 >= W + 32) {   /* deep in the mine, no daylight in sight: the lamp's piece of the dark is one kept picture, with plain dark round it (no sheet to make every frame) */
-    const Y = Math.round(camY), y0 = clamp(ly, 0, H), y1 = clamp(ly + 200, 0, H), x0 = clamp(lx, 0, W), x1 = clamp(lx + 270, 0, W);
-    const im = picKeep('torchlit' + d, 270, 200, () => { ctx.fillStyle = dark; ctx.fillRect(0, 0, 270, 200); ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(cut, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(glow, 0, 0); });
-    ctx.fillStyle = dark; ctx.fillRect(0, Y - 4, W, y0 + 4); ctx.fillRect(0, Y + y1, W, H + 4 - y1); ctx.fillRect(0, Y + y0, x0, y1 - y0); ctx.fillRect(x1, Y + y0, W - x1, y1 - y0);
+    const Y = Math.round(camY), y0 = clamp(ly, -VT, H), y1 = clamp(ly + 200, -VT, H), x0 = clamp(lx, 0, W), x1 = clamp(lx + 270, 0, W);
+    const im = picKeep('torchlit' + (lit ? 'n' : '') + d, 270, 200, () => { ctx.fillStyle = dark; ctx.fillRect(0, 0, 270, 200); ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(cut, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(glow, 0, 0); });
+    ctx.fillStyle = dark; ctx.fillRect(0, Y - VT - 4, W, y0 + VT + 4); ctx.fillRect(0, Y + y1, W, H + 4 - y1); ctx.fillRect(0, Y + y0, x0, y1 - y0); ctx.fillRect(x1, Y + y0, W - x1, y1 - y0);
     ctx.drawImage(im, lx, Y + ly); return;
   }
-  const c = s2TorchDark.c || (s2TorchDark.c = document.createElement('canvas')); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
-  ctx = c.getContext('2d');
-  ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H); ctx.fillStyle = dark; ctx.fillRect(a, 0, b - a, H);
+  const c = s2TorchDark.c || (s2TorchDark.c = document.createElement('canvas')); if (c.width !== W || c.height !== H + VT) { c.width = W; c.height = H + VT; }
+  ctx = c.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, VT);   /* (y 0 of the sheet is the level's top edge, the sky of an upright picture above it) */
+  ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, -VT, W, H + VT); ctx.fillStyle = dark; ctx.fillRect(a, -VT, b - a, H + VT);
   ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(cut, lx, ly);
   const door = (l) => picKeep('torchdoor' + l, 32, 1, () => { for (let k = 0; k < 32; k++) { ctx.fillStyle = 'rgba(0,0,0,' + ((l ? 32 - k : k + 1) / 32).toFixed(3) + ')'; ctx.fillRect(k, 0, 1, 1); } });
-  if (e0 > -32 && e0 < W) ctx.drawImage(door(1), e0, 0, 32, H); if (e1 > 0 && e1 < W + 32) ctx.drawImage(door(0), e1 - 32, 0, 32, H);   /* daylight comes in at both ends */
+  if (e0 > -32 && e0 < W) ctx.drawImage(door(1), e0, -VT, 32, H + VT); if (e1 > 0 && e1 < W + 32) ctx.drawImage(door(0), e1 - 32, -VT, 32, H + VT);   /* daylight comes in at both ends */
   ctx = keep;
-  ctx.drawImage(c, 0, Math.round(camY));
-  ctx.save(); ctx.beginPath(); ctx.rect(a, camY - 4, b - a, H + 8); ctx.clip(); ctx.drawImage(glow, lx, ly + Math.round(camY)); ctx.restore();   /* the beam's warm light, only where it is dark */
+  ctx.drawImage(c, 0, Math.round(camY) - VT);
+  ctx.save(); ctx.beginPath(); ctx.rect(a, camY - VT - 4, b - a, H + VT + 8); ctx.clip(); ctx.drawImage(glow, lx, ly + Math.round(camY)); ctx.restore();   /* the beam's warm light, only where it is dark */
 }
 /* each world's candles are its own treat (Shad: food and festivals) */
 function s2TreatDraw(kind, sx, y) {   /* painted once per kind */
@@ -15875,7 +15930,7 @@ function xGrowlChase(B, x, top, h) {
 /* the avalanche: a wall of snow from the left edge of the screen to its front, tumbling snowballs at the front */
 function s2ChaseDraw(B, ox) {
   if (B.state === 'wait' || B.wallX < -900) return;
-  const x = Math.round(B.wallX - ox) + 6, top = camY - 4, h = H + 8;
+  const x = Math.round(B.wallX - ox) + 6, top = camY - VT - 4, h = H + VT + 8;
   if (x < -30) return;
   const own = { 'xmas-10': xIcingChase, 'xmas-24': xGrowlChase }[L.levelId]; if (own) { own(B, x, top, h); return; }
   ctx.fillStyle = 'rgba(232,240,250,.96)'; ctx.fillRect(-4, top, Math.max(0, x + 4), h);
@@ -17762,9 +17817,12 @@ function drawS2Bosses() {
       if (B.state !== 'wait' && B.tideY < B.bottom + 30) {   /* the glitch tide: magenta water with glitchy squares */
         const x0 = Math.max(0, B.x0 - ox), x1 = Math.min(W, B.x1 - ox), top = B.tideY;
         if (x1 > x0) {
-          const RS = S2_RISES[B.look] || S2_RISES.glitch; ctx.fillStyle = RS.fill; ctx.fillRect(x0, top, x1 - x0, Math.max(0, (H > GH ? Math.max(B.bottom + 32, Math.round(camY) + H) : B.bottom + 32) - top));
+          const RS = S2_RISES[B.look] || S2_RISES.glitch, lk = B.look !== 'gargoyle' && L.th && L.th.lk;
+          if (lk) lk.pool(x0, x1, Math.round(top), Math.max(top + 4, H > GH ? Math.max(B.bottom + 32, Math.round(camY) + H) : B.bottom + 32), RS.fill.match(/[0-9.]+/g).slice(0, 3).map(Number), RS.top, RS.bits, ox, B.look, B.look === 'lava' ? 0.12 : 0.35); else {
+          ctx.fillStyle = RS.fill; ctx.fillRect(x0, top, x1 - x0, Math.max(0, (H > GH ? Math.max(B.bottom + 32, Math.round(camY) + H) : B.bottom + 32) - top));
           for (let x = x0; x < x1; x += 4) { const k = Math.round(Math.sin((x + ox) / 6 + frame / 7) * 2); ctx.fillStyle = RS.top; ctx.fillRect(x, top + k, 4, 2); }
           for (let i = 0; i < 10; i++) { const gx = x0 + ((i * 53 + frame * (i % 3 + 1)) % Math.max(1, x1 - x0)), gy = top + 6 + ((i * 37 + frame) % 60); ctx.fillStyle = RS.bits[i % 2]; ctx.fillRect(gx, gy, 3, 3); }
+          }
           if (B.look === 'gargoyle' && B.state === 'rise') s2GargoyleChaser(B, ox);
         }
       }
@@ -17798,14 +17856,14 @@ function drawS2Bosses() {
     if (S.torch) {   /* rock all round, growing in from the mine's two ends */
       const e0 = Math.round(x0 - ox), e1 = Math.round(x1 - ox), i0 = clamp(e0 + 32, a, b), i1 = clamp(e1 - 32, i0, b);
       const rock = (l) => picKeep('rockdoor' + l, 32, 1, () => { for (let k = 0; k < 32; k++) { ctx.fillStyle = 'rgba(38,26,18,' + ((l ? k : 31 - k) / 32 * 0.55).toFixed(3) + ')'; ctx.fillRect(k, 0, 1, 1); } });
-      ctx.fillStyle = 'rgba(38,26,18,.55)'; ctx.fillRect(i0, camY - 4, i1 - i0, H + 8);
-      if (e0 > -32) ctx.drawImage(rock(1), e0, camY - 4, 32, H + 8); if (e1 < W + 32) ctx.drawImage(rock(0), e1 - 32, camY - 4, 32, H + 8);
+      ctx.fillStyle = 'rgba(38,26,18,.55)'; ctx.fillRect(i0, camY - VT - 4, i1 - i0, H + VT + 8);   /* (VT: held upright, the picture goes on above the level's top edge) */
+      if (e0 > -32) ctx.drawImage(rock(1), e0, camY - VT - 4, 32, H + VT + 8); if (e1 < W + 32) ctx.drawImage(rock(0), e1 - 32, camY - VT - 4, 32, H + VT + 8);
       s2TorchDark(a, b, ox, e0, e1); continue;   /* India: the flashlight's beam */
     }
-    ctx.fillStyle = 'rgba(38,26,18,.55)'; ctx.fillRect(a, camY - 4, b - a, H + 8);   /* rock all round: underground, not outdoors */
+    ctx.fillStyle = 'rgba(38,26,18,.55)'; ctx.fillRect(a, camY - VT - 4, b - a, H + VT + 8);   /* rock all round: underground, not outdoors */
     const cx = P.x + P.w / 2 - ox, cy = P.y + P.h / 2, g = ctx.createRadialGradient(cx, cy, 34, cx, cy, 120);
     g.addColorStop(0, 'rgba(6,6,18,0)'); g.addColorStop(1, 'rgba(6,6,18,.82)');
-    ctx.fillStyle = g; ctx.fillRect(a, camY - 4, b - a, H + 8);
+    ctx.fillStyle = g; ctx.fillRect(a, camY - VT - 4, b - a, H + VT + 8);
   }
   if (S.warps.length) drawS2Hints();   /* the pipe / chute / door bubbles, over the dark */
   drawS2Listen();
@@ -19442,6 +19500,35 @@ function fxHigh() {
   if (highFx) { FX.hi = highFx; return; }
   if (!highP) highP = owScripts(['fx/high.js']).then(() => { highFx = window.KV_FX(highBridge()); fxHigh(); }).catch(() => { highP = null; });
 }
+/* THE NEW LOOK OF WORLDS 1 TO 15 (2026-12-25, Shad: "make it look like that", the Christmas edition; "as long as you can have the option of going to the original").
+   looks/kit.js and looks/wNN.js hold it and are fetched only when it is on. Off (the way it starts): the original, not one pixel different. On this device
+   only (kinan-look), not in the save. ?look=1 and ?look=0 switch it too. A level or a file that is missing simply keeps the original look */
+const LOOK_KEY = 'kinan-look', lookOn = () => store.get(LOOK_KEY, 0) === 1;
+{ const m = /[?&]look=([01])/.exec(location.search); if (m) store.set(LOOK_KEY, Number(m[1])); }
+let lookKit = null; const lookP = {}, lookBad = {};   /* lookBad: levels whose painting failed (until the next visit) */
+function lookBridge() {
+  return { solid: solid, tileAt: tileAt, isSlope: isSlope, reduced: reduced, get L() { return L; }, get ctx() { return ctx; }, get camX() { return camX; }, get camY() { return camY; }, get W() { return W; }, get H() { return H; }, get VT() { return VT; }, get frame() { return frame; }, get lite() { return !!progress.lite; }, glowDisc: glowDisc };
+}
+function lookWarm(world) {   /* fetched while he reads the map */
+  const w = 'w' + String(world).padStart(2, '0'); if (!lookOn() || !(world >= 1 && world <= 15)) return null;
+  if (!lookP[w]) lookP[w] = owScripts(window.KV_LOOK ? ['looks/' + w + '.js'] : ['looks/scenery.js', 'looks/kit.js', 'looks/' + w + '.js']).then(() => { if (!lookKit) lookKit = window.KV_LOOK(lookBridge()); lookSet(); }).catch(() => { lookP[w] = null; });
+  return lookP[w];
+}
+/* the world maps in the new look (looks/maps.js, hooked into map/engine.js): on, or off again, before or while a map is open */
+let lookMapP = null;
+function lookMaps() {
+  const K = window.KINAN; if (!K || !K.look) return Promise.resolve();
+  if (!lookOn()) { K.look(null); return Promise.resolve(); }
+  if (!lookMapP) lookMapP = owScripts(['looks/maps.js']).catch(() => { lookMapP = null; });
+  return lookMapP.then(() => { K.look(lookOn() ? window.KV_MAPS : null); }).catch((e) => { console.warn('look map', e); K.look(null); });
+}
+function lookSet() {   /* puts the look of this level on, or takes it off */
+  if (!L || !L.authored || !L.levelId || isXmas(L.levelId)) return;
+  const old = L.thOld || L.th; let lk = null;
+  if (lookOn() && !lookBad[L.levelId]) { if (lookKit) try { lk = lookKit.of(L.levelId, L); } catch (e) { lk = null; } if (!lk) lookWarm(Number(String(L.levelId).split('-')[0])); }
+  L.thOld = old; L.th = lk ? Object.assign({}, old, { lk: lk, xskin: 'look', ground: lk.def.ground || old.ground, top: lk.def.top || old.top, brick: lk.def.brick || old.brick }) : old;
+  if (!lk && lookKit) lookKit.clear();
+}
 /* PAPER 3D (2026-12-25): Family Kart and Family Brawl as a world of cut paper. fx/paper.js and three.js come when one of the two is opened,
    on Medium and High. Low, a phone without 3D, or while the files are still coming: the look of before. */
 let paperP = null, paperFx = null, paperNo = false;
@@ -19507,6 +19594,8 @@ function run() {
    RENDER — backdrop
    ============================================================ */
 const skyCache = {}, skyMix = (c) => { const m = /^#([0-9a-f]{6})$/i.exec(c); return m ? [0, 2, 4].map((k) => parseInt(m[1].substr(k, 2), 16)) : null; };
+/* a kept picture for every level he has been in adds up over a long evening (a phone's browser has only so much room for pictures): the oldest go, the last ten stay */
+function keepLast(K) { const k = Object.keys(K); for (let i = 0; i < k.length - 10; i++) { const c = K[k[i]]; delete K[k[i]]; if (c && c.getContext) c.width = c.height = 0; } }
 function drawSky(i, th) {
   if (progress.lite) {   /* Low: six flat bands of colour */
     const a = skyMix(th.sky[0]), b = skyMix(th.sky[1]);
@@ -19519,7 +19608,7 @@ function drawSky(i, th) {
     const g = x.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
     x.fillStyle = g; x.fillRect(0, 0, W, H);
-    skyCache[key] = c;
+    skyCache[key] = c; keepLast(skyCache);
   }
   ctx.drawImage(skyCache[key], 0, 0);
 }
@@ -19965,7 +20054,7 @@ function drawPits(th) {
 }
 /* the earth behind a pit: big stones in the ground's own colour, darker the deeper; one picture per colour */
 const earthKept = {};
-function drawEarth(th, gy, p3) { if (gy < H + 8) ctx.drawImage(th.xskin === 'cloud' ? cloudWell() : earthWall(th.ground), (((-8 - p3) % 32) + 32) % 32, 0, W + 16, H + 8 - gy, -8, gy, W + 16, H + 8 - gy); }
+function drawEarth(th, gy, p3) { if (gy < H + 8 && !(th.lk && th.xskin !== 'cloud' && th.lk.bank(gy, H + 8 - gy, p3))) ctx.drawImage(th.xskin === 'cloud' ? cloudWell() : earthWall(th.ground), (((-8 - p3) % 32) + 32) % 32, 0, W + 16, H + 8 - gy, -8, gy, W + 16, H + 8 - gy); }
 /* a real pit (no ground all the way down) gets its earth wall right up to the rim: with one block of sky left on top it looked like a shallow, flat ditch */
 function drawPitWalls(th, p3) {
   if (camY !== 0) return;
@@ -19977,11 +20066,12 @@ function drawPitWalls(th, p3) {
     const c0 = tx; while (hole(tx + 1)) tx++;
     if (!tileAt(c0 - 1, 12) || !tileAt(tx + 1, 12)) continue;   /* (a pit at the bottom of a dip has its rim lower down) */
     const a = Math.max(-8, c0 * T - Math.round(camX)), w = Math.min(W + 8, (tx + 1) * T - Math.round(camX)) - a;
+    if (w > 0 && th.lk && th.xskin !== 'cloud' && th.lk.well(a, w, gy, H - gy, p3)) continue;
     if (w > 0) ctx.drawImage(th.xskin === 'cloud' ? cloudWell() : earthWall(th.ground), off + a + 8, 0, w, H - gy, a, gy, w, H - gy);
   }
 }
 function earthWall(col) {
-  const key = col + W + 'x' + H; if (earthKept[key]) return earthKept[key];
+  const key = col + W + 'x' + H; if (earthKept[key]) return earthKept[key]; keepLast(earthKept);
   const c = earthKept[key] = document.createElement('canvas'), w = c.width = W + 64, h = c.height = H - 176 + 16, x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
   x.fillStyle = col; x.fillRect(0, 0, w, h);
   g.addColorStop(0, 'rgba(0,0,0,.40)'); g.addColorStop(0.75, 'rgba(0,0,0,.88)'); x.fillStyle = g; x.fillRect(0, 0, w, h);   /* (nearly black at the bottom: a hole, not a floor) */
@@ -19995,7 +20085,7 @@ function earthWall(col) {
 }
 /* up in the clouds a gap has no stones behind it: it goes down through more clouds, bluer the deeper */
 function cloudWell() {
-  const key = 'cloud' + W + 'x' + H; if (earthKept[key]) return earthKept[key];
+  const key = 'cloud' + W + 'x' + H; if (earthKept[key]) return earthKept[key]; keepLast(earthKept);
   const c = earthKept[key] = document.createElement('canvas'), w = c.width = W + 64, h = c.height = H - 176 + 16, x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, '#6a74c4'); g.addColorStop(1, '#2c2c74'); x.fillStyle = g; x.fillRect(0, 0, w, h);
   for (const [y, r, o, col] of [[50, 15, 16, 'rgba(78,86,170,.9)'], [38, 14, 0, 'rgba(104,114,196,.85)'], [24, 13, 16, 'rgba(140,152,222,.8)'], [8, 13, 0, 'rgba(190,200,244,.85)'], [-5, 12, 16, 'rgba(232,238,255,.9)']]) {
@@ -20290,6 +20380,7 @@ for (const [k, v] of Object.entries({ 400: 'snow', 401: 'plank', 402: 'snow', 40
 for (const [k, v] of Object.entries({ 401: 'rgba(58,28,12,.55)', 405: 'rgba(36,12,30,.55)', 406: 'rgba(70,20,24,.38)', 409: 'rgba(206,112,116,.34)', 410: 'rgba(104,120,206,.40)', 411: 'rgba(104,120,206,.40)', 412: 'rgba(38,18,16,.55)', 414: 'rgba(28,30,44,.55)', 415: 'rgba(46,28,58,.55)', 418: 'rgba(38,112,176,.46)', 419: 'rgba(48,24,12,.58)' })) S2_LOOKS[k].sunny = v;
 const xFilled = (tx, ty) => solid(tx, ty) || isSlope(tileAt(tx, ty));   /* a hill is ground too: no snow under it, no edge beside it */
 function xSkinTile(th, t, tx, ty, x, y, bare) {   /* bare: no top (under a slope's own snow) */
+  if (th.lk) return th.lk.tile(t, tx, ty, x, y, bare);
   const K = th.xskin, u = !bare && !xFilled(tx, ty - 1), d = !xFilled(tx, ty + 1), l = !xFilled(tx - 1, ty), r = !xFilled(tx + 1, ty), thin = u && d, h = ((Math.imul(tx + 7, 73856093) ^ Math.imul(ty + 99, 19349663)) >>> 7) % 97;   /* the same block always gets the same speck */
   const F = (c, a, b, w, q) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, q); };
   const O = (c, a, b, w, q) => { ctx.fillStyle = c; ctx.fillRect(x + a + 2, y + b, w - 4, 1); ctx.fillRect(x + a + 1, y + b + 1, w - 2, 1); ctx.fillRect(x + a, y + b + 2, w, q - 4); ctx.fillRect(x + a + 1, y + b + q - 2, w - 2, 1); ctx.fillRect(x + a + 2, y + b + q - 1, w - 4, 1); };   /* a puff, in whole pixels */
@@ -20412,13 +20503,13 @@ function xSkinTile(th, t, tx, ty, x, y, bare) {   /* bare: no top (under a slope
    up. Before this, a plain white bar went over the steps of the blocks under it, and every hill looked like a staircase with a pole on it */
 const XCAPS = { snow: ['#f4f8fc', '#ffffff', '#c3d2ea', 6], stall: ['#f4f8fc', '#ffffff', '#c3d2ea', 5], shingle: ['#f4f8fc', '#ffffff', '#c9d0ea', 6], ice: ['#f4fbff', '#ffffff', '#c6e6f8', 5], rock: ['#ffffff', '#ffffff', '#dcebfa', 6], steel: ['#f0f4fa', '#ffffff', '#c2cad8', 5], wafer: ['#fff4f0', '#ffffff', '#ecccc4', 6], cloud: ['#f8faff', '#ffffff', '#d3dcf6', 7], marble: ['#efe6cc', '#ffffff', '#c9a240', 5], brass: ['#c9922e', '#ffe7a0', '#7a5214', 5], earth: ['#c9a26a', '#e8cc92', '#a8803e', 4], plank: ['#d8a868', '#f4d49a', '#d8384a', 5] };
 function xSkinSlope(th, t, tx, ty, x, y) {
-  const g = SLOPE_GRAD[t], run = slopeRun(tx, ty, t), up = t === 10 || t === 12, C = XCAPS[th.xskin] || [th.top, 'rgba(255,255,255,.34)', 'rgba(0,0,0,.24)', 5];
+  const g = SLOPE_GRAD[t], run = slopeRun(tx, ty, t), up = t === 10 || t === 12, C = th.lk ? th.lk.capsAt(tx, ty) : XCAPS[th.xskin] || [th.top, 'rgba(255,255,255,.34)', 'rgba(0,0,0,.24)', 5];
   const top = (q) => T - clamp(g * run + g * ((up ? q + 0.5 : T - q - 0.5) / T), 0, T);
   ctx.save(); ctx.beginPath(); for (let q = 0; q < T; q++) { const a = Math.round(top(q)); if (a < T) ctx.rect(x + q, y + a, 1, T - a); } ctx.clip(); xSkinTile(th, 1, tx, ty, x, y, true); ctx.restore();
   for (let q = 0; q < T; q++) {
-    const a = Math.round(top(q)), b = tx * T + q, drip = th.xskin === 'plank' || th.xskin === 'marble' || th.xskin === 'brass' ? 0 : (b * 7 + (b >> 2) * 5) % 11 < 4 ? 1 : 0, w = Math.min(C[3] + drip, T - a);
+    const a = Math.round(top(q)), b = tx * T + q, drip = th.lk && !th.lk.def.drip || th.xskin === 'plank' || th.xskin === 'marble' || th.xskin === 'brass' ? 0 : (b * 7 + (b >> 2) * 5) % 11 < 4 ? 1 : 0, w = Math.min(C[3] + drip, T - a);
     if (w <= 0) continue;
-    ctx.fillStyle = C[2]; ctx.fillRect(x + q, y + a, 1, Math.min(w + 1, T - a)); ctx.fillStyle = C[0]; ctx.fillRect(x + q, y + a, 1, w); ctx.fillStyle = C[1]; ctx.fillRect(x + q, y + a, 1, Math.min(w, th.xskin === 'cloud' ? 3 : 1));
+    ctx.fillStyle = C[2]; ctx.fillRect(x + q, y + a, 1, Math.min(w + 1, T - a)); ctx.fillStyle = typeof C[0] === 'function' ? C[0](b) : C[0]; ctx.fillRect(x + q, y + a, 1, w); ctx.fillStyle = C[1]; ctx.fillRect(x + q, y + a, 1, Math.min(w, th.xskin === 'cloud' ? 3 : 1));
     if (th.xskin === 'wafer' && b % 9 === 4) { ctx.fillStyle = ['#e8364b', '#44c55a', '#3fa9f5'][(b / 9 | 0) % 3]; ctx.fillRect(x + q, y + a + 2, 1, 1); }
   }
 }
@@ -20428,7 +20519,7 @@ function drawTiles(th) {
   const x0 = Math.max(0, Math.floor(camX / T) - 1), x1 = Math.min(L.w - 1, Math.ceil((camX + viewW) / T) + 1), up = L.up | 0, cam = Math.round(camX);
   const y0 = up ? Math.max(-up, Math.floor((camY - VT) / T)) : 0, y1 = up ? Math.min(ROWS - 1, Math.floor((camY + viewH) / T)) : ROWS - 1;
   if (viewW === W && !builder && x1 >= x0) {
-    drawChunks('tiles', [th.ground, th.top, th.brick, th.tileBg || th.bg, th.xskin || '', L.pzClear ? L.pzClear.size : 0, L.pipeCells ? L.pipeCells.size : 0, L.sink ? L.sink.kind : '', L.arena ? L.arena.gateL + '/' + L.arena.gateR : ''].join(), x0, x1, y0, y1,
+    drawChunks('tiles', [th.ground, th.top, th.brick, th.tileBg || th.bg, (th.lk ? th.lk.id : th.xskin) || '', L.pzClear ? L.pzClear.size : 0, L.pipeCells ? L.pipeCells.size : 0, L.sink ? L.sink.kind : '', L.arena ? L.arena.gateL + '/' + L.arena.gateR : ''].join(), x0, x1, y0, y1,
       (a, b, c, d, ox, oy) => paintTiles(th, a, b, c, d, ox, oy, 1));
     paintTiles(th, x0, x1, y0, y1, cam, 0, 2);
   } else paintTiles(th, x0, x1, y0, y1, cam, 0, 0);
@@ -20451,7 +20542,7 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
       const sx = tx * T - ox, sy = ty * T - oy;
       const cap = !solid(tx, ty - 1);
       if (L.iceCells && t === 1 && L.iceCells.has((ty + up) * L.w + tx)) { mineIceTile(sx, sy, tx, ty, cap); continue; }   /* the Builder's ice */
-      if (th.xskin && (t === 1 || t === 7 && !L.sink) && xSkinTile(th, t, tx, ty, sx, sy)) continue;   /* (the Christmas places) */
+      if (th.xskin && (t === 1 || t === 7 && !L.sink || t === 2 && th.lk) && xSkinTile(th, t, tx, ty, sx, sy)) continue;   /* (the Christmas places) */
       if (isSlope(t) && th.xskin) { xSkinSlope(th, t, tx, ty, sx, sy); continue; }
       if (isSlope(t)) {
         /* §5.1 slope shading: 3-tone body, 1 px light rim on the mask line,
@@ -20571,10 +20662,12 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
         /* B1: an arena gate — drawArena() draws it (it rises and falls) */
       } else if (t === 5 && L.pipeCells && L.pipeCells.size && L.pipeCells.has((ty + up) * L.w + tx)) {
         /* a steel riser — drawAreaProps() draws it */
+      } else if (t === 5 && th.lk) { th.lk.gate(tx, ty, sx, sy);   /* the new look's own */
       } else if (t === 5) {
         ctx.fillStyle = '#242642'; ctx.fillRect(sx, sy, T, T);
         ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(sx + 2, sy, 2, T); ctx.fillRect(sx + T - 4, sy, 2, T);
         ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(sx, sy + 6, T, 2); ctx.fillRect(sx, sy + 14, T, 2);
+      } else if (t === 6 && th.lk && th.lk.spring(tx, ty, sx, sy)) {   /* the new look's own trampoline */
       } else if (t === 6 && tb === 'sciencedome') {   /* the science dome's springs are magnet pads: red and blue poles, a humming field */
         const floor = tileAt(tx - 1, ty) === 1 || tileAt(tx + 1, ty) === 1, by = floor ? sy : sy + 11, pulse = Math.floor(frame / 6) % 3;   /* a pad set into the floor (the professor's arena) or standing on it */
         if (floor) { ctx.fillStyle = th.ground; ctx.fillRect(sx, sy, T, T); ctx.fillStyle = th.top; ctx.fillRect(sx, sy, T, 2); }
@@ -23525,16 +23618,16 @@ function drawStageWeather() {
     }
   }
 }
-function drawVignette(light) {
-  const k = (light ? 1 : 0) + '|' + W + 'x' + H;
+function drawVignette(light, up) {   /* up: held upright, how much sky there is above the level (the darker edge goes round the whole picture, not across the sky) */
+  const F = H + (up || 0), k = (light ? 1 : 0) + '|' + W + 'x' + F;
   if (!vignettes[k]) {
-    const c = vignettes[k] = document.createElement('canvas'); c.width = W; c.height = H;
+    const c = vignettes[k] = document.createElement('canvas'); c.width = W; c.height = F;
     const v = c.getContext('2d');
-    const g = v.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, H * 0.95);
+    const g = v.createRadialGradient(W / 2, F / 2, F * 0.42, W / 2, F / 2, F * 0.95);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, light ? 'rgba(0,0,0,.15)' : 'rgba(0,0,0,.30)');
-    v.fillStyle = g; v.fillRect(0, 0, W, H);
+    v.fillStyle = g; v.fillRect(0, 0, W, F);
   }
-  ctx.drawImage(vignettes[k], 0, 0);
+  ctx.drawImage(vignettes[k], 0, -(up || 0));
 }
 /* World 11's flat-plane 3D look: every exposed tile face gains depth (light top face,
    dark right side) so the level reads as extruded blocks — while gravity, collision and
@@ -23584,7 +23677,7 @@ function groundBelow(th, cy) {
   for (let c = a0; c <= a1; c++) {
     if (!full(c)) continue;
     const c0 = c; while (c < a1 && full(c + 1)) c++;
-    for (let k = c0 - (c0 & 7); k <= c; k += 8) {
+    if (!(th.lk && th.lk.under(c0 * T - ox, (c - c0 + 1) * T, y, h))) for (let k = c0 - (c0 & 7); k <= c; k += 8) {
       const f = Math.max(k, c0), n = Math.min(k + 7, c) - f + 1;
       for (let d = 0; d < h; d += 128) ctx.drawImage(pic, (f - k) * T, 0, n * T, Math.min(128, h - d), f * T - ox, y + d, n * T, Math.min(128, h - d));
     }
@@ -23594,7 +23687,7 @@ function groundBelow(th, cy) {
 /* held upright: above the level's own picture the sky (or the wall) goes on up, and so does every wall that reaches the top of the level */
 function skyAbove(th, cy) {
   const top = cy - VT, up = L.up | 0, ox = Math.round(camX);
-  if (!(FX.hi && FX.hi.openSky())) {   /* (High paints the whole sky itself) */
+  if (!th.lk && !(FX.hi && FX.hi.openSky())) {   /* (High paints the whole sky itself) */
   ctx.drawImage(ctx.canvas, 0, VT, W, 1, 0, top - 4, W, VT + 4);
   ctx.globalCompositeOperation = 'darken'; for (const k of [3, 7]) ctx.drawImage(ctx.canvas, 0, VT + k, W, 1, 0, top - 4, W, VT + 4); ctx.globalCompositeOperation = 'source-over';   /* (the darkest of three rows: a star in one of them would be a line to the top) */
   }
@@ -23648,7 +23741,15 @@ function fitPicture() {
   for (const K of [skyCache, bgKept, earthKept, vignettes, AMB]) if (Object.keys(K).length > 24) for (const k in K) delete K[k];   /* (a window that is dragged bigger and smaller leaves nothing behind) */
   VW = w; VH = h; cv.width = w; cv.height = h; cv.getContext('2d').imageSmoothingEnabled = false; drawnOnce = false;
 }
+/* the new look may never spoil a game: if one of its paintings ever fails, this level goes on in the original look, in the same picture */
 function draw() {
+  const g = ctx, c0 = camX, y0 = camY;
+  try { drawNow(); } catch (e) {
+    if (!(L && L.th && L.th.lk)) throw e;
+    lookBad[L.levelId] = String(e); console.warn('look', L.levelId, e); ctx = g; camX = c0; camY = y0; W = viewW = GW; H = viewH = GH; cv.width = VW; g.imageSmoothingEnabled = false; lookSet(); drawNow();
+  }
+}
+function drawNow() {
   if (document.documentElement.classList.contains('fill') !== picFills() || fitFor !== partyNow()) fitPicture();
   if (VW === GW && VH === GH) { drawFrame(); return; }
   if (fitFor) { W = viewW = VW; H = viewH = VH; try { drawFrame(); } finally { W = viewW = GW; H = viewH = GH; } return; }
@@ -23687,20 +23788,23 @@ function drawFrame() {
   const shy = shake > 0.2 ? Math.round(rand(-shake, shake)) : 0;
   ctx.save();
   ctx.translate(shx, shy);
-  const hi = FX.hi && viewW === W ? FX.hi : null; if (FX.hi) FX.hi.show(!!hi);
+  const hi = FX.hi && viewW === W && !th.lk ? FX.hi : null; if (FX.hi) FX.hi.show(!!hi);
   if (hi) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); hi.sky(th, L.th ? L.th.skyKey : L.i); }   /* High: the sky is on its own sharp canvas behind this one */
-  else drawSky(L.th ? L.th.skyKey : L.i, th);
+  else if (!th.lk) drawSky(L.th ? L.th.skyKey : L.i, th);
   if (cy) { ctx.save(); ctx.translate(0, Math.round(-cy * 0.4)); }
-  if (L.tw && L.tw.rush) {   /* World 7, the moving train: the city rushes past behind (the roofs stay the ground) */
+  if (th.lk) {   /* the new look */
+    const c0 = camX; if (L.tw && L.tw.rush) camX += L.tw.ride ? L.tw.rideX : L.tw.t * 5; try { th.lk.back(VT + Math.round(-cy * 0.4), -cy); } finally { camX = c0; }
+    { const p3 = Math.round(camX * 0.55); drawEarth(th, 12 * T - (camY <= 0 ? Math.round(camY * 0.6) : 0), p3); drawPitWalls(th, p3); }   /* the hole of a pit */
+  } else if (L.tw && L.tw.rush) {   /* World 7, the moving train: the city rushes past behind (the roofs stay the ground) */
     const c0 = camX; camX += L.tw.ride ? L.tw.rideX : L.tw.t * 5; drawBackdrop(th, L.th ? L.th.bgI : L.i); camX = c0;
   } else if (progress.lite && viewW === W) backdropLow(th, L.th ? L.th.bgI : L.i);
   else drawBackdrop(th, L.th ? L.th.bgI : L.i);
-  if (xLevel()) xHigh(th, Math.round(-cy * 0.4));   /* what is above the painted backdrop when he climbs */
-  drawPits(th);
+  if (th.lk) { /* it goes on upwards by itself */ } else if (xLevel()) xHigh(th, Math.round(-cy * 0.4));   /* what is above the painted backdrop when he climbs */
+  if (!th.lk) drawPits(th);
   if (L.authored) drawTwistsBack(th);   /* World 7: the train's rush lines, Canada Place's sails, Drizzle's storm */
-  drawAtmosphere(th);
+  if (th.lk) th.lk.air(VT + Math.round(-cy * 0.4)); else drawAtmosphere(th);
   if (cy) ctx.restore();
-  if (th.tint) { ctx.fillStyle = th.tint; ctx.fillRect(0, 0, W, H); }   /* time of day washes over the scene (round-2 P14) */
+  if (th.tint && !th.lk) { ctx.fillStyle = th.tint; ctx.fillRect(0, 0, W, H); }   /* time of day washes over the scene (round-2 P14) */
   if (boss === 'fight' || boss === 'intro') {
     ctx.globalAlpha = 0.10; ctx.fillStyle = '#ffd6e6';
     ctx.beginPath(); ctx.moveTo(W * 0.16, 0); ctx.lineTo(W * 0.40, GROUND * T); ctx.lineTo(W * 0.04, GROUND * T); ctx.fill();
@@ -23716,6 +23820,7 @@ function drawFrame() {
   whRoomBack();   /* Christmas 4-6: the party room */
   pzBack();   /* the puzzle rooms' walls (the case room's door stands in front of the party) */
   if (VT) skyAbove(th, cy);
+  if (th.lk) th.lk.objects();
   drawTiles(th); if (H > GH) groundBelow(th, cy);
   if (L.look3d) drawFlat3D(th);
   drawProps(th);
@@ -23753,18 +23858,18 @@ function drawFrame() {
   if (L.arena && L.arena.xf) XF[L.arena.K.xf].front(L.arena, Math.round(camX));   /* the Christmas finales: what is in front of Kinan */
   drawWorld5Fx();
   if (L.authored) drawTwistsOver();   /* World 7: wind streaks, the splash, Drizzle's storm, the umbrella over a floating Kinan */
-  drawStageWeather();
+  if (!th.lk) drawStageWeather();
   if (L.mine && BE) BE.makers.weather();
   if (cy) ctx.restore();
   if (xTreeB) s2TreeWide(); else xcWide();
-  drawDaylight(th);
+  if (!th.lk) drawDaylight(th);
   if (cy) { ctx.save(); ctx.translate(0, -cy); }
   if (hi) hi.light();   /* (before the warnings: they are never dimmed or changed) */
   drawParticles();
   if (L.arena) drawArenaTells();   /* B1: "!", "?", the STOMP arrow and the heart, never dimmed by a night tint */
   if (cy) ctx.restore();
   ctx.restore();
-  if (!progress.lite) drawVignette(true);
+  if (!progress.lite) drawVignette(true, VT);
   if (hi) hi.after();
   if (L.arena && L.arena.w10 && L.arena.w10.tearN) w10DrawTear();   /* World 10, THE TURN: the picture tears sideways */
   if (L.authored) drawCallWindow();   /* World 8 (8-5): Milo's face on the video call while he talks */
@@ -26283,10 +26388,10 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
     const c0 = Math.max(0, Math.floor(camX / T) - 1), c1 = Math.min(L.w - 1, Math.ceil((camX + W) / T) + 1), signs = [];
     for (let k = c0; k <= c1; k++) {
       if (!tw.lowGrav[k]) continue;
-      const x = Math.round(k * T - camX), yy = Math.round(Math.round(camY) * 0.4);
+      const x = Math.round(k * T - camX), up = th.lk ? VT : 0, yy = Math.round(Math.round(camY) * 0.4) - up, H1 = H + up;
       let al = .16; if (th.xskin) { let e = 9; for (let d = 1; d < e; d++) if (k - d > 0 && !tw.lowGrav[k - d] || k + d < L.w && !tw.lowGrav[k + d]) e = d; al = Math.round(.16 * e / 9 * 1000) / 1000; }   /* (Christmas: the glow thins out over its last columns) */
-      ctx.fillStyle = `rgba(150,120,255,${al})`; ctx.fillRect(x, yy, T, H);
-      ctx.fillStyle = 'rgba(220,210,255,.7)'; for (let q = 0; q < 2; q++) ctx.fillRect(x + ((k * 7 + q * 9) % 14), yy + H - ((tw.t * 0.5 + k * 37 + q * 90) % H), 1, 2);
+      ctx.fillStyle = `rgba(150,120,255,${al})`; ctx.fillRect(x, yy, T, H1);
+      ctx.fillStyle = 'rgba(220,210,255,.7)'; for (let q = 0; q < 2; q++) ctx.fillRect(x + ((k * 7 + q * 9) % 14), yy + H1 - ((tw.t * 0.5 + k * 37 + q * 90) % H1), 1, 2);
       if (!tw.lowGrav[k - 1]) {
         if (!th.xskin) { ctx.fillStyle = 'rgba(190,170,255,.8)'; ctx.fillRect(x, yy, 1, H); }
         signs.push(x + 2);
@@ -26311,9 +26416,9 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
     for (let k = 0; k < 16; k++) { const y = 40 + (k * 41) % 150, x = W - ((tw.t * 11 + k * 131) % (W + 80)); ctx.moveTo(x, y); ctx.lineTo(x + 26 + (k % 4) * 8, y); }
     ctx.stroke();
   }
-  if (tw && tw.fish) {   /* World 8, the aquarium tunnel: the water behind the glass, fish and rays going by, a shark now and then */
-    ctx.fillStyle = 'rgba(30,110,170,.35)'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = 'rgba(160,220,255,.12)'; for (let k = 0; k < 6; k++) { const x = ((k * 97 - camX * 0.3) % (W + 60) + W + 60) % (W + 60) - 30; ctx.fillRect(x, 0, 10 + k % 3 * 6, H); }   /* light from above */
+  if (tw && tw.fish && !(th.lk && th.lk.def.fish === false)) {   /* World 8, the aquarium tunnel: the water behind the glass, fish and rays going by, a shark now and then */
+    const fy = th.lk ? -VT : 0; ctx.fillStyle = 'rgba(30,110,170,.35)'; ctx.fillRect(0, fy, W, H - fy);
+    ctx.fillStyle = 'rgba(160,220,255,.12)'; for (let k = 0; k < 6; k++) { const x = ((k * 97 - camX * 0.3) % (W + 60) + W + 60) % (W + 60) - 30; ctx.fillRect(x, fy, 10 + k % 3 * 6, H - fy); }   /* light from above */
     for (let k = 0; k < 9; k++) {
       const dir = k % 3 === 0 ? 1 : -1, spd = 0.35 + (k % 4) * 0.18, span = W + 120;
       const x = dir > 0 ? ((tw.t * spd + k * 157) % span) - 60 : W + 60 - ((tw.t * spd + k * 157) % span), y = 30 + (k * 37) % 130 + Math.sin((tw.t + k * 40) / 30) * 4;
@@ -26344,7 +26449,7 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
     ctx.fillStyle = 'rgba(40,50,70,.45)'; for (let q = 0; q < 12; q++) ctx.fillRect(Math.round(x + (3 + q * 5.6) * s), Math.round(base - 5 * s), 2, 2);
     ctx.globalAlpha = a;
   };
-  if (L.levelWorld === 7 && th && th.bg === 'storm5') sails(Math.round(W * 0.58 - (camX * 0.12) % 600), 150, 1, L.sunny ? '#e6ebf0' : '#9aa3b2');
+  if (L.levelWorld === 7 && th && th.bg === 'storm5' && !th.lk) sails(Math.round(W * 0.58 - (camX * 0.12) % 600), 150, 1, L.sunny ? '#e6ebf0' : '#9aa3b2');
   if (tw && tw.storm != null && camX + W > tw.storm * T) {   /* Drizzle, grown into a huge dark storm over Canada Place */
     const k = clamp((camX + W - tw.storm * T) / (10 * T), 0, 1), cx = Math.round(W * 0.66), cy = 34;
     ctx.globalAlpha = k;
@@ -26394,6 +26499,7 @@ function drawTwists() {   /* in the level, before the foes and Kinan */
     ctx.fillStyle = '#7d8696'; if (capL) ctx.fillRect(x0, y0, 2, h); if (capR) ctx.fillRect(x0 + w - 2, y0, 2, h);
   };
   for (const skin of tw.skins) {   /* skins (looks only): the tile underneath still decides what is solid */
+    if (L.th && L.th.lk && L.th.lk.noSkin(skin)) continue;   /* the new look paints it itself */
     const [kind, c0, r0, c1, r1] = skin, x0 = c0 * T - cx, x1 = (c1 + 1) * T - cx; if (x1 < -T || x0 > W + T) continue;
     const y0 = r0 * T, y1 = (r1 + 1) * T, w = x1 - x0, h = y1 - y0;
     let pic = null;   /* rock, bark and girders (hundreds of flecks each) are painted once and kept with the level */
@@ -26487,7 +26593,7 @@ function drawTwists() {   /* in the level, before the foes and Kinan */
     for (let x = x0 - 12 + ((off % 12) + 12) % 12; x < x1 - 3; x += 12) if (x > x0 + 2) { ctx.fillRect(x, y - 1, 2, 1); ctx.fillRect(x + d, y, 2, 1); ctx.fillRect(x, y + 1, 2, 1); }
     ctx.fillStyle = '#8a93a3'; for (const rx of [x0 + 2, x1 - 2]) { ctx.beginPath(); ctx.arc(rx, y + 1, 3, 0, 6.284); ctx.fill(); }
   }
-  if (tw.trainCars) for (let k = k0; k <= k1; k++) {   /* the SkyTrain's cars under the roofs: every flat roof column between the couplings */
+  if (tw.trainCars && !(L.th && L.th.lk && L.th.lk.noCars)) for (let k = k0; k <= k1; k++) {   /* the SkyTrain's cars under the roofs: every flat roof column between the couplings */
     const roof = (c) => { const t = tileAt(c, tw.floorY[c] / T); return t === 1 || (tw.ride && t === 6); };   /* (a trampoline let into the night train's roof) */
     const fy = tw.floorY[k]; if (!tw.trainCars[k] || fy < 0 || !roof(k) || fy % T) continue;
     const car = (c) => tw.trainCars[c] && tw.floorY[c] === fy && roof(c);
@@ -28830,6 +28936,7 @@ const hash11 = (a, b) => { let h = ((a * 374761393 + b * 668265263) ^ 0x5bd1e995
 function drawTwists11(cx, k0, k1) {   /* in the level, before the foes and Kinan: the console's skins, signs, switches, lasers, vents, glass, portals, the baby dino */
   const tw = L.tw, c = tw.c11, F = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
   for (const [kind, c0, r0, c1, r1] of tw.skins) {
+    if (L.th && L.th.lk && L.th.lk.noSkin([kind, c0, r0])) continue;
     const fn = W11_SKINS[kind] || W11_SKINS[String(kind).split(':')[0]];   /* 'stamp:PASTE' is the stamp skin with the word PASTE */
     if (!fn) continue;
     const x0 = c0 * T - cx, x1 = (c1 + 1) * T - cx; if (x1 < -T || x0 > W + T) continue;
@@ -34512,11 +34619,13 @@ const xmasPrizeWords = (world) => XGIFTS[world].words.replace(/candles/g, 'candy
 /* THE FILMS (2026-12-24): about a minute of 3D each, in a file of its own (film/) that is fetched when it is wanted and starts nothing
    by itself. `then(how)` is called once: 'done', 'skipped' (its Skip button, Escape, B or Start on a gamepad) or 'failed' (no file,
    no 3D, too slow): then the special goes on the way it did before there were films. */
-const XFILMS = { opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
+const XFILMS = { intro: { file: 'film/opening.js', name: 'KvmOpening', alone: true }, opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
 let xfilm = null;
+/* a file that waits for nobody and that nobody waits for: the map loads while the opening plays, and a film that hangs may not hold it up */
+function xfilmAlone(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + '?v=' + window.KV_BUILD; s.async = true; s.onload = () => ok(); s.onerror = () => { s.remove(); no(new Error('could not load ' + src)); }; document.body.appendChild(s); }); }
 function xfilmGet(k) {
   const F = XFILMS[k]; if (!F) return Promise.reject(new Error('no film ' + k)); if (window[F.name]) return Promise.resolve(window[F.name]);
-  if (!F.p) F.p = owScripts([F.file]).then(() => { if (!window[F.name]) throw new Error('no ' + F.name); return window[F.name]; }).catch((e) => { F.p = null; throw e; });
+  if (!F.p) F.p = (F.alone ? xfilmAlone(F.file) : owScripts([F.file])).then(() => { if (!window[F.name]) throw new Error('no ' + F.name); return window[F.name]; }).catch((e) => { F.p = null; throw e; });
   return F.p;
 }
 function xfilmWarm(k) { if (XFILMS[k]) xfilmGet(k).then((m) => m.prepare && m.prepare({ three: XFILM3 })).catch(() => { /* the film says so itself when it is wanted */ }); }
@@ -35652,6 +35761,7 @@ function titleScene(xmas) {
     if (!still) requestAnimationFrame(tick); else setTimeout(() => tick(performance.now()), 600);
   };
   tick(performance.now());
+  if (introDue() && newCuts()) setTimeout(() => { if (tok === titleTok && cv.isConnected) xfilmWarm('intro'); }, 1500);   /* (the opening film is fetched while the title is up) */
 }
 /* PLAY: a new save (never on the map, nothing beaten, the opening not seen yet) watches the opening cutscene first,
    which lands on World 1, stop 1 (block "CUTSCENES"); everyone else goes straight to the map at the saved spot */
@@ -36757,6 +36867,21 @@ $('#fxBtn').addEventListener('click', () => {
   FX.pick = { auto: 'high', high: 'medium', medium: 'low', low: 'auto' }[FX.pick]; progress.liteChosen = FX.pick !== 'auto';   /* what he picks by hand stays */
   fxSet(FX.pick === 'auto' ? 1 : FXN.indexOf(FX.pick)); save(); SFX.click();
 });
+/* the original look or the new one, at any moment, also in the middle of a level */
+const LOOKS = [['ORIGINAL', 'look-old', 'The way it always was.'], ['NEW LOOK', 'look-new', 'Every place painted again, like the Christmas levels.']];
+function lookLabel() {
+  const box = $('#lookSet'); if (!box) return;
+  if (!box.firstChild) {
+    box.innerHTML = '<span class="toughq">Worlds 1 to 15</span>' + LOOKS.map((q, i) => '<button type="button" class="toughb t-medium" role="radio" data-look="' + i + '" title="' + escAttr(q[2]) + '"><i aria-hidden="true">' + uiImg(q[1]) + '</i>' + q[0] + '</button>').join('') + '<small class="toughsay" aria-live="polite"></small>';
+    box.addEventListener('click', (e) => { const b = e.target.closest('[data-look]'); if (b) { SFX.click(); lookPick(Number(b.dataset.look)); } });
+    box.addEventListener('keydown', (e) => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault(); e.stopPropagation(); lookPick(e.key === 'ArrowRight' ? 1 : 0); const b = box.querySelector('[aria-checked="true"]'); if (b) b.focus(); });
+  }
+  const now = lookOn() ? 1 : 0;
+  for (const b of box.querySelectorAll('[data-look]')) { const on = Number(b.dataset.look) === now; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle('on', on); }
+  box.querySelector('.toughsay').textContent = LOOKS[now][2];
+}
+function lookPick(n) { store.set(LOOK_KEY, n ? 1 : 0); lookLabel(); lookSet(); lookWarm(L && L.levelId ? Number(String(L.levelId).split('-')[0]) : (progress.wmap && progress.wmap.w) || 1); lookMaps(); if (L && P && !el.stage.hidden) draw(); }
+lookLabel();
 /* V2 auto-run: the pause menu's switch, the How to play switch and the keys line under the picture */
 const KEYS_AUTO = '← → move (Kinan runs by himself · hold SHIFT or X to walk) · SPACE jump (hold = higher) · X kick (pow with a Party Popper) · Esc menu · M mute';
 const KEYS_HOLD = '← → move · hold SHIFT to run (big gaps need it) · SPACE jump (hold = higher) · X kick (pow with a Party Popper) · Esc menu · M mute';
@@ -42193,6 +42318,8 @@ window.__k11 = window.__k11DevOnly() ? {
   xcWin: () => xcWin(xcBoss()),
   hurtMe: () => { P.inv = 0; hurt(P.x + 1); },
   xmasPresent: (n) => xmasPresent(n),   /* one of the four presents */
+  drawOnce: () => { const t = performance.now(); draw(); return performance.now() - t; },   /* how long one picture takes (the look's speed check) */
+  lookNow: () => (L && L.th && L.th.lk ? L.th.lk.id : null),   /* the new look of Worlds 1 to 15 is on in this level */
   filmSeen: () => { progress.xopen = true; save(); },   /* (the tests that are not about the 3D opening) */
   xmasOpenBox: (n) => xmasOpenBox(n), film: () => (xfilm ? xfilm.k : null),   /* the present as the game opens it (the last one: the 3D ending) */
   xmasLast: () => xmasLast(),   /* the Christmas special's very last present */

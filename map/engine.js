@@ -263,7 +263,15 @@ function catmull(pts,step){if(pts.length<3)return dense(pts,step);const out=[];c
 /* corner-cutting keeps curves inside their waypoints, so a path never loops out over water */
 function chaikin(pts,n){let p=pts;for(let k=0;k<n;k++){if(p.length<3)return p;const q=[p[0]];for(let i=0;i<p.length-1;i++){const[a,b]=p[i],[c,d]=p[i+1];q.push([a*0.75+c*0.25,b*0.75+d*0.25],[a*0.25+c*0.75,b*0.25+d*0.75]);}q.push(p[p.length-1]);p=q;}return p;}
 function dense(pts,step){const out=[];for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,d]=pts[i];const L=Math.hypot(c-a,d-b);const n=Math.max(1,Math.ceil(L/step));for(let k=0;k<n;k++)out.push([a+(c-a)*k/n,b+(d-b)*k/n]);}out.push(pts[pts.length-1].slice());return out;}
-function build(w){
+/* THE NEW LOOK OF THE MAPS (2026-12-25): looks/maps.js hands itself over with KINAN.look(it) when the player picked NEW LOOK. LOOK null: every map
+   exactly as it always was. The Christmas maps and the 3D bonus never use it. A map it cannot paint falls back to the original */
+let LOOK=null;
+const lookOf=w=>LOOK&&!w.bonus&&!XM.includes(w)?LOOK:null;
+function build(w){const k=lookOf(w);if(!k)return build0(w,null);
+  const keep=Object.assign({},P);Object.assign(P,k.props);
+  try{build0(w,k);w.lk=k;}catch(e){console.warn('look map',w.n,e);LOOK=null;k.off(w);Object.assign(P,keep);LBL=TXT=null;G=x;build0(w,null);}finally{Object.assign(P,keep);}
+  k.few(MAIN,w);}
+function build0(w,lk){
   const [WW,WH]=w.size;w.WW=WW;w.WH=WH;
   w.rd=(X,Y)=>{let b=1e9;for(const r of (w.rivers||[]))b=Math.min(b,polyDist(r.pts,X,Y)-r.w);return b;};
   const land=(X,Y)=>{
@@ -294,7 +302,7 @@ function build(w){
   const base=document.createElement('canvas');base.width=WW;base.height=WH;const g=base.getContext('2d');G=g;
   const img=g.createImageData(WW,WH),D=img.data;const cache={};const hex=h=>cache[h]||(cache[h]=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
   const wat=WATER[w.water],cl=CLIFFS[w.cliff];
-  for(let Y=0;Y<WH;Y++)for(let X=0;X<WW;X++){let c;
+  if(lk)lk.ground(w,D,CLIFF);else for(let Y=0;Y<WH;Y++)for(let X=0;X<WW;X++){let c;
     if(M(X,Y)){const z=w.zone(X,Y);c=GROUND[z](X,Y);
       if(!M(X,Y-2)||!M(X-2,Y)||!M(X+2,Y))c=RIM[z];
       if(!M(X-1,Y)||!M(X+1,Y)||!M(X,Y-1)||!M(X,Y+1))c=LINE[z];}
@@ -305,9 +313,9 @@ function build(w){
     const v=hex(c),o=(Y*WW+X)*4;D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255;}
   g.putImageData(img,0,0);
   /* roads */
-  for(const r of (w.roads||[])){const pts=dense(r,1);for(const[X,Y]of pts)if(M(X,Y))px('#4a4e58',X-5,Y-5,11,11);for(const[X,Y]of pts)if(M(X,Y))px('#7a7e88',X-4,Y-4,9,9);pts.forEach(([X,Y],i)=>{if(M(X,Y)&&i%12<6)px('#f6e7a6',X,Y,1,1);});}
+  if(lk)lk.roads(w,g,dense);else for(const r of (w.roads||[])){const pts=dense(r,1);for(const[X,Y]of pts)if(M(X,Y))px('#4a4e58',X-5,Y-5,11,11);for(const[X,Y]of pts)if(M(X,Y))px('#7a7e88',X-4,Y-4,9,9);pts.forEach(([X,Y],i)=>{if(M(X,Y)&&i%12<6)px('#f6e7a6',X,Y,1,1);});}
   w.bridgeBoxes=[];for(const[bx,by,kind,dir]of (w.bridges||[]))drawBridge(w,bx,by,kind,dir);
-  drawPath(w,g);G=g;
+  drawPath(w,g,lk);G=g;
   /* scatter, kept clear of the path, the stops and the landmarks */
   const keep=[];w.E.forEach(e=>e.geo.forEach((q,i)=>{if(i%2===0)keep.push([q[0],q[1],15]);}));w.stops.forEach(s=>keep.push([s.at[0],s.at[1],30]));
   (w.props||[]).forEach(p=>keep.push([p[1]+(p[0]==='home'?10:20),p[2]-12,p[0]==='home'?20:46]));(w.roads||[]).forEach(r=>dense(r,6).forEach(([a,b])=>keep.push([a,b,11])));
@@ -315,12 +323,15 @@ function build(w){
   const items=[];
   (w.scatter||[]).forEach((s,si)=>{let placed=0;for(let i=0;i<s.n*12&&placed<s.n;i++){const X=Math.round(hash(i,si*31+w.n*7)*WW),Y=Math.round(hash(i+999,si*17+w.n*13)*WH);
     if(!M(X,Y)||!M(X,Y-6)||!M(X-6,Y)||!M(X+6,Y)||!M(X,Y+4))continue;if(w.zone(X,Y)!==s.zone)continue;if(keep.some(([a,b,r])=>(a-X)**2+(b-Y)**2<r*r))continue;if(items.some(([,a,b])=>(a-X)**2+(b-Y)**2<70))continue;items.push([s.k,X,Y]);placed++;}});
+  if(lk)lk.more(w,items,keep);
   const all=[...items,...(w.props||[]),...(w.overProps||[])].sort((a,b)=>a[2]-b[2]);
   LBL=[];TXT=[];
+  if(lk)G=lk.open(w);
   for(const p of all){if(!P[p[0]])throw new Error('World '+w.n+': unknown prop '+p[0]);P[p[0]](...p.slice(1));}
+  if(lk){lk.close(w,g);G=g;}
   w.labels=LBL;LBL=null;w.texts=TXT;TXT=null;
   /* tall landmarks Kinan can walk behind: each gets its own layer, drawn over him when he is above its base line */
-  w.overs=(w.overProps||[]).map(p=>{const c=document.createElement('canvas');c.width=WW;c.height=WH;const G0=G;G=c.getContext('2d');LBL=[];TXT=[];P[p[0]](...p.slice(1));LBL=null;TXT=null;G=G0;return overBox(w,c,p[2]);});
+  w.overs=(w.overProps||[]).map(p=>{const c=document.createElement('canvas');c.width=WW;c.height=WH;const G0=G;G=c.getContext('2d');LBL=[];TXT=[];P[p[0]](...p.slice(1));LBL=null;TXT=null;G=G0;if(lk)lk.over(w,c);return overBox(w,c,p[2]);});
   G=x;w.base=base;}
 function onBridge(w,X,Y){return (w.bridgeBoxes||[]).some(([a,b,c,d])=>X>=a&&X<=c&&Y>=b&&Y<=d);}
 /* a stop with hide: true (the Christmas maps' surprise) and its trail are not drawn at all until the game opens it; then the
@@ -328,7 +339,7 @@ function onBridge(w,X,Y){return (w.bridgeBoxes||[]).some(([a,b,c,d])=>X>=a&&X<=c
 const veiled=(w,e)=>[e.a,e.b].some(k=>typeof k==='number'&&w.stops[k].hide);
 function unveil(w,t){if(!w.stops.some(s=>s.hide&&s.state!=='locked'))return;for(const a of (w.day||[]))A[a[0]](t,...a.slice(1));
   for(const e of w.E)if(veiled(w,e))for(const[c,wd]of [['#8a6420',9],['#f4dca8',7],['#fff1c8',2]]){G.strokeStyle=c;G.lineWidth=wd;G.lineJoin=G.lineCap='round';G.beginPath();e.geo.forEach(([a,b],i)=>i?G.lineTo(a,b):G.moveTo(a,b));G.stroke();}}
-function drawPath(w,g){G=g;g.lineJoin='round';g.lineCap='round';
+function drawPath(w,g,lk){G=g;g.lineJoin='round';g.lineCap='round';
   const stroke=(pts,c,wd,dash)=>{if(pts.length<2)return;g.strokeStyle=c;g.lineWidth=wd;g.setLineDash(dash||[]);g.beginPath();pts.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.stroke();g.setLineDash([]);};
   /* Shad: one solid trail per world. tan = the warm yellow trail of the real cities */
   const PS={tan:['#7a5420','#f0cf6a','#fff0b0'],gravel:['#4a3a2a','#b8ac94','#d8cfba'],sand:['#8a6420','#f4dca8','#fff1c8'],brick:['#1b1220','#f6c445','#ffe58a'],metal:['#2b2f45','#c9d0dc','#ffffff'],snow:['#6b7090','#eef2fa','#ffffff'],candy:['#7d1f33','#ffffff','#e8364b']};
@@ -340,6 +351,7 @@ function drawPath(w,g){G=g;g.lineJoin='round';g.lineCap='round';
       if(style==='rainbow'){['#9b2d6b','#2a5bd7','#44c55a','#f6c445','#ff8a3d','#e8364b'].forEach((c,i)=>stroke(r,c,12-i*2));}
       else if(style==='neon'){stroke(r,'#3a1070',9);stroke(r,'#ff3df0',6,[22,5]);stroke(r,'#00ffd0',3,[14,9,4,6]);}
       else if(style==='glass'){stroke(r,'rgba(120,220,255,.28)',14);stroke(r,'rgba(190,240,255,.55)',8);stroke(r,'rgba(255,255,255,.9)',2);stroke(r,'rgba(255,255,255,.7)',1,[2,7]);}
+      else if(lk)lk.trail(stroke,r,style);
       else{const c=PS[style]||PS.tan;stroke(r,c[0],9);stroke(r,c[1],7);if(style==='candy'){g.lineCap='butt';stroke(r,c[2],7,[6,6]);g.lineCap='round';}else stroke(r,c[2],2);}}});
   G=x;}
 function drawBridge(w,bx,by,kind,dir){const M=w.M;let t,b;
@@ -584,11 +596,16 @@ function drawFly(t,dt){const f=fly;dt=Math.min(100,dt)*speed;f.t+=dt;
   const k=f.phase==='back'?0.07:0.12;camX+=(tx-camX)*k;camY+=(ty-camY)*k;
   if(f.phase==='back'&&((Math.abs(tx-camX)<1.5&&Math.abs(ty-camY)<1.5)||f.t>2600)){flyEnd(false);return;}
   const cx=Math.round(camX),cy=Math.round(camY);
-  x.fillStyle=WATER[w.water].a;x.fillRect(0,0,VW,VH);x.drawImage(w.base,-cx,-cy);
-  const O=L.other?W[L.other.wi]:null;if(O)x.drawImage(O.base,L.other.off[0]-cx,L.other.off[1]-cy);
+  const O=L.other?W[L.other.wi]:null;ensure(w);if(O)ensure(O);
+  if(w.lk&&w.night){   /* the new look: ground, movement and evening light at the map's own size, blown up once (as in draw) */
+    const D=lowPic();D.fillStyle=WATER[w.water].a;D.fillRect(0,0,VW,VH);D.drawImage(w.base,-cx,-cy);if(O)D.drawImage(O.base,L.other.off[0]-cx,L.other.off[1]-cy);
+    D.save();D.translate(-cx,-cy);G=D;for(const a of (w.anim||[]))A[a[0]](t,...a.slice(1));dusk(w,0,0,t);
+    if(O){D.save();D.translate(L.other.off[0],L.other.off[1]);for(const a of (O.anim||[]))A[a[0]](t,...a.slice(1));dusk(O,L.other.off[0],L.other.off[1],t);D.restore();}
+    D.restore();x.drawImage(D.canvas,0,0);}
+  else{x.fillStyle=WATER[w.water].a;x.fillRect(0,0,VW,VH);x.drawImage(w.base,-cx,-cy);if(O)x.drawImage(O.base,L.other.off[0]-cx,L.other.off[1]-cy);}
   x.save();x.translate(-cx,-cy);G=x;
-  for(const a of (w.anim||[]))A[a[0]](t,...a.slice(1));if(!O)edges(w,cx,cy);w.stops.forEach(s=>node(s,t));drawWorldText(w);if(L.wi===f.home.wi)drawGate(w,t,false);
-  if(O){x.save();x.translate(L.other.off[0],L.other.off[1]);for(const a of (O.anim||[]))A[a[0]](t,...a.slice(1));O.stops.forEach(s=>node(s,t));drawWorldText(O);x.restore();}
+  if(!w.lk||!w.night)for(const a of (w.anim||[]))A[a[0]](t,...a.slice(1));if(!O)edges(w,cx,cy);w.stops.forEach(s=>node(s,t));drawWorldText(w);if(L.wi===f.home.wi)drawGate(w,t,false);
+  if(O){x.save();x.translate(L.other.off[0],L.other.off[1]);if(!w.lk||!w.night)for(const a of (O.anim||[]))A[a[0]](t,...a.slice(1));O.stops.forEach(s=>node(s,t));drawWorldText(O);x.restore();}
   if(L.wi===f.home.wi&&!w.travel){const S=1.25,fc=p[0]<home[0]?-1:1,kx=home[0]-8*S,ky=home[1]-18*S+2;
     G.fillStyle='rgba(0,0,0,.38)';G.beginPath();G.ellipse(home[0]+.5,home[1]+3,9,3,0,0,Math.PI*2);G.fill();
     spr(KINAN,kx,ky,PAL,S,fc<0);spr(LEGS.stand,kx,ky+15*S,PAL,S,fc<0);}
@@ -679,7 +696,7 @@ function unmount(){if(!mounted&&!root)return;mounted=false;busy=false;if(raf)can
 const DISC={};
 function disc(c){if(DISC[c])return DISC[c];const d=document.createElement('canvas');d.width=d.height=64;const g=d.getContext('2d'),r=g.createRadialGradient(32,32,1,32,32,32);r.addColorStop(0,'rgba('+c+',.5)');r.addColorStop(.4,'rgba('+c+',.22)');r.addColorStop(1,'rgba('+c+',0)');g.fillStyle=r;g.fillRect(0,0,64,64);return DISC[c]=d;}
 function dusk(w,ox,oy,t){if(!w.night)return;const X0=Math.round(camX)-ox,Y0=Math.round(camY)-oy,a=Math.max(0,X0),b=Math.max(0,Y0),c=Math.min(w.WW,X0+VW),d=Math.min(w.WH,Y0+VH);
-  if(c<=a||d<=b)return;G.save();G.globalCompositeOperation='multiply';G.fillStyle=w.night;G.fillRect(a,b,c-a,d-b);G.restore();G.save();G.globalCompositeOperation='lighter';
+  if(c<=a||d<=b)return;G.save();G.globalCompositeOperation='multiply';G.fillStyle=w.night;G.fillRect(a,b,c-a,d-b);G.restore();G.save();G.globalCompositeOperation='lighter';if(w.lights)G.drawImage(w.lights,a,b,c-a,d-b,a,b,c-a,d-b);
   (w.glow||[]).forEach(([X,Y,r,k],i)=>{if(X+r<X0||X-r>X0+VW||Y+r<Y0||Y-r>Y0+VH)return;const q=r*(1+Math.sin(t/420+i*1.7)*.06);G.drawImage(disc(k||'255,205,120'),X-q,Y-q,q*2,q*2);});G.restore();}
 /* the evening picture at the map's own size (see draw) */
 let LOW=null;
@@ -764,7 +781,7 @@ let last=0;
 function frame(t){raf=0;if(!mounted)return;if(!cv.isConnected){unmount();return;}
   try{draw(t);words();}catch(e){console.error('[map]',e);unmount();throw e;}
   if(mounted)raf=requestAnimationFrame(frame);}
-function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();hudBoxes=hudNext;hudNext=[];
+function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();ensure(w);if(cross)ensure(W[cross.other]);hudBoxes=hudNext;hudNext=[];
   if(window.KINAN3D&&KINAN3D.active&&is3D(w))return;   /* the 3D map draws itself */
   x.setTransform(SC,0,0,SC,0,0);x.imageSmoothingEnabled=false;
   if(fly){drawFly(t,dt0);return;}   /* a cutscene: Glitchy runs and the camera follows him */
@@ -780,7 +797,7 @@ function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();hu
   /* an evening map (2026-12-23): the ground, what moves on it, the evening tint, the lamps and the mist are all made of map pixels, so
      they are put together at the map's own size and blown up once. On the 3x picture the tint alone was half of the whole frame, and
      the Christmas maps were the slowest screens in the game. Stops, people and words still go on the sharp 3x picture */
-  const ev=!!w.night&&!w.travel,D=ev?lowPic():x;
+  const ev=!!w.night&&(!w.travel||!!w.lk),D=ev?lowPic():x;
   D.fillStyle=WATER[w.water].a;D.fillRect(0,0,VW,VH);D.drawImage(w.base,-cx,-cy);
   if(cross){const o=W[cross.other];D.drawImage(o.base,cross.off[0]-cx,cross.off[1]-cy);}
   x.save();x.translate(-cx,-cy);D.save();if(ev)D.translate(-cx,-cy);G=D;
@@ -801,6 +818,7 @@ function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();hu
   if(w.tag)spr(XHAT,kx,ky-10*S,XHATC,S,face<0);   /* the Christmas toque, down over his hair (the same pixels as index.html XTOQUE) */
   drawOvers(w,p);
   x.restore();G=x;
+  if(w.lk)w.lk.air(x,w,t,cx,cy,VW,VH);
   fx(t);if(banner&&banner.glitch)glitchFx(t,true);hud();
   if(cross)plaque(crossLabel(W[cross.other],cross.dir));else if(w.travel)plaque(w.hud);else if(!walk&&!banner)plaque(w.stops[at].name);
   overlays(dt);}
@@ -837,6 +855,9 @@ const api={
   /* developer tools: the whole of every map in the set on the screen, evening light and all */
   full:()=>{const c0=[VW,VH,camX,camY];const r=W.map(w=>{ensure(w);hudBoxes=[];const c=document.createElement('canvas');c.width=w.WW;c.height=w.WH;const q=c.getContext('2d');q.drawImage(w.base,0,0);G=q;VW=w.WW;VH=w.WH;camX=camY=0;
     for(const a of (w.anim||[]))A[a[0]](1000,...a.slice(1));dusk(w,0,0,1000);w.stops.forEach(s=>node(s,1000));castOf(w,1000);drawWorldText(w);return c.toDataURL();});[VW,VH,camX,camY]=c0;G=x;return r;},
+  /* the new look (looks/maps.js) on, or null: the original. Every map is painted again when it is next seen */
+  look:(k)=>{k=k||null;if(k===LOOK)return;const old=LOOK;LOOK=k;for(const w of MAIN){if(w.lk||old)(w.lk||old).off(w);w.lk=null;w.base=null;}if(mounted&&W===MAIN&&!is3D(cur()))ensure(cur());},
+  looked:()=>!!LOOK,
   speed:(v)=>{speed=Math.max(0.25,Math.min(12,Number(v)||1));return speed;},
   /* cutscenes (see CUTSCENES above): fly('intro'|'escape', {onEvent, onDone}) -> started?; flySkip() ends one now */
   fly:(kind,o)=>fly1(kind,o),flySkip:()=>{if(!fly)return false;flyEnd(true);return true;},
