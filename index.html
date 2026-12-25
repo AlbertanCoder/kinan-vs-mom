@@ -5751,7 +5751,7 @@ function endingNext() {
   cutSub.hidden = true;
   if (E.beat >= E.beats.length) { endingFinish(false); return; }
   if (E.beats[E.beat].name === 'tbc') SFX.boss();
-  if (E.beats[E.beat].name === 'credits') Music.play('title');
+  if (E.beats[E.beat].name === 'credits' && !Cut.film) Music.play('title');
 }
 /* a tap / key / SKIP: on to the next beat (the 3D cutscene holds its first 3 s) */
 function endingSkip() {
@@ -5795,11 +5795,11 @@ function endingFilm() {
     if (told) return; told = true; clearTimeout(slow); wait.remove(); mark(false); window.removeEventListener('pagehide', bye); if (Cut.film === me) Cut.film = null;
     if (me.film) me.film.stop();
     cutBox.classList.remove('film');
-    if (how !== 'gone' && Cut.on && !E.done) { const b = E.beats[E.beat]; Music.play(b && b.name === 'credits' ? 'title' : 'final'); }
+    const b = E.beats[Math.min(E.beat, E.beats.length - 1)]; Music.play(b && b.name === 'credits' ? 'title' : 'final');   /* the game's music is where the drawn scene would have it */
   } };
   wait.className = 'cutwait'; wait.textContent = '🌍'; wait.setAttribute('aria-hidden', 'true');
   cutBox.classList.add('film'); cutBox.insertBefore(wait, cutSub);
-  AudioSys.init(); Music.stop();   /* the film has its own music, up to the credits */
+  AudioSys.init(); Music.stop();   /* the film has its own music */
   slow = setTimeout(() => me.end('failed'), 10000);   /* no first picture after 10 seconds */
   const file = setTimeout(() => { if (!me.film) me.end('failed'); }, 6000);   /* its own file has not come at all */
   xfilmGet('end2').then((m) => {
