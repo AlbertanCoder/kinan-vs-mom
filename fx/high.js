@@ -254,7 +254,7 @@ window.KV_FX = function (G) {
     if (k.eye == null) { look8(); eye = eyeTo; k.eye = 1; } else if (f % 45 === 0) look8();
     X1.globalCompositeOperation = 'multiply'; X1.drawImage(B1, 0, 0); X1.drawImage(B1, 0, 0);
     X2.globalCompositeOperation = 'copy'; X2.drawImage(B1, 0, 0, B2.width, B2.height);
-    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.globalCompositeOperation = 'lighter'; const soft = k.paint ? 0.6 : 1; x.globalAlpha = (k.snow ? 0.3 : 0.6) * eye * soft; x.drawImage(B1, 0, -VT, W, H + VT); x.globalAlpha = (k.snow ? 0.5 : 0.9) * eye * soft; x.drawImage(B2, 0, -VT, W, H + VT); if (!k.open) { x.globalAlpha = eye; x.drawImage(B2, -W * 0.04, -VT - H * 0.04, W * 1.08, (H + VT) * 1.08); x.drawImage(B1, 0, -VT, W, H + VT); } x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.globalCompositeOperation = 'lighter'; const soft = k.paint ? 0.34 : 1; x.globalAlpha = (k.snow ? 0.3 : 0.6) * eye * soft; x.drawImage(B1, 0, -VT, W, H + VT); x.globalAlpha = (k.snow ? 0.5 : 0.9) * eye * soft; x.drawImage(B2, 0, -VT, W, H + VT); if (!k.open && !k.paint) { x.globalAlpha = eye; x.drawImage(B2, -W * 0.04, -VT - H * 0.04, W * 1.08, (H + VT) * 1.08); x.drawImage(B1, 0, -VT, W, H + VT); } x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
     if (k.snow && !k.paint) snowLies();
     if (!k.paint && (!k.open || !k.dark && !k.rain && !k.snow)) {
       const tint = !k.open && k.dark ? '176,190,255' : '255,236,180';   /* the sun's shafts */
@@ -262,7 +262,7 @@ window.KV_FX = function (G) {
       for (let q = 0; q < W / 145; q++) { const X = 60 + q * 150 + Math.sin(f / 240 + q) * 18 - wrap(ox * 0.1, 40), a = (k.open ? 0.11 : k.dark ? 0.03 : 0.07) + (k.dark ? 0.015 : 0.05) * Math.sin(f / 130 + q * 2), g = x.createLinearGradient(0, -VT, 0, 190); g.addColorStop(0, 'rgba(' + tint + ',' + (a * 2).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + tint + ',0)'); x.fillStyle = g; x.globalAlpha = 1; x.beginPath(); x.moveTo(X + VT * 0.42, -4 - VT); x.lineTo(X + 46 + VT * 0.42, -4 - VT); x.lineTo(X - 34, 190); x.lineTo(X - 118, 190); x.fill(); }
     }
     x.globalCompositeOperation = 'lighter';
-    for (const l of lights) { if (l[2] < 5) continue; const R = Math.min(46, l[2] * 1.15), a = l[4] * (k.dark ? 0.6 : 0.3) * (0.9 + 0.1 * Math.sin(f / 5 + l[0])); x.globalAlpha = Math.min(0.8, a) * (0.3 + 0.7 * eye); x.drawImage(glow(l[3]), l[0] - R, l[1] - R, 2 * R, 2 * R); }
+    for (const l of lights) { if (l[2] < 5) continue; const R = Math.min(46, l[2] * 1.15), a = l[4] * (k.dark ? 0.6 : 0.3) * (0.9 + 0.1 * Math.sin(f / 5 + l[0])); x.globalAlpha = Math.min(0.8, a) * (0.3 + 0.7 * eye) * (k.paint ? 0.45 : 1); x.drawImage(glow(l[3]), l[0] - R, l[1] - R, 2 * R, 2 * R); }
     for (const p of G.parts) {
       const a = p.life / p.max, X = p.x - ox, Y = p.y - oy; if (X < -20 || X > W + 20) continue;
       if (p.glow) {
