@@ -11,6 +11,7 @@
      layers [{ p, w, y, h, paint(P, w, h), live(P, x, t) }]   far to near. A strip w wide is painted ONCE, then slid along at p times the camera's speed and laid
             side by side, so it may be as rich as you like. It must join up with itself (P draws round the corner by itself). y: where its top is; 192 is the floor.
             live(): what moves on it, drawn every frame, x is where this copy starts on the screen: keep it to a few dozen rectangles
+     foot   a colour: what is under the picture's foot when he has climbed a little (left out: the last row of the nearest strip goes on)
      shafts [{ p, w, list: [[x, y0, y1, width, lean, colour, strength]] }]   sunbeams or lamplight, laid over the place
      under  { w, paint(P, w, h) }: what is inside the ground below the level's own picture (y 0 is the level's bottom edge, h 420): a tall phone and a tablet see a lot of it. It moves with the level
      air    'dust' | 'leaf' | 'petal' | 'fly' | 'snow' | 'spark' | 'bubble' | 'rain' | null, or ['leaf', '#c1', '#c2']
@@ -134,14 +135,16 @@ window.KV_LOOK = function (B) {
       return S.skyPic;
     }
     /* the place behind the level. up: how many pixels above y 0 are in the picture */
-    S.back = function (up) {
-      const g = B.ctx, W = B.W, cam = B.camX, t = B.frame, lite = B.lite;
+    S.back = function (up, climb) {
+      const g = B.ctx, W = B.W, cam = B.camX, t = B.frame, lite = B.lite; let foot = null;
       if (def.sky) { const c = sky(W); if (up > UP) { g.fillStyle = S.skyTop; g.fillRect(0, -up, W, up - UP + 1); } g.drawImage(c, 0, -UP); }
       (def.layers || []).forEach((q, n) => {
         const w = q.w, off = -Math.round(mod(cam * q.p, w)), y = q.y || 0, h = q.h || FLOOR - y;
-        if (q.paint) { const c = S.pics[n] || (S.pics[n] = canvas(w, h, (P) => q.paint(P, w, h), -y, true)); for (let x = off; x < W; x += w) g.drawImage(c, x, y); }
+        if (q.paint) { const c = S.pics[n] || (S.pics[n] = canvas(w, h, (P) => q.paint(P, w, h), -y, true)); for (let x = off; x < W; x += w) g.drawImage(c, x, y); if (y + h >= FLOOR && q.foot !== false) foot = [c, off, w, FLOOR - y - 1]; }
         if (q.live) { const P = S.pen || (S.pen = brush(g, 1e9)); P.g = g; const pen = g === S.penG ? S.pen : (S.penG = g, S.pen = brush(g, 1e9)); for (let x = off; x < W; x += w) q.live(pen, x, t, W, lite); }
       });
+      /* he has climbed a little: the floor of the level goes down faster than the picture, so the picture's own foot goes on under it */
+      if (climb > 0) { if (def.foot) { g.fillStyle = def.foot; g.fillRect(0, FLOOR, W, 60); } else if (foot) for (let x = foot[1]; x < W; x += foot[2]) g.drawImage(foot[0], 0, foot[3], foot[2], 1, x, FLOOR, foot[2], 60); else { g.fillStyle = mix(def.ground, '#150d2a', 0.4); g.fillRect(0, FLOOR, W, 60); } }
     };
     /* inside the ground, below the level's picture: x0 .. x1 on the screen, y: the level's bottom edge, h: how much of it shows */
     S.under = function (x0, w, y, h) {

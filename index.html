@@ -23586,7 +23586,7 @@ function drawFrame() {
   if (!th.lk) drawSky(L.th ? L.th.skyKey : L.i, th);
   if (cy) { ctx.save(); ctx.translate(0, Math.round(-cy * 0.4)); }
   if (th.lk) {   /* the new look */
-    const c0 = camX; if (L.tw && L.tw.rush) camX += L.tw.ride ? L.tw.rideX : L.tw.t * 5; try { th.lk.back(VT + Math.round(-cy * 0.4)); } finally { camX = c0; }
+    const c0 = camX; if (L.tw && L.tw.rush) camX += L.tw.ride ? L.tw.rideX : L.tw.t * 5; try { th.lk.back(VT + Math.round(-cy * 0.4), -cy); } finally { camX = c0; }
     { const p3 = Math.round(camX * 0.55); drawEarth(th, 12 * T - (camY <= 0 ? Math.round(camY * 0.6) : 0), p3); drawPitWalls(th, p3); }   /* the hole of a pit */
   } else if (L.tw && L.tw.rush) {   /* World 7, the moving train: the city rushes past behind (the roofs stay the ground) */
     const c0 = camX; camX += L.tw.ride ? L.tw.rideX : L.tw.t * 5; drawBackdrop(th, L.th ? L.th.bgI : L.i); camX = c0;
