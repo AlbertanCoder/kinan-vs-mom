@@ -28338,7 +28338,7 @@ function rideBacks(cx) {   /* the wheels, the rods and the chains, behind everyt
        stops: [col, row, step, stops, go, stay]     the same from stop to stop: `go` frames for `step` columns, then `stay` frames of waiting
        n: 3                                         three of them on the same way, evenly spread over `per`
        swing: [col, row, len, degrees], per, ph?    hangs from (col, row) and swings
-       trig: 'step' (he stands on it) or a column (he comes past it): it waits at the start of k until then, runs it once and is back after `per`
+       trig: 'step' (he stands on it), 'group' (another one of its group was started) or a column (he comes past it): it waits at the start of k until then, runs it once and is back after `per`
        grp, late: pads of one group start together, each `late` frames after the first one
      things: fx 'hurt' (a heart), 'bump' (it only knocks him back), 'back' (like a fall: a heart, and back to the flag), 'push' (v: pixels a frame, blows him along), 'lift' (v: carries him up); warn: [[f0, f1], ...] its picture warns
        then; tall things (cover: 1) do not see him inside a `cover` box
@@ -28655,6 +28655,33 @@ TR_ART.streetcar = {
     if (i === 1) { for (const a of [4, m.w - 6]) trLine('#5a4a88', x + a, -10, x + a, 74, 2); glowDisc(x + m.w / 2, 100, 30, C, 0.5); trBox('#241a48', x - 3, 72, m.w + 6, y + m.h - 73, C, C); for (const [k, s] of ['STAY', 'DOWN'].entries()) tinyText(s, x + m.w / 2 - 8, 80 + k * 8, '#ffffff'); const Y = 98 + (frame >> 3) % 3 * 3; trR(C, x + m.w / 2 - 1, Y, 3, 12); trR(C, x + m.w / 2 - 4, Y + 9, 9, 2); trR(C, x + m.w / 2 - 2, Y + 11, 5, 2); return; }
     for (const a of [-1, m.w]) trLine('#8a78b8', x + a, 104, x + a, y, 1); glowDisc(x + m.w / 2, y + 8, 20, C, 0.6); trBox('#241a48', x - 3, y - 1, m.w + 6, m.h, C, C); const c = x + m.w / 2; trR(on ? '#ffffff' : C, c - 1, y + 4, 2, 9); trR(on ? '#ffffff' : C, c - 3, y + 6, 6, 1); trR(on ? '#ffffff' : C, c - 2, y + 5, 4, 1);
   }
+};
+/* 5-4 THE MUD HOLE: two chuckwagons, one sinks, one comes to fetch him */
+TR_ART.wagons = {
+  mid(q, cx) { const x0 = trX(q, 228) - cx, w = 16 * T; trR('#6a3c2c', x0, 206, w, 94); trR('#4a2824', x0, 222, w, 78); for (let x = 0; x < w; x += 16) { const s = Math.round(Math.sin(x * 0.7 + frame / 30) * 1.4); trR('#6a3c2c', x0 + x, 204 + s, 16, 4); trR('#b87850', x0 + x, 204 + s, 16, 1); } for (let k = 0; k < 7; k++) { const f = (frame / 40 + k * 0.37) % 1; if (f < 0.7) trDisc('#8a5438', x0 + 14 + (k * 67) % (w - 28), 208 + (k % 3) * 5, 1 + f * 4); } },
+  pad(m, x, y, q) {
+    const i = q.pads.indexOf(m), left = m.dx < -0.05, sink = m.dy > 0.02 || !i && m.run && m.u > 60; if (sink) { x += Math.round(Math.sin(frame * 0.9)); if (frame % 4 === 0 && !q.sim) part(m.x + rand(0, m.w), 206, { vx: rand(-0.7, 0.7), vy: rand(-1.4, -0.5), life: 24, size: 2, color: '#8a5438' }); }
+    ctx.beginPath(); ctx.rect(-40, -100, W + 80, 309); ctx.clip();
+    const p = trPic('wag' + i + '.' + m.w, m.w, 40, (R, a, h) => {
+      const C = i ? ['#3a78b8', '#8ac0f0', '#20487c'] : ['#c8404c', '#ff9088', '#7c2030']; R(TR_OUT, 0, 0, a, 21); R('#fff4dc', 1, 1, a - 2, 19); R('#ffffff', 1, 1, a - 2, 2); for (let X = 10; X < a - 4; X += 13) { R('#d8c09c', X, 3, 2, 17); R('#fffcf0', X + 2, 3, 1, 17); } R('#d8c09c', 1, 17, a - 2, 3);
+      R(TR_OUT, 2, 20, a - 4, 13); R(C[0], 3, 21, a - 6, 11); R(C[1], 3, 21, a - 6, 2); R(C[2], 3, 29, a - 6, 3); R('#f6c445', a / 2 - 9, 23, 18, 6); R(C[2], a / 2 - 1, 24, 3, 4);
+      for (const X of [13, a - 13]) { const g = R.g; g.fillStyle = TR_OUT; g.beginPath(); g.arc(X, 32, 8, 0, 7); g.fill(); g.strokeStyle = '#e8b878'; g.lineWidth = 2; g.beginPath(); g.arc(X, 32, 6, 0, 7); g.stroke(); g.lineWidth = 1; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(X - Math.cos(k * 0.785) * 6, 32 - Math.sin(k * 0.785) * 6); g.lineTo(X + Math.cos(k * 0.785) * 6, 32 + Math.sin(k * 0.785) * 6); g.stroke(); } }
+    }); ctx.drawImage(p, x, y); if (i && m.run && m.u < 240 && Math.floor(frame / 14) % 3 === 0) { const c = left ? x - 6 : x + m.w + 2; for (const k of [0, 6]) trR('#ffe0b0', left ? c - k : c + k, y + 10, 3, 1); }
+  }
+};
+/* 5-8 THE TWO LIFTS: two small chairlifts one after the other; the chairs that come back below are taken */
+TR_ART.lifts = {
+  back(q, cx) {},
+  mid(q, cx) {
+    for (const i of [0, 3]) {
+      const K = q.pads[i].tr.k, a = trX(q, K[0][1]) + 16 - cx, b = trX(q, K[2][1]) + 16 - cx, y0 = K[1][2] * T - 34, y1 = K[0][2] * T - 34, c = (a + b) / 2;
+      trBar(c - 3, y0 + 4, 7, 300 - y0, '#6c7cc8', '#c0d0ff', '#38406c'); for (let y = y0 + 20; y < 290; y += 14) trR('#38406c', c - 1, y, 3, 2); trBar(a, (y0 + y1) / 2 - 2, b - a, 4, '#6c7cc8', '#c0d0ff', '#38406c');
+      for (const x of [a, b]) { trLine('#1b1220', x, y0, x, y1, 2); for (const y of [y0, y1]) { trDisc(TR_OUT, x, y, 7); trDisc('#d8465a', x, y, 6); trDisc('#ffd8d0', x, y, 3); const an = frame / 14; trLine('#d8465a', x - Math.cos(an) * 5, y - Math.sin(an) * 5, x + Math.cos(an) * 5, y + Math.sin(an) * 5, 1); } } trLine('#1b1220', a, y0, b, y0, 2); trLine('#1b1220', a, y1, b, y1, 2);
+      const X = c - 10, up = Math.floor(frame / 20) % 2; trBox('#2f8a58', X, y0 - 12, 20, 10, '#8ae0a8', '#1f6040'); for (const k of [0, 6]) { trR('#ffffff', X + 4 + k + up, y0 - 8, 5, 2); trR('#ffffff', X + 7 + k + up, y0 - 9, 1, 4); }
+    }
+  },
+  pad(m, x, y) { const w = m.w, c = x + w / 2; trLine(TR_OUT, c, y - 34, c, y - 26, 3); trLine('#c0d0ff', c, y - 34, c, y - 26, 1); for (const s of [0, w - 2]) { trLine(TR_OUT, c, y - 26, x + s + 1, y - 14, 3); trLine('#c0d0ff', c, y - 26, x + s + 1, y - 14, 1); trR(TR_OUT, x + s - 1, y - 14, 4, 15); trR('#c0d0ff', x + s, y - 14, 2, 15); } trBox('#f0a83c', x, y, w, 5, '#ffe0a0', '#a8642c'); trR(TR_OUT, x + 3, y + 6, w - 6, 2); trLine('#8a94b8', x + 4, y + 8, x + 4, y + 13, 1); trLine('#8a94b8', x + w - 4, y + 8, x + w - 4, y + 13, 1); trR('#8a94b8', x + 3, y + 13, w - 6, 1); },
+  thing(m, x, y, q) { const i = q.things.indexOf(m), c = x + m.w / 2, C = ['#e8465a', '#3aa86a', '#4a78d0', '#e8a03c', '#a85ac8', '#38b0c0'][i % 6]; trR(TR_OUT, c - 7, y + 9, 14, 15); trR(C, c - 6, y + 10, 12, 13); trR('#ffffff', c - 6, y + 14, 12, 2); trDisc(TR_OUT, c, y + 5, 6); trDisc('#f0c8a4', c, y + 5, 5); trR(C, c - 5, y - 1, 10, 4); trDisc('#ffffff', c, y - 1, 2); trR('#2a2e40', c - 5, y + 4, 10, 3); trR('#8ad8f0', c - 4, y + 4, 8, 1); trR(TR_OUT, c - 11, y + 27, 22, 3); trR('#ffd84a', c - 10, y + 28, 21, 1); }
 };
 /* ===== TOYS OF CHRISTMAS WORLD 4 =====
    (2026-12-23, an outside check: "the ideas are far better than the running and jumping between them") One toy to a level,

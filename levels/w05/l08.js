@@ -20,7 +20,8 @@
      TRAMPOLINE PARK, the checkpoint) · 99-197 twist (THE FIRST SKI JUMP
      and a 4-wide gap, the bike park humps and a 4-wide gap, THE BOBSLED
      TUNNEL) · 198-296 test (two 5-wide gaps, THE BIG SKI JUMP over a
-     5-wide gap, the chairlift tower, a 5-wide gap, the medal podium).
+     5-wide gap, the chairlift tower, THE TWO LIFTS (the one real test,
+     2026-12-25), the medal podium).
    Signature set-piece: THE BIG SKI JUMP (S9): climb the jump tower to
      the start gate, race down the in-run, and fly off the takeoff table
      over a 5-wide gap toward the city lights.
@@ -72,10 +73,10 @@ KinanLevels.register({
     192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,null,null,null,null,null,
     /* S9 216-242 THE BIG SKI JUMP: up the tower (c218-224), THE START HUT (c225-226), down the in-run (c227-231), the takeoff table, a 5-wide gap c233-237 */
     192,192,176,160,144,128,112,96,80,80,80,96,112,128,144,160,160,null,null,null,null,null,192,192,192,192,192,
-    /* S10 243-269 THE CHAIRLIFT TOWER (chairs c248-254) · a 5-wide gap c262-266 */
-    192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,
+    /* S10 243-269 THE CHAIRLIFT TOWER (chairs c248-254) · THE TWO LIFTS over a gap c257-274 (2026-12-25), the test */
+    192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,null,null,null,null,null,null,null,null,
     /* S11 270-296 reward: the medal podium, Dad's truck */
-    192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
+    null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
   solid: [
     [58, 9, 58, 11], [68, 9, 68, 11],   /* S3 the chairlift rail's posts */
@@ -122,7 +123,7 @@ KinanLevels.register({
     [180, 11, 'biker'], [184, 5, 'magpie'],   /* S7 the low road · the high road */
     [195, 11, 'tumbleweed'], [205, 3, 'goose'], [213, 3, 'crow'],   /* S8 */
     [221, 7, 'gopher'], [235, 3, 'magpie'],   /* S9 */
-    [244, 3, 'goose'], [258, 3, 'crow'],   /* S10 */
+    [244, 3, 'goose'],   /* S10 */
     [289, 11, 'biker']   /* S11 */
   ],
   candles: [
@@ -140,9 +141,15 @@ KinanLevels.register({
     [210, 11], [211, 9], [212, 8], [213, 8], [214, 8], [215, 9], [216, 11], [217, 11], [218, 10], [219, 9], [220, 8], [221, 7], [222, 6], [223, 5],
     [224, 4], [225, 3], [226, 3], [227, 4], [228, 5], [229, 6], [230, 7], [231, 8], [232, 8], [232, 7], [233, 5], [234, 4], [235, 4], [236, 4],
     [237, 5], [238, 7], [238, 11], [240, 11], [242, 11], [244, 11], [245, 11], [246, 11], [248, 8], [249, 8], [250, 8], [252, 5], [253, 5], [254, 5],
-    [250, 2], [256, 11], [258, 11], [260, 11], [261, 11], [262, 9], [263, 8], [264, 8], [265, 8], [266, 9], [267, 11], [268, 11], [269, 11], [271, 11],
-    [273, 11], [275, 11], [277, 7], [279, 7], [281, 7], [284, 11], [286, 11], [288, 11], [290, 11], [292, 11], [288, 8], [289, 7], [290, 8]
+    [250, 2], [255, 11], [256, 11], [259, 4], [261, 4], [264, 4], [265, 4], [268, 4], [270, 4], [272, 4], [275, 11], [277, 7], [279, 7], [281, 7], [284, 11], [286, 11], [288, 11], [290, 11], [292, 11], [288, 8], [289, 7], [290, 8]
   ],
+  flags: [[254, 11]],
+  /* THE TWO LIFTS (2026-12-25, "too easy"): chairs go up, along and down again, and below they come back with skiers on them. Up on the first lift, change on top, off at the end */
+  trial: { art: 'lifts', at: [255, 276], hole: [257, 274], say: '🚠 Get on where a chair goes <b>up</b>. Change on top: below, the seats are taken!',
+    pads: [{ w: 2, per: 288, n: 3, k: [[0, 257.4, 10.6], [64, 257.4, 6.6], [144, 262.4, 6.6], [208, 262.4, 10.6], [288, 257.4, 10.6]] },
+      { w: 2, per: 288, n: 3, ph: 218, k: [[0, 266.4, 10.6], [64, 266.4, 6.6], [144, 271.4, 6.6], [208, 271.4, 10.6], [288, 266.4, 10.6]] }],
+    things: [{ w: 1.6, h: 1.5, fx: 'bump', per: 288, n: 3, k: [[0, 257.6, 9.1, 0], [207, 262.6, 9.1, 0], [208, 262.6, 9.1], [286, 257.7, 9.1], [287, 257.6, 9.1, 0]] },
+      { w: 1.6, h: 1.5, fx: 'bump', per: 288, n: 3, ph: 218, k: [[0, 266.6, 9.1, 0], [207, 271.6, 9.1, 0], [208, 271.6, 9.1], [286, 266.7, 9.1], [287, 266.6, 9.1, 0]] }] },
   secrets: [
     { kind: 'visible', col: 85, row: 3, prize: 'heart+candles' },   /* THE BUNGEE TRAMPOLINE platform, flipped back onto from the springboard */
     { kind: 'hidden', col: 226, row: 1, prize: 'GOLDEN CANDLE', glint240: true },   /* THE START HUT: the glinting board in its roof */
