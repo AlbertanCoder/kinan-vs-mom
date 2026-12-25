@@ -10,7 +10,7 @@ const BOTS = fileURLToPath(new globalThis.URL('../../../tools/late-bots.js', imp
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Win = Window & { __k11: any; KinanLevels: any; X: any; BOTS: any; TOWERS: any; CLIMB: any };
 const FIGHTS: [id: string, who: string, need: number][] = [
-  ['12-castle', 'frog', 4], ['13-castle', 'samurai', 4], ['14-castle', 'iguana', 4],
+  ['12-castle', 'frog', 4], ['13-castle', 'samurai', 4], ['14-castle', 'iguana', 4], ['15-castle', 'gargoyle', 4],
 ];
 test.setTimeout(150_000);
 async function open(page: Page) {

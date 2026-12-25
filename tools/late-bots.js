@@ -59,6 +59,16 @@ window.BOTS = {
     /* off a vent that glows, and between two of them */
     const gaps = [F.lo + 14, ...F.vents.slice(0, 3).map((v, i) => (v.x + F.vents[i + 1].x) / 2), F.hi - 14].filter((x) => Math.abs(x - F.x) > 60 || !F.up); const g = gaps.sort((p, q) => Math.abs(p - cx) - Math.abs(q - cx))[0]; if (g != null) go(g, 5);
     if (jh > 0) { k.jump = 1; jh--; } return k; }; },
+  gargoyle() { let jh = 0; return (c) => {
+    const { P, F } = c, k = {}, cx = c.cx, st = F.st; const go = (x, tol) => { if (cx < x - tol) k.right = 1; else if (cx > x + tol) k.left = 1; else return true; return false; };
+    if (st === 'rest' || !P.onGround && P.y + P.h < F.floor - 40 && st !== 'aim' && st !== 'dive') {   /* up on the wind beside his perch, over him, let go */
+      const w = F.side ? F.lo + 18.5 * 16 : F.lo + 5.5 * 16; if (st !== 'rest') return k;
+      if (P.onGround) { if (go(w, 10)) k.jump = 1; return k; }
+      k.jump = 1; if (c.feet < F.y - 52) { go(F.x, 5); if (Math.abs(cx - F.x) < 12) k.jump = 0; } else if (Math.abs(cx - w) > 14) go(w, 6); return k;
+    }
+    const bad = []; if (st === 'aim' || st === 'dive') bad.push([F.mx, 58]); for (const d of F.drops) bad.push([d.x, 22]);
+    const ok = (x) => bad.every(([b, w]) => Math.abs(x - b) > w); if (!ok(cx)) { let best = null; for (let x = F.lo + 14; x < F.hi - 14; x += 6) if (ok(x) && (best == null || Math.abs(x - cx) < Math.abs(best - cx))) best = x; if (best != null) go(best, 3); }
+    return k; }; },
   idle() { return () => ({}); }
 };
 /* a climb by waypoints: ['walk', k] ['up', k, row] (ladder or vine) ['hop', k, row] ['bar', k0, k1] ... ; k: columns from the tower's left wall */
@@ -70,6 +80,9 @@ window.CLIMB = (steps, o) => { let i = 0, jh = 0, wait = 0, tr = [], t0 = 0; o =
   else if (s[0] === 'up') { const r = s[2] * 16; if (c.feet <= r + 1 && P.onGround) { next(); return k; } if (go(3) || P.s2climb) { k.left = k.right = 0; k.up = 1; } }
   else if (s[0] === 'hop') { const r = s[2] * 16; if (P.onGround && Math.abs(c.feet - r) < 3 && Math.abs(cx - x) < (s[3] || 14)) { next(); return k; } go(4); if (P.onGround && c.feet > r + 3 && Math.abs(cx - x) < (s[4] || 60)) jh = 16; else if (P.onGround && Math.abs(c.feet - r) < 3 && !c.solid(Math.floor((cx + (k.right ? 14 : -14)) / 16), Math.floor((c.feet + 4) / 16)) && c.tileAt(Math.floor((cx + (k.right ? 14 : -14)) / 16), Math.floor((c.feet + 4) / 16)) !== 7) jh = 16; if (jh > 0) { k.jump = 1; jh--; } }
   else if (s[0] === 'kick') { if (go(4)) next(); else if (P.onGround && Math.abs(P.vx) < 0.2 && t0 % 30 < 6) k.kick = 1; }   /* ['kick', k]: walk to k, through the boards in the way */
+  else if (s[0] === 'wind') {   /* ['wind', k, row, k2]: ride the wind at k up over the floor at row, glide to k2 */
+    const r = s[2] * 16, x2 = X0 + s[3] * 16 + 8; if (P.onGround && c.feet <= r + 3) { next(); return k; } if (P.onGround) { if (go(10)) { k.jump = 1; } return k; }
+    k.jump = 1; if (c.feet < r - 14) { if (cx < x2 - 4) k.right = 1; else if (cx > x2 + 4) k.left = 1; if (Math.abs(cx - x2) < 20) k.jump = 0; } else go(8); }
   else if (s[0] === 'rope') {   /* ['rope', k, row, k2]: up the rope at k to over the floor at row, swing towards k2 and let go */
     const r = s[2] * 16, x2 = X0 + s[3] * 16 + 8, R = P.s2rope;
     if (!R) { if (P.onGround && c.feet <= r + 1) { next(); return k; } if (P.onGround) { if (go(5)) jh = 14; } else if (wait) { if (cx < x2) k.right = 1; else k.left = 1; } if (jh > 0) { k.jump = 1; jh--; } }
@@ -83,5 +96,6 @@ window.TOWERS = {
   old: [['walk', 24], ['up', 24, 6], ['walk', 3], ['up', 3, 0], ['walk', 24], ['up', 24, -6], ['walk', 3], ['up', 3, -12], ['walk', 24], ['up', 24, -18], ['walk', 3], ['up', 3, -24]],
   samurai: [['up', 25, 6], ['rope', 13, 0, 8], ['up', 2, -6], ['bar', 6, 23, -6], ['hop', 25, -9], ['hop', 21, -12], ['rope', 13, -18, 8], ['up', 1, -24]],
   iguana: [['hop', 17, 9], ['hop', 22, 6], ['hop', 20, 3], ['hop', 17, 0], ['kick', 10], ['hop', 5, -3], ['hop', 6, -6], ['kick', 18], ['hop', 22, -9], ['hop', 21, -12], ['hop', 18, -15], ['hop', 15, -18], ['hop', 9, -21], ['up', 1, -24]],
+  gargoyle: [['wind', 21, 3, 17], ['wind', 4, -6, 9], ['wind', 22, -15, 18], ['up', 1, -24]],
   frog: [['up', 25, 6], ['walk', 3], ['hop', 2, 3], ['hop', 3, 0], ['walk', 25], ['up', 25, -6], ['hop', 4, -6], ['hop', 2, -9], ['hop', 3, -12], ['up', 25, -18], ['up', 1, -24]]
 };

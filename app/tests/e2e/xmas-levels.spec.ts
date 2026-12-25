@@ -325,11 +325,11 @@ for (const map of ['the Christmas map', "the main game's map"]) test(`${map} sta
   }
 });
 
-/* 2026-12-23: Kinan came down from a good stomp onto a creature that hurt again already. (Until 2026-12-25 the World 12 to 15 castles shared this fight; those that have one of
-   their own now are in late-bosses.spec.ts) */
+/* 2026-12-23: Kinan came down from a good stomp onto a creature that hurt again already. (Until 2026-12-25 the World 12 to 15 castles shared this fight; they have fights of
+   their own now: late-bosses.spec.ts) */
 type Summit = { state: string; hits: number; hitCd: number; summitY: number; x0: number; gateCol: number; crab: { x: number; w: number; h: number; st: string; t: number; up: number } | null };
 type SW = { __k11: { playLevel: (id: string) => void; storyStop: () => void; petWorld: () => { P: Record<string, number | boolean>; L: { s2: { bosses: Summit[] } } } } };
-for (const id of ['xmas-25', '15-castle']) test(`${id}: a good stomp is followed by a safe moment, standing still, steering away and pushing at him`, async ({ page }) => {
+for (const id of ['xmas-25']) test(`${id}: a good stomp is followed by a safe moment, standing still, steering away and pushing at him`, async ({ page }) => {
   await open(page);
   await page.evaluate((i) => { const k = (window as unknown as SW).__k11; k.storyStop(); k.playLevel(i); }, id);
   await page.waitForFunction((i) => (window as unknown as Win).__k11.levelInfo().id === i, id);

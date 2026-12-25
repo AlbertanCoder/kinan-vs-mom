@@ -4,6 +4,7 @@ were lvgen.shaft (the same six floors and ladders) and all four yards lvgen.aren
   frog()      12  slabs with a crawl under a low beam, broken ledges, vines at changing ends; at the top the flooded hall with its lily pads
   samurai()   13  ropes that hang down through the floors (climb, swing, let go) and a long row of monkey bars; at the top one smooth hall
   iguana()    14  ledge over ledge, every other hop to the other side, and walls of boards to kick through; the lava rests, glows and surges; at the top the four vents
+  gargoyle()  15  up in three long flights on the wind, nine rows each, from one end to the other; at the top two perches and two winds
 A tower: 28 columns between two walls, the top floor at row S; s2boss.lb holds what the fight needs (columns of the act)."""
 from lvgen import GROUND
 def tower(a, look, summit, lb, S=-24, spd=None, after=None, gate=24):
@@ -66,3 +67,14 @@ def iguana(a, spd, after):
     a.boss['lb'] = {'hatch': [L0, L0 + 2], 'surge': True}
     canes(a, L0, [(14, 11), (17, 8), (24, 5), (10, 5), (17, 2), (22, -1), (24, -1), (9, -1), (3, -4), (8, -7), (17, -7), (24, -10), (20, -13), (16, -16), (9, -13), (12, -19), (15, -19), (7, -22), (21, -19)])
     a.foe(L0 + 11, r=-15, fly=True)
+
+def gargoyle(a, spd, after):
+    S = -24; L0 = tower(a, 'glitch', 'gargoyle', {'hatch': None}, S, spd, after); wind = lambda k, r0, r1: a.updrafts.append([L0 + k, r0, L0 + k + 3, r1])
+    # three floors nine rows apart: the wind goes up THROUGH the planks, so letting go never costs more than half a flight (a landing halfway up in each wind)
+    shelf(a, L0, 0, 27, 3); shelf(a, L0, 0, 27, -6); shelf(a, L0, 0, 27, -15)
+    wind(20, -1, 11); shelf(a, L0, 20, 23, 7); wind(3, -10, 2); shelf(a, L0, 3, 6, -2); wind(21, -19, -7); shelf(a, L0, 21, 24, -11)
+    # the portal's hall: two winds between the two perches
+    a.ladders.append([L0 + 1, S, -16]); shelf(a, L0, 0, 2, S); a.sol(L0 + 3, S, L0 + 27, S); a.updrafts.append([L0 + 4, S - 9, L0 + 6, S - 1]); a.updrafts.append([L0 + 17, S - 9, L0 + 19, S - 1])
+    a.boss['lb'] = {'hatch': [L0, L0 + 2]}
+    canes(a, L0, [(8, 11), (15, 7), (21, 8), (22, 5), (21, 2), (12, 2), (10, 2), (4, 0), (5, -3), (4, -7), (14, -7), (16, -7), (18, -7), (22, -10), (23, -13), (22, -16), (12, -16), (10, -16), (6, -16), (1, -20)])
+    a.foe(L0 + 13, r=-9, fly=True); a.foe(L0 + 12, r=-19, fly=True)
