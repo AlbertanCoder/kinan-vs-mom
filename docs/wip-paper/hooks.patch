@@ -11,7 +11,7 @@ index 4f32761..7c5220a 100644
 +   close() { if (X) { X.st.bin(); X = null; K.uni.gScale.value = 0.022; K.rimMat.uniforms.w.value = 0.004; K.rimMat.uniforms.c.value.set(CREAM); } } };
  };
 diff --git a/fx/paper.js b/fx/paper.js
-index fce101b..f2df100 100644
+index fce101b..e9931d3 100644
 --- a/fx/paper.js
 +++ b/fx/paper.js
 @@ -211,7 +211,7 @@ function burst(x, y, z, n, cols, o = {}) { for (let k = 0; k < n && bits.length
@@ -23,7 +23,7 @@ index fce101b..f2df100 100644
  
  /* ============================================================
     FAMILY KART
-@@ -377,7 +377,30 @@ function kartProj(x, y, h) { const cam = kt.st.cam; pv.set(x, h + ROAD, y).apply
+@@ -377,7 +377,31 @@ function kartProj(x, y, h) { const cam = kt.st.cam; pv.set(x, h + ROAD, y).apply
  
  /* ---------- from the game ---------- */
  function begin() { if (dead || !place()) return false; const t = performance.now(); pace(t - lastT); dt = clamp((t - lastT) / 1000, 0.001, 0.05); if (G.still) dt = 1 / 60; lastT = t; clock += dt; R.info.autoReset = false; R.info.reset(); uni.time.value = clock; showing(true); return true; }
@@ -45,7 +45,8 @@ index fce101b..f2df100 100644
 +    cam.layers.set(1); R.setRenderTarget(bg); R.render(sc, cam);
 +    const two = (from, L, n) => { for (let i = 0; i < n; i++) { blur.uniforms.t.value = i ? L[0].texture : from; blur.uniforms.d.value.set(1 / L[0].width, 0); pass(blur, L[1]); blur.uniforms.t.value = L[1].texture; blur.uniforms.d.value.set(0, 1 / L[0].height); pass(blur, L[0]); } };
 +    two(bg.texture, A, 1); two(A[0].texture, B, 2);
-+    const u = show.uniforms; u.dim.value = o.dim == null ? 1 : o.dim; u.soft.value = o.soft == null ? 0.7 : o.soft; u.bl.value = o.bloom == null ? 0.5 : o.bloom; u.gray.value = o.gray || 0; if (o.haze) { const c = col0.set(o.haze[0]); u.haze.value.set(c.r, c.g, c.b, o.haze[1]); } else u.haze.value.set(0, 0, 0, 0);
++    const u = show.uniforms; u.dim.value = o.dim == null ? 1 : o.dim; u.soft.value = (o.soft == null ? 0.7 : o.soft) * (G.lv > 1 ? 1 : 0.35);   /* (the smaller picture of Medium is soft already) */
++    u.bl.value = o.bloom == null ? 0.5 : o.bloom; u.gray.value = o.gray || 0; if (o.haze) { const c = col0.set(o.haze[0]); u.haze.value.set(c.r, c.g, c.b, o.haze[1]); } else u.haze.value.set(0, 0, 0, 0);
 +    const c = R.autoClear, q = R.shadowMap.autoUpdate; R.setRenderTarget(null); R.clear(); R.autoClear = false; R.shadowMap.autoUpdate = false; pass(show, null); cam.layers.set(2); R.render(sc, cam); R.autoClear = c; R.shadowMap.autoUpdate = q; cam.layers.set(0);
 +  }, bin() { for (const t of [bg, ...A, ...B]) t.dispose(); quad.geometry.dispose(); blur.dispose(); show.dispose(); } };
 +}
@@ -55,7 +56,7 @@ index fce101b..f2df100 100644
  let br = null, why = '', openMs = 0;
  /* if anything ever goes wrong in here, the look of before takes over: never a black picture */
  const safe = (f) => (a) => { if (dead) return false; try { return f(a); } catch (e) { why = String(e && e.stack || e); console.warn('paper look off: ' + why); dead = true; stop(); return false; } };
-@@ -386,6 +409,9 @@ return {
+@@ -386,6 +410,9 @@ return {
    kart: safe((K) => { if (!begin()) return false; if (!kt || kt.K !== K || kt.lv !== G.lv) { stop(); showing(true); const a0 = performance.now(); kartOpen(K); openMs = Math.round(performance.now() - a0); kt.lv = G.lv; } kartDraw(K); return true; }),
    /* a fight, L its stage, th the stage's colours, (sx, sy) how far the picture shakes */
    brawl: safe(([S1, L, th, sx, sy]) => { if (!begin()) return false; if (!br || br.id !== S1.fighters || br.L !== L || br.lv !== G.lv) { stop(); showing(true); br = { id: S1.fighters, L, lv: G.lv }; S = brawls.open(S1, L, th, { stage, hour }).st; } brawls.draw(S1, L, sx, sy, { W, H, dt, clock, bitsStep, render }); return true; }),
@@ -66,7 +67,7 @@ index fce101b..f2df100 100644
    /* an empty sharp picture to draw the scores on, in the game's own measures */
    hud() { const k = clamp(Math.ceil(pw / W), 2, 4); if (hc.width !== W * k || hc.height !== H * k) { hc.width = W * k; hc.height = H * k; } hx.setTransform(1, 0, 0, 1, 0, 0); hx.globalAlpha = 1; hx.globalCompositeOperation = 'source-over'; hx.clearRect(0, 0, hc.width, hc.height); hx.setTransform(k, 0, 0, k, 0, 0); hx.imageSmoothingEnabled = false; hx.textBaseline = 'alphabetic'; return hx; },
 diff --git a/index.html b/index.html
-index 440b632..af59668 100644
+index 440b632..6bb11a9 100644
 --- a/index.html
 +++ b/index.html
 @@ -19413,7 +19413,7 @@ function fxJudge(list, idle) {
@@ -106,7 +107,17 @@ index 440b632..af59668 100644
  const paperNow = () => (paperFx && paperCap() > 0 && !paperFx.dead ? paperFx : null);
  const mainCtx = ctx;
  /* LOW: the background is painted once and stands still (a train level's city keeps rushing by: that is the level) */
-@@ -20446,7 +20453,7 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
+@@ -19558,6 +19565,9 @@ function picKeep(id, w, h, paint) {
+ }
+ const glowKept = new Map();
+ function glowDisc(x, y, r, color, alpha) {
++  if (paperJob && ctx === mainCtx) {   /* in the paper look a glow is real light on the card behind, not a pale disc on the sheet */
++    const m = ctx.getTransform(); if (paperJob[2].glows.length < 400) paperJob[2].glows.push(x + m.e, y + m.f, r, color, alpha == null ? 1 : alpha); ctx.globalAlpha = 1; return;
++  }
+   if (FX.hi && ctx === mainCtx) FX.hi.rec(x, y, r, color, alpha);
+   else if (bgLamps && ctx.getTransform) { const m = ctx.getTransform(), X = x + m.e, half = ctx.canvas.width / 2; if (Math.abs(X - half) < half + 20 && !bgLamps.some((q) => Math.abs(q[0] - X) < 1 && Math.abs(q[1] - y - m.f) < 1 && q[2] === r)) bgLamps.push([X, y + m.f, r, color, alpha]); }
+   if (progress.lite) {
+@@ -20446,7 +20456,7 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
    for (let ty = y0; ty <= y1; ty++) {
      for (let tx = x0; tx <= x1; tx++) {
        const t = L.g[(ty + up) * L.w + tx];
@@ -115,7 +126,7 @@ index 440b632..af59668 100644
        const sx = tx * T - ox, sy = ty * T - oy;
        const cap = !solid(tx, ty - 1);
        if (L.iceCells && t === 1 && L.iceCells.has((ty + up) * L.w + tx)) { mineIceTile(sx, sy, tx, ty, cap); continue; }   /* the Builder's ice */
-@@ -20535,7 +20542,7 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
+@@ -20535,7 +20545,7 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
            ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(sx + 4, sy - 3, 2, 1); ctx.fillRect(sx + 10, sy - 3, 2, 1);
          }
        } else if (t === 3 && L.hiddenGifts && L.hiddenGifts.has((ty + up) * L.w + tx)) {
@@ -124,7 +135,7 @@ index 440b632..af59668 100644
            if (!(th.xskin && xSkinTile(th, 1, tx, ty, sx, sy))) {
            ctx.fillStyle = th.ground; ctx.fillRect(sx, sy, T, T);
            ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(sx, sy + 10, T, 1); ctx.fillRect(sx, sy + 15, T, 1);
-@@ -20901,7 +20908,7 @@ function drawPlayer() {
+@@ -20901,7 +20911,7 @@ function drawPlayer() {
    ctx.scale(scaleX, scaleY);
    ctx.translate(-8, -18);
    /* Christmas: he turns around like everybody else there, narrow for a moment like a paper figure (Shad, 2026-12-24: "That paper feeling, I think we can do."). Only the picture: he moves, jumps and kicks as before */
@@ -133,7 +144,7 @@ index 440b632..af59668 100644
    if (tk) { const k = Math.round(tk.k * 16) / 16; window.__k11Draw.turn = k; ctx.translate(8 - 8 * k, 0); ctx.scale(k, 1); }
    if ((s2face || (tk ? tk.face : P.face)) < 0) { ctx.translate(16, 0); ctx.scale(-1, 1); }
    if (xcrawl) {
-@@ -21009,7 +21016,7 @@ function drawFoe(f) {
+@@ -21009,7 +21019,7 @@ function drawFoe(f) {
    ctx.globalAlpha = Math.max(0, alpha);
    ctx.translate(sx + (w >> 1), sy + h);
    if (scale !== 1) ctx.scale(scale, scale);
@@ -142,7 +153,7 @@ index 440b632..af59668 100644
    if ((tn ? tn.face : f.face) < 0) ctx.scale(-1, 1);
    if (tn && tn.k < 1) ctx.scale(tn.k, 1);
    xBehind = !!(tn && tn.back);
-@@ -23648,6 +23655,12 @@ function fitPicture() {
+@@ -23648,6 +23658,12 @@ function fitPicture() {
    VW = w; VH = h; cv.width = w; cv.height = h; cv.getContext('2d').imageSmoothingEnabled = false; drawnOnce = false;
  }
  function draw() {
@@ -155,7 +166,7 @@ index 440b632..af59668 100644
    if (document.documentElement.classList.contains('fill') !== picFills() || fitFor !== partyNow()) fitPicture();
    if (VW === GW && VH === GH) { drawFrame(); return; }
    if (fitFor) { W = viewW = VW; H = viewH = VH; try { drawFrame(); } finally { W = viewW = GW; H = viewH = GH; } return; }
-@@ -23659,7 +23672,7 @@ function draw() {
+@@ -23659,7 +23675,7 @@ function draw() {
      if (!VT || L && L.explorer) drawFrame();
      else {
        ctx.save(); ctx.translate(0, VT); drawFrame(); ctx.restore();
@@ -164,7 +175,7 @@ index 440b632..af59668 100644
      }
    } finally { W = viewW = GW; H = viewH = GH; camX = c0; camY = y0; }
  }
-@@ -23671,7 +23684,7 @@ function drawBoxed() {
+@@ -23671,7 +23687,7 @@ function drawBoxed() {
    if (y > 0) { ctx.drawImage(cv, 0, GH - 2, VW, 1, 0, GH - 1, VW, y + 1); ctx.fillStyle = 'rgba(8,8,24,.35)'; ctx.fillRect(0, GH, VW, y); }
  }
  function drawFrame() {
@@ -173,18 +184,18 @@ index 440b632..af59668 100644
    if (FX.hi && (builder || kart || smash || puzzle || morph || !L || L.explorer)) FX.hi.show(false);
    if (builder) { BE.drawBuilder(); return; }
    if (kart) { drawKart(); return; }
-@@ -23686,7 +23699,9 @@ function drawFrame() {
+@@ -23686,7 +23702,9 @@ function drawFrame() {
    const shy = shake > 0.2 ? Math.round(rand(-shake, shake)) : 0;
    ctx.save();
    ctx.translate(shx, shy);
 -  const hi = FX.hi && viewW === W ? FX.hi : null; if (FX.hi) FX.hi.show(!!hi);
-+  if (X3) { paperClear(); paperJob = [L, th, { x: Math.round(camX), y: cy - VT, w: VW, h: VH, sx: shx, sy: shy }]; }
++  if (X3) { paperClear(); paperJob = [L, th, { x: Math.round(camX), y: cy - VT, w: VW, h: VH, sx: shx, sy: shy, glows: [] }]; }
 +  const hi = FX.hi && viewW === W && !X3 ? FX.hi : null; if (FX.hi) FX.hi.show(!!hi);
 +  if (!X3) {   /* (in paper the sky, the place and the ground are not painted: they are there) */
    if (hi) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); hi.sky(th, L.th ? L.th.skyKey : L.i); }   /* High: the sky is on its own sharp canvas behind this one */
    else drawSky(L.th ? L.th.skyKey : L.i, th);
    if (cy) { ctx.save(); ctx.translate(0, Math.round(-cy * 0.4)); }
-@@ -23699,7 +23714,8 @@ function drawFrame() {
+@@ -23699,7 +23717,8 @@ function drawFrame() {
    if (L.authored) drawTwistsBack(th);   /* World 7: the train's rush lines, Canada Place's sails, Drizzle's storm */
    drawAtmosphere(th);
    if (cy) ctx.restore();
@@ -194,7 +205,7 @@ index 440b632..af59668 100644
    if (boss === 'fight' || boss === 'intro') {
      ctx.globalAlpha = 0.10; ctx.fillStyle = '#ffd6e6';
      ctx.beginPath(); ctx.moveTo(W * 0.16, 0); ctx.lineTo(W * 0.40, GROUND * T); ctx.lineTo(W * 0.04, GROUND * T); ctx.fill();
-@@ -23714,9 +23730,12 @@ function drawFrame() {
+@@ -23714,9 +23733,12 @@ function drawFrame() {
    if (xTreeB) s2TreeBack(xTreeB); else if (xcBoss()) xcBack(xcBoss());
    whRoomBack();   /* Christmas 4-6: the party room */
    pzBack();   /* the puzzle rooms' walls (the case room's door stands in front of the party) */
@@ -207,7 +218,7 @@ index 440b632..af59668 100644
    drawProps(th);
    if (L.authored) drawAreaProps();   /* M4b: the gate arches + hose pipes of an authored level */
    if (L.s2) drawS2Back();   /* Season 2: ladders, vines, pipes, chutes, doors */
-@@ -23756,14 +23775,14 @@ function drawFrame() {
+@@ -23756,14 +23778,14 @@ function drawFrame() {
    if (L.mine && BE) BE.makers.weather();
    if (cy) ctx.restore();
    if (xTreeB) s2TreeWide(); else xcWide();
@@ -224,7 +235,7 @@ index 440b632..af59668 100644
    if (hi) hi.after();
    if (L.arena && L.arena.w10 && L.arena.w10.tearN) w10DrawTear();   /* World 10, THE TURN: the picture tears sideways */
    if (L.authored) drawCallWindow();   /* World 8 (8-5): Milo's face on the video call while he talks */
-@@ -26310,7 +26329,7 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
+@@ -26310,7 +26332,7 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
      for (let k = 0; k < 16; k++) { const y = 40 + (k * 41) % 150, x = W - ((tw.t * 11 + k * 131) % (W + 80)); ctx.moveTo(x, y); ctx.lineTo(x + 26 + (k % 4) * 8, y); }
      ctx.stroke();
    }
@@ -233,7 +244,7 @@ index 440b632..af59668 100644
      ctx.fillStyle = 'rgba(30,110,170,.35)'; ctx.fillRect(0, 0, W, H);
      ctx.fillStyle = 'rgba(160,220,255,.12)'; for (let k = 0; k < 6; k++) { const x = ((k * 97 - camX * 0.3) % (W + 60) + W + 60) % (W + 60) - 30; ctx.fillRect(x, 0, 10 + k % 3 * 6, H); }   /* light from above */
      for (let k = 0; k < 9; k++) {
-@@ -26335,7 +26354,7 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
+@@ -26335,7 +26357,7 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
      }
      ctx.strokeStyle = 'rgba(220,240,255,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(W / 2, H + 40, W * 0.62, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke(); ctx.lineWidth = 1;   /* the tunnel's glass arch */
    }

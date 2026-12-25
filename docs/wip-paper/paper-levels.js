@@ -22,6 +22,19 @@ function sheet(cv, order, rim) {
   const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ vertexShader: sheetVS, fragmentShader: sheetFS, transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { t: { value: t }, px: { value: new T.Vector2() }, rim: { value: rim }, cream: { value: new T.Vector3(0.965, 0.93, 0.85) } } }));
   m.frustumCulled = false; m.renderOrder = order; return { m, t };
 }
+/* the glow round candles, lamps and sparks: light added to the card behind everybody (80 at most, one draw) */
+const GLOWS = 80, rgbs = new Map();
+function rgb(c) {
+  let q = rgbs.get(c); if (q) return q; const m = /rgba?\(([^)]+)\)/.exec(c); if (m) { const a = m[1].split(',').map(Number); q = [a[0] / 255, a[1] / 255, a[2] / 255, a[3] == null ? 1 : a[3]]; } else { const n = new T.Color().setStyle(c, T.LinearSRGBColorSpace); q = [n.r, n.g, n.b, 1]; }
+  if (rgbs.size > 200) rgbs.clear(); rgbs.set(c, q); return q;
+}
+function glows() {
+  const g = new T.BufferGeometry(), P = new Float32Array(GLOWS * 12), C = new Float32Array(GLOWS * 12), U = new Float32Array(GLOWS * 8), I = []; for (let i = 0; i < GLOWS; i++) { U.set([-1, -1, 1, -1, 1, 1, -1, 1], i * 8); I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); }
+  const at = (n, a, k) => { const q = new T.BufferAttribute(a, k); g.setAttribute(n, q); return q; }, p = at('position', P, 3), c = at('color', C, 3); at('uv', U, 2); g.setIndex(I); p.setUsage(T.DynamicDrawUsage); c.setUsage(T.DynamicDrawUsage);
+  const m = new T.Mesh(g, new T.ShaderMaterial({ vertexShader: 'attribute vec3 color;varying vec2 u;varying vec3 c;void main(){u=uv;c=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;varying vec3 c;void main(){float d=max(0.,1.-length(u));gl_FragColor=vec4(c*(d*d*.75+pow(d,6.)*.5),1.);}', transparent: true, blending: T.AdditiveBlending, depthTest: false, depthWrite: false, toneMapped: false }));
+  m.frustumCulled = false; m.renderOrder = 0;
+  return { m, set(list, x0, y1) { let n = 0; for (let i = 0; i < list.length && n < GLOWS; i += 5) { const X_ = x0 + list[i], Y = y1 - list[i + 1], r = list[i + 2] * 1.7, q = rgb(list[i + 3]), a = Math.min(1, q[3] * list[i + 4]) * 0.8; if (!(r > 0) || !(a > 0)) continue; P.set([X_ - r, Y - r, 0, X_ + r, Y - r, 0, X_ + r, Y + r, 0, X_ - r, Y + r, 0], n * 12); for (let k = 0; k < 4; k++) { C[n * 12 + k * 3] = q[0] * a; C[n * 12 + k * 3 + 1] = q[1] * a; C[n * 12 + k * 3 + 2] = q[2] * a; } n++; } g.setDrawRange(0, n * 6); m.visible = n > 0; p.needsUpdate = c.needsUpdate = true; } };
+}
 /* its shadow: the same picture, seen only by the sun */
 function shade(t) {
   const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); m.castShadow = true; m.frustumCulled = false;
@@ -134,7 +147,7 @@ function open(L, th, A, cv) {
   if (pl.room) longRoom(X, pl.room);
   if (pl.far) { const F = new Batch(); F.wins = []; F.lamps = []; pl.far({ sc, st, F, r: seed(4), gy: X.gy, len: X.len, up: X.up }); W_.windows(sc, F.wins, '#ffd27a', 1.1); if (F.p.length) sc.add(F.mesh({ cast: false })); }
   const n = Math.ceil((X.len + 900) / pl.seg); for (let k = 0; k < n; k++) X.segs.push({ k, x: -450 + (k + 0.5) * pl.seg, done: false });
-  const s = sheet(cv, 1, 1); X.sheet = s; X.over.add(s.m); X.shade = shade(s.t); sc.add(X.shade);
+  const s = sheet(cv, 1, 1); X.sheet = s; X.glow = glows(); X.over.add(X.glow.m, s.m); X.shade = shade(s.t); sc.add(X.shade);
   X.air = AIR[pl.air] ? AIR[pl.air](sc) : null; sc.traverse((o) => { if (o.isLight) { o.layers.enable(1); o.layers.enable(2); } else o.layers.set(1); });
   { const q = shade(s.t); q.layers.set(2); sc.add(q); X.shade2 = q; } return X;
 }
@@ -157,8 +170,9 @@ function draw(v, A) {
   /* the place is built stretch by stretch: what is in sight at once, the rest one a picture */
   const wide = vw * (D - ZW) / D / 2 + X.pl.seg / 2 + 60; let one = false; for (const q of X.segs) { const near = Math.abs(q.x - cx) < wide; if (!q.done && (near || !one && Math.abs(q.x - cx) < wide + X.pl.seg * 1.5)) { segment(q); if (!near) one = true; } if (q.g) q.g.visible = near; }
   const s = X.sheet; s.t.needsUpdate = true; s.m.material.uniforms.px.value.set(1 / vw, 1 / vh); for (const m of [s.m, X.shade, X.shade2]) { m.scale.set(vw, vh, 1); m.position.set(x0 + vw / 2, y1 - vh / 2, 0); } X.shade.position.z = X.shade2.position.z = -3;
+  X.glow.set(v.glows || [], x0, y1);
   if (X.air) X.air(cam, k60, null, 1); for (const q of st.ticks) q(t, A.dt, cam);
   A.two(X.pl); A.over(X.over, cam); void sc; void L;
 }
-return { has: (L) => !!placeOf(L), mine, isWall, open, draw, PLACES, get x() { return X; }, close() { if (X) { X.sheet.t.dispose(); X.st.bin(); X = null; K.uni.gScale.value = 0.022; } } };
+return { has: (L) => !!placeOf(L), mine, isWall, open, draw, PLACES, get x() { return X; }, close() { if (X) { X.sheet.t.dispose(); X.glow.m.geometry.dispose(); X.glow.m.material.dispose(); X.st.bin(); X = null; K.uni.gScale.value = 0.022; } } };
 };
