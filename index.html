@@ -5397,7 +5397,7 @@ const Story = {
     const n = Story.barkN[what] = (Story.barkN[what] || 0) + 1;
     Story.add([list[(n - 1) % list.length]], 'bark');
   },
-  blocked() { if (Cut.on) return true; if (paused && !Story.probe && L && !el.stage.hidden && isXmas(L.levelId)) return true;   /* (the menu is open: the next line waits for him; probe: a test holds the frame, no menu) */ const A = L && L.arena; return !!(A && running && !el.stage.hidden && (A.state === 'fight' || A.line || A.lineQ.length)); },   /* a cutscene talks first */
+  blocked() { if (Cut.on) return true; if (paused && !Story.probe && L && !el.stage.hidden && isXmas(L.levelId)) return true;   /* (the menu is open: the next line waits for him; probe: a test holds the frame, no menu) */ const A = L && L.arena; return !!(A && running && !el.stage.hidden && (A.state === 'fight' || A.line || A.lineQ.length || A.w10 && A.w10.end && !A.w10.end.ready)); },   /* a cutscene talks first */
   /* 2026-11-04 audit (Shad's answer 30): a level's talk line whose moment has passed is skipped, not said late: Kinan is
      already 48+ columns past its spot, or the level is over (on the map, another level). A conversation that has started
      (lines at the same column: a joke and its answer) always finishes, and the level's closing line may end on the map. */
@@ -5415,7 +5415,8 @@ const Story = {
      was still talking, and the map or the present cut them all off. A Christmas level is over when they have finished: he stands at the
      goal (the clear is already his), JUMP or a tap is the next line, and after 55 seconds the map opens whatever is said */
   closing() {
-    if (!L || !L.cleared || L.returned || el.stage.hidden || !isXmas(L.levelId) || L.clearT > LEVEL_CLEAR_FRAMES + 3300) return false;
+    if (!L || !L.cleared || L.returned || el.stage.hidden || L.clearT > LEVEL_CLEAR_FRAMES + 3300) return false;
+    if (!isXmas(L.levelId)) { const A = L.arena; return quietLevel() && (!!(A && A.state === 'open' && (A.line || A.lineQ.length || A.w10 && !A.w10.end.ready)) || s2RescueTalking()); }   /* (2026-12-25: after a fort or a castle the same: its gate opens at once, so he can be here while the new friend still talks) */
     const own = (x) => !!x && !!(TALK_AT[x.id] || S2SAY_AT[x.id] || x.kind === 'story');
     return own(Story.cur) || Story.q.some(own) || !!(L.arena && (L.arena.line || L.arena.lineQ.length));
   },
@@ -5454,7 +5455,7 @@ const Story = {
   stale(id) {
     const sa = S2SAY_AT[id];
     const lap = !!(L && L.cleared && !L.returned && isXmas(L.levelId));   /* (a Christmas level's last words are said at the goal) */
-    if (sa) return !(L && L.levelId === sa.lvl && (!L.cleared || lap) && !el.stage.hidden) && !sa.last;   /* Season 2: a boss's or helper's line is for its level only */
+    if (sa) return !(L && L.levelId === sa.lvl && (!L.cleared || lap || !L.returned && s2RescueTalking()) && !el.stage.hidden) && !sa.last;   /* Season 2: a boss's or helper's line is for its level only */
     const ta = TALK_AT[id];
     if (ta && L && L.levelId === ta.lvl && isXmas(ta.lvl) && L.arena && (L.arena.state === 'friend' || L.arena.state === 'open') && ta.x < L.arena.gateL * T) return true;   /* (2026-12-22: "do not wake up Mom" is no use once Mom's fight is over) */
     if (!ta || Story.started[ta.group]) return false;
@@ -5568,7 +5569,7 @@ const Story = {
 const talkByLine = () => !el.stage.hidden && !!L && (isXmas(L.levelId) || Story.holding());
 function talkNext() {
   const A = L && L.arena;
-  if (A && A.line && (A.state === 'friend' || A.state === 'open') && !A.w10 && A.K.xf !== 'bread') return arenaLineNext(A);
+  if (A && A.line && (A.state === 'friend' || A.state === 'open') && (!A.w10 || L.cleared) && A.K.xf !== 'bread') return arenaLineNext(A);
   return Story.next();
 }
 function storySkipTap(e) { if (!Story.cur) return; e.preventDefault(); e.stopPropagation(); if (talkByLine()) Story.next(); else Story.skip(); }
@@ -5576,7 +5577,7 @@ function storySkipTap(e) { if (!Story.cur) return; e.preventDefault(); e.stopPro
 el.stage.addEventListener('pointerdown', (e) => { if (Cut.on || paused || !Story.holding() || Story.dear(Story.cur) || e.target.closest('button,a,input,[data-k],[role=button]')) return; talkNext(); });
 if (storyBox) storyBox.addEventListener('pointerdown', storySkipTap);
 /* World 10: a tap on the boss subtitle skips a beat of the Grandmas' or Mom's ending (never a line in the fight itself) */
-{ const bl = document.getElementById('bossLine'); if (bl) bl.addEventListener('pointerdown', (e) => { const A = L && L.arena; if (A && A.K.xf === 'bread' && A.state === 'friend') { e.preventDefault(); e.stopPropagation(); XF.bread.skip(A); return; } if (A && !A.w10 && A.K.xf !== 'bread' && A.line && (A.state === 'friend' || A.state === 'open')) { e.preventDefault(); e.stopPropagation(); arenaLineNext(A); return; } if (!A || !A.w10 || A.state !== 'friend') return; e.preventDefault(); e.stopPropagation(); w10Skip(A); }); }
+{ const bl = document.getElementById('bossLine'); if (bl) bl.addEventListener('pointerdown', (e) => { const A = L && L.arena; if (A && A.K.xf === 'bread' && A.state === 'friend') { e.preventDefault(); e.stopPropagation(); XF.bread.skip(A); return; } if (A && !A.w10 && A.K.xf !== 'bread' && A.line && (A.state === 'friend' || A.state === 'open')) { e.preventDefault(); e.stopPropagation(); arenaLineNext(A); return; } if (!A || !A.w10 || A.state !== 'friend' && A.state !== 'open') return; e.preventDefault(); e.stopPropagation(); w10Skip(A); }); }
 /* Enter or Space on the map first skips the story line talking there (the next press plays the stop as usual);
    Esc always opens the menu (c2-menu.spec), in a level Esc is pause and Enter skips */
 window.addEventListener('keydown', (e) => {
@@ -7854,7 +7855,7 @@ function arenaLines(A) {
   if (box) {
     box.innerHTML = face + '<b>' + escAttr(d[0]) + ':</b> ' + (d[4] === 'wheeze' ? '<span class="fxbreak">' + escAttr(d[1]) + '</span>' : escAttr(d[1]));
     box.hidden = false;
-    box.dataset.next = Story.holding() && isXmas(L.levelId) ? (keyboardLikely() ? 'JUMP ⏭' : 'TAP ⏭') : '⏭';
+    box.dataset.next = Story.holding() && (L.cleared || isXmas(L.levelId)) ? (keyboardLikely() ? 'JUMP ⏭' : 'TAP ⏭') : '⏭';
     box.classList.toggle('skippable', A.state === 'friend' || A.state === 'open');   /* World 10's endings: a tap skips the beat */
     talkPlace();
   }
@@ -8777,13 +8778,16 @@ function arenaUpdate() {
        ending's last beat is over (the hug and the food; Mom's joke-off, cake and THE TURN) */
     /* 2026-12-23 (Shad's yes): after a Christmas boss the way opens after one second, and the talk goes on while he walks
        (it used to stay shut until the last line, 9 to 26 s); in the original a tap or Enter moves the talk on */
-    const now = isXmas(L.levelId) && !A.w10 && A.K.xf !== 'bread' && !A.K.ride;
+    /* 2026-12-25: and so it is in the original now (it stayed shut 9 to 36 s, the Grandmas' picnic and Mom's party too): he can walk on or
+       stay for the hug, the talk goes with him in its bubble, and at the goal the last words are said to the end (Story.closing) */
+    const orig = !isXmas(L.levelId), now = orig || !A.w10 && A.K.xf !== 'bread' && !A.K.ride;
     const D = A.K.lines && A.K.lines.defeat, hat = A.K.xf === 'bread' && D && D.indexOf(A.line) >= D.indexOf('t_x_whu_m6') && A.lineF - A.lineT > 100;   /* (the Whumpf: open as soon as it has its toque) */
-    if (A.wonT >= (now ? 60 : 120) && (now || hat || !A.lineQ.length) && !(A.K.xf === 'bread' && !hat && A.line && A.wonT < 2400) && (!A.w10 || (A.w10.end && A.w10.end.ready))) {
+    if (A.wonT >= (now ? 60 : 120) && (now || hat || !A.lineQ.length) && !(A.K.xf === 'bread' && !hat && A.line && A.wonT < 2400) && (orig || !A.w10 || (A.w10.end && A.w10.end.ready))) {
       A.state = 'open'; A.openT = 0;
       arenaGate(A, 'L', false); arenaGate(A, 'R', false);
       SFX.flag();
-      toastHold = 0; toast('🚪 <b>The way is open!</b> Keep going ➜', 2200);
+      if (orig) pop(clamp(A.gateR * T, (A.gateL + 1) * T + 84, A.gateR * T - 60), A.floorY - 66, 'THE WAY IS OPEN!', 150, '#f6c445');   /* (said at the gate: a second box took the place of the friend's) */
+      else { toastHold = 0; toast('🚪 <b>The way is open!</b> Keep going ➜', 2200); }
       arenaLog(A, 'open'); arenaHud(A);
     }
   } else if (A.state === 'open') A.openT++;
@@ -8794,7 +8798,7 @@ function arenaUpdate() {
     if (A.w10) w10End(A);   /* World 10: the ending's beats (the hug and the food; Mom joins, the joke-off, the cake, THE TURN) */
     if (overlap(P, b)) arenaHug(A);
     if (A.K.ride) arenaRide(A);
-    else if (A.K.nap && A.state === 'open') arenaNap(A);
+    else if (A.K.nap && A.state === 'open' && !A.line && !A.lineQ.length) arenaNap(A);   /* (his words first) */
     else if (Math.abs((P.x + P.w / 2) - (b.x + b.w / 2)) > 2) b.face = sign((P.x + P.w / 2) - (b.x + b.w / 2));
     if (A.xf && XF[A.K.xf].after) XF[A.K.xf].after(A);   /* the snow slides down, and there sits the little one */
   }
@@ -8816,9 +8820,10 @@ function arenaRide(A) {
   if (P.dead || L.cleared || A.rideDone) { if (A.riding) { A.riding = false; A.rideDone = true; } b.vx = 0; return; }
   if (!A.riding) {
     if (A.state === 'friend' && A.wonT < 60) { b.vx = 0; return; }   /* the befriend moment first: hearts, his purr */
+    if (b.x > (A.gateR + 10) * T) { A.rideDone = true; b.vx = 0; return; }   /* (Kinan walked on without him: he waits here) */
     if (Math.abs(pc - bc) > 8) { b.vx = sign(pc - bc) * 1.2; b.x += b.vx; b.face = sign(b.vx); } else b.vx = 0;
     if (A.state !== 'open') b.x = clamp(b.x, (A.gateL + 1) * T, A.gateR * T - b.w);   /* the doors are still shut */
-    if (overlap(P, b) && P.vy >= 0 && (A.state === 'open' || !A.lineQ.length)) {   /* on "Can I ride him?", the last line */
+    if (overlap(P, b) && P.vy >= 0 && (A.state === 'open' && isXmas(L.levelId) || !A.lineQ.length)) {   /* on "Can I ride him?", the last line */
       A.riding = true;
       pop(b.x - 6, b.y - 26, 'HOP ON!', 60, '#7be3a3'); SFX.spring();
       arenaLog(A, 'ride');
@@ -9314,7 +9319,7 @@ function w10End(A) {
   if (!E) return;
   E.t++;
   const beats = A.K.lines.beats || [];
-  if (A.state === 'friend' && !A.line && !A.lineQ.length && E.t > 20) {
+  if (!A.line && !A.lineQ.length && E.t > 20) {   /* (the gate is open by now: the beats go on while he walks) */
     if (E.beat < beats.length) {
       E.beat++; E.t = 0;
       w10Beat(A, E.beat);
@@ -9324,8 +9329,10 @@ function w10End(A) {
   }
   if (S.kind === 'grandmas') w10GranEnd(A, E); else w10MomEnd(A, E);
 }
+/* the ending goes on and he is still in the room: the picture stays on it (the gate is open since its first second) */
+const w10Still = () => { const A = L.arena; return !!(A.w10 && A.state === 'open' && A.w10.end && !A.w10.end.ready && P.x > A.gateL * T && P.x < A.gateR * T - 6); };
 function w10Skip(A) {   /* skip the beat that is talking now */
-  if (!A || !A.w10 || !A.w10.end || A.state !== 'friend' || (!A.line && !A.lineQ.length)) return false;
+  if (!A || !A.w10 || !A.w10.end || A.state === 'fight' || (!A.line && !A.lineQ.length)) return false;
   A.lineQ = []; A.line = null; A.lineT = 0;
   if (el.bossLine) el.bossLine.hidden = true;
   A.w10.end.skips++; A.w10.end.t = 21;
@@ -9360,7 +9367,7 @@ function w10GranEnd(A, E) {
   for (const id of ['ed', 'ol']) {   /* both Grandmas come to him from either side */
     const g = G[id], side = id === 'ed' ? -1 : 1, want = clamp(pc + side * 12 - g.w / 2, S.lo, S.hi - g.w), d = want - g.x;
     g.sit = false;
-    if (A.state === 'open' && S.hug && E.t > 60) { g.vx = 0; g.st = 'idle'; g.face = sign(pc - (g.x + g.w / 2)) || -side; continue; }
+    if (E.ready && S.hug && E.t > 60) { g.vx = 0; g.st = 'idle'; g.face = sign(pc - (g.x + g.w / 2)) || -side; continue; }
     g.vx = clamp(d, -1.3, 1.3); g.x += g.vx;
     if (Math.abs(d) > 2) { g.st = 'walk'; g.face = sign(d); } else { g.st = 'hug'; g.vx = 0; g.face = -side; }
   }
@@ -9381,7 +9388,7 @@ function w10Join(A) {   /* MOM JOINS THE TEAM (the last teammate) */
 function w10MomEnd(A, E) {
   const S = A.w10, b = A.boss, pc = P.x + P.w / 2;
   /* beat 1 Mom comes over to him (the hug); then she goes back behind the party table for the cake */
-  const want = E.beat === 0 && A.state === 'friend' ? clamp(pc + 14 - b.w / 2, S.lo, S.hi - b.w) : Math.round(S.table.x - b.w / 2 - 22);
+  const want = E.beat === 0 ? clamp(pc + 14 - b.w / 2, S.lo, S.hi - b.w) : Math.round(S.table.x - b.w / 2 - 22);
   const d = want - b.x;
   b.vx = Math.abs(d) > 2 ? clamp(d, -1.2, 1.2) : 0; b.x += b.vx;
   if (!S.joined && A.line === A.K.lines.join) w10Join(A);
@@ -12050,6 +12057,7 @@ function startStage(i, silent, custom) {
   }
   P.max = maxHearts();
   P.hp = P.max;
+  if (quietLevel()) { P.rest = 1800; P.restNew = true; P.restX = P.x; }   /* (2026-12-25) nothing takes a heart where a level starts before he has touched a button */
   P.airJumps = 0;   /* 2D plays like 2D Mario: one jump (Ginger makes it higher instead of a double jump) */
   const nextPet = !custom && PET_STAGE[i] && owned.indexOf(PET_STAGE[i]) < 0 ? PET_STAGE[i] : null;
   cratePet = nextPet;
@@ -12369,8 +12377,10 @@ function updatePlayer() {
   }
 
   if (P.rest > 0) {   /* Christmas: back at a flag he is safe until he does something (half a minute at most) */
-    if (input.left || input.right || input.jump || input.down || input.up || input.atk || padIn.left || padIn.right || padIn.jump || padIn.down || padIn.fire) P.rest = 0;
+    if (input.left || input.right || input.jump || input.down || input.up || input.atk || input.fireHeld || input.fireBuf > 0 || input.jumpBuf > 0 || padIn.left || padIn.right || padIn.jump || padIn.down || padIn.fire) P.rest = 0;
     else { P.rest--; P.inv = Math.max(P.inv, 91); }
+    if (P.restNew && P.rest > 0 && Math.abs(P.x - P.restX) > 24) P.rest = 0;   /* (something carried him away from the start) */
+    if (P.restNew && !P.rest) { P.restNew = false; P.inv = foes.some((f) => f.alive && Math.abs(f.x + f.w / 2 - P.x - 5) < 40 && Math.abs(f.y + f.h - P.y - P.h) < 40) ? 60 : 0; }   /* (off he goes: one second more only if somebody stands right beside him) */
   }
   if (P.inv > 0) P.inv--;
   if (P.squash > 0) P.squash--;
@@ -12605,7 +12615,7 @@ function levelRespawn() {
   if (L.arena && L.arena.state === 'fight') { L.deathX = L.arena.spotX; arenaReset(L.arena); }
   const sp = noteDeathSpot(L.deathX != null ? L.deathX : P.x);
   L.deathX = null;
-  P.hp = P.max; P.dead = 0; P.inv = 110; P.vx = 0; P.vy = 0; P.rest = isXmas(L.levelId) ? 1800 : 0;
+  P.hp = P.max; P.dead = 0; P.inv = 110; P.vx = 0; P.vy = 0; P.rest = isXmas(L.levelId) || quietLevel() ? 1800 : 0; P.restNew = false; P.restX = null;
   for (const f of foes) if (f.vacKeep) { if (f.alive && !f.vx) { f.vx = f.vacKeep; if (f.def.beh === 'flyer') f.originX = f.x; } f.vacKeep = 0; }   /* (Dad's hose was on them: they stood there for good) */
   shots = []; dad = null; bro = null;
   P.x = spawn.x; P.y = spawn.y;   /* the checkpoint once he touched it, else the level's start */
@@ -20468,9 +20478,10 @@ function s2Gate(col, r0, r1, shut) { const up = L.up | 0; for (let r = r0; r <= 
    way to the goal opens once the creature's line and the first S2_RESCUE_MAIN rescue lines are said (13-castle kept Kinan
    at the gate over a minute); the rest keep playing as he walks on to the flag and through the LEVEL CLEAR lap (the lap
    waits for them: on the map a cutscene or the next level would cut them off). While he waits, a "listen..." bubble over
-   him says why */
+   him says why. 2026-12-25: in the original the way is open the moment the creature is a friend; the talk goes with him, and at the
+   goal it is said to the end (Story.closing) */
 const S2_RESCUE_MAIN = 2;
-const s2GoalLocked = () => !!(L.s2 && L.s2.bosses.some((b) => b.lockGoal && (b.state !== 'friend' || (b.tree && b.tree.starT < XT_WIDE[1]) || xcWideOpen(b) || (b.after && b.after.length && b.talkIds && b.talkIds.slice(0, 1 + S2_RESCUE_MAIN).some((id) => Story.has(id))))));   /* and the main rescue lines are said first (or tapped through) */
+const s2GoalLocked = () => !!(L.s2 && L.s2.bosses.some((b) => b.lockGoal && (b.state !== 'friend' || (b.tree && b.tree.starT < XT_WIDE[1]) || xcWideOpen(b) || (isXmas(L.levelId) && b.after && b.after.length && b.talkIds && b.talkIds.slice(0, 1 + S2_RESCUE_MAIN).some((id) => Story.has(id))))));   /* and the main rescue lines are said first (or tapped through) */
 const s2TalkLocked = () => !!(L && L.s2 && !L.cleared && L.s2.bosses.some((b) => b.lockGoal && b.state === 'friend') && s2GoalLocked());   /* waiting at the top for the main rescue lines */
 const s2RescueTalking = () => !!(L && L.s2 && L.s2.bosses.some((b) => b.lockGoal && b.state === 'friend' && b.after && b.after.length && b.talkIds && b.talkIds.some((id) => Story.has(id))));
 /* a Season 2 line said in the moment (a boss, Glitchy's tip, Sabumnim): it joins the same line queue as everyone else
@@ -20866,11 +20877,11 @@ function drawS2Listen() {
 function s2Pips(B, n) {   /* the boss's hits left. 2026-12-23: a small bar in the corner, over the words being said (drawn on the picture it sat behind them), and never over a boss who stands high up */
   const left = Math.max(0, n - B.hits), key = n + '/' + left; s2PipsAt = frame;
   if (s2PipsKey === key && !el.bossHud.hidden) return;
-  s2PipsKey = key; el.bossName.textContent = L && isXmas(L.levelId) ? s2BossName(B) : 'BOSS'; el.bossPips.innerHTML = Array.from({ length: n }, (_, k) => '<span class="pip' + (k < left ? '' : ' dead') + '"><i></i></span>').join('');
+  s2PipsKey = key; el.bossName.textContent = s2BossName(B); el.bossPips.innerHTML = Array.from({ length: n }, (_, k) => '<span class="pip' + (k < left ? '' : ' dead') + '"><i></i></span>').join('');
   el.bossHud.hidden = false; el.stage.classList.add('bossmode', 'sumboss'); el.stage.classList.toggle('sumtop', !!B.C);
 }
 let s2PipsAt = -99, s2PipsKey = '';
-const s2BossName = (B) => (B.C && XC_LOOKS[B.look] && S2_SUMMITS[XC_LOOKS[B.look].who] && S2_SUMMITS[XC_LOOKS[B.look].who].who) || (B.summit && S2_SUMMITS[B.summit] && S2_SUMMITS[B.summit].who) || (B.cr && B.cr.who) || 'BOSS';
+const s2BossName = (B) => (B.C && XC_LOOKS[B.look] && S2_SUMMITS[XC_LOOKS[B.look].who] && S2_SUMMITS[XC_LOOKS[B.look].who].who) || (B.summit && S2_SUMMITS[B.summit] && S2_SUMMITS[B.summit].who) || (B.cr && B.cr.who) || (S2_POPPERS[B.look] && S2_POPPERS[B.look].who) || 'BOSS';
 function s2PipsOff() { if (s2PipsKey && (frame - s2PipsAt > 3 || frame < s2PipsAt)) { s2PipsKey = ''; if (boss !== 'fight') { el.bossHud.hidden = true; el.stage.classList.remove('bossmode'); } el.stage.classList.remove('sumboss'); } }
 /* the end-of-level card (Shad: "so I can get feedback"): time, each act's time and deaths, hearts lost, falls, secrets */
 /* THE FEEDBACK QUESTIONS (Shad, 2026-11-10: "I want the report card to be able to be sent to me"): after the card, quick
@@ -21242,7 +21253,17 @@ function drawBeltOn(c, rank) {
   c.fillStyle = b.color; c.fillRect(9, 14, 1, 2); c.fillStyle = right; c.fillRect(11, 14, 1, 2);
   c.fillStyle = '#1b1220'; c.fillRect(10, 14, 1, 2); c.fillRect(12, 14, 1, 2);
 }
+/* HIS OWN SPOT (2026-12-25: in 15-castle a heart was gone 13 seconds after the start, without a button; a robot that stands still lost one
+   at 130 of the starts and flags of the 15 worlds). Where a level starts, and the flag he comes back to, is a quiet place: whoever walks
+   there turns round three and a half tiles before it, and somebody who is already inside only walks out. (The Christmas levels have their
+   own rest at a flag; a level of his own is as he built it.) */
+const QUIET_R = 56, quietLevel = () => !!(L && L.authored && !L.mine && !isXmas(L.levelId));
+function quietTurn(f) {
+  const d = spawn.x + 5 - (f.x + f.w / 2);
+  return !!f.vx && Math.abs(d) < QUIET_R + f.w / 2 && sign(d) === sign(f.vx) && Math.abs(f.y + f.h - spawn.y - 16) < 3 * T;
+}
 function updateFoes() {
+  const quiet = quietLevel();
   for (const f of foes) {
     if (!f.alive) { f.dead++; continue; }
     if (Math.abs(f.x - P.x) > W * 2.5) continue;   /* patrol well beyond the screen edge (round-2 P10) */
@@ -21263,7 +21284,7 @@ function updateFoes() {
       } else {
         const ox = f.x, oy = f.y;
         f.x += f.vx;
-      if (Math.abs(f.x - f.originX) > 78) f.vx = -f.vx;
+      if (Math.abs(f.x - f.originX) > 78 || quiet && quietTurn(f)) f.vx = -f.vx;
       f.y = f.baseY + Math.sin(f.t / 22) * 13;
       if (L.s2 && !L.custom) {   /* Season 2: a bird, a kite or a fish turns at a wall or a pool's bank instead of flying or swimming into it
                        (2026-11-11 sweep: fish inside the stone banks of 15 pools, a kite inside 12-5's rock) */
@@ -21277,7 +21298,7 @@ function updateFoes() {
       const dx = P.x - f.x;
       f.face = sign(dx);
       f.vy = Math.min(6, f.vy + 0.3); moveY(f);
-      if (!f.tele && Math.abs(dx) < 170 && Math.abs(P.y - f.y) < 70 && f.t % Math.round(130 / tough().foe) === 0) f.tele = Math.round((f.def.tell || 26) * tough().tell);
+      if (!f.tele && !(quiet && P.rest > 0) && Math.abs(dx) < 170 && Math.abs(P.y - f.y) < 70 && f.t % Math.round(130 / tough().foe) === 0) f.tele = Math.round((f.def.tell || 26) * tough().tell);
       if (f.tele) {
         f.tele--;
         if (f.tele === 0) {
@@ -21313,6 +21334,7 @@ function updateFoes() {
         const nx = f.x + f.vx, feet = f.y + f.h;
         if (L.s2.hazards.some((Z) => nx + f.w > Z.x0 && nx < Z.x1 && feet <= Z.y0 + 2 && !(f.x + f.w > Z.x0 && f.x < Z.x1))) { f.vx = -f.vx; f.charge = 0; if (beh === 'charger') f.baseVx = f.vx; }
       }
+      if (quiet && quietTurn(f)) { f.vx = -f.vx; f.charge = 0; if (beh === 'charger') f.baseVx = f.vx; }
       const spd = f.vx;
       const wetF = L.s2 && L.s2.water.length && s2InWater(f.x + f.w / 2, f.y + f.h / 2);
       if (wetF) {   /* Season 2 (Shad: "the frog falls straight down ... it should swim up and down"): in water a foe paddles: it sinks slowly and strokes up now and then (a hopper on its hop beat) */
@@ -22221,7 +22243,7 @@ function updateCamera3() {
   if (pzR) { const d = pzR.x0 - camX; camX = clamp(Math.abs(d) < 1.5 ? pzR.x0 : Math.round(camX + clamp(d * 0.12, -7, 7) + Math.sign(d) * 0.5), 0, L.w * T - W); }
   else if (xcB && xcB.state !== 'wait' && P.x + P.w > xcB.x0 && P.x < xcB.x1) { const d = (XC_LOOKS[xcB.look].whole && xcB.state === 'fight' ? xcB.x0 - 8 : xcB.C.cx - W / 2 + (P.x + P.w / 2 - xcB.C.cx) * (xcB.state === 'climb' ? 0.4 : 0.26)) - camX; camX = clamp(Math.round(camX + (Math.abs(d) > 260 ? d : clamp(d * 0.1, -5, 5))), lo, hi); }
   else if (lbB) { const d = clamp(Math.round(lbCamX(lbB)), 0, L.w * T - W) - camX; camX = Math.abs(d) < 1.5 ? camX + d : Math.round(camX + clamp(d * 0.12, -7, 7) + Math.sign(d) * 0.5); }
-  else if (arenaLive() || (L && L.arena && (L.arena.w10 || L.arena.xf) && L.arena.state === 'friend')) camX = arenaCamX(camX);   /* B1: the camera glides onto the arena and frames the whole fight (World 10: and its ending, until the gates open) */
+  else if (arenaLive() || (L && L.arena && (L.arena.w10 || L.arena.xf) && (L.arena.state === 'friend' || w10Still()))) camX = arenaCamX(camX);   /* B1: the camera glides onto the arena and frames the whole fight (World 10: and its ending, until the gates open) */
   else camX = clamp(Math.round(camX + (wantX - camX) * (nearWall ? 0.07 : 0.14)), lo, hi);
   /* Y: deadzone 40 px — follow up 0.10 / down 0.06 with a 12 px landing lead
      when vy > 6; apex-lead: a fast rise whose predicted apex would exit the
@@ -22333,7 +22355,7 @@ function update() {
   if (L.tw && !slow) twistsPre();   /* World 7: planks, pulleys and boats move (and carry Kinan), gusts, magnets */
   updatePlayer();
   if (P.dead) { updateFx(); return; }
-  if (L.cleared && L.goal && isXmas(L.levelId)) {   /* the lap: he stays in the picture, and the family's last words get their confetti */
+  if (L.cleared && L.goal && (isXmas(L.levelId) || Story.closing())) {   /* the lap: he stays in the picture, and the family's last words get their confetti */
     const m = Math.max(L.goal.x, L.w * T - 44); if (P.x > m) { P.x = m; P.vx = Math.min(0, P.vx); }
     if (L.clearT > LEVEL_CLEAR_FRAMES && Story.closing()) { P.inv = 0; if (L.clearT % 70 === 0) sparks(P.x + rand(-60, 60), P.y - rand(20, 70), 10, ['#f6c445', '#fff', '#ff6fae', '#6fc8ff']); }
   }
@@ -23997,7 +24019,7 @@ function drawPlayer() {
     ctx.fillStyle = 'rgba(0,0,0,.22)';
     ctx.beginPath(); ctx.ellipse(sx + 8, sy + 18, 7, 2.4, 0, 0, 6.284); ctx.fill();
   }
-  if (P.inv > 0 && Math.floor(frame / (P.rest > 0 ? 14 : 4)) % 2 && !P.dead) ctx.globalAlpha = P.rest > 0 ? 0.65 : 0.4;   /* §1.2: flicker 4f on / 4f off */
+  if (P.inv > 0 && !P.restNew && Math.floor(frame / (P.rest > 0 ? 14 : 4)) % 2 && !P.dead) ctx.globalAlpha = P.rest > 0 ? 0.65 : 0.4;   /* §1.2: flicker 4f on / 4f off */
   if (P.rush > 0) {
     const hue = (frame * 0.8) % 360;
     ctx.globalAlpha = 0.22;
