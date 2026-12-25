@@ -38763,6 +38763,189 @@ ARENA_KINDS['xmas-snowman'] = {
     { walk: 0, windup: 56, rest: 96, tired: 100, pattern: ['toss', 'roll'], n: 2, speed: 1.05, quiet: 200 }
   ]
 };
+/* THE CASTLES OF WORLDS 1 TO 7: begin */
+/* ============================================================
+   THE CASTLES OF WORLDS 1 TO 7 (2026-12-25). A reviewer: "the boss fights of Worlds 1 to 7 share one recipe: dodge, wait till he stops, stomp". Now each castle
+   is won in a way of its own, with what stands in that castle and what that boss is like:
+     1 'socks'    Mom: she inspects the room. Pick up what she throws and MATCH the pairs; a twin that is missing hides in a laundry pile: land on it
+     2 'bigbell'  the Principal: he lives by the bell. Jump and RING the big bell when the hand of the tower clock is on the gold
+     3 'signs'    the Safety Foreman: red light, green light. Run to him on GO, STAND STILL on STOP
+     4 'plates'   Chenoa: KICK her plates back. She never drops one, so the tower on her tray grows until it wobbles
+     5 'rodeo'    Bronco: land on his back and HOLD ON, leaning against his bucking, until the tune is over
+     6 'bones'    Robo-Rex: he is a big puppy. Kick him a BONE; while he gnaws it, hop on his back and plug the wire in
+     7 'garden'   Drizzle: it only wants company. LEAD the cloud over a dry flower bed, then its sun lamp lights
+   They hang on the same hooks as the Christmas finales (K.xf, "THE THREE FINALES"): the gates, the flag, the voices, the friend moment and what comes after
+   are the arena's own. The rules of the house: every attack is shown first (never under 0.6 s), a touch that is no attack never hurts, a round that is won
+   clears the arena and nothing hurts for a moment, a lost try begins again from the start, and after a few of them everything is quietly slower (cfEase).
+   What a boss says stays word for word; the hints here have no voice.
+   ============================================================ */
+/* 1 = as built. From the third lost try (EASY: the second) a step slower a try, three at most; Glitchy's help and EASY on top of it */
+const cfEase = (A) => (1 + 0.14 * clamp(A.tries - 1 - (tough().soft ? 1 : 2), 0, 3)) * (A.helped ? 1.3 : 1);
+const cfTell = (A, n) => Math.max(ARENA_TELL_MIN, Math.round(n * tough().tell * cfEase(A))), cfRest = (A, n) => Math.round(n * tough().rest * cfEase(A));
+const cfFast = (A, v) => v * (tough().soft ? 0.85 : tough().more ? 1.12 : 1) / Math.sqrt(cfEase(A));   /* how quick a thing of his is */
+const cfSay = (A, key) => { if (!A.said[key] && A.K.lines.first[key]) { A.said[key] = true; arenaSay(A, A.K.lines.first[key]); } };
+const cfX = (A, x, m) => clamp(x, xfLo(A) + (m || 84), xfHi(A) - (m || 84));   /* (a pop is centred on its x: kept inside the arena) */
+const cfFloor = (A) => P.onGround && Math.abs(P.y + P.h - A.floorY) < 4;
+/* a painter at (x, y), mirrored when d is -1 */
+function cfR(x, y, d) { x = Math.round(x); y = Math.round(y); return d < 0 ? (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x - a - w, y + b, w, h); } : (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); }; }
+/* he bumps into the boss while nothing is an attack: from above a bounce with a word, from the side a gentle push. Never a heart */
+function cfBump(A, word) {
+  const b = A.boss; if (P.dead || !overlap(P, b)) return 0;
+  if (P.vy > 0 && (P.prevBottom || 0) <= b.y + 8) { P.vy = -5.2; P.y = b.y - P.h; P.cuttable = false; SFX.spring(); if (word && b.hintT <= 0) { b.hintT = 110; pop(cfX(A, b.x + b.w / 2), b.y - 20, word, 60, '#9fe0ff'); } return 1; }
+  P.x += (sign(xfPc() - (b.x + b.w / 2)) || 1) * 1.4; return -1;
+}
+/* a round is won: the arena's own "one down" (pips, banner, voices), and nothing can hurt for a moment, whatever the difficulty */
+function cfWon(A, x, word) { arenaHit(A.boss, A, { x: x, xf: true, word: word }); if (A.state === 'fight') { A.calm = Math.max(A.calm, tough().more ? 90 : 130); A.calmN = 0; } }
+/* walks at a middle distance, as every boss of an arena does */
+function cfPace(A, v, near, far) {
+  const b = A.boss, dx = xfPc() - (b.x + b.w / 2), want = Math.abs(dx) > (far || 130) ? sign(dx) : Math.abs(dx) < (near || 72) ? -sign(dx) : 0;
+  if (Math.abs(dx) > 2) b.face = sign(dx); b.vx = want * v; b.x = clamp(b.x + b.vx, xfLo(A), xfHi(A) - b.w);
+}
+/* the tells of a wind-up, noted for the checks */
+function cfWind(A, atk, n) { const b = A.boss; b.cur = atk; b.state = 'windup'; b.vx = 0; b.attackN++; b.t = cfTell(A, n); b.feintAt = 0; arenaLog(A, 'windup', { atk: atk, wind: b.t }); }
+/* what every robot needs: is something rolling at him, or about to come down on him */
+const cfComing = (A, near) => A.shots.some((s) => s.roll && !s.friendly && sign(xfPc() - (s.x + s.w / 2)) === sign(s.vx) && Math.abs(s.x + s.w / 2 - xfPc()) < s.w / 2 + 5 + Math.abs(s.vx) * (near || 9));
+const cfUnder = (A, w) => { const pc = xfPc(); return A.marks.concat(A.shots.filter((s) => !s.roll && !s.friendly && s.tx != null).map((s) => ({ x: s.tx }))).find((m) => Math.abs(m.x - pc) < (w || 22)); };
+/* the nearest place that is clear of every mark and everything that comes down */
+function cfSafe(A, more, w) {
+  const pc = xfPc(), bad = A.marks.map((m) => m.x).concat(A.shots.filter((s) => !s.roll && !s.friendly && s.tx != null).map((s) => s.tx), more || []);
+  let best = pc, d = 1e9; for (let x = xfLo(A) + 10; x <= xfHi(A) - 10; x += 4) { if (bad.some((q) => Math.abs(q - x) < (w || 25))) continue; const e = Math.abs(x - pc) + bad.filter((q) => (q - pc) * (q - x) < 0).length * 30; if (e < d) { d = e; best = x; } } return best;
+}
+/* ---------- World 1: MOM, THE ROOM INSPECTOR. The first castle teaches: dodge what comes, then pick it up. Socks belong in pairs ---------- */
+XF.socks = {
+  C: ['#e8364b', '#2f8fe0', '#f0a818', '#3fae5a'],
+  /* what she sends in each round. s: a sock through the air, p: a laundry pile, with that sock's twin in it */
+  PLAN: [['s0', 's0'], ['s1', 'p1'], ['s2', 's3', 'p2', 'p3']],
+  fresh: () => ({ phase: 0, socks: [], piles: [], held: -1, got: 0, need: 0, plan: 0, extra: 0, miss: 0, hung: [], t: 0 }),
+  tick(A, b, ph, X) {
+    const pc = xfPc(), lo = xfLo(A), hi = xfHi(A), bc = b.x + b.w / 2; X.t++; xfClock(b); if (X.miss > 0) X.miss--;
+    if (X.phase !== b.phase && b.state !== 'hurt') { X.phase = b.phase; X.plan = 0; X.got = 0; X.need = b.phase === 3 ? 2 : 1; X.held = -1; X.socks = []; X.piles = []; X.extra = 0; }
+    const plan = this.PLAN[b.phase - 1];
+    switch (b.state) {
+      case 'intro': b.face = sign(pc - bc) || -1; if (b.t <= 0) { b.state = 'pace'; b.t = 20; } break;
+      case 'pace': cfPace(A, ph.walk);
+        if (b.t <= 0) { const nx = plan[X.plan]; if (nx == null && (X.held >= 0 && b.phase === 1 || X.socks.some((s) => s.st === 'fly'))) break;   /* (round one: once he holds the first sock she lets him look for the second) */
+          cfWind(A, nx && nx[0] === 'p' ? 'roll' : 'toss', ph.windup); if (ph.feint && b.attackN % 3 === 2) b.feintAt = Math.round(b.t * 0.55); }
+        break;
+      case 'windup': b.vx = 0; if (Math.abs(pc - bc) > 2) b.face = sign(pc - bc);
+        if (b.feintAt && b.t <= b.feintAt) { b.state = 'feint'; b.t = 26; b.feintAt = 0; SFX.click(); arenaLog(A, 'feint', { atk: b.cur }); }
+        else if (b.t <= 0) this.send(A, b, ph, X, plan[X.plan]);
+        break;
+      case 'feint': b.x = clamp(b.x - b.face * 0.6, lo, hi - b.w); if (b.t <= 0) { arenaRealStomp(b, A); b.state = 'windup'; b.t = cfTell(A, ph.windup * 0.8); arenaLog(A, 'windup', { atk: b.cur, wind: b.t, real: true }); } break;
+      case 'recover': if (b.t <= 0) { b.state = 'pace'; b.t = cfRest(A, X.plan >= plan.length ? ph.rest * 2.4 : ph.rest); } break;
+      case 'hurt': b.x += clamp((lo + hi) / 2 - b.w / 2 - b.x, -2, 2); if (b.t <= 0) { b.state = 'pace'; b.t = 24; } break;
+    }
+    this.things(A, X, ph); if (A.state === 'fight' && b.state !== 'hurt') cfBump(A, 'HEY, MISTER! THE SOCKS!');
+  },
+  send(A, b, ph, X, what) {
+    const bc = b.x + b.w / 2, atk = b.cur; cfSay(A, atk); b.state = 'recover'; b.t = 24; SFX.pew();
+    if (atk === 'roll') {
+      const c = Number(what[1]), d = sign(xfPc() - bc) || 1; X.piles.push({ x: clamp(bc + d * 16, xfLo(A) + 14, xfHi(A) - 14), v: d, c: c, st: 'roll', turns: 0, t: 0, sp: cfFast(A, 1.15 * ph.speed) }); X.plan++;
+      arenaLog(A, 'attack', { atk: atk, c: c }); return;
+    }
+    const tf = Math.round(58 / cfFast(A, ph.speed)), aim = arenaAim(A, ph, tf), tx = clamp(aim, xfLo(A) + 12, xfHi(A) - 12), x0 = bc + b.face * 6, y0 = b.y + 4, g = 0.18, c = what ? Number(what[1]) : -1;
+    if (what) X.plan++; else X.extra++;   /* (everything is out and he takes his time: a plain sock now and then, it is gone where it lands) */
+    X.socks.push({ x: x0, y: y0, vx: (tx - x0) / tf, vy: (A.floorY - y0 - 0.5 * g * tf * tf) / tf, g: g, tx: tx, c: c, st: 'fly', t: 0, spin: 0 });
+    arenaLog(A, 'attack', { atk: atk, aim: Math.round(aim), pc: Math.round(xfPc()), vx: Math.round(P.vx * 100) / 100, c: c });
+  },
+  things(A, X, ph) {
+    const f = A.floorY, lo = xfLo(A) + 12, hi = xfHi(A) - 12, b = A.boss, pc = xfPc();
+    for (const s of X.socks) {
+      s.t++;
+      if (s.st === 'fly') {
+        s.vy += s.g; s.x += s.vx; s.y += s.vy; s.spin++;
+        if (!s.kind && !P.dead && overlap(P, { x: s.x - 5, y: s.y - 11, w: 10, h: 11 })) hurt(s.x);
+        if (s.vy > 0 && s.y >= f) { s.y = f; s.x = clamp(s.x, lo, hi); s.st = s.c < 0 ? 'gone' : 'lie'; s.t = 0; dust(s.x, f, 4); if (s.c >= 0) { SFX.click(); arenaLog(A, 'lies', { c: s.c, x: Math.round(s.x) }); } }
+      } else if (s.st === 'lie' && s.t > 6 && !P.dead && b.state !== 'hurt' && Math.abs(s.x - pc) < 11 && P.y + P.h > f - 16) {
+        if (X.held < 0) { X.held = s.c; s.st = 'gone'; SFX.heart(); sparks(s.x, f - 8, 8, [this.C[s.c], '#fff']); pop(cfX(A, s.x), f - 40, 'ONE SOCK!', 44, '#fff3b0'); arenaLog(A, 'pick', { c: s.c }); }
+        else if (X.held === s.c) {
+          s.st = 'gone'; X.held = -1; X.got++; X.hung.push({ c: s.c, x: s.x, at: frame }); sparks(s.x, f - 10, 16, [this.C[s.c], '#fff', '#f6c445']); arenaLog(A, 'pair', { c: s.c });
+          if (X.got >= X.need) { X.socks = []; for (const p of X.piles) dust(p.x, f, 8); X.piles = []; cfWon(A, s.x, ['A PAIR!', 'ANOTHER PAIR!', 'ALL SORTED!'][b.phase - 1]); return; }
+          SFX.gift(); pop(cfX(A, s.x), f - 44, 'A PAIR! ONE MORE!', 60, '#7be3a3');
+        } else if (X.miss <= 0) { X.miss = 80; SFX.click(); pop(cfX(A, s.x), f - 44, 'NOT ITS TWIN!', 50, '#9fe0ff'); }
+      }
+    }
+    X.socks = X.socks.filter((s) => s.st !== 'gone');
+    for (const p of X.piles) {
+      p.t++; const w = 11, top = f - 17;
+      if (p.st === 'roll') { p.x += p.v * p.sp; if (frame % 5 === 0) dust(p.x - p.v * 10, f, 1); if (p.x < lo || p.x > hi) { p.x = clamp(p.x, lo, hi); p.v = -p.v; p.turns++; SFX.thud(); dust(p.x, f, 5); if (p.turns >= 4) p.st = 'lump'; } }   /* (it bounces off the gates; after a while it is only a lump: nobody can get stuck) */
+      const box = { x: p.x - w, y: top, w: w * 2, h: 17 }, on = !P.dead && overlap(P, box);
+      if (on && P.vy > 0 && (P.prevBottom || 0) <= top + 9 || blasts.some((q) => q.life > 0 && overlap(q, box) && (q.life = 0, 1)) || on && P.rush > 0) this.flat(A, X, p, on);
+      else if (on && p.st === 'roll' && Math.abs(p.v) > 0) hurt(p.x);
+      else if (on) P.x += (sign(pc - p.x) || 1) * 1.4;
+    }
+    X.piles = X.piles.filter((p) => p.st !== 'gone');
+  },
+  flat(A, X, p, on) {   /* that laundry pile won't stomp itself: it is folded, and the twin pops out beside it */
+    p.st = 'gone'; if (on) { P.vy = (input.jump || padIn.jump) ? feel().STOMP_HIGH : feel().STOMP_LOW; P.y = A.floorY - 17 - P.h; P.cuttable = false; P.squash = 5; }
+    SFX.stomp(); hitStop = 3; for (let k = 0; k < 10; k++) part(p.x + rand(-10, 10), A.floorY - rand(2, 14), { vx: rand(-1.8, 1.8), vy: rand(-2.6, -0.8), g: 0.12, life: 40, size: 3, color: ['#6fc8ff', '#ff6fae', '#f4f1e8', this.C[p.c]][k % 4] });
+    const d = p.x < (xfLo(A) + xfHi(A)) / 2 ? 1 : -1, tx = clamp(p.x + d * 46, xfLo(A) + 14, xfHi(A) - 14);
+    X.socks.push({ x: p.x, y: A.floorY - 14, vx: (tx - p.x) / 38, vy: -3.6, g: 0.19, tx: tx, c: p.c, st: 'fly', kind: 'free', t: 0, spin: 0 });   /* (this one hurts nobody) */
+    pop(cfX(A, p.x), A.floorY - 48, 'FOLDED!', 50, '#7be3a3'); arenaLog(A, 'fold', { c: p.c });
+  },
+  sock(x, y, c, d, s) {   /* one sock: white wool, a coloured cuff, two stripes, toe and heel */
+    const C = this.C[c] || '#c8c4d4', R = cfR(x, y, d); ctx.save(); if (s) { ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(s); ctx.translate(-Math.round(x), -Math.round(y)); }
+    R('#1b1220', -6, -15, 9, 15); R('#1b1220', -5, -7, 13, 7); R('#f8f6ee', -5, -14, 7, 13); R('#f8f6ee', -4, -6, 11, 5); R('#d6d2e0', 0, -10, 2, 5); R('#d6d2e0', -4, -2, 11, 1);
+    R(C, -5, -14, 7, 4); R(C, -5, -8, 7, 1); R(C, -5, -6, 3, 4); R(C, 4, -6, 3, 5); R('rgba(255,255,255,.45)', -5, -14, 2, 3); ctx.restore();
+  },
+  back(A, cx) {
+    /* the washing line over the room: every pair she is happy with hangs there, the ones still missing are drawn in chalk */
+    const X = A.xf, f = A.floorY, lo = xfLo(A) + 14 - cx, hi = xfHi(A) - 14 - cx, y0 = f - 92, sag = (x) => y0 + Math.sin((x - lo) / (hi - lo) * Math.PI) * 13, done = A.state === 'friend' || A.state === 'open';
+    for (const x of [lo, hi]) { const R = cfR(x, f, 1); R('#1b1220', -2, -98, 5, 98); R('#8a5a3a', -1, -97, 3, 97); R('#c08a5a', -1, -97, 1, 97); R('#1b1220', -5, -99, 11, 4); R('#c08a5a', -4, -98, 9, 2); }
+    ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(lo, y0); for (let x = lo; x <= hi; x += 8) ctx.lineTo(x, sag(x)); ctx.stroke(); ctx.strokeStyle = '#e8dcc0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(lo, y0); for (let x = lo; x <= hi; x += 8) ctx.lineTo(x, sag(x)); ctx.stroke();
+    for (let k = 0; k < 4; k++) {
+      const x = Math.round(lo + (hi - lo) * [0.2, 0.4, 0.62, 0.82][k]), h = X.hung[k] || (done ? { c: k, at: -999, x: 0 } : null), y = Math.round(sag(x));
+      if (!h) { ctx.globalAlpha *= 0.45; ctx.strokeStyle = '#e8ecff'; ctx.setLineDash([2, 2]); for (const q of [-9, 5]) ctx.strokeRect(x + q - 3.5, y + 3.5, 7, 13); ctx.setLineDash([]); ctx.globalAlpha = 1; continue; }
+      const n = frame - h.at, u = Math.min(1, n / 34), e = 1 - Math.pow(1 - u, 3), sw = Math.sin(frame / 22 + k * 1.7) * 0.10;
+      for (const q of [-9, 5]) this.sock(lerp(h.x ? h.x - cx : x, x, e) + q, lerp(f - 20, y + 18, e), h.c, 1, u < 1 ? n / 5 : sw);
+      if (u >= 1) for (const q of [-9, 5]) { const R = cfR(x + q, y, 1); R('#1b1220', -3, -3, 5, 7); R('#ffd86a', -2, -2, 3, 5); }
+      if (u >= 1 && n < 70) glowDisc(x, y + 10, 26, 'rgba(255,240,170,.6)', 0.8);
+    }
+    for (const s of X.socks) if (s.st === 'fly' && s.tx != null) { const p = 0.45 + Math.abs(Math.sin(frame / 5)) * 0.4; ctx.fillStyle = 'rgba(10,8,30,.4)'; ctx.beginPath(); ctx.ellipse(s.tx - cx, f - 1, 9, 3, 0, 0, 6.284); ctx.fill(); if (!s.kind) { ctx.strokeStyle = 'rgba(255,80,80,' + p.toFixed(2) + ')'; ctx.beginPath(); ctx.ellipse(s.tx - cx, f - 1, 11, 4, 0, 0, 6.284); ctx.stroke(); } }
+  },
+  front(A, cx) {
+    const X = A.xf, f = A.floorY; if (A.state !== 'fight') return;
+    for (const p of X.piles) {   /* a heap of washing on the roll: two eyes would be too much, a sleeve is enough */
+      const x = Math.round(p.x - cx), q = p.st === 'roll' ? Math.round(Math.sin(p.t / 4) * 1.5) : 0, C = this.C[p.c], R = cfR(x, f + (q > 0 ? -1 : 0), p.v), sp = Math.floor(p.t / 9) % 3;
+      ctx.fillStyle = 'rgba(10,8,30,.35)'; ctx.beginPath(); ctx.ellipse(x, f - 1, 15, 3, 0, 0, 6.284); ctx.fill();
+      R('#1b1220', -13, -11, 26, 11); R('#1b1220', -11, -15, 21, 5); R('#1b1220', -7, -19 + q, 14, 6);
+      R('#6fb8ec', -12, -10, 24, 9); R('#3f86c0', -12, -4, 24, 3); R('#f4f1e8', -10, -14, 13, 6); R('#c8c4d8', -10, -9, 13, 1); R('#ff8ab8', 2, -14, 7, 7); R('#c84a80', 2, -8, 7, 1); R('#f4f1e8', -6, -18 + q, 12, 5); R('#ffd86a', -9 + sp * 6, -6, 6, 4); R('#8ad08a', 5 - sp * 5, -11, 5, 3);
+      R(C, 9, -9 - sp, 6, 4); R('#1b1220', 9, -5 - sp, 6, 1); R('#f8f6ee', 9, -7 - sp, 6, 1);   /* the twin's toe looks out: this is where it is */
+    }
+    for (const s of X.socks) { if (s.st === 'lie') { const bob = Math.round(Math.sin((frame + s.x) / 9) * 1.5); glowDisc(s.x - cx, f - 9, 16, 'rgba(255,240,170,.65)', 0.9); this.sock(s.x - cx, f - 2 + bob, s.c, 1); if ((frame + Math.round(s.x)) % 40 < 6) { const R = cfR(s.x - cx + 8, f - 16, 1); R('#ffffff', 0, -2, 1, 5); R('#ffffff', -2, 0, 5, 1); } } else this.sock(s.x - cx, s.y, s.c, sign(s.vx) || 1, s.spin / 7 * (sign(s.vx) || 1)); }
+    if (X.held >= 0 && !P.dead) { const y = P.y - 4 + Math.round(Math.sin(frame / 8)); glowDisc(xfPc() - cx, y - 8, 14, 'rgba(255,240,170,.55)', 0.8); this.sock(xfPc() - cx - 1, y, X.held, P.face); }
+  },
+  tells(A, cx) {
+    const X = A.xf, f = A.floorY; if (A.state !== 'fight' || A.boss.state === 'hurt' || A.boss.state === 'intro') return;
+    const lie = X.socks.filter((s) => s.st === 'lie'), s = X.held >= 0 ? lie.find((q) => q.c === X.held) : lie[0];
+    if (s) { xfArrow(s.x - cx, f - 26, X.held >= 0 ? 'ITS TWIN!' : 'PICK IT UP'); return; }
+    const p = X.piles.find((q) => X.held < 0 || q.c === X.held); if (p && (lie.length === 0 || X.held >= 0)) xfArrow(p.x - cx, f - 28, 'JUMP ON IT');
+  },
+  bot(A) {
+    const X = A.xf, pc = xfPc(), f = A.floorY; let dir = 0, jump = false;
+    const go = (x, n) => { dir = Math.abs(x - pc) > (n || 4) ? sign(x - pc) : 0; };
+    const air = X.socks.find((s) => s.st === 'fly' && !s.kind && Math.abs(s.tx - pc) < 24), lie = X.socks.filter((s) => s.st === 'lie'), s = X.held >= 0 ? lie.find((q) => q.c === X.held) : lie[0], near = X.piles.filter((q) => q.st === 'roll').sort((a, b) => Math.abs(a.x - pc) - Math.abs(b.x - pc))[0];
+    if (air) { dir = sign(pc - air.tx) || 1; if (pc < xfLo(A) + 16) dir = 1; if (pc > xfHi(A) - 16) dir = -1; }
+    else if (s) go(s.x);
+    else if (X.piles.length) { const p = X.piles[0]; if (p.st === 'lump') { go(p.x, 26); if (Math.abs(p.x - pc) < 42) { jump = true; dir = sign(p.x - pc); } } }
+    if (!P.onGround && near && Math.abs(near.x - pc) < 40) go(near.x + near.v * near.sp * 3, 3);
+    if (near && P.onGround) { const d = Math.abs(near.x - pc), come = sign(pc - near.x) === near.v, v = come ? near.sp : -near.sp; if (d < v * 28 + 12 && d > 8 && come) { jump = true; dir = 0; } else if (come && d < 90 && !air) dir = 0; }
+    return { dir: dir, jump: jump };
+  },
+  info: (X) => ({ held: X.held, got: X.got, need: X.need, plan: X.plan, socks: X.socks.map((s) => ({ x: Math.round(s.x), st: s.st, c: s.c })), piles: X.piles.map((p) => ({ x: Math.round(p.x), st: p.st, c: p.c })) })
+};
+Object.assign(ARENA_KINDS.mom, {
+  xf: 'socks', bonk: 'A PAIR!', soon: 'HEY, MISTER!',
+  hint: 'Dodge her socks. Then <b>PICK UP</b> the pair!',
+  next: ['🧦 <b>ONE PAIR SORTED!</b> ', '🧦 <b>THE BLUE ONES TOO!</b> '],
+  smarter: ['The next twin hides in the <b>LAUNDRY PILE.</b> Jump on it!', 'The last <b>TWO PAIRS.</b> Now she aims where you are GOING!'],
+  phases: [
+    { walk: 0.4, windup: 78, rest: 56, tired: 100, pattern: ['toss'], n: 1, speed: 1 },
+    { walk: 0.6, windup: 62, rest: 48, tired: 100, pattern: ['toss', 'roll'], n: 1, speed: 1.12, feint: true },
+    { walk: 0.8, windup: 50, rest: 40, tired: 100, pattern: ['toss', 'roll'], n: 1, speed: 1.25, feint: true, predict: true }
+  ]
+});
+/* THE CASTLES OF WORLDS 1 TO 7: end */
 /* ============================================================
    PARTY SHOP — the candles Kinan collects are money here.
    Everything is a look (outfits, hats, trails, Smash costumes); nothing changes how the game plays.

@@ -1,0 +1,81 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/* THE CASTLES OF WORLDS 1 TO 7 (index.html, the block of that name, 2026-12-25). A reviewer: "the boss fights of Worlds 1 to 7 share one recipe: dodge, wait till
+   he stops, stomp". Each castle is now won in a way of its own. Checked here, for each: the robot (the arena's own: it only holds left, right, jump and kick)
+   wins it on EASY, MEDIUM and HARD in 40 to 90 seconds or near it; jumping on the boss as in the old days wins nothing and costs nothing; a lost try begins
+   again from the start; and the thing itself, step by step. The voices, gates and the way out are b1-boss-arenas, b2-boss-arenas, w6-world and w7-world */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Any = any;
+const PORT = process.env.KVM_PORT || 4174;
+
+async function open(page: Page): Promise<string[]> {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.addInitScript(() => { if (sessionStorage.getItem('s')) return; sessionStorage.setItem('s', '1'); localStorage.setItem('kinan-remaster-v1', JSON.stringify({ name: 'Kinan', unlocked: 5, introSeen: true, toughSet: true, pets: { ids: [], names: {}, soloCat: true, soloDog: true } })); });
+  await page.goto(`http://127.0.0.1:${PORT}/index.html?devtools=1&cuts=0`);
+  await page.waitForFunction(() => (window as Any).__k11 && (window as Any).KinanLevels?.ready, null, { timeout: 60_000 });
+  await page.evaluate(() => {
+    const w = window as Any, k = w.__k11;
+    /* to the flag before the gate of a castle; then the fight begun, his turn */
+    w.to = (id: string, tough = 'medium') => { k.storyStop(); k.tough(tough); k.playLevel(id); k.clearFoes(); const a = k.arenaInfo(); k.place(a.cp.x - 6, a.floorY - 18); k.step(20); k.storyStop(); return k.arenaInfo(); };
+    w.until = (f: (a: Any) => boolean, n = 6000) => { let a = k.arenaInfo(), i = 0; for (; i < n && !f(a); i++) a = k.arenaBot(1); return a; };
+    w.begin = (id: string, tough = 'medium') => { w.to(id, tough); return w.until((a: Any) => a.state === 'fight' && a.boss.state !== 'intro'); };
+    /* the keys of a player: held left / right, a press of jump, a press of kick */
+    w.key = (h: Any, n = 1) => k.step(n, { left: !!h.left, right: !!h.right, jump: !!h.jump, tapJump: !!h.jump, tapFire: !!h.kick, down: false });
+    /* he only walks about for n frames; something of his hits Kinan */
+    w.quiet = (n: number) => { const b = k.petWorld().L.arena.boss; b.state = 'pace'; b.t = n; };
+    w.hurtHim = () => { const { P, L } = k.petWorld(); if (L.arena.state === 'fight') { P.inv = 0; L.arena.calm = 0; L.arena.shots.push({ kind: 'sock', x: P.x - 2, y: P.y, w: 14, h: 14, vx: 0, vy: 0, g: 0, tx: null }); } };
+    w.toast = () => document.querySelector('#toast')!.textContent;
+    /* the old way: run to him and jump on him, for so many frames */
+    w.hop = (n: number) => { let a = k.arenaInfo(), top = 0, hits = 0, hp = a.hp; for (let i = 0; i < n && a.state === 'fight'; i++) { const d = a.boss.x + a.boss.w / 2 - a.px - 5; w.key({ left: d < -3, right: d > 3, jump: a.onGround && Math.abs(d) < 60 || a.vy < 0 }); a = k.arenaInfo(); if (Math.abs(d) < a.boss.w && a.vy < -5 && !a.onGround) top++; if (a.hp < hp) hits++; hp = a.hp; if (a.hp < 3) k.arenaSetHp(3); } return { a, top, hits }; };
+  });
+  return errors;
+}
+
+const CASTLES: { id: string; own: string; sec: [number, number] }[] = [
+  { id: '1-castle', own: 'socks', sec: [40, 80] }
+];
+
+for (const c of CASTLES) {
+  test(`${c.id} (${c.own}): won on Medium, Easy and Hard with nothing but the keys, three rounds, words of its own between them`, async ({ page }) => {
+    test.setTimeout(120_000); const errors = await open(page);
+    for (const tough of ['medium', 'easy', 'hard']) {
+      const r = await page.evaluate(({ id, tough }) => { const w = window as Any, k = w.__k11; w.begin(id, tough); let a = k.arenaInfo(), n = 0, ph = 1; const words: string[] = [w.toast()], own = a.xf.kind;
+        for (; n < 12000 && a.state === 'fight'; n++) { a = k.arenaBot(1); if (a.boss.phase !== ph) { ph = a.boss.phase; words.push(w.toast()); } }
+        return { state: a.state, sec: n / 60, words, deaths: a.deaths, own, winds: a.log.filter((e: Any) => e.ev === 'windup').map((e: Any) => e.wind) }; }, { id: c.id, tough });
+      const say = `${c.id} on ${tough}: ${JSON.stringify(r)}`; console.log(say);
+      expect(r.state, say).toBe('friend'); expect(r.own, say).toBe(c.own); expect(r.words.length, say).toBe(3); expect(r.words.join(' '), say).not.toMatch(/SMARTE|STOMP/);
+      for (const w of r.winds) expect(w, say).toBeGreaterThanOrEqual(36);
+      if (tough !== 'hard') expect(r.deaths, say).toBe(0);
+      if (tough === 'medium') { expect(r.sec, say).toBeGreaterThan(c.sec[0]); expect(r.sec, say).toBeLessThan(c.sec[1]); }
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test(`${c.id} (${c.own}): a lost try begins again from the start, and after a few of them he is a little slower`, async ({ page }) => {
+    test.setTimeout(60_000); await open(page);
+    const r = await page.evaluate((id) => { const w = window as Any, k = w.__k11; w.to(id); const wind: number[] = [], back: Any[] = [];
+      for (let t = 0; t < 4; t++) { let a = w.until((q: Any) => q.state === 'fight' && q.boss.state === 'windup'); wind.push(a.log.filter((e: Any) => e.ev === 'windup').pop().wind); if (t === 0) a = w.until((q: Any) => q.boss.phase === 2 && q.boss.state === 'windup'); const d = a.deaths; for (let i = 0; i < 900 && k.arenaInfo().deaths === d; i++) { if (i % 30 === 0) { k.arenaSetHp(1); w.hurtHim(); } k.step(1, {}); } k.step(2, {}); a = k.arenaInfo(); back.push({ state: a.state, ph: a.boss.phase, hp: a.boss.hp, hearts: a.hp, xf: a.xf }); }
+      return { wind, back }; }, c.id);
+    const say = JSON.stringify(r); for (const b of r.back) expect(b, say).toMatchObject({ state: 'wait', ph: 1, hp: 3, hearts: 3 }); expect(r.back[0].xf, say).toEqual(r.back[3].xf);
+    expect(r.wind[1], say).toBe(r.wind[0]); expect(r.wind[3], say).toBeGreaterThan(r.wind[0]);
+  });
+}
+
+test('1-castle: jumping on Mom wins nothing and never hurts; a sock is picked up, its twin makes the pair; a wrong one does not', async ({ page }) => {
+  test.setTimeout(60_000); await open(page);
+  const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, out: Any = {}; let a = w.begin('1-castle');
+    /* on her head while she only walks about: a bounce, no heart, no round */
+    w.quiet(400); k.place(a.boss.x + 4, a.floorY - 90); let up = 0; for (let i = 0; i < 90; i++) { k.step(1, {}); a = k.arenaInfo(); if (a.vy < -4) up++; } out.head = { up, phase: a.boss.phase, hp: a.boss.hp, hearts: a.hp }; w.quiet(10);
+    /* the first sock of round one lies on the floor: walk over it, then over its twin */
+    a = w.until((q: Any) => q.xf.held >= 0); out.one = { held: a.xf.held, phase: a.boss.phase }; a = w.until((q: Any) => q.boss.phase === 2); out.pair = a.boss.phase;
+    /* round three: with a sock of one colour in his hands, one of the other colour is no pair */
+    a = w.until((q: Any) => q.boss.phase === 3 && q.xf.held >= 0); const held = a.xf.held; for (let i = 0; i < 900 && !a.xf.socks.some((s: Any) => s.st === 'lie' && s.c !== held); i++) { k.godMode(); k.step(1, {}); a = k.arenaInfo(); }
+    const s = a.xf.socks.find((q: Any) => q.st === 'lie' && q.c !== held); k.place(s.x - 5, a.floorY - 16); k.step(12, {}); a = k.arenaInfo(); out.wrong = { held: a.xf.held === held, got: a.xf.got, lies: a.xf.socks.some((q: Any) => q.c === s.c && q.st === 'lie') };
+    /* the twin of what he holds is in a laundry pile: landing on it folds it, and the twin lies there */
+    for (let i = 0; i < 900 && !a.xf.piles.some((q: Any) => q.c === held && q.st === 'roll'); i++) { k.godMode(); k.step(1, {}); a = k.arenaInfo(); }
+    const p = a.xf.piles.find((q: Any) => q.c === held); out.pile = !!p; if (p) { k.place(p.x - 5, a.floorY - 70); for (let i = 0; i < 500 && k.arenaInfo().xf.piles.some((q: Any) => q.c === held); i++) { const q = k.arenaInfo(), z = q.xf.piles.find((v: Any) => v.c === held); w.key({ left: q.px + 5 > z.x + 2, right: q.px + 5 < z.x - 2, jump: q.onGround || q.vy < 0 }); } out.fold = k.arenaInfo().log.some((e: Any) => e.ev === 'fold' && e.c === held); }
+    return out; });
+  const say = JSON.stringify(r); expect(r.head.up, say).toBeGreaterThan(0); expect(r.head, say).toMatchObject({ phase: 1, hp: 3, hearts: 3 });
+  expect(r.one, say).toMatchObject({ held: 0, phase: 1 }); expect(r.pair, say).toBe(2); expect(r.wrong, say).toEqual({ held: true, got: 0, lies: true }); expect(r.pile && r.fold, say).toBe(true);
+});
