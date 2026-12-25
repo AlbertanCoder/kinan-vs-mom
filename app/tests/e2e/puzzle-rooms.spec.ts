@@ -62,9 +62,11 @@ class Hands {   /* Kinan's hands: the keyboard, or a finger on the game's own cr
     await this.page.waitForFunction(() => (window as unknown as Win).__k11.petWorld().P.onGround, null, { timeout: 4_000 });
     await this.page.waitForTimeout(60); await this.calm();
   }
-  async leave() {   /* the door goes up, and he walks out */
+  async leave() {   /* the door goes up, and he walks out: his hearts at that moment (somebody may be walking up the street outside) */
     await this.page.waitForFunction(() => { const z = (window as unknown as Win).__k11.puz(); return !z || !z.shut; }, null, { timeout: 9_000 });
-    await this.down('right'); await this.page.waitForFunction(() => !(window as unknown as Win).__k11.puz(), null, { polling: 'raf', timeout: 12_000 }); await this.up('right');
+    await this.down('right');
+    const out = await this.page.waitForFunction(() => { const k = (window as unknown as Win).__k11; return k.puz() ? null : { hp: k.petWorld().P.hp }; }, null, { polling: 'raf', timeout: 12_000 });
+    await this.up('right'); return (await out.jsonValue())!.hp;
   }
 }
 const isTouch = (name: string) => /touch|phone|mobile|tablet/.test(name);
@@ -84,8 +86,7 @@ for (const [level, kind] of ROOMS) test(`${kind} (Christmas ${level}): a wrong t
   for (; n < 80; n++) { z = (await h.room())!; if (!z || z.state !== 'live') break; if (!z.on) { off++; await h.press('?'); continue; }   /* (a new round: the arrow is off again) */
     if (z.arrow == null) { await page.waitForTimeout(120); continue; } await h.press(z.arrow); }
   expect(n).toBeLessThan(80); if (['case', 'jugs', 'song', 'clocks', 'stars'].includes(kind)) expect(off, 'every new round starts without the arrow').toBeGreaterThan(0);
-  await h.leave();
-  expect((await h.at()).hp).toBe(hearts); expect(await piece(page, kind), 'no gold piece with the arrow').toBe(0); expect(h.errors).toEqual([]);
+  expect(await h.leave()).toBe(hearts); expect(await piece(page, kind), 'no gold piece with the arrow').toBe(0); expect(h.errors).toEqual([]);
 });
 
 test('worked out alone: a gold puzzle piece, kept in the save; and the next visit deals a new one', async ({ page }, info) => {
