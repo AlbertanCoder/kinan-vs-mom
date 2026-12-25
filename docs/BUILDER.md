@@ -31,7 +31,16 @@ As before: `name, theme, w, h, g` (the packed blocks), `candles, foes, gifts, st
 - `B.zoom` (1, ½, ¼) draws the level smaller, `B.near` (1 to 3) gives the picture fewer and bigger dots. Both keep its middle where it is; `bZoomTo()` is the one door. `B.home` is how near he starts: 1 on a wide screen; upright so near that the level's whole height fills the picture (blocks of 24 to 33 px), but never nearer than a lesson's marks allow. `picSize()` tells `fitPicture()` how many dots. **So the editor reads `cv.width` / `cv.height`, never `W` / `H`** (432 × 240, the size of the game's picture). Playing is not touched.
 - 🔍− goes out step by step, then to the map of the whole level, then home; 🔍+ comes nearer. Two fingers do the same.
 - `--bb` is how high the buttons are (`css()` in builder.js). A phone sideways: both rows use the whole width of the screen, also beside the picture, and the picture has the whole height. Upright: the buttons stand above and under the picture, which gets all the height that is left. `builder-screens.spec.ts` measures every button (40 px with its gap) and block (22 px).
-- In every folder "New level" is a row above the list, so it is on the first page however much he has made.
+- A tablet: sideways and upright the picture is as high as the screen, and shows more sky or ground than 16:9 would (`css()`, the two `min-width` / `max-aspect-ratio` rules).
+- In every folder "New level" is a row above the list, so it is on the first page however much he has made. With 50 levels it stays and says why it can't make one. The level he changed last is first (`b.at`), and `toCard()` brings him back to the page and the card he left.
+- **A practice level** (`b.temp`, `b.lesson`) is not in his list. The sign `.btag` says so all the time. Any way out goes through `pracAsk(go)`: if something in it is his own (`pracOwn()`: not as it began, not as the lesson left it) it asks "Keep it as my level" / "Throw it away". With a full list it waits in `held` on top of the list until he has made room or closes the game. `bOwn` keeps his own level's undo steps meanwhile.
+- `sure(button, go)` is the one way to ask twice (red with white words, itself again after 4 seconds). `talkEnd()` ends the family's talk when the editor opens; in `.buildmode` no message lies over the buttons.
+- A mouse: `bWheel` (scroll; with Ctrl or a pinch: nearer and further), the right button erases, Esc closes the card and then opens THE MENU, `KEYLINE` is the line of keys.
+
+## A copy of a story stage (`copyStage`, `x.old`)
+- A copy is a level of the new engine (`e: 2`), so every piece and the Power view work in it at once. `x.old = 1` says that it plays the way the stage does: `buildMine()` takes the boss, the checkpoint and the arena from `buildCustom()` and leaves `newWorld` off, so the jump is 5 blocks and the picture follows him as in the stage. **Where a rule is for his own new levels only, ask `L.mine && !L.custom`.**
+- The stage's boss is `b.boss` / `b.bossAt`, its checkpoint `b.checkpoint`, as before; both have a card in 👆 Change. His own boss room takes the old boss's place (a 🚩 flag stands where that was).
+- ✨ Copy with new pieces does the same for a level from before, and keeps its boss and jump. The level it was made from is never changed.
 
 ## His own bosses (`builder/boss.js`, `window.KV_BOSS`)
 - Saved as `x.boss` (look, size, color, hat, up to 4 attacks, what it throws, helpers, smart, hearts, pace, many, rest, angry, what beats
@@ -52,6 +61,7 @@ As before: `name, theme, w, h, g` (the packed blocks), `candles, foes, gifts, st
 
 ## The Power view and its makers (`builder/makers.js`, `window.KV_MAKERS`)
 - One switch, bottom left: **Easy | ⚡ Power** (`progress.bPower`). The same level, nothing changes in it. Easy keeps the 13 tools; Power shows 👆 Change, 🧱 Build, 🛠 Makers, 🌍 World. Old-engine levels stay Easy (the switch explains the copy).
+- 🛠 Makers also shows what he made in his other levels ("From my other levels", `elsewhere(k)`, newest level first, the same thing once): one tap (`useFar`) brings it here, drawing and all, ready to put down.
 - 👆 `POINT` tool: `pointDown/Move/Up`, `hitAt`, `openCard`. Tap a thing: its card. Drag a thing: it moves (pipes and doors stay linked). Drag the sky: look around. Tap the sky: the World panel.
 - `x.foes` his enemies `{id:'e1', name, look:'f:sock'|'b:moose'|'a:a1', size, speed, move, color, wings, item, stomp, touch}`. A placed one is `[col, row, storyType, 'e1']`, or `[.., {design}]` when only that one was changed. The story type is what an old copy of the game shows. `''` = the story enemy's own way.
 - `x.pows` his power-ups `{id:'p1', name, look:'k:cake'|'a:a1', does:[one or two], time, catch}`; in a gift block: `b.gifts[idx] = 'p:p1'`.
