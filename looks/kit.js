@@ -159,6 +159,21 @@ window.KV_LOOK = function (B) {
       const u = def.under; if (!u) return false; if (!S.und) S.und = canvas(u.w, 420, (P) => u.paint(P, u.w, 420), 0, true);
       const g = B.ctx, cam = Math.round(B.camX); g.save(); g.beginPath(); g.rect(x0, y, w, h); g.clip(); for (let x = -mod(cam, u.w); x < x0 + w; x += u.w) if (x + u.w > x0) for (let d = 0; d < h; d += 420) g.drawImage(S.und, x, y + d); g.restore(); return true;
     };
+    /* where the way goes down into a hollow, the bank behind it: the ground's own picture again, lighter than in a hole, under a lip in the ground's colour (it used to be a flat black slab) */
+    S.bank = function (y, h, p) {
+      const u = def.under; if (!u) return false; if (!S.und) S.und = canvas(u.w, 420, (P) => u.paint(P, u.w, 420), 0, true);
+      const g = B.ctx, W = B.W + 16; g.save(); g.beginPath(); g.rect(-8, y, W, h); g.clip(); g.fillStyle = mix(def.ground, '#0b0820', 0.6); g.fillRect(-8, y, W, h);
+      for (let X = -8 - mod(p, u.w); X < W; X += u.w) for (let d = 0; d < h; d += 420) g.drawImage(S.und, X, y + d);
+      const q = g.createLinearGradient(0, y, 0, y + Math.max(h, 60)); q.addColorStop(0, fade('#0b0820', 0.5)); q.addColorStop(Math.min(1, 14 / Math.max(h, 60)), fade('#0b0820', 0.22)); q.addColorStop(1, fade('#0b0820', 0.6)); g.fillStyle = q; g.fillRect(-8, y, W, h);
+      g.fillStyle = mix(def.ground, '#0b0820', 0.35); g.fillRect(-8, y, W, 3); g.fillStyle = mix(def.ground, '#ffffff', 0.18); g.fillRect(-8, y, W, 1); g.restore(); return true;
+    };
+    /* a shut gate, one block of it: planks in the level's own colours, an iron band with gold rivets on every block, a cap on top and a dark foot (it used to be a plain black pillar) */
+    S.gate = function (tx, ty, x, y) {
+      const g = B.ctx, up = B.tileAt(tx, ty - 1) !== 5, dn = B.tileAt(tx, ty + 1) !== 5, a = mix(def.ground, '#8a5a34', 0.45), R = (c, X, Y, w, h) => { g.fillStyle = c; g.fillRect(x + X, y + Y, w, h); };
+      R('#150f22', 0, 0, 16, 16); R(a, 1, 0, 14, 16); for (const k of [1, 6, 11]) { R(mix(a, '#ffffff', 0.2), k, 0, 1, 16); R(mix(a, '#0b0820', 0.42), k + 3 + (k > 6 ? 0 : 1), 0, 1, 16); }
+      R('#2b2438', 0, 5, 16, 5); R('#5a5272', 0, 5, 16, 1); R('#171225', 0, 9, 16, 1); for (const k of [2, 7, 12]) { R('#ffd75e', k, 6, 2, 2); R('#b07a22', k, 8, 2, 1); }
+      if (up) { R('#150f22', -2, 0, 20, 5); R(def.top, -1, 1, 18, 3); R(mix(def.top, '#ffffff', 0.45), -1, 1, 18, 1); } if (dn) { R('#150f22', -1, 13, 18, 3); R('#5a5272', 0, 13, 16, 1); }
+    };
     /* a hole in the floor, seen into: the ground's own picture on its far side (it moves slower, so it has depth), darker the deeper, with its two sides catching a little light at the top.
        x, w: on the screen; y: the floor; h: how much of it shows; p: how far the far side has moved */
     S.well = function (x, w, y, h, p) {

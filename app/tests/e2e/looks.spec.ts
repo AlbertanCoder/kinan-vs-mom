@@ -17,12 +17,12 @@ const now = (page: Page): Promise<string | null> => page.evaluate(() => (window 
 test('off to begin with; the button in Settings puts it on and off, also in the middle of a level, and it is kept', async ({ page }) => {
   const errors = await open(page); await play(page, '1-1'); expect(await now(page)).toBeNull();
   const asked: string[] = []; page.on('request', (r) => { if (/\/looks\//.test(r.url())) asked.push(r.url()); });
-  const press = () => page.evaluate(() => (document.querySelector('#lookBtn') as HTMLButtonElement).click());
-  await expect(page.locator('#lookBtn')).toHaveText(/ORIGINAL look/); await press(); await expect(page.locator('#lookBtn')).toHaveText(/NEW look/);
+  const press = () => page.evaluate(() => (document.querySelector('#lookSet [aria-checked="false"]') as HTMLButtonElement).click()), chosen = page.locator('#lookSet [aria-checked="true"]');
+  await expect(chosen).toHaveText('ORIGINAL'); await press(); await expect(chosen).toHaveText('NEW LOOK');
   await expect.poll(() => now(page)).toBe('1-1'); expect(asked.length).toBe(3);
   await press(); expect(await now(page)).toBeNull(); await press(); expect(await now(page)).toBe('1-1');
   await page.reload(); await page.waitForFunction(() => !!(window as unknown as Win).__k11 && !!(window as unknown as Win).KinanLevels?.ready);
-  await play(page, '2-1'); await expect.poll(() => now(page)).toBe('2-1'); await expect(page.locator('#lookBtn')).toHaveText(/NEW look/);
+  await play(page, '2-1'); await expect.poll(() => now(page)).toBe('2-1'); await expect(chosen).toHaveText('NEW LOOK');
   await press(); await play(page, '2-1'); expect(await now(page)).toBeNull(); expect(errors).toEqual([]);
 });
 
