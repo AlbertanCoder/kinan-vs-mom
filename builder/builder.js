@@ -76,7 +76,7 @@ const PT = window.KV_PARTY(G, { menu: (tab) => { if (tab) bFolder = tab; builder
 const KP = window.KV_KEEP(G, { worlds: WD, party: PT, max: BMAXN, freeName: (n) => bFreeName(n, false), menu: (tab) => { if (tab) bFolder = tab; builderMenu(); } });
 /* the how-to films (builder/films.js) */
 const FM = window.KV_FILMS(G, { get LESSONS() { return LESSONS; }, tool: (id) => lessonTool(id), lesson: (id) => lessonStart(id), hint: (id) => xHint((LESSONS[id] || {}).tool || id), open: (id) => { if (!book) bookMake(); const k = (LESSONS[id] || {}).tool || id; return k === 'point' || k === 'rules' || xOpen(k); },
-  menu: (tab) => { bFolder = tab; builderMenu(); }, road: (f) => window.KV_PARTY_AT(f), party: (k) => PT.film(k), after: () => PT.film(''),
+  menu: (tab) => { bFolder = tab; builderMenu(); }, road: (f) => window.KV_PARTY_AT(f), party: (k) => PT.film(k), after: () => { PT.film(''); WD.film(null); }, keep: () => KP.open(), world: () => { const k = copyableStages().filter((i) => { const b = copyStage(i); return b.boss != null; })[0], a = [['Up we go', 'short'], ['Jump!', 'medium']].map((q) => { const b = newBuild(q[1]); b.name = q[0]; return b; }); if (k != null) { const b = copyStage(k); b.name = 'Boss time'; a.push(b); } WD.film(a); },
   blank: () => { const b = newBuild('short'); b.temp = true; b.name = 'Film'; const keep = G.progress.bTour; G.progress.bTour = 1; lessonFrom = null; editBuild(b); G.progress.bTour = keep; }, practice: () => { bFolder = 'work'; builderMenu(); const x = $('#bTourGo'); if (x) x.click(); } });
 const isNew = (b) => b.e === 2;   /* a level on the new engine: it can use the pieces behind + More */
 let bFolder = 'work';  /* which folder the Builder menu shows */

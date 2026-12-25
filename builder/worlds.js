@@ -16,7 +16,8 @@ const LOOKS = [['meadow', 'Meadow', '#3f8f4a', '#4fa75a', '#2f6fb0', '🌳'], ['
 /* where a new level lands, one after the other: a path that winds from left to right */
 const SLOTS = [[0, 4], [1, 2], [2, 0], [3, 2], [4, 4], [5, 2], [6, 0], [7, 2], [8, 4], [9, 2]], CASTLE = [10, 0], SECRET = [6, 5];
 const clean = (s, n) => String(s == null ? '' : s).replace(/[<>&"\\]/g, '').replace(/\s+/g, ' ').slice(0, n);
-const levels = () => G.progress.builds || (G.progress.builds = []);
+let film = null;   /* what a how-to film builds with (films.js): { lv, w }. His own levels and worlds are not touched meanwhile */
+const levels = () => (film ? film.lv : G.progress.builds || (G.progress.builds = []));
 const byId = (id) => levels().filter((b) => b.id === id)[0] || null;
 const hasBoss = (b) => b.boss != null || !!(b.x && b.x.boss && Array.isArray(b.x.t) && b.x.t.some((t) => t[0] === 'boss'));
 const beaten = (b) => !!b.won && b.won === mineSig(b);
@@ -34,7 +35,7 @@ const newId = (c) => c + Date.now().toString(36) + Math.random().toString(36).sl
 const all = (w) => w.lv.concat(w.castle || [], w.secret || []);
 const taken = (w, at, but) => all(w).some((n) => n !== but && n.at[0] === at[0] && n.at[1] === at[1]);
 function free(w, home) { if (!taken(w, home)) return home.slice(); for (let d = 1; d < COLS; d++) for (let y = 0; y < ROWSM; y++) for (let x = 0; x < COLS; x++) if (Math.max(Math.abs(x - home[0]), Math.abs(y - home[1])) === d && !taken(w, [x, y])) return [x, y]; return [0, 0]; }
-function worlds() { const p = G.progress, a = (Array.isArray(p.myWorlds) ? p.myWorlds : []).map(norm).filter(Boolean).slice(0, MAXW); p.myWorlds = a; return a; }
+function worlds() { if (film) { film.w = norm(film.w); return [film.w]; } const p = G.progress, a = (Array.isArray(p.myWorlds) ? p.myWorlds : []).map(norm).filter(Boolean).slice(0, MAXW); p.myWorlds = a; return a; }
 const world = (id) => worlds().filter((w) => w.id === id)[0] || null;
 /* which places are open: the first, then each one after a level he has beaten here; the castle after all of them */
 function isOpen(w, n) { if (w.done[n.b]) return true; if (n === w.secret) return !!w.found; if (n === w.castle) return w.lv.every((q) => w.done[q.b]); const i = w.lv.indexOf(n); return i === 0 || !!w.done[(w.lv[i - 1] || {}).b]; }
@@ -239,5 +240,6 @@ function mail(r) {
     '.kwwhat{margin:0;text-align:center}.kwsend{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center}.kwqr{width:min(320px,82vw,calc(100vh - 175px));height:min(320px,82vw,calc(100vh - 175px));image-rendering:pixelated;background:#fff;border-radius:6px}.kwqr[hidden]{display:none}.kwcode{flex:1 1 260px;max-width:460px;display:grid;gap:8px}#kwTxt,.kwin{width:100%;box-sizing:border-box;font:600 16px/1.3 monospace;color:#f4f1e8;background:#0c0e22;border:2px solid var(--panel2);border-radius:9px;padding:7px;word-break:break-all;resize:none}.kwmail{display:grid;justify-items:center;gap:7px;text-align:center}.kwmail canvas{width:min(360px,86vw);height:auto;max-height:38vh;image-rendering:pixelated;border:3px solid var(--ink);border-radius:10px}.kwmail h2{margin:0}.kwcast{margin:0 auto;display:block}.kwmode #kwMsg:empty{display:none}@media (max-height:500px){.kwtip{left:auto;right:8px;transform:none;font-size:13px;padding:4px 9px}.kwend{gap:5px;min-height:0}.kwend .title{margin:0}.kwend .wrapnote{margin:0}.kwmail{gap:3px}.kwmail canvas{max-height:27vh;width:auto}.kwmail p{margin:0}}';
   document.head.appendChild(s);
 })();
-return { tryFirst, send, code, pack, fromPack, scrub, mail, listHtml, listBind, worlds, norm, play, edit, won, enter, read, shareLevel, shareWorld, levelCode, worldCode, beaten, qrLen: () => 1500, state: () => (view ? { id: view.id, edit: view.edit, sel: view.sel } : null), LOOKS, map: (id) => play(id) };
+function filmOn(lv) { view = null; film = lv ? { lv: lv, w: { id: 'wfilm', name: 'My world', lv: [] } } : null; if (film) { lv.forEach((b) => buildId(b)); edit('wfilm'); } }
+return { film: filmOn, tryFirst, send, code, pack, fromPack, scrub, mail, listHtml, listBind, worlds, norm, play, edit, won, enter, read, shareLevel, shareWorld, levelCode, worldCode, beaten, qrLen: () => 1500, state: () => (view ? { id: view.id, edit: view.edit, sel: view.sel } : null), LOOKS, map: (id) => play(id) };
 };

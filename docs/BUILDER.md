@@ -94,8 +94,8 @@ Builder, fourth tab: 🥊 Brawl + Kart (open from the first day; the looks open 
 ## The how-to films (`builder/films.js`, `window.KV_FILMS`)
 Builder, fifth tab: 🎬 How-to films; and 🎬 beside 🎓 Show me on a piece. **Nothing is recorded:** the real Builder works by itself, a hand taps and drags, words explain. So a film needs no download, works offline, and shows the Builder as it is now.
 - **Every lesson is a film.** The steps of `LESSONS` say where to tap (`mark`, `drag`, `hl`, `in`, `cells`); `lessonAct()` does just that and `done()` proves it. A new lesson: put its id on a shelf in `SHELF`.
-- **Films that are no lesson** (first level, race track, brawl stage): `OWN`, steps with `tap`, `look`, `cells`, `at`, `loop`, `road`.
-- They build in a throw-away level, stage or track (`temp`, `PT.film()`). Only `progress.bFilm` (which ones he watched) is saved.
+- **Films that are no lesson** (first level, race track, brawl stage, a world, keeping his things): `OWN`, steps with `tap`, `look`, `cells`, `at`, `loop`, `road`, `node`.
+- They build in a throw-away level, stage or track (`temp`, `PT.film()`, `WD.film()`). Only `progress.bFilm` (which ones he watched) is saved.
 - `builder-films.spec.ts` plays every film fast and fails when one step did not really happen, or when anything of his changed.
 
 ## The paper look of Family Kart and Family Brawl (`fx/paper.js`, `paper-worlds.js`, `paper-brawl.js`, `paper-rides.js`)
