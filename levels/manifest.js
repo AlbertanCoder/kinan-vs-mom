@@ -8,6 +8,8 @@ self.KINAN_LEVEL_FILES = [
   'nye/l04.js',
   'nye/l05.js',
   'nye/l06.js',
+  'nye/l07.js',
+  'nye/l08.js',
   'w01/castle.js',
   'w01/fort.js',
   'w01/l01.js',

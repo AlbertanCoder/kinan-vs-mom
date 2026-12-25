@@ -106,3 +106,33 @@ def spark3(a, golden=True):     # the way out is behind a door, and its switch i
 def show(a):                    # HE SETS THEM OFF: the bridge, eight launch pads, and nothing that can go wrong
     x = a.c; a.g(x, x + 37)
     toy(a, 'show', x, 38, pads=[5, 17, 29, 9, 21, 32, 13, 25], calm='SHHH!', bank=[0, 34], way=[['at', 36, 38, 0]])
+
+# ---- 7 A GLASS OF WATER: fill it at the tap, carry it, pour it on the thistle, ride up on the flower
+def glass1(a, visible=None):    # safe: one step on the way, and one third is enough
+    x = a.c; a.g(x, x + 36); a.sol(x + 9, 10, x + 11, 11); a.sol(x + 23, 6, x + 30, 11); a.sol(x + 31, 8, x + 33, 11); a.sol(x + 34, 10, x + 35, 11)
+    a.cand([[x + 9 + k, 8] for k in range(3)] + [[x + 24 + 2 * k, 4] for k in range(4)]); visible and seen(a, x + 27, 2, visible)
+    toy(a, 'glass', x, 37, tap=4, pot=20, need=1, top=6, steps=[[9, 12, 2]], calm='SPLASHED!', bank=[0, 22], way=[['pad', 0], ['at', 23, 31, 6]])
+def glass2(a):                  # a tower to come down from (step off it, a jump spills) and a set of bagpipes with a cold
+    x = a.c; a.g(x, x + 46); a.sol(x + 8, 10, x + 9, 11); a.sol(x + 10, 8, x + 13, 11); a.sol(x + 32, 5, x + 39, 11); a.sol(x + 40, 7, x + 42, 11); a.sol(x + 43, 9, x + 45, 11)
+    a.cand([[x + 10 + k, 6] for k in range(4)] + [[x + 33 + 2 * k, 3] for k in range(4)])
+    toy(a, 'glass', x, 47, tap=4, pot=29, need=2, top=7, steps=[[8, 14, 2], [10, 14, 4]], pipes=[[24.5, .9, -1, 190, 0]], calm='SPLASHED!', bank=[0, 31], way=[['pad', 0], ['at', 32, 40, 7]])
+def glass3(a, golden=True):     # the full glass, not one drop: up, down, and two pipers who don't take turns
+    x = a.c; a.g(x, x + 54); a.sol(x + 8, 10, x + 9, 11); a.sol(x + 10, 8, x + 12, 11); a.sol(x + 22, 10, x + 23, 11); a.sol(x + 38, 3, x + 46, 11); a.sol(x + 47, 5, x + 48, 11); a.sol(x + 49, 7, x + 50, 11); a.sol(x + 51, 9, x + 53, 11)
+    a.cand([[x + 10 + k, 6] for k in range(3)] + [[x + 39 + 2 * k, 1] for k in range(4)])
+    if golden: gold(a, x + 35, 1)
+    toy(a, 'glass', x, 55, tap=4, pot=35, need=3, top=9, steps=[[8, 13, 2], [10, 13, 4], [22, 24, 2]], pipes=[[20.5, .9, -1, 210, 0], [31, .9, -1, 170, 60]], calm='SPLASHED!', bank=[0, 37], way=[['pad', 0], ['at', 38, 47, 9]])
+def granny(a):
+    x = a.c; a.g(x, x + 13); toy(a, 'granny', x, 14, at=9, calm='SHHH!', bank=[0, 10], way=[['at', 11, 14, 0]])
+
+# ---- 8 A MOMENT AGO: his own echo holds the buttons
+def echo1(a):                   # safe: one button, one door that shuts when he lets go
+    x = a.c; a.g(x, x + 26); a.cand([[x + 10 + 2 * k, 10] for k in range(4)])
+    toy(a, 'echo', x, 27, buttons=[[6, 0]], door=20, hold=1, echoes=1, delay=250, calm='LATE!', bank=[0, 19], way=[['at', 22, 27, 0]])
+def echo2(a, visible=None):     # two buttons, at the same moment
+    x = a.c; a.g(x, x + 28); a.sol(x + 11, 9, x + 13, 9); visible and seen(a, x + 12, 5, visible)
+    a.cand([[x + 8 + k, 10] for k in range(3)])
+    toy(a, 'echo', x, 29, buttons=[[5, 0], [15.5, 0]], door=22, echoes=1, delay=250, calm='LATE!', bank=[0, 21], way=[['at', 24, 29, 0]])
+def echo3(a, golden=True):      # three buttons, three of him: and the last one is up on a shelf
+    x = a.c; a.g(x, x + 34); a.sol(x + 17, 10, x + 25, 11); a.cand([[x + 7 + 2 * k, 10] for k in range(4)])
+    if golden: gold(a, x + 20, 5)
+    toy(a, 'echo', x, 35, buttons=[[4, 0], [13, 0], [22, 2]], door=28, echoes=2, delay=250, calm='LATE!', bank=[0, 27], way=[['at', 30, 35, 0]])
