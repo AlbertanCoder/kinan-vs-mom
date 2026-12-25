@@ -914,7 +914,7 @@ PLACES.heart = (S, A, o) => {
   S.rig({ hemi: ['#a894ff', '#3a2278', 0.62], key: ['#e8e0ff', 0.32, 2, 5, 9], rim: ['#7a5aff', 1.7, 3, 6, -9], sun: ['#ffe2b0', 0.75, -5, 8, 7, 0, 0, -0.6], wide: 8, fog: ['#24125a', 24, 120] }); shine(0.3, 2.7, 3.2, '#fff0d8', 15);
   const ringOf = (p, c) => { const m = new T.Mesh(new T.RingGeometry(0.82, 1, 40), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false, fog: false })); m.rotation.x = -PI / 2; m.position.copy(p); S.scene.add(m); S.anim(1.5, (e) => { const q = 1 - Math.pow(1 - e, 2.4); m.scale.setScalar(0.4 + 6 * q); m.material.opacity = 0.85 * (1 - e); }, () => { S.scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); }, float = { y: 0 };
   S.tick((dt, t) => { if (float.y > 0.001) K.position.y = float.y + Math.sin(t * 1.9) * 0.03 * Math.min(1, float.y * 4); });
-  return { K, H, key: 0, plays: 'choir', bpm: 63, drum: false, T: { bow: 2.6, tie: 4.0, line: 6.2 }, show: 3.3,
+  return { K, H, key: 0, plays: 'choir', bpm: 63, drum: false, T: { bow: 2.6, tie: 4.0, line: 6.2 }, show: 4.8,
     /* no signal. Wait... wait... there! Do not move */
     open() { S.shot({ x: 0.1, y: 2.4, z: -1, w: 11, h: 6, pw: 6.6, px: 0, py: 2.4, yaw: -0.05, pitch: 0.1, sub: 0 }); SND.hum(3, 0.16); SND.wind(4, 0.12); SND.burst(0.8, 3200, 0.07, 'highpass', 0.05); SH.u.lean = -0.1; S.shot({ x: 0.15, y: 1.62, z: 0, w: 7.2, h: 3.7, pw: 5.3, px: 0.1, py: 1.6, yaw: 0, pitch: 0.06, sub: 0 }, 2.2); at(0.55, () => { SH.u.lean = 0.22; NZ.to = 0.5; SND.creak(); }); at(0.95, () => { SH.u.lean = -0.24; NZ.to = 0.9; SND.creak(); SND.burst(0.3, 3200, 0.06, 'highpass'); }); at(1.4, () => { S.anim(0.2, (e) => { SH.m.position.y = 0.14 * e; }); SH.u.lean = 0.34; NZ.to = 0; SND.ding(); SH.u.gasp = S.t + 0.35; at(0.1, () => { SH.u.smile = false; }); }); },
     bow() { A.bow(K, 1.25, 1); A.bow(H, 1.25, 0.65); SND.gong(0.16, 131); },
@@ -1039,9 +1039,19 @@ const CSS = `.ko{position:absolute;inset:0;overflow:hidden;background:#05060f;co
 @keyframes ko-up{from{opacity:0;transform:translate(-50%,120%)}}
 @media (prefers-reduced-motion:reduce){.ko-card{animation:none}}`;
 
+/* IS THE PHONE QUICK ENOUGH? (2026-12-25: a slow one went over to the drawn scene in the middle of a sentence.) Whether the film can be shown at all is decided behind the
+   curtain and, for a phone that only slows down once it runs, in its first second (fail). After that nothing but lighter(): less to draw, a step at a time, down to a coarse
+   picture, and the film goes on. tick(dt) says whether something has changed; low: it is as light as it gets and still under 6 pictures a second. */
+const pacer = (lighter, fail) => { let all = 0, t = 0, n = 0, bad = 0, low = false; return {
+  tick(dt) {
+    if (!(dt > 0 && dt < 1.2)) return false; all += dt; t += dt; n++; const first = all < 1.6; if (t < (first ? 0.45 : 1.5)) return false;
+    const f = n / t; t = n = 0; if (first) { if (f < 3 || (f < 6 && low)) { fail('too slow'); return false; } low = f < 6; let c = false; if (f < 26) do { if (!lighter(5)) break; c = true; } while (low); return c; }
+    if (f >= 26) { bad = 0; low = false; return false; } if (++bad <= (f < 16 ? 0 : 1)) return false; bad = 0; const c = lighter(f < 14 ? 7 : 5); low = f < 6 && !c; return c;
+  }, get low() { return low; } }; };
+/*pacer*/
 function play(o, over, box) {
   const D = document, mk = (t, c, p = box) => { const e = D.createElement(t); if (c) e.className = c; p.appendChild(e); return e; }, own = o.skip !== false, born = performance.now();
-  let RR = null, S = null, raf = 0, last = 0, ended = false, sayT = 0, weak = (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 3, dpr = Math.min(window.devicePixelRatio || 1, weak ? 1.25 : 2), pace = { t: 0, n: 0, bad: 0 }, W = 0, H = 0;
+  let RR = null, S = null, raf = 0, last = 0, ended = false, sayT = 0, weak = (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 3, dpr = Math.min(window.devicePixelRatio || 1, weak ? 1.25 : 2), pace = pacer((e) => lighter(e), (e) => { if (!o.anyway) fail(e); }), W = 0, H = 0;
   const gl = mk('canvas', 'ko-gl'), vig = mk('div', 'ko-vig'), card = mk('div', 'ko-card'), say = mk('p', 'ko-say'), dark = mk('div', 'ko-dark'), skip = own ? mk('button', 'ko-skip') : null; if (skip) { skip.type = 'button'; skip.textContent = o.skipLabel || 'SKIP ▶▶'; } say.setAttribute('aria-live', 'polite'); vig.setAttribute('aria-hidden', 'true'); say.hidden = card.hidden = true;
   const ui = {
     say(id, who, text, secs) { if (o.onLine) try { o.onLine(id); } catch (e) { /* theirs */ } if (o.subs === false) return; say.textContent = ''; const b = D.createElement('b'); b.textContent = who + ':'; say.append(b, text); say.hidden = false; sayT = S.t + secs; },
@@ -1062,12 +1072,12 @@ function play(o, over, box) {
   /* on its own: a tap anywhere, any key or the button is enough, as in the game's other scenes. The tap that started it never skips it */
   if (own) { window.addEventListener('keydown', key, true); skip.addEventListener('click', (e) => { e.stopPropagation(); finish('skipped'); }); for (const n of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click', 'contextmenu']) box.addEventListener(n, (e) => { e.stopPropagation(); if ((n === 'touchmove' || n === 'contextmenu') && e.cancelable) e.preventDefault(); if (n === 'click' && e.target !== skip && performance.now() - born > 450) finish('skipped'); }, { passive: false }); }
   /* a phone that can't keep up gets less to draw, a step at a time: a smaller picture first, then the shadows drawn less often, then no dust */
-  let step = 0; const lighter = () => { if (!S || step > 5) return false; step++; if (dpr > 1.3) { dpr = Math.max(1, dpr - 0.5); size(); return true; } if (step < 3) step = 3; if (step === 3) S.light1 = 3; else if (step === 4) { S.light1 = 10; if (S.dust) S.dust.visible = false; dpr = Math.min(dpr, 0.8); size(); } else { dpr = 0.62; size(); } return true; };
+  let step = 0; const lighter = (end = 5) => { if (!S || step >= end) return false; step++; if (dpr > 1.3) { dpr = Math.max(1, dpr - 0.5); size(); return true; } if (step < 3) step = 3; if (step === 3) S.light1 = 3; else if (step === 4) { S.light1 = 10; if (S.dust) S.dust.visible = false; dpr = Math.min(dpr, 0.8); size(); } else { if (step > 5) S.light1 = 1e9; /* (the shadows stay as they are) */ dpr = [0.62, 0.5, 0.4][step - 5]; size(); } return true; };
   const show = () => { if (S.light1) { RR.shadowMap.autoUpdate = false; if (fr++ % S.light1 === 0) RR.shadowMap.needsUpdate = true; } S.draw(); }, words = () => { if (!say.hidden && S.t > sayT) say.hidden = true; };
   let fr = 0; const loop = (t) => {
     if (ended) return; raf = requestAnimationFrame(loop); const dt = last ? (t - last) / 1000 : 0.016; last = t; if (D.hidden) return;
     try { for (let left = Math.min(dt, 0.4); left > 0.0005; left -= 0.05) { S.step(Math.min(left, 0.05)); if (ended) return; } /* a slow phone keeps up with the voices */ words(); show(); } catch (e) { return fail(e); }
-    if (dt < 1.2) { pace.t += dt; pace.n++; if (pace.t >= 1.5) { const f = pace.n / pace.t; pace.t = pace.n = 0; if (f < 26) { if (++pace.bad > (f < 16 ? 0 : 1)) { pace.bad = 0; if (!lighter() && f < 6 && !o.anyway) fail('too slow'); } } else pace.bad = 0; } }
+    if (!ended) pace.tick(dt);
   };
   (async () => {
     Object.assign(SND.vol, { voice: 1, music: 1, sfx: 1 }, o.vol || {}); size(); SND.wake(o.audio, o.sound !== false);

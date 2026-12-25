@@ -1201,9 +1201,19 @@ const CSS = `.ke{position:absolute;inset:0;overflow:hidden;background:#05060f;co
 @media (max-aspect-ratio:1/1){.ke-tap{right:auto;left:14px;top:calc(23px + env(safe-area-inset-top,0px));bottom:auto}}
 @media (prefers-reduced-motion:reduce){.ke-top{animation:none}}`;
 
+/* IS THE PHONE QUICK ENOUGH? (2026-12-25: a slow one went over to the drawn scene in the middle of a sentence.) Whether the film can be shown at all is decided behind the
+   curtain and, for a phone that only slows down once it runs, in its first second (fail). After that nothing but lighter(): less to draw, a step at a time, down to a coarse
+   picture, and the film goes on. tick(dt) says whether something has changed; low: it is as light as it gets and still under 6 pictures a second. */
+const pacer = (lighter, fail) => { let all = 0, t = 0, n = 0, bad = 0, low = false; return {
+  tick(dt) {
+    if (!(dt > 0 && dt < 1.2)) return false; all += dt; t += dt; n++; const first = all < 1.6; if (t < (first ? 0.45 : 1.5)) return false;
+    const f = n / t; t = n = 0; if (first) { if (f < 3 || (f < 6 && low)) { fail('too slow'); return false; } low = f < 6; let c = false; if (f < 26) do { if (!lighter(5)) break; c = true; } while (low); return c; }
+    if (f >= 26) { bad = 0; low = false; return false; } if (++bad <= (f < 16 ? 0 : 1)) return false; bad = 0; const c = lighter(f < 14 ? 7 : 5); low = f < 6 && !c; return c;
+  }, get low() { return low; } }; };
+/*pacer*/
 function play(o, box, fail0) {
   const D = document, mk = (t, c, p = box) => { const e = D.createElement(t); if (c) e.className = c; p.appendChild(e); return e; }, beats = o.beats, words = Object.assign({}, WORDS, o.words);
-  let RR = null, S = null, ended = false, up = false, weak = (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 3, dpr = Math.min(window.devicePixelRatio || 1, weak ? 1.25 : 2), pace = { t: 0, n: 0, bad: 0, last: 0 }, W = 0, H = 0, topT = 0, flT = -9, flK = 0, late = 0;
+  let RR = null, S = null, ended = false, up = false, weak = (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 3, dpr = Math.min(window.devicePixelRatio || 1, weak ? 1.25 : 2), pace = pacer((e) => lighter(e), (e) => fail(e)), was = 0, W = 0, H = 0, topT = 0, flT = -9, flK = 0, late = 0;
   const gl = mk('canvas', 'ke-gl'), vig = mk('div', 'ke-vig'), flash = mk('div', 'ke-flash'), top = mk('div', 'ke-top'), tb = mk('b', '', top), ts = mk('span', '', top), dark = mk('div', 'ke-dark'), tap = mk('p', 'ke-tap'); vig.setAttribute('aria-hidden', 'true'); top.hidden = true; tap.textContent = words.tap || ''; tap.hidden = true; top.setAttribute('aria-live', 'polite');
   const ui = {
     clear() { top.hidden = true; topT = 0; flT = -9; flash.style.opacity = 0; for (const f of ui.off.splice(0)) f(); }, off: [],
@@ -1221,7 +1231,7 @@ function play(o, box, fail0) {
   let ro = null; try { ro = window.ResizeObserver ? new ResizeObserver(size) : null; if (ro) ro.observe(box); } catch (e) { ro = null; }
   window.addEventListener('resize', size); window.addEventListener('orientationchange', size); gl.addEventListener('webglcontextlost', lost);
   /* a phone that can't keep up gets less to draw, a step at a time: a smaller picture first, then the shadows drawn less often */
-  let step = 0, light1 = 0, fr = 0; const lighter = () => { if (!S || step > 5) return false; step++; if (dpr > 1.3) { dpr = Math.max(1, dpr - 0.5); size(); return true; } if (step < 3) step = 3; if (step === 3) light1 = 3; else if (step === 4) { light1 = 10; dpr = Math.min(dpr, 0.8); size(); } else { dpr = 0.62; size(); } return true; };
+  let step = 0, light1 = 0, fr = 0; const lighter = (end = 5) => { if (!S || step >= end) return false; step++; if (dpr > 1.3) { dpr = Math.max(1, dpr - 0.5); size(); return true; } if (step < 3) step = 3; if (step === 3) light1 = 3; else if (step === 4) { light1 = 10; dpr = Math.min(dpr, 0.8); size(); } else { if (step > 5) light1 = 1e9; /* (the shadows stay as they are) */ dpr = [0.62, 0.5, 0.4][step - 5]; size(); } return true; };
   const show = () => { if (light1) { RR.shadowMap.autoUpdate = false; if (fr++ % light1 === 0) RR.shadowMap.needsUpdate = true; } S.draw(); };
   function open(i) {
     const q = beats[i]; S.fresh(); S.bi = i; SND.cut(); if (!q || !BEATS[q.name]) return; const b = { name: q.name, dur: q.dur / 1000, at: q.lines.map((l) => l[0] / 1000), len: q.lines.map((l) => l[4] / 1000), cue: (i, k, end) => { const l = q.lines[i], w = heard(l[1], l[3], l[4] / 1000), v = w[Math.min(k, w.length - 1)]; return l[0] / 1000 + v[end ? 1 : 0]; }, words, last: !!o.last };
@@ -1231,11 +1241,12 @@ function play(o, box, fail0) {
   function frame(i, ms) {
     if (ended || !up || i >= beats.length) return;
     try {
-      const t = ms / 1000; if (S.bi !== i || t < S.t - 0.2) open(i); let n = 0; while (S.t < t - 0.0005 && n++ < 60) S.step(Math.min(0.05, t - S.t));
+      const t = ms / 1000; if (S.bi !== i && S.bi >= 0 && pace.low && !o.anyway) return fail('too slow');   /* hopeless: the drawn scenes, but from a new part on, never inside one */
+      if (S.bi !== i || t < S.t - 0.2) open(i); let n = 0; while (S.t < t - 0.0005 && n++ < 60) S.step(Math.min(0.05, t - S.t));
       const f = flK * Math.max(0, 1 - (S.t - flT) / 0.5) ** 1.6, dur = S.b ? S.b.dur : 9, d = 1 - clamp(Math.min(S.t / 0.35, (dur - S.t) / 0.35), 0, 1); flash.style.opacity = f.toFixed(3); dark.style.opacity = d.toFixed(3); if (!top.hidden && S.t > topT) top.classList.add('off'); tap.hidden = false;
       if (box.__ke.quiet || D.hidden) return; show();
     } catch (e) { return fail(e); }
-    const now = performance.now(), gap = (now - pace.last) / 1000; pace.last = now; if (!o.anyway && gap > 0 && gap < 1.2) { pace.t += gap; pace.n++; if (pace.t >= 1.5) { const f = pace.n / pace.t; pace.t = pace.n = 0; if (f < 26) { if (++pace.bad > (f < 16 ? 0 : 1)) { pace.bad = 0; if (lighter()) show(); /* (a new size wipes the picture) */ else if (f < 10) fail('too slow'); /* (under 10 a second the game's clock falls behind its subtitles) */ } } else pace.bad = 0; } }
+    const now = performance.now(), gap = (now - was) / 1000; was = now; if (!o.anyway && pace.tick(gap) && !ended) show();   /* (a new size wipes the picture) */
   }
   (async () => {
     Object.assign(SND.vol, { voice: 1, music: 1, sfx: 1 }, o.vol || {}); size(); SND.wake(o.audio, o.sound !== false);

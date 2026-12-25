@@ -6020,7 +6020,7 @@ const SABUMNIM = ['....kkkkkkkk....', '...kHHHHHHHHk...', '..kQHHHHHHHHQk..', '.
   'kswwwwwwwkwwwwsk', 'ksHHHHHHHHHHHHsk', '..kwwwwHwHwwwk..', '..kwwwwwwwwwwk..', '..kwwww..wwwwk..', '...wwww..wwww...', '...wwww..wwww...', '...ssss..ssss...'];
 /* each one in two parts: the top bows from the waist, the bottom (with the belt) stays put */
 const BELT_SP = { kTop: bake(KINAN_GI.slice(0, 12)), kBot: bake(KINAN_GI.slice(12)), sTop: bake(SABUMNIM.slice(0, 14)), sBot: bake(SABUMNIM.slice(14)) };
-const BELT_BEATS = [['in', 700], ['bow', 1400], ['tie', 1700], ['line', 0], ['bowback', 1400], ['banner', 2300], ['out', 500]];
+const BELT_BEATS = [['in', 700], ['bow', 1400], ['tie', 1700], ['line', 0], ['bowback', 1400], ['banner', 2300], ['out', 500]], BELT_BLACK_BEATS = { tie: 2400, banner: 4800 };   /* (the black belt, the biggest reward there is, takes its time: 2026-12-25) */
 /* the belt scene owed now: null, or { rank, catchup } (a save from before belts had none: one catch-up for 2+ castles) */
 function beltPending() {
   const r = beltRank(), seen = progress.beltSeen;
@@ -6039,7 +6039,7 @@ function cutBelt(rank, catchup, notice) {
   cutBox.hidden = false; cutBox.classList.remove('onmap'); cutSub.hidden = true;
   Story.cut();   /* a story line waits for Sabumnim (Story.blocked) */
   let at = 0;
-  Cut.beats = BELT_BEATS.map(([name, min]) => { const id = name === 'line' ? line : null; const b = { name, id, at, dur: id ? Math.max(2600, cutMs(id) + 400) : min }; at += b.dur; return b; });
+  Cut.beats = BELT_BEATS.map(([name, min]) => { const id = name === 'line' ? line : null; const b = { name, id, at, dur: id ? Math.max(2600, cutMs(id) + 400) : (rank >= BELT_BLACK && BELT_BLACK_BEATS[name]) || min }; at += b.dur; return b; });
   Cut.total = at; Cut.t = 0; Cut.beat = -1; Cut.last = 0;
   if (!beltFilm()) beltDraw();   /* the switch for the new scenes is on: a small 3D film instead. It comes back here (beltDraw) if it can't play */
   return true;
@@ -6170,9 +6170,9 @@ function beltFig(c, top, bot, cx, floorY, face, s, bow, rank) {
   c.drawImage(top, -w / 2, -top.height * s, w, top.height * s);
   c.restore();
 }
-function beltSparkle(c, x, y, t) {
+function beltSparkle(c, x, y, t, k1 = 1) {
   for (let k = 0; k < 7; k++) {
-    const a = t / 140 + k * 0.9, r = 6 + ((t / 9 + k * 13) % 18);
+    const a = t / 140 + k * 0.9, r = (6 + ((t / 9 + k * 13) % 18)) * k1;
     const px = Math.round(x + Math.cos(a) * r), py = Math.round(y + Math.sin(a) * r * 0.6);
     cutRect(c, k % 2 ? '#fff3b0' : '#ffffff', px - 1, py, 3, 1); cutRect(c, k % 2 ? '#fff3b0' : '#ffffff', px, py - 1, 1, 3);
   }
@@ -6199,15 +6199,52 @@ function beltBanner(c, rank, alpha) {
   c.textAlign = 'center'; c.font = "700 24px 'Pixelify Sans', monospace";
   c.fillStyle = '#1b1220'; c.fillText('NEW BELT!', K.cx + 1, 13); c.fillStyle = '#f6c445'; c.fillText('NEW BELT!', K.cx, 12);
   c.textAlign = 'left'; c.font = lay.font; c.fillStyle = '#f4f1e8'; c.fillText(lay.label, lay.text.x, lay.text.y);
-  cutRect(c, '#1b1220', I.x, I.y, I.w, I.h); cutRect(c, nb.color, I.x + 1, I.y + 1, 12, I.h - 2); cutRect(c, nb.tip || nb.color, I.x + 13, I.y + 1, 12, I.h - 2); cutRect(c, nb.dark, I.x + 10, I.y, 6, I.h);
+  cutRect(c, nb.color === '#1d1a20' ? '#ffd95a' : '#1b1220', I.x, I.y, I.w, I.h);   /* (the black one had no edge on the dark sign) */
+  cutRect(c, nb.color, I.x + 1, I.y + 1, 12, I.h - 2); cutRect(c, nb.tip || nb.color, I.x + 13, I.y + 1, 12, I.h - 2); cutRect(c, nb.color === '#1d1a20' ? nb.light : nb.dark, I.x + 10, I.y, 6, I.h);
   for (let k = 0; k < nb.stripes; k++) cutRect(c, '#ffffff', I.x + 18 + k * 2, I.y + 1, 1, I.h - 2);
   c.restore(); c.textAlign = 'left';
   return lay;
 }
+/* a belt by itself, lying flat, the knot in the middle at cx */
+function beltBar(c, cx, y, w, h, nb) {
+  const x = Math.round(cx - w / 2), m = Math.round(w / 2), k = Math.max(4, Math.round(h * 0.9)); y = Math.round(y);
+  cutRect(c, nb.tip || nb.color === '#1d1a20' ? '#ffd95a' : '#1b1220', x - 1, y - 1, w + 2, h + 2); cutRect(c, nb.color, x, y, m, h); cutRect(c, nb.tip || nb.color, x + m, y, w - m, h); cutRect(c, nb.dark, x + m - (k >> 1), y - 1, k, h + 2);
+  for (let i = 0; i < nb.stripes; i++) cutRect(c, '#ffffff', x + w - 4 - i * 4, y, 2, h);
+}
+/* the tablet he calls on, from near: Sabumnim fills the picture as anybody does on a call (2026-12-25: he stood far back in the hall, as small as a thumb). R: where it stands, and its size */
+function beltTablet(c, R, bow, held, wave, clap) {
+  c.save(); c.translate(Math.round(R.x), Math.round(R.y)); c.scale(R.s, R.s);
+  cutRect(c, '#0d0e18', 0, 0, 244, 156); cutRect(c, '#262a3d', 2, 2, 240, 152); cutRect(c, '#0d0e18', 10, 10, 224, 132); cutRect(c, '#3a3f5a', 120, 4, 4, 2);   /* the camera */
+  c.beginPath(); c.rect(12, 12, 220, 128); c.clip();
+  c.drawImage(beltHallBg(), 106, 50, 220, 128, 12, 12, 220, 128); cutRect(c, 'rgba(255,244,220,.28)', 12, 12, 220, 128);
+  const hop = clap ? Math.round(Math.abs(Math.sin(Cut.t / 150)) * 3) : 0; beltFig(c, BELT_SP.sTop, BELT_SP.sBot, 122, 172 - hop, 1, 6, bow * 0.6, null);
+  if (held) { const y = 122 - wave * 22; beltBar(c, 122, y, 128, 11, held); for (const q of [54, 180]) { cutRect(c, '#1b1220', q - 1, y - 4, 12, 19); cutRect(c, '#d9a066', q, y - 3, 10, 17); } }   /* he holds the new one up to the camera */
+  cutRect(c, 'rgba(0,0,0,.5)', 12, 12, 220, 11); cutRect(c, '#7be3a3', 17, 15, 5, 5); c.fillStyle = '#f4f1e8'; c.font = "700 8px 'Pixelify Sans', monospace"; c.textBaseline = 'top'; c.textAlign = 'left'; c.fillText('SABUMNIM · VIDEO CALL', 26, 13);
+  cutRect(c, '#d92b45', 214, 129, 12, 8); cutRect(c, '#ffffff', 217, 132, 6, 2);   /* hang up, in the corner */
+  c.restore();
+}
+/* THE BLACK BELT, drawn (2026-12-25: it was tied in half a second, like the yellow one, and then nothing moved for fifteen). The same story as in its film: the old belt goes up and away; at every
+   word he says a friend has a belt of their own colour over them; the five of them fly to Kinan, and the black one comes down. Seconds of his recording: the five words, "Your black belt", "...Kinan" */
+const BLACK_WORDS = [[0.9, 'COURTESY'], [1.7, 'INTEGRITY'], [3.45, 'PERSEVERANCE'], [5.45, 'SELF-CONTROL'], [7.25, 'INDOMITABLE SPIRIT']], BLACK_FLY = 11.35, BLACK_ON = 13.12, BLACK_COL = [2, 3, 1, 6, 7];
+function beltTeam(c, who, x, y, s, hop) { const img = { MOM: SP.mStand, DAD: SP.dStand, CHENOA: SP.cStand, SHAD: SP.sStand, ANNIE: SP.annieStand }[who]; if (!img) return; const w = img.width * s, h = img.height * s; c.save(); c.imageSmoothingEnabled = false; c.translate(x, 0); c.scale(-1, 1); c.drawImage(img, -w / 2, y - h - hop, w, h); c.restore(); }
+function beltBlackShow(c, T, X, Y, feet) {
+  const now = BLACK_WORDS.filter((q) => T >= q[0]).length - 1, waist = [X, Y - 22];
+  if (now >= 0 && T < 9.2) { const t = T - BLACK_WORDS[now][0], z = t < 0.18 ? 0.6 + 0.4 * t / 0.18 : 1; c.save(); c.translate(X, 42); c.scale(z, z); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = "700 18px 'Pixelify Sans', monospace"; c.fillStyle = '#1b1220'; c.fillText(BLACK_WORDS[now][1], 1, 2); c.fillStyle = beltOf(BLACK_COL[now]).light; c.fillText(BLACK_WORDS[now][1], 0, 0); c.restore(); }
+  Cut.belt.team.forEach((_, i) => { if (T < BLACK_WORDS[i][0]) return; const t = T - BLACK_WORDS[i][0], k = clamp((T - BLACK_FLY - i * 0.12) / 0.75, 0, 1); if (k >= 1) return; const e = k * k * (3 - 2 * k), x0 = X + (i - 2) * 37, y0 = feet - 66 - Math.sin(T * 3 + i) * 2 - 26 * Math.max(0, 1 - t / 0.25); beltBar(c, x0 + (waist[0] - x0) * e, y0 + (waist[1] - y0) * e - Math.sin(e * Math.PI) * 34, 30, 6, beltOf(BLACK_COL[i])); });
+  if (T >= BLACK_FLY + 0.5 && T < BLACK_ON) { const e = clamp((T - BLACK_FLY - 0.5) / (BLACK_ON - BLACK_FLY - 0.5), 0, 1), y = 18 + (waist[1] - 18) * e * e; const g = c.createRadialGradient(X, y, 2, X, y, 60); g.addColorStop(0, 'rgba(255,217,90,.75)'); g.addColorStop(1, 'rgba(255,217,90,0)'); c.fillStyle = g; c.fillRect(X - 60, y - 60, 120, 120); beltBar(c, X, y, 58, 9, beltOf(BELT_BLACK)); }
+  const f = T - BLACK_ON; if (f >= 0 && f < 0.9) { const r = 24 + f * 190, g = c.createRadialGradient(waist[0], waist[1], 1, waist[0], waist[1], r); g.addColorStop(0, 'rgba(255,244,190,' + (0.95 * (1 - f / 0.9)).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,217,90,0)'); c.fillStyle = g; c.fillRect(0, 0, 432, 240); }
+}
+/* light behind him, in the colour of the belt: it fades before the edges, so nothing is pulled out over them (cutEdges); and paper bits */
+function beltShine(c, nb, k) {
+  const col = nb.color === '#1d1a20' ? '#ffd95a' : nb.light, t = Cut.t / 1000; c.save(); c.beginPath(); c.rect(0, 0, 432, 196); c.clip(); c.globalAlpha = 0.34 * k; const g = c.createRadialGradient(216, 150, 10, 216, 150, 196); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g;
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + t * 0.22; c.beginPath(); c.moveTo(216, 150); c.lineTo(216 + Math.cos(a) * 200, 150 + Math.sin(a) * 200); c.lineTo(216 + Math.cos(a + 0.27) * 200, 150 + Math.sin(a + 0.27) * 200); c.fill(); } c.restore();
+  const C = [col, nb.color === '#1d1a20' ? '#fff3c0' : nb.color, '#ffffff', '#f6c445']; c.save(); for (let i = 0; i < 34; i++) { const q = (t * (0.2 + (i % 5) * 0.03) + i * 0.137) % 1, y = 70 + q * 150; c.globalAlpha = k * Math.min(1, (1 - q) * 5, q * 8); c.fillStyle = C[i % 4]; c.fillRect(Math.round(14 + (i * 67) % 404 + Math.sin(t * 3 + i) * 5), Math.round(y), 3, i % 3 ? 2 : 4); } c.restore();
+}
 function beltPaint() {
   const c = cutCtx, B = Cut.belt, b = Cut.beats[Math.max(0, Cut.beat)], name = Cut.beat >= 0 ? b.name : 'in';
   const p = Cut.beat >= 0 ? clamp((Cut.t - b.at) / Math.max(1, b.dur), 0, 1) : 0, wave = Math.sin(p * Math.PI);
-  const tied = Cut.beat > 2 || (name === 'tie' && p >= 0.5), rank = tied ? B.rank : B.from;
+  const T = Cut.beat >= 0 ? (Cut.t - b.at) / 1000 : 0, black = !!B.team, last = name === 'banner' || name === 'out';
+  const tied = black ? Cut.beat > 3 || (name === 'line' && T >= BLACK_ON) : Cut.beat > 2 || (name === 'tie' && p >= 0.5), rank = tied ? B.rank : black && (Cut.beat > 2 || (name === 'tie' && p >= 0.3)) ? null : B.from;
   const sBow = name === 'bow' ? wave * 0.55 : name === 'tie' && !B.call ? wave * 0.18 : 0, kBow = name === 'bowback' ? wave * 0.55 : 0;
   c.imageSmoothingEnabled = false;
   if (!B.call) {
@@ -6218,38 +6255,26 @@ function beltPaint() {
     beltFig(c, BELT_SP.kTop, BELT_SP.kBot, 266, 214, -1, 3, kBow, rank);
     if (name === 'tie' && p > 0.35 && p < 0.9) beltSparkle(c, 266, 214 - 16, Cut.t);   /* at his waist */
   } else {
-    /* by video call (World 3 on): Kinan, far from home, faces the tablet; Sabumnim in the hall on its screen */
+    /* by video call (World 3 on): Kinan, far from home, faces the tablet; Sabumnim in the hall on its screen. At NEW BELT! the picture goes to Kinan, big, with the belt on, and the call stands small beside him, clapping
+       (2026-12-25: the words hung over the call and over his face) */
+    const z = last ? (name === 'out' ? 1 : ((q) => q * q * (3 - 2 * q))(clamp(T / 0.4, 0, 1))) : 0, mix = (q, w) => q + (w - q) * z, nb = beltOf(B.rank), KX = black ? 324 : 354, R = black ? { x: 8, y: 14, s: 0.84 } : { x: 28, y: 16, s: 1 };
     const g = c.createLinearGradient(0, 0, 0, 240); g.addColorStop(0, '#1d2448'); g.addColorStop(1, '#3a2f5c');
     c.fillStyle = g; c.fillRect(0, 0, 432, 240);
     cutRect(c, 'rgba(255,255,255,.05)', 0, 196, 432, 44); cutRect(c, 'rgba(0,0,0,.25)', 0, 196, 432, 2);
-    const glow = c.createRadialGradient(180, 100, 30, 180, 100, 190); glow.addColorStop(0, 'rgba(255,224,150,.16)'); glow.addColorStop(1, 'rgba(255,224,150,0)');
+    const glow = c.createRadialGradient(150, 96, 30, 150, 96, 190); glow.addColorStop(0, 'rgba(255,224,150,' + (0.16 * (1 - z)).toFixed(3) + ')'); glow.addColorStop(1, 'rgba(255,224,150,0)');
     c.fillStyle = glow; c.fillRect(0, 0, 432, 240);   /* the screen's soft glow */
-    cutRect(c, '#0d0e18', 58, 24, 244, 156); cutRect(c, '#262a3d', 60, 26, 240, 152); cutRect(c, '#0d0e18', 68, 34, 224, 132);
-    cutRect(c, '#3a3f5a', 178, 28, 4, 2);   /* the camera */
-    c.save(); c.beginPath(); c.rect(70, 36, 220, 128); c.clip();
-    c.drawImage(beltHallBg(), 60, 40, 330, 190, 70, 36, 220, 127);
-    beltFig(c, BELT_SP.sTop, BELT_SP.sBot, 180, 152, 1, 2, sBow, null);
-    if (name === 'tie') {   /* he holds the new belt up to the camera */
-      const nb = beltOf(B.rank), y = 152 - 8 * 2 * 2 - wave * 6;
-      cutRect(c, '#1b1220', 150, y - 1, 60, 8); cutRect(c, nb.color, 151, y, 29, 6); cutRect(c, nb.tip || nb.color, 180, y, 29, 6); cutRect(c, nb.dark, 177, y - 1, 7, 8);
-      for (let k = 0; k < nb.stripes; k++) cutRect(c, '#ffffff', 199 + k * 3, y, 1, 6);
+    if (z > 0) beltShine(c, nb, z);
+    beltTablet(c, { x: mix(R.x, 8), y: mix(R.y, 80), s: mix(R.s, 0.44) }, sBow, name === 'tie' ? nb : null, wave, last);
+    if (black) {   /* World 11: the whole team is there, watching the call (and cheering at the end) */
+      if (z < 1) { cutRect(c, 'rgba(18,12,40,' + (0.55 * (1 - z)).toFixed(3) + ')', 232, 142, 184, 6); }
+      B.team.forEach((who, k) => { const said = name === 'line' && T >= BLACK_WORDS[k][0] && T < BLACK_WORDS[k][0] + 0.5, joy = last || (name === 'line' && T >= BLACK_ON); beltTeam(c, who, mix(KX + (k - 2) * 37, [30, 88, 316, 360, 404][k]), mix(142, 232), mix(2, 3), said ? Math.sin((T - BLACK_WORDS[k][0]) * 2 * Math.PI) * 9 : joy ? Math.abs(Math.sin(Cut.t / 140 + k)) * (last ? 8 : 4) : 0); });
     }
-    cutRect(c, 'rgba(0,0,0,.45)', 70, 36, 220, 11);
-    cutRect(c, '#7be3a3', 75, 39, 5, 5);
-    c.fillStyle = '#f4f1e8'; c.font = "700 7px 'Pixelify Sans', monospace"; c.textBaseline = 'top'; c.textAlign = 'left'; c.fillText('SABUMNIM · VIDEO CALL', 84, 38);
-    cutRect(c, 'rgba(0,0,0,.45)', 70, 154, 220, 10); cutRect(c, '#d92b45', 272, 155, 12, 8); cutRect(c, '#ffffff', 275, 158, 6, 2);   /* hang up, in the corner */
-    c.restore();
-    if (B.team) {   /* World 11: the black belt, with the whole team gathered round Kinan, watching the call (and cheering at the end) */
-      const cheer = name === 'banner' || name === 'out';
-      B.team.forEach((who, k) => {
-        const img = { MOM: SP.mStand, DAD: SP.dStand, CHENOA: SP.cStand, SHAD: SP.sStand, ANNIE: SP.annieStand }[who];
-        if (!img) return;
-        const x = [282, 306, 330, 392, 412][k], hop = cheer ? Math.round(Math.abs(Math.sin(Cut.t / 140 + k)) * 4) : 0, w = img.width * 2, h = img.height * 2;
-        c.save(); c.imageSmoothingEnabled = false; c.translate(x, 0); c.scale(-1, 1); c.drawImage(img, -w / 2, 214 - h - hop, w, h); c.restore();
-      });
-    }
-    beltFig(c, BELT_SP.kTop, BELT_SP.kBot, 362, 222, -1, 3, kBow, rank);
-    if (name === 'tie' && p > 0.45) beltSparkle(c, 362, 222 - 16, Cut.t);
+    const hop = last && T < 0.9 ? Math.round(Math.sin(clamp((T - 0.3) / 0.6, 0, 1) * Math.PI) * 12) : 0;
+    beltFig(c, BELT_SP.kTop, BELT_SP.kBot, mix(KX, 216), mix(black ? 206 : 218, 232) - hop, -1, mix(black ? 4 : 5, 8), kBow, rank);
+    if (black && name === 'tie' && p >= 0.3) { const q = (p - 0.3) / 0.7; c.save(); c.globalAlpha = 1 - q; beltBar(c, KX + Math.sin(q * 9) * 12, 180 - q * q * 170, 56 - 20 * q, 8, beltOf(B.from)); c.restore(); }
+    if (black && name === 'line') beltBlackShow(c, T, KX, 206, 142);
+    if (name === 'tie' && p > 0.45 && !black) beltSparkle(c, KX, 218 - 24, Cut.t, 2);
+    if (last) beltSparkle(c, 216, 232 - 40, Cut.t, black ? 4 : 3);
   }
   if (name === 'banner' || name === 'out') Cut.bannerLayout = beltBanner(c, B.rank, name === 'banner' ? Math.min(1, p * 5) : 1 - p);   /* NEW BELT! and what it is */
   const fade = name === 'in' ? 1 - p : name === 'out' ? p : 0;
