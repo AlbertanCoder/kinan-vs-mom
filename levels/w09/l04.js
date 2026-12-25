@@ -42,6 +42,11 @@
      and the St. Lawrence far below, autumn maples on the mountain, the
      stone lookout chalet with its big brown roof.
    ENGINE REQUESTS: a wooden-stairs skin for the 1:1 trail slopes.
+   THE TEST (2026-12-25): THE WARM WIND (S9, 221-239): the first glide of
+     the game (Worlds 13 to 15 use it): the lookout is four tiles up and
+     16 away. Jump, hold JUMP: the jacket opens like a kite; stay in the
+     warm wind till he is high enough, then on to the lookout. A flag
+     right before it (c217).
    ============================================================ */
 KinanLevels.register({
   id: '9-4', world: 9, slot: 4, kind: 'level',
@@ -49,7 +54,7 @@ KinanLevels.register({
   theme: 113,   /* Mount Royal: the city and the river far below, autumn trees, the lookout chalet */
   cols: 270,
   /* THE WIND (World 7's twist) near the top: taught on the windy plateau (no gap), then all along the ridge */
-  wind: [[165, 199], [205, 242]],
+  wind: [[165, 199], [205, 214]],
   heights: [
     /* S1 0-26 the foot of the mountain (row 13), the trail up */
     208,208,208,208,208,208,208,208,208,200,192,192,192,192,192,192,192,184,176,176,176,176,176,176,176,176,176,
@@ -66,9 +71,9 @@ KinanLevels.register({
     /* S7 162-188 a 3 gap c162-164 from the rock top to the windy plateau (wind from c165), a 4 gap c179-182 */
     null,null,null,96,96,96,96,96,96,96,96,104,112,112,112,112,112,null,null,null,null,112,112,112,112,112,112,
     /* S8 189-215 THE WINDY RIDGE: a 5 gap c200-204, a 3 gap c211-213 */
-    112,112,112,112,112,104,96,96,96,96,96,null,null,null,null,null,96,96,96,96,96,96,null,null,null,96,96,
-    /* S9 216-242 a 5 gap c223-227, up to the lookout */
-    96,96,96,96,96,96,96,null,null,null,null,null,96,96,96,96,96,96,96,96,88,80,80,80,80,80,80,
+    112,112,112,112,112,104,96,96,96,96,96,null,null,null,null,null,96,96,96,96,96,96,null,null,null,144,144,
+    /* S9 216-242 down three, THE WARM WIND (test) over a 16-wide gap c223-238, up to the lookout */
+    144,144,144,144,144,144,144,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,80,80,80,80,
     /* S10 243-269 THE LOOKOUT: THE TELESCOPE PLATFORM (spring c249, platform c250-252 row 1), the chalet terrace, the goal */
     80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80
   ],
@@ -89,9 +94,10 @@ KinanLevels.register({
       [138, 7],   /* S6 */
       [167, 2],   /* S7 on the windy plateau */
       [192, 3],   /* S8 */
-      [220, 2],   /* S9 */
-      [258, 1, 'heart'], [260, 1, 'cake']   /* S10 the gift row */
-    ],
+        /* S9 */
+      [258, 1, 'heart'], [260, 1, 'cake'],   /* S10 the gift row */
+    [245, 1]   /* S10 behind the test */
+  ],
     brick: [
       [4, 9], [6, 9],   /* S1 */
       [137, 7], [139, 7],   /* S6 */
@@ -115,8 +121,9 @@ KinanLevels.register({
     [137, 10, 'squirrel'], [147, 6, 'crow'],   /* S6 */
     [168, 5, 'raccoon'], [176, 6, 'squirrel'], [181, 3, 'crow'],   /* S7 */
     [191, 6, 'mallwalker'], [202, 2, 'crow'], [207, 5, 'raccoon'],   /* S8 */
-    [219, 5, 'squirrel'], [225, 2, 'crow'], [231, 5, 'raccoon'],   /* S9 */
-    [246, 4, 'mallwalker']   /* S10 */
+      /* S9 */
+    [246, 4, 'mallwalker'],   /* S10 */
+    [242, 4, 'mallwalker']   /* S9 */
   ],
   candles: [
     [3, 12], [7, 12], [9, 11], [11, 11], [13, 11], [15, 11], [17, 10], [19, 10], [21, 10], [23, 10], [25, 10],
@@ -126,9 +133,9 @@ KinanLevels.register({
     [109, 6], [111, 6], [112, 6], [114, 7], [116, 8], [118, 8], [120, 9], [124, 10], [126, 9], [126, 8], [128, 10], [131, 7], [132, 7], [134, 7],
     [136, 10], [140, 9], [141, 8], [142, 8], [143, 8], [144, 8], [145, 9], [147, 10], [149, 10], [151, 10], [153, 8], [155, 8], [156, 6], [158, 6], [159, 4], [161, 4],
     [162, 3], [163, 3], [164, 4], [166, 5], [170, 5], [172, 5], [174, 6], [178, 5], [179, 4], [180, 4], [181, 4], [182, 4], [183, 5], [185, 6], [187, 6],
-    [190, 6], [194, 5], [196, 5], [198, 5], [199, 4], [200, 3], [201, 3], [203, 3], [204, 3], [205, 4], [209, 5], [210, 4], [211, 3], [212, 3], [213, 4], [215, 5],
-    [217, 5], [221, 5], [222, 4], [223, 3], [224, 3], [226, 3], [227, 3], [228, 4], [230, 5], [232, 5], [234, 5], [236, 4], [238, 4], [240, 4], [242, 4],
-    [244, 4], [248, 4], [249, 2], [250, 0], [252, 0], [255, 4], [258, 3], [260, 3], [262, 4], [264, 4], [266, 4]
+    [190, 6], [194, 5], [196, 5], [198, 5], [199, 4], [200, 3], [201, 3], [203, 3], [204, 3], [205, 4], [209, 5], [210, 4], 
+    [248, 4], [249, 2], [250, 0], [252, 0], [255, 4], [258, 3], [260, 3], [262, 4], [264, 4], [266, 4],
+    [211, 4], [212, 4], [213, 5], [216, 8], [218, 8], [222, 6], [224, 5], [226, 6], [229, 7], [230, 5], [231, 3], [232, 1], [235, 1], [238, 2], [241, 4], [244, 4]   /* S9 THE WARM WIND */
   ],
   secrets: [
     { kind: 'visible', col: 64, row: 2, prize: 'heart+candles' },   /* THE SUMMIT ROCK: climb the rock stairs, one more jump up */
@@ -137,6 +144,11 @@ KinanLevels.register({
   ],
   goldenCandle: { col: 126, row: 6 },
   checkpoint: { col: 148, row: 10 },
+  flags: [[217, 8]],   /* a flag right before the test */
+  trial: { from: 221, to: 239 },
+  /* THE WARM WIND: here (and only here) his jacket opens like a kite when he holds JUMP while falling, and the warm wind lifts him to the lookout */
+  glide: [213, 247],
+  updrafts: [[228, 0, 232, 13]],
   spawn: { col: 2, row: 12 },
   goal: { col: 266, row: 4 },   /* the lookout terrace by the chalet */
   talk: [

@@ -46,6 +46,11 @@
    ENGINE REQUESTS: a carousel skin
      (steel sides, bags riding round) for the carousel blocks · a
      WELCOME TO TORONTO sign skin for the big sign shelf.
+   THE TEST (2026-12-25; a reader: "Worlds 1 to 11 ask for nothing"): THE BAGGAGE
+     CARTS (S9, 226-241): the last bag chute is 13 wide, far too wide to
+     jump. Two carts roll to and fro over it: wait for the first at the
+     lip, ride it, hop to the second when they meet, off at the far side.
+     A flag right before it (c214), three gifts behind it.
    ============================================================ */
 KinanLevels.register({
   id: '8-1', world: 8, slot: 1, kind: 'level',
@@ -65,7 +70,7 @@ KinanLevels.register({
     [149, 158, 12, 1.2],   /* S6 a fast walkway */
     [166, 175, 9, -1],   /* S7 THE TALL CAROUSEL */
     [189, 193, 12, 1.2],   /* S8 a fast walkway up to the first 5-wide gap (a tile short of its lip) */
-    [218, 226, 12, 1.2]   /* S9 and up to the second (a tile short of its lip) */
+    [218, 224, 12, 1.2]   /* S9 and up to THE BAGGAGE CARTS (three still tiles before the lip: room to stand and look) */
   ],
   heights: [
     /* S1 0-26 the gate: the first walkway (c9-21) */
@@ -84,8 +89,8 @@ KinanLevels.register({
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,192,192,192,192,192,192,192,192,192,192,
     /* S8 189-215 a fast walkway to a 5-wide gap c195-199, THE BIG SIGN (spring c207, shelf c209-211 row 3) */
     192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
-    /* S9 216-242 a fast walkway to a 5-wide gap c228-232 */
-    192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,
+    /* S9 216-242 a fast walkway to THE BAGGAGE CARTS: a 13-wide chute c228-240 */
+    192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,null,null,null,null,null,null,null,null,192,192,
     /* S10 243-269 reward: the curb, the left-luggage cubby (board), the gift row, the way out */
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
@@ -105,8 +110,9 @@ KinanLevels.register({
       [131, 8],   /* S5 */
       [152, 8],   /* S6 */
       [205, 8],   /* S8 */
-      [260, 8, 'heart'], [262, 8], [264, 8, 'cake']   /* S10 the gift row */
-    ],
+      [260, 8, 'heart'], [262, 8], [264, 8, 'cake'],   /* S10 the gift row */
+    [245, 8], [247, 8, 'cake'], [249, 8]   /* S9 the prize behind the carts */
+  ],
     brick: [
       [4, 8], [6, 8],   /* S1 */
       [130, 8], [132, 8],   /* S5 */
@@ -133,7 +139,8 @@ KinanLevels.register({
     [138, 6, 'plane'], [155, 11, 'roomba'],   /* S6 */
     [170, 5, 'plane'], [184, 11, 'cone'],   /* S7 */
     [197, 6, 'plane'], [202, 11, 'cone'], [213, 11, 'raccoon'],   /* S8 */
-    [220, 11, 'cone'], [230, 6, 'plane'], [238, 11, 'raccoon']   /* S9 */
+    [220, 11, 'cone'],    /* S9 */
+    [227, 5, 'plane'], [248, 11, 'raccoon']   /* S9 */
   ],
   candles: [
     [3, 10], [9, 11], [11, 11], [13, 11], [15, 11], [17, 11], [19, 11], [21, 11], [23, 10], [26, 11],
@@ -144,9 +151,11 @@ KinanLevels.register({
     [136, 11], [138, 11], [140, 11], [142, 10], [143, 9], [144, 8], [145, 8], [146, 9], [147, 10], [149, 11], [151, 11], [153, 11], [155, 11], [157, 11], [159, 11],
     [163, 11], [165, 10], [167, 8], [169, 8], [171, 8], [173, 8], [175, 8], [176, 6], [177, 6], [178, 7], [179, 9], [181, 11], [183, 11], [186, 11], [188, 11],
     [190, 11], [192, 11], [194, 10], [195, 9], [196, 8], [197, 7], [198, 8], [199, 9], [200, 10], [202, 11], [204, 10], [206, 10], [208, 9], [208, 7], [209, 5], [212, 11], [214, 11],
-    [217, 11], [219, 11], [221, 11], [223, 11], [225, 11], [227, 10], [228, 9], [229, 8], [230, 7], [231, 8], [232, 9], [233, 10], [235, 11], [237, 11], [240, 11], [242, 11],
-    [245, 11], [247, 11], [249, 11], [254, 11], [256, 11], [260, 10], [262, 10], [264, 10],
-    [253, 8], [254, 8]   /* inside the cubby, behind the board */
+    [217, 11], [219, 11], [221, 11], [223, 11], [225, 11], 
+    [254, 11], [256, 11], [260, 10], [262, 10], [264, 10],
+    [253, 8], [254, 8],   /* inside the cubby, behind the board */
+    [227, 10], [229, 8], [231, 9], [234, 7], [237, 9], [239, 8], [241, 10],   /* S9 THE BAGGAGE CARTS: over the two carts, and where they meet */
+    [243, 11], [245, 9], [247, 9], [249, 9], [250, 11]
   ],
   secrets: [
     { kind: 'visible', col: 67, row: 4, prize: 'heart+candles' },   /* THE ARRIVALS BOARD: from the mezzanine, jump UP onto the ledge over the gap */
@@ -155,6 +164,10 @@ KinanLevels.register({
   ],
   goldenCandle: { col: 99, row: 6 },
   checkpoint: { col: 185, row: 11 },
+  flags: [[214, 11]],   /* a flag right before the test */
+  trial: { from: 226, to: 241 },
+  /* THE BAGGAGE CARTS: two carts roll to and fro over the wide chute. When they meet in the middle he can hop across */
+  rides: [['drift', 230, 12, 3, 2, 260, 0, 'bags'], ['drift', 236, 12, 3, 2, 260, 0.5, 'bags']],
   spawn: { col: 2, row: 11 },
   goal: { col: 267, row: 11 },   /* the arrivals doors: out to the curb */
   talk: [

@@ -46,6 +46,10 @@
      their lights changing colour, the skyline behind.
    ENGINE REQUESTS: a concrete-arch skin for the Freedom Arches'
      shelves · skates on Kinan on the ice (looks only).
+   THE TEST (2026-12-25): THIN ICE (S8, 204-222): the pond is open, three
+     floes float on it, and each cracks a moment after he lands. No
+     stopping: three hops in one go, the last one the longest, on
+     slippery ice. A flag right before it (c201).
    ============================================================ */
 KinanLevels.register({
   id: '8-3', world: 8, slot: 3, kind: 'level',
@@ -72,10 +76,10 @@ KinanLevels.register({
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
     /* S7 162-188 up onto City Hall's podium (c162-169), THE COUNCIL CHAMBER over it (c172-177), down to the back rink (c180-181) */
     184,176,168,160,152,144,136,128,128,128,128,128,128,128,128,128,128,128,136,144,144,144,144,144,144,144,144,
-    /* S8 189-215 the back rink (ice): a 4-wide hole c193-196, a 5-wide hole c206-210 */
-    144,144,144,144,null,null,null,null,144,144,144,144,144,144,144,144,144,null,null,null,null,null,144,144,144,144,144,
-    /* S9 216-242 a 5-wide hole c222-226, THE ARCH TOP on the long landing (spring c231, shelf c232-234 row 2) */
-    144,144,144,144,144,144,null,null,null,null,null,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,
+    /* S8 189-215 the back rink (ice): a 4-wide hole c193-196, THIN ICE (test): the hole c206-221 */
+    144,144,144,144,null,null,null,null,144,144,144,144,144,144,144,144,144,null,null,null,null,null,null,null,null,null,null,
+    /* S9 216-242 the far side of THIN ICE (c222), THE ARCH TOP on the long landing (spring c231, shelf c232-234 row 2) */
+    null,null,null,null,null,null,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,
     /* S10 243-269 reward: down the steps (c247-252) to the plaza, the gift row, the way to the tower */
     144,144,144,144,152,160,168,176,184,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
@@ -120,9 +124,10 @@ KinanLevels.register({
     [124, 11, 'rollerblader'], [132, 11, 'zamboni'],   /* S5 */
     [145, 11, 'rollerblader'], [156, 7, 'goose'],   /* S6 */
     [175, 7, 'cart'],   /* S7 on the podium */
-    [200, 8, 'rollerblader'], [213, 6, 'goose'],   /* S8 */
-    [224, 4, 'goose'], [233, 8, 'zamboni'], [238, 8, 'raccoon'],   /* S9 */
-    [256, 11, 'raccoon']   /* S10 */
+    [200, 8, 'rollerblader'],   /* S8 */
+    [233, 8, 'zamboni'], [238, 8, 'raccoon'],   /* S9 */
+    [256, 11, 'raccoon'],   /* S10 */
+    [229, 5, 'goose']   /* S9 */
   ],
   candles: [[4, 13], [5, 13], [6, 13],
     [3, 10], [8, 11], [10, 11], [12, 11], [14, 11], [16, 11], [18, 11], [20, 11], [22, 11], [25, 11],
@@ -132,9 +137,10 @@ KinanLevels.register({
     [108, 11], [110, 11], [112, 10], [113, 9], [114, 8], [115, 8], [116, 8], [117, 8], [118, 9], [119, 10], [121, 11], [123, 11], [126, 11], [128, 10], [130, 10], [133, 11],
     [136, 11], [138, 11], [140, 11], [143, 11], [146, 11], [148, 10], [151, 11], [154, 11], [158, 11], [160, 11],
     [162, 10], [164, 9], [166, 8], [168, 7], [170, 7], [172, 7], [174, 6], [174, 5], [176, 7], [178, 7], [180, 7], [182, 8], [184, 8], [186, 8], [188, 8],
-    [190, 8], [192, 7], [193, 6], [194, 5], [195, 5], [196, 6], [197, 7], [199, 8], [201, 8], [203, 8], [205, 7], [206, 6], [207, 5], [208, 4], [209, 5], [210, 6], [211, 7], [213, 8], [215, 8],
-    [217, 8], [219, 8], [221, 7], [222, 6], [223, 5], [224, 5], [225, 6], [226, 7], [227, 8], [229, 8], [231, 6], [231, 4], [234, 8], [236, 8], [240, 8], [242, 8],
-    [244, 8], [247, 8], [249, 9], [251, 10], [253, 11], [255, 11], [258, 10], [260, 10], [262, 10], [264, 11]
+    [190, 8], [192, 7], [193, 6], [194, 5], [195, 5], [196, 6], [197, 7], [199, 8], [201, 8], 
+    [229, 8], [231, 6], [231, 4], [234, 8], [236, 8], [240, 8], [242, 8],
+    [244, 8], [247, 8], [249, 9], [251, 10], [253, 11], [255, 11], [258, 10], [260, 10], [262, 10], [264, 11],
+    [203, 8], [205, 7], [208, 7], [210, 7], [212, 6], [213, 7], [216, 5], [218, 7], [220, 6], [222, 7], [224, 8], [226, 8], [228, 8]   /* S8-S9 THIN ICE: the way over the floes */
   ],
   secrets: [
     { kind: 'visible', col: 59, row: 5, prize: 'heart+candles' },   /* THE MAPLE LEAF LEDGE: from the top of the last O, jump UP onto it */
@@ -143,6 +149,10 @@ KinanLevels.register({
   ],
   goldenCandle: { col: 174, row: 4 },
   checkpoint: { col: 150, row: 11 },
+  flags: [[201, 8]],   /* a flag right before the test */
+  trial: { from: 204, to: 222 },
+  /* THIN ICE: three floes, and each one cracks not a second after he steps on it (it freezes again): find the beat and keep going */
+  rides: [['crumb', 208, 9, 3, 48, 'ice'], ['crumb', 213, 9, 3, 48, 'ice'], ['crumb', 218, 9, 2, 48, 'ice']],
   spawn: { col: 2, row: 11 },
   goal: { col: 266, row: 11 },   /* the street to the CN Tower */
   talk: [

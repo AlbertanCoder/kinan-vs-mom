@@ -37,6 +37,8 @@
   /* the six family pets (index.html PET_DEFS): cat1 Ginger, dog1 Chikastino, cat2 Vader, dog2 Hunter, cat3 Duchess, cat4 Tuxedo */
   var PET_IDS = ['cat1', 'dog1', 'cat2', 'dog2', 'cat3', 'cat4'];
   var GAP_CAP = [3, 4, 5];   /* Playbook §2: widest pit in act 1 / 2 / 3 (thirds of the level) */
+  var TRIAL_GAP = 16;        /* 2026-12-25: a level's one real test (`trial`), where a ride, a rope or a bridge carries him over */
+  var CARRIERS = ['rides', 'boats', 'rollers', 'lifts', 'neons', 'hands', 'pulleys', 'circuit', 'studs', 'glass', 'vents', 'zips', 'ropes', 'bars', 'rings', 'updrafts'];
   var FLAT_MAX = 8;          /* Contract §2.3: no flat run over 8 tiles without a toy or a foe */
 
   var levels = {}, order = [], problems = [];
@@ -141,6 +143,13 @@
         if (!inside(c) || typeof c[2] !== 'string' || !c[2] || (c[3] != null && typeof c[3] !== 'object')) out.push(tag + 'cast ' + JSON.stringify(c) + " must be [col, row, 'who', { options }?] inside the area");
       });
       (a.flags || []).forEach(function (f) { if (!inside(f)) out.push(tag + 'flags ' + JSON.stringify(f) + ' must be [col, row] inside the area'); });   /* 2026-12-25: more checkpoints */
+      /* 2026-12-25 (a reader: Worlds 1 to 11 ask for nothing, World 12 for everything at once): the level's one real test, `trial: { from, to }`,
+         with a flag at most 14 columns before it, so that a miss never costs more than a few steps */
+      if (a.trial != null) {
+        var tr = a.trial, near = (a.flags || []).concat(a.checkpoint ? [[a.checkpoint.col, a.checkpoint.row]] : []).some(function (f) { return f[0] <= tr.from + 2 && f[0] >= tr.from - 14; });
+        if (!isInt(tr.from) || !isInt(tr.to) || tr.to <= tr.from || !inside([tr.from, 12]) || !inside([tr.to, 12])) out.push(tag + 'trial must be { from, to }: the first and the last column of the level\'s test');
+        else if (!near) out.push(tag + 'trial at col ' + tr.from + ' needs a checkpoint flag at most 14 columns before it');
+      }
       if (a.hot != null && !(isInt(a.hot.from) && isInt(a.hot.to) && a.hot.to > a.hot.from && inside([a.hot.from, 12]) && inside([a.hot.to, 12]))) out.push(tag + 'hot must be { from, to, word, end }: a pretend-lava rug on the floor, inside the level');
       if (a.notes != null && !(isInt(a.notes.col) && typeof a.notes.tune === 'string' && /^[cdefgabCDEFG]+$/.test(a.notes.tune) && inside([a.notes.col, 12]) && inside([a.notes.col + 2 * a.notes.tune.length - 1, 12]))) out.push(tag + "notes must be { col, tune: 'ggagCb' } (letters c d e f g a b C D E F G, two columns each) inside the area");
       (a.talk || []).forEach(function (t) {   /* World 6: a story line as Kinan passes a column (LEVEL-AUTHORING §4.4) */
@@ -192,7 +201,7 @@
   function lint(def) {
     var out = [];
     if (problemsOf(def).length) return ['fix the problems first'];
-    var list = areasOf(def), base = 0, cols = 0, pits = [], flats = [], actCols = 0;
+    var list = areasOf(def), base = 0, cols = 0, pits = [], flats = [], trials = [], actCols = 0;
     var toys = {}, breaks = {};   /* by world column: a toy or foe stands here / the flat is broken here */
     list.forEach(function (a) { cols += a.cols; });
     actCols = cols;
@@ -218,6 +227,7 @@
       if (def.hot) for (var hc = def.hot.from; hc <= def.hot.to; hc++) toy([hc, 0]);   /* THE FLOOR IS LAVA (1-2) */
       if (def.notes) for (var nc = def.notes.col; nc < def.notes.col + 2 * def.notes.tune.length; nc++) toy([nc, 0]);   /* a music mat to run over (1-1) */
       if (a.deck) for (var c = a.deck[0]; c <= a.deck[1]; c++) breaks[base + c] = 1;
+      if (a.trial) trials.push({ from: base + a.trial.from, to: base + a.trial.to, carry: CARRIERS.some(function (k) { return a[k] && (!Array.isArray(a[k]) || a[k].length); }) });
       var H = a.heights, x = 0;
       while (x < H.length) {
         var x0 = x;
@@ -229,6 +239,7 @@
     });
     pits.forEach(function (p) {
       var wide = p[1] - p[0] + 1, act = Math.min(2, Math.floor(p[0] / (actCols / 3))), cap = GAP_CAP[act];
+      trials.forEach(function (t) { if (p[0] >= t.from && p[1] <= t.to && t.carry) cap = TRIAL_GAP; });   /* the level's one real test: something carries him over */
       if (wide > cap) out.push('pit at cols ' + p[0] + '-' + p[1] + ' is ' + wide + ' wide; act ' + (act + 1) + ' allows ' + cap + ' (Playbook §2)');
     });
     flats.forEach(function (f) {
