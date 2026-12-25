@@ -15,8 +15,8 @@ async function open(page: Page, look: number): Promise<string[]> {
   await page.goto(`${BASE}&look=${look}`); await page.waitForFunction(() => !!(window as unknown as Win).__k11 && !!(window as unknown as Win).KinanLevels?.ready); return errors;
 }
 /* the mean colour of a place in the level, a piece of 32 x 12 around (x, y), over some moments (things move in there) */
-const COLOUR = `(id, kind, n) => { const k = window.__k11; k.playLevel(id); k.storyStop(); k.freeze(false); k.clearFoes(); k.godMode(true); const W = k.petWorld(), z = W.L.s2[kind][n || 0], x = (z.x0 + z.x1) / 2, y = kind === 'water' ? z.y1 - 22 : z.y0 + 12;
-  k.teleport(z.x0 - 40); k.step(40, {}); const c = document.querySelector('#cv'), g = c.getContext('2d'), sum = [0, 0, 0]; let all = 0;
+const COLOUR = `(id, kind, n) => { const k = window.__k11; k.playLevel(id); k.storyStop(); k.freeze(false); k.clearFoes(); k.godMode(true); const W = k.petWorld(), z = W.L.s2[kind][n || 0], x = Math.min((z.x0 + z.x1) / 2, z.x0 + 44), y = kind === 'water' ? z.y1 - 22 : z.y0 + 12;
+  k.place(z.x0 - 30, 192 - W.P.h); k.step(40, {}); const c = document.querySelector('#cv'), g = c.getContext('2d'), sum = [0, 0, 0]; let all = 0;
   for (let t = 0; t < 4; t++) { k.step(9, {}); k.freeze(true); k.drawOnce(); const w = k.petWorld(), v = k.padView(), cam = v.cam == null ? w.camX : v.cam, X = Math.round(x - cam) - 16, Y = Math.round(y - (w.L.up ? w.camY : 0)) + Math.round(w.L.up ? 0 : v.y); if (X >= 0 && X + 32 <= c.width && Y >= 0 && Y + 12 <= c.height) { const d = g.getImageData(X, Y, 32, 12).data; for (let i = 0; i < d.length; i += 4) { sum[0] += d[i]; sum[1] += d[i + 1]; sum[2] += d[i + 2]; all++; } } k.freeze(false); }
   k.freeze(true); return { look: z.look || '', c: all ? sum.map((v) => Math.round(v / all)) : null }; }`;
 const far = (a: number[], b: number[]): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -50,7 +50,7 @@ test('four dark places, four lights: the lamps of 12-5, 13-5, 14-5 and 15-3 ligh
       const k = (window as unknown as Win).__k11; k.playLevel(lv); k.storyStop(); k.freeze(false); k.clearFoes(); k.godMode(true); const { P, L } = k.petWorld(), D = L.s2.dark[0]; k.teleport(D[0] + 24); k.step(10, {}); k.drawOnce(); const l = L.s2.lamps || [], first = l.filter((q) => q.go).length;
       for (const q of l) { k.place(q.x - 20, q.y - P.h); k.step(14, { right: true }); } k.step(1, { right: false }); k.freeze(true); return { light: L.s2.light, n: l.length, first, lit: l.filter((q) => q.go).length };
     }, id);
-    seen.push(r.light!); expect(r.n, `${id}: lamps`).toBeGreaterThan(5); expect(r.first, `${id}: dark at first`).toBeLessThan(4); expect(r.lit, `${id}: lit when he has passed them all`).toBeGreaterThan(r.n * 0.8);
+    seen.push(r.light!); expect(r.n, `${id}: lamps`).toBeGreaterThan(5); if (r.light === 'moon') expect(r.first, 'the moon shines from the start').toBe(r.n); else expect(r.first, `${id}: dark at first`).toBeLessThan(4); expect(r.lit, `${id}: lit when he has passed them all`).toBeGreaterThan(r.n * 0.8);
   }
   expect(new Set(seen).size).toBe(4); expect(errors).toEqual([]);
 });
