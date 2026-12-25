@@ -2,7 +2,7 @@
 it. What they do is in index.html (PAST MOM'S BEDTIME, THE TOYS); here is where they stand. They run on the toy frame of Christmas World 4:
 every dx is columns from where the piece starts, every h rows over the floor; `bank` and `way` are the robot's footholds."""
 from shapes import seen, gold, sh
-from toys_w4 import toy, top, pit, wall
+from toys_w4 import toy, top, pit, wall, level
 
 # ---- WHAT ONLY THIS CITY HAS, between the toys (T4.city): first an easy one (more=0), later a longer one (more=1)
 def city(a, style, more=0):
@@ -53,6 +53,12 @@ def tube2(a):                   # two tubes, the second on a sink in the middle;
     x = a.c; a.g(x, x + 8); pit(a, x + 9, x + 41); a.g(x + 42, x + 47)
     a.cand([[x + 11 + 2 * k, 9 - k // 2] for k in range(6)] + [[x + 30 + 2 * k, 6 + k // 2] for k in range(6)]); a.foe(x + 17, r=4, fly=True); a.foe(x + 35, r=5, fly=True)
     toy(a, 'tube', x, 48, tubes=[{'dx': 5, 'h': 1.1, 'out': [[[8.5, .5], [24, 3]]]}, {'dx': 24, 'h': 3.9, 'stand': 0, 'out': [[[27.5, 3.2], [41, .12], [43, .12]]]}], hold=84, melt=8.2, bank=[0, 9], way=[['pad', 0], ['pad', 1], ['at', 42, 47, 0]])
+def tuberun(a):                 # one long squirt over the whole alley, and it melts behind him: run, and hop over what lives in it
+    x = a.c; a.g(x, x + 8); pit(a, x + 9, x + 79); a.g(x + 80, x + 86)
+    P = [[8.5, .5], [22, 3.2], [34, 1.2], [48, 5], [60, 2], [70, 3.4], [79, .12], [81, .12]]
+    a.cand([[x + 14, 8], [x + 18, 7], [x + 22, 6], [x + 28, 8], [x + 34, 9], [x + 40, 6], [x + 46, 4], [x + 50, 4], [x + 56, 6], [x + 62, 8], [x + 67, 7], [x + 71, 7], [x + 76, 9]])
+    a.foe(x + 30, r=4, fly=True); a.foe(x + 45, r=2, fly=True); a.foe(x + 63, r=5, fly=True)
+    toy(a, 'tube', x, 87, tubes=[{'dx': 5, 'h': 1.1, 'out': [P]}], hold=110, melt=7.4, calm='FOAMED!', bank=[0, 9], way=[['pad', 0], ['at', 80, 86, 0]])
 def tube3(a, golden=True):      # which end? The back end lifts the nozzle: over the wall. The front end holds it flat: to a little island, a golden one and a tube back up
     x = a.c; a.g(x, x + 8); pit(a, x + 9, x + 31); a.g(x + 32, x + 41); wall(a, x + 32, x + 35, 7)
     a.cand([[x + 11 + 3 * k, 8 - k] for k in range(6)] + [[x + 33, 3], [x + 35, 3], [x + 38, 9]])
@@ -69,6 +75,10 @@ def wave2(a):                   # across the bay on a rubber duck: hop over six,
     x = a.c; a.g(x, x + 7); pit(a, x + 8, x + 41); a.g(x + 42, x + 52); wall(a, x + 42, x + 46, 5)
     a.cand([[x + 14 + 3 * k, 8] for k in range(6)] + [[x + 34, 7], [x + 37, 5], [x + 40, 4], [x + 43, 5], [x + 45, 5], [x + 49, 9]])
     toy(a, 'wave', x, 53, duck=1, drift=[[8.4, .3], [29, .3]], path=[[29, .3], [33, 1.6], [38, 5.3], [38.2, 5.3]], low=2, pw=4, per=50, board=[4, 0], bank=[0, 8], way=[['pad', 0], ['at', 42, 47, 5]])
+def duck2(a):                   # and on, on the next duck: a longer way, and a higher wall
+    x = a.c; a.cps.append([x + 2, 12]); a.g(x, x + 7); pit(a, x + 8, x + 51); a.g(x + 52, x + 60); wall(a, x + 52, x + 55, 8)
+    a.cand([[x + 13 + 4 * k, 8 if k % 2 else 9] for k in range(7)] + [[x + 42, 7], [x + 45, 5], [x + 48, 3], [x + 53, 2], [x + 55, 2], [x + 58, 9]]); a.foe(x + 24, r=5, fly=True)
+    toy(a, 'wave', x, 61, duck=1, drift=[[8.4, .3], [37, .3]], path=[[37, .3], [42, 2.4], [48, 8.3], [48.2, 8.3]], low=2, pw=4, per=46, board=[4, 0], bank=[0, 8], way=[['pad', 0], ['at', 52, 56, 8]])
 def wave3(a, golden=True):      # two waves with two counts: the first one up to the pool on the roof, where the little ones push him back; and the golden one is only close when the first is highest
     x = a.c; a.g(x, x + 24); wall(a, x + 18, x + 25, 6); pit(a, x + 26, x + 36); a.g(x + 37, x + 46); wall(a, x + 37, x + 39, 10); a.g(x + 25, x + 25)
     a.cand([[x + 7, 8], [x + 10, 6], [x + 13, 3], [x + 20, 4], [x + 28, 3], [x + 31, 1], [x + 34, 0], [x + 38, 0], [x + 42, 8], [x + 44, 9]])
@@ -90,6 +100,16 @@ def zip3(a, golden=True):       # two of them: the second one starts over the ga
     sh(a, x + 10, x + 11, top(4)); a.cand([[x + 10, 9], [x + 13, 9], [x + 16, 9], [x + 19, 9], [x + 24, 6], [x + 27, 4], [x + 30, 2], [x + 36, 0], [x + 38, 0], [x + 42, 9]])
     if golden: gold(a, x + 10, 6)
     toy(a, 'zip', x, 46, zips=[{'path': [[8.2, .05], [24, .05]]}, {'path': [[15.5, 1.6], [17.5, 1.6], [34, 9.6]]}], turn=12, calm='ZIPPED!', bank=[0, 8], way=[['pad', 0], ['pad', 1], ['at', 35, 39, 10]], hop=1)
+
+def fort(a):                    # the fort itself: two rides up, each to a landing of pillows, twenty rows over the street; and one long ride all the way down
+    x = a.c; a.g(x, x + 7); pit(a, x + 8, x + 29); a.g(x + 30, x + 43); wall(a, x + 30, x + 43, 10); pit(a, x + 44, x + 65); a.g(x + 66, x + 79); wall(a, x + 66, x + 79, 20); pit(a, x + 80, x + 119); a.g(x + 120, x + 127)
+    a.cand([[x + 11 + 3 * k, 9 - int(k * 1.4)] for k in range(7)] + [[x + 34, -1], [x + 37, -1], [x + 40, -1]] + [[x + 47 + 3 * k, -1 - int(k * 1.4)] for k in range(7)] + [[x + 70, -11], [x + 73, -13], [x + 76, -11]] + [[x + 84 + 3 * k, -9 + int(k * 1.45)] for k in range(12)])
+    seen(a, x + 74, top(20) - 4, 'candle'); a.foe(x + 20, r=1, fly=True); a.foe(x + 56, r=-9, fly=True); a.foe(x + 98, r=-5, fly=True); a.foe(x + 109, r=1, fly=True)
+    a.cps += [[x + 32, top(10)], [x + 68, top(20)]]
+    toy(a, 'zip', x, 36, zips=[{'path': [[8.2, .05], [30, 9.95]]}], calm='ZIPPED!', bank=[0, 8], way=[['pad', 0], ['at', 30, 36, 10]], hop=1, quilt=[[30, 43, 10]])
+    toyr(a, 'zip', x + 36, 36, top(10), zips=[{'path': [[8.2, .05], [30, 9.95]]}], calm='ZIPPED!', bank=[0, 8], way=[['pad', 0], ['at', 30, 36, 10]], hop=1, quilt=[[30, 43, 10]])
+    toyr(a, 'zip', x + 72, 56, top(20), zips=[{'path': [[8.2, .05], [48, -19.9]]}], calm='ALL THE WAY DOWN!', bank=[0, 8], way=[['pad', 0], ['at', 49, 55, -20]], hop=1)
+    level(a, x, x + 127)
 
 # ---- 5 THE POP-UP BOOK: what she says comes true
 def book1(a, visible=None):     # safe: one word, one jump on the page corner, one bridge
@@ -119,6 +139,13 @@ def spark2(a):                  # corners now, and two of the wires end in the a
     x = a.c; a.g(x, x + 9); pit(a, x + 10, x + 36); a.g(x + 37, x + 44)
     N = {'a': [8, 1.1], 'b': [13, 3.2], 'c': [18, 7.4], 'x': [23, 8.4], 'd': [18.5, 1.4], 'e': [24, 3.2], 'f': [29, 7], 'y': [29.5, .9], 'h': [35.5, 1.6]}; _wirecand(a, x, [N[k] for k in 'abdefh'])
     toy(a, 'spark', x, 45, nodes=N, wires=[['a', 'b'], ['b', 'c'], ['b', 'd'], ['c', 'x'], ['d', 'e'], ['e', 'f'], ['e', 'y'], ['f', 'h']], cut=['x', 'y'], pick={'e': 1}, start='a', calm='ZAPPED!', bank=[0, 10], way=[['at', 37, 44, 0]])
+def sparklong(a):               # one long ride over the whole city: four corners, three wires that end in the air, and two loops
+    x = a.c; a.cps += [[x + 2, 12], [x + 105, 12]]; a.g(x, x + 9); pit(a, x + 10, x + 101); a.g(x + 102, x + 109)
+    N = {'a': [8, 1.1], 'b': [13, 3.2], 'c': [18, 7.4], 'x': [23, 8.4], 'd': [18.5, 1.4], 'e': [24, 3.2], 'f': [29, 6.4], 'y': [29.5, .9], 'l1': [34, 5.4], 'l2': [39, 7], 'l3': [39.6, 9.4], 'l4': [36.4, 10.8], 'l5': [33.4, 9.2], 'l6': [35, 6.6], 'g': [45, 5],
+         'h': [51, 9], 'i': [58, 9.6], 'j': [65, 4], 'z': [55, 1], 'h2': [50, 2], 'k': [70, 4], 'm': [75, 8], 'w': [80, 8.8], 'n': [75.6, 1.4], 'o': [81, 2.2], 'r1': [86, 6], 'r2': [90, 9.4], 'r3': [87.4, 11], 'r4': [84.6, 9], 'r5': [88, 5.6], 'q': [94, 4], 't': [100.5, 1.6]}
+    P = 'a b d e f l1 l2 l3 l4 l5 l6 g h i j k n o r1 r2 r3 r4 r5 q t'.split(); _wirecand(a, x, [N[k] for k in P], 1); seen(a, x + 106, 8, 'candle')
+    W = list(zip(P, P[1:])) + [('b', 'c'), ('c', 'x'), ('e', 'y'), ('g', 'h2'), ('h2', 'z'), ('k', 'm'), ('m', 'w')]
+    toy(a, 'spark', x, 110, nodes=N, wires=[list(w) for w in W], cut=['x', 'y', 'z', 'w'], pick={'e': 1, 'g': 1}, start='a', calm='ZAPPED!', bank=[0, 10], way=[['at', 102, 109, 0]])
 def spark3(a, golden=True):     # the way out is behind a door, and its switch is on a loop: round once, through the switch, and then high
     x = a.c; a.g(x, x + 9); pit(a, x + 10, x + 40); a.g(x + 41, x + 48)
     N = {'a': [8, 1.1], 'b': [13, 2.6], 'c': [17, 7.6], 'd': [18.5, .9], 'e': [24, 2.4], 's': [24.5, 5.6], 'r': [18.5, 4.2], 'x': [29.5, .9], 'g': [22.5, 8.4], 'p': [27, 9.6], 'j': [28, 6.6], 'i': [33, 7], 'k': [39.5, 1.6]}; _wirecand(a, x, [N[k] for k in 'abdesr']); _wirecand(a, x, [N[k] for k in 'cgjik'])
@@ -145,6 +172,8 @@ def glass3(a, golden=True):     # the full glass, not one drop: up, down, and tw
     toy(a, 'glass', x, 55, tap=4, pot=35, need=3, top=9, steps=[[8, 13, 2], [10, 13, 4], [22, 24, 2]], pipes=[[20.5, .9, -1, 210, 0], [31, .9, -1, 170, 60]], calm='SPLASHED!', bank=[0, 37], way=[['pad', 0], ['at', 38, 47, 9]])
 def granny(a):
     x = a.c; a.g(x, x + 13); toy(a, 'granny', x, 14, at=9, calm='SHHH!', bank=[0, 10], way=[['at', 11, 14, 0]])
+def party(a, w, kids=0):        # the last stretch of the bonus and of the secret: fireworks (and every Kinan of the last minute)
+    x = a.c; a.g(x, x + w - 1); toy(a, 'party', x, w, bank=[0, w], way=[['at', w - 6, w, 0]], **({'kids': 1} if kids else {})); return x
 
 # ---- 8 A MOMENT AGO: his own echo holds the buttons
 def echo1(a):                   # safe: one button, one door that shuts when he lets go

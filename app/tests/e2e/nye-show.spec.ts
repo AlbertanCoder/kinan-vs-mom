@@ -27,6 +27,18 @@ test('SKIP and a tap work in a film', async ({ page }) => {
   await page.waitForTimeout(900); await page.locator('#nyCv').click({ position: { x: 60, y: 60 } }); await expect.poll(() => page.evaluate(() => (window as unknown as Win).__nye.filmState()?.i)).toBe(1);
   await page.locator('#nySkip').click(); await expect.poll(() => page.evaluate(() => (window as unknown as Win).__nye.filmState())).toBeNull();
 });
+test('whoever still hammers JUMP from the game before never skips a scene, and a calm press does', async ({ page }) => {
+  await open(page); await page.evaluate(() => { void (window as unknown as Win).__nye.film('ending'); });
+  for (let k = 0; k < 16; k++) { await page.keyboard.press('Space'); await page.waitForTimeout(150); }
+  expect(await page.evaluate(() => (window as unknown as Win).__nye.filmState()?.i)).toBe(0);
+  await page.waitForTimeout(1000); await page.keyboard.press('Space'); await expect.poll(() => page.evaluate(() => (window as unknown as Win).__nye.filmState()?.i)).toBe(1);
+});
+test('the story starts before the map: the opening plays on the first visit, and not on the next', async ({ page }) => {
+  await open(page); const nye = (o: object) => page.evaluate((q) => { const n = (window as unknown as { __nye: { set: (o: object) => void; lite: (v: boolean) => void; screen: (o: object) => void } }).__nye; n.set(q); n.lite(true); n.screen({}); }, o);
+  await nye({}); await expect.poll(() => page.evaluate(() => (window as unknown as Win).__nye.filmState()?.i)).toBe(0);
+  await page.locator('#nySkip').click(); await expect(page.locator('#owHost .km-canvas')).toBeVisible({ timeout: 60_000 });
+  await nye({ open: 1 }); await expect(page.locator('#owHost .km-canvas')).toBeVisible({ timeout: 60_000 }); expect(await page.evaluate(() => (window as unknown as Win).__nye.filmState())).toBeNull();
+});
 for (const lite of [false, true]) test(`the fireworks${lite ? ' on a weak device' : ''}: flashes, sparks, Laggy's late boom, and it ends by itself`, async ({ page }) => {
   const errors = await open(page);
   const r = await page.evaluate((low) => {
