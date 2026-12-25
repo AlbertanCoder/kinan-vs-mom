@@ -447,10 +447,10 @@ class Level:
                 lips = [q for q in A.get('solid', []) if any(l[0] is self.acts[k] and q[0] == l[1] and q[2] == l[3] and q[3] - q[1] == l[4] - l[2] and q[3] < 8 for l in self.lips)]   # and no ledge he cannot jump to on the side of a wall (xmas.py lintel)
                 assert len(lips) == sum(l[0] is self.acts[k] for l in self.lips), (self.id, k, lips)
                 if lips: A['solid'] = [q for q in A['solid'] if q not in lips]
-        else:   # Worlds 12 to 15: no present past the finish either (2026-12-26)
+        else:   # Worlds 12 to 15: no present past the finish either: a brick (2026-12-26)
             for A in d['areas']:
-                G = A.get('tiles', {}).get('gift')
-                if G and A.get('goal'): G[:] = [g for g in G if g[0] <= A['goal']['col']]
+                G = A.get('tiles', {}).get('gift'); past = [g for g in G or [] if A.get('goal') and g[0] > A['goal']['col']]
+                if past: G[:] = [g for g in G if g not in past]; A['tiles'].setdefault('brick', []).extend(g[:2] for g in past)
         s = json.dumps(d, indent=None, separators=(', ', ': '))
         s = s.replace('"@H', '@H')
         import re
