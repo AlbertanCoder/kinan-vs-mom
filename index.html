@@ -28571,6 +28571,20 @@ TR_ART.lrt = {
     }), x, y); glowDisc(x + 1, y + 27, 26, 'rgba(255,244,190,.7)', 0.8);
   }
 };
+/* water in a hole, from side to side: y0 its surface */
+function trWater(q, cx, y0, C) { const x0 = trX(q, q.d.hole[0]) - cx, w = (q.d.hole[1] - q.d.hole[0] + 1) * T; trR(C[0], x0, y0, w, 300 - y0); trR(C[1], x0, y0 + 12, w, 300 - y0 - 12); for (let x = 0; x < w; x += 8) { const s = Math.round(Math.sin((x + frame * 0.9) / 13) * 1.6); trR(C[0], x0 + x, y0 - 2 + s, 8, 5); trR('#ffffff', x0 + x, y0 - 2 + s, 8, 1); } for (let i = 0; i < 12; i++) trR('rgba(255,255,255,.35)', x0 + (i * 53) % (w - 10), y0 + 8 + (i * 11) % 26, 7, 1); }
+/* 4-4 THE FOUNTAINS: a jet that is up carries him on its foam; before it comes, bubbles */
+TR_ART.jets = {
+  ghost: true,
+  mid(q, cx) { trWater(q, cx, 206, ['#7ee4ee', '#3fbcd8']); for (const m of q.pads) { const x = m.x + m.w / 2 - cx; trR(TR_OUT, x - 9, 228, 18, 6); trR('#c9ced6', x - 8, 229, 16, 4); trR('#ffffff', x - 8, 229, 16, 1); } },
+  pad(m, x, y, q) {
+    const w = m.w, c = x + w / 2;
+    if (m.off) { if (m.u > 190 || m.u < 30) for (let k = 0; k < 6; k++) { const f = (frame * 1.4 + k * 9) % 26; trDisc('#ffffff', c + Math.sin(k * 2.4) * 12, 226 - f, 1.5 + k % 2); } return; }
+    for (const [a, col] of [[w / 2 - 8, '#5ad0e4'], [w / 2 - 12, '#a8ecf6'], [w / 2 - 17, '#ffffff']]) if (a > 0) trR(col, c - a, y + 4, a * 2, 228 - y); for (let k = 0; k < 7; k++) { const f = (frame * 3 + k * 23) % Math.max(8, 224 - y); trR(k % 2 ? '#3fbcd8' : '#ffffff', c - 11 + (k * 7) % 22, 226 - f, 2, 6); }
+    for (let k = 0; k <= 5; k++) trDisc('#1f7a9c', x + k * w / 5, y + 6 + (k % 2) * 2, 6.5); for (let k = 0; k <= 5; k++) trDisc(k % 2 ? '#d8f8fc' : '#ffffff', x + k * w / 5, y + 5 + (k % 2) * 2 + Math.sin(frame / 5 + k) * 0.8, 5.5); trR('#ffffff', x, y, w, 4);
+    if (frame % 3 === 0) part(m.x + rand(0, w), m.y + 6, { vx: rand(-0.9, 0.9), vy: rand(-0.6, 0.4), life: 20, size: 1, color: '#d8fbff' });
+  }
+};
 /* ===== TOYS OF CHRISTMAS WORLD 4 =====
    (2026-12-23, an outside check: "the ideas are far better than the running and jumping between them") One toy to a level,
    used three times: easy, then with something at stake, then with a thought in it. Level data: toys4: [[kind, col, row, {...}]]:
