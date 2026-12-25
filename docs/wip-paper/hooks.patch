@@ -1,0 +1,326 @@
+diff --git a/fx/paper-brawl.js b/fx/paper-brawl.js
+index 4f32761..7c5220a 100644
+--- a/fx/paper-brawl.js
++++ b/fx/paper-brawl.js
+@@ -192,5 +192,6 @@ function draw(S, L, sx, sy, A) {
+ }
+ const kept = new Map();
+ function cutOf(p) { let k = kept.get(p.c); if (!k) { k = K.cutGeo(p.c, { rim: 1, deep: 3.2, glow: 0.16 }); kept.set(p.c, k); } return k; }
+-return { open, draw, get x() { return X; }, close() { if (X) { X.st.bin(); X = null; K.uni.gScale.value = 0.022; K.rimMat.uniforms.w.value = 0.004; K.rimMat.uniforms.c.value.set(CREAM); } } };
++return { F_, L_, B_, F2, WIN, flat, boards, bunny, taxi, linHills, cloudCard, fence, star, moon, fire, lava, planets, beam, wallTex, open, draw, get x() { return X; },   /* (the first line: the furniture, for the levels too) */
++   close() { if (X) { X.st.bin(); X = null; K.uni.gScale.value = 0.022; K.rimMat.uniforms.w.value = 0.004; K.rimMat.uniforms.c.value.set(CREAM); } } };
+ };
+diff --git a/fx/paper.js b/fx/paper.js
+index fce101b..f779b0f 100644
+--- a/fx/paper.js
++++ b/fx/paper.js
+@@ -25,7 +25,7 @@ gl.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true
+    games only. What it came to is kept: the pixels until the game is closed, the rest for some days (index.html, paperSlow). */
+ let res = 1, slow = 0, seen = 0; try { res = clamp(Number(sessionStorage.getItem('kinan-paper-res')) || 1, 0.5, 1); } catch (e) { res = 1; }
+ function pace(ms, forced) {
+-  if ((navigator.webdriver && !forced) || ms > 250 || document.hidden) return; if (++seen < 40) return; slow = slow ? slow * 0.96 + ms * 0.04 : ms; if (seen < 110) return; seen = 60;
++  if ((navigator.webdriver && !forced) || ms > 200 || document.hidden || G.rest) return; ms = Math.min(ms, 60); if (++seen < 40) return; slow = slow ? slow * 0.96 + ms * 0.04 : ms; if (seen < 110) return; seen = 60;
+   const saver = G.idle ? G.idle > 28 : slow > 31 && slow < 35.6;   /* an iPhone saving its battery shows 30 pictures a second on purpose: that is not slow */
+   if (slow <= 21 || saver && slow < 37) return; seen = 0; slow = 0;
+   if (res > 0.72 || res > 0.5 && G.lv < 2) { res = Math.max(0.5, res * 0.82); try { sessionStorage.setItem('kinan-paper-res', String(res)); } catch (e) { slow = 0; } } else G.slower();
+@@ -71,11 +71,12 @@ class Batch {
+   at(x, y, z, ry = 0, s = 1, rx = 0, rz = 0) { this.st.push([this.m.clone(), this.s]); this.m.multiply(new T.Matrix4().compose(V(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), V(s, s, s))); this.s *= s; return this; }
+   up() { const q = this.st.pop(); this.m = q[0]; this.s = q[1]; return this; }
+   grain(px, am) { this.px = px; this.am = am; return this; }
+-  quad(a, b, c, d, col, ao) {   /* counter-clockwise seen from outside */
+-    const i = this.p.length / 3, k = rgb(col), s = this.s, u = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * s, w = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) * s, P = [a, b, c, d].map((q) => this.v.set(q[0], q[1], q[2]).applyMatrix4(this.m).toArray());
+-    const x1 = P[1][0] - P[0][0], y1 = P[1][1] - P[0][1], z1 = P[1][2] - P[0][2], x2 = P[2][0] - P[0][0], y2 = P[2][1] - P[0][1], z2 = P[2][2] - P[0][2]; let nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2; let l = Math.hypot(nx, ny, nz); if (l < 1e-5) { const x3 = P[3][0] - P[0][0], y3 = P[3][1] - P[0][1], z3 = P[3][2] - P[0][2]; nx = y2 * z3 - z2 * y3; ny = z2 * x3 - x2 * z3; nz = x2 * y3 - y2 * x3; l = Math.hypot(nx, ny, nz); if (l < 1e-5) { ny = l = 1; nx = nz = 0; } } nx /= l; ny /= l; nz /= l;
+-    const ee = [[0, 0], [u, 0], [u, w], [0, w]];
+-    for (let j = 0; j < 4; j++) { const f = ao ? ao[j] : 1; this.p.push(P[j][0], P[j][1], P[j][2]); this.n.push(nx, ny, nz); this.c.push(k[0] * f, k[1] * f, k[2] * f); this.e.push(...(this.flat ? [50, 50, 9e3, 9e3] : [ee[j][0], ee[j][1], u, w])); this.q.push(this.px * s, this.am); }
++  quad(a, b, c, d, col, ao) {   /* counter-clockwise seen from outside (no little lists in here: a level is made of fifty thousand of these) */
++    const p = this.p, o = p.length, i = o / 3, k = rgb(col), s = this.s, M = this.m.elements, u = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * s, w = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) * s;
++    for (let j = 0; j < 4; j++) { const q = j === 0 ? a : j === 1 ? b : j === 2 ? c : d, x = q[0], y = q[1], z = q[2]; p.push(M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[2] * x + M[6] * y + M[10] * z + M[14]); }
++    const X = p[o], Y = p[o + 1], Z = p[o + 2], x1 = p[o + 3] - X, y1 = p[o + 4] - Y, z1 = p[o + 5] - Z, x2 = p[o + 6] - X, y2 = p[o + 7] - Y, z2 = p[o + 8] - Z; let nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2, l = Math.hypot(nx, ny, nz);
++    if (l < 1e-5) { const x3 = p[o + 9] - X, y3 = p[o + 10] - Y, z3 = p[o + 11] - Z; nx = y2 * z3 - z2 * y3; ny = z2 * x3 - x2 * z3; nz = x2 * y3 - y2 * x3; l = Math.hypot(nx, ny, nz); if (l < 1e-5) { ny = l = 1; nx = nz = 0; } } nx /= l; ny /= l; nz /= l;
++    for (let j = 0; j < 4; j++) { const f = ao ? ao[j] : 1; this.n.push(nx, ny, nz); this.c.push(k[0] * f, k[1] * f, k[2] * f); if (this.flat) this.e.push(50, 50, 9e3, 9e3); else this.e.push(j === 1 || j === 2 ? u : 0, j > 1 ? w : 0, u, w); this.q.push(this.px * s, this.am); }
+     if (ao && ao[0] + ao[2] < ao[1] + ao[3]) this.i.push(i + 1, i + 2, i + 3, i + 1, i + 3, i); else this.i.push(i, i + 1, i + 2, i, i + 2, i + 3); return this;
+   }
+   tri(a, b, c, col) { const i = this.p.length / 3; this.quad(a, b, c, c, col); this.i.length -= 3; for (let j = i * 4; j < i * 4 + 16; j += 4) { this.e[j] = this.e[j + 1] = 50 + j; this.e[j + 2] = this.e[j + 3] = 9e3; } return this; }
+@@ -172,7 +173,8 @@ function stage(o) {
+   const dir = V(...o.from).normalize(), ticks = [];
+   return { sc, cam, sun, hemi, dome, dir, ticks, o, tick(f) { ticks.push(f); },
+     shine(x, y, z) { const q = r * 2 / n; x = Math.round(x / q) * q; z = Math.round(z / q) * q; sun.target.position.set(x, y, z); sun.position.set(x + dir.x * 700, y + dir.y * 700, z + dir.z * 700); dome.position.copy(cam.position); eye.position.set(cam.position.x, cam.position.y + 60, cam.position.z); eye.target.position.set(x, y, z); },
+-    bin() { sc.traverse((m) => { if (m.isInstancedMesh) m.dispose(); if (m.geometry && !m.userData.k) m.geometry.dispose(); const L = m.material ? [].concat(m.material) : []; for (const q of L) if (!m.userData.k) { if (q.map && q.map !== glowT && !m.isSprite) q.map.dispose(); q.dispose(); } }); sun.shadow.map && sun.shadow.map.dispose(); } };
++    bin() { sc.traverse((m) => { if (m.isInstancedMesh) m.dispose(); if (m.geometry && !m.userData.k) m.geometry.dispose(); const L = m.material ? [].concat(m.material) : []; for (const q of L) if (!m.userData.k) { if (q.map && q.map !== glowT && !m.isSprite) q.map.dispose(); if (q.isShaderMaterial) q.dispose(); }   /* (a built-in material's program stays: the next level needs the same one, and making it takes a phone half a second) */
++      }); sun.shadow.map && sun.shadow.map.dispose(); } };
+ }
+ 
+ /* ---------- High: soft light round lamps, and the edges of the picture out of focus, like a photo of a small paper world ---------- */
+@@ -190,7 +192,7 @@ function makePost() {
+       R.setRenderTarget(full); R.render(sc, cam); down.uniforms.t.value = full.texture; down.uniforms.p.value.set(1 / pw, 1 / ph); pass(down, A[0]);
+       for (const L of [A, B]) { if (L === B) { down.uniforms.t.value = A[0].texture; down.uniforms.p.value.set(1 / A[0].width, 1 / A[0].height); pass(down, B[0]); } for (let k = 0; k < (L === B ? 2 : 1); k++) { blur.uniforms.t.value = L[0].texture; blur.uniforms.d.value.set(1 / L[0].width, 0); pass(blur, L[1]); blur.uniforms.t.value = L[1].texture; blur.uniforms.d.value.set(0, 1 / L[0].height); pass(blur, L[0]); } }
+       pass(end, null);
+-    } }; P.size(); return P;
++    }, bin() { for (const q of [full, ...A, ...B]) q.dispose(); } }; P.size(); return P;
+ }
+ function render(o = {}) {
+   if (G.lv > 1) { if (!post) post = makePost(); const u = post.end.uniforms; u.y0.value = o.y0 == null ? 0.1 : o.y0; u.y1.value = o.y1 == null ? 0.62 : o.y1; u.bl.value = o.bloom == null ? 1 : o.bloom; u.sp.value = o.speed || 0; post.draw(S.sc, S.cam); }
+@@ -211,7 +213,7 @@ function burst(x, y, z, n, cols, o = {}) { for (let k = 0; k < n && bits.length
+ function bitsStep(F, k, floor = 0.6) { for (let i = bits.length - 1; i >= 0; i--) { const p = bits[i]; p.t -= k; if (p.t <= 0) { bits.splice(i, 1); continue; } p.vy = Math.max(p.vy - p.g * k, -0.9); p.vx *= 1 - 0.03 * k; p.vz *= 1 - 0.03 * k; p.x += p.vx * k; p.y = Math.max(floor, p.y + p.vy * k); p.z += p.vz * k; if (p.y > floor + 0.1) { p.a += p.w * k; p.b += 0.12 * k; } F.put(p.x, p.y, p.z, p.s * Math.min(1, p.t / 14), p.a, p.b, 0, p.c); } }
+ 
+ const kit = { cutGeo, wordSprite, rimMat, T, G, V, Batch, cut, canvas, texOf, paper, lit, glow, flock, burst, seed, clamp, lerp, ss, CREAM, INK, rgb8, uni, PI, TAU, get clock() { return clock; } };
+-const worlds = window.KV_PAPER_WORLDS(kit), brawls = window.KV_PAPER_BRAWL(kit, worlds), rides = window.KV_PAPER_RIDES(kit);
++const worlds = window.KV_PAPER_WORLDS(kit), brawls = window.KV_PAPER_BRAWL(kit, worlds), rides = window.KV_PAPER_RIDES(kit), levels = window.KV_PAPER_LEVELS ? window.KV_PAPER_LEVELS(kit, worlds, brawls) : null;
+ 
+ /* ============================================================
+    FAMILY KART
+@@ -377,15 +379,45 @@ function kartProj(x, y, h) { const cam = kt.st.cam; pv.set(x, h + ROAD, y).apply
+ 
+ /* ---------- from the game ---------- */
+ function begin() { if (dead || !place()) return false; const t = performance.now(); pace(t - lastT); dt = clamp((t - lastT) / 1000, 0.001, 0.05); if (G.still) dt = 1 / 60; lastT = t; clock += dt; R.info.autoReset = false; R.info.reset(); uni.time.value = clock; showing(true); return true; }
+-function stop() { showing(false); if (kt) { kt.st.bin(); kt = null; } if (br) { brawls.close(); br = null; } S = null; bits.length = 0; }
++function stop() { showing(false); if (kt) { kt.st.bin(); kt = null; } if (br) { br = null; brawls.close(); } if (lv) { lv = null; levels.close(); } if (lp) { lp.bin(); lp = null; } S = null; bits.length = 0; }
++let lv = null;
++/* A LEVEL is drawn in two goes: the place behind it (layer 1) smaller and a little out of focus, like a photo of a small paper theatre, so nothing back
++   there looks like an enemy or a step; then the ground (layer 2), sharp, over it. o: dim (how much darker the place is), haze, soft (0 to 1), bloom */
++let lp = null;
++function twoPost() {
++  const quad = new T.Mesh(new T.PlaneGeometry(2, 2)), qs = new T.Scene(), qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false; qs.add(quad);
++  const rt = (n) => { const t = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: n || 0 }); t.texture.generateMipmaps = false; return t; }, bg = rt(G.lv > 1 ? 4 : 0), A = [rt(), rt()], B = [rt(), rt()], vs = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
++  const mat = (fs, un) => new T.ShaderMaterial({ vertexShader: vs, fragmentShader: 'varying vec2 u;' + fs, uniforms: un, depthTest: false, depthWrite: false, toneMapped: false });
++  const blur = mat('uniform sampler2D t;uniform vec2 d;void main(){vec3 c=min(texture2D(t,u).rgb,6.)*.227;c+=(min(texture2D(t,u+d*1.385).rgb,6.)+min(texture2D(t,u-d*1.385).rgb,6.))*.316;c+=(min(texture2D(t,u+d*3.231).rgb,6.)+min(texture2D(t,u-d*3.231).rgb,6.))*.0703;gl_FragColor=vec4(c,1.);}', { t: { value: null }, d: { value: new T.Vector2() } });
++  const show = mat('uniform sampler2D t,a,b;uniform float dim,soft,bl,gray;uniform vec4 haze;void main(){vec3 s=texture2D(t,u).rgb,m=texture2D(a,u).rgb,w=texture2D(b,u).rgb;vec3 c=mix(s,m,soft);float l=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(l),gray);c=mix(c*dim,haze.rgb,haze.a);c+=max(w-.7,0.)*bl;vec2 q=u-.5;c*=1.-dot(q,q)*.5;gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}', { t: { value: bg.texture }, a: { value: A[0].texture }, b: { value: B[0].texture }, dim: { value: 1 }, soft: { value: 1 }, bl: { value: 0.5 }, gray: { value: 0 }, haze: { value: new T.Vector4() } }); show.toneMapped = true;
++  const pass = (m, to) => { quad.material = m; R.setRenderTarget(to); R.render(qs, qc); }; let sw = 0, sh = 0, odd = false;
++  return { quad, draw(sc, cam, o) {
++    const k = G.lv > 1 ? 0.75 : 0.5, a = Math.max(2, Math.round(pw * k)), b = Math.max(2, Math.round(ph * k)); if (a !== sw || b !== sh) { sw = a; sh = b; bg.setSize(a, b); A.forEach((t) => t.setSize(a >> 1 || 1, b >> 1 || 1)); B.forEach((t) => t.setSize(a >> 3 || 1, b >> 3 || 1)); }
++    cam.layers.set(1); const sh1 = S.sun.shadow; R.shadowMap.autoUpdate = G.lv > 1; if (G.lv < 2) { odd = !odd; if (odd || !sh1.map) R.shadowMap.needsUpdate = true; }   /* Medium: the shadows are painted every second picture */
++    R.setRenderTarget(bg); R.render(sc, cam); R.shadowMap.autoUpdate = true;
++    const two = (from, L, n) => { for (let i = 0; i < n; i++) { blur.uniforms.t.value = i ? L[0].texture : from; blur.uniforms.d.value.set(1 / L[0].width, 0); pass(blur, L[1]); blur.uniforms.t.value = L[1].texture; blur.uniforms.d.value.set(0, 1 / L[0].height); pass(blur, L[0]); } };
++    two(bg.texture, A, 1); two(A[0].texture, B, 2);
++    const u = show.uniforms; u.dim.value = o.dim == null ? 1 : o.dim; u.soft.value = (o.soft == null ? 0.7 : o.soft) * (G.lv > 1 ? 1 : 0.35);   /* (the smaller picture of Medium is soft already) */
++    u.bl.value = o.bloom == null ? 0.5 : o.bloom; u.gray.value = o.gray || 0; if (o.haze) { const c = col0.set(o.haze[0]); u.haze.value.set(c.r, c.g, c.b, o.haze[1]); } else u.haze.value.set(0, 0, 0, 0);
++    const c = R.autoClear, q = R.shadowMap.autoUpdate; R.setRenderTarget(null); R.clear(); R.autoClear = false; R.shadowMap.autoUpdate = false; pass(show, null); cam.layers.set(2); R.render(sc, cam); R.autoClear = c; R.shadowMap.autoUpdate = q; cam.layers.set(0);
++  }, bin() { for (const t of [bg, ...A, ...B]) t.dispose(); quad.geometry.dispose(); blur.dispose(); show.dispose(); } };
++}
++const two = (o) => { if (!lp || lp.lv !== G.lv) { if (lp) lp.bin(); lp = twoPost(); lp.lv = G.lv; } lp.draw(S.sc, S.cam, o); };
++/* the sheet with everybody on it comes last, over the finished picture: its colours stay exactly the game's own */
++function over(sc, cam, to) { R.setRenderTarget(to || null); const c = R.autoClear, s = R.shadowMap.autoUpdate; R.autoClear = false; R.shadowMap.autoUpdate = false; R.render(sc, cam); R.autoClear = c; R.shadowMap.autoUpdate = s; }
+ let br = null, why = '', openMs = 0;
+ /* if anything ever goes wrong in here, the look of before takes over: never a black picture */
+ const safe = (f) => (a) => { if (dead) return false; try { return f(a); } catch (e) { why = String(e && e.stack || e); console.warn('paper look off: ' + why); dead = true; stop(); return false; } };
++/* one place that goes wrong costs only that level its paper look */
++const safeLv = (f) => (a) => { if (dead) return false; try { return f(a); } catch (e) { why = String(e && e.stack || e); console.warn('paper level off: ' + why); if (levels) levels.bad.add(a[0].levelId); stop(); return false; } };
+ return {
+   get dead() { return dead; }, kit, worlds,
+   kart: safe((K) => { if (!begin()) return false; if (!kt || kt.K !== K || kt.lv !== G.lv) { stop(); showing(true); const a0 = performance.now(); kartOpen(K); openMs = Math.round(performance.now() - a0); kt.lv = G.lv; } kartDraw(K); return true; }),
+   /* a fight, L its stage, th the stage's colours, (sx, sy) how far the picture shakes */
+   brawl: safe(([S1, L, th, sx, sy]) => { if (!begin()) return false; if (!br || br.id !== S1.fighters || br.L !== L || br.lv !== G.lv) { stop(); showing(true); br = { id: S1.fighters, L, lv: G.lv }; S = brawls.open(S1, L, th, { stage, hour }).st; } brawls.draw(S1, L, sx, sy, { W, H, dt, clock, bitsStep, render }); return true; }),
++  /* a level of the story: L, its colours, and what part of it is in the picture (fx/paper-levels.js) */
++  level: safeLv(([L, th, v]) => { if (!levels || !begin()) return false; hc.style.display = 'none'; if (lv && lv.L !== L && levels.again(L, th)) lv.L = L; if (lv && lv.L === L && lv.lv !== G.lv) { lv.lv = G.lv; const h = S.sun.shadow; h.mapSize.setScalar(G.lv > 1 ? 2048 : 1024); if (h.map) { h.map.dispose(); h.map = null; } } if (!lv || lv.L !== L || lv.lv !== G.lv) { stop(); showing(true); hc.style.display = 'none'; const a0 = performance.now(); if (post) { post.bin(); post = null; } lv = { L, lv: G.lv }; S = levels.open(L, th, { stage, hour }, cv).st; slow = seen = 0; levels.draw(v, { W, H, dt, clock, bitsStep, render, over, two }); openMs = Math.round(performance.now() - a0); return true; } levels.draw(v, { W, H, dt, clock, bitsStep, render, over, two }); return true; }),
++  get levelOn() { return !!lv; }, levels,
+   kartProj, stop, pace,
+   /* an empty sharp picture to draw the scores on, in the game's own measures */
+   hud() { const k = clamp(Math.ceil(pw / W), 2, 4); if (hc.width !== W * k || hc.height !== H * k) { hc.width = W * k; hc.height = H * k; } hx.setTransform(1, 0, 0, 1, 0, 0); hx.globalAlpha = 1; hx.globalCompositeOperation = 'source-over'; hx.clearRect(0, 0, hc.width, hc.height); hx.setTransform(k, 0, 0, k, 0, 0); hx.imageSmoothingEnabled = false; hx.textBaseline = 'alphabetic'; return hx; },
+diff --git a/index.html b/index.html
+index 440b632..35bcc13 100644
+--- a/index.html
++++ b/index.html
+@@ -4699,6 +4699,7 @@ function owLeave() {
+   if (window.KINAN && window.KINAN.unmount) window.KINAN.unmount();
+ }
+ function worldMapScreen(o) {
++  paperPlaces(progress.wmap ? progress.wmap.w | 0 : 1);
+   o = o || {};
+   if (!o.replay) o = Object.assign({}, clearBank(false), o);
+   /* the picture and its own ◀ ▶ PLAY buttons only: the title, Pets, the Shop and How to play are in THE MENU (2026-10-28) */
+@@ -19413,7 +19414,7 @@ function fxJudge(list, idle) {
+   return slow < 0.06 && w80 < 5.5 && !(idle > 28) ? 'easy' : 'fine';
+ }
+ function fxSample(dt, work, forced) {
+-  if (FX.pick !== 'auto' || dt <= 0 || dt > 250 || (paperFx && (kart || smash) && paperNow()) || (navigator.webdriver && !forced)) return;
++  if (FX.pick !== 'auto' || dt <= 0 || dt > 250 || (paperFx && (kart || smash || paperLvOn) && paperNow()) || (navigator.webdriver && !forced)) return;
+   FX.frames.push([dt, work]); FX.t += dt; FX.seen++;
+   if (FX.frames.length < 120 && FX.t < 3000) return;
+   const v = fxJudge(FX.frames, FX.idle); FX.frames.length = 0; FX.t = 0;
+@@ -19453,11 +19454,13 @@ function paperSlower() {
+   if (!paperTop) toast('This game now has the <b>simpler look</b>, so it runs smoothly.', 3000);
+ }
+ function paperBridge() {
+-  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kWrap: kWrap, fighterPic: fighterPic, driverPic: driverPic, crowdPics: crowdPics, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
++  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kWrap: kWrap, fighterPic: fighterPic, driverPic: driverPic, crowdPics: crowdPics, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, get rest() { return paused; }, slower: paperSlower, get shake() { return shake; }, lv3: { slope: (tx, ty, t, px) => { const g = SLOPE_GRAD[t], run = slopeRun(tx, ty, t); return (t === 10 || t === 12) ? g * run + g * (px / T) : g * run + g * (1 - px / T); } } };
+ }
++let paperAt = 0; const PAPER_LV = ['fx/paper-places.js', 'fx/paper-levels.js'];
+ function paperWarm() {
+-  if (paperP || paperNo || paperCap() < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
+-  paperP = owScripts(['fx/paper-worlds.js', 'fx/paper-brawl.js', 'fx/paper-rides.js', 'fx/paper.js']).then(() => window.KV_PAPER_THREE()).then((T) => { paperFx = window.KV_PAPER(T, paperBridge()); }).catch((e) => { paperP = null; paperNo = !!window.KV_PAPER; });
++  if (paperP || paperNo || performance.now() < paperAt || paperCap() < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
++  const lvs = store.get(PAPER_TRY, 0) === 1 && !window.KV_PAPER_LEVELS ? owScripts(PAPER_LV).catch(() => {}) : null;   /* (the levels' part missing must not take the look of the races and fights away) */
++  paperP = Promise.all([owScripts(['fx/paper-worlds.js', 'fx/paper-brawl.js', 'fx/paper-rides.js', 'fx/paper.js']), lvs]).then(() => window.KV_PAPER_THREE()).then((T) => { paperFx = window.KV_PAPER(T, paperBridge()); }).catch((e) => { paperP = null; paperNo = !!window.KV_PAPER; paperAt = performance.now() + 30000; });
+ }
+ /* a fighter as one small picture, the hat on, for the paper look to cut out; and an item. Each is made once */
+ const paperPics = new Map();
+@@ -19484,6 +19487,15 @@ const itemPic = (kind) => paperPic('item ' + kind, 12, 12, () => drawPickup(kind
+ const paperClear = () => { mainCtx.save(); mainCtx.setTransform(1, 0, 0, 1, 0, 0); mainCtx.clearRect(0, 0, cv.width, cv.height); mainCtx.restore(); };
+ /* a race or a fight that has started in one look goes on in it: never a change in the middle (only when he picks Low himself, or it can't go on) */
+ const paperFor = (o) => { if (o.look == null && o.state !== 'countdown') o.look = !!paperNow(); const X = o.look === false ? null : paperNow(); if (!X && paperFx) paperFx.stop(); return X; };
++/* THE LEVELS IN PAPER (2026-12-25, fx/paper-levels.js): Worlds 1 to 15. Only for trying it out until Shad has said yes: ?paper=1 turns it on, ?paper=0 off */
++const PAPER_TRY = 'kinan-paper-levels'; { const q = new URLSearchParams(location.search).get('paper'); if (q === '1' || q === '0') store.set(PAPER_TRY, q === '1' ? 1 : 0); }
++let paperJob = null, paperLvOn = false; const paperWorlds = {};
++const paperLevelOk = () => !!(L && P && L.levelDef && !isXmas(L.levelId) && !L.explorer && !morph && !puzzle && !builder && !kart && !smash && store.get(PAPER_TRY, 0) === 1);
++/* the places of a world come when you go there (the map asks for them ahead) */
++function paperPlaces(w) { if (store.get(PAPER_TRY, 0) !== 1 || paperCap() < 1) return; paperWarm(); if (w > 1 && w < 16 && !paperWorlds[w]) { paperWorlds[w] = 1; owScripts(['fx/places/w' + String(w).padStart(2, '0') + '.js']).catch(() => { setTimeout(() => { paperWorlds[w] = 0; }, 30000); }); } }
++/* a level that has started in one look goes on in it: it can still change while he stands at the start, never in the middle */
++function paperLevel() { if (!paperLevelOk() || L.look === false) return null; const X = paperNow(); if (!L.look) { paperPlaces(L.levelWorld | 0); if (!L.lookT) L.lookT = performance.now(); }
++  const on = X && X.levels && X.levels.has(L); if (on) L.look = true; else if (!L.look && performance.now() - L.lookT > 5000 && Math.abs(P.x - spawn.x) > 40) L.look = false; return on ? X : null; }
+ const paperNow = () => (paperFx && paperCap() > 0 && !paperFx.dead ? paperFx : null);
+ const mainCtx = ctx;
+ /* LOW: the background is painted once and stands still (a train level's city keeps rushing by: that is the level) */
+@@ -19558,6 +19570,9 @@ function picKeep(id, w, h, paint) {
+ }
+ const glowKept = new Map();
+ function glowDisc(x, y, r, color, alpha) {
++  if (paperJob && ctx === mainCtx) {   /* in the paper look a glow is real light on the card behind, not a pale disc on the sheet */
++    const m = ctx.getTransform(); if (paperJob[2].glows.length < 400) paperJob[2].glows.push(x + m.e, y + m.f, r, color, alpha == null ? 1 : alpha); ctx.globalAlpha = 1; return;
++  }
+   if (FX.hi && ctx === mainCtx) FX.hi.rec(x, y, r, color, alpha);
+   else if (bgLamps && ctx.getTransform) { const m = ctx.getTransform(), X = x + m.e, half = ctx.canvas.width / 2; if (Math.abs(X - half) < half + 20 && !bgLamps.some((q) => Math.abs(q[0] - X) < 1 && Math.abs(q[1] - y - m.f) < 1 && q[2] === r)) bgLamps.push([X, y + m.f, r, color, alpha]); }
+   if (progress.lite) {
+@@ -20446,7 +20461,7 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
+   for (let ty = y0; ty <= y1; ty++) {
+     for (let tx = x0; tx <= x1; tx++) {
+       const t = L.g[(ty + up) * L.w + tx];
+-      if (!t || which && (which === 2) !== tileLive(t) || L.pzClear && L.pzClear.has((ty + up) * L.w + tx) || L.arches && L.arches.cells.has((ty + up) * L.w + tx)) continue;
++      if (!t || (which === 3 ? paperFx.levels.mine(t) && !(t === 7 && L.sink) && !(t === 3 && L.hiddenGifts && L.hiddenGifts.has((ty + up) * L.w + tx)) : which && (which === 2) !== tileLive(t)) || L.pzClear && L.pzClear.has((ty + up) * L.w + tx) || L.arches && L.arches.cells.has((ty + up) * L.w + tx)) continue;
+       const sx = tx * T - ox, sy = ty * T - oy;
+       const cap = !solid(tx, ty - 1);
+       if (L.iceCells && t === 1 && L.iceCells.has((ty + up) * L.w + tx)) { mineIceTile(sx, sy, tx, ty, cap); continue; }   /* the Builder's ice */
+@@ -20535,7 +20550,7 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
+           ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(sx + 4, sy - 3, 2, 1); ctx.fillRect(sx + 10, sy - 3, 2, 1);
+         }
+       } else if (t === 3 && L.hiddenGifts && L.hiddenGifts.has((ty + up) * L.w + tx)) {
+-        if (solid(tx - 1, ty) || solid(tx + 1, ty) || solid(tx, ty - 1)) {   /* set in a wall or a ceiling: it wears the wall's look */
++        if (which !== 3 && (solid(tx - 1, ty) || solid(tx + 1, ty) || solid(tx, ty - 1))) {   /* set in a wall or a ceiling: it wears the wall's look */
+           if (!(th.xskin && xSkinTile(th, 1, tx, ty, sx, sy))) {
+           ctx.fillStyle = th.ground; ctx.fillRect(sx, sy, T, T);
+           ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(sx, sy + 10, T, 1); ctx.fillRect(sx, sy + 15, T, 1);
+@@ -20901,7 +20916,7 @@ function drawPlayer() {
+   ctx.scale(scaleX, scaleY);
+   ctx.translate(-8, -18);
+   /* Christmas: he turns around like everybody else there, narrow for a moment like a paper figure (Shad, 2026-12-24: "That paper feeling, I think we can do."). Only the picture: he moves, jumps and kicks as before */
+-  const tn = isXmas(L.levelId) ? xTurn(P, P.x + P.w / 2, P.face, false) : null, tk = tn && !s2face && !kpose && !P.slam && !P.dead && tn.k < 1 ? tn : null;
++  const tn = isXmas(L.levelId) || paperJob ? xTurn(P, P.x + P.w / 2, P.face, false) : null, tk = tn && !s2face && !kpose && !P.slam && !P.dead && tn.k < 1 ? tn : null;
+   if (tk) { const k = Math.round(tk.k * 16) / 16; window.__k11Draw.turn = k; ctx.translate(8 - 8 * k, 0); ctx.scale(k, 1); }
+   if ((s2face || (tk ? tk.face : P.face)) < 0) { ctx.translate(16, 0); ctx.scale(-1, 1); }
+   if (xcrawl) {
+@@ -21009,7 +21024,7 @@ function drawFoe(f) {
+   ctx.globalAlpha = Math.max(0, alpha);
+   ctx.translate(sx + (w >> 1), sy + h);
+   if (scale !== 1) ctx.scale(scale, scale);
+-  const tn = X_FOE_BACK[f.def.kind] && f.alive && !f.mini && isXmas(L.levelId) ? xTurn(f, f.x + w / 2, f.face) : null;
++  const tn = X_FOE_BACK[f.def.kind] && f.alive && !f.mini && isXmas(L.levelId) ? xTurn(f, f.x + w / 2, f.face) : paperJob && f.alive && !f.mini ? xTurn(f, f.x + w / 2, f.face, false) : null;
+   if ((tn ? tn.face : f.face) < 0) ctx.scale(-1, 1);
+   if (tn && tn.k < 1) ctx.scale(tn.k, 1);
+   xBehind = !!(tn && tn.back);
+@@ -23648,6 +23663,12 @@ function fitPicture() {
+   VW = w; VH = h; cv.width = w; cv.height = h; cv.getContext('2d').imageSmoothingEnabled = false; drawnOnce = false;
+ }
+ function draw() {
++  paperJob = null; draw0(); let on = false;
++  if (paperJob) on = !!paperFx.level(paperJob);
++  if (paperJob && !on) { paperJob = null; draw0(); }   /* (it can't: this picture once more, the old way) */
++  if (on !== paperLvOn) { paperLvOn = on; cv.style.opacity = on ? '0' : ''; }
++}
++function draw0() {
+   if (document.documentElement.classList.contains('fill') !== picFills() || fitFor !== partyNow()) fitPicture();
+   if (VW === GW && VH === GH) { drawFrame(); return; }
+   if (fitFor) { W = viewW = VW; H = viewH = VH; try { drawFrame(); } finally { W = viewW = GW; H = viewH = GH; } return; }
+@@ -23659,7 +23680,7 @@ function draw() {
+     if (!VT || L && L.explorer) drawFrame();
+     else {
+       ctx.save(); ctx.translate(0, VT); drawFrame(); ctx.restore();
+-      const g = ctx.createLinearGradient(0, 0, 0, VT); g.addColorStop(0, 'rgba(8,10,28,.78)'); g.addColorStop(1, 'rgba(8,10,28,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VT);
++      const g = ctx.createLinearGradient(0, 0, 0, VT); g.addColorStop(0, paperJob ? 'rgba(8,10,28,.26)' : 'rgba(8,10,28,.78)'); g.addColorStop(1, 'rgba(8,10,28,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VT);
+     }
+   } finally { W = viewW = GW; H = viewH = GH; camX = c0; camY = y0; }
+ }
+@@ -23671,7 +23692,7 @@ function drawBoxed() {
+   if (y > 0) { ctx.drawImage(cv, 0, GH - 2, VW, 1, 0, GH - 1, VW, y + 1); ctx.fillStyle = 'rgba(8,8,24,.35)'; ctx.fillRect(0, GH, VW, y); }
+ }
+ function drawFrame() {
+-  if (paperFx && !kart && !smash) paperFx.stop();
++  const X3 = ctx === mainCtx ? paperLevel() : null; if (paperFx && !kart && !smash && !X3) paperFx.stop();
+   if (FX.hi && (builder || kart || smash || puzzle || morph || !L || L.explorer)) FX.hi.show(false);
+   if (builder) { BE.drawBuilder(); return; }
+   if (kart) { drawKart(); return; }
+@@ -23686,7 +23707,9 @@ function drawFrame() {
+   const shy = shake > 0.2 ? Math.round(rand(-shake, shake)) : 0;
+   ctx.save();
+   ctx.translate(shx, shy);
+-  const hi = FX.hi && viewW === W ? FX.hi : null; if (FX.hi) FX.hi.show(!!hi);
++  if (X3) { paperClear(); paperJob = [L, th, { x: Math.round(camX), y: cy - VT, w: VW, h: VH, sx: shx, sy: shy, vt: VT, glows: [] }]; }
++  const hi = FX.hi && viewW === W && !X3 ? FX.hi : null; if (FX.hi) FX.hi.show(!!hi);
++  if (!X3) {   /* (in paper the sky, the place and the ground are not painted: they are there) */
+   if (hi) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); hi.sky(th, L.th ? L.th.skyKey : L.i); }   /* High: the sky is on its own sharp canvas behind this one */
+   else drawSky(L.th ? L.th.skyKey : L.i, th);
+   if (cy) { ctx.save(); ctx.translate(0, Math.round(-cy * 0.4)); }
+@@ -23699,7 +23722,8 @@ function drawFrame() {
+   if (L.authored) drawTwistsBack(th);   /* World 7: the train's rush lines, Canada Place's sails, Drizzle's storm */
+   drawAtmosphere(th);
+   if (cy) ctx.restore();
+-  if (th.tint) { ctx.fillStyle = th.tint; ctx.fillRect(0, 0, W, H); }   /* time of day washes over the scene (round-2 P14) */
++  } else if (L.authored) { if (cy) { ctx.save(); ctx.translate(0, Math.round(-cy * 0.4)); } drawTwistsBack(th); if (cy) ctx.restore(); }
++  if (th.tint && !X3) { ctx.fillStyle = th.tint; ctx.fillRect(0, 0, W, H); }   /* time of day washes over the scene (round-2 P14) */
+   if (boss === 'fight' || boss === 'intro') {
+     ctx.globalAlpha = 0.10; ctx.fillStyle = '#ffd6e6';
+     ctx.beginPath(); ctx.moveTo(W * 0.16, 0); ctx.lineTo(W * 0.40, GROUND * T); ctx.lineTo(W * 0.04, GROUND * T); ctx.fill();
+@@ -23714,9 +23738,12 @@ function drawFrame() {
+   if (xTreeB) s2TreeBack(xTreeB); else if (xcBoss()) xcBack(xcBoss());
+   whRoomBack();   /* Christmas 4-6: the party room */
+   pzBack();   /* the puzzle rooms' walls (the case room's door stands in front of the party) */
++  if (X3) paintTiles(th, Math.max(0, Math.floor(camX / T) - 1), Math.min(L.w - 1, Math.ceil((camX + viewW) / T) + 1), L.up ? Math.max(-L.up, Math.floor((camY - VT) / T)) : 0, ROWS - 1, Math.round(camX), 0, 3);
++  else {
+   if (VT) skyAbove(th, cy);
+   drawTiles(th); if (H > GH) groundBelow(th, cy);
+   if (L.look3d) drawFlat3D(th);
++  }
+   drawProps(th);
+   if (L.authored) drawAreaProps();   /* M4b: the gate arches + hose pipes of an authored level */
+   if (L.s2) drawS2Back();   /* Season 2: ladders, vines, pipes, chutes, doors */
+@@ -23756,14 +23783,14 @@ function drawFrame() {
+   if (L.mine && BE) BE.makers.weather();
+   if (cy) ctx.restore();
+   if (xTreeB) s2TreeWide(); else xcWide();
+-  drawDaylight(th);
++  if (!X3) drawDaylight(th);   /* (in paper the lamps of the place do this) */
+   if (cy) { ctx.save(); ctx.translate(0, -cy); }
+   if (hi) hi.light();   /* (before the warnings: they are never dimmed or changed) */
+   drawParticles();
+   if (L.arena) drawArenaTells();   /* B1: "!", "?", the STOMP arrow and the heart, never dimmed by a night tint */
+   if (cy) ctx.restore();
+   ctx.restore();
+-  if (!progress.lite) drawVignette(true);
++  if (!progress.lite && !X3) drawVignette(true);
+   if (hi) hi.after();
+   if (L.arena && L.arena.w10 && L.arena.w10.tearN) w10DrawTear();   /* World 10, THE TURN: the picture tears sideways */
+   if (L.authored) drawCallWindow();   /* World 8 (8-5): Milo's face on the video call while he talks */
+@@ -23798,6 +23825,7 @@ function drawCallWindow() {
+    SCREENS
+    ============================================================ */
+ function showGame(on) {
++  if (!on && paperLvOn) { if (paperFx) paperFx.stop(); paperLvOn = false; cv.style.opacity = ''; }   /* the level is over: its paper world is put away */
+   if (on) owLeave();   /* a level or a party mode takes over: the world map stops drawing */
+   document.documentElement.classList.toggle('menus', !on);
+   el.stage.hidden = !on;
+@@ -26310,7 +26338,7 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
+     for (let k = 0; k < 16; k++) { const y = 40 + (k * 41) % 150, x = W - ((tw.t * 11 + k * 131) % (W + 80)); ctx.moveTo(x, y); ctx.lineTo(x + 26 + (k % 4) * 8, y); }
+     ctx.stroke();
+   }
+-  if (tw && tw.fish) {   /* World 8, the aquarium tunnel: the water behind the glass, fish and rays going by, a shark now and then */
++  if (tw && tw.fish && !paperJob) {   /* World 8, the aquarium tunnel: the water behind the glass, fish and rays going by, a shark now and then */
+     ctx.fillStyle = 'rgba(30,110,170,.35)'; ctx.fillRect(0, 0, W, H);
+     ctx.fillStyle = 'rgba(160,220,255,.12)'; for (let k = 0; k < 6; k++) { const x = ((k * 97 - camX * 0.3) % (W + 60) + W + 60) % (W + 60) - 30; ctx.fillRect(x, 0, 10 + k % 3 * 6, H); }   /* light from above */
+     for (let k = 0; k < 9; k++) {
+@@ -26335,7 +26363,7 @@ function drawTwistsBack(th) {   /* behind the level: the train's rush lines, Can
+     }
+     ctx.strokeStyle = 'rgba(220,240,255,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(W / 2, H + 40, W * 0.62, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke(); ctx.lineWidth = 1;   /* the tunnel's glass arch */
+   }
+-  const sails = (x, base, s, tone) => {   /* Canada Place, far off: a long pier building whose roof is five soft white sails (one roofline, never spikes) */
++  const sails = (x, base, s, tone) => { if (paperJob) return;   /* Canada Place, far off: a long pier building whose roof is five soft white sails (one roofline, never spikes) */
+     const a = ctx.globalAlpha; ctx.globalAlpha = a * 0.7;
+     ctx.fillStyle = tone; ctx.beginPath(); ctx.moveTo(x, base - 7 * s);
+     for (let q = 0; q < 5; q++) { ctx.quadraticCurveTo(x + (q * 14 + 4) * s, base - 9 * s, x + (q * 14 + 7) * s, base - 16 * s); ctx.quadraticCurveTo(x + (q * 14 + 10) * s, base - 9 * s, x + (q * 14 + 14) * s, base - 7 * s); }
