@@ -12,7 +12,8 @@ const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html`;
 /* level: [the picture, the first and the last column of the test] */
 const LEVELS: Record<string, [string, number, number]> = {
   '4-1': ['underpass', 209, 244],
-  '4-2': ['snowhill', 214, 249]
+  '4-2': ['snowhill', 214, 249],
+  '4-3': ['lrt', 215, 250]
 };
 type R = { cleared: boolean; lost: number; hurts: string; noplan: number; best: number; cols: number; sec: number; none?: boolean };
 type W = Window & { __k11: any; KinanLevels: any; __trialRun: (id: string, o: object) => R };

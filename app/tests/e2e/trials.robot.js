@@ -18,7 +18,7 @@ window.__trialRun = (id, o) => {
     if (o.at && x > (tr.c1 + 1) * T && P.onGround) break;
     if (!o.blind && P.onGround && !P.dead && x > tr.c0 * T - 14 && x < (tr.c1 + 1) * T) {
       const t0 = n; press(0); if (o.seed) { const w = 6 + Math.floor(rnd() * 14); for (let i = 0; i < w; i++) if (!step(0)) break; }
-      let pl = o.seed ? k.trialPlan({ max: 1800, safe: o.safe || 9 }) : null; if (!pl) pl = k.trialPlan({ max: o.nodes || 6000 }); plans++; if (!pl) { noplan++; if (o.log) log.push('no plan at ' + Math.round(P.x) + ',' + Math.round(P.y) + ' t' + k.trial().t); for (let i = 0; i < 20; i++) step(0); if (noplan > 40) break; tIn += n - t0; continue; }
+      let pl = o.seed ? k.trialPlan({ max: 800, safe: o.safe || 9 }) : null; if (!pl) pl = k.trialPlan({ max: o.nodes || (o.seed ? 2000 : 6000) }); plans++; if (!pl) { noplan++; if (o.log) log.push('no plan at ' + Math.round(P.x) + ',' + Math.round(P.y) + ' t' + k.trial().t); for (let i = 0; i < 20; i++) step(0); if (noplan > 40) break; tIn += n - t0; continue; }
       let ks = pl.keys; if (o.log) log.push('x' + Math.round(P.x) + ' plan ' + pl.frames + ' n' + pl.n);
       if (!o.seed) { let bad = false; for (const m of ks) if (!step(m)) { bad = true; break; } if (bad) log.push('plan broke at ' + Math.round(P.x / T)); }
       else {   /* the child does the first thing of the plan up to the first landing after a jump, a little early or late, holding a little too short or too long */
@@ -33,7 +33,7 @@ window.__trialRun = (id, o) => {
     let m = 2; const w = W(); if (P.onGround) { const fx = Math.floor((P.x + P.w + 4) / T), fy = Math.floor((P.y + P.h + 4) / T), r = P.rideM, gap = r ? P.x + P.w + 4 > r.x + r.w : !w.solid(fx, fy) && !w.solid(fx, fy + 1) && !w.solid(fx, fy + 2) && !k.probe().standOn, wall = w.solid(Math.floor((P.x + P.w + 2) / T), Math.floor((P.y + P.h - 4) / T));
       if (!held[4] && (gap || wall || w.foes.some((f) => f.alive && f.x > P.x && f.x - P.x < 30 && Math.abs(f.y - P.y) < 22) || n - farAt > 150 && n % 40 < 2)) m |= 4; } else if (P.vy < 0) m |= 4;
     if (w.foes.some((f) => f.alive && f.x > P.x && f.x - P.x < 44 && Math.abs(f.y - P.y) < 26) && n % 30 < 4) m |= 8;
-    if (P.x > far) { far = P.x; farAt = n; } if (n - farAt > 320 && n % 200 < 50) m = m & 4 | 1; step(m);
+    if (P.x > far) { far = P.x; farAt = n; } if (!o.at && n - farAt > 320 && n % 200 < 50) m = m & 4 | 1; step(m);
   }
   press(0); return out();
 };

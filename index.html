@@ -28340,7 +28340,7 @@ function rideBacks(cx) {   /* the wheels, the rods and the chains, behind everyt
        swing: [col, row, len, degrees], per, ph?    hangs from (col, row) and swings
        trig: 'step' (he stands on it) or a column (he comes past it): it waits at the start of k until then, runs it once and is back after `per`
        grp, late: pads of one group start together, each `late` frames after the first one
-     things: fx 'hurt' (a heart), 'bump' (it only knocks him back), 'push' (v: pixels a frame, blows him along), 'lift' (v: carries him up); warn: [[f0, f1], ...] its picture warns
+     things: fx 'hurt' (a heart), 'bump' (it only knocks him back), 'back' (like a fall: a heart, and back to the flag), 'push' (v: pixels a frame, blows him along), 'lift' (v: carries him up); warn: [[f0, f1], ...] its picture warns
        then; tall things (cover: 1) do not see him inside a `cover` box
    One clock runs them all. It starts when he comes near and starts again when he was sent back, so what he learned stays true. On Easy it
    goes slower and the footholds are a tile wider, on Hard it goes faster. When he asks Glitchy for help the things stay away.
@@ -28406,18 +28406,21 @@ function trPre() {   /* the clock, before anything moves */
 }
 function trPost() {   /* what the things do to him */
   const q = L.tw.trial; if (!q.near || q.calm || P.dead || boss !== 'off' || L.cleared) return;
-  const hid = q.cover.some((c) => overlap(P, c));
+  const hid = q.cover.some((c) => overlap(P, c)), h = q.d.hole; if (h && q.things.length && (P.x + P.w < (h[0] + q.base) * T || P.x > (h[1] + 1 + q.base) * T)) return;   /* (what comes out of a tunnel is only there outside of it) */
   for (const m of q.things) {
     const d = m.tr; if (!m.on || d.fx === 'show' || d.cover && hid) continue;
-    const i = (d.in == null ? 2 : d.in) - (q.sim ? q.safe | 0 : 0); if (!overlap(P, { x: m.x + i, y: m.y + i, w: m.w - 2 * i, h: m.h - 2 * i })) continue;
+    const i = d.in == null ? 2 : d.in, j = q.sim && q.safe ? q.safe : 0, a = i - j - (j && Math.abs(m.dx) * 8), b = i - (j && j / 2 + Math.abs(m.dy) * 8); if (!overlap(P, { x: m.x + a, y: m.y + b, w: m.w - 2 * a, h: m.h - 2 * b })) continue;   /* (j: the careful robot keeps away from it) */
     if (d.fx === 'push') { const v = P.vx; P.vx = d.v; moveX(P); P.vx = v; }
     else if (d.fx === 'lift') { P.vy = Math.max(-(d.v || 2.2), P.vy - 1.1); P.onGround = false; P.rideM = null; }
     else if (d.fx === 'bump') { if (!(m.cd > q.f)) { m.cd = q.f + 40; P.vx = P.x + P.w / 2 < m.x + m.w / 2 ? -2.6 : 2.6; P.vy = Math.min(P.vy, -1.5); P.onGround = false; P.rideM = null; if (!q.sim) { q.bumps = (q.bumps | 0) + 1; SFX.thud(); pop(P.x - 4, P.y - 12, 'BONK!', 26, '#ffd27a'); } else q.hits++; } }
+    else if (d.fx === 'back') trSend(q, d.say);
     else if (q.art[d.fx]) q.art[d.fx](m, q);
     else trHit(q, m.x + m.w / 2);
   }
   if (q.art.post) q.art.post(q);
 }
+/* as if he had fallen into a hole: a heart, and back to the flag */
+function trSend(q, say) { if (P.inv > 0 || P.dead) return; q.hits++; if (q.sim) return; P.y = H + 60; P.vy = 0; P.rideM = null; P.onGround = false; if (say) { toastHold = 0; toast(say, 1500); } }
 function trHit(q, x) { if (P.inv > 0 || P.dead) return; q.hits++; if (!q.sim) hurt(x); }
 function trBack(cx) { const q = L.tw.trial; if (q.art.back && q.x1 - cx > -80 && q.x0 - cx < W + 80) { ctx.save(); q.art.back(q, cx); ctx.restore(); } }
 function trMid(cx) { const q = L.tw.trial; if (q.art.mid && q.x1 - cx > -80 && q.x0 - cx < W + 80) { ctx.save(); q.art.mid(q, cx); ctx.restore(); } }
@@ -28426,7 +28429,7 @@ function trClip(q) { const h = q.d.hole; if (!h) return; ctx.beginPath(); ctx.re
 function trPad(m, x, y) { const q = L.tw.trial; if (m.off && !q.art.ghost) return; ctx.save(); trClip(q); q.art.pad(m, x, y, q); ctx.restore(); }
 function trThings(cx, over) {
   const q = L.tw.trial; if (q.calm || !q.art.thing || q.x1 - cx < -160 || q.x0 - cx > W + 160) return;
-  for (const m of q.things) { if (!m.on || !!m.tr.over !== over) continue; const x = Math.round(m.x - cx), y = Math.round(m.y); if (x > W + 40 || x + m.w < -40) continue; ctx.save(); q.art.thing(m, x, y, q); ctx.restore(); }
+  for (const m of q.things) { if (!m.on || !!m.tr.over !== over) continue; const x = Math.round(m.x - cx), y = Math.round(m.y); if (x > W + 40 || x + m.w < -40) continue; ctx.save(); trClip(q); q.art.thing(m, x, y, q); ctx.restore(); }
   if (over && q.art.front) { ctx.save(); q.art.front(q, cx); ctx.restore(); }
 }
 /* the robot that knows the test of a level in Worlds 4 to 7 (2026-12-25; dev only): from where he stands it tries out waiting, walking and
@@ -28445,7 +28448,7 @@ function trPilot(o) {
   const MOVES = [[0, 6], [0, 20], [2, 5], [2, 12], [2, 26], [1, 6], [1, 14]];   /* [keys, frames]; then the jumps: [keys, frames held, frames the way is held] */
   for (const d of [2, 1]) for (const h of d === 2 ? [3, 9, 16, 30] : [6, 30]) for (const s of d === 2 ? [8, 16, 26, 99] : [16, 99]) MOVES.push([d, h, s]); MOVES.push([0, 30, 0]);
   const firm = () => {   /* letting go now, does he still come to rest well on it? */
-    const c = P.x + P.w / 2, e = c + P.vx * 5, r = P.rideM; if (r) return Math.min(c, e) > r.x + o.safe && Math.max(c, e) < r.x + r.w - o.safe;
+    const c = P.x + P.w / 2, e = c + P.vx * 5, r = P.rideM, k = r ? o.safe + Math.min(8, Math.abs(r.dx) * 5) : 0; if (r) return Math.min(c, e) > r.x + k && Math.max(c, e) < r.x + r.w - k;
     const f = Math.floor((P.y + P.h + 3) / T); return [Math.min(c, e) - o.safe / 2, Math.max(c, e) + o.safe / 2].every((x) => solid(Math.floor(x / T), f) || solid(Math.floor(x / T), f + 1) || tileAt(Math.floor(x / T), f) === 7);
   };
   const root = { s: take(), x: P.x, t: 0, up: null, keys: [] }, open = [root], seen = new Set(); let best = null, n = 0;
@@ -28537,6 +28540,35 @@ TR_ART.snowhill = {
     if (m.tr.big) { for (const [d, f, c] of [[0, 0.62, '#a0badf'], [2.2, 0.7, '#8fa8d6'], [4.1, 0.55, '#a0badf']]) trR(c, cx + Math.cos(a + d) * r * f - 3, cy + Math.sin(a + d) * r * f - 1, 6, 2); for (const d of [1, 3.3]) trR('#7a5a48', cx + Math.cos(a + d) * r * 0.72, cy + Math.sin(a + d) * r * 0.72, 5, 1);
       if (q.s.took === q.things.indexOf(m) + 1) for (const d of [0.4, 3.5]) { const X = cx + Math.cos(a + d) * (r + 2), Y = cy + Math.sin(a + d) * (r + 2); trR(TR_OUT, X - 3, Y - 3, 7, 7); trR(d < 1 ? '#c8385a' : '#3a4a8a', X - 2, Y - 2, 5, 5); } }
     else trR('#a0badf', cx + Math.cos(a) * 3 - 1, cy + Math.sin(a) * 3, 3, 1);
+  }
+};
+/* two round lamps on a post that blink one after the other (a level crossing); on: something is coming */
+function trLamps(x, y, on, foot) { trBar(x - 1, y + 8, 3, foot - y - 8, '#c9ced6', '#ffffff', '#7a8296'); trBox('#2a2e40', x - 9, y, 19, 9); for (const s of [0, 1]) { const lit = on && Math.floor(frame / 12) % 2 === s; trDisc(lit ? '#ff5a4a' : '#5a2430', x - 4.5 + s * 10, y + 4.5, 3.5); if (lit) glowDisc(x - 4 + s * 10, y + 4, 14, 'rgba(255,80,60,.7)', 0.7); } }
+/* 4-3 THE TRAIN BRIDGE */
+TR_ART.lrt = {
+  tick(q) { const u = q.t % 230; if (q.sim || Math.abs(P.x - q.x0) > 45 * T) return; if (u < 200 && Math.floor(q.t / 22) !== Math.floor((q.t - q.dt) / 22)) AudioSys.tone(880, 0.16, { type: 'triangle', vol: 0.05 }); if (u >= 75 && u - q.dt < 75) AudioSys.noise(1.6, { filter: 'lowpass', freq: 420, vol: 0.12 }); },
+  back(q, cx) {
+    const x0 = trX(q, q.d.hole[0]) - cx, x1 = trX(q, q.d.hole[1] + 1) - cx, u = q.t % 230;
+    trLine('#3a4a6c', x0, 74, x1, 74, 1); for (let x = x0 + 60; x < x1; x += 112) { trBar(x, 62, 4, 130, '#5a7ca4', '#a8c8e0', '#3a5478'); trR('#3a5478', x - 14, 68, 32, 2); trR(TR_OUT, x - 6, 74, 2, 4); trR(TR_OUT, x + 8, 74, 2, 4); }
+    if (u < 75) glowDisc(x1 - 4, 168, 10 + u * 0.5, 'rgba(255,240,180,.8)', 0.8);
+  },
+  gate(x, s) {   /* the end of the bridge: a brick house with an arch the train goes through */
+    trBox('#a85a4a', x, 118, 44, 74, '#d88a72', '#7a3a34'); for (let y = 126; y < 190; y += 6) trR('#8a4438', x, y, 44, 1); trBox('#5a6a8c', x - 3, 112, 50, 7, '#a8b8d0', '#3a4a6c');
+    trR(TR_OUT, x + 5, 142, 34, 50); trDisc(TR_OUT, x + 22, 146, 17); trR('#141a2e', x + 7, 146, 30, 46); trBox('#2f62b8', x + 6, 121, 32, 9, '#8ab8f0', '#1c4488'); tinyText(s, x + 22 - s.length * 2, 123, '#ffffff');
+  },
+  mid(q, cx) {
+    const x0 = trX(q, q.d.hole[0]) - cx, x1 = trX(q, q.d.hole[1] + 1) - cx, on = q.t % 230 < 200; this.gate(x0 - 44, 'CITY'); this.gate(x1, 'CAMPUS');
+    for (let x = x0; x < x1; x += 10) trR('#6a4a34', x + 2, 189, 6, 3); trR(TR_OUT, x0, 186, x1 - x0, 1); trR('#c4ccdc', x0, 187, x1 - x0, 2);
+    for (const c of [64, 74]) { const x = trX(q, c) - cx; for (const a of [2, 43]) trBar(x + a, 153, 3, 39, '#4a9a6a', '#a8e0b0', '#2a6a4a'); trBox('#2f8a58', x + 11, 156, 26, 9, '#8ae0a8', '#1f6040'); tinyText('SAFE', x + 16, 158, '#ffffff'); trR('#4a9a6a', x, 132, 1, 12); trR('#4a9a6a', x + 47, 132, 1, 12); trR('#8ae0a8', x, 131, 48, 1); }
+    for (const c of [51.5, 69.5, 79.5]) trLamps(trX(q, c) - cx, 128, on, 192);
+  },
+  thing(m, x, y) {
+    ctx.drawImage(trPic('lrt', 160, 43, (R, w, h) => {
+      R(TR_OUT, 3, 3, w - 3, h - 8); R('#f4eedc', 4, 4, w - 5, h - 11); R('#ffffff', 4, 4, w - 5, 1); R('#2f62b8', 4, 25, w - 5, 8); R('#7ab0ec', 4, 25, w - 5, 1); R('#1c4488', 4, 31, w - 5, 2); R(TR_OUT, 10, 0, 40, 4); R('#8a98ac', 11, 1, 38, 2); R(TR_OUT, 90, 0, 44, 4); R('#8a98ac', 91, 1, 42, 2);
+      R(TR_OUT, 0, 10, 5, 24); R('#a8d8f0', 1, 11, 4, 11); R('#ffffff', 1, 11, 1, 11); R('#fff6c0', 0, 25, 4, 5); R('#e8465a', 1, 31, 4, 2);
+      for (let k = 0; k < 6; k++) { const X = 11 + k * 24; if (k === 2 || k === 5) { R(TR_OUT, X, 8, 16, 27); R('#cfe0ee', X + 1, 9, 14, 25); R(TR_OUT, X + 7, 9, 2, 25); R('#7ab0d4', X + 2, 11, 5, 12); R('#7ab0d4', X + 9, 11, 5, 12); continue; } R(TR_OUT, X, 9, 20, 14); R('#7ab0d4', X + 1, 10, 18, 12); R('#cfeefc', X + 1, 10, 18, 2); R(['#e0a880', '#a87050', '#f0c8a4', '#8a5a40'][k % 4], X + 6, 14, 6, 6); R(['#4a2f1a', '#e8485a', '#f6c445', '#2a2430'][k % 4], X + 5, 12, 8, 3); R('#3a5a88', X + 4, 20, 10, 2); }
+      R('#2a2e40', 6, h - 7, w - 10, 3); for (const X of [18, 34, 120, 138]) { R(TR_OUT, X, h - 8, 10, 8); R('#8a90a8', X + 3, h - 6, 4, 4); }
+    }), x, y); glowDisc(x + 1, y + 27, 26, 'rgba(255,244,190,.7)', 0.8);
   }
 };
 /* ===== TOYS OF CHRISTMAS WORLD 4 =====
