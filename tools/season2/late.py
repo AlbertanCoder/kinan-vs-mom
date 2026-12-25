@@ -3,6 +3,7 @@ were lvgen.shaft (the same six floors and ladders) and all four yards lvgen.aren
 (index.html, THE BOSSES OF WORLDS 12 TO 15), and each tower goes up its own way, with the move of its world:
   frog()      12  slabs with a crawl under a low beam, broken ledges, vines at changing ends; at the top the flooded hall with its lily pads
   samurai()   13  ropes that hang down through the floors (climb, swing, let go) and a long row of monkey bars; at the top one smooth hall
+  iguana()    14  ledge over ledge, every other hop to the other side, and walls of boards to kick through; the lava rests, glows and surges; at the top the four vents
 A tower: 28 columns between two walls, the top floor at row S; s2boss.lb holds what the fight needs (columns of the act)."""
 from lvgen import GROUND
 def tower(a, look, summit, lb, S=-24, spd=None, after=None, gate=24):
@@ -46,3 +47,22 @@ def samurai(a, spd, after):
     a.boss['lb'] = {'hatch': [L0, L0 + 2]}
     canes(a, L0, [(6, 11), (14, 11), (19, 5), (13, 1), (13, -2), (5, -1), (22, -1), (24, -1), (9, -7), (12, -7), (15, -7), (18, -7), (25, -10), (18, -13), (8, -13), (13, -16), (13, -20), (22, -19), (24, -19), (5, -19)])
     a.foe(L0 + 20, r=3, fly=True); a.foe(L0 + 5, r=-15, fly=True)
+
+def iguana(a, spd, after):
+    S = -24; L0 = tower(a, 'lava', 'iguana', {'hatch': None}, S, spd, after); sol = lambda k0, r0, k1, r1: a.sol(L0 + k0, r0, L0 + k1, r1)
+    def boards(k, r):   # a wall over floor r with a door of boards in it: he kicks it in
+        sol(k, r - 6, k + 1, r - 5)
+        for c in (k, k + 1):
+            for q in range(r - 4, r): a.tile('board', L0 + c, q)
+    # hops from side to side, three rows at a time, up to floor 1
+    shelf(a, L0, 15, 20, 9); shelf(a, L0, 22, 27, 6); shelf(a, L0, 7, 13, 6); shelf(a, L0, 15, 20, 3); shelf(a, L0, 0, 27, 0)
+    # floor 1: boards to the left half, hops up it; floor 2: boards to the right half
+    boards(13, 0); shelf(a, L0, 0, 5, -3); shelf(a, L0, 0, 12, -6); shelf(a, L0, 15, 27, -6)
+    boards(13, -6); shelf(a, L0, 22, 27, -9); shelf(a, L0, 0, 12, -12); shelf(a, L0, 15, 27, -12)
+    # floor 3 to 4: hops back over
+    shelf(a, L0, 14, 19, -15); shelf(a, L0, 0, 27, -18); shelf(a, L0, 5, 10, -21)
+    # the crater hall
+    a.ladders.append([L0 + 1, S, -19]); shelf(a, L0, 0, 2, S); sol(3, S, 27, S)
+    a.boss['lb'] = {'hatch': [L0, L0 + 2], 'surge': True}
+    canes(a, L0, [(14, 11), (17, 8), (24, 5), (10, 5), (17, 2), (22, -1), (24, -1), (9, -1), (3, -4), (8, -7), (17, -7), (24, -10), (20, -13), (16, -16), (9, -13), (12, -19), (15, -19), (7, -22), (21, -19)])
+    a.foe(L0 + 11, r=-15, fly=True)

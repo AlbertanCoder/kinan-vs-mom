@@ -16275,7 +16275,7 @@ function lbEye(Q, x, y, r, k, o) {
   const pr = k === 'wide' ? Math.max(1, r - 2) : Math.max(1, r - 1);
   Q.ball([I, I, I, I, I], x + 0.5 + lx, y + 0.5 + ly, pr + 0.3, pr + 0.4); if (r >= 3 && I !== D) Q.ball([D, D, D, D, D], x + 0.5 + lx, y + 0.5 + ly, Math.max(0.8, pr - 1), pr - 0.6); Q.dot(x + lx - (r > 2 ? 1 : 0), y + ly - 1, W);
   const lid = o.lid || '#1b1220';
-  if (k === 'angry') { for (let i = -r - 1; i <= r + 1; i++) { const e = Math.round((o.near ? -i : i) * 0.55); Q.R(lid, x + i, y - r - 1, 1, Math.max(1, 2 + e)); } }
+  if (k === 'angry') { for (let i = -r - 1; i <= r + 1; i++) { const e = Math.round((o.near ? -i : i) * 0.55); for (let q = 0; q < Math.max(1, 2 + e); q++) if (i * i + (q - r - 1) * (q - r - 1) <= (r + 1.4) * (r + 1.4)) Q.dot(x + i, y - r - 1 + q, lid); if (Math.abs(i) < r) Q.dot(x + i, y - r + 1 + e, D); } }
   else if (k === 'sleepy') { for (let i = -r; i <= r; i++) Q.R(lid, x + i, y - r, 1, r + 1); Q.R(D, x - r, y + 1, r * 2 + 1, 1); }
 }
 /* ---- the engine ---- */
@@ -16287,6 +16287,7 @@ function lbMake(B, a, base) {   /* once, as the level is built: his things stand
   F.g = (c) => (base + c) * T;   /* a column of the act, in pixels */
   F.floor = B.kind === 'tide' ? B.summitY : B.floorY; F.lo = B.x0; F.hi = B.kind === 'tide' ? B.gateCol * T : B.x1;   /* the ground he fights on, from wall to gate */
   if (a.s2boss.lb && a.s2boss.lb.hatch) F.hatch = a.s2boss.lb.hatch.map((c) => base + c);
+  F.surge = !!(a.s2boss.lb && a.s2boss.lb.surge);
   LB[F.look].make(B, F, a, base);
 }
 /* a shelf or a pad of the fight that can be stood on (the level's movers carry him, moverLand). f(m): where it is this frame */
@@ -16388,6 +16389,19 @@ function lbDraw(B, ox) {
   const F = B.lb, K = LB[F.look]; if (F.hi - ox < -80 || F.lo - ox > W + 80) return;
   K.draw(B, F, ox);
   if ((B.state === 'crab' || B.state === 'fight')) s2Pips(B, K.need);
+}
+/* THE LAVA OF WORLD 14's TOWER comes up in waves: it rests, then it glows and grumbles, then it surges. On the whole as fast as a steady one */
+const LB_REST = 130, LB_GLOW = 60, LB_SURGE = 150;
+function lbSurge(B) {
+  const F = B.lb, c = LB_REST + LB_GLOW + LB_SURGE; F.sg = ((F.sg || 0) + 1) % c;
+  if (F.sg === LB_REST) { AudioSys.tone(80, 0.6, { type: 'sawtooth', vol: 0.09, slide: 90 }); lbTell(F, 'surge', '🌋 The lava comes in <b>waves</b>. When it glows, CLIMB!', 3000, 2); } else if (F.sg === LB_REST + LB_GLOW) AudioSys.noise(0.7, { filter: 'lowpass', freq: 420, vol: 0.16 });
+  return F.sg < LB_REST + LB_GLOW ? 0.2 : 2;
+}
+function lbSurgeDraw(B, ox) {   /* on the lava's own surface, in front of everything: a dark crust while it rests; glowing arrows up before it comes, and while it does */
+  const F = B.lb, y = Math.round(B.tideY), a = Math.max(0, B.x0 - ox), b = Math.min(W, B.x1 - ox); if (b <= a || y < camY - 40 || y > camY + H + 20) return;
+  if ((F.sg || 0) < LB_REST) { for (let q = Math.floor(B.x0 / 26) * 26; q < B.x1; q += 26) { const w = 12 + (q * 7) % 9, X = Math.round(q - ox + Math.sin(frame / 40 + q) * 2); if (X < a || X + w > b) continue; ctx.fillStyle = '#4a1c28'; ctx.fillRect(X, y - 1, w, 5); ctx.fillStyle = '#7a3438'; ctx.fillRect(X + 1, y - 1, w - 2, 1); } return; }
+  const go = F.sg >= LB_REST + LB_GLOW, on = go || frame % 14 < 8; ctx.fillStyle = go ? 'rgba(255,240,170,.75)' : 'rgba(255,220,110,.6)'; if (on) ctx.fillRect(a, y - 2, b - a, 3);
+  for (let q = Math.floor(B.x0 / 48) * 48 + 20; q < B.x1; q += 48) { const X = Math.round(q - ox), Y = y - 12 - (go ? (frame * 2 + q) % 14 : 0); if (X < a + 8 || X > b - 8 || !on) continue; for (let k = 0; k < 5; k++) { ctx.fillStyle = LB_OUT; ctx.fillRect(X - k - 2, Y + k * 2 - 1, 2 * k + 5, 4); } for (let k = 0; k < 5; k++) { ctx.fillStyle = go ? '#fff2b0' : '#ffb03a'; ctx.fillRect(X - k - 1, Y + k * 2, 2 * k + 3, 2); } }
 }
 /* ---- WORLD 12, the castle: THE MONSOON FROG in his flooded hall. His sticky tongue shoots at head height: lie flat (World 12's crawl) and it flies over and
    STICKS to the wall. Now it is a bridge: up on it, over the lily pads that sink under a boy who stands on them, and bounce on his head. Then he leaps to the
@@ -16670,6 +16684,116 @@ LB.samurai = {
     if (st === 'bow') { this.flower(P.x + P.w / 2 - ox, P.y - 14, F.bowT / 45); const w = Math.round(30 * F.t / F.t0); ctx.fillStyle = LB_OUT; ctx.fillRect(Math.round(x) - 17, y - 62, 34, 5); ctx.fillStyle = F.t < 40 && frame % 10 < 5 ? '#ffffff' : '#ff9ac4'; ctx.fillRect(Math.round(x) - 15, y - 61, w, 3); }
     if (st === 'friend') lbHearts(x, y - 74);
     for (const q of F.petals) { ctx.fillStyle = q.k % 2 < 1 ? '#ffb8d4' : '#ff8cb8'; ctx.fillRect(Math.round(q.x - ox), Math.round(q.y), 3, 2); ctx.fillStyle = '#ffe6f0'; ctx.fillRect(Math.round(q.x - ox), Math.round(q.y), 1, 1); }
+  }
+};
+/* ---- WORLD 14, the castle: THE LAVA IGUANA in the crater hall. He lives in four vents; a vent that glows is about to spit fire: stand beside it. He comes up out of
+   the farthest one and lobs an ember that hops over the floor: KICK it back to him (from the third round on he bats it back with his tail, a rally like football). The
+   ember he does not get cools him down ---- */
+const IG = '#2f9f86', IGD = '#1f7468', IGB = '#ffd78a', IGO = '#ff9038';
+function iguanaPic(m, pose, br) {   /* m: calm warn spit dizzy happy wide; pose: up puff spit bat; he stands in a vent: what is under y 74 is never seen */
+  return lbPic('ig' + m + pose + br, 92, 78, (Q) => {
+    const puff = pose === 'puff' ? 1 : 0, sp = pose === 'spit' ? 1 : 0, bat = pose === 'bat' ? 1 : 0, bx = 36 - bat * 2, hx = 50 + sp * 5 - puff * 3 - bat * 4, hy = 28 - puff * 2 + sp * 2 - (br ? 1 : 0);
+    const spine = (x, y, h, a) => { Q.poly(['#ffe08a', '#ffb84a', IGO, '#d85a28', '#a83a28'], [x - 3.4, y + 2, x - 2 + a * h, y - h, x + 3.4, y + 1]); };
+    /* the tail comes up behind him */
+    Q.part(() => { const t = bat ? [[20, 76, 7], [12, 58, 6], [18, 38, 5], [34, 20, 4], [58, 12, 3], [76, 16, 1.6]] : [[20, 78, 6.5], [11, 64, 5.4], [8, 50, 4.2], [14 + br * 2, 40, 3], [21 + br * 3, 36, 1.4]]; Q.limb(IGD, t); });
+    if (!bat) for (const [x, y] of [[9, 57], [7, 50], [9, 44]]) Q.dot(x, y, IGO); else for (const [x, y] of [[13, 50], [20, 36], [32, 22], [46, 15], [60, 13]]) Q.R(IGO, x, y, 3, 2);
+    /* the spines down his back */
+    Q.part(() => { for (const [x, y, h] of [[20, 64, 8], [20, 56, 9], [22, 48, 10], [26, 40, 10]]) spine(x, y, h, -0.55); });
+    /* the body, the belly glows */
+    Q.part(() => { Q.limb(IG, [[bx, 80, 18], [bx + 1, 62, 16], [hx - 9, hy + 12, 10]]); for (const [x, y, r] of [[25, 66, 2.6], [29, 57, 2.2], [24, 74, 2.4], [33, 49, 2]]) Q.ball(['#6fd8b4', '#4cc0a0', '#3fb294', '#2c8f7a', '#1f7468'], x, y, r, r * 0.8); });
+    Q.part(() => { Q.limb(IGB, [[bx + 9, 80, 11], [bx + 9, 64, 10], [hx - 4, hy + 16, 6]]); for (let k = 0; k < 6; k++) Q.ln('#e8a850', bx + 2, 52 + k * 4 + (k > 3 ? 1 : 0), bx + 17 - (k < 1 ? 2 : 0), 53 + k * 4 + (k > 3 ? 1 : 0)); }, { out: '#8a5a28' });
+    /* the dewlap: it fans out when he is cross */
+    Q.part(() => { const f = m === 'warn' || m === 'spit' ? 5 : 0; Q.poly(IGO, [hx - 6, hy + 8, hx + 9, hy + 9, hx + 7 + f, hy + 20 + f, hx, hy + 23 + f, hx - 6, hy + 17]); for (let k = 0; k < 3; k++) Q.ln('#ffd060', hx - 3 + k * 4, hy + 10, hx - 1 + k * 4 + f * 0.6, hy + 18 + f); });
+    /* the head */
+    Q.part(() => { Q.ball(IG, hx, hy, 14, 11.5); Q.ball(IG, hx + 12, hy + 3, 10.5, 7.6 + sp); });
+    Q.part(() => { for (const [x, y, h] of [[hx - 11, hy - 4, 9], [hx - 6, hy - 8, 11], [hx + 0, hy - 10, 9]]) spine(x, y, h, -0.5); });
+    Q.part(() => Q.ball(['#d8fff0', '#a8f0d8', '#6fd8b4', '#4cb89a', '#2f8f7a'], hx - 5, hy + 6, 4.4, 4.2), { out: '#1f6a5c' });   /* the big round scale on his cheek */
+    if (puff) { Q.part(() => Q.ball(['#fff0b0', '#ffd060', '#ff9a40', '#f06a30', '#c84a28'], hx + 8, hy + 7, 9.5, 8)); Q.ball(['#fff8d0', '#fff0a8', '#ffe07a', '#ffd060', '#ffb84a'], hx + 7, hy + 5, 4.4, 3.6); }
+    /* mouth */
+    if (sp) { Q.part(() => { Q.ball('#7a2030', hx + 15, hy + 7, 8, 5.4); }); Q.ball(['#ffb84a', '#ff9a3c', '#ff7a30', '#e85a28', '#c84a28'], hx + 15, hy + 9, 5, 2.6); Q.R('#ffffff', hx + 19, hy + 2, 2, 2); Q.R('#ffffff', hx + 13, hy + 2, 2, 2); }
+    else if (!puff) { const s = m === 'happy' ? 3 : m === 'dizzy' ? -1.6 : m === 'warn' ? -1 : 1; for (let x = Math.round(hx + 1); x < hx + 22; x++) { const f = (x - hx - 1) / 20, y = Math.round(hy + 6 + Math.sin(f * Math.PI) * s + (m === 'happy' ? -f * 1.5 : 0)); Q.dot(x, y, '#14524a'); Q.dot(x, y + 1, '#6fd8b4'); } if (m === 'happy') { Q.ball(['#ff9ab0', '#ff9ab0', '#ff9ab0', '#ff9ab0', '#ff9ab0'], hx + 4, hy + 5, 2.6, 1.4); Q.R('#e8486a', hx + 14, hy + 9, 4, 3); } }
+    Q.R('#14524a', hx + 19, hy - 1, 2, 1); Q.R('#14524a', hx + 15, hy - 2, 1, 1); for (const [x, y] of [[-2, -7], [3, -8], [-7, 0], [8, 6], [13, 7]]) if (!puff) Q.dot(hx + x, hy + y, '#7fe0c0');
+    /* the eye, under a ridge */
+    Q.part(() => Q.ball(IG, hx + 5, hy - 6, 6.4, 5.6)); lbEye(Q, hx + 6, hy - 6, 4, { calm: 'calm', warn: 'angry', spit: 'angry', dizzy: 'dizzy', happy: 'happy', wide: 'wide' }[m], { iris: '#e8541e', white: '#fff6d0', lid: IGD, lx: 1 });
+    /* the hands on the rim */
+    for (const x of [bx - 11, bx + 21]) Q.part(() => { Q.limb(IG, [[x < bx ? bx - 6 : bx + 13, 58, 5], [x, 65, 3.8], [x, 71, 3.2]]); for (const q of [-4, 0, 4]) Q.limb(IG, [[x, 71, 2], [x + q, 73.6, 1.5]]); });
+  });
+}
+/* a vent in the floor: a ring of dark rock with crystals. hot: 0 cold, 1 glowing, 2 about to spit */
+const iguanaVent = (hot, front) => lbPic('igvent' + hot + front, 50, 20, (Q) => {
+  const rock = hot ? '#8a4a5a' : '#6a4a78';
+  if (!front) { Q.part(() => { Q.ball(rock, 25, 12, 23, 7.5); }); Q.ball([['#3a2448'], ['#c8402a'], ['#ffb03a']][hot][0].length ? Array(5).fill(['#2a1a38', '#d84a28', '#ffc84a'][hot]) : 0, 25, 11, 17, 4.6); if (hot) Q.ball(Array(5).fill(['', '#ff8a3a', '#fff2b0'][hot]), 25, 12, 12, 3); return; }
+  Q.part(() => { for (const [x, y, r] of [[5, 13, 4.4], [12, 15.4, 4.2], [20, 16.4, 4], [28, 16.6, 4], [36, 15.6, 4.2], [44, 13, 4.4]]) Q.ball(rock, x, y, r, r * 0.8); }); if (hot) for (const x of [9, 16, 24, 32, 40]) { Q.dot(x, 14, '#ff9a4a'); Q.dot(x, 15, '#ffc870'); Q.dot(x + 1, 16, '#ff9a4a'); }
+  Q.part(() => { Q.poly(['#ffe0f0', '#ffa8d0', '#f070b0', '#b84a90', '#8a3478'], [1, 15, 3, 6, 6, 14]); Q.poly(['#ffe0f0', '#ffa8d0', '#f070b0', '#b84a90', '#8a3478'], [43, 14, 47, 5, 49, 15]); });
+});
+LB.iguana = {
+  art: iguanaPic, vent: iguanaVent,
+  need: 4, tall: 50,
+  make(B, F, a) {
+    F.movers = []; F.y = F.floor; const w = F.hi - F.lo; F.vents = [0, 1, 2, 3].map((k) => ({ x: F.lo + 44 + k * (w - 88) / 3, hot: 0, fire: 0 })); F.at = 3; F.x = F.vents[3].x; F.up = 0; F.balls = []; F.vol = 0; F.left = 0; F.rally = 0;
+  },
+  begin(B, F, again) { F.dir = -1; F.at = 3; F.x = F.vents[3].x; F.up = again ? 0 : 1; F.balls = []; for (const v of F.vents) v.hot = v.fire = 0; lbGo(F, again ? 'under' : 'hello', again ? 60 : 180); F.vol = 1; },
+  clear(B, F) { F.balls = []; for (const v of F.vents) v.hot = v.fire = 0; },
+  calm(B, F) { this.clear(B, F); F.up = Math.min(1, F.up + 0.08); F.dir = P.x > F.x ? 1 : -1; },
+  far(F) { const cx = P.x + P.w / 2; return F.vents.map((v, k) => [Math.abs(v.x - cx), k]).sort((a, b) => b[0] - a[0])[0][1]; },
+  /* which vents spit: the one nearest to him first, then others; never all four */
+  pick(F, n) { const cx = P.x + P.w / 2, o = F.vents.map((v, k) => [Math.abs(v.x - cx) + (k === F.lastV ? 60 : 0) + rand(0, 30), k]).sort((a, b) => a[0] - b[0]); F.lastV = o[0][1]; return o.slice(0, n).map((q) => q[1]); },
+  heat(B, F, r) { const t = Math.max(40, warnT([66, 60, 56, 52][r])); for (const k of this.pick(F, [1, 2, 2, 3][r])) { F.vents[k].hot = t; F.vents[k].h0 = t; } lbGo(F, 'heat', t); AudioSys.tone(140, 0.4, { type: 'sawtooth', vol: 0.06, slide: 120 }); lbTell(F, 'vent', '🌋 A vent <b>glows</b>: step off it, it is going to spit!', 2600, 2); },
+  throwIt(B, F, r) { F.balls.push({ x: F.x + F.dir * 24, y: F.floor - 40, vx: F.dir * waveV([1.7, 1.9, 2.05, 2.2][r]) * (1 + F.bats * 0.12), vy: -1.2, t: 0 }); AudioSys.noise(0.2, { filter: 'lowpass', freq: 700, vol: 0.14 }); AudioSys.tone(240, 0.16, { type: 'square', vol: 0.05, slide: -90 }); lbTell(F, 'kick', '🔥 An ember! <b>KICK</b> it back to him!', 3000, 2); },
+  tick(B, F, r) {
+    const st = F.st, cx = P.x + P.w / 2;
+    for (const v of F.vents) {
+      if (v.hot > 0 && --v.hot === 0 && st !== 'hello') { v.fire = 36; AudioSys.noise(0.5, { filter: 'lowpass', freq: 500, vol: 0.16 }); }
+      if (v.fire > 0) { v.fire--; const h = Math.min(92, (36 - v.fire) * 14); if (v.fire > 3 && lbTouch({ x: v.x - 11, y: F.floor - h, w: 22, h: h })) lbHurt(F, v.x, 'fire'); }
+    }
+    for (const b of F.balls) {
+      b.t++;
+      if (b.back) { const f = Math.min(1, ++b.n / b.len); b.x = b.x0 + (F.x + F.dir * 8 - b.x0) * f; b.y = b.y0 + (F.floor - 36 - b.y0) * f - Math.sin(f * Math.PI) * 14; if (f >= 1) { b.gone = true; this.reached(B, F, r); if (B.state === 'friend') return; } continue; }
+      b.x += b.vx; b.vy += 0.17; b.y += b.vy; if (b.y > F.floor - 6) { b.y = F.floor - 6; b.vy = Math.abs(b.x - cx) > 80 ? -2.8 : -1.9; if (b.t > 4) AudioSys.tone(170, 0.05, { type: 'triangle', vol: 0.05 }); }
+      if (P.kickT > 0 && (b.x - cx) * P.face > -6 && overlap(kickBox(), { x: b.x - 11, y: b.y - 11, w: 22, h: 22 })) {
+        b.back = true; b.n = 0; b.x0 = b.x; b.y0 = b.y; b.len = Math.max(10, Math.abs(F.x - b.x) / 6.4); SFX.thud(); sparks(b.x, b.y, 12, ['#fff2b0', '#ff9a3c', '#ffffff']); pop(b.x - 10, b.y - 18, 'KICK!', 26, '#f6c445'); continue;
+      }
+      if (lbTouch({ x: b.x - 4, y: b.y - 4, w: 8, h: 8 })) { b.gone = true; sparks(b.x, b.y, 8, ['#ffb84a', '#ff7a30']); lbHurt(F, b.x, 'ember'); }
+      else if (b.x < F.lo + 5 || b.x > F.hi - 5) { b.gone = true; sparks(b.x, b.y, 8, ['#ffb84a', '#8a4a5a']); }
+    }
+    F.balls = F.balls.filter((b) => !b.gone);
+    if (F.st !== st) return;   /* the ember reached him just now */
+    if (st === 'hello') { if (F.t <= 0) lbGo(F, 'sink', 16); }
+    else if (st === 'sink') { F.up = Math.max(0, F.up - 0.08); if (F.up <= 0 && F.t <= 0) { F.vol = [1, 1, 2, 2][r]; lbGo(F, 'under', pauseT([40, 34, 28, 24][r])); } }
+    else if (st === 'under') { if (F.t <= 0) { if (F.vol-- > 0) this.heat(B, F, r); else { F.at = this.far(F); F.x = F.vents[F.at].x; F.dir = cx < F.x ? -1 : 1; F.left = 3; lbGo(F, 'peek', Math.max(36, warnT(40))); AudioSys.tone(90, 0.3, { type: 'sawtooth', vol: 0.05, slide: 60 }); } } }
+    else if (st === 'heat') { if (F.t <= 0 && F.vents.every((v) => !v.hot && !v.fire)) lbGo(F, 'under', [26, 22, 18, 14][r]); }
+    else if (st === 'peek') { F.up = Math.min(0.42, F.n * 0.03); if (F.t <= 0) lbGo(F, 'rise', 18); }
+    else if (st === 'rise') { F.up = Math.min(1, F.up + 0.07); if (F.t <= 0) this.puff(F, r); }
+    else if (st === 'puff') { F.dir = cx < F.x ? -1 : 1; if (F.t <= 0) { F.bats = 0; F.rally = Math.max(0, [0, 0, 1, 2][r] - (tough().soft ? 1 : 0)); this.throwIt(B, F, r); lbGo(F, 'spit', 22); F.left--; } }
+    else if (st === 'spit' || st === 'watch') { if (st === 'spit' && F.t <= 0) lbGo(F, 'watch', 0); if (st === 'watch' && !F.balls.length) { if (F.left > 0) this.puff(F, r); else { F.miss++; lbGo(F, 'sink', 20); } } }
+    else if (st === 'bat') { if (F.n === 6) { F.bats++; this.throwIt(B, F, r); } if (F.t <= 0) lbGo(F, 'watch', 0); }
+    else if (st === 'dizzy') { if (F.t <= 0) lbGo(F, 'sink', 20); }
+    if (F.up > 0.3) { const top = F.floor - 46 * F.up, on = lbOn({ x: F.x - 15, y: top, w: 30, h: 46 * F.up }); if (on === 1) { P.vy = -7; P.vx = F.dir * 3; P.cuttable = false; SFX.spring(); if (st !== 'dizzy') lbTell(F, 'nostomp', '🦎 Boing! He is still hot. <b>Kick</b> his ember back to him!', 2600, 2); } else if (on === -1) P.vx = cx < F.x ? -3 : 3; }
+  },
+  puff(F, r) { lbGo(F, 'puff', Math.max(38, warnT([56, 50, 46, 42][r]))); F.t0 = F.t; AudioSys.tone(300, 0.3, { type: 'sine', vol: 0.07, slide: 260 }); },
+  reached(B, F, r) {
+    if (F.rally > 0) { F.rally--; lbGo(F, 'bat', 20); SFX.thud(); sparks(F.x + F.dir * 16, F.floor - 40, 8, ['#fff2b0', '#ff9a3c']); lbTell(F, 'rally', '⚽ He hits it back! <b>Kick it again!</b>', 2200, 2); return; }
+    this.clear(B, F); if (!lbGot(B, F, 'BONK!')) lbGo(F, 'dizzy', 64);
+  },
+  back(B, F, ox) { for (const v of F.vents) { ctx.drawImage(iguanaVent(v.fire || v.hot && v.hot < 20 && frame % 6 < 3 ? 2 : v.hot || F.up > 0 && F.vents[F.at] === v ? 1 : 0, 0), Math.round(v.x - ox) - 25, F.floor - 10); } },
+  draw(B, F, ox) {
+    const st = F.st, x = Math.round(F.x - ox), y = F.floor;
+    if (F.up > 0) {   /* he comes up out of the vent: what is still inside is not seen */
+      const m = st === 'friend' ? 'happy' : st === 'dizzy' ? 'dizzy' : st === 'puff' || st === 'bat' ? 'warn' : st === 'spit' ? 'spit' : st === 'peek' || st === 'rise' ? 'wide' : F.balls.some((b) => b.back) ? 'wide' : 'calm', pose = st === 'puff' ? 'puff' : st === 'spit' ? 'spit' : st === 'bat' ? 'bat' : 'up', br = pose === 'up' && Math.sin(frame / 15) > 0 ? 1 : 0;
+      ctx.save(); ctx.beginPath(); ctx.rect(x - 60, y - 120, 120, F.up < 1 ? 113 : 121); ctx.rect(x - 22, y - 8, 44, 9); ctx.clip(); const wob = st === 'puff' ? 1 + Math.sin(F.n / 3) * 0.02 + 0.05 * (1 - F.t / Math.max(1, F.t0)) : st === 'dizzy' ? 1 + Math.sin(F.n / 4) * 0.03 : 1; lbPut(iguanaPic(m, pose, br), x, y + Math.round((1 - F.up) * 70), 36, 74, { dir: F.dir, sx: 2 - wob, sy: wob }); ctx.restore();
+    }
+    for (const v of F.vents) {
+      const X = Math.round(v.x - ox); ctx.drawImage(iguanaVent(v.hot || v.fire || F.up > 0 && F.vents[F.at] === v ? 1 : 0, 1), X - 25, y - 11);
+      if (v.hot && st !== 'hello') { const f = 1 - v.hot / v.h0; lbLine(X, y - 6, X, y - 88, f, 12); lbBang(X + 18, y - 14); if (frame % 3 === 0) part(v.x + rand(-8, 8), y - 4, { vx: 0, vy: -1.6, life: 20, size: 2, color: '#ff9a3c', glow: true, g: 0 }); }
+      if (v.fire) { const h = Math.min(92, (36 - v.fire) * 14), k = v.fire < 8 ? v.fire / 8 : 1; for (const [c, w] of [['#c8321e', 15], ['#ff7a30', 12], ['#ffc84a', 8], ['#fff6c8', 4]]) { ctx.fillStyle = c; for (let q = 0; q < h; q += 3) { const u = q / 92, ww = (w * (1 - u * 0.55) + Math.sin(q / 6 + frame / 2) * 1.6) * k; if (ww > 0) ctx.fillRect(Math.round(X - ww + Math.sin(q / 9 - frame / 3) * 2), y - 6 - q - 3, Math.round(ww * 2), 3); } } }
+    }
+    if (st === 'puff') { lbBang(x + F.dir * 12, y - 60); const b = F.dir < 0 ? F.lo : F.hi; if (F.n > 10) { ctx.fillStyle = 'rgba(255,154,60,.35)'; for (let q = 0; q < 6; q++) { const X = F.x + F.dir * (40 + ((q * 34 + frame) % 204)); if ((X - b) * F.dir < -8) { const h = Math.abs(Math.sin((X - F.x) / 32)) * 20; ctx.fillRect(Math.round(X - ox) - 2, Math.round(y - 8 - h), 4, 4); } } } }
+    for (const b of F.balls) {   /* the ember: a ball of rock with fire in it, turning; a tail of sparks */
+      const X = b.x - ox, c = lbPic('igball' + (Math.floor(b.t / 5) % 4), 20, 20, (Q) => { const a = Math.floor(b.t / 5) % 4 * 1.571; Q.part(() => { Q.ball('#ff8a3a', 10, 10, 7.5); Q.ball(['#fff6c8', '#ffe07a', '#ffc04a', '#ff9a3c', '#f0702c'], 10 + Math.cos(a) * 2, 10 + Math.sin(a) * 2, 4.6); for (let k = 0; k < 3; k++) Q.ball('#6a3448', 10 + Math.cos(a + 1.4 + k * 1.7) * 5, 10 + Math.sin(a + 1.4 + k * 1.7) * 5, 1.9); }, { out: '#4a1c20' }); });
+      ctx.fillStyle = 'rgba(255,170,60,.22)'; ctx.beginPath(); ctx.arc(X, b.y, 14, 0, 6.284); ctx.fill(); ctx.drawImage(c, Math.round(X) - 10, Math.round(b.y) - 10); if (frame % 3 === 0) part(b.x, b.y, { vx: b.back ? F.dir : -b.vx * 0.2, vy: -0.4, life: 18, size: 2, color: b.back ? '#fff2b0' : '#ff9a3c', glow: true, g: 0 });
+      if (!b.back) lbShade(X, y - 1, 7, 0.3);
+    }
+    if (st === 'dizzy') lbStars(x + F.dir * 14, y - 62, 15); if (st === 'friend') lbHearts(x + F.dir * 10, y - 60);
   }
 };
 /*LB-END*/
@@ -18290,7 +18414,7 @@ function s2TideTick(B) {
     if (B.state === 'rise') {
       const k = clamp((B.bottom - B.tideY) / Math.max(1, B.bottom - B.stopY), 0, 1);
       if (B.tree) { B.tideY = B.bottom + 400; s2TreeTick(B); }
-      else B.tideY = Math.max(B.stopY, B.tideY - (0.56 + 0.26 * k) * (B.spd || 1) * tough().rise * (B.tries ? Math.max(0.6, 1 - 0.1 * B.tries) : 1));   /* about 20 s floor to summit: a steady climber stays ahead; a long stop and it catches up */
+      else B.tideY = Math.max(B.stopY, B.tideY - (0.56 + 0.26 * k) * (B.spd || 1) * (B.lb && B.lb.surge ? lbSurge(B) : 1) * tough().rise * (B.tries ? Math.max(0.6, 1 - 0.1 * B.tries) : 1));   /* about 20 s floor to summit: a steady climber stays ahead; a long stop and it catches up */
       if (P.onGround && P.y + P.h <= B.summitY + 1 && inShaft) { if (B.summit) { if (B.tree) { B.tree.nuts = []; s2TreeLight(B, B.tree.tiers.length - 1); Music.play('boss'); } B.state = 'crab'; B.t = 0; if (B.lb) lbStart(B, false); else s2CrabStart(B); } else { B.state = 'friend'; Music.play(L.song || 'stage'); SFX.win(); B.talkIds = B.done ? [s2Say(B.done[0], B.done[1], 3)] : []; s2AfterLines(B); } }
     }
     if (inShaft && P.y + P.h > B.tideY + 5 && !P.dead) {   /* it stings and pops him up; it never drowns him */
@@ -18466,6 +18590,7 @@ function drawS2Bosses() {
           for (let i = 0; i < 10; i++) { const gx = x0 + ((i * 53 + frame * (i % 3 + 1)) % Math.max(1, x1 - x0)), gy = top + 6 + ((i * 37 + frame) % 60); ctx.fillStyle = RS.bits[i % 2]; ctx.fillRect(gx, gy, 3, 3); }
           }
           if (B.look === 'gargoyle' && B.state === 'rise') s2GargoyleChaser(B, ox);
+          if (B.lb && B.lb.surge && B.state === 'rise') lbSurgeDraw(B, ox);
         }
       }
       if (B.crab) {
