@@ -362,7 +362,7 @@ window.KV_LOOKS.w04 = function (K) {
         P.R(OUT, -1, 6, w + 2, h - 6); P.R('#7a8cb4', 0, 7, w, h - 7); for (let y = 12; y < h; y += 5) P.R('#66789f', 0, y, w, 1); P.R('#a0b0d0', 0, 7, 2, h - 7); P.R(OUT, 6, 17, 36, h - 17); P.R('#f0ece8', 7, 18, 34, h - 18); for (let y = 25; y < h; y += 7) { P.R('#b8b4c4', 7, y, 34, 1); } for (const x of [10, 20, 30]) { P.R('#5a7ab0', x, 20, 7, 4); P.R('#a8d4f0', x, 20, 7, 1); } P.R('#8a90a8', 22, 38, 5, 2);
         P.R(OUT, -5, -1, w + 10, 12); P.R('#a85a50', -4, 6, w + 8, 4); P.R('#ffffff', -4, 0, w + 8, 6); P.R(SB, -4, 5, w + 8, 2); for (let x = -2; x < w + 2; x += 6) { P.R('#a8dcf6', x, 10, 2, 3 + Math.abs(x * 7) % 6); P.R('#f0faff', x, 10, 1, 2 + Math.abs(x * 7) % 5); } P.ln('#a86a40', 45, 22, 45, 46, 2); P.R('#d8465a', 42, 40, 6, 8);
       } },
-      { at: [221, 9, 230, 11], deco: true, m: [0, 0, 0, 0], paint(P) { S.sign(P, 100, 48, 'SLOW: SLEDS', '#c84a5a', { post: 18 }); P.R(SN, 100, 17, 52, 3); } }
+      { at: [257, 9, 266, 11], deco: true, m: [0, 0, 0, 0], paint(P) { S.sign(P, 100, 48, 'SLOW: SLEDS', '#c84a5a', { post: 18 }); P.R(SN, 100, 17, 52, 3); } }
     ]
   };
 

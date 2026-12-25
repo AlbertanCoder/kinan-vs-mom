@@ -28413,6 +28413,7 @@ function trPost() {   /* what the things do to him */
     if (d.fx === 'push') { const v = P.vx; P.vx = d.v; moveX(P); P.vx = v; }
     else if (d.fx === 'lift') { P.vy = Math.max(-(d.v || 2.2), P.vy - 1.1); P.onGround = false; P.rideM = null; }
     else if (d.fx === 'bump') { if (!(m.cd > q.f)) { m.cd = q.f + 40; P.vx = P.x + P.w / 2 < m.x + m.w / 2 ? -2.6 : 2.6; P.vy = Math.min(P.vy, -1.5); P.onGround = false; P.rideM = null; if (!q.sim) { q.bumps = (q.bumps | 0) + 1; SFX.thud(); pop(P.x - 4, P.y - 12, 'BONK!', 26, '#ffd27a'); } else q.hits++; } }
+    else if (q.art[d.fx]) q.art[d.fx](m, q);
     else trHit(q, m.x + m.w / 2);
   }
   if (q.art.post) q.art.post(q);
@@ -28506,6 +28507,36 @@ TR_ART.underpass = {
   pad(m, x, y, q) {
     const low = m.tr.low, h = 238 - y, w = m.w, C = [['#e8485a', '#ff9a90', '#a02c44'], ['#4a90d8', '#a8d4ff', '#2c5a98'], ['#e8a03c', '#ffd88a', '#a8662a'], ['#5aa86a', '#a8e0a8', '#2f6e48'], ['#8a68b8', '#c8a8ec', '#5a3f88'], ['#e4e8f0', '#ffffff', '#98a2ba']][(m.i * 2 + (low ? 1 : 0)) % 6];
     ctx.drawImage(trPic('car' + low + m.i + w, w, h, (R) => trCar(R, w, h, C, !low, m.i)), x, y); if (this.red(q)) trR('#ff8a7a', x, y + h - 19, 3, 5);
+  }
+};
+/* a kid of the neighbourhood, bundled up (12 x 17): coat, hat, one arm up */
+function trKid(x, y, coat, hat, up) {
+  trR(TR_OUT, x + 1, y + 4, 11, 11); trR(coat, x + 2, y + 5, 9, 8); trR('rgba(255,255,255,.3)', x + 2, y + 5, 9, 1); trR('#3a3f66', x + 3, y + 13, 3, 4); trR('#3a3f66', x + 7, y + 13, 3, 4);
+  trR(TR_OUT, x + 2, y - 3, 9, 9); trR('#f0c8a4', x + 3, y, 7, 5); trR(hat, x + 2, y - 3, 9, 4); trR('#ffffff', x + 5, y - 5, 3, 2); trR(TR_OUT, x + 4, y + 2, 1, 1); trR(TR_OUT, x + 7, y + 2, 1, 1);
+  trR(coat, x - 1, up ? y - 1 : y + 6, 3, 7); trR('#f4f1e8', x - 1, up ? y - 3 : y + 12, 3, 2);
+}
+/* 4-2 SNOWBALL HILL: big snowballs take him along to the foot of the hill, small ones only push */
+TR_ART.snowhill = {
+  roll(m, q) { if (P.inv > 0) return; trHit(q, m.x + m.w / 2); if (!q.sim && !P.dead) { q.s.took = q.things.indexOf(m) + 1; pop(P.x - 12, P.y - 16, 'ROLLED UP!', 40, '#ffffff'); } },
+  reset(q) { q.s.took = 0; },
+  tick(q) {
+    const m = q.things[(q.s.took | 0) - 1]; if (!m || q.sim) return;
+    if (!m.on || P.dead) { q.s.took = 0; if (!P.dead) { P.vy = -3; P.vx = -1.5; sparks(P.x + 5, P.y + 8, 18, ['#ffffff', '#c4d6f0']); AudioSys.noise(0.3, { filter: 'lowpass', freq: 900, vol: 0.12 }); } return; }
+    P.x = m.x + m.w / 2 - P.w / 2; P.y = m.y + 10; P.vx = 0; P.vy = 0; P.inv = Math.max(P.inv, 40); if (frame % 4 === 0) part(m.x + 20, m.y + 40, { vx: rand(0, 1), vy: -0.8, life: 18, size: 2, color: '#ffffff' });
+  },
+  mid(q, cx) {
+    const go = (q.t % 230) < 50, x = trX(q, 241) - cx, hop = go ? Math.round(Math.abs(Math.sin(q.t / 5)) * 2) : 0;
+    trKid(x + 2, 79 - hop, '#d8465a', '#3f7ac8', go); trKid(x + 20, 79 - (go ? 2 - hop : 0), '#e0a03c', '#8a58b8', !go);
+    trR(TR_OUT, x - 2, 88, 38, 9); trR('#c4d8f0', x - 1, 89, 36, 7); for (let k = 0; k < 4; k++) { trR('#ffffff', x + k * 9, 89, 8, 2); trR('#a0badf', x + k * 9 + 8, 89, 1, 7); }
+    for (const [c, r] of [[223, 10], [232, 8]]) { const a = trX(q, c) - cx; trR('#8fa8d6', a, r * T, 2, 32); trR('#8fa8d6', a + 30, r * T, 2, 32); trR('rgba(60,80,140,.25)', a + 2, r * T, 28, 32); }
+    const s = trX(q, 215) - cx; trBar(s + 14, 160, 3, 32, '#a87850', '#d8a878', '#6a4a30'); trBox('#e8f2ff', s - 4, 144, 40, 18, '#ffffff', '#a0badf'); tinyText('ROLL IT', s + 2, 147, '#4a6ab0'); tinyText('DOWN', s + 8, 154, '#d8465a');
+  },
+  thing(m, x, y, q) {
+    const r = m.w / 2, cx = x + r, cy = y + r + (m.u < 50 && m.tr.big ? Math.round(Math.sin(q.t / 3)) : 0), a = -m.x / r;
+    trDisc(TR_OUT, cx, cy, r + 1); trDisc('#a0badf', cx, cy, r); trDisc('#dfeafa', cx - r * 0.08, cy - r * 0.1, r * 0.9); trDisc('#ffffff', cx - r * 0.2, cy - r * 0.26, r * 0.62);
+    if (m.tr.big) { for (const [d, f, c] of [[0, 0.62, '#a0badf'], [2.2, 0.7, '#8fa8d6'], [4.1, 0.55, '#a0badf']]) trR(c, cx + Math.cos(a + d) * r * f - 3, cy + Math.sin(a + d) * r * f - 1, 6, 2); for (const d of [1, 3.3]) trR('#7a5a48', cx + Math.cos(a + d) * r * 0.72, cy + Math.sin(a + d) * r * 0.72, 5, 1);
+      if (q.s.took === q.things.indexOf(m) + 1) for (const d of [0.4, 3.5]) { const X = cx + Math.cos(a + d) * (r + 2), Y = cy + Math.sin(a + d) * (r + 2); trR(TR_OUT, X - 3, Y - 3, 7, 7); trR(d < 1 ? '#c8385a' : '#3a4a8a', X - 2, Y - 2, 5, 5); } }
+    else trR('#a0badf', cx + Math.cos(a) * 3 - 1, cy + Math.sin(a) * 3, 3, 1);
   }
 };
 /* ===== TOYS OF CHRISTMAS WORLD 4 =====
