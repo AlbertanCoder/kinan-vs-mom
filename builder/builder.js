@@ -157,10 +157,12 @@ function builderMenu() {
   el.stageLbl.textContent = 'BUILDER MODE';
   delConfirm = -1;
   const all = G.progress.builds || [], list = all.filter((b) => (b.folder || 'work') === bFolder), full = all.length >= BMAXN, practice = all.filter((b) => b.practice)[0];
+  /* "New level" stands above his levels: under them it was on the second page as soon as there was one */
+  const make = full ? '' : '<div class="bnew' + (list.length ? ' bnewt' : '') + '"><b>New level</b>' + BSIZE_NAMES.map((s) => '<button class="btn' + (s[0] === 'medium' ? ' go' : '') + '" type="button" data-new="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>';
   showScreen(
-    scrHead('bBack', 'Builder <small>Build it. Play it. Make it harder.</small>', KP.button()) +
+    scrHead('bBack', 'Builder <small' + (list.length || !/work|done/.test(bFolder) ? ' class="bsub"' : '') + '>Build it. Play it. Make it harder.</small>', KP.button()) +
     '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + ' (' + (f[0] === 'worlds' ? WD.worlds().length : f[0] === 'party' ? PT.count() : f[0] === 'learn' ? FM.count() : all.filter((b) => (b.folder || 'work') === f[0]).length) + ')</b></button>').join('') + '</div>' +
-    (bFolder === 'worlds' ? WD.listHtml() : bFolder === 'party' ? PT.listHtml() : bFolder === 'learn' ? (bookMake(), FM.listHtml()) : (list.length ? '<ul class="buildgrid">' + list.map((b) => {
+    (bFolder === 'worlds' ? WD.listHtml() : bFolder === 'party' ? PT.listHtml() : bFolder === 'learn' ? (bookMake(), FM.listHtml()) : (list.length ? make + '<ul class="buildgrid">' + list.map((b) => {
       const k = all.indexOf(b);
       return '<li class="bcard"><canvas width="180" height="60" data-thumb="' + k + '" aria-hidden="true"></canvas>' +
         '<input class="bname" data-k="' + k + '" maxlength="24" value="' + escAttr(b.name) + '" aria-label="Level name">' +
@@ -170,7 +172,7 @@ function builderMenu() {
     }).join('') + '</ul>'
       : '<p class="lede mid bempty">' + uiImg('brick') + (bFolder === 'done' ? 'No finished levels yet. When a level is ready, press ✅ Move to Finished on it.' : (all.length ? 'Nothing in here right now.' : 'No levels yet. Make your first one!')) + '</p>') +
     (full ? '<p class="tiny">' + BMAXN + ' levels is the most: delete one to make another.' + (practice ? ' <button class="btn ghost" type="button" id="bTourGo">Show me how</button>' : '') + '</p>'
-      : '<div class="bnew"><b>New level</b>' + BSIZE_NAMES.map((s) => '<button class="btn' + (s[0] === 'medium' ? ' go' : '') + '" type="button" data-new="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>' +
+      : (list.length ? '' : make) +
         '<div class="bnew bcopy"><b>Or copy a stage</b><select id="bCopyPick" aria-label="Story stage to copy">' + copyableStages().map((i) => '<option value="' + i + '">' + escAttr(stageName(i) + ' · ' + LV[i].place) + '</option>').join('') +
         '</select><button class="btn" type="button" id="bCopyGo">Copy it</button><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>'))
   );
@@ -1494,7 +1496,11 @@ function lessonWon(b) {
     '.xsay{display:none;background:#2b2d5a;border-radius:6px;padding:5px 8px;font-size:13px;flex:none}.bpanel .xsay.show{display:block}' +
     '.xrow{position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 5px;padding:8px 10px;min-height:48px;background:#1c1f42;border:2px solid var(--panel2);border-radius:8px;color:var(--text);font:inherit;cursor:pointer}.xrow b,.xrow small{display:block}.xrow small{font-size:12px;color:var(--dim);line-height:1.25}.xrow.locked .xsw{opacity:.35}' +
     '.xsw{flex:none;width:38px;height:22px;border-radius:11px;background:#3a3d66;position:relative}.xsw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}.xsw.on{background:var(--mint)}.xsw.on::after{left:19px}' +
-    '.bwon{color:var(--gold)}.bhard{color:#ff9a7a}.heavyask{max-width:420px;margin:auto;text-align:center}.bcard .nw{display:none}@media (max-height:500px) and (min-width:480px){.bcard .nw{display:inline}.bcard .wd{display:none}.screen .buildgrid{grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:6px}.bcard{display:grid;grid-template-columns:112px 1fr;gap:3px 8px;padding:6px;align-content:start}.bcard canvas{grid-row:1/3}.bcard .bcardbtns{grid-column:1/-1;gap:3px}.bcard .bcardbtns .btn{padding-left:4px;padding-right:4px;white-space:nowrap;margin:0}}' +
+    /* on a phone the folders are low, one line of words each, and "New level" above a list is one row: the first page is for what is IN the folder */
+    '.screen .bnewt{margin:0;gap:8px}.screen .bnewt>b{min-width:0}.screen .bnewt+.buildgrid{margin-top:0}' +
+    '@media (max-height:500px) and (min-width:560px),(max-width:640px) and (orientation:portrait) and (max-height:700px){.screen .scrhead h1.title .bsub{display:none}}@media (max-height:500px) and (min-width:560px),(max-width:640px) and (orientation:portrait){.screen .bktabs.bfolders{display:flex;flex-wrap:wrap;gap:6px}.screen .bfolders .bktab{flex:1 1 auto;min-height:40px;padding:2px 6px 5px}.screen .bfolders .bktab b{font-size:clamp(12.5px,1.78vw,15px);white-space:nowrap}.screen .bnewt .btn{min-height:42px}}' +
+    '@media (max-width:640px) and (orientation:portrait){.screen .bfolders .bktab{padding:2px 4px 5px}.screen .bfolders .bktab b{font-size:clamp(12px,3.3vw,14px)}.screen .bnewt{gap:6px}.screen .bnewt>b{min-width:100%}.screen .bnewt[class] .btn{flex:1 1 auto;padding:4px 6px 7px;font-size:14px}}' +
+    '.bwon{color:var(--gold)}.bhard{color:#ff9a7a}.heavyask{max-width:420px;margin:auto;text-align:center}.bcard .nw{display:none}@media (max-height:500px) and (min-width:480px),(max-height:700px) and (max-width:640px) and (orientation:portrait){.bcard .nw{display:inline}.bcard .wd{display:none}.screen .buildgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:6px}.bcard{display:grid;grid-template-columns:112px 1fr;gap:3px 8px;padding:6px;align-content:start}.bcard canvas{grid-row:1/3}.bcard .bcardbtns{grid-column:1/-1;gap:3px}.bcard .bcardbtns .btn{padding-left:4px;padding-right:4px;white-space:nowrap;margin:0}}@media (max-height:700px) and (max-width:640px) and (orientation:portrait){.bcard .bcardbtns{flex-wrap:nowrap}.bcard .bcardbtns .btn{flex:1 1 auto;padding:2px 0 4px;font-size:12.5px}.bcard>.tiny{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}@media (max-height:350px) and (min-width:560px){.bcard>.tiny{display:none}.bcard canvas{grid-row:1}}' +
     '@keyframes xno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.xcard.no,.xrow.no{animation:xno .16s 2}' +
     '@media (max-height:420px){.xcard{min-height:64px}.xgrid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}}@media (prefers-reduced-motion:reduce){.xcard.no,.xrow.no{animation:none}}';
   document.head.appendChild(s);
