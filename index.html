@@ -39044,7 +39044,10 @@ function drawSmashView(cam) {
   for (const f of S.fighters) drawFighter(f);
   for (const f of S.fighters) drawFighterTag(f);
   drawSuperFx();
-  if (!inPaper) drawSinkDanger();
+  if (!inPaper) {
+    drawSinkDanger();
+    for (const f of S.fighters) if (!f.out && f.ko === 0 && sinkWet(f)) { const im = fighterImage(f); ctx.globalAlpha = 0.6; ctx.drawImage(im, Math.round(f.x + f.w / 2 - im.width / 2 - camX), Math.round(f.y + f.h - im.height)); ctx.globalAlpha = 1; }   /* whoever fell in shines through: he can still get out */
+  }
   drawParticles(); if (!inPaper) { const vw = W, vh = H; ctx.save(); ctx.setTransform(cv.width / vw, 0, 0, cv.height / vh, 0, 0); partyFall(L.air, -cam.left, 0); ctx.restore(); }
   for (const f of S.fighters) drawYouTag(f);   /* yours goes over every other name, label and effect */
   ctx.restore();
