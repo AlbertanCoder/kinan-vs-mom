@@ -5166,7 +5166,7 @@ function cutFilm() {
   wait.className = 'cutwait'; wait.textContent = '🎂'; wait.setAttribute('aria-hidden', 'true');
   cutBox.classList.add('film'); cutBox.insertBefore(wait, cutSub);
   AudioSys.init();
-  slow = setTimeout(() => me.end('failed'), 12000);   /* no first picture after 12 seconds */
+  slow = setTimeout(() => me.end('failed'), 10000);   /* no first picture after 10 seconds */
   const file = setTimeout(() => { if (!me.film) me.end('failed'); }, 6000);   /* its own file has not come at all */
   xfilmGet('intro').then((m) => {
     clearTimeout(file); if (told) return;
@@ -34421,11 +34421,13 @@ const xmasPrizeWords = (world) => XGIFTS[world].words.replace(/candles/g, 'candy
 /* THE FILMS (2026-12-24): about a minute of 3D each, in a file of its own (film/) that is fetched when it is wanted and starts nothing
    by itself. `then(how)` is called once: 'done', 'skipped' (its Skip button, Escape, B or Start on a gamepad) or 'failed' (no file,
    no 3D, too slow): then the special goes on the way it did before there were films. */
-const XFILMS = { intro: { file: 'film/opening.js', name: 'KvmOpening' }, opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
+const XFILMS = { intro: { file: 'film/opening.js', name: 'KvmOpening', alone: true }, opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
 let xfilm = null;
+/* a file that waits for nobody and that nobody waits for: the map loads while the opening plays, and a film that hangs may not hold it up */
+function xfilmAlone(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + '?v=' + window.KV_BUILD; s.async = true; s.onload = () => ok(); s.onerror = () => { s.remove(); no(new Error('could not load ' + src)); }; document.body.appendChild(s); }); }
 function xfilmGet(k) {
   const F = XFILMS[k]; if (!F) return Promise.reject(new Error('no film ' + k)); if (window[F.name]) return Promise.resolve(window[F.name]);
-  if (!F.p) F.p = owScripts([F.file]).then(() => { if (!window[F.name]) throw new Error('no ' + F.name); return window[F.name]; }).catch((e) => { F.p = null; throw e; });
+  if (!F.p) F.p = (F.alone ? xfilmAlone(F.file) : owScripts([F.file])).then(() => { if (!window[F.name]) throw new Error('no ' + F.name); return window[F.name]; }).catch((e) => { F.p = null; throw e; });
   return F.p;
 }
 function xfilmWarm(k) { if (XFILMS[k]) xfilmGet(k).then((m) => m.prepare && m.prepare({ three: XFILM3 })).catch(() => { /* the film says so itself when it is wanted */ }); }
