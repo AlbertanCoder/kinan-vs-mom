@@ -120,6 +120,7 @@ html.canfs .keys::after,html.canfs .mhint::after{content:' · F full screen'}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}   /* (white needs no blend mode: it looks the same, and a blend mode makes the whole picture be put together twice) */
 .flash.on{animation:fl .16s ease-out}
 @keyframes fl{0%{opacity:.55}100%{opacity:0}}
+.flash.soft.on{animation:flsoft .26s ease-out}@keyframes flsoft{0%{opacity:.2}100%{opacity:0}}   /* Family Brawl: a knockout or a Super, at most two in a second (smashFlash) */
 [hidden]{display:none!important}
 .pad{display:grid;grid-template-columns:1fr 1.15fr;gap:9px;touch-action:none;paint-order:stroke fill}
 .dpad,.acts{display:grid;gap:9px}
@@ -211,7 +212,7 @@ html.kartpad .pad .acts button{min-height:56px}
 #pad .acts button.slamb.held{opacity:1;background:var(--gold);color:var(--night)}
 html.sideways #pad .acts button.slamb{right:14px;bottom:calc(100% - 4px);width:clamp(46px,7.4vmin,62px);height:clamp(46px,7.4vmin,62px);font-size:18px}
 #pad.smashpad .acts button.slamb,html.kartpad #pad .acts button.slamb{display:none!important}
-.pad button.atk{background:#ff8a3d;color:var(--night);font-size:24px}.pad button.shieldb{background:#6fc8ff;color:var(--night);font-size:21px}
+.pad button.atk{background:#c81e3a;color:var(--night);font-size:24px}.pad button.shieldb{background:#6fc8ff;color:var(--night);font-size:21px}
 .pad button.pow.super{background:#fff3b0;color:var(--night);animation:specglow .8s ease-in-out infinite}
 .pad button.pow:disabled{background:var(--panel);color:var(--dim);opacity:.6;box-shadow:inset 0 0 0 2px var(--panel),inset 0 0 0 4px #22264f}
 .pad button.held{transform:translate(1px,2px) scale(.94);filter:brightness(1.3) saturate(1.15);box-shadow:inset 0 0 0 2px var(--panel),0 0 0 3px #fff3b0,0 0 14px 4px rgba(255,243,176,.6)}
@@ -10305,7 +10306,7 @@ function pop(x, y, txt, t, color, coin) {
 /* screen shake is OFF for good: on a phone even a small shake moves the whole picture 4-18 px and players
    found it violent (gift-block bumps, getting hurt). The function stays so every call site keeps working. */
 function shakeIt(n) { shake = 0; }
-function flashScreen() { if (reduced || progress.lite) return; el.flash.classList.remove('on'); void el.flash.offsetWidth; el.flash.classList.add('on'); }
+function flashScreen(soft) { if (reduced || progress.lite) return; el.flash.classList.toggle('soft', !!soft); el.flash.classList.remove('on'); void el.flash.offsetWidth; el.flash.classList.add('on'); }
 
 /* score + combo */
 function addScore(n) {
@@ -19714,7 +19715,7 @@ function paperSlower() {
   if (!paperTop) toast('This game now has the <b>simpler look</b>, so it runs smoothly.', 3000);
 }
 function paperBridge() {
-  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, fighterPic: fighterPic, driverPic: driverPic, crowdPics: crowdPics, raceCrowd: raceCrowd, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
+  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, fighterPic: fighterPic, safe: (f) => smashSafe(f), driverPic: driverPic, crowdPics: crowdPics, raceCrowd: raceCrowd, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
 }
 function paperWarm() {
   if (paperP || paperNo || paperCap() < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
@@ -23768,6 +23769,8 @@ function drawParticles() {
     } else if (p.type === 'ring') {
       ctx.strokeStyle = p.color; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(sx, sy, (1 - a) * 16 + 2, 0, 6.284); ctx.stroke();
+    } else if (p.type === 'spot') {   /* a big hit in Family Brawl: bright where it lands, gone in a moment */
+      ctx.globalAlpha = a * 0.85; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(sx, sy, p.size * (1.15 - a * 0.45), 0, 6.284); ctx.fill();
     } else if (p.type === 'heart') {   /* B1: a befriended boss's hearts */
       ctx.fillStyle = p.color;
       ctx.fillRect(sx - 2, sy - 1, 2, 2); ctx.fillRect(sx + 1, sy - 1, 2, 2); ctx.fillRect(sx - 2, sy, 5, 2); ctx.fillRect(sx - 1, sy + 2, 3, 1); ctx.fillRect(sx, sy + 3, 1, 1);
@@ -37290,6 +37293,7 @@ const SMASH_CHARS = {
 const SMASH_ORDER = ['kinan', 'shad', 'chenoa', 'mom', 'dad'];
 const SMASH_STOCKS = 3, SMASH_MAX = 5, ARENA_PAD = 6;   /* ARENA_PAD: tiles of open air past each screen edge (the blast zones) */
 const SMASH_SPOTS = [13, 7, 19, 10, 16];                 /* starting tiles across the main floor, by player slot */
+const SINK_DROPS = { flood: ['#bfe2ff', '#5fb4ff', '#fff'], frosting: ['#ff9ccc', '#fff0f7', '#fff'], mud: ['#8a5c33', '#c49565', '#5d3f26'] };
 const SMASH_BAR = 32, SMASH_ROOF = 2, SMASH_SAVE = 4;   /* above this line a jump runs out of breath; how fast somebody falls below the stage */
 const SMASH_RUN = 2.45;                                  /* top running speed before each fighter's own speed (the story's is 3) */
 /* each special's short wait, in frames (60 = 1 second) */
@@ -37507,7 +37511,7 @@ function makeFighter(who, slot, opts) {
     dmg: 0, stocks: SMASH_STOCKS, inv: 0, stun: 0, airJumps: 1, coyote: 0, cool: 0, act: null, anim: 0, squash: 0, stretch: 0,
     ko: 0, out: false, kos: 0, falls: 0, prevBottom: 0, landTile: 0, hitBy: null, lastHit: -1, cpuT: 0, cpuDir: 0, rush: 0, shield: 0, float: 0, ammo: 0,
     team: 0, meter: 0, guard: false, gHP: 100, roll: 0, move: null, hold: 0, charge: 0, cds: { side: 0, up: 0, down: 0 }, upUsed: false, lolly: 0, slip: 0, ai: null,
-    hurl: false, hang: 0, climb: 0, edge: null,   /* hurl: he flies because of a hit (only then the top of the picture is out); hang, climb: he holds on to an edge and pulls himself up */
+    hurl: false, hang: 0, climb: 0, edge: null, deep: 0, wet: false, dunk: false,   /* hurl: he flies because of a hit (only then the top of the picture is out); hang, climb: he holds on to an edge and pulls himself up */
     input: { left: false, right: false, up: false, down: false, jump: false, jumpBuf: 0, fireBuf: 0, atk: false, atkBuf: 0, shield: false }, cpu: false, peer: null, netJp: 0, netFp: 0, netAp: 0
   }, opts || {});
 }
@@ -37526,7 +37530,7 @@ function placeFighter(f, fromTop) {
   if (sink && fromTop && S && S.cam) { f.y = S.cam.top + 12; f.x = sinkSpawnX(tx, f.y) * T + 3; }   /* a sinking stage: back in from the top of the view, over a platform above the danger */
   else if (sink) f.y = groundYAt(tx, f.h, (GROUND - 1) * T);   /* a sinking stage: start on the floor */
   else f.y = fromTop ? (GROUND - 10) * T : groundYAt(tx, f.h);
-  f.vx = 0; f.vy = 0; f.stun = 0; f.act = null; f.move = null; f.charge = 0; f.hold = 0; f.guard = false; f.roll = 0; f.onGround = !fromTop; f.hurl = false; f.hang = f.climb = 0;
+  f.vx = 0; f.vy = 0; f.stun = 0; f.act = null; f.move = null; f.charge = 0; f.hold = 0; f.guard = false; f.roll = 0; f.onGround = !fromTop; f.hurl = false; f.hang = f.climb = f.deep = 0;
 }
 /* how fast a fight runs (answer 55): Normal is a quarter slower than the first version, Fast is that first version */
 const SMASH_SPEEDS = { relaxed: 0.6, normal: 0.75, fast: 1 };
@@ -37652,14 +37656,25 @@ function updateSmash() {
    Whoever falls past the edge of the stage's floor grabs it by himself, hangs on for a moment and pulls himself up: once until he stands again, and not
    when he holds away from it or DOWN. Anywhere else (a shelf, a brick, a sinking stage) he has to hold towards the edge he just missed */
 const EDGE_REACH = 17, EDGE_HANG = 9;
-const offFloor = (f) => { if (L.sink || !L.floor) return 0; const m = f.x + f.w / 2; return m < L.floor[0] * T ? 1 : m > (L.floor[1] + 1) * T ? -1 : 0; };   /* 1, -1: which way the stage is */
+const offFloor = (f) => { if (L.sink) return sinkWay(f); if (!L.floor) return 0; const m = f.x + f.w / 2; return m < L.floor[0] * T ? 1 : m > (L.floor[1] + 1) * T ? -1 : 0; };   /* 1, -1: which way the stage is */
+/* A SINKING STAGE FORGIVES TOO (2026-12-25, the review: whoever walked off its starting floor was out 4 steps later, unhurt, 18 times out of 18). With nothing
+   under him but the river, the frosting or the mud he is off the stage like on any other: 1, -1 is the way to the nearest platform. And whoever does fall in floats
+   a moment before he goes under (less long the more he is hurt), so there is time for the second jump or the up special */
+const sinkHold = (f) => clamp(74 - f.dmg * 0.5, 18, 70), sinkWet = (f) => !!L.sink && L.sink.kind !== 'lego' && f.y + f.h / 2 > L.sink.y;
+function sinkWay(f, go) {   /* (go: the way he is flying: a platform there counts first) */
+  const k = L.sink, c0 = Math.floor((f.x + f.w / 2) / T), r0 = Math.floor((f.y + f.h - 2) / T), r1 = Math.floor((k.y + (k.kind === 'lego' ? 3 * T : f.h / 2)) / T), on = (x, y) => (tileAt(x, y) === 7 || x >= 0 && x < L.w && solid(x, y)) && !solid(x, y - 1);
+  for (let x = Math.floor(f.x / T); x <= Math.floor((f.x + f.w - 1) / T); x++) for (let y = r0; y <= r1; y++) if (on(x, y)) return 0;
+  if (go) for (let d = 1; d < 8; d++) for (let y = r0 - 5; y <= r1; y++) if (on(c0 + go * d, y)) return go;
+  for (let d = 1; d < 22; d++) for (const s of f.x + f.w / 2 < AX() + GW / 2 ? [1, -1] : [-1, 1]) for (let y = r0 - 5; y <= r1; y++) if (on(c0 + s * d, y)) return s;
+  return f.x + f.w / 2 < AX() + GW / 2 ? 1 : -1;
+}
 function smashLedge(f) {
   const inp = f.input, way = inp.right && !inp.left ? 1 : (inp.left && !inp.right ? -1 : 0), off = offFloor(f), dir = way || off;
   if (!dir || f.held || f.onGround || f.stun > 0 || f.vy <= 0.3 || f.act || f.dive || inp.down) return;
   const hold = (x, y) => solid(x, y) || tileAt(x, y) === 7, near = off === dir ? EDGE_REACH : 7, over = off === dir ? 20 : 10;
   for (let r = 0; r <= near; r += near - r >= 8 || r === near ? 8 : near - r) {
     const tx = Math.floor((dir > 0 ? f.x + f.w - 1 + r : f.x - r) / T);
-    for (let ty = Math.floor((f.y - over) / T); ty * T <= f.y + f.h * 0.75; ty++) if (ty * T >= f.y - over && hold(tx, ty) && !hold(tx, ty - 1) && !solid(tx, ty - 2)) {
+    for (let ty = Math.floor((f.y - over) / T); ty * T <= f.y + f.h * 0.75; ty++) if (ty * T >= f.y - over && !(L.sink && ty * T > L.sink.y + f.h / 2) && hold(tx, ty) && !hold(tx, ty - 1) && !solid(tx, ty - 2)) {
       f.held = true; f.hang = EDGE_HANG; f.edge = { x: dir > 0 ? tx * T - f.w : (tx + 1) * T, y: ty * T, dir: dir }; f.face = dir; f.move = null; f.charge = 0; f.hurl = false; f.vx = f.vy = 0; f.airJumps = Math.max(f.airJumps, 1);
       SFX.click(); dust(dir > 0 ? f.x + f.w : f.x, ty * T, 5); pop(f.x - 4, ty * T - 14, 'GRAB!', 26, '#7be3a3'); return;
     }
@@ -37675,7 +37690,8 @@ function updateFighter(f) {
   if (f.out) return;
   if (f.away) { f.vx = 0; f.vy = 0; f.inv = Math.max(f.inv, 2); return; }   /* reconnecting: frozen and can't be hit */
   if (f.ko > 0) { f.ko--; if (f.ko === 0) { placeFighter(f, true); f.inv = 150; f.dmg = 0; f.airJumps = 1; f.upUsed = false; f.cds.up = 0; } return; }   /* back in with the double jump and the up special ready */
-  const wasGround = f.onGround;
+  const wasGround = f.onGround, side0 = f.onGround ? 0 : offFloor(f);
+  f.awayT = side0 && (side0 > 0 ? inp.left && !inp.right : inp.right && !inp.left) ? (f.awayT || 0) + 1 : 0;   /* how long he has held away from the stage (useSpecial) */
   for (const k in f.cds) if (f.cds[k] > 0) f.cds[k]--;
   f.cool = Math.max(f.cds.side, f.cds.up, f.cds.down);
   if (inp.atkBuf > 0) inp.atkBuf--;
@@ -37710,20 +37726,23 @@ function updateFighter(f) {
   }
   if (f.climb > 0) { f.climb = f.onGround || f.stun > 0 ? 0 : f.climb - 1; if (f.climb > 0 && f.y + f.h <= f.edge.y + 1) f.vx = f.edge.dir * Math.max(1.7, f.vx * f.edge.dir); }   /* over the edge and onto the stage */
   if (f.onGround || f.stun === 0 && f.vy >= 0) f.hurl = false;   /* the hit is over: from here on he falls or jumps by himself */
-  if (f.onGround) { f.coyote = 7; f.airJumps = f.float > 0 ? 2 : 1; f.upUsed = false; f.held = false; f.shot = 0; if (Math.abs(f.vx) > 0.4) f.anim += Math.abs(f.vx) * 0.045; }
+  if (f.onGround) { f.coyote = 7; f.airJumps = f.float > 0 ? 2 : 1; f.upUsed = false; f.held = f.dunk = false; f.shot = 0; if (Math.abs(f.vx) > 0.4) f.anim += Math.abs(f.vx) * 0.045; }
   else if (f.coyote > 0) f.coyote--;
   if (control && inp.jumpBuf > 0 && !f.move) {
     if (f.coyote > 0) { f.vy = JUMP_V * c.jump * (f.rush > 0 ? 1.08 : 1); f.coyote = 0; inp.jumpBuf = 0; f.stretch = 8; SFX.jump(); dust(f.x + 5, f.y + f.h, 3); }
     else if (f.airJumps > 0 && f.vy > -2.4) { f.vy = AIR_JUMP_V * c.jump; f.airJumps--; f.hurl = false; inp.jumpBuf = 0; f.stretch = 7; SFX.djump(); sparks(f.x + 5, f.y + f.h - 1, 6, ['#f6c445', '#fff']); }
   }
   const moon = L.moon ? 0.62 : 1, grav = (f.vy < 0 ? (inp.jump && f.stun === 0 ? GRAV_HOLD : GRAV_TAP) : GRAV_FALL) * moon;   /* (moon: one of his own stages) */
+  if (f.act && f.act.kind === 'slam' && (sinkWet(f) || f.y + f.h > (L.sink ? L.sink.y + 2 * T : GROUND * T) + 10)) f.act = null;   /* a slam that missed the stage lets go: he can still come back */
   if (f.act && f.act.kind === 'slam' && f.act.phase === 'drop') f.vy = 9;
   else if (f.act && f.act.rise > 0) { f.act.rise--; }   /* an up special carries you up for a moment */
   else {
     f.dive = f.stun === 0 && !f.onGround && f.vy > 0.6 && inp.down && !(f.float > 0) && !f.act;   /* DOWN while falling: a quick drop */
     f.vy = Math.min(f.float > 0 ? 1.6 : MAX_FALL * moon * (f.dive ? 1.25 : 1), f.vy + grav * (f.dive ? 2.1 : 1));   /* the balloon slows a fall */
-    if (!L.sink && f.stun === 0 && !f.dive && f.y + f.h > GROUND * T + 6) f.vy = Math.min(f.vy, SMASH_SAVE);   /* below the stage he falls slower: there is time for the second jump and the up special */
+    if (!(L.sink && L.sink.kind !== 'lego') && f.stun === 0 && !f.dive && f.y + f.h > (L.sink ? L.sink.y : GROUND * T) + 6) f.vy = Math.min(f.vy, SMASH_SAVE);   /* below the stage he falls slower: there is time for the second jump and the up special */
   }
+  const wet = sinkWet(f); if (wet && f.vy > -1) { if (!f.wet && f.vy > 2) { SFX.pop(); sparks(f.x + f.w / 2, L.sink.y, 9, SINK_DROPS[L.sink.kind]); } if (!f.dunk) { f.dunk = true; f.held = false; f.airJumps = Math.max(1, f.airJumps); } f.vy = f.vy * 0.5 + clamp((3 + f.deep * 0.13 - (f.y + f.h / 2 - L.sink.y)) * 0.12, -0.45, 1.2) * 0.5; f.vx *= 0.94; f.onGround = false; }   /* he bobs in it, a little deeper every moment; one more jump out of it, once until he stands again */
+  f.deep = wet ? f.deep + 1 : Math.max(0, f.deep - 0.5); f.wet = wet;
   if (!f.hurl && f.stun === 0 && f.vy < 0 && f.y < SMASH_ROOF - (L.up | 0) * T) f.vy *= 0.8;   /* nobody jumps out of the picture: high up his own jump runs out of breath */
   smashLedge(f); if (f.hang > 0) return;
   const vx0 = f.vx, vy0 = f.vy, side = moveX(f);
@@ -37765,15 +37784,15 @@ function updateFighter(f) {
   if (f.act) updateAct(f);
   /* blast zones: off the sides, too high, or into the danger below (fixed to the arena, not the moving camera) */
   const cx = f.x + f.w / 2, centre = AX() + W / 2, sink = L.sink;
-  const top = sink ? -(L.up | 0) * T - 80 : -70, bottom = sink ? (sink.kind === 'lego' ? sink.y + 3 * T : sink.y + 4) : H + 56;   /* the brick tower: below where the bricks fell away */
+  const top = sink ? -(L.up | 0) * T - 80 : -70, bottom = sink ? sink.y + 5 * T : H + 56;   /* the brick tower: below where the bricks fell away */
   /* first knock-off: tell the player how to get back (round-2 P12) */
   if (f.input === input && !S.offHint && !f.onGround && f.ko === 0 && S.state !== 'over' &&
     (Math.abs(cx - centre) > W / 2 - 30 || f.y + f.h > H - 26)) {
     S.offHint = true;
     toast(el.pad.hidden ? '💫 Off the stage? Hold <b>↑</b> and press <b>X</b>: your <b>up special</b> leaps you back!' : '💫 Off the stage? Hold <b>▲</b> and tap <b>✨</b>: your <b>up special</b> leaps you back!', 3600);
   }
-  /* in frosting, the river or mud you're out once half of you is under; once someone has won, nobody else can fall out */
-  if (S.state !== 'over' && ((sink ? (sink.kind === 'lego' ? f.y > bottom : f.y + f.h / 2 > sink.y) : f.y > bottom) || f.y + f.h < top && f.hurl || Math.abs(cx - centre) > W / 2 + 60)) smashKO(f);   /* (too high only when a hit sent him there) */
+  /* in frosting, the river or mud you're out when it has held you for too long (sinkHold); once someone has won, nobody else can fall out */
+  if (S.state !== 'over' && ((f.y > bottom || f.deep > sinkHold(f)) || f.y + f.h < top && f.hurl || Math.abs(cx - centre) > W / 2 + 60)) smashKO(f);   /* (too high only when a hit sent him there) */
 }
 function chooseAttack(f) {
   const inp = f.input, dir = inp.left && !inp.right ? -1 : (inp.right && !inp.left ? 1 : 0);
@@ -37828,6 +37847,9 @@ function useSpecial(f, dir) {
   }
   if (f.meter >= 100) { useSuper(f); return; }
   if (f.input.left && !f.input.right) f.face = -1; else if (f.input.right && !f.input.left) f.face = 1;
+  /* off the stage the up special leads back to it (2026-12-25, the review: a thumb that slides from ◀ to ▲ crosses ▶, and it flung him away, 12 times out of 12);
+     only who has really held the other way for a while goes there */
+  const home = dir === 'up' && !f.onGround && f.awayT < Math.ceil(9 * (S.rate || 1)) ? (L.sink ? sinkWay(f, Math.abs(f.vx) > 0.6 ? Math.sign(f.vx) : 0) : offFloor(f)) : 0; if (home) f.face = home;
   f.cds[dir] = SP_COOL[f.who][dir];
   f.cool = Math.max(f.cds.side, f.cds.up, f.cds.down);
   const pw = c.power * (f.lolly > 0 ? 1.3 : 1), shot = (o) => S.shots.push(Object.assign({ owner: f.slot, g: 0, life: 70 }, o));
@@ -37835,7 +37857,7 @@ function useSpecial(f, dir) {
   if (dir === 'up') {   /* every up special carries you up (to get back to the stage), with a hit on the way */
     f.upUsed = true; f.airJumps = 0; f.onGround = false;
     const lift = { kinan: -8.2, shad: -8.6, chenoa: -7.8, mom: -9.0, dad: -7.6 }[f.who];
-    f.vy = lift; f.vx = f.face * 1.2;
+    f.vy = lift; f.vx = f.face * 1.2; if (home) f.vx = home * 1.7;
     f.act = { kind: 'rise', t: 26, rise: 10, hit: [], dmg: Math.round({ kinan: 4, shad: 9, chenoa: 6, mom: 6, dad: 5 }[f.who] * pw), lock: false };
     SFX.djump(); pop(f.x, f.y - 10, c.sp.up.toUpperCase() + '!', 26, c.color);
   } else if (dir === 'down') {
@@ -37938,7 +37960,7 @@ function slamLand(f) {
 function useSuper(f) {
   const c = SMASH_CHARS[f.who], S = smash;
   f.meter = 0;
-  SFX.boss(); flashScreen(); shakeIt(5);
+  SFX.boss(); smashFlash(); shakeIt(5);
   toast('<b>' + escAttr(f.name) + ':</b> SUPER ' + c.superName.toUpperCase() + '! ✨', 1800);
   const fx = { kind: f.who, owner: f.slot, team: f.team, t: 0, dir: f.face, hit: [], x: f.x + f.w / 2, y: f.y };
   if (f.who === 'kinan') {   /* five giant confetti blasts in a fan */
@@ -38062,6 +38084,11 @@ function smashCamera(snap) {
     own.forEach((f) => { C.top = Math.min(C.top, f.y - 8 - bar / C.z); }); C.top = clamp(C.top, -190, H - H / C.z);   /* a quick jump: the picture is there in time */
   }
 }
+/* WHITE FLASHES (2026-12-25, the review: 55 % white over the whole screen at every big hit, four and more in a second with five fighters). The whole picture flashes
+   only for a knockout or a Super, softly and at most twice in a second; a hit is a bright spot where it lands. With "less movement" neither */
+let flashAt = -99;
+function smashFlash() { if (frame - flashAt < 34 && frame >= flashAt || smash.watch) return; flashAt = frame; flashScreen(true); }
+function smashSpot(x, y, r) { if (!reduced) part(x, y, { g: 0, life: 9, max: 9, size: r, type: 'spot', color: '#fff' }); }
 /* a hit lands: damage (the more you have, the further you fly; heavy fighters fly less), unless the hard hat or a
    shield takes it. The meter fills for both: more for hitting than for being hit. */
 function smashHit(o, by, dmg, kx, ky, txt, opt) {
@@ -38097,7 +38124,7 @@ function smashHit(o, by, dmg, kx, ky, txt, opt) {
   pop(o.x, o.y - 10, label, 34, '#ff6fae');
   sparks(o.x + o.w / 2, o.y + 6, 10, ['#ff6b6b', '#fff', '#f6c445']);
   SFX.hit(); shakeIt(dmg >= 12 ? 4 : 2); hitStop = dmg >= 18 ? 9 : dmg >= 12 ? 6 : 3; if (by && dmg >= 12 && by.onGround) by.vx -= (kx < 0 ? -1 : 1) * 0.9;   /* (and whoever hits that hard is pushed back a bit) */   /* round-2 P13: heavier freeze on big hits */
-  if (dmg >= 12 && !reduced) { flashScreen(); smash.cam.z += 0.03; }   /* a flash and a tiny zoom punch — the picture never shakes (Shad's ruling) */
+  if (dmg >= 12 && !reduced) { smashSpot(o.x + o.w / 2, o.y + o.h / 2, 11 + Math.min(16, dmg * 0.6)); smash.cam.z += 0.03; }   /* a bright spot where it landed and a tiny zoom punch — the picture never shakes (Shad's ruling) */
   smashEvent('hit', { s: o.slot, by: by ? by.slot : -1, dmg: dmg, txt: label, x: Math.round(o.x), y: Math.round(o.y) });
 }
 /* two who stand at the same place make room for each other (only softly, and never during a move or a hit): you see who is who */
@@ -38147,10 +38174,10 @@ function smashKO(f) {
   const by = f.hitBy != null && frame - f.lastHit < 240 ? smash.fighters[f.hitBy] : null;
   if (by && by !== f) by.kos++;
   f.hitBy = null; f.lastHit = -1;   /* that hit is used up: falling off by yourself later is nobody's knockout */
-  SFX.lose(); shakeIt(6); flashScreen();
+  SFX.lose(); shakeIt(6); smashFlash();
   const C = smash.cam;
   const bx = clamp(f.x + f.w / 2, C.left - PX / C.z + 4, C.left + (W + PX) / C.z - 4), by2 = clamp(f.y, C.top - (PY - PT) / C.z + 4, C.top + (Math.max(VH, H) - PY) / C.z - 4);   /* (where he left the picture; the picture is as big as the screen) */
-  sparks(bx, by2, 24, ['#fff', '#f6c445', '#ff6fae']);
+  sparks(bx, by2, 24, ['#fff', '#f6c445', '#ff6fae']); smashSpot(bx, by2, 34);
   /* a real KO blast: a white ring bursts out of the blast edge (round-2 P13) */
   part(bx, by2, { vx: 0, vy: 0, life: 22, size: 3, type: 'ring', color: '#fff' });
   part(bx, by2, { vx: 0, vy: 0, life: 30, size: 5, type: 'ring', color: '#f6c445' });
@@ -38271,6 +38298,7 @@ function smashFx() {
   for (const f of smash.fighters) {
     if (f.out || f.ko > 0) continue;
     if (f.rush > 0 && frame % 2 === 0 && (Math.abs(f.vx) > 0.6 || !f.onGround)) trailPart('sparkle', f.x + f.w / 2 - f.face * 4, f.y + f.h - 4);
+    if (L.sink && frame % 5 === 0 && sinkWet(f)) part(f.x + rand(0, f.w), L.sink.y - 1, { vx: rand(-0.5, 0.5), vy: rand(-1.4, -0.6), g: 0.06, life: 20, max: 20, type: 'bubble', color: SINK_DROPS[L.sink.kind][0] });   /* he is in it: bubbles where he went under */
     if (f.meter >= 100 && frame % 6 === 0) part(f.x + rand(0, f.w), f.y + rand(0, f.h), { vx: 0, vy: -0.6, life: 18, size: 1, color: '#fff3b0', glow: true, g: 0 });
   }
 }
@@ -38301,7 +38329,7 @@ function cpuThink(f) {
   }
   const t = S.fighters[A.tgt], dx = (t.x + t.w / 2) - (f.x + f.w / 2), dy = (t.y + t.h) - (f.y + f.h), adx = Math.abs(dx);
   const sink = L.sink, floor0 = L.floor[0] * T, floor1 = (L.floor[1] + 1) * T;
-  const offStage = !sink && (f.x + f.w < floor0 || f.x > floor1 || f.y > GROUND * T);
+  const wayUp = sink && !f.onGround && (f.wet || f.vy > 0 && f.y + f.h > sink.y - 3 * T) ? sinkWay(f) : 0, offStage = sink ? f.wet || wayUp !== 0 : f.x + f.w < floor0 || f.x > floor1 || f.y > GROUND * T;
   /* the shield: when someone's attack is coming and it's close (more often on Hard) */
   const threat = S.fighters.some((o) => rivals(f, o) && !o.out && o.ko === 0 && (o.move || (o.act && o.act.kind !== 'rise')) && Math.abs(o.x - f.x) < 34 && Math.abs(o.y - f.y) < 24)
     || S.shots.some((s) => rivals(S.fighters[s.owner], f) && Math.abs(s.x - f.x) < 46 && Math.abs(s.y - f.y) < 26 && Math.sign(f.x - s.x) === Math.sign(s.vx || 1));
@@ -38372,10 +38400,10 @@ function cpuThink(f) {
   }
   /* knocked off: head back, jump, and use the up special when it'll get you there
      (round-2 P12: CPUs never recovered — now it's certain once the fall is real) */
-  if (offStage && (Math.random() < lv.recover + 0.4 || f.y > GROUND * T - 8 || f.vy > 3.5)) {
-    dir = f.x + f.w / 2 < AX() + W / 2 ? 1 : -1;
-    if (!f.onGround && f.vy > 0 && f.airJumps > 0 && f.cpuT % 4 === 0) { inp.jumpBuf = 8; inp.jump = true; }
-    else if (!f.onGround && f.vy > -1 && !f.upUsed && f.cds.up === 0 && (f.airJumps === 0 || f.y > (GROUND - 1) * T)) { inp.up = true; inp.upT = 16; inp.fireBuf = 10; }
+  if (offStage && (sink || Math.random() < lv.recover + 0.4 || f.y > GROUND * T - 8 || f.vy > 3.5)) {
+    dir = sink ? wayUp || dir : f.x + f.w / 2 < AX() + W / 2 ? 1 : -1;
+    if (!f.onGround && (f.vy > 0 || f.wet) && f.airJumps > 0 && f.cpuT % 4 === 0) { inp.jumpBuf = 8; inp.jump = true; }
+    else if (!f.onGround && f.vy > -1 && !f.upUsed && f.cds.up === 0 && (f.airJumps === 0 || !sink && f.y > (GROUND - 1) * T)) { inp.up = true; inp.upT = 16; inp.fireBuf = 10; }
   } else if (f.stun > 0 && !f.onGround) dir = f.x + f.w / 2 < AX() + W / 2 ? 1 : -1;
   inp.left = dir < 0; inp.right = dir > 0;
   if (!offStage && (dy < -24 || (adx < 40 && Math.random() < 0.02)) && f.cpuT % 7 === 0 && f.onGround) { inp.jumpBuf = 8; inp.jump = true; if (dy < -24) A.hop = 16; }   /* up to a rival: a full-height jump */
@@ -38569,6 +38597,8 @@ function fighterImage(f) {
   return walking && fi ? (cs ? cs.walk : SP.dWalk) : (cs ? cs.stand : SP.dStand);
 }
 let inPaper = false;
+/* just back from a lost heart: a soft pulse says that nobody can hit him yet (2026-12-25, the review: everybody blinked, wholly gone half of the time, all through the 3-2-1 too) */
+const smashSafe = (f) => f.inv > 8 && !(f.roll > 0) && !!smash && smash.state !== 'countdown';
 function drawFighter(f) {
   if (f.out || f.ko > 0) return;
   const c = SMASH_CHARS[f.who], img = fighterImage(f);
@@ -38579,7 +38609,7 @@ function drawFighter(f) {
   if (f.rush > 0) glowDisc(sx + w / 2, sy + h / 2, 20, 'rgba(255,111,174,.9)', 0.6 + 0.25 * Math.sin(frame / 4));   /* Sugar Rush glow */
   if (f.meter >= 100) glowDisc(sx + w / 2, sy + h / 2, 16, 'rgba(255,243,176,.9)', 0.35 + 0.2 * Math.sin(frame / 5));   /* Super ready */
   if (f.charge > 0) glowDisc(sx + w / 2, sy + h / 2, 10 + f.charge / 6, 'rgba(255,255,255,.95)', 0.3 + f.charge / 120);
-  if ((f.inv > 0 && f.roll === 0 && Math.floor(frame / 6) % 2) || f.roll > 0) ctx.globalAlpha = 0.45;
+  if (f.roll > 0) ctx.globalAlpha = 0.45; else if (smashSafe(f)) ctx.globalAlpha = 0.74 + 0.2 * Math.sin(frame / 7);
   }
   ctx.save();
   ctx.translate(sx, sy + (f.squash > 3 ? 1 : (f.stretch > 4 ? -1 : 0)));
@@ -38855,6 +38885,13 @@ function partyFall(kind, ox, oy) {
 }
 const partyPics = {}, partyImg = (kind) => partyPics[kind] || (partyPics[kind] = kartDecoSprite(kind));
 function partyThings() { for (const o of L.things || []) { const d = KDECO[o.kind], w = d.w * o.s, h = d.h * o.s; ctx.drawImage(partyImg(o.kind), o.x - camX - w / 2, o.y - h, w, h); } }
+/* where the countdown stands: name: the size of the stage's name, px and y: the number, low: the highest tag it has to stay clear of */
+function smashCountBox() {
+  const S = smash, C = S.cam, z = C.z, top = PT + PB + 5; let low = H * 0.62;
+  for (const f of S.fighters) { const x = (f.x + f.w / 2 - C.left) * z; if (Math.abs(x - W / 2) < 62) low = Math.min(low, (f.y + f.h - fighterImage(f).height * (inPaper ? 1.28 * clamp(1.5 / z, 1, 1.2) : 1) - 8 - (f.tagLift || 0) - C.top) * z - (VH > VW * 1.2 ? 26 : 19)); }
+  const room = Math.max(20, low - top), name = room > 44 ? Math.round(clamp(room * 0.13, 11, 20)) : 0, px = Math.round(clamp((room - name - 6) * 1.05, 18, 92)), at = top + name + (name ? 5 : 0);
+  return { top: top, name: name, px: px, y: Math.round(at + (low - at) / 2 + px * 0.33), low: low };
+}
 function drawSmashView(cam) {
   const S = smash, th = LV[L.i], C = S.cam, z = C.z;
   const shx = shake > 0.2 ? Math.round(rand(-shake, shake)) : 0;
@@ -38907,11 +38944,10 @@ function drawSmashView(cam) {
     ctx.font = 'bold 11px "Pixelify Sans",monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#f6c445'; ctx.fillText(msg, W / 2, PY + 81);
   }
   if (S.state === 'countdown') {
-    const n = Math.ceil(S.count / 50), label = n > 0 ? String(n) : 'FIGHT!';
-    ctx.font = 'bold 30px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#1b1220'; ctx.fillText(label, W / 2 + 2, PY + 112);
-    ctx.fillStyle = '#f6c445'; ctx.fillText(label, W / 2, PY + 110);
-    const a = arenaOf(S.arena); if (a) { ctx.font = 'bold 12px "Pixelify Sans",monospace'; ctx.fillStyle = '#1b1220'; ctx.fillText(a.name, W / 2 + 1, PY + 76); ctx.fillStyle = '#fff'; ctx.fillText(a.name, W / 2, PY + 75); }
+    /* 3, 2, 1, as big as there is room for between the bars and the highest name tag in the middle (it was printed over YOU), under the stage's name */
+    const B = smashCountBox(), a = arenaOf(S.arena), say = (t, px, y, col, edge) => { ctx.font = 'bold ' + px + 'px "Pixelify Sans",monospace'; ctx.lineJoin = 'round'; ctx.lineWidth = edge; ctx.strokeStyle = '#1b1220'; ctx.strokeText(t, W / 2, y); ctx.fillStyle = col; ctx.fillText(t, W / 2, y); };
+    ctx.textAlign = 'center'; if (a && B.name) say(a.name, B.name, B.top + B.name, '#fff', 3);
+    const k = (S.count % 50) / 50; say(String(Math.max(1, Math.ceil(S.count / 50))), Math.round(B.px * (reduced ? 1 : 1 + 0.16 * Math.max(0, k * 5 - 4))), B.y, '#ffd84a', Math.max(4, B.px / 9));
   } else if (S.state === 'over' && (S.winner >= 0 || S.winTeam)) {
     const name = S.winTeam ? TEAM_NAMES[S.winTeam].toUpperCase() + ' TEAM WINS!' : S.fighters[S.winner].name.toUpperCase() + ' WINS!';
     ctx.font = 'bold 24px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
@@ -39070,7 +39106,7 @@ function smashResults() {
     (online ? '<button class="btn" id="smLobby" type="button">Back to the room</button>' : '<button class="btn" id="smPick" type="button">Change fighters</button>') + (own ? '<button class="btn" id="smBuild" type="button">🔨 Change the stage</button>' : '') +
     '<button class="btn ghost" id="smLeave" type="button">Leave</button></div>'
   );
-  if ((win && (!online || online.me === win.slot)) || (S.winTeam && mine && mine.team === S.winTeam)) confetti();
+  if (S.winTeam ? mine && mine.team === S.winTeam : win && (online ? online.me === win.slot : !win.cpu)) confetti();   /* (only when he won, or his team did) */
   const again = $('#smAgain'); if (again) again.addEventListener('click', () => { SFX.click(); if (online) netStartFight(); else playSmash(smashAgainOpts(lastSmash)); });
   const lob = $('#smLobby'); if (lob) lob.addEventListener('click', () => { SFX.click(); smashLobbyScreen(); });
   const sb = $('#smBuild'); if (sb) sb.addEventListener('click', () => { SFX.click(); partyBuild(own); });
@@ -39405,11 +39441,11 @@ function smashEvent(type, data) {
 function smashClientEvent(m) {
   if (!smash) return;
   const d = m.d || {};
-  if (m.t === 'hit') { pop(d.x, d.y - 10, d.txt, 34, '#ff6fae'); sparks(d.x + 5, d.y + 6, 10, ['#ff6b6b', '#fff', '#f6c445']); SFX.hit(); shakeIt(3); }
-  else if (m.t === 'ko') { SFX.lose(); shakeIt(6); flashScreen(); toast('<b>' + escAttr(d.name || 'Someone') + '</b> ' + (d.where || 'is off the stage') + '! ' + (d.stocks > 0 ? d.stocks + ' ❤ left' : 'Out of hearts!'), 1500); }
+  if (m.t === 'hit') { if (d.dmg >= 12) smashSpot(d.x + 5, d.y + 8, 11 + Math.min(16, d.dmg * 0.6)); pop(d.x, d.y - 10, d.txt, 34, '#ff6fae'); sparks(d.x + 5, d.y + 6, 10, ['#ff6b6b', '#fff', '#f6c445']); SFX.hit(); shakeIt(3); }
+  else if (m.t === 'ko') { SFX.lose(); shakeIt(6); smashFlash(); toast('<b>' + escAttr(d.name || 'Someone') + '</b> ' + (d.where || 'is off the stage') + '! ' + (d.stocks > 0 ? d.stocks + ' ❤ left' : 'Out of hearts!'), 1500); }
   else if (m.t === 'go') { SFX.flag(); toast('<b>FIGHT!</b> ' + (L && L.sink ? 'Keep climbing: the floor is going under!' : 'Knock everyone else off the stage.'), 1600); }
   else if (m.t === 'special') { const c = SMASH_CHARS[d.who]; if (c) { pop(d.x, d.y - 10, (d.dir && c.sp[d.dir] ? c.sp[d.dir] : c.pow).toUpperCase() + '!', 24, '#f6c445'); if (d.who === 'dad' && d.dir === 'side') AudioSys.noise(0.8, { filter: 'lowpass', freq: 500, vol: 0.14 }); else SFX.pew(); } }
-  else if (m.t === 'super') { const c = SMASH_CHARS[d.who]; if (c) { SFX.boss(); flashScreen(); toast('<b>' + escAttr(d.name || c.name) + ':</b> SUPER ' + c.superName.toUpperCase() + '! ✨', 1800); } }
+  else if (m.t === 'super') { const c = SMASH_CHARS[d.who]; if (c) { SFX.boss(); smashFlash(); toast('<b>' + escAttr(d.name || c.name) + ':</b> SUPER ' + c.superName.toUpperCase() + '! ✨', 1800); } }
   else if (m.t === 'slam') { SFX.thud(); shakeIt(7); rings.push({ x: d.x + 5, y: d.y, r: 4, t: 26 }); }
   else if (m.t === 'over') { SFX.win(); const w = smash.fighters[d.winner]; toast(d.team ? '<b>' + TEAM_NAMES[d.team].toUpperCase() + ' TEAM WINS!</b> 🏆' : (w ? '<b>' + escAttr(w.name) + ' WINS!</b> 🏆' : '<b>Draw!</b>'), 2500); }
   else if (m.t === 'item') { const info = DROP_INFO[d.kind]; if (info) { pop(d.x - 8, d.y - 16, info.label, 40, info.color); sparks(d.x + 5, d.y + 6, 12, [info.color, '#fff', '#f6c445']); if (d.kind === 'heart') SFX.heart(); else SFX.power(); } }
