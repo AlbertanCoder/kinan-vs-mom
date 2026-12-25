@@ -20,7 +20,7 @@ async function open(page: Page, more = '', save: Any = {}) {
 }
 const phone = async (browser: Browser, save: Any = {}) => { const c = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), page = await c.newPage(); await open(page, '&touch=1', save); return page; };   /* sideways in his hands, thumbs on the glass */
 const goPick = async (page: Page) => { for (const id of ['#titleMenuBtn', '#partyBtn', '#smashBtn', '#smCpu']) await page.locator(id).click(); await expect(page.locator('#smGo')).toBeVisible(); };
-const level = (page: Page) => page.evaluate(() => [document.querySelector('[data-level].go')?.getAttribute('data-level'), document.querySelector('#cpuN')?.textContent, document.querySelector('.pickbtn.on')?.getAttribute('data-who')].join(' '));
+const level = (page: Page) => page.evaluate(() => [document.querySelector('[data-level].go')?.getAttribute('data-level'), document.querySelectorAll('.place[data-place]').length - 1, document.querySelector('.pickbtn.on')?.getAttribute('data-who')].join(' '));
 test.afterEach(() => { expect(errors).toEqual([]); });
 
 test('on the river, the cake volcano and the mud pit nobody loses a heart by walking off, or by holding back too late', async ({ page }) => {
@@ -66,9 +66,9 @@ test('a computer on Hard needs a moment to see a punch, expects the next one, an
 
 test('Easy on the title screen is Easy in the brawl and in the race; what he picks there is remembered', async ({ page }) => {
   await open(page, '', { tough: 'easy' }); await goPick(page); expect(await level(page)).toBe('easy 2 kinan');
-  await page.locator('[data-who="shad"]').click(); await page.locator('#cpuLess').click(); await page.reload(); await ready(page); await goPick(page); expect(await level(page)).toBe('easy 1 shad');
+  await page.locator('.pickbtn[data-who="shad"]').click(); await page.locator('[data-place="2"]').click(); await page.locator('#smOut').click(); await page.reload(); await ready(page); await goPick(page); expect(await level(page)).toBe('easy 1 shad');
   await page.evaluate(() => (document.querySelector('[data-level="hard"]') as HTMLElement).click()); await page.reload(); await ready(page); await goPick(page); expect(await level(page)).toBe('hard 1 shad');
-  const s = await page.evaluate(() => JSON.parse(localStorage.getItem('kinan-remaster-v1') || '{}')); expect(s.brawl).toEqual({ p1: 'shad', cpuN: 1, level: 'hard' }); expect(s.tough).toBe('easy');
+  const s = await page.evaluate(() => JSON.parse(localStorage.getItem('kinan-remaster-v1') || '{}')); expect(s.brawl).toEqual({ p1: 'shad', rivals: ['mom'], level: 'hard' }); expect(s.tough).toBe('easy');
   await page.evaluate(() => (window as Any).__k11.kart.menu()); await page.locator('#kRace').click(); await expect(page.locator('.kartlvl.on')).toHaveAttribute('data-lvl', 'easy');
 });
 
