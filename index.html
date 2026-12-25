@@ -24020,7 +24020,7 @@ function padLift(cy) {
 const picFills = () => !el.stage.hidden && !builder;
 /* FAMILY BRAWL AND THE RACE fill the screen too (2026-12-24): the whole old 432 x 240 picture stays in the part of the screen under the top bar (its top left
    corner is at PX, PY), and more of the arena or of the road is drawn all around it. PT: the rows under the top bar; PL, PR: the columns beside the notch */
-let PX = 0, PY = 0, PT = 0, PL = 0, PR = 0, PB = 30, fitFor = '';   /* PB: how high the fighters' bars are */
+let PX = 0, PY = 0, PT = 0, PL = 0, PR = 0, PB = 30, KZ = 1, fitFor = '';   /* PB: how high the fighters' bars are; KZ: how big the race's cards are */
 const partyNow = () => (kart ? 'kart' : smash ? 'smash' : '');
 function fitParty() {
   const st = el.stage, a = st.clientWidth, b = st.clientHeight, hud = $('.hud'), beside = !!smash && document.documentElement.classList.contains('sideways'), top = beside ? hud.offsetTop : hud.offsetTop + hud.offsetHeight + 2;   /* beside: the fighters' bars stand beside MENU, not under it */
@@ -24036,14 +24036,15 @@ function fitParty() {
   const deck = solid ? Math.min(Math.ceil(solid / s) + 8, h - PT - GH) : 0;   /* in the middle between the bar and the buttons */
   PY = Math.max(PT, Math.min(PT + Math.round((h - PT - deck - GH) * (up ? 0.6 : 0.5)), Math.floor(over / s) - GROUND * T));
   PB = smash && h > w * 1.2 && PY - PT >= 60 ? 54 : 30;   /* held upright there is room above the arena: bars with words one can read (a name was 7 dots high on a phone, 2026-12-25) */
-  st.style.setProperty('--partytop', Math.round((PT + (kart ? 48 : PB)) * s) + 'px');   /* the messages go under the fighters' bar, or under the item box */
+  KZ = kart && h > w * 1.2 && PY - PT >= 130 && s < 1.3 ? 1.5 : 1;   /* and so are the race's score, map and item: on a phone held upright they were half as big as on one held sideways */
+  st.style.setProperty('--partytop', Math.round((PT + (kart ? 48 * KZ : PB)) * s) + 'px');   /* the messages go under the fighters' bar, or under the item box */
   return [w, h];
 }
 function fitPicture() {
   const on = picFills(), de = document.documentElement; let w = GW, h = GH;
   if (de.classList.contains('fill') !== on) de.classList.toggle('fill', on);
   if (touchSeen || de.classList.contains('fingers')) { const up = fingerPlay(true), si = fingerPlay(false); de.classList.toggle('fingers', up || si); if (!(MQ_PORT && MQ_PORT.matches)) de.classList.toggle('uprightplay', up); de.classList.toggle('sideways', si || !!(MQ_LAND && MQ_LAND.matches)); }
-  fitFor = partyNow(); PX = PY = PT = PL = PR = 0; PB = 30;
+  fitFor = partyNow(); PX = PY = PT = PL = PR = 0; PB = 30; KZ = 1;
   if (on && fitFor) [w, h] = fitParty();
   else if (on) {
     const a = el.stage.clientWidth, b = el.stage.clientHeight, k = GW / GH, r = b > 0 ? a / b : k;
@@ -40577,7 +40578,7 @@ function kartUseItem(k) {
 }
 /* each family member's own special, like in Family Brawl; candles fill the meter */
 const KART_SPECIALS = {
-  kinan: { name: 'Party Popper Turbo', icon: '🎉', does: 'a long turbo; nothing hurts him' }, shad: { name: 'Construction Slam', icon: '🔨', does: 'jumps, and all close by spin' }, chenoa: { name: 'Order Up!', icon: '🍽️', does: 'throws three plates' },
+  kinan: { name: 'Party Popper Turbo', short: 'TURBO', icon: '🎉', does: 'a long turbo; nothing hurts him' }, shad: { name: 'Construction Slam', short: 'SLAM', icon: '🔨', does: 'jumps, and all close by spin' }, chenoa: { name: 'Order Up!', icon: '🍽️', does: 'throws three plates' },
   mom: { name: 'Laundry Lob', icon: '🧺', does: 'laundry chases the one ahead' }, dad: { name: 'Hydro Vac', icon: '💨', does: 'pulls back whoever is ahead' }
 };
 function kartSpecial(k) {
@@ -40833,7 +40834,7 @@ function kartGiftSprite() {
   return kGiftImg;
 }
 function drawKartScene() {
-  const K = kart, list = [];
+  const K = kart, list = []; K.tagAt = [];
   for (const o of K.deco) { const p = kProj(o.x, o.y, 0); if (p && p.x > -120 && p.x < W + 120 && p.d < 1400) list.push({ p: p, o: o, t: 'deco' }); }
   for (const o of K.signs) if (Math.cos(o.a - K.cam.a) > 0.2) { const p = kProj(o.x, o.y, 0); if (p && p.x > -120 && p.x < W + 120 && p.d < 900) list.push({ p: p, o: { img: kartSignPic(o.way) }, t: 'deco' }); }
   for (const b of K.boxes) if (!b.t) { const p = kProj(b.x, b.y, 6 + Math.sin((K.t + b.x) / 9) * 2); if (p && p.d < 900) list.push({ p: p, o: b, t: 'box' }); }
@@ -40895,7 +40896,7 @@ function drawKartScene() {
   ctx.globalAlpha = 1;
   for (const q of K.parts) { const p = kProj(q.x, q.y, q.z); if (!p) continue; const sz = Math.max(1, Math.round(q.sz * p.s * 0.5)); ctx.fillStyle = q.col; ctx.fillRect(Math.round(p.x - sz / 2), Math.round(p.y - sz / 2), sz, sz); }
   ctx.textAlign = 'center';
-  kartWords(kProj);
+  kartWords(kProj, K.tagAt);
 }
 function drawKartRide(k, p) {
   const rs = kartRideSprites(k.who), c = kart.cam;
@@ -40910,6 +40911,7 @@ function drawKartRide(k, p) {
   if (al === 1 && k !== kartMe() && p.d < 520 && p.d > 30) {   /* who is who */
     const ty = Math.round(p.y + (rs.tops[fi] - rs.ay) * sc - k.z * p.s - 2);
     ctx.font = 'bold 8px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
+    { const w = ctx.measureText(k.name).width / 2 + 2; kart.tagAt.push([p.x - w, ty - 8, p.x + w, ty + 3]); }
     ctx.fillStyle = '#1b1220'; ctx.fillText(k.name, p.x + 1, ty + 1);
     ctx.fillStyle = KART_DRIVERS[k.who].color; ctx.fillText(k.name, p.x, ty);
   }
@@ -40934,35 +40936,39 @@ function hudCard(x, y, w, h) { ctx.fillStyle = 'rgba(27,18,32,.35)'; ctx.fillRec
 function hudInk(txt, x, y, size, col, align) { if (!paperHud) { kText(txt, x, y, size, col, align); return; } ctx.font = 'bold ' + size + 'px "Pixelify Sans",monospace'; ctx.textAlign = align || 'left'; ctx.fillStyle = '#2b1a24'; ctx.fillText(txt, x, y); }
 /* THE WORDS OVER A RIDE (SLINGSHOT!, OOPS!, a special's name). They stayed where they were said while the ride drove on, so yours slid under the camera, off the
    bottom of the picture or under the buttons (2026-12-25). They go with their ride now, and never leave the free part of the picture: under the top bar, clear of
-   the cards, the big words in the middle, the buttons and each other. Yours comes first; of the others only the nearest one's, and only where there is room. at: where a place of the race is on the picture. The boxes are left, top, right, bottom */
+   the cards, the big words in the middle, the buttons, the names over the others (tags: their boxes) and each other. Yours comes first; of the others only the nearest one's, and only where there is room. at: where a place of the race is on the picture. The boxes are left, top, right, bottom */
 let kPadBox = { at: 0, L: [] };
 function kartTaken() {
-  const K = kart, xl = Math.max(0, PL - 6), xr = Math.max(0, PR - 6), now = performance.now(), out = [[xl, PT, xl + 82, PT + 82], [W - xr - 88, PT, W, PT + 126]];
+  const K = kart, xl = Math.max(0, PL - 6), xr = Math.max(0, PR - 6), now = performance.now(), out = [[xl, PT, xl + 82 * KZ, PT + 82 * KZ], [W - xr - 88 * KZ, PT, W, PT + 126 * KZ]];
   if (now - kPadBox.at > 400 || now < kPadBox.at) {   /* (where the buttons are is asked for twice a second, and only while there are words) */
     const r = cv.getBoundingClientRect(), q = r.width / W || 1; kPadBox = { at: now, L: el.pad.hidden ? [] : $$('button', el.pad).map((b) => b.getBoundingClientRect()).filter((b) => b.width > 0).map((b) => [(b.left - r.left) / q - 3, (b.top - r.top) / q - 3, (b.right - r.left) / q + 3, (b.bottom - r.top) / q + 3]) };
   }
-  if (K.itemNote && K.itemNote.t > 0) out.push([W / 2 - 110, PT + 41, W / 2 + 110, PT + 59]); if (K.state !== 'countdown') out.push([W / 2 - 21, PT, W / 2 + 21, PT + 42]);
+  if (K.itemNote && K.itemNote.t > 0 && K.itemNote.box) out.push(K.itemNote.box); if (K.state !== 'countdown') out.push([W / 2 - 21 * KZ, PT, W / 2 + 21 * KZ, PT + 42 * KZ]);
   if (K.msg) out.push([W / 2 - 120, PY + 90, W / 2 + 120, PY + 128]); return out.concat(kPadBox.L);
 }
-function kartWords(at) {
-  const K = kart, me = kartMe(); if (!K.floats.length) return; const taken = kartTaken(), x0 = Math.max(4, PL), x1 = W - Math.max(4, PR), y0 = PT + 3, y1 = H - 5; K.words = [];
+function kartWords(at, tags) {
+  const K = kart, me = kartMe(); if (!K.floats.length) return; const taken = kartTaken().concat(tags), S = KZ > 1 ? 16 : 12, x0 = Math.max(4, PL), x1 = W - Math.max(4, PR), y0 = PT + 3, y1 = H - 5; K.words = [];
   const far = (f) => (f.k === me ? -1 : Math.hypot(f.x - me.x, f.y - me.y)); let other = 0;
   for (const f of K.floats.slice().sort((a, b) => far(a) - far(b))) {
     const k = f.k; if (k !== me && other) break; const p = at(k.x, k.y, f.z + (k.z || 0) + (k === me ? 12 : 22)); if (!p || (k !== me && (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1))) continue;
-    ctx.font = 'bold 12px "Pixelify Sans",monospace'; const w = Math.ceil(ctx.measureText(f.text).width) / 2 + 3, h = 15, B = [p.x - w, p.y - 11, p.x + w, p.y + 4];
-    const go = (dx, dy) => { B[0] += dx; B[2] += dx; B[1] += dy; B[3] += dy; }, inside = () => go(Math.max(0, x0 - B[0]) || Math.min(0, x1 - B[2]), Math.max(0, y0 - B[1]) || Math.min(0, y1 - B[3])), hits = () => taken.filter((q) => B[0] < q[2] && B[2] > q[0] && B[1] < q[3] && B[3] > q[1])[0]; inside();
-    for (let n = 0, q; k === me && n < 8 && (q = hits()); n++) {   /* out of the way by the shortest road that stays in the picture */
-      const L = [[q[0] - B[2], 0], [q[2] - B[0], 0], [0, q[1] - B[3]], [0, q[3] - B[1]]].filter((m) => B[0] + m[0] >= x0 && B[2] + m[0] <= x1 && B[1] + m[1] >= y0 && B[3] + m[1] <= y1).sort((a, b) => Math.abs(a[0] + a[1]) - Math.abs(b[0] + b[1])); if (!L.length) break; go(L[0][0], L[0][1]);
+    ctx.font = 'bold ' + S + 'px "Pixelify Sans",monospace'; const w = Math.ceil(ctx.measureText(f.text).width) / 2 + 3, h = S + 3, B = [p.x - w, p.y + 4 - h, p.x + w, p.y + 4], C = B.slice();
+    const go = (dx, dy) => { B[0] += dx; B[2] += dx; B[1] += dy; B[3] += dy; }, inside = () => go(Math.max(0, x0 - B[0]) || Math.min(0, x1 - B[2]), Math.max(0, y0 - B[1]) || Math.min(0, y1 - B[3])), hits = () => taken.filter((q) => B[0] < q[2] && B[2] > q[0] && B[1] < q[3] && B[3] > q[1])[0]; if (k === me && f.off) go(f.off[0], f.off[1]); inside(); if (k === me && f.off && hits()) { go(C[0] - B[0], C[1] - B[1]); inside(); }   /* where it went a moment ago is still free: it stays there, it does not hop about */
+    if (k === me && hits()) {   /* out of the way to the nearest place that is really free: beside, over or under one of the others (one step at a time it could hop between two of them and end on one) */
+      const X = [0], Y = [0]; taken.forEach((q) => { X.push(q[0] - B[2], q[2] - B[0]); Y.push(q[1] - B[3], q[3] - B[1]); }); let best = null, bd = 1e9;
+      for (const dx of X) for (const dy of Y) { const d = Math.abs(dx) + Math.abs(dy); if (d < bd && B[0] + dx >= x0 && B[2] + dx <= x1 && B[1] + dy >= y0 && B[3] + dy <= y1 && !taken.some((q) => B[0] + dx < q[2] && B[2] + dx > q[0] && B[1] + dy < q[3] && B[3] + dy > q[1])) { bd = d; best = [dx, dy]; } }
+      if (best) go(best[0], best[1]);
     }
-    if (k !== me) { if (hits()) continue; other = 1; } taken.push(B.slice()); K.words.push({ text: f.text, me: k === me, box: B, h: h }); kText(f.text, (B[0] + B[2]) / 2, B[3] - 4, 12, f.col, 'center');
+    if (k === me) f.off = [B[0] - C[0], B[1] - C[1]];
+    if (k !== me) { if (hits()) continue; other = 1; } taken.push(B.slice()); K.words.push({ text: f.text, me: k === me, box: B, h: h }); kText(f.text, (B[0] + B[2]) / 2, B[3] - 4, S, f.col, 'center');
   }
 }
 function drawKartHud() {
   const K = kart, me = kartMe();
   if (!me) return;
   const xl = Math.max(0, PL - 6), xr = Math.max(0, PR - 6);   /* everything stands under the top bar, clear of the notch */
-  ctx.save(); ctx.translate(xl, PT);
-  if (paperHud) hudCard(3, 4, 76, 75);
+  const from = (x) => { ctx.save(); ctx.translate(x, 0); ctx.scale(KZ, KZ); ctx.translate(-x, 0); }, card = (x, y, w, h) => { if (paperHud) hudCard(x, y, w, h); else { ctx.fillStyle = 'rgba(10,11,24,.62)'; ctx.fillRect(x, y, w, h); } };   /* from: bigger, from its own edge (KZ) */
+  ctx.save(); ctx.translate(xl, PT); from(0);
+  card(3, 4, 76, 75);
   /* lap and time, top left */
   hudInk('LAP ' + me.lap + '/' + K.laps, 8, 18, 14, '#f4f1e8');
   hudInk(kTime(me.done ? me.finishT : K.raceT), 8, 32, 10, '#c9c4bb');
@@ -40972,15 +40978,23 @@ function drawKartHud() {
   const full = me.meter >= 100;
   ctx.fillStyle = paperHud ? '#c9b48c' : 'rgba(10,11,24,.7)'; ctx.fillRect(8, 56, 64, 8);
   ctx.fillStyle = full ? (Math.floor(K.t / 8) % 2 ? '#f6c445' : '#fff3b0') : KART_DRIVERS[me.who].color; ctx.fillRect(9, 57, Math.round(62 * me.meter / 100), 6);
-  hudInk(full ? '★ ' + KART_SPECIALS[me.who].name.toUpperCase() : 'SPECIAL', 8, 74, 8, full ? '#f6c445' : '#c9c4bb');
-  ctx.translate(-xl, 0);
-  if (K.itemNote && K.itemNote.t > 0) { K.itemNote.t--; ctx.font = 'bold 9px "Pixelify Sans",monospace'; if (paperHud) { const nw = Math.ceil(ctx.measureText(K.itemNote.text).width); hudCard(W / 2 - nw / 2 - 6, 43, nw + 12, 14); hudInk(K.itemNote.text, W / 2, 53, 9, '', 'center'); } else kText(K.itemNote.text, W / 2, 50, 9, '#fff3b0', 'center'); }
+  { const sp = KART_SPECIALS[me.who], t = full ? '★ ' + (sp.short || sp.name.toUpperCase()) : 'SPECIAL'; ctx.font = 'bold 8px "Pixelify Sans",monospace'; hudInk(t, 8, 74, Math.min(8, 8 * 66 / ctx.measureText(t).width), full ? '#f6c445' : '#c9c4bb'); }   /* never wider than its card */
+  ctx.restore(); ctx.translate(-xl, 0);
+  if (K.itemNote && K.itemNote.t > 0) {   /* what a gift box gave him, under the item: in one line, or on a tall screen in a few, between the cards */
+    const N = K.itemNote, fs = KZ > 1 ? 12 : 9, lh = fs + 3, y = KZ > 1 ? 42 * KZ : 43, L = xl + 81 * KZ, R = W - xr - 85 * KZ, mid = KZ > 1 ? (L + R) / 2 : W / 2; N.t--; ctx.font = 'bold ' + fs + 'px "Pixelify Sans",monospace'; const wide = (t) => Math.ceil(ctx.measureText(t).width);
+    if (!N.lines || N.fs !== fs) { N.fs = fs; N.lines = [N.text]; if (KZ > 1) { const i = N.text.indexOf(': '), max = R - L - 24; N.lines = [N.text.slice(0, i)]; let l = ''; for (const w of N.text.slice(i + 2).split(' ')) { if (l && wide(l + ' ' + w) > max) { N.lines.push(l); l = w; } else l = l ? l + ' ' + w : w; } N.lines.push(l); } }
+    const w = Math.max(...N.lines.map(wide)) + 12, h = N.lines.length * lh + 2, x = Math.round(mid - w / 2); if (paperHud) hudCard(x, y, w, h); else { ctx.fillStyle = 'rgba(10,11,24,.8)'; ctx.fillRect(x, y, w, h); }
+    N.lines.forEach((t, i) => hudInk(t, mid, y + lh * (i + 1) - 2, fs, '#fff3b0', 'center')); N.box = [x - 2, PT + y - 2, x + w + 4, PT + y + h + 4];
+  }
   /* place, top right */
+  from(W - xr);
   const suf = ['st', 'nd', 'rd', 'th', 'th'][me.place - 1] || 'th', pc = ['#f6c445', '#dfe3e8', '#e09a5a', '#f4f1e8', '#f4f1e8'][me.place - 1] || '#f4f1e8';
   if (paperHud) {   /* on a card of its own over the map's, in ink: white on white scenery was hard to read (2026-12-25) */
     const pw = 53, px = W - xr - pw - 5, ink = ['#b87800', '#5f6b80', '#a4562a'][me.place - 1] || '#2b1a24'; hudCard(px, 4, pw, 35); ctx.textAlign = 'right'; ctx.fillStyle = ink; ctx.font = 'bold 30px "Pixelify Sans",monospace'; ctx.fillText(String(me.place), px + 29, 33); ctx.textAlign = 'left'; ctx.font = 'bold 13px "Pixelify Sans",monospace'; ctx.fillText(suf, px + 31, 20);
   } else { kText(String(me.place), W - xr - 34, 34, 30, pc, 'right'); kText(suf, W - xr - 32, 22, 12, pc, 'left'); }
+  ctx.restore();
   /* the item box, top middle */
+  from(W / 2);
   if (K.state !== 'countdown' && (!paperHud || me.item || me.roulette)) {
     const bx = W / 2 - 17, by = 4;
     if (paperHud) hudCard(bx - 2, by - 2, 38, 38); else { ctx.fillStyle = 'rgba(10,11,24,.7)'; ctx.fillRect(bx, by, 34, 34); }
@@ -40989,15 +41003,17 @@ function drawKartHud() {
     if (me.roulette) drawKartItemIcon(KIT[Math.floor(K.t / 4) % KIT.length], W / 2, by + 18);
     else if (me.item) drawKartItemIcon(me.item, W / 2, by + 18);
   }
+  ctx.restore(); from(W - xr);
   /* the little map, right side: on a card like the lap's, so it can be read over snow, bricks and sky (2026-12-25: it had nothing behind it) */
   const mp = paperHud ? K.mapCard || (K.mapCard = kartMinimap(K.track, true)) : K.map, mx = W - xr - mp.S - 5, my = 44;
   if (paperHud) { hudCard(mx - 2, my - 2, mp.S + 4, mp.S + 4); ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(mp.c, mx, my, mp.S, mp.S); ctx.restore(); }
-  else { ctx.fillStyle = 'rgba(10,11,24,.62)'; ctx.fillRect(mx - 2, my - 2, mp.S + 4, mp.S + 4); ctx.drawImage(mp.c, mx, my); }
+  else { ctx.fillStyle = 'rgba(10,11,24,.62)'; ctx.fillRect(mx - 2, my - 2, mp.S + 4, mp.S + 4); ctx.imageSmoothingEnabled = KZ > 1; ctx.drawImage(mp.c, mx, my); ctx.imageSmoothingEnabled = false; }
   K.karts.slice().sort((a, b) => (a === me) - (b === me)).forEach((k) => {
     const px = mx + k.x * mp.sc + mp.ox, py = my + k.y * mp.sc + mp.oy, r = k === me ? 3.4 : 2.4;
     ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(px, py, r + 1, 0, 6.284); ctx.fill();
     ctx.fillStyle = KART_DRIVERS[k.who].color; ctx.beginPath(); ctx.arc(px, py, r, 0, 6.284); ctx.fill();
   });
+  ctx.restore();
   ctx.translate(0, PY - PT);
   /* the countdown: three birthday candles light up, then GO */
   if (K.state === 'countdown') {
@@ -41024,7 +41040,7 @@ function drawKartHud() {
 /* the paper look: the race itself is on the sharp canvas behind this one; here only the names, the little words and the score */
 function drawKartPaper(X) {
   paperClear(); ctx = X.hud(); paperHud = true;
-  try { drawKartHud(); kartWords(X.kartProj); } finally { paperHud = false; ctx = mainCtx; }
+  try { drawKartHud(); kartWords(X.kartProj, X.kartTags()); } finally { paperHud = false; ctx = mainCtx; }
 }
 function drawKart() {
   const X = paperFor(kart); if (X && ctx === mainCtx && X.kart(kart)) { drawKartPaper(X); return; }
