@@ -207,7 +207,7 @@ html:is(.sideways,.fill) .stage.s2play .bossline{top:40px;max-width:min(84%,680p
    same spot as in Worlds 1-11, nothing else. ▼ in the air is the butt slam. bindPad reads which way the thumb points from the middle of the cross */
 .xplus{display:none}
 html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad{--xd:clamp(136px,46.5vw,204px);--xl:-9px;display:block!important;position:relative}
-html.sideways:not(.kartpad) .pad.xpad:not(.smashpad) .dpad{--xd:clamp(168px,52vmin,226px);--xl:0px;flex:none;width:var(--xd);height:var(--xd)}
+html.sideways:not(.kartpad) .pad.xpad:not(.smashpad) .dpad{--xd:clamp(143px,44vmin,226px);--xl:0px;flex:none;width:var(--xd);height:var(--xd)}
 @media (max-width:1100px) and (orientation:portrait) and (min-width:600px){html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad{--xd:250px;--xl:22px}}
 html.uprightplay .pad.xpad:not(.smashpad){min-height:0;flex:0 1 54vh}   /* a tablet held upright: the deck gets what is left under the picture (54vh ran off the bottom of the screen, with half of the buttons) */
 html:not(.kartpad) .pad.xpad:not(.smashpad) .dpad::before{content:'';position:absolute;left:-90px;bottom:-60px;width:calc(var(--xl) + var(--xd) + 120px);height:calc(var(--xd) + 94px)}   /* a thumb just outside the cross counts too */
@@ -811,6 +811,7 @@ html.sideways:not(.kartpad) .pad.dpad2:not(.smashpad) .dpad [data-k="left"]{bord
 html.sideways:not(.kartpad) .pad.ropepad:not(.smashpad) .dpad [data-k="up"],html.sideways:not(.kartpad) .pad.ropepad:not(.smashpad) .dpad [data-k="down"]{width:clamp(80px,11vw,128px);height:calc((clamp(80px,11vw,128px) - 6px) / 2);border-radius:18px;font-size:24px}
 html.sideways:not(.kartpad) .pad:not(.smashpad) .acts button.jump{order:2;width:clamp(98px,13.5vw,152px);height:clamp(98px,13.5vw,152px);border-radius:50%;font-size:19px;background:rgba(246,196,69,.45);border-color:rgba(255,236,170,.9)}
 html.sideways:not(.kartpad) .pad:not(.smashpad) .acts button.pow,html.sideways:not(.kartpad) .pad:not(.smashpad) .acts button.spec{order:1;width:clamp(68px,9vw,104px);height:clamp(68px,9vw,104px);border-radius:50%;font-size:14px;margin-bottom:clamp(40px,6vw,70px)}
+@media (orientation:landscape) and (max-height:500px){html.sideways:not(.kartpad) .pad:not(.smashpad) .acts button.pow,html.sideways:not(.kartpad) .pad:not(.smashpad) .acts button.spec{margin-bottom:clamp(27px,4.4vw,56px)}}   /* a phone: KICK no higher than JUMP and the cross (2026-12-25: it stood on the ground just where monsters and holes come into view) */
 html.sideways:not(.kartpad) .pad:not(.smashpad) button.held{opacity:1;background:rgba(255,255,255,.32)}
 html:is(.sideways,.fill) .stage:not(.smashmode):not(.kartmode) .dialog{bottom:auto;top:calc(var(--hudh) + 12px)}   /* story boxes sit at the top: the bottom corners belong to the thumbs */
 /* THE PICTURE FILLS THE SCREEN (2026-12-24, Shad: "the entire game fits every screen it's on"). html.fill: a level is on. The picture goes from edge to edge (under the
@@ -27199,7 +27200,7 @@ function wideCam(c) {
    so he stands beside the arrows at the start and beside KICK at the goal. Only what is drawn: the game's own camera, and everything that asks it, stays as it was.
    On a tablet the buttons lie lower than the ground: nothing moves there. In a boss fight the picture holds still and shows the whole arena, and there (and over a
    puzzle room's blocks) the buttons go faint instead (Settings > Picture has their size and a lighter look) */
-const padView = { L: null, cls: '', key: '', at: 0, n: 0, ms: 0, on: false, left: [], right: [], l: 0, r: 0, k: 0, ml: 0, mr: 0, cam: null, fl: 0, fr: 0, words: null, wat: 0, lift: 0, room: 0, down: 0, hi: [], to: 0, gy: 192, l0: 0, r0: 0 };   /* room: how much lower the picture can look, so that the ground lies above the buttons (padRoom); down: how much it does now */
+const padView = { L: null, cls: '', key: '', at: 0, n: 0, ms: 0, on: false, left: [], right: [], l: 0, r: 0, k: 0, ml: 0, mr: 0, cam: null, fl: 0, fr: 0, words: null, wat: 0, lift: 0, room: 0, down: 0, low: 0, hi: [], to: 0, gy: 192, l0: 0, r0: 0 };   /* room: how much lower the picture can look, so that the ground lies above the buttons (padRoom); down: how much it does now */
 function padLow() {   /* how far the buttons reach in from the left and the right over somebody who stands on the ground under him */
   const V = padView, R = pzNow();
   if (R) V.gy = R.fr * T;
@@ -27274,7 +27275,7 @@ function padLift(cy) {
 /* NOTHING UNDER THE BUTTONS (2026-12-25, the Inspector: on a phone the buttons lay over monsters, pits and bosses, 1-3 and every castle). A phone held sideways, in
    a level: the picture shows a little more (at most 15 %), and it looks a little lower, so the ground's edge, and all who stand on it, are above the buttons;
    the buttons lie on the earth. When Kinan (or a boss) is high up, it goes back up to him. Only the picture: the level, the speed, the jumps are what they were */
-const PADMAX = 276, PADLOW = 22;
+const PADMAX = 276, PADLOW = 14;   /* (22 till the cross and KICK got lower, 2026-12-25: the less the picture has to look down, the less the ground sinks under the buttons when he is high up) */
 const padRoomNow = () => !!(L && P && !kart && !smash && !builder && !morph && !puzzle && !L.explorer && !el.pad.hidden && !el.stage.hidden && document.documentElement.classList.contains('sideways'));
 function padRoom(a, b) {   /* how many dots high the picture is, from where the highest button begins (not the cross's upper arm: it is narrow, and padCam keeps him clear of it) */
   const q = el.stage.getBoundingClientRect(), k = progress.padSize + !!progress.padUp + a + 'x' + b + el.pad.className.replace(/ ?faint[lr]/g, ''), V = padView;
@@ -27283,7 +27284,10 @@ function padRoom(a, b) {   /* how many dots high the picture is, from where the 
   const h = clamp(2 * Math.ceil((12 * T - PADLOW) * b / V.top / 2), GH, PADMAX); V.room = clamp(Math.ceil(12 * T - V.top / b * h) + 3, 0, 42); V.to = V.room; return h;
 }
 function padDown(cy) {
-  const V = padView, to = !V.on || !V.room ? 0 : V.room;
+  const V = padView; if (V.n < 2) { V.hi.length = 0; V.low = 0; }   /* (what was high up in the level before says nothing here) */
+  /* a floor one row lower than the usual ground (4-3, 9-fort), or a camera that still looks up (beside a tower): as much further down */
+  const deep = V.on && V.room && V.gy <= 13 * T ? clamp(V.gy - cy - 12 * T, 0, 24) : V.low; V.low = V.n < 4 ? deep : V.low + clamp(deep - V.low, -0.6, 0.6);
+  const to = !V.on || !V.room ? 0 : V.room + V.low;
   if (!to && !V.down) { V.to = 0; return cy; }
   /* the highest of Kinan and the bosses in the last second and a half must be clear of the bars at the top */
   const A = L.arena, bar = V.bar || 30, live = A && A.boss && (A.state === 'fight' || A.state === 'intro') ? A.boss.y - 14 : 999; let top = Math.min(P.y - 8, live);
@@ -47225,7 +47229,7 @@ window.__k11 = window.__k11DevOnly() ? {
   endingPlay: () => cutEnding({ replay: true }),
   /* THE MENU: open / page */
   menu: () => ({ open: menuIsOpen(), page: menuPage, from: menuFrom }),
-  padView: () => { const V = padView; return { on: V.on, l: V.l, r: V.r, k: V.k, cam: V.cam, plain: wideCam(camX), left: V.left, right: V.right, faintL: V.fl > 0, faintR: V.fr > 0, lift: V.lift, y: VT - camY - V.lift - Math.round(V.down), room: V.room, down: Math.round(V.down), dot: cv.getBoundingClientRect().width / VW }; },   /* the buttons over the picture (padCam) */
+  padView: () => { const V = padView; return { on: V.on, l: V.l, r: V.r, k: V.k, cam: V.cam, plain: wideCam(camX), left: V.left, right: V.right, faintL: V.fl > 0, faintR: V.fr > 0, lift: V.lift, y: VT - camY - V.lift - Math.round(V.down), room: V.room, down: Math.round(V.down), bar: V.bar, hi: V.hi.length ? Math.min(...V.hi) : null, dot: cv.getBoundingClientRect().width / VW }; },   /* the buttons over the picture (padCam) */
   talkBox: (t) => { Story.stop(); storyBox.innerHTML = t || ''; storyBox.hidden = !t; talkPlace(); },   /* words in the talk's box, as if somebody said them */
   /* M4b levels as files (docs/LEVEL-AUTHORING.md §6) */
   playLevel: (idOrDef) => playLevel(idOrDef),
