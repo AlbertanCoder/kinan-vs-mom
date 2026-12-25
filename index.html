@@ -4697,6 +4697,8 @@ function owPlay(n, i, s) {
   if (!playLevel(s.id)) worldMapScreen();   /* a level that can't load says why (toast) and the map comes back */
 }
 function owLeave() {
+  if (NYF.on) NYF.on.end(true);   /* a film of New Year's Eve never goes on under another screen, and its faint buttons end with it */
+  el.pad.classList.remove('nyunder', 'nyunderr', 'nyshow');
   if (owXmas) {   /* what is said on the Christmas map stays on the map: it talked over a level's own first line (2026-12-22) */
     Story.q = Story.q.filter((x) => !XMAP_LINES[x.id]);
     if (Story.cur && XMAP_LINES[Story.cur.id]) { XMAP_SAY[xmapWorld || 1].forEach((id) => { progress.storyHeard = progress.storyHeard || {}; progress.storyHeard[id] = 1; }); save(); const q = Story.q; Story.stop(); Story.q = q; }
@@ -10737,6 +10739,7 @@ function uiPadPoll() {
   const btn = (n) => !!(gp.buttons[n] && gp.buttons[n].pressed), ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
   const st = { l: ax < -0.5 || btn(14), r: ax > 0.5 || btn(15), u: ay < -0.5 || btn(12), d: ay > 0.5 || btn(13), a: btn(0), b: btn(1), s: btn(9) }, was = uiPad; uiPad = st;
   if (xfilm) { if (st.b && !was.b || st.s && !was.s) xfilm.stop(); return; }
+  if (NYF.on) { if (st.b && !was.b || st.s && !was.s) NYF.on.end(false); else if (st.a && !was.a) NYF.on.hop(); return; }
   const hit = (k) => st[k] && !was[k], map = owOn && menuEl.hidden && !Cut.on && $('#sheet').hidden;
   if (map) { if (hit('l')) window.KINAN.go(-1); else if (hit('r')) window.KINAN.go(1); else if (hit('a')) window.KINAN.play(); else if (hit('s') || hit('b')) menuButton(); return; }
   if (!uiRoot()) { uiPadFree = performance.now(); return; }
@@ -34498,6 +34501,7 @@ function nyeScreen(o) {
   o = o || {}; progress.nye = progress.nye || {};
   if (!progress.nye.open && !o.won && !nyeScreen.film) { nyeScreen.film = 1; nyeOpening(() => { nyeScreen.film = 0; progress.nye.open = 1; save(); nyeCalm(); nyeScreen(o); }); return; }   /* the story starts before the map does */
   { const c = clearBank('nye'); if (c && !o.won) { o.won = c.won; o.first = true; } }
+  if (nyeWon('ny-6') && !progress.nye.end) { nyeFilm('ending', () => { progress.nye.end = 1; save(); nyeCalm(); nyeScreen(o); }); return; }   /* the page was closed in the middle of the ending: it is still his */
   if (!o.won) Story.stop(); else Story.q = [];
   const won = o.won || null, wonAt = won ? NYE_STOPS.indexOf(won) : -1;
   let next = null;
@@ -34526,15 +34530,15 @@ function nyeScreen(o) {
         go();
       },
       candles: () => progress.wallet || 0,
-      celebrate: next, notice: o.notice || (won === 'ny-6' ? (nyeBuilt('ny-7') && !nyeWon('ny-7') ? 'ALL BIG AGAIN! ...WAIT. WHERE IS GRANDMA?' : 'EVERYBODY IS BIG AGAIN!') + (nyeWon('ny-7') && nyeBuilt('ny-8') ? "  WAIT. WHOSE DOOR IS THAT?" : '') : won ? (won === 'ny-7' ? 'OKAY. ONE DROP.' : won === 'ny-8' ? 'HE WAS WEARING IT.' : won === 'ny-5' ? 'SHHH.' : 'SHHH! ONE MORE ASLEEP!' + (won === 'ny-3' && nyeBuilt('ny-7') && !nyeWon('ny-7') ? '  A BONUS CLIMB IS OPEN TOO!' : '')) : null)
+      celebrate: next, notice: o.notice || (won === 'ny-6' ? (nyeBuilt('ny-7') && !nyeWon('ny-7') ? 'ALL BIG AGAIN! ...WAIT. WHERE IS GRANDMA?' : 'EVERYBODY IS BIG AGAIN!') + (nyeWon('ny-7') && nyeBuilt('ny-8') && !nyeWon('ny-8') ? "  WAIT. WHOSE DOOR IS THAT?" : '') : won ? (won === 'ny-7' ? 'OKAY. ONE DROP.' : won === 'ny-8' ? 'HE WAS WEARING IT.' : won === 'ny-5' ? 'SHHH.' : 'SHHH! ONE MORE ASLEEP!' + (won === 'ny-3' && nyeBuilt('ny-7') && !nyeWon('ny-7') ? '  A BONUS CLIMB IS OPEN TOO!' : '')) : null)
     });
     const r = host.querySelector('.km-r');
     if (r) {
       const jump = document.createElement('button'); jump.type = 'button'; jump.className = 'km-btn km-jump'; jump.id = 'owJump'; jump.textContent = 'JUMP'; jump.setAttribute('aria-label', 'Jump to a level');
       jump.addEventListener('click', () => { SFX.click(); jumpWorld = 0; menuShow(true, 'jump'); }); r.insertBefore(jump, r.firstChild);
       if (progress.nye.open) {   /* the scenes, once seen, can be seen again */
-        const film = document.createElement('button'); film.type = 'button'; film.className = 'km-btn km-jump'; film.id = 'nyeFilms'; film.textContent = '🎬'; film.setAttribute('aria-label', progress.nye.end ? 'Watch the last scene again' : 'Watch the opening again');
-        film.addEventListener('click', () => { SFX.click(); AudioSys.init(); if (progress.nye.end) nyeFilm('ending', () => nyeScreen()); else nyeOpening(() => nyeScreen()); }); r.insertBefore(film, jump);
+        const film = document.createElement('button'); film.type = 'button'; film.className = 'km-btn km-jump'; film.id = 'nyeFilms'; film.textContent = '🎬'; film.setAttribute('aria-label', progress.nye.end ? 'Watch the whole story again' : 'Watch the opening again');
+        film.addEventListener('click', () => { SFX.click(); AudioSys.init(); nyeOpening(() => (progress.nye.end ? nyeFilm('ending', () => nyeScreen()) : nyeScreen())); }); r.insertBefore(film, jump);
       }
     }
     nyeMapSay(o); Story.render();
@@ -35855,7 +35859,7 @@ function nyeFilm(name, done, from) {
   F.next = () => { F.i++; F.t = 0; F.k = 0; if (F.i >= scenes.length) { F.end(false); return; } F.scene = scenes[F.i]; F.S = {}; if (F.scene.music !== undefined) { Music.stop(); if (F.scene.music) Music.play(F.scene.music); } if (F.scene.start) F.scene.start(F.S); };
   F.hop = () => { const n = performance.now(), calm = n - F.press; F.press = n; if (F.over || calm < 700 || F.now < 0.7) return;   /* (who still hammers JUMP from the game before it never skips a scene: only a tap after a quiet moment does) */
     VO.stop(); F.subUntil = 0; sub.textContent = ''; F.next(); };
-  F.end = (quiet) => { if (F.over) return; F.over = true; cancelAnimationFrame(F.raf); removeEventListener('keydown', F.key, true); VO.stop(); Music.stop(); NYF.on = null; frame = keepF; P = keepP; camX = keepCam; void keepL; if (!quiet) done(); };
+  F.end = (quiet) => { if (F.over) return; F.over = true; nyeScreen.film = 0; cancelAnimationFrame(F.raf); removeEventListener('keydown', F.key, true); VO.stop(); Music.stop(); NYF.on = null; frame = keepF; P = keepP; camX = keepCam; void keepL; if (!quiet) done(); };
   F.step = (dt) => {   /* one picture; tests call it with their own dt */
     if (F.over) return; F.now += dt; F.t += dt; const q = F.scene;
     while (q.at && F.k < q.at.length && F.t >= q.at[F.k][0]) { const e = q.at[F.k++][1]; if (typeof e === 'string') F.say(e); else e(F.S, F); if (F.over || F.scene !== q) return; }
@@ -35867,7 +35871,7 @@ function nyeFilm(name, done, from) {
     if (F.t >= q.t && F.now >= F.subUntil - 0.1) F.next();
   };
   const loop = (ts) => { if (F.over) return; const dt = F.last ? Math.min(0.1, (ts - F.last) / 1000) : 0.016; F.last = ts; if (!F.hold) F.step(dt); Music.update(); F.raf = requestAnimationFrame(loop); };
-  F.key = (e) => { if (e.repeat) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); F.end(false); } else if (/^(Enter| |ArrowRight|ArrowUp|z|x)$/i.test(e.key) && document.activeElement !== $('#nySkip')) { e.preventDefault(); e.stopPropagation(); F.hop(); } };
+  F.key = (e) => { if (e.key === 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return; e.stopPropagation(); if (e.repeat) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); F.end(false); } else if (/^(Enter| |ArrowRight|ArrowUp|z|x)$/i.test(e.key) && document.activeElement !== $('#nySkip')) { e.preventDefault(); e.stopPropagation(); F.hop(); } };
   addEventListener('keydown', F.key, true);
   $('#nySkip').addEventListener('click', (e) => { e.stopPropagation(); SFX.click(); F.end(false); });
   $('#nyFilm').addEventListener('pointerdown', (e) => { if (e.target.id !== 'nySkip') F.hop(); });
@@ -35878,7 +35882,7 @@ const nfE = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), nfM = (a, b,
 const NYE_LINES = {};
 /* THE OPENING, in 3D where the device can: the last fourteen seconds of the Christmas film (the light without a bang, the hats, the clock going back a minute), and then straight on with the rest. No 3D, too slow or no file: the whole of it in flat pictures */
 const NYE_HINT3D = { name: 'NyeHint3D', get p() { return xfilmGet('ending').then((m) => ({ prepare: m.prepare, play: (o) => m.play(Object.assign({}, o, { hint: 'only' })) })); } };
-function nyeOpening(done) { XFILMS.nyhint = NYE_HINT3D; if (progress.lite) { nyeFilm('opening', done); return; } xfilmPlay('nyhint', (how) => nyeFilm('opening', done, how === 'failed' ? 0 : 1)); el.stageLbl.textContent = gameLabel() + " · NEW YEAR'S EVE"; }
+function nyeOpening(done) { XFILMS.nyhint = NYE_HINT3D; if (progress.lite) { nyeFilm('opening', done); return; } xfilmPlay('nyhint', (how) => { if (how === 'skipped') done(); else nyeFilm('opening', done, how === 'failed' ? 0 : 1); }); el.stageLbl.textContent = gameLabel() + " · NEW YEAR'S EVE"; }
 /* ---- pictures for the scenes, all in 432 x 240 ---- */
 const nfB = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 const nfBox = (c, x, y, w, h, line) => { nfB(line || '#1b1220', x - 1, y - 1, w + 2, h + 2); nfB(c, x, y, w, h); };
