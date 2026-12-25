@@ -9,7 +9,7 @@
    ============================================================ */
 'use strict';
 window.KV_PARTY = function (G, X) {
-const { $, $$, ARENAS, arenaNorm, arenaTheme, arenaUnlocked, AudioSys, buildMineArena, clamp, drawBackdrop, drawSky, drawTiles, el, escAttr, GROUND, KART_OFF, KART_THEMES, KART_TRACKS, kartPath, kartPointAt, LV, Music, partyPlay, partySig, save, scrHead, SFX, showScreen, T, toast, trackNorm, trackUnlocked, uiImg } = G;
+const { $, $$, ARENAS, arenaNorm, arenaTheme, arenaUnlocked, AudioSys, buildMineArena, clamp, drawBackdrop, drawSky, drawTiles, el, escAttr, GROUND, KART_OFF, KART_THEMES, KART_TRACKS, KDECO, kartTheme, PARTY_AIR, PARTY_ROADS, PARTY_SIZE, PARTY_THINGS, PARTY_TINT, partyImg, partyThings, kartPath, kartPointAt, LV, Music, partyPlay, partySig, save, scrHead, SFX, showScreen, T, toast, trackNorm, trackUnlocked, uiImg } = G;
 const MAXP = 12, COLS = 27, PAD = 6, HI = 8, HIBLOCK = 5, TOP = 1;   /* TOP: the first row of the stage that the picture shows */
 const newId = (c) => c + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const clean = (s) => String(s == null ? '' : s).replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').slice(0, 24);
@@ -23,30 +23,34 @@ const ready = (o) => o.id[0] === 'a' || o.pts.length >= 6;
 /* the stage, painted by the game itself: 432 x 192, rows 1 to 12 */
 function paintStage(c, a) {
   const x = c.getContext('2d'), k = { L: G.L, ctx: G.ctx, camX: G.camX, camY: G.camY, viewW: G.viewW, P: G.P }; x.imageSmoothingEnabled = false; x.save(); x.setTransform(c.width / 432, 0, 0, c.width / 432, 0, 0);
-  try { G.L = buildMineArena(a); G.ctx = x; G.camX = PAD * T; G.camY = 0; G.viewW = 440; G.P = null; const th = LV[a.theme]; x.translate(0, -TOP * T); drawSky(a.theme, th); drawBackdrop(th, a.theme); drawTiles(th); } catch (e) { paintStage.err = e; /* a picture is only a picture */ }
+  try { G.L = buildMineArena(a); G.ctx = x; G.camX = PAD * T; G.camY = 0; G.viewW = 440; G.P = null; const th = LV[a.theme]; x.translate(0, -TOP * T); drawSky(a.theme, th); drawBackdrop(th, a.theme); tint(x, a.sky, 460, 300); drawTiles(a.tl != null ? LV[a.tl] : th); partyThings(); } catch (e) { paintStage.err = e; /* a picture is only a picture */ }
   x.restore(); G.L = k.L; G.ctx = k.ctx; G.camX = k.camX; G.camY = k.camY; G.viewW = k.viewW; G.P = k.P;
 }
+const tint = (x, sky, w, h) => { if (!PARTY_TINT[sky]) return; x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = PARTY_TINT[sky]; x.fillRect(0, -T, w, h); x.restore(); };
 const wide = (t) => [92, 112, 136][t.w];
 /* the track from above: everything he can put on it. Gives back how the picture is scaled, for his finger */
 function paintTrack(c, t, o) {
-  o = o || {}; const x = c.getContext('2d'), W = c.width, H = c.height, th = KART_THEMES[t.theme], z = o.z || 1; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = th.ground[0]; x.fillRect(0, 0, W, H);
+  o = o || {}; const x = c.getContext('2d'), W = c.width, H = c.height, th = kartTheme(t), z = o.z || 1; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = th.ground[0]; x.fillRect(0, 0, W, H);
   let s = 1; for (let i = 0; i < W * H / (520 * z * z); i++) { s = (s * 1664525 + 1013904223) >>> 0; const px = s % W; s = (s * 1664525 + 1013904223) >>> 0; x.fillStyle = th.ground[1 + (s >> 8) % (th.ground.length - 1)]; x.fillRect(px, (s >> 4) % H, 3 * z, 3 * z); }
   if (t.pts.length < 6) return null;
   const path = kartPath({ pts: t.pts }), P = path.P, w = wide(t), wr = w / 2 + KART_OFF; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const p of P) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
   const m = wr + 26, k = Math.min(W / (x1 - x0 + 2 * m), H / (y1 - y0 + 2 * m)), ox = W / 2 - (x0 + x1) / 2 * k, oy = H / 2 - (y0 + y1) / 2 * k; x.setTransform(k, 0, 0, k, ox, oy);
   const line = () => { x.beginPath(); P.forEach((p, i) => (i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y))); x.closePath(); }, st = (lw, col, dash) => { x.setLineDash(dash || []); line(); x.lineWidth = lw; x.strokeStyle = col; x.stroke(); }, at = (f, g) => { const q = kartPointAt(path, path.len * f, 0); x.save(); x.translate(q.x, q.y); x.rotate(q.a); g(); x.restore(); };
   x.lineJoin = x.lineCap = 'round'; st(wr * 2 + 28, th.wall[0]); x.lineCap = 'butt'; th.wall.slice(1).forEach((q, i) => { x.lineDashOffset = -36 * (i + 1); st(wr * 2 + 28, q, [36, 36 * (th.wall.length - 1)]); }); x.lineDashOffset = 0;
-  st(wr * 2, th.ground[0]); st(w + 16, th.curb[0]); st(w + 16, th.curb[1], [26, 26]); st(w, th.road[0]); if (th.lane) st(5, th.lane, [30, 34]); x.setLineDash([]);
+  st(wr * 2, th.ground[0]); st(w + 16, th.curb[0]); st(w + 16, th.curb[1], [26, 26]); st(w, th.road[0]); if (th.bands) th.bands.forEach((col, i) => { const f = ((i + 0.5) / th.bands.length - 0.5) * w; x.beginPath(); P.forEach((p, j) => { const a = p.x - Math.sin(p.a) * f, b = p.y + Math.cos(p.a) * f; if (j) x.lineTo(a, b); else x.moveTo(a, b); }); x.closePath(); x.lineWidth = w / th.bands.length + 1; x.strokeStyle = col; x.stroke(); }); if (th.lane) st(5, th.lane, [30, 34]); x.setLineDash([]);
   for (const q of t.ice) for (let d = 0; d <= q[1] * path.len; d += 12) at(q[0] + d / path.len, () => { x.fillStyle = 'rgba(205,238,255,.8)'; x.fillRect(-8, -w * 0.47, 16, w * 0.94); });
   at(0, () => { const n = 6, q = w / n; for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { x.fillStyle = (r + i) % 2 ? '#1b1220' : '#fff'; x.fillRect(-q + r * q, -w / 2 + i * q, q, q); } });
   for (const f of t.ramp) at(f, () => { const q = w / 6; for (let i = 0; i < 6; i++) { x.fillStyle = i % 2 ? '#f6c445' : '#1b1220'; x.fillRect(-24, -w / 2 + i * q, 48, q); } x.fillStyle = '#fff'; x.beginPath(); x.moveTo(-14, -20); x.lineTo(16, 0); x.lineTo(-14, 20); x.fill(); });
   for (const f of t.boost) at(f, () => { x.fillStyle = '#ff7a2c'; x.fillRect(-32, -32, 64, 64); x.fillStyle = '#fff3b0'; for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(-26 + i * 18, -24); x.lineTo(-10 + i * 18, 0); x.lineTo(-26 + i * 18, 24); x.lineTo(-16 + i * 18, 24); x.lineTo(i * 18, 0); x.lineTo(-16 + i * 18, -24); x.fill(); } });
   if (!o.small) for (const f of [0.24, 0.62]) at(f, () => { for (const l of [-0.33, -0.11, 0.11, 0.33]) { x.fillStyle = '#e8364b'; x.fillRect(-11, l * w - 11, 22, 22); x.fillStyle = '#fff3b0'; x.fillRect(-3, l * w - 11, 6, 22); } });
   if (!o.small) for (let i = 0; i < 6; i++) at(i / 6 + 0.05, () => { x.fillStyle = 'rgba(255,255,255,.75)'; x.strokeStyle = 'rgba(27,18,32,.6)'; x.lineWidth = 4; x.beginPath(); x.moveTo(-15, -17); x.lineTo(17, 0); x.lineTo(-15, 17); x.closePath(); x.stroke(); x.fill(); });   /* which way round */
-  x.setTransform(1, 0, 0, 1, 0, 0);
+  if (t.d) { x.imageSmoothingEnabled = false; for (const q of t.d.slice().sort((a, b) => a[2] - b[2])) if (beside(P, q, w)) { const g = KDECO[PARTY_THINGS[q[0]]], s = PARTY_SIZE[q[3]] * 2.2; x.drawImage(partyImg(PARTY_THINGS[q[0]]), q[1] * 8 - g.w * s / 2, q[2] * 8 - g.h * s * 0.75, g.w * s, g.h * s); } }
+  x.setTransform(1, 0, 0, 1, 0, 0); if (PARTY_TINT[t.sky]) { x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = PARTY_TINT[t.sky]; x.fillRect(0, 0, W, H); x.restore(); }
   if (o.dots) t.pts.forEach((p, i) => { x.beginPath(); x.arc(p[0] * k + ox, p[1] * k + oy, (i === o.hold ? 12 : 8) * z, 0, 6.284); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 3 * z; x.strokeStyle = '#1b1220'; x.stroke(); });
   return { k: k, ox: ox, oy: oy, path: path };
 }
+/* is this thing beside the road? (the same sum as kartDecor in index.html: on the road it isn't there) */
+function beside(P, q, w) { const s = PARTY_SIZE[q[3]] * 1.3, r = Math.min(KDECO[PARTY_THINGS[q[0]]].w * s, 40) * 0.42; let d = Infinity; for (const p of P) d = Math.min(d, Math.hypot(p.x - q[1] * 8, p.y - q[2] * 8)); return d > w / 2 + r + 9; }
 function pic(c, o) { if (o.id[0] === 'a') paintStage(c, o); else paintTrack(c, o, { small: true }); }
 
 /* ============================================================ A LOOP HE DREW -> A TRACK THAT CAN BE DRIVEN */
@@ -113,15 +117,52 @@ function go(o) { if (!o) return; if (!ready(o)) { edit(o.id); toast('Draw the tr
 /* ============================================================ THE SCREEN */
 let view = null;   /* { id, tool, hist, twin, looks, hold, raw, at } */
 const TOOLS = {
-  a: [['shelf', '➖', 'Shelf'], ['block', '🧱', 'Block'], ['spring', '🔴', 'Spring'], ['rub', '🧽', 'Rub out']],
-  t: [['draw', '✏️', 'Draw'], ['move', '✋', 'Bend'], ['ramp', '🚧', 'Ramp'], ['boost', '⏩', 'Boost'], ['ice', '🧊', 'Ice'], ['start', '🏁', 'Start']]
+  a: [['shelf', '➖', 'Shelf'], ['block', '🧱', 'Block'], ['spring', '🔴', 'Spring'], ['thing', '🌳', 'Things'], ['rub', '🧽', 'Rub out']],
+  t: [['draw', '✏️', 'Draw'], ['move', '✋', 'Bend'], ['ramp', '🚧', 'Ramp'], ['boost', '⏩', 'Boost'], ['ice', '🧊', 'Ice'], ['thing', '🌳', 'Things'], ['start', '🏁', 'Start']]
 };
-const HELP = { shelf: 'Drag to make a shelf. You can jump up through it.', block: 'Blocks are solid, like a wall.', spring: 'Put a spring on the floor or on a block. Boing!', rub: 'Drag over things to take them off.', draw: 'Draw a loop with your finger. Go all the way round!', move: 'Drag a white dot to bend the road.', ramp: 'Tap the road for a jump. Tap it again to take it off.', boost: 'Tap the road for a speed boost. Tap it again to take it off.', ice: 'Tap the road for slippery ice. Tap it again to take it off.', start: 'Tap the road where the race starts.' };
+const HELP = { shelf: 'Drag to make a shelf. You can jump up through it.', block: 'Blocks are solid, like a wall.', spring: 'Put a spring on the floor or on a block. Boing!', rub: 'Drag over things to take them off.', draw: 'Draw a loop with your finger. Go all the way round!', move: 'Drag a white dot to bend the road.', ramp: 'Tap the road for a jump. Tap it again to take it off.', boost: 'Tap the road for a speed boost. Tap it again to take it off.', ice: 'Tap the road for slippery ice. Tap it again to take it off.', start: 'Tap the road where the race starts.', thing: 'Tap to put it there. Tap it again: bigger, smaller, gone.' };
 const MOVN = { roomba: 'Robot vacuums', orange: 'Rolling oranges', brick: 'Toy bricks', ball: 'Bouncy balls', gumdrop: 'Gumdrops', plow: 'A snowplow', geyser: 'Frosting geysers' };
 function edit(id) { const o = find(id); if (!o) { X.menu('party'); return; } el.stage.classList.remove('smashmode', 'kartmode'); view = { id: id, tool: id[0] === 'a' ? 'shelf' : o.pts.length ? 'move' : 'draw', hist: [], twin: true }; Music.play('title'); screen(); }
 const learned = () => G.progress.bLearn || {};
+/* ---- how it looks: the pages of the Look button, each [value, what it says, open?, what opens it] ---- */
+const PAGES = { a: [['place', '🖼️', 'Place'], ['time', '🌙', 'Time'], ['air', '❄️', 'Weather'], ['blocks', '🧱', 'Blocks'], ['moon', '🚀', 'Gravity']], t: [['place', '🖼️', 'Place'], ['time', '🌙', 'Time'], ['air', '❄️', 'Weather'], ['wall', '🧱', 'Wall'], ['road', '🛣️', 'Road'], ['cars', '🚗', 'Traffic'], ['laps', '🔁', 'Laps'], ['own', '🌳', 'Things']] };
+const TIMES = ['As it is', '🌅 Morning', '☀️ Day', '🌇 Sunset', '🌙 Night'], AIRS = { snow: '❄️ Snow', rain: '🌧️ Rain', leaf: '🍂 Leaves', stars: '✨ Sparkles', party: '🎊 Confetti', bubble: '🫧 Bubbles' }, ROADS = ['As it is', 'Night black', 'Blue', 'Pink', 'Green', 'Purple', 'Gingerbread', '🌈 Rainbow'], WALLS = { bedroom: 'Toy blocks', kitchen: 'Rulers', lego: 'Bricks', snow: 'Snow', playground: 'Tires', cake: 'Wafers' };
+const FIELD = { place: 'theme', time: 'sky', air: 'air', wall: 'wl', road: 'rc', laps: 'laps', own: 'own', blocks: 'tl', moon: 'moon' };
+function page(o) {
+  const k = o.id[0], L = looks(k);
+  switch (view.looks) {
+    case 'time': return TIMES.map((t, i) => [i, t, 1]);
+    case 'air': return [['', 'As it is', 1]].concat(PARTY_AIR.map((a) => [a, AIRS[a], 1]));
+    case 'blocks': return L.map((q) => [q[0], q[1], q[2], q[3]]);
+    case 'moon': return [[0, 'Normal', 1], [1, '🚀 Like on the moon', 1]];
+    case 'wall': return L.map((q) => [q[0], WALLS[q[0]], q[2], q[3]]);
+    case 'road': return ROADS.map((t, i) => [i, t, 1]);
+    case 'cars': return [['', 'No traffic', 1]].concat(Object.keys(MOVN).map((m) => [m, MOVN[m], 1]));
+    case 'laps': return [1, 2, 3, 4, 5].map((n) => [n, n === 1 ? '1 lap' : n + ' laps', 1]);
+    case 'own': return [[0, 'Mine and the usual ones', 1], [1, 'Only mine', 1]];
+    default: return L;
+  }
+}
+const now = (o) => { const p = view.looks; if (p === 'cars') return o.mov ? o.mov[0] : ''; if (p === 'blocks') return o.tl != null ? o.tl : o.theme; if (p === 'wall') return o.wl || o.theme; if (p === 'laps') return o.laps || 3; const v = o[FIELD[p]]; return v == null ? (p === 'air' ? '' : 0) : v; };
+function choose(q, v) {
+  const p = view.looks; if (p === 'cars') { q.mov = v ? [v, q.mov ? q.mov[1] : 2] : null; return; }
+  if (p === 'place' && q.id[0] === 't' && q.mov && q.mov[0] === mover(q.theme)) q.mov = [mover(v), q.mov[1]]; q[FIELD[p]] = v;
+}
+/* 🎲: a look nobody would think of, and things all round. The road and the shelves stay as he made them */
+function surprise(q) {
+  const any = (a) => a[Math.floor(Math.random() * a.length)], k = q.id[0], L = looks(k).filter((v) => v[2]).map((v) => v[0]); q.theme = any(L); q.sky = Math.floor(Math.random() * 5); q.air = any([''].concat(PARTY_AIR)); q.d = []; const kinds = [0, 1, 2, 3].map(() => Math.floor(Math.random() * PARTY_THINGS.length));
+  if (k === 'a') { q.tl = any(L); for (let i = 0; i < 4; i++) { const x = 1 + i * 3 + Math.floor(Math.random() * 2), u = land(q, x, 1), v = [kinds[i], x, u, 1]; if (!u || PARTY_THINGS[kinds[i]] === 'house' && x > 10) continue; q.d.push(v); if (x < 12) q.d.push([v[0], 26 - x, u, 1]); } return; }
+  q.wl = any(L); q.rc = Math.floor(Math.random() * PARTY_ROADS.length); if (q.mov) q.mov = [mover(q.theme), q.mov[1]]; if (!q.pts.length) return; const path = kartPath({ pts: q.pts }), w = wide(q);
+  for (let i = 0; i < 26; i++) { const p = kartPointAt(path, path.len * (i + Math.random() * 0.6) / 26, (i % 2 ? 1 : -1) * (w / 2 + 34 + Math.random() * 20)), v = [kinds[i % 4], Math.round(p.x / 8), Math.round(p.y / 8), i % 5 ? 1 : 2]; if (beside(path.P, v, w)) q.d.push(v); }
+}
+/* where a thing comes to stand when it is let go above a square of a stage (0: nothing is under it) */
+function land(o, x, u) { const on = (c) => (c === 0 ? x >= o.f[0] && x <= o.f[1] : o.t.some((q) => q[0] === x && q[1] === c && q[2] !== 6)); u = clamp(u, 1, 9); while (u > 0 && !on(u - 1)) u--; return u; }
+/* tap: there it is; on it: bigger, then small, then gone */
+const next = (q) => (q[3] === 1 ? 2 : q[3] === 2 ? 0 : -1);
+function again(d, i) { const n = next(d[i]); if (n < 0) { d.splice(i, 1); SFX.pop(); } else { d[i] = d[i].slice(0, 3).concat(n); SFX.click(); } const l = G.progress.bLearn || (G.progress.bLearn = {}); l.thing = 1; }
 /* the 30-second lesson: one real stage or track, step by step */
 function guide(o) {
+  if (view.tool === 'thing' && !learned().thing) return o.d ? 'Now tap it again to make it <b>bigger</b>!' : view.id[0] === 'a' ? '<b>Pick a thing</b>, then tap your stage.' : '<b>Pick a thing</b>, then tap next to the road.';
   if (view.id[0] === 'a') { if (learned().arena) return ''; if (!o.t.some((q) => q[2] === 7)) return '<b>Drag your finger</b> up here to make a shelf.'; if (!o.t.some((q) => q[2] === 6)) return 'Nice! Now press <b>🔴 Spring</b> and tap the floor.'; return 'Ready! Press <b>▶ Fight!</b>'; }
   if (learned().track) return ''; if (!o.pts.length) return '<b>Draw a loop</b> with your finger. All the way round!'; if (!o.ramp.length) return 'Wow, a race track! Press <b>🚧 Ramp</b> and tap the road.'; return 'Ready! Press <b>▶ Race!</b>';
 }
@@ -144,13 +185,17 @@ function paint() {
 function grid(c, o) { const x = c.getContext('2d'); x.save(); x.fillStyle = 'rgba(255,255,255,.16)'; for (let i = 1; i < COLS; i++) x.fillRect(i * 32, (GROUND - HI - TOP) * 32, 1, HI * 32); for (let u = 0; u <= HI; u++) x.fillRect(32, (GROUND - u - TOP) * 32, (COLS - 2) * 32, 1); x.restore(); }
 function bar() {
   const B = $('#kpBar'), o = find(view.id), k = o.id[0]; B.classList.toggle('looks', !!view.looks); const b = (id, ic, t, cls, more) => '<button type="button" class="btn small ' + (cls || '') + '" id="' + id + '"' + (more || '') + '>' + ic + (t ? ' <span>' + t + '</span>' : '') + '</button>';
-  if (view.looks) { B.innerHTML = b('kpLooksX', '◀', 'Back', 'ghost') + looks(k).map((q) => '<button type="button" class="btn small' + (q[0] === o.theme ? ' go' : '') + '" data-look="' + q[0] + '"' + (q[2] ? '' : ' disabled') + '>' + (q[2] ? escAttr(q[1]) : '🔒 ' + escAttr(q[3])) + '</button>').join(''); }
+  B.classList.toggle('things', view.looks === 'things');
+  const undoB = b('kpUndo', '↩', 'Undo', '', view.hist.length ? '' : ' disabled');   /* on every page: after a surprise he wants it at once */
+  if (view.looks === 'things') B.innerHTML = b('kpLooksX', '◀', 'Back', 'ghost') + undoB + PARTY_THINGS.map((q, i) => '<button type="button" class="btn small' + (view.thing === i ? ' go' : '') + '" data-thing="' + i + '" aria-label="' + q + '" aria-pressed="' + (view.thing === i) + '"><canvas width="44" height="40" aria-hidden="true"></canvas></button>').join('');
+  else if (view.looks) { const at = now(o); B.innerHTML = '<div class="kptabs">' + b('kpLooksX', '◀', 'Back', 'ghost') + PAGES[k].map((q) => '<button type="button" class="btn small' + (view.looks === q[0] ? ' go' : '') + '" data-page="' + q[0] + '" aria-pressed="' + (view.looks === q[0]) + '">' + q[1] + ' <span>' + q[2] + '</span></button>').join('') + b('kpDice', '🎲', 'Surprise') + undoB + '</div>' + page(o).map((q) => '<button type="button" class="btn small' + (q[0] === at ? ' go' : '') + '" data-look="' + q[0] + '"' + (q[2] ? '' : ' disabled') + '>' + (q[2] ? escAttr(q[1]) : '🔒 ' + escAttr(q[3])) + '</button>').join(''); }
   else B.innerHTML = TOOLS[k].map((q) => '<button type="button" class="btn small kptool' + (view.tool === q[0] ? ' go' : '') + '" data-tool="' + q[0] + '" aria-pressed="' + (view.tool === q[0]) + '"' + (k === 't' && !o.pts.length && q[0] !== 'draw' ? ' disabled' : '') + '>' + q[1] + ' <span>' + q[2] + '</span></button>').join('') +
     (k === 'a' ? b('kpLess', '◀▶', 'Smaller', '', o.f[1] - o.f[0] > 8 ? '' : ' disabled') + b('kpMore', '◀▶', 'Wider', '', o.f[1] - o.f[0] < 24 ? '' : ' disabled') + b('kpTwin', '🪞', view.twin ? 'Both sides' : 'One side', view.twin ? 'on' : '') : b('kpWide', '↔', ['Thin', 'Normal', 'Wide'][o.w]) + b('kpMov', '🚗', o.mov ? 'Traffic ' + o.mov[1] : 'No traffic') + b('kpTurn', '🔄', 'Other way', '', o.pts.length ? '' : ' disabled')) +
-    b('kpLook', '🎨', 'Look') + b('kpUndo', '↩', 'Undo', '', view.hist.length ? '' : ' disabled') + b('kpShare', '📤', 'Share') + b('kpHelp', '🎓', 'Show me', 'ghost');
+    b('kpLook', '🎨', 'Look') + undoB + b('kpShare', '📤', 'Share') + b('kpHelp', '🎓', 'Show me', 'ghost');
   const on = (s, f) => { const x = $(s, B); if (x) x.addEventListener('click', () => { SFX.click(); f(); }); };
-  $$('[data-tool]', B).forEach((x) => x.addEventListener('click', () => { SFX.click(); view.tool = x.dataset.tool; if (!guide(o)) toast(HELP[view.tool], 1800); bar(); paint(); })); $$('[data-look]', B).forEach((x) => x.addEventListener('click', () => { SFX.click(); change((q) => { q.theme = k === 'a' ? Number(x.dataset.look) : x.dataset.look; if (k === 't' && q.mov) q.mov = [mover(q.theme), q.mov[1]]; }); }));
-  on('#kpLooksX', () => { view.looks = false; bar(); paint(); }); on('#kpLook', () => { view.looks = true; bar(); paint(); }); on('#kpUndo', undo); on('#kpShare', () => share(find(view.id)));
+  $$('[data-tool]', B).forEach((x) => x.addEventListener('click', () => { SFX.click(); view.tool = x.dataset.tool; if (view.tool === 'thing') { view.looks = 'things'; if (view.thing == null) view.thing = 11; } if (!guide(o)) toast(HELP[view.tool], 1800); bar(); paint(); })); $$('[data-look]', B).forEach((x) => x.addEventListener('click', () => { SFX.click(); const v = page(o).filter((q) => String(q[0]) === x.dataset.look)[0][0]; change((q) => choose(q, v)); }));
+  $$('[data-page]', B).forEach((x) => x.addEventListener('click', () => { SFX.click(); view.looks = x.dataset.page; bar(); })); $$('[data-thing]', B).forEach((x) => { const c = $('canvas', x), g = c.getContext('2d'), d = KDECO[PARTY_THINGS[x.dataset.thing]], s = Math.min(40 / d.w, 38 / d.h); g.drawImage(partyImg(PARTY_THINGS[x.dataset.thing]), 22 - d.w * s / 2, 39 - d.h * s, d.w * s, d.h * s); x.addEventListener('click', () => { SFX.click(); view.thing = Number(x.dataset.thing); bar(); }); }); on('#kpDice', () => { change(surprise); SFX.win(); });
+  on('#kpLooksX', () => { if (view.looks === 'things') view.tool = k === 'a' ? 'shelf' : 'move'; view.looks = false; bar(); paint(); }); on('#kpLook', () => { view.looks = 'place'; bar(); paint(); }); on('#kpUndo', undo); on('#kpShare', () => share(find(view.id)));
   on('#kpLess', () => change((q) => { q.f = [q.f[0] + 1, q.f[1] - 1]; })); on('#kpMore', () => change((q) => { q.f = [q.f[0] - 1, q.f[1] + 1]; })); on('#kpTwin', () => { view.twin = !view.twin; bar(); toast(view.twin ? 'What you build on one side comes on the other side too.' : 'Now you build one side at a time.', 1800); });
   on('#kpMov', () => { change((q) => { const n = q.mov ? q.mov[1] : 0; q.mov = n >= 4 ? null : [mover(q.theme), n + 1]; }); const q = find(view.id); if (q.mov) toast('🚗 ' + MOVN[q.mov[0]] + ' on the road!', 1400); });
   on('#kpWide', () => { const w = (o.w + 1) % 3; if (!o.pts.length) { change((q) => { q.w = w; }); return; } const r = mend(o.pts, wide({ w: w }), o.size); if (!r) { if (w === 2) change((q) => { q.w = 0; }); toast('There is no room for a wider road.', 1600); return; } change((q) => { q.w = w; q.pts = r; }); });
@@ -180,7 +225,14 @@ function brush(p) {
   const s = p[2] / 432, cx = Math.floor(p[0] / s / T), up = GROUND - (Math.floor(p[1] / s / T) + TOP), was = view.last || [cx, up], n = Math.max(Math.abs(cx - was[0]), Math.abs(up - was[1]), 1); if (view.last && was[0] === cx && was[1] === up) return; const first = !view.last; view.last = [cx, up];
   const o = find(view.id); for (let i = first ? n : 1; i <= n; i++) { const x = Math.round(was[0] + (cx - was[0]) * i / n), u = Math.round(was[1] + (up - was[1]) * i / n); dab(o, x, u, first); if (view.twin && x !== COLS - 1 - x) dab(o, COLS - 1 - x, u, first); } put(o); paint();
 }
+/* a thing on a stage: on one that is there already (anywhere on its picture), or a new one */
+function drop1(o, x, u) {
+  const d = o.d || (o.d = []), i = d.findIndex((q) => { const g = KDECO[PARTY_THINGS[q[0]]], s = PARTY_SIZE[q[3]], v = land(o, q[1], q[2]); return v && Math.abs(q[1] - x) <= Math.max(0, g.w * s / 2 / T - 0.4) && u >= v && u <= v + g.h * s / T - 0.3; }); view.did = true;
+  if (i >= 0) { again(d, i); return; } const v = land(o, x, u); if (!v) { SFX.pop(); toast('There is nothing to stand on.', 1300); return; } if (d.length >= 16) { toast('16 things is the most.', 1300); return; } d.push([view.thing, x, v, 1]); SFX.stomp();
+}
 function dab(o, x, u, first) {
+  if (view.tool === 'thing') { if (first && x >= 0 && x < COLS) drop1(o, x, Math.min(9, u)); return; }
+  if (view.tool === 'rub' && o.d) { const n = o.d.length; o.d = o.d.filter((q) => { const s = PARTY_SIZE[q[3]], g = KDECO[PARTY_THINGS[q[0]]], v = land(o, q[1], q[2]); return !(q[1] === x && u >= v && u <= v + g.h * s / T - 0.3); }); if (o.d.length !== n) view.did = true; }
   const at = (a, b) => o.t.findIndex((q) => q[0] === a && q[1] === b), kind = { shelf: 7, block: 2, spring: 6 }[view.tool], set = (a, b, k) => { if (a < 1 || a > COLS - 2 || b < 1 || b > (k === 2 ? HIBLOCK : HI)) return; const i = at(a, b); if (i >= 0) { if (o.t[i][2] === k) return; o.t.splice(i, 1); } o.t.push([a, b, k]); view.did = true; }, rub = (a, b) => { const i = at(a, b); if (i >= 0) { o.t.splice(i, 1); view.did = true; } };
   if (view.tool === 'rub') { rub(x, u); return; }
   if (kind === 6) { if (!first) return; let b = clamp(u, 1, HI); const solid = (c) => (c === 0 ? x >= o.f[0] && x <= o.f[1] : at(x, c) >= 0 && o.t[at(x, c)][2] !== 6); while (b > 0 && !solid(b - 1)) b--; if (b < 1) { SFX.pop(); return; } if (at(x, b) >= 0) b++; set(x, b, 6); SFX.spring(); return; }
@@ -192,6 +244,11 @@ function near(p) { const w = world(p), a = view.at; let b = Infinity, s = 0; a.p
 function press(p) {
   const o = find(view.id); if (view.tool === 'draw') { view.raw = [[p[0], p[1]]]; return; } if (!view.at) return;
   if (view.tool === 'move') { let b = 30, h = -1; o.pts.forEach((q, i) => { const d = Math.hypot((q[0] * view.at.k + view.at.ox) / view.z - p[0], (q[1] * view.at.k + view.at.oy) / view.z - p[1]); if (d < b) { b = d; h = i; } }); view.hold = h; view.to = null; paint(); return; }
+  if (view.tool === 'thing') {
+    const w = world(p), d = (o.d || []).map((q) => q.slice()), i = d.findIndex((q) => { const g = KDECO[PARTY_THINGS[q[0]]], s = PARTY_SIZE[q[3]] * 2.2; return Math.abs(w[0] - q[1] * 8) < Math.max(30, g.w * s / 2) && w[1] < q[2] * 8 + Math.max(24, g.h * s * 0.25) && w[1] > q[2] * 8 - Math.max(30, g.h * s * 0.75) && beside(view.at.path.P, q, wide(o)); });
+    if (i >= 0) { change((q) => { again(d, i); q.d = d; }); return; } const v = [view.thing, Math.round(w[0] / 8), Math.round(w[1] / 8), 1]; if (v[1] < 4 || v[2] < 4 || v[1] > o.size / 8 - 4 || v[2] > o.size / 8 - 4) { toast('That is too far out.', 1200); return; } if (!beside(view.at.path.P, v, wide(o))) { SFX.pop(); toast('Not on the road! Tap next to it.', 1500); return; } if (d.length >= 40) { toast('40 things is the most.', 1300); return; }
+    d.push(v); change((q) => { q.d = d; }); SFX.stomp(); return;
+  }
   const f = near(p); if (f < 0) { toast('Tap on the road.', 1000); return; } const len = view.at.path.len, gap = (a, b) => { const d = Math.abs(a - b) % 1; return Math.min(d, 1 - d) * len; };
   if (view.tool === 'start') { change((q) => startAt(q, f)); SFX.stomp(); return; }
   const key = view.tool, cur = o[key], mid = (q) => (key === 'ice' ? q[0] + q[1] / 2 : q), hit = cur.findIndex((q) => gap(mid(q), f) < 110); if (hit >= 0) { change((q) => { q[key].splice(hit, 1); }); SFX.pop(); return; }
@@ -226,6 +283,7 @@ function keep(o) { const same = list(o.id[0]).filter((q) => partySig(q) === part
   s.textContent = '.kpwrap{flex:1 1 auto;min-height:0;display:flex;gap:8px}.kpmap{position:relative;flex:1 1 auto;min-width:0;min-height:0;border:3px solid var(--ink);border-radius:12px;overflow:hidden;touch-action:none;background:#14162b;display:grid;place-items:center;cursor:crosshair;user-select:none;-webkit-user-select:none}.kpmap canvas{display:block}.kpmap.tracky canvas{width:100%;height:100%;position:absolute;inset:0}.kpmap.stagey canvas{image-rendering:pixelated}' +
     '.kpbar{flex:0 0 244px;display:grid;grid-template-columns:1fr 1fr;gap:5px;align-content:start;overflow-y:auto}.screen .kpbar .btn.small{margin:0;min-height:40px;padding:3px 5px 6px;font-size:13px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kpbar .btn:disabled{opacity:.4}.screen .kpbar .btn.on{outline:3px solid var(--gold);outline-offset:-3px}' +
     '.kpturn{display:none;position:absolute;top:10px;left:0;right:0;margin:0;text-align:center;color:var(--dim);font-size:14px}@media (max-width:560px) and (max-aspect-ratio:1/1){.kpturn{display:block}}.screen .kpbar.looks .btn.small{white-space:normal;font-size:12px}@media (max-aspect-ratio:1/1){.kpwrap{flex-direction:column}.kpbar{flex:0 0 auto;grid-template-columns:repeat(3,1fr);max-height:44vh}.screen .kpbar .btn.small{min-height:44px}}@media (max-height:500px) and (min-aspect-ratio:1/1){.kpbar{flex-basis:240px;grid-template-columns:repeat(3,1fr);gap:4px}.screen .kpbar:not(.looks) .btn.small{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:0;height:42px;padding:1px 2px 5px;font-size:12px}.kpbar.looks{grid-template-columns:1fr 1fr}.kpmap .kwtip{left:8px;right:auto;top:8px;bottom:auto}}';
+  s.textContent += '.kptabs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;padding-bottom:5px;border-bottom:2px solid var(--ink)}.screen .kpbar .kptabs .btn.small{flex:1 1 auto;padding:3px 6px 6px;font-size:12px}.screen .kpbar.things{grid-template-columns:repeat(4,1fr)}.screen .kpbar.things .btn.small,.screen .kpbar.things:not(.looks) .btn.small{padding:1px 1px 4px;height:auto;min-height:44px}.kpbar.things canvas{display:block;margin:auto;width:37px;height:34px;flex:none}.screen .kpbar.things #kpLooksX,.screen .kpbar.things #kpUndo{grid-column:span 2}@media (max-aspect-ratio:1/1){.screen .kpbar.things{grid-template-columns:repeat(6,1fr)}.screen .kpbar.things #kpLooksX,.screen .kpbar.things #kpUndo{grid-column:span 3}.kptabs{overflow:visible}}@media (max-height:500px) and (min-aspect-ratio:1/1){.kptabs .btn span{display:none}.screen .kpbar .kptabs .btn.small{min-height:36px;font-size:15px}.screen .kpbar .kptabs #kpLooksX span{display:inline;font-size:12px}.screen .kpbar.things #kpLooksX,.screen .kpbar.things #kpUndo{min-height:36px}}';
   document.head.appendChild(s);
 })();
 return { listHtml, listBind, count: () => list('a').length + list('t').length, list, find, edit, make, go, share, unpack, keep, full, pic, tried, fixLoop, faults, wide, state: () => (view ? { id: view.id, tool: view.tool, at: view.at ? { k: view.at.k, ox: view.at.ox, oy: view.at.oy, z: view.z } : null } : null), err: () => paintStage.err };

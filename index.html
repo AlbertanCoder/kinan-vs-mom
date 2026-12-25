@@ -19442,7 +19442,7 @@ function fxHigh() {
    on Medium and High. Low, a phone without 3D, or while the files are still coming: the look of before. */
 let paperP = null, paperFx = null, paperNo = false;
 function paperBridge() {
-  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, KART_THEMES: KART_THEMES, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kWrap: kWrap, fighterPic: fighterPic, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return FX.lv; }, get shake() { return shake; } };
+  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kWrap: kWrap, fighterPic: fighterPic, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return FX.lv; }, get shake() { return shake; } };
 }
 function paperWarm() {
   if (paperP || paperNo || FX.lv < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
@@ -36847,14 +36847,27 @@ const ARENAS = [
 /* ---- HIS OWN BRAWL STAGES AND KART TRACKS (2026-12-25; made in the Builder: builder/party.js) ----
    progress.myArenas [{ id: 'a…', name, theme, f: [first, last] floor column (0-26), t: [[column, rows above the floor, 2 block | 6 spring | 7 shelf]], ok }]
    progress.myTracks [{ id: 't…', name, theme, w: 0-2 road width, size, pts: [[x, y]] the loop, ramp: [part of the lap], boost: [...], ice: [[from, long]], mov: [kind, how many] | null, ok }]
+   And how it looks, on both, only when he chose something (2026-12-25): sky 1 morning | 2 day | 3 sunset | 4 night, air (PARTY_AIR), d: the things
+   he put there: on a track [[which (PARTY_THINGS), x / 8, y / 8, 0-2 size]], on a stage [[which, column, row, size]] (they are scenery there).
+   A track also has wl (whose wall), rc (road colour, PARTY_ROADS), laps, own (1: only his things beside the road); a stage tl (whose blocks), moon.
    ok: partySig() of it when a fight or a race on it was finished (only then he can share it). Everything is cleaned here, every time.
    In Family Brawl and Family Kart one of them is known by its id, where a story stage is known by its number. */
 const partyText = (s) => String(s == null ? '' : s).replace(/[<>&"'`\\]/g, '').slice(0, 24), partyId = (k, id) => typeof id === 'string' && new RegExp('^' + k + '[a-z0-9]{1,24}$').test(id);
-const partySig = (o) => moveCheck(JSON.stringify(o.id[0] === 'a' ? [o.theme, o.f, o.t] : [o.theme, o.w, o.size, o.pts, o.ramp, o.boost, o.ice, o.mov]));
+/* (only what changes the fight or the race: a new sky does not have to be played again. The things beside a road can be bumped into, so they count) */
+const partySig = (o) => moveCheck(JSON.stringify(o.id[0] === 'a' ? [o.theme, o.f, o.t].concat(o.moon ? [1] : []) : [o.theme, o.w, o.size, o.pts, o.ramp, o.boost, o.ice, o.mov].concat(o.d || o.own ? [o.d || 0, o.own || 0] : [])));
+const PARTY_AIR = ['snow', 'rain', 'leaf', 'stars', 'party', 'bubble'], PARTY_THINGS = ['block', 'lego', 'ball', 'mug', 'cereal', 'cupcake', 'legotree', 'cone', 'pine', 'snowman', 'lamp', 'tree', 'candle', 'gumdrop', 'teddy', 'robot', 'house', 'present', 'balloons', 'flowers', 'rocket', 'dino'];
+const PARTY_ROADS = [null, { road: ['#3a3d4c', '#343745', '#434758'], lane: '#ffd23f' }, { road: ['#4f9ae6', '#478fd9', '#62a8ee'], lane: '#ffffff' }, { road: ['#ff8fc0', '#f783b6', '#ffa3cc'], lane: '#ffffff' }, { road: ['#5cc46a', '#53b861', '#70d07c'], lane: '#fff3b0' }, { road: ['#8a63d6', '#7f59ca', '#9b77e0'], lane: '#ffd23f' }, { road: ['#c9894e', '#bd7e45', '#d6985e'], lane: null }, { road: ['#e8364b', '#e8364b', '#e8364b'], lane: null, bands: ['#e8505f', '#ff9a3d', '#ffd23f', '#5bc46a', '#4f9ae6', '#9b6be0'] }];
+/* the choices both have, cleaned; left out when he chose nothing, so what was made before stays just the same */
+function partyLook(q, out, most, ok) {
+  if (Number.isInteger(q.sky) && q.sky >= 1 && q.sky <= 4) out.sky = q.sky; if (PARTY_AIR.indexOf(q.air) >= 0) out.air = q.air;
+  const d = (Array.isArray(q.d) ? q.d : []).slice(0, most).filter((v) => Array.isArray(v) && v.length === 4 && v.every(Number.isInteger) && v[0] >= 0 && v[0] < PARTY_THINGS.length && v[3] >= 0 && v[3] <= 2 && ok(v[1], v[2])).map((v) => v.slice()); if (d.length) out.d = d;
+}
+const PARTY_SIZE = [0.7, 1, 1.5];
 function arenaNorm(a) {
   if (!a || typeof a !== 'object' || !partyId('a', a.id)) return null;
   const f = Array.isArray(a.f) ? a.f : [4, 22], l = clamp(Math.round(f[0]) || 0, 1, 9), seen = {}, out = { id: a.id, name: partyText(a.name).trim() || 'My stage', theme: ARENAS.some((q, i) => arenaTheme(i) === a.theme) ? a.theme : 0, f: [l, 26 - l], t: [] };
   for (const q of (Array.isArray(a.t) ? a.t : []).slice(0, 300)) if (Array.isArray(q) && q.length === 3 && q.every(Number.isInteger) && q[0] >= 1 && q[0] <= 25 && q[1] >= 1 && (q[2] === 2 && q[1] <= 5 || (q[2] === 6 || q[2] === 7) && q[1] <= 8) && !seen[q[0] + '|' + q[1]]) { seen[q[0] + '|' + q[1]] = 1; out.t.push([q[0], q[1], q[2]]); }
+  partyLook(a, out, 16, (x, y) => x >= 0 && x <= 26 && y >= 1 && y <= 9); if (Number.isInteger(a.tl) && a.tl !== out.theme && ARENAS.some((q, i) => arenaTheme(i) === a.tl)) out.tl = a.tl; if (a.moon) out.moon = 1;
   if (typeof a.ok === 'string') out.ok = a.ok; if (a.mail) out.mail = 1; return out;
 }
 function trackNorm(t) {
@@ -36863,6 +36876,7 @@ function trackNorm(t) {
   const pts = (Array.isArray(t.pts) ? t.pts : []).filter((q) => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1])).slice(0, 32).map((q) => [clamp(Math.round(q[0]), 100, size - 100), clamp(Math.round(q[1]), 100, size - 100)]);
   const out = { id: t.id, name: partyText(t.name).trim() || 'My track', theme: Object.prototype.hasOwnProperty.call(KART_THEMES, t.theme) ? t.theme : 'bedroom', w: t.w === 0 || t.w === 2 ? t.w : 1, size: size, pts: pts.length >= 6 ? pts : [], ramp: some(t.ramp, 4), boost: some(t.boost, 4),
     ice: (Array.isArray(t.ice) ? t.ice : []).filter((z) => Array.isArray(z) && part(z[0]) && part(z[1]) && z[1] <= 0.1).slice(0, 3).map((z) => [z[0], z[1]]), mov: Array.isArray(t.mov) && Object.prototype.hasOwnProperty.call(KMOVER, t.mov[0]) && t.mov[1] >= 1 ? [t.mov[0], Math.min(4, Math.round(t.mov[1]))] : null };
+  partyLook(t, out, 40, (x, y) => x >= 4 && y >= 4 && x <= size / 8 - 4 && y <= size / 8 - 4); if (typeof t.wl === 'string' && t.wl !== out.theme && Object.prototype.hasOwnProperty.call(KART_THEMES, t.wl)) out.wl = t.wl; if (Number.isInteger(t.rc) && t.rc >= 1 && t.rc < PARTY_ROADS.length) out.rc = t.rc; if (Number.isInteger(t.laps) && t.laps >= 1 && t.laps <= 5 && t.laps !== 3) out.laps = t.laps; if (t.own) out.own = 1;
   if (typeof t.ok === 'string') out.ok = t.ok; if (t.mail) out.mail = 1; return out;
 }
 const partyList = (k) => { const v = progress[k === 'a' ? 'myArenas' : 'myTracks']; return (Array.isArray(v) ? v : []).map(k === 'a' ? arenaNorm : trackNorm).filter((o) => o && (k === 'a' || o.pts.length)).slice(0, 12); };
@@ -36873,15 +36887,17 @@ let mineTr = null;   /* the last track of his that was used: its pictures are ke
 function trackOf(i) {
   if (typeof i !== 'string') return KART_TRACKS[i];
   const t = partyId('t', i) && partyList('t').filter((o) => o.id === i)[0]; if (!t) return null;
-  const key = t.name + partySig(t); if (mineTr && mineTr.key === key) return mineTr;
+  const key = JSON.stringify([t.name, t.theme, t.w, t.size, t.pts, t.ramp, t.boost, t.ice, t.mov, t.sky, t.air, t.d, t.wl, t.rc, t.laps, t.own]); if (mineTr && mineTr.key === key) return mineTr;
   const home = KART_TRACKS.filter((q) => q.theme === t.theme)[0];
-  return (mineTr = { key: key, name: t.name, stage: home ? home.stage : 0, theme: t.theme, width: [92, 112, 136][t.w], size: t.size, pts: t.pts, rampAt: t.ramp, boostAt: t.boost, ice: t.ice, movers: t.mov ? [t.mov] : [] });
+  return (mineTr = { key: key, name: t.name, stage: home ? home.stage : 0, theme: t.theme, width: [92, 112, 136][t.w], size: t.size, pts: t.pts, rampAt: t.ramp, boostAt: t.boost, ice: t.ice, movers: t.mov ? [t.mov] : [], sky: t.sky, air: t.air, d: t.d, wl: t.wl, rc: t.rc, laps: t.laps, own: t.own });
 }
 function buildMineArena(a) {
   const w = 27 + ARENA_PAD * 2, A = ARENA_PAD, g = new Uint8Array(w * ROWS), n = a.f[1] - a.f[0];
   for (let x = a.f[0]; x <= a.f[1]; x++) { g[GROUND * w + A + x] = 1; g[(GROUND + 1) * w + A + x] = 1; }
   for (const q of a.t) g[(GROUND - q[1]) * w + A + q[0]] = q[2];
-  return { i: a.theme, g: g, w: w, foes: [], candles: [], gifts: {}, checkpoint: null, petSpot: null, arenaX: A, arenaW: 27, len: 27, smash: true, floor: [A + a.f[0], A + a.f[1]], arena: a.id,
+  /* his things stand on whatever is under them: the floor, a block or a shelf; with nothing under it one is not there */
+  const things = []; for (const q of a.d || []) { let u = q[2]; const on = (c) => { const v = g[(GROUND - c) * w + A + q[1]]; return v && v !== 6; }; while (u > 0 && !on(u - 1)) u--; if (u > 0) things.push({ kind: PARTY_THINGS[q[0]], x: (A + q[1] + 0.5) * T, y: (GROUND - u + 1) * T, s: PARTY_SIZE[q[3]] }); }
+  return { sky: a.sky, air: a.air, things: things, tl: a.tl, moon: a.moon, i: a.theme, g: g, w: w, foes: [], candles: [], gifts: {}, checkpoint: null, petSpot: null, arenaX: A, arenaW: 27, len: 27, smash: true, floor: [A + a.f[0], A + a.f[1]], arena: a.id,
     spots: [0.5, 0.12, 0.88, 0.3, 0.7].map((f) => Math.round(a.f[0] + n * f)) };   /* where everybody starts: over the floor, however wide it is */
 }
 let partyFrom = '';   /* he came from the Builder to try this one: leaving goes back there */
@@ -37141,10 +37157,10 @@ function updateFighter(f) {
     if (f.coyote > 0) { f.vy = JUMP_V * c.jump * (f.rush > 0 ? 1.08 : 1); f.coyote = 0; inp.jumpBuf = 0; f.stretch = 8; SFX.jump(); dust(f.x + 5, f.y + f.h, 3); }
     else if (f.airJumps > 0 && f.vy > -2.4) { f.vy = AIR_JUMP_V * c.jump; f.airJumps--; inp.jumpBuf = 0; f.stretch = 7; SFX.djump(); sparks(f.x + 5, f.y + f.h - 1, 6, ['#f6c445', '#fff']); }
   }
-  const grav = f.vy < 0 ? (inp.jump && f.stun === 0 ? GRAV_HOLD : GRAV_TAP) : GRAV_FALL;
+  const moon = L.moon ? 0.62 : 1, grav = (f.vy < 0 ? (inp.jump && f.stun === 0 ? GRAV_HOLD : GRAV_TAP) : GRAV_FALL) * moon;   /* (moon: one of his own stages) */
   if (f.act && f.act.kind === 'slam' && f.act.phase === 'drop') f.vy = 9;
   else if (f.act && f.act.rise > 0) { f.act.rise--; }   /* an up special carries you up for a moment */
-  else f.vy = Math.min(f.float > 0 ? 1.6 : MAX_FALL, f.vy + grav);   /* the balloon slows a fall */
+  else f.vy = Math.min(f.float > 0 ? 1.6 : MAX_FALL * moon, f.vy + grav);   /* the balloon slows a fall */
   moveX(f);
   f.prevBottom = f.y + f.h;
   moveY(f);
@@ -38225,11 +38241,20 @@ function drawSmashNow() {
   smash.cam = { left: cam.left - PX / z, top: cam.top - PY / z, z: z };   /* what the whole screen shows: the camera's own view and more on every side */
   try { drawSmashView(cam); } finally { smash.cam = cam; if (inPaper) ctx = mainCtx; }
 }
+/* how his own stages and tracks look without the paper look: the hour as a tint, what falls from the sky, and the things he put there */
+const PARTY_TINT = [null, '#ffd9b8', '#fffbe8', '#ffbf9f', '#5a66c8'];
+function partyTint(k) { if (!PARTY_TINT[k]) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = PARTY_TINT[k]; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
+function partyFall(kind, ox, oy) {
+  if (!kind) return; const n = FX.lv ? 60 : 34, C = { snow: ['#ffffff'], rain: ['#bfe2ff'], leaf: ['#f2a83a', '#8bd14a', '#e8705a'], stars: ['#ffe9a0', '#ffffff'], party: ['#ff6fae', '#ffd23f', '#6fc8ff', '#5be37a'], bubble: ['#d8f4ff'] }[kind], v = { snow: 0.7, rain: 6, leaf: 0.9, stars: 0, party: 1.2, bubble: -0.6 }[kind], md = (a, b) => ((a % b) + b) % b; if (!C) return;
+  ctx.save(); for (let i = 0; i < n; i++) { const q = 0.6 + (i * 37 % 10) / 14, t = reduced ? 0 : frame, x = md(i * 97.3 + (kind === 'rain' ? 0 : Math.sin(t / 40 + i) * 9) + ox * q, W + 20) - 10, y = md(i * 61.7 + t * v * q - oy * q, H + 20) - 10; ctx.fillStyle = C[i % C.length]; ctx.globalAlpha = kind === 'rain' ? 0.5 : kind === 'stars' ? 0.35 + 0.5 * Math.abs(Math.sin(t / 30 + i)) : 0.85; if (kind === 'rain') ctx.fillRect(x, y, 1, 9); else if (kind === 'bubble') { ctx.strokeStyle = C[0]; ctx.lineWidth = 1; ctx.strokeRect(Math.round(x) + 0.5, Math.round(y) + 0.5, 4, 4); } else { const s = kind === 'snow' ? 1 + i % 3 : 2; ctx.fillRect(Math.round(x), Math.round(y), kind === 'leaf' || kind === 'party' ? 3 : s, s); } } ctx.restore();
+}
+const partyPics = {}, partyImg = (kind) => partyPics[kind] || (partyPics[kind] = kartDecoSprite(kind));
+function partyThings() { for (const o of L.things || []) { const d = KDECO[o.kind], w = d.w * o.s, h = d.h * o.s; ctx.drawImage(partyImg(o.kind), o.x - camX - w / 2, o.y - h, w, h); } }
 function drawSmashView(cam) {
   const S = smash, th = LV[L.i], C = S.cam, z = C.z;
   const shx = shake > 0.2 ? Math.round(rand(-shake, shake)) : 0;
   const shy = shake > 0.2 ? Math.round(rand(-shake, shake)) : 0;
-  const X3 = paperFor(S); inPaper = !!(X3 && ctx === mainCtx && X3.brawl([S, L, th, shx, shy]));   /* the paper look: the stage and the fighters are on the sharp canvas behind; the scores on the one in front */
+  const X3 = paperFor(S); inPaper = !!(X3 && ctx === mainCtx && X3.brawl([S, L, L.tl != null ? LV[L.tl] : th, shx, shy]));   /* the paper look: the stage and the fighters are on the sharp canvas behind; the scores on the one in front */
   if (inPaper) { paperClear(); ctx = X3.hud(); }
   ctx.save();
   ctx.translate(shx, shy);
@@ -38240,7 +38265,7 @@ function drawSmashView(cam) {
   const sink = PY + (L.sink ? Math.round(-cam.top * 0.35) : 0);   /* far scenery sinks as a sinking stage's camera climbs */
   if (sink) { ctx.save(); ctx.translate(0, sink); }
   drawBackdrop(th, L.i);
-  drawAtmosphere(th);
+  drawAtmosphere(th); partyTint(L.sky);
   if (sink) ctx.restore();
   if (PY && !L.sink && SMASH_ROOMS[th.bg] != null) wallUp(PY, SMASH_ROOMS[th.bg]);
   }
@@ -38248,7 +38273,7 @@ function drawSmashView(cam) {
   ctx.save();
   ctx.scale(z, z); ctx.translate(0, -C.top);
   viewW = W / z; viewH = H / z;
-  if (!inPaper) drawTiles(th);
+  if (!inPaper) { drawTiles(L.tl != null ? LV[L.tl] : th); partyThings(); }
   if (!L.sink && !inPaper) {   /* birthday candles on the floor edges */
     ctx.drawImage(SP.candle, L.floor[0] * T - camX + 5, GROUND * T - 8);
     ctx.drawImage(SP.candle, L.floor[1] * T - camX + 5, GROUND * T - 8);
@@ -38262,7 +38287,7 @@ function drawSmashView(cam) {
   for (const f of S.fighters) drawFighterTag(f);
   drawSuperFx();
   if (!inPaper) drawSinkDanger();
-  drawParticles();
+  drawParticles(); if (!inPaper) { const vw = W, vh = H; ctx.save(); ctx.setTransform(cv.width / vw, 0, 0, cv.height / vh, 0, 0); partyFall(L.air, -cam.left, 0); ctx.restore(); }
   for (const f of S.fighters) drawYouTag(f);   /* yours goes over every other name, label and effect */
   ctx.restore();
   viewW = W; viewH = H;
@@ -38318,6 +38343,7 @@ const BRAWL_HOW = [
   ['globe', '<b>Online:</b> one player makes a room and gets a 4-letter code; everyone else types it in. Any phone, tablet or computer.']];
 function smashMenu() {
   partyFrom = ''; paperWarm();
+  if (kart) endKart();
   endSmash();
   Music.play('title');
   el.stageLbl.textContent = 'FAMILY BRAWL';
@@ -38993,6 +39019,8 @@ const KART_THEMES = {
 };
 /* the same pattern every time a track is drawn */
 function kSeed(n) { let s = n >>> 0 || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+/* a track's colours: its world's, with the wall and the road he chose on one of his own */
+const kartTheme = (tr) => (tr.wl || tr.rc ? Object.assign({}, KART_THEMES[tr.theme], tr.wl ? { wall: KART_THEMES[tr.wl].wall } : null, tr.rc ? Object.assign({ groove: null, sprinkles: false, bands: null }, PARTY_ROADS[tr.rc]) : null) : KART_THEMES[tr.theme]);
 function kartGround(x, th, size, rnd) {
   const g = th.ground;
   x.fillStyle = g[0]; x.fillRect(0, 0, size, size);
@@ -39025,7 +39053,7 @@ function kartStraightSpots(tr, n) {
 /* paint the whole track picture once per race: ground, wall, edges, road, start line, boost arrows */
 function kartPaint(tr) {
   const KS = tr.size || KTW;
-  const th = KART_THEMES[tr.theme], path = kartPath(tr), P = path.P, rnd = kSeed(tr.name.length * 7919 + 17);
+  const th = kartTheme(tr), path = kartPath(tr), P = path.P, rnd = kSeed(tr.name.length * 7919 + 17);
   const c = document.createElement('canvas'); c.width = c.height = KS;
   const x = c.getContext('2d', { willReadFrequently: true });
   kartGround(x, th, KS, rnd);
@@ -39049,6 +39077,7 @@ function kartPaint(tr) {
   for (let k = 0; k < 180; k++) { spx.fillStyle = th.road[1 + (k % 2)]; spx.fillRect(Math.floor(rnd() * 64), Math.floor(rnd() * 64), 2, 2); }
   if (th.sprinkles) for (let k = 0; k < 26; k++) { spx.fillStyle = pick(['#f6c445', '#6fc8ff', '#5be37a', '#ffffff', '#e8364b']); spx.fillRect(Math.floor(rnd() * 62), Math.floor(rnd() * 62), 3, 1); }
   line(); x.lineWidth = tr.width; x.strokeStyle = x.createPattern(sp, 'repeat'); x.stroke();
+  if (th.bands) th.bands.forEach((col, k) => { const f = (k + 0.5) / th.bands.length - 0.5; x.beginPath(); P.forEach((p, i) => { const a = p.x - Math.sin(p.a) * tr.width * f, b = p.y + Math.cos(p.a) * tr.width * f; if (i) x.lineTo(a, b); else x.moveTo(a, b); }); x.closePath(); x.lineWidth = tr.width / th.bands.length + 0.6; x.strokeStyle = col; x.stroke(); });
   if (th.groove) { [-0.22, 0.22].forEach((f) => { x.beginPath(); P.forEach((p, i) => { const q = { x: p.x - Math.sin(p.a) * tr.width * f, y: p.y + Math.cos(p.a) * tr.width * f }; if (i) x.lineTo(q.x, q.y); else x.moveTo(q.x, q.y); }); x.closePath(); x.lineWidth = 5; x.strokeStyle = th.groove; x.stroke(); }); }
   if (th.lane) { x.setLineDash([22, 26]); line(); x.lineWidth = 3; x.strokeStyle = th.lane; x.stroke(); x.setLineDash([]); }
   /* the start line: a checkered band across the road */
@@ -39209,7 +39238,15 @@ const KDECO = {
   candle: { w: 12, h: 42, draw(x) { x.fillStyle = pick(['#ff6fae', '#6fc8ff', '#f6c445', '#5be37a']); x.fillRect(2, 12, 8, 30); x.fillStyle = 'rgba(255,255,255,.6)'; for (let k = 0; k < 4; k++) x.fillRect(2, 15 + k * 7, 8, 2); x.fillStyle = '#1b1220'; x.fillRect(5, 8, 2, 4); x.fillStyle = '#ffb02e'; x.beginPath(); x.ellipse(6, 5, 3.5, 5, 0, 0, 6.284); x.fill(); x.fillStyle = '#fff3b0'; x.beginPath(); x.ellipse(6, 6, 1.6, 2.6, 0, 0, 6.284); x.fill(); } },
   gumdrop: { w: 16, h: 14, draw(x) { x.fillStyle = pick(['#e8364b', '#5be37a', '#f6c445', '#a15be3']); x.beginPath(); x.arc(8, 12, 8, Math.PI, 0); x.fill(); x.fillRect(0, 11, 16, 3); x.fillStyle = 'rgba(255,255,255,.75)'; for (let k = 0; k < 6; k++) x.fillRect(3 + (k * 5) % 11, 5 + (k * 3) % 7, 1, 1); } }
 };
-Object.assign(KDECO, {
+Object.assign(KDECO, {   /* (only where he puts them himself, in the Builder) */
+  teddy: { w: 26, h: 36, draw(x) { const c = (q, a, b, r) => { x.fillStyle = q; x.beginPath(); x.arc(a, b, r, 0, 6.284); x.fill(); }; for (const s of [5, 21]) { c('#b9804e', s, 4, 4); c('#b9804e', s === 5 ? 6 : 20, 32, 4); c('#b9804e', s === 5 ? 3 : 23, 22, 3.6); } c('#b9804e', 13, 24, 9.5); c('#e3bb8a', 13, 25, 6.5); c('#b9804e', 13, 10, 9); c('#e3bb8a', 13, 13, 4); x.fillStyle = '#1b1220'; x.fillRect(9, 8, 2, 2); x.fillRect(15, 8, 2, 2); x.fillRect(12, 11, 2, 2); x.fillStyle = '#e8364b'; x.fillRect(8, 17, 10, 3); } },
+  robot: { w: 26, h: 38, draw(x) { x.fillStyle = '#8f97a8'; x.fillRect(6, 28, 5, 9); x.fillRect(15, 28, 5, 9); x.fillRect(1, 15, 3, 12); x.fillRect(22, 15, 3, 12); x.fillStyle = '#3f8fe8'; x.fillRect(5, 14, 16, 15); x.fillStyle = '#f7efdc'; x.fillRect(8, 17, 10, 8); x.fillStyle = '#e8364b'; x.fillRect(9, 19, 2, 3); x.fillStyle = '#5be37a'; x.fillRect(12, 19, 2, 3); x.fillStyle = '#f6c445'; x.fillRect(15, 19, 2, 3); x.fillStyle = '#a9b1c2'; x.fillRect(6, 3, 14, 10); x.fillStyle = '#6fe3ff'; x.fillRect(9, 6, 3, 3); x.fillRect(14, 6, 3, 3); x.fillStyle = '#e8364b'; x.fillRect(12, 0, 2, 3); } },
+  house: { w: 42, h: 46, draw(x) { x.fillStyle = '#a5523f'; x.fillRect(28, 4, 5, 12); x.fillStyle = '#c2414f'; x.fillRect(4, 20, 34, 26); x.fillStyle = '#5a3b4a'; x.beginPath(); x.moveTo(0, 21); x.lineTo(21, 3); x.lineTo(42, 21); x.fill(); x.fillStyle = '#6b3f26'; x.fillRect(17, 32, 8, 14); x.fillStyle = '#ffe9a8'; x.fillRect(7, 26, 7, 7); x.fillRect(28, 26, 7, 7); } },
+  present: { w: 20, h: 22, draw(x) { x.fillStyle = '#ff6fae'; x.fillRect(1, 7, 18, 15); x.fillStyle = '#ffd23f'; x.fillRect(8, 5, 4, 17); x.fillRect(0, 6, 20, 3); x.fillRect(4, 1, 5, 4); x.fillRect(11, 1, 5, 4); } },
+  balloons: { w: 26, h: 46, draw(x) { [['#e8364b', 7, 12], ['#ffd23f', 19, 10], ['#3f8fe8', 13, 20]].forEach((q) => { x.strokeStyle = '#f7efdc'; x.lineWidth = 0.8; x.beginPath(); x.moveTo(q[1], q[2]); x.lineTo(13, 46); x.stroke(); }); [['#e8364b', 7, 9], ['#ffd23f', 19, 8], ['#3f8fe8', 13, 18]].forEach((q) => { x.fillStyle = q[0]; x.beginPath(); x.ellipse(q[1], q[2], 6.5, 8, 0, 0, 6.284); x.fill(); x.fillStyle = 'rgba(255,255,255,.6)'; x.fillRect(q[1] - 3, q[2] - 5, 2, 3); }); } },
+  flowers: { w: 24, h: 20, draw(x) { [[4, 8, '#ff6fae'], [12, 5, '#ffd23f'], [20, 9, '#a15be3']].forEach((q) => { x.fillStyle = '#3f9a4a'; x.fillRect(q[0] - 1, q[1], 2, 20 - q[1]); x.fillStyle = q[2]; x.fillRect(q[0] - 4, q[1] - 2, 8, 4); x.fillRect(q[0] - 2, q[1] - 4, 4, 8); x.fillStyle = '#ffffff'; x.fillRect(q[0] - 1, q[1] - 1, 2, 2); }); } },
+  rocket: { w: 24, h: 48, draw(x) { x.fillStyle = '#e8364b'; x.beginPath(); x.moveTo(12, 0); x.lineTo(19, 13); x.lineTo(5, 13); x.fill(); x.beginPath(); x.moveTo(5, 28); x.lineTo(0, 42); x.lineTo(24, 42); x.lineTo(19, 28); x.fill(); x.fillStyle = '#f7efdc'; x.fillRect(5, 13, 14, 27); x.fillStyle = '#4f9ae6'; x.fillRect(9, 18, 6, 6); x.fillStyle = '#5b6275'; x.fillRect(8, 40, 8, 4); x.fillStyle = '#ffb02e'; x.fillRect(10, 44, 4, 4); } },
+  dino: { w: 40, h: 34, draw(x) { x.fillStyle = '#5bc46a'; x.fillRect(8, 14, 20, 13); x.fillRect(24, 2, 6, 16); x.fillRect(24, 1, 14, 8); x.fillRect(0, 18, 9, 5); x.fillRect(10, 26, 5, 8); x.fillRect(21, 26, 5, 8); x.fillStyle = '#ffd23f'; for (let k = 0; k < 4; k++) x.fillRect(9 + k * 5, 11, 3, 4); x.fillStyle = '#1b1220'; x.fillRect(31, 3, 2, 2); x.fillStyle = '#d8f7c0'; x.fillRect(12, 22, 14, 5); } },
   roomba: { w: 20, h: 8, draw(x) { x.fillStyle = '#2b2f45'; x.beginPath(); x.ellipse(10, 5, 10, 3.5, 0, 0, 6.284); x.fill(); x.fillStyle = '#5a5f78'; x.beginPath(); x.ellipse(10, 3.5, 8, 2.6, 0, 0, 6.284); x.fill(); x.fillStyle = '#6fe3ff'; x.fillRect(9, 2, 3, 1); } },
   orange: { w: 12, h: 12, draw(x) { x.fillStyle = '#ff8a3d'; x.beginPath(); x.arc(6, 7, 5.5, 0, 6.284); x.fill(); x.fillStyle = 'rgba(255,255,255,.45)'; x.fillRect(3, 4, 2, 2); x.fillStyle = '#3f9a4a'; x.fillRect(6, 0, 3, 2); } },
   ball2: { w: 12, h: 12, draw(x) { x.fillStyle = '#e8762c'; x.beginPath(); x.arc(6, 6, 6, 0, 6.284); x.fill(); x.strokeStyle = '#1b1220'; x.lineWidth = 0.8; x.beginPath(); x.moveTo(0, 6); x.lineTo(12, 6); x.moveTo(6, 0); x.lineTo(6, 12); x.stroke(); } },
@@ -39231,14 +39268,20 @@ function kartDecoSprite(kind) {
 /* the roadside things for a track: some just inside the wall (you can bump them), more out past it */
 function kartDecor(tr) {
   const th = KART_THEMES[tr.theme], path = kartPath(tr), rnd = kSeed(tr.name.length * 997 + 3), out = [];
-  const wr = tr.width / 2 + KART_OFF;
+  const wr = tr.width / 2 + KART_OFF, mine = [];
+  for (const q of tr.d || []) {   /* what he put there himself: never on the road */
+    const kind = PARTY_THINGS[q[0]], s = PARTY_SIZE[q[3]] * 1.3, r = Math.min(KDECO[kind].w * s, 40) * 0.42, x = q[1] * 8, y = q[2] * 8; let near = Infinity; for (const p of path.P) near = Math.min(near, Math.hypot(p.x - x, p.y - y));
+    if (near > tr.width / 2 + r + 9) mine.push({ kind: kind, x: x, y: y, r: r, solid: near < wr + 10, big: s, img: kartDecoSprite(kind), mine: true });
+  }
+  if (tr.own) return mine;
+  const free = (x, y) => mine.every((o) => Math.hypot(o.x - x, o.y - y) > 34);
   for (let s = 140, side = 1; s < path.len - 60; s += 150 + rnd() * 90, side = -side) {
     const kind = th.deco[Math.floor(rnd() * th.deco.length)], lat = side * (tr.width / 2 + 24 + rnd() * 22);
     const p = kartPointAt(path, s, lat);
     /* on the inside of a tight bend that spot can land on another bit of road: only keep it if it is clear of the whole road */
     let clear = Infinity;
     for (let i = 0; i < path.P.length; i++) clear = Math.min(clear, Math.hypot(path.P[i].x - p.x, path.P[i].y - p.y));
-    if (clear < tr.width / 2 + 20) continue;
+    if (clear < tr.width / 2 + 20 || !free(p.x, p.y)) continue;
     out.push({ kind: kind, x: p.x, y: p.y, r: Math.min(KDECO[kind].w, 22) * 0.45, solid: true, img: kartDecoSprite(kind) });
   }
   /* out past the wall, wherever no road is close */
@@ -39247,11 +39290,11 @@ function kartDecor(tr) {
     const KS = tr.size || KTW, px = 60 + rnd() * (KS - 120), py = 60 + rnd() * (KS - 120);
     let near = Infinity;
     for (let i = 0; i < P.length; i += 3) near = Math.min(near, Math.hypot(P[i].x - px, P[i].y - py));
-    if (near < wr + 40) continue;
+    if (near < wr + 40 || !free(px, py)) continue;
     const kind = th.deco[Math.floor(rnd() * th.deco.length)];
     out.push({ kind: kind, x: px, y: py, r: 0, solid: false, big: 1.6 + rnd() * 1.2, img: kartDecoSprite(kind) });
   }
-  return out;
+  return mine.concat(out);
 }
 /* the little map in the corner */
 function kartMinimap(tr) {
@@ -39529,7 +39572,7 @@ function startKart(opts) {
   kart = {
     ti: ti, track: tr, path: path, tex: tr._tex, sky: tr._sky, deco: tr._deco, map: tr._map,
     karts: players.map((p, k) => makeKart(KART_DRIVERS[p.who] ? p.who : 'kinan', k, { cpu: !!p.cpu, peer: p.peer || null, name: p.name || KART_DRIVERS[KART_DRIVERS[p.who] ? p.who : 'kinan'].name, skill: p.skill || 1 })),
-    state: 'countdown', count: 230, t: 0, raceT: 0, me: 0, laps: KART_LAPS, cam: { x: 0, y: 0, a: 0, h: 30 },
+    state: 'countdown', count: 230, t: 0, raceT: 0, me: 0, laps: tr.laps || KART_LAPS, cam: { x: 0, y: 0, a: 0, h: 30 },
     boxes: [], cands: [], shots: [], hazards: [], parts: [], floats: [], finished: [], msg: null, endT: 0, netSeen: {},
     online: opts.online || null, players: players
   };
@@ -40222,7 +40265,7 @@ function drawKart() {
   ctx.drawImage(K.sky, -off, PY - KSKY_UP); ctx.drawImage(K.sky, KSKY_W - off, PY - KSKY_UP);
   if (PY > KSKY_UP) { const g = ctx.createLinearGradient(0, 0, 0, PY); g.addColorStop(0, 'rgba(8,10,28,.45)'); g.addColorStop(1, 'rgba(8,10,28,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, PY); }   /* (held upright: a deeper sky up high) */
   kartFloor();
-  drawKartScene();
+  drawKartScene(); partyTint(K.track.sky); partyFall(K.track.air, -c.a * 400, 0);
   drawVignette();
   drawKartHud();
 }
@@ -40937,7 +40980,7 @@ function builderBridge() {
     levelTheme, LV, makeFoe, Music, playCustom, pop, ROWS, run, s2Build, save, saveBuild, scrHead, SFX, showGame, showScreen, solid, SP,
     stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen,
     buildId, confetti, moveB64, moveCheck, moveDrawQr, moveUnB64, moveZip, MOVE_ZIP, qrMatrix, uiCast,
-    ARENAS, arenaNorm, arenaTheme, arenaUnlocked, buildMineArena, KART_OFF, KART_THEMES, KART_TRACKS, kartPath, kartPointAt, partyPlay, partySig, trackNorm, trackUnlocked,
+    ARENAS, arenaNorm, arenaTheme, arenaUnlocked, buildMineArena, KART_OFF, KART_THEMES, KART_TRACKS, KDECO, KMOVER, kartTheme, PARTY_AIR, PARTY_ROADS, PARTY_SIZE, PARTY_THINGS, PARTY_TINT, partyImg, partyThings, kartPath, kartPointAt, partyPlay, partySig, trackNorm, trackUnlocked,
     addCandle, customGoal, giveItem, portraitFor, s2CamSnap, say,
     drawPickup, flashScreen, hurt, killFoe, moveX, part, sparks, updHud,
     ARENA_KINDS, ARENA_LINES, ARENA_ROLLERS, arenaBotInput, arenaSprites, drawArenaBody, drawArenaShot, FX, fxSet, mineSig, update,
@@ -42674,7 +42717,7 @@ window.__k11 = window.__k11DevOnly() ? {
   kart: {
     start: (o) => playKart(o),
     cpuRace: (who, track) => playKart(kartCpuRace(who, track)),
-    state: () => (kart ? { t: kart.t, state: kart.state, count: kart.count, raceT: kart.raceT, track: kart.ti, me: kart.me, online: kart.online, len: Math.round(kart.path.len),
+    state: () => (kart ? { t: kart.t, state: kart.state, laps: kart.laps, count: kart.count, raceT: kart.raceT, track: kart.ti, me: kart.me, online: kart.online, len: Math.round(kart.path.len),
       karts: kart.karts.map((k) => ({ slot: k.slot, who: k.who, name: k.name, x: Math.round(k.x), y: Math.round(k.y), a: Math.round(k.a * 100) / 100, v: Math.round(k.v * 100) / 100, z: Math.round(k.z * 10) / 10,
         lap: k.lap, prog: Math.round(k.prog), place: k.place, done: k.done, finishT: k.finishT, item: k.item, roulette: k.roulette, candles: k.candles, got: k.got, spin: k.spinT, boost: k.boostT, star: k.starT,
         drift: k.drift, driftT: k.driftT, air: !!k.air, trick: !!k.trick, lat: Math.round(k.lat), cpu: !!k.cpu, remote: !!k.remote, left: !!k.left, peer: k.peer, auto: !!k.auto, meter: k.meter, itemN: k.itemN, vacT: k.vacT, st: Math.round(k.st * 100) / 100, assist: k.assist })),

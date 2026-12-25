@@ -139,10 +139,12 @@ function cells(X) {
 
 let X = null;
 function open(S, L, th, A) {
-  const W0 = B_[L.i] || B_[5], st = A.stage(W0.light()), sc = st.sc, cx = (L.arenaX + 13.5) * TS; X = { S, L, th, st, sc, W0, springs: [], cx, fs: [], drops: new Map(), traps: new Map(), was: {}, sw: 0 };
+  const W0 = B_[L.i] || B_[5], st = A.stage(A.hour(W0.light(), L.sky)), sc = st.sc, cx = (L.arenaX + 13.5) * TS; X = { S, L, th, st, sc, W0, springs: [], cx, fs: [], drops: new Map(), traps: new Map(), was: {}, sw: 0 };
   K.uni.gScale.value = 0.034; K.rimMat.uniforms.w.value = 0.0021; K.rimMat.uniforms.c.value.set('#efe4cc'); const B = new Batch(), wo = new T.Group(); wo.position.set(cx, -11 * TS, 0); sc.add(wo); B.wins = []; B.lamps = []; const E = { sc: wo, st, B, r: seed(700 + L.i * 13), gy: -56, tall: !!L.sink };
   W0.build(E); W_.windows(wo, B.wins); W_.lamps(wo, B.lamps, st); const m = B.mesh({ rim: G.lv > 1 }); m.frustumCulled = false; wo.add(m);
-  cells(X); X.fl = flock(sc, 300); X.air = W_.air(W0.air, sc);
+  if (st.o.night) { const l = new T.PointLight('#ffe6c4', 1.5, 520, 0); l.position.set(cx, -11 * TS + 150, 170); sc.add(l); }   /* at night a lamp of the theatre shines on the stage: you always see who is who */
+  cells(X); X.fl = flock(sc, 300); X.air = W_.air(L.air || W0.air, sc);
+  if (L.things && L.things.length) { const b = new Batch(), q = seed(L.things.length + 5); for (const o of L.things) { b.at(o.x, -o.y, -13, o.kind === 'dino' || o.kind === 'house' ? 0 : -0.35, o.s * (W_.small[o.kind] || 1)); D_[o.kind](b, q); b.up(); } const m = b.mesh({ rim: G.lv > 1 }); m.frustumCulled = false; sc.add(m); }   /* what he put there himself: behind the fighters */
   X.fs = S.fighters.map((f) => { const g = new T.Group(), flip = new T.Group(), m = new T.Mesh(); m.castShadow = true; m.receiveShadow = true; m.userData.k = 1; flip.add(m); g.add(flip); const ring = new T.Mesh(new T.RingGeometry(9, 12, 24), new T.MeshBasicMaterial({ color: '#fff3b0', transparent: true, opacity: 0.8, depthWrite: false })); ring.rotation.x = -PI / 2; ring.visible = false; sc.add(ring); const gw = glow('#fff3b0', 60, 0); gw.position.z = -5; g.add(gw); sc.add(g); return { g, flip, m, ring, gw, a: f.face < 0 ? PI : 0, tilt: 0, ko: f.ko, dmg: f.dmg, sq: 0 }; });
   if (L.sink && L.sink.kind !== 'lego') { const c = L.sink.kind === 'flood' ? ['#7cc4f8', '#4f9ae6', '#2f6fc4', '#1f4f99'] : L.sink.kind === 'mud' ? ['#a87848', '#8a5c33', '#6b4526', '#4a2f1a'] : ['#ffc1dc', '#ff9ccc', '#f07ab4', '#d24f93']; X.waves = [-46, -22, 8, 30].map((z, i) => { const m = single((b) => { b.grain(5, 0.05).card(-560, 560, 160, (x) => 3.4 * Math.sin(x * PI / 28) + 1, () => -2600, 3, c[Math.min(3, i)], '#ffffff'); }, { cast: false }); m.position.z = z; sc.add(m); return m; }); }
   return X;

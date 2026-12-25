@@ -149,6 +149,12 @@ const glowT = texOf(canvas(64, 64, (g) => { const q = g.createRadialGradient(32,
 function glow(c, size, a = 0.6) { const s = new T.Sprite(new T.SpriteMaterial({ map: glowT, color: c, transparent: true, opacity: a, blending: T.AdditiveBlending, depthWrite: false })); s.scale.setScalar(size); return s; }
 
 /* ---------- a stage: light, sky, air ---------- */
+/* one of his own can be at another hour: 1 morning, 2 the middle of the day, 3 sunset, 4 night (how dark a room gets, too) */
+const HOURS = [null, { sky: ['#6fa8e0', '#ffc9a0', '#fff0c8'], fog: '#f4d8c0', hemi: ['#ffe8d8', 1.3], sun: ['#ffd0a0', 3], up: 0.7, fill: ['#9fc0ff', 0.45] },
+  { sky: ['#3f9ff0', '#a8dcff', '#f0faff'], fog: '#cfeaff', hemi: ['#e8f4ff', 1.5], sun: ['#fff6e0', 3.3], up: 1.25, fill: ['#ffe0c0', 0.35] },
+  { sky: ['#4a2a78', '#e8705a', '#ffc06a'], fog: '#d88a78', hemi: ['#ffc4b8', 1.2], sun: ['#ff9a5a', 3.2], up: 0.55, fill: ['#a07cff', 0.6] },
+  { sky: ['#060922', '#1a2060', '#4d4a9c'], fog: '#20265e', hemi: ['#7488ff', 0.62], sun: ['#9fb2ff', 1.25], up: 1, fill: ['#ff9cd0', 0.25], eye: 0.32 }];
+function hour(o, k) { const h = HOURS[k]; return h ? Object.assign({}, o, { sky: h.sky, fog: [h.fog, o.fog[1], o.fog[2]], hemi: [h.hemi[0], o.hemi[1], h.hemi[1]], sun: h.sun, from: [o.from[0], o.from[1] * h.up, o.from[2]], fill: [h.fill[0], h.fill[1], o.fill ? o.fill[2] : [1, 0.5, 0.5]], eye: h.eye == null ? o.eye : h.eye, night: k === 4 }) : o; }
 function stage(o) {
   const sc = new T.Scene(), cam = new T.PerspectiveCamera(50, 1.8, 2, 9000); sc.fog = new T.Fog(o.fog[0], o.fog[1], o.fog[2]); sc.background = null;
   const hemi = new T.HemisphereLight(o.hemi[0], o.hemi[1], o.hemi[2]); sc.add(hemi);
@@ -260,18 +266,18 @@ function along(L, step, f) { let left = 0, n = 0; for (let i = 0; i < L.length -
 let kt = null;
 const ROAD = 1.6;
 function kartOpen(K) {
-  const tr = K.track, size = K.tex.size, W0 = worlds.kart[tr.theme] || worlds.kart.bedroom, st = stage(W0.light(tr)); S = st; const sc = st.sc, path = K.path, P = path.P, n = P.length;
+  const tr = K.track, size = K.tex.size, W0 = worlds.kart[tr.theme] || worlds.kart.bedroom, st = stage(hour(W0.light(tr), tr.sky)); S = st; const sc = st.sc, path = K.path, P = path.P, n = P.length;
   const X = kt = { K, st, tr, size, W0, rides: [], cam: { fov: 0, roll: 0, sh: 0, y: 0 }, was: {}, skid: [] };
   /* the ground, painted by the game (road, stripes, start line): it lies on a table that goes on to the edge of the world */
   const tx = texOf(K.tex.canvas), gm = new T.Mesh(new T.PlaneGeometry(size, size), paper({ map: tx, grain: 0.42 })); gm.rotation.x = -PI / 2; gm.position.set(size / 2, 0, size / 2); gm.receiveShadow = true; sc.add(gm); gm.material.map.wrapS = T.ClampToEdgeWrapping;
-  if (!W0.ownGround) { const oc = canvas(256, 256, (g) => G.kartGround(g, G.KART_THEMES[tr.theme], 256, seed(9))), far = new T.Mesh(new T.PlaneGeometry(9000, 9000), paper({ map: texOf(oc, { rep: [9000 / 256, 9000 / 256] }), grain: 0.42 })); far.rotation.x = -PI / 2; far.position.set(size / 2, -1.2, size / 2); far.receiveShadow = true; sc.add(far); }
+  if (!W0.ownGround) { const oc = canvas(256, 256, (g) => G.kartGround(g, G.kartTheme(tr), 256, seed(9))), far = new T.Mesh(new T.PlaneGeometry(9000, 9000), paper({ map: texOf(oc, { rep: [9000 / 256, 9000 / 256] }), grain: 0.42 })); far.rotation.x = -PI / 2; far.position.set(size / 2, -1.2, size / 2); far.receiveShadow = true; sc.add(far); }
   /* the road is a strip of card of its own, glued on */
   { const w = tr.width / 2 + 6, p = [], u = [], c = [], ix = [], E = rgb(CREAM); for (let i = 0; i <= n; i++) { const q = P[i % n], a = q.a, nx = -Math.sin(a), ny = Math.cos(a); for (const [s, y] of [[-1, 0], [-1, 1], [1, 1], [1, 0]]) { const px = q.x + nx * w * s, py = q.y + ny * w * s; p.push(px, y ? ROAD : 0, py); u.push(px / size, 1 - py / size); c.push(...(y ? [1, 1, 1] : E)); } if (i < n) { const b = i * 4; ix.push(b + 1, b + 2, b + 5, b + 2, b + 6, b + 5, b, b + 1, b + 4, b + 1, b + 5, b + 4, b + 2, b + 3, b + 6, b + 3, b + 7, b + 6); } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); const N = new Float32Array(p.length); for (let i = 1; i < N.length; i += 3) N[i] = 1; g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setIndex(ix); const m = new T.Mesh(g, paper({ map: tx, side: T.DoubleSide, grain: 0.3 })); m.receiveShadow = true; m.renderOrder = 1; sc.add(m); }
   /* the edge of the road: little blocks of card, two colours in turn */
-  const curb = new Batch(); { const cc = G.KART_THEMES[tr.theme].curb; curb.grain(0, 0); for (const s of [-1, 1]) { const m = Math.round(path.len / 15), pt = (k, d) => { const q = G.kartPointAt(path, k / m * path.len, s * (tr.width / 2 + d)); return [q.x, q.y]; }; let a0 = pt(0, 0), b0 = pt(0, 7); for (let k = 1; k <= m; k++) { const a = pt(k, 0), b = pt(k, 7), y = ROAD + 1.3, c = k % 2 ? cc[0] : cc[1], F = (p, y) => [p[0], y, p[1]]; const Q = (p, q, r, t) => (s > 0 ? curb.quad(p, q, r, t, c) : curb.quad(q, p, t, r, c)); Q(F(b0, y), F(b, y), F(a, y), F(a0, y)); Q(F(b0, 0), F(b, 0), F(b, y), F(b0, y)); Q(F(a, 0), F(a0, 0), F(a0, y), F(a, y)); a0 = a; b0 = b; } } const m = curb.mesh({ cast: false }); m.frustumCulled = false; sc.add(m); }
+  const curb = new Batch(); { const cc = G.kartTheme(tr).curb; curb.grain(0, 0); for (const s of [-1, 1]) { const m = Math.round(path.len / 15), pt = (k, d) => { const q = G.kartPointAt(path, k / m * path.len, s * (tr.width / 2 + d)); return [q.x, q.y]; }; let a0 = pt(0, 0), b0 = pt(0, 7); for (let k = 1; k <= m; k++) { const a = pt(k, 0), b = pt(k, 7), y = ROAD + 1.3, c = k % 2 ? cc[0] : cc[1], F = (p, y) => [p[0], y, p[1]]; const Q = (p, q, r, t) => (s > 0 ? curb.quad(p, q, r, t, c) : curb.quad(q, p, t, r, c)); Q(F(b0, y), F(b, y), F(a, y), F(a0, y)); Q(F(b0, 0), F(b, 0), F(b, y), F(b0, y)); Q(F(a, 0), F(a0, 0), F(a0, y), F(a, y)); a0 = a; b0 = b; } } const m = curb.mesh({ cast: false }); m.frustumCulled = false; sc.add(m); }
   /* the wall, piece by piece */
-  const B = new Batch(), r = seed(size + n), fr = new Batch(); outline(P, size, tr.width / 2 + G.KART_OFF + 7).forEach((L) => { let k = 0; along(L, W0.wall.step, (x, y, a, i) => { k++; B.at(x, 0, y, -a); W0.wall.put(B, i, r); B.up(); }); });
+  const B = new Batch(), r = seed(size + n), wall = (worlds.kart[tr.wl] || W0).wall; outline(P, size, tr.width / 2 + G.KART_OFF + 7).forEach((L) => { let k = 0; along(L, wall.step, (x, y, a, i) => { k++; B.at(x, 0, y, -a); wall.put(B, i, r); B.up(); }); });
   /* ramps to climb, arrows that light up */
   X.ramps = tr._ramps.map((q) => { const o = G.kartPointAt(path, q.s, 0), w = tr.width / 2 - 1; B.at(o.x, ROAD, o.y, -o.a); const N = Math.max(4, Math.round(tr.width / 14)); for (let k = 0; k < N; k++) { const a = -w + 2 * w * k / N, b = -w + 2 * w * (k + 1) / N, c = k % 2 ? '#f6c445' : '#2b2440'; B.quad([-16, 0, b], [14, 7, b], [14, 7, a], [-16, 0, a], c); B.quad([14, 0, b], [14, 0, a], [14, 7, a], [14, 7, b], CREAM); } for (const d of [-1, 1]) B.tri([-16, 0, d * w], [14, d > 0 ? 0 : 7, d * w], [14, d > 0 ? 7 : 0, d * w], CREAM); B.up(); return q.s; });
   X.arrows = tr._boosts.map((q) => { const o = G.kartPointAt(path, q.s, q.lat), b = new Batch(); b.grain(0, 0); for (let k = 0; k < 3; k++) { const x = -15 + k * 11; b.quad([x, 0.6, 17], [x + 6, 0.6, 17], [x + 16, 0.6, 0], [x + 10, 0.6, 0], '#ffffff'); b.quad([x + 10, 0.6, 0], [x + 16, 0.6, 0], [x + 6, 0.6, -17], [x, 0.6, -17], '#ffffff'); } const m = new T.Mesh(b.geo(), lit('#ffb02e', { p: 2 })); m.position.set(o.x, ROAD + 0.2, o.y); m.rotation.y = -o.a; sc.add(m); const g = glow('#ffb02e', 74, 0.35); g.position.set(o.x, 10, o.y); sc.add(g); return m; });
@@ -281,7 +287,7 @@ function kartOpen(K) {
     const c = canvas(180, 34, (g) => { g.fillStyle = '#e8364b'; g.fillRect(0, 0, 180, 34); for (let k = 0; k < 45; k++) for (const y of [0, 1, 6, 7]) { g.fillStyle = (k + y) % 2 ? '#1b1220' : '#fff'; g.fillRect(k * 4, y < 3 ? y * 4 : 34 - (8 - y) * 4, 4, 4); } g.font = 'bold 17px "Pixelify Sans",monospace'; g.textAlign = 'center'; g.fillStyle = '#1b1220'; g.fillText('FAMILY KART', 91, 24); g.fillStyle = '#ffe9a8'; g.fillText('FAMILY KART', 90, 23); });
     const m = new T.Mesh(new T.BoxGeometry(2.4, 24, w * 2), [0, 1, 2, 3, 4, 5].map((k) => (k < 2 ? paper({ map: texOf(c) }) : paper({ color: CREAM })))); m.position.set(o.x, 60, o.y); m.rotation.y = -o.a; m.castShadow = true; sc.add(m); X.gate = m; }
   W0.build({ X, sc, st, B, size, tr, K, path, r, near: (x, y) => { let d = 9e9; for (let i = 0; i < n; i += 3) { const q = Math.hypot(P[i].x - x, P[i].y - y); if (q < d) d = q; } return d; } });
-  K.deco.forEach((d) => { const s = d.big || 1.05; B.at(d.x, 0, d.y, r() * TAU, s); (worlds.deco[d.kind] || worlds.deco.block)(B, r); B.up(); });
+  K.deco.forEach((d) => { const s = (d.big || 1.05) * (d.mine ? worlds.small[d.kind] || 1 : 1); B.at(d.x, 0, d.y, r() * TAU, s); (worlds.deco[d.kind] || worlds.deco.block)(B, r); B.up(); });
   const all = B.mesh({ rim: G.lv > 1 }); all.frustumCulled = false; sc.add(all);
   /* gifts, candles, things on the road */
   X.gifts = K.boxes.map((b, k) => { const m = worlds.gift(k); m.position.set(b.x, 9, b.y); sc.add(m); return m; });
@@ -291,7 +297,7 @@ function kartOpen(K) {
   X.tags = K.karts.map((k, i) => { if (i === K.me) return null; const s = tag(k.name, G.DRIVERS[k.who].color); sc.add(s); return s; });
   X.shots = new Map(); X.hz = new Map();
   X.fl = flock(sc, 420); X.sk = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: '#1b1220', transparent: true, opacity: 0.32, depthWrite: false }), 260); X.sk.frustumCulled = false; X.sk.count = 0; X.skN = 0; X.sk.renderOrder = 2; sc.add(X.sk);
-  X.air = worlds.air(W0.air, sc); bits.length = 0;
+  X.air = worlds.air(tr.air || W0.air, sc); bits.length = 0;
 }
 const M4 = new T.Matrix4(), Qt = new T.Quaternion(), Eu = new T.Euler(), P3 = V(0, 0, 0), S3 = V(1, 1, 1);
 const setM = (im, i, x, y, z, rx, ry, rz, sx, sy, sz) => { im.setMatrixAt(i, M4.compose(P3.set(x, y, z), Qt.setFromEuler(Eu.set(rx, ry, rz, 'YXZ')), S3.set(sx, sy, sz))); };
@@ -345,7 +351,7 @@ return {
   get dead() { return dead; }, kit, worlds,
   kart: safe((K) => { if (!begin()) return false; if (!kt || kt.K !== K || kt.lv !== G.lv) { stop(); showing(true); const a0 = performance.now(); kartOpen(K); openMs = Math.round(performance.now() - a0); kt.lv = G.lv; } kartDraw(K); return true; }),
   /* a fight, L its stage, th the stage's colours, (sx, sy) how far the picture shakes */
-  brawl: safe(([S1, L, th, sx, sy]) => { if (!begin()) return false; if (!br || br.id !== S1.fighters || br.L !== L || br.lv !== G.lv) { stop(); showing(true); br = { id: S1.fighters, L, lv: G.lv }; S = brawls.open(S1, L, th, { stage }).st; } brawls.draw(S1, L, sx, sy, { W, H, dt, clock, bitsStep, render }); return true; }),
+  brawl: safe(([S1, L, th, sx, sy]) => { if (!begin()) return false; if (!br || br.id !== S1.fighters || br.L !== L || br.lv !== G.lv) { stop(); showing(true); br = { id: S1.fighters, L, lv: G.lv }; S = brawls.open(S1, L, th, { stage, hour }).st; } brawls.draw(S1, L, sx, sy, { W, H, dt, clock, bitsStep, render }); return true; }),
   kartProj, stop,
   /* an empty sharp picture to draw the scores on, in the game's own measures */
   hud() { const k = clamp(Math.ceil(pw / W), 2, 4); if (hc.width !== W * k || hc.height !== H * k) { hc.width = W * k; hc.height = H * k; } hx.setTransform(1, 0, 0, 1, 0, 0); hx.globalAlpha = 1; hx.globalCompositeOperation = 'source-over'; hx.clearRect(0, 0, hc.width, hc.height); hx.setTransform(k, 0, 0, k, 0, 0); hx.imageSmoothingEnabled = false; hx.textBaseline = 'alphabetic'; return hx; },
