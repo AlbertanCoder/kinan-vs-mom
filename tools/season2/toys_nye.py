@@ -4,6 +4,28 @@ every dx is columns from where the piece starts, every h rows over the floor; `b
 from shapes import seen, gold, sh
 from toys_w4 import toy, top, pit, wall
 
+# ---- WHAT ONLY THIS CITY HAS, between the toys (T4.city): first an easy one (more=0), later a longer one (more=1)
+def city(a, style, more=0):
+    D = {
+     'ferry':   ([dict(dx=9.4, h=.5, w=4, ax=3.8, per=250), dict(dx=19, h=.5, w=4, ax=3.8, per=250, ph=.5)], 28,
+                 [dict(dx=9.4, h=.5, w=3.4, ax=4.4, per=220), dict(dx=19, h=.9, w=3.4, ax=4.4, per=220, ph=.5), dict(dx=28.6, h=.5, w=3.4, ax=4.4, per=220)], 38),
+     'awning':  ([dict(dx=10, h=.4, w=3.4), dict(dx=16, h=1.6, w=3.4), dict(dx=22, h=2.6, w=3.4)], 28,
+                 [dict(dx=10, h=.4, w=3), dict(dx=16.2, h=2.2, w=3), dict(dx=22.4, h=4, w=3), dict(dx=29, h=3, w=3)], 35),
+     'gondola': ([dict(dx=8.8, h=.6, w=3.2, ax=4.4, ay=3, per=270), dict(dx=18.6, h=3.6, w=3.2, ax=4.4, ay=-3, per=270, ph=.5)], 28,
+                 [dict(dx=8.8, h=.6, w=3, ax=4.4, ay=4, per=240), dict(dx=18.4, h=4.6, w=3, ax=4.4, ay=2, per=240, ph=.5), dict(dx=28, h=6.6, w=3, ax=4.4, ay=-6, per=240)], 38),
+     'taxi':    ([dict(dx=8.6, h=1, w=4, ax=6), dict(dx=20.4, h=1, w=4, ax=5)], 31,
+                 [dict(dx=8.6, h=1, w=3.6, ax=6), dict(dx=20.4, h=2, w=3.6, ax=6), dict(dx=32.2, h=1, w=3.6, ax=6)], 43),
+     'cloud':   ([dict(dx=9.6, h=1.8, w=3.2), dict(dx=15.2, h=2.8, w=3.2), dict(dx=20.8, h=2, w=3.2)], 26,
+                 [dict(dx=9.6, h=1.8, w=2.8), dict(dx=15.2, h=3.2, w=2.8), dict(dx=20.8, h=4.4, w=2.8), dict(dx=26.4, h=3, w=2.8)], 32),
+     'window':  ([dict(dx=10, h=1.2, w=3.2), dict(dx=15.6, h=2.4, w=3.2), dict(dx=21.2, h=1.6, w=3.2)], 27,
+                 [dict(dx=10, h=1.2, w=3), dict(dx=15.4, h=2.6, w=3), dict(dx=20.8, h=4, w=3), dict(dx=26.2, h=2.4, w=3)], 32)}
+    e, we, m, wm = D[style]; pads, far = (m, wm) if more else (e, we); x = a.c
+    a.g(x, x + 7); pit(a, x + 8, x + far - 1); a.g(x + far, x + far + 5)
+    for q in pads:                # sparklers over every foothold (over the awnings: where he flies)
+        c = x + int(q['dx'] + q.get('ax', 0) / 2 + q['w'] / 2); r = int(12 - max(q['h'], q['h'] + q.get('ay', 0) / 2)) - (4 if style == 'awning' else 2); a.cand([[c - 1, max(1, r)], [c + 1, max(1, r)]])
+    o = dict(per=300) if style == 'window' else {}
+    toy(a, 'city', x, far + 6, style=style, pads=pads, bank=[0, 7.9], way=[['pad', i] for i in range(len(pads))] + [['at', far, far + 5, 0]], **o)
+
 # ---- 1 THE AIRPLANE SPOON
 def spoon1(a, visible=None):    # safe: over the harbour, nothing in the way, a garland of sparklers that goes up and down
     x = a.c; a.g(x, x + 6); pit(a, x + 7, x + 25); a.g(x + 26, x + 31)

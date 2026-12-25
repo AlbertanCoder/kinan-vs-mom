@@ -361,6 +361,8 @@ class Level:
             groups.sort(key=lambda g: g[0][0]); moved = False; free = 0.0; wait = 0.0   # wait: seconds Kinan stood still for 'hold' lines
             for g in groups:
                 c = g[0][0]; a = g[0][3]; b0 = g[0][4]; held = any(l[5] for l in g)
+                if getattr(self, 'pin_now', False) and any(l[6] == 'now' for l in g):   # New Year's Eve: 'how to do the thing right ahead' stays right in front of the thing
+                    free = max(free, c / RUN + wait) + sum(secs(l[2], l[1]) for l in g); continue
                 if held:   # a lesson (Sabumnim's call, a new tool): it stays where it is, and Kinan stands still to hear it
                     arrive = c / RUN + wait; start = max(arrive, free); free = start + sum(secs(l[2], l[1]) for l in g)
                     last = max(k for k, l in enumerate(g) if l[5])   # the game holds him until the last 'hold' line is said
@@ -409,7 +411,7 @@ class Level:
         if not last.goal: last.goal = {'col': last.c - 3, 'row': GROUND - 1}
         d = {'id': self.id, 'world': self.W['n'], 'slot': self.slot, 'name': self.name, 'theme': self.theme, 'up': self.up, 'moves': True}
         d.update(self.flags); d['treat'] = self.W['treat']; d['heartEvery'] = 50; d['maxHearts'] = 4
-        d['spawn'] = {'col': 2, 'row': getattr(self, 'spawn_row', GROUND - 1)}
+        d['spawn'] = {'col': getattr(self, 'spawn_col', 2), 'row': getattr(self, 'spawn_row', GROUND - 1)}
         # every screen (27 cols) needs a toy: add a candle gift over the ground where one is missing
         base = 0; toys = set(); ground = set()
         for a in self.acts:
