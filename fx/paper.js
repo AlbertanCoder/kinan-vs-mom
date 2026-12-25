@@ -354,7 +354,7 @@ function kartOpen(K) {
     const m = new T.Mesh(new T.BoxGeometry(2.4, 24, w * 2), [0, 1, 2, 3, 4, 5].map((k) => (k < 2 ? paper({ map: texOf(c) }) : paper({ color: CREAM })))); m.position.set(0, 102, 0); m.castShadow = true; GT.add(m); X.gate = m; }
   W0.build({ X, sc, st, B, size, tr, K, path, r, near: (x, y) => { let d = 9e9; for (let i = 0; i < n; i += 3) { const q = Math.hypot(P[i].x - x, P[i].y - y); if (q < d) d = q; } return d; } });
   K.deco.forEach((d) => { const s = (d.big || 1.05) * (d.mine ? worlds.small[d.kind] || 1 : 1); B.at(d.x, 0, d.y, r() * TAU, s); (worlds.deco[d.kind] || worlds.deco.block)(B, r); B.up(); });
-  rides.roadside(B, tr, path, (x, y) => { let d = 9e9; for (let i = 0; i < n; i += 2) { const q = Math.hypot(P[i].x - x, P[i].y - y); if (q < d) d = q; } return d; }, X.hy, eyeOver(K.karts[K.me]));
+  rides.roadside(B, tr, path, (x, y) => { let d = 9e9; for (let i = 0; i < n; i += 2) { const q = Math.hypot(P[i].x - x, P[i].y - y); if (q < d) d = q; } return d; }, X.hy, eyeOver(K.karts[K.me]), K.signs);
   const all = B.mesh({ mat: X.mat }); all.frustumCulled = false; sc.add(all); X.solid.push(all); X.tall = tallMap(all.geometry, P, tr.width / 2 + G.KART_OFF + 120);
   /* gifts, candles, things on the road */
   X.gifts = K.boxes.map((b, k) => { const m = worlds.gift(k); m.position.set(b.x, 9, b.y); sc.add(m); return m; });

@@ -84,7 +84,7 @@ const TINY = {
   sweets: (B, r) => { const c = ['#ff6fae', '#6fc8ff', GOLD, '#5be37a', '#a86fe0'][r() * 5 | 0]; if (r() < 0.6) B.ball(0, 0.6, 0, 2.8, [c, CREAM], 6, 0.8); else B.box(0, 0, 0, 0.6, 6, 0.6, CREAM).at(0, 8, 0, r() * 6, 1, PI / 2).tube(0, -0.6, 0, 2.8, 2.8, 1.2, 10, [c, CREAM], c).up(); }
 };
 const TINYOF = { bedroom: 'toys', kitchen: 'crumbs', lego: 'studs', snow: 'snow', playground: 'grass', cake: 'sweets' };
-function roadside(B, tr, path, near, hy, over) {
+function roadside(B, tr, path, near, hy, over, signs) {
   const r = seed(path.len | 0), put = TINY[TINYOF[tr.theme] || 'grass'], half = tr.width / 2, step = G.lv > 1 ? 24 : 46; B.grain(0, 0);
   for (let s = 20; s < path.len; s += step) for (const d of [-1, 1]) { const q = G.kartPointAt(path, s + r() * step, d * (half + 15 + r() * 40)); if (near(q.x, q.y) < half + 12) continue; B.at(q.x, 0, q.y, r() * TAU, 0.8 + r() * 0.5); put(B, r); B.up(); }
   /* strings of flags from side to side, high over the road: whoever drives, however far they jump, the camera goes under them and never through (2026-12-25:
@@ -102,9 +102,11 @@ function roadside(B, tr, path, near, hy, over) {
     for (const d of [-1, 1]) { B.box(0, 0, d * w, 6, 3, 6, DARK); for (let k = 0; k < 8; k++) B.tube(0, 3 + k * seg, d * w, 2, 2, seg, 7, k % 2 ? CREAM : C[0]); B.ball(0, high + 5, d * w, 3.4, GOLD, 6); }
     const n = Math.round(w / 6.5), y = (t) => high - Math.sin(t * PI) * 10; for (let k = 0; k < n; k++) { const a = k / n, b = (k + 1) / n, za = -w + 2 * w * a, zb = -w + 2 * w * b, m = (za + zb) / 2, c = C[k % C.length], ym = (y(a) + y(b)) / 2 - 12; B.tri([0, y(b), zb], [0, y(a), za], [0, ym, m], c).tri([0, y(a), za], [0, y(b), zb], [0, ym, m], c).quad([0.3, y(a) - 0.5, za], [0.3, y(b) - 0.5, zb], [0.3, y(b) + 0.5, zb], [0.3, y(a) + 0.5, za], CREAM).quad([-0.3, y(b) - 0.5, zb], [-0.3, y(a) - 0.5, za], [-0.3, y(a) + 0.5, za], [-0.3, y(b) + 0.5, zb], CREAM); } B.up();
   }
-  /* arrow boards on the outside of the sharp bends */
-  let last = -999; for (let s = 0; s < path.len; s += 30) { const a = G.kartPointAt(path, s - 45, 0).a, b = G.kartPointAt(path, s + 45, 0).a, t = Math.atan2(Math.sin(b - a), Math.cos(b - a)); if (Math.abs(t) < 0.62 || s - last < 58) continue; const d = t > 0 ? -1 : 1, q = G.kartPointAt(path, s, d * (half + 48)); if (near(q.x, q.y) < half + 34) continue; last = s;
-    B.at(q.x, 0, q.y, -q.a - d * 0.45); for (const z of [-9, 9]) B.box(0, 0, z, 1.8, 12, 1.8, DARK); B.box(0, 11, 0, 2, 17, 30, RED).box(0, 9.6, 0, 1.6, 1.4, 31, CREAM).box(0, 28, 0, 1.6, 1.4, 31, CREAM); for (const k of [-9, 0, 9]) { const z = k, e = d > 0 ? -1 : 1, P = (u, v) => [-1.15, 19.5 + v, z + u * e], Q = (p, q2, r2, t2) => (e > 0 ? B.quad(p, q2, r2, t2, CREAM) : B.quad(t2, r2, q2, p, CREAM)); Q(P(-3, 6), P(0.6, 6), P(4, 0), P(0.4, 0)); Q(P(0.4, 0), P(4, 0), P(0.6, -6), P(-3, -6)); } B.up(); }
+  /* arrow boards on the outside of the sharp bends (where: kartSigns). Their front looks along -x, to whoever comes: what lies on it goes round from its lower left (-z) to its lower right */
+  for (const q of signs) {
+    B.at(q.x, 0, q.y, -q.a, 1); for (const z of [-15, 15]) B.box(0, 0, z, 2.2, 14, 2.2, DARK); B.box(0, 12, 0, 2, 24, 44, CREAM).box(1.2, 13.5, 0, 0.6, 21, 41, '#c9ab7a').box(-1.1, 13.6, 0, 0.6, 20.8, 41, RED);
+    for (const k of [-13, 0, 13]) { const e = q.way, F = (u, v) => [-1.5, 24 + v, k + u * e], Q = (a, b, c, d) => (e > 0 ? B.quad(a, b, c, d, CREAM) : B.quad(b, a, d, c, CREAM)); Q(F(0.4, 0), F(6, 0), F(0.6, 8.6), F(-5, 8.6)); Q(F(-5, -8.6), F(0.6, -8.6), F(6, 0), F(0.4, 0)); } B.up();
+  }
 }
 return { MAKE, SPEC, plate, roadTex, roadside, tile: 192 };
 };

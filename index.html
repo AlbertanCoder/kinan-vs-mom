@@ -39927,6 +39927,32 @@ function kartDecor(tr) {
   }
   return mine.concat(out);
 }
+/* THE ARROW BOARDS: on the outside of every sharp bend, one after the other, each turned to whoever comes; the first stands a little before it, so there is time
+   to steer (2026-12-25: they were blank in the paper look and missing in the simple one). way: 1 the road goes right, -1 left */
+function kartSigns(tr, deco) {
+  const path = kartPath(tr), P = path.P, half = tr.width / 2, out = [], L = path.len, N = Math.ceil(L / 10);
+  const turn = (s) => { const t = kAng(kartPointAt(path, s + 45, 0).a - kartPointAt(path, s - 45, 0).a); return Math.abs(t) < 0.54 ? 0 : t > 0 ? 1 : -1; };
+  const put = (s, way) => {   /* beside the road, clear of every other bit of it and of the things that stand there */
+    for (const far of [40, 30, 52]) {
+      const q = kartPointAt(path, s, -way * (half + far)); let near = Infinity; for (const p of P) near = Math.min(near, Math.hypot(p.x - q.x, p.y - q.y));
+      if (near < half + 22 || deco.some((o) => Math.hypot(o.x - q.x, o.y - q.y) < 30 + (o.r || 0))) continue;
+      out.push({ x: q.x, y: q.y, a: q.a - way * 0.35, way: way, s: ((s % L) + L) % L }); return true;
+    } return false;
+  };
+  let from = 0; while (from < N && turn(from * 10)) from++;   /* (never starts in the middle of a bend) */
+  for (let k = 0, last = -999, was = 0; k < N; k++) {
+    const s = (from + k) * 10, way = turn(s); if (!way) { was = 0; continue; }
+    if (way !== was) { was = way; for (const d of [90, 75, 60]) if (s - d - last > 50 && !turn(s - d) && put(s - d, way)) { last = s - d; break; } }
+    if (s - last >= 56 && put(s, way)) last = s;
+  }
+  return out;
+}
+let kSignPic = null; const kartSignPic = (way) => (kSignPic = kSignPic || [-1, 1].map((d) => {   /* the simple look's board */
+  const c = document.createElement('canvas'); c.width = 46 * KDECO_PX; c.height = 40 * KDECO_PX; const x = c.getContext('2d'); x.scale(KDECO_PX, KDECO_PX);
+  x.fillStyle = '#2b2440'; x.fillRect(7, 24, 3, 16); x.fillRect(36, 24, 3, 16); x.fillStyle = '#f7efdc'; x.fillRect(0, 0, 46, 27); x.fillStyle = '#d61f3c'; x.fillRect(2, 2, 42, 23); x.fillStyle = '#fff6df'; x.translate(23, 13.5); x.scale(d, 1);
+  for (const u of [-13, 0, 13]) { x.beginPath(); [[-5, -9], [0.5, -9], [6, 0], [0.5, 9], [-5, 9], [0.5, 0]].forEach((q, i) => (i ? x.lineTo(u + q[0], q[1]) : x.moveTo(u + q[0], q[1]))); x.fill(); }
+  return c;
+}))[way > 0 ? 1 : 0];
 /* the little map in the corner; card: on its bit of cream paper, four times as sharp (the paper look) */
 function kartMinimap(tr, card) {
   const path = kartPath(tr), P = path.P, S = 78, q = card ? 4 : 1;
@@ -40193,7 +40219,7 @@ function startKart(opts) {
   const path = kartPath(tr);
   if (!tr._tex) tr._tex = kartPaint(tr);
   if (!tr._sky) tr._sky = kartSky(tr);
-  if (!tr._deco) tr._deco = kartDecor(tr);
+  if (!tr._deco) { tr._deco = kartDecor(tr); tr._signs = kartSigns(tr, tr._deco); }
   if (!tr._map) tr._map = kartMinimap(tr);
   L = { i: tr.stage, g: new Uint8Array(ROWS), w: 1, foes: [], candles: [], gifts: {}, kart: true }; P = null;
   foes = []; shots = []; blasts = []; allyShots = []; bosses = []; allies = []; items = []; candles = [];
@@ -40203,7 +40229,7 @@ function startKart(opts) {
   kart = {
     ti: ti, track: tr, path: path, tex: tr._tex, sky: tr._sky, deco: tr._deco, map: tr._map,
     karts: players.map((p, k) => makeKart(KART_DRIVERS[p.who] ? p.who : 'kinan', k, { cpu: !!p.cpu, peer: p.peer || null, name: p.name || KART_DRIVERS[KART_DRIVERS[p.who] ? p.who : 'kinan'].name, skill: p.skill || 1 })),
-    state: 'countdown', count: 230, t: 0, raceT: 0, me: 0, laps: tr.laps || KART_LAPS, cam: { x: 0, y: 0, a: 0, h: 30 },
+    state: 'countdown', signs: tr._signs, count: 230, t: 0, raceT: 0, me: 0, laps: tr.laps || KART_LAPS, cam: { x: 0, y: 0, a: 0, h: 30 },
     boxes: [], cands: [], shots: [], hazards: [], parts: [], floats: [], finished: [], msg: null, endT: 0, netSeen: {},
     online: opts.online || null, players: players
   };
@@ -40770,6 +40796,7 @@ function kartGiftSprite() {
 function drawKartScene() {
   const K = kart, list = [];
   for (const o of K.deco) { const p = kProj(o.x, o.y, 0); if (p && p.x > -120 && p.x < W + 120 && p.d < 1400) list.push({ p: p, o: o, t: 'deco' }); }
+  for (const o of K.signs) if (Math.cos(o.a - K.cam.a) > 0.2) { const p = kProj(o.x, o.y, 0); if (p && p.x > -120 && p.x < W + 120 && p.d < 900) list.push({ p: p, o: { img: kartSignPic(o.way) }, t: 'deco' }); }
   for (const b of K.boxes) if (!b.t) { const p = kProj(b.x, b.y, 6 + Math.sin((K.t + b.x) / 9) * 2); if (p && p.d < 900) list.push({ p: p, o: b, t: 'box' }); }
   for (const c of K.cands) if (!c.t) { const p = kProj(c.x, c.y, 3); if (p && p.d < 700) list.push({ p: p, o: c, t: 'cand' }); }
   for (const h of K.hazards) { const p = kProj(h.x, h.y, 0); if (p && p.d < 900) list.push({ p: p, o: h, t: 'hz' }); }
@@ -43449,6 +43476,7 @@ window.__k11 = window.__k11DevOnly() ? {
     give: (item) => { const k = kartMe(); if (k) { k.item = item; k.itemN = item === 'cake3' ? 3 : 1; k.roulette = 0; } return !!k; },
     meter: (slot, v) => { const k = kart && kart.karts[slot == null ? kart.me : slot]; if (k) k.meter = v; return !!k; },
     wheel: () => ({ v: kWheel.v, id: kWheel.id }),
+    signs: () => (kart ? kart.signs : null),   /* the arrow boards: where, and which way the bend goes (1 right, -1 left) */
     hill: (s) => { const o = kartPointAt(kart.path, s, 0), h = kartHillAt(kart.track, o.x, o.y); return { h: h.h, up: h.x * Math.cos(o.a) + h.y * Math.sin(o.a) }; },   /* how high the road is there, and how steep going forwards */
     put: (slot, s, lat, o) => { const k = kart.karts[slot], q = kartPointAt(kart.path, s, lat || 0); Object.assign(k, { x: q.x, y: q.y, a: q.a, s: s, idx: -1, v: 0, z: 0, vz: 0, slide: 0, drift: 0, kx: 0, ky: 0, boostT: 0, tow: 0, spinT: 0 }, o || {}); return true; },
     tweak: (slot, o) => { const k = kart && kart.karts[slot]; if (k) Object.assign(k, o); return !!k; },
