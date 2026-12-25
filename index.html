@@ -34925,7 +34925,7 @@ T4.book = {
     if (o.balloon) { const q = o.balloon; t.bal = t4Pad(t, tw, q.w, (m) => { m.x = t4X(t, q.dx); m.y = t4Y(t, q.h0 + t.lift); m.off = !t.said.balloon; }, (m, u) => { m.x = t4X(t, q.dx); m.y = t4Y(t, lerp(q.h0, q.h1, u)); }); }
     if (o.bridge) { const [a, b, h] = o.bridge; t.slab = []; for (let k = 0; k < b - a; k++) t.slab.push(t4Pad(t, tw, 1, (m) => { m.x = t4X(t, a + k); m.y = t4Y(t, h); m.off = !t.said.bridge || t.br < k * 3 + 6; }, (m) => { m.x = t4X(t, a + k); m.y = t4Y(t, h); }, { page: k })); }
   },
-  word(t) { const w = t.o.words.filter((k) => !(k === 'balloon' && t.said.balloon)); return w[t.wi % w.length]; }, beat: () => Math.round(nyD(84, 116, 70)),
+  word(t) { const w = t.o.words.filter((k) => !(k === 'balloon' && t.said.balloon)); return w[t.wi % w.length]; }, beat: () => Math.round(nyD(84, 116, 76)),
   come(t, w) {
     t.said[w] = 1; const S = this.SAY[w]; popIn(P.x, P.y - 34, '...' + S[0] + '!', 60, S[1]); t4Puff(0.4, 900, 0.14); t4Snd(520, 0.2, { type: 'triangle', vol: 0.12, slide: 1040 }); if (w === 'lava') { t.lw = Math.round(nyD(60, 90, 46)); t.lv = 0; } if (w === 'dragon') t.dr = 1;
   },
@@ -34956,7 +34956,7 @@ T4.book = {
   },
   front(t, ox) { for (const f of t.fire) nfAt(f.x - ox, t.y - 6, 1, () => { ctx.rotate(-frame / 5); for (const [c, r] of [['#1b1220', 7.5], ['#ff6a2e', 6.5], ['#ffd84a', 4], ['#ffffff', 2]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.284); ctx.fill(); } }); if (t.lw > 0 && t.o.auto && t.near) for (const m of t.steps) pzArrow(m.x + m.w / 2 - ox, m.y - 10 + Math.sin(frame / 5) * 2, 'down', '#7be3a3'); },
   wish(t, q) {
-    const o = t.o, m = P.rideM, tab = t.tab, Rt = (z) => ({ x0: z.x, x1: z.x + z.w, y: z.y, pad: z }), press = (w) => { const x = tab.x + tab.w / 2; if (m !== tab) return { tx: x, jump: Math.abs(x - q.cx) < 30 ? 9 : 0, to: Rt(tab), stay: 1 }; const ok = this.word(t) === w && t.wt > 6 && t.wt < this.beat() - 30 && !t.sq; return { tx: x, jump: ok && Math.abs(x - q.cx) < 9 ? 9 : 0, to: Rt(tab), stay: 1 }; };
+    const o = t.o, m = P.rideM, tab = t.tab, Rt = (z) => ({ x0: z.x, x1: z.x + z.w, y: z.y, pad: z }), press = (w) => { const x = tab.x + tab.w / 2; if (m !== tab) return { tx: x, jump: Math.abs(x - q.cx) < 30 ? 9 : 0, to: Rt(tab), stay: 1 }; const ok = this.word(t) === w && t.wt > 6 && t.wt < this.beat() - 42 && !t.sq; return { tx: x, jump: ok && Math.abs(x - q.cx) < 9 ? 9 : 0, to: Rt(tab), stay: 1 }; };
     if (o.bridge) { if (t.said.bridge) return m === tab && t.br < 40 ? { tx: q.cx, stay: 1 } : { tx: q.cx + 60, stay: 1 }; return press('bridge'); }
     if (o.balloon) {
       if (m === t.bal) { if (t.lv <= 0 && t.lift < 1) return press('lava'); if (t.lift > o.balloon.h1 - o.balloon.h0 - 0.4) return 'go'; return { tx: t.bal.x + t.bal.w / 2, stay: 1 }; }
@@ -34970,6 +34970,43 @@ T4.book = {
 };
 /* a dragon of cut paper, his chin on the floor at (x, y) */
 function nyDragon(x, y, open) { nfAt(x, y, 1, () => { const Q = (c, p) => { ctx.fillStyle = c; ctx.beginPath(); p.forEach(([a, b]) => ctx.lineTo(a, b)); ctx.fill(); }; const j = open ? 8 : 0; Q('#ffffff', [[-32, -20 - j], [-6, -46 - j], [8, -58], [18, -44], [40, -40], [40, 4], [-6, 4], [-30, -4]]); Q('#5ab88a', [[-29, -20 - j], [-5, -43 - j], [8, -54], [16, -41], [38, -37], [38, 2], [-5, 2], [-27, -5]]); if (open) Q('#c8321e', [[-27, -20], [4, -20], [-24, -8]]); Q('#3a8a62', [[14, -41], [22, -54], [26, -39]]); Q('#3a8a62', [[27, -39], [34, -50], [38, -37]]); nfB('#ffffff', -2, -38 - j, 9, 8); nfB('#1b1220', -1, -36 - j, 4, 5); nfB('#1b1220', -25, -23 - j, 3, 2); for (let k = 0; k < 3; k++) nfB('#ffffff', -24 + k * 8, -18 - j + (open ? 4 : 0), 3, 4); }); }
+/* 6 RIDING THE SPARK: he touches a socket and shoots along the wire as electricity. nodes {id: [dx, h]}; wires [[from, to], ...], always forwards; at a corner with two ways: hold JUMP for the high one, let go for the low one.
+   start, out: where he gets in and hops out; cut [ids]: a wire that ends in the air (it bites, and throws him back to the start); doors {wireIndex: switchId}: a wire that is shut until he has been through that switch.
+   pick {id: 1}: (the robot) the corners where the high way is the right one */
+T4.spark = {
+  make(t, o, tw) { t.W = o.wires.map(([a, b]) => { const p = o.nodes[a], q = o.nodes[b]; return { a: a, b: b, p: p, q: q, len: Math.hypot(q[0] - p[0], q[1] - p[1]) }; }); t.on = null; t.cd = 0; t.sw = {}; t.tail = []; t.rides = 0;
+    const L0 = t.W.reduce((s, w) => s + w.len, 0); t.car = t4Pad(t, tw, 1.4, (m) => { m.off = true; if (!t.on) { const p = o.nodes[o.start]; m.x = t4X(t, p[0] - 0.7); m.y = t4Y(t, p[1] - 0.6); } }, (m, u) => { let s = u * L0; for (const w of t.W) { if (s <= w.len) { const k = s / w.len; m.x = t4X(t, lerp(w.p[0], w.q[0], k) - 0.7); m.y = t4Y(t, lerp(w.p[1], w.q[1], k) - 0.6); return; } s -= w.len; } }); },
+  open(t, w) { const d = (t.o.doors || {})[t.W.indexOf(w)]; return !d || !!t.sw[d]; },
+  next(t, id, high) { const L1 = t.W.filter((w) => w.a === id && this.open(t, w)); if (L1.length < 2) return L1[0] || null; L1.sort((a, b) => (b.q[1] - b.p[1]) / b.len - (a.q[1] - a.p[1]) / a.len); return high ? L1[0] : L1[L1.length - 1]; },
+  xy: (t, w, s) => [t4X(t, lerp(w.p[0], w.q[0], s / w.len)), t4Y(t, lerp(w.p[1], w.q[1], s / w.len))],
+  leave(t, bad) { const o = t.o; t.on = null; P.nySpark = 0; P.s2glideNo = false; if (bad) { t.cd = 50; hurt(P.x + 10); const p = o.nodes[o.start]; P.x = t4X(t, p[0] - 3) - P.w / 2; P.y = t4Y(t, 0) - P.h; P.vx = 0; P.vy = -3; shakeIt(4); popIn(P.x, P.y - 20, 'ZZZAP! CUT WIRE!', 60, '#ff8a8a'); AudioSys.noise(0.3, { filter: 'highpass', freq: 3000, vol: 0.2 }); t.sw = {}; } else { t.cd = 40; P.vx = 2.4; P.vy = -5.2; P.face = 1; SFX.jump(); popIn(P.x, P.y - 22, ['ZOOM!', 'BZZZT!', 'WHOOSH!'][t.rides % 3], 44, '#8ad0ff'); } },
+  tick(t) {
+    const o = t.o, st = o.nodes[o.start], sx = t4X(t, st[0]), sy = t4Y(t, st[1]); if (t.cd > 0) t.cd--; if (P.dead) { t.on = null; P.nySpark = 0; t.sw = {}; return; }
+    if (!t.on) { if (t.tail.length) t.tail.shift(); if (!t.cd && Math.abs(P.x + P.w / 2 - sx) < 13 && Math.abs(P.y + P.h / 2 - sy) < 22) { const w = this.next(t, o.start, false); t.on = { w: w, s: 0 }; t.rides++; SFX.power(); t4Snd(200, 0.5, { type: 'sawtooth', vol: 0.09, slide: 1600 }); } else return; }
+    const Q = t.on, v = nyD(0.155, 0.122, 0.185); Q.s += v; P.nySpark = 2; if (t.n % 5 === 0) t4Snd(420 + (t.n * 37) % 260, 0.05, { type: 'sawtooth', vol: 0.025 });
+    if (Q.s >= Q.w.len) { const id = Q.w.b; const over = Q.s - Q.w.len; if ((o.switches || []).includes(id) && !t.sw[id]) { t.sw[id] = 1; SFX.gift(); popIn(t4X(t, o.nodes[id][0]), t4Y(t, o.nodes[id][1]) - 16, 'DOOR OPEN!', 60, '#7be3a3'); }
+      if ((o.cut || []).includes(id)) { this.leave(t, true); return; } const w = this.next(t, id, !!input.jump); if (!w) { const [x, y] = this.xy(t, Q.w, Q.w.len); P.x = x - P.w / 2; P.y = y - P.h / 2 - 4; this.leave(t, false); return; } if (t.W.filter((q) => q.a === id && this.open(t, q)).length > 1) t4Snd(input.jump ? 990 : 660, 0.08, { type: 'square', vol: 0.08 }); Q.w = w; Q.s = over; }
+    const [x, y] = this.xy(t, Q.w, Q.s); P.x = x - P.w / 2; P.y = y - P.h / 2; P.vx = 0; P.vy = 0; P.face = Q.w.q[0] >= Q.w.p[0] ? 1 : -1; P.onGround = false; P.s2glide = false; P.s2glideNo = true; P.coyote = 0; input.jumpBuf = 0; t.tail.push([x, y]); if (t.tail.length > 9) t.tail.shift(); if (t.n % 3 === 0) part(x, y, { vx: rand(-1, 1), vy: rand(-1, 1), g: 0.02, life: 16, size: 2, color: pick(['#8ad0ff', '#ffffff', '#ffd84a']) });
+  },
+  back(t, ox) {
+    const o = t.o, Q = t.on, line = (w, c, lw, off) => { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(t4X(t, w.p[0]) - ox, t4Y(t, w.p[1]) + (off || 0)); ctx.lineTo(t4X(t, w.q[0]) - ox, t4Y(t, w.q[1]) + (off || 0)); ctx.stroke(); };
+    ctx.lineCap = 'round'; for (const w of t.W) line(w, '#0a0f1e', 7); for (const w of t.W) { const sh = !this.open(t, w), bad = (o.cut || []).includes(w.b); line(w, sh ? '#4a4660' : bad ? '#8a4a4a' : '#d9973a', 4); line(w, sh ? '#6a6480' : bad ? '#c86a6a' : '#ffcf7a', 1.2, -1); }
+    /* the way he will take: it glows */
+    if (Q) { const ahead = []; let id = Q.w.b, n = 0; ahead.push(Q.w); let w = this.next(t, id, !!input.jump); if (w) ahead.push(w); void n; for (const z of ahead) { line(z, 'rgba(160,225,255,.85)', 3); } }
+    ctx.lineCap = 'butt';
+    for (const id in o.nodes) { const [x, y] = [Math.round(t4X(t, o.nodes[id][0]) - ox), Math.round(t4Y(t, o.nodes[id][1]))], outs = t.W.filter((w) => w.a === id).length; if (x < -40 || x > W + 40) continue;
+      if (id === o.start) { nfBox('#e8ecf4', x - 10, y - 12, 20, 24); nfB('#1b1220', x - 5, y - 6, 3, 6); nfB('#1b1220', x + 2, y - 6, 3, 6); nfB('#1b1220', x - 2, y + 3, 4, 4); if (!Q && frame % 40 < 26) { nyBolt(x, y - 24, 1); } if (!Q && t.near) pzArrow(x, y - 34 + Math.sin(frame / 7) * 2, 'down', '#8ad0ff'); }
+      else if ((o.cut || []).includes(id)) { for (let k = 0; k < 4; k++) nfB(['#ffd84a', '#ff5a5a', '#ffffff'][(k + (frame >> 2)) % 3], x + Math.cos(k * 1.6 + frame / 3) * 6 - 1, y + Math.sin(k * 1.6 + frame / 3) * 6 - 1, 3, 3); nfBox('#e8364b', x - 6, y - 24, 12, 12); pzT('X', x, y - 15, 7, '#ffffff', 'center', 0); }
+      else if ((o.switches || []).includes(id)) { nfBox(t.sw[id] ? '#3fbf6a' : '#5a5470', x - 9, y - 9, 18, 18); nyBolt(x, y, 1); }
+      else if (outs > 1) { nfBox('#24406a', x - 6, y - 6, 12, 12); nfB('#8ad0ff', x - 3, y - 3, 6, 6); if (t.near && t.W.filter((w) => w.a === id && this.open(t, w)).length > 1) { pzT('JUMP', x, y - 24, 7, input.jump && Q ? '#7be3a3' : '#ffffff', 'center'); pzArrow(x, y - 14, 'up', input.jump && Q ? '#7be3a3' : '#ffd84a'); } }
+      else { nfB('#0a0f1e', x - 4, y - 4, 8, 8); nfB('#c9d2de', x - 3, y - 3, 6, 6); } }
+    for (const k in (o.doors || {})) { const w = t.W[k], sh = !this.open(t, w), x = Math.round(t4X(t, lerp(w.p[0], w.q[0], 0.35)) - ox), y = Math.round(t4Y(t, lerp(w.p[1], w.q[1], 0.35))); if (sh) { nfBox('#e8364b', x - 5, y - 11, 10, 22); nfB('#ffffff', x - 3, y - 2, 6, 3); } else { nfBox('#3fbf6a', x - 5, y - 19, 10, 6); nfBox('#3fbf6a', x - 5, y + 13, 10, 6); } }
+  },
+  pad() {},
+  front(t, ox) { if (!t.on) return; const n = t.tail.length; t.tail.forEach(([x, y], i) => { ctx.globalAlpha = (i + 1) / n * 0.5; ctx.fillStyle = '#8ad0ff'; ctx.beginPath(); ctx.arc(x - ox, y, 3 + i * 0.7, 0, 6.284); ctx.fill(); }); ctx.globalAlpha = 1; const x = P.x + P.w / 2 - ox, y = P.y + P.h / 2; glowDisc(x, y, 30, 'rgba(120,205,255,.9)', 0.9); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; for (let k = 0; k < 5; k++) { const a = k * 1.257 + frame / 5, r = 13 + (frame * 7 + k * 5) % 7; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 8, y + Math.sin(a) * 8); ctx.lineTo(x + Math.cos(a + 0.25) * (r - 3), y + Math.sin(a + 0.25) * (r - 3)); ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); ctx.stroke(); } },
+  wish(t, q) { const o = t.o; if (t.on) { const id = t.on.w.b, pk = (o.pick || {})[id]; return { tx: q.cx, stay: 1, to: q.to, jump: pk && t.on.w.len - t.on.s < 3 ? 14 : 0 }; } const st = o.nodes[o.start], x = t4X(t, st[0]); return { tx: x, jump: Math.abs(x - q.cx) < 22 ? 10 : 0, stay: 1, to: { x0: x - 9, x1: x + 9, y: t.y } }; }
+};
+function nyBolt(x, y, s) { nfAt(x, y, s, () => { for (const [c, g] of [['#1b1220', 1.4], ['#ffd84a', 0]]) { ctx.fillStyle = c; ctx.beginPath(); for (const [a, b] of [[1, -7 - g], [-4 - g, 1 + g / 2], [-1, 1 + g / 2], [-2, 7 + g], [4 + g, -1 - g / 2], [1, -1 - g / 2]]) ctx.lineTo(a, b); ctx.fill(); } }); }
 /* ---- THE FIGHTS. Nobody is ever beaten up: they are fed, washed, unzipped and talked to ---- */
 const NYK = (o) => Object.assign({ base: 'chenoa', draw: 'xf', she: 'SHE', scale: 1, sprite: null, minion: null, platforms: null }, o);
 /* TINY CHENOA (ny-1, 'feed'): a high chair as tall as a lifeguard tower. She throws everything she won't eat, which is everything. It lies on the floor. When she opens
@@ -35507,6 +35544,128 @@ Object.assign(ARENA_LINES, {
   ny_bed_d4: ['LAGGY', "Then she's coming with us. There is still one mom awake. Mine.", 3.6, true],
   ny_bed_d5: ['KINAN', 'How big is she?', 1.4, true]
 });
+/* THE MOTHERBOARD (ny-6, 'mother'): Glitchy and Laggy's mom, as wide as the screen. She never yells. She has a list with three ticks on it, and a tick takes two strokes.
+   1 HAVE THEY EATEN? she tidies up: her arrow drags pieces of the floor to the trash (they come back). 2 HAVE THEY BRUSHED? she counts, and on THREE only the lit tiles are safe; every second time there is a TWO AND A HALF.
+   3 ARE THEY IN PYJAMAS? her Look sweeps the board: under a chip nobody sees him, and the little sockets shoot him from chip to chip. The bell at one end calls Laggy, who opens the door at the other end exactly one second late */
+XF.mother = {
+  N: 12, w: (A) => (xfHi(A) - xfLo(A)) / 12, segAt(A, x) { return clamp(Math.floor((x - xfLo(A)) / this.w(A)), 0, 11); }, segX(A, i) { return xfLo(A) + (i + 0.5) * this.w(A); }, chips: (A) => [0.22, 0.5, 0.78].map((u) => lerp(xfLo(A), xfHi(A), u)),
+  fresh(A) { const b = A.boss, m = (xfLo(A) + xfHi(A)) / 2; b.x = m - b.w / 2; b.y = A.floorY - 150; return { won: xfWon(A), part: 0, st: 'rest', t: 70, k: 0, seg: Array.from({ length: 12 }, () => ({ gone: 0, warn: 0, back: 0 })), tick: null, count: null, counts: 0, beam: null, bell: null, ride: null, arrow: { x: m, y: A.floorY - 120, tx: m, ty: A.floorY - 120, st: 0 }, drag: [], mood: 0, wave: 0, stroke: 0, hits: 0 }; },
+  safeSeg(X, i) { return !X.seg[i].gone && !X.seg[i].warn; },
+  grab(A, X, n) {   /* never the last safe spot: runs of holes stay short enough to jump, and half the floor always stays */
+    const me = this.segAt(A, xfPc()), max = nyD(2, 2, 3), free = X.seg.filter((s, i) => this.safeSeg(X, i)).length, C = []; if (free - n < 6) return false;
+    for (let i = 0; i + n <= 12; i++) { const S = X.seg.map((s, k) => !this.safeSeg(X, k) || k >= i && k < i + n); if (X.seg.slice(i, i + n).some((s, k) => !this.safeSeg(X, i + k) || X.tick && X.tick.i === i + k)) continue; let run = 0, big = 0; for (const z of S) { run = z ? run + 1 : 0; big = Math.max(big, run); } if (big > max) continue; C.push([Math.abs(i + (n - 1) / 2 - me) + Math.random() * 1.2, i]); }
+    if (!C.length) return false; C.sort((a, b) => a[0] - b[0]); const i = C[0][1], w = Math.max(38, Math.round(A.phases[A.boss.phase - 1].windup * nyD(1, 1.4, 0.88) * (A.helped ? 1.25 : 1))); for (let k = i; k < i + n; k++) X.seg[k].warn = w; X.arrow.tx = this.segX(A, i + (n - 1) / 2); X.arrow.ty = A.floorY - 26; X.arrow.st = 1; t4Snd(520, 0.08, { type: 'square', vol: 0.09 }); t4Snd(390, 0.1, { type: 'square', vol: 0.09, at: 0.1 }); return true;
+  },
+  addTick(A, X) { const pc = xfPc(), mid = (xfLo(A) + xfHi(A)) / 2; let L1 = [0, 1, 2, 3, 8, 9, 10, 11].filter((i) => this.safeSeg(X, i) && (pc < mid ? i > 7 : i < 4)); if (!L1.length) L1 = X.seg.map((s, i) => i).filter((i) => this.safeSeg(X, i)); X.tick = { i: L1[(X.k * 3 + 1) % L1.length], t: Math.round(nyD(330, 460, 270) * (A.helped ? 1.3 : 1)), n: 0 }; SFX.gift(); if (!A.said.tick) { A.said.tick = 1; arenaSay(A, 'ny_mb_t'); } },
+  stroke1(A, b, X, x) { X.tick = null; X.part++; X.stroke = 30; X.bell = null; X.beam = null; if (X.part < 2) { SFX.power(); sparks(x, A.floorY - 20, 18, ['#7be3a3', '#ffffff', '#c8ffd8']); popIn(clamp(x, xfLo(A) + 50, xfHi(A) - 50), A.floorY - 56, 'HALF A TICK!', 70, '#7be3a3'); X.st = 'rest'; X.t = 60; for (const s of X.seg) if (s.gone > 50) s.gone = 50; X.count = null; } else { X.part = 0; X.k = 0; X.count = null; X.counts = 0; for (const s of X.seg) { s.gone = 0; s.warn = 0; } arenaHit(b, A, { x: x, xf: true, word: ['EATEN! TICK!', 'BRUSHED! TICK!', 'PYJAMAS! TICK!'][xfWon(A)] }); } },
+  startCount(A, X) {
+    const n = Math.round(nyD(4, 5, 3)), me = this.segAt(A, xfPc()), S = new Set(), ok = (i) => i >= 0 && i < 12 && this.safeSeg(X, i); const near = [-3, -2, 2, 3, 1, -1, 0].map((d) => me + d).filter(ok); if (near.length) S.add(near[Math.floor(Math.random() * Math.min(4, near.length))]); let g = 0; while (S.size < n && g++ < 60) { const i = Math.floor(Math.random() * 12); if (ok(i)) S.add(i); }
+    X.counts++; X.count = { lit: S, k: 0, t: 0, W: X.counts % 2 === 0 ? ['ONE.', 'TWO.', 'TWO AND A HALF.', 'THREE.'] : ['ONE.', 'TWO.', 'THREE.'] }; this.say(X, 0);
+  },
+  say(X, k) { const w = X.count.W[k]; if (w === 'TWO AND A HALF.') { t4Snd(247, 0.16, { type: 'triangle', vol: 0.2 }); t4Snd(262, 0.3, { type: 'triangle', vol: 0.2, at: 0.12 }); } else if (w === 'THREE.') { t4Snd(784, 0.5, { type: 'triangle', vol: 0.18 }); t4Puff(0.5, 900, 0.2); } else t4Snd(k ? 523 : 392, 0.2, { type: 'triangle', vol: 0.18 }); },
+  beat: (A) => Math.round(nyD(44, 62, 37) * (A.helped ? 1.3 : 1)),
+  tick(A, b, ph, X) {
+    const f = A.floorY, lo = xfLo(A), hi = xfHi(A), sl = xfSlow(A), pc = xfPc(), won = xfWon(A), w = this.w(A); xfClock(b); if (X.stroke > 0) X.stroke--; if (X.wave > 0) X.wave--; if (X.mood > 0) X.mood--;
+    if (b.state === 'intro' && b.t <= 0) { b.state = 'pace'; X.t = 40; } if (b.state === 'hurt') { X.tick = null; if (b.t <= 0) { b.state = 'pace'; X.st = 'rest'; X.t = 30; X.k = 0; } }
+    X.arrow.x += (X.arrow.tx - X.arrow.x) * 0.14; X.arrow.y += (X.arrow.ty - X.arrow.y) * 0.14;
+    for (let i = 0; i < 12; i++) { const s = X.seg[i]; if (s.warn > 0 && --s.warn === 0) { s.gone = Math.round(nyD(220, 180, 260)); X.drag.push({ i: i, t: 0 }); X.arrow.tx = lo + 26; X.arrow.ty = f - 130; t4Puff(0.3, 700, 0.12); } else if (s.gone > 0) s.gone--; } for (const d of X.drag) d.t++; X.drag = X.drag.filter((d) => d.t < 46);
+    const inHole = P.onGround && X.seg[this.segAt(A, pc)].gone > 0 && pc > lo && pc < hi && !X.ride; if (inHole && !P.dead) { if (!(P.inv > 0)) { hurt(pc + P.face * 6); popIn(pc, f - 30, 'NOT TRASH!', 44, '#ff8a8a'); } P.vy = -7.4; P.onGround = false; SFX.jump(); }
+    if (b.state === 'pace') {
+      if (won < 2 || !X.beam) X.t--;
+      if (X.st === 'rest' && X.t <= 0) {
+        const act = ph.pattern[X.k++ % ph.pattern.length];
+        if (act === 'grab' || act === 'grab2') { if (this.grab(A, X, act === 'grab2' ? nyD(2, 1, 2) : nyD(1, 1, 2))) { X.st = 'grabbing'; X.t = 50; } else X.t = 40; }
+        else if (act === 'tick') { if (!X.tick) this.addTick(A, X); X.t = 26; }
+        else if (act === 'count') { this.startCount(A, X); X.st = 'counting'; }
+        else if (act === 'beam') { const d = pc < (lo + hi) / 2 ? -1 : 1; X.beam = { d: d, x: d > 0 ? lo + 4 : hi - 4, t: 0, warn: Math.max(42, Math.round(64 * nyD(1, 1.4, 0.86) * (A.helped ? 1.25 : 1))) }; t4Snd(300, 0.8, { type: 'sine', vol: 0.12, slide: 150 }); if (!A.said.beam) { A.said.beam = 1; arenaSay(A, 'ny_mb_l'); } X.st = 'rest'; X.t = 50; }
+      } else if (X.st === 'grabbing' && X.t <= 0) { X.st = 'rest'; X.t = Math.round(ph.rest / sl); }
+      else if (X.st === 'counting' && X.count) { const C = X.count; if (++C.t >= this.beat(A)) { C.t = 0; C.k++; if (C.k < C.W.length) { this.say(X, C.k); if (C.W[C.k] === 'THREE.') { X.wave = 16; C.hit = 0; } } else { X.count = null; X.st = 'rest'; X.t = Math.round(ph.rest / sl); } } if (X.count && C.W[C.k] === 'THREE.' && C.t > 1 && C.t < 9 && !C.hit && !P.dead) { if (!C.lit.has(this.segAt(A, pc)) && !X.ride) { C.hit = 1; hurt(pc + P.face * 6); popIn(pc, P.y - 20, 'THREE!', 40, '#ff8a8a'); } else if (C.t === 8) popIn(pc, P.y - 20, 'SAFE!', 30, '#7be3a3'); } }
+      if (X.beam) { const B = X.beam; B.t++; if (B.t > B.warn) B.x += B.d * 2.15 * sl * nyD(1, 0.92, 1.06); const cover = P.onGround && this.chips(A).some((c) => Math.abs(c - pc) < 19); if (B.t > B.warn && Math.abs(B.x - pc) < 13 && !cover && !X.ride && !P.dead && !(P.inv > 0)) { hurt(B.x); popIn(pc, P.y - 20, 'SHE SAW YOU!', 46, '#ff8a8a'); } if (B.x < lo - 14 || B.x > hi + 14) { X.beam = null; X.t = Math.max(X.t, Math.round(ph.rest / sl)); } }
+      if (X.tick) { const q = X.tick; q.n++; const x = this.segX(A, q.i); if (Math.abs(pc - x) < 15 && P.y + P.h > f - 26 && !P.dead) this.stroke1(A, b, X, x); else if (--q.t <= 0) { X.tick = null; popIn(x, f - 40, 'TOO SLOW', 40, '#c9d2de'); } }
+      if (won >= 2 && b.state === 'pace') this.bellTick(A, b, X, lo, hi, f, pc);
+    }
+  },
+  bellTick(A, b, X, lo, hi, f, pc) {
+    if (!X.bell) { const s = X.part ? 1 : -1; X.bell = { s: s, st: 'wait', t: 0 }; } const B = X.bell, bx = B.s < 0 ? lo + 20 : hi - 20, dx = B.s < 0 ? hi - 20 : lo + 20; B.t++;
+    if (B.st === 'wait') { if (Math.abs(pc - bx) < 13 && P.y + P.h > f - 24 && !X.ride) { B.st = 'late'; B.t = 0; for (const [q, a] of [[988, 0], [784, 0.18]]) t4Snd(q, 0.4, { type: 'triangle', vol: 0.2, at: a }); popIn(bx + (B.s < 0 ? 24 : -24), f - 44, 'DING DONG!', 50, '#ffd84a'); if (!A.said.bell) { A.said.bell = 1; arenaSay(A, 'ny_mb_g'); } } }
+    else if (B.st === 'late') { if (B.t >= 60) { B.st = 'open'; B.t = 0; SFX.flag(); popIn(dx + (B.s < 0 ? -30 : 30), f - 60, "I'M HERE!", 50, '#7be3a3'); } }
+    else if (B.st === 'open') { if (Math.abs(pc - dx) < 15 && P.y + P.h > f - 30 && !P.dead) { this.stroke1(A, b, X, dx); return; } if (B.t > Math.round(nyD(290, 400, 240) * (A.helped ? 1.3 : 1))) { B.st = 'wait'; B.t = 0; popIn(dx, f - 60, 'MY ARMS ARE TIRED', 50, '#7be3a3'); } }
+    /* the sockets: from chip to chip on the wire */
+    const C = this.chips(A); if (X.ride) { const q = X.ride; q.t++; const u = q.t / q.d; P.x = lerp(q.x0, q.x1, u) - P.w / 2; P.y = f - 34 - Math.sin(u * Math.PI) * 26 - P.h / 2; P.vx = 0; P.vy = 0; P.onGround = false; P.s2glide = false; P.s2glideNo = true; if (q.t % 2) part(P.x + 6, P.y + 10, { vx: 0, vy: 0, g: 0, life: 12, size: 3, color: '#8ad0ff' }); if (q.t >= q.d) { P.y = f - P.h - 1; P.vy = 1; X.ride = null; X.rideCd = 24; } return; }
+    if (X.rideCd > 0) { X.rideCd--; return; } if (!P.onGround && !P.dead) for (let i = 0; i < 3; i++) for (const d of [-1, 1]) { if (!C[i + d]) continue; const x = C[i] + d * 32; if (Math.abs(pc - x) < 11 && Math.abs(P.y + P.h / 2 - (f - 40)) < 16) { X.ride = { x0: x, x1: C[i + d], t: 0, d: 24 }; t4Snd(300, 0.4, { type: 'sawtooth', vol: 0.08, slide: 1500 }); return; } }
+  },
+  back(A, cx) {
+    const X = A.xf, f = A.floorY, R = nfB, lo = Math.round(xfLo(A) - cx), hi = Math.round(xfHi(A) - cx), mid = Math.round((lo + hi) / 2), O = '#0a1220', won = xfWon(A), done = A.state === 'friend' || A.state === 'open', w = this.w(A);
+    R('#0f3a34', lo, f - 240, hi - lo, 240); R('#0c302c', lo, f - 34, hi - lo, 34); ctx.strokeStyle = '#1c6a58'; ctx.lineWidth = 2; for (let k = 0; k < 9; k++) { const y = f - 176 + k * 19, x = lo + 6 + (k * 67) % 60; ctx.beginPath(); ctx.moveTo(lo, y); ctx.lineTo(x + 20, y); ctx.lineTo(x + 32, y + 11); ctx.lineTo(x + 64, y + 11); ctx.stroke(); ctx.beginPath(); ctx.moveTo(hi, y); ctx.lineTo(hi - (x - lo) - 16, y); ctx.lineTo(hi - (x - lo) - 28, y + 11); ctx.stroke(); R('#ffcf7a', x + 62, y + 9, 4, 4); }
+    /* her: two big coils for curlers, a calm face on an old screen */
+    for (const d of [-1, 1]) { const x = mid + d * 62 - 52; for (let k = 0; k < 6; k++) { ctx.fillStyle = O; ctx.beginPath(); ctx.ellipse(x + d * 26 + 6 + k * 7, f - 148, 7, 17, 0, 0, 6.284); ctx.fill(); ctx.strokeStyle = k % 2 ? '#e0862e' : '#ffb35a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x + d * 26 + 6 + k * 7, f - 148, 5, 15, 0, 0, 6.284); ctx.stroke(); } }
+    const x0 = mid - 104, sh = X.stroke > 0 ? Math.sin(frame / 2) * 1.5 : 0; R(O, x0 - 5, f - 141, 126, 88); R('#c9c2b0', x0 - 3, f - 139, 122, 84); R('#e8e2d2', x0 - 3, f - 139, 122, 3); R('#0a2a2a', x0 + 5, f - 131, 106, 66); for (let k = 0; k < 8; k++) R('rgba(140,255,220,.05)', x0 + 5, f - 130 + k * 8, 106, 3);
+    const ex = clamp((xfPc() - (xfLo(A) + xfHi(A)) / 2 + 46) / 40, -4, 4), blink = frame % 190 < 6, look = X.beam ? 1 : 0, C1 = look ? '#ffd84a' : done ? '#ffb0d8' : '#8affdc'; for (const d of [-1, 1]) { const x = x0 + 58 + d * 23 + sh; if (blink || done && A.wonT > 40 && frame % 90 < 60) R(C1, x - 9, f - 100, 18, 3); else { R(C1, x - 9, f - 108 + (look ? 3 : 0), 18, look ? 9 : 14); R('#0a2a2a', x - 3 + ex, f - 105, 6, 7); } R(C1, x - 11, f - 116 + (look ? 3 : 0), 20, 2); }
+    if (done) { ctx.strokeStyle = C1; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x0 + 58, f - 88, 9, 0.3, 2.84); ctx.stroke(); } else R(C1, x0 + 48, f - 80, 20, X.count ? 5 + (X.count.t < 14 ? 3 : 0) : 2); pzT(done ? 'PROUD.EXE' : 'DISAPPOINTED.EXE', x0 + 58, f - 58 + 1, 7, '#5a5444', 'center', 0);
+    /* the list */
+    const q0 = mid + 26; R(O, q0, f - 141, 128, 88); R('#f4f6ee', q0 + 2, f - 139, 124, 84); R('#2a7a6a', q0 + 2, f - 139, 124, 13); pzT('CHECKLIST', q0 + 64, f - 129, 7, '#ffffff', 'center', 0); ['EATEN?', 'BRUSHED?', 'PYJAMAS?'].forEach((s, i) => { const y = f - 118 + i * 21, now = i === won && !done; if (now) R('#d8f0e4', q0 + 4, y - 3, 120, 19); R(O, q0 + 8, y, 13, 13); R('#ffffff', q0 + 9, y + 1, 11, 11); pzT(s, q0 + 28, y + 11, 14, i < won || done ? '#3a9a5a' : '#26323c', 'left', 0); const k = i < won || done ? 2 : now ? X.part : 0; ctx.strokeStyle = '#1fae54'; ctx.lineWidth = 3.4; if (k > 0) { ctx.beginPath(); ctx.moveTo(q0 + 9, y + 6); ctx.lineTo(q0 + 14, y + 12); if (k > 1) ctx.lineTo(q0 + 24, y - 4); ctx.stroke(); } });
+    /* the trash */
+    R(O, lo + 5, f - 142, 26, 30); R('#8d99aa', lo + 7, f - 136, 22, 22); R('#b8c4d4', lo + 5, f - 141, 26, 4); R('#8d99aa', lo + 14, f - 145, 8, 4); for (let k = 0; k < 3; k++) R('#5a6474', lo + 11 + k * 6, f - 133, 2, 16);
+    if (X.count) { const C = X.count, W1 = C.W[C.k], u = Math.min(1, C.t / 5); if (W1) { const wd = W1.length * 12 + 18, x = mid; R(O, x - wd / 2, f - 48, wd, 18); R(W1 === 'THREE.' ? '#ff6a6a' : W1.length > 6 ? '#ffb52e' : '#ffd84a', x - wd / 2 + 1, f - 47, wd - 2, 16); pzT(W1, x, f - 34 - (1 - u) * 4, 14, '#1b1220', 'center', 0); } }
+    if (won >= 2 && A.state === 'fight') { this.chips(A).forEach((c0) => { const c = Math.round(c0 - cx); R(O, c - 26, f - 52, 52, 16); R('#2a2e3e', c - 25, f - 51, 50, 14); R('#4a5068', c - 25, f - 51, 50, 2); pzT('CHIP', c, f - 41, 7, '#8a94b4', 'center', 0); for (const d of [-22, -12, 9, 19]) { R(O, c + d - 1, f - 37, 5, Math.abs(d) > 15 ? 37 : 7); R('#c9d2de', c + d, f - 37, 3, Math.abs(d) > 15 ? 37 : 6); } R('rgba(123,227,163,.16)', c - 19, f - 36, 38, 36); });
+      const C = this.chips(A); for (let i = 0; i < 3; i++) for (const d of [-1, 1]) if (C[i + d]) { const x = Math.round(C[i] + d * 32 - cx); ctx.strokeStyle = '#d9973a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, f - 40); ctx.quadraticCurveTo((x + C[i + d] - cx) / 2, f - 84, C[i + d] - cx, f - 52); ctx.stroke(); R(O, x - 5, f - 45, 10, 10); R('#8ad0ff', x - 4, f - 44, 8, 8); nyBolt(x, f - 40, 0.6); }
+      const B = X.bell; if (B) { const bx = Math.round((B.s < 0 ? xfLo(A) + 20 : xfHi(A) - 20) - cx), dx = Math.round((B.s < 0 ? xfHi(A) - 20 : xfLo(A) + 20) - cx), op = B.st === 'open'; R(O, bx - 9, f - 26, 18, 26); R('#c9d2de', bx - 8, f - 25, 16, 25); ctx.fillStyle = B.st === 'wait' && frame % 30 < 16 ? '#ffd84a' : '#a8743a'; ctx.beginPath(); ctx.arc(bx, f - 14, 5, 0, 6.284); ctx.fill(); R(O, dx - 17, f - 46, 34, 46); R(op ? '#0a2a2a' : '#7a5ac8', dx - 15, f - 44, 30, 44); if (op) { nyTick(dx, f - 20, 1); nyeLaggy(dx + B.s * 28, f, { face: -B.s }); const left = 1 - B.t / (nyD(290, 400, 240) * (A.helped ? 1.3 : 1)); R(O, dx - 17, f - 52, 34, 4); R('#7be3a3', dx - 16, f - 51, 32 * Math.max(0, left), 2); } else { R('#ffd84a', dx + 8, f - 24, 3, 3); if (B.st === 'late') pzT('COMING...', dx, f - 52, 7, '#7be3a3', 'center'); } } }
+    void w; if (done) return;
+  },
+  boss() {},
+  front(A, cx) {
+    const X = A.xf, f = A.floorY, R = nfB, w = this.w(A), lo = xfLo(A) - cx; if (A.state !== 'fight') return;
+    for (let i = 0; i < 12; i++) { const s = X.seg[i], x = Math.round(lo + i * w), ww = Math.round(w); if (s.gone > 0) { const g = s.gone < 40 ? s.gone / 40 : 1, blink = s.gone < 40 && frame % 8 < 4; R(blink ? '#1c4a44' : '#050a12', x, f, ww, 48); for (let k = 0; k < 3; k++) R('rgba(140,255,220,' + (0.25 * g).toFixed(2) + ')', x + 3, f + 4 + k * 13 + (frame / 3 % 13), ww - 6, 1); R('#2aa88a', x, f, 1, 40); R('#2aa88a', x + ww - 1, f, 1, 40); } else if (s.warn > 0) { R('rgba(255,90,90,' + (0.4 + 0.35 * Math.sin(frame / 3)).toFixed(2) + ')', x, f, ww, 14); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.lineDashOffset = -frame / 2; ctx.strokeRect(x + 0.5, f + 0.5, ww - 1, 13); ctx.setLineDash([]); } else if (X.count) { const lit = X.count.lit.has(i); R(lit ? 'rgba(123,255,170,.92)' : 'rgba(20,30,50,.72)', x + 1, f, ww - 2, 7); if (lit) { ctx.fillStyle = 'rgba(123,255,170,.14)'; ctx.fillRect(x + 1, f - 60, ww - 2, 60); } } }
+    for (const d of X.drag) { const u = d.t / 46, x = lerp(lo + (d.i + 0.5) * w, lo + 18, u * u), y = lerp(f + 8, f - 126, u), k = 1 - u * 0.7; R('#0a1220', x - w / 2 * k, y - 7 * k, w * k, 14 * k); R('#2aa88a', x - w / 2 * k + 1, y - 7 * k + 1, w * k - 2, 14 * k - 2); }
+    if (X.wave > 0) { const u = 1 - X.wave / 16; ctx.fillStyle = 'rgba(255,120,120,' + (0.34 * (1 - u)).toFixed(2) + ')'; for (let i = 0; i < 12; i++) if (!X.count || !X.count.lit.has(i)) ctx.fillRect(lo + i * w, f - 70, w, 70); }
+    if (X.tick) { const x = Math.round(this.segX(A, X.tick.i) - cx); if (X.tick.t > 70 || frame % 10 < 7) { glowDisc(x, f - 16, 26, 'rgba(123,255,170,.8)', 0.7); nyTick(x, f - 16 + Math.sin(frame / 9) * 2, 1.25); } }
+    if (X.beam) { const B = X.beam, x = Math.round(B.x - cx), ey = f - 100, mx = Math.round((xfLo(A) + xfHi(A)) / 2 - cx) - 46; if (B.t <= B.warn) { const a = 0.25 + 0.25 * Math.sin(frame / 4); R('rgba(255,216,90,' + a.toFixed(2) + ')', x - 10, f - 140, 20, 140); xfArrow(x + B.d * 26, f - 70, 'THE LOOK! GET UNDER A CHIP', '#ffd84a'); } else { ctx.fillStyle = 'rgba(255,226,120,.42)'; ctx.beginPath(); ctx.moveTo(mx, ey); ctx.lineTo(x - 13, f); ctx.lineTo(x + 13, f); ctx.fill(); R('rgba(255,240,170,.5)', x - 13, f - 70, 26, 70); R('#fff6c0', x - 13, f - 3, 26, 3); } }
+    { const a = X.arrow, x = Math.round(a.x - cx), y = Math.round(a.y + (X.drag.length ? 0 : Math.sin(frame / 18) * 3)); for (const [c, g] of [['#0a1220', 1.8], ['#ffffff', 0]]) { ctx.fillStyle = c; ctx.beginPath(); for (const [p, q] of [[-g, -g * 1.6], [-g, 25 + g * 1.4], [6.4, 19 + g * 1.2], [11 - g * 0.4, 30 + g], [16 + g, 27.6 + g * 0.6], [11.4 + g * 0.6, 17.4 + g * 0.3], [19 + g * 1.8, 16.4 + g * 0.8]]) ctx.lineTo(x + p, y + q); ctx.fill(); } }
+    if (X.ride) { const x = xfPc() - cx, y = P.y + P.h / 2; glowDisc(x, y, 28, 'rgba(120,205,255,.9)', 0.9); }
+  },
+  tells(A, cx) { const X = A.xf, f = A.floorY; if (A.state !== 'fight' || A.boss.state !== 'pace') return; if (X.tick) xfArrow(clamp(this.segX(A, X.tick.i) - cx, 40, W - 40), f - 40, 'THE TICK!', '#7be3a3'); const B = X.bell; if (B && xfWon(A) >= 2 && !(X.beam && X.beam.t <= X.beam.warn)) { const bx = B.s < 0 ? xfLo(A) + 20 : xfHi(A) - 20, dx = B.s < 0 ? xfHi(A) - 20 : xfLo(A) + 20; if (B.st === 'wait') xfArrow(clamp(bx - cx, 34, W - 34), f - 34, 'RING IT', '#ffd84a'); else if (B.st === 'open') xfArrow(clamp(dx - cx, 34, W - 34), f - 60, 'RUN!', '#7be3a3'); } },
+  after(A) { const X = A.xf; X.tick = null; X.count = null; X.beam = null; X.bell = null; X.ride = null; X.drag = []; for (const s of X.seg) { s.gone = 0; s.warn = 0; } },
+  info: (X) => ({ st: X.st, part: X.part, counts: X.counts, gone: X.seg.filter((s) => s.gone > 0).length }),
+  bot(A) {
+    const X = A.xf, pc = xfPc(), lo = xfLo(A), hi = xfHi(A), w = this.w(A), won = xfWon(A), out = { dir: 0, jump: false, kick: false }, me = this.segAt(A, pc), bad = (i) => i < 0 || i > 11 || X.seg[i].gone > 0 || X.seg[i].warn > 0 && X.seg[i].warn < 30; if (X.ride) return out; let goal = null;
+    if (X.count) { const L1 = [...X.count.lit].filter((i) => !bad(i)).sort((a, b) => Math.abs(a - me) - Math.abs(b - me)); const T1 = X.tick && X.count.k < 1 && Math.abs(X.tick.i - me) < 3; if (!T1 && L1.length) goal = this.segX(A, L1[0]); }
+    if (goal == null && X.beam) { const B = X.beam, C = this.chips(A).filter((c) => !bad(this.segAt(A, c))).sort((a, b) => Math.abs(a - pc) - Math.abs(b - pc)); if ((B.x - pc) * B.d < 16) goal = C[0]; }
+    if (goal == null && X.tick) goal = this.segX(A, X.tick.i); if (goal == null && X.bell) goal = X.bell.st === 'open' ? (X.bell.s < 0 ? hi - 20 : lo + 20) : X.bell.st === 'wait' ? (X.bell.s < 0 ? lo + 20 : hi - 20) : pc; if (goal == null) { const L1 = [4, 5, 6, 7, 3, 8, 2, 9, 1, 10].filter((i) => !bad(i)); goal = bad(me) || !L1.length ? null : this.segX(A, me); if (goal == null) { L1.sort((a, b) => Math.abs(a - me) - Math.abs(b - me)); goal = this.segX(A, L1[0] == null ? me : L1[0]); } }
+    if (!P.onGround) { const land = pc + P.vx * 8; if (bad(this.segAt(A, land)) ) { out.dir = P.vx >= 0 ? 1 : -1; } else if (Math.abs(goal - pc) > 5) out.dir = sign(goal - pc); out.jump = P.vy < 0; return out; }
+    if (Math.abs(goal - pc) > 4) { out.dir = sign(goal - pc); const nx = this.segAt(A, pc + out.dir * 14); if (nx !== me && bad(nx) || bad(me)) out.jump = true; } return out;
+  }
+};
+function nyTick(x, y, s) { nfAt(x, y, s, () => { ctx.lineJoin = 'miter'; for (const [c, w] of [['#0a3a1e', 9], ['#3fe07a', 6], ['#c8ffd8', 1.6]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-9, 1); ctx.lineTo(-3, 8); ctx.lineTo(10, -8); ctx.stroke(); } }); }
+Object.assign(ARENA_KINDS, {
+  'ny-motherboard': NYK({
+    xf: 'mother', name: 'THE MOTHERBOARD', who: 'THE MOTHERBOARD', she: 'SHE', w: 30, h: 30, soon: 'SHE IS NOT ANGRY.', bonk: 'TICK!', hugWord: 'THANK YOU, HONEY.',
+    hint: '<b>HAVE THEY EATEN?</b> She tidies the floor away. Red floor goes next. Reach the <b>GREEN TICK</b>, twice!',
+    smarter: ['<b>HAVE THEY BRUSHED?</b> On <b>THREE</b>, only the lit tiles are safe. Mind the <b>TWO AND A HALF!</b>', '<b>ARE THEY IN PYJAMAS?</b> Under a <b>CHIP</b> she can\'t see you. <b>RING THE BELL</b>, and run to the door: Laggy is one second late.'],
+    next: ['✅ <b>ONE TICK!</b> ', '✅ <b>TWO TICKS!</b> '], keep: (n) => (n === 1 ? 'The first tick stays. TWO more!' : 'Two ticks stay. ONE more!'),
+    friend: '✅✅✅ <b>THREE TICKS.</b> Then why are they still up?',
+    lines: { intro: ['ny_mb_1', 'ny_mb_g1', 'ny_mb_2'], retry: ['ny_mb_2'], phase: [null, 'ny_mb_3', 'ny_mb_4'], first: {}, defeat: ['ny_mb_d1', 'ny_mb_d2', 'ny_mb_d3', 'ny_mb_d4', 'ny_mb_d5'] },
+    phases: [
+      { walk: 1, windup: 58, rest: 22, tired: 100, pattern: ['grab', 'grab', 'grab2', 'tick', 'grab', 'grab2', 'grab', 'grab'] },
+      { walk: 1, windup: 52, rest: 34, tired: 100, pattern: ['count', 'grab', 'count', 'tick', 'count', 'grab', 'count'] },
+      { walk: 1, windup: 50, rest: 62, tired: 100, pattern: ['beam', 'grab', 'count', 'beam', 'grab', 'beam', 'count'] }
+    ]
+  })
+});
+Object.assign(ARENA_LINES, {
+  ny_mb_1: ['THE MOTHERBOARD', 'Boys. Do you know what time it is?', 3.2, true],
+  ny_mb_g1: ['GLITCHY', "Oh no. She used the CALM voice.", 2.6, true],
+  ny_mb_2: ['THE MOTHERBOARD', "I'm not angry. I'm disappointed. Have they eaten?", 4.2, true],
+  ny_mb_3: ['THE MOTHERBOARD', 'Have they brushed? I will count to three.', 3.6, true],
+  ny_mb_4: ['THE MOTHERBOARD', 'Are they in pyjamas? Look at me when I scan you.', 4, true],
+  ny_mb_t: ['KINAN', 'The green tick! Half now, half later!', 2.6, true],
+  ny_mb_l: ['GLITCHY', "It's THE LOOK! Under a chip!", 2.2, true],
+  ny_mb_g: ['LAGGY', 'Coming! ...Coming! ...Here!', 2.4, true],
+  ny_mb_d1: ['THE MOTHERBOARD', 'Eaten. Brushed. Pyjamas. Then WHY are they still up?', 4.6, true],
+  ny_mb_d2: ['KINAN', "Laggy comes every year, and he's always too late. He's never heard one.", 4.2, true],
+  ny_mb_d3: ['THE MOTHERBOARD', 'Heard what?', 1.6, true],
+  ny_mb_d4: ['LAGGY', 'The BOOM, Mom. I never heard the boom.', 3, true],
+  ny_mb_d5: ['THE MOTHERBOARD', '...Five more minutes.', 2.4, true]
+});
 /* ---- THE SCENES: a small stage of its own (432 x 240, over everything), scene after scene. A scene: { t: seconds, draw(t, S), at: [[second, fn or line id], ...], music }.
    Any line's length is the recording's (lineSecs); a tap or JUMP goes to the next scene, SKIP to the end. nyeFilm calls done once, whatever happens ---- */
 const NYF = { on: null };
@@ -35803,6 +35962,206 @@ Object.assign(S2_FOE_ART, {
   papdrag: { map: { k: '#1b1220', g: '#5ab88a', d: '#3a8a62', y: '#ffe7a0', w: '#ffffff', r: '#e8364b' }, rows: ['..kk.k........', '.kggkgk..k.k..', 'kgwkgggkkdkdk.', 'kggggggkdkdkdk', '.kkkgggggggggk', 'rr.kgyyyggggkk', '...kgyyyyggk.k', '...kgyyyyggkkk', '...kggkkggk...', '...kkk..kkk...'] },
   papplane: { map: { k: '#1b1220', w: '#ffffff', g: '#c9d2ea', b: '#8ab0f0' }, rows: ['............kk', '........kkkkwk', '....kkkkwwwwk.', 'kkkkwwwwwwwk..', 'kwwwwwwggwk...', '.kkbbbgggk....', '...kkkggk.....', '......kk......'] }
 });
+
+/* 445: above Edmonton: a road of circuit board in the night sky, the city and its river far below */
+Object.assign(S2_LOOKS, { 445: NYL_('Above Edmonton', ['#050818', '#1c2a5c'], '#0f4a3e', '#3fb894', '#0c3a32', '#ffcf7a', [['stars', { n: 80 }], ['nyspark']], { dark: true }) });
+Object.assign(S2BG_LAYERS, {
+  nyspark(o, p1, p2) {
+    ctx.save(); for (let k = 0; k < 3; k++) { ctx.strokeStyle = ['rgba(90,255,180,.10)', 'rgba(120,200,255,.09)', 'rgba(190,130,255,.08)'][k]; ctx.lineWidth = 14; ctx.beginPath(); for (let x = -20; x <= W + 20; x += 12) ctx.lineTo(x, 46 + k * 16 + Math.sin((x + p1 * 0.2) / 60 + k + frame / 200) * 14); ctx.stroke(); } ctx.restore();
+    s2bgRep(p1 * 0.5, 300, (x, k) => { const y = 50 + (k % 3) * 22; ctx.strokeStyle = 'rgba(255,207,122,.20)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 90, y); ctx.lineTo(x + 110, y + 20); ctx.lineTo(x + 210, y + 20); ctx.lineTo(x + 232, y - 4); ctx.lineTo(x + 300, y - 4); ctx.stroke(); const u = ((frame * 1.4 + k * 90) % 200); ctx.fillStyle = '#8ad0ff'; if (u < 90) ctx.fillRect(x + u, y - 1, 5, 2); ctx.fillStyle = 'rgba(18,44,60,.9)'; ctx.fillRect(x + 140, y + 10, 34, 20); ctx.fillStyle = 'rgba(140,170,200,.4)'; for (let q = 0; q < 5; q++) { ctx.fillRect(x + 143 + q * 6, y + 7, 2, 3); ctx.fillRect(x + 143 + q * 6, y + 30, 2, 3); } });
+    ctx.fillStyle = '#0a1030'; ctx.fillRect(0, 158, W, 90); s2bgRep(p1 * 0.7, 460, (x) => { for (const [a, h, w, c] of [[8, 34, 20, 0], [34, 58, 22, 1], [62, 78, 24, 2], [92, 48, 26, 0], [124, 92, 20, 3], [150, 60, 26, 1], [182, 40, 30, 0], [220, 66, 20, 2], [246, 30, 34, 0], [290, 50, 22, 1], [320, 26, 40, 0]]) { ctx.fillStyle = '#121a40'; ctx.fillRect(x + a, 176 - h, w, h); if (c === 3) { ctx.fillStyle = '#1c2858'; ctx.fillRect(x + a + 4, 168 - h, w - 8, 8); } for (let r = 0; r < h / 7 - 1; r++) for (let q = 0; q < w / 6 - 1; q++) if (s2bgH(a + r * 5 + q * 11, 5) < 2) nyLight(x + a + 3 + q * 6, 180 - h + r * 7, 2, 2, (a + r + q) % 4 > 0); } for (const px of [380, 416]) { ctx.fillStyle = '#16204c'; ctx.beginPath(); ctx.moveTo(x + px, 176); ctx.lineTo(x + px + 15, 134); ctx.lineTo(x + px + 30, 176); ctx.fill(); ctx.fillStyle = 'rgba(160,220,255,.35)'; ctx.fillRect(x + px + 14, 136, 1, 38); } });
+    ctx.fillStyle = '#0c1844'; ctx.fillRect(0, 176, W, 70); for (let k = 0; k < 40; k++) { ctx.fillStyle = k % 3 ? 'rgba(255,217,138,.28)' : 'rgba(140,200,255,.25)'; ctx.fillRect((k * 71 - p1 * 0.7 % 71 + 999) % (W + 20) - 10, 180 + (k * 13) % 42, 8, 1); }
+    s2bgRep(p2 * 0.8, 1500, (x) => { nyeVader(x + 900, 190, 1.05); });
+  }
+});
+Object.assign(FOE, { bytebug: { beh: 'walker', kind: 'bytebug', color: '#7be3a3', spd: 0.85 }, capspring: { beh: 'hopper', kind: 'capspring', color: '#5aa8ff', spd: 0.75 }, popupad: { beh: 'flyer', kind: 'popupad', color: '#ffffff' } });
+Object.assign(S2_FOE_ART, {
+  bytebug: { map: { k: '#0a1220', g: '#3fe07a', d: '#1f8a4a', w: '#ffffff', r: '#ff5a5a', y: '#ffcf7a' }, rows: ['..k......k..', '...k....k...', '..kkkkkkkk..', '.kggggggggk.', 'kgwwggggwwgk', 'kgwkggggwkgk', 'kggggrrggggk', '.kgdgdgdgdk.', '..kkkkkkkk..', '.y.y.yy.y.y.', '.y.y.yy.y.y.'] },
+  capspring: { map: { k: '#0a1220', b: '#3a7ae0', l: '#8ab8ff', w: '#ffffff', s: '#c9d2de' }, rows: ['..kkkkkkkk..', '.klssssssbk.', '.klllllbbbk.', '.kbwwbbwwbk.', '.kbwkbbwkbk.', '.kbbbbbbbbk.', '.kbbbkkbbbk.', '.kbbbbbbbbk.', '..kkkkkkkk..', '...s.ss.s...', '....s..s....', '...s.ss.s...'] },
+  popupad: { map: { k: '#0a1220', w: '#ffffff', b: '#3a7ae0', r: '#ff5a5a', y: '#ffd84a' }, rows: ['kkkkkkkkkkkkkk', 'kbbbbbbbbbbrrk', 'kbbbbbbbbbbrrk', 'kwwwwwwwwwwwwk', 'kwwkwwwwwwkwwk', 'kwwkwwwwwwkwwk', 'kwwwwwwwwwwwwk', 'kwwwkkkkkkwwwk', 'kwyyyyyyyyyywk', 'kkkkkkkkkkkkkk'] }
+});
+/* ==== THE FIREWORKS: an engine of their own (typed arrays, screen coordinates 432 x 240): gravity, wind, drag, cooling colours, trails.
+   A shell climbs as a thin gold line for half a second, bursts white-hot in a soft glow of its colour that shrinks away in 0.6 s; the sparks reach their size in about 0.8 s, then drag stops them and gravity bends them down;
+   they cool from white through their colour to an ember and go out one by one; thin smoke hangs behind and the next burst lights it. FW.lv 0 low, 1 medium, 2 high: fewer sparks, never fewer booms ==== */
+const FW_HUE = { gold: [255, 206, 92], red: [255, 74, 82], green: [92, 255, 138], blue: [96, 170, 255], purple: [196, 120, 255], pink: [255, 130, 200], orange: [255, 146, 40], white: [255, 250, 236], mint: [123, 255, 214], lime: [206, 255, 70] };
+const FW = {
+  MAX: 3000, n: 0, x: null, y: null, vx: null, vy: null, t: null, life: null, hue: null, g: null, d: null, z: null, tw: null, shells: [], glows: [], smoke: [], rings: [], grid: [], blocks: [], later: [], lastFlash: -99, clock: 0, light: 0, lightC: [255, 220, 150], sounds: [], peak: 0, booms: [], flashes: [],
+  cap() { return [400, 1200, 2600][this.lv]; }, lv: 2, names: Object.keys(FW_HUE), pal: null,
+  reset() {
+    if (!this.x) { for (const k of ['x', 'y', 'vx', 'vy', 'life', 'g', 'd', 'tw']) this[k] = new Float32Array(this.MAX); for (const k of ['t', 'hue', 'z']) this[k] = new Uint16Array(this.MAX); }
+    if (!this.pal) this.pal = this.names.map((k) => { const c = FW_HUE[k], mix = (a, b, u) => a.map((v, i) => Math.round(v + (b[i] - v) * u)), S = [[255, 255, 255], mix([255, 255, 255], c, 0.45), c, c, mix(c, [120, 30, 16], 0.45), mix(c, [70, 16, 12], 0.8)]; return S.map((q) => 'rgb(' + q.join(',') + ')'); });
+    this.n = 0; this.shells = []; this.glows = []; this.smoke = []; this.rings = []; this.grid = []; this.blocks = []; this.later = []; this.clock = 0; this.light = 0; this.lastFlash = -99; this.sounds = []; this.peak = 0; this.booms = []; this.flashes = [];
+    this.lv = progress.lite ? 0 : (navigator.hardwareConcurrency || 4) <= 4 || !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 1 : 2;
+  },
+  count(n) { return Math.max(6, Math.round(n * this.cap() / 2600)); },
+  put(x, y, vx, vy, life, hue, g, d, z, tw) { if (this.n >= this.cap()) return; const i = this.n++; this.x[i] = x; this.y[i] = y; this.vx[i] = vx; this.vy[i] = vy; this.t[i] = 0; this.life[i] = life; this.hue[i] = Math.max(0, this.names.indexOf(hue)); this.g[i] = g == null ? 0.022 : g; this.d[i] = d == null ? 0.955 : d; this.z[i] = z || 1; this.tw[i] = tw || 0; if (this.n > this.peak) this.peak = this.n; },
+  shell(x, y0, y1, fn) { this.shells.push({ x0: x, x: x + rand(-14, 14), y0: y0, y1: y1, t: 0, d: 32, fn: fn }); this.snd('whistle'); },
+  glow(x, y, r, hue, power) {   /* the flash: never more than three a second, softer for whoever asked their machine for less motion */
+    const c = FW_HUE[hue]; this.glows.push({ x: x, y: y, r: r, c: c, t: 0, d: 36 }); this.lightC = c; this.light = Math.max(this.light, power || 0.6); if (this.clock - this.lastFlash >= 24) { this.lastFlash = this.clock; this.flashes.push(this.clock); this.flash = reduced ? 0.05 : 0.16 * (power || 0.6); this.flashC = c; }
+    for (const s of this.smoke) s.lit = 1; for (let k = 0; k < 3; k++) if (this.smoke.length < 14) this.smoke.push({ x: x + rand(-r / 3, r / 3), y: y + rand(-r / 4, r / 4), r: r * 0.28, t: 0, lit: 0.6 });
+  },
+  ball(x, y, R, hue, o) { o = o || {}; const n = this.count((o.n || 170) * 1.7), v = R * 0.052; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, z = Math.sqrt(1 - Math.pow(Math.random() * 2 - 1, 2)), s = v * (o.shell ? z : z * (0.82 + Math.random() * 0.22)); this.put(x, y, Math.cos(a) * s, Math.sin(a) * s, rand(95, 175) * (o.long || 1), o.two && i % 2 ? o.two : hue, o.g == null ? 0.0165 : o.g, null, R > 38 ? 2 : 1, o.tw); } this.glow(x, y, R * 1.15, hue, o.power); },
+  ring(x, y, R, hue, tilt, squash, long) { const n = this.count(130), v = R * 0.052; for (let i = 0; i < n; i++) { const a = i / n * 6.283, p = Math.cos(a) * v, q = Math.sin(a) * v * (squash == null ? 0.34 : squash); this.put(x, y, p * Math.cos(tilt) - q * Math.sin(tilt), p * Math.sin(tilt) + q * Math.cos(tilt), rand(100, 150) * (long || 1), hue, long ? 0.002 : 0.012, null, 2); } },
+  palm(x, y, R, hue) { for (let a = 0; a < 12; a++) { const th = a / 12 * 6.283 + rand(-0.1, 0.1), n = this.count(44); for (let i = 0; i < n; i++) { const s = R * 0.056 * (0.55 + 0.45 * i / n); this.put(x, y, Math.cos(th) * s + rand(-0.05, 0.05), Math.sin(th) * s - 0.3 + rand(-0.05, 0.05), rand(110, 190), hue, 0.022, null, 2); } } this.glow(x, y, R, hue, 0.7); },
+  willow(x, y, R, hue) { const n = this.count(620); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = R * 0.05 * Math.sqrt(Math.random()); this.put(x, y, Math.cos(a) * s, Math.sin(a) * s - 0.35, rand(190, 320), hue, 0.0095, 0.966, i % 3 ? 1 : 2, i % 2 ? 0.3 : 0); } this.glow(x, y, R * 1.2, hue, 0.8); },
+  spray(x, y, hue, n) { n = this.count(n || 40); for (let i = 0; i < n; i++) { const a = -1.57 + rand(-0.5, 0.5), s = rand(1.4, 3.4); this.put(x, y, Math.cos(a) * s, Math.sin(a) * s, rand(30, 60), hue, 0.06, 0.98, 1); } },
+  splash(x, y, R, hue) { const n = this.count(190); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = R * 0.05 * Math.pow(Math.random(), 0.6) * (1 + 0.5 * Math.sin(a * 5)); this.put(x, y, Math.cos(a) * s, Math.sin(a) * s, rand(100, 170), hue, 0.026, 0.94, 3); } this.glow(x, y, R, hue, 0.5); },
+  crackle(x, y, R, n) { n = this.count(n || 90); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = R * Math.sqrt(Math.random()); this.later.push({ at: this.clock + Math.floor(rand(0, 50)), fn: () => this.put(x + Math.cos(a) * s, y + Math.sin(a) * s, rand(-0.5, 0.5), rand(-0.5, 0.5), rand(8, 18), 'white', 0.02, 0.9, 1) }); } this.snd('crackle'); },
+  after(f, fn) { this.later.push({ at: this.clock + f, fn: fn }); },
+  /* the sound. At most 3, 6 or 12 at once; all of it through the game's own sliders and compressor. With the sound off, a ring crosses the sky and says it */
+  snd(k, p, x, y) {
+    const c = this.clock; this.sounds = this.sounds.filter((e) => e > c); const mute = !AudioSys.on || progress.sound === false || (progress.vol && progress.vol.sfx === 0);
+    if (k === 'boom') { this.booms.push({ at: c, p: p }); if (mute) this.rings.push({ x: x == null ? 216 : x, y: y == null ? 80 : y, t: 0, p: p }); } if (mute) return; if (k !== 'boom' && this.sounds.length >= [3, 6, 12][this.lv]) return; this.sounds.push(c + ({ boom: 40, crackle: 50 }[k] || 26)); const S = AudioSys;
+    if (k === 'whistle') S.tone(700, 0.5, { type: 'sine', vol: 0.05, slide: 1900 });
+    else if (k === 'boom') { S.tone(92 - p * 26, 0.55 + p * 0.5, { type: 'sine', vol: 0.55 + p * 0.3, slide: 30 }); S.tone(240, 0.07, { type: 'triangle', vol: 0.35, slide: 90 }); S.noise(0.48, { filter: 'lowpass', freq: 520 + p * 500, vol: 0.4 + p * 0.25 }); S.tone(66 - p * 14, 0.5, { type: 'sine', vol: 0.12, slide: 30, at: 0.42 }); S.noise(0.45, { filter: 'lowpass', freq: 240, vol: 0.12, at: 0.42 }); }
+    else if (k === 'crackle') for (let i = 0; i < [8, 14, 22][this.lv]; i++) S.noise(0.03, { filter: 'highpass', freq: rand(2600, 6000), vol: rand(0.05, 0.16), at: Math.random() * 0.8 });
+    else if (k === 'pff') S.noise(0.3, { filter: 'bandpass', freq: 700, vol: 0.16 }); else if (k === 'pop') { S.tone(420, 0.09, { type: 'sine', vol: 0.2, slide: 900 }); S.noise(0.1, { filter: 'bandpass', freq: 1200, vol: 0.1 }); }
+  },
+  boom(x, y, p) { this.snd('boom', p == null ? 0.5 : p, x, y); if (!reduced) shakeIt(p > 0.7 ? 4 : 2); },
+  tick() {
+    if (!this.x) this.reset(); this.clock++; const wind = Math.sin(this.clock / 210) * 0.006; for (let i = 0; i < this.n; i++) { const d = this.d[i]; this.vx[i] = this.vx[i] * d + wind; this.vy[i] = this.vy[i] * d + this.g[i]; this.x[i] += this.vx[i]; this.y[i] += this.vy[i]; if (++this.t[i] >= this.life[i] || this.y[i] > 236) { const j = --this.n; if (i !== j) { for (const k of ['x', 'y', 'vx', 'vy', 't', 'life', 'hue', 'g', 'd', 'z', 'tw']) this[k][i] = this[k][j]; i--; } } }
+    for (const s of this.shells) { s.t++; if (s.t >= s.d) { s.gone = 1; s.fn(s.x, s.y1); } } this.shells = this.shells.filter((s) => !s.gone); for (const g of this.glows) g.t++; this.glows = this.glows.filter((g) => g.t < g.d); for (const s of this.smoke) { s.t++; s.x += 0.06; s.y -= 0.05; s.r += 0.05; s.lit *= 0.95; } this.smoke = this.smoke.filter((s) => s.t < 190); for (const r of this.rings) r.t++; this.rings = this.rings.filter((r) => r.t < 60);
+    if (this.light > 0.01) this.light *= 0.95; if (this.flash > 0.004) this.flash *= 0.86; else this.flash = 0; const now = this.later.filter((q) => q.at <= this.clock); this.later = this.later.filter((q) => q.at > this.clock); for (const q of now) q.fn(); for (const g of this.grid) g.t++; this.grid = this.grid.filter((g) => g.t < g.d); for (const g of this.blocks) g.t++; this.blocks = this.blocks.filter((g) => g.t < g.d);
+  },
+  draw() {
+    if (!this.x) return; ctx.save(); if (this.flash > 0) { ctx.fillStyle = 'rgba(' + this.flashC.join(',') + ',' + this.flash.toFixed(3) + ')'; ctx.fillRect(0, 0, W, 260); }
+    for (const s of this.smoke) { const a = Math.min(1, s.t / 20) * (1 - s.t / 190); glowDisc(s.x, s.y, s.r, 'rgba(' + this.lightC.map((v) => Math.round(90 + (v - 90) * s.lit * 0.6)).join(',') + ',.5)', 0.18 * a + s.lit * 0.16 * a); }
+    for (const g of this.glows) { const u = 1 - g.t / g.d; glowDisc(g.x, g.y, g.r * (0.3 + 0.7 * u), 'rgba(' + g.c.join(',') + ',.9)', 0.85 * u); if (g.t < 9) { ctx.globalAlpha = 1 - g.t / 9; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(g.x, g.y, g.r * 0.13 * (1 - g.t / 12), 0, 6.284); ctx.fill(); ctx.globalAlpha = 1; } }
+    ctx.globalCompositeOperation = 'lighter'; const heat = (u) => (u < 0.08 ? 0 : u < 0.2 ? 1 : u < 0.45 ? 2 : u < 0.68 ? 3 : u < 0.86 ? 4 : 5);
+    for (let i = 0; i < this.n; i++) { const u = this.t[i] / this.life[i]; if (this.tw[i] && u > 0.35 && (i + (this.clock >> 2)) % 3 === 0) continue; const z = this.z[i], vx = this.vx[i], vy = this.vy[i], x = this.x[i], y = this.y[i], fast = Math.abs(vx) + Math.abs(vy); ctx.fillStyle = this.pal[this.hue[i]][heat(u)]; if (fast > 0.7) { ctx.lineWidth = z; ctx.strokeStyle = ctx.fillStyle; const k = Math.min(5, 1.5 + fast * 1.6); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - vx * k, y - vy * k); ctx.stroke(); } else { ctx.fillRect(x, y, z, z); if (z < 3) { ctx.globalAlpha = 0.45; ctx.fillRect(x - vx * 5, y - vy * 5, 1, 1); ctx.globalAlpha = 1; } } }
+    for (const s of this.shells) { const u = s.t / s.d, x = lerp(s.x0, s.x, u), y = lerp(s.y0, s.y1, 1 - (1 - u) * (1 - u)); ctx.strokeStyle = '#ffd88a'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x, y); const v = Math.max(0, u - 0.24); ctx.lineTo(lerp(s.x0, s.x, v), lerp(s.y0, s.y1, 1 - (1 - v) * (1 - v))); ctx.stroke(); }
+    for (const g of this.grid) { const a = g.t < g.fold ? Math.min(1, g.t / 14) : Math.max(0, 1 - (g.t - g.fold) / 50), k = g.t < g.fold ? 1 : 1 + (g.t - g.fold) / 26; ctx.globalAlpha = a; ctx.strokeStyle = '#6ab0ff'; ctx.lineWidth = 1; for (let r = 0; r <= 6; r++) for (const v of [0, 1]) { ctx.beginPath(); for (let q = 0; q <= 6; q++) { const p = (v ? r : q) - 3, s = (v ? q : r) - 3, bend = g.t > g.fold ? Math.sin(p * 0.9 + s * 0.6 + g.t / 9) * (g.t - g.fold) * 0.5 : 0; ctx.lineTo(g.x + p * 14 * k, g.y + s * 11 * k + bend); } ctx.stroke(); } ctx.globalAlpha = 1; }
+    ctx.globalCompositeOperation = 'source-over'; for (const b of this.blocks) { const k = Math.min(1, b.t / 6); ctx.globalAlpha = Math.min(1, (b.d - b.t) / 8); nfB('#ffffff', b.x - 8 * k, b.y - 8 * k, 16 * k, 16 * k); nfB(b.c, b.x - 7 * k, b.y - 7 * k, 14 * k, 14 * k); ctx.globalAlpha = 1; }
+    for (const r of this.rings) { const u = r.t / 60; ctx.globalAlpha = 1 - u; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3 * (1 - u) + 0.6; ctx.beginPath(); ctx.arc(r.x, r.y, 10 + u * 170, 0, 6.284); ctx.stroke(); pzT('BOOM!', r.x, r.y + 6, r.p > 0.6 ? 28 : 14, '#ffd84a', 'center'); ctx.globalAlpha = 1; } ctx.restore();
+  }
+};
+/* everybody's own firework. Each returns after how many frames its (first) boom comes */
+const FW_UP = (at, x, y, fn) => FW.after(at, () => FW.shell(x, 200, y, fn)), fwX = (x) => clamp(x, 60, 372);
+const FW_WHO = {
+  first(x) { FW.shell(x, 200, 78, (a, b) => { FW.ball(a, b, 82, 'gold', { n: 260 }); FW.boom(a, b, 0.8); }); FW_UP(60, fwX(x - 110), 66, (a, b) => { FW.ball(a, b, 50, 'white', { two: 'gold', n: 110 }); FW.boom(a, b, 0.4); }); FW_UP(96, fwX(x + 110), 84, (a, b) => { FW.ball(a, b, 50, 'red', { two: 'gold', n: 110 }); FW.boom(a, b, 0.4); }); FW_UP(150, 216, 62, (a, b) => { FW.ball(a, b, 46, 'gold', { n: 120 }); FW.ring(a, b, 92, 'white', 0.4); FW.boom(a, b, 0.6); }); return 32; },
+  laggy(x) { FW.shell(x, 200, 78, (a, b) => { FW.ring(a, b, 78, 'green', 0.4, 1, 2.3); FW.ring(a, b, 48, 'mint', -0.4, 1, 2.3); FW.glow(a, b, 60, 'green', 0.4); FW.after(240, () => { FW.boom(a, b, 0.95); FW.ball(a, b, 88, 'green', { n: 260, two: 'mint' }); }); }); return 272; },   /* no sound at all; the BOOM comes exactly four seconds later */
+  chenoa(x) { const C = ['pink', 'purple', 'orange', 'mint', 'red']; for (let v = 0; v < 2; v++) C.forEach((c, i) => FW.after(v * 150 + i * 17, () => FW.shell(clamp((v ? 330 : 90) + (v ? -1 : 1) * i * 62, 40, 392), 200, 56 + ((i + v) * 37) % 66, (a, b) => { FW.splash(a, b, 58, c); FW.snd('pop'); if (i === 4) { FW.boom(a, b, 0.6); for (const q of [0, 0.07, 0.13, 0.2]) AudioSys.tone(2100 + q * 4000, 0.16, { type: 'triangle', vol: 0.1, at: 0.15 + q }); } }))); void x; return 100; },   /* (a plate) */
+  annie(x) { FW.shell(x, 200, 82, (a, b) => { FW.grid.push({ x: a, y: b, t: 0, d: 130, fold: 70 }); FW.glow(a, b, 50, 'blue', 0.4); for (let i = 0; i < 8; i++) AudioSys.tone(523 * Math.pow(1.122, i * 1.4), 0.08, { type: 'square', vol: 0.07, at: i * 0.13 }); FW.after(72, () => { FW.ball(a, b, 92, 'blue', { n: 260, two: 'mint' }); FW.boom(a, b, 0.7); FW.crackle(a, b, 80, 150); }); }); [[70, 70, 'mint'], [216, 50, 'blue'], [362, 70, 'purple']].forEach(([a0, b0, c], i) => FW_UP(170 + i * 24, a0, b0, (a, b) => { FW.ring(a, b, 52, c, 0, 1); FW.ring(a, b, 30, 'white', 0, 1); FW.glow(a, b, 50, c, 0.4); FW.boom(a, b, 0.35); FW.crackle(a, b, 46, 60); })); return 104; },
+  dad(x) { FW.shell(x, 200, 96, (a, b) => { FW.snd('pff'); FW.spray(a, b, 'white', 8); popIn(a + camX, b + camY - 6, '*PFF*', 60, '#c9d2de'); FW.after(96, () => { AudioSys.tone(196, 0.55, { type: 'sawtooth', vol: 0.2 }); AudioSys.tone(247, 0.55, { type: 'sawtooth', vol: 0.2 }); }); FW.after(126, () => { FW.ball(216, 82, 140, 'orange', { n: 700, two: 'gold', long: 1.35, power: 1 }); FW.boom(216, 82, 1); }); }); FW_UP(236, 96, 74, (a, b) => { FW.palm(a, b, 74, 'orange'); FW.boom(a, b, 0.5); }); FW_UP(262, 336, 74, (a, b) => { FW.palm(a, b, 74, 'gold'); FW.boom(a, b, 0.5); }); return 158; },
+  shad(x) { x = clamp(x, 110, 322); for (let r = 0; r < 4; r++) for (let q = 0; q < 4 - r; q++) { const n = [0, 4, 7, 9][r] + q; FW.after(10 + n * 9, () => { FW.blocks.push({ x: x - 27 + q * 18 + r * 9, y: 128 - r * 18, t: 0, d: 150 - n * 9, c: ['#ceff46', '#ff9228', '#60aaff', '#ff4a52'][(q + r) % 4] }); AudioSys.tone(900 + n * 40, 0.04, { type: 'square', vol: 0.1 }); }); } FW.after(150, () => { FW.ball(x, 100, 96, 'lime', { n: 320, two: 'orange' }); FW.ring(x, 100, 124, 'orange', 0.3); FW.boom(x, 100, 0.85); }); FW_UP(214, fwX(x - 130), 66, (a, b) => { FW.ball(a, b, 34, 'orange', { n: 90 }); FW.ring(a, b, 66, 'lime', -0.35); FW.boom(a, b, 0.45); }); FW_UP(244, fwX(x + 130), 66, (a, b) => { FW.ball(a, b, 34, 'lime', { n: 90 }); FW.ring(a, b, 66, 'orange', 0.35); FW.boom(a, b, 0.45); }); return 150; },
+  board() { for (const [i, f] of [262, 330, 392, 523].entries()) AudioSys.tone(f, 1.3 - i * 0.2, { type: 'triangle', vol: 0.14, at: i * 0.18 }); FW.after(44, () => { FW.palm(216, 70, 150, 'mint'); FW.boom(216, 70, 1); }); [[70, 60], [362, 60], [130, 110], [302, 110]].forEach(([a, b], i) => FW.after(66 + i * 12, () => { FW.ball(a, b, 56, ['blue', 'purple', 'mint', 'gold'][i], { n: 130 }); FW.boom(a, b, 0.5); })); FW.after(128, () => FW.crackle(216, 80, 170, 200)); [[60, 50, 'blue'], [138, 44, 'mint'], [216, 40, 'white'], [294, 44, 'mint'], [372, 50, 'purple']].forEach(([a0, b0, c], i) => FW_UP(170 + i * 10, a0, b0, (a, b) => { FW.palm(a, b, 58, c); FW.boom(a, b, 0.4); })); return 44; },
+  mom(x) { x = clamp(x, 120, 312); FW.shell(x, 200, 60, (a, b) => { FW.willow(a, b, 150, 'gold'); FW.boom(a, b, 0.55); FW.after(34, () => FW.boom(a, b, 0.4)); FW.after(92, () => { FW.boom(a, b, 0.65); }); }); FW_UP(150, fwX(x - 130), 74, (a, b) => FW.willow(a, b, 90, 'gold')); FW_UP(200, fwX(x + 130), 74, (a, b) => FW.willow(a, b, 90, 'gold')); return 32; },   /* soft gold, falling slowly; three low booms like a heartbeat, and then only light */
+  all() { const C = ['gold', 'green', 'pink', 'blue', 'orange', 'lime', 'mint', 'red']; for (let v = 0; v < 3; v++) [[216, 66, 110], [92, 74, 70], [340, 74, 70], [150, 44, 50], [282, 44, 50], [40, 96, 44], [392, 96, 44], [216, 108, 64]].forEach(([a, b, r], i) => FW.after(v * 56 + (i < 3 ? 0 : 6 + i * 5), () => { FW.ball(a + (v ? rand(-30, 30) : 0), b + (v ? rand(-14, 14) : 0), r, C[(i + v * 3) % 8], { n: i ? 90 : 200, two: i ? null : 'white', long: 1.1, power: i ? 0.5 : 1 }); FW.boom(a, b, i ? 0.4 : 1 - v * 0.15); })); FW.after(170, () => FW.willow(216, 50, 160, 'gold')); FW.after(200, () => FW.crackle(216, 80, 180, 260)); return 0; }
+};
+/* 7 HE SETS THEM OFF: along the bridge, about 75 seconds, and it can't be lost. A pad lights up; he jumps on it (if he only wants to watch, it goes by itself). Every boom makes somebody big again, Mom last */
+const FW_SHOW = [['first', null, 330], ['chenoa', 'c', 400], ['annie', 'annie', 420], ['laggy', null, 520], ['dad', 'd', 470], ['shad', 's', 440], ['board', null, 440], ['mom', 'm', 560]];
+T4.show = {
+  make(t, o, tw) { t.k = 'show'; t.i = -1; t.st = 'far'; t.c = 0; t.big = {}; t.pads8 = o.pads.map((dx, i) => { const m = t4Pad(t, tw, 2.4, (q) => { q.x = t4X(t, dx); q.y = t4Y(t, 0.5); }, () => {}); m.no = i; return m; }); t.end = 0; t.auto = 0; t.air = 0; t.total = 0; },
+  hush(t) { t.st = 'hush'; t.c = 0; Music.stop(); FW.reset(); if (L) L.nyShow = t; s2Say('KINAN', "Shhh. Listen. It's almost...", 0); },
+  go(t) { const [who, pop1] = FW_SHOW[t.i], m = t.pads8[t.i], x = clamp(m.x + m.w / 2 - camX, 60, 372); FW.spray(m.x + m.w / 2 - camX, m.y - camY0(), 'gold', 40); const d = FW_WHO[who](x); t.st = 'sky'; t.c = 0; t.boomAt = d; t.pop1 = pop1; t.popped = false; SFX.click(); },
+  tick(t) {
+    const N = FW_SHOW.length; if (t.st !== 'far') { FW.tick(); t.total++; } t.c++;
+    if (t.st === 'far') { if (t.near && P.x > t.x + 40 && !P.dead) this.hush(t); return; }
+    if (!t.done && P.x > t.x + t.w - 62 && !(progress.nye && progress.nye.end && t.total > 300)) { P.x = t.x + t.w - 62; P.vx = Math.min(0, P.vx); if (!(t.rope > t.total)) { t.rope = t.total + 150; popIn(P.x - 20, P.y - 26, "IT'S NOT OVER YET!", 60, '#ffd84a'); } }
+    if (P.x < t.x + 4) P.x = t.x + 4;
+    if (t.st === 'hush' && t.c >= 120) { t.i = 0; t.st = 'lit'; t.c = 0; t4Snd(660, 0.1, { type: 'triangle', vol: 0.12 }); }
+    else if (t.st === 'lit') { const m = t.pads8[t.i], me = P.rideM === m; if (me && t.air > 4 || t.c > 330) { this.go(t); return; } t.air = P.onGround ? 0 : t.air + 1; }
+    else if (t.st === 'sky') { const [, , d] = FW_SHOW[t.i]; if (!t.popped && t.c >= t.boomAt) { t.popped = true; if (t.pop1) this.pop(t, t.pop1); if (t.i === 0) s2Say('THE MOTHERBOARD', '...Oh.', 0); if (FW_SHOW[t.i][0] === 'laggy') s2Say('LAGGY', 'I HEARD IT! MOM! I HEARD IT!', 0); } if (t.c >= d) { if (++t.i >= N) { t.st = 'last'; t.c = 0; this.song(); } else { t.st = 'lit'; t.c = 0; t.air = 0; t4Snd(660 + t.i * 40, 0.1, { type: 'triangle', vol: 0.12 }); } } }
+    else if (t.st === 'last') { if (t.c === 262) { FW_WHO.all(); } if (t.c === 600) { t4Snd(420, 0.5, { type: 'sine', vol: 0.09, slide: 250 }); popIn(P.x, P.y - 30, '(a small yawn)', 90, '#d8d0ff'); } if (t.c === 680) { t.st = 'over'; t.done = true; SFX.flag(); toast('🎆 <b>HAPPY NEW YEAR!</b> Home is that way ➜', 3000, true); } }
+  },
+  song() { const at0 = 0.1; let at = at0; for (const [n, b] of [[76, 1], [72, 1.2], [69, 0.7], [69, 1], [67, 1]]) { for (const [k, v] of [[0, 0.13], [-12, 0.07], [4, 0.05]]) AudioSys.tone(440 * Math.pow(2, (n + k - 69) / 12), b * 0.95, { type: 'triangle', vol: v, at: at }); at += b * 0.87; } for (const k of [84, 72, 64, 60, 48]) AudioSys.tone(440 * Math.pow(2, (k - 69) / 12), 3.2, { type: 'triangle', vol: 0.12, at: at }); },   /* the last line of Auld Lang Syne; its last high note is when they all go up together (262 frames) */
+  pop(t, k) { t.big[k] = t.total; SFX.power(); if (k === 'm') { L.nyAlone = true; L.nyMomOn = t.total; shakeIt(3); t4Snd(80, 0.3, { type: 'sine', vol: 0.4, slide: 40 }); popIn(P.x, P.y - 40, '*THUMP*', 70, '#ffd84a'); s2Say('KINAN', "...Hi, Mom. You're heavy.", 0); } },
+  back(t, ox) {
+    if (t.st !== 'far') { ctx.save(); ctx.translate(0, Math.round(camY)); FW.draw(); ctx.restore(); } const f = t.y - camY0(), R = nfB, x0 = Math.round(t.x - ox), w = t.w; void f;
+    /* the bridge: its rail, its lamps, lit by the sky */
+    const y = t.y, g = FW.light || 0, c = FW.lightC; for (let k = 0; k <= w; k += 16) R('#1b1a3a', x0 + k, y - 15, 2, 15); R('#1b1a3a', x0, y - 17, w, 3); R('#4a4a8a', x0, y - 17, w, 1); if (g > 0.03) { ctx.fillStyle = 'rgba(' + c.join(',') + ',' + (g * 0.55).toFixed(2) + ')'; ctx.fillRect(x0, y - 17, w, 2); ctx.fillRect(x0, y - 1, w, 3); }
+    for (let k = 40; k < w; k += 150) { R('#1b1a3a', x0 + k, y - 62, 3, 62); glowDisc(x0 + k + 1, y - 64, 14, 'rgba(255,226,150,.7)', 0.6); R('#fff0c0', x0 + k - 2, y - 67, 7, 6); }
+    if (!t.done) { const x = x0 + w - 44; for (const q of [0, 26]) { nfBox('#f6c445', x + q, y - 22, 4, 22); nyStar(x + q + 2, y - 26, 4); } ctx.strokeStyle = '#e8364b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 4, y - 17); ctx.quadraticCurveTo(x + 15, y - 7, x + 26, y - 17); ctx.stroke(); }   /* the rope: not yet */
+    const F = [['c', 'chenoa', 'tchenoa', 3.4], ['annie', 'annie', 'tannie', 15.9], ['d', 'dad', 'tdad', 24], ['s', 'shad', 'tshad', 32]]; for (const [k, , tiny, dx] of F) { const x = Math.round(t4X(t, dx) - ox), at = t.big[k]; if (at == null) nyeWho(tiny, x, y, { sleep: 1, face: 1 }); else { const u = t.total - at, s = u < 14 ? 0.6 + u / 14 * 0.9 : 1.3, hop = u < 200 ? Math.abs(Math.sin(u / 9)) * 5 : 0, im = SP[k + 'Stand'] || SP[k.charAt(0) + 'Stand']; if (u < 24) glowDisc(x, y - 14, 34, 'rgba(255,240,180,.9)', 1 - u / 24); if (im) nfAt(x, y - hop, s, () => ctx.drawImage(outlined(xLive(im)), -im.width / 2 - 1, -im.height - 1)); } }
+    nyeLaggy(Math.round(t4X(t, 11.9) - ox), y, { face: -1, hop: t.st !== 'far' && t.i > 3 ? 4 : 0 }); nfAt(t4X(t, 11.9) - ox + 16, y - 34 + Math.sin(frame / 20) * 4, 1, () => drawGlitchyCreature(ctx, 0, 0, 1, { calm: true, wave: true, t: frame }));
+  },
+  pad(m, x, y) { const t = m.toy, lit = t.st === 'lit' && t.i === m.no, used = t.i > m.no || t.i === m.no && t.st !== 'lit', c = ['#ffce5c', '#ff82c8', '#60aaff', '#5cff8a', '#ff9228', '#ceff46', '#7bffd6', '#ffe9a8'][m.no]; nfB('#1b1220', x - 1, y - 1, m.w + 2, 10); nfB(used ? '#3a3a5a' : lit ? c : '#6a6a8a', x, y, m.w, 8); nfB('rgba(255,255,255,.5)', x, y, m.w, 1); nfB('#1b1220', x + m.w / 2 - 5, y - 9, 10, 9); nfB(used ? '#2a2a3a' : '#c9d2de', x + m.w / 2 - 4, y - 8, 8, 8); if (lit) { glowDisc(x + m.w / 2, y - 4, 26, 'rgba(255,236,170,.8)', 0.6 + Math.sin(frame / 7) * 0.2); pzArrow(x + m.w / 2, y - 18 + Math.sin(frame / 7) * 2, 'down', '#ffd84a'); pzT('JUMP!', x + m.w / 2, y - 32, 7, '#ffffff', 'center'); } },
+  front(t, ox) { if (L.nyMomOn != null) { const u = t.total - L.nyMomOn, k = u < 10 ? 0.6 + u / 25 : 1, im = nyMomBig(); nfAt(Math.round(P.x + P.w / 2 - ox) - P.face * 2, P.y + P.h - 12 + (P.onGround && Math.abs(P.vx) > 0.4 ? Math.sin(frame / 4) : 0), k, () => { ctx.scale(P.face, 1); ctx.rotate(-1.25); ctx.drawImage(im, -im.width / 2, -im.height + 14); }); } },
+  wish(t, q) {
+    const wall = (to) => t.pads8.some((k) => { const d = to > q.cx ? k.x - q.cx : q.cx - k.x - k.w; return d > -2 && d < 14; }); if (t.done) return { tx: q.cx + 60, stay: 1, jump: wall(q.cx + 60) ? 10 : 0, to: { x0: q.cx + 40, x1: q.cx + 90, y: t.y } };
+    if (t.st !== 'lit') return { tx: t.st === 'far' ? t.x + 60 : q.cx, stay: 1 }; const m = t.pads8[t.i], x = m.x + m.w / 2; return { tx: x, jump: Math.abs(x - q.cx) < 26 || wall(x) ? 10 : 0, stay: 1, to: { x0: m.x, x1: m.x + m.w, y: m.y, pad: m } };
+  }
+};
+const camY0 = () => camY; const nyMomBig = () => picKeep('nymombig', SP.mStand.width + 2, SP.mStand.height + 2, () => { ctx.drawImage(outlined(SP.mStand), 0, 0); });
+/* ==== THE ENDING. Five minutes later he is asleep; Mom carries him. In his room she begins the story he told her, and now he asks and she answers. No joke in it. Black. And then one ==== */
+/* his bedroom at night: m 0 (door open, light from the hall) .. 1 (dark, only the night light and the moon) */
+function nfBedroom(m, o) {
+  o = o || {}; const w = nfMix('#4a4476', '#2a2850', m), w2 = nfMix('#443e6e', '#262448', m); nfB(w, 0, 0, 432, 182); for (let i = 0; i < 18; i++) nfB(w2, i * 24, 0, 12, 182); nfB('#1e1a3a', 0, 174, 432, 8); nfB(nfMix('#5a3f56', '#33264a', m), 0, 182, 432, 58); for (let i = 0; i < 4; i++) nfB('rgba(0,0,0,.14)', 0, 194 + i * 13, 432, 1);
+  nfBox('#6a5a8a', 60, 30, 104, 82); ctx.save(); ctx.beginPath(); ctx.rect(65, 35, 94, 72); ctx.clip(); nfB('#0c1238', 65, 35, 94, 72); if (o.win) o.win(); else { for (let i = 0; i < 22; i++) { ctx.globalAlpha = (i * 7 + frame / 24) % 9 < 7 ? 0.9 : 0.35; nfB('#ffffff', 67 + (i * 53) % 90, 37 + (i * 31) % 50, 1, 1); } ctx.globalAlpha = 1; ctx.fillStyle = '#fff4cc'; ctx.beginPath(); ctx.arc(138, 54, 9, 0, 6.284); ctx.fill(); ctx.fillStyle = '#0c1238'; ctx.beginPath(); ctx.arc(133, 51, 8, 0, 6.284); ctx.fill(); for (let i = 0; i < 7; i++) { const h = 10 + (i * 37) % 18; nfB('#161c44', 65 + i * 14, 107 - h, 13, h); if (i % 2) nfB('#e8b84a', 69 + i * 14, 111 - h, 2, 2); } } ctx.restore();
+  nfB('#6a5a8a', 110, 35, 4, 72); nfB('#6a5a8a', 65, 69, 94, 3); nfBox('#7a6a9a', 56, 111, 112, 5); for (const x of [48, 164]) { nfBox('#3a5a9a', x, 24, 13, 96); nfB('#5a7ac0', x + 2, 24, 3, 96); }
+  /* a drawing, glow stars on the wall, the night light */
+  nfBox('#f4f0e2', 196, 50, 34, 26); nfB('#e8364b', 201, 58, 6, 11); nfB('#5a4a8a', 211, 55, 8, 14); nfB('#ffd84a', 222, 53, 4, 4); for (let i = 0; i < 9; i++) nyStar(244 + (i * 47) % 160, 26 + (i * 29) % 60, 2.4, 'rgba(180,255,200,' + (0.35 + 0.3 * m).toFixed(2) + ')'); glowDisc(214, 166, 34, 'rgba(255,196,110,.7)', 0.35 + 0.4 * m); nfBox('#ffd9a0', 209, 160, 10, 10);
+}
+/* the bed; k: how far the blanket is up; he is in it */
+function nfBed(o) {
+  o = o || {}; const x = 262, y = 206; nfBox('#7a4f30', x + 138, y - 74, 9, 78); nfBox('#7a4f30', x - 8, y - 42, 8, 46); nfBox('#8a5c3a', x, y - 24, 138, 16); nfBox('#e8ecf8', x, y - 38, 138, 15); nfBox('#ffffff', x + 98, y - 52, 38, 17); nfB('#d8def0', x + 98, y - 38, 38, 3);
+  if (o.kid !== false) nfAt(x + 112, y - 50 + (o.breath || 0), 2.2, () => { ctx.save(); ctx.beginPath(); ctx.rect(-14, -11, 28, 14); ctx.clip(); const im = o.shut ? nyeShut('k') : SP.kStand; ctx.rotate(0.12); ctx.drawImage(outlined(im), -9, -8); ctx.restore(); });
+  const b = (o.breath || 0); nfBox('#3f62b4', x - 2, y - 46 + b, 102, 38 - b); nfB('#5a80d6', x - 2, y - 46 + b, 102, 5); for (let i = 0; i < 6; i++) nyStar(x + 10 + i * 16, y - 28 + (i % 2) * 9, 3, '#ffd84a');
+}
+const nfMomSit = (x, y, o) => { o = o || {}; nfBig(o.shut ? nyeShut('m') : SP.mStand, x, y, 2.4, o.f || 1); };   /* on the far side of his bed: the bed is drawn over her */
+Object.assign(NYE_LINES, {
+  ne_1: ['KINAN', "I'm not tired. I'm the grown-up. I'm staying up till...", 3.6, true],
+  ne_2: ['MOM', "Come on, mister. Bedtime.", 2.4, true],
+  ne_3: ['LAGGY', 'Happy New Year, everybody! ...Did I miss it?', 3, true],
+  ne_4: ['MOM', 'Once there was a boy who would NOT go to bed.', 3.6, true],
+  ne_5: ['KINAN', 'I know this one.', 1.8, true],
+  ne_6: ['MOM', 'So he ran. All around the world.', 3, true],
+  ne_7: ['KINAN', 'Did his mom find him?', 2.2, true],
+  ne_8: ['MOM', 'Every time.', 1.6, true],
+  ne_9: ['KINAN', 'Was she mad?', 1.8, true],
+  ne_10: ['MOM', 'Every time.', 1.6, true],
+  ne_11: ['KINAN', 'Did she still love him?', 2.4, true],
+  ne_12: ['MOM', '...Every time.', 2.2, true],
+  ne_13: ['DAD', "Why is there sand in my ears?", 2.4, true],
+  ne_14: ['SHAD', "Dunno. New pyjamas, though. NICE.", 2.6, true]
+});
+NYE_FILMS.ending = () => {
+  const soft = (n, at, v) => AudioSys.tone(440 * Math.pow(2, (n - 69) / 12), 1.5, { type: 'sine', vol: v || 0.07, at: at || 0 }), tune = (t0) => [67, 72, 72, 72, 76, 74, 72, 74, 76, 72, 72, 76, 79, 81].forEach((n, i) => soft(n - 12, t0 + i * 0.85, 0.045));
+  const bed = { shut: false };
+  return [
+    /* 1. five minutes later */
+    { t: 8.4, music: null, at: [[0.8, 'ne_1'], [5.2, () => soft(60)]], draw: (t) => {
+      nfRoom(0, { clock: 5, grandpa: 'big', vader: true, sky: () => { if (t < 6) for (let i = 0; i < 3; i++) { const u = (t * 0.5 + i * 0.37) % 1, x = 168 + i * 44, y = 54 + (i % 2) * 14; ctx.globalAlpha = 1 - u; for (let k = 0; k < 12; k++) nfB(['#ffd84a', '#7be3a3', '#ff8ad0'][i], x + Math.cos(k * 0.524) * u * 20, y + Math.sin(k * 0.524) * u * 16 + u * u * 6, 2, 2); ctx.globalAlpha = 1; } } });
+      const z = t > 4.6; [['dStand', 60], ['cStand', 104], ['annieStand', 146], ['sStand', 256]].forEach(([k, x], i) => nfBig(SP[k], x, 226, 2.4, x < 200 ? 1 : -1, t < 5 ? Math.abs(Math.sin(t * 5 + i)) * 3 : 0)); nfBig(SP.mStand, 206, 226, 2.4, 1);
+      nfAt(340, z ? 166 : 164, 2.4, () => { const im = z ? nyeShut('k') : SP.kStand; ctx.rotate(z ? 0.5 * nfU(t, 4.6, 5.4) : 0); ctx.drawImage(outlined(im), -9, -im.height + 6); if (z) nfAt(0, 0, 1, () => {}); }); if (z) nyZ(352, 116, frame, '#ffffff');
+      if (t < 2) { ctx.globalAlpha = Math.min(1, (2 - t) * 2); pzT('FIVE MINUTES LATER', 216, 150, 14, '#ffffff', 'center'); ctx.globalAlpha = 1; }
+    } },
+    /* 2. up he goes */
+    { t: 7.4, at: [[0.4, 'ne_2'], [3.6, 'ne_3']], draw: (t) => {
+      nfRoom(0, { clock: 6, grandpa: 'big', vader: true }); [['dStand', 60], ['cStand', 104], ['annieStand', 146]].forEach(([k, x]) => nfBig(SP[k], x, 226, 2.4, 1)); nfBig(SP.sStand, 256, 226, 2.4, -1);
+      const u = nfU(t, 1, 5.6), x = nfM(330, 452, u); nfMomCarry(x, 226, 2.4, 1, t < 5.6 && t > 1); if (t > 3.3) { nyeDoor(216, 224, 78, nfU(t, 3.3, 3.8)); if (t > 3.8) nfAt(216, 224, 2.2, () => nyeLaggy(0, 0, { face: 1 })); }
+    } },
+    /* 3. the story. Nothing happens here except the two of them */
+    { t: 28, fade: 1.2, at: [[1, () => tune(0)], [2.4, 'ne_4'], [6.6, 'ne_5'], [8.8, 'ne_6'], [12.4, 'ne_7'], [15, 'ne_8'], [17, 'ne_9'], [19, 'ne_10'], [21.2, 'ne_11'], [24.2, 'ne_12']], draw: (t) => {
+      const zoom = 1 + nfU(t, 3, 24) * 0.34; ctx.save(); ctx.translate(330, 170); ctx.scale(zoom, zoom); ctx.translate(-330 - nfU(t, 3, 24) * 14, -170 + nfU(t, 3, 24) * 6);
+      nfBedroom(nfU(t, 0, 4)); const br = Math.sin(t * 1.5) * 0.9; nfMomSit(322, 175, { f: 1, shut: t > 26 || t % 4.3 < 0.13 }); nfBed({ breath: br, shut: t % 5 > 4.75 || t > 23.6 || t > 14 && t % 3 > 2.4 }); { nfB('#1b1220', 338, 163 + br, 22, 7); nfB('#4a3f8a', 339, 164 + br, 13, 5); nfB('#e8b088', 352, 164 + br, 7, 5); } ctx.restore();
+      const v = ctx.createRadialGradient(330, 150, 70, 330, 150, 330); v.addColorStop(0, 'rgba(5,6,24,0)'); v.addColorStop(1, 'rgba(5,6,24,.72)'); ctx.fillStyle = v; ctx.fillRect(0, 0, 432, 240);
+    } },
+    /* 4. she kisses him good night and turns off the light. Black */
+    { t: 6.4, fade: 0, at: [[2.6, () => { AudioSys.tone(900, 0.03, { type: 'square', vol: 0.06 }); }]], draw: (t) => {
+      nfBedroom(1); if (t < 2.6) nfAt(336 + 6 * Math.sin(nfU(t, 0.2, 2) * 3.14), 175, 2.4, () => { ctx.rotate(0.3 * Math.sin(nfU(t, 0.2, 2) * 3.14)); const im = nyeShut('m'); ctx.drawImage(outlined(im), -9, -im.height - 1); }); nfBed({ breath: Math.sin(t * 1.5) * 0.9, shut: true }); if (t >= 2.6) nfBig(SP.mStand, nfM(300, 214, nfU(t, 2.6, 4.4)), 226, 2.4, -1); nyZ(396, 132, frame, '#ffffff');
+      const k = t < 2.6 ? 0.25 : nfU(t, 3.2, 5.6); nfB('rgba(3,4,12,' + Math.max(0.25, k).toFixed(3) + ')', 0, 0, 432, 240);
+    } },
+    { t: 2.2, fade: 0, draw: () => nfB('#03040c', 0, 0, 432, 240) },
+    /* 5. and then one joke: somebody has been awake the whole time */
+    { t: 6.6, fade: 0, at: [[0.9, () => AudioSys.tone(70, 1.4, { type: 'sine', vol: 0.3, slide: 52 })], [2.6, () => AudioSys.tone(520, 0.7, { type: 'triangle', vol: 0.12, slide: 880 })], [4.7, () => SFX.click()]], draw: (t) => {
+      const o = nfU(t, 0.7, 1.6) * (t > 2.4 && t < 2.6 ? 0.1 : 1) * (1 - nfU(t, 4.7, 4.85)); nfB('#03040c', 0, 0, 432, 240); ctx.save(); ctx.beginPath(); ctx.rect(66, 24, 300, 176); ctx.clip(); nfB('#141226', 66, 24, 300, 176); ctx.strokeStyle = 'rgba(80,74,110,.5)'; ctx.lineWidth = 2; for (let i = 0; i < 40; i++) { const x = 70 + (i * 61) % 292, y = 28 + (i * 43) % 168; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 5, y + 9); ctx.stroke(); }
+      ctx.fillStyle = '#05050c'; ctx.beginPath(); ctx.ellipse(216, 112, 128, 6 + 76 * o, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.ellipse(216, 112, 120, 70 * o, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#e8a020'; ctx.beginPath(); ctx.ellipse(216, 112, 82, 60 * o, 0, 0, 6.284); ctx.fill(); const lx = t > 2.6 ? Math.sin((t - 2.6) * 2.2) * 26 : 0; ctx.fillStyle = '#05050c'; ctx.beginPath(); ctx.ellipse(216 + lx, 112, t > 3 ? 34 : 13, 60 * o, 0, 0, 6.284); ctx.fill(); ctx.globalAlpha = o; nfB('#ffffff', 176 + lx, 78, 20, 16); nfB('#ffffff', 244 + lx, 136, 8, 7); ctx.globalAlpha = 1; ctx.restore();
+      const F = '#2c2a4e'; nfB(F, 58, 16, 316, 9); nfB(F, 58, 199, 316, 10); nfB(F, 58, 16, 9, 192); nfB(F, 365, 16, 9, 192); nfB(F, 212, 24, 8, 176); nfB(F, 66, 108, 300, 7);
+      if (t > 4.9) { pzT('MRROW.', 216, 224, 14, '#ffffff', 'center'); }
+    } },
+    /* 6. the next morning: the fridge */
+    { t: 9.2, fade: 0.7, music: 'nyemap', at: [[1, 'ne_13'], [4, 'ne_14']], draw: (t) => {
+      nfB('#e8d8b8', 0, 0, 432, 186); for (let i = 0; i < 18; i++) nfB('#e0cea8', i * 24, 0, 12, 186); nfB('#b98a5a', 0, 186, 432, 54); for (let i = 0; i < 8; i++) nfB('#a87a4c', i * 56, 186, 2, 54); nfBox('#8fd0ff', 26, 34, 70, 56); nfB('#ffffff', 58, 34, 4, 56); nfB('#fff0a8', 72, 42, 14, 14); nfBox('#c98a54', 14, 128, 118, 60); nfB('#e8b078', 14, 128, 118, 6);
+      nfBox('#eef2f8', 170, 26, 92, 170); nfB('#ffffff', 173, 28, 6, 166); nfB('#b8c2d2', 170, 86, 92, 3); nfBox('#8a94a8', 248, 48, 4, 26); nfBox('#8a94a8', 248, 100, 4, 40); nfBox('#f4f0e2', 186, 102, 44, 34); nfB('#e8364b', 194, 112, 7, 14); nfB('#5a4a8a', 205, 108, 9, 18);
+      const k = nfU(t, 0.6, 1.5); if (k > 0) { glowDisc(216, 60, 30 * k, 'rgba(255,220,90,.9)', 0.6 * k); nyStar(216, 60, 15 + (1 - k) * 12); } nfBig(SP.mStand, 292, 226, 2.4, -1); nfBig(SP.dStand, 64, 226, 2.4, 1, t > 1 && t < 3.4 ? Math.abs(Math.sin(t * 9)) * 4 : 0); nfBig(SP.sStand, 124, 226, 2.4, 1, t > 4 ? Math.abs(Math.sin(t * 6)) * 4 : 0); { nfB('#6fc8ff', 113, 192, 22, 20); for (let i = 0; i < 6; i++) nfB('#ffffff', 115 + (i * 7) % 18, 195 + (i % 3) * 6, 2, 2); }
+      nfBig(SP.kStand, 352, 226, 2.4, -1, Math.abs(Math.sin(t * 4)) * 2); 
+    } },
+    { t: 6, fade: 0.8, draw: (t) => { nfSky(['#070a24', '#141a48', '#3a2a6a']); for (let i = 0; i < 70; i++) nfB('#cfd8ff', (i * 67) % 432, (i * 41) % 190, 1, 1); nfTitle('KINAN VS MOM', 'HAPPY NEW YEAR!', "PAST MOM'S BEDTIME", nfU(t, 0.3, 1.4)); } }
+  ];
+};
+/* Mom, full size, with him asleep over her shoulder: his head on it, his legs over her arm */
+function nfMomCarry(x, y, s, f, walk) { const im = walk && Math.floor(frame / 9) % 2 ? SP.mWalk : SP.mStand, k = nyeShut('k'), H = im.height; nfAt(x, y - (walk ? Math.abs(Math.sin(frame / 9 * 1.57)) * 2 : 0), s, () => { ctx.scale(f, 1); const p = outlined(k); ctx.save(); ctx.translate(9, -H + 6); ctx.rotate(-0.16); ctx.drawImage(p, 0, 0, p.width, p.height, -9, -3, p.width, p.height); ctx.restore(); ctx.drawImage(outlined(im), -9, -H - 1); nfB('#1b1220', 1, -H + 14, 12, 5); nfB('#4a3f8a', 2, -H + 15, 6, 3); nfB('#e8b088', 8, -H + 15, 4, 3); }); }
 /* the hooks the engine calls (one of each) */
 function nyeBuild(a, base, s2) { void a; void base; const tw = s2 && s2.tw; void tw; }
 /* somebody is short of hearts: Laggy brings one. He is always four seconds late */
@@ -35820,6 +36179,7 @@ function nyeDraw() { if (L && isNye(L.levelId)) nyeLateDraw(); }
 function nyeFront() { if (L && isNye(L.levelId)) nyeLookDraw(); }
 { const mk = T4; for (const k in mk) if (mk[k].wish) { const m0 = mk[k].make; mk[k].make = function (t, o, tw) { t.wish = (z, q) => mk[k].wish(z, q); m0.call(this, t, o, tw); }; } }   /* (the robot reads its hints from the toy itself) */
 Object.assign(Music.tracks, {
+  nyspark: { bpm: 144, chords: [[45, 52, 57, 60], [41, 48, 53, 57], [48, 55, 60, 64], [43, 50, 55, 59]], lead: [81, 0, 0, 79, 0, 76, 0, 79, 81, 0, 84, 0, 83, 0, 79, 0, 76, 0, 0, 74, 0, 72, 0, 74, 76, 0, 79, 0, 74, 0, 71, 0], arp: [0, 3, 1, 3, 2, 3, 1, 3], drums: 'hard' },
   nystory: { bpm: 112, chords: [[53, 57, 60, 65], [50, 53, 57, 62], [46, 50, 53, 58], [48, 52, 55, 60]], lead: [77, 0, 0, 81, 0, 0, 84, 0, 82, 0, 81, 0, 79, 0, 0, 0, 74, 0, 0, 77, 0, 0, 81, 0, 79, 0, 77, 0, 76, 0, 72, 0], arp: [0, 1, 2, 3, 2, 1, 2, 3], drums: 'soft' },
   nyyork: { bpm: 138, chords: [[48, 52, 55, 59], [45, 48, 52, 55], [50, 53, 57, 60], [43, 47, 53, 57]], lead: [72, 0, 76, 0, 79, 78, 76, 0, 69, 0, 72, 0, 76, 0, 0, 0, 74, 0, 77, 0, 81, 80, 77, 0, 79, 0, 0, 77, 74, 0, 71, 0], arp: [0, 2, 1, 3, 2, 3, 1, 2], drums: 'pop' },
   nytaipei: { bpm: 126, chords: [[45, 52, 57, 60], [43, 50, 55, 59], [48, 52, 55, 60], [45, 52, 57, 60]], lead: [69, 0, 72, 74, 76, 0, 79, 0, 76, 74, 72, 0, 74, 0, 0, 0, 69, 0, 72, 74, 76, 0, 81, 0, 79, 76, 74, 0, 72, 0, 69, 0], arp: [0, 2, 3, 2, 1, 2, 3, 2], drums: 'pop' },

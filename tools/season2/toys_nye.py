@@ -83,3 +83,26 @@ def book3(a, golden=True):      # a balloon goes nowhere without hot air. And wh
     a.cand([[x + 9, 9], [x + 13, 8], [x + 18, 6], [x + 18, 4], [x + 23, 2], [x + 25, 2], [x + 28, 9]])
     if golden: gold(a, x + 18, 1)
     toy(a, 'book', x, 30, words=['balloon', 'lava'], tab=3, lava=[7, 22], steps=[[8.2, 1, 2.4], [12.6, 1, 2.4]], balloon={'dx': 17, 'w': 3, 'h0': 1, 'h1': 8.5}, calm='THE END!', bank=[0, 7], way=[['pad', 1], ['pad', 2], ['pad', 3], ['at', 22, 26, 8]])
+
+# ---- 6 THE SPARK: nodes on a wire, always forwards; where there are two ways, JUMP is the high one
+def _wirecand(a, x, pts, n=2):  # sparklers along the right way
+    for (d0, h0), (d1, h1) in zip(pts, pts[1:]):
+        for k in range(n): u = (k + .5) / n; a.cand([[x + round(d0 + (d1 - d0) * u), max(1, round(10.4 - (h0 + (h1 - h0) * u)))]])
+def spark1(a, visible=None):    # safe: one wire, up and over
+    x = a.c; a.g(x, x + 9); pit(a, x + 10, x + 28); a.g(x + 29, x + 36)
+    N = {'a': [8, 1.1], 'b': [13, 1.1], 'c': [17, 5.5], 'd': [22, 5.5], 'e': [27.5, 1.6]}; _wirecand(a, x, [N[k] for k in 'bcde'])
+    visible and seen(a, x + 19, 1, visible)
+    toy(a, 'spark', x, 37, nodes=N, wires=[['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'e']], start='a', calm='ZAPPED!', bank=[0, 10], way=[['at', 29, 36, 0]])
+def spark2(a):                  # corners now, and two of the wires end in the air
+    x = a.c; a.g(x, x + 9); pit(a, x + 10, x + 36); a.g(x + 37, x + 44)
+    N = {'a': [8, 1.1], 'b': [13, 3.2], 'c': [18, 7.4], 'x': [23, 8.4], 'd': [18.5, 1.4], 'e': [24, 3.2], 'f': [29, 7], 'y': [29.5, .9], 'h': [35.5, 1.6]}; _wirecand(a, x, [N[k] for k in 'abdefh'])
+    toy(a, 'spark', x, 45, nodes=N, wires=[['a', 'b'], ['b', 'c'], ['b', 'd'], ['c', 'x'], ['d', 'e'], ['e', 'f'], ['e', 'y'], ['f', 'h']], cut=['x', 'y'], pick={'e': 1}, start='a', calm='ZAPPED!', bank=[0, 10], way=[['at', 37, 44, 0]])
+def spark3(a, golden=True):     # the way out is behind a door, and its switch is on a loop: round once, through the switch, and then high
+    x = a.c; a.g(x, x + 9); pit(a, x + 10, x + 40); a.g(x + 41, x + 48)
+    N = {'a': [8, 1.1], 'b': [13, 2.6], 'c': [17, 7.6], 'd': [18.5, .9], 'e': [24, 2.4], 's': [24.5, 5.6], 'r': [18.5, 4.2], 'x': [29.5, .9], 'g': [22.5, 8.4], 'p': [27, 9.6], 'j': [28, 6.6], 'i': [33, 7], 'k': [39.5, 1.6]}; _wirecand(a, x, [N[k] for k in 'abdesr']); _wirecand(a, x, [N[k] for k in 'cgjik'])
+    if golden: gold(a, x + 27, 1)
+    toy(a, 'spark', x, 49, nodes=N, wires=[['a', 'b'], ['b', 'c'], ['b', 'd'], ['d', 'e'], ['e', 's'], ['e', 'x'], ['s', 'r'], ['r', 'b'], ['c', 'g'], ['g', 'p'], ['g', 'j'], ['p', 'i'], ['j', 'i'], ['i', 'k']],
+        doors={'1': 's'}, switches=['s'], cut=['x'], pick={'b': 1, 'e': 1}, start='a', calm='ZAPPED!', bank=[0, 10], way=[['at', 41, 48, 0]])
+def show(a):                    # HE SETS THEM OFF: the bridge, eight launch pads, and nothing that can go wrong
+    x = a.c; a.g(x, x + 37)
+    toy(a, 'show', x, 38, pads=[5, 17, 29, 9, 21, 32, 13, 25], calm='SHHH!', bank=[0, 34], way=[['at', 36, 38, 0]])

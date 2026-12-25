@@ -423,12 +423,12 @@ function pageInstall() {
     const end = rect(way[way.length - 1]), bank = flat(t.o.bank[0], t.o.bank[1], 0);
     if (cx > end.x0 + 5 && P.onGround && !P.rideM && Math.abs(feet - end.y) < 6 || cx > end.x1 - 2) return null;   /* over it */
     const M = m.t4 = m.t4 && m.t4.t === t ? m.t4 : { t, f: 0, at: -1, best: -1, wait: 0, bonks: 0 }; M.f++;
-    if (M.f < 3600) { m.noProg = 0; m.farF = m.f; }
+    if (M.f < (t.k === 'show' ? 9000 : 3600)) {   /* (the fireworks of ny-6 last 75 seconds) */ m.noProg = 0; m.farF = m.f; }
     let tx = cx, still = true, jump = 0, fire = false;
     const link = (a, b, more) => { const dy = a.y - b.y, gap = Math.max(b.x0 - a.x1, a.x0 - b.x1, 0); return !b.off && dy <= 57 && gap <= (dy > 40 ? 34 + (more || 0) : dy > 24 ? 46 : 62); };
     const knob = (k) => { const b = t.knobs[k || 0]; tx = b.x + 16; still = Math.abs(tx - cx) <= 6; if (still && P.onGround && b.bump === 0) { jump = 12; M.bonks++; } return b; };
     const S2 = a0.clumsy ? 1 : 0;
-    if (P.onGround) {
+    if (P.onGround || t.on) {   /* (t.on: he rides the spark of ny-6) */
       let at = P.rideM ? way.findIndex((q) => q[0] === 'pad' && t.pads[q[1]] === P.rideM) : way.findIndex((q) => { const r = rect(q); return q[0] === 'at' && Math.abs(feet - r.y) < 6 && cx > r.x0 - 8 && cx < r.x1 + 8; });
       if (at === way.length - 1) return null;   /* on the far bank: over it */
       const here = at >= 0 ? rect(way[at]) : bank, nx = way[at + 1], to = nx && rect(nx);
@@ -452,7 +452,7 @@ function pageInstall() {
     if (P.onGround) M.up = !!jump && still;
     m.mode = 'toy'; m.dbg = { tx: Math.round(tx), dir: still ? 0 : Math.sign(tx - cx), mode: 'toy', toy: t.k, at: M.at };
     const dir = still ? 0 : tx > cx + 2 ? 1 : tx < cx - 2 ? -1 : 0;
-    if (jump && P.onGround && m.f - (m.lastPress || 0) > 10) { M.same = M.from === M.at ? (M.same || 0) + 1 : 0; M.from = M.at; press(m, input, jump); M.err = S2 ? (Math.random() - 0.5) * 20 : 0; }
+    if (jump && (P.onGround || t.on) && m.f - (m.lastPress || 0) > 10) { M.same = M.from === M.at ? (M.same || 0) + 1 : 0; M.from = M.at; press(m, input, jump); M.err = S2 ? (Math.random() - 0.5) * 20 : 0; }
     input.jump = m.hold > 0; if (m.hold > 0) m.hold--;
     input.left = dir < 0; input.right = dir > 0; input.down = false; input.fireHeld = false; input.runHeld = false;
     if (fire && m.f - (m.lastFire || 0) > 12) { input.fireBuf = 10; m.lastFire = m.f; }
