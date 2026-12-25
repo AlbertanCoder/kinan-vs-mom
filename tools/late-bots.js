@@ -86,6 +86,13 @@ window.BOTS = {
     }
     if (!ok(cx)) { let best = null; for (let x = F.lo + 12; x < F.hi - 12; x += 6) if (ok(x) && side(x) === side(cx) && (best == null || Math.abs(x - cx) < Math.abs(best - cx))) best = x; if (best != null) go(best, 3); }
     return k; }; },
+  axolotl(timid) { let kt = 0; return (c) => {
+    const { P, F } = c, k = {}, cx = c.cx, st = F.st, gap = (x) => F.can.find((q) => q.lv > 0.3 && x > q.x0 - 7 && x < q.x1 + 7); const go = (x, tol) => { const d = cx < x - tol ? 1 : cx > x + tol ? -1 : 0; if (!d) return true; k[d > 0 ? 'right' : 'left'] = 1; if (P.onGround && (gap(cx + d * 12) || F.can.some((q) => q.lv <= 0.3 && (cx > q.x0 && cx < q.x1 ? cx + d * 20 > q.x1 || cx + d * 20 < q.x0 : false)))) k.jump = 1; if (!P.onGround && P.vy < 0) k.jump = 1; return false; };
+    if (kt > 0) kt--; if (st === 'aim' || st === 'leap') { const u = st === 'leap' ? F.n : -F.t, m = (F.can[F.a].x + F.can[F.b].x) / 2; if (!P.onGround) { k.jump = P.vy < 0 ? 1 : 0; return k; } const a = F.can[F.a].x, b = F.can[F.b].x, at = (cx - a) / (b - a) * 47 - 19;   /* when he comes by, less the way up */ if (Math.abs(cx - m) < 60 && u >= at && u < at + 14) k.jump = 1; return k; }
+    if (st === 'rest' && !F.fly.length && !(timid && F.n < 70)) { const x = F.can[F.k].sx - 20; if (go(x, 4)) { if (P.face < 0) k.right = 1; else if (P.onGround && !kt) { k.kick = 1; kt = 30; } } return k; }
+    if (st === 'stuck' || st === 'drain') { const cn = F.can[F.k], sx = cn.x0 - 12; if (P.onGround && P.y + P.h > F.floor + 4) { k[cx < F.x ? 'left' : 'right'] = 1; k.jump = 1; return k; } if (st === 'drain') { go(sx, 4); return k; } if (P.onGround) { if (go(sx, 6)) { k.jump = 1; k.right = 1; } } else { k[cx < F.x - 3 ? 'right' : cx > F.x + 3 ? 'left' : 'none'] = 1; k.jump = P.vy < 0 ? 1 : 0; } return k; }
+    const ok = (x) => F.fly.every((m) => Math.abs(x - m.x1) > 24) && !gap(x); if (!ok(cx) || !P.onGround) { let best = null; for (let x = F.lo + 10; x < F.hi - 10; x += 5) if (ok(x) && (best == null || Math.abs(x - cx) < Math.abs(best - cx))) best = x; if (best != null) go(best, 3); }
+    return k; }; },
   idle() { return () => ({}); }
 };
 /* a climb by waypoints: ['walk', k] ['up', k, row] (ladder or vine) ['hop', k, row] ['bar', k0, k1] ... ; k: columns from the tower's left wall */

@@ -73,7 +73,7 @@ a.say(2, 'SHAD', 'A temple in the jungle, bud. Hundreds of years old. We look, a
 a.run(12); a.dashgap(6); a.run(10, fly=True); a.boards(); a.tower('vine'); a.run(12)
 a = L.act('THE FLOODED COURTYARD')
 a.say(2, 'GLITCHY', '(from a pool) Bloop! Kinan! A big pink friend found me!')
-a.run(6); arena(a, 'axolotl'); a.run(12)
+a.run(6); late.axolotl(a); a.run(12)
 L.write(OUT + 'fort.js', HD)
 
 # ---- 14-5 THE CENOTES ----

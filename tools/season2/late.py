@@ -81,10 +81,12 @@ def gargoyle(a, spd, after):
 
 
 # ---- the forts: a courtyard between two gates, 25 columns wide, so that all of it is in the picture. What stands in it is the fight's own (index.html, LB) ----
-def court(a, look, width=30, cols=25, pit=None):
-    """pit: columns (from the left gate) without a floor"""
+def court(a, look, width=30, cols=25, canals=()):
+    """canals: [k0, k1] of the yard's columns that lie one row deeper"""
     a.route.append(['arena', a.c, [look], {}])
-    x = a.c; a.g(x, x + width + 3); c0 = x + 3
+    x = a.c; c0 = x + 3; at = x
+    for k0, k1 in canals: a.g(at, c0 + k0); a.sol(c0 + 1 + k0, 13, c0 + 1 + k1, 13); at = c0 + 2 + k1
+    a.g(at, x + width + 3)
     a.boss = {'kind': 'late', 'look': look, 'col0': c0, 'col1': c0 + cols + 1, 'rowTop': 1}
     a.cps = [[2, 12], [c0 - 3, 12]]; a.c = x + width + 4
     return c0
@@ -92,3 +94,4 @@ def monkey(a): court(a, 'monkey')
 def snowmonkey(a):
     c = court(a, 'snowmonkey') + 1   # the first column of the yard: 8 of bank, 9 of spring, 8 of bank, and a bamboo bar over the spring
     a.l_bars.append([c + 7, c + 17, 8])
+def axolotl(a): court(a, 'axolotl', canals=[(3, 6), (10, 14), (18, 21)])

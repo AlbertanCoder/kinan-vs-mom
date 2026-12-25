@@ -17168,6 +17168,128 @@ LB.snowmonkey = {
     const x = F.x - ox; if (st === 'hide') lbArrow(x, y - 44); if (st === 'up') lbArrow(x, y - 58); if (st === 'dizzy') lbStars(x, y - 48, 15); if (B.state === 'friend') lbHearts(x, y - 48);
   }
 };
+/* ---- WORLD 14, the fort: THE AXOLOTL of the canals. In the water nobody can catch him. But every canal has a sluice: kick it, the water runs out, and he sits there, high and
+   dry: now jump on his head. Then the canal fills again ---- */
+function axolotlPic(m, pose, br) {   /* m: calm warn puff dizzy happy oops; pose: head leap sit */
+  return lbPic('axo' + m + pose + br, 80, 60, (Q) => {
+    const P1 = '#f6a2bc', P2 = '#d4708f', B = '#ffe2e4', G = '#e8486e', cx = 40, leap = pose === 'leap', hx = leap ? 52 : cx, hy = leap ? 28 : 28 - br;
+    /* the gills: three feathers a side */
+    const gill = (x, y, u, v, c) => { Q.part(() => { Q.limb(c, [[x, y, 2.4], [(x + u) / 2, (y + v) / 2 - 1, 2], [u, v, 1.2]]); const dx = u - x, dy = v - y, n = Math.hypot(dx, dy); for (let k = 0.3; k < 1; k += 0.18) for (const s of [-1, 1]) Q.limb('#ff7a96', [[x + dx * k, y + dy * k - Math.sin(k * 3.1), 1], [x + dx * (k + 0.12) - dy / n * 4 * s, y + dy * (k + 0.12) + dx / n * 4 * s, 0.7]]); }); };
+    if (!leap) for (const d of [-1, 1]) { gill(hx + d * 14, hy - 6, hx + d * 27, hy - 17 - br, G); gill(hx + d * 16, hy, hx + d * 33, hy - 4 + br, G); gill(hx + d * 14, hy + 5, hx + d * 28, hy + 9 + br, G); }
+    else { gill(hx - 9, hy - 6, hx - 20, hy - 19, G); gill(hx - 12, hy - 2, hx - 26, hy - 10, G); gill(hx + 5, hy - 9, hx + 2, hy - 22, G); }
+    if (leap) {
+      /* a long body with a fin all along the tail, the legs flat */
+      Q.part(() => Q.poly('#ffc4d2', [44, 22, 26, 20, 10, 30, 3, 44, 12, 46, 24, 42, 40, 44])); for (let k = 0; k < 5; k++) Q.ln('#f090ac', 12 + k * 6, 30 - k * 1.6, 10 + k * 6, 38 - k);
+      Q.part(() => Q.limb(P2, [[40, 38, 3.4], [33, 46, 2.8], [28, 47, 2]])); Q.part(() => { Q.limb(P1, [[52, 32, 10.5], [38, 33, 9.4], [24, 36, 6], [12, 41, 2.6]]); }); Q.limb(B, [[52, 38, 4.6], [38, 40, 4], [26, 40, 2]]); for (const [x, y] of [[30, 30], [36, 27], [24, 34], [40, 31]]) Q.R(P2, x, y, 2, 2);
+      Q.part(() => { Q.limb(P1, [[48, 39, 3.6], [57, 46, 3], [63, 46, 2]]); for (const q of [-2, 0, 2]) Q.limb(P1, [[63, 46, 1.3], [66, 46 + q, 0.8]]); });
+    } else if (pose === 'sit') {
+      Q.part(() => { Q.limb('#ffc4d2', [[cx + 9, 50, 6], [cx + 24, 51, 5], [cx + 32, 44, 3], [cx + 30, 37, 2]]); }); Q.part(() => { Q.limb(P1, [[cx + 8, 51, 4], [cx + 22, 52, 3], [cx + 29, 46, 1.8]]); });
+      Q.part(() => { Q.ball(P1, cx, 46, 15, 12); }); Q.ball(B, cx + 1, 48, 9.4, 9); for (const d of [-1, 1]) Q.part(() => { Q.limb(d < 0 ? P1 : P2, [[cx + d * 12, 44, 3.8], [cx + d * 20, 47 - (m === 'oops' ? 6 + br * 3 : 0), 3], [cx + d * 24, 51 - (m === 'oops' ? 14 + br * 4 : 0), 2.2]]); }); for (const d of [-1, 1]) Q.part(() => { Q.limb(d < 0 ? P1 : P2, [[cx + d * 8, 55, 4], [cx + d * 15, 57, 3]]); for (const q of [0, 3]) Q.limb(P1, [[cx + d * 15, 57, 1.8], [cx + d * (18 + q * 0.4), 56 + q * 0.7, 1.1]]); });
+    }
+    /* the head: broad and flat, with a smile from ear to ear */
+    Q.part(() => { if (leap) Q.ball(P1, hx + 3, hy + 1, 16, 12.4); else Q.ball(P1, hx, hy, 19, 13.6); }); const fx = leap ? hx + 6 : hx; Q.ball(['#fff4f0', '#ffe9e8', '#ffdcde', '#f6b8c4', '#e294aa'], fx, hy + 6, leap ? 11 : 15, 6); for (const [x, y] of [[-12, -7], [-7, -10], [10, -8], [6, -11], [0, -11]]) Q.R(P2, hx + x, hy + y, 2, 2);
+    for (const d of [-1, 1]) Q.ball(Array(5).fill('#ff7f9c'), fx + d * (leap ? 9 : 13), hy + 3, 2.6, 1.7);
+    if (m === 'puff') { Q.ball(P1, fx - 11, hy + 5, 6, 5.4); Q.ball(P1, fx + 11, hy + 5, 6, 5.4); Q.part(() => Q.ball('#8a2c4a', fx, hy + 6, 2.6, 2.4)); }
+    else if (m === 'warn') { Q.ball(Array(5).fill('#8a1c3a'), fx, hy + 6, 9, 4.4); Q.R('#ffffff', fx - 6, hy + 3, 12, 1); Q.ball(Array(5).fill('#ff8aa0'), fx, hy + 9, 5, 1.6); }
+    else if (m === 'oops') { Q.ball(Array(5).fill('#8a1c3a'), fx, hy + 7, 3.4, 3.2); }
+    else for (let k = -11; k <= 11; k++) Q.dot(fx + k * (leap ? 0.8 : 1), hy + 3 + Math.round(Math.cos(k / 11 * 1.5) * 4), '#8a2c4a');
+    const e = { calm: 'calm', warn: 'angry', puff: 'wide', dizzy: 'dizzy', happy: 'happy', oops: 'wide' }[m]; for (const d of [-1, 1]) lbEye(Q, fx + d * (leap ? 6 : 9), hy - 3, 2, e, { lid: P2, near: false, lx: d < 0 ? 1 : 0 });
+    /* a marigold behind one gill */
+    Q.part(() => { for (let k = 0; k < 6; k++) Q.ball(k % 2 ? '#ffb02c' : '#ff8a1c', hx - 11 + Math.cos(k * 1.05) * 3.4, hy - 13 + Math.sin(k * 1.05) * 3.2, 2.4, 2.4); Q.ball('#ffe07a', hx - 11, hy - 13, 2, 2); });
+  });
+}
+LB.axolotl = {
+  art: axolotlPic,
+  need: 4, tall: 30,
+  make(B, F) {
+    F.can = [[3, 6], [10, 14], [18, 21]].map(([a, b]) => ({ x0: F.lo + a * T, x1: F.lo + (b + 1) * T, x: F.lo + (a + b + 1) * T / 2, sx: F.lo + a * T - 14, lv: 1, dry: 0, w: 0 })); F.bed = F.floor + T; this.home(B, F);
+  },
+  home(B, F) { F.fly = []; F.k = 1; F.x = F.can[1].x; F.y = F.floor + 20; F.dir = -1; for (const c of F.can) { c.dry = 0; c.lv = 1; } F.todo = []; },
+  idle(B, F) { F.dir = P.x > F.x ? 1 : -1; this.water(B, F); },
+  begin(B, F) { this.home(B, F); lbGo(F, 'hello', 110); },
+  clear(B, F) { F.fly = []; },
+  calm(B, F) { F.fly = []; for (const c of F.can) c.dry = 0; F.k = 1; F.x += clamp(F.can[1].x - F.x, -2, 2); F.y += (F.floor + 14 - F.y) * 0.1; this.water(B, F); },
+  /* the canals: they fill and run out; a full one lifts a boy who falls in, that is all */
+  water(B, F) {
+    const cx = P.x + P.w / 2, feet = P.y + P.h;
+    for (const c of F.can) {
+      if (c.dry > 0) c.dry--; c.lv += clamp((c.dry > 0 ? 0 : 1) - c.lv, -0.03, 0.022); c.w *= 0.94;
+      if (!P.dead && c.lv > 0.5 && cx > c.x0 && cx < c.x1 && feet > F.floor + 9 && P.vy >= 0) { P.vy = -5.6; P.cuttable = false; P.onGround = false; sparks(cx, F.floor, 9, ['#bff4ff', '#ffffff', '#6fd0e0']); AudioSys.noise(0.2, { filter: 'lowpass', freq: 1300, vol: 0.12 }); }
+    }
+  },
+  leapAt(F, u) { const a = F.can[F.a].x, b = F.can[F.b].x; return [a + (b - a) * u, F.floor + 12 - Math.sin(u * Math.PI) * 29]; },
+  swim(F, k, then) { F.to = k; F.then = then; lbGo(F, 'swim', 0); },
+  /* what comes next: a jet of water at the place where he stands, or a leap over the walk between two canals */
+  next(F, r) {
+    const cx = P.x + P.w / 2; if (!F.todo.length) { let k = Math.random() * 3 | 0; if (k === F.was) k = (k + 1) % 3; F.was = k; this.swim(F, k, 'rest'); return; }
+    const w = F.todo.shift(), on = cx > F.can[0].x && cx < F.can[1].x ? 0 : cx > F.can[1].x && cx < F.can[2].x ? 1 : -1;
+    if (w === 'leap' && on >= 0) { F.a = F.x < F.can[on + 1].x - 8 ? on : on + 1; F.b = F.a === on ? on + 1 : on; this.swim(F, F.a, 'aim'); }
+    else { let k = 0; for (let q = 1; q < 3; q++) if (Math.abs(F.can[q].x - F.x) < Math.abs(F.can[k].x - F.x)) k = q; this.swim(F, k, 'spit'); }
+  },
+  plan(F, r) { F.todo = [['spit', 'spit'], ['spit', 'leap', 'spit'], ['spit', 'leap', 'leap'], ['spit', 'leap', 'spit', 'leap']][r].slice(tough().soft && r > 0 ? 1 : 0); this.next(F, r); },
+  tick(B, F, r) {
+    const st = F.st, cx = P.x + P.w / 2, T0 = tough(), ease = bossEase(); this.water(B, F);
+    lbLobs(F, 'splash', (m) => { AudioSys.noise(0.12, { filter: 'lowpass', freq: 1200, vol: 0.1 }); sparks(m.x1, F.floor - 4, 8, ['#bff4ff', '#6fd0e0', '#ffffff']); });
+    /* the sluices: a kick, or a dash kick, opens one (his: he is caught; another one just runs out for a while) */
+    if (st !== 'drain' && st !== 'stuck' && st !== 'dizzy') for (let k = 0; k < 3; k++) {
+      const c = F.can[k], box = { x: c.sx - 10, y: F.floor - 30, w: 20, h: 30 }; if (c.dry > 0 || c.w > 0.4 || !(P.kickT > 0 && overlap(kickBox(), box) || P.s2dash > 0 && overlap(P, box))) continue;
+      c.w = 1; SFX.thud(); AudioSys.noise(0.7, { filter: 'lowpass', freq: 700, vol: 0.15 }); sparks(c.sx, F.floor - 20, 8, ['#f6c445', '#ffffff']);
+      if (st === 'rest' && F.k === k) { c.dry = 9999; lbGo(F, 'drain', 34); pop(c.sx - 12, F.floor - 44, 'WHOOSH!', 46, '#8ae8f4'); } else c.dry = 130;
+    }
+    if (st === 'hello') { F.y = F.floor + 14; F.dir = cx > F.x ? 1 : -1; if (F.t <= 0) this.plan(F, r); }
+    else if (st === 'swim') { F.y += (F.bed + 14 - F.y) * 0.2; const x = F.can[F.to].x, d = x - F.x; F.x += clamp(d, -3.4, 3.4); if (Math.abs(d) < 1 && F.n > 16) { F.k = F.to; F.can[F.k].dry = 0; if (F.can[F.k].lv < 0.7) return; const t = F.then; F.dir = cx > F.x ? 1 : -1;
+      if (t === 'rest') { lbGo(F, 'rest', Math.round([330, 310, 290, 270][r] * ease * (T0.soft ? 1.35 : 1))); lbTell(F, 'sluice', '🚰 In the water you cannot catch him. <b>KICK the sluice</b> of his canal!', 3600, 3); }
+      else if (t === 'aim') { lbGo(F, 'aim', Math.max(42, warnT([64, 58, 52, 48][r]))); F.t0 = F.t; F.dir = F.b > F.a ? 1 : -1; lbTell(F, 'leap', '💦 He leaps across: <b>jump over</b> him, or get away!', 2600, 2); AudioSys.tone(260, 0.3, { type: 'triangle', vol: 0.07, slide: 160 }); }
+      else { lbGo(F, 'spit', Math.max(40, warnT([56, 52, 48, 44][r]))); lbLob(F, { x0: F.x, y0: F.floor - 6, x1: cx, wait: F.t, up: 60 }); if (r > 1) lbLob(F, { x0: F.x, y0: F.floor - 6, x1: cx + (cx < (F.lo + F.hi) / 2 ? 62 : -62), wait: F.t, up: 60 }); lbTell(F, 'spit', '💧 He spits water! Get away from the <b>red marks</b>!', 2600, 2); } } }
+    else if (st === 'spit') { F.y += (F.floor + 14 - F.y) * 0.2; F.dir = cx > F.x ? 1 : -1; if (F.t <= 0 && F.n > 0 && !F.fly.length) this.next(F, r); }
+    else if (st === 'aim') { F.y += (F.floor + 16 - F.y) * 0.2; if (F.t <= 0) { lbGo(F, 'leap', 0); AudioSys.noise(0.3, { filter: 'lowpass', freq: 1300, vol: 0.13 }); sparks(F.x, F.floor, 10, ['#bff4ff', '#ffffff']); } }
+    else if (st === 'leap') { const u = Math.min(1, F.n / Math.round([50, 48, 46, 42][r] / waveV(1))), q = this.leapAt(F, u); F.x = q[0]; F.y = q[1]; if (lbTouch({ x: F.x - 13, y: F.y - 7, w: 26, h: 14 })) lbHurt(F, F.x, 'leap'); if (u >= 1) { F.k = F.b; sparks(F.x, F.floor, 14, ['#bff4ff', '#ffffff']); AudioSys.noise(0.3, { filter: 'lowpass', freq: 1000, vol: 0.14 }); F.y = F.bed + 10; this.next(F, r); } }
+    else if (st === 'rest') {
+      F.y += (F.floor + 14 - F.y) * 0.1; F.dir = cx > F.x ? 1 : -1; const on = lbOn({ x: F.x - 20, y: F.floor - 26, w: 40, h: 24 });
+      if (on === 1) { P.vy = -5.8; P.cuttable = false; F.y = F.floor + 34; sparks(F.x, F.floor, 9, ['#bff4ff', '#ffffff']); AudioSys.tone(520, 0.12, { type: 'triangle', vol: 0.07, slide: 200 }); lbTell(F, 'under', '🫧 He just dives! First let the water out: <b>KICK the sluice</b>.', 2800, 2); }
+      if (F.t <= 0) { F.miss++; this.plan(F, r); }
+    }
+    else if (st === 'drain') { F.y += (F.bed - F.y) * 0.12; if (F.t <= 0) { lbGo(F, 'stuck', Math.round([190, 170, 150, 134][r] * Math.min(1.7, ease) * (T0.soft ? 1.3 : T0.more ? 0.9 : 1))); lbTell(F, 'stuck', '⭐ High and dry! <b>Jump on his head!</b>', 2400, 3); } }
+    else if (st === 'stuck') {
+      F.y = F.bed; const on = lbOn({ x: F.x - 21, y: F.bed - 46, w: 42, h: 36 });
+      if (on === 1) { P.vy = -6.6; P.cuttable = false; if (!lbGot(B, F, 'BOING!')) lbGo(F, 'dizzy', 50); return; }
+      if (F.t <= 0) { F.miss++; F.can[F.k].dry = 0; this.plan(F, r); }
+    }
+    else if (st === 'dizzy') { F.y = F.bed; if (F.t <= 0) { F.can[F.k].dry = 0; this.plan(F, Math.min(3, B.hits)); } }
+  },
+  sluice(k) { return lbPic('axsl' + k, 34, 46, (Q) => {
+    for (const x of [4, 24]) Q.part(() => { Q.R('#b08a68', x, 12, 6, 32); Q.R('#d8b48c', x, 12, 2, 32); Q.R('#86644c', x + 5, 12, 1, 32); }); Q.part(() => { Q.R('#2f8a8a', 10, 24, 14, 20); }); for (const y of [28, 34, 40]) Q.R('#1f6a70', 10, y, 14, 1); Q.R('#5ab8b0', 10, 24, 14, 1);
+    Q.part(() => { Q.R('#8a94a8', 16, 8, 2, 18); }); const a = k * 0.4; Q.part(() => { for (let q = 0; q < 24; q++) { const t = q / 24 * 6.283; Q.ball('#e8364b', 17 + Math.cos(t) * 8, 12 + Math.sin(t) * 8, 2, 2, { flat: true }); } for (let q = 0; q < 4; q++) Q.limb('#e8364b', [[17, 12, 1.6], [17 + Math.cos(a + q * 1.571) * 8, 12 + Math.sin(a + q * 1.571) * 8, 1.4]]); }); Q.part(() => Q.ball('#f6c445', 17, 12, 3, 3)); for (let q = 0; q < 8; q++) Q.dot(17 + Math.cos(3.4 + q * 0.2) * 8.6, 12 + Math.sin(3.4 + q * 0.2) * 8.6, '#ff9aa4');
+  }); },
+  him(B, F, ox) {
+    const st = F.st, fr = B.state === 'friend', x = F.x - ox, m = fr ? 'happy' : st === 'spit' ? 'puff' : st === 'aim' ? 'warn' : st === 'dizzy' ? 'dizzy' : st === 'drain' || st === 'stuck' ? 'oops' : 'calm', sit = st === 'drain' || st === 'stuck' || st === 'dizzy', br = Math.sin(frame / (sit ? 4 : 15)) > 0 ? 1 : 0;
+    if (st === 'swim') { ctx.fillStyle = 'rgba(60,20,60,.4)'; for (const c of F.can) if (F.x > c.x0 + 6 && F.x < c.x1 - 6) { ctx.beginPath(); ctx.ellipse(x, F.floor + 9, 15, 4, 0, 0, 6.284); ctx.fill(); } return; }
+    lbPut(axolotlPic(m, sit ? 'sit' : 'head', br), x + (st === 'stuck' && F.t < 40 && frame % 4 < 2 ? 1 : 0), F.y, 40, sit ? 60 : 46, { dir: F.dir, sy: st === 'spit' && F.t < 10 ? 0.9 : 1, sx: st === 'spit' && F.t < 10 ? 1.08 : 1 });
+  },
+  back(B, F, ox) {
+    const st = F.st, y = F.floor;
+    for (let k = 0; k < 3; k++) {
+      const c = F.can[k], a = c.x0 - ox, w = c.x1 - c.x0, top = y + 3 + (1 - c.lv) * 14; if (a > W + 40 || a + w < -40) continue;
+      ctx.fillStyle = '#4a3a4e'; ctx.fillRect(a, y, w, T); ctx.fillStyle = '#5e4a5e'; for (let q = 0; q < w; q += 16) ctx.fillRect(a + q + (q % 32 ? 4 : 0), y + 2 + (q % 32 ? 7 : 0), 12, 5); ctx.fillStyle = '#7a6a4a'; ctx.fillRect(a, y + T - 2, w, 2);
+      ctx.fillStyle = '#1f7a86'; ctx.fillRect(a, top, w, y + T - top); ctx.fillStyle = '#35a4a8'; ctx.fillRect(a, top, w, Math.min(5, y + T - top));
+      /* he, in his canal: behind the water's front */
+      if (F.k === k && st !== 'leap' && st !== 'swim' || st === 'swim' && F.x > c.x0 && F.x < c.x1) { ctx.save(); ctx.beginPath(); ctx.rect(a - 30, y - 90, w + 60, 90 + T); ctx.clip(); this.him(B, F, ox); ctx.restore(); }
+      if (c.lv > 0.06) { ctx.fillStyle = 'rgba(47,150,160,.72)'; ctx.fillRect(a, top + 1, w, y + T - top - 1); ctx.fillStyle = '#c8fbf4'; for (let q = 0; q < w; q += 4) ctx.fillRect(a + q, Math.round(top + Math.sin((q + c.x0) / 7 + frame / 10) * 0.8), 4, 1); ctx.fillStyle = '#8ae0dc'; for (let q = 0; q < 5; q++) ctx.fillRect(Math.round(a + (q * 29 + frame * 0.25) % (w - 8)), top + 4 + (q * 5) % 9, 7, 1); }
+      if (c.dry > 0 && c.lv > 0.05) for (let q = 0; q < 6; q++) { const t = frame / 6 + q; ctx.fillStyle = '#e4fffa'; ctx.fillRect(Math.round(a + 10 + Math.cos(t) * (4 + q)), Math.round(top + 2 + (q % 3)), 3, 1); }
+    }
+    for (let k = 0; k < 3; k++) { const c = F.can[k], his = st === 'rest' && F.k === k, X = c.sx - ox; lbPut(this.sluice(c.w > 0.05 ? (frame >> 1) % 4 : 0), X, y, 17, 44, his && frame % 40 < 20 ? { sx: 1.06, sy: 1.06 } : {}); }
+  },
+  draw(B, F, ox) {
+    const st = F.st, x = F.x - ox, y = F.floor;
+    if (st === 'aim') { const f = 1 - F.t / (F.t0 || 60), N = 40, n = Math.min(1, f * 4) * N; for (const [w, c] of [[9, 'rgba(27,18,32,.8)'], [7, f > 0.66 ? (frame % 6 < 3 ? '#ff4a5e' : '#ffd36a') : '#c8323e']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); for (let i = 0; i <= n; i++) { const q = this.leapAt(F, i / N); ctx[i ? 'lineTo' : 'moveTo'](Math.round(q[0] - ox), Math.round(q[1])); } ctx.stroke(); }
+      for (let i = 2 + (Math.floor(frame / 3) % 5); i < n; i += 5) { const q = this.leapAt(F, i / N), p = this.leapAt(F, (i + 0.5) / N); ctx.save(); ctx.translate(Math.round(q[0] - ox), Math.round(q[1])); ctx.rotate(Math.atan2(p[1] - q[1], p[0] - q[0])); ctx.fillStyle = f > 0.66 ? '#ffffff' : '#ffd36a'; for (let r = -3; r < 3; r++) ctx.fillRect(2 - Math.abs(r + 0.5), r, 3, 1); ctx.restore(); } const q = this.leapAt(F, 0.5); lbBang(q[0] - ox, y - 34); }
+    if (st === 'leap') { const n = Math.max(1, Math.round([50, 48, 46, 42][Math.min(3, B.hits)] / waveV(1))), u = Math.min(1, F.n / n), q = this.leapAt(F, Math.min(1, u + 0.03)), p = this.leapAt(F, Math.max(0, u - 0.03)); lbPut(axolotlPic('warn', 'leap', 0), x, F.y, 44, 34, { dir: F.dir, rot: Math.atan2(q[1] - p[1], Math.abs(q[0] - p[0]) + 0.01) * F.dir }); }
+    for (const c of F.can) { const a = c.x0 - ox, w = c.x1 - c.x0, top = y + 3 + (1 - c.lv) * 14; if (c.lv > 0.06 && P.x + P.w > c.x0 && P.x < c.x1 && P.y + P.h > top) { ctx.fillStyle = 'rgba(47,150,160,.55)'; ctx.fillRect(a, top, w, y + T - top); } }
+    lbLobDraw(F, ox, lbPic('axdrop', 16, 16, (Q) => { Q.part(() => { Q.ball('#6fd0e0', 8, 9, 5.6, 5.4); Q.poly('#6fd0e0', [8, 1, 12, 7, 4, 7]); }); Q.R('#ffffff', 6, 6, 2, 3); }), 8);
+    if (st === 'rest') { const c = F.can[F.k]; lbArrow(c.sx - ox, y - 48); if (frame % 30 < 20) for (const k of [0, 1]) { ctx.fillStyle = '#e4fffa'; ctx.fillRect(Math.round(x + 16 + k * 5), Math.round(y - 20 - (frame % 30) * 0.5 - k * 4), 3, 3); } }
+    if (st === 'stuck') lbArrow(x, F.bed - 62); if (st === 'dizzy') lbStars(x, F.bed - 54, 16); if (B.state === 'friend') lbHearts(x, y - 34);
+  }
+};
 /*LB-END*/
 /* ============================================================
    THE BIG CLIMBS (2026-12-23, the Christmas bonus levels after THE TALLEST TREE: xmas-26 the sleeping giant; the owner: "more
