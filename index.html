@@ -24004,7 +24004,7 @@ function padLift(cy) {
 const picFills = () => !el.stage.hidden && !builder;
 /* FAMILY BRAWL AND THE RACE fill the screen too (2026-12-24): the whole old 432 x 240 picture stays in the part of the screen under the top bar (its top left
    corner is at PX, PY), and more of the arena or of the road is drawn all around it. PT: the rows under the top bar; PL, PR: the columns beside the notch */
-let PX = 0, PY = 0, PT = 0, PL = 0, PR = 0, fitFor = '';
+let PX = 0, PY = 0, PT = 0, PL = 0, PR = 0, PB = 30, fitFor = '';   /* PB: how high the fighters' bars are */
 const partyNow = () => (kart ? 'kart' : smash ? 'smash' : '');
 function fitParty() {
   const st = el.stage, a = st.clientWidth, b = st.clientHeight, hud = $('.hud'), beside = !!smash && document.documentElement.classList.contains('sideways'), top = beside ? hud.offsetTop : hud.offsetTop + hud.offsetHeight + 2;   /* beside: the fighters' bars stand beside MENU, not under it */
@@ -24019,14 +24019,15 @@ function fitParty() {
   PT = Math.ceil(top / s); PX = (w - GW) / 2; PL = Math.round((beside ? parseFloat(getComputedStyle(hud).marginLeft) || 0 : hud.offsetLeft) / s); PR = Math.round((a - hud.offsetLeft - (beside ? 0 : hud.offsetWidth)) / s) + (beside ? 6 : 0);
   const deck = solid ? Math.min(Math.ceil(solid / s) + 8, h - PT - GH) : 0;   /* in the middle between the bar and the buttons */
   PY = Math.max(PT, Math.min(PT + Math.round((h - PT - deck - GH) * (up ? 0.6 : 0.5)), Math.floor(over / s) - GROUND * T));
-  st.style.setProperty('--partytop', Math.round((PT + (kart ? 48 : 30)) * s) + 'px');   /* the messages go under the fighters' bar, or under the item box */
+  PB = smash && h > w * 1.2 && PY - PT >= 60 ? 54 : 30;   /* held upright there is room above the arena: bars with words one can read (a name was 7 dots high on a phone, 2026-12-25) */
+  st.style.setProperty('--partytop', Math.round((PT + (kart ? 48 : PB)) * s) + 'px');   /* the messages go under the fighters' bar, or under the item box */
   return [w, h];
 }
 function fitPicture() {
   const on = picFills(), de = document.documentElement; let w = GW, h = GH;
   if (de.classList.contains('fill') !== on) de.classList.toggle('fill', on);
   if (touchSeen || de.classList.contains('fingers')) { const up = fingerPlay(true), si = fingerPlay(false); de.classList.toggle('fingers', up || si); if (!(MQ_PORT && MQ_PORT.matches)) de.classList.toggle('uprightplay', up); de.classList.toggle('sideways', si || !!(MQ_LAND && MQ_LAND.matches)); }
-  fitFor = partyNow(); PX = PY = PT = PL = PR = 0;
+  fitFor = partyNow(); PX = PY = PT = PL = PR = 0; PB = 30;
   if (on && fitFor) [w, h] = fitParty();
   else if (on) {
     const a = el.stage.clientWidth, b = el.stage.clientHeight, k = GW / GH, r = b > 0 ? a / b : k;
@@ -38745,32 +38746,32 @@ function drawSmashBar() {
   /* along the TOP: the see-through buttons sit over the bottom corners on phones and tablets */
   const S = smash, n = S.fighters.length, xl = Math.max(0, PL - 6), cw = Math.floor((W - xl - Math.max(0, PR - 6)) / n), y0 = PT;   /* (under the top bar, clear of the notch) */
   if (!inPaper) {
-  ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(0, 0, W, y0 + 30);
-  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(0, y0 + 30, W, 1);
+  ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(0, 0, W, y0 + PB);
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(0, y0 + PB, W, 1);
   }
   const mine = myFighter();
   S.fighters.forEach((f, k) => {
     const x = xl + k * cw, c = SMASH_CHARS[f.who];
-    if (inPaper) { hudCard(x + 2, y0 + 2, cw - 5, 28); if (f === mine) { ctx.fillStyle = '#ffd84a'; ctx.fillRect(x + 2, y0 + 2, cw - 5, 3); } }
-    else if (f === mine) { ctx.fillStyle = 'rgba(246,196,69,.10)'; ctx.fillRect(x, y0 + 1, cw, 29); }
+    if (inPaper) { hudCard(x + 2, y0 + 2, cw - 5, PB - 2); if (f === mine) { ctx.fillStyle = '#ffd84a'; ctx.fillRect(x + 2, y0 + 2, cw - 5, 3); } }
+    else if (f === mine) { ctx.fillStyle = 'rgba(246,196,69,.10)'; ctx.fillRect(x, y0 + 1, cw, PB - 1); }
     if (f.team) { ctx.fillStyle = TEAM_COLORS[f.team]; ctx.fillRect(x + 1, y0 + 1, cw - 2, 2); }
     const img = fighterImage(Object.assign({}, f, { vx: 0, onGround: true, anim: 0 }));
-    const sc = 22 / img.height;
+    const big = PB > 30, ph = big ? 32 : 22, tx = x + (big ? 32 : 24), sc = ph / img.height;
     ctx.globalAlpha = f.out ? 0.35 : 1;
-    ctx.drawImage(img, x + 3, y0 + 4, Math.round(img.width * sc), 22);
+    ctx.drawImage(img, x + (big ? 4 : 3), y0 + (big ? 9 : 4), Math.round(img.width * sc), ph);
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.font = 'bold 8px "Pixelify Sans",monospace'; ctx.fillStyle = inPaper ? '#2b1a24' : f.team ? TEAM_COLORS[f.team] : c.color;
-    ctx.fillText(f.name.toUpperCase().slice(0, 9) + (f === mine ? ' ◂' : ''), x + 24, y0 + 11);
-    ctx.font = 'bold 11px "Pixelify Sans",monospace'; ctx.fillStyle = inPaper ? (f.dmg >= 100 ? '#d8202f' : f.dmg >= 50 ? '#b8720a' : '#2b1a24') : f.dmg >= 100 ? '#ff6b6b' : (f.dmg >= 50 ? '#f6c445' : '#f4f1e8');
-    ctx.fillText(f.out ? 'OUT' : f.dmg + '%', x + 24, y0 + 23);
-    ctx.font = '9px sans-serif'; ctx.fillStyle = inPaper ? '#e8364b' : '#ff5d7a';
+    ctx.font = 'bold ' + (big ? 12 : 8) + 'px "Pixelify Sans",monospace'; ctx.fillStyle = inPaper ? '#2b1a24' : f.team ? TEAM_COLORS[f.team] : c.color;
+    ctx.fillText(f.name.toUpperCase().slice(0, 9) + (f === mine ? ' ◂' : ''), tx, y0 + (big ? 15 : 11), cw - (tx - x) - 4);
+    ctx.font = 'bold ' + (big ? 18 : 11) + 'px "Pixelify Sans",monospace'; ctx.fillStyle = inPaper ? (f.dmg >= 100 ? '#d8202f' : f.dmg >= 50 ? '#b8720a' : '#2b1a24') : f.dmg >= 100 ? '#ff6b6b' : (f.dmg >= 50 ? '#f6c445' : '#f4f1e8');
+    ctx.fillText(f.out ? 'OUT' : f.dmg + '%', tx, y0 + (big ? 32 : 23));
+    ctx.font = (big ? 13 : 9) + 'px sans-serif'; ctx.fillStyle = inPaper ? '#e8364b' : '#ff5d7a';
     let hearts = ''; for (let s = 0; s < SMASH_STOCKS; s++) hearts += s < f.stocks ? '♥' : '♡';
-    ctx.fillText(hearts, x + 56, y0 + 23);
+    ctx.fillText(hearts, big ? tx : x + 56, y0 + (big ? 45 : 23));
     /* the Super meter: it glows when full */
-    const mw = Math.max(20, cw - 30);
-    ctx.fillStyle = inPaper ? '#d9c7a0' : 'rgba(255,255,255,.12)'; ctx.fillRect(x + 24, y0 + 26, mw, 2);
+    const mw = Math.max(20, cw - (tx - x) - 6), my = y0 + PB - 4, mh = big ? 3 : 2;
+    ctx.fillStyle = inPaper ? '#d9c7a0' : 'rgba(255,255,255,.12)'; ctx.fillRect(tx, my, mw, mh);
     ctx.fillStyle = f.meter >= 100 ? (Math.floor(frame / 8) % 2 ? (inPaper ? '#ff6fae' : '#fff3b0') : '#f6c445') : inPaper ? '#e08a1e' : '#c9a227';
-    ctx.fillRect(x + 24, y0 + 26, Math.round(mw * Math.min(100, f.meter) / 100), 2);
+    ctx.fillRect(tx, my, Math.round(mw * Math.min(100, f.meter) / 100), mh);
     ctx.globalAlpha = 1;
   });
 }
@@ -38785,8 +38786,8 @@ function drawOffscreen() {
   for (const f of S.fighters) {
     if (f.out || f.ko > 0 || f.x < -999) continue;
     const sx = (f.x + f.w / 2 - C.left) * z, sy = (f.y + f.h / 2 - C.top) * z;
-    if (sx >= 0 && sx <= W && sy >= PT + 31 && sy <= H) continue;
-    let ax = clamp(sx, PL + 10, W - PR - 10), ay = clamp(sy, PT + 42, H - 10);
+    if (sx >= 0 && sx <= W && sy >= PT + PB + 1 && sy <= H) continue;
+    let ax = clamp(sx, PL + 10, W - PR - 10), ay = clamp(sy, PT + PB + 12, H - 10);
     for (let k = 0; k < 4 && put.some((q) => Math.abs(q[0] - ax) < 17 && Math.abs(q[1] - ay) < 17); k++) ax += ax > W / 2 ? -18 : 18;   /* two at one place stand next to each other */
     put.push([ax, ay]); const ang = Math.atan2(sy - ay, sx - ax);
     ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang);
@@ -38794,7 +38795,7 @@ function drawOffscreen() {
     ctx.lineWidth = 2; ctx.strokeStyle = '#1b1220'; ctx.stroke();
     ctx.fillStyle = f.team ? TEAM_COLORS[f.team] : SMASH_CHARS[f.who].color; ctx.fill();
     ctx.restore();
-    const lx = clamp(ax - Math.cos(ang) * 14, 8, W - 8), ly = clamp(ay - Math.sin(ang) * 14 + 3, PT + 40, H - 3);
+    const lx = clamp(ax - Math.cos(ang) * 14, 8, W - 8), ly = clamp(ay - Math.sin(ang) * 14 + 3, PT + PB + 10, H - 3);
     ctx.font = 'bold 9px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
     ctx.fillStyle = '#1b1220'; ctx.fillText(f.name.charAt(0), lx + 1, ly + 1); ctx.fillStyle = '#fff'; ctx.fillText(f.name.charAt(0), lx, ly);
   }
@@ -38826,7 +38827,7 @@ function drawSmashSteps() {
    rules (on a sinking stage it also says where the bottom is) */
 function smashEye(cam) {
   const S = smash, me = myFighter(), tall = VH > VW * 1.2;
-  if (!(L.sink || tall) || S.local2 || !me || me.out || !paperFor(S)) { S.eye = null; return cam; }
+  if (!(L.sink || tall) || S.local2 || !me || me.out || !(tall || paperFor(S))) { S.eye = null; return cam; }   /* (held upright the simple look needs it just as much) */
   let z = Math.max(cam.z, tall ? 1.45 : 1.08); const at = (q) => (q * VH - PY) / z, gone = me.ko > 0 || me.x < -999, E = S.eye;
   let left = cam.left + W / cam.z / 2 - W / z / 2, top = L.sink ? cam.top + H / cam.z - H / z : GROUND * T - at(tall ? 0.64 : 0.8);
   if (!gone) {
@@ -43336,7 +43337,7 @@ window.__k11 = window.__k11DevOnly() ? {
     }
     return L.up | 0;
   },
-  fit: () => ({ w: VW, h: VH, x: PX, y: PY, top: PT, left: PL, right: PR }),   /* the picture's size, and where Family Brawl's or the race's old 432 x 240 window stands in it */
+  fit: () => ({ w: VW, h: VH, x: PX, y: PY, top: PT, left: PL, right: PR, bars: PB }),   /* the picture's size, and where Family Brawl's or the race's old 432 x 240 window stands in it */
   probe: () => {
     if (!P) return null;   /* (a fight or a race) */
     const rows = [];

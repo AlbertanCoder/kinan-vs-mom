@@ -80,3 +80,17 @@ test('a phone held sideways: his fighter is never behind the bars or out of the 
   expect(r.seen).toBeGreaterThan(300); expect(r.hid / r.seen, `hidden ${r.hid} of ${r.seen}, worst ${r.worst}`).toBeLessThan(0.02); expect(r.menuTop).toBeLessThan(20); expect(r.bars, 'the bars end before MENU').toBeLessThanOrEqual(1); expect(r.wide, 'and reach from the left edge to it').toBeGreaterThan(0.78); expect(r.over, 'the words lie on no button').toBe(0);
   await c.close();
 });
+
+test('held upright the bars are twice as high, with words one can read, and nothing of a fight lies under them; everywhere else they are as before', async ({ browser }) => {
+  for (const [w, h, high] of [[390, 844, 40], [360, 640, 40], [820, 1180, 80], [844, 390, 0], [1180, 820, 0]] as const) {
+    const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), page = await c.newPage(); await open(page, '&touch=1');
+    const r = await page.evaluate(async () => { const x = window as Any, k = x.__k11, F = CanvasRenderingContext2D.prototype.fillText, said: Any[] = []; x.fight(0, 2);
+      CanvasRenderingContext2D.prototype.fillText = function (this: CanvasRenderingContext2D, t: string, ...q: Any[]) { if (this.canvas.id === 'cv' && /^(MOM|DAD|KINAN ◂|0%)$/.test(t)) said.push([t, parseFloat(/(\d+)px/.exec(this.font)![1]), q[0] + this.measureText(t).width, q[1]]); return (F as Any).call(this, t, ...q); };
+      await new Promise((ok) => setTimeout(ok, 400)); CanvasRenderingContext2D.prototype.fillText = F; const f = k.fit(), b = document.querySelector('#cv')!.getBoundingClientRect(); return { f, s: b.width / f.w, said }; });
+    const at = `${w} x ${h}`; expect(new Set(r.said.map((q: Any) => q[0])).size, at).toBe(4);
+    if (!high) { expect(r.f.bars, at).toBe(30); await c.close(); continue; }
+    expect(r.f.bars * r.s, at + ': how high').toBeGreaterThan(high); expect(r.f.top + r.f.bars, at + ': the arena starts below them').toBeLessThanOrEqual(r.f.y);
+    for (const q of r.said) { expect(q[1] * r.s, `${at}: ${q[0]}`).toBeGreaterThan(q[0] === '0%' ? 14 : 9.5); expect(q[3], `${at}: ${q[0]} stands in the bars`).toBeLessThan(r.f.top + r.f.bars); }
+    await c.close();
+  }
+});

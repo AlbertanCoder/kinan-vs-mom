@@ -56,7 +56,7 @@ test('the picture goes closer on a rising stage and on a tall screen; the camera
   const see = () => run(page, (k) => { const s = k.smash.state(), f = s.fighters[0]; return { eye: k.smash.eye(), z: s.cam.z, gone: f.ko > 0 || f.out }; });
   for (const a of [11, 13]) { await fight(page, a); await run(page, (k) => { k.smash.tweak(0, { inv: 9999 }); }); await page.waitForTimeout(500); const s = await see(); expect(s.gone).toBe(false); expect([a, s.eye.z > 1.3]).toEqual([a, true]); expect(s.z, 'the rules: never closer than 1 here').toBeLessThanOrEqual(1); }
   await fight(page, 0); await page.waitForTimeout(400); expect((await see()).eye.z).toBeGreaterThan(1.3);
-  await run(page, (k) => k.fx.set('low')); await page.waitForTimeout(300); expect((await see()).eye, 'the old look keeps its own view').toBeNull();
+  await run(page, (k) => k.fx.set('low')); await page.waitForTimeout(300); expect((await see()).eye.z, 'the simple look comes just as close').toBeGreaterThan(1.3);
 });
 
 test('his own stage and his own track, with everything chosen, are the same in both looks', async ({ page }) => {
