@@ -1197,6 +1197,20 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .screen .arenabtn.on{--c:var(--gold);color:#241a05;box-shadow:inset 0 3px 0 #ffe58a,inset 0 -5px 0 #c98f1e}.screen .arenabtn.on b{color:#241a05}
 .rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(760px,100%);margin:0 auto}.roomcard{display:grid;justify-items:center;align-content:space-between;gap:8px;padding:18px 14px;background:var(--sign);border:3px solid var(--ink);text-align:center}.roomcard .uipic{width:54px;height:54px;image-rendering:pixelated}
 .roomcard>b{font:400 21px/1.1 var(--display);color:var(--gold);letter-spacing:.03em}.roomcard>span{font:600 15px/1.35 var(--read)}.roomcard .btn{min-height:52px;margin:0}.codeline{display:flex;gap:10px;align-items:stretch;justify-content:center}.codeline .codein{border:3px solid var(--signb);border-radius:0}
+/* how a race or a fight ended (partyOver): who won on the left, everybody on the right */
+.overwrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px 26px;align-items:center;width:min(1040px,100%);margin:0 auto}.overwrap>*{grid-column:1;margin:0;text-align:center}.overwrap>h1.title{margin:0}.overwrap>h1.title .t1{font-size:clamp(38px,4.7vw,60px);line-height:1.1}.scrc:has(>.overwrap){min-height:100%;align-content:center}
+.overpic{display:grid;place-items:center;min-height:0}.overpic img{image-rendering:pixelated;width:min(250px,80%);height:auto;max-height:230px;object-fit:contain}.overwrap>.wrapnote{font:600 16px/1.3 var(--read)}.overwrap>.wrapnote b{display:block;font:400 25px/1.2 var(--display);color:var(--gold)}.overwrap>.wrapnote small{display:block;font-size:13.5px;color:#c9c6e6}
+.screen .overlist{grid-column:2;grid-row:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-self:center;text-align:left}.overlist li{display:grid;grid-template-columns:44px minmax(88px,auto) minmax(0,1fr) auto;align-items:center;gap:0 12px;margin:0;min-height:58px;padding:6px 16px 8px 10px;background:var(--sign);border:3px solid var(--ink)}
+.overlist i{font:400 20px/1 var(--display);text-align:center}.overlist li>b{font:400 21px/1.1 var(--display);letter-spacing:.03em}.overlist span{font:600 14.5px/1.2 var(--read);color:#dcdaf0}.overlist em{font:700 17px/1.1 var(--read);font-variant-numeric:tabular-nums}.overlist li.me{background:#2f3f86;box-shadow:inset 0 0 0 2px var(--gold)}
+@media (max-width:700px){.overwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.screen .overlist{grid-column:1;grid-row:auto}.overpic img{max-height:130px}}
+@media (max-height:500px) and (min-width:560px){.overwrap{grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px 18px}.screen .overlist{grid-column:2;grid-row:1/-1;gap:5px}.overwrap>h1.title .t1{font-size:32px;line-height:1.05}.overpic img{height:clamp(50px,100svh - 284px,104px);width:auto;max-width:100%}.overwrap>.wrapnote{font-size:13px;line-height:1.2}.overwrap>.wrapnote b{font-size:19px}.overwrap>.wrapnote small{font-size:12px}
+.overlist li{min-height:40px;padding:3px 12px 5px 6px;grid-template-columns:36px minmax(70px,auto) minmax(0,1fr) auto;gap:0 9px}.overlist li>b{font-size:17px}.overlist span{font-size:13px}.overlist em{font-size:15px}.overlist i{font-size:17px}}
+/* a card with a small picture: where to race or fight. --c: how many side by side; on a phone held sideways --pc, in --pr rows; on a small one --sc, in two (partyRowHTML) */
+.screen .arenarow.pics{display:grid;grid-template-columns:repeat(var(--c,6),minmax(0,1fr));gap:9px}:is(.screen) .picbtn{display:grid;grid-template-rows:minmax(0,1fr) auto;position:relative;width:100%;min-width:0;height:128px;margin:0;padding:0 0 5px;overflow:hidden;text-align:left}
+.picbtn canvas{display:block;width:100%;height:100%;min-height:0;image-rendering:auto;border-bottom:3px solid var(--ink)}.picbtn .pn{padding:4px 8px 3px;font:700 14px/1.15 var(--body);overflow-wrap:anywhere}.picbtn:disabled canvas{filter:grayscale(1) brightness(.45)}.picbtn.on::after{content:'';position:absolute;inset:0;border:3px solid var(--gold);pointer-events:none}
+.pbest{position:absolute;top:4px;right:4px;padding:2px 6px;background:rgba(15,17,40,.82);color:#fff;font:700 12px/1.2 var(--body)}.pmake{justify-items:center;text-align:center}.pmake i{align-self:center;font:400 46px/1 var(--display);color:var(--gold)}.pmake .pn{font-size:15px}
+.kopts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px 24px}.kopts .opt{flex-wrap:nowrap}.kopts .opt>b:first-child{min-width:0;display:grid;gap:2px}.kopts small{font:600 12.5px/1.1 var(--read);color:#c9c6e6;letter-spacing:0}
+.pickbtn .kstat{display:grid;grid-template-columns:auto auto;justify-content:center;gap:0 7px;text-align:left}.pstats i{font-style:normal}.kstat span{letter-spacing:.02em}
 .bempty{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;background:var(--sign)}.bempty .uipic{image-rendering:pixelated}
 .wallet{font-family:var(--display);color:var(--text)}.scrright .wallet{padding:8px 12px;background:var(--sign);border:3px solid var(--signb);box-shadow:0 0 0 3px var(--ink);white-space:nowrap}
 .wallet .candle-ico{margin-top:0}
@@ -24287,7 +24301,7 @@ function pagerFor(view) {
 }
 /* the title and the presents are ONE page (2026-12-23, the phone check: on an iPhone SE upright and on many phones sideways page 1 was the
    heading alone; no PLAY to be seen, no letter from Shad): a little too tall, everything on them gets a little smaller until it fits */
-const PAGE_ONE = '.titlewrap,.xpwrap,.ghome,.bempty', PAGE_LEAF = 'button,a,p,li,h1,h2,h3,form,canvas,img,svg,label,.xpwrap,.petcard,.shopcard';
+const PAGE_ONE = '.titlewrap,.xpwrap,.ghome,.bempty,.overwrap', PAGE_LEAF = 'button,a,p,li,h1,h2,h3,form,canvas,img,svg,label,.xpwrap,.petcard,.shopcard';
 function pagerFit(P) {
   const c = P.content, v = P.view, ok = () => v.scrollHeight <= v.clientHeight + 1; if (c.style.zoom) c.style.zoom = ''; c.classList.remove('tight');
   if (v.clientHeight < 60 || !(c.matches(PAGE_ONE) || c.querySelector(PAGE_ONE))) return false;
@@ -38894,8 +38908,8 @@ function smashResults() {
   const win = S.winner >= 0 ? S.fighters[S.winner] : null;
   /* hearts left first; of those who are out, whoever lasted longer comes higher */
   const order = S.fighters.slice().sort((a, b) => (b.stocks - a.stocks) || (a.out && b.out ? (b.outAt || 0) - (a.outAt || 0) : a.dmg - b.dmg));
-  const rows = order.map((f) =>
-    '<li><b style="color:' + (f.team ? TEAM_COLORS[f.team] : SMASH_CHARS[f.who].color) + '">' + escAttr(f.name) + '</b>' + (f.team ? ' · ' + TEAM_NAMES[f.team] : '') + ' · ' + (f.out ? 'out' : f.stocks + ' ❤') + ' · ' + f.kos + ' KO' + (f.kos === 1 ? '' : 's') + ' · fell ' + f.falls + 'x</li>').join('');
+  const rows = (mine) => order.map((f, i) => [S.winTeam || !win ? '' : ['🥇', '🥈', '🥉', '4th', '5th'][i], escAttr(f.name), f.team ? TEAM_COLORS[f.team] : SMASH_CHARS[f.who].color,
+    (f.team ? TEAM_NAMES[f.team] + ' · ' : '') + f.kos + ' KO' + (f.kos === 1 ? '' : 's') + ' · fell ' + f.falls + 'x', f.out ? 'out' : f.stocks + ' ❤', f === mine]);
   const online = S.online;
   /* candles for the fight, like a Kart race: 5 for playing, 3 per knockout and a bonus for your place (this device's own player) */
   const mine = S.fighters.find((f) => (online ? f.slot === online.me : !f.cpu));
@@ -38907,11 +38921,9 @@ function smashResults() {
   Music.play('title');
   const head = S.winTeam ? TEAM_NAMES[S.winTeam] + ' team wins!' : (win ? escAttr(win.name) + ' wins!' : 'Draw!');
   showScreen(
-    '<p class="eyebrow">Family Brawl · fight over</p>' +
-    '<h1 class="title"><span class="t1">' + head + '</span><span class="t2">' + (win ? imgOf(fighterImage(Object.assign({}, win, { vx: 0, onGround: true, anim: 0 })), 4) : '') + '</span></h1>' +
-    '<ul class="credits">' + rows + '</ul>' +
-    (mine ? '<p class="wrapnote" id="smEarned"><i class="candle-ico"></i>+' + earned + ' candles for the Party Shop (5 for playing' + (kos ? ' + ' + 3 * kos + ' for ' + kos + ' knockout' + (kos === 1 ? '' : 's') : '') +
-      ' + ' + bonus + ' for ' + (place === 0 ? 'winning' : ['', '2nd', '3rd', '4th', '5th'][place] + ' place') + ')</p>' : '') +
+    partyOver('Family Brawl · fight over', head, win ? imgOf(fighterImage(Object.assign({}, win, { vx: 0, onGround: true, anim: 0 })), 6) : '', rows(mine),
+      mine ? '<p class="wrapnote" id="smEarned"><b><i class="candle-ico"></i>+' + earned + ' candles</b> for the Party Shop<small>5 for playing' + (kos ? ' + ' + 3 * kos + ' for ' + kos + ' knockout' + (kos === 1 ? '' : 's') : '') +
+        ' + ' + bonus + ' for ' + (place === 0 ? 'winning' : ['', '2nd', '3rd', '4th', '5th'][place] + ' place') + '</small></p>' : '') +
     '<div class="btnrow">' +
     (!online || online.role === 'host' ? '<button class="btn go" id="smAgain" type="button">Rematch</button>' : '<p class="tiny">Waiting for the host to start the next fight…</p>') +
     (online ? '<button class="btn" id="smLobby" type="button">Back to the room</button>' : '<button class="btn" id="smPick" type="button">Change fighters</button>') + (own ? '<button class="btn" id="smBuild" type="button">🔨 Change the stage</button>' : '') +
@@ -40900,6 +40912,13 @@ function kartFinalRows() {
   const K = kart, full = K.path.len * K.laps;
   return K.karts.map((k) => [k.slot, Math.round(k.done ? k.finishT : K.raceT + Math.max(0, full - k.prog) / 3.1), k.done ? 1 : 0]).sort((a, b) => a[1] - b[1]);
 }
+/* HOW IT ENDED (a race and a fight): one page on every screen (2026-12-25: a phone held sideways showed two of the five and an empty half; who he was and
+   his candles were on page 2). Beside each other when the screen is wide: who won and the candles, and everybody in a row of their own.
+   rows: [place, name, its colour, small words, what stands at the end, his own] */
+function partyOver(eyebrow, head, pic, rows, candles) {
+  return '<div class="overwrap"><p class="eyebrow">' + eyebrow + '</p><h1 class="title"><span class="t1">' + head + '</span></h1><div class="overpic">' + pic + '</div>' + (candles || '') +
+    '<ol class="credits overlist">' + rows.map((r) => '<li' + (r[5] ? ' class="me"' : '') + '><i>' + r[0] + '</i><b style="color:' + r[2] + '">' + r[1] + '</b><span>' + r[3] + '</span><em>' + r[4] + '</em></li>').join('') + '</ol></div>';
+}
 function kartResults(given) {
   const K = kart;
   if (!K) return;
@@ -40916,10 +40935,9 @@ function kartResults(given) {
   Music.play('title');
   const medal = ['🥇', '🥈', '🥉', '4th', '5th'];
   showScreen(
-    '<p class="eyebrow">Family Kart · ' + escAttr(trName) + '</p>' +
-    '<h1 class="title"><span class="t1">' + (place === 1 ? 'You won!' : (['', '1st', '2nd', '3rd', '4th', '5th'][place] + ' place')) + '</span><span class="t2">' + imgOf(kartCard(who), 1) + '</span></h1>' +
-    '<ul class="credits">' + rows.map((r, i) => '<li>' + medal[i] + ' <b style="color:' + KART_DRIVERS[r.k.who].color + '">' + escAttr(r.k.name) + '</b> · ' + KART_DRIVERS[r.k.who].ride + ' · ' + (r.done ? kTime(r.t) : 'still driving') + '</li>').join('') + '</ul>' +
-    '<p class="wrapnote" id="kEarned"><i class="candle-ico"></i>+' + earned + ' candles for the Party Shop (' + me.got + ' picked up + ' + bonus + ' for ' + (place === 1 ? 'winning' : 'finishing ' + ['', '1st', '2nd', '3rd', '4th', '5th'][place]) + ')</p>' +
+    partyOver('Family Kart · ' + escAttr(trName), place === 1 ? 'You won!' : (['', '1st', '2nd', '3rd', '4th', '5th'][place] + ' place'), imgOf(kartCard(who), 1),
+      rows.map((r, i) => [medal[i], escAttr(r.k.name), KART_DRIVERS[r.k.who].color, KART_DRIVERS[r.k.who].ride, r.done ? kTime(r.t) : 'still driving', r.k === me]),
+      '<p class="wrapnote" id="kEarned"><b><i class="candle-ico"></i>+' + earned + ' candles</b> for the Party Shop<small>' + me.got + ' picked up + ' + bonus + ' for ' + (place === 1 ? 'winning' : 'finishing ' + ['', '1st', '2nd', '3rd', '4th', '5th'][place]) + '</small></p>') +
     '<div class="btnrow">' +
     (!online || online.role === 'host' ? '<button class="btn go" id="kAgain" type="button">Race again</button>' : '<p class="tiny">Waiting for the host to start the next race…</p>') +
     (!online && !own && trackUnlocked(ti + 1) ? '<button class="btn" id="kNext" type="button">Next track</button>' : '') +
