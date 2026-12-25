@@ -12535,7 +12535,7 @@ function glitchyShowWay(sp) {
     let r = ROWS - 1;
     while (r > 0 && solid(c0 - 1, r - 1)) r--;
     if (!solid(c0 - 1, r)) r = ROWS - 3;
-    if (xm && L.tw && L.tw.floorY && L.tw.floorY[c0 - 1] > r * T) r = Math.floor(L.tw.floorY[c0 - 1] / T);   /* (the ground itself, not the top of a toy that stands on the edge) */
+    if (xm && L.tw && L.tw.floorY && L.tw.floorY[c0 - 1] > r * T && L.tw.floorY[c0 - 1] < (ROWS - 1) * T) r = Math.floor(L.tw.floorY[c0 - 1] / T);   /* (the ground itself, not the top of a toy that stands on the edge; row 14 is only the bottom of the trenches) */
     for (let c = c0; c <= c1; c++) {
       if (tileAt(c, r)) continue;   /* only empty cells: it can never trap Kinan or bury anything */
       L.g[(r + (L.up | 0)) * L.w + c] = 1;
