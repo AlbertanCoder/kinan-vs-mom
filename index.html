@@ -9659,7 +9659,7 @@ window.addEventListener('storage', (e) => {
   const o = readProgressRecord(SAVE_KEY); if (!o) return;
   const ids = (q, k) => Object.keys(q[k] || {}), lists = ['levelsBeaten', 'xmas', 'nye'];
   if (lists.some((k) => ids(progress, k).length && !ids(o, k).length)) return;
-  if (lists.some((k) => ids(progress, k).some((id) => !o[k][id]))) save();
+  if (lists.some((k) => ids(progress, k).some((id) => !(id in o[k])))) save();
 });
 if (bonus3dMovedNow) save();   /* THE 3D BONUS: an older save's 3D clears, moved once, are written back straight away */
 
@@ -35168,7 +35168,7 @@ const NYK = (o) => Object.assign({ base: 'chenoa', draw: 'xf', she: 'SHE', scale
    her mouth to yell NO, kick a bite into it. Three bites and she is full. Round 2: she bangs on the tray and it rains peas, and a bin chicken wants what is on the floor. Round 3: the chair has wheels */
 XF.feed = {
   FOOD: ['peas', 'potato', 'carrot', 'broccoli', 'fish'], TALL: 84,
-  fresh(A) { const b = A.boss; b.y = A.floorY - this.TALL - b.h; b.x = (xfLo(A) + xfHi(A)) / 2 - b.w / 2; return { food: [], n: 0, st: 'sit', t: 60, k: 0, phase: 0, mouth: 0, bird: null, birdT: 420, roll: 0, vx: 0, miss: 0, kicks: 0, rain: [], full: 0, arm: 0 }; },
+  fresh(A) { const b = A.boss; b.y = A.floorY - this.TALL - b.h; b.x = (xfLo(A) + xfHi(A)) / 2 - b.w / 2; return { food: [], n: 0, st: 'sit', t: 60, k: 0, phase: 0, mouth: 0, bird: null, birdT: 420, roll: 0, vx: 0, miss: 0, kicks: 0, rain: [], full: xfWon(A), arm: 0 }; },
   slow: (A) => xfSlow(A), open: (A, ph) => Math.round((ph.open + (A.helped ? 26 : 0)) * nyD(1, 1.3, 0.84)),
   mouthAt: (A) => ({ x: A.boss.x + A.boss.w / 2, y: A.boss.y + 13 }),
   toss(A, X, x, dud) { const m = this.mouthAt(A), k = this.FOOD[X.n++ % 5], d = Math.round(dud || 62 / this.slow(A)); X.food.push({ k: k, st: 'fly', x: m.x, y: m.y - 14, x0: m.x, y0: m.y - 14, x1: clamp(x, xfLo(A) + 22, xfHi(A) - 22), t: 0, d: d, r: 0 }); X.arm = 16; SFX.jump(); },
@@ -35308,7 +35308,7 @@ XF.brush = {
         const act = X.act = ph.pattern[X.k++ % ph.pattern.length], tell = Math.max(40, Math.round(ph.windup * nyD(1, 1.25, 0.9)));
         if (act === 'mint') { X.st = 'mint'; X.t = tell; X.marks = []; for (let i = 0; i < ph.n; i++) X.marks.push(clamp(xfPc() + (i - (ph.n - 1) / 2) * 58 + rand(-6, 6), lo + 14, hi - 14)); t4Snd(700, 0.12, { type: 'square', vol: 0.06 }); }
         else if (act === 'sweep') { X.st = 'aim'; X.t = tell + 8; const d = xfPc() > mid ? -1 : 1; X.sw = { d: -d, x: d > 0 ? hi - 16 : lo + 16, v: 0, again: ph.twice ? 1 : 0 }; t4Snd(160, 0.5, { type: 'sawtooth', vol: 0.06, slide: 260 }); if (!A.said.sweep) { A.said.sweep = 1; arenaSay(A, 'ny_ann_sw'); } }
-        else if (act === 'foam') { X.st = 'fizz'; X.t = tell + 22; X.foam = { s: xfPc() > (lo + hi) / 2 ? 1 : -1, h: 0, t: 0 }; t4Puff(0.8, 1800, 0.1); }
+        else if (act === 'foam') { X.st = 'fizz'; X.t = tell + 40; X.foam = { s: xfPc() > (lo + hi) / 2 ? 1 : -1, h: 0, t: 0 }; t4Puff(0.8, 1800, 0.1); }
         else { X.st = 'reach'; X.t = 34; X.side = Math.abs(this.sock(A, 1) - xfPc()) > Math.abs(this.sock(A, -1) - xfPc()) ? 1 : -1; X.plug = { x: mid, u: 0 }; t4Snd(520, 0.6, { type: 'triangle', vol: 0.08, slide: 90 }); { const n = A.said.plug = (A.said.plug || 0) + 1; if (n < 3) arenaSay(A, n === 1 ? 'ny_ann_h' : 'ny_ann_p'); } }
       } else if (X.st === 'mint') { if (X.t <= 0) { const gx = b.x + b.w / 2; X.marks.forEach((x, i) => X.mints.push({ x: gx, y: b.y + 8, x0: gx, x1: x, t: -i * 7, d: Math.round(46 / sl) })); X.marks = null; X.bat = Math.max(0, X.bat - 1); X.st = 'sit'; X.t = Math.round(ph.rest / sl) + 30; SFX.jump(); } }
       else if (X.st === 'aim') { if (X.t <= 0) { X.st = 'sweep'; X.sweeps++; t4Puff(1.2, 1100, 0.12); } }
@@ -35538,7 +35538,7 @@ XF.fort = {
     const X = A.xf, f = A.floorY; if (X.marks) for (const x of X.marks) { ctx.strokeStyle = 'rgba(255,90,90,' + (0.5 + 0.4 * Math.sin(frame / 4)).toFixed(2) + ')'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(Math.round(x - cx), f - 1, 13, 3.5, 0, 0, 6.284); ctx.stroke(); }
     for (const q of X.blocks) if (q.t >= 0) { if (!q.land) { ctx.strokeStyle = 'rgba(255,90,90,.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(Math.round(q.x1 - cx), f - 1, 13, 3.5, 0, 0, 6.284); ctx.stroke(); } const hi = A.phases[A.boss.phase - 1].high; if (hi && q.land) { nfAt(q.x - cx, f, 1, () => { const s = 1 - (q.sq || 0) * 0.035; ctx.scale(1 + (1 - s) * 0.6, s); nyBlock(0, -9, q.c, 0); }); } else if (!(q.land > 30 && frame % 4 < 2)) nyBlock(q.x - cx, q.y, q.c, q.land ? 0 : q.t / 9); }
     if (X.st === 'peel') { const lo = xfLo(A) - cx, hi = xfHi(A) - cx; ctx.fillStyle = 'rgba(255,90,90,' + (0.2 + 0.15 * Math.sin(frame / 4)).toFixed(2) + ')'; ctx.fillRect(lo, f - 3, hi - lo, 3); xfArrow(X.side > 0 ? lo + 22 : hi - 22, f - 20, 'TAPE! JUMP!', '#ff8a8a'); }
-    for (const q of X.tape) if (!(q.wait > 0)) { nfB('rgba(230,210,150,.8)', q.d > 0 ? xfLo(A) - cx : q.x - cx, f - 2, q.d > 0 ? q.x - xfLo(A) : xfHi(A) - q.x, 2); nyTape(q.x - cx, f - 8, q.x / 8); }
+    for (const q of X.tape) if (q.wait > 0) xfArrow(q.x - cx + q.d * 14, f - 20, 'TAPE! JUMP!', '#ff8a8a'); else { nfB('rgba(230,210,150,.8)', q.d > 0 ? xfLo(A) - cx : q.x - cx, f - 2, q.d > 0 ? q.x - xfLo(A) : xfHi(A) - q.x, 2); nyTape(q.x - cx, f - 8, q.x / 8); }
   },
   tells(A, cx) { const X = A.xf; if (A.state === 'fight' && X.st === 'look' && !X.ride) { const Q = this.tab(A, Math.min(2, X.un)); const q = X.un >= 2 && !(X.boing > 0) && this.spring(A); if (q) xfArrow(q.x - cx, A.floorY - 24, 'BOUNCE ON IT!', '#ffd84a'); xfArrow(Q.x - cx, Q.y - 10, X.un >= 2 ? 'UP HERE!' : 'JUMP ON! ZIP IT DOWN!', '#7be3a3'); } },
   after(A) { const X = A.xf; X.blocks = []; X.tape = []; X.marks = null; X.ride = null; X.st = 'sit'; if (X.flop < 1) { X.flop = Math.min(1, X.flop + 0.025); if (X.flop === 1) t4Puff(0.9, 300, 0.18); } },
@@ -35592,7 +35592,7 @@ XF.bed = {
   fresh(A) { const b = A.boss; b.x = this.bed(A) - b.w / 2; b.y = A.floorY - 22 - b.h; if (L) { L.nyAlone = false; } const w = xfWon(A); return { st: 'sit', t: 50, k: 0, socks: [], marks: null, glass: false, got: 0, seen: 0, look: 0, won: w, hp: 3, u: 0, said: 0, note: 0, hop: 0, spill: 0, dim: 0, caught: 0 }; },
   tick(A, b, ph, X) {
     const f = A.floorY, lo = xfLo(A), hi = xfHi(A), sl = xfSlow(A), pc = xfPc(), won = xfWon(A), bed = this.bed(A); xfClock(b); L.nyAlone = X.st !== 'carry' && X.st !== 'tuck'; X.hop++;
-    if (b.state === 'intro' && b.t <= 0) { b.state = 'pace'; X.t = 30; } if (b.state === 'hurt' && b.t <= 0) { b.state = 'pace'; X.st = won >= 2 ? 'dash' : 'sit'; X.t = 34; X.k = 0; X.got = 0; X.seen = 0; X.glass = false; }
+    if (b.state === 'intro' && b.t <= 0) { b.state = 'pace'; X.t = 30; if (won >= 2) X.st = 'dash'; } if (b.state === 'hurt' && b.t <= 0) { b.state = 'pace'; X.st = won >= 2 ? 'dash' : 'sit'; X.t = 34; X.k = 0; X.got = 0; X.seen = 0; X.glass = false; }
     if (won < 2) { b.x = bed - b.w / 2; b.y = f - 22 - b.h - (X.st === 'sit' ? Math.abs(Math.sin(X.hop / 14)) * 9 : 0); b.face = sign(pc - bed) || -1; }
     if (b.state === 'pace' && won < 2) {
       X.t--;
@@ -35609,7 +35609,8 @@ XF.bed = {
         if (X.glass && lost) { X.glass = false; popIn(pc, P.y - 20, 'SPLASH!', 46, '#8ad0ff'); sparks(pc, P.y, 12, ['#8ad0ff', '#ffffff']); }
         if (!X.glass && P.onGround && Math.abs(pc - this.tap(A)) < 15) { X.glass = true; t4Puff(0.4, 2400, 0.1); popIn(pc, P.y - 20, 'ONE GLASS!', 44, '#8ad0ff'); }
         if (X.glass && pc > bed - 52) { X.glass = false; X.got++; t4Snd(300, 0.3, { type: 'sine', vol: 0.1, slide: 500 }); if (X.got === 1) { arenaSay(A, 'ny_bed_w'); popIn(bed, b.y - 20, 'TOO WET!', 60, '#ff9ab8'); } else arenaHit(b, A, { x: bed, xf: true, word: 'GLUG GLUG!' }); }
-      } else { const S = this.spots(A)[X.seen]; if (P.onGround && Math.abs(pc - S) < 15 && X.st !== 'look') { X.seen++; X.pop = 90; X.popI = X.seen - 1; SFX.click(); sparks(S, f - 24, 8, ['#ffd84a', '#ffffff']); if (X.seen === 1) arenaSay(A, 'ny_bed_c'); else arenaHit(b, A, { x: S, xf: true, word: 'ALL CLEAR!' }); } }
+      } else { const S = this.spots(A)[X.seen]; if (P.onGround && Math.abs(pc - S) < 15 && X.st !== 'look' && X.st !== 'warn') { X.seen++; X.pop = 90; X.popI = X.seen - 1; SFX.click(); sparks(S, f - 24, 8, ['#ffd84a', '#ffffff']); if (X.seen === 1) { arenaSay(A, 'ny_bed_c'); X.socks = []; X.marks = null; A.calm = 0; X.st = 'warn'; X.t = X.t0 = Math.round(nyD(58, 84, 46)); if (!A.said.look) { A.said.look = 1; arenaSay(A, 'ny_bed_l'); } }   /* the creak of the closet: now she looks, every time (a quick player never met THE LOOK) */
+        else arenaHit(b, A, { x: S, xf: true, word: 'ALL CLEAR!' }); } }
     }
     if (X.pop > 0) X.pop--;
     if (won >= 2 && b.state === 'pace') {
@@ -36466,8 +36467,8 @@ NYE_FILMS.ending = () => {
     { t: 13, fade: 0.7, music: 'nyemap', at: [[1, 'ne_13'], [4, 'ne_14'], [7, 'ne_15'], [10.5, () => SFX.gift()]], draw: (t) => {
       nfB('#e8d8b8', 0, 0, 432, 186); for (let i = 0; i < 18; i++) nfB('#e0cea8', i * 24, 0, 12, 186); nfB('#b98a5a', 0, 186, 432, 54); for (let i = 0; i < 8; i++) nfB('#a87a4c', i * 56, 186, 2, 54); nfBox('#8fd0ff', 26, 34, 70, 56); nfB('#ffffff', 58, 34, 4, 56); nfB('#fff0a8', 72, 42, 14, 14); nfBox('#c98a54', 14, 128, 118, 60); nfB('#e8b078', 14, 128, 118, 6);
       nfBox('#eef2f8', 170, 26, 92, 170); nfB('#ffffff', 173, 28, 6, 166); nfB('#b8c2d2', 170, 86, 92, 3); nfBox('#8a94a8', 248, 48, 4, 26); nfBox('#8a94a8', 248, 100, 4, 40); nfBox('#f4f0e2', 186, 102, 44, 34); nfB('#e8364b', 194, 112, 7, 14); nfB('#5a4a8a', 205, 108, 9, 18);
-      const k = nfU(t, 10.4, 11.3); if (t < 10.4) nyStar(301, 196, 5); if (k > 0) { glowDisc(216, 60, 30 * k, 'rgba(255,220,90,.9)', 0.6 * k); nyStar(216, 60, 15 + (1 - k) * 12); } nfBig(SP.mStand, 292, 226, 2.4, -1); nfBig(SP.dStand, 64, 226, 2.4, 1, t > 1 && t < 3.4 ? Math.abs(Math.sin(t * 9)) * 4 : 0); nfBig(SP.sStand, 124, 226, 2.4, 1, t > 4 ? Math.abs(Math.sin(t * 6)) * 4 : 0); { nfB('#6fc8ff', 113, 192, 22, 20); for (let i = 0; i < 6; i++) nfB('#ffffff', 115 + (i * 7) % 18, 195 + (i % 3) * 6, 2, 2); }
-      nfBig(SP.kStand, 352, 226, 2.4, -1, Math.abs(Math.sin(t * 4)) * 2); 
+      const k = nfU(t, 10.4, 11.3); if (k > 0) { glowDisc(216, 60, 30 * k, 'rgba(255,220,90,.9)', 0.6 * k); nyStar(216, 60, 15 + (1 - k) * 12); } nfBig(SP.mStand, 292, 226, 2.4, -1); nfBig(SP.dStand, 64, 226, 2.4, 1, t > 1 && t < 3.4 ? Math.abs(Math.sin(t * 9)) * 4 : 0); nfBig(SP.sStand, 124, 226, 2.4, 1, t > 4 ? Math.abs(Math.sin(t * 6)) * 4 : 0); { nfB('#6fc8ff', 113, 192, 22, 20); for (let i = 0; i < 6; i++) nfB('#ffffff', 115 + (i * 7) % 18, 195 + (i % 3) * 6, 2, 2); }
+      nfBig(SP.kStand, 352, 226, 2.4, -1, Math.abs(Math.sin(t * 4)) * 2); { if (k <= 0) nyStar(nfM(279, 216, nfU(t, 9.8, 10.4)), nfM(200, 60, nfU(t, 9.8, 10.4)), 5 + 5 * nfU(t, 9.8, 10.4)); }
     } },
     { t: 6, fade: 0.8, draw: (t) => { nfSky(['#070a24', '#141a48', '#3a2a6a']); for (let i = 0; i < 70; i++) nfB('#cfd8ff', (i * 67) % 432, (i * 41) % 190, 1, 1); nfTitle('KINAN VS MOM', 'HAPPY NEW YEAR!', "PAST MOM'S BEDTIME", nfU(t, 0.3, 1.4)); } }
   ];
@@ -44219,7 +44220,9 @@ if (GIFT_LINK) {
   else { strip(); giftScreen(true); }   /* (any other gift link: the Christmas map) */
 }
 /* ?nye=1 opens this device for the New Year's Eve special and goes straight to its map; ?nye=0 hides it again */
-try { const q = new URLSearchParams(location.search).get('nye'); if (q === '1') { nyeUnlock(true); nyeScreen(); } else if (q === '0') { nyeUnlock(false); titleScreen(); } } catch (e) { console.warn('[nye]', e); }
+try { const q = new URLSearchParams(location.search).get('nye'); if (q === '1') {   /* the button stays on this device; the address does not keep the word, so a copied link never gives the surprise away */
+      nyeUnlock(true); if (store.get(NYE_KEY, 0) === 1) { const u = new URLSearchParams(location.search); u.delete('nye'); const w = u.toString(); history.replaceState(history.state, '', location.pathname + (w ? '?' + w : '') + location.hash); }
+      nyeScreen(); } else if (q === '0') { nyeUnlock(false); titleScreen(); } } catch (e) { console.warn('[nye]', e); }
 /* ?xmas=1 opens straight onto the Christmas levels */
 try { if (!GIFT_LINK && new URLSearchParams(location.search).get('xmas') === '1') xmasScreen(); } catch (e) { /* the title screen it is */ }
 /* a shared room link (…?smash=ABCD) opens the join screen with the code filled in */
