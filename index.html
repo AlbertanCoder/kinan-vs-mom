@@ -13724,6 +13724,7 @@ function drawS2Hazards() {
   const ox = Math.round(camX);
   for (const Z of L.s2.hazards) {
     const x0 = Math.max(0, Z.x0 - ox), x1 = Math.min(W, Z.x1 - ox); if (x1 <= x0) continue;
+    if (L.th && L.th.nysk && nyPit(Z, x0, x1, ox)) continue;   /* (New Year's Eve) */
     const RS = S2_RISES[Z.look] || S2_RISES.glitch, top = Z.y0 + 4;
     ctx.fillStyle = Z.look === 'snow' ? 'rgba(160,190,220,.9)' : RS.fill.replace(/[0-9.]+\)$/, '.92)'); ctx.fillRect(x0, top, x1 - x0, deepTo(Z.y1) - top + 8); deepShade(x0, x1 - x0, Z.y1);
     for (let x = x0; x < x1; x += 4) { const k = Math.round(Math.sin((x + ox) / 6 + frame / 7) * 1.5); ctx.fillStyle = Z.look === 'snow' ? '#ffffff' : RS.top; ctx.fillRect(x, top + k, 4, 2); }
@@ -19807,6 +19808,7 @@ function drawBackdrop(th, i) {
        everybody's legs; and the earth in a pit is a wall of stone now, lighter at the top, not one flat dark patch */
     const xm = L && isXmas(L.levelId), gy = L && camY <= 0 ? Math.round(12 * T - camY * 0.6) : 176;
     if (gy > 176) { ctx.fillStyle = th.top || th.ground; ctx.fillRect(-8, 176, W + 16, gy - 176); ctx.fillStyle = th.sunny || (xm ? 'rgba(48,72,150,.45)' : 'rgba(0,0,0,.38)'); ctx.fillRect(-8, 176, W + 16, gy - 176); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(-8, 176, W + 16, 1); }
+    if (th.nysk) nyStreet(th, gy, p3);
     drawEarth(th, gy, p3);
   }
   if (L && !W2BG[th.bg] && th.bg !== 'galaxy') { drawEarth(th, 13 * T - (camY <= 0 ? Math.round(camY * 0.6) : 0), p3); drawPitWalls(th, p3); }   /* World 1 and the like: the foot of a pit showed bright sky or wall; now it looks like the hole it is (from one block down: a dip in the trail keeps its hills) */
@@ -20334,6 +20336,7 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
       if (!t || which && (which === 2) !== tileLive(t) || L.pzClear && L.pzClear.has((ty + up) * L.w + tx) || L.arches && L.arches.cells.has((ty + up) * L.w + tx)) continue;
       const sx = tx * T - ox, sy = ty * T - oy;
       const cap = !solid(tx, ty - 1);
+      if (th.nysk && nyGround(th, t, tx, ty, sx, sy)) continue;   /* (New Year's Eve) */
       if (th.xskin && (t === 1 || t === 7 && !L.sink) && xSkinTile(th, t, tx, ty, sx, sy)) continue;   /* (the Christmas places) */
       if (isSlope(t) && th.xskin) { xSkinSlope(th, t, tx, ty, sx, sy); continue; }
       if (isSlope(t)) {
@@ -20420,7 +20423,7 @@ function paintTiles(th, x0, x1, y0, y1, ox, oy, which) {
         }
       } else if (t === 3 && L.hiddenGifts && L.hiddenGifts.has((ty + up) * L.w + tx)) {
         if (solid(tx - 1, ty) || solid(tx + 1, ty) || solid(tx, ty - 1)) {   /* set in a wall or a ceiling: it wears the wall's look */
-          if (!(th.xskin && xSkinTile(th, 1, tx, ty, sx, sy))) {
+          if (!(th.nysk ? nyGround(th, 1, tx, ty, sx, sy) : th.xskin && xSkinTile(th, 1, tx, ty, sx, sy))) {
           ctx.fillStyle = th.ground; ctx.fillRect(sx, sy, T, T);
           ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(sx, sy + 10, T, 1); ctx.fillRect(sx, sy + 15, T, 1);
           if (cap) { ctx.fillStyle = th.top; ctx.fillRect(sx, sy, T, 6); ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(sx, sy, T, 1); } }
@@ -23581,6 +23584,7 @@ function drawFrame() {
   whRoomBack();   /* Christmas 4-6: the party room */
   pzBack();   /* the puzzle rooms' walls (the case room's door stands in front of the party) */
   if (VT) skyAbove(th, cy);
+  if (th.nysk) nyProps(th);
   drawTiles(th); if (H > GH) groundBelow(th, cy);
   if (L.look3d) drawFlat3D(th);
   drawProps(th);
@@ -36126,6 +36130,212 @@ Object.assign(S2_FOE_ART, {
   oddsock: { map: { k: '#1b1220', p: '#ff8ad0', w: '#ffffff', g: '#7be3a3' }, rows: ['..kkkkkkk...', '..kgggggk...', '..kwwwwwk...', '..kpppppk...', '..kwkpkwk...', '..kpppppk...', '..kwwwwwkkk.', '..kppppppppk', '..kwwwwwwwgk', '...kpppppgk.', '....kkkkkk..'] },
   calpage: { map: { k: '#1b1220', w: '#ffffff', r: '#e8364b', g: '#c0c8d8' }, rows: ['kkkkkkkkkkkk', 'krrrrrrrrrrk', 'krrrrrrrrrrk', 'kwwwwwwwwwwk', 'kwkkwwwwkkwk', 'kwkkwwwwkkwk', 'kwwwwwwwwwwk', 'kwwwkkkkwwwk', 'kwgwgwgwgwwk', 'kwwwwwwwwkkk', 'kkkkkkkkkk..'] }
 });
+/* ---- THE GROUND OF EACH CITY: a skin is one long picture (16 blocks wide: the top row, the row under it, and two deep rows
+   that take turns). It is painted once and cut up; the blocks stay exactly where they were ---- */
+const NYSK = { 440: ['quay', 'alley', 'quay'], 441: ['market', 'arcade', 'market'], 442: ['waves', 'waves', 'stairs'], 443: ['subway', 'brown', 'fort'], 444: ['page', 'page', 'snowpage'], 445: ['roof', 'board', 'board'], 446: ['cobble', 'bridge', 'crag'], 447: ['clocks', 'clocks', 'clocks'] };
+for (const k in NYSK) S2_LOOKS[k].nysk = NYSK[k];
+const nyGh = (a, b) => ((Math.imul(a + 7, 73856093) ^ Math.imul(b + 99, 19349663)) >>> 7) % 97;   /* the same place always gets the same speck */
+const NYGW = 256;
+/* rows of bricks: each w by h, every brick a little lighter or darker than the next */
+function nyBricks(y0, y1, w, h, joint, seed) { for (let y = y0, r = 0; y < y1; y += h, r++) { nfB(joint, 0, y + h - 1, NYGW, 1); for (let x = r % 2 ? -w / 2 : 0, i = 0; x < NYGW; x += w, i++) { const q = nyGh((i * w % NYGW) / w, r + seed); nfB(joint, x, y, 1, h - 1); nfB(q % 5 === 0 ? 'rgba(0,0,0,.13)' : q % 5 === 1 ? 'rgba(255,240,220,.09)' : 'rgba(255,240,220,.02)', x + 1, y, w - 1, h - 1); nfB('rgba(255,240,220,.08)', x + 1, y, w - 1, 1); } } }
+const NYSKIN = {
+  quay() {   /* a wooden deck on a sandstone quay: posts, tyres, iron rings */
+    nfB('#7f6248', 0, 0, NYGW, 64); nyBricks(8, 32, 32, 12, 'rgba(40,20,20,.34)', 3); nyBricks(32, 64, 32, 16, 'rgba(40,20,20,.34)', 9);
+    for (const x of [2, 130]) { nfB('#33241f', x - 1, 6, 12, 58); nfB('#5a4030', x, 6, 10, 58); nfB('#76563c', x + 1, 6, 3, 58); nfB('#46302a', x + 7, 6, 2, 58); for (const y of [12, 40]) { nfB('#2a2630', x - 1, y, 12, 3); nfB('#6a6474', x - 1, y, 12, 1); } }
+    for (const x of [65, 209]) { nfB('#1d1a26', x + 6, 8, 2, 6); nfB('#1d1a26', x + 1, 13, 12, 12); nfB('#1d1a26', x, 15, 14, 8); nfB('#3a3646', x + 2, 14, 10, 1); nfB('#7f6248', x + 4, 17, 6, 4); nfB('#54402f', x + 4, 17, 6, 1); }   /* a tyre for the ferries */
+    for (const x of [102, 166, 246]) { nfB('#2a2630', x, 13, 4, 3); nfB('#2a2630', x - 1, 16, 1, 5); nfB('#2a2630', x + 4, 16, 1, 5); nfB('#2a2630', x, 21, 4, 1); nfB('#8a8494', x, 13, 4, 1); }
+    nfB('#a78358', 0, 0, NYGW, 6); nfB('#dcb987', 0, 0, NYGW, 1); nfB('#c39c6c', 0, 1, NYGW, 1); for (let i = 0; i < 32; i++) { const q = nyGh(i, 4); nfB('#5b4230', i * 8 + 7, 1, 1, 5); if (q % 3 === 0) nfB('rgba(60,34,20,.20)', i * 8, 1, 7, 5); nfB('#6b5038', i * 8 + 3, 3, 1, 1); } nfB('#4a3428', 0, 6, NYGW, 2);
+  },
+  alley() {   /* a kerb of blue stone, small bricks, a drain here and there */
+    nfB('#6f4a4c', 0, 0, NYGW, 64); nyBricks(8, 64, 12.8, 4, 'rgba(34,14,34,.38)', 5);
+    for (const x of [33, 161]) { nfB('#2c2436', x, 12, 14, 8); nfB('#8a7f92', x, 12, 14, 1); for (let i = 1; i < 14; i += 3) nfB('#55495e', x + i, 13, 1, 7); }
+    for (const x of [100, 212]) { nfB('#33434a', x, 8, 5, 56); nfB('#587078', x + 1, 8, 1, 56); nfB('#26343a', x - 1, 22, 7, 3); nfB('#26343a', x - 1, 46, 7, 3); }
+    nfB('#8b8496', 0, 0, NYGW, 7); nfB('#c4bccb', 0, 0, NYGW, 1); nfB('#a39bac', 0, 1, NYGW, 1); for (let i = 0; i < 11; i++) { nfB('#57506a', i * 24 + 9, 1, 1, 6); if (nyGh(i, 2) % 3 === 0) nfB('rgba(30,20,50,.12)', i * 24 + 10, 1, 23, 6); } nfB('#3a2a3c', 0, 7, NYGW, 1);
+  },
+  market(c) {   /* the arcade floor of a night market: small square tiles over concrete, pipes and a gutter */
+    const A = c ? ['#6d8f98', '#a89a94', '#8a6a86'] : ['#98625e', '#a89a94', '#5a7f8a'];
+    nfB('#485266', 0, 0, NYGW, 64); for (let i = 0; i < 6; i++) nfB('rgba(16,16,44,.34)', i * 48 + 22, 14, 1, 50); nfB('rgba(16,16,44,.34)', 0, 31, NYGW, 1); nfB('rgba(16,16,44,.34)', 0, 63, NYGW, 1); nfB('rgba(200,220,255,.09)', 0, 32, NYGW, 1); for (let i = 0; i < 60; i++) nfB(i % 2 ? 'rgba(200,220,255,.08)' : 'rgba(16,16,44,.16)', nyGh(i, 1) * 53 % 252, 16 + nyGh(i, 7) % 46, 2 + i % 3, 1);
+    for (const x of [33, 161]) { nfB('#20243a', x, 17, 14, 9); nfB('#7a869c', x, 17, 14, 1); for (let i = 2; i < 13; i += 3) nfB('#5a667c', x + i, 18, 1, 8); }
+    for (const [x, q] of [[84, '#8a4a42'], [212, '#3a7478']]) { nfB('#20243a', x - 1, 14, 6, 50); nfB(q, x, 14, 4, 50); nfB('rgba(255,255,255,.22)', x + 1, 14, 1, 50); nfB('#20243a', x - 2, 26, 8, 3); nfB('#20243a', x - 2, 50, 8, 3); }
+    for (let i = 0; i < 32; i++) for (let r = 0; r < 2; r++) { const q = (i + r * 2) % 4; nfB(q === 0 ? A[0] : q === 2 ? A[2] : A[1], i * 8, 2 + r * 5, 7, 4); nfB('rgba(255,255,255,.16)', i * 8, 2 + r * 5, 7, 1); if (nyGh(i, r) % 4 === 0) nfB('rgba(20,14,50,.20)', i * 8, 2 + r * 5, 7, 4); }
+    nfB('rgba(24,18,54,.24)', 0, 2, NYGW, 11); nfB('#b9c0cc', 0, 0, NYGW, 1); nfB('#8792a4', 0, 1, NYGW, 1); nfB('#2c3248', 0, 12, NYGW, 2);
+  },
+  arcade() { NYSKIN.market(1); },
+  waves() {   /* the promenade's black and white stone waves, sand under it */
+    nfB('#b98f5c', 0, 0, NYGW, 64); for (let i = 0; i < 90; i++) { const x = nyGh(i, 3) * 41 % 250, y = 34 + nyGh(i, 8) % 29; nfB(i % 3 ? 'rgba(90,50,30,.20)' : 'rgba(255,236,190,.26)', x, y, 1 + i % 3, 1); } for (let x = 0; x < NYGW; x += 2) { const s = Math.round(Math.sin(x / NYGW * 6.2832 * 3) * 2); nfB('rgba(90,50,30,.13)', x, 45 + s, 2, 2); nfB('rgba(255,236,190,.16)', x, 57 - s, 2, 1); }
+    for (const [x, y] of [[40, 40], [150, 52], [214, 38]]) { nfB('#96724c', x, y + 1, 5, 2); nfB('#a8845c', x + 1, y, 3, 2); nfB('#cfa878', x + 1, y, 2, 1); }
+    for (let x = 0; x < NYGW; x++) for (let y = 3; y < 28; y++) { const v = (((y + Math.sin(x / 32 * 6.2832) * 4.4) % 13) + 13) % 13, k = nyGh(x >> 1, y >> 1) % 6; nfB(v < 6.5 ? (k ? '#403f56' : '#494862') : (k ? '#aba7a8' : '#9b979c'), x, y, 1, 1); }
+    nfB('#cfc4b0', 0, 0, NYGW, 3); nfB('#efe4cb', 0, 0, NYGW, 1); for (let i = 0; i < 16; i++) nfB('#8f8676', i * 16 + 5, 1, 1, 2); nfB('rgba(20,16,44,.34)', 0, 3, NYGW, 1); nfB('#7b6248', 0, 28, NYGW, 1); nfB('#94744f', 0, 29, NYGW, 2);
+  },
+  stairs() {   /* painted tiles, as on the famous steps, on a red clay wall */
+    nfB('#8e5444', 0, 0, NYGW, 64); nyBricks(24, 64, 16, 8, 'rgba(50,16,30,.36)', 6); const C = ['#3f6ea0', '#b98a3a', '#3f8a72', '#a84a4a', '#b8ae9c'];
+    for (let i = 0; i < 32; i++) for (let r = 0; r < 2; r++) { const x = i * 8, y = 5 + r * 8, q = nyGh(i, r + 20), c = C[(i + r * 2 + (q % 3 === 0 ? 1 : 0)) % 5], d = C[(i + r * 2 + 2 + q % 2) % 5]; nfB(c, x, y, 7, 7); if (q % 4 === 0) { nfB(d, x + 3, y, 1, 7); nfB(d, x, y + 3, 7, 1); } else if (q % 4 === 1) { nfB(d, x + 2, y + 1, 3, 5); nfB(d, x + 1, y + 2, 5, 3); nfB(c, x + 3, y + 3, 1, 1); } else if (q % 4 === 2) { nfB(d, x, y, 2, 2); nfB(d, x + 5, y, 2, 2); nfB(d, x, y + 5, 2, 2); nfB(d, x + 5, y + 5, 2, 2); } }
+    nfB('rgba(30,16,56,.26)', 0, 5, NYGW, 16); nfB('#5e3236', 0, 21, NYGW, 3); nfB('#c49a78', 0, 0, NYGW, 4); nfB('#ecc9a0', 0, 0, NYGW, 1); for (let i = 0; i < 16; i++) nfB('#8a6450', i * 16 + 11, 1, 1, 3); nfB('#5e3236', 0, 4, NYGW, 1);
+  },
+  subway() {   /* the sidewalk and its stone kerb; under it the white tiles of a subway station */
+    nfB('#565b74', 0, 0, NYGW, 64); nyBricks(16, 64, 10.6667, 5.3334, 'rgba(18,16,48,.36)', 8); nfB('#33485e', 0, 21, NYGW, 7); for (let i = 0; i < 64; i++) { nfB(['#a88a3e', '#3f7f8a', '#8a4a50', '#3f7f8a'][i % 4], i * 4 + 1, 23, 2, 3); }
+    for (const x of [49, 177]) { nfB('#1c1a30', x, 33, 14, 13); nfB('#8f7a48', x + 1, 34, 12, 11); for (let i = 1; i < 12; i += 3) nfB('#1c1a30', x + i + 2, 34, 1, 11); nfB('#1c1a30', x, 39, 14, 1); }   /* light behind a grating */
+    for (const x of [117, 229]) { nfB('#1c1a30', x - 1, 16, 7, 48); nfB('#6a4a4a', x, 16, 5, 48); nfB('#96706a', x + 1, 16, 1, 48); nfB('#1c1a30', x - 2, 50, 9, 4); nfB('#7a5654', x - 1, 51, 7, 2); }
+    nfB('#83879c', 0, 0, NYGW, 7); nfB('#bfc3d2', 0, 0, NYGW, 1); nfB('#9b9fb2', 0, 1, NYGW, 1); for (let i = 0; i < 8; i++) { nfB('#54586e', i * 32 + 15, 1, 1, 6); if (i % 3 === 1) nfB('rgba(24,20,54,.13)', i * 32 + 16, 1, 31, 6); } for (let i = 0; i < 30; i++) nfB('rgba(24,20,54,.18)', nyGh(i, 6) * 37 % 254, 2 + i % 4, 1 + i % 2, 1);
+    nfB('#2b2b42', 0, 7, NYGW, 1); nfB('#6d7086', 0, 8, NYGW, 7); nfB('#888ca2', 0, 8, NYGW, 1); for (let i = 0; i < 6; i++) nfB('#3e4058', i * 48 + 30, 8, 1, 7); nfB('#a88a3e', 72, 9, 34, 4); nfB('#a88a3e', 200, 9, 26, 4); nfB('#2b2b42', 0, 15, NYGW, 1);   /* (yellow paint: no parking) */
+  },
+  brown() {   /* the brownstone street */
+    nfB('#70454a', 0, 0, NYGW, 64); nyBricks(10, 64, 12.8, 5.4, 'rgba(30,10,34,.38)', 12); for (const x of [34, 162]) { nfB('#8f6a62', x - 2, 17, 16, 2); nfB('#241830', x, 19, 12, 10); nfB('#a0803e', x + 1, 20, 10, 8); for (let i = 3; i < 11; i += 3) nfB('#241830', x + i, 20, 1, 8); nfB('#8f6a62', x - 2, 29, 16, 2); }   /* a cellar window */
+    nfB('#8e7078', 0, 0, NYGW, 9); nfB('#ccb0ac', 0, 0, NYGW, 1); nfB('#a98a8c', 0, 1, NYGW, 1); for (let i = 0; i < 8; i++) { nfB('#5c444e', i * 32 + 20, 1, 1, 8); if (i % 2) nfB('rgba(30,14,40,.12)', i * 32 + 21, 1, 31, 8); } nfB('#6e525c', 0, 6, NYGW, 1); nfB('#341f34', 0, 9, NYGW, 2);
+  },
+  fort() {   /* the roofs under the fort: a blanket hangs over the edge */
+    nfB('#544a68', 0, 0, NYGW, 64); nyBricks(16, 64, 16, 8, 'rgba(16,10,40,.36)', 15); const C = ['#a8506a', '#4a6aa4', '#b08444', '#4a8a72', '#7a5a9c'];
+    for (let i = 0; i < 16; i++) { const x = i * 16, c = C[i % 5], h = 11 + (i % 3); nfB('#1f1834', x, 2, 16, h + 1); nfB(c, x, 2, 16, h - 1); nfB(c, x + 2, 2, 12, h); nfB('rgba(255,255,255,.16)', x, 2, 1, h - 1); for (let q = 1; q < 16; q += 4) nfB('rgba(255,244,224,.42)', x + q, h - 1, 2, 1); if (i % 2) { nfB('rgba(255,244,224,.30)', x + 7, 5, 2, 4); nfB('rgba(255,244,224,.30)', x + 6, 6, 4, 2); } else nfB('rgba(20,12,50,.16)', x, 6, 16, 2); }
+    nfB('#a89cba', 0, 0, NYGW, 2); nfB('#d8cce4', 0, 0, NYGW, 1);
+  },
+  page(c) {   /* the pages of the book: ruled lines, little pencil drawings, and deeper down the edges of all the pages */
+    nfB('#ddcba2', 0, 0, NYGW, 64); for (let y = 12; y < 32; y += 6) nfB('rgba(90,120,180,.24)', 0, y, NYGW, 1); nfB('rgba(200,80,90,.26)', 20, 8, 1, 24); nfB('rgba(200,80,90,.26)', 148, 8, 1, 24);
+    const N = 'rgba(96,74,84,.50)', E = (x, y, r) => { for (const [a, b, w, h] of r) nfB(N, x + a, y + b, w, h); };
+    E(35, 14, [[4, 0, 2, 3], [0, 3, 10, 2], [2, 5, 6, 2], [1, 7, 3, 3], [6, 7, 3, 3]]); E(83, 13, [[3, 0, 5, 1], [1, 1, 3, 2], [0, 3, 3, 6], [1, 9, 3, 2], [3, 11, 5, 1]]); E(114, 13, [[5, 0, 2, 1], [3, 1, 2, 1], [7, 1, 2, 1], [1, 2, 2, 1], [9, 2, 2, 1], [1, 3, 1, 9], [10, 3, 1, 9], [1, 12, 10, 1], [5, 8, 1, 4], [7, 8, 1, 4], [5, 7, 3, 1]]);
+    E(179, 14, [[1, 0, 3, 1], [6, 0, 3, 1], [0, 1, 1, 3], [4, 1, 2, 1], [9, 1, 1, 3], [1, 4, 1, 2], [8, 4, 1, 2], [2, 6, 2, 1], [6, 6, 2, 1], [4, 7, 2, 2]]); E(224, 13, [[0, 4, 8, 1], [0, 8, 8, 1], [0, 4, 1, 5], [7, 4, 5, 1], [11, 1, 1, 4], [12, 1, 3, 1], [14, 2, 1, 5], [8, 8, 6, 1], [1, 9, 1, 3], [6, 9, 1, 3], [12, 9, 1, 3]]);
+    for (let y = 32; y < 64; y += 2) { nfB('rgba(110,80,60,' + (y % 8 ? '.15' : '.32') + ')', 0, y, NYGW, 1); } for (let i = 0; i < 26; i++) nfB(i % 2 ? 'rgba(255,250,236,.30)' : 'rgba(110,80,60,.20)', nyGh(i, 5) * 29 % 240, 33 + (nyGh(i, 9) % 15) * 2, 8 + i % 12, 1);
+    for (const [x, q] of [[68, '#a86478'], [196, '#6484a8']]) { nfB('rgba(80,50,50,.30)', x + 1, 32, 8, 32); nfB(q, x, 32, 7, 32); nfB('rgba(255,255,255,.22)', x + 1, 32, 1, 32); }   /* ribbons to keep the place */
+    if (c) { nfB('#a9b4d6', 0, 0, NYGW, 8); for (let i = 0; i < 16; i++) { const h = 7 + nyGh(i, 3) % 4; nfB('rgba(80,70,110,.26)', i * 16 + 1, 4, 14, h + 1); nfB('#e6ebf6', i * 16, 0, 16, 5); nfB('#e6ebf6', i * 16 + 1, 4, 14, h - 2); nfB('#e6ebf6', i * 16 + 3, 4, 10, h); } nfB('#fbfcff', 0, 0, NYGW, 2); return; }
+    nfB('rgba(80,50,50,.24)', 0, 6, NYGW, 2); nfB('#efe6d2', 0, 0, NYGW, 6); nfB('#fffaf0', 0, 0, NYGW, 2); for (let i = 0; i < 32; i++) { nfB('#efe6d2', i * 8 + 1, 6, 6, 1); }
+  },
+  snowpage() { NYSKIN.page(1); },
+  roof() {   /* the top of a tall house: a ledge with a line of lamps, and the windows of who is still up */
+    nfB('#143f42', 0, 0, NYGW, 64); nyBricks(12, 64, 16, 8, 'rgba(2,16,24,.28)', 2); for (let i = 0; i < 16; i++) for (const y of [19, 38, 54]) { const q = nyGh(i, y); if (y === 54 && i % 2) continue; const h = y === 54 ? 7 : 9; nfB('#08222a', i * 16 + 4, y, 8, h); nfB(q % 4 === 0 ? '#a8904e' : q % 4 === 1 ? '#3c6a6a' : '#1a4a50', i * 16 + 5, y + 1, 6, h - 2); nfB('#08222a', i * 16 + 8, y, 1, h); }
+    nfB('#3a8a78', 0, 0, NYGW, 6); nfB('#7fd6b8', 0, 0, NYGW, 1); nfB('#4fa890', 0, 1, NYGW, 1); nfB('#0a2a2e', 0, 6, NYGW, 1); nfB('#25625c', 0, 7, NYGW, 4); nfB('#08222a', 0, 11, NYGW, 1); for (let i = 0; i < 16; i++) { nfB('#1c4e4c', i * 16 + 15, 1, 1, 5); nfB(i % 4 === 1 ? '#c8a85a' : '#38786c', i * 16 + 7, 8, 2, 2); }
+  },
+  board() {   /* the great machine: roads of copper, chips, little lights */
+    nfB('#0f4238', 0, 0, NYGW, 64); const G = '#2f8468', Y = '#8f7a3c', W1 = (c, p) => { for (let i = 1; i < p.length; i++) { const [a, b] = p[i - 1], [u, v] = p[i]; nfB(c, Math.min(a, u), Math.min(b, v), Math.abs(u - a) + 1, Math.abs(v - b) + 1); } for (const [a, b] of [p[0], p[p.length - 1]]) { nfB(c, a - 1, b - 1, 3, 3); nfB('#08241f', a, b, 1, 1); } };
+    W1(G, [[8, 14], [8, 26], [60, 26], [60, 14]]); W1(Y, [[20, 14], [20, 21], [46, 21]]); W1(G, [[76, 28], [118, 28], [118, 15]]); W1(Y, [[98, 14], [98, 22], [84, 22]]); W1(G, [[150, 14], [150, 27], [190, 27]]); W1(Y, [[214, 14], [214, 24], [248, 24]]); W1(G, [[200, 18], [228, 18]]);
+    for (const y of [36, 47, 58]) nfB(G, 0, y, NYGW, 1); nfB(Y, 0, 41, NYGW, 1); nfB(Y, 0, 53, NYGW, 1); for (let i = 0; i < 9; i++) { const x = nyGh(i, 4) * 23 % 246; nfB('#1d5a4a', x, 36 + (i % 3) * 11, 5, 5); nfB(i % 2 ? Y : G, x + 1, 37 + (i % 3) * 11, 3, 3); }
+    for (const [x, y, w] of [[132, 13, 12], [30, 38, 26], [166, 37, 34]]) { for (let i = 1; i < w; i += 3) { nfB('#8f9a94', x + i, y - 2, 1, 16); } nfB('#081a20', x, y, w, 12); nfB('#22343c', x + 1, y + 1, w - 2, 1); nfB('#3a8a78', x + 3, y + 5, 3, 1); nfB('#3a8a78', x + 3, y + 7, Math.max(3, w - 14), 1); }
+    nfB('#35967c', 0, 0, NYGW, 6); nfB('#86e4c4', 0, 0, NYGW, 1); nfB('#49b092', 0, 1, NYGW, 1); nfB('#0a2a26', 0, 6, NYGW, 1); nfB('#1b5e4e', 0, 7, NYGW, 3); nfB('#0a2a26', 0, 10, NYGW, 1); for (let i = 0; i < 32; i++) { nfB(i % 8 === 3 ? '#c8a85a' : '#2b7a64', i * 8 + 2, 7, 4, 3); if (i % 2) nfB('#24705c', i * 8 + 4, 3, 2, 2); }
+  },
+  cobble(c) {   /* round cobbles over old, crooked stones */
+    nfB(c === 2 ? '#4e4c62' : '#565a6c', 0, 0, NYGW, 64); for (let r = 0, y = 12; y < 64; r++) { const h = y < 32 ? [10, 10][r] || 10 : 8 + (r % 2) * 0; let x = -(r * 11 % 17); for (let i = 0; x < NYGW; i++) { const w = 13 + nyGh(i, r + 30) % 14, q = nyGh(i, r + 60) % 6; nfB(q === 0 ? 'rgba(255,230,210,.13)' : q === 1 ? 'rgba(12,12,40,.18)' : q === 2 ? 'rgba(150,120,110,.16)' : 'rgba(255,255,255,.04)', x + 1, y + 1, w - 1, h - 1); nfB('rgba(255,255,255,.10)', x + 2, y + 1, w - 3, 1); nfB('rgba(12,12,40,.40)', x, y + 1, 1, h - 1); if (q === 3) nfB('rgba(110,150,90,.36)', x + 2, y + h - 1, 5, 1); x += w; } nfB('rgba(12,12,40,.40)', 0, y, NYGW, 1); y += h; }
+    if (c !== 2) for (const x of [65, 193]) { nfB('#23243a', x, 15, 14, 14); nfB('#23243a', x + 2, 13, 10, 2); nfB(c ? '#7f6c44' : '#a08444', x + 2, 16, 10, 12); nfB('#23243a', x + 6, 14, 1, 14); nfB('#23243a', x + 2, 21, 10, 1); }   /* a low window with a light in it */
+    if (c) { nfB('#34402f', 0, 7, NYGW, 3); nfB('#587c4e', 0, 0, NYGW, 7); nfB('#a3c480', 0, 0, NYGW, 1); nfB('#6f9660', 0, 1, NYGW, 1); for (let i = 0; i < 64; i++) { const q = nyGh(i, 11); nfB('#587c4e', i * 4, 7, 2 + q % 2, 1 + q % 3); if (q % 4 === 0) nfB('#456840', i * 4 + 1, 3 + q % 3, 2, 1); if (c === 2 && q % 9 === 0) nfB('#8d6a9e', i * 4 + 1, 3, 2, 2); } return; }
+    nfB('#2c2e42', 0, 1, NYGW, 11); for (let i = 0; i < 32; i++) { const x = i * 8, q = nyGh(i, 13), A = ['#7d8093', '#8a8a98', '#737489', '#857f88'][q % 4]; nfB(A, x, 1, 7, 5); nfB('rgba(255,255,255,.20)', x + 1, 1, 5, 1); nfB('rgba(12,12,40,.20)', x, 5, 7, 1); nfB('#5f6176', x - 4, 7, 7, 4); nfB('rgba(255,255,255,.10)', x - 3, 7, 5, 1); if (q % 7 === 0) nfB('#6a8a58', x + 6, 3, 3, 2); if (q % 5 === 0) nfB('#587c4e', x + 1, 6, 4, 1); } nfB('#a9abb9', 0, 0, NYGW, 1);
+  },
+  bridge() { NYSKIN.cobble(1); },
+  crag() { NYSKIN.cobble(2); },
+  clocks() {   /* big square tiles, some of them with a clock that is wrong */
+    for (let r = 0; r < 4; r++) for (let i = 0; i < 16; i++) { const x = i * 16, y = r * 16, q = nyGh(i, r + 40), c = (i + r) & 1; nfB(c ? '#2c5650' : '#43386a', x, y, 16, 16); nfB('rgba(200,255,230,.10)', x, y, 16, 1); nfB('rgba(200,255,230,.07)', x, y, 1, 16); nfB('rgba(6,8,30,.34)', x, y + 15, 16, 1); nfB('rgba(6,8,30,.34)', x + 15, y, 1, 16);
+      if (r && q % 7 === 0) { nfB('#141c30', x + 4, y + 2, 7, 11); nfB('#141c30', x + 2, y + 4, 11, 7); nfB('#6f8c80', x + 4, y + 3, 7, 9); nfB('#6f8c80', x + 3, y + 4, 9, 7); nfB('#141c30', x + 7, y + 7, 1, 1); if ((i + r) % 3) { nfB('#141c30', x + 7, y + 4, 1, 4); nfB('#141c30', x + 7, y + 7, 3, 1); } else { nfB('#141c30', x + 4, y + 7, 4, 1); nfB('#141c30', x + 7, y + 7, 1, 4); } }
+      else if (r && q % 6 === 1) { nfB('rgba(150,230,190,.22)', x + 6, y + 3, 3, 9); nfB('rgba(150,230,190,.22)', x + 3, y + 6, 9, 3); nfB('rgba(150,230,190,.22)', x + 4, y + 4, 7, 7); nfB(c ? '#2c5650' : '#43386a', x + 6, y + 6, 3, 3); } }
+    nfB('#4a9f80', 0, 0, NYGW, 6); nfB('#9ff0c8', 0, 0, NYGW, 1); nfB('#62bd98', 0, 1, NYGW, 1); for (let i = 0; i < 32; i++) nfB('#357a64', i * 8 + 7, 2, 1, i % 2 ? 2 : 4); nfB('#1a2c3c', 0, 6, NYGW, 2);
+  }
+};
+const nySkinPic = (n) => picKeep('nysk' + n, NYGW, 64, () => NYSKIN[n]());
+const nyZone = (tx) => { const A = L.areas; if (L.w === 12) return L.nyGz || 0; if (!A) return 0; for (let i = 0; i < 2; i++) if (A[i] && tx < A[i].to) return i; return A[2] ? 2 : 0; };   /* which of the three places (12 wide: the little picture of the deep earth) */
+/* one block, or one piece of a hill */
+function nyGround(th, t, tx, ty, x, y) {
+  const sl = isSlope(t); if (!sl && t !== 1) return false;
+  const im = nySkinPic(th.nysk[nyZone(tx)] || th.nysk[0]), sx = ((tx % 16) + 16) % 16 * T, F = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
+  if (sl) { for (let q = 0; q < T; q++) { const h = slopeColH(tx, ty, t, q); if (h > 0) ctx.drawImage(im, sx + q, 0, 1, h, x + q, y + T - h, 1, h); } return true; }
+  const o = tileAt(tx, ty - 1); if (isSlope(o)) { for (let q = 0; q < T; q++) ctx.drawImage(im, sx + q, slopeColH(tx, ty - 1, o, q), 1, T, x + q, y, 1, T); }
+  else if (isSlope(tileAt(tx, ty - 2))) { const o2 = tileAt(tx, ty - 2); for (let q = 0; q < T; q++) ctx.drawImage(im, sx + q, T + slopeColH(tx, ty - 2, o2, q), 1, T, x + q, y, 1, T); }
+  else { let d = 0; while (d < 2 && xFilled(tx, ty - 1 - d)) d++; ctx.drawImage(im, sx, (d < 2 ? d : 2 + (ty & 1)) * T, T, T, x, y, T, T); }
+  if (!xFilled(tx - 1, ty)) { F('rgba(255,244,224,.16)', 0, 1, 1, T - 1); F('rgba(255,244,224,.06)', 1, 1, 1, T - 1); }
+  if (!xFilled(tx + 1, ty)) { F('rgba(8,6,30,.34)', T - 1, 0, 1, T); F('rgba(8,6,30,.16)', T - 3, 1, 2, T - 1); }
+  if (!xFilled(tx, ty + 1)) F('rgba(8,6,30,.36)', 0, T - 2, T, 2);
+  return true;
+}
+/* ---- WHAT IS DOWN IN THE GAPS: harbour, canal, sea, the subway, a sea of cut paper, the river. (The two glitch places keep their glitch) ---- */
+const NYPITS = {
+  440: ['#1b55a0', '#133c78', '#e6f7ff', ['#7fb4e8', '#ffd98a']], 441: ['#1d5a72', '#123a58', '#c8f4ec', ['#ff8a5a', '#ffd84a']], 442: ['#1f66b4', '#174f96', '#f4ffff', ['#a8ecf4', '#ffffff']],
+  443: ['#15121f', '#0c0a16', '#aeb4cc', ['#ffb03a', '#e85a4a']], 444: ['#4f8fd0', '#356fb0', '#ffffff', ['#bfe0ff', '#ffffff']], 446: ['#27506e', '#1a3854', '#dcecf4', ['#ffd98a', '#9cc0d4']]
+};
+const NYPIT = {
+  443() {   /* the tracks under the street: posts, sleepers, two rails, a red lamp */
+    for (let i = 0; i < 16; i++) { nfB('#1f1b2e', i * 8, 0, 7, 3); nfB('#1f1b2e', i * 8 - 4, 4, 7, 3); } for (const x of [22, 86]) { nfB('#3a3650', x, 0, 8, 36); nfB('#5a5674', x, 0, 2, 36); nfB('#242036', x + 6, 0, 2, 36); for (let i = 3; i < 36; i += 6) nfB('#6e6a88', x + 3, i, 1, 1); }
+    nfB('#262032', 0, 18, 128, 18); for (let i = 0; i < 13; i++) nfB('#4a3830', i * 10, 20, 5, 3); nfB('#8c90a8', 0, 19, 128, 1); nfB('#8c90a8', 0, 24, 128, 1); nfB('#50546c', 0, 25, 128, 1); for (const x of [54, 118]) { nfB('#5a1a24', x - 2, 8, 7, 7); nfB('#e8484a', x, 10, 3, 3); }
+  },
+  444() {   /* two rows of paper waves */
+    for (const [y, c, s] of [[7, '#6fb0e4', 0], [17, '#356fb0', 8]]) for (let i = -1; i < 9; i++) { const x = i * 16 + s; nfB('#ffffff', x + 3, y - 1, 10, 1); nfB('#ffffff', x + 1, y, 14, 1); nfB('#ffffff', x, y + 1, 16, 2); nfB(c, x + 3, y, 10, 1); nfB(c, x + 1, y + 1, 14, 2); nfB(c, x, y + 3, 16, 36); }
+  }
+};
+function nyPit(Z, x0, x1, ox) {   /* draws one gap; false: the old look */
+  const k = L.th && L.th.skyKey, C = NYPITS[k]; if (!C || Z.look !== 'tide') return false;
+  const top = Z.y0 + 4, w = x1 - x0, bot = deepTo(Z.y1) + 8, dry = k === 443;
+  const im = picKeep('nypit' + k, 128, 36, () => { nfB(C[0], 0, 0, 128, 36); if (NYPIT[k]) { NYPIT[k](); return; } for (let y = 8; y < 36; y++) { nfB(C[1], 0, y, 128, y > 20 || y % 3 === 0 || y > 13 && y % 3 === 1 ? 1 : 0); } for (let i = 0; i < 26; i++) { const x = nyGh(i, 1) * 31 % 124, y = 4 + nyGh(i, 2) % 28; nfB(i % 7 === 0 ? C[3][1] : C[3][0], x, y, 3 + i % 6, 1); } nfB('rgba(4,6,30,.16)', 0, 20, 128, 16); });
+  if (bot > top + 36) nfB(dry ? '#0c0a16' : C[1], x0, top + 36, w, bot - top - 36);
+  const go = dry || k === 444 ? 0 : frame >> 3; for (let x = x0; x < x1;) { const s = (((x + ox + go) % 128) + 128) % 128, n = Math.min(128 - s, x1 - x); ctx.drawImage(im, s, 0, n, 36, x, top, n, 36); x += n; }
+  deepShade(x0, w, Z.y1);
+  if (dry) {   /* warm air comes up, and yellow and black boards on both sides say: mind the gap */
+    for (let x = x0 - (x0 + ox) % 6; x < x1; x += 6) { const q = Math.sin((x + ox) / 11 + frame / 40), h = 2 + Math.round(q * 1.5 + 1.5), a = Math.max(x, x0); nfB('rgba(190,196,220,.26)', a, top - h, Math.min(x + 6, x1) - a, h + 2); }
+    for (const e of [Z.x0 - ox, Z.x1 - ox - 3]) if (e > -4 && e < W) for (let y = Z.y0 - 10, i = 0; y < bot; y += 4, i++) nfB(i % 2 ? '#1a1622' : '#d8a02e', e, y, 3, 4);
+  } else for (let x = x0; x < x1; x += 4) { const q = Math.round(Math.sin((x + ox) / 6 + frame / 7) * 1.5); ctx.fillStyle = C[2]; ctx.fillRect(x, top + q, Math.min(4, x1 - x), 2); }
+  return true;
+}
+/* ---- SMALL THINGS AT THE BACK OF THE STREET: painted once, a little dark, behind everybody. [width, height, picture] ---- */
+const NYO = '#17132a', NYPROP = {
+  bollards: [44, 15, () => { for (const x of [2, 34]) { nfB(NYO, x, 2, 8, 13); nfB(NYO, x - 1, 1, 10, 5); nfB('#5a6076', x + 1, 3, 6, 12); nfB('#848aa0', x, 2, 8, 3); nfB('#a8aec0', x + 1, 2, 3, 1); nfB('#c8b070', x + 1, 7, 6, 2); } for (let x = 10; x < 34; x++) { const y = 8 + Math.round(Math.sin((x - 10) / 24 * 3.1416) * 5); nfB(x % 3 ? '#a08858' : '#6e5a3a', x, y, 1, 2); } }],
+  buoy: [17, 32, () => { nfB(NYO, 7, 0, 4, 32); nfB('#6a5644', 8, 1, 2, 31); const D = (c, r) => { for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y + r * 0.8)); nfB(c, 8.5 - w, 12 + y, w * 2, 1); } }; D(NYO, 8); D('#c8564e', 7); for (const [a, b, w, h] of [[6, 5, 5, 4], [6, 16, 5, 4], [1, 10, 4, 5], [12, 10, 4, 5]]) nfB('#ddd6cc', a, b, w, h); D(NYO, 3); D('#4a4e78', 2); }],
+  ropes: [20, 9, () => { for (let r = 0; r < 3; r++) { nfB(NYO, 1 + r, 6 - r * 3, 18 - r * 2, 3); nfB('#a08858', 2 + r, 6 - r * 3, 16 - r * 2, 2); for (let x = 3 + r; x < 17 - r; x += 3) nfB('#6e5a3a', x, 6 - r * 3, 1, 2); } }],
+  pot: [15, 24, () => { for (const [x, y, w, h] of [[6, 2, 3, 14], [2, 6, 3, 8], [10, 5, 3, 9], [3, 10, 9, 5], [0, 4, 3, 4], [12, 3, 3, 4]]) nfB('#2f6a50', x, y, w, h); for (const [x, y] of [[7, 2], [2, 6], [11, 5], [4, 11], [9, 11]]) nfB('#58987a', x, y, 1, 4); nfB(NYO, 2, 15, 11, 9); nfB('#a0604a', 3, 16, 9, 8); nfB('#c07c60', 2, 15, 11, 2); }],
+  bike: [31, 20, () => { const D = (x) => { for (const [c, r] of [[NYO, 6], ['#8a90a8', 5]]) { ctx.strokeStyle = c; ctx.lineWidth = c === NYO ? 2.4 : 1; ctx.beginPath(); ctx.arc(x, 13.5, 5.4, 0, 6.284); ctx.stroke(); } nfB('#8a90a8', x - 0.5, 13, 1, 1); }; D(7); D(24); ctx.strokeStyle = '#4e9a94'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(7, 13); ctx.lineTo(11, 6); ctx.lineTo(21, 6); ctx.lineTo(15, 13); ctx.lineTo(7, 13); ctx.moveTo(15, 13); ctx.lineTo(10.5, 4); ctx.moveTo(24, 13); ctx.lineTo(20.5, 3); ctx.stroke(); nfB(NYO, 8, 3, 6, 2); nfB(NYO, 18, 2, 5, 1.5); nfB('#a08858', 23, 4, 6, 5); }],
+  scooter: [31, 22, () => { nfB(NYO, 2, 9, 14, 3); nfB(NYO, 1, 11, 26, 7); nfB(NYO, 21, 2, 4, 14); nfB('#4a98a0', 2, 12, 12, 5); nfB('#7cc4c4', 3, 12, 9, 1); nfB('#4a98a0', 13, 15, 10, 2); nfB('#4a98a0', 22, 5, 3, 11); nfB('#5a3a44', 3, 9, 12, 2); nfB(NYO, 18, 2, 7, 2); nfB('#f0d890', 25, 5, 2, 3); nfB('#c05a50', 0, 12, 2, 2); for (const x of [6, 25]) { nfB(NYO, x - 4, 15, 8, 7); nfB(NYO, x - 3, 14, 6, 8); nfB('#8a90a8', x - 1, 17, 2, 2); } }],
+  lantern: [17, 44, () => { nfB(NYO, 3, 2, 3, 42); nfB('#5a4a60', 4, 3, 1, 41); nfB(NYO, 3, 2, 11, 2); nfB(NYO, 11, 4, 1, 3); nfB(NYO, 7, 7, 9, 11); nfB(NYO, 6, 9, 11, 7); nfB('#b8443e', 7, 9, 9, 7); nfB('#b8443e', 8, 8, 7, 9); nfB('#e88a5a', 9, 9, 2, 7); nfB('#d8a84e', 9, 7, 5, 1); nfB('#d8a84e', 9, 17, 5, 1); nfB('#d8a84e', 11, 18, 1, 5); nfB(NYO, 1, 41, 7, 3); }],
+  steamer: [17, 25, () => { ctx.fillStyle = 'rgba(214,220,240,.20)'; for (const [x, y, r] of [[8, 9, 4], [11, 5, 3], [7, 2, 2]]) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.284); ctx.fill(); } nfB(NYO, 5, 10, 7, 3); nfB('#b89058', 6, 11, 5, 2); for (let r = 0; r < 2; r++) { nfB(NYO, 1, 13 + r * 5, 15, 5); nfB('#b89058', 2, 13 + r * 5, 13, 4); nfB('#8a6840', 2, 16 + r * 5, 13, 1); } nfB(NYO, 3, 23, 2, 2); nfB(NYO, 12, 23, 2, 2); }],
+  palm: [31, 42, () => { for (let y = 12; y < 42; y++) { const x = 14 + Math.round(Math.sin(y / 14) * 2); nfB(NYO, x - 1, y, 5, 1); nfB(y % 4 ? '#7a5a48' : '#54403a', x, y, 3, 1); } for (const [a, b, c, d] of [[15, 12, 2, 14], [15, 12, 28, 15], [15, 11, 5, 4], [15, 11, 26, 5], [15, 11, 15, 2]]) for (const [col, lw] of [['#17332e', 5], ['#2f7a58', 3]]) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(a, b); ctx.quadraticCurveTo((a + c) / 2, Math.min(b, d) - 4, c, d); ctx.stroke(); } nfB('#8a5a44', 13, 12, 3, 3); }],
+  parasol: [27, 32, () => { nfB(NYO, 12, 6, 3, 26); nfB('#c8c0b8', 13, 6, 1, 26); const V = (y) => Math.round(Math.sqrt(1 - (1 - (y + 1) / 9.4) ** 2) * 13); for (let y = 0; y < 9; y++) nfB(NYO, 13 - V(y), y, V(y) * 2 + 1, 2); for (let y = 0; y < 8; y++) { const w = V(y); for (let x = -w + 1; x < w; x++) nfB(Math.floor((x / Math.max(1, w) + 1) * 2.5) % 2 ? '#d8d0c4' : '#c06a4e', 13 + x, y + 1, 1, 1); } }],
+  surf: [11, 36, () => { for (let y = 0; y < 34; y++) { const w = Math.round(Math.sin(Math.min(1, (y + 2) / 24) * 1.57) * 4.4); nfB(NYO, 5 - w, y, w * 2 + 1, 1); if (y > 0) nfB('#c8a04e', 6 - w, y, w * 2 - 1, 1); } nfB('#ece2cc', 5, 3, 1, 31); nfB('#3a8a8e', 2, 14, 7, 2); nfB('#3a8a8e', 2, 18, 7, 1); nfB(NYO, 1, 34, 9, 2); }],
+  castle: [23, 15, () => { const S = '#c89e68', D = '#98734a'; nfB(D, 0, 12, 23, 3); for (const [x, y, w] of [[2, 5, 5], [16, 5, 5], [8, 1, 7]]) { nfB(S, x, y + 2, w, 13 - y); for (let i = 0; i < w; i += 2) nfB(S, x + i, y, 1, 2); nfB(D, x + w - 1, y + 2, 1, 11 - y); } nfB(S, 5, 8, 12, 6); nfB('#5a4038', 10, 10, 3, 5); }],
+  hydrant: [13, 19, () => { nfB(NYO, 2, 3, 9, 16); nfB(NYO, 0, 8, 13, 5); nfB(NYO, 4, 0, 5, 4); nfB('#a8443e', 3, 5, 7, 13); nfB('#a8443e', 1, 9, 11, 3); nfB('#c8645a', 3, 4, 7, 2); nfB('#c8645a', 5, 1, 3, 2); nfB('#d88a7a', 4, 6, 1, 11); nfB('#8a90a8', 5, 9, 3, 3); nfB(NYO, 1, 17, 11, 2); nfB('#8a3834', 2, 17, 9, 1); }],
+  steam: [27, 46, () => { for (const [x, y, r, a] of [[13, 21, 5, 0.26], [15, 14, 6, 0.2], [11, 8, 6, 0.13], [16, 4, 4, 0.08]]) { ctx.fillStyle = 'rgba(214,220,240,' + a + ')'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.284); ctx.fill(); } nfB(NYO, 8, 22, 11, 24); for (let i = 0; i < 4; i++) { nfB('#c87842', 9, 23 + i * 6, 9, 3); nfB('#d4ccc6', 9, 26 + i * 6, 9, 3); } nfB('rgba(20,14,40,.28)', 15, 23, 3, 23); nfB(NYO, 5, 43, 17, 3); nfB('#5a6076', 6, 44, 15, 2); }],
+  mail: [17, 25, () => { nfB(NYO, 1, 2, 15, 20); nfB(NYO, 3, 0, 11, 3); nfB(NYO, 2, 21, 3, 4); nfB(NYO, 12, 21, 3, 4); nfB('#38568c', 2, 3, 13, 18); nfB('#38568c', 4, 1, 9, 2); nfB('#6080b4', 4, 1, 9, 1); nfB(NYO, 4, 6, 9, 2); nfB('#d4ccc6', 6, 11, 5, 4); nfB('#a8443e', 6, 13, 5, 1); }],
+  pencils: [21, 28, () => { for (const [x, y, c, d] of [[3, 6, '#c86a72', '#e09aa0'], [8, 1, '#5a92c4', '#92bce0'], [13, 4, '#d0a850', '#ecd08a']]) { nfB('#fff8ea', x - 1, y + 2, 6, 24); nfB('#fff8ea', x, y - 1, 4, 3); nfB(c, x, y + 5, 4, 20); nfB(d, x, y + 5, 1, 20); nfB('#e8cfa4', x, y + 2, 4, 3); nfB('#e8cfa4', x + 1, y + 1, 2, 1); nfB('#5a4a5a', x + 1, y, 2, 1); } nfB('#fff8ea', 0, 15, 20, 13); nfB('#8fae86', 1, 16, 18, 12); nfB('#b2cba8', 1, 16, 18, 2); }],
+  wheel: [19, 34, () => { nfB('#fff8ea', 8, 9, 3, 25); nfB('#b08a6a', 9, 10, 1, 24); for (const [a, b, c, d, e, f, q] of [[9, 9, 9, 0, 17, 3, '#d88a98'], [9, 9, 18, 9, 15, 17, '#e0b868'], [9, 9, 9, 18, 1, 15, '#7aa8d0'], [9, 9, 0, 9, 3, 1, '#8fbf92']]) { nyPoly(q, a, b, c, d, e, f); ctx.strokeStyle = '#fff8ea'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(c, d); ctx.lineTo(e, f); ctx.lineTo(a, b); ctx.stroke(); } nfB('#fff8ea', 8, 8, 3, 3); }],
+  flowers: [23, 21, () => { for (const [x, y, c] of [[5, 6, '#d88a98'], [12, 2, '#e0b868'], [18, 7, '#9a8ac8']]) { nfB('#7a9c70', x, y + 3, 1, 18 - y); nfB('#fff8ea', x - 3, y - 2, 7, 6); nfB('#fff8ea', x - 2, y - 3, 5, 8); nfB(c, x - 2, y - 1, 5, 4); nfB(c, x - 1, y - 2, 3, 6); nfB('#fff8ea', x, y, 1, 1); } nfB('#7a9c70', 8, 14, 3, 2); nfB('#7a9c70', 14, 16, 3, 2); }],
+  aerial: [19, 38, () => { nfB('#0a2430', 8, 2, 3, 36); nfB('#4a8a8c', 9, 3, 1, 35); for (const [y, w] of [[5, 5], [10, 7], [15, 9]]) { nfB('#0a2430', 9 - w, y - 1, w * 2 + 1, 3); nfB('#4a8a8c', 10 - w, y, w * 2 - 1, 1); } nfB('#c85a62', 8, 0, 3, 3); nfB('#0a2430', 4, 35, 11, 3); }],
+  dish: [23, 27, () => { nfB('#0a2430', 9, 12, 4, 15); nfB('#4a8a8c', 10, 13, 1, 13); nfB('#0a2430', 5, 24, 12, 3); for (const [c, g] of [['#0a2430', 1.4], ['#5a9a98', 0]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(10, 10, 10 + g, 5 + g, 0.9, 0, 6.284); ctx.fill(); } ctx.fillStyle = '#2c6068'; ctx.beginPath(); ctx.ellipse(11.4, 9, 7, 3, 0.9, 0, 6.284); ctx.fill(); nfB('#0a2430', 12, 6, 7, 1); nfB('#c85a62', 18, 5, 3, 3); }],
+  coil: [21, 21, () => { nfB('#061a22', 5, 5, 11, 16); for (let i = 0; i < 4; i++) { nfB('#a87a3e', 4, 7 + i * 3, 13, 2); nfB('#d0a860', 5, 7 + i * 3, 4, 1); } nfB('#1f4a50', 7, 1, 7, 5); nfB('#8ae0c8', 8, 1, 5, 1); nfB('#061a22', 2, 19, 17, 2); }],
+  thistles: [21, 23, () => { for (const [x, y] of [[4, 6], [10, 0], [16, 8]]) { nfB('#3e6246', x, y + 5, 1, 18 - y); nfB('#3e6246', x - 2, y + 11, 2, 1); nfB('#3e6246', x + 1, y + 9, 2, 1); nfB('#4e7650', x - 1, y + 4, 3, 3); nfB('#7a5c96', x - 2, y + 2, 5, 2); nfB('#9a7cb4', x - 2, y, 1, 2); nfB('#9a7cb4', x, y, 1, 2); nfB('#9a7cb4', x + 2, y, 1, 2); } }],
+  dyke: [35, 11, () => { for (let r = 0; r < 3; r++) for (let i = 0; i < 5 - r; i++) { const x = 1 + i * 7 + r * 4 + nyGh(i, r + 70) % 2, q = nyGh(i, r + 80), y = 8 - r * 3 - q % 2; nfB(NYO, x - 1, y - 1, 8, 5); nfB(['#585a70', '#4e5066', '#625e6e'][q % 3], x, y, 6, 3); if (r === 2 || q % 5 === 0) nfB('#5e8252', x + 1, y - 1, 3, 1); } }],
+  tartan: [21, 42, () => { nfB(NYO, 2, 0, 3, 42); nfB('#6a5a58', 3, 1, 1, 41); nfB(NYO, 2, 2, 18, 2); nfB(NYO, 6, 4, 14, 22); nfB('#8e3a48', 7, 4, 12, 20); for (const x of [9, 15]) nfB('rgba(30,60,70,.75)', x, 4, 2, 20); for (const y of [7, 14, 21]) nfB('rgba(30,60,70,.75)', 7, y, 12, 2); nfB('#c0a058', 12, 4, 1, 20); for (const y of [11, 18]) nfB('#c0a058', 7, y, 12, 1); for (let x = 7; x < 19; x += 2) nfB('#8e3a48', x, 24, 1, 2); nfB(NYO, 0, 39, 7, 3); }],
+  gear: [23, 22, () => { const c = '#7a6448'; for (const [k, g] of [[NYO, 1], [c, 0]]) { for (let i = 0; i < 8; i++) { const a = i * 0.7854 + 0.3; nfB(k, 11 + Math.cos(a) * 9 - 2 - g, 12 + Math.sin(a) * 9 - 2 - g, 4 + g * 2, 4 + g * 2); } ctx.fillStyle = k; ctx.beginPath(); ctx.arc(11, 12, 8 + g, 0, 6.284); ctx.fill(); } nfB('#9a825e', 6, 6, 7, 1); ctx.fillStyle = '#2a2440'; ctx.beginPath(); ctx.arc(11, 12, 3, 0, 6.284); ctx.fill(); }],
+  glass: [17, 26, () => { nfB(NYO, 0, 0, 17, 4); nfB(NYO, 0, 22, 17, 4); nfB('#8a6a44', 1, 1, 15, 2); nfB('#8a6a44', 1, 23, 15, 2); for (let y = 4; y < 22; y++) { const w = 1 + Math.round(Math.abs(y - 12.5) / 9 * 5); nfB('#4a7a78', 8 - w, y, w * 2 + 1, 1); if (y > 7 && y < 13 || y > 17) nfB('#c0a058', 9 - w, y, w * 2 - 1, 1); } nfB('#c0a058', 8, 12, 1, 8); nfB('#6a5236', 1, 4, 1, 18); nfB('#6a5236', 15, 4, 1, 18); }]
+};
+const NYSET = {
+  440: [['bollards', 'buoy', 'ropes'], ['pot', 'bike'], ['bollards', 'ropes', 'buoy']], 441: [['lantern', 'scooter', 'steamer'], ['scooter', 'pot', 'lantern'], ['lantern', 'steamer', 'scooter']],
+  442: [['palm', 'parasol', 'castle', 'surf'], ['surf', 'palm', 'bollards'], ['pot', 'parasol', 'palm']], 443: [['hydrant', 'steam', 'mail'], ['pot', 'hydrant', 'mail'], ['steam', 'aerial', 'pot']],
+  444: [['pencils', 'flowers', 'wheel'], ['flowers', 'wheel', 'pencils'], ['wheel', 'pencils', 'wheel']], 445: [['aerial', 'dish', 'aerial'], ['coil', 'dish', 'coil'], ['dish', 'coil', 'aerial']],
+  446: [['tartan', 'thistles', 'dyke'], ['thistles', 'dyke', 'tartan'], ['dyke', 'thistles', 'tartan']], 447: [['glass', 'gear', 'coil'], ['gear', 'glass'], ['coil', 'glass', 'gear']]
+};
+/* where they stand: found once a level, on flat ground, never by a gap, a gate, a flag, a present, a toy, a ladder or in the big room */
+function nyPlaces(k) {
+  const busy = new Uint8Array(L.w), no = (a, b) => { for (let c = Math.max(0, Math.floor(a)); c <= b && c < L.w; c++) busy[c] = 1; }, up = L.up | 0, S = L.s2 || {}, S0 = NYSET[k], out = [];
+  no(0, 5); no((L.arena ? L.arena.gateL : L.areas[L.areas.length - 1].to - 14) - 3, L.w); for (const a of L.areas) no(a.to - 5, a.to + 3);
+  for (const c of S.cps || []) no(c.x / T - 2, c.x / T + 3); for (const Z of S.hazards || []) no(Z.x0 / T - 1, Z.x1 / T); for (const c of S.climbs || []) no(c.x / T - 2, c.x / T + 2);
+  for (const t of L.tw && L.tw.t4 || []) { const w = t.w || t.o && t.o.w || 4, c = t.x / T; no(c - 1, c + (w > 60 ? w / T : w) + 1); }
+  for (let y = -up; y < ROWS; y++) for (let c = 0; c < L.w; c++) { const v = tileAt(c, y); if (v === 3 || v === 6) no(c - 1, c + 1); }
+  const top = (c) => { let y = ROWS - 1; if (tileAt(c, y) !== 1) return -99; while (y > -up && tileAt(c, y - 1) === 1) y--; return isSlope(tileAt(c, y - 1)) ? -99 : y; };
+  let n = 0;
+  for (let c = 6, last = -99; c < L.w - 6; c++) {
+    if (c - last < 6 + nyGh(last + 200, 5) % 5) continue; const z = nyZone(c), kind = S0[z][n % S0[z].length], w = Math.ceil(NYPROP[kind][0] / T) + 1, y = top(c); let ok = y > -99;
+    for (let q = c; q < c + w && ok; q++) ok = !busy[q] && top(q) === y && !tileAt(q, y - 1) && !tileAt(q, y - 2) && !tileAt(q, y - 3); if (!ok) continue;
+    out.push([c * T + 6, y * T, kind]); n++; last = c + w;
+  }
+  return out;
+}
+function nyProps(th) {   /* right before the blocks are drawn */
+  const k = th.skyKey; if (L.nyPr === undefined) { L.nyPr = L.areas && NYSET[k] ? nyPlaces(k) : []; L.nyWarm = 0; } if (L.nyWarm < 60 && ++L.nyWarm % 30 === 0) nySkinPic(th.nysk[L.nyWarm / 30]);   /* (the next two grounds are painted in the first second, one at a time, never at a gate) */
+  const z = P ? nyZone(Math.floor(P.x / T)) : 0; if (L.nyGz !== z) { L.nyGz = z; L.belowTh = null; }
+  const ox = Math.round(camX);
+  for (const [x, y, n] of L.nyPr) { const X = x - ox, D = NYPROP[n]; if (X > W || X + D[0] < 0) continue; ctx.drawImage(picKeep('nyprop' + n + (th.dark ? 'd' : ''), D[0], D[1], () => { D[2](); ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = th.dark ? 'rgba(22,16,62,.30)' : 'rgba(120,110,160,.16)'; ctx.fillRect(0, 0, D[0], D[1]); ctx.globalCompositeOperation = 'source-over'; }), X, y - D[1]); }
+}
+/* the strip of street behind everybody's legs: joints, sand, grass or a painted line on it, no longer one flat colour */
+function nyStreet(th, gy, p3) {
+  const k = th.skyKey, h = Math.min(48, gy - 176), a = Math.min(1, (44 - h) / 20); if (h <= 0 || a <= 0 || k > 443 && k < 446) return;   /* (high up it is far away, and must not look like a floor) */
+  const im = picKeep('nyst' + k, 128, 48, () => {
+    const D = 'rgba(12,8,36,.20)', H1 = 'rgba(255,240,220,.10)';
+    if (k === 442 || k === 446) { for (let i = 0; i < 70; i++) { const x = nyGh(i, 21) * 37 % 125, y = 2 + nyGh(i, 22) % 45; nfB(i % 2 ? D : H1, x, y, 1 + i % 3, 1); if (k === 446 && i % 3 === 0) { nfB(H1, x, y - 2, 1, 2); nfB(H1, x + 2, y - 1, 1, 1); } } return; }
+    const w = k === 440 ? 16 : 32, r = k === 440 ? 48 : 8;
+    for (let y = 0, j = 0; y < 48; y += r, j++) { if (y) nfB(D, 0, y, 128, 1); for (let x = j % 2 ? w / 2 : 0; x < 128; x += w) { nfB(D, x, y, 1, r); nfB(H1, x + 1, y, 1, r); if (nyGh(x, j) % 3 === 0) nfB('rgba(12,8,36,.08)', x + 1, y, w - 1, r); } }
+    if (k === 443) for (let x = 6; x < 128; x += 32) nfB('rgba(232,190,90,.34)', x, 10, 16, 1);
+  });
+  ctx.globalAlpha = a; for (let x = -((((p3 | 0) % 128) + 128) % 128); x < W; x += 128) ctx.drawImage(im, 0, 0, 128, h, x, 176, 128, h); ctx.globalAlpha = 1;
+}
 /* ---- A PLACE FOR EVERY PART: each level goes through three places, with one landmark each, seen once. Going into the next part, the far picture goes dark for a blink and comes back as the next place ---- */
 const NYBG = { z: 0, from: 0 };
 function nySky(c, n) { const g = ctx.createLinearGradient(0, 0, 0, 185); c.forEach((q, i) => g.addColorStop(i / (c.length - 1), q)); ctx.fillStyle = c[0]; ctx.fillRect(0, -700, W, 702); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 252); if (n && camY < 0) for (let i = 0; i < 120; i++) { const q = SCATTER[i % 160]; ctx.fillStyle = 'rgba(255,255,255,' + (i % 7 ? '.5)' : '1)'); ctx.fillRect(q[2] % (W + 6), -(q[3] % 420), 1, 1); } for (let i = 0; i < (n || 0); i++) { const q = SCATTER[i % 160]; ctx.fillStyle = (i + (frame >> 5)) % 9 ? 'rgba(255,255,255,.55)' : '#ffffff'; ctx.fillRect(q[0] % (W + 6), q[1] % 120, 1, 1); } }

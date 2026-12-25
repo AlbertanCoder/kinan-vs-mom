@@ -9,16 +9,16 @@ def city(a, style, more=0):
     D = {
      'ferry':   ([dict(dx=9.4, h=.5, w=4, ax=3.8, per=250), dict(dx=19, h=.5, w=4, ax=3.8, per=250, ph=.5)], 28,
                  [dict(dx=9.4, h=.5, w=3.4, ax=4.4, per=220), dict(dx=19, h=.9, w=3.4, ax=4.4, per=220, ph=.5), dict(dx=28.6, h=.5, w=3.4, ax=4.4, per=220)], 38),
-     'awning':  ([dict(dx=10, h=.4, w=3.4), dict(dx=16, h=1.6, w=3.4), dict(dx=22, h=2.6, w=3.4)], 28,
+     'awning':  ([dict(dx=10, h=.4, w=4.6), dict(dx=16, h=1.6, w=3.4), dict(dx=22, h=2.6, w=3.4)], 28,
                  [dict(dx=10, h=.4, w=3), dict(dx=16.2, h=2.2, w=3), dict(dx=22.4, h=4, w=3), dict(dx=29, h=3, w=3)], 35),
      'gondola': ([dict(dx=8.8, h=.6, w=3.2, ax=4.4, ay=3, per=270), dict(dx=18.6, h=3.6, w=3.2, ax=4.4, ay=-3, per=270, ph=.5)], 28,
-                 [dict(dx=8.8, h=.6, w=3, ax=4.4, ay=4, per=240), dict(dx=18.4, h=4.6, w=3, ax=4.4, ay=2, per=240, ph=.5), dict(dx=28, h=6.6, w=3, ax=4.4, ay=-6, per=240)], 38),
-     'taxi':    ([dict(dx=8.6, h=1, w=4, ax=6), dict(dx=20.4, h=1, w=4, ax=5)], 31,
+                 [dict(dx=8.8, h=.6, w=4, ax=4.4, ay=4, per=240), dict(dx=18.4, h=4.6, w=3.6, ax=4.4, ay=2, per=240, ph=.5), dict(dx=28, h=6.6, w=3.6, ax=4.4, ay=-6, per=240)], 38),
+     'taxi':    ([dict(dx=8.6, h=1, w=5.6, ax=6), dict(dx=20.4, h=1, w=4, ax=5)], 31,
                  [dict(dx=8.6, h=1, w=3.6, ax=6), dict(dx=20.4, h=2, w=3.6, ax=6), dict(dx=32.2, h=1, w=3.6, ax=6)], 43),
-     'cloud':   ([dict(dx=9.6, h=1.8, w=3.2), dict(dx=15.2, h=2.8, w=3.2), dict(dx=20.8, h=2, w=3.2)], 26,
-                 [dict(dx=9.6, h=1.8, w=2.8), dict(dx=15.2, h=3.2, w=2.8), dict(dx=20.8, h=4.4, w=2.8), dict(dx=26.4, h=3, w=2.8)], 32),
-     'window':  ([dict(dx=10, h=1.2, w=3.2), dict(dx=15.6, h=2.4, w=3.2), dict(dx=21.2, h=1.6, w=3.2)], 27,
-                 [dict(dx=10, h=1.2, w=3), dict(dx=15.4, h=2.6, w=3), dict(dx=20.8, h=4, w=3), dict(dx=26.2, h=2.4, w=3)], 32)}
+     'cloud':   ([dict(dx=9.6, h=1.8, w=4.6), dict(dx=15.2, h=2.8, w=4), dict(dx=20.8, h=2, w=4)], 26,
+                 [dict(dx=9.6, h=1.8, w=4.4), dict(dx=15.2, h=2.6, w=3.6), dict(dx=20.8, h=3.2, w=3.6), dict(dx=26.4, h=2.6, w=3.6)], 32),
+     'window':  ([dict(dx=10, h=1.2, w=4.6), dict(dx=15.6, h=2.4, w=4), dict(dx=21.2, h=1.6, w=4)], 27,
+                 [dict(dx=10, h=1.2, w=4.4), dict(dx=15.4, h=2.6, w=3.6), dict(dx=20.8, h=3.6, w=3.6), dict(dx=26.2, h=2.4, w=3.6)], 32)}
     e, we, m, wm = D[style]; pads, far = (m, wm) if more else (e, we); x = a.c
     a.g(x, x + 7); pit(a, x + 8, x + far - 1); a.g(x + far, x + far + 5)
     for q in pads:                # sparklers over every foothold (over the awnings: where he flies)
@@ -62,9 +62,9 @@ def tuberun(a):                 # one long squirt over the whole alley, and it m
 def tube3(a, golden=True):      # which end? The back end lifts the nozzle: over the wall. The front end holds it flat: to a little island, a golden one and a tube back up
     x = a.c; a.g(x, x + 8); pit(a, x + 9, x + 31); a.g(x + 32, x + 41); wall(a, x + 32, x + 35, 7)
     a.cand([[x + 11 + 3 * k, 8 - k] for k in range(6)] + [[x + 33, 3], [x + 35, 3], [x + 38, 9]])
-    a.g(x + 22, x + 26)
+    a.g(x + 19, x + 26)
     if golden: gold(a, x + 25, 10)
-    toy(a, 'tube', x, 42, tubes=[{'dx': 4, 'h': 1.1, 'out': [[[8.5, .8], [30.5, 7.12], [33, 7.12]], [[8.5, .4], [21.5, .12], [22.5, .12]]]}, {'dx': 21, 'h': 1.1, 'out': [[[25.4, .8], [30.6, 7.12], [33, 7.12]]]}], want=[0, 0], hold=120, melt=9, calm='FOAMED!', bank=[0, 9], way=[['pad', 0], ['at', 32, 36, 7]])
+    toy(a, 'tube', x, 42, tubes=[{'dx': 4, 'h': 1.1, 'out': [[[8.5, .8], [30.5, 7.12], [33, 7.12]], [[8.5, .4], [18.5, .12], [19.5, .12]]]}, {'dx': 18, 'h': 1.1, 'out': [[[21.4, 1], [31.2, 7.12], [33, 7.12]]]}], want=[0, 0], hold=120, melt=9, calm='FOAMED!', bank=[0, 9], way=[['pad', 0], ['at', 32, 36, 7]])
 
 # ---- 3 THE SEVENTH WAVE
 def wave1(a, visible=None):     # safe: stand on the sand, count, and be carried over the wall
@@ -96,10 +96,10 @@ def zip2(a):                    # a closed floor full of pigeons in pyjamas: thi
     a.cand([[x + 13 + 3 * k, 6] for k in range(9)] + [[x + 43, 7], [x + 45, 7]]); a.foe(x + 25, r=3, fly=True)
     toy(a, 'zip', x, 49, zips=[{'path': [[9.3, 3.05], [40.8, 3.05]], 'ahead': 1}], mobs=[18, 21, 27, 31, 35, 38], bank=[0, 4], way=[['at', 4, 8, 3], ['pad', 0], ['at', 42, 46, 3]], hop=1)
 def zip3(a, golden=True):       # two of them: the second one starts over the gap, where there is no floor until the first one has made it. Walk back on that floor, too, for the golden one
-    x = a.c; a.g(x, x + 7); pit(a, x + 8, x + 34); a.g(x + 35, x + 45); wall(a, x + 35, x + 38, 10); wall(a, x + 26, x + 27, 4)
+    x = a.c; a.g(x, x + 7); pit(a, x + 8, x + 34); a.g(x + 35, x + 45); wall(a, x + 35, x + 38, 9); wall(a, x + 26, x + 27, 4)
     sh(a, x + 10, x + 11, top(4)); a.cand([[x + 10, 9], [x + 13, 9], [x + 16, 9], [x + 19, 9], [x + 24, 6], [x + 27, 4], [x + 30, 2], [x + 36, 0], [x + 38, 0], [x + 42, 9]])
     if golden: gold(a, x + 10, 6)
-    toy(a, 'zip', x, 46, zips=[{'path': [[8.2, .05], [24, .05]]}, {'path': [[15.5, 1.6], [17.5, 1.6], [34, 9.6]]}], turn=12, calm='ZIPPED!', bank=[0, 8], way=[['pad', 0], ['pad', 1], ['at', 35, 39, 10]], hop=1)
+    toy(a, 'zip', x, 46, zips=[{'path': [[8.2, .05], [24, .05]]}, {'path': [[20, 1.6], [20.4, 1.6], [34, 8.6]]}], turn=12, calm='ZIPPED!', bank=[0, 8], way=[['pad', 0], ['pad', 1], ['at', 35, 39, 9]], hop=1)
 
 def fort(a):                    # the fort itself: two rides up, each to a landing of pillows, twenty rows over the street; and one long ride all the way down
     x = a.c; a.g(x, x + 7); pit(a, x + 8, x + 29); a.g(x + 30, x + 43); wall(a, x + 30, x + 43, 10); pit(a, x + 44, x + 65); a.g(x + 66, x + 79); wall(a, x + 66, x + 79, 20); pit(a, x + 80, x + 119); a.g(x + 120, x + 127)
@@ -124,7 +124,7 @@ def book3(a, golden=True):      # a balloon goes nowhere without hot air. And wh
     x = a.c; a.g(x, x + 29); wall(a, x + 22, x + 25, 8)
     a.cand([[x + 9, 9], [x + 13, 8], [x + 18, 6], [x + 18, 4], [x + 23, 2], [x + 25, 2], [x + 28, 9]])
     if golden: gold(a, x + 18, 1)
-    toy(a, 'book', x, 30, words=['balloon', 'lava'], tab=3, lava=[7, 22], steps=[[8.2, 1, 2.4], [12.6, 1, 2.4]], balloon={'dx': 17, 'w': 3, 'h0': 1, 'h1': 8.5}, calm='THE END!', bank=[0, 7], way=[['pad', 1], ['pad', 2], ['pad', 3], ['at', 22, 26, 8]])
+    toy(a, 'book', x, 30, words=['balloon', 'lava'], tab=3, lava=[7, 22], steps=[[7.4, 1, 3.8], [12.5, 1, 3.6]], balloon={'dx': 17, 'w': 3, 'h0': 1, 'h1': 8.5}, calm='THE END!', bank=[0, 7], way=[['pad', 1], ['pad', 2], ['pad', 3], ['at', 22, 26, 8]])
 
 # ---- 6 THE SPARK: nodes on a wire, always forwards; where there are two ways, JUMP is the high one
 def _wirecand(a, x, pts, n=2):  # sparklers along the right way

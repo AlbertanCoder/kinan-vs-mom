@@ -42,7 +42,7 @@ if doing(1):
     a = L.act('THE HARBOUR')
     a.say(2, 'TINY MOM', "Where is the KANGAROO?")
     a.say(3, 'KINAN', "No kangaroos. ...Okay. ONE kangaroo.")
-    x = floor(a, 22); trail(a, 15, 4); a.foe(x + 19, 'ibis'); a.gap(); a.run(14, foes=1); cookie(a)
+    floor(a, 22); trail(a, 15, 4); a.gap(); a.run(14, foes=1); cookie(a)
     a.say(a.c - 8, 'TINY MOM', 'COOKIE! Now watch. This is my mad face.', fx='now')
     a.run(12, foes=2); N.city(a, 'ferry')
     a.say(a.c - 2, 'LAGGY', "That spoon flies! Stand at the back to go up. At the front to go down.", fx='now')
