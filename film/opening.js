@@ -164,7 +164,7 @@ const SND = {
   flutter(k = 1) { for (let i = 0; i < 6; i++) this.burst(0.05, 3200 + rnd(1800), 0.1 * k, 'highpass', i * 0.055 + rnd(0.02)); },
   thump(k = 1) { this.tone(160, 0.12, 0.3 * k, 'sine', 0, 60); this.burst(0.05, 900, 0.18 * k, 'lowpass'); },
   hum(len) { for (const [f, v] of [[82, 0.16], [123.5, 0.1], [247, 0.05]]) this.tone(f, len, v, 'sawtooth', 0, f * 1.9); this.burst(len, 420, 0.1, 'bandpass'); },
-  wind(len = 2.2, k = 1) { this.burst(len, 520, 0.42 * k, 'bandpass'); this.burst(len * 0.7, 1300, 0.16 * k, 'bandpass', 0.12); },
+  wind(len = 2.2, k = 1) { const ac = this.ac; if (!ac) return; const t = ac.currentTime; for (const [f, f2, v] of [[420, 820, 0.5], [1100, 1900, 0.16]]) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = this.noise; s.loop = true; b.type = 'bandpass'; b.Q.value = 0.8; b.frequency.setValueAtTime(f, t); b.frequency.linearRampToValueAtTime(f2, t + len * 0.4); b.frequency.linearRampToValueAtTime(f, t + len); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * k, t + len * 0.25); g.gain.linearRampToValueAtTime(0.0001, t + len); s.connect(b); b.connect(g); g.connect(this.fx); s.start(t); s.stop(t + len + 0.02); } },
   ding() { this.bell(1047, 0, 0.16); this.bell(1319, 0.09, 0.16); this.bell(1568, 0.18, 0.16); },
   /* mumbling, if a recording cannot be reached */
   babble(who, text) { if (!this.ac || !this.vol.voice) return; const b = { MOM: 330, SHAD: 165, KINAN: 440, GLITCHY: 900 }[who] || 260; let at = 0.02; for (let i = 0; i < text.length && at < 2.6; i += 2) { if (text[i] === ' ') { at += 0.045; continue; } this.tone(b * (0.85 + (text.charCodeAt(i) % 9) * 0.045), 0.062, 0.13 * this.vol.voice, 'square', at); at += 0.068; } this.duck(at); },
@@ -177,6 +177,8 @@ const SND = {
     return {
       /* Good Morning to All, 1893: the tune everybody sings on a birthday. From a music box */
       bday: { bar: 3, up: 1, m: n('67:.75 67:.25 69 67 72 71:2 67:.75 67:.25 69 67 74 72:2 67:.75 67:.25 79 76 72 71 69 77:.75 77:.25 76 72 74 72:5'), h: h('G:1 C:3 G:3 G:3 C:3 C:3 F:3 C:1 G:2 C:5') },
+      /* and its last line, for the river */
+      last: { bar: 3, up: 1, m: n('77:.75 77:.25 76 72 74 72:12'), h: h('F:1 C:2 G:1 C:12') },
       /* In the Hall of the Mountain King, Grieg, 1875: tiptoe, tiptoe, RUN */
       king: { bar: 4, up: 0, m: n('57:.5 59:.5 60:.5 62:.5 64:.5 60:.5 64 63:.5 59:.5 63 62:.5 58:.5 62 57:.5 59:.5 60:.5 62:.5 64:.5 60:.5 64:.5 69:.5 67:.5 64:.5 60:.5 64:.5 67:2 69:.5 71:.5 72:.5 74:.5 76:.5 72:.5 76 75:.5 71:.5 75 74:.5 70:.5 74 69:.5 71:.5 72:.5 74:.5 76:.5 72:.5 76:.5 81:.5 79:.5 76:.5 72:.5 76:.5 79:2'), h: h('Am:4 Am:4 Am:4 C:4 Am:4 Am:4 Am:4 C:4') }
     };
@@ -617,9 +619,9 @@ function theOpening(S, over) {
     /* October comes in by the window */
     for (let i = 0; i < 14; i++) at(0.95 + i * 0.13, () => S.toss(S.paper, V3(rnd(2.6, 4.8), rnd(1.9, 3.5), R.z0 - 0.4), ['#f6b83a', '#ffd04a', '#e8843a', '#f0a030'], 2, { pow: 0.5, g: 0.1, size: 2.1, low: -0.6, v: V3(-1.2, 0.2, 3.4) })); };
   t0 = 29.9; Q(0.25, () => { gu.look = [-0.9, -0.5]; gu.wave = true; S.say('w01_glitchy_02'); S.shot({ x: 3.2, y: 2.05, z: -2.4, w: 5.3, h: 2.85, pw: 3.25, px: 3.55, py: 2.15, yaw: -0.03, pyaw: 0.03, pitch: 0.04, ppitch: 0.0, sub: 0.07 }, 1.3); }); Q(1.2, () => { S.anim(0.4, (k) => { gu.spin = TAU * smooth(k); }, () => { gu.spin = 0; }); }); Q(1.35, () => { ku.air = 0; jump(kinan, 0.3); });
-  Q(2.05, () => { gu.hover = null; gu.wave = false; gu.trail = 1.2; gu.wild = 1; SND.zip(true, 1.5); SND.whistle(true, 0.1); SND.whoosh(); const p = gl.position; path([[p.x, p.y, p.z], [3.95, 2.6, -5.2], [5.4, 3.3, -11], [2.6, 4.1, -19], [6.6, 3.9, -30], [3.2, 6.6, -46], [10.5, 8.4, -72], [13.5, 11.8, -104]], 2.9, () => { gl.visible = false; const s = S.glow('#c8fff2', 1, 13.5, 11.8, -104, 0); SND.sparkle(); S.anim(0.6, (k) => { s.scale.setScalar(16 * Math.sin(k * PI)); s.material.opacity = Math.sin(k * PI); }); }, (k) => Math.pow(k, 1.25)); S.toss(S.light, p, ['#00ffd0', '#ff3df0'], 20, { pow: 1, g: 0.2, life: 1 }); S.tick(() => { if (gl.visible) gu.size = 1.08 + clamp((-gl.position.z - 10) / 40, 0, 0.9); }); });
+  Q(2.05, () => { gu.hover = null; gu.wave = false; gu.trail = 1.2; gu.wild = 1; SND.hush(true); at(0.35, () => { SND.lv = 1; SND.mv = 0.62; SND.music('last', 126); SND.chirp(1.1); SND.chirp(1.9, -0.6); }); SND.zip(true, 1.5); SND.whistle(true, 0.1); SND.whoosh(); const p = gl.position; path([[p.x, p.y, p.z], [3.95, 2.6, -5.2], [5.4, 3.3, -11], [2.6, 4.1, -19], [6.6, 3.9, -30], [3.2, 6.6, -46], [10.5, 8.4, -72], [13.5, 11.8, -104]], 2.9, () => { gl.visible = false; const s = S.glow('#c8fff2', 1, 13.5, 11.8, -104, 0); SND.sparkle(); S.anim(0.6, (k) => { s.scale.setScalar(16 * Math.sin(k * PI)); s.material.opacity = Math.sin(k * PI); }); }, (k) => Math.pow(k, 1.25)); S.toss(S.light, p, ['#00ffd0', '#ff3df0'], 20, { pow: 1, g: 0.2, life: 1 }); S.tick(() => { if (gl.visible) gu.size = 1.08 + clamp((-gl.position.z - 10) / 40, 0, 0.9); }); });
   Q(1.95, () => S.shot({ x: 3.75, y: 2.72, z: -2.4, w: 4.9, h: 2.6, pw: 3.1, px: 3.72, py: 2.72, yaw: -0.01, pyaw: 0, pitch: 0.02, sub: 0.02 }, 0.55, (k) => k * k));
-  Q(2.4, () => { S.shot({ x: 4.35, y: 3.05, z: -26, w: 8.6, h: 4.7, pw: 5, px: 4.0, py: 3.2, pz: -31, yaw: 0, pyaw: -0.03, pitch: 0.0, sub: 0 }, 2.9, (k) => { const e = smooth(k); return e * e * 0.55 + e * 0.45; }); SND.wind(2.4, 0.7); SND.hush(true); ku.gasp = S.t + 1; });
+  Q(2.4, () => { S.shot({ x: 4.35, y: 3.05, z: -26, w: 8.6, h: 4.7, pw: 5, px: 4.0, py: 3.2, pz: -31, yaw: 0, pyaw: -0.03, pitch: 0.0, sub: 0 }, 2.9, (k) => { const e = smooth(k); return e * e * 0.55 + e * 0.45; }); SND.wind(3.0, 0.8); ku.gasp = S.t + 1; });
   Q(4.75, () => S.ui.dark(1)); Q(5.4, over); S.length = t0 + 5.4;
 }
 
