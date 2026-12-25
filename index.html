@@ -19449,7 +19449,7 @@ function paperSlower() {
   if (!paperTop) toast('This game now has the <b>simpler look</b>, so it runs smoothly.', 3000);
 }
 function paperBridge() {
-  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kWrap: kWrap, fighterPic: fighterPic, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
+  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kWrap: kWrap, fighterPic: fighterPic, driverPic: driverPic, crowdPics: crowdPics, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
 }
 function paperWarm() {
   if (paperP || paperNo || paperCap() < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
@@ -19467,6 +19467,15 @@ function fighterPic(f) {
   const img = fighterImage(f), hat = f.who === 'kinan' && f === myFighter() && !(f.shield > 0) ? progress.hat || '' : ''; let id = paperIds.get(img); if (!id) paperIds.set(img, id = ++paperIdN);
   return paperPic(id + '|' + hat, img.width, img.height, () => { ctx.drawImage(outlined(img), -1, -1); if (hat) drawKinanHat(0, 0, hat); });
 }
+/* who drives, from the front, wearing what he wears now (a hat only on his own Kinan) */
+function driverPic(who, mine) {
+  const hat = who === 'kinan' && mine ? progress.hat || '' : '', img = fighterImage({ who: who, vx: 0, vy: 0, anim: 0, onGround: true, look: who === 'kinan' && mine ? progress.outfit || '' : '' });
+  let id = paperIds.get(img); if (!id) paperIds.set(img, id = ++paperIdN); const bk = xBackOf(img);
+  const one = (key, im, h) => paperPic(key, im.width, im.height, () => { ctx.drawImage(outlined(im), -1, -1); if (h) drawKinanHat(0, 0, h); });
+  return { id: id + '|' + hat, c: one('d' + id + '|' + hat, img, hat).c, back: bk === img ? null : one('db' + id, bk, '').c };   /* no picture of his back: the paper look makes one out of the front */
+}
+/* who stands beside the track and cheers: the pets, Annie and the two grandmothers */
+const crowdPics = () => Object.keys(PET_SPRITES).map((id) => ({ id: id, c: PET_SPRITES[id], pet: 1 })).concat([['annie', SP.annieStand], ['gran', SP.ghStand], ['oma', SP.goStand]].map((q) => ({ id: q[0], c: outlined(q[1]) })));
 const itemPic = (kind) => paperPic('item ' + kind, 12, 12, () => drawPickup(kind, 0, 0, 0));
 const paperClear = () => { mainCtx.save(); mainCtx.setTransform(1, 0, 0, 1, 0, 0); mainCtx.clearRect(0, 0, cv.width, cv.height); mainCtx.restore(); };
 /* a race or a fight that has started in one look goes on in it: never a change in the middle (only when he picks Low himself, or it can't go on) */
@@ -37485,7 +37494,7 @@ function smashCamera(snap) {
   } else {
     let x0 = AX() + W / 2 - 60, x1 = AX() + W / 2 + 60, y0 = GROUND * T - 60, y1 = GROUND * T;
     if (fs.length) { x0 = Infinity; x1 = -Infinity; y0 = Infinity; y1 = -Infinity; fs.forEach((f) => { x0 = Math.min(x0, f.x); x1 = Math.max(x1, f.x + f.w); y0 = Math.min(y0, f.y); y1 = Math.max(y1, f.y + f.h); }); }
-    z = clamp(Math.min(W / (x1 - x0 + 170), H / (y1 - y0 + 130)), 1, 1.45);
+    z = inPaper ? clamp(Math.min(W / (x1 - x0 + 120), H / (y1 - y0 + 112)), 1, 2) : clamp(Math.min(W / (x1 - x0 + 170), H / (y1 - y0 + 130)), 1, 1.45);   /* (the paper look is sharp enough to go closer) */
     const vw = W / z, vh = H / z;
     left = clamp((x0 + x1) / 2 - vw / 2, AX(), AX() + W - vw);
     top = clamp((y0 + y1) / 2 + 18 - vh / 2, 0, H - vh);
@@ -40220,7 +40229,7 @@ function drawKartHud() {
   const suf = ['st', 'nd', 'rd', 'th', 'th'][me.place - 1] || 'th', pc = ['#f6c445', '#dfe3e8', '#e09a5a', '#f4f1e8', '#f4f1e8'][me.place - 1] || '#f4f1e8';
   kText(String(me.place), W - xr - 34, 34, 30, pc, 'right'); kText(suf, W - xr - 32, 22, 12, pc, 'left');
   /* the item box, top middle */
-  if (K.state !== 'countdown') {
+  if (K.state !== 'countdown' && (!paperHud || me.item || me.roulette)) {
     const bx = W / 2 - 17, by = 4;
     if (paperHud) hudCard(bx - 2, by - 2, 38, 38); else { ctx.fillStyle = 'rgba(10,11,24,.7)'; ctx.fillRect(bx, by, 34, 34); }
     ctx.strokeStyle = paperHud ? (me.item ? '#e8364b' : '#d9c7a0') : me.item ? '#f6c445' : 'rgba(244,241,232,.7)'; ctx.lineWidth = 2; ctx.strokeRect(bx + 1, by + 1, 32, 32);
@@ -42732,6 +42741,7 @@ window.__k11 = window.__k11DevOnly() ? {
       shots: kart.shots.map((s) => s.kind), hazards: kart.hazards.length, boxes: kart.boxes.filter((b) => !b.t).length, endT: kart.endT, seen: kart.netSeen } : null),
     autopilot: (on) => { window.__kartAuto = !!on; },
     frameMs: (n) => { const a = []; for (let k = 0; k < n; k++) { const t0 = performance.now(); update(); draw(); a.push(performance.now() - t0); } a.sort((x, y) => x - y); return a[n >> 1]; },   /* what one frame costs this computer (without its graphics chip) */
+    pic: (w) => driverPic(w, true).c.toDataURL(),
     paperPace: (ms, n) => { for (let k = 0; k < n; k++) if (paperNow()) paperFx.pace(ms, true); return paperTop; },   /* test hook: n frames of ms milliseconds */
     paper: () => (paperFx ? Object.assign({ on: !!paperNow() }, paperFx.info()) : null),   /* the paper look: is it on, and how much it draws */
     give: (item) => { const k = kartMe(); if (k) { k.item = item; k.itemN = item === 'cake3' ? 3 : 1; k.roulette = 0; } return !!k; },

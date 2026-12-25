@@ -95,7 +95,7 @@ const W_ = {
 const plain = (st, B, sc) => { windows(sc, B.wins); lamps(sc, B.lamps, st); };
 const kart = {
   bedroom: { bloom: 1.05, air: 'dust', ownGround: true, wall: W_.toys,
-    light: () => ({ sky: ['#2a2358', '#6a55a8', '#c48fb0'], fog: ['#6d5a9c', 900, 3600], hemi: ['#b9a8ff', '#7a5a50', 1.35], sun: ['#ffc48a', 3.3], from: [0.5, 0.62, -0.62], fill: ['#8a7cff', 0.5, [-1, 0.5, 1]], reach: 250 }),
+    light: () => ({ sky: ['#4a3f88', '#8a74c0', '#e0a8b8'], fog: ['#a88cc0', 700, 3600], hemi: ['#efe2ff', '#c09a88', 1.75], sun: ['#ffd09a', 2.9], from: [0.5, 0.62, -0.62], fill: ['#8a7cff', 0.5, [-1, 0.5, 1]], reach: 250 }),
     build(E) {
       const { sc, st, B, size, r } = E; B.wins = []; B.lamps = [];
       room(E, { d: 430, h: 1000, board: '#f4ead6', board2: '#d9c7a4', paper: (g) => { g.fillStyle = '#5b4a9e'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#6453a9'; for (let k = 0; k < 64; k += 16) g.fillRect(k, 0, 8, 64); g.fillStyle = '#ffd46a'; for (const [x, y] of [[4, 10], [28, 42], [52, 18], [12, 54]]) { g.fillRect(x, y - 2, 1, 5); g.fillRect(x - 2, y, 5, 1); } },
@@ -129,8 +129,8 @@ const kart = {
     light: () => ({ sky: ['#3f9ff0', '#9fd8ff', '#e8f7ff'], fog: ['#b8e2ff', 1300, 4600], hemi: ['#d8efff', '#5a9a5a', 1.4], sun: ['#fff0cc', 3.2], from: [0.5, 0.75, 0.42], fill: ['#ffd0a0', 0.4, [-1, 0.4, -1]], reach: 250 }),
     build(E) {
       const { sc, st, B, size, r } = E; B.wins = []; B.lamps = []; const C = ['#e8364b', '#f6c445', '#3f8fe8', '#5be37a', '#f4f1e8', '#ff8a3d'];
-      const tower = (b, w, h, c) => { b.grain(0, 0); for (let y = 0; y < h; y += 34) b.box(0, y, 0, w, 33.4, w * 0.8, c); for (let y = 12; y < h - 20; y += 34) for (let x = -w / 2 + 17; x < w / 2 - 8; x += 25) { b.box(x, y, w * 0.4, 14, 18, 1.4, '#22305e').box(x, y + 9, w * 0.4 + 0.6, 14, 1.6, 1.4, CREAM); } for (let x = -w / 2 + 14; x < w / 2; x += 24) for (const z of [-0.22, 0.02, 0.24]) b.tube(x, Math.ceil(h / 34) * 34, z * w, 7, 7, 8, 8, c); };
-      ring(size, size * 0.86, 30, (x, z, a, k) => { B.at(x + (r() - 0.5) * 60, 0, z + (r() - 0.5) * 60, a); tower(B, 90 + r() * 50, 170 + r() * 260, C[k % 6]); B.up(); }); ring(size, size * 1.12, 26, (x, z, a, k) => { B.at(x, 0, z, a); tower(B, 130 + r() * 50, 360 + r() * 300, C[(k + 3) % 6]); B.up(); });
+      const tower = (b, w, h, c, far) => { b.grain(0, 0); for (let y = 0; y < h; y += 34) b.box(0, y, 0, w, 33.4, w * 0.8, c); for (let y = 12; y < h - 20; y += 34) for (let x = -w / 2 + 17; x < w / 2 - 8; x += 25) { b.box(x, y, w * 0.4, 14, 18, 1.4, '#22305e').box(x, y + 9, w * 0.4 + 0.6, 14, 1.6, 1.4, CREAM); } if (!far) for (let x = -w / 2 + 14; x < w / 2; x += 24) for (const z of [-0.22, 0.02, 0.24]) b.tube(x, Math.ceil(h / 34) * 34, z * w, 7, 7, 8, 6, c); };
+      ring(size, size * 0.86, 30, (x, z, a, k) => { B.at(x + (r() - 0.5) * 60, 0, z + (r() - 0.5) * 60, a); tower(B, 90 + r() * 50, 170 + r() * 260, C[k % 6]); B.up(); }); ring(size, size * 1.12, 26, (x, z, a, k) => { B.at(x, 0, z, a); tower(B, 130 + r() * 50, 360 + r() * 300, C[(k + 3) % 6], 1); B.up(); });
       spots(E, 58, 10, [(b, q) => { b.at(0, 0, 0, 0, 2); deco.legotree(b, q); b.up(); }, (b) => { tower(b, 62, 100, '#e8364b'); }, (b) => { b.grain(0, 0).box(0, 6, 0, 78, 15, 34, '#f6c445').box(-6, 21, 0, 46, 15, 32, '#22305e').box(-6, 36, 0, 48, 3, 34, '#f6c445'); for (const x of [-24, 24]) for (const s of [-1, 1]) b.at(x, 8, s * 17, 0, 1, PI / 2).tube(0, -3, 0, 8, 8, 6, 10, INK, '#c9ced6').up(); }, (b, q) => { b.at(0, 0, 0, 0, 2.2); deco.lego(b, q); b.at(2, 13, 0, 0.7); deco.lego(b, q); b.up().up(); }], 1);
       clouds(sc, st, size, 9); sunDisc(sc, st, size * 1.6, 900, -size * 0.9, 2.6, undefined, [size / 2, 0, size / 2]); plain(st, B, sc);
     } },
@@ -159,7 +159,7 @@ const kart = {
         (b, q) => { b.at(0, 0, 0, 0, 1.7); deco.tree(b, q); b.up(); }, (b) => { b.grain(0, 0).tube(0, 4, 0, 36, 36, 4, 14, ['#e8364b', '#f6c445', '#3f8fe8', '#5be37a'], '#ff8a3d').tube(0, 0, 0, 7, 7, 4, 8, INK).tube(0, 8, 0, 2.4, 2.4, 20, 6, CREAM); for (let k = 0; k < 4; k++) b.at(0, 0, 0, k * PI / 2).box(0, 8, 28, 2.4, 17, 2.4, CREAM).box(0, 24, 14, 2.4, 2.4, 30, CREAM).up(); }], 1.15);
       clouds(sc, st, size, 11); sunDisc(sc, st, size * -0.6, 1050, size * 1.7, 3, undefined, [size / 2, 0, size / 2]); plain(st, B, sc);
     } },
-  cake: { bloom: 1.25, air: 'stars', wall: W_.wafer,
+  cake: { bright: 1.9, bloom: 1.25, air: 'stars', wall: W_.wafer,
     light: () => ({ sky: ['#160c34', '#6a2a78', '#ff8a8a'], fog: ['#7a3a78', 900, 4400], hemi: ['#c49bff', '#8a4a5a', 1.5], sun: ['#ffc0a8', 2.4], from: [0.4, 0.62, 0.55], fill: ['#ff7ac0', 0.75, [-1, 0.4, -0.7]], reach: 250 }),
     build(E) {
       const { sc, st, B, size, r } = E; B.wins = []; B.lamps = [];
