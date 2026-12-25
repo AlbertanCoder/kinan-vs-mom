@@ -241,6 +241,15 @@ test('Best time: alone on the track without gift boxes, against his own best; it
   await home(page, ['kinan']); await expect(page.locator('h1.title')).toHaveText('New best!'); await expect(page.locator('#kBestSay')).toHaveText(/New best! .* It was 5:33\.3/); const s = await saved(page); expect(s.kartTime[0].t).toBeLessThan(20000); expect(s.kartBest?.[0]).toBeUndefined();
   await page.locator('#kAgain').click(); await expect.poll(() => run(page, (k) => k.kart.state()?.alone)).toBe(true); await page.locator('#menuBtn').click(); await page.locator('#mapBtnP').click(); await expect(page.locator('#kRace')).toBeVisible();
 });
+test('in an online room the host gets to every track and every stage: the pages come to an end and the heading is there', async ({ page }) => {
+  await page.route((u) => u.hostname !== '127.0.0.1', () => { /* no answer: it stays at "Connecting" */ }); await open(page);
+  for (const [game, online, make, card] of [['kart', '#kOnline', '#kMake', 'track'], ['smash', '#smOnline', '#smMake', 'arena']]) for (const [width, height] of [[844, 390], [740, 360], [390, 844]]) {
+    const at = `${game} ${width}x${height}`; await page.setViewportSize({ width, height }); await run(page, (k, g: Any) => { k[g].menu(); }, game); await page.locator(online).click(); await page.locator(make).click(); await expect(page.locator('#lobbyList')).toBeVisible(); await page.waitForTimeout(250);
+    const next = page.locator('[data-pg="1"]'), said: string[] = []; for (let i = 0; i < 9 && await next.isEnabled(); i++) { said.push(await page.locator('.pgn').innerText()); await next.click(); await page.waitForTimeout(120); }
+    expect(new Set(said).size, `${at}: every tap is another page`).toBe(said.length); await expect(next, `${at}: the last page`).toBeDisabled(); await expect(page.locator(`#lobby [data-${card}]`).last(), `${at}: the last card`).toBeInViewport({ ratio: 1 });
+    expect(await page.locator('#lobby .pgnew .phead > b').evaluate((e) => getComputedStyle(e).display), `${at}: its heading`).not.toBe('none');
+  }
+});
 test('a save from before loads as it was: nothing new is written into it until he plays', async ({ page }) => {
   await open(page, '', { kartBest: { 0: { place: 1, t: 5000 } }, wallet: 7 }); await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); const s = await saved(page); for (const k of ['kartTime', 'kartCups', 'kartLast', 'smashLast']) expect(s[k], k).toBeUndefined(); expect(s.kartBest).toEqual({ 0: { place: 1, t: 5000 } }); expect(s.wallet).toBe(7);
 });

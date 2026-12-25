@@ -25782,7 +25782,8 @@ function pagerLayout(P) {
   c.style.paddingBottom = '';   /* measured without the room added at the end for the last page */
   const fits = pagerFit(P);
   const H = P.view.clientHeight, pic = c.querySelector('.xpcanvas'), part = c.querySelector('.pgpart'); c.classList.remove('split'); let total = c.scrollHeight; const starts = [0]; P.heads = [];
-  const news = $$('.pgnew', c); if (news.length && H > 40 && total > H + 1) c.classList.add('split');   /* its page has its name on top: no second one over the cards */
+  const box = P.view.parentNode, news = box && box.querySelector(':scope > .scrhead h1.title') ? $$('.pgnew', c) : [];   /* (an online room has no title to change: there it is a heading and its cards like any other) */
+  if (news.length && H > 40 && total > H + 1) { c.classList.add('split'); total = c.scrollHeight; }   /* its page has its name on top: no second one over the cards */
   if (part) {   /* what belongs on one page (a ride and how to race) is one page: a little too tall, it gets a little smaller (2026-12-25: a page with one row of cards, half of it empty) */
     if (part.style.zoom) { part.style.zoom = ''; total = c.scrollHeight; }
     if (H > 40 && total > H + 1) { const tall = () => part.getBoundingClientRect().height > H - 14; for (let z = 0.97; z > 0.74 && tall(); z -= 0.03) part.style.zoom = z.toFixed(2); if (tall()) part.style.zoom = ''; total = c.scrollHeight; }
