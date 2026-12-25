@@ -3,6 +3,8 @@
    them. Do not hand-edit — add your level file, then re-run the generator. */
 self.KINAN_LEVEL_FILES = [
   'nye/l01.js',
+  'nye/l02.js',
+  'nye/l03.js',
   'w01/castle.js',
   'w01/fort.js',
   'w01/l01.js',

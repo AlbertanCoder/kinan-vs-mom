@@ -446,7 +446,7 @@ function pageInstall() {
           else if (!link(here, to, far)) { tx = want > cx ? here.x1 - 7 : here.x0 + 7; if (P.rideM) tx = (here.x0 + here.x1) / 2 + Math.sign(want - cx) * ((here.x1 - here.x0) / 2 - 8); still = Math.abs(tx - cx) < 4; }
           else if (Math.abs(want - cx) < 4) still = true;
         } else if (w && typeof w === 'object') { if (w.tx != null) { tx = w.tx; still = Math.abs(tx - cx) < 5; } if (w.jump) jump = w.jump; if (w.fire) fire = true; if (w.face) { still = true; if (P.face !== w.face) { tx = cx + w.face * 20; still = false; } } }
-        M.to = w && w.stay ? here : to;
+        M.to = w && w.to ? w.to : w && w.stay ? here : to;
       }
     } else if (M.to) { const q = M.to.pad ? { x0: M.to.pad.x, x1: M.to.pad.x + M.to.pad.w } : M.to; if (m.hold > 0 || P.vy > -9) { const ah = cx + P.vx * (((M.same || 0) >> 1 & 1) === (t.k === 'key' ? 1 : 0) ? 0 : 7); /* (where he slides to; the same jump missed twice: he aims the other way, like anybody) */ tx = cx + Math.max(q.x0 + 7, Math.min(q.x1 - 7, ah)) - ah + (M.err || 0); still = Math.abs(tx - cx) < 3; } if (M.up) { still = true; } }
     if (P.onGround) M.up = !!jump && still;

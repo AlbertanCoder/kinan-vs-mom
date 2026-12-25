@@ -18,3 +18,38 @@ def spoon3(a, golden=True):     # over a tower, under a cloud, over a tower agai
     a.cand([[x + 15, 5], [x + 17, 5], [x + 19, 5], [x + 26, 10], [x + 28, 10], [x + 30, 10], [x + 37, 6], [x + 39, 6], [x + 41, 8]])
     if golden: gold(a, x + 27, 2)
     toy(a, 'spoon', x, 54, **{'from': 7, 'to': 42.8}, pw=4, h0=.4, h1=.4, lo=.4, hi=8, food=5, rocks=[[17, 19, 0, 3.6], [26, 30, 4, 6], [37, 39, 0, 3]], birds=[[.3, 5.6], [.66, 1]], bank=[0, 7], way=[['pad', 0], ['at', 47, 53, 0]])
+
+def toyr(a, kind, x, w, r, **o):    # like toy(), but its floor is row r
+    a.extra.setdefault('toys4', []).append([kind, x, r, dict(o, w=w)]); a.route.append(['toy', x, [kind], {}, x + w]); a.c = x + w
+
+# ---- 2 TOOTHPASTE: tubes = [dx, h, (stand: it stands on a sink), out: the paths the foam takes]
+def tube1(a, visible=None):     # safe: a wide gap, and foam that takes its time
+    x = a.c; a.g(x, x + 8); pit(a, x + 9, x + 24); a.g(x + 25, x + 30)
+    a.cand([[x + 11 + 2 * k, 9] for k in range(7)]); visible and seen(a, x + 17, 6, visible)
+    toy(a, 'tube', x, 31, tubes=[{'dx': 5, 'h': 1.1, 'out': [[[8.5, .5], [24, .12], [26, .12]]]}], hold=190, melt=10, calm='FOAMED!', bank=[0, 9], way=[['pad', 0], ['at', 25, 30, 0]])
+def tube2(a):                   # two tubes, the second on a sink in the middle; the foam climbs, and it melts right behind him
+    x = a.c; a.g(x, x + 8); pit(a, x + 9, x + 41); a.g(x + 42, x + 47)
+    a.cand([[x + 11 + 2 * k, 9 - k // 2] for k in range(6)] + [[x + 30 + 2 * k, 6 + k // 2] for k in range(6)]); a.foe(x + 17, r=4, fly=True); a.foe(x + 35, r=5, fly=True)
+    toy(a, 'tube', x, 48, tubes=[{'dx': 5, 'h': 1.1, 'out': [[[8.5, .5], [24, 3]]]}, {'dx': 24, 'h': 3.9, 'stand': 0, 'out': [[[27.5, 3.2], [41, .12], [43, .12]]]}], hold=84, melt=8.2, bank=[0, 9], way=[['pad', 0], ['pad', 1], ['at', 42, 47, 0]])
+def tube3(a, golden=True):      # which end? The back end lifts the nozzle: over the wall. The front end holds it flat: to a little island, a golden one and a tube back up
+    x = a.c; a.g(x, x + 8); pit(a, x + 9, x + 31); a.g(x + 32, x + 41); wall(a, x + 32, x + 35, 7)
+    a.cand([[x + 11 + 3 * k, 8 - k] for k in range(6)] + [[x + 33, 3], [x + 35, 3], [x + 38, 9]])
+    a.g(x + 22, x + 26)
+    if golden: gold(a, x + 25, 10)
+    toy(a, 'tube', x, 42, tubes=[{'dx': 4, 'h': 1.1, 'out': [[[8.5, .8], [30.5, 7.12], [33, 7.12]], [[8.5, .4], [21.5, .12], [22.5, .12]]]}, {'dx': 21, 'h': 1.1, 'out': [[[25.4, .8], [30.6, 7.12], [33, 7.12]]]}], want=[0, 0], hold=120, melt=9, calm='FOAMED!', bank=[0, 9], way=[['pad', 0], ['at', 32, 36, 7]])
+
+# ---- 3 THE SEVENTH WAVE
+def wave1(a, visible=None):     # safe: stand on the sand, count, and be carried over the wall
+    x = a.c; a.g(x, x + 31); wall(a, x + 18, x + 20, 7)
+    a.cand([[x + 8, 8], [x + 11, 6], [x + 14, 4], [x + 18, 3], [x + 20, 3], [x + 24, 8], [x + 27, 9]]); visible and seen(a, x + 12, 1, visible)
+    toy(a, 'wave', x, 32, path=[[4, 0], [8, 1.6], [14.4, 7.4], [16.4, 7.4]], pw=4, per=42, start=2, zone=12, board=[3, 0], calm='SWOOSH!', bank=[0, 18], way=[['pad', 0], ['at', 18, 21, 7]])
+def wave2(a):                   # across the bay on a rubber duck: hop over six, ride the seventh up onto the sea wall
+    x = a.c; a.g(x, x + 7); pit(a, x + 8, x + 41); a.g(x + 42, x + 52); wall(a, x + 42, x + 46, 5)
+    a.cand([[x + 14 + 3 * k, 8] for k in range(6)] + [[x + 34, 7], [x + 37, 5], [x + 40, 4], [x + 43, 5], [x + 45, 5], [x + 49, 9]])
+    toy(a, 'wave', x, 53, duck=1, drift=[[8.4, .3], [29, .3]], path=[[29, .3], [33, 1.6], [38, 5.3], [38.2, 5.3]], low=2, pw=4, per=50, board=[4, 0], bank=[0, 8], way=[['pad', 0], ['at', 42, 47, 5]])
+def wave3(a, golden=True):      # two waves with two counts: the first one up to the pool on the roof, where the little ones push him back; and the golden one is only close when the first is highest
+    x = a.c; a.g(x, x + 24); wall(a, x + 18, x + 25, 6); pit(a, x + 26, x + 36); a.g(x + 37, x + 46); wall(a, x + 37, x + 39, 10); a.g(x + 25, x + 25)
+    a.cand([[x + 7, 8], [x + 10, 6], [x + 13, 3], [x + 20, 4], [x + 28, 3], [x + 31, 1], [x + 34, 0], [x + 38, 0], [x + 42, 8], [x + 44, 9]])
+    if golden: gold(a, x + 12, 0)
+    toy(a, 'wave', x, 18, path=[[3, 0], [7, 1.6], [11, 8.4], [14.4, 6.5], [15.6, 6.5]], pw=4, per=42, start=1, zone=12, board=[2, 0], calm='SWOOSH!', bank=[0, 18], way=[['pad', 0], ['at', 18, 25, 6]])
+    toyr(a, 'wave', x + 18, 29, 6, path=[[2.6, 0], [6, 1.2], [13, 4.4], [15.2, 4.4]], low=6, pw=4, per=44, start=3, zone=6, push=-1, board=[1, 0], bank=[0, 8], way=[['pad', 0], ['at', 19, 21, 4]])
