@@ -30,7 +30,7 @@ const levelsCtx = ((): { list: Def[]; reg: { get: (id: string) => unknown } } =>
   for (const f of ctx.KINAN_LEVEL_FILES as string[]) runInContext(readFileSync(join(ROOT, 'levels', f), 'utf8'), ctx, { filename: f });
   return { list: defs.filter((d) => /^\d+-/.test(d.id)), reg: { get: (id) => defs.find((d) => d.id === id) } };
 })();
-const FILES = ['scenery', 'kit', ...Array.from({ length: 15 }, (_, i) => `w${String(i + 1).padStart(2, '0')}`)];
+const FILES = ['scenery', 'kit', 'maps', ...Array.from({ length: 15 }, (_, i) => `w${String(i + 1).padStart(2, '0')}`)];
 const src = (f: string): string => readFileSync(join(ROOT, 'looks', `${f}.js`), 'utf8');
 
 /* the level the pictures are drawn into: ground from row 12, one shelf, one spring */
