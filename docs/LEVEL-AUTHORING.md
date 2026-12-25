@@ -78,6 +78,13 @@ col0, col1, rowTop, holes: [[col, row]] }` (walls at col0 and col1 shut for the 
 stopRow, summitRow, crab: [col0, col1], gateCol }` (the glitch tide, then King Crab; it guards the level's goal). The foe `fish`
 swims back and forth at any depth. Example: `levels/lab/adventure.js` (`?lab=adventure`). A test level's goal shows an end card.
 
+**The bosses of Worlds 12 to 15 (block "THE BOSSES OF WORLDS 12 TO 15", table `LB`):** eight fights, each with one idea of its own.
+Castles: `{ kind: 'rise', …, summit: 'frog' | 'samurai' | 'iguana' | 'gargoyle', lb: { hatch: [col0, col1], surge: true } }` (`hatch`:
+the opening he climbs in through, shut for the fight; `surge`: the rise comes in waves). Forts: `{ kind: 'late', look: 'monkey' |
+'snowmonkey' | 'axolotl' | 'pigeon', col0, col1, rowTop }` (gates at col0 and col1, at most 25 columns between them so that all of it is
+in the picture). The towers and the yards come from `tools/season2/late.py`; the robots that play them from `tools/late-bots.js`.
+Their spoken lines are in `S2_SUMMITS` and `S2_POPPERS` (recorded: a changed line loses its voice); new hints are `lbTell` notices.
+
 **Test levels (`lab-<name>`):** a file in `levels/lab/` registering `id: 'lab-<name>'` (no `slot`, any `world`) is never on the
 map, never in the manifest and never cached offline; `?lab=<name>` plays it (on the live site too) and it saves nothing.
 

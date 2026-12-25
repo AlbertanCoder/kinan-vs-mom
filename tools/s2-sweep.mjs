@@ -78,7 +78,7 @@ function filesUnder(dir) {
   return out;
 }
 function hashes() {
-  const h = { 'index.html': sha(join(ROOT, 'index.html')), 'sw.js': sha(join(ROOT, 'sw.js')), 'tools/s2-sweep.mjs': sha(fileURLToPath(import.meta.url)) };
+  const h = { 'index.html': sha(join(ROOT, 'index.html')), 'sw.js': sha(join(ROOT, 'sw.js')), 'tools/s2-sweep.mjs': sha(fileURLToPath(import.meta.url)), 'tools/late-bots.js': sha(join(ROOT, 'tools', 'late-bots.js')) };
   for (const d of ['levels', 'map']) for (const f of filesUnder(join(ROOT, d)).sort()) h[relative(ROOT, f).split('\\').join('/')] = sha(f);
   return h;
 }
