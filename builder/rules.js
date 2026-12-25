@@ -94,6 +94,7 @@ async function talk(b, lines) {
 function after(b, go) { const Z = sceneOf(b, 'z'); hudOff(); if (!Z.length || b.temp) return false; const me = G.L; talk(b, Z).then(() => { if (G.L === me && !G.builder) go(); }); return true; }
 const mine = () => (R && R.L === G.L ? R : null);
 const flag = () => { const r = mine(); return r ? needsFlag(r.b) : true; };   /* does touching the flag win? */
+const bossOut = () => { const r = mine(); event('boss'); return !!r && /^(candles|foes|alive)$/.test(r.goal.k); };   /* the boss of a copied stage is beaten: true if that is not how this level is won */
 function event(k, v) { const r = mine(); if (r && r.on && r.queue.length < 40) r.queue.push([k, v]); }
 const alive = () => G.foes.filter((f) => f.alive);
 const left = () => G.candles.filter((c) => !c.got).length;
@@ -192,7 +193,7 @@ function hudOff() { for (const id of ['#rlHud', '#rlSay']) { const e = $(id); if
 const aim = (b) => { const g = goalOf(b); return g.k === 'flag' ? '' : { candles: 'get every candle!', foes: 'beat all the enemies!', boss: 'beat the boss!', clock: 'get to the 🚩 in ' + g.s + ' seconds!', alive: 'stay alive for ' + g.s + ' seconds!' }[g.k]; };
 /* before he plays: what can't work */
 function warn(b) {
-  const g = goalOf(b); if (g.k === 'candles' && !b.candles.length) return 'The goal is every candle, but there are no candles yet.'; if (g.k === 'foes' && !b.foes.length) return 'The goal is to beat all the enemies, but there are none yet.'; if (g.k === 'boss' && !(b.x.boss && b.x.t.some((t) => t[0] === 'boss'))) return 'The goal is to beat the boss, but there is no boss yet.';
+  const g = goalOf(b); if (g.k === 'candles' && !b.candles.length) return 'The goal is every candle, but there are no candles yet.'; if (g.k === 'foes' && !b.foes.length) return 'The goal is to beat all the enemies, but there are none yet.'; if (g.k === 'boss' && b.boss == null && !(b.x.boss && b.x.t.some((t) => t[0] === 'boss'))) return 'The goal is to beat the boss, but there is no boss yet.';
   for (const r of rulesOf(b)) if ([r.w].concat(r.d).some((q) => q.s === null)) return 'A rule needs a spot 📍. Open 📜 Rules and pick one.'; return '';
 }
 
@@ -328,5 +329,5 @@ const LESSONS = {
   document.head.appendChild(s);
 })();
 const peek = () => (R ? { t: R.t, clock: R.clock, goal: R.goal.k, nums: Object.assign({}, R.nums), log: R.log | 0, over: R.over, left: left(), foes: alive().length, at: alive().map((f) => Math.round(f.x)), dark: !!(G.L.s2 && G.L.s2.dark.length), hp: G.P.hp, got: G.got } : null);
-return { begin, later, after, tick, event, flag, aim, warn, needsFlag, goalOf, rulesOf, norm, panel, one, add, about, spotPlaced, drawSpot, peek, late, opened: () => opened, close: () => { opened = ''; at = -1; }, forget: () => { wait = null; }, hudOff, LESSONS, WHEN, IF, DO, GOALS, READY, MAX, LET };
+return { begin, bossOut, later, after, tick, event, flag, aim, warn, needsFlag, goalOf, rulesOf, norm, panel, one, add, about, spotPlaced, drawSpot, peek, late, opened: () => opened, close: () => { opened = ''; at = -1; }, forget: () => { wait = null; }, hudOff, LESSONS, WHEN, IF, DO, GOALS, READY, MAX, LET };
 };

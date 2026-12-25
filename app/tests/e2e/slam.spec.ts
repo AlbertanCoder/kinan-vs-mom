@@ -77,7 +77,7 @@ test.describe('Butt slam', () => {
       const out = k.slamInfo();
       return { s0, hinted, walked, air, spin0, spin1, drop, landed, floorUnder, g2, out };
     }, T);
-    expect(r.s0.slabs).toEqual([[21, 12, 'crack'], [22, 12, 'crack'], [23, 12, 'crack'], [119, 9, 'crate'], [119, 10, 'crate']]);
+    expect(r.s0.slabs).toEqual([[21, 12, 'crack'], [22, 12, 'crack'], [23, 12, 'crack'], [295, 9, 'crate'], [295, 10, 'crate']]);
     expect(r.hinted).toBe(true);
     expect(r.walked).toBe(5);                                    /* walking never breaks them */
     expect(r.air.onGround).toBe(false);
@@ -175,7 +175,7 @@ test.describe('Butt slam', () => {
       const k = (window as unknown as Win).__k11;
       k.playLevel('1-2'); k.godMode(); k.clearFoes();
       const arc = (down: boolean) => {
-        k.place(154 * T, 11 * T); k.step(20, { down, right: false, left: false });
+        k.place(330 * T, 11 * T); k.step(20, { down, right: false, left: false });
         const a = k.step(1, { tapJump: true, jump: true, down });
         const b = k.step(70, { jump: true, down });
         k.step(1, { jump: false, down: false });
@@ -226,11 +226,11 @@ test.describe('Butt slam', () => {
     const r = await page.evaluate((T) => {
       const k = (window as unknown as Win).__k11;
       k.playLevel('1-2'); k.godMode(); k.clearFoes();
-      /* he lands at tile 135; the foes go in as the drop starts (so their walking does not move them) two tiles either
+      /* he lands at tile 311; the foes go in as the drop starts (so their walking does not move them) two tiles either
          side of him, clear of his landing spot (a slam that lands ON a foe is a stomp), and one far away */
-      k.place(135 * T + 3, 9 * T); k.step(1); k.step(1, { down: true }); k.step(1, { down: false });
+      k.place(311 * T + 3, 9 * T); k.step(1); k.step(1, { down: true }); k.step(1, { down: false });
       for (let n = 0; n < 30 && k.slamInfo().slam !== 'drop'; n++) k.step(1);
-      const near = k.addFoe('sock', 133, 11), close = k.addFoe('sock', 137, 11), far = k.addFoe('sock', 148, 11), tough = k.addFoe('mallwalker', 138, 11);
+      const near = k.addFoe('sock', 309, 11), close = k.addFoe('sock', 313, 11), far = k.addFoe('sock', 324, 11), tough = k.addFoe('mallwalker', 314, 11);
       for (let n = 0; n < 80; n++) { k.step(1); const s = k.slamInfo(); if (!s.slam && s.onGround) break; }
       const s1 = k.slamInfo();
       k.step(95);

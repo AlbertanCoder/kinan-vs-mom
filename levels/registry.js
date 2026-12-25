@@ -148,6 +148,9 @@
       (a.cast || []).forEach(function (c) {   /* the Christmas levels: who stands where (index.html "THE CHRISTMAS CAST") */
         if (!inside(c) || typeof c[2] !== 'string' || !c[2] || (c[3] != null && typeof c[3] !== 'object')) out.push(tag + 'cast ' + JSON.stringify(c) + " must be [col, row, 'who', { options }?] inside the area");
       });
+      (a.flags || []).forEach(function (f) { if (!inside(f)) out.push(tag + 'flags ' + JSON.stringify(f) + ' must be [col, row] inside the area'); });   /* 2026-12-25: more checkpoints */
+      if (a.hot != null && !(isInt(a.hot.from) && isInt(a.hot.to) && a.hot.to > a.hot.from && inside([a.hot.from, 12]) && inside([a.hot.to, 12]))) out.push(tag + 'hot must be { from, to, word, end }: a pretend-lava rug on the floor, inside the level');
+      if (a.notes != null && !(isInt(a.notes.col) && typeof a.notes.tune === 'string' && /^[cdefgabCDEFG]+$/.test(a.notes.tune) && inside([a.notes.col, 12]) && inside([a.notes.col + 2 * a.notes.tune.length - 1, 12]))) out.push(tag + "notes must be { col, tune: 'ggagCb' } (letters c d e f g a b C D E F G, two columns each) inside the area");
       (a.talk || []).forEach(function (t) {   /* World 6: a story line as Kinan passes a column (LEVEL-AUTHORING §4.4) */
         if (!Array.isArray(t) || !isInt(t[0]) || t[0] < 0 || t[0] >= a.cols || typeof t[1] !== 'string' || !t[1] || typeof t[2] !== 'string' || !t[2] || t[2].length > 140 || (t[3] != null && !(typeof t[3] === 'number' && t[3] > 0 && t[3] <= 8)) ||
             (t[4] != null && ['wheeze', 'laugh', 'walkoff', 'hold', 'now'].indexOf(t[4]) < 0)) {   /* t[4]: Dad's wheeze-laugh, Mom laughs, Mom walks off (2026-10-29); 'hold': Kinan stands still for the line (2026-11-04); 'now': said at once, over older talk, and he keeps running (2026-12-24) */
@@ -206,6 +209,7 @@
       /* B1: a boss arena is the level's finale: the boss is its toy, and the acts (gap caps) are the thirds
          of the platforming before its left gate */
       if (a.arena) { for (var ac = a.arena.col - 1; ac <= a.arena.col + a.arena.cols; ac++) toy([ac, 0]); actCols = Math.min(actCols, base + a.arena.col - 1); }
+      (Array.isArray(a.s2boss) ? a.s2boss : a.s2boss ? [a.s2boss] : []).forEach(function (b) { for (var bc = b.col0; bc <= b.col1; bc++) toy([bc, 0]); });   /* a boss's yard of Season 2: the same */
       TOY_KEYS.forEach(function (key) { ((a.tiles || {})[key] || []).forEach(toy); });
       (a.foes || []).forEach(toy); (a.pipes || []).forEach(toy);
       /* Christmas: the finish is a platform with a present on it, and nothing past it can be reached: the rule must not ask for a toy there
@@ -220,6 +224,8 @@
       (a.nye || []).forEach(function (q) { for (var c = q[1]; c < q[1] + Math.max(1, (q[3] || {}).w | 0); c++) toy([c, 0]); });   /* a toy of the New Year's Eve levels */
       (a.toys2 || []).forEach(function (t) { for (var c = t[1], e = (t[3] || {}).end || c; c <= e; c++) toy([c, 0]); });   /* a toy of Christmas World 2 (a truck to drive, a cookie tower to eat): from its first column to its last */
       (a.solid || []).forEach(function (r) { for (var c = r[0]; c <= r[2]; c++) breaks[base + c] = 1; });   /* a wall or step is a height change */
+      if (def.hot) for (var hc = def.hot.from; hc <= def.hot.to; hc++) toy([hc, 0]);   /* THE FLOOR IS LAVA (1-2) */
+      if (def.notes) for (var nc = def.notes.col; nc < def.notes.col + 2 * def.notes.tune.length; nc++) toy([nc, 0]);   /* a music mat to run over (1-1) */
       if (a.deck) for (var c = a.deck[0]; c <= a.deck[1]; c++) breaks[base + c] = 1;
       var H = a.heights, x = 0;
       while (x < H.length) {

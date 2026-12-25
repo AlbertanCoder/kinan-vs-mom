@@ -422,6 +422,7 @@ class Level:
             for pz in a.extra.get('puzzles', []): toys.update(range(base + pz['col'], base + pz['col'] + 28))   # a puzzle room is one big toy
             for q in a.extra.get('toys4', []): toys.update(range(base + q[1], base + q[1] + q[3]['w']))
             for ty in a.extra.get('toys2', []): toys.update(range(base + ty[1], base + ty[3].get('end', ty[1]) + 1))   # (and so is a toy: no filler gift hangs over a truck he has to hop on)
+            if a.boss and a.boss['kind'] == 'late': toys.update(range(base + a.boss['col0'], base + a.boss['col1'] + 1))   # (and so is a fort's yard: a gift hung in the way of the bamboo)
             for g0, g1 in a.ground:
                 for c in range(g0, g1 + 1): ground.add((base + c, a))
             base += a.c

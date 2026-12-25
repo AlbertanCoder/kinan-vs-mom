@@ -14,7 +14,7 @@
 'use strict';
 window.KV_BOSS = function (G, X) {
 const { $, $$, ARENA_KINDS, ARENA_LINES, ARENA_ROLLERS, arenaBotInput, arenaSprites, AudioSys, bIdx, bPanelClose, bUp, clamp, drawArenaBody, drawArenaShot, drawFoe,
-  el, escAttr, FOE, input, makeFoe, mineSig, playCustom, ROWS, SFX, T, toast, update } = G;
+  el, escAttr, FOE, GROUND, input, makeFoe, mineSig, playCustom, ROWS, SFX, T, toast, update } = G;
 
 /* ---- the parts ---- */
 const SIZES = [['Tiny', 17], ['Normal', 29], ['Big', 41], ['Giant', 54]];   /* how tall, in the game's pixels (Kinan is 16; he jumps about 64) */
@@ -209,9 +209,10 @@ function place(t, was) {   /* a tap with the boss tool: the room stands there (o
   const inside = (q) => q[0] >= x0 && q[0] < x0 + w && q[1] >= top && q[1] <= fr;
   b.foes = b.foes.filter((q) => !inside(q) || mine(q[0])); b.candles = b.candles.filter((q) => !inside(q) || q[1] < fr && q[0] > x0 && q[0] < x0 + w - 1);
   b.x.t = b.x.t.filter((q) => q !== old && !(q[1] < x0 + w && q[1] + q[3] > x0 && q[2] < fr + 1 && q[2] + q[4] > top && !mine(q[1])));
-  b.x.t.push(['boss', x0, top, w, fr - top]); if (!b.x.boss) b.x.boss = starter();
   let moved = '';
-  if (b.goal && b.goal[0] >= x0 - 1 && b.goal[0] <= x0 + w) { b.goal = [Math.min(b.w - 2, x0 + w + 2), standAt(B, Math.min(b.w - 2, x0 + w + 2), fr)]; moved = ' The 🚩 flag moved behind the room.'; }
+  if (b.boss != null) { const x = Math.min(b.w - 2, b.bossAt + 6); if (!b.goal) b.goal = [x, standAt(B, x, GROUND)]; moved = ' Your boss takes the place of the one from the story. The 🚩 flag is where it was.'; delete b.boss; delete b.bossAt; }
+  b.x.t.push(['boss', x0, top, w, fr - top]); if (!b.x.boss) b.x.boss = starter();
+  if (b.goal && b.goal[0] >= x0 - 1 && b.goal[0] <= x0 + w) { b.goal = [Math.min(b.w - 2, x0 + w + 2), standAt(B, Math.min(b.w - 2, x0 + w + 2), fr)]; moved += ' The 🚩 flag moved behind the room.'; }
   if (b.start[0] >= x0 - 1 && b.start[0] <= x0 + w) { b.start = [Math.max(0, x0 - 3), standAt(B, Math.max(0, x0 - 3), fr)]; moved += ' Kinan starts in front of it.'; }
   B.changed = true; if (!was) SFX.boss(); const first = !old && !was;
   if (moved) toast(moved.trim(), 2200);
@@ -522,12 +523,13 @@ function warnings(b) {
   if (!b.goal && b.boss == null) out.push('There is no 🚩 finish flag yet.');
   if (t && b.goal && b.goal[0] < t[1]) out.push('The 🚩 flag stands before the boss room, so nobody has to fight.');
   if (t && b.start[0] > t[1]) out.push('Kinan starts behind the boss room.');
-  /* a pit with no way out: a floor more than 4 blocks under both of its edges, and nothing in it that helps him up */
+  const jump = b.x && b.x.old ? 5 : 4;
+  /* a pit with no way out: a floor more than his jump under both of its edges, and nothing in it that helps him up */
   const top = []; for (let x = 0; x < W0; x++) { let y = -up; while (y < ROWS && !hard(B, x, y)) y++; top.push(y); }   /* the first ground from above */
   const helps = (x0, x1, y0) => b.x && (b.x.mv.wall || b.x.t.some((q) => /^(ladder|vine|rope|pipe|door|draft|water|mover|ring|bars|lava)$/.test(q[0]) && q[1] <= x1 && q[1] + q[3] > x0 && q[2] + q[4] > y0));
   for (let x = 1; x < W0 - 1; x++) {
-    if (top[x] >= ROWS || top[x - 1] >= top[x] - 4) continue;
-    let e = x; const lip = top[x - 1]; let low = top[x], spring = false; while (e < W0 && top[e] > lip + 4) { if (top[e] < ROWS) low = Math.max(low, top[e]); if (top[e] < ROWS && B.g[bIdx(b, e, top[e])] === 6) spring = true; e++; }
+    if (top[x] >= ROWS || top[x - 1] >= top[x] - jump) continue;
+    let e = x; const lip = top[x - 1]; let low = top[x], spring = false; while (e < W0 && top[e] > lip + jump) { if (top[e] < ROWS) low = Math.max(low, top[e]); if (top[e] < ROWS && B.g[bIdx(b, e, top[e])] === 6) spring = true; e++; }
     let shelf = false; for (let q = x; q < e; q++) for (let y = lip; y < Math.min(ROWS, top[q]); y++) if (B.g[bIdx(b, q, y)] === 7) shelf = true;
     let hole = false; for (let q = x; q < e; q++) if (top[q] >= ROWS) hole = true;
     if (e < W0 && !spring && !shelf && !hole && !helps(x, e, lip)) { out.push('There is a deep pit with no way out. Put a ladder in it?'); break; }

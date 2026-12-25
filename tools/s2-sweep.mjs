@@ -78,7 +78,7 @@ function filesUnder(dir) {
   return out;
 }
 function hashes() {
-  const h = { 'index.html': sha(join(ROOT, 'index.html')), 'sw.js': sha(join(ROOT, 'sw.js')), 'tools/s2-sweep.mjs': sha(fileURLToPath(import.meta.url)) };
+  const h = { 'index.html': sha(join(ROOT, 'index.html')), 'sw.js': sha(join(ROOT, 'sw.js')), 'tools/s2-sweep.mjs': sha(fileURLToPath(import.meta.url)), 'tools/late-bots.js': sha(join(ROOT, 'tools', 'late-bots.js')) };
   for (const d of ['levels', 'map']) for (const f of filesUnder(join(ROOT, d)).sort()) h[relative(ROOT, f).split('\\').join('/')] = sha(f);
   return h;
 }
@@ -619,6 +619,18 @@ function pageInstall() {
     }
     return null;
   }
+  /* THE BOSSES OF WORLDS 12 TO 15 (2026-12-25): tools/late-bots.js knows how each is made a friend, and the way up each tower. false: not there (any more), he walks on */
+  function lateBoss(g, m, B) {
+    const { P, L, input } = g, cx = P.x + P.w / 2, who = B.lb.look, live = B.state === 'crab' || B.state === 'fight';
+    const tower = B.kind === 'tide' && !B.own && !live && B.state !== 'friend' && P.x + P.w > B.x0 && P.x < B.x1 + g.T;
+    if (!live && !tower || P.dead) { m.late = null; return false; }
+    const key = live ? 'fight' : 'tower'; if (!m.late || m.late.key !== key || tower && P.onGround && m.late.bot.i > 0 && P.y + P.h >= 12 * g.T - 2 && m.late.n++ > 240) m.late = { key: key, n: 0, bot: w.BOTS[who]() };
+    const k2 = m.late.bot({ P, L, B, F: B.lb, T: g.T, solid: g.solid, tileAt: g.tileAt, f: m.f, cx: cx, feet: P.y + P.h }) || {}, was = m.late.was || {};
+    m.mode = live ? 'crab' : 'shaft'; m.bossInfo = B.lb.st + ':h' + B.hits; m.dbg = { late: who, key: key, i: m.late.bot.i };
+    if (k2.jump && !was.jump) input.jumpBuf = 8; if (k2.kick && !was.kick) input.fireBuf = 10; if (k2.down && !was.down && !P.onGround) input.slamBuf = 6; m.late.was = k2;
+    input.left = !!k2.left; input.right = !!k2.right; input.up = !!k2.up; input.down = !!k2.down; input.jump = !!k2.jump; input.fireHeld = !!k2.kick; input.runHeld = false;
+    m.lateDir = k2.right ? 1 : k2.left ? -1 : 0; return true;
+  }
   /* one frame's keys */
   function decide(g, m) {
     const { P, L, input, solid, tileAt, T } = g, S = L.s2;
@@ -630,6 +642,8 @@ function pageInstall() {
     for (const B of S.bosses) {
       if (B.kind === 'mole' && cx > B.x0 && cx < B.x1 && B.state !== 'wait' && B.state !== 'friend') { mode = 'mole'; bossB = B; }
       if (B.kind === 'climb' && P.x + P.w > B.x0 && P.x < B.x1) { if (B.state === 'fight') { mode = 'cfight'; bossB = B; } else if (B.state === 'climb') { mode = 'climb'; bossB = B; } }
+      if (B.own && B.state === 'rise' && !P.dead && (m.ownT = (m.ownT || 0) + 1) > 90) { P.x = B.x0 + 20; P.y = B.summitY - P.h - 2; P.vx = P.vy = 0; m.ownT = 0; }   /* a world's own climb: app/tests/e2e/own-climbs.spec.ts climbs it with real keys; here he is lifted to its top */
+      if (B.lb && lateBoss(g, m, B)) return m.lateDir;   /* the bosses of Worlds 12 to 15: a fight and a tower of their own each */
       if (B.kind === 'tide' && P.x + P.w > B.x0 && P.x < B.x1) {
         if (B.state === 'crab' && B.crab) { mode = 'crab'; bossB = B; }
         else if (feet > B.summitY + 2) { mode = S.climbs.some((c) => c.x + T > B.x0 && c.x < B.x1) ? 'shaft' : 'hop'; bossB = B; }
@@ -1084,6 +1098,7 @@ async function main() {
     await page.goto(`http://127.0.0.1:${PORT}/index.html?devtools=1`);   /* the normal game (Season 2 is in it since 2026-11-12) */
     await page.waitForFunction(() => !!window.__k11 && window.KinanLevels && window.KinanLevels.ready, null, { timeout: 30000 });
     const src = `(${pageInstall.toString()})();`.replace(/STUCK_FRAMES_/g, String(STUCK_FRAMES)).replace(/GIVE_UP_/g, String(GIVE_UP_FRAMES)).replace(/MAX_FRAMES_/g, String(MAX_FRAMES));
+    await page.addScriptTag({ path: join(ROOT, 'tools', 'late-bots.js') });   /* the players for the bosses of Worlds 12 to 15 */
     await page.addScriptTag({ content: src });
     if (!(await page.evaluate(() => !!window.__s2bot))) throw new Error('the robot could not be installed (are the __k11 dev hooks there?)');
     let results = {}, resumed = 0;

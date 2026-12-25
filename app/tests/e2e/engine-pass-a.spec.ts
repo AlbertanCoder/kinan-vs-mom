@@ -218,8 +218,8 @@ async function jumpProbe(page: Page): Promise<{ apex: number; airJumps: number; 
   });
 }
 
-/* falls into the pit at 1-1 cols 89-90 once (dropped over it), and lets the respawn settle */
-const PIT_FALL = `(() => { const k = window.__k11; k.place(89 * 16 + 4, 150); k.step(70); return k.petInfo(); })()`;
+/* falls into the pit at 1-1 cols 289-290 once (dropped over it), and lets the respawn settle (and Dad arrive, over the toy box) */
+const PIT_FALL = `(() => { const k = window.__k11; k.place(289 * 16 + 4, 150); k.step(150); return k.petInfo(); })()`;
 
 test.describe('pass A · pets: one simple power each, automatic', () => {
   test('an old save that still says Garfield loads as Ginger, and the next save writes Ginger', async ({ page }) => {

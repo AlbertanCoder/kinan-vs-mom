@@ -41,9 +41,26 @@ test('a phone held sideways: Kinan stands clear of every button at the start and
     const r = await run<{ n: number; bad: string[] }>(page, `let n = 0; const bad = [];
       for (const id of ['1-1', '1-2', '4-3', '7-2', '9-4', '11-1', '12-1', '13-2', '14-1', '15-1', 'xmas-1', 'xmas-12']) { await go(id); const L = W().L, P = W().P;
         const see = (at) => { const o = kin(), who = hit(o); n++; if (who.length) bad.push(id + ' ' + at + ': ' + who.join(', ')); if (o.l < 0 || o.r > innerWidth) bad.push(id + ' ' + at + ': off the screen'); };
-        see('start'); const c = L.w - 2, up = L.up | 0; let row = 14; while (row > -up && L.g[(row + up) * L.w + c]) row--; k.teleport(L.w * 16 - 26); P.x = L.w * 16 - 26; P.y = row * 16 + 16 - P.h; P.vy = 0; await sleep(420); see('finish'); }
+        see('start'); const c = L.w - 2, up = L.up | 0; let row = 14; while (row > -up && L.g[(row + up) * L.w + c]) row--; k.teleport(L.w * 16 - 26); P.x = L.w * 16 - 26; P.y = row * 16 + 16 - P.h; P.vy = 0; await sleep(900); see('finish'); }
       return { n, bad };`);
     expect(r.n).toBe(24); expect(r.bad, `${w}x${h}`).toEqual([]); await done();
+  }
+});
+
+for (const [w, h, save] of [[667, 375, {}], [844, 390, {}], [844, 340, {}], [932, 430, {}], [844, 390, { padSize: 'large' }], [844, 390, { padUp: true, padSize: 'small' }]] as [number, number, Record<string, unknown>][]) test(`a phone held sideways, ${w}x${h} ${JSON.stringify(save)}: the ground, and whoever stands on it, is above every button; when he is high up the picture goes up with him`, async ({ browser }) => {
+  {
+    const { page, done } = await device(browser, w, h, { save });
+    const r = await run<{ n: number; bad: string[] }>(page, `let n = 0; const bad = [], room = ${JSON.stringify(save)}.padSize || ${h} < 350 ? 9 : 1;
+      for (const id of ['1-1', '1-3', '4-1', '7-2', '9-4', '1-castle', '4-castle', '10-castle', '13-2', 'xmas-1']) { await go(id); const A = k.arenaInfo(), L = W().L, up = L.up | 0;
+        /* a place where the ground is row 12 (in a castle: in the middle of the fight) */
+        let c = A ? A.gateL + 6 : Math.round(L.w * 0.4); while (!(L.g[(12 + up) * L.w + c] === 1 && !L.g[(11 + up) * L.w + c] && !L.g[(10 + up) * L.w + c])) c++;
+        W().P.x = c * 16; W().P.y = 12 * 16 - W().P.h; W().P.vy = 0; await sleep(900); const s = dot(), g = boxAt(W().P.x, 12 * 16, 16, 1);
+        const low = pads().filter((p) => p.n !== 'dpad up' && !/down/.test(p.n) && p.t < g.t - room * s); n++; if (low.length) bad.push(id + ' ground at ' + Math.round(g.t) + ', over it: ' + low.map((p) => p.n + ' ' + Math.round(p.t)).join(', '));
+        const cvb = cv.getBoundingClientRect(); if (cvb.bottom < innerHeight - 1) bad.push(id + ': the picture stops at ' + cvb.bottom); }
+      /* high up: he never stands behind the bar at the top */
+      await go('1-2'); W().P.y = 40; W().P.x = 300; k.freeze(true); W().P.y = 40; for (let i = 0; i < 200; i++) k.drawOnce(); const hud = document.querySelector('.hud').getBoundingClientRect(); if (kin().t < hud.bottom - 12) bad.push('high up at ' + Math.round(kin().t) + ', the bar ends at ' + Math.round(hud.bottom)); k.freeze(false);
+      return { n, bad };`);
+    expect(r.n).toBe(10); expect(r.bad, `${w}x${h} ${JSON.stringify(save)}`).toEqual([]); await done();
   }
 });
 

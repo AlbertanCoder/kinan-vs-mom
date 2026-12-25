@@ -213,7 +213,7 @@ class Scene {
     this.M = { vc: new T.MeshLambertMaterial({ vertexColors: true }), lit: new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), out: new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }) };
     this.c = { x: 0, y: 1.5, z: 0, w: 9, h: 5, pw: 5, yaw: 0, pyaw: 0, pitch: 0.12, ppitch: 0.2, pz: 0, sub: 0.07 }; this.fit(w, h);
   }
-  fit(w, h) { this.w = w; this.h = h; this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+  fit(w, h) { this.w = w; this.h = h; this.cam.aspect = w / h; /* a phone held sideways: a strip more at the bottom, so the words lie under the feet, not on them */ if (w > h && h < 520) this.cam.setViewOffset(w, h, -w * 0.045, 0, w * 1.09, h * 1.09); else this.cam.clearViewOffset(); this.cam.updateProjectionMatrix(); }
   after(s, f) { this.timers.push({ t: this.t + s, f }); }
   tick(f) { this.ticks.push(f); return f; }
   anim(d, f, done) { const a = { t: 0, d, f, done }; this.anims.push(a); return a; }

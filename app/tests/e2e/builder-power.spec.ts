@@ -21,7 +21,7 @@ async function open(page: Page, all = true, save: object = SAVE) {
 const press = async (page: Page, q: string) => { await page.locator(q).first().waitFor({ state: 'attached' }); await page.evaluate((s) => (document.querySelector(s) as HTMLElement).click(), q); };
 const saved = (page: Page): Promise<Any> => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).builds.slice(-1)[0], KEY);
 async function tap(page: Page, x: number, y: number, to?: number[]) {
-  const at = (a: number, b: number) => run(page, (k, q: number[]) => { const s = k.builder.state(), r = document.querySelector('.stage canvas')!.getBoundingClientRect(); return [r.left + ((q[0] + 0.5) * 16 - s.cam) * s.zoom / 432 * r.width, r.top + ((q[1] + 0.5) * 16 - s.camY) * s.zoom / 240 * r.height]; }, [a, b]);
+  const at = (a: number, b: number) => run(page, (k, q: number[]) => { const s = k.builder.state(), r = document.querySelector('.stage canvas')!.getBoundingClientRect(); return [r.left + ((q[0] + 0.5) * 16 - s.cam) * s.zoom / 432 * r.width, r.top + ((q[1] + 0.5) * 16 - s.camY) * s.zoom / 432 * r.width]; }, [a, b]);
   const p = await at(x, y);
   if (!to) { await page.mouse.click(p[0], p[1]); return; }
   const e = await at(to[0], to[1]); await page.mouse.move(p[0], p[1]); await page.mouse.down(); await page.mouse.move((p[0] + e[0]) / 2, (p[1] + e[1]) / 2, { steps: 4 }); await page.mouse.move(e[0], e[1], { steps: 4 }); await page.mouse.up();
