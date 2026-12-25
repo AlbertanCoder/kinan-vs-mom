@@ -103,6 +103,8 @@ const FIGHT = `(src, id) => {
     }
   }
   for (let n = 0; n < 3000 && !k.levelInfo().cleared; n++) k.arenaBot(1);
+  /* 2026-12-25: the gate opens at once after the win and the talk goes on, at the goal too: let it be said to the end */
+  for (let n = 0; n < 15000; n++) { const q = k.arenaInfo(); if (!q || !(q.line || q.lineQ.length || (q.w10 && q.w10.end && !q.w10.end.ready))) break; k.step(1, { left: false, right: false, jump: false }); }
   return { a: k.arenaInfo(), frames, tellFrames, bangs, steamLow, hudPips, hudSeen, fightHp, phasesSeen, movesSeen, cleared: k.levelInfo().cleared };
 }`;
 

@@ -67,7 +67,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .stage.bossmode .toast{top:52px}
 .toast.clearcard{transform-origin:0 0;translate:0 5px;font-size:clamp(15px,2.5vw,21px)!important;padding:8px 16px!important;border-color:var(--gold);animation:clearcard .35s cubic-bezier(.3,1.6,.5,1)}.toast.clearcard .more{display:inline-block;margin-top:4px;color:#fff3b0}@keyframes clearcard{from{transform:translateX(-50%) scale(.6);opacity:0}}@media (prefers-reduced-motion:reduce){.toast.clearcard{animation:none}}
 /* a boss's hint on a phone held sideways stands right under his health (2026-12-25: bar, hint and talk box covered two fifths of the picture; so his name steps aside while it is read, his health never does) */
-@media (max-height:500px){html.sideways .stage.bossmode:not(.flyboss):not(.sumboss):not(.smashmode):not(.kartmode):has(.toast:not([hidden])) .bossbar{padding:3px 8px 4px}html.sideways .stage.bossmode:not(.flyboss):not(.sumboss):not(.smashmode):not(.kartmode):has(.toast:not([hidden])) .bossbar .bname{display:none}html.sideways .stage.bossmode:not(.flyboss):not(.sumboss):not(.smashmode):not(.kartmode) .toast{top:calc(var(--hudh) + 26px)!important;max-width:min(96%,820px);line-height:1.18}}
+@media (max-height:500px){html.sideways .stage.bossmode:not(.sumboss):not(.smashmode):not(.kartmode):has(.toast:not([hidden])) .bossbar{padding:3px 8px 4px}html.sideways .stage.bossmode:not(.sumboss):not(.smashmode):not(.kartmode):has(.toast:not([hidden])) .bossbar .bname{display:none}html.sideways .stage.bossmode:not(.flyboss):not(.sumboss):not(.smashmode):not(.kartmode) .toast{top:calc(var(--hudh) + 26px)!important;max-width:min(96%,820px);line-height:1.18}}
 /* a boss who flies high (Drizzle, the Hunter Drone, the magpies): on that phone the hint stands below, where the talk stands, not on his face */
 @media (max-height:500px){html.sideways .stage.bossmode.flyboss:not(.sumboss):not(.smashmode):not(.kartmode) .toast{top:auto!important;bottom:max(8px,env(safe-area-inset-bottom,0px));left:calc((100% + var(--lx,220px) - var(--rx,220px)) / 2);max-width:calc(100% - var(--lx,220px) - var(--rx,220px))!important}}
 /* the opening flies over the map: only the map, the words and SKIP (2026-12-25: PLAY and the arrows stood there, and SKIP lay on MENU) */
@@ -46821,13 +46821,15 @@ window.__k11 = window.__k11DevOnly() ? {
       w10: A.w10 ? w10Info(A) : null, wheezes: A.wheezes || 0   /* World 10: the Grandmas' picnic, Mom's last inspection */
     };
   },
+  s2BossNames: () => (L && L.s2 ? L.s2.bosses.map(s2BossName) : []),   /* what the boss bar of Worlds 12 to 15 says */
   arenaSetHp: (n) => { P.hp = n; P.inv = 0; updHud(); return P.hp; },
   /* World 11: the Last Stand's borrowed moves (W11_BORROW) and family tips (W11_TIPS); x11TipNow(move) has the next family
      member give the tip about `move` in the running Last Stand, as after a lost try (the real x11Tip) */
   lastStand: () => JSON.parse(JSON.stringify({ borrow: W11_BORROW, tips: W11_TIPS, rollers: { cane: ARENA_ROLLERS.cane, laundry: ARENA_ROLLERS.laundry } })),
   x11TipNow: (move) => { const A = L && L.arena; if (!A || !A.x || !A.K.tips) return null; A.x.lastMove = move; x11Tip(A); return Object.assign({}, A.tips[A.tips.length - 1]); },
   arenaLines: () => Object.keys(ARENA_LINES).map((id) => ({ id: id, who: ARENA_LINES[id][0], text: ARENA_LINES[id][1], seconds: ARENA_LINES[id][2], clip: !ARENA_LINES[id][3] })),
-  arenaKinds: () => Object.keys(ARENA_KINDS).map((k) => ({ kind: k, name: ARENA_KINDS[k].name, phases: ARENA_KINDS[k].phases.length, lines: JSON.parse(JSON.stringify(ARENA_KINDS[k].lines)) })),
+  arenaKinds: () => Object.keys(ARENA_KINDS).map((k) => ({ kind: k, name: ARENA_KINDS[k].name, phases: ARENA_KINDS[k].phases.length, lines: JSON.parse(JSON.stringify(ARENA_KINDS[k].lines)),
+    hint: ARENA_KINDS[k].hint, smarter: ARENA_KINDS[k].smarter, friend: ARENA_KINDS[k].friend, ways: ARENA_KINDS[k].ways || null, moves: [...new Set(ARENA_KINDS[k].phases.flatMap((p) => p.pattern || []))], own: !!ARENA_KINDS[k].xf, custom: !!ARENA_KINDS[k].custom })),
   freeze: (on) => { Story.probe = !!on; paused = !!on; pausedByUser = !!on; input.left = input.right = input.jump = false; return paused; },   /* hold one frame (screenshots) */
   arenaPilot: () => {   /* the fight's robot at the game's own speed, till the exit gate opens (the voice playthrough) */
     const go = () => {

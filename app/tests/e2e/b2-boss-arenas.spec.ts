@@ -179,6 +179,8 @@ const FIGHT = `(src, id) => {
     if (b.state === 'tired' || b.state === 'dizzy') { tc.open++; if (a.tell === 'STOMP') tc.stomp++; }
   }
   for (let n = 0; n < 300 && !k.levelInfo().cleared; n++) k.arenaBot(1);
+  /* 2026-12-25: the gate opens at once after the win and the talk goes on, at the goal too: let it be said to the end */
+  for (let n = 0; n < 15000; n++) { const q = k.arenaInfo(); if (!q || !(q.line || q.lineQ.length || (q.w10 && q.w10.end && !q.w10.end.ready))) break; k.step(1, { left: false, right: false, jump: false }); }
   return { a: k.arenaInfo(), frames, hitsTaken, tellChecks: tc, cleared: k.levelInfo().cleared, builtAt2 };
 }`;
 
@@ -285,6 +287,7 @@ test.describe('B2 · every World 3-5 boss is beaten by a fair scripted run, and 
       let a = k.arenaInfo()!;
       for (let n = 0; n < 400 && a.state === 'wait'; n++) a = k.arenaBot(1);
       k.godMode();
+      for (let n = 0; n < 2400 && k.arenaInfo()!.boss.state === 'intro'; n++) k.step(1, { left: false, right: false, jump: false });   /* 2026-12-25: he begins when the opening words are over */
       /* keep Kinan away from the music for two whole patterns: on the far side from it, and before it floats in,
          on Bronco's side (it always floats in on the side away from him) */
       const lo = (a.gateL + 1) * 16 + 4, hi = a.gateR * 16 - 20, mid = (lo + hi) / 2;
@@ -354,7 +357,7 @@ const LOSE = `(id) => {
   const k = window.__k11;
   let a = k.arenaInfo(), n = 0;
   for (; n < 400 && a.state === 'wait'; n++) a = k.arenaBot(1);
-  for (n = 0; n < 400 && !(a.boss.state === 'pace' || a.boss.state === 'windup'); n++) a = k.arenaBot(1);
+  for (n = 0; n < 2400 && !(a.boss.state === 'pace' || a.boss.state === 'windup'); n++) a = k.arenaBot(1);
   const d0 = a.deaths;
   k.arenaSetHp(1);
   for (n = 0; n < 900 && k.arenaInfo().deaths === d0; n++) {
