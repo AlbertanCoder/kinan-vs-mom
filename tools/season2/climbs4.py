@@ -3,19 +3,22 @@
   13  drums()    bounce on taiko drums in time, light lanterns that rise      the castle (13-8 is the avalanche)
   14  geysers()  stone heads show the order, their geysers lift the stones    14-8, and the castle where the order changes every round
   15  lifts()    press one cabin down and the other goes up                   15-8, and the castle with the gargoyle as the counterweight
+14-8 and 15-8 are twice as high (HIGH): the first half ends on a floor at row -24 with a flag, a heart and nothing to be afraid of, and from there
+he climbs in a new way out in the open: 14 `stones` (he runs on a round stone and it rolls up a rail), 15 `winds` (his jacket and the wind).
 The room is lvgen.shaft()'s room with other footholds in it: the same walls, the same summit, gate, goal and boss keys (the fight at
 the top knows nothing of all this). Columns k count from the room's first inner column (0 to 27), rows are the level's; the summit is
 row -24 (in a castle its hall is made for the fight there, late.py's: `hall`, and he comes up through an opening in its floor that shuts behind him). Every ledge in `tiers` is saved when he reaches it, and a fall below it ends in a bubble that carries him back."""
 from lvgen import GROUND
-W, S = 28, -24
+W, LOW, HIGH = 28, -24, -60
 
-def room(a, look, summit, own, tiers, candles, shelves=(), done=None, after=None, say=None, hall=None):
+def room(a, look, summit, own, tiers, candles, shelves=(), done=None, after=None, say=None, hall=None, S=LOW):
     """hall: {'open': [k0, k1] of the top floor where he comes up, 'lb': what the fight needs (columns k), 'water': [k0, k1] a basin in the floor}"""
     x = a.c; a.route.append(['shaft', x, [look, summit, 5, W], {}]); a.g(x, x + W + 3); L0, R0 = x + 1, x + W
     a.sol(x, S - 10, x, 8); a.sol(x + W + 1, S - 10, x + W + 1, 11); a.sol(x, S - 10, x + W + 1, S - 10)
     for r, k0, k1 in [t[:3] for t in tiers] + list(shelves) + [(S, *hall['open']) if hall else (S, 0, W - 1)]:
         for k in range(k0, k1 + 1): a.tile('shelf', L0 + k, r)
     a.cand([[L0 + k, r] for k, r in candles] + ([] if hall else [[L0 + k, S - 1] for k in (11, 13, 15)]))
+    if S == HIGH: a.tile('gift', L0 + own['heart'], LOW - 4, 'heart')   # the rest half-way
     if hall:   # the floor of the fight is stone (in some of them he ducks, and a shelf would let him drop); a basin is three rows deep
         (o0, o1), (w0, w1) = hall['open'], hall.get('water', (W, W)); run = None
         for k in range(W + 1):
@@ -28,7 +31,7 @@ def room(a, look, summit, own, tiers, candles, shelves=(), done=None, after=None
     if say: b['say'] = say
     if done: b['done'] = done
     if after: b['after'] = after
-    b['own'] = dict(own, tiers=[list(t) for t in tiers])
+    b['own'] = dict({k: v for k, v in own.items() if k != 'heart'}, tiers=[list(t) for t in tiers])
     a.boss = b; a.cps = [[2, GROUND]]; a.goal = {'col': R0 - 1, 'row': S - 1}; a.summit = S; a.c = x + W + 4
 
 # ---- WORLD 12: THE WATER WHEELS ----
@@ -78,9 +81,15 @@ def geysers(a, done):
         {'heads': [{'c': 17, 'r': 3, 'up': 4.5, 'lv': 0, 'col': 1}, {'c': 22.6, 'r': -2, 'up': 4, 'lv': 1, 'post': 3}], 'ways': [[0, 1]], 'D': 130, 'H': 120},
         {'heads': [{'c': 13, 'r': -9, 'up': 4.2, 'lv': 0, 'col': 1}, {'c': 5.4, 'r': -10.4, 'up': 5.6, 'lv': 1, 'big': 1, 'post': -9}], 'ways': [[0, 1]], 'D': 130, 'H': 120}],
         'art': [['win', 19.5, 9.6, 96, 66], ['pots', 24.6, 12, 1], ['pots', 11.6, 12, 0], ['torch', 13, 6.4], ['torch', 26, 6.4], ['flags', 0, -1.6, 13, -2.6], ['sun', 6.5, -4.9 + 5.2, 30], ['torch', 26, -4], ['torch', 12.6, -1],
-                ['win', 20.4, -10.8, 86, 60], ['torch', 14.6, -14.6], ['flags', 14, -21.6, 28, -22.4], ['sun', 22.5, -18, 26], ['pots', 11, -9, 0]]},
-        tiers=[(3, 9, 27, 12), (-9, 2, 18, 16)],
-        candles=[(6, 8), (6, 6), (6, 4), (10, 2), (12, 2), (14, 2), (17, -1), (17, -3), (20, -5), (22, -7), (22, -9), (16, -10), (13, -13), (13, -15), (10, -16), (5, -18), (5, -20), (3, -20), (7, -20)], done=done)
+                ['win', 20.4, -10.8, 86, 60], ['torch', 14.6, -14.6], ['flags', 14, -21.6, 28, -22.4], ['sun', 22.5, -18, 26], ['pots', 11, -9, 0]],
+        'mid': LOW, 'flag': [2, 3.4, ['#3aa05a', '#ffffff', '#e8465a']], 'heart': 13, 'k2': 'stones', 'back2': 'rim',
+        'discs': [{'n': 2, 'c': 21, 'r': LOW, 'to': -36, 'run': 'rl'},                                                          # run to the right, turn round, run to the left: off onto the ledge
+                  {'n': 3, 'c': 7, 'r': -36, 'to': -48, 'run': 'lr', 'jets': [[-43.4, 1, 0]]},                                  # and an old snake blows steam across
+                  {'n': 4, 'c': 20.6, 'r': -48, 'to': -57, 'run': 'rlr', 'rad': 24, 'big': 1, 'jets': [[-53.6, -1, 60], [-56.6, 1, 130]]}],   # the great one, to the rim
+        'art2': [['bench', 8.4, -24], ['fire', 15.6, -24], ['rock', 1, -24, 15], ['rock', 26.6, -24, 18], ['flags', 1.4, -30.6, 17, -31.4], ['flags', 11, -43.4, 26.6, -42.6], ['flags', 1.4, -55.4, 16, -56.4]]},
+        S=HIGH, tiers=[(3, 9, 27, 12), (-9, 2, 18, 16), (LOW, 0, 27, 7), (-36, 3, 19, 12), (-48, 8, 25, 14)],
+        candles=[(6, 8), (6, 6), (6, 4), (10, 2), (12, 2), (14, 2), (17, -1), (17, -3), (20, -5), (22, -7), (22, -9), (16, -10), (13, -13), (13, -15), (10, -16), (5, -18), (5, -20), (3, -20), (7, -20),
+                 (17, -25), (19, -25), (21, -30), (21, -33), (21, -37), (16, -37), (13, -37), (10, -37), (6, -42), (7, -45), (7, -50), (11, -49), (14, -49), (17, -49), (20, -54), (20, -58)], done=done)
 
 def geysers2(a, after):
     room(a, 'lava', 'iguana', {'k': 'geysers', 'back': 'gems', 'babies': {'lv': 1}, 'stages': [
@@ -99,18 +108,25 @@ def geysers2(a, after):
 # ---- WORLD 15: THE COUNTERWEIGHT LIFTS ----
 def lifts(a, say, done):
     room(a, 'gargoyle', None, {'k': 'lifts', 'back': 'iron', 'floors': [-13.4, -4, 5.4, 12], 'garg': 'glide', 'rest': 230,
-        'perch': [[24.6, 5], [1.8, 1], [25.6, -8.4], [2, -15.4]],
+        'perch': [[24.6, 5], [1.8, 1], [25.6, -8.4], [2, -15.4], [26, -28], [2, -40], [25.6, -52]],
         'pairs': [{'a': [6, 10.7], 'da': 1.1, 'b': [13, 11.2], 'db': 2.8, 'wa': 6.6, 'wb': 4.6, 'dial': [9.5, 6.4], 'hold': 260},      # press, run, hop on, jump
                   {'a': [24.6, 3.7], 'da': 1.1, 'b': [18.6, 4.2], 'db': 6.2, 'wa': -1.4, 'wb': -5.4, 'dial': [22.4, -4.2], 'wait': 50, 'hold': 110},   # this one leaves with him, if he is quick
                   {'a': [13.4, -6.3], 'da': 1.1, 'b': [6.4, -5.8], 'db': 2.9, 'wa': -10.2, 'wb': -12.2, 'dial': [10, -9.6], 'hold': 200},
                   {'a': [12, -13.3], 'da': 1.1, 'b': [19.6, -12.8], 'db': 8, 'wa': -18.4, 'wb': -23, 'dial': [15.6, -20], 'wait': 62, 'hold': 120}],
         'gears': [[24, 10.2, 28, 16, 1], [26, 6.6, 15, 10, -1.8], [3.4, 2.6, 24, 14, -1], [6.2, 0.6, 14, 10, 1.7], [22.6, -9.4, 26, 15, 1], [25.4, -7.4, 15, 10, -1.7], [3.6, -19.4, 26, 15, -1], [25, -18.6, 20, 12, 1]],
-        'art': [['cafe', 21, 12], ['scope', 2.6, 12], ['bulbs', 1.4, 6.6, 26.6, 6.6], ['lamp', 12.4, -1.6], ['bulbs', 1.4, -2.8, 26.6, -2.8], ['lamp', 20, -11], ['bulbs', 1.4, -12.2, 26.6, -12.2], ['lamp', 8.4, -19.6], ['bulbs', 1.4, -22.6, 26.6, -22.6]]},
-        tiers=[(5, 15, 26, 21.6), (-5, 4, 16, 10), (-12, 8, 24, 16.4)],
-        candles=[(8, 11), (10, 11), (13, 9), (13, 7), (16, 4), (18, 1), (18, -1), (18, -3), (14, -6), (10, -6), (8, -6), (6, -9), (9, -13), (15, -13), (17, -13), (19, -15), (19, -17), (19, -19), (19, -22)], say=say, done=done)
+        'art': [['cafe', 21, 12], ['scope', 2.6, 12], ['bulbs', 1.4, 6.6, 26.6, 6.6], ['lamp', 12.4, -1.6], ['bulbs', 1.4, -2.8, 26.6, -2.8], ['lamp', 20, -11], ['bulbs', 1.4, -12.2, 26.6, -12.2], ['lamp', 8.4, -19.6], ['bulbs', 1.4, -22.6, 26.6, -22.6]],
+        'mid': LOW, 'flag': [3, 24, ['#3f6ad8', '#ffffff', '#e8465a']], 'heart': 15, 'k2': 'winds', 'back2': 'paris', 'cock': [12.6, -48],
+        'winds': [{'n': 3, 'c': 5.4, 'r0': LOW, 'r1': -38.4, 'w': 28, 'v': 1.5},                                                 # a still one: up, and out at its side
+                  {'n': 4, 'c': 15.5, 'r0': -36, 'r1': -50.4, 'w': 30, 'v': 1.3, 'sway': 5, 'per': 430},                          # one that wanders: he steers
+                  {'n': 5, 'c': 6, 'r0': -48, 'r1': -55.6, 'w': 28, 'v': 1.5, 'beat': [170, 330, 0]},                              # two that take turns: over from one to the other
+                  {'n': 5, 'c': 17, 'r0': -49.6, 'r1': -62.6, 'w': 30, 'v': 1.7, 'beat': [190, 330, 185], 'last': 1}],
+        'art2': [['table', 18.6, -24], ['scope', 10.6, -24], ['bulbs', 1.4, -31, 26.6, -31], ['lamp', 24.6, -34], ['bulbs', 1.4, -43.4, 26.6, -43.4], ['lamp', 2.6, -45.4], ['bulbs', 1.4, -58, 26.6, -58]]},
+        S=HIGH, tiers=[(5, 15, 26, 21.6), (-5, 4, 16, 10), (-12, 8, 24, 16.4), (LOW, 0, 27, 14), (-36, 8, 22, 12), (-48, 3, 13, 9)],
+        candles=[(8, 11), (10, 11), (13, 9), (13, 7), (16, 4), (18, 1), (18, -1), (18, -3), (14, -6), (10, -6), (8, -6), (6, -9), (9, -13), (15, -13), (17, -13), (19, -15), (19, -17), (19, -19), (19, -22),
+                 (10, -25), (8, -25), (5, -28), (5, -31), (5, -34), (11, -37), (14, -37), (17, -37), (15, -41), (13, -44), (15, -46), (8, -49), (11, -49), (6, -52), (6, -54), (11, -54), (17, -53), (17, -56), (17, -58)], say=say, done=done)
 
 def lifts2(a, after):
-    c = a.c + 1; a.updrafts.append([c + 4, S - 9, c + 6, S - 1]); a.updrafts.append([c + 17, S - 9, c + 19, S - 1])   # the two winds of the portal's hall
+    c = a.c + 1; a.updrafts.append([c + 4, LOW - 9, c + 6, LOW - 1]); a.updrafts.append([c + 17, LOW - 9, c + 19, LOW - 1])   # the two winds of the portal's hall
     room(a, 'glitch', 'gargoyle', {'k': 'lifts', 'back': 'core', 'garg': 'weight', 'rest': 200,
         'perch': [[3, 6.4], [2.4, 0], [16.6, -14], [21, -20]],
         'pairs': [{'a': [6.6, 10.5], 'da': 1.3, 'b': [13, 11.2], 'db': 5.8, 'wa': 4.8, 'wb': 1.8, 'dial': [9.6, 2.8], 'wait': 40, 'hold': 170, 'sp': 1.7, 'heavy': 1},   # HE is too light: the gargoyle does it
