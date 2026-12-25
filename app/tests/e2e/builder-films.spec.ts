@@ -16,10 +16,11 @@ test.afterEach(() => { expect(errors).toEqual([]); });
 const films = (page: Page, f: string, ...a: Any[]) => page.evaluate(([n, x]) => (window as Any).__k11.builder.films()[n as string](...(x as Any[])), [f, a] as const);
 const saved = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), KEY);
 
-test('every lesson is a film: the hand does each step for real, and nothing of his changes', async ({ page }) => {
-  test.setTimeout(420_000); const before = await saved(page), ids: string[] = await films(page, 'all'); expect(ids.length).toBeGreaterThan(34 - 1); await films(page, 'speed', 14); const bad: string[] = [];
-  for (const id of ids) { await films(page, 'watch', id); await page.waitForFunction(() => (window as Any).__k11.builder.films().state().end, null, { timeout: 100_000 }).catch(() => bad.push(id + ' never ended')); const s: Any = await films(page, 'state'); if (s.done?.some((d: boolean) => !d)) bad.push(id + ' ' + JSON.stringify(s.done)); await films(page, 'stop'); }
-  expect(bad).toEqual([]); const after = await saved(page); for (const k of ['builds', 'myTracks', 'myArenas', 'myWorlds', 'bLearn', 'wallet']) expect(after[k] || null, k).toEqual(before[k] || null); expect(Object.keys(after.bFilm).length).toBe(ids.length);
+for (const power of [0, 1]) test(`every lesson is a film: the hand does each step for real, and nothing of his changes (the ${power ? 'Power' : 'Easy'} view used last)`, async ({ page }) => {
+  test.setTimeout(420_000); await page.evaluate(([k, v]) => { const s = JSON.parse(localStorage.getItem(k)!); s.bPower = v; localStorage.setItem(k, JSON.stringify(s)); }, [KEY, power] as const); await page.reload(); await page.waitForFunction(() => !!(window as Any).__k11 && (window as Any).KinanLevels?.ready); await page.evaluate(() => (window as Any).__k11.builder.menu()); await page.locator('[data-folder=learn]').click(); await expect(page.locator('.fmcard').first()).toBeVisible();
+  const before = await saved(page), ids: string[] = await films(page, 'all'); expect(ids.length).toBeGreaterThan(34 - 1); expect(before.bPower).toBe(power); await films(page, 'speed', 14); const bad: string[] = [];
+  for (const id of ids) { await films(page, 'watch', id); await page.waitForFunction(() => (window as Any).__k11.builder.films().state().end, null, { timeout: 100_000 }).catch(() => bad.push(id + ' never ended')); const s: Any = await films(page, 'state'); if (!s.done?.length || s.done.some((d: boolean) => !d)) bad.push(id + ' ' + JSON.stringify(s.done)); await films(page, 'stop'); }
+  expect(bad).toEqual([]); const after = await saved(page); for (const k of ['builds', 'myTracks', 'myArenas', 'myWorlds', 'bLearn', 'wallet', 'bPower']) expect(after[k] || null, k).toEqual(before[k] || null); expect(Object.keys(after.bFilm).length).toBe(ids.length);
 });
 
 test('a film can be paused, skipped and stopped; at the end he tries it himself', async ({ page }) => {

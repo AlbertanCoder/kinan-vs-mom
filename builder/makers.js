@@ -13,7 +13,7 @@
    ============================================================ */
 'use strict';
 window.KV_MAKERS = function (G, X) {
-const { $, $$, bIdx, bPanelClose, bRows, bUp, clamp, cv, drawFoe, drawPickup, escAttr, feel, flashScreen, FOE, FX, GROUND, H, hurt, input, killFoe, makeFoe, moveX, part, playCustom, pop, ROWS, SFX, solid, SP, sparks, T, tileAt, toast, updHud, W } = G;
+const { $, $$, bIdx, bPanelClose, bRows, bUp, clamp, cv, drawFoe, drawPickup, escAttr, feel, flashScreen, FOE, FX, GROUND, hurt, input, killFoe, makeFoe, moveX, part, playCustom, pop, ROWS, SFX, solid, SP, sparks, T, tileAt, toast, updHud, W } = G;
 const BO = X.BO;
 
 /* ---- the parts ---- */
@@ -235,7 +235,7 @@ function powerDraw(id, sx, sy) { const d = byId('pows', id); if (d) powDraw(with
 /* rain, snow and the rest; and ground that is ice, or bouncy, looks like it. scr: the editor's picture (nothing is moved up or down there) */
 function weather(b, scr) {
   const p = b ? normPlace(b.x.place) : place() && now.place; if (!p) return;
-  const c = G.ctx, t = G.frame, W0 = W, y0 = scr ? 0 : Math.round(G.camY), n = [14, 34, 64][clamp(FX.lv | 0, 0, 2)];
+  const c = G.ctx, t = G.frame, W0 = scr ? cv.width : W, H = scr ? cv.height : 240, y0 = scr ? 0 : Math.round(G.camY), n = [14, 34, 64][clamp(FX.lv | 0, 0, 2)];
   if (!scr && (p.ice || p.bounce)) shine(p);
   if (p.wind) { const v = WIND[p.wind][1], big = Math.abs(v) > 0.5, m = Math.round(n * (big ? 0.7 : 0.35)); c.fillStyle = 'rgba(240,248,255,.5)'; for (let k = 0; k < m; k++) { const x = ((k * 97 + t * v * (big ? 11 : 9)) % (W0 + 60) + W0 + 60) % (W0 + 60) - 40; c.fillRect(Math.round(x), y0 + 10 + (k * 53) % (H - 60), 16 + k % 3 * 8, 1); } }
   if (!p.sky) return; const push = WIND[p.wind][1] * 3;
@@ -315,7 +315,7 @@ function shell(html, cls) { const o = open, p = X.panel(html); open = o;   /* (a
 function onSide(p) {   /* the card stands on the other side of what he tapped */
   const B = G.builder, h = B.pick; let x = null; const b = B.b;
   if (h) x = h.k === 'foe' ? b.foes[h.i][0] : h.k === 'candle' ? b.candles[h.i][0] : h.k === 'thing' ? b.x.t[h.i][1] : h.k === 'start' ? b.start[0] : h.k === 'goal' ? b.goal[0] : h.tx;
-  p.classList.toggle('lft', x != null && (x * T - B.cam) * B.zoom > W * 0.5);
+  p.classList.toggle('lft', x != null && (x * T - B.cam) * B.zoom > cv.width * 0.5);
 }
 const lockLine = (key) => '<p class="tiny mlock">🔒 ' + X.hint(key) + '</p>';
 function card(title, body, foot) {
@@ -674,8 +674,8 @@ const LESSONS = {
     '.stage .xcard canvas[data-mm]{height:auto;width:46px}.stage .mksm .xcard canvas[data-mm]{width:36px}.mk .xcard:not(:has(canvas)):not(.mnew),.stage .xcard:not(:has(canvas)):not(:has(span)){min-height:46px}.mkitem{padding:2px;min-width:30px;min-height:30px;justify-content:center}.stage .mkitem canvas[data-mm]{width:24px;height:24px}.mkico{font-size:20px;line-height:26px}.mnumb{min-width:26px;text-align:center;line-height:32px}.mgap{height:8px}' +
     '.mkall{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;align-content:start}.mkall section{min-width:0}.mkall .xgrid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.mplus{font-size:26px;line-height:36px;color:var(--gold)}.xcard.mnew{border-style:dashed}.wd .mrow>b{flex-basis:66px}.stage .bpanel.wd .mksay{flex:none}.mkgo #pxBin,.mkgo #mkBin{flex:0 0 44px}.bpanel .hl{box-shadow:0 0 0 3px var(--gold);animation:mkhl 1s infinite alternate}.mkhead [hidden]{display:none}' +
     '.pxl{flex:0 0 auto;display:flex;align-items:center;justify-content:center;height:100%}.stage .mk canvas#pxPad{height:100%;max-height:100%;width:auto;aspect-ratio:1;touch-action:none;border:2px solid var(--panel2);border-radius:8px;box-sizing:border-box;cursor:crosshair}.pxbar{display:flex;flex-wrap:wrap;gap:4px}.pxink{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.pxink .mkcol{width:100%;height:30px}.pxfrom{position:absolute;inset:0;background:#11132b;padding:8px;display:flex;flex-direction:column;gap:6px;border-radius:8px}' +
-    '.bmode{position:absolute;left:8px;bottom:58px;display:flex;border:2px solid var(--gold);border-radius:15px;overflow:hidden;background:rgba(17,19,43,.86);pointer-events:auto;padding:0;font:700 12px/1 inherit;font-family:inherit;color:var(--dim);cursor:pointer}.bmode i{font-style:normal;padding:8px 10px}.bmode i.on{background:var(--gold);color:#1b1220}.pwtab{min-height:36px;font-weight:700}.pwtab.on{outline:2px solid var(--gold)}' +
-    '@media (orientation:portrait) and (max-width:700px){.bmode{top:calc(100% + 55.6vw - 38px);bottom:auto}.stage .bpanel.card,.stage .bpanel.card.lft{position:fixed;z-index:60;left:8px;right:8px;width:auto;top:auto;bottom:max(8px,env(safe-area-inset-bottom,0px));max-height:46vh}.mkall{grid-template-columns:1fr}.pxl{height:auto}.stage .mk canvas#pxPad{width:min(100%,46vh);height:auto}}' +
+    '.bmode{display:flex;align-items:stretch;border:2px solid var(--gold);border-radius:15px;overflow:hidden;background:rgba(17,19,43,.86);pointer-events:auto;padding:0;font:700 12px/1 inherit;font-family:inherit;color:var(--dim);cursor:pointer}.bmode i{font-style:normal;padding:0 10px;display:flex;align-items:center;white-space:nowrap}.bmode i.on{background:var(--gold);color:#1b1220}.pwtab{font-weight:700}.pwtab.on{outline:2px solid var(--gold)}' +
+    '@media (orientation:portrait) and (max-width:700px){.stage .bpanel.card,.stage .bpanel.card.lft{position:fixed;z-index:60;left:8px;right:8px;width:auto;top:auto;bottom:max(8px,env(safe-area-inset-bottom,0px));max-height:46vh}.mkall{grid-template-columns:1fr}.pxl{height:auto}.stage .mk canvas#pxPad{width:min(100%,46vh);height:auto}}' +
     '@media (max-height:420px){.pxink .mkcol{height:26px}.pxbar .mchip{padding:0 7px;font-size:12px}}@media (prefers-reduced-motion:reduce){.bpanel .hl{animation:none}}';
   document.head.appendChild(s);
 })();
