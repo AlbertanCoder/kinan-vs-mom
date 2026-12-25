@@ -153,7 +153,8 @@ test('a gamepad walks the menu: the cross moves, A opens, B goes back, Start ope
   await page.goto(URL_); await page.waitForFunction(() => (window as any).__k11 && (window as any).KinanLevels?.ready);
   await page.evaluate(SEED(4)); await page.goto(URL_); await page.waitForFunction(() => (window as any).__k11 && (window as any).KinanLevels?.ready);
   await page.evaluate(() => { (window as any).__padOn = true; window.dispatchEvent(new Event('gamepadconnected')); });
-  const press = async (n: number) => { await page.evaluate((k) => { (window as any).__pad.buttons[k].pressed = true; }, n); await page.waitForTimeout(90); await page.evaluate((k) => { (window as any).__pad.buttons[k].pressed = false; }, n); await page.waitForTimeout(90); };
+  const drawn = () => page.evaluate(() => new Promise((q) => { let n = 0; const f = () => (++n > 3 ? q(0) : requestAnimationFrame(f)); f(); }));   /* (the game reads the pad once a picture: a busy machine may draw none in 90 ms) */
+  const press = async (n: number) => { await page.evaluate((k) => { (window as any).__pad.buttons[k].pressed = true; }, n); await page.waitForTimeout(90); await drawn(); await page.evaluate((k) => { (window as any).__pad.buttons[k].pressed = false; }, n); await page.waitForTimeout(90); await drawn(); };
   const at = () => page.evaluate(() => (document.activeElement as HTMLElement).id), A = 0, B = 1, START = 9, DOWN = 13, RIGHT = 15;
   await press(START); await expect(page.locator('#menuMain')).toBeVisible();
   await page.locator('#resumeBtn').focus();

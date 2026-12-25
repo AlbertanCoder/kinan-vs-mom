@@ -67,6 +67,7 @@ async function spy(page: Page, voices?: { name: string; lang: string }[]): Promi
       const count = function () { w.__speak++; };
       try { Object.defineProperty(Object.getPrototypeOf(speechSynthesis), 'speak', { configurable: true, value: count }); } catch (e) { /* the instance below */ }
       try { Object.defineProperty(speechSynthesis, 'speak', { configurable: true, value: count }); } catch (e) { /* read-only: counted on the prototype */ }
+      if (fake) try { Object.defineProperty(Object.getPrototypeOf(speechSynthesis), 'getVoices', { configurable: true, value: () => fake }); } catch (e) { /* the instance below */ }   /* (Safari's engine: the instance alone is not enough) */
       if (fake) try { Object.defineProperty(speechSynthesis, 'getVoices', { configurable: true, value: () => fake }); } catch (e) { /* no fake voices */ }
     }
   }, voices || null);

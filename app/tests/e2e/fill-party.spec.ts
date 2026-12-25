@@ -22,7 +22,9 @@ async function open(page: Page) {
 }
 async function size(page: Page, w: number, h: number, notch?: Notch) {
   await page.setViewportSize({ width: w, height: h });
-  const c = await page.context().newCDPSession(page); await c.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: notch || {} } as never); await c.detach();
+  if (page.context().browser()?.browserType().name() === 'chromium') {   /* (only Chrome can pretend to have a notch; Firefox and Safari's engine check the same sizes without one) */
+    const c = await page.context().newCDPSession(page); await c.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: notch || {} } as never); await c.detach();
+  }
   await page.waitForTimeout(200);
 }
 const frames = (page: Page) => page.evaluate(() => new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q))));

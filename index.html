@@ -34658,6 +34658,7 @@ function nyTopHat(x, y) {
   R('#1b1220', 1, -1, 14, 3); R('#1b1220', 3, -8, 10, 8); R('#3a4fb8', 2, 0, 12, 1); R('#3a4fb8', 4, -7, 8, 7); R('#5a72e0', 5, -7, 1, 5); R('#f6c445', 4, -2, 8, 2); R('#ffffff', [6, 9, 10][Math.floor(frame / 14) % 3], -6, 1, 1);
 }
 function nyeRider(front) {
+  if (!front && L.levelId === 'ny-6') glowDisc(8, 2, 26, 'rgba(200,235,255,.55)', 0.5);   /* dark clothes over a dark green city: a little light behind the two of them */
   if (!front) { if (L.nyAlone) return; const y = Math.round(NYM.y);
     if (nyeAsleepRide()) {   /* asleep on his back; she won't let go of his shirt */
       ctx.save(); ctx.translate(-10, -5 + Math.round(Math.sin(frame / 40)) + y); ctx.rotate(0.16); ctx.drawImage(outlined(nyeShut('tm')), -1, -1); ctx.restore(); return;   /* her head on his shoulder, next to his */
@@ -35156,6 +35157,11 @@ T4.city = {
     return 'go';
   }
 };
+
+/* the two sides of a room that stands in the open: a rim (paper for the book, metal for the computer) and a soft shadow on the world behind, so the wall never just stops */
+function nyEdge(lo, hi, f, h, c, c2) {
+  for (const d of [-1, 1]) { const x = d < 0 ? lo : hi; for (let k = 0; k < 7; k++) { ctx.fillStyle = 'rgba(8,6,28,' + (0.34 - k * 0.045).toFixed(3) + ')'; ctx.fillRect(d < 0 ? x - 7 - (k + 1) * 4 : x + 7 + k * 4, f - h, 4, h); } nfB('#1b1220', d < 0 ? x - 7 : x, f - h, 7, h); nfB(c, d < 0 ? x - 6 : x + 1, f - h, 5, h); nfB(c2, d < 0 ? x - 2 : x + 1, f - h, 1, h); }
+}
 /* ---- THE FIGHTS. Nobody is ever beaten up: they are fed, washed, unzipped and talked to ---- */
 const NYK = (o) => Object.assign({ base: 'chenoa', draw: 'xf', she: 'SHE', scale: 1, sprite: null, minion: null, platforms: null }, o);
 /* TINY CHENOA (ny-1, 'feed'): a high chair as tall as a lifeguard tower. She throws everything she won't eat, which is everything. It lies on the floor. When she opens
@@ -35622,7 +35628,7 @@ XF.bed = {
   },
   back(A, cx) {
     const X = A.xf, f = A.floorY, R = nfB, lo = Math.round(xfLo(A) - cx), hi = Math.round(xfHi(A) - cx), bed = Math.round(this.bed(A) - cx), won = xfWon(A), O = '#1b1220';
-    R('#3a2f6a', lo, f - 230, hi - lo, 230); for (let x = lo + 8; x < hi; x += 26) R('rgba(255,255,255,.05)', x, f - 230, 12, 230); for (let k = 0; k < 24; k++) nyStar(lo + 20 + (k * 73) % (hi - lo - 30), f - 160 + (k * 41) % 100, 2, '#5a4c96'); R('#5a4a8a', lo, f - 34, hi - lo, 3); R('#2c2354', lo, f - 31, hi - lo, 31);
+    R('#3a2f6a', lo, f - 230, hi - lo, 230); for (let x = lo + 8; x < hi; x += 26) R('rgba(255,255,255,.05)', x, f - 230, 12, 230); for (let k = 0; k < 24; k++) nyStar(lo + 20 + (k * 73) % (hi - lo - 30), f - 160 + (k * 41) % 100, 2, '#5a4c96'); R('#5a4a8a', lo, f - 34, hi - lo, 3); R('#2c2354', lo, f - 31, hi - lo, 31); nyEdge(lo, hi, f, 230, '#f4ecd8', '#cfc2a4');   /* the last page of the book: it stands up out of the street, with a paper edge */
     const wx = Math.round((lo + hi) / 2) + 10; R(O, wx - 27, f - 134, 54, 58); R('#e8dcc0', wx - 26, f - 133, 52, 56); R('#0e1238', wx - 22, f - 129, 44, 48); for (let k = 0; k < 7; k++) R('#ffffff', wx - 18 + (k * 17) % 38, f - 126 + (k * 11) % 40, 1, 1); ctx.fillStyle = '#fff3c0'; ctx.beginPath(); ctx.arc(wx + 11, f - 118, 6, 0, 6.284); ctx.fill(); ctx.fillStyle = '#0e1238'; ctx.beginPath(); ctx.arc(wx + 8, f - 120, 5, 0, 6.284); ctx.fill(); R('#e8dcc0', wx - 1, f - 129, 2, 48); R('#e8dcc0', wx - 22, f - 106, 44, 2);
     R(O, wx + 50, f - 112, 58, 5); R('#a8743a', wx + 51, f - 111, 56, 3); ['#e8364b', '#4a90d8', '#ffd84a', '#5ab88a', '#b88ae8'].forEach((c, i) => R(c, wx + 54 + i * 7, f - 126 + (i % 2) * 2, 5, 14 - (i % 2) * 2));
     if (won === 0) { const t = Math.round(this.tap(A) - cx); R(O, t - 15, f - 27, 30, 27); R('#e8f0f8', t - 14, f - 26, 28, 7); R('#b8c8e0', t - 11, f - 19, 22, 19); R('#8d99aa', t - 2, f - 40, 3, 14); R('#8d99aa', t - 2, f - 40, 10, 3); if (!X.glass) R('#8ad0ff', t + 6, f - 37, 2, 11 + frame % 3); }
@@ -35758,7 +35764,7 @@ XF.mother = {
   },
   back(A, cx) {
     const X = A.xf, f = A.floorY, R = nfB, lo = Math.round(xfLo(A) - cx), hi = Math.round(xfHi(A) - cx), mid = Math.round((lo + hi) / 2), O = '#0a1220', won = xfWon(A), done = A.state === 'friend' || A.state === 'open', w = this.w(A);
-    R('#0f3a34', lo, f - 240, hi - lo, 240); R('#0c302c', lo, f - 34, hi - lo, 34); ctx.strokeStyle = '#1c6a58'; ctx.lineWidth = 2; for (let k = 0; k < 9; k++) { const y = f - 176 + k * 19, x = lo + 6 + (k * 67) % 60; ctx.beginPath(); ctx.moveTo(lo, y); ctx.lineTo(x + 20, y); ctx.lineTo(x + 32, y + 11); ctx.lineTo(x + 64, y + 11); ctx.stroke(); ctx.beginPath(); ctx.moveTo(hi, y); ctx.lineTo(hi - (x - lo) - 16, y); ctx.lineTo(hi - (x - lo) - 28, y + 11); ctx.stroke(); R('#ffcf7a', x + 62, y + 9, 4, 4); }
+    R('#0f3a34', lo, f - 240, hi - lo, 240); R('#0c302c', lo, f - 34, hi - lo, 34); nyEdge(lo, hi, f, 240, '#b8c4c0', '#5a6e6a'); ctx.strokeStyle = '#1c6a58'; ctx.lineWidth = 2; for (let k = 0; k < 9; k++) { const y = f - 176 + k * 19, x = lo + 6 + (k * 67) % 60; ctx.beginPath(); ctx.moveTo(lo, y); ctx.lineTo(x + 20, y); ctx.lineTo(x + 32, y + 11); ctx.lineTo(x + 64, y + 11); ctx.stroke(); ctx.beginPath(); ctx.moveTo(hi, y); ctx.lineTo(hi - (x - lo) - 16, y); ctx.lineTo(hi - (x - lo) - 28, y + 11); ctx.stroke(); R('#ffcf7a', x + 62, y + 9, 4, 4); }
     /* her: two big coils for curlers, a calm face on an old screen */
     for (const d of [-1, 1]) { const x = mid + d * 62 - 52; for (let k = 0; k < 6; k++) { ctx.fillStyle = O; ctx.beginPath(); ctx.ellipse(x + d * 26 + 6 + k * 7, f - 148, 7, 17, 0, 0, 6.284); ctx.fill(); ctx.strokeStyle = k % 2 ? '#e0862e' : '#ffb35a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x + d * 26 + 6 + k * 7, f - 148, 5, 15, 0, 0, 6.284); ctx.stroke(); } }
     const x0 = mid - 104, sh = X.stroke > 0 ? Math.sin(frame / 2) * 1.5 : 0; R(O, x0 - 5, f - 141, 126, 88); R('#c9c2b0', x0 - 3, f - 139, 122, 84); R('#e8e2d2', x0 - 3, f - 139, 122, 3); R('#0a2a2a', x0 + 5, f - 131, 106, 66); for (let k = 0; k < 8; k++) R('rgba(140,255,220,.05)', x0 + 5, f - 130 + k * 8, 106, 3);

@@ -665,6 +665,7 @@ test.describe('phones and tablets: a full-screen picture with big see-through bu
     test.skip(browserName !== 'webkit', 'iPhone sizes are checked in WebKit');
     const { ctx, page, errors } = await deviceLevel(browser, 'iPhone 13');
     await expect(page.locator('#portraitGate')).toBeVisible();
+    await expect.poll(async () => (await layoutOf(page)).paused).toBe(true);   /* (the turn of the screen is noticed a moment later on a busy machine) */
     const L = await layoutOf(page);
     expect(L.gate).toBe(true);
     expect(L.paused).toBe(true);

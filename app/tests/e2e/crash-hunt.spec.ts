@@ -14,7 +14,7 @@ test.setTimeout(150_000);
 let errors: string[] = [];
 const ready = (page: Page) => page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
 async function open(page: Page, save: unknown = SAVE, backup: unknown = save) {
-  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('pageerror', (e) => { if (!/due to access control checks/.test(e.message)) errors.push(e.message); });   /* (Safari's engine calls a download that a reload cut short an error) */
   await page.addInitScript(([k, a, b]) => { if (!localStorage.getItem('seeded')) { localStorage.setItem('seeded', '1'); localStorage.setItem(k, a); localStorage.setItem(k + '-backup', b); } }, [KEY, JSON.stringify(save), JSON.stringify(backup)]);
   await page.goto(BASE); await ready(page);
 }
