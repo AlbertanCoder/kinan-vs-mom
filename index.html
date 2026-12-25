@@ -120,6 +120,7 @@ html.canfs .mhint::after{content:' · F full screen'}html:not(.canfs) .keys .kfs
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}   /* (white needs no blend mode: it looks the same, and a blend mode makes the whole picture be put together twice) */
 .flash.on{animation:fl .16s ease-out}
 @keyframes fl{0%{opacity:.55}100%{opacity:0}}
+.flash.soft.on{animation:flsoft .26s ease-out}@keyframes flsoft{0%{opacity:.2}100%{opacity:0}}   /* Family Brawl: a knockout or a Super, at most two in a second (smashFlash) */
 [hidden]{display:none!important}
 .pad{display:grid;grid-template-columns:1fr 1.15fr;gap:9px;touch-action:none;paint-order:stroke fill}
 .dpad,.acts{display:grid;gap:9px}
@@ -129,6 +130,35 @@ html.canfs .mhint::after{content:' · F full screen'}html:not(.canfs) .keys .kfs
 .pad button.jump{background:var(--gold);color:var(--night);font-size:21px}
 .pad button.pow{background:var(--pink);color:var(--night);font-size:18px}
 .pad .smashonly{display:none}.pad.smashpad .smashonly{display:block}
+
+/* FAMILY BRAWL, THE BUTTONS OVER THE FIGHT (2026-12-25). Practice: four small ones, between the thumbs or under the fighters' bars. Nobody of this device left in the fight: the pad makes
+   room for one line and two big buttons at the bottom (fightBar) */
+.pad.gone{visibility:hidden!important;pointer-events:none!important}
+.fightbar{position:fixed;z-index:9;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px)}
+.fightbar[hidden]{display:none}.fightbar.fresh{pointer-events:none}
+.fightbar p{margin:0;flex:1 0 100%;text-align:center;font-weight:800;font-size:15px;color:#fff;text-shadow:0 2px 0 #1b1220,0 0 6px #1b1220}
+.fightbar .btn{min-height:48px;padding:8px 18px;font-size:16px;margin:0}
+html.uprightplay .fightbar[data-kind="watch"]{bottom:max(56px,env(safe-area-inset-bottom,0px))}
+.fightbar[data-kind="prac"]{bottom:auto;top:calc(var(--partytop,20%) + 6px);gap:6px}
+html:not(.sideways) .fightbar[data-kind="prac"]{top:calc(var(--partytop,20%) + 46px)}   /* (the messages come right under the bars there) */
+.fightbar[data-kind="prac"] .btn{min-height:38px;padding:4px 11px;font-size:12.5px;opacity:.86}
+@media (min-width:900px) and (min-height:600px){.fightbar[data-kind="prac"] .btn{min-height:44px;font-size:15px;padding:6px 14px}}
+html.sideways .fightbar[data-kind="prac"]{top:auto;bottom:max(8px,env(safe-area-inset-bottom,0px));max-width:calc(100vw - 430px)}   /* (between the thumbs, in front of the stage) */
+html.fill .stage.watching .toast{top:calc(var(--partytop,20%) + 6px)!important;bottom:auto!important}.stage.watching .keys,.stage.watching~.keys{visibility:hidden}
+/* what a fighter can do: his picture among the five, four lines with the buttons to press */
+#movesBody{display:flex;flex-direction:column;gap:9px;flex:1 1 auto;min-height:0}
+.mvwho{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.mvpic{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-height:62px;padding:5px 2px 4px;background:rgba(27,18,32,.28);color:inherit;border:2px solid transparent;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}
+.mvpic img{image-rendering:pixelated;height:auto}.mvpic.on{background:rgba(246,196,69,.24);border-color:var(--gold)}
+.mvlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.mvlist li{display:flex;align-items:center;gap:10px;margin:0;padding:7px 10px;background:rgba(27,18,32,.3);border-radius:8px;min-width:0}.mvlist li.sup{background:rgba(255,111,174,.2)}
+.mvlist b{display:block;color:var(--gold);font-size:15px}.mvlist span{font-size:13.5px;line-height:1.25}.mvlist i{font-style:normal;opacity:.85}
+.mvkey{display:flex;gap:3px;flex:none;min-width:78px;justify-content:center}.mvkey kbd{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;box-sizing:border-box;border-radius:9px;background:#1b1e46;border:2px solid rgba(255,255,255,.8);color:#fff;font:800 14px/1 inherit}.mvkey kbd.p{background:var(--pink);color:var(--night)}
+@media (max-width:560px){.mvlist{grid-template-columns:1fr}}
+@media (min-width:760px) and (min-height:600px){#movesBody{gap:14px}.mvpic{font-size:16px;min-height:84px}.mvlist{gap:10px}.mvlist li{padding:12px 14px;gap:14px}.mvlist b{font-size:19px}.mvlist span{font-size:16.5px}.mvkey{min-width:96px}.mvkey kbd{min-width:40px;height:40px;font-size:17px}}
+#movesTry{align-self:center;flex:none}#movesTry[hidden]{display:none}
+@media (max-height:500px){#movesBody{gap:7px;justify-content:center}.mvpic{min-height:50px;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:4px 2px}.mvpic img{max-height:42px;width:auto}.mvlist li{padding:5px 9px;min-height:52px}.mvlist span{font-size:13px;line-height:1.2}#movesTry{min-height:42px;padding:4px 20px}}
+.btn.smmoves{margin-left:auto}
 
 /* THE SEASON 2 D-PAD (Shad 2026-11-14, Worlds 12-15 on phones and tablets): one joined cross. ◀ ▶ are the long arms
    (running is most of the game), ▲ ▼ the short ones and they glow when they do something (a rope, a ladder, the air);
@@ -212,7 +242,7 @@ html.uprightplay #pad:not(.smashpad) .acts button.slamb{bottom:calc(100% + 10px 
 #pad .acts button.slamb.held{opacity:1;background:var(--gold);color:var(--night)}
 html.sideways #pad .acts button.slamb{right:14px;bottom:calc(100% - 4px);width:clamp(46px,7.4vmin,62px);height:clamp(46px,7.4vmin,62px);font-size:18px}
 #pad.smashpad .acts button.slamb,html.kartpad #pad .acts button.slamb{display:none!important}
-.pad button.atk{background:#ff8a3d;color:var(--night);font-size:24px}.pad button.shieldb{background:#6fc8ff;color:var(--night);font-size:21px}
+.pad button.atk{background:#c81e3a;color:var(--night);font-size:24px}.pad button.shieldb{background:#6fc8ff;color:var(--night);font-size:21px}
 .pad button.pow.super{background:#fff3b0;color:var(--night);animation:specglow .8s ease-in-out infinite}
 .pad button.pow:disabled{background:var(--panel);color:var(--dim);opacity:.6;box-shadow:inset 0 0 0 2px var(--panel),inset 0 0 0 4px #22264f}
 .pad button.held{transform:translate(1px,2px) scale(.94);filter:brightness(1.3) saturate(1.15);box-shadow:inset 0 0 0 2px var(--panel),0 0 0 3px #fff3b0,0 0 14px 4px rgba(255,243,176,.6)}
@@ -972,6 +1002,7 @@ html.sideways.padsmall:not(.kartpad) #pad:not(.smashpad) .acts button.slamb{widt
 html.sideways:not(.kartpad) .pad:not(.smashpad) :is(.dpad,.acts){transition:opacity .2s}
 @media (max-height:560px){html.sideways.padlight:not(.kartpad) .pad:not(.smashpad) :is(.dpad,.acts){opacity:.6}html.sideways.padlight:not(.kartpad) .pad.dpad2:not(.smashpad) .fpad:not(.on){opacity:.22}}
 @media (min-width:641px) and (min-height:561px){.setgrp>:is(#padLightBtn,#padUpBtn,#padHint){display:none}}   /* (a tablet: its buttons lie on the ground, not on the game; Settings is one page there and has room for the size only) */
+html.sideways .pad.smashpad :is(.dpad,.acts){transition:opacity .16s}html.sideways .pad.smashpad.faintl .dpad,html.sideways .pad.smashpad.faintr .acts{opacity:.28}   /* (Family Brawl: somebody is behind them, smashFade) */
 html.sideways:not(.kartpad) .pad.faintl:not(.smashpad) .dpad,html.sideways:not(.kartpad) .pad.faintr:not(.smashpad) .acts{opacity:.42}
 html.sideways:not(.kartpad) .pad.dpad2.faintl:not(.smashpad) .fpad{opacity:.2}html.sideways:not(.kartpad) .pad.dpad2.faintl:not(.smashpad) .fpad.on{opacity:.6}
 /* THE TALK IS BIG ENOUGH TO READ (2026-12-26, an outside check: what they say in the levels was 11 px high on a phone, and the line with the keys tiny on a
@@ -1348,6 +1379,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 @media (min-width:641px) and (max-width:900px) and (min-height:561px){.menu .mcol .mitem{font-size:14px;gap:6px;padding:4px 7px 6px}.mtoggle::after{width:20px}}
 /* the party games' front pages on small screens */
 @media (max-width:640px) and (orientation:portrait){.mbig.ghome{grid-template-columns:minmax(0,1fr);gap:8px}.ghome .mitem.big{min-height:76px;grid-template:auto auto/64px 1fr;align-content:center;justify-items:start;text-align:left;column-gap:12px;row-gap:1px;padding:8px 14px 11px}.ghome .mitem.big::before{grid-row:1/span 2;width:56px;height:56px;min-height:0}.ghome .mitem.big::after{grid-column:2}.bnew>b{min-width:100%}.bnew:not(.bcopy) .btn{flex:1 1 40%}.bnew .btn{padding:4px 10px 6px}}
+@media (max-width:360px) and (max-height:600px) and (orientation:portrait){.mbig.ghome:has(#smPrac){grid-template-columns:repeat(2,minmax(0,1fr))}.ghome:has(#smPrac) .mitem.big{grid-template:auto auto/1fr;justify-items:center;text-align:center;padding:6px 6px 9px}.ghome:has(#smPrac) .mitem.big::before{grid-row:auto;width:40px;height:40px}.ghome:has(#smPrac) .mitem.big::after{display:none}.ghome:has(#smPrac) .mitem.big:first-child:nth-last-child(odd){grid-column:1/-1}}   /* (2026-12-25) the smallest phone: Practice made it one button more */
 @media (max-width:640px) and (orientation:portrait){.gcast{--z:3;--ph:76px;padding:12px 4px 10px}.gcast b{font-size:16px;letter-spacing:0}.gcast small{font-size:12px;overflow-wrap:anywhere}.gpic{margin-bottom:6px}}
 @media (max-width:400px){.gcast small{display:none}}
 @media (max-width:640px) and (orientation:portrait){.rooms,.roomtop{grid-template-columns:minmax(0,1fr)}.opt>b:first-child{min-width:100%}.screen .pickgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hgo{min-width:0;padding:3px 12px 5px;font-size:16px;min-height:44px}}
@@ -1423,6 +1455,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
     <div class="flash" id="flash"></div>
   </div>
 
+  <div class="fightbar" id="fightBar" hidden></div>
   <div class="pad" id="pad" hidden>
     <div class="dpad">
       <svg class="xplus" viewBox="0 0 100 100" aria-hidden="true"><path d="M40 1H60Q68 1 68 9V28Q68 32 72 32H91Q99 32 99 40V60Q99 68 91 68H72Q68 68 68 72V91Q68 99 60 99H40Q32 99 32 91V72Q32 68 28 68H9Q1 68 1 60V40Q1 32 9 32H28Q32 32 32 28V9Q32 1 40 1Z"/><circle cx="50" cy="50" r="9"/></svg>
@@ -1503,6 +1536,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
       <div class="mgrid msmall" id="menuMore">
         <button class="mitem c-red" id="restartBtn" type="button" hidden>Restart level</button>
         <button class="mitem c-red" id="s2QuitBtn" type="button" hidden title="Stop the test level here and send Shad your feedback">I'm done: send feedback</button>
+        <button class="mitem c-pets" id="movesBtn" type="button" hidden>Moves</button>
         <button class="mitem c-map" id="resetKartBtn" type="button" hidden>Back on the road</button>
         <button class="mitem" id="jumpBtnP" type="button" title="Go straight to any world or level you have reached">Jump to a level</button>
         <button class="mitem c-xmas" id="bookBtn" type="button" hidden>Christmas book</button>
@@ -1580,6 +1614,12 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
       </div>
     </div>
     <!-- JUMP TO A LEVEL (2026-11-10, Shad): pick a world, then a level; Kinan lands on that stop of the map -->
+    <!-- FAMILY BRAWL: what each fighter can do (2026-12-25), from the pick page and from a fight's pause -->
+    <div class="mpage" id="menuMoves" hidden>
+      <div class="mhead"><button class="btn mback" id="movesBack" type="button">◀ Back</button><h2 class="mtitle">Moves</h2></div>
+      <div id="movesBody"></div>
+      <button class="btn go" id="movesTry" type="button">Try them in Practice</button>
+    </div>
     <div class="mpage" id="menuJump" hidden>
       <div class="mhead"><button class="btn mback" id="jumpBack" type="button">◀ Back</button><h2 class="mtitle" id="jumpTitle">Jump to a world</h2></div>
       <div id="jumpBody"></div>
@@ -1826,7 +1866,7 @@ let ctx = cv.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 const el = {
   stage: $('#stage'), screen: $('#screen'), dialog: $('#dialog'), dtext: $('#dtext'), portrait: $('#portrait'),
-  toast: $('#toast'), bossHud: $('#bossHud'), bossName: $('#bossName'), bossPips: $('#bossPips'), bossLine: $('#bossLine'),
+  toast: $('#toast'), fightBar: $('#fightBar'), bossHud: $('#bossHud'), bossName: $('#bossName'), bossPips: $('#bossPips'), bossLine: $('#bossLine'),
   comboEl: $('#comboEl'), comboX: $('#comboX'), pause: $('#menu'), flash: $('#flash'),
   hearts: $('#hearts'), cnt: $('#cnt'), scoreEl: $('#scoreEl'), stageLbl: $('#stageLbl'), petStat: $('#petStat'),
   install: $('#installBtnP'),   /* Settings: Install the app */
@@ -9662,6 +9702,17 @@ function buildGalaxy(i) {
    STATE
    ============================================================ */
 const PAD_SIZES = ['small', 'normal', 'large'];
+/* Family Brawl's own choices, cleaned: only what he chose himself is kept, so the computers' level goes on following the game's difficulty until he picks one there */
+const BRAWL_WHO = ['kinan', 'shad', 'chenoa', 'mom', 'dad'];
+function brawlClean(q) {
+  const o = {}; q = q && typeof q === 'object' ? q : {};
+  for (const k of ['p1', 'p2']) if (BRAWL_WHO.indexOf(q[k]) >= 0) o[k] = q[k];
+  if (Number.isInteger(q.cpuN)) o.cpuN = Math.min(4, Math.max(1, q.cpuN));
+  if (Number.isInteger(q.arena) && q.arena >= 0 && q.arena < 40 || typeof q.arena === 'string' && /^a[a-z0-9]{1,24}$/.test(q.arena)) o.arena = q.arena;
+  if (['easy', 'medium', 'hard'].indexOf(q.level) >= 0) o.level = q.level;
+  if (typeof q.teams === 'boolean') o.teams = q.teams;
+  return o;
+}
 const DEFAULT_PROGRESS = { unlocked: 1, beaten: [], stars: {}, bestScore: {}, totalCandles: 0, pets: { ids: [], names: {}, equippedCat: null, equippedDog: null }, friendAssist: null, friendsUnlocked: [], hat: 'none', won: false, sound: true, lite: false,
   wallet: 0, owned: [], outfit: 'classic', trail: 'none', costumes: {}, gold: {}, smashItems: true, wonWorlds: [], builds: [], buildCoins: {}, bossLosses: {},
   vol: { music: 100, sfx: 100, vo: 100 }, deviceVoice: true, captions: false,   /* 2026-10-31 (Shad: "a lot of the characters' voices don't work"): ON by default. 41% of the written dialog lines have no recording (Annie and Grandpa have none at all, Glitchy has 2), and the device voice is what fills those in. A recorded clip always wins; the Settings switch still turns this off for good. */
@@ -9754,6 +9805,7 @@ function loadProgress() {
   out.portraitOk = p.portraitOk === true;   /* 2026-10-31: "Keep playing upright" was chosen on this device */
   out.subtitles = p.subtitles !== false; out.voices = p.voices !== false;   /* fixes run 2: only an explicit OFF turns one off */
   out.smashSpeed = ['relaxed', 'normal', 'fast'].indexOf(p.smashSpeed) >= 0 ? p.smashSpeed : 'normal';
+  if (p.brawl !== undefined) out.brawl = brawlClean(p.brawl);   /* what he chose in Family Brawl (2026-12-25; not there until he chooses something) */
   delete out.codes;   /* the reward codes are gone (2026-10-28): every world opens by playing */
   out.creatorUntil = Math.floor(Number(p.creatorUntil)) || 0;   /* the creator's one-hour pass */
   out.wonWorlds = Array.isArray(p.wonWorlds) ? p.wonWorlds.map(Number).filter((n) => n >= 2 && n <= 11) : [];
@@ -10347,7 +10399,7 @@ function pop(x, y, txt, t, color, coin) {
 /* screen shake is OFF for good: on a phone even a small shake moves the whole picture 4-18 px and players
    found it violent (gift-block bumps, getting hurt). The function stays so every call site keeps working. */
 function shakeIt(n) { shake = 0; }
-function flashScreen() { if (reduced || progress.lite) return; el.flash.classList.remove('on'); void el.flash.offsetWidth; el.flash.classList.add('on'); }
+function flashScreen(soft) { if (reduced || progress.lite) return; el.flash.classList.toggle('soft', !!soft); el.flash.classList.remove('on'); void el.flash.offsetWidth; el.flash.classList.add('on'); }
 
 /* score + combo */
 function addScore(n) {
@@ -10624,6 +10676,7 @@ el.dialog.addEventListener('click', advanceDialog);
 /* how long a text stays up: about three words a second, and a moment to look up (2026-12-23: "gone before a child can read it") */
 const readMs = (html) => clamp(1500 + String(html).replace(/<[^>]*>/g, ' ').trim().split(/\s+/).length * 300, 3400, 7000);
 function toast(html, ms, hold) {
+  if (smash && smash.hush) return;
   /* Season 2 (Shad's audit, 2026-11-10: "are people talking over each other?"): in Worlds 12-15 a line someone SAYS
      (Robin's burger, Mom's care package...) waits its turn in the line queue and is voiced, like every other line */
   const said = /^<b>(ROBIN|DAD|MOM|ANNIE|SHAD|CHENOA|KINAN|GLITCHY|SABUMNIM|GRANDPA):<\/b>\s*(.+)$/.exec(String(html));
@@ -10900,7 +10953,7 @@ function uiPic(name) {
 const uiImg = (name) => '<img class="uipic" alt="" width="36" height="36" src="' + uiPic(name) + '">';
 function uiIco(q, url) { const e = typeof q === 'string' ? $(q) : q; if (e) { e.style.setProperty('--ico', 'url(' + url + ')'); e.classList.add('pi'); } }
 /* the pictures that never change */
-Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'home', restartBtn: 'again', s2QuitBtn: 'flag', resetKartBtn: 'road',
+Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'home', restartBtn: 'again', movesBtn: 'spark', s2QuitBtn: 'flag', resetKartBtn: 'road',
   mapBtnP: 'map', shopBtn: 'bag', xmasMenuBtn: 'tree', smashBtn: 'glove', kartBtn: 'kart', buildBtn: 'brick', classicBtn: 'stick', autoRunBtn: 'shoe', tiltBtnP: 'kart', snd: 'sound', voicesBtn: 'talk', subsBtn: 'words',
   fxBtn: 'spark', buzzBtn: 'buzz', padSizeBtn: 'pad', padLightBtn: 'pad', padUpBtn: 'pad', padBtnP: 'pad', moveSaveBtn: 'box', moveCopy: 'copy', moveEnter: 'pen', installBtnP: 'phone' }).forEach(([id, pic]) => uiIco('#' + id, uiPic(pic)));
 document.documentElement.style.setProperty('--lit', 'url(' + uiPic('candle') + ')'); document.documentElement.style.setProperty('--unlit', 'url(' + uiPic('out') + ')');
@@ -11026,6 +11079,7 @@ function menuGo(page) {
   $('#menuMain').hidden = page !== 'main'; $('#menuSettings').hidden = page !== 'settings'; $('#menuParty').hidden = page !== 'party';
   $('#menuMove').hidden = page !== 'move';   /* Settings › Move my save (block "MOVE MY SAVE") */
   $('#menuJump').hidden = page !== 'jump';
+  $('#menuMoves').hidden = page !== 'moves'; if (page === 'moves') movesDraw();
   $('#menuBook').hidden = page !== 'book'; if (page === 'book') bookDraw();
   $('#menuQuit').hidden = page !== 'quit';   /* Season 2 test levels: stop early (block "THE FEEDBACK QUESTIONS") */
   if (page === 'quit') s2QuitRefresh();   /* Jump to a level (block "JUMP TO A LEVEL") */
@@ -11038,7 +11092,7 @@ function menuGo(page) {
 function menuRefresh() {
   const g = inGame();
   $('#restartBtn').hidden = !g || !!((smash && smash.online && smash.online.role === 'client') || (kart && kart.online && kart.online.role === 'client'));   /* a joined online player can't restart for the room */
-  $('#resetKartBtn').hidden = !(g && kart); menuEl.classList.toggle('racing', !!(g && kart)); ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
+  $('#resetKartBtn').hidden = !(g && kart); $('#movesBtn').hidden = !(g && smash); menuEl.classList.toggle('racing', !!(g && kart)); ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
   $('#padBtnP').hidden = !(g && !kart && !smash && touchFirst()); $('#introBtn').hidden = !$('#padBtnP').hidden;   /* in a level, on a phone or a tablet: how big his buttons are (the intro is on the title's menu and the map's) */
   const mb = $('#mapBtnP'); mb.textContent = g ? mb.textContent.replace(/^[^A-Za-z]+/, '') : 'World map';   /* (its picture is on the button: uiDress) */
   $('#jumpBtnP').hidden = !jumpAllowed(); $('#bookBtn').hidden = !(jumpXmas() || xmasDone() || xjN()) || !xmasOpen();
@@ -11180,6 +11234,9 @@ $('#jumpBody').addEventListener('click', (e) => {
   if (b.dataset.at == null) { jumpWorld = Number(b.dataset.w); jumpDraw(); return; }
   jumpTo(Number(b.dataset.w), Number(b.dataset.at));
 });
+$('#movesBtn').addEventListener('click', () => { SFX.click(); const f = myFighter(); movesWho = f ? f.who : 'kinan'; menuGo('moves'); });
+$('#movesBack').addEventListener('click', () => { SFX.click(); if (inGame()) menuGo('main'); else menuShow(false); });
+$('#movesTry').addEventListener('click', () => { SFX.click(); practiceStart(movesWho); });
 $('#jumpBack').addEventListener('click', () => { SFX.click(); if (jumpWorld) { jumpWorld = 0; jumpDraw(); } else menuGo('main'); });
 /* More games: Family Brawl, Family Kart, Builder, and the classic stages for a save that has some */
 function partyRefresh() {
@@ -19782,7 +19839,7 @@ function paperSlower() {
   if (!paperTop) toast('This game now has the <b>simpler look</b>, so it runs smoothly.', 3000);
 }
 function paperBridge() {
-  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, fighterPic: fighterPic, driverPic: driverPic, crowdPics: crowdPics, raceCrowd: raceCrowd, itemPic: itemPic, youLabel: youLabel, fightPose: fightPose, poseWarm: poseWarm, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
+  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, fighterPic: fighterPic, safe: (f) => smashSafe(f), driverPic: driverPic, crowdPics: crowdPics, raceCrowd: raceCrowd, itemPic: itemPic, youLabel: youLabel, fightPose: fightPose, poseWarm: poseWarm, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
 }
 function paperWarm() {
   if (paperP || paperNo || paperCap() < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
@@ -23862,6 +23919,8 @@ function drawParticles() {
     } else if (p.type === 'ring') {
       ctx.strokeStyle = p.color; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(sx, sy, (1 - a) * 16 + 2, 0, 6.284); ctx.stroke();
+    } else if (p.type === 'spot') {   /* a big hit in Family Brawl: bright where it lands, gone in a moment */
+      ctx.globalAlpha = a * 0.85; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(sx, sy, p.size * (1.15 - a * 0.45), 0, 6.284); ctx.fill();
     } else if (p.type === 'heart') {   /* B1: a befriended boss's hearts */
       ctx.fillStyle = p.color;
       ctx.fillRect(sx - 2, sy - 1, 2, 2); ctx.fillRect(sx + 1, sy - 1, 2, 2); ctx.fillRect(sx - 2, sy, 5, 2); ctx.fillRect(sx - 1, sy + 2, 3, 1); ctx.fillRect(sx, sy + 3, 1, 1);
@@ -24096,6 +24155,19 @@ function padFade() {
   if (!V.words || --V.wat <= 0) { const q = cv.getBoundingClientRect(), b = w.getBoundingClientRect(), s = VW / (q.width || 1); V.wat = 6; V.words = { x: (b.left - q.left) * s, y: (b.top - q.top) * s - VT, w: b.width * s, h: b.height * s }; }
   const thin = touchFirst() && !R && overlap(p, V.words); if (w.classList.contains('thin') !== thin) w.classList.toggle('thin', thin);
 }
+/* the same in Family Brawl (2026-12-25, the review: knocked off low on the left he was under ◀ ▶, 17 % of the time he was in trouble there): his own fighter, or a rival close to
+   him, behind the buttons: that side of them turns faint. C: what the whole screen shows */
+function smashFade(C) {
+  const V = padView, pad = el.pad, S = smash;
+  if (V.L !== L || --V.at <= 0) {
+    V.L = L; V.at = 15; V.key = 'x'; V.left = []; V.right = []; const q = cv.getBoundingClientRect(), s = q.width ? VW / q.width : 0;
+    if (s && !pad.hidden && document.documentElement.classList.contains('sideways')) for (const k of ['left', 'right']) V[k] = [...pad.querySelectorAll(k === 'left' ? '.dpad button' : '.acts button')].map((b) => b.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => ({ x: (r.left - q.left) * s, y: (r.top - q.top) * s, w: r.width * s, h: r.height * s }));
+  }
+  const me = myFighter(), on = (f) => f && !f.out && f.ko === 0 && f.x > -999, own = on(me) ? S.fighters.filter((f) => on(f) && (f === me || Math.hypot(f.x - me.x, f.y - me.y) < 60)) : [];
+  const hit = (list) => list.some((r) => own.some((f) => { const h = fighterImage(f).height, x = (f.x - 4 - C.left) * C.z, y = (f.y + f.h - h - C.top) * C.z; return x < r.x + r.w && x + (f.w + 8) * C.z > r.x && y < r.y + r.h && y + h * C.z > r.y; }));
+  V.fl = hit(V.left) ? 20 : Math.max(0, V.fl - 1); V.fr = hit(V.right) ? 20 : Math.max(0, V.fr - 1);
+  pad.classList.toggle('faintl', V.fl > 0); pad.classList.toggle('faintr', V.fr > 0);
+}
 /* a long line at the bottom of a puzzle room: the picture goes up a little (12 dots at most) while it is said, so the words lie under his feet */
 function padLift(cy) {
   const V = padView, R = V.on && V.words && pzNow(), to = R ? clamp(R.fy - cy - V.words.y + 1, 0, clamp(-cy, 0, 12)) : 0;
@@ -24144,7 +24216,7 @@ function fitParty() {
   PY = Math.max(PT, Math.min(PT + Math.round((h - PT - deck - GH) * (up ? 0.6 : 0.5)), Math.floor(over / s) - GROUND * T));
   PB = smash && h > w * 1.2 && PY - PT >= 60 ? 54 : 30;   /* held upright there is room above the arena: bars with words one can read (a name was 7 dots high on a phone, 2026-12-25) */
   KZ = kart && h > w * 1.2 && PY - PT >= 130 && s < 1.3 ? 1.5 : 1;   /* and so are the race's score, map and item: on a phone held upright they were half as big as on one held sideways */
-  st.style.setProperty('--partytop', Math.round((PT + (kart ? 48 * KZ : PB)) * s) + 'px');   /* the messages go under the fighters' bar, or under the item box */
+  for (const q of [st, el.fightBar]) q.style.setProperty('--partytop', Math.round((PT + (kart ? 48 * KZ : PB)) * s) + 'px');   /* the messages go under the fighters' bar, or under the item box */
   return [w, h];
 }
 function fitPicture() {
@@ -37440,6 +37512,7 @@ const SMASH_CHARS = {
 const SMASH_ORDER = ['kinan', 'shad', 'chenoa', 'mom', 'dad'];
 const SMASH_STOCKS = 3, SMASH_MAX = 5, ARENA_PAD = 6;   /* ARENA_PAD: tiles of open air past each screen edge (the blast zones) */
 const SMASH_SPOTS = [13, 7, 19, 10, 16];                 /* starting tiles across the main floor, by player slot */
+const SINK_DROPS = { flood: ['#bfe2ff', '#5fb4ff', '#fff'], frosting: ['#ff9ccc', '#fff0f7', '#fff'], mud: ['#8a5c33', '#c49565', '#5d3f26'] };
 const SMASH_BAR = 32, SMASH_ROOF = 2, SMASH_SAVE = 4;   /* above this line a jump runs out of breath; how fast somebody falls below the stage */
 const SMASH_RUN = 2.45;                                  /* top running speed before each fighter's own speed (the story's is 3) */
 /* each special's short wait, in frames (60 = 1 second) */
@@ -37666,7 +37739,7 @@ function makeFighter(who, slot, opts) {
     dmg: 0, stocks: SMASH_STOCKS, inv: 0, stun: 0, airJumps: 1, coyote: 0, cool: 0, act: null, anim: 0, squash: 0, stretch: 0,
     ko: 0, out: false, kos: 0, falls: 0, prevBottom: 0, landTile: 0, hitBy: null, lastHit: -1, cpuT: 0, cpuDir: 0, rush: 0, shield: 0, float: 0, ammo: 0,
     team: 0, meter: 0, guard: false, gHP: 100, roll: 0, move: null, hold: 0, charge: 0, cds: { side: 0, up: 0, down: 0 }, upUsed: false, lolly: 0, slip: 0, ai: null,
-    hurl: false, hang: 0, climb: 0, edge: null,   /* hurl: he flies because of a hit (only then the top of the picture is out); hang, climb: he holds on to an edge and pulls himself up */
+    hurl: false, hang: 0, climb: 0, edge: null, deep: 0, wet: false, dunk: false,   /* hurl: he flies because of a hit (only then the top of the picture is out); hang, climb: he holds on to an edge and pulls himself up */
     input: { left: false, right: false, up: false, down: false, jump: false, jumpBuf: 0, fireBuf: 0, atk: false, atkBuf: 0, shield: false }, cpu: false, peer: null, netJp: 0, netFp: 0, netAp: 0
   }, opts || {});
 }
@@ -37685,7 +37758,7 @@ function placeFighter(f, fromTop) {
   if (sink && fromTop && S && S.cam) { f.y = S.cam.top + 12; f.x = sinkSpawnX(tx, f.y) * T + 3; }   /* a sinking stage: back in from the top of the view, over a platform above the danger */
   else if (sink) f.y = groundYAt(tx, f.h, (GROUND - 1) * T);   /* a sinking stage: start on the floor */
   else f.y = fromTop ? (GROUND - 10) * T : groundYAt(tx, f.h);
-  f.vx = 0; f.vy = 0; f.stun = 0; f.act = null; f.move = null; f.charge = 0; f.hold = 0; f.guard = false; f.roll = 0; f.onGround = !fromTop; f.hurl = false; f.hang = f.climb = 0;
+  f.vx = 0; f.vy = 0; f.stun = 0; f.act = null; f.move = null; f.charge = 0; f.hold = 0; f.guard = false; f.roll = 0; f.onGround = !fromTop; f.hurl = false; f.hang = f.climb = f.deep = 0;
 }
 /* how fast a fight runs (answer 55): Normal is a quarter slower than the first version, Fast is that first version */
 const SMASH_SPEEDS = { relaxed: 0.6, normal: 0.75, fast: 1 };
@@ -37718,7 +37791,7 @@ function startSmash(opts) {
     shots: [], traps: [], fx: [], t: 0, state: 'countdown', count: 150, winner: -1, winTeam: 0, online: opts.online || null, local2: !!opts.local2, lastSnap: 0, powKey: '', arena: arena,
     itemsOn: opts.items !== false, drops: [], dropT: 240, teams: !!opts.teams, level: ['easy', 'medium', 'hard'].indexOf(opts.level) >= 0 ? opts.level : 'medium',
     cam: { left: ARENA_PAD * T, top: 0, z: 1 },
-    rate: SMASH_SPEEDS[opts.speed] || 1, speed: SMASH_SPEEDS[opts.speed] ? opts.speed : 'fast', acc: 0, camPrev: null
+    rate: SMASH_SPEEDS[opts.speed] || 1, speed: SMASH_SPEEDS[opts.speed] ? opts.speed : 'fast', acc: 0, camPrev: null, practice: !opts.online && PRAC.some((q) => q[0] === opts.practice) ? opts.practice : '', watch: 0
   };
   smash.fighters.forEach((f) => placeFighter(f, false));
   const mine = myFighter();
@@ -37734,7 +37807,7 @@ function startSmash(opts) {
   $('#mapBtnP').textContent = 'Leave the fight';
   keysSay(smash.local2 ? 'P1: ← → move · ↑ jump · . attack · / special · Right Shift shield   P2: A D move · W jump · F attack · G special · H shield'
     : '← → move · SPACE jump · Z attack (hold = smash) · X special (with ↑ or ↓) · C shield · Esc menu');
-  updateSmashPow(true);
+  updateSmashPow(true); fightBar();
   Music.play('boss');
   SFX.boss();
 }
@@ -37766,7 +37839,7 @@ function updateSmash() {
     if (me.ko > 0 && !S.myKO) buzz([60, 40, 90]);
     S.myDmg = me.dmg; S.myKO = me.ko > 0;
   }
-  if (S.online && S.online.role === 'client') { smashClientTick(); return; }
+  if (S.online && S.online.role === 'client') { if (!S.watch && me && me.out && S.state === 'fight') { S.watch = 1; fightBar(); } smashClientTick(); return; }
   if (S.rate < 1 && !paused) {   /* Relaxed and Normal: fewer fight steps a second; drawSmash draws the moments in between */
     S.acc += S.rate;
     if (S.acc < 1) { if (S.online) smashNetTick(); return; }
@@ -37786,12 +37859,22 @@ function updateSmash() {
   if (S.state === 'countdown') {
     S.count--;
     if (S.count === 90 || S.count === 30) SFX.click();
-    if (S.count <= 0) { S.state = 'fight'; SFX.flag(); toast('<b>FIGHT!</b> ' + (L.sink ? 'Keep climbing: the floor is going under!' : 'Knock everyone else off the stage.'), 1600); smashEvent('go'); }
+    if (S.count <= 0) { S.state = 'fight'; SFX.flag(); toast('<b>FIGHT!</b> ' + (S.practice ? 'Try everything. Nobody loses a heart here.' : L.sink ? 'Keep climbing: the floor is going under!' : 'Knock everyone else off the stage.'), 1600); smashEvent('go'); }
     S.fighters.forEach((f) => { f.inv = 20; });
     updateFx(); smashCamera(); if (S.online) smashNetTick(); return;
   }
   if (S.state === 'over') { S.fighters.forEach((f) => { if (!f.out && f.ko === 0) updateFighter(f); }); smashFx(); updateFx(); smashCamera(); if (S.online) smashNetTick(); return; }
-  S.fighters.forEach((f) => { if (f.cpu || (window.__smashAuto && f.input === input)) cpuThink(f); });
+  if (!S.watch && !S.practice && S.fighters.some((f) => !f.cpu) && !S.fighters.some((f) => !f.cpu && !f.out && (!S.online || f.slot === S.online.me))) { S.watch = S.t; fightBar(); }
+  if (S.watch && !S.online) S.rate = 1;
+  smashFight();
+  /* nobody on this device is in the fight any more: it runs three times as fast */
+  for (let k = 0; k < 2 && S.watch && !S.online && S.t > S.watch + 50 && S.state === 'fight'; k++) { frame++; S.t++; hitStop = 0; smashFight(); }
+  if (S.online) smashNetTick();
+}
+/* one step of the fight itself */
+function smashFight() {
+  const S = smash;
+  S.fighters.forEach((f) => { if (f.cpu && S.practice) practiceMove(f); else if (f.cpu || (window.__smashAuto && f.input === input)) cpuThink(f); });
   S.fighters.forEach(updateFighter);
   smashStomps();
   smashApart();
@@ -37805,20 +37888,30 @@ function updateSmash() {
   smashCamera();
   updateSmashPow();
   checkSmashOver();
-  if (S.online) smashNetTick();
 }
 /* THE EDGE (2026-12-25, the review: running off cost a heart 0.2 seconds later, and holding back towards the stage saved nobody, 24 times out of 24).
    Whoever falls past the edge of the stage's floor grabs it by himself, hangs on for a moment and pulls himself up: once until he stands again, and not
    when he holds away from it or DOWN. Anywhere else (a shelf, a brick, a sinking stage) he has to hold towards the edge he just missed */
 const EDGE_REACH = 17, EDGE_HANG = 9;
-const offFloor = (f) => { if (L.sink || !L.floor) return 0; const m = f.x + f.w / 2; return m < L.floor[0] * T ? 1 : m > (L.floor[1] + 1) * T ? -1 : 0; };   /* 1, -1: which way the stage is */
+const offFloor = (f) => { if (L.sink) return sinkWay(f); if (!L.floor) return 0; const m = f.x + f.w / 2; return m < L.floor[0] * T ? 1 : m > (L.floor[1] + 1) * T ? -1 : 0; };   /* 1, -1: which way the stage is */
+/* A SINKING STAGE FORGIVES TOO (2026-12-25, the review: whoever walked off its starting floor was out 4 steps later, unhurt, 18 times out of 18). With nothing
+   under him but the river, the frosting or the mud he is off the stage like on any other: 1, -1 is the way to the nearest platform. And whoever does fall in floats
+   a moment before he goes under (less long the more he is hurt), so there is time for the second jump or the up special */
+const sinkHold = (f) => clamp(74 - f.dmg * 0.5, 18, 70), sinkWet = (f) => !!L.sink && L.sink.kind !== 'lego' && f.y + f.h / 2 > L.sink.y;
+function sinkWay(f, go) {   /* (go: the way he is flying: a platform there counts first) */
+  const k = L.sink, c0 = Math.floor((f.x + f.w / 2) / T), r0 = Math.floor((f.y + f.h - 2) / T), r1 = Math.floor((k.y + (k.kind === 'lego' ? 3 * T : f.h / 2)) / T), on = (x, y) => (tileAt(x, y) === 7 || x >= 0 && x < L.w && solid(x, y)) && !solid(x, y - 1);
+  for (let x = Math.floor(f.x / T); x <= Math.floor((f.x + f.w - 1) / T); x++) for (let y = r0; y <= r1; y++) if (on(x, y)) return 0;
+  if (go) for (let d = 1; d < 8; d++) for (let y = r0 - 5; y <= r1; y++) if (on(c0 + go * d, y)) return go;
+  for (let d = 1; d < 22; d++) for (const s of f.x + f.w / 2 < AX() + GW / 2 ? [1, -1] : [-1, 1]) for (let y = r0 - 5; y <= r1; y++) if (on(c0 + s * d, y)) return s;
+  return f.x + f.w / 2 < AX() + GW / 2 ? 1 : -1;
+}
 function smashLedge(f) {
   const inp = f.input, way = inp.right && !inp.left ? 1 : (inp.left && !inp.right ? -1 : 0), off = offFloor(f), dir = way || off;
   if (!dir || f.held || f.onGround || f.stun > 0 || f.vy <= 0.3 || f.act || f.dive || inp.down) return;
   const hold = (x, y) => solid(x, y) || tileAt(x, y) === 7, near = off === dir ? EDGE_REACH : 7, over = off === dir ? 20 : 10;
   for (let r = 0; r <= near; r += near - r >= 8 || r === near ? 8 : near - r) {
     const tx = Math.floor((dir > 0 ? f.x + f.w - 1 + r : f.x - r) / T);
-    for (let ty = Math.floor((f.y - over) / T); ty * T <= f.y + f.h * 0.75; ty++) if (ty * T >= f.y - over && hold(tx, ty) && !hold(tx, ty - 1) && !solid(tx, ty - 2)) {
+    for (let ty = Math.floor((f.y - over) / T); ty * T <= f.y + f.h * 0.75; ty++) if (ty * T >= f.y - over && !(L.sink && ty * T > L.sink.y + f.h / 2) && hold(tx, ty) && !hold(tx, ty - 1) && !solid(tx, ty - 2)) {
       f.held = true; f.hang = EDGE_HANG; f.edge = { x: dir > 0 ? tx * T - f.w : (tx + 1) * T, y: ty * T, dir: dir }; f.face = dir; f.move = null; f.charge = 0; f.hurl = false; f.vx = f.vy = 0; f.airJumps = Math.max(f.airJumps, 1);
       SFX.click(); dust(dir > 0 ? f.x + f.w : f.x, ty * T, 5); pop(f.x - 4, ty * T - 14, 'GRAB!', 26, '#7be3a3'); return;
     }
@@ -37833,8 +37926,9 @@ function updateFighter(f) {
   const c = SMASH_CHARS[f.who], inp = f.input, S = smash;
   if (f.out) return;
   if (f.away) { f.vx = 0; f.vy = 0; f.inv = Math.max(f.inv, 2); return; }   /* reconnecting: frozen and can't be hit */
-  if (f.ko > 0) { f.ko--; if (f.ko === 0) { placeFighter(f, true); f.inv = 150; f.dmg = 0; f.airJumps = 1; f.upUsed = false; f.cds.up = 0; } return; }   /* back in with the double jump and the up special ready */
-  const wasGround = f.onGround;
+  if (f.ko > 0) { f.ko--; if (f.ko === 0) { placeFighter(f, true); f.inv = S.practice && f.cpu ? 50 : 150; f.dmg = 0; f.airJumps = 1; f.upUsed = false; f.cds.up = 0; } return; }   /* back in with the double jump and the up special ready */
+  const wasGround = f.onGround, side0 = f.onGround ? 0 : offFloor(f);
+  f.awayT = side0 && (side0 > 0 ? inp.left && !inp.right : inp.right && !inp.left) ? (f.awayT || 0) + 1 : 0;   /* how long he has held away from the stage (useSpecial) */
   for (const k in f.cds) if (f.cds[k] > 0) f.cds[k]--;
   f.cool = Math.max(f.cds.side, f.cds.up, f.cds.down);
   if (inp.atkBuf > 0) inp.atkBuf--;
@@ -37869,20 +37963,23 @@ function updateFighter(f) {
   }
   if (f.climb > 0) { f.climb = f.onGround || f.stun > 0 ? 0 : f.climb - 1; if (f.climb > 0 && f.y + f.h <= f.edge.y + 1) f.vx = f.edge.dir * Math.max(1.7, f.vx * f.edge.dir); }   /* over the edge and onto the stage */
   if (f.onGround || f.stun === 0 && f.vy >= 0) f.hurl = false;   /* the hit is over: from here on he falls or jumps by himself */
-  if (f.onGround) { f.coyote = 7; f.airJumps = f.float > 0 ? 2 : 1; f.upUsed = false; f.held = false; f.shot = 0; if (Math.abs(f.vx) > 0.4) f.anim += Math.abs(f.vx) * 0.045; }
+  if (f.onGround) { f.coyote = 7; f.airJumps = f.float > 0 ? 2 : 1; f.upUsed = false; f.held = f.dunk = false; f.shot = 0; if (Math.abs(f.vx) > 0.4) f.anim += Math.abs(f.vx) * 0.045; }
   else if (f.coyote > 0) f.coyote--;
   if (control && inp.jumpBuf > 0 && !f.move) {
     if (f.coyote > 0) { f.vy = JUMP_V * c.jump * (f.rush > 0 ? 1.08 : 1); f.coyote = 0; inp.jumpBuf = 0; f.stretch = 8; SFX.jump(); dust(f.x + 5, f.y + f.h, 3); }
     else if (f.airJumps > 0 && f.vy > -2.4) { f.vy = AIR_JUMP_V * c.jump; f.airJumps--; f.hurl = false; inp.jumpBuf = 0; f.stretch = 7; SFX.djump(); sparks(f.x + 5, f.y + f.h - 1, 6, ['#f6c445', '#fff']); }
   }
   const moon = L.moon ? 0.62 : 1, grav = (f.vy < 0 ? (inp.jump && f.stun === 0 ? GRAV_HOLD : GRAV_TAP) : GRAV_FALL) * moon;   /* (moon: one of his own stages) */
+  if (f.act && f.act.kind === 'slam' && (sinkWet(f) || f.y + f.h > (L.sink ? L.sink.y + 2 * T : GROUND * T) + 10)) f.act = null;   /* a slam that missed the stage lets go: he can still come back */
   if (f.act && f.act.kind === 'slam' && f.act.phase === 'drop') f.vy = 9;
   else if (f.act && f.act.rise > 0) { f.act.rise--; }   /* an up special carries you up for a moment */
   else {
     f.dive = f.stun === 0 && !f.onGround && f.vy > 0.6 && inp.down && !(f.float > 0) && !f.act;   /* DOWN while falling: a quick drop */
     f.vy = Math.min(f.float > 0 ? 1.6 : MAX_FALL * moon * (f.dive ? 1.25 : 1), f.vy + grav * (f.dive ? 2.1 : 1));   /* the balloon slows a fall */
-    if (!L.sink && f.stun === 0 && !f.dive && f.y + f.h > GROUND * T + 6) f.vy = Math.min(f.vy, SMASH_SAVE);   /* below the stage he falls slower: there is time for the second jump and the up special */
+    if (!(L.sink && L.sink.kind !== 'lego') && f.stun === 0 && !f.dive && f.y + f.h > (L.sink ? L.sink.y : GROUND * T) + 6) f.vy = Math.min(f.vy, SMASH_SAVE);   /* below the stage he falls slower: there is time for the second jump and the up special */
   }
+  const wet = sinkWet(f); if (wet && f.vy > -1) { if (!f.wet && f.vy > 2) { SFX.pop(); sparks(f.x + f.w / 2, L.sink.y, 9, SINK_DROPS[L.sink.kind]); } if (!f.dunk) { f.dunk = true; f.held = false; f.airJumps = Math.max(1, f.airJumps); } f.vy = f.vy * 0.5 + clamp((3 + f.deep * 0.13 - (f.y + f.h / 2 - L.sink.y)) * 0.12, -0.45, 1.2) * 0.5; f.vx *= 0.94; f.onGround = false; }   /* he bobs in it, a little deeper every moment; one more jump out of it, once until he stands again */
+  f.deep = wet ? f.deep + 1 : Math.max(0, f.deep - 0.5); f.wet = wet;
   if (!f.hurl && f.stun === 0 && f.vy < 0 && f.y < SMASH_ROOF - (L.up | 0) * T) f.vy *= 0.8;   /* nobody jumps out of the picture: high up his own jump runs out of breath */
   smashLedge(f); if (f.hang > 0) return;
   const vx0 = f.vx, vy0 = f.vy, side = moveX(f);
@@ -37924,15 +38021,15 @@ function updateFighter(f) {
   if (f.act) updateAct(f);
   /* blast zones: off the sides, too high, or into the danger below (fixed to the arena, not the moving camera) */
   const cx = f.x + f.w / 2, centre = AX() + W / 2, sink = L.sink;
-  const top = sink ? -(L.up | 0) * T - 80 : -70, bottom = sink ? (sink.kind === 'lego' ? sink.y + 3 * T : sink.y + 4) : H + 56;   /* the brick tower: below where the bricks fell away */
+  const top = sink ? -(L.up | 0) * T - 80 : -70, bottom = sink ? sink.y + 5 * T : H + 56;   /* the brick tower: below where the bricks fell away */
   /* first knock-off: tell the player how to get back (round-2 P12) */
   if (f.input === input && !S.offHint && !f.onGround && f.ko === 0 && S.state !== 'over' &&
     (Math.abs(cx - centre) > W / 2 - 30 || f.y + f.h > H - 26)) {
     S.offHint = true;
     toast(el.pad.hidden ? '💫 Off the stage? Hold <b>↑</b> and press <b>X</b>: your <b>up special</b> leaps you back!' : '💫 Off the stage? Hold <b>▲</b> and tap <b>✨</b>: your <b>up special</b> leaps you back!', 3600);
   }
-  /* in frosting, the river or mud you're out once half of you is under; once someone has won, nobody else can fall out */
-  if (S.state !== 'over' && ((sink ? (sink.kind === 'lego' ? f.y > bottom : f.y + f.h / 2 > sink.y) : f.y > bottom) || f.y + f.h < top && f.hurl || Math.abs(cx - centre) > W / 2 + 60)) smashKO(f);   /* (too high only when a hit sent him there) */
+  /* in frosting, the river or mud you're out when it has held you for too long (sinkHold); once someone has won, nobody else can fall out */
+  if (S.state !== 'over' && ((f.y > bottom || f.deep > sinkHold(f)) || f.y + f.h < top && f.hurl || Math.abs(cx - centre) > W / 2 + 60)) smashKO(f);   /* (too high only when a hit sent him there) */
 }
 function chooseAttack(f) {
   const inp = f.input, dir = inp.left && !inp.right ? -1 : (inp.right && !inp.left ? 1 : 0);
@@ -37987,6 +38084,9 @@ function useSpecial(f, dir) {
   }
   if (f.meter >= 100) { useSuper(f); return; }
   if (f.input.left && !f.input.right) f.face = -1; else if (f.input.right && !f.input.left) f.face = 1;
+  /* off the stage the up special leads back to it (2026-12-25, the review: a thumb that slides from ◀ to ▲ crosses ▶, and it flung him away, 12 times out of 12);
+     only who has really held the other way for a while goes there */
+  const home = dir === 'up' && !f.onGround && f.awayT < Math.ceil(9 * (S.rate || 1)) ? (L.sink ? sinkWay(f, Math.abs(f.vx) > 0.6 ? Math.sign(f.vx) : 0) : offFloor(f)) : 0; if (home) f.face = home;
   f.cds[dir] = SP_COOL[f.who][dir];
   f.cool = Math.max(f.cds.side, f.cds.up, f.cds.down);
   const pw = c.power * (f.lolly > 0 ? 1.3 : 1), shot = (o) => S.shots.push(Object.assign({ owner: f.slot, g: 0, life: 70 }, o));
@@ -37994,7 +38094,7 @@ function useSpecial(f, dir) {
   if (dir === 'up') {   /* every up special carries you up (to get back to the stage), with a hit on the way */
     f.upUsed = true; f.airJumps = 0; f.onGround = false;
     const lift = { kinan: -8.2, shad: -8.6, chenoa: -7.8, mom: -9.0, dad: -7.6 }[f.who];
-    f.vy = lift; f.vx = f.face * 1.2;
+    f.vy = lift; f.vx = f.face * 1.2; if (home) f.vx = home * 1.7;
     f.act = { kind: 'rise', t: 26, rise: 10, hit: [], dmg: Math.round({ kinan: 4, shad: 9, chenoa: 6, mom: 6, dad: 5 }[f.who] * pw), lock: false };
     SFX.djump(); pop(f.x, f.y - 10, c.sp.up.toUpperCase() + '!', 26, c.color);
   } else if (dir === 'down') {
@@ -38097,14 +38197,12 @@ function slamLand(f) {
 function useSuper(f) {
   const c = SMASH_CHARS[f.who], S = smash;
   f.meter = 0;
-  SFX.boss(); flashScreen(); shakeIt(5);
+  SFX.boss(); smashFlash(); shakeIt(5);
   toast('<b>' + escAttr(f.name) + ':</b> SUPER ' + c.superName.toUpperCase() + '! ✨', 1800);
   const fx = { kind: f.who, owner: f.slot, team: f.team, t: 0, dir: f.face, hit: [], x: f.x + f.w / 2, y: f.y };
-  if (f.who === 'kinan') {   /* five giant confetti blasts in a fan */
-    for (let k = -2; k <= 2; k++) S.shots.push({ kind: 'bigpop', owner: f.slot, x: f.x + f.w / 2, y: f.y + 4, w: 10, h: 10, vx: f.face * (5 - Math.abs(k) * 0.4), vy: k * 0.9, g: 0, life: 90, dmg: 14, kx: 5.2, ky: -4.8, unb: true });
-    fx.life = 20;
-  } else if (f.who === 'chenoa') { fx.life = 110; }   /* plates rain across the whole stage */
-  else if (f.who === 'shad') { fx.life = 80; fx.x = f.face > 0 ? AX() - 20 : AX() + W + 20; }   /* the wrecking ball swings across */
+  if (f.who === 'kinan') fx.life = 46;   /* a confetti storm: five giant blasts in a fan, and again, and behind him too (updateSuperFx) */
+  else if (f.who === 'chenoa') { fx.life = 110; }   /* plates rain across the whole stage */
+  else if (f.who === 'shad') { fx.life = 140; fx.x = f.face > 0 ? AX() - 20 : AX() + W + 20; }   /* the wrecking ball swings across, and back again */
   else if (f.who === 'mom') { fx.life = 120; fx.x = f.x + f.w / 2; }   /* a cleaning tornado sweeps the floor */
   else { fx.life = 75; fx.x = f.face > 0 ? AX() - 40 : AX() + W + 40; }   /* the hydro vac truck drives across */
   S.fx.push(fx);
@@ -38120,14 +38218,22 @@ function updateSuperFx() {
         e.hit.push(o.slot); smashHit(o, owner, dmg, typeof kx === 'function' ? kx(o) : kx, ky, txt, { unblockable: true });
       }
     };
-    if (e.kind === 'chenoa' && e.t % 9 === 0 && e.t < 100) {   /* every other plate falls right over a rival (where they're heading), the rest anywhere; one plate each */
-      const foes = S.fighters.filter((o) => rivals(owner, o) && !o.out && o.ko === 0 && o.x > -999 && e.hit.indexOf(o.slot) < 0), n = e.t / 9;
+    /* THE FIVE SUPERS ARE WORTH THE SAME (2026-12-25, the review: knockouts against three rivals at 50 % damage: Shad 1.24, Mom 1.09, Dad 0.94, but Kinan 0.33 and Chenoa 0.12).
+       Kinan's blasts come from where he is now, three times, turn a little towards a rival ahead of them and fly on through whoever they hit (one hit each) */
+    if (e.kind === 'kinan') {
+      if (e.t % 15 === 1 && owner && !owner.out && owner.ko === 0) {
+        const n = (e.t - 1) / 15, d = n === 1 ? -e.dir : e.dir; if (n) SFX.pew();
+        for (let k = -2; k <= 2; k++) S.shots.push({ kind: 'bigpop', owner: e.owner, grp: e.hit, seek: 0.16, x: owner.x + owner.w / 2 - 6, y: owner.y, w: 12, h: 12, vx: d * (5.2 - Math.abs(k) * 0.4), vy: k * 0.95, g: 0, life: 90, dmg: 20, kx: 6.0, ky: -5.6, unb: true });
+      }
+    }
+    else if (e.kind === 'chenoa' && e.t % 6 === 0 && e.t < 104) {   /* every other plate falls right over a rival (where they're heading), the rest anywhere; one plate each, and it sends him to the nearer side */
+      const foes = S.fighters.filter((o) => rivals(owner, o) && !o.out && o.ko === 0 && o.x > -999 && e.hit.indexOf(o.slot) < 0), n = e.t / 6;
       const aim = n % 2 && foes.length ? foes[(n >> 1) % foes.length] : null;
       const px = aim ? aim.x + aim.w / 2 - 4 + aim.vx * 14 + rand(-6, 6) : AX() + 20 + Math.random() * (W - 40);
-      S.shots.push({ kind: 'plate', owner: e.owner, grp: e.hit, x: px, y: (S.cam ? S.cam.top : 0) - 10, w: 8, h: 8, vx: 0, vy: 2.5, g: 0.12, life: 160, dmg: 9, kx: 2.2, ky: -3.4, unb: true });
+      S.shots.push({ kind: 'plate', owner: e.owner, grp: e.hit, x: px, y: (S.cam ? S.cam.top : 0) - 10, w: 10, h: 10, vx: px < AX() + W / 2 ? -0.01 : 0.01, vy: 3, g: 0.14, life: 160, dmg: 14, kx: 4.2, ky: -5.4, unb: true });
     }
     else if (e.kind === 'shad') {   /* swings down from one side, low along the floor (or the shelf Shad stands on), and up the other */
-      const p = e.t / e.life;
+      const back = e.t > 80, p = back ? (e.t - 80) / 60 : e.t / 80; if (e.t === 81) e.dir = -e.dir;
       if (e.low == null) e.low = owner ? owner.y + owner.h : GROUND * T;
       e.x = (e.dir > 0 ? AX() - 20 : AX() + W + 20) + e.dir * p * (W + 40);
       const gy = groundYAt(Math.floor(clamp(e.x, AX(), AX() + W - 1) / T), 0, e.low - 30, true);
@@ -38137,12 +38243,12 @@ function updateSuperFx() {
       e.x += e.dir * 2.6;
       const floorY = groundYAt(Math.floor(e.x / T), 0, owner ? owner.y - 30 : 0, true);
       e.y = floorY;
-      for (const o of S.fighters) if (rivals(owner, o) && !o.out && o.ko === 0 && e.hit.indexOf(o.slot) < 0 && Math.abs(o.x + o.w / 2 - e.x) < 46 && Math.abs(o.y + o.h - e.y) < 50) o.vx += clamp(e.x - (o.x + o.w / 2), -1, 1) * 0.35;
-      hit({ x: e.x - 12, y: e.y - 48, w: 24, h: 48 }, 18, (o) => (o.x + o.w / 2 >= e.x ? 1 : -1) * 2.2, -7.5, 'SPRING CLEANING!');
+      for (const o of S.fighters) if (rivals(owner, o) && !o.out && o.ko === 0 && e.hit.indexOf(o.slot) < 0 && Math.abs(o.x + o.w / 2 - e.x) < 46 && Math.abs(o.y + o.h - e.y) < 50) o.vx += clamp(e.x - (o.x + o.w / 2), -1, 1) * 0.5;
+      hit({ x: e.x - 12, y: e.y - 48, w: 24, h: 48 }, 18, (o) => (o.x + o.w / 2 >= e.x ? 1 : -1) * 2.2, -7.35, 'SPRING CLEANING!');
     } else if (e.kind === 'dad') {
       e.x += e.dir * ((W + 80) / e.life);
       e.y = (owner && owner.y < GROUND * T ? groundYAt(Math.floor(clamp(e.x, AX(), AX() + W - 1) / T), 0, owner.y - 8, true) : GROUND * T);
-      hit({ x: e.x - 24, y: e.y - 22, w: 48, h: 22 }, 24, e.dir * 7.0, -5.4, 'VAC TRUCK!');
+      hit({ x: e.x - 24, y: e.y - 28, w: 48, h: 28 }, 24, e.dir * 7.0, -5.4, 'VAC TRUCK!');
     }
   }
   S.fx = S.fx.filter((e) => e.t < e.life);
@@ -38221,6 +38327,11 @@ function smashCamera(snap) {
     own.forEach((f) => { C.top = Math.min(C.top, f.y - 8 - bar / C.z); }); C.top = clamp(C.top, -190, H - H / C.z);   /* a quick jump: the picture is there in time */
   }
 }
+/* WHITE FLASHES (2026-12-25, the review: 55 % white over the whole screen at every big hit, four and more in a second with five fighters). The whole picture flashes
+   only for a knockout or a Super, softly and at most twice in a second; a hit is a bright spot where it lands. With "less movement" neither */
+let flashAt = -99;
+function smashFlash() { if (frame - flashAt < 34 && frame >= flashAt || smash.watch) return; flashAt = frame; flashScreen(true); }
+function smashSpot(x, y, r) { if (!reduced) part(x, y, { g: 0, life: 9, max: 9, size: r, type: 'spot', color: '#fff' }); }
 /* a hit lands: damage (the more you have, the further you fly; heavy fighters fly less), unless the hard hat or a
    shield takes it. The meter fills for both: more for hitting than for being hit. */
 function smashHit(o, by, dmg, kx, ky, txt, opt) {
@@ -38256,7 +38367,7 @@ function smashHit(o, by, dmg, kx, ky, txt, opt) {
   pop(o.x, o.y - 10, label, 34, '#ff6fae');
   sparks(o.x + o.w / 2, o.y + 6, 10, ['#ff6b6b', '#fff', '#f6c445']);
   SFX.hit(); shakeIt(dmg >= 12 ? 4 : 2); hitStop = dmg >= 18 ? 9 : dmg >= 12 ? 6 : 3; if (by && dmg >= 12 && by.onGround) by.vx -= (kx < 0 ? -1 : 1) * 0.9;   /* (and whoever hits that hard is pushed back a bit) */   /* round-2 P13: heavier freeze on big hits */
-  if (dmg >= 12 && !reduced) { flashScreen(); smash.cam.z += 0.03; }   /* a flash and a tiny zoom punch — the picture never shakes (Shad's ruling) */
+  if (dmg >= 12 && !reduced) { smashSpot(o.x + o.w / 2, o.y + o.h / 2, 11 + Math.min(16, dmg * 0.6)); smash.cam.z += 0.03; }   /* a bright spot where it landed and a tiny zoom punch — the picture never shakes (Shad's ruling) */
   smashEvent('hit', { s: o.slot, by: by ? by.slot : -1, dmg: dmg, txt: label, x: Math.round(o.x), y: Math.round(o.y) });
 }
 /* two who stand at the same place make room for each other (only softly, and never during a move or a hit): you see who is who */
@@ -38285,7 +38396,8 @@ function smashStomps() {
 function updateSmashShots() {
   const S = smash;
   for (const s of S.shots) {
-    s.vy += s.g || 0; s.x += s.vx; s.y += s.vy; s.life--;
+    if (s.seek) { let to = null; for (const o of S.fighters) if (rivals(S.fighters[s.owner], o) && !o.out && o.ko === 0 && s.grp.indexOf(o.slot) < 0 && (o.x - s.x) * s.vx > 0 && (!to || Math.abs(o.x - s.x) < Math.abs(to.x - s.x))) to = o; if (to) s.vy = clamp(s.vy + clamp((to.y + 4 - s.y) * 0.02, -s.seek, s.seek), -2.6, 2.6); }
+    s.vy += s.g || 0; s.x += s.vx; s.y += s.vy; s.life--; s.age = (s.age || 0) + 1;
     if (s.y > -((L.up | 0) * T) && solid(Math.floor((s.x + s.w / 2) / T), Math.floor((s.y + s.h / 2) / T))) s.life = 0;
     if ((s.kind === 'pop' || s.kind === 'bigpop') && Math.random() < 0.6) part(s.x + 3, s.y + 3, { vx: -s.vx * 0.2, vy: rand(-0.6, 0.6), life: 14, size: 2, color: pick(['#ff6fae', '#f6c445', '#fff']), glow: true, g: 0 });
     const owner = S.fighters[s.owner];
@@ -38293,7 +38405,7 @@ function updateSmashShots() {
       if (s.life <= 0 || !rivals(owner, o) || o.out || o.ko > 0 || o.inv > 0 || !overlap(s, o) || (s.grp && s.grp.indexOf(o.slot) >= 0)) continue;
       if (s.grp) s.grp.push(o.slot);   /* a Super's plates: one hit each */
       smashHit(o, owner, s.dmg, (s.vx < 0 ? -1 : 1) * s.kx, s.ky, s.kind === 'pop' || s.kind === 'bigpop' ? 'POP!' : (s.kind === 'plate' ? 'CLANG!' : 'OOF'), s.unb ? { unblockable: true } : null);
-      s.life = 0;
+      if (!s.seek) s.life = 0;
     }
     const bottom = L.sink ? S.cam.top + H / S.cam.z + 40 : H + 20;
     if (s.y > bottom || s.x < AX() - 140 || s.x > AX() + W + 140) s.life = 0;
@@ -38302,37 +38414,38 @@ function updateSmashShots() {
 }
 function smashKO(f) {
   if (f.ko > 0 || f.out) return;
-  f.stocks--; f.falls++;
+  if (!smash.practice) f.stocks--; f.falls++;
   const by = f.hitBy != null && frame - f.lastHit < 240 ? smash.fighters[f.hitBy] : null;
   if (by && by !== f) by.kos++;
   f.hitBy = null; f.lastHit = -1;   /* that hit is used up: falling off by yourself later is nobody's knockout */
-  SFX.lose(); shakeIt(6); flashScreen();
+  SFX.lose(); shakeIt(6); smashFlash();
   const C = smash.cam;
   const bx = clamp(f.x + f.w / 2, C.left - PX / C.z + 4, C.left + (W + PX) / C.z - 4), by2 = clamp(f.y, C.top - (PY - PT) / C.z + 4, C.top + (Math.max(VH, H) - PY) / C.z - 4);   /* (where he left the picture; the picture is as big as the screen) */
-  sparks(bx, by2, 24, ['#fff', '#f6c445', '#ff6fae']);
+  sparks(bx, by2, 24, ['#fff', '#f6c445', '#ff6fae']); smashSpot(bx, by2, 34);
   /* a real KO blast: a white ring bursts out of the blast edge (round-2 P13) */
   part(bx, by2, { vx: 0, vy: 0, life: 22, size: 3, type: 'ring', color: '#fff' });
   part(bx, by2, { vx: 0, vy: 0, life: 30, size: 5, type: 'ring', color: '#f6c445' });
   for (let n = 0; n < 14; n++) { const a = n / 14 * 6.284; part(bx, by2, { vx: Math.cos(a) * 2.8, vy: Math.sin(a) * 2.8, life: 24, size: 2, color: n % 2 ? '#fff' : '#ff6fae', glow: true }); }
   if (!reduced) smash.cam.z += 0.05;
   const where = L.sink ? (L.sink.kind === 'lego' ? 'fell off the tower' : L.sink.kind === 'flood' ? 'fell in the river' : L.sink.kind === 'mud' ? 'fell in the mud' : 'fell in the frosting') : 'is off the stage';
-  toast('<b>' + escAttr(f.name) + '</b> ' + where + '! ' + (f.stocks > 0 ? f.stocks + ' ❤ left' : 'Out of hearts!'), 1500);
+  toast('<b>' + escAttr(f.name) + '</b> ' + where + '! ' + (smash.practice ? '' : f.stocks > 0 ? f.stocks + ' ❤ left' : 'Out of hearts!'), 1500);
   f.x = -9999; f.vx = 0; f.vy = 0; f.stun = 0; f.act = null; f.move = null; f.charge = 0; f.guard = false; f.hurl = false; f.hang = f.climb = 0;
   f.rush = 0; f.shield = 0; f.float = 0; f.ammo = 0; f.lolly = 0; f.slip = 0;   /* falling off loses your items */
-  if (f.stocks <= 0) { f.out = true; f.ko = 0; f.outAt = smash.t; } else f.ko = 75;
+  if (f.stocks <= 0) { f.out = true; f.ko = 0; f.outAt = smash.t; } else f.ko = smash.practice ? 40 : 75;
   smashEvent('ko', { s: f.slot, by: by ? by.slot : -1, stocks: f.stocks, name: f.name, where: where });
 }
 /* over when one fighter is left (or, with teams, one team) */
 function checkSmashOver() {
   const S = smash, alive = S.fighters.filter((f) => !f.out);
   const teamsLeft = S.teams ? alive.map((f) => f.team).filter((t, i, a) => a.indexOf(t) === i) : null;
-  if (S.fighters.length < 2) return;
+  if (S.fighters.length < 2 || S.practice) return;
   if (S.teams ? teamsLeft.length <= 1 : alive.length <= 1) {
     S.state = 'over';
     S.winTeam = S.teams && teamsLeft.length ? teamsLeft[0] : 0;
     const best = alive.slice().sort((a, b) => (b.stocks - a.stocks) || (a.dmg - b.dmg))[0];
     S.winner = best ? best.slot : -1;
     SFX.win();
+    if (S.hush) return;   /* (smashSkip goes on to the results at once) */
     toast(S.winTeam ? '<b>' + TEAM_NAMES[S.winTeam].toUpperCase() + ' TEAM WINS!</b> 🏆' : (best ? '<b>' + escAttr(best.name) + ' WINS!</b> 🏆' : '<b>Draw!</b>'), 2500);
     smashEvent('over', { winner: S.winner, team: S.winTeam });
     setTimeout(() => { if (smash && smash.state === 'over') smashResults(); }, 1700);
@@ -38430,15 +38543,19 @@ function smashFx() {
   for (const f of smash.fighters) {
     if (f.out || f.ko > 0) continue;
     if (f.rush > 0 && frame % 2 === 0 && (Math.abs(f.vx) > 0.6 || !f.onGround)) trailPart('sparkle', f.x + f.w / 2 - f.face * 4, f.y + f.h - 4);
+    if (L.sink && frame % 5 === 0 && sinkWet(f)) part(f.x + rand(0, f.w), L.sink.y - 1, { vx: rand(-0.5, 0.5), vy: rand(-1.4, -0.6), g: 0.06, life: 20, max: 20, type: 'bubble', color: SINK_DROPS[L.sink.kind][0] });   /* he is in it: bubbles where he went under */
     if (f.meter >= 100 && frame % 6 === 0) part(f.x + rand(0, f.w), f.y + rand(0, f.h), { vx: 0, vy: -0.6, life: 18, size: 1, color: '#fff3b0', glow: true, g: 0 });
   }
 }
 /* ---- the computer players (answer: they fight each other too, think before they hit, and come in Easy, Medium
    and Hard). Every few frames each picks a rival: near ones, ones already hurt, and not always the same person. ---- */
+/* CLEVER, NOT FAST (2026-12-25, the review: Hard was only quicker). react: how many steps he has to SEE something before he answers it (nobody reads your thumbs: a
+   quick jab always lands); wait: after a bout he stands and looks for a moment; punish: a big hit that missed gets an answer; edge: he waits at the edge for
+   whoever has to come back, Easy steps away from it instead; hop: he comes in with a jump kick; roll: out of a corner with a roll */
 const CPU_LEVEL = {
-  easy: { think: 22, aggro: 0.35, block: 0.06, combo: 0.15, smash: 0.15, special: 0.03, recover: 0.6, miss: 0.25 },
-  medium: { think: 12, aggro: 0.62, block: 0.3, combo: 0.55, smash: 0.5, special: 0.07, recover: 0.9, miss: 0.1 },
-  hard: { think: 6, aggro: 0.85, block: 0.6, combo: 0.9, smash: 0.85, special: 0.1, recover: 1, miss: 0 }
+  easy: { think: 22, aggro: 0.35, block: 0.12, combo: 0.15, smash: 0.12, special: 0.03, recover: 0.6, miss: 0.25, react: 30, wait: 0.5, punish: 0, edge: 0, hop: 0, roll: 0, wary: 0 },
+  medium: { think: 12, aggro: 0.57, block: 0.45, combo: 0.45, smash: 0.42, special: 0.06, recover: 0.9, miss: 0.13, react: 20, wait: 0.2, punish: 0.35, edge: 0.3, hop: 0.05, roll: 0.15, wary: 0.12 },
+  hard: { think: 7, aggro: 0.8, block: 0.85, combo: 0.85, smash: 0.8, special: 0.09, recover: 1, miss: 0.1, react: 14, wait: 0, punish: 0.95, edge: 0.85, hop: 0.12, roll: 0.5, wary: 0.6 }
 };
 function cpuThink(f) {
   if (f.out || f.ko > 0 || f.away) return;
@@ -38453,30 +38570,44 @@ function cpuThink(f) {
     let best = null, bestScore = Infinity;
     for (const o of rivalsLeft) {
       const chasers = S.fighters.filter((q) => q !== f && q.cpu && q.ai && q.ai.tgt === o.slot).length;
-      const score = Math.hypot(o.x - f.x, (o.y - f.y) * 1.5) + chasers * 90 + (o.cpu ? 0 : 40) - o.dmg * 0.4 + Math.random() * 60;
+      const score = Math.hypot(o.x - f.x, (o.y - f.y) * 1.5) + chasers * 90 + (o.cpu ? 0 : 40) - o.dmg * 0.4 + (o.inv > 40 ? 120 : 0) + Math.random() * 60;
       if (score < bestScore) { bestScore = score; best = o; }
     }
     A.tgt = best.slot; A.until = S.t + 90 + ri(0, 120);
   }
   const t = S.fighters[A.tgt], dx = (t.x + t.w / 2) - (f.x + f.w / 2), dy = (t.y + t.h) - (f.y + f.h), adx = Math.abs(dx);
   const sink = L.sink, floor0 = L.floor[0] * T, floor1 = (L.floor[1] + 1) * T;
-  const offStage = !sink && (f.x + f.w < floor0 || f.x > floor1 || f.y > GROUND * T);
-  /* the shield: when someone's attack is coming and it's close (more often on Hard) */
-  const threat = S.fighters.some((o) => rivals(f, o) && !o.out && o.ko === 0 && (o.move || (o.act && o.act.kind !== 'rise')) && Math.abs(o.x - f.x) < 34 && Math.abs(o.y - f.y) < 24)
-    || S.shots.some((s) => rivals(S.fighters[s.owner], f) && Math.abs(s.x - f.x) < 46 && Math.abs(s.y - f.y) < 26 && Math.sign(f.x - s.x) === Math.sign(s.vx || 1));
+  const wayUp = sink && !f.onGround && (f.wet || f.vy > 0 && f.y + f.h > sink.y - 3 * T) ? sinkWay(f) : 0, offStage = sink ? f.wet || wayUp !== 0 : f.x + f.w < floor0 || f.x > floor1 || f.y > GROUND * T;
+  /* what he has seen by now: how long each rival has been at it (charging, hitting, a special), and whose big hit went past him */
+  const saw = A.saw || (A.saw = {}), hab = A.hab || (A.hab = []); let missed = null;
+  while (hab.length && hab[0].t < S.t - 150) hab.shift();
+  for (const o of rivalsLeft) {
+    if (!saw[o.slot] && o.move && Math.abs(o.x - f.x) < 60 && Math.abs(o.y - f.y) < 30) hab.push({ t: S.t + lv.react, o: o.slot });   /* a quick punch is over before he could answer it, but he remembers it */
+    saw[o.slot] = o.move || o.charge > 0 || (o.act && o.act.kind !== 'rise') ? (saw[o.slot] || 0) + 1 : 0;
+    const m = o.move && MOVES[o.move.id]; if (m && m.smash && saw[o.slot] >= lv.react && o.move.t >= m.start + m.active && !o.move.hit.length && Math.abs(o.x - f.x) < 70 && Math.abs(o.y - f.y) < 26) missed = o;
+  }
+  /* the shield: when an attack he has seen is coming and it's close (more often on Hard) */
+  const threat = rivalsLeft.some((o) => saw[o.slot] >= lv.react && o !== missed && Math.abs(o.x - f.x) < 36 && Math.abs(o.y - f.y) < 24)
+    || S.shots.some((s) => rivals(S.fighters[s.owner], f) && (s.age || 0) >= lv.react && Math.abs(s.x - f.x) < 60 && Math.abs(s.y - f.y) < 26 && Math.sign(f.x - s.x) === Math.sign(s.vx || 1));
+  /* somebody who has punched twice in the last moments and still stands there will do it again: the shield is up BEFORE the next one (nobody reads his thumbs; walk up, wait, and the shield is gone) */
+  const wary = lv.wary && f.onGround && !(A.guardT > 0) && S.t > (A.waryAt || 0) && f.gHP > 35 && rivalsLeft.some((o) => o.onGround && !(o.stun > 0) && Math.abs(o.x - f.x) < 34 && Math.abs(o.y - f.y) < 20 && (f.x - o.x) * o.face > 0 && hab.filter((q) => q.o === o.slot && q.t <= S.t).length > 1);
   if (f.cpuT % lv.think === 0) {
     /* right above a rival who is down on the floor: keep walking, to reach the shelf's edge and drop down to them */
     A.dir = adx > 20 ? Math.sign(dx) : (dy > 40 && f.onGround && !sink && f.y + f.h < (GROUND - 2) * T ? (A.dir || Math.sign(AX() + W / 2 - (f.x + f.w / 2)) || 1) : (Math.random() < 0.3 ? -Math.sign(dx || 1) : 0));
-    if (threat && f.onGround && Math.random() < lv.block) { A.guardT = 14; A.plan = ''; }   /* block, and hold it a moment (Hard blocks far more) */
-    A.plan = A.guardT > 0 ? '' : A.plan;
+    if (threat && f.onGround && Math.random() < lv.block * (f.who === 'dad' ? 0.7 : 1)) { A.guardT = 14; A.rollTo = Math.random() < lv.roll && f.gHP < 70 ? Math.sign(AX() + W / 2 - f.x) || 1 : 0; }   /* block, and hold it a moment (Hard blocks far more); a shield that gets small: away with a roll, to the middle */
+    else if (wary) { A.waryAt = S.t + 40; if (Math.random() < lv.wary) { A.guardT = ri(14, 24); A.rollTo = 0; } }
+    if (A.plan && A.plan !== 'smash' && A.plan !== 'super' && lv.wait && Math.random() < lv.wait) A.rest = ri(24, 60);   /* that was a bout: look first */
     A.plan = '';
-    if (!(A.guardT > 0) && Math.random() > lv.miss) {
-      const close = adx < 26 * c.reach + 6 && Math.abs(dy) < 18;
+    if (missed && !(A.guardT > 0) && Math.random() < lv.punish) { A.tgt = missed.slot; A.until = S.t + 60; A.dir = Math.sign(missed.x - f.x); A.plan = Math.abs(missed.x - f.x) < 26 * c.reach + 6 ? 'jab' : ''; A.jabs = 3; A.jabT = 0; }
+    else if (!(A.guardT > 0) && !(A.rest > 0) && Math.random() > lv.miss) {
+      const close = adx < 26 * c.reach + 6 && Math.abs(dy) < 18, own = { dad: lv.punish > 0.9 ? 14 : 5, shad: 3 }[f.who] || 0;   /* (the slow and heavy ones win with what is their own: Dad's stomp close by, Shad's plank) */
       if (f.meter >= 100 && (adx < 140 || f.who === 'chenoa' || f.who === 'shad')) A.plan = 'super';
-      else if (close && t.dmg > 80 && f.onGround && Math.random() < lv.smash) A.plan = 'smash';
+      else if (close && (lv.punish < 0.9 || t.stun > 6 || t.move || t.charge > 20) && t.dmg > 80 && f.onGround && Math.random() < lv.smash) A.plan = 'smash';   /* (Hard winds up only when the other one cannot answer) */
+      else if (own && f.onGround && adx < 46 && Math.abs(dy) < 14 && t.onGround && f.cds[f.who === 'dad' ? 'down' : 'side'] === 0 && Math.random() < lv.special * own) A.plan = f.who === 'dad' ? 'down' : 'side';
       else if (close && Math.random() < lv.aggro) { A.plan = dy < -14 ? 'up' : 'jab'; A.jabs = 1 + (Math.random() < lv.combo ? 1 : 0) + (Math.random() < lv.combo ? 1 : 0); A.jabT = 0; }
       else if (!f.onGround && adx < 18 && dy > 10 && Math.random() < lv.aggro) A.plan = 'dair';
-      else if (adx < 160 && Math.abs(dy) < 30 && f.cds.side === 0 && Math.random() < lv.special * 4) A.plan = 'side';
+      else if (f.onGround && adx > 34 && adx < 74 && Math.abs(dy) < 20 && Math.sign(dx) === f.face && Math.random() < lv.hop) { inp.jumpBuf = 8; A.kick = 12; }
+      else if (adx < 160 && Math.abs(dy) < 30 && f.cds.side === 0 && !(f.who === 'dad' && t.guard) && Math.random() < lv.special * (f.who === 'dad' && lv.punish > 0.9 ? 9 : 4)) A.plan = 'side';   /* (a shield holds against the hose) */
       else if (adx < 60 && f.cds.down === 0 && Math.random() < lv.special * 2) A.plan = 'down';
     }
   }
@@ -38487,6 +38618,16 @@ function cpuThink(f) {
     if (best) A.dir = Math.sign(best.x - f.x);
   }
   let dir = A.dir;
+  if (A.kick > 0 && --A.kick === 0 && !f.onGround && !offStage && adx < 40) { dir = Math.sign(dx) || f.face; inp.atkBuf = 6; }
+  if (A.rest > 0) { A.rest--; dir = adx < 30 ? 0 : S.t % 40 < 14 ? Math.sign(dx) : 0; }
+  /* THE EDGE: somebody he knocked off has to come back past it. Hard waits a step inside and winds up; Easy makes room. Just back from a lost heart nobody can be
+     hit: a clever one keeps away until the glow is gone */
+  const tOff = !sink && !t.onGround && t.ko === 0 ? (t.hang > 0 ? t.edge.dir : offFloor(t)) : 0;
+  if (!sink && f.onGround && !offStage && !A.plan && (A.guard1 = tOff ? A.guard1 == null ? Math.random() < lv.edge ? 1 : 0 : A.guard1 : null) != null) {
+    const spot = (tOff > 0 ? floor0 + 30 : floor1 - 30) - (f.x + f.w / 2);
+    if (A.guard1) { dir = Math.abs(spot) > 8 ? Math.sign(spot) : 0; if (!dir) { f.face = -tOff; if (t.hang > 0 || adx < 46 && Math.abs(dy) < 40) { A.plan = 'smash'; A.hold = ri(18, 34); } else if (adx < 150 && Math.abs(dy) < 26 && f.cds.side === 0 && f.cpuT % lv.think === 0 && Math.random() < 0.4) A.plan = 'side'; } }
+    else if (lv.edge === 0 && adx < 90) dir = tOff;
+  } else if (t.inv > 30 && f.onGround && !A.plan && lv.punish && adx < 64 && !tOff) dir = -Math.sign(dx || 1);
   /* a sinking stage: when the danger gets close, climb. Aim for the nearest platform 2-5 rows up: a jump-through
      shelf from right under it, a solid one from just beside its end, then steer onto it on the way up */
   if (sink && sink.wait <= 0 && f.y + f.h > sink.y - 5 * T) {
@@ -38531,17 +38672,17 @@ function cpuThink(f) {
   }
   /* knocked off: head back, jump, and use the up special when it'll get you there
      (round-2 P12: CPUs never recovered — now it's certain once the fall is real) */
-  if (offStage && (Math.random() < lv.recover + 0.4 || f.y > GROUND * T - 8 || f.vy > 3.5)) {
-    dir = f.x + f.w / 2 < AX() + W / 2 ? 1 : -1;
-    if (!f.onGround && f.vy > 0 && f.airJumps > 0 && f.cpuT % 4 === 0) { inp.jumpBuf = 8; inp.jump = true; }
-    else if (!f.onGround && f.vy > -1 && !f.upUsed && f.cds.up === 0 && (f.airJumps === 0 || f.y > (GROUND - 1) * T)) { inp.up = true; inp.upT = 16; inp.fireBuf = 10; }
+  if (offStage && (sink || Math.random() < lv.recover + 0.4 || f.y > GROUND * T - 8 || f.vy > 3.5)) {
+    dir = sink ? wayUp || dir : f.x + f.w / 2 < AX() + W / 2 ? 1 : -1;
+    if (!f.onGround && (f.vy > 0 || f.wet) && f.airJumps > 0 && f.cpuT % 4 === 0) { inp.jumpBuf = 8; inp.jump = true; }
+    else if (!f.onGround && f.vy > -1 && !f.upUsed && f.cds.up === 0 && (f.airJumps === 0 || !sink && f.y > (GROUND - 1) * T)) { inp.up = true; inp.upT = 16; inp.fireBuf = 10; }
   } else if (f.stun > 0 && !f.onGround) dir = f.x + f.w / 2 < AX() + W / 2 ? 1 : -1;
   inp.left = dir < 0; inp.right = dir > 0;
   if (!offStage && (dy < -24 || (adx < 40 && Math.random() < 0.02)) && f.cpuT % 7 === 0 && f.onGround) { inp.jumpBuf = 8; inp.jump = true; if (dy < -24) A.hop = 16; }   /* up to a rival: a full-height jump */
   if (!offStage && !f.onGround && f.vy > -0.5 && f.vy < 1.5 && f.airJumps > 0 && dy < -30 && adx < 60 && !(sink && A.climb)) { inp.jumpBuf = 8; A.hop = 12; }   /* still below them at the top of the jump: jump again */
-  if (A.guardT > 0) A.guardT--;
+  if (A.guardT > 0 && --A.guardT === 0 && f.onGround && adx < 40 && Math.abs(dy) < 18 && Math.random() < lv.punish) { A.jabs = 2; A.jabT = 0; A.plan = f.who === 'dad' && f.cds.down === 0 ? 'down' : 'jab'; f.cpuT = 1; }   /* out of the shield with an answer */
   inp.shield = A.guardT > 0 && !offStage;
-  if (inp.shield) { inp.left = inp.right = false; }
+  if (inp.shield) { inp.left = inp.right = false; if (A.rollTo && f.guard && A.guardT < 9) { if (A.rollTo > 0) inp.right = true; else inp.left = true; A.rollTo = 0; } }
   /* a wall or a brick step in the way: hop it (holding jump for the full height, and the second jump at the top of
      the first when it's taller); pushing on something and getting nowhere for a moment: jump anyway */
   const fwd = inp.left ? -1 : (inp.right ? 1 : 0);
@@ -38566,7 +38707,7 @@ function cpuThink(f) {
   } else if (A.plan === 'jab' && !facing) { inp.left = dx < 0; inp.right = dx > 0; }
   else if (A.plan === 'up') { inp.up = true; inp.atkBuf = 8; A.plan = ''; }
   else if (A.plan === 'dair') { inp.down = true; inp.atkBuf = 8; A.plan = ''; }
-  else if (A.plan === 'smash') { A.hold = A.hold || ri(20, 50); inp.atk = true; if (f.move == null && f.charge === 0) inp.atkBuf = 8; if (f.charge >= A.hold) { inp.atk = false; A.hold = 0; A.plan = ''; } }
+  else if (A.plan === 'smash') { A.hold = A.hold || (lv.punish > 0.9 ? ri(5, 26) : ri(20, 50)); inp.atk = true; if (f.move == null && f.charge === 0) inp.atkBuf = 8; if (f.charge >= A.hold) { inp.atk = false; A.hold = 0; A.plan = ''; } }
   else if (A.plan === 'side' && facing) { inp.fireBuf = 10; A.plan = ''; }
   else if (A.plan === 'down') { inp.down = true; inp.fireBuf = 10; A.plan = ''; }
   else if (A.plan === 'super') { if (facing || f.who === 'chenoa' || f.who === 'shad') { inp.fireBuf = 10; A.plan = ''; } }
@@ -38678,12 +38819,18 @@ function drawHardHatOn(cx, top) {
 /* name tags of fighters standing together go one above the other: your YOU stays right over your head and the other
    tags rise out of its way (answer 57); each tag rises 9 px at a time above any tag it would cover */
 const YOU_TAG = { w: 30, top: 20, bot: 3 };   /* the room YOU takes around its spot: plate, arrow, shots left, bounce */
+/* the simple look's names stand on whole dots of the picture, in one size, however far away the stage is (2026-12-25: drawn with the stage they were a blur of 5 dots) */
+function tagAt(x, y, fn) {
+  if (inPaper) { fn(Math.round(x), Math.round(y)); return; }
+  const C = smash.cam; ctx.save(); ctx.translate(0, C.top); ctx.scale(1 / C.z, 1 / C.z); fn(Math.round(x * C.z), Math.round((y - C.top) * C.z)); ctx.restore();
+}
 function smashTagLift(S) {
+  const u = inPaper ? 1 : 1.15 / S.cam.z;   /* (a name's size in the stage's own dots) */
   ctx.font = 'bold 8px "Pixelify Sans",monospace';
   const tags = S.fighters.filter((f) => !f.out && !(f.ko > 0) && f.x > -999).map((f) => {
     const you = !!youLabel(f);
     return { f: f, you: you, x: f.x + f.w / 2, y: f.y + f.h - fighterImage(f).height - 4 - (f.shield > 0 ? 5 : 0),
-      w: you ? YOU_TAG.w : ctx.measureText(f.name + ' ' + f.dmg + '%').width + 4, top: you ? YOU_TAG.top : 8, bot: you ? YOU_TAG.bot : 1, lift: 0 };
+      w: (you ? YOU_TAG.w : ctx.measureText(f.name + ' ' + f.dmg + '%').width + 4) * u, top: (you ? YOU_TAG.top : 8) * u, bot: (you ? YOU_TAG.bot : 1) * u, lift: 0 };
   });
   tags.sort((a, b) => b.you - a.you || b.y - a.y || a.x - b.x);   /* yours first, then the lowest tag, stay put; the ones above move up */
   tags.forEach((a, i) => {
@@ -38691,7 +38838,7 @@ function smashTagLift(S) {
     for (let n = 0; n < 8; n++) {
       const over = tags.slice(0, i).some((b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && a.y - a.lift - a.top < b.y - b.lift + b.bot && b.y - b.lift - b.top < a.y - a.lift + a.bot);
       if (!over) break;
-      a.lift += 9;
+      a.lift += 9 * u;
     }
   });
   for (const a of tags) a.f.tagLift = (a.f.tagLift || 0) + (a.lift - (a.f.tagLift || 0)) * 0.35;
@@ -38905,6 +39052,8 @@ function drawSwoosh(f, m, id, b, k, big3) {
   ctx.restore();
 }
 let inPaper = false;
+/* just back from a lost heart: a soft pulse says that nobody can hit him yet (2026-12-25, the review: everybody blinked, wholly gone half of the time, all through the 3-2-1 too) */
+const smashSafe = (f) => f.inv > 8 && !(f.roll > 0) && !!smash && smash.state !== 'countdown';
 function drawFighter(f) {
   if (f.out || f.ko > 0) return;
   const c = SMASH_CHARS[f.who], img = fighterNow(f), kp = img.kp, ps = kp ? fightPose(f) : null;
@@ -38915,7 +39064,7 @@ function drawFighter(f) {
   if (f.rush > 0) glowDisc(sx + w / 2, sy + h / 2, 20, 'rgba(255,111,174,.9)', 0.6 + 0.25 * Math.sin(frame / 4));   /* Sugar Rush glow */
   if (f.meter >= 100) glowDisc(sx + w / 2, sy + h / 2, 16, 'rgba(255,243,176,.9)', 0.35 + 0.2 * Math.sin(frame / 5));   /* Super ready */
   if (f.charge > 0) glowDisc(sx + w / 2, sy + h / 2, 10 + f.charge / 6, 'rgba(255,255,255,.95)', 0.3 + f.charge / 120);
-  if ((f.inv > 0 && f.roll === 0 && Math.floor(frame / 6) % 2) || f.roll > 0) ctx.globalAlpha = 0.45;
+  if (f.roll > 0) ctx.globalAlpha = 0.45; else if (smashSafe(f)) ctx.globalAlpha = 0.82 + 0.16 * Math.sin(frame / 7);
   }
   ctx.save();
   ctx.translate(sx, sy + (f.squash > 3 ? 1 : (f.stretch > 4 ? -1 : 0)));
@@ -38965,13 +39114,13 @@ function drawYouRing(f) {
 function drawFighterTag(f) {
   if (f.out || f.ko > 0 || youLabel(f)) return;   /* yours is drawn last, over everything: drawYouTag */
   const c = SMASH_CHARS[f.who], img = fighterImage(f), w = img.width;
-  const sx = Math.round(f.x + f.w / 2 - w / 2 - camX), sy = Math.round(f.y + f.h - img.height);
-  ctx.font = 'bold 8px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
-  const tag = f.name + ' ' + f.dmg + '%', tagY = sy - 4 - (f.shield > 0 ? 5 : 0) - Math.round(f.tagLift || 0);
-  if (!inPaper) { ctx.fillStyle = '#1b1220'; ctx.fillText(tag, sx + w / 2 + 1, tagY + 1);
-  ctx.fillStyle = f.team ? TEAM_COLORS[f.team] : c.color; ctx.fillText(tag, sx + w / 2, tagY); }
-  if (f.away) { ctx.fillStyle = '#1b1220'; ctx.fillText('reconnecting…', sx + w / 2 + 1, tagY - 9); ctx.fillStyle = '#fff3b0'; ctx.fillText('reconnecting…', sx + w / 2, tagY - 10); }
-  for (let k = 0; k < (f.ammo || 0); k++) { ctx.fillStyle = ['#ff6fae', '#f6c445', '#6fc8ff'][k % 3]; ctx.fillRect(Math.round(sx + w / 2 - 6 + k * 5), tagY - 13, 3, 3); }   /* popper shots left */
+  const sx = Math.round(f.x + f.w / 2 - w / 2 - camX), sy = Math.round(f.y + f.h - img.height), tag = f.name + ' ' + f.dmg + '%';
+  tagAt(sx + w / 2, sy - 4 - (f.shield > 0 ? 5 : 0) - Math.round(f.tagLift || 0), (x, y) => {
+    ctx.font = 'bold ' + (inPaper ? 8 : 9) + 'px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
+    if (!inPaper) { ctx.fillStyle = '#1b1220'; for (const [a, b] of [[1, 1], [-1, 0], [1, 0], [0, -1]]) ctx.fillText(tag, x + a, y + b); ctx.fillStyle = f.team ? TEAM_COLORS[f.team] : c.color; ctx.fillText(tag, x, y); }
+    if (f.away) { ctx.fillStyle = '#1b1220'; ctx.fillText('reconnecting…', x + 1, y - 9); ctx.fillStyle = '#fff3b0'; ctx.fillText('reconnecting…', x, y - 10); }
+    for (let k = 0; k < (f.ammo || 0); k++) { ctx.fillStyle = ['#ff6fae', '#f6c445', '#6fc8ff'][k % 3]; ctx.fillRect(x - 6 + k * 5, y - 13, 3, 3); }   /* popper shots left */
+  });
 }
 /* the fighter you play says YOU (P1 / P2 on one keyboard) on a dark plate right over your head, drawn after every other
    name tag, hit label and effect so nothing covers it (answer 57); everyone else keeps their name, and online each
@@ -38979,7 +39128,10 @@ function drawFighterTag(f) {
 function drawYouTag(f) {
   const lab = youLabel(f); if (!lab) return;
   const img = fighterImage(f), cx = Math.round(f.x + f.w / 2 - camX), sy = Math.round(f.y + f.h - img.height);
-  const y = sy - 4 - (f.shield > 0 ? 5 : 0) - Math.round(f.tagLift || 0) + Math.round(Math.sin(frame / 7) * 1.5), col = lab === 'P2' ? '#6fc8ff' : '#fff3b0';
+  tagAt(cx, sy - 4 - (f.shield > 0 ? 5 : 0) - Math.round(f.tagLift || 0) + Math.round(Math.sin(frame / 7) * 1.5), (x, y) => youPlate(f, lab, x, y));
+}
+function youPlate(f, lab, cx, y) {
+  const col = lab === 'P2' ? '#6fc8ff' : '#fff3b0';
   ctx.font = 'bold 9px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
   if (!inPaper) {
   const pw = Math.ceil(ctx.measureText(lab).width) + 8, px = Math.round(cx - pw / 2);
@@ -39157,8 +39309,8 @@ function drawSmashSteps() {
    rules (on a sinking stage it also says where the bottom is) */
 function smashEye(cam) {
   const S = smash, me = myFighter(), tall = VH > VW * 1.2;
-  if (!(L.sink || tall) || S.local2 || !me || me.out || !(tall || paperFor(S))) { S.eye = null; return cam; }   /* (held upright the simple look needs it just as much) */
-  let z = Math.max(cam.z, tall ? 1.45 : 1.08); const at = (q) => (q * VH - PY) / z, gone = me.ko > 0 || me.x < -999, E = S.eye;
+  if (!(L.sink || tall) || S.local2 || !me || me.out) { S.eye = null; return cam; }   /* (the simple look needs it just as much: he was 23 dots high on a phone) */
+  let z = Math.max(cam.z, tall ? 1.45 : paperFor(S) ? 1.08 : 1.28); const at = (q) => (q * VH - PY) / z, gone = me.ko > 0 || me.x < -999, E = S.eye;
   let left = cam.left + W / cam.z / 2 - W / z / 2, top = L.sink ? cam.top + H / cam.z - H / z : GROUND * T - at(tall ? 0.64 : 0.8);
   if (!gone) {
     const mx = me.x + me.w / 2, feet = me.y + me.h; let near = null, d = 1e9;
@@ -39174,7 +39326,7 @@ function smashEye(cam) {
 function drawSmashNow() {
   const rules = smash.cam, cam = smashEye(rules), z = cam.z;
   smash.cam = { left: cam.left - PX / z, top: cam.top - PY / z, z: z };   /* what the whole screen shows: the camera's own view and more on every side */
-  try { drawSmashView(cam); } finally { smash.cam = rules; if (inPaper) ctx = mainCtx; }
+  try { smashFade(smash.cam); drawSmashView(cam); } finally { smash.cam = rules; if (inPaper) ctx = mainCtx; }
 }
 /* how his own stages and tracks look without the paper look: the hour as a tint, what falls from the sky, and the things he put there */
 const PARTY_TINT = [null, '#ffd9b8', '#fffbe8', '#ffbf9f', '#5a66c8'];
@@ -39185,6 +39337,13 @@ function partyFall(kind, ox, oy) {
 }
 const partyPics = {}, partyImg = (kind) => partyPics[kind] || (partyPics[kind] = kartDecoSprite(kind));
 function partyThings() { for (const o of L.things || []) { const d = KDECO[o.kind], w = d.w * o.s, h = d.h * o.s; ctx.drawImage(partyImg(o.kind), o.x - camX - w / 2, o.y - h, w, h); } }
+/* where the countdown stands: name: the size of the stage's name, px and y: the number, low: the highest tag it has to stay clear of */
+function smashCountBox() {
+  const S = smash, C = S.cam, z = C.z, top = PT + PB + 5; let low = H * 0.62;
+  for (const f of S.fighters) { const x = (f.x + f.w / 2 - C.left) * z; if (Math.abs(x - W / 2) < 62) low = Math.min(low, (f.y + f.h - fighterImage(f).height * (inPaper ? 1.28 * clamp(1.5 / z, 1, 1.2) : 1) - 8 - (f.tagLift || 0) - C.top) * z - (VH > VW * 1.2 ? 26 : 19)); }
+  const room = Math.max(20, low - top), name = room > 44 ? Math.round(clamp(room * 0.13, 11, 20)) : 0, px = Math.round(clamp((room - name - 6) * 1.05, 18, 92)), at = top + name + (name ? 5 : 0);
+  return { top: top, name: name, px: px, y: Math.round(at + (low - at) / 2 + px * 0.33), low: low };
+}
 function drawSmashView(cam) {
   const S = smash, th = LV[L.i], C = S.cam, z = C.z;
   const shx = shake > 0.2 ? Math.round(rand(-shake, shake)) : 0;
@@ -39221,7 +39380,10 @@ function drawSmashView(cam) {
   for (const f of S.fighters) drawFighter(f);
   for (const f of S.fighters) drawFighterTag(f);
   drawSuperFx();
-  if (!inPaper) drawSinkDanger();
+  if (!inPaper) {
+    drawSinkDanger();
+    for (const f of S.fighters) if (!f.out && f.ko === 0 && sinkWet(f)) { const im = fighterImage(f); ctx.globalAlpha = 0.6; ctx.drawImage(im, Math.round(f.x + f.w / 2 - im.width / 2 - camX), Math.round(f.y + f.h - im.height)); ctx.globalAlpha = 1; }   /* whoever fell in shines through: he can still get out */
+  }
   drawParticles(); if (!inPaper) { const vw = W, vh = H; ctx.save(); ctx.setTransform(cv.width / vw, 0, 0, cv.height / vh, 0, 0); partyFall(L.air, -cam.left, 0); ctx.restore(); }
   for (const f of S.fighters) drawYouTag(f);   /* yours goes over every other name, label and effect */
   ctx.restore();
@@ -39237,11 +39399,10 @@ function drawSmashView(cam) {
     ctx.font = 'bold 11px "Pixelify Sans",monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#f6c445'; ctx.fillText(msg, W / 2, PY + 81);
   }
   if (S.state === 'countdown') {
-    const n = Math.ceil(S.count / 50), label = n > 0 ? String(n) : 'FIGHT!';
-    ctx.font = 'bold 30px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#1b1220'; ctx.fillText(label, W / 2 + 2, PY + 112);
-    ctx.fillStyle = '#f6c445'; ctx.fillText(label, W / 2, PY + 110);
-    const a = arenaOf(S.arena); if (a) { ctx.font = 'bold 12px "Pixelify Sans",monospace'; ctx.fillStyle = '#1b1220'; ctx.fillText(a.name, W / 2 + 1, PY + 76); ctx.fillStyle = '#fff'; ctx.fillText(a.name, W / 2, PY + 75); }
+    /* 3, 2, 1, as big as there is room for between the bars and the highest name tag in the middle (it was printed over YOU), under the stage's name */
+    const B = smashCountBox(), a = arenaOf(S.arena), say = (t, px, y, col, edge) => { ctx.font = 'bold ' + px + 'px "Pixelify Sans",monospace'; ctx.lineJoin = 'round'; ctx.lineWidth = edge; ctx.strokeStyle = '#1b1220'; ctx.strokeText(t, W / 2, y); ctx.fillStyle = col; ctx.fillText(t, W / 2, y); };
+    ctx.textAlign = 'center'; if (a && B.name) say(a.name, B.name, B.top + B.name, '#fff', 3);
+    const k = (S.count % 50) / 50; say(String(Math.max(1, Math.ceil(S.count / 50))), Math.round(B.px * (reduced ? 1 : 1 + 0.16 * Math.max(0, k * 5 - 4))), B.y, '#ffd84a', Math.max(4, B.px / 9));
   } else if (S.state === 'over' && (S.winner >= 0 || S.winTeam)) {
     const name = S.winTeam ? TEAM_NAMES[S.winTeam].toUpperCase() + ' TEAM WINS!' : S.fighters[S.winner].name.toUpperCase() + ' WINS!';
     ctx.font = 'bold 24px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
@@ -39253,8 +39414,8 @@ function drawSmashView(cam) {
 function endSmash() {
   if (smash) lastSmash = smash;
   if (smash && paperFx) paperFx.stop();
-  smash = null;
-  el.stage.classList.remove('smashmode'); el.pad.classList.remove('smashpad'); s2RopePad(false);
+  smash = null; fightBar();
+  el.stage.classList.remove('smashmode'); el.pad.classList.remove('smashpad', 'faintl', 'faintr'); padView.fl = padView.fr = 0; padView.L = null; s2RopePad(false);
   el.cnt.hidden = false; el.scoreEl.hidden = false;
   $('#restartBtn').textContent = 'Restart stage'; $('#restartBtn').hidden = false;
   $('#mapBtnP').textContent = 'Stage map';
@@ -39269,6 +39430,62 @@ function pickCard(who, sel, attr) {
   return '<button type="button" class="pickbtn' + (sel === who ? ' on' : '') + '" ' + attr + ' data-who="' + who + '" title="Speed ' + c.stars[0] + ' · power ' + c.stars[1] + ' · weight ' + c.stars[2] + ' · reach ' + c.stars[3] + '">' +
     imgOf(fighterImage({ who: who, vx: 0, onGround: true, anim: 0, look: lookFor(who) }), 3) +
     '<b>' + c.name + '</b><small>' + SMASH_DESC[who] + '</small><small class="pstats">⭐ <b>' + escAttr(c.superName) + '</b><br>speed ' + starRow(c.stars[0]) + '<br>power ' + starRow(c.stars[1]) + '</small></button>';
+}
+/* THE MOVES (2026-12-25, the review: nobody ever showed him what ▲ ✨ does). One card for each fighter: the three specials and the Super, how to press them on this
+   device, and what they do */
+let movesWho = 'kinan';
+const MOVES_SAY = {
+  kinan: ['A confetti shot. It flies far.', 'Balloons lift you up, back to the stage.', 'A brick on the floor. Ouch, whoever steps on it!', 'A storm of giant confetti, in front and behind.'],
+  shad: ['A big swing with a plank, right in front.', 'A rocket hammer shoots you up, back to the stage.', 'Up, then crash down on everybody close by.', 'A giant ball swings across the stage and back.'],
+  chenoa: ['Three plates fly in a bow.', 'Spin up with the tray, back to the stage.', 'A puddle on the floor. Whoever steps in it slides.', 'Plates rain down on everybody else.'],
+  mom: ['A heavy basket flies in a high bow.', 'The highest leap of all, back to the stage.', 'Socks on the floor. Whoever steps on them is stuck.', 'A tornado sweeps the floor and pulls everybody in.'],
+  dad: ['Sucks a rival in and spits him out. A shield stops it.', 'A jet of water lifts you up, back to the stage.', 'The ground shakes on both sides.', 'The big truck drives right across the stage.']
+};
+function movesDraw() {
+  const w = movesWho, c = SMASH_CHARS[w], S = inGame() ? smash : null, keys = !touchFirst(), two = keys && S && S.local2, sp = two ? '/' : 'X', k = (...a) => '<span class="mvkey">' + a.map((q) => '<kbd' + (q === '✨' || q === 'SUPER' ? ' class="p"' : '') + '>' + q + '</kbd>').join('') + '</span>';
+  const how = keys ? [k(sp), k('↑', sp), k('↓', sp), k(sp)] : [k('✨'), k('▲', '✨'), k('▼', '✨'), k('SUPER')], names = [c.sp.side, c.sp.up, c.sp.down, c.superName];
+  $('#movesTry').hidden = !!(S && (S.online || S.practice || partyFrom));
+  $('#movesBody').innerHTML = '<div class="mvwho" role="tablist" aria-label="Fighter">' + SMASH_ORDER.map((q) => '<button type="button" role="tab" class="mvpic' + (q === w ? ' on' : '') + '" aria-selected="' + (q === w) + '" data-mv="' + q + '">' + imgOf(fighterImage({ who: q, vx: 0, onGround: true, anim: 0, look: lookFor(q) }), 2) + '<b>' + SMASH_CHARS[q].name + '</b></button>').join('') + '</div>' +
+    '<ul class="mvlist">' + names.map((n, i) => '<li' + (i === 3 ? ' class="sup"' : '') + '>' + how[i] + '<div><b>' + (i === 3 ? '⭐ ' : '') + escAttr(n) + '</b><span>' + MOVES_SAY[w][i] + (i === 3 ? ' <i>When your meter is full.</i>' : '') + '</span></div></li>').join('') + '</ul>';
+  $$('[data-mv]', $('#movesBody')).forEach((b) => b.addEventListener('click', () => { SFX.click(); movesWho = b.dataset.mv; movesDraw(); const n = $('[data-mv="' + movesWho + '"]'); if (n && keyboardSeen) n.focus({ preventScroll: true }); }));
+}
+/* PRACTICE: one rival who stands still (or walks, or fights back), nobody loses a heart, and he leaves when he likes */
+const PRAC = [['stand', 'Rival: stands'], ['walk', 'Rival: walks'], ['fight', 'Rival: fights']];
+function practiceStart(who) {
+  if (menuIsOpen()) { if (inGame()) setPaused(false); else menuShow(false); }
+  const a = smash ? smash.arena : smashPicks.arena;
+  playSmash({ players: [{ who: who, look: lookFor(who) }, { who: who === 'shad' ? 'mom' : 'shad', cpu: true }], arena: arenaUnlocked(a) && !(typeof a === 'number' && ARENAS[a].sink) ? a : 0, items: false, level: gameLevel(), speed: smashSpeedPick(), practice: 'stand' });
+}
+function practiceMove(f) {
+  const S = smash, inp = f.input; if (S.practice === 'fight') { cpuThink(f); return; }
+  Object.assign(inp, { left: false, right: false, up: false, down: false, jump: false, atk: false, shield: false }); if (f.out || f.ko > 0) return;
+  const home = f.onGround ? 0 : offFloor(f); if (home) { inp.left = home < 0; inp.right = home > 0; if (f.vy > 0 && f.airJumps > 0) { inp.jumpBuf = 8; inp.jump = true; } else if (f.vy > 0 && !f.upUsed && f.cds.up === 0 && f.airJumps === 0) { inp.up = true; inp.upT = 16; inp.fireBuf = 10; } return; }   /* he comes back by himself */
+  if (S.practice === 'walk' && f.onGround) { const m = f.x + f.w / 2, lo = L.floor[0] * T + 40, hi = (L.floor[1] + 1) * T - 40; f.walk = m < lo ? 1 : m > hi ? -1 : f.walk || 1; if (S.t % 150 < 105) { inp.left = f.walk < 0; inp.right = f.walk > 0; } }
+}
+/* the buttons over a fight that are not the pad: practice's four, or, when nobody on this device is in the fight any more, the way on (2026-12-25, the review: he
+   waited 34 seconds, at worst 93, before dead buttons) */
+function fightBar() {
+  const S = smash, b = el.fightBar, kind = !S ? '' : S.practice ? 'prac' : S.watch ? (S.online ? 'wait' : 'watch') : ''; b.hidden = !kind; b.dataset.kind = kind; const out = kind === 'watch' || kind === 'wait'; el.pad.classList.toggle('gone', out); el.stage.classList.toggle('watching', !!kind); if (!kind) { b.innerHTML = ''; return; }
+  const btn = (id, cls, t) => '<button type="button" class="btn small ' + cls + '" id="' + id + '">' + t + '</button>', on = (id, fn) => $('#' + id).addEventListener('click', (e) => { e.currentTarget.blur(); SFX.click(); fn(); });
+  if (kind === 'prac') {
+    b.innerHTML = btn('fbRival', '', PRAC.find((q) => q[0] === S.practice)[1]) + btn('fbReset', '', 'Damage: 0 %') + btn('fbSuper', '', '⭐ Super') + btn('fbLeave', 'mback', 'Leave');
+    on('fbRival', () => { const i = PRAC.findIndex((q) => q[0] === S.practice); S.practice = PRAC[(i + 1) % PRAC.length][0]; $('#fbRival').textContent = PRAC[(i + 1) % PRAC.length][1]; });
+    on('fbReset', () => { S.fighters.forEach((f) => { f.dmg = 0; }); S.traps.length = 0; }); on('fbSuper', () => { S.fighters[0].meter = 100; }); on('fbLeave', () => { running = false; Music.stop(); smashMenu(); });
+  } else {
+    const mine = myFighter(), team = mine && S.teams;
+    b.innerHTML = '<p>' + (team ? 'You are out. Your team fights on!' : S.local2 ? 'You are both out. The others fight on.' : 'You are out. The others fight on.') + '</p>' + (kind === 'watch' ? btn('fbSkip', 'go', 'Skip to the end') + btn('fbAgain', '', 'Rematch') : '');
+    if (kind === 'watch') { b.classList.add('fresh'); setTimeout(() => b.classList.remove('fresh'), 450); on('fbSkip', smashSkip); on('fbAgain', smashRematch); }   /* (fresh: a thumb still hammering away does not press them) */
+  }
+}
+/* the rest of the fight at once: the same rules, step by step, only without pictures and noise */
+function smashSkip() {
+  const S = smash; if (!S || S.state !== 'fight' || S.online) return;
+  const loud = AudioSys.on; AudioSys.on = false; S.hush = true;
+  try { for (let n = 0; n < 18000 && S.state === 'fight'; n++) { frame++; S.t++; hitStop = 0; smashFight(); parts.length = pops.length = rings.length = 0; } } finally { AudioSys.on = loud; hitStop = 0; }
+  if (S.state === 'fight') {   /* (five more minutes and still nobody: more hearts wins, then less damage) */
+    const best = S.fighters.filter((f) => !f.out).sort((a, b) => (b.stocks - a.stocks) || (a.dmg - b.dmg))[0]; S.state = 'over'; S.winner = best.slot; S.winTeam = S.teams ? best.team : 0;
+  }
+  if (S.winner >= 0) SFX.win(); smashResults();
 }
 const BRAWL_HOW = [
   ['glove', '👊 <b>Attack</b> any time. Tap for quick hits, tap again for a combo, hold for a big charged hit. With ▲ or ▼ it hits up or low.'],
@@ -39286,14 +39503,20 @@ function smashMenu() {
   el.stageLbl.textContent = 'FAMILY BRAWL';
   gameHome('smBack', 'Family Brawl', '', SMASH_ORDER.map((w) => [gamePic(fighterImage({ who: w, vx: 0, onGround: true, anim: 0, look: lookFor(w) }), 1), SMASH_CHARS[w].name, SMASH_DESC[w]]),
     '<b>Knock everyone else off the stage.</b> 3 hearts each; last one standing wins.', [['smCpu', 'c-go', 'robot', 'Fight the computer', 'Up to ' + (SMASH_MAX - 1) + ' at once']]
-      .concat(keyboardLikely() ? [['smLocal', 'c-map', 'glove', 'Two players', 'On one keyboard']] : [], [['smOnline', 'c-pets', 'globe', 'Play online', 'Up to 5 players'], ['smHow', 'c-shop', 'how', 'How to play', 'Moves and items']]));
+      .concat(keyboardLikely() ? [['smLocal', 'c-map', 'glove', 'Two players', 'On one keyboard']] : [], [['smPrac', 'c-red', 'spark', 'Practice', 'Try every move']], [['smOnline', 'c-pets', 'globe', 'Play online', 'Up to 5 players'], ['smHow', 'c-shop', 'how', 'How to play', 'Moves and items']]));
   $('#smHow').addEventListener('click', () => { SFX.click(); gameHow('smHowBack', 'Family Brawl', BRAWL_HOW, smashMenu); });
   $('#smOnline').addEventListener('click', () => { AudioSys.init(); SFX.click(); smashOnlineScreen(); });
+  $('#smPrac').addEventListener('click', () => { SFX.click(); picksLoad(); practiceStart(smashPicks.p1); });
   const lb = $('#smLocal'); if (lb) lb.addEventListener('click', () => { AudioSys.init(); SFX.click(); smashPickScreen('local'); });
   $('#smCpu').addEventListener('click', () => { AudioSys.init(); SFX.click(); smashPickScreen('cpu'); });
   $('#smBack').addEventListener('click', () => { SFX.click(); netLeave(); titleScreen(); });
 }
+/* what the pick page starts with: his last choices (progress.brawl), and the game's own difficulty for the computers until he chose there (2026-12-25, the review:
+   EASY on the title screen started two Medium computers) */
 let smashPicks = { p1: 'kinan', p2: 'shad', cpuN: 2, arena: -1, level: 'medium', teams: false };
+const gameLevel = () => (CPU_LEVEL[progress.tough] ? progress.tough : 'medium');
+const picksLoad = () => Object.assign(smashPicks, { p1: 'kinan', p2: 'shad', cpuN: 2, arena: -1, level: gameLevel(), teams: false }, progress.brawl);
+function picksKeep(k, v) { smashPicks[k] = v; progress.brawl = brawlClean(Object.assign({}, progress.brawl, { [k]: v })); save(); }
 function arenaRowHTML(sel, own) {
   return '<div class="pgnew" data-title="Pick a stage"><p class="tiny opt phead"><b>Stage</b> <span>' + (ARENAS.every((a, i) => arenaUnlocked(i)) ? '' : 'Beat stages in the story to open more · ') + '🌊 = a sinking stage</span></p>' + partyRowHTML('a', sel, ARENAS.map((a, i) => {
     const open = arenaUnlocked(i), need = a.unlock != null ? a.unlock : i;
@@ -39320,29 +39543,31 @@ function bindLevelTeams(root, onLevel, onTeams) {
   $$('[data-teams]', root).forEach((b) => b.addEventListener('click', () => { SFX.click(); onTeams(b.dataset.teams === '1'); $$('[data-teams]', root).forEach((o) => { o.classList.toggle('go', o === b); o.classList.toggle('ghost', o !== b); }); }));
 }
 function smashPickScreen(mode) {
-  Music.play('title');
-  if (!arenaUnlocked(smashPicks.arena)) smashPicks.arena = lastArena(true);
+  Music.play('title'); picksLoad();
+  if (!arenaUnlocked(smashPicks.arena)) smashPicks.arena = newestArena();
+  const movesBtn = '<button class="btn small smmoves" type="button" id="smMoves">Moves</button>', movesName = () => { $('#smMoves').textContent = SMASH_CHARS[smashPicks.p1].name + "’s moves"; };
   const cards = (sel, tag) => '<div class="pickgrid">' + SMASH_ORDER.map((w) => pickCard(w, sel, 'data-tag="' + tag + '"')).join('') + '</div>';
   showScreen(
     scrHead('smBack', mode === 'local' ? 'Pick your fighters' : 'Pick a fighter', whereBtn('smWhere', 'a', smashPicks.arena) + '<button class="btn go hgo" id="smGo" type="button">FIGHT!</button>') + '<div class="pgpart">' +
-    (mode === 'local' ? '<p class="tiny opt"><b>Player 1</b> <span>arrows · . attack · / special · Right Shift shield</span></p>' : '') + cards(smashPicks.p1, 'p1') +
+    (mode === 'local' ? '<p class="tiny opt"><b>Player 1</b> <span>arrows · . attack · / special · Right Shift shield</span> ' + movesBtn + '</p>' : '') + cards(smashPicks.p1, 'p1') +
     (mode === 'local' ? '<p class="tiny opt"><b>Player 2</b> <span>A D W S · F attack · G special · H shield</span></p>' + cards(smashPicks.p2, 'p2')
-      : '<p class="tiny opt"><b>Computer players</b> <button class="btn ghost small" type="button" id="cpuLess" aria-label="Fewer">−</button> <b class="optn" id="cpuN">' + smashPicks.cpuN + '</b> <button class="btn ghost small" type="button" id="cpuMore" aria-label="More">+</button> <span>they fight each other too</span></p>' +
+      : '<p class="tiny opt"><b>Computer players</b> <button class="btn ghost small" type="button" id="cpuLess" aria-label="Fewer">−</button> <b class="optn" id="cpuN">' + smashPicks.cpuN + '</b> <button class="btn ghost small" type="button" id="cpuMore" aria-label="More">+</button> ' + movesBtn + '</p>' +
         levelRowHTML(smashPicks.level) + teamsRowHTML(smashPicks.teams)) +
     itemsRowHTML() + speedRowHTML() + '</div>' +
     arenaRowHTML(smashPicks.arena, true)
   );
   $$('.pickbtn', el.screen).forEach((b) => b.addEventListener('click', () => {
-    SFX.click(); smashPicks[b.dataset.tag] = b.dataset.who;
+    SFX.click(); picksKeep(b.dataset.tag, b.dataset.who); movesName();
     $$('.pickbtn[data-tag="' + b.dataset.tag + '"]', el.screen).forEach((o) => o.classList.toggle('on', o === b));
   }));
-  bindArenaRow(el.screen, (i) => { smashPicks.arena = i; whereSet('smWhere', 'a', i); }); bindPartyRow('a'); partyFrom = '';
+  bindArenaRow(el.screen, (i) => { picksKeep('arena', i); whereSet('smWhere', 'a', i); }); bindPartyRow('a'); partyFrom = '';
   $('#smWhere').addEventListener('click', () => pageTo($('.arenarow', el.screen)));
   bindItemsRow(el.screen); bindSpeedRow(el.screen);
-  bindLevelTeams(el.screen, (l) => { smashPicks.level = l; }, (t) => { smashPicks.teams = t; });
+  bindLevelTeams(el.screen, (l) => picksKeep('level', l), (t) => picksKeep('teams', t));
+  $('#smMoves').addEventListener('click', () => { SFX.click(); movesWho = smashPicks.p1; menuShow(true, 'moves'); }); movesName();
   const less = $('#cpuLess'), more = $('#cpuMore');
-  if (less) less.addEventListener('click', () => { smashPicks.cpuN = Math.max(1, smashPicks.cpuN - 1); $('#cpuN').textContent = smashPicks.cpuN; SFX.click(); });
-  if (more) more.addEventListener('click', () => { smashPicks.cpuN = Math.min(SMASH_MAX - 1, smashPicks.cpuN + 1); $('#cpuN').textContent = smashPicks.cpuN; SFX.click(); });
+  if (less) less.addEventListener('click', () => { picksKeep('cpuN', Math.max(1, smashPicks.cpuN - 1)); $('#cpuN').textContent = smashPicks.cpuN; SFX.click(); });
+  if (more) more.addEventListener('click', () => { picksKeep('cpuN', Math.min(SMASH_MAX - 1, smashPicks.cpuN + 1)); $('#cpuN').textContent = smashPicks.cpuN; SFX.click(); });
   $('#smBack').addEventListener('click', () => { SFX.click(); smashMenu(); });
   $('#smGo').addEventListener('click', () => {
     AudioSys.init(); SFX.click(); progress.smashLast = { arena: smashPicks.arena }; save();
@@ -39365,7 +39590,7 @@ function playSmash(opts) {
   last = 0; acc = 0;
 }
 function smashAgainOpts(S) {
-  return { players: S.fighters.map((f) => ({ who: f.who, cpu: f.cpu, name: f.name, look: f.look, team: f.team })), local2: S.local2, arena: S.arena, items: S.itemsOn, level: S.level, teams: S.teams, speed: S.speed };
+  return { players: S.fighters.map((f) => ({ who: f.who, cpu: f.cpu, name: f.name, look: f.look, team: f.team })), local2: S.local2, arena: S.arena, items: S.itemsOn, level: S.level, teams: S.teams, speed: S.speed, practice: S.practice };
 }
 function smashRematch() {
   const S = smash || lastSmash;
@@ -39401,7 +39626,7 @@ function smashResults() {
     (online ? '<button class="btn" id="smLobby" type="button">Back to the room</button>' : '<button class="btn" id="smPick" type="button">Change fighters</button>') + (own ? '<button class="btn" id="smBuild" type="button">🔨 Change the stage</button>' : '') +
     '<button class="btn ghost" id="smLeave" type="button">Leave</button></div>'
   );
-  if ((win && (!online || online.me === win.slot)) || (S.winTeam && mine && mine.team === S.winTeam)) confetti();
+  if (S.winTeam ? mine && mine.team === S.winTeam : win && (online ? online.me === win.slot : !win.cpu)) confetti();   /* (only when he won, or his team did) */
   const again = $('#smAgain'); if (again) again.addEventListener('click', () => { SFX.click(); if (online) netStartFight(); else playSmash(smashAgainOpts(lastSmash)); });
   const lob = $('#smLobby'); if (lob) lob.addEventListener('click', () => { SFX.click(); smashLobbyScreen(); });
   const sb = $('#smBuild'); if (sb) sb.addEventListener('click', () => { SFX.click(); partyBuild(own); });
@@ -39574,11 +39799,11 @@ function netStartFight() {
   const pool = SMASH_ORDER.filter((w) => !players.some((p) => p.who === w)).concat(SMASH_ORDER);
   for (let k = 0; k < (NET.cpuN || 0) && players.length < SMASH_MAX; k++) players.push({ who: pool[k % pool.length], cpu: true, name: SMASH_CHARS[pool[k % pool.length]].name + ' 🤖' });
   if (players.length < 2) { toast('Need at least 2 players in the room (people or computers).', 1800); return; }
-  if (!arenaUnlocked(NET.arena)) NET.arena = lastArena();
+  if (!arenaUnlocked(NET.arena)) NET.arena = newestArena();
   const itemsOn = progress.smashItems !== false;
-  const msg = { players: players, arena: NET.arena, items: itemsOn, teams: !!NET.teams, level: NET.level || 'medium', speed: smashSpeedPick() };
+  const msg = { players: players, arena: NET.arena, items: itemsOn, teams: !!NET.teams, level: NET.level || gameLevel(), speed: smashSpeedPick() };
   NET.send.start(msg);
-  playSmash({ players: players, online: { role: 'host', me: 0 }, arena: NET.arena, items: itemsOn, teams: !!NET.teams, level: NET.level || 'medium', speed: msg.speed });
+  playSmash({ players: players, online: { role: 'host', me: 0 }, arena: NET.arena, items: itemsOn, teams: !!NET.teams, level: msg.level, speed: msg.speed });
   smash.netStart = msg;
 }
 function netClientStart(d) {
@@ -39736,11 +39961,11 @@ function smashEvent(type, data) {
 function smashClientEvent(m) {
   if (!smash) return;
   const d = m.d || {};
-  if (m.t === 'hit') { pop(d.x, d.y - 10, d.txt, 34, '#ff6fae'); sparks(d.x + 5, d.y + 6, 10, ['#ff6b6b', '#fff', '#f6c445']); SFX.hit(); shakeIt(3); }
-  else if (m.t === 'ko') { SFX.lose(); shakeIt(6); flashScreen(); toast('<b>' + escAttr(d.name || 'Someone') + '</b> ' + (d.where || 'is off the stage') + '! ' + (d.stocks > 0 ? d.stocks + ' ❤ left' : 'Out of hearts!'), 1500); }
+  if (m.t === 'hit') { if (d.dmg >= 12) smashSpot(d.x + 5, d.y + 8, 11 + Math.min(16, d.dmg * 0.6)); pop(d.x, d.y - 10, d.txt, 34, '#ff6fae'); sparks(d.x + 5, d.y + 6, 10, ['#ff6b6b', '#fff', '#f6c445']); SFX.hit(); shakeIt(3); }
+  else if (m.t === 'ko') { SFX.lose(); shakeIt(6); smashFlash(); toast('<b>' + escAttr(d.name || 'Someone') + '</b> ' + (d.where || 'is off the stage') + '! ' + (d.stocks > 0 ? d.stocks + ' ❤ left' : 'Out of hearts!'), 1500); }
   else if (m.t === 'go') { SFX.flag(); toast('<b>FIGHT!</b> ' + (L && L.sink ? 'Keep climbing: the floor is going under!' : 'Knock everyone else off the stage.'), 1600); }
   else if (m.t === 'special') { const c = SMASH_CHARS[d.who]; if (c) { pop(d.x, d.y - 10, (d.dir && c.sp[d.dir] ? c.sp[d.dir] : c.pow).toUpperCase() + '!', 24, '#f6c445'); if (d.who === 'dad' && d.dir === 'side') AudioSys.noise(0.8, { filter: 'lowpass', freq: 500, vol: 0.14 }); else SFX.pew(); } }
-  else if (m.t === 'super') { const c = SMASH_CHARS[d.who]; if (c) { SFX.boss(); flashScreen(); toast('<b>' + escAttr(d.name || c.name) + ':</b> SUPER ' + c.superName.toUpperCase() + '! ✨', 1800); } }
+  else if (m.t === 'super') { const c = SMASH_CHARS[d.who]; if (c) { SFX.boss(); smashFlash(); toast('<b>' + escAttr(d.name || c.name) + ':</b> SUPER ' + c.superName.toUpperCase() + '! ✨', 1800); } }
   else if (m.t === 'slam') { SFX.thud(); shakeIt(7); rings.push({ x: d.x + 5, y: d.y, r: 4, t: 26 }); }
   else if (m.t === 'over') { SFX.win(); const w = smash.fighters[d.winner]; toast(d.team ? '<b>' + TEAM_NAMES[d.team].toUpperCase() + ' TEAM WINS!</b> 🏆' : (w ? '<b>' + escAttr(w.name) + ' WINS!</b> 🏆' : '<b>Draw!</b>'), 2500); }
   else if (m.t === 'item') { const info = DROP_INFO[d.kind]; if (info) { pop(d.x - 8, d.y - 16, info.label, 40, info.color); sparks(d.x + 5, d.y + 6, 12, [info.color, '#fff', '#f6c445']); if (d.kind === 'heart') SFX.heart(); else SFX.power(); } }
@@ -39810,7 +40035,7 @@ function refreshLobby() {
     '<p class="tiny opt phead"><b>Your fighter</b></p><div class="pickgrid">' + SMASH_ORDER.map((w) => pickCard(w, NET.myWho, 'data-tag="net"')).join('') + '</div>' +
     (NET.role === 'host' ? itemsRowHTML() + speedRowHTML() +
       '<p class="tiny opt"><b>Computer players</b> <button class="btn ghost small" type="button" id="netCpuLess">−</button> <b class="optn">' + (NET.cpuN || 0) + '</b> <button class="btn ghost small" type="button" id="netCpuMore">+</button></p>' +
-      levelRowHTML(NET.level || 'medium') + teamsRowHTML(!!NET.teams) + arenaRowHTML(arenaUnlocked(NET.arena) ? NET.arena : (NET.arena = lastArena())) : '') +
+      levelRowHTML(NET.level || gameLevel()) + teamsRowHTML(!!NET.teams) + arenaRowHTML(arenaUnlocked(NET.arena) ? NET.arena : (NET.arena = newestArena())) : '') +
     '<div class="btnrow">' +
     (NET.role === 'host' ? '<button class="btn go' + (startWhy(n + (NET.cpuN || 0)) ? ' off" aria-disabled="true"' : '"') + ' id="smStart" type="button">START THE FIGHT · ' + (n + Math.min(NET.cpuN || 0, SMASH_MAX - n)) + ' fighter' + (n + Math.min(NET.cpuN || 0, SMASH_MAX - n) === 1 ? '' : 's') + '</button>' : '<p class="tiny">Waiting for the host to start the fight…</p>') +
     '<button class="btn ghost" id="smLeave" type="button">Leave the room</button></div>';
@@ -40629,7 +40854,7 @@ const kartRub = (d) => 0.045 + (0.05 - d.grip) * 5.5, KART_SPARKS = [50, 100, 15
 const kartDriftTurn = (d, q) => 0.0185 + (q > 0 ? 0.54 * d.grip : 0.0135) * q;
 /* STEERING HELP is a safety net, not a driver. at: how far past the edge of the road it lets you go (minus: before it), max: how hard it steers, see: how many steps ahead it looks, slow: how much it eases off the gas to make the bend (only for somebody who isn't steering) */
 const KART_HELP = { easy: { at: -12, max: 0.036, see: 30, slow: 0.04 }, normal: { at: -5, max: 0.03, see: 24, slow: 0.08 }, hard: { at: -4, max: 0.026, see: 18, slow: 0.26 } };
-const kartLvl = () => (kart.online ? 'normal' : KART_HELP[progress.kartLevel] ? progress.kartLevel : 'normal');
+const kartLvl = () => (kart.online ? 'normal' : kartLevelNow());
 function kartHelp(k, steer, turn) {
   const q = KART_HELP[kartLvl()], path = kart.path, v = Math.max(1, k.v), edge = kart.track.width / 2 + q.at, e = kAng(k.a - k.slide - k.ta), free = k.drift ? 1 : 1 - Math.min(1, Math.abs(steer));
   if (!free) return 0;
@@ -41508,7 +41733,7 @@ function kartPickScreen(atTracks) {
     scrHead('kBack', 'Pick a ride', (cup ? '<button type="button" class="btn wherebtn" id="kWhere" title="The tracks of the cup">' + uiImg('cup1') + '<span>Family Cup<small>' + T.length + ' races</small></span></button>' : whereBtn('kWhere', 't', kartPicks.track)) + '<button class="btn go hgo" id="kGo" type="button">RACE!</button>') +
     '<div class="pgpart"><div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, kartPicks.who, 'data-tag="kart"')).join('') + '</div><div class="kopts">' +
     '<p class="tiny opt"><b>Race</b> <button type="button" class="arenabtn' + (mode === 'one' ? ' on' : '') + '" data-kmode="one">One race</button> <button type="button" class="arenabtn' + (cup ? ' on' : '') + (T.length ? '' : ' shut') + '" data-kmode="cup">' + (T.length ? '🏆' : '🔒') + ' Family Cup</button> <button type="button" class="arenabtn' + (mode === 'alone' ? ' on' : '') + '" data-kmode="alone" title="Alone on the track: beat your own best time">⏱ Best time</button></p>' +
-    '<p class="tiny opt"><b>Computer drivers<small>how fast they are</small></b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + ((progress.kartLevel || 'normal') === l ? ' on' : '') + '" data-lvl="' + l + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>' +
+    '<p class="tiny opt"><b>Computer drivers<small>how fast they are</small></b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + (kartLevelNow() === l ? ' on' : '') + '" data-lvl="' + l + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>' +
     '<p class="tiny opt"><b>Steering help<small>stay on the road</small></b> <button type="button" class="arenabtn" id="kAssist">' + (progress.kartAssist === false ? 'OFF' : 'ON 🛞') + '</button></p>' +
     (tiltPossible() ? '<p class="tiny opt"><b>Tilt to steer<small>like a steering wheel</small></b> <button type="button" class="arenabtn" id="kTilt">' + (progress.kartTilt ? 'ON 📱' : 'OFF') + '</button></p>' : '') + '</div></div>' +
     trackRowHTML(cup ? -1 : kartPicks.track, true, cup && T)
@@ -41532,9 +41757,11 @@ function kartPickScreen(atTracks) {
 /* you plus the other four family members, driven by the computer. Each one drives a
    little under what its own ride can do, and who gets which skill changes from race to race. It does not look at YOUR ride (it did until 2026-12-25,
    which took back every star of speed he picked). Easy, Normal or Hard (remembered). */
+/* the computer drivers: what he chose here, and until then the game's own difficulty (2026-12-25) */
+const kartLevelNow = () => (KART_LEVELS[progress.kartLevel] ? progress.kartLevel : { easy: 'easy', hard: 'hard' }[progress.tough] || 'normal');
 const KART_LEVELS = { easy: [0.8, 0.83, 0.86, 0.89], normal: [0.877, 0.897, 0.917, 0.937], hard: [0.91, 0.93, 0.95, 0.97] };
 function kartSkills(who, others) {
-  const f = (KART_LEVELS[progress.kartLevel] || KART_LEVELS.normal).slice().sort(() => Math.random() - 0.5);
+  const f = KART_LEVELS[kartLevelNow()].slice().sort(() => Math.random() - 0.5);
   return others.map((w, k) => f[k % f.length]);
 }
 function kartKeepPick() { progress.kartLast = { track: kartPicks.track }; save(); }
@@ -44051,6 +44278,7 @@ window.__k11 = window.__k11DevOnly() ? {
       sink: L && L.sink ? { kind: L.sink.kind, y: Math.round(L.sink.y), wait: L.sink.wait, cleared: L.sink.cleared } : null, cam: { left: Math.round(smash.cam.left), top: Math.round(smash.cam.top), z: Math.round(smash.cam.z * 100) / 100 },
       drops: smash.drops.map((d) => ({ kind: d.kind, x: Math.round(d.x), y: Math.round(d.y), landed: !!d.landed, life: d.life })) } : null),
     eye: () => (smash && smash.eye ? { left: smash.eye.left, top: smash.eye.top, z: smash.eye.z } : null),   /* where the paper picture looks from, when it isn't the camera of the rules */
+    count: () => (smash ? smashCountBox() : null), more: () => (smash ? { watch: !!smash.watch, practice: smash.practice, safe: smash.fighters.map(smashSafe), guard: smash.fighters.map((f) => f.guard), move: smash.fighters.map((f) => (f.move ? f.move.id : '')) } : null),
     drop: (kind, x) => !!(smash && spawnDrop(kind, x)),
     tweak: (slot, o) => { const f = smash && smash.fighters[slot]; if (f) Object.assign(f, o); return !!f; },
     set: (o) => { if (smash) Object.assign(smash, o); return !!smash; },
@@ -44058,7 +44286,7 @@ window.__k11 = window.__k11DevOnly() ? {
     cpu: (slot, on) => { const f = smash && smash.fighters[slot]; if (f) f.cpu = !!on; return !!f; },
     autopilot: (on) => { window.__smashAuto = !!on; if (!on) Object.assign(input, { left: false, right: false, up: false, down: false, jump: false, atk: false, shield: false }); },   /* off: let go of the buttons it was holding */
     net: () => ({ status: NET.status, mode: NET.mode, code: NET.code, role: NET.role, peers: Object.keys(NET.peers).map((id) => Object.assign({ id: id }, NET.peers[id])), selfId: NET.selfId, error: NET.error, ping: NET.ping, lib: !!NET.lib,
-      cpuN: NET.cpuN || 0, teams: !!NET.teams, level: NET.level || 'medium', arena: NET.arena }),
+      cpuN: NET.cpuN || 0, teams: !!NET.teams, level: NET.level || gameLevel(), arena: NET.arena }),
     room: (o) => { Object.assign(NET, o || {}); if (document.getElementById('lobby')) refreshLobby(); return true; },   /* the host's room choices (computer players, teams, how smart, arena) */
     leave: () => { netLeave(); return true; },
     join: (code, role) => smashLobbyScreen(code, role),
