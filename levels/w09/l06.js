@@ -47,6 +47,10 @@
    Look: the Space Centre (theme 116, World 9's own look): a starry dome,
      rockets and planets on display, the simulator pods.
    ENGINE REQUESTS: a rocket skin for the launch tower.
+   THE TEST (2026-12-25): THE PLANETS (S9, 230-246): a model of the sun
+     and three planets over a 14-wide gap, in low gravity. On his side the
+     planets sink: a slow, floaty jump from one to the next, and off
+     before it dips under. A flag before it (c219).
    ============================================================ */
 KinanLevels.register({
   id: '9-6', world: 9, slot: 7, kind: 'level',
@@ -57,7 +61,8 @@ KinanLevels.register({
   lowGrav: [
     [28, 70],   /* L1 THE TRAINING ROOM: the zero-g shelf, then THE TRAINING WALL */
     [92, 128],   /* L2 THE ROCKET HALL: a 4, the launch tower, the rocket nose */
-    [160, 190]   /* L3 THE MOON WALK: a 4, then THE MOON ROCKS */
+    [160, 190],   /* L3 THE MOON WALK: a 4, then THE MOON ROCKS */
+    [231, 248]   /* L4 THE PLANETS (test) */
   ],
   skins: [
     ['steel', 60, 7, 67, 11],   /* THE TRAINING WALL */
@@ -83,10 +88,10 @@ KinanLevels.register({
     192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
     /* S8 189-215 normal gravity again: a 5 gap c200-204 */
     192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,
-    /* S9 216-242 THE LAUNCH TUBE (c220-229, roof rows 7-8), a 5 gap c234-238 */
-    192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,
+    /* S9 216-242 THE LAUNCH TUBE (c220-229, roof rows 7-8), THE PLANETS (test) over a 14-wide gap c232-245 */
+    192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,null,null,null,null,null,null,
     /* S10 243-269 THE EXHIBIT HALL: the stomp rocket on its stand (c252-253), the goal */
-    192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
+    null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
   solid: [
     [60, 7, 67, 11],   /* S3 THE TRAINING WALL (five tiles: only a floaty jump gets on top) */
@@ -131,9 +136,11 @@ KinanLevels.register({
     [111, 11, 'roomba'], [131, 11, 'robot'],   /* S5 */
     [150, 11, 'robot'], [156, 7, 'scanner'],   /* S6 */
     [180, 11, 'robot'], [185, 6, 'camera'],   /* S7 */
-    [196, 11, 'roomba'], [208, 11, 'robot'], [213, 6, 'scanner'],   /* S8 */
-    [217, 11, 'robot'], [231, 4, 'camera'],   /* S9 */
-    [247, 11, 'robot'], [256, 11, 'roomba'], [263, 6, 'scanner']   /* S10 */
+    [196, 11, 'roomba'], [208, 11, 'robot'],   /* S8 */
+      /* S9 */
+    [256, 11, 'roomba'], [263, 6, 'scanner'],   /* S10 */
+    [249, 11, 'robot'],   /* S10 */
+    [212, 11, 'robot']   /* S8 */
   ],
   candles: [[4, 13], [5, 13], [6, 13],
     [3, 11], [5, 11], [7, 11], [10, 11], [12, 11], [13, 10], [14, 9], [15, 9], [16, 9], [17, 10], [19, 11], [23, 11], [25, 11],
@@ -144,8 +151,9 @@ KinanLevels.register({
     [136, 11], [138, 11], [139, 10], [140, 9], [141, 8], [142, 8], [143, 9], [144, 10], [146, 11], [148, 11], [154, 11], [156, 11], [158, 11], [160, 11],
     [162, 11], [164, 11], [165, 10], [166, 9], [167, 8], [168, 7], [169, 7], [170, 8], [171, 9], [172, 10], [174, 11], [175, 8], [176, 6], [177, 6], [178, 7], [179, 9], [180, 7], [181, 6], [182, 6], [183, 8], [185, 11], [187, 11],
     [189, 11], [191, 11], [193, 11], [195, 11], [197, 11], [198, 10], [199, 9], [200, 8], [201, 8], [202, 7], [203, 8], [204, 9], [205, 10], [207, 11], [213, 11],
-    [216, 11], [218, 11], [221, 11], [223, 11], [225, 11], [227, 11], [229, 11], [231, 11], [232, 10], [233, 9], [234, 8], [235, 7], [236, 7], [237, 7], [238, 8], [239, 9], [241, 11],
-    [243, 11], [245, 11], [248, 11], [250, 11], [252, 9], [253, 9], [255, 11], [262, 11], [264, 11]
+    [216, 11], [218, 11], [221, 11], [223, 11], [225, 11], [227, 11], [229, 11], 
+    [250, 11], [252, 9], [253, 9], [255, 11], [262, 11], [264, 11],
+    [231, 10], [233, 8], [234, 6], [236, 4], [238, 4], [239, 4], [241, 4], [243, 6], [244, 8], [247, 11]   /* S9 THE PLANETS */
   ],
   secrets: [
     { kind: 'visible', col: 37, row: 5, prize: 'heart+candles' },   /* THE ZERO-G SHELF: one floaty jump up */
@@ -154,6 +162,9 @@ KinanLevels.register({
   ],
   goldenCandle: { col: 224, row: 8 },
   checkpoint: { col: 146, row: 11 },
+  flags: [[219, 11]],   /* a flag before the test */
+  trial: { from: 230, to: 246 },
+  rides: [['gear', 238, 9, 4.3, 3, 2, -480, 0, 'planet']],   /* THE PLANETS: three planets go round the sun, against the clock: on his side they sink */
   spawn: { col: 2, row: 11 },
   goal: { col: 266, row: 11 },   /* the exhibit hall's far door */
   talk: [
