@@ -19453,7 +19453,7 @@ function paperBridge() {
 }
 function paperWarm() {
   if (paperP || paperNo || paperCap() < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
-  paperP = owScripts(['fx/paper-worlds.js', 'fx/paper-brawl.js', 'fx/paper.js']).then(() => window.KV_PAPER_THREE()).then((T) => { paperFx = window.KV_PAPER(T, paperBridge()); }).catch((e) => { paperP = null; paperNo = !!window.KV_PAPER; });
+  paperP = owScripts(['fx/paper-worlds.js', 'fx/paper-brawl.js', 'fx/paper-rides.js', 'fx/paper.js']).then(() => window.KV_PAPER_THREE()).then((T) => { paperFx = window.KV_PAPER(T, paperBridge()); }).catch((e) => { paperP = null; paperNo = !!window.KV_PAPER; });
 }
 /* a fighter as one small picture, the hat on, for the paper look to cut out; and an item. Each is made once */
 const paperPics = new Map();
