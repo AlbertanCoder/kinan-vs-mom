@@ -219,7 +219,12 @@ window.KV_LOOK = function (B) {
       const q = def.pit; if (!q || !L.w) return; const g = B.ctx, W = B.W, cam = Math.round(B.camX), t = B.frame * (q.slow || 1), C = q.c, y = 12 * T + (q.y == null ? 4 : q.y);
       for (let a = Math.max(0, Math.floor(cam / T) - 1), e = Math.floor((cam + W) / T) + 1; a <= e; a++) {
         if (!hole(a)) continue; const a0 = a; while (a < e && hole(a + 1)) a++; const x = a0 * T - cam, w = (a - a0 + 1) * T; g.save(); g.beginPath(); g.rect(x, y - 3, w, 520); g.clip();
-        g.fillStyle = C[0]; g.fillRect(x, y, w, 520); g.fillStyle = mix(C[0], C[1], 0.5); g.fillRect(x, y, w, 26); g.fillStyle = C[1]; g.fillRect(x, y, w, 11);
+        const dp = Math.round(B.camY || 0) + B.H - 240;   /* how far below the level's own edge the picture goes (upright) */
+        if (dp > 24 && def.under) {   /* deep water: the ground's own picture shows through it more and more, so the column melts into what lies below instead of cutting it in two */
+          g.fillStyle = C[0]; g.fillRect(x, y, w, 240 - y); S.under(x, w, 240, dp); const sh = g.createLinearGradient(0, 240, 0, 240 + dp); sh.addColorStop(0, 'rgba(4,6,20,.22)'); sh.addColorStop(1, 'rgba(4,6,20,.68)'); g.fillStyle = sh; g.fillRect(x, 240, w, dp);
+          const wa = g.createLinearGradient(0, 240, 0, 240 + Math.max(dp, 150)); wa.addColorStop(0, C[0]); wa.addColorStop(0.35, fade(C[0], 0.78)); wa.addColorStop(1, fade(C[0], 0.4)); g.fillStyle = wa; g.fillRect(x, 240, w, dp);
+        } else { g.fillStyle = C[0]; g.fillRect(x, y, w, 520); }
+         g.fillStyle = mix(C[0], C[1], 0.5); g.fillRect(x, y, w, 26); g.fillStyle = C[1]; g.fillRect(x, y, w, 11);
         for (let k = Math.floor((x + cam) / 4) * 4; k < x + cam + w; k += 4) { const s = Math.sin((k + t * 0.7) / 11) + Math.sin((k - t * 0.45) / 7) * 0.6, d = Math.round(s); g.fillStyle = C[1]; g.fillRect(k - cam, y - 1 + d, 4, 4); g.fillStyle = C[2]; g.fillRect(k - cam, y - 1 + d, 4, 2); if (s > 0.9 || s < -1.1) { g.fillStyle = C[3]; g.fillRect(k - cam, y - 1 + d, 4, 1); } }
         for (let k = 0; k < w / 9; k++) { const h = hash(a0 * 9 + k, 5), X = x + mod(h % w + t * (0.1 + (h % 5) * 0.03), w), Y = y + 7 + h % 34; g.globalAlpha = 0.7 - (Y - y) / 70; g.fillStyle = h % 3 ? C[2] : C[3]; g.fillRect(Math.round(X), Y, 4 + h % 8, 1); } g.globalAlpha = 1;
         g.fillStyle = 'rgba(12,8,30,.28)'; g.fillRect(x, y, 2, 520); g.fillRect(x + w - 2, y, 2, 520);

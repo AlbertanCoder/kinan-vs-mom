@@ -19410,7 +19410,7 @@ const LOOK_KEY = 'kinan-look', lookOn = () => store.get(LOOK_KEY, 0) === 1;
 { const m = /[?&]look=([01])/.exec(location.search); if (m) store.set(LOOK_KEY, Number(m[1])); }
 let lookKit = null; const lookP = {}, lookBad = {};   /* lookBad: levels whose painting failed (until the next visit) */
 function lookBridge() {
-  return { solid: solid, tileAt: tileAt, isSlope: isSlope, reduced: reduced, get L() { return L; }, get ctx() { return ctx; }, get camX() { return camX; }, get W() { return W; }, get H() { return H; }, get VT() { return VT; }, get frame() { return frame; }, get lite() { return !!progress.lite; }, glowDisc: glowDisc };
+  return { solid: solid, tileAt: tileAt, isSlope: isSlope, reduced: reduced, get L() { return L; }, get ctx() { return ctx; }, get camX() { return camX; }, get camY() { return camY; }, get W() { return W; }, get H() { return H; }, get VT() { return VT; }, get frame() { return frame; }, get lite() { return !!progress.lite; }, glowDisc: glowDisc };
 }
 function lookWarm(world) {   /* fetched while he reads the map */
   const w = 'w' + String(world).padStart(2, '0'); if (!lookOn() || !(world >= 1 && world <= 15)) return null;
