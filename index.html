@@ -1798,7 +1798,7 @@ const musicPref = () => { const v = progress.vol || {}; return clamp((v.music ==
 function applyAudioPrefs() {
   const v = progress.vol || {};
   const m = clamp((v.music == null ? 100 : v.music) / 100, 0, 1), s = clamp((v.sfx == null ? 100 : v.sfx) / 100, 0, 1);
-  if (AudioSys.music) AudioSys.music.gain.value = 0.26 * m;
+  if (AudioSys.music) { const g = AudioSys.music.gain; if (AudioSys.ctx) g.cancelScheduledValues(0); g.value = 0.26 * m; }   /* a fade on its way (somebody just began to talk) would bring the music back after he turned it off */
   if (AudioSys.sfx) AudioSys.sfx.gain.value = 0.55 * s;
 }
 const SFX = {
