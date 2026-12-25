@@ -125,8 +125,9 @@ const FIGHT = `(src, id) => {
     if (b.state === 'pace' || b.state === 'windup') { tc.busy++; if (b.y + b.h <= a.floorY - 30) tc.highBusy++; }
   }
   let napped = false;
+  /* 2026-12-25: the gate opens at once; who stays for the talk sees the slug slide off to its nap */
+  for (let n = 0; n < 3000 && !napped && id === '7-fort'; n++) { k.step(1, { left: false, right: false, jump: false }); if (k.arenaInfo().napped) napped = true; }
   for (let n = 0; n < 1500 && !k.levelInfo().cleared; n++) { const x = k.arenaBot(1); if (x.napped) napped = true; }
-  for (let n = 0; n < 900 && !napped && id === '7-fort'; n++) { const x = k.arenaBot(1); if (x.napped) napped = true; }
   /* 2026-12-25: the gate opens at once after the win and the talk goes on, at the goal too: let it be said to the end */
   for (let n = 0; n < 15000; n++) { const q = k.arenaInfo(); if (!q || !(q.line || q.lineQ.length || (q.w10 && q.w10.end && !q.w10.end.ready))) break; k.step(1, { left: false, right: false, jump: false }); }
   return { a: k.arenaInfo(), frames, hitsTaken, tc, cleared: k.levelInfo().cleared, litAtHit, tallOpen, maxSlime, umbrellaSeen, napped };

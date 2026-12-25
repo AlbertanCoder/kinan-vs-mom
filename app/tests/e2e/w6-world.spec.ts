@@ -171,6 +171,8 @@ const FIGHT = `(src, id) => {
     }
     if (b.state === 'pace' || b.state === 'windup') { tc.busy++; if (b.y + b.h <= a.floorY - 30) tc.highBusy++; }
   }
+  /* 2026-12-25: the gate opens at once; who stays for the talk ("Can I ride him?") gets the ride */
+  for (let n = 0; n < 3000 && !rode && id === '6-castle'; n++) { k.step(1, { left: false, right: false, jump: false }); if (k.arenaInfo().riding) rode = true; }
   for (let n = 0; n < 1500 && !k.levelInfo().cleared; n++) { const x = k.arenaBot(1); if (x.riding) rode = true; }
   /* 2026-12-25: the gate opens at once after the win and the talk goes on, at the goal too: let it be said to the end */
   for (let n = 0; n < 15000; n++) { const q = k.arenaInfo(); if (!q || !(q.line || q.lineQ.length || (q.w10 && q.w10.end && !q.w10.end.ready))) break; k.step(1, { left: false, right: false, jump: false }); }
