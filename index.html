@@ -4654,6 +4654,7 @@ function owWords(s) {
   return [nm, what + (s.state === 'locked' ? ' · 🔒 beat the one before it first' : s.built === false ? ' · coming soon' : s.state === 'beaten' ? ' · ✅ beaten' + (goldenHas(s.id) || k !== 'level' ? '' : ', a golden candle is still hiding') : ' · ready to play')];
 }
 function owMoved(n, at, b) {
+  lookWarm(n);
   progress.wmap = b != null ? { w: n, at: at, b: b } : { w: n, at: at };   /* b: Kinan is in the 3D bonus, at its stop b (n / at: the bonus stop) */
   save();
   if (n !== Story.mapWorld) storyArrive(n);   /* V1: a new world on the map: the last world's exit, then this one's intro */
@@ -4710,6 +4711,7 @@ function worldMapScreen(o) {
     /* BELT SCENES: a belt not given yet (a returning player's catch-up, or one an escape skip left for later) plays as the map opens */
     const due = !o.replay && !o.escape && !o.ending && !Cut.on ? beltPending() : null;
     if (due) o = Object.assign({}, o, { beltNotice: o.notice, notice: null });
+    lookWarm((progress.wmap && progress.wmap.w) || 1);
     window.KINAN.mount(host, {
       world: spot.w, at: spot.at, bonus: spot.b, annotate: owAnnotate, words: owWords, onMove: o.replay ? () => {} : owMoved, onPlay: owPlay, need3D: owNeed3D,
       candles: () => progress.wallet || 0, celebrate: o.celebrate, notice: o.escape || o.ending ? null : o.notice,
