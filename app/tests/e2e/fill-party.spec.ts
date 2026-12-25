@@ -26,7 +26,8 @@ async function size(page: Page, w: number, h: number, notch?: Notch) {
   await page.waitForTimeout(200);
 }
 const frames = (page: Page) => page.evaluate(() => new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q))));
-/* what is wrong with the picture: not the whole window, stretched, dark somewhere, the old window not whole under the bar, something to scroll */
+/* (Family Brawl on a phone held sideways, 2026-12-25: only MENU stands up there, and the fighters' bars end before it instead of under it)
+   what is wrong with the picture: not the whole window, stretched, dark somewhere, the old window not whole under the bar, something to scroll */
 const picture = (page: Page) => page.evaluate(() => {
   const bad: string[] = [], c = document.querySelector('#cv') as HTMLCanvasElement, s = document.querySelector('#stage')!.getBoundingClientRect(), b = c.getBoundingClientRect(), hud = document.querySelector('.hud')!.getBoundingClientRect();
   const F = (window as unknown as Win).__k11.fit(), k = Math.min(b.width / c.width, b.height / c.height), x = c.getContext('2d')!;
@@ -34,7 +35,7 @@ const picture = (page: Page) => page.evaluate(() => {
   if (b.width - c.width * k > innerWidth * 0.015 || b.height - c.height * k > innerHeight * 0.015) bad.push(`dark edges: ${c.width} x ${c.height}`);
   const lit = (px: number, py: number) => { const d = x.getImageData(px, py, 1, 1).data; return d[3] === 255 && d[0] + d[1] + d[2] > 12; };
   for (const [px, py] of [[2, F.top + 60], [c.width - 3, F.top + 60], [2, c.height - 3], [c.width - 3, c.height - 3], [c.width >> 1, c.height >> 1], [c.width >> 1, 1]]) if (!lit(px, py)) bad.push(`nothing painted at ${px} ${py}`);
-  if (F.w !== c.width || F.h !== c.height || F.x < 0 || F.y < F.top || F.x + 432 > F.w || F.y + 239 > F.h || F.top * k < hud.bottom - 1) bad.push('the old window is not whole: ' + JSON.stringify(F) + ' the bar ends at ' + hud.bottom / k);
+  if (F.w !== c.width || F.h !== c.height || F.x < 0 || F.y < F.top || F.x + 432 > F.w || F.y + 239 > F.h || (hud.left > innerWidth / 2 ? (F.w - F.right) * k > hud.left + 1 : F.top * k < hud.bottom - 1)) bad.push('the old window is not whole: ' + JSON.stringify(F) + ' the bar ends at ' + hud.bottom / k);
   if (hud.left < 0 || hud.right > innerWidth + 1 || hud.top < 0) bad.push('the bar is off the screen');
   if (document.documentElement.scrollWidth > innerWidth + 1 || document.documentElement.scrollHeight > innerHeight + 1) bad.push('the page scrolls');
   for (const e of document.querySelectorAll('#pad button')) { const r = e.getBoundingClientRect(); if (r.width && (r.left < 0 || r.right > innerWidth + 0.5 || r.top < hud.bottom || r.bottom > innerHeight + 0.5 || (e as HTMLElement).scrollWidth > (e as HTMLElement).clientWidth + 1)) bad.push(`button ${e.textContent} is off the screen or on the bar, or its word is cut off`); }

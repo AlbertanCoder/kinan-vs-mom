@@ -801,9 +801,9 @@ html.fill.uprightplay .pad.smashpad button,html.fill.uprightplay.kartpad .pad bu
 html.fill .stage canvas#cv{object-fit:contain}
 html:is(.fill,.mapfill.menus) .app .hud{position:fixed!important;top:calc(var(--padT) + 4px)!important;left:var(--padL)!important;right:var(--padR)!important;width:auto!important;transform:none!important;margin:0;box-sizing:border-box;z-index:7;background:rgba(14,16,44,.62);border-color:rgba(255,255,255,.35)}
 /* Family Brawl on a phone held sideways: no bar with a name on it, only MENU; the fighters' bars move up beside it and the arena gets the room (2026-12-25) */
-html.fill.sideways .app:has(.stage.smashmode:not([hidden])) .hud{background:none!important;border-color:transparent!important;box-shadow:none!important;pointer-events:none}
+html.fill.sideways .app:has(.stage.smashmode:not([hidden])) .hud{left:auto!important;background:none!important;border-color:transparent!important;box-shadow:none!important;padding:1px 0!important}
 html.fill.sideways .stage.smashmode .toast{top:auto!important;bottom:max(8px,env(safe-area-inset-bottom,0px));max-width:calc(100% - 430px)}   /* the words stand between the thumbs, in front of the stage: up there somebody may be flying */
-html.fill.sideways .app:has(.stage.smashmode:not([hidden])) .hud .hud-l{visibility:hidden}html.fill.sideways .app:has(.stage.smashmode:not([hidden])) .hud button{pointer-events:auto}
+html.fill.sideways .app:has(.stage.smashmode:not([hidden])) .hud .hud-l{display:none}
 html:is(.fill,.mapfill.menus):not(.sideways) .hud{padding:1px 10px;border-width:2px}
 html.fill.uprightplay .pad{position:fixed;left:0;right:0;top:auto;bottom:max(8px,env(safe-area-inset-bottom,0px));margin:0 8px;z-index:6;background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;height:auto!important;padding:0!important}
 html:is(.fill,.mapfill.menus) :is(.rotatehint,.mobilefoot){display:none!important}
@@ -23941,7 +23941,7 @@ function fitParty() {
     s = Math.max(s * 0.94, Math.min(s, (over - top) / (GROUND * T)));
   }
   const w = Math.min(1000, 2 * Math.round(a / s / 2)), h = Math.min(1100, Math.round(b / s));
-  PT = Math.ceil(top / s); PX = (w - GW) / 2; PL = Math.round(hud.offsetLeft / s); PR = Math.round((a - (beside ? Math.min(...[...hud.querySelectorAll('button')].map((q) => q.getBoundingClientRect()).filter((q) => q.width).map((q) => q.left - st.getBoundingClientRect().left)) - 4 : hud.offsetLeft + hud.offsetWidth)) / s) + (beside ? 6 : 0);
+  PT = Math.ceil(top / s); PX = (w - GW) / 2; PL = Math.round(hud.offsetLeft / s); PR = Math.round((a - hud.offsetLeft - (beside ? 0 : hud.offsetWidth)) / s) + (beside ? 6 : 0);
   const deck = solid ? Math.min(Math.ceil(solid / s) + 8, h - PT - GH) : 0;   /* in the middle between the bar and the buttons */
   PY = Math.max(PT, Math.min(PT + Math.round((h - PT - deck - GH) * (up ? 0.6 : 0.5)), Math.floor(over / s) - GROUND * T));
   st.style.setProperty('--partytop', Math.round((PT + (kart ? 48 : 30)) * s) + 'px');   /* the messages go under the fighters' bar, or under the item box */
@@ -37202,7 +37202,7 @@ const SMASH_CHARS = {
 const SMASH_ORDER = ['kinan', 'shad', 'chenoa', 'mom', 'dad'];
 const SMASH_STOCKS = 3, SMASH_MAX = 5, ARENA_PAD = 6;   /* ARENA_PAD: tiles of open air past each screen edge (the blast zones) */
 const SMASH_SPOTS = [13, 7, 19, 10, 16];                 /* starting tiles across the main floor, by player slot */
-const SMASH_ROOF = 2, SMASH_SAVE = 4;   /* above this line a jump runs out of breath; how fast somebody falls below the stage */
+const SMASH_BAR = 32, SMASH_ROOF = 2, SMASH_SAVE = 4;   /* above this line a jump runs out of breath; how fast somebody falls below the stage */
 const SMASH_RUN = 2.45;                                  /* top running speed before each fighter's own speed (the story's is 3) */
 /* each special's short wait, in frames (60 = 1 second) */
 const SP_COOL = { kinan: { side: 40, up: 50, down: 90 }, shad: { side: 55, up: 60, down: 80 }, chenoa: { side: 70, up: 55, down: 100 }, mom: { side: 60, up: 55, down: 90 }, dad: { side: 110, up: 60, down: 85 } };
@@ -37890,7 +37890,7 @@ function sinkClearTo(row) {
 }
 /* ---- the camera: in close so everyone is bigger (it never shows past the arena); a sinking stage climbs with the danger ---- */
 function smashCamera(snap) {
-  const S = smash, C = S.cam, fs = S.fighters.filter((f) => !f.out && f.ko === 0 && f.x > -999), bar = Math.max(0, PT + 32 - PY), own = [myFighter(), S.local2 ? S.fighters[1] : null].filter((f) => f && fs.indexOf(f) >= 0);   /* bar: what the fighters' bars cover of the picture; own: who plays on this screen */
+  const S = smash, C = S.cam, fs = S.fighters.filter((f) => !f.out && f.ko === 0 && f.x > -999), bar = SMASH_BAR, own = [myFighter(), S.local2 ? S.fighters[1] : null].filter((f) => f && fs.indexOf(f) >= 0);   /* bar: what the fighters' bars cover of the picture (the same on every screen: this camera belongs to the rules); own: who plays on this screen */
   let left, top, z;
   if (L.sink) {   /* everyone and the danger in view: it zooms out (down to 0.62) when they spread up the tower. When
                      they're too far apart even for that, the danger goes out of view first, then whoever is furthest
@@ -43170,7 +43170,7 @@ window.__k11 = window.__k11DevOnly() ? {
     }
     return L.up | 0;
   },
-  fit: () => ({ w: VW, h: VH, x: PX, y: PY, top: PT }),   /* the picture's size, and where Family Brawl's or the race's old 432 x 240 window stands in it */
+  fit: () => ({ w: VW, h: VH, x: PX, y: PY, top: PT, right: PR }),   /* the picture's size, and where Family Brawl's or the race's old 432 x 240 window stands in it */
   probe: () => {
     if (!P) return null;   /* (a fight or a race) */
     const rows = [];

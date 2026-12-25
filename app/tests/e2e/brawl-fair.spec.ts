@@ -22,12 +22,12 @@ test('nobody loses a heart by jumping, on any stage, not even from the highest s
   await open(page);
   const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, out: Any[] = [];
     for (let a = 0; a < 11; a++) { w.fight(a); let y = 200, x = 0;   /* the highest place somebody can stand on */
-      for (let c = 6 * 16; c < 33 * 16; c += 8) { k.smash.tweak(0, { x: c, y: 0, vx: 0, vy: 1, ko: 0, onGround: false, held: true, hurl: false, stun: 0, act: null, inv: 9 }); for (let i = 0; i < 60 && !w.me().onGround; i++) k.step(1, {}); const m = w.me(); if (m.onGround && m.y < y) { y = m.y; x = m.x; } }
-      k.smash.tweak(0, { x, y, vx: 0, vy: 0, onGround: true, held: false, stun: 0, act: null, ko: 0, stocks: 3, airJumps: 1, upUsed: false }); k.step(4, {}); let top = 99;
+      for (let c = 6 * 16; c < 33 * 16; c += 8) { k.smash.tweak(0, { x: c, y: 0, vx: 0, vy: 1, ko: 0, out: false, stocks: 3, onGround: false, held: true, hurl: false, stun: 0, act: null, inv: 9 }); for (let i = 0; i < 60 && !w.me().onGround; i++) k.step(1, {}); const m = w.me(); if (m.onGround && m.y < y) { y = m.y; x = m.x; } }
+      k.smash.tweak(0, { x, y, vx: 0, vy: 0, onGround: true, held: false, stun: 0, act: null, ko: 0, out: false, stocks: 3, airJumps: 1, upUsed: false }); k.step(4, {}); let top = 99;
       let two = false, sp = false; k.smash.setInput(0, { jumpBuf: 8 });   /* a jump, the second one at its top, and the up special at the top of that */
       for (let i = 0; i < 110; i++) { const v = w.me().vy; if (i > 5 && v > -2 && !two) { two = true; k.smash.setInput(0, { jumpBuf: 8 }); } else if (two && !sp && i > 30 && v > -2) { sp = true; k.smash.setInput(0, { fireBuf: 10, upT: 10 }); } k.step(1, { jump: true, up: sp }); if (w.me().ko > 0) break; top = Math.min(top, w.me().y); } k.step(1, { jump: false, up: false });
       out.push({ a, y, top, stocks: w.me().stocks }); } return out; });
-  for (const q of r) { expect(q.stocks, `stage ${q.a}: from y ${q.y} up to ${q.top}`).toBe(3); expect(q.top, `stage ${q.a}: he stays in the picture`).toBeGreaterThan(-70); }
+  for (const q of r) { expect(q.y, `stage ${q.a}: he stood on its highest place`).toBeLessThan(120); expect(q.top, 'and really jumped').toBeLessThan(q.y - 70); expect(q.stocks, `stage ${q.a}: from y ${q.y} up to ${q.top}`).toBe(3); expect(q.top, `stage ${q.a}: he stays in the picture`).toBeGreaterThan(-70); }
 });
 
 test('a hard hit still sends somebody off the top', async ({ page }) => {
@@ -75,7 +75,8 @@ test('a phone held sideways: his fighter is never behind the bars or out of the 
   await page.evaluate(() => { const k = (window as Any).__k11; k.smash.start({ arena: 9, speed: 'fast', players: ['kinan', 'mom', 'dad'].map((who, i) => ({ who, cpu: i > 0 })) }); k.smash.autopilot(true); }); await page.waitForTimeout(700);
   const r = await page.evaluate(() => { const k = (window as Any).__k11, menu = [...document.querySelectorAll('.hud button')].map((b) => b.getBoundingClientRect()).filter((b) => b.width > 4)[0]; let seen = 0, hid = 0, worst = 0;
     for (let i = 0; i < 60 * 60; i++) { k.step(1, {}); const s = k.smash.state(); if (!s || s.state === 'over') break; const f = s.fighters[0]; if (s.state !== 'fight' || f.ko > 0 || f.out) continue; const y = (f.y - s.cam.top) * s.cam.z; seen++; if (y < 30 || y > 236) { hid++; worst = Math.max(worst, 30 - y); } }
-    return { seen, hid, worst, menuTop: menu.top, menuH: menu.height }; });
-  expect(r.seen).toBeGreaterThan(300); expect(r.hid / r.seen, `hidden ${r.hid} of ${r.seen}, worst ${r.worst}`).toBeLessThan(0.02); expect(r.menuTop).toBeLessThan(20);
+    const box = (e: Element) => e.getBoundingClientRect(), t = box(document.querySelector('#toast')!), F = k.fit(), px = innerHeight / F.h;
+    return { seen, hid, worst, menuTop: menu.top, bars: (F.w - F.right) * px - menu.left, over: [...document.querySelectorAll('#pad button')].filter((b) => { const q = box(b); return t.width && q.left < t.right && q.right > t.left && q.top < t.bottom && q.bottom > t.top; }).length }; });
+  expect(r.seen).toBeGreaterThan(300); expect(r.hid / r.seen, `hidden ${r.hid} of ${r.seen}, worst ${r.worst}`).toBeLessThan(0.02); expect(r.menuTop).toBeLessThan(20); expect(r.bars, 'the bars end before MENU').toBeLessThanOrEqual(1); expect(r.over, 'the words lie on no button').toBe(0);
   await c.close();
 });
