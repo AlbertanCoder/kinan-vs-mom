@@ -888,6 +888,124 @@ window.KV_LOOKS.w01 = function (K) {
     P.dark(w / 2, h, w * 0.7, 0.5, 220);
   }
 
+  /* ---- 1-4, the middle (2026-12-25): the brick dinosaur, the brick train, the harbour. Columns 107 to 282 ---- */
+  /* big toy bricks, a tile high: blocks he stands on. y from the top */
+  function slab(P, x, y, w, h, c, o) {
+    o = o || {}; P.R(OUT, x - 1, y - 1, w + 2, h + 2); P.R(c, x, y, w, h); for (let q = 0, n = 0; q < h; q += 16, n++) { P.R(lit(c, 0.3), x, y + q, w, 2); P.R(lit(c, -0.3), x, y + Math.min(h, q + 16) - 2, w, 2); for (let k = (n % 2) * 16; k < w; k += 32) if (k) { P.R(lit(c, -0.38), x + k, y + q, 1, 16); P.R(lit(c, 0.2), x + k + 1, y + q + 2, 1, 12); } P.R('rgba(255,255,255,.16)', x + 4, y + q + 4, w - 8, 2); }
+    P.R(lit(c, 0.3), x, y, 1, h); P.R(lit(c, -0.32), x + w - 2, y, 2, h); if (o.studs !== false) for (let k = 3; k + 9 <= w; k += 16) { P.R(OUT, x + k - 1, y - 4, 11, 4); P.R(c, x + k, y - 3, 9, 3); P.R(lit(c, 0.5), x + k, y - 3, 9, 1); }
+  }
+  const slabs = (c, o) => (P, w, h) => slab(P, 0, 0, w, h, c, o), DINO = '#5aae4c', DINO2 = '#3f8440';
+  function dinoPark(P, w) {   /* x 0 = column 108; her back lies at y 128 */
+    /* the gate of the park */
+    for (const x of [6, 64]) bricks(P, x, 192, 14, 112, '#c86a3c'); P.R(OUT, -2, 58, 92, 26); P.R('#e8b04a', -1, 59, 90, 24); P.R('#ffe6a0', -1, 59, 90, 2); P.R('#a8702c', -1, 81, 90, 2); P.big('DINO', 8, 67, '#7a3020', 1, true); P.big('PARK', 48, 67, '#7a3020', 1, true); for (let q = 4; q < 86; q += 16) { P.R(OUT, q - 1, 55, 11, 4); P.R('#e8b04a', q, 56, 9, 3); }
+    /* palms of bricks */
+    for (const [x, t] of [[112, 92]]) { for (let y = t; y < 192; y += 10) { P.R(OUT, x - 6, y - 1, 13, 11); P.R('#b8783c', x - 5, y, 11, 9); P.R('#e0a860', x - 5, y, 11, 2); } for (const [a, b] of [[-30, 8], [-24, -10], [-6, -20], [12, -14], [18, 6]]) { bricks(P, x + a, t + b + 6, 20, 7, '#4aa85c'); } }
+    /* the far legs, the belly, the spines, the tip of the tail */
+    bricks(P, 222, 192, 30, 44, '#336a38'); bricks(P, 420, 192, 30, 44, '#336a38'); P.R(OUT, 186, 140, 302, 23); bricks(P, 188, 160, 298, 18, DINO2); P.R(OUT, 210, 158, 254, 9); bricks(P, 212, 166, 250, 6, '#8ac878');
+    for (const x of [198, 402]) { bricks(P, x, 192, 34, 46, DINO2); for (let q = 0; q < 3; q++) { P.R(OUT, x + 1 + q * 11, 187, 9, 6); P.R('#fff4dc', x + 2 + q * 11, 188, 7, 4); } }
+    const spine = (x, y, s, c) => { P.poly(OUT, [x - s - 1, y, x, y - s * 1.5 - 2, x + s + 2, y]); P.poly(c, [x - s + 1, y, x, y - s * 1.5, x + s, y]); P.ln(lit(c, 0.5), x - s + 2, y - 1, x, y - s * 1.5 + 1); };
+    [[74, 176, 6], [106, 160, 7], [146, 144, 8], [196, 128, 9], [232, 128, 11], [268, 128, 12], [300, 128, 12]].forEach(([x, y, s], n) => spine(x, y, s, ['#f0b83c', '#e8783c'][n % 2])); [[368, 12], [402, 11], [436, 10], [470, 9]].forEach(([x, s], n) => spine(x, 128, s, ['#e8783c', '#f0b83c'][n % 2])); spine(508, 112, 8, '#f0b83c'); spine(540, 96, 8, '#e8783c');
+    /* the sign at her nose: what one may do here */
+    P.R(OUT, 678, 160, 6, 32); P.R('#a8683c', 679, 160, 4, 31); P.R(OUT, 656, 143, 50, 21); P.R('#fff8ea', 657, 144, 48, 19); P.text('PLEASE PET', 661, 147, '#8a3a2a'); P.text('THE DINO', 665, 155, '#3f7a3a');
+    /* the nest */
+    P.oval(OUT, 262, 190, 60, 8); P.oval('#d8a040', 262, 190, 58, 6); for (let q = 0; q < 26; q++) P.ln(['#ffd87a', '#a8702c', '#f0c050'][q % 3], 206 + (q * 31) % 106, 189 - (q * 7) % 6, 214 + (q * 31) % 106, 186 + (q * 5) % 6, 1);
+    for (const [x, c, d] of [[238, '#fff0d8', '#e8783c'], [286, '#d8f0ff', '#3f8ad0']]) { P.oval(OUT, x, 177, 10, 13); P.oval(c, x, 177, 9, 12); P.oval('#ffffff', x - 3, 172, 3, 4); for (const [a, b] of [[-4, 4], [3, -2], [2, 7], [-1, -7]]) P.disc(d, x + a, 177 + b, 2); }
+  }
+  function dinoLive(P, t, B) {   /* the egg in the middle hatches when he is down there with it */
+    const d = near(B, 108 * 16 + 262), on = B.P && B.P.y > 140 && Math.abs(d) < 62, x = 262, k = B.reduced ? 0 : Math.sin(t / (on ? 4 : 13)) * (on ? 1 : 2);
+    if (on) { const u = Math.round(Math.abs(Math.sin(t / 14)) * 3); bricks(P, x - 6, 178, 13, 16 - 3 + u, '#8ad06a'); P.R(OUT, x - 8, 152 - u, 18, 14); P.R('#8ad06a', x - 7, 153 - u, 16, 12); P.R('#c8f0a8', x - 7, 153 - u, 16, 2); P.R(OUT, x - 4, 156 - u, 3, 4); P.R(OUT, x + 4, 156 - u, 3, 4); P.R('#ffffff', x - 4, 156 - u, 1, 1); P.R('#ffffff', x + 4, 156 - u, 1, 1); P.R('#d8465a', x - 1, 161 - u, 4, 2); P.text('PEEP', x - 7, 142 - u, '#fff4dc'); }
+    const y = on ? 180 : 174; P.g.save(); P.g.translate(on ? 0 : k, 0); P.oval(OUT, x, on ? 184 : 176, 12, on ? 8 : 14); P.oval('#fff8d8', x, on ? 184 : 176, 11, on ? 7 : 13); if (!on) P.oval('#ffffff', x - 4, 170, 3, 5); for (const [a, b] of [[-5, 5], [4, 8], [5, 0]]) P.disc('#4aa85c', x + a, y + b, 2); if (on) { P.poly('#fff8d8', [x - 11, 182, x - 8, 175, x - 4, 181, x, 175, x + 4, 181, x + 8, 175, x + 11, 182]); } P.g.restore();
+  }
+  function dinoHead(P, w, h) { slab(P, 0, 0, w, h, DINO); P.R(lit(DINO, 0.25), 6, 32, w - 6, 14); P.R(OUT, 70, 30, w - 70, 2); for (let q = 74; q < w - 2; q += 8) { P.poly('#fff8ea', [q, 32, q + 6, 32, q + 3, 37]); } P.R(OUT, w - 12, 12, 4, 4); P.disc('#ff9ab0', 58, 30, 4); }
+  function dinoFace(P, t, B) {   /* she looks at him, she blinks; and when he stands on her head: RAWR! */
+    const d = near(B, 143 * 16 + 60), up = B.P && B.P.y < 90 && Math.abs(d) < 70, shut = t % 190 < 8, e = up ? -3 : 0, s = d < 0 ? -2 : 2;
+    P.disc(OUT, 80, 14, 9); P.disc(shut ? lit(DINO, -0.2) : '#ffffff', 80, 14, 8); if (!shut) { P.disc(OUT, 80 + s, 14 + e, 4); P.R('#ffffff', 79 + s, 12 + e, 2, 2); } else P.R(OUT, 73, 14, 15, 1);
+    if (up) { P.R(OUT, 69, 46, 45, 12); P.R('#d8465a', 70, 46, 42, 6); P.R(lit(DINO, 0.1), 70, 51, 42, 6); for (let q = 76; q < 110; q += 9) P.poly('#fff8ea', [q, 51, q + 6, 51, q + 3, 46]); const k = (t >> 3) % 2; P.big('RAWR!', 122, 20 - k, '#fff4dc', 2, true); P.R('#ff5a7a', 134, 42 - k, 4, 4); P.R('#ff5a7a', 140, 42 - k, 4, 4); P.R('#ff5a7a', 134, 44 - k, 10, 4); P.R('#ff5a7a', 136, 48 - k, 6, 2); P.R('#ff5a7a', 138, 50 - k, 2, 1); }
+  }
+  /* THE TRAIN. x 0 = column 159 */
+  const wheel = (P, x, y, r, a) => { P.disc(OUT, x, y, r + 1); P.disc('#c8d0e0', x, y, r); P.disc('#5a6488', x, y, r - 2); for (const q of [0, 1.05, 2.1]) P.ln('#c8d0e0', x - Math.cos(a + q) * (r - 2), y - Math.sin(a + q) * (r - 2), x + Math.cos(a + q) * (r - 2), y + Math.sin(a + q) * (r - 2), 1); P.disc('#ffe08a', x, y, 2); };
+  function station(P, w) {
+    P.R(OUT, 0, 188, w, 4); P.R('#c8d0e0', 0, 188, w, 2); for (let x = 4; x < w; x += 14) { P.R('#6a3f2c', x, 190, 8, 2); }
+    /* the platform's roof, its name, its clock */
+    for (const x of [14, 146]) { P.R(OUT, x - 1, 60, 8, 132); P.R('#4aa85c', x, 60, 6, 131); P.R('#a8e8a0', x, 60, 1, 131); } bricks(P, -4, 60, 176, 14, '#4aa85c'); P.R(OUT, 26, 72, 114, 19); P.R('#fff8ea', 27, 73, 112, 17); P.big('BRICK CITY', 48, 78, '#2a4f94', 1, true); P.disc(OUT, 34, 82, 6); P.disc('#fff8ea', 34, 82, 5); P.ln(OUT, 34, 82, 34, 78); P.ln(OUT, 34, 82, 37, 83);
+    P.R(OUT, 48, 128, 66, 5); bricks(P, 49, 136, 64, 6, '#e8783c'); P.R(OUT, 54, 136, 5, 24); P.R(OUT, 104, 136, 5, 24);
+    /* the coach: cut open, so one sees who is travelling */
+    P.R(OUT, 206, 143, 132, 43); P.R('#8a2a38', 207, 143, 130, 42); P.R('#f8d8a0', 210, 146, 124, 34); for (let q = 0; q < 4; q++) { const x = 214 + q * 30; P.R(OUT, x, 148, 26, 17); P.R('#9ad8f4', x + 1, 149, 24, 15); P.poly('rgba(255,255,255,.5)', [x + 4, 164, x + 9, 164, x + 16, 149, x + 11, 149]); }
+    { const p = (x, c, f) => { bricks(P, x, 180, 14, 13, c); P.R(OUT, x + 1, 154, 13, 13); P.R(f, x + 2, 155, 11, 11); P.R(OUT, x + 4, 159, 2, 2); P.R(OUT, x + 9, 159, 2, 2); P.R('#d8465a', x + 5, 163, 5, 1); }; p(220, '#3f8ad0', '#ffd86a'); P.R('#d8404a', 221, 152, 13, 4); p(251, '#4aa85c', '#c8905a'); P.disc('#c8905a', 253, 154, 3); P.disc('#c8905a', 262, 154, 3); p(312, '#e8783c', '#ffffff'); P.R('#2a2440', 312, 152, 15, 4); P.R('#f0a03c', 319, 161, 4, 2); }
+    P.R('#8a2a38', 207, 180, 130, 6); P.R('#ffe08a', 207, 180, 130, 1);
+    /* the coal wagon's back, the coal */
+    P.R(OUT, 368, 152, 112, 34); bricks(P, 369, 185, 110, 31, '#2f5c92'); P.R('#141026', 384, 160, 80, 26); for (let q = 0; q < 22; q++) { const x = 386 + (q * 23) % 74, y = 184 - (q * 11) % 18; P.R(OUT, x - 1, y - 6, 10, 8); P.R(['#3a3450', '#4a4464', '#2e2844'][q % 3], x, y - 5, 8, 6); P.R('#7a7498', x, y - 5, 8, 1); }
+    /* the engine's cab: open on both sides; the couplings */
+    P.R(OUT, 498, 111, 62, 75); P.R('#a83040', 500, 112, 58, 73); P.R(OUT, 506, 118, 46, 28); P.R('#8ad0f4', 507, 119, 44, 26); P.poly('rgba(255,255,255,.5)', [512, 145, 520, 145, 534, 119, 526, 119]); P.R('#ffe08a', 500, 150, 58, 3); for (const [x, c] of [[508, '#ffe08a'], [520, '#4aa85c'], [532, '#3f8ad0']]) { P.disc(OUT, x, 162, 5); P.disc(c, x, 162, 4); P.ln(OUT, x, 162, x + 2, 159); }
+    for (const x of [177, 337, 480]) { P.R(OUT, x, 176, 32, 5); P.R('#8a94b0', x, 177, 32, 3); }
+    /* the signal at the end, and the way on */
+    P.R(OUT, 738, 76, 6, 116); P.R('#e8e4f0', 739, 76, 4, 115); P.R(OUT, 728, 66, 26, 40); P.R('#2a2440', 729, 67, 24, 38); P.disc('#5a2030', 741, 77, 6); P.glow('#8aff9a', 741, 95, 24, 0.6); P.disc('#6af07a', 741, 95, 6); P.R('#e8ffe8', 738, 92, 3, 2);
+  }
+  function trainLive(P, t, B) {
+    const px = near(B, 159 * 16), on = B.P && B.P.y < 152 && px > 60 && px < 660, a = B.reduced ? 0 : on ? t / 7 : 0;
+    for (const x of [82, 160, 226, 318, 384, 464, 528, 592, 632]) wheel(P, x, 184, x > 500 ? 9 : 7, a);
+    const X = 616, boom = B.P && B.P.springy && Math.abs(px - X) < 70; for (let q = 0; q < (boom ? 9 : 4); q++) { const f = ((t * (boom ? 2 : 1) + q * 24) % 96) / 96, r = 4 + f * (boom ? 15 : 8); P.g.globalAlpha = (1 - f) * 0.8; P.disc('#ffffff', X + Math.sin(q * 2 + t / 30) * 5 + f * 14, 138 - f * (boom ? 120 : 52), r); P.g.globalAlpha = 1; }
+    if (B.P && B.P.y < 152 && px > 490 && px < 700) { const k = (t >> 3) % 2; P.big('CHOO CHOO', 652, 100 - k, '#fff4dc', 1, true); }
+  }
+  function engine(P, w, h) {   /* the boiler, its bands, the lamp, the plough */
+    P.R(OUT, -2, -1, w + 6, h - 5); P.R('#d8404a', -1, 0, w + 4, h - 7); P.R('#ff9a8a', -1, 0, w + 4, 2); P.R('#ff6a64', -1, 3, w + 4, 3); P.R('#8a2434', -1, h - 12, w + 4, 5); for (const x of [40, 72, 118]) { P.R('#ffe08a', x, 0, 4, h - 7); P.R('#a8782c', x + 3, 0, 1, h - 7); } P.big('11', 90, 8, '#ffe9b0', 1, true); for (let x = 6; x < 36; x += 10) P.disc('#ffe08a', x, 6, 1);
+    P.disc(OUT, w + 4, 10, 7); P.disc('#fff4b8', w + 4, 10, 6); P.disc('#ffffff', w + 3, 9, 3); P.poly(OUT, [w + 2, h - 9, w + 18, h + 1, w - 10, h + 1]); P.poly('#ffc83c', [w + 2, h - 7, w + 14, h - 1, w - 6, h - 1]); for (let q = -2; q < 12; q += 5) P.ln(OUT, w + q * 0.4, h - 6, w + q, h - 1);
+  }
+  const chimney = (P) => { P.poly(OUT, [-5, -2, 21, -2, 15, 9, 15, 17, 1, 17, 1, 9]); P.poly('#2f2a48', [-3, 0, 19, 0, 13, 8, 13, 16, 3, 16, 3, 8]); P.R('#ffe08a', -4, -1, 24, 3); P.R('#fff6c8', -4, -1, 24, 1); P.R('#6a6490', 4, 3, 2, 12); P.R('#ffe08a', 2, 11, 12, 2); };
+  /* THE HARBOUR. x 0 = column 207 */
+  function harbour(P, w) {
+    /* the sea behind it, bricks of blue */
+    P.R(OUT, 60, 147, 1010, 45); P.fadeV(60, 148, 1010, 44, ['#5ab8e8', '#3f94d4', '#2f74b8'], 5); for (let y = 152, n = 0; y < 192; y += 8, n++) for (let x = 60 + (n % 2) * 12; x < 1066; x += 24) { P.R('rgba(255,255,255,.28)', x + 2, y, 14, 1); P.R('rgba(10,40,100,.22)', x, y + 6, 24, 1); }
+    for (const [x, c] of [[190, '#e8783c'], [560, '#f0b83c'], [980, '#a868c8']]) { P.R(OUT, x - 1, 138, 44, 11); P.poly(c, [x, 139, x + 42, 139, x + 36, 148, x + 5, 148]); P.R(OUT, x + 20, 112, 2, 27); P.poly('#fff8ea', [x + 23, 113, x + 38, 136, x + 23, 136]); P.poly('#ffd8c0', [x + 18, 117, x + 18, 136, x + 7, 136]); }
+    /* the sign, an anchor, a stack of boxes that came by sea */
+    P.R(OUT, 14, 92, 6, 100); P.R('#e8e4f0', 15, 92, 4, 99); P.R(OUT, -2, 66, 76, 27); P.R('#2a5a9a', -1, 67, 74, 25); P.R('#8ac0f0', -1, 67, 74, 1); P.big('HARBOUR', 12, 72, '#ffffff', 1, true); P.ln('#ffe08a', 14, 85, 56, 85, 2); P.poly('#ffe08a', [54, 81, 62, 85, 54, 90]);
+    for (const [x, y, c] of [[150, 192, '#d8404a'], [198, 192, '#4aa85c'], [174, 168, '#f0b83c']]) { bricks(P, x, y, 46, 22, c); for (let q = 5; q < 44; q += 7) P.R(lit(c, -0.25), x + q, y - 18, 2, 14); }
+    /* the ship: mast, sail, lines; its hull is in front (shipHull) */
+    P.R(OUT, 379, 18, 8, 174); P.R('#a8683c', 380, 18, 6, 174); P.R('#e8b070', 380, 18, 2, 174); P.ln('#f0e4c8', 383, 22, 324, 184); P.ln('#f0e4c8', 383, 22, 446, 184); P.R(OUT, 330, 46, 106, 5); P.R('#c88a50', 331, 47, 104, 3); P.R(OUT, 366, 28, 34, 14); bricks(P, 367, 42, 32, 12, '#d8a05a');
+    bricks(P, 322, 192, 32, 40, '#e8e4f0', { door: '#d8404a' }); P.R(OUT, 318, 146, 40, 6); P.R('#3f8ad0', 319, 147, 38, 4); P.R('#a8d8ff', 319, 147, 38, 1);
+    /* the lighthouse: a room below, open on both sides; red and white; the lamp room on top */
+    P.poly(OUT, [664, 192, 672, 108, 800, 108, 808, 192]); for (let q = 0; q < 6; q++) { const y = 110 + q * 14, a = 671 - q * 1.3, b = 801 + q * 1.3; P.R(q % 2 ? '#a83448' : '#d8d0e0', a, y, b - a, 14); P.R(q % 2 ? '#c8506a' : '#f4eef8', a, y, b - a, 1); } P.R(OUT, 690, 122, 92, 70); P.fadeV(692, 124, 88, 68, ['#3a3458', '#5a4a6c', '#7a5a68'], 5); P.glow('#ffd27a', 736, 150, 60, 0.6, 40); P.R(OUT, 735, 124, 2, 12); P.poly('#ffe08a', [728, 144, 732, 136, 741, 136, 745, 144]); for (let q = 0; q < 6; q++) { P.R(OUT, 698 + q * 9, 178 - q * 9, 13, 4); P.R('#e8b070', 699 + q * 9, 179 - q * 9, 11, 2); } P.R(OUT, 752, 170, 22, 3); P.R(OUT, 754, 156, 18, 14); P.R('#7ac0ec', 755, 157, 16, 12); P.R('#fff8ea', 757, 164, 6, 4); P.R(OUT, 760, 172, 4, 20);
+    P.R(OUT, 688, 42, 96, 55); P.R('#bfe8ff', 690, 44, 92, 52); for (const x of [688, 734, 781]) P.R(OUT, x, 42, 3, 54); P.R('rgba(255,255,255,.5)', 700, 46, 8, 48); P.glow('#fff0a8', 736, 70, 70, 0.9); bricks(P, 722, 96, 28, 10, '#5a6488'); P.disc(OUT, 736, 74, 13); P.disc('#fff0a0', 736, 74, 12); P.disc('#ffffff', 733, 71, 6);
+    P.poly(OUT, [680, 43, 736, 6, 792, 43]); P.poly('#d8404a', [685, 41, 736, 8, 787, 41]); P.poly('#ff8a80', [685, 41, 736, 8, 740, 12, 702, 41]); P.R(OUT, 733, 0, 7, 9); P.R('#ffe08a', 734, 1, 5, 7);
+    /* the end of the pier: a crane, a net, a crab's hat stall */
+    for (const x of [1032, 1072]) { P.R(OUT, x, 46, 8, 146); P.R('#f0b83c', x + 1, 46, 6, 145); P.R('#ffe9a0', x + 1, 46, 1, 145); } for (let y = 52; y < 186; y += 20) { P.ln('#c08a2c', 1040, y, 1071, y + 18, 2); P.ln('#c08a2c', 1071, y, 1040, y + 18, 2); } P.R(OUT, 930, 34, 196, 12); P.R('#f0b83c', 931, 35, 194, 10); P.R('#ffe9a0', 931, 35, 194, 2); for (let x = 936; x < 1120; x += 14) P.ln('#c08a2c', x, 44, x + 8, 37); P.R(OUT, 950, 46, 1, 34); bricks(P, 930, 100, 42, 20, '#3f8ad0');
+  }
+  function harbourLive(P, t, B) {
+    /* water in the holes: x of column 212, 224, 235; it moves, and so does the light on the sea */
+    for (const x0 of [80, 272, 448]) { for (let x = 0; x < 48; x += 4) { const y = 200 + Math.round(Math.sin(t / 15 + (x0 + x) / 9) * 2); P.R('#d8f4ff', x0 + x, y, 4, 2); P.R('#5ab8e8', x0 + x, y + 2, 4, 6); P.R('#2f74b8', x0 + x, y + 8, 4, 40); if (x % 16 === 0) P.R('#8ad4f8', x0 + x + 1, y + 12, 6, 1); } }
+    for (let q = 0; q < 14; q++) { const k = (t + q * 29) % 120; if (k < 50) P.R('rgba(255,255,255,.7)', 70 + (q * 79) % 980, 154 + (q * 13) % 32, 6 + (k >> 3), 1); }
+    /* the sail breathes */
+    const k = B.reduced ? 0 : Math.sin(t / 30) * 5; for (let y = 0; y < 82; y += 2) { const b = Math.sin(y / 82 * Math.PI) * (8 + k); P.R(OUT, 333, 52 + y, 102 + b, 2); P.R((y >> 3) % 4 < 2 ? '#fff8ea' : '#ff8a7a', 335, 52 + y, 98 + b, 2); P.R('rgba(20,10,40,.12)', 335, 52 + y, 10, 2); } P.R(OUT, 333, 133, 103, 2); P.star('#f0b83c', 386 + k / 2, 92, 13); P.star('#ffe9a0', 386 + k / 2, 92, 8);
+    P.poly('#d8404a', [387, 18, 412 + k, 23, 387, 29]);
+    /* the beam of the lamp goes round */
+    const c = Math.cos(t / 46), s = Math.abs(c); if (!B.lite) { P.g.save(); P.g.globalCompositeOperation = 'lighter'; P.g.globalAlpha = 0.10 + 0.14 * s; const d = c > 0 ? 1 : -1; P.poly('#fff0a8', [736, 68, 736 + d * 230 * s, 34, 736 + d * 230 * s, 112, 736, 80]); P.g.restore(); }
+    /* a crab rides on the brick that the crane lifts, and waves with both hands */
+    const q = Math.abs(near(B, 207 * 16 + 957)) < 110 ? Math.sin(t / 5) * 3 : 0, x = 957; P.g.save(); P.g.translate(0, -85); P.oval(OUT, x, 156, 10, 6); P.oval('#e8603c', x, 156, 9, 5); P.R(OUT, x - 5, 147, 3, 5); P.R(OUT, x + 3, 147, 3, 5); P.R('#ffffff', x - 4, 148, 1, 2); P.R('#ffffff', x + 4, 148, 1, 2); for (const m of [-1, 1]) { P.ln('#e8603c', x + m * 8, 154, x + m * 14, 147 + q * m, 2); P.disc(OUT, x + m * 15, 145 + q * m, 4); P.disc('#ff8a5c', x + m * 15, 145 + q * m, 3); P.R(OUT, x + m * 15, 141 + q * m, 1, 4); } P.g.restore();
+  }
+  function shipHull(P, w, h) {   /* the boat he runs over: deck, planks, portholes, and the water at its side */
+    P.poly(OUT, [-10, -1, w + 12, -1, w + 2, h, 2, h]); P.poly('#b8643c', [-8, 0, w + 9, 0, w, h, 4, h]); P.R('#ffd8a0', -8, 0, w + 17, 2); P.R('#e8a868', -8, 2, w + 17, 4); P.R('#7a3c28', -6, 7, w + 13, 2); for (let y = 16; y < h; y += 8) P.R('rgba(60,20,20,.35)', -4, y, w + 8, 1); for (let x = 14; x < w - 6; x += 24) { P.disc(OUT, x, 18, 6); P.disc('#ffe08a', x, 18, 5); P.disc('#7ad0f4', x, 18, 3); P.R('#ffffff', x - 1, 16, 2, 1); } P.R('#ffffff', w / 2 - 25, 25, 50, 0);
+    for (let x = -8; x < w + 10; x += 16) { P.R(OUT, x + 2, -4, 11, 4); P.R('#e8a868', x + 3, -3, 9, 3); P.R('#ffe0b0', x + 3, -3, 9, 1); }
+    P.R('#5ab8e8', -8, 32, w + 18, h - 32); P.R('#d8f4ff', -8, 32, w + 18, 2); P.R('#2f74b8', -8, 40, w + 18, h - 40);
+  }
+  const pier = (P, w, h) => { P.R(OUT, -1, -1, w + 2, h + 1); for (let x = 0; x < w; x += 16) { const c = (x / 16) % 3 === 1 ? '#d89a5a' : '#c88848'; P.R(c, x, 0, 16, h); P.R(lit(c, 0.45), x, 0, 16, 2); P.R(lit(c, -0.35), x + 15, 2, 1, h - 2); P.R(lit(c, -0.35), x, h - 3, 16, 3); P.R(OUT, x + 3, 5, 2, 2); P.R(OUT, x + 11, 5, 2, 2); } };
+  const crate4 = (c, s) => (P, w, h) => { slab(P, 0, 0, w, h, c); P.R(lit(c, -0.25), 4, h - 13, w - 8, 9); if (s) P.text(s, (w - s.length * 4 + 1) / 2, h - 11, '#fff8ea'); };
+  const barrel = (P, w, h) => { for (let x = 0; x < w; x += 16) { P.round(OUT, x, -1, 16, h + 1); P.round('#c8703c', x + 1, 0, 14, h); P.R('#f0a868', x + 3, 0, 2, h); P.R('#8a94b0', x + 1, 3, 14, 2); P.R('#8a94b0', x + 1, h - 5, 14, 2); P.R('#ffd8a8', x + 1, 0, 14, 1); } };
+  const dress14 = [
+    { at: [108, 0, 158, 11], deco: true, m: [4, 0, 4, 0], paint: dinoPark, live: dinoLive },
+    { at: [112, 11, 113, 11], m: [2, 5, 2, 0], paint: slabs(DINO) }, { at: [114, 10, 115, 11], m: [2, 5, 2, 0], paint: slabs(DINO) }, { at: [116, 9, 118, 11], m: [2, 5, 2, 0], paint: slabs(DINO) },
+    { at: [119, 8, 127, 8], m: [2, 5, 2, 2], paint: slabs(DINO) }, { at: [130, 8, 138, 8], m: [2, 5, 2, 2], paint: slabs(DINO) }, { at: [139, 7, 140, 8], m: [2, 5, 2, 2], paint: slabs(DINO) }, { at: [141, 6, 142, 8], m: [2, 5, 2, 2], paint: slabs(DINO) },
+    { at: [143, 5, 149, 7], m: [2, 6, 90, 14], paint: dinoHead, live: dinoFace },
+    { at: [159, 0, 211, 11], deco: true, m: [6, 0, 6, 0], paint: station, live: trainLive },
+    { at: [163, 10, 169, 11], m: [2, 5, 2, 0], paint(P, w, h) { slab(P, 0, 0, w, 22, '#f0b83c'); P.R(OUT, 2, 22, w - 4, 5); P.big('BRICKS', 38, 6, '#8a4a1c', 1, true); } },
+    { at: [172, 8, 179, 8], m: [6, 5, 6, 0], paint(P, w, h) { P.round(OUT, -5, -1, w + 10, h + 2); P.round('#d8404a', -4, 0, w + 8, h); P.R('#ff9a8a', -2, 0, w + 4, 2); P.R('#8a2434', -4, h - 4, w + 8, 3); P.R('#ffe08a', -4, h - 6, w + 8, 1); for (let x = 4; x < w - 6; x += 16) { P.R(OUT, x - 1, -4, 11, 4); P.R('#d8404a', x, -3, 9, 3); P.R('#ff9a8a', x, -3, 9, 1); } } },
+    { at: [182, 10, 182, 11], m: [2, 5, 2, 0], paint: slabs('#3f8ad0') }, { at: [188, 10, 188, 11], m: [2, 5, 2, 0], paint: slabs('#3f8ad0') },
+    { at: [190, 6, 193, 6], m: [6, 5, 6, 0], paint: slabs('#d8404a') }, { at: [191, 10, 199, 11], m: [2, 2, 20, 0], paint: engine }, { at: [197, 9, 197, 9], m: [6, 4, 6, 1], paint: chimney },
+    { at: [207, 0, 282, 14], deco: true, m: [4, 0, 4, 0], paint: harbour, live: harbourLive },
+    { at: [215, 12, 223, 12], m: [1, 1, 1, 0], paint: pier }, { at: [238, 12, 257, 12], m: [1, 1, 1, 0], paint: pier }, { at: [227, 12, 234, 14], m: [12, 5, 14, 0], paint: shipHull },
+    { at: [241, 10, 242, 11], m: [2, 5, 2, 0], paint: crate4('#a868c8', 'FISH') }, { at: [249, 6, 256, 6], m: [8, 4, 8, 0], paint(P, w, h) { P.R(OUT, -7, -1, w + 14, h + 1); P.R('#5a6488', -6, 0, w + 12, h - 1); P.R('#c8d0e8', -6, 0, w + 12, 2); P.R('#3a4060', -6, h - 5, w + 12, 4); for (let x = -2; x < w; x += 12) P.R('#8a94b8', x, 5, 7, 4); } },
+    { at: [262, 11, 263, 11], m: [1, 1, 1, 0], paint: barrel }, { at: [266, 10, 267, 11], m: [2, 5, 2, 0], paint: crate4('#e8783c', 'HATS') }
+  ];
+
   /* ======================= 1-6 THE BUNNY PHOTO STUDIO: everybody say cheese ======================= */
   const soft = (P, x, y, w, h, fl) => { const m = x + w / 2; P.R(OUT, m - 1, y + h, 4, 190 - y - h); P.R('#8a88a4', m, y + h, 2, 190 - y - h); P.ln(OUT, m + 1, 172, m - 14, 191, 2); P.ln(OUT, m + 1, 172, m + 16, 191, 2); P.glow('#fff0d8', m, y + h / 2, 84, 0.75); P.R(OUT, x - 2, y - 2, w + 4, h + 4); P.R('#3a3450', x - 1, y - 1, w + 2, h + 2); P.R('#fff2dc', x + 1, y + 1, w - 2, h - 2); P.R('#ffffff', x + 4, y + 4, w - 8, h - 8); P.R('#e8d8d0', x + w / 2, y + 1, 1, h - 2); P.R('#e8d8d0', x + 1, y + h / 2, w - 2, 1); };
   function setRoll(P, x, y, w, art) {   /* a big painted paper roll on two stands */
@@ -1260,7 +1378,7 @@ window.KV_LOOKS.w01 = function (K) {
       layers: [{ p: 0.05, w: 800, y: -220, h: 330, paint: paperSky }, { p: 0.12, w: 700, y: 70, h: 124, paint: brickFar },
         { p: 0.28, w: 1000, y: 20, h: 174, paint: brickMain, live(P, x, t, W) { const X = x + (t * 0.7) % 1000; for (const o of [0, -1000]) for (let k = 0; k < 4; k++) { const q = X + o - k * 30; if (q < -40 || q > W + 10) continue; const c = ['#d8404a', '#f0b83c', '#3f8ad0', '#4aa85c'][k]; P.R(OUT, q - 1, 128, 29, 16); P.R(c, q, 129, 27, 13); P.R('rgba(255,255,255,.5)', q, 129, 27, 1); for (let z = 3; z < 24; z += 8) P.R('#c8ecfc', q + z, 132, 5, 5); P.R(OUT, q + 27, 138, 3, 2); if (k === 0) P.R('#fff0b0', q + 25, 137, 2, 3); } } },
         { p: 0.5, w: 900, y: 120, h: 74, paint: brickNear }],
-      tile: (P, t, tx, ty, i) => (t === 1 ? toyG : toyB)(P, 1, tx, ty, i), caps: ['#4fb052', '#a8e88a', '#2a6a3a', 5], under: { w: 512, paint: brickDrawers }, spring: ['#f0b83c', '#d8404a', '#3f8ad0']
+      tile: (P, t, tx, ty, i) => (t === 1 ? toyG : toyB)(P, 1, tx, ty, i), caps: ['#4fb052', '#a8e88a', '#2a6a3a', 5], dress: dress14, under: { w: 512, paint: brickDrawers }, spring: ['#f0b83c', '#d8404a', '#3f8ad0']
     },
     '1-6': {
       ground: '#6a5474', top: '#f0d0d8', brick: '#d8587a', sky: [[0, '#0e2430'], [1, '#54988c']], air: ['dust', '#ffffff', '#ffd8e4'],

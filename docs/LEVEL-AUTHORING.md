@@ -136,8 +136,23 @@ In the air, DOWN (↓ / S, a gamepad's down, the touch ▼ that shows beside JUM
 - `talk: [[col, 'WHO', 'what they say', seconds?], …]` — story bubbles (World 6, 2026-10-28): when Kinan passes that column the line shows as a subtitle at the bottom of the level picture (no recording; seconds default from the length, ≤ 8; text ≤ 140 letters). Once per visit; lines not said yet are dropped when a boss fight starts. 6-castle uses them (Shad on the radio, Kinan, Robo-Rex's growls).
   A 5th item is an optional fx (2026-10-29, docs/DAD-JOKES.md): `'wheeze'` (Dad starts a joke and can't finish it: his face doubled over and shaking in the subtitle, the breathy hee-hee-hee sound; put the punchline, said by someone else, as the next bubble at the SAME column), `'laugh'` (Mom cracks up) or `'walkoff'` (Mom: "Is that all you do, tell jokes?" and her face walks off; Dad's next bubble keeps going). Never in a boss level or on a line a kid needs. Bubbles that come together (within 3 columns) are a conversation: 5 at most (app/tests/unit/dad-lines.test.ts). Every story line can be skipped: a tap on the subtitle, Enter in a level, Esc on the map. `'hold'` (2026-11-04): Kinan stands still from the moment he reaches the bubble until it and the bubbles at the same column are said (a tap still skips them); for a line a kid must hear at a spot (Shad's note on the desk in 11-secret). Nothing else freezes: foes, music and the subtitles go on. `'now'` (2026-12-24, Christmas): how to do the thing right ahead; it takes the place of older talk at once, and he keeps running (never `'hold'` a child in the middle of a level).
 - `checkpoint: { col, row }` — the flag. A pit costs a heart and respawns here. No lives, no game over (pass A): the last heart restarts Kinan here (or at the spawn before he reaches it) with full hearts and his candles, and after 5 deaths in one spot Glitchy offers to show the way (a safe platform over the gap) — so a hard spot never stops a kid, but keep gaps honest.
+- `flags: [[col, row]]` — more checkpoints of the same kind, after the first one (2026-12-25). Put one wherever a fall would cost more than about 12 seconds, and one a few steps before every pit that comes after a long stretch.
+- `notes: { col, tune, end }` — a music mat on the floor (1-1): one pad of 2 columns for each letter of `tune` (`cdefgabCDEFG`); each pad plays its note when he runs over it, and `end` is the word shown when all were played.
+- `hot: { from, to, word, end }` — a pretend-lava rug on the floor between two columns (1-2): it never hurts; a foot on it says `word` and hops, and whoever crosses without touching it reads `end`.
 - `spawn: { col, row }` — the tile Kinan stands IN (feet rest on row + 1). Default `{ col: 2, row: 11 }`.
 - `goal: { col, row }` — the picket arch. When Kinan's middle crosses that column: a non-blocking **LEVEL CLEAR** banner, a 2-second victory lap (he can't be hurt), then back to the map (today: the title screen — the overworld map is not integrated yet). Exactly one per level.
+
+### 4.4b The first four levels (2026-12-25)
+1-1 to 1-4 were over in 11 to 17 seconds for a runner, so each got a new middle: a second verse of its own idea. A runner now needs about 30 seconds; the openings and endings are as they were, only further right. The new columns:
+
+| Level | New columns | What is there | Flags |
+|---|---|---|---|
+| 1-1 | 87–286 (200) | the closet, the top shelf of toys, the music mat, the big bed | 211, 284 |
+| 1-2 | 107–282 (176) | the blanket fort, THE FLOOR IS LAVA, the hall and stairs with the cubbyhole | 162, 264 |
+| 1-3 | 109–243 (135) | the tall cupboard over the mouse's kitchen, the dough, the birthday cake, the milk lake | 161, 211, 243 |
+| 1-4 | 107–282 (176) | the brick dinosaur, the brick train, the harbour | 153, 208, 282 |
+
+Their pictures lie in `looks/w01.js` (the `dress…b` lists and `dress14`, new look) and in `index.html` (`FUN_BACK` and `FUN_SKIN`, original look), both placed by column: **whoever moves a column in these levels moves them there too.** `app/tests/e2e/first-levels.spec.ts` runs all four with real keys and tries every jump of the new parts.
 
 ### 4.5 What the engine adds for you
 Flat run-out ground after the goal and a world wall at the very end; the §1.1 feel, §2 slopes and §3 camera (every authored level runs the new engine); the legacy HUD, hearts, the ☰ MENU (it is the pause), pets and Shad's checkpoint drop-in.
