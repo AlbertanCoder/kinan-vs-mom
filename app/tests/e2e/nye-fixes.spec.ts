@@ -58,3 +58,20 @@ test('nobody comes at him while he is still reading at the start', async ({ page
   });
   expect(lost).toEqual([]);
 });
+
+test.describe('a phone held sideways', () => {
+  test.use({ viewport: { width: 844, height: 390 }, hasTouch: true });
+  test('the ground sits above the buttons, and a thumb that stays on the arrow counts again after Glitchy asked', async ({ page }) => {
+    await page.evaluate(async () => { const w = window as Any, K = w.__k11; w.__nye.tough('easy'); await K.playLevel('ny-1'); });
+    const press = () => page.evaluate(() => {
+      const b = document.querySelector('#pad .dpad [data-k="right"]') as HTMLElement, r = b.getBoundingClientRect();
+      b.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, pointerType: 'touch', bubbles: true, cancelable: true, clientX: r.left + r.width * 0.6, clientY: r.top + r.height / 2 }));
+    });
+    await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 6, pointerType: 'touch' }))); await page.waitForTimeout(300); await press();
+    await page.waitForFunction(() => (window as Any).__nye.lift() > 25, null, { timeout: 15_000 });
+    await page.waitForFunction(() => !(document.getElementById('glitchyAsk') as HTMLElement).hidden, null, { timeout: 90_000 });
+    await page.waitForTimeout(500); const x0 = await page.evaluate(() => (window as Any).__nye.P().x);
+    await page.evaluate(() => (document.getElementById('glitchyNo') as HTMLElement).click());
+    await page.waitForFunction((x) => Math.abs((window as Any).__nye.P().x - x) > 12, x0, { timeout: 8_000 });
+  });
+});

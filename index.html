@@ -1187,8 +1187,8 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 @media (orientation:landscape) and (max-height:500px){.titlego.two:has(.xmasbtn+.nyebtn){grid-template-columns:1fr 1fr 1fr}.titlego.two .xmasbtn+.nyebtn{grid-column:auto}.titlego.two:has(.xmasbtn+.nyebtn) .modebtn .mico{display:none}}
 .nyfilm{position:fixed;inset:0;background:#05060f;z-index:5;display:grid;place-items:center;cursor:pointer}.nyfilm canvas{width:min(100vw,180vh);height:auto;max-height:100vh;image-rendering:pixelated;object-fit:contain}
 .nysub{position:absolute;left:50%;transform:translateX(-50%);bottom:max(4vh,env(safe-area-inset-bottom));width:max-content;max-width:min(760px,90vw);text-align:center;color:#fff;font-size:clamp(16px,3.4vh,24px);line-height:1.3;font-weight:700;background:rgba(10,12,34,.82);border-radius:10px;padding:8px 14px}.nysub:empty{display:none}.nysub b{color:#ffd84a}
-.pad.nyunder .dpad,.pad.nyunderr .acts{opacity:.22;transition:opacity .2s}.pad.nyshow .dpad{opacity:.16!important}.pad.nyshow .acts{opacity:.4!important}.pad.nyshow #powBtn{visibility:hidden}html.fill:has(.stage:is(.bosstalk,.bossmode) .bossline:not([hidden])) .keys{visibility:hidden}
-.nyfilm .nyskip{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));min-height:44px;font-size:15px}.nytap{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));color:#ffe9a8;background:rgba(10,12,34,.72);border-radius:8px;padding:6px 10px;font-size:14px;letter-spacing:.04em;pointer-events:none;animation:nytapgo .8s 4s forwards}@keyframes nytapgo{to{opacity:0}}
+.stage.nyeplay:has(#glitchyAsk:not([hidden]))~.pad{opacity:.12}.pad.nyunder .dpad,.pad.nyunderr .acts{opacity:.22;transition:opacity .2s}.pad.nyshow .dpad{opacity:.16!important}.pad.nyshow .acts{opacity:.4!important}.pad.nyshow #powBtn{visibility:hidden}html.fill:has(.stage:is(.bosstalk,.bossmode) .bossline:not([hidden])) .keys{visibility:hidden}
+.nyfilm .nyskip{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));min-height:44px;font-size:15px}.nytap{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));color:#ffe9a8;background:rgba(10,12,34,.72);border-radius:8px;padding:6px 10px;font-size:14px;letter-spacing:.04em;pointer-events:none;animation:nytapgo .8s 2.6s forwards}@keyframes nytapgo{to{opacity:0}}
 .stage.s2play.nyeplay.bossmode .bossbar{visibility:visible!important;opacity:1!important;display:block!important;left:8px!important;right:auto!important;width:auto!important;min-width:0!important;transform:none!important;margin:0!important;padding:4px 7px!important;top:8px!important;z-index:8}html:is(.sideways,.fill) .stage.s2play.nyeplay.bossmode .bossbar{top:calc(var(--hudh) + 9px)!important}.stage.s2play.nyeplay.bossmode .bossbar .bname{display:none}.stage.nyeplay.bossmode .bossbar .pip{width:20px!important;height:9px!important;flex:none!important}html:is(.sideways,.fill):not(.uprightplay):has(.pad:not([hidden])) .stage.s2play.nyeplay:is(.bossmode,.bosstalk) .bossline{max-width:calc(100% - 2 * (2 * clamp(80px,11vw,128px) + 32px))!important;font-size:14px!important}
 .stage.s2play.nyeplay .bossline{font-size:clamp(13px,2vw,19px)!important;padding:5px 12px}.stage.s2play.nyeplay .toast{font-size:clamp(13px,1.9vw,18px)!important}.stage.nyeplay:not(.bossmode):has(.bossline:not([hidden])) .toast{visibility:hidden}
 #owHost.nyemap .storysub,html.sideways #owHost.nyemap .storysub{font-size:clamp(14px,2.1vw,20px);padding:4px 12px}
@@ -11767,6 +11767,7 @@ function answerGlitchy(yes) {
 function closeGlitchyAsk() {
   glitchyOffer = null;
   const box = $('#glitchyAsk'); if (box) box.hidden = true;
+  if (L && isNye(L.levelId) && !el.pad.hidden) for (const k of ['left', 'right']) if (el.pad.querySelector('.dpad [data-k="' + k + '"].held')) actionDown(k);   /* a thumb that is still on the arrow counts again: he walked nowhere until he lifted it */
 }
 const arenaSpot = (sp) => !!(sp && L && L.arena && Math.abs(sp.x - L.arena.spotX) < HELP_SPOT);
 function glitchyShowWay(sp) {
@@ -23568,14 +23569,16 @@ function fitPicture() {
 }
 function draw() {
   if (document.documentElement.classList.contains('fill') !== picFills() || fitFor !== partyNow()) fitPicture();
-  if (VW === GW && VH === GH) { drawFrame(); return; }
+  const nyL = typeof nyeLift === 'function' ? nyeLift() : -1;   /* New Year's Eve on a phone held sideways: the picture slides up a little */
+  if (VW === GW && VH === GH && nyL < 0) { drawFrame(); return; }
   if (fitFor) { W = viewW = VW; H = viewH = VH; try { drawFrame(); } finally { W = viewW = GW; H = viewH = GH; } return; }
   if (morph || puzzle) { drawBoxed(); return; }
   const c0 = camX, y0 = camY;
-  camX = wideCam(c0); W = viewW = VW; H = viewH = VH - VT;
+  camX = wideCam(c0); W = viewW = VW; H = viewH = VH - VT + (nyL < 0 ? 0 : NYE_LOW);
   if (L && L.explorer) { camY = clamp(y0, 0, Math.max(0, L.rows * T - VH)); H = viewH = VH; }
   try {
-    if (!VT || L && L.explorer) drawFrame();
+    if (nyL >= 0) { ctx.save(); ctx.translate(0, -nyL); drawFrame(); ctx.restore(); }
+    else if (!VT || L && L.explorer) drawFrame();
     else {
       ctx.save(); ctx.translate(0, VT); drawFrame(); ctx.restore();
       const g = ctx.createLinearGradient(0, 0, 0, VT); g.addColorStop(0, 'rgba(8,10,28,.78)'); g.addColorStop(1, 'rgba(8,10,28,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VT);
@@ -34440,13 +34443,13 @@ function nyeUnlock(on) { nyeHere = !!on; store.set(NYE_KEY, on ? 1 : 0); }
 function nyeSeason(d) { d = d || new Date(); const m = d.getMonth(), day = d.getDate(); return nyeHere || store.get(NYE_KEY, 0) === 1 || (NYE_LIVE && ((m === 11 && day === 31) || (m === 0 && day <= 15))); }
 /* id, the place, the level's name, what the map says before, what it says after, the tag on the stage */
 const NYE_LEVELS = [
-  ['ny-1', 'SYDNEY', 'OPEN WIDE!', 'Supper for Tiny Chenoa. It is 7 AM at home, and almost midnight here', 'Tiny Chenoa ate three whole bites', 'SYDNEY (HOME: 7 AM)'],
-  ['ny-2', 'TAIPEI', 'MINTY FRESH', "Tiny Annie won't brush. She did IMPROVE the toothbrush", 'Tiny Annie: brushed. The toothbrush: still IMPROVED', 'TAIPEI (HOME: 10 AM)'],
-  ['ny-3', 'RIO', 'THE SEVENTH WAVE', 'Tiny Dad needs a bath. Tiny Dad found the mud', 'There was a clean kid under there', 'RIO (HOME: 9 PM)'],
-  ['ny-4', 'NEW YORK', 'THE TALLEST BLANKET FORT IN THE WORLD', 'Pyjamas for Tiny Shad. You need a PERMIT', 'Safety vest pyjamas. They shook hands on it', 'NEW YORK (HOME: 11 PM)'],
+  ['ny-1', 'SYDNEY', 'OPEN WIDE!', 'Supper for Tiny Chenoa. It is 7 AM at home, and almost midnight here', 'Tiny Chenoa ate three whole bites', 'SYDNEY · HOME: 7 AM'],
+  ['ny-2', 'TAIPEI', 'MINTY FRESH', "Tiny Annie won't brush. She did IMPROVE the toothbrush", 'Tiny Annie: brushed. The toothbrush: still IMPROVED', 'TAIPEI · HOME: 10 AM'],
+  ['ny-3', 'RIO', 'THE SEVENTH WAVE', 'Tiny Dad needs a bath. Tiny Dad found the mud', 'There was a clean kid under there', 'RIO · HOME: 9 PM'],
+  ['ny-4', 'NEW YORK', 'THE TALLEST BLANKET FORT IN THE WORLD', 'Pyjamas for Tiny Shad. You need a PERMIT', 'Safety vest pyjamas. They shook hands on it', 'NEW YORK · HOME: 11 PM'],
   ['ny-5', 'HOME', 'ONE MORE STORY', "Only Mom is left. She isn't tired. She has NEVER been tired", 'Asleep. Finally. Shhh', 'EDMONTON, ALMOST MIDNIGHT'],
   ['ny-6', 'ABOVE EDMONTON', "SOMEBODY ELSE'S MOM", 'She is looking for her two boys', 'Everybody is big again. Happy New Year!', 'ABOVE EDMONTON'],
-  ['ny-7', 'EDINBURGH', 'A GLASS OF WATER', "Tiny Grandma is at the very top, and she's thirsty. Don't spill!", 'She wanted a different cup', 'EDINBURGH (HOME: 6 PM)'],
+  ['ny-7', 'EDINBURGH', 'A GLASS OF WATER', "Tiny Grandma is at the very top, and she's thirsty. Don't spill!", 'She wanted a different cup', 'EDINBURGH · HOME: 6 PM'],
   ['ny-8', "LAGGY'S ROOM", 'TEN SECONDS AGO', "Laggy can't find his watch. Neither can the you from ten seconds ago", 'It was on his arm', "LAGGY'S ROOM, LATE"]
 ];
 const NYE_STOPS = ['ny-1', 'ny-2', 'ny-3', 'ny-7', 'ny-4', 'ny-5', 'ny-6', 'ny-8'];   /* the map's stops, in walking order */
@@ -35083,7 +35086,7 @@ T4.spark = {
       if (id === o.start) { nfBox('#e8ecf4', x - 10, y - 12, 20, 24); nfB('#1b1220', x - 5, y - 6, 3, 6); nfB('#1b1220', x + 2, y - 6, 3, 6); nfB('#1b1220', x - 2, y + 3, 4, 4); if (!Q && frame % 40 < 26) { nyBolt(x, y - 24, 1); } if (!Q && t.near) pzArrow(x, y - 34 + Math.sin(frame / 7) * 2, 'down', '#8ad0ff'); }
       else if ((o.cut || []).includes(id)) { for (let k = 0; k < 4; k++) nfB(['#ffd84a', '#ff5a5a', '#ffffff'][(k + (frame >> 2)) % 3], x + Math.cos(k * 1.6 + frame / 3) * 6 - 1, y + Math.sin(k * 1.6 + frame / 3) * 6 - 1, 3, 3); nfBox('#e8364b', x - 6, y - 24, 12, 12); pzT('X', x, y - 15, 7, '#ffffff', 'center', 0); }
       else if ((o.switches || []).includes(id)) { nfBox(t.sw[id] ? '#3fbf6a' : '#5a5470', x - 9, y - 9, 18, 18); nyBolt(x, y, 1); }
-      else if (outs > 1) { nfBox('#24406a', x - 6, y - 6, 12, 12); nfB('#8ad0ff', x - 3, y - 3, 6, 6); if (t.near && t.W.filter((w) => w.a === id && this.open(t, w)).length > 1) { const no = this.dead(t, this.next(t, id, true)), ok = Q && !!(input.jump || padIn.jump) !== no, w = no ? 'NO JUMP' : 'HOLD JUMP'; nfB('rgba(10,12,34,.82)', x - w.length * 3 - 4, y - 32, w.length * 6 + 8, 11); pzT(w, x, y - 24, 8, ok ? '#7be3a3' : no ? '#ffb0b0' : '#ffffff', 'center'); pzArrow(x, no ? y + 14 : y - 14, no ? 'down' : 'up', ok ? '#7be3a3' : '#ffd84a'); } }
+      else if (outs > 1) { nfBox('#24406a', x - 6, y - 6, 12, 12); nfB('#8ad0ff', x - 3, y - 3, 6, 6); if (t.near && t.W.filter((w) => w.a === id && this.open(t, w)).length > 1) { const no = this.dead(t, this.next(t, id, true)), ok = Q && !!(input.jump || padIn.jump) !== no, w = no ? 'LET GO' : 'HOLD JUMP'; nfB('rgba(10,12,34,.82)', x - w.length * 3 - 4, y - 32, w.length * 6 + 8, 11); pzT(w, x, y - 24, 8, ok ? '#7be3a3' : no ? '#ffb0b0' : '#ffffff', 'center'); pzArrow(x, no ? y + 14 : y - 14, no ? 'down' : 'up', ok ? '#7be3a3' : '#ffd84a'); } }
       else { nfB('#0a0f1e', x - 4, y - 4, 8, 8); nfB('#c9d2de', x - 3, y - 3, 6, 6); } }
     for (const k in (o.doors || {})) { const w = t.W[k], sh = !this.open(t, w), x = Math.round(t4X(t, lerp(w.p[0], w.q[0], 0.35)) - ox), y = Math.round(t4Y(t, lerp(w.p[1], w.q[1], 0.35))); if (sh) { nfBox('#e8364b', x - 5, y - 11, 10, 22); nfB('#ffffff', x - 3, y - 2, 6, 3); } else { nfBox('#3fbf6a', x - 5, y - 19, 10, 6); nfBox('#3fbf6a', x - 5, y + 13, 10, 6); } }
   },
@@ -35680,7 +35683,7 @@ XF.bed = {
         X.note++; if (X.note % 21 === 1) { const n = NY_LULLABY[Math.floor(X.note / 21) % NY_LULLABY.length]; if (n) { t4Snd(261.63 * Math.pow(2, (n + 12 - 60) / 12), 0.7, { type: 'sine', vol: 0.09 }); t4Snd(523.25 * Math.pow(2, (n + 12 - 60) / 12), 0.35, { type: 'triangle', vol: 0.03 }); } }
         const S = [[0.03, 1], [0.17, 2], [0.32, 3], [0.46, 4], [0.61, 5], [0.77, 6]]; while (X.said < 6 && X.u >= S[X.said][0]) { X.said++; arenaSay(A, 'ny_bed_s' + X.said); }
         if (X.u >= 1) { X.st = 'tuck'; X.t = 70; }
-      } else if (X.st === 'tuck') { P.vx = 0; P.vy = 0; P.y = f - P.h; if (--X.t <= 0) { L.nyAsleep = false; b.x = bed - b.w / 2; arenaHit(b, A, { x: bed, xf: true, word: '(TUCK, TUCK)' }); } }
+      } else if (X.st === 'tuck') { P.vx = 0; P.vy = 0; P.y = f - P.h; if (--X.t <= 0) { L.nyAsleep = false; b.x = bed - b.w / 2; arenaHit(b, A, { x: bed, xf: true, word: 'TUCK, TUCK' }); } }
     }
     for (const q of X.socks) { q.t++; if (q.t < 0) continue; if (q.land) { q.land++; continue; } const u = q.t / q.d; q.x = lerp(q.x0, q.x1, u); q.y = lerp(f - 40, f - 5, u) - Math.sin(u * Math.PI) * 62; if (u > 0.5 && !P.dead && overlap(P, { x: q.x - 6, y: q.y - 5, w: 12, h: 10 })) { hurt(q.x); q.gone = 1; } if (u >= 1) { q.land = 1; q.y = f - 5; dust(q.x, f, 3); } } X.socks = X.socks.filter((q) => !q.gone && !(q.land > 24));
   },
@@ -35707,7 +35710,7 @@ XF.bed = {
       return; }
     const x = Math.round(b.x + b.w / 2 - cx), y = Math.round(b.y + b.h), face = st === 'dash' ? -1 : st === 'floor' ? 1 : b.face || -1, im = st === 'dash' ? xStep(SP.tmWalk, SP.tmStand, Math.floor(frame / 4)) : xLive(SP.tmStand);
     ctx.save(); ctx.translate(x, y + (st === 'floor' ? 6 : 0)); ctx.scale(1.4 * face, 1.4); if (st === 'floor') { ctx.drawImage(outlined(im), 0, 0, 18, 16, -9, -17, 18, 16); nfB('#1b1220', -3, -4, 13, 5); nfB('#5b46a8', -2, -3, 11, 3); } else ctx.drawImage(outlined(im), -9, -im.height - 1); ctx.restore();
-    if (st === 'aim') nySock(x + face * 12, y - 36, X.k, frame / 9); if (st === 'floor' && frame % 160 < 60) pzT('(YAWN)', x, y - 38, 7, '#d8d0ff', 'center');
+    if (st === 'aim') nySock(x + face * 12, y - 36, X.k, frame / 9); if (st === 'floor' && frame % 160 < 60) pzT('YAWN...', x, y - 38, 7, '#d8d0ff', 'center');
     if (st === 'warn' || st === 'look') { const o = st === 'look' ? 1 : 0.3 + 0.4 * Math.abs(Math.sin(frame / 5)); ctx.fillStyle = 'rgba(255,216,90,' + (0.16 * o).toFixed(2) + ')'; ctx.beginPath(); ctx.moveTo(x, y - 24); ctx.lineTo(xfLo(A) - cx, f - 90); ctx.lineTo(xfLo(A) - cx, f); ctx.lineTo(x, y - 18); ctx.fill(); for (const d of [-4, 4]) { nfB('#1b1220', x + d - 3, y - 26, 6, 5); nfB(st === 'look' ? '#ff5a5a' : '#ffd84a', x + d - 2, y - 25, 4, 3); } }
   },
   front(A, cx) {
@@ -35721,7 +35724,7 @@ XF.bed = {
   },
   after(A) {   /* the way out waits for two quiet seconds: she sleeps, and holds on to his shirt. Then she comes along, asleep */
     const X = A.xf, b = A.boss; X.socks = []; X.marks = null; L.nyNight = 1; if (X.hold == null) { X.hold = 260; X.at = P.x; }
-    if (X.hold > 0) { X.hold--; A.wonT = Math.min(A.wonT, 40); L.nyAlone = true; L.nyAsleep = false; P.x = X.at; P.vx = 0; P.face = 1; P.inv = 0; b.x = this.bed(A) - b.w / 2; if (X.hold === 0) { L.nyAlone = false; L.nyAsleep = true; popIn(P.x + 6, P.y - 26, '(STILL HOLDING ON)', 90, '#d8d0ff'); SFX.heart(); } }
+    if (X.hold > 0) { X.hold--; A.wonT = Math.min(A.wonT, 40); L.nyAlone = true; L.nyAsleep = false; P.x = X.at; P.vx = 0; P.face = 1; P.inv = 0; b.x = this.bed(A) - b.w / 2; if (X.hold === 0) { L.nyAlone = false; L.nyAsleep = true; popIn(P.x + 6, P.y - 26, 'STILL HOLDING ON', 90, '#d8d0ff'); SFX.heart(); } }
   },
   info: (X) => ({ st: X.st, u: X.u, caught: X.caught, got: X.got, seen: X.seen }),
   bot(A) {
@@ -36006,7 +36009,7 @@ NYE_FILMS.opening = () => [
     for (let i = 0; i < 20; i++) { const h = 26 + (i * 47) % 58; nfB('#0c1030', i * 22, 240 - h, 21, h); for (let k = 0; k < h / 10 - 1; k++) for (let q = 0; q < 2; q++) if ((i * 3 + k * 5 + q * 7) % 4 < 2) nfB('#e8b84a', i * 22 + 4 + q * 8, 246 - h + k * 10, 4, 4); }
     const u = nfU(t, 0.2, 2.2), y = 214 - u * 140, x = 230 - u * 14; for (let i = 0; i < 22; i++) { ctx.globalAlpha = (1 - i / 22) * 0.7 * (1 - nfU(t, 2.2, 3)); nfB('#4dffa0', x + i * 0.35, y + i * 4, 2, 4); } ctx.globalAlpha = 1;
     const p = 1 + Math.sin(t * 6) * 0.12; glowDisc(x, y, 60 * p, 'rgba(77,255,160,.6)', 0.7); nfB('#eafff2', x - 2, y - 2, 5, 5); nfB('#4dffa0', x - 1, y - 4, 3, 9); nfB('#4dffa0', x - 4, y - 1, 9, 3);
-    pzT('NEW YEAR\'S EVE, EDMONTON', 14, 60, 14, '#ffffff', 'left'); if (t > 3.6 && t < 6) pzT('( IT MAKES NO SOUND )', 216, y + 24, 7, '#c6ffd8', 'center');
+    pzT('NEW YEAR\'S EVE, EDMONTON', 14, 60, 14, '#ffffff', 'left'); if (t > 3.6 && t < 6) pzT('IT MAKES NO SOUND', 216, y + 24, 7, '#c6ffd8', 'center');
   } },
   /* 2. the hats, and the clock that will not stop */
   { t: 8.4, at: [[0.2, 'no_2'], [2.2, () => { AudioSys.tone(880, 0.1, { type: 'square', vol: 0.12, slide: 440 }); }], [2.8, 'no_3'], [4.3, () => { for (let i = 0; i < 26; i++) AudioSys.tone(300 + (i % 2) * 90 + i * 12, 0.05, { type: 'square', vol: 0.05, at: i * 0.14 }); AudioSys.tone(160, 3.8, { type: 'sawtooth', vol: 0.05, slide: 620 }); }]], draw: (t) => {
@@ -36364,10 +36367,19 @@ function nyPlaces(k) {
   }
   return out;
 }
+/* the gaps: from the edge of the ground down to the water it is a dark hole, never a second pavement. Behind the blocks, the toys and everybody */
+function nyHoles() {
+  const ox = Math.round(camX); if (!L.s2) return;
+  for (const Z of L.s2.hazards) {
+    const x0 = Math.max(0, Z.x0 - ox), x1 = Math.min(W, Z.x1 - ox), top = Z.y0 + 6; if (x1 <= x0 || Z.look !== 'tide' || Z.soft) continue;
+    if (Z.nyLip === undefined) { const up = (c) => { let y = Math.min(ROWS - 1, Math.floor(Z.y0 / T)); while (y > -(L.up | 0) && tileAt(c, y - 1) === 1) y--; return tileAt(c, y) === 1 ? y * T : top - 14; }; Z.nyLip = Math.min(top - 6, Math.max(up(Math.floor(Z.x0 / T) - 1), up(Math.floor(Z.x1 / T)))); }
+    const y = Z.nyLip - 1, g = ctx.createLinearGradient(0, y, 0, y + 26); g.addColorStop(0, 'rgba(7,5,20,.62)'); g.addColorStop(1, 'rgba(7,5,20,.9)'); ctx.fillStyle = g; ctx.fillRect(x0, y, x1 - x0, top - y);
+  }
+}
 function nyProps(th) {   /* right before the blocks are drawn */
   const k = th.skyKey; if (L.nyPr === undefined) { L.nyPr = L.areas && NYSET[k] ? nyPlaces(k) : []; L.nyWarm = 0; } if (L.nyWarm < 60 && ++L.nyWarm % 30 === 0) nySkinPic(th.nysk[L.nyWarm / 30]);   /* (the next two grounds are painted in the first second, one at a time, never at a gate) */
   const z = P ? nyZone(Math.floor(P.x / T)) : 0; if (L.nyGz !== z) { L.nyGz = z; L.belowTh = null; }
-  const ox = Math.round(camX);
+  nyHoles(); const ox = Math.round(camX);
   for (const [x, y, n] of L.nyPr) { const X = x - ox, D = NYPROP[n]; if (X > W || X + D[0] < 0) continue; ctx.drawImage(picKeep('nyprop' + n + (th.dark ? 'd' : ''), D[0], D[1], () => { D[2](); ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = th.dark ? 'rgba(22,16,62,.30)' : 'rgba(120,110,160,.16)'; ctx.fillRect(0, 0, D[0], D[1]); ctx.globalCompositeOperation = 'source-over'; }), X, y - D[1]); }
 }
 /* the strip of street behind everybody's legs: joints, sand, grass or a painted line on it, no longer one flat colour */
@@ -36418,7 +36430,7 @@ const NYPLACE = {
     },
     () => {   /* the alley: signs over signs */
       nySky(['#0c1030', '#2a2a72', '#a03a7a'], 20); nyCity(0.05, 40, '#1c1c50', 178, 90, 5);
-      s2bgRep(nyFar(0.14), 104, (x, k) => { nfB('#2a2350', x, 26 + s2bgH(k, 3) * 10, 92, 170); nfB('#372e66', x, 26 + s2bgH(k, 3) * 10, 92, 3); for (let r = 0; r < 5; r++) for (let q = 0; q < 3; q++) { const X = x + 8 + q * 28, Y = 40 + r * 28 + s2bgH(k, 3) * 10; nfB('#171236', X, Y, 18, 16); nyLight(X + 2, Y + 2, 14, 12, s2bgH(k * 3 + r * 5 + q, 3) > 0); if ((q + r + k + 90) % 4 === 0) { nfB('#8a94b0', X + 2, Y + 17, 13, 7); nfB('#5a6484', X + 5, Y + 19, 6, 3); } }
+      s2bgRep(nyFar(0.14), 104, (x, k) => { nfB('#2a2350', x, 26 + s2bgH(k, 3) * 10, 92, 170); nfB('#372e66', x, 26 + s2bgH(k, 3) * 10, 92, 3); for (let r = 0; r < 5; r++) for (let q = 0; q < 3; q++) { const X = x + 8 + q * 28, Y = 40 + r * 28 + s2bgH(k, 3) * 10; nfB('#171236', X, Y, 18, 16); nyLight(X + 2, Y + 2, 14, 12, s2bgH(k * 3 + r * 5 + q, 3) > 0); if ((q + r + k + 90) % 4 === 0) { nfB('#8a94b0', X + 2, Y + 17, 13, 7); nfB('#5a6484', X + 5, Y + 19, 6, 3); } } nfB('rgba(30,22,74,.36)', x, 26 + s2bgH(k, 3) * 10, 92, 170);   /* (the windows a little dimmer than whoever walks in front of them) */
         const c = ['#ff5a8a', '#5ae0ff', '#ffd84a', '#7be3a3'][s2bgH(k, 4)], on = (Math.floor(frame / 30) + k) % 7 > 0, X = x + 84; nfB('#171236', X, 50, 24, 84); ctx.globalAlpha = on ? 1 : 0.55; for (const [a, b, w, h] of [[2, 52, 20, 2], [2, 130, 20, 2], [2, 52, 2, 80], [20, 52, 2, 80]]) nfB(c, X + a, b, w, h); const m = s2bgH(k, 3); if (m === 0) { nfB(c, X + 6, 62, 12, 9); nfB(c, X + 7, 71, 4, 6); nfB(c, X + 13, 71, 4, 6); } else if (m === 1) { nyPoly(c, X + 6, 62, X + 18, 62, X + 16, 78, X + 8, 78); nfB('#171236', X + 9, 73, 2, 2); nfB('#171236', X + 13, 71, 2, 2); } else nyStar(X + 12, 70, 7, c); for (let i = 0; i < 3; i++) nfB(c, X + 7, 90 + i * 12, 10, 6); ctx.globalAlpha = 1; });
       nyString(40, 0.2, 12); s2bgRep(nyFar(0.26), 130, (x) => { for (let i = 0; i < 3; i++) { const q = (frame * 0.4 + i * 20) % 60; ctx.fillStyle = 'rgba(255,255,255,' + (0.2 * (1 - q / 60)).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(x + 40 + Math.sin(q / 9 + i) * 4, 160 - q, 5 + q / 8, 0, 6.284); ctx.fill(); } nfB('#241a3a', x + 24, 158, 34, 24); nfB('#e8364b', x + 20, 150, 42, 8); for (let i = 0; i < 3; i++) { nfB('#c9a06a', x + 28 + i * 10, 162, 8, 5); nfB('#f4efe4', x + 29 + i * 10, 160, 6, 2); } });
     },
@@ -36632,7 +36644,7 @@ T4.show = {
     else if (t.st === 'lit') { const m = t.pads8[t.i], me = P.rideM === m; if (me && t.air > 4 || t.c > 240) { this.go(t); return; } if (t.c % 46 === 20) this.far(t); t.air = P.onGround ? 0 : t.air + 1; }
     else if (t.st === 'sky') { const [, , d] = FW_SHOW[t.i]; if (!t.popped && t.c >= t.boomAt) { t.popped = true; if (t.pop1) this.pop(t, t.pop1); if (t.i === 0) s2Say('THE MOTHERBOARD', '...Oh.', 0); if (FW_SHOW[t.i][0] === 'laggy') s2Say('LAGGY', 'That one was MINE! MOM! I was ON TIME!', 0); } if (t.c >= d) { if (++t.i >= N) { t.st = 'last'; t.c = 0; this.song(); } else { t.st = 'lit'; t.c = 0; t.air = 0; t4Snd(660 + t.i * 40, 0.1, { type: 'triangle', vol: 0.12 }); } } }
     else if (t.st === 'over') { if (t.c % 38 === 4 && t.total < 9000) this.far(t); }
-    else if (t.st === 'last') { if (t.c === 60 || t.c === 120 || t.c === 180) this.far(t); if (t.c === 262) { FW_WHO.all(); } if (t.c === 372) { FW.write('HAPPY NEW YEAR', FW_MID(), 52, 4, 'gold', 420); FW.write('2027', FW_MID(), 88, 6, 'pink', 420); FW.snd('crackle'); } if (t.c === 520) { t4Snd(420, 0.5, { type: 'sine', vol: 0.09, slide: 250 }); popIn(P.x, P.y - 30, '(a small yawn)', 90, '#d8d0ff'); } if (t.c === 610) { t.st = 'over'; t.done = true; Story.q.length = 0; if (!L.cleared) levelClear('🎆 <b>HAPPY NEW YEAR!</b>'); } }
+    else if (t.st === 'last') { if (t.c === 60 || t.c === 120 || t.c === 180) this.far(t); if (t.c === 262) { FW_WHO.all(); } if (t.c === 372) { FW.write('HAPPY NEW YEAR', FW_MID(), 52, 4, 'gold', 420); FW.write('2027', FW_MID(), 88, 6, 'pink', 420); FW.snd('crackle'); } if (t.c === 520) { t4Snd(420, 0.5, { type: 'sine', vol: 0.09, slide: 250 }); popIn(P.x, P.y - 30, 'a small yawn', 90, '#d8d0ff'); } if (t.c === 610) { t.st = 'over'; t.done = true; Story.q.length = 0; if (!L.cleared) levelClear('🎆 <b>HAPPY NEW YEAR!</b>'); } }
   },
   far(t) { const c = FW.names[(t.total >> 3) % 9], x = 40 + (t.total * 67) % 352, y = 58 + (t.total * 31) % 50; FW.ball(x, y, 20, c, { n: 34 }); FW.glow(x, y, 18, c, 0.18); if (t.c % 92 === 20) FW.snd('pop'); },   /* somebody else's, far away over the city */
   song() { const at0 = 0.1; let at = at0; for (const [n, b] of [[76, 1], [72, 1.2], [69, 0.7], [69, 1], [67, 1]]) { for (const [k, v] of [[0, 0.13], [-12, 0.07], [4, 0.05]]) AudioSys.tone(440 * Math.pow(2, (n + k - 69) / 12), b * 0.95, { type: 'triangle', vol: v, at: at }); at += b * 0.87; } for (const k of [84, 72, 64, 60, 48]) AudioSys.tone(440 * Math.pow(2, (k - 69) / 12), 3.2, { type: 'triangle', vol: 0.12, at: at }); },   /* the last line of Auld Lang Syne; its last high note is when they all go up together (262 frames) */
@@ -36722,7 +36734,7 @@ NYE_FILMS.ending = () => {
     /* 3. the story. Nothing happens here except the two of them */
     { t: 28, fade: 1.2, at: [[1, () => tune(0)], [2.4, 'ne_4'], [6.6, 'ne_5'], [8.8, 'ne_6'], [12.4, 'ne_7'], [15, 'ne_8'], [17, 'ne_9'], [19, 'ne_10'], [21.2, 'ne_11'], [24.2, 'ne_12']], draw: (t) => {
       const zoom = 1 + nfU(t, 3, 24) * 0.34; ctx.save(); ctx.translate(330, 170); ctx.scale(zoom, zoom); ctx.translate(-330 - nfU(t, 3, 24) * 14, -170 + nfU(t, 3, 24) * 6);
-      nfBedroom(nfU(t, 0, 4)); const br = Math.sin(t * 1.5) * 0.9; nfMomSit(322, 175, { f: 1, shut: t > 26 || t % 4.3 < 0.13 }); nfBed({ breath: br, shut: t % 5 > 4.75 || t > 23.6 || t > 14 && t % 3 > 2.4 }); { nfB('#1b1220', 338, 163 + br, 22, 7); nfB('#4a3f8a', 339, 164 + br, 13, 5); nfB('#e8b088', 352, 164 + br, 7, 5); } ctx.restore();
+      nfBedroom(nfU(t, 0, 4)); const br = Math.sin(t * 1.5) * 0.9; nfMomSit(322, 175, { f: 1, shut: t > 26 || t % 4.3 < 0.13 }); nfBed({ breath: br, shut: t % 5 > 4.75 || t > 23.6 || t > 14 && t % 3 > 2.4 }); ctx.restore();
       const v = ctx.createRadialGradient(330, 150, 70, 330, 150, 330); v.addColorStop(0, 'rgba(5,6,24,0)'); v.addColorStop(1, 'rgba(5,6,24,.72)'); ctx.fillStyle = v; ctx.fillRect(0, 0, 432, 240);
     } },
     /* 4. she kisses him good night and turns off the light. Black */
@@ -36740,16 +36752,55 @@ NYE_FILMS.ending = () => {
     } },
     /* 6. the next morning: the fridge */
     { t: 13, fade: 0.7, music: 'nyemap', at: [[1, 'ne_13'], [4, 'ne_14'], [7, 'ne_15'], [10.5, () => SFX.gift()]], draw: (t) => {
-      nfB('#e8d8b8', 0, 0, 432, 186); for (let i = 0; i < 18; i++) nfB('#e0cea8', i * 24, 0, 12, 186); nfB('#b98a5a', 0, 186, 432, 54); for (let i = 0; i < 8; i++) nfB('#a87a4c', i * 56, 186, 2, 54); nfBox('#8fd0ff', 26, 34, 70, 56); nfB('#ffffff', 58, 34, 4, 56); nfB('#fff0a8', 72, 42, 14, 14); nfBox('#c98a54', 14, 128, 118, 60); nfB('#e8b078', 14, 128, 118, 6);
-      nfBox('#eef2f8', 170, 26, 92, 170); nfB('#ffffff', 173, 28, 6, 166); nfB('#b8c2d2', 170, 86, 92, 3); nfBox('#8a94a8', 248, 48, 4, 26); nfBox('#8a94a8', 248, 100, 4, 40); nfBox('#f4f0e2', 186, 102, 44, 34); nfB('#e8364b', 194, 112, 7, 14); nfB('#5a4a8a', 205, 108, 9, 18);
-      const k = nfU(t, 10.4, 11.3); if (k > 0) { glowDisc(216, 60, 30 * k, 'rgba(255,220,90,.9)', 0.6 * k); nyStar(216, 60, 15 + (1 - k) * 12); } nfBig(SP.mStand, 292, 226, 2.4, -1); nfBig(SP.dStand, 64, 226, 2.4, 1, t > 1 && t < 3.4 ? Math.abs(Math.sin(t * 9)) * 4 : 0); nfBig(SP.sStand, 124, 226, 2.4, 1, t > 4 ? Math.abs(Math.sin(t * 6)) * 4 : 0); { nfB('#6fc8ff', 113, 192, 22, 20); for (let i = 0; i < 6; i++) nfB('#ffffff', 115 + (i * 7) % 18, 195 + (i % 3) * 6, 2, 2); }
+      nfKitchen(t);
+      const k = nfU(t, 10.4, 11.3); if (k > 0) { glowDisc(216, 60, 30 * k, 'rgba(255,220,90,.9)', 0.6 * k); nyStar(216, 60, 15 + (1 - k) * 12); } nfBig(SP.mStand, 292, 226, 2.4, -1); nfBig(SP.dStand, 54, 222, 2.4, 1, t > 1 && t < 3.4 ? Math.abs(Math.sin(t * 9)) * 4 : 0); nfBig(nfPyjamas(), 158, 226, 2.4, 1, t > 4 ? Math.abs(Math.sin(t * 6)) * 4 : 0);
+      nfBreakfast(t);
       nfBig(SP.kStand, 352, 226, 2.4, -1, Math.abs(Math.sin(t * 4)) * 2); { if (k <= 0) nyStar(nfM(279, 216, nfU(t, 9.8, 10.4)), nfM(200, 60, nfU(t, 9.8, 10.4)), 5 + 5 * nfU(t, 9.8, 10.4)); }
     } },
-    { t: 6, fade: 0.8, draw: (t) => { nfSky(['#070a24', '#141a48', '#3a2a6a']); for (let i = 0; i < 70; i++) nfB('#cfd8ff', (i * 67) % 432, (i * 41) % 190, 1, 1); nfTitle('KINAN VS MOM', 'HAPPY NEW YEAR!', "PAST MOM'S BEDTIME", nfU(t, 0.3, 1.4)); } }
+    { t: 6, fade: 0.8, draw: (t) => { nfSky(['#070a24', '#141a48', '#3a2a6a']); for (let i = 0; i < 70; i++) nfB('#cfd8ff', (i * 67) % 432, (i * 41) % 190, 1, 1); nfTitle('KINAN VS MOM', 'HAPPY NEW YEAR!', "PAST MOM'S BEDTIME", nfU(t, 0.3, 1.4)); nfGoodbye(t); } }
   ];
 };
-/* Mom, full size, with him asleep over her shoulder: his head on it, his legs over her arm */
-function nfMomCarry(x, y, s, f, walk) { const im = walk && Math.floor(frame / 9) % 2 ? SP.mWalk : SP.mStand, k = nyeShut('k'), H = im.height; nfAt(x, y - (walk ? Math.abs(Math.sin(frame / 9 * 1.57)) * 2 : 0), s, () => { ctx.scale(f, 1); const p = outlined(k); ctx.save(); ctx.translate(9, -H + 6); ctx.rotate(-0.16); ctx.drawImage(p, 0, 0, p.width, p.height, -9, -3, p.width, p.height); ctx.restore(); ctx.drawImage(outlined(im), -9, -H - 1); nfB('#1b1220', 1, -H + 14, 12, 5); nfB('#4a3f8a', 2, -H + 15, 6, 3); nfB('#e8b088', 8, -H + 15, 4, 3); }); }
+/* Mom, full size, with him asleep up on her shoulder: his head beside hers, his feet well off the floor, her arm around him */
+function nfMomCarry(x, y, s, f, walk) {
+  const step = walk && Math.floor(frame / 9) % 2, im = step ? SP.mWalk : SP.mStand, k = outlined(nyeShut('k')), H = im.height;
+  nfAt(x, y - (walk ? Math.abs(Math.sin(frame / 9 * 1.57)) * 2 : 0), s, () => {
+    ctx.scale(f, 1); ctx.drawImage(outlined(im), -9, -H - 1);
+    ctx.save(); ctx.translate(6, -H + 4.5 + (step ? 0.5 : 0)); ctx.rotate(-0.42); ctx.scale(0.7, 0.7); ctx.drawImage(k, -9, -7); ctx.restore();
+    ctx.save(); ctx.translate(-3, -H + 12); ctx.rotate(-0.2); nfB('#1b1220', -1, -1, 13, 4.4); nfB('#5b46a8', 0, 0, 8.6, 2.4); nfB('#e8b088', 8.6, 0, 2.6, 2.4); ctx.restore();
+  });
+}
+/* Shad in the new pyjamas: the vest's yellow stripes on blue flannel, from the neck down */
+function nfPyjamas() {
+  if (nyShutPic.pj) return nyShutPic.pj; const im = SP.sStand, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'), B = (q, x, y, w, h) => { g.fillStyle = q; g.fillRect(x, y, w, h); }; g.drawImage(im, 0, 0);
+  g.globalCompositeOperation = 'source-atop'; const n = Math.round(im.height * 0.5), e = im.height - 2; B('#6fc0f0', 0, n, im.width, e - n); for (let y = n; y < e; y++) for (let x = 0; x < im.width; x++) if ((x * 3 + y * 5) % 11 === 0) B('#e8f6ff', x, y, 1, 1); B('#c6f03a', 0, n + 3, im.width, 1); B('#3f86c4', 7, n + 5, 2, e - n - 5); B('#3f86c4', 0, n, im.width, 1); g.globalCompositeOperation = 'source-over'; return (nyShutPic.pj = c);
+}
+/* the kitchen, New Year's morning: sun through the curtains, last night's paper chain, too much on the fridge */
+function nfKitchen(t) {
+  nfB('#f0dcb4', 0, 0, 432, 150); for (let i = 0; i < 18; i++) nfB('#e8d2a4', i * 24, 0, 12, 150); nfB('#8fb8b0', 0, 128, 432, 58); for (let y = 0; y < 3; y++) for (let x = 0; x < 28; x++) nfB((x + y) % 2 ? '#a4cac2' : '#98c0b8', x * 16 + 1, 131 + y * 16, 14, 14); nfB('#6a4a34', 0, 126, 432, 3); nfB('#6a4a34', 0, 178, 432, 8); nfB('#b98a5a', 0, 186, 432, 54); for (let r = 0; r < 4; r++) { nfB('#a4764a', 0, 186 + r * 14, 432, 1); for (let i = 0; i < 8; i++) nfB('#a4764a', i * 60 + (r % 2) * 30, 186 + r * 14, 1, 14); }
+  /* the window */
+  nfBox('#ffffff', 22, 24, 92, 72); nfB('#a8dcff', 27, 29, 82, 62); nfB('#d8f0ff', 27, 60, 82, 31); glowDisc(88, 46, 26, 'rgba(255,236,150,.9)', 0.9); nfB('#fff0a8', 82, 40, 12, 12); for (let i = 0; i < 6; i++) { const h = 12 + (i * 37) % 17; nfB('#b8c8e0', 27 + i * 14, 85 - h, 12, h); } nfB('#ffffff', 27, 84, 82, 7); nfB('#ffffff', 66, 29, 4, 62); nfB('#ffffff', 27, 57, 82, 3); for (const x of [15, 107]) { nfBox('#e86a5a', x, 18, 14, 84); for (let y = 0; y < 5; y++) nfB('#ffffff', x + 2 + (y % 2) * 5, 26 + y * 15, 4, 4); } nfBox('#8a5c3a', 10, 14, 116, 5);
+  ctx.fillStyle = 'rgba(255,240,170,.16)'; ctx.beginPath(); ctx.moveTo(27, 91); ctx.lineTo(109, 91); ctx.lineTo(236, 240); ctx.lineTo(96, 240); ctx.fill();
+  /* last night's paper chain, coming down at one end */
+  for (let i = 0; i < 17; i++) { const x = 268 + i * 10, y = 12 + Math.sin(i / 16 * 3.1416) * 16 + (i > 13 ? (i - 13) * 9 : 0); nfBox(['#e8364b', '#ffd84a', '#4a90d8', '#7be3a3'][i % 4], x, y, 7, 6); }
+  /* a shelf with cups, and the clock (it goes forward) */
+  nfBox('#8a5c3a', 290, 78, 104, 6); [['#e8364b', 300], ['#4a90d8', 322], ['#ffd84a', 344]].forEach(([c, x]) => { nfBox(c, x, 66, 12, 12); nfB('#1b1220', x + 13, 69, 3, 6); }); nfBox('#7aa05a', 372, 58, 4, 20); nfBox('#7aa05a', 366, 62, 6, 5); nfBox('#c87a4a', 367, 70, 15, 8); nyeClock(402, 46, 15, 545 + t);
+  /* the fridge: a drawing, a photo, a list with three ticks on it */
+  nfBox('#eef2f8', 168, 26, 96, 170); nfB('#ffffff', 171, 28, 7, 166); nfB('#cdd6e4', 256, 28, 6, 166); nfB('#b8c2d2', 168, 86, 96, 3); nfBox('#8a94a8', 250, 48, 4, 26); nfBox('#8a94a8', 250, 100, 4, 40); nfB('#4a4a5a', 172, 194, 88, 4);
+  nfBox('#f4f0e2', 180, 100, 46, 36); nfB('#8fd0ff', 182, 102, 42, 12); nfB('#7be3a3', 182, 126, 42, 8); nfB('#e8364b', 190, 112, 7, 14); nfB('#ffcfa0', 191, 108, 5, 5); nfB('#5a4a8a', 202, 107, 9, 19); nfB('#8a5a3a', 203, 103, 7, 5); nfB('#ffd84a', 215, 103, 6, 6); nfB('#e8364b', 201, 98, 4, 4);
+  nfBox('#ffffff', 232, 112, 15, 20); for (let i = 0; i < 3; i++) { nfB('#1fae54', 234, 116 + i * 5, 3, 3); nfB('#9aa4b4', 239, 117 + i * 5, 6, 1); } nfB('#4a90d8', 237, 110, 4, 4); for (const [c, x, y] of [['#ffd84a', 184, 146], ['#7be3a3', 196, 150], ['#e8364b', 208, 145], ['#5b46a8', 222, 151]]) nfBox(c, x, y, 5, 5);
+}
+/* the table in front of them: pancakes, a jug, cups that steam, one party hat too many */
+function nfBreakfast(t) {
+  nfB('rgba(0,0,0,.18)', 4, 234, 126, 6); nfBox('#a86a3c', 2, 206, 130, 9); nfB('#d8955a', 2, 206, 130, 3); nfBox('#8a5430', 12, 215, 9, 26); nfBox('#8a5430', 114, 215, 9, 26);
+  nfBox('#f4f1e8', 72, 202, 34, 4); for (let i = 0; i < 4; i++) nfBox(i % 2 ? '#e8b060' : '#d89a48', 76, 197 - i * 4, 26, 4); nfB('#a8501e', 80, 183, 18, 2); nfB('#a8501e', 82, 185, 3, 6); nfB('#fff0a8', 86, 181, 6, 3);
+  for (const [c, x] of [['#e8364b', 26], ['#4a90d8', 112]]) { nfBox(c, x, 195, 11, 11); nfB('#1b1220', x + 12, 198, 3, 5); for (let i = 0; i < 3; i++) { const u = (t * 0.5 + i / 3) % 1; nfB('rgba(255,255,255,' + (0.6 * (1 - u)).toFixed(2) + ')', x + 4 + Math.sin(t * 2 + i * 2) * 2, 192 - u * 14, 2, 3); } }
+  
+}
+/* the last picture: all of them, and the biggest one asleep behind */
+function nfGoodbye(t) {
+  const u = nfU(t, 0.8, 2.2), y = 232 + (1 - nfE(u)) * 70, br = Math.sin(t * 1.4) * 1.5; ctx.fillStyle = '#0a0a18'; ctx.beginPath(); ctx.ellipse(216, y + 6, 172, 62 + br, 0, Math.PI, 6.2832); ctx.fill(); for (const d of [0, 1]) nyPoly('#0a0a18', 84 + d * 44, y - 38 - br, 92 + d * 44, y - 70 - br, 110 + d * 44, y - 42 - br); ctx.strokeStyle = '#ffd23a'; ctx.lineWidth = 2; for (const x of [98, 134]) { ctx.beginPath(); ctx.arc(x, y - 26 - br, 7, 0.3, 2.84); ctx.stroke(); } nyPoly('#ff9ab0', 113, y - 18 - br, 121, y - 18 - br, 117, y - 13 - br); nyZ(152, y - 62, frame, '#ffffff');
+  nfB('#10122c', 0, y, 432, 60); [['tg', 60], ['d', 172], ['c', 206], ['m', 240], ['k', 274], ['annie', 308], ['s', 342]].forEach(([k, x], i) => { const im = SP[k === 'tg' ? 'gStand' : k + 'Stand']; if (im) nfBig(im, x, y + 3, 1.7, x < 216 ? 1 : -1, Math.max(0, Math.sin(t * 5 - i * 0.7)) * 5 * nfU(t, 2.2, 3)); });
+}
 /* the hooks the engine calls (one of each) */
 function nyeBuild(a, base, s2) { void a; void base; const tw = s2 && s2.tw; void tw; }
 /* somebody is short of hearts: Laggy brings one. He is always four seconds late */
@@ -36762,19 +36813,30 @@ function nyeLateTick() {
   if (q.t > 380) nyLate = null;
 }
 function nyeLateDraw() { const q = nyLate; if (!q || q.t < 240) return; const k = Math.min(1, (q.t - 240) / 14, (380 - q.t) / 14); nyeDoor(Math.round(q.x - camX), q.y + 22, 44, k); if (k > 0.6) nyeLaggy(Math.round(q.x - camX), q.y + 20, { face: -P.face }); }
+/* the last fight's bell and door stand at the two ends, under the buttons: -1 left, 1 right, 0 neither. Those buttons go faint while it is the place to go */
+function nyeGoalAt() { const A = L.arena, B = A && A.state === 'fight' && A.xf && A.xf.bell; return B ? (B.st === 'wait' ? B.s : -B.s) : 0; }
 /* a phone held sideways: the cross and the buttons lie on the picture, so they go faint while he is under them */
 function nyePads() {
   const el1 = el.pad; if (!el1 || el1.hidden || !document.documentElement.classList.contains('sideways')) { if (nyePads.on) { nyePads.on = 0; el1 && el1.classList.remove('nyunder', 'nyunderr', 'nyshow'); } return; }
-  const c = el.stage.querySelector('canvas'), r = c && c.getBoundingClientRect(); if (!r || !(r.width > 0)) return; const u = (P.x + P.w / 2 - eyeL()) / VW, v = (P.y + P.h - camY) / H, x = r.left + u * r.width, y = r.top + v * r.height;
+  const c = el.stage.querySelector('canvas'), r = c && c.getBoundingClientRect(); if (!r || !(r.width > 0)) return; const u = (P.x + P.w / 2 - eyeL()) / VW, v = (P.y + P.h - camY - nyeLiftY) / H, x = r.left + u * r.width, y = r.top + v * r.height;
   { const t = L && L.nyShow; el1.classList.toggle('nyshow', !!(t && t.st !== 'far')); }   /* the fireworks: only a faint JUMP and arrows, the family is standing there */
-  for (const [q, k] of [['.dpad', 'nyunder'], ['.acts', 'nyunderr']]) { const z = el1.querySelector(q), b = z && z.getBoundingClientRect(); el1.classList.toggle(k, !!(k === 'nyunderr' && L.arena && L.arena.state === 'fight' && L.arena.xf && L.arena.xf.bell && L.arena.xf.bell.st === 'open' && L.arena.xf.bell.s < 0) || !!(b && b.width > 0 && x > b.left - 14 && x < b.right + 14 && y > b.top - 6)); } nyePads.on = 1;
+  for (const [q, k] of [['.dpad', 'nyunder'], ['.acts', 'nyunderr']]) { const z = el1.querySelector(q), b = z && z.getBoundingClientRect(); el1.classList.toggle(k, nyeGoalAt() === (k === 'nyunder' ? -1 : 1) || !!(b && b.width > 0 && x > b.left - 14 && x < b.right + 14 && y > b.top - 6)); } nyePads.on = 1;
+}
+/* ...and the picture slides up, as on a tablet: more earth and water below, so the buttons lie on the ground and not on what is coming. Only the picture: the game's own camera stays as it is.
+   -1: not here. Never so far that he goes behind the top bar; less in a big room (her face is up there), not at the fireworks */
+let nyeLiftY = 0;
+const NYE_LOW = 34;
+function nyeLift() {
+  if (!L || !P || !isNye(L.levelId) || VT || L.explorer || builder || morph || puzzle || !el.pad || el.pad.hidden || !document.documentElement.classList.contains('sideways')) { nyeLiftY = 0; return -1; }
+  const A = L.arena, big = A && A.state !== 'wait' && A.state !== 'open', want = L.nyShow || pzNow() ? 0 : clamp(P.y + P.h - camY - 72, 0, big ? (A.K.xf === 'mother' ? 11 : 16) : NYE_LOW); if (L.nyLiftOn !== 1) { L.nyLiftOn = 1; nyeLiftY = want; }
+  nyeLiftY += (want - nyeLiftY) * 0.1; if (Math.abs(want - nyeLiftY) < 0.6) nyeLiftY = want; return Math.round(nyeLiftY);
 }
 /* on such a phone he stands a little left of the middle: what comes next is not under JUMP */
 const nyeShift = () => (L && nyePads.on && isNye(L.levelId) ? 48 : 0);
 /* nobody walks up to him while he is still reading: at the start of a level they wait for his first few steps */
 function nyeWait() { if (L.nyGo) return; if (!L.nyWait) L.nyWait = { x: P.x, f: foes.map((f) => [f, f.x, f.y]) }; if (Math.abs(P.x - L.nyWait.x) > 40) { L.nyGo = 1; L.nyWait = null; return; } for (const [f, x, y] of L.nyWait.f) if (Math.abs(x - P.x) < 640) { f.x = x; f.y = y; } }
 function nyeTick() { if (!L || !isNye(L.levelId)) return; nyeWait(); if (frame % 8 === 0) nyePads(); nyeRideTick(); nyeLookTick(); nyeLateTick(); }
-function nyeDraw() { if (L && isNye(L.levelId)) nyeLateDraw(); }
+function nyeDraw() { if (!L || !isNye(L.levelId)) return; for (const f of foes) { const x = f.x + f.w / 2 - camX; if (f.alive && x > -20 && x < W + 20) glowDisc(Math.round(x), Math.round(f.y + f.h / 2), Math.max(f.w, f.h) * 0.5 + 9, 'rgba(255,236,200,.85)', 0.5); } nyeLateDraw(); }   /* (a soft light behind every small monster: brown on stone was hard to see) */
 function nyeFront() { if (L && isNye(L.levelId)) { if (L.nyNight && L.arena && camX > (L.arena.gateL - 2) * T) { L.nyNt = Math.min(1, (L.nyNt || 0) + 0.02); ctx.fillStyle = 'rgba(12,8,44,' + (0.12 * L.nyNt).toFixed(2) + ')'; ctx.fillRect(-VW, -40, VW * 3, 400); } nyeLookDraw(); } }   /* (ny-5: after the last page the lights are low, all the way out) */
 { const mk = T4; for (const k in mk) if (mk[k].wish) { const m0 = mk[k].make; mk[k].make = function (t, o, tw) { t.wish = (z, q) => mk[k].wish(z, q); m0.call(this, t, o, tw); }; } }   /* (the robot reads its hints from the toy itself) */
 Object.assign(Music.tracks, {
@@ -36788,7 +36850,7 @@ Object.assign(Music.tracks, {
   nysydney: { bpm: 132, chords: [[43, 47, 50, 55], [48, 52, 55, 60], [50, 54, 57, 62], [43, 47, 50, 55]], lead: [67, 0, 71, 74, 0, 71, 0, 67, 72, 0, 76, 79, 0, 76, 0, 72, 74, 0, 78, 81, 0, 78, 74, 0, 79, 0, 74, 0, 71, 0, 67, 0], arp: [0, 1, 2, 1, 3, 1, 2, 1], drums: 'pop' },
   nyemap: { bpm: 104, chords: [[48, 52, 55, 60], [45, 48, 52, 57], [41, 45, 48, 53], [43, 47, 50, 55]], lead: [76, 0, 0, 79, 0, 76, 0, 0, 72, 0, 74, 0, 76, 0, 0, 0, 77, 0, 0, 81, 0, 77, 0, 0, 74, 0, 76, 0, 74, 0, 71, 0], arp: [0, 2, 1, 2, 3, 2, 1, 2], drums: 'soft' }
 });
-if (window.__k11DevOnly && window.__k11DevOnly()) window.__nye = {   /* for the tests and the pictures: development pages only */
+if (window.__k11DevOnly && window.__k11DevOnly()) window.__nye = { lift: () => nyeLiftY,   /* for the tests and the pictures: development pages only */
   screen: (o) => nyeScreen(o), film: (n) => new Promise((r) => nyeFilm(n, r)), filmState: () => NYF.on && { name: NYF.on.name, i: NYF.on.i, n: NYF.on.scenes.length, t: NYF.on.t, log: NYF.on.log.slice(), err: NYF.on.err || null }, filmStep: (s) => { const F = NYF.on; if (!F) return; F.hold = true; for (let k = Math.round(s * 30); k > 0 && !F.over; k--) F.step(1 / 30); }, filmHop: () => NYF.on && NYF.on.hop(), filmTo: (i) => { const F = NYF.on; F.hold = true; F.subUntil = 0; F.i = i - 1; F.next(); },
   draw: (c, fn) => { const k = ctx, p = P, x = camX; ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false; camX = 0; if (!P) P = { x: 0, y: 0, vx: 0, vy: 0, face: 1, anim: 0 }; try { new Function('ctx', 'nyeWho', 'nyeVader', 'nyeLaggy', 'nyStar', 'P', fn)(ctx, nyeWho, nyeVader, nyeLaggy, nyStar, P); } finally { ctx = k; P = p; camX = x; } },
   opening: () => new Promise((r) => nyeOpening(() => r(1))),
