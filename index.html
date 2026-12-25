@@ -3911,7 +3911,7 @@ function buildLevel(def) {
   const foes = [], candles = [], gifts = {}, areas = [], seams = [], pipes = [], secretList = [], boards = new Set(), slabs = new Map(), pipeCells = new Set();
   let checkpoint = null, golden = null, goal = null, spawn = def.spawn || null, base = 0, lastH = 192, arenaAt = null, petCrate = null;
   const s2 = { moves: !!def.moves, ropeMiss: 0, climbs: [], water: [], warps: [], cps: [], dark: [], bosses: [], stats: { actT: [], deaths: [] },
-    ropes: [], bars: [], rings: [], drafts: [], skate: [], hazards: [], crawl: !!def.crawl, dash: !!def.dash, glide: !!def.glide, treat: def.treat || null, torch: false };   /* Season 2 moves (block "SEASON 2 MOVES") */
+    ropes: [], bars: [], rings: [], drafts: [], skate: [], hazards: [], crawl: !!def.crawl, dash: !!def.dash, glide: !!def.glide, sinks: /^15-/.test(def.id || ''), treat: def.treat || null, torch: false };   /* Season 2 moves (block "SEASON 2 MOVES") */
   const tw = { on: false, t: 0, movers: [], pairs: [], swAt: {}, onB: [], offB: [], sw: 0, swCd: 0, magnets: [], signCols: [], signs: null, skins: [], rush: !!(def.rush || def.ride), ride: def.ride || null, rideV: 0, rideX: 0, storm: def.storm == null ? null : def.storm,
     belts: [], fish: false, subway: !!def.subway };   /* World 8: conveyor belts, the aquarium's fish, silver subway cars */
   list.forEach((a, k) => {
@@ -4153,28 +4153,32 @@ function playLevel(idOrDef) {
    another app opens), and he came back to the start of a level of five minutes. The last flag he reached is in the save now: opened from the
    map again within two days, the level goes on there, with the candy canes and the boots he had. Restart starts over; a finished level
    forgets it. A flag behind a boss's door is not kept: the boss he has beaten would be missing (he comes back in front of the door) */
-const xFlagSpot = (F) => { const c = L.s2.cps.find((q) => Math.abs(q.x - F.x) < 2), r = (L.s2.pz || []).find((R) => Math.abs(R.c0 * T + PZ_COLS * T - 40 - F.x) < 2), a = L.arena && L.arena.cp && L.arena.cp.x < L.arena.gateL * T && Math.abs(L.arena.cp.x - F.x) < 2; return !!(c || r || a); };   /* (a: the flag in front of the boss's door) */
+/* (2026-12-25, the Inspector: "leaving mid-level loses the checkpoint": Worlds 1 to 15 keep their flag the same way, in a place of their own, so a visit to
+   Christmas never costs him the one or the other) */
+const flagKey = (id) => (isXmas(id) ? 'xflag' : 'wflag');
+const xFlagSpot = (F) => { if (!L.s2) return !!(L.checkpoint && Math.abs(L.checkpoint.x - F.x) < 2 || L.arena && L.arena.cp && Math.abs(L.arena.cp.x - F.x) < 2); const c = L.s2.cps.find((q) => Math.abs(q.x - F.x) < 2), r = (L.s2.pz || []).find((R) => Math.abs(R.c0 * T + PZ_COLS * T - 40 - F.x) < 2), a = L.arena && L.arena.cp && L.arena.cp.x < L.arena.gateL * T && Math.abs(L.arena.cp.x - F.x) < 2; return !!(c || r || a); };   /* (a: the flag in front of the boss's door) */
 function xFlagKeep() {
-  if (!cpHit || L.cleared || P.dead || spawn.x < 8 * T || !isXmas(L.levelId)) return;
+  if (!cpHit || !L.authored || L.mine || L.cleared || P.dead || spawn.x < 8 * T || !(isXmas(L.levelId) || /^\d+-/.test(L.levelId || '')) || KinanLevels.isLab && KinanLevels.isLab(L.levelId)) return;
   const key = Math.round(spawn.x) + '_' + Math.round(spawn.y); if (L.xKept === key) return; L.xKept = key;
   if (L.arena && spawn.x > (L.arena.gateL - 1) * T) return;
   const F = { id: L.levelId, x: Math.round(spawn.x), y: Math.round(spawn.y), got: got, c: candles.map((c, k) => (c.got ? k : -1)).filter((k) => k >= 0), boots: !!P.boots, power: P.power || null, lasso: !!P.lasso, hat: !!P.hat, t: stageTime, d: deaths, h: heartsLost, when: Date.now() };
-  if (xFlagSpot(F)) { progress.xflag = F; save(); }
+  if (xFlagSpot(F)) { progress[flagKey(L.levelId)] = F; save(); }
 }
-function xFlagDrop(id) { if (progress.xflag && progress.xflag.id === id) { delete progress.xflag; save(); } }
+function xFlagDrop(id) { const k = flagKey(id); if (progress[k] && progress[k].id === id) { delete progress[k]; save(); } }
 function xFlagBack(id) {   /* right after playLevel(id), from the map */
-  const F = progress.xflag, num = (v) => Number.isFinite(v);
-  if (!F || F.id !== id || !L || L.levelId !== id || !L.s2) return false;
+  const F = progress[flagKey(id)], num = (v) => Number.isFinite(v);
+  if (!F || F.id !== id || !L || L.levelId !== id) return false;
   if (!num(F.x) || !num(F.y) || !(Date.now() - F.when < 2 * 864e5) || F.x > L.goal.x || !xFlagSpot(F)) { xFlagDrop(id); return false; }
-  if (L.s2.pz && L.s2.pz.length && !L.pzAt) pzSet();
-  for (const c of L.s2.cps) if (c.x <= F.x) c.hit = true;
-  for (const R of L.s2.pz || []) if (R.x0 < F.x) { R.state = 'open'; R.open = 60; for (let r = R.fr - 4; r < R.fr; r++) pzTile(R.c0 + PZ_COLS - 1, r, 0); }
+  if (L.s2 && L.s2.pz && L.s2.pz.length && !L.pzAt) pzSet();
+  for (const c of L.s2 ? L.s2.cps : []) if (c.x <= F.x) c.hit = true;
+  if (L.arena && L.arena.cp && Math.abs(L.arena.cp.x - F.x) < 2) L.arena.cpHit = true;
+  for (const R of L.s2 && L.s2.pz || []) if (R.x0 < F.x) { R.state = 'open'; R.open = 60; for (let r = R.fr - 4; r < R.fr; r++) pzTile(R.c0 + PZ_COLS - 1, r, 0); }
   for (const k of Array.isArray(F.c) ? F.c : []) if (candles[k]) candles[k].got = true;
   for (const t of L.talk || []) if (t.x < F.x - 2 * T) t.done = true;
   got = Math.max(0, Math.floor(F.got) || 0); const ev = (L.levelDef && L.levelDef.heartEvery) || 25; while (nextHeartAt <= got) nextHeartAt += ev;
   stageTime = F.t | 0; deaths = F.d | 0; heartsLost = F.h | 0; P.power = F.power || null; P.lasso = !!F.lasso; P.hat = !!F.hat; if (F.boots) P.boots = true;
   cpHit = true; spawn = { x: F.x, y: F.y }; P.x = F.x; P.y = F.y; P.vx = P.vy = 0; P.inv = 110; lastSafe = { x: P.x, y: P.y }; L.xKept = Math.round(F.x) + '_' + Math.round(F.y);
-  s2CamSnap(); camX = clamp(Math.round(P.x - W * 0.42), 0, Math.min(L.w * T - W, (L.arenaX + L.arenaW + 1) * T - W)); petsReset(); updHud();
+  if (L.s2) s2CamSnap(); else { padView.cam = null; } camX = clamp(Math.round(P.x - W * 0.42), 0, Math.min(L.w * T - W, (L.arenaX + L.arenaW + 1) * T - W)); petsReset(); updHud();
   toastHold = 0; toast('🚩 <b>BACK AT YOUR FLAG!</b> (Menu, then Restart: from the start)', 3400, true);
   return true;
 }
@@ -4188,7 +4192,7 @@ function clearMore() {
 /* the goal: a non-blocking banner while Kinan keeps moving (Contract §4.1 —
    no results screen), a short victory lap, then back to the map */
 function levelClear(banner) {
-  L.cleared = true; L.clearT = 0; if (isXmas(L.levelId)) xFlagDrop(L.levelId);
+  L.cleared = true; L.clearT = 0; if (L.authored && !L.mine) xFlagDrop(L.levelId);
   if (L.levelId === 'xmas-24') xfilmWarm('ending');   /* (its film is fetched while he runs his lap) */
   P.inv = Math.max(P.inv, LEVEL_CLEAR_FRAMES + 30);   /* nothing can hurt him on the victory lap */
   SFX.win();
@@ -4222,7 +4226,7 @@ function levelReturn() {
   if (window.KinanLevels && KinanLevels.isLab && KinanLevels.isLab(L.levelId)) { if (L.s2) s2Card(); else worldMapScreen({ notice: 'PLAYGROUND DONE!' }); return; }   /* the end-of-level card (Season 2) */
   if (isXmas(L.levelId)) { xmasBeaten(L.levelId, got); if (Number(L.levelId.slice(5)) % 6 === 0) xmasOpenBox(xmasWorldOf(L.levelId)); else xmasScreen({ won: L.levelId }); return; }   /* the Christmas levels have their own screen */
   /* back to the SMW overworld map (Producer ruling 2026-10-27): the level counts as beaten there and the next stop opens */
-  worldMapScreen(owLevelBeaten(L.levelId, got, L.secretExitTo || null));
+  worldMapScreen(Object.assign({ won: true }, owLevelBeaten(L.levelId, got, L.secretExitTo || null)));
 }
 
 /* ============================================================
@@ -4486,7 +4490,7 @@ function xmasScreen(o) {
       set: 'xmas', world: spot.w, at: spot.at, annotate: xmapAnnotate, words: xmapWords, cast: xmapCast,
       onMove: (n, at) => { progress.xmap = { w: n, at: at }; save(); xmapArrive(n); xmapGift(n); },
       onPlay: (n, i, s) => { progress.xmap = { w: n, at: i }; save(); AudioSys.init(); const go = () => { if (!playLevel(s.id)) { xmasScreen(); return false; } xFlagBack(s.id); return true; }; if (s.id === 'xmas-1' && !progress.xopen) xmasOpening(go); else go(); },
-      candles: () => progress.wallet || 0, cane: true,
+      candles: () => progress.wallet || 0, cane: true, won: !!wonId,
       celebrate: wonId && wonAt < wonLast && !(progress.xmas || {})[xmasIdAt(wonW, wonAt + 1)] ? wonAt + 1 : spot.w === 4 && (o.after || wonId === 'xmas-24') && julyOpen() && !(progress.xmas || {})['xmas-29'] ? 7 : null,
       notice: o.notice || (wonId ? (isXBonus(wonId) ? XMAS_BONI[wonId].clear : xBonusAfter(wonId) && !(progress.xmas || {})[xBonusAfter(wonId)] ? 'CLEAR!  A BONUS CLIMB IS OPEN TOO!' : wonAt < wonLast ? 'CLEAR!  THE NEXT CLUE IS OPEN!' : 'CASE SOLVED!') : o.after ? (all ? (spot.w === 4 && !(progress.xmas || {})['xmas-29'] ? 'ALL SOLVED!  ...WAIT.  IS THAT THE SUN?!' : 'ALL FOUR CASES SOLVED!') : 'CASE SOLVED!  THE WAY ON IS OPEN!') : null)
     });
@@ -4765,7 +4769,7 @@ function owPlay(n, i, s) {
   progress.wmap = { w: n, at: i };
   save();
   AudioSys.init();
-  if (!playLevel(s.id)) worldMapScreen();   /* a level that can't load says why (toast) and the map comes back */
+  if (!playLevel(s.id)) worldMapScreen(); else xFlagBack(s.id);   /* (from the last flag he reached, if he left in the middle)   a level that can't load says why (toast) and the map comes back */
 }
 function owLeave() {
   if (owXmas) {   /* what is said on the Christmas map stays on the map: it talked over a level's own first line (2026-12-22) */
@@ -4803,7 +4807,7 @@ function worldMapScreen(o) {
     lookWarm((progress.wmap && progress.wmap.w) || 1);
     window.KINAN.mount(host, {
       world: spot.w, at: spot.at, bonus: spot.b, annotate: owAnnotate, words: owWords, onMove: o.replay ? () => {} : owMoved, onPlay: owPlay, need3D: owNeed3D,
-      candles: () => progress.wallet || 0, celebrate: o.celebrate, notice: o.escape || o.ending ? null : o.notice,
+      candles: () => progress.wallet || 0, celebrate: o.celebrate, won: !!o.won, notice: o.escape || o.ending ? null : o.notice,
       belt: () => { const r = beltRank(), b = beltOf(r); return { label: beltLabel(r).toUpperCase().replace(' · ', '  '), color: b.color, dark: b.dark, tip: b.tip || null, stripes: b.stripes }; }   /* taekwondo: the belt in the top bar */
     });
     /* JUMP TO A LEVEL (2026-11-10): JUMP beside PLAY opens Menu › Jump to a level */
@@ -4927,7 +4931,7 @@ const Story = {
   holdTick() {
     if (Story.closing()) { const on = L.clearT > 45; if (on && ++Story.holdF === 1) { Story.render(); if (el.bossLine) el.bossLine.dataset.next = keyboardLikely() ? 'JUMP ⏭' : 'TAP ⏭'; } return on; }
     if (!Story.holdOn()) { if (Story.holdF) { Story.holdF = 0; Story.holdMax = 0; Story.render(); } if (Story.froze > 0) Story.froze--; return false; }
-    const xm = isXmas(L.levelId);
+    const xm = isXmas(L.levelId) || !!L.s2, cap = isXmas(L.levelId) ? HOLD_CAP : 270;   /* (2026-12-25: Worlds 12 to 15 too, 4.5 seconds at most: he stood still for up to 18 before the tall ladder of 15-1) */
     if (!Story.holdF) {   /* (Season 2 audit: the lines still ahead of the 'hold' line count too, or he walked on before it was said) */
       if (xm && !Story.atEnd()) {   /* (2026-12-23, Shad's yes: an important line drops the older ones still waiting; before, he stood still while every one of them was said) */
         const at = (x) => x && TALK_AT[x.id], keep = {};
@@ -4937,10 +4941,10 @@ const Story = {
       const all = [Story.cur].concat(Story.q); let lastHold = -1;
       all.forEach((x, k) => { const ta = x && TALK_AT[x.id]; if (ta && ta.hold) lastHold = k; });
       Story.holdMax = 90; for (let k = 0; k <= lastHold; k++) if (all[k]) Story.holdMax += Math.round(Math.max(1.2, lineSecs(Story.line(all[k].id))) * 60) + 20;
-      if (xm) Story.holdMax = clamp(Story.holdMax, 0, Math.max(0, HOLD_CAP - Story.froze));   /* never still for more than 8 seconds: the talk goes on while he runs */
+      if (xm) Story.holdMax = clamp(Story.holdMax, 0, Math.max(0, cap - Story.froze));   /* never still for more than 8 seconds: the talk goes on while he runs */
       Story.holdAt = performance.now();
     }
-    if (xm && performance.now() - Story.holdAt > 8000) Story.holdF = Math.max(Story.holdF, Story.holdMax);   /* (by the clock too: a slow tablet must not stretch it) */
+    if (xm && performance.now() - Story.holdAt > cap / 60 * 1000) Story.holdF = Math.max(Story.holdF, Story.holdMax);   /* (by the clock too: a slow tablet must not stretch it) */
     const on = ++Story.holdF <= Story.holdMax;
     if (on) Story.froze++; else if (Story.froze > 0) Story.froze--;
     if (Story.holdF === 1 || Story.holdF === Story.holdMax + 1) Story.render();   /* the words "JUMP" or "TAP" beside the line come and go with it */
@@ -8223,7 +8227,7 @@ function arenaUpdate() {
   if (!A.cpHit && P.x > A.cp.x) {
     A.cpHit = true; cpHit = true;
     spawn = { x: A.cp.x, y: (A.cp.ty - 1) * T };
-    SFX.flag(); toast('<b>CHECKPOINT!</b> 🚩 Right before the boss.', 1400);
+    SFX.flag(); toast('<b>CHECKPOINT!</b> 🚩 Right before the boss.', 1400); xFlagKeep();
     sparks(A.cp.tx * T + 6, (A.cp.ty - 1) * T, 12, ['#44c55a', '#fff', '#f6c445']);
   }
   if (A.K.xf && !A.xf) xfFresh(A);   /* the Christmas finales: the room stands ready before the fight */
@@ -10699,7 +10703,7 @@ $('#restartBtn').addEventListener('click', () => {
   if (kart) { kartRestart(); return; }
   if (L && L.explorer) { startExplorer(L.explorer, true); return; }   /* the world map: walk it again */
   if (L && L.mine) { playCustom(L.src, L.opts); return; }   /* his own level, on the new engine */
-  if (L && L.authored) { if (isXmas(L.levelId)) xFlagDrop(L.levelId); playLevel(L.levelDef); return; }   /* an authored level (M4b) starts over itself, not legacy stage 0 */
+  if (L && L.authored) { if (!L.mine) xFlagDrop(L.levelId); playLevel(L.levelDef); return; }   /* an authored level (M4b) starts over itself, not legacy stage 0 */
   if (L && L.custom) { playCustom(L.src, L.opts); return; }
   if (L) dropSave(L.i);
   startStage(L ? L.i : 0, true);
@@ -12289,7 +12293,7 @@ function updateWorld() {
     sparks(L.checkpoint.tx * T + 6, (L.checkpoint.ty - 1) * T, 12, ['#44c55a', '#fff', '#f6c445']);
     activateDinoFriend(LV[L.i].dinoFriend);
     if (progress.friendAssist === 'aiden') callAidenSupport();
-    autoSave();
+    autoSave(); xFlagKeep();
   }
   if (L.authored && !L.storyJoke) storyJokeCheck();   /* V1: Robin's dad joke (Worlds 3-5) */
   const magnet = (P.rush > 0 ? 34 : 24) + (P.lasso ? 70 : 0);
@@ -14164,7 +14168,10 @@ function s2WorldMoves(left, right, holdJump) {
       let draft = null;
       for (const D of S.drafts) if (cx >= D.x0 && cx < D.x1 && P.y + P.h > D.y0 && P.y < D.y1) { draft = D; break; }
       if (draft) { P.s2gvy = Math.max(-2.6, (P.s2gvy == null ? P.vy : P.s2gvy) - 0.32); P.vy = P.s2gvy; if (frame % 10 === 0) part(cx + rand(-6, 6), P.y + P.h + 4, { vx: 0, vy: -1.2, life: 20, size: 1, color: 'rgba(255,255,255,.8)', g: 0 }); }
-      else { P.s2gvy = null; P.vy = Math.min(P.vy, 1.0); }
+      /* (2026-12-25, the Inspector: from the tall ladder of 15-1 one glide went over 74 blocks of the level. In World 15 the jacket carries him softly for a second,
+         then he sinks faster and faster; an updraft fills it again) */
+      P.s2gt = draft ? 0 : (P.s2gt || 0) + 1; const sink = S.sinks ? Math.min(3, 1 + Math.max(0, P.s2gt - 62) * 0.045) : 1;
+      if (!draft) { P.s2gvy = null; P.vy = Math.min(P.vy, sink); }
       P.vx = clamp(P.vx, -3.3, 3.3); P.cuttable = false;
       /* the safe glide (2026-11-11 playthrough): a kid holds JUMP after a ring or a rope and glides low over the ground and
          into the next pit. Over the ground, when the glide cannot carry him past the pit ahead (and no updraft will), the
@@ -14175,11 +14182,11 @@ function s2WorldMoves(left, right, holdJump) {
           const near = fc > 0 ? Z.x0 - cx : cx - Z.x1;
           if (near < 0 || near > 64 || S.drafts.some((D) => D.x0 < Z.x1 && D.x1 > Z.x0)) continue;
           const far = (fc > 0 ? Z.x1 - cx : cx - Z.x0) + 8;
-          if (feet + far / Math.max(1, Math.abs(P.vx)) > Z.y0) { P.s2glide = false; P.s2glideNo = true; P.vy = Math.max(P.vy, 5); }
+          if (feet + far / Math.max(1, Math.abs(P.vx)) * (sink > 1 ? sink * 1.3 : 1) > Z.y0) { P.s2glide = false; P.s2glideNo = true; P.vy = Math.max(P.vy, 5); }
           break;
         }
       }
-    } else P.s2gvy = null;
+    } else { P.s2gvy = null; P.s2gt = 0; }
   }
   /* THE SKATEBOARD (France): faster and faster on the board's streets */
   if (S.skate.length) {
@@ -43220,6 +43227,8 @@ window.__k11 = window.__k11DevOnly() ? {
     grandmas: L && LV[L.i].boss ? !!LV[L.i].boss.grandmas : false, momBoss: L && LV[L.i].boss ? LV[L.i].boss.kind === 'mom' : false,
     finalWorld: L ? (LV[L.i].finalWorld || 0) : 0, pending: progress.pendingCutscene || null }),
   /* everybody's front and back, big, side by side (pictures and tests); and how somebody is drawn right now */
+  wflag: () => progress.wflag || null, levelId: () => (L ? L.levelId : null), winLevel: () => { levelClear(); return L.cleared; },
+  flagSpots: () => { const o = []; if (!L.s2) { if (L.checkpoint) o.push([L.checkpoint.x, (L.checkpoint.ty - 1) * T]); } else for (const c of L.s2.cps) if (c.x >= 8 * T) o.push([c.x, c.y - P.h]); if (L.arena && L.arena.cp && L.arena.cp.x < L.arena.gateL * T) o.push([L.arena.cp.x, (L.arena.cp.ty - 1) * T]); return o; },   /* (where a flag can be kept) */
   xflag: (f) => { if (f !== undefined) { if (f) progress.xflag = f; else delete progress.xflag; } return progress.xflag || null; }, xflagBack: (id) => xFlagBack(id),   /* the flag that is kept */
   talker: () => { xTalkAt = -1; return xTalker(); },
   alive: (cv2, z) => {   /* every face as it is, eyes shut, talking, and the four steps, front and back */

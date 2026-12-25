@@ -493,7 +493,7 @@ function startCross(dir){const w=cur(),j=wi+dir,o=W[j];ensure(o);
   else{offO=[-off[0],-off[1]];pts=B.inGeo.slice().reverse().concat(A.outGeo.slice().reverse().map(([a,b])=>[a+offO[0],b+offO[1]]));}
   cross={dir,other:j,off:offO,pts,d:0,len:segLen(pts),ride:A.exitPath.ride||null};}
 function canCross(dir,from){const c=from==null?wi:from,j=c+dir,o=W[j];if(!o)return false;const A=dir>0?W[c]:o,B=dir>0?o:W[c];return !!(A.exitPath&&B.entryPath&&A.n<10);}
-function go(dir){if(!mounted||busy)return;if(window.KINAN3D&&KINAN3D.active){KINAN3D.go(dir);return;}
+function go(dir){if(!mounted||busy)return;stay();if(window.KINAN3D&&KINAN3D.active){KINAN3D.go(dir);return;}
   if(walk||banner||cross)return;const w=cur();let ni=at+dir;
   while(ni>=0&&ni<w.stops.length&&skip(w.stops[ni]))ni+=dir;
   if(ni>=w.stops.length){
@@ -516,11 +516,18 @@ function go(dir){if(!mounted||busy)return;if(window.KINAN3D&&KINAN3D.active){KIN
   walk={pts,d:0,len:segLen(pts),dir,from:at,to:ni};}
 /* a tap or click on a stop: he walks there, stop by stop (as far as the path is open); a tap on the stop he stands on plays it (2026-12-25: a tap on the map did nothing) */
 let tapTo=null;
-function tapOn(){if(!tapTo||tapTo.w!==cur()||tapTo.i===at){tapTo=null;return;}const a=at;go(tapTo.i>at?1:-1);if(!walk||walk.from!==a)tapTo=null;}
+/* PLAY right after a win goes on to the next level instead of starting the one he has just beaten (2026-12-25, the Inspector); the button says NEXT until he walks somewhere.
+   A tap on the stop he stands on still plays that one again */
+let onward=false;
+function nextOn(){const w=cur();if(!onward||is3D(w)||w.travel)return -1;let i=at+1;while(i<w.stops.length&&(kindOf(w.stops[i])==='secret'||kindOf(w.stops[i])==='bonus'||w.stops[i].hide))i++;const s=w.stops[i];if(s&&kindOf(s)!=='travel')return s.state==='locked'||s.built===false?-1:i;return at===lastStop(w)&&worldDone(w)&&W[wi+1]&&canCross(1)?w.stops.length:-1;}
+function label1(){const b=root&&root.querySelector('#owPlay'),n=nextOn()>=0;if(b&&b.dataset.n!==String(n)){b.dataset.n=String(n);b.textContent=n?'NEXT':'PLAY';b.setAttribute('aria-label',n?'Go on to the next level':'Play this level');}}
+function stay(){if(onward){onward=false;label1();}}
+function tapOn(){if(tapTo&&tapTo.w===cur()&&tapTo.i===at){const p=tapTo.play;tapTo=null;if(p)play();return;}if(!tapTo||tapTo.w!==cur()){tapTo=null;return;}const a=at;go(tapTo.i>at?1:-1);if(!walk||walk.from!==a)tapTo=null;}
 function tap(e){if(!mounted||busy||fly||cross||banner||is3D(cur())||cur().travel)return;const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)*VW/r.width+camX,Y=(e.clientY-r.top)*VH/r.height+camY,w=cur();
   let b=-1,bd=Math.max(17,24*VW/r.width);w.stops.forEach((s,i)=>{if(skip(s))return;const d=Math.hypot(s.at[0]-X,s.at[1]-4-Y);if(d<bd){bd=d;b=i;}});
-  if(b<0)return;if(walk){tapTo={w,i:b};return;}if(b===at){tapTo=null;play();return;}tapTo={w,i:b};tapOn();}
+  if(b<0)return;stay();if(walk){tapTo={w,i:b};return;}if(b===at){tapTo=null;play();return;}tapTo={w,i:b};tapOn();}
 function play(){if(!mounted||busy)return;if(window.KINAN3D&&KINAN3D.active){KINAN3D.play();return;}if(walk||banner||cross)return;
+  const nx=nextOn();if(nx>=0){stay();if(nx>=cur().stops.length){go(1);return;}tapTo={w:cur(),i:nx,play:true};tapOn();return;}
   const w=cur(),s=w.stops[at];if(!s||s.kind==='travel')return;
   if(s.state==='locked'){banner={t:0,txt:'LOCKED  -  BEAT THE YELLOW DOT FIRST',ok:false,dur:1400};return;}
   if(s.built===false){banner={t:0,txt:'COMING SOON!',sub:'This level is still being built. Walk on past it!',ok:false,soon:true,dur:2200};return;}
@@ -681,7 +688,7 @@ function mount(host,o){unmount();opts=o||{};W=opts.set==='xmas'?XM:MAIN;said='';
     '<p class="km-cap" aria-live="polite"></p>'+
     '<div class="km-side km-r"><button type="button" class="km-btn km-play" id="owPlay">PLAY</button></div>';
   scr=root.querySelector('.km-screen');scr.appendChild(cv);host.appendChild(root);
-  root.querySelector('#owPrev').addEventListener('click',()=>{tapTo=null;go(-1);});root.querySelector('#owNext').addEventListener('click',()=>{tapTo=null;go(1);});cv.onclick=tap;tapTo=null;root.querySelector('#owPlay').addEventListener('click',()=>play());
+  root.querySelector('#owPrev').addEventListener('click',()=>{tapTo=null;stay();go(-1);});root.querySelector('#owNext').addEventListener('click',()=>{tapTo=null;stay();go(1);});cv.onclick=tap;tapTo=null;onward=!!opts.won;root.querySelector('#owPlay').addEventListener('click',()=>play());
   if(window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(scr.parentNode);ro.observe(root.querySelector('.km-cap'));ro.observe(root.querySelector('.km-r'));}
   mounted=true;busy=false;banner=null;notice=null;cross=null;walk=null;celebrate=null;refresh();
   let i=idxOf(opts.world||1);if(i<0||W[i].travel)i=0;
@@ -692,6 +699,7 @@ function mount(host,o){unmount();opts=o||{};W=opts.set==='xmas'?XM:MAIN;said='';
   fit();snapCam();fade=0;
   if(opts.celebrate!=null&&W[i].stops[opts.celebrate])celebrate={k:opts.celebrate,t:0};
   if(opts.notice)notice={t:0,txt:opts.notice,dur:2600};
+  label1();
   last=0;raf=requestAnimationFrame(frame);
   return api.state();}
 function unmount(){if(!mounted&&!root)return;mounted=false;busy=false;if(raf)cancelAnimationFrame(raf);raf=0;
