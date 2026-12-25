@@ -40215,7 +40215,7 @@ function drawKartHud() {
   ctx.fillStyle = full ? (Math.floor(K.t / 8) % 2 ? '#f6c445' : '#fff3b0') : KART_DRIVERS[me.who].color; ctx.fillRect(9, 57, Math.round(62 * me.meter / 100), 6);
   hudInk(full ? '★ ' + KART_SPECIALS[me.who].name.toUpperCase() : 'SPECIAL', 8, 74, 8, full ? '#f6c445' : '#c9c4bb');
   ctx.translate(-xl, 0);
-  if (K.itemNote && K.itemNote.t > 0) { K.itemNote.t--; ctx.font = 'bold 9px "Pixelify Sans",monospace'; kText(K.itemNote.text, W / 2, 50, 9, '#fff3b0', 'center'); }
+  if (K.itemNote && K.itemNote.t > 0) { K.itemNote.t--; ctx.font = 'bold 9px "Pixelify Sans",monospace'; if (paperHud) { const nw = Math.ceil(ctx.measureText(K.itemNote.text).width); hudCard(W / 2 - nw / 2 - 6, 43, nw + 12, 14); hudInk(K.itemNote.text, W / 2, 53, 9, '', 'center'); } else kText(K.itemNote.text, W / 2, 50, 9, '#fff3b0', 'center'); }
   /* place, top right */
   const suf = ['st', 'nd', 'rd', 'th', 'th'][me.place - 1] || 'th', pc = ['#f6c445', '#dfe3e8', '#e09a5a', '#f4f1e8', '#f4f1e8'][me.place - 1] || '#f4f1e8';
   kText(String(me.place), W - xr - 34, 34, 30, pc, 'right'); kText(suf, W - xr - 32, 22, 12, pc, 'left');
