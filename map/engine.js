@@ -514,6 +514,12 @@ function go(dir){if(!mounted||busy)return;if(window.KINAN3D&&KINAN3D.active){KIN
   if(dir>0&&s.state==='locked'){hint('BEAT '+label(w.stops[at])+' TO OPEN THE PATH');return;}
   const r=w.route(at,ni),pts=r.pts.length>1?r.pts:[w.stops[at].at,s.at];
   walk={pts,d:0,len:segLen(pts),dir,from:at,to:ni};}
+/* a tap or click on a stop: he walks there, stop by stop (as far as the path is open); a tap on the stop he stands on plays it (2026-12-25: a tap on the map did nothing) */
+let tapTo=null;
+function tapOn(){if(!tapTo||tapTo.w!==cur()||tapTo.i===at){tapTo=null;return;}const a=at;go(tapTo.i>at?1:-1);if(!walk||walk.from!==a)tapTo=null;}
+function tap(e){if(!mounted||busy||fly||cross||banner||is3D(cur())||cur().travel)return;const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)*VW/r.width+camX,Y=(e.clientY-r.top)*VH/r.height+camY,w=cur();
+  let b=-1,bd=Math.max(17,24*VW/r.width);w.stops.forEach((s,i)=>{if(skip(s))return;const d=Math.hypot(s.at[0]-X,s.at[1]-4-Y);if(d<bd){bd=d;b=i;}});
+  if(b<0)return;if(walk){tapTo={w,i:b};return;}if(b===at){tapTo=null;play();return;}tapTo={w,i:b};tapOn();}
 function play(){if(!mounted||busy)return;if(window.KINAN3D&&KINAN3D.active){KINAN3D.play();return;}if(walk||banner||cross)return;
   const w=cur(),s=w.stops[at];if(!s||s.kind==='travel')return;
   if(s.state==='locked'){banner={t:0,txt:'LOCKED  -  BEAT THE YELLOW DOT FIRST',ok:false,dur:1400};return;}
@@ -675,7 +681,7 @@ function mount(host,o){unmount();opts=o||{};W=opts.set==='xmas'?XM:MAIN;said='';
     '<p class="km-cap" aria-live="polite"></p>'+
     '<div class="km-side km-r"><button type="button" class="km-btn km-play" id="owPlay">PLAY</button></div>';
   scr=root.querySelector('.km-screen');scr.appendChild(cv);host.appendChild(root);
-  root.querySelector('#owPrev').addEventListener('click',()=>go(-1));root.querySelector('#owNext').addEventListener('click',()=>go(1));root.querySelector('#owPlay').addEventListener('click',()=>play());
+  root.querySelector('#owPrev').addEventListener('click',()=>{tapTo=null;go(-1);});root.querySelector('#owNext').addEventListener('click',()=>{tapTo=null;go(1);});cv.onclick=tap;tapTo=null;root.querySelector('#owPlay').addEventListener('click',()=>play());
   if(window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(scr.parentNode);ro.observe(root.querySelector('.km-cap'));ro.observe(root.querySelector('.km-r'));}
   mounted=true;busy=false;banner=null;notice=null;cross=null;walk=null;celebrate=null;refresh();
   let i=idxOf(opts.world||1);if(i<0||W[i].travel)i=0;
@@ -791,7 +797,7 @@ function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();en
   if(walk){walk.d+=dt*(w.travel?0.2:0.09)*speed;if(walk.d>=walk.len){const wd=walk.dir;at=walk.to;walk=null;
     /* road trips carry straight on into the next world */
     if(w.travel){if(wd>0&&at===w.stops.length-1&&canCross(1))startCross(1);else if(wd<0&&at===0&&canCross(-1))startCross(-1);}
-    else arrived();}}
+    else{arrived();if(tapTo)tapOn();}}}
   const p=pos();if(walk){const n=along(walk.pts,Math.min(walk.len,walk.d+4));if(Math.abs(n[0]-p[0])>0.2)face=n[0]>p[0]?1:-1;}
   if(cross){const n=along(cross.pts,Math.min(cross.len,cross.d+4));if(Math.abs(n[0]-p[0])>0.2)face=n[0]>p[0]?1:-1;}
   const [tx,ty]=cross?camCross(p):camFor(w,p);camX+=(tx-camX)*0.08;camY+=(ty-camY)*0.08;
