@@ -4050,6 +4050,7 @@ function buildLevel(def) {
     authored: true, levelId: def.id, levelName: def.name, levelWorld: def.world, levelSlot: def.slot, levelDef: def,
     arches: arches, area: areas[0].id, areas, seams, pipes, secretList, golden, goal, cleared: false, clearT: 0, returned: false,
     secretAt, secretPrizes, secretExit, secretsFound: secretList.map(() => false), hiddenGifts,
+    fun: funSet(def),   /* the first four levels' little things: more flags, the music mat ... (block "LITTLE THINGS") */
     toyBricks: !!def.toyBricks,   /* 1-4 Brick City: its bricks are the floor, stairs and bridges — they never break */
     boards: boards,   /* taekwondo: the wooden boards (cells of g holding a solid 5 that a KICK breaks) */
     slabs: slabs,     /* the butt slam: cell of g -> 'crack' | 'crate' (a solid 5 that only a SLAM from above breaks) */
@@ -12274,6 +12275,152 @@ function drawDinoFriend() {
   ctx.font = '16px "Segoe UI Emoji",sans-serif'; ctx.textAlign = 'center';
   ctx.fillText(LV[L.i].dinoFriend === 'brachiosaurus' ? '🦕' : '🦖', x, y);
 }
+/* ============================================================
+   LITTLE THINGS OF THE FIRST FOUR LEVELS (2026-12-25; the owner: 1-1 to 1-4 were over in a quarter of a minute). Their new middle
+   parts bring a few toys along, and the level file names them (levels/w01/l01.js .. l04.js, docs/LEVEL-AUTHORING.md §3):
+     flags: [[col, row], ...]       more checkpoints: the same flag, the same words (row: the one he stands in, 11 on the floor)
+     notes: { col, tune: 'GGAG..' }  a music mat let into the floor: each key is two blocks wide and plays its note (c is the low C, C the high one)
+   Only paint, sound and words: no jump, no speed and no hurt is any different. Where he starts again is `spawn`, as always.
+   Their scenery in the original look is FUN_BACK, below; in the new look it is painted in looks/w01.js.
+   ============================================================ */
+const FUN_HZ = { c: 262, d: 294, e: 330, f: 349, g: 392, a: 440, b: 494, C: 523, D: 587, E: 659, F: 698, G: 784 };
+const FUN_KEY = { c: '#e8465a', d: '#f08a3c', e: '#f0c040', f: '#58b85a', g: '#3fa0d8', a: '#5a6ad8', b: '#9a5ac8', C: '#e8465a', D: '#f08a3c', E: '#f0c040', F: '#58b85a', G: '#3fa0d8' };
+function funSet(def) {
+  if (!def.flags && !def.notes) return null;
+  const N = def.notes;
+  return {
+    flags: (def.flags || []).map(([c, r]) => ({ tx: c, ty: r, x: c * T })),
+    notes: N ? { x: N.col * T, y: (N.row || 12) * T, tune: N.tune, on: -1, lit: N.tune.split('').map(() => 0), seen: new Set(), end: N.end || '' } : null
+  };
+}
+function funTick() {
+  const F = L.fun, feet = P.y + P.h, mid = P.x + P.w / 2;
+  for (const q of F.flags) if (P.x > q.x && !(cpHit && spawn.x >= q.x)) {
+    cpHit = true; spawn = { x: q.x, y: (q.ty - 1) * T };
+    SFX.flag(); toast('<b>CHECKPOINT!</b> 🚩 Saved.', 1300);
+    sparks(q.x + 6, (q.ty - 1) * T, 12, ['#44c55a', '#fff', '#f6c445']);
+  }
+  const N = F.notes;
+  if (N) {
+    const n = N.tune.length, k = P.onGround && Math.abs(feet - N.y) < 3 ? Math.floor((mid - N.x) / (2 * T)) : -1, on = k >= 0 && k < n ? k : -1;
+    for (let i = 0; i < n; i++) if (N.lit[i] > 0) N.lit[i]--;
+    if (on >= 0) N.lit[on] = Math.max(N.lit[on], 10);
+    if (on !== N.on && on >= 0) {
+      const c = N.tune[on], hz = FUN_HZ[c];
+      AudioSys.tone(hz, 0.42, { type: 'triangle', vol: 0.2 }); AudioSys.tone(hz * 2, 0.22, { vol: 0.035 }); AudioSys.tone(hz * 4, 0.08, { type: 'triangle', vol: 0.03 });
+      N.lit[on] = 26; part(N.x + on * 32 + 16, N.y - 12, { vx: 0, vy: -0.7, g: 0, life: 34, max: 34, size: 1, type: 'note', color: FUN_KEY[c] });
+      if (on === 0) N.seen.clear();
+      N.seen.add(on);
+      if (on === n - 1 && N.seen.size >= n - 3) {   /* the whole tune (a hop over a key or two is fine) */
+        [523, 659, 784, 1047].forEach((f, i) => AudioSys.tone(f, 0.3, { type: 'triangle', vol: 0.1, at: 0.3 + i * 0.07 }));
+        if (N.end) pop(P.x - 4, P.y - 22, N.end, 100, '#ffe08a');
+        for (let i = 0; i < n; i += 2) sparks(N.x + i * 32 + 16, N.y - 6, 7, ['#f6c445', '#fff', FUN_KEY[N.tune[i]]]);
+        N.seen.clear();
+      }
+    }
+    N.on = on;
+  }
+}
+/* drawn over the blocks, in both looks */
+function funDraw() {
+  const F = L.fun, ox = Math.round(camX), R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  for (const q of F.flags) if (q.x - ox > -20 && q.x - ox < W + 20) cpFlag(q.tx, q.ty, cpHit && spawn.x >= q.x);
+  const N = F.notes;
+  if (N && N.x - ox < W + 8 && N.x + N.tune.length * 32 - ox > -8) {
+    const x0 = N.x - ox, w = N.tune.length * 32;
+    R('#1b1220', x0 - 5, N.y, w + 10, 13); R('#f4ecdc', x0 - 4, N.y + 1, w + 8, 11); R('#c8b8a8', x0 - 4, N.y + 11, w + 8, 1);
+    for (let i = 0; i < N.tune.length; i++) {
+      const c = N.tune[i], x = x0 + i * 32, on = N.lit[i], d = on > 18 || N.on === i ? 1 : 0;
+      R('#1b1220', x, N.y, 32, 12); R(FUN_KEY[c], x + 1, N.y + d, 30, 10 - d); R('rgba(255,255,255,.42)', x + 1, N.y + d, 30, 2); R('rgba(0,0,0,.24)', x + 1, N.y + 8, 30, 2); R('rgba(255,255,255,.18)', x + 1, N.y + d, 1, 9 - d);
+      if (on) { ctx.globalAlpha = Math.min(0.6, on / 26); R('#ffffff', x + 1, N.y + d, 30, 10 - d); ctx.globalAlpha = Math.min(0.34, on / 60); R(FUN_KEY[c], x + 3, N.y - 16, 26, 16); R(FUN_KEY[c], x + 7, N.y - 30, 18, 14); ctx.globalAlpha = 1; }
+      tinyText(c.toUpperCase(), x + 15, N.y + 3 + d, 'rgba(255,255,255,.95)');
+    }
+  }
+}
+/* little square letters, 3 x 5 dots (k: how big a dot is): signs and labels in the original look's scenery */
+const TINY = { A: '25755', B: '65656', C: '34443', D: '65556', E: '74647', F: '74644', G: '34553', H: '55755', I: '72227', J: '11152', K: '55655', L: '44447', M: '57755', N: '67555', O: '25552', P: '65644', Q: '25563', R: '65655', S: '34216', T: '72222', U: '55557', V: '55552', W: '55775', X: '55255', Y: '55222', Z: '71247', '!': '22202', '1': '26227', '?': '61202', ' ': '00000' };
+function tinyText(s, x, y, c, k) {
+  k = k || 1; ctx.fillStyle = c;
+  for (const ch of s) { const f = TINY[ch] || TINY['?']; for (let r = 0; r < 5; r++) for (let q = 0; q < 3; q++) if (+f[r] & (4 >> q)) ctx.fillRect(x + q * k, y + r * k, k, k); x += 4 * k; }
+}
+/* the new places in the original look: FUN_BACK[level] = [[first column, last column, paint(B, t)], ...]; x 0 is the first column's left edge, y as in the level */
+const FB = {
+  R(c, x, y, w, h) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); },
+  /* a plain box as everything in this look: light on its top, shade at its foot and its right */
+  box(c, x, y, w, h) { FB.R(c, x, y, w, h); FB.R('rgba(255,255,255,.18)', x, y, w, 1); FB.R('rgba(0,0,0,.2)', x, y + h - 2, w, 2); FB.R('rgba(0,0,0,.12)', x + w - 2, y, 2, h); },
+  poly(c, a) { ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < a.length; i += 2) ctx.lineTo(a[i], a[i + 1]); ctx.closePath(); ctx.fill(); },
+  disc(c, x, y, r, ry) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, r, ry || r, 0, 0, 6.284); ctx.fill(); },
+  text: tinyText,
+  glow(c, x, y, r, a) { glowDisc(x, y, r, c, a); }
+};
+const FUN_BACK = {};
+/* 1-1: the closet, the top shelf of toys, the music corner, the big bed */
+FUN_BACK['1-1'] = [
+  [88, 150, (B, t, kx, ky, w) => {   /* THE CLOSET: coats, hat boxes, four bulbs; the three nearest coats swing as he runs by */
+    B.R('#2a1c34', 0, -24, w, 216); for (let x = 0; x < w; x += 14) B.R('rgba(255,220,190,.05)', x, -24, 7, 216);
+    for (let i = 0; i < 24; i++) { const x = (i * 137) % w, d = Math.abs(kx - x); B.R('rgba(200,255,190,' + (d < 90 ? 0.9 - d / 130 : 0.2) + ')', x, 48 + (i * 29) % 80, 2, 2); }
+    const NAMES = ['SKATES', 'MITTS', 'MASKS', 'PUZZLES', 'KITES', 'SCARVES', 'CAPES', 'CAMPING', 'CARDS', 'TRAINS', 'TAPES'], C = ['#a8784a', '#4f78a8', '#7a5aa0', '#a86a44', '#b8603a', '#55629c', '#a8424e', '#4f78a8', '#a8784a', '#44806c', '#b8603a'];
+    NAMES.forEach((s, n) => { const x = 26 + n * 90, h = 22 + (n * 7) % 13, l = s.length * 4; B.box(C[n], x, 28 - h, 46, h); B.R('#efe4cc', x + 22 - l / 2, 13, l + 3, 9); B.text(s, x + 24 - l / 2, 15, '#4a3040'); });
+    B.R('#8a5c3a', 0, 28, w, 5); B.R('#c08a58', 0, 28, w, 1); B.R('#a8a4b8', 0, 43, w, 2);
+    const coat = (x, y, c, l, s, a) => { ctx.save(); ctx.translate(x, y); if (a) ctx.rotate(a); B.R('#c9b48a', -1, -8, 2, 7); B.poly(c, [-6, 0, 6, 0, 13, 6, 15, l * 0.6, 10, l * 0.6, 10, l, -10, l, -10, l * 0.6, -15, l * 0.6, -13, 6]); B.R('rgba(0,0,0,.2)', 5, 8, 5, l - 8); B.R('rgba(255,255,255,.16)', -9, 8, 2, l - 8); if (s === 1) B.R('rgba(20,10,30,.6)', 0, 2, 1, l - 2); else if (s === 2) for (let q = 12; q < l - 3; q += 8) B.R('rgba(255,255,255,.28)', -10, q, 20, 3); else if (s === 3) { B.R('#1b1220', -10, l * 0.6, 20, 3); B.R('#1b1220', 1, l * 0.6, 2, 11); } else if (s === 4) { B.text('11', -4, 12, '#fff', 1); B.R('rgba(255,255,255,.7)', -10, l - 6, 20, 2); } ctx.restore(); };
+    [[30, '#38588c', 74, 1], [62, '#a83c4c', 64, 4], [176, '#3f7c58', 58, 2], [206, '#cfc6dc', 58, 3], [236, '#b88c34', 70, 1], [364, '#7c4a90', 80, 2], [650, '#a04c34', 60, 2], [682, '#40588c', 78, 1], [880, '#4a7c70', 58, 2], [910, '#644c90', 74, 1]].forEach(([x, c, l, s]) => coat(x, 52, c, l, s));
+    for (const [x, c, l, s] of [[118, '#b8843a', 62, 1], [806, '#a83c4c', 60, 2], [950, '#38709c', 64, 1]]) coat(x, 52, c, l, s, Math.abs(kx - x) < 60 && !reduced ? Math.sin(t / 7) * 0.16 * (1 - Math.abs(kx - x) / 60) : 0);
+    B.R('#4a3040', 262, 62, 74, 130); for (const y of [92, 124, 156]) B.R('#8a5c3a', 262, y, 74, 4); B.disc('#a83c4c', 282, 86, 10, 6); B.disc('#38588c', 316, 86, 10, 6); B.disc('#3f80b0', 284, 114, 8); B.box('#7a5aa0', 302, 112, 24, 12); B.box('#cfc6dc', 272, 144, 26, 12); B.box('#a04c34', 306, 142, 8, 14); B.box('#a04c34', 317, 142, 8, 14);
+    ['#a85a38', '#38588c', '#3f7c58', '#a83c4c', '#b8aec8', '#4c6e94', '#b0803a', '#704a90'].forEach((c, n) => coat(420 + n * 26, 114, c, 52 + (n * 5) % 9, n % 3));
+    B.R('#8a5c3a', 396, 58, 226, 4); [['#a8783c', 0], ['#a83c4c', 1], ['#3a3050', 2], ['#3f7c58', 3], ['#b8843a', 0], ['#cfc6dc', 1]].forEach(([c, k], n) => { const x = 418 + n * 38; B.disc(c, x, 78, k === 1 ? 10 : 17, 3); if (k === 3) B.poly(c, [x - 11, 78, x, 60, x + 11, 78]); else B.R(c, x - 9, 65, 18, 13); B.R('rgba(255,255,255,.35)', x - 9, 74, 18, 2); });
+    ctx.save(); ctx.translate(728, 190); ctx.rotate(0.24); B.R('#a8784a', 0, -112, 4, 112); ctx.restore(); ctx.save(); ctx.translate(764, 190); ctx.rotate(-0.2); B.R('#8a5c3a', 0, -108, 4, 108); ctx.restore(); B.box('#a83c4c', 846, 122, 34, 70); B.R('rgba(0,0,0,.3)', 846, 156, 34, 2); B.R('rgba(255,255,255,.25)', 851, 130, 24, 14); B.R('rgba(255,255,255,.25)', 851, 164, 24, 14); B.disc('#38588c', 863, 112, 13, 11); B.disc('#b0743c', 902, 179, 12); B.R('rgba(0,0,0,.35)', 890, 178, 24, 1);
+    [['#e8703c', 804, 92], ['#d8d0e8', 820, 90], ['#3f7c58', 812, 80]].forEach(([c, x, y]) => B.disc(c, x, y, 7)); ctx.strokeStyle = 'rgba(230,220,245,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(788, 66); ctx.quadraticCurveTo(812, 122, 836, 66); ctx.stroke();
+    for (const x of [252, 340, 388, 632, 704]) { B.R('#6a4634', x, 33, 8, 159); B.R('rgba(255,255,255,.15)', x, 33, 1, 159); }
+    for (const x of [150, 300, 664, 846]) { B.R('#1b1220', x, -24, 1, 70); B.glow('rgba(255,214,140,.55)', x, 54, 46, 0.8); B.disc('#fff3c8', x, 53, 4); }
+    B.box('#7a5236', -8, -26, w + 16, 18); B.text('CLOSET', w / 2 - 12, -20, '#ffe9a8'); for (const x of [-8, w - 10]) { B.box('#7a5236', x, -8, 18, 200); B.R('rgba(0,0,0,.18)', x + 4, 20, 10, 60); B.R('rgba(0,0,0,.18)', x + 4, 100, 10, 60); }
+  }],
+  [152, 210, (B, t, kx) => {   /* THE TOP SHELF OF TOYS over the toy cupboard, and the jack-in-the-box */
+    const Y = 97, S = 'rgba(0,0,0,.2)';
+    B.box('#6a4634', 262, 122, 574, 70); ['CARS', 'BLOCKS', 'BALLS', 'PUPPETS', 'TRAINS', 'DRESS UP', 'ROCKS', 'CRAFTS', 'GAMES'].forEach((s, n) => { const x = 269 + n * 63, c = ['#a83c4c', '#38588c', '#b0803a', '#704a90', '#3f7c58', '#a85a80', '#4c6e94', '#a85a38', '#4a8c58'][n], l = s.length * 4; B.R('#2a1c34', x, 131, 57, 56); for (let q = 0; q < 6; q++) B.R(['#d8d0e8', '#e0b050', '#70b0d0', '#c87a90', '#80b878', '#b0803a'][(q + n) % 6], x + 5 + q * 8, 144 + (q % 2) * 3, 7, 9); B.box(c, x + 3, 153, 51, 33); B.R('#efe4cc', x + 27 - l / 2, 164, l + 3, 9); B.text(s, x + 29 - l / 2, 166, '#4a3040'); });
+    for (const [a, b] of [[224, 416], [448, 656], [688, 880]]) for (let x = a + 14; x < b; x += 58) B.poly('#5a3a28', [x, Y + 6, x + 6, Y + 6, x + 6, Y + 22]);
+    { const x = 250, c = '#8a5a34'; B.disc(c, x, Y - 13, 15, 13); B.disc('#c09a6c', x, Y - 11, 9); for (const k of [-1, 1]) { B.disc(c, x + k * 11, Y - 45, 5); B.disc(c, x + k * 13, Y - 3, 7, 4); } B.disc(c, x, Y - 34, 14, 12); B.disc('#d0ac80', x, Y - 29, 7, 5); B.R('#1b1220', x - 7, Y - 37, 2, 3); B.R('#1b1220', x + 6, Y - 37, 2, 3); B.R('#1b1220', x - 2, Y - 32, 5, 3); }
+    ['#a83c4c', '#b8703a', '#c8a044', '#4a8c58', '#38709c'].forEach((c, n) => B.box(c, 292 - 15 + n * 2, Y - 7 - n * 7, 30 - n * 4, 6)); B.disc('#a83c4c', 292, Y - 38, 3);
+    B.box('#6e94b4', 320, Y - 31, 28, 24); B.box('#8ab0cc', 325, Y - 45, 18, 13); B.R('#ffe08a', 329, Y - 40, 3, 3); B.R('#ffe08a', 337, Y - 40, 3, 3); B.R('#4a6a88', 322, Y - 8, 8, 8); B.R('#4a6a88', 338, Y - 8, 8, 8); B.R('#a83c4c', 327, Y - 24, 14, 4);
+    B.box('#a83c4c', 363, Y - 24, 34, 24); B.R('#c8a044', 362, Y - 25, 36, 4); B.R('#c8a044', 362, Y - 4, 36, 4); B.R('#efe4cc', 364, Y - 27, 32, 2);
+    B.box('#7a64a0', 460, Y - 40, 12, 40); B.box('#7a64a0', 492, Y - 34, 12, 34); B.box('#9480b8', 470, Y - 26, 22, 26); B.poly('#b06080', [457, Y - 40, 466, Y - 56, 475, Y - 40]); B.poly('#b06080', [489, Y - 34, 498, Y - 50, 507, Y - 34]); B.R('#3a2a50', 477, Y - 12, 8, 12);
+    B.poly('#704a90', [510, Y - 18, 538, Y - 18, 524, Y]); B.R('#c8a044', 510, Y - 19, 28, 4); B.R('#c8a044', 523, Y - 30, 2, 11);
+    B.poly('#4a8c58', [538, Y - 4, 556, Y - 22, 574, Y - 28, 578, Y - 48, 596, Y - 50, 598, Y - 41, 585, Y - 36, 583, Y - 12, 581, Y, 575, Y, 574, Y - 9, 562, Y - 9, 561, Y, 555, Y, 554, Y - 9]); B.R('#1b1220', 590, Y - 47, 2, 3);
+    B.box('#a8784a', 602, Y - 38, 33, 38); B.R('#2a1c34', 606, Y - 34, 25, 30); ['#a83c4c', '#c8a044', '#4a8c58', '#38709c'].forEach((c, n) => { B.R(c, 608 + n * 2, Y - 31 + n * 7, 13, 5); B.R(c, 626, Y - 31 + n * 7, 4, 5); });
+    B.poly('#d8d0e8', [708, Y - 4, 708, Y - 40, 716, Y - 56, 725, Y - 40, 725, Y - 4]); B.poly('#a83c4c', [708, Y - 41, 716, Y - 57, 725, Y - 41]); B.poly('#a83c4c', [708, Y - 20, 700, Y - 2, 734, Y - 2, 725, Y - 20]); B.disc('#70b0d0', 716, Y - 30, 4);
+    B.disc('#38709c', 758, Y - 23, 14); B.R('#5a9c68', 750, Y - 30, 8, 7); B.R('#5a9c68', 760, Y - 24, 6, 8); B.R('#8a5c3a', 750, Y - 5, 17, 5); B.R('#c8a044', 757, Y - 9, 2, 5);
+    B.poly('#a85a38', [786, Y - 13, 826, Y - 13, 819, Y, 793, Y]); B.R('#8a5c3a', 806, Y - 50, 2, 37); B.poly('#efe4cc', [809, Y - 47, 825, Y - 18, 809, Y - 18]); B.poly('#c0cce0', [804, Y - 43, 791, Y - 18, 804, Y - 18]);
+    B.R('#a83c4c', 830, Y - 3, 42, 3); B.R('#b89060', 838, Y - 16, 4, 14); B.R('#b89060', 860, Y - 16, 4, 14); B.disc('#c8a070', 850, Y - 20, 17, 8); B.poly('#c8a070', [858, Y - 20, 864, Y - 43, 874, Y - 41, 880, Y - 32, 872, Y - 30, 867, Y - 14]); B.R('#38588c', 843, Y - 29, 13, 9);
+    /* the jack-in-the-box: he jumps out when Kinan comes near */
+    const d = Math.abs(kx - 906), u = d < 46 ? 1 : d < 60 ? (60 - d) / 14 : 0, h = Math.round(u * 34 + (u === 1 && !reduced ? Math.sin(t / 5) * 2 : 0)), X = 906;
+    B.disc('#a83c4c', X, 191, 32, 3); if (h > 3) { for (let q = 0; q < h; q += 4) B.R('#c8c0dc', X - 5, 158 - q, 11, 2); const y = 144 - h; B.poly('#4a8c58', [X - 12, y + 14, X, y + 6, X + 12, y + 14, X + 8, y + 18, X - 8, y + 18]); B.disc('#f0c8a0', X, y, 9); B.R('#1b1220', X - 5, y - 4, 2, 3); B.R('#1b1220', X + 4, y - 4, 2, 3); B.R('#a83c4c', X - 4, y + 4, 9, 2); B.disc('#e07060', X, y + 1, 2); B.poly('#a83c4c', [X - 10, y - 5, X - 15, y - 15, X - 3, y - 11, X, y - 20, X, y - 5]); B.poly('#c8a044', [X + 10, y - 5, X + 15, y - 15, X + 3, y - 11, X, y - 20, X, y - 5]); }
+    B.box('#38588c', X - 14, 160, 29, 32); B.R('#6a8cc0', X - 16, 158, 33, 4); B.R('#e0b050', X - 1, 170, 3, 11); B.R('#e0b050', X - 5, 174, 11, 3); ctx.fillStyle = S;
+  }],
+  [213, 241, (B, t) => {   /* THE MUSIC CORNER */
+    B.box('#6a4634', 70, 26, 86, 60); B.R('#2c4a42', 74, 30, 78, 52); B.text('TODAY  11!', 94, 36, '#efe4cc'); for (let q = 0; q < 5; q++) B.R('rgba(255,250,230,.4)', 80, 50 + q * 5, 66, 1); for (const [x, y] of [[86, 66], [96, 66], [106, 63], [116, 66], [126, 56], [136, 58]]) { B.R('#efe4cc', x, y, 4, 3); B.R('#efe4cc', x + 3, y - 9, 1, 10); }
+    B.disc('#a83c4c', 232, 167, 24); B.disc('#e0d8d8', 232, 167, 19); B.text('K', 229, 162, '#a83c4c', 2); B.box('#38588c', 197, 147, 24, 18); B.box('#38588c', 247, 143, 26, 18); B.R('#a8a4b8', 186, 122, 2, 70); B.R('#c8a044', 170, 121, 34, 2); B.R('#a8a4b8', 282, 114, 2, 78); B.R('#c8a044', 264, 113, 38, 2);
+    B.disc('#3a7460', 330, 173, 14, 13); B.disc('#3a7460', 331, 153, 10, 9); B.disc('#1b1220', 331, 163, 4); B.R('#5a3a28', 330, 106, 3, 48); B.R('#3a2420', 327, 98, 9, 10); B.box('#a83c4c', 366, 158, 30, 5); B.R('#6a4634', 369, 163, 3, 29); B.R('#6a4634', 390, 163, 3, 29); B.poly('#c8a044', [370, 154, 390, 150, 400, 142, 400, 160, 390, 154, 370, 157]);
+    const v = Math.max(0, ...L.fun.notes.lit) / 26; for (const x of [20, 424]) { B.box('#332648', x, 127, 36, 65); B.disc('#594878', x + 18, 142, 7); B.disc('#594878', x + 18, 171, 14); B.disc('#1b1220', x + 18, 171, 9 + v * 3); B.disc('#8a78a8', x + 18, 171, 4 + v * 3); }
+    for (let q = 0; q < 24; q++) { const f = (q % 12 + 0.5) / 12; B.R(['#d86070', '#d8a050', '#d8cc60', '#70c080', '#60b0d8', '#9080d8'][q % 6], (q < 12 ? 0 : 240) + f * 220, 14 + Math.sin(f * Math.PI) * 12, 3, 5); }
+  }],
+  [238, 272, (B, t, kx, ky) => {   /* THE BIG BED, and what Mom says about it */
+    const o = 128;   /* its foot: column 246 */
+    B.R('#c9b48a', 20, 20, 1, 16); B.R('#c9b48a', 120, 20, 1, 16); B.box('#efe4cc', 8, 34, 128, 48); B.R('#a83c4c', 11, 37, 122, 2); B.R('#a83c4c', 11, 77, 122, 2); B.text('NO JUMPING', 32, 44, '#a8303c', 2); B.text('ON THE BED!', 28, 57, '#a8303c', 2); B.text('MOM', 66, 70, '#5a3a78');
+    B.box('#6a4634', o + 284, 68, 12, 124); B.disc('#c8a044', o + 290, 65, 5); B.box('#7a5236', o + 296, 86, 16, 106); B.box('#6a4634', o - 8, 130, 11, 62); B.disc('#c8a044', o - 3, 127, 5);
+    B.box('#6a4634', o + 12, 176, 270, 8); for (let n = 0; n < 16; n++) { const c = ['#a83c4c', '#38588c', '#c08a3c', '#3f7c58', '#7a4a96', '#cfc6dc', '#b8683a', '#4a90ac'][(n * 3) % 8]; B.box(c, o + 16 + n * 16, 174, 16, 10 + n % 2); }
+    B.disc('#e8e0f4', o + 288, 166, 17, 8);
+    const x = o + 146; if (Math.abs(kx - x) < 40 && ky > 184) { B.glow('rgba(255,214,140,.6)', x, 184, 18, 0.8); B.disc('#8a5a34', x, 188, 8, 4); B.disc('#8a5a34', x, 183, 6, 5); B.disc('#8a5a34', x - 5, 179, 2); B.disc('#8a5a34', x + 5, 179, 2); B.R('#1b1220', x - 3, 181, 1, 2); B.R('#1b1220', x + 3, 181, 1, 2); } else if (t % 170 > 9) for (const a of [-6, 3]) { B.R('#fff6c0', x + a, 185, 4, 4); B.R('#1b1220', x + a + 1, 186, 2, 2); }
+    B.box('#6a4634', o + 414, 138, 44, 54); B.R('rgba(0,0,0,.25)', o + 418, 146, 36, 17); B.R('rgba(0,0,0,.25)', o + 418, 168, 36, 17); B.R('#6a4634', o + 440, 122, 3, 16); B.poly('#e8bc6c', [o + 433, 122, o + 450, 122, o + 446, 106, o + 437, 106]); B.glow('rgba(255,200,110,.5)', o + 441, 116, 34, 0.8);
+    B.box('#4a3040', o + 332, 14, 70, 50); B.box('#a83c4c', o + 340, 49, 14, 15); B.box('#38709c', o + 358, 43, 17, 21); B.box('#4a8c58', o + 379, 51, 13, 13);
+  }]
+];
+function funBack() {
+  const Q = FUN_BACK[L.levelId]; if (!Q) return;
+  const ox = Math.round(camX);
+  for (const [a, b, paint] of Q) {
+    const x = a * T - ox, w = (b - a + 1) * T; if (x > W + 24 || x + w < -24) continue;
+    ctx.save(); ctx.translate(x, 0); paint(FB, frame, P.x + P.w / 2 - a * T, P.y + P.h, w); ctx.restore();
+  }
+}
 function updateWorld() {
   for (const pc of pieces) {
     if (hasGold(L.i, pc.j)) continue;
@@ -12282,7 +12429,7 @@ function updateWorld() {
     if (boss === 'off' && !P.dead && overlap(P, pc)) { enterPuzzle(pc); return; }
   }
   if (progress.trail && progress.trail !== 'none' && !P.dead && (Math.abs(P.vx) > 0.6 || !P.onGround) && frame % 3 === 0) trailPart(progress.trail, P.x + 5 - P.face * 4, P.y + P.h - 4);
-  if (L.checkpoint && !cpHit && P.x > L.checkpoint.x) {
+  if (L.checkpoint && (!cpHit || L.fun && spawn.x < L.checkpoint.x) && P.x > L.checkpoint.x) {
     cpHit = true;
     spawn = { x: L.checkpoint.x, y: (L.checkpoint.ty - 1) * T };
     SFX.flag(); toast('<b>CHECKPOINT!</b> 🚩 Saved.', 1300); if (!LV[L.i].final3) callBro();   /* not on the bridge: Shad is waiting there */
@@ -12292,6 +12439,7 @@ function updateWorld() {
     autoSave();
   }
   if (L.authored && !L.storyJoke) storyJokeCheck();   /* V1: Robin's dad joke (Worlds 3-5) */
+  if (L.fun) funTick();
   const magnet = (P.rush > 0 ? 34 : 24) + (P.lasso ? 70 : 0);
   for (const c of candles) {
     if (c.got) continue;
@@ -19673,7 +19821,7 @@ const LOOK_KEY = 'kinan-look', lookOn = () => store.get(LOOK_KEY, 1) === 1;
 { const m = /[?&]look=([01])/.exec(location.search); if (m) store.set(LOOK_KEY, Number(m[1])); }
 let lookKit = null; const lookP = {}, lookBad = {};   /* lookBad: paintings that could not even be made (until the next visit). One that breaks while it is drawn: draw(), L.lookOff */
 function lookBridge() {
-  return { solid: solid, tileAt: tileAt, isSlope: isSlope, reduced: reduced, get L() { return L; }, get ctx() { return ctx; }, get camX() { return camX; }, get camY() { return camY; }, get W() { return W; }, get H() { return H; }, get VT() { return VT; }, get frame() { return frame; }, get lite() { return !!progress.lite; }, glowDisc: glowDisc };
+  return { solid: solid, tileAt: tileAt, isSlope: isSlope, reduced: reduced, get L() { return L; }, get ctx() { return ctx; }, get camX() { return camX; }, get camY() { return camY; }, get W() { return W; }, get H() { return H; }, get VT() { return VT; }, get frame() { return frame; }, get lite() { return !!progress.lite; }, get P() { return P; }, glowDisc: glowDisc };
 }
 function lookWarm(world, mine) {   /* fetched while he reads the map */
   const w = 'w' + String(world).padStart(2, '0'); if (!lookOn() && !mine || !(world >= 1 && world <= 15)) return null;
@@ -20973,18 +21121,20 @@ function drawVaderScout() {
   for (const r of targets) ctx.strokeRect(r.x, r.y, r.w, r.h);
   ctx.restore();
 }
+function cpFlag(tx, ty, on) {
+  const sx = tx * T - Math.round(camX) + 3;
+  const sy = (ty - 1) * T - 15;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(sx + 1, sy, 2, 17);
+  ctx.fillStyle = '#c9c9cf'; ctx.fillRect(sx, sy, 1, 17);
+  const wv = Math.round(Math.sin(frame / 8) * 1.5);
+  ctx.fillStyle = on ? '#44c55a' : '#e8364b';
+  ctx.beginPath(); ctx.moveTo(sx + 1, sy + 1); ctx.lineTo(sx + 12 + wv, sy + 3); ctx.lineTo(sx + 1, sy + 8); ctx.fill();
+  if (on) { ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(sx + 3, sy + 3, 2, 2); }
+}
 function drawProps(th) {
   for (const pc of pieces) if (!hasGold(L.i, pc.j)) drawPiece(Math.round(pc.x - camX), pc.y, frame + pc.j * 30);
-  if (L.checkpoint) {
-    const sx = L.checkpoint.tx * T - Math.round(camX) + 3;
-    const sy = (L.checkpoint.ty - 1) * T - 15;
-    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(sx + 1, sy, 2, 17);
-    ctx.fillStyle = '#c9c9cf'; ctx.fillRect(sx, sy, 1, 17);
-    const wv = Math.round(Math.sin(frame / 8) * 1.5);
-    ctx.fillStyle = cpHit ? '#44c55a' : '#e8364b';
-    ctx.beginPath(); ctx.moveTo(sx + 1, sy + 1); ctx.lineTo(sx + 12 + wv, sy + 3); ctx.lineTo(sx + 1, sy + 8); ctx.fill();
-    if (cpHit) { ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(sx + 3, sy + 3, 2, 2); }
-  }
+  if (L.checkpoint) cpFlag(L.checkpoint.tx, L.checkpoint.ty, cpHit && !(L.fun && spawn.x < L.checkpoint.x));
+  if (L.fun) funDraw();
   if (crate && !crate.open) {
     const sx = Math.round(crate.x - camX), sy = Math.round(crate.y);
     const bob = Math.round(Math.sin(crate.t / 14));
@@ -23800,6 +23950,10 @@ function drawParticles() {
     } else if (p.type === 'heart') {   /* B1: a befriended boss's hearts */
       ctx.fillStyle = p.color;
       ctx.fillRect(sx - 2, sy - 1, 2, 2); ctx.fillRect(sx + 1, sy - 1, 2, 2); ctx.fillRect(sx - 2, sy, 5, 2); ctx.fillRect(sx - 1, sy + 2, 3, 1); ctx.fillRect(sx, sy + 3, 1, 1);
+    } else if (p.type === 'note') {   /* 1-1: a note that rises from the music mat, swaying */
+      const nx = sx + Math.round(Math.sin(p.life / 5) * 2);
+      ctx.fillStyle = '#1b1220'; ctx.fillRect(nx - 3, sy - 1, 6, 5); ctx.fillRect(nx + 1, sy - 9, 3, 11); ctx.fillRect(nx + 3, sy - 8, 4, 5);
+      ctx.fillStyle = p.color; ctx.fillRect(nx - 2, sy, 4, 3); ctx.fillRect(nx + 2, sy - 8, 1, 9); ctx.fillRect(nx + 3, sy - 7, 3, 2); ctx.fillStyle = '#fff'; ctx.fillRect(nx - 1, sy, 1, 1);
     } else {
       if (p.glow) {
         ctx.globalCompositeOperation = 'lighter';
@@ -24155,7 +24309,7 @@ function drawFrame() {
   whRoomBack();   /* Christmas 4-6: the party room */
   pzBack();   /* the puzzle rooms' walls (the case room's door stands in front of the party) */
   if (VT) skyAbove(th, cy);
-  if (th.lk) th.lk.objects();
+  if (th.lk) th.lk.objects(); else if (L.fun) funBack();
   drawTiles(th); if (H > GH) groundBelow(th, cy);
   if (L.look3d) drawFlat3D(th);
   drawProps(th);

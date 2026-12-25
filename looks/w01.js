@@ -163,6 +163,7 @@ window.KV_LOOKS.w01 = function (K) {
       if (i.l || i.r) { const x = i.l ? 3 : 9; P.R('#3a2438', x, 8, 4, 6); P.R('#d8a040', x + 1, 8, 2, 5); P.R('#ffe09a', x + 1, 8, 1, 4); }
       return;
     }
+    if (tx >= 117 && tx <= 128 && ty <= 11 && i.real && i.L.levelId === '1-1') { laundry(P, tx, ty, i); return; }
     if (tx >= 30 && tx <= 35 && ty === 11 && i.real && i.L.levelId === '1-1') {   /* the pillow hill: his patchwork quilt over a heap of pillows */
       const C = ['#d8465a', '#3f6fc0', '#e8b04a', '#4a9a6a', '#a868c8', '#e8dcf0'];
       for (const [x, y] of [[0, 0], [8, 0], [0, 8], [8, 8]]) { const c = C[K.hash(tx * 2 + x / 8, ty * 2 + y / 8) % 6]; P.R(c, x, y, 8, 8); P.R(lit(c, 0.2), x + 1, y + 1, 6, 1); P.R(lit(c, -0.25), x, y + 7, 8, 1); P.R(lit(c, -0.18), x + 7, y, 1, 8); if ((tx + x + y) % 3 === 0) P.star(lit(c, 0.55), x + 3, y + 3, 1); else P.R(lit(c, 0.45), x + 2, y + 3, 2, 1); }
@@ -214,10 +215,222 @@ window.KV_LOOKS.w01 = function (K) {
     { at: [43, 13, 44, 14], m: [0, 5, 0, 0], paint(P, w, h) {   /* the ball pit in the floor */
       P.R('#2f4f9a', 0, 0, 32, 32); const r = rnd(3), C = ['#ff5a6a', '#ffd23a', '#4ad07a', '#4aa8ff', '#c87af0']; for (let y = 28; y >= 2; y -= 6) for (let x = 3 + (y % 4); x < 34; x += 7) { const c = C[Math.floor(r(5))]; P.disc(lit(c, -0.35), x, y, 4); P.disc(c, x - 1, y - 1, 3); P.R('#ffffff', x - 2, y - 3, 1, 1); } P.R('rgba(20,8,40,.3)', 0, 14, 32, 18);
     } },
-    { at: [93, 9, 103, 11], deco: true, m: [6, 78, 6, 0], paint(P) {   /* the tall bookcase he climbs: its back board, behind the shelves */
+    { at: [293, 9, 303, 11], deco: true, m: [6, 78, 6, 0], paint(P) {   /* the tall bookcase he climbs: its back board, behind the shelves */
       const c = '#4a2f4c'; for (const [x, y, b] of [[0, 8, 48], [64, -24, 48], [128, -56, 48]]) { P.R(OUT, x - 5, y - 20, b + 10, 68 - y); P.R(c, x - 4, y - 19, b + 8, 67 - y); P.R('#2f1e38', x, y - 15, b, 63 - y); P.R('#7d5068', x - 4, y - 19, b + 8, 1); P.R('#7d5068', x - 4, y - 19, 1, 67 - y); for (let q = y + 24, n = 0; q < 48; q += 20, n++) { books(P, x + 1, q, b - 2, 12, x + n * 7 + 3); P.R('#6a4460', x - 3, q, b + 6, 3); P.R('#a87a8a', x - 3, q, b + 6, 1); } P.R('rgba(32,20,60,.34)', x - 4, y - 19, b + 8, 67 - y); }
     } }
   ];
+
+  /* ---- 1-1, the middle (2026-12-25): THE CLOSET, THE TOP SHELF OF TOYS, THE MUSIC MAT, THE BIG BED ---- */
+  const near = (B, x) => (B.P ? (B.P.x + 5) - x : 1e9);   /* how far he is to the right of a spot of the level (a picture without him: far away) */
+  const veil = (P, x, y, w, h, c) => { P.g.save(); P.g.globalCompositeOperation = 'source-atop'; P.R(c, x, y, w, h); P.g.restore(); };
+  /* something on a hanger, its middle at x, its hook on y - 6. o: what is on it */
+  function coat(P, x, y, c, l, o) {
+    const s = Math.round(l * 0.6), d = lit(c, -0.32), h = lit(c, 0.3); o = o || '';
+    P.R('#e0d0b0', x, y - 7, 1, 6); P.R('#e0d0b0', x, y - 8, 3, 1); P.ln('#c08a58', x - 10, y + 3, x, y - 2); P.ln('#c08a58', x, y - 2, x + 10, y + 3);
+    if (o === 'dress') { P.poly(OUT, [x - 5, y, x + 6, y, x + 7, y + s * 0.6, x + 15, y + l, x - 14, y + l, x - 6, y + s * 0.6]); P.poly(c, [x - 4, y + 1, x + 5, y + 1, x + 6, y + s * 0.6, x + 13, y + l - 1, x - 12, y + l - 1, x - 5, y + s * 0.6]); P.R('#ffe6a0', x - 5, y + s * 0.6 - 1, 11, 3); for (let q = 0; q < 9; q++) P.disc(h, x - 9 + (q * 7) % 20, y + s * 0.7 + 4 + (q * 5) % (l * 0.4), 1); P.ln(d, x + 3, y + s * 0.7, x + 7, y + l - 2); P.ln(d, x - 2, y + s * 0.7, x - 4, y + l - 2); return; }
+    P.poly(OUT, [x - 6, y - 1, x + 7, y - 1, x + 14, y + 5, x + 17, y + s, x + 11, y + s + 1, x + 11, y + l + 1, x - 10, y + l + 1, x - 10, y + s + 1, x - 16, y + s, x - 13, y + 5]);
+    P.poly(c, [x - 5, y, x + 6, y, x + 13, y + 6, x + 15, y + s - 1, x + 11, y + s - 1, x + 10, y + l, x - 9, y + l, x - 10, y + s - 1, x - 14, y + s - 1, x - 12, y + 6]);
+    P.ln(d, x - 9, y + 9, x - 10, y + s - 1); P.ln(d, x + 10, y + 9, x + 10, y + s - 1); P.R(d, x + 6, y + 10, 4, l - 11); P.R(h, x - 9, y + 8, 1, l - 9); P.ln(h, x - 5, y, x - 12, y + 6); P.R(lit(c, -0.45), x - 9, y + l - 2, 19, 1);
+    if (o === 'zip') { P.R(OUT, x, y + 2, 1, l - 3); P.R('#ffe6a0', x, y + 8, 1, 3); P.R(d, x - 7, y + s + 2, 5, 1); P.R(d, x + 3, y + s + 2, 5, 1); P.poly('#f4ecf8', [x - 6, y + 1, x + 7, y + 1, x + 5, y + 6, x - 4, y + 6]); for (let q = -5; q < 6; q += 3) P.R('#c8b8dc', x + q, y + 4, 2, 1); }
+    else if (o === 'rain') { P.R(OUT, x, y + 4, 1, l - 5); for (let q = y + 10; q < y + l - 4; q += 9) { P.R('#ffffff', x + 2, q, 2, 2); } P.disc(d, x, y + 2, 5); P.disc(lit(c, -0.6), x, y + 3, 3); P.R('rgba(255,255,255,.45)', x - 7, y + 12, 1, l - 18); }
+    else if (o === '11') { P.R('#f4f0ff', x - 9, y + s - 4, 19, 4); P.R('#f4f0ff', x - 9, y + l - 6, 19, 3); P.big('11', x - 6, y + 9, '#ffffff', 1, true); }
+    else if (o === 'dobok') { P.ln('#b8a8d0', x - 5, y, x + 5, y + s - 2); P.ln('#b8a8d0', x + 6, y, x, y + 9); P.R('#1b1220', x - 10, y + s - 2, 21, 3); P.R('#1b1220', x - 1, y + s, 2, 12); P.R('#1b1220', x + 3, y + s, 2, 10); P.R(GOLD, x + 3, y + s + 7, 2, 1); }
+    else if (o === 'stripe') { for (let q = y + 9; q < y + l - 2; q += 7) P.R(h, x - 9, q, 19, 3); }
+    else if (o === 'robe') { P.poly(lit(c, 0.45), [x - 5, y, x + 1, y + s, x - 2, y + s, x - 8, y + 3]); P.poly(lit(c, 0.45), [x + 6, y, x, y + s, x + 3, y + s, x + 9, y + 3]); P.R(lit(c, 0.45), x - 10, y + s, 21, 3); P.R(lit(c, 0.45), x + 4, y + s, 2, 12); for (let q = 0; q < 6; q++) P.star('#ffe6a0', x - 6 + (q * 11) % 14, y + 14 + (q * 13) % (l - 20), 1); }
+    else if (o === 'plaid') { for (let q = y + 7; q < y + l - 1; q += 8) P.R('rgba(255,240,220,.35)', x - 9, q, 19, 2); for (let q = -6; q < 10; q += 6) P.R('rgba(255,240,220,.28)', x + q, y + 5, 2, l - 6); P.R(OUT, x, y + 3, 1, l - 4); }
+  }
+  const boots = (P, x, y, c) => { for (const q of [0, 11]) { P.R(OUT, x + q - 1, y - 15, 9, 16); P.R(OUT, x + q + 7, y - 6, 4, 7); P.R(c, x + q, y - 14, 7, 14); P.R(c, x + q + 7, y - 5, 3, 5); P.R('#f4ecf8', x + q, y - 14, 7, 3); P.R(lit(c, 0.35), x + q, y - 11, 1, 9); P.R(lit(c, -0.5), x + q, y - 2, 10, 2); } };
+  /* folded things in a pile, from y up */
+  const folded = (P, x, y, w, cs) => cs.forEach((c, n) => { P.R(OUT, x - 1, y - 6 - n * 5, w + 2, 7); P.R(c, x, y - 5 - n * 5, w, 5); P.R(lit(c, 0.35), x, y - 5 - n * 5, w, 1); P.R(lit(c, -0.35), x, y - 1 - n * 5, w, 1); P.R(lit(c, -0.2), x + w - 4, y - 4 - n * 5, 4, 3); });
+  const carton = (P, x, y, w, h, c, s) => { P.R(OUT, x - 1, y - 1, w + 2, h + 2); P.R(c, x, y, w, h); P.R(lit(c, 0.35), x, y, w, 1); P.R(lit(c, 0.12), x, y + 1, w, 4); P.R(lit(c, -0.3), x, y + 5, w, 1); P.R(lit(c, -0.2), x + w - 2, y + 1, 2, h - 1); P.R(lit(c, -0.35), x, y + h - 1, w, 1); if (s) { const l = s.length * 4 - 1; P.R('#fff4dc', x + ((w - l) >> 1) - 2, y + 7, l + 4, 9); P.text(s, x + ((w - l) >> 1), y + 9, '#5a3448'); } };
+  function closet(P, w) {
+    const IN = ['#22142f', '#2f1c3c', '#432845', '#573648'];
+    P.R(OUT, -20, -46, w + 40, 238); P.fadeV(0, -30, w, 222, IN, 20);
+    for (let x = 0; x < w; x += 13) { P.R('rgba(12,6,28,.34)', x, -30, 1, 222); P.R('rgba(255,210,170,.05)', x + 1, -30, 2, 222); if ((x * 7) % 5 === 0) { P.oval('rgba(12,6,28,.28)', x + 7, 40 + (x * 13) % 110, 1, 3); } }
+    /* stars that glow in the dark, on the back wall */
+    const r = rnd(41); for (let i = 0; i < 46; i++) { const x = r(w), y = 44 + r(84); P.star('rgba(190,255,190,' + (0.18 + r(0.34)).toFixed(2) + ')', x, y, i % 5 ? 0 : 1); }
+    /* the long shelf at the top, and all that lives on it */
+    const top = (x, a, f) => f(x, 27 + a);
+    carton(P, 26, -4, 44, 31, '#c08a5a', 'SKATES'); carton(P, 74, 6, 34, 21, '#5a86b8', 'MITTS'); P.oval(OUT, 132, 27, 18, 9); P.oval('#c8465a', 132, 26, 17, 8); P.oval('#c8465a', 132, 14, 11, 9); P.R('#ffe6a0', 121, 17, 22, 3); P.R(OUT, 112, 26, 40, 2);
+    folded(P, 164, 27, 30, ['#4a9a6a', '#e0a03c', '#9a5cc0', '#d8d0e8']); carton(P, 206, 2, 40, 25, '#8a5ab0', 'MASKS'); folded(P, 258, 27, 26, ['#3f7ac8', '#d8465a', '#e8dcf0']); carton(P, 296, -8, 54, 35, '#b8784a', 'PUZZLES'); carton(P, 302, -26, 38, 17, '#4a9a6a', '');
+    carton(P, 366, 8, 30, 19, '#d8703c', 'KITES'); folded(P, 408, 27, 34, ['#d8465a', '#f0e6d8', '#3f7ac8']); carton(P, 456, -2, 44, 29, '#5a6ab0', 'SCARVES'); P.R(OUT, 512, 1, 46, 27); P.R('#8a4a3a', 513, 2, 44, 25); P.R('#c07a58', 513, 2, 44, 1); P.R('#5c2c28', 513, 12, 44, 2); for (const q of [521, 544]) { P.R(GOLD, q, 2, 5, 25); P.R('#ffe6a0', q, 2, 1, 25); } P.R(OUT, 528, -4, 16, 6); P.R('#c07a58', 530, -2, 12, 2);
+    carton(P, 572, 4, 38, 23, '#c8465a', 'CAPES'); folded(P, 624, 27, 28, ['#e0a03c', '#4a9a6a']); carton(P, 668, -6, 50, 33, '#5a86b8', 'CAMPING'); P.oval(OUT, 742, 18, 17, 10); P.oval('#58a868', 742, 18, 16, 9); P.oval('#88cc88', 738, 14, 8, 4); P.R(GOLD, 734, 9, 2, 18); P.R(GOLD, 750, 9, 2, 18);
+    carton(P, 772, 2, 40, 25, '#c08a5a', 'CARDS'); folded(P, 824, 27, 30, ['#9a5cc0', '#3f7ac8', '#f0e6d8', '#d8703c']); carton(P, 866, -2, 48, 29, '#4a8a7a', 'TRAINS'); carton(P, 926, 6, 34, 21, '#d8703c', 'TAPES');
+    veil(P, 0, -46, w, 74, 'rgba(34,20,60,.34)');
+    P.R(OUT, 0, 27, w, 8); P.R('#a8704a', 0, 28, w, 6); P.R('#e8b078', 0, 28, w, 1); P.R('#6a3e34', 0, 33, w, 1); P.R('rgba(10,4,24,.4)', 0, 35, w, 5);
+    /* the rail, and what hangs from it. (The two over the open floor and the one by the way out are alive: closetLive) */
+    P.R(OUT, 0, 42, w, 4); P.R('#b8b0c8', 0, 43, w, 2); P.R('#f0ecff', 0, 43, w, 1); for (const x of [40, 200, 352, 504, 656, 808, 960]) { P.R(OUT, x - 2, 35, 5, 9); P.R('#8a84a0', x - 1, 35, 3, 8); }
+    const H = [[30, '#3f6fc0', 78, 'zip'], [60, '#d8465a', 66, '11'], [176, '#4a9a6a', 60, 'stripe'], [204, '#f4f0ff', 58, 'dobok'], [234, '#e8b03c', 72, 'rain'], [364, '#a85ac0', 84, 'dress'], [650, '#c8583c', 62, 'plaid'], [680, '#4a6ab0', 80, 'zip'], [712, '#e8a0b8', 66, 'dress'], [880, '#5a9a8a', 60, 'stripe'], [908, '#7a5ab0', 76, 'robe']];
+    for (const [x, c, l, o] of H) coat(P, x, 52, c, l, o); veil(P, 0, 46, w, 100, 'rgba(38,22,64,.30)');
+    /* cubbies behind the shoe boxes: caps, a globe, slippers, a helmet */
+    P.R(OUT, 262, 60, 74, 132); P.R('#6a4048', 263, 61, 72, 131); P.R('#2a1a34', 267, 65, 64, 127); for (const y of [92, 124, 156]) { P.R('#8a5a50', 263, y, 72, 4); P.R('#c08a70', 263, y, 72, 1); P.R('rgba(10,4,24,.4)', 267, y + 4, 64, 3); }
+    P.oval('#c8465a', 282, 86, 11, 7); P.R('#c8465a', 271, 87, 24, 5); P.R('#ffe6a0', 281, 78, 3, 2); P.oval('#3f7ac8', 316, 86, 11, 7); P.R('#3f7ac8', 304, 88, 25, 4); P.disc('#4a94d0', 283, 113, 8); P.R('#6fc070', 278, 109, 5, 4); P.R('#6fc070', 284, 115, 5, 3); P.R(GOLD, 278, 121, 11, 3); folded(P, 302, 124, 24, ['#e0a03c', '#9a5cc0', '#4a9a6a']);
+    P.oval('#e8dcf0', 285, 150, 14, 8); P.R('#e8dcf0', 271, 150, 28, 6); P.R('#c8465a', 283, 142, 4, 14); P.R('#3a2a50', 275, 151, 20, 3); boots(P, 304, 156, '#c8643c'); P.round('#ff9ab8', 270, 184, 22, 8); P.round('#ff9ab8', 296, 184, 22, 8); P.R('#ffffff', 274, 181, 3, 4); P.R('#ffffff', 279, 181, 3, 4); P.R('#ffffff', 300, 181, 3, 4); P.R('#ffffff', 305, 181, 3, 4); P.R(OUT, 288, 187, 1, 1); P.R(OUT, 314, 187, 1, 1);
+    veil(P, 262, 60, 74, 132, 'rgba(38,22,64,.22)');
+    /* pegs and hats over the coat rail he climbs onto; coats under it, down to the laundry */
+    for (const [x, c, l, o] of [[420, '#d8703c', 58, 'zip'], [446, '#3f6fc0', 50, 'stripe'], [472, '#4a9a6a', 60, 'rain'], [498, '#c8465a', 52, 'plaid'], [524, '#e8dcf0', 56, 'robe'], [550, '#5a86b8', 50, 'zip'], [576, '#e0a03c', 58, 'plaid'], [602, '#9a5cc0', 54, 'stripe']]) coat(P, x, 112, c, l, o); veil(P, 396, 104, 230, 88, 'rgba(38,22,64,.36)');
+    P.R('#8a5a50', 396, 58, 226, 5); P.R('#c08a70', 396, 58, 226, 1); for (const x of [418, 456, 494, 532, 570, 606]) { P.R('#ffe6a0', x - 1, 62, 3, 5); P.R('#b8842e', x - 2, 66, 5, 2); }
+    P.poly('#c89448', [406, 78, 412, 66, 424, 66, 430, 78]); P.oval('#c89448', 418, 78, 18, 3); P.R('#8a3a3a', 409, 74, 18, 3); P.oval('#d8465a', 456, 74, 10, 9); P.disc('#fff4e4', 456, 64, 3); P.R('#fff4e4', 445, 77, 22, 5); P.R(OUT, 482, 80, 26, 3); P.R('#3a2a50', 485, 62, 19, 19); P.R('#c8465a', 485, 75, 19, 3); P.poly('#58a868', [520, 80, 532, 60, 544, 80]); P.oval('#58a868', 532, 80, 15, 3); P.R('#ffd35c', 526, 74, 12, 3); P.R('#ff8a9a', 537, 62, 2, 9); P.oval('#e8a03c', 570, 75, 11, 8); P.R('#e8a03c', 558, 78, 24, 4); P.R('#ffe6a0', 564, 70, 3, 9); P.R('#ffe6a0', 574, 70, 3, 9); P.oval('#f4ecf8', 606, 74, 9, 8); P.R('#c8b8dc', 596, 78, 20, 4); P.R('#ff9ab8', 601, 58, 3, 10); P.R('#ff9ab8', 608, 58, 3, 10);
+    veil(P, 396, 56, 232, 30, 'rgba(38,22,64,.16)');
+    /* the sports corner */
+    P.ln(OUT, 724, 190, 752, 74, 6); P.ln('#c08a58', 724, 190, 752, 74, 4); P.ln('#ffd9a0', 723, 189, 751, 73, 1); P.poly(OUT, [716, 192, 720, 182, 732, 184, 730, 192]); P.poly('#e8dcf0', [718, 191, 721, 184, 730, 186, 729, 191]); P.ln(OUT, 764, 190, 742, 78, 6); P.ln('#a86a40', 764, 190, 742, 78, 4); P.poly(OUT, [758, 192, 760, 184, 776, 188, 776, 192]); P.poly('#3a2a50', [760, 191, 761, 186, 775, 189, 775, 191]);
+    P.hang('#c8b8dc', 786, 70, 838, 70, 34, 0); P.hang('#c8b8dc', 786, 70, 838, 70, 26, 0); for (const [x, y, c] of [[804, 94, '#e8703c'], [820, 92, '#f4f0ff'], [812, 82, '#58a868'], [800, 82, '#d8465a'], [826, 80, '#e8c040']]) { P.disc(OUT, x, y, 8); P.disc(c, x, y, 7); P.disc(lit(c, 0.35), x - 2, y - 3, 3); P.R(lit(c, -0.4), x - 6, y + 1, 12, 1); } for (let q = 0; q < 9; q++) { P.ln('rgba(232,220,250,.55)', 788 + q * 6, 74 + Math.round(Math.sin((q + 0.4) / 9 * 3.1) * 22), 794 + q * 5, 96 + Math.round(Math.sin((q + 1) / 9 * 3.1) * 5), 1); }
+    P.R(OUT, 846, 122, 34, 70); P.R('#c8465a', 847, 123, 32, 69); P.R('#ff8a8a', 847, 123, 32, 1); P.R('#8a2a3c', 847, 156, 32, 2); for (const y of [130, 163]) { P.R('#e8c8c0', 851, y, 24, 14); for (let q = 0; q < 4; q++) P.R('#8a2a3c', 851, y + 3 + q * 3, 24, 1); } P.oval(OUT, 863, 112, 14, 12); P.oval('#3f7ac8', 863, 112, 13, 11); P.R('#8ab8f0', 853, 106, 8, 2); P.R('#ffe6a0', 861, 101, 4, 20); P.oval(OUT, 902, 178, 13, 13); P.oval('#c8864a', 902, 178, 12, 12); P.R('#6a3a28', 890, 177, 24, 1); P.R('#6a3a28', 901, 166, 1, 24); P.ln('#6a3a28', 893, 170, 911, 186); boots(P, 922, 192, '#5a7ab8');
+    veil(P, 706, 60, 260, 132, 'rgba(38,22,64,.22)');
+    /* shoes along the wall */
+    P.R('#4a2c40', 0, 186, w, 6); P.R('#8a5a58', 0, 186, w, 1);
+    for (const [x, c] of [[112, '#d8465a'], [130, '#3f7ac8'], [152, '#58a868'], [170, '#e0a03c'], [604, '#9a5cc0'], [662, '#d8703c']]) { P.R(OUT, x - 1, 183, 11, 9); P.R(OUT, x + 8, 185, 9, 7); P.R(c, x, 184, 9, 6); P.R(c, x + 8, 186, 7, 4); P.R(lit(c, 0.4), x, 184, 9, 1); P.R('#ffffff', x, 190, 15, 2); P.R('#ffffff', x + 6, 186, 4, 1); }
+    /* the uprights between the parts */
+    for (const x of [252, 340, 388, 632, 704]) { P.R(OUT, x - 1, 35, 10, 157); P.R('#7a4a44', x, 35, 8, 157); P.R('#b87a60', x, 35, 1, 157); P.R('#4a2c34', x + 7, 35, 1, 157); }
+    /* two bulbs on strings, and their light */
+    for (const x of [150, 300, 664, 846]) { P.R('#1b1220', x, -30, 1, 78); }
+    P.dark(w / 2, 192, w * 0.6, 0.26, 40);
+    for (const x of [150, 300, 664, 846]) { P.R('#c8a040', x - 2, 46, 5, 4); P.disc('#fff6d0', x, 53, 4); P.disc('#ffe08a', x, 54, 3); P.glow('#ffc070', x, 56, 88, 0.5); P.glow('#ffd890', x, 54, 26, 0.7); }
+    /* the frame: a wide wooden doorway at each end, both doors pushed aside */
+    P.R(OUT, -20, -48, w + 40, 22); P.R('#8a5535', -19, -47, w + 38, 20); P.R('#e0a066', -19, -47, w + 38, 2); P.R('#5c3424', -19, -30, w + 38, 3); for (let x = 20; x < w; x += 54) if (Math.abs(x - w / 2) > 34) P.star('#ffd98a', x, -38, 2);
+    for (const [x, k] of [[-20, 0], [w - 4, 1]]) { P.R(OUT, x, -30, 24, 222); P.R('#8a5535', x + 1, -30, 22, 222); P.R('#d8965a', x + (k ? 1 : 21), -30, 2, 222); P.R('#5c3424', x + (k ? 21 : 1), -30, 2, 222); for (const y of [-14, 52, 118]) { P.R('#6a3c28', x + 5, y, 14, 56); P.R('#a86a40', x + 6, y + 1, 12, 54); P.R('#c98a55', x + 6, y + 1, 12, 1); } P.disc(GOLD, x + (k ? 5 : 18), 112, 2); }
+    P.big('CLOSET', w / 2 - 20, -41, '#ffe9a8', 1, true);
+  }
+  /* the coats that swing when he runs past them, and the stars that wake up around him */
+  const SWING = [[118, '#e0a03c', 62, 'zip', 0], [286 + 520, '#d8465a', 60, 'robe', 0], [950, '#3f8ad0', 64, 'rain', 0]], COATS = {};
+  function closetLive(P, t, B, x0) {
+    const px = near(B, x0), fast = B.P ? Math.abs(B.P.vx) : 0;
+    for (const q of SWING) {
+      const [x, c, l, o] = q; if (Math.abs(px - x) < 22 && fast > 0.6) { q[4] = Math.min(1, q[4] + 0.25); q[5] = Math.sign(B.P.vx); } else q[4] *= 0.975; const key = o + c, im = COATS[key] || (COATS[key] = K.pic(38, l + 12, (Z) => { coat(Z, 18, 9, c, l, o); veil(Z, 0, 0, 38, l + 12, 'rgba(38,22,64,.16)'); }));
+      const a = B.reduced ? 0 : q[4] * Math.sin(t / 6 + x) * 7 + Math.sin(t / 50 + x) * 0.8; for (let r = 0; r < l + 12; r += 4) P.g.drawImage(im, 0, r, 38, 4, Math.round(x - 18 + a * r / (l + 12)), 43 + r, 38, 4);
+    }
+    if (!B.lite && Math.abs(px - 500) < 560) for (let i = 0; i < 26; i++) { const h = K.hash(i, 5), x = (h % 1000), y = 46 + (h >> 9) % 70, d = Math.abs(px - x); if (d > 90) continue; const k = (1 - d / 90) * (0.6 + 0.4 * Math.sin(t / 7 + i)); P.g.globalAlpha = k; P.star('#d8ffd0', x, y, i % 3 ? 1 : 2); P.g.globalAlpha = 1; }
+  }
+  /* the toys who live on the top shelf: they stand on y = 0. Each is a small picture of its own */
+  const TOYS11 = {
+    bear(P, x) { P.oval(OUT, x, -13, 16, 14); P.oval('#a86a3c', x, -13, 15, 13); P.oval('#d8a878', x, -11, 9, 9); for (const k of [-1, 1]) { P.disc(OUT, x + k * 11, -45, 6); P.disc('#a86a3c', x + k * 11, -45, 5); P.disc('#d8a878', x + k * 11, -45, 2); P.oval(OUT, x + k * 13, -3, 8, 5); P.oval('#8a5230', x + k * 13, -3, 7, 4); P.oval('#d8a878', x + k * 14, -3, 3, 2); P.oval(OUT, x + k * 15, -17, 5, 9); P.oval('#8a5230', x + k * 15, -17, 4, 8); } P.oval(OUT, x, -34, 15, 13); P.oval('#a86a3c', x, -34, 14, 12); P.oval('#c88a54', x - 4, -39, 6, 4); P.oval('#e8c49a', x, -29, 7, 5); P.R(OUT, x - 2, -32, 5, 3); P.R(OUT, x, -29, 1, 3); P.R(OUT, x - 7, -37, 2, 3); P.R(OUT, x + 6, -37, 2, 3); P.R('#ffffff', x - 7, -37, 1, 1); P.R('#ffffff', x + 6, -37, 1, 1); P.poly('#d8465a', [x - 8, -24, x, -20, x - 8, -17]); P.poly('#d8465a', [x + 9, -24, x + 1, -20, x + 9, -17]); P.disc('#ff8a9a', x, -21, 2); },
+    rings(P, x) { P.R(OUT, x - 2, -44, 5, 42); P.R('#ffe6a0', x - 1, -43, 3, 41); ['#d8465a', '#e88a3c', '#f0c84a', '#58b06a', '#3f8ad0'].forEach((c, n) => { const w = 15 - n * 2, y = -6 - n * 7; P.round(OUT, x - w - 1, y - 1, w * 2 + 3, 8); P.round(c, x - w, y, w * 2 + 1, 6); P.R(lit(c, 0.45), x - w + 2, y, w * 2 - 3, 1); P.R(lit(c, -0.3), x - w + 1, y + 5, w * 2 - 1, 1); }); P.disc('#d8465a', x, -44, 3); },
+    robot(P, x) { P.R(OUT, x - 12, -9, 9, 9); P.R(OUT, x + 4, -9, 9, 9); P.R('#6a84a8', x - 11, -8, 7, 7); P.R('#6a84a8', x + 5, -8, 7, 7); P.R(OUT, x - 14, -31, 29, 24); P.R('#8ab0d0', x - 13, -30, 27, 22); P.R('#d0ecf8', x - 13, -30, 27, 1); P.R('#2a3a5a', x - 8, -26, 17, 9); for (let q = 0; q < 4; q++) P.R(['#ff6a6a', '#ffd35c', '#6ae08a', '#6ac8ff'][q], x - 6 + q * 4, -23, 2, 3); P.disc(GOLD, x, -12, 2); for (const k of [-1, 1]) { P.R(OUT, x + k * 17 - 2, -29, 5, 16); P.R('#6a84a8', x + k * 17 - 1, -28, 3, 13); P.R('#d8465a', x + k * 17 - 2, -14, 5, 4); } P.R(OUT, x - 9, -45, 19, 14); P.R('#b8d4e8', x - 8, -44, 17, 12); P.disc('#ffe08a', x - 4, -39, 2); P.disc('#ffe08a', x + 5, -39, 2); P.R('#2a3a5a', x - 4, -35, 9, 1); P.R(OUT, x, -51, 1, 6); P.disc('#ff6a6a', x, -52, 2); },
+    rocket(P, x) { P.poly(OUT, [x - 9, -4, x - 9, -40, x, -58, x + 1, -58, x + 10, -40, x + 10, -4]); P.poly('#f0e8f8', [x - 8, -4, x - 8, -40, x, -56, x + 1, -56, x + 9, -40, x + 9, -4]); P.poly('#d8465a', [x - 7, -42, x, -56, x + 1, -56, x + 8, -42]); P.R('#c8b8dc', x + 5, -40, 4, 36); P.disc(OUT, x, -31, 5); P.disc('#8ad8ff', x, -31, 4); P.R('#ffffff', x - 2, -33, 2, 2); P.poly('#d8465a', [x - 9, -20, x - 17, -2, x - 9, -6]); P.poly('#a82a44', [x + 10, -20, x + 18, -2, x + 10, -6]); P.R('#3f7ac8', x - 8, -17, 17, 4); P.R(OUT, x - 5, -4, 11, 4); },
+    drum(P, x) { P.R(OUT, x - 17, -25, 35, 25); P.R('#d8465a', x - 16, -24, 33, 23); P.R('#a82a44', x + 9, -20, 8, 16); for (let q = 0; q < 33; q += 8) { P.ln('#ffe6a0', x - 16 + q, -20, x - 12 + q, -5); P.ln('#ffe6a0', x - 12 + q, -5, x - 8 + q, -20); } P.R('#f0c04c', x - 17, -25, 35, 4); P.R('#fff4d8', x - 17, -25, 35, 1); P.R('#f0c04c', x - 17, -4, 35, 4); P.oval('#fff4e4', x, -26, 16, 2); P.ln('#c08a58', x - 13, -36, x + 4, -27, 2); P.ln('#c08a58', x + 14, -37, x - 2, -28, 2); P.disc('#fff4e4', x - 14, -37, 2); P.disc('#fff4e4', x + 15, -38, 2); },
+    castle(P, x) { for (const [a, h, c] of [[-20, 40, '#9a7ac8'], [12, 34, '#9a7ac8'], [-10, 26, '#b898d8']]) { const w = a === -10 ? 22 : 12; P.R(OUT, x + a - 1, -h - 1, w + 2, h + 1); P.R(c, x + a, -h, w, h); P.R(lit(c, 0.35), x + a, -h, 1, h); for (let q = 0; q < w; q += 4) P.R(OUT, x + a + q + 2, -h - 1, 2, 2); } for (const [a, h] of [[-14, 40], [18, 34]]) { P.poly(OUT, [x + a - 9, -h, x + a, -h - 18, x + a + 9, -h]); P.poly('#e87a9a', [x + a - 7, -h - 1, x + a, -h - 15, x + a + 7, -h - 1]); P.R('#ffe08a', x + a, -h - 23, 1, 6); P.poly('#ffe08a', [x + a + 1, -h - 23, x + a + 7, -h - 21, x + a + 1, -h - 19]); P.R('#ffe6a0', x + a - 1, -h + 10, 3, 5); } P.poly(OUT, [x - 5, 0, x - 5, -11, x, -16, x + 1, -16, x + 6, -11, x + 6, 0]); P.poly('#6a4a90', [x - 4, 0, x - 4, -10, x, -14, x + 1, -14, x + 5, -10, x + 5, 0]); },
+    dino(P, x) { const c = '#58a868'; P.poly(OUT, [x - 30, -2, x - 12, -22, x + 6, -28, x + 10, -48, x + 28, -50, x + 31, -40, x + 18, -36, x + 16, -14, x + 14, 0, x + 6, 0, x + 5, -8, x - 4, -8, x - 5, 0, x - 13, 0, x - 14, -8]); P.poly(c, [x - 26, -4, x - 11, -20, x + 7, -26, x + 12, -46, x + 27, -48, x + 29, -41, x + 16, -38, x + 14, -14, x + 12, -1, x + 8, -1, x + 7, -10, x - 6, -10, x - 7, -1, x - 11, -1, x - 12, -10]); P.poly('#a8dc98', [x - 6, -11, x + 10, -24, x + 13, -14, x + 8, -10]); for (const [a, b] of [[-14, -20], [-6, -25], [2, -28], [7, -36], [10, -46]]) P.poly('#f0a84a', [x + a, b + 2, x + a - 1, b - 5, x + a + 6, b]); P.R(OUT, x + 21, -46, 2, 3); P.R('#ffffff', x + 21, -46, 1, 1); P.R(OUT, x + 24, -42, 5, 1); },
+    globe(P, x) { P.R('#8a5535', x - 9, -4, 19, 4); P.R('#d8965a', x - 9, -4, 19, 1); P.R('#8a5535', x - 1, -9, 3, 6); P.disc(OUT, x, -23, 15); P.disc('#3f8ad0', x, -23, 14); P.disc('#6ab8f0', x - 4, -28, 6); for (const [a, b, w, h] of [[-9, -30, 8, 6], [-6, -24, 5, 8], [3, -31, 7, 5], [4, -24, 6, 6], [-2, -14, 7, 3]]) P.R('#78c878', x + a, b, w, h); P.ln('#ffe09a', x - 12, -34, x + 13, -12); P.ln(GOLD, x + 13, -36, x + 17, -22); P.ln(GOLD, x + 17, -22, x + 8, -8); },
+    boat(P, x) { P.poly(OUT, [x - 22, -14, x + 22, -14, x + 14, 0, x - 14, 0]); P.poly('#c8643c', [x - 20, -13, x + 20, -13, x + 13, -1, x - 13, -1]); P.R('#ffb07a', x - 19, -13, 38, 1); P.R('#ffffff', x - 17, -9, 34, 2); P.R(OUT, x - 1, -50, 3, 37); P.R('#8a5535', x, -49, 1, 36); P.poly(OUT, [x + 2, -48, x + 20, -18, x + 2, -18]); P.poly('#fff4e4', [x + 3, -45, x + 18, -19, x + 3, -19]); P.poly('#d8465a', [x + 3, -35, x + 9, -34, x + 15, -24, x + 3, -24]); P.poly(OUT, [x - 2, -44, x - 17, -18, x - 2, -18]); P.poly('#d8ecf8', [x - 3, -41, x - 15, -19, x - 3, -19]); P.poly('#ffe08a', [x + 1, -55, x + 9, -52, x + 1, -49]); },
+    horse(P, x) { P.R('#c8465a', x - 20, -3, 40, 3); P.ln('#c8465a', x - 23, -8, x - 18, -2, 3); P.ln('#c8465a', x + 23, -8, x + 18, -2, 3); for (const a of [-12, 10]) { P.R(OUT, x + a - 1, -16, 5, 14); P.R('#d8a068', x + a, -16, 3, 14); } P.oval(OUT, x, -20, 17, 9); P.oval('#e8b87a', x, -20, 16, 8); P.poly(OUT, [x + 8, -22, x + 13, -44, x + 24, -42, x + 30, -32, x + 22, -30, x + 17, -14]); P.poly('#e8b87a', [x + 10, -22, x + 14, -42, x + 23, -40, x + 28, -33, x + 20, -32, x + 15, -16]); P.poly('#7a4630', [x + 9, -24, x + 12, -45, x + 17, -44, x + 13, -22]); P.poly('#7a4630', [x - 16, -24, x - 25, -10, x - 18, -10, x - 12, -20]); P.R(OUT, x + 20, -38, 2, 2); P.R('#3f7ac8', x - 7, -29, 13, 10); P.R('#ffe6a0', x - 7, -21, 13, 1); },
+    top(P, x) { P.poly(OUT, [x - 14, -18, x + 14, -18, x + 1, 0, x, 0]); P.poly('#9a5cc0', [x - 12, -17, x + 12, -17, x, -1]); P.R('#f0c84a', x - 13, -19, 27, 4); P.R('#fff0b0', x - 13, -19, 27, 1); P.R('#d8465a', x - 8, -12, 17, 2); P.oval('#c890e8', x, -20, 11, 3); P.R(OUT, x - 1, -30, 3, 10); P.R('#ffe6a0', x, -30, 1, 9); P.disc('#d8465a', x, -31, 2); },
+    abacus(P, x) { P.R(OUT, x - 17, -38, 35, 38); P.R('#c08a58', x - 16, -37, 33, 36); P.R('#3a2440', x - 13, -34, 27, 30); [['#d8465a', 0, 3], ['#f0c84a', 5, 2], ['#58b06a', 2, 4], ['#3f8ad0', 8, 3]].forEach(([c, a, n], k) => { const y = -31 + k * 7; P.R('#c8b8dc', x - 13, y + 2, 27, 1); for (let q = 0; q < n; q++) P.R(c, x - 12 + a + q * 5, y, 4, 5); P.R(c, x + 9, y, 4, 5); }); }
+  };
+  function shelfRoom(P, w) {
+    /* the wall over the shelf: a painted sky with a mobile, a height chart, his own drawings */
+    const Y = 96;
+    P.R(OUT, 208, 30, 122, 62); P.R('#b87a4a', 209, 31, 120, 60); P.R('#e0aa70', 209, 31, 120, 1); P.fadeV(213, 35, 112, 52, ['#23306e', '#4a4a9a', '#8a62a8'], 8); for (let i = 0; i < 18; i++) P.star('rgba(255,240,190,.8)', 218 + (i * 37) % 104, 39 + (i * 23) % 40, i % 5 ? 0 : 1); P.disc('#ffe9a8', 300, 50, 7); P.disc('#3a3f86', 303, 48, 6); P.oval('#e0a060', 252, 60, 9, 9); P.oval('#f0c890', 252, 60, 16, 2); P.disc('#6ac8a8', 280, 72, 5); P.text('MY SPACE MAP', 224, 80, '#ffe6a0');
+    /* the shelf's own boards and brackets; under it the toy cupboard */
+    for (const [a, b] of [[224, 416], [448, 656], [688, 880]]) { P.R('rgba(14,6,34,.34)', a - 4, Y + 8, b - a + 10, 12); for (let x = a + 14; x < b; x += 58) { P.poly(OUT, [x - 1, Y + 7, x + 6, Y + 7, x + 6, Y + 26]); P.poly('#8a5535', [x, Y + 7, x + 5, Y + 7, x + 5, Y + 23]); } }
+    const set = (list) => list.forEach(([k, x]) => { P.g.save(); P.g.translate(0, Y + 1); TOYS11[k](P, x); P.g.restore(); });
+    set([['bear', 250], ['rings', 292], ['robot', 334], ['drum', 380], ['castle', 480], ['top', 524], ['dino', 568], ['abacus', 618], ['rocket', 716], ['globe', 758], ['boat', 806], ['horse', 850]]);
+    veil(P, 200, 30, 700, 68, 'rgba(40,27,86,.20)');
+    P.R(OUT, 262, 124, 574, 68); P.R('#6a4058', 263, 125, 572, 67); P.R('#d29a96', 259, 121, 580, 4); P.R('#ffcfa8', 259, 121, 580, 1); P.R('#3a2240', 263, 125, 572, 2);
+    const bins = [['CARS', '#d8465a'], ['BLOCKS', '#3f7ac8'], ['BALLS', '#e0a03c'], ['PUPPETS', '#9a5cc0'], ['TRAINS', '#4a9a6a'], ['DRESS UP', '#d87aa0'], ['ROCKS', '#5a86b8'], ['CRAFTS', '#d8703c'], ['GAMES', '#58a868']];
+    bins.forEach(([s, c], n) => { const x = 269 + n * 63; P.R('#241634', x, 131, 57, 56); for (let q = 0; q < 6; q++) { const d = [lit(c, 0.3), '#ffe08a', '#8ad8ff', '#ff9ab8', '#a8f0a0', '#e8dcf0'][(q + n) % 6]; if (q % 2) P.disc(d, x + 8 + q * 8, 151, 4); else P.R(d, x + 5 + q * 8, 145, 7, 9); } P.R(OUT, x + 2, 152, 53, 35); P.R(c, x + 3, 153, 51, 33); P.R(lit(c, 0.4), x + 3, 153, 51, 2); P.R(lit(c, -0.3), x + 3, 183, 51, 3); const l = s.length * 4 - 1; P.R('#fff4dc', x + 28 - (l >> 1) - 3, 163, l + 6, 10); P.text(s, x + 28 - (l >> 1), 166, '#4a2c48'); });
+    veil(P, 259, 121, 582, 71, 'rgba(40,27,86,.24)'); P.glow('#ffb45c', 548, 132, 120, 0.16, 60);
+    /* the place of the jack-in-the-box: his own rug and a lamp */
+    P.oval('#3a2450', 906, 191, 34, 4); P.oval('#d8465a', 906, 190, 32, 3); P.oval('#ffe6a0', 906, 190, 24, 2); P.oval('#3f7ac8', 906, 190, 18, 1);
+  }
+  /* JACK IN THE BOX: shut and turning his crank while he waits; when Kinan comes near he jumps out, waves, and goes back in */
+  const JACK = { up: 0, v: 0 };
+  function jack(P, t, B, x, wx) {
+    const d = near(B, wx), on = Math.abs(d) < 46; JACK.v += ((on ? 1 : 0) - JACK.up) * (on ? 0.16 : 0.05); JACK.v *= on ? 0.8 : 0.7; JACK.up += JACK.v; const u = Math.max(0, JACK.up), h = Math.round(u * 34), sw = B.reduced ? 0 : Math.sin(t / 5) * 3 * u;
+    P.R(OUT, x - 15, 160, 31, 31); P.R('#3f7ac8', x - 14, 161, 29, 29); P.R('#8ab8f0', x - 14, 161, 29, 1); P.R('#2a4f94', x + 9, 162, 6, 28); P.star('#ffe08a', x, 175, 6); P.star('#ffe08a', x - 9, 166, 1); P.star('#ffe08a', x + 9, 185, 1);
+    if (h > 3) {
+      for (let q = 0; q < h; q += 4) P.R(q % 8 ? '#e8e0f8' : '#9a90b8', x - 5 + sw * q / 34, 158 - q, 11, 2);
+      const X = Math.round(x + sw), Y = 158 - h; P.poly(OUT, [X - 13, Y - 1, X, Y - 8, X + 14, Y - 1, X + 9, Y + 4, X - 8, Y + 4]); P.poly('#58b06a', [X - 11, Y - 1, X, Y - 7, X + 12, Y - 1, X + 8, Y + 3, X - 7, Y + 3]); P.R('#ffe08a', X - 11, Y - 1, 3, 2); P.R('#ffe08a', X + 9, Y - 1, 3, 2);
+      P.disc(OUT, X, Y - 14, 10); P.disc('#ffd8b0', X, Y - 14, 9); P.disc('#ff8a7a', X, Y - 13, 2); P.R(OUT, X - 5, Y - 18, 2, 3); P.R(OUT, X + 4, Y - 18, 2, 3); P.R('#d8465a', X - 4, Y - 9, 9, 2); P.R('#ffffff', X - 3, Y - 9, 7, 1); P.R('#ffb0a0', X - 8, Y - 13, 3, 2); P.R('#ffb0a0', X + 6, Y - 13, 3, 2);
+      P.poly(OUT, [X - 11, Y - 19, X - 17, Y - 30, X - 3, Y - 26, X, Y - 37, X + 4, Y - 26, X + 18, Y - 30, X + 12, Y - 19]); P.poly('#d8465a', [X - 9, Y - 20, X - 15, Y - 28, X - 2, Y - 24, X, Y - 33, X, Y - 20]); P.poly('#f0c84a', [X + 1, Y - 20, X + 1, Y - 33, X + 4, Y - 24, X + 16, Y - 28, X + 10, Y - 20]); for (const [a, b] of [[-17, -30], [0, -38], [18, -30]]) P.disc('#ffe9a8', X + a, Y + b, 2);
+      for (const k of [-1, 1]) { const w = k > 0 && !B.reduced ? Math.sin(t / 4) * 4 : 0; P.ln('#58b06a', X + k * 10, Y, X + k * 18, Y - 7 + w, 3); P.disc('#ffd8b0', X + k * 19, Y - 9 + w, 2); }
+      P.poly(OUT, [x - 15, 160, x - 30, 150, x - 28, 147, x - 13, 157]); P.poly('#8ab8f0', [x - 15, 159, x - 28, 149, x - 27, 148, x - 13, 158]);
+    } else { P.R(OUT, x - 16, 156, 33, 5); P.R('#8ab8f0', x - 15, 157, 31, 3); P.R('#d0e8ff', x - 15, 157, 31, 1); P.R(GOLD, x - 2, 156, 5, 3); }
+    const a = t / 16 * (on ? 0 : 1); P.ln('#c8c0d8', x + 15, 176, x + 19, 176, 2); P.ln('#c8c0d8', x + 19, 176, x + 19 + Math.cos(a) * 5, 176 + Math.sin(a) * 5, 2); P.disc('#d8465a', x + 19 + Math.cos(a) * 6, 176 + Math.sin(a) * 6, 2);
+  }
+  /* behind the music mat: his band corner */
+  function band(P, w) {
+    P.R(OUT, 70, 26, 86, 60); P.R('#8a5535', 71, 27, 84, 58); P.R('#2f5a4a', 74, 30, 78, 52); P.R('#4a7a66', 74, 30, 78, 1); P.text('TODAY: 11!', 94, 36, '#fff4dc'); for (let q = 0; q < 5; q++) P.R('rgba(255,250,230,.55)', 80, 50 + q * 5, 66, 1); for (const [x, y] of [[86, 66], [94, 66], [102, 63], [110, 66], [118, 56], [126, 58]]) { P.R('#fff4dc', x, y, 4, 3); P.R('#fff4dc', x + 3, y - 9, 1, 10); } P.poly('#fff4dc', [139, 56, 146, 52, 146, 74, 142, 74]); P.R('#c08a58', 71, 84, 84, 4);
+    /* the drum kit */
+    P.disc(OUT, 232, 166, 25); P.disc('#d8465a', 232, 166, 24); P.disc('#fff4e4', 232, 166, 19); P.disc('#e8d8d0', 235, 169, 16); P.disc('#fff4e4', 231, 165, 16); P.star('#e0a03c', 232, 166, 9); P.big('K', 230, 163, '#d8465a', 1, true); P.R(OUT, 196, 146, 26, 20); P.R('#3f7ac8', 197, 147, 24, 18); P.R('#ffe6a0', 196, 146, 26, 3); P.R(OUT, 246, 142, 28, 20); P.R('#3f7ac8', 247, 143, 26, 18); P.R('#ffe6a0', 246, 142, 28, 3); P.R('#b8b0c8', 186, 122, 2, 70); P.oval('#e0a03c', 187, 122, 17, 2); P.oval('#ffe09a', 187, 121, 14, 1); P.R('#b8b0c8', 282, 114, 2, 78); P.oval('#e0a03c', 283, 114, 19, 2); P.oval('#ffe09a', 283, 113, 15, 1);
+    /* a guitar and a trumpet on their stand, a stool */
+    P.oval(OUT, 330, 172, 15, 14); P.oval('#3f8a6a', 330, 172, 14, 13); P.oval(OUT, 331, 152, 11, 10); P.oval('#3f8a6a', 331, 152, 10, 9); P.oval('#6fc49a', 327, 168, 8, 7); P.disc('#1b1220', 331, 162, 4); P.R(OUT, 329, 106, 6, 48); P.R('#6a3a30', 330, 106, 4, 48); P.R('#c08a70', 330, 106, 1, 48); P.R('#3a2024', 327, 98, 10, 10); P.R('#ffe9c0', 331, 110, 1, 62); P.ln('#8a84a0', 318, 191, 330, 176, 2); P.ln('#8a84a0', 342, 191, 330, 176, 2);
+    P.R(OUT, 366, 158, 30, 6); P.R('#c8465a', 367, 159, 28, 4); P.R('#ff9a9a', 367, 159, 28, 1); for (const x of [369, 390]) { P.R(OUT, x - 1, 164, 5, 28); P.R('#a86a40', x, 164, 3, 28); } P.poly('#f0c04c', [370, 154, 390, 150, 400, 142, 400, 160, 390, 154, 370, 157]); P.R('#fff0b0', 372, 153, 18, 1);
+    /* two loudspeakers: their cones move with the notes (bandLive) */
+    for (const x of [20, 424]) { P.R(OUT, x - 1, 126, 38, 66); P.R('#3a2a50', x, 127, 36, 64); P.R('#6a5488', x, 127, 36, 1); P.R('#6a5488', x, 127, 1, 64); P.disc(OUT, x + 18, 142, 8); P.disc('#6a5488', x + 18, 142, 7); }
+    veil(P, 0, 0, w, 192, 'rgba(40,27,86,.22)');
+    P.hang('#e8d8f0', 0, 14, 240, 14, 12, 0); P.hang('#e8d8f0', 240, 14, 460, 14, 12, 0);
+  }
+  function bandLive(P, t, B) {
+    const N = B.L && B.L.fun && B.L.fun.notes, v = N ? Math.max(0, ...N.lit) / 26 : 0, k = Math.round(v * 3);
+    for (const x of [20, 424]) { P.disc(OUT, x + 18, 171, 15); P.disc('#6a5488', x + 18, 171, 14); P.disc('#241634', x + 18, 171, 9 + k); P.disc('#8a78a8', x + 18, 171, 4 + k); P.R('#e8dcf8', x + 15, 167, 3, 2); P.disc('#241634', x + 18, 142, 3 + (k >> 1)); if (v > 0.1 && !B.lite) { P.g.globalAlpha = v * 0.5; for (const s of [-1, 1]) for (let q = 1; q < 3; q++) P.ln('#ffe6a0', x + 18 + s * (20 + q * 5), 162 - q * 2, x + 18 + s * (20 + q * 5), 180 + q * 2, 1); P.g.globalAlpha = 1; } }
+    const C = ['#ff6a7a', '#ffb04a', '#ffe06a', '#7ae08a', '#6ac8ff', '#a88aff']; for (let q = 0; q < 23; q++) { const f = (q % 12 + 0.5) / 12, a = q < 12 ? 0 : 240, x = a + f * (q < 12 ? 240 : 220), y = 14 + Math.sin(f * Math.PI) * 12, on = 0.45 + 0.55 * Math.abs(Math.sin(t / 22 + q * 1.3)); P.g.globalAlpha = Math.min(1, on + v); P.R(C[q % 6], x - 1, y + 1, 4, 5); if (!B.lite) { P.g.globalAlpha = (on + v) * 0.25; P.R(C[q % 6], x - 3, y - 1, 8, 9); } P.g.globalAlpha = 1; }
+  }
+  /* THE BIG BED: the mattress is a trampoline, whatever the sign says. at 246-264, so x 0 is the bed's foot */
+  function bigBed(P, w) {
+    /* the wall behind: a headboard with stars, the sign, a night table */
+    P.R(OUT, 284, -92, 12, 124); P.R('#8a5535', 285, -91, 10, 122); P.R('#e0a066', 285, -91, 2, 122); P.R('#5c3424', 293, -91, 2, 122); P.disc(OUT, 290, -95, 6); P.disc(GOLD, 290, -95, 5); P.R('#fff0b0', 287, -98, 2, 2);
+    P.R(OUT, 296, -74, 16, 106); P.R('#a86a40', 296, -73, 15, 104); P.R('#d8965a', 296, -73, 15, 2); for (const y of [-60, -30, 0]) { P.R('#8a5030', 298, y, 11, 22); P.R('#c98a55', 298, y, 11, 1); }
+    P.R(OUT, 8, 14, 288, 18); P.R('#8a5535', 9, 15, 286, 9); P.R('#d8965a', 9, 15, 286, 1); P.R('#5c3424', 9, 23, 286, 1);
+    /* the blanket hangs over the side: big patches with a hem */
+    const C = ['#d8465a', '#3f6fc0', '#e8b04a', '#4a9a6a', '#a868c8', '#e8dcf0', '#e8803c', '#5ab0d0'];
+    for (let x = 16, n = 0; x < 272; x += 16, n++) { const c = C[(n * 3) % 8], h = 17 + (n % 2); P.R(OUT, x, 5, 16, h + 1); P.R(c, x, 5, 16, h); P.R(lit(c, 0.25), x, 9, 16, 1); P.R(lit(c, -0.25), x + 15, 5, 1, h); if (n % 3 === 0) P.star(lit(c, 0.65), x + 7, 14, 3); else if (n % 3 === 1) { for (const [a, b] of [[4, 12], [10, 12], [7, 17]]) P.disc(lit(c, 0.55), x + a, b, 1); } else for (let q = 11; q < 21; q += 4) P.R(lit(c, 0.45), x + 2, q, 11, 1); P.R('#fff4e4', x, 5 + h - 3, 16, 2); }
+    /* its foot: a board with a rail, its corner posts */
+    P.R(OUT, -8, -30, 11, 62); P.R('#8a5535', -7, -29, 9, 61); P.R('#e0a066', -7, -29, 2, 61); P.R('#5c3424', 0, -29, 2, 61); P.disc(OUT, -3, -33, 6); P.disc(GOLD, -3, -33, 5); P.R('#fff0b0', -6, -36, 2, 2);
+    P.R(OUT, 0, 0, 16, 32); P.R('#a86a40', 1, 1, 14, 14); P.R('#ffe2ac', 0, 0, 16, 2); P.R('#d8965a', 0, 2, 16, 2); P.R('#5c3424', 1, 14, 14, 1); P.R('#8a5535', 3, 16, 7, 16); P.R('#d8965a', 3, 16, 1, 16);
+    /* its head: two fat pillows */
+    P.R(OUT, 272, 16, 16, 16); P.R('#8a5535', 276, 16, 7, 16); P.round(OUT, 269, 0, 36, 17); P.round('#ffffff', 270, 0, 34, 15); P.R('#e8e0f8', 271, 8, 32, 6); P.R('#c8bce0', 271, 14, 32, 1); P.R('#ffffff', 273, 0, 28, 3); for (let q = 0; q < 5; q++) P.star('#a8c8f0', 277 + q * 6, 6 + (q % 2) * 4, 1);
+  }
+  function bedLive(P, t, B) {
+    /* the mattress: sixteen blocks of spring under one sheet; it dips where he lands */
+    const px = near(B, 247 * 16), low = B.P && B.P.springy && B.P.vy < -9.5 ? 1 : 0;
+    for (let x = 0; x < 256; x += 8) { const d = Math.abs(px - x - 4), dip = low && d < 26 ? Math.round((1 - d / 26) * 5) : 0, X = 16 + x, c = (x >> 3) % 2 ? '#fdf6ff' : '#eadff6'; P.R(OUT, X, -1 + dip, 8, 1); P.R(c, X, dip, 8, 6); P.R('#ffffff', X, dip, 8, 1); P.R('#c8b4dc', X, 5 + dip, 8, 1); if ((x >> 3) % 4 === 1) P.R('#8ab8f0', X + 3, 2 + dip, 2, 2); }
+    const k = Math.floor(t / 7) % 9; P.g.globalAlpha = 1 - k / 9; for (let x = 32; x < 256; x += 48) { P.R('#fff3b8', 16 + x + 7, -5 - k, 2, 1); P.R('#fff3b8', 16 + x + 6, -4 - k, 4, 1); P.R('#fff3b8', 16 + x + 5, -3 - k, 2, 1); P.R('#fff3b8', 16 + x + 9, -3 - k, 2, 1); } P.g.globalAlpha = 1;
+    /* two eyes in the dark under the bed ... it is only Teddy, who dropped his night light */
+    const x = 146, q = near(B, 246 * 16 + x), d = Math.abs(q), here = B.P && B.P.y > 170 && d < 40;
+    if (here) { if (!B.lite) { P.g.globalAlpha = 0.35; P.disc('#ffd98a', x, 24, 15); P.g.globalAlpha = 1; } P.oval('#a86a3c', x, 28, 8, 4); P.disc('#a86a3c', x - 5, 19, 2); P.disc('#a86a3c', x + 5, 19, 2); P.oval('#a86a3c', x, 23, 6, 5); P.oval('#e8c49a', x, 25, 3, 2); P.R(OUT, x - 3, 21, 1, 2); P.R(OUT, x + 3, 21, 1, 2); P.R(OUT, x, 24, 1, 1); P.R('#ff9ab8', x - 5, 24, 1, 1); P.R('#ff9ab8', x + 5, 24, 1, 1); P.R('#ffe6a0', x + 10, 26, 3, 5); }
+    else if (t % 170 > 9) { const s = t % 340 > 170 ? 1 : -1; for (const a of [-6, 3]) { P.R('#fff6c0', x + a, 25, 4, 4); P.R(OUT, x + a + 1 + (s > 0 ? 1 : 0), 26, 2, 2); } }
+  }
+  /* what is painted behind the bed: the sign over it, a lamp, a night table */
+  function bedRoom(P, w) {
+    P.g.save(); P.g.translate(-122, 0); P.R('#c8b098', 92, 28, 1, 8); P.R('#c8b098', 176, 28, 1, 8); P.ln('#c8b098', 92, 28, 134, 18); P.ln('#c8b098', 134, 18, 176, 28); P.disc(GOLD, 134, 17, 2);
+    P.R(OUT, 68, 34, 132, 50); P.R('#fff4dc', 69, 35, 130, 48); P.R('#ffffff', 69, 35, 130, 1); P.R('#e0c8a8', 69, 81, 130, 2); P.R('#d8465a', 72, 38, 124, 2); P.R('#d8465a', 72, 78, 124, 2); P.big('NO JUMPING', 93, 44, '#c8364a', 1, true); P.big('ON THE BED!', 91, 55, '#c8364a', 1, true); P.text('MOM', 121, 68, '#5a3a78', 1); for (const [x, y] of [[138, 68], [141, 68]]) P.R('#ff5a7a', x, y, 2, 2); P.R('#ff5a7a', 138, 69, 5, 2); P.R('#ff5a7a', 139, 71, 3, 1); P.R('#ff5a7a', 140, 72, 1, 1); P.g.restore();
+    /* a night table with a lamp and a book, past the headboard */
+    P.R(OUT, 412, 140, 46, 52); P.R('#7d4f45', 413, 141, 44, 50); P.R('#d29a78', 410, 138, 50, 4); P.R('#ffcf9a', 410, 138, 50, 1); P.box('#95604e', 417, 147, 36, 17); P.box('#95604e', 417, 169, 36, 17); P.disc(GOLD, 435, 155, 2); P.disc(GOLD, 435, 177, 2);
+    P.R('#5c3a3c', 440, 122, 3, 16); P.R('#5c3a3c', 435, 136, 13, 2); P.poly('#ffcf7a', [433, 122, 450, 122, 446, 106, 437, 106]); P.R('#fff0c0', 433, 121, 17, 1); P.glow('#ffb45c', 441, 116, 60, 0.7); P.R('#3f7ac8', 414, 133, 18, 5); P.R('#fff4e4', 415, 134, 17, 2); P.R('#8ab8f0', 414, 133, 18, 1);
+    /* the little shelf over the headboard: its back board, where Mom hides things */
+    P.R(OUT, 380, 14, 70, 50); P.R('#5c3a4c', 381, 15, 68, 49); P.R('#7d5068', 381, 15, 68, 1); P.R('#2f1e38', 385, 19, 60, 45); P.box('#d8465a', 388, 48, 14, 15, OUT); P.R(GOLD, 394, 48, 3, 15); P.box('#3f8ad0', 406, 42, 17, 21, OUT); P.R('#ffffff', 413, 42, 3, 21); P.R('#ffffff', 406, 50, 17, 3); P.box('#58a868', 427, 50, 13, 13, OUT); P.R('#ffe6a0', 432, 50, 3, 13); veil(P, 380, 14, 70, 50, 'rgba(32,20,60,.26)');
+  }
+  const drum11 = (P) => { P.R(OUT, -1, -1, 34, 17); P.R('#d8465a', 0, 0, 32, 15); P.R('#a82a44', 24, 3, 8, 9); for (let q = 0; q < 32; q += 8) { P.ln('#ffe6a0', q, 3, q + 4, 11); P.ln('#ffe6a0', q + 4, 11, q + 8, 3); } P.R('#fff4e4', 0, 0, 32, 2); P.R('#f0c04c', 0, 2, 32, 2); P.R('#f0c04c', 0, 12, 32, 3); P.R('#8a5a1a', 0, 14, 32, 1); };
+  const boots11 = (P) => { for (const [x, c] of [[0, '#3f7ac8'], [16, '#3f7ac8']]) { P.R(OUT, x - 1, -1, 12, 17); P.R(OUT, x + 9, 6, 8, 10); P.R(c, x, 0, 10, 14); P.R(c, x + 10, 8, 5, 6); P.R('#f4ecf8', x, 0, 10, 4); P.R('#ffffff', x, 0, 10, 1); P.R('#c8b8dc', x, 3, 10, 1); P.R(lit(c, 0.35), x + 1, 5, 1, 8); P.R(lit(c, -0.4), x + 8, 5, 2, 4); P.R('#2a2240', x, 13, 15, 3); P.R(GOLD, x + 3, 9, 4, 1); } P.R(OUT, 0, -1, 32, 1); };
+  const dress11b = [
+    { at: [88, 0, 150, 11], deco: true, m: [24, 60, 24, 0], paint: closet, live(P, t, B) { closetLive(P, t, B, 88 * 16); } },
+    { at: [97, 11, 98, 11], m: [1, 3, 1, 0], paint(P) {   /* a shoe box, its lid a little open */
+      P.R(OUT, -1, 1, 34, 15); P.R('#e8a0b8', 0, 2, 32, 13); P.R('#c87a98', 0, 6, 32, 2); P.R(OUT, -1, -1, 34, 7); P.R('#f8c8d8', 0, 0, 32, 5); P.R('#ffffff', 0, 0, 32, 1); P.R('#c87a98', 24, 8, 8, 7); P.R('#fff4dc', 3, 7, 26, 8); P.text('SIZE 3', 5, 9, '#8a3a5a'); } },
+    { at: [101, 10, 105, 11], m: [2, 9, 2, 0], paint(P, w, h) {   /* the moving box: hollow, open on its right side */
+      const c = '#c8925a'; P.poly(OUT, [-2, 0, -2, -3, 14, -9, 30, -3, 30, 0]); P.poly(lit(c, 0.2), [0, -1, 13, -7, 28, -1]); P.poly(OUT, [50, 0, 50, -3, 66, -9, 82, -3, 82, 0]); P.poly(lit(c, 0.2), [52, -1, 67, -7, 80, -1]);
+      P.R(OUT, -1, -1, w + 2, h + 1); P.R(c, 0, 0, w, h); P.R(lit(c, 0.45), 0, 0, w, 1); P.R(lit(c, 0.2), 0, 1, w, 2); P.R(lit(c, -0.3), w - 5, 3, 5, h - 3); P.R(lit(c, -0.4), 0, h - 1, w, 1); P.R('#e8c890', 34, 0, 9, 5); P.big('TOYS', 10, 5, '#7a3a2a', 1, true); P.star('#d8465a', 46, 8, 3); P.star('#3f7ac8', 56, 8, 3); P.star('#4a9a6a', 66, 8, 3);
+      P.R(OUT, 15, 15, w - 15, 17); P.fadeV(16, 16, w - 16, 16, ['#2a1830', '#4a2c40'], 4); P.R('rgba(255,210,150,.16)', 16, 29, w - 16, 3); P.R(lit(c, 0.5), 15, 14, w - 15, 1); } },
+    { at: [133, 11, 134, 11], m: [1, 1, 2, 0], paint: boots11 }, { at: [141, 11, 142, 11], m: [1, 1, 2, 0], paint: boots11 },
+    { at: [137, 10, 138, 11], m: [2, 7, 2, 0], paint(P, w, h) {   /* the suitcase, stickers all over */
+      P.R(OUT, 8, -7, 16, 8); P.R('#7a4630', 10, -5, 12, 3); P.R(OUT, -1, -1, 34, 33); P.R('#b8643c', 0, 0, 32, 32); P.R('#ffc08a', 0, 0, 32, 1); P.R('#d8845a', 0, 1, 32, 3); P.R('#7a3a28', 0, 14, 32, 2); P.R('#8a4a30', 28, 4, 4, 27); for (const x of [4, 24]) { P.R('#6a3424', x, 0, 4, 32); P.R('#a8603c', x, 0, 1, 32); P.R(GOLD, x, 13, 4, 4); } P.disc('#5ab0d0', 15, 8, 4); P.R('#ffffff', 12, 8, 7, 1); P.R('#58a868', 10, 20, 9, 6); P.text('FUN', 10, 21, '#ffffff'); P.star('#ffe08a', 21, 26, 2); } },
+    { at: [152, 0, 210, 11], deco: true, m: [0, 0, 0, 0], paint: shelfRoom, live(P, t, B) { jack(P, t, B, 906, 152 * 16 + 906); } },
+    { at: [156, 10, 158, 11], m: [2, 2, 3, 0], paint(P) {   /* big books in a pile */
+      [['#3f6fc0', 0, 48, 21, 'STARS'], ['#d8465a', 2, 44, 11, 'KNIGHTS'], ['#4a9a6a', -1, 48, 0, 'DINOSAURS']].forEach(([c, x, w, y, s]) => { P.R(OUT, x - 1, y - 1, w + 3, 12); P.R('#fff4dc', x + 2, y + 1, w - 1, 8); P.R('#d8c0a0', x + 2, y + 4, w - 1, 1); P.R(c, x, y, w - 4, 10); P.R(lit(c, 0.45), x, y, w, 1); P.R(c, x, y + 8, w, 2); P.R(lit(c, -0.35), x, y + 9, w, 1); P.R(GOLD, x + 3, y + 1, 1, 7); P.text(s, x + 6, y + 2, '#ffe9b0'); }); P.R('#ffffff', 0, 0, 48, 1); } },
+    { at: [170, 11, 171, 11], m: [1, 1, 1, 0], paint: drum11 }, { at: [203, 11, 204, 11], m: [1, 1, 1, 0], paint: drum11 },
+    { at: [183, 10, 184, 11], m: [2, 3, 2, 0], paint(P) {   /* the toy garage: a red car looks out */
+      P.R(OUT, -1, -1, 34, 33); P.R('#e0a03c', 0, 0, 32, 32); P.R('#c87a24', 26, 3, 6, 29); P.R(OUT, -2, -2, 36, 5); P.R('#4a6ab0', -1, -1, 34, 3); P.R('#a8c8f0', -1, -1, 34, 1); P.R('#fff4dc', 5, 4, 22, 7); P.text('PARK', 9, 5, '#c8364a'); P.R(OUT, 3, 13, 26, 19); P.R('#2a1a34', 4, 14, 24, 18); for (let y = 14; y < 19; y += 2) P.R('#8a84a0', 4, y, 24, 1); P.R(OUT, 6, 23, 20, 8); P.R('#d8465a', 7, 24, 18, 5); P.R('#d8465a', 10, 21, 12, 4); P.R('#bfe8ff', 11, 22, 10, 2); P.R('#ffe9a0', 7, 25, 3, 2); P.R('#ffe9a0', 22, 25, 3, 2); P.R(OUT, 8, 29, 4, 3); P.R(OUT, 20, 29, 4, 3); } },
+    { at: [213, 0, 241, 11], deco: true, m: [0, 0, 0, 0], paint: band, live(P, t, B) { bandLive(P, t, B); } },
+    { at: [243, 0, 272, 11], deco: true, m: [60, 0, 0, 0], paint: bedRoom },
+    { at: [246, 10, 264, 10], m: [10, 102, 12, 16], paint: bigBed, live: bedLive },
+    { at: [277, 11, 278, 11], m: [1, 3, 1, 0], paint(P, w, h) { dress11[1].paint(P, w, h); } }   /* one more toy box */
+  ];
+  /* the laundry hill: everything he wore this week */
+  function laundry(P, tx, ty, i) {
+    const C = ['#d8465a', '#3f6fc0', '#f0e6f8', '#4a9a6a', '#e8b04a', '#a868c8', '#5ab0d0', '#e8803c'], a = K.hash(tx, ty) % 8, c = C[a], d = C[(a + 3) % 8], s = (tx * 5 + ty * 3) % 4;
+    P.R(c, 0, 0, 16, 16); P.R(lit(c, -0.2), 0, 12, 16, 4); P.poly(d, s % 2 ? [0, 6, 16, 1, 16, 9, 0, 13] : [0, 2, 16, 7, 16, 14, 0, 9]); P.ln(lit(d, 0.4), 0, s % 2 ? 6 : 2, 15, s % 2 ? 1 : 7); P.ln(lit(d, -0.4), 0, s % 2 ? 13 : 9, 15, s % 2 ? 9 : 14);
+    if (s === 0) for (let q = 2; q < 16; q += 5) P.disc(lit(d, 0.6), q, 6 + q / 3, 1); else if (s === 1) for (let q = 1; q < 16; q += 4) P.R(lit(d, 0.55), q, 5, 1, 5); else if (s === 2) { P.R('#ffffff', 5, 10, 5, 3); P.R('#d8465a', 5, 10, 5, 1); P.R('#ffffff', 9, 12, 4, 2); } else P.star('#ffe6a0', 8, 6, 2);
+    if (i.u) { P.R(lit(c, 0.5), 0, 0, 16, 1); P.R(lit(c, 0.22), 0, 1, 16, 3); P.R(lit(c, -0.3), 0, 4, 16, 1); }
+  }
 
   /* ======================= 1-2 THE LIVING ROOM: late morning, the couch is a mountain ======================= */
   function frame(P, x, y, w, h, c, art) { P.R('rgba(10,20,30,.28)', x + 1, y + 2, w + 3, h + 3); P.R(OUT, x - 3, y - 3, w + 6, h + 6); P.R(c, x - 2, y - 2, w + 4, h + 4); P.R(lit(c, 0.45), x - 2, y - 2, w + 4, 1); P.R(lit(c, -0.4), x - 2, y + h + 1, w + 4, 1); art(x, y, w, h); }
@@ -853,7 +1066,7 @@ window.KV_LOOKS.w01 = function (K) {
       ],
       under: { w: 512, paint: underFloor },
       shafts: [{ p: 0.5, w: 960, list: [[62, 44, 190, 55, -72, '#ffb070', 0.17], [118, 44, 190, 56, -72, '#ffb070', 0.17], [534, 44, 190, 55, -72, '#ffb070', 0.17], [590, 44, 190, 56, -72, '#ffb070', 0.17]] }],
-      air: 'dust', tile: oak, caps: (tx, ty) => (ty === 11 && tx >= 30 && tx <= 35 ? ['#fff4e4', '#ffffff', '#d8b8c8', 3] : ['#e2a263', '#ffe2ac', '#4a2a24', 5]), dress: dress11
+      air: 'dust', tile: oak, caps: (tx, ty) => (tx >= 117 && tx <= 128 && ty <= 11 ? [(b) => ['#e85a6c', '#5a86d8', '#f8f0ff', '#5ab07a', '#f0c060', '#b87ad8'][K.hash(b >> 4, 7) % 6], '#ffffff', '#4a2c48', 4] : ty === 11 && tx >= 30 && tx <= 35 ? ['#fff4e4', '#ffffff', '#d8b8c8', 3] : ['#e2a263', '#ffe2ac', '#4a2a24', 5]), dress: dress11.concat(dress11b)
     }
   };
 };
