@@ -26286,6 +26286,7 @@ function drawTwists() {   /* in the level, before the foes and Kinan */
     ctx.fillStyle = '#7d8696'; if (capL) ctx.fillRect(x0, y0, 2, h); if (capR) ctx.fillRect(x0 + w - 2, y0, 2, h);
   };
   for (const skin of tw.skins) {   /* skins (looks only): the tile underneath still decides what is solid */
+    if (L.th && L.th.lk && L.th.lk.noSkin(skin)) continue;   /* the new look paints it itself */
     const [kind, c0, r0, c1, r1] = skin, x0 = c0 * T - cx, x1 = (c1 + 1) * T - cx; if (x1 < -T || x0 > W + T) continue;
     const y0 = r0 * T, y1 = (r1 + 1) * T, w = x1 - x0, h = y1 - y0;
     let pic = null;   /* rock, bark and girders (hundreds of flecks each) are painted once and kept with the level */
@@ -28720,6 +28721,7 @@ const hash11 = (a, b) => { let h = ((a * 374761393 + b * 668265263) ^ 0x5bd1e995
 function drawTwists11(cx, k0, k1) {   /* in the level, before the foes and Kinan: the console's skins, signs, switches, lasers, vents, glass, portals, the baby dino */
   const tw = L.tw, c = tw.c11, F = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
   for (const [kind, c0, r0, c1, r1] of tw.skins) {
+    if (L.th && L.th.lk && L.th.lk.noSkin([kind, c0, r0])) continue;
     const fn = W11_SKINS[kind] || W11_SKINS[String(kind).split(':')[0]];   /* 'stamp:PASTE' is the stamp skin with the word PASTE */
     if (!fn) continue;
     const x0 = c0 * T - cx, x1 = (c1 + 1) * T - cx; if (x1 < -T || x0 > W + T) continue;

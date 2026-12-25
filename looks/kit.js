@@ -12,11 +12,15 @@
             side by side, so it may be as rich as you like. It must join up with itself (P draws round the corner by itself). y: where its top is; 192 is the floor.
             live(): what moves on it, drawn every frame, x is where this copy starts on the screen: keep it to a few dozen rectangles
      foot   a colour: what is under the picture's foot when he has climbed a little (left out: the last row of the nearest strip goes on)
+            over: a colour for a room's wall strip: the ceiling, everything above the strip's top (a tall phone sees up to y -260 and more: else the sky shows over the wall)
      shafts [{ p, w, list: [[x, y0, y1, width, lean, colour, strength]] }]   sunbeams or lamplight, laid over the place
      under  { w, paint(P, w, h) }: what is inside the ground below the level's own picture (y 0 is the level's bottom edge, h 420): a tall phone and a tablet see a lot of it. It moves with the level
      air    'dust' | 'leaf' | 'petal' | 'fly' | 'snow' | 'spark' | 'bubble' | 'rain' | null, or ['leaf', '#c1', '#c2']
      tile(P, t, tx, ty, i)   one block, its corner at 0,0: t 1 ground, 2 brick, 7 a shelf to jump through. i: { u, d, l, r: open on that side, h: 0..96 always the same for that block, thin }
      caps   [colour (or a function of the column: b => colour), light edge, dark edge, thickness], or caps(tx, ty) that gives them: the top of a hill (its body is tile 1 without a top)
+     skins  some levels lay an old picture over blocks (`skins` in the level file: ['tower', c0, r0, c1, r1] ...), drawn over yours. false: none of them; ['tower', 'car']: not these kinds; (kind, c0, r0) => true: not this one.
+            Blocks you `dress` lose theirs by themselves. What you leave out, your tile() or dress must paint
+     pit    what is in the holes of the floor (left out: a dark shaft): { c: [deep, middle, light, foam], glow: true for lava, slow: 1, y: how far below the floor its face is (4) }: water, mud, lava, paint, with waves that move
      spring [mat, its stripe, frame]: colours of the trampolines (red, cream and blue if left out)
      dress  [{ at: [col0, row0, col1, row1], m: [left, top, right, bottom], paint(P, w, h), deco, live(P, x, y, t) }]   real things: these blocks of the level are painted as ONE object
             (m: how far it sticks out of its blocks; deco: only a picture, no block is replaced)
@@ -115,6 +119,8 @@ window.KV_LOOK = function (B) {
       if (t === 7) { i.l = B.tileAt(tx - 1, ty) !== 7; i.r = B.tileAt(tx + 1, ty) !== 7; }
       i.thin = i.u && i.d; g.save(); g.translate(x, y); try { return def.tile(brush(g, 1e9), t, tx, ty, i) !== false; } finally { g.restore(); }
     };
+    /* the old pictures laid over some blocks (`skins` in a level: steel, granite, arcade, tower, car ...): left out when the look says so, or when it dresses those blocks itself */
+    S.noSkin = (k) => def.skins === false || (Array.isArray(def.skins) && def.skins.indexOf(k[0]) >= 0) || (typeof def.skins === 'function' && !!def.skins(k[0], k[1], k[2])) || dressed(k[1], k[2]);
     S.capsAt = (tx, ty) => (typeof def.caps === 'function' ? def.caps(tx, ty) : def.caps) || [def.top, 'rgba(255,255,255,.34)', 'rgba(0,0,0,.24)', 5];
 
     /* a trampoline: a sprung mat in a frame; let into the floor, or standing on it. spring: [mat, its stripe, frame] in a look changes the colours */
@@ -140,6 +146,7 @@ window.KV_LOOK = function (B) {
       if (def.sky) { const c = sky(W); if (up > UP) { g.fillStyle = S.skyTop; g.fillRect(0, -up, W, up - UP + 1); } g.drawImage(c, 0, -UP); }
       (def.layers || []).forEach((q, n) => {
         const w = q.w, off = -Math.round(mod(cam * q.p, w)), y = q.y || 0, h = q.h || FLOOR - y;
+        if (q.over && up > -y) { g.fillStyle = q.over; g.fillRect(0, -up, W, y + up); }
         if (q.paint) { const c = S.pics[n] || (S.pics[n] = canvas(w, h, (P) => q.paint(P, w, h), -y, true)); for (let x = off; x < W; x += w) g.drawImage(c, x, y); if (y + h >= FLOOR && q.foot !== false) foot = [c, off, w, FLOOR - y - 1]; }
         if (q.live) { const P = S.pen || (S.pen = brush(g, 1e9)); P.g = g; const pen = g === S.penG ? S.pen : (S.penG = g, S.pen = brush(g, 1e9)); for (let x = off; x < W; x += w) q.live(pen, x, t, W, lite); }
       });
@@ -171,8 +178,21 @@ window.KV_LOOK = function (B) {
       g.globalAlpha = 1;
     };
     /* the real things of this level, in front of the place and behind the blocks */
+    /* water (or mud, lava, paint) in the holes of the floor */
+    const hole = (c) => c >= 0 && c < L.w && (B.tileAt(c, 12) === 0 || B.tileAt(c, 12) === 7 || dressed(c, 12)) && !B.tileAt(c, 13) && !B.tileAt(c, 14);
+    S.pits = function () {
+      const q = def.pit; if (!q || !L.w) return; const g = B.ctx, W = B.W, cam = Math.round(B.camX), t = B.frame * (q.slow || 1), C = q.c, y = 12 * T + (q.y == null ? 4 : q.y);
+      for (let a = Math.max(0, Math.floor(cam / T) - 1), e = Math.floor((cam + W) / T) + 1; a <= e; a++) {
+        if (!hole(a)) continue; const a0 = a; while (a < e && hole(a + 1)) a++; const x = a0 * T - cam, w = (a - a0 + 1) * T; g.save(); g.beginPath(); g.rect(x, y - 3, w, 520); g.clip();
+        g.fillStyle = C[0]; g.fillRect(x, y, w, 520); g.fillStyle = mix(C[0], C[1], 0.5); g.fillRect(x, y, w, 26); g.fillStyle = C[1]; g.fillRect(x, y, w, 11);
+        for (let k = Math.floor((x + cam) / 4) * 4; k < x + cam + w; k += 4) { const s = Math.sin((k + t * 0.7) / 11) + Math.sin((k - t * 0.45) / 7) * 0.6, d = Math.round(s); g.fillStyle = C[1]; g.fillRect(k - cam, y - 1 + d, 4, 4); g.fillStyle = C[2]; g.fillRect(k - cam, y - 1 + d, 4, 2); if (s > 0.9 || s < -1.1) { g.fillStyle = C[3]; g.fillRect(k - cam, y - 1 + d, 4, 1); } }
+        for (let k = 0; k < w / 9; k++) { const h = hash(a0 * 9 + k, 5), X = x + mod(h % w + t * (0.1 + (h % 5) * 0.03), w), Y = y + 7 + h % 34; g.globalAlpha = 0.7 - (Y - y) / 70; g.fillStyle = h % 3 ? C[2] : C[3]; g.fillRect(Math.round(X), Y, 4 + h % 8, 1); } g.globalAlpha = 1;
+        g.fillStyle = 'rgba(12,8,30,.28)'; g.fillRect(x, y, 2, 520); g.fillRect(x + w - 2, y, 2, 520);
+        g.restore(); if (q.glow && !B.lite) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3 + Math.sin(t / 30) * 0.05; const G = g.createLinearGradient(0, y - 46, 0, y); G.addColorStop(0, fade(C[2], 0)); G.addColorStop(1, fade(C[2], 0.7)); g.fillStyle = G; g.fillRect(x, y - 46, w, 46); g.restore(); }
+      }
+    };
     S.objects = function () {
-      const g = B.ctx, W = B.W, cam = Math.round(B.camX), t = B.frame;
+      S.pits(); const g = B.ctx, W = B.W, cam = Math.round(B.camX), t = B.frame;
       for (const o of S.things) {
         const x = o.x - cam; if (x > W + 4 || x + o.w < -4) continue;
         if (!o.c) o.c = canvas(o.w, o.h, (P) => o.d.paint(P, o.w - o.m[0] - o.m[2], o.h - o.m[1] - o.m[3]), o.m[1], false, o.m[0]);
