@@ -19449,7 +19449,7 @@ function paperSlower() {
   if (!paperTop) toast('This game now has the <b>simpler look</b>, so it runs smoothly.', 3000);
 }
 function paperBridge() {
-  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kWrap: kWrap, fighterPic: fighterPic, driverPic: driverPic, crowdPics: crowdPics, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
+  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, fighterPic: fighterPic, driverPic: driverPic, crowdPics: crowdPics, itemPic: itemPic, youLabel: youLabel, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
 }
 function paperWarm() {
   if (paperP || paperNo || paperCap() < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
@@ -19480,7 +19480,8 @@ const itemPic = (kind) => paperPic('item ' + kind, 12, 12, () => drawPickup(kind
 const paperClear = () => { mainCtx.save(); mainCtx.setTransform(1, 0, 0, 1, 0, 0); mainCtx.clearRect(0, 0, cv.width, cv.height); mainCtx.restore(); };
 /* a race or a fight that has started in one look goes on in it: never a change in the middle (only when he picks Low himself, or it can't go on) */
 const paperFor = (o) => { if (o.look == null && o.state !== 'countdown') o.look = !!paperNow(); const X = o.look === false ? null : paperNow(); if (!X && paperFx) paperFx.stop(); return X; };
-const paperNow = () => (paperFx && paperCap() > 0 && !paperFx.dead ? paperFx : null);
+const partyOld = () => !!(kart ? kart.track.old : smash && L && L.old);   /* one of his own that he wants in the original look */
+const paperNow = () => (paperFx && paperCap() > 0 && !paperFx.dead && !partyOld() ? paperFx : null);
 const mainCtx = ctx;
 /* LOW: the background is painted once and stands still (a train level's city keeps rushing by: that is the level) */
 let stillBg = null;
@@ -36870,7 +36871,7 @@ const ARENAS = [
    In Family Brawl and Family Kart one of them is known by its id, where a story stage is known by its number. */
 const partyText = (s) => String(s == null ? '' : s).replace(/[<>&"'`\\]/g, '').slice(0, 24), partyId = (k, id) => typeof id === 'string' && new RegExp('^' + k + '[a-z0-9]{1,24}$').test(id);
 /* (only what changes the fight or the race: a new sky does not have to be played again. The things beside a road can be bumped into, so they count) */
-const partySig = (o) => moveCheck(JSON.stringify(o.id[0] === 'a' ? [o.theme, o.f, o.t].concat(o.moon ? [1] : []) : [o.theme, o.w, o.size, o.pts, o.ramp, o.boost, o.ice, o.mov].concat(o.d || o.own ? [o.d || 0, o.own || 0] : [])));
+const partySig = (o) => moveCheck(JSON.stringify(o.id[0] === 'a' ? [o.theme, o.f, o.t].concat(o.moon ? [1] : []) : [o.theme, o.w, o.size, o.pts, o.ramp, o.boost, o.ice, o.mov].concat(o.d || o.own ? [o.d || 0, o.own || 0] : []).concat(o.up ? [o.up] : [])));
 const PARTY_AIR = ['snow', 'rain', 'leaf', 'stars', 'party', 'bubble'], PARTY_THINGS = ['block', 'lego', 'ball', 'mug', 'cereal', 'cupcake', 'legotree', 'cone', 'pine', 'snowman', 'lamp', 'tree', 'candle', 'gumdrop', 'teddy', 'robot', 'house', 'present', 'balloons', 'flowers', 'rocket', 'dino'];
 const PARTY_ROADS = [null, { road: ['#3a3d4c', '#343745', '#434758'], lane: '#ffd23f' }, { road: ['#4f9ae6', '#478fd9', '#62a8ee'], lane: '#ffffff' }, { road: ['#ff8fc0', '#f783b6', '#ffa3cc'], lane: '#ffffff' }, { road: ['#5cc46a', '#53b861', '#70d07c'], lane: '#fff3b0' }, { road: ['#8a63d6', '#7f59ca', '#9b77e0'], lane: '#ffd23f' }, { road: ['#c9894e', '#bd7e45', '#d6985e'], lane: null }, { road: ['#e8364b', '#e8364b', '#e8364b'], lane: null, bands: ['#e8505f', '#ff9a3d', '#ffd23f', '#5bc46a', '#4f9ae6', '#9b6be0'] }];
 /* the choices both have, cleaned; left out when he chose nothing, so what was made before stays just the same */
@@ -36883,7 +36884,7 @@ function arenaNorm(a) {
   if (!a || typeof a !== 'object' || !partyId('a', a.id)) return null;
   const f = Array.isArray(a.f) ? a.f : [4, 22], l = clamp(Math.round(f[0]) || 0, 1, 9), seen = {}, out = { id: a.id, name: partyText(a.name).trim() || 'My stage', theme: ARENAS.some((q, i) => arenaTheme(i) === a.theme) ? a.theme : 0, f: [l, 26 - l], t: [] };
   for (const q of (Array.isArray(a.t) ? a.t : []).slice(0, 300)) if (Array.isArray(q) && q.length === 3 && q.every(Number.isInteger) && q[0] >= 1 && q[0] <= 25 && q[1] >= 1 && (q[2] === 2 && q[1] <= 5 || (q[2] === 6 || q[2] === 7) && q[1] <= 8) && !seen[q[0] + '|' + q[1]]) { seen[q[0] + '|' + q[1]] = 1; out.t.push([q[0], q[1], q[2]]); }
-  partyLook(a, out, 16, (x, y) => x >= 0 && x <= 26 && y >= 1 && y <= 9); if (Number.isInteger(a.tl) && a.tl !== out.theme && ARENAS.some((q, i) => arenaTheme(i) === a.tl)) out.tl = a.tl; if (a.moon) out.moon = 1;
+  partyLook(a, out, 16, (x, y) => x >= 0 && x <= 26 && y >= 1 && y <= 9); if (Number.isInteger(a.tl) && a.tl !== out.theme && ARENAS.some((q, i) => arenaTheme(i) === a.tl)) out.tl = a.tl; if (a.moon) out.moon = 1; if (a.old) out.old = 1;
   if (typeof a.ok === 'string') out.ok = a.ok; if (a.mail) out.mail = 1; return out;
 }
 function trackNorm(t) {
@@ -36893,6 +36894,8 @@ function trackNorm(t) {
   const out = { id: t.id, name: partyText(t.name).trim() || 'My track', theme: Object.prototype.hasOwnProperty.call(KART_THEMES, t.theme) ? t.theme : 'bedroom', w: t.w === 0 || t.w === 2 ? t.w : 1, size: size, pts: pts.length >= 6 ? pts : [], ramp: some(t.ramp, 4), boost: some(t.boost, 4),
     ice: (Array.isArray(t.ice) ? t.ice : []).filter((z) => Array.isArray(z) && part(z[0]) && part(z[1]) && z[1] <= 0.1).slice(0, 3).map((z) => [z[0], z[1]]), mov: Array.isArray(t.mov) && Object.prototype.hasOwnProperty.call(KMOVER, t.mov[0]) && t.mov[1] >= 1 ? [t.mov[0], Math.min(4, Math.round(t.mov[1]))] : null };
   partyLook(t, out, 40, (x, y) => x >= 4 && y >= 4 && x <= size / 8 - 4 && y <= size / 8 - 4); if (typeof t.wl === 'string' && t.wl !== out.theme && Object.prototype.hasOwnProperty.call(KART_THEMES, t.wl)) out.wl = t.wl; if (Number.isInteger(t.rc) && t.rc >= 1 && t.rc < PARTY_ROADS.length) out.rc = t.rc; if (Number.isInteger(t.laps) && t.laps >= 1 && t.laps <= 5 && t.laps !== 3) out.laps = t.laps; if (t.own) out.own = 1;
+  /* up: hills on the road, [where, 1 small 2 middle 3 big]; old: the original flat look instead of paper 3D */
+  const up = (Array.isArray(t.up) ? t.up : []).filter((z) => Array.isArray(z) && part(z[0]) && [1, 2, 3].includes(z[1])).slice(0, 8).map((z) => [z[0], z[1]]); if (up.length) out.up = up; if (t.old) out.old = 1;
   if (typeof t.ok === 'string') out.ok = t.ok; if (t.mail) out.mail = 1; return out;
 }
 const partyList = (k) => { const v = progress[k === 'a' ? 'myArenas' : 'myTracks']; return (Array.isArray(v) ? v : []).map(k === 'a' ? arenaNorm : trackNorm).filter((o) => o && (k === 'a' || o.pts.length)).slice(0, 12); };
@@ -36903,9 +36906,9 @@ let mineTr = null;   /* the last track of his that was used: its pictures are ke
 function trackOf(i) {
   if (typeof i !== 'string') return KART_TRACKS[i];
   const t = partyId('t', i) && partyList('t').filter((o) => o.id === i)[0]; if (!t) return null;
-  const key = JSON.stringify([t.name, t.theme, t.w, t.size, t.pts, t.ramp, t.boost, t.ice, t.mov, t.sky, t.air, t.d, t.wl, t.rc, t.laps, t.own]); if (mineTr && mineTr.key === key) return mineTr;
+  const key = JSON.stringify([t.name, t.theme, t.w, t.size, t.pts, t.ramp, t.boost, t.ice, t.mov, t.sky, t.air, t.d, t.wl, t.rc, t.laps, t.own, t.up, t.old]); if (mineTr && mineTr.key === key) return mineTr;
   const home = KART_TRACKS.filter((q) => q.theme === t.theme)[0];
-  return (mineTr = { key: key, name: t.name, stage: home ? home.stage : 0, theme: t.theme, width: [92, 112, 136][t.w], size: t.size, pts: t.pts, rampAt: t.ramp, boostAt: t.boost, ice: t.ice, movers: t.mov ? [t.mov] : [], sky: t.sky, air: t.air, d: t.d, wl: t.wl, rc: t.rc, laps: t.laps, own: t.own });
+  return (mineTr = { key: key, name: t.name, stage: home ? home.stage : 0, theme: t.theme, width: [92, 112, 136][t.w], size: t.size, pts: t.pts, rampAt: t.ramp, boostAt: t.boost, ice: t.ice, movers: t.mov ? [t.mov] : [], sky: t.sky, air: t.air, d: t.d, wl: t.wl, rc: t.rc, laps: t.laps, own: t.own, up: t.up, old: t.old });
 }
 function buildMineArena(a) {
   const w = 27 + ARENA_PAD * 2, A = ARENA_PAD, g = new Uint8Array(w * ROWS), n = a.f[1] - a.f[0];
@@ -36913,7 +36916,7 @@ function buildMineArena(a) {
   for (const q of a.t) g[(GROUND - q[1]) * w + A + q[0]] = q[2];
   /* his things stand on whatever is under them: the floor, a block or a shelf; with nothing under it one is not there */
   const things = []; for (const q of a.d || []) { let u = q[2]; const on = (c) => { const v = g[(GROUND - c) * w + A + q[1]]; return v && v !== 6; }; while (u > 0 && !on(u - 1)) u--; if (u > 0) things.push({ kind: PARTY_THINGS[q[0]], x: (A + q[1] + 0.5) * T, y: (GROUND - u + 1) * T, s: PARTY_SIZE[q[3]] }); }
-  return { sky: a.sky, air: a.air, things: things, tl: a.tl, moon: a.moon, i: a.theme, g: g, w: w, foes: [], candles: [], gifts: {}, checkpoint: null, petSpot: null, arenaX: A, arenaW: 27, len: 27, smash: true, floor: [A + a.f[0], A + a.f[1]], arena: a.id,
+  return { sky: a.sky, air: a.air, things: things, tl: a.tl, moon: a.moon, old: a.old, i: a.theme, g: g, w: w, foes: [], candles: [], gifts: {}, checkpoint: null, petSpot: null, arenaX: A, arenaW: 27, len: 27, smash: true, floor: [A + a.f[0], A + a.f[1]], arena: a.id,
     spots: [0.5, 0.12, 0.88, 0.3, 0.7].map((f) => Math.round(a.f[0] + n * f)) };   /* where everybody starts: over the floor, however wide it is */
 }
 let partyFrom = '';   /* he came from the Builder to try this one: leaving goes back there */
@@ -37133,6 +37136,16 @@ function updateSmash() {
   checkSmashOver();
   if (S.online) smashNetTick();
 }
+/* just missed the edge? Hold towards it while falling and the fighter grabs it and pulls up, once until the next landing */
+function smashLedge(f) {
+  const inp = f.input, dir = inp.right && !inp.left ? 1 : (inp.left && !inp.right ? -1 : 0);
+  if (!dir || f.held || f.onGround || f.stun > 0 || f.vy <= 0.3 || f.act || f.dive || inp.down) return;
+  const tx = Math.floor((dir > 0 ? f.x + f.w + 6 : f.x - 7) / T), hold = (y) => solid(tx, y) || tileAt(tx, y) === 7;
+  for (let ty = Math.floor((f.y - 10) / T); ty * T <= f.y + f.h * 0.75; ty++) if (ty * T >= f.y - 10 && hold(ty) && !hold(ty - 1) && !solid(tx, ty - 2)) {
+    f.held = true; f.vy = -6.6; f.vx = dir * 1.2; f.face = dir; f.stretch = 7; f.airJumps = Math.max(f.airJumps, 1);
+    SFX.click(); dust(dir > 0 ? f.x + f.w : f.x, ty * T, 5); return;
+  }
+}
 function updateFighter(f) {
   const c = SMASH_CHARS[f.who], inp = f.input, S = smash;
   if (f.out) return;
@@ -37166,8 +37179,11 @@ function updateFighter(f) {
   else if (steer && inp.left && !inp.right) { f.vx = Math.max(-max, f.vx - acc); if (!f.move) f.face = -1; }
   else if (steer && inp.right && !inp.left) { f.vx = Math.min(max, f.vx + acc); if (!f.move) f.face = 1; }
   else if (f.stun === 0) { f.vx *= f.onGround ? (slip ? 0.97 : (f.move ? 0.6 : 0.74)) : 0.96; if (Math.abs(f.vx) < 0.08) f.vx = 0; }
-  else f.vx *= f.onGround ? 0.9 : 0.995;
-  if (f.onGround) { f.coyote = 7; f.airJumps = f.float > 0 ? 2 : 1; f.upUsed = false; if (Math.abs(f.vx) > 0.4) f.anim += Math.abs(f.vx) * 0.045; }
+  else {   /* knocked away: off like a shot, then the air slows it. Holding a side bends the flight a little. */
+    f.vx *= f.onGround ? 0.9 : (f.shot > 0 ? 0.972 : 0.995); if (f.shot > 0) f.shot--;
+    if (!f.onGround) f.vx += ((inp.right ? 1 : 0) - (inp.left ? 1 : 0)) * 0.045;
+  }
+  if (f.onGround) { f.coyote = 7; f.airJumps = f.float > 0 ? 2 : 1; f.upUsed = false; f.held = false; f.shot = 0; if (Math.abs(f.vx) > 0.4) f.anim += Math.abs(f.vx) * 0.045; }
   else if (f.coyote > 0) f.coyote--;
   if (control && inp.jumpBuf > 0 && !f.move) {
     if (f.coyote > 0) { f.vy = JUMP_V * c.jump * (f.rush > 0 ? 1.08 : 1); f.coyote = 0; inp.jumpBuf = 0; f.stretch = 8; SFX.jump(); dust(f.x + 5, f.y + f.h, 3); }
@@ -37176,10 +37192,16 @@ function updateFighter(f) {
   const moon = L.moon ? 0.62 : 1, grav = (f.vy < 0 ? (inp.jump && f.stun === 0 ? GRAV_HOLD : GRAV_TAP) : GRAV_FALL) * moon;   /* (moon: one of his own stages) */
   if (f.act && f.act.kind === 'slam' && f.act.phase === 'drop') f.vy = 9;
   else if (f.act && f.act.rise > 0) { f.act.rise--; }   /* an up special carries you up for a moment */
-  else f.vy = Math.min(f.float > 0 ? 1.6 : MAX_FALL * moon, f.vy + grav);   /* the balloon slows a fall */
-  moveX(f);
+  else {
+    f.dive = f.stun === 0 && !f.onGround && f.vy > 0.6 && inp.down && !(f.float > 0) && !f.act;   /* DOWN while falling: a quick drop */
+    f.vy = Math.min(f.float > 0 ? 1.6 : MAX_FALL * moon * (f.dive ? 1.25 : 1), f.vy + grav * (f.dive ? 2.1 : 1));   /* the balloon slows a fall */
+  }
+  smashLedge(f);
+  const vx0 = f.vx, vy0 = f.vy, side = moveX(f);
+  if (side && f.stun > 0 && Math.abs(vx0) > 3.2) { f.vx = -vx0 * 0.55; f.squash = 5; dust(f.x + (side > 0 ? f.w : 0), f.y + f.h / 2, 5); SFX.thud(); }   /* hurled into a wall: it bounces off */
   f.prevBottom = f.y + f.h;
   moveY(f);
+  if (f.onGround && f.stun > 6 && vy0 > 4.6 && f.landTile !== 6 && !f.act) { f.vy = -vy0 * 0.42; f.vx *= 0.8; f.onGround = false; f.squash = 6; dust(f.x + 5, f.y + f.h, 7); SFX.thud(); }   /* hurled into the floor: it bounces up again */
   if (!wasGround && f.onGround) {
     f.squash = 6;
     if (Math.abs(f.vy) > 2) dust(f.x + 5, f.y + f.h, 4);
@@ -37528,7 +37550,7 @@ function smashHit(o, by, dmg, kx, ky, txt, opt) {
   }
   o.dmg = Math.min(999, o.dmg + dmg);
   const k = (1 + o.dmg / 60) * SMASH_CHARS[o.who].weight * (L.sink ? 0.78 : 1);   /* a sinking stage has small platforms: a little less flying */
-  o.vx = kx * k; o.vy = ky * k;
+  const far = Math.abs(kx * k) > 4.2; o.vx = kx * k * (far ? 1.32 : 1); o.vy = ky * k; o.shot = far ? 34 : 0; o.held = false;   /* a big hit starts faster and slows down in the air: just as far, much harder */
   o.stun = Math.round(Math.min(70, 12 + o.dmg * 0.22 * SMASH_CHARS[o.who].weight)); o.inv = 4; o.onGround = false; o.act = null; o.move = null; o.charge = 0; o.guard = false;   /* only a moment safe: combos can connect (each attack hits once anyway) */
   o.hitBy = by ? by.slot : null; o.lastHit = frame;
   if (by && !by.cpu && by === myFighter()) buzz(16);   /* your hit landed */
@@ -37537,7 +37559,7 @@ function smashHit(o, by, dmg, kx, ky, txt, opt) {
   const label = (txt || 'BONK') + ' ' + dmg + '%';
   pop(o.x, o.y - 10, label, 34, '#ff6fae');
   sparks(o.x + o.w / 2, o.y + 6, 10, ['#ff6b6b', '#fff', '#f6c445']);
-  SFX.hit(); shakeIt(dmg >= 12 ? 4 : 2); hitStop = dmg >= 12 ? 6 : 3;   /* round-2 P13: heavier freeze on big hits */
+  SFX.hit(); shakeIt(dmg >= 12 ? 4 : 2); hitStop = dmg >= 18 ? 9 : dmg >= 12 ? 6 : 3; if (by && dmg >= 12 && by.onGround) by.vx -= (kx < 0 ? -1 : 1) * 0.9;   /* (and whoever hits that hard is pushed back a bit) */   /* round-2 P13: heavier freeze on big hits */
   if (dmg >= 12 && !reduced) { flashScreen(); smash.cam.z += 0.03; }   /* a flash and a tiny zoom punch — the picture never shakes (Shad's ruling) */
   smashEvent('hit', { s: o.slot, by: by ? by.slot : -1, dmg: dmg, txt: label, x: Math.round(o.x), y: Math.round(o.y) });
 }
@@ -38376,6 +38398,7 @@ const BRAWL_HOW = [
   ['spark', '✨ <b>Special</b>: three moves. On its own or with ◀ ▶, with ▲ (it lifts you back to the stage) and with ▼. Each needs a short wait.'],
   ['star', 'Hitting fills your <b>Super</b> meter. When it shines, ✨ does your Super move.'],
   ['shield', '🛡 <b>Shield</b>: hold to block; with ◀ or ▶ you roll away. Jumping on heads still bonks!'],
+  ['star', '🧗 <b>Missed the edge?</b> Hold towards it and you pull yourself up. Hold <b>▼</b> in the air to drop fast.'],
   ['gift', '<b>Birthday items</b> fall from the sky: 🍰 Sugar Rush, 🎉 3 big popper shots, ❤ heals, ⛑️ blocks a hit, 🎈 floaty jumps, ⭐ a full Super, 🍭 harder hits.'],
   ['globe', '<b>Online:</b> one player makes a room and gets a 4-letter code; everyone else types it in. Any phone, tablet or computer.']];
 function smashMenu() {
@@ -38964,17 +38987,17 @@ const kAng = (a) => { a = (a + Math.PI) % (Math.PI * 2); if (a < 0) a += Math.PI
 /* one track per story world; beating that stage in the story unlocks it (the bedroom is free from the start).
    pts: the centre line, driven in this order; the start line is at the first point */
 const KART_TRACKS = [
-  { name: 'Bedroom Speedway', stage: 0, theme: 'bedroom', width: 124, ramps: 1, movers: [['roomba', 2]],
+  { name: 'Bedroom Speedway', hills: 0.75, stage: 0, theme: 'bedroom', width: 124, ramps: 1, movers: [['roomba', 2]],
     pts: [[380, 1180], [760, 1250], [1140, 1190], [1330, 990], [1340, 720], [1250, 480], [1050, 330], [780, 300], [520, 360], [330, 520], [300, 740], [370, 900], [300, 1050]] },
-  { name: 'Kitchen Counter Circuit', stage: 2, theme: 'kitchen', width: 116, ramps: 1, movers: [['orange', 3]],
+  { name: 'Kitchen Counter Circuit', hills: 0.7, stage: 2, theme: 'kitchen', width: 116, ramps: 1, movers: [['orange', 3]],
     pts: [[300, 1250], [700, 1300], [1080, 1260], [1290, 1100], [1300, 900], [1130, 780], [880, 760], [720, 620], [700, 420], [560, 280], [340, 260], [220, 420], [220, 700], [240, 980]] },
-  { name: 'Bricktown Loop', stage: 3, theme: 'lego', width: 112, ramps: 2, movers: [['brick', 3]],
+  { name: 'Bricktown Loop', hills: 0.8, stage: 3, theme: 'lego', width: 112, ramps: 2, movers: [['brick', 3]],
     pts: [[300, 1240], [800, 1260], [1230, 1240], [1250, 975], [980, 975], [960, 660], [1260, 640], [1260, 360], [900, 300], [560, 320], [560, 620], [300, 640], [280, 900]] },
-  { name: 'Saskatoon Snow Run', stage: 5, theme: 'snow', width: 110, ramps: 2, ice: [[0.29, 0.06], [0.69, 0.05]], movers: [['plow', 1]],
+  { name: 'Saskatoon Snow Run', hills: 1.15, stage: 5, theme: 'snow', width: 110, ramps: 2, ice: [[0.29, 0.06], [0.69, 0.05]], movers: [['plow', 1]],
     pts: [[240, 1300], [700, 1330], [1150, 1300], [1330, 1150], [1300, 950], [1060, 905], [760, 965], [560, 845], [560, 640], [850, 590], [1150, 620], [1340, 520], [1300, 300], [1000, 220], [650, 260], [380, 220], [220, 420], [250, 700], [290, 960], [240, 1150]] },
-  { name: 'Playground Dash', stage: 7, theme: 'playground', width: 104, size: 2048, ramps: 2, movers: [['ball', 4]],
+  { name: 'Playground Dash', hills: 1.1, stage: 7, theme: 'playground', width: 104, size: 2048, ramps: 2, movers: [['ball', 4]],
     pts: [[300, 1800], [800, 1850], [1300, 1800], [1700, 1820], [1880, 1600], [1700, 1420], [1300, 1460], [1000, 1360], [1200, 1170], [1550, 1150], [1820, 1000], [1800, 700], [1550, 560], [1200, 640], [950, 520], [1050, 300], [700, 220], [380, 300], [250, 550], [420, 760], [650, 900], [500, 1100], [260, 1250], [240, 1550]] },
-  { name: 'Birthday Cake Volcano', stage: 10, theme: 'cake', width: 100, size: 2048, ramps: 3, movers: [['gumdrop', 3], ['geyser', 3]],
+  { name: 'Birthday Cake Volcano', hills: 1.3, stage: 10, theme: 'cake', width: 100, size: 2048, ramps: 3, movers: [['gumdrop', 3], ['geyser', 3]],
     pts: [[300, 1850], [900, 1880], [1500, 1850], [1800, 1700], [1820, 1450], [1600, 1330], [1150, 1360], [850, 1300], [700, 1150], [820, 1000], [1150, 980], [1500, 1000], [1780, 900], [1800, 650], [1600, 520], [1300, 560], [1050, 480], [980, 300], [750, 220], [450, 260], [260, 420], [240, 750], [380, 950], [300, 1150], [220, 1400], [240, 1650]] }
 ];
 function trackUnlocked(i) { if (typeof i === 'string') return !!trackOf(i); const t = KART_TRACKS[i]; return !!t && (t.stage === 0 || !!progress.won || progress.beaten.indexOf(t.stage) >= 0); }
@@ -39013,6 +39036,31 @@ function kartPointAt(path, s, lat) {
   const p = P[lo], q = P[(lo + 1) % n], seg = cum[lo + 1] - cum[lo] || 1, t = (s - cum[lo]) / seg;
   const x = p.x + (q.x - p.x) * t, y = p.y + (q.y - p.y) * t, a = p.a;
   return { x: x - Math.sin(a) * (lat || 0), y: y + Math.cos(a) * (lat || 0), a: a, i: lo };
+}
+/* ---- hills: the ground of a track goes up and down. A hill is [x, y, how high, how wide]; it ends softly and is exactly flat outside.
+   tr.hills = how hilly (0 flat, 1 full). The start is always flat. The same hills in every look and on every device: they are part of the race. */
+const KART_HILL = [null, [24, 220], [40, 260], [58, 300]];   /* his small, middle and big hill: how high, how wide */
+function kartHills(tr) {
+  if (tr._hills) return tr._hills;
+  const out = [], q = tr.hills || 0; tr._hills = out;
+  for (const u of tr.up || []) { const o = kartPointAt(kartPath(tr), kartPath(tr).len * u[0], 0); out.push([o.x, o.y].concat(KART_HILL[u[1]])); }   /* his own track: where he put them */
+  if (!q) return out;
+  const path = kartPath(tr), L = path.len, rnd = kSeed(tr.name.length * 311 + 5), st = kartPointAt(path, 0, 0);
+  for (let s = 330; s < L - 260 && out.length < 12; s += 90) {
+    const R = 210 + rnd() * 110, o = kartPointAt(path, s, (rnd() - 0.5) * 60);
+    if (Math.hypot(o.x - st.x, o.y - st.y) < R + 90 || out.some((h) => Math.hypot(h[0] - o.x, h[1] - o.y) < (h[3] + R) * 0.62)) continue;
+    out.push([o.x, o.y, q * R * (0.125 + rnd() * 0.035), R]);
+  }
+  return out;
+}
+const kHill = { h: 0, x: 0, y: 0 };   /* the answer of kartHillAt: how high, and how steep each way */
+function kartHillAt(tr, x, y) {
+  const H = tr._hills || kartHills(tr); let h = 0, gx = 0, gy = 0;
+  for (const q of H) {
+    const dx = (x - q[0]) / q[3], dy = (y - q[1]) / q[3], d = dx * dx + dy * dy; if (d >= 1) continue;
+    const e = 1 - d, g = -6 * q[2] * e * e / q[3]; h += q[2] * e * e * e; gx += g * dx; gy += g * dy;
+  }
+  kHill.h = h; kHill.x = gx; kHill.y = gy; return kHill;
 }
 /* where something is on the track: the nearest piece of centre line (searched near the last one), how far along, how far to the side */
 function kartLocate(path, o) {
@@ -39148,6 +39196,8 @@ function kartPaint(tr) {
     for (let d = 0; d < zn.len; d += 5) { const q = kartPointAt(path, zn.s + d, 0); x.fillStyle = 'rgba(200,232,255,.5)'; x.beginPath(); x.ellipse(q.x, q.y, tr.width * 0.47, 8, q.a + Math.PI / 2, 0, 6.284); x.fill(); }
     for (let d = 0; d < zn.len; d += 9) { const q = kartPointAt(path, zn.s + d, (rnd() - 0.5) * tr.width * 0.8); x.fillStyle = '#ffffff'; x.fillRect(q.x, q.y, 2, 2); }
   });
+  /* the hills, in this flat picture only a lighter top and a darker foot */
+  for (const h of kartHills(tr)) { const g = x.createRadialGradient(h[0], h[1], 0, h[0], h[1], h[3]); g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(0.45, 'rgba(255,255,255,.05)'); g.addColorStop(0.72, 'rgba(20,10,40,.13)'); g.addColorStop(1, 'rgba(20,10,40,0)'); x.fillStyle = g; x.fillRect(h[0] - h[3], h[1] - h[3], h[3] * 2, h[3] * 2); }
   /* read it back once: the full picture, a half-size copy for far away (less shimmer), and a corner of plain ground for outside */
   const data = x.getImageData(0, 0, KS, KS);
   const full = new Uint32Array(data.data.buffer);
@@ -39726,6 +39776,10 @@ function kartStep(k) {
   /* steering: the wheel gives any amount; buttons and keys ease in rather than snapping to full lock */
   const want = inp.steer != null ? inp.steer : (inp.left ? -1 : 0) + (inp.right ? 1 : 0);
   k.st = k.cpu || k.auto ? want : k.st + (want - k.st) * 0.3;
+  const ice = kartOnIce(k), hill = kartHillAt(tr, k.x, k.y), up = hill.x * Math.cos(k.a) + hill.y * Math.sin(k.a);   /* up: how steep, the way it is going */
+  /* a quick start: press GAS while the last light is on (not before) */
+  if (!racing) { if (inp.gas) k.rev = (k.rev || 0) + 1; else k.rev = 0; }
+  else if (k.rev) { if (k.rev > 4 && k.rev < 72 && !k.cpu) { k.boostT = Math.max(k.boostT, 60); kartBoostFx(k); kart.floats.push({ x: k.x, y: k.y, z: 26, text: 'QUICK START!', t: 50, col: '#f6c445' }); } k.rev = 0; }
   const steer = k.st, steerDir = Math.abs(steer) > 0.35 ? Math.sign(steer) : 0;
   /* hop; landing from a hop while turning starts a drift */
   if (inp.jumpBuf > 0) inp.jumpBuf--;
@@ -39744,18 +39798,22 @@ function kartStep(k) {
   }
   if (k.drift) {
     if (!inp.jump || k.v < 1.2 || k.spinT) {   /* let go of HOP: a mini boost if the drift was long enough */
-      if (k.driftT > 100) { k.boostT = Math.max(k.boostT, 55); kartBoostFx(k); }
+      if (k.driftT > 165) { k.boostT = Math.max(k.boostT, 85); kartBoostFx(k); kartBoostFx(k); }
+      else if (k.driftT > 100) { k.boostT = Math.max(k.boostT, 55); kartBoostFx(k); }
       else if (k.driftT > 50) { k.boostT = Math.max(k.boostT, 28); kartBoostFx(k); }
       k.drift = 0; k.driftT = 0;
     } else {
       k.driftT++;
-      if (k.driftT > 50 && K.t % 2 === 0) kartSpark(k, k.driftT > 100 ? '#ffb02e' : '#6fc8ff');
+      if (k.driftT > 50 && K.t % 2 === 0) kartSpark(k, k.driftT > 165 ? '#ff6fae' : k.driftT > 100 ? '#ffb02e' : '#6fc8ff');
+      if (k === kartMe() && (k.driftT === 51 || k.driftT === 101 || k.driftT === 166)) AudioSys.tone(k.driftT === 51 ? 520 : k.driftT === 101 ? 660 : 880, 0.07, { type: 'square', vol: 0.06 });
     }
   }
   /* speed */
   let top = d.top * (1 + 0.01 * Math.min(10, k.candles)) * k.rb * (k.brake || 1);
   if (k.boostT > 0) { k.boostT--; top *= 1.45; }
   if (k.starT > 0) { k.starT--; top *= 1.22; }
+  top *= 1 - clamp(up * 0.6, -0.12, 0.1);   /* a little slower up a hill, faster down */
+  top *= 1 + 0.05 * kartTow(k);             /* in the wind shadow of somebody in front */
   const off = Math.abs(k.lat) > tr.width / 2 + 3 && k.z <= 0;
   if (off && k.boostT <= 0 && k.starT <= 0) { top *= 0.55; if (k.v > 1 && K.t % 3 === 0) kartDust(k); }
   if (k.spinT > 0) { k.spinT--; top *= 0.25; k.spinA += 0.42; } else k.spinA = 0;
@@ -39766,13 +39824,13 @@ function kartStep(k) {
   if (inp.down && racing) k.v = Math.max(-1.1, k.v - 0.1);
   else if (k.v > top) k.v = Math.max(top, k.v - (off ? 0.09 : 0.045));
   else if (gas) k.v = Math.min(top, k.v + d.accel * (k.v < 1.3 ? 1.7 : 1));
-  else k.v = k.v > 0 ? Math.max(0, k.v - 0.04) : Math.min(0, k.v + 0.04);
+  else { k.v = k.v > 0 ? Math.max(0, k.v - 0.04) : Math.min(0, k.v + 0.04); if (racing && !k.paused && Math.abs(up) > 0.05) k.v = clamp(k.v - up * 0.4, -1.1, top); }   /* nobody on the gas: it rolls down the hill */
   /* turning: a drift keeps turning into the corner, the stick only tightens or widens it */
   let turn = d.grip * steer * Math.min(1, Math.abs(k.v) / 1.4);
   if (k.drift) turn = d.grip * (k.drift * 1.05 + steer * 0.5);
   if (k.z > 0) turn *= 0.7;
   if (k.spinT > 0) turn = 0;
-  for (const zn of tr._ice || []) { const d = kWrap(k.s - zn.s, path.len); if (d >= 0 && d < zn.len && k.z <= 0 && Math.abs(k.lat) < tr.width / 2) { turn *= 0.5; break; } }
+  if (ice) turn *= 0.6;
   k.a = kAng(k.a + turn * (k.v < 0 ? -1 : 1));
   /* steering help (on unless turned off): when you are not steering hard, the ride gently follows the road */
   if (k.assist && !k.spinT && !k.drift && k.v > 0.5) {
@@ -39780,9 +39838,12 @@ function kartStep(k) {
     const d = kAng(Math.atan2(lp.y - k.y, lp.x - k.x) - k.a);
     if (Math.abs(d) < 1.3) k.a = kAng(k.a + clamp(d * 0.09, -0.024, 0.024) * (1 - Math.min(1, Math.abs(steer))) * (Math.abs(k.lat) > tr.width / 2 ? 1.6 : 1));
   }
-  k.slide += ((k.drift ? k.drift * 0.34 : 0) - k.slide) * 0.12;
+  /* the tyres: the ride goes on the old way for a moment, more when it is fast, heavy or on ice. A drift swings the back out, further when steering in. */
+  const loose = k.z > 0 ? 0 : (ice ? 0.24 : 0.07 + 0.012 * d.weight) * Math.min(1, Math.max(0, k.v) / 3);
+  k.slide += ((k.drift ? k.drift * 0.34 + steer * 0.09 : steer * loose) - k.slide) * (ice ? 0.05 : 0.12);
   const ma = k.a - k.slide;
-  k.x += Math.cos(ma) * k.v; k.y += Math.sin(ma) * k.v;
+  k.x += Math.cos(ma) * k.v + (k.kx || 0); k.y += Math.sin(ma) * k.v + (k.ky || 0);
+  if (k.kx || k.ky) { k.kx *= 0.88; k.ky *= 0.88; if (Math.abs(k.kx) + Math.abs(k.ky) < 0.02) k.kx = k.ky = 0; }   /* the shove of a bump dies away */
   const ps = k.s;
   kartLocate(path, k);
   /* the wall: slide along it, slower */
@@ -39790,9 +39851,14 @@ function kartStep(k) {
   if (Math.abs(k.lat) > lim) {
     const sg = k.lat < 0 ? -1 : 1, push = Math.abs(k.lat) - lim;
     k.x += Math.sin(k.ta) * push * sg; k.y -= Math.cos(k.ta) * push * sg; k.lat = sg * lim;
-    if (K.t - k.bumpT > 12) { if (k.v > 1.4) { if (k === kartMe()) SFX.thud(); kartSpark(k, '#fff3b0'); } k.v *= 0.72; } else k.v *= 0.98;
+    const hit = Math.min(1, Math.abs(Math.sin(kAng(k.a - k.slide - k.ta))) * 1.25);   /* 0 scraping along it, 1 straight into it */
+    if (K.t - k.bumpT > 12) {
+      if (k.v > 1.4) { if (k === kartMe() && hit > 0.25) SFX.thud(); kartSpark(k, '#fff3b0'); }
+      const b = hit * Math.max(0, k.v) * 0.55; k.kx = (k.kx || 0) + Math.sin(k.ta) * b * sg; k.ky = (k.ky || 0) - Math.cos(k.ta) * b * sg;   /* and it bounces off */
+      k.v *= 0.94 - 0.42 * hit;
+    } else k.v *= 0.99 - 0.02 * hit;
     k.bumpT = K.t;
-    k.a = kAng(k.a + kAng(k.ta - k.a) * 0.22);
+    k.a = kAng(k.a + kAng((Math.abs(kAng(k.ta - k.a)) > 1.9 ? k.ta + Math.PI : k.ta) - k.a) * 0.22);
   }
   /* bumping into roadside things */
   for (const o of K.deco) {
@@ -39824,6 +39890,22 @@ function kartStep(k) {
   if (k === kartMe() && racing && !k.done) {
     if (Math.abs(kAng(k.a - k.ta)) > 2.0 && k.v > 0.5) k.wrongT++; else k.wrongT = 0;
   }
+}
+function kartOnIce(k) {
+  const tr = kart.track; if (k.z > 0 || Math.abs(k.lat) > tr.width / 2) return false;
+  for (const zn of tr._ice || []) { const d = kWrap(k.s - zn.s, kart.path.len); if (d >= 0 && d < zn.len) return true; }
+  return false;
+}
+/* the wind shadow: stay close behind somebody and it pulls you along (0 to 1); stay long enough and you shoot past */
+function kartTow(k) {
+  let by = null;
+  if (k.v > 2.2 && k.boostT <= 0 && !k.spinT && !k.done) for (const o of kart.karts) {
+    if (o === k || o.v < 1.8 || o.spinT > 0) continue; const dx = o.x - k.x, dy = o.y - k.y, c = Math.cos(k.a), s = Math.sin(k.a), f = dx * c + dy * s;
+    if (f > 24 && f < 150 && Math.abs(dy * c - dx * s) < 15 && Math.abs(kAng(o.a - k.a)) < 0.5) { by = o; break; }
+  }
+  k.tow = clamp((k.tow || 0) + (by ? 1 : -3), 0, 100);
+  if (k.tow >= 100) { k.tow = 0; k.boostT = Math.max(k.boostT, 45); kartBoostFx(k); kart.floats.push({ x: k.x, y: k.y, z: 26, text: 'SLINGSHOT!', t: 45, col: '#9fe0ff' }); }
+  return k.tow / 100;
 }
 function kartFinish(k) {
   const K = kart;
@@ -39975,6 +40057,10 @@ function kartCollide() {
     const wa = KART_DRIVERS[a.who].weight, wb = KART_DRIVERS[b.who].weight, push = md - dd, nx = dx / dd, ny = dy / dd;
     if (!a.remote) { a.x -= nx * push * wb / (wa + wb); a.y -= ny * push * wb / (wa + wb); a.v *= 0.97; }
     if (!b.remote) { b.x += nx * push * wa / (wa + wb); b.y += ny * push * wa / (wa + wb); b.v *= 0.97; }
+    /* a real knock: how fast they came together, shared out by weight, so a bus shoves a go-kart and not the other way round */
+    const ax = Math.cos(a.a - a.slide) * a.v + (a.kx || 0), ay = Math.sin(a.a - a.slide) * a.v + (a.ky || 0), bx = Math.cos(b.a - b.slide) * b.v + (b.kx || 0), by = Math.sin(b.a - b.slide) * b.v + (b.ky || 0);
+    const come = Math.min(3, (ax - bx) * nx + (ay - by) * ny) * 0.75;
+    if (come > 0.05) { if (!a.remote) { a.kx = (a.kx || 0) - nx * come * wb / (wa + wb); a.ky = (a.ky || 0) - ny * come * wb / (wa + wb); } if (!b.remote) { b.kx = (b.kx || 0) + nx * come * wa / (wa + wb); b.ky = (b.ky || 0) + ny * come * wa / (wa + wb); } kartHitFx(a, b, come); }
     if (kart.t - a.bumpT > 20 && (a === kartMe() || b === kartMe())) { a.bumpT = kart.t; SFX.stomp(); }
   }
 }
@@ -40044,6 +40130,10 @@ function kartShotsStep() {
     }
   }
   K.shots = K.shots.filter((s) => s.life > 0);
+}
+function kartHitFx(a, b, hard) {
+  if (kart.t - (a.hitT || -99) < 14) return; a.hitT = kart.t; const n = Math.min(10, 3 + hard * 4), x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+  for (let i = 0; i < n; i++) kart.parts.push({ x: x, y: y, z: 6, vx: rand(-1.4, 1.4), vy: rand(-1.4, 1.4), vz: rand(0.8, 2), life: 16, col: i % 2 ? '#fff3b0' : '#ffffff', sz: 2.4 });
 }
 function kartPlaces() {
   const order = kart.karts.slice().sort((a, b) => (b.done - a.done) || (a.done && b.done ? a.finishT - b.finishT : b.prog - a.prog));
@@ -40331,7 +40421,8 @@ function bindTrackRow(root, onPick) {
 }
 const KART_HOW = [
   ['wheel', 'Hold <b>GAS</b> to go and <b>BRAKE</b> to slow down (keep holding it to back up). Steer with ◀ ▶, or switch on <b>Tilt to steer</b>.'],
-  ['shoe', 'Tap <b>HOP</b> to hop. Hold it while you turn to <b>drift</b>, and let go after the sparks: boost!'],
+  ['shoe', 'Tap <b>HOP</b> to hop. Hold it while you turn to <b>drift</b>, and let go after the sparks: boost! Blue, orange, <b>pink</b>: the longer, the bigger.'],
+  ['star', '<b>Tricks:</b> press GAS when the last light is on for a <b>quick start</b>. Stay close behind somebody for a <b>slingshot</b>. In the air over a ramp, tap HOP.'],
   ['gift', '<b>ITEM</b> uses what a gift box gave you: 🍰 a speed boost, 🎂 three of them, 🍌 banana peel, 🎈 water balloon, 🧁 sticky frosting, 🎉 chases the one ahead, ⭐ birthday star.'],
   ['candle', 'Candles fill your <b>★ SPECIAL</b>. Everybody has a different one: Mom has a laundry lob, Dad a hydro vac.'],
   ['again', 'Stuck, or facing the wrong way? Open the menu and tap <b>Reset kart</b>, or press <b>R</b>.'],
@@ -41017,7 +41108,7 @@ function builderBridge() {
     levelTheme, LV, makeFoe, Music, playCustom, pop, ROWS, run, s2Build, save, saveBuild, scrHead, SFX, showGame, showScreen, solid, SP,
     stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen,
     buildId, confetti, moveB64, moveCheck, moveDrawQr, moveUnB64, moveZip, MOVE_ZIP, qrMatrix, uiCast,
-    ARENAS, arenaNorm, arenaTheme, arenaUnlocked, buildMineArena, KART_OFF, KART_THEMES, KART_TRACKS, KDECO, KMOVER, kartTheme, PARTY_AIR, PARTY_ROADS, PARTY_SIZE, PARTY_THINGS, PARTY_TINT, partyImg, partyThings, kartPath, kartPointAt, partyPlay, partySig, trackNorm, trackUnlocked,
+    ARENAS, arenaNorm, arenaTheme, arenaUnlocked, buildMineArena, KART_OFF, KART_THEMES, KART_TRACKS, KDECO, KMOVER, kartTheme, PARTY_AIR, PARTY_ROADS, PARTY_SIZE, PARTY_THINGS, PARTY_TINT, partyImg, partyThings, kartHills, kartPath, kartPointAt, partyPlay, partySig, trackNorm, trackUnlocked,
     addCandle, customGoal, giveItem, portraitFor, s2CamSnap, say,
     drawPickup, flashScreen, hurt, killFoe, moveX, part, sparks, updHud,
     ARENA_KINDS, ARENA_LINES, ARENA_ROLLERS, arenaBotInput, arenaSprites, drawArenaBody, drawArenaShot, FX, fxSet, mineSig, update,
@@ -42768,6 +42859,8 @@ window.__k11 = window.__k11DevOnly() ? {
     give: (item) => { const k = kartMe(); if (k) { k.item = item; k.itemN = item === 'cake3' ? 3 : 1; k.roulette = 0; } return !!k; },
     meter: (slot, v) => { const k = kart && kart.karts[slot == null ? kart.me : slot]; if (k) k.meter = v; return !!k; },
     wheel: () => ({ v: kWheel.v, id: kWheel.id }),
+    hill: (s) => { const o = kartPointAt(kart.path, s, 0), h = kartHillAt(kart.track, o.x, o.y); return { h: h.h, up: h.x * Math.cos(o.a) + h.y * Math.sin(o.a) }; },   /* how high the road is there, and how steep going forwards */
+    put: (slot, s, lat, o) => { const k = kart.karts[slot], q = kartPointAt(kart.path, s, lat || 0); Object.assign(k, { x: q.x, y: q.y, a: q.a, s: s, idx: -1, v: 0, z: 0, vz: 0, slide: 0, drift: 0, kx: 0, ky: 0, boostT: 0, tow: 0, spinT: 0 }, o || {}); return true; },
     tweak: (slot, o) => { const k = kart && kart.karts[slot]; if (k) Object.assign(k, o); return !!k; },
     tracks: () => KART_TRACKS.map((t, i) => ({ i: i, name: t.name, unlocked: trackUnlocked(i), len: Math.round(kartPath(t).len) })),
     menu: () => kartMenu(),

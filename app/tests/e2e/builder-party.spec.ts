@@ -114,3 +114,20 @@ test('a stage with moon gravity, other blocks and things on it: they stand on wh
   /* on the moon a jump goes higher */
   const top = await run(page, (k) => { const go = (id: string) => { k.smash.start({ players: [{ who: 'kinan' }, { who: 'mom', cpu: true }], arena: id, level: 'easy' }); for (let i = 0; i < 40 && k.smash.state().state !== 'fight'; i++) k.step(10, {}); k.smash.tweak(1, { x: -500, stocks: 9 }); k.step(30, {}); const y0 = k.smash.state().fighters[0].y; let m = y0; k.smash.tweak(0, { vy: -5, onGround: false }); for (let i = 0; i < 40; i++) { k.step(1, { jump: true }); m = Math.min(m, k.smash.state().fighters[0].y); } return y0 - m; }; return [go(0 as Any), go(k.builder.party().list('a')[0].id)]; }); expect(top[1]).toBeGreaterThan(top[0] * 1.25);
 });
+
+test('hills: he taps them on his road, three sizes and then gone; the start stays flat; the race drives over them', async ({ page }) => {
+  const pts = Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 6.2832; return [Math.round(768 + Math.cos(a) * 560), Math.round(768 + Math.sin(a) * 470)]; });
+  await open(page, { myTracks: [{ id: 'thill', name: 'Hilly', theme: 'playground', w: 1, size: 1536, pts, ramp: [], boost: [], ice: [], mov: null }] }); await list(page); await press(page, '[data-pedit=thill]'); await press(page, '[data-tool=up]');
+  const tap = async (i: number) => { const r = await box(page), q = await page.evaluate((k) => { const w = (window as Any).KV_PARTY_AT; return w ? w(k) : null; }, i / 14); expect(q, 'where the road is on the screen').toBeTruthy(); await page.mouse.click(r.x + q[0], r.y + q[1]); };
+  const up = async () => (await saved(page)).myTracks[0].up || [];
+  await tap(6); expect((await up()).map((q: Any) => q[1])).toEqual([1]); await tap(6); await tap(6); expect((await up()).map((q: Any) => q[1])).toEqual([3]);
+  await tap(0); expect(await up(), 'not at the start').toHaveLength(1); await tap(10); expect(await up()).toHaveLength(2);
+  await run(page, (k) => { k.kart.start({ track: 'thill', players: [{ who: 'kinan' }, { who: 'mom', cpu: true }] }); }); const h = await run(page, (k) => { const l = k.kart.state().len; return [0, 6 / 14, 10 / 14].map((f) => Math.round(k.kart.hill(f * l).h)); });
+  expect(h[0]).toBe(0); expect(h[1]).toBeGreaterThan(40); expect(h[2]).toBeGreaterThan(12);
+  await run(page, (k) => { k.kart.autopilot(true); for (let i = 0; i < 400 && !k.kart.state().karts[0].done; i++) k.step(30, {}); }); expect(await run(page, (k) => k.kart.state().karts[0].done)).toBe(true); await run(page, (k) => { k.kart.autopilot(false); });
+});
+
+test('style: a stage or a track of his can be the original look or paper 3D, kept with it', async ({ page }) => {
+  await open(page, { myArenas: [{ id: 'asty', name: 'Sty', theme: 0, f: [4, 22], t: [] }] }); await list(page); await press(page, '[data-pedit=asty]'); await press(page, '#kpLook'); await press(page, '[data-page=style]');
+  await expect(page.locator('[data-look="0"]')).toHaveClass(/go/); await press(page, '[data-look="1"]'); expect((await saved(page)).myArenas[0].old).toBe(1); await press(page, '#kpUndo'); expect((await saved(page)).myArenas[0].old).toBeFalsy();
+});

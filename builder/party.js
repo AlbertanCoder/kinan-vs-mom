@@ -9,7 +9,7 @@
    ============================================================ */
 'use strict';
 window.KV_PARTY = function (G, X) {
-const { $, $$, ARENAS, arenaNorm, arenaTheme, arenaUnlocked, AudioSys, buildMineArena, clamp, drawBackdrop, drawSky, drawTiles, el, escAttr, GROUND, KART_OFF, KART_THEMES, KART_TRACKS, KDECO, kartTheme, PARTY_AIR, PARTY_ROADS, PARTY_SIZE, PARTY_THINGS, PARTY_TINT, partyImg, partyThings, kartPath, kartPointAt, LV, Music, partyPlay, partySig, save, scrHead, SFX, showScreen, T, toast, trackNorm, trackUnlocked, uiImg } = G;
+const { $, $$, ARENAS, arenaNorm, arenaTheme, arenaUnlocked, AudioSys, buildMineArena, clamp, drawBackdrop, drawSky, drawTiles, el, escAttr, GROUND, KART_OFF, KART_THEMES, KART_TRACKS, KDECO, kartTheme, PARTY_AIR, PARTY_ROADS, PARTY_SIZE, PARTY_THINGS, PARTY_TINT, partyImg, partyThings, kartHills, kartPath, kartPointAt, LV, Music, partyPlay, partySig, save, scrHead, SFX, showScreen, T, toast, trackNorm, trackUnlocked, uiImg } = G;
 const MAXP = 12, COLS = 27, PAD = 6, HI = 8, HIBLOCK = 5, TOP = 1;   /* TOP: the first row of the stage that the picture shows */
 const newId = (c) => c + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const clean = (s) => String(s == null ? '' : s).replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').slice(0, 24);
@@ -38,6 +38,9 @@ function paintTrack(c, t, o) {
   const line = () => { x.beginPath(); P.forEach((p, i) => (i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y))); x.closePath(); }, st = (lw, col, dash) => { x.setLineDash(dash || []); line(); x.lineWidth = lw; x.strokeStyle = col; x.stroke(); }, at = (f, g) => { const q = kartPointAt(path, path.len * f, 0); x.save(); x.translate(q.x, q.y); x.rotate(q.a); g(); x.restore(); };
   x.lineJoin = x.lineCap = 'round'; st(wr * 2 + 28, th.wall[0]); x.lineCap = 'butt'; th.wall.slice(1).forEach((q, i) => { x.lineDashOffset = -36 * (i + 1); st(wr * 2 + 28, q, [36, 36 * (th.wall.length - 1)]); }); x.lineDashOffset = 0;
   st(wr * 2, th.ground[0]); st(w + 16, th.curb[0]); st(w + 16, th.curb[1], [26, 26]); st(w, th.road[0]); if (th.bands) th.bands.forEach((col, i) => { const f = ((i + 0.5) / th.bands.length - 0.5) * w; x.beginPath(); P.forEach((p, j) => { const a = p.x - Math.sin(p.a) * f, b = p.y + Math.cos(p.a) * f; if (j) x.lineTo(a, b); else x.moveTo(a, b); }); x.closePath(); x.lineWidth = w / th.bands.length + 1; x.strokeStyle = col; x.stroke(); }); if (th.lane) st(5, th.lane, [30, 34]); x.setLineDash([]);
+  /* hills: light on the top, a dark foot, and a little mountain with as many peaks as it is big */
+  for (const h of kartHills({ pts: t.pts, up: t.up, _path: path })) { const g = x.createRadialGradient(h[0], h[1], 0, h[0], h[1], h[3]); g.addColorStop(0, 'rgba(255,255,255,.42)'); g.addColorStop(0.5, 'rgba(255,255,255,.08)'); g.addColorStop(0.75, 'rgba(20,10,40,.24)'); g.addColorStop(1, 'rgba(20,10,40,0)'); x.fillStyle = g; x.fillRect(h[0] - h[3], h[1] - h[3], h[3] * 2, h[3] * 2); }
+  if (!o.small) for (const u of t.up || []) { const q = kartPointAt(path, path.len * u[0], 0); for (let i = 0; i < u[1]; i++) { const a = q.x + (i - (u[1] - 1) / 2) * 40; x.beginPath(); x.moveTo(a - 34, q.y + 26); x.lineTo(a, q.y - 34); x.lineTo(a + 34, q.y + 26); x.closePath(); x.fillStyle = '#6d5a8a'; x.fill(); x.lineWidth = 6; x.strokeStyle = '#1b1220'; x.stroke(); x.beginPath(); x.moveTo(a - 12, q.y - 13); x.lineTo(a, q.y - 34); x.lineTo(a + 12, q.y - 13); x.closePath(); x.fillStyle = '#fff'; x.fill(); } }
   for (const q of t.ice) for (let d = 0; d <= q[1] * path.len; d += 12) at(q[0] + d / path.len, () => { x.fillStyle = 'rgba(205,238,255,.8)'; x.fillRect(-8, -w * 0.47, 16, w * 0.94); });
   at(0, () => { const n = 6, q = w / n; for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { x.fillStyle = (r + i) % 2 ? '#1b1220' : '#fff'; x.fillRect(-q + r * q, -w / 2 + i * q, q, q); } });
   for (const f of t.ramp) at(f, () => { const q = w / 6; for (let i = 0; i < 6; i++) { x.fillStyle = i % 2 ? '#f6c445' : '#1b1220'; x.fillRect(-24, -w / 2 + i * q, 48, q); } x.fillStyle = '#fff'; x.beginPath(); x.moveTo(-14, -20); x.lineTo(16, 0); x.lineTo(-14, 20); x.fill(); });
@@ -118,19 +121,20 @@ function go(o) { if (!o) return; if (!ready(o)) { edit(o.id); toast('Draw the tr
 let view = null;   /* { id, tool, hist, twin, looks, hold, raw, at } */
 const TOOLS = {
   a: [['shelf', '➖', 'Shelf'], ['block', '🧱', 'Block'], ['spring', '🔴', 'Spring'], ['thing', '🌳', 'Things'], ['rub', '🧽', 'Rub out']],
-  t: [['draw', '✏️', 'Draw'], ['move', '✋', 'Bend'], ['ramp', '🚧', 'Ramp'], ['boost', '⏩', 'Boost'], ['ice', '🧊', 'Ice'], ['thing', '🌳', 'Things'], ['start', '🏁', 'Start']]
+  t: [['draw', '✏️', 'Draw'], ['move', '✋', 'Bend'], ['up', '⛰️', 'Hill'], ['ramp', '🚧', 'Ramp'], ['boost', '⏩', 'Boost'], ['ice', '🧊', 'Ice'], ['thing', '🌳', 'Things'], ['start', '🏁', 'Start']]
 };
-const HELP = { shelf: 'Drag to make a shelf. You can jump up through it.', block: 'Blocks are solid, like a wall.', spring: 'Put a spring on the floor or on a block. Boing!', rub: 'Drag over things to take them off.', draw: 'Draw a loop with your finger. Go all the way round!', move: 'Drag a white dot to bend the road.', ramp: 'Tap the road for a jump. Tap it again to take it off.', boost: 'Tap the road for a speed boost. Tap it again to take it off.', ice: 'Tap the road for slippery ice. Tap it again to take it off.', start: 'Tap the road where the race starts.', thing: 'Tap to put it there. Tap it again: bigger, smaller, gone.' };
+const HELP = { shelf: 'Drag to make a shelf. You can jump up through it.', block: 'Blocks are solid, like a wall.', spring: 'Put a spring on the floor or on a block. Boing!', rub: 'Drag over things to take them off.', draw: 'Draw a loop with your finger. Go all the way round!', move: 'Drag a white dot to bend the road.', up: 'Tap the road for a hill. Tap it again: bigger, huge, gone.', ramp: 'Tap the road for a jump. Tap it again to take it off.', boost: 'Tap the road for a speed boost. Tap it again to take it off.', ice: 'Tap the road for slippery ice. Tap it again to take it off.', start: 'Tap the road where the race starts.', thing: 'Tap to put it there. Tap it again: bigger, smaller, gone.' };
 const MOVN = { roomba: 'Robot vacuums', orange: 'Rolling oranges', brick: 'Toy bricks', ball: 'Bouncy balls', gumdrop: 'Gumdrops', plow: 'A snowplow', geyser: 'Frosting geysers' };
 function edit(id) { const o = find(id); if (!o) { X.menu('party'); return; } el.stage.classList.remove('smashmode', 'kartmode'); view = { id: id, tool: id[0] === 'a' ? 'shelf' : o.pts.length ? 'move' : 'draw', hist: [], twin: true }; Music.play('title'); screen(); }
 const learned = () => G.progress.bLearn || {};
 /* ---- how it looks: the pages of the Look button, each [value, what it says, open?, what opens it] ---- */
-const PAGES = { a: [['place', '🖼️', 'Place'], ['time', '🌙', 'Time'], ['air', '❄️', 'Weather'], ['blocks', '🧱', 'Blocks'], ['moon', '🚀', 'Gravity']], t: [['place', '🖼️', 'Place'], ['time', '🌙', 'Time'], ['air', '❄️', 'Weather'], ['wall', '🧱', 'Wall'], ['road', '🛣️', 'Road'], ['cars', '🚗', 'Traffic'], ['laps', '🔁', 'Laps'], ['own', '🌳', 'Things']] };
+const PAGES = { a: [['place', '🖼️', 'Place'], ['style', '📄', 'Style'], ['time', '🌙', 'Time'], ['air', '❄️', 'Weather'], ['blocks', '🧱', 'Blocks'], ['moon', '🚀', 'Gravity']], t: [['place', '🖼️', 'Place'], ['style', '📄', 'Style'], ['time', '🌙', 'Time'], ['air', '❄️', 'Weather'], ['wall', '🧱', 'Wall'], ['road', '🛣️', 'Road'], ['cars', '🚗', 'Traffic'], ['laps', '🔁', 'Laps'], ['own', '🌳', 'Things']] };
 const TIMES = ['As it is', '🌅 Morning', '☀️ Day', '🌇 Sunset', '🌙 Night'], AIRS = { snow: '❄️ Snow', rain: '🌧️ Rain', leaf: '🍂 Leaves', stars: '✨ Sparkles', party: '🎊 Confetti', bubble: '🫧 Bubbles' }, ROADS = ['As it is', 'Night black', 'Blue', 'Pink', 'Green', 'Purple', 'Gingerbread', '🌈 Rainbow'], WALLS = { bedroom: 'Toy blocks', kitchen: 'Rulers', lego: 'Bricks', snow: 'Snow', playground: 'Tires', cake: 'Wafers' };
-const FIELD = { place: 'theme', time: 'sky', air: 'air', wall: 'wl', road: 'rc', laps: 'laps', own: 'own', blocks: 'tl', moon: 'moon' };
+const FIELD = { place: 'theme', style: 'old', time: 'sky', air: 'air', wall: 'wl', road: 'rc', laps: 'laps', own: 'own', blocks: 'tl', moon: 'moon' };
 function page(o) {
   const k = o.id[0], L = looks(k);
   switch (view.looks) {
+    case 'style': return [[0, '📄 Paper 3D', 1], [1, '👾 Original', 1]];
     case 'time': return TIMES.map((t, i) => [i, t, 1]);
     case 'air': return [['', 'As it is', 1]].concat(PARTY_AIR.map((a) => [a, AIRS[a], 1]));
     case 'blocks': return L.map((q) => [q[0], q[1], q[2], q[3]]);
@@ -150,7 +154,7 @@ function choose(q, v) {
 }
 /* 🎲: a look nobody would think of, and things all round. The road and the shelves stay as he made them */
 function surprise(q) {
-  const any = (a) => a[Math.floor(Math.random() * a.length)], k = q.id[0], L = looks(k).filter((v) => v[2]).map((v) => v[0]); q.theme = any(L); q.sky = Math.floor(Math.random() * 5); q.air = any([''].concat(PARTY_AIR)); q.d = []; const kinds = [0, 1, 2, 3].map(() => Math.floor(Math.random() * PARTY_THINGS.length));
+  const any = (a) => a[Math.floor(Math.random() * a.length)], k = q.id[0], L = looks(k).filter((v) => v[2]).map((v) => v[0]); q.theme = any(L); q.sky = Math.floor(Math.random() * 5); q.air = any([''].concat(PARTY_AIR)); q.d = []; if (k === 't' && q.pts.length) { const l = kartPath({ pts: q.pts }).len, n = Math.min(6, Math.floor((l - 700) / 420)); q.up = []; for (let i = 0; i < n; i++) q.up.push([(350 + (l - 700) * (i + 0.5) / n) / l, 1 + Math.floor(Math.random() * 3)]); } const kinds = [0, 1, 2, 3].map(() => Math.floor(Math.random() * PARTY_THINGS.length));
   if (k === 'a') { q.tl = any(L); for (let i = 0; i < 4; i++) { const x = 1 + i * 3 + Math.floor(Math.random() * 2), u = land(q, x, 1), v = [kinds[i], x, u, 1]; if (!u || PARTY_THINGS[kinds[i]] === 'house' && x > 10) continue; q.d.push(v); if (x < 12) q.d.push([v[0], 26 - x, u, 1]); } return; }
   q.wl = any(L); q.rc = Math.floor(Math.random() * PARTY_ROADS.length); if (q.mov) q.mov = [mover(q.theme), q.mov[1]]; if (!q.pts.length) return; const path = kartPath({ pts: q.pts }), w = wide(q);
   for (let i = 0; i < 26; i++) { const p = kartPointAt(path, path.len * (i + Math.random() * 0.6) / 26, (i % 2 ? 1 : -1) * (w / 2 + 34 + Math.random() * 20)), v = [kinds[i % 4], Math.round(p.x / 8), Math.round(p.y / 8), i % 5 ? 1 : 2]; if (beside(path.P, v, w)) q.d.push(v); }
@@ -199,7 +203,7 @@ function bar() {
   on('#kpLess', () => change((q) => { q.f = [q.f[0] + 1, q.f[1] - 1]; })); on('#kpMore', () => change((q) => { q.f = [q.f[0] - 1, q.f[1] + 1]; })); on('#kpTwin', () => { view.twin = !view.twin; bar(); toast(view.twin ? 'What you build on one side comes on the other side too.' : 'Now you build one side at a time.', 1800); });
   on('#kpMov', () => { change((q) => { const n = q.mov ? q.mov[1] : 0; q.mov = n >= 4 ? null : [mover(q.theme), n + 1]; }); const q = find(view.id); if (q.mov) toast('🚗 ' + MOVN[q.mov[0]] + ' on the road!', 1400); });
   on('#kpWide', () => { const w = (o.w + 1) % 3; if (!o.pts.length) { change((q) => { q.w = w; }); return; } const r = mend(o.pts, wide({ w: w }), o.size); if (!r) { if (w === 2) change((q) => { q.w = 0; }); toast('There is no room for a wider road.', 1600); return; } change((q) => { q.w = w; q.pts = r; }); });
-  on('#kpTurn', () => change((q) => { q.pts = [q.pts[0]].concat(q.pts.slice(1).reverse()); const f = (v) => (1 - v) % 1; q.ramp = q.ramp.map(f); q.boost = q.boost.map(f); q.ice = q.ice.map((z) => [(1 - z[0] - z[1] + 1) % 1, z[1]]); }));
+  on('#kpTurn', () => change((q) => { q.pts = [q.pts[0]].concat(q.pts.slice(1).reverse()); const f = (v) => (1 - v) % 1; q.ramp = q.ramp.map(f); q.boost = q.boost.map(f); q.ice = q.ice.map((z) => [(1 - z[0] - z[1] + 1) % 1, z[1]]); if (q.up) q.up = q.up.map((z) => [f(z[0]), z[1]]); }));
   on('#kpHelp', () => { const l = G.progress.bLearn || (G.progress.bLearn = {}); delete l[k === 'a' ? 'arena' : 'track']; save(); toast(HELP[view.tool], 2200); paint(); });
 }
 const mover = (th) => { const t = KART_TRACKS.filter((q) => q.theme === th)[0]; return t ? t.movers[0][0] : 'ball'; };
@@ -240,6 +244,7 @@ function dab(o, x, u, first) {
 }
 /* the track */
 const world = (p) => { const a = view.at; return a ? [(p[0] * view.z - a.ox) / a.k, (p[1] * view.z - a.oy) / a.k] : null; };
+window.KV_PARTY_AT = (f) => { const a = view && view.at; if (!a) return null; const q = kartPointAt(a.path, a.path.len * f, 0); return [(q.x * a.k + a.ox) / view.z, (q.y * a.k + a.oy) / view.z]; };   /* for the tests: where a bit of the road is on the screen */
 function near(p) { const w = world(p), a = view.at; let b = Infinity, s = 0; a.path.P.forEach((q, i) => { const d = Math.hypot(q.x - w[0], q.y - w[1]); if (d < b) { b = d; s = a.path.cum[i]; } }); return b < 150 ? s / a.path.len : -1; }
 function press(p) {
   const o = find(view.id); if (view.tool === 'draw') { view.raw = [[p[0], p[1]]]; return; } if (!view.at) return;
@@ -251,6 +256,12 @@ function press(p) {
   }
   const f = near(p); if (f < 0) { toast('Tap on the road.', 1000); return; } const len = view.at.path.len, gap = (a, b) => { const d = Math.abs(a - b) % 1; return Math.min(d, 1 - d) * len; };
   if (view.tool === 'start') { change((q) => startAt(q, f)); SFX.stomp(); return; }
+  if (view.tool === 'up') {
+    const up = (o.up || []).map((q) => q.slice()), i = up.findIndex((q) => gap(q[0], f) < 130);
+    if (i >= 0) { if (up[i][1] < 3) { up[i][1]++; SFX.stomp(); } else { up.splice(i, 1); SFX.pop(); } }
+    else { if (up.length >= 8) { toast('8 hills is the most.', 1500); return; } if (gap(f, 0) < 330) { toast('The start stays flat. Try further on.', 1500); return; } if (up.some((q) => gap(q[0], f) < 230)) { toast('Leave a little room between the hills.', 1400); return; } up.push([f, 1]); SFX.stomp(); }
+    change((q) => { q.up = up; }); return;
+  }
   const key = view.tool, cur = o[key], mid = (q) => (key === 'ice' ? q[0] + q[1] / 2 : q), hit = cur.findIndex((q) => gap(mid(q), f) < 110); if (hit >= 0) { change((q) => { q[key].splice(hit, 1); }); SFX.pop(); return; }
   const most = { ramp: 4, boost: 4, ice: 3 }[key]; if (cur.length >= most) { toast(most + ' is the most on one track.', 1500); return; } if (gap(f, 0) < 170) { toast('Too close to the start line.', 1400); return; }
   let g = f; if (key !== 'ice') for (const b of [0.24, 0.62]) if (gap(g, b) < 75) g = b + (g < b ? -75 : 75) / len;   /* not on top of the gift boxes */
@@ -261,12 +272,12 @@ function drag(p) { if (view.raw) { const l = view.raw[view.raw.length - 1]; if (
 function paint1(pts, at) { paintTrack($('#kpCv'), find(view.id), { z: view.z }); const x = $('#kpCv').getContext('2d'), P = kartPath({ pts: pts }).P; x.beginPath(); P.forEach((q, i) => { const a = q.x * at.k + at.ox, b = q.y * at.k + at.oy; if (i) x.lineTo(a, b); else x.moveTo(a, b); }); x.closePath(); x.lineWidth = 6 * view.z; x.strokeStyle = '#fff'; x.stroke(); x.lineWidth = 3 * view.z; x.strokeStyle = '#e8364b'; x.stroke(); }
 function ink() { const x = $('#kpCv').getContext('2d'), r = view.raw, z = view.z; if (r.length < 2) return; x.lineJoin = x.lineCap = 'round'; for (const q of [[17, '#1b1220'], [11, '#ffd23f']]) { x.beginPath(); r.forEach((p, i) => (i ? x.lineTo(p[0] * z, p[1] * z) : x.moveTo(p[0] * z, p[1] * z))); x.lineWidth = q[0] * z; x.strokeStyle = q[1]; x.stroke(); } const a = r[0]; x.fillStyle = '#fff'; x.beginPath(); x.arc(a[0] * z, a[1] * z, 9 * z, 0, 6.284); x.fill(); }
 function drop() {
-  if (view.raw) { const o = find(view.id), raw = view.raw; view.raw = null; if (raw.length < 6) { if (raw.length > 1) toast(WHY.small, 1500); paint(); return; } const r = fixLoop(raw, wide(o)); if (r.bad) { SFX.pop(); toast(WHY[r.bad], 2200); paint(); return; } change((q) => { q.pts = r.pts; q.size = r.size; q.ramp = []; q.boost = []; q.ice = []; }); SFX.win(); view.tool = 'move'; bar(); paint(); return; }
+  if (view.raw) { const o = find(view.id), raw = view.raw; view.raw = null; if (raw.length < 6) { if (raw.length > 1) toast(WHY.small, 1500); paint(); return; } const r = fixLoop(raw, wide(o)); if (r.bad) { SFX.pop(); toast(WHY[r.bad], 2200); paint(); return; } change((q) => { q.pts = r.pts; q.size = r.size; q.ramp = []; q.boost = []; q.ice = []; q.up = []; }); SFX.win(); view.tool = 'move'; bar(); paint(); return; }
   if (view.tool === 'move' && view.hold >= 0) { const h = view.hold, to = view.to, o = find(view.id); view.hold = -1; view.to = null; if (!to) { paint(); return; } const pts = o.pts.map((q) => q.slice()), m = wide(o) / 2 + KART_OFF + 20; pts[h] = [clamp(Math.round(to[0]), m, o.size - m), clamp(Math.round(to[1]), m, o.size - m)]; const r = mend(pts, wide(o), o.size); if (!r) { SFX.pop(); toast('There is no room there.', 1400); paint(); return; } change((q) => { q.pts = r; }); SFX.stomp(); }
 }
 /* a track that was fine and got changed: as it is, or gently mended; null = no way */
 function mend(pts, w, size) { if (!faults(pts, w)) return pts; const first = pts[0]; for (const n of [12, 40, 110]) { const c = relax(resample(kartPath({ pts: pts }).P.map((q) => [q.x, q.y]), 72), w, size, n), q = ints(resample(c, clamp(pts.length, 12, 32))); if (!faults(q, w)) { let b = 0, bd = Infinity; q.forEach((v, i) => { const d = Math.hypot(v[0] - first[0], v[1] - first[1]); if (d < bd) { bd = d; b = i; } }); return q.slice(b).concat(q.slice(0, b)); } } return null; }
-function startAt(q, f) { const p = kartPath({ pts: q.pts }), n = clamp(q.pts.length + 4, 12, 32), pts = []; for (let i = 0; i < n; i++) { const v = kartPointAt(p, p.len * (f + i / n), 0); pts.push([Math.round(v.x), Math.round(v.y)]); } const r = mend(pts, wide(q), q.size); if (!r) { toast('Not there: try a straighter bit.', 1500); return; } const s = (v) => (v - f + 1) % 1, far = (v) => Math.min(v, 1 - v) * p.len > 150; q.pts = r; q.ramp = q.ramp.map(s).filter(far); q.boost = q.boost.map(s).filter(far); q.ice = q.ice.map((z) => [s(z[0]), z[1]]).filter((z) => far(z[0]) && z[0] + z[1] < 0.98); }
+function startAt(q, f) { const p = kartPath({ pts: q.pts }), n = clamp(q.pts.length + 4, 12, 32), pts = []; for (let i = 0; i < n; i++) { const v = kartPointAt(p, p.len * (f + i / n), 0); pts.push([Math.round(v.x), Math.round(v.y)]); } const r = mend(pts, wide(q), q.size); if (!r) { toast('Not there: try a straighter bit.', 1500); return; } const s = (v) => (v - f + 1) % 1, far = (v) => Math.min(v, 1 - v) * p.len > 150; q.pts = r; q.ramp = q.ramp.map(s).filter(far); q.boost = q.boost.map(s).filter(far); q.ice = q.ice.map((z) => [s(z[0]), z[1]]).filter((z) => far(z[0]) && z[0] + z[1] < 0.98); if (q.up) q.up = q.up.map((z) => [s(z[0]), z[1]]).filter((z) => Math.min(z[0], 1 - z[0]) * p.len > 330); }
 window.addEventListener('resize', () => { if (view && $('#kpCv')) requestAnimationFrame(paint); });
 
 /* ============================================================ SHARING: played once the way it is now */
