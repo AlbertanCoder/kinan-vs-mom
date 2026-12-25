@@ -468,7 +468,7 @@ test.describe('World 11 · on the map, and the ending', () => {
     expect(s0.stops[10]).toMatchObject({ id: '11-castle', kind: 'boss', built: true, state: 'open' });
     await page.evaluate(() => (window as unknown as { __k11: MapDev }).__k11.cutSpeed(12));
     await page.locator('#owPlay').click();
-    await expect.poll(() => page.evaluate(() => (window as unknown as Win).__k11.levelInfo().id)).toBe('11-castle');
+    await expect.poll(() => page.evaluate(() => (window as unknown as Win).__k11.levelInfo().id), { timeout: 20_000 }).toBe('11-castle');   /* (loading only: a busy machine needs more than 5 s) */
     expect((await dev(page).ending()).name, 'not before the castle is won').toBe('Kinan vs. Mom');
     const r = await page.evaluate(`(${BEAT_HERE})()`) as { level: { cleared: boolean; returned: boolean }; state: string; join: boolean; hug: LogEv };
     expect(r.state).toBe('open');
