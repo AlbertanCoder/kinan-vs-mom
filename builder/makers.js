@@ -411,11 +411,20 @@ function makersPanel() {
   const b = nowB(); open = { k: 'makers' }; stop();
   const mine = (k) => list(k).map((q) => '<button type="button" class="xcard" data-own="' + k + ':' + q.id + '">' + picTag(k + ':' + q.id, 44, 38) + '<b>' + escAttr(clean(q.name, 16) || '?') + '</b></button>').join(''), R = BO.roomOf(b);
   const plus = (key, id, label) => { const ok = X.open(key); return '<button type="button" class="xcard mnew' + (ok ? '' : ' locked') + '" data-new="' + id + '">' + (id === 'boss' ? X.iconTag('boss') : '<span class="mplus">+</span>') + '<b>' + label + '</b>' + (ok ? '' : '<i class="xlock"></i>') + '</button>'; };
-  const p = shell('<div class="mkhead"><h3>🛠 Makers</h3><button type="button" class="bopt go" id="cdOk">Close</button></div><p class="xsay" id="xSay" role="status"></p><div class="xbody mkall"><section><h4>My boss</h4><div class="xgrid">' + plus('boss', 'boss', R ? 'Change ' + escAttr(BO.norm(b.x.boss).name) : 'New boss') + '</div></section>' +
-    KINDS.map((q) => '<section><h4>' + q[2] + '</h4><div class="xgrid">' + mine(q[0]) + plus(q[1], q[0], q[3]) + '</div></section>').join('') + '</div>', 'xmore');
-  X.icons(p); paint(p); $('#cdOk', p).addEventListener('click', () => { SFX.click(); done(); });
+  const far = X.touring() ? [] : [['boss', 'boss']].concat(KINDS).filter((q) => X.open(q[1])).reduce((a, q) => a.concat(elsewhere(q[0])), []);
+  const p = shell('<div class="mkhead"><h3>🛠 Makers</h3><button type="button" class="bopt go" id="cdOk">Close</button></div><p class="xsay" id="xSay" role="status"></p><div class="xbody mkall"><section><h4>My boss</h4><div class="xgrid">' + plus('boss', 'boss', b.x.boss ? (R ? 'Change ' : 'Put down ') + escAttr(BO.norm(b.x.boss).name) : 'New boss') + '</div></section>' +
+    KINDS.map((q) => '<section><h4>' + q[2] + '</h4><div class="xgrid">' + mine(q[0]) + plus(q[1], q[0], q[3]) + '</div></section>').join('') +
+    (far.length ? '<section class="mfar"><h4>From my other levels: tap one to use it here</h4><div class="xgrid">' + farCards(far) + '</div></section>' : '') + '</div>', 'xmore');
+  X.icons(p); paint(p); on(p, '[data-far]', (x) => useFar(far[Number(x.dataset.far)])); $('#cdOk', p).addEventListener('click', () => { SFX.click(); done(); });
   on(p, '[data-own]', (x) => { const q = x.dataset.own.split(':'); SFX.click(); ({ foes: foeMaker, pows: powMaker, art: painter })[q[0]](q[1]); });
   on(p, '[data-new]', (x) => { const k = x.dataset.new, key = k === 'boss' ? 'boss' : KINDS.filter((q) => q[0] === k)[0][1]; if (!X.open(key)) { SFX.pop(); const s = $('#xSay', p); s.textContent = '🔒 ' + X.hint(key); s.classList.add('show'); return; } SFX.click(); start(key); });
+}
+/* what he made in his other levels, with its picture (2026-12-25: in a second level this page looked empty, as if all he had made was gone) */
+const farCards = (far) => { farNow = far; return far.map((e, i) => '<button type="button" class="xcard" data-far="' + i + '">' + picTag('far:' + i, 44, 38) + '<b>' + escAttr(clean(e.q.name, 16) || '?') + '</b></button>').join(''); };
+let farNow = [];
+function useFar(e) {   /* one tap: a copy of it is in this level, and he can put it down */
+  X.push(); const id = bring(e.k, e, e.k[0] === 'f' ? 'e' : e.k[0]); X.commit(); if (!id) return; SFX.pop();
+  if (e.k === 'foes') useFoe(id); else if (e.k === 'pows') usePow(id); else if (e.k === 'art') painter(id); else if (BO.roomOf(nowB())) BO.maker('look'); else { G.builder.tool = 'boss'; done(); toast('Tap where the room of <b>' + escAttr(BO.norm(nowB().x.boss).name) + '</b> goes.', 2000); }
 }
 function start(key) {   /* a new one, from the shelf of pieces or the Makers panel */
   if (key === 'boss') { if (BO.roomOf(nowB())) BO.maker(); else { G.builder.tool = 'boss'; done(); toast('Tap where the boss room goes.', 1800); } } else if (key === 'foemaker') foeMaker(); else if (key === 'powmaker') powMaker(); else painter();
@@ -424,6 +433,13 @@ function start(key) {   /* a new one, from the shelf of pieces or the Makers pan
 /* ---- little pictures on the cards ---- */
 const fit = (x, w, h, bw, bh, f) => { const s = Math.min((w - 2) / bw, (h - 2) / bh, 2.5); x.save(); x.translate(w / 2, h - 1); x.scale(s, s); f(); x.restore(); };
 function drawOn(x, f) { const k = { ctx: G.ctx, camX: G.camX, camY: G.camY, viewW: G.viewW, P: G.P }; G.ctx = x; G.camX = 0; G.camY = 0; G.viewW = 400; if (!G.P) G.P = { x: 0, y: 0, w: 10, h: 16, vx: 0, vy: 0, face: 1 }; x.imageSmoothingEnabled = false; try { f(); } catch (e) { drawOn.err = e; } finally { G.ctx = k.ctx; G.camX = k.camX; G.camY = k.camY; G.viewW = k.viewW; G.P = k.P; } }
+function farPic(x, e, w, h) {
+  const q = e.q, px = e.k === 'art' ? q.px : artOf(e.b, q.look);
+  if (e.k === 'art' || e.k === 'boss' && px) x.drawImage(artPic(px), Math.round(w / 2 - 18), 1, 36, 36);
+  else if (e.k === 'boss') { const d = BO.norm(q), B = BO.lookBox(d.look), s = Math.min((w - 4) / B.w, (h - 5) / B.h, 2.4); BO.paintAt(x, d, BO.still, w / 2 - (B.x0 + B.w / 2 - BO.FX0) * s, h - 2, s, 1, 1); }
+  else if (e.k === 'pows') { const d = normPow(q); if (d.look[0] === 'a') d.px = px || BLOB; x.save(); x.translate(w / 2 - 15, 4); x.scale(2.3, 2.3); powDraw(d, 0, 0); x.restore(); }
+  else { const d = Object.assign(normFoe(q), { size: 1 }); if (d.look[0] === 'a') d.px = px || BLOB; const z = foeDef(d); fit(x, w, h, Math.max(z.bw + (d.wings ? 16 : 6), 15), z.bh + 5 + (d.stomp === 'spiky' ? 5 : 0), () => foeOn(d, { cx: 0, by: 0 })); }
+}
 const dummy = new Map();
 function foeOn(d, o) { const f = keep(dummy, JSON.stringify(d), () => makeFoe({ type: 'sock', d: d, tx: 0, ty: 0 }), 60); f.k = SCALE[d.size]; const q = f.def; f.w = Math.round(q.bw * f.k); f.h = Math.round(q.bh * f.k); Object.assign(f, { alive: true, dead: 0, onGround: true, face: -1, peek: 1, up: true, hidden: false, hurtT: 0, tele: 0, mad: 0, wings: d.wings, vx: 0, t: G.frame }, o); f.x = o.cx - f.w / 2; f.y = o.by - f.h; f.baseY = f.y; f.originX = f.x; foeDraw(f); return f; }
 function paint(root) {
@@ -436,6 +452,7 @@ function paint(root) {
       else if (k[0] === 'pows') { x.save(); x.translate(w / 2 - 15, 4); x.scale(2.3, 2.3); powerDraw(k[1], 0, 0); x.restore(); }
       else if (k[0] === 'pick') { x.save(); x.translate(w / 2 - 12, 5); x.scale(2, 2); if (k[1] === 'k') drawPickup(k[2], 0, 0, 0); else powDraw({ look: 'a:' + k[2], px: artPx('a:' + k[2]) || BLOB }, 0, 0); x.restore(); }
       else if (k[0] === 'art') { const a = byId('art', k[1]); if (a && artOk(a.px)) x.drawImage(artPic(a.px), Math.round(w / 2 - 18), 1, 36, 36); }
+      else if (k[0] === 'far') { const e = farNow[Number(k[1])]; if (e) farPic(x, e, w, h); }
       else if (k[0] === 'item') BO.shotPic(x, BO.ITEMS.filter((q) => q[0] === k[1])[0][2], 3, 4, 10, 9);
     });
   });
@@ -459,14 +476,17 @@ function stageOf(html, tabs, ok, name) {   /* the two halves; ok: the button tha
 const say = (h) => { const q = $('#mkSay'); if (q) q.innerHTML = h || ''; };
 const tabBar = (tabs) => { $('#mkTabs').innerHTML = tabs.map((q) => '<button type="button" class="bopt' + (tab === q[0] ? ' on' : '') + '" data-mt="' + q[0] + '">' + q[1] + '</button>').join(''); };
 /* the ones in his other levels: one tap brings a copy here, with its drawing */
-function elsewhere(k) {
-  const b = nowB(), seen = new Set(list(k).map((q) => clean(q.name, 16))), out = [];
-  for (const o of G.progress.builds || []) if (o !== b && o.x && Array.isArray(o.x[k])) for (const q of o.x[k]) { const n = clean(q.name, 16); if (!seen.has(n) && out.length < 12) { seen.add(n); out.push({ q: q, b: o }); } }
+const artOf = (b, look) => { if (typeof look !== 'string' || look[0] !== 'a') return ''; const a = (b.x && Array.isArray(b.x.art) ? b.x.art : []).filter((o) => 'a:' + o.id === look)[0]; return a && artOk(a.px) ? a.px : ''; };
+function elsewhere(k) {   /* the same thing is shown once; two "Drawing 1" that look different are two things */
+  const b = nowB(), all = (o) => (!o.x ? [] : k === 'boss' ? (o.x.boss ? [o.x.boss] : []) : Array.isArray(o.x[k]) ? o.x[k] : []), sig = (q, o) => (k === 'art' ? q.px : JSON.stringify([Object.assign((k === 'foes' ? normFoe : k === 'pows' ? normPow : BO.norm)(q), { id: 0, bot: 0, look: 0 }), artOf(o, q.look) || q.look]));
+  const seen = new Set(all(b).map((q) => sig(q, b))), out = [];
+  for (const o of (G.progress.builds || []).slice().sort((x, y) => (y.at || 0) - (x.at || 0))) if (o !== b) for (const q of all(o)) { if (!q || k === 'art' && (!artOk(q.px) || !/[^.]/.test(q.px))) continue; const n = sig(q, o); if (!seen.has(n) && out.length < 12) { seen.add(n); out.push({ k: k, q: q, b: o }); } }
   return out;
 }
 function bring(k, e, c) {
-  if (full(k)) return null; const q = JSON.parse(JSON.stringify(e.q));
+  if (k !== 'boss' && full(k)) return null; const q = JSON.parse(JSON.stringify(e.q));
   if (typeof q.look === 'string' && q.look[0] === 'a') { const a = (e.b.x.art || []).filter((o) => 'a:' + o.id === q.look)[0]; if (a && artOk(a.px)) { const same = list('art').filter((o) => o.px === a.px)[0]; if (same) q.look = 'a:' + same.id; else { if (full('art')) return null; const n = { id: fresh('art', 'a'), name: a.name, px: a.px }; put('art', n); q.look = 'a:' + n.id; } } }
+  if (k === 'boss') { nowB().x.boss = BO.norm(Object.assign(q, { bot: null })); return 'boss'; }
   q.id = fresh(k, c); put(k, q); return q.id;
 }
 
@@ -484,7 +504,7 @@ function foeMaker(id, first) {
     if (tab === 'look') {
       far = elsewhere('foes'); const art = list('art'), who = X.metFoes().map((k) => ['f:' + k, escAttr(X.foeName(k))]).concat(BO.LOOKS.map((k) => ['b:' + k, escAttr(BO.lookName('b:' + k))]));
       h = row('Size', 'size', VALUES.size, d.size) + colors(d.color) + row('Wings', 'wings', VALUES.wings, d.wings) + '<h4>My drawings</h4><div class="xgrid mksm">' + art.map((a) => '<button type="button" class="xcard' + (d.look === 'a:' + a.id ? ' on' : '') + '" data-look="a:' + a.id + '">' + picTag('art:' + a.id, 38, 38) + '<b>' + escAttr(clean(a.name, 16)) + '</b></button>').join('') + '<button type="button" class="xcard mnew" data-draw="1"><span class="mplus">✏️</span><b>Draw it</b></button></div>' +
-        (far.length ? '<h4>From my other levels</h4><div class="xgrid mksm">' + far.map((q, k) => '<button type="button" class="xcard" data-far="' + k + '"><b>' + escAttr(clean(q.q.name, 16)) + '</b></button>').join('') + '</div>' : '') +
+        (far.length ? '<h4>From my other levels</h4><div class="xgrid mksm">' + farCards(far) + '</div>' : '') +
         '<h4>Who is it?</h4><div class="xgrid">' + who.map((q) => '<button type="button" class="xcard' + (d.look === q[0] ? ' on' : '') + '" data-look="' + q[0] + '">' + picTag('look:' + q[0], 44, 38) + '<b>' + q[1] + '</b></button>').join('') + '</div>';
     } else if (tab === 'moves') {
       const m = d.look[0] === 'f' ? MOVE : MOVE.slice(1); h = cards('move', m.map((q) => [q[0], q[1]]), d.move) + '<div class="mgap"></div>' + row('Speed', 'speed', VALUES.speed, d.speed) + (d.move === 'throw' ? itemRow(d) : '');
@@ -504,6 +524,7 @@ function foeMaker(id, first) {
 }
 function useFoe(id) { const B = G.builder; B.foe = 'd:' + id; B.recent = ['d:' + id].concat(B.recent.filter((q) => q !== 'd:' + id)).slice(0, 6); B.tool = 'foe'; done(); toast('Tap where <b>' + escAttr(normFoe(byId('foes', id)).name) + '</b> goes!', 1800); }
 
+function usePow(id) { const B = G.builder; B.giftIn = 'p:' + id; B.tool = 'gift'; done(); toast('Tap where the 🎁 gift block goes. <b>' + escAttr(normPow(byId('pows', id)).name) + '</b> is inside!', 2200); }
 function powMaker(id, giftIdx) {
   const b = nowB();
   if (!id) { if (full('pows')) return; X.push(); const lk = G.builder.tour ? 'cake' : pickOne(['cake', 'star', 'lolly', 'balloon']), n = normPow({ name: 'Magic ' + PICK_NAMES[lk].toLowerCase(), look: 'k:' + lk, does: ['float'], time: 1 }); n.id = fresh('pows', 'p'); put('pows', n); if (giftIdx != null) b.gifts[giftIdx] = 'p:' + n.id; X.commit(); id = n.id; tab = 'does'; }
@@ -512,11 +533,11 @@ function powMaker(id, giftIdx) {
   const change = (f) => { X.push(); const o = cur(); f(o); const n = normPow(o); n.id = id; swap('pows', n); X.commit(); X.tour(); };
   $('#mkName', p).addEventListener('change', (e) => { change((o) => { o.name = e.target.value; }); e.target.value = cur().name; });
   $('#mkDice', p).addEventListener('click', () => { SFX.gift(); change((o) => { const m = DOES.map((q) => q[0]).sort(() => Math.random() - 0.5); o.does = m.slice(0, pickOne([1, 1, 2])); o.time = pickOne([0, 1, 1, 2, 3]); o.catch = pickOne(CATCH)[0]; o.look = 'k:' + pickOne(PICKS); }); fill(); say('Surprise! Tap 🎲 again, or change any part.'); });
-  $('#mkPut', p).addEventListener('click', () => { SFX.click(); if (giftIdx != null) { done(); return; } const B = G.builder; B.giftIn = 'p:' + id; B.tool = 'gift'; done(); toast('Tap where the 🎁 gift block goes. <b>' + escAttr(cur().name) + '</b> is inside!', 2200); });
+  $('#mkPut', p).addEventListener('click', () => { SFX.click(); if (giftIdx != null) done(); else usePow(id); });
   $('#mkBin', p).addEventListener('click', (e) => X.sure(e.currentTarget, () => { X.push(); b.x.pows = list('pows').filter((q) => q.id !== id); for (const k in b.gifts) if (b.gifts[k] === 'p:' + id) b.gifts[k] = 'candle'; if (G.builder.giftIn === 'p:' + id) G.builder.giftIn = null; X.commit(); SFX.pop(); done(); }));
   function fill() {
     const d = cur(), body = $('#mkBody', p), y = fill.tab === tab ? body.scrollTop : 0, art = list('art'), far = elsewhere('pows'); fill.tab = tab; $('#mkName', p).value = d.name; tabBar([['does', 'What it does'], ['catch', 'The catch'], ['plook', 'Look']]); let h = '';
-    if (tab === 'does') h = '<p class="tiny mlead">Pick one or two.</p>' + cards('does', DOES.map((q) => [q[0], q[1]]), d.does) + '<div class="mgap"></div>' + row('How long', 'time', VALUES.time, d.time) + (far.length ? '<h4>From my other levels</h4><div class="xgrid mksm">' + far.map((q, k) => '<button type="button" class="xcard" data-far="' + k + '"><b>' + escAttr(clean(q.q.name, 16)) + '</b></button>').join('') + '</div>' : '');
+    if (tab === 'does') h = '<p class="tiny mlead">Pick one or two.</p>' + cards('does', DOES.map((q) => [q[0], q[1]]), d.does) + '<div class="mgap"></div>' + row('How long', 'time', VALUES.time, d.time) + (far.length ? '<h4>From my other levels</h4><div class="xgrid mksm">' + farCards(far) + '</div>' : '');
     else if (tab === 'catch') h = '<p class="tiny mlead">Too good? Give it a catch.</p>' + cards('catch', CATCH.map((q) => [q[0], q[1]]), d.catch);
     else h = '<h4>My drawings</h4><div class="xgrid mksm">' + art.map((a) => '<button type="button" class="xcard' + (d.look === 'a:' + a.id ? ' on' : '') + '" data-look="a:' + a.id + '">' + picTag('art:' + a.id, 38, 38) + '<b>' + escAttr(clean(a.name, 16)) + '</b></button>').join('') + '<button type="button" class="xcard mnew" data-draw="1"><span class="mplus">✏️</span><b>Draw it</b></button></div><h4>Or one of these</h4><div class="xgrid mksm">' + PICKS.map((k) => '<button type="button" class="xcard' + (d.look === 'k:' + k ? ' on' : '') + '" data-look="k:' + k + '">' + picTag('pick:k:' + k, 38, 36) + '<b>' + PICK_NAMES[k] + '</b></button>').join('') + '</div>';
     body.innerHTML = h; body.scrollTop = y; paint(body); tourPaint();
@@ -669,14 +690,14 @@ const LESSONS = {
 
 (function css() {
   const s = document.createElement('style');
-  s.textContent = '.stage .bpanel.card{width:min(306px,64%);top:6px;max-height:calc(100% - 12px);overflow:hidden;background:#11132b;gap:5px}.stage .bpanel.card.lft{right:auto;left:6px}.mkhead{display:flex;align-items:center;gap:6px;flex:none}.mkhead h3{flex:1 1 auto;margin:0;font-size:16px;display:flex;align-items:center;gap:6px;min-width:0}.mkhead .bgap{display:none}' +
+  s.textContent = '.stage .bpanel.card{width:min(340px,64%);top:6px;max-height:calc(100% - 12px);overflow:hidden;background:#11132b;gap:5px}.stage .bpanel.card.lft{right:auto;left:6px}.mkhead{display:flex;align-items:center;gap:6px;flex:none}.mkhead h3{flex:1 1 auto;margin:0;font-size:16px;display:flex;align-items:center;gap:6px;min-width:0}.mkhead .bgap{display:none}' +
     '.stage .bpanel canvas[data-mm]{position:static;inset:auto;touch-action:auto;image-rendering:pixelated;display:block;flex:none;transform:none}.card h3 canvas[data-mm]{width:40px;height:35px}.stage .card .mrow{align-items:flex-start;margin-bottom:5px}.stage .card .mrow>b{flex-basis:46px;font-size:12px;line-height:32px}.stage .card .mchip{min-height:32px;padding:0 8px;font-size:12px}.stage .card .mkcol{width:28px;height:28px}.stage .card p{margin:2px 0 6px}.stage .bpanel .mlock{color:var(--gold)}' +
     '.stage .xcard canvas[data-mm]{height:auto;width:46px}.stage .mksm .xcard canvas[data-mm]{width:36px}.mk .xcard:not(:has(canvas)):not(.mnew),.stage .xcard:not(:has(canvas)):not(:has(span)){min-height:46px}.mkitem{padding:2px;min-width:30px;min-height:30px;justify-content:center}.stage .mkitem canvas[data-mm]{width:24px;height:24px}.mkico{font-size:20px;line-height:26px}.mnumb{min-width:26px;text-align:center;line-height:32px}.mgap{height:8px}' +
-    '.mkall{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;align-content:start}.mkall section{min-width:0}.mkall .xgrid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.mplus{font-size:26px;line-height:36px;color:var(--gold)}.xcard.mnew{border-style:dashed}.wd .mrow>b{flex-basis:66px}.stage .bpanel.wd .mksay{flex:none}.mkgo #pxBin,.mkgo #mkBin{flex:0 0 44px}.bpanel .hl{box-shadow:0 0 0 3px var(--gold);animation:mkhl 1s infinite alternate}.mkhead [hidden]{display:none}' +
-    '.pxl{flex:0 0 auto;display:flex;align-items:center;justify-content:center;height:100%}.stage .mk canvas#pxPad{height:100%;max-height:100%;width:auto;aspect-ratio:1;touch-action:none;border:2px solid var(--panel2);border-radius:8px;box-sizing:border-box;cursor:crosshair}.pxbar{display:flex;flex-wrap:wrap;gap:4px}.pxink{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.pxink .mkcol{width:100%;height:30px}.pxfrom{position:absolute;inset:0;background:#11132b;padding:8px;display:flex;flex-direction:column;gap:6px;border-radius:8px}' +
+    '.mkall{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;align-content:start}.mkall section{min-width:0}.mkall .mfar{grid-column:1/-1;border-top:2px solid var(--panel2);margin-top:4px}.mkall .xgrid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.mplus{font-size:26px;line-height:36px;color:var(--gold)}.xcard.mnew{border-style:dashed}.wd .mrow>b{flex-basis:66px}.stage .bpanel.wd .mksay{flex:none}.mkgo #pxBin,.mkgo #mkBin{flex:0 0 44px}.bpanel .hl{box-shadow:0 0 0 3px var(--gold);animation:mkhl 1s infinite alternate}.mkhead [hidden]{display:none}' +
+    '.pxl{flex:0 0 auto;display:flex;align-items:center;justify-content:center;height:100%}.stage .mk canvas#pxPad{height:100%;max-height:100%;width:auto;aspect-ratio:1;touch-action:none;border:2px solid var(--panel2);border-radius:8px;box-sizing:border-box;cursor:crosshair}.pxbar{display:flex;flex-wrap:wrap;gap:4px}.pxink{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.pxfrom{position:absolute;inset:0;background:#11132b;padding:8px;display:flex;flex-direction:column;gap:6px;border-radius:8px}' +
     '.bmode{display:flex;align-items:stretch;border:2px solid var(--gold);border-radius:15px;overflow:hidden;background:rgba(17,19,43,.86);pointer-events:auto;padding:0;font:700 12px/1 inherit;font-family:inherit;color:var(--dim);cursor:pointer}.bmode i{font-style:normal;padding:0 10px;display:flex;align-items:center;white-space:nowrap}.bmode i.on{background:var(--gold);color:#1b1220}.pwtab{font-weight:700}.pwtab.on{outline:2px solid var(--gold)}' +
     '@media (orientation:portrait) and (max-width:700px){.stage .bpanel.card,.stage .bpanel.card.lft{position:fixed;z-index:60;left:8px;right:8px;width:auto;top:auto;bottom:max(8px,env(safe-area-inset-bottom,0px));max-height:46vh}.mkall{grid-template-columns:1fr}.pxl{height:auto}.stage .mk canvas#pxPad{width:min(100%,46vh);height:auto}}' +
-    '@media (max-height:420px){.pxink .mkcol{height:26px}.pxbar .mchip{padding:0 7px;font-size:12px}}@media (prefers-reduced-motion:reduce){.bpanel .hl{animation:none}}';
+    '@media (max-height:420px){.pxbar .mchip{padding:0 7px;font-size:12px}}@media (max-height:420px) and (max-width:760px){.pxbar{flex-wrap:nowrap;gap:3px}.pxbar .mchip{padding:0 4px;font-size:11.5px;white-space:nowrap}.pxbar #pxUndo{padding:0}.stage .bpanel.pxp .pxink{grid-template-columns:repeat(6,1fr);flex-basis:130px;min-height:130px}.pxp .mkgo .bopt{padding:0 4px;font-size:12px}#pxFrom{order:-2}.mkgo #pxBin{order:-1}}@media (prefers-reduced-motion:reduce){.bpanel .hl{animation:none}}';
   document.head.appendChild(s);
 })();
 

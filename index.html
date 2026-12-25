@@ -20713,8 +20713,9 @@ function drawTiles(th) {
     paintTiles(th, x0, x1, y0, y1, cam, 0, 2);
   } else paintTiles(th, x0, x1, y0, y1, cam, 0, 0);
   if (padView.cam != null && (cam < 0 || cam + W > L.w * T)) edgeGround(th, cam);
-  if (!groundShade || groundShadeH !== H) { groundShadeH = H; groundShade = ctx.createLinearGradient(0, GROUND * T, 0, H); groundShade.addColorStop(0, 'rgba(0,0,0,.02)'); groundShade.addColorStop(1, 'rgba(0,0,0,.45)'); }
-  ctx.fillStyle = groundShade; ctx.fillRect(0, GROUND * T, viewW, H - GROUND * T);
+  const low = Math.max(H, GH);   /* (the Builder zoomed in: its picture is lower than the level, and the shade of the ground lay on the wall as a dark band, 2026-12-25) */
+  if (!groundShade || groundShadeH !== low) { groundShadeH = low; groundShade = ctx.createLinearGradient(0, GROUND * T, 0, low); groundShade.addColorStop(0, 'rgba(0,0,0,.02)'); groundShade.addColorStop(1, 'rgba(0,0,0,.45)'); }
+  ctx.fillStyle = groundShade; ctx.fillRect(0, GROUND * T, viewW, low - GROUND * T);
 }
 /* which: 0 every block, 1 only the ones that stay still, 2 only the ones that move by themselves; (ox, oy) is the picture's top left in the level */
 /* a slope tile's height at one of its 16 columns, in whole pixels, and the snow or icing on top of the ground in the places that have it */
