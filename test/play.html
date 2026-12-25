@@ -788,8 +788,21 @@ html:is(.fill,.mapfill){--padL:max(10px,env(safe-area-inset-left,0px));--padR:ma
 html.fill{--hudh:34px;--padL:max(10px,env(safe-area-inset-left,0px));--padR:max(10px,env(safe-area-inset-right,0px));--padT:env(safe-area-inset-top,0px)}
 html.fill.sideways{--hudh:calc(30px + var(--padT))}html.fill.uprightplay{--hudh:calc(40px + var(--padT))}
 html:is(.fill,.mapfill.menus) body{padding:0!important;background:#0a0b18}
+.xfwait{position:fixed;inset:0;z-index:9500;background:#07040d;color:#fff;display:flex;align-items:center;justify-content:center;font:600 20px 'Pixelify Sans',var(--display,monospace),monospace;touch-action:none;user-select:none;-webkit-user-select:none}
+.xfwait p{margin:0;text-align:center;font-size:30px}.xfwait span{display:block;margin-top:10px;font-size:19px;color:#ffe9b0;opacity:0;animation:xfw .5s 1s forwards}.xfwait i{font-style:normal;animation:xfd 1.2s infinite}.xfwait i:nth-of-type(2){animation-delay:.2s}.xfwait i:nth-of-type(3){animation-delay:.4s}@keyframes xfw{to{opacity:1}}@keyframes xfd{50%{opacity:.15}}
+.xfwait button{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));min-width:64px;min-height:44px;padding:0 16px;font:600 18px 'Pixelify Sans',var(--display,monospace),monospace;color:#fff;background:rgba(18,9,28,.72);border:2px solid rgba(255,255,255,.55);border-radius:10px;cursor:pointer;touch-action:manipulation}
 html:is(.fill,.mapfill.menus) .app{position:static!important;max-width:none!important;width:100%;padding:0;gap:0}
 html.fill .stage:not(.smashmode):not(.kartmode):not(.buildmode){position:fixed;inset:0;width:auto!important;height:auto!important;max-width:none!important;aspect-ratio:auto;margin:0!important;border:0;border-radius:0;box-shadow:none;padding:0}
+html.fill .stage:is(.smashmode,.kartmode){position:fixed;inset:0;width:auto!important;height:auto!important;max-width:none!important;aspect-ratio:auto;margin:0!important;border:0;border-radius:0;box-shadow:none;padding:0}
+html.fill .stage:is(.smashmode,.kartmode) .toast{top:calc(var(--partytop,20%) + 6px)}   /* (fitParty: under the fighters' bar, or under the item box) */
+html.fill.sideways .pad.smashpad,html.fill.sideways.kartpad .pad{left:calc(var(--padL) + 4px);right:calc(var(--padR) + 4px);bottom:max(9px,env(safe-area-inset-bottom,0px));padding:0;z-index:6}
+/* a laptop or a tablet with a mouse or a trackpad, once a finger has brought the buttons: at the bottom, left and right */
+html.fill:not(.sideways):not(.uprightplay) .pad.smashpad:not([hidden]),html.fill:not(.sideways):not(.uprightplay).kartpad .pad:not([hidden]){position:fixed;top:auto;left:calc(var(--padL) + 4px);right:calc(var(--padR) + 4px);bottom:max(9px,env(safe-area-inset-bottom,0px));padding:0;margin:0;z-index:6;display:flex;align-items:stretch;justify-content:space-between;gap:24px;width:auto;max-width:none;height:auto!important;min-height:0!important;background:none;border:0;box-shadow:none}
+html.fill:not(.sideways):not(.uprightplay) .pad.smashpad :is(.dpad,.acts),html.fill:not(.sideways):not(.uprightplay).kartpad .pad :is(.dpad,.acts){display:grid;align-items:stretch;flex:0 1 440px}
+html.fill:not(.sideways):not(.uprightplay) .pad.smashpad button,html.fill:not(.sideways):not(.uprightplay).kartpad .pad button{height:auto!important;min-height:52px!important;min-width:0;font-size:18px}
+/* held upright: the fight's and the race's buttons in two rows, as they were made (in one row their words were cut off) */
+html.fill.uprightplay .pad.smashpad :is(.dpad,.acts),html.fill.uprightplay.kartpad .pad .acts{display:grid;align-items:stretch}html.fill.uprightplay.kartpad .pad .dpad{align-items:stretch}html.fill.uprightplay.kartpad .pad .acts button{font-size:clamp(14px,3.8vw,20px)}
+html.fill.uprightplay .pad.smashpad button,html.fill.uprightplay.kartpad .pad button{height:auto!important;min-height:72px!important;min-width:0}
 html.fill .stage canvas#cv{object-fit:contain}
 html:is(.fill,.mapfill.menus) .app .hud{position:fixed!important;top:calc(var(--padT) + 4px)!important;left:var(--padL)!important;right:var(--padR)!important;width:auto!important;transform:none!important;margin:0;box-sizing:border-box;z-index:7;background:rgba(14,16,44,.62);border-color:rgba(255,255,255,.35)}
 html:is(.fill,.mapfill.menus):not(.sideways) .hud{padding:1px 10px;border-width:2px}
@@ -1512,17 +1525,17 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
      file; registry.js holds the data contract and loads them (window.KinanLevels). -->
 <!-- KV_BUILD: this build's number, the same as sw.js CACHE (app/tests/unit/levels-registry.test.ts checks). Every script is
      asked for with ?v=KV_BUILD, so an old copy kept by the browser is never mixed with a new page. Bump both together. -->
-<script>window.KV_BUILD='9704';
+<script>window.KV_BUILD='9705';
 /* a script of the page that did not arrive is asked for again, three times */
 window.kvAgain=function(s,n){n=n||1;if(n>3)return;setTimeout(function(){var t=document.createElement('script');t.src=s.src.replace(/&r=.*$/,'')+'&r='+n;t.onerror=function(){window.kvAgain(t,n+1);};document.head.appendChild(t);},400*n);};</script>
-<script src="levels/manifest.js?v=9704" onerror="kvAgain(this)"></script>
-<script src="levels/registry.js?v=9704" onerror="kvAgain(this)"></script>
+<script src="levels/manifest.js?v=9705" onerror="kvAgain(this)"></script>
+<script src="levels/registry.js?v=9705" onerror="kvAgain(this)"></script>
 <!-- V1: the Worlds 1-5 story lines (GENERATED by tools/story-lines.mjs; block "STORY LINES" plays them) -->
-<script src="audio/lines/lines.js?v=9704" onerror="kvAgain(this)"></script>
-<script src="audio/dad-lines.js?v=9704" onerror="kvAgain(this)"></script>
-<script src="audio/story-fixes.js?v=9704" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips.js?v=9704" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips-all.js?v=9704" onerror="kvAgain(this)"></script>
+<script src="audio/lines/lines.js?v=9705" onerror="kvAgain(this)"></script>
+<script src="audio/dad-lines.js?v=9705" onerror="kvAgain(this)"></script>
+<script src="audio/story-fixes.js?v=9705" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips.js?v=9705" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips-all.js?v=9705" onerror="kvAgain(this)"></script>
 <script>
 /* ============================================================
    M1 QUARANTINE — legacy 3D experiment (reference only)
@@ -3797,7 +3810,7 @@ function voWarmLevel(def) {
     for (const a of def.areas || [def]) {
       for (const t of a.talk || []) add(t[1], t[2]);
       for (const c of a.cast || []) if (c[3] && c[3].bark && XCAST_SAYS[c[2]]) add(XCAST_SAYS[c[2]], c[3].bark);
-      const b = a.s2boss; if (b) { for (const t of (b.kind === 'climb' ? [b.say0, ['ANNIE', XC_TIPS[b.look]]].concat(b.say.map((q) => [q[1], q[2]])) : [b.say, b.done]).concat(b.after || [])) if (t) add(t[0], t[1]); if (b.kind === 'climb') { const q = S2_SUMMITS[XC_LOOKS[b.look].who]; add(q.who, q.start); add(q.who, q.friend); } const p = S2_POPPERS[b.kind] || S2_POPPERS[b.look]; if (p) { add(p.who, p.start); add(p.helper || 'GLITCHY', p.tip); add(p.who, p.friend); } }
+      const b = a.s2boss; if (b) { for (const t of (b.kind === 'climb' ? [b.say0, ['ANNIE', XC_TIPS[b.look]]].concat(b.say.map((q) => [q[1], q[2]])) : [b.say, b.done]).concat(b.after || [])) if (t) add(t[0], t[1]); if (b.kind === 'climb') { const q = S2_SUMMITS[XC_LOOKS[b.look].who]; add(q.who, q.start); add(q.who, q.friend); } const p = S2_POPPERS[b.kind] || S2_POPPERS[b.look]; if (p) { add(p.who, p.start); add(p.helper || 'GLITCHY', p.tip); add(p.who, p.friend); } const m = S2_SUMMITS[b.summit]; if (m && m.tip) { add(m.who, m.start); add('ANNIE', m.tip); add(m.who, m.friend); } }
       const K = a.arena && ARENA_KINDS[a.arena.boss], ids = [];
       if (K && K.lines) { const q = K.lines; ids.push(...(q.intro || []), ...(q.retry || []), ...(q.phase || []), ...(q.phaseMore || []), ...(q.defeat || []), ...Object.values(q.first || {})); }
       for (const id of ids) { const d = id && ARENA_LINES[id]; if (d) out.push(d[3] ? lineClip([d[0], d[1]]) : 'audio/voice/' + id + '.mp3'); }
@@ -7496,7 +7509,7 @@ function arenaCapTouch(A) {
   if (c && !A.capHeld && overlap(P, { x: c.x - 7, y: c.y - 7, w: 14, h: 14 })) {
     A.cap = null; A.capHeld = true;
     SFX.heart(); sparks(c.x, c.y, 12, ['#fff3b0', '#f6c445', '#fff']);
-    pop(clamp(c.x, (A.gateL + 1) * T + 84, A.gateR * T - 84), c.y - 20, 'GOT IT! OFFER IT TO THE KING', 80, '#f6c445');
+    pop(clamp(c.x, (A.gateL + 1) * T + 84, A.gateR * T - 84), c.y - 20, isXmas(L.levelId) && b.state !== 'tired' && b.state !== 'dizzy' ? 'GOT IT! WAIT TILL HE SITS DOWN' : 'GOT IT! OFFER IT TO THE KING', 80, '#f6c445');
     arenaLog(A, 'capgot');
   }
   if (A.capHeld && (b.state === 'tired' || b.state === 'dizzy') && b.inv <= 0 && overlap(P, { x: b.x - 4, y: b.y - 2, w: b.w + 8, h: b.h + 2 })) {
@@ -9785,7 +9798,7 @@ el.pause.addEventListener('pointerdown', () => clearTimeout(blurResumeT), true);
 /* touchFirst: a phone, tablet or touchscreen computer (it shows the touch buttons and touch words) */
 let touchSeen = false;   /* (2026-12-23: a touch laptop, or a tablet in a cover with a trackpad, says it has a mouse; whoever plays there with fingers had no buttons. The first finger on the game brings them, a key puts them away) */
 const mouseFirst = () => !!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches);
-const padFollow = (touch) => { if (touchSeen === touch || !mouseFirst()) return; touchSeen = touch; if (el.stage && !el.stage.hidden && L) { el.pad.hidden = !touch; el.keys.hidden = touch; } };
+const padFollow = (touch) => { if (touchSeen === touch || !mouseFirst()) return; touchSeen = touch; if (el.stage && !el.stage.hidden && L) { el.pad.hidden = !touch; el.keys.hidden = touch; fitPicture(); } };   /* (a fight's or a race's picture makes room for the buttons) */
 window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') padFollow(true); }, true);
 window.addEventListener('keydown', (e) => { if (touchSeen && e.isTrusted && /^(Arrow|Space|Key[ADWSX])/.test(e.code || '')) padFollow(false); }, true);
 const touchFirst = () => touchSeen || !mouseFirst();   /* the same test that shows the keys line: a mouse-and-keyboard computer is not touch-first */
@@ -13969,7 +13982,7 @@ Object.assign(S2_POPPERS, {
     smart: ['THE SNOWMAN IS GETTING FROSTIER!', 'HE IS EVEN FROSTIER NOW!'], friend: 'I did not even open them. I just wanted to know what it feels like... to have one. I am sorry.', sab: 'He comes up on YOUR floor. Run to him and jump on his hat!' }
 });
 Object.assign(S2_SUMMITS, {
-  squirrel: { who: 'SIR CHESTNUT', start: 'Unhand my nuts, sir! I am SIR CHESTNUT, and this is MY tree!', smart: ['SIR CHESTNUT IS GETTING QUICKER!', 'NOW HE IS REALLY NUTTY!'],
+  squirrel: { who: 'SIR CHESTNUT', tip: '(on the phone) When he is DIZZY, detective, jump on his head!', start: 'Unhand my nuts, sir! I am SIR CHESTNUT, and this is MY tree!', smart: ['SIR CHESTNUT IS GETTING QUICKER!', 'NOW HE IS REALLY NUTTY!'],
     friend: "Not... nuts? But they're so SHINY! And I have twelve little ones to feed." }
 });
 Object.assign(S2_RISES, {
@@ -14552,7 +14565,7 @@ const pzIn = (R) => P.x + P.w / 2 > R.x0 + 4 && P.x + P.w / 2 < R.x0 + PZ_COLS *
 let pzTalkLow = false;
 { const s = document.createElement('style'); s.textContent = '.stage.s2play.pzroom .bossline{top:auto!important;bottom:5px!important}html:is(.sideways,.fill) .stage.s2play.pzroom .bossline{max-width:min(74%,560px)!important}.stage.s2play.pzroom .toast{margin-top:0}.stage.s2play.pzroom .toast.pztitle{top:69%!important}'; document.head.appendChild(s); }
 const pzNow = () => (L && L.s2 && L.s2.pz && L.pzAt && L.s2.pz.find(pzIn)) || null;
-const pzSay = (R, key, back) => { const q = R.say[key]; if (q) s2Say(q[0], q[1], 0, back); };
+const pzSay = (R, key, back) => { for (const q of [R.say[key], R.say[key + '2']]) if (q) s2Say(q[0], q[1], 0, back); };   /* (hint2: a hint in two sentences, one after the other) */
 const pzPop = (R, x, y, txt, col, t) => popIn(R.x0 + x - txt.length * 2.6, R.fy + y, txt, t || 60, col || '#fff');
 const pzToot = () => { AudioSys.tone(150, 0.16, { type: 'sawtooth', vol: 0.12, slide: 92, vib: 38 }); AudioSys.tone(118, 0.2, { type: 'sawtooth', vol: 0.1, slide: 150, at: 0.15, vib: 30 }); };
 const pzHonk = () => { AudioSys.tone(310, 0.12, { type: 'square', vol: 0.11, slide: 290 }); AudioSys.tone(233, 0.2, { type: 'square', vol: 0.11, at: 0.13, slide: 215 }); };
@@ -14560,12 +14573,25 @@ function pzFace(kind, txt) { P.pzFace = { k: kind, t: 170 }; if (txt) popIn(P.x 
 /* what is said now belongs to what he does now: a room's older lines are dropped, never piled up */
 function pzTalkCut() { Story.q = Story.q.filter((q) => !S2SAY_AT[q.id]); if (Story.cur && S2SAY_AT[Story.cur.id]) Story.cut(); }
 /* walking in: what the room is about is said FIRST. A talk still going on (a joke, a story line) waits, and is said again after it; nothing is lost */
+function pzRule(R) { const q = PZV[R.kind].asks && PZV[R.kind].asks(R) || R.say.in; if (q) R.ruleId = s2Say(q[0], q[1], q[2] || 0); R.ruleAt = frame; }
 function pzFirst(R) {
   const c = Story.cur, at = c && TALK_AT[c.id], gone = c ? (frame - Story.curAt) / 60 : 0, all = c ? lineSecs(c.d) : 0;
-  if (!c || at && at.hold || all - gone < 1.3) { pzSay(R, 'in'); return; }   /* nobody is talking, or he is nearly done */
-  pzSay(R, 'in');
+  if (!c || at && at.hold || all - gone < 1.3) { pzRule(R); return; }   /* nobody is talking, or he is nearly done */
+  pzRule(R);
   if ((at && gone < all * 0.6 || c.kind === 'story') && !Story.q.some((q) => q.id === c.id)) { let k = 0; while (k < Story.q.length && S2SAY_AT[Story.q[k].id]) k++; Story.q.splice(k, 0, { id: c.id, kind: c.kind }); }
   Story.cut(); Story.pump();
+}
+/* (2026-12-24: the rule was said once and never came back) He really went out (three tiles, so not a step in and out) and comes back to a room
+   that is not solved: what it is about is said once more. Never within 12 seconds of the last time it went away */
+const PZ_AGAIN = 12 * 60;
+function pzAway(R) {
+  if (R.state !== 'live' || !isXmas(L.levelId)) return;
+  if (R.ruleId && Story.has(R.ruleId)) R.ruleAt = frame;   /* still being said, or about to be */
+  if (P.x + P.w < R.x0 - 3 * T) R.out = true;
+}
+function pzReturn(R) {
+  R.out = false; if (R.state !== 'live' || frame - R.ruleAt < PZ_AGAIN) return;
+  if (Story.cur && S2SAY_AT[Story.cur.id]) pzRule(R); else pzFirst(R);   /* (a hint that is being said is said to the end) */
 }
 /* solved, as far as the picture goes. A room he has not walked into yet looks like it does at the start: never the answer through the doorway */
 const pzOver = (R) => R.state === 'won' || R.state === 'open';
@@ -14622,6 +14648,7 @@ function pzTick() {
   if (!L.pzAt) pzSet();
   if (P.pzFace && --P.pzFace.t <= 0) P.pzFace = null;
   for (const R of L.s2.pz) {
+    pzAway(R);
     if (Math.abs(P.x - R.x0 - 216) > 900) continue;
     const V = PZV[R.kind], K = PZ.kinds[R.kind], inside = pzIn(R);
     for (const b of R.ctl) { if (b.bump > 0) b.bump--; if (b.hit > 0) b.hit--; }
@@ -14631,6 +14658,7 @@ function pzTick() {
     for (const f of foes) if (f.alive && f.x + f.w > R.x0 + 12 && f.x < R.x0 + (PZ_COLS + (R.state === 'open' && inside ? 10 : 0)) * T && f.y + f.h > R.fy - PZ_UP * T) killFoe(f, 'SHHH!');   /* no monsters where he has to think, and none waiting right behind the door when it opens */
     if (!inside || P.dead) { R.g0 = true; continue; }
     if (R.state === 'new') { R.state = 'live'; toastHold = 0; toast('🧩 <b>' + PZ_NAMES[R.kind] + '</b>', 2600, true); pzFirst(R); SFX.gift(); R.hop = 40; if (V.enter) V.enter(R); }
+    if (R.out) pzReturn(R);
     R.t++;
     /* the things to land on (a kick or a thrown snowball does it too) */
     const land = P.onGround && !R.g0; R.g0 = P.onGround;
@@ -15398,6 +15426,7 @@ PZV.case = {
   wall: 'hall', noReset: true, wait: 96, trim: '#f4ead6', stone: '#3a6a5c', stone2: '#46796a', XS: [80, 128, 176, 224, 272, 320],
   ctl: () => [[4, 0], [7, 1], [10, 2], [13, 3], [16, 4], [19, 5], [22, 'try']],
   init(R) { R.hopP = seqOf(6, 0); R.no = seqOf(6, 0); R.runT = 0; }, busy: (R) => R.lock > 0, quiet: true,
+  asks: (R) => (R.s.round > 1 ? CASE_SAY.three : R.s.round ? CASE_SAY.two : null),   /* what he has to do now is another thing in every round */
   owner: (R, i) => R.s.clues.slice(0, R.s.at).indexOf(i) >= 0,   /* is it known whose clue number i is? */
   /* (2026-12-23: who answered fast cut every confession off after a second: they wait for each other now, only the hints between them are dropped) */
   tell(R, k) {
@@ -15411,7 +15440,7 @@ PZV.case = {
     if (live && res === 'wrong') { R.lock = 34; R.no[k] = 40; pzHonk(); const i = R.s.row[k]; R.talk = { i: i, txt: CASE_NO[i][(R.tries - 1) % 2], t: 96 }; return; }
     if (live) {
       const c = was.clues[was.at]; SFX.candle(); R.hopP[k] = 52; R.talk = null; R.keep = { c: c, t: 62, at: was.at }; R.lock = 62; sparks(R.x0 + this.XS[k], R.fy - 100, 8, ['#f6c445', '#fff']); this.tell(R, 'who' + c);
-      if (res === 'round') setTimeout(() => { if (R.state === 'live' && pzNow() === R) { const q = CASE_SAY[R.s.round > 1 ? 'three' : 'two']; s2Say(q[0], q[1], q[2]); } }, 1200);
+      if (res === 'round') setTimeout(() => { if (R.state === 'live' && pzNow() === R) pzRule(R); }, 1200);
       return;
     }
     if (k !== 'try') { AudioSys.noise(0.13, { freq: 2600, vol: 0.08 }); R.talk = R.s.mark[k] ? { i: R.s.row[k], txt: CASE_YES[R.s.row[k]], t: 100, yes: true } : null; if (R.talk) { R.hopP[k] = 26; SFX.candle(); if (!R.told && R.s.mark.every(Boolean)) { R.told = true; this.tell(R, 'all'); } } return; }
@@ -16283,7 +16312,7 @@ XC_LOOKS.wheel = {
   },
   /* ---- YOLANDA: she only wants one more turn. She leaps to where he stands (marked); the ice panel she lands on cracks. Twice on the SAME
      panel and she sinks in to her scarf, and the wheel scoops her up for a turn. Four turns and she has had enough ---- */
-  start(B, again) { const C = B.C; C.f = { st: 'enter', t: again ? 50 : 90, x: C.cx + 70, y: B.summitY, pan: [0, 0, 0, 0, 0, 0], face: -1, more: 0 }; if (!again) s2SayAll([[S2_SUMMITS.yak.who, S2_SUMMITS.yak.start], ['ANNIE', XW_TIP]]); },
+  start(B, again) { const C = B.C; C.f = { st: 'enter', t: again ? 50 : 90, x: C.cx + 70, y: B.summitY, pan: [0, 0, 0, 0, 0, 0], face: -1, more: 0 }; s2SayAll((again ? [] : [[S2_SUMMITS.yak.who, S2_SUMMITS.yak.start]]).concat([['ANNIE', XW_TIP]])); },   /* (the tip again after a lost try) */
   fight(B) {
     const C = B.C, f = C.f, S = B.summitY, ph = Math.min(3, B.hits), k0 = P.x + P.w / 2, wl = B.x0 + 24, wr = B.gateCol * T - 24, pan = (x) => clamp(Math.floor((x - B.x0) / 72), 0, 5);
     f.t--; f.face = f.st === 'air' ? Math.sign(f.vx) || f.face : Math.sign(k0 - f.x) || f.face;
@@ -16296,7 +16325,7 @@ XC_LOOKS.wheel = {
       if (f.t <= 0) {
         const k = pan(f.x); f.y = S; f.pan[k]++; SFX.stomp(); shakeIt(3); sparks(f.x, S - 2, 14, ['#d8f2ff', '#ffffff', '#8fd0f8']);
         if (f.pan[k] >= 2) { f.st = 'sunk'; f.t = 110; f.k = k; f.x = B.x0 + k * 72 + 36; SFX.power(); pop(f.x - 24, S - 62, 'STUCK!', 60, '#f6c445'); }
-        else { pop(f.x - 18, S - 58, 'CRACK!', 36, '#bfe8ff'); for (const d of [-1, 1]) B.waves.push({ x: f.x + d * 22, vx: waveV(d * (1.8 + ph * 0.2)), t: 0 }); f.st = 'land'; f.t = f.more > 0 ? 16 : pauseT(54 - ph * 5); if (!C.panSaid) { C.panSaid = true; toast('🧊 Stand on the <b>CRACKED</b> ice! Make her land there <b>AGAIN</b>!', 3200); } }
+        else { pop(f.x - 18, S - 58, 'CRACK!', 36, '#bfe8ff'); for (const d of [-1, 1]) B.waves.push({ x: f.x + d * 22, vx: waveV(d * (1.8 + ph * 0.2)), t: 0 }); f.st = 'land'; f.t = f.more > 0 ? 16 : pauseT(54 - ph * 5); if (!C.panSaid) { C.panSaid = true; toast('🧊 Stand on the <b>CRACKED</b> ice, then <b>JUMP AWAY</b>!', 3200); } }
       }
     } else if (f.st === 'land') { if (f.t <= 0) { f.st = 'tell'; f.t = f.more > 0 ? 36 : warnT(58 - ph * 4); f.more = f.more > 0 ? 0 : ph > 1 && !tough().soft ? 1 : 0; } }
     else if (f.st === 'sunk') { if (f.t <= 0) { B.hits++; f.st = 'ride'; f.t = 150; f.pan = [0, 0, 0, 0, 0, 0]; B.waves = []; flashScreen(); SFX.win && AudioSys.tone(523, 0.5, { type: 'triangle', vol: 0.09, slide: 1046 }); pop(f.x - 24, S - 70, ['', 'WHEEEEE!', 'AGAIN! AGAIN!', 'ONE MORE!', 'WHEEEEE!'][B.hits], 90, '#ff6fae'); if (B.hits >= 4) { f.st = 'done'; f.x = C.cx; xcWin(B); } } }
@@ -16372,7 +16401,7 @@ XC_LOOKS.wheel = {
     xcCrowd([['elf', cx - 70], ['shad', cx - 98], ['dad', cx - 126], ['elf', cx + 70], ['annie', cx + 98], ['mom', cx + 126], ['chenoa', cx + 152]], foot + 4);
   }
 };
-const XW_TIP = '(on the phone) She leaps wherever you STAND! Make her crack the SAME ice twice, and the wheel will scoop her up!';
+const XW_TIP = '(on the phone) She leaps wherever you STAND! Stand on the CRACKED ice, then JUMP AWAY! The wheel will scoop her up!';
 XC_TIPS.wheel = XW_TIP;
 /* ---- THE MIDNIGHT ROCKET (xmas-28): every firework in the city in one rocket, and a firecracker who is scared of midnight sitting on top.
    Five ways up, none of them used before: arms that swing out and fold away, two crane hooks, numbers that light up 5 to 1, a lift that
@@ -17546,7 +17575,8 @@ function s2CrabStart(B, again) {
   B.crab = { x: B.cx1 - 40, w: 30, h: 20, dir: -1, st: 'enter', t: 70, rise: 0 };
   s2Gate(B.gateCol, B.gateTop, Math.round(B.summitY / T) - 1, true);
   if (!again && isXmas(L.levelId)) s2Hush();   /* (Sir Chestnut said hello when he had one hit left) */
-  if (!again) s2Say(S2_SUMMITS[B.summit].who, S2_SUMMITS[B.summit].start, 2.6);   /* (a fight started over at the summit: no second hello) */
+  if (S2_SUMMITS[B.summit].tip) { const t = S2_SUMMITS[B.summit]; s2SayAll((again ? [] : [[t.who, t.start, 2.6]]).concat([['ANNIE', t.tip]])); }   /* how to win: at the start, and again after a lost try (Christmas) */
+  else if (!again) s2Say(S2_SUMMITS[B.summit].who, S2_SUMMITS[B.summit].start, 2.6);   /* (a fight started over at the summit: no second hello) */
   AudioSys.tone(110, 0.5, { type: 'sawtooth', vol: 0.08, slide: 70 });
 }
 function s2CrabBox(B) { const c = B.crab; return { x: c.x, y: B.summitY - c.h - (c.up || 0) + (c.st === 'enter' ? Math.round(c.h * (c.t / 70)) : 0), w: c.w, h: c.h }; }
@@ -23410,11 +23440,34 @@ function wideCam(c) {
   const end = L && L.explorer ? L.cols * T : L ? Math.min(L.w * T, (L.arenaX + L.arenaW + 1) * T) : GW;
   return clamp(c - (VW - GW) / 2, 0, Math.max(0, end - VW));
 }
-const picFills = () => !el.stage.hidden && !builder && !kart && !smash;
+const picFills = () => !el.stage.hidden && !builder;
+/* FAMILY BRAWL AND THE RACE fill the screen too (2026-12-24): the whole old 432 x 240 picture stays in the part of the screen under the top bar (its top left
+   corner is at PX, PY), and more of the arena or of the road is drawn all around it. PT: the rows under the top bar; PL, PR: the columns beside the notch */
+let PX = 0, PY = 0, PT = 0, PL = 0, PR = 0, fitFor = '';
+const partyNow = () => (kart ? 'kart' : smash ? 'smash' : '');
+function fitParty() {
+  const st = el.stage, a = st.clientWidth, b = st.clientHeight, hud = $('.hud'), top = hud.offsetTop + hud.offsetHeight + 2;
+  if (!(a > 0 && b > top + 40)) return [GW, GH];
+  const de = document.documentElement.classList, up = de.contains('uprightplay'), solid = !el.pad.hidden && !de.contains('sideways') ? el.pad.offsetHeight : 0;   /* solid: buttons one can't see through; the old picture stays above them */
+  let s = Math.min(a / GW, (b - top - (solid ? solid + 16 : 0)) / GH), over = 9999;
+  if (smash && !el.pad.hidden && !solid) {   /* a phone sideways: the arena's floor (row 176) stands above the buttons, at the size the fighters always had */
+    over = Math.min(b, ...[...el.pad.querySelectorAll('button')].map((q) => q.getBoundingClientRect()).filter((q) => q.width).map((q) => q.top));
+    s = Math.max(s * 0.94, Math.min(s, (over - top) / (GROUND * T)));
+  }
+  const w = Math.min(1000, 2 * Math.round(a / s / 2)), h = Math.min(1100, Math.round(b / s));
+  PT = Math.ceil(top / s); PX = (w - GW) / 2; PL = Math.round(hud.offsetLeft / s); PR = Math.round((a - hud.offsetLeft - hud.offsetWidth) / s);
+  const deck = solid ? Math.min(Math.ceil(solid / s) + 8, h - PT - GH) : 0;   /* in the middle between the bar and the buttons */
+  PY = Math.max(PT, Math.min(PT + Math.round((h - PT - deck - GH) * (up ? 0.6 : 0.5)), Math.floor(over / s) - GROUND * T));
+  st.style.setProperty('--partytop', Math.round((PT + (kart ? 48 : 30)) * s) + 'px');   /* the messages go under the fighters' bar, or under the item box */
+  return [w, h];
+}
 function fitPicture() {
   const on = picFills(), de = document.documentElement; let w = GW, h = GH;
   if (de.classList.contains('fill') !== on) de.classList.toggle('fill', on);
-  if (on) {
+  if (touchSeen || de.classList.contains('fingers')) { const up = fingerPlay(true), si = fingerPlay(false); de.classList.toggle('fingers', up || si); if (!(MQ_PORT && MQ_PORT.matches)) de.classList.toggle('uprightplay', up); de.classList.toggle('sideways', si || !!(MQ_LAND && MQ_LAND.matches)); }
+  fitFor = partyNow(); PX = PY = PT = PL = PR = 0;
+  if (on && fitFor) [w, h] = fitParty();
+  else if (on) {
     const a = el.stage.clientWidth, b = el.stage.clientHeight, k = GW / GH, r = b > 0 ? a / b : k;
     if (r > k * 1.015) w = Math.min(VW_MAX, 2 * Math.round(GH * r / 2)); else if (r > 0 && r < k / 1.015) h = Math.min(VH_MAX, Math.round(GW / r));   /* (within 1.5 % the picture is left as it is: 16:9 is the shape it was made for) */
   }
@@ -23425,8 +23478,9 @@ function fitPicture() {
   VW = w; VH = h; cv.width = w; cv.height = h; cv.getContext('2d').imageSmoothingEnabled = false; drawnOnce = false;
 }
 function draw() {
-  if (document.documentElement.classList.contains('fill') !== picFills()) fitPicture();
+  if (document.documentElement.classList.contains('fill') !== picFills() || fitFor !== partyNow()) fitPicture();
   if (VW === GW && VH === GH) { drawFrame(); return; }
+  if (fitFor) { W = viewW = VW; H = viewH = VH; try { drawFrame(); } finally { W = viewW = GW; H = viewH = GH; } return; }
   if (morph || puzzle) { drawBoxed(); return; }
   const c0 = camX, y0 = camY;
   camX = wideCam(c0); W = viewW = VW; H = viewH = VH - VT;
@@ -23585,6 +23639,9 @@ let portraitBlocked = false, orientationPaused = false;
    turn it, so the rotate gate was a dead end on every Apple phone (the "Play sideways" button is deliberately
    hidden there). "Keep playing upright" sets this, and the gate then never blocks that player again. */
 let portraitOk = false;
+/* (2026-12-24) a touch laptop, or a tablet with a trackpad, once a finger has brought the buttons in a level: the same buttons in the same places as on a
+   tablet (they lay over the top bar). A fight and a race have their own */
+const fingerPlay = (upright) => touchSeen && !el.stage.hidden && !!L && !kart && !smash && !builder && (window.innerHeight > window.innerWidth) === upright;
 function setOrientationUI() {
   const root = document.documentElement, app = $('#app'), gate = $('#portraitGate');
   const portrait = !!(MQ_PORT && MQ_PORT.matches);
@@ -23592,8 +23649,8 @@ function setOrientationUI() {
   const changed = block !== portraitBlocked;
   portraitBlocked = block;
   /* upright play: the player said the phone will not turn, so use the whole screen for the picture */
-  root.classList.toggle('uprightplay', portrait && portraitOk);
-  root.classList.toggle('sideways', !!(MQ_LAND && MQ_LAND.matches));
+  root.classList.toggle('uprightplay', portrait && portraitOk || fingerPlay(true));
+  root.classList.toggle('sideways', !!(MQ_LAND && MQ_LAND.matches) || fingerPlay(false));
   root.classList.remove('rotated');
   root.classList.toggle('portraitBlocked', block);
   if (gate) gate.hidden = !block;
@@ -25027,6 +25084,13 @@ T4.crane = {
 };
 /* ---- 22 THE SHY SKELETONS ---- (o.who: [look, wide, h of its back, home, from, to, 'boo' (only a scare)]: it comes after him between `from` and `to`, but never while he looks at it) */
 const T4_LIT = 232;
+/* (2026-12-24: nothing said that the skeleton is the way over the wall) Kinan finds it out aloud when the first one in the level wakes up,
+   and once more if he has been at it for 30 seconds and is still on this side. Never more than that */
+const BONE_LINES = {   /* (the shape the voice script reads) */
+  ladder: ['KINAN', "I look away, it sneaks up. I look, it freezes. Hello, bony ladder!", 5],
+};
+const boneSay = (t) => { const q = BONE_LINES.ladder; Story.arrive(t.x); s2Say(q[0], q[1], q[2]); };
+const boneWall = (t) => !(t.o.rails || []).length;   /* (the one on rails is a bridge over a pit) */
 T4.bones = {
   make(t, o, tw) {
     t.who = [];
@@ -25037,6 +25101,7 @@ T4.bones = {
   },
   tick(t) {
     const S = tough(), px = P.x + P.w / 2, py = P.y + P.h / 2; t.lit = false;
+    const B = L.bony; if (B && B.t === t && !B.end) { if (P.x > t.x + t.o.bank[1] * T) B.end = true; else if (t.near && ++B.n >= 1800 && t.pads.indexOf(P.rideM) < 0) { B.end = true; boneSay(t); } }
     for (const q of t.who) {
       const mid = q.x + q.w / 2, dx = px - mid, on = P.rideM === q.pad, look = on || !P.dead && Math.abs(dx) < T4_LIT + q.w / 2 && (Math.abs(dx) < 6 || Math.sign(-dx) === P.face); if (look) t.lit = true;
       if (q.st > 0) {   /* he has been caught: it giggles all the way home */
@@ -25047,6 +25112,7 @@ T4.bones = {
       if (look || far || P.dead || !q.woke && Math.abs(dx) < q.w / 2 + 30) continue;   /* it lets him walk past before it wakes up */
       const v = (S.soft ? 0.75 : S.more ? 1.2 : 1) * (q.look === 'ptero' ? 0.8 : 1), go = Math.sign(dx), nx = clamp(q.x + go * v, q.a, q.b - q.w);
       if (Math.abs(nx - q.x) > 0.01) {
+        if (!L.bony && q.look !== 'ptero' && boneWall(t) && xLevel()) { L.bony = { t: t, n: 0, end: false }; boneSay(t); }
         q.woke = true; q.dir = go; q.x = nx; q.step += 0.12;
         if (Math.floor(q.step) !== Math.floor(q.step - 0.12)) t4Snd(700 + clamp(500 - Math.abs(dx) * 2.2, 0, 500), 0.025, { type: 'square', vol: clamp(0.09 - Math.abs(dx) / 3400, 0.012, 0.09) });
       }
@@ -34271,19 +34337,29 @@ function xfilmGet(k) {
   return F.p;
 }
 function xfilmWarm(k) { if (XFILMS[k]) xfilmGet(k).then((m) => m.prepare && m.prepare({ three: XFILM3 })).catch(() => { /* the film says so itself when it is wanted */ }); }
+/* what is on the screen until the film draws its first picture (2026-12-24: on slow internet that was up to 22 seconds of nothing, with no way on):
+   a line that says so and Skip, from the first moment. Touches and keys stay in here. Gives back what takes it away */
+function xfilmWait(skip) {
+  const D = document, box = D.createElement('div'); let t = 0; box.className = 'xfwait'; box.innerHTML = '<p aria-live="polite">🎄<span> The show is about to start<i>.</i><i>.</i><i>.</i></span></p><button type="button">Skip</button>';
+  const go = () => skip(), key = (e) => { if (e.key === 'Tab' || (e.target === box.lastChild && (e.key === 'Enter' || e.key === ' ') && !e.repeat)) return; e.stopPropagation(); e.preventDefault(); if (e.key === 'Escape') go(); };
+  for (const n of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click', 'contextmenu']) box.addEventListener(n, (e) => { e.stopPropagation(); if (n === 'click' && e.target === box.lastChild) go(); });
+  window.addEventListener('keydown', key, true); D.body.appendChild(box);
+  let held = true; t = setInterval(() => { const g = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null, b = !!(g && (g.buttons[1] && g.buttons[1].pressed || g.buttons[9] && g.buttons[9].pressed)); if (b && !held) go(); held = b; }, 60);
+  return () => { clearInterval(t); window.removeEventListener('keydown', key, true); box.remove(); };
+}
 function xfilmPlay(k, then) {
   /* a phone that ran out of memory in the middle of a film (the page came back by itself) does not go round and round: once without it */
   let died = false; try { died = localStorage.getItem('kv-film') === k; localStorage.removeItem('kv-film'); } catch (e) { /* no store */ }
   if (!XFILMS[k] || died || xfilm) { if (!xfilm) then('failed'); return; }
-  let told = false; const me = xfilm = { k, stop: () => end('skipped') };
-  const end = (how) => { if (told) return; told = true; clearTimeout(slow); if (xfilm === me) xfilm = null; try { localStorage.removeItem('kv-film'); } catch (e) { /* no store */ } then(how); };
+  let told = false; const me = xfilm = { k, stop: () => end('skipped') }, wait = xfilmWait(() => me.stop());
+  const end = (how) => { if (told) return; told = true; clearTimeout(slow); wait(); if (xfilm === me) xfilm = null; try { localStorage.removeItem('kv-film'); } catch (e) { /* no store */ } then(how); };
   owLeave(); Story.stop(); Music.stop(); showScreen('<p class="eyebrow">🎄</p>'); curScreen = 'xmasfilm'; el.stageLbl.textContent = gameLabel() + ' · CHRISTMAS';
   AudioSys.init();
-  const slow = setTimeout(() => end('failed'), 12000);   /* the film's own file has not come at all */
+  const slow = setTimeout(() => end('failed'), 6000);   /* the film's own file has not come at all */
   xfilmGet(k).then((m) => {
     if (told) return; clearTimeout(slow);
     try { localStorage.setItem('kv-film', k); } catch (e) { /* no store */ }
-    const f = m.play({ host: document.body, three: XFILM3, clip: (who, text) => lineClip([who, text]), audio: AudioSys.ctx, sound: AudioSys.on && progress.voices !== false, onDone: end });
+    const f = m.play({ host: document.body, three: XFILM3, clip: (who, text) => lineClip([who, text]), audio: AudioSys.ctx, sound: AudioSys.on && progress.voices !== false, onStart: wait, onDone: end });
     if (f && f.stop) me.stop = f.stop;
   }).catch(() => end('failed'));
 }
@@ -34684,9 +34760,9 @@ XF.site = {
       case 'intro': b.vx = 0; if (Math.abs(dx) > 2) b.face = sign(dx); if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * slow); } break;
       case 'pace':
         b.vx = clamp(go - bc, -1, 1) * ph.walk; b.x = clamp(b.x + b.vx, lo + 4, xfHi(A) - b.w - 4); b.face = Math.abs(b.vx) > 0.2 ? sign(b.vx) : sign(dx) || 1;
-        if (b.t <= 0 && X.rt > ph.quiet && this.jobs(X).length) { b.cur = ph.pattern[X.act++ % ph.pattern.length]; b.attackN++; b.state = 'windup'; b.t = arenaWind(A, ph); if (Math.abs(dx) > 2) b.face = sign(dx); arenaMarks(b, ph, A, b.t); arenaLog(A, 'windup', { atk: b.cur, wind: b.t, feint: false }); }
-        break;
-      case 'windup': b.vx = 0; if (b.t <= 0) arenaAttack(b, ph, A); break;
+        if (b.t <= 0 && X.rt > ph.quiet && this.jobs(X).length) { b.cur = ph.pattern[X.act++ % ph.pattern.length]; if (b.cur === 'roll' && Math.abs(dx) < 64) b.cur = 'rain'; b.attackN++; b.state = 'windup'; b.t = arenaWind(A, ph); if (Math.abs(dx) > 2) b.face = sign(dx); arenaMarks(b, ph, A, b.t); arenaLog(A, 'windup', { atk: b.cur, wind: b.t, feint: false }); }
+        break;   /* (2026-12-24: no pipe along the floor at somebody he is standing on: its warning was behind Kinan. Something falls instead, and a mark shows where) */
+      case 'windup': b.vx = 0; if (b.t <= 0) { if (b.cur === 'roll' && Math.abs(dx) < 40) { b.state = 'pace'; b.t = 40; } else arenaAttack(b, ph, A); } break;
       case 'recover': b.vx = 0; if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * slow); } break;
       case 'hurt': b.vx = 0; if (b.t <= 0) { b.state = 'pace'; b.t = Math.round(ph.rest * slow); } break;
       default: b.state = 'pace'; b.t = 30;
@@ -34857,6 +34933,7 @@ XF.seesaw = {
       pop(X.mid, f - 92, 'KAK! OUR BALL!', 70, '#ffd95a'); AudioSys.tone(820, 0.2, { type: 'sawtooth', vol: 0.06, slide: 300 }); arenaLog(A, 'takeback');
     }
     const main = X.birds[0]; b.x = main.x - b.w / 2; b.y = Math.max(-60, main.y - b.h); b.face = main.f;
+    if (X.toss > 0) { X.toss--; if (P.dead) X.toss = 0; else P.vx = sign(high - X.mid) * 2.6; }
     /* Kinan lands on the high end */
     const top = this.board(A, X, high), feet = P.y + P.h;
     if (!P.dead && b.state !== 'hurt' && P.vy > 0 && !P.onGround && Math.abs(pc - high) < 21 && feet >= top - 2 && feet <= top + 14 && P.prevBottom <= top + 7) {
@@ -34865,6 +34942,7 @@ XF.seesaw = {
       if (B.st === 'plate' && !soft && X.sit > 14) {   /* too early: up they go, and it all starts again */
         X.sit = 0; X.sat = 0; X.early = (X.early || 0) + 1; X.birds.forEach((q) => { if (q.st === 'sit' || q.st === 'land') { q.st = 'air'; for (let j = 0; j < 3; j++) part(q.x, q.y - 6, { vx: rand(-1.4, 1.4), vy: rand(-2, -0.4), g: 0.03, life: 44, size: 2, color: j ? '#1b1220' : '#3f63a8' }); } });
         X.ask = 80; pop(high, top - 26, 'YOU SCARED THEM! WAIT!', 66, '#ff8a8a'); AudioSys.tone(700, 0.2, { type: 'sawtooth', vol: 0.06, slide: 500 }); arenaLog(A, 'early');
+        X.toss = 18;   /* (2026-12-24, the play-through: he bounced on the end and scared them again and again) the plank throws him off, to the outer side: onto his feet, and he can wait */
       }
       P.vy = -4.6; SFX.spring(); if (X.ask <= 0) { X.ask = 80; pop(high, top - 26, B.st === 'plate' ? 'WAIT FOR ALL OF THEM!' : 'BOING! NOBODY ON IT YET', 60, '#9fe0ff'); }
     }
@@ -37252,9 +37330,9 @@ function smashKO(f) {
   f.hitBy = null; f.lastHit = -1;   /* that hit is used up: falling off by yourself later is nobody's knockout */
   SFX.lose(); shakeIt(6); flashScreen();
   const C = smash.cam;
-  sparks(clamp(f.x + f.w / 2, C.left + 4, C.left + W / C.z - 4), clamp(f.y, C.top + 4, C.top + H / C.z - 4), 24, ['#fff', '#f6c445', '#ff6fae']);
+  const bx = clamp(f.x + f.w / 2, C.left - PX / C.z + 4, C.left + (W + PX) / C.z - 4), by2 = clamp(f.y, C.top - (PY - PT) / C.z + 4, C.top + (Math.max(VH, H) - PY) / C.z - 4);   /* (where he left the picture; the picture is as big as the screen) */
+  sparks(bx, by2, 24, ['#fff', '#f6c445', '#ff6fae']);
   /* a real KO blast: a white ring bursts out of the blast edge (round-2 P13) */
-  const bx = clamp(f.x + f.w / 2, C.left + 4, C.left + W / C.z - 4), by2 = clamp(f.y, C.top + 4, C.top + H / C.z - 4);
   part(bx, by2, { vx: 0, vy: 0, life: 22, size: 3, type: 'ring', color: '#fff' });
   part(bx, by2, { vx: 0, vy: 0, life: 30, size: 5, type: 'ring', color: '#f6c445' });
   for (let n = 0; n < 14; n++) { const a = n / 14 * 6.284; part(bx, by2, { vx: Math.cos(a) * 2.8, vy: Math.sin(a) * 2.8, life: 24, size: 2, color: n % 2 ? '#fff' : '#ff6fae', glow: true }); }
@@ -37797,10 +37875,12 @@ function drawTraps() {
   }
 }
 function drawSuperFx() {
+  /* the ball and the truck start and end just past the arena: in a wider picture they come in from its edge, very fast, and never appear out of thin air */
+  const mid = AX() + GW / 2, past = PX / smash.cam.z + 30, from = (e, k) => { const d = Math.abs(e.x - mid) - GW / 2 - 4; return PX && d > 0 ? Math.sign(e.x - mid) * past * Math.min(1, d / (k - 10)) : 0; };
   for (const e of smash.fx) {
-    const sx = Math.round(e.x - camX), sy = Math.round(e.y);
+    const sx = Math.round(e.x + (e.kind === 'shad' ? from(e, 20) : e.kind === 'dad' ? from(e, 40) : 0) - camX), sy = Math.round(e.y);
     if (e.kind === 'shad') {   /* the wrecking ball on its chain */
-      ctx.strokeStyle = '#8f95ad'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(Math.round(AX() + W / 2 - camX), Math.round((smash.cam.top || 0) - 20)); ctx.lineTo(sx, sy); ctx.stroke();
+      ctx.strokeStyle = '#8f95ad'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(Math.round(mid - camX), Math.round((smash.cam.top || 0) - 20)); ctx.lineTo(sx, sy); ctx.stroke();
       ctx.fillStyle = '#2b2f45'; ctx.beginPath(); ctx.arc(sx, sy, 15, 0, 6.284); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(sx - 5, sy - 5, 5, 0, 6.284); ctx.fill();
     } else if (e.kind === 'mom') {   /* the cleaning tornado */
@@ -37831,6 +37911,7 @@ function drawSinkDanger() {
   for (let x = x0; x <= x1; x += 6) ctx.lineTo(x, top + Math.sin((x + camX) / 14 + frame / 12) * 2.5);
   ctx.lineTo(x1, bottom); ctx.closePath(); ctx.fill();
   ctx.globalAlpha = 1;
+  if (bottom > top + 120) { ctx.fillStyle = col[1]; ctx.fillRect(x0, top + 120, x1 - x0, bottom - top - 120); }   /* (deep down nothing shines through) */
   ctx.fillStyle = col[2];
   for (let x = x0 + ((frame >> 1) % 12); x <= x1; x += 24) ctx.fillRect(x, Math.round(top + Math.sin((x + camX) / 14 + frame / 12) * 2.5) - 1, 6, 2);   /* crests, foam or sprinkles */
   if (k.kind === 'mud' && frame % 9 === 0) part(C.left + rand(0, W / C.z), k.y + 4, { vx: 0, vy: -0.4, life: 22, size: 2, color: '#c49565', g: 0 });
@@ -37838,12 +37919,12 @@ function drawSinkDanger() {
 }
 function drawSmashBar() {
   /* along the TOP: the see-through buttons sit over the bottom corners on phones and tablets */
-  const S = smash, n = S.fighters.length, cw = Math.floor(W / n), y0 = 0;
-  ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(0, y0, W, 30);
+  const S = smash, n = S.fighters.length, xl = Math.max(0, PL - 6), cw = Math.floor((W - xl - Math.max(0, PR - 6)) / n), y0 = PT;   /* (under the top bar, clear of the notch) */
+  ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(0, 0, W, y0 + 30);
   ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(0, y0 + 30, W, 1);
   const mine = myFighter();
   S.fighters.forEach((f, k) => {
-    const x = k * cw, c = SMASH_CHARS[f.who];
+    const x = xl + k * cw, c = SMASH_CHARS[f.who];
     if (f === mine) { ctx.fillStyle = 'rgba(246,196,69,.10)'; ctx.fillRect(x, y0 + 1, cw, 29); }
     if (f.team) { ctx.fillStyle = TEAM_COLORS[f.team]; ctx.fillRect(x + 1, y0 + 1, cw - 2, 2); }
     const img = fighterImage(Object.assign({}, f, { vx: 0, onGround: true, anim: 0 }));
@@ -37877,21 +37958,28 @@ function drawOffscreen() {
   for (const f of S.fighters) {
     if (f.out || f.ko > 0 || f.x < -999) continue;
     const sx = (f.x + f.w / 2 - C.left) * z, sy = (f.y + f.h / 2 - C.top) * z;
-    if (sx >= 0 && sx <= W && sy >= 31 && sy <= H) continue;
-    const ax = clamp(sx, 10, W - 10), ay = clamp(sy, 42, H - 10), ang = Math.atan2(sy - ay, sx - ax);
+    if (sx >= 0 && sx <= W && sy >= PT + 31 && sy <= H) continue;
+    const ax = clamp(sx, PL + 10, W - PR - 10), ay = clamp(sy, PT + 42, H - 10), ang = Math.atan2(sy - ay, sx - ax);
     ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang);
     ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -6); ctx.lineTo(-5, 6); ctx.closePath();
     ctx.lineWidth = 2; ctx.strokeStyle = '#1b1220'; ctx.stroke();
     ctx.fillStyle = f.team ? TEAM_COLORS[f.team] : SMASH_CHARS[f.who].color; ctx.fill();
     ctx.restore();
-    const lx = clamp(ax - Math.cos(ang) * 14, 8, W - 8), ly = clamp(ay - Math.sin(ang) * 14 + 3, 40, H - 3);
+    const lx = clamp(ax - Math.cos(ang) * 14, 8, W - 8), ly = clamp(ay - Math.sin(ang) * 14 + 3, PT + 40, H - 3);
     ctx.font = 'bold 9px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
     ctx.fillStyle = '#1b1220'; ctx.fillText(f.name.charAt(0), lx + 1, ly + 1); ctx.fillStyle = '#fff'; ctx.fillText(f.name.charAt(0), lx, ly);
   }
 }
+/* a taller picture: a room's wall goes on up to the top of the screen from its first plain row (the darkest of three rows: a speck of light in one of them would be a line) */
+const SMASH_ROOMS = { room: 0, kitchen: 2, studio: 20, art: 0, dinner: 0 };
+function wallUp(y, row) {
+  ctx.drawImage(ctx.canvas, 0, y + row, W, 1, 0, 0, W, y);
+  ctx.globalCompositeOperation = 'darken'; for (const k of [3, 7]) ctx.drawImage(ctx.canvas, 0, y + row + k, W, 1, 0, 0, W, y); ctx.globalCompositeOperation = 'source-over';
+}
 /* a slower fight is drawn where everything is part of the way to its next step, so it moves smoothly instead of
    stopping every few frames (a jump of more than 40 pixels, like coming back in, is drawn as it is) */
-function drawSmash() {
+function drawSmash() { drawSmashSteps(); camX = smash.cam.left; camY = smash.cam.top; }
+function drawSmashSteps() {
   const S = smash, a = S.rate < 1 && S.camPrev && !paused && !(S.online && S.online.role === 'client') ? S.acc : null;
   if (a == null) { drawSmashNow(); return; }
   const keep = { f: S.fighters.map((f) => [f.x, f.y]), s: S.shots.map((s) => [s.x, s.y]), c: [S.cam.left, S.cam.top, S.cam.z] };
@@ -37905,18 +37993,26 @@ function drawSmash() {
   }
 }
 function drawSmashNow() {
+  const cam = smash.cam, z = cam.z;
+  smash.cam = { left: cam.left - PX / z, top: cam.top - PY / z, z: z };   /* what the whole screen shows: the camera's own view and more on every side */
+  try { drawSmashView(cam); } finally { smash.cam = cam; }
+}
+function drawSmashView(cam) {
   const S = smash, th = LV[L.i], C = S.cam, z = C.z;
   const shx = shake > 0.2 ? Math.round(rand(-shake, shake)) : 0;
   const shy = shake > 0.2 ? Math.round(rand(-shake, shake)) : 0;
   ctx.save();
   ctx.translate(shx, shy);
-  camX = C.left; camY = C.top;
-  drawSky(L.i, th);
-  const sink = L.sink ? Math.round(-C.top * 0.35) : 0;   /* far scenery sinks as a sinking stage's camera climbs */
+  camX = cam.left - PX; camY = cam.top;
+  const all = H; H = PY + GH; drawSky(L.i, th); H = all;
+  if (H > PY + GH) { ctx.fillStyle = th.sky[1]; ctx.fillRect(0, PY + GH, W, H - PY - GH); }
+  const sink = PY + (L.sink ? Math.round(-cam.top * 0.35) : 0);   /* far scenery sinks as a sinking stage's camera climbs */
   if (sink) { ctx.save(); ctx.translate(0, sink); }
   drawBackdrop(th, L.i);
   drawAtmosphere(th);
   if (sink) ctx.restore();
+  if (PY && !L.sink && SMASH_ROOMS[th.bg] != null) wallUp(PY, SMASH_ROOMS[th.bg]);
+  camX = C.left; camY = C.top;
   ctx.save();
   ctx.scale(z, z); ctx.translate(0, -C.top);
   viewW = W / z; viewH = H / z;
@@ -37945,19 +38041,19 @@ function drawSmashNow() {
   drawOffscreen();
   if (S.online && S.online.role === 'client' && S.state !== 'over' && S.lastSnap && frame - S.lastSnap > 45 && !NET.reconnect) {   /* the host's game is paused or in the background */
     const host = S.fighters[0], msg = 'Waiting for ' + (host ? host.name : 'the host') + '\'s game…';
-    ctx.fillStyle = 'rgba(10,11,24,.82)'; ctx.fillRect(W / 2 - 112, 64, 224, 26);
-    ctx.font = 'bold 11px "Pixelify Sans",monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#f6c445'; ctx.fillText(msg, W / 2, 81);
+    ctx.fillStyle = 'rgba(10,11,24,.82)'; ctx.fillRect(W / 2 - 112, PY + 64, 224, 26);
+    ctx.font = 'bold 11px "Pixelify Sans",monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#f6c445'; ctx.fillText(msg, W / 2, PY + 81);
   }
   if (S.state === 'countdown') {
     const n = Math.ceil(S.count / 50), label = n > 0 ? String(n) : 'FIGHT!';
     ctx.font = 'bold 30px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#1b1220'; ctx.fillText(label, W / 2 + 2, 112);
-    ctx.fillStyle = '#f6c445'; ctx.fillText(label, W / 2, 110);
+    ctx.fillStyle = '#1b1220'; ctx.fillText(label, W / 2 + 2, PY + 112);
+    ctx.fillStyle = '#f6c445'; ctx.fillText(label, W / 2, PY + 110);
   } else if (S.state === 'over' && (S.winner >= 0 || S.winTeam)) {
     const name = S.winTeam ? TEAM_NAMES[S.winTeam].toUpperCase() + ' TEAM WINS!' : S.fighters[S.winner].name.toUpperCase() + ' WINS!';
     ctx.font = 'bold 24px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#1b1220'; ctx.fillText(name, W / 2 + 2, 112);
-    ctx.fillStyle = S.winTeam ? TEAM_COLORS[S.winTeam] : '#f6c445'; ctx.fillText(name, W / 2, 110);
+    ctx.fillStyle = '#1b1220'; ctx.fillText(name, W / 2 + 2, PY + 112);
+    ctx.fillStyle = S.winTeam ? TEAM_COLORS[S.winTeam] : '#f6c445'; ctx.fillText(name, W / 2, PY + 110);
   }
 }
 /* ---- screens ---- */
@@ -38764,12 +38860,12 @@ function kartPaint(tr) {
   return { full: full, half: half, out: out, canvas: c, size: KS };
 }
 /* ---- the view on the horizon: one strip that wraps all the way around (turning 360 degrees scrolls it once) ---- */
-const KSKY_W = 1680;
+const KSKY_W = 1680, KSKY_UP = 80;   /* KSKY_UP: rows above the old picture, for a taller screen: the tops of the hotel's towers and of the cake volcano */
 function kartSky(tr) {
   const th = KART_THEMES[tr.theme], h = K7.hy, w = KSKY_W, rnd = kSeed(tr.name.length * 131 + 5);
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const x = c.getContext('2d');
-  const grad = (a, b) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, w, h); };
+  const c = document.createElement('canvas'); c.width = w; c.height = h + KSKY_UP;
+  const x = c.getContext('2d'); x.translate(0, KSKY_UP);
+  const grad = (a, b) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); c.high = a; x.fillStyle = g; x.fillRect(0, -KSKY_UP, w, h + KSKY_UP); };
   const rect = (col, x0, y0, ww, hh) => { x.fillStyle = col; x.fillRect(Math.round(x0), Math.round(y0), Math.round(ww), Math.round(hh)); };
   const sky = th.sky;
   if (sky === 'bedroom') {
@@ -39664,7 +39760,7 @@ function kartPartsStep() {
 /* ---- drawing the race ---- */
 let kBuf = null;   /* the floor picture, redrawn every frame */
 function kartFloor() {
-  const K = kart, c = K.cam, hy = K7.hy, rows = H - hy, f = K7.f;
+  const K = kart, c = K.cam, hy = K7.hy + PY, rows = H - hy, f = K7.f;
   if (!kBuf || kBuf.w !== W || kBuf.h !== rows) {
     const cv = document.createElement('canvas'); cv.width = W; cv.height = rows;
     const x = cv.getContext('2d'), img = x.createImageData(W, rows);
@@ -39703,7 +39799,7 @@ function kProj(x, y, z) {
   const d = rx * ca + ry * sa;
   if (d < 8) return null;
   const s = K7.f / d;
-  return { x: W / 2 + (-rx * sa + ry * ca) * s, y: K7.hy + (c.h - (z || 0)) * s, s: s, d: d };
+  return { x: W / 2 + (-rx * sa + ry * ca) * s, y: K7.hy + PY + (c.h - (z || 0)) * s, s: s, d: d };
 }
 let kGiftImg = null;
 function kartGiftSprite() {
@@ -39814,6 +39910,8 @@ function drawKartItemIcon(it, x, y) {
 function drawKartHud() {
   const K = kart, me = kartMe();
   if (!me) return;
+  const xl = Math.max(0, PL - 6), xr = Math.max(0, PR - 6);   /* everything stands under the top bar, clear of the notch */
+  ctx.save(); ctx.translate(xl, PT);
   /* lap and time, top left */
   kText('LAP ' + me.lap + '/' + K.laps, 8, 18, 14, '#f4f1e8');
   kText(kTime(me.done ? me.finishT : K.raceT), 8, 32, 10, '#c9c4bb');
@@ -39824,10 +39922,11 @@ function drawKartHud() {
   ctx.fillStyle = 'rgba(10,11,24,.7)'; ctx.fillRect(8, 56, 64, 8);
   ctx.fillStyle = full ? (Math.floor(K.t / 8) % 2 ? '#f6c445' : '#fff3b0') : KART_DRIVERS[me.who].color; ctx.fillRect(9, 57, Math.round(62 * me.meter / 100), 6);
   kText(full ? '★ ' + KART_SPECIALS[me.who].name.toUpperCase() : 'SPECIAL', 8, 74, 8, full ? '#f6c445' : '#c9c4bb');
+  ctx.translate(-xl, 0);
   if (K.itemNote && K.itemNote.t > 0) { K.itemNote.t--; ctx.font = 'bold 9px "Pixelify Sans",monospace'; kText(K.itemNote.text, W / 2, 50, 9, '#fff3b0', 'center'); }
   /* place, top right */
   const suf = ['st', 'nd', 'rd', 'th', 'th'][me.place - 1] || 'th', pc = ['#f6c445', '#dfe3e8', '#e09a5a', '#f4f1e8', '#f4f1e8'][me.place - 1] || '#f4f1e8';
-  kText(String(me.place), W - 34, 34, 30, pc, 'right'); kText(suf, W - 32, 22, 12, pc, 'left');
+  kText(String(me.place), W - xr - 34, 34, 30, pc, 'right'); kText(suf, W - xr - 32, 22, 12, pc, 'left');
   /* the item box, top middle */
   if (K.state !== 'countdown') {
     const bx = W / 2 - 17, by = 4;
@@ -39837,13 +39936,14 @@ function drawKartHud() {
     else if (me.item) drawKartItemIcon(me.item, W / 2, by + 18);
   }
   /* the little map, right side */
-  const mp = K.map, mx = W - mp.c.width - 4, my = 44;
+  const mp = K.map, mx = W - xr - mp.c.width - 4, my = 44;
   ctx.globalAlpha = 0.9; ctx.drawImage(mp.c, mx, my); ctx.globalAlpha = 1;
   K.karts.slice().sort((a, b) => (a === me) - (b === me)).forEach((k) => {
     const px = mx + k.x * mp.sc + mp.ox, py = my + k.y * mp.sc + mp.oy, r = k === me ? 3.4 : 2.4;
     ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(px, py, r + 1, 0, 6.284); ctx.fill();
     ctx.fillStyle = KART_DRIVERS[k.who].color; ctx.beginPath(); ctx.arc(px, py, r, 0, 6.284); ctx.fill();
   });
+  ctx.translate(0, PY - PT);
   /* the countdown: three birthday candles light up, then GO */
   if (K.state === 'countdown') {
     const lit = K.count <= 60 ? 3 : K.count <= 120 ? 2 : K.count <= 180 ? 1 : 0;
@@ -39864,11 +39964,14 @@ function drawKartHud() {
   }
   if (K.msg) kText(K.msg.text, W / 2, 120, K.msg.text.length > 8 ? 26 : 34, K.msg.col, 'center');
   else if (me.wrongT > 60 && Math.floor(K.t / 20) % 2) kText('WRONG WAY ↩', W / 2, 120, 22, '#ff6b6b', 'center');
+  ctx.restore();
 }
 function drawKart() {
   const K = kart, c = K.cam;
   const off = ((c.a / (Math.PI * 2)) * KSKY_W % KSKY_W + KSKY_W) % KSKY_W;
-  ctx.drawImage(K.sky, -off, 0); ctx.drawImage(K.sky, KSKY_W - off, 0);
+  if (PY > KSKY_UP) { ctx.fillStyle = K.sky.high; ctx.fillRect(0, 0, W, PY); }
+  ctx.drawImage(K.sky, -off, PY - KSKY_UP); ctx.drawImage(K.sky, KSKY_W - off, PY - KSKY_UP);
+  if (PY > KSKY_UP) { const g = ctx.createLinearGradient(0, 0, 0, PY); g.addColorStop(0, 'rgba(8,10,28,.45)'); g.addColorStop(1, 'rgba(8,10,28,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, PY); }   /* (held upright: a deeper sky up high) */
   kartFloor();
   drawKartScene();
   drawVignette();
@@ -41855,7 +41958,7 @@ function bindChat() {
    ============================================================ */
 function ensureAudio() {
   AudioSys.init();
-  if (!running && !Music.name) Music.play('title');
+  if (!running && !Music.name && !xfilm) Music.play('title');   /* (a film has its own music) */
 }
 window.addEventListener('pointerdown', ensureAudio, { passive: true });
 /* iPhone/iPad only let a finger-up or click start sound, so retry on those too */
@@ -42429,7 +42532,7 @@ window.__k11 = window.__k11DevOnly() ? {
     for (const n of Object.keys(X_FOE_BACK)) { const im = s2FoeImg(n), bk = xFoeBack(n); out.push([n, !!bk, bk.width === im.width && bk.height === im.height]); put(im, 6); put(bk, 6 + 32 * z); x += 17 * z; } return out; },
   turnOf: (o, x, face, show) => xTurn(o, x, face, show),
   foeRefs: () => foes,
-  audioInfo: () => ({ on: AudioSys.on, band: AudioSys.music ? AudioSys.music.gain.value : null, vol: { music: progress.vol.music, sfx: progress.vol.sfx, vo: progress.vol.vo },
+  audioInfo: () => ({ song: Music.name || null, on: AudioSys.on, band: AudioSys.music ? AudioSys.music.gain.value : null, vol: { music: progress.vol.music, sfx: progress.vol.sfx, vo: progress.vol.vo },
     narration: progress.deviceVoice === true, deviceVoice: progress.deviceVoice === true, captions: progress.captions !== false,
     clips: VO.clips ? Object.keys(VO.clips).length : 0, tts: !!window.speechSynthesis }),
   audioCue: (k) => { if (SFX[k]) SFX[k](); return { caption: $('#captions') && !$('#captions').hidden ? $('#captions').textContent : null }; },
@@ -42732,7 +42835,9 @@ window.__k11 = window.__k11DevOnly() ? {
     }
     return L.up | 0;
   },
+  fit: () => ({ w: VW, h: VH, x: PX, y: PY, top: PT }),   /* the picture's size, and where Family Brawl's or the race's old 432 x 240 window stands in it */
   probe: () => {
+    if (!P) return null;   /* (a fight or a race) */
     const rows = [];
     const tx = Math.floor(P.x / T), ty = Math.floor(P.y / T);
     for (let y = ty - 5; y <= ty + 3; y++) {
