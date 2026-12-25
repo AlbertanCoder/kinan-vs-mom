@@ -50,6 +50,7 @@ test('the world maps change with the look, and the original maps come back witho
   await page.evaluate(() => (document.querySelector('#startBtn') as HTMLButtonElement).click()); await page.waitForFunction(() => (window as unknown as { KINAN?: Map1 }).KINAN?.state().world === 1);
   const all = () => page.evaluate(() => (window as unknown as { KINAN: Map1 }).KINAN.full()), looked = () => page.evaluate(() => (window as unknown as { KINAN: Map1 }).KINAN.looked());
   const press = () => page.evaluate(() => (document.querySelector('#lookSet [aria-checked="false"]') as HTMLButtonElement).click());
+  let was = ''; await expect.poll(async () => { const now = await page.evaluate(() => JSON.stringify((window as unknown as { KINAN: { worlds: () => { stops: { st: string }[] }[] } }).KINAN.worlds().map((w) => w.stops.map((q) => q.st)))), same = now === was; was = now; return same; }, { intervals: [600] }).toBe(true);   /* his progress is on the map (its stops change colour a moment after it opens) */
   expect(await looked()).toBe(false); const old = await all(); await press(); await expect.poll(looked).toBe(true); const neu = await all();
   const names = await page.evaluate(() => (window as unknown as { KINAN: Map1 }).KINAN.W.map((w) => (w.bonus ? 'bonus' : String(w.n))));
   neu.forEach((p, i) => { if (names[i] !== 'bonus') expect(p === old[i], `map ${names[i]}`).toBe(false); });
