@@ -20948,8 +20948,9 @@ function drawPlayer() {
   ctx.scale(scaleX, scaleY);
   ctx.translate(-8, -18);
   /* Christmas: he turns around like everybody else there, narrow for a moment like a paper figure (Shad, 2026-12-24: "That paper feeling, I think we can do."). Only the picture: he moves, jumps and kicks as before */
-  const tn = isXmas(L.levelId) ? xTurn(P, P.x + P.w / 2, P.face, false) : null, tk = tn && !s2face && !kpose && !P.slam && !P.dead && tn.k < 1 ? tn : null;
-  if (tk) { const k = Math.round(tk.k * 16) / 16; window.__k11Draw.turn = k; ctx.translate(8 - 8 * k, 0); ctx.scale(k, 1); }
+  const tn = flatOn() ? xTurn(P, P.x + P.w / 2, P.face, false) : null, tk = tn && !s2face && !kpose && !P.slam && !P.dead && tn.k < 1 ? tn : null;
+  const thin = !!tk && tk.k < PAPER_THIN && paperOn(); if (thin) { window.__k11Draw.turn = tk.k; window.__k11Draw.belt = beltOf(beltRank()).color; window.__k11Draw.kick = null; paperEdge(8, -1, 19); ctx.restore(); ctx.globalAlpha = 1; xPowerBar(sx, sy); return; }
+  if (tk) { const k = paperOn() ? tk.k : Math.round(tk.k * 16) / 16; window.__k11Draw.turn = k; ctx.translate(8 - 8 * k, 0); ctx.scale(k, 1); }
   if ((s2face || (tk ? tk.face : P.face)) < 0) { ctx.translate(16, 0); ctx.scale(-1, 1); }
   if (xcrawl) {
     ctx.drawImage(outlined(img), -8, 1); const b = beltOf(beltRank()); window.__k11Draw.belt = b.color; window.__k11Draw.crawl = 1; window.__k11Draw.kick = null;
@@ -20957,7 +20958,7 @@ function drawPlayer() {
     ctx.translate(3, 7); ctx.scale(1, 0.6); drawKinanHat(0, 0, progress.hat); if (P.toque) xToque(8, 1, 0.8, 1); if (P.hat) { ctx.fillStyle = '#f6c445'; ctx.fillRect(2, -4, 12, 3); ctx.fillRect(0, -2, 16, 2); }
     ctx.restore(); ctx.globalAlpha = 1; xPowerBar(sx, sy); return;
   }
-  if (L && isXmas(L.levelId)) { if (img === KS.kStand && walking && P.skid <= 3) img = xStep(KS.kWalk, img, Math.floor(P.anim) + 1); img = xLive(img); }
+  if (flatOn()) { if (img === KS.kStand && walking && P.skid <= 3) img = xStep(KS.kWalk, img, Math.floor(P.anim) + 1); img = xLive(img); }
   ctx.drawImage(outlined(img), -1, -1);   /* a dark outline so he stands out from busy rooms */
   drawBeltOn(ctx, beltRank());   /* taekwondo: his belt, tied at the waist (the colour he has earned) */
   if (P.kickT > 0) drawKickSwoosh(ctx, KICK_F - P.kickT);
@@ -20991,7 +20992,7 @@ function drawPets() {
     ctx.fillStyle = 'rgba(0,0,0,.22)';
     ctx.beginPath(); ctx.ellipse(sx + 6, sy + 9, 5, 1.6, 0, 0, 6.284); ctx.fill();
     ctx.globalAlpha = 0.95;
-    drawSprite(PET_SPRITES[c.id], sx - 1, sy - 1, c.face || 1);
+    if (paperOn()) xTurnSprite(xTurn(c, c.x + 6, c.face || 1, false), PET_SPRITES[c.id], sx - 1, sy - 1); else drawSprite(PET_SPRITES[c.id], sx - 1, sy - 1, c.face || 1);
     ctx.globalAlpha = 1;
   });
   pets.dogs.forEach((d) => {
@@ -20999,7 +21000,7 @@ function drawPets() {
     const sx = Math.round(d.x - camX) + (d.s2climb ? (Math.floor(frame / 6) % 2 ? 1 : -1) : 0), sy = Math.round(d.y) + (d.s2swim ? Math.round(Math.sin(frame / 8) * 1.5) : 0);
     ctx.fillStyle = 'rgba(0,0,0,.22)';
     ctx.beginPath(); ctx.ellipse(sx + 7, sy + 10, 6, 1.8, 0, 0, 6.284); ctx.fill();
-    drawSprite(PET_SPRITES[d.id], sx - 1, sy - 1, d.face || 1);
+    if (paperOn()) xTurnSprite(xTurn(d, d.x + 7, d.face || 1, false), PET_SPRITES[d.id], sx - 1, sy - 1); else drawSprite(PET_SPRITES[d.id], sx - 1, sy - 1, d.face || 1);
     if (d.dash) { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(sx + 2, sy - 2, 4, 1); }
   });
 }
@@ -21009,7 +21010,7 @@ function drawHelpers() {
     ctx.fillStyle = 'rgba(0,0,0,.20)';
     ctx.beginPath(); ctx.ellipse(Math.round(dad.x - camX) + 6, dad.y + 18, 6, 2, 0, 0, 6.284); ctx.fill();
     const dface = dad.state === 'out' ? -(dad.dir || 1) : (dad.vac > 0 ? dad.face : (dad.dir || 1));   /* fixes run 2: one who leapt in from the right faces left */
-    if (isXmas(L.levelId)) xTurnSprite(xTurn(dad, dad.x + 6, dface, dad.state !== 'act'), dad.state === 'act' ? img : dad.mom ? xStep(SP.mWalk, SP.mStand, Math.floor(frame / 7)) : xStep(SP.dWalk, SP.dStand, Math.floor(frame / 7)), dad.x - camX - 2, dad.y); else drawSprite(img, dad.x - camX - 2, dad.y, dface);
+    if (flatOn()) xTurnSprite(xTurn(dad, dad.x + 6, dface, dad.state !== 'act'), dad.state === 'act' ? img : dad.mom ? xStep(SP.mWalk, SP.mStand, Math.floor(frame / 7)) : xStep(SP.dWalk, SP.dStand, Math.floor(frame / 7)), dad.x - camX - 2, dad.y); else drawSprite(img, dad.x - camX - 2, dad.y, dface);
     if (dad.vac > 0) {
       /* the hydro vac hose: a grey tube from Dad's hands, nozzle pointing where he faces */
       const hx = Math.round(dad.x - camX + (dface > 0 ? dad.w : 0)), hy = Math.round(dad.y + 9);
@@ -21026,7 +21027,7 @@ function drawHelpers() {
     const img = bro.state === 'jump' ? SP.sJump : (bro.state !== 'act' && Math.floor(frame / 14) % 2 ? SP.sWalk : SP.sStand);
     ctx.fillStyle = 'rgba(0,0,0,.20)';
     ctx.beginPath(); ctx.ellipse(Math.round(bro.x - camX) + 6, bro.y + 18, 6, 2, 0, 0, 6.284); ctx.fill();
-    { const bf = bro.state === 'out' ? -(bro.dir || 1) : (bro.dir || 1); if (isXmas(L.levelId)) xTurnSprite(xTurn(bro, bro.x + 6, bf, bro.state !== 'act' && bro.state !== 'jump'), bro.state === 'act' || bro.state === 'jump' ? img : xStep(SP.sWalk, SP.sStand, Math.floor(frame / 7)), bro.x - camX - 2, bro.y); else drawSprite(img, bro.x - camX - 2, bro.y, bf); }
+    { const bf = bro.state === 'out' ? -(bro.dir || 1) : (bro.dir || 1); if (flatOn()) xTurnSprite(xTurn(bro, bro.x + 6, bf, bro.state !== 'act' && bro.state !== 'jump'), bro.state === 'act' || bro.state === 'jump' ? img : xStep(SP.sWalk, SP.sStand, Math.floor(frame / 7)), bro.x - camX - 2, bro.y); else drawSprite(img, bro.x - camX - 2, bro.y, bf); }
     if (bro.state === 'jump' || (bro.state === 'act' && bro.t < 25)) {
       ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👊', bro.x - camX + 16, bro.y + (bro.state === 'jump' ? 2 : 16));
     }
@@ -21035,7 +21036,7 @@ function drawHelpers() {
     const walking = Math.abs(a.vx) > 0.2 && a.onGround;
     ctx.fillStyle = 'rgba(0,0,0,.20)';
     ctx.beginPath(); ctx.ellipse(Math.round(a.x - camX) + 6, a.y + a.h, 6, 2, 0, 0, 6.284); ctx.fill();
-    { const im = walking && Math.floor(frame / 14) % 2 ? SP.cWalk : SP.cStand, af = a.vx < 0 ? -1 : 1; if (isXmas(L.levelId)) xTurnSprite(xTurn(a, a.x + 6, af, walking), walking ? xStep(SP.cWalk, SP.cStand, Math.floor(frame / 7)) : im, a.x - camX - 2, a.y); else drawSprite(im, a.x - camX - 2, a.y, af); }
+    { const im = walking && Math.floor(frame / 14) % 2 ? SP.cWalk : SP.cStand, af = a.vx < 0 ? -1 : 1; if (flatOn()) xTurnSprite(xTurn(a, a.x + 6, af, walking), walking ? xStep(SP.cWalk, SP.cStand, Math.floor(frame / 7)) : im, a.x - camX - 2, a.y); else drawSprite(im, a.x - camX - 2, a.y, af); }
   }
 }
 /* ============================================================
@@ -21055,7 +21056,7 @@ function drawFoe(f) {
   ctx.globalAlpha = Math.max(0, alpha);
   ctx.translate(sx + (w >> 1), sy + h);
   if (scale !== 1) ctx.scale(scale, scale);
-  const tn = X_FOE_BACK[f.def.kind] && f.alive && !f.mini && isXmas(L.levelId) ? xTurn(f, f.x + w / 2, f.face) : null;
+  const tn = !f.alive || f.mini ? null : isXmas(L.levelId) ? (X_FOE_BACK[f.def.kind] ? xTurn(f, f.x + w / 2, f.face) : null) : paperOn() ? xTurn(f, f.x + w / 2, f.face, false) : null;
   if ((tn ? tn.face : f.face) < 0) ctx.scale(-1, 1);
   if (tn && tn.k < 1) ctx.scale(tn.k, 1);
   xBehind = !!(tn && tn.back);
@@ -21499,6 +21500,7 @@ function drawFoe(f) {
       eye(2, 3, 2); eye(w - 4, 3, 2);
   }
   ctx.restore();
+  if (tn && tn.k < PAPER_THIN && paperOn()) paperEdge(sx + (w >> 1), sy, h, true);
   if (f.def.scan && f.alive && !(f.dizzy > 0)) {   /* World 9: the scan beam, a soft cone down to the floor (orange once it has scanned Kinan) */
     const bx = sx + w / 2, by = sy + h - 1, lk = f.lock > 0;
     ctx.fillStyle = lk ? 'rgba(246,162,60,.22)' : 'rgba(111,224,255,.18)';
@@ -21776,7 +21778,7 @@ function drawArena() {
   ctx.fillStyle = 'rgba(0,0,0,.3)';
   if (A.K.xf !== 'bread' || (b.state === 'friend' && !A.xf.gone)) { ctx.beginPath(); ctx.ellipse(bcx, A.floorY - 1, b.w * 0.8, 3, 0, 0, 6.284); ctx.fill(); }
   const walking = Math.abs(b.vx) > 0.2 && b.state !== 'charge';
-  const img = walking && isXmas(L.levelId) ? xStep(walk, stand, Math.floor(frame / 8)) : walking && Math.floor(frame / 12) % 2 ? walk : stand;
+  const img = walking && flatOn() ? xStep(walk, stand, Math.floor(frame / 8)) : walking && Math.floor(frame / 12) % 2 ? walk : stand;
   const tired = b.state === 'tired' || b.state === 'dizzy';
   let sqX = 1, sqY = 1, ox = 0;
   if (b.state === 'windup') { sqY = 0.93; sqX = 1.05; ox = frame % 6 < 3 ? -1 : 1; }
@@ -21790,14 +21792,14 @@ function drawArena() {
     ctx.drawImage(img, -img.width * 0.8, -img.height * 0.8, img.width * 1.6, img.height * 1.6);
     ctx.restore();
   } else if (K.draw) {
-    const tn = X_DRAWN_BACK[K.xface || K.draw] ? xBossTurn(A, b) : null, f0 = b.face; if (tn) { xBehind = tn.back; b.face = tn.face; }
+    const tn = X_DRAWN_BACK[K.xface || K.draw] ? xBossTurn(A, b) : paperOn() && !PAPER_STILL[K.draw] ? xTurn(b, b.x + b.w / 2, b.face, false, PAPER_BIG) : null, f0 = b.face; if (tn) { xBehind = tn.back; b.face = tn.face; }
     drawArenaDrawn(A, b, bsx + ox, tn ? sqX * tn.k : sqX, sqY); xBehind = false; b.face = f0;
     if (K.xnose) xNose(bcx + ox, bottom - K.h * sqY, b.face);   /* the moose who says he is a reindeer */
     if (K.xhat && b.state !== 'charge') xToque(bcx + ox, bottom - 41 * sqY, 1.1, tn ? tn.face : b.face, tn ? tn.k : 1);   /* Santa Claws */   /* B2: the moose, Bronco, the conductor */
   } else {
     const tn = xBossTurn(A, b), im2 = tn && tn.back ? xBackOf(img) : tn ? xLive(img) : img;
     const r = drawArenaSprite(im2, bcx + ox, bottom, tn ? tn.face : b.face, K.scale, tn ? sqX * tn.k : sqX, sqY);
-    const hand = bcx + b.face * (r.w * 0.42);
+    const hand = bcx + (tn && paperOn() ? tn.face : b.face) * (r.w * 0.42);
     /* their props */
     if (K.xhat) { const hs = K.scale || 1; ctx.save(); const hf = tn ? tn.face : b.face; ctx.translate(Math.round(bcx + ox - hf * hs), Math.round(r.y + 1.2 * hs * sqY)); ctx.scale(tn ? sqX * tn.k : sqX, sqY); xToque(0, 0, 0.8 * hs, hf); ctx.restore(); }   /* on the brow, as big as he is, and squashed with him: never over the eyes */
     if (A.kind === 'mom' && (!A.xf || b.state === 'windup')) {   /* the laundry basket: raised over her head while she winds up */
@@ -22511,7 +22513,7 @@ function drawArenaFirewall(A, b, bsx) {
   /* Glitchy: inside the cube, or (once it opens) hiding behind Kinan and shaking */
   if (open && typeof P === 'object' && P) {
     const gx = X(P.x + P.w / 2 - (P.face || 1) * 11) + (frame % 4 < 2 ? 1 : -1);
-    drawBig(SP.glitchyStand, gx, Math.round(P.y + P.h), P.face || 1, 1);
+    if (paperOn()) { const tn = xTurn(A.glK || (A.glK = {}), P.x, P.face || 1, false); ctx.save(); ctx.translate(gx, 0); ctx.scale(tn.k, 1); drawBig(SP.glitchyStand, 0, Math.round(P.y + P.h), tn.face, 1); ctx.restore(); } else drawBig(SP.glitchyStand, gx, Math.round(P.y + P.h), P.face || 1, 1);
     for (let k = 0; k < 4; k++) {   /* the trail of memory gifts he left, twinkling across the stage */
       const gx2 = X((A.gateL + 3) * T + k * 26), gy = fy - 34 - (k % 2) * 8 + Math.round(Math.sin(frame / 12 + k) * 2);
       ctx.fillStyle = '#ff6fae'; ctx.fillRect(gx2, gy, 7, 6); ctx.fillStyle = '#f6c445'; ctx.fillRect(gx2 + 3, gy, 1, 6); ctx.fillRect(gx2, gy + 2, 7, 1);
@@ -22761,7 +22763,7 @@ function drawArenaW11(A, cx, top) {
     }
     if (K.task === 'baby' && X.baby && A.tries > 0) {   /* the lost baby: on its rock, on Kinan's head, or home with mama */
       const bb = X.baby, x = sx(bb.x), hop = X.carry ? 0 : Math.round(Math.abs(Math.sin(frame / 12)) * 1.5), y = Math.round(bb.y) - hop;
-      ctx.save(); ctx.translate(x, y); if ((bb.face || 1) < 0) ctx.scale(-1, 1);
+      ctx.save(); ctx.translate(x, y); { const tn = paperOn() ? xTurn(bb, bb.x, bb.face || 1, false) : null; if (tn) ctx.scale(tn.k * tn.face, 1); else if ((bb.face || 1) < 0) ctx.scale(-1, 1); }
       R(-6, -9, 12, 8, '#7fcf5a'); R(-6, -2, 3, 2, '#5aa84a'); R(3, -2, 3, 2, '#5aa84a'); R(-9, -6, 4, 3, '#7fcf5a'); R(-10, -5, 2, 2, '#5aa84a');
       R(-3, -1, 6, 2, '#d8f0a0'); R(-2, -8, 2, 2, '#ff8a3d'); R(2, -6, 2, 2, '#ff8a3d');
       R(2, -15, 8, 8, '#7fcf5a'); R(3, -14, 6, 2, '#9ae070'); R(5, -13, 3, 3, '#ffffff'); R(6, -12, 2, 2, '#1b1220'); R(7, -9, 3, 1, '#d8342c');
@@ -22910,6 +22912,10 @@ function w10DrawGrans(A) {
   for (const id of ['ol', 'ed']) w10DrawGran(A, S.grans[id], X, fy);
 }
 function w10DrawGran(A, g, X, fy) {
+  if (!paperOn()) { w10DrawGranAt(A, g, X, fy, 1); return; }
+  const tn = xTurn(g, g.x + g.w / 2, g.face, false, PAPER_BIG), f0 = g.face; g.face = tn.face; w10DrawGranAt(A, g, X, fy, tn.k); g.face = f0;
+}
+function w10DrawGranAt(A, g, X, fy, k) {
   const ed = g.id === 'ed', st = ed ? SP.ghStand : SP.goStand, wk = ed ? SP.ghWalk : SP.goWalk, cxg = X(g.x + g.w / 2), S = A.w10;
   if (g.st === 'sit' || g.st === 'tired') {   /* sitting down (on the blanket, or puffing on the grass) */
     w10DrawSitting(st, cxg, fy - 3, g.face, 1.6, 12);
@@ -22923,11 +22929,11 @@ function w10DrawGran(A, g, X, fy) {
   }
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(cxg, fy - 1, 12, 3, 0, 0, 6.284); ctx.fill();
   const walking = Math.abs(g.vx) > 0.2, img = walking && Math.floor(frame / 12) % 2 ? wk : st;
-  let sqX = 1, sqY = 1, ox = 0;
-  if (g.st === 'windup') { sqY = 0.95; sqX = 1.04; ox = frame % 6 < 3 ? -1 : 1; }
+  let sqX = k, sqY = 1, ox = 0;
+  if (g.st === 'windup') { sqY = 0.95; sqX = 1.04 * k; ox = frame % 6 < 3 ? -1 : 1; }
   if (g.st === 'hug') sqY = 1 + Math.abs(Math.sin(frame / 8)) * 0.05;
   drawArenaSprite(img, cxg + ox, fy, g.face, 1.6, sqX, sqY);
-  const hand = cxg + g.face * 11, move = S.haz.find((H) => H.who === g.id && H.st === 'tell');
+  const hand = cxg + Math.round(g.face * 11 * k), move = S.haz.find((H) => H.who === g.id && H.st === 'tell');
   if (!ed) {   /* GRANDMA (ONION LAKE)'s cane: in her hand, up over her head while she aims it, gone while it flies */
     const flying = S.haz.some((H) => H.kind === 'cane' && H.st === 'go');
     if (move && move.kind === 'cane') { glowDisc(cxg, fy - 38, 12, 'rgba(255,207,138,.8)', 0.8); ctx.fillStyle = '#6b3f18'; ctx.fillRect(cxg - 10, fy - 39, 20, 2); ctx.fillRect(cxg + (g.face > 0 ? 8 : -10), fy - 43, 2, 5); }
@@ -28952,7 +28958,7 @@ function drawTwists11(cx, k0, k1) {   /* in the level, before the foes and Kinan
         ctx.fillStyle = '#6f4a26'; ctx.beginPath(); ctx.ellipse(x, y + 1, 13, 4, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#a8703a'; for (let q = -11; q <= 11; q += 4) ctx.fillRect(x + q, y - 2 + (q & 4), 5, 1);
         ctx.fillStyle = '#f4f1e8'; ctx.beginPath(); ctx.ellipse(x - 10, y - 1, 3, 4, 0, 0, 6.284); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 11, y - 1, 3, 4, 0, 0, 6.284); ctx.fill(); ctx.fillStyle = '#ff8a3d'; ctx.fillRect(x - 11, y - 2, 2, 1); ctx.fillRect(x + 10, y - 2, 2, 1);
       }
-      ctx.save(); ctx.translate(x, y); if (bb.face < 0) ctx.scale(-1, 1);
+      ctx.save(); ctx.translate(x, y); { const tn = paperOn() ? xTurn(bb, bb.x, bb.face, false) : null; if (tn) ctx.scale(tn.k * tn.face, 1); else if (bb.face < 0) ctx.scale(-1, 1); }
       ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(-6, hop - 1, 12, 2);
       F(-6, -9, 12, 8, '#7fcf5a'); F(-6, -2, 3, 2, '#5aa84a'); F(3, -2, 3, 2, '#5aa84a'); F(-9, -6, 4, 3, '#7fcf5a'); F(-10, -5, 2, 2, '#5aa84a');
       F(-3, -1, 6, 2, '#d8f0a0'); F(-2, -8, 2, 2, '#ff8a3d'); F(2, -6, 2, 2, '#ff8a3d');
@@ -30274,13 +30280,26 @@ const xFoeBack = (kind) => xFoeBackC[kind] || (X_FOE_BACK[kind] && (xFoeBackC[ki
 const X_DRAWN_BACK = { king: 1, xelves: 1, xwizard: 1 };   /* bosses drawn by hand who have a back too */
 const xTurnC = new WeakMap();
 const X_TURN = 10;
-/* o: whoever it is; x: his middle; face: where he looks; show: false = always the face (he talks, winds up, is a friend now) */
-function xTurn(o, x, face, show) {
+/* THE PAPER TURN IN WORLDS 1 TO 15 (2026-12-25, Shad: "when he turns the other direction you don't see him spin as a flat paper like character, Kinan and all
+   the characters are supposed to be like that"). The new look only (paperOn), and only the picture: whoever turns goes round like a cut-out figure, right down
+   to the edge of the paper, a bit slower than at Christmas so that you see it. Everybody: Kinan, family, pets, monsters, bosses. Turning back halfway goes
+   back from where he is, so quick taps left and right never jump */
+const PAPER_TURN = 14, PAPER_BIG = 18, PAPER_EDGE = 0.12, PAPER_THIN = 0.16, PAPER_STILL = { coreguard: 1, firewall: 1 };   /* (the core guardian is a wall with a gap to go through: it stands still) */
+const paperOn = () => !!(L && L.th && L.th.lk), flatOn = () => !!L && (isXmas(L.levelId) || paperOn());
+/* the edge of the paper, seen for a blink in the middle of a turn: x its middle, y its top */
+function paperEdge(x, y, h, bare) { x = Math.round(x) - 1; y = Math.round(y); if (!bare) { ctx.fillStyle = '#1b1220'; ctx.fillRect(x - 1, y, 4, h); } ctx.fillStyle = '#fff6e2'; ctx.fillRect(x, y + 1, 1, h - 2); ctx.fillStyle = '#cdbb98'; ctx.fillRect(x + 1, y + 1, 1, h - 2); }
+/* o: whoever it is; x: his middle; face: where he looks; show: false = always the face (he talks, winds up, is a friend now); n: how long a turn takes (new look) */
+function xTurn(o, x, face, show, n) {
   face = face < 0 ? -1 : 1;
   const d = P.x + P.w / 2 - x; let q = xTurnC.get(o);
   let back = show !== false && Math.abs(d) > 9 && d * face < 0; if (show !== false && Math.abs(d) <= 9 && q) back = q.face === face ? q.back : false;   /* (right beside him nothing flickers) */
   if (!q || frame - q.seen > 30 || frame < q.seen) { q = { face: face, back: back, f0: face, b0: back, at: -99, seen: frame }; xTurnC.set(o, q); }
   q.seen = frame;
+  if (!isXmas(L.levelId)) {   /* the new look: a whole turn of the paper */
+    const N = n || PAPER_TURN; if (q.face !== face || q.back !== back) { const u0 = clamp((frame - q.at + 1) / N, 0, 1); q.f0 = q.face; q.b0 = q.back; q.at = frame - Math.floor((1 - u0) * N); q.face = face; q.back = back; }
+    const v = (frame - q.at + 1) / N; if (v >= 1 || v < 0) return { back: back, face: face, k: 1 };
+    const c = Math.cos(v * Math.PI); return c > 0 ? { back: q.b0, face: q.f0, k: Math.max(PAPER_EDGE, c) } : { back: back, face: face, k: Math.max(PAPER_EDGE, -c) };
+  }
   if (q.face !== face || q.back !== back) { const half = frame - q.at < X_TURN / 2; if (!half) { q.f0 = q.face; q.b0 = q.back; q.at = frame; } q.face = face; q.back = back; }
   const u = (frame - q.at + 1) / X_TURN;
   if (u >= 1 || u < 0) return { back: back, face: face, k: 1 };
@@ -30331,14 +30350,15 @@ function xStep(walk, stand, n) {   /* a walk in four steps: legs apart, one foot
   return !(n & 1) && walk ? walk : xLiveWho(stand) ? xStepMake(stand)[(n >> 1) & 1] : stand;
 }
 function xTurnSprite(t, img, x, y) {
-  const im = t.back ? xBackOf(img) : xLive(img), w = Math.max(3, Math.round(im.width * t.k));
+  const im = t.back ? xBackOf(img) : xLive(img), w = Math.max(paperOn() ? 1 : 3, Math.round(im.width * t.k));
   if (t.k >= 1) { drawSprite(im, x, y, t.face); return; }
+  if (t.k < PAPER_THIN && paperOn()) { paperEdge(x + im.width / 2, y, im.height, im.height < 14); return; }
   x = Math.round(x + (im.width - w) / 2); y = Math.round(y);
   ctx.save(); if (t.face < 0) { ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, w, im.height); } else ctx.drawImage(im, x, y, w, im.height); ctx.restore();
 }
 /* a boss: his face while he winds up, tires, is hit or is a friend; else his back when Kinan is behind him */
 const X_FACES_HIM = { windup: 1, tired: 1, dizzy: 1, hurt: 1, friend: 1, intro: 1, recover: 1, open: 1 };
-const xBossTurn = (A, b) => (isXmas(L.levelId) && b ? xTurn(b, b.x + b.w / 2, b.face, A.state === 'fight' && !X_FACES_HIM[b.state] && b.state !== 'charge') : null);
+const xBossTurn = (A, b) => (flatOn() && b ? xTurn(b, b.x + b.w / 2, b.face, A.state === 'fight' && !X_FACES_HIM[b.state] && b.state !== 'charge', PAPER_BIG) : null);
 const XCAST_PEOPLE = { mom: 'm', dad: 'd', shad: 's', chenoa: 'c', annie: 'annie', grandma: 'gh', nana: 'go', grandpa: 'gp' };
 const XCAST_BIG = { statue: 1, clock: 1, sleigh: 1, truck: 1, tree: 1, presents: 1, fire: 1, couch: 1 };
 function xcastOf() {

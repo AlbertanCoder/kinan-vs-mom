@@ -267,6 +267,8 @@ function dense(pts,step){const out=[];for(let i=1;i<pts.length;i++){const[a,b]=p
    exactly as it always was. The Christmas maps and the 3D bonus never use it. A map it cannot paint falls back to the original */
 let LOOK=null;
 const lookOf=w=>LOOK&&!w.bonus&&!XM.includes(w)?LOOK:null;
+/* the paper turn in the new look (as in the levels, index.html PAPER_TURN): [the way he looks now, how wide he is] */
+let turnF=0,turnAt=0;const mapTurn=t=>{if(!turnF)turnF=face;if(face!==turnF){turnF=face;turnAt=t;}const u=(t-turnAt)/235;if(!turnAt||u>=1||u<0)return[face,1];const c=Math.cos(u*Math.PI);return c>0?[-face,Math.max(.12,c)]:[face,Math.max(.12,-c)];};
 function build(w){const k=lookOf(w);if(!k)return build0(w,null);
   const keep=Object.assign({},P);Object.assign(P,k.props);
   try{build0(w,k);w.lk=k;}catch(e){console.warn('look map',w.n,e);LOOK=null;k.off(w);Object.assign(P,keep);LBL=TXT=null;G=x;build0(w,null);}finally{Object.assign(P,keep);}
@@ -814,7 +816,9 @@ function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();en
   const moving=!!walk||!!cross,step=moving?Math.floor(t/130)%2:0,bob=moving&&step?-1:0;const S=1.25;
   const kx=p[0]-8*S,ky=p[1]-18*S+2+bob;
   G.fillStyle='rgba(0,0,0,.38)';G.beginPath();G.ellipse(p[0]+.5,p[1]+3,9,3,0,0,Math.PI*2);G.fill();
-  spr(KINAN,kx,ky,PAL,S,face<0);spr(moving&&step?LEGS.walk:LEGS.stand,kx,ky+15*S,PAL,S,face<0);
+  const tn=w.lk?mapTurn(t):null,fc=tn?tn[0]:face;if(tn&&tn[1]<1){x.save();x.translate(p[0],0);x.scale(tn[1],1);x.translate(-p[0],0);}
+  spr(KINAN,kx,ky,PAL,S,fc<0);spr(moving&&step?LEGS.walk:LEGS.stand,kx,ky+15*S,PAL,S,fc<0);
+  if(tn&&tn[1]<1)x.restore();
   if(w.tag)spr(XHAT,kx,ky-10*S,XHATC,S,face<0);   /* the Christmas toque, down over his hair (the same pixels as index.html XTOQUE) */
   drawOvers(w,p);
   x.restore();G=x;
