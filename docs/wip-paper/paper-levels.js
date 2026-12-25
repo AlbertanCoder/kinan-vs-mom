@@ -14,13 +14,16 @@ const c1 = new T.Color(), c2 = new T.Color(), mix = (a, b, t) => '#' + c1.set(a)
 /* ---------- the sheet everybody is on ---------- */
 const sheetVS = 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 /* a clear pixel beside a painted one is the cream rim of the paper; what is half clear (a glow, a shadow, smoke) gets none */
-const sheetFS = 'varying vec2 u;uniform sampler2D t;uniform vec2 px;uniform float rim;uniform vec3 cream;vec4 at(vec2 p){return texture2D(t,(floor(p/px)+.5)*px);}void main(){vec4 c=at(u);float a=0.;'
-  + 'if(c.a<.9){for(int i=0;i<12;i++){float q=float(i)*.5236;a=max(a,step(.9,at(u+vec2(cos(q),sin(q))*px*rim).a));}}'
+const sheetFS = 'varying vec2 u;uniform sampler2D t,k;uniform vec2 px;uniform float rim;uniform vec3 cream;vec4 at(vec2 p){return texture2D(t,(floor(p/px)+.5)*px);}void main(){vec4 c=at(u);float a=0.;'
+  + 'if(c.a<.9&&texelFetch(k,ivec2(u/px)/8,0).r>.5){for(int i=0;i<12;i++){float q=float(i)*.5236;a=max(a,step(.9,at(u+vec2(cos(q),sin(q))*px*rim).a));}}'
   + 'gl_FragColor=c+a*(1.-c.a)*vec4(cream,1.);if(gl_FragColor.a<.004)discard;}';
 function sheet(cv, order, rim) {
   const t = new T.CanvasTexture(cv); t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; t.premultiplyAlpha = true; t.colorSpace = T.NoColorSpace;
   const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ vertexShader: sheetVS, fragmentShader: sheetFS, transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { t: { value: t }, px: { value: new T.Vector2() }, rim: { value: rim }, cream: { value: new T.Vector3(0.965, 0.93, 0.85) } } }));
-  m.frustumCulled = false; m.renderOrder = order; return { m, t };
+  /* where on the sheet anything is painted, a small map (1 for 8 by 8 pixels): the rim is only looked for there (12 looks a pixel is a lot for a phone) */
+  const k = new T.WebGLRenderTarget(1, 1, { depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter }), ks = new T.Scene(), kq = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { t: { value: t } }, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform sampler2D t;void main(){ivec2 p=ivec2(gl_FragCoord.xy)*8,z=textureSize(t,0)-1;float a=0.;for(int y=-1;y<9;y++)for(int x=-1;x<9;x++)a=max(a,texelFetch(t,clamp(p+ivec2(x,y),ivec2(0),z),0).a);gl_FragColor=vec4(step(.9,a));}' }));
+  kq.frustumCulled = false; ks.add(kq); m.material.uniforms.k = { value: k.texture };
+  m.frustumCulled = false; m.renderOrder = order; return { m, t, k, ks, bin() { t.dispose(); k.dispose(); for (const q of [m, kq]) { q.geometry.dispose(); q.material.dispose(); } } };
 }
 /* the glow round candles, lamps and sparks: light added to the card behind everybody (80 at most, one draw) */
 const GLOWS = 80, rgbs = new Map();
@@ -44,7 +47,10 @@ function shade(t) {
 
 /* ---------- the ground, the bricks, the shelves ---------- */
 /* what of the level's blocks is made of card here; the rest of them the game paints on the sheet, as before */
-const isWall = (L, i) => { const t = L.g[i]; return t === 1 || t === 3 && L.hiddenGifts && L.hiddenGifts.has(i); };
+const hard = (L, x, i) => { if (x < 0 || x >= L.w) return true; const t = i < 0 ? 0 : L.g[i]; return t >= 1 && t <= 6; };
+/* a hidden gift wears the wall's look where it is set in a wall or a ceiling (as in the old picture); in the open air only its glint shows, on the sheet */
+const isWall = (L, i) => { const t = L.g[i]; if (t === 1) return true; if (t !== 3 || !L.hiddenGifts || !L.hiddenGifts.has(i)) return false; const x = i % L.w; return hard(L, x - 1, i - 1) || hard(L, x + 1, i + 1) || hard(L, x, i - L.w); };
+const secret = (L, i) => L.g[i] === 3 && L.hiddenGifts && L.hiddenGifts.has(i);
 const mine = (t) => t === 1 || t === 2 || t === 3 || t === 4 || t === 7 || t >= 10 && t <= 13;
 function piece(X, c) {
   const c0 = c, { L, th, pl } = X, up = L.up | 0, w = L.w, x0 = c * CH, x1 = Math.min(w, x0 + CH), b = new Batch(), m = (ZB + ZF) / 2, d = ZF - ZB, r = seed(77 + c * 31), low = X.low;
@@ -100,7 +106,7 @@ function piece(X, c) {
   for (let x = x0; x < x1; x++) { if (own(x, ROWS - 1)) continue; let e = x; while (e + 1 < x1 && !own(e + 1, ROWS - 1)) e++; const X0 = x * TS, X1 = (e + 1) * TS, yT = X.gy, yB = -(ROWS * TS + low), dk = C.pit || '#241733'; b.grain(0, 0).quad([X0, yB, ZB + 1], [X1, yB, ZB + 1], [X1, yT, ZB + 1], [X0, yT, ZB + 1], dk, [0.05, 0.05, 1, 1]); b.box((X0 + X1) / 2, yT - 1.4, ZB + 1.4, X1 - X0, 1.6, 0.8, CREAM); x = e; }
   return b;
 }
-const sum = (L, c) => { const up = L.up | 0, R = ROWS + up, x0 = c * CH, x1 = Math.min(L.w, x0 + CH); let h = 7; for (let y = 0; y < R; y++) for (let x = x0; x < x1; x++) { const i = y * L.w + x, t = isWall(L, i) ? 1 : L.g[i]; h = (h * 31 + (mine(t) ? t : 0)) | 0; } return h; };
+const sum = (L, c) => { const up = L.up | 0, R = ROWS + up, x0 = c * CH, x1 = Math.min(L.w, x0 + CH); let h = 7; for (let y = 0; y < R; y++) for (let x = Math.max(0, x0 - 1); x < Math.min(L.w, x1 + 1); x++) { const i = y * L.w + x, t = isWall(L, i) ? 1 : secret(L, i) ? 0 : L.g[i]; h = (h * 31 + (mine(t) ? t : 0)) | 0; } return h; };
 
 /* ---------- the places ---------- */
 /* light(): sky, fog, sun. seg: how wide one stretch is; build(E, k) builds stretch k of n round x = 0, on the floor E.gy (E.wz: the wall) */
@@ -128,7 +134,8 @@ const PLACES = {
 };
 const HP = { win, beam, hang, single, mix, ZB, ZW }, MORE = window.KV_PAPER_PLACES ? window.KV_PAPER_PLACES(K, W_, BR, HP) : { P: {}, ID: {} }, got = {}; Object.assign(PLACES, MORE.P);
 /* the places of Worlds 2 to 15 are in fx/places/wNN.js and come when you go there. A level without a place of its own keeps the old look */
-const placeOf = (L) => { const n = 'w' + String(L.levelWorld | 0).padStart(2, '0'), f = (window.KV_PLACES || {})[n]; if (f && !got[n]) { got[n] = 1; const q = f(K, W_, BR, HP, MORE.tools); Object.assign(PLACES, q.P); Object.assign(MORE.ID, q.ID); } return PLACES[MORE.ID[L.levelId]] || null; };
+const placeOf = (L) => { try { return place0(L); } catch (e) { console.warn('paper place: ' + (e && e.stack || e)); return null; } };
+const place0 = (L) => { const n = 'w' + String(L.levelWorld | 0).padStart(2, '0'), f = (window.KV_PLACES || {})[n]; if (f && !got[n]) { got[n] = 1; const q = f(K, W_, BR, HP, MORE.tools); Object.assign(PLACES, q.P); Object.assign(MORE.ID, q.ID); } return PLACES[MORE.ID[L.levelId]] || null; };
 
 /* what floats in the air of a place: a few small scraps of light, never as big as a thing you can take */
 function specks(sc, N, cols, o) {
@@ -149,7 +156,7 @@ function open(L, th, A, cv) {
   const n = Math.ceil((X.len + 900) / pl.seg); for (let k = 0; k < n; k++) X.segs.push({ k, x: -450 + (k + 0.5) * pl.seg, done: false });
   const s = sheet(cv, 1, 1); X.sheet = s; X.glow = glows(); X.over.add(X.glow.m, s.m); X.shade = shade(s.t); sc.add(X.shade);
   X.air = AIR[pl.air] ? AIR[pl.air](sc) : null; sc.traverse((o) => { if (o.isLight) { o.layers.enable(1); o.layers.enable(2); } else o.layers.set(1); });
-  { const q = shade(s.t); q.layers.set(2); sc.add(q); X.shade2 = q; } return X;
+  return X;
 }
 function segment(q) {
   const { sc, st, pl, L } = X, g = new T.Group(); g.position.x = q.x; sc.add(g); const B = new Batch(); B.wins = []; B.lamps = []; pl.build({ sc, g, st, B, r: seed(900 + q.k * 57), gy: X.gy, wz: ZW, x: q.x, n: X.segs.length, len: X.len, up: X.up }, q.k);
@@ -162,17 +169,22 @@ function chunk(c) {
 /* v: where the picture's top left is in the level (x, y), how big it is (w, h), how far it shakes */
 function draw(v, A) {
   const { st, sc, L } = X, cam = st.cam, vw = v.w, vh = v.h, x0 = v.x - v.sx, y1 = -(v.y - v.sy), cx = x0 + vw / 2, D = Math.max(vw, vh * 1.25) * 1.02, base = y1 - Math.min(vh, 240 + (vh - 240) * 0.5) / 2, px = cx, py = base + D * 0.13, n = 20, f = n / D, k60 = A.dt * 60, t = A.clock;
-  const low = Math.max(40, Math.ceil((v.y + vh - ROWS * TS) / 40) * 40 + 40); if (low > X.low) X.low = low;
+  const low = Math.max(40, Math.ceil((vh - (v.vt || 0) - ROWS * TS) / 40) * 40 + 40); if (low > X.low) X.low = low;   /* (as deep as the picture ever shows) */
   cam.position.set(px, py, D); cam.rotation.set(0, 0, 0); cam.updateMatrixWorld(); cam.projectionMatrix.makePerspective((x0 - px) * f, (x0 + vw - px) * f, (y1 - py) * f, (y1 - vh - py) * f, n, 9000); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); st.dome.position.copy(cam.position);
   st.shine(cx, (y1 - vh / 2 + X.gy) / 2, -90);
+  if (!X.all) { X.all = true; for (let c = 0; c < X.chn; c++) chunk(c); for (const q of X.segs) segment(q); }   /* all of it at the start, behind the level's name: nothing is built while he runs */
   const a = Math.max(0, Math.floor((x0 - 40) / TS / CH)), z = Math.min(X.chn - 1, Math.floor((x0 + vw + 40) / TS / CH)); for (let c = a; c <= z; c++) chunk(c); if (z + 1 < X.chn && !X.ch[z + 1]) chunk(z + 1); if (a > 0 && !X.ch[a - 1]) chunk(a - 1);
   X.ch.forEach((o, c) => { if (o && o.m) o.m.visible = o.p.visible = c >= a && c <= z; });
   /* the place is built stretch by stretch: what is in sight at once, the rest one a picture */
   const wide = vw * (D - ZW) / D / 2 + X.pl.seg / 2 + 60; let one = false; for (const q of X.segs) { const near = Math.abs(q.x - cx) < wide; if (!q.done && (near || !one && Math.abs(q.x - cx) < wide + X.pl.seg * 1.5)) { segment(q); if (!near) one = true; } if (q.g) q.g.visible = near; }
-  const s = X.sheet; s.t.needsUpdate = true; s.m.material.uniforms.px.value.set(1 / vw, 1 / vh); for (const m of [s.m, X.shade, X.shade2]) { m.scale.set(vw, vh, 1); m.position.set(x0 + vw / 2, y1 - vh / 2, 0); } X.shade.position.z = X.shade2.position.z = -3;
+  const s = X.sheet, im = s.t.image; if (s.w !== im.width || s.h !== im.height) { if (s.w) s.t.dispose(); s.w = im.width; s.h = im.height; }   /* (turned, or another window size: the card is made again in the new size) */
+  s.t.needsUpdate = true; s.m.material.uniforms.px.value.set(1 / vw, 1 / vh); for (const m of [s.m, X.shade]) { m.scale.set(vw, vh, 1); m.position.set(x0 + vw / 2, y1 - vh / 2, 0); } X.shade.position.z = -3;
   X.glow.set(v.glows || [], x0, y1);
   if (X.air) X.air(cam, k60, null, 1); for (const q of st.ticks) q(t, A.dt, cam);
-  A.two(X.pl); A.over(X.over, cam); void sc; void L;
+  s.k.setSize(Math.ceil(vw / 8), Math.ceil(vh / 8)); A.over(s.ks, cam, s.k); A.two(X.pl); A.over(X.over, cam); void sc; void L;
 }
-return { has: (L) => !!placeOf(L), mine, isWall, open, draw, PLACES, get x() { return X; }, close() { if (X) { X.sheet.t.dispose(); X.glow.m.geometry.dispose(); X.glow.m.material.dispose(); X.st.bin(); X = null; K.uni.gScale.value = 0.022; } } };
+const bad = new Set();
+return { bad, has: (L) => !bad.has(L.levelId) && !!placeOf(L), mine, isWall, open, draw, PLACES, get x() { return X; }, /* the same level from the start again: the place stays, only the ground that has changed is made again */
+again(L, th) { if (!X || X.L.levelId !== L.levelId || X.L.w !== L.w || (X.L.up | 0) !== (L.up | 0) || X.th.skyKey !== th.skyKey || X.th.bg !== th.bg || X.th.ground !== th.ground || X.th.top !== th.top || X.th.brick !== th.brick) return false; X.L = L; X.th = th; return true; },
+close() { const q = X; X = null; K.uni.gScale.value = 0.022; if (!q) return; if (q.sheet) q.sheet.bin(); if (q.shade) q.shade.customDepthMaterial.dispose(); if (q.glow) { q.glow.m.geometry.dispose(); q.glow.m.material.dispose(); } q.st.bin(); } };
 };
