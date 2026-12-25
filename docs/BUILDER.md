@@ -17,6 +17,7 @@ As before: `name, theme, w, h, g` (the packed blocks), `candles, foes, gifts, st
 - A new level starts in the new look. A level from before, and a copy of a story stage, stay as they were until he taps the button. **It only paints:** the same steps lead to the same place (`builder-look.spec.ts`).
 - `MINE_LOOKS` (index.html): place number -> the story level whose painting it gets. `MORE_PLACES`: story levels with a painting of their own that had no place number, as `'p2-4'` in `b.x.look.bg` / `.ground`, with the old place they fall back to. Christmas places have their own look already.
 - `mineLook()` puts `[place, ground]` on the theme, `lookSet()` loads the world's file, `mine()` in `looks/kit.js` makes one look out of two paintings. Not there yet, or broken: the original look, and the level plays on.
+- **A drawing that goes wrong** costs one picture (that one is drawn in the original look); three close together, and this level goes on in the original look until it is opened again. `L.lookOff` says why, 🎨 Look tells him, the console has `look …`. In the Builder nobody plays: `P` is null, so whatever is drawn there must do without a player (`builder-screens.spec.ts` draws every enemy, piece and boss there).
 - **Pictures of the places** (`xPlacePanel`): `looks/places-new.jpg` and `places-old.jpg`, 12 in a row, in the order of `PLACE_PICS` in builder.js. **A new place needs a new picture in both.**
 - **Speed:** the Builder keeps the painted ground in pieces of 8 by 8 blocks (`drawChunks`), as the game does; only a piece with a changed block (or ice, 249) is painted again.
 - His tracks and stages have the same choice in their own 🎨 Look, page Style (`old: 1` is the original).
@@ -25,7 +26,12 @@ As before: `name, theme, w, h, g` (the packed blocks), `candles, foes, gifts, st
 - `XTOOLS` the 20 new pieces and the boss maker, `LESSONS` one lesson each, `XMOVES` the moves. The 13 tools of before keep their place; `+ More` opens the shelf.
 - `bookMake()` decides what is open: a piece opens when its level is reached in the story. Everything opens after all four Christmas
   cases, or for a creator. `window.KV_TRY = 1` opens everything (test copies only). A locked piece already in a level still plays.
-- Phone held upright: the buttons stand above and under the picture and the shelf fills the screen. Sideways: no top bar while building.
+
+## The editor's picture and buttons
+- `B.zoom` (1, ½, ¼) draws the level smaller, `B.near` (1 to 3) gives the picture fewer and bigger dots. Both keep its middle where it is; `bZoomTo()` is the one door. `B.home` is how near he starts: 1 on a wide screen; upright so near that the level's whole height fills the picture (blocks of 24 to 33 px), but never nearer than a lesson's marks allow. `picSize()` tells `fitPicture()` how many dots. **So the editor reads `cv.width` / `cv.height`, never `W` / `H`** (432 × 240, the size of the game's picture). Playing is not touched.
+- 🔍− goes out step by step, then to the map of the whole level, then home; 🔍+ comes nearer. Two fingers do the same.
+- `--bb` is how high the buttons are (`css()` in builder.js). A phone sideways: both rows use the whole width of the screen, also beside the picture, and the picture has the whole height. Upright: the buttons stand above and under the picture, which gets all the height that is left. `builder-screens.spec.ts` measures every button (40 px with its gap) and block (22 px).
+- In every folder "New level" is a row above the list, so it is on the first page however much he has made.
 
 ## His own bosses (`builder/boss.js`, `window.KV_BOSS`)
 - Saved as `x.boss` (look, size, color, hat, up to 4 attacks, what it throws, helpers, smart, hearts, pace, many, rest, angry, what beats
@@ -104,6 +110,7 @@ Builder, fourth tab: 🥊 Brawl + Kart (open from the first day; the looks open 
 Builder, fifth tab: 🎬 How-to films; and 🎬 beside 🎓 Show me on a piece. **Nothing is recorded:** the real Builder works by itself, a hand taps and drags, words explain. So a film needs no download, works offline, and shows the Builder as it is now.
 - **Every lesson is a film.** The steps of `LESSONS` say where to tap (`mark`, `drag`, `hl`, `in`, `cells`); `lessonAct()` does just that and `done()` proves it. A new lesson: put its id on a shelf in `SHELF`.
 - **Films that are no lesson** (first level, race track, brawl stage, a world, keeping his things): `OWN`, steps with `tap`, `look`, `cells`, `at`, `loop`, `road`, `node`.
+- A film brings the view it needs (Easy or Power, `b.view`); his own (`progress.bPower`) is not touched.
 - They build in a throw-away level, stage or track (`temp`, `PT.film()`, `WD.film()`). Only `progress.bFilm` (which ones he watched) is saved.
 - `builder-films.spec.ts` plays every film fast and fails when one step did not really happen, or when anything of his changed.
 
