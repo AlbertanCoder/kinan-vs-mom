@@ -470,7 +470,7 @@ html:is(.sideways,.fill) .stage.bossmode:not(.smashmode):not(.kartmode) .dialog,
 .stage.sumboss .bossbar{left:8px;transform:none;width:auto;display:flex;align-items:center;gap:7px;padding:4px 8px}.stage.sumboss .bossbar[hidden]{display:none}.stage.sumboss .bname{margin:0;font-size:10px}.stage.sumboss .pip{flex:none;width:17px}
 .stage.sumboss .toast{top:8px!important}html:is(.sideways,.fill) .stage.sumboss .toast{top:calc(var(--hudh) + 8px)!important}
 html:is(.sideways,.fill) .stage:not(.bossmode):not(.smashmode):not(.kartmode):not(.buildmode) .toast{top:calc(var(--hudh) + 8px)}   /* under the HUD bar that lies over the picture (2026-11-11 play-test: CHECKPOINT! sat on the level's name) */
-html:is(.sideways,.fill):not(.kartpad) .stage:not(.smashmode):not(.kartmode) .bossline{max-width:calc(100% - 2 * (2 * clamp(80px,11vw,128px) + 28px));bottom:max(8px,env(safe-area-inset-bottom,0px))}
+html:is(.sideways,.fill):not(.uprightplay):not(.kartpad) .stage:not(.smashmode):not(.kartmode) .bossline{max-width:calc(100% - 2 * (2 * clamp(80px,11vw,128px) + 28px));bottom:max(8px,env(safe-area-inset-bottom,0px))}
 /* V1 story lines: the subtitle at the bottom of the map picture (in a level it is #storyLine, a .bossline) */
 .storysub{position:absolute;left:50%;transform:translateX(-50%);bottom:13.5%;z-index:5;   /* just above the map's stop-name plaque (y 210-234 of 240) */width:max-content;max-width:92%;padding:4px 11px;border-radius:6px;background:rgba(17,19,43,.9);border:2px solid var(--edge);color:#f4f1e8;font-family:Nunito,system-ui,sans-serif;font-size:clamp(11px,2.3vw,15px);line-height:1.25;pointer-events:none;text-align:center}
 .storysub b{color:var(--gold)}

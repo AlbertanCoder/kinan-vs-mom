@@ -338,7 +338,10 @@ window.KV_LOOKS.w08 = function (K) {
         { at: [229, 2, 231, 2], m: [10, 130, 10, 26], paint(P, w) {   /* the signals over the track */
           for (const x of [-7, w + 3]) { P.R(OUT, x - 1, -130, 6, 140); P.R('#7a86a8', x, -130, 4, 140); P.R('#d8e0f0', x, -130, 1, 140); } P.R(OUT, -10, -1, w + 20, 10); P.R('#8a96b8', -9, 0, w + 18, 8); P.R('#ffffff', -9, 0, w + 18, 1); for (let q = -8; q < w + 8; q += 8) P.ln('#5a668a', q, 7, q + 8, 1); P.R('#5a668a', -9, 6, w + 18, 2); for (const [x, c] of [[6, '#ff6a5a'], [34, '#5ae08a']]) { P.R(OUT, x - 1, 9, 10, 17); P.R('#2a2a44', x, 9, 8, 16); P.disc(c, x + 4, 14, 3); P.disc('#4a4a60', x + 4, 21, 2); P.glow(c, x + 4, 14, 16, 0.7); }
         } }
-      ])
+      ]).concat(deepIn([[22, 23], [33, 35], [48, 49], [59, 60], [73, 74], [87, 89], [112, 115], [126, 129], [140, 142], [154, 155], [168, 170], [182, 184], [193, 195], [206, 208], [220, 224], [246, 250], [257, 260]], (P, w, n) => {   /* a shaft for cables: signal lamps, rungs, mice who live there */
+        P.fadeV(0, 15, w, 430, ['#1a1830', '#221e40', '#16142c'], 8); for (let y = 24, k = 0; y < 440; y += 12, k++) { P.R('rgba(170,160,230,.10)', 0, y, w, 1); P.R('rgba(170,160,230,.08)', (k % 2) * 9 + 6, y, 1, 12); } for (const [x, c] of [[4, '#c86a4a'], [8, '#4a8ab0'], [12, '#c8a040']]) { P.R(OUT, x, 15, 3, 430); P.R(c, x, 15, 2, 430); } for (let y = 40; y < 330; y += 40) { P.R(OUT, 2, y, 15, 5); P.R('#8a88b0', 3, y + 1, 13, 3); }
+        for (let y = 62, k = 0; y < 330; y += 74, k++) { const X = w - 10, on = (k + n) % 3, c = ['#5af08a', '#ff6a5a', '#ffd050'][on]; P.R(OUT, X - 5, y - 8, 11, 22); P.R('#4a4870', X - 4, y - 7, 9, 20); P.disc(c, X, y - 2, 3); P.disc('#2a2848', X, y + 7, 3); P.glow(c, X, y - 2, 26, 0.6); const Y = y + 40, x = w - 8; P.R(OUT, x - 9, Y, 17, 4); P.R('#8a6a58', x - 8, Y + 1, 16, 2); P.oval('#b8b0c8', x - 1, Y - 4, 5, 4); P.disc('#e8a8b8', x - 4, Y - 8, 2); P.disc('#e8a8b8', x + 1, Y - 8, 2); P.R(OUT, x - 5, Y - 5, 1, 2); P.R('#f0c8d0', x - 7, Y - 3, 2, 1); if (k % 2) P.poly('#ffd050', [x - 12, Y, x - 7, Y - 5, x - 6, Y]); }
+      }))
     };
   }
 
