@@ -100,7 +100,7 @@ test.describe('Full screen on a computer', () => {
     expect(await fullButton(page)).toEqual({ hidden: false, visible: true, text: '⛶ Fullscreen' });
     expect(await page.evaluate(() => (window as unknown as Win).__k11.menu().from)).toBe('game');
     await closeMenu(page);
-    expect(await page.evaluate(() => getComputedStyle(document.getElementById('keys') as HTMLElement, '::after').content)).toBe('" · F full screen"');
+    await expect(page.locator('#keys .kfs')).toBeVisible(); await expect(page.locator('#keys .kfs')).toHaveText(/^F\s*full screen$/);   /* (each key is a little cap in the line under the picture) */
     expect(errors).toEqual([]);
   });
 

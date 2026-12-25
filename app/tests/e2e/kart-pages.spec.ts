@@ -227,14 +227,16 @@ test('the Family Cup: four races with points, the standing between them, the pod
   /* a tap on a track is one race there again */
   await page.locator('.arenabtn[data-track="tmine"]').evaluate((e: Any) => e.click()); await expect(page.locator('#kWhere')).toHaveText('My track'); await expect(page.locator('[data-kmode="one"]')).toHaveClass(/on/);
 });
-test('the Family Cup with tracks still shut: three open ones are enough, with fewer it says what opens it; leaving for good asks once and is over', async ({ page }) => {
-  await open(page, '', { unlocked: 3, beaten: [0, 1] }); await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); await page.locator('[data-kmode="cup"]').click();
-  await expect(page.locator('#toast')).toBeVisible(); await expect(page.locator('#toast')).toHaveText(/three open tracks.*Beat stages 3 and 4/); await expect(page.locator('#kWhere')).toHaveText('Bedroom Speedway');
-  await page.evaluate(([k]) => { const q = JSON.parse(localStorage.getItem(k)!); q.beaten = [0, 1, 2, 3]; for (const n of [k, k + '-backup']) localStorage.setItem(n, JSON.stringify(q)); }, [KEY]); await page.reload(); await page.waitForFunction(() => { const w = window as Any; return !!w.__k11 && w.KinanLevels?.ready; });
+test('a new player: three tracks and the cup are open, coming home on a track opens the next one; leaving the cup for good asks once and is over', async ({ page }) => {
+  await open(page, '', { unlocked: 1, beaten: [], mine: undefined }); await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); await expect(page.locator('#kWhere')).toHaveText('Bedroom Speedway');
+  const shut = () => run(page, (k) => k.kart.tracks().map((t: Any) => t.unlocked)); expect(await shut()).toEqual([true, true, true, false, false, false]);
+  await run(page, (k) => { k.kart.cpuRace('kinan', 2); }); await home(page, ['kinan', 'shad', 'mom', 'dad', 'chenoa']); await expect(page.locator('#toast')).toHaveText(/New track!/); await expect(page.locator('#kNext')).toContainText(await run(page, (k) => k.kart.tracks()[3].name)); expect(await shut()).toEqual([true, true, true, true, false, false]);
+  await page.locator('#kNext').click(); await expect.poll(() => run(page, (k) => k.kart.state()?.track)).toBe(3); await page.reload(); await page.waitForFunction(() => { const w = window as Any; return !!w.__k11 && w.KinanLevels?.ready; }); expect(await shut(), 'after a reload').toEqual([true, true, true, true, false, false]);
+  await page.evaluate(([k]) => { const q = JSON.parse(localStorage.getItem(k)!); delete q.kartTime; delete q.kartBest; delete q.kartLast; for (const n of [k, k + '-backup']) localStorage.setItem(n, JSON.stringify(q)); }, [KEY]); await page.reload(); await page.waitForFunction(() => { const w = window as Any; return !!w.__k11 && w.KinanLevels?.ready; });
   await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); await page.locator('[data-kmode="cup"]').click(); await expect(page.locator('#kWhere')).toHaveText(/3 races/); await page.locator('#kGo').click(); await expect.poll(() => run(page, (k) => k.kart.state()?.cup?.tracks)).toEqual([0, 1, 2]);
   await home(page, ['kinan', 'shad', 'mom', 'dad', 'chenoa']); await page.locator('#cupLeave').click(); await page.waitForTimeout(450); await page.locator('#cupLeave').click(); await expect(page.locator('#kRace')).toBeVisible();
   /* it is really over: the menu does not ask any more, and a single race is a single race */
-  await race(page); expect(await run(page, (k) => k.kart.state().cup)).toBeNull(); await page.locator('#menuBtn').click(); await expect(page.locator('#mapBtnP')).toHaveText(/Leave the race/); await page.locator('#mapBtnP').click(); await expect(page.locator('#kRace')).toBeVisible(); expect((await saved(page)).kartCups).toBeUndefined();
+  await race(page); expect(await run(page, (k) => k.kart.state().cup)).toBeNull(); await run(page, (k) => { k.step(400, {}); }); await page.locator('#menuBtn').click(); await expect(page.locator('#mapBtnP')).toHaveText(/Leave the race/); await page.locator('#mapBtnP').click(); await expect(page.locator('#mapBtnP')).toHaveText(/Sure\?/); await page.waitForTimeout(450); await page.locator('#mapBtnP').click(); await expect(page.locator('#kRace')).toBeVisible(); expect((await saved(page)).kartCups).toBeUndefined();
 });
 test('Best time: alone on the track without gift boxes, against his own best; it gives no place and no medal', async ({ page }) => {
   await open(page, '', { kartTime: { 0: { t: 20000, lap: 6000 } } }); await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); await page.locator('[data-kmode="alone"]').click(); await expect(page.locator('#kWhere')).toHaveText('Bedroom Speedway'); await page.locator('#kGo').click();
@@ -255,4 +257,17 @@ test('in an online room the host gets to every track and every stage: the pages 
 });
 test('a save from before loads as it was: nothing new is written into it until he plays', async ({ page }) => {
   await open(page, '', { kartBest: { 0: { place: 1, t: 5000 } }, wallet: 7 }); await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); const s = await saved(page); for (const k of ['kartTime', 'kartCups', 'kartLast', 'smashLast']) expect(s[k], k).toBeUndefined(); expect(s.kartBest).toEqual({ 0: { place: 1, t: 5000 } }); expect(s.wallet).toBe(7);
+});
+
+test('the start tells a new driver what to hold; the menu closes with 3, 2, 1; the candles at the top count at once; Auto GAS drives', async ({ page }) => {
+  await open(page, '', { unlocked: 1, beaten: [], wallet: 12 }); const st = () => run(page, (k) => k.kart.state());
+  await page.evaluate(() => { (window as Any).__kartGas = false; }); await run(page, (k) => { k.freeze(false); k.kart.cpuRace('kinan', 0); k.step(120, {}); }); expect(await run(page, (k) => k.kart.goSay())).toMatch(/^Hold (GAS|↑)/); await expect(page.locator('#pad .gasb')).toHaveClass(/goon/);
+  await run(page, (k) => { k.step(260, {}); }); expect((await st()).state).toBe('race'); expect(await run(page, (k) => k.kart.goSay()), 'he still stands there').toMatch(/^Hold/);
+  await page.evaluate(() => { (window as Any).__kartGas = true; }); await run(page, (k) => { k.step(60, {}); }); expect(await run(page, (k) => k.kart.goSay())).toBe(''); await expect(page.locator('#pad .gasb')).not.toHaveClass(/goon/);
+  /* back from the menu */
+  await page.locator('#menuBtn').click(); await page.locator('#resumeBtn').click(); const a = await st(); await run(page, (k) => { k.step(20, {}); }); expect((await st()).raceT, 'it waits').toBe(a.raceT); await run(page, (k) => { k.step(140, {}); }); expect((await st()).raceT).toBeGreaterThan(a.raceT);
+  await home(page, ['kinan', 'shad', 'mom', 'dad', 'chenoa']); const s = await saved(page); expect(s.wallet).toBeGreaterThan(12); await expect(page.locator('#cnt')).toHaveText(String(s.wallet));
+  /* the GAS by itself */
+  await page.locator('#kPick').click(); await expect(page.locator('#kGas')).toContainText('OFF'); await page.locator('#kGas').click(); await expect(page.locator('#kGas')).toContainText('ON'); expect((await saved(page)).kartGas).toBe(true);
+  await page.evaluate(() => { (window as Any).__kartGas = false; }); await page.locator('#kGo').click(); await expect.poll(() => run(page, (k) => k.kart.state()?.state)).toBe('countdown'); await run(page, (k) => { k.step(330, {}); }); expect((await st()).karts[0].prog).toBeGreaterThan(60); expect(await run(page, (k) => k.kart.goSay())).toBe('');
 });
