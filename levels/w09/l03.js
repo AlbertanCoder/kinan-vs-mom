@@ -40,8 +40,8 @@
      blue train on rubber tires going by now and then (the parked
      trains are World 7's train cars: white with a blue stripe).
    ENGINE REQUESTS: none.
-   THE TEST (2026-12-25): THE METRO ROOF (S9, 214-230): a work train goes
-     to and fro over a 15-wide open track. Ride on its roof; two signals
+   THE TEST (2026-12-25): THE METRO ROOF (S9, 215-230): a work train goes
+     to and fro over a 14-wide open track. Ride on its roof; two signals
      hang low over it: hop over each, or they push him off. A flag right
      before it (c211).
    ============================================================ */
@@ -63,7 +63,7 @@ KinanLevels.register({
     [231, 238, 1],   /* E8 S9 up */
     [247, 254, 1.2]   /* E9 S10 down to the SORTIE */
   ],
-  trainCars: [[34, 51], [198, 214]],   /* the parked trains (World 7's train cars: their roofs are the floor) */
+  trainCars: [[34, 51], [198, 215]],   /* the parked trains (World 7's train cars: their roofs are the floor) */
   heights: [
     /* S1 0-26 the entrance (128), E1 down (c10-17) to the platform */
     128,128,128,128,128,128,128,128,128,128,136,144,152,160,168,176,184,192,192,192,192,192,192,192,192,192,192,
@@ -80,8 +80,8 @@ KinanLevels.register({
     /* S7 162-188 the checkpoint, THE HIGH LEDGE (c160-162 row 4), E7 fast down (c169-176), a 5 gap c181-185 */
     128,128,128,128,128,128,128,136,144,152,160,168,176,184,192,192,192,192,192,null,null,null,null,null,192,192,192,
     /* S8 189-215 a 3 gap c195-197, THE SECOND TRAIN: car C (c198-205), the coupling c206-208, car D (c209-218) */
-    192,192,192,192,192,192,null,null,null,160,160,160,160,160,160,160,160,null,null,null,160,160,160,160,160,160,null,
-    /* S9 216-242 THE METRO ROOF (test) over a 15-wide track c215-229, E8 up (c231-238) */
+    192,192,192,192,192,192,null,null,null,160,160,160,160,160,160,160,160,null,null,null,160,160,160,160,160,160,160,
+    /* S9 216-242 THE METRO ROOF (test) over a 14-wide track c216-229, E8 up (c231-238) */
     null,null,null,null,null,null,null,null,null,null,null,null,null,null,192,184,176,168,160,152,144,136,128,128,128,128,128,
     /* S10 243-269 E9 fast down (c247-254), the gift row, the SORTIE */
     128,128,128,128,136,144,152,160,168,176,184,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
@@ -132,7 +132,7 @@ KinanLevels.register({
     [240, 3, 'scanner'],   /* S9 */
     [250, 5, 'scanner'], [261, 11, 'roomba'],   /* S10 */
     [234, 5, 'scanner'],   /* S9 */
-    [200, 9, 'roomba']   /* S8 */
+    [200, 9, 'roomba'], [208, 5, 'scanner']   /* S8 */
   ],
   candles: [[20, 13], [21, 13], [22, 13],
     [3, 7], [5, 6], [7, 7], [9, 7], [11, 8], [13, 9], [15, 10], [17, 11], [19, 11], [22, 11], [24, 11], [26, 11],
@@ -155,8 +155,8 @@ KinanLevels.register({
   goldenCandle: { col: 86, row: 6 },
   checkpoint: { col: 164, row: 7 },
   flags: [[211, 9]],   /* a flag right before the test, on car D */
-  trial: { from: 214, to: 230 },
-  rides: [['drift', 220, 11, 5, 5, 440, 0, 'metro']],   /* THE METRO ROOF: a little work train goes to and fro on the open track */
+  trial: { from: 215, to: 230 },
+  rides: [['drift', 220, 11, 5, 4, 370, 0, 'metro']],   /* THE METRO ROOF: a little work train goes to and fro on the open track */
   spawn: { col: 2, row: 7 },
   goal: { col: 267, row: 11 },   /* SORTIE: up and out at the foot of Mount Royal */
   talk: [

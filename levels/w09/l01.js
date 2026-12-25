@@ -154,7 +154,7 @@ KinanLevels.register({
     [190, 11], [192, 11], [194, 10], [195, 9], [196, 8], [197, 8], [198, 8], [199, 9], [200, 10], [204, 11], [205, 8], [206, 8], [207, 8], [206, 6], [207, 6], [209, 4], [211, 4], [213, 4],
     [248, 9], [248, 7], [249, 5], [262, 10], [264, 10], [266, 11],
     [255, 8], [256, 8],   /* inside the café window box, behind the board */
-    [219, 7], [221, 7], [223, 7], [227, 11], [229, 10], [230, 7], [232, 7], [234, 7], [237, 9], [240, 9], [243, 9], [245, 11]   /* S9 THE BALCONY RAIL */
+    [217, 7], [219, 7], [221, 7], [227, 11], [229, 10], [230, 7], [232, 7], [234, 7], [237, 9], [240, 9], [243, 9], [245, 11]   /* S9 THE BALCONY RAIL */
   ],
   secrets: [
     { kind: 'visible', col: 120, row: 5, prize: 'heart+candles' },   /* THE FLOWER BALCONY: up the low balcony, then onto it */
@@ -167,7 +167,7 @@ KinanLevels.register({
   trial: { from: 229, to: 244 },
   /* THE BALCONY RAIL: two iron rails to hang from, hand over hand (the first over solid ground, to try it), then a washing basket that
      glides on its line below the end of the second: look down, wait till it is there, drop into it */
-  bars: [[219, 223, 8], [229, 234, 8]],
+  bars: [[217, 221, 8], [229, 234, 8]],
   rides: [['drift', 237, 11, 3, 3, 300, 0, 'basket']],
   spawn: { col: 2, row: 11 },
   goal: { col: 267, row: 11 },   /* the end of the street: on to the Old Port */
