@@ -23660,7 +23660,8 @@ function draw() {
   try {
     if (!VT || L && L.explorer) drawFrame();
     else {
-      ctx.save(); ctx.translate(0, VT); drawFrame(); ctx.restore();
+      /* the shift is put back by hand, never with save() and restore(): Safari's engine kept it for good when the frame reads its own picture inside them (skyAbove), so on an upright phone the dark of the sky lay over the level (2026-12-25) */
+      ctx.translate(0, VT); try { drawFrame(); } finally { ctx.setTransform(1, 0, 0, 1, 0, 0); }
       const g = ctx.createLinearGradient(0, 0, 0, VT); g.addColorStop(0, 'rgba(8,10,28,.78)'); g.addColorStop(1, 'rgba(8,10,28,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VT);
     }
   } finally { W = viewW = GW; H = viewH = GH; camX = c0; camY = y0; }
