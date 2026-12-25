@@ -82,11 +82,11 @@ window.KV_FX = function (G) {
   const FIRE = ['255,90,120', '255,205,90', '110,230,255', '150,255,140', '220,140,255'];
   const shells = (f) => [0, 1, 2, 3].map((i) => { const n = f + i * 41, k = Math.floor(n / 164) * 4 + i, h = (z) => { const v = Math.sin(k * 127.1 + z * 311.7) * 43758.5; return v - Math.floor(v); }; return { t: n % 164, x: W * (0.09 + h(1) * 0.81), y: 34 + h(2) * 62, rgb: FIRE[Math.floor(h(3) * 5)] }; });
   /* ---- UNDER: the sky ---- */
-  function sky(th, key) {
+  function sky(th, key, paint) {   /* paint: the new look of Worlds 1 to 15. Its sky, dusk, weather, snow and sunbeams are painted already: only shadows, real light, mirrors, glow, sparks and the camera */
     if (sized++ % 30 === 0 || cv.width !== SN.width || cv.height !== SN.height || VT !== G.VT) place();
-    const L = G.L; if (sceneL !== L || !scene || scene.key !== key) { const q = look(L, th); q.key = key; if (sceneL !== L) { piles.clear(); was = {}; lastLights = []; } scene = q; sceneL = L; }
+    const L = G.L; if (sceneL !== L || !scene || scene.key !== key || scene.paint !== !!paint) { const q = look(L, th); q.key = key; q.paint = !!paint; if (paint) q.amb = q.orb = null, q.fire = false; if (sceneL !== L) { piles.clear(); was = {}; lastLights = []; } scene = q; sceneL = L; }
     lastLights = lights; lights = [];
-    const f = G.frame, x = U, k = scene;
+    const f = G.frame, x = U, k = scene; if (k.paint) return;
     if (k.open ? f % 2 && k.drawn : k.drawn) return;   /* the sky moves slowly: every second frame is plenty, and a room's not at all */
     k.drawn = under.width;
     x.setTransform(S, 0, 0, S, 0, VT * S); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
@@ -177,7 +177,7 @@ window.KV_FX = function (G) {
       c.globalCompositeOperation = 'source-atop'; c.drawImage(LM, 0, -VT, W, H + VT);
     }
     c.globalCompositeOperation = 'lighter';
-    for (const l of lights) { if (l[2] < 8) continue; const R = Math.min(150, l[2] * 4.6), w = 0.93 + 0.07 * Math.sin(f / 4 + l[0]); c.globalAlpha = Math.min(0.7, l[4] * (k.dim ? 0.85 : 0.5)) * w * eye; c.drawImage(glow(l[3]), l[0] - R, l[1] - R, 2 * R, 2 * R); }
+    for (const l of lights) { if (l[2] < 8) continue; const R = Math.min(150, l[2] * 4.6), w = 0.93 + 0.07 * Math.sin(f / 4 + l[0]); c.globalAlpha = Math.min(0.7, l[4] * (k.paint ? (k.dim ? 0.5 : 0.3) : k.dim ? 0.85 : 0.5)) * w * eye; c.drawImage(glow(l[3]), l[0] - R, l[1] - R, 2 * R, 2 * R); }
     c.restore();
   }
 
@@ -254,9 +254,9 @@ window.KV_FX = function (G) {
     if (k.eye == null) { look8(); eye = eyeTo; k.eye = 1; } else if (f % 45 === 0) look8();
     X1.globalCompositeOperation = 'multiply'; X1.drawImage(B1, 0, 0); X1.drawImage(B1, 0, 0);
     X2.globalCompositeOperation = 'copy'; X2.drawImage(B1, 0, 0, B2.width, B2.height);
-    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.globalCompositeOperation = 'lighter'; x.globalAlpha = (k.snow ? 0.3 : 0.6) * eye; x.drawImage(B1, 0, -VT, W, H + VT); x.globalAlpha = (k.snow ? 0.5 : 0.9) * eye; x.drawImage(B2, 0, -VT, W, H + VT); if (!k.open) { x.globalAlpha = eye; x.drawImage(B2, -W * 0.04, -VT - H * 0.04, W * 1.08, (H + VT) * 1.08); x.drawImage(B1, 0, -VT, W, H + VT); } x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
-    if (k.snow) snowLies();
-    if (!k.open || !k.dark && !k.rain && !k.snow) {
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.globalCompositeOperation = 'lighter'; const soft = k.paint ? 0.6 : 1; x.globalAlpha = (k.snow ? 0.3 : 0.6) * eye * soft; x.drawImage(B1, 0, -VT, W, H + VT); x.globalAlpha = (k.snow ? 0.5 : 0.9) * eye * soft; x.drawImage(B2, 0, -VT, W, H + VT); if (!k.open) { x.globalAlpha = eye; x.drawImage(B2, -W * 0.04, -VT - H * 0.04, W * 1.08, (H + VT) * 1.08); x.drawImage(B1, 0, -VT, W, H + VT); } x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+    if (k.snow && !k.paint) snowLies();
+    if (!k.paint && (!k.open || !k.dark && !k.rain && !k.snow)) {
       const tint = !k.open && k.dark ? '176,190,255' : '255,236,180';   /* the sun's shafts */
       x.globalCompositeOperation = 'lighter';
       for (let q = 0; q < W / 145; q++) { const X = 60 + q * 150 + Math.sin(f / 240 + q) * 18 - wrap(ox * 0.1, 40), a = (k.open ? 0.11 : k.dark ? 0.03 : 0.07) + (k.dark ? 0.015 : 0.05) * Math.sin(f / 130 + q * 2), g = x.createLinearGradient(0, -VT, 0, 190); g.addColorStop(0, 'rgba(' + tint + ',' + (a * 2).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + tint + ',0)'); x.fillStyle = g; x.globalAlpha = 1; x.beginPath(); x.moveTo(X + VT * 0.42, -4 - VT); x.lineTo(X + 46 + VT * 0.42, -4 - VT); x.lineTo(X - 34, 190); x.lineTo(X - 118, 190); x.fill(); }
@@ -272,7 +272,7 @@ window.KV_FX = function (G) {
     }
     x.globalCompositeOperation = 'source-over';
     for (const p of G.parts) if (!p.glow && p.type === 'dust' && p.size > 1) { const a = p.life / p.max, r = 3 + (1 - a) * 10; x.globalAlpha = a * 0.3; x.drawImage(glow(rgbOf(p.color)[0]), p.x - ox - r, p.y - oy - r - (1 - a) * 5, 2 * r, 2 * r * 0.8); }   /* smoke that drifts and spreads */
-    weather(k); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    if (!k.paint) weather(k); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
     camera(L);
   }
   /* a short, soft push in on the big moments (a level or a boss beaten); never with "less movement" on */

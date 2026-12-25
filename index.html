@@ -24052,8 +24052,9 @@ function drawFrame() {
   const shy = shake > 0.2 ? Math.round(rand(-shake, shake)) : 0;
   ctx.save();
   ctx.translate(shx, shy);
-  const hi = FX.hi && viewW === W && !th.lk ? FX.hi : null; if (FX.hi) FX.hi.show(!!hi);
-  if (hi) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); hi.sky(th, L.th ? L.th.skyKey : L.i); }   /* High: the sky is on its own sharp canvas behind this one */
+  const hi = FX.hi && viewW === W ? FX.hi : null; if (FX.hi) FX.hi.show(!!hi);
+  if (hi && th.lk) hi.sky(th, L.th.skyKey, true);   /* the new look has a sky, a dusk and a weather of its own: High adds what a painting can't have (2026-12-25: it was simply off there, and High looked like Medium) */
+  else if (hi) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); hi.sky(th, L.th ? L.th.skyKey : L.i); }   /* High: the sky is on its own sharp canvas behind this one */
   else if (!th.lk) drawSky(L.th ? L.th.skyKey : L.i, th);
   if (cy) { ctx.save(); ctx.translate(0, Math.round(-cy * 0.4)); }
   if (th.lk) {   /* the new look */
