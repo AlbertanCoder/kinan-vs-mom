@@ -8,7 +8,8 @@ const NEW: { id: string; from: number; to: number; cols: number }[] = [
   { id: '1-5', from: 135, to: 288, cols: 316 },
   { id: '1-6', from: 162, to: 269, cols: 297 },
   { id: '1-7', from: 162, to: 269, cols: 297 },
-  { id: '1-8', from: 189, to: 296, cols: 324 }
+  { id: '1-8', from: 189, to: 296, cols: 324 },
+  { id: '2-1', from: 162, to: 269, cols: 297 }
 ];
 
 for (const look of [1, 0]) {
@@ -107,5 +108,21 @@ test('1-8: the pans in the kitchen ring one by one, the big switch lights BROADW
     k.step(30, N); return { rang, bravo: bravo > 0, dark, lit, umbrellas: U.length, tops, feet: P.y + P.h, dead: P.dead };
   });
   expect(r.rang).toEqual([1, 2, 3, 4, 5, 6, 7, 0]); expect(r).toMatchObject({ bravo: true, dark: 0, lit: 24, umbrellas: 3, feet: 80 }); expect(r.tops.length).toBe(3);
+  expect(errors).toEqual([]);
+});
+
+test('2-1: every bus honks its own note, the bus wash foams him up and lets him out clean, a soap bubble carries him and pops, the crane\'s bus takes him over the hole', async ({ page }) => {
+  const errors = await boot(page, 1);
+  const r = await page.evaluate(() => {
+    const k = (window as unknown as Win).__k11; k.playLevel('2-1'); k.storyStop(); k.clearFoes(); k.freeze(false);
+    const { P, L } = k.petWorld(), N = { right: false, left: false, jump: false }, toy = (n: string) => L.fun!.play.find((q) => q.kind === n)!;
+    const horns = toy('horns'), wash = toy('wash'), honked: number[] = [];
+    for (const b of horns.b as { x0: number; x1: number; y: number }[]) { k.place((b.x0 + b.x1) / 2 - 5, b.y - 40); k.step(40, N); honked.push(horns.seen.size); } const choir = horns.won > 0;
+    k.place(wash.x + 20, 170); k.step(30, N); const foam = wash.n as number; k.step(110, { right: true }); const clean = wash.clean as number > 0;
+    const soap = L.tw.movers.find((m) => m.look === 'soap')!; k.place(soap.x + 18, soap.y - 30); k.step(24, N); const on = P.y + P.h === soap.y; k.step(60, N); const popped = !!soap.off;
+    const bus = L.tw.movers.find((m) => m.look === 'crane')!; for (let i = 0; i < 400 && bus.x > 233 * 16 + 2; i++) k.step(1, N); k.place(bus.x + 18, bus.y - 28); k.step(20, N); const x0 = P.x; k.step(90, N);
+    return { honked, choir, foam, clean, on, popped, over: P.x - x0, riding: P.y + P.h === bus.y, dead: !!P.dead };
+  });
+  expect(r).toMatchObject({ honked: [1, 2, 3, 0], choir: true, clean: true, on: true, popped: true, riding: true, dead: false }); expect(r.foam).toBeGreaterThan(20); expect(r.over).toBeGreaterThan(40);
   expect(errors).toEqual([]);
 });

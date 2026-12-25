@@ -12857,7 +12857,7 @@ const inkBox = (B, c, x, y, w, h) => B.box(c, x, y, w, h, INK);
 const BIG_ONES = { N: [4, 9, 13, 11, 9, 9], W: [5, 17, 17, 21, 27, 17], M: [5, 17, 27, 21, 17, 17] };
 const bigText = (B, s, x, y, c, k) => { for (const ch of s) { const G = BIG_ONES[ch]; if (G) { for (let r = 0; r < 5; r++) for (let q = 0; q < G[0]; q++) if (G[r + 1] & (1 << (G[0] - 1 - q))) B.R(c, x + q * k, y + r * k, k, k); x += (G[0] + 1) * k; } else { B.text(ch, x, y, c, k); x += 4 * k; } } return x; };
 /* a board with words, on one or two posts down to `foot` */
-const signBoard = (B, s, x, y, c, k, foot, ink) => { const l = String(s).split('|'), w = Math.max(...l.map((q) => q.length)) * 4 * k + 7, h = l.length * 7 * k + 5; if (foot) for (const q of w > 60 ? [x + 6, x + w - 10] : [x + w / 2 - 2]) inkBox(B, '#8a6240', q, y + h, 4, foot - y - h); inkBox(B, c, x, y, w, h); l.forEach((q, i) => B.text(q, x + 4 + Math.round((w - 7 - q.length * 4 * k) / 2), y + 3 + i * 7 * k, ink || '#fff4dc', k)); return w; };
+const signBoard = (B, s, x, y, c, k, foot, ink) => { const l = String(s).split('|'), W1 = (q) => [...q].reduce((v, ch) => v + (k > 1 && BIG_ONES[ch] ? BIG_ONES[ch][0] + 1 : 4) * k, 0), w = Math.max(...l.map(W1)) + 7, h = l.length * 7 * k + 5; if (foot) for (const q of w > 60 ? [x + 6, x + w - 10] : [x + w / 2 - 2]) inkBox(B, '#8a6240', q, y + h, 4, foot - y - h); inkBox(B, c, x, y, w, h); l.forEach((q, i) => (k > 1 ? bigText : (b, ...r) => b.text(...r))(B, q, x + 4 + Math.round((w - 7 - W1(q)) / 2), y + 3 + i * 7 * k, ink || '#fff4dc', k)); return w; };
 /* leaves: a heap of round tufts, dark below, light on top; seeded, so it is the same tree every time */
 const leafy = (B, x, y, rx, ry, c, seed) => { const T4c = [mixCol(c, '#150d2a', 0.42), mixCol(c, '#150d2a', 0.18), c, mixCol(c, '#fff4a0', 0.26)], n = Math.round(rx / 5) + 4; for (let k = 0; k < 4; k++) for (let i = 0; i < n; i++) { const h = ((i * 73 + k * 31 + (seed || 0) * 17) % 97) / 97, a = (i + h * 0.5) / n * 6.283, d = k < 2 ? 0.72 : 0.5 - k * 0.05; const r = Math.max(4, ry * (0.42 - k * 0.075)); if (!k && !B.old) B.disc(INK, x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d + 2, r + 1); B.disc(T4c[k], x + Math.cos(a) * rx * d - k, y + Math.sin(a) * ry * d + 3 - k * 2.6, r); if (k === 3 && !B.old) B.R(T4c[2], x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d - 6, 3, 2); } B.oval(T4c[1], x, y + 1, rx * 0.72, ry * 0.7); for (let i = 0; i < n * 3; i++) { const a = i * 2.4, d = Math.sqrt((i + 0.5) / (n * 3)) * 0.86; const q = i % 3; B.R(T4c[q === 0 ? 0 : q === 1 ? 2 : 3], x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d - 1, 4 + q, 2); } };
 const mixCol = (a, b, f) => { const p = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), q = p(b); return '#' + p(a).map((v, i) => Math.round(v + (q[i] - v) * f).toString(16).padStart(2, '0')).join(''); };
@@ -13247,6 +13247,63 @@ TOY.lights = {
     for (let i = 0; i < q.word.length; i++) { const X = x + 34 + i * 42, on = (i + 1) * 3 <= q.n, Y = 38; inkBox(B, on ? '#c02848' : '#3a3058', X - 4, Y - 4, 25, 31); B.R(INK, X + 8, 26, 1, 9); bigText(B, q.word[i], X + (q.word[i] === 'W' ? -1 : 2), Y + 2, on ? '#fff0b0' : '#5a5080', 4); if (on) B.glow('#ff9a8a', X + 8, Y + 11, 30, 0.45); }
   }
 };
+
+/* ---- 2-1 THE BUS STOP goes on: buses that honk a tune, the bus wash, the crane over the road works ---- */
+const BUS_C = ['#f4b42c', '#e8604a', '#4aa8b8', '#7ab84a'];
+const miniBus = (B, x, y, w, h, c, no, o) => {   /* a small round school bus, its nose to the right */
+  o = o || {}; const by = y + h - 5, wh = Math.max(7, Math.round((h - 14) * 0.5)), n = Math.max(1, Math.floor((w - 20) / 14)), g = (w - 20) / n; inkBox(B, c, x, y, w, h - 5); B.R('#fff4d8', x, y, w, 2); B.R(mixCol(c, '#ffffff', 0.4), x + 1, y + 2, w - 2, 1); B.R(mixCol(c, '#150d2a', 0.25), x, by - 4, w, 4);
+  for (let i = 0; i < n; i++) { const X = Math.round(x + 4 + i * g), W2 = Math.round(g) - 3; B.R(INK, X - 1, y + 4, W2 + 2, wh + 2); B.R('#a8d8f0', X, y + 5, W2, wh); B.R('#e4f6ff', X, y + 5, W2, 2); if ((i + no) % 3 !== 2) { B.disc(['#e0a880', '#8a5a3c', '#f0c8a0'][(i + no) % 3], X + W2 / 2, y + wh + 1, 3); B.R(['#3a2418', '#c8783a', '#1e1a28'][(i * 2 + no) % 3], X + W2 / 2 - 3, y + wh - 3, 6, 2); } }
+  B.R(INK, x + w - 15, y + 4, 12, wh + 5); B.R('#c8ecff', x + w - 14, y + 5, 11, wh + 3); B.R('#ffffff', x + w - 12, y + 5, 2, wh + 3); const sy = y + wh + 8; if (sy < by - 5) { B.R(INK, x, sy + 2, w, 2); B.R('#fff4dc', x + w - 26, sy - 1, 9, 8); B.text(no, x + w - 23, sy, INK); }
+  B.R(o.on ? '#ffffff' : '#ffe9a0', x + w - 3, by - 5, 3, 4); if (o.on) B.glow('#ffe9a0', x + w + 3, by - 3, 18, 1); B.R('#e8364b', x, by - 5, 2, 4); for (const q of [x + 11, x + w - 13]) { B.disc(INK, q, y + h - 6, 6); B.disc('#6a6880', q, y + h - 6, 3); B.R('#e0e0ee', q - 1, y + h - 7, 2, 2); }
+};
+const washBrush = (B, x, y, h, c, s) => { B.R(INK, x - 1, y - 6, 4, h + 8); B.R('#8a94ac', x, y - 6, 2, h + 8); for (let q = 0; q < h; q += 5) { const k = Math.sin((q * 0.7) + s) * 3; B.oval(INK, x + 1 + k, y + q + 2, 11, 4); B.oval(c[(q / 5) % 2], x + 1 + k, y + q + 2, 10, 3); B.oval('rgba(255,255,255,.35)', x - 3 + k, y + q + 1, 4, 1); } };
+PLACE['2-1'] = [
+  { at: [162, 0, 197, 13], paint(B) {   /* the buses' own corner: a board with the notes, flags; below: the mechanic's pit */
+    B.hang(B.old ? '#5a6484' : INK, 30, 64, 300, 64, 18, 15, (x, y, k) => { const c = ['#e8604a', '#f4b42c', '#4aa8b8', '#7ab84a', '#a868d8'][k % 5]; B.poly(c, [x - 5, y, x + 5, y, x, y + 9]); }); B.hang(B.old ? '#5a6484' : INK, 300, 64, 560, 64, 18, 15, (x, y, k) => { const c = ['#e8604a', '#f4b42c', '#4aa8b8', '#7ab84a', '#a868d8'][k % 5]; B.poly(c, [x - 5, y, x + 5, y, x, y + 9]); }); for (const x of [28, 299, 559]) { inkBox(B, '#8a94ac', x, 58, 3, 134); B.disc(INK, x + 1.5, 56, 4); B.disc('#ffe04a', x + 1.5, 56, 3); }
+    signBoard(B, 'BUS CHOIR|PRACTICE', 146, 26, '#3a5a9a', 2, 0, '#fff4d8');
+    B.R('#241c30', 144, 192, 176, 32); B.R('#4a4458', 147, 192, 170, 29); for (let q = 0; q < 10; q++) B.R('#5a5468', 149 + q * 17, 195 + (q % 2) * 12, 15, 10); B.R('#2c2638', 147, 219, 170, 2); for (const x of [204, 254]) { B.R(INK, x, 192, 1, 5); B.poly('#ffd35c', [x - 5, 201, x + 6, 201, x + 3, 196, x - 2, 196]); B.glow('#ffe0a0', x, 206, 26, 0.9); }
+    for (let q = 0; q < 5; q++) { const x = 170 + q * 26; B.R('#c8cede', x, 201, 2, 10); B.disc('#c8cede', x + 1, 200, 3); B.R('#4a4458', x, 198, 2, 3); } B.R('#e8364b', 290, 211, 16, 9); B.R('#ff9a8a', 290, 211, 16, 2); B.R('#c8cede', 294, 208, 8, 3);
+  } },
+  ...[[165, 10, 169, 0], [173, 9, 178, 1], [182, 10, 186, 2], [190, 8, 195, 3]].map(([a, r, b, i]) => ({ at: [a, r, b, 11], m: [3, 2, 24, 4], blocks: true, live(B, t, q) { const L2 = q.kx > -4 && q.kx < (b - a + 1) * T + 4 && Math.abs(q.ky) < 3, w = (b - a + 1) * T, h = (12 - r) * T, k = L2 && P.onGround ? 1 : 0; miniBus(B, 0, k, w, h - k, BUS_C[i], i + 1, { on: k }); if (k) { for (let j = 0; j < 3; j++) { B.g.globalAlpha = 0.9 - j * 0.25; const X = w + 6 + j * 6; B.ln('#ffe9a0', X, h - 14 - j * 3, X, h - 4 + j * 3, 2); } B.g.globalAlpha = 1; } } })),
+  { at: [198, 0, 227, 11], m: [0, 10, 0, 0], paint(B) {   /* THE BUS WASH, cut open */
+    const a = 128, b = 352; for (const x of [a - 4, b - 6]) inkBox(B, '#f0f4ff', x, 96, 10, 96); inkBox(B, '#3a78b8', a - 12, 92, b - a + 24, 4); B.R('#bfe0f4', a + 7, 97, b - a - 14, 95); for (let y = 0; y < 6; y++) for (let x = 0; x < 13; x++) B.R((x + y) % 2 ? 'rgba(255,255,255,.4)' : 'rgba(90,160,210,.2)', a + 7 + x * 16, 97 + y * 16, 15, 15); B.R('#5a9ac8', a + 7, 184, b - a - 14, 8); for (let x = a + 14; x < b - 14; x += 9) B.R('#2f5a80', x, 186, 5, 4);
+    for (const x of [a + 20, a + 72, a + 124, a + 176]) { B.R(INK, x - 1, 97, 8, 5); B.R('#ffd35c', x, 97, 6, 4); }
+    inkBox(B, '#e8f8ff', 176, 14, 118, 30); for (const x of [186, 280]) inkBox(B, '#8a94ac', x, 44, 4, 36); bigText(B, 'BUS WASH', 199, 18, '#2f78c0', 2); B.text('AND KINANS TOO', 207, 33, '#e8604a'); for (const [x, y, r] of [[184, 26, 5], [288, 20, 5], [292, 34, 3]]) { B.disc('#8ad8ff', x, y, r); B.disc('#ffffff', x - 1, y - 2, 1.5); }
+    signBoard(B, 'FREE|FOAM', 432, 138, '#ff9ac0', 1, 192, '#ffffff');
+    for (const [x, c] of [[388, '#f4b42c'], [404, '#e8604a']]) { inkBox(B, c, x, 176, 13, 16); B.R('#ffffff', x + 2, 180, 9, 6); B.oval('#ffffff', x + 6, 174, 7, 4); }
+  }, live(B, t, q) { const inside = q.kx > 120 && q.kx < 360, s = t * (inside ? 0.45 : 0.08); washBrush(B, 160, 106, 82, ['#e8604a', '#ffb0a0'], s); washBrush(B, 240, 106, 82, ['#3a88d0', '#a8d8ff'], -s); washBrush(B, 320, 106, 82, ['#58b85a', '#c0f0b0'], s); for (let i = 0; i < 26; i++) { const u = (t * (inside ? 1.6 : 0.5) + i * 23) % 88, x = 138 + (i * 61) % 206; B.R(i % 3 ? '#8ad8ff' : '#ffffff', x, 100 + u, 1, 4); } } },
+  { at: [206, 5, 219, 5], m: [8, 4, 8, 2], blocks: true, paint(B, w, h) { inkBox(B, '#3a78b8', -6, 0, w + 12, h); B.R('#8ac0f0', -6, 0, w + 12, 3); for (let x = -2; x < w; x += 22) { B.disc('#e8f8ff', x + 6, 10, 3); B.disc('#e8f8ff', x + 13, 8, 2); } } },
+  { at: [228, 0, 269, 11], m: [0, 30, 40, 0], paint(B) {   /* THE CRANE: two masts, a long beam, a cab with its driver; cones and boards at the holes */
+    const lat = (x, y0, y1) => { B.R(INK, x - 1, y0, 14, y1 - y0); B.R('#f0a83c', x, y0, 2, y1 - y0); B.R('#f0a83c', x + 10, y0, 2, y1 - y0); B.R(B.old ? '#8ab4d0' : '#3a4a7a', x + 2, y0, 8, y1 - y0); for (let y = y0; y < y1 - 10; y += 10) { B.ln('#f0a83c', x + 1, y, x + 11, y + 10, 1); B.ln('#f0a83c', x + 11, y, x + 1, y + 10, 1); } };
+    lat(172, 14, 192); lat(476, 14, 192); inkBox(B, '#f0a83c', 58, 4, 452, 9); B.R('#ffe09a', 58, 4, 452, 2); for (let x = 62; x < 506; x += 12) B.ln('#a8641c', x, 12, x + 6, 5, 1); inkBox(B, '#8a94ac', 58, -6, 24, 10);
+    inkBox(B, '#e8604a', 500, 18, 34, 32); B.R('#c8ecff', 504, 22, 26, 17); B.disc('#c8906a', 516, 34, 5); B.R('#ffd35c', 510, 27, 13, 3); B.R('#ffd35c', 512, 25, 9, 3); B.R(INK, 517, 33, 1, 2); B.R('#fff4dc', 504, 42, 26, 5); B.text('BEEP', 509, 42, '#e8604a');
+    for (const x of [80, 206, 350, 452]) { B.R(INK, x - 1, 172, 28, 9); for (let q = 0; q < 26; q += 8) { B.R('#ffffff', x + q, 173, 4, 7); B.R('#f08a34', x + q + 4, 173, Math.min(4, 26 - q - 4), 7); } B.R('#5a6078', x + 3, 181, 2, 11); B.R('#5a6078', x + 21, 181, 2, 11); }
+    signBoard(B, 'BUSES CAN|FLY NOW', 556, 112, '#f0b83c', 2, 192, INK);
+  } }
+];
+/* four roofs, four horns: land on one and it honks its note; all four: the choir */
+TOY.horns = {
+  set(q) { q.b = q.at.map(([c, w, r], i) => ({ x0: q.x + c * T - 5, x1: q.x + (c + w) * T + 5, y: r * T, n: i })); q.w = 32; q.seen = new Set(); q.on = -1; q.won = 0; },
+  tick(q, s) {
+    if (q.won > 0) q.won--; let on = -1; if (s.ground && !s.dead) for (const b of q.b) if (s.mid > b.x0 && s.mid < b.x1 && Math.abs(s.feet - b.y) < 2) on = b.n; if (!s.ground) q.on = -1;
+    if (on >= 0 && on !== q.on) { q.on = on; q.seen.add(on); const f = [262, 330, 392, 523][on]; AudioSys.tone(f, 0.28, { type: 'square', vol: 0.05 }); AudioSys.tone(f * 1.26, 0.28, { type: 'square', vol: 0.04 }); pop((q.b[on].x0 + q.b[on].x1) / 2 - 12, q.b[on].y - 44, ['HONK!', 'TOOT!', 'BEEP!', 'HOOOONK!'][on], 44, BUS_C[on]);
+      if (q.seen.size === 4) { q.seen.clear(); q.won = 150; toyTune([262, 330, 392, 523, 392, 523], 0.13, 0.12); sparks(P.x + 5, P.y - 6, 22, BUS_C); } }
+  }
+};
+/* the bus wash: foam on his head as long as he is in there, and out he comes, squeaky clean */
+TOY.wash = {
+  set(q) { q.n = 0; q.clean = 0; q.won = 0; },
+  tick(q, s) {
+    const inside = !s.dead && s.mid > q.x && s.mid < q.x + q.w * T && s.feet > q.y; if (q.clean > 0) { q.clean--; if (q.clean % 12 === 0) sparks(P.x + 5, P.y + 6, 2, ['#ffffff', '#c8f0ff']); }
+    if (inside) { q.n++; if (q.n % 14 === 1) AudioSys.noise(0.12, { filter: 'bandpass', freq: 1500 + (q.n % 4) * 300, vol: 0.05 }); }
+    else if (q.n) { if (q.n > 40) { q.clean = 150; q.won = 150; pop(P.x - 26, P.y - 22, 'SQUEAKY CLEAN!', 80, '#8ae8ff'); toyTune([1319, 1568, 2093, 2637], 0.06); } q.n = 0; }
+  },
+  over(B, q, x) { if (!q.n) return; const X = x + P.x - q.x, Y = P.y - 8, k = Math.min(1, q.n / 40); for (const [a, b, r] of [[5, -2, 5], [0, 1, 4], [10, 1, 4], [2, -6, 3], [8, -6, 4], [5, -10, 3]]) { B.disc('#a8d8f0', X + a, Y + b, r * k + 0.8); B.disc('#ffffff', X + a, Y + b - 0.5, r * k); } }
+};
+/* a soap bubble: it carries him for a moment, then it pops (and another one comes) */
+RIDE_OWN.soap = (B, m, x, y) => { const c = x + m.w / 2, k = m.n ? Math.sin(m.n * 0.9) : 0; B.g.save(); B.g.globalAlpha = 0.35; B.oval('#a8e8ff', c, y + 13, 25 + k, 14); B.g.globalAlpha = 1; B.R('#ffffff', c - 15, y, 30, 1); for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; B.R(['#ffffff', '#ffc0e8', '#a8f0ff', '#fff0a0'][i % 4], c + Math.cos(a) * (25 + k) - 1, y + 13 + Math.sin(a) * 13.5 - 1, 2, 2); } B.oval('#ffffff', c - 13, y + 7, 5, 2.5); B.R('#ffffff', c + 12, y + 18, 4, 2); B.g.restore(); };
+/* a small bus on the hook of the crane */
+RIDE_OWN.crane = (B, m, x, y) => { const c = x + m.w / 2, j = Math.round((m.x0 / T - 233) / 8), i = [1, 0, 3][j]; inkBox(B, '#5a6484', c - 9, 11, 18, 7); for (const q of [c - 6, c + 6]) { B.disc(INK, q, 10, 3); B.disc('#c8cede', q, 10, 2); } B.R(INK, c - 1, 18, 2, y - 50); B.R('#ffd35c', c - 4, y - 34, 8, 6); B.ln(INK, c, y - 28, x + 5, y, 1); B.ln(INK, c, y - 28, x + m.w - 6, y, 1); miniBus(B, x, y, m.w, 30, BUS_C[i], j + 5); };
 /* ---- (the end of the places of the longer levels) ---- */
 /* ============================================================
    LITTLE THINGS OF THE FIRST FOUR LEVELS (2026-12-25; the owner: 1-1 to 1-4 were over in a quarter of a minute). Their new middle
@@ -30370,6 +30427,7 @@ function drawTwists() {   /* in the level, before the foes and Kinan */
   }
 }
 function drawRoller(m, x, y) {   /* World 9's rollers: the roof of a horse carriage, the seat of an office chair, the deck of a scooter */
+  if (RIDE_OWN[m.look]) { RIDE_OWN[m.look](placeBrush(ctx, L.th && L.th.lk), m, x, y); return; }   /* the longer levels' own (2-1: a bus on the hook of a crane) */
   const dir = m.dir || 1, w = m.w, step = Math.floor(L.tw.t / 8) % 2;
   if (m.look === 'carriage') {
     /* its wheels stand on the street UNDER its roof (Shad 2026-11-14: bump a gift block from the roof and the wheels and the

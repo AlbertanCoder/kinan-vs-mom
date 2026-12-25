@@ -3,6 +3,7 @@ window.KV_LOOKS = window.KV_LOOKS || {};
 window.KV_LOOKS.w02 = function (K) {
   'use strict';
   const { mix, lit, fade, rnd, hash, S, tiles } = K, OUT = '#1b1220', LOOKS = {};
+  const later = (list, from, n) => list.map((d) => (d.at[0] >= from ? Object.assign({}, d, { at: [d.at[0] + n, d.at[1], d.at[2] + n, d.at[3]] }) : d));   /* (2026-12-25: 2-1 to 2-4 got a new part before their old ending: what stood there moves along) */
 
   /* ---------- what every place of this world uses ---------- */
   /* haze between him and the back: only on what is painted there */
@@ -188,7 +189,7 @@ window.KV_LOOKS.w02 = function (K) {
     ground: road, top: '#d8485a', brick: '#f4b42c', sky: busSky, air: ['leaf', '#f0a03c', '#e8703a', '#f6cf5a'], spring: ['#f0b83c', '#fff4dc', '#3f7ac8'],
     layers: [{ p: 0.03, w: 780, y: -270, h: 390, paint: busClouds }, { p: 0.1, w: 700, y: 60, h: 134, paint: busFar }, { p: 0.27, w: 1040, y: -30, h: 224, paint: busSchool }, { p: 0.52, w: 960, y: 100, h: 94, paint: busNear }],
     tile: kerb, caps: ['#d8485a', '#fff6ea', '#5a2438', 5], under: { w: 560, paint: underRoad },
-    dress: [
+    dress: later([
       { at: [3, 8, 8, 11], deco: true, m: [2, 4, 4, 0], paint(P, w, h) {   /* the bus stop: a shelter and its sign */
         P.R(OUT, 0, 0, w - 14, 6); P.R('#3f6a94', 1, 1, w - 16, 4); P.R('#8ab8d8', 1, 1, w - 16, 1); P.g.save(); P.g.globalAlpha = 0.42; P.fadeV(4, 6, w - 24, h - 6, ['#8ac0dc', '#d8ecec'], 6); P.g.restore(); for (const x of [2, w - 20]) { P.R(OUT, x, 6, 4, h - 6); P.R('#5a86a8', x + 1, 6, 2, h - 6); } P.poly('rgba(255,255,255,.3)', [12, h - 4, 34, 8, 42, 8, 20, h - 4]); P.R('rgba(60,90,120,.5)', 4, h - 16, w - 24, 2);
         P.R(OUT, w - 7, -2, 4, h + 2); P.R('#c8ccd8', w - 6, -2, 2, h + 2); P.round(OUT, w - 13, -3, 16, 20); P.round('#3f7ac8', w - 12, -2, 14, 18); P.R('#fffaf0', w - 9, 2, 8, 7); P.R('#3f7ac8', w - 8, 3, 6, 2); P.R('#fffaf0', w - 9, 9, 2, 2); P.R('#fffaf0', w - 3, 9, 2, 2); P.text('BUS', w - 11, 11, '#fffaf0');
@@ -223,7 +224,7 @@ window.KV_LOOKS.w02 = function (K) {
         P.R(OUT, 0, 0, 64, h); P.R('#8a4a9a', 1, 0, 62, h - 1); P.R('#f4d8ff', 0, 0, 64, 1); P.R('#b878c8', 1, 1, 62, 3); P.R('#5a2c6a', 1, h - 3, 62, 2); P.R('#2a1838', 16, 16, 48, 16); P.fadeV(16, 16, 48, 16, ['#6a3a54', '#a85c54'], 4); P.glow('#ffb45c', 30, 18, 26, 0.5); P.R('#ffe9a0', 26, 16, 10, 1); P.text('BOOKS', 20, 7, '#ffe9b0'); P.R('#ffe9b0', 20, 35, 40, 1); P.text('SOON', 24, 38, '#ffe9b0'); P.R('#ffe9b0', 3, 18, 10, 9); P.R('#d8465a', 4, 19, 4, 7); P.R('#3f7ac8', 8, 19, 4, 7); P.R(OUT, 7, 18, 1, 9);
         P.R(OUT, 64, 32, 48, 16); P.R('#8a4a9a', 64, 32, 47, 15); P.R('#f4d8ff', 64, 32, 48, 1); P.R('#b878c8', 64, 33, 47, 3); P.R('#5a2c6a', 64, 45, 47, 2); for (let q = 70; q < 108; q += 8) P.R('#ffe08a', q, 39, 3, 3);
       } }
-    ]
+    ], 162, 108)
   };
 
   /* ======================= 2-2 HALLWAY RUSH: the long hall between two bells ======================= */
