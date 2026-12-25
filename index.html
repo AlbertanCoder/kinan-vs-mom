@@ -27147,7 +27147,7 @@ function drawCallWindow() {
    ============================================================ */
 function showGame(on) {
   if (on) owLeave();   /* a level or a party mode takes over: the world map stops drawing */
-  document.documentElement.classList.toggle('menus', !on);
+  document.documentElement.classList.toggle('menus', !on); $('#nextUp').hidden = true;   /* (the title and the map show it themselves) */
   el.stage.hidden = !on;
   el.pad.hidden = !on || !touchFirst();   /* a mouse-and-keyboard computer gets the keys line, not touch buttons */
   el.screen.hidden = on;
@@ -39065,19 +39065,19 @@ function petPic(id) {   /* the pets' beds: a red collar with a bell */
 let roomFly = [], roomStep = 0;
 /* every tick of a level: the shoes' lights behind his feet, the three fireflies that go where he goes */
 function roomTick() {
-  if (roomOn('shoes') && !P.dead && P.onGround && Math.abs(P.vx) > 0.5 && ++roomStep % 4 === 0) part(P.x + 5 - P.face * 5, P.y + P.h - 2, { vx: 0, vy: 0, g: 0, life: 34, max: 34, size: 3, color: RAINBOW[(roomStep >> 2) % 6], glow: true, more: 1 });
-  if (roomOn('confetti') && L.cleared && L.clearT < 110 && frame % 3 === 0) for (let k = 0; k < 3; k++) roomConfetti(camX + rand(0, W), camY - 6, rand(-0.5, 0.5), rand(0.4, 1.2));
+  if (roomOn('shoes') && !P.dead && P.onGround && Math.abs(P.vx) > 0.5 && ++roomStep % 4 === 0) parts.push({ x: P.x + P.w / 2 - 2 - P.face * 8, y: P.y + P.h - 4, vx: 0, vy: 0, g: 0, drag: 1, life: 44, max: 44, size: 4, color: RAINBOW[(roomStep >> 2) % 6], type: 'dust', glow: true });   /* (straight into the list: part() drops most sparks on Low, and he paid 400 for these) */
+  if (roomOn('confetti') && L.cleared && L.clearT < 110 && frame % 3 === 0) for (let k = 0; k < 4; k++) roomConfetti(camX + rand(0, W), camY - 6, rand(-0.5, 0.5), rand(1, 1.9), 0.006);
   if (!roomOn('flies')) { roomFly = []; return; }
   for (let k = 0; k < 3; k++) {
     const a = frame / (46 + k * 9) + k * 2.1, x = P.x + 5 - P.face * 13 + Math.cos(a) * (11 + k * 3), y = P.y - 7 + Math.sin(a * 1.7) * 8 - k * 3, f = roomFly[k] || (roomFly[k] = { x: x, y: y });
     if (Math.abs(x - f.x) + Math.abs(y - f.y) > 180) { f.x = x; f.y = y; } f.x += (x - f.x) * (0.07 + k * 0.015); f.y += (y - f.y) * (0.07 + k * 0.015);
   }
 }
-function roomFlies() { roomFly.forEach((f, k) => { const x = Math.round(f.x - camX), y = Math.round(f.y), b = 0.55 + 0.45 * Math.sin(frame / 13 + k * 2); ctx.globalAlpha = 0.22 * b; ctx.fillStyle = '#ffe97a'; ctx.fillRect(x - 3, y - 2, 7, 5); ctx.fillRect(x - 2, y - 3, 5, 7); ctx.globalAlpha = 0.5 + 0.5 * b; ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); ctx.fillStyle = '#fffbe0'; ctx.fillRect(x, y, 1, 1); ctx.globalAlpha = 1; }); }
-const roomConfetti = (x, y, vx, vy) => part(x, y, { vx: vx, vy: vy, g: 0.035, drag: 0.985, life: ri(70, 110), max: 110, size: ri(2, 3), color: pick(RAINBOW) });
+function roomFlies() { roomFly.forEach((f, k) => { const x = Math.round(f.x - camX), y = Math.round(f.y), b = 0.55 + 0.45 * Math.sin(frame / 13 + k * 2); ctx.fillStyle = '#ffe97a'; ctx.globalAlpha = 0.16 * b; ctx.fillRect(x - 6, y - 4, 13, 9); ctx.fillRect(x - 4, y - 6, 9, 13); ctx.globalAlpha = 0.3 * b; ctx.fillRect(x - 3, y - 2, 7, 5); ctx.fillRect(x - 2, y - 3, 5, 7); ctx.globalAlpha = 1; ctx.fillStyle = '#5a4a1a'; ctx.fillRect(x - 1, y - 2, 3, 1); ctx.fillStyle = b > 0.45 ? '#fff3a0' : '#e8c84a'; ctx.fillRect(x - 1, y - 1, 3, 3); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(x - 3 + Math.floor(frame / 3 + k) % 2, y - 2, 2, 1); ctx.fillRect(x + 2 - Math.floor(frame / 3 + k) % 2, y - 2, 2, 1); ctx.globalAlpha = 1; }); }
+const roomConfetti = (x, y, vx, vy, g) => { if (parts.length < 460 && !(progress.lite && Math.random() < 0.5)) parts.push({ x: x, y: y, vx: vx, vy: vy, g: g, drag: 0.985, life: ri(80, 130), max: 34, size: ri(2, 4), color: pick(RAINBOW), type: 'dust', glow: false }); };   /* (in full colour till it lands) */
 function roomBoom() {   /* LEVEL CLEAR: both corners of the picture go BOOM */
   if (!roomOn('confetti')) return; SFX.thud(); SFX.pop();
-  for (const s of [0, 1]) for (let k = 0; k < 44; k++) roomConfetti(camX + (s ? W - 4 : 4), P.y + P.h - 6, (s ? -1 : 1) * rand(0.8, 4.4), rand(-5.4, -1.8));
+  for (const s of [0, 1]) for (let k = 0; k < 70; k++) roomConfetti(camX + (s ? W - 4 : 4), P.y + P.h - 6, (s ? -1 : 1) * rand(0.6, 5), rand(-6.2, -2.4), 0.1);
 }
 /* ---- the picture ---- */
 const roomPen = (g, ox, oy) => { const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(ox + Math.round(x), oy + Math.round(y), Math.round(w), Math.round(h)); }; return { R: R, D: (c, x, y, r) => { for (let q = -r; q <= r; q++) { const w = Math.round(Math.sqrt(r * r + r * 0.6 - q * q)); if (w > 0) R(c, x - w, y + q, w * 2 + 1, 1); } } }; };
