@@ -74,8 +74,7 @@ Claude Code (AI) wrote the code from that plan. Before a new world goes live, au
 (desktop Chrome, Firefox and Safari's engine, a touch tablet, an Android phone, an iPhone and an iPad), on top of the
 unit tests. It has no ads, no analytics and no network calls while you play.
 
-**Support future worlds:** if you'd like to help, there's a Ko-fi page: https://ko-fi.com/albertancoder. The game is
-free and always will be.
+The game is free and always will be.
 
 ## Install it like an app
 
@@ -106,6 +105,6 @@ Open `index.html` directly, or serve this folder with any static server
 
 - Progress is saved on the device (stars, pets, names, hats, best scores), with a verified last-known-good backup and automatic recovery from a damaged current save.
 - `robots.txt` and a `noindex` meta tag keep the page out of search engines.
-- No analytics, no ads, no network calls at runtime (the Ko-fi link only opens when you tap it).
+- No analytics, no ads, no network calls at runtime.
 
 More of my work: [github.com/AlbertanCoder](https://github.com/AlbertanCoder).
