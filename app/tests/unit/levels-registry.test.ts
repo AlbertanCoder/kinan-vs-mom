@@ -167,6 +167,16 @@ describe('the lint holds the design rules (docs/LEVEL-AUTHORING.md §5)', () => 
     const d = base(); d.heights.splice(14, 4, null, null, null, null);
     expect(lint(d).join()).toMatch(/act 1 allows 3/);
   });
+  it('a level\'s one real test (2026-12-25): a wider pit is allowed inside `trial` only, only with something that carries him over, and only right behind a flag', () => {
+    const wide = (more: object): Def => { const d = base(); for (let c = 14; c < 24; c++) d.heights[c] = null; return { ...d, ...more } as Def; };
+    const ride = { rides: [['drift', 18, 12, 3, 3, 240, 0, 'wood']] }, trial = { from: 12, to: 25 }, flags = [[8, 11]];
+    expect(lint(wide({})).join()).toMatch(/pit at cols 14-23 is 10 wide/);
+    expect(lint(wide({ flags, trial })).join(), 'nothing carries him').toMatch(/pit at cols 14-23 is 10 wide/);
+    expect(lint(wide({ flags, ...ride })).join(), 'a ride, but no test').toMatch(/pit at cols 14-23 is 10 wide/);
+    expect(lint(wide({ flags, trial, ...ride })).join()).not.toMatch(/wide/);
+    expect(sandbox().K.validate(wide({ trial, ...ride })).join()).toMatch(/needs a checkpoint flag/);
+    expect(sandbox().K.validate(wide({ flags, trial: { from: 20, to: 12 }, ...ride })).join()).toMatch(/trial must be/);
+  });
   it('every screen has a toy', () => {
     const d = base();
     d.tiles = {}; d.pipes = []; d.foes = [[40, 11, 'sock']];
