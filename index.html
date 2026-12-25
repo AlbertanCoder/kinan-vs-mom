@@ -41151,7 +41151,7 @@ function builderBridge() {
 }
 function builderNeed() {
   if (BE) return Promise.resolve(BE);
-  if (!builderP) builderP = (window.KV_BUILDER && window.KV_BOSS && window.KV_MAKERS && window.KV_RULES && window.KV_WORLDS && window.KV_PARTY && window.KV_FILMS ? Promise.resolve() : owScripts(['builder/boss.js', 'builder/makers.js', 'builder/rules.js', 'builder/worlds.js', 'builder/party.js', 'builder/films.js', 'builder/builder.js'])).then(() => { if (!BE) { BE = window.KV_BUILDER(builderBridge()); BE.bind(); } return BE; }).catch((e) => { builderP = null; throw e; });
+  if (!builderP) builderP = (window.KV_BUILDER && window.KV_BOSS && window.KV_MAKERS && window.KV_RULES && window.KV_WORLDS && window.KV_PARTY && window.KV_FILMS && window.KV_KEEP ? Promise.resolve() : owScripts(['builder/boss.js', 'builder/makers.js', 'builder/rules.js', 'builder/worlds.js', 'builder/party.js', 'builder/films.js', 'builder/keep.js', 'builder/builder.js'])).then(() => { if (!BE) { BE = window.KV_BUILDER(builderBridge()); BE.bind(); } return BE; }).catch((e) => { builderP = null; throw e; });
   return builderP;
 }
 let builderTok = 0;
@@ -42822,7 +42822,7 @@ window.__k11 = window.__k11DevOnly() ? {
     ents: puzzle.ents.map((e) => ({ x: e.x, on: !!e.on })), gold: puzzle.gold ? Object.assign({}, puzzle.gold) : null } : null),
   pieces: () => pieces.map((pc) => ({ x: pc.x, y: pc.y, j: pc.j, got: hasGold(L.i, pc.j), cool: pieceCool[pc.j] })),
   builder: {
-    menu: () => builderMenu(), lab: () => BE.boss, makers: () => BE.makers, rules: () => BE.rules, worlds: () => BE.worlds, party: () => BE.party, films: () => BE.films, build: () => (builder ? builder.b : null), startLesson: (id) => BE.lessonStart(id),
+    menu: () => builderMenu(), lab: () => BE.boss, makers: () => BE.makers, rules: () => BE.rules, worlds: () => BE.worlds, party: () => BE.party, films: () => BE.films, keep: () => BE.keep, build: () => (builder ? builder.b : null), startLesson: (id) => BE.lessonStart(id),
     lessons: () => Object.keys(BE.LESSONS), lesson: () => BE.lessonSteps().map((q) => ({ mark: q.mark || null, drag: q.drag || null, paint: !!q.paint, say: q.say })),
     ride: () => (L && P ? { rope: !!P.s2rope, th: P.s2rope ? P.s2rope.th : 0, om: P.s2rope ? P.s2rope.om || 0 : 0, bar: !!P.s2bar, ride: !!P.rideM, mv: L.tw && L.tw.movers[0] ? { x: L.tw.movers[0].x, dir: L.tw.movers[0].dir } : null, hp: P.hp } : null),
     make: (size) => { const b = BE.newBuild(size || 'short'); saveBuild(b); BE.editBuild(b); return progress.builds.length - 1; },

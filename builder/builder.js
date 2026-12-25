@@ -70,8 +70,10 @@ const RL = window.KV_RULES(G, {
   lesson: (id) => lessonStart(id), open: (k) => xOpen(k), hint: (k) => xHint(k), metFoes: () => Object.keys(FOE).filter((k) => k !== 'pothole' && xOpen('foe:' + k)), foeName: (k) => foeName(k), icons: (p) => xIconsIn(p), power: () => powerOn()
 });
 /* his own worlds, and sharing (builder/worlds.js) */
-const WD = window.KV_WORLDS(G, { menu: (tab) => { if (tab) bFolder = tab; else if (bFolder === 'worlds') bFolder = 'work'; builderMenu(); }, thumb: (c, b) => bThumb(c, b), heavyAsk: (b, go) => heavyAsk(b, go), heavy: (b) => BO.weigh(b).lv === 2, freeName: (n) => bFreeName(n, false), party: () => PT });
+const WD = window.KV_WORLDS(G, { menu: (tab) => { if (tab) bFolder = tab; else if (bFolder === 'worlds') bFolder = 'work'; builderMenu(); }, thumb: (c, b) => bThumb(c, b), heavyAsk: (b, go) => heavyAsk(b, go), heavy: (b) => BO.weigh(b).lv === 2, freeName: (n) => bFreeName(n, false), party: () => PT, keep: () => KP });
 const PT = window.KV_PARTY(G, { menu: (tab) => { if (tab) bFolder = tab; builderMenu(); }, first: (h, go) => WD.tryFirst(h, go), send: (a, b, c) => WD.send(a, b, c, false), code: (k, o) => WD.code(k, o), enter: () => WD.enter('', 'party') });
+/* all his things in one file, and back (builder/keep.js) */
+const KP = window.KV_KEEP(G, { worlds: WD, party: PT, max: BMAXN, freeName: (n) => bFreeName(n, false), menu: (tab) => { if (tab) bFolder = tab; builderMenu(); } });
 /* the how-to films (builder/films.js) */
 const FM = window.KV_FILMS(G, { get LESSONS() { return LESSONS; }, tool: (id) => lessonTool(id), lesson: (id) => lessonStart(id), hint: (id) => xHint((LESSONS[id] || {}).tool || id), open: (id) => { if (!book) bookMake(); const k = (LESSONS[id] || {}).tool || id; return k === 'point' || k === 'rules' || xOpen(k); },
   menu: (tab) => { bFolder = tab; builderMenu(); }, road: (f) => window.KV_PARTY_AT(f), party: (k) => PT.film(k), after: () => PT.film(''),
@@ -155,7 +157,7 @@ function builderMenu() {
   delConfirm = -1;
   const all = G.progress.builds || [], list = all.filter((b) => (b.folder || 'work') === bFolder), full = all.length >= BMAXN, practice = all.filter((b) => b.practice)[0];
   showScreen(
-    scrHead('bBack', 'Builder <small>Build it. Play it. Make it harder.</small>', '<p class="wallet"><b>' + all.length + '</b><span> of ' + BMAXN + ' levels</span></p>') +
+    scrHead('bBack', 'Builder <small>Build it. Play it. Make it harder.</small>', KP.button()) +
     '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + ' (' + (f[0] === 'worlds' ? WD.worlds().length : f[0] === 'party' ? PT.count() : f[0] === 'learn' ? FM.count() : all.filter((b) => (b.folder || 'work') === f[0]).length) + ')</b></button>').join('') + '</div>' +
     (bFolder === 'worlds' ? WD.listHtml() : bFolder === 'party' ? PT.listHtml() : bFolder === 'learn' ? (bookMake(), FM.listHtml()) : (list.length ? '<ul class="buildgrid">' + list.map((b) => {
       const k = all.indexOf(b);
@@ -171,6 +173,7 @@ function builderMenu() {
         '<div class="bnew bcopy"><b>Or copy a stage</b><select id="bCopyPick" aria-label="Story stage to copy">' + copyableStages().map((i) => '<option value="' + i + '">' + escAttr(stageName(i) + ' · ' + LV[i].place) + '</option>').join('') +
         '</select><button class="btn" type="button" id="bCopyGo">Copy it</button><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>'))
   );
+  const kk = $('#kkGo'); if (kk) kk.addEventListener('click', () => { SFX.click(); KP.open(); });
   if (bFolder === 'worlds') WD.listBind(el.screen, builderMenu); if (bFolder === 'party') PT.listBind(el.screen, builderMenu); if (bFolder === 'learn') FM.listBind(el.screen);
   $$('canvas[data-thumb]', el.screen).forEach((c) => bThumb(c, all[Number(c.dataset.thumb)]));
   $$('[data-folder]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); bFolder = x.dataset.folder; builderMenu(); }));
@@ -1446,11 +1449,11 @@ function lessonWon(b) {
     '.xsay{display:none;background:#2b2d5a;border-radius:6px;padding:5px 8px;font-size:13px;flex:none}.bpanel .xsay.show{display:block}' +
     '.xrow{position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 5px;padding:8px 10px;min-height:48px;background:#1c1f42;border:2px solid var(--panel2);border-radius:8px;color:var(--text);font:inherit;cursor:pointer}.xrow b,.xrow small{display:block}.xrow small{font-size:12px;color:var(--dim);line-height:1.25}.xrow.locked .xsw{opacity:.35}' +
     '.xsw{flex:none;width:38px;height:22px;border-radius:11px;background:#3a3d66;position:relative}.xsw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}.xsw.on{background:var(--mint)}.xsw.on::after{left:19px}' +
-    '.bwon{color:var(--gold)}.bhard{color:#ff9a7a}.heavyask{max-width:420px;margin:auto;text-align:center}.bcard .nw{display:none}@media (max-height:500px) and (min-width:480px){.bcard .nw{display:inline}.bcard .wd{display:none}.screen .buildgrid{grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:6px}.bcard{display:grid;grid-template-columns:112px 1fr;gap:3px 8px;padding:6px;align-content:start}.bcard canvas{grid-row:1/3}.bcard .bcardbtns{grid-column:1/-1;flex-wrap:nowrap;gap:3px}.bcard .bcardbtns .btn{padding-left:4px;padding-right:4px;white-space:nowrap;margin:0}}' +
+    '.bwon{color:var(--gold)}.bhard{color:#ff9a7a}.heavyask{max-width:420px;margin:auto;text-align:center}.bcard .nw{display:none}@media (max-height:500px) and (min-width:480px){.bcard .nw{display:inline}.bcard .wd{display:none}.screen .buildgrid{grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:6px}.bcard{display:grid;grid-template-columns:112px 1fr;gap:3px 8px;padding:6px;align-content:start}.bcard canvas{grid-row:1/3}.bcard .bcardbtns{grid-column:1/-1;gap:3px}.bcard .bcardbtns .btn{padding-left:4px;padding-right:4px;white-space:nowrap;margin:0}}' +
     '@keyframes xno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.xcard.no,.xrow.no{animation:xno .16s 2}' +
     '@media (max-height:420px){.xcard{min-height:64px}.xgrid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}}@media (prefers-reduced-motion:reduce){.xcard.no,.xrow.no{animation:none}}';
   document.head.appendChild(s);
 })();
 
-return { boss: BO, makers: MK, rules: RL, worlds: WD, party: PT, films: FM, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, builderToolbar, bClampCam, newBuild, copyStage };
+return { boss: BO, makers: MK, rules: RL, worlds: WD, party: PT, films: FM, keep: KP, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, builderToolbar, bClampCam, newBuild, copyStage };
 };

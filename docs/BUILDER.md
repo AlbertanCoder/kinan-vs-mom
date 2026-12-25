@@ -85,6 +85,12 @@ Builder, fourth tab: 🥊 Brawl + Kart (open from the first day; the looks open 
 - **A stage:** `tl` another world's blocks, `moon` gravity 0.62. Things on a stage are scenery behind the fighters and stand on what is under them.
 - 🎲 Surprise picks a look and things, never the road or the shelves. Walls, blocks and places open with the story; the rest is open from the first day. Undo is on every page.
 
+## Keep my things (`builder/keep.js`, `window.KV_KEEP`)
+💾 at the top of the Builder. Everything he made in one text file (or one code, `KA1.<data>.<check>`), and back on any device, with no account and no server.
+- **It only adds.** What is there already (the same level by `mineSig`, the same stage or track by `partySig`) does not come twice; nothing is replaced or deleted. A name that is taken gets a number. Worlds find their levels again. (Settings, Move my save is the other one: it replaces the whole save.)
+- The red number: how many things are in no file yet (`progress.bKeep`). Everything out of a file goes through the same cleaning as a code from a stranger. No room, broken or cut off: said in plain words.
+- On a phone the file goes to the share sheet (Files, Messages); on a computer it is a download. Tests: `builder-keep.spec.ts`. **UNVERIFIED:** a real phone's share sheet.
+
 ## The how-to films (`builder/films.js`, `window.KV_FILMS`)
 Builder, fifth tab: 🎬 How-to films; and 🎬 beside 🎓 Show me on a piece. **Nothing is recorded:** the real Builder works by itself, a hand taps and drags, words explain. So a film needs no download, works offline, and shows the Builder as it is now.
 - **Every lesson is a film.** The steps of `LESSONS` say where to tap (`mark`, `drag`, `hl`, `in`, `cells`); `lessonAct()` does just that and `done()` proves it. A new lesson: put its id on a shelf in `SHELF`.

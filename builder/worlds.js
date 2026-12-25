@@ -183,10 +183,10 @@ function fromPack(o) {
 }
 /* any text with a code in it (a whole link too) -> { level } or { world }, or { bad: why } */
 async function read(text) {
-  const t = String(text || '').replace(/\s+/g, ''), m = /(K([LWBT])([01]))\.([A-Za-z0-9_-]+)\.([0-9a-z]{7})/.exec(t); if (!m) return { bad: /K[01]\.[A-Za-z0-9_-]{8}/.test(t) ? 'That is a code for a whole save. It goes in Menu, Settings, Move my save.' : 'Hmm, that code doesn\'t work. Copy all of it again, from the first letter to the last.' };
+  const t = String(text || '').replace(/\s+/g, ''), m = /(K([LWBTA])([01]))\.([A-Za-z0-9_-]+)\.([0-9a-z]{7})/.exec(t); if (!m) return { bad: /K[01]\.[A-Za-z0-9_-]{8}/.test(t) ? 'That is a code for a whole save. It goes in Menu, Settings, Move my save.' : 'Hmm, that code doesn\'t work. Copy all of it again, from the first letter to the last.' };
   if (m[4].length > BIG || moveCheck(m[1] + m[4]) !== m[5]) return { bad: 'A piece of the code is missing or wrong. Copy all of it again.' }; if (m[3] === '1' && !MOVE_ZIP) return { bad: 'This browser is too old to open the code.' };
   try {
-    const raw = moveUnB64(m[4]), o = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(m[3] === '1' ? await unzip(raw) : raw)); if (m[2] === 'L') { const b = fromPack(o); return b ? { level: b } : { bad: 'That level is broken, so it was left alone.' }; }
+    const raw = moveUnB64(m[4]), o = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(m[3] === '1' ? await unzip(raw) : raw)); if (m[2] === 'A') return { all: o }; if (m[2] === 'L') { const b = fromPack(o); return b ? { level: b } : { bad: 'That level is broken, so it was left alone.' }; }
     if (m[2] === 'B' || m[2] === 'T') { const q = X.party().unpack(m[2], scrub(o, 0)); return q ? { party: q } : { bad: 'That one is broken, so it was left alone.' }; }
     const lv = (Array.isArray(o.lv) ? o.lv : []).slice(0, MAXL + 2).map(fromPack), n = o.n | 0, c = o.c ? 1 : 0, s = Number.isInteger(o.s) ? o.s : -1; if (n < 1 || n > MAXL || lv.length !== n + c + (s >= 0 ? 1 : 0) || lv.indexOf(null) >= 0 || s >= n) return { bad: 'That world is broken, so it was left alone.' };
     const at = (Array.isArray(o.at) ? o.at : []).map(spot); return { world: { name: clean(o.name, 24).trim() || 'A world', look: LOOKS[o.look] ? o.look : 0, n: n, c: c, s: s, at: at, lv: lv } };
@@ -211,12 +211,13 @@ function send(name, what, made, heavy) {
 }
 
 /* ============================================================ A CODE FROM SOMEBODY */
-function enter(text, tab) {
+function enter(text, tab, back) {
   view = null; show(scrHead('kwBack', 'Enter a code') + '<p class="tiny">Did somebody send you a level, a world, a stage or a track? Paste the code here.</p><textarea id="kwIn" class="kwin" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="The code"></textarea><p class="wrapnote" id="kwMsg" role="status"></p><div class="btnrow"><button class="btn go" type="button" id="kwOpen">Open it</button></div>');
-  const t = $('#kwIn'); t.addEventListener('keydown', (e) => e.stopPropagation()); $('#kwBack').addEventListener('click', () => { SFX.click(); X.menu(tab || 'worlds'); });
+  const t = $('#kwIn'); t.addEventListener('keydown', (e) => e.stopPropagation()); $('#kwBack').addEventListener('click', () => { SFX.click(); if (back) back(); else X.menu(tab || 'worlds'); });
   const go = async () => { const r = await read(t.value); if ($('#kwIn') !== t) return; if (r.bad) { SFX.pop(); $('#kwMsg').textContent = r.bad; return; } mail(r); }; $('#kwOpen').addEventListener('click', () => { SFX.click(); go(); }); if (text) { t.value = text; return go(); } return null;
 }
 function mail(r) {
+  if (r.all) { X.keep().show(r.all); return; }
   if (r.party) {
     const o = r.party, P = X.party(), track = o.id[0] === 't', no = P.full(o); show(scrHead('kwBack', '📬 For you!') + '<div class="kwmail"><canvas width="432" height="192" id="kwPic" aria-hidden="true"></canvas><h2>' + escAttr(o.name) + '</h2><p class="tiny">' + (track ? 'A Family Kart track' : 'A Family Brawl stage') + '</p>' + (no ? '<p class="wrapnote">There is no room. Delete one of yours first.</p>' : '') + '<div class="btnrow"><button class="btn go" type="button" id="kwKeep"' + (no ? ' disabled' : '') + '>▶ Keep it and play</button><button class="btn ghost" type="button" id="kwNo">No, thanks</button></div></div>');
     P.pic($('#kwPic'), o); for (const q of ['#kwBack', '#kwNo']) $(q).addEventListener('click', () => { SFX.click(); X.menu('party'); }); $('#kwKeep').addEventListener('click', () => { SFX.click(); const k = P.keep(o); if (k) P.go(k); }); return;
@@ -238,5 +239,5 @@ function mail(r) {
     '.kwwhat{margin:0;text-align:center}.kwsend{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center}.kwqr{width:min(320px,82vw,calc(100vh - 175px));height:min(320px,82vw,calc(100vh - 175px));image-rendering:pixelated;background:#fff;border-radius:6px}.kwqr[hidden]{display:none}.kwcode{flex:1 1 260px;max-width:460px;display:grid;gap:8px}#kwTxt,.kwin{width:100%;box-sizing:border-box;font:600 16px/1.3 monospace;color:#f4f1e8;background:#0c0e22;border:2px solid var(--panel2);border-radius:9px;padding:7px;word-break:break-all;resize:none}.kwmail{display:grid;justify-items:center;gap:7px;text-align:center}.kwmail canvas{width:min(360px,86vw);height:auto;max-height:38vh;image-rendering:pixelated;border:3px solid var(--ink);border-radius:10px}.kwmail h2{margin:0}.kwcast{margin:0 auto;display:block}.kwmode #kwMsg:empty{display:none}@media (max-height:500px){.kwtip{left:auto;right:8px;transform:none;font-size:13px;padding:4px 9px}.kwend{gap:5px;min-height:0}.kwend .title{margin:0}.kwend .wrapnote{margin:0}.kwmail{gap:3px}.kwmail canvas{max-height:27vh;width:auto}.kwmail p{margin:0}}';
   document.head.appendChild(s);
 })();
-return { tryFirst, send, code, listHtml, listBind, worlds, norm, play, edit, won, enter, read, shareLevel, shareWorld, levelCode, worldCode, beaten, qrLen: () => 1500, state: () => (view ? { id: view.id, edit: view.edit, sel: view.sel } : null), LOOKS, map: (id) => play(id) };
+return { tryFirst, send, code, pack, fromPack, scrub, mail, listHtml, listBind, worlds, norm, play, edit, won, enter, read, shareLevel, shareWorld, levelCode, worldCode, beaten, qrLen: () => 1500, state: () => (view ? { id: view.id, edit: view.edit, sel: view.sel } : null), LOOKS, map: (id) => play(id) };
 };
