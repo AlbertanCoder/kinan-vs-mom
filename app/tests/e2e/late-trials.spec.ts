@@ -6,12 +6,12 @@ import { expect, test, type Page } from '@playwright/test';
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
 type Trial = { from: number; to: number };
 type Out = { id: string; got: boolean; tries: number; falls: number; naive: number; flag: boolean; back: number };
-type Win = Window & { __k11: { playLevel(id: string): void; tough(k: string): void }; KinanLevels?: { ready: boolean; list(): string[]; get(id: string): { trial?: Trial } }; __trialTest: (id: string) => Out };
+type Win = Window & { __k11: { playLevel(id: string): void; tough(k: string): void }; KinanLevels?: { ready: boolean; list(): string[]; get(id: string): { trial?: Trial } }; __trialTest: (id: string, tough?: string, quick?: boolean) => Out };
 
-async function open(page: Page): Promise<string[]> {
+async function open(page: Page, look = 1): Promise<string[]> {
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript({ path: 'tests/e2e/late-trials.robot.js' });
-  await page.goto(BASE);
+  await page.goto(`${BASE}&look=${look}`);
   await page.waitForFunction(() => !!(window as unknown as Win).__k11 && !!(window as unknown as Win).KinanLevels?.ready);
   return errors;
 }
@@ -32,5 +32,25 @@ for (const w of [8, 9, 10, 11]) {
       expect(o.back, `${id}: a miss puts him back at most 16 columns before it`).toBeLessThanOrEqual(16);
     }
     expect(errors).toEqual([]);
+  });
+
+  test(`World ${w}: the same tests on Easy, Medium and Hard, in the new look and the old one`, async ({ page }) => {
+    test.setTimeout(400_000);
+    for (const look of [1, 0]) {
+      const errors = await open(page, look);
+      const ids = await page.evaluate((n) => { const K = (window as unknown as Win).KinanLevels!; return K.list().filter((id) => id.startsWith(n + '-') && K.get(id).trial); }, w);
+      for (const id of ids) {
+        const said: string[] = [];
+        for (const tough of ['easy', 'medium', 'hard']) {
+          const o = await page.evaluate(([lv, t]) => (window as unknown as Win).__trialTest(lv, t, true), [id, tough]);
+          said.push(`${tough} ${o.got ? 'over it' : 'NOT over it'} in ${o.tries} goes, ${o.falls} falls`);
+          expect(o.flag, `${id} ${tough} look ${look}: the flag before it works`).toBe(true);
+          expect(o.got, `${id} ${tough} look ${look}: somebody who knows it gets over it`).toBe(true);
+          expect(o.falls, `${id} ${tough} look ${look}: and falls at most twice`).toBeLessThanOrEqual(2);
+        }
+        console.log(`${id} look ${look}: ${said.join(' · ')}`);
+      }
+      expect(errors).toEqual([]);
+    }
   });
 }

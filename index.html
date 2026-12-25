@@ -4407,7 +4407,7 @@ function buildLevel(def) {
   const foes = [], candles = [], gifts = {}, areas = [], seams = [], pipes = [], secretList = [], boards = new Set(), slabs = new Map(), pipeCells = new Set();
   let checkpoint = null, golden = null, goal = null, spawn = def.spawn || null, base = 0, lastH = 192, arenaAt = null, petCrate = null;
   const s2 = { moves: !!def.moves, ropeMiss: 0, climbs: [], water: [], warps: [], cps: [], dark: [], bosses: [], stats: { actT: [], deaths: [] },
-    ropes: [], bars: [], rings: [], drafts: [], skate: [], hazards: [], crawl: !!def.crawl, dash: !!def.dash, glide: !!def.glide, sinks: /^15-/.test(def.id || ''), treat: def.treat || null, torch: false };   /* Season 2 moves (block "SEASON 2 MOVES") */
+    ropes: [], bars: [], rings: [], drafts: [], skate: [], hazards: [], crawl: !!def.crawl, dash: !!def.dash, glide: !!def.glide, glideAt: Array.isArray(def.glide) ? def.glide : null, sinks: /^15-/.test(def.id || ''), treat: def.treat || null, torch: false };   /* Season 2 moves (block "SEASON 2 MOVES") */
   const tw = { on: false, t: 0, movers: [], pairs: [], swAt: {}, onB: [], offB: [], sw: 0, swCd: 0, magnets: [], signCols: [], signs: null, skins: [], rush: !!(def.rush || def.ride), ride: def.ride || null, rideV: 0, rideX: 0, storm: def.storm == null ? null : def.storm,
     belts: [], fish: false, subway: !!def.subway };   /* World 8: conveyor belts, the aquarium's fish, silver subway cars */
   list.forEach((a, k) => {
@@ -4554,7 +4554,7 @@ function buildLevel(def) {
     tw: tw.on || tw.rush || tw.storm != null ? tw : null,   /* World 7 twists (null: the level plays exactly as before) */
     snatch: !!def.snatch,   /* World 8: raccoons grab a candle and run (stomp or kick one to get it back); off everywhere else */
     arena: arena,   /* B1: the boss arena (null in a level without one); its gates are its own — arenaX stays out of reach */
-    s2: def.mine || s2.moves || s2.crawl || s2.dash || s2.glide || s2.ropes.length || s2.bars.length || s2.rings.length || s2.climbs.length || s2.water.length || s2.warps.length || s2.cps.length || s2.dark.length || s2.bosses.length ? s2 : null   /* Season 2 moves (null: the level plays exactly as before) */
+    s2: def.mine || s2.moves || s2.crawl || s2.dash || s2.glide || s2.ropes.length || s2.bars.length || s2.rings.length || s2.climbs.length || s2.water.length || s2.warps.length || s2.cps.length || s2.dark.length || s2.bosses.length || s2.hazards.length ? s2 : null   /* Season 2 moves (null: the level plays exactly as before) */
   };
 }
 /* a secret's prize words ('heart+candles', 'hat', 'GOLDEN CANDLE') -> pickup kinds */
@@ -14756,6 +14756,7 @@ function drawS2Front() {
      rings [[col, row]]                    (Japan) the GRAPPLING HOOK: JUMP in the air near a gold ring hooks it; he swings
      dash: true       (Mexico) the DASH KICK: KICK in the air flies him sideways (once per jump); it breaks wooden boards
      glide: true      (France) hold JUMP while falling: his jacket opens like a kite and he glides; updrafts lift him
+     glide: [c0, c1]  the same, only between these two columns (the tests of 9-4 and 10-4)
      updrafts [[c0, r0, c1, r1]] · skate [[c0, c1]] (France) the SKATEBOARD: much faster on these streets
    Bosses (s2boss): kind 'popper' (the mole's fight, look: monkey | snowmonkey | axolotl | pigeon), kind 'rise' (the tide,
    look: glitch | flood | lava | tide | gargoyle; summit: crab | frog | samurai | iguana | gargoyle, or none), kind 'chase'
@@ -15012,6 +15013,7 @@ function s2WorldMoves(left, right, holdJump) {
     if (P.onGround) P.s2dash = 0;
   }
   /* THE GLIDE (France): hold JUMP while falling */
+  if (S.glideAt) { S.glide = cx > S.glideAt[0] * T && cx < (S.glideAt[1] + 1) * T; if (!S.glide) P.s2glide = false; }   /* glide: [c0, c1] (9-4, 10-4): only in the level's own test, every other jump of the level stays as it was */
   if (S.glide) {
     if (P.onGround || P.s2climb || P.s2rope || P.s2bar || P.s2swim || P.vy < -1) P.s2glideNo = false;   /* (the folded umbrella opens again after any landing, climb, swing or bounce) */
     if (P.onGround || !holdJump || P.s2swim || P.s2climb) P.s2glide = false;
@@ -28238,7 +28240,7 @@ function rideBuild(a, base, tw) {
   const TAU = 6.2832, add = (k, look, w, path, more) => { const m = Object.assign({ kind: 'pad', ride: k, look: look, w: w * T, h: 6, x0: 0, y0: 0, path: path, f: path }, more); path(m, 0); m.dx = m.dy = 0; tw.movers.push(m); tw.on = true; return m; };
   for (const r of a.rides || []) {
     const k = r[0], cx = (base + r[1]) * T, look = r[r.length - 1];
-    if (k === 'drift') { const [, , row, w, amp, per, ph] = r; add(k, look, w, (m, t) => { m.x = cx + Math.sin((t / per + ph) * TAU) * amp * T; m.y = row * T; }); }
+    if (k === 'drift') { const [, , row, w, amp, per, ph] = r; add(k, look, w, (m, t) => { m.x = cx + Math.sin((t / per + ph) * TAU) * amp * T; m.y = row * T; }, { px: cx, py: row * T }); }
     else if (k === 'lift') { const [, , r0, r1, w, per, ph] = r; add(k, look, w, (m, t) => { m.x = cx; m.y = (r1 + (r0 - r1) * clamp(0.5 - 0.72 * Math.cos((t / per + ph) * TAU), 0, 1)) * T; }, { top: r0 * T }); }
     else if (k === 'swing') { const [, , row, len, w, deg, per, ph] = r; add(k, look, w, (m, t) => { const an = Math.sin((t / per + ph) * TAU) * deg * 0.01745; m.x = cx + 8 + Math.sin(an) * len * T - w * T / 2; m.y = row * T + Math.cos(an) * len * T; }, { px: cx + 8, py: row * T }); }
     else if (k === 'gear') {
@@ -28277,6 +28279,28 @@ const TRIAL_LOOK = {
     R('#1b1220', 6, -8, 9, 8); R('#4aa8d8', 7, -7, 7, 7); R('#e8faff', 7, -7, 7, 1); R('#f0c040', w - 15, -10, 2, 10); R('#1b1220', w - 19, -11, 10, 2);
     R('#1b1220', -1, -1, w + 2, 9); R('#3f7ac8', 0, 0, w, 7); R('#a8d0ff', 0, 0, w, 1); R('#22406e', 0, 6, w, 1); for (let q = 4; q < w - 3; q += 8) R('#ffe9a8', q, 3, 2, 2);
   },
+  basket: (m, R, w) => {   /* 9-1: a wicker washing basket on its line, shirts in it, a sock over the rim */
+    for (const q of [3, w - 5]) { R('#1b1220', q, -74, 2, 74); R('#e8dcc8', q, -74, 1, 74); } R('#1b1220', -40, -76, w + 80, 3); R('#f0e6d2', -40, -75, w + 80, 1); for (const [q, c, h] of [[-32, '#7ac0e8', 12], [-18, '#ff9ab0', 15], [w + 8, '#ffe07a', 13], [w + 24, '#8ad8a0', 11]]) { R('#1b1220', q - 1, -74, 11, h + 1); R(c, q, -74, 9, h); R('rgba(255,255,255,.5)', q, -74, 2, h); R('#c87a48', q + 1, -76, 1, 4); R('#c87a48', q + 7, -76, 1, 4); }
+    R('#1b1220', -1, -1, w + 2, 15); R('#e0a860', 0, 0, w, 13); R('#fff0c8', 0, 0, w, 2); R('#a86a30', 0, 11, w, 2); for (let q = 2; q < w - 2; q += 5) for (let e = 0; e < 2; e++) R(e ? '#b87a3c' : '#c88a48', q + e * 2, 3 + e * 4, 3, 3); R('#ffffff', 8, 1, 9, 6); R('#d8e8f8', 8, 5, 9, 2); R('#ff7a8a', w - 16, 1, 6, 8); R('#ffffff', w - 16, 3, 6, 1);
+  },
+  metro: (m, R, w) => {   /* 9-3: the little orange work train of the metro: he stands on its roof */
+    for (const q of [0, 6]) { const a = m.px - m.x + q * T; R('#1b1220', a, -16, 16, 16); R('#3a4258', a + 1, -15, 14, 14); R('#7a86a4', a + 1, -15, 14, 1); const on = (frame >> 4) + q & 1; R(on ? '#ff5a4a' : '#8a2a2a', a + 3, -11, 4, 5); R(on ? '#8a2a2a' : '#ff5a4a', a + 9, -11, 4, 5); R('#f0c040', a + 1, -3, 14, 2); }
+    R('#1b1220', -2, -1, w + 4, 34); R('#f07a28', -1, 0, w + 2, 30); R('#ffd0a0', -1, 0, w + 2, 2); R('#b84e14', -1, 26, w + 2, 4); R('#ffffff', -1, 20, w + 2, 2); for (let q = 6; q < w - 12; q += 18) { R('#1b1220', q - 1, 6, 14, 12); R('#ffe9a8', q, 7, 12, 10); R('#fff8dc', q, 7, 12, 3); } R('#fff6c0', w - 2, 21, 3, 4); R('#fff6c0', -1, 21, 3, 4);
+    for (const q of [6, 18, w - 26, w - 14]) { R('#1b1220', q, 29, 9, 8); R('#8a96ac', q + 2, 31, 5, 4); R('#e8f0fa', q + (Math.floor(m.x / 5) % 2 ? 2 : 5), 31, 2, 2); }
+  },
+  floe: (m, R, w) => {   /* 9-5: an ice floe */
+    R('#2a6a9c', 1, 0, w - 2, 15); R('#8ad0ee', 0, 0, w, 9); R('#c8eefc', 0, 2, w, 4); R('#ffffff', -1, 0, w + 2, 3); R('#5aa8d4', 3, 9, w - 6, 5); R('#ffffff', 5, 4, 7, 1); R('#5aa8d4', w - 17, 6, 9, 1); R('rgba(240,252,255,.75)', -3 + Math.round(Math.sin(m.y / 5) * 2), 13, w + 6, 1);
+  },
+  planet: (m, R, w) => {   /* 9-6: a flat-topped little world of the model, each with its own face */
+    const k = Math.max(0, L.tw.movers.indexOf(m)) % 4, [a, b, c] = [['#e86a4a', '#ffb090', '#9c3424'], ['#4a9ae0', '#c0ecff', '#22548c'], ['#e8b85a', '#fff0b8', '#a06c20'], ['#7ac07a', '#dcffd0', '#357a4a']][k], h = w >> 1;
+    for (let y = 0; y < 20; y++) { const q = Math.round(Math.sqrt(Math.max(0, 1 - (y / 20) * (y / 20))) * h); R('#1b1220', h - q - 1, y, q * 2 + 2, 2); R(y < 3 ? b : y > 13 ? c : a, h - q, y, q * 2, 1); } R('#1b1220', -1, -1, w + 2, 1);
+    if (k === 0) { R(c, 7, 6, 5, 3); R(c, 19, 9, 4, 3); } else if (k === 1) { R('#7ac07a', 5, 5, 9, 5); R('#7ac07a', 19, 8, 6, 4); } else if (k === 2) { R('#1b1220', -7, 6, w + 14, 4); R(b, -6, 7, w + 12, 2); } else { R(b, 5, 7, 14, 1); R(b, 12, 11, 12, 1); }
+  },
+  elevator: (m, R, w) => {   /* 9-7: an open office lift: a lit cabin, a floor he stands on, an arrow that shows the way it goes */
+    R('rgba(255,236,190,.28)', 1, -36, w - 2, 36); R('#1b1220', -1, -39, w + 2, 5); R('#8a96ac', 0, -38, w, 3); R('#fff2c0', 8, -35, w - 16, 1); for (const q of [0, w - 2]) R('#8a96ac', q, -35, 2, 35); R('#c9d2e4', 2, -15, w - 4, 1);
+    R('#1b1220', (w >> 1) - 7, -46, 14, 8); const up = (m.dy || 0) < 0, on = Math.abs(m.dy || 0) > 0.05; for (let q = 0; q < 4; q++) R(on ? (up ? '#7be3a3' : '#ff8a6a') : '#ffe07a', (w >> 1) - 1 - (up ? q : 3 - q), -44 + q, 2 + (up ? q : 3 - q) * 2, 1);
+    R('#1b1220', -1, -1, w + 2, 9); R('#5a6a88', 0, 0, w, 7); R('#c9d2e4', 0, 0, w, 1); R('#2f3a54', 0, 6, w, 1); for (let q = 3; q < w - 2; q += 6) R('#f0c040', q, 3, 3, 1);
+  },
   scale: (m, R, w) => {   /* 8-7: a pan of the market's fruit scale: brass, a heap of fruit hangs in the net under it */
     const F = m.sign > 0 ? ['#ffb02e', '#ff8a3c'] : ['#e8364b', '#7ac05a']; for (let q = 0; q < 7; q++) { const a = 6 + q * (w - 14) / 6, b = 7 + (q % 2) * 3 + (q > 1 && q < 5 ? 3 : 0); R('#1b1220', a - 1, b - 1, 7, 7); R(F[q % 2], a, b, 5, 5); R('rgba(255,255,255,.6)', a + 1, b + 1, 1, 1); }
     R('#1b1220', -1, -1, w + 2, 7); R('#d9a53a', 0, 0, w, 5); R('#fff0b8', 0, 0, w, 1); R('#8a5a14', 0, 4, w, 1); for (const q of [0, w - 2]) R('#8a5a14', q, 1, 2, 3);
@@ -28284,6 +28308,9 @@ const TRIAL_LOOK = {
 };
 /* and what holds it, behind him: look -> (the first of them, R, x, y) with R from the pad's corner */
 const TRIAL_BACK = {
+  metro: (m, R) => {   /* 9-3: the two signals hang from the ceiling on their rods, a red lamp on each */
+    for (const q of [0, 6]) { const a = m.px - m.x + q * T; R('#1b1220', a + 6, -170, 5, 154); R('#5a6478', a + 7, -170, 3, 154); }
+  },
   crane: (m, R) => {   /* the crane stands behind the far edge: a mast, a boom over the gap, a cabin */
     const a = m.px - m.x, b = m.py - m.y, M = a + 136, Y = '#f0b429', D = '#a86a10', gy = 160 - m.y; R('#1b1220', a - 40, b - 13, 220, 12); R(Y, a - 39, b - 12, 218, 2); R(D, a - 39, b - 4, 218, 2); for (let q = -36; q < 176; q += 10) { R(Y, a + q, b - 10, 2, 3); R(D, a + q + 5, b - 7, 2, 3); }
     R('#1b1220', M - 1, b - 13, 14, gy - b + 13); R(Y, M, b - 12, 3, gy - b + 12); R(D, M + 9, b - 12, 3, gy - b + 12); for (let q = b - 4; q < gy - 8; q += 12) { R(Y, M + 3, q, 6, 2); R(D, M + 4, q + 5, 5, 2); } R('#1b1220', M - 14, b + 4, 15, 18); R('#f0b429', M - 13, b + 5, 13, 16); R('#bfe8ff', M - 12, b + 7, 8, 7); R('#1b1220', a - 6, b - 2, 12, 7); R('#5a6478', a - 5, b - 1, 10, 5);
@@ -28329,6 +28356,10 @@ function rideBacks(cx) {   /* the wheels, the rods and the chains, behind everyt
   const tw = L.tw;
   for (const G of tw.gears || []) {
     const x = Math.round(G.x - cx), y = Math.round(G.y); if (x < -G.r - 40 || x > W + G.r + 40) continue;
+    if (G.look === 'planet') {   /* 9-6: no wheel: the planets' path, a dotted ring, and the sun in the middle */
+      for (let k = 0; k < 40; k++) { const a = k / 40 * 6.2832; ctx.fillStyle = k % 4 ? 'rgba(200,220,255,.45)' : '#fff2b8'; ctx.fillRect(Math.round(x + Math.sin(a) * G.r) - 1, Math.round(y - Math.cos(a) * G.r) + 8, 2, 2); }
+      for (const [r, c] of [[24, 'rgba(255,200,90,.22)'], [19, 'rgba(255,200,90,.35)'], [15, '#1b1220'], [14, '#ffb02e'], [11, '#ffd45a'], [6, '#fff4c0']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y + 8, r, 0, 6.284); ctx.fill(); } continue;
+    }
     const C = RIDE_LOOK[G.look] || RIDE_LOOK.brass, a0 = (tw.t / G.per + G.ph) * 6.2832, N = Math.max(10, Math.round(G.r / 5)), r1 = G.r - 5, r0 = r1 - 7;
     ctx.fillStyle = C[2]; ctx.beginPath();
     for (let k = 0; k < N; k++) for (const [d, r] of [[0, r0], [0.18, r1], [0.5, r1], [0.68, r0]]) { const a = a0 + (k + d) / N * 6.2832; ctx.lineTo(x + Math.sin(a) * r, y - Math.cos(a) * r); }
@@ -28350,7 +28381,7 @@ function rideBacks(cx) {   /* the wheels, the rods and the chains, behind everyt
       if (thin) { ctx.moveTo(px, m.py); ctx.lineTo(bx - m.w / 2 + 3, m.y); ctx.moveTo(px, m.py); ctx.lineTo(bx + m.w / 2 - 3, m.y); } else { ctx.moveTo(px, m.py); ctx.lineTo(bx, m.y); }
       ctx.stroke(); if (!thin) { ctx.strokeStyle = C[0]; ctx.lineWidth = 3; ctx.stroke(); }
       ctx.fillStyle = C[2]; ctx.beginPath(); ctx.arc(px, m.py, 5, 0, 6.284); ctx.fill(); ctx.fillStyle = C[1]; ctx.beginPath(); ctx.arc(px, m.py, 3, 0, 6.284); ctx.fill();
-    } else if (m.ride === 'lift' && m.look !== 'cloud') {
+    } else if (m.ride === 'lift' && m.look !== 'cloud' && m.look !== 'floe') {
       const x0 = Math.round(m.x - cx), top = m.top - 26;
       ctx.fillStyle = '#2a2430'; for (const q of [3, m.w - 5]) ctx.fillRect(x0 + q, top, 2, m.y - top);
       ctx.fillStyle = '#b9bcc6'; for (let yy = top + ((Math.round(m.y) % 6) + 6) % 6; yy < m.y; yy += 6) for (const q of [3, m.w - 5]) ctx.fillRect(x0 + q, yy, 2, 3);

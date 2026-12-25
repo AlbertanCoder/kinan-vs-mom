@@ -109,10 +109,10 @@ window.__naiveRun = (R, to, rnd) => {
   }
   R.free(); return false;
 };
-window.__trialTest = (id) => {
-  const K = window.__k11, T = 16; K.tough('medium'); K.playLevel(id); K.freeze(false); K.storyStop(); const d = window.KinanLevels.get(id), t = d.trial, R = window.__trials(), W = R.W;
+window.__trialTest = (id, tough, quick) => {   /* quick: only somebody who knows it */
+  const K = window.__k11, T = 16; K.tough(tough || 'medium'); K.playLevel(id); K.freeze(false); K.storyStop(); const d = window.KinanLevels.get(id), t = d.trial, R = window.__trials(), W = R.W;
   const list = (d.flags || []).concat(d.checkpoint ? [[d.checkpoint.col, d.checkpoint.row]] : []).filter((f) => f[0] <= t.from + 2).sort((a, b) => b[0] - a[0]), f = list[0];
   K.place((f[0] - 1) * T, (f[1] + 1) * T - 16); R.DO.wait(20); K.petWorld().P.inv = 0; R.DO.walk(1, 14); const flag = !!K.levelInfo().checkpointHit, s = R.snap(), rnd = (() => { let a = 11; return () => { a = (a * 16807) % 2147483647; return a / 2147483647; }; })();
-  let naive = 0, back = 0; for (let i = 0; i < 12; i++) { R.restore(s); R.DO.wait(Math.floor(rnd() * 300)); if (window.__naiveRun(R, t.to + 1, rnd)) naive++; else if (!W().P.dead) back = Math.max(back, t.from - W().P.x / T); }
+  let naive = 0, back = 0; for (let i = 0; i < (quick ? 0 : 12); i++) { R.restore(s); R.DO.wait(Math.floor(rnd() * 300)); if (window.__naiveRun(R, t.to + 1, rnd)) naive++; else if (!W().P.dead) back = Math.max(back, t.from - W().P.x / T); }
   R.restore(s); const f0 = W().L.falls || 0, got = R.trial(t.to + 1, 8); return { id, got, tries: R.tries, falls: (W().L.falls || 0) - f0, naive, flag, back: Math.round(back) };
 };
