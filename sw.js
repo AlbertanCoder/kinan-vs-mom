@@ -54,7 +54,7 @@ const ASSETS = [
   './levels/manifest.js',
   './levels/registry.js',
   './fx/paper-worlds.js', './fx/paper-brawl.js', './fx/paper-rides.js', './fx/paper.js',   /* Family Kart and Family Brawl as a paper world (2026-12-25) */
-  './film/xmas-opening.js', './film/xmas-ending.js',   /* the two 3D films (their 3D code is the map's own, in MAP_FILES) */
+  './film/opening.js', './film/xmas-opening.js', './film/xmas-ending.js',   /* the two 3D films (their 3D code is the map's own, in MAP_FILES) */
   './audio/lines/lines.js',
   './audio/dad-lines.js',
   './audio/story-fixes.js',
