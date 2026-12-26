@@ -155,6 +155,7 @@
       if (t.t % 3 === 0) { p = toWorld(o, (K.hash(o.t, 3) % 480) - 240, (K.hash(o.t, 7) % 480) - 240); if (K.seen(p[0], 10)) K.bubble(p[0], p[1], K.hash(o.t, 2) % 4 ? 1 : 2, 0, -0.8); }
       if (t.t >= t.n) { o.k = t.to; o.corner = t.corner; o.turn = null; if (o.k > 3 && o.freed) { o.k = 0; } toy.settle(o, K); SAFE(o, K); K.air(); K.q.last = { x: P.x, y: P.y }; after(o, K, t); }
     }
+    if (o.done === 60) o.zoe = 40 * T; o.zoe += ((o.done >= 60 ? 56 * T : 18.5 * T) - o.zoe) * 0.02;   /* Zoe rows over to where he will come up */
     if (o.shake > 0) o.shake--; if (o.tight > 0) o.tight--;
     /* where he is */
     if (!o.turn) { o.room = roomAt(o, cx, cy); p = toShip(o, cx, cy); o.inside = Math.abs(p[0]) < H - 6 && Math.abs(p[1]) < H - 6 && (H - Math.abs(p[0])) + (H - Math.abs(p[1])) > 60; if (o.inside && K.t % 8 === 0 && o.room >= 0) K.q.last = { x: P.x, y: P.y }; }
@@ -370,8 +371,8 @@
   }
   /* Zoe's boat on the water, and in the end her kite */
   function BOAT(o, K) {
-    var want = o.done > 60 ? 53 * T : 18.5 * T; if (o.done === 60) o.zoe = 44 * T; o.zoe += (want - o.zoe) * 0.02; if (!K.seen(o.zoe - 70, 260)) return; var P = K.pen, x = o.zoe - K.camX, y = SURF + 1 + Math.sin(o.t / 38) * 1.6; K.person('zoe', o.zoe + 2, y - 1, { wave: o.t % 400 < 120, name: 'ZOE' }); A.dinghy(P, Math.round(x - 22), Math.round(y + 5), 46, '#ffb04a', '#fff4e2'); P.R('#8a5432', x + 12, y - 4, 20, 2);
-    if (o.done > 200) { var kx = (61 * T + 8) - K.camX, ky = -47 * T - 14 + Math.sin(o.t / 30) * 2; P.ln('rgba(255,255,255,.7)', x + 6, y - 16, kx, ky + 8, 1); P.poly(INK, [kx, ky - 15, kx + 12, ky - 3, kx, ky + 13, kx - 12, ky - 3]); P.poly('#ff7ab0', [kx, ky - 13, kx + 10, ky - 3, kx, ky - 3]); P.poly('#ffd86a', [kx, ky - 13, kx - 10, ky - 3, kx, ky - 3]); P.poly('#6ad8e0', [kx - 10, ky - 3, kx, ky + 11, kx, ky - 3]); P.poly('#ff9a5a', [kx + 10, ky - 3, kx, ky + 11, kx, ky - 3]); }
+    if (!K.seen(o.zoe - 70, 300)) return; var P = K.pen, x = o.zoe - K.camX, y = SURF + 1 + Math.sin(o.t / 38) * 1.6; K.person('zoe', o.zoe + 2, y - 1, { wave: o.t % 400 < 120, name: 'ZOE' }); A.dinghy(P, Math.round(x - 22), Math.round(y + 5), 46, '#ffb04a', '#fff4e2'); P.R('#8a5432', x + 12, y - 4, 20, 2);
+    if (o.done > 200) { var kx = (61 * T + 8) - K.camX, ky = -47 * T - 11 + Math.sin(o.t / 30) * 2; P.ln('rgba(255,255,255,.7)', x + 6, y - 16, kx, ky + 8, 1); P.poly(INK, [kx, ky - 15, kx + 12, ky - 3, kx, ky + 13, kx - 12, ky - 3]); P.poly('#ff7ab0', [kx, ky - 13, kx + 10, ky - 3, kx, ky - 3]); P.poly('#ffd86a', [kx, ky - 13, kx - 10, ky - 3, kx, ky - 3]); P.poly('#6ad8e0', [kx - 10, ky - 3, kx, ky + 11, kx, ky - 3]); P.poly('#ff9a5a', [kx + 10, ky - 3, kx, ky + 11, kx, ky - 3]); }
   }
   /* the column of bubbles, and above the sea a fountain */
   function GEYSER(o, K) {
