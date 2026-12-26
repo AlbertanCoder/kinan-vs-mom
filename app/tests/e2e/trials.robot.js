@@ -10,14 +10,14 @@ window.__trialRun = (id, o) => {
   let rs = (o.seed + 1) * 7919 % 2147483647; const rnd = () => (rs = rs * 48271 % 2147483647) / 2147483647, dev = (a) => Math.round((rnd() + rnd() - 1) * a);
   k.playLevel(id); k.storyStop(); k.freeze(false); const W = k.petWorld, tr = k.trial(); if (!tr) return { id, none: true };
   const { P, L } = W(), d0 = W().deaths, hurts = [], falls = []; let n = 0, hp = P.hp, seen = L.falls | 0, dd = d0, lost = 0, inT = 0, tIn = 0, plans = 0, noplan = 0, best = 0; const lostAt = [];
-  const step = (m) => { press(m); const x0 = P.x; k.step(1); n++; if (P.hp < hp) hurts.push(Math.round(P.x / T)); hp = P.hp; const f = L.falls | 0, dn = W().deaths; if (f !== seen || dn !== dd) { lost++; lostAt.push(Math.round(x0 / T)); seen = f; dd = dn; for (const b of [1, 2, 4, 8]) { held[b] = true; key(b, 0); } return false; } return true; };
+  const step = (m) => { press(m); const x0 = P.x; k.step(1); n++; if (o.draw && n % o.draw === 0) k.drawOnce(); if (P.hp < hp) hurts.push(Math.round(P.x / T)); hp = P.hp; const f = L.falls | 0, dn = W().deaths; if (f !== seen || dn !== dd) { lost++; lostAt.push(Math.round(x0 / T)); seen = f; dd = dn; for (const b of [1, 2, 4, 8]) { held[b] = true; key(b, 0); } return false; } return true; };
   if (o.at) { const c = o.at === true ? (L.fun && L.fun.flags.length ? L.fun.flags.filter((f) => f.tx <= tr.c0 + 2).pop().tx : tr.c0 - 4) : o.at; let y = 0; for (let r = 14; r > 2; r--) if (W().solid(c, r) && !W().solid(c, r - 1)) { y = r * T - 16; break; } k.place(c * T - 6, y); for (let i = 0; i < 30; i++) step(0); }
   let far = P.x, farAt = 0, askAt = 0; const out = () => ({ id, cols: L.len, sec: Math.round(n / 6) / 10, cleared: k.levelInfo().cleared, lost, lostAt: lostAt.join(), hurts: hurts.join(), plans, noplan, inTrial: Math.round(tIn / 6) / 10, best: Math.round(best / T), at: Math.round(P.x / T) + ',' + Math.round(P.y / T), log: o.log ? log : undefined }); const log = [];
   while (!k.levelInfo().cleared && n < 60 * (o.max || 240) && lost < (o.lives || 99)) {
     const x = P.x; if (x > best) best = x;
     if (o.at && x > (tr.c1 + 1) * T && P.onGround) break;
     if (!o.blind && P.onGround && !P.dead && x > tr.c0 * T - 14 && x < (tr.c1 + 1) * T) {
-      const t0 = n; press(0); if (o.seed) { const w = 6 + Math.floor(rnd() * 14); for (let i = 0; i < w; i++) if (!step(0)) break; }
+      const t0 = n; press(0); if (o.seed) { const w = 6 + Math.floor(rnd() * 14); for (let i = 0; i < w; i++) if (!step(0)) break; if (!P.onGround || P.dead) { tIn += n - t0; continue; } }   /* (he slid off while he was thinking) */
       let pl = o.seed ? k.trialPlan({ max: 800, safe: o.safe || 9 }) : null; if (!pl) pl = k.trialPlan({ max: o.nodes || (o.seed ? 2000 : 6000) }); plans++; if (!pl) { noplan++; if (o.log) log.push('no plan at ' + Math.round(P.x) + ',' + Math.round(P.y) + ' t' + k.trial().t); for (let i = 0; i < 20; i++) step(0); if (noplan > 40) break; tIn += n - t0; continue; }
       let ks = pl.keys; if (o.log) log.push('x' + Math.round(P.x) + ' plan ' + pl.frames + ' n' + pl.n);
       if (!o.seed) { let bad = false; for (const m of ks) if (!step(m)) { bad = true; break; } if (bad) log.push('plan broke at ' + Math.round(P.x / T)); }
