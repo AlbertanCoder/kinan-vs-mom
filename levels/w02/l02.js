@@ -12,7 +12,7 @@
    The sliding floor: the waxed ramp down to the stairwell (S4).
    2026-12-25: 108 columns longer (c162-269, between the last stairwell and the trophy case): six lockers that
      bang open, each with another surprise, and the janitor's den under a locker bank; the SOCK SLIDE, a waxed
-     hill with ten bottles to bowl over at its foot; the slamming doors (the test: wait for the gap, or go over
+     hill with eight bottles to bowl over at its foot; the slamming doors (the test: wait for the gap, or go over
      the tops of the lockers; the flag stands before them).
    Acts (as it was, thirds): 0-62 teach (locker rows, the brow, a 3-wide
    stairwell) · 63-125 twist (THE TALL LOCKER, the vent ledge, the
@@ -63,7 +63,7 @@ KinanLevels.register({
     /* 162-197 S7 THE SURPRISE LOCKERS, and the janitor's den under the bank */
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
     192,192,192,192,192,192,192,192,192,
-    /* 198-227 S8 THE SOCK SLIDE: a waxed hill, ten bottles at its foot */
+    /* 198-227 S8 THE SOCK SLIDE: a waxed hill, eight bottles at its foot */
     192,192,184,176,168,160,152,144,136,128,128,128,128,128,136,144,152,160,168,176,184,192,192,192,192,192,192,
     192,192,192,
     /* 228-269 S9 THE SLAMMING DOORS (the test): wait for the gap, or go over the tops of the lockers */

@@ -3,7 +3,7 @@ window.KV_LOOKS = window.KV_LOOKS || {};
 window.KV_LOOKS.w02 = function (K) {
   'use strict';
   const { mix, lit, fade, rnd, hash, S, tiles } = K, OUT = '#1b1220', LOOKS = {};
-  const later = (list, from, n) => list.map((d) => (d.at[0] >= from ? Object.assign({}, d, { at: [d.at[0] + n, d.at[1], d.at[2] + n, d.at[3]] }) : d));   /* (2026-12-25: 2-1 to 2-4 got a new part before their old ending: what stood there moves along) */
+  const later = (list, from, n) => list.map((d) => (d.at[0] >= from ? Object.assign({}, d, { at: [d.at[0] + n, d.at[1], d.at[2] + n, d.at[3]] }) : d));   /* (2026-12-25: 2-1 to 2-3 got a new part before their old ending: what stood there moves along) */
 
   /* ---------- what every place of this world uses ---------- */
   /* haze between him and the back: only on what is painted there */
