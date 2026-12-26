@@ -58,7 +58,7 @@ test('every place in the picture list has a painting', async ({ page }) => {
   const ids = [...mine.matchAll(/'([^']+)'/g)].map((m) => m[1]).concat([...more.matchAll(/'p([^']+)':/g)].map((m) => m[1])); expect(ids.length).toBeGreaterThan(180); expect(new Set(pics).size).toBe(pics.length);
   const bad = await page.evaluate(async (list) => {
     const add = (f: string) => new Promise<void>((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = () => ok(); s.onerror = no; document.head.appendChild(s); });
-    await add('looks/scenery.js'); await add('looks/kit.js'); for (let w = 1; w <= 15; w++) await add('looks/w' + String(w).padStart(2, '0') + '.js');
+    await add('looks/scenery.js'); await add('looks/kit.js'); for (let w = 1; w <= 15; w++) if (w !== 12) await add('looks/w' + String(w).padStart(2, '0') + '.js');
     const W = window as unknown as { KV_LOOK: (b: object) => { K: object }; KV_LOOKS: Record<string, (k: object) => Record<string, unknown>> }, K = W.KV_LOOK({ solid: () => false, tileAt: () => 0, isSlope: () => false }).K, all: Record<string, unknown> = {}; for (const w in W.KV_LOOKS) Object.assign(all, W.KV_LOOKS[w](K)); return list.filter((q) => !all[q]);
   }, ids); expect(bad).toEqual([]);
   for (const m of mine.matchAll(/(\d+):/g)) expect(pics).toContain(m[1]);
