@@ -152,3 +152,13 @@ test('the item tip stays as long on a 120 Hz screen, and a rival who is close an
     const near = (s: number) => { D.alone(4, [{ who: 'kinan' }, { who: 'dad' }]); K.put(0, 3000, 0, { v: 3 }); K.put(1, 3000 + s, 0, { v: 3 }); for (let i = 0; i < 8; i++) { D.gas(1); D.X.drawOnce(); } return K.near().map((q: Any) => q[0]); }; return { one: tip(1), two: tip(2), none: tip(0), behind: near(-90), front: near(150), far: near(-600) }; });
   expect(r.two).toBe(r.one); expect(r.none).toBe(r.one); expect(r.one).toBeGreaterThan(100); expect(r).toMatchObject({ behind: ['dad'], front: [], far: [] });
 });
+
+test('the place he is shown does not flicker: it waits a third of a second, and the finish counts at once', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => { const D = (window as Any).__kd, K = D.K, at = (a: number, b: number) => { K.tweak(0, { prog: a }); K.tweak(1, { prog: b }); D.X.step(1, {}); return K.state().karts[0]; }, out: Any = {};
+    D.alone(0, [{ who: 'kinan' }, { who: 'dad' }]); K.put(0, 800, 0); K.put(1, 760, 40); for (let i = 0; i < 40; i++) at(800, 760); out.start = K.state().karts[0].shown;
+    let real = 0, seen = 0, p0 = 1, s0 = 1; for (let i = 0; i < 300; i++) { const k = Math.floor(i / 9) % 2 ? at(760, 800) : at(800, 760); if (k.place !== p0) real++; if (k.shown !== s0) seen++; p0 = k.place; s0 = k.shown; } out.side = [real, seen];
+    for (let i = 0; i < 40; i++) at(800, 760); let n = 0; while (at(760, 800).shown !== 2 && n < 100) n++; out.wait = n;
+    const len = K.state().len; K.tweak(1, { prog: 100 }); K.put(0, len - 4, 0, { v: 3, prog: len * 3 - 4, lap: 3 }); let k = K.state().karts[0]; for (let i = 0; i < 20 && !k.done; i++) { D.gas(1); k = K.state().karts[0]; } out.end = [k.done, k.place, k.shown]; return out; });
+  expect(r.start).toBe(1); expect(r.side[0], 'they really change all the time').toBeGreaterThan(25); expect(r.side[1]).toBeLessThan(6); expect(r.wait).toBeGreaterThan(14); expect(r.wait).toBeLessThan(22); expect(r.end).toEqual([true, 1, 1]);
+});

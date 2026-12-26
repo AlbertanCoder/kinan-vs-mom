@@ -48031,6 +48031,11 @@ function kartHitFx(a, b, hard) {
 function kartPlaces() {
   const order = kart.karts.slice().sort((a, b) => (b.done - a.done) || (a.done && b.done ? a.finishT - b.finishT : b.prog - a.prog));
   order.forEach((k, i) => { k.place = i + 1; });
+  /* the number he sees waits until he has held the place for a third of a second (side by side with somebody it changed 60 times in a race of 56 seconds, 2026-12-26); the finish
+     counts at once, and after a second of only changing he sees where he is */
+  const me = kartMe(); if (!me) return;
+  if (me.done || me.show == null || kart.state !== 'race' || me.place === me.show) { me.show = me.showP = me.place; me.showT = me.showN = 0; return; }
+  me.showN++; me.showT = me.place === me.showP ? me.showT + 1 : 1; me.showP = me.place; if (me.showT >= 18 || me.showN >= 60) { me.show = me.place; me.showT = me.showN = 0; }
 }
 function kartCamera(snap) {
   const K = kart, me = kartMe(), c = K.cam;
@@ -48288,10 +48293,10 @@ function drawKartHud() {
   if (K.alone) {   /* alone there is no place: the time to beat */
     card(W - xr - 85, 4, 80, 35); hudInk(K.best && K.best.t ? 'TO BEAT' : 'FIRST TIME', W - xr - 45, 17, 9, '#f6c445', 'center'); hudInk(K.best && K.best.t ? kTime(K.best.t) : 'GO FOR IT', W - xr - 45, 32, K.best && K.best.t ? 15 : 12, '#f4f1e8', 'center');
   }
-  const suf = ['st', 'nd', 'rd', 'th', 'th'][me.place - 1] || 'th', pc = ['#f6c445', '#dfe3e8', '#e09a5a', '#f4f1e8', '#f4f1e8'][me.place - 1] || '#f4f1e8';
+  const at = me.show || me.place, suf = ['st', 'nd', 'rd', 'th', 'th'][at - 1] || 'th', pc = ['#f6c445', '#dfe3e8', '#e09a5a', '#f4f1e8', '#f4f1e8'][at - 1] || '#f4f1e8';
   if (K.alone) { /* (above) */ } else if (paperHud) {   /* on a card of its own over the map's, in ink: white on white scenery was hard to read (2026-12-25) */
-    const pw = 53, px = W - xr - pw - 5, ink = ['#b87800', '#5f6b80', '#a4562a'][me.place - 1] || '#2b1a24'; hudCard(px, 4, pw, 35); ctx.textAlign = 'right'; ctx.fillStyle = ink; ctx.font = 'bold 30px "Pixelify Sans",monospace'; ctx.fillText(String(me.place), px + 29, 33); ctx.textAlign = 'left'; ctx.font = 'bold 13px "Pixelify Sans",monospace'; ctx.fillText(suf, px + 31, 20);
-  } else { kText(String(me.place), W - xr - 34, 34, 30, pc, 'right'); kText(suf, W - xr - 32, 22, 12, pc, 'left'); }
+    const pw = 53, px = W - xr - pw - 5, ink = ['#b87800', '#5f6b80', '#a4562a'][at - 1] || '#2b1a24'; hudCard(px, 4, pw, 35); ctx.textAlign = 'right'; ctx.fillStyle = ink; ctx.font = 'bold 30px "Pixelify Sans",monospace'; ctx.fillText(String(at), px + 29, 33); ctx.textAlign = 'left'; ctx.font = 'bold 13px "Pixelify Sans",monospace'; ctx.fillText(suf, px + 31, 20);
+  } else { kText(String(at), W - xr - 34, 34, 30, pc, 'right'); kText(suf, W - xr - 32, 22, 12, pc, 'left'); }
   ctx.restore();
   /* the item box, top middle */
   from(W / 2);
@@ -50992,7 +50997,7 @@ window.__k11 = window.__k11DevOnly() ? {
     mirror: (on) => (on == null ? kartMirrorOn() : kartMirrorSet(on)), drivers: () => KART_DRIVERS, spec: () => KART_LEVELS,
     state: () => (kart ? { t: kart.t, state: kart.state, laps: kart.laps, count: kart.count, raceT: kart.raceT, track: kart.ti, me: kart.me, online: kart.online, mirror: kart.mirror, len: Math.round(kart.path.len), lapT: kart.lapT.slice(), cup: kart.cup ? kartCup : null, alone: kart.alone,
       karts: kart.karts.map((k) => ({ slot: k.slot, who: k.who, name: k.name, x: Math.round(k.x), y: Math.round(k.y), a: Math.round(k.a * 100) / 100, v: Math.round(k.v * 100) / 100, z: Math.round(k.z * 10) / 10,
-        lap: k.lap, prog: Math.round(k.prog), place: k.place, done: k.done, finishT: k.finishT, item: k.item, roulette: k.roulette, candles: k.candles, got: k.got, spin: k.spinT, boost: k.boostT, star: k.starT,
+        lap: k.lap, prog: Math.round(k.prog), place: k.place, shown: k.show || k.place, done: k.done, finishT: k.finishT, item: k.item, roulette: k.roulette, candles: k.candles, got: k.got, spin: k.spinT, boost: k.boostT, star: k.starT,
         drift: k.drift, driftT: k.driftT, air: !!k.air, trick: !!k.trick, lat: Math.round(k.lat), cpu: !!k.cpu, remote: !!k.remote, left: !!k.left, peer: k.peer, auto: !!k.auto, meter: k.meter, itemN: k.itemN, vacT: k.vacT, st: Math.round(k.st * 100) / 100, assist: k.assist })),
       ramps: (kart.track._ramps || []).map((r) => Math.round(r.s)), movers: (kart.movers || []).map((m) => [m.kind, Math.round(m.x), Math.round(m.y), Math.round(m.z)]),
       shots: kart.shots.map((s) => s.kind), hazards: kart.hazards.length, boxes: kart.boxes.filter((b) => !b.t).length, endT: kart.endT, seen: kart.netSeen } : null),
