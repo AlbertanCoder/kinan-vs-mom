@@ -37,6 +37,15 @@ test('the computer never stops: against somebody who only stands there an attack
   expect(r.length).toBe(23); expect(r.filter((q: Any) => q[4] > 10), 'seconds without an attack that could reach him').toEqual([]);
 });
 
+test('a line of the story that ends when a brawl has begun goes on to the next one (it asked the stage for a boss\'s words)', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(async () => { const w = window as Any, k = w.__k11; k.playLevel('xmas-1');
+    for (let i = 0; i < 200 && !(k.storyInfo().cur && k.storyInfo().queue.length); i++) await new Promise((q) => setTimeout(q, 50));
+    const was = k.storyInfo(); k.smash.start({ arena: 1, speed: 'fast', level: 'medium', players: [{ who: 'kinan' }, { who: 'mom', cpu: true }] });
+    k.storyNext(); return { talked: !!was.cur && was.queue.length > 0, left: k.storyInfo().queue.length < was.queue.length }; });
+  expect(r).toEqual({ talked: true, left: true });
+});
+
 test('Easy is easy: after a hit nobody goes for a person for more than two seconds, the hits are softer, and one who only runs and taps attack wins now and then', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, soft: Any = {};

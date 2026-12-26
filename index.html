@@ -5445,7 +5445,7 @@ const Story = {
     const n = Story.barkN[what] = (Story.barkN[what] || 0) + 1;
     Story.add([list[(n - 1) % list.length]], 'bark');
   },
-  blocked() { if (Cut.on) return true; if (paused && !Story.probe && L && !el.stage.hidden && isXmas(L.levelId)) return true;   /* (the menu is open: the next line waits for him; probe: a test holds the frame, no menu) */ const A = L && L.arena; return !!(A && running && !el.stage.hidden && (A.state === 'fight' || A.line || A.lineQ.length || A.w10 && A.w10.end && !A.w10.end.ready)); },   /* a cutscene talks first */
+  blocked() { if (Cut.on) return true; if (paused && !Story.probe && L && !el.stage.hidden && isXmas(L.levelId)) return true;   /* (the menu is open: the next line waits for him; probe: a test holds the frame, no menu) */ const A = L && !L.smash && L.arena; return !!(A && running && !el.stage.hidden && (A.state === 'fight' || A.line || A.lineQ.length || A.w10 && A.w10.end && !A.w10.end.ready)); },   /* a cutscene talks first */
   /* 2026-11-04 audit (Shad's answer 30): a level's talk line whose moment has passed is skipped, not said late: Kinan is
      already 48+ columns past its spot, or the level is over (on the map, another level). A conversation that has started
      (lines at the same column: a joke and its answer) always finishes, and the level's closing line may end on the map. */
