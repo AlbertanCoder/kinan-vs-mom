@@ -139,7 +139,7 @@ mov('lappige', { r: 8, h: 12, img: 'lappige', soft: true, step(m, K) {
 } });
 mov('lapcam', { r: 10, h: 40, img: 'lapcam', soft: true, step(m, K) {
   const w = K.track.width / 2, me = me0(); put(K, m, m.s0 + Math.sin(K.t * 0.011 + m.n) * 26, Math.sin(K.t * 0.018 + m.n * 2) * w * 0.4, 34 + Math.sin(K.t * 0.06 + m.n) * 3); if (m.cool > 0) m.cool--; if (m.fla > 0) m.fla--; if (!me || K.state !== 'race' || me.done || m.cool > 0) return; const d = Math.hypot(me.x - m.x, me.y - m.y);
-  if (d < 74 && me.z > 2.5) { m.cool = 420; m.fla = 16; K.shots = (K.shots || 0) + 1; K.bonks = (K.bonks || 0) + 1; me.boostT = Math.max(me.boostT, 34); float(K, me, K.shots === 3 ? 'FRONT PAGE! +5 COINS' : 'SAY CHEESE! +5 COINS', '#ffffff', 75, 36); tone(1900, 0.05, { type: 'square', vol: 0.1 }); setTimeout(() => tone(1300, 0.09, { type: 'square', vol: 0.07 }), 60); G.buzz(20); say(K, K.shots === 1 ? 'cam' : 'cam2', K.shots === 1); }
+  if (d < 74 && me.z > 2.5) { m.cool = 420; m.fla = 16; K.photos = (K.photos || 0) + 1; K.bonks = (K.bonks || 0) + 1; me.boostT = Math.max(me.boostT, 34); float(K, me, K.photos === 3 ? 'FRONT PAGE! +5 COINS' : 'SAY CHEESE! +5 COINS', '#ffffff', 75, 36); tone(1900, 0.05, { type: 'square', vol: 0.1 }); setTimeout(() => tone(1300, 0.09, { type: 'square', vol: 0.07 }), 60); G.buzz(20); say(K, K.photos === 1 ? 'cam' : 'cam2', K.photos === 1); }
   else if (d < 150 && !K.camTip) { K.camTip = 1; float(K, me, 'HOP FOR THE CAMERA!', '#bfe9ff', 70, 40); }
 } });
 let armP = null; const ARM = 340, armAt = (m, t) => ((t + Math.round(m.ph * 97)) % ARM + ARM) % ARM;

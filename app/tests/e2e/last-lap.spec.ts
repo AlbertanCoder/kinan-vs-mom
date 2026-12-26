@@ -155,6 +155,12 @@ for (const n of [7, 8, 9, 10]) test(`race ${n} can be driven from start to finis
   await expect(page.locator('#lapPay')).toContainText('Winning'); await page.locator('#lapHome').click(); await expect(page.locator('#lapBody')).toBeVisible(); expect(await page.evaluate((n) => (window as any).M.S().race[n].ok, n)).toBe(1); expect(errs).toEqual([]);
 });
 
+test('hopping for the newspaper camera takes a picture and the race goes on', async ({ page }) => {   /* (its counter had the name of the list of things thrown: the first photo stopped the race. The robot never hops there) */
+  await garage(page, { ...CH2, seen: { ...CH2.seen, three: 1 }, race: { ...WON6, 7: WON, 8: WON } });
+  const got = await page.evaluate(() => { const w = window as any, K = w.__k11; K.freeze(true); w.M.go(9); w.__kartAuto = true; const R = K.kart.raw(), me = R.karts[0]; for (let g = 0; g < 6000 && !me.done && !((R.photos || 0) > 3); g++) { if (me.z <= 0 && R.movers.some((m: any) => m.kind === 'lapcam' && Math.hypot(m.x - me.x, m.y - me.y) < 74)) me.vz = 3; K.step(1, {}); } K.step(200, {}); return [R.photos, Array.isArray(R.shots)]; });
+  expect(got).toEqual([4, true]);
+});
+
 test('after race 10 Grandpa gets in, without 3D too, and only once', async ({ page }) => {
   await garage(page, { ...CH2, seen: { ...CH2.seen, three: 1 }, race: { ...WON6, 7: WON, 8: WON, 9: WON, 10: WON }, next: 'after10' }); await expect(page.locator('.lapbub')).toBeVisible(); const said: string[] = [];
   for (let k = 0; k < 24; k++) { const b = page.locator('#lapSay:not([hidden]) .lapbub'); if (!(await b.count())) break; said.push(await b.innerText()); await b.click({ timeout: 4000 }).catch(() => {}); } expect(said.join(' ')).toContain('Hold my sandwich');
