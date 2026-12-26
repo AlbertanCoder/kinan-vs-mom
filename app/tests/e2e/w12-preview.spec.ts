@@ -179,7 +179,7 @@ test.describe('World 12 sneak peek · the World 11 ending', () => {
   test('TO BE CONTINUED is followed by the Season 2 card (World 13: Japan), which appears once the words have typed out; the sneak-peek card is gone', async ({ page }) => {
     test.setTimeout(150_000);
     const errors = watchErrors(page);
-    await page.goto(DEV_URL);
+    await page.goto(DEV_URL + '&cuts=0');   /* the drawn ending (the original look); the film of the new look says the same card, S2_END_CARD */
     await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
     const info = await page.evaluate(() => (window as unknown as Win).__k11!.ending());
     expect(info.card).toBe('SEASON 2: AROUND THE WORLD · World 13: Japan · then Mexico and France');
