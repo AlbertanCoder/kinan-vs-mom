@@ -488,7 +488,7 @@ test.describe('World 11 · on the map, and the ending', () => {
       if (b && beats[beats.length - 1] !== b) beats.push(b);
       await page.waitForTimeout(60);
     }
-    expect(beats).toEqual(['friend', 'name', 's2home', 's2party', 's2globe', 's2india', 'tbc', 'credits']);
+    expect(beats).toEqual(['friend', 'name', 's2home', 's2party', 's2globe', 's2japan', 'tbc', 'credits']);
     /* the Season 2 card was painted under TO BE CONTINUED (it stays true once shown; the card's pixels are checked in w12-preview.spec.ts) */
     expect(last!.ending!.card, 'the Season 2 card was shown in the ending').toBe(true);
     const said = last!.ending!.lines;
@@ -547,7 +547,7 @@ test.describe('World 11 · on the map, and the ending', () => {
       await page.waitForTimeout(80);
     }
     expect((await dev(page).cut()).on, 'skipped to the end').toBe(false);
-    expect(order).toEqual(['friend', 'name', 's2home', 's2party', 's2globe', 's2india', 'tbc', 'credits']);
+    expect(order).toEqual(['friend', 'name', 's2home', 's2party', 's2globe', 's2japan', 'tbc', 'credits']);
     expect(errors).toEqual([]);
   });
 });

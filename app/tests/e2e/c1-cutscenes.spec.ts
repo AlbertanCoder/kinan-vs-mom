@@ -298,7 +298,7 @@ test.describe('C1 · Glitchy escapes after a castle', () => {
      the 11-castle for World 12 (3D Saskatoon: the 2D-to-3D change lies between them).
      2026-11-12 (SEASON 2 IN THE MAIN GAME, Shad's answer 34): OW_RELEASED is 15 and Season 2 follows, so past the 11-castle there
      is no sign at all: the 3D World 12 is the bonus stop past the castle, then World 11's airport flies the family to Japan. The
-     sign itself still works for a world not released (a developer's owRelease(11): "WORLD 12 COMING SOON!" with Glitchy waving),
+     sign itself still works for a world not released (a developer's owRelease(11): "WORLD 13 COMING SOON!" with Glitchy waving),
      and is gone once it is, as this test always checked */
   test('past the World 11 castle the way on is open (Season 2): no sign, the 3D bonus stop, then the plane to Japan; with World 11 the last world released, its "coming soon" sign stands there with Glitchy waving', async ({ page }) => {
     test.setTimeout(120_000);
@@ -355,7 +355,7 @@ test.describe('C1 · Glitchy escapes after a castle', () => {
       else if (w.__realRaf) { w.requestAnimationFrame = w.__realRaf; delete w.__realRaf; }
     }, on);
     await page.evaluate(() => (window as unknown as { __k11: { owRelease: (n: number) => number } }).__k11.owRelease(11));
-    expect((await mapState(page) as unknown as { gate: number | null; gatePeek: boolean })).toMatchObject({ gate: 12, gatePeek: false });   /* the "coming soon" sign on the road out */
+    expect((await mapState(page) as unknown as { gate: number | null; gatePeek: boolean })).toMatchObject({ gate: 13, gatePeek: false });   /* the "coming soon" sign on the road out */
     await hold(true);
     await page.waitForTimeout(300);
     const withSign = await colours();
