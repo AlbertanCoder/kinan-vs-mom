@@ -161,6 +161,18 @@ In the air, DOWN (↓ / S, a gamepad's down, the touch ▼ that shows beside JUM
 
 Their pictures lie in `looks/w01.js` (the `dress…b` lists and `dress14`, new look) and in `index.html` (`FUN_BACK` and `FUN_SKIN`, original look), both placed by column: **whoever moves a column in these levels moves them there too.** `app/tests/e2e/first-levels.spec.ts` runs all four with real keys and tries every jump of the new parts.
 
+### 4.4c One real test per level (2026-12-25)
+Worlds 8 and 9 (every numbered level), 10-5, 10-7, 11-4 and 11-7 have one place in their second half that asks him to look, wait or choose. No two in a world are alike. What a level file needs for it:
+
+- `trial: { from, to }` (columns): inside it a pit may be up to 16 wide **if** something carries him (a ride, hands, lifts, vents, zips, ropes, bars, an updraft …). On Easy the `rides` in such a level run a fifth slower and a `crumb` holds longer.
+- `flags: [[col, row]]`: a checkpoint flag 14 columns or fewer before `from` (the gate checks it). No foe within six columns of it: he stands there and looks.
+- `rides` looks painted for one place each (`TRIAL_LOOK` in `index.html`, what stands behind them in `TRIAL_BACK`): bags, crane, paddle, cradle, basket, metro, floe, planet, elevator, scale, flutter, drowsy. A pulley's seventh value is its look.
+- `gale: true`: in the trial the wind's gusts also push him in the air. `glide: [c0, c1]`: gliding works between these columns only.
+- `vents` may stand in a pit (a stone chimney is drawn under them).
+- `hazards: [[c0, r0, c1, r1, 'soft']]`: soft goo puts him back on the bank and costs no heart (the first goo of 12-1 and 12-2, and practice gaps).
+
+A place where a full-run jump off a high spot comes down must stay floor: look at `HIGH` in `wN-levels.spec.ts` before a pit is moved. `app/tests/e2e/late-trials.spec.ts` plays every test with the real keys (on Easy, Medium and Hard, in both looks) and checks that holding right and jumping is not enough.
+
 ### 4.5 What the engine adds for you
 Flat run-out ground after the goal and a world wall at the very end; the §1.1 feel, §2 slopes and §3 camera (every authored level runs the new engine); the legacy HUD, hearts, the ☰ MENU (it is the pause), pets and Shad's checkpoint drop-in.
 
