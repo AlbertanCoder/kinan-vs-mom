@@ -1,5 +1,5 @@
 /* THE BOAT TRIP, MONTREAL TO NIAGARA, in the new look: up the St. Lawrence through the lock, between islands that are real land now, past Kingston and its wind
-   farm, over Lake Ontario with Toronto on the far shore, into the Niagara River between orchards and vines. The same way, the same size; the edges fit Worlds 9 and 10. */
+   farm, over Lake Ontario with Toronto on the far shore, into the Niagara River between fruit trees and vines. The same way, the same size; the edges fit Worlds 9 and 10. */
 (function () {
   'use strict';
   const A = window.KV_MAPS; if (!A) return; const { O, px, hash, lit, dim, row, seg, line, cut, oval, card, win, kept, put, rail, along, pond, span, prop, move, g } = A.KIT, K = window.KINAN;
