@@ -35,3 +35,12 @@ test('a fight shows the whole arena; sideways and in the Christmas levels the pi
   await page.evaluate(async () => { await (window as Any).__k11.playLevel('xmas-1'); }); expect((await go(page, 4, K)).big).toBeCloseTo(1, 2);
   await page.setViewportSize({ width: 844, height: 390 }); await page.evaluate(async () => { await (window as Any).__k11.playLevel('1-2'); }); expect((await go(page, 4, K)).big).toBeCloseTo(1, 2);
 });
+
+/* 2026-12-26: in a narrow window on a computer (no touch) the story line was 26 px wide, one word under the other */
+test('a narrow window on a computer: the talk is a box one can read', async ({ browser }) => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: false, isMobile: false, serviceWorkers: 'block' }), page = await c.newPage();
+  await page.addInitScript(() => localStorage.setItem('kinan-remaster-v1', JSON.stringify({ unlocked: 165, beaten: [1, 2, 3], introSeen: true, portraitOk: true, tough: 'medium', toughSet: true })));
+  await page.goto(BASE); await page.waitForFunction(() => { const w = window as unknown as { __k11?: object; KinanLevels?: { ready?: boolean } }; return !!w.__k11 && !!w.KinanLevels?.ready; });
+  await page.evaluate(() => (window as unknown as { __k11: { playLevel: (id: string) => void } }).__k11.playLevel('3-1'));
+  await expect(page.locator('#storyLine')).toBeVisible(); expect((await page.locator('#storyLine').boundingBox())!.width).toBeGreaterThan(200); await c.close();
+});

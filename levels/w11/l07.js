@@ -43,6 +43,10 @@
    Look: theme 137, CON_LOOKS: a dark blue vault of glowing save files,
      file cabinets and a round vault door; each room tints its colour.
    ENGINE REQUESTS: none.
+   THE TEST (2026-12-25): THE NEXT SAVE (279-293): behind the console there
+     is one more save, not played yet: a monkey bar and a swing rope over
+     Glitchy's goo, the things World 12 is made of. A flag right before it
+     (c277).
    ============================================================ */
 (function () {
   var N = 300, H = [], S = [], OP = [], SK = [], cd = [], fo = [], PL = [], SG = [], BL = [], ES = [], BO = [];
@@ -148,10 +152,12 @@
   run(234, 238, 2); run(246, 253, 2);
   /* ---- THE CENTRAL HALL (254-299): Shad's handmade console, glowing ---- */
   box(274, 10, 275, 11, 'console');                                      /* the memory gift on its stand */
-  box(262, 10, 263, 11, 'file'); box(286, 10, 287, 11, 'file');
-  TL.gift.push([258, 8, 'heart'], [280, 8, 'cake']); TL.brick.push([257, 8], [259, 8], [298, 8]);   /* (298 is past the finish: a brick, not a present he can never open) */
+  box(262, 10, 263, 11, 'file');
+  TL.gift.push([258, 8, 'heart'], [295, 8, 'cake']); TL.brick.push([257, 8], [259, 8], [298, 8]);   /* (298 is past the finish: a brick, not a present he can never open) */
   fo.push([268, 11, 'roomba']);
-  run(255, 261, 2); run(264, 272, 2); run(277, 285, 2); run(288, 297, 2);
+  run(255, 261, 2); run(264, 272, 2); run(277, 278, 1); run(293, 297, 2);
+  /* ---- THE NEXT SAVE (279-293), the level's one real test: a rail, a rope, goo below ---- */
+  sign(279, 'NEXT SAVE'); OP.push([280, 12, 292, 13]); cd.push([279, 7], [281, 7], [283, 7], [285, 10], [289, 8]);
 
   function arc(c0, c1, peak, r) { for (var c = c0; c <= c1; c++) { var t = (c - c0) / (c1 - c0); cd.push([c, Math.round(r - peak * 4 * t * (1 - t))]); } }
   var cdOk = cd.filter(function (p, i) { return !blocked(p[0], p[1]) && cd.findIndex(function (q) { return q[0] === p[0] && q[1] === p[1]; }) === i; });
@@ -170,8 +176,11 @@
     ],
     goldenCandle: { col: 158, row: 8 },
     checkpoint: { col: 152, row: 11 },
+    flags: [[277, 11]],   /* a flag right before the test */
+    trial: { from: 279, to: 293 },
+    bars: [[279, 282, 8]], ropes: [[285, 2, 7]], hazard: 'glitch', hazards: [[280, 13, 292, 13]],
     spawn: { col: 2, row: 11 },
-    goal: { col: 292, row: 11 },
+    goal: { col: 297, row: 11 },
     talk: [
       [2, 'SHAD', "The Save File Vault. Every world you've played is saved here, one room each. I never got to label them all.", 5],
       [4, 'KINAN', "Our whole adventure, in order! Home first, then school, and on and on...", 3.6],
@@ -197,7 +206,7 @@
       [256, 'DAD', "...I'll be here all week! The middle is the heart of the matter, bud.", 3.8],
       [266, 'KINAN', "Wait... this is the console Shad built me. It was in the box the whole time.", 5],
       [270, 'SHAD', "I put it in the Vault so it would always be safe, little bro. Happy birthday.", 4.4],
-      [290, 'KINAN', "Thanks, Shad. Now let's find Glitchy, and show him he isn't broken.", 4.4]
+      [293, 'KINAN', "Thanks, Shad. Now let's find Glitchy, and show him he isn't broken.", 4.4]
     ]
   });
 })();

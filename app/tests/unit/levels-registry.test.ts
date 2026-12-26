@@ -188,6 +188,23 @@ describe('the lint holds the design rules (docs/LEVEL-AUTHORING.md §5)', () => 
     expect(sandbox().K.validate(wide({ trial, ...ride })).join()).toMatch(/needs a checkpoint flag/);
     expect(sandbox().K.validate(wide({ flags, trial: { from: 20, to: 12 }, ...ride })).join()).toMatch(/trial must be/);
   });
+  it('the real tests of Worlds 8 to 11 (2026-12-25): every numbered level of 8 and 9 has one, and 10-5, 10-7, 11-4 and 11-7; each lies in the second half, 9 to 40 columns long', () => {
+    const s = sandbox(), want = [8, 9].flatMap((w) => [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `${w}-${n}`)).concat(['10-5', '10-7', '11-4', '11-7']);
+    for (const f of manifestFiles().filter((f) => /^w(08|09|10|11)\/l\d/.test(f))) s.run(f);
+    for (const id of want) {
+      const d = s.K.get(id) as (Def & { trial?: { from: number; to: number } }) | null, t = d && d.trial;
+      expect(t, `${id} has a test`).toBeTruthy();
+      expect(t!.from, `${id}: in its second half`).toBeGreaterThan(d!.heights.length / 2);
+      expect(t!.to - t!.from, `${id}: long enough to be one`).toBeGreaterThanOrEqual(9);
+      expect(t!.to - t!.from, `${id}: and short enough to try again`).toBeLessThanOrEqual(40);
+    }
+  });
+  it('World 12 begins gently (2026-12-25): the first goo gaps of 12-1 and 12-2 are soft (a miss costs no heart), the later ones are not', () => {
+    const s = sandbox(); s.run('w12/l01.js'); s.run('w12/l02.js');
+    const goo = (id: string) => (s.K.get(id) as unknown as { areas: { hazards: (number | string)[][] }[] }).areas.flatMap((a) => a.hazards.map((z) => z[4] === 'soft'));
+    expect(goo('12-1')).toEqual([true, true, true, false, false, false]);
+    expect(goo('12-2')).toEqual([true, false, false, false]);
+  });
   it('every screen has a toy', () => {
     const d = base();
     d.tiles = {}; d.pipes = []; d.foes = [[40, 11, 'sock']];
@@ -275,4 +292,10 @@ describe('things to touch (play)', () => {
     for (const id of K.list()) for (const q of ((K.get(id) as Def).play || []) as { at: Cell[]; tone: string; say?: string | string[] }[]) { if (Array.isArray(q)) continue; /* a toy: ['kind', col, row], checked above */ n++; expect(names.includes(q.tone) || /^[a-gA-G]+$/.test(q.tone), `${id}: ${q.tone}`).toBe(true); if (Array.isArray(q.say)) expect(q.say.length, id).toBe(q.at.length); }
     expect(n).toBeGreaterThan(10);
   });
+});
+
+/* 2026-12-26: 2-1's bus on a hook and 8-2's harbour crane were both called 'crane': the first one's picture was drawn for the second, and 8-2 stopped with an error */
+it('a moving thing with a picture of its own (RIDE_OWN) never has the name of one that everybody may use (RIDE_LOOK)', () => {
+  const html = readFileSync(join(ROOT, 'index.html'), 'utf8'), own = [...html.matchAll(/^RIDE_OWN\.(\w+) = /gm)].map((m) => m[1]), i = html.indexOf('const RIDE_LOOK = {'), all = [...html.slice(i, html.indexOf('};', i)).matchAll(/(\w+): \[/g)].map((m) => m[1]);
+  expect(own.length).toBeGreaterThan(6); expect(all).toContain('crane'); expect(own.filter((n) => all.includes(n))).toEqual([]); expect(new Set(own).size).toBe(own.length);
 });

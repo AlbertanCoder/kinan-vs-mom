@@ -145,7 +145,7 @@ test('2-1: every bus honks its own note, the bus wash foams him up and lets him 
     for (const b of horns.b as { x0: number; x1: number; y: number }[]) { k.place((b.x0 + b.x1) / 2 - 5, b.y - 40); k.step(40, N); honked.push(horns.seen.size); } const choir = horns.won > 0;
     k.place(wash.x + 20, 170); k.step(30, N); const foam = wash.n as number; k.step(110, { right: true }); const clean = wash.clean as number > 0;
     const soap = L.tw.movers.find((m) => m.look === 'soap')!; k.place(soap.x + 18, soap.y - 30); k.step(24, N); const on = P.y + P.h === soap.y; k.step(60, N); const popped = !!soap.off;
-    const bus = L.tw.movers.find((m) => m.look === 'crane')!; for (let i = 0; i < 400 && bus.x > 233 * 16 + 2; i++) k.step(1, N); k.place(bus.x + 18, bus.y - 28); k.step(20, N); const x0 = P.x; k.step(90, N);
+    const bus = L.tw.movers.find((m) => m.look === 'bushook')!; for (let i = 0; i < 400 && bus.x > 233 * 16 + 2; i++) k.step(1, N); k.place(bus.x + 18, bus.y - 28); k.step(20, N); const x0 = P.x; k.step(90, N);
     return { honked, choir, foam, clean, on, popped, over: P.x - x0, riding: P.y + P.h === bus.y, dead: !!P.dead };
   });
   expect(r).toMatchObject({ honked: [1, 2, 3, 0], choir: true, clean: true, on: true, popped: true, riding: true, dead: false }); expect(r.foam).toBeGreaterThan(20); expect(r.over).toBeGreaterThan(40);

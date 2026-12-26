@@ -517,7 +517,7 @@ html:is(.sideways,.fill) .stage.bossmode:not(.smashmode):not(.kartmode) .dialog,
 .stage.sumboss .bossbar{left:8px;transform:none;width:auto;display:flex;align-items:center;gap:7px;padding:4px 8px}.stage.sumboss .bossbar[hidden]{display:none}.stage.sumboss .bname{margin:0;font-size:10px}.stage.sumboss .pip{flex:none;width:17px}
 .stage.sumboss .toast{top:8px!important}html:is(.sideways,.fill) .stage.sumboss .toast{top:calc(var(--hudh) + 8px)!important}
 html:is(.sideways,.fill) .stage:not(.bossmode):not(.smashmode):not(.kartmode):not(.buildmode) .toast{top:calc(var(--hudh) + 8px)}   /* under the HUD bar that lies over the picture (2026-11-11 play-test: CHECKPOINT! sat on the level's name) */
-html:is(.sideways,.fill):not(.uprightplay):not(.kartpad) .stage:not(.smashmode):not(.kartmode) .bossline{max-width:calc(100% - 2 * (2 * clamp(80px,11vw,128px) + 28px));bottom:max(8px,env(safe-area-inset-bottom,0px))}
+html:is(.sideways,.fill):not(.uprightplay):not(.kartpad) .stage:not(.smashmode):not(.kartmode) .bossline{max-width:max(min(92%,320px),calc(100% - 2 * (2 * clamp(80px,11vw,128px) + 28px)));bottom:max(8px,env(safe-area-inset-bottom,0px))}
 /* V1 story lines: the subtitle at the bottom of the map picture (in a level it is #storyLine, a .bossline) */
 .storysub{position:absolute;left:50%;transform:translateX(-50%);bottom:13.5%;z-index:5;   /* just above the map's stop-name plaque (y 210-234 of 240) */width:max-content;max-width:92%;padding:4px 11px;border-radius:6px;background:rgba(17,19,43,.9);border:2px solid var(--edge);color:#f4f1e8;font-family:Nunito,system-ui,sans-serif;font-size:clamp(11px,2.3vw,15px);line-height:1.25;pointer-events:none;text-align:center}
 .storysub b{color:var(--gold)}
@@ -1467,7 +1467,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 .roomscr .scrv{flex:1 1 0;min-height:0}.roomscr .scrc{display:flex;flex-direction:column;height:100%;gap:8px;padding:0}.roomscr .scrfoot{display:none}
 .roombox{position:relative;flex:1 1 0;min-height:0;overflow:hidden;border:3px solid var(--ink)}.roombox canvas{position:absolute;left:0;top:0;image-rendering:pixelated}.roomspots{position:absolute;inset:0}
 .rspot{position:absolute;padding:0;margin:0;background:none;border:0;cursor:pointer;touch-action:manipulation;color:#fff}
-.rspot::before{content:'';position:absolute;inset:-5px}.rspot i{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);white-space:nowrap;font:700 12px/1 var(--read);font-style:normal;padding:2px 4px;background:rgba(17,14,40,.82);color:#e9e6ff;border-radius:2px;pointer-events:none}.rspot i:empty{display:none}.rspot[data-id=scope] i{bottom:auto;top:24%}.rspot.can i{background:var(--gold);color:#241a05}
+.rspot.on{z-index:3}.rspot::before{content:'';position:absolute;inset:-5px}.rspot i{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);white-space:nowrap;font:700 12px/1 var(--read);font-style:normal;padding:2px 4px;background:rgba(17,14,40,.82);color:#e9e6ff;border-radius:2px;pointer-events:none}.rspot i:empty{display:none}.rspot[data-id=scope] i{bottom:auto;top:24%}.rspot.can i{background:var(--gold);color:#241a05}
 .roombar{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;min-height:64px;padding:6px 10px;background:#11132b;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--panel2)}
 .roombar canvas{width:52px;height:52px;image-rendering:pixelated}.rbw b{display:block;font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em}.rbw span{display:block;font:700 15px/1.25 var(--read)}.rbw span b{display:inline;font:inherit;color:inherit}
 .rbgo{display:flex;align-items:center;gap:12px}.rbneed{position:relative;padding-bottom:7px;font:700 16px/1.1 var(--read);white-space:nowrap;color:var(--gold)}.rbneed .candle-ico{margin-left:7px}.rbneed u{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gold) var(--f),#2b2f63 var(--f))}
@@ -1739,17 +1739,17 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
      file; registry.js holds the data contract and loads them (window.KinanLevels). -->
 <!-- KV_BUILD: this build's number, the same as sw.js CACHE (app/tests/unit/levels-registry.test.ts checks). Every script is
      asked for with ?v=KV_BUILD, so an old copy kept by the browser is never mixed with a new page. Bump both together. -->
-<script>window.KV_BUILD='114';
+<script>window.KV_BUILD='115';
 /* a script of the page that did not arrive is asked for again, three times */
 window.kvAgain=function(s,n){n=n||1;if(n>3)return;setTimeout(function(){var t=document.createElement('script');t.src=s.src.replace(/&r=.*$/,'')+'&r='+n;t.onerror=function(){window.kvAgain(t,n+1);};document.head.appendChild(t);},400*n);};</script>
-<script src="levels/manifest.js?v=114" onerror="kvAgain(this)"></script>
-<script src="levels/registry.js?v=114" onerror="kvAgain(this)"></script>
+<script src="levels/manifest.js?v=115" onerror="kvAgain(this)"></script>
+<script src="levels/registry.js?v=115" onerror="kvAgain(this)"></script>
 <!-- V1: the Worlds 1-5 story lines (GENERATED by tools/story-lines.mjs; block "STORY LINES" plays them) -->
-<script src="audio/lines/lines.js?v=114" onerror="kvAgain(this)"></script>
-<script src="audio/dad-lines.js?v=114" onerror="kvAgain(this)"></script>
-<script src="audio/story-fixes.js?v=114" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips.js?v=114" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips-all.js?v=114" onerror="kvAgain(this)"></script>
+<script src="audio/lines/lines.js?v=115" onerror="kvAgain(this)"></script>
+<script src="audio/dad-lines.js?v=115" onerror="kvAgain(this)"></script>
+<script src="audio/story-fixes.js?v=115" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips.js?v=115" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips-all.js?v=115" onerror="kvAgain(this)"></script>
 <script>
 /* ============================================================
    M1 QUARANTINE — legacy 3D experiment (reference only)
@@ -7541,7 +7541,9 @@ const ARENA_LINES = {
                              spooked and goes round again (the music waits where it is)
    B2 boss looks: sprite (a legacy sprite pair) or draw (a legacy drawing: moose, bull, conductor); rainShot /
    puff / wave: the skins of the rain, the slam's puffs and the shockwave; pat: the word on the stomp arrow
-   (a calm-him boss gets a PAT, not a STOMP); bonk / hugWord: the words on a hit and a hug */
+   (a calm-him boss gets a PAT, not a STOMP); bonk / hugWord: the words on a hit and a hug
+   2026-12-25: the seven CASTLES of Worlds 1 to 7 (mom, principal, foreman, chenoa, bronco, robo-rex, drizzle) get their own way to win, hint, words and
+   phases further down, "THE CASTLES OF WORLDS 1 TO 7". What stands here for them is what the Christmas bosses made from them still copy */
 const ARENA_KINDS = {
   mom: {
     name: 'MOM, THE ROOM INSPECTOR', who: 'MOM', she: 'SHE', w: 18, h: 27, scale: 1.6,
@@ -8135,12 +8137,12 @@ function arenaWayTick(A) {   /* (the banner of a new round is read first) */
   if (!A.wayNext || toastUp()) return;
   const w = A.wayNext; A.wayNext = null; toastHold = 0; toast(w, wayMs(w), true);
 }
-/* is the opening still being said? (20 s at most, counted in frames: a test steps them faster than the clock) */
+/* is the opening still being said? (25 s of talking at most, counted in frames: a test steps them faster than the clock) */
 function arenaOpening(A) {
   if (!A.opening) return false;
-  A.openF++;
+  A.openF++; if (!toastUp() && !A.storyWait) A.openT = (A.openT || 0) + 1;
   if ((P.kicks || 0) !== A.openK) { A.openK = P.kicks || 0; arenaOpenNext(A); }
-  if (A.openF > 1200 || !toastUp() && !A.line && !A.lineQ.length) { A.opening = false; if (el.bossLine) el.bossLine.classList.remove('skippable'); return false; }
+  if (A.openT > 1500 || !toastUp() && !A.line && !A.lineQ.length) { A.opening = false; if (el.bossLine) el.bossLine.classList.remove('skippable'); return false; }
   return true;
 }
 function arenaOpenNext(A) {
@@ -8247,7 +8249,7 @@ function arenaStart(A) {
   A.music = Music.name; Music.play('boss'); SFX.boss();
   Story.q = Story.q.filter((x) => !/^talk_/.test(x.id));   /* World 6: a level's story bubbles not said yet stay on the way in */
   A.lineQ = []; const orig = arenaOrig(A); if (A.tries === 1 || !orig) for (const id of (A.tries === 1 ? A.K.lines.intro : A.K.lines.retry)) arenaSay(A, id);
-  toastHold = 0; A.wayNext = null; A.opening = orig && A.tries === 1; A.openF = 0; A.openK = P.kicks || 0;
+  toastHold = 0; A.wayNext = null; A.opening = orig && A.tries === 1; A.openF = A.openT = 0; A.openK = P.kicks || 0;
   const again = orig && A.tries > 1, way = (!A.K.xf && A.K.ways && A.K.ways[A.hitBy]) || ARENA_WAY[A.hitBy] || A.K.hint;
   const first = again ? (A.kept ? arenaKeep(A)(b.max - b.hp, b.hp) + ' ' : '') + (A.K.tips ? '' : way) : (isNye(L.levelId) ? '' : '<b>' + A.K.name + '!</b> ') + (A.kept ? arenaKeep(A)(b.max - b.hp, b.hp) + ' ' : '') + (A.kept && isXmas(L.levelId) && A.K.smarter && A.K.smarter[b.phase - 2] || A.K.hint) + (A.helped ? '<br>✨ Glitchy is bugging ' + (A.K.she === 'SHE' ? 'her' : A.K.she === 'THEY' ? 'them' : 'him') + ' for you.' : ''); if (again) A.told[A.hitBy] = 1;
   if (first) toast(first, orig ? wayMs(first) : readMs(first), true);
@@ -10786,7 +10788,7 @@ function actionUp2(k) { releaseInto(input2, k); }
 function pressInto(inp, k) {
   if (k === 'left') inp.left = true;
   else if (k === 'right') inp.right = true;
-  else if (k === 'jump' || k === 'upjump') { if (!inp.jump) { inp.jumpBuf = smash ? 10 : 8; inp.upJ = k === 'upjump'; } inp.jump = true; if (k === 'upjump') { inp.up = true; inp.upT = 18; } }
+  else if (k === 'jump' || k === 'upjump') { if (!inp.jump) inp.upJ = k === 'upjump'; if (!inp.jump) inp.jumpBuf = smash ? 10 : 8; inp.jump = true; if (k === 'upjump') { inp.up = true; inp.upT = 18; } }
   else if (k === 'up') { inp.up = true; inp.upT = 18; }   /* ↑ remembers itself for 18 frames, so ↑-then-SPECIAL lands as the up special (round-2 P12) */
   else if (k === 'down') { inp.down = true; inp.downT = 18; }
   else if (k === 'fire') { inp.fireBuf = smash ? 12 : 10; inp.fireHeld = true; }   /* held = RUN (§1.1) */
@@ -11919,7 +11921,8 @@ function menuGo(page) {
    button showing, it steps aside (the Shop has a sign to the room right at its top) */
 function menuRoomFit() {
   const m = $('#menuMain'), c = m.querySelector('.shopcell'); if (menuEl.hidden || m.hidden) return;
-  c.classList.remove('solo'); $('#roomBtn').hidden = false; if (m.scrollHeight > m.clientHeight + 1) { c.classList.add('solo'); $('#roomBtn').hidden = true; }
+  const off = $('#shopBtn').hidden;   /* (in a fight there is no Shop and no room) */
+  c.classList.remove('solo'); $('#roomBtn').hidden = off; if (off || m.scrollHeight > m.clientHeight + 1) { c.classList.add('solo'); $('#roomBtn').hidden = true; }
 }
 window.addEventListener('resize', () => menuRoomFit());
 /* what this menu offers here: Restart while a game runs, Back on the road in a race (first, and far from Restart, which is last there), the World map entry's words */
@@ -12905,7 +12908,8 @@ let glitchyOffer = null;   /* the spot Glitchy is asking about while the yes/no 
 function noteDeathSpot(x) {
   if (!L || !L.authored || !Number.isFinite(x)) return null;
   L.deathSpots = L.deathSpots || [];
-  let sp = L.deathSpots.find((q) => Math.abs(q.x - x) < HELP_SPOT);
+  const tr = L.tw && L.tw.trial, inT = (v) => !!tr && v > tr.x0 - 4 * T && v < tr.x1 + 4 * T;   /* the one real test of a level counts as ONE place, however wide it is (2026-12-25: 14 falls in it and Glitchy never asked) */
+  let sp = L.deathSpots.find((q) => Math.abs(q.x - x) < HELP_SPOT || inT(q.x) && inT(x));
   if (!sp) { sp = { x: x, n: 0 }; L.deathSpots.push(sp); }
   sp.n++; sp.x = x;
   if (isXmas(L.levelId) && (sp.n === 3 || sp.n === 4) && P.max < 5) { P.max++; P.hp = Math.min(P.max, P.hp + 1); updHud(); }   /* the Christmas levels: three tries lost in one spot and he quietly has a heart more */
@@ -13732,7 +13736,7 @@ TOY.wash = {
 /* a soap bubble: it carries him for a moment, then it pops (and another one comes) */
 RIDE_OWN.soap = (B, m, x, y) => { const c = x + m.w / 2, k = m.n ? Math.sin(m.n * 0.9) : 0; B.g.save(); B.g.globalAlpha = 0.35; B.oval('#a8e8ff', c, y + 13, 25 + k, 14); B.g.globalAlpha = 1; B.R('#ffffff', c - 15, y, 30, 1); for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; B.R(['#ffffff', '#ffc0e8', '#a8f0ff', '#fff0a0'][i % 4], c + Math.cos(a) * (25 + k) - 1, y + 13 + Math.sin(a) * 13.5 - 1, 2, 2); } B.oval('#ffffff', c - 13, y + 7, 5, 2.5); B.R('#ffffff', c + 12, y + 18, 4, 2); B.g.restore(); };
 /* a small bus on the hook of the crane */
-RIDE_OWN.crane = (B, m, x, y) => { const c = x + m.w / 2, j = Math.round((m.x0 / T - 233) / 8), i = [1, 0, 3][j]; inkBox(B, '#5a6484', c - 9, 11, 18, 7); for (const q of [c - 6, c + 6]) { B.disc(INK, q, 10, 3); B.disc('#c8cede', q, 10, 2); } B.R(INK, c - 1, 18, 2, y - 50); B.R('#ffd35c', c - 4, y - 34, 8, 6); B.ln(INK, c, y - 28, x + 5, y, 1); B.ln(INK, c, y - 28, x + m.w - 6, y, 1); miniBus(B, x, y, m.w, 30, BUS_C[i], j + 5); };
+RIDE_OWN.bushook = (B, m, x, y) => { const c = x + m.w / 2, j = Math.round((m.x0 / T - 233) / 8), i = [1, 0, 3][j]; inkBox(B, '#5a6484', c - 9, 11, 18, 7); for (const q of [c - 6, c + 6]) { B.disc(INK, q, 10, 3); B.disc('#c8cede', q, 10, 2); } B.R(INK, c - 1, 18, 2, y - 50); B.R('#ffd35c', c - 4, y - 34, 8, 6); B.ln(INK, c, y - 28, x + 5, y, 1); B.ln(INK, c, y - 28, x + m.w - 6, y, 1); miniBus(B, x, y, m.w, 30, BUS_C[i], j + 5); };
 
 /* ---- 2-2 HALLWAY RUSH goes on: lockers full of surprises, the janitor's den, the sock slide, the slamming doors ---- */
 const LOCK_C = ['#f4b83c', '#e8665a', '#4a9ac0', '#5ab088', '#9a70c0', '#f08a4a'];
@@ -16156,7 +16160,7 @@ function s2HazardTick() {
       while (ty > -(L.up | 0) && solid(bc, ty)) ty--;
       while (ty < ROWS && !solid(bc, ty + 1)) ty++;
       P.x = bx; P.y = (ty + 1) * T - P.h; P.vx = 0; P.vy = 0; P.s2fling = null; P.s2ropeLast = null;
-      sparks(P.x + P.w / 2, Z.y0 + 4, 8, ['#fff', '#7be3a3']); pop(P.x - 10, P.y - 16, 'TRY AGAIN!', 50, '#7be3a3');
+      sparks(P.x + P.w / 2, Z.y0 + 4, 8, ['#fff', '#7be3a3']); pop(P.x - 10, P.y - 16, S.ropes.some((R) => R.ax > Z.x0 && R.ax < Z.x1) ? 'TRY AGAIN!' : 'JUMP OVER IT!', 50, '#7be3a3');   /* (2026-12-25: the first goo gaps of World 12 have no rope over them) */
       return;
     }
     if (!s2PitSplash(Z)) sparks(P.x + P.w / 2, Z.y0 + 4, 10, (S2_RISES[Z.look] || S2_RISES.glitch).bits.concat('#fff')); P.y = H + 11; P.s2trench = true; return;   /* the pit rule: a heart, back to safe ground */
@@ -18917,7 +18921,7 @@ function ocBack(O) {   /* the painted wall from under the summit to the floor, t
   const ox = Math.round(camX), x = O.x0 - ox, w = O.x1 - O.x0; if (x + w < -60 || x > W + 60) return;
   for (const [i, K] of O.ks.entries()) {   /* (a climb of two halves has two walls: from the middle floor down, and from there up to the roof over the top) */
     const id = i ? O.q.back2 : O.q.back, a = i ? O.sum - 10 * T : O.mid == null ? O.sum : O.mid, b = i ? O.mid : O.foot, y0 = Math.max(a, Math.floor(camY - VT) - 4), y1 = Math.min(b, Math.ceil(camY + H) + 4); if (y1 <= y0) continue;
-    ctx.drawImage(picKeep('oc' + id, w, b - a, () => K.paint[id](i ? { sum: a, q: { art: O.q.art2 } } : { sum: a, q: O.q }, w, b - a)), 0, y0 - a, w, y1 - y0, x, y0, w, y1 - y0);
+    ctx.drawImage(picKeep('oc' + id, w, b - a, () => K.paint[id](Object.assign({}, O, { sum: a }, i ? { q: { art: O.q.art2 } } : null), w, b - a)), 0, y0 - a, w, y1 - y0, x, y0, w, y1 - y0);
     if (K.view) { ctx.save(); ctx.beginPath(); ctx.rect(x, y0, w, y1 - y0); ctx.clip(); K.view(O, ox); ctx.restore(); ctx.lineWidth = 1; }
   }
   for (const K of O.ks) { ctx.save(); if (K.back) K.back(O, ox); ctx.restore(); ctx.lineWidth = 1; } ocFlag(O, ox);
@@ -30358,6 +30362,16 @@ const TRIAL_LOOK = {
     R('#1b1220', (w >> 1) - 7, -46, 14, 8); const up = (m.dy || 0) < 0, on = Math.abs(m.dy || 0) > 0.05; for (let q = 0; q < 4; q++) R(on ? (up ? '#7be3a3' : '#ff8a6a') : '#ffe07a', (w >> 1) - 1 - (up ? q : 3 - q), -44 + q, 2 + (up ? q : 3 - q) * 2, 1);
     R('#1b1220', -1, -1, w + 2, 9); R('#5a6a88', 0, 0, w, 7); R('#c9d2e4', 0, 0, w, 1); R('#2f3a54', 0, 6, w, 1); for (let q = 3; q < w - 2; q += 6) R('#f0c040', q, 3, 3, 1);
   },
+  flutter: (m, R, w) => {   /* 10-5: a big butterfly, wide awake: bright, its wings going: it carries him */
+    const h = w >> 1, f = Math.floor(L.tw.t / 6) % 2, c = [['#ff8a3d', '#ffe08a'], ['#4aa8f0', '#d8f4ff'], ['#ff5fa2', '#ffd8ec']][Math.floor(m.x / 64) % 3];
+    R('#fff6b0', -2, 0, w + 4, 2); R('#ffffff', 2, 0, w - 4, 1); for (const d of [-1, 1]) for (let q = 0; q < 14; q++) { const x = d < 0 ? h - 3 - q : h + 2 + q, y = 2 - (f ? q >> 2 : -(q >> 2)), t = q < 11 ? 9 : 6; R('#1b1220', x, y - 1, 1, t + 2); R(q > 9 ? '#1b1220' : c[0], x, y, 1, t); if (q > 2 && q < 7) R(c[1], x, y + 3, 1, 3); if (q === 11) R('#ffffff', x, y + 2, 1, 2); }
+    R('#1b1220', h - 3, 0, 6, 13); R('#5a3a2a', h - 2, 1, 4, 11); R('#ffffff', h - 2, 3, 1, 2); R('#ffffff', h + 1, 3, 1, 2); R('#1b1220', h - 4, -4, 1, 4); R('#1b1220', h + 3, -4, 1, 4);
+  },
+  drowsy: (m, R, w) => {   /* 10-5: a tired one: grey, wings hanging, eyes shut, z z z: it sinks as soon as he stands on it */
+    const h = w >> 1; R('#a8a4b8', 2, 0, w - 4, 1); for (const d of [-1, 1]) for (let q = 0; q < 11; q++) { const x = d < 0 ? h - 3 - q : h + 2 + q, y = 1 + (q * 5 >> 3); R('#1b1220', x, y - 1, 1, 13 - (q >> 1)); R(q > 8 ? '#55506a' : '#8a86a0', x, y, 1, 11 - (q >> 1)); if (q > 2 && q < 6) R('#b8b4c8', x, y + 4, 1, 2); }
+    R('#1b1220', h - 3, 0, 6, 13); R('#6a6070', h - 2, 1, 4, 11); R('#1b1220', h - 2, 4, 1, 1); R('#1b1220', h + 1, 4, 1, 1);
+    for (let k = 0; k < 2; k++) { const u = ((L.tw.t + k * 45) % 90) / 90, a = h + 7 + u * 8, b = -5 - u * 13; R('#ffffff', a, b, 4, 1); R('#ffffff', a + 2, b + 1, 1, 1); R('#ffffff', a + 1, b + 2, 1, 1); R('#ffffff', a, b + 3, 4, 1); }
+  },
   scale: (m, R, w) => {   /* 8-7: a pan of the market's fruit scale: brass, a heap of fruit hangs in the net under it */
     const F = m.sign > 0 ? ['#ffb02e', '#ff8a3c'] : ['#e8364b', '#7ac05a']; for (let q = 0; q < 7; q++) { const a = 6 + q * (w - 14) / 6, b = 7 + (q % 2) * 3 + (q > 1 && q < 5 ? 3 : 0); R('#1b1220', a - 1, b - 1, 7, 7); R(F[q % 2], a, b, 5, 5); R('rgba(255,255,255,.6)', a + 1, b + 1, 1, 1); }
     R('#1b1220', -1, -1, w + 2, 7); R('#d9a53a', 0, 0, w, 5); R('#fff0b8', 0, 0, w, 1); R('#8a5a14', 0, 4, w, 1); for (const q of [0, w - 2]) R('#8a5a14', q, 1, 2, 3);
@@ -30854,6 +30868,35 @@ TR_ART.scales = {
     ctx.drawImage(trPic('rock' + k + '.' + w, w + 4, 36, (R, W, h) => { const C = ['#f4e0b8', '#d88a5c', '#a8503c', '#e8b080', '#8a3f3c', '#c87050']; for (let r = 0; r < h; r += 1) { const f = r / h, a = Math.round(r < 3 ? 0 : 2 + f * f * 13 + Math.sin(r * 0.9 + k) * 1.5), b = W - a - Math.round(Math.sin(r * 0.7 + k * 2) * 1.2 * (r > 3 ? 1 : 0)); R(TR_OUT, a, r, b - a, 1); if (r > 0 && r < h - 1) { R(C[(Math.floor((r + k) / 6)) % 6], a + 1, r, b - a - 2, 1); if (r > 3) { R('#fff0d0', a + 1, r, 2, 1); R('#5a2a3c', b - 4, r, 3, 1); } } } R('#fff4d0', 1, 1, W - 2, 2); R('#f4c078', 1, 3, W - 2, 1); }), x - 2, y);
     const a = q.s.a ? q.s.a[k >> 1] * (k % 2 ? -1 : 1) : 0; if (Math.abs(a) > 0.02) { const u = a > 0, c = x + w / 2, Y = y + 13 + (u ? 1 : -1) * (Math.floor(frame / 12) % 3); trR(TR_OUT, c - 5, Y - 1, 10, 8); for (let s = 0; s < 4; s++) trR(u ? '#ff9a6a' : '#c8f0a0', c - (u ? 4 - s : s + 1), Y + s + 1, (u ? 4 - s : s + 1) * 2, 1); }
   }
+};
+/* 7-5 THE LAST PLANKS: three planks that fall under him, and the big one on long ropes */
+TR_ART.planks = {
+  mid(q, cx) {   /* the ropes the bridge hung on */
+    const x0 = trX(q, 242) - cx, x1 = trX(q, 259) - cx; for (const [y0, y1, d] of [[128, 104, 34], [164, 134, 40]]) { let px = x0, py = y0; for (let k = 1; k <= 24; k++) { const f = k / 24, x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f + Math.sin(f * 3.1416) * d * 0.3; trLine('#5a3638', px, py, x, y, 2); px = x; py = y; } }
+  },
+  pad(m, x, y, q) {
+    const s = m.tr.swing, w = m.w;
+    if (s) { const px = trX(q, s[0]) + 8 - camX, py = s[1] * T; for (const a of [3, w - 4]) { trLine(TR_OUT, px + (a - w / 2) * 0.4, py, x + a, y + 2, 3); trLine('#e8c890', px + (a - w / 2) * 0.4, py, x + a, y + 2, 1); } }
+    else if (m.run && m.u < 27) { x += Math.round(Math.sin(frame * 1.6)); if (frame % 4 === 0 && !q.sim) part(m.x + rand(0, w), m.y + 8, { vx: rand(-0.4, 0.4), vy: 0.8, life: 20, size: 1, color: '#d8a870' }); }
+    if (!s && !(m.u >= 26)) for (const a of [2, w - 3]) trLine('#8a6450', x + a, y, x + a, y - 34, 1);
+    trBox(s ? '#d89858' : '#b87850', x, y, w, 8, s ? '#ffe0b0' : '#e8b888', '#6a3e34'); for (let k = 8; k < w - 3; k += 10) trR('#6a3e34', x + k, y + 1, 1, 7); for (const a of [2, w - 4]) trR(TR_OUT, x + a, y + 3, 2, 2); if (s) { trR('#ff8a6a', x + w / 2 - 6, y + 3, 12, 2); } else { trR(TR_OUT, x + w / 2 - 1, y + 4, 4, 1); trR(TR_OUT, x + w / 2 + 2, y + 5, 3, 1); }
+  }
+};
+/* 7-7 THE LIGHT BRIDGE: a button in the floor starts it, four pieces of light, one after the other; a spark runs back over them */
+TR_ART.light = {
+  BX: 229.3, moves: [[0, 6], [0, 20], [2, 5], [2, 10], [2, 18], [1, 6], [1, 14], [2, 9, 99], [2, 16, 99], [2, 30, 99], [0, 16, 0], [0, 30, 0]],
+  tick(q) { const g = q.grp.power || (q.grp.power = { u: -1 }), b = (this.BX + q.base) * T; if (g.u < 0 && P.onGround && !P.rideM && P.x + P.w > b && P.x < b + 20) { g.u = 0; g.f = q.f; if (!q.sim) SFX.power(); } if (!q.sim && g.u >= 0) for (const m of q.pads) { const k = g.u - (m.tr.late || 0); if (k >= 26 && k - q.dt < 26) AudioSys.tone(420 + q.pads.indexOf(m) * 110, 0.12, { type: 'triangle', vol: 0.05 }); } },
+  ghost: true,
+  mid(q, cx) {
+    const x0 = trX(q, 231) - cx, x1 = trX(q, 246) - cx, g = q.grp.power, on = g && g.u >= 0, b = trX(q, this.BX) - cx, d = on ? 1 : 0;
+    for (const [x, s] of [[x0 - 8, 1], [x1, -1]]) { trBox('#3f58c0', x, 178, 8, 40, '#8aa8ff', '#1c2464'); for (let k = 0; k < 4; k++) trR(on && (frame >> 2) % 4 === k ? '#ffffff' : '#60e8ff', x + (s > 0 ? 5 : 1), 184 + k * 8, 2, 5); glowDisc(x + 4, 194, 14, 'rgba(96,232,255,.6)', on ? 0.8 : 0.35); }
+    trBox('#2a3060', b - 2, 190, 24, 4, '#8a98d8', '#14183c'); trBox(on ? '#50e088' : '#ff5a5a', b + 1, 187 + d * 2, 18, 4 - d * 2, on ? '#c8ffd8' : '#ffc0b0'); if (!on) { const Y = 168 + Math.round(Math.sin(frame / 8) * 2); trR(TR_OUT, b + 6, Y - 1, 8, 12); trR('#ffe060', b + 8, Y, 4, 6); trR('#ffe060', b + 7, Y + 6, 6, 1); trR('#ffe060', b + 8, Y + 7, 4, 1); trR('#ffe060', b + 9, Y + 8, 2, 1); }
+  },
+  pad(m, x, y, q) {
+    const w = m.w, c = x + w / 2, u = m.u; if (m.off) { ctx.globalAlpha = 0.25; for (let k = 0; k < w - 2; k += 8) trR('#8aa8ff', x + k, y, 4, 1); if (u > 4 && u < 26) { ctx.globalAlpha = 0.7; const f = u / 26 * w / 2; trR('#c8f8ff', c - f, y, f * 2, 2); } ctx.globalAlpha = 1; return; }
+    const low = u > 140 && Math.floor(u / 5) % 2; ctx.globalAlpha = low ? 0.4 : 1; trR(TR_OUT, x - 1, y - 1, w + 2, 8); trR('#38b8f0', x, y, w, 6); trR('#e8ffff', x, y, w, 2); trR('#1c70c8', x, y + 5, w, 1); for (let k = (frame >> 1) % 10; k < w - 3; k += 10) trR('#a8f4ff', x + k, y + 3, 4, 1); ctx.globalAlpha = low ? 0.15 : 0.3; trR('#60e8ff', x + 2, y + 7, w - 4, 6); ctx.globalAlpha = 1; glowDisc(c, y + 3, w * 0.55, 'rgba(96,232,255,.5)', low ? 0.25 : 0.55);
+  },
+  thing(m, x, y) { const c = x + m.w / 2, Y = y + 8; glowDisc(c, Y, 18, 'rgba(255,240,120,.9)', 0.9); trDisc('#ffb03c', c, Y, 6); trDisc('#fff6b0', c, Y, 4); trDisc('#ffffff', c, Y, 2); for (let k = 0; k < 5; k++) { const a = frame * 0.5 + k * 1.257, r = 7 + (frame + k * 3) % 4; trLine('#fff6b0', c + Math.cos(a) * 4, Y + Math.sin(a) * 4, c + Math.cos(a + 0.3) * r, Y + Math.sin(a + 0.3) * r, 1); } }
 };
 /* ===== TOYS OF CHRISTMAS WORLD 4 =====
    (2026-12-23, an outside check: "the ideas are far better than the running and jumping between them") One toy to a level,
@@ -34453,7 +34496,7 @@ function twistsOf11(def, a, base, tw, w, set) {
   }
   if (a.wand) c.wand = { c: base + a.wand[0], r: a.wand[1], got: false };
   for (const v of a.vents || []) {
-    const m = { kind: 'vent', x0: (base + v[0]) * T, y0: a.heights[v[0]], w: (v[1] || 3) * T, h: 6, rise: (v[2] || 5) * T, per: Math.max(440, v[3] || 450), ph: v[4] || 0, warn: false, up: 0 };
+    const m = { kind: 'vent', x0: (base + v[0]) * T, y0: a.heights[v[0]] == null ? 12 * T : a.heights[v[0]], pit: a.heights[v[0]] == null, w: (v[1] || 3) * T, h: 6, rise: (v[2] || 5) * T, per: Math.max(440, v[3] || 450), ph: v[4] || 0, warn: false, up: 0 };
     tw.movers.push(m); c.vents.push(m);
   }
   if (a.baby) c.baby = { x: (base + a.baby[0]) * T + 8, y: (a.baby[1] + 1) * T, got: false, face: 1 };
@@ -34786,7 +34829,7 @@ function drawTwists11(cx, k0, k1) {   /* in the level, before the foes and Kinan
   }
   for (const m of c.vents) {   /* a volcano vent: a glowing shaft, steam while it warms up, a puffy cloud lift */
     const x = m.x - cx; if (x + m.w < -10 || x > W + 10) continue;
-    const bot = m.y0 + 2 * T;
+    const bot = m.y0 + 2 * T; if (m.pit) { F(x - 6, m.y0 + 4, m.w + 12, H - m.y0, '#2e2420'); F(x - 4, m.y0 + 4, 3, H - m.y0, '#6a4a3a'); F(x + m.w + 1, m.y0 + 4, 3, H - m.y0, '#4a3228'); }   /* a vent right in the lava (11-4): a stone chimney standing in it */
     F(x - 2, m.y0, 2, 2 * T, '#2e2420'); F(x + m.w, m.y0, 2, 2 * T, '#2e2420'); F(x, m.y0 + T, m.w, T, '#3a1a10');
     glowDisc(x + m.w / 2, bot - 4, m.w * 0.55, 'rgba(255,122,42,.7)', m.warn || m.up > 0 ? 0.9 : 0.5);
     F(x + 2, bot - 3, m.w - 4, 3, m.warn || m.up > 0 ? '#ffb040' : '#ff7a2a');
@@ -45065,7 +45108,7 @@ function roomScreen(back, cane) {   /* cane: opened from the shop of a Christmas
     const q = ROOM_BY[V.sel], own = roomHas(q.id), open = roomOpen(q), have = progress.wallet || 0, can = open && !own && have >= q.price, nw = next(), Q = V.talk && V.talk[0];
     if (O && !O.rows) spots.forEach((e) => { e.hidden = ROOM_BY[e.dataset.id].b !== V.room; }); else spots.forEach((e) => { e.hidden = false; });
     $('#walletN').textContent = have; $('#roomN').textContent = roomN() + ' of ' + ROOM.length; refreshMenuCounters(cane);
-    spots.forEach((e) => { const p = ROOM_BY[e.dataset.id], o = roomHas(p.id), b = roomOpen(p), c = b && !o && have >= p.price; e.className = 'rspot' + (o ? ' own' : b ? ' sale' : ' shut') + (c ? ' can' : '') + (p.id === V.sel ? ' on' : ''); e.firstChild.textContent = o ? '' : c && V.tap === p.id ? 'Tap again!' : b ? p.price : p.w === nw ? 'World ' + p.w : '';
+    spots.forEach((e) => { const p = ROOM_BY[e.dataset.id], o = roomHas(p.id), b = roomOpen(p), c = b && !o && have >= p.price; e.className = 'rspot' + (o ? ' own' : b ? ' sale' : ' shut') + (c ? ' can' : '') + (p.id === V.sel ? ' on' : ''); e.firstChild.textContent = o ? '' : c && V.tap === p.id ? 'Tap again!' : b ? p.price : p.w === nw ? (box.clientWidth / (el.screen.querySelector('.oneroom') ? 1 : 2) < 300 ? '🔒' : 'World ') + p.w : '';   /* (on the smallest phones the word lay over the price beside it) */
       e.setAttribute('aria-label', o ? p.name + ', yours' : b ? p.name + ', ' + p.price + W0(' candles') : 'Beat World ' + p.w); });
     const pic = $('#rbPic'), x = pic.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 44, 44); x.imageSmoothingEnabled = false; bar.classList.toggle('says', !!Q);
     if (Q) { const im = new Image(); im.onload = () => { if (V.talk && V.talk[0] === Q) x.drawImage(im, 0, 0, 44, 44); }; im.src = portraitFor(Q[0], 'h'); }
@@ -46478,7 +46521,7 @@ const SMASH_CHARS = {
   chenoa: { name: 'Chenoa', w: 12, h: 21, sprite: 'c', color: '#5be37a', spd: 0.97, jump: 1.04, power: 1.02, weight: 1.02, reach: 1.4, quick: 1,
     special: 'Order Up! (plates)', pow: 'PLATES', sp: { side: 'Order Up!', up: 'Tray Spin', down: 'Send It Back' }, superName: 'Dinner Rush',
     moves: {
-      nair: { start: 4, active: 18, end: 8, y: -2, w: 24, h: 20, dmg: 3, kx: 0.4, ky: -1.6, twice: 9, dmg2: 7, kx2: 2.8, ky2: -2.8, pose: 'piro', txt: 'PIROUETTE', say: 'She turns twice and hits twice.' },
+      nair: { start: 4, active: 18, end: 8, y: -2, w: 24, h: 20, dmg: 3, kx: 0.4, ky: -1.6, twice: 6, dmg2: 6, kx2: 2.8, ky2: -2.8, pose: 'piro', txt: 'PIROUETTE', say: 'She turns twice and hits twice.' },
       fair: { start: 6, active: 7, end: 11, fx: null, cx: 0, y: 2, w: 36, h: 10, dmg: 9, kx: 3.2, ky: -2.4, pose: 'jete', sw: 'all', txt: 'BIG LEAP', say: 'A kick in front and behind at once.' }
     } },
   mom: { name: 'Mom', w: 10, h: 16, sprite: 'm', color: '#f39ac0', spd: 1.06, jump: 1.02, power: 1.03, weight: 0.98, reach: 1.0, quick: 0,
@@ -46985,7 +47028,7 @@ function updateFighter(f) {
     f.squash = 6;
     if (Math.abs(f.vy) > 2) dust(f.x + 5, f.y + f.h, 4);
     if (f.act && f.act.kind === 'slam') slamLand(f);
-    if (f.move && moveOf(f, f.move.id).air) f.move = null;   /* landing ends an air attack */
+    if (f.move && moveOf(f, f.move.id).air && !(moveOf(f, f.move.id).twice && f.move.hit.length)) f.move = null;   /* landing ends an air attack (not a pirouette that has hit: she turns to the end) */
   }
   if (f.onGround && f.landTile === 6) {   /* kitchen trampolines */
     f.vy = -10.4; f.onGround = false; f.airJumps = 1;
@@ -47059,11 +47102,12 @@ function updateMove(f) {
   if (mv.t >= a0 && mv.t < a1) {
     const box = moveBox(f, two && m.w2 ? Object.assign({}, m, { w: m.w2 }) : m);
     for (const o of smash.fighters) {
-      if (!rivals(f, o) || o.out || o.ko > 0 || mv.hit.indexOf(o.slot) >= 0 || !overlap(box, o)) continue;
+      if (!rivals(f, o) || o.out || o.ko > 0 || mv.hit.indexOf(o.slot) >= 0 || !overlap(box, o) || two && o.inv > 0 && o.inv < 5) continue;   /* (the second hit waits for the short safe moment after the first) */
       mv.hit.push(o.slot);
       const pw = c.power * (f.lolly > 0 ? 1.3 : 1) * mv.p, dmg = Math.max(1, Math.round((two ? m.dmg2 : m.dmg) * pw)), dir = m.cx != null && !(m.twice && !two) ? (o.x + o.w / 2 >= f.x + f.w / 2 ? 1 : -1) : f.face;
       smashHit(o, f, dmg, dir * (two ? m.kx2 : m.kx) * (0.85 + 0.15 * pw), (two ? m.ky2 : m.ky) * (0.85 + 0.15 * pw), m.txt);
       if (f.move !== mv) return;   /* (it was sent back to him) */
+      if (m.twice && !two && !f.onGround && o.stun > 0) { o.vx = f.vx; o.vy = f.vy; }   /* in the air the first one takes him along, or the second never found him */
       if (m.bounce && !f.onGround) { f.vy = inp.jump || inp.up ? -8 : -6.6; f.airJumps = 1; f.stretch = 6; mv.t = 0; mv.hit = []; SFX.spring(); }
     }
   }
@@ -47423,7 +47467,7 @@ function smashStomps() {
     for (const b of fs) {
       if (!rivals(a, b) || b.inv > 0 || a.stun > 0 || !overlap(a, b)) continue;
       const stomp = a.vy > 0.4 && (a.y + a.h) - b.y < 12 && a.prevBottom <= b.y + 8;
-      if (!stomp || a.hitBy === b.slot && frame - a.lastHit < 45) continue;   /* (whoever he has just hit up into the air and who falls back onto him has not jumped on his head: after Kinan's slide that hurt Kinan) */
+      if (!stomp || a.hitBy === b.slot && frame - a.lastHit < 45 || a.cpu && !b.cpu && smash.t < (b.easeT || 0)) continue;   /* (whoever he has just hit up into the air and who falls back onto him has not jumped on his head: after Kinan's slide that hurt Kinan; and on Easy a computer bounced on a child's head every half second) */
       smashHit(b, a, 8, (b.x + b.w / 2 >= a.x + a.w / 2 ? 1 : -1) * 2.2, 1.0, 'BONK');
       a.vy = a.input.jump ? -7.8 : -6.0; a.squash = 4; a.y = b.y - a.h + 1; a.airJumps = 1;
       SFX.stomp();
@@ -48352,7 +48396,7 @@ function drawSinkDanger() {
 }
 function drawSmashBar() {
   /* along the TOP: the see-through buttons sit over the bottom corners on phones and tablets */
-  const S = smash, n = S.fighters.length, x0 = Math.max(0, PL - 6), room = W - x0 - Math.max(0, PR - 6), cw = Math.min(Math.floor(room / n), PB > 30 ? 150 : 118), xl = x0 + Math.floor((room - cw * n) / 2), y0 = PT;   /* (under the top bar, clear of the notch. 2026-12-25: no wider than what is written in them, in the middle: two or three went from edge to edge, mostly empty, over the picture) */
+  const S = smash, n = S.fighters.length, x0 = Math.max(0, PL - 6), room = W - x0 - Math.max(0, PR - 6), cw = Math.min(Math.floor(room / n), PB > 30 ? 150 : 118), xl = x0 + Math.floor((room - cw * n) / 2), y0 = PT; S.barWide = cw;   /* (under the top bar, clear of the notch. 2026-12-25: no wider than what is written in them, in the middle: two or three went from edge to edge, mostly empty, over the picture) */
   if (!inPaper) {
   ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(xl, y0, cw * n, PB);
   ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(xl, y0 + PB, cw * n, 1);
@@ -53655,7 +53699,7 @@ window.__k11 = window.__k11DevOnly() ? {
       sink: L && L.sink ? { kind: L.sink.kind, y: Math.round(L.sink.y), wait: L.sink.wait, cleared: L.sink.cleared } : null, cam: { left: Math.round(smash.cam.left), top: Math.round(smash.cam.top), z: Math.round(smash.cam.z * 100) / 100 },
       drops: smash.drops.map((d) => ({ kind: d.kind, x: Math.round(d.x), y: Math.round(d.y), landed: !!d.landed, life: d.life })) } : null),
     eye: () => (smash && smash.eye ? { left: smash.eye.left, top: smash.eye.top, z: smash.eye.z } : null),   /* where the paper picture looks from, when it isn't the camera of the rules */
-    count: () => (smash ? smashCountBox() : null), tags: () => (smash ? { you: smash.youAt || null, bars: PT + PB, on: smash.fighters.map((f) => (f.tagOn == null ? 1 : f.tagOn)), arrows: smash.arrows || [], front: smash.front } : null),   /* what the last picture showed: where YOU stood, whose names, the arrows; front (paper look): how near each of them stood */
+    count: () => (smash ? smashCountBox() : null), tags: () => (smash ? { you: smash.youAt || null, bars: PT + PB, wide: smash.barWide, on: smash.fighters.map((f) => (f.tagOn == null ? 1 : f.tagOn)), arrows: smash.arrows || [], front: smash.front } : null),   /* what the last picture showed: where YOU stood, whose names, the arrows; front (paper look): how near each of them stood */
     more: () => (smash ? { watch: !!smash.watch, practice: smash.practice, safe: smash.fighters.map(smashSafe), guard: smash.fighters.map((f) => f.guard), move: smash.fighters.map((f) => (f.move ? f.move.id : '')) } : null),
     drop: (kind, x) => !!(smash && spawnDrop(kind, x)),
     tweak: (slot, o) => { const f = smash && smash.fighters[slot]; if (f) Object.assign(f, o); return !!f; },

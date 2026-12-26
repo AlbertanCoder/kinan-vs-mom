@@ -22,9 +22,11 @@ const LEVELS: Record<string, [string, number, number]> = {
   '5-4': ['wagons', 226, 246],
   '5-8': ['lifts', 255, 276],
   '6-5': ['lamps', 234, 262],
-  '6-7': ['scales', 221, 245]
+  '6-7': ['scales', 221, 245],
+  '7-5': ['planks', 238, 260],
+  '7-7': ['light', 228, 247]
 };
-type R = { cleared: boolean; lost: number; lostAt?: string; hurts: string; noplan: number; best: number; cols: number; sec: number; none?: boolean };
+type R = { cleared: boolean; lost: number; hurts: string; noplan: number; best: number; cols: number; sec: number; none?: boolean; at: string; lostAt: string; asked: number; askedAfter: number };
 type W = Window & { __k11: any; KinanLevels: any; __trialRun: (id: string, o: object) => R };
 
 async function open(page: Page, tough: string, look = 0): Promise<string[]> {
@@ -74,6 +76,36 @@ for (const look of [0, 1]) test(`look ${look}: every test is passable with real 
     console.log(`look ${look}, ${tough}: ${Object.keys(LEVELS).length - out.length} of ${Object.keys(LEVELS).length} passed at the first try`);
     expect(out, `look ${look}, ${tough}`).toEqual([]); expect(errors).toEqual([]);
   }
+});
+
+test('no dead ends: after 12 seconds of wild keys in a test there is still a way through', async ({ page }) => {
+  test.setTimeout(600_000); const errors = await open(page, 'medium'), out: string[] = []; let n = 0;
+  for (const [id, [, , c1]] of Object.entries(LEVELS)) for (const seed of [1, 2, 3]) {
+    const r = await page.evaluate(([id, seed]) => (window as unknown as W).__trialRun(id as string, { seed: seed as number, exact: true, at: true, monkey: 720, max: 110 }), [id, seed] as const); n++;
+    if (r.best <= c1) out.push(`${id} seed ${seed}: got to ${r.at} of ${c1}, plans that failed ${r.noplan}`);
+  }
+  console.log(`no dead ends: ${n - out.length} of ${n} got through afterwards`); expect(out).toEqual([]); expect(errors).toEqual([]);
+});
+
+test('five falls, "Yes, show me!": Glitchy really makes the way easy, the plain robot gets through behind him', async ({ page }) => {
+  test.setTimeout(600_000); const errors = await open(page, 'medium'), out: string[] = [];
+  for (const [id, [, , c1]] of Object.entries(LEVELS)) {
+    const r = await page.evaluate((id) => (window as unknown as W).__trialRun(id, { seed: 3, at: true, spread: true, yes: true, blind: true, max: 60 }), id);
+    if (r.asked !== 1 || r.askedAfter !== 5 || r.best <= c1) out.push(`${id}: asked ${r.asked} after ${r.askedAfter} falls, got to ${r.at} of ${c1}, lost ${r.lost} at ${r.lostAt}`);
+  }
+  console.log(`"Yes, show me!": ${Object.keys(LEVELS).length - out.length} of ${Object.keys(LEVELS).length} got through`); expect(out).toEqual([]); expect(errors).toEqual([]);
+});
+
+test('the flag before each test works: he walks through it, falls, and stands at it again with the clock at its start', async ({ page }) => {
+  const errors = await open(page, 'medium'), out: Record<string, unknown> = {};
+  for (const id of Object.keys(LEVELS)) out[id] = await page.evaluate((id) => {
+    const k = (window as unknown as W).__k11, still = { left: false, right: false, jump: false }; k.playLevel(id); k.storyStop(); k.freeze(false); k.clearFoes(); const { P, L, solid } = k.petWorld(), t = k.trial();
+    const f = L.fun.flags.map((q: { tx: number }) => q.tx).filter((c: number) => c <= t.c0 + 4).pop(); let y = 0; for (let r = 14; r > 2; r--) if (solid(f, r) && !solid(f, r - 1)) { y = r * 16 - 18; break; }
+    k.place(f * 16, y); for (let i = 0; i < 4; i++) k.step(1, { right: true, left: false, jump: false }); k.step(60, still); k.place((t.c0 + 6) * 16, 262); const falls = L.falls | 0; let n = 0; while (n < 400 && ((L.falls | 0) === falls || P.dead || !P.onGround)) { k.step(1, still); n++; }
+    return { back: Math.abs(P.x / 16 - f) <= 1.5, ground: P.onGround, fell: (L.falls | 0) > falls, clock: k.trial().t < 60 };
+  }, id);
+  const want = Object.fromEntries(Object.keys(LEVELS).map((id) => [id, { back: true, ground: true, fell: true, clock: true }]));
+  expect(out).toEqual(want); expect(errors).toEqual([]);
 });
 
 test('on Easy the tests are slower and the footholds a tile wider, on Hard they are quicker; what he learned stays true after he was sent back', async ({ page }) => {

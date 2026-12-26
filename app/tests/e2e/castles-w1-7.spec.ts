@@ -8,11 +8,11 @@ import { expect, test, type Page } from '@playwright/test';
 type Any = any;
 const PORT = process.env.KVM_PORT || 4174;
 
-async function open(page: Page): Promise<string[]> {
+async function open(page: Page, look = 1): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.addInitScript(() => { if (sessionStorage.getItem('s')) return; sessionStorage.setItem('s', '1'); localStorage.setItem('kinan-remaster-v1', JSON.stringify({ name: 'Kinan', unlocked: 5, introSeen: true, toughSet: true, pets: { ids: [], names: {}, soloCat: true, soloDog: true } })); });
-  await page.goto(`http://127.0.0.1:${PORT}/index.html?devtools=1&cuts=0`);
+  await page.goto(`http://127.0.0.1:${PORT}/index.html?devtools=1&cuts=0&look=${look}`);
   await page.waitForFunction(() => (window as Any).__k11 && (window as Any).KinanLevels?.ready, null, { timeout: 60_000 });
   await page.evaluate(() => {
     const w = window as Any, k = w.__k11;
@@ -171,4 +171,22 @@ test('7-castle: Drizzle comes after Kinan wherever he goes; its rain makes the d
     for (let i = 0; i < 300 && !lamp.lit; i++) { const d = lamp.x - k.arenaInfo().px - 5; w.key({ left: d < 0, right: d > 0 }); } out.lit = { lit: lamp.lit, phase: b.phase, beds: X.beds.map((q: Any) => q.w) }; return out; });
   const say = JSON.stringify(r); expect(r.early, say).toEqual({ lit: false, phase: 1 }); expect(r.far, say).toEqual({ near: true, w: 0 }); expect(r.comes, say).toBe(true); expect(r.wet, say).toBe(true); expect(r.kept, say).toBe(true);
   expect(r.rest, say).toEqual({ st: 'tired', w: 1, hearts: 3 }); expect(r.waits, say).toBe('tired'); expect(r.lit, say).toEqual({ lit: true, phase: 2, beds: [1, 0, 0, 0, 0] });
+});
+
+test('all seven: left in the second round and opened again he stands at the flag, the fight begins from the start and can be won', async ({ page }) => {
+  test.setTimeout(180_000); const errors = await open(page);
+  const r = await page.evaluate((ids) => ids.map((id) => {
+    const w = window as Any, k = w.__k11; w.begin(id); const mid = w.until((a: Any) => a.boss.phase === 2 && a.boss.state !== 'hurt'), on = mid.boss.phase;
+    k.playLevel(id); const back = !!k.xflagBack(id); k.storyStop(); k.clearFoes(); k.step(5, {}); const a = k.arenaInfo(), fresh = { state: a.state, phase: a.boss.phase, hp: a.boss.hp, open: a.gates.L === false };
+    const again = w.until((q: Any) => q.state === 'fight' && q.boss.state !== 'intro'), end = w.until((q: Any) => q.state === 'open', 14000); return { id, on, back, fresh, again: [again.boss.phase, again.boss.hp, again.tries], end: end.state, deaths: end.deaths };
+  }), CASTLES.map((c) => c.id));
+  for (const c of r) expect(c, JSON.stringify(c)).toEqual({ id: c.id, on: 2, back: true, fresh: { state: 'wait', phase: 1, hp: 3, open: true }, again: [1, 3, 1], end: 'open', deaths: 0 });
+  expect(r.length).toBe(7); expect(errors).toEqual([]);
+});
+
+for (const look of [1, 0]) test(`all seven are drawn from the first word to the friend without an error (look=${look})`, async ({ page }) => {
+  test.setTimeout(240_000); const errors = await open(page, look);
+  const r = await page.evaluate(async (ids) => { const w = window as Any, k = w.__k11, out: Any[] = [];
+    for (const id of ids) { w.to(id); let a = k.arenaInfo(), n = 0; const seen = new Set<string>(); while (n < 14000 && a.state !== 'open') { for (let i = 0; i < 30 && a.state !== 'open'; i++, n++) a = k.arenaBot(1); await new Promise((q) => requestAnimationFrame(q)); seen.add(a.state + ' ' + a.boss.state); } out.push({ id, state: a.state, seen: seen.size }); } return out; }, CASTLES.map((c) => c.id));
+  for (const c of r) { expect(c.state, c.id).toBe('open'); expect(c.seen, c.id).toBeGreaterThan(5); } expect(errors).toEqual([]);
 });

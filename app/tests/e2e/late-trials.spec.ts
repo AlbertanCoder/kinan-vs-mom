@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /* 2026-12-25, a reader: "Worlds 1 to 11 ask for nothing (a robot that holds right and jumps gets through), World 12 asks for everything at once". Now each numbered
-   level of Worlds 8 to 11 has one real test (`trial` in its file). Here somebody who knows it plays it with the real keys on Medium, foes and all; and somebody who
+   level of Worlds 8 and 9, and two each of Worlds 10 and 11, has one real test (`trial` in its file). Here somebody who knows it plays it with the real keys on Medium, foes and all; and somebody who
    only holds right and jumps does not always get through, or it would be no test. (That every level still has one: tests/unit/levels-registry.test.ts) */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
 type Trial = { from: number; to: number };
@@ -54,3 +54,17 @@ for (const w of [8, 9, 10, 11]) {
     }
   });
 }
+
+test('World 12 begins gently: at the first goo of 12-1 and 12-2 a miss puts him back on the bank, no heart lost; the later goo costs one as before', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = await open(page);
+  const r = await page.evaluate(`(() => {
+    const K = window.__k11, W = () => K.petWorld(), out = {};
+    const miss = (id, i) => { K.playLevel(id); K.freeze(false); K.clearFoes(); K.storyStop(); const Z = W().L.s2.hazards[i]; K.place(Z.x0 - 40, 176); K.step(20, {}); const h = W().P.hp;
+      let least = h, back = false; for (let f = 0; f < 150; f++) { K.step(1, { right: f < 40 }); least = Math.min(least, W().P.hp); } back = W().P.x < Z.x0 && W().P.onGround; return { soft: !!Z.soft, lost: h - least, back }; };
+    out.a = miss('12-1', 0); out.b = miss('12-1', 1); out.c = miss('12-1', 2); out.d = miss('12-2', 0); out.e = miss('12-1', 3); return out;
+  })()`) as Record<string, { soft: boolean; lost: number; back: boolean }>;
+  for (const k of ['a', 'b', 'c', 'd']) expect(r[k], k).toEqual({ soft: true, lost: 0, back: true });
+  expect(r.e.soft).toBe(false); expect(r.e.lost, 'the later goo costs a heart').toBe(1);
+  expect(errors).toEqual([]);
+});
