@@ -367,9 +367,8 @@ test.describe('World 6 · each boss is beaten by a fair scripted run, and gets s
       const kinds = await page.evaluate(() => (window as unknown as Win).__k11.arenaKinds());
       const K = kinds.find((x) => x.kind === lv.kind)!;
       for (const id of K.lines.defeat) expect(a.voiceLog, `${lv.kind} said ${id}`).toContain(id);
-      /* (2026-12-25: the castle's last intro line is only for who is still busy with the first wire: it is dropped once that is fixed) */
-      for (const id of K.lines.intro.slice(0, lv.kind === 'robo-rex' ? -1 : undefined)) expect(a.voiceLog, `${lv.kind} intro ${id}`).toContain(id);
-      if (lv.kind === 'robo-rex') expect(K.lines.intro.slice(0, -1), 'how to do it is said before the first wire is in').toContain('t_w6_shad_02');
+      for (const id of K.lines.intro) expect(a.voiceLog, `${lv.kind} intro ${id}`).toContain(id);
+      if (lv.kind === 'robo-rex') expect(a.voiceLog.indexOf('t_w6_shad_03'), 'how to do it is said before the first wire is in').toBeGreaterThan(a.voiceLog.indexOf('t_w6_shad_02'));   /* (shad_03: "One wire fixed!") */
       if (lv.kind === 'magpies') {
         expect(evs('attack').some((e) => e.atk === 'swoop' && e.phase === 1), 'phase 1: the swoops').toBe(true);
         expect(evs('attack').some((e) => e.atk === 'rain' && e.phase === 2), 'phase 2: the shiny junk on the shadows').toBe(true);
@@ -383,15 +382,15 @@ test.describe('World 6 · each boss is beaten by a fair scripted run, and gets s
         /* (2026-12-25) he is not stomped when he tires: every push on the wire comes while he gnaws a bone Kinan threw */
         const plugs = evs('plug'); expect(plugs.map((e) => e.phase), 'three pushes to a wire, four for the last').toEqual([1, 1, 1, 2, 2, 2, 3, 3, 3, 3]);
         for (const p of plugs) expect(['gnaw', 'baby', 'bone'], 'a push on the wire while he gnaws').toContain(log[log.indexOf(p) - 1].ev);
-        expect(evs('throw').length).toBeGreaterThanOrEqual(plugs.length); expect(evs('tired').length + evs('dizzy').length, 'he never sits down to be stomped').toBeLessThanOrEqual(evs('attack').filter((e) => e.atk === 'charge2').length);
+        expect(evs('throw').length).toBeGreaterThanOrEqual(plugs.length); expect(evs('tired').length + evs('dizzy').length, 'he never sits down to be stomped (only a run into the gate makes him dizzy)').toBeLessThanOrEqual(evs('attack').filter((e) => e.atk === 'charge').length);
         expect(a.pat).toBe('FIX');
         expect(evs('build').map((e) => e.phase), 'Shad builds the platforms when phase 2 starts').toEqual([2]);
         expect(r.builtAt2).toBe(6);
         expect(evs('attack').some((e) => e.atk === 'wave' && e.phase === 1), 'phase 1: the stomp shockwave').toBe(true);
         expect(evs('attack').some((e) => e.atk === 'sweep' && e.phase === 1), 'phase 1: the tail sweep').toBe(true);
         expect(evs('attack').some((e) => e.atk === 'blow' && e.phase === 2), 'phase 2: the roar').toBe(true);
-        expect(evs('attack').some((e) => e.atk === 'charge2' && e.phase === 3), 'phase 3: the charge').toBe(true);
-        expect(evs('windup').some((e) => e.atk === 'charge2' && e.turn && e.phase === 3), 'phase 3: the charge turns at the gate with a fresh "!"').toBe(true);
+        expect(evs('attack').some((e) => e.atk === 'charge' && e.phase === 3), 'phase 3: the charge').toBe(true);
+        expect(evs('windup').filter((e) => e.turn), 'he runs once and does not turn back').toEqual([]);
         expect(r.rode, 'befriended, Robo-Rex gives Kinan a ride').toBe(true);
         expect(evs('ride').length).toBe(1);
       }
