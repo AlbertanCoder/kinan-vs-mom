@@ -107,7 +107,7 @@
   /* the prairie: long rows, field by field */
   const FIELD = [['#d2a850', '#e6c468', '#b98d40'], ['#c89a4c', '#dcb45e', '#ac803c'], ['#e0bc4c', '#f4d866', '#c49c3c'], ['#a8a050', '#bcb85e', '#8c8644']];
   K.GROUND.m6_prairie = (x, y) => { const e = nz(x, y, 34) * 20, a = Math.floor((x + e) / 118), b = Math.floor((y + e * 0.6) / 62), f = FIELD[Math.floor(hash(a + 3, b + 8) * 4)], s = hash(a, b) > 0.5 ? x * 0.35 + y : y - x * 0.18, u = (((x + e) % 118) + 118) % 118, v = (((y + e * 0.6) % 62) + 62) % 62; if (u < 3 || v < 3) return raw(u < 1.5 || v < 1.5 ? '#8c7a40' : '#b4a45a', MUL); return raw(((s % 5) + 5) % 5 < 1.6 ? f[2] : hash(x >> 1, y) > 0.86 ? f[1] : f[0], MUL); };
-  M.KIT.bad = { raw, relief, wallC, layer, butte, hoodoo, swirl, prong, guy, HILL };
+  M.KIT.bad = { level, raw, relief, wallC, layer, butte, hoodoo, swirl, prong, guy, HILL };
 
   const HOMES = K.homes || ((l) => l.map((p) => ['home', ...p]));
   M.def(6, (w) => ({
