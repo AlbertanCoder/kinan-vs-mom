@@ -113,9 +113,16 @@ for (const n of [4, 5, 6]) test(`race ${n} can be driven from start to finish, a
   await garage(page, { ...CH1, race: { 1: WON, 2: WON, 3: WON, 4: WON, 5: WON } });
   const saw = await page.evaluate(async (n) => { const w = window as any, K = w.__k11.kart, saw: Record<string, number> = {}; w.M.go(n); w.__kartAuto = true; for (const j of [1, 2, 3]) K.tweak(j, { skill: 0.3, top: 0.5 });
     const C = CanvasRenderingContext2D.prototype as any, kept: any = {}; for (const k of ['drawImage', 'fill', 'stroke', 'fillRect', 'fillText', 'strokeText']) { kept[k] = C[k]; C[k] = () => {}; }
-    try { let g = 0; while (g++ < 700 && K.state()) { const R = K.raw(); if (R) { if (R.dark > 0.9) saw.dark = 1; if (R.thief && R.thief.st !== 'wait') saw.thief = 1; if (R.devil) saw.devil = 1; for (const m of R.movers || []) saw[m.kind] = 1; saw.lap = R.karts[0].lap; } K.frameMs(24); if (g % 6 === 0) await new Promise((r) => setTimeout(r)); } } finally { Object.assign(C, kept); } return saw; }, n);
-  for (const k of ({ 4: ['lapgush', 'lapcone'], 5: ['dark', 'lapcart', 'lapwalk'], 6: ['thief', 'devil', 'laptumble'] } as Record<number, string[]>)[n]) expect(saw[k], k).toBe(1);
+    try { let g = 0; while (g++ < 700 && K.state()) { const R = K.raw(); if (R) { if (R.dark > 0.9) saw.dark = 1; if (R.thief && R.thief.st !== 'wait') saw.thief = 1; if (R.devil) saw.devil = 1; if (R.itemNote && R.itemNote.t > 0) saw['said ' + R.itemNote.id] = 1; for (const m of R.movers || []) saw[m.kind] = 1; saw.lap = R.karts[0].lap; } K.frameMs(24); if (g % 6 === 0) await new Promise((r) => setTimeout(r)); } } finally { Object.assign(C, kept); } return saw; }, n);
+  for (const k of ({ 4: ['lapgush', 'lapcone'], 5: ['dark', 'lapcart', 'lapwalk', 'said dark', 'said light', 'said last'], 6: ['thief', 'devil', 'laptumble', 'said steal', 'said devil'] } as Record<number, string[]>)[n]) expect(saw[k], k).toBe(1);
   await expect(page.locator('#lapPay')).toContainText('Winning'); await page.locator('#lapHome').click(); await expect(page.locator('#lapBody')).toBeVisible(); expect(await page.evaluate((n) => (window as any).M.S().race[n].ok, n)).toBe(1); expect(errs).toEqual([]);
+});
+
+test('the magpie with the hubcap: speed catches her, a crawl does not', async ({ page }) => {
+  await garage(page, { ...CH1, race: { 1: WON, 2: WON, 3: WON, 4: WON, 5: WON } });
+  const run = (mode: string) => page.evaluate((mode) => { const w = window as any, K = w.__k11.kart; w.M.garage(); w.M.go(6); w.__kartAuto = true; const R = K.raw(), me = R.karts[R.me]; let t0 = 0, b0 = 0;
+    for (let g = 0; g < 9000; g++) { const T = R.thief; if (T && T.st === 'run') { if (!t0) { t0 = R.raceT; b0 = R.bonks || 0; } if (mode === 'fast') me.boostT = 20; else me.v = Math.min(me.v, 1.4); } else if (t0) return { secs: (R.raceT - t0) / 60, got: (R.bonks || 0) > b0 }; K.frameMs(1); } return null; }, mode);
+  const fast = await run('fast'), slow = await run('crawl'); expect(fast!.got).toBe(true); expect(fast!.secs).toBeLessThan(5); expect(slow!.got).toBe(false); expect(slow!.secs).toBeGreaterThan(12);
 });
 
 test('after race 6 the story goes on without 3D too, ends on the map, and only once', async ({ page }) => {

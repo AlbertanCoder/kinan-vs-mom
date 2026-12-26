@@ -246,12 +246,12 @@ function go(n) {
 function done(K, rows0) {
   const n = K.lap.n, s = S(), me = K.karts[K.me], rows = rows0.map((r) => ({ k: K.karts[r[0]], t: r[1], done: !!r[2] })), place = rows.findIndex((r) => r.k === me) + 1, was = isDone(n), shutBefore = n < RACES && !isOpen(n + 1);
   s.tries[n] = (s.tries[n] || 0) + 1; const o = s.race[n] || (s.race[n] = { place, t: me.finishT }), beat = place < rows.length || s.tries[n] >= 2; if (place < o.place) o.place = place; if (me.done && (!o.t || me.finishT < o.t)) o.t = me.finishT; if (beat) o.ok = 1;
-  const pay = PAY[place - 1] || 30, first = beat && !was ? FIRST : 0, picked = Math.floor(me.got / 2), bonk = (K.bonks || 0) * 5, sum = pay + first + picked + bonk; s.coins += sum;
+  const chn = n > 3 ? 2 : 1, pay = (PAY[place - 1] || 30) + (chn - 1) * 20, whole = beat && !was && n % 3 === 0 ? 200 : 0, first = beat && !was ? FIRST : 0, picked = Math.floor(me.got / 2), bonk = (K.bonks || 0) * 5, sum = pay + first + whole + picked + bonk; s.coins += sum;
   G.progress.wallet = (G.progress.wallet || 0) + me.got; const opened = shutBefore && isOpen(n + 1); if (beat && !was) s.next = 'after' + n; else if (!beat && !s.next) s.next = 'again'; keep(); G.endKart(); G.refreshMenuCounters(); Music.play('title');
   const medal = ['🥇', '🥈', '🥉', '4th', '5th'], part = (a, b) => (a ? '<span>' + b + ' <b>+' + a + '</b></span>' : '');
   G.showScreen(G.partyOver('The Last Lap · Race ' + n + ' · ' + R[n].name, place === 1 ? 'You won!' : ['', '', '2nd', '3rd', '4th', '5th'][place] + ' place', G.imgOf(G.kartRideSprites(me.who).frames[6], 1),
     rows.map((r, i) => [medal[i], escAttr(r.k.name), DR[r.k.who].color, DR[r.k.who].ride, r.done ? G.kTime(r.t) : '~' + G.kTime(r.t), r.k === me]),
-    '<div class="lappay" id="lapPay"><b class="lapsum">' + COIN + '+' + sum + '</b><div>' + part(pay, place === 1 ? 'Winning' : 'Coming home') + part(first, 'First time') + part(picked, 'Picked up') + part(bonk, 'Bonks') + '</div></div>' + (beat ? '' : '<p class="wrapnote">Beat one of them, or just try once more, and ' + (n < RACES ? 'the next race opens' : 'the story goes on') + '.</p>')) +
+    '<div class="lappay" id="lapPay"><b class="lapsum">' + COIN + '+' + sum + '</b><div>' + part(pay, place === 1 ? 'Winning' : 'Coming home') + part(first, 'First time') + part(whole, 'Chapter ' + chn + ' done') + part(picked, 'Picked up') + part(bonk, 'Bonks') + '</div></div>' + (beat ? '' : '<p class="wrapnote">Beat one of them, or just try once more, and ' + (n < RACES ? 'the next race opens' : 'the story goes on') + '.</p>')) +
     '<div class="btnrow"><button class="btn go" id="lapHome" type="button">🔧 To the garage</button><button class="btn" id="lapAgain" type="button">Race again</button></div>');
   if (place === 1) G.confetti(); if (opened) G.toast('🔓 <b>New race!</b> ' + R[n + 1].name, 3600);
   $('#lapHome').addEventListener('click', () => { SFX.click(); garage(); }); $('#lapAgain').addEventListener('click', () => { SFX.click(); go(n); });
@@ -316,7 +316,8 @@ function garagePics() { G.gpNeed(); return { dad: cut(SP.dStand), kinan: cut(G.k
 const onFloor = () => (tab === 'parts' || tab === 'paint' ? 'lapcar' : tab === 'cars' && want ? want : S().car);
 function showCar() { const c = dress(); if (!open) return; if (open.view) open.view.set(onFloor()); else if (open.flat) open.flat(); return c; }
 /* for the opening film: the car as it was found, and who has a small picture */
-function film() { const q = garagePics(), s = S(); return { car: cfgOf(Object.assign({}, s, { parts: { engine: 0, tires: 0, boost: 0, body: 0 }, paint: '', stripe: '' })), pics: { grandpa: q.grandpa, glitchy: q.glitchy } }; }
+function film(k) {   /* the opening shows it as it was found; every later film shows HIS car, with his parts and his paint */
+  const q = garagePics(), s = S(); return { car: k && k !== 'lap' ? cfgOf(s, null) : cfgOf(Object.assign({}, s, { parts: { engine: 0, tires: 0, boost: 0, body: 0 }, paint: '', stripe: '' }), null), pics: { grandpa: q.grandpa, glitchy: q.glitchy } }; }
 function dressed() { if (G.paper) { const q = garagePics(); G.paper.lap.pics = { grandpa: q.grandpa, grandpa2: q.grandpa, grandma: cut(SP.goStand) }; } if (!lapOn()) return; dress(); stage(); }
 const lapOn = () => !!(open && $('#lapHost'));
 
@@ -334,7 +335,9 @@ function facePic(who) {
   if (faces[who]) return faces[who]; const im = { DAD: () => SP.dStand, KINAN: () => G.kinanNow(), MOM: () => SP.mStand, SHAD: () => SP.sStand, CHENOA: () => SP.cStand, GRANDPA: () => { G.gpNeed(); return SP.gpStand; }, GLITCHY: () => G.glitchyPic(), [N1]: () => SP.nStand, [N2]: () => G.arenaSprites('principal')[0], [N3]: () => SP.bStand, [N4]: () => rowsPic(G.END_FRIENDS.aiden), ...FACES }[who]();
   const c = document.createElement('canvas'); c.width = 16; c.height = 13; c.getContext('2d').drawImage(im, 0, who === 'GRANDPA' ? 0 : 0); return (faces[who] = c.toDataURL());
 }
-const rideFace = (who) => { const p = DR[who].pic ? DR[who].pic(false) : G.driverPicOf(who, false), c = document.createElement('canvas'); c.width = 18; c.height = 14; c.getContext('2d').drawImage(p.c, -15, -19); return c.toDataURL(); };
+const rideFace = (who) => { const p = DR[who].pic ? DR[who].pic(false) : G.driverPicOf(who, false), c = document.createElement('canvas'), W = p.c.width, D = p.c.getContext('2d').getImageData(0, 0, W, p.c.height).data; let x0 = W, x1 = 0, y0 = p.c.height;
+  for (let i = 3; i < D.length; i += 4) if (D[i] > 40) { const x = (i >> 2) % W, y = Math.floor((i >> 2) / W); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; }
+  const wide = x1 - x0 + 1; if (wide > 22) { c.width = wide + 2; c.height = Math.round(c.width * 14 / 18); c.getContext('2d').drawImage(p.c, 1 - x0, 1 - y0); } else { c.width = 18; c.height = 14; c.getContext('2d').drawImage(p.c, -15, -19); } return c.toDataURL(); };   /* (antlers and the like: all of it) */
 
 /* the panel beside the car */
 function body() {
