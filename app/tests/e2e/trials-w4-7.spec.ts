@@ -21,17 +21,18 @@ const LEVELS: Record<string, [string, number, number]> = {
   '4-8': ['streetcar', 207, 229],
   '5-4': ['wagons', 226, 246],
   '5-8': ['lifts', 255, 276],
-  '6-5': ['lamps', 234, 262]
+  '6-5': ['lamps', 234, 262],
+  '6-7': ['scales', 221, 245]
 };
 type R = { cleared: boolean; lost: number; hurts: string; noplan: number; best: number; cols: number; sec: number; none?: boolean };
 type W = Window & { __k11: any; KinanLevels: any; __trialRun: (id: string, o: object) => R };
 
-async function open(page: Page, tough: string): Promise<string[]> {
+async function open(page: Page, tough: string, look = 0): Promise<string[]> {
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.setViewportSize({ width: 640, height: 360 });
   await page.addInitScript((t) => { HTMLMediaElement.prototype.play = () => Promise.resolve();
     localStorage.setItem('kinan-remaster-v1', JSON.stringify({ unlocked: 60, beaten: [1, 2, 3], introSeen: true, portraitOk: true, tough: t, toughSet: true, levelsBeaten: { '1-1': 1 }, bTour: 1 })); }, tough);
-  await page.goto(`${BASE}?devtools=1&look=0`);
+  await page.goto(`${BASE}?devtools=1&look=${look}`);
   await page.waitForFunction(() => { const w = window as unknown as W; return !!(w.__k11 && w.KinanLevels && w.KinanLevels.ready); });
   await page.addScriptTag({ path: 'tests/e2e/trials.robot.js' });
   return errors;
@@ -60,6 +61,20 @@ for (const [id, [art, c0, c1]] of Object.entries(LEVELS)) {
     expect(errors).toEqual([]);
   });
 }
+
+/* 2026-12-25: every mode and both looks. The game is drawn too: a level that only breaks when it is painted would pass the test above */
+for (const look of [0, 1]) test(`look ${look}: every test is passable with real keys on Easy, Medium and Hard, and it is drawn without an error`, async ({ page }) => {
+  test.setTimeout(600_000);
+  for (const tough of ['easy', 'medium', 'hard']) {
+    const errors = await open(page, tough, look), out: string[] = [];
+    for (const [id, [, , c1]] of Object.entries(LEVELS)) {
+      const r = await run(page, id, { seed: 0, at: true, draw: 12, max: 60 });
+      if (r.lost || r.best <= c1) out.push(`${id}: sent back ${r.lost} at ${r.lostAt}, got to ${r.best} of ${c1}`);
+    }
+    console.log(`look ${look}, ${tough}: ${Object.keys(LEVELS).length - out.length} of ${Object.keys(LEVELS).length} passed at the first try`);
+    expect(out, `look ${look}, ${tough}`).toEqual([]); expect(errors).toEqual([]);
+  }
+});
 
 test('on Easy the tests are slower and the footholds a tile wider, on Hard they are quicker; what he learned stays true after he was sent back', async ({ page }) => {
   await open(page, 'medium');

@@ -28447,13 +28447,13 @@ function trPilot(o) {
   const frameOf = (k, first) => { input.left = !!(k & 1); input.right = !!(k & 2); input.jump = !!(k & 4); if (first) input.jumpBuf = 8; twistsPre(); updatePlayer(); if (!P.dead) twistsPost(); return !P.dead && P.y < H - 14 && q.hits === hits0 && !hitStop && L.falls === start.falls; };
   const MOVES = [[0, 6], [0, 20], [2, 5], [2, 12], [2, 26], [1, 6], [1, 14]];   /* [keys, frames]; then the jumps: [keys, frames held, frames the way is held] */
   for (const d of [2, 1]) for (const h of d === 2 ? [3, 9, 16, 30] : [6, 30]) for (const s of d === 2 ? [8, 16, 26, 99] : [16, 99]) MOVES.push([d, h, s]); MOVES.push([0, 30, 0]);
-  if (q.art.walk) MOVES.splice(0, 99, [0, 8], [0, 30], [2, 6], [2, 14], [2, 30], [1, 14], [2, 30, 99]);   /* a place to walk and to hide: fewer things to try */
+  if (q.art.moves) MOVES.splice(0, 99, ...q.art.moves);   /* (where few things make sense there are fewer to try) */
   const firm = () => {   /* letting go now, does he still come to rest well on it? */
     const c = P.x + P.w / 2, e = c + P.vx * 5, r = P.rideM, k = r ? o.safe + Math.min(8, Math.abs(r.dx) * 5) : 0; if (r) return Math.min(c, e) > r.x + k && Math.max(c, e) < r.x + r.w - k;
     const f = Math.floor((P.y + P.h + 3) / T); return [Math.min(c, e) - o.safe / 2, Math.max(c, e) + o.safe / 2].every((x) => solid(Math.floor(x / T), f) || solid(Math.floor(x / T), f + 1) || tileAt(Math.floor(x / T), f) === 7);
   };
   const root = { s: take(), x: P.x, t: 0, up: null, keys: [] }, open = [root], seen = new Set(); let best = null, n = 0;
-  const keyOf = (t) => [Math.round(P.x / 5), Math.round(P.y / 6), Math.round(P.vx * 1.4), Math.floor(t / 9), P.rideM ? 1 : 0].join();
+  const keyOf = (t) => [Math.round(P.x / 5), Math.round(P.y / 6), Math.round(P.vx * 1.4), Math.floor(t / 9), P.rideM ? 1 : 0, q.art.key ? q.art.key(q) : 0].join();
   while (open.length && n < max && !best) {
     let bi = 0; for (let i = 1; i < open.length; i++) if (open[i].f > open[bi].f) bi = i; const N = open.splice(bi, 1)[0];
     for (const m of MOVES) {
@@ -28686,7 +28686,7 @@ TR_ART.lifts = {
 };
 /* 6-5 THE SEARCHLIGHTS: two cameras on a rail; the light they throw is what sees him, a glass case hides him */
 TR_ART.lamps = {
-  walk: true,
+  moves: [[0, 8], [0, 30], [2, 6], [2, 14], [2, 30], [1, 14], [2, 30, 99]],
   see(m, q) { const f = clamp((P.y + P.h - 62) / 130, 0, 1), d = Math.sign(m.dx) || 1, c = m.x + m.w / 2 - d * 14 * (1 - f), h = 2 + (m.w / 2 - 5) * f + (q.sim && q.safe ? 6 + Math.abs(m.dx) * 5 : 0); if (P.x + P.w > c - h && P.x < c + h) trSend(q, m.tr.say, true); },   /* only the light itself, it is narrow at the top; it sees him too while he blinks */
   back(q, cx) { const x0 = trX(q, 232) - cx, x1 = trX(q, 266) - cx; trBar(x0, 46, x1 - x0, 4, '#5a6a8c', '#c8d8f0', '#2a3052'); for (let x = x0 + 20; x < x1; x += 80) { trR(TR_OUT, x - 1, -20, 4, 66); trR('#8a9ab4', x, -20, 2, 66); } },
   thing(m, x, y, q) {
@@ -28704,6 +28704,27 @@ TR_ART.lamps = {
       else { trDisc(b, c, Y - 22, 9); trR(b, c - 6, Y - 16, 12, 7); trDisc('#3a4466', c - 4, Y - 22, 2.5); trDisc('#3a4466', c + 4, Y - 22, 2.5); for (let s = -4; s <= 4; s += 2) trR('#3a4466', c + s, Y - 12, 1, 4); }
       if (hid) tinyText('SAFE', c - 8, y - 11, '#c8f0c0');
     });
+  }
+};
+/* 6-7 THE ROCK SCALES: two pairs of rocks on a beam; q.s.a: how far each pair is tipped, 1: the left one is down */
+TR_ART.scales = {
+  moves: [[0, 8], [0, 24], [2, 6], [2, 14], [1, 6], [1, 14], [2, 30, 99], [2, 30, 22], [2, 30, 14], [2, 14, 99]],
+  aim: (q) => P.x + (P.rideM === q.pads[2] ? q.s.a[1] * 70 : P.rideM === q.pads[3] && q.s.a[1] < 0.1 ? -110 : 0),   /* (for the robot: to wait on the third rock is a step forward, to stand on the fourth when it is low is none) */
+  D: 2.6 * T, sink: 0.0095, rest: 0.009, key: (q) => q.s.a.map((a) => Math.round(a * 7)).join(),   /* (sink: how fast it tips under him, a frame; key: for the robot) */
+  make(q) { q.s = { a: [0, 0] }; }, reset(q) { q.s = { a: [0, 0] }; },
+  tick(q) { for (const i of [0, 1]) { const on = P.rideM === q.pads[i * 2] ? 1 : P.rideM === q.pads[i * 2 + 1] ? -1 : 0, a = q.s.a[i]; q.s.a[i] = on ? clamp(a + on * this.sink * q.dt, -1, 1) : a - Math.sign(a) * Math.min(Math.abs(a), this.rest * q.dt); } },
+  padTick(m, q) { const k = q.pads.indexOf(m); if (k >= 0 && q.s.a) m.y += q.s.a[k >> 1] * (k % 2 ? -1 : 1) * this.D; },
+  mid(q, cx) {
+    for (const i of [0, 1]) {
+      const L1 = q.pads[i * 2], R1 = q.pads[i * 2 + 1], a = L1.x + L1.w / 2 - cx, b = R1.x + R1.w / 2 - cx, c = (a + b) / 2, py = 214, ya = L1.y + 34, yb = R1.y + 34, S = ['#8a4a3c', '#c87a54', '#f0c08a'];
+      for (let y = py; y < 300; y += 9) { const w = 12 + (y - py) * 0.32 + ((y / 9 | 0) % 2) * 3; trR(TR_OUT, c - w / 2 - 1, y, w + 2, 9); trR(S[(y / 9 | 0) % 3], c - w / 2, y, w, 9); trR('#f8dcb0', c - w / 2, y, 2, 9); }
+      trLine(TR_OUT, a, ya, b, yb, 7); trLine('#8a5a3c', a, ya, b, yb, 5); trLine('#e0a870', a, ya - 2, b, yb - 2, 1); trDisc(TR_OUT, c, py, 6); trDisc('#c8a060', c, py, 5); trDisc('#fff0c8', c - 1, py - 1, 1.5);
+    }
+  },
+  pad(m, x, y, q) {
+    const k = q.pads.indexOf(m), w = m.w; if (P.rideM === m && frame % 5 === 0 && !q.sim) part(m.x + rand(2, w - 2), m.y + 28, { vx: rand(-0.3, 0.3), vy: 0.6, life: 22, size: 1, color: '#f0c08a' });
+    ctx.drawImage(trPic('rock' + k + '.' + w, w + 4, 36, (R, W, h) => { const C = ['#f4e0b8', '#d88a5c', '#a8503c', '#e8b080', '#8a3f3c', '#c87050']; for (let r = 0; r < h; r += 1) { const f = r / h, a = Math.round(r < 3 ? 0 : 2 + f * f * 13 + Math.sin(r * 0.9 + k) * 1.5), b = W - a - Math.round(Math.sin(r * 0.7 + k * 2) * 1.2 * (r > 3 ? 1 : 0)); R(TR_OUT, a, r, b - a, 1); if (r > 0 && r < h - 1) { R(C[(Math.floor((r + k) / 6)) % 6], a + 1, r, b - a - 2, 1); if (r > 3) { R('#fff0d0', a + 1, r, 2, 1); R('#5a2a3c', b - 4, r, 3, 1); } } } R('#fff4d0', 1, 1, W - 2, 2); R('#f4c078', 1, 3, W - 2, 1); }), x - 2, y);
+    const a = q.s.a ? q.s.a[k >> 1] * (k % 2 ? -1 : 1) : 0; if (Math.abs(a) > 0.02) { const u = a > 0, c = x + w / 2, Y = y + 13 + (u ? 1 : -1) * (Math.floor(frame / 12) % 3); trR(TR_OUT, c - 5, Y - 1, 10, 8); for (let s = 0; s < 4; s++) trR(u ? '#ff9a6a' : '#c8f0a0', c - (u ? 4 - s : s + 1), Y + s + 1, (u ? 4 - s : s + 1) * 2, 1); }
   }
 };
 /* ===== TOYS OF CHRISTMAS WORLD 4 =====
