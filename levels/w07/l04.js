@@ -54,6 +54,7 @@
 KinanLevels.register({
   id: '7-4', world: 7, slot: 4, kind: 'level',
   name: 'THE LIONS GATE BRIDGE',
+  flags: [[188, 7]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26, columns of the whole level) */
   theme: 49,   /* the Rainy Harbour: grey water, seaplanes, the mountains behind, heavy rain */
   spawn: { col: 2, row: 11 },
   areas: [

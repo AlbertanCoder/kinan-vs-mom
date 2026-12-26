@@ -875,7 +875,7 @@ const planeful = (S, K, b, CY, w, last, hi = 0) => {
 };
 BEATS.tbc = (S, b) => {
   const K = S.sets.space.userData, W = S.sets.globe, E = W.userData, C = S.cast, last = b.last, up = S.w < S.h, word = b.words.tbc, card = b.words.card || [], cardAt = (b.words.cardAt || 3000) / 1000, CY = -2.75, R = 3; S.show('space', 'globe'); K.world(CY, R); K.moonAt(...(up ? [4.2, -0.4] : b.last ? [15.5, -5] : [14, -0.4])); S.on(K.draw); S.on(E.draw); S.look(Object.assign({}, DARK, SPACE, last ? { hi: 0.6, ki: 0.5, si: 0.9, hs: '#6a78e0' } : {})); SND.music(last ? 'wonder' : 'go', last ? 120 : 132, last ? 1 : 2);
-  K.way(...(last ? [[62, -40], [4, 24]] : [[52, -112], [22, 79]])); if (last) E.pins.forEach((p, i) => { S.at(0.25 + i * 0.16, () => { SND.bell([784, 880, 988, 1175, 1319][i % 5], 0, 0.07); S.anim(0.4, (q) => { p.k = 1.15 * back(q); }); }); }); else { S.at(3.6, () => S.anim(1.4, (q) => { E.toy = q; })); S.at(5.0, () => S.anim(0.4, (q) => { E.seen = back(q); })); E.glow = 0.5; E.big = 1.2; }
+  K.way(...(last ? [[62, -40], [4, 24]] : [[52, -112], [35, 137]])); if (last) E.pins.forEach((p, i) => { S.at(0.25 + i * 0.16, () => { SND.bell([784, 880, 988, 1175, 1319][i % 5], 0, 0.07); S.anim(0.4, (q) => { p.k = 1.15 * back(q); }); }); }); else { S.at(3.6, () => S.anim(1.4, (q) => { E.toy = q; })); S.at(5.0, () => S.anim(0.4, (q) => { E.seen = back(q); })); E.glow = 0.5; E.big = 1.2; }
   const flight = 7.4, way = K.arc + (last ? 0.25 : up ? -0.5 : -0.62); S.on((dt, t) => { const q = smooth(t / flight) * 0.72 + clamp(t / flight, 0, 1) * 0.28; K.over(-0.12 + (way + 0.12) * q + Math.max(0, t - flight) * 0.05); });
   planeful(S, K, b, CY, way / flight, last);
   /* TO BE CONTINUED... letter by letter, and then where to */

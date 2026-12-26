@@ -47,6 +47,7 @@
 KinanLevels.register({
   id: '5-5', world: 5, slot: 6, kind: 'level',
   name: 'THE PEACE BRIDGE',
+  flags: [[191, 11]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26) */
   theme: 36,              /* the Peace Bridge: a big blue sky, the river and the red bridge */
   cols: 297,
   heights: [

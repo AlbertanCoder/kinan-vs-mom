@@ -51,6 +51,7 @@
 KinanLevels.register({
   id: '5-3', world: 5, slot: 3, kind: 'level',
   name: 'THE RODEO GROUNDS',
+  flags: [[190, 11]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26) */
   theme: 33,              /* the Rodeo Grounds: a hot blue sky, the chutes and the grandstand, sandy arena dirt */
   cols: 270,
   heights: [

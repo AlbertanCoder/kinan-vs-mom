@@ -49,6 +49,7 @@
 KinanLevels.register({
   id: '6-fort', world: 6, slot: 6, kind: 'fort',
   name: 'THE SWINGING BRIDGE',
+  flags: [[163, 9]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26, columns of the whole level) */
   theme: 44,   /* the Suspension Bridge: rope handrails along the deck, the sway, rain on the river */
   spawn: { col: 2, row: 11 },
   areas: [

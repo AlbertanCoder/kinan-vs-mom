@@ -50,6 +50,7 @@
 KinanLevels.register({
   id: '7-6', world: 7, slot: 8, kind: 'level',
   name: 'GRANVILLE ISLAND',
+  flags: [[174, 10], [241, 10]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26) */
   theme: 46,   /* Granville Island Market: the bridge overhead, market sheds, boats, fruit stalls, rain */
   cols: 324,
   /* PULLEYS (wired 2026-10-28): pairs of striped rope platforms on one rope over two wheels. Stand on one and it

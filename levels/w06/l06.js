@@ -47,6 +47,7 @@
 KinanLevels.register({
   id: '6-6', world: 6, slot: 7, kind: 'level',
   name: 'THE RIVER FERRY',
+  flags: [[188, 11], [268, 11]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26) */
   theme: 64,   /* Brachiosaurus River: a blue sky, green banks, a wide river */
   cols: 324,
   heights: [

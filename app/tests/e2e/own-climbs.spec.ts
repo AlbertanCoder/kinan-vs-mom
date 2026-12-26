@@ -5,7 +5,8 @@ import { expect, test, type Page } from '@playwright/test';
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
 type Tier = { y: number; x0: number; x1: number; sx: number };
 type Disc = { u: number; seg: number; push: number; b: number[]; run: number[]; m: { x: number; y: number }; jets: { y: number; on: boolean }[] };
-type Own = { k: string; tiers: Tier[]; top: number; x0: number; lift: unknown; flag?: { n: number; t: number }; discs: Disc[]; g: { st: string } };
+type Lamp = { x: number; w: number; hw: number; st: string; t: number };
+type Own = { lamps?: Lamp[]; k: string; tiers: Tier[]; top: number; x0: number; lift: unknown; flag?: { n: number; t: number }; discs: Disc[]; g: { st: string } };
 type Boss = { x0: number; state: string; own?: boolean };
 type Who = { x: number; y: number; h: number; hp: number; onGround: boolean };
 type World = { P: Who; L: { tw?: { own?: Own }; s2: { bosses: Boss[] } } };
@@ -90,4 +91,21 @@ test('14-8, the sun stone: it waits while he stands, goes up while he runs, stop
     k.freeze(true); return { still, ran: ran > 20, back, bend, turned, never, pushed: pushed > 0, down: V.u < at, hearts: P.hp === hp };
   });
   expect(r).toEqual({ still: true, ran: true, back: true, bend: [0, true], turned: true, never: true, pushed: true, down: true, hearts: true }); expect(errors).toEqual([]);
+});
+
+/* 2026-12-26, the Inspector could not prove one stage of the 13-castle climb: he had to stand ten dots from the edge of the first lantern to reach the second with a kick,
+   and it waited for two seconds. Now a kick from the middle of it lights the second one, both wait longer, and after falls from the same ledge they are wider */
+for (const tough of ['easy', 'medium', 'hard']) test(`13-castle: a kick from the middle of the first lantern lights the second, and falls make them wider (${tough})`, async ({ page }) => {
+  const errors = await open(page, '13-castle', 1);
+  const r = await page.evaluate((how) => {
+    const k = (window as unknown as Win).__k11 as K11 & { tough(t: string): void }; k.tough(how); k.playLevel('13-castle'); k.freeze(false); const { P, L } = k.petWorld(), B = L.s2.bosses[0], O = L.tw!.own!;
+    k.place(B.x0 + 40, 12 * 16 - P.h); k.step(5, {}); const led = O.tiers[0], [a, b] = O.lamps!, wide = [a.w, b.w];
+    const stand = () => { k.place(led.sx, led.y - P.h); for (let i = 0; i < 90 && !(O.top === 0 && P.onGround && !O.lift); i++) k.step(1, {}); };
+    stand(); k.place(a.x - 14, led.y - P.h); (P as unknown as { face: number }).face = 1; k.step(1, { tapFire: true }); k.step(20, {}); const first = a.st; let waits = 0; while (a.st === 'wait' && waits < 600) { k.step(1, {}); waits++; }
+    k.step(300, {}); k.place(a.x + a.hw - 5, (a as unknown as { y: number }).y - P.h); (P as unknown as { face: number }).face = 1; k.step(3, {}); k.step(1, { tapFire: true }); k.step(10, {}); const second = b.st;
+    for (let n = 0; n < 4; n++) { k.place(B.x0 + 40, 12 * 16 - P.h - 30); let f = 0; while (f < 900 && !(f > 5 && !O.lift && P.onGround)) { k.step(1, {}); f++; } }
+    const after = [a.w, b.w]; k.freeze(true); return { first, waits, second, wide, after };
+  }, tough);
+  expect(r.first).toBe('wait'); expect(r.waits, 'frames it waits for him').toBeGreaterThan(200); expect(r.second, JSON.stringify(r)).not.toBe('moor');
+  expect(r.wide[0]).toBe(tough === 'easy' ? 56 : 48); expect(r.after[0]).toBeGreaterThan(r.wide[0]); expect(r.after[0]).toBeLessThanOrEqual(60); expect(errors).toEqual([]);
 });

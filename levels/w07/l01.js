@@ -44,6 +44,7 @@
 KinanLevels.register({
   id: '7-1', world: 7, slot: 1, kind: 'level',
   name: 'THE MOUNTAIN HIGHWAY',
+  flags: [[190, 9]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26) */
   theme: 41,   /* the Mountain Highway: misty mountains, a winding road, a tunnel, rain */
   cols: 297,
   heights: [

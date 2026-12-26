@@ -46,6 +46,7 @@
 KinanLevels.register({
   id: '7-2', world: 7, slot: 2, kind: 'level',
   name: 'THE SEAWALL',
+  flags: [[192, 10]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26) */
   theme: 42,   /* the Seawall: the ocean, the mountains across the water, the seawall railing, rain */
   cols: 297,
   /* THE WAVES (World 5's seawall waves, wired for level files 2026-10-28): every 4-5 s the water bubbles at the edge

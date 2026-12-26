@@ -57,7 +57,7 @@ As before: `name, theme, w, h, g` (the packed blocks), `candles, foes, gifts, st
 - ⚖ `weigh()`: Light, Medium, Heavy from the fullest three screens and from the whole level. A Heavy level on a weaker device with
   Effects on Auto asks "Play it on Low?" first.
 - `warnings()`: the flag before the boss room, no flag, a deep pit with no way out. Said when he presses Play; he can play anyway.
-- Opens after all four Christmas cases. Two lessons: `boss` and `robot`.
+- Opens with the third castle beaten or Christmas case solved (`MAKER_AT` in builder.js). Two lessons: `boss` and `robot`.
 
 ## The Power view and its makers (`builder/makers.js`, `window.KV_MAKERS`)
 - One switch, bottom left: **Easy | ⚡ Power** (`progress.bPower`). The same level, nothing changes in it. Easy keeps the 13 tools; Power shows 👆 Change, 🧱 Build, 🛠 Makers, 🌍 World. Old-engine levels stay Easy (the switch explains the copy).
@@ -69,7 +69,7 @@ As before: `name, theme, w, h, g` (the packed blocks), `candles, foes, gifts, st
 - `x.place` how the level works `{grav, bounce, ice, wind, dark, sky, hearts}`. Not there = as in the story.
 - Most per level: 16 enemies, 12 power-ups, 16 drawings. Everything goes through `normFoe/normPow/normPlace`, so a broken save gives no more than the buttons do.
 - The game calls `BE.makers.*` only when `L.mine` or `def.mine`; a level without any of this runs exactly as before (`feel()` gives null).
-- Open early: the switch, the cards' size and speed, the World panel. After Christmas: `foemaker`, `powmaker`, `paint` (`xonly` in `bookMake`).
+- Open early: the switch, the cards' size and speed, the World panel. The makers open one after the other (`MAKER_AT`): `foemaker` from the start, then with every castle beaten or Christmas case solved the next: `powmaker`, `paint`, `boss`, all rules; all of Christmas opens everything.
 - Lessons: `point`, `place`, `foemaker`, `powmaker`, `paint`. Tests: `app/tests/e2e/builder-power.spec.ts`.
 
 ## Rules, goals and story (`builder/rules.js`, `window.KV_RULES`)
@@ -79,7 +79,7 @@ Power view, 📜 Rules: three tabs, Rules / Goal / Story. Everything is words an
 - **A counter** `b.x.nums[]` = `{ id, name }`, four at most, shown at the top right.
 - **The goal** `b.x.goal` = `{ k, s }`: flag (no entry), candles, foes, boss, clock, alive. Only flag and clock use the flag; with the others it is not drawn and does not win. Clock: too late means the level starts again. Alive: a lost life starts the time again.
 - **The story** `b.x.scene` = `{ a, z }`, six lines each, before the level and after the win, in the game's own talk box. While he builds, the first scene is told once until he changes it.
-- **Early:** all goals, the story, spots, and a starter set (5 WHEN, 2 IF, 6 DO). The rest opens with Christmas (key `allrules`).
+- **Early:** all goals, the story, spots, and a starter set (5 WHEN, 2 IF, 6 DO). The rest opens with four castles or Christmas cases, any mix (key `allrules`).
 - The boss robot plays without rules. `▶ Play` says so when a goal can't work or a rule has no spot. Lessons: rules, goal, story.
 
 ## His own worlds, and sharing (`builder/worlds.js`, `window.KV_WORLDS`)

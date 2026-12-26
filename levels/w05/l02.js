@@ -49,6 +49,7 @@
 KinanLevels.register({
   id: '5-2', world: 5, slot: 2, kind: 'level',
   name: 'THE PANCAKE BREAKFAST',
+  flags: [[188, 11]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26) */
   theme: 32,              /* the Pancake Breakfast: morning sky, the griddle tents, warm brown ground */
   cols: 270,
   heights: [
