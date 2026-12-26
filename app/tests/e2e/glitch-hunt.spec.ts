@@ -272,6 +272,37 @@ test.describe('The glitch hunt · Worlds 1-8', () => {
     expect(r.end).toEqual({ y: 10 * 16 - 16, onGround: true });   /* on the riser's top (row 10), not the ground (row 12) */
     expect(errors).toEqual([]);
   });
+  test('a flying foe is never caught between a flag and the end of its own round (a gull shook on the spot in 8-6)', async ({ page }) => {
+    test.setTimeout(180_000);
+    const errors = watchErrors(page);
+    await boot(page);
+    /* [level, foe, the column it starts in]: everybody who flies past a start or a flag of Worlds 1-15 with little sky beside it */
+    const spots: [string, string, number][] = [['3-6', 'crow', 126], ['5-7', 'crow', 101], ['7-4', 'seagull', 102], ['8-4', 'seagull', 196], ['8-6', 'seagull', 148], ['9-3', 'scanner', 166], ['9-4', 'crow', 147]];
+    const bad = await page.evaluate((spots) => {
+      const k = (window as any).__k11, out: string[] = [];
+      for (const [id, type, col] of spots) for (let from = 0; from < 8; from++) {
+        k.playLevel(id); k.storyStop();
+        const g = k.petWorld(), L = g.L, f = g.foes.find((q: any) => q.type === type && Math.round(q.originX / 16) === col);
+        if (!f) { out.push(`${id}: no ${type} at column ${col}`); break; }
+        const flags = [L.checkpoint && { x: L.checkpoint.x, y: (L.checkpoint.ty - 1) * 16 }, ...((L.fun && L.fun.flags) || []).map((q: any) => ({ x: q.x, y: (q.ty - 1) * 16 }))].filter(Boolean);
+        const flag = flags.sort((a: any, b: any) => Math.abs(a.x - f.originX) - Math.abs(b.x - f.originX))[0];
+        f.x = f.originX - 74 + from * 21; f.vx = from % 2 ? 0.75 : -0.75;   /* it is somewhere on its round when he gets there */
+        let turns: number[] = [], last = Math.sign(f.vx);
+        for (let n = 0; n < 700; n++) {
+          g.P.inv = 9999; g.P.x = flag.x + 2; g.P.y = flag.y; g.P.vx = g.P.vy = 0;
+          k.step(1, { left: false, right: false, up: false, down: false, jump: false });
+          if (!f.alive) break;
+          const m = Math.sign(f.vx);
+          if (m && m !== last) { turns.push(n); last = m; }
+          turns = turns.filter((q) => n - q < 30);
+          if (turns.length > 3) { out.push(`${id} ${type}: ${turns.length} turns in half a second at x ${f.x.toFixed(1)}`); break; }
+        }
+      }
+      return out;
+    }, spots);
+    expect(bad).toEqual([]);
+    expect(errors).toEqual([]);
+  });
   for (const wn of [1, 2, 3, 4, 5, 6, 7, 8]) {
     test(`World ${wn}: every level's foes behave on a bot run; the fort and castle bosses, three fights each`, async ({ page }) => {
       test.setTimeout(600_000);

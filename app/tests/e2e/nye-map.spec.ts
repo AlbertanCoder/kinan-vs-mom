@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 /* The New Year's Eve map: the whole world at night. It draws in every state of the game without a fault, a place that is open is lit, one that is
    locked is dark, and the trail lights up as far as he has come. */
+const URL = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
 const NYE = ['ny-1', 'ny-2', 'ny-3', 'ny-4', 'ny-5', 'ny-6'];
 const map = async (page: Page, won: number, all = false) => {
   await page.evaluate(([list, done, more]) => {
@@ -16,7 +17,7 @@ const map = async (page: Page, won: number, all = false) => {
     return { size: [im.width, im.height], york: warm(214, 100, 106, 84), wire: glass(800, 260, 60, 90), far: glass(330, 262, 24, 44) };
   });
 };
-const boot = async (page: Page) => { const errs: string[] = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (/\[map\]|look map/.test(m.text())) errs.push(m.text()); }); await page.goto('/index.html?devtools=1'); await page.waitForFunction(() => !!(window as any).__nye); return errs; };
+const boot = async (page: Page) => { const errs: string[] = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (/\[map\]|look map/.test(m.text())) errs.push(m.text()); }); await page.goto(URL); await page.waitForFunction(() => !!(window as any).__nye && !!(window as any).KinanLevels?.ready); return errs; };
 
 test('the night map: open places are lit, locked ones are dark, and the string of lights goes as far as he has come', async ({ page }) => {
   const errs = await boot(page);
@@ -24,7 +25,7 @@ test('the night map: open places are lit, locked ones are dark, and the string o
   expect(a.size).toEqual([920, 560]);
   expect(a.wire, 'nothing done yet: the bulbs from Sydney to Taipei are out').toBeLessThan(b.wire / 3);
   expect(b.york, 'New York is open: its windows shine').toBeGreaterThan(a.york * 2 + 40);
-  expect(c.far, 'everything done: the lights from Rio to New York are on').toBeGreaterThan(20);
+  expect(c.far, 'everything done: the lights from Rio to New York are on').toBeGreaterThan(a.far * 3 + 8);
   expect(errs).toEqual([]);
 });
 
