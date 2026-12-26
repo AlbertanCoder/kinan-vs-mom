@@ -18,11 +18,11 @@ test.describe('with thumbs', () => {
 
 test('sixteen tracks: three places of the rally are open for everybody, the others once he has raced there, and it stays a family race', async ({ page }) => {
   const errs: string[] = []; page.on('pageerror', (e) => errs.push(e.message));
-  await open(page, { lap: { v: 1, coins: 0, race: { 1: { place: 1, t: 4000, ok: 1 }, 5: { place: 1, t: 4000, ok: 1 } } } }); await page.evaluate(() => (window as Any).__k11.kart.menu()); await page.locator('#kRace').click();
+  await open(page); await page.evaluate(async () => { const K = (window as Any).__k11.kart, M = await K.lap(); M.S().race[5] = { place: 1, t: 4000, ok: 1 }; K.menu(); }); await page.locator('#kRace').click();
   await expect.poll(() => page.locator('.arenabtn[data-track^="lap:"]').count()).toBe(10);
   expect(await page.evaluate(() => [...document.querySelectorAll('.arenabtn[data-track^="lap:"]:not([disabled])')].map((b) => (b as HTMLElement).dataset.track))).toEqual(['lap:1', 'lap:2', 'lap:3', 'lap:5']);
-  const label = await page.evaluate(() => { const k = (window as Any).__k11, K = k.kart; k.freeze(true); K.cpuRace('kinan', 'lap:5'); K.autopilot(true); let g = 0; while (g++ < 700 && K.state()) k.step(20, {}); return document.querySelector('.eyebrow')?.textContent; });
-  expect(label).toContain('Family Kart'); expect(label).toContain('Mall'); expect(await page.evaluate(() => JSON.parse(localStorage.getItem('kinan-remaster-v1') || '{}').kartBest?.['lap:5']?.place)).toBeGreaterThan(0);
+  await page.evaluate(() => { const k = (window as Any).__k11, K = k.kart; k.freeze(true); K.cpuRace('kinan', 'lap:5'); K.autopilot(true); let g = 0; while (g++ < 700 && K.state() && K.state().endT >= 0) k.step(20, {}); k.freeze(false); });
+  await expect(page.locator('.overwrap .eyebrow')).toContainText(/Family Kart.*Mall/, { timeout: 15000 }); expect(await page.evaluate(() => JSON.parse(localStorage.getItem('kinan-remaster-v1') || '{}').kartBest?.['lap:5']?.place)).toBeGreaterThan(0);
   await page.locator('#kLeave').click(); await expect(page.locator('#kRace')).toBeVisible(); expect(errs).toEqual([]);
 });
 

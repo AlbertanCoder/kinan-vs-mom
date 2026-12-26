@@ -165,7 +165,7 @@ for (const [game, go, most] of [['kart', '#kRace', [3, 3]], ['smash', '#smCpu', 
     /* the strengths are the numbers they really drive (or fight) with, and every picture is a picture of its own */
     const p = await page.evaluate(() => ({ stars: [...document.querySelectorAll('.pickbtn')].map((b) => ((b.textContent || '').match(/[★☆]{5}/g) || []).map((s) => s.split('★').length - 1)),
       pics: [...document.querySelectorAll('.arenabtn[data-track] canvas,.arenabtn[data-arena] canvas')].map((c) => { const q = c as HTMLCanvasElement, d = q.getContext('2d')!.getImageData(0, 0, q.width, q.height).data, s = new Set<number>(); for (let i = 0; i < d.length; i += 4 * 7) s.add((d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | d[i + 2] >> 4); return { n: s.size, u: q.toDataURL() }; }) }));
-    expect(p.stars.length).toBe(5); expect(p.stars.every((s) => s.length >= 2)).toBe(true); expect(p.pics.length).toBe(game === 'kart' ? 7 : 16); expect(p.pics.every((q) => q.n > 8)).toBe(true); expect(new Set(p.pics.map((q) => q.u)).size).toBe(p.pics.length);
+    expect(p.stars.length).toBe(5); expect(p.stars.every((s) => s.length >= 2)).toBe(true); expect(p.pics.length).toBe(game === 'kart' ? 17 : 16); expect(p.pics.every((q) => q.n > 8)).toBe(true); expect(new Set(p.pics.map((q) => q.u)).size).toBe(p.pics.length);
     if (game === 'kart') { const by = Object.fromEntries(WHO.map((w, i) => [w, i])), order = await page.evaluate(() => [...document.querySelectorAll('.pickbtn')].map((b) => (b as HTMLElement).dataset.who!)); expect(order.length).toBe(Object.keys(by).length); const S = (w: string) => p.stars[order.indexOf(w)]; expect([S('dad')[0], S('kinan')[1], S('kinan')[2], S('dad')[3], S('kinan')[0], S('dad')[1], S('dad')[2]]).toEqual([5, 5, 5, 5, 1, 1, 1]); }
   });
 }

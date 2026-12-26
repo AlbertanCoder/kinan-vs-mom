@@ -45423,7 +45423,7 @@ function smashEye(cam) {
   if (!gone) {
     const mx = me.x + me.w / 2, feet = me.y + me.h; let near = null, d = 1e9;
     S.fighters.forEach((f) => { if (f === me || f.out || f.ko > 0 || f.x < -999) return; const q = Math.hypot(f.x - me.x, f.y - me.y); if (q < d) { d = q; near = f; } });
-    const go = near ? clamp((near.x - me.x) / 2, -W / z * 0.2, W / z * 0.2) : 0; left = clamp(mx + go - W / z / 2, AX() - 40, Math.max(AX() - 40, AX() + W + 40 - W / z));
+    const go = near ? clamp((near.x - me.x) / 2, -W / z * 0.2, W / z * 0.2) : 0; left = clamp(mx + go - W / z / 2, AX() - (snug ? 68 : 40), Math.max(AX() - 40, AX() + W + (snug ? 68 : 40) - W / z));
     if ((tall || snug && hi > lo) && (hi - lo + 60) * z <= W) left = (lo + hi) / 2 - W / z / 2;
     if (L.sink) { top = feet - at(tall ? 0.63 : 0.66) + (near ? clamp((near.y - me.y) / 2, -24, 0) : 0); if (L.sink.y - feet < 190) top = Math.max(top, L.sink.y + 14 - at(tall ? 0.78 : 0.97)); }   /* the danger comes into view early */
     top = Math.min(top, me.y - 24 - at(tall ? 0.24 : 0.3));
