@@ -3,6 +3,7 @@ window.KV_LOOKS = window.KV_LOOKS || {};
 window.KV_LOOKS.w02 = function (K) {
   'use strict';
   const { mix, lit, fade, rnd, hash, S, tiles } = K, OUT = '#1b1220', LOOKS = {};
+  const later = (list, from, n) => list.map((d) => (d.at[0] >= from ? Object.assign({}, d, { at: [d.at[0] + n, d.at[1], d.at[2] + n, d.at[3]] }) : d));   /* (2026-12-25: 2-1 to 2-4 got a new part before their old ending: what stood there moves along) */
 
   /* ---------- what every place of this world uses ---------- */
   /* haze between him and the back: only on what is painted there */
@@ -188,7 +189,7 @@ window.KV_LOOKS.w02 = function (K) {
     ground: road, top: '#d8485a', brick: '#f4b42c', sky: busSky, air: ['leaf', '#f0a03c', '#e8703a', '#f6cf5a'], spring: ['#f0b83c', '#fff4dc', '#3f7ac8'],
     layers: [{ p: 0.03, w: 780, y: -270, h: 390, paint: busClouds }, { p: 0.1, w: 700, y: 60, h: 134, paint: busFar }, { p: 0.27, w: 1040, y: -30, h: 224, paint: busSchool }, { p: 0.52, w: 960, y: 100, h: 94, paint: busNear }],
     tile: kerb, caps: ['#d8485a', '#fff6ea', '#5a2438', 5], under: { w: 560, paint: underRoad },
-    dress: [
+    dress: later([
       { at: [3, 8, 8, 11], deco: true, m: [2, 4, 4, 0], paint(P, w, h) {   /* the bus stop: a shelter and its sign */
         P.R(OUT, 0, 0, w - 14, 6); P.R('#3f6a94', 1, 1, w - 16, 4); P.R('#8ab8d8', 1, 1, w - 16, 1); P.g.save(); P.g.globalAlpha = 0.42; P.fadeV(4, 6, w - 24, h - 6, ['#8ac0dc', '#d8ecec'], 6); P.g.restore(); for (const x of [2, w - 20]) { P.R(OUT, x, 6, 4, h - 6); P.R('#5a86a8', x + 1, 6, 2, h - 6); } P.poly('rgba(255,255,255,.3)', [12, h - 4, 34, 8, 42, 8, 20, h - 4]); P.R('rgba(60,90,120,.5)', 4, h - 16, w - 24, 2);
         P.R(OUT, w - 7, -2, 4, h + 2); P.R('#c8ccd8', w - 6, -2, 2, h + 2); P.round(OUT, w - 13, -3, 16, 20); P.round('#3f7ac8', w - 12, -2, 14, 18); P.R('#fffaf0', w - 9, 2, 8, 7); P.R('#3f7ac8', w - 8, 3, 6, 2); P.R('#fffaf0', w - 9, 9, 2, 2); P.R('#fffaf0', w - 3, 9, 2, 2); P.text('BUS', w - 11, 11, '#fffaf0');
@@ -223,7 +224,7 @@ window.KV_LOOKS.w02 = function (K) {
         P.R(OUT, 0, 0, 64, h); P.R('#8a4a9a', 1, 0, 62, h - 1); P.R('#f4d8ff', 0, 0, 64, 1); P.R('#b878c8', 1, 1, 62, 3); P.R('#5a2c6a', 1, h - 3, 62, 2); P.R('#2a1838', 16, 16, 48, 16); P.fadeV(16, 16, 48, 16, ['#6a3a54', '#a85c54'], 4); P.glow('#ffb45c', 30, 18, 26, 0.5); P.R('#ffe9a0', 26, 16, 10, 1); P.text('BOOKS', 20, 7, '#ffe9b0'); P.R('#ffe9b0', 20, 35, 40, 1); P.text('SOON', 24, 38, '#ffe9b0'); P.R('#ffe9b0', 3, 18, 10, 9); P.R('#d8465a', 4, 19, 4, 7); P.R('#3f7ac8', 8, 19, 4, 7); P.R(OUT, 7, 18, 1, 9);
         P.R(OUT, 64, 32, 48, 16); P.R('#8a4a9a', 64, 32, 47, 15); P.R('#f4d8ff', 64, 32, 48, 1); P.R('#b878c8', 64, 33, 47, 3); P.R('#5a2c6a', 64, 45, 47, 2); for (let q = 70; q < 108; q += 8) P.R('#ffe08a', q, 39, 3, 3);
       } }
-    ]
+    ], 162, 108)
   };
 
   /* ======================= 2-2 HALLWAY RUSH: the long hall between two bells ======================= */
@@ -318,7 +319,7 @@ window.KV_LOOKS.w02 = function (K) {
       } }],
     shafts: [{ p: 0.45, w: 1120, list: [[372, 26, 190, 34, -78, '#ffe6b0', 0.2], [410, 26, 190, 32, -78, '#ffe6b0', 0.2], [446, 26, 190, 34, -78, '#ffe6b0', 0.2], [656, 100, 190, 34, 26, '#ffd98a', 0.13]] }],
     tile: hallTile, caps: [(b) => ((b >> 3) % 2 ? '#fff0c8' : '#e88a4a'), '#ffffff', '#4a2834', 5], under: { w: 500, paint: hallUnder },
-    dress: [
+    dress: later([
       { at: [17, 10, 18, 11], paint: shoeBench }, { at: [139, 10, 140, 11], paint: shoeBench }, { at: [146, 10, 147, 11], paint: shoeBench },
       { at: [62, 5, 65, 11], deco: true, m: [0, 0, 0, 0], paint(P, w, h) {   /* the inside of the giant locker */
         P.fadeV(14, 0, w - 14, h, ['#1c2c4a', '#24405c', '#2f5470'], 8); for (let y = 6; y < h; y += 9) P.R('rgba(255,255,255,.05)', 14, y, w - 14, 1); P.R('#5a7a94', 16, 5, w - 18, 2); P.poly('#7a3a4c', [25, 9, 35, 9, 40, 24, 20, 24]); P.R('#4a90b8', 42, 10, 9, 12); P.R('#8ac0d8', 42, 10, 9, 1); drawing(P, 22, 38, 0); drawing(P, 42, 42, 4); P.R('#2f4a64', 18, 82, 14, 22); P.R('#c8744a', 40, 90, 14, 14); P.glow('#ffd98a', 40, 60, 46, 0.22);
@@ -335,7 +336,7 @@ window.KV_LOOKS.w02 = function (K) {
         P.R('#2c2036', 0, 0, w, h); P.R('#6a4038', 1, 1, w - 2, h - 1); P.R('#a86a50', 1, 1, w - 2, 2); P.fadeV(7, 9, w - 14, h - 20, ['#22304e', '#2f4a66', '#3a5c74'], 9); const cup2 = (x, y, k, c) => { P.R(c, x - k, y - k * 3, k * 2, k + 2); P.R(lit(c, 0.4), x - k, y - k * 3, 2, k + 2); P.R(lit(c, -0.3), x - 1, y - k * 2 + 2, 3, k); P.R(lit(c, -0.4), x - k + 1, y - 3, k * 2 - 2, 3); };
         for (let q = 0; q < 4; q++) { const y = 54 + q * 46; P.R('#5a8490', 7, y, w - 14, 2); P.R('#8ab8c0', 7, y, w - 14, 1); for (let k = 0; k < 5; k++) cup2(24 + k * 32, y, 4 + (k * 3 + q * 2) % 5, ['#a88444', '#7a889c', '#946450'][(k + q) % 3]); } P.g.globalAlpha = 0.10; P.poly('#ffffff', [20, h - 12, 90, 9, 120, 9, 50, h - 12]); P.g.globalAlpha = 1; P.R('rgba(30,40,70,.30)', 0, 0, w, h);
       } }
-    ]
+    ], 162, 108)
   };
 
   /* ======================= 2-3 THE SCIENCE LAB: evening under the glass dome, everything hums ======================= */
@@ -428,7 +429,7 @@ window.KV_LOOKS.w02 = function (K) {
       for (let q = 0; q < 6; q++) if ((t >> 4) + q & 1) P.R('#ffffff', x + 818 + (q & 1) * 39, 108 + (q * 11), 3, 5);
     } }],
     tile: labTile, caps: ['#a8d4f0', '#ffffff', OUT, 5], under: { w: 500, paint: labUnder },
-    dress: [
+    dress: later([
       { at: [0, 2, 3, 11], m: [0, 4, 6, 0], paint(P, w, h) {   /* the door he came in by, and its awning */
         P.R('rgba(14,12,44,.55)', 16, 32, 48, 128); P.fadeV(20, 52, 40, 108, ['#3a4a8a', '#5a6ab0'], 7); P.R('#8a9ad8', 20, 52, 1, 108); P.R('#8a9ad8', 60, 52, 1, 108); P.R('#e8f4ff', 26, 60, 28, 30); P.fadeV(28, 62, 24, 26, ['#ffc46a', '#ffeeb8'], 4); P.R('#ffd98a', 52, 108, 3, 10);
         P.R(OUT, 0, 0, w + 2, 32); P.R('#e8465a', 0, 0, w, 31); P.R('#ffd0c8', 0, 0, w, 1); for (let q = 0; q < w; q += 16) { P.R('#f4f0ff', q, 1, 8, 24); P.R(OUT, q, 25, 16, 1); P.R('#e8465a', q + 8, 26, 8, 4); P.R('#d8d4f0', q, 26, 8, 4); } P.R(OUT, 0, 30, w + 2, 2); P.R(OUT, 20, 6, 36, 14); P.R('#1c2458', 21, 7, 34, 12); P.big('LAB', 27, 9, '#8af0ff');
@@ -454,7 +455,7 @@ window.KV_LOOKS.w02 = function (K) {
       } },
       { at: [170, 4, 174, 4], m: [2, 90, 0, 6], paint(P, w) { for (const x of [26, 68]) for (let y = -88; y < 0; y += 6) { P.R('#8a98d0', x, y, 3, 4); P.R('#d8e4ff', x, y, 1, 4); P.R('#5a68a8', x + 1, y + 4, 1, 2); } P.R(OUT, 0, 0, w, 16); P.R('#4a7af0', 1, 1, w - 2, 14); P.R('#9ac0ff', 1, 1, w - 2, 3); P.R('#24408a', 1, 12, w - 2, 3); P.R('#f0f4ff', 1, 1, 14, 14); P.R('#ffffff', 1, 1, 14, 3); P.R('#98a8cc', 1, 12, 14, 3); P.R(OUT, 15, 0, 1, 16); P.big('S', 50, 5, '#dce8ff'); P.R('#ffffff', 0, 0, w, 1); }, live(P, t) { for (let k = 0; k < 3; k++) { const f = ((t / 40 + k / 3) % 1); P.g.globalAlpha = (1 - f) * 0.7; P.R('#a8e0ff', -26 + k, 22 + f * 60, 20 - k * 2, 1); } P.g.globalAlpha = 1; } },
       Object.assign({ at: [70, 7, 76, 9], m: [2, 0, 2, 34] }, sample('BRRRR')), Object.assign({ at: [122, 7, 128, 9], m: [2, 0, 2, 34] }, sample('COLD!'))
-    ]
+    ], 162, 108)
   };
 
   /* ======================= 2-4 THE LIBRARY STACKS: late sun in the old library ======================= */

@@ -104,7 +104,7 @@ window.KV_LOOK = function (B) {
   function make(id, def, L) {
     const S = { id: id, def: def, L: L, pics: [], skyPic: null, skyW: 0, shaft: null, cells: new Set(), things: [] };
     const key = (x, y) => y * 4096 + x;
-    for (const d of def.dress || []) {
+    for (const d of (def.dress || []).concat(!def.mine && B.places ? B.places(id) : [])) {   /* (places: what both looks share in the longer levels, 1-5 to 2-4: index.html, PLACE) */
       const [a, b, c, e] = d.at, m = d.m || [0, 0, 0, 0]; if (!d.deco) for (let y = b; y <= e; y++) for (let x = a; x <= c; x++) S.cells.add(key(x, y));
       S.things.push({ d: d, x: a * T - m[0], y: b * T - m[1], w: (c - a + 1) * T + m[0] + m[2], h: (e - b + 1) * T + m[1] + m[3], m: m, c: null });
     }
@@ -267,7 +267,7 @@ window.KV_LOOK = function (B) {
     return S;
   }
 
-  const K = { mix: mix, lit: lit, fade: fade, rnd: rnd, hash: hash, T: T, FLOOR: FLOOR, mod: mod, pic: canvas };   /* pic(w, h, paint(P)): one small picture, kept by who asks for it (a coat that swings) */
+  const K = { mix: mix, lit: lit, fade: fade, rnd: rnd, hash: hash, T: T, FLOOR: FLOOR, mod: mod, pic: canvas, brush: brush };   /* pic(w, h, paint(P)): one small picture, kept by who asks for it (a coat that swings) */
   K.place = (id) => (B.rooms ? B.rooms(id) : []);   /* 2026-12-25: the places that both looks share (index.html, block "THE LONGER LEVELS"), put into a look's `dress` */
   if (window.KV_SCENERY) window.KV_SCENERY(K);   /* looks/scenery.js: K.S, K.tiles */
   const worlds = {}; let cur = null;
