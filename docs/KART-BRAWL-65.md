@@ -19,5 +19,5 @@ The Inspector scored build 108: Kart look 6, tracks 6; Brawl look 5.5, fighting 
 4. The big rides are about 30 % smaller in the simple look.
 5. The picture of a brawl stays close to him and whoever is nearest (it starts with everybody); arrows show the others. The camera of the rules is as it was, so online fights stay the same. The floor is above the buttons.
 6. The word of a hit flies off to the side of the hit.
-7. Easy has a second face (`CPU_WISE`) for whoever only presses the punch. Measured with a robot that runs at them and punches: one rival 12 of 12 before, 3 of 16 now; three rivals 12 of 12 before, 2 of 12 now. A robot that mixes like a child: 18 of 24 before, 25 of 32 now.
+7. Easy has a second face (`CPU_WISE`) for whoever only presses the punch. Measured with two robots that run at them and punch, against one and three rivals: 43 of 48 before, 31 of 60 now. A robot that mixes like a child: 18 of 24 before, 27 of 32 now.
 8. Bigger buttons in a brawl on phones (fist 64, JUMP 72, up and down 54 dots at least).

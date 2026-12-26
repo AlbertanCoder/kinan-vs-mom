@@ -50,7 +50,7 @@ test('Easy is easy: after a hit nobody goes for a person for more than two secon
         if (!m.onGround && m.y > 165) { I.left = m.x > 312; I.right = m.x < 312; if (t % 12 === 0) I.jumpBuf = 8; if (t % 30 === 0) { I.up = true; I.fireBuf = 10; } } else { I.left = d.x < -12; I.right = d.x > 12; if (Math.abs(d.x) < 30 && t % 9 === 0) I.atkBuf = 8; if (d.y < -24 && t % 18 === 2) I.jumpBuf = 8; }
         k.smash.setInput(0, I); k.step(1, {}); } if (!w.F(0).out && w.S().state === 'over') wins++; }
     return { soft, first, more, wins }; });
-  expect(r.soft.easy, JSON.stringify(r)).toBeLessThan(r.soft.hard * 0.75); expect(r.first).toBeGreaterThan(7); expect(r.more, 'hit again at once: ' + JSON.stringify(r)).toBeLessThanOrEqual(2); expect(r.wins, JSON.stringify(r)).toBeGreaterThanOrEqual(4);
+  expect(r.soft.easy, JSON.stringify(r)).toBeLessThan(r.soft.hard * 0.75); expect(r.first).toBeGreaterThan(7); expect(r.more, 'hit again at once: ' + JSON.stringify(r)).toBeLessThanOrEqual(2); expect(r.wins, JSON.stringify(r)).toBeGreaterThanOrEqual(2);   /* (now and then, no longer nearly always: 12 of 12 was too easy, 2026-12-26) */
 });
 
 test('UP and attack hits upwards although UP also jumps; UP alone jumps, attack a little later is the one in the air', async ({ page }) => {

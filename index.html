@@ -44300,7 +44300,7 @@ function smashHit(o, by, dmg, kx, ky, txt, opt) {
   if (by) by.meter = Math.min(100, by.meter + dmg * 0.9);
   o.meter = Math.min(100, o.meter + dmg * 0.5);
   const label = (txt || 'BONK') + ' ' + dmg + '%';
-  pop(o.x + (kx < 0 ? -1 : 1) * (dmg < 9 ? 20 : 30), o.y - (dmg < 9 ? 24 : 30), label, 30, '#ff6fae');   /* (over and behind him, where he flies to: it lay on the two who fight) */
+  { const X = o.x + (kx < 0 ? -1 : 1) * (dmg < 9 ? 20 : 30), me = myFighter(); let Y = o.y - (dmg < 9 ? 24 : 30); if (me && me !== o && Math.abs(X + 5 - me.x - me.w / 2) < 46 && Y > me.y - 46 && Y < me.y + me.h) Y = me.y - 46; pop(X, Y, label, 30, '#ff6fae'); }   /* (over and behind him, where he flies to: it lay on the two who fight) */
   sparks(o.x + o.w / 2, o.y + 6, 10, ['#ff6b6b', '#fff', '#f6c445']);
   SFX.hit(); shakeIt(dmg >= 12 ? 4 : 2); hitStop = dmg >= 18 ? 9 : dmg >= 12 ? 6 : 3; if (by && dmg >= 12 && by.onGround) by.vx -= (kx < 0 ? -1 : 1) * 0.9;   /* (and whoever hits that hard is pushed back a bit) */   /* round-2 P13: heavier freeze on big hits */
   if (dmg >= 12 && !reduced) { smashSpot(o.x + o.w / 2, o.y + o.h / 2, 11 + Math.min(16, dmg * 0.6)); smash.cam.z += 0.03; }   /* a bright spot where it landed and a tiny zoom punch — the picture never shakes (Shad's ruling) */
@@ -44499,7 +44499,7 @@ const CPU_LEVEL = {
    So Medium has three faces (oneTrick): this one for a person who tries this and that; the plain one for somebody who only ever uses the attack button; and Hard's for one and the same hit again and again */
 const CPU_KIND = Object.assign({}, CPU_LEVEL.medium, { ease: 90, soft: 0.68, aggro: 0.42, miss: 0.25, smash: 0.25, combo: 0.3, think: 16, react: 24 });
 /* Easy too (2026-12-26: only pressing the punch won 12 of 12 there): they stay slow, but whoever does nothing else is blocked, answered and hit a bit harder */
-const CPU_WISE = Object.assign({}, CPU_LEVEL.easy, { ease: 84, soft: 0.68, shy: 80, lose: 0.2, think: 17, aggro: 0.42, block: 0.34, combo: 0.25, smash: 0.24, special: 0.03, recover: 0.8, miss: 0.25, react: 25, wait: 0.4, punish: 0.2, wary: 0.05, learn: 0.55 });
+const CPU_WISE = Object.assign({}, CPU_LEVEL.easy, { ease: 96, soft: 0.64, shy: 88, lose: 0.25, think: 18, aggro: 0.39, block: 0.3, combo: 0.22, smash: 0.21, special: 0.03, recover: 0.78, miss: 0.27, react: 26, wait: 0.45, punish: 0.16, learn: 0.5 });
 const cpuLv = (h) => {
   const S = smash; if (S.level === 'easy') { const ppl = h ? [h] : S.fighters.filter((q) => !q.cpu && !q.out); return ppl.length && Math.min(...ppl.map((q) => q.trick | 0)) > 0 ? CPU_WISE : CPU_LEVEL.easy; }
   if (S.level && S.level !== 'medium') return CPU_LEVEL[S.level] || CPU_LEVEL.medium;
