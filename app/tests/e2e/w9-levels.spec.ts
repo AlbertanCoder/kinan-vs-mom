@@ -577,8 +577,8 @@ test.describe('World 9 · the twists', () => {
       const lift1 = ride(67, 40), lift2 = ride(118, 24);
       const ledges = [k.tile(91, 6) !== 0, k.tile(94, 4) !== 0, k.tile(91, 4) === 0];
       k.playLevel('9-fort'); k.godMode(); k.clearFoes();
-      let top = 999;
-      for (let n = 0; n < 400 && !k.levelInfo().cleared; n++) { k.auto(10, { run: true }); const p = k.probe(); if (p.onGround) top = Math.min(top, p.y); }
+      let top = 999;   /* (the simple robot needs about 490 rounds since the tower has more to do on the way up) */
+      for (let n = 0; n < 800 && !k.levelInfo().cleared; n++) { k.auto(10, { run: true }); const p = k.probe(); if (p.onGround) top = Math.min(top, p.y); }
       /* the boss's ground: the flattest run of floor before the goal, and nothing in c195-221 */
       let flat = 0, run = 0;
       for (let c = 1; c < def.goal.col; c++) { run = H[c] != null && H[c] === H[c - 1] ? run + 1 : 0; flat = Math.max(flat, run + 1); }

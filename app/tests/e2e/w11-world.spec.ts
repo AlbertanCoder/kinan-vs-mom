@@ -83,6 +83,9 @@ const TO_ARENA = `(id) => {
   return k.arenaInfo();
 }`;
 
+/* the boss's opening words run on the clock (a few seconds), and the steps of a test are quicker than that: a KICK is "next", so press it till he begins */
+const PAST_WORDS = `() => { const k = window.__k11; let a = k.arenaInfo(); for (let n = 0; n < 1600 && !(a.state === 'fight' && a.boss.state !== 'intro'); n++) { if (a.beltWait) k.cutSkip(); if (a.state === 'fight') k.step(1, { tapFire: n % 20 === 0 }); else k.arenaBot(1); a = k.arenaInfo(); } k.step(1, { tapFire: false }); return a.state + ' ' + a.boss.state; }`;
+
 const FIGHT = `(src, id) => {
   const k = window.__k11;
   (0, eval)(src)(id);
@@ -208,7 +211,7 @@ test.describe('World 11 · the guardians, the Core Guardian and Glitchy\'s Last 
     await boot(page);
     const seen: string[] = [];
     for (const lv of ARENAS) {
-      await page.evaluate(({ src, lid }) => { (0, eval)(src)(lid); (window as unknown as Win).__k11.godMode(); }, { src: TO_ARENA, lid: lv.id });
+      expect(await page.evaluate(({ src, past, lid }) => { (0, eval)(src)(lid); (window as unknown as Win).__k11.godMode(); return (0, eval)(past)() as string; }, { src: TO_ARENA, past: PAST_WORDS, lid: lv.id }), `${lv.id}: the fight has begun`).toMatch(/^fight (?!intro)/);
       for (let i = 0; i < 8; i++) {
         const s = await page.evaluate(() => { const k = (window as unknown as Win).__k11; let a = k.arenaInfo()!; if (a.beltWait) k.cutSkip(); a = k.arenaBot(160); return a.boss.state + (a.tell === 'TASK' ? '+task' : ''); });
         seen.push(lv.id + ':' + s);
@@ -230,7 +233,7 @@ test.describe('World 11 · the guardians, the Core Guardian and Glitchy\'s Last 
     await page.waitForTimeout(3600); await shot('#cutCv', 'belt-black');
     await page.evaluate(() => (window as unknown as Win).__k11.cutSkip());
     for (const lv of ARENAS) {
-      await page.evaluate(({ src, lid }) => { (0, eval)(src)(lid); (window as unknown as Win).__k11.godMode(); }, { src: TO_ARENA, lid: lv.id });
+      expect(await page.evaluate(({ src, past, lid }) => { (0, eval)(src)(lid); (window as unknown as Win).__k11.godMode(); return (0, eval)(past)() as string; }, { src: TO_ARENA, past: PAST_WORDS, lid: lv.id }), `${lv.id}: the fight has begun`).toMatch(/^fight (?!intro)/);
       for (const want of ['windup', 'rest']) {
         await page.evaluate((w) => {
           const k = (window as unknown as Win).__k11;
