@@ -12,6 +12,6 @@ window.seaRoute = (R) => {
   R.walk(275); R.hold({ right: 1 }, 50); R.swim(283, 3); R.kick(1, 0);                          /* the three bells */
   R.swim(287, 9); R.swim(294, 10); R.swim(295, 10); R.kick(1, 0); R.swim(302, 9); R.air(303); R.swim(307, 3); R.kick(1, 0);
   R.until(() => R.S().toys['nassau-bells'].open, 400); R.swim(312, 6); R.swim(320, 6); R.swim(352, 5);   /* through the gate, along with the turtle */
-  R.hold({ right: 1 }, 200); R.walk(388, { wet: 1 }); R.wait(60);
+  R.hold({ right: 1 }, 200); R.walk(406, { wet: 1 }); R.wait(60);
   const t = R.S().toys; return { finds: t['nassau-finds'].n, bells: t['nassau-bells'].n, turtle: t['nassau-turtle'].st };
 };

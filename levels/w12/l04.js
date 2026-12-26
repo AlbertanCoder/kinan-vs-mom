@@ -396,13 +396,13 @@
     },
     over: function (o, K) { var g = K.ctx; g.save(); g.translate(0, K.camY); board(o, K); g.restore(); },
     again: function (o, K) { o.D = null; o.rings = []; o.q = []; o.stare = 0; o.km = null; if (o.di === 3 && !o.rise) o.di = 2; },
-    state: function (o) { var D = o.D, w = D ? wanted(o) : null; return { di: o.di, on: D ? D.d.k : null, ph: D ? D.ph : null, want: w ? w[0] : null, inn: w ? w[1] : null, win: D ? D.win : 0, flock: o.flock, day: +o.day.toFixed(2), rise: o.rise, mop: o.mop, chick: o.ck.s, tries: o.tries, good: o.stat.good, wrong: o.stat.wrong, again: o.stat.again, own: o.own, ownSteps: o.stat.own, seq: D && (D.ph === 'ans' || D.hold) ? D.d.list[D.i] : null, hold: D ? D.hold || 0 : 0, i: D ? D.i : null, n: D ? D.n || 0 : 0 }; }
+    state: function (o) { var D = o.D, w = D ? wanted(o) : null; return { di: o.di, on: D ? D.d.k : null, ph: D ? D.ph : null, want: w ? w[0] : null, inn: w ? w[1] : null, win: D ? D.win : 0, flock: o.flock, day: +o.day.toFixed(2), rise: o.rise, mop: o.mop, chick: o.ck.s, tries: o.tries, good: o.stat.good, wrong: o.stat.wrong, again: o.stat.again, own: o.own, ownSteps: o.stat.own, seq: D && (D.ph === 'ans' || D.hold) ? said(D) : null, hold: D ? D.hold || 0 : 0, teach: D ? D.teach : 0, i: D ? D.i : null, n: D ? D.n || 0 : 0 }; }
   });
   function inLake(o, x) { return o.lakes.some(function (q) { return x > q[0] * T + 6 && x < (q[1] + 1) * T - 6; }); }
 
   /* ---- the clock of a dance: phases, each some beats long ---- */
   function begin(o, K) {
-    var d = DANCE[o.di], t = K.tough, soft = t.soft, bf = d.bf + (soft ? 6 : t.more ? -3 : 0); o.D = { d: d, bf: bf, win: soft ? Math.floor(bf / 2) : Math.min(Math.floor(bf / 2), t.more ? 11 : 16), f: -1, ph: 'in', p0: 0, i: 0, n: 0, bar: 0, slots: [], idle: 0 }; o.px = K.P.x; o.tries = 0; o.D.px0 = o.px; if (d.k !== 'sun') line(o); else o.D.p0 = 0;
+    var d = DANCE[o.di], t = K.tough, soft = t.soft, bf = d.bf + (soft ? 6 : t.more ? -3 : 0); o.D = { d: d, bf: bf, win: soft ? Math.floor(bf / 2) : Math.min(Math.floor(bf / 2), t.more ? 11 : 16), f: -1, ph: 'in', p0: 0, i: 0, n: 0, bar: 0, slots: [], idle: 0, teach: d.k === 'wave' ? 1 : 0 }; o.px = K.P.x; o.tries = 0; o.D.px0 = o.px; if (d.k !== 'sun') line(o); else o.D.p0 = 0;
     if (d.k === 'copy') K.now('WARDEN GRACE', 'The one in front is Number Nine. First watch her. Then do what she did. On the beat.', 4.2);
     if (d.k === 'lead') { K.now('WARDEN GRACE', 'Number Nine wants to see what YOU do. You lead now.', 3); K.now('WARDEN GRACE', 'Do anything, on the beat. They will copy anything. So be careful.', 3.4); }
     if (d.k === 'sun') K.say('WARDEN GRACE', 'There. The sky is getting ready. Two beats she, two beats you. Everybody together!', 3.6);
@@ -412,10 +412,10 @@
   function line(o) { var w = o.D && o.D.d.k === 'wave'; o.birds.forEach(function (b) { b.tx = o.px + 5 + (w ? b.seat * 36 : b.dx); }); }
   function phase(D, ph) { D.ph = ph; D.p0 = D.f; }
   function doIt(o, who, m) { if (who === 'all' || who === 'near') o.birds.forEach(function (b) { if (b.here) b.a = { m: m, t: -(who === 'all' ? b.i % 3 * 2 : 0) }; }); if (who === 'all' || who === 'rows') o.ra = [0, 1, 2, 3].map(function (k) { return { m: m, t: -k * 4 }; }); if (typeof who === 'number') o.ra[who] = { m: m, t: 0 }; if (who && who.i != null) who.a = { m: m, t: 0 }; }
-  function wanted(o) { var D = o.D, best = null; if (D.ph === 'hush') return ['J', 0]; if (o.own && D.hold) { D.slots.forEach(function (s) { if (!s.done && (!best || s.f < best[2])) best = [s.m, 0, s.f]; }); if (best) return best; } D.slots.forEach(function (s) { if (!s.done && s.f >= D.f - D.win && (!best || s.f < best[2])) best = [s.m, s.f - D.f, s.f]; }); if (!best && D.ph === 'lead') { var r = D.bf - D.f % D.bf; best = ['RUDJ'[Math.round((D.f + r) / D.bf) % 4], r % D.bf]; } return best; }
+  function wanted(o) { var D = o.D, best = null; if (D.ph === 'hush') return ['J', 0]; if ((o.own || D.teach) && D.hold) { D.slots.forEach(function (s) { if (!s.done && (!best || s.f < best[2])) best = [s.m, 0, s.f]; }); if (best) return best; } D.slots.forEach(function (s) { if (!s.done && s.f >= D.f - D.win && (!best || s.f < best[2])) best = [s.m, s.f - D.f, s.f]; }); if (!best && D.ph === 'lead') { var r = D.bf - D.f % D.bf; best = ['RUDJ'[Math.round((D.f + r) / D.bf) % 4], r % D.bf]; } return best; }
 
   function dance(o, K) {
-    var D = o.D, d = D.d, bf = D.bf; if (o.own && waits(o, K)) return; D.f++; var at = D.f - D.p0, on = at % bf === 0, n = Math.floor(at / bf), S = d.list[D.i] || '', L = S.length, m; tune(o, K);
+    var D = o.D, d = D.d, bf = D.bf; if ((o.own || D.teach) && waits(o, K)) return; D.f++; var at = D.f - D.p0, on = at % bf === 0, n = Math.floor(at / bf), S = said(D), L = S.length, m; tune(o, K);
     if (on && !o.stare) o.pulse = 0; o.pulse = (o.pulse || 0) + 1;
     if (D.ph === 'in') { if (on && n < 4) { K.tone(hz(n === 3 ? 72 : 65), 0.09, { wave: 'bell', vol: 0.07 }); } if (n >= 4) { D.p0 = D.f; call(o); at = 0; on = true; n = 0; } }
     if ((D.ph === 'stare' || D.ph === 'turn') && n >= D.wait) { line(o); call(o); at = 0; on = true; n = 0; }
@@ -456,7 +456,7 @@
     if (m && m !== 'K') { D.hit = 1; o.nap = 0; o.km = { m: m, t: 0 }; if (m === s.m) s.done = 1; else { s.miss = (s.miss || 0) + 1; o.stare = 26; honk(K, 0.05, 55); if (s.miss > 2) s.done = 2; } } else if (m) o.km = { m: 'K', t: 0 };
     if (D.hold > [330, 240, 150, 60][Math.min(3, o.nap || 0)]) { s.done = 2; o.nap = (o.nap || 0) + 1; }   /* (he only looks: Number Nine does it, and on they go; the longer he only looks, the sooner) */
     if (!s.done) return due; o.stare = 0;
-    if (s.done === 1) { D.good++; o.stat.good++; o.stat.own++; if (m === 'R') o.px += STEP; note(K, m, 'flute', 0.13); drum(o, K); K.haptic(8); K.sparks(K.cx(), -14, 8, '#fff0b8'); o.rings.push({ x: K.cx(), t: 0 }); }
+    if (s.done === 1) { D.good++; o.stat.good++; if (o.own) o.stat.own++; if (m === 'R') o.px += STEP; note(K, m, 'flute', 0.13); drum(o, K); K.haptic(8); K.sparks(K.cx(), -14, 8, '#fff0b8'); o.rings.push({ x: K.cx(), t: 0 }); }
     D.hold = 0; D.f = s.f - 1; return false;
   }
   /* the drum is his now: it sounds when he steps */
@@ -465,9 +465,11 @@
   function praise(o, K, full) {
     if (!full) return; K.candles(o.praised ? 1 : 5); K.pop(K.cx() - 24, -22, 'YOUR BEAT!', 60, '#ffe27a'); o.flash = 30; doIt(o, 'all', 'J'); if (!o.praised) { o.praised = true; K.say('WARDEN GRACE', 'For twenty years I have asked them to wait for me. They never did. You must have something.', 4); }
   }
+  /* the first wave is a small one: a single move hops along to him, and there it waits until he has passed it on. So he knows what a wave is before it counts */
+  function said(D) { return D.teach ? 'U' : D.d.list[D.i] || ''; }
   /* the next phrase begins: what he must do, and when */
   function call(o) {
-    var D = o.D, d = D.d, S = d.list[D.i], L = S.length, j; D.slots = []; D.good = 0; D.bad = 0; D.px0 = o.px; D.bar++;
+    var D = o.D, d = D.d, S = said(D), L = S.length, j; D.slots = []; D.good = 0; D.bad = 0; D.px0 = o.px; D.bar++;
     if (d.k === 'wave') { phase(D, 'wave'); for (j = 0; j < L; j++) if (S[j] !== '.') D.slots.push({ m: S[j], n: j + 5, f: D.f + (j + 5) * D.bf, done: 0 }); }
     else if (d.k === 'lead') phase(D, 'lead');
     else { phase(D, 'call'); for (j = 0; j < L; j++) D.slots.push({ m: S[j], n: j, f: D.f + (L + j) * D.bf, done: 0 }); }
@@ -485,15 +487,21 @@
     if (o.looks < LOOKS.length && D.bad === 1 && o.stat.again + o.looks >= o.looks) K.say('WARDEN GRACE', LOOKS[o.looks++], 2.6);
   }
   function verdict(o, K, L) {
-    var D = o.D, d = D.d, soft = K.tough.soft, need = d.k === 'copy' ? (soft ? 2 : K.tough.more ? 4 : 3) : Math.ceil(L * (soft ? 0.4 : K.tough.more ? 0.75 : d.need)); D.slots = []; o.tries += D.hit ? 1 : 2; D.hit0 = D.hit; D.hit = 0;
+    var D = o.D, d = D.d; if (D.teach) { D.teach = 0; D.slots = []; D.hold = 0; if (D.good) { cheer(K); K.candles(1); K.pop(K.cx() - 22, -22, 'PASSED ON!', 50, '#ffe27a'); } phase(D, 'stare'); D.wait = 2; return; }
+    var soft = K.tough.soft, need = d.k === 'copy' ? (soft ? 2 : K.tough.more ? 4 : 3) : Math.ceil(L * (soft ? 0.4 : K.tough.more ? 0.75 : d.need)); D.slots = []; o.tries += D.hit ? 1 : 2; D.hit0 = D.hit; D.hit = 0;
     if (!o.own && D.good < need && D.hit0 && o.tries >= (soft ? 1 : K.tough.more ? 3 : 2)) { o.stat.again++; o.px = D.px0; o.tries = 0; return hisTime(o, K); }   /* he tries, and the beat is not his: so they take his */
     if (D.good >= need || o.tries >= 3 || o.own) {
-      var full = D.good === L; if (o.own) praise(o, K, full); else if (full) { K.candles(1); K.pop(K.cx() - 16, -22, 'PERFECT!', 50, '#ffe27a'); o.flash = 30; } o.flock = Math.max(o.flock, d.count[D.i]); if (d.k === 'copy') o.show = Math.min(12, d.count[D.i]); o.birds.forEach(function (b) { if (b.i < o.show && !b.here) comeIn(o, b, K); });
+      var full = D.good === L; if (o.own) praise(o, K, full); else if (full) { K.candles(1); K.pop(K.cx() - 16, -22, 'PERFECT!', 50, '#ffe27a'); o.flash = 30; } o.flock = Math.max(o.flock, d.count[D.i]); if (d.k === 'copy') o.show = Math.min(12, d.count[D.i]); o.birds.forEach(function (b) { if (b.i < o.show && (!b.here || b.fly && b.fly.gone)) comeIn(o, b, K); });
       cheer(K); o.day = Math.max(o.day, d.day[0] + (d.day[1] - d.day[0]) * (D.i + 1) / d.list.length);
       if (d.k === 'sun') { D.i++; o.tries = 0; if (D.i >= d.list.length) { phase(D, 'hush'); o.birds.forEach(function (b) { b.a = null; }); return; } line(o); if (D.i === d.list.length - 1) { phase(D, 'stare'); D.wait = 2; return; } call(o); return; }
       o.px = d.k === 'copy' ? D.px0 + STEP * (d.list[D.i].match(/R/g) || []).length : o.px; line(o); phase(D, 'march'); if (d.k === 'copy' && D.i === 2) K.now('WARDEN GRACE', 'Next: the wings, with JUMP. It means: look at my wings. They are simple birds.', 3.2); return;
     }
+    if (!soft && d.k !== 'wave' && D.hit0) stray(o, K, K.tough.more ? 3 : 2);
     o.stat.again++; o.px = D.px0; phase(D, 'stare'); D.wait = 2 + (D.f / D.bf | 0) % 2;
+  }
+  /* Medium and Hard: when a phrase goes wrong a few of them wander off. With the next one that is right they are all back */
+  function stray(o, K, n) {
+    var L = o.birds.filter(function (b) { return b.here && !b.fly && b.i > 0; }).slice(-n); if (!L.length) return; o.flock = Math.max(2, o.flock - L.length); L.forEach(function (b, k) { b.a = null; b.fly = { gone: true, t: -8 - k * 14, vx: 1.7 + k * 0.2, vy: 0.5 }; }); K.pop(L[0].x - 6, -46, '-' + L.length, 60, '#ffb3c4'); K.tone(500, 0.3, { type: 'triangle', slide: 260, vol: 0.05 });
   }
   function leads(o, K, m) {
     var D = o.D, r = Math.round(D.f / D.bf) * D.bf, off = D.f - r; D.idle = 0; o.km = { m: m, t: 0 }; if (!o.own && Math.abs(off) > D.win) { note(K, m, 'pluck', 0.03); if (++o.late >= (K.tough.soft ? 2 : 3)) hisTime(o, K); else return; }
@@ -642,7 +650,7 @@
     if (d.k === 'wave') {
       if (D.ph === 'wave' || D.ph === 'stare') { x = K.X(o.px + 5); i = FL - 52; var z2 = a < 0.15 ? 1 : 0, c2 = o.km && o.km.t < 12 ? '#fff6c0' : '#ffd052'; [[-13, -12, 8, 2], [-13, -12, 2, 8], [5, -12, 8, 2], [11, -12, 2, 8], [-13, 10, 8, 2], [-13, 4, 2, 8], [5, 10, 8, 2], [11, 4, 2, 8]].forEach(function (q) { P.R('#160f2c', x + q[0] * (1 + z2 * 0.12) - 1, i + q[1] * (1 + z2 * 0.12) - 1, q[2] + 2, q[3] + 2); }); [[-13, -12, 8, 2], [-13, -12, 2, 8], [5, -12, 8, 2], [11, -12, 2, 8], [-13, 10, 8, 2], [-13, 4, 2, 8], [5, 10, 8, 2], [11, 4, 2, 8]].forEach(function (q) { P.R(c2, x + q[0] * (1 + z2 * 0.12), i + q[1] * (1 + z2 * 0.12), q[2], q[3]); }); }
       if (D.ph === 'wave') D.slots.forEach(function (q) { var c = q.n - (at / bf); if (c > 5.2 || c < -0.9 || q.done && c < 0) return; var f = Math.floor(c), u = c - f, hx = K.X(o.px + 5) + (c > 0 ? c : 0) * 36, hy = FL - 52 - Math.sin(u * Math.PI) * 12; if (q.done > 0) return; icon(K, P, q.m, hx, hy, q.done); });
-      lab(D.ph === 'wave' ? D.hold ? 'THEY WAIT FOR YOU' : 'PASS IT ON' : D.ph === 'turn' ? 'YOUR BEAT' : D.ph === 'march' ? 'EVERYBODY' : D.ph === 'in' ? 'THE WAVE' : '...', D.hold || D.ph === 'turn' ? '#ffe27a' : '#ffffff', y - 5); shrimp(P, mx + (n % 2 ? 60 - a * 120 : -60 + a * 120), y - 8 - hop, a > 0.1);
+      lab(D.ph === 'wave' ? D.hold ? D.teach ? 'IT IS AT YOU: PASS IT ON' : 'THEY WAIT FOR YOU' : D.teach ? 'HERE IT COMES' : 'PASS IT ON' : D.ph === 'turn' ? 'YOUR BEAT' : D.ph === 'march' ? 'EVERYBODY' : D.ph === 'in' ? 'THE WAVE' : '...', D.hold || D.ph === 'turn' ? '#ffe27a' : '#ffffff', y - 5); shrimp(P, mx + (n % 2 ? 60 - a * 120 : -60 + a * 120), y - 8 - hop, a > 0.1);
     }
     if (d.k === 'lead') { lab(o.own ? 'YOUR BEAT' : 'YOU LEAD', '#ffe27a', y - 8); for (i = 0; i < 12; i++) { x = mx - 66 + i * 12; P.R('#160f2c', x - 1, y + 7, 9, 9); P.R(i < D.n ? '#ff8aa4' : '#5a4a7a', x, y + 8, 7, 7); if (i < D.n) P.R('#ffd0d8', x + 1, y + 9, 3, 2); } shrimp(P, mx + (n % 2 ? 60 - a * 120 : -60 + a * 120), y - 12 - hop, a > 0.1); if (D.idle > 3 && D.ph === 'lead') icon(K, P, 'RUDJ'[n % 4], K.X(K.cx()), FL - 56 - hop * 0.6, 0); }
     if (D.ph === 'hush') { var z = Math.sin(t / 8) * 3; icon(K, P, 'J', K.X(K.cx()), FL - 60 + z, 1); lab('NOW', '#ffe27a', y + 18); }

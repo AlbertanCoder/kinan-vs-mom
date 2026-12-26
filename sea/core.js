@@ -428,14 +428,14 @@
         X.disc('#5a3212', x, y, r + 1); X.disc('#ffc24a', x, y, r); X.oval('#fff3d0', x, y + r * 0.45, r * 0.8, r * 0.5); for (let i = 0; i < 4; i++) X.R('#d98a1a', x - r * 0.6 + i * r * 0.4, y - r * 0.55 + (i % 2), 2, 1); const e = Math.max(2, r * 0.36), sx = x + f * r * 0.42; X.disc('#ffffff', sx, y - r * 0.15, e); X.R('#1b1220', sx + (f > 0 ? 0 : -1), y - r * 0.15 - 1, 2, 2); X.R('#c0603a', x + f * (r - 1), y + r * 0.3, 2, 2); const w = Math.floor(o.t / 5) % 2; X.R('#e0a030', x - f * (r + 2) - 1, y - 2 + w, 3, 4);
       }
     },
-    /* a crab: he walks sideways and pinches; land on him and he is gone in the sand, and comes up again */
+    /* a crab: he walks sideways and pinches (blue ones do; the red one with the chair never does); land on him and he is gone in the sand, and comes up again */
     crab: {
       tick(S, o, P, q, cx) {
         o.t++; if (o.dig > 0) { o.dig--; if (o.dig === 1) for (let i = 0; i < 5; i++) B.part(o.x, o.y - 2, { vx: (Math.random() - 0.5) * 2, vy: -1, life: 16, size: 1, color: '#ecd096' }); return; }
         if (o.t % 150 < 110) o.x += o.vx; if (Math.abs(o.x - o.ox) > o.run) o.vx = -Math.sign(o.x - o.ox) * Math.abs(o.vx); if (P.dead || q.ride) return; const box = { x: o.x - 8, y: o.y - 9, w: 16, h: 9 };
         if (!B.overlap(P, box)) return; if (P.vy > 0.3 && P.y + P.h < o.y - 1) { o.dig = 200; P.vy = q.in ? -2.6 : -5.6; q.vy = q.oy = P.vy; P.onGround = false; P.cuttable = false; B.SFX.pop(); B.pop(o.x - 12, o.y - 22, 'HE DUG IN!', 34, '#ffd9a0'); for (let i = 0; i < 9; i++) B.part(o.x, o.y - 2, { vx: (Math.random() - 0.5) * 3, vy: -1.4 * Math.random(), life: 20, size: 2, color: '#ecd096' }); } else B.hurt({ x: o.x, y: o.y }); void cx;
       },
-      draw(o, x, X) { if (o.dig > 0) { const u = o.dig < 24 ? 1 : 0; X.R('#cfa566', x - 6, o.y - 2, 12, 2); if (u || o.dig % 70 < 30) { X.R('#1b1220', x - 3, o.y - 5, 2, 3); X.R('#1b1220', x + 2, o.y - 5, 2, 3); X.R('#ffffff', x - 3, o.y - 5, 1, 1); X.R('#ffffff', x + 2, o.y - 5, 1, 1); } return; } crabPic(X, x, o.y, o.t, o.t % 150 < 110, '#ff6a4a'); }
+      draw(o, x, X) { if (o.dig > 0) { const u = o.dig < 24 ? 1 : 0; X.R('#cfa566', x - 6, o.y - 2, 12, 2); if (u || o.dig % 70 < 30) { X.R('#1b1220', x - 3, o.y - 5, 2, 3); X.R('#1b1220', x + 2, o.y - 5, 2, 3); X.R('#ffffff', x - 3, o.y - 5, 1, 1); X.R('#ffffff', x + 2, o.y - 5, 1, 1); } return; } crabPic(X, x, o.y, o.t, o.t % 150 < 110, '#5a86f0'); }
     }
   };
   function crabPic(X, x, y, t, walk, c, s) {   /* a crab from the front, his feet at y. s: how big (1) */
@@ -676,7 +676,8 @@
     current(c0, r0, c1, r1, dx, dy) { const s = { x0: c0 * T, y0: r0 * T, x1: (c1 + 1) * T, y1: (r1 + 1) * T, dx: dx, dy: dy || 0, on: true, fish: true }; K.S.streams.push(s); return s; },
     air: () => air(), bigBubble(x, y) { K.S.air.push({ x: x, y: y, x0: x, t: 0, r: 2 }); }, drawBubble: (x, y, r) => bigBubble(pen(), x, y, r, K.S.t), splash(x, v, big) { const b = bodyAtX(K.S, x); if (b) splash(b, x, b.y0, v || 4, big); }, dent(x, f, r) { const b = bodyAtX(K.S, x); if (b) dent(b, x, f, r); },
     tile: (c, r) => (kitS ? kitS.get(c, r) : B.tileAt(c, r)), solid: (c, r) => { const t = K.tile(c, r); return t >= 1 && t <= 6; }, set: (c, r, t) => (kitS ? kitS.set(c, r, t) : B.setTile(c, r, t)), wall(c, r0, r1, on) { for (let r = r0; r <= r1; r++) K.set(c, r, on ? 5 : 0); },
-    hurt: (from) => B.hurt(from), candles(n, x, y) { B.addCandle(n); B.SFX.candle(); B.pop(x == null ? B.P.x : x, (y == null ? B.P.y : y) - 12, '+' + n, 40, null, true); }, prize: (kind, x, y) => B.prize(kind, x, y),
+    hurt: (from) => B.hurt(from), sting() { if (B.tough().more && !B.L.noHurt) B.sting(); },   /* (only on Hard: what went wrong costs a heart) */
+    candles(n, x, y) { B.addCandle(n); B.SFX.candle(); B.pop(x == null ? B.P.x : x, (y == null ? B.P.y : y) - 12, '+' + n, 40, null, true); }, prize: (kind, x, y) => B.prize(kind, x, y),
     say: (who, text, secs2, last) => B.say(who, text, secs2, last), now: (who, text, secs2) => B.now(who, text, secs2), signs: () => B.signs(), toast: (h, ms) => B.toast(h, ms), pop: (x, y, s, n, c) => B.pop(x, y, s, n || 50, c || '#eafffb'), sparks: (x, y, n, c) => B.sparks(x, y, n || 8, c), part: (x, y, o) => B.part(x, y, o), tone: (f, d, o) => B.AudioSys.tone(f, d, o), noise: (d, o) => B.AudioSys.noise(d, o), haptic: (n) => B.haptic(n),
     school(x, y, kind, n, run) { const s = school(x, y, kind, n, run || 40); K.S.schools.push(s); return s; }, bodies: () => K.S.bodies, once(key) { const s = K.S.said; if (s[key]) return false; s[key] = true; return true; }, key: (phone, board) => (B.touchFirst() ? phone : board)
   };

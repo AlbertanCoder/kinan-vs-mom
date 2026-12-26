@@ -105,7 +105,7 @@
     again: function (o, K) { if (o.turn) { o.k = (o.turn.to + 8) % 4; o.corner = o.turn.corner; o.turn = null; this.settle(o, K); } if (o.freed && !o.done) { o.freed = 0; o.sw = null; o.jam = false; if (o.k === 0) { o.k = 1; o.corner = 'BR'; } this.settle(o, K); } o.warn = 0; o.wait = 0; },
     state: function (o) {
       var W = function (x, y) { var p = toWorld({ ang: o.k * Q }, x, y); return [+(p[0] / T - 0.5).toFixed(1), +(p[1] / T - 0.5).toFixed(1)]; }, at = {}, n; for (n in DOOR) at[n] = W((DOOR[n][0] + DOOR[n][2] + 1) * 8 - H, (DOOR[n][1] + DOOR[n][3] + 1) * 8 - H); for (n = 0; n < 9; n++) at[LET[n]] = W(mid(n)[0], mid(n)[1]); at.pin = W(PIN[0], PIN[1]); at.bolt = W(BOLT[0], BOLT[1]); at.helm = W(HELM[0], HELM[1]);
-      return { k: o.k, corner: o.corner, turning: !!o.turn, warn: o.warn, room: o.room >= 0 ? LET[o.room] : '', inside: o.inside, need: o.room >= 0 ? need(o, LET[o.room]) : 0, rolls: o.rolls, freed: o.freed, done: o.done, push: o.sw ? { dir: o.sw.dir, n: o.sw.n, len: o.sw.len, ask: o.sw.ask } : null, knock: o.knock, bc: o.open.bc !== false, hatch: o.open.hatch !== false, sky: o.open.sky !== false, geyser: o.geyser, at: at, air: LET.split('').map(function (l, i) { return airOf(i, o.k, o.open); }).join('') };
+      return { k: o.k, corner: o.corner, turning: !!o.turn, warn: o.warn, room: o.room >= 0 ? LET[o.room] : '', inside: o.inside, way: !o.inside && !o.rolls && !o.done && o.look > 420, need: o.room >= 0 ? need(o, LET[o.room]) : 0, rolls: o.rolls, freed: o.freed, done: o.done, push: o.sw ? { dir: o.sw.dir, n: o.sw.n, len: o.sw.len, ask: o.sw.ask } : null, knock: o.knock, bc: o.open.bc !== false, hatch: o.open.hatch !== false, sky: o.open.sky !== false, geyser: o.geyser, at: at, air: LET.split('').map(function (l, i) { return airOf(i, o.k, o.open); }).join('') };
     }
   });
   /* the lowest corner when she has turned out of quarter p into quarter q */
@@ -140,17 +140,18 @@
   function SAY(o, room, secs, wait, f) { o.words.push({ room: room, n: secs, until: o.t + wait * 60, f: f }); }
   function WORDS(o, K, l) {
     if (l) o.last = l; if (o.mute > 0) { o.mute--; return; } while (o.words.length) { var w = o.words.shift(); if (w.until < o.t || w.room && w.room !== o.last) continue; w.f(); o.mute = Math.round(w.n * 60) + 12; return; }
-    if (o.inside || o.rolls) return; var c = K.cx() / T; for (var i = 0; i < BEACH.length; i++) if (c > BEACH[i][0] && !o.been['say' + i]) { o.been['say' + i] = 1; BEACH[i][2](K); o.mute = BEACH[i][1] * 60; return; }
+    if (o.inside || o.rolls) return; var c = K.cx() / T, r = K.cy() / T; for (var i = 0; i < BEACH.length; i++) if (c > BEACH[i][0] && r > (BEACH[i][3] || -99) && !o.been['say' + i]) { o.been['say' + i] = 1; BEACH[i][2](K); o.mute = BEACH[i][1] * 60; return; }
   }
   /* on the way down: from which column on, how long, the words. The bell comes first: that one he has to know */
   var BEACH = [
+    [33, 5.6, function (K) { K.say('KINAN', 'The lights are on!', 1.8); K.say('ZOE', 'I changed the batteries. I like to read down there.', 2.6); }, -15],
     [24, 6.2, function (K) { K.now('ZOE', 'A bell rings before she rolls. Then let go of everything. She takes you with her.'); }],
     [6, 10.4, function (K) { K.say('KINAN', 'Good morning, Zoe! What is down there?'); K.say('ZOE', 'Good morning. Half a ship. The good half. She is empty and clean, and she never lies still.'); }],
     [12, 7.8, function (K) { K.say('ZOE', 'The swell rolls her over, a quarter turn at a time. Then the floor is a wall, and the wall is the ceiling.'); }],
     [14, 8.6, function (K) { K.say('KINAN', 'And where is the air?'); K.say('ZOE', 'On top. Always on top. You can turn a ship round. You cannot turn air round.'); }]
   ];
   function enter(o, K, l) {
-    if (l === 'h') { o.words = []; SAY(o, 'h', 6.6, 4, function () { K.say('KINAN', 'The lights are on!', 1.8); K.say('ZOE', 'I changed the batteries. I like to read down there.', 2.6); }); }
+    if (l === 'h') { o.words = []; o.mute = 0; SAY(o, 'h', 5.3, 4, function () { K.now('ZOE', 'That crate is on the door. Wait. A bell rings, and she rolls over. She takes you with her.', 3.4); }); }
     if (l === 'i') { SAY(o, 'i', 6.4, 5, function () { K.say('KINAN', 'Everything in here is upside down.', 2); K.say('ZOE', 'No. YOU are the right way up. It happens.', 2.4); }); SAY(o, '', 6.8, 14, function () { K.say('ZOE', 'I drew you a plan. The red dot is you. The star is the bridge: that is where we want to go.', 3); }); }
     if (l === 'f') SAY(o, 'f', 8.2, 9, function () { K.say('KINAN', 'There is a piano on the other side. It is on the door.', 2.2); K.say('ZOE', 'It is a piano. It goes where it likes. Downstairs.', 2.6); });
     if (l === 'e') { SAY(o, 'e', 9, 9, function () { K.say('KINAN', 'Good morning, grouper.', 1.8); K.say('GROUPER', '...', 1.6); K.say('ZOE', 'He has not moved since I was six. The ship goes round him.', 2.6); }); SAY(o, 'e', 3, 14, function () { K.say('MOM', 'Is that fish sitting in my CHAIR?', 2.2); }); }
@@ -183,7 +184,6 @@
     var n = l && !o.freed ? need(o, l) : 0, big = l === 'a' && !o.freed; if (!o.turn && !(o.warn > 0) && l && !K.q.ride && !P.dead) {
       if (n) { if (++o.wait > (l === 'h' ? (o.rolls ? 90 : 230) : l === 'f' && !o.fSaid ? 150 : big && o.t - (o.been[l] || 0) < 300 ? 130 : 70)) { if (l === 'f') o.fSaid = true; ring(o, K, n, big); } }
       else if (big && ++o.idle > [760, 340, 230][L]) { o.idle = 0; ring(o, K, o.k >= 3 ? -1 : 1, true); } }
-    if (l === 'h' && !o.rolls && o.t - o.been.h > 60 && K.once('wreck-crate')) SAY(o, 'h', 5.3, 4, function () { K.now('ZOE', 'That crate is on the door. It is always on the door. Wait for the bell.', 3); });
     if (o.warn > 0) { if (--o.warn === 64 || o.warn === 32) K.snd.bell(392); if (o.warn % 12 === 0) o.shake = Math.max(o.shake, 2); o.swingV += Math.sin(o.warn / 5) * 0.006; if (o.warn === 0) roll(o, K, o.warnDir, o.warnHalf); }
     /* the lamps hang down, whatever she does */
     o.swingV += -o.swing * 0.012 + (o.turn ? o.turn.dir * 0.0022 : 0); o.swingV *= 0.975; o.swing += o.swingV;
@@ -208,7 +208,7 @@
   }
   function after(o, K, t) {
     if (!o.inside && !t.who) return; for (var i = 0; i < 12; i++) K.bubble(K.cx() + (i % 6 - 3) * 6, K.cy() + (i % 5 - 2) * 6, 1, 0, -0.6);
-    if (o.rolls === 1) { o.words = []; SAY(o, 'h', 3.2, 3, function () { K.say('KINAN', 'The floor was over THERE a moment ago.', 2.2); }); SAY(o, 'h', 5.4, 8, function () { K.say('ZOE', 'Now it is a wall. Say thank you and swim on. The crate is off the door.', 3); }); }
+    if (o.rolls === 1) { o.words = []; SAY(o, 'h', 3.2, 3, function () { K.say('KINAN', 'The floor was over THERE a moment ago.', 2.2); }); SAY(o, 'h', 5.8, 8, function () { K.say('ZOE', 'Now it is a wall. And the air is on top again. Always on top! Swim on, the crate is off the door.', 3.4); }); }
     if (o.rolls === 2 && o.room === 5) SAY(o, 'f', 4, 4, function () { K.say('KINAN', 'Even the piano plays when it falls. It plays badly.', 2.4); });
     if (o.room === 1 && o.k === 3 && K.once('wreck-dad')) SAY(o, 'b', 4.4, 5, function () { K.say('KINAN', 'That trunk goes to and fro like Dad in front of the fridge.', 2.6); });
     if (t.top) { o.done = 1; o.sw = null; }
@@ -329,6 +329,12 @@
     var t = o.turn, a = spot(o, n, o.corner), b, f, i; if (!t) return a; if (n === 'trunk' && t.jam) { a = [-56, -56]; b = [56, -56]; f = K.clamp((t.t / t.n - 0.36) / 0.36, 0, 1); } else if (t.each) { i = Math.floor(t.u); var z = t.from + t.dir * i; if (i) a = spot(o, n, LOW(z - t.dir, z)); b = spot(o, n, LOW(z, z + t.dir)); f = K.clamp((t.u - i - 0.4) / 0.45, 0, 1); } else { b = spot(o, n, t.corner); f = K.clamp((t.t / t.n - t.s0) / (t.s1 - t.s0), 0, 1); }
     f *= f; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
   }
+  /* the rooms he is not in are dim: so he sees at once which one is his, and where it goes on */
+  function DIM(o, K) {
+    var g = K.ctx, i, d = o.dim, in_ = o.inside || o.turn && o.turn.who, r = o.turn ? o.turn.room : o.room, C = [[-H + 56, -H], [H - 56, -H], [H, -H + 56], [H, H - 56], [H - 56, H], [-H + 56, H], [-H, H - 56], [-H, -H + 56]]; if (!d) d = o.dim = [0, 0, 0, 0, 0, 0, 0, 0, 0]; if (r >= 0) o.dimR = r; if (o.done || !in_) o.dimR = -1;
+    if (o.dimT !== o.t) { o.dimT = o.t; for (i = 0; i < 9; i++) d[i] += ((in_ && !o.done && o.dimR >= 0 && i !== o.dimR ? 0.46 : 0) - d[i]) * 0.07; }
+    g.save(); g.translate(Math.round(CX - K.camX), Math.round(CY)); g.rotate(o.ang); g.beginPath(); C.forEach(function (q) { g.lineTo(q[0], q[1]); }); g.clip(); for (i = 0; i < 9; i++) if (d[i] > 0.02) { var m = mid(i); g.fillStyle = 'rgba(10,8,34,' + d[i].toFixed(3) + ')'; g.fillRect(m[0] - STEP / 2, m[1] - STEP / 2, STEP, STEP); } g.restore();
+  }
   function WALLS(o, K) {
     var P = K.pen, g = K.ctx, i, n; if (o.face < 0.98) {
       LAMPS(o, K); GROUPER(o, K);
@@ -337,7 +343,7 @@
       WHEELS(o, K); HELMPIC(o, K); PINS(o, K);
       o.candles.forEach(function (q) { if (q.got) return; var w = toWorld(o, q.x, q.y); if (!K.seen(w[0] - 8, 16)) return; var x = K.X(w[0]), y = Math.round(w[1] + Math.sin(o.t / 24 + q.x) * 1.5), fl = Math.floor(o.t / 9 + q.x) % 3; if (!K.lite) P.glow('#ffd27a', x, y - 5, 12, 0.35); P.R(INK, x - 3, y - 3, 7, 10); P.R('#fff4e2', x - 2, y - 2, 5, 8); P.R('#ff7a9a', x - 2, y, 5, 2); P.R('#ff7a9a', x - 2, y + 4, 5, 1); P.R('#ffb84a', x - 1, y - 7, 3, 4); P.R('#fff6c8', x, y - 6 - (fl === 1 ? 1 : 0), 1, 3); });
     }
-    turned(o, K, steelPic(K)); HATCHES(o, K); void i; void g;
+    DIM(o, K); turned(o, K, steelPic(K)); HATCHES(o, K); void i; void g;
   }
   /* the two hatches: the round one of the galley, and the big one over the bridge */
   function HATCHES(o, K) {
@@ -414,7 +420,13 @@
     if (!o.inside && !o.done) { var z = toWorld(o, 0, H - 4); g.globalAlpha = 0.6 + Math.sin(o.t / 14) * 0.3; if (K.seen(z[0] - 60, 120)) K.pen.glow('#ffe08a', z[0] - K.camX - 20, z[1], 46, 0.5); g.globalAlpha = 1; }
   }
   /* before a roll: which way she will go, big and slow, and the bell itself */
+  function WAYIN(o, K) {
+    if (o.inside || o.rolls || o.done) return; var c = K.cx() / T; if (o.wayT !== o.t) { o.wayT = o.t; o.look = c > 25 && c < 80 ? (o.look || 0) + 1 : 0; } if (!(o.look > 420)) return;
+    var P = K.pen, a = Math.min(1, (o.look - 420) / 30), x = 37 * T - K.camX + Math.sin(o.t / 7) * 5, y = -8.5 * T, far = y > K.camY + K.H - 34, q; if (far) { x = K.X(37 * T); y = K.camY + K.H * 0.6 + Math.sin(o.t / 7) * 5; }
+    q = function (l) { return l.map(function (v, i) { return far ? (i % 2 ? y + l[i - 1] : x - l[i + 1]) : (i % 2 ? y + v : x + v); }); }; K.ctx.save(); K.ctx.globalAlpha = a; P.poly(INK, q([-17, -8, 1, -8, 1, -17, 21, 0, 1, 17, 1, 8, -17, 8])); P.poly('#ffd24a', q([-15, -6, 3, -6, 3, -12, 17, 0, 3, 12, 3, 6, -15, 6])); K.ctx.restore();
+  }
   function OVER(o, K) {
+    WAYIN(o, K);
     var P = K.pen, a = o.turn ? 1 - o.turn.t / 50 : o.warn > 0 ? Math.min(1, (WARN - o.warn) / 12) : 0, dir = o.turn ? o.turn.dir : o.warnDir; if (!(a > 0) || !o.inside && !(o.turn && o.turn.who)) return; var g = K.ctx, x = K.cx() - K.camX, y = K.cy(), R = 40, n = 14, b = o.t / 10 * dir; g.save(); g.globalAlpha = a; for (var s = 0; s < 2; s++) { for (var i = 0; i < n; i++) { var w = b % 0.35 + s * Math.PI + dir * i / n * 2.1 - 0.4; P.disc(s < 0 ? INK : 'rgba(28,20,40,.7)', x + Math.cos(w) * R, y + Math.sin(w) * R, 3); } for (i = 0; i < n; i++) { w = b % 0.35 + s * Math.PI + dir * i / n * 2.1 - 0.4; P.disc('#ffd24a', x + Math.cos(w) * R, y + Math.sin(w) * R, 2); } w += dir * 0.12; var hx = x + Math.cos(w) * R, hy = y + Math.sin(w) * R, tx = -Math.sin(w) * dir, ty = Math.cos(w) * dir; P.poly(INK, [hx + tx * 10, hy + ty * 10, hx - ty * 9 - tx * 3, hy + tx * 9 - ty * 3, hx + ty * 9 - tx * 3, hy - tx * 9 - ty * 3]); P.poly('#ffd24a', [hx + tx * 7, hy + ty * 7, hx - ty * 6 - tx * 2, hy + tx * 6 - ty * 2, hx + ty * 6 - tx * 2, hy - tx * 6 - ty * 2]); }
     g.restore(); if (o.turn && o.turn.who) K.drawBubble(x, y, 16 + Math.sin(o.t / 8)); else if (o.warn > 0) { var r = Math.sin(o.warn / 3) * 0.5; P.poly('#ffd24a', [x - 7 + r * 6, y - 26, x - 4, y - 36, x + 4, y - 36, x + 7 + r * 6, y - 26]); P.disc('#ffd24a', x, y - 36, 4); P.disc(INK, x - r * 8, y - 25, 2); }
   }
@@ -469,7 +481,7 @@
       reef(22, -24, 60, function (P) { A.stag(P, 8, 2, 30, '#ffb35a'); A.barrel(P, 36, 26, 20, 24, '#b8604a'); A.fan(P, 58, 44, 44, '#e85a8a', -4); }),
       reef(27, -21, 100, function (P) { A.table(P, 8, 0, 40, '#d8925a'); A.brain(P, 46, 0, 13, '#8ac85a'); A.tubes(P, 78, 0, 34, '#8a7ae0', 5); A.star(P, 60, -3); A.stag(P, 100, 0, 28, '#ff8a6a'); }),
       /* an arrow of white stones, and Zoe's sign */
-      { at: [31, -21], w: 48, h: 1, m: [6, 40, 6, 2], in: 'mid', paint: function (P) { P.R(INK, 20, -34, 4, 35); P.R('#b0764a', 21, -34, 2, 34); P.R(INK, 0, -38, 44, 18); P.R('#fff4e2', 1, -37, 42, 16); P.text('SHIP', 5, -33, '#2f5a8a', 1); P.poly('#d8382c', [31, -34, 40, -29, 31, -24]); } },
+      { at: [31, -21], w: 48, h: 1, m: [6, 40, 6, 2], in: 'mid', paint: function (P) { P.R(INK, 20, -34, 4, 35); P.R('#b0764a', 21, -34, 2, 34); P.R(INK, 0, -38, 44, 18); P.R('#fff4e2', 1, -37, 42, 16); P.text('SHIP', 5, -33, '#2f5a8a', 1); P.poly('#d8382c', [31, -31, 41, -31, 36, -23]); P.R('#d8382c', 34, -35, 4, 5); } },
       reef(36, 0, 60, function (P) { A.rock(P, 10, 4, 30, 18, '#5f8aa0'); A.fan(P, 24, 10, 38, '#ff7a9a', 5); }),
       reef(47, 11, 320, function (P) { A.brain(P, 20, 36, 15, '#e0a24a'); A.tubes(P, 54, 46, 26, '#ff7ab0', 5); A.fan(P, 100, 50, 34, '#a25ad8', 3); A.conch(P, 134, 50); A.stag(P, 214, 50, 26, '#ffb35a'); A.brain(P, 262, 42, 13, '#8ac85a'); A.tubes(P, 296, 34, 24, '#6ad8b0', 4); }),
       reef(74, 0, 80, function (P) { A.tubes(P, 14, 6, 34, '#ffb04a', 4); A.brain(P, 40, -28, 12, '#e87ab0'); }),
