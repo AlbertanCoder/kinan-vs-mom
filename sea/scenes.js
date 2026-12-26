@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   const SEA = root.KV_SEA; if (!SEA) return;
-  const INK = '#1b2440';
+  const hash = (a, b) => { let n = (a * 374761393 + b * 668265263) | 0; n = (n ^ (n >>> 13)) * 1274126177; return ((n ^ (n >>> 16)) >>> 0); };
   const A = {
     /* a fair-weather cloud: flat below, heaped above. w: how wide */
     cloud(P, x, y, w, c, s) { c = c || '#ffffff'; s = s || P.mix(c, '#8fc4e6', 0.42); const h = w * 0.2; const q = [[0.16, 0.5, 0.17], [0.36, 0.95, 0.24], [0.58, 0.72, 0.22], [0.8, 0.42, 0.16]]; for (const [a, b, r] of q) P.oval(s, x + w * a, y - h * b * 0.5 + 2, w * r, h * b * 0.72 + 2); P.R(s, x + 2, y - 1, w - 4, 4); for (const [a, b, r] of q) P.oval(c, x + w * a - 1, y - h * b * 0.5 - 1, w * r - 1, h * b * 0.72); P.R(c, x + 5, y - 3, w - 12, 3); },
@@ -73,8 +73,22 @@
       };
     }
   };
+  /* a block of a harbour wall: big pale coral stones in courses, paving on top, weed where it is wet */
+  A.stones = (P, tx, ty, i, o) => {
+    o = o || {}; const C = i.wet ? o.wet || ['#a9c4bf', '#94b2ae', '#b8d0c8'] : o.dry || ['#f0dcb6', '#e4cb9e', '#ead3aa'], L = P.lit(C[0], -0.3), x0 = tx * 16, R = (c, x, y, w, h) => { const a = Math.max(0, x), z = Math.min(16, x + w); if (z > a) P.R(c, a, y, z - a, h); };
+    P.R(L, 0, 0, 16, 16); for (let k = 0; k < 2; k++) { const row = ty * 2 + k, w = 24, s = ((row % 2 + 2) % 2) * 12; for (let n = Math.floor((x0 - s) / w); n * w + s < x0 + 16; n++) { const x = n * w + s - x0, h = hash(n, row), c = C[h % 3]; R(c, x + 1, k * 8 + 1, w - 1, 7); R(P.lit(c, 0.3), x + 1, k * 8 + 1, w - 1, 1); R(P.lit(c, -0.12), x + 1, k * 8 + 7, w - 1, 1); if (h % 4 === 0) R(P.lit(c, -0.16), x + 5 + h % 9, k * 8 + 4, 3, 1); if (i.wet && h % 3 === 0) { R('#5fae8a', x + 3 + h % 12, k * 8 + 1, 5, 2); R('#4a9276', x + 4 + h % 12, k * 8 + 3, 2, 2); } } }
+    if (i.u) { P.R(P.lit(C[0], -0.36), 0, 5, 16, 1); P.R(i.wet ? '#dcefe4' : '#fbeed2', 0, 0, 16, 5); P.R('#ffffff', 0, 0, 16, 1); P.R(P.lit(C[1], -0.1), 0, 4, 16, 1); if (tx % 2) P.R(P.lit(C[1], -0.2), 0, 1, 1, 4); }
+    if (i.l) P.R(P.lit(C[0], 0.35), 0, 0, 1, 16); if (i.r) P.R(P.lit(C[0], -0.34), 15, 0, 1, 16); if (i.d) { P.R(P.lit(C[0], -0.4), 0, 14, 16, 2); if (i.wet) for (let x = 0; x < 16; x += 5) P.R('#5fae8a', x, 13, 2, 2 + hash(x, tx) % 2); } return true;
+  };
+  /* a block of old coral rock: pale, full of holes, a green coat on top */
+  A.limestone = (P, tx, ty, i, o) => {
+    o = o || {}; const c = o.c || (i.wet ? '#9db8ae' : '#d8c8a4'), D = P.lit(c, -0.3), g = o.top || (i.wet ? '#6fb48a' : '#e8dcb8'), h = hash(tx, ty); P.R(c, 0, 0, 16, 16); const q = [[2, 4, 4, 3], [9, 8, 5, 3], [5, 12, 3, 2], [12, 2, 3, 2]]; q.forEach(([x, y, w, hh], k) => { const s = hash(tx * 4 + k, ty); x = (x + s % 4); y = Math.min(12, y + (s >> 3) % 3); if (s % 5 === 0) return; P.R(D, x, y, Math.min(w, 16 - x), hh); P.R(P.lit(c, -0.5), x + 1, y, Math.min(w - 1, 15 - x), hh - 1); P.R(P.lit(c, 0.25), x, y + hh, Math.min(w, 16 - x), 1); });
+    if (i.u) { P.R(P.lit(g, -0.2), 0, 0, 16, 5); P.R(g, 0, 0, 16, 3); P.R(P.lit(g, 0.4), 0, 0, 16, 1); for (let x = 0; x < 16; x += 3) P.R(P.lit(g, -0.2), x, 5, 2, (h >> x) % 3); } if (i.d) { P.R(P.lit(c, -0.42), 0, 13, 16, 3); for (let x = 0; x < 16; x += 4) P.hole ? P.hole(x + h % 3, 15, 2, 1) : 0; } if (i.l) P.R(P.lit(c, 0.3), 0, 0, 1, 16); if (i.r) P.R(P.lit(c, -0.36), 14, 0, 2, 16); return true;
+  };
   const TAU = 6.2832;
   SEA.art = A;
+  /* a tile painter that paints the blocks inside these rects as harbour stone, and the rest as before */
+  SEA.mortar = (tile, rects, o) => (P, t, tx, ty, i) => { const r = t !== 7 && !i.slope && rects.find((q) => tx >= q[0] && tx <= q[2] && ty >= q[1] && ty <= q[3]); return r ? A[r[4] || 'stones'](P, tx, ty, i, o) : tile(P, t, tx, ty, i); };   /* a rect may name another painter: [c0, r0, c1, r1, 'limestone'] */
 
   /* ---- a plain good scene from a few words, for every place until its level paints a better one ------------------------------- */
   const PAL = {

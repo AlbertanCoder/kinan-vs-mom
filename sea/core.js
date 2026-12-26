@@ -103,14 +103,15 @@
     return { in: null, vx: 0, vy: 0, ox: 0, oy: 0, cx: 0, cy: 0, hx: 0, hy: 0, lean: 0, rel: 0, anim: 0, stroke: 0, want: 0, dash: 0, cd: 0, dx: 1, dy: 0, dashN: 0, d0: 0, hop: 0, tip: false, leap: false, breath: 1, under: 0, t: 0, ride: null, last: null, drip: 0, beat: 0, d: 0, surf: 0, ring: 0, dives: 0, breaths: 0, rides: 0 };
   }
   function open(def, s2, tw, w, up, set, get) {
-    s2.sea = { def: def, theme: def.theme, w: w, up: up, tw: tw, t: 0, bodies: [], pockets: [], vents: [], air: [], streams: [], grass: [], schools: [], folk: [], life: [], decks: [], things: [], toys: [], bubs: [], q: freshQ(), v0: { x: 0, y: 0 }, tide: null, camT: null, lead: 0, said: {}, set: set, get: get, opt: {}, push: [0, 0] };
+    s2.sea = { def: def, theme: def.theme, w: w, up: up, tw: tw, t: 0, bodies: [], pockets: [], vents: [], air: [], streams: [], grass: [], schools: [], folk: [], hide: [], life: [], decks: [], things: [], toys: [], bubs: [], q: freshQ(), v0: { x: 0, y: 0 }, tide: null, camT: null, lead: 0, said: {}, set: set, get: get, opt: {}, push: [0, 0] };
   }
   /* one area's `sea`; base: its first column in the level */
   function add(S, a, base) {
     const X = (c) => (base + c) * T;
-    for (const r of a.water || []) S.bodies.push({ x0: X(r[0]), x1: X(r[2] + 1), y0: r[1] * T + SURF, y1: (r[3] + 1) * T, tide: r[4] === 'tide', h: null, v: null });
+    for (const r of a.water || []) S.bodies.push({ x0: X(r[0]), x1: base + r[2] + 1 >= S.w - 12 ? (S.w + 40) * T : X(r[2] + 1), y0: r[1] * T + SURF, y1: (r[3] + 1) * T, tide: r[4] === 'tide', h: null, v: null });
     for (const r of a.air || []) S.pockets.push({ x0: X(r[0]), x1: X(r[2] + 1), y0: r[1] * T, y1: (r[3] + 1) * T - SURF });
     for (const v of a.bubbles || []) S.vents.push({ x: X(v[0]) + 8, y: (v[1] + 1) * T, every: v[2] || 260, t: v[3] || 60 });
+    for (const h of a.hide || []) S.hide.push([base + h[0], h[1], base + h[2], h[3]]);
     for (const f of a.folk || []) S.folk.push(Object.assign({ who: f[2], x: X(f[0]) + 8, y: (f[1] + 1) * T, name: ((self.KV_SEA.folk || {})[f[2]] || {}).name }, f[3] || {}));
     for (const c of a.currents || []) S.streams.push({ x0: X(c[0]), y0: c[1] * T, x1: X(c[2] + 1), y1: (c[3] + 1) * T, dx: c[4], dy: c[5] || 0, on: true, fish: c[6] !== 'plain' });
     for (const g of a.grass || []) S.grass.push({ x0: X(g[0]), x1: X(g[1] + 1), y: g[2] * T, h: g[3] || 14 });
@@ -225,7 +226,7 @@
 
   function move(left, right, hold) {
     const S = cur(), P = B.P, I = B.input, pad = B.padIn, q = S.q;
-    if (q.cd > 0) q.cd--; if (q.hop > 0) q.hop--; if (q.want > 0) q.want--; if (q.stroke > 0) q.stroke--; if (q.rush > 0) q.rush--;
+    if (q.cd > 0) q.cd--; if (q.hop > 0) q.hop--; if (q.wade > 0) q.wade--; if (q.want > 0) q.want--; if (q.stroke > 0) q.stroke--; if (q.rush > 0) q.rush--;
     if (P.dead) { if (q.in) { q.in = null; P.s2swim = false; } q.ride = null; return false; }
     const up = !!(I.up || pad.up), dn = !!(I.down || pad.down), cx = P.x + P.w / 2, cy = P.y + P.h / 2;
     q.hx = (right ? 1 : 0) - (left ? 1 : 0); q.hy = (dn ? 1 : 0) - (up ? 1 : 0);
@@ -234,7 +235,11 @@
     if (q.hop > 0 && P.vy < 0) return false;
     const b = wet(S, cx, cy + (q.in ? 5 : 1));
     if (!b) { if (q.in) getOut(S, q, P, q.dash > 0 && q.dy < 0 ? breachV(q) : null, q.dash > 0 && q.dy < 0 ? 'breach' : null); q.breath = 1; q.under = 0; return false; }
-    const surf = surfOver(S, b, cx, cy); if (!q.in) getIn(S, q, P, b, surf);
+    const surf = surfOver(S, b, cx, cy);
+    /* shallow water: his feet reach the sand and his head is out, so he walks (up a beach, down into the sea) */
+    const deep = surf === b.y0 && !(q.dash > 0) ? floorAt(cx, P.y + P.h - 5) : null;
+    if (deep != null && deep - surf < (q.in ? 13 : 16)) { if (!q.wade && S.v0.y > 1.1) { splash(b, cx, surf, S.v0.y, false); SND.in(S.v0.y * 0.7); } if (q.in) { q.in = null; q.cx = q.cy = 0; P.s2swim = false; q.lean = 0; P.vx = clamp(q.vx, -2.6, 2.6); P.vy = 1; } q.wade = 6; q.leap = q.tip = false; q.breath = 1; q.under = 0; if (P.onGround && Math.abs(P.vx) > 0.8 && S.t % 8 === 0) { dent(b, cx, 0.7, 6); for (let i = 0; i < 3; i++) B.part(cx - Math.sign(P.vx) * 4, surf, { vx: -P.vx * 0.2 + (Math.random() - 0.5), vy: -0.8 - Math.random() * 0.8, g: 0.14, life: 14, size: 1, color: '#eafffb' }); if (S.t % 24 === 0) B.AudioSys.noise(0.1, { filter: 'lowpass', freq: 1200, vol: 0.03 }); } return false; }
+    if (!q.in) getIn(S, q, P, b, surf);
     q.in = b; q.surf = surf; q.t++; P.s2swim = true;
     const d = q.d = cy - surf, near = d < 13; let tx = 0, ty = 0, kx = 0.12, ky = 0.045;
     /* KICK: the dolphin kick */
@@ -275,6 +280,8 @@
     breathe(S, q, P);
     return true;
   }
+  /* the ground under x, looking down from y (two blocks): its y, or null */
+  function floorAt(x, y) { const c = Math.floor(x / T); for (let r = Math.floor(y / T), n = r + 2; r <= n; r++) { const t = B.tileAt(c, r); if (B.isSlope(t)) { const h = B.slopeH(c, r, t, clamp(Math.floor(x - c * T), 0, T - 1)); if (h > 0) return (r + 1) * T - h; } else if (B.solid(c, r)) return r * T; } return null; }
   const breachV = (q) => -(FEEL.LEAP + (FEEL.BREACH - FEEL.LEAP) * clamp(q.d0 / 40, 0, 1));
   const roof = (P, cy) => { const y = Math.floor((P.y - 3) / T); void cy; return B.solid(Math.floor((P.x + 1) / T), y) || B.solid(Math.floor((P.x + P.w - 2) / T), y); };
   /* which way he lies */
@@ -456,9 +463,11 @@
   /* the original look: the place behind everything (index.html calls it as a backdrop: the sky is there already) */
   function backdrop() { const S = cur(); if (!S) return; const sc = SCENES[S.theme]; skin(); if (sc && sc.layers) strips(S, sc.layers, 'b' + S.theme + '_', 0); }
   function tile(t, tx, ty, x, y) {
-    const S = cur(), sc = S && SCENES[S.theme]; if (!sc || !sc.tile) return false; const f = (a, b) => B.solid(a, b) || B.isSlope(B.tileAt(a, b)), i = { u: !f(tx, ty - 1), d: ty < 14 && !f(tx, ty + 1), l: !f(tx - 1, ty), r: !f(tx + 1, ty), h: hash(tx, ty) % 97, wet: wetTile(S, tx, ty), slope: B.isSlope(t) ? (px) => B.slopeH(tx, ty, t, px) : null }; if (t === 7) { i.l = B.tileAt(tx - 1, ty) !== 7; i.r = B.tileAt(tx + 1, ty) !== 7; }
+    const S = cur(), sc = S && SCENES[S.theme]; if (S && hidden(tx, ty)) return true; if (!sc || !sc.tile) return false; const f = (a, b) => B.solid(a, b) || B.isSlope(B.tileAt(a, b)), i = { u: !f(tx, ty - 1), d: ty < 14 && !f(tx, ty + 1), l: !f(tx - 1, ty), r: !f(tx + 1, ty), h: hash(tx, ty) % 97, wet: wetTile(S, tx, ty), slope: B.isSlope(t) ? (px) => B.slopeH(tx, ty, t, px) : null }; if (t === 7) { i.l = B.tileAt(tx - 1, ty) !== 7; i.r = B.tileAt(tx + 1, ty) !== 7; }
     const g = B.ctx; g.save(); g.translate(x, y); try { return sc.tile(brush(g, 1e9), t, tx, ty, i) !== false; } finally { g.restore(); }
   }
+  /* `hide` in the level: a block that a thing or a toy paints (a boat, a wall of its own): it is there, but not drawn as sand */
+  const hidden = (tx, ty) => { const S = cur(); return !!S && S.hide.some((h) => tx >= h[0] && tx <= h[2] && ty >= h[1] && ty <= h[3]); };
   /* is this block in the water? (its middle, or the cell above it) */
   const wetTile = (S, tx, ty) => { const x = tx * T + 8, y = ty * T + 8; return S.bodies.some((b) => x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1 + T); };
 
@@ -630,7 +639,7 @@
   /* ---- THE KIT: what a toy gets as its second word (docs/BAHAMAS-KIT.md has the list) -------------------------------------------- */
   let kitS = null;
   const K = {
-    T: T, TAU: TAU, FEEL: FEEL, snd: SND, clamp: clamp, mod: mod, ease: ease, hash: hash, rnd: rnd, mix: mix, lit: lit, fade: fade, pic: pic, crab: crabPic, fishPic: fishPic, flip: flip, bubble: bubble, person: person,
+    T: T, TAU: TAU, FEEL: FEEL, snd: SND, clamp: clamp, mod: mod, ease: ease, hash: hash, rnd: rnd, mix: mix, lit: lit, fade: fade, pic: pic, crab: (x, y, walk, c, s) => crabPic(pen(), Math.round(x - B.camX), Math.round(y), K.t, walk, c || '#e8583c', s), fishPic: fishPic, flip: flip, bubble: bubble, person: person,
     get S() { return kitS || cur(); }, get q() { return K.S.q; }, get P() { return B.P; }, get L() { return B.L; }, get ctx() { return B.ctx; }, get t() { return K.S.t; }, get frame() { return B.frame; }, get camX() { return Math.round(B.camX); }, get camY() { return Math.round(B.camY); }, get W() { return B.W; }, get H() { return B.H; }, get lite() { return B.lite; }, get paper() { return !!(B.L && B.L.th && B.L.th.lk); }, get input() { return B.input; }, get SFX() { return B.SFX; }, get tough() { return B.tough(); }, get touch() { return B.touchFirst(); }, get pen() { return pen(); },
     cx: () => B.P.x + B.P.w / 2, cy: () => B.P.y + B.P.h / 2, X: (x) => Math.round(x - B.camX),
     seen: (x, w) => { const X = x - B.camX; return X + (w || 0) > -40 && X < B.W + 40; },
@@ -662,6 +671,6 @@
 
   root.KV_SEA = {
     FEEL: FEEL, toy(name, k) { TOYS[name] = k; }, scene(n, s) { SCENES[n] = s; }, toys: TOYS, scenes: SCENES, brush: brush, canvas: canvas,
-    join(b) { B = b; }, open: open, add: add, shut: shut, pre: pre, move: move, tick: tick, back: back, mid: mid, front: front, over: over, body: bodyDraw, cam: cam, camSnap: camSnap, glow: glow, slam: slam, again: again, below: below, at: at, wetTile: (tx, ty) => { const S = cur(); return !!S && wetTile(S, tx, ty); }, backdrop: backdrop, tile: tile, state: state, kit: K
+    join(b) { B = b; }, open: open, add: add, shut: shut, pre: pre, move: move, tick: tick, back: back, mid: mid, front: front, over: over, body: bodyDraw, cam: cam, camSnap: camSnap, glow: glow, slam: slam, again: again, below: below, hidden: hidden, at: at, wetTile: (tx, ty) => { const S = cur(); return !!S && wetTile(S, tx, ty); }, backdrop: backdrop, tile: tile, state: state, kit: K
   };
 })(typeof self !== 'undefined' ? self : this);

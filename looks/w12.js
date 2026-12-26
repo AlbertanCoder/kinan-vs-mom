@@ -19,7 +19,8 @@ window.KV_LOOKS.w12 = function (K) {
   for (const k in N) {
     const id = '12-' + k, b = base(N[k]); let q = own[id];
     try { if (typeof q === 'function') q = q(K, SEA.art, b); } catch (e) { console.warn('look', id, e); q = null; }
-    out[id] = q || b;
+    q = q || b; const paint = q.tile; q.tile = (P, t, tx, ty, i) => (SEA.hidden(tx, ty) ? true : paint ? paint(P, t, tx, ty, i) : false);   /* (`hide` in the level: what a thing or a toy paints itself) */
+    out[id] = q;
   }
   return out;
 };
