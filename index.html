@@ -48,6 +48,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 
 /* HUD */
 .hud{display:flex;align-items:center;gap:10px;padding:7px 10px;font-size:15px;flex-wrap:wrap}
+.app:has(.screen:not([hidden]) :is(#smBack,#smHowBack,.smlobby)) .hud :is(.hearts,.stat){display:none!important}   /* the menus of Family Brawl: the story's hearts and candles say nothing there and took a row on a phone held upright (2026-12-26); the results show the candles */
 .hud-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .hud-r{display:flex;align-items:center;gap:8px;margin-left:auto}
 .lvl{color:var(--gold);font-weight:700;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
@@ -1277,6 +1278,11 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .laps{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.laps span{display:grid;gap:2px;padding:5px 11px 6px;background:var(--sign);border:2px solid var(--ink);font:600 13px/1.1 var(--read);color:#c9c6e6}.laps span b{font:700 17px/1.1 var(--read);font-variant-numeric:tabular-nums;color:#fff}.laps .fast,.laps .fast b,.laps p b{color:var(--gold)}.laps .fast{border-color:var(--gold)}.laps p{flex:1 0 100%;margin:0;font:600 14.5px/1.25 var(--read);color:#dcdaf0}
 @media (max-height:500px){.wherebtn .uipic{width:30px;height:30px}}
 @media (max-width:700px){.podium{--pz:3;--sz:3;grid-column:1;grid-row:auto;gap:4px}.podium b{font-size:15px}.podium small{font-size:12px}.podwrap .overpic .uipic{width:90px}.overwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.screen .overlist{grid-column:1;grid-row:auto}.overpic img{max-height:130px}.overpic canvas{width:auto;max-width:100%;height:clamp(76px,100svh - 560px,150px)}}
+/* the end of a fight on a tablet or a laptop: as big as the page has room for, and its buttons in the middle under it (2026-12-26: they sat small in the corner) */
+.screen:has(#smStage)>.scrfoot>.btnrow{justify-content:center}
+@media (min-width:701px) and (min-height:640px){.overwrap:has(#smStage){zoom:1.22;gap:12px 26px}.screen:has(#smStage)>.scrfoot>.btnrow .btn{min-height:64px;padding:10px 30px 14px;font-size:22px}}
+@media (min-width:1300px) and (min-height:860px){.overwrap:has(#smStage){zoom:1.4}}
+@media (min-width:701px) and (min-height:900px) and (orientation:portrait){.overwrap:has(#smStage){zoom:1.3;grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:16px}.overwrap:has(#smStage) .overlist{grid-column:1;grid-row:auto}.overwrap:has(#smStage) .overpic canvas{width:min(100%,46svh)}}
 @media (max-width:360px) and (max-height:600px){.overwrap:has(#smStage){gap:4px}.overwrap:has(#smStage)>.eyebrow,.overwrap:has(#smStage)>.wrapnote small{display:none}.overwrap:has(#smStage)>h1.title .t1{font-size:28px}.overwrap:has(#smStage)>.wrapnote b{display:inline;font-size:17px}.overwrap:has(#smStage)>.overlist{gap:3px}.overwrap:has(#smStage)>.overlist li{min-height:30px;padding:1px 8px 3px 4px;grid-template-columns:32px minmax(66px,auto) minmax(0,1fr) auto;gap:0 6px}.overwrap:has(#smStage)>.overlist li>b{font-size:16px}.overwrap:has(#smStage)>.overlist span{font-size:12px}}
 @media (max-height:500px) and (min-width:560px){.overwrap{grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px 18px}.screen .overlist{grid-column:2;grid-row:1/-1;gap:5px}.overwrap>h1.title .t1{font-size:32px;line-height:1.05}.overpic img,.overpic canvas{height:clamp(50px,100svh - 284px,104px);width:auto;max-width:100%}.overwrap>.wrapnote{font-size:13px;line-height:1.2}.overwrap>.wrapnote b{font-size:19px}.overwrap>.wrapnote small{font-size:12px}
 .podium{--pz:3;--sz:2.2;grid-column:2;grid-row:1/-1;align-self:end}.podium i,.podium :is(.p4,.p5) i{font-size:20px;border-width:2px;gap:0}.podium b{font-size:15px}.podium small{font-size:12px}.podwrap .overpic .uipic{width:auto;height:clamp(50px,100svh - 290px,104px)}.overlist li.lhead{font-size:15px;padding:0}.overlist li.lhead~li{min-height:36px}.cups .uipic{width:26px;height:26px}.cups{font-size:16px}
@@ -1431,6 +1437,9 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 @media (max-width:640px) and (orientation:portrait){.scrhead:has(.wherebtn){grid-template-columns:auto minmax(0,1fr)}.scrhead:has(.wherebtn) .scrright{grid-column:1/-1;justify-self:stretch}.scrright .wherebtn{flex:1}.wherebtn span{max-width:none}.scrright .wherebtn~.hgo{min-width:104px}.pgpart .opt>b:first-child{min-width:0}.pgpart .opt>span{display:none}.pgpart{gap:8px}:is(.screen) .arenarow.pics .picbtn{height:clamp(84px,calc((100svh - 372px)/var(--ur,4) - 9px),126px)}}
 /* who fights whom, on small screens: where the rules are on a page of their own the button with the gear says them. Held upright: five small pictures, and the words of the one he
    has chosen under them */
+@media (min-width:641px) and (max-width:1000px) and (min-height:501px){.brawlpick .pickrow{grid-template-columns:minmax(0,1fr)}.brawlpick .pickside{flex-direction:row;display:flex;flex-wrap:wrap;gap:10px}.screen .pickbtn .kstat{font-size:12px;gap:0 4px}.kstat span{letter-spacing:-.03em}}   /* a tablet held upright: the two buttons under the cards, not beside them (the stars ran 15 dots out of the cards, 2026-12-26) */
+@media (min-width:641px) and (min-height:800px){.screen:has(.brawlpick) .arenarow.pics{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.screen:has(.brawlpick) .arenarow.pics .picbtn{height:clamp(110px,calc((100svh - 330px)/4 - 12px),180px);font-size:17px}}
+@media (min-width:641px) and (min-height:800px) and (orientation:portrait){.screen:has(.brawlpick) .arenarow.pics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:641px) and (min-height:501px){.sumbtn{display:none}}@media (min-width:1000px) and (min-height:501px){.smrules{grid-template-columns:auto auto;justify-content:start;gap:10px 60px}.smrules .opt>b:first-child{min-width:146px}.smrules .opt>span{display:none}}
 @media (max-height:500px){.places{--pz:2;gap:5px;padding-bottom:7px}.screen .btn.place{width:76px;min-height:67px;padding:6px 2px 6px;font-size:14px}.place small{font-size:10px}.screen .btn.place.add{width:50px;font-size:28px}.vs{font-size:20px}.linebtns{gap:7px;padding-bottom:7px}.linebtns .btn{min-height:50px;padding:3px 11px 6px;font-size:14px}.pickrow{grid-template-columns:minmax(0,1fr) 108px;gap:7px}.pickside{gap:7px}.pickside .btn{font-size:14px;min-height:46px}:is(.screen) .brawlpick .pickbtn img{width:auto;height:clamp(30px,34svh - 88px,62px)}#lobby .pickbtn[data-tag="net"] img{width:auto;height:38px}#lobby .pickbtn[data-tag="net"]>small:not(.pstats){display:none}.side{padding:3px;margin-bottom:-4px;gap:4px}}
 @media (max-width:640px) and (orientation:portrait){.brawlpick .lineup{flex-direction:column;gap:7px}.places{--pz:2;gap:5px;justify-content:center}.screen .btn.place{flex:1 1 0;width:auto;max-width:92px;min-height:76px;padding-top:7px;font-size:14px}.screen .btn.place.add{flex:.85 1 0;min-width:40px}.place small{font-size:10px;letter-spacing:0}.vs{font-size:18px}.linebtns{padding:0;gap:7px}.linebtns .btn{flex:1 1 0;min-height:46px;padding:4px 9px 7px;font-size:14px}.sumbtn{flex:1.35 1 0!important}
@@ -29293,6 +29302,13 @@ function pagerLayout(P) {
   if (part) {   /* what belongs on one page (a ride and how to race) is one page: a little too tall, it gets a little smaller (2026-12-25: a page with one row of cards, half of it empty) */
     if (part.style.zoom) { part.style.zoom = ''; total = c.scrollHeight; }
     if (H > 40 && total > H + 1) { const tall = () => part.getBoundingClientRect().height > H - 14; for (let z = 0.97; z > 0.74 && tall(); z -= 0.03) part.style.zoom = z.toFixed(2); if (tall()) part.style.zoom = ''; total = c.scrollHeight; }
+    /* and on a tablet or a laptop, where half of the page stayed empty, bigger (2026-12-26), as long as everything keeps its place */
+    const keep = part.matches('.brawlpick') && $('.pgnew.keep', c); if (keep) keep.style.zoom = '';   /* (the rules stay on the page with the fighters if they were there, and grow with them) */
+    if (part.matches('.brawlpick') && H > 460 && !part.style.zoom) {
+      const box = (e) => e.getBoundingClientRect(), by = keep && box(keep).bottom - box(part).top <= H ? keep : null, set = (z) => { part.style.zoom = z; if (by) by.style.zoom = z; };
+      const bad = () => box(by || part).bottom - box(part).top > H - 14 || part.scrollWidth > part.clientWidth + 1 || $$('.pickbtn,.place,.opt', c).some((e) => e.scrollWidth > e.clientWidth + 1) || $$('.pickbtn .kstat', part).some((e) => box(e.closest('.pickbtn')).right - box(e.children[1]).right < 9);
+      let was = ''; for (let z = 1.05; z < 1.62; z += 0.05) { set(z.toFixed(2)); if (bad()) { set(was); break; } was = part.style.zoom; } total = c.scrollHeight;
+    }
   }
   /* (2026-12-23, the inspection: in some window sizes "To Kinan. From Shad." was all there was on page 1, and the picture was on page 2) */
   if (pic && !fits) { pic.style.width = ''; total = c.scrollHeight; for (let k = 0; k < 3 && H > 40 && total > H + 1; k++) { const h = pic.getBoundingClientRect().height, to = Math.max(84, h - (total - H) - 3); if (to >= h - 0.5) break; pic.style.width = Math.floor(to * pic.width / pic.height) + 'px'; total = c.scrollHeight; } }
@@ -29345,7 +29361,7 @@ function pagerSync(P) {   /* the page number and the cover follow the content (a
   if (P.view.parentNode) { const h = P.heads && P.heads.filter((q) => q[0] <= k).pop(), t = (h || P.name0 != null) && P.view.parentNode.querySelector(':scope > .scrhead h1.title .t2'); if (t) { if (P.name0 == null) P.name0 = t.textContent; const w = h ? h[1].dataset.title : P.name0; if (t.textContent !== w) t.textContent = w; } }
   const end = k + 1 < n ? P.starts[k + 1] : -1;
   P.curtain.style.top = Math.max(0, end) + 'px';
-  P.curtain.style.height = (end < 0 ? 0 : Math.max(0, st + P.H - end)) + 'px';
+  P.curtain.style.height = (end < 0 ? 0 : Math.max(0, st + P.H - end + 2)) + 'px';   /* (+ 2: the window is not a whole number of dots high on many phones; a line of the next page's cards showed) */
   if (P.bar) {
     P.bar.querySelector('.pgn').innerHTML = '<span class="pgw">Page </span>' + (k + 1) + ' / ' + n;
     P.bar.querySelector('[data-pg="-1"]').disabled = k === 0;
@@ -44038,13 +44054,15 @@ const lastArena = (own) => { const a = progress.smashLast && progress.smashLast.
 function bindPartyRow(k) { const b = $('#partyMake'); if (b) b.addEventListener('click', () => { SFX.click(); builderThen(() => BE.party.make(k)); }); }
 const partyKey = (v) => (/^\d+$/.test(v) ? Number(v) : v);
 const arenaTheme = (i) => (ARENAS[i] && ARENAS[i].theme != null ? ARENAS[i].theme : i);
-function arenaUnlocked(i) {
+const ARENAS_FREE = [0, 1, 2, 11];   /* open for everybody from the start, one of them sinks (2026-12-26: a new player had one single stage); the others open with the story */
+function arenaUnlocked(i) { return ARENAS_FREE.indexOf(i) >= 0 || arenaWon(i); }
+function arenaWon(i) {
   if (typeof i === 'string') return !!mineArena(i);
   const a = ARENAS[i]; if (!a) return false;
   const need = a.unlock != null ? a.unlock : i;
   return need === 0 || (need <= 10 && !!progress.won) || progress.beaten.indexOf(need) >= 0;
 }
-function newestArena() { let best = 0; for (let i = 0; i < 11; i++) if (arenaUnlocked(i)) best = i; return best; }
+function newestArena() { let best = 0; for (let i = 0; i < 11; i++) if (arenaWon(i)) best = i; return best; }   /* (the first fight of a new player is still in the bedroom) */
 function buildArena(ai) {
   const own = typeof ai === 'string' && mineArena(ai); if (own) return buildMineArena(own);
   ai = ARENAS[ai] ? ai : 0;
@@ -45739,7 +45757,8 @@ function drawSmashBar() {
     ctx.drawImage(img, x + (big ? 4 : 3), y0 + (big ? 9 : 4), Math.round(img.width * sc), ph);
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.font = 'bold ' + (big ? 12 : 8) + 'px "Pixelify Sans",monospace'; ctx.fillStyle = inPaper ? '#2b1a24' : f.team ? TEAM_COLORS[f.team] : c.color;
-    ctx.fillText(f.name.toUpperCase().slice(0, 9) + (f === mine ? ' ◂' : ''), tx, y0 + (big ? 15 : 11), cw - (tx - x) - 4);
+    const two = S.local2 && !f.cpu ? 'P' + (f.input === input2 ? 2 : 1) + ' ' : '';   /* two on one device: whose bar is whose */
+    ctx.fillText(two + f.name.toUpperCase().slice(0, 9) + (f === mine && !two ? ' ◂' : ''), tx, y0 + (big ? 15 : 11), cw - (tx - x) - 4);
     ctx.font = 'bold ' + (big ? 18 : 11) + 'px "Pixelify Sans",monospace'; ctx.fillStyle = inPaper ? (f.dmg >= 100 ? '#d8202f' : f.dmg >= 50 ? '#b8720a' : '#2b1a24') : f.dmg >= 100 ? '#ff6b6b' : (f.dmg >= 50 ? '#f6c445' : '#f4f1e8');
     ctx.fillText(f.out ? 'OUT' : f.dmg + '%', tx, y0 + (big ? 32 : 23));
     ctx.font = (big ? 13 : 9) + 'px sans-serif'; ctx.fillStyle = inPaper ? '#e8364b' : '#ff5d7a';
@@ -46014,7 +46033,7 @@ const BRAWL_HOW = [
   ['spark', '✨ <b>Special</b>: three moves. On its own or with ◀ ▶, with ▲ (it lifts you back to the stage) and with ▼. Each needs a short wait.'],
   ['star', 'Hitting fills your <b>Super</b> meter. When it shines, ✨ does your Super move.'],
   ['shield', '🛡 <b>Shield</b>: hold to block; with ◀ or ▶ you roll away. Jumping on heads still bonks!'],
-  ['star', '🧗 <b>Missed the edge?</b> You grab it and pull yourself up, once each time you fall. On a shelf hold towards it. Hold <b>▼</b> in the air to drop fast.'],
+  ['star', '🧗 <b>Missed the edge?</b> You grab it and pull yourself up, once each time you fall. On a shelf hold towards it. Hold <b>▼</b> in the air to drop fast. <b>▼ twice</b> on a shelf: you drop through it.'],
   ['gift', '<b>Birthday items</b> fall from the sky: 🍰 Sugar Rush, 🎉 3 big popper shots, ❤ heals, ⛑️ blocks a hit, 🎈 floaty jumps, ⭐ a full Super, 🍭 harder hits.'],
   ['globe', '<b>Online:</b> one player makes a room and gets a 4-letter code; everyone else types it in. <b>Two players</b> here: on one keyboard, or with two gamepads.']];
 const twoCan = () => keyboardLikely() || padList().length > 1;   /* two people on this device: a keyboard, or a gamepad for each */
@@ -46587,7 +46606,7 @@ function smashLobbyScreen(code, role) {
   if (code && (code !== NET.code || !NET.room)) {
     netJoin(code, role).catch((e) => { NET.status = 'error'; NET.error = netErrorText(e); refreshLobby(); });
   }
-  showScreen('<div id="lobby"></div>');
+  showScreen('<div id="lobby" class="smlobby"></div>');
   refreshLobby();
 }
 /* why the host can't start yet ('' = ready): still connecting, or not enough players */
