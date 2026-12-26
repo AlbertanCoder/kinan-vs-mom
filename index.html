@@ -1246,7 +1246,9 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .scrc.fillscr{min-height:100%;align-content:center}
 /* THE LAST LAP (2026-12-26): Robin's garage. The car on one side, the panel on the other; upright, one above the other. It always fills the window exactly: nothing scrolls */
 .lapcoin{display:inline-block;width:.82em;height:.82em;margin-right:.28em;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fff3c4 0 22%,#f6c445 24% 62%,#c98a1a 64%);border:2px solid #1b1220;vertical-align:-.06em;flex:none}
-.lapnum[hidden]{display:none}.lapcar>div{grid-template-columns:minmax(0,1fr)}
+.lapnum[hidden]{display:none}
+.lapto{width:28px;height:44px;flex:none;border:0;border-radius:8px;background:#a5281f;color:#fff8e8;font:700 15px/1 inherit;cursor:pointer;padding:0}
+.lapto:disabled{display:none}.lapcar>div{grid-template-columns:minmax(0,1fr)}
 .lappurse{display:inline-flex;align-items:center;padding:4px 12px;border-radius:99px;background:#11132b;border:3px solid var(--edge);font-weight:700;font-size:18px;color:#ffe9a8;white-space:nowrap}
 .lapg{position:relative;display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:12px;min-height:0;text-align:left}.lapg.tall{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.7fr) minmax(0,1fr)}
 .lapv{position:relative;min-width:0;min-height:0;border:3px solid #1b1220;border-radius:12px;overflow:hidden;background:#3a2218;box-shadow:0 5px 0 var(--shadow)}.laphost,.laphost canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.lapflat{object-fit:cover;image-rendering:pixelated}
@@ -1254,7 +1256,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .laptab{min-height:46px;padding:3px 2px 5px;border:3px solid #1b1220;border-radius:10px;background:#4a3326;color:#f4e6d2;font:700 14px/1.05 inherit;font-family:inherit;cursor:pointer;display:grid;justify-items:center;gap:1px}.laptab i{font-style:normal;font-size:16px}.laptab.on{background:#f6c445;color:#241a05}
 .lapbody{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:7px;padding:10px 12px;border:3px solid #1b1220;border-radius:12px;background:#f7ecd6;color:#2b1d14;overflow:hidden}
 .lapbody p{margin:0}.lapch{font-size:14px;color:#6b4a2f;line-height:1.2}.lapch b{color:#a5281f;margin-right:4px}
-.lapnums{display:flex;gap:7px;align-items:center;flex:none}.lapnum{position:relative;width:46px;height:44px;flex:none;border:3px solid #1b1220;border-radius:9px;background:#fff8e8;color:#2b1d14;font:700 19px/1 inherit;font-family:inherit;cursor:pointer}.lapnum.on{background:#a5281f;color:#fff}.lapnum:disabled{opacity:.5;cursor:default;font-size:15px}.lapnum i{position:absolute;right:-7px;top:-9px;font-style:normal;font-size:17px}.lapmore{flex:1 1 0;min-width:0;font-size:12px;color:#8a6a4a;line-height:1.15}
+.lapnums{display:flex;gap:7px;align-items:center;flex:none}.lapnum{position:relative;flex:0 1 46px;width:46px;min-width:33px;height:44px;padding:0;border:3px solid #1b1220;border-radius:9px;background:#fff8e8;color:#2b1d14;font:700 19px/1 inherit;font-family:inherit;cursor:pointer}.lapnum.on{background:#a5281f;color:#fff}.lapnum:disabled{opacity:.5;cursor:default;font-size:15px}.lapnum i{position:absolute;right:-7px;top:-9px;font-style:normal;font-size:17px}.lapmore{flex:1 1 0;min-width:0;font-size:12px;color:#8a6a4a;line-height:1.15}
 .laprace{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}.laprace small{font-size:12.5px;color:#8a6a4a}.laprace h2{margin:0;font-size:25px;line-height:1;color:#2b1d14}.laprace p{font-size:15px;line-height:1.2}.lapbest{color:#2f7d45;font-weight:700}
 .lapriv{display:flex;gap:9px;align-items:flex-end;margin-top:auto}.lapriv>span{font-size:12px;color:#8a6a4a;align-self:center}.lapriv figure{margin:0;display:grid;justify-items:center;gap:1px}.lapriv img{width:54px;height:42px;image-rendering:pixelated;object-fit:contain;background:#ead7b4;border:2px solid #1b1220;border-radius:8px}.lapriv figcaption{font-size:11.5px;font-weight:700}
 .lapgo.btn{flex:none;width:100%;min-height:50px;font-size:21px;margin:0}
@@ -1276,6 +1278,11 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 @media (max-width:420px) and (max-height:720px){.lappart b{white-space:normal}.lapmore{display:none}#lapFilm{margin-left:auto}.laprace{position:relative}.laprace h2{min-height:33px;padding-right:118px;font-size:20px;display:flex;align-items:center}.lapriv{position:absolute;right:0;top:0;gap:3px;margin:0}.lapriv>span{display:none}.lapriv img{width:36px;height:31px}}
 @media (max-height:500px) and (max-width:740px){.lapcar em,.laptab i,.laprace small,.lapmore{display:none!important}.lapcar u{display:block}.lapbody>.lapch:has(+.lapnums){display:none}#lapFilm{margin-left:auto}.laprace h2{min-height:32px;display:flex;align-items:center}.lapcar{gap:5px;padding:3px 5px}.lapcar img{width:36px;height:28px}.lapcar b{font-size:13px}.lapcar u{font-size:11px}.lapbody .lapcar .btn,.lapbody .lapbuy{min-width:56px;padding:1px 4px;font-size:13px}.lappart b{font-size:13px;line-height:1.05}}
 @media (max-height:500px){.lapg{gap:8px}.laptab{min-height:36px;font-size:12.5px;grid-auto-flow:column;align-items:center;gap:4px;align-content:center;justify-content:center}.laptab i{font-size:13px}.lapp{gap:5px}.lapbody{padding:6px 9px;gap:4px}.lapnum{height:36px;width:42px;font-size:17px}.laprace h2{font-size:20px}.laprace p{font-size:13.5px}.lapriv img{width:42px;height:32px}.lapgo.btn{min-height:42px;font-size:18px;padding:3px}.lappart b,.lapcar b{font-size:14px}.lappart em,.lapcar em{font-size:11.5px}.lapbody .lapbuy,.lapcar .btn{min-height:34px;font-size:14px;padding:1px 8px}.lapdab{min-height:30px}.lapdabs.str{flex-basis:34px}.lapbub{font-size:15px;padding:4px 8px 5px 6px}.lapbub img{width:46px;height:37px}.lapcar img{width:56px;height:36px}.lappurse{font-size:15px;padding:2px 9px}.laprace{position:relative;gap:2px}.laprace small,.laprace h2{padding-right:116px;white-space:nowrap;flex:none}.laprace small span{display:none}.laprace p{line-height:1.12}.lapriv{position:absolute;right:0;top:0;gap:4px;margin:0}.lapriv>span,.lapriv figcaption{display:none}.lapriv img{width:35px;height:31px}.lapbars{font-size:11.5px;gap:1px 10px}.lapbars i{height:8px}.lapparts{gap:4px}.lappart{padding:0 3px 0 8px}.lappart em{display:none}.lappart>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 6px}.lappart small{font-size:0;grid-column:2;grid-row:1;line-height:1}.lappart small span{font-size:9.5px}.lappart u{display:block;grid-column:2;grid-row:2;font-size:11px;line-height:1.1}.lappart b{grid-column:1;grid-row:1/3}.lappick{min-height:32px}.lappick .btn{min-height:32px;font-size:14px}.lapmap{flex-flow:row wrap;gap:6px 12px;padding:6px;align-content:center}.lapmap.three{align-content:flex-end;justify-content:space-between}.lapmap.three p{max-width:128px;text-align:left}.lapmap canvas{flex:0 0 100%;height:calc(100% - 50px);max-height:none;box-shadow:none}.lappick span{display:none}.lapdab small{font-size:11.5px;padding:1px 4px}.lapnew{font-size:13px;padding:3px 10px 4px;top:5px}.lapnew b{font-size:14.5px}.lapmap p{font-size:14px;padding:3px 10px}.lapmap .btn{min-height:40px;font-size:15px;padding:2px 14px}.lapbody .lapbuy{min-height:0;height:100%;padding:0 6px;min-width:66px}.lapfilm{min-height:28px;font-size:15px}}
+/* the garage with more than one chapter, and five cars in it (2026-12-26): no word between the numbers where there is no room for one, and on a phone lying down the cars in two columns */
+@media (max-height:500px),(max-width:500px){.lapnums:has(.lapto) .lapmore{display:none}.lapnums:has(.lapto) #lapFilm,.lapnums:has(.lapto) #lapFilm[hidden]+#lapMap{margin-left:auto}.lapnums{gap:6px}}
+@media (max-height:500px){.lapto{height:36px}.lapcars{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}.lapbody .lapcar{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:1px 4px;padding:2px 4px 3px}.lapbody .lapcar img{width:42px;height:27px}.lapbody .lapcar b{font-size:12.5px;line-height:1;white-space:nowrap}.lapbody .lapcar em{display:none!important}.lapbody .lapcar u{display:block;font-size:11px;line-height:1}.lapbody .lapcar .btn{grid-column:1/3;min-height:0;height:24px;padding:0 6px;font-size:13px;width:100%}.lapsmall{font-size:11px;line-height:1}}
+@media (max-height:500px) and (max-width:740px){.lapbody .lapcar{padding:1px 3px 2px;gap:0 3px}.lapbody .lapcar img{width:27px;height:22px}.lapbody .lapcar b{font-size:11.5px;letter-spacing:-.2px}.lapbody .lapcar u{font-size:10.5px}.lapbody .lapcar .btn{height:22px;font-size:12.5px}}
+@media (max-height:500px) and (max-width:740px){:is(.screen) .laprace h2{font-size:16px;letter-spacing:0;padding-right:92px}:is(.screen) .lapriv{gap:2px}:is(.screen) .lapriv img{width:29px;height:27px}:is(.screen) .lapbody .lapcar .btn{min-height:25px;line-height:1}.lapbody:has(.lapcars){gap:2px;padding-bottom:3px}}
 /* the party games' front pages: the family on a stage, one line, the big buttons; Builder's rows */
 .gcast{--z:6;--ph:150px;list-style:none;margin:0;padding:16px 10px 12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:linear-gradient(rgba(255,214,120,.1),transparent 70%),var(--sign);border:3px solid var(--ink);text-align:center;justify-items:center}
 .gcast li{display:grid;justify-items:center;align-content:start;gap:2px;min-width:0;width:100%}
@@ -1771,17 +1778,17 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
      file; registry.js holds the data contract and loads them (window.KinanLevels). -->
 <!-- KV_BUILD: this build's number, the same as sw.js CACHE (app/tests/unit/levels-registry.test.ts checks). Every script is
      asked for with ?v=KV_BUILD, so an old copy kept by the browser is never mixed with a new page. Bump both together. -->
-<script>window.KV_BUILD='109';
+<script>window.KV_BUILD='110';
 /* a script of the page that did not arrive is asked for again, three times */
 window.kvAgain=function(s,n){n=n||1;if(n>3)return;setTimeout(function(){var t=document.createElement('script');t.src=s.src.replace(/&r=.*$/,'')+'&r='+n;t.onerror=function(){window.kvAgain(t,n+1);};document.head.appendChild(t);},400*n);};</script>
-<script src="levels/manifest.js?v=109" onerror="kvAgain(this)"></script>
-<script src="levels/registry.js?v=109" onerror="kvAgain(this)"></script>
+<script src="levels/manifest.js?v=110" onerror="kvAgain(this)"></script>
+<script src="levels/registry.js?v=110" onerror="kvAgain(this)"></script>
 <!-- V1: the Worlds 1-5 story lines (GENERATED by tools/story-lines.mjs; block "STORY LINES" plays them) -->
-<script src="audio/lines/lines.js?v=109" onerror="kvAgain(this)"></script>
-<script src="audio/dad-lines.js?v=109" onerror="kvAgain(this)"></script>
-<script src="audio/story-fixes.js?v=109" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips.js?v=109" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips-all.js?v=109" onerror="kvAgain(this)"></script>
+<script src="audio/lines/lines.js?v=110" onerror="kvAgain(this)"></script>
+<script src="audio/dad-lines.js?v=110" onerror="kvAgain(this)"></script>
+<script src="audio/story-fixes.js?v=110" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips.js?v=110" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips-all.js?v=110" onerror="kvAgain(this)"></script>
 <script>
 /* ============================================================
    M1 QUARANTINE — legacy 3D experiment (reference only)
@@ -2156,6 +2163,7 @@ const VO_WHO = {
   'MR. MOLE': 'f', 'KING CRAB': 'cd', 'THE MARKET MONKEY': 'br', 'THE SNOW MONKEY': 'ps', 'THE GIANT AXOLOTL': 'lg', 'THE PIGEON KING': 'cd',
   'THE SAMURAI ARMOUR': 'lj', 'THE LAVA IGUANA': 'n', 'THE STONE GARGOYLE': 'dz', 'THE GRUMPY SNOWMAN': 'f', 'SANTA CLAWS': 'br',
   'THE CONDUCTOR': 'cd', 'THE MOOSE': 'lj', 'THE FOREMAN': 'f', 'THE GOALIE': 'lg', 'MR. TALLMAN': 'ps', 'A NAUGHTY ELF': 'ps', 'THE HUMBUG': 'lj', 'THE BLIZZARD WIZARD': 'dz', 'SIR CHESTNUT': 'cd',
+  LAGGY: 'gl', 'THE MOTHERBOARD': 'm', 'THE ALPHA T-REX': 'mech', 'ROBO-REX': 'mech', 'THE MAGPIE FLOCK': 'n',
   'ADMIRAL CLUCK': 'cd', 'GRANDPA SNOWMAN': 'f', 'YOLANDA THE YAK': 'n', FIZZ: 'b', 'THE NOSY NEIGHBOUR': 'n', 'THE PRINCIPAL': 'f'
 };
 const whoOfVoice = (name) => VO_WHO[String(name || '').trim().toUpperCase()] || null;
@@ -39899,7 +39907,7 @@ const xmasPrizeWords = (world) => XGIFTS[world].words.replace(/candles/g, 'candy
 /* THE FILMS (2026-12-24): about a minute of 3D each, in a file of its own (film/) that is fetched when it is wanted and starts nothing
    by itself. `then(how)` is called once: 'done', 'skipped' (its Skip button, Escape, B or Start on a gamepad) or 'failed' (no file,
    no 3D, too slow): then the special goes on the way it did before there were films. */
-const XFILMS = { lap: { file: 'film/last-lap-opening.js', name: 'LastLapOpening', label: 'THE LAST LAP', sign: '🔧', wait: 'The barn door is opening' }, intro: { file: 'film/opening.js', name: 'KvmOpening', alone: true }, belt: { file: 'film/belt.js', name: 'KvmBelt', alone: true }, end2: { file: 'film/ending.js', name: 'KvmEnding', alone: true }, opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
+const XFILMS = { lap2: { file: 'film/last-lap-dust.js', name: 'LastLapDust', label: 'THE LAST LAP', sign: '🌪️', wait: 'The wind is picking up' }, lap: { file: 'film/last-lap-opening.js', name: 'LastLapOpening', label: 'THE LAST LAP', sign: '🔧', wait: 'The barn door is opening' }, intro: { file: 'film/opening.js', name: 'KvmOpening', alone: true }, belt: { file: 'film/belt.js', name: 'KvmBelt', alone: true }, end2: { file: 'film/ending.js', name: 'KvmEnding', alone: true }, opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
 let xfilm = null;
 /* a file that waits for nobody and that nobody waits for: the map loads while the opening plays, and a film that hangs may not hold it up */
 function xfilmAlone(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + '?v=' + window.KV_BUILD; s.async = true; s.onload = () => ok(); s.onerror = () => { s.remove(); no(new Error('could not load ' + src)); }; document.body.appendChild(s); }); }
@@ -39931,7 +39939,7 @@ function xfilmPlay(k, then) {
   xfilmGet(k).then((m) => {
     if (told) return; clearTimeout(slow);
     try { localStorage.setItem('kv-film', k); } catch (e) { /* no store */ }
-    const f = m.play({ host: document.body, three: XFILM3, ...(k === 'lap' ? lapFilm() : null), clip: (who, text) => lineClip([who, text]), audio: AudioSys.ctx, sound: AudioSys.on && progress.voices !== false, onStart: wait, onDone: end });
+    const f = m.play({ host: document.body, three: XFILM3, ...(k === 'lap' || k === 'lap2' ? lapFilm() : null), clip: (who, text) => lineClip([who, text]), audio: AudioSys.ctx, sound: AudioSys.on && progress.voices !== false, onStart: wait, onDone: end });
     if (f && f.stop) me.stop = f.stop;
   }).catch(() => end('failed'));
 }
@@ -48019,7 +48027,7 @@ function drawKart() {
   ctx.drawImage(K.sky, -off, PY - KSKY_UP); ctx.drawImage(K.sky, KSKY_W - off, PY - KSKY_UP);
   if (PY > KSKY_UP) { const g = ctx.createLinearGradient(0, 0, 0, PY); g.addColorStop(0, 'rgba(8,10,28,.45)'); g.addColorStop(1, 'rgba(8,10,28,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, PY); }   /* (held upright: a deeper sky up high) */
   kartFloor();
-  drawKartScene(); partyTint(K.track.sky); partyFall(K.track.air, -c.a * 400, 0);
+  drawKartScene(); if (K.track.over) K.track.over(K, ctx, kProj, W, H); partyTint(K.track.sky); partyFall(K.track.air, -c.a * 400, 0);
   drawVignette();
   drawKartHud(); { const me = kartMe(), m0 = me && kProj(me.x, me.y, 0); if (m0) kartClose((k) => { const p = kProj(k.x, k.y, 0); return !!p && p.x > 4 && p.x < W - 4 && p.y - 26 * p.s < H - 26 && !(p.d < m0.d - 5 && Math.abs(p.x - m0.x) < 17 * p.s + 15 * m0.s && p.y - 40 * p.s < m0.y && p.y > m0.y - 34 * m0.s); });   /* (not one that is only a shade: veil, in drawKartScene) */ }
 }
@@ -48928,14 +48936,14 @@ function lapBridge() {
 }
 function lapPaperWarm() {
   paperWarm(); if (!paperP || lapPaper || !lapMod) return Promise.resolve(!!lapPaper);
-  return paperP.then(() => (window.KV_PAPER_LAP ? null : owScripts(['fx/paper-lap.js']))).then(() => { if (!lapPaper && paperFx) paperFx.add((K, W, R, P) => { lapPaper = window.KV_PAPER_LAP(K, W, R, P); }); if (lapPaper) lapMod.dressed(); return !!lapPaper; }).catch(() => false);
+  return paperP.then(() => (window.KV_PAPER_LAP ? null : owScripts(['fx/paper-lap.js', 'fx/paper-lap2.js']))).then(() => { if (!lapPaper && paperFx) paperFx.add((K, W, R, P) => { lapPaper = window.KV_PAPER_LAP(K, W, R, P); if (window.KV_PAPER_LAP2) window.KV_PAPER_LAP2(K, W, R, P, lapPaper); }); if (lapPaper) lapMod.dressed(); return !!lapPaper; }).catch(() => false);
 }
 /* what its film needs: the same car, barn and paper as the races, or nothing when this device draws the simple look (then the garage tells it in words) */
 function lapFilm() { return { lap: lapPaperWarm().then(() => (paperNow() && lapPaper) || null), ...(lapMod ? lapMod.film() : null) }; }
 function lapThen(f) {
   if (lapMod) { f(lapMod); return; }
   const slow = setTimeout(() => toast('🔧 Opening the garage…', 4000), 350);
-  if (!lapP) lapP = (window.KV_LAP ? Promise.resolve() : owScripts(['kart/lap.js'])).then(() => { lapMod = window.KV_LAP(lapBridge()); lapPaperWarm(); return lapMod; }).catch((e) => { lapP = null; throw e; });
+  if (!lapP) lapP = (window.KV_LAP ? Promise.resolve() : owScripts(['kart/lap2.js', 'kart/lap.js'])).then(() => { lapMod = window.KV_LAP(lapBridge()); lapPaperWarm(); return lapMod; }).catch((e) => { lapP = null; throw e; });
   lapP.then((m) => { clearTimeout(slow); f(m); }, () => { clearTimeout(slow); toast('The garage door is stuck. Check the internet and try again.', 3000); });
 }
 function builderThen(f) {   /* do it now, or as soon as the file is in; if it can't come, say so with a way out */
@@ -50677,6 +50685,7 @@ window.__k11 = window.__k11DevOnly() ? {
     signs: () => (kart ? kart.signs : null),   /* the arrow boards: where, and which way the bend goes (1 right, -1 left) */
     hill: (s) => { const o = kartPointAt(kart.path, s, 0), h = kartHillAt(kart.track, o.x, o.y); return { h: h.h, up: h.x * Math.cos(o.a) + h.y * Math.sin(o.a) }; },   /* how high the road is there, and how steep going forwards */
     put: (slot, s, lat, o) => { const k = kart.karts[slot], q = kartPointAt(kart.path, s, lat || 0); Object.assign(k, { x: q.x, y: q.y, a: q.a, s: s, idx: -1, v: 0, z: 0, vz: 0, slide: 0, drift: 0, kx: 0, ky: 0, boostT: 0, tow: 0, spinT: 0 }, o || {}); return true; },
+    raw: () => kart,
     tweak: (slot, o) => { const k = kart && kart.karts[slot]; if (k) Object.assign(k, o); return !!k; },
     tracks: () => KART_TRACKS.map((t, i) => ({ i: i, name: t.name, unlocked: trackUnlocked(i), len: Math.round(kartPath(t).len) })),
     goSay: () => (kart ? kart.goSay || '' : null),   /* "Hold GAS!" on the screen */

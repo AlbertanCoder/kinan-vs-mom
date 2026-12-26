@@ -355,5 +355,5 @@ function garage(host, o = {}) {
   return { end() { if (gone) return; gone = true; host.removeEventListener('pointerdown', down); host.removeEventListener('pointermove', mv); host.removeEventListener('pointerup', up); host.removeEventListener('pointercancel', up); end(); }, set(w) { who = w || 'lapcar'; make(); }, talk(w) { talk = w; }, turnTo(v) { a = v; va = 0; o.still = true; }, map: mapTo, shot: X.shot,
     fix() { spin = 1; jump = 1; for (let k = 0; k < 26; k++) { const m = new T.Mesh(sg, sm), e = Math.random() * TAU; m.userData.k = 1; m.position.set(Math.cos(e) * 16, 12, Math.sin(e) * 10); sc.add(m); sparks.push({ m, t: 50 + Math.random() * 20, vx: Math.cos(e) * (0.5 + Math.random()), vy: 1.2 + Math.random() * 1.6, vz: Math.sin(e) * (0.5 + Math.random()) }); } } };
 }
-return { kit: { K, W, R, P }, car, carSet, shade, garage, S1, set pics(v) { pics = v || {}; }, get pics() { return pics; } };
+return { kit: { K, W, R, P }, tools: { room1, stand, poles, figure, roller, gable, pane, hang, lying, disc, bdisc, lawnchair, table }, car, carSet, shade, garage, S1, set pics(v) { pics = v || {}; }, get pics() { return pics; } };
 };

@@ -1,10 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
-/* The Last Lap, chapter 1 (kart/lap.js): Robin's garage, three races, coins, parts, paint, cars, and what is kept.
+/* The Last Lap, chapters 1 and 2 (kart/lap.js, kart/lap2.js): Robin's garage, six races, coins, parts, paint, cars, and what is kept.
    The flat look (no 3D in the test browsers), so every engine can run it. */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`, KEY = 'kinan-remaster-v1';
 test.setTimeout(150000);
 async function garage(page: Page, save: Record<string, unknown> = {}) {
-  await page.addInitScript(([k]) => { /* the races are run fast forward here, and a minute of sound in one second chokes WebKit */ (window as any).AudioContext = (window as any).webkitAudioContext = undefined; /* and its Linux build can lock up for good inside its own mp3 player when clips are started that fast (0% busy, every thread waiting) */ HTMLMediaElement.prototype.play = () => Promise.resolve(); HTMLMediaElement.prototype.load = () => {}; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ unlocked: 30, introSeen: true, portraitOk: true })); }, [KEY]);
+  await page.addInitScript(([k]) => { /* the races are run fast forward here, and a minute of sound in one second chokes WebKit */ (window as any).AudioContext = (window as any).webkitAudioContext = undefined; /* and its Linux build can lock up for good inside its own mp3 player when clips are started that fast (0% busy, every thread waiting) */ HTMLMediaElement.prototype.play = () => Promise.resolve(); HTMLMediaElement.prototype.load = () => {}; Object.defineProperty(HTMLMediaElement.prototype, 'src', { configurable: true, get() { return ''; }, set() { /* giving it an address already starts that player */ } }); if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ unlocked: 30, introSeen: true, portraitOk: true })); }, [KEY]);
   await page.goto(BASE); await page.waitForFunction(() => (window as any).__k11?.kart?.lap);
   await page.evaluate(async (sv) => { const M = await (window as any).__k11.kart.lap(); (window as any).M = M; const s = M.S(); Object.assign(s, sv); s.seen = Object.assign({}, s.seen, (sv as any).seen || {}); M.enter(); }, save);
   await expect(page.locator('#lapBody')).toBeVisible();
@@ -74,12 +74,12 @@ const unreadable = () => {
 };
 test('every page of the garage can be read: every size, at the start and at the end', async ({ page }) => {
   await garage(page, { seen: SEEN }); const bad: string[] = [], won = { place: 1, t: 4021, ok: 1 };
-  const saves: Record<string, any> = { start: { coins: 0, race: {}, parts: { engine: 0, tires: 0, boost: 0, body: 0 }, cars: [], paint: '', own: [], free: 0 }, painting: { coins: 175, race: { 1: won }, free: 1 }, second: { coins: 999, race: { 1: won, 2: won }, free: 0, paint: 'red', own: ['red'], parts: { engine: 1, tires: 1, boost: 1, body: 1 } }, late: { coins: 999, race: { 1: won, 2: won, 3: won }, free: 0, parts: { engine: 2, tires: 2, boost: 2, body: 2 }, cars: ['lapmower'] }, all: { coins: 9999, parts: { engine: 3, tires: 3, boost: 3, body: 3 }, cars: ['lapmower', 'lapzam'] } };
+  const saves: Record<string, any> = { start: { coins: 0, race: {}, parts: { engine: 0, tires: 0, boost: 0, body: 0 }, cars: [], paint: '', own: [], free: 0 }, painting: { coins: 175, race: { 1: won }, free: 1 }, second: { coins: 999, race: { 1: won, 2: won }, free: 0, paint: 'red', own: ['red'], parts: { engine: 1, tires: 1, boost: 1, body: 1 } }, late: { coins: 999, race: { 1: won, 2: won, 3: won }, free: 0, parts: { engine: 2, tires: 2, boost: 2, body: 2 }, cars: ['lapmower'] }, chapter2: { coins: 560, race: { 1: won, 2: won, 3: won, 4: won }, parts: { engine: 2, tires: 1, boost: 1, body: 0 }, cars: [] }, all: { coins: 9999, race: { 1: won, 2: won, 3: won, 4: won, 5: won, 6: won }, parts: { engine: 3, tires: 3, boost: 3, body: 3 }, cars: ['lapmower', 'lapzam', 'lapsteam', 'lapcoast'] } };
   for (const [w, h] of [[375, 667], [390, 844], [667, 375], [844, 390], [768, 1024], [1024, 768], [1280, 720]]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(250);
     for (const k of Object.keys(saves)) { await page.evaluate((s) => { const M = (window as any).M; Object.assign(M.S(), JSON.parse(JSON.stringify(s))); M.garage(); }, saves[k]); await page.waitForTimeout(60);
       const look = async (what: string) => { await page.evaluate(() => { const f = document.querySelector('#lapFilm') as HTMLElement; if (f) f.hidden = false; }); for (const b of await page.evaluate(unreadable)) bad.push(`${w}x${h} ${k} ${what}: ${b}`); };
       await page.locator('[data-lap="race"]').evaluate((q: HTMLElement) => q.click());
-      for (const r of [1, 2, 3]) { const b = page.locator(`[data-n="${r}"]`); if (await b.isEnabled()) { await b.evaluate((q: HTMLElement) => q.click()); await look('race ' + r); } }
+      for (const r of [1, 2, 3, 4, 5, 6]) { const b = page.locator(`[data-n="${r}"]`); if (!(await b.count())) { const a = page.locator(`[data-ch="${r > 3 ? 2 : 1}"]`); if (!(await a.count())) continue; await a.evaluate((q: HTMLElement) => q.click()); } if (await b.isEnabled()) { await b.evaluate((q: HTMLElement) => q.click()); await look('race ' + r); } }
       for (const t of ['parts', 'paint', 'cars']) { await page.locator(`[data-lap="${t}"]`).evaluate((q: HTMLElement) => q.click()); await look(t);
         const n = await page.locator('#lapBody [data-buy]:not([disabled]), #lapBody [data-c]:not(.on), #lapBody [data-car]:not([disabled])').count(); for (let q = 0; q < n && q < 9; q++) { await page.evaluate((i) => { const M = (window as any).M; const el = document.querySelectorAll('#lapBody [data-buy]:not([disabled]), #lapBody [data-c]:not(.on), #lapBody [data-car]:not([disabled])')[i] as HTMLElement; if (el && el.textContent !== 'Drive it' && el.textContent !== '?' && !(el.dataset.c && M.S().own.indexOf(el.dataset.c) >= 0)) el.click(); }, q); await look(t + ' trying ' + q); } } } }
   expect(Array.from(new Set(bad))).toEqual([]);
@@ -98,4 +98,34 @@ test('leaving a race from the pause menu goes back to the garage', async ({ page
 for (const [w, h] of [[667, 375], [375, 667], [844, 390], [390, 844], [1024, 768], [1280, 720]]) test(`nothing runs off the garage at ${w}x${h}`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h }); await garage(page, { seen: SEEN, coins: 999, race: { 1: { place: 1, t: 4000, ok: 1 }, 2: { place: 1, t: 4000, ok: 1 } } });
   for (const t of ['race', 'parts', 'paint', 'cars']) { await page.locator(`[data-lap="${t}"]`).click(); const bad = await page.evaluate(() => { const B = document.querySelector('#lapBody')!.getBoundingClientRect(), out: string[] = []; if (B.right > innerWidth + 1 || B.bottom > innerHeight + 1) out.push('panel ' + JSON.stringify(B)); document.querySelectorAll('#lapBody button, .laptab').forEach((b) => { const r = b.getBoundingClientRect(); if ((b as HTMLElement).hidden) return; if (r.width < 28 || r.height < 24 || r.right > innerWidth || r.bottom > B.bottom + 1) out.push((b.textContent || '') + JSON.stringify([r.width, r.height, r.right, r.bottom])); }); return out; }); expect(bad, t).toEqual([]); }
+});
+
+/* ---- chapter 2 ---- */
+const WON = { place: 1, t: 4000, ok: 1 }, CH1 = { seen: { ...SEEN, after3: 1 }, coins: 300, race: { 1: WON, 2: WON, 3: WON }, parts: { engine: 2, tires: 2, boost: 1, body: 1 } };
+test('chapter 2 opens after race 3, the arrows go there and back, and chapter 1 stays as it was', async ({ page }) => {
+  await garage(page, { seen: SEEN, race: { 1: WON, 2: WON } }); expect(await page.locator('[data-n="4"]').count()).toBe(0); expect(await page.locator('.lapto[data-ch]').count()).toBe(0);
+  await page.evaluate((s) => { const M = (window as any).M; Object.assign(M.S(), s); M.garage('race'); }, CH1); await expect(page.locator('[data-n="4"]')).toBeEnabled(); await expect(page.locator('[data-n="5"]')).toBeDisabled();
+  await page.locator('[data-ch="1"]').click(); await expect(page.locator('[data-n="3"]')).toBeEnabled(); await page.locator('[data-ch="2"]').click(); await expect(page.locator('[data-n="4"]')).toBeVisible();
+});
+
+for (const n of [4, 5, 6]) test(`race ${n} can be driven from start to finish, and what makes it special happens`, async ({ page }) => {
+  const errs: string[] = []; page.on('pageerror', (e) => errs.push(e.message));
+  await garage(page, { ...CH1, race: { 1: WON, 2: WON, 3: WON, 4: WON, 5: WON } });
+  const saw = await page.evaluate(async (n) => { const w = window as any, K = w.__k11.kart, saw: Record<string, number> = {}; w.M.go(n); w.__kartAuto = true; for (const j of [1, 2, 3]) K.tweak(j, { skill: 0.3, top: 0.5 });
+    const C = CanvasRenderingContext2D.prototype as any, kept: any = {}; for (const k of ['drawImage', 'fill', 'stroke', 'fillRect', 'fillText', 'strokeText']) { kept[k] = C[k]; C[k] = () => {}; }
+    try { let g = 0; while (g++ < 700 && K.state()) { const R = K.raw(); if (R) { if (R.dark > 0.9) saw.dark = 1; if (R.thief && R.thief.st !== 'wait') saw.thief = 1; if (R.devil) saw.devil = 1; for (const m of R.movers || []) saw[m.kind] = 1; saw.lap = R.karts[0].lap; } K.frameMs(24); if (g % 6 === 0) await new Promise((r) => setTimeout(r)); } } finally { Object.assign(C, kept); } return saw; }, n);
+  for (const k of ({ 4: ['lapgush', 'lapcone'], 5: ['dark', 'lapcart', 'lapwalk'], 6: ['thief', 'devil', 'laptumble'] } as Record<number, string[]>)[n]) expect(saw[k], k).toBe(1);
+  await expect(page.locator('#lapPay')).toContainText('Winning'); await page.locator('#lapHome').click(); await expect(page.locator('#lapBody')).toBeVisible(); expect(await page.evaluate((n) => (window as any).M.S().race[n].ok, n)).toBe(1); expect(errs).toEqual([]);
+});
+
+test('after race 6 the story goes on without 3D too, ends on the map, and only once', async ({ page }) => {
+  await garage(page, { ...CH1, race: { 1: WON, 2: WON, 3: WON, 4: WON, 5: WON, 6: WON }, next: 'after6' }); await expect(page.locator('.lapbub')).toBeVisible(); await hush(page); await expect(page.locator('.lapmap')).toBeVisible(); await expect(page.locator('.lapmap')).toContainText('Halfway there'); await page.locator('.lapmap .btn').click();
+  expect(await page.evaluate(() => [(window as any).M.S().next, (window as any).M.S().seen.lap2])).toEqual(['', 1]); await page.evaluate(() => (window as any).M.garage()); expect(await page.locator('.lapmap').count()).toBe(0);
+});
+
+test('the steamroller and the coaster car wait for their races, then cost what the sign says, and drive', async ({ page }) => {
+  await garage(page, { ...CH1, coins: 900 }); await page.locator('[data-lap="cars"]').click(); await expect(page.locator('[data-car="lapsteam"]')).toBeDisabled();
+  await page.evaluate((w) => { const M = (window as any).M; Object.assign(M.S().race, { 4: w, 5: w }); M.garage('cars'); }, WON);
+  for (const c of ['lapsteam', 'lapcoast']) { await page.locator(`button[data-car="${c}"]`).click(); await page.locator(`button[data-car="${c}"]`).click(); await hush(page); } expect(await page.evaluate(() => (window as any).M.S().coins)).toBe(300);
+  await page.locator('[data-lap="race"]').click(); await page.evaluate(() => (window as any).M.go(4)); await page.waitForFunction(() => (window as any).__k11.kart.state()); expect(await page.evaluate(() => (window as any).__k11.kart.state().karts[0].who)).toBe('lapcoast');
 });
