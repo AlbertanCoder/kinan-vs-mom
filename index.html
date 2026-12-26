@@ -12823,7 +12823,7 @@ function drawDinoFriend() {
   ctx.fillText(LV[L.i].dinoFriend === 'brachiosaurus' ? '🦕' : '🦖', x, y);
 }
 /* ============================================================
-   THE PLACES OF THE LONGER LEVELS 1-5 TO 2-4 (2026-12-25; an outside look at the game: a robot runs through them in 14 to 22 seconds).
+   THE PLACES OF THE LONGER LEVELS 1-5 TO 2-3 (2026-12-25; an outside look at the game: a robot runs through them in 14 to 22 seconds).
    Each got a new part between its second flag and its old ending. What is to see and to play with there stands here, one entry a level:
      PLACE[level] = [{ at: [c0, r0, c1, r1], m: [l, t, r, b], blocks, paint(B, w, h), live(B, t, q) }, ...]
         a picture behind these cells, painted once (x 0, y 0 is the corner of the first cell; m: how far it reaches out of them). blocks: true: it takes
@@ -13085,16 +13085,16 @@ TOY.snap = {
 /* a picture kept by a toy: painted once with the brush of the look */
 const toyPic = (q, key, w, h, paint) => { const lk = !!(L.th && L.th.lk), k = key + lk, z = lk ? 1 : 2, p = q.pics || (q.pics = {}); if (!p[k]) { const c = p[k] = document.createElement('canvas'); c.width = w * z; c.height = h * z; const g = c.getContext('2d'); g.scale(z, z); paint(placeBrush(g, lk), g); } return p[k]; };
 /* boards with a hole for the face, a bench behind them (a shelf, one block high): stand still behind one and be a strong man, a moon walker, a dinosaur. All of them: a cheer */
-const FACES = {
-  strong: ['SO STRONG!', '#ffb83c', (B) => { inkPoly(B, '#e8b088', [4, 24, 9, 22, 25, 22, 30, 24, 28, 38, 6, 38]); B.R('#c02838', 9, 24, 16, 15); B.R('#ffffff', 9, 27, 16, 2); B.R('#ffffff', 9, 32, 16, 2); B.R('#3a3050', 9, 39, 6, 8); B.R('#3a3050', 19, 39, 6, 8); for (const x of [0, 28]) { B.R(INK, x, 19, 6, 14); B.R('#6a6690', x + 1, 20, 4, 12); } B.R('#c8c4e0', 6, 25, 22, 2); }],
-  moon: ['TO THE MOON!', '#8ad8ff', (B) => { inkOval(B, '#f4f0ff', 17, 13, 13, 12); inkPoly(B, '#f4f0ff', [6, 24, 28, 24, 31, 38, 27, 47, 7, 47, 3, 38]); B.R('#8ab8ff', 11, 29, 12, 7); B.R('#e8465a', 12, 31, 2, 2); B.R('#ffe08a', 16, 31, 2, 2); B.R('#ff9a4a', 5, 41, 24, 2); }],
-  dino: ['RAWR!', '#8ae08a', (B) => { inkOval(B, '#5ab85a', 17, 12, 14, 11); inkPoly(B, '#5ab85a', [8, 20, 26, 20, 31, 36, 27, 47, 7, 47, 3, 36]); B.oval('#c8f0a0', 17, 36, 7, 10); for (const x of [5, 12, 19, 26]) B.poly('#ff9a4a', [x, 4, x + 3, 0, x + 5, 4]); B.R('#ffffff', 9, 21, 3, 3); B.R('#ffffff', 22, 21, 3, 3); }]
+const FACES = {   /* the colour first: a line that begins with a word in capitals is taken for something said, and looked for among the voices */
+  strong: ['#ffb83c', 'SO STRONG!', (B) => { inkPoly(B, '#e8b088', [4, 24, 9, 22, 25, 22, 30, 24, 28, 38, 6, 38]); B.R('#c02838', 9, 24, 16, 15); B.R('#ffffff', 9, 27, 16, 2); B.R('#ffffff', 9, 32, 16, 2); B.R('#3a3050', 9, 39, 6, 8); B.R('#3a3050', 19, 39, 6, 8); for (const x of [0, 28]) { B.R(INK, x, 19, 6, 14); B.R('#6a6690', x + 1, 20, 4, 12); } B.R('#c8c4e0', 6, 25, 22, 2); }],
+  moon: ['#8ad8ff', 'TO THE MOON!', (B) => { inkOval(B, '#f4f0ff', 17, 13, 13, 12); inkPoly(B, '#f4f0ff', [6, 24, 28, 24, 31, 38, 27, 47, 7, 47, 3, 38]); B.R('#8ab8ff', 11, 29, 12, 7); B.R('#e8465a', 12, 31, 2, 2); B.R('#ffe08a', 16, 31, 2, 2); B.R('#ff9a4a', 5, 41, 24, 2); }],
+  dino: ['#8ae08a', 'RAWR!', (B) => { inkOval(B, '#5ab85a', 17, 12, 14, 11); inkPoly(B, '#5ab85a', [8, 20, 26, 20, 31, 36, 27, 47, 7, 47, 3, 36]); B.oval('#c8f0a0', 17, 36, 7, 10); for (const x of [5, 12, 19, 26]) B.poly('#ff9a4a', [x, 4, x + 3, 0, x + 5, 4]); B.R('#ffffff', 9, 21, 3, 3); B.R('#ffffff', 22, 21, 3, 3); }]
 };
 TOY.face = {
   set(q) { q.w = q.who.length * q.gap; q.seen = new Set(); q.stay = 0; q.at = -1; q.won = 0; },
   tick(q, s) {
     if (q.won > 0) q.won--; let on = -1; q.who.forEach((_, i) => { if (Math.abs(s.mid - q.x - i * q.gap * T - 17) < 6 && s.ground && !s.dead && Math.abs(s.feet - q.y + 16) < 3) on = i; }); q.stay = on >= 0 && on === q.at && Math.abs(s.vx) < 0.3 ? q.stay + 1 : 0; q.at = on;
-    if (q.stay === 16) { const f = FACES[q.who[on]]; q.seen.add(on); pop(P.x - 10, P.y - 24, f[0], 60, f[1]); toyTune([523 + on * 90, 784 + on * 90], 0.08); sparks(s.mid, P.y - 8, 8, ['#ffffff', f[1]]);
+    if (q.stay === 16) { const f = FACES[q.who[on]]; q.seen.add(on); pop(P.x - 10, P.y - 24, f[1], 60, f[0]); toyTune([523 + on * 90, 784 + on * 90], 0.08); sparks(s.mid, P.y - 8, 8, ['#ffffff', f[1]]);
       if (q.seen.size === q.who.length) { q.seen.clear(); q.won = 160; pop(P.x - 18, P.y - 38, 'WHAT A STAR!', 100, '#ffe08a'); toyTune([523, 659, 784, 1047, 1319]); } }
   },
   over(B, q, x) { q.who.forEach((w, i) => { const c = toyPic(q, w, 34, 48, (P2, g) => { FACES[w][2](P2); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.ellipse(17, 32 - 16, 7.5, 7, 0, 0, 6.284); g.fill(); g.globalCompositeOperation = 'source-over'; }); B.g.drawImage(c, x + i * q.gap * T, q.y - 47, 34, 48); }); }
