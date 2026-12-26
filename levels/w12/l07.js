@@ -281,6 +281,7 @@
     if (h.t === first || h.t > first && (h.t - first) % 1500 === 0) { K.say('DR. NIA', w[0], 4.4); h.n++; h.at = [w[1] * T + 8, w[2] * T]; }
   }
 
+  function pull(o, K) { var q = K.q; CORKS.forEach(function (c) { if (c.id !== 'c' && o.flow[c.id] && o.at[c.id] !== o.side && q.in) { var dx = c.x - K.cx(), dy = c.y - K.cy(), d = Math.hypot(dx, dy); if (d < 120 && d > 14) K.push(dx / d * 0.5, dy / d * 0.5); } }); }   /* the water that runs through an open cork takes him along (in pre: K.push counts for the step that comes) */
   function tick(o, K) {
     var P = K.P, q = K.q; o.sinceTurn = (o.sinceTurn || 0) + 1;
     if (o.turn) { if (++o.turn.t === SWAP) { if (o.turn.run === 1) { runStart(o, K); } else if (o.turn.run === 2) { o.run = null; } else swap(o, K, o.turn.to); } if (o.turn.t >= TURN) { o.turn = null; if (o.turns === 1) K.toast('<b>THE OTHER SIDE!</b> The same spot, seen from the Atlantic', 2600); } }
@@ -292,7 +293,6 @@
     kicks(o, K); doors(o, K); mom(o, K); hints(o, K);
     var in1 = K.cx() > 68.4 * T && K.cx() < 77 * T && P.y > 130; o.cover = clamp(o.cover + (in1 ? -0.07 : 0.05), 0, 1);
     if (!o.side && !o.turn && !o.run && K.cx() > 172 * T && K.cx() < 176 * T && P.y < -120) { o.turn = { t: 0, run: 1 }; page(K); }
-    CORKS.forEach(function (c) { if (c.id !== 'c' && o.flow[c.id] && o.at[c.id] !== o.side && q.in) { var dx = c.x - K.cx(), dy = c.y - K.cy(), d = Math.hypot(dx, dy); if (d < 120 && d > 14) K.push(dx / d * 0.5, dy / d * 0.5); } });
   }
   /* ---- THE TWO PLACES, far to near. Both are painted by one function, so a window, a doorway and the last run can show the other one ------------ */
   var CV = {}, cv = function (id, w, h, paint, wrap) { return CV[id] || (CV[id] = SEA.canvas(w, h, paint, 0, wrap)); };   /* pictures painted once */
@@ -579,7 +579,7 @@
   /* ---- THE TOY ------------------------------------------------------------------------------------------------------------------------------------- */
   SEA.toy('glass', {
     build: function (d, base, K) { SIDE = 0; var o = build(d, base, K); o.ch = {}; o.gv = [0, 0]; o.corks = CORKS.map(function (c) { return { id: c.id, x: c.x, y: c.y }; }); GL = o; return o; },
-    pre: function (o, K) { GL = o; pre(o, K); }, move: move, tick: tick,
+    pre: function (o, K) { GL = o; pre(o, K); pull(o, K); }, move: move, tick: tick,
     back: function (o, K) { back(o, K); if (!o.side) { foot(K); lastWindow(o, K); } }, mid: mid, front: front, over: over, hud: pageDraw,
     below: function (o, K) { return !!where(o, K) && K.cy() < 90 && (o.hint.at && o.hint.at[1] > K.cy() + 40); },
     again: function (o, K) { o.turn = null; o.scoop = null; o.run = null; o.peek = null; o.lock = -1; o.stand = 0; if (o.side) swap(o, K, 0); },

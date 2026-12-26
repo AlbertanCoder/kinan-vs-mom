@@ -390,9 +390,9 @@ test.describe('C1 · Glitchy escapes after a castle', () => {
     await page.locator('#owNext').click();
     expect(await settle(page)).toMatchObject({ world: 11, at: 11 });
     await page.locator('#owNext').click();
-    await expect.poll(async () => (await mapState(page) as unknown as { banner: string | null }).banner).toBe('✈ FLYING TO JAPAN!');
-    expect(await settle(page)).toMatchObject({ world: 13, at: 0 });
-    expect((await progress(page)).wmap).toEqual({ w: 13, at: 0 });
+    await expect.poll(async () => (await mapState(page) as unknown as { banner: string | null }).banner).toBe('✈ FLYING TO THE BAHAMAS!');
+    expect(await settle(page)).toMatchObject({ world: 12, at: 0 });
+    expect((await progress(page)).wmap).toEqual({ w: 12, at: 0 });
     expect(errors).toEqual([]);
   });
 

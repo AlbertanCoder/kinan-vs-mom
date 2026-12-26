@@ -521,14 +521,14 @@ test.describe('World 11 · on the map, and the ending', () => {
     expect(s1).toMatchObject({ world: 11, at: 10, notice: 'THE WAY ON TO THE NEXT WORLD IS OPEN!', gate: null, gatePeek: false });
     expect(s1.stops[10].state).toBe('beaten');
     expect(s1.stops[11]).toMatchObject({ kind: 'bonus', state: 'open' });
-    /* Kinan walks on from the 11-castle: the 3D bonus stop, then the plane to Japan (World 13) */
+    /* Kinan walks on from the 11-castle: the 3D bonus stop, then the plane to the Bahamas (World 12) */
     await page.locator('#owNext').click();
     expect(await settle(page)).toMatchObject({ world: 11, at: 11 });
     await page.locator('#owNext').click();
-    await expect.poll(async () => (await dev(page).map()).banner, { timeout: 10_000 }).toBe('✈ FLYING TO JAPAN!');
+    await expect.poll(async () => (await dev(page).map()).banner, { timeout: 10_000 }).toBe('✈ FLYING TO THE BAHAMAS!');
     const s2 = await settle(page);
-    expect(s2).toMatchObject({ world: 13, at: 0, three: false });
-    expect(s2.stops[0]).toMatchObject({ id: '13-1', state: 'open' });
+    expect(s2).toMatchObject({ world: 12, at: 0, three: false });
+    expect(s2.stops[0]).toMatchObject({ id: '12-1', state: 'open' });
     /* it stays after a reload: the title says Kinan vs. Worlds */
     await page.reload();
     await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
