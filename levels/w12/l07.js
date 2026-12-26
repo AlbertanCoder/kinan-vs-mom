@@ -150,7 +150,7 @@
     WILD.solid.forEach(function (q) { for (var x = q[0]; x <= q[2]; x++) for (var y = q[1]; y <= q[3]; y++) g[x][y - H0] = 1; }); WILD.open.forEach(function (q) { for (var x = q[0]; x <= q[2]; x++) for (var y = q[1]; y <= q[3]; y++) g[x][y - H0] = 0; });
     return g;
   }
-  function put(o, K, side, c, r, t) { if (o.g[side][c][r - H0] === t) return; o.g[side][c][r - H0] = t; o.gv[side]++; if (o.side === side) K.set(c, r, t); }
+  function put(o, K, side, c, r, t) { if (o.g[side][c][r - H0] === t) return; o.g[side][c][r - H0] = t; if (o.ch) for (var x = c - 1; x <= c + 1; x++) { var e = o.ch[side + '_' + floor(x / 16)]; if (e) (e.bad || (e.bad = {}))[x - 16 * floor(x / 16)] = 1; } if (o.side === side) K.set(c, r, t); }
   var LOW = [{ at: [0, -UP], w: COLS * T, h: (UP + 40) * T, live: function (P, t, K) { lowLand(P, t, K); } }];
   var SETS = ['things', 'folk', 'life', 'schools', 'grass', 'vents', 'streams', 'pockets', 'hide'];
   function build(d, base, K) {
@@ -352,14 +352,22 @@
   function spray(o, K, side) { var P = K.pen; (side ? HITS : CHITS).forEach(function (h, i) { if (!K.seen(h[0] * T, 60)) return; var f = (o.p - 184 - i % 3 * 7) / 92; plume(P, K.X(h[0] * T + 8), h[1] * T + 14, h[2] * (side ? 1.2 : 0.85), f, i + 3, side ? ['#f4fcf8', '#bcd8da'] : ['#ffffff', '#d2eef2']); }); }
 
   /* ---- THE BLOCKS OF THE OTHER SIDE, as pictures of 16 columns each: for the windows and the torn page ---------------------------------------- */
-  function chunk(o, side, n) {
-    var k = side + '_' + n, c = o.ch[k], v = o.gv[side] || 0; if (c && c.v === v) return c; c = document.createElement('canvas'); c.width = 256; c.height = (H1 - H0 + 1) * 16; var g = c.getContext('2d'), P = SEA.brush(g, 1e9), G = o.g[side], at = function (x, y) { return x < 0 || x >= COLS || y > H1 ? 1 : y < H0 ? 0 : G[x][y - H0]; };
-    for (var x = n * 16; x < min(COLS, n * 16 + 16); x++) for (var y = H0; y <= H1; y++) { var t = at(x, y); if (!t || !side && x >= GATE.c0 && x <= GATE.c1 && y >= GATE.r0 && y <= GATE.r1) continue; g.save(); g.translate((x - n * 16) * 16, (y - H0) * 16); if (t > 6) { var R = ROCK[side]; g.beginPath(); if (t === 11 || t === 13) { g.moveTo(0, t === 13 ? 0 : 8); g.lineTo(16, 16); g.lineTo(0, 16); } else { g.moveTo(16, t === 12 ? 0 : 8); g.lineTo(16, 16); g.lineTo(0, 16); } g.fillStyle = R.top[1]; g.fill(); } else rock(P, x, y, { u: !at(x, y - 1), d: y < H1 && !at(x, y + 1), l: !at(x - 1, y), r: !at(x + 1, y) }, side); if (t < 7) inside(P, x, y, side, o.d[side]); g.restore(); }
-    c.v = v; o.ch[k] = c; return c;
+  function chunk(o, side, n, ahead) {
+    var G = o.g[side], at = function (x, y) { return x < 0 || x >= COLS || y > H1 ? 1 : y < H0 ? 0 : G[x][y - H0]; }, col = function (P, i) {
+      var g = P.g, x = n * 16 + i; if (x < COLS) for (var y = H0; y <= H1; y++) { var t = at(x, y); if (!t || !side && x >= GATE.c0 && x <= GATE.c1 && y >= GATE.r0 && y <= GATE.r1) continue; g.save(); g.translate(i * 16, (y - H0) * 16); if (t > 6) { var R = ROCK[side]; g.beginPath(); if (t === 11 || t === 13) { g.moveTo(0, t === 13 ? 0 : 8); g.lineTo(16, 16); g.lineTo(0, 16); } else { g.moveTo(16, t === 12 ? 0 : 8); g.lineTo(16, 16); g.lineTo(0, 16); } g.fillStyle = R.top[1]; g.fill(); } else rock(P, x, y, { u: !at(x, y - 1), d: y < H1 && !at(x, y + 1), l: !at(x - 1, y), r: !at(x + 1, y) }, side); if (t < 7) inside(P, x, y, side, o.d[side]); g.restore(); }
+    }, e = SEA.part(o.ch, side + '_' + n, 256, (H1 - H0 + 1) * 16, 16, col, null, !ahead);
+    if (e.bad) { for (var i in e.bad) if (+i < e.i) { e.P.g.clearRect(i * 16, 0, 16, e.c.height); col(e.P, +i); } e.bad = null; }   /* (a door has opened: only these columns again) */
+    return e.c;
   }
   /* under the level's last row (an upright phone and a tablet see a lot of it) the rock goes on */
   function deepRock(o, K, side) {
-    var y0 = (H1 + 1) * T, bot = K.camY + K.H, g = K.ctx; if (bot <= y0) return; for (var n = floor((K.camX - 16) / 256), z = floor((K.camX + K.W + 16) / 256); n <= z; n++) { var k = 'u' + side + '_' + n, c = o.ch[k]; if (!c) { c = o.ch[k] = document.createElement('canvas'); c.width = 256; c.height = 26 * T; var q = c.getContext('2d'), P = SEA.brush(q, 1e9); for (var x = 0; x < 16; x++) for (var y = 0; y < 26; y++) { q.save(); q.translate(x * T, y * T); rock(P, n * 16 + x, H1 + 1 + y, {}, side); inside(P, n * 16 + x, H1 + 1 + y, side, o.d[side]); q.restore(); } } g.drawImage(c, n * 256 - K.camX, y0); }
+    var y0 = (H1 + 1) * T, bot = K.camY + K.H, g = K.ctx; if (bot <= y0) return; for (var n = floor((K.camX - 16) / 256), z = floor((K.camX + K.W + 16) / 256); n <= z; n++) g.drawImage(deepCut(o, side, n), n * 256 - K.camX, y0);
+  }
+  function deepCut(o, side, n, ahead) { return SEA.part(o.ch, 'u' + side + '_' + n, 256, 26 * T, 16, function (P, x) { for (var q = P.g, y = 0; y < 26; y++) { q.save(); q.translate(x * T, y * T); rock(P, n * 16 + x, H1 + 1 + y, {}, side); inside(P, n * 16 + x, H1 + 1 + y, side, o.d[side]); q.restore(); } }, null, !ahead).c; }
+  /* what comes next, on both sides: one strip a picture, so that no window, no torn page and no walk has to wait for a wall */
+  function ahead(o, K) {
+    var c = floor(K.camX / 256), s = o.side, w = K.W > 256 ? [1, 0, 2, -1] : [1, 0, -1], i, n, e, raw = function (k) { e = o.ch[k]; return !e || e.i < e.n; }; if (K.t % 5 === 2 && SEA.thingAhead(o.sets[1 - s].things, K.S.paper ? 1 : 0, K.W)) return;
+    for (i = 0; i < w.length; i++) { n = c + w[i]; if (n < 0 || n * 16 >= COLS) continue; if (raw('u' + s + '_' + n)) return void deepCut(o, s, n, true); if (raw(1 - s + '_' + n)) return void chunk(o, 1 - s, n, true); if (raw('u' + (1 - s) + '_' + n)) return void deepCut(o, 1 - s, n, true); if (raw(s + '_' + n)) return void chunk(o, s, n, true); }
   }
   var WC = [function () { return cv('wc0', 1, 260, function (P, w, h) { P.fadeV(0, 0, 4, h, ['#8ff2e2', '#3cc4cf', '#1a86b8', '#0d4a80'], 30); }); }, function () { return cv('wc1', 1, 260, function (P, w, h) { P.fadeV(0, 0, 4, h, ['#a9dcd6', '#4796a8', '#225f7c', '#123a56'], 30); }); }];
   function poolBack(o, K, side, b, a) { var g = K.ctx, x0 = max(-2, K.X(b.x0)), x1 = min(K.W + 2, K.X(b.x1)), y = round(b.y0); if (x1 <= x0 || b.y1 - y < 3) return; g.globalAlpha = a; g.drawImage(WC[side](), 0, 0, 1, 260, x0, y, x1 - x0, 260 * max(1, (b.y1 - y) / 260)); g.globalAlpha = 1; }
@@ -463,7 +471,7 @@
   function back(o, K) {
     var side = o.side; spray(o, K, side); walls(K, side); o.bs[side].forEach(function (b) { if (b !== o.b.lag && b !== o.b.sl && b !== o.b.sr && b !== o.b.gap && full(b)) poolBack(o, K, side, b, 0.5); }); backs(o, K, side, false);
   }
-  function mid(o, K) { deepRock(o, K, o.side); objs(o, K, o.side, false); }
+  function mid(o, K) { deepRock(o, K, o.side); objs(o, K, o.side, false); ahead(o, K); }
   function front(o, K) {
     var P = K.pen, g = K.ctx, t = o.t, side = o.side, n, x;
     /* weeds hang over the hole at the bottom of the first pool */
@@ -578,7 +586,7 @@
 
   /* ---- THE TOY ------------------------------------------------------------------------------------------------------------------------------------- */
   SEA.toy('glass', {
-    build: function (d, base, K) { SIDE = 0; var o = build(d, base, K); o.ch = {}; o.gv = [0, 0]; o.corks = CORKS.map(function (c) { return { id: c.id, x: c.x, y: c.y }; }); GL = o; return o; },
+    build: function (d, base, K) { SIDE = 0; var o = build(d, base, K); o.ch = {}; o.corks = CORKS.map(function (c) { return { id: c.id, x: c.x, y: c.y }; }); GL = o; return o; },
     pre: function (o, K) { GL = o; pre(o, K); pull(o, K); }, move: move, tick: tick,
     back: function (o, K) { back(o, K); if (!o.side) { foot(K); lastWindow(o, K); } }, mid: mid, front: front, over: over, hud: pageDraw,
     below: function (o, K) { return !!where(o, K) && K.cy() < 90 && (o.hint.at && o.hint.at[1] > K.cy() + 40); },

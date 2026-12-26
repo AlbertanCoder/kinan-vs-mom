@@ -530,12 +530,14 @@
 
   /* ---- held upright, and on a tablet: the beach goes on under the level's last row, and (in the original look) the sky above the picture ------------- */
   var BR = null, join = SEA.join; SEA.join = function (b) { BR = b; return join.call(SEA, b); };
+  var UN = {};
+  function deepSand(n, whole) {   /* 256 x 400 of it, painted in 20 strips (2026-12-26: on the board he comes so fast that a slow phone had to stop for it) */
+    var y0 = 15 * T; return SEA.part(UN, n, 256, 400, 20, function (P, i) { for (var y = i * 20; y < i * 20 + 20; y += 4) { var last = null, xs = 0; for (var x = 0; x <= 256; x += 4) { var c = x < 256 ? mix(sandAt(clamp(n * 256 + x, 0, COLS * T - 1), y0 + y), '#7d4f5c', Math.round(clamp(y / 400, 0, 1) * 8) / 8 * 0.5) : ''; if (c !== last) { if (last) P.R(last, xs, y, x - xs, 4); xs = x; last = c; } } } }, function (P) {
+        for (var i = 0; i < 9; i++) { var h = hash(n * 13 + i, 77), X = 20 + h % 216, Y = 30 + i * 42 + (h >> 6) % 16; if (i % 3 === 0) { P.g.save(); P.g.translate(X, Y); buried(['coil', 'fish', 'clams', 'conch'][(h >> 9) % 4])(P); P.g.restore(); } else { P.R('rgba(255,250,240,.55)', X, Y, 3, 2); P.R('rgba(90,50,50,.3)', X, Y + 2, 3, 1); } } }, whole).c;
+  }
   function under(o, K) {
-    var g = K.ctx, y0 = 15 * T, far; if (K.camY + K.H <= y0) return; for (far in CV) if (far.slice(0, 5) === 'under' && abs(+far.slice(5) * 256 + 128 - K.camX - K.W / 2) > 1400) delete CV[far];
-    for (var n = floor((K.camX - 8) / 256), z = floor((K.camX + K.W + 8) / 256); n <= z; n++) (function (n) {
-      g.drawImage(cv('under' + n, 256, 400, function (P) { for (var y = 0; y < 400; y += 4) { var last = null, xs = 0; for (var x = 0; x <= 256; x += 4) { var c = x < 256 ? mix(sandAt(clamp(n * 256 + x, 0, COLS * T - 1), y0 + y), '#7d4f5c', Math.round(clamp(y / 400, 0, 1) * 8) / 8 * 0.5) : ''; if (c !== last) { if (last) P.R(last, xs, y, x - xs, 4); xs = x; last = c; } } }
-        for (var i = 0; i < 9; i++) { var h = hash(n * 13 + i, 77), X = 20 + h % 216, Y = 30 + i * 42 + (h >> 6) % 16; if (i % 3 === 0) { P.g.save(); P.g.translate(X, Y); buried(['coil', 'fish', 'clams', 'conch'][(h >> 9) % 4])(P); P.g.restore(); } else { P.R('rgba(255,250,240,.55)', X, Y, 3, 2); P.R('rgba(90,50,50,.3)', X, Y + 2, 3, 1); } } }), K.X(n * 256), y0);
-    })(n);
+    var g = K.ctx, y0 = 15 * T, k, n, z = floor((K.camX + K.W + 8) / 256); if (K.camY + K.H <= y0) return; for (k in UN) if (abs(+k * 256 + 128 - K.camX - K.W / 2) > 1400) delete UN[k];
+    for (n = floor((K.camX - 8) / 256); n <= z; n++) g.drawImage(deepSand(n, true), K.X(n * 256), y0); for (n = z + 1; n < z + 3; n++) if (!UN[n] || UN[n].i < UN[n].n) { deepSand(n); break; }
   }
   /* the ground under water: pale sand in turquoise light (without this the pink of the deep beds and the blue of the water make grey). It fades out in the dry sand beside it */
   function wash(o, K) {

@@ -82,6 +82,9 @@
   function canvas(w, h, paint, dy, wrap) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (dy) g.translate(0, dy); paint(brush(g, w, wrap), w, h); return c; }
   /* a small picture, painted once and kept */
   function pic(id, w, h, paint) { let c = PICS.get(id); if (!c) { if (PICS.size > 420) { const k = PICS.keys().next().value; PICS.delete(k); } c = canvas(w, h, paint); PICS.set(id, c); } return c; }
+  /* a big picture that is painted a strip at a time (paint(P, i) for i of n strips, done(P) at the end): a level asks for the one that comes next while there is
+     time (part), and for the one it must show now (whole). So nobody waits for a wall that is just coming into view (2026-12-26: measured on a slowed phone) */
+  function part(box, key, w, h, n, paint, done, whole) { let e = box[key]; if (!e) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; e = box[key] = { c: c, P: brush(g, w), i: 0, n: n }; } while (e.i < n) { paint(e.P, e.i++); if (e.i === n && done) done(e.P); if (!whole) break; } return e; }
   let pen0 = null, penG = null;
   const pen = () => { const g = B.ctx; if (g !== penG) { penG = g; pen0 = brush(g, 1e9); } return pen0; };
 
@@ -513,9 +516,12 @@
   }
 
   /* the level's own painted things: at [column, row] of their top left corner, w x h big, m: how far the picture sticks out [left, top, right, bottom]. In: 'back' behind the blocks, 'mid' behind Kinan, 'front' */
+  const thingPic = (o, k) => o.pics[k] || (o.pics[k] = canvas(o.w + o.m[0] + o.m[2], o.h + o.m[1] + o.m[3], (P) => { P.g.translate(o.m[0], o.m[1]); o.paint(P, o.w, o.h, !!k); }));
+  /* the things that will come into view are painted before they do: one at a time, the nearest first */
+  function thingAhead(list, k, r) { let best = null, bd = r; const m = B.camX + B.W / 2; for (const o of list) { if (!o.paint || o.pics[k]) continue; const d = Math.max(0, Math.abs(o.x + o.w / 2 - m) - (o.w + B.W) / 2); if (d < bd) { bd = d; best = o; } } if (best) thingPic(best, k); return !!best; }
   function things(S, layer) {
     const cx = Math.round(B.camX), g = B.ctx; for (const o of S.things) { if ((o.in || 'back') !== layer) continue; const x = o.x - o.m[0] - cx, y = o.y - o.m[1], w = o.w + o.m[0] + o.m[2], h = o.h + o.m[1] + o.m[3]; if (x > B.W + 4 || x + w < -4 || y > B.camY + B.H + 4 || y + h < B.camY - B.VT - 4) continue; const k = S.paper ? 1 : 0;
-      let dy = 0; if (o.float) { const b = bodyAtX(S, o.x + o.w / 2); dy = b ? b.y0 - SURF - o.y + swell(b, o.x + o.w / 2, S.t) * 0.8 : 0; } if (o.paint) { const c = o.pics[k] || (o.pics[k] = canvas(w, h, (P) => { P.g.translate(o.m[0], o.m[1]); o.paint(P, o.w, o.h, !!k); })); g.drawImage(c, x, Math.round(y + dy)); }
+      let dy = 0; if (o.float) { const b = bodyAtX(S, o.x + o.w / 2); dy = b ? b.y0 - SURF - o.y + swell(b, o.x + o.w / 2, S.t) * 0.8 : 0; } if (o.paint) g.drawImage(thingPic(o, k), x, Math.round(y + dy));
       if (o.live) { g.save(); g.translate(o.x - cx, Math.round(o.y + dy)); o.live(brush(g, 1e9), S.t, K, o); g.restore(); } }
   }
   /* what is under the level's own picture (a phone sees a little of it, an upright one a lot): the same sand, dry under the land and wet under the water, getting darker */
@@ -533,7 +539,7 @@
     for (const f of S.folk) person(f.who, f.x, f.y, { f: f.f, wave: f.wave && (B.talking === f.name || Math.abs(B.P.x - f.x) < 110 && S.t % 260 < 90) });
     for (const t of S.toys) if (t.K.mid) t.K.mid(t.o, K);
     for (const o of S.life) { const x = Math.round(o.x - cx); if (x > -40 && x < B.W + 40) LIFE[o.k].draw(o, x, X); }
-    shadow(S, cx);
+    shadow(S, cx); if (S.t % 5 === 0) { const k = S.paper ? 1 : 0, big = S.t < 300 && S.things.find((o) => o.paint && !o.pics[k] && (o.w + o.m[0] + o.m[2]) * (o.h + o.m[1] + o.m[3]) > 3e5); if (big) thingPic(big, k); else thingAhead(S.things, k, B.W * 1.5); }   /* (the very big ones right at the start, while somebody says good morning) */
     B.ctx.globalAlpha = 1;
   }
   const flip = (im, x, y, f) => { const g = B.ctx; if (f >= 0) { g.drawImage(im, Math.round(x - im.width / 2), Math.round(y - im.height / 2)); return; } g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(-1, 1); g.drawImage(im, -Math.round(im.width / 2), -Math.round(im.height / 2)); g.restore(); };
@@ -680,7 +686,7 @@
   }
 
   root.KV_SEA = {
-    FEEL: FEEL, toy(name, k) { TOYS[name] = k; }, scene(n, s) { SCENES[n] = s; }, toys: TOYS, scenes: SCENES, brush: brush, canvas: canvas,
+    FEEL: FEEL, toy(name, k) { TOYS[name] = k; }, scene(n, s) { SCENES[n] = s; }, toys: TOYS, scenes: SCENES, brush: brush, canvas: canvas, part: part, thingAhead: thingAhead,
     join(b) { B = b; }, open: open, add: add, shut: shut, pre: pre, move: move, tick: tick, back: back, mid: mid, front: front, over: over, body: bodyDraw, cam: cam, camSnap: camSnap, glow: glow, slam: slam, again: again, below: below, hidden: hidden, at: at, wetTile: (tx, ty) => { const S = cur(); return !!S && wetTile(S, tx, ty); }, damp: (tx, ty) => { const S = cur(); return S ? dampOf(S, tx, ty) : null; }, backdrop: backdrop, tile: tile, state: state, kit: K
   };
 })(typeof self !== 'undefined' ? self : this);
