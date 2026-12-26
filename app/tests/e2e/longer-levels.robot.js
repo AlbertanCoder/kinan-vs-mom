@@ -1,5 +1,5 @@
 /* Two robots for longer-levels-b.spec.ts, put into the page with addScriptTag (2026-12-25).
-   __pilot(level, { via, at, to, max }): plays from the start to the goal with real key events, one game step at a time. Every second step it tries, in a copy
+   __pilot(level, { via, at, to, max, touch }): plays from the start to the goal with real key events (touch: with fingers on the buttons of the glass), one game step at a time. Every second step it tries, in a copy
      of the game's own jump (runs, gravity, slopes, springs, moving footholds, monsters), some forty things he could do next and does the best one. So it can wait
      for a swing and let go of the key in the air, as a child does. via: [[column, row], ...] where the way goes back or up for once (a third number: forget it past that column).
    __explore(level, first column, last column): every jump from every spot he can stand on there, also from what moves: what is left lying? */
@@ -7,7 +7,12 @@ window.__pilot = (lvl, opt) => {
   const k = window.__k11, key = (t, c) => window.dispatchEvent(new KeyboardEvent(t, { code: c, key: c, bubbles: true })), T = 16, o = opt || {};
   k.playLevel(lvl); k.storyStop(); k.freeze(false); if (o.at) { k.place(o.at * T, o.y || 160); k.step(4, { right: false, left: false, jump: false }); }
   let w = k.petWorld(); const { P, L } = w, marks = [L.checkpoint, ...(L.fun ? L.fun.flags : [])].filter(Boolean).map((f) => f.tx), passed = {}, log = [], held = {}, all = (o.via || []).slice(); let via = [];
-  const press = (c, on) => { if (!!held[c] !== on) { key(on ? 'keydown' : 'keyup', c); held[c] = on; } };
+  /* o.touch: the game's own buttons on the glass, a finger for each, right in the middle of the button (null: the button is not there) */
+  const PAD = { ArrowRight: 'right', ArrowLeft: 'left', Space: 'jump' }, tap = (c, on) => {
+    const b = [...document.querySelectorAll('#pad [data-k="' + PAD[c] + '"]')].find((q) => q.offsetParent), r = b && b.getBoundingClientRect(); if (!r || !r.width) throw new Error('no button for ' + c);
+    b.dispatchEvent(new PointerEvent(on ? 'pointerdown' : 'pointerup', { pointerId: 40 + Object.keys(PAD).indexOf(c), pointerType: 'touch', bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
+  };
+  const press = (c, on) => { if (!!held[c] !== on) { if (o.touch) tap(c, on); else key(on ? 'keydown' : 'keyup', c); held[c] = on; } };
   const movers = () => (L.tw ? L.tw.movers : []), sol = w.solid, tile = w.tileAt, slope = (t) => t >= 10 && t <= 13, belts = L.tw && L.tw.belts || [];
   const posAt = (m, dt, q) => { const t = L.tw.t + dt; q.off = false; if (m.kind === 'pad' && m.path) { m.path(q, t); if (m.ride === 'crumb') q.off = m.off ? m.gone - dt > 0 : m.n ? m.n + dt > m.hold : false; } else if (m.kind === 'neon') { q.x = m.x; q.y = m.y; q.off = (t + m.ph) % m.per >= m.onF; } else { q.x = m.x + (m.dx || 0) * dt; q.y = m.y + (m.dy || 0) * dt; } return q; };
   const Q = {}, Z = {};

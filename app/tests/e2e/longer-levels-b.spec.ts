@@ -52,6 +52,13 @@ for (const lv of LEVELS) {
       expect(errors).toEqual([]);
     });
 
+    for (const [look, w, h] of [[1, 844, 390], [0, 390, 844]]) test(`${lv.id}: with fingers on the buttons of the glass he gets to the goal, too, phone ${w > h ? 'sideways, new' : 'upright, original'} look`, async ({ browser }) => {
+      test.setTimeout(120000);
+      const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }), page = await c.newPage(), errors = await boot(page, look);
+      const r = await page.evaluate(([id, via]) => (window as unknown as Win).__pilot(id as string, { via: via || [], touch: true }), [lv.id, lv.via] as const);
+      expect(r.cleared, `he reaches the goal: ${JSON.stringify(r.log)}`).toBe(true); expect(r.deaths).toBe(0); expect(errors).toEqual([]); await c.close();
+    });
+
     test(`${lv.id}: the level check is happy, every candle, gift and secret from end to end can be had, and there is a way on from everywhere`, async ({ page }) => {
       test.setTimeout(420000);
       const errors = await boot(page, 1);
