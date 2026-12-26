@@ -14844,7 +14844,7 @@ function updatePets() {
     if (c.id === 'cat2' && P.vaderCd <= 0) {
       /* Vader pulls in the candles on screen (never a power-up or a secret's prize out of its
          spot); his next pull waits exactly eight seconds. His dashed boxes find the secrets. */
-      const coins = candles.filter((v) => !v.got && v.x > camX && v.x < camX + W && Math.abs(v.x - P.x) > 60);
+      const coins = candles.filter((v) => !v.got && v.x > camX && v.x < camX + W && v.y > camY - VT - 16 && v.y < camY + H && Math.abs(v.x - P.x) > 60);   /* (in a tall level too: only what one can see) */
       if (coins.length) {
         P.vaderCd = 480;
         coins.forEach((v) => { v.vader = 180; });
