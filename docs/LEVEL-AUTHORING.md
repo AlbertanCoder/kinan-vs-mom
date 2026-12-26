@@ -146,6 +146,8 @@ In the air, DOWN (↓ / S, a gamepad's down, the touch ▼ that shows beside JUM
 - `flags: [[col, row]]` — more checkpoints of the same kind, after the first one (2026-12-25). Put one wherever a fall would cost more than about 12 seconds, and one a few steps before every pit that comes after a long stretch.
 - `notes: { col, tune, end }` — a music mat on the floor (1-1): one pad of 2 columns for each letter of `tune` (`cdefgabCDEFG`); each pad plays its note when he runs over it, and `end` is the word shown when all were played.
 - `hot: { from, to, word, end }` — a pretend-lava rug on the floor between two columns (1-2): it never hurts; a foot on it says `word` and hops, and whoever crosses without touching it reads `end`.
+- `play: [['kind', col, row, { … }], …]` — the toys of the longer levels (2026-12-25): `hop` `spray` `pool` (1-5) · `snap` `face` `carpet` (1-6) · `mural` (1-7) · `pans` `lights` (1-8) · `horns` `wash` (2-1) · `bang` `bowl` (2-2) · `mix` `wheel` (2-3). They only play (light, sound, a cheer): they never hurt and give no candles. `row` is the floor's row or the row of the thing itself. How each one works stands over its `TOY.kind` in `index.html` (THE PLACES OF THE LONGER LEVELS); a new kind goes there.
+- A moving platform may bring its own look: `look: 'duck'` and so on, drawn by `RIDE_OWN` at the same place (`brolly` also does something of its own, in `moverLand`: an umbrella throws him up); a slamming door with `look: 'locker'` by `DOOR_OWN`.
 - `spawn: { col, row }` — the tile Kinan stands IN (feet rest on row + 1). Default `{ col: 2, row: 11 }`.
 - `goal: { col, row }` — the picket arch. When Kinan's middle crosses that column: a non-blocking **LEVEL CLEAR** banner, a 2-second victory lap (he can't be hurt), then back to the map (today: the title screen — the overworld map is not integrated yet). Exactly one per level.
 
@@ -160,6 +162,21 @@ In the air, DOWN (↓ / S, a gamepad's down, the touch ▼ that shows beside JUM
 | 1-4 | 107–282 (176) | the brick dinosaur, the brick train, the harbour | 153, 208, 282 |
 
 Their pictures lie in `looks/w01.js` (the `dress…b` lists and `dress14`, new look) and in `index.html` (`FUN_BACK` and `FUN_SKIN`, original look), both placed by column: **whoever moves a column in these levels moves them there too.** `app/tests/e2e/first-levels.spec.ts` runs all four with real keys and tries every jump of the new parts.
+
+### 4.4c The longer levels 1-5 to 2-3 (2026-12-25)
+The same for the next seven: a part to play in, one to find something in, and a test of the level's own idea with a flag a few steps before it. A runner needs 25 to 32 seconds. The old flag stands where it stood, the second one is new:
+
+| Level | New columns | What is there | Flags |
+|---|---|---|---|
+| 1-5 | 135–288 (154) | hopscotch, lemonade stand, sprinkler, burrow, tree house, paddling pool · the washing line over three holes | 96, 233 |
+| 1-6 | 162–269 (108) | the photo spot, boards with a hole, the prop hall and its darkroom · the blinking lamps, the red carpet | 110, 229 |
+| 1-7 | 162–269 (108) | the big white canvas, the mobile, the family gallery · paint spills under gliding canvases | 111, 229 |
+| 1-8 | 189–296 (108) | the diner's kitchen, the big switch and the way over the roofs · the patio umbrellas | 110, 256 |
+| 2-1 | 162–269 (108) | four honking buses and the pit under them, the bus wash · the crane over three holes | 109, 229 |
+| 2-2 | 162–269 (108) | six surprise lockers, the janitor's den, the sock slide · the slamming doors | 84, 229 |
+| 2-3 | 162–269 (108) | the paper volcano, the cracked boards, the hamster wheel · the electric floor | 109, 229 |
+
+Their pictures are placed by column too: `looks/w01.js`, `looks/w02.js` and, for both looks, `PLACE` in `index.html`. New candles go at the END of `candles` (a kept flag remembers his by their number). `app/tests/e2e/longer-levels.spec.ts` runs all seven with real keys in both looks, tries every jump of the new parts and looks for spots without a way on.
 
 ### 4.5 What the engine adds for you
 Flat run-out ground after the goal and a world wall at the very end; the §1.1 feel, §2 slopes and §3 camera (every authored level runs the new engine); the legacy HUD, hearts, the ☰ MENU (it is the pause), pets and Shad's checkpoint drop-in.
