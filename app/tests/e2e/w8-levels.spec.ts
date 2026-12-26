@@ -672,10 +672,10 @@ test.describe('World 8 · the twists', () => {
       const gang = k.kickInfo().foes.filter((f) => f.type === 'raccoon').length;
       k.clearFoes();
       k.addCandles(5);
-      /* a raccoon walks into Kinan on the first roof (flat at 160, columns 0-13) */
-      k.place(4 * 16 + 3, 144); k.step(5, still);
+      /* a raccoon walks into Kinan on the first roof (flat at 160, columns 0-13), past the start's quiet place: nobody bothers him there */
+      k.place(9 * 16 + 3, 144); k.step(5, still);
       const got0 = k.levelInfo().got, hp0 = k.levelInfo().hp;
-      k.addFoe('raccoon', 7, 9);
+      k.addFoe('raccoon', 12, 9);
       let f = 0;
       while (k.twistInfo().snatched === 0 && f++ < 240) k.step(1, still);
       const after = k.levelInfo(), toast = after.toast, coon = k.kickInfo().foes[0];
