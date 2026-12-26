@@ -96,6 +96,7 @@ test.describe('Settings: Subtitles and Voices switches', () => {
     const name = `subtitles ${subs ? 'ON' : 'OFF'} · voices ${voices ? 'ON' : 'OFF'}`;
     test(`${name}: Sabumnim's belt scene, the map's story line and a level's opener; every line ends on time`, async ({ page }) => {
       test.setTimeout(120_000);
+      await page.route('**/film/belt.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));   /* the drawn scene, always: the 3D film (when this browser can play it) has words of its own and its own tests (worlds-films) */
       const errors = watchErrors(page);
       await spy(page);
       await seed(page, { introSeen: true, levelsBeaten: CASTLES_1_6, escapes: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 }, wmap: { w: 1, at: 0 }, subtitles: subs, voices: voices });
@@ -104,10 +105,12 @@ test.describe('Settings: Subtitles and Voices switches', () => {
 
       /* 1. Sabumnim's catch-up belt scene (a cutscene) as the map opens */
       await dev(page, (k) => k.cutSpeed(4));
+      /* (at four times the speed a line is up for half a second: a busy machine looked too late, so the page itself writes down what it shows) */
+      await page.evaluate(() => { const w = window as unknown as Win & { __seen: Record<string, boolean> }; w.__seen = {}; setInterval(() => { const s = w.__k11.cut().sub, e = document.getElementById('cutSub'); if (s) w.__seen[s] = w.__seen[s] || !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }, 30); });
+      const seen = () => page.evaluate(() => (window as unknown as { __seen: Record<string, boolean> }).__seen);
       await page.locator('#startBtn').click({ force: true });
-      await expect.poll(async () => (await dev(page, (k) => k.cut())).mode, { timeout: 20_000, intervals: [100] }).toBe('belt');
-      await expect.poll(async () => (await dev(page, (k) => k.cut())).sub, { timeout: 15_000, intervals: [50] }).toBe('SABUMNIM: You have been busy, Kinan.');
-      expect(await page.locator('#cutSub').isVisible(), 'the scene subtitle').toBe(subs);
+      await expect.poll(async () => Object.keys(await seen()), { timeout: 60_000, intervals: [100] }).toContain('SABUMNIM: You have been busy, Kinan.');
+      expect((await seen())['SABUMNIM: You have been busy, Kinan.'], 'the scene subtitle').toBe(subs);
       expect((await srcs(page)).some((s) => s.indexOf('audio/belt/belt_catchup.mp3') >= 0), 'Sabumnim\'s voice').toBe(voices);
       await expect.poll(async () => (await dev(page, (k) => k.cut())).on, { timeout: 30_000 }).toBe(false);   /* the scene moves on by itself */
 
@@ -120,18 +123,18 @@ test.describe('Settings: Subtitles and Voices switches', () => {
       if (clip) expect((await srcs(page)).some((s) => s.indexOf(clip) >= 0), 'the map line\'s voice').toBe(voices);
 
       /* 3. a level's opener: heard (or not), shown (or not), and over after its normal time either way */
-      await dev(page, (k) => { k.storyStop(); k.playLevel('1-1'); });
+      await dev(page, (k) => { k.storyStop(); k.playLevel('1-1'); }); const t0 = Date.now();
       const lv = await dev(page, (k) => k.storyInfo());
       expect(lv.cur).not.toBeNull();
       const [, text, secs, file] = await page.evaluate((id) => (window as unknown as Win).KINAN_STORY.lines[id], lv.cur!);
       expect(lv.levelSub).toContain(text);
-      expect(await page.locator('#storyLine').isVisible(), 'the level subtitle').toBe(subs);
+      /* one box at a time (2026-12-25): the level's name is up first, the words are heard at once and are read when it is gone; the line stays that much longer */
+      await expect.poll(() => page.locator('#storyLine').isVisible(), { message: 'the level subtitle', timeout: 5000, intervals: [100] }).toBe(subs);
       if (file) expect((await srcs(page)).some((s) => s.indexOf(file) >= 0), 'the opener\'s voice').toBe(voices);
       const ms = Math.round(Math.max(1.2, secs) * 1000) + 300;
-      await page.waitForTimeout(Math.round(ms * 0.6));
+      await page.waitForTimeout(Math.max(0, Math.round(ms * 0.6) - (Date.now() - t0)));
       expect((await dev(page, (k) => k.storyInfo())).cur, 'the line keeps its normal time').toBe(lv.cur);
-      await page.waitForTimeout(Math.round(ms * 0.4) + 500);
-      expect((await dev(page, (k) => k.storyInfo())).cur, 'and then moves on').not.toBe(lv.cur);
+      await expect.poll(async () => (await dev(page, (k) => k.storyInfo())).cur, { message: 'and then moves on', timeout: Math.round(ms * 0.4) + 4500, intervals: [100] }).not.toBe(lv.cur);
       expect(errors).toEqual([]);
     });
   }

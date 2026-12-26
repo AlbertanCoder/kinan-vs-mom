@@ -48,6 +48,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 
 /* HUD */
 .hud{display:flex;align-items:center;gap:10px;padding:7px 10px;font-size:15px;flex-wrap:wrap}
+.app:has(.screen:not([hidden]) :is(#smBack,#smHowBack,.smlobby)) .hud :is(.hearts,.stat){display:none!important}.app:has(.screen:not([hidden]) :is(#smBack,#smHowBack,.smlobby)) .hud{flex-wrap:nowrap}.app:has(.screen:not([hidden]) :is(#smBack,#smHowBack,.smlobby)) .hud .hud-l{flex:1 1 0}.app:has(.screen:not([hidden]) :is(#smBack,#smHowBack,.smlobby)) .hud .hud-r{flex:0 0 auto;margin-left:auto}   /* the menus of Family Brawl: the story's hearts and candles say nothing there and took a row on a phone held upright (2026-12-26); the results show the candles */
 .hud-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .hud-r{display:flex;align-items:center;gap:8px;margin-left:auto}
 .lvl{color:var(--gold);font-weight:700;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
@@ -239,7 +240,8 @@ html.kartpad .pad .acts .spec{grid-column:1;grid-row:1}html.kartpad .pad .acts .
 html.kartpad .pad .acts .brakeb{grid-column:2;grid-row:2}html.kartpad .pad .acts .gasb{grid-column:3;grid-row:2}
 html.kartpad .pad .acts button{min-height:56px}
 .pad button.gasb{background:#5be37a;color:var(--night);font-size:20px}.pad button.goon{animation:goon .7s ease-in-out infinite alternate}@keyframes goon{from{box-shadow:0 0 0 0 rgba(91,227,122,.9)}to{box-shadow:0 0 0 12px rgba(91,227,122,.25);filter:brightness(1.25)}}.pad button.brakeb{background:#e8364b;color:#fff;font-size:15px}
-.pad.smashpad .dpad{grid-template-columns:1fr 1fr .7fr;grid-template-rows:1fr 1fr}
+.pad.smashpad .dpad{grid-template-columns:1fr 1fr .7fr;grid-template-rows:1fr 1fr}@media (max-width:480px){.pad.smashpad .dpad{grid-template-columns:1fr 1fr 1fr}}
+html.padsmall .pad.smashpad{--bk:.84}html.padlarge .pad.smashpad{--bk:1.22}   /* Settings, Button size: in a fight too (2026-12-26); the sizes below are for NORMAL */
 .pad.smashpad .dpad [data-k="left"]{grid-column:1;grid-row:1/3}.pad.smashpad .dpad [data-k="right"]{grid-column:2;grid-row:1/3}
 .pad.smashpad .dpad [data-k="up"]{grid-column:3;grid-row:1;min-height:36px;font-size:18px}.pad.smashpad .dpad [data-k="down"]{grid-column:3;grid-row:2;min-height:36px;font-size:18px}
 .pad.smashpad .acts{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
@@ -447,12 +449,15 @@ html:not(.sideways) .pad.dpad2 .fzone{top:auto;height:44vh}html:not(.sideways) .
 html.uprightplay .pad.ropepad .dpad{grid-template-rows:38px 38px;align-content:end}html.uprightplay .pad.ropepad .dpad [data-k="up"],html.uprightplay .pad.ropepad .dpad [data-k="down"]{min-height:38px;height:38px;font-size:18px}   /* (on a rope: ▲ over ▼, together as tall as ◀ ▶) */
 html.sideways .pad button.pow:not(:disabled){opacity:.85}
 html.sideways .pad.smashpad .dpad,html.sideways .pad.ropepad .dpad{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto;gap:6px;align-items:center}
-html.sideways .pad.smashpad .dpad [data-k="up"],html.sideways .pad.smashpad .dpad [data-k="down"],html.sideways .pad.ropepad .dpad [data-k="up"],html.sideways .pad.ropepad .dpad [data-k="down"]{width:clamp(44px,6.4vmin,58px);height:clamp(44px,6.4vmin,58px);font-size:16px}
+html.sideways .pad.ropepad .dpad [data-k="up"],html.sideways .pad.ropepad .dpad [data-k="down"]{width:clamp(44px,6.4vmin,58px);height:clamp(44px,6.4vmin,58px);font-size:16px}
+html.sideways .pad.smashpad{--bd:clamp(62px,10vmin,86px);--bu:clamp(48px,7.4vmin,58px);--ba:clamp(56px,8.6vmin,72px);--bj:clamp(60px,9.4vmin,84px)}   /* ◀ ▶, ▲ ▼, the fist and its neighbours, JUMP (2026-12-26: they were 48 of 844 dots, a thumb missed them; more than 56 on a phone would lie over the end of the widest floor) */
+html.sideways .pad.smashpad .dpad button{width:calc(var(--bd)*var(--bk,1));height:calc(var(--bd)*var(--bk,1))}
+html.sideways .pad.smashpad .dpad [data-k="up"],html.sideways .pad.smashpad .dpad [data-k="down"]{width:max(44px,calc(var(--bu)*var(--bk,1)));height:max(44px,calc(var(--bu)*var(--bk,1)));min-height:0;font-size:16px}
 html.sideways .pad.smashpad .acts{display:grid;grid-template-columns:auto auto;gap:6px;align-items:end;justify-items:end}
-html.sideways .pad.smashpad .acts button{width:clamp(48px,8vmin,72px);height:clamp(48px,8vmin,72px);font-size:19px}
-html.sideways .pad.smashpad .acts button.jump{width:clamp(56px,9vmin,84px);height:clamp(56px,9vmin,84px);font-size:13px}
-@media (min-width:900px) and (min-height:600px){html.sideways .pad.smashpad .acts{gap:9px}html.sideways .pad.smashpad .acts button{width:clamp(72px,11vmin,96px);height:clamp(72px,11vmin,96px);font-size:26px}html.sideways .pad.smashpad .acts button.pow{font-size:17px}html.sideways .pad.smashpad .acts button.jump{width:clamp(80px,12.5vmin,110px);height:clamp(80px,12.5vmin,110px);font-size:16px}html.sideways .pad.smashpad .dpad [data-k="up"],html.sideways .pad.smashpad .dpad [data-k="down"]{width:clamp(56px,8vmin,72px);height:clamp(56px,8vmin,72px)}}   /* (2026-12-25: on a tablet they were 66 of 1180 dots: a thumb missed them) */
-html.sideways .pad.smashpad .acts button.pow{font-size:12px}
+html.sideways .pad.smashpad .acts button{width:calc(var(--ba)*var(--bk,1));height:calc(var(--ba)*var(--bk,1));min-height:0;font-size:21px}
+html.sideways .pad.smashpad .acts button.jump{width:calc(var(--bj)*var(--bk,1));height:calc(var(--bj)*var(--bk,1));font-size:14px}
+@media (min-width:900px) and (min-height:600px){html.sideways .pad.smashpad{--bd:clamp(76px,11vmin,96px);--bu:clamp(56px,8vmin,72px);--ba:clamp(72px,11vmin,96px);--bj:clamp(80px,12.5vmin,110px)}html.sideways .pad.smashpad .acts{gap:9px}html.sideways .pad.smashpad .acts button{font-size:26px}html.sideways .pad.smashpad .acts button.jump{font-size:16px}}   /* (2026-12-25: on a tablet they were 66 of 1180 dots: a thumb missed them) */
+html.sideways .pad.smashpad .acts button.pow{font-size:clamp(14px,3.9vmin,20px)}
 html.sideways.kartpad .pad .acts{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto;gap:6px;align-items:end;justify-items:end}
 html.sideways.kartpad .pad .acts button{width:clamp(46px,7.4vmin,66px);height:clamp(46px,7.4vmin,66px);font-size:12px}
 html.sideways.kartpad .pad .acts button.jump,html.sideways.kartpad .pad .acts button.brakeb{width:clamp(54px,8.6vmin,76px);height:clamp(54px,8.6vmin,76px);font-size:12px}
@@ -649,6 +654,7 @@ html .app{height:100%;min-height:0}
 .pager .btn:disabled{opacity:.35;cursor:default}
 .pager .pgn{font-size:13px;color:var(--dim);min-width:4.2em;text-align:center;font-variant-numeric:tabular-nums}
 .scrcurtain{position:absolute;left:0;right:0;top:0;height:0;background:var(--panel);pointer-events:none;z-index:3}
+.screen.pages>.scrv{clip-path:inset(0 0 1px 0)}   /* the window is not a whole number of dots high on many phones: its last row was half covered, and a thin line of the next page's cards showed there (2026-12-26) */
 @media (max-width:560px){.scrc{gap:11px}}
 @media (orientation:landscape) and (max-height:500px){html .scrc{gap:8px}html .scrfoot{padding-top:6px}html .titlecast,html .titletip,html .screen .eyebrow.titleeye{display:none}
   html .screen .logo{display:none}
@@ -842,10 +848,10 @@ html.fill.sideways .pad.smashpad,html.fill.sideways.kartpad .pad{left:calc(var(-
 /* a laptop or a tablet with a mouse or a trackpad, once a finger has brought the buttons: at the bottom, left and right */
 html.fill:not(.sideways):not(.uprightplay) .pad.smashpad:not([hidden]),html.fill:not(.sideways):not(.uprightplay).kartpad .pad:not([hidden]){position:fixed;top:auto;left:calc(var(--padL) + 4px);right:calc(var(--padR) + 4px);bottom:max(9px,env(safe-area-inset-bottom,0px));padding:0;margin:0;z-index:6;display:flex;align-items:stretch;justify-content:space-between;gap:24px;width:auto;max-width:none;height:auto!important;min-height:0!important;background:none;border:0;box-shadow:none}
 html.fill:not(.sideways):not(.uprightplay) .pad.smashpad :is(.dpad,.acts),html.fill:not(.sideways):not(.uprightplay).kartpad .pad :is(.dpad,.acts){display:grid;align-items:stretch;flex:0 1 440px}
-html.fill:not(.sideways):not(.uprightplay) .pad.smashpad button,html.fill:not(.sideways):not(.uprightplay).kartpad .pad button{height:auto!important;min-height:52px!important;min-width:0;font-size:18px}
+html.fill:not(.sideways):not(.uprightplay) .pad.smashpad button,html.fill:not(.sideways):not(.uprightplay).kartpad .pad button{height:auto!important;min-height:calc(52px*var(--bk,1))!important;min-width:0;font-size:18px}
 /* held upright: the fight's and the race's buttons in two rows, as they were made (in one row their words were cut off) */
 html.fill.uprightplay .pad.smashpad :is(.dpad,.acts),html.fill.uprightplay.kartpad .pad .acts{display:grid;align-items:stretch}html.fill.uprightplay.kartpad .pad .dpad{align-items:stretch}html.fill.uprightplay.kartpad .pad .acts button{font-size:clamp(14px,3.8vw,20px)}
-html.fill.uprightplay .pad.smashpad button,html.fill.uprightplay.kartpad .pad button{height:auto!important;min-height:72px!important;min-width:0}
+html.fill.uprightplay .pad.smashpad button,html.fill.uprightplay.kartpad .pad button{height:auto!important;min-height:calc(72px*var(--bk,1))!important;min-width:0}
 html.fill .stage canvas#cv{object-fit:contain}
 html:is(.fill,.mapfill.menus) .app .hud{position:fixed!important;top:calc(var(--padT) + 4px)!important;left:var(--padL)!important;right:var(--padR)!important;width:auto!important;transform:none!important;margin:0;box-sizing:border-box;z-index:7;background:rgba(14,16,44,.62);border-color:rgba(255,255,255,.35)}
 /* Family Brawl on a phone held sideways: no bar with a name on it, only MENU; the fighters' bars move up beside it and the arena gets the room (2026-12-25) */
@@ -1274,6 +1280,11 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .laps{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.laps span{display:grid;gap:2px;padding:5px 11px 6px;background:var(--sign);border:2px solid var(--ink);font:600 13px/1.1 var(--read);color:#c9c6e6}.laps span b{font:700 17px/1.1 var(--read);font-variant-numeric:tabular-nums;color:#fff}.laps .fast,.laps .fast b,.laps p b{color:var(--gold)}.laps .fast{border-color:var(--gold)}.laps p{flex:1 0 100%;margin:0;font:600 14.5px/1.25 var(--read);color:#dcdaf0}
 @media (max-height:500px){.wherebtn .uipic{width:30px;height:30px}}
 @media (max-width:700px){.podium{--pz:3;--sz:3;grid-column:1;grid-row:auto;gap:4px}.podium b{font-size:15px}.podium small{font-size:12px}.podwrap .overpic .uipic{width:90px}.overwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.screen .overlist{grid-column:1;grid-row:auto}.overpic img{max-height:130px}.overpic canvas{width:auto;max-width:100%;height:clamp(76px,100svh - 560px,150px)}}
+/* the end of a fight on a tablet or a laptop: as big as the page has room for, and its buttons in the middle under it (2026-12-26: they sat small in the corner) */
+.screen:has(#smStage)>.scrfoot>.btnrow{justify-content:center}
+@media (min-width:701px) and (min-height:640px){.overwrap:has(#smStage){zoom:1.22;gap:12px 26px}.screen:has(#smStage)>.scrfoot>.btnrow .btn{min-height:64px;padding:10px 30px 14px;font-size:22px}}
+@media (min-width:1300px) and (min-height:860px){.overwrap:has(#smStage){zoom:1.4}}
+@media (min-width:701px) and (min-height:900px) and (orientation:portrait){.overwrap:has(#smStage){zoom:1.3;grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:16px}.overwrap:has(#smStage) .overlist{grid-column:1;grid-row:auto}.overwrap:has(#smStage) .overpic canvas{width:min(100%,46svh)}}
 @media (max-width:360px) and (max-height:600px){.overwrap:has(#smStage){gap:4px}.overwrap:has(#smStage)>.eyebrow,.overwrap:has(#smStage)>.wrapnote small{display:none}.overwrap:has(#smStage)>h1.title .t1{font-size:28px}.overwrap:has(#smStage)>.wrapnote b{display:inline;font-size:17px}.overwrap:has(#smStage)>.overlist{gap:3px}.overwrap:has(#smStage)>.overlist li{min-height:30px;padding:1px 8px 3px 4px;grid-template-columns:32px minmax(66px,auto) minmax(0,1fr) auto;gap:0 6px}.overwrap:has(#smStage)>.overlist li>b{font-size:16px}.overwrap:has(#smStage)>.overlist span{font-size:12px}}
 @media (max-height:500px) and (min-width:560px){.overwrap{grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px 18px}.screen .overlist{grid-column:2;grid-row:1/-1;gap:5px}.overwrap>h1.title .t1{font-size:32px;line-height:1.05}.overpic img,.overpic canvas{height:clamp(50px,100svh - 284px,104px);width:auto;max-width:100%}.overwrap>.wrapnote{font-size:13px;line-height:1.2}.overwrap>.wrapnote b{font-size:19px}.overwrap>.wrapnote small{font-size:12px}
 .podium{--pz:3;--sz:2.2;grid-column:2;grid-row:1/-1;align-self:end}.podium i,.podium :is(.p4,.p5) i{font-size:20px;border-width:2px;gap:0}.podium b{font-size:15px}.podium small{font-size:12px}.podwrap .overpic .uipic{width:auto;height:clamp(50px,100svh - 290px,104px)}.overlist li.lhead{font-size:15px;padding:0}.overlist li.lhead~li{min-height:36px}.cups .uipic{width:26px;height:26px}.cups{font-size:16px}
@@ -1282,7 +1293,9 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 /* the button that says where, beside RACE! and FIGHT! */
 .screen .wherebtn{display:flex;align-items:center;gap:9px;margin:0;min-height:48px;min-width:0;padding:4px 12px 6px 6px;text-align:left;font-size:15.5px;line-height:1.1}.wherebtn canvas{flex:none;width:72px;height:38px;border:2px solid var(--ink)}.wherebtn span{min-width:0;max-width:150px;overflow-wrap:break-word}
 .pgpart,.pgnew{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.split .pgnew>.phead>b,.split .pgnew>.phead.bare{display:none}
-@keyframes look{50%{outline:4px solid #fff;outline-offset:2px}}.arenarow.look .on{animation:look .4s 3}
+@keyframes look{50%{outline:4px solid #fff;outline-offset:2px}}.arenarow.look .on,.shopcard.look{animation:look .4s 3}
+/* the shop on a small phone held sideways: its name in one line, and no second copy of the message (it floats over the page): the outfits fit under the room's sign on page 1 (2026-12-26: one card and nothing else) */
+@media (max-height:430px) and (max-width:760px){.title .bp,#shopMsg{display:none}}
 /* a card with a small picture: where to race or fight. --c: how many side by side; on a phone held sideways --pc, in --pr rows; on a small one --sc, in two (partyRowHTML) */
 .screen .arenarow.pics{display:grid;grid-template-columns:repeat(var(--c,6),minmax(0,1fr));gap:9px}:is(.screen) .picbtn{display:grid;grid-template-rows:minmax(0,1fr) auto;position:relative;width:100%;min-width:0;height:128px;margin:0;padding:0 0 5px;overflow:hidden;text-align:left}
 .picbtn canvas{display:block;width:100%;height:100%;min-height:0;image-rendering:auto;border-bottom:3px solid var(--ink)}.picbtn .pn{padding:4px 8px 3px;font:700 14px/1.15 var(--body);overflow-wrap:anywhere}.picbtn:disabled canvas{filter:grayscale(1) brightness(.45)}.picbtn.on::after{content:'';position:absolute;inset:0;border:3px solid var(--gold);pointer-events:none}
@@ -1442,12 +1455,15 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 @media (max-width:640px) and (orientation:portrait){.scrhead:has(.wherebtn){grid-template-columns:auto minmax(0,1fr)}.scrhead:has(.wherebtn) .scrright{grid-column:1/-1;justify-self:stretch}.scrright .wherebtn{flex:1}.wherebtn span{max-width:none}.scrright .wherebtn~.hgo{min-width:104px}.pgpart .opt>b:first-child{min-width:0}.pgpart .opt>span{display:none}.pgpart{gap:8px}:is(.screen) .arenarow.pics .picbtn{height:clamp(84px,calc((100svh - 372px)/var(--ur,4) - 9px),126px)}}
 /* who fights whom, on small screens: where the rules are on a page of their own the button with the gear says them. Held upright: five small pictures, and the words of the one he
    has chosen under them */
+@media (min-width:641px) and (max-width:1000px) and (min-height:501px){.brawlpick .pickrow{grid-template-columns:minmax(0,1fr)}.brawlpick .pickside{flex-direction:row;display:flex;flex-wrap:wrap;gap:10px}.screen .pickbtn .kstat{font-size:12px;gap:0 4px}.kstat span{letter-spacing:-.03em}}   /* a tablet held upright: the two buttons under the cards, not beside them (the stars ran 15 dots out of the cards, 2026-12-26) */
+@media (min-width:641px) and (min-height:800px){.screen:has(.brawlpick) .arenarow.pics{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.screen:has(.brawlpick) .arenarow.pics .picbtn{height:clamp(110px,calc((100svh - 330px)/4 - 12px),180px);font-size:17px}}
+@media (min-width:641px) and (min-height:800px) and (orientation:portrait){.screen:has(.brawlpick) .arenarow.pics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:641px) and (min-height:501px){.sumbtn{display:none}}@media (min-width:1000px) and (min-height:501px){.smrules{grid-template-columns:auto auto;justify-content:start;gap:10px 60px}.smrules .opt>b:first-child{min-width:146px}.smrules .opt>span{display:none}}
 @media (max-height:500px){.places{--pz:2;gap:5px;padding-bottom:7px}.screen .btn.place{width:76px;min-height:67px;padding:6px 2px 6px;font-size:14px}.place small{font-size:10px}.screen .btn.place.add{width:50px;font-size:28px}.vs{font-size:20px}.linebtns{gap:7px;padding-bottom:7px}.linebtns .btn{min-height:50px;padding:3px 11px 6px;font-size:14px}.pickrow{grid-template-columns:minmax(0,1fr) 108px;gap:7px}.pickside{gap:7px}.pickside .btn{font-size:14px;min-height:46px}:is(.screen) .brawlpick .pickbtn img{width:auto;height:clamp(30px,34svh - 88px,62px)}#lobby .pickbtn[data-tag="net"] img{width:auto;height:38px}#lobby .pickbtn[data-tag="net"]>small:not(.pstats){display:none}.side{padding:3px;margin-bottom:-4px;gap:4px}}
 @media (max-width:640px) and (orientation:portrait){.brawlpick .lineup{flex-direction:column;gap:7px}.places{--pz:2;gap:5px;justify-content:center}.screen .btn.place{flex:1 1 0;width:auto;max-width:92px;min-height:76px;padding-top:7px;font-size:14px}.screen .btn.place.add{flex:.85 1 0;min-width:40px}.place small{font-size:10px;letter-spacing:0}.vs{font-size:18px}.linebtns{padding:0;gap:7px}.linebtns .btn{flex:1 1 0;min-height:46px;padding:4px 9px 7px;font-size:14px}.sumbtn{flex:1.35 1 0!important}
 .pickrow{grid-template-columns:minmax(0,1fr);gap:8px}.screen .brawlpick .pickgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.screen .brawlpick .pickbtn{padding:6px 1px 8px}.screen .brawlpick .pickbtn b{font-size:14.5px;letter-spacing:0}.brawlpick .pickbtn small{display:none}.brawlpick .pickbtn img{width:36px}.pickside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.pickside .btn{min-height:44px;font-size:14px}.pickside .pickinfo{grid-column:1/-1;display:grid;justify-items:center;gap:3px;padding:7px 8px 8px;background:var(--sign);border:3px solid var(--ink)}
 .screen .pickinfo small{font:600 13.5px/1.25 var(--read);color:#e4e2f4}.pickinfo b{color:var(--gold)}.screen .pickinfo .kstat{display:grid;grid-template-columns:repeat(4,auto);gap:1px 9px;font-size:12.5px;justify-content:center;text-align:left}.kstat i{font-style:normal}.side{padding:3px;gap:3px;flex:var(--k) 1 0;min-width:0}.places.full{gap:4px}.places.full .vs{font-size:16px}.screen .places.full .btn.place:not(.add){font-size:11.5px;letter-spacing:0}}
-@media (max-width:350px) and (orientation:portrait){.places,.side{gap:3px}.vs{font-size:14px}.screen .btn.place,.screen .brawlpick .pickbtn b{font-size:12.5px}.place small{font-size:9.5px}.places.full{gap:3px}.places.full .side{gap:2px;padding:1px;border-width:2px}.places.full .side~.vs{display:none}.screen .places.full .btn.place:not(.add){font-size:10.5px}.places.full small{font-size:8.5px}.screen .pickinfo .kstat{font-size:11.5px;gap:1px 6px}.linebtns .btn{font-size:13px}.sumbtn .uipic{display:none}}
+@media (max-width:350px) and (orientation:portrait){.screen:has(.brawlpick){padding-left:5px;padding-right:5px}.brawlpick .lineup{margin:0 -6px}.places,.side{gap:3px}.vs{font-size:14px}.screen .btn.place,.screen .brawlpick .pickbtn b{font-size:12.5px}.place small{font-size:9.5px}.places.full{gap:3px}.places.full .side{gap:2px;padding:1px;border-width:2px}.places.full .side~.vs{display:none}.screen .places.full .btn.place:not(.add){font-size:10.5px}.places.full small{font-size:8.5px}.screen .pickinfo .kstat{font-size:11.5px;gap:1px 6px}.linebtns .btn{font-size:13px}.sumbtn .uipic{display:none}}
 @media (max-width:350px) and (max-height:600px) and (orientation:portrait){.brawlpick .lineup,.pickrow{gap:5px}.brawlpick.brawlpick{gap:5px}.places{--pz:1.5;padding-bottom:3px}.screen .btn.place{min-height:60px;padding:4px 1px 5px}.linebtns .btn,.pickside .btn{min-height:44px;padding:2px 6px 5px}.screen .brawlpick .pickbtn{padding:4px 1px 6px;gap:1px}.brawlpick .pickbtn img{width:auto;height:33px}.screen .pickside .pickinfo{display:none}}   /* (there his stars are on the page of his moves) */
 @media (max-height:380px){.screen .btn.place{min-height:62px}.brawlpick .pickbtn>small:not(.pstats){display:none}}@media (max-height:340px){.brawlpick .pickbtn>.pstats:not(.kstat){display:none}.linebtns .btn{font-size:12.5px;padding:2px 7px 5px}.sumbtn .uipic{display:none}}
 @media (max-height:380px){.gcast{--z:2;--ph:48px}.gcast small{font-size:11.5px}.ghome .mitem.big{min-height:76px;padding:4px 6px 7px}.bnew .btn{padding:4px 12px 6px}}
@@ -1660,10 +1676,10 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
           <button class="mitem" id="fullBtn" type="button">⛶ Fullscreen</button>
           <button class="mitem mtoggle" id="fxBtn" type="button">Effects: Auto</button>
           <button class="mitem mtoggle" id="buzzBtn" type="button" hidden>Vibration: ON</button>
-          <button class="mitem" id="padSizeBtn" type="button" title="The buttons in the levels, with the phone or tablet held sideways" hidden>Button size: NORMAL</button>
+          <button class="mitem" id="padSizeBtn" type="button" title="The buttons in the levels, with the phone or tablet held sideways, and in Family Brawl" hidden>Button size: NORMAL</button>
           <button class="mitem" id="padUpBtn" type="button" title="How high the buttons of the levels are, with the phone held sideways" hidden>Button place: LOW</button>
           <button class="mitem mtoggle" id="padLightBtn" type="button" title="See more of the game through the buttons, with the phone or tablet held sideways" hidden>Lighter buttons: OFF</button>
-          <p class="tiny" id="padHint" hidden>Buttons: the ones in the levels, when you hold it sideways.</p>
+          <p class="tiny" id="padHint" hidden>Buttons: the ones in the levels, when you hold it sideways. Their size counts in Family Brawl too.</p>
         </section>
         <section class="mcol setgrp" data-grp="save" aria-label="Save and app">
           <h3 class="setsign">Save and app</h3>
@@ -1739,17 +1755,17 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
      file; registry.js holds the data contract and loads them (window.KinanLevels). -->
 <!-- KV_BUILD: this build's number, the same as sw.js CACHE (app/tests/unit/levels-registry.test.ts checks). Every script is
      asked for with ?v=KV_BUILD, so an old copy kept by the browser is never mixed with a new page. Bump both together. -->
-<script>window.KV_BUILD='115';
+<script>window.KV_BUILD='116';
 /* a script of the page that did not arrive is asked for again, three times */
 window.kvAgain=function(s,n){n=n||1;if(n>3)return;setTimeout(function(){var t=document.createElement('script');t.src=s.src.replace(/&r=.*$/,'')+'&r='+n;t.onerror=function(){window.kvAgain(t,n+1);};document.head.appendChild(t);},400*n);};</script>
-<script src="levels/manifest.js?v=115" onerror="kvAgain(this)"></script>
-<script src="levels/registry.js?v=115" onerror="kvAgain(this)"></script>
+<script src="levels/manifest.js?v=116" onerror="kvAgain(this)"></script>
+<script src="levels/registry.js?v=116" onerror="kvAgain(this)"></script>
 <!-- V1: the Worlds 1-5 story lines (GENERATED by tools/story-lines.mjs; block "STORY LINES" plays them) -->
-<script src="audio/lines/lines.js?v=115" onerror="kvAgain(this)"></script>
-<script src="audio/dad-lines.js?v=115" onerror="kvAgain(this)"></script>
-<script src="audio/story-fixes.js?v=115" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips.js?v=115" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips-all.js?v=115" onerror="kvAgain(this)"></script>
+<script src="audio/lines/lines.js?v=116" onerror="kvAgain(this)"></script>
+<script src="audio/dad-lines.js?v=116" onerror="kvAgain(this)"></script>
+<script src="audio/story-fixes.js?v=116" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips.js?v=116" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips-all.js?v=116" onerror="kvAgain(this)"></script>
 <script>
 /* ============================================================
    M1 QUARANTINE — legacy 3D experiment (reference only)
@@ -1829,7 +1845,8 @@ const sign = (v) => v < 0 ? -1 : 1;
 const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
 const ri = (a, b) => Math.floor(rand(a, b + 1));
-const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const PICKED = {};   /* words (not colours): what was said last, so nobody says the same thing twice in a row (2026-12-26) */
+const pick = (a) => { let k = Math.floor(Math.random() * a.length); const v = a[k]; if (a.length < 3 || typeof v !== 'string' || v.length < 12) return v; if (PICKED[a[0]] === v) k = (k + 1) % a.length; return (PICKED[a[0]] = a[k]); };
 const escAttr = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function haptic(ms) { if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* ignore */ } } }
 const dist = (x1, y1, x2, y2) => Math.hypot(x1 - x2, y1 - y2);
@@ -4286,7 +4303,7 @@ function rng(seed) {
    tiles and the §3 camera for everything in it.
    ============================================================ */
 const LEVEL_RUNOUT = 12;          /* flat ground after the last column, then the world wall */
-const LEVEL_CLEAR_FRAMES = 120;   /* the victory lap after the goal (2 s), then back to the map */
+const LEVEL_CLEAR_FRAMES = 170;   /* the victory lap after the goal (2.8 s: its card has up to three lines, 2026-12-26; it was 2 s), then back to the map */
 /* World 11's own looks (inside Shad's console), numbered from 130 the same way (W11BG draws them; the unfinished mini realms
    and the console's core). Worlds 1-10 never wear one. `tileBg: 'lego'` studs the ground like a toy-brick baseplate. */
 const CON_LOOKS = {
@@ -4704,6 +4721,7 @@ function freshStart(xmas) {
 function playLevel(idOrDef) {
   if (typeof idOrDef === 'string' && isNye(idOrDef) && !nyeOpen()) { titleScreen(); return null; }
   if (typeof idOrDef === 'string' && isCane(idOrDef) && !xmasOpen()) { giftScreen(); return null; }
+  owWonAt = '';
   const K = window.KinanLevels;
   const def = typeof idOrDef === 'string' ? (K ? K.get(idOrDef) : null) : idOrDef;
   lastLevelProblems = !def ? ['no level "' + idOrDef + '" is registered'] : (K ? K.validate(def) : []);
@@ -5365,6 +5383,7 @@ function owLeave() {
   owOn = false; owToken++;
   if (window.KINAN && window.KINAN.unmount) window.KINAN.unmount();
 }
+let owWonAt = '';   /* the stop he has just won: PLAY there means "the next one" until he plays something (2026-12-26: a visit to the shop turned NEXT into PLAY, and it was the same level again) */
 function worldMapScreen(o) {
   o = o || {};
   if (!o.replay) o = Object.assign({}, clearBank(false), o);
@@ -5383,14 +5402,14 @@ function worldMapScreen(o) {
     host.textContent = '';
     owDefs = null;
     /* o.spot: the opening cutscene shows World 1, stop 1; o.replay (watching it again) never moves Kinan's saved spot */
-    const spot = o.spot || owSpot();
+    const spot = o.spot || owSpot(), spotKey = [spot.w, spot.at, spot.b ? 1 : 0].join(':'); if (o.won) owWonAt = spotKey;
     /* BELT SCENES: a belt not given yet (a returning player's catch-up, or one an escape skip left for later) plays as the map opens */
     const due = !o.replay && !o.escape && !o.ending && !Cut.on ? beltPending() : null;
     if (due) o = Object.assign({}, o, { beltNotice: o.notice, notice: null });
     lookWarm((progress.wmap && progress.wmap.w) || 1);
     window.KINAN.mount(host, {
       world: spot.w, at: spot.at, bonus: spot.b, annotate: owAnnotate, words: owWords, onMove: o.replay ? () => {} : owMoved, onPlay: owPlay, need3D: owNeed3D,
-      candles: () => progress.wallet || 0, celebrate: o.celebrate, won: !!o.won,
+      candles: () => progress.wallet || 0, celebrate: o.celebrate, won: !!o.won || !o.replay && !o.spot && owWonAt === spotKey,
       goal: () => { const n = innerWidth <= 640 && innerHeight > innerWidth ? nextBuy() : null; return n && { label: n.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase() + '  ' + (n.left ? n.left + ' MORE' : 'BUY IT!'), f: n.f }; },   /* what he saves for, where the top bar has no room for its sign (a phone held upright) */ notice: o.escape || o.ending ? null : o.notice,
       belt: () => { const r = beltRank(), b = beltOf(r); return { label: beltLabel(r).toUpperCase().replace(' · ', '  '), color: b.color, dark: b.dark, tip: b.tip || null, stripes: b.stripes }; }   /* taekwondo: the belt in the top bar */
     });
@@ -5566,7 +5585,7 @@ const Story = {
     if (VO.barkOn && VO.now === VO.barkOn && VO.busy(VO.barkOn) && Date.now() - VO.barkAt < 3500) { Story.poll = setTimeout(Story.pump, 120); return; }   /* somebody's shout finishes first */
     const it = Story.q.shift(), d = Story.line(it.id), fx = (STORY.fx && STORY.fx[it.id]) || null;
     if (TALK_AT[it.id]) Story.started[TALK_AT[it.id].group] = true;
-    Story.cur = { id: it.id, kind: it.kind, d: d, fx: fx, t0: performance.now(), more: toastUp() ? clamp((toastEnd - frame) * 17, 0, lineClip(d) ? 1500 : 4000) : 0 }; Story.curAt = frame;
+    Story.cur = { id: it.id, kind: it.kind, d: d, fx: fx, t0: performance.now(), more: toastUp() ? lineMore(d, (toastEnd - frame) * 17) : 0 }; Story.curAt = frame;
     Story.log.push({ id: it.id, kind: it.kind, src: d[3] || null, clip: lineClip(d), who: d[0], fx: fx, at: Date.now() });
     if (fx === 'wheeze') { Story.wheezes++; SFX.wheeze(); }   /* Dad can't get the joke out: the breathy hee-hee-hee */
     if (Story.log.length > 300) Story.log.shift();
@@ -11496,6 +11515,8 @@ el.dialog.addEventListener('click', advanceDialog);
    it stays up a little longer afterwards; one that has not begun waits, unless it has a voice. While Kinan stands still for a talk it is the other way round: the hint waits */
 let toastEnd = 0, toastLate = null;
 const toastUp = () => !el.toast.hidden && el.toast.parentNode === el.stage && !el.stage.hidden && frame < toastEnd && !el.toast.classList.contains('clearcard') && !el.toast.classList.contains('pztitle');
+/* a spoken line that begins under a hint (R: so long the hint is still up): it stays so much longer, and in any case long enough to be seen for a second and a half when the hint has gone */
+const lineMore = (d, R) => clamp(Math.max(lineClip(d) ? Math.min(R, 1500) : R, R + 1500 - lineSecs(d) * 1000), 0, 4000);
 const readMs = (html) => clamp(1500 + String(html).replace(/<[^>]*>/g, ' ').trim().split(/\s+/).length * 300, 3400, 7000);
 function toast(html, ms, hold) {
   if (smash && smash.hush) return;
@@ -11516,7 +11537,7 @@ function toast(html, ms, hold) {
   el.toast.classList.toggle('pztitle', /^🧩 <b>[^<]+<\/b>$/.test(html));   /* a puzzle room's name: low, clear of its board */
   el.toast.innerHTML = html;
   el.toast.hidden = false; toastEnd = frame + Math.round((ms || 1600) * 0.06);
-  if (Story.cur && !onMenu && toastUp()) { const c = Story.cur, left = lineSecs(c.d) * 1000 - (performance.now() - (c.t0 || 0)); c.more = left > 900 ? Math.max(c.more || 0, Math.min(lineClip(c.d) ? 1500 : 4000, ms || 1600, left)) : 0; }   /* (nearly read already: it does not come back) */
+  if (Story.cur && !onMenu && toastUp()) { const c = Story.cur, left = lineSecs(c.d) * 1000 - (performance.now() - (c.t0 || 0)); c.more = left > 900 ? Math.max(c.more || 0, Math.min(lineClip(c.d) ? 1500 : 4000, ms || 1600, left), (ms || 1600) + 1400 - left < 4000 ? (ms || 1600) + 1400 - left : 0) : 0; }   /* (nearly read already: it does not come back) */
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.toast.hidden = true; }, ms || 1600);
 }
@@ -11793,7 +11814,7 @@ function uiDress(g) {
   uiIco('#petsBtnP', (UI_URL['p' + eq[0]] = UI_URL['p' + eq[0]] || PET_SPRITES[eq[0] || 'cat1'].toDataURL()));
   const wm = progress.wmap, cm = progress.wallet || 0;
   $('#resumeBtn').dataset.sub = g ? 'Keep playing' : menuFrom === 'map' ? 'Back to the map' : 'Close the menu';
-  $('#mapBtnP').dataset.sub = g && smash ? 'Somebody else, another stage' : g && !(L && L.authored && !L.mine) ? '' : 'World ' + (wm ? wm.w : 1);
+  $('#mapBtnP').dataset.sub = g && smash ? 'Somebody else, another stage' : g && !(L && L.authored && !L.mine) ? '' : g && !L.cleared ? (progress[flagKey(L.levelId)] || {}).id === L.levelId ? 'Your flag is kept' : 'No flag yet: from the start again' : 'World ' + (wm ? wm.w : 1);   /* (2026-12-26: leaving before the first flag lost everything without a word) */
   $('#petsBtnP').dataset.sub = eq.length ? eq.map((id) => petName(id)).join(' + ') : 'Pick a cat and a dog';
   { const n = nextBuy(); $('#shopBtn').dataset.sub = caneShop(cm + (cm === 1 ? ' candle' : ' candles') + ' to spend'); $('#roomBtn').classList.toggle('can', !!n && n.room && !n.left); }
   const n = $$('#menuMore .mitem').filter((b) => !b.hidden).length;
@@ -16160,7 +16181,7 @@ function s2HazardTick() {
       while (ty > -(L.up | 0) && solid(bc, ty)) ty--;
       while (ty < ROWS && !solid(bc, ty + 1)) ty++;
       P.x = bx; P.y = (ty + 1) * T - P.h; P.vx = 0; P.vy = 0; P.s2fling = null; P.s2ropeLast = null;
-      sparks(P.x + P.w / 2, Z.y0 + 4, 8, ['#fff', '#7be3a3']); pop(P.x - 10, P.y - 16, S.ropes.some((R) => R.ax > Z.x0 && R.ax < Z.x1) ? 'TRY AGAIN!' : 'JUMP OVER IT!', 50, '#7be3a3');   /* (2026-12-25: the first goo gaps of World 12 have no rope over them) */
+      sparks(P.x + P.w / 2, Z.y0 + 4, 8, ['#fff', '#7be3a3']); pop(P.x - 10, P.y - 16, S.ropes.some((R) => R.ax > Z.x0 && R.ax < Z.x1) ? 'TRY AGAIN!' : 'JUMP OVER IT!', 85, '#7be3a3');   /* (2026-12-25: the first goo gaps of World 12 have no rope over them) */
       return;
     }
     if (!s2PitSplash(Z)) sparks(P.x + P.w / 2, Z.y0 + 4, 10, (S2_RISES[Z.look] || S2_RISES.glitch).bits.concat('#fff')); P.y = H + 11; P.s2trench = true; return;   /* the pit rule: a heart, back to safe ground */
@@ -19949,6 +19970,8 @@ function lbDuck() {
   P.s2duck = true; if (k === 'bow') { P.s2bow = Math.min(60, (P.s2bow || 0) + 1); P.vx *= 0.6; } else { P.s2crawl = true; P.vx = clamp(P.vx, -1.7, 1.7); }
 }
 /* the ▼ button glows while it is the answer */
+/* the fight is won and he is still up there: the picture stays as it was in the fight (2026-12-26: it sank, half of it was the storey below, and LEVEL CLEAR lay over all of them) */
+const lbAfter = () => (L && L.s2 && L.s2.bosses.find((B) => B.lb && (B.state === 'friend' || B.state === 'done') && P.x > B.lb.lo - 2 * T && P.x < B.lb.hi + 26 * T && P.y + P.h > B.lb.floor - 7 * T && P.y + P.h < B.lb.floor + 4)) || null;
 const lbDown = () => { const B = lbLive(), K = B && LB[B.lb.look]; return !!(K && K.down && K.down(B, B.lb)); };
 /* the picture holds still and shows the whole fight; the floor sits low */
 const lbCamX = (B) => (B.kind === 'tide' ? B.x0 - T : B.gateL * T + ((B.gateR - B.gateL + 1) * T - W) / 2);
@@ -24251,7 +24274,7 @@ function updateCamera3() {
   }
   wantY = clamp(wantY, camTopY(), 0);
   if (xcB && (xcB.state === 'fight' || xcB.state === 'friend') && P.x + P.w > xcB.x0 && P.y < xcB.summitY) wantY = Math.max(-L.up * T, xcB.summitY - H * 0.86);   /* at the top of a big climb the floor sits low: the whole fight shows under the captions */
-  if (lbB) wantY = Math.max(-L.up * T, lbB.lb.floor - H * 0.86);   /* Worlds 12 to 15: the whole fight, its floor low */
+  const lbA = lbB || lbAfter(); if (lbA) wantY = Math.max(-L.up * T, lbA.lb.floor - H * 0.86);   /* Worlds 12 to 15: the whole fight, its floor low (and it stays there while he walks to the goal) */
   if (pzR) wantY = Math.max(-L.up * T, pzR.fy - 204);   /* the floor low: the whole board shows under the captions */
   const xCalm = !pzR && xCamCalm(xcB); if (xCalm) wantY = xCamWant(); else xCamT = null;
   const t4C = t4Cam(); if (t4C != null) wantY = clamp(t4C, -L.up * T, wantY);   /* the toys of Christmas World 4 */
@@ -24554,7 +24577,7 @@ function paperBridge() {
 }
 function paperWarm() {
   if (paperP || paperNo || paperCap() < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
-  paperP = owScripts(['fx/paper-worlds.js', 'fx/paper-brawl.js', 'fx/paper-rides.js', 'fx/paper.js']).then(() => window.KV_PAPER_THREE()).then((T) => { paperFx = window.KV_PAPER(T, paperBridge()); }).catch((e) => { paperP = null; paperNo = !!window.KV_PAPER; });
+  paperP = owScripts(['fx/paper-worlds.js', 'fx/paper-brawl.js', 'fx/paper-rides.js', 'fx/paper.js']).then(() => window.KV_PAPER_THREE()).then((T) => { paperFx = window.KV_PAPER(T, paperBridge()); stages3Get(); }).catch((e) => { paperP = null; paperNo = !!window.KV_PAPER; });
 }
 /* a fighter as one small picture, the hat on, for the paper look to cut out; and an item. Each is made once */
 const paperPics = new Map();
@@ -25815,15 +25838,23 @@ function drawVaderScout() {
   for (const r of targets) ctx.strokeRect(r.x, r.y, r.w, r.h);
   ctx.restore();
 }
+/* a checkpoint's flag: its pole stands on the floor under it (it used to hang in the air, two blocks up). The floor is looked up once per flag and level */
+function cpFloor(tx, ty) {
+  const G = L.cpY || (L.cpY = {}), key = tx + ',' + ty; if (G[key] !== undefined) return G[key];
+  const x = tx * T + 4; let y = (ty + 1) * T;
+  for (let r = ty - 1; r < Math.min(ROWS, ty + 5); r++) { const t = tileAt(tx, r); if (isSlope(t)) { y = Math.round(slopeSurfaceY(tx, r, x)); break; } if (solid(tx, r) || t === 7) { y = r * T; break; } }
+  return (G[key] = y);
+}
 function cpFlag(tx, ty, on) {
-  const sx = tx * T - Math.round(camX) + 3;
-  const sy = (ty - 1) * T - 15;
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(sx + 1, sy, 2, 17);
-  ctx.fillStyle = '#c9c9cf'; ctx.fillRect(sx, sy, 1, 17);
-  const wv = Math.round(Math.sin(frame / 8) * 1.5);
-  ctx.fillStyle = on ? '#44c55a' : '#e8364b';
-  ctx.beginPath(); ctx.moveTo(sx + 1, sy + 1); ctx.lineTo(sx + 12 + wv, sy + 3); ctx.lineTo(sx + 1, sy + 8); ctx.fill();
-  if (on) { ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(sx + 3, sy + 3, 2, 2); }
+  const sx = tx * T - Math.round(camX) + 3, y = cpFloor(tx, ty), sy = y - 38;
+  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(sx - 3, y - 1, 9, 1);
+  ctx.fillStyle = '#1b1026'; ctx.fillRect(sx - 1, sy, 4, y - sy); ctx.fillRect(sx - 3, y - 3, 8, 3); ctx.fillRect(sx - 1, sy - 3, 4, 3);
+  ctx.fillStyle = '#d9d9e2'; ctx.fillRect(sx, sy, 1, y - sy); ctx.fillStyle = '#9a9aa8'; ctx.fillRect(sx + 1, sy, 1, y - sy); ctx.fillRect(sx - 2, y - 2, 6, 1);
+  ctx.fillStyle = '#f6c445'; ctx.fillRect(sx, sy - 2, 2, 2);
+  const w = (k) => Math.round(Math.sin(frame / 8 - k / 3) * Math.min(1.5, k / 5));
+  for (const [d, c] of [[1, '#1b1026'], [0, on ? '#44c55a' : '#e8364b']]) { ctx.fillStyle = c; for (let k = 0; k < 13 + d; k++) { const h = 9 - Math.abs(k > 9 ? k - 9 : 0) * 2; if (h > 0 || d) ctx.fillRect(sx + 2 + k, sy + 1 + w(k) - d + (9 - Math.max(1, h) >> 1), 1, Math.max(1, h) + d * 2); } }
+  ctx.fillStyle = 'rgba(255,255,255,.4)'; for (let k = 0; k < 9; k++) ctx.fillRect(sx + 2 + k, sy + 1 + w(k), 1, 1);
+  if (on) { ctx.fillStyle = '#fff'; for (const [k, j] of [[3, 4], [4, 5], [5, 6], [6, 5], [7, 4], [8, 3]]) ctx.fillRect(sx + 2 + k, sy + j - 1 + w(k), 1, 1); }   /* a tick on the green one */
 }
 function drawProps(th) {
   for (const pc of pieces) if (!hasGold(L.i, pc.j)) drawPiece(Math.round(pc.x - camX), pc.y, frame + pc.j * 30);
@@ -28935,16 +28966,17 @@ function padDown(cy) {
 const picFills = () => !el.stage.hidden && !builder;
 /* FAMILY BRAWL AND THE RACE fill the screen too (2026-12-24): the whole old 432 x 240 picture stays in the part of the screen under the top bar (its top left
    corner is at PX, PY), and more of the arena or of the road is drawn all around it. PT: the rows under the top bar; PL, PR: the columns beside the notch */
-let PX = 0, PY = 0, PT = 0, PL = 0, PR = 0, PB = 30, KZ = 1, fitFor = '', padFor = false;   /* PB: how high the fighters' bars are; KZ: how big the race's cards are */
+let PX = 0, PY = 0, PT = 0, PL = 0, PR = 0, PB = 30, KZ = 1, PDECK = 1, fitFor = '', padFor = false;   /* PB: how high the fighters' bars are; KZ: how big the race's cards are */
 const partyNow = () => (kart ? 'kart' : smash ? 'smash' : '');
 function fitParty() {
   const st = el.stage, a = st.clientWidth, b = st.clientHeight, hud = $('.hud'), beside = !!smash && document.documentElement.classList.contains('sideways'), top = beside ? hud.offsetTop : hud.offsetTop + hud.offsetHeight + 2;   /* beside: the fighters' bars stand beside MENU, not under it */
   if (!(a > 0 && b > top + 40)) return [GW, GH];
   const de = document.documentElement.classList, up = de.contains('uprightplay'), solid = !el.pad.hidden && !de.contains('sideways') ? el.pad.offsetHeight : 0;   /* solid: buttons one can't see through; the old picture stays above them */
+  PDECK = solid ? 1 - (solid + 12) / b : 1;   /* where solid buttons begin, as a part of the screen: with LARGE ones the floor has to be higher */
   let s = Math.min(a / GW, (b - top - (solid ? solid + 16 : 0)) / GH), over = 9999;
   if (smash && !el.pad.hidden && !solid) {   /* a phone sideways: the arena's floor (row 176) stands above the buttons, at the size the fighters always had */
     over = Math.min(b, ...[...el.pad.querySelectorAll('button')].map((q) => q.getBoundingClientRect()).filter((q) => q.width).map((q) => q.top));
-    s = Math.max(s * 0.94, Math.min(s, (over - top) / (GROUND * T)));
+    s = Math.max(s * 0.885, Math.min(s, (over - top) / (GROUND * T)));   /* (0.94 until the buttons grew, 2026-12-26) */
   }
   const w = Math.min(1000, 2 * Math.round(a / s / 2)), h = Math.min(1100, Math.round(b / s));
   PT = Math.ceil(top / s); PX = (w - GW) / 2; PL = Math.round((beside ? parseFloat(getComputedStyle(hud).marginLeft) || 0 : hud.offsetLeft) / s); PR = Math.round((a - hud.offsetLeft - (beside ? 0 : hud.offsetWidth)) / s) + (beside ? 6 : 0);
@@ -29343,6 +29375,13 @@ function pagerLayout(P) {
   if (part) {   /* what belongs on one page (a ride and how to race) is one page: a little too tall, it gets a little smaller (2026-12-25: a page with one row of cards, half of it empty) */
     if (part.style.zoom) { part.style.zoom = ''; total = c.scrollHeight; }
     if (H > 40 && total > H + 1) { const tall = () => part.getBoundingClientRect().height > H - 14; for (let z = 0.97; z > 0.74 && tall(); z -= 0.03) part.style.zoom = z.toFixed(2); if (tall()) part.style.zoom = ''; total = c.scrollHeight; }
+    /* and on a tablet or a laptop, where half of the page stayed empty, bigger (2026-12-26), as long as everything keeps its place */
+    const keep = part.matches('.brawlpick') && $('.pgnew.keep', c); if (keep) keep.style.zoom = '';   /* (the rules stay on the page with the fighters if they were there, and grow with them) */
+    if (part.matches('.brawlpick') && H > 460 && !part.style.zoom) {
+      const box = (e) => e.getBoundingClientRect(), by = keep && box(keep).bottom - box(part).top <= H ? keep : null, set = (z) => { part.style.zoom = z; if (by) by.style.zoom = z; };
+      const bad = () => box(by || part).bottom - box(part).top > H - 14 || part.scrollWidth > part.clientWidth + 1 || $$('.pickbtn,.place,.opt', c).some((e) => e.scrollWidth > e.clientWidth + 1) || $$('.pickbtn .kstat', part).some((e) => box(e.closest('.pickbtn')).right - box(e.children[1]).right < 9);
+      let was = ''; for (let z = 1.05; z < 1.62; z += 0.05) { set(z.toFixed(2)); if (bad()) { set(was); break; } was = part.style.zoom; } total = c.scrollHeight;
+    }
   }
   /* (2026-12-23, the inspection: in some window sizes "To Kinan. From Shad." was all there was on page 1, and the picture was on page 2) */
   if (pic && !fits) { pic.style.width = ''; total = c.scrollHeight; for (let k = 0; k < 3 && H > 40 && total > H + 1; k++) { const h = pic.getBoundingClientRect().height, to = Math.max(84, h - (total - H) - 3); if (to >= h - 0.5) break; pic.style.width = Math.floor(to * pic.width / pic.height) + 'px'; total = c.scrollHeight; } }
@@ -29465,8 +29504,10 @@ function totalStars() {
   for (const k in progress.stars) n += progress.stars[k] || 0;
   return n;
 }
+const hatCount = () => totalStars() + Object.keys(progress.levelsBeaten || {}).filter((id) => /^\d/.test(id)).length;
 const HATS = [
   { id: 'none', name: 'No hat', icon: '🚫', need: 0 },
+  /* need: so many levels beaten (2026-12-26: they asked for stars, which only the old stages gave, so they stayed locked for good; an old save's stars still count) */
   { id: 'party', name: 'Party Hat', icon: '🎉', need: 3 },
   { id: 'toque', name: 'Christmas Toque', icon: '🎅', need: 0, gift: 'gift' },   /* the present at the end of Christmas World 1 */
   { id: 'antlers', name: 'Reindeer Antlers', icon: '🦌', need: 0, gift: 'gift2' },   /* and of Christmas World 2 */
@@ -32529,7 +32570,9 @@ function drawRoller(m, x, y) {   /* World 9's rollers: the roof of a horse carri
     R('#fff4dc', w / 2 - 13, 14, 26, 11); R('#1b1220', w / 2 - 13, 25, 26, 1); ctx.fillStyle = c; ctx.font = 'bold 8px monospace'; ctx.fillText('SLOW', Math.round(x + w / 2 - 10), Math.round(y + 23));
     R('#1b1220', cab, 11 + j, 20, 34); R(c, cab + 1, 12 + j, 18, 30); R('#bfe4f4', cab + (dir > 0 ? 8 : 3), 15 + j, 9, 9); R('#ffffff', cab + (dir > 0 ? 8 : 3), 15 + j, 9, 1); R('#ffe9a0', cab + (dir > 0 ? 17 : 0), 30 + j, 3, 4);
     for (const q of [8, w - 10, cab + 10]) { R('#1b1220', q - 7, 40, 14, 14); R('#5a5a78', q - 3, 44, 6, 6); }
-    R('#6a4630', -8 + (dir > 0 ? 0 : -18), 49, w + 34, 20); for (let q = 0; q < w + 28; q += 9) R('#a87848', q - 6 + (dir > 0 ? 0 : -18) + (step ? 3 : 0), 49, 5, 2); ctx.restore(); return;
+    /* the mud before the wheels: the brown of the hole, thinner towards its ends and downwards (it was a lighter plank with sharp edges) */
+    const m0 = -8 + (dir > 0 ? 0 : -18); for (const [d, y0, h, al] of [[0, 49, 7, 1], [3, 56, 4, 0.8], [6, 60, 4, 0.5], [10, 64, 4, 0.22]]) { ctx.globalAlpha = al; R('#57382e', m0 + d, y0, w + 34 - d * 2, h); } ctx.globalAlpha = 1;
+    for (let q = 0; q < w + 28; q += 9) R('#8a5c40', q - 6 + (dir > 0 ? 0 : -18) + (step ? 3 : 0), 49, 5, 1); ctx.restore(); return;
   }
   if (m.look === 'carriage') {
     /* its wheels stand on the street UNDER its roof (Shad 2026-11-14: bump a gift block from the roof and the wheels and the
@@ -44616,12 +44659,10 @@ Object.assign(ARENA_KINDS['robo-rex'], {
   hint: 'Grab a <b>BONE</b> and throw it. Then hop on his back!',
   next: ['🦴 <b>ONE WIRE FIXED!</b> ', '🦴 <b>TWO WIRES FIXED!</b> '],
   smarter: ['The bones are <b>UP</b> on the platforms now!', 'A baby dino wants the bone. Be <b>QUICK!</b>'],
-  /* the same lines, Shad's "hop on its back and plug that wire in" before Kinan's "so he's not mean": it is what he needs to know, and it came after half a minute */
-  lines: Object.assign({}, ARENA_KINDS['robo-rex'].lines, { intro: ['t_rex_01', 't_w6_kinan_02', 't_w6_shad_01', 't_w6_shad_02', 't_w6_kinan_05'] }),
   phases: [
-    { walk: 0.7, windup: 52, rest: 42, tired: 39, pattern: ['wave', 'sweep', 'wave'], n: 1, speed: 1.12 },
-    { walk: 0.95, windup: 42, rest: 34, tired: 37, pattern: ['blow', 'wave', 'rain', 'toss', 'sweep', 'wave', 'rain'], n: 3, throwN: 2, speed: 1.25, feint: true, platforms: true },
-    { walk: 1.15, windup: 36, rest: 26, tired: 34, pattern: ['wave', 'charge2', 'rain', 'sweep', 'blow', 'toss', 'wave', 'rain'], n: 4, throwN: 2, speed: 1.35, feint: true, predict: true }
+    { walk: 0.7, windup: 52, rest: 42, tired: 39, pattern: ['sweep', 'wave', 'sweep'], n: 1, speed: 1 },
+    { walk: 0.95, windup: 42, rest: 34, tired: 37, pattern: ['blow', 'wave', 'rain', 'toss', 'sweep', 'wave', 'rain'], n: 3, throwN: 2, speed: 1.15, feint: true, platforms: true },
+    { walk: 1.15, windup: 36, rest: 26, tired: 34, pattern: ['wave', 'charge', 'rain', 'sweep', 'blow', 'toss', 'wave', 'rain'], n: 3, throwN: 2, speed: 1.18, feint: true, predict: true }
   ]
 });
 /* ---------- World 7: DRIZZLE. "Why does everybody always run away from me?" It only wants company, so it floats after Kinan wherever he goes, and it rains wherever it is. LEAD it over the
@@ -44818,7 +44859,7 @@ function shopTap(id, from) {
   const msg = shopMsg;
   if (from === 'backpack') backpackScreen('backpack'); else shopScreen(from);
   refreshMenuCounters();   /* the header wallet follows every purchase (round-2 P8/M7) */
-  screenPage(pg);   /* stay on the same page of the shop */
+  screenPage(pg); { const c = $('.shopcard[data-item="' + id + '"]', el.screen); if (c) pageTo(c, true); }   /* stay with the thing he tapped: a line more or less on page 1 moves the pages (2026-12-26) */
   if (msg) toast(msg, 2600);   /* on any page, the message is seen */
 }
 
@@ -44958,7 +44999,10 @@ function nextChip() {
   const e = $('#nextUp'), n = curScreen !== 'title' && !owOn || curXmas() ? null : nextBuy(); e.hidden = !n; if (!n) return;
   const h = '<span>' + nextWords(n) + '</span><i style="--f:' + Math.round(n.f * 100) + '%"></i>'; if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; } e.classList.toggle('can', !n.left);
 }
-$('#nextUp').addEventListener('click', () => { AudioSys.init(); SFX.click(); roomScreen(owOn ? worldMapScreen : titleScreen); });
+$('#nextUp').addEventListener('click', () => {   /* (2026-12-26: before the first castle it names a thing of the Party Shop, and it opened the room, where nothing was on sale yet) */
+  AudioSys.init(); SFX.click(); const n = nextBuy(); if (!n || n.room) { roomScreen(owOn ? worldMapScreen : titleScreen); return; } shopConfirm = null; backpackScreen(owOn ? 'world' : 'title'); shopTo(n.id);
+});
+const shopTo = (id) => { const c = $('.shopcard[data-item="' + id + '"]', el.screen); if (c) { pageTo(c, true); c.classList.add('look'); } };   /* the page of the shop a thing is on */
 /* ---- in the levels ---- */
 const PET_COLLAR = {};
 function petPic(id) {   /* the pets' beds: a red collar with a bell */
@@ -45461,12 +45505,12 @@ let backpackFrom = 'title';
 function backpackScreen(from) {
   if (from !== 'backpack') backpackFrom = from;   /* a purchase redraws it as 'backpack': Done still goes back where it came from */
   Music.play('title');
-  const stars = totalStars();
+  const stars = hatCount();
   const hats = HATS.filter((h) => (!h.shop || ownsItem('hat:' + h.id)) && (!h.gift || (progress.xmas || {})[h.gift])).map((h) => {
     const unlocked = h.shop ? true : stars >= h.need;
     const on = progress.hat === h.id;
-    return '<button class="hatbtn' + (on ? ' on' : '') + '" type="button" data-hat="' + h.id + '"' + (unlocked ? '' : ' disabled') + ' title="' + (unlocked ? h.name : 'Earn ' + h.need + ' stars to unlock') + '">' +
-      '<span style="font-size:20px">' + (unlocked ? h.icon : '🔒') + '</span><span>' + h.name + '</span></button>';
+    return '<button class="hatbtn' + (on ? ' on' : '') + '" type="button" data-hat="' + h.id + '"' + (unlocked ? '' : ' disabled') + ' title="' + (unlocked ? h.name : 'Beat ' + h.need + ' levels to unlock') + '">' +
+      '<span style="font-size:20px">' + (unlocked ? h.icon : '🔒') + '</span><span>' + h.name + (unlocked ? '' : ' · ' + h.need) + '</span></button>';
   }).join('');
   const card = (it) => {
     const own = ownsItem(it.id), on = own && isEquipped(it);
@@ -45478,11 +45522,11 @@ function backpackScreen(from) {
   const cards = (c) => '<p class="eyebrow">' + c[1] + '</p><div class="shopgrid">' + SHOP.filter((it) => it.cat === c[0]).map(card).join('') + '</div>';
   const sx = shopX(), showCanes = sx ? caneWords : (h) => h;
   showScreen(showCanes(   /* the things to buy come first; what he has already (the hat locker, a friend to bring) after them */
-    scrHead('petsBack', 'Party Shop <small>· Backpack</small>', '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>') +
+    scrHead('petsBack', 'Party Shop <small class="bp">· Backpack</small>', '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>') +
     '<p class="tiny" id="shopMsg">' + shopMsg + '</p>' + roomSignHTML() +
     cats.map((c, k) => cards(c) + (k ? '' : earnHintHTML(shopX()))).join('') +
-    '<p class="eyebrow">Hat locker · stars unlock hats · you have ' + stars + ' ★</p><div class="hatrow">' + hats + '</div>' +
-    '<p class="eyebrow">Friend Assist · choose at most one</p><div class="btnrow friendrow">' + friendLoadoutHTML() + '</div>'
+    '<p class="eyebrow">Hat locker · beat levels to unlock hats · ' + stars + ' so far</p><div class="hatrow">' + hats + '</div>' +
+    (progress.friendsUnlocked.length ? '<p class="eyebrow">Friend Assist · choose at most one</p><div class="btnrow friendrow">' + friendLoadoutHTML() + '</div>' : '')   /* (only a save from the old stages has them: "Unlock in World 2" never came true) */
   ));
   shopMsg = ''; $('#roomSign').addEventListener('click', () => { SFX.click(); shopConfirm = null; roomScreen(() => backpackScreen(backpackFrom), sx); });
   bindPetLoadout(el.screen, () => backpackScreen(from));
@@ -46074,8 +46118,8 @@ function mapScreen() {
   const hats = HATS.filter((h) => (!h.shop || ownsItem('hat:' + h.id)) && (!h.gift || (progress.xmas || {})[h.gift])).map((h) => {
     const unlocked = h.shop ? true : stars >= h.need;
     const on = progress.hat === h.id;
-    return '<button class="hatbtn' + (on ? ' on' : '') + '" type="button" data-hat="' + h.id + '"' + (unlocked ? '' : ' disabled') + ' title="' + (unlocked ? h.name : 'Earn ' + h.need + ' stars to unlock') + '">' +
-      '<span style="font-size:20px">' + (unlocked ? h.icon : '🔒') + '</span><span>' + h.name + '</span></button>';
+    return '<button class="hatbtn' + (on ? ' on' : '') + '" type="button" data-hat="' + h.id + '"' + (unlocked ? '' : ' disabled') + ' title="' + (unlocked ? h.name : 'Beat ' + h.need + ' levels to unlock') + '">' +
+      '<span style="font-size:20px">' + (unlocked ? h.icon : '🔒') + '</span><span>' + h.name + (unlocked ? '' : ' · ' + h.need) + '</span></button>';
   }).join('');
   const petEditor = petLoadoutHTML();
   const tool = (id, ico, label) => '<button type="button" class="mtool" id="' + id + '"><span class="ti">' + ico + '</span><span class="tl">' + label + '</span></button>';
@@ -46509,10 +46553,11 @@ const SMASH_CHARS = {
   kinan: { name: 'Kinan', w: 10, h: 16, sprite: 'k', color: '#ff6b7a', spd: 1.2, jump: 1.08, power: 0.86, weight: 1.12, reach: 0.9, quick: -1,
     special: 'Party Popper', pow: 'POP', sp: { side: 'Party Popper', up: 'Balloon Lift', down: 'Brick Trap' }, superName: 'Birthday Blast',
     moves: {
+      jab2: { start: 3, active: 3, end: 8, fx: 2, y: 4, w: 16, h: 8, dmg: 3, kx: 0.9, ky: -0.5, txt: 'JAB', next: 'jab3' }, jab3: { start: 5, active: 4, end: 19, fx: 0, y: 2, w: 15, h: 11, dmg: 6, kx: 3.6, ky: -3.0, txt: 'POW!' },   /* (as everybody's, but he stands there longer after it: his punch alone won every fight) */
       dash: { start: 3, active: 12, end: 10, fx: -2, y: 8, w: 15, h: 8, dmg: 8, kx: 1.6, ky: -4.2, push: 3.7, pose: 'slide', sw: 'line', txt: 'SLIDE', say: 'He slides in low and they fly up.' },
       dair: { start: 5, active: 16, end: 6, y: 11, w: 15, h: 10, dmg: 7, kx: 1.4, ky: -2.4, bounce: true, pose: 'pogo', txt: 'POGO', say: 'He bounces off their heads, again and again.' }
     } },
-  shad: { name: 'Shad', w: 10, h: 16, sprite: 's', color: '#ff8a3d', spd: 0.97, jump: 1.0, power: 1.09, weight: 0.97, reach: 1.0, quick: 0,
+  shad: { name: 'Shad', w: 10, h: 16, sprite: 's', color: '#ff8a3d', spd: 0.97, jump: 1.0, power: 1.07, weight: 0.98, reach: 1.0, quick: 0,
     special: 'Plank Swing', pow: 'SWING', sp: { side: 'Plank Swing', up: 'Hammer Rocket', down: 'Construction Slam' }, superName: 'Wrecking Ball',
     moves: {
       fsmash: { start: 11, active: 6, end: 22, fx: -1, y: 1, w: 36, h: 13, dmg: 13, kx: 5.4, ky: -3.9, pose: 'ladder', txt: 'LADDER', say: 'Slow, but his ladder reaches twice as far.' },
@@ -46669,7 +46714,7 @@ function paintPicks(root) {
   const todo = [], put = (c, k) => { c.width = k.width; c.height = k.height; c.getContext('2d').drawImage(k, 0, 0); };
   $$('canvas[data-pick]', root).forEach((c) => {
     const id = partyKey(c.dataset.pick), track = c.dataset.of ? c.dataset.of === 't' : c.parentNode.dataset.track != null, own = typeof id === 'string' ? partyList(track ? 't' : 'a').filter((o) => o.id === id)[0] : null, d = Math.min(2, window.devicePixelRatio || 1), w = Math.round((c.clientWidth || 160) * d), h = Math.round((c.clientHeight || 80) * d);
-    const key = (track ? 't' : 'a') + (own ? JSON.stringify(own) : id) + '|' + w + 'x' + h, k = pickKept.get(key); if (k) put(c, k); else todo.push([c, key, id, track, w, h]);
+    const key = (track ? 't' : 'a') + (own ? JSON.stringify(own) : id) + '|' + w + 'x' + h + (!track && stage3(id) ? '|3' : ''), k = pickKept.get(key); if (k) put(c, k); else todo.push([c, key, id, track, w, h]);
   });
   const go = () => {   /* a few at a time, so the page is there at once */
     const t = performance.now(); while (todo.length && performance.now() - t < 12) {
@@ -46691,7 +46736,13 @@ function trackPic(c, id) {
   x.imageSmoothingEnabled = false; const put = []; for (const [kind, px, py, free] of deco.sort((a, b) => a[2] - b[2])) { const g = KDECO[kind], s = (free ? 15 : 10) * u / Math.max(g.w, g.h); if (L.some((p) => Math.hypot(p[0] - px, p[1] - py + 5 * u) < (free ? 15 : 8) * u) || put.some((p) => Math.hypot(p[0] - px, p[1] - py) < (free ? 19 : 9) * u)) continue; put.push([px, py]); x.drawImage(partyImg(kind), px - g.w * s / 2, py - g.h * s, g.w * s, g.h * s); }
   if (PARTY_TINT[tr.sky]) { x.globalCompositeOperation = 'multiply'; x.fillStyle = PARTY_TINT[tr.sky]; x.fillRect(0, 0, W1, H1); }
 }
+/* where the fight has the paper 3D look, so have the small pictures of the story's stages (2026-12-26): one file, taken from the fight itself (tools/brawl-stages.cjs).
+   It is fetched with the paper look; without it (the simple look, no connection) the game paints them as before. His own stages it always paints */
+let stages3 = null;
+function stages3Get() { if (stages3) return; const im = stages3 = new Image(); im.onload = () => { stages3.ok = true; if (!inGame() && $('canvas[data-pick]', el.screen)) paintPicks(el.screen); }; im.src = 'fx/brawl-stages.webp'; }
+const stage3 = (id) => (typeof id === 'number' && id < 15 && stages3 && stages3.ok && paperFx && !paperFx.dead && paperCap() > 0 ? stages3 : null);
 function stagePic(c, id) {
+  const im = stage3(id); if (im) { const g = c.getContext('2d'), k = Math.max(c.width / 480, c.height / 262), w = c.width / k, h = c.height / k; g.imageSmoothingQuality = 'high'; g.drawImage(im, id % 5 * 480 + (480 - w) / 2, Math.floor(id / 5) * 262 + (262 - h) * 0.6, w, h, 0, 0, c.width, c.height); return; }
   const x = c.getContext('2d'), was = [L, ctx, camX, camY, viewW, viewH, P], a = arenaOf(id), mine = typeof id === 'string', z = Math.max(c.width / 432, c.height / 236), h = c.height / z; x.imageSmoothingEnabled = false; x.save(); x.scale(z, z); x.translate(-(432 - c.width / z) / 2, 0);
   try {
     L = buildArena(id); ctx = x; camX = ARENA_PAD * T; camY = L.up ? (GROUND + 0.2) * T - h : 0; viewW = 440; viewH = 240; P = null; const th = LV[L.i], y = L.up ? -camY : -((GROUND + 1.35) * T - h);
@@ -46712,13 +46763,15 @@ const lastArena = (own) => { const a = progress.smashLast && progress.smashLast.
 function bindPartyRow(k) { const b = $('#partyMake'); if (b) b.addEventListener('click', () => { SFX.click(); builderThen(() => BE.party.make(k)); }); }
 const partyKey = (v) => (/^\d+$/.test(v) ? Number(v) : v);
 const arenaTheme = (i) => (ARENAS[i] && ARENAS[i].theme != null ? ARENAS[i].theme : i);
-function arenaUnlocked(i) {
+const ARENAS_FREE = [0, 1, 2, 11];   /* open for everybody from the start, one of them sinks (2026-12-26: a new player had one single stage); the others open with the story */
+function arenaUnlocked(i) { return ARENAS_FREE.indexOf(i) >= 0 || arenaWon(i); }
+function arenaWon(i) {
   if (typeof i === 'string') return !!mineArena(i);
   const a = ARENAS[i]; if (!a) return false;
   const need = a.unlock != null ? a.unlock : i;
   return need === 0 || (need <= 10 && !!progress.won) || progress.beaten.indexOf(need) >= 0;
 }
-function newestArena() { let best = 0; for (let i = 0; i < 11; i++) if (arenaUnlocked(i)) best = i; return best; }
+function newestArena() { let best = 0; for (let i = 0; i < 11; i++) if (arenaWon(i)) best = i; return best; }   /* (the first fight of a new player is still in the bedroom) */
 function buildArena(ai) {
   const own = typeof ai === 'string' && mineArena(ai); if (own) return buildMineArena(own);
   ai = ARENAS[ai] ? ai : 0;
@@ -47298,14 +47351,14 @@ function updateSuperFx() {
     if (e.kind === 'kinan') {
       if (e.t % 15 === 1 && owner && !owner.out && owner.ko === 0) {
         const n = (e.t - 1) / 15, d = n === 1 ? -e.dir : e.dir; if (n) SFX.pew();
-        for (let k = -2; k <= 2; k++) S.shots.push({ kind: 'bigpop', owner: e.owner, grp: e.hit, seek: 0.16, x: owner.x + owner.w / 2 - 6, y: owner.y, w: 12, h: 12, vx: d * (5.2 - Math.abs(k) * 0.4), vy: k * 0.95, g: 0, life: 90, dmg: 20, kx: 6.0, ky: -5.6, unb: true });
+        for (let k = -2; k <= 2; k++) S.shots.push({ kind: 'bigpop', owner: e.owner, grp: e.hit, seek: 0.16, x: owner.x + owner.w / 2 - 6, y: owner.y, w: 12, h: 12, vx: d * (5.2 - Math.abs(k) * 0.4), vy: k * 0.95, g: 0, life: 90, dmg: 14, kx: 4.2, ky: -4.7, unb: true });
       }
     }
     else if (e.kind === 'chenoa' && e.t % 6 === 0 && e.t < 104) {   /* every other plate falls right over a rival (where they're heading), the rest anywhere; one plate each, and it sends him to the nearer side */
       const foes = S.fighters.filter((o) => rivals(owner, o) && !o.out && o.ko === 0 && o.x > -999 && e.hit.indexOf(o.slot) < 0), n = e.t / 6;
       const aim = n % 2 && foes.length ? foes[(n >> 1) % foes.length] : null;
       const px = aim ? aim.x + aim.w / 2 - 4 + aim.vx * 14 + rand(-6, 6) : AX() + 20 + Math.random() * (W - 40);
-      S.shots.push({ kind: 'plate', owner: e.owner, grp: e.hit, x: px, y: (S.cam ? S.cam.top : 0) - 10, w: 10, h: 10, vx: px < AX() + W / 2 ? -0.01 : 0.01, vy: 3, g: 0.14, life: 160, dmg: 14, kx: 4.2, ky: -5.4, unb: true });
+      S.shots.push({ kind: 'plate', owner: e.owner, grp: e.hit, x: px, y: (S.cam ? S.cam.top : 0) - 10, w: 10, h: 10, vx: px < AX() + W / 2 ? -0.01 : 0.01, vy: 3, g: 0.14, life: 160, dmg: 10, kx: 3.2, ky: -4.4, unb: true });
     }
     else if (e.kind === 'shad') {   /* swings down from one side, low along the floor (or the shelf Shad stands on), and up the other */
       const back = e.t > 80, p = back ? (e.t - 80) / 60 : e.t / 80; if (e.t === 81) e.dir = -e.dir;
@@ -47313,17 +47366,17 @@ function updateSuperFx() {
       e.x = (e.dir > 0 ? AX() - 20 : AX() + W + 20) + e.dir * p * (W + 40);
       const gy = groundYAt(Math.floor(clamp(e.x, AX(), AX() + W - 1) / T), 0, e.low - 30, true);
       e.y = Math.min(gy, e.low + 48) - 14 - 90 * Math.max(0, 1 - Math.sin(p * Math.PI) * 2.4);
-      hit({ x: e.x - 16, y: e.y - 16, w: 32, h: 32 }, 22, e.dir * 6.2, -6.0, 'WRECKING BALL!');
+      hit({ x: e.x - 16, y: e.y - 16, w: 32, h: 32 }, 15, e.dir * 4.4, -4.9, 'WRECKING BALL!');
     } else if (e.kind === 'mom') {
       e.x += e.dir * 2.6;
       const floorY = groundYAt(Math.floor(e.x / T), 0, owner ? owner.y - 30 : 0, true);
       e.y = floorY;
       for (const o of S.fighters) if (rivals(owner, o) && !o.out && o.ko === 0 && e.hit.indexOf(o.slot) < 0 && Math.abs(o.x + o.w / 2 - e.x) < 46 && Math.abs(o.y + o.h - e.y) < 50) o.vx += clamp(e.x - (o.x + o.w / 2), -1, 1) * 0.5;
-      hit({ x: e.x - 12, y: e.y - 48, w: 24, h: 48 }, 18, (o) => (o.x + o.w / 2 >= e.x ? 1 : -1) * 2.2, -7.35, 'SPRING CLEANING!');
+      hit({ x: e.x - 12, y: e.y - 48, w: 24, h: 48 }, 15, (o) => (o.x + o.w / 2 >= e.x ? 1 : -1) * 1.9, -6.3, 'SPRING CLEANING!');
     } else if (e.kind === 'dad') {
       e.x += e.dir * ((W + 80) / e.life);
       e.y = (owner && owner.y < GROUND * T ? groundYAt(Math.floor(clamp(e.x, AX(), AX() + W - 1) / T), 0, owner.y - 8, true) : GROUND * T);
-      hit({ x: e.x - 24, y: e.y - 28, w: 48, h: 28 }, 24, e.dir * 7.0, -5.4, 'VAC TRUCK!');
+      hit({ x: e.x - 24, y: e.y - 28, w: 52, h: 32 }, 21, e.dir * 6.2, -5.1, 'VAC TRUCK!');
     }
   }
   S.fx = S.fx.filter((e) => e.t < e.life);
@@ -47385,8 +47438,11 @@ function smashCamera(snap) {
        picture; when they are too far apart for that it goes further away, and whoever plays on this screen is always in it */
     let x0 = AX() + W / 2 - 60, x1 = AX() + W / 2 + 60, y0 = GROUND * T - 60, y1 = GROUND * T;
     if (fs.length) { x0 = Infinity; x1 = -Infinity; y0 = Infinity; y1 = -Infinity; fs.forEach((f) => { x0 = Math.min(x0, f.x); x1 = Math.max(x1, f.x + f.w); y0 = Math.min(y0, f.y); y1 = Math.max(y1, f.y + f.h); }); }
+    /* (2026-12-26: the floor was out of the picture a quarter of the time.) It stays in it as long as nobody is too far above it for that, and whoever plays here and is in the air sees where he will land */
+    if (y0 > GROUND * T - 176) y1 = Math.max(y1, GROUND * T + 6);
+    own.forEach((f) => { if (!f.onGround) { const land = groundYAt(Math.floor((f.x + f.w / 2) / T), 0, f.y + f.h - 4, true); if (land <= GROUND * T) y1 = Math.max(y1, land + 6); } });
     y1 = Math.min(y1, GROUND * T + 40);   /* (who falls below the stage doesn't pull the picture down) */
-    z = clamp(Math.min(Math.max(1, W / (x1 - x0 + (inPaper ? 120 : 170))), (H - bar) / (y1 - y0 + (inPaper ? 78 : 96))), 0.84, inPaper ? 2 : 1.45);   /* (the paper look is sharp enough to go closer) */
+    z = clamp(Math.min(Math.max(1, W / (x1 - x0 + (inPaper ? 120 : 170))), (H - bar) / (y1 - y0 + (inPaper ? 78 : 96))), 0.8, inPaper ? 2 : 1.45);   /* (the paper look is sharp enough to go closer) */
     const vw = W / z, vh = H / z;
     left = vw >= W ? AX() + W / 2 - vw / 2 : clamp((x0 + x1) / 2 - vw / 2, AX(), AX() + W - vw);
     top = Math.max(Math.min((y0 + y1) / 2 + 18 - vh / 2, y0 - 24 - bar / z), y1 + 10 - vh);
@@ -47394,7 +47450,7 @@ function smashCamera(snap) {
     top = clamp(top, -170, H - vh);
   }
   if (snap) { C.left = left; C.top = top; C.z = z; return; }
-  C.z += (z - C.z) * 0.06; C.left += (left - C.left) * 0.12; C.top += (top - C.top) * 0.12;
+  C.z += (z - C.z) * (!L.sink && z < C.z ? 0.11 : 0.06); C.left += (left - C.left) * 0.12; C.top += (top - C.top) * 0.12;
   if (!L.sink) {
     C.left = C.z <= 1 ? AX() + W / 2 - W / C.z / 2 : clamp(C.left, AX(), AX() + W - W / C.z);
     own.forEach((f) => { C.top = Math.min(C.top, f.y - 8 - bar / C.z); }); C.top = clamp(C.top, -190, H - H / C.z);   /* a quick jump: the picture is there in time */
@@ -47408,6 +47464,7 @@ function smashSpot(x, y, r) { if (!reduced) part(x, y, { g: 0, life: 9, max: 9, 
 /* a hit lands: damage (the more you have, the further you fly; heavy fighters fly less), unless the hard hat or a
    shield takes it. The meter fills for both: more for hitting than for being hit. */
 function smashHit(o, by, dmg, kx, ky, txt, opt) {
+  if (by && o.cpu && smash) cpuLearn(o, by, txt, dmg, !!(opt && opt.unblockable) && txt !== 'BIG HUG!');
   if (o.inv > 0 || o.ko > 0 || o.out) return;
   if (by && !rivals(by, o)) return;   /* no hurting your own team */
   if (sentBack(o, by, dmg, opt)) return;
@@ -47430,7 +47487,10 @@ function smashHit(o, by, dmg, kx, ky, txt, opt) {
     return;
   }
   if (by && by.cpu && !o.cpu) {   /* a computer hits a person: softer, and then nobody goes for him for a moment (CPU_LEVEL) */
-    const lv = CPU_LEVEL[smash.level] || CPU_LEVEL.medium; dmg = Math.max(1, Math.round(dmg * lv.soft)); kx *= 0.4 + lv.soft * 0.6; ky *= 0.4 + lv.soft * 0.6; if (lv.ease) { o.easeT = smash.t + lv.ease; if (by.ai) by.ai.until = 0; }
+    const lv = cpuLv(o); dmg = Math.max(1, Math.round(dmg * lv.soft)); kx *= 0.4 + lv.soft * 0.6; ky *= 0.4 + lv.soft * 0.6; if (lv.ease) { o.easeT = smash.t + lv.ease; if (by.ai) by.ai.until = 0; }
+  }
+  if (by && o.cpu && dmg > 5 && o.ai && o.ai.mem && o.ai.mem.n > 1) {   /* the same thing again: he braces himself, and it does less each time (Medium at most a good third, Hard half, Easy never). Something else in between and it is as strong as ever */
+    const lv = by.cpu ? CPU_LEVEL[smash.level] || CPU_LEVEL.medium : cpuLv(by), b = lv.learn < 0.3 ? 1 : 1 - lv.learn * (dmg > 11 ? 0.8 : 0.5) * knownWell(o.ai.mem.n); dmg = Math.max(1, Math.round(dmg * b)); kx *= b; ky *= b;
   }
   o.dmg = Math.min(999, o.dmg + dmg);
   if (o.move && dmg < 9 && moveOf(o, o.move.id).tough && o.move.t < 22 && !(opt && opt.unblockable)) {   /* Dad's belly bump: a small hit counts, but he comes on */
@@ -47439,8 +47499,8 @@ function smashHit(o, by, dmg, kx, ky, txt, opt) {
   }
   const k = (1 + o.dmg / 60) * SMASH_CHARS[o.who].weight * (L.sink ? 0.78 : 1);   /* a sinking stage has small platforms: a little less flying */
   const far = Math.abs(kx * k) > 4.2; o.vx = kx * k * (far ? 1.32 : 1); o.vy = ky * k; o.shot = far ? 34 : 0; o.held = false; o.hurl = true; o.hang = o.climb = 0;   /* a big hit starts faster and slows down in the air: just as far, much harder */
-  o.stun = Math.round(Math.min(70, 12 + o.dmg * 0.22 * SMASH_CHARS[o.who].weight)); o.inv = 4; o.onGround = false; o.act = null; o.move = null; o.charge = 0; o.guard = false;   /* only a moment safe: combos can connect (each attack hits once anyway) */
-  o.hitBy = by ? by.slot : null; o.lastHit = frame;
+  o.stun = Math.round(Math.min(dmg < 5 ? 22 : 70, 12 + o.dmg * 0.22 * SMASH_CHARS[o.who].weight)); o.inv = 4; o.onGround = false; o.act = null; o.move = null; o.charge = 0; o.guard = false;   /* only a moment safe: combos can connect (each attack hits once anyway). A small punch: long enough for the next punch, not for a big one wound up in peace (2026-12-26) */
+  o.hitBy = by ? by.slot : null; o.lastHit = frame; smash.hitAt = smash.t;
   if (by && !by.cpu && by === myFighter()) buzz(16);   /* your hit landed */
   if (by) by.meter = Math.min(100, by.meter + dmg * 0.9);
   o.meter = Math.min(100, o.meter + dmg * 0.5);
@@ -47636,10 +47696,26 @@ function smashFx() {
    whoever has to come back, Easy steps away from it instead; hop: he comes in with a jump kick; roll: out of a corner with a roll */
 const CPU_LEVEL = {
   /* against a person (2026-12-25, a child's first fight: 0 of 12 won against two of them): ease: so many steps nobody goes for him after a hit; soft: how much of a hit he gets; shy: how much rather they fight each other; lose: how often one who is knocked off forgets the way back */
-  easy: { ease: 140, soft: 0.52, shy: 110, lose: 0.45, think: 26, dry: 180, aggro: 0.22, block: 0.08, combo: 0.05, smash: 0.05, special: 0.018, recover: 0.6, miss: 0.4, react: 34, wait: 0.7, punish: 0, edge: 0, hop: 0, roll: 0, wary: 0 },
-  medium: { ease: 34, soft: 0.88, shy: 40, lose: 0, think: 12, dry: 210, aggro: 0.57, block: 0.45, combo: 0.45, smash: 0.42, special: 0.06, recover: 0.9, miss: 0.13, react: 20, wait: 0.2, punish: 0.35, edge: 0.3, hop: 0.05, roll: 0.15, wary: 0.12 },
-  hard: { ease: 0, soft: 1, shy: 40, lose: 0, think: 7, dry: 150, aggro: 0.8, block: 0.85, combo: 0.85, smash: 0.8, special: 0.09, recover: 1, miss: 0.1, react: 14, wait: 0, punish: 0.95, edge: 0.85, hop: 0.12, roll: 0.5, wary: 0.6 }
+  easy: { ease: 140, soft: 0.52, shy: 110, lose: 0.45, think: 26, dry: 180, aggro: 0.22, block: 0.08, combo: 0.05, smash: 0.05, special: 0.018, recover: 0.6, miss: 0.4, react: 34, wait: 0.7, punish: 0, edge: 0, hop: 0, roll: 0, wary: 0, learn: 0.12 },
+  medium: { ease: 34, soft: 0.84, shy: 40, lose: 0, think: 12, dry: 210, aggro: 0.57, block: 0.45, combo: 0.45, smash: 0.42, special: 0.06, recover: 0.9, miss: 0.13, react: 20, wait: 0.2, punish: 0.35, edge: 0.3, hop: 0.05, roll: 0.15, wary: 0.12, learn: 0.7 },
+  hard: { ease: 0, soft: 1, shy: 40, lose: 0, think: 7, dry: 150, aggro: 0.8, block: 0.85, combo: 0.85, smash: 0.8, special: 0.09, recover: 1, miss: 0.1, react: 14, wait: 0, punish: 0.95, edge: 0.85, hop: 0.12, roll: 0.5, wary: 0.6, learn: 0.95 }
 };
+/* MEDIUM IS KIND TO WHOEVER MIXES (2026-12-26): a child who tries this and that won 6 fights of 72 on Medium and 62 on Easy, and any kinder Medium was won by whoever pressed one button for ever.
+   So Medium has three faces (oneTrick): this one for a person who tries this and that; the plain one for somebody who only ever uses the attack button; and Hard's for one and the same hit again and again */
+const CPU_KIND = Object.assign({}, CPU_LEVEL.medium, { ease: 90, soft: 0.68, aggro: 0.42, miss: 0.25, smash: 0.25, combo: 0.3, think: 16, react: 24 });
+const cpuLv = (h) => {
+  const S = smash; if (S.level && S.level !== 'medium') return CPU_LEVEL[S.level] || CPU_LEVEL.medium;
+  const ppl = h ? [h] : S.fighters.filter((q) => !q.cpu && !q.out); return ppl.length ? [CPU_KIND, CPU_LEVEL.medium, CPU_LEVEL.hard][Math.min(...ppl.map((q) => q.trick | 0))] : CPU_LEVEL.medium;
+};
+function oneTrick(by, id) {
+  const S = smash, D = by.did || (by.did = []), again = by.didId === id && S.t - by.didT <= 26 && S.t >= by.didT; by.didId = id; by.didT = S.t; if (again) return;   /* (a combo counts once) */
+  D.push(id); if (D.length > 9) D.shift();
+  const n = (l) => { const q = D.slice(-l); return q.length < l ? 0 : Math.max(...q.map((a) => q.filter((b) => b === a).length)); }, was = by.trick | 0;
+  /* 2: five times the same, five of six, or only two different ones in nine; good again as soon as half of them are something else. 1: six hits with the attack button (or his feet) and nothing else */
+  by.trick = n(5) > 4 || n(6) > (was > 1 ? 3 : 4) || D.length > 8 && new Set(D).size < 3 ? 2 : D.length > 5 && D.slice(-6).every((q) => /^(jab|dash|nair|fair|fsmash|BONK)$/.test(q)) ? 1 : 0;
+  /* and he is told, once in a fight: that is how one learns that the others are learning */
+  if (by.trick && !by.trickSaid && (!S.level || S.level === 'medium') && by.input === input) { by.trickSaid = true; toast('💡 <b>They see that coming by now!</b> Mix it up: ' + (el.pad.hidden ? '<b>X</b>, or hold <b>↑</b> or <b>↓</b> with it.' : '<b>✨</b>, or hold <b>▲</b> or <b>▼</b> with it.'), 3400); }
+}
 /* THE WAY TO HIM (2026-12-25, the review: over a person who stood still the computer paced to and fro on the shelf and never came down, 25 seconds and more in 9 of 44 fights on Hard).
    Everything one can stand on is a plate: its row, its first and last column, and where one gets from there: off one of its ends, or with a jump. The computer looks for the shortest
    way from his plate to his rival's, takes its first step and keeps to it until he has landed somewhere else */
@@ -47685,9 +47761,35 @@ function cpuWay(f, t, A) {
   if (G.q.hard && feet > G.q.r * T && mx > G.q.a * T - 8 && mx < (G.q.b + 1) * T + 8 && G.jump) return mx < (G.q.a + G.q.b + 1) * T / 2 ? -1 : 1;
   const aim = clamp(tx, G.q.a * T + 8, (G.q.b + 1) * T - 8); return Math.abs(aim - mx) > 5 ? Math.sign(aim - mx) : 0;
 }
+/* WHAT HIT HIM (2026-12-26, the second review: whoever only pressed the punch, again and again, won 23 of 24 on Medium): he remembers the last five attacks that hit him (a combo counts once) and how often the last one was among them */
+const knownWell = (n) => [0, 0, 0.45, 0.75, 1, 1][Math.min(5, n)];   /* (whoever mixes his attacks a little hardly notices it: a child who punches a lot but not only that wins as often as before) */
+function cpuLearn(f, by, txt, dmg, sup) {
+  const A = f.ai || (f.ai = { tgt: -1, until: 0, dir: 0, hold: 0, next: 0, plan: '' }), M = A.mem || (A.mem = { k: '', n: 0, t: -999, who: -1, l: [] }), id = by.move && moveOf(by, by.move.id).txt === txt ? by.move.id.replace(/^jab.$/, 'jab') : txt || '', t = smash.t;
+  if (!by.cpu && !sup) oneTrick(by, id);   /* (a Super comes to everybody by itself: it is no trick of his) */
+  const k = by.slot + id; if (t < M.t || t - M.t > 900) M.l = []; if (dmg < 5 && M.l.length && M.l[M.l.length - 1] !== k && (M.odd = (M.odd | 0) + 1) < 3) return; M.odd = 0;   /* (a single tap on the way to the big one is not a new attack) */
+  if (M.k !== id || M.who !== by.slot || t - M.t > 26) { M.l.push(k); if (M.l.length > 5) M.l.shift(); }
+  M.k = id; M.who = by.slot; M.t = t; M.n = M.l.filter((q) => q === k).length;
+}
+/* and does something about it: he strikes first, holds the shield and answers, jumps over it, or steps back, lets it miss and comes in. True: that is what he does now */
+function cpuKnows(f, A, lv) {
+  const S = smash, M = A.mem, o = M && S.fighters[M.who]; if (!o || M.n < 2 || S.t - M.t > 900 || S.t < M.t || o.out || o.ko > 0 || o.inv > 30) return false;
+  if (S.t < (A.knowAt || 0) || !f.onGround || f.stun > 0 || f.act || f.move || f.charge > 0 || A.guardT > 0) return false;
+  const dx = o.x + o.w / 2 - f.x - f.w / 2, ax = Math.abs(dx), ay = Math.abs(o.y + o.h - f.y - f.h), act = o.act && o.act.kind !== 'rise', big = o.charge > 0 || o.move && !/^jab/.test(o.move.id);
+  const shot = S.shots.some((s) => rivals(S.fighters[s.owner], f) && Math.abs(s.x - f.x) < 100 && Math.abs(s.y - f.y) < 30 && Math.sign(f.x - s.x) === Math.sign(s.vx || 1));
+  if (!shot && !((act || big) && ax < 84 && ay < 36) && !(o.onGround && !(o.stun > 0) && ax < 42 && ay < 16)) return false;
+  A.knowAt = S.t + 20; if (Math.random() > lv.learn * (shot || act || big ? 1.5 * Math.max(knownWell(M.n), M.n > 2 ? 0.7 : 0) : knownWell(M.n))) return false;   /* (what one sees coming is easier) */
+  A.tgt = o.slot; A.until = S.t + 60; A.rest = 0; f.input.atkBuf = 0; const r = Math.random(), hop = () => { f.input.jumpBuf = 8; A.hop = 6; A.kick = 10; }, hold = (n) => { if (f.gHP < 45) return back(big ? 26 : 16); A.guardT = n; A.rollTo = 0; A.sure = 1; }, back = (n) => { A.back = A.keep = S.t + n; A.plan = ''; };
+  if (shot) { if (r < 0.5) hop(); else hold(16); }
+  else if (act) { if (r < 0.55) hop(); else if (r < 0.85) back(20); else hold(24); }
+  else if (big && o.charge > 0 && ax < 23 * SMASH_CHARS[f.who].reach + 2 && ay < 16 && r < 0.6) { f.face = Math.sign(dx) || 1; A.plan = 'jab'; A.jabs = 3; A.jabT = 0; A.keep = S.t + 24; }   /* (he stands there winding up: into it) */
+  else if (big) { if (ax > 20 && r < 0.88) back(o.charge > 0 ? 26 : 14); else if (r < 0.94) hop(); else hold(14); }
+  else if (r < 0.5 && ax > 12 && ax < 24 * SMASH_CHARS[f.who].reach + (f.who === 'shad' ? 16 : 4)) { f.face = Math.sign(dx) || 1; A.plan = f.who === 'dad' ? 'jab' : 'smash'; A.jabs = 2; A.jabT = 0; A.hold = 1; A.keep = S.t + 14; }
+  else if (r < 0.75) hold(20); else if (r < 0.92) back(16); else hop();
+  return true;
+}
 function cpuThink(f) {
   if (f.out || f.ko > 0 || f.away) return;
-  const inp = f.input, S = smash, lv = CPU_LEVEL[S.level] || CPU_LEVEL.medium, c = SMASH_CHARS[f.who];
+  const inp = f.input, S = smash, lv = cpuLv(), c = SMASH_CHARS[f.who];
   const A = f.ai || (f.ai = { tgt: -1, until: 0, dir: 0, hold: 0, next: 0, plan: '' });
   inp.jump = false; inp.up = false; inp.down = false;
   const rivalsLeft = S.fighters.filter((o) => rivals(f, o) && !o.out && o.ko === 0 && o.x > -999);
@@ -47715,7 +47817,8 @@ function cpuThink(f) {
     const m = o.move && moveOf(o, o.move.id); if (m && m.smash && saw[o.slot] >= lv.react && o.move.t >= m.start + m.active && !o.move.hit.length && Math.abs(o.x - f.x) < 70 && Math.abs(o.y - f.y) < 26) missed = o;
   }
   /* the shield: when an attack he has seen is coming and it's close (more often on Hard) */
-  const threat = rivalsLeft.some((o) => saw[o.slot] >= lv.react && o !== missed && Math.abs(o.x - f.x) < 36 && Math.abs(o.y - f.y) < 24)
+  const over = (o) => lv.learn > 0.3 && A.mem && A.mem.who === o.slot && A.mem.n > 1 && o.move && o.move.t >= moveOf(o, o.move.id).start + moveOf(o, o.move.id).active;   /* (he knows this one: it has gone by, the shield can come down and he can hit back) */
+  const threat = rivalsLeft.some((o) => saw[o.slot] >= lv.react && o !== missed && !over(o) && Math.abs(o.x - f.x) < 36 && Math.abs(o.y - f.y) < 24)
     || S.shots.some((s) => rivals(S.fighters[s.owner], f) && (s.age || 0) >= lv.react && Math.abs(s.x - f.x) < 60 && Math.abs(s.y - f.y) < 26 && Math.sign(f.x - s.x) === Math.sign(s.vx || 1));
   /* somebody who has punched twice in the last moments and still stands there will do it again: the shield is up BEFORE the next one (nobody reads his thumbs; walk up, wait, and the shield is gone) */
   const wary = lv.wary && f.onGround && !(A.guardT > 0) && S.t > (A.waryAt || 0) && f.gHP > 35 && rivalsLeft.some((o) => o.onGround && !(o.stun > 0) && Math.abs(o.x - f.x) < 34 && Math.abs(o.y - f.y) < 20 && (f.x - o.x) * o.face > 0 && hab.filter((q) => q.o === o.slot && q.t <= S.t).length > 1);
@@ -47723,8 +47826,11 @@ function cpuThink(f) {
   const busy = f.move || f.charge > 0 || f.act && f.act.kind !== 'rise';
   const ease = !t.cpu && S.t < (t.easeT || 0) && !S.practice;   /* he was hit a moment ago: let him get up and look */
   A.dry = ease ? A.dry || 0 : busy && rivalsLeft.some((o) => Math.abs(o.x - f.x) < 52 && Math.abs(o.y - f.y) < 34) || S.shots.some((s) => s.owner === f.slot) || t.inv > 30 && t.stun === 0 ? 0 : (A.dry || 0) + 1;
-  const keen = A.dry > lv.dry && !ease; if (keen) A.rest = 0;
-  if (f.cpuT % lv.think === 0) {
+  /* nobody has hit anybody for eight seconds: no more waiting (on Easy too, there a hit is a soft one) */
+  const quiet = S.t - (S.hitAt || 0) > 360 && !S.practice;
+  const keen = (A.dry > lv.dry || quiet) && !ease; if (keen) A.rest = 0;
+  if (!offStage && cpuKnows(f, A, lv)) f.cpuT = 1;
+  if (f.cpuT % (quiet ? Math.min(12, lv.think) : lv.think) === 0 && !(S.t < A.keep)) {
     A.dir = adx > (keen ? 12 : 20) ? Math.sign(dx) : keen ? 0 : Math.random() < 0.3 ? -Math.sign(dx || 1) : 0;
     const tray = threat && f.who === 'chenoa' && f.onGround && f.cds.down === 0 && !(A.guardT > 0) && Math.random() < lv.block * 0.5;   /* (Chenoa sends it back) */
     if (!tray && threat && f.onGround && Math.random() < lv.block * (f.who === 'dad' ? 0.7 : 1)) { A.guardT = 14; A.rollTo = Math.random() < lv.roll && f.gHP < 70 ? Math.sign(AX() + W / 2 - f.x) || 1 : 0; }   /* block, and hold it a moment (Hard blocks far more); a shield that gets small: away with a roll, to the middle */
@@ -47734,16 +47840,19 @@ function cpuThink(f) {
     if (tray) A.rest = 0;
     else if (missed && !(A.guardT > 0) && Math.random() < lv.punish) { A.tgt = missed.slot; A.until = S.t + 60; A.dir = Math.sign(missed.x - f.x); A.plan = Math.abs(missed.x - f.x) < 26 * c.reach + 6 ? 'jab' : ''; A.jabs = 3; A.jabT = 0; }
     else if (!ease && !(A.guardT > 0) && !(A.rest > 0) && (keen || Math.random() > lv.miss)) {
-      const close = adx < 26 * c.reach + 6 && Math.abs(dy) < 18, own = { dad: lv.punish > 0.9 ? 10 : 2.4, shad: lv.punish > 0.9 ? 3 : 2 }[f.who] || 0;   /* (the slow and heavy ones win with what is their own: Dad's stomp close by, Shad's plank) */
+      const close = adx < 26 * c.reach + 6 && Math.abs(dy) < 18, own = { dad: lv.punish > 0.9 ? 11 : 1.4, shad: lv.punish > 0.9 ? 2.1 : 0.8 }[f.who] || 0;   /* (the slow and heavy ones win with what is their own: Dad's stomp close by, Shad's plank) */
       if (f.meter >= 100 && (adx < 140 || f.who === 'chenoa' || f.who === 'shad')) A.plan = 'super';
+      else if (f.onGround && adx < 26 * c.reach + 14 && dy < 8 && dy > -52 && (t.stun > 14 && t.onGround || !t.onGround && t.vy > 0 && dy < -4) && Math.random() < lv.smash * ({ shad: 0.35, kinan: 1.8 }[f.who] || 1.5) * (t.cpu ? 1 : lv.soft < 1 ? 0.3 : 1)) { A.plan = 'smash'; f.face = Math.sign(dx) || f.face; A.hold = t.stun > 40 ? ri(16, 30) : ri(3, 9); A.keep = S.t + A.hold + 10; }   /* dizzy, or about to land right here: the big one (2026-12-26: they never charged one) */
+      else if (adx < 20 && dy < -12 && dy > -50 && Math.random() < lv.aggro * 1.1) A.plan = 'up';   /* right under somebody */
+      else if (!f.onGround && adx < 30 * c.reach && Math.abs(dy) < 18 && Math.random() < lv.aggro) A.plan = Math.random() < (f.who === 'chenoa' ? 0.5 : 0.3) ? 'nair' : 'fair';
       else if (close && (lv.punish < 0.9 || t.stun > 6 || t.move || t.charge > 20) && t.dmg > 80 && f.onGround && Math.random() < lv.smash) A.plan = 'smash';   /* (Hard winds up only when the other one cannot answer) */
-      else if (f.who === 'mom' && f.onGround && adx < 24 && Math.abs(dy) < 14 && f.cds.down === 0 && Math.sign(dx) === f.face && Math.random() < lv.special * (t.guard ? 12 : 4)) A.plan = 'down';   /* (a hug gets behind a shield) */
+      else if (f.who === 'mom' && f.onGround && adx < 24 && Math.abs(dy) < 14 && f.cds.down === 0 && Math.sign(dx) === f.face && Math.random() < lv.special * (t.guard ? 12 : lv.punish > 0.9 ? 4 : 6.5)) A.plan = 'down';   /* (a hug gets behind a shield) */
       else if (f.who === 'shad' && f.onGround && adx > 22 && adx < 46 && Math.abs(dy) < 14 && t.dmg > 60 && Math.sign(dx) === f.face && Math.random() < lv.smash * 0.3) A.plan = 'smash';   /* (his ladder reaches that far) */
       else if (f.onGround && t.onGround && Math.abs(dy) < 14 && Math.sign(dx) === f.face && Math.abs(f.vx) > SMASH_RUN * c.spd * 0.85 && adx > 16 && adx < 44 && Math.random() < lv.aggro * (c.moves.dash ? 0.6 : 0.2)) A.plan = 'run';   /* (a slide, a belly bump: out of a run) */
       else if (f.onGround && t.onGround && Math.abs(dy) < 14 && (Math.sign(dx) === f.face || f.who === 'mom') && adx < (c.moves.dtilt ? 32 : 20 * c.reach) && Math.random() < lv.aggro * (c.moves.dtilt ? 0.35 : 0.12)) A.plan = 'low';
       else if (own && f.onGround && adx < 46 && Math.abs(dy) < 14 && t.onGround && f.cds[f.who === 'dad' ? 'down' : 'side'] === 0 && Math.random() < lv.special * own) A.plan = f.who === 'dad' ? 'down' : 'side';
       else if (close && (keen || Math.random() < lv.aggro)) { A.plan = dy < -14 ? 'up' : 'jab'; A.jabs = 1 + (Math.random() < lv.combo ? 1 : 0) + (Math.random() < lv.combo ? 1 : 0); A.jabT = 0; }
-      else if (!f.onGround && adx < 18 && dy > 10 && Math.random() < lv.aggro) A.plan = 'dair';
+      else if (!f.onGround && adx < 18 && dy > 10 && Math.random() < lv.aggro * (f.who === 'kinan' ? 0.55 : 0.16)) A.plan = 'dair';   /* (Kinan's pogo is his own; of all the others' attacks it was a third) */
       else if (f.onGround && adx > 34 && adx < 74 && Math.abs(dy) < 20 && Math.sign(dx) === f.face && Math.random() < lv.hop) { inp.jumpBuf = 8; A.kick = 12; }
       else if (adx < 160 && Math.abs(dy) < 30 && f.cds.side === 0 && !(f.who === 'dad' && t.guard) && Math.random() < lv.special * (f.who === 'dad' && lv.punish > 0.9 ? 9 : 4)) A.plan = 'side';   /* (a shield holds against the hose) */
       else if (adx < 60 && f.cds.down === 0 && f.who !== 'chenoa' && f.who !== 'mom' && Math.random() < lv.special * 2) A.plan = 'down';
@@ -47759,6 +47868,15 @@ function cpuThink(f) {
   const way = offStage || ease || f.stun > 0 ? (A.way = null) : cpuWay(f, t, A); if (way != null && !(A.guardT > 0)) { dir = way; A.rest = A.leap = 0; A.came = 1; } else if (A.came && f.onGround) { A.came = 0; if (!ease) dir = A.dir = Math.sign(dx); }   /* (arrived: on towards him at once, not off the edge again) */
   if (keen && A.same && f.onGround && way == null && !offStage) dir = adx > 14 ? Math.sign(dx) : 0;   /* (Easy thinks twice a second: he ran past him, up the wall and back, again and again) */
   if (A.kick > 0 && --A.kick === 0 && !f.onGround && !offStage && adx < 40) { dir = Math.sign(dx) || f.face; inp.atkBuf = 6; }
+  if (A.back > 0 && !offStage) {   /* a step back, and in again while the other one is still recovering */
+    const o = S.fighters[A.mem.who], d = o ? Math.sign(o.x - f.x) || 1 : 0, busyO = o && (o.charge > 0 || o.move && o.move.t < moveOf(o, o.move.id).start + 5);
+    if (!o || o.ko > 0 || S.t > A.back + 30 || S.t < A.back - 60) A.back = 0;
+    else if (S.t < A.back || busyO && A.keep >= A.back && S.t < A.back + 12) dir = Math.abs(o.x - f.x) < 92 ? -d : 0;
+    else { dir = d; if (Math.abs(o.x - f.x) < 26 * c.reach && Math.abs(o.y - f.y) < 18 && !f.move && f.onGround) {
+      const m = o.move && moveOf(o, o.move.id), left = m ? m.start + m.active + m.end - o.move.t : o.act ? 14 : 0, need = moveOf(f, 'fsmash').start + c.quick + 3;   /* time enough for the big one, or only for a punch? */
+      f.face = d; A.back = 0; if (left > need) { A.plan = 'smash'; A.hold = Math.min(9, left - need); A.keep = S.t + A.hold + 8; } else { A.plan = 'jab'; A.jabs = 3; A.jabT = 0; A.keep = S.t + 22; }
+    } }
+  }
   if (A.rest > 0) { A.rest--; dir = adx < 30 ? 0 : S.t % 40 < 14 ? Math.sign(dx) : 0; }
   /* THE EDGE: somebody he knocked off has to come back past it. Hard waits a step inside and winds up; Easy makes room. Just back from a lost heart nobody can be
      hit: a clever one keeps away until the glow is gone */
@@ -47822,7 +47940,10 @@ function cpuThink(f) {
   inp.left = dir < 0; inp.right = dir > 0;
   if (!offStage && way == null && (dy < -24 || (adx < 40 && Math.random() < 0.02)) && f.cpuT % 7 === 0 && f.onGround) { inp.jumpBuf = 8; inp.jump = true; if (dy < -24) A.hop = 16; }   /* up to a rival: a full-height jump */
   if (!offStage && way == null && !f.onGround && f.vy > -0.5 && f.vy < 1.5 && f.airJumps > 0 && dy < -30 && adx < 60 && !(sink && A.climb)) { inp.jumpBuf = 8; A.hop = 12; }   /* still below them at the top of the jump: jump again */
+  if (A.guardT === 1 && A.sure && A.mem) { A.guardT = 0; A.back = A.keep = S.t - 1; }   /* (it has missed him: in, and at him) */
   if (A.guardT > 0 && --A.guardT === 0 && f.onGround && adx < 40 && Math.abs(dy) < 18 && Math.random() < lv.punish) { A.jabs = 2; A.jabT = 0; A.plan = f.who === 'dad' && f.cds.down === 0 ? 'down' : 'jab'; f.cpuT = 1; }   /* out of the shield with an answer */
+  if (A.sure && A.guardT > 0 && A.guardT < 4 && f.gHP > 20 && A.mem) { const o = S.fighters[A.mem.who]; if (o && Math.abs(o.x - f.x) < 84 && (o.charge > 0 || o.move && o.move.t < moveOf(o, o.move.id).start + moveOf(o, o.move.id).active + 3)) A.guardT = 4; }   /* (not down before it has come) */
+  if (!(A.guardT > 0)) A.sure = 0;
   inp.shield = A.guardT > 0 && !offStage;
   if (inp.shield) { inp.left = inp.right = false; if (A.rollTo && f.guard && A.guardT < 9) { if (A.rollTo > 0) inp.right = true; else inp.left = true; A.rollTo = 0; } }
   /* a wall or a brick step in the way: hop it (holding jump for the full height, and the second jump at the top of
@@ -47851,6 +47972,8 @@ function cpuThink(f) {
   else if (A.plan === 'run') { inp.left = dx < 0; inp.right = dx > 0; inp.atkBuf = 8; A.plan = ''; }
   else if (A.plan === 'low') { inp.left = inp.right = false; inp.down = true; inp.atkBuf = 8; A.plan = ''; }
   else if (A.plan === 'dair') { inp.down = true; inp.atkBuf = 8; A.plan = ''; }
+  else if (A.plan === 'nair') { inp.left = inp.right = false; inp.atkBuf = 8; A.plan = ''; }
+  else if (A.plan === 'fair') { inp.left = dx < 0; inp.right = dx > 0; inp.atkBuf = 8; A.plan = ''; }
   else if (A.plan === 'smash') { A.hold = A.hold || (lv.punish > 0.9 ? ri(5, 26) : ri(20, 50)); inp.atk = true; if (f.move == null && f.charge === 0) inp.atkBuf = 8; if (f.charge >= A.hold) { inp.atk = false; A.hold = 0; A.plan = ''; } }
   else if (A.plan === 'side' && facing) { inp.fireBuf = 10; A.plan = ''; }
   else if (A.plan === 'down') { inp.down = true; inp.fireBuf = 10; A.plan = ''; }
@@ -47976,7 +48099,7 @@ function smashTagLift(S) {
     const you = !!youLabel(f);
     if (f.tagDmg !== f.dmg) { if (f.dmg > (f.tagDmg || 0)) f.tagHit = S.t; f.tagDmg = f.dmg; }
     return { f: f, you: you, hit: !you && f.tagHit != null && S.t - f.tagHit < 80 && S.t >= f.tagHit, x: f.x + f.w / 2, y: f.y + f.h - fighterImage(f).height - 4 - (f.shield > 0 ? 5 : 0),
-      w: (you ? YOU_TAG.w : ctx.measureText(f.name + ' ' + f.dmg + '%').width + 4) * u, top: (you ? YOU_TAG.top : 9) * u, bot: (you ? YOU_TAG.bot : 1) * u, lift: 0, dx: 0, on: 1 };
+      w: (you ? YOU_TAG.w : ctx.measureText(f.name + ' ' + f.dmg + '%').width * (inPaper ? 1.2 : 1) + 4) * u, top: (you ? YOU_TAG.top : 9) * u, bot: (you ? YOU_TAG.bot : 1) * u, lift: 0, dx: 0, on: 1 };
   });
   /* yours first, then whoever was just hit, then the lowest: they stay put. (2026-12-25: with four or five in one spot the names piled up into a tower.) The others are only written
      where there is room for them, or when they are hit, and then they stand beside each other, or one higher */
@@ -47985,6 +48108,7 @@ function smashTagLift(S) {
   tags.forEach((a, i) => {
     if (a.you && i === 0) return;
     const say = tags.slice(0, i).filter((b) => b.on).concat(own), over = (m) => say.find((b) => b.f !== a.f && Math.abs(a.x + a.dx - b.x - b.dx) < (a.w + b.w) / 2 + m && a.y - a.lift - a.top < b.y - b.lift + b.bot + m && b.y - b.lift - b.top < a.y - a.lift + a.bot + m);
+    if (!a.you && pops.some((p) => p.t > 0 && Math.abs(p.x + 5 - a.x) < a.w / 2 + 16 / S.cam.z && p.y - 14 < a.y + 2 && p.y + 4 > a.y - a.top)) { a.on = 0; a.word = 1; return; }   /* a word of a hit stands there now: his name and number come when it is gone (2026-12-26: they lay on each other) */
     if (!a.you && !a.hit && tags.length > 2 && S.state !== 'countdown' && over((a.f.tagOn == null ? 1 : a.f.tagOn) > 0.5 ? 0 : 7)) { a.on = 0; return; }
     for (let n = 0; n < 8; n++) {
       const b = over(0); if (!b) break;
@@ -47992,8 +48116,9 @@ function smashTagLift(S) {
       if (n < 2 && gap < 14 * u) a.dx += d * (gap + 1); else a.lift += 9 * u;
       if (a.lift > 19 * u && !a.you && tags.length > 2) { a.on = 0; break; }   /* (further up nobody knows whose name it is) */
     }
+    if (!a.you && a.on && over(0)) a.on = 0;   /* no room at all: rather no name than two on one spot */
   });
-  for (const a of tags) { const f = a.f, to = (k, v, q) => { f[k] = f[k] == null ? v : f[k] + (v - f[k]) * q; }; to('tagLift', a.lift, 0.35); to('tagDx', a.dx, 0.35); to('tagOn', a.on, 0.2); }
+  for (const a of tags) { const f = a.f, to = (k, v, q) => { f[k] = f[k] == null ? v : f[k] + (v - f[k]) * q; }; to('tagLift', a.lift, 0.35); to('tagDx', a.dx, 0.35); to('tagOn', a.on, a.on ? 0.2 : 0.45); }
 }
 function drawFighterItems(f, sx, sy, w, h) {
   if (f.float > 0 && !(f.float < 90 && Math.floor(frame / 5) % 2)) {
@@ -48265,7 +48390,7 @@ function drawFighter(f) {
     ctx.strokeStyle = 'rgba(255,255,255,.65)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(sx + w / 2, sy + h / 2, r + 2, -2.4, -0.6); ctx.stroke();
   }
-  if (f.stun > 0) { ctx.font = '8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💫', sx + w / 2, sy - 12); }
+  if (f.stun > 0) { ctx.font = '8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💫', sx + w / 2 - f.face * 12, sy + 6); }   /* (beside his head: over it is his name) */
   ctx.font = 'bold 8px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
   drawFighterItems(f, sx, sy, w, h);
 }
@@ -48397,23 +48522,24 @@ function drawSinkDanger() {
 function drawSmashBar() {
   /* along the TOP: the see-through buttons sit over the bottom corners on phones and tablets */
   const S = smash, n = S.fighters.length, x0 = Math.max(0, PL - 6), room = W - x0 - Math.max(0, PR - 6), cw = Math.min(Math.floor(room / n), PB > 30 ? 150 : 118), xl = x0 + Math.floor((room - cw * n) / 2), y0 = PT; S.barWide = cw;   /* (under the top bar, clear of the notch. 2026-12-25: no wider than what is written in them, in the middle: two or three went from edge to edge, mostly empty, over the picture) */
-  if (!inPaper) {
-  ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(xl, y0, cw * n, PB);
-  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(xl, y0 + PB, cw * n, 1);
-  }
   const mine = myFighter();
   S.fighters.forEach((f, k) => {
     const x = xl + k * cw, c = SMASH_CHARS[f.who];
+    /* somebody is behind it (high up on a small phone): it turns to glass, so that he and his name can be seen (2026-12-26) */
+    const C = S.cam, behind = S.fighters.some((o) => !o.out && !(o.ko > 0) && o.x > -999 && (o.x + o.w / 2 - C.left) * C.z > x - 12 && (o.x + o.w / 2 - C.left) * C.z < x + cw + 12 && (o.y - (inPaper ? 32 : 20) - C.top) * C.z < y0 + PB && (o.y + o.h - C.top) * C.z > 0);
+    f.glass = f.glass == null ? 1 : f.glass + ((behind ? 0.3 : 1) - f.glass) * 0.2; ctx.globalAlpha = f.glass;
+    if (!inPaper) { ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(x, y0, cw, PB); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(x, y0 + PB, cw, 1); }
     if (inPaper) { hudCard(x + 2, y0 + 2, cw - 5, PB - 2); if (f === mine) { ctx.fillStyle = '#ffd84a'; ctx.fillRect(x + 2, y0 + 2, cw - 5, 3); } }
     else if (f === mine) { ctx.fillStyle = 'rgba(246,196,69,.10)'; ctx.fillRect(x, y0 + 1, cw, PB - 1); }
     if (f.team) { ctx.fillStyle = TEAM_COLORS[f.team]; ctx.fillRect(x + 1, y0 + 1, cw - 2, 2); }
     const img = fighterImage(Object.assign({}, f, { vx: 0, onGround: true, anim: 0 }));
     const big = PB > 30, ph = big ? 32 : 22, tx = x + (big ? 32 : 24), sc = ph / img.height;
-    ctx.globalAlpha = f.out ? 0.35 : 1;
+    ctx.globalAlpha = f.out ? 0.35 : f.glass;
     ctx.drawImage(img, x + (big ? 4 : 3), y0 + (big ? 9 : 4), Math.round(img.width * sc), ph);
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.font = 'bold ' + (big ? 12 : 8) + 'px "Pixelify Sans",monospace'; ctx.fillStyle = inPaper ? '#2b1a24' : f.team ? TEAM_COLORS[f.team] : c.color;
-    ctx.fillText(f.name.toUpperCase().slice(0, 9) + (f === mine ? ' ◂' : ''), tx, y0 + (big ? 15 : 11), cw - (tx - x) - 4);
+    const two = S.local2 && !f.cpu ? 'P' + (f.input === input2 ? 2 : 1) + ' ' : '';   /* two on one device: whose bar is whose */
+    ctx.fillText(two + f.name.toUpperCase().slice(0, 9) + (f === mine && !two ? ' ◂' : ''), tx, y0 + (big ? 15 : 11), cw - (tx - x) - 4);
     ctx.font = 'bold ' + (big ? 18 : 11) + 'px "Pixelify Sans",monospace'; ctx.fillStyle = inPaper ? (f.dmg >= 100 ? '#d8202f' : f.dmg >= 50 ? '#b8720a' : '#2b1a24') : f.dmg >= 100 ? '#ff6b6b' : (f.dmg >= 50 ? '#f6c445' : '#f4f1e8');
     ctx.fillText(f.out ? 'OUT' : f.dmg + '%', tx, y0 + (big ? 32 : 23));
     ctx.font = (big ? 13 : 9) + 'px sans-serif'; ctx.fillStyle = inPaper ? '#e8364b' : '#ff5d7a';
@@ -48487,7 +48613,7 @@ function smashEye(cam) {
   let z = Math.max(cam.z, tall ? 1.45 : paperFor(S) ? 1.08 : 1.28), lo = 0, hi = 0;
   /* held upright (2026-12-25: they were small, with a wall over them, and a rival was often outside): as close as everybody still fits in, slowly, and the floor low, just over the buttons */
   if (tall && !gone) { const X = S.fighters.filter((f) => !(f.out || f.ko > 0 || f.x < -999) && (!L.sink || Math.abs(f.y - me.y) < 200)).map((f) => clamp(f.x + f.w / 2, AX() - 20, AX() + W + 20)); lo = Math.min(...X); hi = Math.max(...X); z = clamp(W / (hi - lo + 76), 1.36, L.sink ? 1.75 : 2.05); if (E && !cut) z = E.z + (z - E.z) * (1 - Math.exp(-dt / 700)); }
-  const at = (q) => (q * VH - PY) / z;
+  const at = (q) => (Math.min(q, PDECK) * VH - PY) / z;
   let left = cam.left + W / cam.z / 2 - W / z / 2, top = L.sink ? cam.top + H / cam.z - H / z : GROUND * T - at(tall ? 0.71 : 0.8);
   if (!gone) {
     const mx = me.x + me.w / 2, feet = me.y + me.h; let near = null, d = 1e9;
@@ -48499,6 +48625,8 @@ function smashEye(cam) {
   } else { z = cam.z; left = cam.left; top = cam.top; }   /* knocked out: he watches the whole stage until he is back */
   const k = cut ? 1 : 1 - Math.exp(-dt / 190);
   S.eye = E && k < 1 ? { left: E.left + (left - E.left) * k, top: E.top + (top - E.top) * k, z: tall ? z : E.z + (z - E.z) * k } : { left: left, top: top, z: z }; S.eye.now = now; S.eye.t = S.t;
+  /* and however fast he jumps or falls, he is in it: under the bars and above the lower edge (2026-12-26: a leap up the brick tower was quicker than the picture) */
+  if (!gone) { const V = S.eye; V.top = Math.min(Math.max(V.top, me.y + me.h + 4 - at(0.97) * z / V.z), me.y - 6 + (PY - PT - PB) / V.z); }
   return S.eye;
 }
 function drawSmashNow() {
@@ -48688,7 +48816,7 @@ const BRAWL_HOW = [
   ['spark', '✨ <b>Special</b>: three moves. On its own or with ◀ ▶, with ▲ (it lifts you back to the stage) and with ▼. Each needs a short wait.'],
   ['star', 'Hitting fills your <b>Super</b> meter. When it shines, ✨ does your Super move.'],
   ['shield', '🛡 <b>Shield</b>: hold to block; with ◀ or ▶ you roll away. Jumping on heads still bonks!'],
-  ['star', '🧗 <b>Missed the edge?</b> You grab it and pull yourself up, once each time you fall. On a shelf hold towards it. Hold <b>▼</b> in the air to drop fast.'],
+  ['star', '🧗 <b>Missed the edge?</b> You grab it and pull yourself up, once each time you fall. On a shelf hold towards it. Hold <b>▼</b> in the air to drop fast. <b>▼ twice</b> on a shelf: you drop through it.'],
   ['gift', '<b>Birthday items</b> fall from the sky: 🍰 Sugar Rush, 🎉 3 big popper shots, ❤ heals, ⛑️ blocks a hit, 🎈 floaty jumps, ⭐ a full Super, 🍭 harder hits.'],
   ['globe', '<b>Online:</b> one player makes a room and gets a 4-letter code; everyone else types it in. <b>Two players</b> here: on one keyboard, or with two gamepads.']];
 const twoCan = () => keyboardLikely() || padList().length > 1;   /* two people on this device: a keyboard, or a gamepad for each */
@@ -48845,11 +48973,13 @@ function smashRematch() {
 Object.assign(POSES, { clap_a: [0, 0, [2, -10], [-1, -10], [3, 0], [-3, 0]], clap_b: [0, 1, [8, -12], [-7, -12], [3, 0], [-3, 0]] });
 function overStage(S) {
   const c = $('#smStage'); if (!c) return; const x = c.getContext('2d'), W = c.width, H = c.height, bg = document.createElement('canvas'), won = (f) => (S.winTeam ? f.team === S.winTeam : f.slot === S.winner), us = S.fighters.filter(won), them = S.fighters.filter((f) => !won(f)), half = Math.floor(them.length / 2);
-  bg.width = W; bg.height = H; stagePic(bg, S.arena); const row = them.slice(half).concat(us, them.slice(0, half)), z = (f) => (!won(f) ? 4 : us.length > 1 ? 5 : 6), wide = row.map((f) => z(f) * 20), all = wide.reduce((a, b) => a + b, 0), k = Math.min(1, (W - 16) / all);
+  const im3 = stage3(S.arena), low = im3 && !!ARENAS[S.arena].sink;   /* the 3D picture: twice as sharp, and nearer, so that they stand on its floor */
+  if (im3) { bg.width = c.width = W * 2; bg.height = c.height = H * 2; x.scale(2, 2); const g = bg.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im3, S.arena % 5 * 480 + 26, Math.floor(S.arena / 5) * 262 + (low ? 62 : 20), 428, 200, 0, 0, W * 2, H * 2); }
+  else { bg.width = W; bg.height = H; stagePic(bg, S.arena); } const row = them.slice(half).concat(us, them.slice(0, half)), z = (f) => (!won(f) ? 4 : us.length > 1 ? 5 : 6), wide = row.map((f) => z(f) * 20), all = wide.reduce((a, b) => a + b, 0), k = Math.min(1, (W - 16) / all);
   const pics = row.map((f) => { const im = fighterImage({ who: f.who, look: f.look, vx: 0, vy: 0, anim: 0, onGround: true }); return (won(f) ? ['cheer_a', 'cheer_b'] : ['clap_a', 'clap_b']).map((q) => outlined(poseImage(f.who, im, q))); });
-  const floor = H - 1.35 * T * Math.max(W / 432, H / 236) + 3; let n = 0;
+  const floor = im3 ? (low ? 200 : 194) : H - 1.35 * T * Math.max(W / 432, H / 236) + 3; let n = 0;
   const step = () => {
-    x.imageSmoothingEnabled = false; x.drawImage(bg, 0, 0); x.fillStyle = 'rgba(15,17,40,.28)'; x.fillRect(0, 0, W, H);
+    x.imageSmoothingEnabled = false; x.drawImage(bg, 0, 0, W, H); x.fillStyle = im3 ? 'rgba(15,17,40,.12)' : 'rgba(15,17,40,.28)'; x.fillRect(0, 0, W, H);
     for (const top of [false, true]) { let at = (W - all * k) / 2; row.forEach((f, i) => {   /* (the winner in front of the others) */
       const m = at + wide[i] * k / 2; at += wide[i] * k; if (won(f) !== top) return; const q = Math.floor(n / (top ? 2 : 1) + i) % 2, im = pics[i][q], s = Math.max(2, Math.floor(z(f) * k)), up = top && !q ? 10 : 0;
       x.fillStyle = 'rgba(10,8,24,.4)'; x.fillRect(m - 9 * s, floor - 2, 18 * s, 5); x.drawImage(im, Math.round(m - im.width * s / 2), Math.round(floor - (im.height - 1 - POSE_B) * s - up), im.width * s, im.height * s);
@@ -49261,7 +49391,7 @@ function smashLobbyScreen(code, role) {
   if (code && (code !== NET.code || !NET.room)) {
     netJoin(code, role).catch((e) => { NET.status = 'error'; NET.error = netErrorText(e); refreshLobby(); });
   }
-  showScreen('<div id="lobby"></div>');
+  showScreen('<div id="lobby" class="smlobby"></div>');
   refreshLobby();
 }
 /* why the host can't start yet ('' = ready): still connecting, or not enough players */
@@ -50129,7 +50259,7 @@ function startKart(opts) {
   Music.play(tr.tune || 'race'); Music.rate = tr.tempo || 1;
 }
 function endKart() {
-  if (kart) lastKart = kart; Music.rate = 1;
+  if (kart) lastKart = kart; Music.rate = 1; { const b = $('#pad [data-k="jump"]'); if (b) b.classList.remove('goon'); }
   kart = null; if (paperFx) paperFx.stop();
   el.stage.classList.remove('kartmode');
   el.cnt.hidden = false; el.scoreEl.hidden = false;
@@ -50189,6 +50319,24 @@ function kartGoSay(K, me) {
 }
 /* the menu closes in the middle of a race: a short countdown before it goes on */
 function kartAgain() { const K = kart; if (K && !K.online && K.state === 'race' && K.raceT > 30 && !kartMe().done && !(K.endT > 0)) { K.again = 120; if (kart.msg && kart.msg.t < 0) kart.msg = null; } }
+/* DRIFTING, SAID WHILE HE DRIVES (2026-12-26: only the help page told of it): before a big bend "Hold HOP and turn!", with the button or key of this device, and "Let go!" when
+   the sparks are there. Three times at most (kartDrift in the save), and never to somebody who gets his sparks without being told */
+const kartHopName = () => (kart.padT > 0 ? 'RB' : touchFirst() ? 'HOP' : 'SPACE');
+function kartLesson(K, me) {
+  const L = K.lesson || (K.lesson = { on: 0, t: 0, rest: 0, say: '' }), n = progress.kartDrift || 0; if (!L.on && n >= 3) return;
+  K.padT = padIn.left || padIn.right || padIn.gas ? 300 : Math.max(0, (K.padT || 0) - 1); let say = '';
+  if (!me || me.done || me.auto || paused || K.state !== 'race' || me.spinT > 0) L.on = 0;
+  else if (L.on) {
+    L.t++; const st = kartStage(me); if (L.on === 1 && st) { L.on = 2; L.t = 0; }
+    if (L.on === 2 ? !me.drift : L.t > 200 || (L.t > 90 && !me.drift && Math.abs(kAng(kartPointAt(K.path, me.s + 160, 0).a - me.ta)) < 0.35)) L.on = 0; else say = L.on === 2 ? 'Let go!' : 'Hold ' + kartHopName() + ' and turn!';
+  } else if (L.rest > 0) L.rest--;
+  else if (kartStage(me)) { progress.kartDrift = 3; save(); }
+  else if (K.raceT > 90 && me.v > 2.2 && me.z <= 0 && !me.drift && !K.goSay && !K.msg) {
+    const at = (d) => kartPointAt(K.path, me.s + d, 0).a, b1 = kAng(at(250) - at(110)), b2 = kAng(at(390) - at(250)), D = Math.sign(b1);   /* (one that goes on the same way: in a left-right there is no time for sparks) */
+    if (b1 * D > 0.28 && b2 * D > 0.28 && (b1 + b2) * D > 0.72 && kAng(at(110) - me.ta) * D > -0.2) { L.on = 1; L.t = 0; L.rest = 600; progress.kartDrift = n + 1; save(); say = 'Hold ' + kartHopName() + ' and turn!'; }
+  }
+  if (say !== L.say) { L.say = say; const b = $('#pad [data-k="jump"]'); if (b) b.classList.toggle('goon', L.on === 1 && !!say); }
+}
 function kartUpdate() {
   const K = kart;
   frame++;
@@ -50216,7 +50364,7 @@ function kartUpdate() {
     mi.steer = !on || mi.left || mi.right ? null : (kWheel.id != null ? kWheel.v : (progress.kartTilt && kTilt.v != null ? kTilt.v : null));   /* the buttons beat the tilt */
     me.paused = paused;
   }
-  kartGoSay(K, me);
+  kartGoSay(K, me); kartLesson(K, me);
   for (const k of K.karts) {
     if (k.remote) { kartRemoteStep(k); continue; }   /* another player's kart in an online race: it moves by their messages */
     if (k.cpu || k.auto || (window.__kartAuto && k === me)) kartAI(k);
@@ -50228,7 +50376,7 @@ function kartUpdate() {
   kartVacStep();
   kartMoversStep();
   kartShotsStep();
-  kartPlaces();
+  kartPlaces(); kartEase(K, me);
   kartCamera(false);
   kartPartsStep();
   if (K.msg && --K.msg.t <= 0) K.msg = null;
@@ -50307,6 +50455,7 @@ function kartStep(k) {
   if (k.z > 0) turn *= k.air || k.slamT ? 0.7 : 0.45;   /* a hop only leans him into the bend: it used to turn him 28 degrees before the drift had even begun */
   if (k.spinT > 0) turn = 0;
   if (ice) turn *= 0.6;
+  if (Math.abs(steer) > 0.1 && !k.cpu) k.steerT = K.t;   /* (it fades out and never is quite 0) */
   let help = 0; if (k.assist && !k.spinT && k.v > 0.5 && k.z <= 0) { help = kartHelp(k, steer, turn); turn += help; }
   k.helpA = (k.helpA || 0) * 0.85 + 0.15 * Math.min(1, Math.abs(help) / KART_HELP[kartLvl()].max);
   k.a = kAng(k.a + turn * (k.v < 0 ? -1 : 1));
@@ -50405,6 +50554,14 @@ function kartFinish(k) {
    three cakes in their hands for the whole race). They drive by the same rules as he does: a line to the inside of the bend, round what is in the way, and
    drifts for the boost. drift: how often they drift at a real bend, spark: how long they hold it, eyes: how often they see a peel or a puddle in time */
 const KART_CPU = { easy: { drift: 0, spark: 0, eyes: 0.2, line: 0.2, trick: 0.2, cut: 0.15 }, normal: { drift: 0.4, spark: 156, eyes: 0.5, line: 0.35, trick: 0.45, cut: 0.25 }, hard: { drift: 0.9, spark: 156, eyes: 0.75, line: 0.45, trick: 0.8, cut: 0.4 } };
+/* ON NORMAL whoever is ahead of him eases off, slowly and more the farther ahead he is, and is himself again once he has been passed (k.soft: how much slower, at most KART_EASE.by);
+   and with him far in front they come back a little quicker (back). (2026-12-26: a decent driver won 37 races of 42 on Easy and none of 42 on Normal, seven seconds behind. Holding them
+   back by the distance alone did not help: they stayed just in front of him. Now, in 72 races each: the decent one wins 20, a good one 52.) from: not in the first seconds, when he starts from the last place.
+   Only for somebody who steers (in the last four seconds): with it GAS alone won one race of six. Easy, Hard and online are as they were */
+function kartEase(K, me) {
+  if (!me || me.done || K.online || K.state !== 'race' || K.raceT < KART_EASE.from || kartLvl() !== 'normal') return; const E = KART_EASE, on = K.t - (me.steerT || -1e9) < 240;
+  for (const k of K.karts) { if (!k.cpu) continue; const d = k.prog - me.prog; if (on && d > E.far) k.soft = Math.min(E.by, (k.soft || 0) + E.by / E.up * Math.min(1, d / 900)); else if ((!on || d < 0) && k.soft) k.soft = Math.max(0, k.soft - E.by / E.down); }
+}
 /* where to steer to get round things: out of nine places across the road, the one nearest to where it wants to be that is free */
 function kartDodge(k, want, q) {
   const K = kart, path = K.path, half = K.track.width / 2 - k.r * 0.7, see = 50 + k.v * 48, L = [];
@@ -50450,7 +50607,7 @@ function kartAI(k) {
   }
   k.brake = 1;
   /* a little help or a little holding back, so races stay close */
-  if (me && k !== me && !k.done) k.rb = k.skill * (tr.pace || 1) * (1 + clamp((me.prog - k.prog) / 3000, -0.07, kartLvl() === 'hard' ? 0.09 : 0.07));
+  if (me && k !== me && !k.done) k.rb = k.skill * (tr.pace || 1) * (1 + clamp((me.prog - k.prog) / 3000, -0.07, K.online || kartLvl() === 'easy' ? 0.07 : kartLvl() === 'hard' ? 0.09 : KART_EASE.back)) * (1 - (k.soft || 0));
   else k.rb = 1;
   /* the special when it does something (somebody close enough to hit, a straight for the turbo), or after a few seconds anyway */
   if (k.meter >= 100 && !k.done && K.state === 'race') {
@@ -50702,6 +50859,11 @@ function kartHitFx(a, b, hard) {
 function kartPlaces() {
   const order = kart.karts.slice().sort((a, b) => (b.done - a.done) || (a.done && b.done ? a.finishT - b.finishT : b.prog - a.prog));
   order.forEach((k, i) => { k.place = i + 1; });
+  /* the number he sees waits until he has held the place for a third of a second (side by side with somebody it changed 60 times in a race of 56 seconds, 2026-12-26); the finish
+     counts at once, and after a second of only changing he sees where he is */
+  const me = kartMe(); if (!me) return;
+  if (me.done || me.show == null || kart.state !== 'race' || me.place === me.show) { me.show = me.showP = me.place; me.showT = me.showN = 0; return; }
+  me.showN++; me.showT = me.place === me.showP ? me.showT + 1 : 1; me.showP = me.place; if (me.showT >= 18 || me.showN >= 60) { me.show = me.place; me.showT = me.showN = 0; }
 }
 function kartCamera(snap) {
   const K = kart, me = kartMe(), c = K.cam;
@@ -50793,6 +50955,11 @@ function kartGiftSprite() {
   });
   return kGiftImg;
 }
+/* a plate or a laundry basket on its way (r: half as wide as it is) */
+function kartShotPic(kind, x, y, r, turn) {
+  if (kind === 'plate') { for (const [c, d] of [['#c9c9cf', r * 0.2], ['#f4f1e8', 0]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y + d, r * 1.3, r * 0.55, turn, 0, 6.284); ctx.fill(); } return; }
+  for (const [c, l, t, w, h] of [['#c99a5a', -1, -0.6, 2, 1.3], ['#ff6fae', -0.7, -1, 0.6, 0.5], ['#6fc8ff', 0.1, -1.1, 0.6, 0.5]]) { ctx.fillStyle = c; ctx.fillRect(Math.round(x + l * r), Math.round(y + t * r), Math.round(w * r), Math.round(h * r)); }
+}
 function drawKartScene() {
   const K = kart, list = []; K.tagAt = [];
   for (const o of K.deco) { const p = kProj(o.x, o.y, 0); if (p && p.x > -120 && p.x < W + 120 && p.d < 1400) list.push({ p: p, o: o, t: 'deco' }); }
@@ -50807,6 +50974,8 @@ function drawKartScene() {
   /* nothing may hide your own ride: what is nearer than it and lies over it is only a shade of itself (the paper look opens a hole round it: fx/paper.js) */
   const me = kartMe(), m0 = me && K.state !== 'countdown' ? kProj(me.x, me.y, me.z) : null, mw = m0 ? 15 * m0.s : 0;
   const veil = (p, w, h) => { ctx.globalAlpha = m0 && p.d < m0.d - 5 && Math.abs(p.x - m0.x) < w / 2 + mw && p.y - h < m0.y && p.y > m0.y - 34 * m0.s ? 0.2 : 1; };
+  /* two names never lie on each other: seen from the nearest ride on, one that would cover another is left out */
+  for (let i = list.length - 1; i >= 0; i--) { const o = list[i].o; if (list[i].t !== 'kart') continue; const b = o === me || K.state === 'countdown' ? null : kartTagBox(o, list[i].p); o.tagOn = !!b && !K.tagAt.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]); if (o.tagOn) K.tagAt.push(b); }
   for (const it of list) {
     const p = it.p, o = it.o; ctx.globalAlpha = 1;
     if (it.t === 'deco') {
@@ -50836,14 +51005,8 @@ function drawKartScene() {
       ctx.fillStyle = '#ffd0e2'; ctx.beginPath(); ctx.ellipse(p.x - 2 * p.s, p.y - 0.8 * p.s, 4 * p.s, 1.4 * p.s, 0, 0, 6.284); ctx.fill();
     } else if (it.t === 'shot') {
       const r = Math.max(2.5, 5 * KART_SHOT_BIG * p.s), sh = kProj(o.x, o.y, 0); if (sh) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(sh.x, sh.y, r * 0.9, r * 0.3, 0, 0, 6.284); ctx.fill(); }
-      if (o.kind === 'plate') {
-        ctx.fillStyle = '#c9c9cf'; ctx.beginPath(); ctx.ellipse(p.x, p.y + r * 0.2, r * 1.3, r * 0.55, (K.t + o.id) / 3, 0, 6.284); ctx.fill();
-        ctx.fillStyle = '#f4f1e8'; ctx.beginPath(); ctx.ellipse(p.x, p.y, r * 1.3, r * 0.55, (K.t + o.id) / 3, 0, 6.284); ctx.fill();
-      } else if (o.kind === 'laundry') {
-        ctx.fillStyle = '#c99a5a'; ctx.fillRect(Math.round(p.x - r), Math.round(p.y - r * 0.6), Math.round(r * 2), Math.round(r * 1.3));
-        ctx.fillStyle = '#ff6fae'; ctx.fillRect(Math.round(p.x - r * 0.7), Math.round(p.y - r), Math.round(r * 0.6), Math.round(r * 0.5));
-        ctx.fillStyle = '#6fc8ff'; ctx.fillRect(Math.round(p.x + r * 0.1), Math.round(p.y - r * 1.1), Math.round(r * 0.6), Math.round(r * 0.5));
-      } else if (o.kind === 'balloon') {
+      if (o.kind === 'plate' || o.kind === 'laundry') kartShotPic(o.kind, p.x, p.y, r, (K.t + o.id) / 3);
+      else if (o.kind === 'balloon') {
         ctx.fillStyle = '#4f97e0'; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * 1.15, 0, 0, 6.284); ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(Math.round(p.x - r * 0.4), Math.round(p.y - r * 0.6), Math.max(1, Math.round(r * 0.3)), Math.max(1, Math.round(r * 0.4)));
       } else {
@@ -50857,6 +51020,11 @@ function drawKartScene() {
   for (const q of K.parts) { const p = kProj(q.x, q.y, q.z); if (!p) continue; const sz = Math.max(1, Math.round(q.sz * p.s * 0.5)); ctx.fillStyle = q.col; ctx.fillRect(Math.round(p.x - sz / 2), Math.round(p.y - sz / 2), sz, sz); }
   ctx.textAlign = 'center';
   kartWords(kProj, K.tagAt);
+}
+/* the box of the name over a ride: left, top, right, bottom, whose, and where it is written */
+function kartTagBox(k, p) {
+  if (p.d >= 520 || p.d <= 30) return null; const rs = kartRideSprites(k.who), fi = ((Math.round(kAng(k.a + k.spinA + (k.trickA || 0) - Math.atan2(k.y - kart.cam.y, k.x - kart.cam.x)) / (Math.PI / 8)) % 16) + 16) % 16, y = Math.round(p.y + (rs.tops[fi] - rs.ay) * p.s * KVOX / KV_S - k.z * p.s - 2);
+  ctx.font = 'bold 8px "Pixelify Sans",monospace'; const w = ctx.measureText(k.name).width / 2 + 2; return [p.x - w, y - 8, p.x + w, y + 3, k.slot, y];
 }
 function drawKartRide(k, p) {
   const rs = kartRideSprites(k.who), c = kart.cam;
@@ -50873,10 +51041,8 @@ function drawKartRide(k, p) {
     for (const [c1, q, a1] of [['#1b1220', 1.22, 0.5], [G[0], 1, 1], [G[1], 0.52, 1]]) { ctx.globalAlpha = a1; ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(w.x, w.y, r * q, 0, 6.284); ctx.fill(); }
     if (up) { ctx.globalAlpha = up / 16; ctx.strokeStyle = G[1]; ctx.lineWidth = Math.max(1, 1.4 * w.s); ctx.beginPath(); ctx.arc(w.x, w.y, r + (16 - up) * 1.3 * w.s, 0, 6.284); ctx.stroke(); } ctx.globalAlpha = 1;
   }
-  if (al === 1 && k !== kartMe() && p.d < 520 && p.d > 30 && kart.state !== 'countdown') {   /* who is who (not while the candles are lit: the names lay under them) */
-    const ty = Math.round(p.y + (rs.tops[fi] - rs.ay) * sc - k.z * p.s - 2);
-    ctx.font = 'bold 8px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
-    { const w = ctx.measureText(k.name).width / 2 + 2; kart.tagAt.push([p.x - w, ty - 8, p.x + w, ty + 3]); }
+  if (al === 1 && k.tagOn) {   /* who is who (not while the candles are lit: the names lay under them) */
+    const ty = kart.tagAt.find((q) => q[4] === k.slot)[5]; ctx.font = 'bold 8px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
     ctx.fillStyle = '#1b1220'; ctx.fillText(k.name, p.x + 1, ty + 1);
     ctx.fillStyle = KART_DRIVERS[k.who].color; ctx.fillText(k.name, p.x, ty);
   }
@@ -50912,22 +51078,25 @@ function kartTaken() {
     const r = cv.getBoundingClientRect(), q = r.width / W || 1; kPadBox = { at: now, L: el.pad.hidden ? [] : $$('button', el.pad).map((b) => b.getBoundingClientRect()).filter((b) => b.width > 0).map((b) => [(b.left - r.left) / q - 3, (b.top - r.top) / q - 3, (b.right - r.left) / q + 3, (b.bottom - r.top) / q + 3]) };
   }
   if (K.itemNote && K.itemNote.t > 0 && K.itemNote.box) out.push(K.itemNote.box); if (K.state !== 'countdown') out.push([W / 2 - 21 * KZ, PT, W / 2 + 21 * KZ, PT + 42 * KZ]);
-  if (K.msg) out.push([W / 2 - 120, PY + 90, W / 2 + 120, PY + 128]); return out.concat(kPadBox.L);
+  if (K.msg) out.push([W / 2 - 120, PY + 90, W / 2 + 120, PY + 128]); if (K.goSay || K.lesson && K.lesson.say) out.push([W / 2 - 122, PY + (K.goSay || K.msg ? 129 : 104), W / 2 + 122, PY + (K.goSay || K.msg ? 159 : 134)]); return out.concat(kPadBox.L);
 }
 function kartWords(at, tags) {
-  const K = kart, me = kartMe(); if (!K.floats.length) return; const taken = kartTaken().concat(tags), S = KZ > 1 ? 16 : 12, x0 = Math.max(4, PL), x1 = W - Math.max(4, PR), y0 = PT + 3, y1 = H - 5; K.words = [];
+  const K = kart, me = kartMe(); if (!K.floats.length) return; const taken = kartTaken().concat(tags), S = (KZ > 1 ? 16 : 12) + (paperHud ? 1 : 0), x0 = Math.max(4, PL), x1 = W - Math.max(4, PR), y0 = PT + 3, y1 = H - 5; K.words = [];
   const far = (f) => (f.k === me ? -1 : Math.hypot(f.x - me.x, f.y - me.y)); let other = 0;
   for (const f of K.floats.slice().sort((a, b) => far(a) - far(b))) {
     const k = f.k; if (k !== me && other) break; const p = at(k.x, k.y, f.z + (k.z || 0) + (k === me ? 12 : 22)); if (!p || (k !== me && (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1))) continue;
-    ctx.font = 'bold ' + S + 'px "Pixelify Sans",monospace'; const w = Math.ceil(ctx.measureText(f.text).width) / 2 + 3, h = S + 3, B = [p.x - w, p.y + 4 - h, p.x + w, p.y + 4], C = B.slice();
-    const go = (dx, dy) => { B[0] += dx; B[2] += dx; B[1] += dy; B[3] += dy; }, inside = () => go(Math.max(0, x0 - B[0]) || Math.min(0, x1 - B[2]), Math.max(0, y0 - B[1]) || Math.min(0, y1 - B[3])), hits = () => taken.filter((q) => B[0] < q[2] && B[2] > q[0] && B[1] < q[3] && B[3] > q[1])[0]; if (k === me && f.off) go(f.off[0], f.off[1]); inside(); if (k === me && f.off && hits()) { go(C[0] - B[0], C[1] - B[1]); inside(); }   /* where it went a moment ago is still free: it stays there, it does not hop about */
+    ctx.font = 'bold ' + S + 'px "Pixelify Sans",monospace'; const w = Math.ceil(ctx.measureText(f.text).width) / 2 + (paperHud ? 8 : 3), h = S + (paperHud ? 7 : 3), B = [p.x - w, p.y + 4 - h, p.x + w, p.y + 4], C = B.slice();
+    const go = (dx, dy) => { B[0] += dx; B[2] += dx; B[1] += dy; B[3] += dy; }, inside = () => go(Math.max(0, x0 - B[0]) || Math.min(0, x1 - B[2]), Math.max(0, y0 - B[1]) || Math.min(0, y1 - B[3])), hits = () => taken.filter((q) => B[0] < q[2] && B[2] > q[0] && B[1] < q[3] && B[3] > q[1])[0]; if (k === me && f.off) go(f.off[0], f.off[1]); if (k !== me) { const q = tags.find((o) => o[4] === k.slot); if (q) go((q[0] + q[2]) / 2 - p.x, Math.min(0, q[1] - 1 - B[3])); } inside(); if (k === me && f.off && hits()) { go(C[0] - B[0], C[1] - B[1]); inside(); }   /* where it went a moment ago is still free: it stays there, it does not hop about */
     if (k === me && hits()) {   /* out of the way to the nearest place that is really free: beside, over or under one of the others (one step at a time it could hop between two of them and end on one) */
       const X = [0], Y = [0]; taken.forEach((q) => { X.push(q[0] - B[2], q[2] - B[0]); Y.push(q[1] - B[3], q[3] - B[1]); }); let best = null, bd = 1e9;
       for (const dx of X) for (const dy of Y) { const d = Math.abs(dx) + Math.abs(dy); if (d < bd && B[0] + dx >= x0 && B[2] + dx <= x1 && B[1] + dy >= y0 && B[3] + dy <= y1 && !taken.some((q) => B[0] + dx < q[2] && B[2] + dx > q[0] && B[1] + dy < q[3] && B[3] + dy > q[1])) { bd = d; best = [dx, dy]; } }
       if (best) go(best[0], best[1]);
     }
     if (k === me) f.off = [B[0] - C[0], B[1] - C[1]];
-    if (k !== me) { if (hits()) continue; other = 1; } taken.push(B.slice()); K.words.push({ text: f.text, me: k === me, box: B, h: h }); kText(f.text, (B[0] + B[2]) / 2, B[3] - 4, S, f.col, 'center');
+    if (k !== me) { if (hits()) continue; other = 1; } taken.push(B.slice()); K.words.push({ text: f.text, me: k === me, box: B, h: h });
+    if (!paperHud) { kText(f.text, (B[0] + B[2]) / 2, B[3] - 4, S, f.col, 'center'); continue; }
+    ctx.fillStyle = 'rgba(27,18,32,.35)'; ctx.fillRect(B[0] + 1.5, B[1] + 2, B[2] - B[0], h); ctx.fillStyle = '#f7efdc'; ctx.fillRect(B[0], B[1], B[2] - B[0], h); ctx.fillStyle = f.col; ctx.fillRect(B[0], B[1], 4, h); ctx.fillRect(B[0], B[3] - 2, B[2] - B[0], 2);   /* a cream label like the names (outlined letters ran into dark blocks over a busy picture, 2026-12-26) */
+    ctx.textAlign = 'center'; ctx.fillStyle = '#2b1a24'; ctx.fillText(f.text, (B[0] + B[2]) / 2 + 2, B[3] - 6);
   }
 }
 function drawKartHud() {
@@ -50959,10 +51128,10 @@ function drawKartHud() {
   if (K.alone) {   /* alone there is no place: the time to beat */
     card(W - xr - 85, 4, 80, 35); hudInk(K.best && K.best.t ? 'TO BEAT' : 'FIRST TIME', W - xr - 45, 17, 9, '#f6c445', 'center'); hudInk(K.best && K.best.t ? kTime(K.best.t) : 'GO FOR IT', W - xr - 45, 32, K.best && K.best.t ? 15 : 12, '#f4f1e8', 'center');
   }
-  const suf = ['st', 'nd', 'rd', 'th', 'th'][me.place - 1] || 'th', pc = ['#f6c445', '#dfe3e8', '#e09a5a', '#f4f1e8', '#f4f1e8'][me.place - 1] || '#f4f1e8';
+  const at = me.show || me.place, suf = ['st', 'nd', 'rd', 'th', 'th'][at - 1] || 'th', pc = ['#f6c445', '#dfe3e8', '#e09a5a', '#f4f1e8', '#f4f1e8'][at - 1] || '#f4f1e8';
   if (K.alone) { /* (above) */ } else if (paperHud) {   /* on a card of its own over the map's, in ink: white on white scenery was hard to read (2026-12-25) */
-    const pw = 53, px = W - xr - pw - 5, ink = ['#b87800', '#5f6b80', '#a4562a'][me.place - 1] || '#2b1a24'; hudCard(px, 4, pw, 35); ctx.textAlign = 'right'; ctx.fillStyle = ink; ctx.font = 'bold 30px "Pixelify Sans",monospace'; ctx.fillText(String(me.place), px + 29, 33); ctx.textAlign = 'left'; ctx.font = 'bold 13px "Pixelify Sans",monospace'; ctx.fillText(suf, px + 31, 20);
-  } else { kText(String(me.place), W - xr - 34, 34, 30, pc, 'right'); kText(suf, W - xr - 32, 22, 12, pc, 'left'); }
+    const pw = 53, px = W - xr - pw - 5, ink = ['#b87800', '#5f6b80', '#a4562a'][at - 1] || '#2b1a24'; hudCard(px, 4, pw, 35); ctx.textAlign = 'right'; ctx.fillStyle = ink; ctx.font = 'bold 30px "Pixelify Sans",monospace'; ctx.fillText(String(at), px + 29, 33); ctx.textAlign = 'left'; ctx.font = 'bold 13px "Pixelify Sans",monospace'; ctx.fillText(suf, px + 31, 20);
+  } else { kText(String(at), W - xr - 34, 34, 30, pc, 'right'); kText(suf, W - xr - 32, 22, 12, pc, 'left'); }
   ctx.restore();
   /* the item box, top middle */
   from(W / 2);
@@ -51008,7 +51177,7 @@ function drawKartHud() {
     ctx.fillStyle = 'rgba(10,11,24,.82)'; ctx.fillRect(W / 2 - 112, 84, 224, 22);
     kText('Waiting for ' + (host ? host.name : 'the host') + '\'s game…', W / 2, 99, 11, '#f6c445', 'center');
   }
-  if (K.goSay) { ctx.font = 'bold 20px "Pixelify Sans",monospace'; const w = Math.ceil(ctx.measureText(K.goSay).width) + 18; ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(W / 2 - w / 2, 131, w, 26); kText(K.goSay, W / 2, 151, 20, Math.floor(K.t / 16) % 2 ? '#5be37a' : '#fff3b0', 'center'); }
+  const tell = K.goSay || (K.lesson && K.lesson.say); if (tell) { ctx.font = 'bold 20px "Pixelify Sans",monospace'; const w = Math.ceil(ctx.measureText(tell).width) + 18, y = K.goSay || K.msg ? 131 : 106; ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(W / 2 - w / 2, y, w, 26); kText(tell, W / 2, y + 20, 20, Math.floor(K.t / 16) % 2 ? '#5be37a' : '#fff3b0', 'center'); }
   if (K.msg) kText(K.msg.text, W / 2, 120, K.msg.text.length > 8 ? 26 : 34, K.msg.col, 'center');
   else if (me.wrongT > 60 && Math.floor(K.t / 20) % 2) kText('WRONG WAY ↩', W / 2, 120, 22, '#ff6b6b', 'center');
   ctx.restore();
@@ -51024,11 +51193,18 @@ function kartClose(seen) {
     if (k === me || k.left) continue; const dx = k.x - me.x, dy = k.y - me.y, f = dx * c + dy * s, sd = dy * c - dx * s, on = f < 26 && f > -170 && Math.abs(sd) < 120 && !seen(k); k.nearT = clamp((k.nearT || 0) + (on ? 1 : -1), 0, 8);
     if (k.nearT >= 4 && f < 60) L.push({ k: k, sd: sd, f: f, d: Math.hypot(sd, f) });
   }
+  /* and what is after you: a party popper, a laundry basket or a plate coming from behind, blinking, faster when it is near (2026-12-26: one was hit out of nowhere) */
+  for (const o of K.shots) { if (o.target !== K.me || o.owner === K.me || o.kind === 'balloon') continue; const d = kWrap(me.s - o.s, K.path.len), g = Math.hypot(o.x - me.x, o.y - me.y); if (d > 0 && d < 800) L.push({ shot: o.kind, sd: clamp(o.lat - me.lat, -50, 50), f: -g, d: g }); }
   if (!L.length) return; const now = performance.now(); if (now - kPadBox.at > 400 || now < kPadBox.at) kartTaken();
   let x0 = Math.max(0, PL) + R + 6, x1 = W - Math.max(0, PR) - R - 6, y = H - R - 5; for (const b of kPadBox.L) if (b[3] > H - 90) { if (b[2] < W / 2 - R * 2) x0 = Math.max(x0, b[2] + R + 5); else if (b[0] > W / 2 + R * 2) x1 = Math.min(x1, b[0] - R - 5); else y = Math.min(y, b[1] - R - 5); }
   L.forEach((q) => { const u = clamp(q.sd / 55, -1, 1); q.x = u < 0 ? W / 2 + (W / 2 - x0) * u : W / 2 + (x1 - W / 2) * u; }); L.sort((a, b) => a.x - b.x);
   for (let i = 1; i < L.length; i++) L[i].x = Math.max(L[i].x, L[i - 1].x + R * 2.3); for (let i = L.length - 1; i >= 0; i--) { L[i].x = Math.min(L[i].x, i === L.length - 1 ? x1 : L[i + 1].x - R * 2.3); }
   for (const q of L) {
+    if (q.shot) {
+      const r = R * 1.15, lit = K.t % (q.d < 220 ? 8 : 16) < (q.d < 220 ? 4 : 8), c1 = lit ? '#ff3b3b' : '#fff3b0', x = Math.round(q.x), y1 = Math.round(y); K.near.push([q.shot, x, y1]);
+      ctx.save(); ctx.translate(x, y1); for (const [c2, e] of [['#1b1220', 1.5], [c1, 0]]) { ctx.fillStyle = c2; ctx.beginPath(); ctx.moveTo(-r * 0.75, -r * 0.7 + 1); ctx.lineTo(0, -r - 7 * KZ - e); ctx.lineTo(r * 0.75, -r * 0.7 + 1); ctx.fill(); ctx.beginPath(); ctx.arc(0, 0, r + e, 0, 6.284); ctx.fill(); }
+      ctx.fillStyle = '#f7efdc'; ctx.beginPath(); ctx.arc(0, 0, r - 2.5, 0, 6.284); ctx.fill(); if (q.shot === 'popper') { ctx.scale(r / 13, r / 13); drawKartItemIcon('popper', 0, 0); } else kartShotPic(q.shot, 0, 1, r * 0.52, 0); ctx.restore(); continue;
+    }
     const a = Math.atan2(Math.max(4, -q.f), q.sd), col = KART_DRIVERS[q.k.who].color, r = R * (q.d < 60 ? 1 + 0.1 * Math.sin(K.t / 3) : 1), im = kartFace(q.k.who), z = r * 1.5 / im.width; K.near.push([q.k.who, Math.round(q.x), Math.round(y)]);
     ctx.save(); ctx.translate(Math.round(q.x), Math.round(y)); ctx.save(); ctx.rotate(a); ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.moveTo(r + 7 * KZ, 0); ctx.lineTo(r * 0.55, -r * 0.95); ctx.lineTo(r * 0.55, r * 0.95); ctx.fill(); ctx.fillStyle = q.d < 60 ? '#ff5a5a' : col; ctx.beginPath(); ctx.moveTo(r + 4.5 * KZ, 0); ctx.lineTo(r * 0.6, -r * 0.7); ctx.lineTo(r * 0.6, r * 0.7); ctx.fill(); ctx.restore();
     ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(0, 0, r + 1, 0, 6.284); ctx.fill(); ctx.fillStyle = q.d < 60 ? '#ff5a5a' : col; ctx.beginPath(); ctx.arc(0, 0, r - 0.5, 0, 6.284); ctx.fill(); ctx.fillStyle = '#f7efdc'; ctx.beginPath(); ctx.arc(0, 0, r - 2.5, 0, 6.284); ctx.fill(); ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -im.width * z / 2, -im.height * z / 2, im.width * z, im.height * z); ctx.restore();
@@ -51152,7 +51328,11 @@ function kartPickScreen(atTracks) {
    little under what its own ride can do, and who gets which skill changes from race to race. It does not look at YOUR ride (it did until 2026-12-25,
    which took back every star of speed he picked). Easy, Normal or Hard (remembered). */
 /* the computer drivers: what he chose here, and until then the game's own difficulty (2026-12-25) */
-const kartLevelNow = () => (KART_LEVELS[progress.kartLevel] ? progress.kartLevel : { easy: 'easy', hard: 'hard' }[progress.tough] || 'normal');
+/* who has never come home in a race starts on Easy (2026-12-26: a beginner on Normal came fifth in 41 races of 41), unless he has chosen himself, here or for the whole game;
+   his first race writes it down (kartResults), so the second is not suddenly harder */
+const KART_EASE = { by: 0.3, far: 40, up: 350, down: 900, from: 480, back: 0.22 };
+function kartNew() { for (const L of [progress.kartBest, progress.kartTime]) for (const id in L) if (L[id] && L[id].t > 0) return false; return true; }
+const kartLevelNow = () => (KART_LEVELS[progress.kartLevel] ? progress.kartLevel : { easy: 'easy', hard: 'hard' }[progress.tough] || (kartNew() ? 'easy' : 'normal'));
 const KART_LEVELS = { easy: [0.8, 0.83, 0.86, 0.89], normal: [0.877, 0.897, 0.917, 0.937], hard: [0.91, 0.93, 0.95, 0.97] };
 function kartSkills(who, others) {
   const f = KART_LEVELS[kartLevelNow()].slice().sort(() => Math.random() - 0.5);
@@ -51215,6 +51395,8 @@ function cupCount(list) {
   const p = C.order.indexOf(C.players[0].who), q = progress.kartCups = Object.assign({}, progress.kartCups); q.n = (q.n || 0) + 1; if (CUP_KIND[p]) q[CUP_KIND[p]] = (q[CUP_KIND[p]] || 0) + 1;
   C.place = p; C.win = CUP_WIN[p]; progress.wallet = (progress.wallet || 0) + C.win;
 }
+/* place i stands before the next one with the same points: whoever was better in the last race */
+const cupTie = (i) => { const C = kartCup; return i < C.order.length - 1 && C.pts[C.order[i]] === C.pts[C.order[i + 1]]; };
 /* between two races: how he did, and the standing with who moved up */
 function cupTable() {
   const C = kartCup; if (!C) { kartMenu(); return; }
@@ -51222,7 +51404,7 @@ function cupTable() {
   showScreen(
     partyOver('Race ' + C.at + ' of ' + n + ' · ' + q.track, q.head, imgOf(kartCard(me), 1), C.order.map((w, i) => {
       const at = C.last.indexOf(w), up = C.was.length ? C.was.indexOf(w) - i : 0;
-      return [['🥇', '🥈', '🥉', '4th', '5th'][i], KART_DRIVERS[w].name, KART_DRIVERS[w].color, '+' + CUP_PTS[at] + ' for ' + PLACES[at] + (up > 0 ? ' <u class="up">▲ up ' + up + '</u>' : up < 0 ? ' <u class="down">▼ down ' + -up + '</u>' : ''), ptsSay(C.pts[w]), w === me];
+      return [['🥇', '🥈', '🥉', '4th', '5th'][i], KART_DRIVERS[w].name, KART_DRIVERS[w].color, '+' + CUP_PTS[at] + ' for ' + PLACES[at] + (up > 0 ? ' <u class="up">▲ up ' + up + '</u>' : up < 0 ? ' <u class="down">▼ down ' + -up + '</u>' : '') + (cupTie(i) ? ' <u class="tie">better in the last race</u>' : ''), ptsSay(C.pts[w]), w === me];
     }), q.mine, over ? 'The cup is over' : 'The cup so far') +
     '<div class="btnrow"><button class="btn go" id="cupNext" type="button">' + (over ? 'To the podium!' : 'Next race: ' + escAttr(nx.name)) + '</button>' + (over ? '' : '<button class="btn ghost" id="cupLeave" type="button">Leave the cup</button>') + '</div>');
   $('#cupNext').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (over) cupPodium(); else cupRace(); });
@@ -51234,7 +51416,7 @@ function cupPodium() {
   const me = C.players[0].who, p = C.place, step = (i) => { const w = C.order[i]; return '<li class="p' + (i + 1) + (w === me ? ' me' : '') + '">' + gamePic(fighterImage({ who: w, look: w === 'kinan' ? progress.outfit : null, vx: 0, onGround: true, anim: 0 }), 1) + '<b style="color:' + KART_DRIVERS[w].color + '">' + KART_DRIVERS[w].name + '</b><i>' + (i + 1) + '<small>' + ptsSay(C.pts[w]) + '</small></i></li>'; };
   showScreen(
     '<div class="overwrap podwrap"><p class="eyebrow">The Family Cup</p><h1 class="title"><span class="t1">' + (p === 0 ? 'You won the cup!' : PLACES[p] + ' place') + '</span></h1><div class="overpic">' + (p < 3 ? uiImg('cup' + (p + 1)).replace('alt=""', 'alt="the ' + CUP_KIND[p] + ' cup"') : imgOf(kartCard(me), 1)) + '</div>' +
-    '<p class="wrapnote" id="cupEarned"><b><i class="candle-ico"></i>+' + C.win + ' candles</b> for the Party Shop<small>' + (p < 3 ? 'The ' + CUP_KIND[p] + ' cup is yours to keep.' : 'The first three get a cup. Next time!') + '</small></p>' + cupShelf() +
+    '<p class="wrapnote" id="cupEarned"><b><i class="candle-ico"></i>+' + C.win + ' candles</b> for the Party Shop<small>' + (p < 3 ? 'The ' + CUP_KIND[p] + ' cup is yours to keep.' : 'The first three get a cup. Next time!') + '</small></p>' + (C.order.some((w, i) => cupTie(i)) ? '<p class="tiny" id="cupTie">' + C.order.map((w, i) => (cupTie(i) ? 'The same points: ' + KART_DRIVERS[w].name + ' was better in the last race than ' + KART_DRIVERS[C.order[i + 1]].name + '.' : '')).filter(Boolean).join('<br>') + '</p>' : '') + cupShelf() +
     '<ol class="podium">' + [3, 1, 0, 2, 4].map(step).join('') + '</ol></div>' +
     '<div class="btnrow"><button class="btn go" id="cupAgain" type="button">Another cup</button><button class="btn" id="kPick" type="button">Change ride or track</button><button class="btn ghost" id="kLeave" type="button">Leave</button></div>');
   if (p < 3) { confetti(); SFX.win(); }
@@ -51248,12 +51430,16 @@ function kartResults(given) {
   const rows = (given || kartFinalRows()).map((r) => ({ k: K.karts[r[0]], t: r[1], done: !!r[2] })).filter((r) => r.k);
   const me = kartMe(), place = rows.findIndex((r) => r.k === me) + 1;
   const was1 = typeof K.ti === 'number' && trackUnlocked(K.ti + 1);   /* (is the next track open already?) */
+  if (!progress.kartLevel && kartNew()) progress.kartLevel = kartLevelNow();
   const laps = kartLaps(K, me), alone = K.alone;   /* (first: it reads the best time from before) */
   const bonus = alone ? (K.newBest ? 10 : 3) : [15, 10, 6, 3, 1][place - 1] || 0, earned = me.got + bonus;
   progress.wallet = (progress.wallet || 0) + earned;
   progress.kartBest = progress.kartBest || {};
   const b = progress.kartBest[K.ti];
   if (!alone) if (!b || place < b.place || (place === b.place && me.finishT < b.t)) progress.kartBest[K.ti] = { place: place, t: me.finishT };
+  /* last twice in a row on Normal or Hard: the page offers the easier drivers (kartLow: how often in a row; not online, and a cup keeps the drivers it began with) */
+  const lvl = kartLevelNow(), solo = !K.online && !alone && !K.cup && rows.length > 2; if (solo) progress.kartLow = lvl !== 'easy' && place === rows.length ? (progress.kartLow || 0) + 1 : 0;
+  const softer = solo && progress.kartLow >= 2 ? (lvl === 'hard' ? 'normal' : 'easy') : '';
   const shut = !K.online && typeof K.ti === 'number' && me.done && K.ti + 1 < KART_TRACKS.length && !was1;
   if (K.cup && kartCup) cupCount(rows.map((r) => r.k.who)); save();
   const online = K.online, ti = K.ti, who = me.who, own = typeof ti === 'string' ? ti : '', trName = K.track.name; if (own && me.done) partyDone(own);
@@ -51267,6 +51453,7 @@ function kartResults(given) {
       rows.map((r, i) => [alone ? '⏱' : medal[i], escAttr(r.k.name), KART_DRIVERS[r.k.who].color, KART_DRIVERS[r.k.who].ride, r.done ? kTime(r.t) : '<span title="still driving: about">~' + kTime(r.t) + '</span>', r.k === me]), mine) +
     '<div class="btnrow">' +
     (!online || online.role === 'host' ? '<button class="btn go" id="kAgain" type="button">' + (alone ? 'Once more' : 'Race again') + '</button>' : '<p class="tiny">Waiting for the host to start the next race…</p>') +
+    (softer ? '<button class="btn go" id="kSofter" type="button">Try ' + (softer === 'easy' ? 'Easy' : 'Normal') + '?</button>' : '') +
     (!online && !own && trackUnlocked(ti + 1) ? '<button class="btn" id="kNext" type="button">' + (shut ? '🔓 ' + escAttr(KART_TRACKS[ti + 1].name) : 'Next track') + '</button>' : '') +
     (online ? '<button class="btn" id="kLobby" type="button">Back to the room</button>' : '<button class="btn" id="kPick" type="button">Change ride or track</button>') + (own ? '<button class="btn" id="kBuild" type="button">🔨 Change the track</button>' : '') +
     '<button class="btn ghost" id="kLeave" type="button">Leave</button></div>'
@@ -51274,6 +51461,7 @@ function kartResults(given) {
   if (alone ? K.newBest : place === 1) confetti();
   if (shut) toast('🔓 <b>New track!</b> ' + escAttr(KART_TRACKS[ti + 1].name), 4200);
   const go = (t) => playKart(alone ? kartAlone(who, t) : kartCpuRace(who, t)), again = $('#kAgain'); if (again) again.addEventListener('click', () => { SFX.click(); if (online) kartNetStart(); else go(ti); });
+  const sf = $('#kSofter'); if (sf) sf.addEventListener('click', () => { SFX.click(); progress.kartLevel = softer; progress.kartLow = 0; save(); go(ti); });
   const kb = $('#kBuild'); if (kb) kb.addEventListener('click', () => { SFX.click(); partyBuild(own); });
   const nx = $('#kNext'); if (nx) nx.addEventListener('click', () => { SFX.click(); kartPicks.track = ti + 1; kartKeepPick(); go(ti + 1); });
   const pk = $('#kPick'); if (pk) pk.addEventListener('click', () => { SFX.click(); kartPickScreen(); });
@@ -51889,7 +52077,7 @@ function builderBridge() {
     levelTheme, LV, makeFoe, Music, playCustom, pop, ROWS, run, s2Build, save, saveBuild, scrHead, SFX, showGame, showScreen, solid, SP,
     stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen,
     buildId, confetti, moveB64, moveCheck, moveDrawQr, moveUnB64, moveZip, MOVE_ZIP, qrMatrix, uiCast,
-    ARENAS, arenaNorm, arenaTheme, arenaUnlocked, buildMineArena, KART_OFF, KART_THEMES, KART_TRACKS, KDECO, KMOVER, kartTheme, PARTY_AIR, PARTY_ROADS, PARTY_SIZE, PARTY_THINGS, PARTY_TINT, partyImg, partyThings, kartHills, kartPath, kartPointAt, partyPlay, partySig, trackNorm, trackUnlocked,
+    ARENAS, arenaNorm, arenaTheme, arenaUnlocked: (i) => (typeof i === 'string' ? arenaUnlocked(i) : arenaWon(i)), buildMineArena, KART_OFF, KART_THEMES, KART_TRACKS, KDECO, KMOVER, kartTheme, PARTY_AIR, PARTY_ROADS, PARTY_SIZE, PARTY_THINGS, PARTY_TINT, partyImg, partyThings, kartHills, kartPath, kartPointAt, partyPlay, partySig, trackNorm, trackUnlocked,
     addCandle, customGoal, giveItem, portraitFor, s2CamSnap, say,
     drawPickup, flashScreen, hurt, killFoe, moveX, part, sparks, updHud,
     ARENA_KINDS, ARENA_LINES, ARENA_ROLLERS, arenaBotInput, arenaSprites, drawArenaBody, drawArenaShot, fitPicture, FX, fxSet, mineSig, screenPage, applyAutoRun, talkEnd: () => { Story.stop(); VO.stop(); }, update,
@@ -53310,6 +53498,7 @@ window.__k11 = window.__k11DevOnly() ? {
       snatch: !!L.snatch, snatched: L.snatched || 0, gotBack: L.gotBack || 0 };
   },
   auto: (n, opts) => {
+    if (glitchyOffer && opts && opts.run) answerGlitchy(false);   /* (the test's runner fell five times: "No thanks", or the game would wait for his answer for ever) */
     const holdRun = !!(opts && opts.run);   /* { run: true } holds RUN (the §1.1 RUN_MAX gaps need it) */
     for (let k = 0; k < n; k++) {
       if (L && L.arena && arenaLive()) { input.fireHeld = false; arenaBotInput(); update(1 / 60); continue; }   /* B1: a boss fight plays itself */
@@ -53654,11 +53843,12 @@ window.__k11 = window.__k11DevOnly() ? {
   kart: {
     start: (o) => playKart(o),
     cpuRace: (who, track, mirror) => playKart(Object.assign(kartCpuRace(who, track), mirror == null ? null : { mirror: mirror })),
-    sound: () => ({ rate: Music.rate, tune: Music.name }), near: () => (kart && kart.near) || [], note: () => (kart && kart.itemNote ? kart.itemNote.t : 0),
+    words: () => (kart && kart.words || []).map((q) => [q.text, q.me, ...q.box.map(Math.round)]), tags: () => { const X = paperFor(kart); return ((X ? X.kartTags() : kart.tagAt) || []).map((q) => q.slice(0, 5).map(Math.round)); }, spin: (i) => kartSpin(kart.karts[i], null), view: () => [cv.width, cv.height],
+    ease: () => KART_EASE, soft: () => (kart ? Math.max(...kart.karts.map((k) => k.soft || 0)) : 0), lesson: () => (kart && kart.lesson ? kart.lesson.say : ''), taught: (n) => { if (n != null) progress.kartDrift = n; return progress.kartDrift || 0; }, sound: () => ({ rate: Music.rate, tune: Music.name }), near: () => (kart && kart.near) || [], note: () => (kart && kart.itemNote ? kart.itemNote.t : 0),
     mirror: (on) => (on == null ? kartMirrorOn() : kartMirrorSet(on)), drivers: () => KART_DRIVERS, spec: () => KART_LEVELS,
     state: () => (kart ? { t: kart.t, state: kart.state, laps: kart.laps, count: kart.count, raceT: kart.raceT, track: kart.ti, me: kart.me, online: kart.online, mirror: kart.mirror, len: Math.round(kart.path.len), lapT: kart.lapT.slice(), cup: kart.cup ? kartCup : null, alone: kart.alone,
       karts: kart.karts.map((k) => ({ slot: k.slot, who: k.who, name: k.name, x: Math.round(k.x), y: Math.round(k.y), a: Math.round(k.a * 100) / 100, v: Math.round(k.v * 100) / 100, z: Math.round(k.z * 10) / 10,
-        lap: k.lap, prog: Math.round(k.prog), place: k.place, done: k.done, finishT: k.finishT, item: k.item, roulette: k.roulette, candles: k.candles, got: k.got, spin: k.spinT, boost: k.boostT, star: k.starT,
+        lap: k.lap, prog: Math.round(k.prog), place: k.place, shown: k.show || k.place, done: k.done, finishT: k.finishT, item: k.item, roulette: k.roulette, candles: k.candles, got: k.got, spin: k.spinT, boost: k.boostT, star: k.starT,
         drift: k.drift, driftT: k.driftT, air: !!k.air, trick: !!k.trick, lat: Math.round(k.lat), cpu: !!k.cpu, remote: !!k.remote, left: !!k.left, peer: k.peer, auto: !!k.auto, meter: k.meter, itemN: k.itemN, vacT: k.vacT, st: Math.round(k.st * 100) / 100, assist: k.assist })),
       ramps: (kart.track._ramps || []).map((r) => Math.round(r.s)), movers: (kart.movers || []).map((m) => [m.kind, Math.round(m.x), Math.round(m.y), Math.round(m.z)]),
       shots: kart.shots.map((s) => s.kind), hazards: kart.hazards.length, boxes: kart.boxes.filter((b) => !b.t).length, endT: kart.endT, seen: kart.netSeen } : null),
@@ -53694,12 +53884,12 @@ window.__k11 = window.__k11DevOnly() ? {
     arenas: () => ARENAS.map((a, i) => ({ i: i, name: a.name, layout: a.layout, unlocked: arenaUnlocked(i) })),
     state: () => (smash ? { t: smash.t, state: smash.state, winner: smash.winner, online: smash.online, local2: smash.local2, arena: smash.arena,
       fighters: smash.fighters.map((f) => ({ slot: f.slot, who: f.who, name: f.name, x: Math.round(f.x), y: Math.round(f.y), vx: Math.round(f.vx * 100) / 100, vy: Math.round(f.vy * 100) / 100,
-        dmg: f.dmg, stocks: f.stocks, out: f.out, ko: f.ko, cool: f.cool, act: f.act ? f.act.kind : null, team: f.team, meter: Math.round(f.meter), guard: f.guard, gHP: Math.round(f.gHP), move: f.move ? f.move.id : null, charge: f.charge, cds: Object.assign({}, f.cds), lolly: f.lolly, slip: f.slip, roll: f.roll, upUsed: f.upUsed, cpu: f.cpu, peer: f.peer, onGround: f.onGround, stun: f.stun, kos: f.kos, falls: f.falls, away: f.away ? 1 : 0, mine: f.input === input, look: f.look, rush: f.rush, shield: f.shield, float: f.float, ammo: f.ammo })),
+        dmg: f.dmg, stocks: f.stocks, out: f.out, ko: f.ko, cool: f.cool, act: f.act ? f.act.kind : null, team: f.team, meter: Math.round(f.meter), guard: f.guard, gHP: Math.round(f.gHP), move: f.move ? f.move.id : null, charge: f.charge, cds: Object.assign({}, f.cds), lolly: f.lolly, slip: f.slip, roll: f.roll, upUsed: f.upUsed, cpu: f.cpu, peer: f.peer, onGround: f.onGround, stun: f.stun, kos: f.kos, falls: f.falls, away: f.away ? 1 : 0, mine: f.input === input, look: f.look, rush: f.rush, shield: f.shield, float: f.float, ammo: f.ammo, trick: f.trick | 0, did: (f.did || []).slice() })),
       shots: smash.shots.map((s) => s.kind), itemsOn: smash.itemsOn, traps: smash.traps.map((t) => t.kind), fx: smash.fx.map((e) => e.kind), teams: smash.teams, level: smash.level, winTeam: smash.winTeam,
       sink: L && L.sink ? { kind: L.sink.kind, y: Math.round(L.sink.y), wait: L.sink.wait, cleared: L.sink.cleared } : null, cam: { left: Math.round(smash.cam.left), top: Math.round(smash.cam.top), z: Math.round(smash.cam.z * 100) / 100 },
       drops: smash.drops.map((d) => ({ kind: d.kind, x: Math.round(d.x), y: Math.round(d.y), landed: !!d.landed, life: d.life })) } : null),
     eye: () => (smash && smash.eye ? { left: smash.eye.left, top: smash.eye.top, z: smash.eye.z } : null),   /* where the paper picture looks from, when it isn't the camera of the rules */
-    count: () => (smash ? smashCountBox() : null), tags: () => (smash ? { you: smash.youAt || null, bars: PT + PB, wide: smash.barWide, on: smash.fighters.map((f) => (f.tagOn == null ? 1 : f.tagOn)), arrows: smash.arrows || [], front: smash.front } : null),   /* what the last picture showed: where YOU stood, whose names, the arrows; front (paper look): how near each of them stood */
+    count: () => (smash ? smashCountBox() : null), tags: () => (smash ? { you: smash.youAt || null, bars: PT + PB, wide: smash.barWide, on: smash.fighters.map((f) => (f.tagOn == null ? 1 : f.tagOn)), arrows: smash.arrows || [], front: smash.front, glass: smash.fighters.map((f) => (f.glass == null ? 1 : f.glass)) } : null),   /* what the last picture showed: where YOU stood, whose names, the arrows; front (paper look): how near each of them stood */
     more: () => (smash ? { watch: !!smash.watch, practice: smash.practice, safe: smash.fighters.map(smashSafe), guard: smash.fighters.map((f) => f.guard), move: smash.fighters.map((f) => (f.move ? f.move.id : '')) } : null),
     drop: (kind, x) => !!(smash && spawnDrop(kind, x)),
     tweak: (slot, o) => { const f = smash && smash.fighters[slot]; if (f) Object.assign(f, o); return !!f; },

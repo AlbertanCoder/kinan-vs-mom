@@ -210,7 +210,8 @@ test('the Family Cup: four races with points, the standing between them, the pod
     await home(page, order); await expect(page.locator('#cupNext')).toBeVisible(); order.forEach((w, i) => { pts[w] = (pts[w] || 0) + PTS[i]; });
     const now = order.slice().sort((a, b) => pts[b] - pts[a] || order.indexOf(a) - order.indexOf(b)), rows = await page.locator('.credits li:not(.lhead)').evaluateAll((L) => L.map((e) => ({ name: e.querySelector('b')!.textContent!, pts: parseInt(e.querySelector('em')!.textContent!, 10), words: e.querySelector('span')!.textContent!, me: e.classList.contains('me') })));
     expect(rows.map((q) => q.name.toLowerCase()), `race ${r + 1}: the standing`).toEqual(now); expect(rows.map((q) => q.pts)).toEqual(now.map((w) => pts[w])); expect(rows.filter((q) => q.me).map((q) => q.name)).toEqual(['Chenoa']);
-    if (was.length) now.forEach((w, i) => { const d = was.indexOf(w) - i; expect(rows[i].words, `race ${r + 1}: ${w} moved ${d}`).toMatch(d > 0 ? new RegExp('up ' + d) : d < 0 ? new RegExp('down ' + -d) : /for \d..$/); }); was = now;
+    if (was.length) now.forEach((w, i) => { const d = was.indexOf(w) - i; expect(rows[i].words, `race ${r + 1}: ${w} moved ${d}`).toMatch(d > 0 ? new RegExp('up ' + d) : d < 0 ? new RegExp('down ' + -d) : /for \d..( better in the last race)?$/); }); was = now;
+    now.forEach((w, i) => expect(/better in the last race/.test(rows[i].words), `race ${r + 1}: ${w} and the next one, why who is first`).toBe(i < 4 && pts[w] === pts[now[i + 1]]));
     if (r === 0) {
       for (const [width, height] of SIZES) { await page.setViewportSize({ width, height }); await expect.poll(() => whole(page, ['.credits li', '#kLaps', '#kEarned', '#cupNext', '#cupLeave']), { message: `standing ${width}x${height}` }).toEqual({ pages: 1, out: [] }); } await page.setViewportSize({ width: 844, height: 390 });
       /* the menu, its help and back: the standing is still there; leaving asks once */
@@ -282,4 +283,84 @@ test('Mirror: a switch among the choices, remembered; the little maps turn round
   await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); await expect(b).toHaveText(/Mirror ON/);
   await page.locator('[data-kmode="cup"]').click(); await expect(b).toHaveCount(0);
   await page.locator('[data-kmode="one"]').click(); await b.click(); await expect(b).toHaveText(/Mirror OFF/);
+});
+
+test('a new player starts on Easy and stays there; last twice in a row on Normal or Hard brings a button to easier drivers, which starts the race again', async ({ page }) => {
+  await open(page); const level = () => run(page, (k) => { k.kart.menu(); (document.querySelector('#kRace') as HTMLElement).click(); return (document.querySelector('.kartlvl.on') as HTMLElement).dataset.lvl; });
+  const LAST = ['shad', 'chenoa', 'mom', 'dad', 'kinan'], FIRST = [...LAST].reverse(), end = async (order: string[], o: Any = {}) => { await race(page, o); await home(page, order); }, ask = page.locator('#kSofter');
+  expect(await level(), 'nobody has raced yet').toBe('easy');
+  await end(LAST); await expect(ask, 'Easy has nothing easier').toHaveCount(0); expect((await saved(page)).kartLevel, 'the second race is as easy as the first').toBe('easy'); expect(await level()).toBe('easy');
+  await page.locator('.kartlvl[data-lvl="hard"]').click();
+  await end(LAST); await expect(ask, 'once can happen').toHaveCount(0); await end(FIRST); await end(LAST); await expect(ask, 'not in a row').toHaveCount(0);
+  await end(LAST); await expect(ask).toHaveText('Try Normal?');
+  for (const [width, height] of SIZES) { await page.setViewportSize({ width, height }); await page.waitForTimeout(250); expect((await whole(page, ['#kSofter', '#kAgain', '#kLeave', '#kPick', '.overlist li'])).out, `${width}x${height}`).toEqual([]); }
+  await ask.click(); expect((await saved(page)).kartLevel).toBe('normal'); expect(await run(page, (k) => { const s = k.kart.state(); return [s.track, s.karts.length, s.state]; }), 'the same race again').toEqual([0, 5, 'countdown']);
+  await home(page, LAST); await expect(ask, 'he begins to count again').toHaveCount(0); await end(LAST); await expect(ask).toHaveText('Try Easy?'); await ask.click(); expect((await saved(page)).kartLevel).toBe('easy');
+});
+
+test('who has raced before keeps his level: Normal when he never chose, his own choice when he did', async ({ page }) => {
+  await open(page, '', { kartBest: { 0: { place: 3, t: 5000 } } }); const level = () => run(page, (k) => { k.kart.menu(); (document.querySelector('#kRace') as HTMLElement).click(); return (document.querySelector('.kartlvl.on') as HTMLElement).dataset.lvl; });
+  expect(await level()).toBe('normal'); await run(page, () => { const s = JSON.parse(localStorage.getItem('kinan-remaster-v1')!); s.kartBest = {}; s.kartLevel = 'hard'; localStorage.setItem('kinan-remaster-v1', JSON.stringify(s)); }); await page.reload(); await page.waitForFunction(() => { const w = window as Any; return !!w.__k11 && w.KinanLevels?.ready; });
+  expect(await level(), 'he chose before he ever came home').toBe('hard');
+});
+
+test('the cup with two on the same points: the podium says who was better in the last race, on one page', async ({ page }) => {
+  await open(page); await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); await page.locator('[data-kmode="cup"]').click(); await page.locator('.pickbtn[data-who="kinan"]').click(); await page.locator('#kGo').click();
+  const A = ['shad', 'kinan', 'mom', 'chenoa', 'dad'], B = ['kinan', 'shad', 'mom', 'chenoa', 'dad']; for (const order of [A, B, A, B]) { await expect.poll(() => run(page, (k) => k.kart.state()?.state)).toBe('countdown'); await home(page, order); await page.locator('#cupNext').click(); }
+  await expect(page.locator('#cupTie')).toHaveText('The same points: Kinan was better in the last race than Shad.'); expect(await page.locator('.podium .p1 b').innerText()).toMatch(/Kinan/i);
+  for (const [width, height] of SIZES) { await page.setViewportSize({ width, height }); await expect.poll(() => whole(page, ['.podium li', '#cupEarned', '#cupTie', '#cupAgain', '#kPick', '#kLeave']), { message: `podium ${width}x${height}` }).toEqual({ pages: 1, out: [] }); }
+});
+
+test('in both looks: names never lie on each other, the words over the rides stand clear of them (in the paper look on labels), and a shot that chases you shows at the lower edge', async ({ page }) => {
+  await page.addInitScript(() => { const w = window as Any, P = CanvasRenderingContext2D.prototype as Any, F = P.fillText; w.__ink = {}; P.fillText = function (t: string, ...r: Any[]) { if (this.canvas.isConnected) w.__ink[t] = String(this.fillStyle); return F.call(this, t, ...r); };   /* and the labels of the 3D picture alone, drawn by the real thing (the hills are put in by the graphics card: a place worked out from the scene is wrong on a slope) */
+    let real: Any = null, last: Any = null, rt: Any; Object.defineProperty(window, 'KV_PAPER', { configurable: true, set: (f) => { real = f; }, get: () => real && ((T: Any, G: Any) => {
+      class R2 extends T.WebGLRenderer { constructor(o: Any) { super(o); const r = (this as Any).render.bind(this); (this as Any).render = (sc: Any, cam: Any) => { if (sc.fog) last = [sc, cam, this, r, T]; r(sc, cam); }; } }
+      G.still = true; return real(Object.assign({}, T, { WebGLRenderer: R2 }), G); }) });
+    w.__labels = (V: number[], boxes: number[][]) => {   /* how much of each box is label, and how much label lies outside all of them */
+      const [sc, cam, R, r, T] = last, z = R.getDrawingBufferSize(new T.Vector2()), bg = sc.background, col = new T.Color(), was: Any[] = []; if (!rt || rt.width !== z.x || rt.height !== z.y) rt = new T.WebGLRenderTarget(z.x, z.y); const buf = new Uint8Array(z.x * z.y * 4);
+      sc.children.forEach((o: Any) => { if (o.visible && !(o.isSprite && o.userData.r)) { was.push(o); o.visible = false; } }); R.getClearColor(col); const al = R.getClearAlpha(); sc.background = null; R.setClearColor(0, 0); R.shadowMap.autoUpdate = false; R.setRenderTarget(rt); R.clear(); r(sc, cam); R.readRenderTargetPixels(rt, 0, 0, z.x, z.y, buf);
+      R.setRenderTarget(null); R.setClearColor(col, al); R.shadowMap.autoUpdate = true; sc.background = bg; was.forEach((o) => { o.visible = true; });
+      const px = boxes.map((b) => [Math.max(0, b[0] / V[0] * z.x), Math.max(0, b[1] / V[1] * z.y), Math.min(z.x, b[2] / V[0] * z.x), Math.min(z.y, b[3] / V[1] * z.y)]), n = px.map(() => 0); let all = 0, out = 0;
+      for (let y = 0; y < z.y; y++) for (let x = 0; x < z.x; x++) if (buf[((z.y - 1 - y) * z.x + x) * 4 + 3] > 120) { all++; const i = px.findIndex((b) => x >= b[0] - 2 && x <= b[2] + 2 && y >= b[1] - 2 && y <= b[3] + 2); if (i < 0) out++; else n[i]++; }
+      return { full: px.map((b, i) => Math.round(n[i] / Math.max(1, (b[2] - b[0]) * (b[3] - b[1])) * 100)), out: all ? Math.round(out / all * 100) : 0 };
+    };
+  });
+  await open(page); const ALLWHO = (who: string) => [{ who }].concat(WHO.filter((w) => w !== who).map((w) => ({ who: w, cpu: true })) as Any[]);
+  for (const look of ['low', 'medium']) {
+    if (look === 'medium') { await page.evaluate(() => { localStorage.setItem('kinan-paper-test', '1'); localStorage.setItem('kinan-fx', '{"pick":"medium"}'); }); await page.reload(); await page.waitForFunction(() => { const w = window as Any; return !!w.__k11 && w.KinanLevels?.ready; }); if (!(await paper(page))) break; }
+    for (const [width, height] of [[844, 390], [390, 844]]) {
+      await page.setViewportSize({ width, height }); await run(page, (k, who: Any) => { k.kart.start({ track: 4, players: who }); k.step(300, {}); }, ALLWHO('mom')); await page.waitForTimeout(200); await hold(page); const at = `${look} ${width}x${height}`;
+      const r = await run(page, async (k) => {
+        const K = k.kart, out: Any = { two: [], word: [], names: 0, words: 0, off: [], full: [], shot: {} }, over = (a: Any, b: Any) => a[0] < b[2] - 1 && a[2] > b[0] + 1 && a[1] < b[3] - 1 && a[3] > b[1] + 1, len = K.state().len;
+        /* the steepest way up and down, and a bend: a whole crowd in front of him */
+        let up = 300, dn = 300; for (let s = 300; s < len - 500; s += 20) { if (K.hill(s).up > K.hill(up).up) up = s; if (K.hill(s).up < K.hill(dn).up) dn = s; }
+        for (const s of [up - 150, dn - 120, len * 0.24]) { K.put(0, s, 5, { v: 3 }); [[70, 12], [95, -6], [150, -24], [170, 8]].forEach((q, i) => K.put(i + 1, s + q[0], q[1], { v: 3 })); K.meter(0, 100);
+          for (let f = 0; f < 34; f++) { if (f === 4) { K.tweak(0, { tow: 120 }); K.spin(1); } if (f === 8) for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { code: 'KeyC', key: 'c', bubbles: true })); K.frameMs(1); const T = K.tags(), Q = K.words().map((q: Any) => q.slice(2)); out.names += T.length; out.words += Q.length;
+            T.forEach((a: Any, i: number) => T.slice(i + 1).forEach((b: Any) => { if (over(a, b)) out.two.push([s, f]); })); Q.forEach((a: Any) => T.forEach((b: Any) => { if (over(a, b)) out.word.push([s, f]); }));
+            if (K.paper() && f > 8 && f % 6 === 0 && T.length) { const q = (window as Any).__labels(K.view(), T); out.full.push(...q.full); out.off.push(q.out); }
+            if (f % 8 === 0) await new Promise((q) => setTimeout(q, 0)); } }
+        out.ink = (window as Any).__ink['LAUNDRY LOB!'];
+        /* what is after him, and what is not */
+        for (const [item, i, name] of [['popper', 1, 'after me'], ['balloon', 1, 'flies straight on'], ['popper', 4, 'after somebody else']] as Any[]) { K.start({ track: 0, players: ['mom', 'kinan', 'shad', 'chenoa', 'dad'].map((who, n) => ({ who, cpu: n > 0 })) }); k.step(260, {}); const S = [1500, 1290, 2600, 1100, 1040]; if (i === 4) S[3] = 1200; S.forEach((s, n) => K.put(n, s, n * 8 - 16, { v: 3, prog: s, lap: 1 })); K.frameMs(1); K.tweak(i, { item, roulette: 0, itemT: 301, spinT: 0 }); let seen = 0; for (let f = 0; f < 26; f++) { K.frameMs(1); if (K.near().some((q: Any) => ['popper', 'laundry', 'plate', 'balloon'].includes(q[0]))) seen++; } out.shot[name] = seen; }
+        window.requestAnimationFrame = (window as Any).__raf; return out;
+      });
+      expect(r.names, at).toBeGreaterThan(60); expect(r.words, at).toBeGreaterThan(20); expect(r.two.slice(0, 5), at + ': two names on each other').toEqual([]); expect(r.word.slice(0, 5), at + ': a word on a name').toEqual([]);
+      expect(r.ink, at).toBe(look === 'low' ? '#f39ac0' : '#2b1a24'); if (look === 'medium') { const say = `${at}: label in each box ${r.full}, label outside ${r.off} (%)`; expect(r.full.length, say).toBeGreaterThan(8); expect(Math.min(...r.full), say).toBeGreaterThan(50); expect(Math.max(...r.off), say).toBeLessThan(10); }
+      expect(r.shot['after me'], at).toBeGreaterThan(12); expect(r.shot, at).toMatchObject({ 'flies straight on': 0, 'after somebody else': 0 });
+    }
+  }
+});
+
+test('the drift is taught while he drives: at a big bend, with this device\'s own button, "Let go!" at the sparks, three times at most and then never again', async ({ page }) => {
+  await open(page, '', { kartLevel: 'easy' });
+  const r = await run(page, async (k) => {
+    const K = k.kart, w = window as Any, hop = document.querySelector('#pad [data-k="jump"]')!, out: Any = { said: [], pulse: 0, race2: 0 }; let was = '';
+    const drive = (t: number, n: number, each: (say: string) => void) => { K.cpuRace('kinan', t, false); K.autopilot(true); for (let i = 0; i < n && !K.state().karts[0].done; i++) { k.step(1, {}); each(K.lesson()); } };
+    drive(1, 9000, (say) => { if (say && say !== was) out.said.push(say); if (/^Hold/.test(say) && hop.classList.contains('goon')) out.pulse++; if (!say && hop.classList.contains('goon')) out.pulse = -1e9; was = say; }); out.kept = K.taught(); drive(1, 4000, (say) => { if (say) out.race2++; });
+    /* he does what it says */
+    K.taught(0); K.autopilot(false); K.start({ track: 1, players: [{ who: 'kinan' }], mirror: false }); w.__kartGas = true; k.step(420, {}); K.put(0, 640, 0, { v: 3, prog: 640, lap: 1 }); let n = 0; while (!K.lesson() && n++ < 200) k.step(1, {}); out.first = K.lesson(); K.tweak(0, { drift: 1, driftT: 60, v: 3 }); k.step(1, { jump: true, right: true }); out.sparks = K.lesson(); k.step(8, { jump: false, right: false }); out.after = K.lesson(); out.boost = K.state().karts[0].boost;
+    /* and one who knows it hears nothing */
+    K.taught(0); K.start({ track: 1, players: [{ who: 'kinan' }], mirror: false }); k.step(420, {}); K.put(0, 200, 0, { v: 3, prog: 200, lap: 1, drift: 1, driftT: 60 }); k.step(2, { jump: true, right: true }); out.knows = [K.taught(), K.lesson()]; w.__kartGas = false; return out; });
+  expect(r.said).toEqual(['Hold HOP and turn!', 'Hold HOP and turn!', 'Hold HOP and turn!']); expect(r.pulse, 'the button pulses with it and stops').toBeGreaterThan(60); expect(r).toMatchObject({ kept: 3, race2: 0, first: 'Hold HOP and turn!', sparks: 'Let go!', after: '', knows: [3, ''] }); expect(r.boost).toBeGreaterThan(10);
+  expect((await saved(page)).kartDrift).toBe(3);
 });

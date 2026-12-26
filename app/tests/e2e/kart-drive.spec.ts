@@ -152,3 +152,28 @@ test('the item tip stays as long on a 120 Hz screen, and a rival who is close an
     const near = (s: number) => { D.alone(4, [{ who: 'kinan' }, { who: 'dad' }]); K.put(0, 3000, 0, { v: 3 }); K.put(1, 3000 + s, 0, { v: 3 }); for (let i = 0; i < 8; i++) { D.gas(1); D.X.drawOnce(); } return K.near().map((q: Any) => q[0]); }; return { one: tip(1), two: tip(2), none: tip(0), behind: near(-90), front: near(150), far: near(-600) }; });
   expect(r.two).toBe(r.one); expect(r.none).toBe(r.one); expect(r.one).toBeGreaterThan(100); expect(r).toMatchObject({ behind: ['dad'], front: [], far: [] });
 });
+
+test('the place he is shown does not flicker: it waits a third of a second, and the finish counts at once', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => { const D = (window as Any).__kd, K = D.K, at = (a: number, b: number) => { K.tweak(0, { prog: a }); K.tweak(1, { prog: b }); D.X.step(1, {}); return K.state().karts[0]; }, out: Any = {};
+    D.alone(0, [{ who: 'kinan' }, { who: 'dad' }]); K.put(0, 800, 0); K.put(1, 760, 40); for (let i = 0; i < 40; i++) at(800, 760); out.start = K.state().karts[0].shown;
+    let real = 0, seen = 0, p0 = 1, s0 = 1; for (let i = 0; i < 300; i++) { const k = Math.floor(i / 9) % 2 ? at(760, 800) : at(800, 760); if (k.place !== p0) real++; if (k.shown !== s0) seen++; p0 = k.place; s0 = k.shown; } out.side = [real, seen];
+    for (let i = 0; i < 40; i++) at(800, 760); let n = 0; while (at(760, 800).shown !== 2 && n < 100) n++; out.wait = n;
+    const len = K.state().len; K.tweak(1, { prog: 100 }); K.put(0, len - 4, 0, { v: 3, prog: len * 3 - 4, lap: 3 }); let k = K.state().karts[0]; for (let i = 0; i < 20 && !k.done; i++) { D.gas(1); k = K.state().karts[0]; } out.end = [k.done, k.place, k.shown]; return out; });
+  expect(r.start).toBe(1); expect(r.side[0], 'they really change all the time').toBeGreaterThan(25); expect(r.side[1]).toBeLessThan(6); expect(r.wait).toBeGreaterThan(14); expect(r.wait).toBeLessThan(22); expect(r.end).toEqual([true, 1, 1]);
+});
+
+test('on Normal the drivers ahead of him ease off and are themselves again once he is past; not on Easy, Hard or in the first seconds', async ({ page }) => {
+  await open(page, { kartLevel: 'normal' });
+  const soft = (level: string) => page.evaluate((lvl) => { const D = (window as Any).__kd, K = D.K; K.menu(); (document.querySelector('#kRace') as HTMLElement).click(); (document.querySelector(`.kartlvl[data-lvl="${lvl}"]`) as HTMLElement).click(); D.seed(4); K.cpuRace('kinan', 0, false); const none: number[] = [];
+    /* he stays behind for ten seconds (without steering nobody waits for him), and then he is far in front */
+    D.X.step(240 + 400, { left: true }); const early = K.soft(); D.X.step(700, { left: false, right: false }); none.push(K.soft()); for (let i = 0; i < 700; i++) D.X.step(1, { left: i % 40 < 20, right: i % 40 >= 20 }); const late = K.soft(); K.tweak(0, { prog: 9000 }); D.X.step(1000, { left: false, right: false }); return [early, late, K.soft(), none[0]]; }, level);
+  const n = await soft('normal'); expect(n[0]).toBe(0); expect(n[1]).toBeGreaterThan(0.15); expect(n[1]).toBeLessThanOrEqual(0.3); expect(n[2]).toBe(0); expect(n[3], 'he does not steer').toBeLessThan(0.1); expect(await soft('hard')).toEqual([0, 0, 0, 0]); expect(await soft('easy')).toEqual([0, 0, 0, 0]);
+});
+
+test('Normal is a step and not a wall: a middling driver who drifts now and then can win, a good one mostly does', async ({ page }) => {
+  await open(page, { kartLevel: 'normal' });
+  const r = await page.evaluate((WHO) => { const D = (window as Any).__kd, out: Any = { mid: [], good: [] }; for (const n of [0, 1]) for (let t = 0; t < 6; t++) for (const [k, S] of [['mid', D.MID], ['good', D.GOOD]] as Any[]) { D.road(t); D.seed(500 + n * 40 + t); out[k].push(D.drive(t, S, () => D.K.cpuRace(WHO[(t + n * 2) % 5], t, false)).place); } return out; }, WHO);
+  const av = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length, say = `middling ${r.mid}, good ${r.good}`;
+  expect(r.mid, say).toContain(1); expect(av(r.mid), say).toBeLessThan(4); expect(av(r.good), say).toBeLessThan(2.2); expect(r.good.filter((p: number) => p === 1).length, say).toBeGreaterThan(5);
+});

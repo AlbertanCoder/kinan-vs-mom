@@ -272,6 +272,14 @@ window.KV_LOOK = function (B) {
         if (!o.c) o.c = canvas(o.w, o.h, (P) => o.d.paint(P, o.w - o.m[0] - o.m[2], o.h - o.m[1] - o.m[3]), o.m[1], false, o.m[0]);
         g.drawImage(o.c, x, o.y); if (o.d.live) { g.save(); g.translate(x + o.m[0], o.y + o.m[1]); o.d.live(brush(g, 1e9), t, B); g.restore(); }
       }
+      S.ahead(cam, W);
+    };
+    /* 2026-12-26: what stands further on is painted before he gets there, one picture at a time (a big one took so long that the game stopped for a moment just when it came into sight): in the
+       first seconds, while the level's name is up, the whole way, the nearest first; later what is up to three screens ahead */
+    S.ahead = function (cam, W) {
+      if (S.aheadT > 0) { S.aheadT--; return; } S.aheadN = (S.aheadN || 0) + 1; const start = S.aheadN < 60; S.aheadT = start ? 2 : 5; let best = null, d = start ? 1e9 : 3 * W;
+      for (const o of S.things) { if (o.c || o.d.thin || !o.d.paint) continue; const q = o.x > cam ? o.x - cam - W : (cam - o.x - o.w) * 2; if (q < d) { d = q; best = o; } }
+      if (best) best.c = canvas(best.w, best.h, (P) => best.d.paint(P, best.w - best.m[0] - best.m[2], best.h - best.m[1] - best.m[3]), best.m[1], false, best.m[0]); else S.aheadT = 40;
     };
     S.free = function () { for (const c of S.pics.concat(S.things.map((o) => o.c), [S.skyPic, S.und, S.wal])) if (c) c.width = 0; S.pics = []; S.skyPic = S.und = S.wal = null; for (const o of S.things) o.c = null; for (const s of def.shafts || []) if (s.for === S && s.c) { s.c.width = 0; s.c = null; } };
     return S;

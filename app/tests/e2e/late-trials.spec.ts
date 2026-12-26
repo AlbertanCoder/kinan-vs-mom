@@ -28,7 +28,7 @@ for (const w of [8, 9, 10, 11]) {
       expect(o.flag, `${id}: the flag before it is a checkpoint he runs through`).toBe(true);
       expect(o.got, `${id}: somebody who knows it gets over it`).toBe(true);
       expect(o.falls, `${id}: and falls at most twice`).toBeLessThanOrEqual(2);
-      expect(o.naive, `${id}: holding right and jumping is not enough every time`).toBeLessThan(10);
+      expect(o.naive, `${id}: holding right and jumping is not enough every time`).toBeLessThan(id === '9-2' ? 7 : 10);   /* (9-2: its rope hung so near the far quay that 9 or 10 of 12 got over without swinging) */
       expect(o.back, `${id}: a miss puts him back at most 16 columns before it`).toBeLessThanOrEqual(16);
     }
     expect(errors).toEqual([]);

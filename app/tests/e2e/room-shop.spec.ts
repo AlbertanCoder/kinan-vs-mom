@@ -15,7 +15,7 @@ async function boot(page: Page, save: object, size = { width: 844, height: 390 }
   await page.goto(URL_); await page.waitForFunction(() => (window as any).__k11 && (window as any).KinanLevels?.ready);
   return errors;
 }
-const room = async (page: Page) => { await page.locator('#menuBtn').click(); await page.locator('#roomBtn').click(); await expect(page.locator('#roomGo')).toBeAttached(); };
+const room = async (page: Page) => { await page.locator('#menuBtn').click(); if (await page.locator('#roomBtn').isVisible()) await page.locator('#roomBtn').click(); else { await page.locator('#shopBtn').click(); await page.locator('#roomSign').click(); } /* (on a small phone the button steps aside for the Shop's sign) */ await expect(page.locator('#roomGo')).toBeAttached(); };
 const saved = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), KEY);
 const spot = (page: Page, id: string) => page.locator(`.rspot[data-id=${id}]`);
 
@@ -72,6 +72,7 @@ test('an old save with thousands of candles buys everything in one go; the famil
 });
 
 test('a wish works in the levels and can be switched off: the shoes leave coloured lights', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('kinan-look', '0'));   /* (colours are counted: the original picture has none of these; the new look arrives when it is loaded) */
   const errors = await boot(page, saveOf(2, 10, { owned: ['room:shoes'], lite: true, liteChosen: true }));
   const lights = () => page.evaluate(async () => {
     const k = (window as any).__k11; await k.playLevel('2-1'); k.godMode(); k.clearFoes(); k.step(100, { right: true });

@@ -176,7 +176,8 @@ function watchRun(o: RunOpts): RunOut {
         }
       }
       const key = `${b.x}|${b.y}|${b.state}|${b.phase}|${b.hp}`;
-      if (key === lastKey) { if (++sameN === 300) fail(`${o.id} boss (${a.kind}) froze for 5 s in "${b.state}"`); } else { sameN = 0; lastKey = key; }
+      /* (intro: he stands and says his opening words, and they run on the clock, not in frames; that the fight begins after them is checked below: every phase, and a winner) */
+      if (key === lastKey && b.state !== 'intro') { if (++sameN === 300) fail(`${o.id} boss (${a.kind}) froze for 5 s in "${b.state}"`); } else { sameN = 0; lastKey = key; }
       if (b.hp !== lastHp) { lastHp = b.hp; hpT = 0; if (!phases.includes(b.phase)) phases.push(b.phase); } else if (++hpT === 7200) fail(`${o.id} boss (${a.kind}) stuck: no hit and no new phase for 2 minutes of bot play (state "${b.state}", phase ${b.phase})`);
       for (const e of a.log) {
         if (seenLog.has(e)) continue;

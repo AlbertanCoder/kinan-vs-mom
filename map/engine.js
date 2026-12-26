@@ -549,7 +549,8 @@ function tapOn(){if(tapTo&&tapTo.w===cur()&&tapTo.i===at){const p=tapTo.play;tap
 function tap(e){if(!mounted||busy||fly||cross||banner||is3D(cur())||cur().travel)return;const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)*VW/r.width+camX,Y=(e.clientY-r.top)*VH/r.height+camY,w=cur();
   let b=-1,bd=Math.max(17,24*VW/r.width);w.stops.forEach((s,i)=>{if(skip(s))return;const d=Math.hypot(s.at[0]-X,s.at[1]-4-Y);if(d<bd){bd=d;b=i;}});
   if(b<0)return;stay();if(walk){tapTo={w,i:b};return;}if(b===at){tapTo=null;play();return;}tapTo={w,i:b};tapOn();}
-function play(){if(!mounted||busy)return;if(window.KINAN3D&&KINAN3D.active){KINAN3D.play();return;}if(walk||banner||cross)return;
+function play(){if(!mounted||busy)return;if(window.KINAN3D&&KINAN3D.active){KINAN3D.play();return;}if(banner||cross)return;
+  if(walk){tapTo=tapTo&&tapTo.w===cur()?{w:tapTo.w,i:tapTo.i,play:true}:{w:cur(),i:walk.to,play:true};return;}   /* pressed on the way: he plays when he gets there (2026-12-26: the press was lost) */
   const nx=nextOn();if(nx>=0){stay();if(nx>=cur().stops.length){go(1);return;}tapTo={w:cur(),i:nx,play:true};tapOn();return;}
   const w=cur(),s=w.stops[at];if(!s||s.kind==='travel')return;
   if(s.state==='locked'){banner={t:0,txt:'LOCKED  -  BEAT THE YELLOW DOT FIRST',ok:false,dur:1400};return;}

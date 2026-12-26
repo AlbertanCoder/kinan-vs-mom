@@ -42,9 +42,10 @@
    ENGINE REQUESTS: none (the zip line is in: `zips`).
    THE TEST (2026-12-25): THE SHIP'S ROPES (S9, 230-243): the first
      swing ropes of the game (World 12 is full of them). One hangs over
-     the quay, to try it; the next over an 11-wide basin: jump on, press
-     along with the swing, let go at its far end. A flag right before
-     them (c220).
+     the quay, to try it; the next over an 11-wide basin, nearer to this
+     side: the far quay is eight tiles past it. Jump on, press along with
+     the swing until it is big, and let go on the way out; who lets go
+     without swinging falls short. A flag right before them (c220).
    ============================================================ */
 KinanLevels.register({
   id: '9-2', world: 9, slot: 2, kind: 'level',
@@ -152,7 +153,7 @@ KinanLevels.register({
   checkpoint: { col: 164, row: 11 },
   flags: [[220, 11]],   /* a flag right before the test */
   trial: { from: 230, to: 243 },
-  ropes: [[225, 2, 7], [237, 2, 7]],   /* THE SHIP'S ROPES: the first hangs over the quay: try it; the second over the basin */
+  ropes: [[225, 2, 7], [235, 2, 7]],   /* THE SHIP'S ROPES: the first hangs over the quay: try it; the second over the basin */
   spawn: { col: 2, row: 11 },
   goal: { col: 267, row: 11 },   /* the end of the quays: down into the Metro */
   talk: [

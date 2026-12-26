@@ -275,6 +275,7 @@ test.describe('V1 · the story lines of Worlds 1-5', () => {
       k.place((a!.gateL - 4) * 16, 40); k.step(20);   /* a few steps before the arena (the opener is still talking) */
       a = k.arenaInfo();
       for (let n = 0; n < 200 && a && a.state !== 'fight'; n++) a = k.arenaBot(10);
+      document.getElementById('toast')!.hidden = true;   /* one box at a time (2026-12-25): his first words come when the hint is gone, and that one runs on the clock */
       for (let n = 0; n < 20 && a && !a.line; n++) a = k.arenaBot(2);
       return { opener, arena: a, story: k.storyInfo() };
     });
