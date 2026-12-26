@@ -190,6 +190,15 @@
   }
   function ripples(k, c) { return cache('rp' + k + c, 512, 7, function (P, w) { var r = P.rnd(k * 13 + c * 5 + 2), n = 16 - c * 2, i, q = [0.35, 0.6, 1, 1.7, 2.6][c]; for (i = 0; i < n; i++) { var x = i * w / n + r(w / n), l = (7 + r(16)) * q, y = 2 + Math.floor(r(3)); P.R('rgba(9,74,124,.34)', x + 2, y + (c > 1 ? 2 : 1), l, c > 2 ? 2 : 1); P.R('rgba(236,255,246,' + (0.42 + 0.1 * (i % 3)) + ')', x, y, l * 0.8, c > 2 ? 2 : 1); if (c > 1) P.R('rgba(236,255,246,.3)', x + l * 0.2, y - 1, l * 0.35, 1); } }); }
 
+  /* the race is another world, and painting it for the first time takes a while. So it is painted ahead, one piece for each picture, while he is still on the land (and the rest under the cloth) */
+  function ready(o, K) {
+    var J = o.jobs, f, as = K.paper + ' ' + K.W; if (!J || o.jobsAs !== as) { o.jobsAs = as; J = o.jobs = []; f = function (n) { J.push(n); };
+      f(function () { sheet('sky' + K.paper, K.W, 430, SKY, K.paper ? 70 : 24); }); f(function () { sheet('wat' + K.paper, K.W, 560, WATER, K.paper ? 70 : 24); }); f(function () { panorama(K.paper); });
+      [0, 1, 2, 3, 4].forEach(function (c) { f(function () { for (var k = 0; k < 4; k++) ripples(k, c); }); }); ['bar', 'bar2', 'post', 'mail'].forEach(function (k) { f(function () { sightPic(k); }); });
+      [1, 2, 3, 4].forEach(function (i) { f(function () { var q = paper4(i); sloop(K, q.pen, 210, 215, 0.7, { f: FLEET[i], h: 0.1, boom: 0.9, full: 0.6, up: 1, t: 0 }); }); f(function () { crew(K, FLEET[i].helm, -400, -400, 0.7, 1, { wave: true }); crew(K, FLEET[i].out, -400, -400, 0.7, 1, { wave: true }); }); });
+    }
+    if (J.length) J.shift()();
+  }
   function scene(o, K) {
     var g = K.ctx, P = pen(K), W = K.W, H = K.H, cy = K.camY, t = K.t, paper = K.paper, lite = K.lite, i, k, x, y, z, tn = paper ? 70 : 24;
     var wl0 = WLW - cy, pitch = Math.sin(o.dist / 23) * (0.8 + o.v), hz0 = Math.round(82 + (wl0 - 196) * 0.6 + pitch), HC = wl0 - hz0, cx = K.X(o.bx), sh = cx - W / 2, bot = H + 6, yaw = o.yaw;
@@ -243,17 +252,21 @@
   }
   /* what they sail past: [where, how far to the side, what, on which leg] */
   var SIGHTS = [[330, 290, 'bar', 0], [560, -330, 'post', 0], [860, 250, 'fisher', 0], [1180, -360, 'bar', 0], [1420, 320, 'post', 0], [1760, -300, 'bar2', 1], [2060, 330, 'turtle', 1], [2300, -330, 'post', 1], [2480, 340, 'bar', 1], [2830, 70, 'mail', 1], [3010, 330, 'turtle', 2], [3260, -340, 'bar2', 2], [3640, 300, 'post', 2], [3850, -360, 'bar', 2], [4240, 320, 'bar2', 3], [4500, -320, 'fisher', 3], [4780, 330, 'post', 3], [5010, -350, 'bar', 3], [5700, 360, 'bar2', 4], [6050, -370, 'post', 4], [6500, 370, 'bar', 4], [6900, -350, 'bar2', 4], [7250, 330, 'post', 4]];
-  function sight(o, K, P, q, z, SX, ZY) {
-    var t = K.t, kind = q[2], s = 1 / z, x = W2(K) + (SX(q[1], z) - W2(K)) + SEC[q[3]].H - o.yaw, y = ZY(z), g = K.ctx, im, A = SEA.art; if (x < -260 * s || x > K.W + 260 * s) return;
-    if (kind === 'turtle') { var b = Math.sin(t / 26) * 2 * s; P.oval('rgba(8,46,90,.25)', x, y + 3 * s, 26 * s, 4 * s); P.oval(INK, x, y - 2 * s + b, 17 * s, 8 * s); P.oval('#7a8a4a', x, y - 2 * s + b, 15.5 * s, 7 * s); P.oval('#a8b46a', x - 3 * s, y - 4 * s + b, 9 * s, 3.4 * s); P.oval(INK, x + 21 * s, y - 5 * s + b, 6 * s, 4.6 * s); P.oval('#c8c884', x + 21 * s, y - 5 * s + b, 5 * s, 3.6 * s); P.R(INK, x + 23 * s, y - 7 * s + b, 1.6 * s, 1.6 * s); P.R('rgba(255,255,255,.8)', x - 24 * s, y + 3 * s + b * 0.3, 48 * s, Math.max(1, 1.6 * s)); return; }
-    if (kind === 'fisher') { y += Math.sin(t / 21) * 1.4 * s; P.oval('rgba(8,46,90,.28)', x, y + 3 * s, 40 * s, 5 * s); crew(K, 'fisher', x - 6 * s, y - 4 * s, s, x < K.W / 2 ? 1 : -1, { wave: true }); P.poly(INK, [x - 36 * s, y - 14 * s, x + 38 * s, y - 14 * s, x + 28 * s, y + 3 * s, x - 26 * s, y + 3 * s]); P.poly('#ff8468', [x - 33 * s, y - 12 * s, x + 35 * s, y - 12 * s, x + 26 * s, y + 1 * s, x - 24 * s, y + 1 * s]); P.R('#fff6e4', x - 33 * s, y - 12 * s, 68 * s, 3 * s); P.ln('#6a4a34', x + 4 * s, y - 24 * s, x + 44 * s, y - 52 * s, Math.max(1, 1.6 * s)); P.ln('rgba(255,255,255,.7)', x + 44 * s, y - 52 * s, x + 50 * s, y + 2 * s, 1); return; }
-    im = cache('sight' + kind, 260, 150, function (P, w) {
+  function sightPic(kind) {
+    var A = SEA.art;
+    return cache('sight' + kind, 260, 150, function (P, w) {
       var i, y = 140;
       if (kind === 'post') { P.oval('rgba(8,46,90,.3)', 130, y + 1, 22, 4); P.R(INK, 124, 62, 12, 78); P.R('#8f6b4a', 126, 63, 8, 77); P.R('#c09a70', 126, 63, 3, 77); P.R('#3f7a64', 126, 122, 8, 18); P.R(INK, 112, 72, 36, 24); P.R('#3f9a6a', 114, 74, 32, 20); P.R('#fff6e4', 116, 76, 28, 16); P.poly('#3f9a6a', [130, 78, 137, 85, 130, 91, 123, 85]); P.oval(INK, 131, 52, 11, 8); P.oval('#5a4a58', 131, 52, 10, 7); P.oval('#8a7482', 129, 50, 6, 4); P.R(INK, 138, 36, 5, 14); P.oval(INK, 141, 35, 5, 5); P.oval('#fff6e0', 141, 35, 4, 4); P.poly('#f0a050', [144, 35, 159, 41, 144, 40]); P.R(INK, 142, 34, 1, 2); P.R('#ffffff', 108, y - 1, 44, 2); }
       else if (kind === 'mail') { P.oval('rgba(8,46,90,.3)', 130, y + 2, 108, 6); P.poly(INK, [20, y - 38, 246, y - 34, 236, y + 2, 44, y + 2, 30, y - 8]); P.poly('#fff8ea', [23, y - 36, 243, y - 32, 238, y - 12, 33, y - 12]); P.poly('#3f7fb8', [34, y - 12, 238, y - 12, 235, y, 45, y]); P.R('#e8506a', 33, y - 14, 205, 3); P.text('MAIL', 52, y - 28, '#2b3a5a', 2); P.R(INK, 158, y - 82, 70, 48); P.R('#fff8ea', 160, y - 80, 66, 46); for (i = 0; i < 4; i++) { P.R(INK, 165 + i * 15, y - 74, 11, 11); P.R('#7fd0e8', 166 + i * 15, y - 73, 9, 9); } P.R('#e8506a', 154, y - 84, 78, 4); P.R(INK, 196, y - 104, 18, 21); P.R('#f8a03c', 198, y - 102, 14, 19); P.R('#fff4e0', 198, y - 97, 14, 5); P.R(INK, 90, y - 100, 4, 66); P.R('#8a6a4e', 91, y - 100, 2, 66); for (i = 0; i < 4; i++) P.box(['#c99a62', '#8fb8d8', '#d8ab72', '#e8a060'][i], 100 + i * 14, y - 48 - (i % 2) * 5, 12, 12, '#5a3a22'); P.R('#ffffff', 24, y, 214, 2); }
       else { var W = kind === 'bar' ? 112 : 84; P.oval('#7fe0d0', 130, y - 1, W + 14, 9); P.oval('#ffffff', 130, y - 3, W + 4, 8); P.oval('#dcb67c', 130, y - 5, W, 8); P.oval('#fff0c8', 130, y - 7, W - 3, 7); if (kind === 'bar') { A.palm(P, 104, y - 10, 92, -20); A.palm(P, 122, y - 11, 66, 16); P.oval('#2f7a4a', 150, y - 15, 17, 9); P.oval('#4aa866', 147, y - 18, 12, 6); P.ln('#9a7a5a', 170, y - 10, 200, y - 15, 3); } else { P.oval('#2f7a4a', 96, y - 14, 13, 8); P.oval('#4aa866', 93, y - 17, 9, 5); for (i = 0; i < 3; i++) { var x = 132 + i * 20, k = 34 + (i % 2) * 5; P.ln('#ff8a8a', x, y - 11, x, y - 26, 1); P.ln('#ff8a8a', x + 3, y - 11, x + 3, y - 26, 1); P.oval('#d85a70', x + 1, y - 29, 8, 5); P.oval('#ff9aa4', x, y - 30, 7, 4); P.ln('#ff9aa4', x + 6, y - 31, x + 9, y - k - 5, 2); P.R('#ff9aa4', x + 8, y - k - 8, 4, 3); P.R(INK, x + 12, y - k - 7, 2, 2); } } }
       void w;
     });
+  }
+  function sight(o, K, P, q, z, SX, ZY) {
+    var t = K.t, kind = q[2], s = 1 / z, x = W2(K) + (SX(q[1], z) - W2(K)) + SEC[q[3]].H - o.yaw, y = ZY(z), g = K.ctx, im, A = SEA.art; if (x < -260 * s || x > K.W + 260 * s) return;
+    if (kind === 'turtle') { var b = Math.sin(t / 26) * 2 * s; P.oval('rgba(8,46,90,.25)', x, y + 3 * s, 26 * s, 4 * s); P.oval(INK, x, y - 2 * s + b, 17 * s, 8 * s); P.oval('#7a8a4a', x, y - 2 * s + b, 15.5 * s, 7 * s); P.oval('#a8b46a', x - 3 * s, y - 4 * s + b, 9 * s, 3.4 * s); P.oval(INK, x + 21 * s, y - 5 * s + b, 6 * s, 4.6 * s); P.oval('#c8c884', x + 21 * s, y - 5 * s + b, 5 * s, 3.6 * s); P.R(INK, x + 23 * s, y - 7 * s + b, 1.6 * s, 1.6 * s); P.R('rgba(255,255,255,.8)', x - 24 * s, y + 3 * s + b * 0.3, 48 * s, Math.max(1, 1.6 * s)); return; }
+    if (kind === 'fisher') { y += Math.sin(t / 21) * 1.4 * s; P.oval('rgba(8,46,90,.28)', x, y + 3 * s, 40 * s, 5 * s); crew(K, 'fisher', x - 6 * s, y - 4 * s, s, x < K.W / 2 ? 1 : -1, { wave: true }); P.poly(INK, [x - 36 * s, y - 14 * s, x + 38 * s, y - 14 * s, x + 28 * s, y + 3 * s, x - 26 * s, y + 3 * s]); P.poly('#ff8468', [x - 33 * s, y - 12 * s, x + 35 * s, y - 12 * s, x + 26 * s, y + 1 * s, x - 24 * s, y + 1 * s]); P.R('#fff6e4', x - 33 * s, y - 12 * s, 68 * s, 3 * s); P.ln('#6a4a34', x + 4 * s, y - 24 * s, x + 44 * s, y - 52 * s, Math.max(1, 1.6 * s)); P.ln('rgba(255,255,255,.7)', x + 44 * s, y - 52 * s, x + 50 * s, y + 2 * s, 1); return; }
+    im = sightPic(kind);
     g.save(); g.imageSmoothingEnabled = false; g.drawImage(im, Math.round(x - 130 * s + (kind === 'mail' ? Math.sin(t / 60) * 3 * s : 0)), Math.round(y - 140 * s), Math.round(260 * s), Math.round(150 * s)); g.restore();
   }
   function W2(K) { return K.W / 2; }
@@ -262,13 +275,15 @@
     var k = Math.floor(o.dist / 340), u = (o.dist - k * 340) / 74, d = k % 2 ? 1 : -1, i; if (k > 0 && u < 1.4 && o.v > 0.5 && !o.tk) for (i = 0; i < 4; i++) { var a = u - i * 0.12; if (a < 0 || a > 1) continue; var x = cx + d * (70 + a * 170 + i * 9), y = wl + 26 + i * 7 - Math.sin(a * Math.PI) * (34 + i * 5); P.poly(INK, [x - d * 8, y - 2, x + d * 6, y - 3, x + d * 8, y, x + d * 5, y + 2, x - d * 6, y + 2, x - d * 11, y + 4, x - d * 9, y]); P.poly('#7fd0f0', [x - d * 7, y - 1, x + d * 5, y - 2, x + d * 7, y, x + d * 5, y + 1, x - d * 6, y + 1]); P.R('#f4ffff', x - 4, y + 1, 8, 1); P.poly('rgba(220,248,255,.9)', [x + d * 3, y - 1, x - d * 5, y - 9 + (t >> 1) % 2 * 2, x - d * 3, y]); if (a < 0.1 || a > 0.9) { P.R('#ffffff', x - 4, wl + 26 + i * 7, 3, 3); P.R('#ffffff', x + 3, wl + 23 + i * 7, 2, 4); } }
     for (i = 0; i < 3; i++) { var gx = mod(i * 190 + t * (0.4 + i * 0.1) - o.yaw * 0.5, K.W + 80) - 40, gy = 50 + i * 13 + Math.sin(t / 50 + i * 2) * 8, w = Math.sin(t / 7 + i * 2) * 3; P.ln('#4a5a78', gx - 7, gy - 2 - w, gx, gy + 1, 2); P.ln('#4a5a78', gx, gy + 1, gx + 7, gy - 2 - w, 2); P.ln('#ffffff', gx - 6, gy - 3 - w, gx, gy, 1); P.ln('#ffffff', gx, gy, gx + 6, gy - 3 - w, 1); }
   }
+  /* the sheet each of the other boats is painted on; kept from race to race */
+  var OWN = []; function paper4(i) { if (!OWN[i]) { OWN[i] = {}; OWN[i].im = SEA.canvas(420, 330, function (p) { OWN[i].pen = quick(p); }); } return OWN[i]; }
   /* another boat: she sails, leans, waves */
   function rival(o, K, P, r, z, SX, ZY) {
     var s = 0.98 / z, x = SX(r.x * (z < 1 ? 1 + (1 / z - 1) * 1.3 : 1), z) + r.yaw - o.yaw, y = ZY(z) + Math.sin(K.t / 16 + r.i * 2) * 1.6 * s, t = K.t, F = FLEET[r.i], win = r.win; if (x < -130 * s || x > K.W + 130 * s) return;
     P.oval('rgba(8,46,90,.28)', x - win * 16 * s, y + 4 * s, 52 * s, 5 * s); for (var i = 0; i < 6; i++) { var a = (i + (t * r.v * 0.12) % 1) * 7; P.R('rgba(255,255,255,' + (0.7 - i * 0.1) * Math.min(1, r.v) + ')', x - (22 + a) * s, y + a * 0.35 * s, 9 * s, Math.max(1, 2 * s)); P.R('rgba(255,255,255,' + (0.7 - i * 0.1) * Math.min(1, r.v) + ')', x + (13 + a) * s, y + a * 0.35 * s, 9 * s, Math.max(1, 2 * s)); }
     var b = { f: F, h: r.h, boom: r.boom, full: r.full, up: r.up, t: t + r.i * 9 }, key = Math.round(s * 40), im = r.im, every = K.lite ? 3 : 2, X, Y, B;
     /* she is painted on a sheet of her own, and only every second picture: four boats would cost more than all the sea */
-    if (!im) { r.im = im = SEA.canvas(420, 330, function (p) { r.pen = quick(p); }); r.n = -1; } X = Math.round(x); Y = Math.round(y);
+    if (!im) { var own = paper4(r.i); r.im = im = own.im; r.pen = own.pen; r.n = -1; } X = Math.round(x); Y = Math.round(y);
     if (r.n < 0 || r.key !== key || r.n >= every) { r.pen.g.clearRect(0, 0, 420, 330); r.B = sloop(K, r.pen, 210, 215, s, b); pry(r.B, r.pry, s); r.key = key; r.n = r.n < 0 ? r.i % 2 : 0; r.pp = r.p; } r.n++;
     K.ctx.drawImage(im, X - 210, Y - 215); B = { X: function (u, v) { return X - 210 + r.B.X(u, v); }, Y: function (u, v) { return Y - 215 + r.B.Y(u, v); } };
     crew(K, F.helm, B.X(-win * 11, 31), B.Y(-win * 11, 31), s, win < 0 ? -1 : 1, { wave: r.wave > 0 }); var u = win * r.p * REACH; crew(K, F.out, B.X(u, 40), B.Y(u, 40), s, win < 0 ? 1 : -1, { wave: r.wave > 0 });
@@ -341,7 +356,7 @@
     ['4TH', /* CAPTAIN RUTH says */ 'Fourth! Nobody remembers who was fourth. So nobody will ask you to make a speech.', 'KINAN', 'That is the best prize of all.'],
     ['5TH', /* CAPTAIN RUTH says */ 'Fifth! The others sailed for two minutes. We sailed the longest. More sea for the same money.', 'KINAN', 'I feel like I won something.']];
   function fresh(o) {
-    o.dist = 0; o.v = 0; o.th = 0; o.om = 0; o.p = 0; o.pv = 0; o.win = -1; o.boom = 0.96; o.pry = -1; o.yaw = SEC[0].H; o.sec = 0; o.tk = null; o.F = BASE; o.up = 0; o.full = 0; o.rope = 1; o.heave = 0; o.pull = 0; o.ct = 0; o.hang = null; o.tip = null; o.pel = null; o.ruth = 0; o.catHelm = false; o.tea = 1; o.slide = 0; o.flatN = 0; o.flat = 1; o.jy = 0; o.jv = 0; o.bob = 0; o.help = 0; o.lazy = 0; o.dark = 0; o.eye = null; o.guide = null; o.said = {}; o.got = {}; o.sp = []; o.wind = []; o.grace = 0; o.wet = 0; o.place = 5; o.fin = 0; o.big = null; o.h = 0; o.duck = false; o.stat = { slam: 0, duck: 0, tip: 0, bath: 0, flat: 0, n: 0, got: 0 };
+    o.dist = 0; o.kept = false; o.v = 0; o.th = 0; o.om = 0; o.p = 0; o.pv = 0; o.win = -1; o.boom = 0.96; o.pry = -1; o.yaw = SEC[0].H; o.sec = 0; o.tk = null; o.F = BASE; o.up = 0; o.full = 0; o.rope = 1; o.heave = 0; o.pull = 0; o.ct = 0; o.hang = null; o.tip = null; o.pel = null; o.ruth = 0; o.catHelm = false; o.tea = 1; o.slide = 0; o.flatN = 0; o.flat = 1; o.jy = 0; o.jv = 0; o.bob = 0; o.help = 0; o.lazy = 0; o.dark = 0; o.eye = null; o.guide = null; o.said = {}; o.got = {}; o.sp = []; o.wind = []; o.grace = 0; o.wet = 0; o.place = 5; o.fin = 0; o.big = null; o.h = 0; o.duck = false; o.stat = { slam: 0, duck: 0, tip: 0, bath: 0, flat: 0, n: 0, got: 0 };
     o.r = FLEET.slice(1).map(function (F, i) { return { i: i + 1, d: [46, 34, 52, 24][i], v: 0, x: F.lane, h: 0, boom: 0.95, pry: -1, win: -1, p: 0, up: 0, full: 0, yaw: SEC[0].H, tk: 0, wave: 0, sec: 0, fin: 0, F: BASE }; });
   }
   function told(o, id) { if (o.said[id]) return false; o.said[id] = 1; return true; }
@@ -365,9 +380,9 @@
       K.bodies().forEach(function (b) { if (b.sl == null) b.sl = b.y0; b.y0 = o.on ? 9999 : b.sl; });   /* the sea of the race is painted: the real one steps aside, or its blue would lie over the boats that are near */
       tune(o, K);
     },
-    mid: function (o, K) { if (o.on) return scene(o, K); shoreSide(o, K); },
+    mid: function (o, K) { var under = hidden(o); if (!o.on || under) ready(o, K); if (under && o.wipe !== 58) return; if (o.on) return scene(o, K); shoreSide(o, K); },
     front: function (o, K) {
-      if (!o.on) return; var P = pen(K), cy = K.camY, g = K.ctx, t = K.t, i; g.save(); g.translate(0, cy); var wl = Math.round(WLW - cy + o.bob), cx = K.X(o.bx), lee = -o.win;
+      if (!o.on || hidden(o)) return; var P = pen(K), cy = K.camY, g = K.ctx, t = K.t, i; g.save(); g.translate(0, cy); var wl = Math.round(WLW - cy + o.bob), cx = K.X(o.bx), lee = -o.win;
       if (o.tk && o.b && Math.abs(o.boom) < 0.9) spar(P, o.B.X, o.B.Y, o.b, o.boom * 80, 43 - (1 - Math.abs(o.boom)) * 9, 1);
       /* white water along her side: the lower she lies, the more of it */
       var v = o.v, lean = clamp(o.th / 40, 0, 1); for (i = 0; i < 9; i++) { var a = (i / 9 + (o.dist * 0.05) % 0.111) , s = Math.sin(i * 3 + t / 5) * 1.5; P.R('rgba(255,255,255,.92)', cx - 33 + i * 7.4, wl + 1 + s * 0.4, 8, 2); P.R('rgba(178,246,236,.8)', cx - 30 + i * 7, wl + 3 + s * 0.6, 7, 2); if (lean > 0.2) P.R('rgba(255,255,255,.85)', cx + lee * (18 + i * 4.4), wl - lean * 9 + s + Math.abs(i - 4) * 0.8, 6, 3); void a; }
@@ -482,12 +497,20 @@
     o.om = 0; void easy;
   }
   /* the other four: they sail well, but not perfectly; before the last leg the sleeping wind brings everybody together */
+  /* the calm brings everybody together, but not all the way: who sailed well keeps a part of it, and who slept has somebody to catch.
+     One boat always waits within a shout, so the last leg is never sailed alone; keep: how far ahead of him each one lies in the calm; lo..hi: how far the last leg lets them go */
+  function keep(o, easy, hard) {
+    o.kept = true; var share = easy ? 0.2 : hard ? 0.8 : 0.6, best = null; o.r.forEach(function (r, i) { var g = r.d - o.dist; r.was = g; r.keep = clamp(g * share, -150, hard ? 230 : 170) + [6, -2, 10, 0][i]; if (!best || Math.abs(r.keep) < Math.abs(best.keep)) best = r; });
+    best.keep = clamp(best.keep, -70, 46); o.r.forEach(function (r, i) { r.lo = Math.min(-34 - i * 9, r.keep); r.lo2 = r === best ? -26 : r.i === 1 ? -44 : r.lo; r.hi = Math.max(70 - i * 12, r.keep + 14); });
+  }
   function others(o, K, easy, hard) {
-    var lane = [96, -104, 176, -184], w = clamp(K.W / 480, 0.9, 1.15), gone = o.st === 'go' || o.st === 'fin';
+    var lane = [96, -104, 176, -184], w = clamp(K.W / 480, 0.9, 1.15), gone = o.st === 'go' || o.st === 'fin', way = clamp((o.dist - CALM[1] - 60) / (FIN - CALM[1] - 60), 0, 1);
+    if (o.st === 'go' && !o.kept && o.dist > CALM[0] - 60) keep(o, easy, hard);
+    if (o.st === 'go' && o.kept && o.dist > CALM[1] + 74 && told(o, 'chase')) big(o, placeNow(o) === 1 ? 'STAY AHEAD!' : 'CATCH THEM!', '#ffe27a', 96);
     o.r.forEach(function (r, i) {
       var F = FLEET[r.i], gap = r.d - o.dist, calm = gone && o.dist > CALM[0] - 60 && o.dist < CALM[1] + 60, last = o.dist >= CALM[1] + 60, sk = F.v * (easy ? 0.84 : hard ? 1.02 : 1) + Math.sin(o.dist / 170 + r.i * 2) * 0.03, Fr = gone ? windAt(r.d) : 0.2, k; r.F += (Fr - r.F) * 0.06;
       if (!gone) { if (o.st === 'hoist') { r.up = Math.min(o.up > 0.6 ? 1 : 0.7, r.up + 0.0035); } r.v = 0; r.full = 0; }
-      else { r.up = Math.min(1, r.up + 0.012); r.full += (clamp(r.F * 1.25, 0, 1) - r.full) * 0.05; k = sk; if (!last) { if (gap > 210) k *= 0.8; else if (gap > 110) k *= 0.93; if (gap < -230) k *= 1.2; else if (gap < -110) k *= 1.07; } else if (gap < -240) k *= 1.1; var vt = ideal(r.F) * k; if (o.st === 'fin') vt *= r.fin ? 0.3 : 1; if (calm) vt = o.v + ([26, 14, 36, 22][i] - gap) * 0.012; else if (last && o.st === 'go') vt = clamp(vt, o.v + (-34 - i * 9 - gap) * 0.02, o.v + (70 - i * 12 - gap) * 0.02); if (o.tip && gap > 120) vt *= 0.35; if (o.dist > 3290 && o.dist < 3480 && r.i === 3) vt = o.v + (88 - gap) * 0.02; r.v += (vt - r.v) * 0.04; if (r.up >= 1) r.d += Math.max(0, r.v); if (r.d > FIN && !r.fin) r.fin = 1; }
+      else { r.up = Math.min(1, r.up + 0.012); r.full += (clamp(r.F * 1.25, 0, 1) - r.full) * 0.05; k = sk; if (!last) { if (gap > 210) k *= 0.8; else if (gap > 110) k *= 0.93; if (gap < -230) k *= 1.2; else if (gap < -110) k *= 1.07; } else if (gap < -240) k *= 1.1; var vt = ideal(r.F) * k; if (o.st === 'fin') vt *= r.fin ? 0.3 : 1; if (calm) vt = o.v + (r.keep - gap) * 0.012; else if (last && o.st === 'go') vt = clamp(vt, o.v + (r.lo + (r.lo2 - r.lo) * way - gap) * 0.02, o.v + (r.hi - gap) * 0.02); if (o.tip && gap > 120) vt *= 0.35; if (o.dist > 3290 && o.dist < 3480 && r.i === 3) vt = o.v + (88 - gap) * 0.02; r.v += (vt - r.v) * 0.04; if (r.up >= 1) r.d += Math.max(0, r.v); if (r.d > FIN && !r.fin) r.fin = 1; }
       var sec = secAt(r.d); if (sec !== r.sec) { r.sec = sec; r.tk = 1; } if (r.tk) { r.tk++; if (r.tk > 110) r.tk = 0; } var win = SEC[sec].win; r.yaw += clamp(SEC[sec].H - r.yaw, -5, 5); r.boom += (-win * 0.95 - r.boom) * 0.06; r.pry += (win - r.pry) * 0.05; r.win = win;
       var th = r.tk || !gone ? 0 : clamp((r.F - 0.34) * 0.16 + Math.sin(o.dist / 60 + r.i * 3) * 0.05 * (1 + r.i * 0.25), -0.12, 0.5); r.h += (-win * th - r.h) * 0.06; r.p += ((r.tk ? 0.1 : seat01(r.F)) - r.p) * 0.05;
       var X = lane[i] * w; if (calm || last) X = [122, -126, 236, -240][i] * w; if (o.dist > 3270 && o.dist < 3500 && r.i === 3) X = o.win * 62; r.x += (X - r.x) * 0.02; if (r.wave > 0) r.wave--; else if (gone && Math.abs(gap) < 90 && K.hash(Math.floor(o.dist / 200), r.i) % 5 === 0) r.wave = 90;
@@ -510,6 +533,7 @@
     if (o.big) { var b = o.big, a = Math.min(1, (b.n - b.t) / 8), s = 2 + (1 - a) * 1.4; K.ctx.globalAlpha = Math.min(1, b.t / 12); word(K, b.s, mx, (K.touch || W < 450 ? 54 : 50) - (s - 2) * 4, b.c, '', s); K.ctx.globalAlpha = 1; }
   }
   function cloth(K) { K.noise(0.9, { filter: 'bandpass', freq: 700, vol: 0.14 }); K.noise(0.3, { filter: 'highpass', freq: 2500, vol: 0.05, at: 0.1 }); }
+  function hidden(o) { return o.wipe > 31 && o.wipe < 61; }   /* the cloth lies over everything: nothing under it needs to be painted */
   function wipe(o, K) {
     var P = pen(K), W = K.W, t = o.wipe, a = t < 30 ? -140 + soft(t / 30) * (W + 380) : W + 400, b = t < 62 ? -500 : -240 + soft((t - 62) / 32) * (W + 520), H = K.H + 10, top = -340, S = ['#fffaf0', '#fbeed6', '#f4e2c4', '#fbeed6']; if (b > W + 200) return; var n = 9, i, sl = 130;
     /* slanting strips of cloth: plain rectangles, and the picture is pushed over */
