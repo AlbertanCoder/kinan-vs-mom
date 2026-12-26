@@ -36,7 +36,7 @@
   };
   const oval = (c, X, Y, a, b, ol) => {
     for (let y = -Math.ceil(b); y <= b; y++) { const u = 1 - (y / b) * (y / b); if (u <= 0) continue; const w = a * Math.sqrt(u); if (ol !== 0) row(ol || O, X - w - 1, X + w + 1, Math.round(Y + y)); }
-    if (ol !== 0) { row(ol || O, X - a * 0.4, X + a * 0.4, Math.round(Y - b - 1)); row(ol || O, X - a * 0.4, X + a * 0.4, Math.round(Y + b)); }
+    if (ol !== 0) { const e = Math.ceil(b) - 1; row(ol || O, X - a * 0.4, X + a * 0.4, Math.round(Y - e) - 1); row(ol || O, X - a * 0.4, X + a * 0.4, Math.round(Y + e) + 1); }   /* (one row past the last one, never two: no loose line) */
     for (let y = -Math.ceil(b); y <= b; y++) { const u = 1 - (y / b) * (y / b); if (u <= 0) continue; const w = a * Math.sqrt(u); if (typeof c === 'string') row(c, X - w, X + w, Math.round(Y + y)); else for (let x = Math.round(X - w); x < Math.round(X + w); x++) px(c(x, Math.round(Y + y)), x, Math.round(Y + y), 1, 1); }
   };
   /* a box of card: outline, light from the right, the left third in shade */
