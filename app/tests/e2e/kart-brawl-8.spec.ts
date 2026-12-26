@@ -28,8 +28,8 @@ test('sixteen tracks: three places of the rally are open for everybody, the othe
 
 test('four in a fight: whoever plays here is at least a sixth of the picture high, and in it', async ({ page }) => {
   await open(page); const r = await page.evaluate(() => { const k = (window as Any).__k11, out: number[][] = []; k.freeze(true); k.smash.start({ arena: 0, speed: 'fast', level: 'medium', players: ['kinan', 'mom', 'dad', 'shad'].map((who, i) => ({ who, cpu: i > 0 })) }); k.smash.autopilot(true);
-    for (let i = 0; i < 60 && k.smash.state().state !== 'over'; i++) { k.step(20, {}); k.kart.frameMs(1); const S = k.smash.state(), e = k.smash.eye(), f = S.fighters[0]; if (S.state === 'fight' && e && f.ko === 0) out.push([e.z, (f.y - e.top) * e.z, (f.x - e.left) * e.z]); } return out; });
-  expect(r.length).toBeGreaterThan(20); const z = r.map((q) => q[0]).sort((a, b) => a - b); expect(z[z.length >> 1]).toBeGreaterThan(1.35); for (const q of r) { expect(q[1]).toBeGreaterThan(-12); expect(q[2]).toBeGreaterThan(-5); }
+    for (let i = 0; i < 60 && k.smash.state().state !== 'over'; i++) { k.step(20, {}); k.kart.frameMs(1); const S = k.smash.state(), e = k.smash.eye(), f = S.fighters[0]; if (S.state === 'fight' && e && f.ko === 0) out.push([e.z, (f.y - e.top) * e.z, (f.x - e.left) * e.z, (176 - e.top) * e.z]); } return out; });
+  expect(r.length).toBeGreaterThan(20); const z = r.map((q) => q[0]).sort((a, b) => a - b); expect(z[z.length >> 1]).toBeGreaterThan(1.35); for (const q of r) { expect(q[1]).toBeGreaterThan(-12); expect(q[2]).toBeGreaterThan(-5); expect(q[3], 'the floor').toBeLessThan(340); }
 });
 
 test('on Easy, pressing the punch and nothing else does not win every fight', async ({ page }) => {

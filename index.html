@@ -45407,14 +45407,14 @@ function drawSmashSteps() {
 function smashEye(cam) {
   const S = smash, me = myFighter(), tall = VH > VW * 1.2;
   const snug = !L.sink && !tall && !S.practice; if (!(L.sink || tall || snug) || S.local2 || S.watch || !me || me.out) { S.eye = null; return cam; }   /* (the simple look needs it just as much: he was 23 dots high on a phone) */
-  const now = performance.now(), E = S.eye, dt = E ? now - E.now : 1e9, cut = dt > 250 || Math.abs(S.t - (E ? E.t : 0)) > 30, gone = me.ko > 0 || me.x < -999;
+  const now = performance.now(), E = S.eye, dt = E ? Math.max(now - E.now, (S.t - E.t) * 1000 / 60) : 1e9 /* (the fight's own time counts too: a program that plays step by step sees the same picture as a person) */, cut = dt > 250 || Math.abs(S.t - (E ? E.t : 0)) > 30, gone = me.ko > 0 || me.x < -999;
   let z = Math.max(cam.z, tall ? 1.45 : paperFor(S) ? 1.08 : 1.28), lo = 0, hi = 0;
   /* held sideways, and on a big screen (2026-12-26: four fighters, each a tenth of the picture high): close to him and whoever is nearest; the arrows show the others */
   if (snug && !gone) {
     const fs = S.fighters.filter((f) => f !== me && !(f.out || f.ko > 0 || f.x < -999)).map((f) => Math.hypot(f.x - me.x, (f.y - me.y) * 1.6)).sort((a, b) => a - b), far = fs.length ? fs.length === 1 ? fs[0] : Math.min(fs[1], fs[0] + 70) : 60;
-    z = clamp(W / (far + 150), 1.42, 1.75); if (!me.onGround) { const land = groundYAt(Math.floor((me.x + me.w / 2) / T), 0, me.y + me.h - 4, true); if (land <= GROUND * T) z = Math.min(z, Math.max(1.12, (PDECK * VH - PT - PB) * 0.8 / (land + 20 - me.y + 30))); }   /* in the air he sees where he will land */ 
+    z = clamp(W / (far + 150), 1.42, 1.75); z = Math.min(z, Math.max(0.98, (Math.min(0.96, PDECK) - 0.19) * VH / (GROUND * T + 34 - Math.min(me.y, GROUND * T - 40))));   /* and never so close that he or the floor drops out of it (closer alone cost the floor one second in five) */ 
     if (S.state === 'countdown') { const X = S.fighters.filter((f) => !f.out && f.x > -999).map((f) => f.x + f.w / 2); lo = Math.min(...X); hi = Math.max(...X); z = clamp(W / (hi - lo + (touchFirst() ? 150 : 90)), 1, 1.75); }   /* before it begins: everybody, and then he goes closer */
-    if (E && !cut) z = E.z + (z - E.z) * (1 - Math.exp(-dt / (z < E.z ? 420 : 900)));
+    if (E && !cut) z = E.z + (z - E.z) * (1 - Math.exp(-dt / (z < E.z ? 170 : 800)));
   }
   /* held upright (2026-12-25: they were small, with a wall over them, and a rival was often outside): as close as everybody still fits in, slowly, and the floor low, just over the buttons */
   if (tall && !gone) { const X = S.fighters.filter((f) => !(f.out || f.ko > 0 || f.x < -999) && (!L.sink || Math.abs(f.y - me.y) < 200)).map((f) => clamp(f.x + f.w / 2, AX() - 20, AX() + W + 20)); lo = Math.min(...X); hi = Math.max(...X); z = clamp(W / (hi - lo + 76), 1.36, L.sink ? 1.75 : 2.05); if (E && !cut) z = E.z + (z - E.z) * (1 - Math.exp(-dt / 700)); }
@@ -45426,12 +45426,13 @@ function smashEye(cam) {
     const go = near ? clamp((near.x - me.x) / 2, -W / z * 0.2, W / z * 0.2) : 0; left = clamp(mx + go - W / z / 2, AX() - (snug ? 68 : 40), Math.max(AX() - 40, AX() + W + (snug ? 68 : 40) - W / z));
     if ((tall || snug && hi > lo) && (hi - lo + 60) * z <= W) left = (lo + hi) / 2 - W / z / 2;
     if (L.sink) { top = feet - at(tall ? 0.63 : 0.66) + (near ? clamp((near.y - me.y) / 2, -24, 0) : 0); if (L.sink.y - feet < 190) top = Math.max(top, L.sink.y + 14 - at(tall ? 0.78 : 0.97)); }   /* the danger comes into view early */
-    top = Math.min(top, me.y - 24 - at(tall ? 0.24 : 0.3));
+    top = Math.min(top, me.y - 24 - at(tall ? 0.24 : snug ? 0.19 : 0.3));
   } else { z = cam.z; left = cam.left; top = cam.top; }   /* knocked out: he watches the whole stage until he is back */
   const k = cut ? 1 : 1 - Math.exp(-dt / 190);
   S.eye = E && k < 1 ? { left: E.left + (left - E.left) * k, top: E.top + (top - E.top) * k, z: tall ? z : E.z + (z - E.z) * k } : { left: left, top: top, z: z }; if (snug) S.eye.z = z; S.eye.now = now; S.eye.t = S.t;
   /* and however fast he jumps or falls, he is in it: under the bars and above the lower edge (2026-12-26: a leap up the brick tower was quicker than the picture) */
-  if (!gone) { const V = S.eye; V.top = Math.min(Math.max(V.top, me.y + me.h + 4 - at(0.97) * z / V.z), me.y - 6 + (PY - PT - PB) / V.z); }
+  if (!gone) { const V = S.eye; V.top = Math.min(Math.max(V.top, me.y + me.h + 4 - at(0.97) * z / V.z), me.y - 6 + (PY - PT - PB) / V.z);
+    if (snug) { const w = W / V.z; V.left = clamp(clamp(V.left, me.x + me.w + 22 - w, me.x - 22), AX() - 68, Math.max(AX() - 40, AX() + W + 68 - w)); } }   /* (and sideways: a weak phone that drops pictures must not lose him) */
   return S.eye;
 }
 function drawSmashNow() {
