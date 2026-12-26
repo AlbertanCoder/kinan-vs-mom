@@ -116,13 +116,15 @@ test('paper: your own fighter stands in front of everybody, and the floor keeps 
 test('one attack again and again does not win every fight on Medium: a computer remembers what hit it', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, out: Any = {}; let a = 11; Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    for (const who of ['kinan', 'shad']) { let wins = 0; for (let i = 0; i < 16; i++) { w.go({ arena: [5, 0, 3][i % 3], players: [{ who }, { who: ['mom', 'chenoa', who === 'shad' ? 'kinan' : 'shad', 'dad'][i % 4], cpu: true }] }); let tap = 0;
-      for (let t = 0; t < 60 * 150 && w.S().state === 'fight' && !w.F(0).out; t++) { const m = w.F(0), n = w.F(1), dx = n.x - m.x, near = Math.abs(dx) < 30 && Math.abs(n.y - m.y) < 24, o: Any = { left: dx < -14, right: dx > 14, up: false, down: false, jump: false, atk: false, shield: false };
-        if (!m.onGround && m.y > 165) { o.left = m.x > 312; o.right = m.x < 312; if (t % 20 === 0) o.jumpBuf = 8; } else if (n.y < m.y - 24 && t % 30 === 0) o.jumpBuf = 8;
-        if (who === 'shad') { if (tap > 0) { tap--; o.atk = tap > 0; o.left = o.right = false; } else if (near && t % 3 === 0) { tap = 26; o.atkBuf = 8; o.atk = true; } } else if (near && t % 8 === 0) o.atkBuf = 8;
+    /* the reviewer's player: walks up to him, does the one thing (Kinan the punch, Shad and Mom the big one, wound up a little), and comes back with the second jump and the leap */
+    for (const who of ['kinan', 'shad', 'mom']) { let wins = 0; for (let i = 0; i < 16; i++) { const arena = [5, 0, 3][i % 3]; w.go({ arena, players: [{ who }, { who: ['mom', 'shad', 'dad', 'chenoa', 'kinan'].filter((q) => q !== who)[i % 4], cpu: true }] }); let tap = 0, st = 0;
+      for (let t = 0; t < 45 * 200 && w.S().state === 'fight'; t++) { const f = w.F(0), q = w.F(1), dx = q.x - f.x, adx = Math.abs(dx), dy = q.y - f.y, o: Any = { left: false, right: false, up: false, down: false, jump: false, atk: false, shield: false }, on = arena === 5 ? [6, 20] : [5, 21];
+        if (!f.ko && !f.out) { if (!f.onGround && (f.x < (on[0] + 6) * 16 - 4 || f.x > (on[1] + 7) * 16 || f.y > 176)) { o[f.x < 312 ? 'right' : 'left'] = true; if (f.vy > 1 && t > tap) { tap = t + 14; if (!st) { o.jumpBuf = 8; st = 1; } else { o.up = true; o.fireBuf = 10; o.upT = 12; st = 0; } } }
+          else { st = 0; if (q.ko > 0 || q.out) { /* waits */ } else { if (dy < -26 && f.onGround && t > tap) { o.jumpBuf = 8; tap = t + 16; } if (who === 'kinan') { if (adx > 18) o[dx > 0 ? 'right' : 'left'] = true; else if (t > tap) { if (f.face !== (Math.sign(dx) || 1)) o[dx > 0 ? 'right' : 'left'] = true; o.atkBuf = 6; tap = t + 8; } }
+            else { if (adx > 34) o[dx > 0 ? 'right' : 'left'] = true; else if (t > tap && !f.move) { k.smash.tweak(0, { face: Math.sign(dx) || 1 }); o.atkBuf = 6; tap = t + 6; } o.atk = adx < 46 && f.charge < 14; } } } }
         k.smash.setInput(0, o); k.step(1, {}); }
       if (!w.F(0).out && w.F(1).out) wins++; } out[who] = wins; } return out; });
-  for (const who of ['kinan', 'shad']) expect(r[who], JSON.stringify(r)).toBeLessThanOrEqual(12);
+  expect(r.kinan, JSON.stringify(r)).toBeLessThan(12); expect(r.kinan + r.shad + r.mom, 'of 48 (before: 43)').toBeLessThan(39);
 });
 
 test('computers use what they have: a big one now and then, upwards at somebody above, the kick down only sometimes; and the floor stays in the picture', async ({ page }) => {
