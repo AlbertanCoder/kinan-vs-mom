@@ -32,6 +32,7 @@ V = {
     'GRANDPA': ('en-US-ChristopherNeural', '-15%', '-14Hz', None),
     'GRANDMA (EDMONTON)': ('en-US-AvaNeural', '-10%', '-22Hz', None),
     'GRANDMA (ONION LAKE)': ('en-US-MichelleNeural', '-16%', '-30Hz', None),
+    'GRANDMA': ('en-US-MichelleNeural', '-16%', '-30Hz', None),   # The Last Lap: the same grandmother
     'MILO': ('en-US-AnaNeural', '+6%', '-8Hz', None), 'AIDEN': ('en-CA-LiamNeural', '+10%', '+45Hz', None),
     'DRIZZLE': ('en-US-BrianNeural', '-10%', '+0Hz', 'echo'),
     'THE RACCOON KING': ('en-US-RogerNeural', '+6%', '+30Hz', None),

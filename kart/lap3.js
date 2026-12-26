@@ -230,4 +230,5 @@ R[10].over = (K, x, p, W, H, solid) => {
   if (!solid) for (let k = 0; k < 60; k++) { x.fillStyle = 'rgba(255,255,255,.8)'; x.fillRect((k * 83.1 + Math.sin(K.t * 0.02 + k) * 14 + K.t * 0.4) % W, (k * 47.3 + K.t * (1 + k % 3 * 0.5)) % H, 1.6 + k % 2, 1.6 + k % 2); }
   if (K.snow > 0) { const a = Math.min(1, K.snow / 60); x.save(); x.globalAlpha = a * 0.92; for (let k = 0; k < 26; k++) { const s = k % 2 ? 1 : -1, u = (190 - K.snow) * 0.5; OV(x, k % 3 ? '#ffffff' : '#dcecf8', W / 2 + s * W * (0.5 - (k * 0.37 % 1) * 0.12), (k / 26) * H + u, W * (0.05 + k % 4 * 0.014), H * 0.07); } x.restore(); }
 };
+Object.assign(X, { art: { slug, coon, octo, wiz, tall }, glide });   /* chapter 4 borrows these */
 };

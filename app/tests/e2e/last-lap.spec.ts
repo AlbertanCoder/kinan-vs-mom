@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-/* The Last Lap, chapters 1 to 3 (kart/lap.js, lap2.js, lap3.js): Robin's garage, ten races, coins, parts, paint, cars, and what is kept.
+/* The Last Lap, chapters 1 to 4 (kart/lap.js, lap2.js to lap4.js): Robin's garage, twelve races, coins, parts, paint, cars, and what is kept.
    The flat look (no 3D in the test browsers), so every engine can run it. */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`, KEY = 'kinan-remaster-v1';
 test.setTimeout(150000);
@@ -177,4 +177,33 @@ test('everybody who says something has a face, and a tap on RACE! does not swall
   const errs: string[] = []; page.on('pageerror', (e) => errs.push(e.message)); await garage(page, { ...CH2, seen: { ...CH2.seen, three: 1 }, race: { ...WON6, 7: WON, 8: WON, 9: WON }, next: 'after9' });
   expect(await page.evaluate(() => { const M = (window as any).M; return [...new Set(Object.values(M.LINES).map((d: any) => d[0]))].filter((w) => !M.face(w)); })).toEqual([]);
   await expect(page.locator('.lapbub')).toContainText('Annie'); await page.locator('#lapGo').click(); await expect(page.locator('.lapbub')).toContainText('Santa Claws'); expect(await page.evaluate(() => (window as any).__k11.kart.state())).toBeNull(); expect(errs).toEqual([]);
+});
+
+/* ---- chapter 4 ---- */
+const WON10 = { ...WON6, 7: WON, 8: WON, 9: WON, 10: WON }, CH3 = { ...CH2, seen: { ...CH2.seen, three: 1, lap3: 1 }, race: WON10 };
+test('chapter 4 opens after race 10', async ({ page }) => {
+  await garage(page, CH3); await hush(page); await page.locator('[data-ch="4"]').click().catch(() => {}); await expect(page.locator('[data-n="11"]')).toBeEnabled(); await expect(page.locator('[data-n="12"]')).toBeDisabled();
+});
+
+/* as fast as it goes, one step at a time */
+const run = (page: Page, n: number, how: string) => page.evaluate(async ([n, how]) => {
+  const w = window as any, K = w.__k11, saw: Record<string, number> = {}; K.freeze(true); w.M.go(n); w.__kartAuto = true; for (const j of [1, 2, 3, 4]) K.kart.tweak(j, how === 'last' ? { skill: 1, top: 6 } : { skill: 0.3, top: 0.5 });
+  for (let g = 0; g < 26000 && K.kart.state(); g++) { const R = K.kart.raw(); if (R) { if (R.quit) { saw['quit ' + R.quit.ph] = 1; saw.help = Math.max(saw.help || 0, R.quit.H); if (how === 'nobody taps') w.__kartAuto = false; } if (R.itemNote && R.itemNote.t > 0) saw['said ' + R.itemNote.id] = 1; if (R.pass && R.pass.every((q: number) => q)) saw.pass = 1; saw.stamps = Math.max(saw.stamps || 0, (R.pass || []).reduce((a: number, b: number) => a + b, 0)); for (const m of R.movers || []) saw[m.kind] = 1; } K.step(1, {}); if (g % 400 === 0) await new Promise((r) => setTimeout(r)); } K.freeze(false); return saw; }, [n, how] as [number, string]);
+
+test('race 11 goes round the world, and the passport gets its stamps', async ({ page }) => {
+  const errs: string[] = []; page.on('pageerror', (e) => errs.push(e.message)); await garage(page, { ...CH3, seen: { ...CH3.seen, four: 1 } }); const saw = await run(page, 11, ''); for (const k of ['laprick', 'lapmango', 'lapblow', 'lapdaru', 'lappinat', 'lapcact', 'lapbag', 'lapcoo']) expect(saw[k], k).toBe(1); expect(saw.stamps).toBeGreaterThan(1);
+  await expect(page.locator('#lapPay')).toBeVisible(); expect(await page.evaluate(() => (window as any).M.S().race[11].ok)).toBe(1); expect(errs).toEqual([]);
+});
+
+/* the engine quits a stone's throw before the line. Whatever happened in the race, everybody gets there: the fast one, the last one, and one who never taps */
+for (const how of ['first', 'last', 'nobody taps']) test(`the Last Lap ends together (${how})`, async ({ page }) => {
+  const errs: string[] = []; page.on('pageerror', (e) => errs.push(e.message)); await garage(page, { ...CH3, seen: { ...CH3.seen, four: 1 }, race: { ...WON10, 11: WON } }); const saw = await run(page, 12, how);
+  for (const k of ['roll', 'quiet', 'dust', 'helm', 'push', 'over']) expect(saw['quit ' + k], k + ' in ' + JSON.stringify(saw)).toBe(1); for (const k of ['x1', 'x3', 'x4', 'h_dad']) expect(saw['said ' + k], k).toBe(1); expect(saw.help).toBeGreaterThan(11);
+  expect(await page.evaluate(() => { const s = (window as any).M.S(); return [s.race[12].ok, document.documentElement.classList.contains('lapscene')]; })).toEqual([1, false]);
+  await expect(page.locator('.lapbub')).toBeVisible(); const said: string[] = []; for (let k = 0; k < 24; k++) { const b = page.locator('#lapSay:not([hidden]) .lapbub'); if (!(await b.count())) break; said.push(await b.innerText()); await b.click({ timeout: 4000 }).catch(() => {}); }
+  expect(said.join(' ')).toContain('I just needed help'); await expect(page.locator('.lapmap')).toContainText('THE END'); await page.locator('.lapmap .btn').click(); expect(await page.evaluate(() => [(window as any).M.S().next, (window as any).M.S().seen.lap4])).toEqual(['', 1]); expect(errs).toEqual([]);
+});
+
+test('who the Dust Devil is stays a secret until the last race', async ({ page }) => {
+  await garage(page, CH3); const text = await page.evaluate(() => { const M = (window as any).M; return JSON.stringify([6, 7, 8, 9, 10, 11].map((n) => M.RACES[n]).map((r: any) => r && [r.name, r.what, r.place])); }); expect(text).not.toContain('Grandma'); await hush(page); expect(await page.locator('#lapBody').innerText()).not.toContain('Grandma');
 });
