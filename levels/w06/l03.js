@@ -44,6 +44,7 @@
 KinanLevels.register({
   id: '6-3', world: 6, slot: 3, kind: 'level',
   name: 'THE HOODOO TRAIL',
+  flags: [[221, 9]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26) */
   theme: 62,   /* the Badlands Fossil Dig: an orange sky, striped brown hills, sandy tops */
   cols: 297,
   heights: [

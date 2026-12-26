@@ -54,6 +54,7 @@
 KinanLevels.register({
   id: '7-8', world: 7, slot: 10, kind: 'level',
   name: 'THE SKYTRAIN',
+  flags: [[297, 8]],   /* a second checkpoint (2026-12-26) */
   theme: 48,   /* the SkyTrain: the city rushing past below, another train going by, rain */
   cols: 351,
   /* THE MOVING TRAIN (wired 2026-10-28): the city rushes past behind (the backdrop scrolls fast all the time, with

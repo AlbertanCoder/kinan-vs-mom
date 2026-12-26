@@ -42,6 +42,7 @@
 KinanLevels.register({
   id: '6-8', world: 6, slot: 10, kind: 'level',
   name: 'BADLANDS AT SUNSET',
+  flags: [[162, 10], [215, 10], [268, 11]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26) */
   theme: 66,   /* the Alpha T-Rex Nest: a sunset sky over warm red-brown hills */
   cols: 324,
   heights: [

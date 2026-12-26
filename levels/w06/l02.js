@@ -46,6 +46,7 @@
 KinanLevels.register({
   id: '6-2', world: 6, slot: 2, kind: 'level',
   name: 'THE WORLD\'S LARGEST DINOSAUR',
+  flags: [[188, 9]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26) */
   theme: 37,   /* the Dinosaur Zoo: a green park under a blue sky, big leaves, warm dirt */
   cols: 297,
   heights: [

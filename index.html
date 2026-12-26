@@ -4697,7 +4697,7 @@ function playLevel(idOrDef) {
 /* (2026-12-25, the Inspector: "leaving mid-level loses the checkpoint": Worlds 1 to 15 keep their flag the same way, in a place of their own, so a visit to
    Christmas never costs him the one or the other) */
 const flagKey = (id) => (isXmas(id) ? 'xflag' : 'wflag');
-const xFlagSpot = (F) => { if (!L.s2) return !!(L.checkpoint && Math.abs(L.checkpoint.x - F.x) < 2 || L.fun && L.fun.flags.some((q) => Math.abs(q.x - F.x) < 2) || L.arena && L.arena.cp && Math.abs(L.arena.cp.x - F.x) < 2); const c = L.s2.cps.find((q) => Math.abs(q.x - F.x) < 2), r = (L.s2.pz || []).find((R) => Math.abs(R.c0 * T + PZ_COLS * T - 40 - F.x) < 2), a = L.arena && L.arena.cp && L.arena.cp.x < L.arena.gateL * T && Math.abs(L.arena.cp.x - F.x) < 2; return !!(c || r || a); };   /* (a: the flag in front of the boss's door) */
+const xFlagSpot = (F) => { const f = !!(L.checkpoint && Math.abs(L.checkpoint.x - F.x) < 2 || L.fun && L.fun.flags.some((q) => Math.abs(q.x - F.x) < 2)); if (f || !L.s2) return f || !!(L.arena && L.arena.cp && Math.abs(L.arena.cp.x - F.x) < 2); const c = L.s2.cps.find((q) => Math.abs(q.x - F.x) < 2), r = (L.s2.pz || []).find((R) => Math.abs(R.c0 * T + PZ_COLS * T - 40 - F.x) < 2), a = L.arena && L.arena.cp && L.arena.cp.x < L.arena.gateL * T && Math.abs(L.arena.cp.x - F.x) < 2; return !!(c || r || a); };   /* (a: the flag in front of the boss's door) */
 function xFlagKeep() {
   if (!cpHit || !L.authored || L.mine || L.cleared || P.dead || spawn.x < 8 * T || !(isXmas(L.levelId) || /^\d+-/.test(L.levelId || '')) || KinanLevels.isLab && KinanLevels.isLab(L.levelId)) return;
   const key = Math.round(spawn.x) + '_' + Math.round(spawn.y); if (L.xKept === key) return; L.xKept = key;
@@ -50162,7 +50162,7 @@ window.__k11 = window.__k11DevOnly() ? {
     finalWorld: L ? (LV[L.i].finalWorld || 0) : 0, pending: progress.pendingCutscene || null }),
   /* everybody's front and back, big, side by side (pictures and tests); and how somebody is drawn right now */
   wflag: () => progress.wflag || null, levelId: () => (L ? L.levelId : null), winLevel: () => { levelClear(); return L.cleared; },
-  flagSpots: () => { const o = []; if (!L.s2) { if (L.checkpoint) o.push([L.checkpoint.x, (L.checkpoint.ty - 1) * T]); } else for (const c of L.s2.cps) if (c.x >= 8 * T) o.push([c.x, c.y - P.h]); if (L.arena && L.arena.cp && L.arena.cp.x < L.arena.gateL * T) o.push([L.arena.cp.x, (L.arena.cp.ty - 1) * T]); return o; },   /* (where a flag can be kept) */
+  flagSpots: () => { const o = []; if (L.checkpoint) o.push([L.checkpoint.x, (L.checkpoint.ty - 1) * T]); if (L.s2) for (const c of L.s2.cps) if (c.x >= 8 * T) o.push([c.x, c.y - P.h]); if (L.arena && L.arena.cp && L.arena.cp.x < L.arena.gateL * T) o.push([L.arena.cp.x, (L.arena.cp.ty - 1) * T]); return o; },   /* (where a flag can be kept) */
   xflag: (f) => { if (f !== undefined) { if (f) progress.xflag = f; else delete progress.xflag; } return progress.xflag || null; }, xflagBack: (id) => xFlagBack(id),   /* the flag that is kept */
   talker: () => { xTalkAt = -1; return xTalker(); },
   alive: (cv2, z) => {   /* every face as it is, eyes shut, talking, and the four steps, front and back */

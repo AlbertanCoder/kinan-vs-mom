@@ -60,7 +60,7 @@ KinanLevels.register({
     /* the rest of the avenue (189-296) */
     [196, 10, 205, 11], [210, 10, 219, 11]],
   fakeWall: [145, 146],     /* the cafe awning (rows 8-10, open underneath): the golden candle block is in its bottom row */
-  flags: [[256, 11]],
+  flags: [[190, 11], [256, 11]],
   play: [
     ['pans', 197, 7, {at: [0, 2, 4, 6, 14, 16, 18, 20]}],
     ['lights', 229, 12, {w: 24, word: 'BROADWAY'}]

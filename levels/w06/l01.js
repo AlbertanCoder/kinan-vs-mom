@@ -46,6 +46,7 @@
 KinanLevels.register({
   id: '6-1', world: 6, slot: 1, kind: 'level',
   name: 'INTO THE VALLEY',
+  flags: [[188, 11]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26) */
   theme: 11,   /* the Highway at Dawn: a purple-orange dawn sky over the prairie, brown ground */
   cols: 297,
   heights: [
