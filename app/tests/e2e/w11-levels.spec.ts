@@ -552,9 +552,9 @@ test.describe('World 11 · the twists', () => {
       return { n, rises, cols, top, rest, atTop, warnRuns: warnRuns.slice(0, 2), first, second, shaft, b0, far, found, dx: Math.round(px - bx), by: w().baby.y, falls: k.levelInfo().falls || 0, skins: k.twistInfo().skins.filter((s) => s[0] === 'lavarock').length };
     })()`) as { n: number; rises: number[]; cols: number[]; top: number; rest: number; atTop: number; warnRuns: number[]; first: { high: number; topY: number; riding: number; endX: number; endY: number; onGround: boolean; falls: number }; second: { high: number; topY: number; riding: number; endX: number; endY: number; onGround: boolean; falls: number }; shaft: { y: number; hurt: number; falls: number }; b0: { x: number; y: number; got: boolean }; far: boolean; found: boolean; dx: number; by: number; falls: number; skins: number };
     console.log('11-4 vents and the baby: ' + JSON.stringify(r));
-    expect(r.n, 'four vent lifts').toBe(4);
-    expect(r.rises, 'five, six, five and five tiles').toEqual([5, 6, 5, 5]);
-    expect(r.cols, 'where the shafts are').toEqual([56, 100, 150, 205]);
+    expect(r.n, 'three vent lifts beside cliffs, and the three of the test in the lava (2026-12-25)').toBe(6);
+    expect(r.rises, 'five, six, five tiles, and five each in the test').toEqual([5, 6, 5, 5, 5, 5]);
+    expect(r.cols, 'where the shafts are').toEqual([56, 100, 150, 195, 200, 205]);
     expect(r.rest, 'at rest the cloud is flush with the floor').toBe(192);
     expect(r.top, 'it puffs up five tiles').toBeCloseTo(112, 0);
     expect(r.atTop, 'and holds for two seconds').toBeGreaterThanOrEqual(110);
@@ -763,7 +763,7 @@ test.describe('World 11 · the twists', () => {
       return { stamps, tricks, lowRise, plainRise, iceRatio, plainRatio, slimeRatio, beltA, beltB, escUp, bobs, boatSpan, riding, memory: memory.map((t) => [t[0], t[2]]), consoleSkin: consoleSkin.map((s) => s.slice(1)), n: def.cols, falls: k.levelInfo().falls || 0 };
     })()`) as { stamps: string[]; tricks: Record<string, boolean>; lowRise: number; plainRise: number; iceRatio: number; plainRatio: number; slimeRatio: number; beltA: { dx: number; dy: number }; beltB: { dx: number; dy: number }; escUp: { dx: number; dy: number }; bobs: number; boatSpan: number; riding: number; memory: [number, string][]; consoleSkin: number[][]; n: number; falls: number };
     console.log('11-7 rooms: ' + JSON.stringify(r));
-    expect(r.stamps, 'the rooms in order, each with its rubber stamp').toEqual(['THE VAULT', 'HOME', 'SCHOOL', 'OILFIELD', 'EDMONTON', 'STAMPEDE', 'DRUMHELLER', 'VANCOUVER', 'TORONTO', 'MONTREAL', 'NIAGARA']);
+    expect(r.stamps, 'the rooms in order, each with its rubber stamp').toEqual(['THE VAULT', 'HOME', 'SCHOOL', 'OILFIELD', 'EDMONTON', 'STAMPEDE', 'DRUMHELLER', 'VANCOUVER', 'TORONTO', 'MONTREAL', 'NIAGARA', 'NEXT SAVE']);   /* NEXT SAVE (2026-12-25): the level's one real test, a rail and a rope over Glitchy's goo */
     for (const [name, ok] of Object.entries(r.tricks)) expect(ok, `${name} is in its own room`).toBe(true);
     expect(r.lowRise, 'light gravity (Drumheller): a jump rises much higher').toBeGreaterThan(r.plainRise * 1.4);
     expect(r.iceRatio, 'the rink: Kinan slides on after letting go').toBeGreaterThan(0.5);

@@ -82,9 +82,10 @@ class Act:
             self.secrets.append({'kind': 'hidden', 'col': hc, 'row': 8, 'prize': 'heart+candles', 'glint240': True})
         self.c += n
     @beat
-    def gap(self, w=3):
+    def gap(self, w=3, soft=False):
+        # soft (2026-12-25, a reviewer: World 12 was a wall): a first goo gap to practise on; a miss puts him back on the bank, no heart
         w = min(5, w + (self.L.tier >= 0.45) + (self.L.tier >= 0.8))   # wider later on (he clears 6)
-        x = self.c; self.hazards.append([x, 13, x + w - 1, 14]); self.arc(x, w, 8); self.c += w
+        x = self.c; self.hazards.append([x, 13, x + w - 1, 14] + (['soft'] if soft else [])); self.arc(x, w, 8); self.c += w
     @beat
     def stairs(self):
         x = self.c; self.g(x, x + 10)

@@ -19,7 +19,7 @@
      (the minute hand and a slow hour hand) turns over flat floor, never a pit.
      Act 1 teaches it (3/3 pits with slow hands, THE HEDGE, THE HANGING
      CLOCK, THE HILL); act 2 twists it (3/4 pits, THE GREAT CLOCK with its
-     two hands, 4); act 3 tests it (the checkpoint, 5/5/4 pits, faster hands).
+     two hands, 4); act 3 tests it (the checkpoint, 5/13/4 pits, faster hands).
    Acts (thirds): 0-89 teach (3, the garden and its hedge, 3, THE HILL with the
      hanging clock) · 90-179 twist (3, 4, THE GREAT CLOCK, 4) · 180-269 test (the
      checkpoint, 5, 5, 4, the last garden).
@@ -32,9 +32,9 @@
      floating ledge when it comes level (hat, 133,3).
    Bonus spots (never needed): KICK BOARDS seal three garden sheds (c116-120,
      c198-202, c248-252; 3 candles each; Chenoa says so); SLAM SPOTS:
-     cracked boards at c56-58 and c226-228 over pockets of candles (solid
+     cracked boards at c56-58 and c230-232 over pockets of candles (solid
      floor underneath).
-   Gaps: act 1 3/3 · act 2 3/4/4 · act 3 5/5/4. A full-run jump off the hedge,
+   Gaps: act 1 3/3 · act 2 3/4/4 · act 3 5, the test, 4. A full-run jump off the hedge,
      the sheds and the floating ledge comes down on floor
      (w10-levels.spec.ts checks it). No gift or block stands in a shed roof's
      landing, and the ledge's right edge is clear of the minute hand's path.
@@ -43,6 +43,10 @@
    Jokes: Dad on thyme and tick-lips (the wheeze, Mom laughs, a walk-off); Annie's
      "Shabash!".
    ENGINE REQUESTS: none.
+   THE TEST (2026-12-25): HAND TO HAND (S9, 213-228): a pit of 13 with
+     two clocks in it. The first hand carries him over to the middle; there
+     the second hand is just coming up: change over at the right moment, or
+     the first takes him down with it. A flag right before it (c211).
    ============================================================ */
 (function () {
   const H = [], C = [];
@@ -72,8 +76,8 @@
   at(172); flat(192, 18);        /*     172-189 the checkpoint (c176) before the test */
   at(190); gap(5);               /* S8  190-194 a 5 pit: clock H6 (act 3) */
   at(195); flat(192, 20);        /*     195-214 a garden shed (c198-202) */
-  at(215); gap(5);               /*     215-219 a 5 pit: clock H7 */
-  at(220); flat(192, 16);        /* S9  220-235 (cracked boards c226-228) */
+  at(215); gap(13);              /*     215-227 a 13 pit: HAND TO HAND, clocks H7 and H9 (the level's one real test) */
+  at(228); flat(192, 8);         /* S9  228-235 (cracked boards c230-232) */
   at(236); gap(4);               /*     236-239 a 4 pit: clock H8 */
   at(240); flat(192, 30);        /* S10 240-269 the last garden (shed c248-252), the gift row, the goal */
 
@@ -83,8 +87,8 @@
   gl(98, 107); arc(108, 113, 11, 3);                                                                                  /* S5 */
   gl(114, 115); row(116, 120, 8); C.push([117, 11], [118, 11], [119, 11]); gl(121, 131); C.push([133, 3], [135, 3]);   /* the first garden shed; the floating ledge */
   gl(136, 147); gl(148, 166); arc(167, 172, 11, 3);                                                                   /* the great clock's floor, the 4 pit */
-  gl(173, 188); arc(189, 195, 11, 4); gl(196, 197); row(198, 202, 8); C.push([199, 11], [200, 11], [201, 11]); gl(203, 213); arc(214, 220, 11, 4);   /* S7-S9 */
-  gl(221, 225); C.push([226, 13], [227, 13], [228, 13]); gl(229, 234); arc(235, 240, 11, 3);                          /* S9 */
+  gl(173, 188); arc(189, 195, 11, 4); gl(196, 197); row(198, 202, 8); C.push([199, 11], [200, 11], [201, 11]); gl(203, 213); arc(214, 220, 9, 3); arc(222, 228, 9, 3);   /* S7-S9 */
+  gl(229, 229); C.push([230, 13], [231, 13], [232, 13]); gl(233, 234); arc(235, 240, 11, 3);                          /* S9 */
   gl(241, 247); row(248, 252, 8); C.push([249, 11], [250, 11], [251, 11]); gl(253, 254); gl(255, 259, 2); gl(260, 265);   /* S10 */
 
   KinanLevels.register({
@@ -103,10 +107,11 @@
       [110, 13, [2.7], 700, 300, 2, 'minute'],   /* H4  S5 the 4 pit c109-112 */
       [169, 13, [2.7], 660, 120, 2, 'minute'],   /* H5  S7 the 4 pit c168-171 */
       [192, 13, [3.4], 600, 20, 3, 'minute'],    /* H6  S8 the 5 pit c190-194 */
-      [217, 13, [3.4], 560, 200, 3, 'minute'],   /* H7  S9 the 5 pit c215-219 */
+      [217, 11, [3], 600, 200, 3, 'minute'],   /* H7  S9 the 13 pit c215-227: the first hand */
       [237, 13, [2.7], 580, 330, 2, 'minute'],   /* H8  S9 the 4 pit c236-239 */
       [140, 6, [4], 660, 270, 2, 'minute'],      /* THE GREAT CLOCK, S5: the minute hand (it dips to 2 tiles over the floor, and passes the floating ledge at 10:30) */
-      [140, 6, [2.2], 1320, 90, 2, 'hour']       /* the hour hand: slow, short */
+      [140, 6, [2.2], 1320, 90, 2, 'hour'],      /* the hour hand: slow, short */
+      [225, 11, [3], 600, 20, 3, 'minute']     /* H9  S9 the test's second hand: it comes up in the middle just as the first gets there */
     ],
     skins: [
       ['hedge', 30, 8, 33, 11],                                    /* THE HEDGE (visible secret) */
@@ -122,11 +127,11 @@
       [132, 4, 135, 5]      /* S5 THE FLOATING LEDGE (bottom y=96; right edge x=2176, clear of the minute hand) */
     ],
     open: [
-      [56, 13, 58, 13], [226, 13, 228, 13],   /* SLAM SPOTS: the pockets under the cracked boards, solid floor under them */
+      [56, 13, 58, 13], [230, 13, 232, 13],   /* SLAM SPOTS: the pockets under the cracked boards, solid floor under them */
       [117, 11, 119, 11], [199, 11, 201, 11], [249, 11, 251, 11]   /* the sheds' closets, sealed by a kick board */
     ],
     tiles: {
-      crack: [[56, 12], [57, 12], [58, 12], [226, 12], [227, 12], [228, 12]],
+      crack: [[56, 12], [57, 12], [58, 12], [230, 12], [231, 12], [232, 12]],
       board: [[120, 11], [202, 11], [252, 11]],   /* KICK SPOTS (bonus) */
       gift: [
         [6, 8],              /* S1 */
@@ -142,7 +147,7 @@
         [150, 8], [158, 8],  /* S6 past the great clock */
         [176, 8],            /* S7 */
         [212, 8],            /* S9, clear of the shed roof's landing (a jump off it comes down around c203-211) */
-        [231, 8],            /* S9 */
+        [234, 8],            /* S9 */
         [250, 5],            /* S10 over the last shed's roof */
         [256, 8, 'heart'], [258, 8, 'cake']   /* S10 the gift row */
       ],
@@ -158,8 +163,8 @@
       [114, 11, 'slug'], [125, 11, 'mallwalker'],     /* S5 */
       [150, 11, 'slug'], [158, 11, 'puddlefrog'], [162, 5, 'mosquito'],   /* S6 */
       [176, 11, 'mallwalker'], [184, 11, 'slug'],     /* S7 */
-      [196, 11, 'puddlefrog'], [210, 11, 'slug'],     /* S8 */
-      [224, 11, 'mallwalker'], [231, 11, 'slug'],     /* S9 */
+      [196, 11, 'puddlefrog'], [205, 11, 'slug'],     /* S8 (none by the flag: he stands there and looks) */
+      [233, 11, 'slug'],     /* S9 */
       [244, 11, 'mallwalker'], [256, 11, 'slug'], [262, 11, 'puddlefrog']   /* S10 */
     ],
     candles: C,
@@ -170,6 +175,8 @@
     ],
     goldenCandle: { col: 73, row: 7 },
     checkpoint: { col: 176, row: 11 },
+    flags: [[211, 11]],   /* a flag right before the test */
+    trial: { from: 213, to: 228 },
     spawn: { col: 2, row: 11 },
     goal: { col: 266, row: 11 },   /* the garden's far gate */
     talk: [
