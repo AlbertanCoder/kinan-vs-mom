@@ -138,7 +138,7 @@ test.describe('M4b levels as files — every registered level builds and plays',
       const atClear = k.levelInfo();
       const lap = k.step(60, { right: true, fire: true });   /* play continues: Kinan still moves */
       const midLap = k.levelInfo();
-      k.step(70, { right: true, fire: true });
+      k.step(120, { right: true, fire: true });
       const after = k.levelInfo();
       mo.disconnect();
       return { f, atClear, moved: lap[lap.length - 1].x > lap[0].x, midLap, after, dlg: w.__dlg };
@@ -148,7 +148,7 @@ test.describe('M4b levels as files — every registered level builds and plays',
     expect(r.atClear.screen).toBe(false);   /* no results screen */
     expect(r.moved).toBe(true);             /* non-blocking */
     expect(r.midLap.returned).toBe(false);
-    expect(r.after.returned).toBe(true);    /* 120 frames later: back to the map */
+    expect(r.after.returned).toBe(true);    /* 170 frames after the goal (2.8 s, 2026-12-26: its card has up to three lines): back to the map */
     expect(r.after.screen).toBe(true);
     expect(r.dlg).toBe(0);
     /* 2026-10-27: the overworld map replaced the title-screen stub */
