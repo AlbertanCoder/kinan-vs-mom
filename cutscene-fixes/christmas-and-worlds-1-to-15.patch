@@ -1,0 +1,104 @@
+diff --git a/index.html b/index.html
+index e5de58e..3da4947 100644
+--- a/index.html
++++ b/index.html
+@@ -5751,14 +5751,20 @@ function cutSay(id) {
+   return ms;
+ }
+ /* the escape's lines, one after another; each one heard to the end counts as heard */
+-function cutQueue(ids) { Cut.q = ids.slice(); cutNextLine(); }
++/* 2026-12-26: on slow internet a line of a scene only began to load when its moment came, so it started late and the next one cut off its last words. Now a scene's
++   recordings are fetched when it starts, and a line that still began late is heard to its end (4 seconds more at most) */
++const cutWarm = (ids) => VO.warm(ids.map((id) => lineClip(cutLine(id))));
++const cutTalking = (id) => !!id && VO.busy(lineClip(cutLine(id)));
++function cutQueue(ids) { Cut.q = ids.slice(); cutWarm(ids); cutNextLine(); }
+ function cutNextLine() {
+   clearTimeout(Cut.qTimer);
+   const id = Cut.q.shift();
+   Cut.qCur = id || null;
+   if (!id) return;
+   const ms = cutSay(id);
+-  Cut.qTimer = setTimeout(() => { cutHeard(id); save(); cutNextLine(); }, ms + Math.round(250 / Cut.speed));
++  let more = 0;
++  const next = () => { if (Cut.speed === 1 && cutTalking(id) && more++ < 16) { Cut.qTimer = setTimeout(next, 250); return; } cutHeard(id); save(); cutNextLine(); };
++  Cut.qTimer = setTimeout(next, ms + Math.round(250 / Cut.speed));
+ }
+ function cutBegin(mode) {
+   Cut.on = true; Cut.mode = mode; Cut.log = []; Cut.q = []; Cut.qCur = null; Cut.finishing = false; Cut.notice = null;
+@@ -5783,7 +5789,7 @@ function cutStop(hush) {
+ function cutIntro(o) {
+   o = o || {};
+   if (Cut.on) cutStop(true);
+-  Story.stop();
++  Story.stop(); VO.stop();
+   Music.stop();
+   Cut.replay = !!o.replay; Cut.back = o.back || null;
+   if (!Cut.replay) {   /* said once: a reload in the middle never starts it again (the menu replays it) */
+@@ -5791,7 +5797,7 @@ function cutIntro(o) {
+     CUT_COVERS.forEach(cutHeard);
+     save();
+   }
+-  cutBegin('intro');
++  cutBegin('intro'); cutWarm(CUT_ROOM.map((b) => b[1]).concat(['gen_kinan_24', 'w01_kinan_20']));
+   Cut.phase = 'room';
+   let at = 0;
+   Cut.beats = CUT_ROOM.map(([name, id, min]) => { const b = { name, id, at, dur: Math.max(min, id ? cutMs(id) + 300 : 0) }; at += b.dur; return b; });
+@@ -5937,6 +5943,8 @@ function cutSkip() {
+ function cutFinish(skipped) {
+   if (!Cut.on) return;
+   const wait = skipped ? 0 : Cut.subUntil - performance.now();
++  if (!skipped && wait <= 60 && !Cut.finishing && Cut.speed === 1 && cutTalking(Cut.qCur || Cut.log[Cut.log.length - 1]) && (Cut.finN = (Cut.finN || 0) + 1) < 16) { Cut.finishing = true; Cut.finT = setTimeout(() => { Cut.finishing = false; cutFinish(false); }, 250); return; }   /* (it began late: to its end) */
++  Cut.finN = 0;
+   if (wait > 60 && !Cut.finishing) { Cut.finishing = true; Cut.finT = setTimeout(() => { Cut.finishing = false; cutFinish(false); }, Math.min(4500, wait)); return; }   /* the last line ends first */
+   const mode = Cut.mode, phase = Cut.phase, back = Cut.back, replay = Cut.replay, rest = Cut.q.slice(), notice = Cut.notice;
+   if (!skipped && Cut.qCur) { cutHeard(Cut.qCur); save(); }   /* the escape's line that was talking was heard to the end */
+@@ -6091,7 +6099,7 @@ function cutBelt(rank, catchup, notice) {
+   Cut.notice = notice || null; Cut.startedAt = performance.now();
+   Cut.belt = { rank: rank, from: catchup ? 0 : rank - 1, catchup: !!catchup, call: rank >= 3, line: line, lines: [] };
+   cutBox.hidden = false; cutBox.classList.remove('onmap'); cutSub.hidden = true;
+-  Story.cut();   /* a story line waits for Sabumnim (Story.blocked) */
++  Story.cut(); VO.stop();   /* a story line waits for Sabumnim (Story.blocked); a boss's line or a shout stops: the film has a voice player of its own */
+   let at = 0;
+   Cut.beats = BELT_BEATS.map(([name, min]) => { const id = name === 'line' ? line : null; const b = { name, id, at, dur: id ? Math.max(2600, cutMs(id) + 400) : (rank >= BELT_BLACK && BELT_BLACK_BEATS[name]) || min }; at += b.dur; return b; });
+   Cut.total = at; Cut.t = 0; Cut.beat = -1; Cut.last = 0;
+@@ -6543,6 +6551,7 @@ function cutEnding(o) {
+   Cut.ending = { final: !!o.s2final, beat: -1, t: 0, beats: (o.s2final ? S2_FINAL_BEATS : S2_END_BEATS).map((b) => Object.assign({}, b, { dur: Math.max(b.min, b.lines.length ? b.lines[b.lines.length - 1][0] + cutMs(b.lines[b.lines.length - 1][1]) + 900 : 0) })), lines: [], said: 0, skips: 0, replay: !!o.replay, done: false };
+   Cut.beats = Cut.ending.beats; Cut.total = Cut.beats.reduce((s, b) => s + b.dur, 0); Cut.t = 0; Cut.last = 0;
+   Music.play('final'); SFX.win(); applyGameName();
++  cutWarm([].concat(...Cut.ending.beats.map((b) => b.lines.map((l) => l[1]))));
+   endingFilm();
+   endingNext();
+   Cut.raf = requestAnimationFrame(endingFrame);
+@@ -6550,7 +6559,7 @@ function cutEnding(o) {
+ }
+ function endingNext() {
+   const E = Cut.ending;
+-  E.beat++; E.t = 0; E.said = 0; Cut.beat = E.beat;
++  E.beat++; E.t = 0; E.said = 0; E.talk = null; Cut.beat = E.beat;
+   cutSub.hidden = true;
+   if (E.beat >= E.beats.length) { endingFinish(false); return; }
+   if (E.beats[E.beat].name === 'tbc') SFX.boss();
+@@ -6583,9 +6592,12 @@ function endingFrame(ts) {
+   const E = Cut.ending, dt = Cut.last ? Math.min(Cut.film ? 1200 : 100, ts - Cut.last) : 0;   /* (a film on a slow computer: its clock fell behind the voices) */
+   Cut.last = ts;
+   if (Cut.film && !Cut.film.up) { Cut.raf = requestAnimationFrame(endingFrame); return; }   /* the film is on its way: the clock waits */
+-  E.t += dt * Cut.speed; Cut.t += dt * Cut.speed;
+   const b = E.beats[E.beat];
+-  while (b && E.said < b.lines.length && E.t >= b.lines[E.said][0]) { const id = b.lines[E.said][1]; E.said++; E.lines.push(id); cutSay(id); cutHeard(id); }
++  /* somebody is still talking and the next line, or the end of the part, is due: the scene waits for them */
++  const due = b ? (b.lines[E.said] ? b.lines[E.said][0] : b.dur) : 1e9;
++  if (E.talk && E.t + dt >= due && Cut.speed === 1 && E.held < 4000 && cutTalking(E.talk)) E.held += dt;
++  else { E.t += dt * Cut.speed; Cut.t += dt * Cut.speed; }
++  while (b && E.said < b.lines.length && E.t >= b.lines[E.said][0]) { const id = b.lines[E.said][1]; E.said++; E.lines.push(id); cutSay(id); cutHeard(id); E.talk = id; E.held = 0; }
+   if (b && E.t >= b.dur) { endingNext(); if (!Cut.on) return; }
+   if (Cut.film) { if (endCardOn(E)) E.card = true; Cut.film.film.frame(E.beat, E.t); } else { endingPaint(); const q = E.beats[E.beat].name; cutEdges(END_PLAIN.includes(q) || (q === 's2feast' && E.t > S2_PHOTO_AT), q === 's2feast' && E.t > 350 && E.t < E.beats[E.beat].dur - 350 ? s2Side() : null); }
+   Cut.raf = requestAnimationFrame(endingFrame);
+@@ -39889,7 +39901,7 @@ function xfilmPlay(k, then) {
+   if (!XFILMS[k] || died || xfilm) { if (!xfilm) then('failed'); return; }
+   let told = false; const me = xfilm = { k, stop: () => end('skipped') }, wait = xfilmWait(() => me.stop());
+   const end = (how) => { if (told) return; told = true; clearTimeout(slow); wait(); if (xfilm === me) xfilm = null; try { localStorage.removeItem('kv-film'); } catch (e) { /* no store */ } then(how); };
+-  owLeave(); Story.stop(); Music.stop(); showScreen('<p class="eyebrow">🎄</p>'); curScreen = 'xmasfilm'; el.stageLbl.textContent = gameLabel() + ' · CHRISTMAS';
++  owLeave(); Story.stop(); VO.stop(); Music.stop(); showScreen('<p class="eyebrow">🎄</p>'); curScreen = 'xmasfilm';   /* (VO.stop: the film's voices are on a player of their own, so whoever is still talking stops here) */ el.stageLbl.textContent = gameLabel() + ' · CHRISTMAS';
+   AudioSys.init();
+   const slow = setTimeout(() => end('failed'), 6000);   /* the film's own file has not come at all */
+   xfilmGet(k).then((m) => {
