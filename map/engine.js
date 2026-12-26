@@ -49,7 +49,9 @@ function bfDraw(C,s,X,Y,c,sz){const key=sz+'|'+c+'|'+s;let t=BFC[key];
   C.imageSmoothingEnabled=false;C.drawImage(t,Math.round(X),Math.round(Y),t.width*t.k,t.height*t.k);}
 function txt(s,X,Y,c,sz,b){if(TXT&&G!==x){const m=G.getTransform();TXT.push([s,X,Y,c,sz,b,[m.a,m.b,m.c,m.d,m.e,m.f]]);return;}bfDraw(G,s,X,Y,c,sz);}
 function poly(c,pts,line){G.fillStyle=line||'#1b1220';G.beginPath();pts.forEach(([a,b],i)=>{i?G.lineTo(a,b):G.moveTo(a,b);});G.closePath();G.fill();if(c){G.fillStyle=c;G.beginPath();const cx=pts.reduce((s,p)=>s+p[0],0)/pts.length,cy=pts.reduce((s,p)=>s+p[1],0)/pts.length;pts.forEach(([a,b],i)=>{const k=Math.hypot(a-cx,b-cy);const f=k>0?(k-1.2)/k:1;const q=[cx+(a-cx)*f,cy+(b-cy)*f];i?G.lineTo(q[0],q[1]):G.moveTo(q[0],q[1]);});G.closePath();G.fill();}}
-function polyDist(pts,X,Y){let b=1e9;for(let i=1;i<pts.length;i++){const[a1,b1]=pts[i-1],[a2,b2]=pts[i];const dx=a2-a1,dy=b2-b1;let t=((X-a1)*dx+(Y-b1)*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));const d=Math.hypot(X-a1-dx*t,Y-b1-dy*t);if(d<b)b=d;}return b;}
+/* the distance to a line of points. Asked for every dot of a map: squares only, one root at the end, and the lines keep their numbers ready (2026-12-26: a map paints in half the time) */
+const PD=new WeakMap();function polyDist(pts,X,Y){let q=PD.get(pts);if(!q||q.n!==pts.length){const n=pts.length;q={n,v:new Float64Array(Math.max(0,n-1)*5)};for(let i=1;i<n;i++){const[a1,b1]=pts[i-1],[a2,b2]=pts[i],dx=a2-a1,dy=b2-b1,o=(i-1)*5;q.v[o]=a1;q.v[o+1]=b1;q.v[o+2]=dx;q.v[o+3]=dy;q.v[o+4]=dx*dx+dy*dy;}PD.set(pts,q);}
+  const v=q.v;let b=1e18;for(let o=0;o<v.length;o+=5){const px=X-v[o],py=Y-v[o+1],dx=v[o+2],dy=v[o+3];let t=(px*dx+py*dy)/v[o+4];t=t>0?(t<1?t:1):0;const ex=px-dx*t,ey=py-dy*t,d=ex*ex+ey*ey;if(d<b)b=d;}return b===1e18?1e9:Math.sqrt(b);}
 
 /* ================= GROUND, CLIFF AND WATER LOOKS (flat, cartoon) ================= */
 const GROUND={
@@ -62,6 +64,7 @@ const GROUND={
   mud:(X,Y)=>hash(X>>2,Y>>2)>.9?'#6a4a2e':'#86603c',
   dirt:(X,Y)=>hash(X>>1,Y>>1)>.95?'#b0803f':'#c99a5c',
   sand:(X,Y)=>(Y+Math.round(Math.sin(X/14)*3))%10<2?'#dcbc6c':'#ecd28c',
+  pinksand:(X,Y)=>(Y+Math.round(Math.sin(X/14)*3))%10<2?'#f2b4b0':'#fccac4',
   snow:(X,Y)=>hash(X>>2,Y>>2)>.9?'#d6e0f4':'#f2f6ff',
   rock:(X,Y)=>hash(X>>2,Y>>2)>.88?'#86827a':'#9a968c',
   badlands:(X,Y)=>['#e0a86c','#c9804c','#ecd0a6','#bb744c'][((Math.floor((Y+Math.sin(X/30)*6)/7))%4+4)%4],
@@ -71,12 +74,13 @@ const GROUND={
   metal:(X,Y)=>(X%24===0||Y%24===0)?'#6f7889':(X%24===3&&Y%24===3)?'#dfe5ee':'#9aa3b2',
   glitch:(X,Y)=>(X%16===0||Y%16===0)?'#5a2fa0':hash(X,Y)>.992?(hash(Y,X)>.5?'#00ffd0':'#ff3df0'):((X>>3)+(Y>>3))&1?'#2a1846':'#24143e'
 };
-const RIM={grass:'#a8ec74',forest:'#6cc644',boreal:'#7cc05a',wheat:'#fff1b0',paved:'#eeeae0',gravel:'#dcd6c6',mud:'#a8825a',dirt:'#e7c98a',sand:'#fff1c0',snow:'#ffffff',rock:'#c9c4b8',badlands:'#f2dcb8',fern:'#5fbf4a',baseplate:'#7fd88c',candy:'#ffffff',metal:'#dfe5ee',glitch:'#00ffd0'};
-const LINE={grass:'#2e6423',forest:'#1b3d14',boreal:'#244a1c',wheat:'#8a6420',paved:'#6b6f7a',gravel:'#6b6f7a',mud:'#3b2618',dirt:'#5e3b20',sand:'#8a6420',snow:'#7d86a8',rock:'#3a3836',badlands:'#5e3b20',fern:'#14391a',baseplate:'#1f5e2a',candy:'#9b2d6b',metal:'#2b2f45',glitch:'#ff3df0'};
-const CLIFFS={dirt:['#e7c98a','#c99a5c','#a0703c','#6f4a26','#3b2618'],rock:['#c9c4b8','#a8a296','#86807a','#5e5a56','#3a3836'],candy:['#ffffff','#ffd1e6','#ff9cc8','#ff6fae','#9b2d6b'],
+const RIM={grass:'#a8ec74',forest:'#6cc644',boreal:'#7cc05a',wheat:'#fff1b0',paved:'#eeeae0',gravel:'#dcd6c6',mud:'#a8825a',dirt:'#e7c98a',sand:'#fff1c0',pinksand:'#ffe6e2',snow:'#ffffff',rock:'#c9c4b8',badlands:'#f2dcb8',fern:'#5fbf4a',baseplate:'#7fd88c',candy:'#ffffff',metal:'#dfe5ee',glitch:'#00ffd0'};
+const LINE={grass:'#2e6423',forest:'#1b3d14',boreal:'#244a1c',wheat:'#8a6420',paved:'#6b6f7a',gravel:'#6b6f7a',mud:'#3b2618',dirt:'#5e3b20',sand:'#8a6420',pinksand:'#a8685e',snow:'#7d86a8',rock:'#3a3836',badlands:'#5e3b20',fern:'#14391a',baseplate:'#1f5e2a',candy:'#9b2d6b',metal:'#2b2f45',glitch:'#ff3df0'};
+const CLIFFS={beach:['#fff6dc','#f3e0ae','#dfc48a','#b3945c','#8a6a3e'],dirt:['#e7c98a','#c99a5c','#a0703c','#6f4a26','#3b2618'],rock:['#c9c4b8','#a8a296','#86807a','#5e5a56','#3a3836'],candy:['#ffffff','#ffd1e6','#ff9cc8','#ff6fae','#9b2d6b'],
   brick:['#e8364b','#f6c445','#2a5bd7','#44c55a','#1b1220'],metal:['#c9d0dc','#9aa3b2','#6f7889','#4a5160','#2b2f45'],glitch:['#ff3df0','#7a2fd0','#00ffd0','#3a1a70','#140a28'],badlands:['#e6c49a','#d9a066','#c27a4a','#a8664a','#5e3b20']};
 const WATER={blue:{a:'#4a8ae0',b:'#4a8ae0',edge:'#2f62b0',foam:'#7fb0f0',sh:'#cfe4ff'},dark:{a:'#3a74b4',b:'#3a74b4',edge:'#22508a',foam:'#5f96d4',sh:'#a8cce8'},
   lego:{a:'#2a5bd7',b:'#2655c8',edge:'#1d44a8',foam:'#5a85f0',sh:'#cfe0ff'},chasm:{a:'#3a1f12',b:'#33190e',edge:'#22100a',foam:'#5a3220',sh:'#ff9a4a'},
+  reef:{a:'#45c3cf',b:'#2f8fc4',edge:'#2a94ac',foam:'#a4ece6',sh:'#e6ffff'},   /* the Bahamas: bright over the banks, blue where it is deep (w.deep) */
   space:{a:'#1a1240',b:'#1a1240',edge:'#120c30',foam:'#2a2060',sh:'#ffffff'},void:{a:'#0b0618',b:'#0b0618',edge:'#05030c',foam:'#2a0f4a',sh:'#00ffd0'},
   muskeg:{a:'#4a7c9a',b:'#4a7c9a',edge:'#2f5670',foam:'#6f9cb4',sh:'#cfe6f0'}};
 
@@ -264,25 +268,25 @@ function catmull(pts,step){if(pts.length<3)return dense(pts,step);const out=[];c
 function chaikin(pts,n){let p=pts;for(let k=0;k<n;k++){if(p.length<3)return p;const q=[p[0]];for(let i=0;i<p.length-1;i++){const[a,b]=p[i],[c,d]=p[i+1];q.push([a*0.75+c*0.25,b*0.75+d*0.25],[a*0.25+c*0.75,b*0.25+d*0.75]);}q.push(p[p.length-1]);p=q;}return p;}
 function dense(pts,step){const out=[];for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,d]=pts[i];const L=Math.hypot(c-a,d-b);const n=Math.max(1,Math.ceil(L/step));for(let k=0;k<n;k++)out.push([a+(c-a)*k/n,b+(d-b)*k/n]);}out.push(pts[pts.length-1].slice());return out;}
 /* THE NEW LOOK OF THE MAPS (2026-12-25): looks/maps.js hands itself over with KINAN.look(it) when the player picked NEW LOOK. LOOK null: every map
-   exactly as it always was. The Christmas maps and the 3D bonus never use it. A map it cannot paint falls back to the original */
+   exactly as it always was. The 3D bonus never uses it. A map it cannot paint falls back to the original */
 let LOOK=null;
-const lookOf=w=>LOOK&&!w.bonus&&!XM.includes(w)?LOOK:null;
+const lookOf=w=>LOOK&&!w.bonus?LOOK:null;
 /* the paper turn in the new look (as in the levels, index.html PAPER_TURN): [the way he looks now, how wide he is] */
 let turnF=0,turnAt=0;const mapTurn=t=>{if(!turnF)turnF=face;if(face!==turnF){turnF=face;turnAt=t;}const u=(t-turnAt)/235;if(!turnAt||u>=1||u<0)return[face,1];const c=Math.cos(u*Math.PI);return c>0?[-face,Math.max(.12,c)]:[face,Math.max(.12,-c)];};
 function build(w){const k=lookOf(w);if(!k)return build0(w,null);
   const keep=Object.assign({},P);Object.assign(P,k.props);
-  try{build0(w,k);w.lk=k;}catch(e){console.warn('look map',w.n,e);LOOK=null;k.off(w);Object.assign(P,keep);LBL=TXT=null;G=x;build0(w,null);}finally{Object.assign(P,keep);}
-  k.few(MAIN,w);}
+  try{k.dress(w,(XM.includes(w)?'x':'')+w.n);build0(w,k);w.lk=k;}catch(e){console.warn('look map',w.n,e);LOOK=null;k.off(w);Object.assign(P,keep);k.tint(null);LBL=TXT=null;G=x;build0(w,null);}finally{Object.assign(P,keep);}
+  if(LOOK)k.few(MAIN.concat(XM),w);}
 function build0(w,lk){
   const [WW,WH]=w.size;w.WW=WW;w.WH=WH;
   w.rd=(X,Y)=>{let b=1e9;for(const r of (w.rivers||[]))b=Math.min(b,polyDist(r.pts,X,Y)-r.w);return b;};
   const land=(X,Y)=>{
-    if(w.mode==='islands'){let v=0;for(const[a,b,r]of w.blobs){const d=((X-a)**2+((Y-b)*1.25)**2)/(r*r);if(d<1)v+=(1-d)**2;}if(v<=0.32)return false;}
+    if(w.coast){if(!w.coast(X,Y))return false;}else if(w.mode==='islands'){let v=0;for(const[a,b,r]of w.blobs){const d=((X-a)**2+((Y-b)*1.25)**2)/(r*r);if(d<1)v+=(1-d)**2;}if(v<=0.32)return false;}
     for(const r of (w.rivers||[]))if(polyDist(r.pts,X,Y)+Math.sin(X/23+Y/31)*2<=r.w)return false;
     for(const[a,b,rx,ry]of (w.lakes||[]))if(((X-a)/rx)**2+((Y-b)/ry)**2<1)return false;
     return true;};
   const mask=new Uint8Array(WW*WH);for(let Y=0;Y<WH;Y++)for(let X=0;X<WW;X++)mask[Y*WW+X]=land(X,Y)?1:0;
-  const edgeLand=w.mode!=='islands';
+  const edgeLand=w.mode!=='islands'&&!w.coast;
   w.M=(X,Y)=>{X=Math.round(X);Y=Math.round(Y);if(X<0||X>=WW||Y<0||Y>=WH)return edgeLand;return mask[Y*WW+X]===1;};
   const M=w.M;
   w.zone=(X,Y)=>{for(const z of (w.zones||[])){if(z.f&&z.f(X,Y,w))return z.k;if(z.e&&((X-z.e[0])/z.e[2])**2+((Y-z.e[1])/z.e[3])**2<1)return z.k;if(z.r&&X>=z.r[0]&&X<z.r[0]+z.r[2]&&Y>=z.r[1]&&Y<z.r[1]+z.r[3])return z.k;}return w.ground;};
@@ -307,13 +311,14 @@ function build0(w,lk){
   const base=document.createElement('canvas');base.width=WW;base.height=WH;const g=base.getContext('2d');G=g;
   const img=g.createImageData(WW,WH),D=img.data;const cache={};const hex=h=>cache[h]||(cache[h]=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
   const wat=WATER[w.water],cl=CLIFFS[w.cliff];
+  const CLIFF=w.low||12;   /* how high the bank over the water is (low: flat islands) */
   if(lk)lk.ground(w,D,CLIFF);else for(let Y=0;Y<WH;Y++)for(let X=0;X<WW;X++){let c;
     if(M(X,Y)){const z=w.zone(X,Y);c=GROUND[z](X,Y);
       if(!M(X,Y-2)||!M(X-2,Y)||!M(X+2,Y))c=RIM[z];
       if(!M(X-1,Y)||!M(X+1,Y)||!M(X,Y-1)||!M(X,Y+1))c=LINE[z];}
     else{let d=0;for(let k=1;k<=CLIFF;k++)if(M(X,Y-k)){d=k;break;}
-      if(d){const i=d<=2?0:d<=4?1:d<=7?2:d<=10?3:4;c=cl[i];if(w.cliff==='brick'){c=cl[Math.floor(d/3)%4];if(X%8===0)c='#1b1220';}if(d===5&&((X>>1)&1)&&w.cliff==='dirt')c='#b8894e';}
-      else{c=wat.a;if(M(X,Y-CLIFF-1)||M(X,Y-CLIFF-2))c=wat.edge;if(M(X,Y+1)||M(X,Y+2)||M(X,Y+3))c=wat.foam;
+      if(d){const i=w.low?Math.min(4,Math.floor((d-1)*5/CLIFF)):d<=2?0:d<=4?1:d<=7?2:d<=10?3:4;c=cl[i];if(w.cliff==='brick'){c=cl[Math.floor(d/3)%4];if(X%8===0)c='#1b1220';}if(d===5&&((X>>1)&1)&&w.cliff==='dirt')c='#b8894e';}
+      else{c=w.deep&&w.deep(X,Y)?wat.b:wat.a;if(M(X,Y-CLIFF-1)||M(X,Y-CLIFF-2))c=wat.edge;if(M(X,Y+1)||M(X,Y+2)||M(X,Y+3))c=wat.foam;
         if((w.water==='space'||w.water==='void')&&hash(X,Y)>.996)c=w.water==='void'?'#3a1a70':'#ffffff';}}
     const v=hex(c),o=(Y*WW+X)*4;D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255;}
   g.putImageData(img,0,0);
@@ -332,11 +337,11 @@ function build0(w,lk){
   const all=[...items,...(w.props||[]),...(w.overProps||[])].sort((a,b)=>a[2]-b[2]);
   LBL=[];TXT=[];
   if(lk)G=lk.open(w);
-  for(const p of all){if(!P[p[0]])throw new Error('World '+w.n+': unknown prop '+p[0]);P[p[0]](...p.slice(1));}
-  if(lk){lk.close(w,g);G=g;}
+  for(const p of all){if(!P[p[0]])throw new Error('World '+w.n+': unknown prop '+p[0]);if(lk)lk.tint(p[0]);P[p[0]](...p.slice(1));}
+  if(lk){lk.tint(null);lk.close(w,g);G=g;}
   w.labels=LBL;LBL=null;w.texts=TXT;TXT=null;
   /* tall landmarks Kinan can walk behind: each gets its own layer, drawn over him when he is above its base line */
-  w.overs=(w.overProps||[]).map(p=>{const c=document.createElement('canvas');c.width=WW;c.height=WH;const G0=G;G=c.getContext('2d');LBL=[];TXT=[];P[p[0]](...p.slice(1));LBL=null;TXT=null;G=G0;if(lk)lk.over(w,c);return overBox(w,c,p[2]);});
+  w.overs=(w.overProps||[]).map(p=>{const c=document.createElement('canvas');c.width=WW;c.height=WH;const G0=G;G=c.getContext('2d');LBL=[];TXT=[];P[p[0]](...p.slice(1));LBL=null;TXT=null;G=G0;if(lk)lk.over(w,c,p[0]);return overBox(w,c,p[2]);});
   G=x;w.base=base;}
 function onBridge(w,X,Y){return (w.bridgeBoxes||[]).some(([a,b,c,d])=>X>=a&&X<=c&&Y>=b&&Y<=d);}
 /* a stop with hide: true (the Christmas maps' surprise) and its trail are not drawn at all until the game opens it; then the
@@ -352,6 +357,7 @@ function drawPath(w,g,lk){G=g;g.lineJoin='round';g.lineCap='round';
   w.E.forEach(e=>{if(e.road||veiled(w,e))return; /* on a road, the road IS the path */
     const style=e.style||w.path||'tan';const floating=style==='neon'||style==='glass'||style==='rainbow';
     const runs=[];let run=[];for(const q of e.geo){const show=floating||!(onRoad(q[0],q[1])||onBridge(w,q[0],q[1])||!w.M(q[0],q[1]));if(show)run.push(q);else{if(run.length>1)runs.push(run);run=[];}}if(run.length>1)runs.push(run);
+    if(w.buoys&&!lk){let q=[];const line=()=>{stroke(q,'rgba(20,70,100,.35)',2);q.forEach((p,i)=>{if(i%5===2){px('#1b1220',p[0]-2,p[1]-2,5,5);px(i%2?'#e8364b':'#ffffff',p[0]-1,p[1]-1,3,3);}});q=[];};for(const p of e.geo)if(!w.M(p[0],p[1]))q.push(p);else if(q.length)line();if(q.length)line();}   /* over the sea: a line of floats */
     for(const r of runs){if(!floating&&segLen(r)<16)continue;
       if(style==='rainbow'){['#9b2d6b','#2a5bd7','#44c55a','#f6c445','#ff8a3d','#e8364b'].forEach((c,i)=>stroke(r,c,12-i*2));}
       else if(style==='neon'){stroke(r,'#3a1070',9);stroke(r,'#ff3df0',6,[22,5]);stroke(r,'#00ffd0',3,[14,9,4,6]);}
@@ -420,6 +426,11 @@ function camFor(w,p){if(!FILL)return [Math.max(0,Math.min(w.WW-VW,p[0]-VW/2)),Ma
   let cx=Math.max(0,Math.min(w.WW-VW,p[0]-(OB[0]+VW-OB[2])/2)),cy=Math.max(0,Math.min(w.WH-VH,p[1]-OB[1]-(VH-OB[1]-OB[3])*0.55));
   cx=Math.max(p[0]-(VW-OB[2]-26),Math.min(p[0]-OB[0]-26,cx));cy=Math.max(p[1]-(VH-OB[3]-40),Math.min(p[1]-OB[1]-58,cy));return [cx,cy];}
 const camCross=(p)=>[p[0]-VW/2,FILL?p[1]-OB[1]-(VH-OB[1]-OB[3])*0.55:p[1]-VH*0.55];
+/* over the seam of two maps (the new look): the picture never shows what is beside them (a flat blue strip stood there). Near the seam it keeps to what
+   both maps have, away from it to the map he is on; he himself always stays well inside */
+function camPair(p,w,o,off){const c=camCross(p);if(!w.lk||!o)return c;const S=[w.WW,w.WH],T=[o.WW,o.WH],V=[VW,VH],a=Math.abs(off[1])>Math.min(w.WH,o.WH)*0.8?1:0,b=1-a;   /* a: the way over the seam, b: across it */
+  const seam=off[a]>0?off[a]:0,near=Math.max(0,Math.min(1,1.6-Math.abs(p[a]-seam)/V[a])),lo=Math.max(0,off[b])*near,hi=S[b]+(Math.min(S[b],off[b]+T[b])-S[b])*near-V[b];
+  if(hi>=lo)c[b]=Math.max(lo,Math.min(hi,c[b]));c[a]=Math.max(Math.min(0,off[a]),Math.min(Math.max(S[a],off[a]+T[a])-V[a],c[a]));for(const k of [0,1])c[k]=Math.max(p[k]-V[k]*0.84,Math.min(p[k]-V[k]*0.2,c[k]));return c;}
 function edges(w,cx,cy){if(!FILL)return;const q=[[-cx,1,0],[cx+VW-w.WW,1,1],[-cy,0,0],[cy+VH-w.WH,0,1]];
   for(const[m0,h,far]of q){const m=Math.min(Math.ceil(m0),Math.floor((h?VW:VH)/2));if(m<=0)continue;const n=m*SC,S=(h?VW:VH)*SC,o=(h?VH:VW)*SC,a=far?S-2*n:n,b=far?S-n:0;
     x.save();if(h){x.setTransform(-1,0,0,1,2*b+n,0);x.drawImage(cv,a,0,n,o,b,0,n,o);}else{x.setTransform(1,0,0,-1,0,2*b+n);x.drawImage(cv,0,a,o,n,0,b,o,n);}x.restore();}}
@@ -629,20 +640,20 @@ function drawFly(t,dt){const f=fly;dt=Math.min(100,dt)*speed;f.t+=dt;
   const p=flyPos();
   if(L.fade)f.a=Math.max(0,1-Math.max(0,f.d/L.len-0.35)/0.4);else if(f.phase==='gone'&&f.kind==='intro')f.a=0;
   let tx,ty;
-  [tx,ty]=f.phase==='back'?camFor(w,home):L.other?camCross(p):camFor(w,p);
+  [tx,ty]=f.phase==='back'?camFor(w,home):L.other?camPair(p,w,W[L.other.wi],L.other.off):camFor(w,p);
   const k=f.phase==='back'?0.07:0.12;camX+=(tx-camX)*k;camY+=(ty-camY)*k;
   if(f.phase==='back'&&((Math.abs(tx-camX)<1.5&&Math.abs(ty-camY)<1.5)||f.t>2600)){flyEnd(false);return;}
   const cx=Math.round(camX),cy=Math.round(camY);
   const O=L.other?W[L.other.wi]:null;ensure(w);if(O)ensure(O);
-  if(w.lk&&w.night){   /* the new look: ground, movement and evening light at the map's own size, blown up once (as in draw) */
+  if(w.lk){   /* the new look: ground, movement and evening light at the map's own size, blown up once (as in draw) */
     const D=lowPic();D.fillStyle=WATER[w.water].a;D.fillRect(0,0,VW,VH);D.drawImage(w.base,-cx,-cy);if(O)D.drawImage(O.base,L.other.off[0]-cx,L.other.off[1]-cy);
-    D.save();D.translate(-cx,-cy);G=D;for(const a of (w.anim||[]))A[a[0]](t,...a.slice(1));dusk(w,0,0,t);
-    if(O){D.save();D.translate(L.other.off[0],L.other.off[1]);for(const a of (O.anim||[]))A[a[0]](t,...a.slice(1));dusk(O,L.other.off[0],L.other.off[1],t);D.restore();D.save();D.setTransform(1,0,0,1,0,0);seamWood(D,-cx,-cy,w,O,L.other.off,L.pts);D.restore();}
+    D.save();D.translate(-cx,-cy);G=D;movers(w,t,0,0);dusk(w,0,0,t);
+    if(O){D.save();D.translate(L.other.off[0],L.other.off[1]);movers(O,t,L.other.off[0],L.other.off[1]);dusk(O,L.other.off[0],L.other.off[1],t);D.restore();D.save();D.setTransform(1,0,0,1,0,0);seamWood(D,-cx,-cy,w,O,L.other.off,L.pts);D.restore();}
     D.restore();x.drawImage(D.canvas,0,0);}
   else{x.fillStyle=WATER[w.water].a;x.fillRect(0,0,VW,VH);x.drawImage(w.base,-cx,-cy);if(O){x.drawImage(O.base,L.other.off[0]-cx,L.other.off[1]-cy);seamWood(x,-cx,-cy,w,O,L.other.off,L.pts);}}
   x.save();x.translate(-cx,-cy);G=x;
-  if(!w.lk||!w.night)for(const a of (w.anim||[]))A[a[0]](t,...a.slice(1));if(!O)edges(w,cx,cy);w.stops.forEach(s=>node(s,t));drawWorldText(w);if(L.wi===f.home.wi)drawGate(w,t,false);
-  if(O){x.save();x.translate(L.other.off[0],L.other.off[1]);if(!w.lk||!w.night)for(const a of (O.anim||[]))A[a[0]](t,...a.slice(1));O.stops.forEach(s=>node(s,t));drawWorldText(O);x.restore();}
+  if(!w.lk)for(const a of (w.anim||[]))A[a[0]](t,...a.slice(1));if(!O)edges(w,cx,cy);w.stops.forEach(s=>node(s,t));drawWorldText(w);if(L.wi===f.home.wi)drawGate(w,t,false);
+  if(O){x.save();x.translate(L.other.off[0],L.other.off[1]);if(!w.lk)for(const a of (O.anim||[]))A[a[0]](t,...a.slice(1));O.stops.forEach(s=>node(s,t));drawWorldText(O);x.restore();}
   if(L.wi===f.home.wi&&!w.travel){const S=1.25,fc=p[0]<home[0]?-1:1,kx=home[0]-8*S,ky=home[1]-18*S+2;
     G.fillStyle='rgba(0,0,0,.38)';G.beginPath();G.ellipse(home[0]+.5,home[1]+3,9,3,0,0,Math.PI*2);G.fill();
     spr(KINAN,kx,ky,PAL,S,fc<0);spr(LEGS.stand,kx,ky+15*S,PAL,S,fc<0);}
@@ -737,9 +748,12 @@ function disc(c){if(DISC[c])return DISC[c];const d=document.createElement('canva
 function dusk(w,ox,oy,t){if(!w.night)return;const X0=Math.round(camX)-ox,Y0=Math.round(camY)-oy,a=Math.max(0,X0),b=Math.max(0,Y0),c=Math.min(w.WW,X0+VW),d=Math.min(w.WH,Y0+VH);
   if(c<=a||d<=b)return;G.save();G.globalCompositeOperation='multiply';G.fillStyle=w.night;G.fillRect(a,b,c-a,d-b);G.restore();G.save();G.globalCompositeOperation='lighter';if(w.lights)G.drawImage(w.lights,a,b,c-a,d-b,a,b,c-a,d-b);
   (w.glow||[]).forEach(([X,Y,r,k],i)=>{if(X+r<X0||X-r>X0+VW||Y+r<Y0||Y-r>Y0+VH)return;const q=r*(1+Math.sin(t/420+i*1.7)*.06);G.drawImage(disc(k||'255,205,120'),X-q,Y-q,q*2,q*2);});G.restore();}
+/* everything that moves on the ground of one world, on the canvas G (ox, oy: where its corner is) */
+function movers(w,t,ox,oy){const k=w.lk,cx=Math.round(camX)-ox,cy=Math.round(camY)-oy;if(!k){for(const a of (w.anim||[]))A[a[0]](t,...a.slice(1));return;}
+  k.live(G,w,t,cx,cy,VW,VH);for(const a of (w.anim||[])){k.mover(a[0]);A[a[0]](t,...a.slice(1));}k.mover(null);k.sky(G,w,t,cx,cy,VW,VH);}
 /* the evening picture at the map's own size (see draw) */
 let LOW=null;
-function lowPic(){if(!LOW)LOW=document.createElement('canvas').getContext('2d',{alpha:false});const c=LOW.canvas;if(c.width!==VW||c.height!==VH){c.width=VW;c.height=VH;}LOW.setTransform(1,0,0,1,0,0);LOW.imageSmoothingEnabled=false;return LOW;}
+function lowPic(){if(!LOW)LOW=document.createElement('canvas').getContext('2d',{alpha:false});if(LOOK)LOOK.tinted(LOW);const c=LOW.canvas;if(c.width!==VW||c.height!==VH){c.width=VW;c.height=VH;}LOW.setTransform(1,0,0,1,0,0);LOW.imageSmoothingEnabled=false;return LOW;}
 function castOf(w,t){if(w.cast&&opts.cast)opts.cast(G,w,t);}
 
 /* vehicles Kinan rides on long trips between worlds */
@@ -758,6 +772,11 @@ function drawRide(kind,X,Y,f,t,rider){const g=G;g.save();g.translate(Math.round(
     head(-6,b);box('#c2323e',-20,b,28,9);px('#ff8a9a',-20,b,28,2);box('#c2323e',-22,b-8,6,9);px('#f6c445',-22,b+12,34,2);px('#f6c445',-14,b+9,2,3);px('#f6c445',2,b+9,2,3);
     for(let i=0;i<6;i++){const a=((t/700)+i/6)%1;px(i%2?'#ffe58a':'#ffffff',-24-a*26,b+6+Math.sin(i*3+t/200)*4,2,2);}}
   else if(kind==='boat'){g.fillStyle='#1b1220';g.beginPath();g.moveTo(-20,-6);g.lineTo(20,-6);g.lineTo(14,2);g.lineTo(-16,2);g.fill();g.fillStyle='#2a5bd7';g.beginPath();g.moveTo(-19,-5);g.lineTo(19,-5);g.lineTo(13,1);g.lineTo(-15,1);g.fill();box('#f4f1e8',-10,-14,18,8);box('#cfeeff',-7,-12,4,3);box('#cfeeff',0,-12,4,3);head(-1,-14);if(Math.sin(t/200)>0)px('#ffffff',-22,0,4,1);}
+  else if(kind==='sloop'){const b=Math.round(Math.sin(t/420)),l=Math.sin(t/800)>0?1:0,s=(c,x0,x1,y)=>{if(x1>x0)px(c,x0,y,x1-x0,1);};   /* World 12: Captain Ruth's little sloop, Kinan at the helm */
+    g.translate(0,b);px('rgba(232,255,255,.8)',-24,1,8,1);px('rgba(232,255,255,.55)',-30,3,9,1);px('#1b1220',3,-40,2,34);
+    for(let i=0;i<30;i++){const w=Math.round(i*0.62)+l*(i>14?1:0);s('#1b1220',2-w,3,-38+i);s(i%9===8?'#e2d8bc':'#fbf6e6',3-w,2,-38+i);}px('#1b1220',-17-l,-8,20,1);
+    for(let i=0;i<26;i++){const w=Math.round(i*0.36);s('#1b1220',5,7+w,-34+i);s('#ffffff',5,6+w,-34+i);}px('#e8364b',5,-42,7,3);
+    head(-9,-6);for(let i=0;i<8;i++){s('#1b1220',-19+(i>>1),20-(i>>1)*2+1,-6+i);if(i>0&&i<7)s(i===2?'#ffffff':i<2?'#ffb45c':'#e8643c',-18+(i>>1),19-(i>>1)*2+1,-6+i);}}
   else if(kind==='plane'){const b=-24+Math.round(Math.sin(t/300));box('#f4f1e8',-18,b,36,8);box('#e8364b',-20,b-6,6,8);box('#dfe5ee',-4,b+2,14,4);box('#dfe5ee',-4,b-4,10,4);for(let i=0;i<4;i++)box('#7ec8ff',2+i*4,b+2,2,2);head(10,b+1);}
   else if(kind==='cargo'){const b=-24+Math.round(Math.sin(t/300));   /* World 7's escape: a grey cargo plane flying east; in its open cargo door, the parcel Glitchy hides in, his eye peeking out */
     box('#9aa3b2',-20,b,40,9);box('#6b6f7a',-22,b-7,7,9);box('#c9d3dd',-4,b+3,15,4);box('#c9d3dd',-4,b-4,11,4);box('#7ec8ff',15,b+2,3,2);
@@ -774,14 +793,14 @@ function drawRide(kind,X,Y,f,t,rider){const g=G;g.save();g.translate(Math.round(
 function overBox(w,c,y){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
   for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j;}
   const inB=(X,Y,pad)=>X>=x0-pad&&X<=x1+pad&&Y>=y0-pad&&Y<=y1+pad;
-  return {c,y,labels:(w.labels||[]).filter(l=>inB(l[0],l[1]+14,60)),texts:(w.texts||[]).filter(t=>{const m=t[6];return inB(m[0]*t[1]+m[2]*t[2]+m[4],m[1]*t[1]+m[3]*t[2]+m[5],20);})};}
+  return {c,y,lk:w.lk||lookOf(w),labels:(w.labels||[]).filter(l=>inB(l[0],l[1]+14,60)),texts:(w.texts||[]).filter(t=>{const m=t[6];return inB(m[0]*t[1]+m[2]*t[2]+m[4],m[1]*t[1]+m[3]*t[2]+m[5],20);})};}
 function drawOvers(w,p){for(const o of (w.overs||[]))if(p[1]<o.y){x.drawImage(o.c,0,0);drawWorldText(o);}}
 function drawWorldText(w){for(const [s0,X,Y,c,sz,b,m] of (w.texts||[])){G.save();G.transform(m[0],m[1],m[2],m[3],m[4],m[5]);bfDraw(G,s0,X,Y,c,sz);G.restore();}
   /* a place's name steps aside for the boxes at the top and the stop's name plate: half a word stuck out from under them */
   const m=G.getTransform?G.getTransform():null;
   for(const l of (w.labels||[])){let a=1;
     if(m)for(const b of hudBoxes){const lw=bfWidth(l[2],8)+8,X=l[0]-lw/2+m.e/m.a,Y=l[1]+8+m.f/m.d;a=Math.min(a,Math.max(b[0]-X-lw,X-b[0]-b[2],b[1]-Y-12,Y-b[1]-b[3])/6);}
-    if(a<=0)continue;if(a<1)G.globalAlpha=a;P.label(...l);G.globalAlpha=1;}}
+    if(a<=0)continue;if(a<1)G.globalAlpha=a;(w.lk?w.lk.label:P.label)(...l);G.globalAlpha=1;}}
 let hudBoxes=[],hudNext=[];   /* where hud() and plaque() drew their boxes last frame */
 function plaque(name){if(bfWidth(name,10)+34>VW)name=name.split('  -  ')[0];const sz=bfWidth(name,10)+34>VW?8:10,w=bfWidth(name,sz)+28,X=Math.round((VW-w)/2),Y=VH-28-Math.round(OB[3]);
   hudNext.push([X-2,Y-2,w+4,24]);G=x;px('#1b1220',X-2,Y-2,w+4,24);px('#c9922f',X-1,Y-1,w+2,22);px('#ffe58a',X-1,Y-1,w+2,1);px('#141632',X+1,Y+1,w-2,18);bfDraw(x,name,X+14,Y+(sz===8?8:7),'#f6c445',sz);}
@@ -827,36 +846,37 @@ function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();en
   x.setTransform(SC,0,0,SC,0,0);x.imageSmoothingEnabled=false;
   if(fly){drawFly(t,dt0);return;}   /* a cutscene: Glitchy runs and the camera follows him */
   if(cross){cross.d+=dt*(cross.ride?0.16:0.09)*speed;if(cross.d>=cross.len){const o=W[cross.other],cd=cross.dir;camX-=cross.off[0];camY-=cross.off[1];wi=cross.other;at=cd>0?0:lastStop(o);cross=null;w=cur();if(o.travel)go(cd);else arrived();}}
-  if(walk){walk.d+=dt*(w.travel?0.2:0.09)*speed;if(walk.d>=walk.len){const wd=walk.dir;at=walk.to;walk=null;
+  if(walk){let v=w.travel?0.2:0.09;if(w.sail){const q=along(walk.pts,walk.d);if(!w.M(q[0],q[1]))v=0.09+Math.min(0.1,Math.min(walk.d,walk.len-walk.d)*0.0022);}walk.d+=dt*v*speed;if(walk.d>=walk.len){const wd=walk.dir;at=walk.to;walk=null;
     /* road trips carry straight on into the next world */
     if(w.travel){if(wd>0&&at===w.stops.length-1&&canCross(1))startCross(1);else if(wd<0&&at===0&&canCross(-1))startCross(-1);}
     else{arrived();if(tapTo)tapOn();}}}
   const p=pos();if(walk){const n=along(walk.pts,Math.min(walk.len,walk.d+4));if(Math.abs(n[0]-p[0])>0.2)face=n[0]>p[0]?1:-1;}
   if(cross){const n=along(cross.pts,Math.min(cross.len,cross.d+4));if(Math.abs(n[0]-p[0])>0.2)face=n[0]>p[0]?1:-1;}
-  const [tx,ty]=cross?camCross(p):camFor(w,p);camX+=(tx-camX)*0.08;camY+=(ty-camY)*0.08;
+  const [tx,ty]=cross?camPair(p,w,W[cross.other],cross.off):camFor(w,p);camX+=(tx-camX)*0.08;camY+=(ty-camY)*0.08;
   const cx=Math.round(camX),cy=Math.round(camY);
   /* an evening map (2026-12-23): the ground, what moves on it, the evening tint, the lamps and the mist are all made of map pixels, so
      they are put together at the map's own size and blown up once. On the 3x picture the tint alone was half of the whole frame, and
      the Christmas maps were the slowest screens in the game. Stops, people and words still go on the sharp 3x picture */
-  const ev=!!w.night&&(!w.travel||!!w.lk),D=ev?lowPic():x;
+  const ev=!!w.lk||!!w.night&&!w.travel,D=ev?lowPic():x;
   D.fillStyle=WATER[w.water].a;D.fillRect(0,0,VW,VH);D.drawImage(w.base,-cx,-cy);
   if(cross){const o=W[cross.other];D.drawImage(o.base,cross.off[0]-cx,cross.off[1]-cy);if(!ev)seamWood(D,-cx,-cy,w,o,cross.off,cross.pts);}
   x.save();x.translate(-cx,-cy);D.save();if(ev)D.translate(-cx,-cy);G=D;
   const wat=WATER[w.water];for(let i=0;i<150;i++){const X=Math.round((hash(i,1)*w.WW+t*0.012*(i%3+1))%w.WW),Y=Math.round(hash(i,2)*w.WH);if(!w.M(X,Y)&&!w.M(X,Y-CLIFF)&&!w.M(X,Y-5)&&!onBridge(w,X,Y)&&Math.sin(t/300+i)>0)px(wat.sh,X,Y,w.water==='space'||w.water==='void'?1:3,1);}
-  for(const a of (w.anim||[]))A[a[0]](t,...a.slice(1));
+  movers(w,t,0,0);
   dusk(w,0,0,t);unveil(w,t);
-  if(ev){if(cross){const o=W[cross.other];D.save();D.translate(cross.off[0],cross.off[1]);for(const a of (o.anim||[]))A[a[0]](t,...a.slice(1));dusk(o,cross.off[0],cross.off[1],t);D.restore();D.save();D.setTransform(1,0,0,1,0,0);seamWood(D,-cx,-cy,w,o,cross.off,cross.pts);D.restore();}
+  if(ev){if(cross){const o=W[cross.other];D.save();D.translate(cross.off[0],cross.off[1]);movers(o,t,cross.off[0],cross.off[1]);dusk(o,cross.off[0],cross.off[1],t);D.restore();D.save();D.setTransform(1,0,0,1,0,0);seamWood(D,-cx,-cy,w,o,cross.off,cross.pts);D.restore();}
     if(w.fx==='snow'&&!w.weather){D.fillStyle='rgba(230,240,255,.08)';D.fillRect(cx,cy,VW,VH);}}
   D.restore();G=x;if(ev)x.drawImage(D.canvas,cx,cy);if(!cross)edges(w,cx,cy);
   w.stops.forEach(s=>node(s,t));drawCelebrate(w,t,dt);castOf(w,t);drawWorldText(w);drawGate(w,t,!walk&&!cross);
-  if(cross){const o=W[cross.other];x.save();x.translate(cross.off[0],cross.off[1]);if(!ev){for(const a of (o.anim||[]))A[a[0]](t,...a.slice(1));dusk(o,cross.off[0],cross.off[1],t);}castOf(o,t);o.stops.forEach(s=>node(s,t));drawWorldText(o);x.restore();}
+  if(cross){const o=W[cross.other];x.save();x.translate(cross.off[0],cross.off[1]);if(!ev){movers(o,t,cross.off[0],cross.off[1]);dusk(o,cross.off[0],cross.off[1],t);}castOf(o,t);o.stops.forEach(s=>node(s,t));drawWorldText(o);x.restore();}
   if(w.travel&&!cross){drawRide(w.ride||'bus',p[0],p[1],face,t);drawOvers(w,p);x.restore();G=x;fx(t);hud();plaque(w.hud);overlays(dt);return;}
   if(cross&&cross.ride){drawRide(cross.ride,p[0],p[1],face,t);x.restore();G=x;fx(t);hud();plaque(crossLabel(W[cross.other],cross.dir));overlays(dt);return;}
   const moving=!!walk||!!cross,step=moving?Math.floor(t/130)%2:0,bob=moving&&step?-1:0;const S=1.25;
   const kx=p[0]-8*S,ky=p[1]-18*S+2+bob;
-  G.fillStyle='rgba(0,0,0,.38)';G.beginPath();G.ellipse(p[0]+.5,p[1]+3,9,3,0,0,Math.PI*2);G.fill();
+  const afloat=!!w.sail&&!w.M(p[0],p[1]);   /* World 12: over the water he sails */
+  if(!afloat){G.fillStyle='rgba(0,0,0,.38)';G.beginPath();G.ellipse(p[0]+.5,p[1]+3,9,3,0,0,Math.PI*2);G.fill();}
   const tn=w.lk?mapTurn(t):null,fc=tn?tn[0]:face;if(tn&&tn[1]<1){x.save();x.translate(p[0],0);x.scale(tn[1],1);x.translate(-p[0],0);}
-  spr(KINAN,kx,ky,PAL,S,fc<0);spr(moving&&step?LEGS.walk:LEGS.stand,kx,ky+15*S,PAL,S,fc<0);
+  if(afloat)drawRide('sloop',p[0],p[1],fc,t);else{spr(KINAN,kx,ky,PAL,S,fc<0);spr(moving&&step?LEGS.walk:LEGS.stand,kx,ky+15*S,PAL,S,fc<0);}
   if(tn&&tn[1]<1)x.restore();
   if(w.tag)spr(XHAT,kx,ky-10*S,XHATC,S,face<0);   /* the Christmas toque, down over his hair (the same pixels as index.html XTOQUE) */
   drawOvers(w,p);
@@ -896,10 +916,10 @@ const api={
   /* where Kinan stands on the screen (page pixels): he must never be under a button or the bar */
   spot:()=>{if(!mounted||!scr)return null;const r=cv.getBoundingClientRect(),p=pos();return [r.left+(p[0]-camX)*r.width/VW,r.top+(p[1]-camY)*r.height/VH];},
   /* developer tools: the whole of every map in the set on the screen, evening light and all */
-  full:()=>{const c0=[VW,VH,camX,camY];const r=W.map(w=>{ensure(w);hudBoxes=[];const c=document.createElement('canvas');c.width=w.WW;c.height=w.WH;const q=c.getContext('2d');q.drawImage(w.base,0,0);G=q;VW=w.WW;VH=w.WH;camX=camY=0;
-    for(const a of (w.anim||[]))A[a[0]](1000,...a.slice(1));dusk(w,0,0,1000);w.stops.forEach(s=>node(s,1000));castOf(w,1000);drawWorldText(w);return c.toDataURL();});[VW,VH,camX,camY]=c0;G=x;return r;},
+  full:()=>{const c0=[VW,VH,camX,camY];const r=W.map(w=>{ensure(w);hudBoxes=[];const c=document.createElement('canvas');c.width=w.WW;c.height=w.WH;const q=c.getContext('2d');q.drawImage(w.base,0,0);if(w.lk)w.lk.tinted(q);G=q;VW=w.WW;VH=w.WH;camX=camY=0;
+    movers(w,1000,0,0);dusk(w,0,0,1000);w.stops.forEach(s=>node(s,1000));castOf(w,1000);drawWorldText(w);return c.toDataURL();});[VW,VH,camX,camY]=c0;G=x;return r;},
   /* the new look (looks/maps.js) on, or null: the original. Every map is painted again when it is next seen */
-  look:(k)=>{k=k||null;if(k===LOOK)return;const old=LOOK;LOOK=k;for(const w of MAIN){if(w.lk||old)(w.lk||old).off(w);w.lk=null;w.base=null;}if(mounted&&W===MAIN&&!is3D(cur()))ensure(cur());},
+  look:(k)=>{k=k||null;if(k===LOOK)return;const old=LOOK;LOOK=k;if(k&&LOW)k.tinted(LOW);for(const w of MAIN.concat(XM)){if(w.lk||old)(w.lk||old).off(w);w.lk=null;w.base=null;}if(mounted&&!is3D(cur())){ensure(cur());if(!walk&&!cross)snapCam();}},
   looked:()=>!!LOOK,
   speed:(v)=>{speed=Math.max(0.25,Math.min(12,Number(v)||1));return speed;},
   /* cutscenes (see CUTSCENES above): fly('intro'|'escape', {onEvent, onDone}) -> started?; flySkip() ends one now */
@@ -908,5 +928,5 @@ const api={
   worlds:()=>W.slice().sort((a,b)=>(a.bonus?1:0)-(b.bonus?1:0)||a.n-b.n).map(w=>({n:w.n,travel:!!w.travel,bonus:!!w.bonus,hud:w.hud,stops:w.stops.map(s=>({name:s.name,st:s.st,kind:kindOf(s)}))}))
 };
 /* world files register with KINAN.W.push({...}) and use the drawing helpers below */
-window.KINAN=Object.assign(api,{textW:bfWidth,W:MAIN,X:XM,P,A,GROUND,RIM,LINE,CLIFFS,WATER,px,box,shadow,spr,txt,hash,poly,polyDist,homes,mapleLeaf,g:()=>G,start:()=>{},goWorld,cur:()=>cur(),KINAN_SPRITE:KINAN,LEGS,PAL});
+window.KINAN=Object.assign(api,{textW:bfWidth,on:(c,f)=>{const G0=G;G=c;try{f();}finally{G=G0;}},W:MAIN,X:XM,P,A,GROUND,RIM,LINE,CLIFFS,WATER,px,box,shadow,spr,txt,hash,poly,polyDist,homes,mapleLeaf,g:()=>G,start:()=>{},goWorld,cur:()=>cur(),KINAN_SPRITE:KINAN,LEGS,PAL});
 })();

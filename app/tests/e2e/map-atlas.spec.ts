@@ -1,0 +1,29 @@
+/* The world maps in the new look (looks/maps.js and looks/maps/<n>.js, 2026-12-26): every map paints without a complaint, the stops are the same ones in the
+   same order, every trail can be walked, nothing stands on a stop, and with the look switched off again the original is back, dot for dot. */
+import { expect, test } from '@playwright/test';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1&look=0`;
+test.setTimeout(240_000);
+for (const xmas of [false, true]) test(`${xmas ? 'the four Christmas maps' : 'the maps of Worlds 1 to 15 and the two trips'}: all painted, same stops, off again = the original`, async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', (e) => errors.push(String(e))); page.on('console', (m) => { if (/look map|\[map\]/.test(m.text())) errors.push(m.text().slice(0, 300)); });
+  await page.addInitScript(() => { (window as any).KV_MAPCHECK = {}; const s = JSON.stringify({ unlocked: 165, beaten: [], introSeen: true, portraitOk: true, toughSet: true, tough: 'medium', xopen: true, bonus3dMoved: true, beltSeen: 12, endingSeen: true, s2FinalSeen: true, muted: true }); for (const k of ['kinan-remaster-v1', 'kinan-remaster-v1-backup']) localStorage.setItem(k, s); });
+  await page.goto(BASE); await page.waitForFunction(() => { const w = window as any; return w.__k11 && w.KinanLevels && w.KinanLevels.ready; });
+  await page.evaluate((x) => document.getElementById(x ? 'xmasBtn' : 'startBtn')!.click(), xmas); await page.waitForFunction(() => { const K = (window as any).KINAN; return !!K && K.state().mounted; }, undefined, { timeout: 60_000 });
+  expect(await page.evaluate(() => (window as any).KINAN.looked())).toBe(false);
+  const r = await page.evaluate(async (x) => {
+    const w = window as any, K = w.KINAN, W = x ? K.X : K.W, sum = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) + ':' + s.length; };
+    const told = () => W.map((q: any) => JSON.stringify([q.n, q.size, q.stops.map((s: any) => [s.id, s.name, s.at, s.via, s.hide]), q.props, q.anim, q.roads, q.rivers, q.lakes, q.bridges, q.scatter, q.J, q.edges, q.night]));
+    const a = K.full().map(sum), ta = told(), ids = W.map((q: any) => q.stops.map((s: any) => s.id + '|' + s.name).join(','));
+    const src = await (await fetch('index.html')).text(), list = (/const MAP_LOOKS = \[([^\]]+)\]/.exec(src) as RegExpExecArray)[1].match(/[\dx][\d.]*/g) as string[];
+    for (const f of ['looks/maps.js', ...list.map((n) => `looks/maps/${n}.js`)]) if (!w.KV_MAPS || f !== 'looks/maps.js') await new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.append(s); });
+    K.look(w.KV_MAPS); const n = K.full().map(sum), looked = W.filter((q: any) => !q.bonus).every((q: any) => !!q.lk || !q.base), ids2 = W.map((q: any) => q.stops.map((s: any) => s.id + '|' + s.name).join(','));
+    const walk: string[] = []; for (const q of W) if (!q.bonus) for (let i = 1; i < q.stops.length; i++) { const g = q.SEGS[i - 1]; if (!g || g.length < 2 || !q.used[i - 1].length) walk.push(`${q.n}: no trail to stop ${i + 1}`); }
+    const bad = Object.entries(w.KV_MAPCHECK as Record<string, any[]>).flatMap(([k, v]) => v.filter((e) => /^(stop hidden|name cut off)$/.test(e[0])).map((e) => `${k}: ${e.join(' ')}`));
+    K.look(null); const b = K.full().map(sum), tb = told();
+    return { same: a.map((q: string, i: number) => q === b[i] || W[i].n), changed: n.filter((q: string, i: number) => q !== a[i]).length, count: W.filter((q: any) => !q.bonus).length, told: ta.map((q: string, i: number) => q === tb[i] || W[i].n), ids: ids.map((q: string, i: number) => q === ids2[i] || W[i].n), looked, walk, bad };
+  }, xmas);
+  expect(errors).toEqual([]); expect(r.looked).toBe(true); expect(r.changed).toBe(r.count);
+  expect(r.ids.filter((q: any) => q !== true)).toEqual([]); expect(r.walk).toEqual([]); expect(r.bad).toEqual([]);
+  expect(r.told.filter((q: any) => q !== true), 'the world lists are put back').toEqual([]); expect(r.same.filter((q: any) => q !== true), 'the original pictures are back').toEqual([]);
+});

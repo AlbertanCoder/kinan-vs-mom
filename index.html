@@ -5042,7 +5042,7 @@ function xmasScreen(o) {
   curScreen = 'xmas';
   el.stageLbl.textContent = gameLabel() + ' · CHRISTMAS';
   refreshMenuCounters();
-  Promise.all([xmapNeed(), levelsReady()]).then(() => {
+  Promise.all([xmapNeed().then(lookMaps), levelsReady()]).then(() => {
     const host = $('#owHost');
     if (tok !== owToken || !owOn || !host || el.screen.hidden) return;
     host.textContent = '';
@@ -5104,8 +5104,8 @@ function xmapGift(n) {
    3D levels in 3d/, which save their clear in progress.bonus3d and
    come back here.
    ============================================================ */
-const OW_FILES = ['map/engine.js', 'map/worlds/w01.js', 'map/worlds/w02.js', 'map/worlds/w03.js', 'map/worlds/w04.js', 'map/worlds/w05.js', 'map/worlds/w06.js', 'map/worlds/w06t.js', 'map/worlds/w07.js', 'map/worlds/w08.js', 'map/worlds/w09.js', 'map/worlds/w09t.js', 'map/worlds/w10.js', 'map/worlds/w11.js', 'map/worlds/w13.js', 'map/worlds/w14.js', 'map/worlds/w15.js', 'map/worlds/w12.js'];   /* w12.js last: the 3D bonus (owBonusSetup) */
-const S2_FLY = { 11: 'JAPAN', 13: 'MEXICO', 14: 'FRANCE' };   /* Season 2: each world's airport flies the family to the next country */
+const OW_FILES = ['map/engine.js', 'map/worlds/w01.js', 'map/worlds/w02.js', 'map/worlds/w03.js', 'map/worlds/w04.js', 'map/worlds/w05.js', 'map/worlds/w06.js', 'map/worlds/w06t.js', 'map/worlds/w07.js', 'map/worlds/w08.js', 'map/worlds/w09.js', 'map/worlds/w09t.js', 'map/worlds/w10.js', 'map/worlds/w11.js', 'map/worlds/w12s.js', 'map/worlds/w13.js', 'map/worlds/w14.js', 'map/worlds/w15.js', 'map/worlds/w12.js'];   /* w12.js last: the 3D bonus (owBonusSetup) */
+const S2_FLY = { 11: 'THE BAHAMAS', 12: 'JAPAN', 13: 'MEXICO', 14: 'FRANCE' };   /* Season 2: each world's airport flies the family to the next country */
 /* THE 3D BONUS (Shad, 2026-11-11, docs/SEASON-2-PLAN.md "Into the main game"): the live 3D World 12 sneak peek stays as a bonus,
    off the main trail. Its map (w12.js, the world that is not flat) is marked bonus, and a bonus stop is added past the 11-castle
    (World 11's file keeps its 11 stops): it opens once the 11-castle is beaten, and PLAY there plays the 2D->3D transition into
@@ -5228,6 +5228,7 @@ function owAnnotate(W) {
       if (!done && s.built && !w.peek) open = false;   /* (the sneak peek's four open stops come in any order: none of them blocks the trail) */
     });
     if (threeD) { w.done = true; return; }   /* the bonus never holds up the trail */
+    if (w.n === 12 && progress.bahFree) open = true;   /* he was past it before it was there: Japan and the rest stay open (loadProgress "THE BAHAMAS") */
     reach = open;
     w.done = reach;   /* its castle (and everything before it) is beaten or not built yet: the seam is open */
   });
@@ -5262,6 +5263,7 @@ function owLevelBeaten(id, candlesGot, secretTo) {
   /* a castle won (any time but World 11's, which turns 3D): Glitchy's escape plays once per world (block "CUTSCENES") */
   const cw = /^(\d+)-castle$/.exec(String(id)), cn = cw ? Number(cw[1]) : 0;
   if (cn === 15 && !progress.s2FinalSeen) { progress.s2FinalSeen = true; res.ending = 's2final'; save(); }   /* Season 2: the finale after France */
+  if (cn === 12 && !progress.s2JapanSeen) { progress.s2JapanSeen = true; res.ending = 's2japan'; save(); }   /* the Bahamas: on the beach the globe opens again, and it is Japan */
   if (cn >= 1 && cn <= 10 && !(progress.escapes || {})[cn]) res.escape = cn;
   if (cn === 11) {   /* World 11: Glitchy is on the team, the game is "Kinan vs. Worlds" from now on, and the ending plays (block "THE ENDING") */
     progress.glitchyTeam = true; progress.worldsName = true;
@@ -5386,8 +5388,9 @@ function worldMapScreen(o) {
     Story.render();   /* a line still talking from the level keeps its subtitle, now under the map */
     if (o.ready) o.ready();
     /* a castle won for the first time: Glitchy escapes into the next world (block "CUTSCENES"); the notice waits for it */
-    if (o.ending && cutEnding({ notice: o.notice, s2final: o.ending === 's2final' })) { /* World 11: the ending plays over the map; its notice waits for it */ }
+    if (o.ending && cutEnding({ notice: o.notice, s2final: o.ending === 's2final', part: END_PARTS[o.ending] ? o.ending : null })) { /* World 11: the ending plays over the map; its notice waits for it */ }
     else if (progress.s2EndingDue && !o.replay && !Cut.on) { progress.s2EndingDue = false; save(); cutEnding({ notice: 'THE WAY ON TO THE NEXT WORLD IS OPEN!' }); }   /* Season 2: a player who beat World 11 before it joined the game sees the new end of World 11, then the way on to Japan is open */
+    else if (progress.bahDue && !o.replay && !Cut.on && owReleased >= 12) { progress.bahDue = false; save(); cutEnding({ part: 's2sea', notice: 'WORLD 12 IS HERE: THE BAHAMAS!' }); }   /* a player who was past World 11 before the Bahamas came: the globe calls once more */
     else if (o.escape && !cutEscape(o.escape, o.notice) && o.notice && window.KINAN.notice) window.KINAN.notice(o.notice);
     else if (due && !cutBelt(due.rank, due.catchup, o.beltNotice) && o.beltNotice && window.KINAN.notice) window.KINAN.notice(o.beltNotice);
     if (GUEST) guestOfferRefresh();   /* Annie's link, after the 9-castle: the whole game from World 1 */
@@ -6423,8 +6426,8 @@ const END_BEATS = END_BEATS_FIT([
   { name: 'credits', min: 24000, lines: [] }
 ]);
 /* SEASON 2: THE NEW END OF WORLD 11 (docs/STORY-BIBLE.md; Shad: 2D only, no 3D unfold). Home in Saskatoon, the birthday
-   party at the Bessborough, Shad's last present (a glowing globe), Glitchy touches it and the portal pulls him away; Annie
-   knows the sounds: Japan. Plays after the 11-castle (and once for a player who beat it before Season 2 joined the game). */
+   party at the Bessborough, Shad's last present (a glowing globe), Glitchy touches it and the portal pulls him away; waves
+   and pink sand come out of it: the Bahamas. Plays after the 11-castle (and once for a player who beat it before Season 2 joined the game). */
 const S2_END_LINES = {
   s2e_kinan_01: ['KINAN', "We're HOME! ...Wait. Is it still my birthday week?", 3.4],
   s2e_mom_01: ['MOM', "It is, sweetie. And there's a party waiting for you.", 3.2],
@@ -6435,6 +6438,11 @@ const S2_END_LINES = {
   s2e_kinan_02: ["KINAN", "I'm waiting! I'm waiting! ...Glitchy? Glitchy, NO!", 3.4],
   s2e_glitchy_02: ['GLITCHY', 'Ooooh... shiny... BEEP?!', 2.6],
   s2e_kinan_03: ['KINAN', 'GLITCHY!!!', 2],
+  s2b_annie_01: ['ANNIE', "Wait... waves? Salt water. Pink sand. Coral! It's the BAHAMAS!", 5],
+  s2b_mom_01: ['MOM', "The Bahamas? That's page ELEVEN! That page has been on my fridge since before you were born!", 5.4],
+  s2b_dad_01: ['DAD', "Don't worry about Glitchy, bud. I'm SHORE he's fine.", 3.6],
+  s2b_mom_02: ['MOM', 'Pack. Your. BAGS!', 2.2],
+  s2j_mom_01: ['MOM', "My holiday list. Number one: sit... down. ...Aaaah.", 4.4],
   s2e_annie_01: ['ANNIE', "Those sounds... that music... I know that from all my anime. That's JAPAN!", 4.4],
   s2e_shad_02: ['SHAD', "Pack your bags, everybody. We're going to get him.", 3.2]
 };
@@ -6445,11 +6453,20 @@ const S2_END_BEATS = END_BEATS_FIT([
   { name: 's2home', min: 9000, lines: [[1200, 's2e_kinan_01'], [5200, 's2e_mom_01']] },
   { name: 's2party', min: 12000, lines: [[1000, 's2e_dad_01'], [5400, 's2e_chenoa_01'], [8400, 's2e_glitchy_01']] },
   { name: 's2globe', min: 14000, lines: [[800, 's2e_shad_01'], [5200, 's2e_kinan_02'], [8800, 's2e_glitchy_02'], [11800, 's2e_kinan_03']] },
-  { name: 's2japan', min: 10000, lines: [[1000, 's2e_annie_01'], [6000, 's2e_shad_02']] },
+  { name: 's2sea', min: 17000, lines: [[1700, 's2b_annie_01'], [7000, 's2b_mom_01'], [12600, 's2b_dad_01'], [16400, 's2b_mom_02']] },
   { name: 'tbc', min: 9000, lines: [] },
   { name: 'credits', min: 24000, lines: [] }
 ]);
-const S2_END_CARD = ['SEASON 2: AROUND THE WORLD', 'World 13: Japan', 'then Mexico and France'];
+/* THE SHORT ONES (2026-12-26, with World 12): 's2japan' after the 12-castle, on the beach: Mom sits down at last, for one second, and the globe opens
+   once more; 's2sea' alone for a player who was past World 11 before the Bahamas came */
+const END_PARTS = {
+  s2japan: END_BEATS_FIT([
+    { name: 's2beach', min: 11000, lines: [[1500, 's2j_mom_01'], [7000, 's2e_glitchy_02'], [10200, 's2e_kinan_03']] },
+    { name: 's2japan', min: 10000, lines: [[1000, 's2e_annie_01'], [6000, 's2e_shad_02']] }
+  ]),
+  s2sea: S2_END_BEATS.filter((b) => b.name === 's2sea')
+};
+const S2_END_CARD = ['SEASON 2: AROUND THE WORLD', 'World 12: The Bahamas', 'then Japan, Mexico and France'];
 /* the Season 2 finale (after 15-castle), 2026-12-25 (a blind reviewer: "the real ending is smaller than World 11's"): the one dance under the tower that Dad asked for becomes a
    street party, one long table with the family and everybody they made friends with in three countries; the long way home over all three of them; home; the photograph of
    that evening, and the name of the game on it. Then the credits with everybody in them, and only after those the globe that lights up (docs/STORY-BIBLE.md: where the story goes
@@ -6476,12 +6493,12 @@ const S2_FINAL_BEATS = END_BEATS_FIT([
   { name: 's2glow', min: 13000, lines: [[3800, 's2f_shad_01'], [7200, 's2f_annie_01'], [10800, 's2f_kinan_02']] }
 ]);
 /* the words on the photograph; and one small line at the very end */
-const S2_FINAL_CARD = ['KINAN vs. WORLDS', 'SEASON 2 COMPLETE!', 'Japan, Mexico and France'], S2_NEXT = 'Worlds 16-22 are coming!';
+const S2_FINAL_CARD = ['KINAN vs. WORLDS', 'SEASON 2 COMPLETE!', 'The Bahamas, Japan, Mexico and France'], S2_NEXT = 'Worlds 16-22 are coming!';
 /* the three goodbyes on the way home, where each is said: [the word, who waves] */
 const S2_BYES = [['AU REVOIR!', ['pigeon', 'gargoyle', 'goat', 'books']], ['SAYONARA!', ['samurai', 'snowmonkey', 'kitsune', 'sushi']], ['ADIÓS!', ['iguana', 'axolotl', 'runner', 'band']]];
 const S2_FEAST = 'ONE BIG TABLE', S2_CHEESE = 'EVERYBODY SAY FROMAGE!', S2_PHOTO_SAYS = 'Paris. One table. Everybody.', S2_PHOTO_AT = 24600, S2_TITLE_AT = 4200;   /* ms: when the photograph is taken (s2feast), when the name comes up on it (s2photo) */
 /* what the table is lit by: the golden candles he found himself, in any world */
-const endGold = () => { const n = goldenTotal(); return n > 1 ? 'Lit by the ' + n + ' golden candles you found' : 'With friends from Japan, Mexico and France'; };
+const endGold = () => { const n = goldenTotal(); return n > 1 ? 'Lit by the ' + n + ' golden candles you found' : 'With friends from four countries'; };
 /* the card under TO BE CONTINUED (S2_END_CARD) once its words have typed out. (Until
    2026-11-12 the World 12 sneak-peek card stood there: "WORLD 12 SNEAK PEEK: Four levels of 3D Saskatoon are open now. Much more
    is coming!"; 3D Saskatoon is the bonus now, past the 11-castle on the map.) */
@@ -6554,12 +6571,12 @@ const S2_FINAL_CREDITS = END_TEAM.concat([['FRIENDS FROM CANADA', 'head']], endM
 function cutEnding(o) {
   o = o || {};
   if (Cut.on) return false;
-  if (!o.replay) { progress.endingSeen = true; save(); }   /* once: a reload in the middle never starts it again (the menu replays it) */
+  if (!o.replay && !o.part) { progress.endingSeen = true; save(); }   /* once: a reload in the middle never starts it again (the menu replays it) */
   Story.cut();
   Cut.on = true; Cut.mode = 'ending'; Cut.phase = 'ending'; Cut.q = []; Cut.qCur = null; Cut.finishing = false; Cut.replay = !!o.replay; Cut.back = o.back || null;
   Cut.notice = o.notice || null; Cut.startedAt = performance.now(); Cut.log = [];
   cutBox.hidden = false; cutBox.classList.remove('onmap'); cutSub.hidden = true;
-  Cut.ending = { final: !!o.s2final, beat: -1, t: 0, beats: (o.s2final ? S2_FINAL_BEATS : S2_END_BEATS).map((b) => Object.assign({}, b, { dur: Math.max(b.min, b.lines.length ? b.lines[b.lines.length - 1][0] + cutMs(b.lines[b.lines.length - 1][1]) + 900 : 0) })), lines: [], said: 0, skips: 0, replay: !!o.replay, done: false };
+  Cut.ending = { final: !!o.s2final, beat: -1, t: 0, part: o.part || null, beats: (o.part ? END_PARTS[o.part] : o.s2final ? S2_FINAL_BEATS : S2_END_BEATS).map((b) => Object.assign({}, b, { dur: Math.max(b.min, b.lines.length ? b.lines[b.lines.length - 1][0] + cutMs(b.lines[b.lines.length - 1][1]) + 900 : 0) })), lines: [], said: 0, skips: 0, replay: !!o.replay, done: false };
   Cut.beats = Cut.ending.beats; Cut.total = Cut.beats.reduce((s, b) => s + b.dur, 0); Cut.t = 0; Cut.last = 0;
   Music.play('final'); SFX.win(); applyGameName();
   endingFilm();
@@ -6777,7 +6794,7 @@ function endingPaint() {
       c.restore();
     }
     if (part2 && t > 15000) endBanner(c, 'HAPPY 11TH BIRTHDAY, KINAN!', null, Math.min(1, (t - 15000) / 600));
-  } else if (name === 's2home' || name === 's2party' || name === 's2globe' || name === 's2japan' || name === 's2fin' || name === 's2glow' || name === 's2feast' || name === 's2fly' || name === 's2photo') {
+  } else if (name === 's2home' || name === 's2party' || name === 's2globe' || name === 's2sea' || name === 's2beach' || name === 's2japan' || name === 's2fin' || name === 's2glow' || name === 's2feast' || name === 's2fly' || name === 's2photo') {
     if (endCardOn(E)) E.card = true;
     s2EndPaint(c, name, t, b.dur, team);
   } else if (name === 'teaser') {   /* WORLD 12: a flight over Saskatoon in 3D */
@@ -10498,6 +10515,7 @@ const DEFAULT_PROGRESS = { unlocked: 1, beaten: [], stars: {}, bestScore: {}, to
   goldenCandles: {}, unlockedLevels: [],   /* authored levels (pass A): golden candle per level id; levels a secret exit opened */
   levelsBeaten: {}, wmap: null,   /* the overworld map (2026-10-27): levels finished by id; where Kinan stands { w, at } */
   introSeen: false, xopen: false, escapes: {},   /* CUTSCENES (2026-10-28): the opening was shown; worlds whose castle escape played { 1: 1 } */
+  bah12: true, bahFree: false, bahDue: false,   /* World 12, the Bahamas (loadProgress "THE BAHAMAS") */
   bonus3d: { beaten: {}, unlocked: [] }, bonus3dMoved: true,   /* the 3D Saskatoon levels' own progress (2026-11-12; loadProgress "THE 3D BONUS") */
   beltSeen: 0 };   /* BELT SCENES (2026-10-28): the belt step whose scene has played (a save from before has none: null = catch up) */
 /* Annie's save the first time her link opens: every World 1-8 level beaten (so their escapes and belts count as seen,
@@ -10597,7 +10615,7 @@ function loadProgress() {
   { const m = p.xmap; out.xmap = m && typeof m === 'object' && m.w >= 1 && m.w <= 4 && m.at >= 0 && m.at < 8 ? { w: Math.floor(m.w), at: Math.floor(m.at) } : null; }   /* where he stands on the Christmas maps (xmapSpot checks it is open) */
   out.jokes = {}; if (p.jokes && typeof p.jokes === 'object' && !Array.isArray(p.jokes)) for (const k in p.jokes) if (/^xj\d\d$/.test(k) && p.jokes[k]) out.jokes[k] = 1;
   out.goldenCandles = {};
-  if (p.goldenCandles && typeof p.goldenCandles === 'object' && !Array.isArray(p.goldenCandles)) for (const k in p.goldenCandles) if ((levelIdOk(k) || /^xmas-([1-9]|1[0-9]|2[0-9])$/.test(k)) && p.goldenCandles[k]) out.goldenCandles[k] = 1;
+  if (p.goldenCandles && typeof p.goldenCandles === 'object' && !Array.isArray(p.goldenCandles)) for (const k in p.goldenCandles) if ((levelIdOk(k) || /^xmas-([1-9]|1[0-9]|2[0-9])$/.test(k) || /^old12-(\d|fort|secret|castle)$/.test(k)) && p.goldenCandles[k]) out.goldenCandles[k] = 1;
   out.clearDue = (Array.isArray(p.clearDue) ? p.clearDue : []).filter((c) => c && (levelIdOk(c.id) || /^xmas-([1-9]|1[0-9]|2[0-9])$/.test(c.id)))   /* levels finished, their victory lap not (clearBank) */
     .slice(0, 9).map((c) => ({ id: String(c.id), got: Math.max(0, Math.floor(Number(c.got)) || 0), to: levelIdOk(c.to) ? c.to : null }));
   out.unlockedLevels = Array.isArray(p.unlockedLevels) ? p.unlockedLevels.filter((id, k, a) => levelIdOk(id) && a.indexOf(id) === k) : [];
@@ -10628,8 +10646,19 @@ function loadProgress() {
     if (out.wmap && out.wmap.w === 12) out.wmap = { w: OW_BONUS.w, at: 11 };
     if (out.levelsBeaten['11-castle']) out.s2EndingDue = true;
   }
-  /* World 12 is away until its new country is ready (2026-12-26): whoever stood there stands at the start of World 13 (its levels stay counted) */
-  if (out.wmap && out.wmap.w === 12) out.wmap = { w: 13, at: 0 };
+  /* THE BAHAMAS (World 12, 2026-12-26): once, for a save from before. Its levels are all new, so the clears of the World 12 that stood
+     there are taken back (its golden candles stay counted, under a name of their own). Whoever was past it already keeps Japan, Mexico
+     and France open (bahFree): the islands are one more place to go, never a wall. And he is told that they are there (bahDue) */
+  out.bahFree = p.bahFree === true; out.bahDue = p.bahDue === true;
+  if (p.bah12 !== true) {
+    const past = Object.keys(out.levelsBeaten).some((k) => /^1[3-5]-/.test(k)) || !!(out.wmap && out.wmap.w >= 13);
+    for (const k of Object.keys(out.levelsBeaten)) if (id3d(k)) delete out.levelsBeaten[k];
+    out.unlockedLevels = out.unlockedLevels.filter((k) => !id3d(k)); out.clearDue = out.clearDue.filter((c) => !id3d(c.id));
+    for (const k of Object.keys(out.goldenCandles)) if (id3d(k)) { out.goldenCandles['old' + k] = 1; delete out.goldenCandles[k]; }
+    if (out.wmap && out.wmap.w === 12) out.wmap = { w: 12, at: 0 };
+    if (past) out.bahFree = true; if (past || (out.levelsBeaten['11-castle'] && out.endingSeen === true)) out.bahDue = true;
+  }
+  out.bah12 = true;
   if (!out.mapSeen || typeof out.mapSeen !== 'object') out.mapSeen = {};
   if (!out.mapSel || typeof out.mapSel !== 'object') out.mapSel = {};   /* where the player was on each world's map */
   out.pendingCutscene = typeof out.pendingCutscene === 'string' ? out.pendingCutscene : null;   /* finale mid-cutscene resume */
@@ -10705,7 +10734,7 @@ function mergeWins(o) {
   if (o.kartCups) { p.kartCups = Object.assign({}, p.kartCups); for (const k in o.kartCups) p.kartCups[k] = Math.max(p.kartCups[k] || 0, o.kartCups[k] || 0); }
   if (o.myWorlds) p.myWorlds = (p.myWorlds || []).concat(o.myWorlds.filter((w) => !(p.myWorlds || []).some((q) => q.id === w.id))).slice(0, 10);
   for (const k of ['myArenas', 'myTracks']) if (o[k]) p[k] = (p[k] || []).concat(o[k].filter((w) => !(p[k] || []).some((q) => q.id === w.id))).slice(0, 12);
-  for (const k of ['worldsName', 'glitchyTeam', 'endingSeen', 'introSeen', 's2FinalSeen', 'xmasOpen', 'xopen', 'xrem']) if (o[k]) p[k] = o[k];
+  for (const k of ['worldsName', 'glitchyTeam', 'endingSeen', 'introSeen', 's2FinalSeen', 's2JapanSeen', 'bahFree', 'xmasOpen', 'xopen', 'xrem']) if (o[k]) p[k] = o[k];
   if (!(p.clearDue || []).length) p.clearDue = o.clearDue;
 }
 /* Backup the previous valid current record and verify it BEFORE replacing current.
@@ -23958,10 +23987,11 @@ function lookWarm(world, mine) {   /* fetched while he reads the map */
 }
 /* the world maps in the new look (looks/maps.js, hooked into map/engine.js): on, or off again, before or while a map is open */
 let lookMapP = null;
+const MAP_LOOKS = ['1', '2', '3', '4', '5', '6', '6.5', '7', '8', '9', '9.5', '10', '11', '12', '13', '14', '15', 'x1', 'x2', 'x3', 'x4'];   /* the worlds dressed by a file of their own: looks/maps/<this>.js (the same list in sw.js) */
 function lookMaps() {
   const K = window.KINAN; if (!K || !K.look) return Promise.resolve();
   if (!lookOn()) { K.look(null); return Promise.resolve(); }
-  if (!lookMapP) lookMapP = owScripts(['looks/maps.js']).catch(() => { lookMapP = null; });
+  if (!lookMapP) lookMapP = owScripts(['looks/maps.js'].concat(MAP_LOOKS.map((n) => 'looks/maps/' + n + '.js'))).catch(() => { lookMapP = null; });
   return lookMapP.then(() => { K.look(lookOn() ? window.KV_MAPS : null); }).catch((e) => { console.warn('look map', e); K.look(null); });
 }
 /* A LEVEL OF HIS OWN in the new look (the Builder's 🎨 Look: b.look.style 'new'): the same paintings, without the things that stand at one spot of the
@@ -42011,7 +42041,7 @@ function titlePlaySub() {
   const wm = progress.wmap, n = Object.keys(progress.levelsBeaten || {}).length;
   if (GUEST && !progress.introSeen) return 'World 9 · Montreal';   /* Annie's link: her save starts there */
   if (wm || n > 0) return 'Continue on the world map · World ' + (wm ? wm.w : 1) + ' · ' + n + (n === 1 ? ' level' : ' levels') + ' cleared';
-  const worlds = owReleased - (owReleased >= 12 ? 1 : 0);   /* (World 12 is away) */
+  const worlds = owReleased;
   return worlds + (worlds === 1 ? ' world' : ' worlds') + ' · 1 birthday · 4 cats · 2 dogs';
 }
 function refreshTitlePlaySub() { const s = curScreen === 'title' && $('#saveNote'); if (s) s.textContent = titlePlaySub(); }
@@ -49669,18 +49699,18 @@ try {
   if (sessionStorage.getItem('kinan-return') === 'map') { sessionStorage.removeItem('kinan-return'); worldMapScreen(); }
 } catch (e) { /* storage blocked: the title screen it is */ }
 /* A LINK STRAIGHT TO ONE COUNTRY (Shad, 2026-11-12, launch answer 38, "Annie's link"): ...?world=13 opens the game straight onto
-   Japan's map with Japan's first level ready, on this device's own save; ?world=14 and 15 do the same for Mexico and
+   Japan's map with Japan's first level ready, on this device's own save; ?world=12, 14 and 15 do the same for the Bahamas, Mexico and
    France. The worlds before it count as beaten (added to the save: nothing it already has is lost, not its levels, candles or
    pets), the World 11 ending is not shown, and Kinan stands on that world's map (where he stood in it, else its first stop): a
    save already further along just opens that map. The link works once per visit: ?world then leaves the address, so a reload
    or the way back from a 3D level never moves him again. (Annie's World 9 link, ?world=9&guest=annie, is GUEST, its own save.) */
-const WORLD_LINK = (() => { if (GUEST) return 0; try { const n = Number(new URLSearchParams(location.search).get('world')); return Number.isInteger(n) && n >= 12 && n <= 15 ? Math.max(13, n) : 0; } catch (e) { return 0; } })();
+const WORLD_LINK = (() => { if (GUEST) return 0; try { const n = Number(new URLSearchParams(location.search).get('world')); return Number.isInteger(n) && n >= 12 && n <= 15 ? n : 0; } catch (e) { return 0; } })();
 function worldLinkOpen() {
   const n = WORLD_LINK, K = window.KinanLevels;
   if (!n || !K) return;
   const lb = progress.levelsBeaten = progress.levelsBeaten || {}, un = progress.unlockedLevels = progress.unlockedLevels || [];
   K.list().forEach((id) => { const d = K.get(id); if (d && d.world >= 1 && d.world < n) { lb[id] = 1; if (/-secret$/.test(id) && un.indexOf(id) < 0) un.push(id); } });
-  progress.introSeen = true; progress.endingSeen = true; progress.s2EndingDue = false;
+  progress.introSeen = true; progress.endingSeen = true; progress.s2EndingDue = false; progress.bahDue = false; if (n > 12) progress.s2JapanSeen = true;
   progress.escapes = progress.escapes || {}; for (let k = 1; k <= 10; k++) progress.escapes[k] = 1;
   progress.glitchyTeam = true; progress.worldsName = true; progress.blackBelt = true;   /* as after the 11-castle (the black belt comes just before it) */
   progress.beltSeen = Math.max(Number(progress.beltSeen) || 0, BELT_BLACK);
@@ -50479,7 +50509,7 @@ window.__k11 = window.__k11DevOnly() ? {
     card: S2_END_CARD.join(' · '), finalCard: S2_FINAL_CARD.join(' · '), finalBeats: S2_FINAL_BEATS.map((b) => [b.name, b.min]), finalCredits: S2_FINAL_CREDITS.map((c) => c.slice()), next: S2_NEXT,
     faces: (name) => endFace(name).map((im) => [im.width, im.height]), s2EndingDue: !!progress.s2EndingDue,
     menuBtn: !!document.getElementById('endingBtn') && !document.getElementById('endingBtn').hidden }),
-  endingPlay: (final) => cutEnding({ replay: true, s2final: !!final }),
+  endingPlay: (final) => cutEnding(typeof final === 'string' ? { replay: true, part: final } : { replay: true, s2final: !!final }),   /* ('s2japan', 's2sea': the short ones) */
   /* to beat `name`, ms into it (what was to be said before that is not said) */
   endingGo: (name, ms) => { const E = Cut.ending, i = E ? E.beats.findIndex((b) => b.name === name) : -1; if (i < 0) return false; E.beat = Cut.beat = i; E.t = ms || 0; E.said = E.beats[i].lines.filter((l) => l[0] < E.t).length; VO.stop(); cutSub.hidden = true; return true; },
   /* THE MENU: open / page */
