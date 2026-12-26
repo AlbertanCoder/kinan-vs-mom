@@ -47460,7 +47460,7 @@ function startKart(opts) {
   Music.play(tr.tune || 'race'); Music.rate = tr.tempo || 1;
 }
 function endKart() {
-  if (kart) lastKart = kart; Music.rate = 1;
+  if (kart) lastKart = kart; Music.rate = 1; { const b = $('#pad [data-k="jump"]'); if (b) b.classList.remove('goon'); }
   kart = null; if (paperFx) paperFx.stop();
   el.stage.classList.remove('kartmode');
   el.cnt.hidden = false; el.scoreEl.hidden = false;
@@ -47520,6 +47520,24 @@ function kartGoSay(K, me) {
 }
 /* the menu closes in the middle of a race: a short countdown before it goes on */
 function kartAgain() { const K = kart; if (K && !K.online && K.state === 'race' && K.raceT > 30 && !kartMe().done && !(K.endT > 0)) { K.again = 120; if (kart.msg && kart.msg.t < 0) kart.msg = null; } }
+/* DRIFTING, SAID WHILE HE DRIVES (2026-12-26: only the help page told of it): before a big bend "Hold HOP and turn!", with the button or key of this device, and "Let go!" when
+   the sparks are there. Three times at most (kartDrift in the save), and never to somebody who gets his sparks without being told */
+const kartHopName = () => (kart.padT > 0 ? 'RB' : touchFirst() ? 'HOP' : 'SPACE');
+function kartLesson(K, me) {
+  const L = K.lesson || (K.lesson = { on: 0, t: 0, rest: 0, say: '' }), n = progress.kartDrift || 0; if (!L.on && n >= 3) return;
+  K.padT = padIn.left || padIn.right || padIn.gas ? 300 : Math.max(0, (K.padT || 0) - 1); let say = '';
+  if (!me || me.done || me.auto || paused || K.state !== 'race' || me.spinT > 0) L.on = 0;
+  else if (L.on) {
+    L.t++; const st = kartStage(me); if (L.on === 1 && st) { L.on = 2; L.t = 0; }
+    if (L.on === 2 ? !me.drift : L.t > 200 || (L.t > 90 && !me.drift && Math.abs(kAng(kartPointAt(K.path, me.s + 160, 0).a - me.ta)) < 0.35)) L.on = 0; else say = L.on === 2 ? 'Let go!' : 'Hold ' + kartHopName() + ' and turn!';
+  } else if (L.rest > 0) L.rest--;
+  else if (kartStage(me)) { progress.kartDrift = 3; save(); }
+  else if (K.raceT > 90 && me.v > 2.2 && me.z <= 0 && !me.drift && !K.goSay && !K.msg) {
+    const at = (d) => kartPointAt(K.path, me.s + d, 0).a, b1 = kAng(at(250) - at(110)), b2 = kAng(at(390) - at(250)), D = Math.sign(b1);   /* (one that goes on the same way: in a left-right there is no time for sparks) */
+    if (b1 * D > 0.28 && b2 * D > 0.28 && (b1 + b2) * D > 0.72 && kAng(at(110) - me.ta) * D > -0.2) { L.on = 1; L.t = 0; L.rest = 600; progress.kartDrift = n + 1; save(); say = 'Hold ' + kartHopName() + ' and turn!'; }
+  }
+  if (say !== L.say) { L.say = say; const b = $('#pad [data-k="jump"]'); if (b) b.classList.toggle('goon', L.on === 1 && !!say); }
+}
 function kartUpdate() {
   const K = kart;
   frame++;
@@ -47547,7 +47565,7 @@ function kartUpdate() {
     mi.steer = !on || mi.left || mi.right ? null : (kWheel.id != null ? kWheel.v : (progress.kartTilt && kTilt.v != null ? kTilt.v : null));   /* the buttons beat the tilt */
     me.paused = paused;
   }
-  kartGoSay(K, me);
+  kartGoSay(K, me); kartLesson(K, me);
   for (const k of K.karts) {
     if (k.remote) { kartRemoteStep(k); continue; }   /* another player's kart in an online race: it moves by their messages */
     if (k.cpu || k.auto || (window.__kartAuto && k === me)) kartAI(k);
@@ -47559,7 +47577,7 @@ function kartUpdate() {
   kartVacStep();
   kartMoversStep();
   kartShotsStep();
-  kartPlaces();
+  kartPlaces(); kartEase(K, me);
   kartCamera(false);
   kartPartsStep();
   if (K.msg && --K.msg.t <= 0) K.msg = null;
@@ -47736,6 +47754,13 @@ function kartFinish(k) {
    three cakes in their hands for the whole race). They drive by the same rules as he does: a line to the inside of the bend, round what is in the way, and
    drifts for the boost. drift: how often they drift at a real bend, spark: how long they hold it, eyes: how often they see a peel or a puddle in time */
 const KART_CPU = { easy: { drift: 0, spark: 0, eyes: 0.2, line: 0.2, trick: 0.2, cut: 0.15 }, normal: { drift: 0.4, spark: 156, eyes: 0.5, line: 0.35, trick: 0.45, cut: 0.25 }, hard: { drift: 0.9, spark: 156, eyes: 0.75, line: 0.45, trick: 0.8, cut: 0.4 } };
+/* ON NORMAL whoever is ahead of him eases off, slowly and more the farther ahead he is, and is himself again once he has been passed (k.soft: how much slower, at most KART_EASE.by);
+   and with him far in front they come back a little quicker (back). (2026-12-26: a decent driver won 36 races of 41 on Easy and none on Normal, seven seconds behind. Holding them
+   back by the distance alone did not help: they stayed just in front of him.) from: not in the first seconds, when he starts from the last place. Easy, Hard and online are as they were */
+function kartEase(K, me) {
+  if (!me || me.done || K.online || K.state !== 'race' || K.raceT < KART_EASE.from || kartLvl() !== 'normal') return; const E = KART_EASE;
+  for (const k of K.karts) { if (!k.cpu) continue; const d = k.prog - me.prog; if (d > E.far) k.soft = Math.min(E.by, (k.soft || 0) + E.by / E.up * Math.min(1, d / 900)); else if (d < 0 && k.soft) k.soft = Math.max(0, k.soft - E.by / E.down); }
+}
 /* where to steer to get round things: out of nine places across the road, the one nearest to where it wants to be that is free */
 function kartDodge(k, want, q) {
   const K = kart, path = K.path, half = K.track.width / 2 - k.r * 0.7, see = 50 + k.v * 48, L = [];
@@ -47781,7 +47806,7 @@ function kartAI(k) {
   }
   k.brake = 1;
   /* a little help or a little holding back, so races stay close */
-  if (me && k !== me && !k.done) k.rb = k.skill * (tr.pace || 1) * (1 + clamp((me.prog - k.prog) / 3000, -0.07, kartLvl() === 'hard' ? 0.09 : 0.07));
+  if (me && k !== me && !k.done) k.rb = k.skill * (tr.pace || 1) * (1 + clamp((me.prog - k.prog) / 3000, -0.07, K.online || kartLvl() === 'easy' ? 0.07 : kartLvl() === 'hard' ? 0.09 : KART_EASE.back)) * (1 - (k.soft || 0));
   else k.rb = 1;
   /* the special when it does something (somebody close enough to hit, a straight for the turbo), or after a few seconds anyway */
   if (k.meter >= 100 && !k.done && K.state === 'race') {
@@ -48033,6 +48058,11 @@ function kartHitFx(a, b, hard) {
 function kartPlaces() {
   const order = kart.karts.slice().sort((a, b) => (b.done - a.done) || (a.done && b.done ? a.finishT - b.finishT : b.prog - a.prog));
   order.forEach((k, i) => { k.place = i + 1; });
+  /* the number he sees waits until he has held the place for a third of a second (side by side with somebody it changed 60 times in a race of 56 seconds, 2026-12-26); the finish
+     counts at once, and after a second of only changing he sees where he is */
+  const me = kartMe(); if (!me) return;
+  if (me.done || me.show == null || kart.state !== 'race' || me.place === me.show) { me.show = me.showP = me.place; me.showT = me.showN = 0; return; }
+  me.showN++; me.showT = me.place === me.showP ? me.showT + 1 : 1; me.showP = me.place; if (me.showT >= 18 || me.showN >= 60) { me.show = me.place; me.showT = me.showN = 0; }
 }
 function kartCamera(snap) {
   const K = kart, me = kartMe(), c = K.cam;
@@ -48124,6 +48154,11 @@ function kartGiftSprite() {
   });
   return kGiftImg;
 }
+/* a plate or a laundry basket on its way (r: half as wide as it is) */
+function kartShotPic(kind, x, y, r, turn) {
+  if (kind === 'plate') { for (const [c, d] of [['#c9c9cf', r * 0.2], ['#f4f1e8', 0]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y + d, r * 1.3, r * 0.55, turn, 0, 6.284); ctx.fill(); } return; }
+  for (const [c, l, t, w, h] of [['#c99a5a', -1, -0.6, 2, 1.3], ['#ff6fae', -0.7, -1, 0.6, 0.5], ['#6fc8ff', 0.1, -1.1, 0.6, 0.5]]) { ctx.fillStyle = c; ctx.fillRect(Math.round(x + l * r), Math.round(y + t * r), Math.round(w * r), Math.round(h * r)); }
+}
 function drawKartScene() {
   const K = kart, list = []; K.tagAt = [];
   for (const o of K.deco) { const p = kProj(o.x, o.y, 0); if (p && p.x > -120 && p.x < W + 120 && p.d < 1400) list.push({ p: p, o: o, t: 'deco' }); }
@@ -48138,6 +48173,8 @@ function drawKartScene() {
   /* nothing may hide your own ride: what is nearer than it and lies over it is only a shade of itself (the paper look opens a hole round it: fx/paper.js) */
   const me = kartMe(), m0 = me && K.state !== 'countdown' ? kProj(me.x, me.y, me.z) : null, mw = m0 ? 15 * m0.s : 0;
   const veil = (p, w, h) => { ctx.globalAlpha = m0 && p.d < m0.d - 5 && Math.abs(p.x - m0.x) < w / 2 + mw && p.y - h < m0.y && p.y > m0.y - 34 * m0.s ? 0.2 : 1; };
+  /* two names never lie on each other: seen from the nearest ride on, one that would cover another is left out */
+  for (let i = list.length - 1; i >= 0; i--) { const o = list[i].o; if (list[i].t !== 'kart') continue; const b = o === me || K.state === 'countdown' ? null : kartTagBox(o, list[i].p); o.tagOn = !!b && !K.tagAt.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]); if (o.tagOn) K.tagAt.push(b); }
   for (const it of list) {
     const p = it.p, o = it.o; ctx.globalAlpha = 1;
     if (it.t === 'deco') {
@@ -48167,14 +48204,8 @@ function drawKartScene() {
       ctx.fillStyle = '#ffd0e2'; ctx.beginPath(); ctx.ellipse(p.x - 2 * p.s, p.y - 0.8 * p.s, 4 * p.s, 1.4 * p.s, 0, 0, 6.284); ctx.fill();
     } else if (it.t === 'shot') {
       const r = Math.max(2.5, 5 * KART_SHOT_BIG * p.s), sh = kProj(o.x, o.y, 0); if (sh) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(sh.x, sh.y, r * 0.9, r * 0.3, 0, 0, 6.284); ctx.fill(); }
-      if (o.kind === 'plate') {
-        ctx.fillStyle = '#c9c9cf'; ctx.beginPath(); ctx.ellipse(p.x, p.y + r * 0.2, r * 1.3, r * 0.55, (K.t + o.id) / 3, 0, 6.284); ctx.fill();
-        ctx.fillStyle = '#f4f1e8'; ctx.beginPath(); ctx.ellipse(p.x, p.y, r * 1.3, r * 0.55, (K.t + o.id) / 3, 0, 6.284); ctx.fill();
-      } else if (o.kind === 'laundry') {
-        ctx.fillStyle = '#c99a5a'; ctx.fillRect(Math.round(p.x - r), Math.round(p.y - r * 0.6), Math.round(r * 2), Math.round(r * 1.3));
-        ctx.fillStyle = '#ff6fae'; ctx.fillRect(Math.round(p.x - r * 0.7), Math.round(p.y - r), Math.round(r * 0.6), Math.round(r * 0.5));
-        ctx.fillStyle = '#6fc8ff'; ctx.fillRect(Math.round(p.x + r * 0.1), Math.round(p.y - r * 1.1), Math.round(r * 0.6), Math.round(r * 0.5));
-      } else if (o.kind === 'balloon') {
+      if (o.kind === 'plate' || o.kind === 'laundry') kartShotPic(o.kind, p.x, p.y, r, (K.t + o.id) / 3);
+      else if (o.kind === 'balloon') {
         ctx.fillStyle = '#4f97e0'; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * 1.15, 0, 0, 6.284); ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(Math.round(p.x - r * 0.4), Math.round(p.y - r * 0.6), Math.max(1, Math.round(r * 0.3)), Math.max(1, Math.round(r * 0.4)));
       } else {
@@ -48188,6 +48219,11 @@ function drawKartScene() {
   for (const q of K.parts) { const p = kProj(q.x, q.y, q.z); if (!p) continue; const sz = Math.max(1, Math.round(q.sz * p.s * 0.5)); ctx.fillStyle = q.col; ctx.fillRect(Math.round(p.x - sz / 2), Math.round(p.y - sz / 2), sz, sz); }
   ctx.textAlign = 'center';
   kartWords(kProj, K.tagAt);
+}
+/* the box of the name over a ride: left, top, right, bottom, whose, and where it is written */
+function kartTagBox(k, p) {
+  if (p.d >= 520 || p.d <= 30) return null; const rs = kartRideSprites(k.who), fi = ((Math.round(kAng(k.a + k.spinA + (k.trickA || 0) - Math.atan2(k.y - kart.cam.y, k.x - kart.cam.x)) / (Math.PI / 8)) % 16) + 16) % 16, y = Math.round(p.y + (rs.tops[fi] - rs.ay) * p.s * KVOX / KV_S - k.z * p.s - 2);
+  ctx.font = 'bold 8px "Pixelify Sans",monospace'; const w = ctx.measureText(k.name).width / 2 + 2; return [p.x - w, y - 8, p.x + w, y + 3, k.slot, y];
 }
 function drawKartRide(k, p) {
   const rs = kartRideSprites(k.who), c = kart.cam;
@@ -48204,10 +48240,8 @@ function drawKartRide(k, p) {
     for (const [c1, q, a1] of [['#1b1220', 1.22, 0.5], [G[0], 1, 1], [G[1], 0.52, 1]]) { ctx.globalAlpha = a1; ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(w.x, w.y, r * q, 0, 6.284); ctx.fill(); }
     if (up) { ctx.globalAlpha = up / 16; ctx.strokeStyle = G[1]; ctx.lineWidth = Math.max(1, 1.4 * w.s); ctx.beginPath(); ctx.arc(w.x, w.y, r + (16 - up) * 1.3 * w.s, 0, 6.284); ctx.stroke(); } ctx.globalAlpha = 1;
   }
-  if (al === 1 && k !== kartMe() && p.d < 520 && p.d > 30 && kart.state !== 'countdown') {   /* who is who (not while the candles are lit: the names lay under them) */
-    const ty = Math.round(p.y + (rs.tops[fi] - rs.ay) * sc - k.z * p.s - 2);
-    ctx.font = 'bold 8px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
-    { const w = ctx.measureText(k.name).width / 2 + 2; kart.tagAt.push([p.x - w, ty - 8, p.x + w, ty + 3]); }
+  if (al === 1 && k.tagOn) {   /* who is who (not while the candles are lit: the names lay under them) */
+    const ty = kart.tagAt.find((q) => q[4] === k.slot)[5]; ctx.font = 'bold 8px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
     ctx.fillStyle = '#1b1220'; ctx.fillText(k.name, p.x + 1, ty + 1);
     ctx.fillStyle = KART_DRIVERS[k.who].color; ctx.fillText(k.name, p.x, ty);
   }
@@ -48243,22 +48277,25 @@ function kartTaken() {
     const r = cv.getBoundingClientRect(), q = r.width / W || 1; kPadBox = { at: now, L: el.pad.hidden ? [] : $$('button', el.pad).map((b) => b.getBoundingClientRect()).filter((b) => b.width > 0).map((b) => [(b.left - r.left) / q - 3, (b.top - r.top) / q - 3, (b.right - r.left) / q + 3, (b.bottom - r.top) / q + 3]) };
   }
   if (K.itemNote && K.itemNote.t > 0 && K.itemNote.box) out.push(K.itemNote.box); if (K.state !== 'countdown') out.push([W / 2 - 21 * KZ, PT, W / 2 + 21 * KZ, PT + 42 * KZ]);
-  if (K.msg) out.push([W / 2 - 120, PY + 90, W / 2 + 120, PY + 128]); return out.concat(kPadBox.L);
+  if (K.msg) out.push([W / 2 - 120, PY + 90, W / 2 + 120, PY + 128]); if (K.goSay || K.lesson && K.lesson.say) out.push([W / 2 - 122, PY + (K.goSay || K.msg ? 129 : 104), W / 2 + 122, PY + (K.goSay || K.msg ? 159 : 134)]); return out.concat(kPadBox.L);
 }
 function kartWords(at, tags) {
-  const K = kart, me = kartMe(); if (!K.floats.length) return; const taken = kartTaken().concat(tags), S = KZ > 1 ? 16 : 12, x0 = Math.max(4, PL), x1 = W - Math.max(4, PR), y0 = PT + 3, y1 = H - 5; K.words = [];
+  const K = kart, me = kartMe(); if (!K.floats.length) return; const taken = kartTaken().concat(tags), S = (KZ > 1 ? 16 : 12) + (paperHud ? 1 : 0), x0 = Math.max(4, PL), x1 = W - Math.max(4, PR), y0 = PT + 3, y1 = H - 5; K.words = [];
   const far = (f) => (f.k === me ? -1 : Math.hypot(f.x - me.x, f.y - me.y)); let other = 0;
   for (const f of K.floats.slice().sort((a, b) => far(a) - far(b))) {
     const k = f.k; if (k !== me && other) break; const p = at(k.x, k.y, f.z + (k.z || 0) + (k === me ? 12 : 22)); if (!p || (k !== me && (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1))) continue;
-    ctx.font = 'bold ' + S + 'px "Pixelify Sans",monospace'; const w = Math.ceil(ctx.measureText(f.text).width) / 2 + 3, h = S + 3, B = [p.x - w, p.y + 4 - h, p.x + w, p.y + 4], C = B.slice();
-    const go = (dx, dy) => { B[0] += dx; B[2] += dx; B[1] += dy; B[3] += dy; }, inside = () => go(Math.max(0, x0 - B[0]) || Math.min(0, x1 - B[2]), Math.max(0, y0 - B[1]) || Math.min(0, y1 - B[3])), hits = () => taken.filter((q) => B[0] < q[2] && B[2] > q[0] && B[1] < q[3] && B[3] > q[1])[0]; if (k === me && f.off) go(f.off[0], f.off[1]); inside(); if (k === me && f.off && hits()) { go(C[0] - B[0], C[1] - B[1]); inside(); }   /* where it went a moment ago is still free: it stays there, it does not hop about */
+    ctx.font = 'bold ' + S + 'px "Pixelify Sans",monospace'; const w = Math.ceil(ctx.measureText(f.text).width) / 2 + (paperHud ? 8 : 3), h = S + (paperHud ? 7 : 3), B = [p.x - w, p.y + 4 - h, p.x + w, p.y + 4], C = B.slice();
+    const go = (dx, dy) => { B[0] += dx; B[2] += dx; B[1] += dy; B[3] += dy; }, inside = () => go(Math.max(0, x0 - B[0]) || Math.min(0, x1 - B[2]), Math.max(0, y0 - B[1]) || Math.min(0, y1 - B[3])), hits = () => taken.filter((q) => B[0] < q[2] && B[2] > q[0] && B[1] < q[3] && B[3] > q[1])[0]; if (k === me && f.off) go(f.off[0], f.off[1]); if (k !== me) { const q = tags.find((o) => o[4] === k.slot); if (q) go((q[0] + q[2]) / 2 - p.x, Math.min(0, q[1] - 1 - B[3])); } inside(); if (k === me && f.off && hits()) { go(C[0] - B[0], C[1] - B[1]); inside(); }   /* where it went a moment ago is still free: it stays there, it does not hop about */
     if (k === me && hits()) {   /* out of the way to the nearest place that is really free: beside, over or under one of the others (one step at a time it could hop between two of them and end on one) */
       const X = [0], Y = [0]; taken.forEach((q) => { X.push(q[0] - B[2], q[2] - B[0]); Y.push(q[1] - B[3], q[3] - B[1]); }); let best = null, bd = 1e9;
       for (const dx of X) for (const dy of Y) { const d = Math.abs(dx) + Math.abs(dy); if (d < bd && B[0] + dx >= x0 && B[2] + dx <= x1 && B[1] + dy >= y0 && B[3] + dy <= y1 && !taken.some((q) => B[0] + dx < q[2] && B[2] + dx > q[0] && B[1] + dy < q[3] && B[3] + dy > q[1])) { bd = d; best = [dx, dy]; } }
       if (best) go(best[0], best[1]);
     }
     if (k === me) f.off = [B[0] - C[0], B[1] - C[1]];
-    if (k !== me) { if (hits()) continue; other = 1; } taken.push(B.slice()); K.words.push({ text: f.text, me: k === me, box: B, h: h }); kText(f.text, (B[0] + B[2]) / 2, B[3] - 4, S, f.col, 'center');
+    if (k !== me) { if (hits()) continue; other = 1; } taken.push(B.slice()); K.words.push({ text: f.text, me: k === me, box: B, h: h });
+    if (!paperHud) { kText(f.text, (B[0] + B[2]) / 2, B[3] - 4, S, f.col, 'center'); continue; }
+    ctx.fillStyle = 'rgba(27,18,32,.35)'; ctx.fillRect(B[0] + 1.5, B[1] + 2, B[2] - B[0], h); ctx.fillStyle = '#f7efdc'; ctx.fillRect(B[0], B[1], B[2] - B[0], h); ctx.fillStyle = f.col; ctx.fillRect(B[0], B[1], 4, h); ctx.fillRect(B[0], B[3] - 2, B[2] - B[0], 2);   /* a cream label like the names (outlined letters ran into dark blocks over a busy picture, 2026-12-26) */
+    ctx.textAlign = 'center'; ctx.fillStyle = '#2b1a24'; ctx.fillText(f.text, (B[0] + B[2]) / 2 + 2, B[3] - 6);
   }
 }
 function drawKartHud() {
@@ -48290,10 +48327,10 @@ function drawKartHud() {
   if (K.alone) {   /* alone there is no place: the time to beat */
     card(W - xr - 85, 4, 80, 35); hudInk(K.best && K.best.t ? 'TO BEAT' : 'FIRST TIME', W - xr - 45, 17, 9, '#f6c445', 'center'); hudInk(K.best && K.best.t ? kTime(K.best.t) : 'GO FOR IT', W - xr - 45, 32, K.best && K.best.t ? 15 : 12, '#f4f1e8', 'center');
   }
-  const suf = ['st', 'nd', 'rd', 'th', 'th'][me.place - 1] || 'th', pc = ['#f6c445', '#dfe3e8', '#e09a5a', '#f4f1e8', '#f4f1e8'][me.place - 1] || '#f4f1e8';
+  const at = me.show || me.place, suf = ['st', 'nd', 'rd', 'th', 'th'][at - 1] || 'th', pc = ['#f6c445', '#dfe3e8', '#e09a5a', '#f4f1e8', '#f4f1e8'][at - 1] || '#f4f1e8';
   if (K.alone) { /* (above) */ } else if (paperHud) {   /* on a card of its own over the map's, in ink: white on white scenery was hard to read (2026-12-25) */
-    const pw = 53, px = W - xr - pw - 5, ink = ['#b87800', '#5f6b80', '#a4562a'][me.place - 1] || '#2b1a24'; hudCard(px, 4, pw, 35); ctx.textAlign = 'right'; ctx.fillStyle = ink; ctx.font = 'bold 30px "Pixelify Sans",monospace'; ctx.fillText(String(me.place), px + 29, 33); ctx.textAlign = 'left'; ctx.font = 'bold 13px "Pixelify Sans",monospace'; ctx.fillText(suf, px + 31, 20);
-  } else { kText(String(me.place), W - xr - 34, 34, 30, pc, 'right'); kText(suf, W - xr - 32, 22, 12, pc, 'left'); }
+    const pw = 53, px = W - xr - pw - 5, ink = ['#b87800', '#5f6b80', '#a4562a'][at - 1] || '#2b1a24'; hudCard(px, 4, pw, 35); ctx.textAlign = 'right'; ctx.fillStyle = ink; ctx.font = 'bold 30px "Pixelify Sans",monospace'; ctx.fillText(String(at), px + 29, 33); ctx.textAlign = 'left'; ctx.font = 'bold 13px "Pixelify Sans",monospace'; ctx.fillText(suf, px + 31, 20);
+  } else { kText(String(at), W - xr - 34, 34, 30, pc, 'right'); kText(suf, W - xr - 32, 22, 12, pc, 'left'); }
   ctx.restore();
   /* the item box, top middle */
   from(W / 2);
@@ -48339,7 +48376,7 @@ function drawKartHud() {
     ctx.fillStyle = 'rgba(10,11,24,.82)'; ctx.fillRect(W / 2 - 112, 84, 224, 22);
     kText('Waiting for ' + (host ? host.name : 'the host') + '\'s game…', W / 2, 99, 11, '#f6c445', 'center');
   }
-  if (K.goSay) { ctx.font = 'bold 20px "Pixelify Sans",monospace'; const w = Math.ceil(ctx.measureText(K.goSay).width) + 18; ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(W / 2 - w / 2, 131, w, 26); kText(K.goSay, W / 2, 151, 20, Math.floor(K.t / 16) % 2 ? '#5be37a' : '#fff3b0', 'center'); }
+  const tell = K.goSay || (K.lesson && K.lesson.say); if (tell) { ctx.font = 'bold 20px "Pixelify Sans",monospace'; const w = Math.ceil(ctx.measureText(tell).width) + 18, y = K.goSay || K.msg ? 131 : 106; ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(W / 2 - w / 2, y, w, 26); kText(tell, W / 2, y + 20, 20, Math.floor(K.t / 16) % 2 ? '#5be37a' : '#fff3b0', 'center'); }
   if (K.msg) kText(K.msg.text, W / 2, 120, K.msg.text.length > 8 ? 26 : 34, K.msg.col, 'center');
   else if (me.wrongT > 60 && Math.floor(K.t / 20) % 2) kText('WRONG WAY ↩', W / 2, 120, 22, '#ff6b6b', 'center');
   ctx.restore();
@@ -48355,11 +48392,18 @@ function kartClose(seen) {
     if (k === me || k.left) continue; const dx = k.x - me.x, dy = k.y - me.y, f = dx * c + dy * s, sd = dy * c - dx * s, on = f < 26 && f > -170 && Math.abs(sd) < 120 && !seen(k); k.nearT = clamp((k.nearT || 0) + (on ? 1 : -1), 0, 8);
     if (k.nearT >= 4 && f < 60) L.push({ k: k, sd: sd, f: f, d: Math.hypot(sd, f) });
   }
+  /* and what is after you: a party popper, a laundry basket or a plate coming from behind, blinking, faster when it is near (2026-12-26: one was hit out of nowhere) */
+  for (const o of K.shots) { if (o.target !== K.me || o.owner === K.me || o.kind === 'balloon') continue; const d = kWrap(me.s - o.s, K.path.len), g = Math.hypot(o.x - me.x, o.y - me.y); if (d > 0 && d < 800) L.push({ shot: o.kind, sd: clamp(o.lat - me.lat, -50, 50), f: -g, d: g }); }
   if (!L.length) return; const now = performance.now(); if (now - kPadBox.at > 400 || now < kPadBox.at) kartTaken();
   let x0 = Math.max(0, PL) + R + 6, x1 = W - Math.max(0, PR) - R - 6, y = H - R - 5; for (const b of kPadBox.L) if (b[3] > H - 90) { if (b[2] < W / 2 - R * 2) x0 = Math.max(x0, b[2] + R + 5); else if (b[0] > W / 2 + R * 2) x1 = Math.min(x1, b[0] - R - 5); else y = Math.min(y, b[1] - R - 5); }
   L.forEach((q) => { const u = clamp(q.sd / 55, -1, 1); q.x = u < 0 ? W / 2 + (W / 2 - x0) * u : W / 2 + (x1 - W / 2) * u; }); L.sort((a, b) => a.x - b.x);
   for (let i = 1; i < L.length; i++) L[i].x = Math.max(L[i].x, L[i - 1].x + R * 2.3); for (let i = L.length - 1; i >= 0; i--) { L[i].x = Math.min(L[i].x, i === L.length - 1 ? x1 : L[i + 1].x - R * 2.3); }
   for (const q of L) {
+    if (q.shot) {
+      const r = R * 1.15, lit = K.t % (q.d < 220 ? 8 : 16) < (q.d < 220 ? 4 : 8), c1 = lit ? '#ff3b3b' : '#fff3b0', x = Math.round(q.x), y1 = Math.round(y); K.near.push([q.shot, x, y1]);
+      ctx.save(); ctx.translate(x, y1); for (const [c2, e] of [['#1b1220', 1.5], [c1, 0]]) { ctx.fillStyle = c2; ctx.beginPath(); ctx.moveTo(-r * 0.75, -r * 0.7 + 1); ctx.lineTo(0, -r - 7 * KZ - e); ctx.lineTo(r * 0.75, -r * 0.7 + 1); ctx.fill(); ctx.beginPath(); ctx.arc(0, 0, r + e, 0, 6.284); ctx.fill(); }
+      ctx.fillStyle = '#f7efdc'; ctx.beginPath(); ctx.arc(0, 0, r - 2.5, 0, 6.284); ctx.fill(); if (q.shot === 'popper') { ctx.scale(r / 13, r / 13); drawKartItemIcon('popper', 0, 0); } else kartShotPic(q.shot, 0, 1, r * 0.52, 0); ctx.restore(); continue;
+    }
     const a = Math.atan2(Math.max(4, -q.f), q.sd), col = KART_DRIVERS[q.k.who].color, r = R * (q.d < 60 ? 1 + 0.1 * Math.sin(K.t / 3) : 1), im = kartFace(q.k.who), z = r * 1.5 / im.width; K.near.push([q.k.who, Math.round(q.x), Math.round(y)]);
     ctx.save(); ctx.translate(Math.round(q.x), Math.round(y)); ctx.save(); ctx.rotate(a); ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.moveTo(r + 7 * KZ, 0); ctx.lineTo(r * 0.55, -r * 0.95); ctx.lineTo(r * 0.55, r * 0.95); ctx.fill(); ctx.fillStyle = q.d < 60 ? '#ff5a5a' : col; ctx.beginPath(); ctx.moveTo(r + 4.5 * KZ, 0); ctx.lineTo(r * 0.6, -r * 0.7); ctx.lineTo(r * 0.6, r * 0.7); ctx.fill(); ctx.restore();
     ctx.fillStyle = '#1b1220'; ctx.beginPath(); ctx.arc(0, 0, r + 1, 0, 6.284); ctx.fill(); ctx.fillStyle = q.d < 60 ? '#ff5a5a' : col; ctx.beginPath(); ctx.arc(0, 0, r - 0.5, 0, 6.284); ctx.fill(); ctx.fillStyle = '#f7efdc'; ctx.beginPath(); ctx.arc(0, 0, r - 2.5, 0, 6.284); ctx.fill(); ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -im.width * z / 2, -im.height * z / 2, im.width * z, im.height * z); ctx.restore();
@@ -48483,7 +48527,11 @@ function kartPickScreen(atTracks) {
    little under what its own ride can do, and who gets which skill changes from race to race. It does not look at YOUR ride (it did until 2026-12-25,
    which took back every star of speed he picked). Easy, Normal or Hard (remembered). */
 /* the computer drivers: what he chose here, and until then the game's own difficulty (2026-12-25) */
-const kartLevelNow = () => (KART_LEVELS[progress.kartLevel] ? progress.kartLevel : { easy: 'easy', hard: 'hard' }[progress.tough] || 'normal');
+/* who has never come home in a race starts on Easy (2026-12-26: a beginner on Normal came fifth in 41 races of 41), unless he has chosen himself, here or for the whole game;
+   his first race writes it down (kartResults), so the second is not suddenly harder */
+const KART_EASE = { by: 0.26, far: 40, up: 400, down: 900, from: 480, back: 0.12 };
+function kartNew() { for (const L of [progress.kartBest, progress.kartTime]) for (const id in L) if (L[id] && L[id].t > 0) return false; return true; }
+const kartLevelNow = () => (KART_LEVELS[progress.kartLevel] ? progress.kartLevel : { easy: 'easy', hard: 'hard' }[progress.tough] || (kartNew() ? 'easy' : 'normal'));
 const KART_LEVELS = { easy: [0.8, 0.83, 0.86, 0.89], normal: [0.877, 0.897, 0.917, 0.937], hard: [0.91, 0.93, 0.95, 0.97] };
 function kartSkills(who, others) {
   const f = KART_LEVELS[kartLevelNow()].slice().sort(() => Math.random() - 0.5);
@@ -48546,6 +48594,8 @@ function cupCount(list) {
   const p = C.order.indexOf(C.players[0].who), q = progress.kartCups = Object.assign({}, progress.kartCups); q.n = (q.n || 0) + 1; if (CUP_KIND[p]) q[CUP_KIND[p]] = (q[CUP_KIND[p]] || 0) + 1;
   C.place = p; C.win = CUP_WIN[p]; progress.wallet = (progress.wallet || 0) + C.win;
 }
+/* place i stands before the next one with the same points: whoever was better in the last race */
+const cupTie = (i) => { const C = kartCup; return i < C.order.length - 1 && C.pts[C.order[i]] === C.pts[C.order[i + 1]]; };
 /* between two races: how he did, and the standing with who moved up */
 function cupTable() {
   const C = kartCup; if (!C) { kartMenu(); return; }
@@ -48553,7 +48603,7 @@ function cupTable() {
   showScreen(
     partyOver('Race ' + C.at + ' of ' + n + ' · ' + q.track, q.head, imgOf(kartCard(me), 1), C.order.map((w, i) => {
       const at = C.last.indexOf(w), up = C.was.length ? C.was.indexOf(w) - i : 0;
-      return [['🥇', '🥈', '🥉', '4th', '5th'][i], KART_DRIVERS[w].name, KART_DRIVERS[w].color, '+' + CUP_PTS[at] + ' for ' + PLACES[at] + (up > 0 ? ' <u class="up">▲ up ' + up + '</u>' : up < 0 ? ' <u class="down">▼ down ' + -up + '</u>' : ''), ptsSay(C.pts[w]), w === me];
+      return [['🥇', '🥈', '🥉', '4th', '5th'][i], KART_DRIVERS[w].name, KART_DRIVERS[w].color, '+' + CUP_PTS[at] + ' for ' + PLACES[at] + (up > 0 ? ' <u class="up">▲ up ' + up + '</u>' : up < 0 ? ' <u class="down">▼ down ' + -up + '</u>' : '') + (cupTie(i) ? ' <u class="tie">better in the last race</u>' : ''), ptsSay(C.pts[w]), w === me];
     }), q.mine, over ? 'The cup is over' : 'The cup so far') +
     '<div class="btnrow"><button class="btn go" id="cupNext" type="button">' + (over ? 'To the podium!' : 'Next race: ' + escAttr(nx.name)) + '</button>' + (over ? '' : '<button class="btn ghost" id="cupLeave" type="button">Leave the cup</button>') + '</div>');
   $('#cupNext').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (over) cupPodium(); else cupRace(); });
@@ -48565,7 +48615,7 @@ function cupPodium() {
   const me = C.players[0].who, p = C.place, step = (i) => { const w = C.order[i]; return '<li class="p' + (i + 1) + (w === me ? ' me' : '') + '">' + gamePic(fighterImage({ who: w, look: w === 'kinan' ? progress.outfit : null, vx: 0, onGround: true, anim: 0 }), 1) + '<b style="color:' + KART_DRIVERS[w].color + '">' + KART_DRIVERS[w].name + '</b><i>' + (i + 1) + '<small>' + ptsSay(C.pts[w]) + '</small></i></li>'; };
   showScreen(
     '<div class="overwrap podwrap"><p class="eyebrow">The Family Cup</p><h1 class="title"><span class="t1">' + (p === 0 ? 'You won the cup!' : PLACES[p] + ' place') + '</span></h1><div class="overpic">' + (p < 3 ? uiImg('cup' + (p + 1)).replace('alt=""', 'alt="the ' + CUP_KIND[p] + ' cup"') : imgOf(kartCard(me), 1)) + '</div>' +
-    '<p class="wrapnote" id="cupEarned"><b><i class="candle-ico"></i>+' + C.win + ' candles</b> for the Party Shop<small>' + (p < 3 ? 'The ' + CUP_KIND[p] + ' cup is yours to keep.' : 'The first three get a cup. Next time!') + '</small></p>' + cupShelf() +
+    '<p class="wrapnote" id="cupEarned"><b><i class="candle-ico"></i>+' + C.win + ' candles</b> for the Party Shop<small>' + (p < 3 ? 'The ' + CUP_KIND[p] + ' cup is yours to keep.' : 'The first three get a cup. Next time!') + '</small></p>' + (C.order.some((w, i) => cupTie(i)) ? '<p class="tiny" id="cupTie">' + C.order.map((w, i) => (cupTie(i) ? 'The same points: ' + KART_DRIVERS[w].name + ' was better in the last race than ' + KART_DRIVERS[C.order[i + 1]].name + '.' : '')).filter(Boolean).join('<br>') + '</p>' : '') + cupShelf() +
     '<ol class="podium">' + [3, 1, 0, 2, 4].map(step).join('') + '</ol></div>' +
     '<div class="btnrow"><button class="btn go" id="cupAgain" type="button">Another cup</button><button class="btn" id="kPick" type="button">Change ride or track</button><button class="btn ghost" id="kLeave" type="button">Leave</button></div>');
   if (p < 3) { confetti(); SFX.win(); }
@@ -48579,12 +48629,16 @@ function kartResults(given) {
   const rows = (given || kartFinalRows()).map((r) => ({ k: K.karts[r[0]], t: r[1], done: !!r[2] })).filter((r) => r.k);
   const me = kartMe(), place = rows.findIndex((r) => r.k === me) + 1;
   const was1 = typeof K.ti === 'number' && trackUnlocked(K.ti + 1);   /* (is the next track open already?) */
+  if (!progress.kartLevel && kartNew()) progress.kartLevel = kartLevelNow();
   const laps = kartLaps(K, me), alone = K.alone;   /* (first: it reads the best time from before) */
   const bonus = alone ? (K.newBest ? 10 : 3) : [15, 10, 6, 3, 1][place - 1] || 0, earned = me.got + bonus;
   progress.wallet = (progress.wallet || 0) + earned;
   progress.kartBest = progress.kartBest || {};
   const b = progress.kartBest[K.ti];
   if (!alone) if (!b || place < b.place || (place === b.place && me.finishT < b.t)) progress.kartBest[K.ti] = { place: place, t: me.finishT };
+  /* last twice in a row on Normal or Hard: the page offers the easier drivers (kartLow: how often in a row; not online, and a cup keeps the drivers it began with) */
+  const lvl = kartLevelNow(), solo = !K.online && !alone && !K.cup && rows.length > 2; if (solo) progress.kartLow = lvl !== 'easy' && place === rows.length ? (progress.kartLow || 0) + 1 : 0;
+  const softer = solo && progress.kartLow >= 2 ? (lvl === 'hard' ? 'normal' : 'easy') : '';
   const shut = !K.online && typeof K.ti === 'number' && me.done && K.ti + 1 < KART_TRACKS.length && !was1;
   if (K.cup && kartCup) cupCount(rows.map((r) => r.k.who)); save();
   const online = K.online, ti = K.ti, who = me.who, own = typeof ti === 'string' ? ti : '', trName = K.track.name; if (own && me.done) partyDone(own);
@@ -48598,6 +48652,7 @@ function kartResults(given) {
       rows.map((r, i) => [alone ? '⏱' : medal[i], escAttr(r.k.name), KART_DRIVERS[r.k.who].color, KART_DRIVERS[r.k.who].ride, r.done ? kTime(r.t) : '<span title="still driving: about">~' + kTime(r.t) + '</span>', r.k === me]), mine) +
     '<div class="btnrow">' +
     (!online || online.role === 'host' ? '<button class="btn go" id="kAgain" type="button">' + (alone ? 'Once more' : 'Race again') + '</button>' : '<p class="tiny">Waiting for the host to start the next race…</p>') +
+    (softer ? '<button class="btn go" id="kSofter" type="button">Try ' + (softer === 'easy' ? 'Easy' : 'Normal') + '?</button>' : '') +
     (!online && !own && trackUnlocked(ti + 1) ? '<button class="btn" id="kNext" type="button">' + (shut ? '🔓 ' + escAttr(KART_TRACKS[ti + 1].name) : 'Next track') + '</button>' : '') +
     (online ? '<button class="btn" id="kLobby" type="button">Back to the room</button>' : '<button class="btn" id="kPick" type="button">Change ride or track</button>') + (own ? '<button class="btn" id="kBuild" type="button">🔨 Change the track</button>' : '') +
     '<button class="btn ghost" id="kLeave" type="button">Leave</button></div>'
@@ -48605,6 +48660,7 @@ function kartResults(given) {
   if (alone ? K.newBest : place === 1) confetti();
   if (shut) toast('🔓 <b>New track!</b> ' + escAttr(KART_TRACKS[ti + 1].name), 4200);
   const go = (t) => playKart(alone ? kartAlone(who, t) : kartCpuRace(who, t)), again = $('#kAgain'); if (again) again.addEventListener('click', () => { SFX.click(); if (online) kartNetStart(); else go(ti); });
+  const sf = $('#kSofter'); if (sf) sf.addEventListener('click', () => { SFX.click(); progress.kartLevel = softer; progress.kartLow = 0; save(); go(ti); });
   const kb = $('#kBuild'); if (kb) kb.addEventListener('click', () => { SFX.click(); partyBuild(own); });
   const nx = $('#kNext'); if (nx) nx.addEventListener('click', () => { SFX.click(); kartPicks.track = ti + 1; kartKeepPick(); go(ti + 1); });
   const pk = $('#kPick'); if (pk) pk.addEventListener('click', () => { SFX.click(); kartPickScreen(); });
@@ -50980,11 +51036,12 @@ window.__k11 = window.__k11DevOnly() ? {
   kart: {
     start: (o) => playKart(o),
     cpuRace: (who, track, mirror) => playKart(Object.assign(kartCpuRace(who, track), mirror == null ? null : { mirror: mirror })),
-    sound: () => ({ rate: Music.rate, tune: Music.name }), near: () => (kart && kart.near) || [], note: () => (kart && kart.itemNote ? kart.itemNote.t : 0),
+    words: () => (kart && kart.words || []).map((q) => [q.text, q.me, ...q.box.map(Math.round)]), tags: () => { const X = paperFor(kart); return ((X ? X.kartTags() : kart.tagAt) || []).map((q) => q.slice(0, 5).map(Math.round)); }, spin: (i) => kartSpin(kart.karts[i], null), view: () => [cv.width, cv.height],
+    ease: () => KART_EASE, soft: () => (kart ? Math.max(...kart.karts.map((k) => k.soft || 0)) : 0), lesson: () => (kart && kart.lesson ? kart.lesson.say : ''), taught: (n) => { if (n != null) progress.kartDrift = n; return progress.kartDrift || 0; }, sound: () => ({ rate: Music.rate, tune: Music.name }), near: () => (kart && kart.near) || [], note: () => (kart && kart.itemNote ? kart.itemNote.t : 0),
     mirror: (on) => (on == null ? kartMirrorOn() : kartMirrorSet(on)), drivers: () => KART_DRIVERS, spec: () => KART_LEVELS,
     state: () => (kart ? { t: kart.t, state: kart.state, laps: kart.laps, count: kart.count, raceT: kart.raceT, track: kart.ti, me: kart.me, online: kart.online, mirror: kart.mirror, len: Math.round(kart.path.len), lapT: kart.lapT.slice(), cup: kart.cup ? kartCup : null, alone: kart.alone,
       karts: kart.karts.map((k) => ({ slot: k.slot, who: k.who, name: k.name, x: Math.round(k.x), y: Math.round(k.y), a: Math.round(k.a * 100) / 100, v: Math.round(k.v * 100) / 100, z: Math.round(k.z * 10) / 10,
-        lap: k.lap, prog: Math.round(k.prog), place: k.place, done: k.done, finishT: k.finishT, item: k.item, roulette: k.roulette, candles: k.candles, got: k.got, spin: k.spinT, boost: k.boostT, star: k.starT,
+        lap: k.lap, prog: Math.round(k.prog), place: k.place, shown: k.show || k.place, done: k.done, finishT: k.finishT, item: k.item, roulette: k.roulette, candles: k.candles, got: k.got, spin: k.spinT, boost: k.boostT, star: k.starT,
         drift: k.drift, driftT: k.driftT, air: !!k.air, trick: !!k.trick, lat: Math.round(k.lat), cpu: !!k.cpu, remote: !!k.remote, left: !!k.left, peer: k.peer, auto: !!k.auto, meter: k.meter, itemN: k.itemN, vacT: k.vacT, st: Math.round(k.st * 100) / 100, assist: k.assist })),
       ramps: (kart.track._ramps || []).map((r) => Math.round(r.s)), movers: (kart.movers || []).map((m) => [m.kind, Math.round(m.x), Math.round(m.y), Math.round(m.z)]),
       shots: kart.shots.map((s) => s.kind), hazards: kart.hazards.length, boxes: kart.boxes.filter((b) => !b.t).length, endT: kart.endT, seen: kart.netSeen } : null),
