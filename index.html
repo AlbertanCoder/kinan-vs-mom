@@ -449,7 +449,7 @@ html.uprightplay .pad.ropepad .dpad{grid-template-rows:38px 38px;align-content:e
 html.sideways .pad button.pow:not(:disabled){opacity:.85}
 html.sideways .pad.smashpad .dpad,html.sideways .pad.ropepad .dpad{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto;gap:6px;align-items:center}
 html.sideways .pad.ropepad .dpad [data-k="up"],html.sideways .pad.ropepad .dpad [data-k="down"]{width:clamp(44px,6.4vmin,58px);height:clamp(44px,6.4vmin,58px);font-size:16px}
-html.sideways .pad.smashpad{--bd:clamp(62px,16.4vmin,86px);--bu:clamp(48px,12.4vmin,58px);--ba:clamp(56px,14.7vmin,72px);--bj:clamp(62px,16.4vmin,84px)}   /* ◀ ▶, ▲ ▼, the fist and its neighbours, JUMP (2026-12-26: they were 48 of 844 dots, a thumb missed them) */
+html.sideways .pad.smashpad{--bd:clamp(62px,10vmin,86px);--bu:clamp(48px,7.4vmin,58px);--ba:clamp(56px,8.6vmin,72px);--bj:clamp(60px,9.4vmin,84px)}   /* ◀ ▶, ▲ ▼, the fist and its neighbours, JUMP (2026-12-26: they were 48 of 844 dots, a thumb missed them; more than 56 on a phone would lie over the end of the widest floor) */
 html.sideways .pad.smashpad .dpad button{width:calc(var(--bd)*var(--bk,1));height:calc(var(--bd)*var(--bk,1))}
 html.sideways .pad.smashpad .dpad [data-k="up"],html.sideways .pad.smashpad .dpad [data-k="down"]{width:max(44px,calc(var(--bu)*var(--bk,1)));height:max(44px,calc(var(--bu)*var(--bk,1)));min-height:0;font-size:16px}
 html.sideways .pad.smashpad .acts{display:grid;grid-template-columns:auto auto;gap:6px;align-items:end;justify-items:end}
@@ -28907,7 +28907,7 @@ function fitParty() {
   let s = Math.min(a / GW, (b - top - (solid ? solid + 16 : 0)) / GH), over = 9999;
   if (smash && !el.pad.hidden && !solid) {   /* a phone sideways: the arena's floor (row 176) stands above the buttons, at the size the fighters always had */
     over = Math.min(b, ...[...el.pad.querySelectorAll('button')].map((q) => q.getBoundingClientRect()).filter((q) => q.width).map((q) => q.top));
-    s = Math.max(s * 0.94, Math.min(s, (over - top) / (GROUND * T)));
+    s = Math.max(s * 0.885, Math.min(s, (over - top) / (GROUND * T)));   /* (0.94 until the buttons grew, 2026-12-26) */
   }
   const w = Math.min(1000, 2 * Math.round(a / s / 2)), h = Math.min(1100, Math.round(b / s));
   PT = Math.ceil(top / s); PX = (w - GW) / 2; PL = Math.round((beside ? parseFloat(getComputedStyle(hud).marginLeft) || 0 : hud.offsetLeft) / s); PR = Math.round((a - hud.offsetLeft - (beside ? 0 : hud.offsetWidth)) / s) + (beside ? 6 : 0);
