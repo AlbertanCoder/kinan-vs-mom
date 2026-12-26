@@ -11882,7 +11882,8 @@ function menuGo(page) {
    button showing, it steps aside (the Shop has a sign to the room right at its top) */
 function menuRoomFit() {
   const m = $('#menuMain'), c = m.querySelector('.shopcell'); if (menuEl.hidden || m.hidden) return;
-  c.classList.remove('solo'); $('#roomBtn').hidden = false; if (m.scrollHeight > m.clientHeight + 1) { c.classList.add('solo'); $('#roomBtn').hidden = true; }
+  const off = $('#shopBtn').hidden;   /* (in a fight there is no Shop and no room) */
+  c.classList.remove('solo'); $('#roomBtn').hidden = off; if (off || m.scrollHeight > m.clientHeight + 1) { c.classList.add('solo'); $('#roomBtn').hidden = true; }
 }
 window.addEventListener('resize', () => menuRoomFit());
 /* what this menu offers here: Restart while a game runs, Back on the road in a race (first, and far from Restart, which is last there), the World map entry's words */
