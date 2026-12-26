@@ -30261,12 +30261,13 @@ TR_ART.lamps = {
     ctx.globalAlpha = 0.6; trR('#fff6c0', x + 1, 190, m.w - 2, 3); ctx.globalAlpha = 1; glowDisc(hx, 61, 16, 'rgba(255,240,170,.9)', 0.9);
     trBox('#3a4466', hx - 4, 44, 8, 8, '#8a9ab4', '#1c2444'); trBox('#e4ecf4', hx - 8, 51, 16, 9, '#ffffff', '#8a9ab4'); trDisc(TR_OUT, hx + d * 2, 60, 4); trDisc('#fff6c0', hx + d * 2, 60, 3); trR(frame % 40 < 20 ? '#ff5a4a' : '#7a2430', hx - d * 6, 53, 2, 2);
   },
-  front(q, cx) {   /* the cases stand before him: he is seen through the glass, and dimmer while they hide him */
+  front(q, cx) {   /* the cases stand before him: he is seen through the glass, under the shelf */
     q.cover.forEach((k, i) => {
       const x = Math.round(k.x - cx) - 4, w = k.w + 8, y = k.y - 4, h = 192 - y, hid = overlap(P, k); if (x > W + 20 || x + w < -20) return;
-      trBox('#6a4a5c', x - 2, 178, w + 4, 14, '#c8a878', '#3a2438'); trR('#e8c888', x + w / 2 - 9, 182, 18, 5); trR('#6a4a5c', x + w / 2 - 7, 184, 14, 1); trR(TR_OUT, x - 2, y - 4, w + 4, 6); trR('#8a9ab4', x - 1, y - 3, w + 2, 4); trR('#e4ecf4', x - 1, y - 3, w + 2, 1);
-      ctx.globalAlpha = hid ? 0.5 : 0.34; trR('#4a9cc4', x, y + 2, w, h - 16); ctx.globalAlpha = 1; for (const a of [x - 1, x + w - 1]) { trR(TR_OUT, a - 1, y, 4, h - 14); trR('#c8d8f0', a, y, 2, h - 14); } ctx.globalAlpha = 0.5; for (let s = 0; s < 14; s++) { trR('#ffffff', x + 24 - s, y + 6 + s * 2, 3, 2); } ctx.globalAlpha = 1;
-      const b = '#f4ecd8', c = x + w / 2, Y = 176; if (i === 0) { trR(b, c - 9, Y - 30, 18, 2); for (let s = -8; s <= 8; s += 4) trR(b, c + s, Y - 29, 1, 9); trR(b, c - 15, Y - 34, 8, 5); trR(b, c - 7, Y - 28, 2, 26); trR(b, c + 6, Y - 28, 2, 26); trR(b, c + 9, Y - 28, 7, 2); }
+      trBox('#6a4a5c', x - 2, 188, w + 4, 4, '#c8a878', '#3a2438'); trR(TR_OUT, x - 2, y - 4, w + 4, 6); trR('#8a9ab4', x - 1, y - 3, w + 2, 4); trR('#e4ecf4', x - 1, y - 3, w + 2, 1);
+      ctx.globalAlpha = hid ? 0.3 : 0.34; trR('#4a9cc4', x, y + 2, w, h - 6); ctx.globalAlpha = 1; for (const a of [x - 1, x + w - 1]) { trR(TR_OUT, a - 1, y, 4, h - 4); trR('#c8d8f0', a, y, 2, h - 4); } ctx.globalAlpha = 0.5; for (let s = 0; s < 14; s++) { trR('#ffffff', x + 24 - s, y + 6 + s * 2, 3, 2); } ctx.globalAlpha = 1;
+      const b = '#f4ecd8', c = x + w / 2, Y = 161; trR(TR_OUT, x + 1, Y, w - 2, 4); trR('#c8d8f0', x + 1, Y + 1, w - 2, 1); trR('#8a9ab4', x + 1, Y + 2, w - 2, 1);   /* (2026-12-26: what is shown stands on a glass shelf above him: behind the tall wooden foot nobody saw where he was) */
+      if (i === 0) { trR(b, c - 9, Y - 30, 18, 2); for (let s = -8; s <= 8; s += 4) trR(b, c + s, Y - 29, 1, 9); trR(b, c - 15, Y - 34, 8, 5); trR(b, c - 7, Y - 28, 2, 26); trR(b, c + 6, Y - 28, 2, 26); trR(b, c + 9, Y - 28, 7, 2); }
       else if (i === 1) { for (let s = 0; s < 22; s++) { const an = s * 0.42, r = 2 + s * 0.55; trDisc(s % 2 ? '#e8b888' : '#c88a5c', c + Math.cos(an) * r, Y - 16 + Math.sin(an) * r, 2.6); } }
       else { trDisc(b, c, Y - 22, 9); trR(b, c - 6, Y - 16, 12, 7); trDisc('#3a4466', c - 4, Y - 22, 2.5); trDisc('#3a4466', c + 4, Y - 22, 2.5); for (let s = -4; s <= 4; s += 2) trR('#3a4466', c + s, Y - 12, 1, 4); }
       if (hid) tinyText('SAFE', c - 8, y - 11, '#c8f0c0');

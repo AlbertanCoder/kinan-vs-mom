@@ -175,9 +175,10 @@ KinanLevels.register({
     [312, 7], [314, 11], [315, 11], [316, 11], [317, 11], [318, 11]
   ],
   flags: [[231, 11]],
-  /* THE SEARCHLIGHTS (2026-12-25, "too easy"): two cameras on a rail light up the garden, to and fro. Who stands behind a glass case is not seen; the others go back to the door */
+  /* THE SEARCHLIGHTS (2026-12-25, "too easy"): two cameras on a rail light up the garden, to and fro. Who stands behind a glass case is not seen; the others go back to the door.
+     (2026-12-26: they turn round over the pond and pass each other at the middle case. They used to pass each other at the last case, so the run over the pond only worked from 2 of 60 moments; now from 24) */
   trial: { art: 'lamps', at: [234, 262], say: '🔦 The museum is closed! Hide <b>behind the glass cases</b> until the light has passed.',
-    things: [{ w: 3.6, h: 8, fx: 'see', in: 0, cover: 1, n: 2, per: 420, say: 'The light saw you! Back to the door.', k: [[0, 262, 4], [15, 262, 4], [205, 234.5, 4], [225, 234.5, 4], [415, 262, 4], [420, 262, 4]] }],
+    things: [{ w: 3.6, h: 8, fx: 'see', in: 0, cover: 1, n: 2, per: 420, say: 'The light saw you! Back to the door.', k: [[0, 254, 4], [10, 254, 4], [200, 234.5, 4], [220, 234.5, 4], [410, 254, 4], [420, 254, 4]] }],
     cover: [[238, 8, 239, 11], [244, 8, 245, 11], [250, 8, 251, 11]] },
   secrets: [
     { kind: 'visible', col: 119, row: 7, prize: 'heart+candles' },   /* THE FLYING REPTILE: a full jump onto its wing */
