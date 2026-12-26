@@ -521,7 +521,7 @@ const BEAT_HERE = `() => {
   let a = k.arenaInfo();
   for (let f = 0; f < 20000 && a.state !== 'open'; f++) a = k.arenaBot(1);
   for (let m = 0; m < 1500 && !k.levelInfo().cleared; m++) k.arenaBot(1);
-  for (let m = 0; m < 1500 && !k.levelInfo().returned; m++) k.step(1, { right: true });
+  for (let m = 0; m < 6000 && !k.levelInfo().returned; m++) k.step(1, { right: true });   /* (2026-12-25: the last words are said at the goal) */
   return { level: k.levelInfo(), deaths: a.deaths, state: a.state };
 }`;
 

@@ -434,6 +434,7 @@ test.describe('World 8 · the kick never hurts either boss', () => {
         k.godMode();
         let a = k.arenaInfo()!;
         for (let n = 0; n < 3000 && a.state !== 'fight'; n++) a = k.arenaBot(1);
+        for (let n = 0; n < 2400 && k.arenaInfo()!.boss.state === 'intro'; n++) k.step(1, { left: false, right: false, jump: false });   /* (2026-12-25: he waits till the opening words are over, and a KICK there is 'next') */
         const hp0 = a.boss.hp;
         const hitsNow = (): number => k.arenaInfo()!.log.filter((e) => e.ev === 'hit').length;
         const states = new Set<string>();
@@ -529,7 +530,7 @@ const BEAT_HERE = `() => {
   let a = k.arenaInfo();
   for (let f = 0; f < 20000 && a.state !== 'open'; f++) a = k.arenaBot(1);
   for (let m = 0; m < 1500 && !k.levelInfo().cleared; m++) k.arenaBot(1);
-  for (let m = 0; m < 1500 && !k.levelInfo().returned; m++) k.step(1, { right: true });
+  for (let m = 0; m < 6000 && !k.levelInfo().returned; m++) k.step(1, { right: true });   /* (2026-12-25: the last words are said at the goal) */
   return { level: k.levelInfo(), deaths: a.deaths, state: a.state };
 }`;
 
