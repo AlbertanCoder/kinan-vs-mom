@@ -24,6 +24,7 @@ test('a closed device: the title says TOP SECRET, nothing on the way gives the s
   await tapIn(page, 'PIZZAA'); await page.locator('#nlDel').click(); await expect(page.locator('#nlWord')).toHaveText('PIZZA_');
   await page.locator('#nlGo').click(); await expect(page.locator('#nlSay')).toContainText("that's not it"); await expect(page.locator('#nlWord')).not.toContainText('PIZZA');
   await page.locator('#nlPic').click(); await expect(page.locator('#nlSay')).toContainText('Top secret, bud');
+  await page.waitForTimeout(6000);   /* (Laggy has finished: this WebKit freezes when a page is left in the middle of a voice) */
   for (const q of ['?nye=1', '?nye=pizza']) { await page.goto(URL + q); await expect(page.locator('.nylock')).toBeVisible(); expect(page.url()).not.toContain('nye'); }
   await page.locator('#nlBack').click(); await expect(page.locator('#nyeBtn')).toContainText('TOP SECRET');
   expect(errs).toEqual([]);
