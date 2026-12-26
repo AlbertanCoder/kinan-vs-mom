@@ -686,12 +686,15 @@ test.describe('phones and tablets: a full-screen picture with big see-through bu
   });
 });
 
-test('the how-to says it plainly: on a keyboard, hold SHIFT to run — the 4- and 5-tile gaps need it', async ({ page }) => {
+test('the how-to says it plainly: hold the arrow to run (SHIFT too, on a keyboard) — the 4- and 5-tile gaps need it', async ({ page }, info) => {
   const errors = watchErrors(page);
   await boot(page);
   await page.locator('#menuBtn').click(); /* 2026-10-28: Pets / Shop / How to play are in THE MENU (c2-menu.spec.ts) */ 
   await page.locator('#howBtn').click();
-  await expect(page.locator('#screen')).toContainText('hold SHIFT to run');
+  if (info.project.name.startsWith('touch')) { /* a touch player reads about the button on the screen, not about a key that isn't there */
+    await expect(page.locator('#screen')).toContainText('Hold ▶ to run');
+    await expect(page.locator('#screen')).not.toContainText('SHIFT');
+  } else await expect(page.locator('#screen')).toContainText('hold SHIFT to run');
   await expect(page.locator('#screen')).toContainText('4 and 5 tiles wide');
   expect(errors).toEqual([]);
 });
