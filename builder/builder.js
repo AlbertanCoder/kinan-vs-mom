@@ -179,7 +179,7 @@ function builderMenu() {
   const make = wait + (full ? '<div class="bnew bnewt bfull"><b>New level</b><span>' + FULL + '</span></div>' : '<div class="bnew' + (list.length ? ' bnewt' : '') + '"><b>New level</b>' + BSIZE_NAMES.map((s) => '<button class="btn' + (s[0] === 'medium' ? ' go' : '') + '" type="button" data-new="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>');
   showScreen(
     scrHead('bBack', 'Builder <small' + (list.length || !/work|done/.test(bFolder) ? ' class="bsub"' : '') + '>Build it. Play it. Make it harder.</small>', KP.button()) +
-    '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + ' (' + (f[0] === 'worlds' ? WD.worlds().length : f[0] === 'party' ? PT.count() : f[0] === 'learn' ? FM.count() : all.filter((b) => (b.folder || 'work') === f[0]).length) + ')</b></button>').join('') + '</div>' +
+    '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + '<span class="bkn"> (' + (f[0] === 'worlds' ? WD.worlds().length : f[0] === 'party' ? PT.count() : f[0] === 'learn' ? FM.count() : all.filter((b) => (b.folder || 'work') === f[0]).length) + ')</span></b></button>').join('') + '</div>' +
     (bFolder === 'worlds' ? WD.listHtml() : bFolder === 'party' ? PT.listHtml() : bFolder === 'learn' ? (bookMake(), FM.listHtml()) : (list.length ? make + '<ul class="buildgrid">' + list.map((b) => {
       const k = all.indexOf(b);
       return '<li class="bcard"><canvas width="180" height="60" data-thumb="' + k + '" aria-hidden="true"></canvas>' +
@@ -1599,6 +1599,8 @@ function lessonWon(b) {
     /* on a phone the folders are low, one line of words each, and "New level" above a list is one row: the first page is for what is IN the folder */
     '.screen .bnewt{margin:0;gap:8px}.screen .bnewt>b{min-width:0}.screen .bnewt+.buildgrid{margin-top:0}' +
     '@media (max-height:500px) and (min-width:560px),(max-width:640px) and (orientation:portrait) and (max-height:700px){.screen .scrhead h1.title .bsub{display:none}}@media (max-height:500px) and (min-width:560px),(max-width:640px) and (orientation:portrait){.screen .bktabs.bfolders{display:flex;flex-wrap:wrap;gap:6px}.screen .bfolders .bktab{flex:1 1 auto;min-height:40px;padding:2px 6px 5px}.screen .bfolders .bktab b{font-size:clamp(12.5px,1.78vw,15px);white-space:nowrap}.screen .bnewt .btn{min-height:42px}}' +
+    /* a small phone held sideways (iPhone 8): the five tabs stay in one row, without their numbers, or the films begin on page 2 */
+    '@media (max-height:500px) and (min-width:560px) and (max-width:760px){.screen .bktabs.bfolders{flex-wrap:nowrap;gap:5px}.screen .bfolders .bktab{padding:2px 3px 5px}.bfolders .bkn{display:none}}' +
     '@media (max-width:640px) and (orientation:portrait){.screen .bfolders .bktab{padding:2px 4px 5px}.screen .bfolders .bktab b{font-size:clamp(12px,3.3vw,14px)}.screen .bnewt{gap:6px}.screen .bnewt>b{min-width:100%}.screen .bnewt[class] .btn{flex:1 1 auto;padding:4px 6px 7px;font-size:14px}}' +
     /* every button on a card or in a maker is at least 40 px, for a thumb (2026-12-25: the paint colors were 26 high, Done and the tabs 30); on a phone the paint
        colors take the room that is left */
