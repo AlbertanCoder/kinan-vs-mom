@@ -64,7 +64,7 @@ test('how a ladder is climbed stands in the message box, long enough to read, th
 
 test('a boss\'s long hint on a sideways phone: the words leave the fight free', async ({ browser }) => {
   const { page, done } = await device(browser, 844, 390);
-  for (const id of ['7-castle', '8-castle', '9-castle', '10-castle', '11-fort']) {
+  for (const id of ['8-castle', '9-castle', '10-castle', '11-fort']) {   /* (7-castle left the list on 2026-12-25: its hint is short now) */
     await go(page, id);
     const r = await page.evaluate(async () => {
       const k = (window as Any).__k11, A = k.petWorld().L.arena; k.clearFoes(); k.place((A.gateL - 1) * 16, A.floorY - 20); for (let i = 0; i < 160 && A.state !== 'fight'; i++) k.step(1, { right: true }); k.step(20, { right: false }); await new Promise((q) => setTimeout(q, 500));
