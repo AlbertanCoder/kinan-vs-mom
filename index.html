@@ -23252,14 +23252,18 @@ function updateFoes() {
         f.x += (f.vx || -0.75) * 1.6; f.y -= 1.1;
         if (f.y < -30) { f.alive = false; f.dead = 20; continue; }
       } else {
-        const ox = f.x, oy = f.y;
+        const ox = f.x, oy = f.y, go = f.vx;
         f.x += f.vx;
-      if (Math.abs(f.x - f.originX) > 78 || quiet && quietTurn(f)) f.vx = -f.vx;
+      if (Math.abs(f.x - f.originX) > 78) f.vx = f.x > f.originX ? -Math.abs(go) : Math.abs(go);
+      if (quiet && quietTurn(f)) {   /* (2026-12-26: a gull in 8-6 shook on the spot, caught between the flag's quiet place and the end of its own round:
+                                        whoever turns back there keeps three tiles of sky on the side it is on) */
+        f.vx = -f.vx; const s = sign(f.vx), room = 78 - s * (f.x - f.originX); if (room < 48) f.originX += s * (48 - room);
+      }
       f.y = f.baseY + Math.sin(f.t / 22) * 13;
       if (L.s2 && !L.custom) {   /* Season 2: a bird, a kite or a fish turns at a wall or a pool's bank instead of flying or swimming into it
                        (2026-11-11 sweep: fish inside the stone banks of 15 pools, a kite inside 12-5's rock) */
         const inWall = (x, y) => { for (let ty = Math.floor((y + 2) / T); ty <= Math.floor((y + f.h - 3) / T); ty++) for (let tx = Math.floor((x + 2) / T); tx <= Math.floor((x + f.w - 3) / T); tx++) if (solid(tx, ty)) return true; return false; };
-        if (!inWall(ox, oy)) { if (inWall(f.x, oy)) { f.x = ox; f.vx = -f.vx; } if (inWall(f.x, f.y)) f.y = oy; }
+        if (!inWall(ox, oy)) { if (inWall(f.x, oy)) { f.x = ox; f.vx = -go; } if (inWall(f.x, f.y)) f.y = oy; }
       }
       if (f.def.drone) droneTick(f);   /* World 9: Annie's scanner and deletion drones */
       if (f.def.drips && f.t % 100 === 0 && Math.abs(P.x - f.x) < 140) shots.push({ x: f.x + 5, y: f.y + 12, w: 3, h: 5, vx: 0, vy: 0.6, g: 0.12, life: 160, kind: 'drop' });   /* a rain cloud drips on you */
