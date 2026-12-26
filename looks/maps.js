@@ -172,7 +172,7 @@
     } else surf = null;
     w.paper = { m, ins, Z, names, W, H };
   }
-  /* tufts, pebbles and flowers on the bare paper; never under a landmark or the trail */
+  /* tufts, pebbles and flowers on the bare paper */
   function litter(w, keep) {
     const { m, ins, Z, names, W, H } = w.paper, n = Math.round(W * H / 900);
     for (let i = 0; i < n; i++) {
@@ -187,6 +187,7 @@
   /* ================= ROADS AND THE TRAIL ================= */
   const brush = (pts, c, r, M) => { let lx = 1e9, ly = 0; for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [d, e] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(d - a, e - b))); for (let k = 0; k <= n; k++) { const X = Math.round(a + (d - a) * k / n), Y = Math.round(b + (e - b) * k / n); if (X === lx && Y === ly) continue; lx = X; ly = Y; if (M && !M(X, Y)) continue; for (let v = -r; v <= r; v++) { const h = Math.floor(Math.sqrt(r * r + r - v * v)); px(c, X - h, Y + v, h * 2 + 1, 1); } } } };
   function roads(w, G, dense) {
+    litter(w, []);   /* first of all: whatever is painted next lies over it (no tuft of grass in a river, a pond or on a road) */
     for (const p of (w.under || [])) { tint(p[0]); K.P[p[0]](...p.slice(1)); } tint(null); const M = w.M; const R = (w.roads || []);
     for (const [c, r, dy] of [['rgba(8,8,36,.05)', 7, 3], [O, 6, 0], ['#a29fc4', 5, 0], ['#4b4b74', 4, 0]]) for (const q of R) brush(c[0] === 'r' ? q.map(([a, b]) => [a - 1, b + dy]) : q, c, r, M);
     for (const q of R) dense(q, 1).forEach(([X, Y], i) => { if (!M(X, Y)) return; if (i % 13 < 6) px('#ffdf94', X, Y, 1, 1); if (hash(i, 31) > 0.94) px('#5e5e8a', X - 3 + Math.floor(hash(i, 5) * 6), Y - 3 + Math.floor(hash(i, 6) * 6), 2, 1); });
@@ -242,7 +243,7 @@
   }
   function more(w, items, keep) {
     const ok = clear(w); for (let i = items.length - 1; i >= 0; i--) if (TALL.test(items[i][0]) && !ok(...items[i])) items.splice(i, 1);
-    SMOKE = w.smokes; GROUNDS = w.ground; wires(w); litter(w, keep); const list = w.extra || [['kv_flowers', 14], ['bush', 10]], R = Object.keys(ROOFS);
+    SMOKE = w.smokes; GROUNDS = w.ground; wires(w); const list = w.extra || [['kv_flowers', 14], ['bush', 10]], R = Object.keys(ROOFS);
     list.forEach(([k, n, only], si) => {
       let done = 0; for (let i = 0; i < n * 14 && done < n; i++) {
         const X = Math.round(hash(i, si * 41 + w.n * 11 + 5) * (w.WW - 40)) + 20, Y = Math.round(hash(i + 555, si * 23 + w.n * 3) * (w.WH - 50)) + 34, z = w.zone(X, Y), wide = k === 'home' ? 25 : 8;
