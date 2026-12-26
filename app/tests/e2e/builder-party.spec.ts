@@ -149,7 +149,7 @@ test('the places of the racing story for a track of his own: open once he raced 
   /* and now they can */
   await page.unroute(/kart\/lap/); await start(); await edit(); await page.locator('[data-pedit]').click(); await page.locator('#kpLook').click();
   await expect(page.locator('[data-look="laprain"] .kpstrip')).toBeVisible(); await expect(page.locator('[data-look="laprain"]')).toHaveClass(/ go/);
-  expect(await page.locator('[data-look^="lap"]').evaluateAll((a) => a.filter((b) => !(b as HTMLButtonElement).disabled).map((b) => (b as HTMLElement).dataset.look))).toEqual(['lapfarm', 'lapstreet', 'lapschool', 'laprain']);
+  expect(await page.locator('[data-look^="lap"]').evaluateAll((a) => a.filter((b) => !(b as HTMLButtonElement).disabled).map((b) => (b as HTMLElement).dataset.look))).toEqual(['laprain', 'lapfarm', 'lapstreet', 'lapschool']);
   await expect(page.locator('[data-look="laplast"]')).toHaveText(/Rally race 12/); await page.locator('[data-look="lapschool"]').click(); expect(await theme()).toBe('lapschool');
   await page.locator('[data-page="wall"]').click(); await expect(page.locator('[data-look="lapschool"]')).toHaveText('As it is');
   await page.locator('#kpGo').click(); expect(await race()).toEqual(['lapschool', false, true]); expect(errs).toEqual([]);

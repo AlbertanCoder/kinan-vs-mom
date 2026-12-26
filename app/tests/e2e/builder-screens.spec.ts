@@ -297,3 +297,10 @@ for (const [w, h] of [[1180, 820], [1024, 768], [820, 1180]] as const) test(`a t
   expect(r.y + r.height).toBeGreaterThan(h - 20); expect(r.height / h).toBeGreaterThan(0.9); expect(b.bad).toEqual([]); await K(page, (k) => k.builder.tool('brick')); await square(page, 5, 8); expect(await brick(page, 5, 8)).toBe(2);
   const c = await page.evaluate(() => { const n = document.querySelector<HTMLCanvasElement>('#cv')!, q = n.getBoundingClientRect(); return n.width / n.height / (q.width / q.height); }); expect(Math.abs(c - 1), 'nothing is squashed').toBeLessThan(0.01); expect(said).toEqual([]); await done();
 });
+
+test('Keep my things never opens on an empty page: Save is there at once, and on a phone held sideways all four buttons', async ({ browser }) => {
+  for (const [w, h] of [...PHONES, ...UPRIGHT] as const) {
+    const { page, done } = await phone(browser, w, h), at = `${w}x${h}`; await K(page, (k) => { k.builder.make('short'); k.builder.menu(); }); await tap(page, '#kkGo'); await page.waitForTimeout(250);
+    expect(await onFirst(page, '#kkFile'), at).toBe(1); if (w > h) expect(await onFirst(page, '.kkgrid .btn'), at).toBe(4); await done();
+  }
+});
