@@ -270,12 +270,12 @@ function dense(pts,step){const out=[];for(let i=1;i<pts.length;i++){const[a,b]=p
 /* THE NEW LOOK OF THE MAPS (2026-12-25): looks/maps.js hands itself over with KINAN.look(it) when the player picked NEW LOOK. LOOK null: every map
    exactly as it always was. The 3D bonus never uses it. A map it cannot paint falls back to the original */
 let LOOK=null;
-const lookOf=w=>LOOK&&!w.bonus?LOOK:null;
+const lookOf=w=>LOOK&&!w.bonus&&w.plain!==LOOK?LOOK:null;   /* (plain: this one map could not be painted, the others go on) */
 /* the paper turn in the new look (as in the levels, index.html PAPER_TURN): [the way he looks now, how wide he is] */
 let turnF=0,turnAt=0;const mapTurn=t=>{if(!turnF)turnF=face;if(face!==turnF){turnF=face;turnAt=t;}const u=(t-turnAt)/235;if(!turnAt||u>=1||u<0)return[face,1];const c=Math.cos(u*Math.PI);return c>0?[-face,Math.max(.12,c)]:[face,Math.max(.12,-c)];};
 function build(w){const k=lookOf(w);if(!k)return build0(w,null);
   const keep=Object.assign({},P);Object.assign(P,k.props);
-  try{k.dress(w,(XM.includes(w)?'x':'')+w.n);build0(w,k);w.lk=k;}catch(e){console.warn('look map',w.n,e);LOOK=null;k.off(w);Object.assign(P,keep);k.tint(null);LBL=TXT=null;G=x;build0(w,null);}finally{Object.assign(P,keep);}
+  try{k.dress(w,(XM.includes(w)?'x':'')+w.n);build0(w,k);w.lk=k;}catch(e){console.warn('look map',w.n,e);w.plain=k;k.off(w);Object.assign(P,keep);k.tint(null);LBL=TXT=null;G=x;build0(w,null);}finally{Object.assign(P,keep);}
   if(LOOK)k.few(MAIN.concat(XM),w);}
 function build0(w,lk){
   const [WW,WH]=w.size;w.WW=WW;w.WH=WH;
