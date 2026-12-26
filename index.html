@@ -43830,6 +43830,7 @@ const SMASH_CHARS = {
   kinan: { name: 'Kinan', w: 10, h: 16, sprite: 'k', color: '#ff6b7a', spd: 1.2, jump: 1.08, power: 0.86, weight: 1.12, reach: 0.9, quick: -1,
     special: 'Party Popper', pow: 'POP', sp: { side: 'Party Popper', up: 'Balloon Lift', down: 'Brick Trap' }, superName: 'Birthday Blast',
     moves: {
+      jab2: { start: 3, active: 3, end: 10, fx: 2, y: 4, w: 16, h: 8, dmg: 3, kx: 1.0, ky: -0.5, txt: 'JAB', next: 'jab3' }, jab3: { start: 5, active: 4, end: 20, fx: 0, y: 2, w: 15, h: 11, dmg: 5, kx: 3.6, ky: -3.0, txt: 'POW!' },   /* (as everybody's, but he stands there longer after it: his punch alone won every fight) */
       dash: { start: 3, active: 12, end: 10, fx: -2, y: 8, w: 15, h: 8, dmg: 8, kx: 1.6, ky: -4.2, push: 3.7, pose: 'slide', sw: 'line', txt: 'SLIDE', say: 'He slides in low and they fly up.' },
       dair: { start: 5, active: 16, end: 6, y: 11, w: 15, h: 10, dmg: 7, kx: 1.4, ky: -2.4, bounce: true, pose: 'pogo', txt: 'POGO', say: 'He bounces off their heads, again and again.' }
     } },
@@ -44729,6 +44730,7 @@ function smashSpot(x, y, r) { if (!reduced) part(x, y, { g: 0, life: 9, max: 9, 
 /* a hit lands: damage (the more you have, the further you fly; heavy fighters fly less), unless the hard hat or a
    shield takes it. The meter fills for both: more for hitting than for being hit. */
 function smashHit(o, by, dmg, kx, ky, txt, opt) {
+  if (by && o.cpu && smash) cpuLearn(o, by, txt, dmg);
   if (o.inv > 0 || o.ko > 0 || o.out) return;
   if (by && !rivals(by, o)) return;   /* no hurting your own team */
   if (sentBack(o, by, dmg, opt)) return;
@@ -44753,6 +44755,9 @@ function smashHit(o, by, dmg, kx, ky, txt, opt) {
   if (by && by.cpu && !o.cpu) {   /* a computer hits a person: softer, and then nobody goes for him for a moment (CPU_LEVEL) */
     const lv = CPU_LEVEL[smash.level] || CPU_LEVEL.medium; dmg = Math.max(1, Math.round(dmg * lv.soft)); kx *= 0.4 + lv.soft * 0.6; ky *= 0.4 + lv.soft * 0.6; if (lv.ease) { o.easeT = smash.t + lv.ease; if (by.ai) by.ai.until = 0; }
   }
+  if (by && o.cpu && dmg > 5 && o.ai && o.ai.mem && o.ai.mem.n > 1) {   /* the same thing again: he braces himself, and it does less each time (Medium at most a good third, Hard half, Easy never). Something else in between and it is as strong as ever */
+    const lv = CPU_LEVEL[smash.level] || CPU_LEVEL.medium, b = lv.learn < 0.3 ? 1 : 1 - lv.learn * 0.16 * (o.ai.mem.n - 1); dmg = Math.max(1, Math.round(dmg * b)); kx *= b; ky *= b;
+  }
   o.dmg = Math.min(999, o.dmg + dmg);
   if (o.move && dmg < 9 && moveOf(o, o.move.id).tough && o.move.t < 22 && !(opt && opt.unblockable)) {   /* Dad's belly bump: a small hit counts, but he comes on */
     o.inv = 4; if (by) by.meter = Math.min(100, by.meter + dmg * 0.9); pop(o.x, o.y - 10, (txt || 'BONK') + ' ' + dmg + '%', 34, '#ff6fae'); SFX.hit();
@@ -44760,8 +44765,8 @@ function smashHit(o, by, dmg, kx, ky, txt, opt) {
   }
   const k = (1 + o.dmg / 60) * SMASH_CHARS[o.who].weight * (L.sink ? 0.78 : 1);   /* a sinking stage has small platforms: a little less flying */
   const far = Math.abs(kx * k) > 4.2; o.vx = kx * k * (far ? 1.32 : 1); o.vy = ky * k; o.shot = far ? 34 : 0; o.held = false; o.hurl = true; o.hang = o.climb = 0;   /* a big hit starts faster and slows down in the air: just as far, much harder */
-  o.stun = Math.round(Math.min(70, 12 + o.dmg * 0.22 * SMASH_CHARS[o.who].weight)); o.inv = 4; o.onGround = false; o.act = null; o.move = null; o.charge = 0; o.guard = false;   /* only a moment safe: combos can connect (each attack hits once anyway) */
-  o.hitBy = by ? by.slot : null; o.lastHit = frame;
+  o.stun = Math.round(Math.min(dmg < 5 ? 22 : 70, 12 + o.dmg * 0.22 * SMASH_CHARS[o.who].weight)); o.inv = 4; o.onGround = false; o.act = null; o.move = null; o.charge = 0; o.guard = false;   /* only a moment safe: combos can connect (each attack hits once anyway). A small punch: long enough for the next punch, not for a big one wound up in peace (2026-12-26) */
+  o.hitBy = by ? by.slot : null; o.lastHit = frame; smash.hitAt = smash.t;
   if (by && !by.cpu && by === myFighter()) buzz(16);   /* your hit landed */
   if (by) by.meter = Math.min(100, by.meter + dmg * 0.9);
   o.meter = Math.min(100, o.meter + dmg * 0.5);
@@ -44957,9 +44962,9 @@ function smashFx() {
    whoever has to come back, Easy steps away from it instead; hop: he comes in with a jump kick; roll: out of a corner with a roll */
 const CPU_LEVEL = {
   /* against a person (2026-12-25, a child's first fight: 0 of 12 won against two of them): ease: so many steps nobody goes for him after a hit; soft: how much of a hit he gets; shy: how much rather they fight each other; lose: how often one who is knocked off forgets the way back */
-  easy: { ease: 140, soft: 0.52, shy: 110, lose: 0.45, think: 26, dry: 180, aggro: 0.22, block: 0.08, combo: 0.05, smash: 0.05, special: 0.018, recover: 0.6, miss: 0.4, react: 34, wait: 0.7, punish: 0, edge: 0, hop: 0, roll: 0, wary: 0 },
-  medium: { ease: 34, soft: 0.88, shy: 40, lose: 0, think: 12, dry: 210, aggro: 0.57, block: 0.45, combo: 0.45, smash: 0.42, special: 0.06, recover: 0.9, miss: 0.13, react: 20, wait: 0.2, punish: 0.35, edge: 0.3, hop: 0.05, roll: 0.15, wary: 0.12 },
-  hard: { ease: 0, soft: 1, shy: 40, lose: 0, think: 7, dry: 150, aggro: 0.8, block: 0.85, combo: 0.85, smash: 0.8, special: 0.09, recover: 1, miss: 0.1, react: 14, wait: 0, punish: 0.95, edge: 0.85, hop: 0.12, roll: 0.5, wary: 0.6 }
+  easy: { ease: 140, soft: 0.52, shy: 110, lose: 0.45, think: 26, dry: 180, aggro: 0.22, block: 0.08, combo: 0.05, smash: 0.05, special: 0.018, recover: 0.6, miss: 0.4, react: 34, wait: 0.7, punish: 0, edge: 0, hop: 0, roll: 0, wary: 0, learn: 0.12 },
+  medium: { ease: 34, soft: 0.88, shy: 40, lose: 0, think: 12, dry: 210, aggro: 0.57, block: 0.45, combo: 0.45, smash: 0.42, special: 0.06, recover: 0.9, miss: 0.13, react: 20, wait: 0.2, punish: 0.35, edge: 0.3, hop: 0.05, roll: 0.15, wary: 0.12, learn: 0.62 },
+  hard: { ease: 0, soft: 1, shy: 40, lose: 0, think: 7, dry: 150, aggro: 0.8, block: 0.85, combo: 0.85, smash: 0.8, special: 0.09, recover: 1, miss: 0.1, react: 14, wait: 0, punish: 0.95, edge: 0.85, hop: 0.12, roll: 0.5, wary: 0.6, learn: 0.95 }
 };
 /* THE WAY TO HIM (2026-12-25, the review: over a person who stood still the computer paced to and fro on the shelf and never came down, 25 seconds and more in 9 of 44 fights on Hard).
    Everything one can stand on is a plate: its row, its first and last column, and where one gets from there: off one of its ends, or with a jump. The computer looks for the shortest
@@ -45006,6 +45011,30 @@ function cpuWay(f, t, A) {
   if (G.q.hard && feet > G.q.r * T && mx > G.q.a * T - 8 && mx < (G.q.b + 1) * T + 8 && G.jump) return mx < (G.q.a + G.q.b + 1) * T / 2 ? -1 : 1;
   const aim = clamp(tx, G.q.a * T + 8, (G.q.b + 1) * T - 8); return Math.abs(aim - mx) > 5 ? Math.sign(aim - mx) : 0;
 }
+/* WHAT HIT HIM (2026-12-26, the second review: whoever only pressed the punch, again and again, won 23 of 24 on Medium): he remembers the last five attacks that hit him (a combo counts once) and how often the last one was among them */
+function cpuLearn(f, by, txt, dmg) {
+  const A = f.ai || (f.ai = { tgt: -1, until: 0, dir: 0, hold: 0, next: 0, plan: '' }), M = A.mem || (A.mem = { k: '', n: 0, t: -999, who: -1, l: [] }), id = by.move && moveOf(by, by.move.id).txt === txt ? by.move.id.replace(/^jab.$/, 'jab') : txt || '', t = smash.t;
+  const k = by.slot + id; if (t < M.t || t - M.t > 900) M.l = []; if (dmg < 5 && M.l.length && M.l[M.l.length - 1] !== k && (M.odd = (M.odd | 0) + 1) < 3) return; M.odd = 0;   /* (a single tap on the way to the big one is not a new attack) */
+  if (M.k !== id || M.who !== by.slot || t - M.t > 26) { M.l.push(k); if (M.l.length > 5) M.l.shift(); }
+  M.k = id; M.who = by.slot; M.t = t; M.n = M.l.filter((q) => q === k).length;
+}
+/* and does something about it: he strikes first, holds the shield and answers, jumps over it, or steps back, lets it miss and comes in. True: that is what he does now */
+function cpuKnows(f, A, lv) {
+  const S = smash, M = A.mem, o = M && S.fighters[M.who]; if (!o || M.n < 2 || S.t - M.t > 900 || S.t < M.t || o.out || o.ko > 0 || o.inv > 30) return false;
+  if (S.t < (A.knowAt || 0) || !f.onGround || f.stun > 0 || f.act || f.move || f.charge > 0 || A.guardT > 0) return false;
+  const dx = o.x + o.w / 2 - f.x - f.w / 2, ax = Math.abs(dx), ay = Math.abs(o.y + o.h - f.y - f.h), act = o.act && o.act.kind !== 'rise', big = o.charge > 0 || o.move && !/^jab/.test(o.move.id);
+  const shot = S.shots.some((s) => rivals(S.fighters[s.owner], f) && Math.abs(s.x - f.x) < 100 && Math.abs(s.y - f.y) < 30 && Math.sign(f.x - s.x) === Math.sign(s.vx || 1));
+  if (!shot && !((act || big) && ax < 84 && ay < 36) && !(o.onGround && !(o.stun > 0) && ax < 42 && ay < 16)) return false;
+  A.knowAt = S.t + 20; if (Math.random() > lv.learn * Math.min(1, 0.55 + 0.15 * M.n) * (shot || act || big ? 1.3 : 1)) return false;   /* (what one sees coming is easier) */
+  A.tgt = o.slot; A.until = S.t + 60; A.rest = 0; f.input.atkBuf = 0; const r = Math.random(), hop = () => { f.input.jumpBuf = 8; A.hop = 6; A.kick = 10; }, hold = (n) => { if (f.gHP < 45) return back(big ? 26 : 16); A.guardT = n; A.rollTo = 0; A.sure = 1; }, back = (n) => { A.back = A.keep = S.t + n; A.plan = ''; };
+  if (shot) { if (r < 0.5) hop(); else hold(16); }
+  else if (act) { if (r < 0.55) hop(); else if (r < 0.85) back(20); else hold(24); }
+  else if (big && o.charge > 0 && ax < 23 * SMASH_CHARS[f.who].reach + 2 && ay < 16 && r < 0.6) { f.face = Math.sign(dx) || 1; A.plan = 'jab'; A.jabs = 3; A.jabT = 0; A.keep = S.t + 24; }   /* (he stands there winding up: into it) */
+  else if (big) { if (ax > 20 && r < 0.88) back(o.charge > 0 ? 26 : 14); else if (r < 0.94) hop(); else hold(14); }
+  else if (r < 0.5 && ax > 12 && ax < 24 * SMASH_CHARS[f.who].reach + (f.who === 'shad' ? 16 : 4)) { f.face = Math.sign(dx) || 1; A.plan = f.who === 'dad' ? 'jab' : 'smash'; A.jabs = 2; A.jabT = 0; A.hold = 1; A.keep = S.t + 14; }
+  else if (r < 0.75) hold(20); else if (r < 0.92) back(16); else hop();
+  return true;
+}
 function cpuThink(f) {
   if (f.out || f.ko > 0 || f.away) return;
   const inp = f.input, S = smash, lv = CPU_LEVEL[S.level] || CPU_LEVEL.medium, c = SMASH_CHARS[f.who];
@@ -45036,7 +45065,8 @@ function cpuThink(f) {
     const m = o.move && moveOf(o, o.move.id); if (m && m.smash && saw[o.slot] >= lv.react && o.move.t >= m.start + m.active && !o.move.hit.length && Math.abs(o.x - f.x) < 70 && Math.abs(o.y - f.y) < 26) missed = o;
   }
   /* the shield: when an attack he has seen is coming and it's close (more often on Hard) */
-  const threat = rivalsLeft.some((o) => saw[o.slot] >= lv.react && o !== missed && Math.abs(o.x - f.x) < 36 && Math.abs(o.y - f.y) < 24)
+  const over = (o) => lv.learn > 0.3 && A.mem && A.mem.who === o.slot && A.mem.n > 1 && o.move && o.move.t >= moveOf(o, o.move.id).start + moveOf(o, o.move.id).active;   /* (he knows this one: it has gone by, the shield can come down and he can hit back) */
+  const threat = rivalsLeft.some((o) => saw[o.slot] >= lv.react && o !== missed && !over(o) && Math.abs(o.x - f.x) < 36 && Math.abs(o.y - f.y) < 24)
     || S.shots.some((s) => rivals(S.fighters[s.owner], f) && (s.age || 0) >= lv.react && Math.abs(s.x - f.x) < 60 && Math.abs(s.y - f.y) < 26 && Math.sign(f.x - s.x) === Math.sign(s.vx || 1));
   /* somebody who has punched twice in the last moments and still stands there will do it again: the shield is up BEFORE the next one (nobody reads his thumbs; walk up, wait, and the shield is gone) */
   const wary = lv.wary && f.onGround && !(A.guardT > 0) && S.t > (A.waryAt || 0) && f.gHP > 35 && rivalsLeft.some((o) => o.onGround && !(o.stun > 0) && Math.abs(o.x - f.x) < 34 && Math.abs(o.y - f.y) < 20 && (f.x - o.x) * o.face > 0 && hab.filter((q) => q.o === o.slot && q.t <= S.t).length > 1);
@@ -45044,8 +45074,11 @@ function cpuThink(f) {
   const busy = f.move || f.charge > 0 || f.act && f.act.kind !== 'rise';
   const ease = !t.cpu && S.t < (t.easeT || 0) && !S.practice;   /* he was hit a moment ago: let him get up and look */
   A.dry = ease ? A.dry || 0 : busy && rivalsLeft.some((o) => Math.abs(o.x - f.x) < 52 && Math.abs(o.y - f.y) < 34) || S.shots.some((s) => s.owner === f.slot) || t.inv > 30 && t.stun === 0 ? 0 : (A.dry || 0) + 1;
-  const keen = A.dry > lv.dry && !ease; if (keen) A.rest = 0;
-  if (f.cpuT % lv.think === 0) {
+  /* nobody has hit anybody for eight seconds: no more waiting (on Easy too, there a hit is a soft one) */
+  const quiet = S.t - (S.hitAt || 0) > 360 && !S.practice;
+  const keen = (A.dry > lv.dry || quiet) && !ease; if (keen) A.rest = 0;
+  if (!offStage && cpuKnows(f, A, lv)) f.cpuT = 1;
+  if (f.cpuT % (quiet ? Math.min(12, lv.think) : lv.think) === 0 && !(S.t < A.keep)) {
     A.dir = adx > (keen ? 12 : 20) ? Math.sign(dx) : keen ? 0 : Math.random() < 0.3 ? -Math.sign(dx || 1) : 0;
     const tray = threat && f.who === 'chenoa' && f.onGround && f.cds.down === 0 && !(A.guardT > 0) && Math.random() < lv.block * 0.5;   /* (Chenoa sends it back) */
     if (!tray && threat && f.onGround && Math.random() < lv.block * (f.who === 'dad' ? 0.7 : 1)) { A.guardT = 14; A.rollTo = Math.random() < lv.roll && f.gHP < 70 ? Math.sign(AX() + W / 2 - f.x) || 1 : 0; }   /* block, and hold it a moment (Hard blocks far more); a shield that gets small: away with a roll, to the middle */
@@ -45057,6 +45090,9 @@ function cpuThink(f) {
     else if (!ease && !(A.guardT > 0) && !(A.rest > 0) && (keen || Math.random() > lv.miss)) {
       const close = adx < 26 * c.reach + 6 && Math.abs(dy) < 18, own = { dad: lv.punish > 0.9 ? 10 : 2.4, shad: lv.punish > 0.9 ? 4 : 1.5 }[f.who] || 0;   /* (the slow and heavy ones win with what is their own: Dad's stomp close by, Shad's plank) */
       if (f.meter >= 100 && (adx < 140 || f.who === 'chenoa' || f.who === 'shad')) A.plan = 'super';
+      else if (f.onGround && adx < 26 * c.reach + 14 && dy < 8 && dy > -52 && (t.stun > 14 && t.onGround || !t.onGround && t.vy > 0.4 && dy < -8) && !S.shots.length && Math.random() < lv.smash * 0.8) { A.plan = 'smash'; f.face = Math.sign(dx) || f.face; A.hold = t.stun > 40 ? ri(16, 30) : ri(3, 9); A.keep = S.t + A.hold + 10; }   /* dizzy, or about to land right here: the big one (2026-12-26: they never charged one) */
+      else if (adx < 20 && dy < -12 && dy > -50 && Math.random() < lv.aggro * 1.1) A.plan = 'up';   /* right under somebody */
+      else if (!f.onGround && adx < 30 * c.reach && Math.abs(dy) < 18 && Math.random() < lv.aggro) A.plan = Math.random() < (f.who === 'chenoa' ? 0.5 : 0.3) ? 'nair' : 'fair';
       else if (close && (lv.punish < 0.9 || t.stun > 6 || t.move || t.charge > 20) && t.dmg > 80 && f.onGround && Math.random() < lv.smash) A.plan = 'smash';   /* (Hard winds up only when the other one cannot answer) */
       else if (f.who === 'mom' && f.onGround && adx < 24 && Math.abs(dy) < 14 && f.cds.down === 0 && Math.sign(dx) === f.face && Math.random() < lv.special * (t.guard ? 12 : 4)) A.plan = 'down';   /* (a hug gets behind a shield) */
       else if (f.who === 'shad' && f.onGround && adx > 22 && adx < 46 && Math.abs(dy) < 14 && t.dmg > 60 && Math.sign(dx) === f.face && Math.random() < lv.smash * 0.3) A.plan = 'smash';   /* (his ladder reaches that far) */
@@ -45064,7 +45100,7 @@ function cpuThink(f) {
       else if (f.onGround && t.onGround && Math.abs(dy) < 14 && (Math.sign(dx) === f.face || f.who === 'mom') && adx < (c.moves.dtilt ? 32 : 20 * c.reach) && Math.random() < lv.aggro * (c.moves.dtilt ? 0.35 : 0.12)) A.plan = 'low';
       else if (own && f.onGround && adx < 46 && Math.abs(dy) < 14 && t.onGround && f.cds[f.who === 'dad' ? 'down' : 'side'] === 0 && Math.random() < lv.special * own) A.plan = f.who === 'dad' ? 'down' : 'side';
       else if (close && (keen || Math.random() < lv.aggro)) { A.plan = dy < -14 ? 'up' : 'jab'; A.jabs = 1 + (Math.random() < lv.combo ? 1 : 0) + (Math.random() < lv.combo ? 1 : 0); A.jabT = 0; }
-      else if (!f.onGround && adx < 18 && dy > 10 && Math.random() < lv.aggro) A.plan = 'dair';
+      else if (!f.onGround && adx < 18 && dy > 10 && Math.random() < lv.aggro * (f.who === 'kinan' ? 0.4 : 0.16)) A.plan = 'dair';   /* (Kinan's pogo is his own; of all the others' attacks it was a third) */
       else if (f.onGround && adx > 34 && adx < 74 && Math.abs(dy) < 20 && Math.sign(dx) === f.face && Math.random() < lv.hop) { inp.jumpBuf = 8; A.kick = 12; }
       else if (adx < 160 && Math.abs(dy) < 30 && f.cds.side === 0 && !(f.who === 'dad' && t.guard) && Math.random() < lv.special * (f.who === 'dad' && lv.punish > 0.9 ? 9 : 4)) A.plan = 'side';   /* (a shield holds against the hose) */
       else if (adx < 60 && f.cds.down === 0 && f.who !== 'chenoa' && f.who !== 'mom' && Math.random() < lv.special * 2) A.plan = 'down';
@@ -45080,6 +45116,15 @@ function cpuThink(f) {
   const way = offStage || ease || f.stun > 0 ? (A.way = null) : cpuWay(f, t, A); if (way != null && !(A.guardT > 0)) { dir = way; A.rest = A.leap = 0; A.came = 1; } else if (A.came && f.onGround) { A.came = 0; if (!ease) dir = A.dir = Math.sign(dx); }   /* (arrived: on towards him at once, not off the edge again) */
   if (keen && A.same && f.onGround && way == null && !offStage) dir = adx > 14 ? Math.sign(dx) : 0;   /* (Easy thinks twice a second: he ran past him, up the wall and back, again and again) */
   if (A.kick > 0 && --A.kick === 0 && !f.onGround && !offStage && adx < 40) { dir = Math.sign(dx) || f.face; inp.atkBuf = 6; }
+  if (A.back > 0 && !offStage) {   /* a step back, and in again while the other one is still recovering */
+    const o = S.fighters[A.mem.who], d = o ? Math.sign(o.x - f.x) || 1 : 0, busyO = o && (o.charge > 0 || o.move && o.move.t < moveOf(o, o.move.id).start + 5);
+    if (!o || o.ko > 0 || S.t > A.back + 30 || S.t < A.back - 60) A.back = 0;
+    else if (S.t < A.back || busyO && A.keep >= A.back && S.t < A.back + 12) dir = Math.abs(o.x - f.x) < 92 ? -d : 0;
+    else { dir = d; if (Math.abs(o.x - f.x) < 26 * c.reach && Math.abs(o.y - f.y) < 18 && !f.move && f.onGround) {
+      const m = o.move && moveOf(o, o.move.id), left = m ? m.start + m.active + m.end - o.move.t : o.act ? 14 : 0, need = moveOf(f, 'fsmash').start + c.quick + 3;   /* time enough for the big one, or only for a punch? */
+      f.face = d; A.back = 0; if (left > need) { A.plan = 'smash'; A.hold = Math.min(9, left - need); A.keep = S.t + A.hold + 8; } else { A.plan = 'jab'; A.jabs = 3; A.jabT = 0; A.keep = S.t + 22; }
+    } }
+  }
   if (A.rest > 0) { A.rest--; dir = adx < 30 ? 0 : S.t % 40 < 14 ? Math.sign(dx) : 0; }
   /* THE EDGE: somebody he knocked off has to come back past it. Hard waits a step inside and winds up; Easy makes room. Just back from a lost heart nobody can be
      hit: a clever one keeps away until the glow is gone */
@@ -45143,7 +45188,10 @@ function cpuThink(f) {
   inp.left = dir < 0; inp.right = dir > 0;
   if (!offStage && way == null && (dy < -24 || (adx < 40 && Math.random() < 0.02)) && f.cpuT % 7 === 0 && f.onGround) { inp.jumpBuf = 8; inp.jump = true; if (dy < -24) A.hop = 16; }   /* up to a rival: a full-height jump */
   if (!offStage && way == null && !f.onGround && f.vy > -0.5 && f.vy < 1.5 && f.airJumps > 0 && dy < -30 && adx < 60 && !(sink && A.climb)) { inp.jumpBuf = 8; A.hop = 12; }   /* still below them at the top of the jump: jump again */
+  if (A.guardT === 1 && A.sure && A.mem) { A.guardT = 0; A.back = A.keep = S.t - 1; }   /* (it has missed him: in, and at him) */
   if (A.guardT > 0 && --A.guardT === 0 && f.onGround && adx < 40 && Math.abs(dy) < 18 && Math.random() < lv.punish) { A.jabs = 2; A.jabT = 0; A.plan = f.who === 'dad' && f.cds.down === 0 ? 'down' : 'jab'; f.cpuT = 1; }   /* out of the shield with an answer */
+  if (A.sure && A.guardT > 0 && A.guardT < 4 && f.gHP > 20 && A.mem) { const o = S.fighters[A.mem.who]; if (o && Math.abs(o.x - f.x) < 84 && (o.charge > 0 || o.move && o.move.t < moveOf(o, o.move.id).start + moveOf(o, o.move.id).active + 3)) A.guardT = 4; }   /* (not down before it has come) */
+  if (!(A.guardT > 0)) A.sure = 0;
   inp.shield = A.guardT > 0 && !offStage;
   if (inp.shield) { inp.left = inp.right = false; if (A.rollTo && f.guard && A.guardT < 9) { if (A.rollTo > 0) inp.right = true; else inp.left = true; A.rollTo = 0; } }
   /* a wall or a brick step in the way: hop it (holding jump for the full height, and the second jump at the top of
@@ -45172,6 +45220,8 @@ function cpuThink(f) {
   else if (A.plan === 'run') { inp.left = dx < 0; inp.right = dx > 0; inp.atkBuf = 8; A.plan = ''; }
   else if (A.plan === 'low') { inp.left = inp.right = false; inp.down = true; inp.atkBuf = 8; A.plan = ''; }
   else if (A.plan === 'dair') { inp.down = true; inp.atkBuf = 8; A.plan = ''; }
+  else if (A.plan === 'nair') { inp.left = inp.right = false; inp.atkBuf = 8; A.plan = ''; }
+  else if (A.plan === 'fair') { inp.left = dx < 0; inp.right = dx > 0; inp.atkBuf = 8; A.plan = ''; }
   else if (A.plan === 'smash') { A.hold = A.hold || (lv.punish > 0.9 ? ri(5, 26) : ri(20, 50)); inp.atk = true; if (f.move == null && f.charge === 0) inp.atkBuf = 8; if (f.charge >= A.hold) { inp.atk = false; A.hold = 0; A.plan = ''; } }
   else if (A.plan === 'side' && facing) { inp.fireBuf = 10; A.plan = ''; }
   else if (A.plan === 'down') { inp.down = true; inp.fireBuf = 10; A.plan = ''; }
