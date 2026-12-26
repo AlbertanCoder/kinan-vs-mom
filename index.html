@@ -12865,7 +12865,8 @@ let glitchyOffer = null;   /* the spot Glitchy is asking about while the yes/no 
 function noteDeathSpot(x) {
   if (!L || !L.authored || !Number.isFinite(x)) return null;
   L.deathSpots = L.deathSpots || [];
-  let sp = L.deathSpots.find((q) => Math.abs(q.x - x) < HELP_SPOT);
+  const tr = L.tw && L.tw.trial, inT = (v) => !!tr && v > tr.x0 - 4 * T && v < tr.x1 + 4 * T;   /* the one real test of a level counts as ONE place, however wide it is (2026-12-25: 14 falls in it and Glitchy never asked) */
+  let sp = L.deathSpots.find((q) => Math.abs(q.x - x) < HELP_SPOT || inT(q.x) && inT(x));
   if (!sp) { sp = { x: x, n: 0 }; L.deathSpots.push(sp); }
   sp.n++; sp.x = x;
   if (isXmas(L.levelId) && (sp.n === 3 || sp.n === 4) && P.max < 5) { P.max++; P.hp = Math.min(P.max, P.hp + 1); updHud(); }   /* the Christmas levels: three tries lost in one spot and he quietly has a heart more */
