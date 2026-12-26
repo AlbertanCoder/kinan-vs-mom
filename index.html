@@ -8109,12 +8109,12 @@ function arenaWayTick(A) {   /* (the banner of a new round is read first) */
   if (!A.wayNext || toastUp()) return;
   const w = A.wayNext; A.wayNext = null; toastHold = 0; toast(w, wayMs(w), true);
 }
-/* is the opening still being said? (20 s at most, counted in frames: a test steps them faster than the clock) */
+/* is the opening still being said? (25 s of talking at most, counted in frames: a test steps them faster than the clock) */
 function arenaOpening(A) {
   if (!A.opening) return false;
-  A.openF++; if (!toastUp()) A.openT = (A.openT || 0) + 1;
+  A.openF++; if (!toastUp() && !A.storyWait) A.openT = (A.openT || 0) + 1;
   if ((P.kicks || 0) !== A.openK) { A.openK = P.kicks || 0; arenaOpenNext(A); }
-  if (A.openT > 1200 || !toastUp() && !A.line && !A.lineQ.length) { A.opening = false; if (el.bossLine) el.bossLine.classList.remove('skippable'); return false; }
+  if (A.openT > 1500 || !toastUp() && !A.line && !A.lineQ.length) { A.opening = false; if (el.bossLine) el.bossLine.classList.remove('skippable'); return false; }
   return true;
 }
 function arenaOpenNext(A) {
