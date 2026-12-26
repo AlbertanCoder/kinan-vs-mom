@@ -162,3 +162,18 @@ test('the place he is shown does not flicker: it waits a third of a second, and 
     const len = K.state().len; K.tweak(1, { prog: 100 }); K.put(0, len - 4, 0, { v: 3, prog: len * 3 - 4, lap: 3 }); let k = K.state().karts[0]; for (let i = 0; i < 20 && !k.done; i++) { D.gas(1); k = K.state().karts[0]; } out.end = [k.done, k.place, k.shown]; return out; });
   expect(r.start).toBe(1); expect(r.side[0], 'they really change all the time').toBeGreaterThan(25); expect(r.side[1]).toBeLessThan(6); expect(r.wait).toBeGreaterThan(14); expect(r.wait).toBeLessThan(22); expect(r.end).toEqual([true, 1, 1]);
 });
+
+test('on Normal the drivers ahead of him ease off and are themselves again once he is past; not on Easy, Hard or in the first seconds', async ({ page }) => {
+  await open(page, { kartLevel: 'normal' });
+  const soft = (level: string) => page.evaluate((lvl) => { const D = (window as Any).__kd, K = D.K; K.menu(); (document.querySelector('#kRace') as HTMLElement).click(); (document.querySelector(`.kartlvl[data-lvl="${lvl}"]`) as HTMLElement).click(); D.seed(4); K.cpuRace('kinan', 0, false);
+    /* he stands still for ten seconds, and then he is far in front */
+    D.X.step(240 + 400, {}); const early = K.soft(); D.X.step(700, {}); const late = K.soft(); K.tweak(0, { prog: 9000 }); D.X.step(1000, {}); return [early, late, K.soft()]; }, level);
+  const n = await soft('normal'); expect(n[0]).toBe(0); expect(n[1]).toBeGreaterThan(0.15); expect(n[1]).toBeLessThanOrEqual(0.27); expect(n[2]).toBe(0); expect(await soft('hard')).toEqual([0, 0, 0]); expect(await soft('easy')).toEqual([0, 0, 0]);
+});
+
+test('Normal is a step and not a wall: a middling driver who drifts now and then can win, a good one mostly does', async ({ page }) => {
+  await open(page, { kartLevel: 'normal' });
+  const r = await page.evaluate((WHO) => { const D = (window as Any).__kd, out: Any = { mid: [], good: [] }; for (const n of [0, 1]) for (let t = 0; t < 6; t++) for (const [k, S] of [['mid', D.MID], ['good', D.GOOD]] as Any[]) { D.road(t); D.seed(500 + n * 40 + t); out[k].push(D.drive(t, S, () => D.K.cpuRace(WHO[(t + n * 2) % 5], t, false)).place); } return out; }, WHO);
+  const av = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length, say = `middling ${r.mid}, good ${r.good}`;
+  expect(r.mid, say).toContain(1); expect(av(r.mid), say).toBeLessThan(4); expect(av(r.good), say).toBeLessThan(2.2); expect(r.good.filter((p: number) => p === 1).length, say).toBeGreaterThan(5);
+});
