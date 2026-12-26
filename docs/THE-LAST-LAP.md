@@ -98,3 +98,10 @@ Code: `kart/lap2.js` (races 4 to 6, rivals, road surprises, two cars, lines), `f
 Code: `kart/lap3.js` (races 7 to 10, rivals, road surprises, two cars, lines), `fx/paper-lap3.js` (the four places in 3D), `film/last-lap-grandpa.js` ("Grandpa Gets In", after race 10). On phones the Cars page shows four cars at a time. A line of the story stays on the screen when a present is picked up, and a first tap on RACE! starts the talk of that race even when somebody is still chatting.
 
 Known: `kart-look.spec.ts` "nothing between the camera and your own ride" fails now and then on the Builder test track `tmine`. It did so before the story too.
+
+## Built (chapter 4, build 116)
+Code: `kart/lap4.js` (races 11 and 12, four rivals, road surprises, the breakdown, lines), `fx/paper-lap4.js` (the globe, the four countries, home at sunset, everybody in the last scene), `film/last-lap-home.js` ("It Runs", after race 12).
+
+The breakdown is played, not watched. It happens in the race itself: 420 steps before the line the engine quits (`quit()` in `kart/lap4.js`), `K.shot` places the camera (`kartCamera` in index.html, `kartDraw` in `fx/paper.js`), and the last bit goes by tapping. It ends the same whether he was first or last, and also when he never taps. The first time race 12 always counts as won. Played again it is shorter.
+
+Afterwards the calendar in the garage is crossed off, with the next job under it, and the list of rivals says Grandma. Until then nothing gives her away. In the stands her seat stays empty in every race of the story.

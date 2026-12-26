@@ -182,7 +182,7 @@ test('everybody who says something has a face, and a tap on RACE! does not swall
 /* ---- chapter 4 ---- */
 const WON10 = { ...WON6, 7: WON, 8: WON, 9: WON, 10: WON }, CH3 = { ...CH2, seen: { ...CH2.seen, three: 1, lap3: 1 }, race: WON10 };
 test('chapter 4 opens after race 10', async ({ page }) => {
-  await garage(page, CH3); await hush(page); await page.locator('[data-ch="4"]').click().catch(() => {}); await expect(page.locator('[data-n="11"]')).toBeEnabled(); await expect(page.locator('[data-n="12"]')).toBeDisabled();
+  await garage(page, CH3); await hush(page); await expect(page.locator('[data-n="11"]')).toBeEnabled(); await expect(page.locator('[data-n="12"]')).toBeDisabled();
 });
 
 /* as fast as it goes, one step at a time */
