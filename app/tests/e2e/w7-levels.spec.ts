@@ -517,11 +517,11 @@ test.describe('World 7 · the twists', () => {
       return { planks: info.movers.length, kinds: info.movers.map((m) => m.kind), sway: info.sway, ySpan: ys.map(span), xSpan: xs.map(span), on, rode, offBy, swayX: span(dx), stillOn: p.onGround && p.y < 200 };
     })()`) as { planks: number; kinds: string[]; sway: number; ySpan: number[]; xSpan: number[]; on: boolean; rode: number; offBy: number; swayX: number; stillOn: boolean };
     console.log('7-5 sway: ' + JSON.stringify(r));
-    expect(r.planks).toBe(5);
-    expect(r.kinds.every((x) => x === 'plank')).toBe(true);
+    /* 2026-12-25: the fifth plank went with the last bridge's old hole; there THE LAST PLANKS hang now (movers of kind 'pad', trials-w4-7.spec.ts) */
+    expect(r.kinds).toEqual(['plank', 'plank', 'plank', 'plank', 'pad', 'pad', 'pad', 'pad']);
     expect(r.sway, 'sway columns on the four bridges').toBe(101);
-    for (const s of r.ySpan) expect(s, 'each plank bobs up and down').toBeGreaterThanOrEqual(9);
-    for (const s of r.xSpan) expect(s, 'each plank swings a little').toBeGreaterThan(2);
+    for (const s of r.ySpan.slice(0, 4)) expect(s, 'each plank bobs up and down').toBeGreaterThanOrEqual(9);
+    for (const s of r.xSpan.slice(0, 4)) expect(s, 'each plank swings a little').toBeGreaterThan(2);
     expect(r.on, 'Kinan lands on the plank').toBe(true);
     expect(r.rode, 'it carries him for the whole 2 s').toBe(120);
     expect(r.offBy, 'he moves with it (stays near its middle)').toBeLessThan(6);
