@@ -24,7 +24,7 @@ const LEVELS: Record<string, [string, number, number]> = {
   '6-5': ['lamps', 234, 262],
   '6-7': ['scales', 221, 245]
 };
-type R = { cleared: boolean; lost: number; hurts: string; noplan: number; best: number; cols: number; sec: number; none?: boolean };
+type R = { cleared: boolean; lost: number; lostAt?: string; hurts: string; noplan: number; best: number; cols: number; sec: number; none?: boolean };
 type W = Window & { __k11: any; KinanLevels: any; __trialRun: (id: string, o: object) => R };
 
 async function open(page: Page, tough: string, look = 0): Promise<string[]> {
