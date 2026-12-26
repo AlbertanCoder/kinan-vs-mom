@@ -6453,7 +6453,7 @@ const S2_END_BEATS = END_BEATS_FIT([
   { name: 's2home', min: 9000, lines: [[1200, 's2e_kinan_01'], [5200, 's2e_mom_01']] },
   { name: 's2party', min: 12000, lines: [[1000, 's2e_dad_01'], [5400, 's2e_chenoa_01'], [8400, 's2e_glitchy_01']] },
   { name: 's2globe', min: 14000, lines: [[800, 's2e_shad_01'], [5200, 's2e_kinan_02'], [8800, 's2e_glitchy_02'], [11800, 's2e_kinan_03']] },
-  { name: 's2sea', min: 17000, lines: [[1700, 's2b_annie_01'], [7000, 's2b_mom_01'], [12600, 's2b_dad_01'], [16400, 's2b_mom_02']] },
+  { name: 's2sea', min: 25000, lines: [[1700, 's2b_annie_01'], [7000, 's2b_mom_01'], [12600, 's2b_dad_01'], [16400, 's2b_mom_02']] },
   { name: 'tbc', min: 9000, lines: [] },
   { name: 'credits', min: 24000, lines: [] }
 ]);
@@ -6461,14 +6461,14 @@ const S2_END_BEATS = END_BEATS_FIT([
    once more; 's2sea' alone for a player who was past World 11 before the Bahamas came */
 const END_PARTS = {
   s2japan: END_BEATS_FIT([
-    { name: 's2beach', min: 11000, lines: [[1500, 's2j_mom_01'], [7000, 's2e_glitchy_02'], [10200, 's2e_kinan_03']] },
+    { name: 's2beach', min: 13600, lines: [[1500, 's2j_mom_01'], [7000, 's2e_glitchy_02'], [10200, 's2e_kinan_03']] },
     { name: 's2japan', min: 10000, lines: [[1000, 's2e_annie_01'], [6000, 's2e_shad_02']] }
   ]),
   s2sea: S2_END_BEATS.filter((b) => b.name === 's2sea')
 };
 const S2_END_CARD = ['SEASON 2: AROUND THE WORLD', 'World 12: The Bahamas', 'then Japan, Mexico and France'];
 /* the Season 2 finale (after 15-castle), 2026-12-25 (a blind reviewer: "the real ending is smaller than World 11's"): the one dance under the tower that Dad asked for becomes a
-   street party, one long table with the family and everybody they made friends with in three countries; the long way home over all three of them; home; the photograph of
+   street party, one long table with the family and everybody they made friends with in four countries; the long way home over all of them; home; the photograph of
    that evening, and the name of the game on it. Then the credits with everybody in them, and only after those the globe that lights up (docs/STORY-BIBLE.md: where the story goes
    next). The words at the table are recordings the game had already. */
 const S2_FINAL_LINES = {
@@ -6486,16 +6486,16 @@ const S2_FINAL_LINES = {
 if (STORY && STORY.lines) for (const id of Object.keys(S2_FINAL_LINES)) STORY.lines[id] = S2_FINAL_LINES[id].concat([null]);
 const S2_FINAL_BEATS = END_BEATS_FIT([
   { name: 's2feast', min: 28000, lines: [[2700, 's2p_mom_01'], [8300, 's2p_glitchy_01'], [10600, 's2p_dad_01'], [18900, 's2p_kinan_01']] },
-  { name: 's2fly', min: 10300, lines: [] },
+  { name: 's2fly', min: 13300, lines: [] },
   { name: 's2fin', min: 12000, lines: [[1000, 's2f_kinan_01'], [4600, 's2f_glitchy_01'], [9200, 's2f_mom_01']] },
   { name: 's2photo', min: 12000, lines: [] },
   { name: 'credits', min: 42000, lines: [] },
   { name: 's2glow', min: 13000, lines: [[3800, 's2f_shad_01'], [7200, 's2f_annie_01'], [10800, 's2f_kinan_02']] }
 ]);
 /* the words on the photograph; and one small line at the very end */
-const S2_FINAL_CARD = ['KINAN vs. WORLDS', 'SEASON 2 COMPLETE!', 'The Bahamas, Japan, Mexico and France'], S2_NEXT = 'Worlds 16-22 are coming!';
-/* the three goodbyes on the way home, where each is said: [the word, who waves] */
-const S2_BYES = [['AU REVOIR!', ['pigeon', 'gargoyle', 'goat', 'books']], ['SAYONARA!', ['samurai', 'snowmonkey', 'kitsune', 'sushi']], ['ADIÓS!', ['iguana', 'axolotl', 'runner', 'band']]];
+const S2_FINAL_CARD = ['KINAN vs. WORLDS', 'SEASON 2 COMPLETE!', 'The Bahamas, Japan, Mexico and France'], S2_NEXT = 'Worlds 16-20 are coming!';
+/* the goodbyes on the way home, where each is said: [the word, who waves] */
+const S2_BYES = [['AU REVOIR!', ['pigeon', 'gargoyle', 'goat', 'books']], ['SAYONARA!', ['samurai', 'snowmonkey', 'kitsune', 'sushi']], ['ADIÓS!', ['iguana', 'axolotl', 'runner', 'band']], ['GOOD MORNING! AND BYE!', ['zoe', 'ruth', 'octopus', 'desmond']]];   /* (in the Bahamas it is "good morning" first: 12-1) */
 const S2_FEAST = 'ONE BIG TABLE', S2_CHEESE = 'EVERYBODY SAY FROMAGE!', S2_PHOTO_SAYS = 'Paris. One table. Everybody.', S2_PHOTO_AT = 24600, S2_TITLE_AT = 4200;   /* ms: when the photograph is taken (s2feast), when the name comes up on it (s2photo) */
 /* what the table is lit by: the golden candles he found himself, in any world */
 const endGold = () => { const n = goldenTotal(); return n > 1 ? 'Lit by the ' + n + ' golden candles you found' : 'With friends from four countries'; };
@@ -6519,6 +6519,13 @@ const END_FRIENDS = {
   alpha: { n: 'the Alpha T-Rex', land: 'canada', px: 0.078, map: { g: '#7a9a4a', d: '#55722f', l: '#c8d08a', w: '#ffffff', p: '#ff9a6a', b: '#a8c86a' }, rows: ['............bbb.....', '...........bkbbb....', '...........bbbb.....', '..........kkkkkkkk..', '..........kgdgdgggk.', '..........kggwkgggk.', '..........kggkkgggk.', '..........kggggggggk', '..........klwlwlwlk.', '.....kkkkkkggkkkkk..', '....kgdgdgdggk......', 'g..kgggggggggkkk....', 'dk.kggggggglllpk....', 'gddkgggggglllkk.....', '.gdgggggggllk.......', '...kkggggglk........', '....kggk.kggk.......', '....kddk.kddk.......', '....kkkkkkkkkk......'] },
   milo: { n: 'Milo', land: 'canada', px: 0.056, map: { h: '#5a3a22', s: '#e8b48a', m: '#a8452f', g: '#3f8a3a', G: '#2f6a2a', j: '#3f64b0', w: '#ffffff', r: '#e8364b' }, rows: ['....kkkkkkkk....', '...khhhhhhhhk...', '..khhhhhhhhhhk..', '..khhsssssshhk..', '..khsskssksshk..', '..kssskssksssk..', '..kssssssssssk..', '...ksssmmsssk...', '....kkkkkkkk....', '...kggggggggk...', '..ksgggwwgggsk..', '..kskggwwggksk..', '..kkkggggggkkk..', '....kjjjjjjk....', '....kjjkkjjk....', '...krrrkkrrrk...'] },
   aiden: { n: 'Aiden', land: 'canada', px: 0.056, map: { h: '#241a18', s: '#c98d63', m: '#8f3a2a', b: '#2f6ae0', B: '#2450b0', w: '#ffffff', j: '#4a4f57', o: '#ff8a3d' }, rows: ['....kkkkkkkk....', '...kbbbbbbbbk...', '..kbbbbbbbbbbkk.', '..kBBBBBBBBBBBBk', '..khsssssssshk..', '..kssskssksssk..', '..kssssssssssk..', '...ksssmmsssk...', '....kkkkkkkk....', '...kwwwwwwwwk...', '..ksbbbbbbbbsk..', '..kskwwwwwwksk..', '..kkkbbbbbbkkk..', '....kjjjjjjk....', '....kjjkkjjk....', '...koookkoook...'] },
+  zoe: { n: 'Zoe', land: 'bahamas', px: 0.074, pic: () => seaPic('zoe') },   /* the islanders of World 12, out of sea/folk.js; and she who slept at the bottom of the Blue Hole */
+  ruth: { n: 'Captain Ruth', land: 'bahamas', px: 0.076, pic: () => seaPic('ruth') },
+  desmond: { n: 'Desmond', land: 'bahamas', px: 0.077, pic: () => seaPic('desmond') },
+  sam: { n: 'Mr. Sam', land: 'bahamas', px: 0.076, pic: () => seaPic('sam') },
+  grace: { n: 'Warden Grace', land: 'bahamas', px: 0.076, pic: () => seaPic('grace') },
+  nia: { n: 'Dr. Nia', land: 'bahamas', px: 0.076, pic: () => seaPic('nia') },
+  octopus: { n: 'the Old Octopus', land: 'bahamas', px: 0.06, map: { o: '#e0607e', O: '#b8405e', p: '#ffb8c8', w: '#ffffff', a: '#8af2e4', b: '#3a7ab8', B: '#2a5a90' }, rows: ['.....kkkkkkkk.....', '....kooooooook....', '...koopooooooOk...', '..koopoooooooOOk..', '..koowwooowwooOk..', '..koowkoookwooOk..', '..koowwooowwooOk..', '.kkooookkkoooOkkk.', 'kpookkooooookkoopk', 'kookokoooooookokok', 'kokakoakaokakoakok', 'kaaaaaaaaaaaaaaaak', 'kbbbbbbbbbbbbbbbbk', '.kbBBbbBBbbBBbbBk.', '.kbbbbbbbbbbbbbBk.', '..kkkkkkkkkkkkkk..'] },
   snowmonkey: { n: 'the Snow Monkey', land: 'japan', px: 0.062, pic: () => endHalf(snowMonkeyPic('happy', 'sit', 0)) },
   samurai: { n: 'the Samurai Armour', land: 'japan', px: 0.062, pic: () => endHalf(samuraiPic('happy', 'stand', 0)) },
   kitsune: { n: 'the Kitsune', land: 'japan', px: 0.07, pic: () => s2FoeImg('kitsune') },
@@ -6543,6 +6550,7 @@ function endHalf(im) {
   return c;
 }
 const endPics = {};
+function seaPic(who) { const F = window.KV_SEA && window.KV_SEA.folk && window.KV_SEA.folk[who]; return bakeMap(F ? F.rows : ['k'], F ? F.pal : {}); }
 function endPic(id) { const F = END_FRIENDS[id]; return endPics[id] || (endPics[id] = F.pic ? F.pic() : bakeMap(F.rows, F.map || {})); }
 /* a picture as rows of letters and what colour each letter is: that is how the film likes them */
 function endRows(im) {
@@ -6566,7 +6574,7 @@ const END_TEAM = [['KINAN vs. WORLDS', 'title'], ['STARRING', 'head'], ['Kinan',
   endMet = (land) => Object.keys(END_FRIENDS).filter((k) => END_FRIENDS[k].land === land).map((k) => [END_FRIENDS[k].n, 'name']);
 const END_CREDITS = END_TEAM.concat([['FRIENDS MADE ON THE WAY', 'head']], endMet('canada'), END_MADE, [['HAPPY BIRTHDAY, KINAN!', 'title']]);
 /* the credits after World 15 name everybody of both journeys (2026-12-25: they were World 11's again) */
-const S2_FINAL_CREDITS = END_TEAM.concat([['FRIENDS FROM CANADA', 'head']], endMet('canada'), ...['japan', 'mexico', 'france'].map((l) => [['FRIENDS FROM ' + l.toUpperCase(), 'head']].concat(endMet(l))), END_MADE, [['THE WORLD IS', 'title'], ['FULL OF FRIENDS!', 'title']]);
+const S2_FINAL_CREDITS = END_TEAM.concat([['FRIENDS FROM CANADA', 'head']], endMet('canada'), ...['bahamas', 'japan', 'mexico', 'france'].map((l) => [['FRIENDS FROM ' + (l === 'bahamas' ? 'THE ' : '') + l.toUpperCase(), 'head']].concat(endMet(l))), END_MADE, [['THE WORLD IS', 'title'], ['FULL OF FRIENDS!', 'title']]);
 /* the ending plays now: false when it can't (another cutscene is on) */
 function cutEnding(o) {
   o = o || {};
@@ -6899,6 +6907,46 @@ function s2EndPaint(c, name, t, dur, team) {
     if (t > pull) { const k = Math.min(1, (t - pull) / 1400); gxx += (gx - gxx) * k; gyy += (gy - gyy) * k; sc = 1.6 * (1 - k) + 0.05; }
     if (sc > 0.08) drawGlitchyCreature(c, gxx, gyy, sc, { calm: t < touch, t: Math.floor(t / 16) });
     if (t > pull + 1400 && t < pull + 1900) { c.fillStyle = 'rgba(255,255,255,' + (1 - (t - pull - 1400) / 500).toFixed(2) + ')'; c.fillRect(0, 0, 432, 240); }
+  } else if (name === 's2sea') {   /* the end of World 11: the globe smells of salt water, wets Dad twice, and it is the Bahamas */
+    const at = Cut.ending.beats[Cut.ending.beat].lines.map((l) => l[0]), who = (im, x, y, f) => cutSpr(c, im, x, y, f || 1, 2), hop = (on, k) => (on ? Math.round(Math.abs(Math.sin(t / 130 + k)) * 6) : 0), gx = 232, gy = 132, R = 46, found = t > at[0] + 5700, spin = found ? 0 : t / 9, wet = [at[0] + 1700, at[2] + 2650], go = at[3];
+    const g = c.createLinearGradient(0, 0, 0, 200); g.addColorStop(0, '#120f3c'); g.addColorStop(1, '#3a2a6a'); c.fillStyle = g; c.fillRect(0, 0, 432, 240); stars(34); ground(204, '#4a3a72');
+    for (let i = 0; i < 36; i++) { const x = i * 12, y = 26 + Math.sin((i % 12) / 12 * Math.PI) * 14; cutRect(c, '#2a2040', x, y, 12, 1); if (i % 2) cutRect(c, ['#ffe9a0', '#ff9ac0', '#8ae0ff'][i % 3], x + 4, y + 1, 4, 4); }
+    { const G = c.createRadialGradient(gx, gy, 10, gx, gy, 96); G.addColorStop(0, found ? 'rgba(95,240,216,.5)' : 'rgba(126,232,255,.35)'); G.addColorStop(1, 'rgba(126,232,255,0)'); c.fillStyle = G; c.fillRect(gx - 100, gy - 100, 200, 200); }
+    cutRect(c, '#1b1220', gx - 40, 184, 80, 26); cutRect(c, '#5a34c8', gx - 38, 186, 76, 22); cutRect(c, '#ffd45a', gx - 6, 186, 12, 22); cutRect(c, '#8a6a2a', gx - 5, gy + R, 10, 8);
+    c.fillStyle = '#1b1220'; c.beginPath(); c.arc(gx, gy, R + 2, 0, 6.284); c.fill(); c.fillStyle = '#2f7ad8'; c.beginPath(); c.arc(gx, gy, R, 0, 6.284); c.fill();
+    c.save(); c.beginPath(); c.arc(gx, gy, R, 0, 6.284); c.clip(); for (const o of [0, 150, 300]) { const X = gx + (((o + spin) % 450) + 450) % 450 - (found ? 40 : 150); c.fillStyle = '#58b04e'; if (!found) [[-44, -30, 34, 26], [-20, -6, 18, 34], [20, -34, 40, 30], [30, 2, 24, 26]].forEach(([u, v, w, q]) => c.fillRect(Math.round(X + u), gy + v, w, q)); }
+    if (found) { c.fillStyle = '#58b04e'; [[-46, -46, 30, 40], [-30, -10, 10, 12], [-46, 6, 34, 10], [-6, 24, 44, 30]].forEach(([u, v, w, q]) => c.fillRect(gx + u, gy + v, w, q)); const s = Math.min(1, (t - at[0] - 5700) / 700); c.fillStyle = '#5fe6dc'; c.beginPath(); c.ellipse(gx + 6, gy - 2, 30 * s, 20 * s, 0.5, 0, 6.284); c.fill(); [[-10, -14, 6, 4], [-2, -9, 7, 4], [6, -4, 6, 5], [13, 2, 8, 4], [20, 8, 7, 4]].forEach(([u, v, w, q]) => { if (s < 1) return; cutRect(c, '#ffc4b4', gx + u - 1, gy + v - 1, w + 2, q + 2); cutRect(c, '#4cb066', gx + u, gy + v, w, q - 1); }); } c.restore();
+    if (found) { const u = cutEase((t - at[0] - 5700) / 500), y = Math.round(gy - R - 2); for (let i = 0; i < 5; i++) cutRect(c, i % 2 ? '#ffffff' : '#e8364b', gx - 5, y - Math.round(24 * u) + i * 5, 10, 5); cutRect(c, '#ffe9a0', gx - 3, y - Math.round(24 * u) - 5, 6, 5); c.textAlign = 'center'; c.font = "700 17px 'Pixelify Sans', monospace"; c.fillStyle = '#1b1220'; c.fillText('BAHAMAS', gx + 1, gy + 26); c.fillStyle = '#ffd45a'; c.fillText('BAHAMAS', gx, gy + 25); c.textAlign = 'left'; }
+    if (t > at[0] + 3300) { const s = Math.min(1, (t - at[0] - 3300) / 1300); for (let i = 0; i < 6; i++) { const w = Math.round((88 - i * 14) * s); cutRect(c, i % 2 ? '#ffc4b4' : '#ffb0a4', gx - w / 2, 222 - i * 4 * s, w, 4); } if (s < 1) for (let i = 0; i < 8; i++) cutRect(c, '#ffc4b4', gx + Math.sin(i * 9) * 8, 186 + (t / 9 + i * 13) % 30, 2, 3); }
+    if (t > at[0] + 4500 && !found) { const y = gy - 30 + Math.sin(t / 160) * 3; c.fillStyle = 'rgba(120,230,255,.45)'; c.beginPath(); c.arc(gx, y, 21, 0, 6.284); c.fill(); [[-9, 14], [-3, 20], [3, 12], [8, 16]].forEach(([u, q], i) => cutRect(c, i % 2 ? '#ff8aa8' : '#ff5a84', gx + u, y + 12 - q, 4, q)); cutRect(c, '#ffffff', gx - 12, y - 12, 4, 4); }
+    const dad = 46, soaked = wet.some((w) => t > w + 350 && t < w + 1500); who(SP.dStand, dad, 214 - (soaked ? 0 : hop(t > go, 5)), 1); who(endKinan(), 154, 216 - hop(t > go + 1400 || (found && t < at[1]), 1), 1); who(SP.annieStand, 312, 214 - hop((found && t < at[1]) || t > go, 2), -1); who(SP.sStand, 398, 212 - hop(t > go + 1400, 3), -1);
+    for (const w of wet) if (t > w && t < w + 900) for (let i = 0; i < 26; i++) { const u = clamp((t - w - i * 14) / 420, 0, 1); if (u <= 0 || u >= 1) continue; cutRect(c, ['#ffffff', '#8af2e4', '#48c8e8'][i % 3], gx - 30 - u * (gx - 30 - dad) + Math.sin(i * 5) * 5, gy - 10 - Math.sin(u * Math.PI) * 46 + u * 34 + Math.cos(i * 7) * 5, 5, 5); } if (soaked) for (let i = 0; i < 9; i++) cutRect(c, '#8af2e4', dad - 16 + i * 4, 172 + (t / 8 + i * 17) % 44, 2, 4);
+    const mx = t < at[1] ? 100 : 104, my = 214 - hop(t > at[1] && t < at[2], 4); who(SP.mStand, mx, my, 1);
+    if (t > at[1] + 1100 && t < at[2] - 200) { const n = Math.min(9, 1 + Math.floor(Math.max(0, t - at[1] - 2700) / 260)); for (let i = 0; i < n; i++) { const X = mx + 24 + Math.max(0, i - 3) * 19, Y = 134 + Math.min(i, 3) * 23; cutRect(c, '#1b1220', X - 1, Y - 1, 20, 24); cutRect(c, '#fffdf4', X, Y, 18, 22); if (i) for (let k = 0; k < 4; k++) cutRect(c, k ? '#8a94b4' : '#e8364b', X + 3, Y + 3 + k * 5, 12 - (k * 5 + i) % 4, 2); else { cutRect(c, '#5fe6dc', X + 2, Y + 14, 14, 5); cutRect(c, '#ffc4b4', X + 2, Y + 12, 14, 2); cutRect(c, '#a8784a', X + 8, Y + 6, 2, 7); cutRect(c, '#3f9a58', X + 4, Y + 4, 10, 3); } } }
+    [[go, mx + 26, '#7a5ae0'], [go + 1900, 184, '#e8364b'], [go + 1960, 282, '#f08a28'], [go + 2020, 370, '#5aa84a'], [go + 2080, dad + 28, '#a8744a']].forEach(([w, X, col]) => { if (t < w) return; const y = 218 - Math.round((1 - Math.min(1, (t - w) / 200)) * 200); cutRect(c, '#1b1220', X - 12, y - 18, 24, 18); cutRect(c, col, X - 10, y - 16, 20, 14); cutRect(c, '#ffd45a', X - 10, y - 10, 20, 2); cutRect(c, '#1b1220', X - 4, y - 21, 8, 3); });
+    if (t > go + 950) { const y = my - SP.mStand.height * 2 + 6 - Math.round((1 - Math.min(1, (t - go - 950) / 200)) * 120); cutRect(c, '#1b1220', mx - 21, y, 42, 6); cutRect(c, '#f0d48a', mx - 19, y + 1, 38, 4); cutRect(c, '#1b1220', mx - 12, y - 9, 24, 9); cutRect(c, '#f6e0a0', mx - 10, y - 7, 20, 7); cutRect(c, '#ff6a7e', mx - 10, y - 2, 20, 2); }
+  } else if (name === 's2beach') {   /* the end of World 12: Mom sits down, for one second */
+    const at = Cut.ending.beats[Cut.ending.beat].lines.map((l) => l[0]), sit = at[0] + 3500, touch = at[1] + 2700, gx = 268, gy = 158, R = 24, pull = t > touch ? Math.min(1, (t - touch) / 500) * Math.max(0, Math.min(1, (at[2] + 1300 - t) / 200)) : 0;
+    const g = c.createLinearGradient(0, 0, 0, 132); g.addColorStop(0, '#4a3a9c'); g.addColorStop(0.45, '#d86a9a'); g.addColorStop(0.8, '#ffa868'); g.addColorStop(1, '#ffe09a'); c.fillStyle = g; c.fillRect(0, 0, 432, 134);
+    { const G = c.createRadialGradient(150, 112, 8, 150, 112, 90); G.addColorStop(0, 'rgba(255,240,180,.9)'); G.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = G; c.fillRect(40, 20, 220, 114); } c.fillStyle = '#fff6cc'; c.beginPath(); c.arc(150, 114, 18, 0, 6.284); c.fill();
+    const w = c.createLinearGradient(0, 132, 0, 186); w.addColorStop(0, '#7a5ac8'); w.addColorStop(0.5, '#3f9ad8'); w.addColorStop(1, '#5fe6dc'); c.fillStyle = w; c.fillRect(0, 132, 432, 56); for (let i = 0; i < 60; i++) { const y = 135 + (i * 7) % 48, x = (i * 83 + Math.sin(t / 700 + i) * 6) % 432; cutRect(c, i % 3 ? 'rgba(255,255,255,.5)' : '#ffe9a0', i % 3 ? x : 132 + (i * 13) % 36 + Math.sin(t / 300 + i) * 4, y, 4 + (y - 132) / 6, 1); }
+    for (let i = 0; i < 6; i++) cutRect(c, i % 2 ? '#ffffff' : '#e8364b', 380, 92 + i * 7, 10, 7); cutRect(c, '#ffe9a0', 382, 86, 6, 6); cutRect(c, '#ffc4b4', 366, 132, 40, 3);   /* the light, far out */
+    const e = 184 + Math.sin(t / 900) * 3; for (let x = 0; x < 432; x += 6) { const y = Math.round(e + Math.sin(x / 26 + t / 800) * 2); cutRect(c, '#ffd6c8', x, y, 6, 240 - y); cutRect(c, '#ffffff', x, y - 2, 6, 2); } for (let i = 0; i < 40; i++) cutRect(c, i % 2 ? '#ffc4b4' : '#ffe8de', (i * 97) % 430, 192 + (i * 29) % 46, 3, 2);
+    for (let i = 0; i < 9; i++) cutRect(c, i % 2 ? '#8f6238' : '#a87848', 26 + i * i * 0.5, 186 - i * 13, 9, 14); for (let k = 0; k < 7; k++) { const A = k / 6 * Math.PI, s = Math.sin(t / 600 + k) * 2; for (let i = 0; i < 7; i++) cutRect(c, k % 2 ? '#3f9a58' : '#4cb066', 64 + Math.cos(A) * i * 8 - 4, 74 - Math.sin(A) * i * 6 + i * i * 1.1 + s * i / 5, 9, 6); }
+    /* the chair, the sunshade, the smallest chair; Mom walks up, reads, and sits */
+    const cx = 128 + (t > touch ? Math.min(1, (t - touch - 300) / 1400) * 46 * (t > touch + 300 ? 1 : 0) : 0), down = t > sit, x = down ? cx : 40 + Math.min(1, t / Math.max(900, at[0])) * 70, held = t > at[0] - 100 && t < at[0] + 2400;
+    cutRect(c, '#ffffff', 98, 116, 3, 96); for (let i = 0; i < 8; i++) cutRect(c, i % 2 ? '#fff4e4' : '#ff6a5a', 62 + i * 10, 112 - Math.round(Math.sin((i + 0.5) / 8 * Math.PI) * 10), 10, 6 + Math.round(Math.sin((i + 0.5) / 8 * Math.PI) * 10));
+    for (let i = 0; i < 6; i++) cutRect(c, i % 2 ? '#ffffff' : '#35c4bc', cx - 24 - Math.round((5 - i) * 1.5), 166 + i * 6, 40, 6); cutRect(c, '#35c4bc', cx - 24, 202, 50, 5); cutRect(c, '#b07a44', cx - 24, 206, 4, 12); cutRect(c, '#b07a44', cx + 20, 206, 4, 12);
+    cutRect(c, '#ff6a5a', 58, 212, 16, 3); cutRect(c, '#fff4e4', 58, 200, 3, 12); cutRect(c, '#f0683a', 61, down ? 204 : 203, 12, 7); cutRect(c, '#1b1220', 63, 200, 2, 3); cutRect(c, '#1b1220', 69, 200, 2, 3); cutRect(c, '#ff8a58', 56, 203, 4, 4); cutRect(c, '#ff8a58', 74, 203, 4, 4);
+    const my = down ? 206 - Math.round(Math.abs(Math.sin(Math.min(1, (t - sit) / 400) * Math.PI)) * -3) : 216; cutSpr(c, SP.mStand, x, my, 1, 2); if (t < touch + 200) { const y = my - SP.mStand.height * 2 + 6; cutRect(c, '#1b1220', x - 21, y, 42, 6); cutRect(c, '#f0d48a', x - 19, y + 1, 38, 4); cutRect(c, '#1b1220', x - 12, y - 9, 24, 9); cutRect(c, '#f6e0a0', x - 10, y - 7, 20, 7); cutRect(c, '#ff6a7e', x - 10, y - 2, 20, 2); }
+    if (held) { cutRect(c, '#1b1220', x + 21, 158, 20, 24); cutRect(c, '#fffdf4', x + 22, 159, 18, 22); cutRect(c, '#5fe6dc', x + 24, 173, 14, 5); cutRect(c, '#a8784a', x + 30, 165, 2, 7); cutRect(c, '#3f9a58', x + 26, 163, 10, 3); }
+    /* the globe on its box. He touches it */
+    cutRect(c, '#1b1220', gx - 27, 186, 54, 30); cutRect(c, '#c89058', gx - 25, 188, 50, 26); cutRect(c, '#9a6a3c', gx - 25, 196, 50, 2); cutRect(c, '#9a6a3c', gx - 25, 205, 50, 2); if (pull > 0) { for (let i = 0; i < 5; i++) { c.strokeStyle = ['#ff3df0', '#00ffd0', '#8a5aff'][i % 3]; c.lineWidth = 5; c.beginPath(); c.arc(gx, gy - 12, (14 + i * 12) * pull, t / 160 + i, t / 160 + i + 4.4); c.stroke(); } c.lineWidth = 1; }
+    c.fillStyle = '#1b1220'; c.beginPath(); c.arc(gx, gy, R + 2, 0, 6.284); c.fill(); c.fillStyle = '#2f7ad8'; c.beginPath(); c.arc(gx, gy, R, 0, 6.284); c.fill(); c.save(); c.beginPath(); c.arc(gx, gy, R, 0, 6.284); c.clip(); { const o = pull > 0 ? (t / 3) % 60 : 0; c.fillStyle = '#58b04e'; [[-24, -22, 18, 20], [-4, 8, 22, 18], [36, -14, 20, 18]].forEach(([u, v, W, q]) => c.fillRect(Math.round(gx + u - o), gy + v, W, q)); c.fillStyle = '#5fe6dc'; c.fillRect(Math.round(gx + 2 - o), gy - 8, 12, 8); } c.restore(); cutRect(c, '#8a6a2a', gx - 3, gy + R, 6, 6);
+    const go = clamp((t - at[1]) / 1700, 0, 1), away = clamp((t - touch - 500) / 700, 0, 1), sc = 1.8 * (1 - away); if (sc > 0.08) drawGlitchyCreature(c, lerp(lerp(352, gx + 34, go), gx, away) + (t > touch ? Math.sin(t / 25) * 2 : 0), lerp(lerp(150, gy - 14, go), gy - 14, away) + Math.round(Math.sin(t / 260) * 3), sc, { calm: t < touch, t: Math.floor(t / 16) });
+    cutSpr(c, endKinan(t > at[2] - 200 && t < at[2] + 700), t > at[2] - 300 ? 332 : 386, 222, -1, 2); cutSpr(c, SP.annieStand, 414, 226, -1, 2);
+    if (t > touch && t < touch + 260) { c.fillStyle = 'rgba(216,255,246,' + (0.8 * (1 - (t - touch) / 260)).toFixed(2) + ')'; c.fillRect(0, 0, 432, 240); }
+    if (t > at[0] + 5700 && t < at[1] + 300) endBanner(c, 'ONE SECOND LATER', '', Math.min(1, (t - at[0] - 5700) / 200, (at[1] + 300 - t) / 200));
   } else if (name === 's2feast') {   /* the street party under the tower: one long table, everybody at it, and a photograph of it */
     const shot = t > S2_PHOTO_AT;
     s2Feast(c, shot ? S2_PHOTO_AT + 400 : t, dur, shot);
@@ -6907,11 +6955,11 @@ function s2EndPaint(c, name, t, dur, team) {
     if (shot) { s2Frame(c, 0); const f = 1 - (t - S2_PHOTO_AT) / 900; if (f > 0) { c.fillStyle = 'rgba(255,255,255,' + f.toFixed(2) + ')'; c.fillRect(0, 0, 432, 240); } }
   } else if (name === 's2fly') {   /* the long way home: the red plane goes round the world, over everybody who waves */
     const g = c.createLinearGradient(0, 0, 0, 240); g.addColorStop(0, '#12143c'); g.addColorStop(0.7, '#5a3a8e'); g.addColorStop(1, '#ff9a7a'); c.fillStyle = g; c.fillRect(0, 0, 432, 240); stars(50);
-    const cx = 216, cy = 372, R = 196, turn = t / dur * 3.85 - 0.35, each = 1.05, at = (a, r) => [cx + Math.sin(a) * r, cy - Math.cos(a) * r];
+    const cx = 216, cy = 372, R = 196, each = 1.05, turn = t / dur * (S2_BYES.length * each + 0.7) - 0.35, at = (a, r) => [cx + Math.sin(a) * r, cy - Math.cos(a) * r];
     c.fillStyle = 'rgba(126,200,255,.25)'; c.beginPath(); c.arc(cx, cy, R + 9, 0, 6.284); c.fill(); c.fillStyle = '#2a6ab0'; c.beginPath(); c.arc(cx, cy, R, 0, 6.284); c.fill();
-    c.save(); c.beginPath(); c.arc(cx, cy, R, 0, 6.284); c.clip(); for (let i = 0; i < 5; i++) { const a = i * each - turn, col = ['#6ab04a', '#5aa86a', '#e0a050', '#7ac85a', '#5aa04a'][i]; if (Math.abs(a) > 1.4) continue; for (let k = -5; k <= 5; k++) { const [X, Y] = at(a + k * 0.06, R - 3), d = 16 - Math.abs(k) * 2 + (k * 7 + i) % 3 * 3; cutRect(c, col, X - 9, Y - 4, 19, d + 6); } } c.restore();
+    c.save(); c.beginPath(); c.arc(cx, cy, R, 0, 6.284); c.clip(); for (let i = 0; i < 5; i++) { const a = i * each - turn, col = ['#6ab04a', '#5aa86a', '#e0a050', '#ffc4b4', '#5aa04a'][i]; if (Math.abs(a) > 1.4) continue; for (let k = -5; k <= 5; k++) { const [X, Y] = at(a + k * 0.06, R - 3), d = 16 - Math.abs(k) * 2 + (k * 7 + i) % 3 * 3; cutRect(c, col, X - 9, Y - 4, 19, d + 6); } } c.restore();
     S2_BYES.forEach(([word, who], i) => { const a = i * each - turn; if (Math.abs(a) > 1.3) return; who.forEach((id, k) => { const im = endPic(id), b = a + (k - 1.5) * 0.17; if (Math.abs(b) > 0.78) return; const [X, Y] = at(b, R + 1 + Math.abs(Math.sin(t / 170 + k)) * 4); c.save(); c.translate(Math.round(X), Math.round(Y)); c.rotate(b); c.drawImage(im, Math.round(-im.width / 2), -im.height); c.restore(); }); if (Math.abs(a) < 0.62) { const [X, Y] = at(a, R + 58); c.textAlign = 'center'; c.font = "700 15px 'Pixelify Sans', monospace"; c.fillStyle = '#1b1220'; c.fillText(word, X + 1, Y + 1); c.fillStyle = '#ffe9a8'; c.fillText(word, X, Y); c.textAlign = 'left'; } });
-    { const a = 3 * each - turn, [X, Y] = at(a, R); if (Math.abs(a) < 1.3) { c.save(); c.translate(X, Y); c.rotate(a); cutRect(c, '#e6d6b8', -16, -18, 32, 18); cutRect(c, '#8a3a2e', -20, -26, 40, 9); cutRect(c, '#ffe9a8', -10, -12, 6, 6); cutRect(c, '#ffe9a8', 5, -12, 6, 6); cutRect(c, '#5a3a1e', -3, -10, 6, 10); c.restore(); } }
+    { const a = S2_BYES.length * each - turn, [X, Y] = at(a, R); if (Math.abs(a) < 1.3) { c.save(); c.translate(X, Y); c.rotate(a); cutRect(c, '#e6d6b8', -16, -18, 32, 18); cutRect(c, '#8a3a2e', -20, -26, 40, 9); cutRect(c, '#ffe9a8', -10, -12, 6, 6); cutRect(c, '#ffe9a8', 5, -12, 6, 6); cutRect(c, '#5a3a1e', -3, -10, 6, 10); c.restore(); } }
     /* the plane: open at the top, because everybody wants to look */
     const px = Math.round(-80 + 296 * cutEase(t / 1500)), py = Math.round(72 + Math.sin(t / 420) * 4), heads = [SP.cStand, SP.annieStand, SP.mStand, endKinan(), SP.sStand, SP.dStand]; for (let i = 0; i < 7; i++) cutRect(c, 'rgba(255,255,255,.7)', px - 104 - i * 13 - (t / 20) % 13, py + 9, 6, 2);
     for (let i = 0; i < 20; i++) { const x = i * 24 - (t / 60) % 24 - 6, r = 11 + (i * 5) % 7; c.fillStyle = '#ffd9c8'; c.beginPath(); c.arc(x, 238, r + 2, 0, 6.284); c.fill(); } cutRect(c, '#6a4a8e', 0, 233, 432, 7); for (let i = 0; i < 20; i++) { const x = i * 24 - (t / 60) % 24 - 6, r = 9 + (i * 5) % 7; c.fillStyle = '#6a4a8e'; c.beginPath(); c.arc(x, 240, r, 0, 6.284); c.fill(); }   /* the world comes up out of clouds, so nothing is cut off at the edge */
@@ -6950,7 +6998,7 @@ function s2EndPaint(c, name, t, dur, team) {
   }
 }
 /* ---- the party after World 15, drawn. Everybody has a place. [who, where, how far down he stands] ---- */
-const S2_BACK = [['snowmonkey', 36], ['samurai', 92], ['pigeon', 150], ['axolotl', 280], ['iguana', 340], ['gargoyle', 398]];
+const S2_BACK = [['snowmonkey', 24], ['samurai', 74], ['desmond', 118], ['pigeon', 158], ['axolotl', 278], ['sam', 318], ['iguana', 360], ['gargoyle', 408]];
 let s2Town = null;
 function s2TownBg() {   /* Paris in the evening: pale houses with blue roofs, the iron tower, a street of round stones. Painted once */
   if (s2Town) return s2Town; const cv = document.createElement('canvas'); cv.width = 432; cv.height = 240; const c = cv.getContext('2d'), g = c.createLinearGradient(0, 0, 0, 180); g.addColorStop(0, '#11143e'); g.addColorStop(0.55, '#4a357c'); g.addColorStop(1, '#e0806a'); c.fillStyle = g; c.fillRect(0, 0, 432, 240);
@@ -6979,12 +7027,12 @@ function s2Feast(c, t, dur, photo) {
   cutSpr(c, endKinan(), 200, 187 - hop(1, 6), 1, 2);
   if (t > 10600 && t < 18300) { cutRect(c, '#1b1220', 274, 166, 8, 10); cutRect(c, '#ff9a4a', 275, 169, 6, 6); cutRect(c, '#ffffff', 275, 167, 6, 2); }   /* he says it with his glass up */
   drawGlitchyCreature(c, 236, 172 + Math.round(Math.sin(t / 260) * 3) - hop(9, 8), 1.5, { calm: true, wave: glad, t: Math.floor(t / 16) });
-  /* the table: a white cloth with a garland of marigolds, something to eat from three countries, and his golden candles */
+  /* the table: a white cloth with a garland of marigolds, something to eat from four countries, and his golden candles */
   s2Cloth(c);
-  const eat = [(x) => { for (let k = 0; k < 3; k++) { cutRect(c, '#1b1220', x + k * 8 - 1, 193, 8, 7); cutRect(c, '#ffffff', x + k * 8, 196, 6, 3); cutRect(c, ['#ff7a5a', '#ffb0a0', '#e8364b'][k], x + k * 8, 194, 6, 2); } }, (x) => { cutRect(c, '#1b1220', x - 1, 191, 14, 9); cutRect(c, '#e83a3a', x, 194, 12, 5); for (let k = 0; k < 4; k++) cutRect(c, '#d89a4a', x + 1 + k * 3, 184 + (k % 2) * 2, 2, 10); }, (x) => { for (let k = 0; k < 2; k++) { cutRect(c, '#1b1220', x + k * 13 - 1, 193, 13, 7); cutRect(c, '#e0a04a', x + k * 13, 194, 11, 5); cutRect(c, '#b8742a', x + k * 13 + 3, 194, 1, 5); cutRect(c, '#b8742a', x + k * 13 + 7, 194, 1, 5); } }];
-  [[0, 40], [1, 84], [2, 118], [0, 152], [1, 244], [2, 280], [0, 314], [1, 356], [2, 392]].forEach(([k, x]) => eat[k](x));
+  const eat = [(x) => { for (let k = 0; k < 3; k++) { cutRect(c, '#1b1220', x + k * 8 - 1, 193, 8, 7); cutRect(c, '#ffffff', x + k * 8, 196, 6, 3); cutRect(c, ['#ff7a5a', '#ffb0a0', '#e8364b'][k], x + k * 8, 194, 6, 2); } }, (x) => { cutRect(c, '#1b1220', x - 1, 191, 14, 9); cutRect(c, '#e83a3a', x, 194, 12, 5); for (let k = 0; k < 4; k++) cutRect(c, '#d89a4a', x + 1 + k * 3, 184 + (k % 2) * 2, 2, 10); }, (x) => { for (let k = 0; k < 2; k++) { cutRect(c, '#1b1220', x + k * 13 - 1, 193, 13, 7); cutRect(c, '#e0a04a', x + k * 13, 194, 11, 5); cutRect(c, '#b8742a', x + k * 13 + 3, 194, 1, 5); cutRect(c, '#b8742a', x + k * 13 + 7, 194, 1, 5); } }, (x) => { cutRect(c, '#1b1220', x - 1, 191, 24, 9); cutRect(c, '#f0d8a8', x, 192, 22, 7); for (let k = 0; k < 3; k++) { cutRect(c, '#f07a8a', x + 2 + k * 7, 194, 4, 4); cutRect(c, '#ffe8c8', x + 3 + k * 7, 195, 2, 2); } cutRect(c, '#fff8e0', x, 192, 22, 1); }];
+  [[0, 40], [1, 84], [3, 114], [2, 152], [1, 244], [3, 276], [0, 314], [1, 356], [2, 392]].forEach(([k, x]) => eat[k](x));
   const n = Math.min(28, goldenTotal()), gold = n > 1, q = gold ? n : 6; for (let i = 0; i < q; i++) { const x = Math.round(8 + (i + 0.5) * 416 / q), im = (gold ? SP.goldCandle : SP.litCandle)[CANDLE_FLICK[Math.floor(t / 110 + i) % 4]], G = c.createRadialGradient(x, 190, 1, x, 190, 11); G.addColorStop(0, 'rgba(255,214,110,.34)'); G.addColorStop(1, 'rgba(255,214,110,0)'); c.fillStyle = G; c.fillRect(x - 11, 179, 22, 22); c.drawImage(im, x - (im.width >> 1), 201 - im.height); }
-  [['kitsune', 92, 1], ['runner', 316, -1], ['goat', 376, -1]].forEach(([id, x, f], i) => cutSpr(c, endPic(id), x, 238 - hop(i + 5, 7) - (photo ? 5 : 0), f, 2)); cutSpr(c, PET_SPRITES.dog1, 216, 238 - hop(2, 9) - (photo ? 5 : 0), 1, 2);
+  [['octopus', 40, 1], ['zoe', 92, 1], ['kitsune', 142, 1], ['runner', 290, -1], ['nia', 342, -1], ['goat', 394, -1]].forEach(([id, x, f], i) => cutSpr(c, endPic(id), x, 238 - hop(i + 5, 7) - (photo ? 5 : 0), f, 2)); cutSpr(c, PET_SPRITES.dog1, 216, 238 - hop(2, 9) - (photo ? 5 : 0), 1, 2);
   if (glad && !still) for (let i = 0; i < 30; i++) cutRect(c, ['#ff9a2a', '#ffd45a', '#ff7ab4', '#ffffff'][i % 4], (i * 53 + t / 30) % 432, (i * 29 + t / 14) % 200, 3, 3);   /* marigold and rose petals */
   if (photo) c.restore();
 }

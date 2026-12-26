@@ -66,6 +66,13 @@ V = {
     'YOLANDA THE YAK': ('en-US-MichelleNeural', '-8%', '-26Hz', None),   # * the frozen wheel
     'FIZZ': ('en-GB-MaisieNeural', '+14%', '+48Hz', None),   # * the midnight rocket
     'THE BIG WHUMPF': ('en-US-ChristopherNeural', '-26%', '-44Hz', 'echo'), 'THE LITTLE WHUMPF': ('en-US-AnaNeural', '+2%', '+52Hz', None),   # * midnight: the avalanche, and who was inside it
+    # 2026-12-26, World 12, the Bahamas: the islanders. Plain clear voices, no put-on accent (docs/BAHAMAS.md, care rules)
+    'ZOE': ('en-US-EmmaNeural', '+3%', '+18Hz', None),                              # *
+    'CAPTAIN RUTH': ('en-US-AriaNeural', '-12%', '-22Hz', None),                    # *
+    'DESMOND': ('en-US-AndrewMultilingualNeural', '-4%', '-12Hz', None),            # *
+    'MR. SAM': ('en-US-BrianMultilingualNeural', '-14%', '-22Hz', None),            # *
+    'WARDEN GRACE': ('en-US-MichelleNeural', '+0%', '-6Hz', None),                  # *
+    'DR. NIA': ('en-US-AvaMultilingualNeural', '+3%', '+2Hz', None),                # *
     'THE SNOW MONKEY': ('en-US-EricNeural', '+12%', '+45Hz', None),                # *
     'THE SAMURAI ARMOUR': ('en-GB-ThomasNeural', '-12%', '-26Hz', 'echo'),         # *
     'THE GIANT AXOLOTL': ('en-GB-MaisieNeural', '+0%', '+15Hz', None),             # *
