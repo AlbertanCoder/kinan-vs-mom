@@ -283,3 +283,22 @@ test('Mirror: a switch among the choices, remembered; the little maps turn round
   await page.locator('[data-kmode="cup"]').click(); await expect(b).toHaveCount(0);
   await page.locator('[data-kmode="one"]').click(); await b.click(); await expect(b).toHaveText(/Mirror OFF/);
 });
+
+test('a new player starts on Easy and stays there; last twice in a row on Normal or Hard brings a button to easier drivers, which starts the race again', async ({ page }) => {
+  await open(page); const level = () => run(page, (k) => { k.kart.menu(); (document.querySelector('#kRace') as HTMLElement).click(); return (document.querySelector('.kartlvl.on') as HTMLElement).dataset.lvl; });
+  const LAST = ['shad', 'chenoa', 'mom', 'dad', 'kinan'], FIRST = [...LAST].reverse(), end = async (order: string[], o: Any = {}) => { await race(page, o); await home(page, order); }, ask = page.locator('#kSofter');
+  expect(await level(), 'nobody has raced yet').toBe('easy');
+  await end(LAST); await expect(ask, 'Easy has nothing easier').toHaveCount(0); expect((await saved(page)).kartLevel, 'the second race is as easy as the first').toBe('easy'); expect(await level()).toBe('easy');
+  await page.locator('.kartlvl[data-lvl="hard"]').click();
+  await end(LAST); await expect(ask, 'once can happen').toHaveCount(0); await end(FIRST); await end(LAST); await expect(ask, 'not in a row').toHaveCount(0);
+  await end(LAST); await expect(ask).toHaveText('Try Normal?');
+  for (const [width, height] of SIZES) { await page.setViewportSize({ width, height }); await page.waitForTimeout(250); expect((await whole(page, ['#kSofter', '#kAgain', '#kLeave', '#kPick', '.overlist li'])).out, `${width}x${height}`).toEqual([]); }
+  await ask.click(); expect((await saved(page)).kartLevel).toBe('normal'); expect(await run(page, (k) => { const s = k.kart.state(); return [s.track, s.karts.length, s.state]; }), 'the same race again').toEqual([0, 5, 'countdown']);
+  await home(page, LAST); await expect(ask, 'he begins to count again').toHaveCount(0); await end(LAST); await expect(ask).toHaveText('Try Easy?'); await ask.click(); expect((await saved(page)).kartLevel).toBe('easy');
+});
+
+test('who has raced before keeps his level: Normal when he never chose, his own choice when he did', async ({ page }) => {
+  await open(page, '', { kartBest: { 0: { place: 3, t: 5000 } } }); const level = () => run(page, (k) => { k.kart.menu(); (document.querySelector('#kRace') as HTMLElement).click(); return (document.querySelector('.kartlvl.on') as HTMLElement).dataset.lvl; });
+  expect(await level()).toBe('normal'); await run(page, () => { const s = JSON.parse(localStorage.getItem('kinan-remaster-v1')!); s.kartBest = {}; s.kartLevel = 'hard'; localStorage.setItem('kinan-remaster-v1', JSON.stringify(s)); }); await page.reload(); await page.waitForFunction(() => { const w = window as Any; return !!w.__k11 && w.KinanLevels?.ready; });
+  expect(await level(), 'he chose before he ever came home').toBe('hard');
+});

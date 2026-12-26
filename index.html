@@ -48463,7 +48463,10 @@ function kartPickScreen(atTracks) {
    little under what its own ride can do, and who gets which skill changes from race to race. It does not look at YOUR ride (it did until 2026-12-25,
    which took back every star of speed he picked). Easy, Normal or Hard (remembered). */
 /* the computer drivers: what he chose here, and until then the game's own difficulty (2026-12-25) */
-const kartLevelNow = () => (KART_LEVELS[progress.kartLevel] ? progress.kartLevel : { easy: 'easy', hard: 'hard' }[progress.tough] || 'normal');
+/* who has never come home in a race starts on Easy (2026-12-26: a beginner on Normal came fifth in 41 races of 41), unless he has chosen himself, here or for the whole game;
+   his first race writes it down (kartResults), so the second is not suddenly harder */
+function kartNew() { for (const L of [progress.kartBest, progress.kartTime]) for (const id in L) if (L[id] && L[id].t > 0) return false; return true; }
+const kartLevelNow = () => (KART_LEVELS[progress.kartLevel] ? progress.kartLevel : { easy: 'easy', hard: 'hard' }[progress.tough] || (kartNew() ? 'easy' : 'normal'));
 const KART_LEVELS = { easy: [0.8, 0.83, 0.86, 0.89], normal: [0.877, 0.897, 0.917, 0.937], hard: [0.91, 0.93, 0.95, 0.97] };
 function kartSkills(who, others) {
   const f = KART_LEVELS[kartLevelNow()].slice().sort(() => Math.random() - 0.5);
@@ -48559,12 +48562,16 @@ function kartResults(given) {
   const rows = (given || kartFinalRows()).map((r) => ({ k: K.karts[r[0]], t: r[1], done: !!r[2] })).filter((r) => r.k);
   const me = kartMe(), place = rows.findIndex((r) => r.k === me) + 1;
   const was1 = typeof K.ti === 'number' && trackUnlocked(K.ti + 1);   /* (is the next track open already?) */
+  if (!progress.kartLevel && kartNew()) progress.kartLevel = kartLevelNow();
   const laps = kartLaps(K, me), alone = K.alone;   /* (first: it reads the best time from before) */
   const bonus = alone ? (K.newBest ? 10 : 3) : [15, 10, 6, 3, 1][place - 1] || 0, earned = me.got + bonus;
   progress.wallet = (progress.wallet || 0) + earned;
   progress.kartBest = progress.kartBest || {};
   const b = progress.kartBest[K.ti];
   if (!alone) if (!b || place < b.place || (place === b.place && me.finishT < b.t)) progress.kartBest[K.ti] = { place: place, t: me.finishT };
+  /* last twice in a row on Normal or Hard: the page offers the easier drivers (kartLow: how often in a row; not online, and a cup keeps the drivers it began with) */
+  const lvl = kartLevelNow(), solo = !K.online && !alone && !K.cup && rows.length > 2; if (solo) progress.kartLow = lvl !== 'easy' && place === rows.length ? (progress.kartLow || 0) + 1 : 0;
+  const softer = solo && progress.kartLow >= 2 ? (lvl === 'hard' ? 'normal' : 'easy') : '';
   const shut = !K.online && typeof K.ti === 'number' && me.done && K.ti + 1 < KART_TRACKS.length && !was1;
   if (K.cup && kartCup) cupCount(rows.map((r) => r.k.who)); save();
   const online = K.online, ti = K.ti, who = me.who, own = typeof ti === 'string' ? ti : '', trName = K.track.name; if (own && me.done) partyDone(own);
@@ -48578,6 +48585,7 @@ function kartResults(given) {
       rows.map((r, i) => [alone ? '⏱' : medal[i], escAttr(r.k.name), KART_DRIVERS[r.k.who].color, KART_DRIVERS[r.k.who].ride, r.done ? kTime(r.t) : '<span title="still driving: about">~' + kTime(r.t) + '</span>', r.k === me]), mine) +
     '<div class="btnrow">' +
     (!online || online.role === 'host' ? '<button class="btn go" id="kAgain" type="button">' + (alone ? 'Once more' : 'Race again') + '</button>' : '<p class="tiny">Waiting for the host to start the next race…</p>') +
+    (softer ? '<button class="btn go" id="kSofter" type="button">Try ' + (softer === 'easy' ? 'Easy' : 'Normal') + '?</button>' : '') +
     (!online && !own && trackUnlocked(ti + 1) ? '<button class="btn" id="kNext" type="button">' + (shut ? '🔓 ' + escAttr(KART_TRACKS[ti + 1].name) : 'Next track') + '</button>' : '') +
     (online ? '<button class="btn" id="kLobby" type="button">Back to the room</button>' : '<button class="btn" id="kPick" type="button">Change ride or track</button>') + (own ? '<button class="btn" id="kBuild" type="button">🔨 Change the track</button>' : '') +
     '<button class="btn ghost" id="kLeave" type="button">Leave</button></div>'
@@ -48585,6 +48593,7 @@ function kartResults(given) {
   if (alone ? K.newBest : place === 1) confetti();
   if (shut) toast('🔓 <b>New track!</b> ' + escAttr(KART_TRACKS[ti + 1].name), 4200);
   const go = (t) => playKart(alone ? kartAlone(who, t) : kartCpuRace(who, t)), again = $('#kAgain'); if (again) again.addEventListener('click', () => { SFX.click(); if (online) kartNetStart(); else go(ti); });
+  const sf = $('#kSofter'); if (sf) sf.addEventListener('click', () => { SFX.click(); progress.kartLevel = softer; progress.kartLow = 0; save(); go(ti); });
   const kb = $('#kBuild'); if (kb) kb.addEventListener('click', () => { SFX.click(); partyBuild(own); });
   const nx = $('#kNext'); if (nx) nx.addEventListener('click', () => { SFX.click(); kartPicks.track = ti + 1; kartKeepPick(); go(ti + 1); });
   const pk = $('#kPick'); if (pk) pk.addEventListener('click', () => { SFX.click(); kartPickScreen(); });
