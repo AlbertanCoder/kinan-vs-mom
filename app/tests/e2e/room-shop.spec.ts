@@ -28,7 +28,7 @@ test('the whole room costs 60 to 70 % of the candles that lie in Worlds 1 to 15,
   const there = await page.evaluate(async () => {
     const K = (window as any).KinanLevels, k = (window as any).__k11; let n = 0;
     const gifts = (d: any): number => ((d.tiles || {}).gift || []).reduce((s: number, g: any) => s + (!g[2] || g[2] === 'candle' ? 1 : /candles/.test(String(g[2])) ? 5 : 0), 0) + (d.secrets || []).filter((s: any) => /candles/i.test(String(s.prize))).length * 5 + (d.areas || []).reduce((s: number, a: any) => s + gifts(a), 0);
-    for (const id of K.list()) { if (/^xmas|^lab/.test(id)) continue; await k.playLevel(id); n += k.levelInfo().candles + gifts(K.get(id)); }
+    for (const id of K.list()) { if (/^xmas|^lab|^ny-/.test(id)) continue; await k.playLevel(id); n += k.levelInfo().candles + gifts(K.get(id)); }
     return n;
   });
   expect(there).toBeGreaterThan(15000);
