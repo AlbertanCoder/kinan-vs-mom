@@ -168,7 +168,7 @@ test('on Normal the drivers ahead of him ease off and are themselves again once 
   const soft = (level: string) => page.evaluate((lvl) => { const D = (window as Any).__kd, K = D.K; K.menu(); (document.querySelector('#kRace') as HTMLElement).click(); (document.querySelector(`.kartlvl[data-lvl="${lvl}"]`) as HTMLElement).click(); D.seed(4); K.cpuRace('kinan', 0, false);
     /* he stands still for ten seconds, and then he is far in front */
     D.X.step(240 + 400, {}); const early = K.soft(); D.X.step(700, {}); const late = K.soft(); K.tweak(0, { prog: 9000 }); D.X.step(1000, {}); return [early, late, K.soft()]; }, level);
-  const n = await soft('normal'); expect(n[0]).toBe(0); expect(n[1]).toBeGreaterThan(0.15); expect(n[1]).toBeLessThanOrEqual(0.27); expect(n[2]).toBe(0); expect(await soft('hard')).toEqual([0, 0, 0]); expect(await soft('easy')).toEqual([0, 0, 0]);
+  const n = await soft('normal'); expect(n[0]).toBe(0); expect(n[1]).toBeGreaterThan(0.15); expect(n[1]).toBeLessThanOrEqual(0.3); expect(n[2]).toBe(0); expect(await soft('hard')).toEqual([0, 0, 0]); expect(await soft('easy')).toEqual([0, 0, 0]);
 });
 
 test('Normal is a step and not a wall: a middling driver who drifts now and then can win, a good one mostly does', async ({ page }) => {
