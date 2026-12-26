@@ -61,21 +61,22 @@ export async function run(page: Page, id: string): Promise<{ sec: number; cleare
   }, id);
 }
 
-/* every jump from every spot he can stand on, beginning on the floor at column c0: what is left lying there between c0 and c1? */
-export async function explore(page: Page, id: string, c0: number, c1: number): Promise<{ spots: number; candles: number; missedCandles: number[][]; missedGifts: unknown[][]; boards: number[][]; slabs: number[][] }> {
+/* every jump from every spot he can stand on, beginning on the floor at column c0: what is left lying there between c0 and c1? stuck: the spots from which no
+   way leads on past column c1 (a dead end: he got in there and cannot get out again) */
+export async function explore(page: Page, id: string, c0: number, c1: number): Promise<{ spots: number; candles: number; missedCandles: number[][]; missedGifts: unknown[][]; boards: number[][]; slabs: number[][]; stuck: string[]; secrets: number }> {
   return page.evaluate(([lvl, from, to]) => {
     const k = (window as unknown as Win).__k11, a0 = from as number, a1 = to as number; k.playLevel(lvl as string); k.storyStop(); k.clearFoes(); k.freeze(false);
     const { P, L } = k.petWorld(), W = L.w, at = (g: number): number[] => [g % W, Math.floor(g / W)], inside = ([x]: number[]): boolean => x >= a0 && x <= a1;
-    const seen = new Set<string>(), q: number[][] = [];
+    const seen = new Set<string>(), q: number[][] = [], into = new Map<string, Set<string>>(); let here = '', first = '';
     type H = Record<string, boolean>;
-    const note = (): void => { const x = Math.floor((P.x + P.w / 2) / 16), y = Math.floor((P.y + P.h - 1) / 16), id2 = `${x},${y}`; if (inside([x]) && !seen.has(id2)) { seen.add(id2); q.push([P.x, P.y]); } };
+    const note = (): void => { const x = Math.floor((P.x + P.w / 2) / 16), y = Math.floor((P.y + P.h - 1) / 16), id2 = x > a1 ? 'on' : x < a0 ? 'back' : `${x},${y}`; if (here && here !== id2) { if (!into.has(id2)) into.set(id2, new Set()); into.get(id2)!.add(here); } if (inside([x]) && !seen.has(id2)) { seen.add(id2); q.push([P.x, P.y]); } };
     const S = (n: number, h: H): boolean => { for (let i = 0; i < n; i++) { P.inv = 9e9; P.hp = P.max; k.step(1, i ? { ...h, tapJump: false, tapFire: false } : h); if (P.dead || P.y > 222) return false; if (P.onGround) note(); } return true; };
     const N: H = { right: false, left: false, jump: false, down: false }, R: H = { ...N, right: true }, Lf: H = { ...N, left: true }, up = { jump: true, tapJump: true }, hold = { jump: true };
-    k.place(a0 * 16 + 3, 160); S(20, N);
+    k.place(a0 * 16 + 3, 160); S(20, N); first = [...seen][0];
     const boards = [...L.boards].map(at), slabs = [...L.slabs.keys()].map(at), springs: number[][] = []; L.g.forEach((t, g) => { if (t === 6) springs.push(at(g)); }); for (const m of L.tw.movers) if (m.look === 'brolly') springs.push([Math.floor(m.x / 16) + 1, Math.floor(m.y / 16)]);
     const near = (list: number[][], x: number, y: number, d: number): boolean => list.some(([a, b]) => Math.abs(a - x) <= d && Math.abs(b - y) <= 3), gifts = Object.keys(L.gifts).map(Number);
     while (q.length) {
-      const [x, y] = q.shift() as number[], tx = Math.floor((x + 5) / 16), ty = Math.floor((y + P.h - 1) / 16), go: (() => boolean)[] = [];
+      const [x, y] = q.shift() as number[], tx = Math.floor((x + 5) / 16), ty = Math.floor((y + P.h - 1) / 16), go: (() => boolean)[] = []; here = `${tx},${ty}`;
       for (const D of [R, Lf]) {
         go.push(() => S(26, D)); for (const r of [0, 14]) for (const h of [5, 26]) go.push(() => S(r, D) && S(1, { ...D, ...up }) && S(h, { ...D, ...hold }) && S(56 - h, D));
         go.push(() => S(1, { ...N, ...up }) && S(10, { ...N, ...hold }) && S(12, { ...D, ...hold }) && S(30, D));
@@ -86,8 +87,10 @@ export async function explore(page: Page, id: string, c0: number, c1: number): P
       if (near(slabs, tx, ty, 1)) go.push(() => S(1, { ...N, ...up }) && S(14, { ...N, ...hold }) && S(50, { ...N, down: true }) && S(4, N));
       for (const f of go) { k.place(x, y); P.vx = 0; P.springy = false; P.slam = null; f(); }
     }
+    /* backwards from the far end; who can go back to the part before stands at the beginning again */
+    if (!into.has(first)) into.set(first, new Set()); into.get(first)!.add('back'); const good = new Set(['on']), todo = ['on']; while (todo.length) for (const v of into.get(todo.pop()!) || []) if (!good.has(v)) { good.add(v); todo.push(v); }
     const all = k.petWorld().candles.map((c) => ({ c, at: [Math.floor(c.x / 16), Math.floor(c.y / 16)] })).filter((o) => inside(o.at));
-    return { spots: seen.size, candles: all.length, missedCandles: all.filter((o) => !o.c.got && !o.c.gold).map((o) => o.at), missedGifts: gifts.filter((g) => L.g[g] === 3 && inside(at(g))).map((g) => [...at(g), L.gifts[g]]), boards: [...L.boards].map(at).filter(inside), slabs: [...L.slabs.keys()].map(at).filter(inside) };
+    return { spots: seen.size, candles: all.length, missedCandles: all.filter((o) => !o.c.got && !o.c.gold).map((o) => o.at), missedGifts: gifts.filter((g) => L.g[g] === 3 && inside(at(g))).map((g) => [...at(g), L.gifts[g]]), boards: [...L.boards].map(at).filter(inside), slabs: [...L.slabs.keys()].map(at).filter(inside), stuck: [...seen].filter((v) => !good.has(v)), secrets: L.secretsFound.filter(Boolean).length };
   }, [id, c0, c1] as const);
 }
 

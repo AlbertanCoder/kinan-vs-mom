@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { boot, explore, run, type Win } from './long-level-robot';
 
-/* 1-5 to 2-4 are places to look around in too (2026-12-25; an outside look at the game: a robot runs through them in 14 to 22 seconds). Each got a new part
+/* 1-5 to 2-3 are places to look around in too (2026-12-25; an outside look at the game: a robot runs through them in 14 to 22 seconds). Each got a new part
    between its second flag and its old ending: a robot with real keys runs the whole level, an explorer finds everything there is in the new part, and
    every toy of it is played with. Their scenery: index.html, block "THE PLACES OF THE LONGER LEVELS". */
 const NEW: { id: string; from: number; to: number; cols: number }[] = [
@@ -30,14 +30,14 @@ for (const look of [1, 0]) {
         expect(errors).toEqual([]);
       });
 
-      test(`${lv.id}: every candle, gift, door and box of the new part can be had`, async ({ page }) => {
+      test(`${lv.id}: every candle, gift, door and box of the new part can be had, and there is no spot he cannot get away from`, async ({ page }) => {
         test.setTimeout(150000);
         const errors = await boot(page, look);
         const lint = await page.evaluate((id) => { const K = (window as unknown as Win).KinanLevels, d = K.get(id); return { lint: K.lint(d), cols: d.cols, secrets: d.secrets.length, problems: K.problems() }; }, lv.id);
         expect(lint).toEqual({ lint: [], cols: lv.cols, secrets: 3, problems: [] });
         const r = await explore(page, lv.id, lv.from, lv.to);
         expect(r.spots).toBeGreaterThan(130); expect(r.candles).toBeGreaterThan(25);
-        expect({ candles: r.missedCandles, gifts: r.missedGifts, boards: r.boards, slabs: r.slabs }).toEqual({ candles: [], gifts: [], boards: [], slabs: [] });
+        expect({ candles: r.missedCandles, gifts: r.missedGifts, boards: r.boards, slabs: r.slabs, stuck: r.stuck }).toEqual({ candles: [], gifts: [], boards: [], slabs: [], stuck: [] });
         expect(errors).toEqual([]);
       });
 
@@ -52,6 +52,29 @@ for (const look of [1, 0]) {
     }
   });
 }
+
+test('both flags of each longer level: he starts again there after a fall, and leaving in the middle gives him back there; a flag kept before the level grew still counts, with his candles', async ({ page }) => {
+  test.setTimeout(150000);
+  const errors = await boot(page, 1);
+  const r = await page.evaluate((ids) => {
+    type Kept = { id: string; x: number; y: number; c: number[]; got: number; when: number };
+    const k = (window as unknown as Win).__k11 as Win['__k11'] & { wflag: () => Kept | null; xflagBack: (id: string) => boolean }, N = { left: false, right: false, down: false, jump: false }, bad: string[] = []; let n = 0;
+    for (const id of ids) for (const i of [0, 1]) {
+      k.playLevel(id); k.storyStop(); k.clearFoes(); k.freeze(false); k.step(5, N); const w = k.petWorld(), flag = [w.L.checkpoint, ...w.L.fun!.flags][i] as { x: number; tx: number; ty: number }, say = (s: string): void => { bad.push(`${id} flag ${i}: ${s}`); }; n++;
+      k.place(flag.x + 3, (flag.ty - 1) * 16); k.step(4, N); if (!k.levelInfo().checkpointHit) say('not taken');
+      const pit = (window as unknown as Win).KinanLevels.get(id).heights.findIndex((h, c) => h === null && c > flag.tx), hp = w.P.hp; k.place(pit * 16 + 12, 180); k.step(120, N);
+      if (w.P.dead || w.P.hp !== hp - 1 || Math.abs(w.P.x - flag.x) > 24) say(`after a fall he is at ${Math.round(w.P.x / 16)}, not at ${flag.tx}`);
+      k.playLevel(id); k.step(2, N); if (!k.xflagBack(id) || Math.abs(k.petWorld().P.x - flag.x) > 2) say('not given back');
+      k.step(60, N); const P = k.petWorld().P; if (P.dead || Math.abs(P.x - flag.x) > 20) say('he does not stand there');
+      if (!i) {   /* what an older version had kept: the first flag, and his candles by their number in the list */
+        const F = k.wflag()!; const old = w.candles.map((c, j) => (c.x < flag.x && !c.gold ? j : -1)).filter((j) => j >= 0).slice(0, 12); F.c = old; F.got = old.length; F.when = Date.now(); k.playLevel(id); k.step(2, N);
+        if (!k.xflagBack(id)) say('an older flag is lost'); const C = k.petWorld().candles, got = C.map((c, j) => (c.got ? j : -1)).filter((j) => j >= 0); if (got.join() !== old.join() || got.some((j) => C[j].x > flag.x)) say(`older candles: ${got.join()} for ${old.join()}`);
+      }
+    }
+    return { bad, n };
+  }, NEW.map((v) => v.id));
+  expect(r).toEqual({ bad: [], n: 14 }); expect(errors).toEqual([]);
+});
 
 test('1-5: the hopscotch lights up square by square and cheers after the eighth; the sprinkler wets him; a rubber duck carries him over the pool', async ({ page }) => {
   const errors = await boot(page, 1);
