@@ -422,6 +422,11 @@ function camFor(w,p){if(!FILL)return [Math.max(0,Math.min(w.WW-VW,p[0]-VW/2)),Ma
   let cx=Math.max(0,Math.min(w.WW-VW,p[0]-(OB[0]+VW-OB[2])/2)),cy=Math.max(0,Math.min(w.WH-VH,p[1]-OB[1]-(VH-OB[1]-OB[3])*0.55));
   cx=Math.max(p[0]-(VW-OB[2]-26),Math.min(p[0]-OB[0]-26,cx));cy=Math.max(p[1]-(VH-OB[3]-40),Math.min(p[1]-OB[1]-58,cy));return [cx,cy];}
 const camCross=(p)=>[p[0]-VW/2,FILL?p[1]-OB[1]-(VH-OB[1]-OB[3])*0.55:p[1]-VH*0.55];
+/* over the seam of two maps (the new look): the picture never shows what is beside them (a flat blue strip stood there). Near the seam it keeps to what
+   both maps have, away from it to the map he is on; he himself always stays well inside */
+function camPair(p,w,o,off){const c=camCross(p);if(!w.lk||!o)return c;const S=[w.WW,w.WH],T=[o.WW,o.WH],V=[VW,VH],a=Math.abs(off[1])>Math.min(w.WH,o.WH)*0.8?1:0,b=1-a;   /* a: the way over the seam, b: across it */
+  const seam=off[a]>0?off[a]:0,near=Math.max(0,Math.min(1,1.6-Math.abs(p[a]-seam)/V[a])),lo=Math.max(0,off[b])*near,hi=S[b]+(Math.min(S[b],off[b]+T[b])-S[b])*near-V[b];
+  if(hi>=lo)c[b]=Math.max(lo,Math.min(hi,c[b]));c[a]=Math.max(Math.min(0,off[a]),Math.min(Math.max(S[a],off[a]+T[a])-V[a],c[a]));for(const k of [0,1])c[k]=Math.max(p[k]-V[k]*0.84,Math.min(p[k]-V[k]*0.2,c[k]));return c;}
 function edges(w,cx,cy){if(!FILL)return;const q=[[-cx,1,0],[cx+VW-w.WW,1,1],[-cy,0,0],[cy+VH-w.WH,0,1]];
   for(const[m0,h,far]of q){const m=Math.min(Math.ceil(m0),Math.floor((h?VW:VH)/2));if(m<=0)continue;const n=m*SC,S=(h?VW:VH)*SC,o=(h?VH:VW)*SC,a=far?S-2*n:n,b=far?S-n:0;
     x.save();if(h){x.setTransform(-1,0,0,1,2*b+n,0);x.drawImage(cv,a,0,n,o,b,0,n,o);}else{x.setTransform(1,0,0,-1,0,2*b+n);x.drawImage(cv,0,a,o,n,0,b,o,n);}x.restore();}}
@@ -631,7 +636,7 @@ function drawFly(t,dt){const f=fly;dt=Math.min(100,dt)*speed;f.t+=dt;
   const p=flyPos();
   if(L.fade)f.a=Math.max(0,1-Math.max(0,f.d/L.len-0.35)/0.4);else if(f.phase==='gone'&&f.kind==='intro')f.a=0;
   let tx,ty;
-  [tx,ty]=f.phase==='back'?camFor(w,home):L.other?camCross(p):camFor(w,p);
+  [tx,ty]=f.phase==='back'?camFor(w,home):L.other?camPair(p,w,W[L.other.wi],L.other.off):camFor(w,p);
   const k=f.phase==='back'?0.07:0.12;camX+=(tx-camX)*k;camY+=(ty-camY)*k;
   if(f.phase==='back'&&((Math.abs(tx-camX)<1.5&&Math.abs(ty-camY)<1.5)||f.t>2600)){flyEnd(false);return;}
   const cx=Math.round(camX),cy=Math.round(camY);
@@ -838,7 +843,7 @@ function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();en
     else{arrived();if(tapTo)tapOn();}}}
   const p=pos();if(walk){const n=along(walk.pts,Math.min(walk.len,walk.d+4));if(Math.abs(n[0]-p[0])>0.2)face=n[0]>p[0]?1:-1;}
   if(cross){const n=along(cross.pts,Math.min(cross.len,cross.d+4));if(Math.abs(n[0]-p[0])>0.2)face=n[0]>p[0]?1:-1;}
-  const [tx,ty]=cross?camCross(p):camFor(w,p);camX+=(tx-camX)*0.08;camY+=(ty-camY)*0.08;
+  const [tx,ty]=cross?camPair(p,w,W[cross.other],cross.off):camFor(w,p);camX+=(tx-camX)*0.08;camY+=(ty-camY)*0.08;
   const cx=Math.round(camX),cy=Math.round(camY);
   /* an evening map (2026-12-23): the ground, what moves on it, the evening tint, the lamps and the mist are all made of map pixels, so
      they are put together at the map's own size and blown up once. On the 3x picture the tint alone was half of the whole frame, and
