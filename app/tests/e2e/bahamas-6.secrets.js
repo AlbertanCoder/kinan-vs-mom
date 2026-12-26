@@ -8,7 +8,7 @@ window.seaRoute = (R, K) => {
   H.turn(2); H.to('hatch'); R.swim(77, -8, { near: 8 }); R.wait(10); R.swim(75, -8.5, { near: 8 }); H.to('hatch'); H.to('d');
   /* one more: now it looks under the ship */
   H.turn(3); H.to('hatch'); R.swim(57, 12, { near: 8 }); R.wait(10); H.to('hatch'); H.to('d');
-  H.to('ad'); H.to('a'); R.wait(30); H.free(); H.to('ab'); H.to('b'); R.wait(30); H.free(); H.to('bc'); H.to('c'); H.pin(); H.fountain();
+  H.to('ad'); H.to('a'); R.wait(30); H.free(); H.to('ab'); H.to('b'); H.knock(); H.to('bc'); H.to('c'); H.pin(); H.swing(); H.fountain();
   /* off the fountain to the left, onto the kite */
   R.wait(20); for (let i = 0; i < 60 && K.probe().x / 16 > 64.6; i++) R.frame({ left: 1 }); R.hold({ left: 1, jump: 1 }, 6); R.hold({ left: 1 }, 50); R.wait(20); return K.petWorld().L.secretsFound.slice();
 };
