@@ -1452,7 +1452,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 .roomscr .scrv{flex:1 1 0;min-height:0}.roomscr .scrc{display:flex;flex-direction:column;height:100%;gap:8px;padding:0}.roomscr .scrfoot{display:none}
 .roombox{position:relative;flex:1 1 0;min-height:0;overflow:hidden;border:3px solid var(--ink)}.roombox canvas{position:absolute;left:0;top:0;image-rendering:pixelated}.roomspots{position:absolute;inset:0}
 .rspot{position:absolute;padding:0;margin:0;background:none;border:0;cursor:pointer;touch-action:manipulation;color:#fff}
-.rspot::before{content:'';position:absolute;inset:-5px}.rspot i{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);white-space:nowrap;font:700 12px/1 var(--read);font-style:normal;padding:2px 4px;background:rgba(17,14,40,.82);color:#e9e6ff;border-radius:2px;pointer-events:none}.rspot i:empty{display:none}.rspot[data-id=scope] i{bottom:auto;top:24%}.rspot.can i{background:var(--gold);color:#241a05}
+.rspot.on{z-index:3}.rspot::before{content:'';position:absolute;inset:-5px}.rspot i{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);white-space:nowrap;font:700 12px/1 var(--read);font-style:normal;padding:2px 4px;background:rgba(17,14,40,.82);color:#e9e6ff;border-radius:2px;pointer-events:none}.rspot i:empty{display:none}.rspot[data-id=scope] i{bottom:auto;top:24%}.rspot.can i{background:var(--gold);color:#241a05}
 .roombar{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;min-height:64px;padding:6px 10px;background:#11132b;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--panel2)}
 .roombar canvas{width:52px;height:52px;image-rendering:pixelated}.rbw b{display:block;font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em}.rbw span{display:block;font:700 15px/1.25 var(--read)}.rbw span b{display:inline;font:inherit;color:inherit}
 .rbgo{display:flex;align-items:center;gap:12px}.rbneed{position:relative;padding-bottom:7px;font:700 16px/1.1 var(--read);white-space:nowrap;color:var(--gold)}.rbneed .candle-ico{margin-left:7px}.rbneed u{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gold) var(--f),#2b2f63 var(--f))}
@@ -10756,7 +10756,7 @@ function actionUp2(k) { releaseInto(input2, k); }
 function pressInto(inp, k) {
   if (k === 'left') inp.left = true;
   else if (k === 'right') inp.right = true;
-  else if (k === 'jump' || k === 'upjump') { if (!inp.jump) { inp.jumpBuf = smash ? 10 : 8; inp.upJ = k === 'upjump'; } inp.jump = true; if (k === 'upjump') { inp.up = true; inp.upT = 18; } }
+  else if (k === 'jump' || k === 'upjump') { if (!inp.jump) inp.upJ = k === 'upjump'; if (!inp.jump) inp.jumpBuf = smash ? 10 : 8; inp.jump = true; if (k === 'upjump') { inp.up = true; inp.upT = 18; } }
   else if (k === 'up') { inp.up = true; inp.upT = 18; }   /* ↑ remembers itself for 18 frames, so ↑-then-SPECIAL lands as the up special (round-2 P12) */
   else if (k === 'down') { inp.down = true; inp.downT = 18; }
   else if (k === 'fire') { inp.fireBuf = smash ? 12 : 10; inp.fireHeld = true; }   /* held = RUN (§1.1) */
@@ -42446,7 +42446,7 @@ function roomScreen(back, cane) {   /* cane: opened from the shop of a Christmas
     const q = ROOM_BY[V.sel], own = roomHas(q.id), open = roomOpen(q), have = progress.wallet || 0, can = open && !own && have >= q.price, nw = next(), Q = V.talk && V.talk[0];
     if (O && !O.rows) spots.forEach((e) => { e.hidden = ROOM_BY[e.dataset.id].b !== V.room; }); else spots.forEach((e) => { e.hidden = false; });
     $('#walletN').textContent = have; $('#roomN').textContent = roomN() + ' of ' + ROOM.length; refreshMenuCounters(cane);
-    spots.forEach((e) => { const p = ROOM_BY[e.dataset.id], o = roomHas(p.id), b = roomOpen(p), c = b && !o && have >= p.price; e.className = 'rspot' + (o ? ' own' : b ? ' sale' : ' shut') + (c ? ' can' : '') + (p.id === V.sel ? ' on' : ''); e.firstChild.textContent = o ? '' : c && V.tap === p.id ? 'Tap again!' : b ? p.price : p.w === nw ? 'World ' + p.w : '';
+    spots.forEach((e) => { const p = ROOM_BY[e.dataset.id], o = roomHas(p.id), b = roomOpen(p), c = b && !o && have >= p.price; e.className = 'rspot' + (o ? ' own' : b ? ' sale' : ' shut') + (c ? ' can' : '') + (p.id === V.sel ? ' on' : ''); e.firstChild.textContent = o ? '' : c && V.tap === p.id ? 'Tap again!' : b ? p.price : p.w === nw ? (box.clientWidth / (el.screen.querySelector('.oneroom') ? 1 : 2) < 300 ? '🔒' : 'World ') + p.w : '';   /* (on the smallest phones the word lay over the price beside it) */
       e.setAttribute('aria-label', o ? p.name + ', yours' : b ? p.name + ', ' + p.price + W0(' candles') : 'Beat World ' + p.w); });
     const pic = $('#rbPic'), x = pic.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 44, 44); x.imageSmoothingEnabled = false; bar.classList.toggle('says', !!Q);
     if (Q) { const im = new Image(); im.onload = () => { if (V.talk && V.talk[0] === Q) x.drawImage(im, 0, 0, 44, 44); }; im.src = portraitFor(Q[0], 'h'); }
