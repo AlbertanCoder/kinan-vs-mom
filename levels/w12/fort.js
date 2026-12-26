@@ -32,13 +32,7 @@
     ],
     goldenCandle: { col: 23, row: -23 },
     secrets: [{ kind: 'hidden', col: 23, row: -23, prize: 'GOLDEN CANDLE' }, { kind: 'visible', col: 46, row: -13, prize: 'heart+candles' }, { kind: 'skill', col: 46, row: 2, prize: 'heart+candles' }],
-    talk: [
-      [3, 'KINAN', 'Good morning! Is this the way to the lighthouse?'],
-      [11, 'MR. SAM', 'Good evening. Look up. Red, white, red, white. What is missing?'],
-      [13, 'KINAN', 'The... light?'],
-      [16, 'MR. SAM', 'He is quick. Somebody moved into my lamp last night. Somebody big. He pays no rent.'],
-      [18, 'MR. SAM', 'NOT the stairs! I painted them this morning. We go up the clock side.']
-    ],
+    talk: [[3, 'KINAN', 'Good morning! Is this the way to the lighthouse?']],   /* (the rest is said in its moment: TALK) */
     sea: {
       water: [[0, 11, 13, 14]],
       fish: [[4, 13, 'silver', 6, 40], [10, 12, 'yellow', 3, 20]],
@@ -87,7 +81,7 @@
     build: function (d, base, K) {
       var o = { t: 0, w: 0, wy: FY[0] - 26, sec: 0, top: 0, glow: 0, dark: 0, moon: 0, cracked: 0, tick: 0, turn: RING.map(function (r) { return r.from; }), mirror: { A: 0, B: 0, a: 0, b: 0 }, inT: 0, face: 1, brakeT: 0, slow: 0,
         cranks: CRANKS.map(function (q) { return { x: q.x, y: (q.y == null ? FY[q.sec] : q.y) - 13, sec: q.sec, a: 0, to: 0, n: 0 }; }), won: 0, vy: 0, said: 0, look: 0 };
-      o.mA = { x: 696, y: -84 }; o.mB = { x: 408, y: -193 }; o.brake = { x: 724, y: -412 };
+      o.mA = { x: 696, y: -84 }; o.mB = { x: 408, y: -193 }; o.brakes = [{ x: 724, y: -412, sec: 2 }, { x: 456, y: FY[4] - 12, sec: 4 }, { x: 668, y: FY[4] - 12, sec: 4 }]; o.words = []; o.mute = 0;
       o.steps = STEPS(); o.steps.forEach(function (s, i) { s.i = i; s.lit = 0; s.f = 0; s.ring = 0; s.m = K.pad(s.w, { x: s.x - s.w / 2, y: s.y, look: 'none', own: true, gone: true, f: function (m) { m.x = s.x - s.w / 2; m.y = s.y + (s.dip || 0); m.gone = !(s.lit > 0); } }); });
       o.boss = ROOM.build(K); for (var c = 46; c <= 47; c++) K.wall(c, -51, -49, true);
       return o;
@@ -111,7 +105,7 @@
       on = o.w > 0; o.glow += ((on ? 1 : 0) - o.glow) * (on ? 0.12 : 0.06); o.moon += ((on ? 0 : 1) - o.moon) * 0.05; if (o.w > 0 && o.w < 0.1 && !o.won) o.glow = Math.max(0.25, o.glow - (Math.floor(o.t / 7) % 2 ? 0.12 : 0));
       /* the weight on its chain is the clock's hand: right up when it is wound */
       var top = (sec === 4 ? -930 : FY[sec + 1] + 40), bot = FY[sec] - 26, want = bot + (top - bot) * o.w; o.wv = Math.max(-5, Math.min(5, (want - o.wy) * 0.12)); o.wy += o.wv; o.wx = (o.wx || 0) + ((sec === 4 ? 46 : 0) - (o.wx || 0)) * 0.1;
-      HANDS(o, K, sec, on, L); MIRRORS(o, K, sec); if (sec === 2 && !P.dead && K.kicked(o.brake, 30, 34)) { o.brakeT = 40; K.noise(0.5, { filter: 'bandpass', freq: 2600, vol: 0.07 }); K.tone(900, 0.4, { type: 'sawtooth', vol: 0.03, slide: 160 }); if (o.w > 0) { o.w = 0; K.pop(o.brake.x - 22, o.brake.y - 26, 'SCREEEE!', 40, '#ffd27a'); } o.braked = true; }
+      HANDS(o, K, sec, on, L); MIRRORS(o, K, sec); o.brakes.forEach(function (b) { if (b.sec !== sec || P.dead || !K.kicked(b, 30, 34) || sec === 4 && !(o.w > 0)) return; o.brakeT = 40; K.noise(0.5, { filter: 'bandpass', freq: 2600, vol: 0.07 }); K.tone(900, 0.4, { type: 'sawtooth', vol: 0.03, slide: 160 }); if (o.w > 0) { o.w = 0; K.pop(b.x - 22, b.y - 26, 'SCREEEE!', 40, '#ffd27a'); } o.braked = true; });
       if (o.brakeT > 0) o.brakeT--;
       LIGHT(o, K, sec, on, L); if (sec === 4 || o.boss.on) ROOM.tick(o, K, sec);
     },
@@ -125,25 +119,41 @@
     back: function (o, K) { VISTA(o, K); if (K.camY < 400) INSIDE(o, K); },
     mid: function (o, K) { CELLAR(o, K); WALLS(o, K); PROPS(o, K); if (o.boss.on || o.sec >= 3) ROOM.mid(o, K); BEAMS(o, K, 1); if (o.boss.on || o.sec >= 3) ROOM.front(o, K, 1); },   /* (the light falls behind him; only a breath of it lies over him) */
     front: function (o, K) { SHADE(o, K); BEAMS(o, K, 0.22); GLINTS(o, K); GLASS(o, K); if (o.boss.on || o.sec >= 3) ROOM.front(o, K, 0.2); FACADE(o, K); },
-    over: function (o, K) { if (o.boss.on) ROOM.over(o, K); },
+    over: function (o, K) { if (o.boss.on) { ROOM.over(o, K); CALL(o, K); } },
     again: function (o, K) { o.w = 0; o.camT = null; ROOM.again(o, K); },
     lights: function () {},
     state: function (o) { return { w: +o.w.toFixed(3), sec: o.sec, turn: o.turn.map(Math.round), A: o.mirror.A, B: o.mirror.B, wound: o.wound || 0, braked: !!o.braked, lit: o.steps.filter(function (s) { return s.lit > 0; }).map(function (s) { return s.i; }), steps: o.steps.length, at: o.steps.map(function (s) { return [Math.round(s.x), Math.round(s.y)]; }), on: o.on ? o.on.i : -1, round: o.boss.round, crab: o.boss.st, cx: Math.round(o.boss.x), item: o.boss.item ? [o.boss.item.k, o.boss.item.st, Math.round(o.boss.item.x)] : null, won: o.won > 0, wonT: o.won, open: !!o.boss.open }; }
   });
 
   /* ---- WHAT IS SAID ON THE WAY UP (by height, so not in `talk`) --------------------------------------------------------------------------------------- */
+  /* one at a time: while somebody talks the next line waits, and when its moment is over it is not said at all. Nobody hears an old line on a new floor.
+     SAY: this line now, or in `wait` seconds at the latest. MOMENTS: the first one whose moment it is, when all is quiet (the ones that help come first) */
+  function SAY(o, secs, wait, f) { o.words.push({ n: secs, until: o.t + wait * 60, f: f }); }
+  function WORDS(o, K, q) {
+    if (o.mute > 0) { o.mute--; return; } var go = function (n, f) { f(K); o.mute = Math.round(n * 60) + 12; };
+    while (o.words.length) { var w = o.words.shift(); if (w.until >= o.t) { go(w.n, w.f); return; } }
+    for (var i = 0; i < MOMENTS.length; i++) if (!K.S.said['m' + MOMENTS[i][0]] && MOMENTS[i][1](o, q)) { K.once('m' + MOMENTS[i][0]); go(MOMENTS[i][2], MOMENTS[i][3]); return; }
+  }
+  var MOMENTS = [
+    ['in', function (o, q) { return q.in && q.sec === 0 && q.cx > 24 * T && !(o.wound > 2); }, 6.2, function (K) { K.say('MR. SAM', 'I wind her by hand. Every two hours, all night. Tonight, by foot. Kick the crank!', 3.6); }],
+    ['steps', function (o, q) { return q.in && q.sec === 0 && o.w > 0.7; }, 6.2, function (K) { K.say('MR. SAM', 'Steps of glass. The light finds them, and then they are there. Stay with the light.', 3.4); }],
+    ['down', function (o, q) { return q.in && q.sec === 0 && o.wound && o.w <= 0; }, 5.6, function (K) { K.say('MR. SAM', 'She has run down. No clock, no light. No light, no steps. Wind her again.', 3); }],
+    ['mirrors', function (o, q) { return q.in && q.sec === 1 && !o.mirror.A; }, 6, function (K) { K.say('MR. SAM', 'This lamp shines straight ahead. The mirrors turn if you ask them. With a shoe.', 3.2); }],
+    ['wheels', function (o, q) { return q.in && q.sec === 3 && q.feet > FY[3] - 90; }, 5.8, function (K) { K.say('MR. SAM', 'Two wheels, two lamps. Change from one to the other where they shake hands.', 3.2); }],
+    ['moon', function (o, q) { return q.in && q.sec === 2 && o.braked && o.w <= 0; }, 3.8, function (K) { K.say('KINAN', 'It is dark. And... oh! The moon has steps too!', 2.6); }],
+    ['dad', function (o, q) { return q.in && q.sec === 2; }, 6.8, function (K) { K.say('DAD', 'I took the stairs. Do not tell Sam. One shoe is red now. And I am a little... light-headed.', 3.6); }],
+    ['work', function (o, q) { return q.in && q.sec === 2 && q.feet < -440; }, 5.8, function (K) { K.say('MR. SAM', 'I often stop the clock and do nothing. Nobody believes me that it is work.', 3.2); }],
+    /* the story and the jokes: in the first quiet moment */
+    ['rent', function (o, q) { return q.cx > 15 * T && q.sec < 2; }, 6.4, function (K) { K.say('MR. SAM', 'He is quick. Somebody moved into my lamp last night. Somebody big. He pays no rent.'); }],
+    ['chair', function (o, q) { return q.in && q.sec < 2 && o.w > 0.2; }, 5.2, function (K) { K.say('MOM', 'My chair! I only wanted to sit down. Now it is going up without me!', 3); }],
+    ['stairs', function (o, q) { return q.cx > 18 * T && q.sec === 0; }, 5.4, function (K) { K.say('MR. SAM', 'NOT the stairs! I painted them this morning. We go up the clock side.'); }]
+  ];
   function TALK(o, K, sec, inside, cx, feet) {
-    if (o.look > 0) o.look--; if (cx > 11 * T && K.once('fort-look')) o.look = 260;
-    if (!inside) return; var on = K.P.onGround;
-    if (sec === 0 && cx > 25 * T && K.once('fort-in')) { K.say('MR. SAM', 'I wind her by hand. Every two hours, all night. Tonight, by foot. Kick the crank!', 3.6); K.toast(K.key('<b>KICK</b> the crank to wind the clock', '<b>X</b>: kick the crank to wind the clock'), 3800); }
-    if (sec === 0 && o.w > 0.2 && K.once('fort-chair')) { K.say('MOM', 'My chair! I only wanted to sit down. Now it is going up without me!', 3); }
-    if (sec === 0 && o.w > 0.9 && K.once('fort-steps')) K.say('MR. SAM', 'Steps of glass. The light finds them, and then they are there. Stay with the light.', 3.4);
-    if (sec === 0 && o.wound && o.w <= 0 && K.once('fort-down')) K.say('MR. SAM', 'She has run down. No clock, no light. No light, no steps. Wind her again.', 3);
-    if (sec === 1 && on && K.once('fort-1')) K.say('MR. SAM', 'This lamp shines straight ahead. The mirrors turn if you ask them. With a shoe.', 3.2);
-    if (sec === 2 && on && K.once('fort-2')) K.say('DAD', 'I took the stairs. Do not tell Sam. One shoe is red now. And I am a little... light-headed.', 3.6);
-    if (sec === 2 && o.braked && K.once('fort-moon')) K.say('KINAN', 'It is dark. And... oh! The moon has steps too!', 2.6);
-    if (sec === 2 && feet < -440 && on && K.once('fort-moon2')) K.say('MR. SAM', 'I often stop the clock and do nothing. Nobody believes me that it is work.', 3.2);
-    if (sec === 3 && on && K.once('fort-3')) K.say('MR. SAM', 'Two wheels, two lamps. Change from one to the other where they shake hands.', 3.2);
+    if (o.look > 0) o.look--;
+    if (cx > 2.6 * T && K.once('fort-hi')) o.mute = 220;   /* (his good morning is in the level's own talk) */
+    if (cx > 11 * T && K.once('fort-look')) { o.look = 260; if (!inside) SAY(o, 7.6, 5, function () { K.say('MR. SAM', 'Good evening. Look up. Red, white, red, white. What is missing?'); K.say('KINAN', 'The... light?'); }); }
+    if (inside && sec === 0 && cx > 25 * T && K.once('fort-in')) K.toast(K.key('<b>KICK</b> the crank to wind the clock', '<b>X</b>: kick the crank to wind the clock'), 3800);
+    WORDS(o, K, { sec: sec, in: inside, cx: cx, feet: feet });
   }
 
   /* ---- THE CLOCK HANDS: a lamp on a wheel that turns. Kind: it waits a little for whoever stands behind it ------------------------------------------------ */
@@ -151,7 +161,7 @@
     if (!on) { o.fresh = true; return; } var sp = [0.44, 0.56, 0.72][L], s = o.on, slow = 1, floor = K.P.onGround && K.P.y + K.P.h > FY[sec] - 3, g = sec === 0 ? 0 : 1, R = RING[g];
     if (s && s.k === 'hand') { var ahead = near180(o.turn[s.g] - s.a) * RING[s.g].dir; if (ahead > 6 && ahead < 80) slow = [0.25, 0.5, 0.85][L]; }
     /* newly wound, it begins at the lowest step; and as long as he stands on the floor it waits for him there */
-    if (sec === 0 || sec === 3) { if (o.fresh) o.turn[g] = R.from; if (floor) { var d = near180(R.from - o.turn[g]); if (Math.abs(d) < 3) slow = 0; else slow = 4; } o.turn[g] = (o.turn[g] + sp * slow) % 360; if (sec === 3) o.turn[2] = (270 - o.turn[1] + 720) % 360; }
+    if (sec === 0 || sec === 3) { if (o.fresh) o.turn[g] = R.from; if (floor) { var d = near180(R.from - o.turn[g]); if (Math.abs(d) < 5) slow = 0; else slow = 9; } o.turn[g] = (o.turn[g] + sp * slow) % 360; if (sec === 3) o.turn[2] = (270 - o.turn[1] + 720) % 360; }
     if (sec === 4) o.turn[3] = (o.turn[3] + sp * 1.6) % 360; o.fresh = false;
   }
   /* ---- THE MIRRORS on floor 1: every kick turns one by a notch. A: floor, stair, up. B: wall, stair to the hatch, up -------------------------------------------- */
@@ -277,10 +287,11 @@
   function PROPS(o, K) {
     var P = K.pen, g = K.ctx, v = K.camY - 60, z = K.camY + K.H + 60, vis = function (y) { return y > v && y < z; }, X = K.X, t = o.t; if (!K.seen(XL, XR - XL)) return;
     if (vis(FY[0])) { PAINTPOTS(P, X(43 * T), FY[0]); SIGN(P, X(42 * T + 4), FY[0]); K.person('mom', 38 * T, FY[0], {}); LIZARD(P, X(31 * T) + (o.lz || 0), FY[0], t, o, K); }
+    o.brakes.forEach(function (b) { if (vis(b.y)) LEVER(P, X(b.x), b.y + 12, o.brakeT, o.w > 0, t); });
     o.cranks.forEach(function (c) { if (vis(c.y)) CRANK(P, X(c.x), c.y, c.a, o, c, t, K); });
     /* floor 1: the lamp in the corner, two mirrors */
     if (vis(-150)) { LAMPBOX(P, X(394), -84, o.glow); MIRROR(P, X(o.mA.x), o.mA.y, FY[1], o.mirror.a % 3, 'A', o, K); MIRROR(P, X(o.mB.x), o.mB.y, -176, o.mirror.b % 3, 'B', o, K); BENCH(P, X(31 * T), FY[1]); hermit(P, X(35 * T) + Math.sin(t / 130) * 40, FY[1], t, true, 'pot', Math.cos(t / 130) > 0 ? 1 : -1); TUBE(P, X(37 * T), FY[1], K); }
-    if (vis(-400)) { K.person('dad', 33 * T, FY[2], {}); PRINTS(P, X(31 * T), FY[2]); HANGLAMP(P, X(CX), -404, o.glow, t); LEVER(P, X(o.brake.x), -400, o.brakeT, o.w > 0, t); hermit(P, X(42 * T) + Math.sin(t / 170) * 22, FY[2], t, true, 'thimble', Math.cos(t / 170) > 0 ? 1 : -1); TUBE(P, X(38 * T), FY[2], K); }
+    if (vis(-400)) { K.person('dad', 33 * T, FY[2], {}); PRINTS(P, X(31 * T), FY[2]); HANGLAMP(P, X(CX), -404, o.glow, t);  hermit(P, X(42 * T) + Math.sin(t / 170) * 22, FY[2], t, true, 'thimble', Math.cos(t / 170) > 0 ? 1 : -1); TUBE(P, X(38 * T), FY[2], K); }
     if (vis(-600)) { TUBE(P, X(30 * T), FY[3], K); hermit(P, X(38 * T) + Math.sin(t / 150) * 26, FY[3], t, true, 'shell', Math.cos(t / 150) > 0 ? 1 : -1); BOOKS(P, X(35 * T), FY[3]); }
     /* the wheels with the lamps on them */
     [[0, 26, 20], [1, 24, 18], [2, 24, 18]].forEach(function (q) { var R = RING[q[0]]; if (!vis(R.y)) return; putGear(K, R.x, R.y, q[1], q[2], o.turn[q[0]] / 360 * q[2], BRASS); var a = o.turn[q[0]] * RAD, dx = Math.sin(a) * R.rx, dy = -Math.cos(a) * R.ry, n = Math.hypot(dx, dy); LAMP(P, X(R.x) + dx / n * 12, R.y + dy / n * 12, o.glow); }); void g;
@@ -309,7 +320,7 @@
 
   /* ---- light and dark over Kinan --------------------------------------------------------------------------------------------------------------------------------- */
   function SHADE(o, K) {
-    if (!K.seen(XL, XR - XL) || o.won) return; var g = K.ctx, d = 1 - o.glow, x0 = Math.max(0, K.X(XL)), x1 = Math.min(K.W, K.X(XR)), y0 = K.camY - 700, h = 700 + K.H + 20, a = 0.12 + d * (o.sec === 4 ? 0.3 : 0.42), px = K.X(K.cx()), py = K.cy(), q = g.createRadialGradient(px, py, 26, px, py, 170); q.addColorStop(0, 'rgba(18,14,62,' + a * 0.12 + ')'); q.addColorStop(1, 'rgba(18,14,62,' + a + ')'); g.fillStyle = q; g.fillRect(x0, y0, x1 - x0, h);
+    if (!K.seen(XL, XR - XL) || o.won) return; var g = K.ctx, d = 1 - o.glow, x0 = Math.max(0, K.X(XL)), x1 = Math.min(K.W, K.X(XR)), y0 = Math.max(K.camY - 700, TOP), h = K.camY + K.H + 20 - y0, a = 0.12 + d * (o.sec === 4 ? 0.3 : 0.42), px = K.X(K.cx()), py = K.cy(), q = g.createRadialGradient(px, py, 26, px, py, 170); q.addColorStop(0, 'rgba(18,14,62,' + a * 0.12 + ')'); q.addColorStop(1, 'rgba(18,14,62,' + a + ')'); g.fillStyle = q; g.fillRect(x0, y0, x1 - x0, h);
   }
   function wedge(g, x, y, tx, ty, w0, w1, col, a) { var dx = tx - x, dy = ty - y, n = Math.hypot(dx, dy) || 1, nx = -dy / n, ny = dx / n, q = g.createLinearGradient(x, y, tx, ty); q.addColorStop(0, SEA.kit.fade(col, a)); q.addColorStop(0.55, SEA.kit.fade(col, a * 0.6)); q.addColorStop(1, SEA.kit.fade(col, a * 0.16)); g.fillStyle = q; g.beginPath(); g.moveTo(x + nx * w0, y + ny * w0); g.lineTo(tx + nx * w1, ty + ny * w1); g.lineTo(tx - nx * w1, ty - ny * w1); g.lineTo(x - nx * w0, y - ny * w0); g.closePath(); g.fill(); }
   function BEAMS(o, K, over) {
@@ -329,6 +340,8 @@
     /* what he can kick shines a little in the dark */
     o.cranks.forEach(function (q) { if (q.sec !== o.sec || o.w > 0.02) return; if (q.y < -440 && q.sec === 2 && o.t % 2 > 5) return; P.glow('#ffe9a8', X(q.x), q.y, 26 + Math.sin(o.t / 12) * 4, 0.5); if (o.t % 70 < 16) P.star('#ffffff', X(q.x) + 7, q.y - 8, o.t % 70 < 8 ? 2 : 1); });
   }
+  /* the STOP lever calls when something new lies on the floor of the lamp room and it is still light */
+  function CALL(o, K) { var b = o.boss, P = K.pen; if (o.sec !== 4 || !(o.w > 0) || b.st !== 'home' || b.item.st !== 'floor') return; var q = o.brakes[b.item.x < CX ? 1 : 2], x = K.X(q.x), y = q.y - 40 + Math.round(Math.sin(o.t / 8) * 3); P.glow('#ff9a7a', x + 8, q.y - 8, 30 + Math.sin(o.t / 9) * 5, 0.6); P.poly(INK, [x - 8, y - 8, x + 8, y - 8, x, y + 3]); P.poly('#ffd27a', [x - 6, y - 7, x + 6, y - 7, x, y + 1]); }
   /* the glass itself: only a dotted edge while nothing shines on it; gold in the lamplight, blue in the moonlight */
   function GLASS(o, K) {
     var P = K.pen, g = K.ctx; if (o.won) return; o.steps.forEach(function (s) {
@@ -358,6 +371,7 @@
     g.globalAlpha = K.ease ? o.face * o.face : o.face; g.drawImage(im, K.X(x0), y0); g.globalAlpha = 1;
   }
   /* ---- THE EVENING OUTSIDE, seen from higher and higher: the sky gets dark, the stars come, the town and the boats lie far below --------------------------------- */
+  var BLINK = function (i) { return 118 + i * 52; };   /* (when each boat answers) */
   var BOATS = [[0.16, 34, 523], [0.38, 58, 659], [0.66, 26, 784], [0.88, 70, 1047]];
   function VISTA(o, K) {
     var up = Math.max(0, -K.camY), a = Math.min(1, Math.max(0, (up - 16) / 150)); if (a <= 0) return; var g = K.ctx, W = K.W, H = K.H, y0 = K.camY, b = Math.min(1, up / 860), p = K.paper, P = K.pen, t = o.t; g.save(); g.globalAlpha = a;
@@ -377,7 +391,7 @@
     }); for (i = 0; x0 + i * cw < W; i++) g.drawImage(im, x0 + i * cw, y0 + hz - 12 + Math.round(b * 16), cw, 330);
     /* the windows of the town light up; when the big light goes round again, all of them */
     var lights = o.won ? Math.min(46, 8 + o.won / 9) : Math.floor(b * 12); for (i = 0; i < lights; i++) { var hx = 128 + (i * 37) % 410, hy = 96 + (i * 13) % 22; if (Math.abs(hx - 354) < 92 && hy > 110) hy -= 14; var X = x0 + hx, Y = y0 + hz - 12 + Math.round(b * 16) + hy + 4; if (X < -10) X += cw; P.R('#ffe08a', X + 2, Y, 2, 2); P.R('#ffe08a', X + 5, Y, 1, 2); if (!K.lite && o.won) P.glow('#ffd27a', X + 3, Y, 9, 0.5); }
-    BOATS.forEach(function (q, i) { var bx = Math.round(W * q[0] - (K.camX - 340) * 0.1), by = y0 + hz + 14 + q[1], lit = o.won > 150 + i * 90, s = 0.42 + q[1] / 150; A.sloop(P, bx, by, s, { hull: '#4a4468', sail: lit ? '#ffe9c0' : '#5a5684', stripe: '#8a5a7a' }); if (o.won > 150 + i * 90) { var k = o.won - 150 - i * 90, f = k < 90 ? (Math.floor(k / 15) % 2 ? 0.2 : 1) : 0.7; P.glow('#ffe9a8', bx + 14 * s, by - 12 * s, 26 + (k < 90 ? 16 : 0), f); P.disc('#ffffff', bx + 14 * s, by - 12 * s, 2); P.R(P.fade('#ffe9a8', 0.5 * f), bx + 8 * s, by + 4, 10, 1); P.R(P.fade('#ffe9a8', 0.4 * f), bx + 5 * s, by + 8, 16, 1); } });
+    BOATS.forEach(function (q, i) { var bx = Math.round(W * q[0] - (K.camX - 340) * 0.1), by = y0 + hz + 14 + q[1], lit = o.won > BLINK(i), s = 0.42 + q[1] / 150; A.sloop(P, bx, by, s, { hull: '#4a4468', sail: lit ? '#ffe9c0' : '#5a5684', stripe: '#8a5a7a' }); if (o.won > BLINK(i)) { var k = o.won - BLINK(i), f = k < 90 ? (Math.floor(k / 15) % 2 ? 0.2 : 1) : 0.7; P.glow('#ffe9a8', bx + 14 * s, by - 12 * s, 26 + (k < 90 ? 16 : 0), f); P.disc('#ffffff', bx + 14 * s, by - 12 * s, 2); P.R(P.fade('#ffe9a8', 0.5 * f), bx + 8 * s, by + 4, 10, 1); P.R(P.fade('#ffe9a8', 0.4 * f), bx + 5 * s, by + 8, 16, 1); } });
     /* and the big light itself, over all of it */
     if (o.won > 60) { var an = o.won / 95, sx1 = K.X(CX), sy1 = -850, cs = Math.cos(an), f2 = Math.min(1, (o.won - 60) / 50); g.globalCompositeOperation = 'lighter'; for (i = 0; i < 2; i++) { var e = i ? -cs : cs; wedge(g, sx1, sy1, sx1 + e * 900, sy1 + 70 + Math.abs(e) * 40, 10, 60 + (1 - Math.abs(e)) * 260, '#ffcf80', 0.7 * f2 * (0.35 + 0.65 * Math.abs(e))); } g.globalCompositeOperation = 'source-over'; }
     g.restore(); g.globalAlpha = 1; void p; void t;
@@ -404,10 +418,10 @@
       },
       tick: function (o, K, sec) {
         var b = o.boss, P = K.P, cx = K.cx(), feet = P.y + P.h, L = lev(K), on = o.w > 0, q = b.item, i; b.t++;
-        if (!b.on) { if (sec === 4 && P.onGround) { b.on = true; b.t = 0; o.w = Math.min(o.w, 0.12); K.say('KINAN', 'Good evening, sir! You are... sitting in the lamp.', 2.6); K.say('MR. SAM', 'His house is too small, so he took mine. Find him a bigger one. Quietly. He is shy.', 3.4); } return; }
+        if (!b.on) { if (sec === 4 && P.onGround) { b.on = true; b.t = 0; o.w = Math.min(o.w, 0.12); o.words = []; SAY(o, 10, 7, function () { K.say('KINAN', 'Good evening, sir! You are... sitting in the lamp.', 2.6); K.say('MR. SAM', 'His house is too small, so he took mine. Find him a bigger one. Quietly. He is shy.', 3.4); }); } return; }
         if (o.won) { WON(o, K, b); return; }
-        /* the beam that runs over the top, left to right: it waits for him */
-        if (b.round === 2) { var s = o.on, sp = 0.0125 * [0.8, 1, 1.3][L]; if (s && s.run != null && b.sweep > s.run + 0.25) sp *= [0.15, 0.35, 0.7][L]; if (on) b.sweep += sp; if (b.sweep > 4.6) b.sweep = -1.2; }
+        /* the beam that runs over the top, left to right: it waits for him, and it comes back at once for whoever stands on the shelf */
+        if (b.round === 2) { var s = o.on, sp = 0.0125 * [0.8, 1, 1.3][L]; if (s && s.run != null && b.sweep > s.run + 0.25) sp *= [0.15, 0.35, 0.7][L]; if (!s && P.onGround && cx < 460 && feet < FL - 70) { sp = 0; if (b.sweep > 0.3 || b.sweep < 0) { b.sweep = 0; o.steps.forEach(function (z) { if (z.run > 1) z.lit = Math.min(z.lit, 10); }); } } if (on) b.sweep += sp; if (b.sweep > 4.6) b.sweep = -1.2; }
         ITEM(o, K, b, q, feet); if (!on) b.hurry = 0;
         for (i = 0; i < b.round; i++) { var z = b.items[i]; if (z.st === 'rest') { z.x += z.vx; z.vx *= 0.9; } }
         /* him */
@@ -415,11 +429,11 @@
           b.x = HX; b.y = FL - 16; b.f = cx < HX ? -1 : 1; var close = sec === 4 && on && Math.abs(cx - HX) < 84 && feet > FL - 30 && !P.dead;
           if (b.clawT > 0) { b.clawT++; var warn = Math.round([64, 46, 38][L]); if (b.clawT === warn) { K.noise(0.1, { filter: 'lowpass', freq: 700, vol: 0.16 }); K.tone(140, 0.12, { type: 'square', vol: 0.07, slide: 70 }); if (Math.abs(cx - (HX + b.cside * 58)) < 27 && feet > FL - 14) { if (K.tough.soft) { P.vx = b.cside * 3.4; P.vy = -3; K.snd.boing(); } else K.hurt({ x: HX, y: FL - 20 }); } for (i = 0; i < 6; i++) K.part(HX + b.cside * 58 + (i - 3) * 5, FL - 2, { vx: (i - 3) * 0.3, vy: -1, g: 0.1, life: 16, size: 1, color: '#fff0d0' }); } if (b.clawT > warn + 70) b.clawT = 0; }
           else if (close) { b.clawT = 1; b.cside = cx < HX ? -1 : 1; K.pop(HX + b.cside * 30 - 4, FL - 52, '!', 40, '#ff7a6a'); K.tone(420, 0.1, { type: 'square', vol: 0.05, slide: 620 }); }
-          if (on) b.t = 0; else if (q.st === 'floor' && b.t > 76) { go(b, 'out'); b.clawT = 0; if (b.round === 0) { K.say('KINAN', 'Oh! Sorry, sir. I did not see anything.', 2.4); } K.tone(330, 0.12, { type: 'sine', vol: 0.06, slide: 440 }); } else if (q.st !== 'floor' && b.t % 260 === 120) { pop(o, K, '...', '#cfe0ff'); if (b.t > 380 && K.once('fort-peek' + b.round)) K.say('MR. SAM', 'In the dark he comes out, if there is something new to look at. Wind her and look up.', 3); }
+          if (on) b.t = 0; else if (q.st === 'floor' && b.t > 34) { go(b, 'out'); b.clawT = 0; if (b.round === 0 && K.once('fort-bare')) SAY(o, 3.2, 1.5, function () { K.say('KINAN', 'Oh! Sorry, sir. I did not see anything.', 2.4); }); K.tone(330, 0.12, { type: 'sine', vol: 0.06, slide: 440 }); } else if (q.st !== 'floor' && b.t % 260 === 120) { pop(o, K, '...', '#cfe0ff'); if (b.t > 380 && K.once('fort-peek' + b.round)) SAY(o, 6.4, 2, function () { K.say('MR. SAM', 'In the dark he comes out, if there is something new to look at. Wind her and look up.', 3); }); }
         } else if (b.st === 'out') {
-          var sd = SIDE[b.round], tx = HX + sd * OUTX; b.f = sd; b.x += sd * [1.05, 1.3, 1.5][L]; b.y += ((Math.abs(b.x - HX) > 40 ? FL : FL - 16) - b.y) * 0.25; if (b.t % 14 === 0) K.tone(180 + (b.t % 28) * 3, 0.03, { type: 'square', vol: 0.02 }); if ((tx - b.x) * sd <= 0) { b.x = tx; go(b, 'look'); }
+          var sd = SIDE[b.round], tx = HX + sd * OUTX; b.f = sd; b.x += sd * [1.3, 1.6, 1.8][L]; b.y += ((Math.abs(b.x - HX) > 40 ? FL : FL - 16) - b.y) * 0.25; if (b.t % 14 === 0) K.tone(180 + (b.t % 28) * 3, 0.03, { type: 'square', vol: 0.02 }); if ((tx - b.x) * sd <= 0) { b.x = tx; go(b, 'look'); }
         } else if (b.st === 'look') {
-          b.f = Math.floor(b.t / 90) % 2 ? -SIDE[b.round] : SIDE[b.round]; if (b.t % 150 === 30) K.pop(b.x - 2, FL - 66, '?', 44, '#cfe0ff'); if (b.t === 40 && K.once('fort-roll')) K.say('MR. SAM', 'He sees no further than his nose. Roll it to him!', 2.6); if (b.t > [900, 640, 460][L]) { go(b, 'back'); b.tries++; pop(o, K, 'BRRR...', '#cfe0ff'); }
+          b.f = Math.floor(b.t / 90) % 2 ? -SIDE[b.round] : SIDE[b.round]; if (b.t % 150 === 30) K.pop(b.x - 2, FL - 66, '?', 44, '#cfe0ff'); if (b.t === 1 && K.once('fort-roll')) SAY(o, 3.8, 8, function () { K.say('MR. SAM', 'He sees no further than his nose. Roll it to him!', 2.6); }); if (b.t > [900, 640, 460][L]) { go(b, 'back'); b.tries++; pop(o, K, 'BRRR...', '#cfe0ff'); }
         } else if (b.st === 'back') { var d = HX - b.x; b.f = d < 0 ? -1 : 1; b.x += Math.sign(d) * Math.min(2.3, Math.abs(d)); b.y += ((Math.abs(b.x - HX) > 40 ? FL : FL - 16) - b.y) * 0.3; if (Math.abs(d) < 1) { go(b, 'home'); } }
         else if (b.st === 'try') TRY(o, K, b, q);
         if ((b.st === 'out' || b.st === 'look')) {
@@ -433,16 +447,17 @@
       var room = q.x < HX ? 1 : -1, c = { x: q.x, y: q.y - q.b, kLock: q.kLock, kN: q.kN }, hit = false; if (q.st === 'shelf' || q.st === 'hang' || q.st === 'floor') { hit = K.kicked(c, q.b * 2 + 12, q.b * 2 + 14); q.kLock = c.kLock; q.kN = c.kN; }
       if (q.st === 'shelf' && hit && Math.abs(feet - q.y) < 30) { q.st = 'fall'; q.vx = room * 1.5; q.vy = -2.4; K.noise(0.08, { filter: 'bandpass', freq: 900, vol: 0.1 }); K.pop(q.x - 10, q.y - 40, 'HUP!', 34, '#fff2c0'); }
       if (q.st === 'hang') { q.v += -q.sw * 0.02; q.v *= 0.985; q.sw += q.v; if (hit) { q.n++; q.v += (K.P.face < 0 ? -1 : 1) * 0.07; BONG(K, q.n > 1 ? 247 : 196); b.shake = 26; pop(o, K, q.n > 1 ? 'GRMPF!' : '...?!', '#ffb0a0'); if (q.n >= 2) { q.st = 'fall'; q.vx = 1.2; q.vy = -1.2; } } }
-      if (q.st === 'fall') { q.vy = Math.min(7, q.vy + 0.28); q.x += q.vx; q.y += q.vy; q.a += q.vx * 0.09; if (q.x < XL + 20 || q.x > XR - 20) q.vx = -q.vx * 0.5; if (Math.abs(q.x - HX) < 50 && q.y > FL - 30) q.vx = -room * 1.4; if (q.y >= FL) { q.y = FL; if (q.vy > 2.4) { q.vy *= -0.36; q.k === 'bell' ? BONG(K, 165) : K.noise(0.16, { filter: 'bandpass', freq: q.k === 'conch' ? 500 : 1700, vol: 0.13 }); if (q.k === 'bucket') K.tone(620, 0.16, { type: 'square', vol: 0.05, slide: 300 }); K.haptic(14); } else { q.st = 'floor'; q.vy = 0; q.vx = q.k === 'bucket' ? -1.2 : 2.6; b.hurry = 11; if (K.once('fort-item' + b.round)) K.say('KINAN', ['Good evening, bucket. Now we wait for the dark.', 'That was not quiet.', 'Now THAT is a house.'][b.round], 2.2); } } }
-      if (q.st === 'floor') { q.x += q.vx; q.a += q.vx / (q.b + 2); q.vx *= 0.955; if (Math.abs(q.vx) < 0.06) q.vx = 0; var lo = q.x < HX ? XL + q.b + 2 : HX + 34 + q.b, hi = q.x < HX ? HX - 34 - q.b : XR - q.b - 2; if (q.x < lo) { q.x = lo; q.vx = Math.abs(q.vx) * 0.4; } if (q.x > hi) { q.x = hi; q.vx = -Math.abs(q.vx) * 0.4; } if (q.x < HX && q.x < XL + 48 && q.vx < 0.7 && q.vx > -0.5) q.vx = 0.8; if (q.x > HX && q.x > XR - 48 && q.vx > -0.7 && q.vx < 0.5) q.vx = -0.8;   /* (it rolls back from the wall: there is always room behind it) */ if (hit) { q.vx = (K.P.face < 0 ? -1 : 1) * q.g; K.noise(0.1, { filter: 'bandpass', freq: 700, vol: 0.1 }); if (q.k === 'bell') BONG(K, 220); K.haptic(10); } }
+      if (q.st === 'fall') { q.vy = Math.min(7, q.vy + 0.28); q.x += q.vx; q.y += q.vy; q.a += q.vx * 0.09; if (q.x < XL + 20 || q.x > XR - 20) q.vx = -q.vx * 0.5; if (Math.abs(q.x - HX) < 50 && q.y > FL - 30) q.vx = -room * 1.4; if (q.y >= FL) { q.y = FL; if (q.vy > 2.4) { q.vy *= -0.36; q.k === 'bell' ? BONG(K, 165) : K.noise(0.16, { filter: 'bandpass', freq: q.k === 'conch' ? 500 : 1700, vol: 0.13 }); if (q.k === 'bucket') K.tone(620, 0.16, { type: 'square', vol: 0.05, slide: 300 }); K.haptic(14); } else { q.st = 'floor'; q.vy = 0; q.vx = q.k === 'bucket' ? -1.2 : 2.6; b.lie = 0; if (K.once('fort-item' + b.round)) { var r = b.round; SAY(o, r ? 2.6 : 3.8, 1.5, function () { if (r === 0) K.say('KINAN', 'Good evening, bucket. And now: lights out!', 2.4); else if (r === 1) K.say('KINAN', 'That was not quiet.', 2.2); else K.say('KINAN', 'Now THAT is a house.', 2.2); }); if (!r) K.toast(K.key('He comes out in the dark: <b>KICK</b> the <b>STOP</b> lever', 'He comes out in the dark. <b>X</b>: kick the <b>STOP</b> lever'), 3200); } } } }
+      if (q.st === 'floor') { if (o.w > 0 && b.st === 'home' && ++b.lie > 420) b.hurry = 14;   /* (who does not find the STOP lever: the clock soon runs down by itself) */
+        q.x += q.vx; q.a += q.vx / (q.b + 2); q.vx *= 0.955; if (Math.abs(q.vx) < 0.06) q.vx = 0; var lo = q.x < HX ? XL + q.b + 2 : HX + 34 + q.b, hi = q.x < HX ? HX - 34 - q.b : XR - q.b - 2; if (q.x < lo) { q.x = lo; q.vx = Math.abs(q.vx) * 0.4; } if (q.x > hi) { q.x = hi; q.vx = -Math.abs(q.vx) * 0.4; } if (q.x < HX && q.x < XL + 48 && q.vx < 0.7 && q.vx > -0.5) q.vx = 0.8; if (q.x > HX && q.x > XR - 48 && q.vx > -0.7 && q.vx < 0.5) q.vx = -0.8;   /* (it rolls back from the wall: there is always room behind it) */ if (hit) { q.vx = (K.P.face < 0 ? -1 : 1) * q.g; K.noise(0.1, { filter: 'bandpass', freq: 700, vol: 0.1 }); if (q.k === 'bell') BONG(K, 220); K.haptic(10); } }
     }
     function TRY(o, K, b, q) {
       var t = b.t, r = b.round, i; if (t === 1) { K.tone(392, 0.12, { type: 'sine', vol: 0.07 }); K.tone(523, 0.16, { type: 'sine', vol: 0.07, at: 0.12 }); pop(o, K, 'OH!', '#fff2c0'); }
       if (r === 0) {
-        if (t === 60) { q.st = 'worn'; b.hat = 1; K.tone(300, 0.2, { type: 'square', vol: 0.05, slide: 180 }); } if (t === 96) pop(o, K, 'TOO SMALL', '#ffd27a'); if (t === 120) K.say('MR. SAM', 'That is not a house. That is a hat.', 2.4); if (t === 150) { pop(o, K, 'NICE HAT', '#8ff06a'); } if (t > 230) { NEXT(o, b); }
+        if (t === 60) { q.st = 'worn'; b.hat = 1; K.tone(300, 0.2, { type: 'square', vol: 0.05, slide: 180 }); } if (t === 96) pop(o, K, 'TOO SMALL', '#ffd27a'); if (t === 110) SAY(o, 3, 2, function () { K.say('MR. SAM', 'That is not a house. That is a hat.', 2.4); }); if (t === 140) { pop(o, K, 'NICE HAT', '#8ff06a'); } if (t > 190) { NEXT(o, b); }
       } else if (r === 1) {
-        if (t === 50) { q.st = 'worn'; b.shell = 'bell'; b.bx = q.x; b.x = q.x; b.dir = -1; } if (t >= 70 && t < 300) { b.x += b.dir * 2; if (b.x < HX + 62) b.dir = 1; if (b.x > XR - 26) b.dir = -1; if (t % 24 === 0) { BONG(K, [196, 220, 247][(t / 24) % 3 | 0]); K.pop(b.x - 14, FL - 62, 'BONG', 26, '#ffe08a'); } if (Math.abs(K.cx() - b.x) < 20 && K.P.y + K.P.h > FL - 34 && !(b.bump > 0)) { b.bump = 40; K.P.vx = (K.cx() < b.x ? -1 : 1) * 3; K.P.vy = -4; K.snd.boing(); } if (b.bump > 0) b.bump--; }
-        if (t === 130) K.say('KINAN', 'Too big! And too loud!', 2); if (t === 300) { b.shell = null; q.st = 'rest'; q.x = b.x; q.vx = 2; BONG(K, 131); pop(o, K, 'TOO BIG', '#ffd27a'); } if (t === 330) K.say('MR. SAM', 'I hear nothing now. That is all right. I am seventy-four, I have heard most of it.', 3); if (t > 370) NEXT(o, b);
+        if (t === 50) { q.st = 'worn'; b.shell = 'bell'; b.bx = q.x; b.x = q.x; b.dir = -1; } if (t >= 70 && t < 240) { b.x += b.dir * 2; if (b.x < HX + 62) b.dir = 1; if (b.x > XR - 26) b.dir = -1; if (t % 24 === 0) { BONG(K, [196, 220, 247][(t / 24) % 3 | 0]); K.pop(b.x - 14, FL - 62, 'BONG', 26, '#ffe08a'); } if (Math.abs(K.cx() - b.x) < 20 && K.P.y + K.P.h > FL - 34 && !(b.bump > 0)) { b.bump = 40; K.P.vx = (K.cx() < b.x ? -1 : 1) * 3; K.P.vy = -4; K.snd.boing(); } if (b.bump > 0) b.bump--; }
+        if (t === 120) SAY(o, 2.6, 1.5, function () { K.say('KINAN', 'Too big! And too loud!', 2); }); if (t === 240) { b.shell = null; q.st = 'rest'; q.x = b.x; q.vx = 2; BONG(K, 131); pop(o, K, 'TOO BIG', '#ffd27a'); } if (t === 252) SAY(o, 6, 4, function () { K.say('MR. SAM', 'I hear nothing now. That is all right. I am seventy-four, I have heard most of it.', 3); }); if (t > 270) NEXT(o, b);
       } else {
         if (t === 50) { b.x = q.x; q.st = 'worn'; b.shell = 'conch'; for (i = 0; i < 3; i++) K.tone(260 + i * 60, 0.1, { type: 'sine', vol: 0.06, at: i * 0.14 }); } if (t === 110) { [523, 659, 784, 1047, 1319].forEach(function (f, j) { K.tone(f, 0.4, { type: 'sine', vol: 0.07, at: j * 0.09 }); }); K.sparks(b.x, FL - 40, 30, ['#ffb0d0', '#fff2c0', '#ffffff']); pop(o, K, 'JUST RIGHT!', '#ffb0d0'); K.candles(10, b.x, FL - 60); } if (t > 140) { o.won = 1; o.w = 1; b.st = 'happy'; b.t = 0; K.haptic(30); }
       }
@@ -450,12 +465,13 @@
     function NEXT(o, b) { b.round++; b.item = b.items[b.round]; b.st = 'back'; b.t = 0; b.hurry = 0; b.sweep = -1; }
     /* the light goes out over the sea, and four boats blink back */
     function WON(o, K, b) {
-      var w = ++o.won; if (w === 40) K.say('MR. SAM', 'And... there she goes.', 2); if (w === 62) { [131, 196, 262, 392].forEach(function (f, i) { K.tone(f, 1.6, { type: 'triangle', vol: 0.06, at: i * 0.05 }); }); K.noise(0.8, { filter: 'lowpass', freq: 500, vol: 0.08 }); }
-      BOATS.forEach(function (q, i) { if (w === 151 + i * 90) { [0, 0.25, 0.5].forEach(function (a) { K.tone(q[2], 0.2, { type: 'sine', vol: 0.08, at: a }); }); K.tone(q[2] / 2, 0.7, { type: 'sine', vol: 0.04 }); } });
-      if (w === 170) K.say('KINAN', 'A boat! It blinked! It blinked back!', 2.2); if (w === 330) K.say('MR. SAM', 'They do that. It means good evening.', 2.4);
-      if (w === 520) { for (var c = 46; c <= 47; c++) K.wall(c, -51, -49, false); b.open = true; K.tone(330, 0.3, { type: 'triangle', vol: 0.06, slide: 660 }); K.toast('The door to the gallery is open', 1800); }
-      if (K.cx() > 48 * T && K.once('fort-mom')) K.say('MOM', 'I climbed all this way to sit down. And he got there first. He has TEN legs. What does he need a chair for?', 4);
-      if (K.cx() > 52 * T && K.once('fort-end')) K.say('KINAN', 'Good evening, sea.', 2);
+      var w = ++o.won; if (w === 1) o.words = []; if (w === 40) SAY(o, 2.6, 2, function () { K.say('MR. SAM', 'And... there she goes.', 2); }); if (w === 62) { [131, 196, 262, 392].forEach(function (f, i) { K.tone(f, 1.6, { type: 'triangle', vol: 0.06, at: i * 0.05 }); }); K.noise(0.8, { filter: 'lowpass', freq: 500, vol: 0.08 }); }
+      BOATS.forEach(function (q, i) { if (w === BLINK(i) + 1) { [0, 0.25, 0.5].forEach(function (a) { K.tone(q[2], 0.2, { type: 'sine', vol: 0.08, at: a }); }); K.tone(q[2] / 2, 0.7, { type: 'sine', vol: 0.04 }); } });
+      /* the door opens before the last boat has answered: from the gallery they are nicer still */
+      if (w === 220) { for (var c = 46; c <= 47; c++) K.wall(c, -51, -49, false); b.open = true; K.tone(330, 0.3, { type: 'triangle', vol: 0.06, slide: 660 }); K.pop(45 * T - 20, FL - 62, 'THE DOOR!', 70, '#ffe08a'); }
+      if (w === 130) SAY(o, 6, 5, function () { K.say('KINAN', 'A boat! It blinked! It blinked back!', 2.2); K.say('MR. SAM', 'They do that. It means good evening.', 2.4); });
+      if (K.cx() > 48 * T && K.once('fort-mom')) SAY(o, 7.6, 9, function () { K.say('MOM', 'I climbed all this way to sit down. And he got there first. He has TEN legs. What does he need a chair for?', 4); });
+      if (K.cx() > 52 * T && K.once('fort-end')) SAY(o, 2.4, 10, function () { K.say('KINAN', 'Good evening, sea.', 2); });
     }
 
     /* ---- him, painted ---- */
@@ -558,5 +574,10 @@
     });
     K.ctx.drawImage(im, K.X(x0), 160); var P = K.pen, t = o.t; ['cup', 'pot', 'shell', 'thimble', 'shell'].forEach(function (h, i) { var a = t / 150 + i * 1.3; hermit(P, K.X(34 * T + i * 15) + Math.sin(a) * 9, 222, t + i * 7, Math.abs(Math.cos(a)) > 0.3, h, Math.cos(a) > 0 ? 1 : -1); });
   }
-  SEA.place(304, null, function (scene, A) { scene.floor = { dry: '#4a3a5c', wet: '#e6dccc' }; return scene; void A; });
+  SEA.place(304, null, function (scene, A) {
+    scene.floor = { dry: '#4a3a5c', wet: '#e6dccc' };
+    /* the evening clouds: none touches the picture's top row (held upright the original look draws that row on up to the top of the screen) */
+    scene.layers.forEach(function (q) { if (q.drift) q.paint = function (P, w) { var r = P.rnd(3); for (var i = 0; i < 6; i++) { var x = i * w / 6 + r(40), y = r(-90, 26); A.cloud(P, x, y < -14 ? y : 32 + (y + 14) * 0.3, 46 + r(56), '#ffd0c0'); } }; });
+    return scene;
+  });
 })();
