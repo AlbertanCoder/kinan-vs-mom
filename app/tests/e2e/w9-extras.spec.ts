@@ -19,6 +19,7 @@ const ANNIE = 'kinan-remaster-annie-v1';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const HTML = readFileSync(`${ROOT}index.html`, 'utf8');
 const RELEASED = Number(/const OW_RELEASED = (\d+);/.exec(HTML)![1]);
+const worldsUpTo = (n: number): number => n - (n >= 12 ? 1 : 0);   /* 2026-12-26: there is no World 12 (World 11 flies on to World 13), so the title counts one less */
 const STORY = (() => {
   const c: Record<string, unknown> = {}; c.self = c;
   new Function('self', readFileSync(`${ROOT}audio/lines/lines.js`, 'utf8'))(c);
@@ -66,21 +67,21 @@ test.describe('D · the title counts the released worlds', () => {
     await page.goto(DEV_URL);
     await ready(page);
     expect(RELEASED).toBe(15);   /* 2026-11-12: Season 2 (Worlds 12-15) is released (it was 11; 2026-10-30, v54: 11, it was 10) */
-    await expect(page.locator('#saveNote')).toHaveText(`${RELEASED} worlds · 1 birthday · 4 cats · 2 dogs`);
+    await expect(page.locator('#saveNote')).toHaveText(`${worldsUpTo(RELEASED)} worlds · 1 birthday · 4 cats · 2 dogs`);
     await expect(page.locator('#startBtn b')).toHaveText('PLAY · START');
     await expect(page.locator('h1.title .t2')).toHaveText('Birthday Remaster');
     await expect(page.locator('.titleeye')).toHaveText(/^(A birthday game from Shad · Saskatoon, Saskatchewan|A Christmas present from Shad)$/);
     /* a release (a later build's OW_RELEASED, here a test's owRelease) changes it without a reload */
-    expect(await page.evaluate(() => (window as unknown as Win).__k11.owRelease(12))).toBe(12);   /* the next release (it was 11 while 10 were out) */
+    expect(await page.evaluate(() => (window as unknown as Win).__k11.owRelease(13))).toBe(13);
     await expect(page.locator('#saveNote')).toHaveText('12 worlds · 1 birthday · 4 cats · 2 dogs');
     expect(await page.evaluate(() => (window as unknown as Win).__k11.owRelease(1))).toBe(1);
     await expect(page.locator('#saveNote')).toHaveText('1 world · 1 birthday · 4 cats · 2 dogs');
     expect(await page.evaluate((n) => (window as unknown as Win).__k11.owRelease(n), RELEASED)).toBe(RELEASED);
-    await expect(page.locator('#saveNote')).toHaveText(`${RELEASED} worlds · 1 birthday · 4 cats · 2 dogs`);
+    await expect(page.locator('#saveNote')).toHaveText(`${worldsUpTo(RELEASED)} worlds · 1 birthday · 4 cats · 2 dogs`);
     /* the same after a reload, and no fixed "12 worlds" anywhere on the title */
     await page.reload();
     await ready(page);
-    await expect(page.locator('#saveNote')).toHaveText(`${RELEASED} worlds · 1 birthday · 4 cats · 2 dogs`);
+    await expect(page.locator('#saveNote')).toHaveText(`${worldsUpTo(RELEASED)} worlds · 1 birthday · 4 cats · 2 dogs`);
     expect(await page.locator('#screen').innerText()).not.toContain('12 worlds');
     expect(errors).toEqual([]);
   });

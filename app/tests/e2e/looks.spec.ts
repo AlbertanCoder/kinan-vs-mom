@@ -78,10 +78,10 @@ test('a painting that fails in the middle of a level gives the original look bac
   await play(page, '1-2'); await expect.poll(() => now(page)).toBe('1-2'); expect(errors).toEqual([]);
 });
 
-test('every level of the 15 worlds is drawn in the new look, along its whole length', async ({ page }) => {
+test('every level of the 14 worlds is drawn in the new look, along its whole length', async ({ page }) => {
   test.setTimeout(600_000); const errors = await open(page, '&look=1');
   const ids = await page.evaluate(() => ((window as unknown as { KinanLevels: { list: () => (string | { id: string })[] } }).KinanLevels.list()).map((q) => (typeof q === 'string' ? q : q.id)).filter((i) => /^\d+-/.test(i)));
-  expect(ids.length).toBe(165); const none: string[] = [];
+  expect(ids.length).toBe(154); const none: string[] = [];
   for (const id of ids) { await play(page, id); try { await expect.poll(() => now(page), { timeout: 3000 }).toBe(id); } catch { none.push(id); continue; }
     await page.evaluate(() => { const k = (window as unknown as Win & { __k11: K11 & { teleport: (x: number) => void; drawOnce: () => number } }).__k11, w = k.petWorld().L.w * 16; k.godMode(true); for (let i = 0; i < 5; i++) { k.teleport(40 + (w - 120) * i / 4); k.storyStop(); k.step(2); k.drawOnce(); } }); if ((await now(page)) !== id) none.push(id + ' failed while drawing'); }
   expect(none).toEqual([]); expect(errors).toEqual([]);
