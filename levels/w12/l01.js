@@ -69,7 +69,7 @@
       things: THINGS(),
       toys: [
         ['nassau-chair', { at: [7, 11], from: 10, to: 46, end: 381 }],
-        ['nassau-finds', { at: [52, 254], list: [['goggles', 62, 4, 'They fit! Now look at everything. That is my street, just wetter.'], ['lunch', 192, 13, 'You found it! Guava duff. Half of it is yours. AFTER the swimming.'], ['lantern', 254, 13, 'My lantern! It still shines. My grandmother makes things properly.']], tell: 379 }],
+        ['nassau-finds', { at: [52, 254], list: /* ZOE says */ [['goggles', 62, 4, 'They fit! Now look at everything. That is my street, just wetter.'], ['lunch', 192, 13, 'You found it! Guava duff. Half of it is yours. AFTER the swimming.'], ['lantern', 254, 13, 'My lantern! It still shines. My grandmother makes things properly.']], tell: 379 }],
         ['nassau-bells', { at: [283, 318], bells: [[285, 3], [297, 9], [309, 3]], gate: [315, 316, -2, 11] }],
         ['nassau-turtle', { at: [324, 352], start: [325, 6], until: 353 }]
       ]
@@ -215,7 +215,7 @@
       });
       if (o.hint < 1 && K.cx() > 51 * 16) { o.hint = 1; K.toast(K.key('Hold <b>▼</b> to dive. <b>JUMP</b> brings you up and out', 'Hold <b>↓</b> to dive. <b>SPACE</b> brings you up and out'), 3600); }
       if (o.hint < 2 && K.cx() > 181 * 16) { o.hint = 2; K.toast(K.key('<b>KICK</b> under water: the dolphin kick. It goes where you hold', '<b>X</b> under water: the dolphin kick. It goes where you hold'), 3600); }
-      if (!o.told && K.cx() > o.tell) { o.told = true; K.say('ZOE', o.n === 3 ? 'Goggles, lunch, lantern. All three! You are nearly as good as me. Nearly.' : o.n ? 'Good morning again! You found ' + (o.n === 1 ? 'one' : 'two') + ' of my three things. The sea can keep the rest until tomorrow.' : 'You swam right past my things! Never mind. The sea will look after them.', 3.6); }
+      if (!o.told && K.cx() > o.tell) { o.told = true; K.say('ZOE', o.n === 3 ? 'Goggles, lunch, lantern. All three! You are nearly as good as me. Nearly.' : o.n === 2 ? 'Good morning again! You found two of my three things. The sea can keep the rest until tomorrow.' : o.n ? 'Good morning again! You found one of my three things. The sea can keep the rest until tomorrow.' : 'You swam right past my things! Never mind. The sea will look after them.', 3.6); }
     },
     below: function (o, K) { return o.list.some(function (q) { return !q.got && Math.abs(q.x - K.cx()) < 60 && q.y > K.cy() + 20; }); },
     mid: function (o, K) { o.list.forEach(function (q, i) { if (!K.seen(q.x)) return; var up = q.got ? Math.min(26, q.got * 1.2) : Math.sin(K.t / 24 + i) * 2; if (q.got > 46) return; if (!q.got) K.pen.glow('#fff6c8', K.X(q.x), q.y, 22 + Math.sin(K.t / 15) * 3, 0.28); DRAW[q.k](K.pen, K.X(q.x), Math.round(q.y - up), K.t); if (!q.got && K.t % 90 < 18) K.pen.star('#ffffff', K.X(q.x) + 8, Math.round(q.y - 8), K.t % 90 < 9 ? 1 : 2); }); },

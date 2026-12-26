@@ -100,6 +100,17 @@ for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^w1[2-9
   for (const f of fs.readdirSync(path.join(root, 'levels', 'xmas'))) { const defs = [], c = { self: {}, window: {} }; c.self.KinanLevels = c.window.KinanLevels = c.KinanLevels = { add: (d) => defs.push(d), register: (d) => defs.push(d) }; vm.createContext(c); vm.runInContext(fs.readFileSync(path.join(root, 'levels', 'xmas', f), 'utf8'), c);
     for (const d of defs) for (const a of d.areas || [d]) for (const t of a.cast || []) if (t[3] && t[3].bark && SAYS[t[2]]) add(SAYS[t[2]], t[3].bark, 'shout ' + d.id); }
   for (const n of ['XPRESENT', 'XPRESENT2', 'XPRESENTF', 'XPRESENT3', 'XLAST']) { const q = new RegExp('const ' + n + ' = (\\[[\\s\\S]*?\\n\\]);').exec(html); for (const s of vm.runInContext(q[1], vm.createContext({}))) add(s.who, s.voice || (s.card ? 'Merry Christmas, bud! Love, your big bro.' : s.say), 'present ' + n); } }
+/* 6. World 12: what the islanders and the family say from inside a level's toys (docs/BAHAMAS-KIT.md): K.say('WHO', 'words', ...), 'WHO', 'words' in a list,
+   several lines to choose from (K.say('WHO', a ? 'one' : 'two', ...) or ['one', 'two'][n]), and lists marked with WHO says in a comment. A line put together
+   from pieces with + cannot have a voice: the tool names it, so that it can be written without */
+{ const WHO = '(KINAN|MOM|DAD|ZOE|DR\\. NIA|DESMOND|MR\\. SAM|CAPTAIN RUTH|WARDEN GRACE|GLITCHY|ANNIE|SHAD|CHENOA)', LIT = /'((?:[^'\\]|\\.)*)'|"([^"\\]*)"/g, un = (m) => (m[1] !== undefined ? m[1].replace(/\\'/g, "'") : m[2]);
+  /* the text from i up to the bracket or comma that ends it, strings skipped */
+  const upTo = (s, i, stop) => { let d = 0, q = ''; for (let k = i; k < s.length; k++) { const c = s[k]; if (q) { if (c === '\\') k++; else if (c === q) q = ''; continue; } if (c === "'" || c === '"') { q = c; continue; } if (d === 0 && stop.includes(c)) return s.slice(i, k); if ('([{'.includes(c)) d++; else if (')]}'.includes(c)) { d--; if (d < 0) return s.slice(i, k); } } return s.slice(i); };
+  const dir = path.join(root, 'levels', 'w12'); for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.js')) : []) {
+    const s = fs.readFileSync(path.join(dir, f), 'utf8'), at = 'sea ' + f;
+    for (const m of s.matchAll(new RegExp("'" + WHO + "',\\s*", 'g'))) { const e = upTo(s, m.index + m[0].length, ','); if (/^\s*(['"\[]|[\w.]+[^,]*\?)/.test(e)) for (const q of e.matchAll(LIT)) { const t = un(q), left = e.slice(0, q.index).trim().slice(-1), right = e.slice(q.index + q[0].length).trim()[0]; if (!/[a-z]{2}/i.test(t) || /^\w+$/.test(t) && e.length > t.length + 2) continue; if (left === '+' || right === '+') { console.log('MADE OF PIECES, no voice:', at, m[1], e.slice(0, 120)); continue; } add(m[1], t, at, false); } }
+    for (const m of s.matchAll(new RegExp('/\\* ' + WHO + ' says \\*/\\s*\\[', 'g'))) for (const q of upTo(s, m.index + m[0].length, ']').matchAll(LIT)) if (/ /.test(un(q))) add(m[1], un(q), at, false);
+  } }
 const list = [...lines.values()];
 fs.writeFileSync(out, JSON.stringify(list, null, 1));
 const by = {}; for (const l of list) by[l.who] = (by[l.who] || 0) + 1;

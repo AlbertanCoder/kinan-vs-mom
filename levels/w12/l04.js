@@ -241,7 +241,7 @@
   ];
   /* the flock near him: how far from him in dances 1 and 4 / 3, and in the wave (a seat is 36 dots) ; up: a little further away */
   var SEATS = [[62, 5, 0, 3], [-34, -1, 0, 0], [-62, -2, 0, 1], [98, 1, 0, 2], [-92, -3, 0, 0], [130, 2, 0, 1], [-48, -1.5, 9, 2], [-122, -4, 0, 1], [82, 3, 9, 0], [162, 4, 0, 2], [-78, -2.5, 9, 1], [116, -3.5, 9, 0]];
-  var LOOKS = ['That is The Look. I got it every day for a year.', 'They are not angry. They are just very, very surprised.', 'Do not worry. They forget everything. It is a small head.'];
+  var LOOKS = /* WARDEN GRACE says */ ['That is The Look. I got it every day for a year.', 'They are not angry. They are just very, very surprised.', 'Do not worry. They forget everything. It is a small head.'];
   var hz = function (n) { return 440 * Math.pow(2, (n - 69) / 12); }, NOTE = { R: 65, U: 72, D: 60, J: 69, K: 53 }, CHORD = [[53, 57, 60], [58, 62, 65], [60, 64, 67], [53, 57, 60]];
 
   SEA.toy('inagua-dance', {
