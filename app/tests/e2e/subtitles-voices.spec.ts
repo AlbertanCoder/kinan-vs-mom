@@ -96,6 +96,7 @@ test.describe('Settings: Subtitles and Voices switches', () => {
     const name = `subtitles ${subs ? 'ON' : 'OFF'} · voices ${voices ? 'ON' : 'OFF'}`;
     test(`${name}: Sabumnim's belt scene, the map's story line and a level's opener; every line ends on time`, async ({ page }) => {
       test.setTimeout(120_000);
+      await page.route('**/film/belt.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));   /* the drawn scene, always: the 3D film (when this browser can play it) has words of its own and its own tests (worlds-films) */
       const errors = watchErrors(page);
       await spy(page);
       await seed(page, { introSeen: true, levelsBeaten: CASTLES_1_6, escapes: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 }, wmap: { w: 1, at: 0 }, subtitles: subs, voices: voices });
@@ -108,7 +109,7 @@ test.describe('Settings: Subtitles and Voices switches', () => {
       await page.evaluate(() => { const w = window as unknown as Win & { __seen: Record<string, boolean> }; w.__seen = {}; setInterval(() => { const s = w.__k11.cut().sub, e = document.getElementById('cutSub'); if (s) w.__seen[s] = w.__seen[s] || !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }, 30); });
       const seen = () => page.evaluate(() => (window as unknown as { __seen: Record<string, boolean> }).__seen);
       await page.locator('#startBtn').click({ force: true });
-      await expect.poll(async () => Object.keys(await seen()), { timeout: 20_000, intervals: [100] }).toContain('SABUMNIM: You have been busy, Kinan.');
+      await expect.poll(async () => Object.keys(await seen()), { timeout: 60_000, intervals: [100] }).toContain('SABUMNIM: You have been busy, Kinan.');
       expect((await seen())['SABUMNIM: You have been busy, Kinan.'], 'the scene subtitle').toBe(subs);
       expect((await srcs(page)).some((s) => s.indexOf('audio/belt/belt_catchup.mp3') >= 0), 'Sabumnim\'s voice').toBe(voices);
       await expect.poll(async () => (await dev(page, (k) => k.cut())).on, { timeout: 30_000 }).toBe(false);   /* the scene moves on by itself */

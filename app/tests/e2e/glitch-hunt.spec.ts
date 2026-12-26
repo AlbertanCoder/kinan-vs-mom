@@ -176,7 +176,7 @@ function watchRun(o: RunOpts): RunOut {
         }
       }
       const key = `${b.x}|${b.y}|${b.state}|${b.phase}|${b.hp}`;
-      if (key === lastKey) { if (++sameN === 300) fail(`${o.id} boss (${a.kind}) froze for 5 s in "${b.state}"`); } else { sameN = 0; lastKey = key; }
+      if (key === lastKey) { if (++sameN === (b.state === 'intro' ? 1600 : 300)) fail(`${o.id} boss (${a.kind}) froze for ${b.state === 'intro' ? 27 : 5} s in "${b.state}"`); }   /* (intro: he stands and says his opening words, 25 seconds at the very most, one box after the other: arenaOpening, 2026-12-25) */ else { sameN = 0; lastKey = key; }
       if (b.hp !== lastHp) { lastHp = b.hp; hpT = 0; if (!phases.includes(b.phase)) phases.push(b.phase); } else if (++hpT === 7200) fail(`${o.id} boss (${a.kind}) stuck: no hit and no new phase for 2 minutes of bot play (state "${b.state}", phase ${b.phase})`);
       for (const e of a.log) {
         if (seenLog.has(e)) continue;

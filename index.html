@@ -50739,6 +50739,7 @@ window.__k11 = window.__k11DevOnly() ? {
       snatch: !!L.snatch, snatched: L.snatched || 0, gotBack: L.gotBack || 0 };
   },
   auto: (n, opts) => {
+    if (glitchyOffer && opts && opts.run) answerGlitchy(false);   /* (the test's runner fell five times: "No thanks", or the game would wait for his answer for ever) */
     const holdRun = !!(opts && opts.run);   /* { run: true } holds RUN (the §1.1 RUN_MAX gaps need it) */
     for (let k = 0; k < n; k++) {
       if (L && L.arena && arenaLive()) { input.fireHeld = false; arenaBotInput(); update(1 / 60); continue; }   /* B1: a boss fight plays itself */
