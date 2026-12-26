@@ -165,10 +165,10 @@ test('the place he is shown does not flicker: it waits a third of a second, and 
 
 test('on Normal the drivers ahead of him ease off and are themselves again once he is past; not on Easy, Hard or in the first seconds', async ({ page }) => {
   await open(page, { kartLevel: 'normal' });
-  const soft = (level: string) => page.evaluate((lvl) => { const D = (window as Any).__kd, K = D.K; K.menu(); (document.querySelector('#kRace') as HTMLElement).click(); (document.querySelector(`.kartlvl[data-lvl="${lvl}"]`) as HTMLElement).click(); D.seed(4); K.cpuRace('kinan', 0, false);
-    /* he stands still for ten seconds, and then he is far in front */
-    D.X.step(240 + 400, {}); const early = K.soft(); D.X.step(700, {}); const late = K.soft(); K.tweak(0, { prog: 9000 }); D.X.step(1000, {}); return [early, late, K.soft()]; }, level);
-  const n = await soft('normal'); expect(n[0]).toBe(0); expect(n[1]).toBeGreaterThan(0.15); expect(n[1]).toBeLessThanOrEqual(0.3); expect(n[2]).toBe(0); expect(await soft('hard')).toEqual([0, 0, 0]); expect(await soft('easy')).toEqual([0, 0, 0]);
+  const soft = (level: string) => page.evaluate((lvl) => { const D = (window as Any).__kd, K = D.K; K.menu(); (document.querySelector('#kRace') as HTMLElement).click(); (document.querySelector(`.kartlvl[data-lvl="${lvl}"]`) as HTMLElement).click(); D.seed(4); K.cpuRace('kinan', 0, false); const none: number[] = [];
+    /* he stays behind for ten seconds (without steering nobody waits for him), and then he is far in front */
+    D.X.step(240 + 400, { left: true }); const early = K.soft(); D.X.step(700, { left: false, right: false }); none.push(K.soft()); for (let i = 0; i < 700; i++) D.X.step(1, { left: i % 40 < 20, right: i % 40 >= 20 }); const late = K.soft(); K.tweak(0, { prog: 9000 }); D.X.step(1000, { left: false, right: false }); return [early, late, K.soft(), none[0]]; }, level);
+  const n = await soft('normal'); expect(n[0]).toBe(0); expect(n[1]).toBeGreaterThan(0.15); expect(n[1]).toBeLessThanOrEqual(0.3); expect(n[2]).toBe(0); expect(n[3], 'he does not steer').toBeLessThan(0.1); expect(await soft('hard')).toEqual([0, 0, 0, 0]); expect(await soft('easy')).toEqual([0, 0, 0, 0]);
 });
 
 test('Normal is a step and not a wall: a middling driver who drifts now and then can win, a good one mostly does', async ({ page }) => {

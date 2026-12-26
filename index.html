@@ -47646,6 +47646,7 @@ function kartStep(k) {
   if (k.z > 0) turn *= k.air || k.slamT ? 0.7 : 0.45;   /* a hop only leans him into the bend: it used to turn him 28 degrees before the drift had even begun */
   if (k.spinT > 0) turn = 0;
   if (ice) turn *= 0.6;
+  if (steer && !k.cpu) k.steerT = K.t;
   let help = 0; if (k.assist && !k.spinT && k.v > 0.5 && k.z <= 0) { help = kartHelp(k, steer, turn); turn += help; }
   k.helpA = (k.helpA || 0) * 0.85 + 0.15 * Math.min(1, Math.abs(help) / KART_HELP[kartLvl()].max);
   k.a = kAng(k.a + turn * (k.v < 0 ? -1 : 1));
@@ -47746,10 +47747,11 @@ function kartFinish(k) {
 const KART_CPU = { easy: { drift: 0, spark: 0, eyes: 0.2, line: 0.2, trick: 0.2, cut: 0.15 }, normal: { drift: 0.4, spark: 156, eyes: 0.5, line: 0.35, trick: 0.45, cut: 0.25 }, hard: { drift: 0.9, spark: 156, eyes: 0.75, line: 0.45, trick: 0.8, cut: 0.4 } };
 /* ON NORMAL whoever is ahead of him eases off, slowly and more the farther ahead he is, and is himself again once he has been passed (k.soft: how much slower, at most KART_EASE.by);
    and with him far in front they come back a little quicker (back). (2026-12-26: a decent driver won 37 races of 42 on Easy and none of 42 on Normal, seven seconds behind. Holding them
-   back by the distance alone did not help: they stayed just in front of him. Now, in 72 races each: the decent one wins 20, a good one 52.) from: not in the first seconds, when he starts from the last place. Easy, Hard and online are as they were */
+   back by the distance alone did not help: they stayed just in front of him. Now, in 72 races each: the decent one wins 20, a good one 52.) from: not in the first seconds, when he starts from the last place.
+   Only for somebody who steers (in the last four seconds): with it GAS alone won one race of six. Easy, Hard and online are as they were */
 function kartEase(K, me) {
-  if (!me || me.done || K.online || K.state !== 'race' || K.raceT < KART_EASE.from || kartLvl() !== 'normal') return; const E = KART_EASE;
-  for (const k of K.karts) { if (!k.cpu) continue; const d = k.prog - me.prog; if (d > E.far) k.soft = Math.min(E.by, (k.soft || 0) + E.by / E.up * Math.min(1, d / 900)); else if (d < 0 && k.soft) k.soft = Math.max(0, k.soft - E.by / E.down); }
+  if (!me || me.done || K.online || K.state !== 'race' || K.raceT < KART_EASE.from || kartLvl() !== 'normal') return; const E = KART_EASE, on = K.t - (me.steerT || -1e9) < 240;
+  for (const k of K.karts) { if (!k.cpu) continue; const d = k.prog - me.prog; if (on && d > E.far) k.soft = Math.min(E.by, (k.soft || 0) + E.by / E.up * Math.min(1, d / 900)); else if ((!on || d < 0) && k.soft) k.soft = Math.max(0, k.soft - E.by / E.down); }
 }
 /* where to steer to get round things: out of nine places across the road, the one nearest to where it wants to be that is free */
 function kartDodge(k, want, q) {
