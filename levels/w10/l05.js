@@ -41,6 +41,12 @@
    Jokes: Dad on butterflies (moth-ematics), Mom laughs; Annie's Punjabi ("Chalo!",
      "Shabash!").
    ENGINE REQUESTS: none.
+   THE TEST (2026-12-25): THE TIRED BUTTERFLIES (S9, 233-247): over the
+     last pond, 12 wide, four big butterflies. Two are wide awake (bright,
+     wings going) and carry him; two are tired (grey, wings folded, z z z)
+     and sink as soon as he stands on one, and they sit just where a long
+     jump without looking comes down: a short hop to the near one, then up
+     to the high one. A flag right before it (c232).
    ============================================================ */
 (function () {
   const H = [], C = [];
@@ -73,8 +79,8 @@
   at(182); flat(192, 14);        /*     182-195 the checkpoint (c184) before the test */
   at(196); gap(5);               /* S8  196-200 a 5 pond: swarm B7 (act 3) */
   at(201); flat(192, 34);        /*     201-234 THE FOURTH LEAF (c203-204), THE HIGH SWARM over c212-222, the far canopy ledge (c224-226), cracked boards c228-230 */
-  at(235); gap(5);               /* S9  235-239 a 5 pond: swarm B8 */
-  at(240); flat(192, 30);        /* S10 240-269 the last glass shed (c248-252), the gift row, the goal */
+  at(235); gap(12);              /* S9  235-246 a 12 pond: THE TIRED BUTTERFLIES (the level's one real test) */
+  at(247); flat(192, 23);        /* S10 247-269 the last glass shed (c248-252), the gift row, the goal */
 
   /* ---- candles ---- */
   gl(3, 12); arc(13, 17, 11, 3); gl(18, 22); C.push([26, 5], [28, 3], [30, 2], [31, 3], [33, 3], [34, 5], [35, 8]); gl(37, 43); arc(44, 48, 11, 3);   /* S1-S2: over the first pond, the first leaf's arc (the heart is at 32,3) */
@@ -83,8 +89,8 @@
   gl(122, 123); row(124, 128, 8); C.push([125, 11], [126, 11], [127, 11]); gl(129, 139); C.push([140, 13], [141, 13], [142, 13]); gl(143, 143); arc(144, 149, 11, 3);   /* S6 */
   gl(150, 155); bounce(156); gl(168, 177); arc(178, 182, 11, 2);                                                    /* S7: the third leaf */
   gl(183, 194); arc(195, 201, 11, 4); gl(202, 202); C.push([205, 5], [207, 3], [209, 2]); row(212, 222, 5, 2); C.push([224, 5], [226, 5]);   /* S8-S9: the fourth leaf, over the high swarm */
-  gl(213, 227); C.push([228, 13], [229, 13], [230, 13]); gl(231, 233); arc(234, 240, 11, 4);                        /* S9 */
-  gl(241, 247); row(248, 252, 8); C.push([249, 11], [250, 11], [251, 11]); gl(253, 254); gl(255, 259, 2); gl(260, 265);   /* S10 */
+  gl(213, 227); C.push([228, 13], [229, 13], [230, 13]); gl(231, 233); C.push([234, 10], [237, 8], [238, 8], [241, 6], [243, 6], [244, 6], [246, 6]);                        /* S9 */
+  gl(247, 247); row(248, 252, 8); C.push([249, 11], [250, 11], [251, 11]); gl(253, 254); gl(255, 259, 2); gl(260, 265);   /* S10 */
 
   KinanLevels.register({
     id: '10-5', world: 10, slot: 5, kind: 'level',
@@ -95,7 +101,7 @@
     rollers: [
       [14, 16, 12, 2, 0.35, 'butterflies'], [45, 47, 12, 2, 0.4, 'butterflies'], [94, 96, 12, 2, 0.45, 'butterflies'],
       [117, 120, 12, 2, 0.5, 'butterflies'], [145, 148, 12, 2, 0.5, 'butterflies'], [179, 181, 12, 2, 0.5, 'butterflies'],
-      [196, 200, 12, 3, 0.6, 'butterflies'], [235, 239, 12, 3, 0.6, 'butterflies'],
+      [196, 200, 12, 3, 0.6, 'butterflies'],
       [212, 222, 6, 3, 0.5, 'butterflies']   /* THE HIGH SWARM: 6 tiles over the floor (the skill secret) */
     ],
     skins: [
@@ -146,8 +152,8 @@
       [122, 11, 'mallwalker'], [133, 11, 'slug'], [138, 5, 'mosquito'],   /* S6 */
       [151, 11, 'slug'], [172, 11, 'mallwalker'], [176, 5, 'mosquito'],   /* S7 */
       [186, 11, 'slug'], [192, 11, 'puddlefrog'],     /* S8 */
-      [220, 11, 'slug'], [231, 11, 'mallwalker'],     /* S9 */
-      [244, 11, 'slug'], [261, 11, 'mallwalker']      /* S10 */
+      [220, 11, 'slug'], [214, 11, 'mallwalker'],     /* S9 (none by the flag: he stands there and looks) */
+      [254, 11, 'slug'], [261, 11, 'mallwalker']      /* S10 */
     ],
     candles: C,
     secrets: [
@@ -157,6 +163,13 @@
     ],
     goldenCandle: { col: 72, row: 6 },
     checkpoint: { col: 184, row: 11 },
+    flags: [[232, 11]],   /* a flag right before the test */
+    trial: { from: 233, to: 247 },
+    /* THE TIRED BUTTERFLIES: [.., col, row, w, frames it holds him, look]: 'flutter' is awake, 'drowsy' sinks at once */
+    rides: [
+      ['crumb', 237, 10, 2, 100, 'flutter'], ['crumb', 241, 11, 2, 4, 'drowsy'],
+      ['crumb', 243, 8, 2, 100, 'flutter'], ['crumb', 245, 11, 2, 4, 'drowsy']
+    ],
     spawn: { col: 2, row: 11 },
     goal: { col: 266, row: 11 },   /* the conservatory's far door */
     talk: [
@@ -175,7 +188,7 @@
       [118, 'MOM', "I did NOT just laugh. Nobody saw that. I am going to sit with the orchids.", 3.4, 'walkoff'],
       [185, 'MOM', "The ponds are wider now, sweetie. The swarms are faster, too. Take a running jump, or ride one.", 4],
       [201, 'KINAN', "That last leaf points at a swarm flying way up high! There's a canopy ledge on the other side...", 4],
-      [240, 'ANNIE', "Shabash, Kinan! (Well done!) You bounced like a butterfly!", 3.2],
+      [247, 'ANNIE', "Shabash, Kinan! (Well done!) You bounced like a butterfly!", 3.2],
       [258, 'KINAN', "I see Glitchy! He's heading out into the park, where the Grandmas have set up a picnic!", 4]
     ]
   });
