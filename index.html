@@ -7674,8 +7674,8 @@ const ARENA_KINDS = {
     smarter: ['His ROAR pushes now. Use the two platforms!', 'He CHARGES now. One last wire!'],
     own: ['wave'], ways: { wave: 'His stomp shakes the floor: JUMP the wave!', sweep: 'His tail sweeps the red band: stay out!', blow: 'His ROAR only pushes: walk against it!', rain: 'Bones fall on the shadows: step off!', toss: 'Bones fly at you: keep moving!', charge2: 'He charges and comes BACK: jump twice!' },
     friend: '🦖 <b>ROBO-REX IS FIXED!</b> His eyes turn green and he purrs. Hop on his back for a ride!',
-    lines: { intro: ['t_rex_01', 't_w6_kinan_02', 't_w6_shad_01', 't_w6_kinan_05', 't_w6_shad_02'], retry: ['t_rex_01', 't_w6_shad_02'], phase: [null, 't_w6_shad_03', 't_w6_kinan_03'],
-      first: { wave: 't_rex_02', blow: 't_rex_03', sweep: 't_rex_04' }, defeat: ['t_rex_05', 't_w6_shad_04', 't_w6_kinan_04', 't_w6_dad_01'] },
+    lines: { intro: ['t_rex_01', 't_w6_kinan_02', 't_w6_shad_01', 't_w6_shad_02'], retry: ['t_rex_01', 't_w6_shad_02'], phase: [null, 't_w6_shad_03', 't_w6_kinan_03'],
+      first: { wave: 't_rex_02', blow: 't_rex_03', sweep: 't_rex_04' }, defeat: ['t_rex_05', 't_w6_kinan_05', 't_w6_shad_04', 't_w6_kinan_04', 't_w6_dad_01'] },
     phases: [
       { walk: 0.7, windup: 52, rest: 42, tired: 132, pattern: ['wave', 'sweep', 'wave'], n: 1, speed: 1.25 },
       { walk: 0.95, windup: 42, rest: 34, tired: 108, pattern: ['blow', 'wave', 'rain', 'toss', 'sweep', 'wave', 'rain'], n: 5, throwN: 2, speed: 1.45, feint: true, platforms: true, minions: 3 },
@@ -8079,12 +8079,12 @@ function arenaWayTick(A) {   /* (the banner of a new round is read first) */
   if (!A.wayNext || toastUp()) return;
   const w = A.wayNext; A.wayNext = null; toastHold = 0; toast(w, wayMs(w), true);
 }
-/* is the opening still being said? (30 s at most, counted in frames: a test steps them faster than the clock) */
+/* is the opening still being said? (20 s at most, counted in frames: a test steps them faster than the clock) */
 function arenaOpening(A) {
   if (!A.opening) return false;
   A.openF++;
   if ((P.kicks || 0) !== A.openK) { A.openK = P.kicks || 0; arenaOpenNext(A); }
-  if (A.openF > 1800 || !toastUp() && !A.line && !A.lineQ.length) { A.opening = false; if (el.bossLine) el.bossLine.classList.remove('skippable'); return false; }
+  if (A.openF > 1200 || !toastUp() && !A.line && !A.lineQ.length) { A.opening = false; if (el.bossLine) el.bossLine.classList.remove('skippable'); return false; }
   return true;
 }
 function arenaOpenNext(A) {
