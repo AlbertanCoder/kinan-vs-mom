@@ -368,7 +368,7 @@ test.describe('V1 · the world intro on the map', () => {
 
 test.describe('V1 · no robot voice', () => {
   test('the new flow never calls speechSynthesis.speak, even with the device voice switched on: title, PLAY, the opening cutscene, the map intro, a level, LEVEL CLEAR, back to the map', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(200_000);
     const errors = watchErrors(page);
     await spy(page, [{ name: 'Microsoft Natural Voice (French)', lang: 'fr-FR' }, { name: 'English Natural', lang: 'en-US' }]);
     await seed(page, (d) => { d.deviceVoice = true; d.levelsBeaten = {}; d.wmap = null; });
@@ -378,7 +378,8 @@ test.describe('V1 · no robot voice', () => {
     await page.locator('#startBtn').click({ force: true });   /* the title button bobs (never "stable"), like overworld-phone-offline */
     /* 2026-10-28: a new save opens with the cutscene (c1-cutscenes.spec.ts): its voices are recorded clips as well */
     expect((await cut()).on).toBe(true);
-    await expect.poll(async () => (await cut()).on, { timeout: 45_000 }).toBe(false);
+    /* (in the new look it is a film of three quarters of a minute, which cutSpeed does not hurry; only a device too slow for it gets the drawn bedroom) */
+    await expect.poll(async () => (await cut()).on, { timeout: 120_000 }).toBe(false);
     expect((await cut()).lines).toEqual(STORY.cutscene);
     await mapReady(page);
     /* World 1's map intro goes on after the bedroom (its first lines were the bedroom's own story; index.html CUT_COVERS).

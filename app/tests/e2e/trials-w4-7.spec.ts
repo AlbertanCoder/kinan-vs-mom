@@ -43,7 +43,7 @@ const run = (page: Page, id: string, o: object) => page.evaluate(([id, o]) => (w
 
 for (const [id, [art, c0, c1]] of Object.entries(LEVELS)) {
   test(`${id}: the test (${art}) can be done with real keys, bites the plain robot, and a clumsy child gets through`, async ({ page }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(600_000);   /* (the pilot thinks slowly in Safari's engine: 5 to 8 minutes on a small machine) */
     const errors = await open(page, 'medium');
     const info = await page.evaluate((id) => {
       const w = window as unknown as W; w.__k11.playLevel(id); const L = w.__k11.petWorld().L, t = w.__k11.trial(), d = w.__k11.levels().levels.find((x: { id: string }) => x.id === id);
