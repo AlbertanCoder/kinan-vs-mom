@@ -2157,7 +2157,7 @@ const VO = {
     return a;
   },
   /* the clip being said is still sounding (a slow start, a long word): the next line waits for it */
-  busy(src) { const a = VO.audio; return !!(src && a && VO.now === src && !a.paused && !a.ended); },
+  busy(src) { const a = VO.audio; return !!(src && a && VO.now === src && !a.paused && !a.ended && !a.error); },   /* (a recording that cannot be had, offline, is nobody talking) */
   clips: null, clipsP: null, voices: [], tok: 0,
   loadClips() {
     if (!VO.clipsP) {
@@ -40049,7 +40049,8 @@ function xfilmPlay(k, then) {
   if (!XFILMS[k] || died || xfilm) { if (!xfilm) then('failed'); return; }
   let told = false; const me = xfilm = { k, stop: () => end('skipped') }, wait = xfilmWait(() => me.stop());
   const end = (how) => { if (told) return; told = true; clearTimeout(slow); wait(); if (xfilm === me) xfilm = null; try { localStorage.removeItem('kv-film'); } catch (e) { /* no store */ } then(how); };
-  owLeave(); Story.stop(); VO.stop(); Music.stop(); showScreen('<p class="eyebrow">🎄</p>'); curScreen = 'xmasfilm';   /* (VO.stop: the film's voices are on a player of their own, so whoever is still talking stops here) */ el.stageLbl.textContent = gameLabel() + ' · CHRISTMAS';
+  owLeave(); Story.stop(); VO.stop(); Music.stop();   /* (VO.stop: the film's voices are on a player of their own, so whoever is still talking stops here) */
+  showScreen('<p class="eyebrow">🎄</p>'); curScreen = 'xmasfilm'; el.stageLbl.textContent = gameLabel() + ' · CHRISTMAS';
   AudioSys.init();
   const slow = setTimeout(() => end('failed'), 6000);   /* the film's own file has not come at all */
   xfilmGet(k).then((m) => {
