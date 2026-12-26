@@ -317,7 +317,7 @@
   /* ================================================================ THE RACE =====================================================================
      wait (he is still on the dock) > anchor > crab > hoist > go > fin > done. A piece of sailcloth is pulled over the picture whenever the place changes (wipe).
      th: how far she leans away from the wind, in degrees; p: where on the board he stands (0 the mast, 1 the end). ------------------------------------------ */
-  var RUTHS = { slam: ['That was the boom. It is called the boom because of the sound.', 'He looks like my washing.', 'The boom has met you before. You could say good morning.'], bath: ['Come in when the dark water ends. Or have a bath. You decide.', 'The board is not a diving board. I can see why you ask.'], tip: ['This is not bad sailing. This is slow swimming.', 'The sail was thirsty. It happens. Pull!'] };
+  var RUTHS = /* CAPTAIN RUTH says */ { slam: ['That was the boom. It is called the boom because of the sound.', 'He looks like my washing.', 'The boom has met you before. You could say good morning.'], bath: ['Come in when the dark water ends. Or have a bath. You decide.', 'The board is not a diving board. I can see why you ask.'], tip: ['This is not bad sailing. This is slow swimming.', 'The sail was thirsty. It happens. Pull!'] };
   var LINES = [   /* [where, who, what]: a line is said for about a second every fifteen letters, and they are set so that each has its time */
     [24, 'CAPTAIN RUTH', 'The wind pushes, she leans. Run out on the board and hold her flat!'], [232, 'CAPTAIN RUTH', 'Dark water is wind. Be out there BEFORE it is here.'],
     [530, 'CAPTAIN RUTH', 'I have not lost a race since 1998.'], [560, 'KINAN', 'What happened in 1998?'], [590, 'CAPTAIN RUTH', 'I sneezed.'],
@@ -335,11 +335,11 @@
     [6440, 'CAPTAIN RUTH', 'That is a LOT of wind. Move over.'], [6540, 'KINAN', 'Who is steering?!'], [6580, 'CAPTAIN RUTH', 'The cat. He has a calm face.'], [7120, 'CAPTAIN RUTH', 'Hold on, ballast! This is the good part!']
   ];
   var PLACE = [null,
-    ['1ST', 'First! The last time I lost was 1998. It still is. ...You may touch the snail.', 'ZOE', 'I was THIS close, Grandma! Good race, Kinan!'],
-    ['2ND', 'Second! I had forgotten what that feels like. It is very restful.', 'ZOE', 'I won against my GRANDMA! ...She let me have the wind for one minute. In my whole life.'],
-    ['3RD', 'Third. There is a cup for third. It is a real cup. You can drink tea from it.', 'KINAN', 'It is a good cup.'],
-    ['4TH', 'Fourth! Nobody remembers who was fourth. So nobody will ask you to make a speech.', 'KINAN', 'That is the best prize of all.'],
-    ['5TH', 'Fifth! The others sailed for two minutes. We sailed the longest. More sea for the same money.', 'KINAN', 'I feel like I won something.']];
+    ['1ST', /* CAPTAIN RUTH says */ 'First! The last time I lost was 1998. It still is. ...You may touch the snail.', 'ZOE', 'I was THIS close, Grandma! Good race, Kinan!'],
+    ['2ND', /* CAPTAIN RUTH says */ 'Second! I had forgotten what that feels like. It is very restful.', 'ZOE', 'I won against my GRANDMA! ...She let me have the wind for one minute. In my whole life.'],
+    ['3RD', /* CAPTAIN RUTH says */ 'Third. There is a cup for third. It is a real cup. You can drink tea from it.', 'KINAN', 'It is a good cup.'],
+    ['4TH', /* CAPTAIN RUTH says */ 'Fourth! Nobody remembers who was fourth. So nobody will ask you to make a speech.', 'KINAN', 'That is the best prize of all.'],
+    ['5TH', /* CAPTAIN RUTH says */ 'Fifth! The others sailed for two minutes. We sailed the longest. More sea for the same money.', 'KINAN', 'I feel like I won something.']];
   function fresh(o) {
     o.dist = 0; o.v = 0; o.th = 0; o.om = 0; o.p = 0; o.pv = 0; o.win = -1; o.boom = 0.96; o.pry = -1; o.yaw = SEC[0].H; o.sec = 0; o.tk = null; o.F = BASE; o.up = 0; o.full = 0; o.rope = 1; o.heave = 0; o.pull = 0; o.ct = 0; o.hang = null; o.tip = null; o.pel = null; o.ruth = 0; o.catHelm = false; o.tea = 1; o.slide = 0; o.flatN = 0; o.flat = 1; o.jy = 0; o.jv = 0; o.bob = 0; o.help = 0; o.lazy = 0; o.dark = 0; o.eye = null; o.guide = null; o.said = {}; o.got = {}; o.sp = []; o.wind = []; o.grace = 0; o.wet = 0; o.place = 5; o.fin = 0; o.big = null; o.h = 0; o.duck = false; o.stat = { slam: 0, duck: 0, tip: 0, bath: 0, flat: 0, n: 0, got: 0 };
     o.r = FLEET.slice(1).map(function (F, i) { return { i: i + 1, d: [46, 34, 52, 24][i], v: 0, x: F.lane, h: 0, boom: 0.95, pry: -1, win: -1, p: 0, up: 0, full: 0, yaw: SEC[0].H, tk: 0, wave: 0, sec: 0, fin: 0, F: BASE }; });
