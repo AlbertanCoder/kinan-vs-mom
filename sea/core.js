@@ -677,7 +677,7 @@
     air: () => air(), bigBubble(x, y) { K.S.air.push({ x: x, y: y, x0: x, t: 0, r: 2 }); }, drawBubble: (x, y, r) => bigBubble(pen(), x, y, r, K.S.t), splash(x, v, big) { const b = bodyAtX(K.S, x); if (b) splash(b, x, b.y0, v || 4, big); }, dent(x, f, r) { const b = bodyAtX(K.S, x); if (b) dent(b, x, f, r); },
     tile: (c, r) => (kitS ? kitS.get(c, r) : B.tileAt(c, r)), solid: (c, r) => { const t = K.tile(c, r); return t >= 1 && t <= 6; }, set: (c, r, t) => (kitS ? kitS.set(c, r, t) : B.setTile(c, r, t)), wall(c, r0, r1, on) { for (let r = r0; r <= r1; r++) K.set(c, r, on ? 5 : 0); },
     hurt: (from) => B.hurt(from), candles(n, x, y) { B.addCandle(n); B.SFX.candle(); B.pop(x == null ? B.P.x : x, (y == null ? B.P.y : y) - 12, '+' + n, 40, null, true); }, prize: (kind, x, y) => B.prize(kind, x, y),
-    say: (who, text, secs2, last) => B.say(who, text, secs2, last), toast: (h, ms) => B.toast(h, ms), pop: (x, y, s, n, c) => B.pop(x, y, s, n || 50, c || '#eafffb'), sparks: (x, y, n, c) => B.sparks(x, y, n || 8, c), part: (x, y, o) => B.part(x, y, o), tone: (f, d, o) => B.AudioSys.tone(f, d, o), noise: (d, o) => B.AudioSys.noise(d, o), haptic: (n) => B.haptic(n),
+    say: (who, text, secs2, last) => B.say(who, text, secs2, last), now: (who, text, secs2) => B.now(who, text, secs2), signs: () => B.signs(), toast: (h, ms) => B.toast(h, ms), pop: (x, y, s, n, c) => B.pop(x, y, s, n || 50, c || '#eafffb'), sparks: (x, y, n, c) => B.sparks(x, y, n || 8, c), part: (x, y, o) => B.part(x, y, o), tone: (f, d, o) => B.AudioSys.tone(f, d, o), noise: (d, o) => B.AudioSys.noise(d, o), haptic: (n) => B.haptic(n),
     school(x, y, kind, n, run) { const s = school(x, y, kind, n, run || 40); K.S.schools.push(s); return s; }, bodies: () => K.S.bodies, once(key) { const s = K.S.said; if (s[key]) return false; s[key] = true; return true; }, key: (phone, board) => (B.touchFirst() ? phone : board)
   };
 
@@ -687,6 +687,6 @@
 
   root.KV_SEA = {
     FEEL: FEEL, toy(name, k) { TOYS[name] = k; }, scene(n, s) { SCENES[n] = s; }, toys: TOYS, scenes: SCENES, brush: brush, canvas: canvas, part: part, thingAhead: thingAhead,
-    join(b) { B = b; }, open: open, add: add, shut: shut, pre: pre, move: move, tick: tick, back: back, mid: mid, front: front, over: over, body: bodyDraw, cam: cam, camSnap: camSnap, glow: glow, slam: slam, again: again, below: below, hidden: hidden, at: at, wetTile: (tx, ty) => { const S = cur(); return !!S && wetTile(S, tx, ty); }, damp: (tx, ty) => { const S = cur(); return S ? dampOf(S, tx, ty) : null; }, backdrop: backdrop, tile: tile, state: state, kit: K
+    join(b) { B = b; }, open: open, add: add, shut: shut, pre: pre, move: move, tick: tick, back: back, mid: mid, front: front, over: over, body: bodyDraw, cam: cam, camSnap: camSnap, deep: () => { const S = cur(); return !!S && (S.q.in && S.q.d > 16 || !!S.q.ride); }, glow: glow, slam: slam, again: again, below: below, hidden: hidden, at: at, wetTile: (tx, ty) => { const S = cur(); return !!S && wetTile(S, tx, ty); }, damp: (tx, ty) => { const S = cur(); return S ? dampOf(S, tx, ty) : null; }, backdrop: backdrop, tile: tile, state: state, kit: K
   };
 })(typeof self !== 'undefined' ? self : this);

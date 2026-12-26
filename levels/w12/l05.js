@@ -32,7 +32,7 @@
       [13, 'CAPTAIN RUTH', 'Good morning! I am. This island has built wooden boats by hand since the 1880s. I have helped a little.'],
       [18, 'KINAN', 'Is this one finished?'],
       [19, 'CAPTAIN RUTH', 'Not yet. For eleven years they asked me that about my racing boat. So now it is her name: NOT YET.'],
-      [24, 'CAPTAIN RUTH', 'Walk out on that plank until it is level. I am looking for somebody.'],
+      [24, 'CAPTAIN RUTH', 'Walk out on that plank until it is level. I am looking for somebody.', null, 'now'],
       [37, 'CAPTAIN RUTH', 'My first boat was called FINISHED. She is down there. I have learned something about names.'],
       [48, 'CAPTAIN RUTH', 'Five boats, one race. You are sitting on mine.'],
       [145, 'MOM', 'I was ballast. I was GOOD at it. I did not move once.'],
@@ -333,13 +333,13 @@
      wait (he is still on the dock) > anchor > crab > hoist > go > fin > done. A piece of sailcloth is pulled over the picture whenever the place changes (wipe).
      th: how far she leans away from the wind, in degrees; p: where on the board he stands (0 the mast, 1 the end). ------------------------------------------ */
   var RUTHS = /* CAPTAIN RUTH says */ { slam: ['That was the boom. It is called the boom because of the sound.', 'He looks like my washing.', 'The boom has met you before. You could say good morning.'], bath: ['Come in when the dark water ends. Or have a bath. You decide.', 'The board is not a diving board. I can see why you ask.'], tip: ['This is not bad sailing. This is slow swimming.', 'The sail was thirsty. It happens. Pull!'] };
-  var LINES = [   /* [where, who, what]: a line is said for about a second every fifteen letters, and they are set so that each has its time */
-    [24, 'CAPTAIN RUTH', 'The wind pushes, she leans. Run out on the board and hold her flat!'], [232, 'CAPTAIN RUTH', 'Dark water is wind. Be out there BEFORE it is here.'],
+  var LINES = [   /* [where, who, what, 1: how to do it: at once, over any joke]: a line is said for about a second every fifteen letters, and they are set so that each has its time */
+    [24, 'CAPTAIN RUTH', 'The wind pushes, she leans. Run out on the board and hold her flat!', 1], [232, 'CAPTAIN RUTH', 'Dark water is wind. Be out there BEFORE it is here.', 1],
     [530, 'CAPTAIN RUTH', 'I have not lost a race since 1998.'], [560, 'KINAN', 'What happened in 1998?'], [590, 'CAPTAIN RUTH', 'I sneezed.'],
     [930, 'KINAN', 'How am I doing?'], [950, 'CAPTAIN RUTH', function (o) { return o.tea > 0.6 ? 'My tea is still in the cup. That is the only prize I give.' : 'My tea is in my shoe. We will practise.'; }],
-    [1246, 'CAPTAIN RUTH', 'Now we turn. The boom comes over, and it does not look. When I call: DOWN!'],
+    [1246, 'CAPTAIN RUTH', 'Now we turn. The boom comes over, and it does not look. When I call: DOWN!', 1],
     [1640, 'KINAN', 'Why is there a snail on the sail?'], [1670, 'CAPTAIN RUTH', 'He has never lost a race. He has also never been in one.'],
-    [2235, 'CAPTAIN RUTH', 'No wind here. Come in, or meet the fish!'], [2400, 'KINAN', 'The mail boat is in the way!'], [2430, 'CAPTAIN RUTH', 'It is always in the way. We turn before it.'],
+    [2235, 'CAPTAIN RUTH', 'No wind here. Come in, or meet the fish!', 1], [2400, 'KINAN', 'The mail boat is in the way!'], [2430, 'CAPTAIN RUTH', 'It is always in the way. We turn before it.'],
     [2850, 'KINAN', 'There is a pelican on our board!'], [2880, 'CAPTAIN RUTH', 'He had a big lunch. Stand further in. He thinks he is crew.'],
     [3300, 'DAD', 'Sorry, Kinan! We are only borrowing your wind!'], [3330, 'MOM', 'Do not say anything, Kinan. This chair is EXCELLENT ballast.'],
     [3670, 'KINAN', 'You never look where we are going.'], [3700, 'CAPTAIN RUTH', 'The island has not moved since 1998. I look at my ballast.'],
@@ -403,7 +403,7 @@
   function change(o, K) {   /* under the cloth */
     if (o.next === 'shore') { o.on = false; o.st = 'done'; K.P.x = o.land; K.P.y = -T - K.P.h; K.P.vx = 0; K.P.face = 1; K.P.onGround = true; prize(o, K); return; }
     var re = o.next === 'again'; fresh(o); o.on = true; o.bx = re ? o.x1 : o.x0; o.st = re ? 'hoist' : 'anchor'; if (re) o.rope = 0; K.P.vx = 0;
-    if (!re) K.say('CAPTAIN RUTH', 'Sails down, anchors down. Now pull! Hand over hand!', 3); else K.say('CAPTAIN RUTH', 'Again! I like you. Pull up the sail.', 2.4);
+    if (!re) K.now('CAPTAIN RUTH', 'Sails down, anchors down. Now pull! Hand over hand!', 3); else K.now('CAPTAIN RUTH', 'Again! I like you. Pull up the sail.', 2.4);
   }
   function prize(o, K) {
     var q = PLACE[o.place], n = [0, 20, 14, 10, 8, 8][o.place]; o.best = Math.min(o.best, o.place); K.candles(n); if (o.place === 1) K.prize('heart', o.land + 70, -40); K.say('CAPTAIN RUTH', q[1], 4); K.say(q[2], q[3], 3.2);
@@ -419,12 +419,12 @@
       if (o.st === 'anchor' && o.rope <= 0.001) { o.rope = 0; o.st = 'crab'; o.ct = 0; K.say('CAPTAIN RUTH', 'Herbert holds on to my anchor every year. Good afternoon, Herbert!', 3.4); spray(o, -20, -44, 10, 1); }
       if (o.st === 'hoist' && o.up >= 1) { o.st = 'go'; big(o, 'GO!', '#ffe27a', 60); K.snd.bell(660); K.noise(0.5, { filter: 'lowpass', freq: 500, vol: 0.22 }); K.tone(90, 0.3, { type: 'sine', slide: 50, vol: 0.2 }); K.haptic(20); o.om = 0.55; }
     }
-    if (o.st === 'crab' && ++o.ct > 150) { o.st = 'hoist'; K.say('CAPTAIN RUTH', 'Now the sail! Pull!', 2); }
+    if (o.st === 'crab' && ++o.ct > 150) { o.st = 'hoist'; K.now('CAPTAIN RUTH', 'Now the sail! Pull!', 2); }
     if (o.st === 'crab' && o.ct === 112) { K.snd.splash && K.snd.splash(0.4); }
     var sail = o.st === 'go' || o.st === 'fin'; o.full += ((sail ? clamp(o.F * 1.25, 0, 1) : 0) - o.full) * 0.06;
     /* the wind here and now */
     var F = sail ? windAt(o.dist) : 0.2; if (o.tk && o.tk.f > 6 && o.tk.f < 92) F = 0.08; if (o.st === 'fin') F = 0.36; if (o.grace > 0) F = Math.min(F, 0.5); if (sail && o.dist < 40) F = Math.min(F, BASE); o.F += (F - o.F) * 0.09;
-    for (i = 0; i < LINES.length; i++) if (o.st === 'go' && o.dist >= LINES[i][0] && o.dist < LINES[i][0] + 60 && told(o, 'l' + i)) K.say(LINES[i][1], typeof LINES[i][2] === 'string' ? LINES[i][2] : LINES[i][2](o), 2.4);
+    for (i = 0; i < LINES.length; i++) if (o.st === 'go' && o.dist >= LINES[i][0] && o.dist < LINES[i][0] + 60 && told(o, 'l' + i)) (LINES[i][3] ? K.now : K.say)(LINES[i][1], typeof LINES[i][2] === 'string' ? LINES[i][2] : LINES[i][2](o), 2.4);
     if (o.st === 'go') turns(o, K, easy); crewEvents(o, K);
     /* where he stands */
     var out = o.dir * o.win, free = sail && !o.tip && !o.hang && !(o.tk && o.tk.f >= 0 && o.tk.f < 84); if (o.st === 'fin') { out = 0; o.p += (0.02 - o.p) * 0.05; }
@@ -472,7 +472,7 @@
   }
   /* she turns: everybody to the middle, the boom comes over, down with the head, out on the other side */
   function turns(o, K, easy) {
-    var s = SEC[o.sec]; if (!o.tk && o.sec < SEC.length - 1 && o.dist > s.b - 128 * Math.max(0.6, o.v)) { o.tk = { f: -128, hit: false }; if (o.sec > 1) K.say('CAPTAIN RUTH', o.sec === 2 ? 'Turning! Good flight, pelican!' : 'The second buoy! Turning!', 2.2); }
+    var s = SEC[o.sec]; if (!o.tk && o.sec < SEC.length - 1 && o.dist > s.b - 128 * Math.max(0.6, o.v)) { o.tk = { f: -128, hit: false }; if (o.sec > 1) K.now('CAPTAIN RUTH', o.sec === 2 ? 'Turning! Good flight, pelican!' : 'The second buoy! Turning!', 2.2); }
     var k = o.tk; if (!k) return; k.f += easy && k.f > 20 && k.f < 62 ? 0.6 : 1; var f = k.f; if (k.f0 == null) k.f0 = -999; var pass = function (a) { return k.f0 < a && f >= a; };
     if (pass(-24)) { big(o, 'DOWN!', '#ffe27a', 86); K.tone(hz(74), 0.3, { wave: 'horn', vol: 0.12 }); K.tone(hz(67), 0.3, { wave: 'horn', vol: 0.12, at: 0.16 }); }
     if (f > 0 && f < 112 && o.sec === (k.sec == null ? (k.sec = o.sec) : k.sec)) o.yaw = lerp(SEC[k.sec].H, SEC[k.sec + 1].H, soft(f / 112));

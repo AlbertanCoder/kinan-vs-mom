@@ -134,7 +134,7 @@
     var P = K.P, hit = [[0, 0], [P.w, 0], [0, P.h], [P.w, P.h], [P.w / 2, P.h / 2]].some(function (q) { var c = Math.floor((P.x + q[0]) / T) - C0, r = Math.floor((P.y + q[1]) / T) - R0; return c >= 0 && r >= 0 && c < N && r < N && o.cells[r * N + c] === 1; }); if (!hit) return;
     var p = toShip(o, K.cx(), K.cy()), w; if (Math.abs(p[0]) < H - 16 && Math.abs(p[1]) < H - 16) { w = mid(roomAt(o, K.cx(), K.cy(), true)); w = toWorld(o, w[0], w[1]); } else { w = Math.abs(p[0]) > Math.abs(p[1]) ? toWorld(o, (p[0] < 0 ? -1 : 1) * (H + 20), K.clamp(p[1], -100, 100)) : toWorld(o, K.clamp(p[0], -100, 100), (p[1] < 0 ? -1 : 1) * (H + 20)); } P.x = w[0] - P.w / 2; P.y = w[1] - P.h / 2; P.vx = P.vy = 0;
   }
-  function CLONK(o, K, dir) { o.tight = 40; o.tightD = dir; o.shake = 10; K.tone(120, 0.18, { type: 'square', vol: 0.09, slide: 90 }); K.tone(620, 0.12, { type: 'triangle', vol: 0.06, slide: 420 }); K.haptic(16); var w = toWorld(o, mid(o.room < 0 ? 4 : o.room)[0], mid(o.room < 0 ? 4 : o.room)[1]); K.pop(w[0] - 14, w[1] - 30, 'CLONK', 44, '#ffd27a'); if (K.once('wreck-tight')) SAY(o, '', 4.6, 3, function () { K.say('ZOE', 'The chain is tight that way. She only turns the other way.', 2.4); }); }
+  function CLONK(o, K, dir) { o.tight = 40; o.tightD = dir; o.shake = 10; K.tone(120, 0.18, { type: 'square', vol: 0.09, slide: 90 }); K.tone(620, 0.12, { type: 'triangle', vol: 0.06, slide: 420 }); K.haptic(16); var w = toWorld(o, mid(o.room < 0 ? 4 : o.room)[0], mid(o.room < 0 ? 4 : o.room)[1]); K.pop(w[0] - 14, w[1] - 30, 'CLONK', 44, '#ffd27a'); if (K.once('wreck-tight')) SAY(o, '', 4.6, 3, function () { K.now('ZOE', 'The chain is tight that way. She only turns the other way.', 2.4); }); }
   function ring(o, K, dir, half) { o.warn = WARN; o.warnDir = dir; o.warnHalf = !!half; if (half) K.snd.bell(294); K.snd.bell(392); K.tone(66, 1.2, { type: 'sawtooth', vol: 0.035, slide: 54 }); }
   /* ---- WHAT IS SAID: one at a time. A line of a room is only said in that room, and none is said later than it may wait (seconds) ------------------------------ */
   function SAY(o, room, secs, wait, f) { o.words.push({ room: room, n: secs, until: o.t + wait * 60, f: f }); }
@@ -144,7 +144,7 @@
   }
   /* on the way down: from which column on, how long, the words. The bell comes first: that one he has to know */
   var BEACH = [
-    [24, 6.2, function (K) { K.say('ZOE', 'A bell rings before she rolls. Then let go of everything. She takes you with her.'); }],
+    [24, 6.2, function (K) { K.now('ZOE', 'A bell rings before she rolls. Then let go of everything. She takes you with her.'); }],
     [6, 10.4, function (K) { K.say('KINAN', 'Good morning, Zoe! What is down there?'); K.say('ZOE', 'Good morning. Half a ship. The good half. She is empty and clean, and she never lies still.'); }],
     [12, 7.8, function (K) { K.say('ZOE', 'The swell rolls her over, a quarter turn at a time. Then the floor is a wall, and the wall is the ceiling.'); }],
     [14, 8.6, function (K) { K.say('KINAN', 'And where is the air?'); K.say('ZOE', 'On top. Always on top. You can turn a ship round. You cannot turn air round.'); }]
@@ -155,7 +155,7 @@
     if (l === 'f') SAY(o, 'f', 8.2, 9, function () { K.say('KINAN', 'There is a piano on the other side. It is on the door.', 2.2); K.say('ZOE', 'It is a piano. It goes where it likes. Downstairs.', 2.6); });
     if (l === 'e') { SAY(o, 'e', 9, 9, function () { K.say('KINAN', 'Good morning, grouper.', 1.8); K.say('GROUPER', '...', 1.6); K.say('ZOE', 'He has not moved since I was six. The ship goes round him.', 2.6); }); SAY(o, 'e', 3, 14, function () { K.say('MOM', 'Is that fish sitting in my CHAIR?', 2.2); }); }
     if (l === 'd') SAY(o, 'd', 6.4, 8, function () { K.say('ZOE', 'The galley. That hatch is the best window on the ship. It looks somewhere else every time.', 3); });
-    if (l === 'a') SAY(o, 'a', 6.8, 6, function () { K.say('ZOE', 'Uh-oh, two bells. That is the big swell: half round at once, to and fro. Go when the door is free!', 3.2); });
+    if (l === 'a') SAY(o, 'a', 6.8, 6, function () { K.now('ZOE', 'Uh-oh, two bells. That is the big swell: half round at once, to and fro. Go when the door is free!', 3.2); });
     if (l === 'b') SAY(o, 'b', 6.2, 8, function () { K.say('ZOE', 'The bridge door is rusted shut. I have knocked for years. Let the trunk knock.', 3); });
     if (l === 'c') SAY(o, 'c', 8.6, 8, function () { K.say('KINAN', 'The bridge! And a big red pin.', 2); K.say('ZOE', 'It holds the anchor chain. Without it she can turn all the way round. Kick it.', 3); });
   }
@@ -176,20 +176,20 @@
     if (!o.turn) { o.room = roomAt(o, cx, cy); p = toShip(o, cx, cy); o.inside = Math.abs(p[0]) < H - 6 && Math.abs(p[1]) < H - 6 && (H - Math.abs(p[0])) + (H - Math.abs(p[1])) > 60; if (o.inside && K.t % 8 === 0 && o.room >= 0) K.q.last = { x: P.x, y: P.y }; }
     o.face += ((o.inside || o.turn && o.turn.who ? 0 : 1) - o.face) * 0.09; if (!o.turn && o.airOn !== (o.inside || o.face < 0.5)) AIRS(o, K); o.hud += ((o.inside && !o.done ? 1 : 0) - o.hud) * 0.08; var l = o.room >= 0 ? LET[o.room] : '';
     if (cx > 3.6 * T && K.once('wreck-hi')) o.mute = 400;   /* (Mom's good morning is in the level's own talk) */
-    if (l === 'b' && !o.turn && !o.knock && o.t - o.been.b > 560 && K.once('wreck-knock')) SAY(o, 'b', 5.4, 4, function () { K.say('ZOE', 'Kick the wheel. What is loose goes along, and that trunk is heavy.', 2.8); });
+    if (l === 'b' && !o.turn && !o.knock && o.t - o.been.b > 560 && K.once('wreck-knock')) SAY(o, 'b', 5.4, 4, function () { K.now('ZOE', 'Kick the wheel. What is loose goes along, and that trunk is heavy.', 2.8); });
     if (l && !o.been[l] && !o.turn) { o.been[l] = o.t; enter(o, K, l); }
     /* the swell: it rolls her when he has looked round and cannot go on. In the radio room it is the big swell: half round at once, to and fro,
        and he goes while the door is free (how long that is depends on how hard he wants it) */
     var n = l && !o.freed ? need(o, l) : 0, big = l === 'a' && !o.freed; if (!o.turn && !(o.warn > 0) && l && !K.q.ride && !P.dead) {
       if (n) { if (++o.wait > (l === 'h' ? (o.rolls ? 90 : 230) : l === 'f' && !o.fSaid ? 150 : big && o.t - (o.been[l] || 0) < 300 ? 130 : 70)) { if (l === 'f') o.fSaid = true; ring(o, K, n, big); } }
       else if (big && ++o.idle > [760, 340, 230][L]) { o.idle = 0; ring(o, K, o.k >= 3 ? -1 : 1, true); } }
-    if (l === 'h' && !o.rolls && o.t - o.been.h > 60 && K.once('wreck-crate')) SAY(o, 'h', 5.3, 4, function () { K.say('ZOE', 'That crate is on the door. It is always on the door. Wait for the bell.', 3); });
+    if (l === 'h' && !o.rolls && o.t - o.been.h > 60 && K.once('wreck-crate')) SAY(o, 'h', 5.3, 4, function () { K.now('ZOE', 'That crate is on the door. It is always on the door. Wait for the bell.', 3); });
     if (o.warn > 0) { if (--o.warn === 64 || o.warn === 32) K.snd.bell(392); if (o.warn % 12 === 0) o.shake = Math.max(o.shake, 2); o.swingV += Math.sin(o.warn / 5) * 0.006; if (o.warn === 0) roll(o, K, o.warnDir, o.warnHalf); }
     /* the lamps hang down, whatever she does */
     o.swingV += -o.swing * 0.012 + (o.turn ? o.turn.dir * 0.0022 : 0); o.swingV *= 0.975; o.swing += o.swingV;
     /* the wheels on the anchor chain */
     o.spinV *= 0.95; o.spin += o.spinV; if (!o.turn && o.inside) o.wheels.forEach(function (q) { var m = mid(IX(q.l)), w = toWorld(o, m[0], m[1]); q.x = w[0]; q.y = w[1]; if (l !== q.l || o.freed || o.warn > 0 || !K.kicked(q, 60, 70)) return; var dx = K.q.dash > 0 && Math.abs(K.q.dx) > 0.3 ? K.q.dx : (w[0] - cx) || P.face, dir = dx < 0 ? -1 : 1; o.spinV = dir * 0.3; o.kicks = (o.kicks || 0) + 1; for (var j = 0; j < 5; j++) K.tone(240 + j * 26, 0.04, { type: 'square', vol: 0.05, at: j * 0.05 }); K.sparks(w[0], w[1], 8, ['#ffe08a', '#ffffff']); roll(o, K, dir, l === 'b'); });
-    if (l === 'e' && o.t - o.been.e > 420 && !o.kicks && K.once('wreck-wheel')) SAY(o, 'e', 7, 4, function () { K.say('ZOE', 'That wheel pulls the anchor chain. Kick it left, she rolls left. Kick it right, she rolls right.', 3.4); });
+    if (l === 'e' && o.t - o.been.e > 420 && !o.kicks && K.once('wreck-wheel')) SAY(o, 'e', 7, 4, function () { K.now('ZOE', 'That wheel pulls the anchor chain. Kick it left, she rolls left. Kick it right, she rolls right.', 3.4); });
     if (l === 'e' && o.k === 2 && o.corner === 'TL' && o.kicks === 1 && !o.turn && K.once('wreck-more')) SAY(o, 'e', 3.8, 4, function () { K.say('ZOE', 'Once more! A piano has to think about it first.', 2.2); });
     if (l === 'd' && need2(o) && o.t - o.been.d > 460 && !o.turn && K.once('wreck-trolley')) SAY(o, 'd', 5, 4, function () { K.say('ZOE', 'The trolley is parked on your door. Same trick, other way round.', 2.8); });
     if (l === 'e' && !o.turn && !o.kicks && o.t - o.been.e === 60) K.toast(K.key('<b>KICK</b> the wheel: ◀ or ▶', '◀ or ▶ + <b>X</b>: kick the wheel'), 3600);
@@ -219,7 +219,7 @@
   function SWING(o, K) {
     var w = o.sw, L = lev(K); o.freed++;
     if (!w) { if (o.freed < 90 && o.freed % 9 === 0) o.shake = 3; if (o.freed === 60) K.snd.bell(294); if (o.freed > 84) { o.sw = { dir: o.k > 2 ? -1 : 1, n: 0, len: 1, ask: 0, all: 0, miss: 0 }; if (o.corner === 'TL') { o.jam = true; } roll(o, K, o.sw.dir, false, 1); o.turn.jam = o.jam; o.jam = true; o.sw.dir *= -1; } return; }
-    if (!w.ask) { w.ask = w.all = w.n ? [200, 140, 96][L] : [420, 330, 240][L]; w.hit = 0; o.warnDir = w.dir; K.snd.bell(392); if (!w.told) { w.told = 1; SAY(o, '', 5.8, 5, function () { K.say('ZOE', 'She swings! Kick the wheel the way the arrow points, and she swings further.', 3.2); }); K.toast(K.key('<b>KICK</b> the wheel the way the arrow points', '◀ or ▶ + <b>X</b>: kick the wheel the way the arrow points'), 2800); } return; }
+    if (!w.ask) { w.ask = w.all = w.n ? [200, 140, 96][L] : [420, 330, 240][L]; w.hit = 0; o.warnDir = w.dir; K.snd.bell(392); if (!w.told) { w.told = 1; SAY(o, '', 5.8, 5, function () { K.now('ZOE', 'She swings! Kick the wheel the way the arrow points, and she swings further.', 3.2); }); K.toast(K.key('<b>KICK</b> the wheel the way the arrow points', '◀ or ▶ + <b>X</b>: kick the wheel the way the arrow points'), 2800); } return; }
     if (w.hit) { if (++w.hit > 12) GO(o, K, w); return; }
     if (--w.ask === 64 || w.ask === 32) K.snd.bell(392); if (w.ask % 12 === 0) o.shake = Math.max(o.shake, 2); if (w.ask < 1) { w.ask = 0; if (++w.miss > 1) PUSHED(o, K, w); GO(o, K, w); }
   }

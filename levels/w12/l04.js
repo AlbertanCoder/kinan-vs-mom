@@ -37,20 +37,20 @@
       [3, 'MOM', 'Good morning, Inagua. I brought my own chair. I carried it here. Through a swamp.'],
       [4, 'KINAN', 'Mom, there is a flamingo in it.'],
       [5, 'MOM', 'Asleep. On one leg. She looks more comfortable than I have been since June.'],
-      [21, 'KINAN', 'Good morning! Are you Warden Grace?'],
-      [23, 'WARDEN GRACE', 'Good morning! I am. There are eighty flamingos here for every person, so we are very polite.'],
+      [21, 'KINAN', 'Good morning! Are you Warden Grace?', null, 'hold'],
+      [22, 'WARDEN GRACE', 'Good morning! I am. Take this. It is a sock on a mop. They will be nice about it.', null, 'hold'],
       [25, 'WARDEN GRACE', 'They march before the sun comes up. All of them, the same step, at the same time. Nobody has ever heard them count.'],
-      [27, 'WARDEN GRACE', 'Take this. It is a sock on a mop. They will know. They will be nice about it.'],
       [88, 'KINAN', 'They are following me.'],
       [90, 'WARDEN GRACE', 'That is the trouble with flamingos. If one goes, they all go. Jump, and look at the lake.'],
+      [106, 'WARDEN GRACE', 'There are eighty flamingos here for every person, so we are very polite.'],
       [125, 'KINAN', 'How did you get over here with dry boots?'],
       [127, 'WARDEN GRACE', 'There is a bridge. You looked so happy in the water, I did not want to say anything.'],
-      [139, 'WARDEN GRACE', 'Now the wave. One bird tells the next one. When it comes to you, pass it on.'],
+      [139, 'WARDEN GRACE', 'Now the wave. One bird tells the next one. When it comes to you, pass it on.', null, 'now'],
       [207, 'KINAN', 'Good morning. Are you lost?'],
       [209, 'WARDEN GRACE', 'She got out of the kindergarten. They copy the biggest bird they can see. That is you now. Walk nicely.'],
       [217, 'WARDEN GRACE', 'These hills are salt. The sun makes it out of the sea. Please do not lick the hills.'],
       [219, 'WARDEN GRACE', '...Everybody licks the hills.'],
-      [239, 'WARDEN GRACE', 'Here is the kindergarten: all the little ones together, and two grown-ups who were too slow to say no.'],
+      [239, 'WARDEN GRACE', 'Here is the kindergarten: all the little ones together, and two grown-ups who were too slow to say no.', null, 'now'],
       [242, 'KINAN', 'There you go. Here are your friends.'],
       [244, 'WARDEN GRACE', 'She says no.'],
       [340, 'KINAN', '...Good morning.'],
@@ -365,7 +365,7 @@
       if (!o.D) return false; I.jumpBuf = 0; I.fireBuf = 0; var v = clamp((o.px - K.P.x) * 0.25, -2.6, 2.6); K.P.vx = Math.abs(v) > 0.4 ? v : 0; K.P.vy = 0; return true;
     },
     tick: function (o, K) {
-      now = o; var P = K.P; if (P.dead) return; if (o.D) { P.x = clamp(o.px, P.x - 2.6, P.x + 2.6); P.vx = Math.abs(o.px - P.x) > 0.6 ? 1.2 : 0; P.y = FLOOR - P.h; P.vy = 0; P.onGround = true; P.face = 1; }
+      now = o; var P = K.P; if (P.dead) return; if (o.D) { K.signs(); P.x = clamp(o.px, P.x - 2.6, P.x + 2.6); P.vx = Math.abs(o.px - P.x) > 0.6 ? 1.2 : 0; P.y = FLOOR - P.h; P.vy = 0; P.onGround = true; P.face = 1; }
       if (!o.mop && K.cx() > o.sock) { o.mop = true; K.snd.boing(); K.sparks(o.sock, -20, 12, '#ff9ab0'); K.toast('<b>A SOCK ON A MOP!</b> Now you are a flamingo. Nearly.', 2600); }
       if (o.wake > 0) o.wake--; else if (P.kickT > 0 && Math.abs(K.cx() - o.chair[0]) < 46) { o.wake = 70; honk(K, 0.05, 57); }
       if (o.stare > 0) o.stare--; if (o.km && ++o.km.t > DUR[o.km.m]) o.km = null;
@@ -403,8 +403,8 @@
   /* ---- the clock of a dance: phases, each some beats long ---- */
   function begin(o, K) {
     var d = DANCE[o.di], t = K.tough, soft = t.soft, bf = d.bf + (soft ? 6 : t.more ? -3 : 0); o.D = { d: d, bf: bf, win: soft ? Math.floor(bf / 2) : Math.min(Math.floor(bf / 2), t.more ? 11 : 16), f: -1, ph: 'in', p0: 0, i: 0, n: 0, bar: 0, slots: [], idle: 0 }; o.px = K.P.x; o.tries = 0; o.D.px0 = o.px; if (d.k !== 'sun') line(o); else o.D.p0 = 0;
-    if (d.k === 'copy') K.say('WARDEN GRACE', 'The one in front is Number Nine. First watch her. Then do what she did. On the beat.', 4.2);
-    if (d.k === 'lead') { K.say('WARDEN GRACE', 'Number Nine wants to see what YOU do. You lead now.', 3); K.say('WARDEN GRACE', 'Do anything, on the beat. They will copy anything. So be careful.', 3.4); }
+    if (d.k === 'copy') K.now('WARDEN GRACE', 'The one in front is Number Nine. First watch her. Then do what she did. On the beat.', 4.2);
+    if (d.k === 'lead') { K.now('WARDEN GRACE', 'Number Nine wants to see what YOU do. You lead now.', 3); K.now('WARDEN GRACE', 'Do anything, on the beat. They will copy anything. So be careful.', 3.4); }
     if (d.k === 'sun') K.say('WARDEN GRACE', 'There. The sky is getting ready. Two beats she, two beats you. Everybody together!', 3.6);
     o.birds.forEach(function (b) { if (b.i < o.show && !b.here) comeIn(o, b, K); });
   }
@@ -444,7 +444,7 @@
   /* ---- HIS OWN TIME. Somebody who tries and tries and is never on the beat has a beat too, only another one. So Number Nine stops counting, all the heads turn to him, and from now on the
      clock (and the drum) stands still before each of his steps until he has done it. What he does goes out over the lake in rings, and every bird does it as the ring comes by. ---- */
   function hisTime(o, K) {
-    var D = o.D; o.own = true; o.stare = 0; o.birds.forEach(function (b) { b.a = null; }); o.birds[0].tx = o.px + 41; K.say('WARDEN GRACE', 'Wait. Look at Number Nine. She has stopped counting. She is waiting for YOU.', 4);
+    var D = o.D; o.own = true; o.stare = 0; o.birds.forEach(function (b) { b.a = null; }); o.birds[0].tx = o.px + 41; K.now('WARDEN GRACE', 'Wait. Look at Number Nine. She has stopped counting. She is waiting for YOU.', 4);
     [65, 69, 72, 77].forEach(function (n, i) { K.tone(hz(n), 1.1, { wave: 'bell', vol: 0.05, at: i * 0.14 }); }); o.rings.push({ x: o.px + 5, t: 0 }); if (D.ph !== 'lead') { phase(D, 'turn'); D.wait = 6; }
   }
   /* true: the clock stands still */
@@ -491,7 +491,7 @@
       var full = D.good === L; if (o.own) praise(o, K, full); else if (full) { K.candles(1); K.pop(K.cx() - 16, -22, 'PERFECT!', 50, '#ffe27a'); o.flash = 30; } o.flock = Math.max(o.flock, d.count[D.i]); if (d.k === 'copy') o.show = Math.min(12, d.count[D.i]); o.birds.forEach(function (b) { if (b.i < o.show && !b.here) comeIn(o, b, K); });
       cheer(K); o.day = Math.max(o.day, d.day[0] + (d.day[1] - d.day[0]) * (D.i + 1) / d.list.length);
       if (d.k === 'sun') { D.i++; o.tries = 0; if (D.i >= d.list.length) { phase(D, 'hush'); o.birds.forEach(function (b) { b.a = null; }); return; } line(o); if (D.i === d.list.length - 1) { phase(D, 'stare'); D.wait = 2; return; } call(o); return; }
-      o.px = d.k === 'copy' ? D.px0 + STEP * (d.list[D.i].match(/R/g) || []).length : o.px; line(o); phase(D, 'march'); if (d.k === 'copy' && D.i === 2) K.say('WARDEN GRACE', 'Next: the wings, with JUMP. It means: look at my wings. They are simple birds.', 3.2); return;
+      o.px = d.k === 'copy' ? D.px0 + STEP * (d.list[D.i].match(/R/g) || []).length : o.px; line(o); phase(D, 'march'); if (d.k === 'copy' && D.i === 2) K.now('WARDEN GRACE', 'Next: the wings, with JUMP. It means: look at my wings. They are simple birds.', 3.2); return;
     }
     o.stat.again++; o.px = D.px0; phase(D, 'stare'); D.wait = 2 + (D.f / D.bf | 0) % 2;
   }

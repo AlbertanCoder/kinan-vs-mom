@@ -996,7 +996,7 @@ html.sideways .hud .iconbtn.menubtn{width:auto;min-width:76px;font-size:13px}
   .xpwrap .xpcanvas{grid-row:1/3;width:min(100%,calc(56vh * 260 / 124))}.xpsay{font-size:14px;min-height:0;align-self:center}.xpcard{padding:6px 10px}
 }
 /* a real boss arena in a Season 2 style level (the Christmas ones): the boss's line sits at the bottom, clear of its health bar */
-.stage.s2play.bossmode .bossline,.stage.s2play.bosstalk .bossline{top:auto!important;bottom:6px!important}
+.stage.s2play.bossmode .bossline,.stage.s2play:is(.bosstalk,.lowtalk) .bossline{top:auto!important;bottom:6px!important}
 /* an upright phone (Christmas): the talk stands in the empty space under the picture, big enough to read, and never over Kinan */
 html.uprightplay .stage.s2play.xmasplay .bossline{top:calc(100% + 12px)!important;bottom:auto!important;font-size:16px!important;line-height:1.3;padding:7px 12px;max-width:94%!important}
 html.uprightplay .stage.s2play.xmasplay .toast{margin-top:0}
@@ -1032,10 +1032,10 @@ html:is(.sideways,.uprightplay) .stage:not(.smashmode):not(.kartmode):not(.build
 html:is(.sideways,.uprightplay) .stage:not(.smashmode):not(.kartmode):not(.buildmode) .bossline{padding:4px 10px}
 html:is(.sideways,.uprightplay) .stage:not(.smashmode):not(.kartmode):not(.buildmode) .toast{padding:4px 11px}
 html.sideways .stage:not(.smashmode):not(.kartmode):not(.buildmode):not(.sumtop) .bossline{left:calc((100% + var(--lx,220px) - var(--rx,220px)) / 2);max-width:calc(100% - var(--lx,220px) - var(--rx,220px))!important}
-html.sideways .stage.s2play:not(.bossmode):not(.bosstalk):not(.pzroom) .bossline{left:50%;max-width:min(88%,760px)!important}
-@media (max-height:500px){html.sideways .stage:not(.smashmode):not(.kartmode):not(.buildmode):not(.bossmode):not(.bosstalk):not(.pzroom) .bossline,html.sideways .stage:not(.smashmode):not(.kartmode):not(.buildmode):not(.sumtop) .bossline.up{left:50%;top:calc(var(--hudh) + 11px)!important;bottom:auto!important;max-width:min(88%,760px)!important}
+html.sideways .stage.s2play:not(.bossmode):not(.bosstalk):not(.lowtalk):not(.pzroom) .bossline{left:50%;max-width:min(88%,760px)!important}
+@media (max-height:500px){html.sideways .stage:not(.smashmode):not(.kartmode):not(.buildmode):not(.bossmode):not(.bosstalk):not(.lowtalk):not(.pzroom) .bossline,html.sideways .stage:not(.smashmode):not(.kartmode):not(.buildmode):not(.sumtop) .bossline.up{left:50%;top:calc(var(--hudh) + 11px)!important;bottom:auto!important;max-width:min(88%,760px)!important}
 html.sideways .stage.bossmode:not(.smashmode):not(.kartmode):not(.buildmode):not(.sumtop) .bossline.up{top:calc(var(--hudh) + 54px)!important}
-html.sideways .stage:is(.bossmode,.bosstalk,.pzroom):not(.smashmode):not(.kartmode):not(.buildmode) .bossline{font-size:15px;line-height:1.2;padding:3px 9px}}
+html.sideways .stage:is(.bossmode,.bosstalk,.lowtalk,.pzroom):not(.smashmode):not(.kartmode):not(.buildmode) .bossline{font-size:15px;line-height:1.2;padding:3px 9px}}
 @media (max-height:500px){html.sideways .stage:not(.pzroom) .bossline.long{font-size:15px!important;line-height:1.15!important;padding:1px 8px!important;max-width:min(96%,820px)!important}}
 @media (max-height:380px){html.sideways .stage.pzroom:not(.smashmode):not(.kartmode):not(.buildmode) .bossline{line-height:1.1;padding:1px 8px}}   /* (a small phone: four rows still end under Kinan's feet) */
 html.fill.uprightplay .stage:not(.smashmode):not(.kartmode):not(.buildmode):not(.sumtop) .bossline{max-width:94%!important;bottom:calc(var(--deck,262px) + 8px)!important}
@@ -5455,13 +5455,23 @@ function talkPlace() {
   for (const q of [storyBox, el.bossLine]) if (q) q.classList.remove('up', 'thin', 'long');
   if (b && !st.hidden) {
     const H1 = st.clientHeight, low = b.offsetTop > H1 / 2;
-    if (low && document.documentElement.classList.contains('sideways') && H1 <= 500 && !st.classList.contains('pzroom') && b.offsetTop < H1 * 12 * T / VH) b.classList.add('up');
+    if (low && document.documentElement.classList.contains('sideways') && H1 <= 500 && !st.classList.contains('pzroom') && !st.classList.contains('lowtalk') && b.offsetTop < H1 * 12 * T / VH) b.classList.add('up');
     if (document.documentElement.classList.contains('sideways') && H1 <= 500 && b.offsetTop < H1 / 3 && !st.classList.contains('pzroom') && b.offsetHeight > 54) b.classList.add('long');   /* (2026-12-25: a joke of three lines lay over the tops of the ropes: a little smaller and wider it is two) */
     if (b.offsetTop < H1 / 3) h = b.offsetHeight + 6;
     else if (document.documentElement.classList.contains('uprightplay')) up = b.offsetHeight + 6;
   }
   el.pad.style.setProperty('--wordsh', up + 'px');   /* (a phone held upright: the ▼ stands above the words while somebody talks, it covered their end) */
   st.style.setProperty('--storyh', h + 'px'); padView.words = null; padView.wat = 0;
+}
+/* WORLD 12 (2026-12-26, a fresh inspection: "words come far too late or never"): a child runs faster than people talk, so a line that waited its turn was said 40 to 150 columns
+   after its place, and the line about the place he was in never came. Here a line that waits is over when its place is well behind him: 14 columns for a talk that has
+   not begun, 24 for the rest of one that has; what a toy says in the moment waits 7 seconds at most (24 columns). An instruction (K.now, or 'now' in a level's talk) does
+   not wait at all: whoever tells a joke stops. At the goal the last talk is heard to its end (Story.closing), JUMP is the next line. */
+const seaTalk = () => !!(L && L.s2 && L.s2.sea);
+function seaLate(id) {
+  const sa = S2SAY_AT[id], ta = TALK_AT[id]; if (!P) return false;
+  if (sa) { const go = seaLate.f === sa.f; return sa.lvl === L.levelId && !sa.last && sa.f != null && (frame - sa.f > (go ? 1000 : 420) || Math.abs(P.x - sa.x) > (go ? 40 : 24) * T); }   /* (lines said in the same moment are one talk: when it has begun its answer is heard) */
+  return !!(ta && ta.lvl === L.levelId && !ta.hold && P.x - ta.x > (Story.started[ta.group] ? 24 : 14) * T);
 }
 const S2SAY_AT = {};   /* a Season 2 moment line's id -> { lvl, last } (s2Say fills it) */
 const TALK_AT = {};   /* a level talk line's id -> its spot: { x, lvl, group, last } (the level builder fills it; Story.stale reads it) */
@@ -5505,6 +5515,7 @@ const Story = {
      goal (the clear is already his), JUMP or a tap is the next line, and after 55 seconds the map opens whatever is said */
   closing() {
     if (!L || !L.cleared || L.returned || el.stage.hidden || L.clearT > LEVEL_CLEAR_FRAMES + (L.arena && L.arena.w10 ? 14400 : 3300)) return false;   /* (Mom's party in 10-castle is the longest: the jokes, the cake, the Falls) */
+    if (seaTalk() && !L.arena) { const end = (x) => !!x && !!(TALK_AT[x.id] && TALK_AT[x.id].lvl === L.levelId && L.goal && TALK_AT[x.id].x > L.goal.x - 30 * T || S2SAY_AT[x.id] && S2SAY_AT[x.id].lvl === L.levelId && S2SAY_AT[x.id].end); return end(Story.cur) || Story.q.some(end); }
     if (!isXmas(L.levelId)) { const A = L.arena, last = (x) => !!(x && TALK_AT[x.id] && TALK_AT[x.id].hold && TALK_AT[x.id].lvl === L.levelId); return quietLevel() && (!!(A && A.state === 'open' && (A.line || A.lineQ.length || A.w10 && !A.w10.end.ready || last(Story.cur) || Story.q.some(last))) || s2RescueTalking()); }   /* (2026-12-25: after a fort or a castle the same: its gate opens at once, so he can be here while the new friend still talks) */
     const own = (x) => !!x && !!(TALK_AT[x.id] || S2SAY_AT[x.id] || x.kind === 'story');
     return own(Story.cur) || Story.q.some(own) || !!(L.arena && (L.arena.line || L.arena.lineQ.length));
@@ -5544,7 +5555,8 @@ const Story = {
   holdF: 0, holdMax: 0,
   stale(id) {
     const sa = S2SAY_AT[id];
-    const lap = !!(L && L.cleared && !L.returned && isXmas(L.levelId));   /* (a Christmas level's last words are said at the goal) */
+    if (seaTalk() && !L.cleared && seaLate(id)) return true;
+    const lap = !!(L && L.cleared && !L.returned && (isXmas(L.levelId) || seaTalk() && (TALK_AT[id] && L.goal && TALK_AT[id].x > L.goal.x - 30 * T || sa && sa.end)));   /* (a Christmas level's last words are said at the goal) */
     if (sa) return !(L && L.levelId === sa.lvl && (!L.cleared || lap || !L.returned && s2RescueTalking()) && !el.stage.hidden) && !sa.last;   /* Season 2: a boss's or helper's line is for its level only */
     const ta = TALK_AT[id];
     if (ta && L && L.levelId === ta.lvl && isXmas(ta.lvl) && L.arena && (L.arena.state === 'friend' || L.arena.state === 'open') && ta.x < L.arena.gateL * T) return true;   /* (2026-12-22: "do not wake up Mom" is no use once Mom's fight is over) */
@@ -5564,7 +5576,7 @@ const Story = {
     if (toastUp() && !(L && isXmas(L.levelId)) && !lineClip(Story.line(Story.q[0].id))) {   /* (one with a recording is heard at once, and read when the hint is gone) */ if (!Story.holdOn()) { Story.poll = setTimeout(Story.pump, 120); return; } el.toast.hidden = true; }   /* (he stands still for this line: the hint has had its time) */
     if (VO.barkOn && VO.now === VO.barkOn && VO.busy(VO.barkOn) && Date.now() - VO.barkAt < 3500) { Story.poll = setTimeout(Story.pump, 120); return; }   /* somebody's shout finishes first */
     const it = Story.q.shift(), d = Story.line(it.id), fx = (STORY.fx && STORY.fx[it.id]) || null;
-    if (TALK_AT[it.id]) Story.started[TALK_AT[it.id].group] = true;
+    if (TALK_AT[it.id]) Story.started[TALK_AT[it.id].group] = true; if (S2SAY_AT[it.id]) seaLate.f = S2SAY_AT[it.id].f;
     Story.cur = { id: it.id, kind: it.kind, d: d, fx: fx, t0: performance.now(), more: toastUp() ? lineMore(d, (toastEnd - frame) * 17) : 0 }; Story.curAt = frame;
     Story.log.push({ id: it.id, kind: it.kind, src: d[3] || null, clip: lineClip(d), who: d[0], fx: fx, at: Date.now() });
     if (fx === 'wheeze') { Story.wheezes++; SFX.wheeze(); }   /* Dad can't get the joke out: the breathy hee-hee-hee */
@@ -5590,8 +5602,9 @@ const Story = {
   },
   /* the next line of the talk (2026-12-23): this one stops, the one after it starts at once */
   /* he walks into a new place (Christmas): the lines from before it are over, so the one that explains the place comes at once */
-  arrive(x0) {
-    if (!L || !isXmas(L.levelId)) return;
+  arrive(x0, g) {
+    if (!L || !isXmas(L.levelId) && !seaTalk()) return;
+    if (seaTalk()) { const od = (x) => !!x && x.kind !== 'story' && !(S2SAY_AT[x.id] && S2SAY_AT[x.id].now) && !(TALK_AT[x.id] && (TALK_AT[x.id].group === g || TALK_AT[x.id].x >= x0 - 3 * T)); Story.q = Story.q.filter((x) => { if (!od(x)) return true; Story.late.push(x.id); return false; }); if (od(Story.cur)) Story.cut(); return; }
     const old = (x) => { const ta = x && TALK_AT[x.id]; return ta ? !ta.hold && ta.lvl === L.levelId && ta.x < x0 - 2 * T : false; };
     Story.q = Story.q.filter((x) => { if (!old(x)) return true; Story.late.push(x.id); return false; });
     if (old(Story.cur)) { const c = Story.cur; Story.hush(c); Story.done(); }
@@ -12525,7 +12538,7 @@ function startStage(i, silent, custom) {
   dad = null; bro = null; boss = 'off'; bossMusic = false;
   if (!el.toast.classList.contains('menutoast')) el.toast.hidden = true;   /* a message about the last place does not follow him into this one */
   dadUsedStage = false; dadUsedBoss = false; dadSpecialDone = false; dadSpecialPlan = false; cpHit = false;
-  el.comboEl.hidden = true; el.bossHud.hidden = true; el.stage.classList.remove('bosstalk');
+  el.comboEl.hidden = true; el.bossHud.hidden = true; el.stage.classList.remove('bosstalk', 'lowtalk');
   if (el.bossLine) el.bossLine.hidden = true;   /* B1: a boss line from the last level never carries over */
   if (custom && custom.arena) el.stage.classList.remove('bossmode');
   spawn = custom ? { x: custom.startT[0] * T, y: custom.startT[1] * T } : { x: 2 * T, y: (GROUND - 1) * T };
@@ -15936,7 +15949,7 @@ function seaCore() {
     get W() { return W; }, get H() { return H; }, get VT() { return VT; }, get L() { return L; }, get P() { return P; }, get ctx() { return ctx; }, get frame() { return frame; }, get camX() { return camX; }, get camY() { return camY; },
     get input() { return input; }, get padIn() { return padIn; }, get progress() { return progress; }, get lite() { return !!progress.lite; }, get foes() { return foes; }, get candles() { return candles; }, get blasts() { return blasts; }, get pets() { return pets; },
     sting() { P.inv = 0; hurt({ x: P.x + (P.face || 1) * 8, y: P.y }); }, setTile(c, r, v) { const i = (r + (L.up | 0)) * L.w + c; if (c >= 0 && c < L.w && i >= 0 && i < L.g.length && L.g[i] !== v) { L.g[i] = v; } },
-    say: (who, text, secs, last) => s2Say(who, text, secs, last), prize: (kind, x, y) => items.push({ x: x - 6, y: y - 12, w: 12, h: 12, kind: kind, rise: 0, got: false }), slopeH: slopeColH, belt: () => { const b = beltOf(beltRank()); return [b.color, b.dark]; }, flashScreen, callDad, updHud,
+    say: (who, text, secs, last) => s2Say(who, text, secs, last), now: s2Now, signs() { padSigns.f = frame; }, prize: (kind, x, y) => items.push({ x: x - 6, y: y - 12, w: 12, h: 12, kind: kind, rise: 0, got: false }), slopeH: slopeColH, belt: () => { const b = beltOf(beltRank()); return [b.color, b.dark]; }, flashScreen, callDad, updHud,
     get talking() { const q = Story.cur && STORY && STORY.lines[Story.cur.id]; return q ? q[0] : null; }, sprite: (n) => SP[n],
     kinanId: () => (progress.outfit || '') + '/' + (progress.hat || '') + '/' + beltRank(), kinanHat: (c, x, y) => drawKinanHat(x, y, progress.hat, c),
     kinanBake(rows) { const it = SHOP_BY_ID['outfit:' + (progress.outfit || '')], pant = it && it.pant || 'j'; return bake(it ? rows.map((r) => r.replace(/[jrmyw]/g, (ch) => (ch === 'j' ? pant : (it.map[ch] || ch)))) : rows); }
@@ -22018,7 +22031,7 @@ function s2Say(who, text, secs, back) {
   if (!STORY || !STORY.lines) { toastHold = 0; toast('<b>' + escAttr(who) + ':</b> ' + escAttr(text), Math.round((secs || 2.4) * 1000)); return; }
   const id = 's2say_' + (++s2LineN);
   STORY.lines[id] = [who, text, Math.max(secs || 0, Math.min(6, Math.max(2.4, text.length / 15))), null];
-  S2SAY_AT[id] = { lvl: L ? L.levelId : null, last: !!back };
+  S2SAY_AT[id] = { lvl: L ? L.levelId : null, last: !!back, x: P ? P.x : 0, f: seaTalk() ? frame : null, end: seaTalk() && (!!back || !!L.cleared) };
   if (back) Story.add([id], 'open');
   else {   /* ahead of the level's waiting lines, but after the moment-lines already waiting (they keep their order) */
     let at = 0; while (at < Story.q.length && /^s2say_/.test(Story.q[at].id)) at++;
@@ -22032,6 +22045,11 @@ function s2Hush(drop) {
   Story.q = Story.q.filter((x) => { if (!d(x)) return true; Story.late.push(x.id); return false; });
   if (d(Story.cur)) Story.cut();
   Story.pump();
+}
+/* World 12: an instruction, said now. Jokes and talks stop and are over; another instruction that is just being said is heard first */
+function s2Now(who, text, secs) {
+  const now = (x) => !!(x && S2SAY_AT[x.id] && S2SAY_AT[x.id].now), id = s2Say(who, text, secs); if (!S2SAY_AT[id]) return id;
+  S2SAY_AT[id].now = true; Story.q = Story.q.filter((x) => x.kind === 'story' || now(x) || (Story.late.push(x.id), false)); if (Story.cur && Story.cur.id !== id && Story.cur.kind !== 'story' && !now(Story.cur)) Story.cut(); Story.pump(); return id;
 }
 function s2SayAll(lines) {   /* several lines in a row, all ahead of what waits (a boss and its tip) */
   if (!STORY || !STORY.lines) { lines.forEach((t) => s2Say(t[0], t[1], t[2])); return; }
@@ -23933,7 +23951,7 @@ function update() {
       SFX.win();
     }
   }
-  if (L.talk) for (const t of L.talk) if (!t.done && P.x > t.x && P.x < t.x + 24 * T) { t.done = true; if (TALK_AT[t.id] && TALK_AT[t.id].call && progress.blackBelt === true) continue; if (TALK_AT[t.id] && TALK_AT[t.id].call) Story.q = Story.q.filter((x) => !TALK_AT[x.id]); if (TALK_AT[t.id] && TALK_AT[t.id].now) Story.arrive(t.x + 3 * T); Story.add([t.id], 'open'); }   /* 'now' (Christmas, 2026-12-24): how to do the thing right ahead takes the place of older talk, and he keeps running: nothing takes the controls from a child in the middle of a level. World 6: a level's story lines, said as Kinan walks past (within 24 tiles: a respawn or a jump far past one does not say it out of place) */
+  if (L.talk) for (const t of L.talk) if (!t.done && P.x > t.x && P.x < t.x + 24 * T) { t.done = true; if (TALK_AT[t.id] && TALK_AT[t.id].call && progress.blackBelt === true) continue; if (TALK_AT[t.id] && TALK_AT[t.id].call) Story.q = Story.q.filter((x) => !TALK_AT[x.id]); if (TALK_AT[t.id] && TALK_AT[t.id].now) Story.arrive(t.x + 3 * T, TALK_AT[t.id].group); Story.add([t.id], 'open'); }   /* 'now' (Christmas, 2026-12-24): how to do the thing right ahead takes the place of older talk, and he keeps running: nothing takes the controls from a child in the middle of a level. World 6: a level's story lines, said as Kinan walks past (within 24 tiles: a respawn or a jump far past one does not say it out of place) */
   goHintTick();      /* "Hold ▶ to run" in the first seconds of 1-1 */
   kickHintCheck();   /* taekwondo: "Tap KICK" / "Press X" near the first board, until one is broken */
   slamHintCheck();   /* the butt slam: "Tap ▼ in the air" / "Press ↓ in the air" near the first cracked board or crate, until one is smashed */
@@ -28445,6 +28463,7 @@ function padCam(c) {
   if (V.sh > 0.01) to -= V.sh * clamp((x - 6) / (V.ml - 6), 0, 1) * clamp((VW - 6 - x) / (VW - 6 - V.mr), 0, 1);
   return Math.round(c - (to - x) * V.k);
 }
+const padSigns = { f: -99 };
 /* what lies under them all the same shows through; and so do the words at the top when he jumps up behind them */
 function padFade() {
   const V = padView, pad = el.pad.classList, w = [storyBox, el.bossLine].find((b) => b && !b.hidden), p = { x: P.x - camX, y: P.y - camY, w: P.w, h: P.h }, R = V.on && pzNow();
@@ -28453,6 +28472,9 @@ function padFade() {
   V.fl = hit(V.left) ? 20 : Math.max(0, V.fl - 1); V.fr = hit(V.right) ? 20 : Math.max(0, V.fr - 1);
   if (pad.contains('faintl') !== V.fl > 0) pad.toggle('faintl', V.fl > 0);
   if (pad.contains('faintr') !== V.fr > 0) pad.toggle('faintr', V.fr > 0);
+  /* World 12's dances (2026-12-26, a fresh inspection): what the arrows at the top say must be seen. While a toy shows signs there (K.signs) the words stand low, between the
+     buttons, on a phone held sideways; and a line that has begun there is said to its end there */
+  { const c = el.stage.classList, on = V.phone && (frame - padSigns.f < 4 || c.contains('lowtalk') && !!w); if (c.contains('lowtalk') !== on) { c.toggle('lowtalk', on); if (w) talkPlace(); } }
   if (!w) { V.words = null; return; }
   if (!V.words || --V.wat <= 0) { const q = cv.getBoundingClientRect(), b = w.getBoundingClientRect(), s = VW / (q.width || 1); V.wat = 6; V.words = { x: (b.left - q.left) * s, y: (b.top - q.top) * s - VT, w: b.width * s, h: b.height * s }; }
   const thin = touchFirst() && !R && overlap(p, V.words); if (w.classList.contains('thin') !== thin) w.classList.toggle('thin', thin);
@@ -28497,7 +28519,9 @@ function padDown(cy) {
   const A = L.arena, bar = V.bar || 30, live = A && A.boss && (A.state === 'fight' || A.state === 'intro') ? A.boss.y - 14 : 999; let top = Math.min(P.y - 8, live);
   for (const b of bosses) if (b.alive !== false && Math.abs(b.x - camX - GW / 2) < VW) top = Math.min(top, b.y - 10);
   V.hi.push(top - cy); if (V.hi.length > 90) V.hi.shift();
-  const free = Math.min(...V.hi) - bar, want = clamp(free, 0, to); V.to = want; if (V.n < 4) V.down = Math.min(to, want);
+  /* (World 12, 2026-12-26: under water nobody stands on the ground, and who dives looks down: there he stays in the middle of the picture, not right under the bar) */
+  const dive = L.s2 && L.s2.sea && window.KV_SEA.deep(); V.dive = clamp((V.dive || 0) + (dive ? 0.04 : -0.04), 0, 1);
+  const free = Math.min(...V.hi) - bar - 56 * V.dive, want = clamp(free, 0, to); V.to = want; if (V.n < 4) V.down = Math.min(to, want);
   V.down += clamp((want - V.down) * 0.07, -1.2, 0.8); if (Math.abs(want - V.down) < 0.3) V.down = want;
   return cy + Math.round(V.down);
 }
@@ -43799,7 +43823,7 @@ function startSmash(opts) {
   smashCamera(true);
   el.stageLbl.textContent = 'FAMILY BRAWL · ' + arenaOf(arena).name.toUpperCase() + (smash.online ? ' · ROOM ' + NET.code : '');
   el.hearts.innerHTML = ''; el.cnt.hidden = true; el.scoreEl.hidden = true; el.petStat.hidden = true;
-  el.comboEl.hidden = true; el.bossHud.hidden = true; el.stage.classList.remove('bosstalk');
+  el.comboEl.hidden = true; el.bossHud.hidden = true; el.stage.classList.remove('bosstalk', 'lowtalk');
   el.stage.classList.remove('bossmode'); el.stage.classList.add('smashmode'); el.pad.classList.add('smashpad'); s2DpadOn(false);
   $('#restartBtn').textContent = 'Rematch';
   $('#restartBtn').hidden = !!(smash.online && smash.online.role === 'client');
@@ -47166,7 +47190,7 @@ function startKart(opts) {
   kartCamera(true);
   el.stageLbl.textContent = (kart.cup ? 'CUP ' + (kartCup.at + 1) + '/' + kartCup.tracks.length + ' · ' : kart.alone ? 'BEST TIME · ' : mir ? '' : 'FAMILY KART · ') + tr.name.toUpperCase() + (mir ? ' · MIRROR' : '') + (kart.online ? ' · ROOM ' + NET.code : '');
   el.hearts.innerHTML = ''; el.cnt.hidden = true; el.scoreEl.hidden = true; el.petStat.hidden = true;
-  el.comboEl.hidden = true; el.bossHud.hidden = true; el.stage.classList.remove('bosstalk');
+  el.comboEl.hidden = true; el.bossHud.hidden = true; el.stage.classList.remove('bosstalk', 'lowtalk');
   el.stage.classList.remove('bossmode', 'smashmode'); el.stage.classList.add('kartmode');
   $('#restartBtn').textContent = 'Restart the race';
   $('#restartBtn').hidden = !!(kart.online && kart.online.role === 'client');
