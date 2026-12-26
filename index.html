@@ -1281,7 +1281,9 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 /* the button that says where, beside RACE! and FIGHT! */
 .screen .wherebtn{display:flex;align-items:center;gap:9px;margin:0;min-height:48px;min-width:0;padding:4px 12px 6px 6px;text-align:left;font-size:15.5px;line-height:1.1}.wherebtn canvas{flex:none;width:72px;height:38px;border:2px solid var(--ink)}.wherebtn span{min-width:0;max-width:150px;overflow-wrap:break-word}
 .pgpart,.pgnew{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.split .pgnew>.phead>b,.split .pgnew>.phead.bare{display:none}
-@keyframes look{50%{outline:4px solid #fff;outline-offset:2px}}.arenarow.look .on{animation:look .4s 3}
+@keyframes look{50%{outline:4px solid #fff;outline-offset:2px}}.arenarow.look .on,.shopcard.look{animation:look .4s 3}
+/* the shop on a small phone held sideways: its name in one line, and no second copy of the message (it floats over the page): the outfits fit under the room's sign on page 1 (2026-12-26: one card and nothing else) */
+@media (max-height:430px) and (max-width:760px){.title .bp,#shopMsg{display:none}}
 /* a card with a small picture: where to race or fight. --c: how many side by side; on a phone held sideways --pc, in --pr rows; on a small one --sc, in two (partyRowHTML) */
 .screen .arenarow.pics{display:grid;grid-template-columns:repeat(var(--c,6),minmax(0,1fr));gap:9px}:is(.screen) .picbtn{display:grid;grid-template-rows:minmax(0,1fr) auto;position:relative;width:100%;min-width:0;height:128px;margin:0;padding:0 0 5px;overflow:hidden;text-align:left}
 .picbtn canvas{display:block;width:100%;height:100%;min-height:0;image-rendering:auto;border-bottom:3px solid var(--ink)}.picbtn .pn{padding:4px 8px 3px;font:700 14px/1.15 var(--body);overflow-wrap:anywhere}.picbtn:disabled canvas{filter:grayscale(1) brightness(.45)}.picbtn.on::after{content:'';position:absolute;inset:0;border:3px solid var(--gold);pointer-events:none}
@@ -1813,7 +1815,8 @@ const sign = (v) => v < 0 ? -1 : 1;
 const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
 const ri = (a, b) => Math.floor(rand(a, b + 1));
-const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const PICKED = {};   /* words (not colours): what was said last, so nobody says the same thing twice in a row (2026-12-26) */
+const pick = (a) => { let k = Math.floor(Math.random() * a.length); const v = a[k]; if (a.length < 3 || typeof v !== 'string' || v.length < 12) return v; if (PICKED[a[0]] === v) k = (k + 1) % a.length; return (PICKED[a[0]] = a[k]); };
 const escAttr = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function haptic(ms) { if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* ignore */ } } }
 const dist = (x1, y1, x2, y2) => Math.hypot(x1 - x2, y1 - y2);
@@ -4270,7 +4273,7 @@ function rng(seed) {
    tiles and the §3 camera for everything in it.
    ============================================================ */
 const LEVEL_RUNOUT = 12;          /* flat ground after the last column, then the world wall */
-const LEVEL_CLEAR_FRAMES = 120;   /* the victory lap after the goal (2 s), then back to the map */
+const LEVEL_CLEAR_FRAMES = 170;   /* the victory lap after the goal (2.8 s: its card has up to three lines, 2026-12-26; it was 2 s), then back to the map */
 /* World 11's own looks (inside Shad's console), numbered from 130 the same way (W11BG draws them; the unfinished mini realms
    and the console's core). Worlds 1-10 never wear one. `tileBg: 'lego'` studs the ground like a toy-brick baseplate. */
 const CON_LOOKS = {
@@ -4686,6 +4689,7 @@ function freshStart(xmas) {
 }
 function playLevel(idOrDef) {
   if (typeof idOrDef === 'string' && isXmas(idOrDef) && !xmasOpen()) { giftScreen(); return null; }
+  owWonAt = '';
   const K = window.KinanLevels;
   const def = typeof idOrDef === 'string' ? (K ? K.get(idOrDef) : null) : idOrDef;
   lastLevelProblems = !def ? ['no level "' + idOrDef + '" is registered'] : (K ? K.validate(def) : []);
@@ -5339,6 +5343,7 @@ function owLeave() {
   owOn = false; owToken++;
   if (window.KINAN && window.KINAN.unmount) window.KINAN.unmount();
 }
+let owWonAt = '';   /* the stop he has just won: PLAY there means "the next one" until he plays something (2026-12-26: a visit to the shop turned NEXT into PLAY, and it was the same level again) */
 function worldMapScreen(o) {
   o = o || {};
   if (!o.replay) o = Object.assign({}, clearBank(false), o);
@@ -5357,14 +5362,14 @@ function worldMapScreen(o) {
     host.textContent = '';
     owDefs = null;
     /* o.spot: the opening cutscene shows World 1, stop 1; o.replay (watching it again) never moves Kinan's saved spot */
-    const spot = o.spot || owSpot();
+    const spot = o.spot || owSpot(), spotKey = [spot.w, spot.at, spot.b ? 1 : 0].join(':'); if (o.won) owWonAt = spotKey;
     /* BELT SCENES: a belt not given yet (a returning player's catch-up, or one an escape skip left for later) plays as the map opens */
     const due = !o.replay && !o.escape && !o.ending && !Cut.on ? beltPending() : null;
     if (due) o = Object.assign({}, o, { beltNotice: o.notice, notice: null });
     lookWarm((progress.wmap && progress.wmap.w) || 1);
     window.KINAN.mount(host, {
       world: spot.w, at: spot.at, bonus: spot.b, annotate: owAnnotate, words: owWords, onMove: o.replay ? () => {} : owMoved, onPlay: owPlay, need3D: owNeed3D,
-      candles: () => progress.wallet || 0, celebrate: o.celebrate, won: !!o.won,
+      candles: () => progress.wallet || 0, celebrate: o.celebrate, won: !!o.won || !o.replay && !o.spot && owWonAt === spotKey,
       goal: () => { const n = innerWidth <= 640 && innerHeight > innerWidth ? nextBuy() : null; return n && { label: n.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase() + '  ' + (n.left ? n.left + ' MORE' : 'BUY IT!'), f: n.f }; },   /* what he saves for, where the top bar has no room for its sign (a phone held upright) */ notice: o.escape || o.ending ? null : o.notice,
       belt: () => { const r = beltRank(), b = beltOf(r); return { label: beltLabel(r).toUpperCase().replace(' · ', '  '), color: b.color, dark: b.dark, tip: b.tip || null, stripes: b.stripes }; }   /* taekwondo: the belt in the top bar */
     });
@@ -5539,7 +5544,7 @@ const Story = {
     if (VO.barkOn && VO.now === VO.barkOn && VO.busy(VO.barkOn) && Date.now() - VO.barkAt < 3500) { Story.poll = setTimeout(Story.pump, 120); return; }   /* somebody's shout finishes first */
     const it = Story.q.shift(), d = Story.line(it.id), fx = (STORY.fx && STORY.fx[it.id]) || null;
     if (TALK_AT[it.id]) Story.started[TALK_AT[it.id].group] = true;
-    Story.cur = { id: it.id, kind: it.kind, d: d, fx: fx, t0: performance.now(), more: toastUp() ? clamp((toastEnd - frame) * 17, 0, lineClip(d) ? 1500 : 4000) : 0 }; Story.curAt = frame;
+    Story.cur = { id: it.id, kind: it.kind, d: d, fx: fx, t0: performance.now(), more: toastUp() ? lineMore(d, (toastEnd - frame) * 17) : 0 }; Story.curAt = frame;
     Story.log.push({ id: it.id, kind: it.kind, src: d[3] || null, clip: lineClip(d), who: d[0], fx: fx, at: Date.now() });
     if (fx === 'wheeze') { Story.wheezes++; SFX.wheeze(); }   /* Dad can't get the joke out: the breathy hee-hee-hee */
     if (Story.log.length > 300) Story.log.shift();
@@ -11462,6 +11467,8 @@ el.dialog.addEventListener('click', advanceDialog);
    it stays up a little longer afterwards; one that has not begun waits, unless it has a voice. While Kinan stands still for a talk it is the other way round: the hint waits */
 let toastEnd = 0, toastLate = null;
 const toastUp = () => !el.toast.hidden && el.toast.parentNode === el.stage && !el.stage.hidden && frame < toastEnd && !el.toast.classList.contains('clearcard') && !el.toast.classList.contains('pztitle');
+/* a spoken line that begins under a hint (R: so long the hint is still up): it stays so much longer, and in any case long enough to be seen for a second and a half when the hint has gone */
+const lineMore = (d, R) => clamp(Math.max(lineClip(d) ? Math.min(R, 1500) : R, R + 1500 - lineSecs(d) * 1000), 0, 4000);
 const readMs = (html) => clamp(1500 + String(html).replace(/<[^>]*>/g, ' ').trim().split(/\s+/).length * 300, 3400, 7000);
 function toast(html, ms, hold) {
   if (smash && smash.hush) return;
@@ -11482,7 +11489,7 @@ function toast(html, ms, hold) {
   el.toast.classList.toggle('pztitle', /^🧩 <b>[^<]+<\/b>$/.test(html));   /* a puzzle room's name: low, clear of its board */
   el.toast.innerHTML = html;
   el.toast.hidden = false; toastEnd = frame + Math.round((ms || 1600) * 0.06);
-  if (Story.cur && !onMenu && toastUp()) { const c = Story.cur, left = lineSecs(c.d) * 1000 - (performance.now() - (c.t0 || 0)); c.more = left > 900 ? Math.max(c.more || 0, Math.min(lineClip(c.d) ? 1500 : 4000, ms || 1600, left)) : 0; }   /* (nearly read already: it does not come back) */
+  if (Story.cur && !onMenu && toastUp()) { const c = Story.cur, left = lineSecs(c.d) * 1000 - (performance.now() - (c.t0 || 0)); c.more = left > 900 ? Math.max(c.more || 0, Math.min(lineClip(c.d) ? 1500 : 4000, ms || 1600, left), (ms || 1600) + 1400 - left < 4000 ? (ms || 1600) + 1400 - left : 0) : 0; }   /* (nearly read already: it does not come back) */
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.toast.hidden = true; }, ms || 1600);
 }
@@ -11757,7 +11764,7 @@ function uiDress(g) {
   uiIco('#petsBtnP', (UI_URL['p' + eq[0]] = UI_URL['p' + eq[0]] || PET_SPRITES[eq[0] || 'cat1'].toDataURL()));
   const wm = progress.wmap, cm = progress.wallet || 0;
   $('#resumeBtn').dataset.sub = g ? 'Keep playing' : menuFrom === 'map' ? 'Back to the map' : 'Close the menu';
-  $('#mapBtnP').dataset.sub = g && smash ? 'Somebody else, another stage' : g && !(L && L.authored && !L.mine) ? '' : 'World ' + (wm ? wm.w : 1);
+  $('#mapBtnP').dataset.sub = g && smash ? 'Somebody else, another stage' : g && !(L && L.authored && !L.mine) ? '' : g && !L.cleared ? (progress[flagKey(L.levelId)] || {}).id === L.levelId ? 'Your flag is kept' : 'No flag yet: from the start again' : 'World ' + (wm ? wm.w : 1);   /* (2026-12-26: leaving before the first flag lost everything without a word) */
   $('#petsBtnP').dataset.sub = eq.length ? eq.map((id) => petName(id)).join(' + ') : 'Pick a cat and a dog';
   { const n = nextBuy(); $('#shopBtn').dataset.sub = caneShop(cm + (cm === 1 ? ' candle' : ' candles') + ' to spend'); $('#roomBtn').classList.toggle('can', !!n && n.room && !n.left); }
   const n = $$('#menuMore .mitem').filter((b) => !b.hidden).length;
@@ -16115,7 +16122,7 @@ function s2HazardTick() {
       while (ty > -(L.up | 0) && solid(bc, ty)) ty--;
       while (ty < ROWS && !solid(bc, ty + 1)) ty++;
       P.x = bx; P.y = (ty + 1) * T - P.h; P.vx = 0; P.vy = 0; P.s2fling = null; P.s2ropeLast = null;
-      sparks(P.x + P.w / 2, Z.y0 + 4, 8, ['#fff', '#7be3a3']); pop(P.x - 10, P.y - 16, S.ropes.some((R) => R.ax > Z.x0 && R.ax < Z.x1) ? 'TRY AGAIN!' : 'JUMP OVER IT!', 50, '#7be3a3');   /* (2026-12-25: the first goo gaps of World 12 have no rope over them) */
+      sparks(P.x + P.w / 2, Z.y0 + 4, 8, ['#fff', '#7be3a3']); pop(P.x - 10, P.y - 16, S.ropes.some((R) => R.ax > Z.x0 && R.ax < Z.x1) ? 'TRY AGAIN!' : 'JUMP OVER IT!', 85, '#7be3a3');   /* (2026-12-25: the first goo gaps of World 12 have no rope over them) */
       return;
     }
     if (!s2PitSplash(Z)) sparks(P.x + P.w / 2, Z.y0 + 4, 10, (S2_RISES[Z.look] || S2_RISES.glitch).bits.concat('#fff')); P.y = H + 11; P.s2trench = true; return;   /* the pit rule: a heart, back to safe ground */
@@ -19903,6 +19910,8 @@ function lbDuck() {
   P.s2duck = true; if (k === 'bow') { P.s2bow = Math.min(60, (P.s2bow || 0) + 1); P.vx *= 0.6; } else { P.s2crawl = true; P.vx = clamp(P.vx, -1.7, 1.7); }
 }
 /* the ▼ button glows while it is the answer */
+/* the fight is won and he is still up there: the picture stays as it was in the fight (2026-12-26: it sank, half of it was the storey below, and LEVEL CLEAR lay over all of them) */
+const lbAfter = () => (L && L.s2 && L.s2.bosses.find((B) => B.lb && (B.state === 'friend' || B.state === 'done') && P.x > B.lb.lo - 2 * T && P.x < B.lb.hi + 26 * T && P.y + P.h > B.lb.floor - 7 * T && P.y + P.h < B.lb.floor + 4)) || null;
 const lbDown = () => { const B = lbLive(), K = B && LB[B.lb.look]; return !!(K && K.down && K.down(B, B.lb)); };
 /* the picture holds still and shows the whole fight; the floor sits low */
 const lbCamX = (B) => (B.kind === 'tide' ? B.x0 - T : B.gateL * T + ((B.gateR - B.gateL + 1) * T - W) / 2);
@@ -24204,7 +24213,7 @@ function updateCamera3() {
   }
   wantY = clamp(wantY, camTopY(), 0);
   if (xcB && (xcB.state === 'fight' || xcB.state === 'friend') && P.x + P.w > xcB.x0 && P.y < xcB.summitY) wantY = Math.max(-L.up * T, xcB.summitY - H * 0.86);   /* at the top of a big climb the floor sits low: the whole fight shows under the captions */
-  if (lbB) wantY = Math.max(-L.up * T, lbB.lb.floor - H * 0.86);   /* Worlds 12 to 15: the whole fight, its floor low */
+  const lbA = lbB || lbAfter(); if (lbA) wantY = Math.max(-L.up * T, lbA.lb.floor - H * 0.86);   /* Worlds 12 to 15: the whole fight, its floor low (and it stays there while he walks to the goal) */
   if (pzR) wantY = Math.max(-L.up * T, pzR.fy - 204);   /* the floor low: the whole board shows under the captions */
   const xCalm = !pzR && xCamCalm(xcB); if (xCalm) wantY = xCamWant(); else xCamT = null;
   const t4C = t4Cam(); if (t4C != null) wantY = clamp(t4C, -L.up * T, wantY);   /* the toys of Christmas World 4 */
@@ -25764,15 +25773,23 @@ function drawVaderScout() {
   for (const r of targets) ctx.strokeRect(r.x, r.y, r.w, r.h);
   ctx.restore();
 }
+/* a checkpoint's flag: its pole stands on the floor under it (it used to hang in the air, two blocks up). The floor is looked up once per flag and level */
+function cpFloor(tx, ty) {
+  const G = L.cpY || (L.cpY = {}), key = tx + ',' + ty; if (G[key] !== undefined) return G[key];
+  const x = tx * T + 4; let y = (ty + 1) * T;
+  for (let r = ty - 1; r < Math.min(ROWS, ty + 5); r++) { const t = tileAt(tx, r); if (isSlope(t)) { y = Math.round(slopeSurfaceY(tx, r, x)); break; } if (solid(tx, r) || t === 7) { y = r * T; break; } }
+  return (G[key] = y);
+}
 function cpFlag(tx, ty, on) {
-  const sx = tx * T - Math.round(camX) + 3;
-  const sy = (ty - 1) * T - 15;
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(sx + 1, sy, 2, 17);
-  ctx.fillStyle = '#c9c9cf'; ctx.fillRect(sx, sy, 1, 17);
-  const wv = Math.round(Math.sin(frame / 8) * 1.5);
-  ctx.fillStyle = on ? '#44c55a' : '#e8364b';
-  ctx.beginPath(); ctx.moveTo(sx + 1, sy + 1); ctx.lineTo(sx + 12 + wv, sy + 3); ctx.lineTo(sx + 1, sy + 8); ctx.fill();
-  if (on) { ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(sx + 3, sy + 3, 2, 2); }
+  const sx = tx * T - Math.round(camX) + 3, y = cpFloor(tx, ty), sy = y - 38;
+  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(sx - 3, y - 1, 9, 1);
+  ctx.fillStyle = '#1b1026'; ctx.fillRect(sx - 1, sy, 4, y - sy); ctx.fillRect(sx - 3, y - 3, 8, 3); ctx.fillRect(sx - 1, sy - 3, 4, 3);
+  ctx.fillStyle = '#d9d9e2'; ctx.fillRect(sx, sy, 1, y - sy); ctx.fillStyle = '#9a9aa8'; ctx.fillRect(sx + 1, sy, 1, y - sy); ctx.fillRect(sx - 2, y - 2, 6, 1);
+  ctx.fillStyle = '#f6c445'; ctx.fillRect(sx, sy - 2, 2, 2);
+  const w = (k) => Math.round(Math.sin(frame / 8 - k / 3) * Math.min(1.5, k / 5));
+  for (const [d, c] of [[1, '#1b1026'], [0, on ? '#44c55a' : '#e8364b']]) { ctx.fillStyle = c; for (let k = 0; k < 13 + d; k++) { const h = 9 - Math.abs(k > 9 ? k - 9 : 0) * 2; if (h > 0 || d) ctx.fillRect(sx + 2 + k, sy + 1 + w(k) - d + (9 - Math.max(1, h) >> 1), 1, Math.max(1, h) + d * 2); } }
+  ctx.fillStyle = 'rgba(255,255,255,.4)'; for (let k = 0; k < 9; k++) ctx.fillRect(sx + 2 + k, sy + 1 + w(k), 1, 1);
+  if (on) { ctx.fillStyle = '#fff'; for (const [k, j] of [[3, 4], [4, 5], [5, 6], [6, 5], [7, 4], [8, 3]]) ctx.fillRect(sx + 2 + k, sy + j - 1 + w(k), 1, 1); }   /* a tick on the green one */
 }
 function drawProps(th) {
   for (const pc of pieces) if (!hasGold(L.i, pc.j)) drawPiece(Math.round(pc.x - camX), pc.y, frame + pc.j * 30);
@@ -29410,8 +29427,10 @@ function totalStars() {
   for (const k in progress.stars) n += progress.stars[k] || 0;
   return n;
 }
+const hatCount = () => totalStars() + Object.keys(progress.levelsBeaten || {}).filter((id) => /^\d/.test(id)).length;
 const HATS = [
   { id: 'none', name: 'No hat', icon: '🚫', need: 0 },
+  /* need: so many levels beaten (2026-12-26: they asked for stars, which only the old stages gave, so they stayed locked for good; an old save's stars still count) */
   { id: 'party', name: 'Party Hat', icon: '🎉', need: 3 },
   { id: 'toque', name: 'Christmas Toque', icon: '🎅', need: 0, gift: 'gift' },   /* the present at the end of Christmas World 1 */
   { id: 'antlers', name: 'Reindeer Antlers', icon: '🦌', need: 0, gift: 'gift2' },   /* and of Christmas World 2 */
@@ -32474,7 +32493,9 @@ function drawRoller(m, x, y) {   /* World 9's rollers: the roof of a horse carri
     R('#fff4dc', w / 2 - 13, 14, 26, 11); R('#1b1220', w / 2 - 13, 25, 26, 1); ctx.fillStyle = c; ctx.font = 'bold 8px monospace'; ctx.fillText('SLOW', Math.round(x + w / 2 - 10), Math.round(y + 23));
     R('#1b1220', cab, 11 + j, 20, 34); R(c, cab + 1, 12 + j, 18, 30); R('#bfe4f4', cab + (dir > 0 ? 8 : 3), 15 + j, 9, 9); R('#ffffff', cab + (dir > 0 ? 8 : 3), 15 + j, 9, 1); R('#ffe9a0', cab + (dir > 0 ? 17 : 0), 30 + j, 3, 4);
     for (const q of [8, w - 10, cab + 10]) { R('#1b1220', q - 7, 40, 14, 14); R('#5a5a78', q - 3, 44, 6, 6); }
-    R('#6a4630', -8 + (dir > 0 ? 0 : -18), 49, w + 34, 20); for (let q = 0; q < w + 28; q += 9) R('#a87848', q - 6 + (dir > 0 ? 0 : -18) + (step ? 3 : 0), 49, 5, 2); ctx.restore(); return;
+    /* the mud before the wheels: the brown of the hole, thinner towards its ends and downwards (it was a lighter plank with sharp edges) */
+    const m0 = -8 + (dir > 0 ? 0 : -18); for (const [d, y0, h, al] of [[0, 49, 7, 1], [3, 56, 4, 0.8], [6, 60, 4, 0.5], [10, 64, 4, 0.22]]) { ctx.globalAlpha = al; R('#57382e', m0 + d, y0, w + 34 - d * 2, h); } ctx.globalAlpha = 1;
+    for (let q = 0; q < w + 28; q += 9) R('#8a5c40', q - 6 + (dir > 0 ? 0 : -18) + (step ? 3 : 0), 49, 5, 1); ctx.restore(); return;
   }
   if (m.look === 'carriage') {
     /* its wheels stand on the street UNDER its roof (Shad 2026-11-14: bump a gift block from the roof and the wheels and the
@@ -41957,7 +41978,7 @@ Object.assign(ARENA_KINDS['robo-rex'], {
   phases: [
     { walk: 0.7, windup: 52, rest: 42, tired: 39, pattern: ['sweep', 'wave', 'sweep'], n: 1, speed: 1 },
     { walk: 0.95, windup: 42, rest: 34, tired: 37, pattern: ['blow', 'wave', 'rain', 'toss', 'sweep', 'wave', 'rain'], n: 3, throwN: 2, speed: 1.15, feint: true, platforms: true },
-    { walk: 1.15, windup: 36, rest: 26, tired: 34, pattern: ['wave', 'charge2', 'rain', 'sweep', 'blow', 'toss', 'wave', 'rain'], n: 3, throwN: 2, speed: 1.22, feint: true, predict: true }
+    { walk: 1.15, windup: 36, rest: 26, tired: 34, pattern: ['wave', 'charge', 'rain', 'sweep', 'blow', 'toss', 'wave', 'rain'], n: 3, throwN: 2, speed: 1.18, feint: true, predict: true }
   ]
 });
 /* ---------- World 7: DRIZZLE. "Why does everybody always run away from me?" It only wants company, so it floats after Kinan wherever he goes, and it rains wherever it is. LEAD it over the
@@ -42154,7 +42175,7 @@ function shopTap(id, from) {
   const msg = shopMsg;
   if (from === 'backpack') backpackScreen('backpack'); else shopScreen(from);
   refreshMenuCounters();   /* the header wallet follows every purchase (round-2 P8/M7) */
-  screenPage(pg);   /* stay on the same page of the shop */
+  screenPage(pg); { const c = $('.shopcard[data-item="' + id + '"]', el.screen); if (c) pageTo(c, true); }   /* stay with the thing he tapped: a line more or less on page 1 moves the pages (2026-12-26) */
   if (msg) toast(msg, 2600);   /* on any page, the message is seen */
 }
 
@@ -42294,7 +42315,10 @@ function nextChip() {
   const e = $('#nextUp'), n = curScreen !== 'title' && !owOn || curXmas() ? null : nextBuy(); e.hidden = !n; if (!n) return;
   const h = '<span>' + nextWords(n) + '</span><i style="--f:' + Math.round(n.f * 100) + '%"></i>'; if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; } e.classList.toggle('can', !n.left);
 }
-$('#nextUp').addEventListener('click', () => { AudioSys.init(); SFX.click(); roomScreen(owOn ? worldMapScreen : titleScreen); });
+$('#nextUp').addEventListener('click', () => {   /* (2026-12-26: before the first castle it names a thing of the Party Shop, and it opened the room, where nothing was on sale yet) */
+  AudioSys.init(); SFX.click(); const n = nextBuy(); if (!n || n.room) { roomScreen(owOn ? worldMapScreen : titleScreen); return; } shopConfirm = null; backpackScreen(owOn ? 'world' : 'title'); shopTo(n.id);
+});
+const shopTo = (id) => { const c = $('.shopcard[data-item="' + id + '"]', el.screen); if (c) { pageTo(c, true); c.classList.add('look'); } };   /* the page of the shop a thing is on */
 /* ---- in the levels ---- */
 const PET_COLLAR = {};
 function petPic(id) {   /* the pets' beds: a red collar with a bell */
@@ -42794,12 +42818,12 @@ let backpackFrom = 'title';
 function backpackScreen(from) {
   if (from !== 'backpack') backpackFrom = from;   /* a purchase redraws it as 'backpack': Done still goes back where it came from */
   Music.play('title');
-  const stars = totalStars();
+  const stars = hatCount();
   const hats = HATS.filter((h) => (!h.shop || ownsItem('hat:' + h.id)) && (!h.gift || (progress.xmas || {})[h.gift])).map((h) => {
     const unlocked = h.shop ? true : stars >= h.need;
     const on = progress.hat === h.id;
-    return '<button class="hatbtn' + (on ? ' on' : '') + '" type="button" data-hat="' + h.id + '"' + (unlocked ? '' : ' disabled') + ' title="' + (unlocked ? h.name : 'Earn ' + h.need + ' stars to unlock') + '">' +
-      '<span style="font-size:20px">' + (unlocked ? h.icon : '🔒') + '</span><span>' + h.name + '</span></button>';
+    return '<button class="hatbtn' + (on ? ' on' : '') + '" type="button" data-hat="' + h.id + '"' + (unlocked ? '' : ' disabled') + ' title="' + (unlocked ? h.name : 'Beat ' + h.need + ' levels to unlock') + '">' +
+      '<span style="font-size:20px">' + (unlocked ? h.icon : '🔒') + '</span><span>' + h.name + (unlocked ? '' : ' · ' + h.need) + '</span></button>';
   }).join('');
   const card = (it) => {
     const own = ownsItem(it.id), on = own && isEquipped(it);
@@ -42811,11 +42835,11 @@ function backpackScreen(from) {
   const cards = (c) => '<p class="eyebrow">' + c[1] + '</p><div class="shopgrid">' + SHOP.filter((it) => it.cat === c[0]).map(card).join('') + '</div>';
   const sx = shopX(), showCanes = sx ? caneWords : (h) => h;
   showScreen(showCanes(   /* the things to buy come first; what he has already (the hat locker, a friend to bring) after them */
-    scrHead('petsBack', 'Party Shop <small>· Backpack</small>', '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>') +
+    scrHead('petsBack', 'Party Shop <small class="bp">· Backpack</small>', '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>') +
     '<p class="tiny" id="shopMsg">' + shopMsg + '</p>' + roomSignHTML() +
     cats.map((c, k) => cards(c) + (k ? '' : earnHintHTML(shopX()))).join('') +
-    '<p class="eyebrow">Hat locker · stars unlock hats · you have ' + stars + ' ★</p><div class="hatrow">' + hats + '</div>' +
-    '<p class="eyebrow">Friend Assist · choose at most one</p><div class="btnrow friendrow">' + friendLoadoutHTML() + '</div>'
+    '<p class="eyebrow">Hat locker · beat levels to unlock hats · ' + stars + ' so far</p><div class="hatrow">' + hats + '</div>' +
+    (progress.friendsUnlocked.length ? '<p class="eyebrow">Friend Assist · choose at most one</p><div class="btnrow friendrow">' + friendLoadoutHTML() + '</div>' : '')   /* (only a save from the old stages has them: "Unlock in World 2" never came true) */
   ));
   shopMsg = ''; $('#roomSign').addEventListener('click', () => { SFX.click(); shopConfirm = null; roomScreen(() => backpackScreen(backpackFrom), sx); });
   bindPetLoadout(el.screen, () => backpackScreen(from));
@@ -43407,8 +43431,8 @@ function mapScreen() {
   const hats = HATS.filter((h) => (!h.shop || ownsItem('hat:' + h.id)) && (!h.gift || (progress.xmas || {})[h.gift])).map((h) => {
     const unlocked = h.shop ? true : stars >= h.need;
     const on = progress.hat === h.id;
-    return '<button class="hatbtn' + (on ? ' on' : '') + '" type="button" data-hat="' + h.id + '"' + (unlocked ? '' : ' disabled') + ' title="' + (unlocked ? h.name : 'Earn ' + h.need + ' stars to unlock') + '">' +
-      '<span style="font-size:20px">' + (unlocked ? h.icon : '🔒') + '</span><span>' + h.name + '</span></button>';
+    return '<button class="hatbtn' + (on ? ' on' : '') + '" type="button" data-hat="' + h.id + '"' + (unlocked ? '' : ' disabled') + ' title="' + (unlocked ? h.name : 'Beat ' + h.need + ' levels to unlock') + '">' +
+      '<span style="font-size:20px">' + (unlocked ? h.icon : '🔒') + '</span><span>' + h.name + (unlocked ? '' : ' · ' + h.need) + '</span></button>';
   }).join('');
   const petEditor = petLoadoutHTML();
   const tool = (id, ico, label) => '<button type="button" class="mtool" id="' + id + '"><span class="ti">' + ico + '</span><span class="tl">' + label + '</span></button>';

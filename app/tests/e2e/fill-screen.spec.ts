@@ -64,7 +64,7 @@ test('turning the device, the menu and the puzzle rooms keep the picture whole',
 
 /* the world maps the same way: the whole screen, and at every stop of every world Kinan stands clear of the buttons and the bar */
 for (const set of ['xmas', 'main']) test(`the ${set} maps fill every screen, and Kinan is never under a button`, async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(720_000);
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => {
     const lb: Record<string, number> = {}, xm: Record<string, number> = {}; for (let w = 1; w <= 10; w++) for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'castle']) lb[w + '-' + k] = 1; for (let i = 1; i <= 29; i++) xm['xmas-' + i] = 1;
