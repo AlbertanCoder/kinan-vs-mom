@@ -382,7 +382,7 @@
 
   /* ---- THE LITTLE BOAT: Zoe rows, Dr. Nia looks down through its glass bottom and counts. It goes along on top, a little behind him; he may climb in ----- */
   SEA.toy('andros-boat', {
-    build: function (d, base, K) { var o = { x: (base + d.runs[0][0]) * 16, v: 0, runs: d.runs.map(function (q) { return [(base + q[0]) * 16, (base + q[1]) * 16]; }), aboard: false, y: -92 }; o.m = K.pad(58, { look: 'none', x: o.x - 29, y: -100, f: function (m) { m.x = o.x - 29; m.y = o.y - 9; } }); return o; },
+    build: function (d, base, K) { var o = { x: (base + d.runs[0][0]) * 16, v: 0, runs: d.runs.map(function (q) { return [(base + q[0]) * 16, (base + q[1]) * 16]; }), aboard: false, y: -92 }; o.m = K.pad(58, { look: 'none', own: true, x: o.x - 29, y: -100, f: function (m) { m.x = o.x - 29; m.y = o.y - 9; } }); return o; },
     pre: function (o, K) {
       var cx = K.cx(), run = o.runs[0]; if (!o.aboard) { if (K.swim() && cx > o.runs[0][0] - 20) o.aboard = true; } if (cx < o.runs[0][0] - 60) o.aboard = false; for (var i = 0; i < o.runs.length; i++) if (cx > o.runs[i][0] - 320) run = o.runs[i];
       var to = K.clamp(cx - (K.q.in && K.q.d < 44 ? 74 : 26), run[0], run[1]); if (!o.aboard) to = o.runs[0][0]; if (K.on(o.m)) to = o.x; if (Math.abs(to - o.x) > 520) o.x = to; o.v += (K.clamp((to - o.x) * 0.05, -3.4, 3.4) - o.v) * 0.05; o.x += o.v; var s = K.surf(o.x); o.y = (s == null ? -92 : s) + Math.sin(K.t / 30) * 1.4 + (K.on(o.m) ? 2 : 0); if (Math.abs(o.v) > 1 && K.t % 12 === 0) K.dent(o.x - 26, 0.6, 8);
