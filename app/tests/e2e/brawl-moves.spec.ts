@@ -17,7 +17,7 @@ test('every attack winds up, hits and comes back, and ends in the ordinary pictu
     k.smash.start({ arena: 5, players: [{ who: 'kinan' }, { who: 'mom', cpu: true }] }); k.smash.tweak(1, { cpu: false }); k.step(260, { left: false, right: false, up: false, down: false, jump: false });
     for (const id of ['jab', 'jab2', 'jab3', 'dash', 'utilt', 'dtilt', 'fsmash', 'usmash']) { k.smash.tweak(0, { move: { id, t: 0, hit: [], p: 1, again: false }, onGround: true }); const s: string[] = []; for (let i = 0; i < 40; i++) { const q = k.smash.pose(0); if (q && s[s.length - 1] !== q) s.push(q); k.step(1, {}); } out[id] = s.join(' ') + ' / ' + (k.smash.pose(0) || 'ordinary'); }
     return out; });
-  for (const id of Object.keys(seen)) expect(seen[id], id).toBe(id + '_a ' + id + '_b ' + id + '_c / ordinary');
+  for (const id of Object.keys(seen)) { const p = id === 'dash' ? 'slide' : id; expect(seen[id], id).toBe(p + '_a ' + p + '_b ' + p + '_c / ordinary'); }   /* (Kinan's hit out of a run is a slide of his own) */
   expect(errors).toEqual([]);
 });
 
@@ -32,7 +32,7 @@ test('the specials hold what they are named after', async ({ page }) => {
   const got = await page.evaluate(() => { const k = (window as any).__k11, out: any = {}; k.freeze(true);
     for (const who of ['kinan', 'shad', 'chenoa', 'mom', 'dad']) for (const dir of ['side', 'up', 'down']) {
       k.smash.start({ arena: 5, players: [{ who }, { who: who === 'mom' ? 'dad' : 'mom', cpu: true }] }); k.smash.tweak(1, { cpu: false }); k.step(260, { left: false, right: false, up: false, down: false, jump: false });
-      const f = k.smash.state().fighters[0]; k.smash.tweak(1, { x: f.x + 120 }); const s: string[] = []; k.step(1, { up: dir === 'up', down: dir === 'down', tapFire: true }); for (let i = 0; i < 24; i++) { const q = k.smash.pose(0); if (q && s[s.length - 1] !== q) s.push(q); k.step(1, {}); } k.step(1, { up: false, down: false }); out[who + ' ' + dir] = s[0] + (s[1] && /serve|lob|swing|stomp/.test(s[1]) ? ' ' + s[1] : ''); } return out; });
-  expect(got).toEqual({ 'kinan side': 'popper', 'kinan up': 'lift', 'kinan down': 'put', 'shad side': 'swing_a swing_b', 'shad up': 'rocket', 'shad down': 'rocket', 'chenoa side': 'serve_a serve_b', 'chenoa up': 'trays', 'chenoa down': 'wipe', 'mom side': 'lob_a lob_b', 'mom up': 'vault', 'mom down': 'put', 'dad side': 'vac', 'dad up': 'jet', 'dad down': 'stomp_a stomp_b' });
+      const f = k.smash.state().fighters[0]; k.smash.tweak(1, { x: f.x + 120 }); const s: string[] = []; k.step(1, { up: dir === 'up', down: dir === 'down', tapFire: true }); for (let i = 0; i < 24; i++) { const q = k.smash.pose(0); if (q && s[s.length - 1] !== q) s.push(q); k.step(1, {}); } k.step(1, { up: false, down: false }); out[who + ' ' + dir] = s[0] + (s[1] && /serve|lob|swing|stomp|back|hug/.test(s[1]) ? ' ' + s[1] : ''); } return out; });
+  expect(got).toEqual({ 'kinan side': 'popper', 'kinan up': 'lift', 'kinan down': 'put', 'shad side': 'swing_a swing_b', 'shad up': 'rocket', 'shad down': 'rocket', 'chenoa side': 'serve_a serve_b', 'chenoa up': 'trays', 'chenoa down': 'back_a back_b', 'mom side': 'lob_a lob_b', 'mom up': 'vault', 'mom down': 'hug_a hug_b', 'dad side': 'vac', 'dad up': 'jet', 'dad down': 'stomp_a stomp_b' });
   expect(errors).toEqual([]);
 });

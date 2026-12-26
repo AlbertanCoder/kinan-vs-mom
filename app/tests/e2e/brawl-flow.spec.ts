@@ -102,7 +102,7 @@ test('five fighters: never more than two soft flashes in a second, and none with
 
 test('Moves shows every fighter with the buttons of this device; Practice: a rival who stands, no heart is lost', async ({ browser }) => {
   const page = await phone(browser); await goPick(page); await expect(page.locator('#smMoves')).toBeVisible(); await page.locator('#smMoves').click(); await expect(page.locator('#menuMoves')).toBeVisible();
-  for (const [who, name] of [['kinan', 'Balloon Lift'], ['dad', 'Vac Truck'], ['chenoa', 'Wet Floor']]) { await page.locator(`[data-mv="${who}"]`).click(); await expect(page.locator('#movesBody')).toContainText(name); await expect(page.locator('.mvlist li')).toHaveCount(4); }
+  for (const [who, name] of [['kinan', 'Balloon Lift'], ['dad', 'Vac Truck'], ['chenoa', 'Send It Back']]) { await page.locator(`[data-mv="${who}"]`).click(); await expect(page.locator('#movesBody')).toContainText(name); await expect(page.locator('.mvlist li')).toHaveCount(4); }
   await expect(page.locator('.mvlist')).toContainText('▲'); expect(await page.evaluate(() => { const b = document.querySelector('#menuMoves') as HTMLElement; return b.scrollHeight - b.clientHeight; }), 'one page, nothing to scroll').toBeLessThanOrEqual(1);
   await page.locator('#movesTry').click(); await expect(page.locator('#fbLeave')).toBeVisible();
   const r = await page.evaluate(() => { const w = window as Any, k = w.__k11; k.step(260, {}); const x = w.f(1).x; k.step(120, {}); const still = Math.abs(w.f(1).x - x); for (const i of [0, 1]) { k.smash.tweak(i, { x: -900 }); k.step(3, {}); } const s = k.smash.state(); return { who: s.fighters[0].who, still, stocks: s.fighters.map((f: Any) => f.stocks), falls: s.fighters.map((f: Any) => f.falls), state: s.state }; });
