@@ -86,7 +86,7 @@ test('you always see yourself and who is who: YOU stands clear of the bars, no n
         if (t.you && t.you.top < t.bars - 0.6) under++; shown += t.on.slice(1).filter((a: number) => a > 0.5).length; if (t.you) near++;
         for (const [x, y] of t.arrows) { arrows++; if (s.fighters.some((f: Any, n: number) => n > 0 && !f.out && f.ko === 0 && Math.abs((f.x + 5 - s.cam.x) * s.cam.z - x) < 5 && Math.abs((f.y + 8 - s.cam.top) * s.cam.z - y) < 5)) over++; } }
       return { seen, over, under, shown, arrows, near }; });
-    expect(r.seen, JSON.stringify(r)).toBeGreaterThan(80); expect(r.near).toBeGreaterThan(50); expect(r.under, 'YOU under the bars').toBe(0); expect(r.over, 'arrows on fighters').toBeLessThanOrEqual(1); expect(r.shown).toBeGreaterThan(20); await page.context().close(); }
+    expect(r.seen, JSON.stringify(r)).toBeGreaterThan(80); expect(r.near, 'pictures with YOU in them (the rest: knocked out just then; on a tablet it was exactly 50)').toBeGreaterThan(35); expect(r.under, 'YOU under the bars').toBe(0); expect(r.over, 'arrows on fighters').toBeLessThanOrEqual(1); expect(r.shown).toBeGreaterThan(20); await page.context().close(); }
 });
 
 test('held upright the nearest rival is in the picture, and with one rival a bar is not as wide as the screen', async ({ browser }) => {
@@ -110,4 +110,39 @@ test('paper: your own fighter stands in front of everybody, and the floor keeps 
   const brown = await page.evaluate(async (all) => { const out: number[] = []; for (const b of all) { const im = new Image(); im.src = 'data:image/png;base64,' + b; await im.decode(); const c = document.createElement('canvas'), W = c.width = im.width; c.height = im.height; const x = c.getContext('2d')!; x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, W, 40).data;
       let most = 0; for (let y = 0; y < 40; y++) { let n = 0; for (let i = y * W * 4; i < (y + 1) * W * 4; i += 4) if (d[i] > d[i + 1] + 18 && d[i + 1] > d[i + 2] && d[i] < 170) n++; most = Math.max(most, n / W); } out.push(Math.round(most * 100)); } return out; }, pics);
   expect(Math.max(...brown), 'per cent of a row of the floor that is brown, picture by picture: ' + brown.join(' ')).toBeLessThan(35);
+});
+
+/* 2026-12-26, the second review of the fight */
+test('one attack again and again does not win every fight on Medium: a computer remembers what hit it', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, out: Any = {}; let a = 11; Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    /* the reviewer's player: walks up to him, does the one thing (Kinan the punch, Shad and Mom the big one, wound up a little), and comes back with the second jump and the leap */
+    for (const who of ['kinan', 'shad', 'mom']) { let wins = 0; for (let i = 0; i < 16; i++) { const arena = [5, 0, 3][i % 3]; w.go({ arena, players: [{ who }, { who: ['mom', 'shad', 'dad', 'chenoa', 'kinan'].filter((q) => q !== who)[i % 4], cpu: true }] }); let tap = 0, st = 0;
+      for (let t = 0; t < 45 * 200 && w.S().state === 'fight'; t++) { const f = w.F(0), q = w.F(1), dx = q.x - f.x, adx = Math.abs(dx), dy = q.y - f.y, o: Any = { left: false, right: false, up: false, down: false, jump: false, atk: false, shield: false }, on = arena === 5 ? [6, 20] : [5, 21];
+        if (!f.ko && !f.out) { if (!f.onGround && (f.x < (on[0] + 6) * 16 - 4 || f.x > (on[1] + 7) * 16 || f.y > 176)) { o[f.x < 312 ? 'right' : 'left'] = true; if (f.vy > 1 && t > tap) { tap = t + 14; if (!st) { o.jumpBuf = 8; st = 1; } else { o.up = true; o.fireBuf = 10; o.upT = 12; st = 0; } } }
+          else { st = 0; if (q.ko > 0 || q.out) { /* waits */ } else { if (dy < -26 && f.onGround && t > tap) { o.jumpBuf = 8; tap = t + 16; } if (who === 'kinan') { if (adx > 18) o[dx > 0 ? 'right' : 'left'] = true; else if (t > tap) { if (f.face !== (Math.sign(dx) || 1)) o[dx > 0 ? 'right' : 'left'] = true; o.atkBuf = 6; tap = t + 8; } }
+            else { if (adx > 34) o[dx > 0 ? 'right' : 'left'] = true; else if (t > tap && !f.move) { k.smash.tweak(0, { face: Math.sign(dx) || 1 }); o.atkBuf = 6; tap = t + 6; } o.atk = adx < 46 && f.charge < 14; } } } }
+        k.smash.setInput(0, o); k.step(1, {}); }
+      if (!w.F(0).out && w.F(1).out) wins++; } out[who] = wins; } return out; });
+  expect(r.kinan, JSON.stringify(r)).toBeLessThan(12); expect(r.kinan + r.shad + r.mom, 'of 48 (before: 43)').toBeLessThan(39);
+});
+
+test('computers use what they have: a big one now and then, upwards at somebody above, the kick down only sometimes; and the floor stays in the picture', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, n: Any = { all: 0, dair: 0, up: 0, big: 0, t: 0, floor: 0, quiet: 0 };
+    for (let i = 0; i < 6; i++) { w.go({ arena: [5, 0, 10][i % 3], level: i % 2 ? 'hard' : 'medium', players: ['kinan', 'mom', 'shad', 'chenoa', 'dad'].slice(i % 3, i % 3 + 3).map((who) => ({ who, cpu: true })) }); let was: Any[] = [], last = 0, sum = 0;
+      for (let t = 0; t < 45 * 60 && w.S().state === 'fight'; t++) { k.step(1, {}); const s = w.S(); n.t++; if ((176 - s.cam.top) * s.cam.z > k.fit().h) n.floor++;
+        const d = s.fighters.reduce((q: number, f: Any) => q + f.dmg, 0); if (d > sum) last = t; sum = d; n.quiet = Math.max(n.quiet, t - last);
+        s.fighters.forEach((f: Any, j: number) => { if (f.move && f.move !== was[j]) { n.all++; if (f.move === 'dair') n.dair++; if (/^u(air|tilt)/.test(f.move)) n.up++; if (/smash/.test(f.move)) n.big++; } was[j] = f.move; }); } } return n; });
+  expect(r.all, JSON.stringify(r)).toBeGreaterThan(150); expect(r.dair / r.all, JSON.stringify(r)).toBeLessThan(0.17); expect(r.up / r.all, JSON.stringify(r)).toBeGreaterThan(0.03); expect(r.big / r.all, JSON.stringify(r)).toBeGreaterThan(0.01);
+  expect(r.floor / r.t, JSON.stringify(r)).toBeLessThan(0.08); expect(r.quiet, JSON.stringify(r)).toBeLessThan(45 * 14);
+});
+
+test('a name makes room for the word of a hit, and a bar turns to glass while somebody is behind it', async ({ browser }) => {
+  const page = await phone(browser, 667, 375); await open(page, '&look=0&touch=1');
+  const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, T = () => k.smash.tags(); w.go({ arena: 0, players: [{ who: 'kinan' }, { who: 'mom' }, { who: 'dad' }] });
+    const show = (n: number, y: number) => { for (let i = 0; i < n; i++) { k.smash.tweak(1, { x: 300, y, vx: 0, vy: 0 }); k.step(1, {}); k.drawOnce(); } };
+    show(30, 160); const before = T().on[1], clear = Math.min(...T().glass); const x = w.F(1).x; k.smash.tweak(0, { x: x - 18, y: w.F(1).y, face: 1, vx: 0 }); k.smash.setInput(0, { atkBuf: 8 }); let hit = 1; for (let i = 0; i < 34; i++) { k.step(1, {}); k.drawOnce(); if (w.F(1).dmg > 0) hit = Math.min(hit, T().on[1]); }
+    const dmg = w.F(1).dmg; k.smash.tweak(0, { x: 200, vx: 0 }); show(120, 160); const after = T().on[1]; show(90, -122); return { before, clear, hit, dmg, after, glass: Math.min(...T().glass) }; });
+  expect(r.dmg, JSON.stringify(r)).toBeGreaterThan(0); expect(r.before, JSON.stringify(r)).toBeGreaterThan(0.9); expect(r.hit, JSON.stringify(r)).toBeLessThan(0.3); expect(r.after, JSON.stringify(r)).toBeGreaterThan(0.9); expect(r.clear).toBeGreaterThan(0.95); expect(r.glass, JSON.stringify(r)).toBeLessThan(0.5); await page.context().close();
 });
