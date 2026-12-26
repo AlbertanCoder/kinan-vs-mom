@@ -54,7 +54,7 @@ const ASSETS = [
   './levels/manifest.js',
   './levels/registry.js',
   './fx/high.js',   /* High effects (2026-12-24) */
-  './fx/paper-worlds.js', './fx/paper-brawl.js', './fx/paper-rides.js', './fx/paper.js',   /* Family Kart and Family Brawl as a paper world (2026-12-25) */
+  './fx/paper-worlds.js', './fx/paper-brawl.js', './fx/paper-rides.js', './fx/paper.js', './fx/brawl-stages.webp',   /* Family Kart and Family Brawl as a paper world (2026-12-25) */
   './film/opening.js', './film/belt.js', './film/ending.js', './film/xmas-opening.js', './film/xmas-ending.js',   /* the two 3D films (their 3D code is the map's own, in MAP_FILES) */
   './builder/boss.js', './builder/makers.js', './builder/rules.js', './builder/worlds.js', './builder/party.js', './builder/films.js', './builder/keep.js', './builder/builder.js',   /* the Builder's editor (2026-12-24): loaded when the Builder opens, here from the first visit, so it opens with no internet */
   './audio/lines/lines.js',
