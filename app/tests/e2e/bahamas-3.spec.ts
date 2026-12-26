@@ -60,3 +60,21 @@ test('12-3: the second tank has a hole: shaken water runs out; a carrot brings a
   expect(x.n, 'one high throw does it, or a few').toBeLessThan(10); expect(x.alone.top, 'up it went').toBeLessThan(-100); expect(x.alone).toMatchObject({ rides: 0, big: null }); expect(x.alone.at).toBeLessThan(311);
   expect(x.at, 'he is on the cliff').toBeGreaterThan(319); expect(x.y).toBeLessThan(0); expect(x.rides).toBe(1); expect(x.have, 'a hole is a hole').toBe(0);
 });
+
+/* 2026-12-26, found in Firefox: the sand goes down under the pigs, so whoever walked on stayed "on the ground" and went in under them, 26 to 38 times out of 40; the robot was
+   only lucky in the other browsers. A finished bridge is one steady deck, and it catches him when he walks onto it */
+test('12-3: a finished bridge of three pigs holds him, however he walks and from both sides; without it he is in the water', async ({ page }) => {
+  await openSea(page, '12-3', 0); await page.addScriptTag({ path: 'tests/e2e/bahamas-3.route.js' });
+  const r = await page.evaluate(() => {
+    const w = window as unknown as Win & { seaBot(): Robot; pigHands(R: Robot): Hand & { bridge(): void } }, k = w.__k11; k.freeze(false);
+    type Pig = { gang: string; slot: number; home: boolean; x: number; k: number; stay: number }; type Toy = { name: string; o: { pigs: Pig[]; slots: number[]; across: boolean } };
+    const o = (k.petWorld() as unknown as { L: { s2: { sea: { toys: Toy[] } } } }).L.s2.sea.toys.find((t) => t.name === 'exuma-pigs')!.o, B = o.pigs.filter((p) => p.gang === 'bridge'), small = o.pigs.filter((p) => p.k < 0.7)[0]!;
+    const P = () => k.petWorld().P as unknown as { x: number; y: number; h: number }, K = k as unknown as { place(x: number, y: number): void };
+    const made = (yes: boolean) => { o.across = false; small.x = 213 * 16; small.stay = 1e6; B.forEach((p, i) => { p.home = yes; p.slot = yes ? o.slots[i]! : 0; if (yes) p.x = p.slot; }); };
+    const cross = (dir: number, go: (f: number) => boolean, a: number, yes: boolean) => { made(yes); K.place((dir > 0 ? 213 : 229) * 16 + a * 1.7, 112 - P().h - 1); for (let i = 0; i < 20 + a * 5; i++) k.step(1, {}); let f = 0; for (; f < 1500 && (dir > 0 ? P().x < 227.4 * 16 : P().x > 216 * 16); f++) { made(yes); k.step(1, { right: dir > 0 && go(f), left: dir < 0 && go(f) }); if (P().y + P().h > 127) return 'wet'; } return f < 1500 ? 'over' : 'stuck'; };
+    const ways: Record<string, (f: number) => boolean> = { run: () => true, tap: (f) => f % 14 < 7, creep: (f) => f % 5 < 2, stop: (f) => f % 60 < 24 }, out: Record<string, number> = {};
+    for (const [n, go] of Object.entries(ways)) for (const dir of [1, -1]) for (let a = 0; a < 12; a++) { const q = cross(dir, go, a, true); out[q] = (out[q] || 0) + 1; if (q !== 'over') out[`${n} ${dir}`] = a; }
+    const none = cross(1, () => true, 3, false); k.freeze(true); return { out, none };
+  });
+  expect(r.out).toEqual({ over: 96 }); expect(r.none, 'no bridge, no way over').toBe('wet');
+});

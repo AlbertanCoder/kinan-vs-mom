@@ -31636,8 +31636,9 @@ function twistsPre() {   /* before Kinan moves: the movers move (and carry him),
 }
 function moverLand() {   /* after Kinan's fall this frame: a plank, pulley or boat under his feet catches him */
   P.rideM = null;
-  if (P.onGround || P.vy < 0 || P.dead) return;
+  if (P.vy < 0 || P.dead) return;
   for (const m of L.tw.movers) {
+    if (P.onGround && !(m.walkOn && P.prevBottom <= m.y + 1 && P.y + P.h > m.y)) continue;   /* (walkOn, World 12: a deck over sand that goes down under it catches him when he walks on, too) */
     if (m.off) continue;   /* World 10: a neon sign that is dark holds nothing */
     if (P.x + P.w <= m.x + 1 || P.x >= m.x + m.w - 1 || m.hole && (P.x + P.w <= m.hole[0] || P.x >= m.hole[1])) continue;   /* (hole: a car that is still under the road carries nobody) */
     if (P.prevBottom <= m.y + 5 && P.y + P.h >= m.y) { P.y = m.y - P.h; P.vy = 0; P.onGround = true; P.landTile = 7; if (m.look === 'brolly') { P.landTile = 6; m.hit = 16; return; } P.rideM = m; return; }   /* (brolly, 1-8: a patio umbrella throws him up like a trampoline) */
