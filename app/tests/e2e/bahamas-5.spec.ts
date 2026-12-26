@@ -24,3 +24,20 @@ for (const tough of ['easy', 'medium']) test(`12-5: somebody who presses nothing
   expect(s.st).toBe('done'); expect(s.stat.slam, 'the boom took him along, and he got back on deck').toBe(4); expect(s.place).toBeGreaterThan(1); expect(s.place).toBeLessThanOrEqual(5); expect(errors).toEqual([]);
   if (tough === 'easy') expect(s.stat.tip, 'on Easy she never tips over').toBe(0); else expect(s.stat.tip, 'she tipped over and came up again').toBeGreaterThan(0);
 });
+
+/* the calm brings everybody together, but the four stretches before it count: a good sailor comes out of it ahead, a sleeper has somebody to catch */
+test('12-5: how he sailed before the calm still counts after it', async ({ page }) => {
+  const errors = await openSea(page, '12-5', 0, 'medium'), run = (sleeps: boolean) => page.evaluate(async (sleeps) => {
+    type S = Race & { dist: number; want: number; p: number; win: number; duck: boolean; r: number[] };
+    const k = (window as unknown as Win).__k11, T = () => (k.sea() as unknown as { toys: Record<string, S> }).toys['sloop-race']; let after: number[] | null = null;
+    k.freeze(false); k.playLevel('12-5'); await new Promise((ok) => setTimeout(ok, 700)); k.seaPut(56); k.step(90, { right: true });
+    for (let i = 0; i < 24000 && (T().st !== 'done' || T().wipe > 0); i++) {
+      const s = T(), d = (s.want - s.p) * s.win; if (!after && s.dist > 5660) after = s.r;
+      if (sleeps && s.st === 'go' && s.dist < 5280) k.step(1); else if (s.st === 'anchor' || s.st === 'hoist' || s.tip || s.hang) k.step(1, { jump: i % 12 < 4 }); else if (s.duck) k.step(1, { down: true }); else k.step(1, { right: d > 0.06, left: d < -0.06 });
+    } return { after: after as number[] | null, place: T().place };
+  }, sleeps);
+  const good = await run(false), sleeper = await run(true);
+  expect(Math.max(...(good.after || [])), 'the good sailor leaves the calm visibly ahead of everybody').toBeLessThan(-40); expect(good.place).toBe(1);
+  expect((sleeper.after || []).filter((g) => g > 60).length, 'the sleeper has a real chase').toBeGreaterThanOrEqual(3); expect(Math.min(...(sleeper.after || [])), 'but one boat is near').toBeLessThan(80); expect(sleeper.place).toBeGreaterThan(1);
+  expect(errors).toEqual([]);
+});
