@@ -14782,7 +14782,7 @@ function s2HazardTick() {
       while (ty > -(L.up | 0) && solid(bc, ty)) ty--;
       while (ty < ROWS && !solid(bc, ty + 1)) ty++;
       P.x = bx; P.y = (ty + 1) * T - P.h; P.vx = 0; P.vy = 0; P.s2fling = null; P.s2ropeLast = null;
-      sparks(P.x + P.w / 2, Z.y0 + 4, 8, ['#fff', '#7be3a3']); pop(P.x - 10, P.y - 16, 'TRY AGAIN!', 50, '#7be3a3');
+      sparks(P.x + P.w / 2, Z.y0 + 4, 8, ['#fff', '#7be3a3']); pop(P.x - 10, P.y - 16, S.ropes.some((R) => R.ax > Z.x0 && R.ax < Z.x1) ? 'TRY AGAIN!' : 'JUMP OVER IT!', 50, '#7be3a3');   /* (2026-12-25: the first goo gaps of World 12 have no rope over them) */
       return;
     }
     sparks(P.x + P.w / 2, Z.y0 + 4, 10, (S2_RISES[Z.look] || S2_RISES.glitch).bits.concat('#fff')); P.y = H + 11; P.s2trench = true; return;   /* the pit rule: a heart, back to safe ground */
