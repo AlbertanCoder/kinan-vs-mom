@@ -19025,7 +19025,7 @@ OC_LOOKS.drums = {
   make(O, q, pad) {
     O.drums = q.drums.map((d, i) => { const y = d.r * T - d.h, x = O.x0 + d.c * T, m = pad(d.w, { drum: true, i: i, look: d.look || 'big', bh: d.h, base: d.r * T, lv: 0, hit: 99, nx: x - d.w / 2, ny: y, path: (p) => { p.x = x - d.w / 2; p.y = y; p.off = false; } }); return m; });
     O.hw = tough().soft ? 28 : 24;   /* (2026-12-26, a check with clumsy fingers: he had to stand ten dots from the edge to reach the second lantern, and it waited two seconds. Now a kick reaches further, they wait longer and are wider: on Easy most, and wider again after every second fall from the same ledge) */
-    O.lamps = q.lamps.map((d, i) => { const y0 = d.r * T, y1 = y0 - d.up * T, x = O.x0 + d.c * T, m = pad(O.hw * 2, { lamp: true, hw: O.hw, i: i, y0q: y0, y1q: y1, st: 'moor', t: 0, lit: 0, nx: x - O.hw, ny: y0, path: (p, t) => { p.x = x - p.hw; p.y = y0 + (y1 - y0) * t / 1000; p.off = false; } }); return m; });
+    O.lamps = q.lamps.map((d, i) => { const y0 = d.r * T, y1 = y0 - d.up * T, x = O.x0 + d.c * T, m = pad(O.hw * 2, { lamp: true, hw: O.hw, i: i, y0q: y0, y1q: y1, st: 'moor', t: 0, lit: 0, nx: x - O.hw, ny: y0, path: (p, t) => { p.x = x - (p.hw || O.hw); p.y = y0 + (y1 - y0) * t / 1000; p.off = false; } }); return m; });
     O.press = -99; O.jb = 0; O.cranes = null;
   },
   pre(O, first) {
