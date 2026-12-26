@@ -1,6 +1,7 @@
 /* THE SEA ROBOT (World 12, docs/BAHAMAS-KIT.md): it plays a level with the real keys (the keydown and keyup events the game listens to) and steps the real game
    frame by frame. In a page with ?devtools=1: const R = window.seaBot(); then a route of these, one after the other (columns and rows as in the level file):
      R.walk(col, { hop: [cols], max })   on land: runs to the middle of col, jumps when it passes a col of hop, and whenever something stops it
+     R.jump(dir, { hold, run })          on land: runs `run` frames first (0), JUMP held for `hold` frames (24), dir held until he stands again
      R.swim(col, row, { max, near })     in the water: straight to that cell (▲ ▼ ◀ ▶, sharing the way like a player with a cross)
      R.leap(dir, { max })                from the surface (it comes up first) JUMP and hold dir (-1, 0, 1) until he stands
      R.breach(col, dir)                  dives four blocks at col, KICKs up and flies out as high as he can, then holds dir until he stands
@@ -29,6 +30,7 @@ window.seaBot = () => {
       frame({ right: dir > 0 && Math.abs(d) > 3, left: dir < 0 && Math.abs(d) > 3, jump: jump > 0 });
     } return fail('walk ' + col + ': not there');
   };
+  R.jump = (dir, o) => { o = o || {}; const keys = { right: dir > 0, left: dir < 0 }; say('jump ' + dir); R.until(() => P().onGround, 60); for (let i = 0; i < (o.run || 0); i++) frame(keys); for (let i = 0; i < 200; i++) { frame(Object.assign({ jump: i < (o.hold || 24) }, keys)); if (i > 4 && (P().onGround || S().in)) { free(); return R; } } return fail('jump: he never came down'); };
   R.swim = (col, row, o) => {
     o = o || {}; const x = toX(col), y = row * T + 8, near = o.near || 9; say('swim ' + col + ',' + row); let lx = 0, ly = 0, still = 0;
     for (let i = 0; i < (o.max || 1500); i++) {

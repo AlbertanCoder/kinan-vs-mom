@@ -251,7 +251,8 @@
     /* JUMP: a stroke, or out he goes */
     if (I.jumpBuf > 0) {
       I.jumpBuf = 0;
-      if (d < 12) q.want = 2; else { if (d < 28) q.want = 14; q.vy = Math.min(q.vy, -FEEL.STROKE); q.stroke = 16; q.dash = 0; SND.stroke(); for (let i = 0; i < 5; i++) bubble(cx + (Math.random() - 0.5) * 8, cy + 8, 1, (Math.random() - 0.5) * 0.8, 0.6 + Math.random() * 0.6); }
+      if (I.upJ && d >= 12) { /* (▲ on a keyboard is JUMP as well: under water it is only ▲) */ }
+      else if (d < 12) q.want = 2; else { if (d < 28) q.want = 14; q.vy = Math.min(q.vy, -FEEL.STROKE); q.stroke = 16; q.dash = 0; SND.stroke(); for (let i = 0; i < 5; i++) bubble(cx + (Math.random() - 0.5) * 8, cy + 8, 1, (Math.random() - 0.5) * 0.8, 0.6 + Math.random() * 0.6); }
     }
     if (q.want > 0 && d < 12 && !roof(P, cy)) { getOut(S, q, P, -(FEEL.LEAP + Math.min(0.7, Math.max(0, -q.vy) * 0.22)), 'leap'); return true; }
     if (q.dash > 0) {
@@ -463,12 +464,16 @@
   /* the original look: the place behind everything (index.html calls it as a backdrop: the sky is there already) */
   function backdrop() { const S = cur(); if (!S) return; const sc = SCENES[S.theme]; skin(); if (sc && sc.layers) strips(S, sc.layers, 'b' + S.theme + '_', 0); }
   function tile(t, tx, ty, x, y) {
-    const S = cur(), sc = S && SCENES[S.theme]; if (S && hidden(tx, ty)) return true; if (!sc || !sc.tile) return false; const f = (a, b) => B.solid(a, b) || B.isSlope(B.tileAt(a, b)), i = { u: !f(tx, ty - 1), d: ty < 14 && !f(tx, ty + 1), l: !f(tx - 1, ty), r: !f(tx + 1, ty), h: hash(tx, ty) % 97, wet: wetTile(S, tx, ty), slope: B.isSlope(t) ? (px) => B.slopeH(tx, ty, t, px) : null }; if (t === 7) { i.l = B.tileAt(tx - 1, ty) !== 7; i.r = B.tileAt(tx + 1, ty) !== 7; }
+    const S = cur(), sc = S && SCENES[S.theme]; if (S && hidden(tx, ty)) return true; if (!sc || !sc.tile) return false; const f = (a, b) => B.solid(a, b) || B.isSlope(B.tileAt(a, b)), i = { u: !f(tx, ty - 1), d: ty < 14 && !f(tx, ty + 1), l: !f(tx - 1, ty), r: !f(tx + 1, ty), h: hash(tx, ty) % 97, wet: wetTile(S, tx, ty), damp: dampOf(S, tx, ty), slope: B.isSlope(t) ? (px) => B.slopeH(tx, ty, t, px) : null }; if (t === 7) { i.l = B.tileAt(tx - 1, ty) !== 7; i.r = B.tileAt(tx + 1, ty) !== 7; }
     const g = B.ctx; g.save(); g.translate(x, y); try { return sc.tile(brush(g, 1e9), t, tx, ty, i) !== false; } finally { g.restore(); }
   }
   /* `hide` in the level: a block that a thing or a toy paints (a boat, a wall of its own): it is there, but not drawn as sand */
   const hidden = (tx, ty) => { const S = cur(); return !!S && S.hide.some((h) => tx >= h[0] && tx <= h[2] && ty >= h[1] && ty <= h[3]); };
   /* is this block in the water? (its middle, or the cell above it) */
+  /* the ground beside the water is wet too: the deeper, the further in. 0 dry .. 1 as wet as under water, at a point of the level */
+  function dampAt(S, x, y) { let m = 0; for (const b of S.bodies) { const d = y - b.y0; if (d < 0 || y > b.y1 + T) continue; const out = x < b.x0 ? b.x0 - x : x >= b.x1 ? x - b.x1 : 0; m = Math.max(m, out ? clamp((d * 1.1 + 80 - out) / 84, 0, 1) : 1); } return m; }
+  /* for one block: null (dry), or a function of its own pixels */
+  function dampOf(S, tx, ty) { const x = tx * T, y = ty * T; if (!(dampAt(S, x, y + 15) > 0 || dampAt(S, x + 15, y + 15) > 0)) return null; return (px, py) => dampAt(S, x + px, y + py); }
   const wetTile = (S, tx, ty) => { const x = tx * T + 8, y = ty * T + 8; return S.bodies.some((b) => x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1 + T); };
 
   function back() {
@@ -516,7 +521,7 @@
   /* what is under the level's own picture (a phone sees a little of it, an upright one a lot): the same sand, dry under the land and wet under the water, getting darker */
   function below(y, h) {
     const S = cur(); if (!S) return false; const sc = SCENES[S.theme] || {}, lk = B.L.th && B.L.th.lk, F = (lk && lk.def && lk.def.floor) || sc.floor || { dry: '#dcb67c', wet: '#f8ecd2' }, g = B.ctx, cx = Math.round(B.camX);
-    for (let c = Math.floor(cx / T); c <= (cx + B.W) / T; c++) { g.fillStyle = wetTile(S, c, 14) ? F.wet : F.dry; g.fillRect(c * T - cx, y, T, h); const k = hash(c, 5); for (let i = 0; i < h / 40; i++) { const q = hash(c, i * 7 + 3); if (q % 3) continue; g.fillStyle = q % 2 ? 'rgba(255,255,255,.2)' : 'rgba(60,60,60,.13)'; g.fillRect(c * T - cx + k % 9, y + i * 40 + q % 36, 4 + q % 5, 2); } }
+    for (let c = Math.floor(cx / T); c <= (cx + B.W) / T; c++) { g.fillStyle = mix(F.dry, F.wet, Math.round(dampAt(S, c * T + 8, 238) * 5) / 5); g.fillRect(c * T - cx, y, T, h); const k = hash(c, 5); for (let i = 0; i < h / 40; i++) { const q = hash(c, i * 7 + 3); if (q % 3) continue; g.fillStyle = q % 2 ? 'rgba(255,255,255,.2)' : 'rgba(60,60,60,.13)'; g.fillRect(c * T - cx + k % 9, y + i * 40 + q % 36, 4 + q % 5, 2); } }
     const q = g.createLinearGradient(0, y, 0, y + Math.max(140, h)); q.addColorStop(0, 'rgba(20,24,40,0)'); q.addColorStop(1, 'rgba(20,24,40,.5)'); g.fillStyle = q; g.fillRect(0, y, B.W, h); return true;
   }
   function mid() {   /* behind Kinan, in front of the blocks */
@@ -557,7 +562,7 @@
     things(S, 'front'); for (const t of S.toys) if (t.K.front) t.K.front(t.o, K);
     for (const s of S.streams) if (s.on) flow(S, k, s, 1);
     for (const b of S.bodies) {
-      const v = seen(b); if (!v) continue; const w = v.x1 - v.x0, top = b.y0, y0 = Math.max(top + 2, v.y0), h = v.y1 - y0; if (h > 0) { const q = g.createLinearGradient(0, top, 0, top + k.deep); q.addColorStop(0, fade(k.veil[0], k.veil[1])); q.addColorStop(1, fade(k.veil[3] || k.pal[k.pal.length - 1], k.veil[2])); g.fillStyle = q; veil(S, b, v, y0, h); }
+      const v = seen(b); if (!v) continue; const w = v.x1 - v.x0, top = b.y0, y0 = Math.max(top + 2, v.y0), h = v.y1 - y0; if (h > 0) { const q = g.createLinearGradient(0, top, 0, top + k.deep); q.addColorStop(0, fade(k.veil[0], k.veil[1])); q.addColorStop(1, fade(k.veil[3] || k.pal[k.pal.length - 1], k.veil[2])); g.fillStyle = q; veil(S, b, v, y0, h); shore(S, b, v, y0, h); }
       if (top > v.y0 - 60 && top < v.y1 + 60) face(S, k, b, v, w, top, lite);
     }
     for (const p of S.pockets) pocketFace(S, k, p, cx, lite);
@@ -565,6 +570,11 @@
   }
   /* the blue over everything in the water, but not over the air in its pockets */
   function veil(S, b, v, y0, h) { const g = B.ctx, ps = S.pockets.filter((p) => p.x1 - v.cx > v.x0 && p.x0 - v.cx < v.x1 && p.y1 > y0 && p.y0 < y0 + h); if (!ps.length) { g.fillRect(v.x0, y0, v.x1 - v.x0, h); return; } g.save(); g.beginPath(); g.rect(v.x0, y0, v.x1 - v.x0, h); for (const p of ps) { const a = p.x0 - v.cx, z = p.x1 - v.cx; g.moveTo(a, p.y0); g.lineTo(a, p.y1); g.lineTo(z, p.y1); g.lineTo(z, p.y0); g.closePath(); } g.clip('evenodd'); g.fillRect(v.x0, y0, v.x1 - v.x0, h); g.restore(); }
+  /* where the water ends at the land its blue does not end like a curtain: it fades out in the wet ground beside it */
+  function shore(S, b, v, y0, h) {
+    const g = B.ctx, cx = v.cx, N = 24; for (const [edge, dir] of [[b.x0, -1], [b.x1, 1]]) { const e = edge - cx; if (e < -N * 4 || e > B.W + N * 4 || edge <= 0) continue; let c0 = null, top = 0; for (let i = 0; i < N; i++) { const X = edge + dir * (i * 4 + 2), c = Math.floor(X / T); if (c !== c0) { c0 = c; top = null; for (let r = Math.floor(b.y0 / T); r < 15; r++) if (B.solid(c, r) && !hidden(c, r)) { top = r * T; break; } } if (top == null) continue; const y = Math.max(y0, top + (i * i) * 0.12); if (y >= y0 + h) continue; g.globalAlpha = 1 - (i + 0.5) / N; g.fillRect(dir < 0 ? e - i * 4 - 4 : e + i * 4, y, 4, y0 + h - y); } }
+    g.globalAlpha = 1;
+  }
   /* the face of the water: a bright line that moves, a lid of light over it, lines of light under it, glitter */
   function face(S, k, b, v, w, top, lite) {
     const g = B.ctx, t = S.t; if (!lite) { g.save(); g.beginPath(); g.rect(v.x0, top + 4, w, 46); g.clip(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { g.globalAlpha = [0.3, 0.17, 0.09][i]; const N = net('top'), o = Math.round(mod(v.cx * (1 - i * 0.12) + t * (0.3 + i * 0.1) * (i % 2 ? -1 : 1) + i * 57, 160)), y = top + 5 + i * 11, h = 12 + i * 4; for (let x = v.x0 - o; x < v.x1; x += 160) g.drawImage(N, 0, i * 4, 160, h, x, y, 160, h); } g.restore(); g.globalAlpha = 1; }
@@ -671,6 +681,6 @@
 
   root.KV_SEA = {
     FEEL: FEEL, toy(name, k) { TOYS[name] = k; }, scene(n, s) { SCENES[n] = s; }, toys: TOYS, scenes: SCENES, brush: brush, canvas: canvas,
-    join(b) { B = b; }, open: open, add: add, shut: shut, pre: pre, move: move, tick: tick, back: back, mid: mid, front: front, over: over, body: bodyDraw, cam: cam, camSnap: camSnap, glow: glow, slam: slam, again: again, below: below, hidden: hidden, at: at, wetTile: (tx, ty) => { const S = cur(); return !!S && wetTile(S, tx, ty); }, backdrop: backdrop, tile: tile, state: state, kit: K
+    join(b) { B = b; }, open: open, add: add, shut: shut, pre: pre, move: move, tick: tick, back: back, mid: mid, front: front, over: over, body: bodyDraw, cam: cam, camSnap: camSnap, glow: glow, slam: slam, again: again, below: below, hidden: hidden, at: at, wetTile: (tx, ty) => { const S = cur(); return !!S && wetTile(S, tx, ty); }, damp: (tx, ty) => { const S = cur(); return S ? dampOf(S, tx, ty) : null; }, backdrop: backdrop, tile: tile, state: state, kit: K
   };
 })(typeof self !== 'undefined' ? self : this);

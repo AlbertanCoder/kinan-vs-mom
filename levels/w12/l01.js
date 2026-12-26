@@ -3,6 +3,7 @@
    under the old boathouse; three bells open the sea gate; and at the end a turtle swims beside him all the way to the beach. Mom only wants to sit down.
    One file holds the whole level: the data, its toys (chair, finds, bells, turtle) and what it paints for both looks (the scene, `things`). */
 (function () {
+  var SEA = typeof self === 'undefined' ? null : self.KV_SEA;   /* (the checks in Node read only the data) */
   /* the ground, column by column: [how many columns, first row, last row]: a flat run, or a slope from the first row to the last (one block a column, or half) */
   var ground = [], run = function (n, a, b) { for (var i = 0; i < n; i++) ground.push(Math.round((a + (b == null ? 0 : (b - a) * i / (n - 1))) * 2) * 8); };
   run(51, 3); run(4, 3.5, 5); run(15, 5); run(6, 4, -1); run(8, -1); run(9, 0, 8); run(67, 8); run(6, 9, 14); run(48, 14); run(3, 13, 11); run(32, 11); run(3, 12, 14); run(4, 14); run(3, 13, 11); run(19, 11); run(41, 12);
@@ -77,7 +78,7 @@
 
   /* ---- WHAT STANDS THERE: pictures at a place, painted once, for both looks (paper: the new one) --------------------------------------------- */
   function THINGS() {
-    var A = self.KV_SEA && self.KV_SEA.art; if (!A) return [];
+    var A = SEA && SEA.art; if (!A) return [];
     var PASTEL = ['#ffb3a0', '#ffe08a', '#a8dfd0', '#ffc2d8', '#b9d4f4', '#f7efe0'], awn = function (P, x, y, w, a, b) { P.poly(P.lit(a, -0.35), [x - 2, y + 9, x + 5, y - 1, x + w - 5, y - 1, x + w + 2, y + 9]); for (var i = 0; i * 8 < w + 2; i++) { P.poly(i % 2 ? b : a, [x + 5 + i * (w - 10) / (w / 8), y, x + 5 + (i + 1) * (w - 10) / (w / 8), y, x + (i + 1) * 8, y + 8, x + i * 8, y + 8]); P.oval(i % 2 ? b : a, x + i * 8 + 4, y + 9, 4, 3); } P.R('#ffffff', x + 5, y - 1, w - 10, 1); };
     var list = [
       /* the street behind the quay */
@@ -139,7 +140,7 @@
     }
   }
 
-  var SEA = self.KV_SEA; if (!SEA) return;
+  if (!SEA) return;
 
   /* what is built of stone, not of sand: the quay with its terrace and steps, the wharf wall, the arches under the boathouse, the small quay */
   var STONE = SEA.nassauStone = [[0, -3, 50, 14], [207, 2, 211, 9], [220, 2, 221, 6], [230, 6, 231, 10], [245, 2, 246, 7], [268, -2, 277, 14], [134, 4, 148, 7, 'limestone'], [293, 6, 300, 7, 'limestone']];
@@ -150,13 +151,13 @@
     for (i = 0; i < 44; i++) { x = i * w / 44 + r(5); var hh = 7 + r(7), ww = 9 + r(9), yy = y - r() * 12, c = C[i % 6]; P.R(P.lit(c, -0.2), x + ww - 3, yy - hh, 3, hh); P.R(c, x, yy - hh, ww - 3, hh); P.poly(['#e8f0f4', '#d8907a', '#a8c8c8'][i % 3], [x - 1, yy - hh, x + 2, yy - hh - 4, x + ww - 2, yy - hh - 4, x + ww + 1, yy - hh]); for (var k = 0; k < (ww - 3) / 4; k++) { P.R('#4a7a94', x + 1 + k * 4, yy - hh + 2, 2, 2); if (hh > 9) P.R('#4a7a94', x + 1 + k * 4, yy - hh + 6, 2, 2); } }
     for (i = 0; i < 16; i++) A.palm(P, r(w), y - 2, 11 + r(8), r(-3, 3), { leaf: '#3a8a5e' }); P.R('#fff2d0', 0, y - 1, w, 2); P.R('rgba(255,255,255,.5)', 0, y + 2, w, 1);
   };
-  SEA.scene(300, (function () {
-    var s = null, get = function () {
-      if (s) return s; var b = SEA.mix(300, {}), A = SEA.art, L = b.layers.slice(); L.splice(L.length, 0, { p: 0.2, w: 900, y: 6, h: 180, paint: function (P, w) { SEA.harbour(P, w, 62); for (var i = 0; i < 26; i++) { var x = i * w / 26, c = ['#ffb8a4', '#ffe298', '#b4e4d6', '#ffcadc'][i % 4]; P.R(P.fade(c, 0.4), x, 67 + (i * 3) % 7, 14, 1); P.R(P.fade('#ffffff', 0.35), x + 9, 74 + (i * 5) % 11, 18, 1); } A.sloop(P, 120, 80, 0.8, {}); A.sloop(P, 470, 76, 0.7, { stripe: '#2f9a9a' }); A.sloop(P, 720, 84, 0.9, { hull: '#ffe08a' }); } });
-      return (s = Object.assign(b, { layers: L, tile: SEA.mortar(b.tile, STONE) }));
-    };
-    return { get layers() { return get().layers; }, get sea() { return get().sea; }, get tile() { return get().tile; } };
-  })());
+  SEA.place(300, null, function (scene, A) {
+    scene.layers.push({ p: 0.2, w: 900, y: 6, h: 180, paint: function (P, w) {
+      SEA.harbour(P, w, 62); for (var i = 0; i < 26; i++) { var x = i * w / 26, c = ['#ffb8a4', '#ffe298', '#b4e4d6', '#ffcadc'][i % 4]; P.R(P.fade(c, 0.4), x, 67 + (i * 3) % 7, 14, 1); P.R(P.fade('#ffffff', 0.35), x + 9, 74 + (i * 5) % 11, 18, 1); }
+      A.sloop(P, 120, 80, 0.8, {}); A.sloop(P, 470, 76, 0.7, { stripe: '#2f9a9a' }); A.sloop(P, 720, 84, 0.9, { hull: '#ffe08a' });
+    } });
+    scene.tile = SEA.mortar(scene.tile, STONE);
+  });
 
   /* ---- MOM'S CHAIR. A crab sits in it. When Kinan comes he gets up, takes the chair along, runs down the quay and jumps into the sea. At the end he is
      already on the beach ---- */

@@ -10832,6 +10832,7 @@ window.addEventListener('keydown', (e) => {
   if (k === 'ArrowLeft' || k === 'KeyA') actionDown('left');
   else if (k === 'ArrowRight' || k === 'KeyD') actionDown('right');
   else if ((k === 'ArrowUp' || k === 'KeyW') && s2PadRope) actionDown('up');   /* on a rope ↑ climbs it (Space still lets go) */
+  else if ((k === 'ArrowUp' || k === 'KeyW') && L && L.s2 && L.s2.sea) actionDown('upjump');   /* World 12: ↑ jumps on land and swims up under water */
   else if (k === 'Space' || k === 'ArrowUp' || k === 'KeyW' || k === 'KeyZ') actionDown('jump');
   else if (k === 'ArrowDown' || k === 'KeyS') input.down = true;
   else if (k === 'KeyC' || k === 'KeyV') actionDown('special');

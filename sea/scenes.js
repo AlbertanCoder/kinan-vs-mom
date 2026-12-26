@@ -1,6 +1,6 @@
 /* ============================================================================
    WORLD 12, THE BAHAMAS: the painting box both looks share, and a plain good scene for each of the eleven places.
-   A level paints its own place in its own file: KV_SEA.scene(300 + n, KV_SEA.mix(300 + n, { ... })) for the original look, looks/w12/<level>.js for the new
+   A level paints its own place in its own file: KV_SEA.place(300 + n, { ... }, painter) for the original look, looks/w12/<level>.js for the new
    one. Both use KV_SEA.art below. P is the brush (docs/BAHAMAS-KIT.md): P.R(colour, x, y, w, h), P.poly, P.oval, P.disc, P.ln, P.lit, P.mix ...
    ============================================================================ */
 (function (root) {
@@ -67,7 +67,9 @@
         const h = i.h, R = (c, x, y, w, q) => P.R(c, x, y, w, q);
         if (t === 7) { R(P.lit(o.wood[2], -0.3), 0, 0, 16, 7); R(o.wood[h % 2], 0, 0, 16, 5); R(P.lit(o.wood[0], 0.4), 0, 0, 16, 1); R(o.wood[2], 7, 1, 1, 4); R(o.wood[2], 15, 1, 1, 4); R(P.lit(o.wood[2], -0.3), 3, 2, 1, 1); R(P.lit(o.wood[2], -0.3), 11, 2, 1, 1); if (i.l) R(o.wood[2], 0, 0, 1, 6); if (i.r) R(o.wood[2], 15, 0, 1, 6); return true; }
         if (t === 2) { const S = o.stone; R(P.lit(S[2], -0.3), 0, 0, 16, 16); P.round(S[1], 1, 1, 14, 14); R(S[0], 2, 1, 12, 1); R(S[0], 1, 2, 1, 11); R(S[2], 2, 14, 12, 1); R(S[2], 14, 3, 1, 11); R(S[2], 4 + h % 5, 5, 2, 1); R(S[2], 9 - h % 4, 10, 3, 1); R(P.lit(S[0], 0.4), 3, 3, 3, 1); return true; }
-        const C = i.wet ? o.wet : o.dry, body = (y) => { R(C[2], 0, y, 16, 16 - y); if (ty % 2) { const a = P.lit(C[2], -0.05), b = P.lit(C[2], 0.18); for (let x = 0; x < 16; x += 4) { const q = Math.round(8 + Math.sin((tx * 16 + x) / 26 + ty * 1.7) * 4); R(a, x, q, 4, 2); R(b, x, q - 1, 4, 1); } } if (h % 3 === 0 && ty % 2 === 0) R(P.lit(C[2], -0.07), 2 + h % 7, Math.max(y, 8), 5, 2); if (h % 5 === 1) { R(P.lit(C[2], 0.2), 4 + h % 6, 10, 4, 1); R(P.lit(C[2], 0.2), 5 + h % 6, 9, 2, 1); } if (h % 7 === 2) { R(C[1], 9, 12, 3, 2); R(C[3], 9, 13, 3, 1); } if (i.d) R(C[3], 0, 14, 16, 2); if (i.l) R(P.lit(C[2], 0.16), 0, y, 1, 16 - y); if (i.r) R(C[3], 15, y, 1, 16 - y); };
+        const C = i.wet ? o.wet : o.dry, body = (y) => { R(C[2], 0, y, 16, 16 - y);
+          if (!i.wet && i.damp) for (let q = y; q < 16; q += 2) { let x0 = 0, l0 = -1; for (let x = 0; x <= 16; x += 2) { const l = x > 15 ? -2 : Math.max(0, Math.min(5, Math.floor(i.damp(x, q) * 5.4 + Math.sin((tx * 16 + x) / 19 + ty * 0.8) * 0.28 + Math.sin((ty * 16 + q) / 9) * 0.22))); if (l !== l0) { if (l0 > 0) R(P.mix(C[2], o.wet[2], l0 / 5), x0, q, x - x0, 2); x0 = x; l0 = l; } } }
+          if (ty % 2) { let a = P.lit(C[2], -0.05), b = P.lit(C[2], 0.18); for (let x = 0; x < 16; x += 4) { const q = Math.round(8 + Math.sin((tx * 16 + x) / 26 + ty * 1.7) * 4); if (!i.wet && i.damp) { const m = P.mix(C[2], o.wet[2], Math.round(i.damp(x + 2, q) * 5) / 5); a = P.lit(m, -0.05); b = P.lit(m, 0.18); } R(a, x, q, 4, 2); R(b, x, q - 1, 4, 1); } } if (h % 3 === 0 && ty % 2 === 0) R(P.lit(C[2], -0.07), 2 + h % 7, Math.max(y, 8), 5, 2); if (h % 5 === 1) { R(P.lit(C[2], 0.2), 4 + h % 6, 10, 4, 1); R(P.lit(C[2], 0.2), 5 + h % 6, 9, 2, 1); } if (h % 7 === 2) { R(C[1], 9, 12, 3, 2); R(C[3], 9, 13, 3, 1); } if (i.d) R(C[3], 0, 14, 16, 2); if (i.l) R(P.lit(C[2], 0.16), 0, y, 1, 16 - y); if (i.r) R(C[3], 15, y, 1, 16 - y); };
         if (i.slope) { for (let x = 0; x < 16; x++) { const q = i.slope(x); if (q <= 0) continue; const y = 16 - q; R(C[2], x, y, 1, q); R(C[1], x, y, 1, Math.min(6, q)); R(C[0], x, y, 1, Math.min(3, q)); if ((x + h) % 5 === 0 && q > 7) R(P.lit(C[2], -0.08), x, y + 7, 1, 1); } return true; }
         body(0); if (i.u) { R(C[1], 0, 0, 16, 6); R(C[0], 0, 0, 16, 3); for (let x = 0; x < 16; x += 4) R(C[1], x + ((h + x) % 3), 6, 3, 1); if (i.wet) { R(C[1], (h * 3) % 11, 1, 5, 1); if (h % 11 === 0) { R('#e8a0a8', 6, 0, 3, 2); R('#ffffff', 6, 0, 1, 1); } } else { R(P.lit(C[0], 0.5), 0, 0, 16, 1); if (h % 9 === 0) { R('#ffffff', 5, 1, 3, 1); R(C[3], 5, 2, 3, 1); } } } return true;
       };
@@ -83,7 +85,7 @@
   /* a block of old coral rock: pale, full of holes, a green coat on top */
   A.limestone = (P, tx, ty, i, o) => {
     o = o || {}; const c = o.c || (i.wet ? '#9db8ae' : '#d8c8a4'), D = P.lit(c, -0.3), g = o.top || (i.wet ? '#6fb48a' : '#e8dcb8'), h = hash(tx, ty); P.R(c, 0, 0, 16, 16); const q = [[2, 4, 4, 3], [9, 8, 5, 3], [5, 12, 3, 2], [12, 2, 3, 2]]; q.forEach(([x, y, w, hh], k) => { const s = hash(tx * 4 + k, ty); x = (x + s % 4); y = Math.min(12, y + (s >> 3) % 3); if (s % 5 === 0) return; P.R(D, x, y, Math.min(w, 16 - x), hh); P.R(P.lit(c, -0.5), x + 1, y, Math.min(w - 1, 15 - x), hh - 1); P.R(P.lit(c, 0.25), x, y + hh, Math.min(w, 16 - x), 1); });
-    if (i.u) { P.R(P.lit(g, -0.2), 0, 0, 16, 5); P.R(g, 0, 0, 16, 3); P.R(P.lit(g, 0.4), 0, 0, 16, 1); for (let x = 0; x < 16; x += 3) P.R(P.lit(g, -0.2), x, 5, 2, (h >> x) % 3); } if (i.d) { P.R(P.lit(c, -0.42), 0, 13, 16, 3); for (let x = 0; x < 16; x += 4) P.hole ? P.hole(x + h % 3, 15, 2, 1) : 0; } if (i.l) P.R(P.lit(c, 0.3), 0, 0, 1, 16); if (i.r) P.R(P.lit(c, -0.36), 14, 0, 2, 16); return true;
+    if (i.u) { P.R(P.lit(g, -0.2), 0, 0, 16, 5); P.R(g, 0, 0, 16, 3); P.R(P.lit(g, 0.4), 0, 0, 16, 1); for (let x = 0; x < 16; x += 3) P.R(P.lit(g, -0.2), x, 5, 2, (h >> x) % 3); } if (i.d) { P.R(P.lit(c, -0.42), 0, 13, 16, 3); } if (i.l) P.R(P.lit(c, 0.3), 0, 0, 1, 16); if (i.r) P.R(P.lit(c, -0.36), 14, 0, 2, 16); return true;
   };
   const TAU = 6.2832;
   SEA.art = A;
@@ -105,11 +107,11 @@
     return { sky: null, layers: L, sea: Object.assign({ pal: P0, far: [{ p: 0.25, w: W, y: 30, h: 330, paint(P, w) { A.reef(P, w, 130, 70, P.fade(P.mix(P0[2], P0[3], 0.4), 0.5), 6, P.fade(P0[1], 0.35)); A.fishes(P, w, 26, 84, 14, P.fade(P0[3], 0.6), 3); } }, { p: 0.5, w: W, y: 70, h: 360, paint(P, w) { A.reef(P, w, 160, 90, P.fade(P0[3], 0.55), 12, P.fade(P0[2], 0.4)); } }] }, o.skin || {}), tile: A.ground(o.ground) };
   }
   const WORDS = {
-    300: { sun: [240, 44], sails: true }, 301: { water: 'bright', sun: [300, 30] }, 302: { water: 'bright', sun: [200, 20, 15] }, 303: { sun: [330, 36], sails: true }, 304: { water: 'dusk', sun: [260, 52, 15, '#ffd08a'], cloud: '#ffd0c0', isle: '#5a4a7a', sea: ['#ff9a7a', '#5a4a8a'] },
-    305: { water: 'dawn', sun: [220, 50, 16, '#fff0c8'], cloud: '#fff0ee', isle: '#c0788a', sea: ['#ffc0b8', '#c890b8'] }, 306: { water: 'deep', sun: [280, 40] }, 307: { water: 'atlantic', sun: [300, 30, 12] }, 308: { water: 'bright', sun: [240, 46, 15] },
+    300: { sun: [240, 44], sails: true }, 301: { water: 'bright', sun: [300, 30] }, 302: { water: 'bright', sun: [200, 20, 15] }, 303: { water: 'dawn', sun: [220, 50, 16, '#fff0c8'], cloud: '#fff0ee', isle: '#c0788a', sea: ['#ffc0b8', '#c890b8'] }, 304: { water: 'dusk', sun: [260, 52, 15, '#ffd08a'], cloud: '#ffd0c0', isle: '#5a4a7a', sea: ['#ff9a7a', '#5a4a8a'] },
+    305: { sun: [330, 36], sails: true }, 306: { water: 'deep', sun: [280, 40] }, 307: { water: 'atlantic', sun: [300, 30, 12] }, 308: { water: 'bright', sun: [240, 46, 15] },
     309: { water: 'deep', sun: [280, 34] }, 310: { water: 'night', stars: true, isle: '#1c2a5a', sea: ['#2a4a9a', '#142458'], glint: '#a8c8ff', skin: { ray: '#a8c8ff', rays: 0.1, net: 0.18, line: '#c8dcff', lid: '#7fa8e8' } }
   };
-  for (const n in WORDS) { let s = null; const get = () => (s || (s = plain(WORDS[n]))); SEA.scene(Number(n), { get layers() { return get().layers; }, get sea() { return get().sea; }, get tile() { return get().tile; } }); }
-  /* a level's own scene on top of the plain one: only what is named changes */
-  SEA.mix = (n, o) => Object.assign({}, plain(WORDS[n] || {}), o || {});
+  /* a level's own place: words that change the plain scene (as in WORDS), and a painter f(scene, A) that adds to it. Nothing is painted before it is needed */
+  SEA.place = (n, words, f) => { let s = null; const get = () => { if (s) return s; const b = plain(Object.assign({}, WORDS[n], words)); s = (f && f(b, A)) || b; return s; }, o = {}; for (const k of ['layers', 'sea', 'tile', 'floor', 'deck']) Object.defineProperty(o, k, { get: () => get()[k], enumerable: true }); SEA.scene(n, o); };
+  for (const n in WORDS) SEA.place(Number(n));
 })(typeof self !== 'undefined' ? self : this);
