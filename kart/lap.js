@@ -25,17 +25,18 @@ const placeOf = (n) => (S().race[n] || {}).place || 0, isDone = (n) => !!(S().ra
    THE PARTS. Each one changes how the car really drives, and how it looks
    ============================================================ */
 const PARTS = {
-  engine: { name: 'Engine', does: 'Speed and pick-up', tiers: [['Borrowed mower engine', 'Smells like fresh grass'], ['The old engine', 'Minus one mouse nest'], ['Tuned engine', 'Robin even smiled at it'], ['The BIG engine', 'The barn doors shake']] },
-  tires: { name: 'Tires', does: 'Steering and drifting', tiers: [['3 tires and a wheelbarrow', 'It squeaks on the left'], ['Four real tires', 'They even match'], ['Rally tires', 'They bite into the dirt'], ['Wide slicks', 'Sticky like syrup']] },
-  boost: { name: 'Boosters', does: 'Every boost lasts longer', tiers: [['Shaken root beer', 'Point it away from Mom'], ['Exhaust pipes', 'Vroom, but shiny'], ['Side pipes', 'Twice the vroom'], ['Glitchy in the glovebox', 'He says he is ready']] },
-  body: { name: 'Body', does: 'Harder to push around', tiers: [['A kitchen door for a hood', 'Knock before you open'], ['Real hood, shiny chrome', 'You can see your teeth in it'], ['Scoop and wing', 'It breathes now'], ['Rally kit', 'Ready for anything']] }
+  engine: { name: 'Engine', does: 'Speed and pick-up', word: 'Speed', tiers: [['Borrowed mower engine', 'Smells like fresh grass'], ['The old engine', 'Minus one mouse nest'], ['Tuned engine', 'Robin even smiled at it'], ['The BIG engine', 'The barn doors shake']] },
+  tires: { name: 'Tires', does: 'Steering and drifting', word: 'Steering', tiers: [['3 tires and a wheelbarrow', 'It squeaks on the left'], ['Four real tires', 'They even match'], ['Rally tires', 'They bite into the dirt'], ['Wide slicks', 'Sticky like syrup']] },
+  boost: { name: 'Boosters', does: 'Every boost lasts longer', word: 'Boost', tiers: [['Shaken root beer', 'Point it away from Mom'], ['Exhaust pipes', 'Vroom, but shiny'], ['Side pipes', 'Twice the vroom'], ['Glitchy in the glovebox', 'He says he is ready']] },
+  body: { name: 'Body', does: 'Harder to push around', word: 'Tough', tiers: [['A kitchen door for a hood', 'Knock before you open'], ['Real hood, shiny chrome', 'You can see your teeth in it'], ['Scoop and wing', 'It breathes now'], ['Rally kit', 'Ready for anything']] }
 };
 const PRICE = [0, 80, 170, 320];
 const PAINTS = [{ id: 'red', name: 'Fire truck red', c: '#d8283c' }, { id: 'blue', name: 'Prairie sky blue', c: '#2f7fd6' }, { id: 'green', name: 'Garden gnome green', c: '#2f9a55' }, { id: 'yellow', name: 'Mustard yellow', c: '#f0b429' }, { id: 'orange', name: 'Shad orange', c: '#f07a2a' }, { id: 'purple', name: 'Grape soda', c: '#7a4fc0' }, { id: 'white', name: 'Snow day white', c: '#eef1f4' }, { id: 'black', name: 'Midnight black', c: '#2c2a36' }, { id: 'pink', name: 'Bubble gum', c: '#f06fa8' }, { id: 'true', name: 'Just like it was', c: '', secret: true }];
 const STRIPES = [{ id: '', name: 'No stripes', c: '' }, { id: 'w', name: 'White stripes', c: '#f7f3ea' }, { id: 'k', name: 'Black stripes', c: '#23202b' }, { id: 'g', name: 'Gold stripes', c: '#f6c445' }];
 const PAINT_COST = 40;
 const CARS = [{ id: 'lapcar', name: "Dad's car", say: 'The one from under the tarp', cost: 0, need: 0 }, { id: 'lapmower', name: 'Lawn mower', say: 'Slow, but it turns on a dime', cost: 120, need: 2, like: 'lapneigh' }, { id: 'lapzam', name: 'Ice machine', say: 'Heavy. Nobody pushes it around', cost: 200, need: 3, like: 'lapaiden' }];
-function cfgOf(q = S(), more) {
+let trying = null;   /* what he is only looking at: on the car in the garage, not bought (and never in a race) */
+function cfgOf(q = S(), more = trying) {
   const p = Object.assign({}, q.parts, more && more.parts), id = more && more.paint != null ? more.paint : q.paint, st = more && more.stripe != null ? more.stripe : q.stripe, paint = PAINTS.find((a) => a.id === id);
   return { paint: paint ? paint.c : '', stripe: paint && st ? (STRIPES.find((a) => a.id === st) || {}).c || '' : '', rust: paint ? 0 : [0.7, 0.5, 0.3, 0.2][p.body], tape: p.body < 1, hood: Math.min(2, p.body), lamps: p.body ? 2 : 1, chrome: p.body > 0, wing: p.body > 1 ? p.body : 0, wide: p.body > 2 || p.tires > 2, wheels: ['odd', 'steel', 'rally', 'slick'][p.tires], pipes: p.boost, glow: p.boost > 2 };
 }
@@ -172,7 +173,7 @@ const LINES = {
   g1: ['DAD', "So this is her. She hasn't moved since before you were born, bud.", 4], g2: ['KINAN', "What's wrong with it?", 1.6], g3: ['DAD', "Easier question: what's RIGHT with it? ...The horn.", 4], g4: ['GRANDPA', 'A car needs three things. An engine, four wheels, and somebody who has time.', 5.4], g5: ['MOM', 'And a SEAT BELT. Sit.', 2.4], g6: ['GLITCHY', "I'm your co-driver! I'm very good at left. And the OTHER left.", 4.2],
   a1: ['GRANDPA', 'Once around the farm. Then two more times, because you will like it.', 4.4], a2: ['SHAD', 'Loser carries the hay, bud.', 2], a3: ['CHENOA', 'I brought the bus. It was all I could park.', 2.8],
   b1: ['CHENOA', 'First coat of paint is on me, little bro. Pick a colour!', 3.4], b2: ['DAD', 'You know why the car was so tired? It had four of them. ...Well. Three.', 5.4],
-  b3: ['DAD', "Second again? That's fine, bud. I've been last for eleven years. I never even left the barn.", 5.6],
+  b3: ['DAD', "Last? That's fine, bud. I've been last for eleven years. I never even left the barn.", 5.6],
   c1: [N1, 'Is that... MY lawn mower engine?', 2.6], c2: ['KINAN', "No! It's... its cousin.", 2.4], c3: ['MOM', "Nobody drives hungry! I baked sourdough. It's only three weeks old.", 4.4],
   d1: ['MOM', 'I was only FEEDING people, sweetie.', 2.6], d2: ['DAD', 'I ordered a book about that bread. It has a very hard cover.', 4.2],
   e1: [N2, 'School rule number one. Nobody drives before the first bell.', 4], e2: [N3, "My cart is full of dodgeballs. Just saying.", 2.8], e3: [N4, 'I brought the ice machine. It has two speeds. Slow, and shiny.', 4],
@@ -181,14 +182,14 @@ const LINES = {
   p_paint: ['CHENOA', "Ooh. That's a glow-up.", 2], p_true: ['DAD', "The real colour? I'll tell you when I... when I have a minute.", 4], p_car: ['GRANDPA', "It's no muscle car. But it starts.", 2.8],
   bale: ['GRANDPA', "That's tomorrow's breakfast for the cows!", 2.6], gopher: ['GLITCHY', 'He was here FIRST!', 1.6], bonk: ['KINAN', 'BONK! Sorry! Not sorry!', 2.4], gnome: [N1, 'NOT THE GNOMES!', 1.6], loaf: ['MOM', "That's good bread, mister!", 2], plane: ['GLITCHY', 'Air mail!', 1.2], ball: [N3, "Hey! That's MY ball!", 1.8],
   throw1: ['MOM', 'Breakfast is READY!', 1.8], throw2: ['MOM', 'Eat something, sweetie!', 1.8], tractor: ['GRANDPA', "Go around, son! I've got all day!", 2.8],
-  last: ['GLITCHY', 'LAST LAP! Go go go go!', 2.2], first: ['GRANDPA', "First place! Don't look back. The mirror fell off anyway.", 4], behind: ['DAD', "Don't rush, bud. Actually, no. RUSH.", 3.4], bell: [N2, 'You may begin.', 1.4], win: ['KINAN', 'We did it! It only lost ONE piece!', 3], home: ['DAD', "She made it home. That's a first.", 2.8]
+  last: ['GLITCHY', 'LAST LAP! Go go go go!', 2.2], first: ['GRANDPA', "First place! Don't look back. The mirror fell off anyway.", 4], behind: ['DAD', "Don't rush, bud. Actually, no. RUSH.", 3.4], bell: [N2, 'You may begin.', 1.4], win1: ['KINAN', 'We did it! It only lost ONE piece!', 3], win2: ['KINAN', 'We won! Quick, before Mom packs me lunch!', 2.8], win3: ['KINAN', "First! And school hasn't even started!", 2.8], early: [N2, 'I SAW that. Once more. With patience.', 3], home: ['DAD', "She made it home. That's a first.", 2.8]
 };
 const clipOf = (id) => { const d = LINES[id]; return d ? G.lineClip([d[0], d[1]]) : null; };
 const NAME = { DAD: 'Dad', KINAN: 'Kinan', MOM: 'Mom', SHAD: 'Shad', CHENOA: 'Chenoa', GRANDPA: 'Grandpa', GLITCHY: 'Glitchy', [N1]: 'Nosy Neighbour', [N2]: 'The Principal', [N3]: 'Big Kid', [N4]: 'Aiden' };
 /* said while they drive: one at a time, never two close together, and each only once a race */
 function say(K, id, must) {
   const d = LINES[id]; if (!d || !K || K.state === 'over') return false; const T = K.told || (K.told = {}); if (T[id] || !must && K.t - (K.saidAt || -999) < 260) return false;
-  T[id] = 1; K.saidAt = K.t; const s = G.lineSecs([d[0], d[1], d[2]]); K.itemNote = { text: NAME[d[0]] + ': ' + d[1], t: Math.round(s * 60) + 20 }; VO.playFile(clipOf(id), { html: '<b>' + d[0] + ':</b> ' + escAttr(d[1]), who: G.whoOfVoice(d[0]) }); return true;
+  T[id] = 1; K.saidAt = K.t; const s = G.lineSecs([d[0], d[1], d[2]]); K.itemNote = { id, text: NAME[d[0]] + ': ' + d[1], t: Math.round(s * 60) + 20 }; VO.playFile(clipOf(id), { html: '<b>' + d[0] + ':</b> ' + escAttr(d[1]), who: G.whoOfVoice(d[0]) }); return true;
 }
 const warm = (ids) => VO.warm(ids.map(clipOf));
 
@@ -197,13 +198,13 @@ const warm = (ids) => VO.warm(ids.map(clipOf));
    ============================================================ */
 const R = {
   1: { name: 'The Farm Lane', banner: 'THE FARM LANE', theme: 'lapfarm', tune: 'w03', tempo: 1.12, width: 118, hills: 0.8, ramps: 1, pace: 0.985, cuts: [], movers: [['lapbale', 6, [0.1, 0.29, 0.36, 0.55, 0.7, 0.9]], ['lapgopher', 4, [0.16, 0.45, 0.66, 0.82]], ['laptractor', 1, [0.5]]], rivals: [['shad', 0.93], ['chenoa', 0.9]], set: { boxAt: [0.2, 0.6] },
-    place: 'The farm, late afternoon', what: 'Bump a hay bale into somebody!', talk: ['a1', 'a2', 'a3'], shout: ['bale', 'gopher', 'bonk', 'tractor', 'last', 'first', 'behind', 'home', 'win'],
+    place: 'The farm, late afternoon', what: 'Bump a hay bale into somebody!', talk: ['a1', 'a2', 'a3'], shout: ['bale', 'gopher', 'bonk', 'tractor', 'last', 'first', 'behind', 'home', 'win1'],
     pts: [[300, 1290], [720, 1330], [1130, 1300], [1330, 1130], [1270, 920], [1030, 850], [960, 690], [1120, 520], [1230, 330], [1040, 210], [790, 260], [700, 450], [560, 600], [330, 560], [210, 740], [290, 930], [200, 1110]] },
   2: { name: 'Our Street', banner: 'OUR STREET', theme: 'lapstreet', tune: 'w01', tempo: 1.18, width: 114, hills: 0.35, ramps: 2, pace: 0.985, cuts: [], movers: [['lapgnome', 6, [0.09, 0.27, 0.4, 0.58, 0.74, 0.91]], ['lapplane', 2, [0.33, 0.68]], ['lapsock', 2, [0.17, 0.51]], ['laploaf', 3]], rivals: [['lapneigh', 0.95], ['mom', 0.93], ['shad', 0.91]], set: { boxAt: [0.22, 0.63] },
-    place: 'Saskatoon, breakfast time', what: 'Duck the sourdough, or bump it into somebody!', talk: ['c1', 'c2', 'c3'], shout: ['gnome', 'loaf', 'plane', 'bonk', 'throw1', 'throw2', 'last', 'first', 'behind', 'home', 'win'],
+    place: 'Saskatoon, breakfast time', what: 'Duck the sourdough, or bump it into somebody!', talk: ['c1', 'c2', 'c3'], shout: ['gnome', 'loaf', 'plane', 'bonk', 'throw1', 'throw2', 'last', 'first', 'behind', 'home', 'win2'],
     pts: [[280, 1270], [760, 1290], [1240, 1270], [1310, 1050], [1090, 950], [860, 1000], [690, 890], [710, 690], [960, 640], [1240, 630], [1320, 430], [1200, 240], [860, 225], [560, 240], [300, 260], [230, 470], [400, 640], [380, 830], [230, 960], [200, 1120]] },
   3: { name: 'School Run', banner: 'SCHOOL RUN', theme: 'lapschool', tune: 'w02', tempo: 1.06, width: 112, hills: 0.7, ramps: 2, size: 2048, pace: 1, cuts: [], movers: [['lapball', 6, [0.08, 0.24, 0.39, 0.56, 0.72, 0.88]], ['lappencil', 4, [0.15, 0.33, 0.61, 0.8]]], rivals: [['lapprin', 0.975], ['lapkid', 0.95], ['lapaiden', 0.93]], set: { boxAt: [0.21, 0.52, 0.84] },
-    place: 'School, one minute to nine', what: 'Wait for the bell. Then GO!', talk: ['e1', 'e2', 'e3'], shout: ['ball', 'bonk', 'bell', 'last', 'first', 'behind', 'home', 'win'], light: bellLight,
+    place: 'School, 8:59', what: 'Wait for the bell. Then GO!', talk: ['e1', 'e2', 'e3'], shout: ['ball', 'bonk', 'bell', 'last', 'first', 'behind', 'home', 'win3', 'early'], light: bellLight, wait: 'Wait for the bell!', goText: 'DRIIING!',
     pts: [[380, 1800], [900, 1840], [1400, 1800], [1780, 1690], [1840, 1400], [1600, 1240], [1330, 1330], [1080, 1240], [1120, 980], [1420, 900], [1760, 860], [1840, 560], [1600, 300], [1200, 250], [980, 440], [860, 700], [600, 620], [420, 360], [230, 520], [250, 860], [480, 1040], [640, 1240], [440, 1440], [240, 1580]] }
 };
 const TR = {};
@@ -211,14 +212,20 @@ function track(id) { const n = +String(id).slice(4), q = R[n]; if (!q) return nu
 /* the first bell: the hand of the clock ticks, and then it rings for the whole street */
 function bellLight(K) {
   if (K.count === 180 || K.count === 120) { tone(1300, 0.04, { type: 'square', vol: 0.1 }); setTimeout(() => tone(900, 0.04, { type: 'square', vol: 0.08 }), 260); }
+  /* the gas held down all along until it rings: the Principal has seen it */
+  const me = G.kartMe(); K.held = me && me.input.gas && !me.auto ? (K.held || 0) + 1 : 0;
   if (K.count === 60) tone(1500, 0.05, { type: 'square', vol: 0.12 }); if (K.count === 2) for (let k = 0; k < 14; k++) setTimeout(() => { if (G.kart) { tone(k % 2 ? 1568 : 1318, 0.07, { type: 'square', vol: 0.09 }); } }, k * 65);
   return true;
 }
 /* every step of a story race */
 function raceStep(K) {
   if (G.paused || !K.lap) return; const me = G.kartMe(), n = K.lap.n; if (!me) return;
-  if (K.state === 'countdown') return; if (K.raceT === 1 && n === 3) say(K, 'bell', true);
-  if (me.done) { if (!K.told || !K.told.over) { (K.told = K.told || {}).over = 1; say(K, me.place === 1 ? 'win' : 'home', true); } return; }
+  if (K.state === 'countdown') return; if (n === 3) {
+    if (K.raceT <= 1 && !K.rang) { K.rang = 1; K.early = K.held > 72 ? 44 : 0; if (K.early) { me.rev = 0; K.floats.push({ k: me, x: me.x, y: me.y, z: 30, text: 'TOO EARLY!', t: 80, col: '#ff8a8a' }); } say(K, K.early ? 'early' : 'bell', true); }
+    if (K.early > 0) { K.early--; me.v = 0; me.input.gas = false; me.rev = 0; }   /* not even a second: a joke, not a punishment */
+  }
+  if (me.done) { if (!K.told || !K.told.over) { (K.told = K.told || {}).over = 1; say(K, me.place === 1 ? 'win' + n : 'home', true); } return; }
+  if (me.place > 1 && K.itemNote && K.itemNote.id === 'first') K.itemNote = null;   /* (not first any more: it is not said on) */
   if (me.lap === K.laps && K.laps > 1) { if (!(K.told || {}).last) say(K, 'last', true); }
   if (K.raceT > 700) { if (me.place === 1) { K.firstT = (K.firstT || 0) + 1; if (K.firstT > 240) say(K, 'first'); } else K.firstT = 0; if (me.place === K.karts.length && K.raceT > 1200) say(K, 'behind'); }
   if (n === 1) { const t = K.movers.find((m) => m.kind === 'laptractor'); if (t) { const d = kWrap(t.s - me.s, K.path.len); if (d > 20 && d < 130) say(K, 'tractor'); } }
@@ -230,7 +237,7 @@ function raceStep(K) {
 }
 const PAY = [100, 70, 50, 40, 30], FIRST = 60;
 function go(n) {
-  const q = R[n], s = S(), lv = G.KART_LEVELS[G.kartLevelNow()], ease = { easy: 0.93, normal: 1, hard: 1.045 }[G.kartLevelNow()] || 1; dress(); shut(); warm(q.shout.concat(['bonk']));
+  const q = R[n], s = S(), lv = G.KART_LEVELS[G.kartLevelNow()], ease = { easy: 0.93, normal: 1, hard: 1.045 }[G.kartLevelNow()] || 1; s.seen.hello = 1; trying = null; dress(); shut(); warm(q.shout.concat(['bonk']));
   G.playKart({ players: [{ who: s.car }].concat(q.rivals.map(([who, k]) => ({ who, cpu: true, skill: k * ease }))), track: 'lap:' + n, mirror: false }); void lv;
 }
 /* home: the coins, and what it opened */
@@ -238,7 +245,7 @@ function done(K, rows0) {
   const n = K.lap.n, s = S(), me = K.karts[K.me], rows = rows0.map((r) => ({ k: K.karts[r[0]], t: r[1], done: !!r[2] })), place = rows.findIndex((r) => r.k === me) + 1, was = isDone(n), shutBefore = n < RACES && !isOpen(n + 1);
   s.tries[n] = (s.tries[n] || 0) + 1; const o = s.race[n] || (s.race[n] = { place, t: me.finishT }), beat = place < rows.length || s.tries[n] >= 2; if (place < o.place) o.place = place; if (me.done && (!o.t || me.finishT < o.t)) o.t = me.finishT; if (beat) o.ok = 1;
   const pay = PAY[place - 1] || 30, first = beat && !was ? FIRST : 0, picked = Math.floor(me.got / 2), bonk = (K.bonks || 0) * 5, sum = pay + first + picked + bonk; s.coins += sum;
-  G.progress.wallet = (G.progress.wallet || 0) + me.got; const opened = shutBefore && isOpen(n + 1); if (beat && !was) s.next = 'after' + n; else if (!beat) s.next = 'again'; keep(); G.endKart(); G.refreshMenuCounters(); Music.play('title');
+  G.progress.wallet = (G.progress.wallet || 0) + me.got; const opened = shutBefore && isOpen(n + 1); if (beat && !was) s.next = 'after' + n; else if (!beat && !s.next) s.next = 'again'; keep(); G.endKart(); G.refreshMenuCounters(); Music.play('title');
   const medal = ['🥇', '🥈', '🥉', '4th', '5th'], part = (a, b) => (a ? '<span>' + b + ' <b>+' + a + '</b></span>' : '');
   G.showScreen(G.partyOver('The Last Lap · Race ' + n + ' · ' + R[n].name, place === 1 ? 'You won!' : ['', '', '2nd', '3rd', '4th', '5th'][place] + ' place', G.imgOf(G.kartRideSprites(me.who).frames[6], 1),
     rows.map((r, i) => [medal[i], escAttr(r.k.name), DR[r.k.who].color, DR[r.k.who].ride, r.done ? G.kTime(r.t) : '~' + G.kTime(r.t), r.k === me]),
@@ -253,8 +260,8 @@ const COIN = '<i class="lapcoin"></i>';
    THE GARAGE
    ============================================================ */
 let open = null, tab = 'race';   /* open: { view (3D) or raf (flat), talk } while the garage is on the screen */
-function dress(more) {   /* the car as it is now (or as it would be with `more`), in both looks */
-  const s = S(); Object.assign(DR.lapcar, statsOf(s.parts)); delete G.KRIDES.lapcar; const P = G.paper; if (P) P.lap.carSet(cfgOf(s, more)); return cfgOf(s, more);
+function dress() {   /* the car as it is now (or as it would be with `more`), in both looks */
+  const s = S(); Object.assign(DR.lapcar, statsOf(s.parts)); delete G.KRIDES.lapcar; const P = G.paper; if (P) P.lap.carSet(cfgOf(s)); return cfgOf(s);
 }
 function shut() { const o = open; open = null; if (!o) return; if (o.view) o.view.end(); cancelAnimationFrame(o.raf || 0); clearTimeout(o.tt); window.removeEventListener('resize', fit); VO.playFile(null); }
 let told = 0;   /* 1: no film here, so the garage begins with its story in bubbles */
@@ -269,38 +276,48 @@ function garage(at) {
   if (!s.seen.hello) tab = 'race';
   G.showScreen(G.scrHead('lapBack', "Robin's Garage", '<span class="lappurse" id="lapPurse">' + COIN + '<b>' + s.coins + '</b></span>') + '<div class="lapg" id="lapG"><div class="lapv" id="lapV"><div class="laphost" id="lapHost"></div><div class="lapsay" id="lapSay" hidden></div></div><div class="lapp"><div class="laptabs" role="tablist">' +
     [['race', '🏁', 'Races'], ['parts', '🔧', 'Parts'], ['paint', '🎨', 'Paint'], ['cars', '🚗', 'Cars']].map(([k, i, n]) => '<button type="button" role="tab" class="laptab" data-lap="' + k + '"><i>' + i + '</i>' + n + '</button>').join('') + '</div><div class="lapbody" id="lapBody"></div></div></div>');
-  open = { raf: 0 }; const me = open; $('#lapBack').addEventListener('click', () => { SFX.click(); shut(); G.kartMenu(); });
-  $$('[data-lap]', el.screen).forEach((b) => b.addEventListener('click', () => { SFX.click(); tab = b.dataset.lap; dress(); showCar(); body(); }));
+  open = { raf: 0 }; const me = open; want = ''; trying = null; dress(); el.stageLbl.textContent = 'THE LAST LAP'; $('#lapBack').addEventListener('click', () => { SFX.click(); shut(); G.kartMenu(); });
+  $$('[data-lap]', el.screen).forEach((b) => b.addEventListener('click', () => { SFX.click(); tab = b.dataset.lap; want = ''; trying = null; showCar(); body(); }));
   fit(); window.addEventListener('resize', fit); body(); stage(); if (open !== me) return;
   /* what there is to say when he comes in */
-  const nx = s.next || ''; s.next = ''; let L = null; if (!s.seen.hello) { L = (told ? ['o1', 'o2', 'o3', 'o4', 'o5'] : []).concat(['g1', 'g2', 'g3', 'g4', 'g5', 'g6']); s.seen.hello = 1; told = 0; } else if (nx === 'after1') L = ['b2', 'b1']; else if (nx === 'after2') L = ['d1', 'd2']; else if (nx === 'after3') L = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6']; else if (nx === 'again') L = ['b3'];
-  if (nx === 'after1') { s.free = 1; tab = 'paint'; body(); } keep(); if (L) { warm(L); talk(L, () => { if (nx === 'after3') ending(); }); }
+  const nx = s.next || ''; let L = null; if (!s.seen.hello) { L = (told ? ['o1', 'o2', 'o3', 'o4', 'o5'] : []).concat(['g1', 'g2', 'g3', 'g4', 'g5', 'g6']); told = 0; } else if (nx === 'after1') L = ['b2', 'b1']; else if (nx === 'after2') L = ['d1', 'd2']; else if (nx === 'after3') L = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6']; else if (nx === 'again') L = ['b3'];
+  if (nx === 'after1') { if (!s.seen.free) { s.seen.free = 1; s.free = 1; } tab = 'paint'; body(); } keep();
+  /* (it counts as said only when it has been said to the end: he may close the garage in the middle of it) */
+  if (L) { warm(L); talk(L, () => { s.seen.hello = 1; if (nx !== 'after3' && s.next === nx) s.next = ''; keep(); if (nx === 'after3') ending(); }); }
 }
 function fit() { const v = $('.scrv', el.screen), g = $('#lapG'); if (!v || !g) return; const c = getComputedStyle(g.parentNode), h = v.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) - 2; g.style.height = Math.max(220, h) + 'px'; g.classList.toggle('tall', v.clientWidth < h * 1.05); }
 /* the car on its turning floor: the paper barn, or without 3D the car built of blocks */
 function stage() {
   const host = $('#lapHost'), P = G.paper; if (!host || !open) return; if (open.view) { open.view.end(); open.view = null; } cancelAnimationFrame(open.raf); host.innerHTML = '';
-  if (P && P.lap.garage) { try { open.view = P.lap.garage(host, { pics: garagePics(), still: G.reduced, who: S().car }); } catch (e) { console.warn('garage without 3D: ' + e); open.view = null; } if (open.view) return; }
-  const c = document.createElement('canvas'), x = c.getContext('2d'), me = open; c.width = 216; c.height = 150; c.className = 'lapflat'; host.appendChild(c); x.imageSmoothingEnabled = false; let a = 6;
-  const draw = () => {
-    x.fillStyle = '#5a3320'; x.fillRect(0, 0, 216, 150); for (let k = 0; k < 14; k++) { x.fillStyle = k % 2 ? '#6b3d26' : '#633822'; x.fillRect(k * 16, 0, 15, 104); } x.fillStyle = '#f0a85a'; x.fillRect(76, 10, 64, 60); x.fillStyle = '#ffd98a'; x.fillRect(76, 44, 64, 26); x.fillStyle = '#d8342c'; x.fillRect(96, 34, 16, 14); x.fillStyle = '#f4ead6'; x.fillRect(72, 6, 72, 5); x.fillRect(72, 6, 5, 64); x.fillRect(139, 6, 5, 64); x.fillStyle = '#8a6a4a'; x.fillRect(0, 104, 216, 46); x.fillStyle = '#a07c58'; x.beginPath(); x.ellipse(108, 122, 84, 20, 0, 0, 7); x.fill();
-    x.fillStyle = '#f4f1e8'; x.fillRect(16, 26, 36, 40); x.fillStyle = '#e8364b'; x.fillRect(16, 26, 36, 9); x.fillStyle = '#1b1220'; x.font = 'bold 9px "Pixelify Sans",monospace'; x.textAlign = 'center'; ['FIX', 'THE', 'CAR'].forEach((t, i) => x.fillText(t, 34, 45 + i * 9));
-    const F = G.kartRideSprites(S().car).frames, f = F[Math.floor(a) % F.length], k = Math.min(130 / f.width, 88 / f.height); x.imageSmoothingEnabled = false; x.drawImage(f, 108 - f.width * k / 2, 132 - f.height * k, f.width * k, f.height * k); const d = SP.dStand; if (d) x.drawImage(d, 186, 98, d.width * 1.6, d.height * 1.6);
+  if (P && P.lap.garage) { try { open.view = P.lap.garage(host, { pics: garagePics(), still: G.reduced, who: onFloor() }); } catch (e) { console.warn('garage without 3D: ' + e); open.view = null; } if (open.view) return; }
+  const c = document.createElement('canvas'), x = c.getContext('2d'), me = open; c.className = 'lapflat'; host.appendChild(c); let a = 6; const Q = garagePics();
+  const draw = () => {   /* drawn to the shape it has: wide on a phone held sideways, tall on a tablet */
+    const asp = clamp((host.clientWidth || 216) / (host.clientHeight || 150), 0.6, 3.2), W = Math.round(asp > 1.25 ? 150 * asp : 188), H = Math.round(W / asp), m = Math.round(W / 2), f = Math.round(H * 0.7), top = f - 112; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } x.imageSmoothingEnabled = false;
+    const rc = (q, X, Y, w, h) => { x.fillStyle = q; x.fillRect(Math.round(X), Math.round(Y), w, h); }; rc('#5a3320', 0, 0, W, H); for (let k = 0; k * 14 < W; k++) rc(k % 2 ? '#7a4530' : '#6f3e2a', k * 14, 0, 13, f); rc('#54301f', 0, top - 4, W, 6);
+    /* the big door, and the farm behind it */
+    rc('#f4ead6', m - 45, f - 92, 90, 92); rc('#8fc0e0', m - 40, f - 87, 80, 87); rc('#f7b77a', m - 40, f - 62, 80, 30); rc('#ffe6a8', m - 40, f - 48, 80, 20); x.fillStyle = '#fff3c8'; x.beginPath(); x.arc(m + 22, f - 46, 8, 0, 7); x.fill(); rc('#8f3b2e', m - 32, f - 64, 10, 34); rc('#8f3b2e', m - 29, f - 70, 5, 6); rc('#a8463a', m - 22, f - 46, 8, 16); for (let k = 0; k < 4; k++) rc(k % 2 ? '#e2b64a' : '#cf9f38', m - 40, f - 30 + k * 8, 80, 8); rc('#5a7a3a', m - 6, f - 34, 44, 5);
+    /* tools on the left, the calendar on the right */
+    if (W > 170) { const l = Math.max(6, m - 102); rc('#c9a06a', l, f - 84, 44, 30); for (let k = 0; k < 5; k++) { rc('#dfe5ec', l + 5 + k * 8, f - 80, 2, 10 + k * 3); rc('#dfe5ec', l + 4 + k * 8, f - 81, 4, 3); } } { const l = m + 52, u = f - 88; rc('#1b1220', l - 1, u - 1, 38, 46); rc('#f7f1e2', l, u, 36, 44); rc('#d8342c', l, u, 36, 9); x.fillStyle = '#1b1220'; x.font = 'bold 11px "Pixelify Sans",monospace'; x.textAlign = 'center'; ['FIX', 'THE', 'CAR'].forEach((s, i) => x.fillText(s, l + 18, u + 20 + i * 10)); }
+    rc('#8a6a4a', 0, f, W, H - f); for (let y = f + 5; y < H; y += 9) rc('#7d5f42', 0, y, W, 1); const cy = Math.min(H - 14, f + 18); x.fillStyle = '#6b4d34'; x.beginPath(); x.ellipse(m, cy + 2, 62, 15, 0, 0, 7); x.fill(); x.fillStyle = '#c49a64'; x.beginPath(); x.ellipse(m, cy, 62, 14, 0, 0, 7); x.fill();
+    const stand = (im, X, Y, h) => { if (!im) return; const k = h / im.height, w = im.width * k; x.fillStyle = 'rgba(20,10,20,.3)'; x.beginPath(); x.ellipse(X, Y, w * 0.42, 3, 0, 0, 7); x.fill(); x.drawImage(im, Math.round(X - w / 2), Math.round(Y - h), w, h); }; stand(Q.grandpa, m + 40, f + 6, 38); if (Q.glitchy) x.drawImage(Q.glitchy, m - 52, f - 78 + Math.sin(a * 0.5) * 2, 22, 22 * Q.glitchy.height / Q.glitchy.width);
+    const F = G.kartRideSprites(onFloor()).frames, p = F[Math.floor(a) % F.length], k = Math.min(112 / p.width, 76 / p.height); x.drawImage(p, m - p.width * k / 2, cy + 9 - p.height * k, p.width * k, p.height * k); stand(Q.dad, m - 72, f + 16, 46); stand(Q.kinan, m + 76, f + 16, 40);
   }; let t0 = 0; const run = (t) => { if (open !== me || !c.isConnected) return; if (t - t0 > 140) { t0 = t; if (!G.reduced) a += 1; draw(); } me.raf = requestAnimationFrame(run); }; draw(); me.raf = requestAnimationFrame(run); me.flat = draw;
 }
 const cut = (im) => im;
 function garagePics() { G.gpNeed(); return { dad: cut(SP.dStand), kinan: cut(G.kinanNow()), grandpa: cut(SP.gpSit || SP.gpStand), glitchy: G.glitchyPic ? G.glitchyPic() : null }; }
-function showCar(more) { const c = dress(more); if (!open) return; if (open.view) open.view.set(S().car); else if (open.flat) open.flat(); return c; }
+/* which car stands on the floor: in Parts and Paint always Dad's, in Cars the one he is looking at */
+const onFloor = () => (tab === 'parts' || tab === 'paint' ? 'lapcar' : tab === 'cars' && want ? want : S().car);
+function showCar() { const c = dress(); if (!open) return; if (open.view) open.view.set(onFloor()); else if (open.flat) open.flat(); return c; }
 /* for the opening film: the car as it was found, and who has a small picture */
 function film() { const q = garagePics(), s = S(); return { car: cfgOf(Object.assign({}, s, { parts: { engine: 0, tires: 0, boost: 0, body: 0 }, paint: '', stripe: '' })), pics: { grandpa: q.grandpa, glitchy: q.glitchy } }; }
 function dressed() { if (G.paper) { const q = garagePics(); G.paper.lap.pics = { grandpa: q.grandpa, grandpa2: q.grandpa, grandma: cut(SP.goStand) }; } if (!lapOn()) return; dress(); stage(); }
 const lapOn = () => !!(open && $('#lapHost'));
 
 /* somebody says something: a bubble over the car, one after the other; a tap goes on */
-function talk(ids, then) {
-  const box = $('#lapSay'), me = open; if (!box || !me) { then && then(); return; } const L = ids.slice(); me.talking = true;
+function talk(ids, then, side) {   /* side: a word about what he just did. It waits for the story, or is left out while the story talks */
+  const box = $('#lapSay'), me = open; if (!box || !me) { then && then(); return; } if (me.talking) { if (!side) (me.after = me.after || []).push([ids, then]); return; } const L = ids.slice(); me.talking = true;
   const next = () => {
-    clearTimeout(me.tt); if (open !== me) return; const id = L.shift(); if (!id) { box.hidden = true; me.talking = false; if (me.view && me.view.talk) me.view.talk(''); VO.playFile(null); then && then(); return; }
+    clearTimeout(me.tt); if (open !== me) return; const id = L.shift(); if (!id) { box.hidden = true; me.talking = false; if (me.view && me.view.talk) me.view.talk(''); VO.playFile(null); then && then(); const nxt = open === me && me.after && me.after.shift(); if (nxt) talk(nxt[0], nxt[1]); return; }
     const d = LINES[id]; box.hidden = false; box.innerHTML = '<button type="button" class="lapbub" aria-live="polite"><img alt="" src="' + facePic(d[0]) + '"><span><b>' + NAME[d[0]] + '</b>' + escAttr(d[1]) + '</span><em>▶</em></button>'; box.firstChild.addEventListener('click', (e) => { e.stopPropagation(); next(); });
     if (me.view && me.view.talk) me.view.talk(d[0]); VO.playFile(clipOf(id), { html: '<b>' + d[0] + ':</b> ' + escAttr(d[1]), who: G.whoOfVoice(d[0]) }); me.tt = setTimeout(next, G.lineSecs([d[0], d[1], d[2]]) * 1000 + 700);
   }; next();
@@ -319,34 +336,69 @@ function body() {
 let picked = 0;
 function raceTab(b, s) {
   let n = picked && isOpen(picked) ? picked : 0; if (!n) { n = 1; while (n < RACES && isDone(n) && isOpen(n + 1)) n++; } const q = R[n], o = s.race[n];
-  b.innerHTML = '<p class="lapch"><b>Chapter 1</b> Under the Tarp' + (G.paper ? '<button type="button" class="lapfilm" id="lapFilm" aria-label="Watch the opening again">🎬</button>' : '') + '</p><div class="lapnums">' + [1, 2, 3].map((k) => '<button type="button" class="lapnum' + (k === n ? ' on' : '') + '" data-n="' + k + '"' + (isOpen(k) ? '' : ' disabled') + ' aria-label="Race ' + k + ': ' + (isOpen(k) ? R[k].name : 'locked') + '">' + (isOpen(k) ? k : '🔒') + (isDone(k) ? '<i>' + (['', '🥇', '🥈', '🥉'][placeOf(k)] || '✓') + '</i>' : '') + '</button>').join('') + '<span class="lapmore">' + (chapterDone() ? 'Chapter 2 is being built…' : 'Then: the Dust Rally…') + '</span></div>' +
+  b.innerHTML = '<p class="lapch"><b>Chapter 1</b> Under the Tarp' + (G.paper ? '<button type="button" class="lapfilm" id="lapFilm" aria-label="Watch the opening again">🎬</button>' : '') + '</p><div class="lapnums">' + [1, 2, 3].map((k) => '<button type="button" class="lapnum' + (k === n ? ' on' : '') + '" data-n="' + k + '"' + (isOpen(k) ? '' : ' disabled') + ' aria-label="Race ' + k + ': ' + (isOpen(k) ? R[k].name : 'locked') + '">' + (isOpen(k) ? k : '🔒') + (isDone(k) ? '<i>' + (['', '🥇', '🥈', '🥉'][placeOf(k)] || '✓') + '</i>' : '') + '</button>').join('') + '<span class="lapmore">' + (chapterDone() ? 'Chapter 2 is being built…' : 'Then: the Dust Rally…') + '</span>' + (chapterDone() ? '<button type="button" class="lapnum" id="lapMap" aria-label="The old rally map">🗺️</button>' : '') + '</div>' +
     '<div class="laprace"><small>Race ' + n + ' · ' + q.place + '</small><h2>' + q.name + '</h2><p>' + q.what + '</p><div class="lapriv"><span>Against</span>' + q.rivals.map(([w]) => '<figure><img alt="" src="' + rideFace(w) + '"><figcaption>' + DR[w].name.replace('The ', '').replace('Nosy ', '') + '</figcaption></figure>').join('') + '</div>' + (o && o.t ? '<p class="lapbest">Your best: ' + G.kTime(o.t) + '</p>' : '') + '</div><button type="button" class="btn go lapgo" id="lapGo">🏁 RACE!</button>';
   $$('[data-n]', b).forEach((q) => q.addEventListener('click', () => { SFX.click(); picked = +q.dataset.n; body(); }));
+  if ($('#lapMap')) $('#lapMap').addEventListener('click', () => { SFX.click(); if (!(open && open.talking)) ending(); });
   if ($('#lapFilm')) $('#lapFilm').addEventListener('click', () => { SFX.click(); watch(); });
   $('#lapGo').addEventListener('click', () => { AudioSys.init(); SFX.click(); const start = () => go(n); if (open && open.talking) { start(); return; } if (!s.seen['r' + n]) { s.seen['r' + n] = 1; keep(); warm(q.talk); talk(q.talk, start); $('#lapGo').textContent = '🏁 GO!'; } else start(); });
 }
 const BARS = [['Speed', 'top', 3, 3.34], ['Pick-up', 'accel', 0.045, 0.09], ['Steering', 'grip', 0.034, 0.056], ['Boost', 'burn', 1.12, 0.66]];
 const bars = (st, nx) => '<div class="lapbars">' + BARS.map(([n, k, a, z]) => { const f = (v) => clamp((v - a) / (z - a), 0.04, 1) * 100; return '<span>' + n + '<i><b style="width:' + f(st[k]) + '%"></b>' + (nx && Math.abs(nx[k] - st[k]) > 1e-6 ? '<u style="left:' + f(st[k]) + '%;width:' + (f(nx[k]) - f(st[k])) + '%"></u>' : '') + '</i></span>'; }).join('') + '</div>';
+/* Parts, paint and cars alike: the first tap only shows it (on the car, and in the bars), the second one, on a button that now says so, pays */
+let want = '';
+const pop = (a, c) => { const v = $('#lapV'); if (!v) return; const o = $('.lapnew', v); if (o) o.remove(); const d = document.createElement('div'); d.className = 'lapnew'; d.innerHTML = '<b>' + a + '</b>' + c; v.appendChild(d); setTimeout(() => d.remove(), 4200); };
+const poor = (n) => { SFX.click(); pop('Not yet', n + ' more coins: race again!'); talk(['p_poor'], null, 1); };
 function partsTab(b, s) {
-  const st = statsOf(s.parts); b.innerHTML = bars(st) + '<div class="lapparts">' + PART_IDS.map((k) => { const p = PARTS[k], t = s.parts[k], n = t + 1, lock = n === 3 && !chapterDone(), full = t >= 3; return '<div class="lappart" data-p="' + k + '"><div><small>' + p.name + ' <span>' + '●'.repeat(t + 1) + '○'.repeat(3 - t) + '</span></small><b>' + (full ? p.tiers[t][0] : p.tiers[n][0]) + '</b><em>' + (full ? p.tiers[t][1] : lock ? 'Finish race 3 first' : p.does) + '</em></div>' + (full ? '<span class="lapfull">✓</span>' : '<button type="button" class="btn lapbuy' + (s.coins >= PRICE[n] && !lock ? ' go' : '') + '" data-buy="' + k + '"' + (lock ? ' disabled' : '') + '>' + (lock ? '🔒' : COIN + PRICE[n]) + '</button>') + '</div>'; }).join('') + '</div>';
-  $$('.lappart', b).forEach((q) => { const k = q.dataset.p, on = () => { if (s.parts[k] >= 3) return; const nx = Object.assign({}, s.parts); nx[k]++; $('.lapbars', b).outerHTML = bars(statsOf(s.parts), statsOf(nx)); }; q.addEventListener('pointerenter', on); q.addEventListener('focusin', on); q.addEventListener('click', on); });
-  $$('[data-buy]', b).forEach((q) => q.addEventListener('click', () => { const k = q.dataset.buy, n = s.parts[k] + 1, c = PRICE[n]; if (s.coins < c) { SFX.click(); talk(['p_poor']); return; } s.coins -= c; s.parts[k] = n; keep(); fixed(); showCar(); body(); talk(k === 'boost' && n === 3 ? ['p_glove'] : ['p_' + k]); }));
+  const st = statsOf(s.parts), nx = Object.assign({}, s.parts); if (want) nx[want]++; b.innerHTML = bars(st, want ? statsOf(nx) : null) + '<div class="lapparts">' + PART_IDS.map((k) => { const p = PARTS[k], t = s.parts[k], n = t + 1, lock = n === 3 && !chapterDone(), full = t >= 3, on = want === k; return '<div class="lappart' + (on ? ' on' : '') + '" data-p="' + k + '"><div><small>' + p.name + ' <span>' + '●'.repeat(t + 1) + '○'.repeat(3 - t) + '</span></small><b>' + (full ? p.tiers[t][0] : p.tiers[n][0]) + '</b><em>' + (full ? p.tiers[t][1] : lock ? 'Finish race 3 first' : p.does) + '</em><u>' + (lock ? 'After race 3' : p.word) + '</u></div>' + (full ? '<span class="lapfull">✓</span>' : '<button type="button" class="btn lapbuy' + (s.coins >= PRICE[n] && !lock ? ' go' : '') + (on ? ' sure' : '') + '" data-buy="' + k + '"' + (lock ? ' disabled' : '') + ' aria-label="' + p.tiers[n][0] + ', ' + PRICE[n] + ' coins' + (on ? ': buy it' : ': look at it') + '">' + (lock ? '🔒' : (on ? 'Buy ' : '') + COIN + PRICE[n]) + '</button>') + '</div>'; }).join('') + '</div>';
+  const look = (k) => { const n = s.parts[k] + 1; if (n > 3 || n === 3 && !chapterDone()) return; want = k; trying = { parts: { [k]: n } }; showCar(); body(); };
+  $$('.lappart', b).forEach((q) => q.addEventListener('click', (e) => { const k = q.dataset.p; if (e.target.closest('[data-buy]')) return; if (want !== k) { SFX.click(); look(k); } }));
+  $$('[data-buy]', b).forEach((q) => q.addEventListener('click', () => { const k = q.dataset.buy, n = s.parts[k] + 1, c = PRICE[n]; if (want !== k) { SFX.click(); look(k); return; } if (s.coins < c) { poor(c - s.coins); return; } s.coins -= c; s.parts[k] = n; want = ''; trying = null; keep(); fixed(); showCar(); body(); pop(PARTS[k].tiers[n][0], PARTS[k].tiers[n][1]); talk(k === 'boost' && n === 3 ? ['p_glove'] : ['p_' + k], null, 1); }));
 }
 function fixed() { for (let k = 0; k < 5; k++) setTimeout(() => tone(700 + k % 2 * 260, 0.05, { type: 'square', vol: 0.08 }), k * 80); setTimeout(() => { SFX.gift ? SFX.gift() : SFX.click(); }, 420); if (open && open.view && open.view.fix) open.view.fix(); }
 function paintTab(b, s) {
   if (!isDone(1)) { b.innerHTML = '<div class="laplock"><b>🎨 Chenoa brings the paint</b><p>Finish race 1, and the first colour is free.</p></div>'; return; }
-  const has = (id) => s.own.indexOf(id) >= 0; b.innerHTML = '<p class="lapch"><b>' + (s.free ? 'Your first colour is FREE!' : 'Paint') + '</b> ' + (s.paint ? PAINTS.find((p) => p.id === s.paint).name : 'Grey primer and rust') + '</p><div class="lapdabs">' + PAINTS.map((p) => '<button type="button" class="lapdab' + (s.paint === p.id ? ' on' : '') + '" data-c="' + p.id + '" title="' + p.name + '" aria-label="' + p.name + '" style="--c:' + (p.c || '#5a5566') + '">' + (p.secret ? '?' : has(p.id) ? '' : s.free ? '' : '<small>' + COIN + PAINT_COST + '</small>') + '</button>').join('') + '</div><p class="lapch"><b>Stripes</b></p><div class="lapdabs str">' + STRIPES.map((p) => '<button type="button" class="lapdab' + (s.stripe === p.id ? ' on' : '') + '" data-s="' + p.id + '" title="' + p.name + '" aria-label="' + p.name + '" style="--c:' + (p.c || '#5a5566') + '"' + (s.paint ? '' : ' disabled') + '>' + (!p.id ? '✕' : has('s' + p.id) ? '' : '<small>' + COIN + PAINT_COST + '</small>') + '</button>').join('') + '</div>';
-  const buy = (id, free) => { if (has(id)) return true; if (free) { s.free = 0; s.own.push(id); return true; } if (s.coins < PAINT_COST) { talk(['p_poor']); return false; } s.coins -= PAINT_COST; s.own.push(id); return true; };
-  $$('[data-c]', b).forEach((q) => q.addEventListener('click', () => { SFX.click(); const id = q.dataset.c, p = PAINTS.find((a) => a.id === id); if (p.secret) { talk(['p_true']); return; } const had = has(id); if (!buy(id, s.free)) return; s.paint = id; s.car = 'lapcar'; keep(); showCar(); body(); if (!had) { fixed(); talk(['p_paint']); } }));
-  $$('[data-s]', b).forEach((q) => q.addEventListener('click', () => { SFX.click(); const id = q.dataset.s; if (id && !buy('s' + id)) return; s.stripe = id; keep(); showCar(); body(); }));
+  const has = (id) => !id || s.own.indexOf(id) >= 0, isS = want[0] === 's' && want[1] === ':', wid = want.slice(2), wp = want && (isS ? STRIPES : PAINTS).find((p) => p.id === wid), free = !!s.free && !isS;
+  const dab = (p, kind, cur, own) => '<button type="button" class="lapdab' + (cur ? ' on' : '') + (wp === p ? ' try' : '') + '" data-' + kind + '="' + p.id + '" title="' + p.name + '" aria-label="' + p.name + '" style="--c:' + (p.c || '#5a5566') + '"' + (kind === 's' && !s.paint && !trying ? ' disabled' : '') + '>' + (p.secret ? '?' : kind === 's' && !p.id ? '✕' : own ? '' : '<small>' + COIN + (kind === 'c' && s.free ? 0 : PAINT_COST) + '</small>') + '</button>';
+  b.innerHTML = '<div class="lappick">' + (wp ? '<p class="lapch"><b>' + wp.name + '</b><span> How does it look?</span></p><button type="button" class="btn go" id="lapPaint">' + (free ? 'Paint it: FREE' : 'Paint it ' + COIN + PAINT_COST) + '</button>' : '<p class="lapch"><b>' + (s.free ? 'Your first colour is FREE!' : s.paint ? PAINTS.find((p) => p.id === s.paint).name : 'Grey primer and rust') + '</b> ' + (s.free ? 'Try them all.' : 'Tap a colour to try it.') + '</p>') + '</div><div class="lapdabs">' + PAINTS.map((p) => dab(p, 'c', s.paint === p.id, has(p.id))).join('') + '</div><p class="lapch"><b>Stripes</b></p><div class="lapdabs str">' + STRIPES.map((p) => dab(p, 's', s.stripe === p.id, has(p.id && 's' + p.id))).join('') + '</div>';
+  const put = (id, stripe) => { if (stripe) s.stripe = id; else { s.paint = id; s.car = 'lapcar'; } want = ''; trying = null; keep(); showCar(); body(); };
+  $$('[data-c]', b).forEach((q) => q.addEventListener('click', () => { SFX.click(); const id = q.dataset.c, p = PAINTS.find((a) => a.id === id); if (p.secret) { talk(['p_true'], null, 1); return; } if (has(id)) { put(id); return; } want = 'c:' + id; trying = { paint: id }; showCar(); body(); }));
+  $$('[data-s]', b).forEach((q) => q.addEventListener('click', () => { SFX.click(); const id = q.dataset.s; if (!s.paint) return; if (has(id && 's' + id)) { put(id, 1); return; } want = 's:' + id; trying = { stripe: id }; showCar(); body(); }));
+  if ($('#lapPaint')) $('#lapPaint').addEventListener('click', () => { if (free) s.free = 0; else { if (s.coins < PAINT_COST) { poor(PAINT_COST - s.coins); return; } s.coins -= PAINT_COST; } s.own.push(isS ? 's' + wid : wid); put(wid, isS); fixed(); talk(['p_paint'], null, 1); });
 }
 function carsTab(b, s) {
-  b.innerHTML = '<div class="lapcars">' + CARS.map((c) => { const mine = c.id === 'lapcar' || s.cars.indexOf(c.id) >= 0, lock = !mine && !isDone(c.need); return '<div class="lapcar' + (s.car === c.id ? ' on' : '') + '">' + G.imgOf(G.kartRideSprites(c.id).frames[6], 1) + '<div><b>' + c.name + '</b><em>' + (lock ? 'Finish race ' + c.need + ' first' : c.say) + '</em></div><button type="button" class="btn' + (s.car === c.id ? '' : ' go') + '" data-car="' + c.id + '"' + (lock || s.car === c.id ? ' disabled' : '') + '>' + (s.car === c.id ? 'Driving' : mine ? 'Drive it' : lock ? '🔒' : COIN + c.cost) + '</button></div>'; }).join('') + '</div><p class="lapsmall">Parts and paint are for Dad\'s car.</p>';
-  $$('[data-car]', b).forEach((q) => q.addEventListener('click', () => { SFX.click(); const c = CARS.find((a) => a.id === q.dataset.car), mine = c.id === 'lapcar' || s.cars.indexOf(c.id) >= 0; if (!mine) { if (s.coins < c.cost) { talk(['p_poor']); return; } s.coins -= c.cost; s.cars.push(c.id); talk(['p_car']); } s.car = c.id; keep(); showCar(); body(); }));
+  b.innerHTML = '<div class="lapcars">' + CARS.map((c) => { const mine = c.id === 'lapcar' || s.cars.indexOf(c.id) >= 0, lock = !mine && !isDone(c.need), on = want === c.id; return '<div class="lapcar' + (s.car === c.id ? ' on' : '') + (on ? ' try' : '') + '">' + G.imgOf(G.kartRideSprites(c.id).frames[6], 1) + '<div><b>' + c.name + '</b><em>' + (lock ? 'Finish race ' + c.need + ' first' : c.say) + '</em><u>' + (lock ? 'After race ' + c.need : ['All-round', 'Sharp turns', 'Strong'][CARS.indexOf(c)]) + '</u></div><button type="button" class="btn' + (s.car === c.id ? '' : ' go') + (on ? ' sure' : '') + '" data-car="' + c.id + '"' + (lock || s.car === c.id ? ' disabled' : '') + '>' + (s.car === c.id ? 'Driving' : mine ? 'Drive it' : lock ? '🔒' : (on ? 'Buy ' : '') + COIN + c.cost) + '</button></div>'; }).join('') + '</div><p class="lapsmall">Parts and paint are for Dad\'s car.</p>';
+  $$('[data-car]', b).forEach((q) => q.addEventListener('click', () => { SFX.click(); const c = CARS.find((a) => a.id === q.dataset.car), mine = c.id === 'lapcar' || s.cars.indexOf(c.id) >= 0; if (!mine) { if (want !== c.id) { want = c.id; showCar(); body(); return; } if (s.coins < c.cost) { poor(c.cost - s.coins); return; } s.coins -= c.cost; s.cars.push(c.id); fixed(); talk(['p_car'], null, 1); } want = ''; s.car = c.id; keep(); showCar(); body(); }));
 }
-/* the end of chapter 1: the old map */
+/* ============================================================
+   THE OLD RALLY MAP: the end of chapter 1. Three stages were driven long ago, one never was. With 3D it lies open over the hood of the car
+   ============================================================ */
+function mapArt(c, u) {   /* u 0..1: how far the road has drawn itself */
+  const x = c.getContext('2d'), w = c.width, h = c.height, k = w / 640; x.save(); x.scale(k, h / 400); const INK = '#3a2418', r = (() => { let a = 7; return () => (a = a * 16807 % 2147483647) / 2147483647; })(), poly = (q, f) => { x.fillStyle = f; x.beginPath(); q.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath(); x.fill(); };
+  x.fillStyle = '#efdcae'; x.fillRect(0, 0, 640, 400); for (let i = 0; i < 260; i++) { x.fillStyle = i % 2 ? 'rgba(150,105,55,.07)' : 'rgba(255,250,230,.16)'; x.fillRect(r() * 640, r() * 400, 6 + r() * 26, 3 + r() * 9); }
+  poly([[0, 250], [120, 222], [250, 262], [400, 232], [640, 270], [640, 400], [0, 400]], '#e3bf6c'); poly([[0, 310], [160, 290], [330, 326], [640, 300], [640, 400], [0, 400]], '#d6a94e');
+  poly([[402, 0], [640, 0], [640, 190], [560, 170], [500, 196], [420, 150]], '#d79a6a'); for (const [a, b, s] of [[446, 128, 44], [506, 150, 56], [590, 136, 50]]) { poly([[a - s, b + 26], [a - s * 0.5, b - s * 0.5], [a + s * 0.2, b - s * 0.6], [a + s, b + 26]], '#b9653f'); poly([[a - s * 0.72, b], [a - s * 0.6, b - s * 0.26], [a + s * 0.44, b - s * 0.26], [a + s * 0.62, b]], '#e0a070'); }   /* the badlands */
+  x.strokeStyle = '#7fb6d8'; x.lineWidth = 15; x.lineCap = 'round'; x.beginPath(); x.moveTo(-10, 120); x.bezierCurveTo(120, 60, 200, 190, 300, 130); x.bezierCurveTo(360, 96, 350, 20, 380, -10); x.stroke(); x.strokeStyle = '#a9d2e8'; x.lineWidth = 4; x.stroke();
+  for (let i = 0; i < 26; i++) { const a = 20 + r() * 600, b = 300 + r() * 80; x.fillStyle = '#c08a34'; x.fillRect(a, b, 2, 9); x.fillStyle = '#f3d27a'; x.fillRect(a - 2, b - 4, 6, 6); } for (const [a, b] of [[196, 128], [226, 142], [170, 146], [560, 330], [60, 190]]) { x.fillStyle = '#6b4a2a'; x.fillRect(a - 2, b, 4, 14); poly([[a - 13, b + 4], [a, b - 24], [a + 13, b + 4]], '#5c8f52'); }
+  /* the places: Grandpa drew them himself */
+  const barn = (a, b) => { poly([[a - 24, b], [a - 24, b - 24], [a - 15, b - 40], [a + 15, b - 40], [a + 24, b - 24], [a + 24, b]], '#c23a30'); x.fillStyle = '#f7ecd6'; x.fillRect(a - 8, b - 20, 16, 20); x.fillStyle = '#5a2018'; x.fillRect(a - 5, b - 17, 10, 17); }, house = (a, b, c1) => { x.fillStyle = c1; x.fillRect(a - 13, b - 20, 26, 20); poly([[a - 18, b - 20], [a, b - 36], [a + 18, b - 20]], '#6b4a5a'); x.fillStyle = '#fff3c0'; x.fillRect(a - 7, b - 14, 6, 6); }; barn(66, 330); house(196, 226, '#6fa8c8'); house(226, 234, '#e8b45a'); x.fillStyle = '#b5523b'; x.fillRect(336, 254, 60, 26); poly([[354, 254], [366, 236], [378, 254]], '#8f3f2d'); x.fillStyle = '#f7ecd6'; for (let i = 0; i < 4; i++) x.fillRect(341 + i * 14, 261, 7, 9);
+  /* the road: driven in red, and the last lap only pencilled in */
+  const P1 = [[66, 340], [110, 372], [170, 330], [186, 262], [246, 250], [300, 300], [364, 300], [420, 268], [430, 214]], P2 = [[430, 214], [400, 176], [452, 172], [492, 206], [556, 214], [596, 178], [566, 104], [520, 84], [540, 52], [592, 44]], curve = (p) => { x.beginPath(); x.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length - 1; i++) x.quadraticCurveTo(p[i][0], p[i][1], i === p.length - 2 ? p[i + 1][0] : (p[i][0] + p[i + 1][0]) / 2, i === p.length - 2 ? p[i + 1][1] : (p[i][1] + p[i + 1][1]) / 2); };
+  const part = (p, v, len, col, wd, dash) => { if (v <= 0) return; x.lineCap = 'round'; x.lineJoin = 'round'; x.save(); if (dash) { x.setLineDash(dash); } else x.setLineDash([len * v, 2000]); curve(p); x.strokeStyle = col; x.lineWidth = wd; x.stroke(); x.restore(); }; const a1 = Math.min(1, u / 0.55), a2 = Math.max(0, Math.min(1, (u - 0.55) / 0.45));
+  part(P1, a1, 560, '#fff6de', 17); part(P1, a1, 560, '#c9302c', 9);
+  if (a2 > 0) { x.save(); x.beginPath(); x.rect(400, 260 - 260 * a2, 240, 260 * a2 + 20); x.clip(); part(P2, 1, 0, '#fff6de', 15, []); part(P2, 1, 0, '#6b4a36', 5, [3, 13]); x.restore(); }
+  const flag = (a, b, n) => { x.fillStyle = INK; x.fillRect(a - 1.5, b - 34, 3, 34); for (let i = 0; i < 4; i++) for (let q = 0; q < 3; q++) { x.fillStyle = (i + q) % 2 ? '#fff' : '#1b1220'; x.fillRect(a + 1 + i * 6, b - 34 + q * 6, 6, 6); } if (n) { x.fillStyle = '#1b1220'; } }; flag(592, 44);
+  const say = (t, a, b, s, c1, al) => { x.font = 'bold ' + s + 'px "Pixelify Sans",monospace'; x.textAlign = al || 'center'; x.fillStyle = c1 || INK; x.fillText(t, a, b); };
+  [[118, 352, 1], [216, 256, 2], [366, 300, 3]].forEach(([a, b, n], i) => { if (a1 < [0.2, 0.55, 0.9][i]) return; x.fillStyle = '#fff6de'; x.beginPath(); x.arc(a, b, 14, 0, 7); x.fill(); x.fillStyle = '#2f9a55'; x.beginPath(); x.arc(a, b, 11.5, 0, 7); x.fill(); say(String(n), a, b + 6, 17, '#fff'); });
+  if (a2 > 0.99) { x.fillStyle = '#fff6de'; x.beginPath(); x.arc(560, 214, 17, 0, 7); x.fill(); x.fillStyle = '#c9302c'; x.beginPath(); x.arc(560, 214, 14, 0, 7); x.fill(); say('?', 560, 222, 22, '#fff'); x.save(); x.translate(492, 256); x.rotate(-0.06); say('NEVER FINISHED', 14, 4, 23, '#c9302c'); x.strokeStyle = '#c9302c'; x.lineWidth = 3; x.strokeRect(-90, -19, 208, 32); x.restore(); }
+  say('THE DUST RALLY', 26, 42, 34, INK, 'left'); say('drawn by Grandpa, co-driver', 28, 62, 14, '#7a5230', 'left');
+  x.save(); x.translate(330, 60); x.strokeStyle = INK; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 20, 0, 7); x.stroke(); poly([[0, -26], [5, 0], [-5, 0]], '#c9302c'); poly([[0, 26], [5, 0], [-5, 0]], INK); say('N', 0, -30, 13); x.restore(); x.strokeStyle = 'rgba(122,72,30,.3)'; x.lineWidth = 5; x.beginPath(); x.arc(282, 356, 25, 0.4, 6.1); x.stroke();   /* his coffee stood here */
+  for (const a of [213, 427]) { const g = x.createLinearGradient(a - 16, 0, a + 16, 0); g.addColorStop(0, 'rgba(90,50,20,0)'); g.addColorStop(0.48, 'rgba(90,50,20,.2)'); g.addColorStop(0.52, 'rgba(255,250,235,.4)'); g.addColorStop(1, 'rgba(255,250,235,0)'); x.fillStyle = g; x.fillRect(a - 16, 0, 32, 400); } x.strokeStyle = '#b98f55'; x.lineWidth = 8; x.strokeRect(4, 4, 632, 392); x.restore();
+}
 function ending() {
-  const v = $('#lapV'); if (!v || !open) return; const d = document.createElement('div'); d.className = 'lapmap'; d.innerHTML = '<div><small>The old rally map</small><h2>THE DUST RALLY</h2><svg viewBox="0 0 200 90" aria-hidden="true"><path d="M14 70C30 20 60 20 74 48S112 84 130 50 170 14 188 30" fill="none" stroke="#a8562c" stroke-width="5" stroke-dasharray="9 6"/><path d="M130 50C140 28 170 14 188 30" fill="none" stroke="#e8d9b8" stroke-width="6"/><path d="M130 50C140 28 170 14 188 30" fill="none" stroke="#8a6a4a" stroke-width="2" stroke-dasharray="3 5"/><circle cx="14" cy="70" r="5" fill="#2f9a55"/><path d="M188 30v-18l12 5-12 5" fill="#e8364b" stroke="#1b1220"/></svg><p>One lap to go. To be continued!</p><button type="button" class="btn go">Back to work</button></div>'; v.parentNode.appendChild(d); d.querySelector('button').addEventListener('click', () => { SFX.click(); d.remove(); }); G.confetti();
+  const v = $('#lapV'), g = $('#lapG'); if (!v || !open || $('.lapmap', v)) return; const me = open, d = document.createElement('div'), c = document.createElement('canvas'), three = !!(me.view && me.view.map); c.width = 960; c.height = 600; mapArt(c, 0); g.classList.add('mapon'); d.className = 'lapmap' + (three ? ' three' : ''); d.innerHTML = '<p><b>One lap to go.</b> To be continued!</p><button type="button" class="btn go">Back to work</button>'; if (three) me.view.map(c); else d.insertBefore(c, d.firstChild); v.appendChild(d);
+  let t0 = 0, u = 0; const run = (t) => { if (open !== me || !d.isConnected) return; if (!t0) t0 = t; u = G.reduced ? 1 : clamp((t - t0 - 900) / 4600, 0, 1); mapArt(c, u); if (three) me.view.map(c); if (u < 1) requestAnimationFrame(run); else { const s = S(); if (s.next === 'after3') s.next = ''; s.seen.map = 1; keep(); } }; requestAnimationFrame(run);
+  d.querySelector('button').addEventListener('click', () => { SFX.click(); const s = S(); if (s.next === 'after3') s.next = ''; s.seen.map = 1; keep(); if (me.view && me.view.map) me.view.map(null); d.remove(); g.classList.remove('mapon'); body(); fit(); }); SFX.gift ? SFX.gift() : SFX.click(); G.confetti();
 }
 return { enter, film, garage, track, done, dressed, S, LINES, RACES: R, cfgOf, statsOf, go, shut, tab: () => tab };
 };
