@@ -48566,6 +48566,8 @@ function cupCount(list) {
   const p = C.order.indexOf(C.players[0].who), q = progress.kartCups = Object.assign({}, progress.kartCups); q.n = (q.n || 0) + 1; if (CUP_KIND[p]) q[CUP_KIND[p]] = (q[CUP_KIND[p]] || 0) + 1;
   C.place = p; C.win = CUP_WIN[p]; progress.wallet = (progress.wallet || 0) + C.win;
 }
+/* place i stands before the next one with the same points: whoever was better in the last race */
+const cupTie = (i) => { const C = kartCup; return i < C.order.length - 1 && C.pts[C.order[i]] === C.pts[C.order[i + 1]]; };
 /* between two races: how he did, and the standing with who moved up */
 function cupTable() {
   const C = kartCup; if (!C) { kartMenu(); return; }
@@ -48573,7 +48575,7 @@ function cupTable() {
   showScreen(
     partyOver('Race ' + C.at + ' of ' + n + ' · ' + q.track, q.head, imgOf(kartCard(me), 1), C.order.map((w, i) => {
       const at = C.last.indexOf(w), up = C.was.length ? C.was.indexOf(w) - i : 0;
-      return [['🥇', '🥈', '🥉', '4th', '5th'][i], KART_DRIVERS[w].name, KART_DRIVERS[w].color, '+' + CUP_PTS[at] + ' for ' + PLACES[at] + (up > 0 ? ' <u class="up">▲ up ' + up + '</u>' : up < 0 ? ' <u class="down">▼ down ' + -up + '</u>' : ''), ptsSay(C.pts[w]), w === me];
+      return [['🥇', '🥈', '🥉', '4th', '5th'][i], KART_DRIVERS[w].name, KART_DRIVERS[w].color, '+' + CUP_PTS[at] + ' for ' + PLACES[at] + (up > 0 ? ' <u class="up">▲ up ' + up + '</u>' : up < 0 ? ' <u class="down">▼ down ' + -up + '</u>' : '') + (cupTie(i) ? ' <u class="tie">better in the last race</u>' : ''), ptsSay(C.pts[w]), w === me];
     }), q.mine, over ? 'The cup is over' : 'The cup so far') +
     '<div class="btnrow"><button class="btn go" id="cupNext" type="button">' + (over ? 'To the podium!' : 'Next race: ' + escAttr(nx.name)) + '</button>' + (over ? '' : '<button class="btn ghost" id="cupLeave" type="button">Leave the cup</button>') + '</div>');
   $('#cupNext').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (over) cupPodium(); else cupRace(); });
@@ -48585,7 +48587,7 @@ function cupPodium() {
   const me = C.players[0].who, p = C.place, step = (i) => { const w = C.order[i]; return '<li class="p' + (i + 1) + (w === me ? ' me' : '') + '">' + gamePic(fighterImage({ who: w, look: w === 'kinan' ? progress.outfit : null, vx: 0, onGround: true, anim: 0 }), 1) + '<b style="color:' + KART_DRIVERS[w].color + '">' + KART_DRIVERS[w].name + '</b><i>' + (i + 1) + '<small>' + ptsSay(C.pts[w]) + '</small></i></li>'; };
   showScreen(
     '<div class="overwrap podwrap"><p class="eyebrow">The Family Cup</p><h1 class="title"><span class="t1">' + (p === 0 ? 'You won the cup!' : PLACES[p] + ' place') + '</span></h1><div class="overpic">' + (p < 3 ? uiImg('cup' + (p + 1)).replace('alt=""', 'alt="the ' + CUP_KIND[p] + ' cup"') : imgOf(kartCard(me), 1)) + '</div>' +
-    '<p class="wrapnote" id="cupEarned"><b><i class="candle-ico"></i>+' + C.win + ' candles</b> for the Party Shop<small>' + (p < 3 ? 'The ' + CUP_KIND[p] + ' cup is yours to keep.' : 'The first three get a cup. Next time!') + '</small></p>' + cupShelf() +
+    '<p class="wrapnote" id="cupEarned"><b><i class="candle-ico"></i>+' + C.win + ' candles</b> for the Party Shop<small>' + (p < 3 ? 'The ' + CUP_KIND[p] + ' cup is yours to keep.' : 'The first three get a cup. Next time!') + '</small></p>' + (C.order.some((w, i) => cupTie(i)) ? '<p class="tiny" id="cupTie">' + C.order.map((w, i) => (cupTie(i) ? 'The same points: ' + KART_DRIVERS[w].name + ' was better in the last race than ' + KART_DRIVERS[C.order[i + 1]].name + '.' : '')).filter(Boolean).join('<br>') + '</p>' : '') + cupShelf() +
     '<ol class="podium">' + [3, 1, 0, 2, 4].map(step).join('') + '</ol></div>' +
     '<div class="btnrow"><button class="btn go" id="cupAgain" type="button">Another cup</button><button class="btn" id="kPick" type="button">Change ride or track</button><button class="btn ghost" id="kLeave" type="button">Leave</button></div>');
   if (p < 3) { confetti(); SFX.win(); }
