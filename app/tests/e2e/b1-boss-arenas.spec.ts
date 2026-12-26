@@ -153,7 +153,7 @@ test.describe('B1 · boss arenas load in authored terrain', () => {
     expect(r.after.hud).toMatchObject({ shown: true, pips: 3, live: 3 });
     expect(r.after.hud.name).toContain('MOM, THE ROOM INSPECTOR');
     expect(r.toast).toContain('MOM, THE ROOM INSPECTOR');
-    expect(r.toast).toContain('STOMP');
+    expect(r.toast).toContain('PICK UP');                          /* 2026-12-25: each castle has a way of its own (castles-w1-7.spec.ts); Mom's is matching socks */
     expect(r.after.subtitle).toBe('MOM: Room inspection! Nobody leaves until every sock is sorted.');
     expect(r.after.voiceLog[0]).toBe('w01_mom_03');
     expect(r.dialog).toBe(false);                                /* no story box: play never stops */
@@ -239,11 +239,12 @@ test.describe('B1 · every boss is beaten by a fair scripted run, and gets smart
       for (let p = 2; p <= lv.phases; p++) expect(mean(tells.get(p)!), `phase ${p} tells shorter than phase ${p - 1}`).toBeLessThan(mean(tells.get(p - 1)!));
       /* smarter, behaviour: each phase brings an attack the phase before it did not have */
       const atkSet = (p: number) => new Set(evs('attack').filter((e) => e.phase === p).map((e) => e.atk));
-      for (let p = 2; p <= lv.phases; p++) expect([...atkSet(p)].some((x) => !atkSet(p - 1).has(x)), `phase ${p} has a new attack`).toBe(true);
+      /* (a castle's rounds differ in what has to be done, castles-w1-7.spec.ts; its third may bring no new attack) */
+      for (let p = 2; p <= (lv.id.endsWith('-castle') ? 2 : lv.phases); p++) expect([...atkSet(p)].some((x) => !atkSet(p - 1).has(x)), `phase ${p} has a new attack`).toBe(true);
       /* phase 2 feints (and the real attack starts with a STOMP); phase 1 never does */
       expect(evs('feint').filter((e) => e.phase === 1)).toEqual([]);
       expect(evs('feint').filter((e) => e.phase >= 2).length).toBeGreaterThan(0);
-      for (const f of evs('feint')) expect(log[log.indexOf(f) + 1].ev).toBe('stomp');
+      for (const f of evs('feint')) expect(log.slice(log.indexOf(f) + 1).find((e) => ['stomp', 'windup', 'attack', 'hit'].includes(e.ev))?.ev).toBe('stomp');   /* (a castle's own happenings may lie between) */
       /* the befriend moment: the boss's kind words were played */
       expect(a.voiceLog.length).toBeGreaterThan(1);
       expect(errors).toEqual([]);
@@ -281,15 +282,15 @@ test.describe('B1 · every boss is beaten by a fair scripted run, and gets smart
     expect(errors).toEqual([]);
   });
 
-  test('the tells are on the picture: a red "!" over Mom while she winds up, a gold STOMP arrow while she is tired', async ({ page }) => {
+  test('the tells are on the picture: a red "!" over Mom while she winds up, a gold STOMP arrow while Mr. Henderson is tired', async ({ page }) => {
     test.setTimeout(90_000);
     const errors = watchErrors(page);
     await boot(page);
     /* by hue, not exact colour (the vignette shades the picture): 'red' = the "!" (#ff4a4a), 'gold' = the arrow (#f6c445) */
-    const found = async (state: string, hue: 'red' | 'gold') => page.evaluate(async ({ src, state, hue }) => {
+    const found = async (state: string, hue: 'red' | 'gold', id = '1-castle') => page.evaluate(async ({ src, state, hue, id }) => {
       const k = (window as unknown as Win).__k11;
       let a = k.arenaInfo();
-      if (!a || a.state !== 'fight') a = (0, eval)(src)('1-castle') as Arena;
+      if (!a || a.state !== 'fight' || id !== k.levelInfo().id) a = (0, eval)(src)(id) as Arena;
       for (let n = 0; n < 4000 && a!.boss.state !== state; n++) a = k.arenaBot(1);
       k.freeze(true);
       const cv = document.querySelector('#cv') as HTMLCanvasElement, cx = cv.getContext('2d')!;
@@ -306,27 +307,28 @@ test.describe('B1 · every boss is beaten by a fair scripted run, and gets smart
       }
       k.freeze(false);
       return hits;
-    }, { src: TO_ARENA, state, hue });
+    }, { src: TO_ARENA, state, hue, id });
     expect(await found('intro', 'red'), 'no "!" before she winds up (the check can fail)').toBe(0);
     expect(await found('windup', 'red'), 'the red "!"').toBeGreaterThan(0);
-    expect(await found('tired', 'gold'), 'the gold STOMP arrow').toBeGreaterThan(0);
+    expect(await found('tired', 'gold', '1-fort'), 'the gold STOMP arrow').toBeGreaterThan(0);
     expect(errors).toEqual([]);
   });
 });
 
 /* ---- no game over, and the helper works in a boss fight ---- */
 const LOSE = `(id) => {
-  /* re-enter, drop to one heart, walk into the busy boss until the heart goes, then the respawn */
+  /* re-enter, drop to one heart, walk into the busy boss until the heart goes, then the respawn (2026-12-25: in a castle a touch costs nothing, what he throws does: there Kinan just stands about in the middle) */
   const k = window.__k11;
   let a = k.arenaInfo(), n = 0;
   for (; n < 400 && a.state === 'wait'; n++) a = k.arenaBot(1);
   for (n = 0; n < 2400 && !(a.boss.state === 'pace' || a.boss.state === 'windup'); n++) a = k.arenaBot(1);
   const d0 = a.deaths;
   k.arenaSetHp(1);
-  for (n = 0; n < 600 && k.arenaInfo().deaths === d0; n++) {
+  for (n = 0; n < 2400 && k.arenaInfo().deaths === d0; n++) {
     const b = k.arenaInfo();
     const toward = b.boss.x + b.boss.w / 2 > b.px + 5;
-    k.step(1, { right: toward, left: !toward });
+    const mid = (b.gateL + b.gateR + 1) * 8 - b.px - 5, castle = /castle/.test(id);
+    k.step(1, castle ? { right: mid > 4, left: mid < -4 } : { right: toward, left: !toward });
   }
   k.step(1, { right: false, left: false });
   return k.arenaInfo();
