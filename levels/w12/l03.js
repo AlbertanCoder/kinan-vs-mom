@@ -83,7 +83,7 @@
         ['exuma-pigs', { at: [12, 320], bag: 16, list: [
           ['BISCUIT', 'tan', 1, 29, 24.5, 36], ['DUMPLING', 'pink', 1.22, 61.4, 60, 124.6], ['SALT', 'white', 1, 131, 129, 144, 'pair'], ['PEPPER', 'black', 1, 134, 129, 144, 'pair'],
           ['PANCAKE', 'brown', 1, 175.4, 171.6, 177.6], ['BUTTON', 'spot', 0.58, 199, 194, 214.6], ['COCONUT', 'brown', 1, 219.4, 217.6, 225.6, 'bridge'], ['BISCUIT', 'tan', 1, 222, 217.6, 225.6, 'bridge'], ['HAROLD', 'grey', 1, 224.6, 217.6, 225.6, 'bridge'],
-          ['DUMPLING', 'pink', 1.22, 248, 245, 270.4], ['PANCAKE', 'brown', 1.1, 279, 276.4, 303], ['SALT', 'white', 1, 304, 302.6, 309, 'pair'], ['PEPPER', 'black', 1, 305.5, 302.6, 309, 'pair'], ['BUTTON', 'spot', 0.58, 320, 318.6, 328]],
+          ['DUMPLING', 'pink', 1.22, 248, 245, 270.4], ['PANCAKE', 'brown', 1.1, 279, 276.4, 308.4], ['SALT', 'white', 1, 304, 302.6, 309, 'pair'], ['PEPPER', 'black', 1, 305.5, 302.6, 309, 'pair'], ['BUTTON', 'spot', 0.58, 320, 318.6, 328]],
           slots: [219.1, 221.65, 224.2], posts: [[80], [92, 1], [103], [111, 1], [258], [264, 1], [282], [287, 1], [293]] }],
         ['exuma-gates', { at: [203, 216], list: [[206, 1, 6, 207.4, 214, 216], [232, 1, 6, 233.4, 239, 246], [322, -6, -1, 323.4, 328, 334]] }],
         ['exuma-tank', { at: [143, 153], list: [[146, 152, 100, 52], [311, 317, 100, 52]], step: 12 }],
@@ -416,7 +416,8 @@
       var q = P(o.x, 7); o.y = q[0]; o.a += (q[1] - o.a) * 0.14;
     },
     tick: function (o, K) {
-      var s = find(K, 'exuma-pigs'), P = K.P; if (o.on && (o.st === 'go') && P.vy > -1.2 && !K.input.jumpBuf) { P.y = o.m.y - P.h; P.vy = 0; P.onGround = true; P.rideM = o.m; }   /* (nobody falls off a flying boat) */
+      var s = find(K, 'exuma-pigs'), P = K.P, fy = P.y + P.h; if (!o.on && !K.q.in && !P.dead && P.vy >= 0 && Math.abs(K.cx() - o.x) < 32 && o.fy <= o.m.y + 1 && fy >= o.m.y && fy < o.m.y + 14) { P.y = o.m.y - P.h; P.vy = 0; P.onGround = true; P.rideM = o.m; } o.fy = P.y + P.h;   /* (on the slope of the beach the ground was sometimes quicker than the boat) */
+      if (o.on && (o.st === 'go') && P.vy > -1.2 && !K.input.jumpBuf) { P.y = o.m.y - P.h; P.vy = 0; P.onGround = true; P.rideM = o.m; }   /* (nobody falls off a flying boat) */
       if (o.st === 'moor') { o.team.forEach(function (p) { if (!p.X) p.X = BEHIND(o, p.i); var d = p.spot - p.X; p.v = o.t < 30 || Math.abs(d) < 3 ? 0 : (d > 0 ? 1 : -1) * Math.min(p.i === 8 ? 2.6 : 1.7, 0.4 + Math.abs(d) * 0.05); p.X += p.v; if (p.i === 8 && !o.nap && o.t > 40 && Math.abs(d) < 5) { o.nap = true; oink(K, 0.6); } }); if (K.cx() > 424 * 16) o.leave = Math.min(1, o.leave + 0.007); if (o.t === 200) K.noise(0.8, { filter: 'bandpass', freq: 1300, vol: 0.12 }); if (o.t === 224) K.pop(429 * 16, 50, 'NINE SHOWERS!', 80, '#dffcff'); if (o.t > 200 && o.t < 250 && o.t % 2 === 0) for (var j = 0; j < (K.lite ? 2 : 6); j++) { var u = (K.hash(o.t, j) % 100) / 100 * 3.14; K.part((425 + j * 1.5) * 16, 100, { vx: Math.cos(u) * 3.4, vy: -Math.sin(u) * 4.4, g: 0.16, life: 40, size: 1 + j % 2, color: j % 2 ? '#dffcff' : '#7fe0f0' }); } }
       if (o.st !== 'stuck' || !s) { if (o.st === 'float' && o.t % 300 === 40 && !o.on) K.toast('All aboard! <b>Jump into the boat</b>', 2600); return; } o.team.forEach(function (p) { if (p.nap > 0) p.nap--; });
       s.car.forEach(function (c) { if (c.gone || c.dad || c.t < 12 || Math.abs(c.x - o.x) > 40 || c.y < o.y - 30 || o.on && c.st === 'fly') return; c.dad = true; c.st = 'fly'; c.t = 1; c.y = o.y - 34; c.x = o.x - 24; c.vx = 4.6; c.vy = -3.6; K.tone(480, 0.1, { type: 'triangle', vol: 0.06, slide: 800 }); K.pop(o.x - 44, o.y - 56, K.once('fordad') ? 'FOR ME? ...OH.' : 'PASS IT ON!', 70, '#ffe08a'); });   /* (what lands in the boat, Dad throws on) */
