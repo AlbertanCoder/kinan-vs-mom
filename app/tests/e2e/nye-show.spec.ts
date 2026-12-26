@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
    limit, Laggy's boom is exactly four seconds late, and the show ends by itself for whoever only watches. */
 const URL = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1&xmas=1`;
 type FW = { lv: number; peak: number; flashes: number[]; booms: { at: number; p: number }[]; clock: number; cap: () => number };
-type Nye = { film: (n: string) => Promise<void>; filmState: () => { i: number; n: number; log: string[]; err: string | null } | null; filmStep: (s: number) => void; lite: (v: boolean) => void; fw: () => FW; lines: () => Record<string, unknown> };
+type Nye = { film: (n: string) => Promise<void>; filmState: () => { i: number; n: number; log: string[]; said: { id: string; at: number; len: number }[]; err: string | null } | null; filmStep: (s: number) => void; lite: (v: boolean) => void; fw: () => FW; lines: () => Record<string, unknown> };
 type Toy = { k: string; x: number; y: number; w: number; st: string; i: number; c: number; done: boolean };
 type Game = { playLevel: (id: string) => void; storyStop: () => void; clearFoes: () => void; step: (n: number, h: object) => void; place: (x: number, y: number) => void; progress: () => { lite?: boolean }; petWorld: () => { P: { x: number; hp: number }; L: { tw: { t4: Toy[] }; arena: { state: string } } } };
 type Win = Window & { __k11: Game; __nye: Nye; KinanLevels: { ready: boolean } };
@@ -21,6 +21,17 @@ for (const [name, pre] of [['opening', 'no_'], ['ending', 'ne_']]) test(`the ${n
     return { over, err, missing: Object.keys(N.lines()).filter((q) => q.startsWith(p) && !log.has(q)) };
   }, [name, pre]);
   expect(r).toEqual({ over: true, err: null, missing: [] }); expect(errors).toEqual([]);
+});
+/* 2026-12-26: three lines of the opening were cut off by the next speaker */
+for (const name of ['opening', 'ending']) test(`the ${name} film: nobody starts talking before the last one is done`, async ({ page }) => {
+  await open(page);
+  const said = await page.evaluate(async (n) => {
+    const N = (window as unknown as Win).__nye; let over = false; void N.film(n).then(() => { over = true; }); let all: { id: string; at: number; len: number }[] = [];
+    for (let k = 0; k < 6000 && !over; k++) { N.filmStep(0.05); const s = N.filmState(); if (s) all = s.said; await Promise.resolve(); }
+    return all;
+  }, name);
+  expect(said.length).toBeGreaterThan(9);
+  expect(said.slice(1).map((q, i) => ({ id: q.id, gap: q.at - said[i].at - said[i].len })).filter((q) => q.gap < -0.15)).toEqual([]);
 });
 test('SKIP and a tap work in a film', async ({ page }) => {
   await open(page); await page.evaluate(() => { void (window as unknown as Win).__nye.film('ending'); });
