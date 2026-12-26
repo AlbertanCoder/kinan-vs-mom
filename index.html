@@ -24521,7 +24521,7 @@ function paperBridge() {
 }
 function paperWarm() {
   if (paperP || paperNo || paperCap() < 1 || !window.WebGL2RenderingContext || (navigator.webdriver && !store.get('kinan-paper-test', 0))) return;
-  paperP = owScripts(['fx/paper-worlds.js', 'fx/paper-brawl.js', 'fx/paper-rides.js', 'fx/paper.js']).then(() => window.KV_PAPER_THREE()).then((T) => { paperFx = window.KV_PAPER(T, paperBridge()); }).catch((e) => { paperP = null; paperNo = !!window.KV_PAPER; });
+  paperP = owScripts(['fx/paper-worlds.js', 'fx/paper-brawl.js', 'fx/paper-rides.js', 'fx/paper.js']).then(() => window.KV_PAPER_THREE()).then((T) => { paperFx = window.KV_PAPER(T, paperBridge()); stages3Get(); }).catch((e) => { paperP = null; paperNo = !!window.KV_PAPER; });
 }
 /* a fighter as one small picture, the hat on, for the paper look to cut out; and an item. Each is made once */
 const paperPics = new Map();
@@ -44012,7 +44012,7 @@ function paintPicks(root) {
   const todo = [], put = (c, k) => { c.width = k.width; c.height = k.height; c.getContext('2d').drawImage(k, 0, 0); };
   $$('canvas[data-pick]', root).forEach((c) => {
     const id = partyKey(c.dataset.pick), track = c.dataset.of ? c.dataset.of === 't' : c.parentNode.dataset.track != null, own = typeof id === 'string' ? partyList(track ? 't' : 'a').filter((o) => o.id === id)[0] : null, d = Math.min(2, window.devicePixelRatio || 1), w = Math.round((c.clientWidth || 160) * d), h = Math.round((c.clientHeight || 80) * d);
-    const key = (track ? 't' : 'a') + (own ? JSON.stringify(own) : id) + '|' + w + 'x' + h, k = pickKept.get(key); if (k) put(c, k); else todo.push([c, key, id, track, w, h]);
+    const key = (track ? 't' : 'a') + (own ? JSON.stringify(own) : id) + '|' + w + 'x' + h + (!track && stage3(id) ? '|3' : ''), k = pickKept.get(key); if (k) put(c, k); else todo.push([c, key, id, track, w, h]);
   });
   const go = () => {   /* a few at a time, so the page is there at once */
     const t = performance.now(); while (todo.length && performance.now() - t < 12) {
@@ -44034,7 +44034,13 @@ function trackPic(c, id) {
   x.imageSmoothingEnabled = false; const put = []; for (const [kind, px, py, free] of deco.sort((a, b) => a[2] - b[2])) { const g = KDECO[kind], s = (free ? 15 : 10) * u / Math.max(g.w, g.h); if (L.some((p) => Math.hypot(p[0] - px, p[1] - py + 5 * u) < (free ? 15 : 8) * u) || put.some((p) => Math.hypot(p[0] - px, p[1] - py) < (free ? 19 : 9) * u)) continue; put.push([px, py]); x.drawImage(partyImg(kind), px - g.w * s / 2, py - g.h * s, g.w * s, g.h * s); }
   if (PARTY_TINT[tr.sky]) { x.globalCompositeOperation = 'multiply'; x.fillStyle = PARTY_TINT[tr.sky]; x.fillRect(0, 0, W1, H1); }
 }
+/* where the fight has the paper 3D look, so have the small pictures of the story's stages (2026-12-26): one file, taken from the fight itself (tools/brawl-stages.cjs).
+   It is fetched with the paper look; without it (the simple look, no connection) the game paints them as before. His own stages it always paints */
+let stages3 = null;
+function stages3Get() { if (stages3) return; const im = stages3 = new Image(); im.onload = () => { stages3.ok = true; if (!inGame() && $('canvas[data-pick]', el.screen)) paintPicks(el.screen); }; im.src = 'fx/brawl-stages.webp'; }
+const stage3 = (id) => (typeof id === 'number' && id < 15 && stages3 && stages3.ok && paperFx && !paperFx.dead && paperCap() > 0 ? stages3 : null);
 function stagePic(c, id) {
+  const im = stage3(id); if (im) { const g = c.getContext('2d'), k = Math.max(c.width / 480, c.height / 262), w = c.width / k, h = c.height / k; g.imageSmoothingQuality = 'high'; g.drawImage(im, id % 5 * 480 + (480 - w) / 2, Math.floor(id / 5) * 262 + (262 - h) * 0.6, w, h, 0, 0, c.width, c.height); return; }
   const x = c.getContext('2d'), was = [L, ctx, camX, camY, viewW, viewH, P], a = arenaOf(id), mine = typeof id === 'string', z = Math.max(c.width / 432, c.height / 236), h = c.height / z; x.imageSmoothingEnabled = false; x.save(); x.scale(z, z); x.translate(-(432 - c.width / z) / 2, 0);
   try {
     L = buildArena(id); ctx = x; camX = ARENA_PAD * T; camY = L.up ? (GROUND + 0.2) * T - h : 0; viewW = 440; viewH = 240; P = null; const th = LV[L.i], y = L.up ? -camY : -((GROUND + 1.35) * T - h);
@@ -46191,11 +46197,13 @@ function smashRematch() {
 Object.assign(POSES, { clap_a: [0, 0, [2, -10], [-1, -10], [3, 0], [-3, 0]], clap_b: [0, 1, [8, -12], [-7, -12], [3, 0], [-3, 0]] });
 function overStage(S) {
   const c = $('#smStage'); if (!c) return; const x = c.getContext('2d'), W = c.width, H = c.height, bg = document.createElement('canvas'), won = (f) => (S.winTeam ? f.team === S.winTeam : f.slot === S.winner), us = S.fighters.filter(won), them = S.fighters.filter((f) => !won(f)), half = Math.floor(them.length / 2);
-  bg.width = W; bg.height = H; stagePic(bg, S.arena); const row = them.slice(half).concat(us, them.slice(0, half)), z = (f) => (!won(f) ? 4 : us.length > 1 ? 5 : 6), wide = row.map((f) => z(f) * 20), all = wide.reduce((a, b) => a + b, 0), k = Math.min(1, (W - 16) / all);
+  const im3 = stage3(S.arena), low = im3 && !!ARENAS[S.arena].sink;   /* the 3D picture: twice as sharp, and nearer, so that they stand on its floor */
+  if (im3) { bg.width = c.width = W * 2; bg.height = c.height = H * 2; x.scale(2, 2); const g = bg.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im3, S.arena % 5 * 480 + 26, Math.floor(S.arena / 5) * 262 + (low ? 62 : 20), 428, 200, 0, 0, W * 2, H * 2); }
+  else { bg.width = W; bg.height = H; stagePic(bg, S.arena); } const row = them.slice(half).concat(us, them.slice(0, half)), z = (f) => (!won(f) ? 4 : us.length > 1 ? 5 : 6), wide = row.map((f) => z(f) * 20), all = wide.reduce((a, b) => a + b, 0), k = Math.min(1, (W - 16) / all);
   const pics = row.map((f) => { const im = fighterImage({ who: f.who, look: f.look, vx: 0, vy: 0, anim: 0, onGround: true }); return (won(f) ? ['cheer_a', 'cheer_b'] : ['clap_a', 'clap_b']).map((q) => outlined(poseImage(f.who, im, q))); });
-  const floor = H - 1.35 * T * Math.max(W / 432, H / 236) + 3; let n = 0;
+  const floor = im3 ? (low ? 200 : 194) : H - 1.35 * T * Math.max(W / 432, H / 236) + 3; let n = 0;
   const step = () => {
-    x.imageSmoothingEnabled = false; x.drawImage(bg, 0, 0); x.fillStyle = 'rgba(15,17,40,.28)'; x.fillRect(0, 0, W, H);
+    x.imageSmoothingEnabled = false; x.drawImage(bg, 0, 0, W, H); x.fillStyle = im3 ? 'rgba(15,17,40,.12)' : 'rgba(15,17,40,.28)'; x.fillRect(0, 0, W, H);
     for (const top of [false, true]) { let at = (W - all * k) / 2; row.forEach((f, i) => {   /* (the winner in front of the others) */
       const m = at + wide[i] * k / 2; at += wide[i] * k; if (won(f) !== top) return; const q = Math.floor(n / (top ? 2 : 1) + i) % 2, im = pics[i][q], s = Math.max(2, Math.floor(z(f) * k)), up = top && !q ? 10 : 0;
       x.fillStyle = 'rgba(10,8,24,.4)'; x.fillRect(m - 9 * s, floor - 2, 18 * s, 5); x.drawImage(im, Math.round(m - im.width * s / 2), Math.round(floor - (im.height - 1 - POSE_B) * s - up), im.width * s, im.height * s);

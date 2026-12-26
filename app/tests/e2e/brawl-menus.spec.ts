@@ -203,3 +203,13 @@ test('How to play says how one drops through a shelf', async ({ page }) => {
   await open(page); await page.evaluate(() => (window as Any).__k11.smash.menu()); await page.locator('#smHow').click(); await expect(page.locator('.howto')).toContainText('▼ twice on a shelf');
   for (const [width, height] of [[320, 568], [844, 390], [390, 844]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(200); expect(await page.evaluate(() => { const v = document.querySelector('.scrv') as Any; return [...v.querySelectorAll('.howto li')].every((e: Any) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height <= v.clientHeight + 1); }), `${width}x${height}`).toBe(true); }
 });
+
+test('where the fight is paper 3D the small pictures of the stages are too, and the winner stands in one; without the file the game paints them as before', async ({ browser }) => {
+  test.setTimeout(150000); const look = async (file: boolean) => { const c = await browser.newContext({ viewport: { width: 844, height: 390 }, serviceWorkers: 'block' }), page = await c.newPage(); let asked = 0;
+    await page.addInitScript(() => { localStorage.setItem('kinan-paper-test', '1'); localStorage.setItem('kinan-fx', JSON.stringify({ pick: 'high' })); }); await open(page); await page.route('**/brawl-stages.webp', (r) => { asked++; return file ? r.continue() : r.abort(); });
+    await pick(page); await expect.poll(() => asked, { timeout: 40000 }).toBeGreaterThan(0); await page.waitForTimeout(1500);
+    const one = await page.evaluate(() => [...document.querySelectorAll('.arenarow canvas[data-pick]')].slice(0, 15).map((e) => { const q = e as HTMLCanvasElement, d = q.getContext('2d')!.getImageData(0, 0, q.width, q.height).data, s = new Set<number>(); for (let i = 0; i < d.length; i += 4) s.add(d[i] >> 2 << 12 | d[i + 1] >> 2 << 6 | d[i + 2] >> 2); return s.size; }));
+    await inFight(page, { arena: 11 }); await page.evaluate(() => { const k = (window as Any).__k11; k.smash.tweak(1, { out: true, stocks: 0, outAt: 1 }); k.step(3, {}); }); await expect(page.locator('#smStage')).toBeVisible({ timeout: 40000 }); const w = await page.locator('#smStage').evaluate((e) => (e as HTMLCanvasElement).width); await c.close(); return { one, w }; };
+  const with3 = await look(true), without = await look(false); expect(with3.one.length).toBe(15); expect(with3.w).toBe(960); expect(without.w).toBe(480); expect(Math.min(...without.one), 'painted: never empty').toBeGreaterThan(5);
+  expect(with3.one.filter((n, i) => n > without.one[i] * 3).length, `${with3.one} | ${without.one}`).toBe(15);
+});
