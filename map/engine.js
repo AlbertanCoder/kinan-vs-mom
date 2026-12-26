@@ -64,6 +64,7 @@ const GROUND={
   mud:(X,Y)=>hash(X>>2,Y>>2)>.9?'#6a4a2e':'#86603c',
   dirt:(X,Y)=>hash(X>>1,Y>>1)>.95?'#b0803f':'#c99a5c',
   sand:(X,Y)=>(Y+Math.round(Math.sin(X/14)*3))%10<2?'#dcbc6c':'#ecd28c',
+  pinksand:(X,Y)=>(Y+Math.round(Math.sin(X/14)*3))%10<2?'#f2b4b0':'#fccac4',
   snow:(X,Y)=>hash(X>>2,Y>>2)>.9?'#d6e0f4':'#f2f6ff',
   rock:(X,Y)=>hash(X>>2,Y>>2)>.88?'#86827a':'#9a968c',
   badlands:(X,Y)=>['#e0a86c','#c9804c','#ecd0a6','#bb744c'][((Math.floor((Y+Math.sin(X/30)*6)/7))%4+4)%4],
@@ -73,12 +74,13 @@ const GROUND={
   metal:(X,Y)=>(X%24===0||Y%24===0)?'#6f7889':(X%24===3&&Y%24===3)?'#dfe5ee':'#9aa3b2',
   glitch:(X,Y)=>(X%16===0||Y%16===0)?'#5a2fa0':hash(X,Y)>.992?(hash(Y,X)>.5?'#00ffd0':'#ff3df0'):((X>>3)+(Y>>3))&1?'#2a1846':'#24143e'
 };
-const RIM={grass:'#a8ec74',forest:'#6cc644',boreal:'#7cc05a',wheat:'#fff1b0',paved:'#eeeae0',gravel:'#dcd6c6',mud:'#a8825a',dirt:'#e7c98a',sand:'#fff1c0',snow:'#ffffff',rock:'#c9c4b8',badlands:'#f2dcb8',fern:'#5fbf4a',baseplate:'#7fd88c',candy:'#ffffff',metal:'#dfe5ee',glitch:'#00ffd0'};
-const LINE={grass:'#2e6423',forest:'#1b3d14',boreal:'#244a1c',wheat:'#8a6420',paved:'#6b6f7a',gravel:'#6b6f7a',mud:'#3b2618',dirt:'#5e3b20',sand:'#8a6420',snow:'#7d86a8',rock:'#3a3836',badlands:'#5e3b20',fern:'#14391a',baseplate:'#1f5e2a',candy:'#9b2d6b',metal:'#2b2f45',glitch:'#ff3df0'};
-const CLIFFS={dirt:['#e7c98a','#c99a5c','#a0703c','#6f4a26','#3b2618'],rock:['#c9c4b8','#a8a296','#86807a','#5e5a56','#3a3836'],candy:['#ffffff','#ffd1e6','#ff9cc8','#ff6fae','#9b2d6b'],
+const RIM={grass:'#a8ec74',forest:'#6cc644',boreal:'#7cc05a',wheat:'#fff1b0',paved:'#eeeae0',gravel:'#dcd6c6',mud:'#a8825a',dirt:'#e7c98a',sand:'#fff1c0',pinksand:'#ffe6e2',snow:'#ffffff',rock:'#c9c4b8',badlands:'#f2dcb8',fern:'#5fbf4a',baseplate:'#7fd88c',candy:'#ffffff',metal:'#dfe5ee',glitch:'#00ffd0'};
+const LINE={grass:'#2e6423',forest:'#1b3d14',boreal:'#244a1c',wheat:'#8a6420',paved:'#6b6f7a',gravel:'#6b6f7a',mud:'#3b2618',dirt:'#5e3b20',sand:'#8a6420',pinksand:'#a8685e',snow:'#7d86a8',rock:'#3a3836',badlands:'#5e3b20',fern:'#14391a',baseplate:'#1f5e2a',candy:'#9b2d6b',metal:'#2b2f45',glitch:'#ff3df0'};
+const CLIFFS={beach:['#fff6dc','#f3e0ae','#dfc48a','#b3945c','#8a6a3e'],dirt:['#e7c98a','#c99a5c','#a0703c','#6f4a26','#3b2618'],rock:['#c9c4b8','#a8a296','#86807a','#5e5a56','#3a3836'],candy:['#ffffff','#ffd1e6','#ff9cc8','#ff6fae','#9b2d6b'],
   brick:['#e8364b','#f6c445','#2a5bd7','#44c55a','#1b1220'],metal:['#c9d0dc','#9aa3b2','#6f7889','#4a5160','#2b2f45'],glitch:['#ff3df0','#7a2fd0','#00ffd0','#3a1a70','#140a28'],badlands:['#e6c49a','#d9a066','#c27a4a','#a8664a','#5e3b20']};
 const WATER={blue:{a:'#4a8ae0',b:'#4a8ae0',edge:'#2f62b0',foam:'#7fb0f0',sh:'#cfe4ff'},dark:{a:'#3a74b4',b:'#3a74b4',edge:'#22508a',foam:'#5f96d4',sh:'#a8cce8'},
   lego:{a:'#2a5bd7',b:'#2655c8',edge:'#1d44a8',foam:'#5a85f0',sh:'#cfe0ff'},chasm:{a:'#3a1f12',b:'#33190e',edge:'#22100a',foam:'#5a3220',sh:'#ff9a4a'},
+  reef:{a:'#45c3cf',b:'#2f8fc4',edge:'#2a94ac',foam:'#a4ece6',sh:'#e6ffff'},   /* the Bahamas: bright over the banks, blue where it is deep (w.deep) */
   space:{a:'#1a1240',b:'#1a1240',edge:'#120c30',foam:'#2a2060',sh:'#ffffff'},void:{a:'#0b0618',b:'#0b0618',edge:'#05030c',foam:'#2a0f4a',sh:'#00ffd0'},
   muskeg:{a:'#4a7c9a',b:'#4a7c9a',edge:'#2f5670',foam:'#6f9cb4',sh:'#cfe6f0'}};
 
@@ -309,13 +311,14 @@ function build0(w,lk){
   const base=document.createElement('canvas');base.width=WW;base.height=WH;const g=base.getContext('2d');G=g;
   const img=g.createImageData(WW,WH),D=img.data;const cache={};const hex=h=>cache[h]||(cache[h]=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
   const wat=WATER[w.water],cl=CLIFFS[w.cliff];
+  const CLIFF=w.low||12;   /* how high the bank over the water is (low: flat islands) */
   if(lk)lk.ground(w,D,CLIFF);else for(let Y=0;Y<WH;Y++)for(let X=0;X<WW;X++){let c;
     if(M(X,Y)){const z=w.zone(X,Y);c=GROUND[z](X,Y);
       if(!M(X,Y-2)||!M(X-2,Y)||!M(X+2,Y))c=RIM[z];
       if(!M(X-1,Y)||!M(X+1,Y)||!M(X,Y-1)||!M(X,Y+1))c=LINE[z];}
     else{let d=0;for(let k=1;k<=CLIFF;k++)if(M(X,Y-k)){d=k;break;}
-      if(d){const i=d<=2?0:d<=4?1:d<=7?2:d<=10?3:4;c=cl[i];if(w.cliff==='brick'){c=cl[Math.floor(d/3)%4];if(X%8===0)c='#1b1220';}if(d===5&&((X>>1)&1)&&w.cliff==='dirt')c='#b8894e';}
-      else{c=wat.a;if(M(X,Y-CLIFF-1)||M(X,Y-CLIFF-2))c=wat.edge;if(M(X,Y+1)||M(X,Y+2)||M(X,Y+3))c=wat.foam;
+      if(d){const i=w.low?Math.min(4,Math.floor((d-1)*5/CLIFF)):d<=2?0:d<=4?1:d<=7?2:d<=10?3:4;c=cl[i];if(w.cliff==='brick'){c=cl[Math.floor(d/3)%4];if(X%8===0)c='#1b1220';}if(d===5&&((X>>1)&1)&&w.cliff==='dirt')c='#b8894e';}
+      else{c=w.deep&&w.deep(X,Y)?wat.b:wat.a;if(M(X,Y-CLIFF-1)||M(X,Y-CLIFF-2))c=wat.edge;if(M(X,Y+1)||M(X,Y+2)||M(X,Y+3))c=wat.foam;
         if((w.water==='space'||w.water==='void')&&hash(X,Y)>.996)c=w.water==='void'?'#3a1a70':'#ffffff';}}
     const v=hex(c),o=(Y*WW+X)*4;D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255;}
   g.putImageData(img,0,0);
@@ -354,6 +357,7 @@ function drawPath(w,g,lk){G=g;g.lineJoin='round';g.lineCap='round';
   w.E.forEach(e=>{if(e.road||veiled(w,e))return; /* on a road, the road IS the path */
     const style=e.style||w.path||'tan';const floating=style==='neon'||style==='glass'||style==='rainbow';
     const runs=[];let run=[];for(const q of e.geo){const show=floating||!(onRoad(q[0],q[1])||onBridge(w,q[0],q[1])||!w.M(q[0],q[1]));if(show)run.push(q);else{if(run.length>1)runs.push(run);run=[];}}if(run.length>1)runs.push(run);
+    if(w.buoys&&!lk){let q=[];const line=()=>{stroke(q,'rgba(20,70,100,.35)',2);q.forEach((p,i)=>{if(i%5===2){px('#1b1220',p[0]-2,p[1]-2,5,5);px(i%2?'#e8364b':'#ffffff',p[0]-1,p[1]-1,3,3);}});q=[];};for(const p of e.geo)if(!w.M(p[0],p[1]))q.push(p);else if(q.length)line();if(q.length)line();}   /* over the sea: a line of floats */
     for(const r of runs){if(!floating&&segLen(r)<16)continue;
       if(style==='rainbow'){['#9b2d6b','#2a5bd7','#44c55a','#f6c445','#ff8a3d','#e8364b'].forEach((c,i)=>stroke(r,c,12-i*2));}
       else if(style==='neon'){stroke(r,'#3a1070',9);stroke(r,'#ff3df0',6,[22,5]);stroke(r,'#00ffd0',3,[14,9,4,6]);}
@@ -768,6 +772,11 @@ function drawRide(kind,X,Y,f,t,rider){const g=G;g.save();g.translate(Math.round(
     head(-6,b);box('#c2323e',-20,b,28,9);px('#ff8a9a',-20,b,28,2);box('#c2323e',-22,b-8,6,9);px('#f6c445',-22,b+12,34,2);px('#f6c445',-14,b+9,2,3);px('#f6c445',2,b+9,2,3);
     for(let i=0;i<6;i++){const a=((t/700)+i/6)%1;px(i%2?'#ffe58a':'#ffffff',-24-a*26,b+6+Math.sin(i*3+t/200)*4,2,2);}}
   else if(kind==='boat'){g.fillStyle='#1b1220';g.beginPath();g.moveTo(-20,-6);g.lineTo(20,-6);g.lineTo(14,2);g.lineTo(-16,2);g.fill();g.fillStyle='#2a5bd7';g.beginPath();g.moveTo(-19,-5);g.lineTo(19,-5);g.lineTo(13,1);g.lineTo(-15,1);g.fill();box('#f4f1e8',-10,-14,18,8);box('#cfeeff',-7,-12,4,3);box('#cfeeff',0,-12,4,3);head(-1,-14);if(Math.sin(t/200)>0)px('#ffffff',-22,0,4,1);}
+  else if(kind==='sloop'){const b=Math.round(Math.sin(t/420)),l=Math.sin(t/800)>0?1:0,s=(c,x0,x1,y)=>{if(x1>x0)px(c,x0,y,x1-x0,1);};   /* World 12: Captain Ruth's little sloop, Kinan at the helm */
+    g.translate(0,b);px('rgba(232,255,255,.8)',-24,1,8,1);px('rgba(232,255,255,.55)',-30,3,9,1);px('#1b1220',3,-40,2,34);
+    for(let i=0;i<30;i++){const w=Math.round(i*0.62)+l*(i>14?1:0);s('#1b1220',2-w,3,-38+i);s(i%9===8?'#e2d8bc':'#fbf6e6',3-w,2,-38+i);}px('#1b1220',-17-l,-8,20,1);
+    for(let i=0;i<26;i++){const w=Math.round(i*0.36);s('#1b1220',5,7+w,-34+i);s('#ffffff',5,6+w,-34+i);}px('#e8364b',5,-42,7,3);
+    head(-9,-6);for(let i=0;i<8;i++){s('#1b1220',-19+(i>>1),20-(i>>1)*2+1,-6+i);if(i>0&&i<7)s(i===2?'#ffffff':i<2?'#ffb45c':'#e8643c',-18+(i>>1),19-(i>>1)*2+1,-6+i);}}
   else if(kind==='plane'){const b=-24+Math.round(Math.sin(t/300));box('#f4f1e8',-18,b,36,8);box('#e8364b',-20,b-6,6,8);box('#dfe5ee',-4,b+2,14,4);box('#dfe5ee',-4,b-4,10,4);for(let i=0;i<4;i++)box('#7ec8ff',2+i*4,b+2,2,2);head(10,b+1);}
   else if(kind==='cargo'){const b=-24+Math.round(Math.sin(t/300));   /* World 7's escape: a grey cargo plane flying east; in its open cargo door, the parcel Glitchy hides in, his eye peeking out */
     box('#9aa3b2',-20,b,40,9);box('#6b6f7a',-22,b-7,7,9);box('#c9d3dd',-4,b+3,15,4);box('#c9d3dd',-4,b-4,11,4);box('#7ec8ff',15,b+2,3,2);
@@ -837,7 +846,7 @@ function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();en
   x.setTransform(SC,0,0,SC,0,0);x.imageSmoothingEnabled=false;
   if(fly){drawFly(t,dt0);return;}   /* a cutscene: Glitchy runs and the camera follows him */
   if(cross){cross.d+=dt*(cross.ride?0.16:0.09)*speed;if(cross.d>=cross.len){const o=W[cross.other],cd=cross.dir;camX-=cross.off[0];camY-=cross.off[1];wi=cross.other;at=cd>0?0:lastStop(o);cross=null;w=cur();if(o.travel)go(cd);else arrived();}}
-  if(walk){walk.d+=dt*(w.travel?0.2:0.09)*speed;if(walk.d>=walk.len){const wd=walk.dir;at=walk.to;walk=null;
+  if(walk){let v=w.travel?0.2:0.09;if(w.sail){const q=along(walk.pts,walk.d);if(!w.M(q[0],q[1]))v=0.09+Math.min(0.1,Math.min(walk.d,walk.len-walk.d)*0.0022);}walk.d+=dt*v*speed;if(walk.d>=walk.len){const wd=walk.dir;at=walk.to;walk=null;
     /* road trips carry straight on into the next world */
     if(w.travel){if(wd>0&&at===w.stops.length-1&&canCross(1))startCross(1);else if(wd<0&&at===0&&canCross(-1))startCross(-1);}
     else{arrived();if(tapTo)tapOn();}}}
@@ -864,9 +873,10 @@ function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();en
   if(cross&&cross.ride){drawRide(cross.ride,p[0],p[1],face,t);x.restore();G=x;fx(t);hud();plaque(crossLabel(W[cross.other],cross.dir));overlays(dt);return;}
   const moving=!!walk||!!cross,step=moving?Math.floor(t/130)%2:0,bob=moving&&step?-1:0;const S=1.25;
   const kx=p[0]-8*S,ky=p[1]-18*S+2+bob;
-  G.fillStyle='rgba(0,0,0,.38)';G.beginPath();G.ellipse(p[0]+.5,p[1]+3,9,3,0,0,Math.PI*2);G.fill();
+  const afloat=!!w.sail&&!w.M(p[0],p[1]);   /* World 12: over the water he sails */
+  if(!afloat){G.fillStyle='rgba(0,0,0,.38)';G.beginPath();G.ellipse(p[0]+.5,p[1]+3,9,3,0,0,Math.PI*2);G.fill();}
   const tn=w.lk?mapTurn(t):null,fc=tn?tn[0]:face;if(tn&&tn[1]<1){x.save();x.translate(p[0],0);x.scale(tn[1],1);x.translate(-p[0],0);}
-  spr(KINAN,kx,ky,PAL,S,fc<0);spr(moving&&step?LEGS.walk:LEGS.stand,kx,ky+15*S,PAL,S,fc<0);
+  if(afloat)drawRide('sloop',p[0],p[1],fc,t);else{spr(KINAN,kx,ky,PAL,S,fc<0);spr(moving&&step?LEGS.walk:LEGS.stand,kx,ky+15*S,PAL,S,fc<0);}
   if(tn&&tn[1]<1)x.restore();
   if(w.tag)spr(XHAT,kx,ky-10*S,XHATC,S,face<0);   /* the Christmas toque, down over his hair (the same pixels as index.html XTOQUE) */
   drawOvers(w,p);
