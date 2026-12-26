@@ -6,7 +6,7 @@ const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtoo
 
 export type P0 = { x: number; y: number; w: number; h: number; vx: number; vy: number; hp: number; max: number; inv: number; dead: number; onGround: boolean; springy: boolean; slam: unknown };
 export type Flag = { tx: number };
-export type Lv = { w: number; g: Uint8Array; gifts: Record<string, string>; boards: Set<number>; slabs: Map<number, string>; checkpoint: Flag; goal: Flag; secretsFound: boolean[]; levelId: string; fun: { flags: Flag[]; play: Toy[] } | null; tw: { t: number; movers: Mover[] } };
+export type Lv = { w: number; g: Uint8Array; gifts: Record<string, string>; boards: Set<number>; slabs: Map<number, string>; checkpoint: Flag; goal: Flag; secretsFound: boolean[]; levelId: string; fun: { flags: Flag[]; toys: Toy[] } | null; tw: { t: number; movers: Mover[] } };
 export type Mover = { x: number; y: number; w: number; off?: boolean; look: string; kind: string };
 /* a toy of the level (index.html, TOY): each kind keeps its own numbers */
 export type Toy = { kind: string; col: number; x: number; y: number; w: number; won: number; seen: Set<number>; [k: string]: unknown };
