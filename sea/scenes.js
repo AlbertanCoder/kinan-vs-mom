@@ -1,0 +1,101 @@
+/* ============================================================================
+   WORLD 12, THE BAHAMAS: the painting box both looks share, and a plain good scene for each of the eleven places.
+   A level paints its own place in its own file: KV_SEA.scene(300 + n, KV_SEA.mix(300 + n, { ... })) for the original look, looks/w12/<level>.js for the new
+   one. Both use KV_SEA.art below. P is the brush (docs/BAHAMAS-KIT.md): P.R(colour, x, y, w, h), P.poly, P.oval, P.disc, P.ln, P.lit, P.mix ...
+   ============================================================================ */
+(function (root) {
+  'use strict';
+  const SEA = root.KV_SEA; if (!SEA) return;
+  const INK = '#1b2440';
+  const A = {
+    /* a fair-weather cloud: flat below, heaped above. w: how wide */
+    cloud(P, x, y, w, c, s) { c = c || '#ffffff'; s = s || P.mix(c, '#8fc4e6', 0.42); const h = w * 0.2; const q = [[0.16, 0.5, 0.17], [0.36, 0.95, 0.24], [0.58, 0.72, 0.22], [0.8, 0.42, 0.16]]; for (const [a, b, r] of q) P.oval(s, x + w * a, y - h * b * 0.5 + 2, w * r, h * b * 0.72 + 2); P.R(s, x + 2, y - 1, w - 4, 4); for (const [a, b, r] of q) P.oval(c, x + w * a - 1, y - h * b * 0.5 - 1, w * r - 1, h * b * 0.72); P.R(c, x + 5, y - 3, w - 12, 3); },
+    sun(P, x, y, r, c) { c = c || '#fff3b8'; P.glow(c, x, y, r * 4.5, 0.5); P.glow(c, x, y, r * 2.2, 0.5); P.disc('#fffbe4', x, y, r); },
+    /* the far sea from the horizon down to y1: bands that get wider, glitter */
+    water(P, w, y0, y1, stops, seed, glint) { P.fadeV(0, y0, w, y1 - y0, stops); const r = P.rnd(seed || 5); P.R(P.lit(stops[0], 0.5), 0, y0, w, 1); for (let y = y0 + 3, g = 3; y < y1; y += g, g *= 1.16) for (let i = 0; i < 9; i++) { const l = 4 + (y - y0) * 0.24 * r(0.4, 1.4); P.R(P.fade(r() < 0.6 ? (glint || '#eafffb') : P.lit(stops[stops.length - 1], -0.2), 0.3), r(w), y, l, 1); } },
+    /* a low green island with a white beach on the horizon line y */
+    isle(P, x, y, w, c, sand) { c = c || '#5aa67a'; const h = Math.max(4, w * 0.09); P.oval(P.lit(c, -0.14), x + w / 2, y, w * 0.44, h); P.oval(c, x + w * 0.42, y, w * 0.34, h * 0.8); P.R(sand || '#fff0cc', x + 2, y - 1, w - 4, 2); P.R(P.fade('#ffffff', 0.7), x + w * 0.1, y + 1, w * 0.7, 1); },
+    /* a coconut palm: foot at (x, y), h high, it leans (px at the top). small: far away */
+    palm(P, x, y, h, lean, o) {
+      if (h < 24) {   /* far away: a thin trunk and a small round tuft of leaves */
+        const g = (o && o.leaf) || '#2f8f5a', d = P.lit(g, -0.28), l = P.lit(g, 0.3), n = Math.round(h), cx = Math.round(x + lean), cy = Math.round(y - h), s = h / 14; for (let i = 0; i < n; i++) { const f = i / n; P.R((o && o.trunk) || '#8a6a4e', x + lean * f * f, y - i, 1, 1); }
+        for (const [q, ox, oy, w] of [[d, -5, 1, 4], [d, 2, 1, 4], [g, -6, 0, 5], [g, 2, 0, 5], [d, -7, 2, 2], [d, 6, 2, 2], [g, -4, -1, 9], [l, -3, -2, 4], [l, 1, -2, 4], [d, -2, 1, 1], [d, 2, 2, 1], [l, -1, -3, 2]]) P.R(q, cx + ox * s, cy + oy * s, Math.max(1, w * s), Math.max(1, s)); return;
+      }
+      o = o || {}; const t = o.trunk || '#9a7250', g = o.leaf || '#2f8f5a', lg = o.light || P.lit(g, 0.34), dk = P.lit(g, -0.3), n = Math.ceil(h), w = Math.max(2, h / 17), X = (f) => x + lean * f * f; for (let i = 0; i < n; i++) { const f = i / n, ww = w * (1.25 - f * 0.55); P.R(P.lit(t, -0.3), X(f) - ww / 2, y - i - 1, ww, 1); P.R(i % 4 === 3 ? P.lit(t, -0.16) : t, X(f) - ww / 2, y - i - 1, Math.max(1, ww * 0.62), 1); }
+      const cx = x + lean, cy = y - h, L = o.len || h * 0.46, fr = [[-1, -0.1, 0.62], [-0.86, -0.52, 0.5], [-0.42, -0.82, 0.4], [0.12, -0.92, 0.42], [0.62, -0.7, 0.46], [0.96, -0.3, 0.56], [0.9, 0.12, 0.7], [-0.82, 0.18, 0.7]];
+      fr.forEach(([dx, dy, sag], k) => { const c = k % 3 === 0 ? dk : k % 3 === 1 ? g : lg, m = Math.ceil(L * 1.15); for (let i = 0; i < m; i++) { const f = i / m, px = cx + dx * L * f, py = cy + dy * L * f * 0.8 + sag * L * f * f, d = Math.max(1, (1 - f) * L * 0.2 * (0.5 + Math.sin(Math.min(1, f * 1.7) * 1.57))); P.R(c, px, py, 1.4, d + 1); if (i % 3 === 0 && f > 0.12) P.R(P.lit(c, -0.22), px, py + d, 1, L * 0.09); if (f < 0.85) P.R(P.lit(c, 0.26), px, py, 1, 1); } });
+      if (h > 26) { P.disc('#5a3a22', cx - 2, cy + 2, 2); P.disc('#6e4a2c', cx + 2, cy + 3, 2); P.R('#a87a4a', cx - 3, cy + 1, 1, 1); }
+    },
+    /* a pastel clapboard house: x, its ground line y, w x h of the wall. o: wall, roof, trim, door, shut, porch, n windows, seed */
+    house(P, x, y, w, h, o) {
+      o = o || {}; const W = o.wall || '#ffb3a0', R = o.roof || '#e9eef2', tr = o.trim || '#ffffff', S = o.shut || '#ffffff', D = o.door || '#3f8fb0', rh = o.rh || h * 0.42, top = y - h; P.R(P.lit(W, -0.12), x, top, w, h); P.R(W, x + 1, top, w - 3, h); for (let q = top + 3; q < y - 2; q += 3) P.R(P.lit(W, -0.09), x + 1, q, w - 2, 1); P.R(tr, x, top, 1, h); P.R(P.lit(tr, -0.12), x + w - 1, top, 1, h); P.R(P.lit(W, -0.34), x, y - 2, w, 2);
+      P.poly(R, [x - 4, top + 1, x + w * 0.2, top - rh, x + w * 0.8, top - rh, x + w + 4, top + 1]); P.poly(P.lit(R, -0.13), [x + w * 0.62, top + 1, x + w * 0.6, top - rh, x + w * 0.8, top - rh, x + w + 4, top + 1]); for (let q = 2; q < rh; q += 3) P.R(P.fade(P.lit(R, -0.3), 0.4), x - 4 + (q / rh) * (w * 0.2 + 4) + 1, top - q, w + 8 - 2 * (q / rh) * (w * 0.2 + 4) - 2, 1); P.R(P.lit(R, 0.4), x + w * 0.2, top - rh, w * 0.6, 1); P.R(P.lit(W, -0.38), x, top + 1, w, 2); P.R(tr, x - 4, top, w + 8, 2);
+      const n = o.n || Math.max(1, Math.floor((w - 12) / 17)), sp = w / (n + 1), wh = Math.min(13, h * 0.4), ww = Math.max(5, Math.min(8, sp * 0.42)), rows = o.rows || (h > 44 ? 2 : 1); for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) { const wx = Math.round(x + sp * (i + 1) - ww / 2), wy = Math.round(top + 6 + r * (h * 0.48)); if (r === rows - 1 && i === (o.doorAt == null ? n >> 1 : o.doorAt)) { P.R(P.lit(D, -0.4), wx - 1, wy - 1, ww + 2, y - wy + 1); P.R(D, wx, wy, ww, y - wy); P.R(P.lit(D, 0.3), wx + 1, wy + 2, ww - 2, 1); P.R(P.lit(D, -0.25), wx + 1, wy + 5, ww - 2, Math.max(1, y - wy - 8)); P.R('#f6c445', wx + ww - 2, Math.round((wy + y) / 2) + 1, 1, 1); continue; } P.R(P.lit(W, -0.4), wx - 1, wy - 1, ww + 2, wh + 2); P.R(o.glass || '#2f5f7e', wx, wy, ww, wh); P.R(P.fade('#ffffff', 0.35), wx, wy, ww, 2); P.R(tr, wx + (ww >> 1), wy, 1, wh); P.R(S, wx - 4, wy - 1, 3, wh + 2); P.R(S, wx + ww + 1, wy - 1, 3, wh + 2); for (let q = 1; q < wh; q += 2) { P.R(P.lit(S, -0.18), wx - 4, wy + q, 3, 1); P.R(P.lit(S, -0.18), wx + ww + 1, wy + q, 3, 1); } P.R(tr, wx - 1, wy + wh + 1, ww + 2, 1); }
+      if (o.porch) { const py = y - h * 0.46; P.R(P.lit(W, -0.28), x + 1, py + 3, w - 2, 3); P.poly(P.lit(R, -0.08), [x - 7, py + 3, x - 2, py - 4, x + w + 2, py - 4, x + w + 7, py + 3]); P.R(tr, x - 7, py + 2, w + 14, 2); for (let q = 0; q < w + 12; q += 4) P.R(tr, x - 6 + q, py + 4, 2, 1); for (let q = 0; q <= 3; q++) P.R(tr, x - 5 + q * (w + 8) / 3, py + 4, 2, y - py - 4); P.R(tr, x - 5, y - 9, w + 10, 1); for (let q = 0; q < w + 8; q += 3) P.R(P.lit(tr, -0.06), x - 5 + q, y - 8, 1, 7); }
+    },
+    /* a wooden sloop with its big sail (the Bahamian kind: the boom reaches far behind her). x: the bow, y: the water */
+    sloop(P, x, y, s, o) {
+      o = o || {}; const H = o.hull || '#ffffff', st = o.stripe || '#e8506a', L = 34 * s, mx = x + 12 * s, mh = 44 * s; if (o.sail !== 0) { P.poly(P.lit(o.sail || '#fff6e2', -0.1), [mx + 1, y - mh, mx + 1, y - 9 * s, mx + 33 * s, y - 8 * s]); P.poly(o.sail || '#fff6e2', [mx + 1, y - mh, mx + 1, y - 10 * s, mx + 27 * s, y - 10 * s]); for (let i = 1; i < 4; i++) P.ln(P.fade('#c9b48a', 0.6), mx + 2, y - mh + i * 10 * s, mx + i * 8 * s, y - mh + i * 10 * s + 2 * s); P.poly(P.lit(o.sail || '#fff6e2', 0.1), [mx - 1, y - mh * 0.86, mx - 1, y - 8 * s, x - 3 * s, y - 7 * s]); } P.R('#7a5232', mx - s * 0.6, y - mh - 2, Math.max(1, 1.4 * s), mh); P.ln('#7a5232', mx, y - 8 * s, mx + 34 * s, y - 7 * s, Math.max(1, s));
+      P.poly(P.lit(H, -0.24), [x - 3 * s, y - 7 * s, x + L, y - 7 * s, x + L - 3 * s, y + 1, x + 4 * s, y + 1]); P.poly(H, [x - 3 * s, y - 7 * s, x + L, y - 7 * s, x + L - 1.6 * s, y - 2 * s, x + 1.4 * s, y - 2 * s]); P.R(st, x - 2 * s, y - 6 * s, L + 1 * s, Math.max(1, 1.2 * s)); P.R(P.lit(H, -0.4), x - 3 * s, y - 7 * s - 1, L + 3 * s, 1);
+    },
+    dinghy(P, x, y, w, c, i) { c = c || '#3fa9c8'; P.poly(P.lit(c, -0.4), [x - 1, y - 7, x + w + 1, y - 7, x + w - 5, y + 1, x + 6, y + 1]); P.poly(c, [x, y - 6, x + w, y - 6, x + w - 5, y, x + 6, y]); P.R(P.lit(c, 0.45), x, y - 6, w, 1); P.R(i || '#ffffff', x + 2, y - 4, w - 5, 1); },
+    /* a dock post from y0 down to y1, wet and green where the water has been (yw) */
+    post(P, x, y0, y1, yw, c) { c = c || '#8f6b4a'; P.R(P.lit(c, -0.45), x - 3, y0, 7, y1 - y0); P.R(c, x - 2, y0, 5, y1 - y0); P.R(P.lit(c, 0.28), x - 2, y0, 1, y1 - y0); P.R(P.lit(c, -0.2), x + 1, y0, 2, y1 - y0); P.R(P.lit(c, 0.35), x - 3, y0, 7, 1); if (yw != null) { P.R(P.fade('#2f6a5a', 0.55), x - 2, yw, 5, y1 - yw); for (let y = yw; y < y1; y += 5) P.R(P.fade('#8fd0a8', 0.6), x - 2 + (y * 7 % 4), y, 1, 2); } },
+    /* ---- under water ---- */
+    rock(P, x, y, w, h, c) { c = c || '#7f9aa0'; const O = P.lit(c, -0.45); P.oval(O, x, y - h * 0.42, w / 2 + 1, h * 0.6 + 1); P.R(O, x - w / 2 - 1, y - h * 0.4, w + 2, h * 0.4); P.oval(c, x, y - h * 0.42, w / 2, h * 0.6); P.R(c, x - w / 2, y - h * 0.4, w, h * 0.4); P.oval(P.lit(c, 0.22), x - w * 0.12, y - h * 0.62, w * 0.28, h * 0.26); P.R(P.lit(c, -0.2), x - w / 2 + 1, y - 2, w - 2, 2); for (let i = 0; i < w / 7; i++) P.R(P.lit(c, -0.22), x - w * 0.36 + i * 7, y - h * 0.3 + (i * 5 % 4), 2, 1); },
+    /* brain coral: a round head with winding grooves */
+    brain(P, x, y, r, c) { c = c || '#e0a24a'; P.oval(P.lit(c, -0.5), x, y, r + 1, r * 0.8 + 1); P.oval(P.lit(c, -0.12), x, y, r, r * 0.8); P.oval(c, x - 1, y - 1, r - 2, r * 0.72); P.oval(P.lit(c, 0.2), x - r * 0.28, y - r * 0.32, r * 0.46, r * 0.26); const g = P.lit(c, -0.3); for (let k = -r + 3; k < r - 2; k += 4) for (let q = -r * 0.62; q < 0; q += 1) { const s = 1 - Math.pow(k / r, 2) - Math.pow(q / (r * 0.76), 2); if (s > 0.05) P.R(g, x + k + Math.sin(q / 1.9 + k) * 1.5, y + q, 1, 1); } },
+    /* a sea fan: a net of fine branches in one plane */
+    fan(P, x, y, h, c, lean) { c = c || '#a25ad8'; lean = lean || 0; const go = (px, py, a, l, d) => { const qx = px + Math.cos(a) * l, qy = py + Math.sin(a) * l; P.ln(d > 3 ? P.lit(c, -0.25) : d > 1 ? c : P.lit(c, 0.26), px, py, qx, qy, d > 3 ? 2 : 1); if (d > 0) { go(qx, qy, a - 0.36, l * 0.8, d - 1); go(qx, qy, a + 0.36, l * 0.8, d - 1); if (d > 2) go(qx, qy, a, l * 0.78, d - 1); } }; P.oval(P.fade(P.lit(c, -0.2), 0.3), x + lean * 0.5, y - h * 0.58, h * 0.44, h * 0.42); go(x, y, -1.57 + lean / h, h * 0.27, 4); },
+    /* staghorn coral */
+    stag(P, x, y, h, c) { c = c || '#ffb35a'; const r = P.rnd(Math.round(x * 7 + h)), go = (px, py, a, l, d) => { const qx = px + Math.cos(a) * l, qy = py + Math.sin(a) * l; P.ln(P.lit(c, -0.35), px + 1, py, qx + 1, qy, 3); P.ln(c, px, py, qx, qy, 2); P.R('#fff6e4', qx - 0.5, qy - 1, 2, 2); if (d > 0) { go(qx, qy, a - r(0.35, 0.7), l * 0.78, d - 1); go(qx, qy, a + r(0.25, 0.6), l * 0.78, d - 1); } }; for (const a of [-2.2, -1.75, -1.35, -0.9]) go(x + (a + 1.57) * 6, y, a, h * 0.36, 2); },
+    /* tube sponges: a bunch of open pipes */
+    tubes(P, x, y, h, c, n) { c = c || '#ff7ab0'; n = n || 4; for (let i = 0; i < n; i++) { const k = (i * 7 + 3) % n, X = x + (k - (n - 1) / 2) * 6, H = h * (0.55 + ((i * 5) % 4) / 8), w = 5; P.R(P.lit(c, -0.45), X - w / 2 - 1, y - H - 1, w + 2, H + 1); P.R(c, X - w / 2, y - H, w, H); P.R(P.lit(c, 0.3), X - w / 2, y - H, 1, H); P.R(P.lit(c, -0.2), X + w / 2 - 1.5, y - H, 1.5, H); P.oval(P.lit(c, 0.2), X, y - H, w / 2 + 1, 2); P.oval(P.lit(c, -0.6), X, y - H, w / 2 - 0.4, 1); } },
+    /* a barrel sponge */
+    barrel(P, x, y, w, h, c) { c = c || '#b8604a'; for (let q = 0; q < h; q++) { const f = q / h, ww = w * (0.7 + 0.3 * Math.sin(f * 2.6)); P.R(P.lit(c, -0.42), x - ww / 2 - 1, y - q - 1, ww + 2, 1); P.R(c, x - ww / 2, y - q - 1, ww, 1); for (let i = 0; i < ww; i += 4) P.R(P.lit(c, -0.22), x - ww / 2 + i, y - q - 1, 1, 1); P.R(P.lit(c, 0.25), x - ww / 2 + 1, y - q - 1, 1, 1); } const t = w * 0.86; P.oval(P.lit(c, 0.25), x, y - h, t / 2, 3); P.oval(P.lit(c, -0.6), x, y - h, t / 2 - 2, 2); },
+    /* elkhorn coral: a wide flat table */
+    table(P, x, y, w, c) { c = c || '#d8925a'; P.R(P.lit(c, -0.4), x - 3, y - 10, 6, 10); P.R(P.lit(c, -0.2), x - 2, y - 10, 3, 10); P.oval(P.lit(c, -0.4), x, y - 12, w / 2 + 1, 4); P.oval(c, x, y - 13, w / 2, 3); P.R(P.lit(c, 0.35), x - w * 0.4, y - 15, w * 0.7, 1); for (let i = -w / 2; i < w / 2; i += 5) P.R(P.lit(c, 0.2), x + i, y - 15 - ((i * 3) & 1), 3, 2); },
+    conch(P, x, y, c) { c = c || '#ffb8c8'; P.poly('#6e4036', [x - 9, y - 4, x - 2, y - 10, x + 6, y - 8, x + 9, y - 2, x + 4, y + 1, x - 5, y + 1]); P.poly('#f4dcc0', [x - 8, y - 4, x - 2, y - 9, x + 5, y - 7, x + 8, y - 2, x + 3, y, x - 5, y]); P.poly(c, [x - 5, y - 1, x - 1, y - 5, x + 6, y - 3, x + 3, y]); for (let i = 0; i < 4; i++) P.R('#d8b48a', x - 6 + i * 3, y - 6 - (i & 1) * 2, 2, 2); P.R('#ffffff', x - 2, y - 8, 2, 1); },
+    star(P, x, y, c) { c = c || '#ff8a4a'; P.poly(P.lit(c, -0.4), [x, y - 7, x + 2, y - 2, x + 7, y - 2, x + 3, y + 1, x + 5, y + 6, x, y + 3, x - 5, y + 6, x - 3, y + 1, x - 7, y - 2, x - 2, y - 2]); P.poly(c, [x, y - 5, x + 1.5, y - 1, x + 5, y - 1, x + 2, y + 1, x + 3, y + 4, x, y + 2, x - 3, y + 4, x - 2, y + 1, x - 5, y - 1, x - 1.5, y - 1]); P.R('#fff0d0', x - 1, y - 1, 1, 1); P.R('#fff0d0', x + 1, y + 1, 1, 1); },
+    /* soft hills of a far reef, one flat colour with a lighter edge: for the slow strips behind the water */
+    reef(P, w, y, h, c, seed, e) { const r = P.rnd(seed || 3), a = Array.from({ length: 5 }, (_, i) => [i + 1, r(TAU), r(0.4, 1) / (1 + i * 0.7)]), n = a.reduce((s, q) => s + q[2], 0); for (let x = 0; x < w; x++) { const v = a.reduce((s, q) => s + q[2] * Math.sin(x / w * TAU * q[0] + q[1]), 0) / n, t = Math.round(y - h * (0.5 + v * 0.62)); P.R(c, x, t, 1, 400); P.R(e || P.lit(c, 0.12), x, t, 1, 2); } },
+    fishes(P, w, y0, y1, n, c, seed) { const r = P.rnd(seed || 9); for (let i = 0; i < n; i++) { const x = r(w), y = r(y0, y1), k = r() < 0.5 ? 1 : -1; P.R(c, x, y, 4, 2); P.R(c, x - k * 2 + (k < 0 ? 3 : 0), y - 1, 2, 1); P.R(c, x - k * 2 + (k < 0 ? 3 : 0), y + 2, 2, 1); } },
+    /* ---- blocks ---- a tile painter from a few colours: sand above and below the water, coral stone, planks */
+    ground(o) {
+      o = Object.assign({ dry: ['#fff0c8', '#f0d6a0', '#dcb67c', '#b98f5c'], wet: ['#fffef8', '#fff6e0', '#f8ecd2', '#d6c8a8'], stone: ['#f2e2c4', '#d9c29a', '#a88e6c'], wood: ['#d8ab72', '#bf8d55', '#7a5230'] }, o || {});
+      return (P, t, tx, ty, i) => {
+        const h = i.h, R = (c, x, y, w, q) => P.R(c, x, y, w, q);
+        if (t === 7) { R(P.lit(o.wood[2], -0.3), 0, 0, 16, 7); R(o.wood[h % 2], 0, 0, 16, 5); R(P.lit(o.wood[0], 0.4), 0, 0, 16, 1); R(o.wood[2], 7, 1, 1, 4); R(o.wood[2], 15, 1, 1, 4); R(P.lit(o.wood[2], -0.3), 3, 2, 1, 1); R(P.lit(o.wood[2], -0.3), 11, 2, 1, 1); if (i.l) R(o.wood[2], 0, 0, 1, 6); if (i.r) R(o.wood[2], 15, 0, 1, 6); return true; }
+        if (t === 2) { const S = o.stone; R(P.lit(S[2], -0.3), 0, 0, 16, 16); P.round(S[1], 1, 1, 14, 14); R(S[0], 2, 1, 12, 1); R(S[0], 1, 2, 1, 11); R(S[2], 2, 14, 12, 1); R(S[2], 14, 3, 1, 11); R(S[2], 4 + h % 5, 5, 2, 1); R(S[2], 9 - h % 4, 10, 3, 1); R(P.lit(S[0], 0.4), 3, 3, 3, 1); return true; }
+        const C = i.wet ? o.wet : o.dry, body = (y) => { R(C[2], 0, y, 16, 16 - y); if (ty % 2) { const a = P.lit(C[2], -0.05), b = P.lit(C[2], 0.18); for (let x = 0; x < 16; x += 4) { const q = Math.round(8 + Math.sin((tx * 16 + x) / 26 + ty * 1.7) * 4); R(a, x, q, 4, 2); R(b, x, q - 1, 4, 1); } } if (h % 3 === 0 && ty % 2 === 0) R(P.lit(C[2], -0.07), 2 + h % 7, Math.max(y, 8), 5, 2); if (h % 5 === 1) { R(P.lit(C[2], 0.2), 4 + h % 6, 10, 4, 1); R(P.lit(C[2], 0.2), 5 + h % 6, 9, 2, 1); } if (h % 7 === 2) { R(C[1], 9, 12, 3, 2); R(C[3], 9, 13, 3, 1); } if (i.d) R(C[3], 0, 14, 16, 2); if (i.l) R(P.lit(C[2], 0.16), 0, y, 1, 16 - y); if (i.r) R(C[3], 15, y, 1, 16 - y); };
+        if (i.slope) { for (let x = 0; x < 16; x++) { const q = i.slope(x); if (q <= 0) continue; const y = 16 - q; R(C[2], x, y, 1, q); R(C[1], x, y, 1, Math.min(6, q)); R(C[0], x, y, 1, Math.min(3, q)); if ((x + h) % 5 === 0 && q > 7) R(P.lit(C[2], -0.08), x, y + 7, 1, 1); } return true; }
+        body(0); if (i.u) { R(C[1], 0, 0, 16, 6); R(C[0], 0, 0, 16, 3); for (let x = 0; x < 16; x += 4) R(C[1], x + ((h + x) % 3), 6, 3, 1); if (i.wet) { R(C[1], (h * 3) % 11, 1, 5, 1); if (h % 11 === 0) { R('#e8a0a8', 6, 0, 3, 2); R('#ffffff', 6, 0, 1, 1); } } else { R(P.lit(C[0], 0.5), 0, 0, 16, 1); if (h % 9 === 0) { R('#ffffff', 5, 1, 3, 1); R(C[3], 5, 2, 3, 1); } } } return true;
+      };
+    }
+  };
+  const TAU = 6.2832;
+  SEA.art = A;
+
+  /* ---- a plain good scene from a few words, for every place until its level paints a better one ------------------------------- */
+  const PAL = {
+    turquoise: ['#9ff5e4', '#46d0d2', '#1f95c2', '#125c96', '#0b3264'], bright: ['#b6fbee', '#5fe0dc', '#2cb0d6', '#187ab4', '#0e4682'], deep: ['#7fe4e0', '#2ba6c6', '#1272a8', '#0c4478', '#061c46'], dusk: ['#ffc0a0', '#b078a8', '#4a5a9a', '#263a78', '#121a4a'],
+    dawn: ['#ffd6d0', '#e8a0b8', '#8a90c8', '#4a5fa0', '#24336e'], night: ['#6f9ad8', '#33559e', '#1c3478', '#101f52', '#070d2c'], atlantic: ['#7fc8d0', '#2f86a4', '#1a587f', '#103a5c', '#081f38']
+  };
+  SEA.pal = PAL;
+  function plain(o) {
+    const W = 648, P0 = PAL[o.water || 'turquoise'], far = o.sea || [P0[1], P0[2]], L = [];
+    if (o.stars) L.push({ p: 0.02, w: 512, y: -200, h: 260, paint(P, w, h) { const r = P.rnd(8); for (let i = 0; i < 90; i++) P.R(r() < 0.3 ? '#ffffff' : '#b8c8ff', r(w), r(-200, 50), 1, 1); } });
+    if (o.sun) L.push({ p: 0.03, w: 900, y: -160, h: 220, paint(P) { A.sun(P, o.sun[0], o.sun[1], o.sun[2] || 13, o.sun[3]); } });
+    if (!o.stars) L.push({ p: 0.06, w: W, y: -120, h: 180, drift: 0.03, paint(P, w) { const r = P.rnd(o.seed || 3); for (let i = 0; i < 6; i++) A.cloud(P, i * w / 6 + r(40), r(-90, 26), 46 + r(56), o.cloud); } });
+    L.push({ p: 0.12, w: W, y: 20, h: 180, paint(P, w) { const r = P.rnd(77); for (let i = 0; i < 4; i++) { const x = i * w / 4 + r(60), iw = 60 + r(70); A.isle(P, x, 52, iw, o.isle || '#58a884'); for (let k = 0; k < 3; k++) A.palm(P, x + iw * (0.3 + k * 0.18), 48, 13 + r(6), r(-4, 4), { leaf: P.lit(o.isle || '#58a884', -0.16) }); } A.water(P, w, 52, 200, far, 4, o.glint); if (o.sails) for (let i = 0; i < 3; i++) A.sloop(P, i * w / 3 + 70, 58 + i * 5, 0.42 + i * 0.12, {}); } });
+    return { sky: null, layers: L, sea: Object.assign({ pal: P0, far: [{ p: 0.25, w: W, y: 30, h: 330, paint(P, w) { A.reef(P, w, 130, 70, P.fade(P.mix(P0[2], P0[3], 0.4), 0.5), 6, P.fade(P0[1], 0.35)); A.fishes(P, w, 26, 84, 14, P.fade(P0[3], 0.6), 3); } }, { p: 0.5, w: W, y: 70, h: 360, paint(P, w) { A.reef(P, w, 160, 90, P.fade(P0[3], 0.55), 12, P.fade(P0[2], 0.4)); } }] }, o.skin || {}), tile: A.ground(o.ground) };
+  }
+  const WORDS = {
+    300: { sun: [240, 44], sails: true }, 301: { water: 'bright', sun: [300, 30] }, 302: { water: 'bright', sun: [200, 20, 15] }, 303: { sun: [330, 36], sails: true }, 304: { water: 'dusk', sun: [260, 52, 15, '#ffd08a'], cloud: '#ffd0c0', isle: '#5a4a7a', sea: ['#ff9a7a', '#5a4a8a'] },
+    305: { water: 'dawn', sun: [220, 50, 16, '#fff0c8'], cloud: '#fff0ee', isle: '#c0788a', sea: ['#ffc0b8', '#c890b8'] }, 306: { water: 'deep', sun: [280, 40] }, 307: { water: 'atlantic', sun: [300, 30, 12] }, 308: { water: 'bright', sun: [240, 46, 15] },
+    309: { water: 'deep', sun: [280, 34] }, 310: { water: 'night', stars: true, isle: '#1c2a5a', sea: ['#2a4a9a', '#142458'], glint: '#a8c8ff', skin: { ray: '#a8c8ff', rays: 0.1, net: 0.18, line: '#c8dcff', lid: '#7fa8e8' } }
+  };
+  for (const n in WORDS) { let s = null; const get = () => (s || (s = plain(WORDS[n]))); SEA.scene(Number(n), { get layers() { return get().layers; }, get sea() { return get().sea; }, get tile() { return get().tile; } }); }
+  /* a level's own scene on top of the plain one: only what is named changes */
+  SEA.mix = (n, o) => Object.assign({}, plain(WORDS[n] || {}), o || {});
+})(typeof self !== 'undefined' ? self : this);

@@ -123,6 +123,7 @@ self.KINAN_LEVEL_FILES = [
   'w11/l07.js',
   'w11/l08.js',
   'w11/secret.js',
+  'w12/l01.js',
   'w13/castle.js',
   'w13/fort.js',
   'w13/l01.js',

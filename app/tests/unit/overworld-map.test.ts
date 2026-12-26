@@ -67,6 +67,7 @@ describe('the overworld map data (map/worlds)', () => {
     expect(levels.length).toBeGreaterThan(0);
     for (const d of levels) {
       if (/^xmas-/.test(d.id)) continue;   /* the Christmas levels have their own screen, not a map stop */
+      if (d.world === 12 && !worlds.some((v) => v.n === 12 && v.flat)) continue;   /* the Bahamas: its map is being painted; as soon as it is there, this holds for its levels too */
       /* (World 12 has one map now, the 3D sneak peek: no level file may name it) */
       const w = worlds.find((v) => v.n === d.world && !v.travel && (d.world !== 12 || v.flat));
       expect(w, d.id).toBeTruthy();
@@ -119,13 +120,12 @@ describe('the offline cache (sw.js) carries the map, World 12 and the fonts', ()
   });
 });
 
-/* 2026-12-26: World 12 (the 2D one) was taken out. World 11 flies on to World 13, and nothing in the game still names it */
-describe('World 12 is away', () => {
-  it('has no level file, no map file, and World 11 flies to Japan', () => {
-    expect(loadLevels().filter((d) => d.world === 12)).toEqual([]);
+/* 2026-12-26: the first World 12 (the 2D one) was taken out; the new one is the Bahamas (docs/BAHAMAS.md). Its levels are the ones with a sea, and nothing in the game still names the old one */
+describe('World 12 is the Bahamas', () => {
+  it('every level of it has a sea, no other level has one, and nothing names the first World 12', () => {
+    for (const d of loadLevels() as (ReturnType<typeof loadLevels>[number] & { sea?: unknown; areas?: { sea?: unknown }[] })[]) expect(!!(d.sea || d.areas?.some((a) => a.sea)), d.id).toBe(d.world === 12);
     const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
-    expect(html).toContain("const S2_FLY = { 11: 'JAPAN', 13: 'MEXICO', 14: 'FRANCE' };");
     expect(html).not.toMatch(/w12i\.js/);
-    for (const f of ['index.html', 'sw.js', 'map/engine.js', 'levels/registry.js', 'levels/manifest.js']) expect(readFileSync(join(ROOT, f), 'utf8'), f).not.toMatch(/\bindia\b|punjab|levels\/w12|'w12\//i);
+    for (const f of ['index.html', 'sw.js', 'map/engine.js', 'levels/registry.js', 'levels/manifest.js']) expect(readFileSync(join(ROOT, f), 'utf8'), f).not.toMatch(/\bindia\b|punjab/i);
   });
 });

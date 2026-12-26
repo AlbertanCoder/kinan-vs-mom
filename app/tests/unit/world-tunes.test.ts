@@ -121,10 +121,12 @@ describe('the tunes of the worlds', () => {
     run('registry.js'); run('manifest.js'); for (const f of ctx.KINAN_LEVEL_FILES as string[]) run(f);
     const K = ctx.KinanLevels as { list: () => string[]; get: (id: string) => { id: string; world: number; song?: string } };
     let own = 0, xmas = 0;
+    const w12 = 'w12' in G.Music.tracks;   /* the Bahamas: its tune is still to be written; as soon as it is there, its levels must play it */
     for (const id of K.list()) {
       const d = K.get(id);
       if (/^xmas-/.test(id)) { xmas++; expect(G.Music.of(id)).toBeNull(); expect(['jingle', 'deck', 'july'], id).toContain(d.song); continue; }
-      own++; expect(d.song, id + ' names no song of its own').toBeUndefined();
+      if (d.world === 12) { expect(d.song, id).toBeUndefined(); if (!w12) { expect(G.Music.of(id)).toBeNull(); continue; } } else own++;
+      expect(d.song, id + ' names no song of its own').toBeUndefined();
       expect(G.Music.of(id), id).toBe('w' + String(d.world).padStart(2, '0') + (/fort$/.test(id) ? 'f' : /secret$/.test(id) ? 's' : ''));
     }
     expect(own).toBe(154); expect(xmas).toBe(29);

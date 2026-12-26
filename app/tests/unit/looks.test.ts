@@ -30,7 +30,9 @@ const levelsCtx = ((): { list: Def[]; reg: { get: (id: string) => unknown } } =>
   for (const f of ctx.KINAN_LEVEL_FILES as string[]) runInContext(readFileSync(join(ROOT, 'levels', f), 'utf8'), ctx, { filename: f });
   return { list: defs.filter((d) => /^\d+-/.test(d.id)), reg: { get: (id) => defs.find((d) => d.id === id) } };
 })();
-const NUMS = Array.from({ length: 15 }, (_, i) => i + 1).filter((n) => n !== 12);   /* (World 12 was taken out on 2026-12-26) */
+const NUMS = Array.from({ length: 15 }, (_, i) => i + 1);
+/* World 12 (the Bahamas): one painting a file, joined by looks/w12.js; its scenes and its water are in sea/ */
+const SEA_LOOKS = ['1', '2', '3', '4', 'fort', '5', '6', 'secret', '7', '8', 'castle'].map((k) => `w12/${k}`);
 const FILES = ['scenery', 'kit', 'maps', ...NUMS.map((n) => `w${String(n).padStart(2, '0')}`)];
 const src = (f: string): string => readFileSync(join(ROOT, 'looks', `${f}.js`), 'utf8');
 
@@ -40,23 +42,27 @@ const L = { w: 400, up: 0, levelId: '' };
 const bridge = { solid: (x: number, y: number) => cells(x, y) === 1 || cells(x, y) === 2, tileAt: cells, isSlope: (t: number) => t >= 10, reduced: false, L, ctx: pen(), camX: 0, W: 432, H: 240, VT: 0, frame: 10, lite: false, glowDisc: () => undefined };
 const win: Record<string, unknown> = { Math, console, document: { createElement: () => { const c: Record<string, unknown> = { width: 1, height: 1 }, g = pen(); g.canvas = c; c.getContext = () => g; return c; } } };
 win.window = win; createContext(win);
-for (const f of FILES) if (existsSync(join(ROOT, 'looks', `${f}.js`))) runInContext(src(f), win, { filename: `${f}.js` });
+for (const f of ['core', 'scenes', 'folk']) runInContext(readFileSync(join(ROOT, 'sea', `${f}.js`), 'utf8'), win, { filename: `sea/${f}.js` });
+for (const f of [...FILES, ...SEA_LOOKS]) if (existsSync(join(ROOT, 'looks', `${f}.js`))) runInContext(src(f), win, { filename: `${f}.js` });
 const kit = (win.KV_LOOK as (b: unknown) => { K: unknown; of: (id: string, l: unknown) => (Built & { def: Look }) | null })(bridge);
 
 describe('the new look of Worlds 1 to 15 (looks/)', () => {
   it('every level of the worlds has its own', () => {
-    expect(levelsCtx.list.length).toBe(154);
+    expect(levelsCtx.list.filter((d) => d.world !== 12).length).toBe(154);
     expect(levelsCtx.list.filter((d) => { L.levelId = d.id; return !kit.of(d.id, L); }).map((d) => d.id)).toEqual([]);
   });
 
   it('the files only paint: no storage, no network, no chance', () => {
     expect(readdirSync(join(ROOT, 'looks')).filter((f) => f.endsWith('.js')).sort()).toEqual(FILES.map((f) => `${f}.js`).sort());
-    for (const f of FILES) expect(src(f), f).not.toMatch(/localStorage|sessionStorage|indexedDB|fetch\(|XMLHttp|WebSocket|sendBeacon|https?:\/\/|eval\(|new Function|import\(|importScripts|Math\.random|innerHTML|KinanLevels/);
+    expect(readdirSync(join(ROOT, 'looks', 'w12')).sort()).toEqual(SEA_LOOKS.map((f) => `${f.slice(4)}.js`).sort());
+    for (const f of [...FILES, ...SEA_LOOKS]) expect(src(f), f).not.toMatch(/localStorage|sessionStorage|indexedDB|fetch\(|XMLHttp|WebSocket|sendBeacon|https?:\/\/|eval\(|new Function|import\(|importScripts|Math\.random|innerHTML|KinanLevels/);
   });
 
   it('the offline copy keeps them all', () => {
     const list = /const LOOK_FILES = \[([^\]]+)\]/.exec(readFileSync(join(ROOT, 'sw.js'), 'utf8')); expect(list).toBeTruthy();
     expect((list as RegExpExecArray)[1].match(/[a-z]+\d*/g)).toEqual(FILES);
+    const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8'); for (const f of SEA_LOOKS) expect(sw.replace(/\s/g, '')).toContain(`'${f.slice(4)}'`);
+    expect(sw).toContain("'./looks/w12/' + k + '.js'"); for (const f of ['core', 'scenes', 'folk']) expect(sw).toContain(`'./sea/${f}.js'`);
   });
 
   for (const w of NUMS) it(`World ${w}: the pictures fit and can be painted, also with LITE effects and on a tall phone`, () => {
