@@ -72,6 +72,9 @@ V = {
     'THE LAVA IGUANA': ('en-US-SteffanNeural', '-6%', '-14Hz', None),              # *
     'THE PIGEON KING': ('en-GB-RyanNeural', '+6%', '+26Hz', None),                 # *
     'THE STONE GARGOYLE': ('en-US-ChristopherNeural', '-14%', '-36Hz', 'echo'),    # *
+    # 2026-12-26, The Last Lap (Family Kart's story): people who never had a voice of their own
+    'THE NOSY NEIGHBOUR': ('en-US-SteffanNeural', '-4%', '-8Hz', None), 'THE PRINCIPAL': ('en-US-GuyNeural', '-12%', '-12Hz', None),   # *
+    'BIG KID': ('en-US-EricNeural', '+4%', '+20Hz', None),   # *
 }
 PROXY = ['--proxy', os.environ['HTTPS_PROXY']] if os.environ.get('HTTPS_PROXY') else []   # (a cloud machine reaches the voice service through its proxy)
 out = os.path.join(repo, 'audio', 'talk'); os.makedirs(out, exist_ok=True)
