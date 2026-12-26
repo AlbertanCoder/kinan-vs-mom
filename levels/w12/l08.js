@@ -47,7 +47,7 @@
     r(9, at.bar4 + 20, -4, 8), r(4, at.bar4 + 88, -5, 5), r(6, at.surf + 8, -1, 2.4, 2), r(5, at.surf + 26, -4, 2.6, 2), r(5, at.surf + 41, -3, 2.4, 3), r(5, at.surf + 61, -4, 1.7), r(6, at.surf + 78, -3, 2.6, 3), r(5, at.surf + 99, -4, 2.4, 2), r(7, at.surf + 119, -4, 1.8), r(6, at.surf + 138, -3, 2.6, 3), r(5, at.surf + 160, -4, 2.6, 2), r(5, at.sail + 1, -3, 5, 1)
   );
   KinanLevels.register({
-    id: '12-8', world: 12, slot: 9, name: 'THE TIDE RACE', theme: 308, up: 22, treat: 'duff', heartEvery: 50, maxHearts: 4, cols: COLS, heights: ground,
+    id: '12-8', world: 12, slot: 10, name: 'THE TIDE RACE', theme: 308, up: 22, treat: 'duff', heartEvery: 50, maxHearts: 4, cols: COLS, heights: ground,
     spawn: { col: 3, row: -3 }, goal: { col: at.end + 9, row: -3 }, s2checkpoints: [[3, -2], [at.bar1 + 4, -2], [at.bar2 + 3, -2], [at.bar3 + 4, -2], [at.bar4 + 4, -2]],
     solid: ROCKS.concat(WALLS, ROOF, DUNE, POSTS, LOG, BOAT, DOCK, [[GATE.c0, GATE.r0, GATE.c1, GATE.r1]]), tiles: { shelf: r(3, at.buoy + 3, -6, 1).concat(r(7, HX, -3, 1), r(7, HX, -10, 1)) }, foes: [], candles: candles,
     goldenCandle: { col: CAVE[2] - 1, row: 12 },

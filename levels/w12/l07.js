@@ -32,7 +32,7 @@
   var all = CALMC.concat(WILD.candles.map(function (c, i) { return [4 + i * 5, -27]; }));
 
   KinanLevels.register({
-    id: '12-7', world: 12, slot: 8, name: 'THE GLASS WINDOW', theme: 307, up: UP, treat: 'duff', heartEvery: 50, maxHearts: 4, cols: COLS, heights: ground,
+    id: '12-7', world: 12, slot: 9, name: 'THE GLASS WINDOW', theme: 307, up: UP, treat: 'duff', heartEvery: 50, maxHearts: 4, cols: COLS, heights: ground,
     spawn: { col: 3, row: -1 }, goal: { col: 211, row: -1 }, s2checkpoints: [[3, 0], [41, 0], [115, 0], [146, 0], [168, -10]],
     solid: CALM, open: CALM_OPEN, foes: [], candles: all,
     goldenCandle: { col: 75, row: 10 },

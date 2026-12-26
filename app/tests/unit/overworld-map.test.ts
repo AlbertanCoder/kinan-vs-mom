@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
    a Node vm with a stub of the engine's helpers (they only register data and drawing functions). */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const WORLD_FILES = ['w01', 'w02', 'w03', 'w04', 'w05', 'w06', 'w06t', 'w07', 'w08', 'w09', 'w09t', 'w10', 'w11', 'w12', 'w13', 'w14', 'w15'];   /* w13-w15: Season 2's 2D maps (the ?season2=1 test) */
+const WORLD_FILES = ['w01', 'w02', 'w03', 'w04', 'w05', 'w06', 'w06t', 'w07', 'w08', 'w09', 'w09t', 'w10', 'w11', 'w12', 'w12s', 'w13', 'w14', 'w15'];   /* w12: the 3D bonus of Saskatoon; w12s: the Bahamas; w13-w15: Season 2 */
 
 type Stop = { at: [number, number]; name: string; st: string };
 type World = { n: number; travel?: boolean; flat?: boolean; stops: Stop[]; entryPath?: unknown; exitPath?: unknown; edges?: [unknown, unknown, ...unknown[]][] };
@@ -47,8 +47,8 @@ const worlds = loadWorlds();
 const levels = loadLevels();
 
 describe('the overworld map data (map/worlds)', () => {
-  it('has Worlds 1-12 plus the two road trips (6.5 and 9.5), and Season 2 (Worlds 13-15; the 2D World 12 is away, 2026-12-26)', () => {
-    expect(worlds.map((w) => w.n)).toEqual([1, 2, 3, 4, 5, 6, 6.5, 7, 8, 9, 9.5, 10, 11, 12, 13, 14, 15]);
+  it('has Worlds 1-11 plus the two road trips (6.5 and 9.5), the 3D bonus (its own World 12) and Season 2 (Worlds 12-15)', () => {
+    expect(worlds.map((w) => w.n)).toEqual([1, 2, 3, 4, 5, 6, 6.5, 7, 8, 9, 9.5, 10, 11, 12, 12, 13, 14, 15]);
     expect(worlds.filter((w) => w.travel).map((w) => w.n)).toEqual([6.5, 9.5]);
   });
 
@@ -67,8 +67,7 @@ describe('the overworld map data (map/worlds)', () => {
     expect(levels.length).toBeGreaterThan(0);
     for (const d of levels) {
       if (/^xmas-/.test(d.id)) continue;   /* the Christmas levels have their own screen, not a map stop */
-      if (d.world === 12 && !worlds.some((v) => v.n === 12 && v.flat)) continue;   /* the Bahamas: its map is being painted; as soon as it is there, this holds for its levels too */
-      /* (World 12 has one map now, the 3D sneak peek: no level file may name it) */
+      /* (two maps are called World 12: the flat one is the Bahamas, the other the 3D bonus, whose stops have no level files) */
       const w = worlds.find((v) => v.n === d.world && !v.travel && (d.world !== 12 || v.flat));
       expect(w, d.id).toBeTruthy();
       const s = w!.stops[d.slot - 1];

@@ -26,7 +26,7 @@
   const WATER_Y = -6 * 16 + 4, T = 16;
 
   KinanLevels.register({
-    id: '12-secret', world: 12, slot: 10, name: 'THE LOBSTER PARADE', theme: 310, up: 16, treat: 'duff', heartEvery: 50, maxHearts: 4, cols: COLS, heights: ground, solid: ROCK,
+    id: '12-secret', world: 12, slot: 8, name: 'THE LOBSTER PARADE', theme: 310, up: 16, treat: 'duff', heartEvery: 50, maxHearts: 4, cols: COLS, heights: ground, solid: ROCK,
     spawn: { col: 2, row: -9 }, goal: { col: 376, row: -9 }, s2checkpoints: [[2, -8], [132, 8], [240, 10]],
     candles: [
       [45, 4], [47, 3], [49, 3], [51, 3], [53, 4], [56, 3], [64, 5], [71, 6], [74, 4], [78, 4], [82, 2], [84, 3], [88, 5], [84, 8], [80, 8],

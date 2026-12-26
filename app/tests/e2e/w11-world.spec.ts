@@ -496,7 +496,7 @@ test.describe('World 11 · on the map, and the ending', () => {
     expect(last!.ending!.card, 'the Season 2 card was shown in the ending').toBe(true);
     const said = last!.ending!.lines;
     for (const id of ['end_glitchy_01', 'end_kinan_01', 'end_mom_01', 'end_shad_01', 's2e_kinan_01', 's2e_mom_01', 's2e_dad_01', 's2e_chenoa_01', 's2e_glitchy_01', 's2e_shad_01',
-      's2e_kinan_02', 's2e_glitchy_02', 's2e_kinan_03', 's2e_annie_01', 's2e_shad_02']) expect(said, id).toContain(id);
+      's2e_kinan_02', 's2e_glitchy_02', 's2e_kinan_03', 's2b_annie_01', 's2b_mom_01', 's2b_dad_01', 's2b_mom_02']) expect(said, id).toContain(id);
     const info = await dev(page).ending();
     const text = Object.fromEntries(info.lines.map(([id, who, t]) => [id, `${who}: ${t}`]));
     /* 2026-11-03 audit: the ending's words fixed (home, Annie's line, Glitchy's first words stay World 11's, the birthday week).

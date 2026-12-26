@@ -12,7 +12,7 @@ You need nothing else to start. `docs/BAHAMAS.md` has the design of your level a
 
 `levels/manifest.js` is generated: `node tools/levels-manifest.mjs` (run it once when your level file is there; whoever joins the branches runs it again, never merge it by hand).
 Do **not** change `sea/*.js`, `looks/w12.js`, `index.html`, `sw.js`, `levels/registry.js`. Something missing in the core? Do it in your toy; if that cannot work, say so in your report.
-Ids: `12-2` slot 2, `12-3` 3, `12-4` 4, `12-fort` 5, `12-5` 6, `12-6` 7, `12-7` 8, `12-8` 9, `12-secret` 10, `12-castle` 11. Themes: 301 302 303 fort 304, 305 306 307 308 (12-5..12-8), castle 309, secret 310.
+Ids: `12-2` slot 2, `12-3` 3, `12-4` 4, `12-fort` 5, `12-5` 6, `12-6` 7, `12-secret` 8, `12-7` 9, `12-8` 10, `12-castle` 11 (a slot is the place of its stop on the map, map/worlds/w12s.js). Themes: 301 302 303 fort 304, 305 306 307 308 (12-5..12-8), castle 309, secret 310.
 
 ## Start, look, play
 ```
