@@ -4,13 +4,13 @@
 (function () {
   'use strict';
   const M = window.KV_MAPS; if (!M) return; const T = M.KIT, { O, px, hash, nz, mix, lit, dim, row, seg, line, cut, oval, card, word, win, kept, put, prop, move, edit, LAND, SEA, puff, g } = T, K = window.KINAN, TAU = Math.PI * 2;
-  /* ---- the night: snow in five blues, ice for the river ---- */
+  /* ---- the night: snow in five deep blues, so that every light counts; ice for the river ---- */
   Object.assign(LAND, {
-    x_dusk: ['#5468bc', '#7288da', '#40509c', '#2b376e'], x_hill: ['#7f94e2', '#a5b7f8', '#6477c4', '#3f4d92'], x_top: ['#a3b5f4', '#cfdaff', '#8193da', '#515fa8'], x_deep: ['#33508f', '#4a70b4', '#263d72', '#1a2953'],
-    x_street: ['#9484cc', '#bcaeee', '#7567ae', '#4a4080'], x_glow: ['#b0829a', '#dcaaa8', '#8d6688', '#5b4270'], x_pinkice: ['#d87fae', '#f7aecb', '#b2619a', '#75407a'], x_cookie: ['#a8664a', '#cc8a5e', '#87503f', '#5a3434'],
-    x_sky: ['#7d7cd6', '#a9a6f2', '#6462b6', '#413f86'], x_blue: ['#4c8ad2', '#7ab8f4', '#3a6eb2', '#294f88'], x_stone: ['#4e5596', '#6f78bc', '#3d4378', '#292d58'], x_pave: ['#5f64ae', '#7e84cc', '#4b5092', '#333668']
+    x_dusk: ['#3c4c9e', '#5569c2', '#2d3b80', '#1d2858'], x_hill: ['#5668b8', '#768ade', '#42519a', '#2b3770'], x_top: ['#7f92dc', '#aabcf8', '#6375be', '#3f4d8e'], x_deep: ['#243b74', '#365894', '#1b2d5c', '#111d40'],
+    x_street: ['#7060b2', '#9787d8', '#584a94', '#372e68'], x_pinkice: ['#d87fae', '#f7aecb', '#b2619a', '#75407a'], x_cookie: ['#a8664a', '#cc8a5e', '#87503f', '#5a3434'],
+    x_sky: ['#6361c4', '#8a87e4', '#4d4ca4', '#312f72'], x_blue: ['#4c8ad2', '#7ab8f4', '#3a6eb2', '#294f88'], x_stone: ['#3a4084', '#565eaa', '#2c3268', '#1d214a'], x_pave: ['#474b96', '#6468b8', '#373b7a', '#252956']
   });
-  SEA.frozen = ['#a4c4f2', '#7ea4e4', '#668cd6', '#577ac8', '#4b6cb8', '#4060a8'];
+  SEA.frozen = ['#a4c4f2', '#7ea4e4', '#668cd6', '#577ac8', '#4b6cb8', '#4060a8'].map((c, i) => dim(c, 0.06 + i * 0.05));
   const WARM = '255,172,84', GOLD = '255,206,110', B = T.bulb, SN = '#eaf0ff', S2 = '#b9c8f4', S3 = '#8d9fdc', LIT = '#ffdc86', WOOD = '#7a4c3c';
   /* ---- what the pictures tell the movers: bulbs, smoke, pools of light ---- */
   const ST = {}, state = (k) => ST[k] || (ST[k] = { bulbs: [], smoke: [], shine: [], own: [] }); let C = state('x1');
@@ -47,7 +47,9 @@
   /* ---- trees: heavy with snow, of many sizes; now and then one has lights ---- */
   const FIR = ['#2c6a66', '#245a62', '#31776a', '#1f4f5c'];
   const firPic = (v, z) => { const s = [0.62, 0.8, 1, 1.24][z]; return kept('mxfir' + v + '_' + z, 40, 52, 20, 48, () => { px(O, -2, -5, 4, 6); px(WOOD, -1, -5, 2, 5); const n = z > 1 ? 4 : 3; for (let i = 0; i < n; i++) { const w = (13 - i * 2.8) * s, y = -(3 + i * 8.4) * s, h = 13.5 * s, c = i % 2 ? FIR[v] : dim(FIR[v], 0.14); cut((x, q) => { const e = Math.abs(x) / w, d = (q - (y - h)) / h; return d < 0.5 + Math.sin(x * 1.3 + v) * 0.13 || (e > 0.5 && d > 0.7 && (x + i + 30) % 4) ? (x < -w * 0.16 ? S2 : SN) : x > w * 0.1 && d < 0.8 ? lit(c, 0.12) : c; }, [[-w, y], [-w * 0.3, y - h * 0.62], [0, y - h], [w * 0.3, y - h * 0.62], [w, y]]); } }); };
-  const pine = (X, Y) => { const h = hash(X * 5, Y * 3), z = h < 0.2 ? 0 : h < 0.55 ? 1 : 2; put(firPic(Math.floor(hash(X, Y) * 4), z), X, Y); };
+  /* the trail as rough points, so that a tree just below it stays small */
+  const trail = (k, o, w) => { const at = (i) => (o.stops ? o.stops[i][0] : w.stops[i].at), P = state(k).ways = [], add = (p) => { for (let i = 1; i < p.length; i++) { const [a, b] = p[i - 1], [c, d] = p[i], n = Math.ceil(Math.hypot(c - a, d - b) / 8); for (let q = 0; q <= n; q++) P.push([a + (c - a) * q / n, b + (d - b) * q / n]); } }; if (o.edges) o.edges.forEach(([a, b, v]) => add([at(a), ...(v || []), at(b)])); else o.stops.forEach(([p, v], i) => { if (i && !w.stops[i].hide) add([at(i - 1), ...(v || []), p]); }); add([[0, at(0)[1] + 8], at(0)]); /* the ground is called snow, so that the wood between two maps is snowy too; its colour is the dusk sheet over all of it */ o.zones.push({ k: 'x_dusk', f: () => true }); return o; };
+  const pine = (X, Y) => { const h = hash(X * 5, Y * 3), near = (C.ways || []).some(([a, b]) => Math.abs(a - X) < 14 && b > Y - 62 && b < Y - 12), z = h < 0.2 || (near && h < 0.6) ? 0 : h < 0.55 || near ? 1 : 2; put(firPic(Math.floor(hash(X, Y) * 4), z), X, Y); };
   prop('mx_pine', pine); prop('mx_bigpine', (X, Y) => put(firPic(Math.floor(hash(X, Y) * 4), 3), X, Y)); prop('mx_smallpine', (X, Y) => put(firPic(Math.floor(hash(X, Y) * 4), 0), X, Y));
   /* a tree with lights: s = how big */
   const xtree = (X, Y, s, star) => { s = s || 1; put(kept('mxtree' + s, Math.ceil(76 * s) + 8, Math.ceil(110 * s) + 8, Math.ceil(38 * s) + 4, Math.ceil(104 * s) + 4, () => {
@@ -105,8 +107,6 @@
   /* northern lights: soft at both ends; three curtains that breathe and drift */
   const curtain = (k, w, h, c) => kept('mxaurora' + k + w, w, h, 0, 0, () => { const G = g(), I = G.createImageData(w, h), v = T.rgb(c); for (let x = 0; x < w; x++) { const u = x / w, side = Math.pow(Math.sin(u * Math.PI), 0.9), top = 12 + Math.sin(x / 31 + k * 2) * 7 + Math.sin(x / 13 + k) * 3, ray = 0.5 + 0.5 * Math.sin(x / 4.3 + Math.sin(x / 17 + k) * 3), len = h - 16 - (1 - ray) * 14 - Math.sin(x / 47 + k) * 6; for (let y = 0; y < h; y++) { const d = (y - top) / len; if (d < 0 || d > 1) continue; const a = (d < 0.12 ? d / 0.12 : Math.pow(1 - d, 1.5)) * (0.45 + ray * 0.55) * side, i = (y * w + x) * 4; I.data[i] = v[0]; I.data[i + 1] = v[1]; I.data[i + 2] = v[2]; I.data[i + 3] = Math.round(a * 8 + hash(x, y) * 0.7) / 8 * 150; } } G.putImageData(I, 0, 0); });
   move('mx_aurora', (t, X, Y, w, a) => { const G = g(); G.save(); G.globalCompositeOperation = 'lighter'; ['#3ae0a0', '#4a9af0', '#c06af0'].forEach((c, k) => { G.globalAlpha = (a || 0.7) * (0.62 + 0.38 * Math.sin(t / (2600 + k * 700) + k * 2)); put(curtain(k, Math.round(w * (0.9 - k * 0.12)), 74, c), X + w * k * 0.06 + Math.sin(t / (5200 + k * 900) + k) * 14, Y + k * 9 + Math.sin(t / 3700 + k) * 3); }); G.restore(); });
-  /* a cloud of the night, in front of nothing important */
-  move('mx_cloud', (t, X0, Y, W, i) => { const X = ((X0 + t * 0.0032) % (W + 120)) - 60, G = g(); G.save(); G.globalAlpha = 0.5; put(T.cloud(i & 1), X, Y + Math.sin(t / 2400 + i) * 1.5); G.restore(); });
   /* children: a snowball fight, a toboggan */
   move('mx_fight', (t, X, Y, d) => { const u = (t % 2600) / 2600, a = u < 0.5; kid(X - d, Y, '#4a8ad8', '#d8433f', Math.floor(t / 300) & 1, 1); kid(X + d, Y + 2, '#f0843a', '#62e08a', Math.floor(t / 340) & 1, -1); const q = (a ? u : u - 0.5) * 2.4; if (q < 1) { const x = a ? X - d + 4 + q * (d * 2 - 8) : X + d - 4 - q * (d * 2 - 8), y = Y - 7 - Math.sin(q * Math.PI) * 13; px(O, x - 2, y - 2, 4, 4); px('#ffffff', x - 1, y - 1, 2, 2); } else if (q < 1.25) { const x = a ? X + d - 3 : X - d + 3; for (let i = 0; i < 5; i++) px('#ffffff', x + Math.cos(i * 1.3) * (q - 1) * 34, Y - 6 + Math.sin(i * 1.3) * (q - 1) * 24, 1, 1); } });
   const HILL = (u) => Math.pow(Math.max(0, 1 - u * u), 1.5);
@@ -122,9 +122,9 @@
   /* a zone out of soft hills: true where the noise is high enough */
   const blob = (s, at, ox, oy) => (x, y) => nz(x + (ox || 0), y * 1.25 + (oy || 0), s) > at;
   /* the fields every Christmas map shares */
-  const base = (k, w, own) => { const s = state(k); s.own = own || []; return { mood: { sea: 'frozen', mul: [0.6, 0.62, 0.92], lamp: '255,176,92' }, ground: 'x_dusk', fx: 'quiet', air: 0, nosky: 1, shine: s.shine, under0: [['mx_start', k]] }; };
+  const base = (k, w, own) => { const s = state(k); s.own = own || []; return { mood: { sea: 'frozen', mul: [0.6, 0.62, 0.92], lamp: '255,176,92' }, ground: 'snow', fx: 'quiet', air: 0, nosky: 1, shine: s.shine, under0: [['mx_start', k]] }; };
   const all = (k, w, n) => [['mx_frozen', w], ['mx_bulbs', k], ['mx_smoke', k], ['mx_glint', w.size[0], w.size[1]], ['mx_snow', w.size[0], w.size[1], n || 210]];
-  T.xm = { state, view, seen, shine, smoke, bulb, cap, roof, gable, chimney, pane, wreath, door, house, pine, xtree, string, gift, kid, shad, station, car, sleigh, DEER, curtain, blob, base, all, firPic, SN, S2, S3, LIT, WOOD, WARM, GOLD, B, WALL, ROOF };
+  T.xm = { trail, state, view, seen, shine, smoke, bulb, cap, roof, gable, chimney, pane, wreath, door, house, pine, xtree, string, gift, kid, shad, station, car, sleigh, DEER, curtain, blob, base, all, firPic, SN, S2, S3, LIT, WOOD, WARM, GOLD, B, WALL, ROOF };
 
   /* ================= THE CASE OF THE MISSING PRESENTS ================= */
   /* four tall old houses, wall to wall, with more chimneys than anybody needs; Santa Claws's sack is on a roof */
@@ -151,25 +151,25 @@
   M.def('x1', (w) => {
     const b = base('x1', w, [[402, 112, 30, 0.35, GOLD]]), hillA = blob(120, 0.56, 40, 10);
     const lamps = [[70, 206], [196, 198], [404, 300], [506, 380], [732, 330], [806, 242], [800, 420], [962, 422], [170, 352], [52, 372], [706, 424], [548, 470], [398, 470]];
-    return Object.assign(b, {
+    return trail('x1', Object.assign(b, {
       rivers: [{ pts: [[524, -20], [492, 44], [450, 100], [450, 160], [496, 214], [508, 262], [474, 312], [450, 352], [460, 392], [478, 440], [486, 480]], w: 21 }, { pts: [[492, 40], [456, 96]], w: 32 }, { pts: [[500, 226], [502, 262]], w: 34 }, { pts: [[500, 510], [540, 548], [548, 600]], w: 24 }], lakes: [[486, 496, 64, 32], [446, 484, 38, 22], [528, 508, 40, 22]],
       zones: [
         { k: 'x_street', f: (x, y) => ((x - 118) / 126) ** 2 + ((y - 196) / 62) ** 2 < 1 + Math.sin(x / 17) * 0.1 }, { k: 'x_street', f: (x, y) => ((x - 246) / 98) ** 2 + ((y - 366) / 50) ** 2 < 1 + Math.sin(x / 13) * 0.1 }, { k: 'x_street', f: (x, y) => ((x - 610) / 112) ** 2 + ((y - 388) / 50) ** 2 < 1 + Math.sin(x / 15) * 0.1 }, { k: 'x_street', f: (x, y) => ((x - 894) / 122) ** 2 + ((y - 414) / 58) ** 2 < 1 + Math.sin(x / 15) * 0.1 }, { k: 'x_street', f: (x, y) => ((x - 100) / 122) ** 2 + ((y - 462) / 66) ** 2 < 1 + Math.sin(x / 19) * 0.12 },
         { k: 'x_deep', f: (x, y) => ((x - 338) / 44) ** 2 + ((y - 246) / 46) ** 2 < 0.6 + nz(x, y, 22) * 0.8 || ((x - 596) / 60) ** 2 + ((y - 186) / 26) ** 2 < 0.5 + nz(x, y, 22) * 0.8 || y < 34 + nz(x, 7, 60) * 58 - (x > 260 && x < 372 ? 40 : 0) || (x > 340 && x < 446 && y < 92 + nz(x, 3, 30) * 26) || y > 512 + nz(x, 99, 70) * 44 - (x > 220 && x < 410 ? 46 : 0) || (x > 946 && y < 330) },
         { k: 'x_top', f: (x, y) => ((x - 726) / 128) ** 2 + ((y - 150) / 68) ** 2 < 0.8 + nz(x, y, 40) * 0.4 }, { k: 'x_hill', f: hillA }],
-      bridges: w.bridges, path: 'candy', rails: [[[256, 244], [284, 246]], [[20, 346], [176, 348]], [[640, 146], [664, 154]], [[930, 258], [942, 258]]],
+      bridges: w.bridges, path: 'candy', rails: [[[256, 244], [284, 246]], [[20, 346], [176, 348]], [[600, 190], [632, 196]], [[930, 258], [942, 258]]],
       edges: [[0, 1, [[210, 216], [262, 172]]], [1, 2, [[352, 150], [384, 134]]], [1, 3, [[376, 184], [396, 270], [368, 346]]], [3, 4, [[352, 412], [430, 392], [490, 392]]], [4, 5, [[664, 416], [716, 372], [698, 292]]], [5, 6, [[800, 238], [806, 330], [826, 416]]]],
-      under: b.under0.concat([['mx_light', 104, 196, 92, 50, WARM, 0.62], ['mx_light', 316, 142, 66, 34, GOLD, 0.5], ['mx_light', 230, 372, 96, 38, WARM, 0.56], ['mx_light', 582, 392, 100, 44, WARM, 0.62], ['mx_light', 740, 168, 74, 32, WARM, 0.5], ['mx_light', 888, 420, 96, 46, WARM, 0.62], ['mx_light', 96, 330, 80, 30, WARM, 0.36], ['mx_light', 84, 462, 88, 36, WARM, 0.4], ['mx_light', 606, 508, 74, 30, WARM, 0.4], ['mx_light', 908, 120, 70, 30, WARM, 0.36], ['mx_light', 590, 122, 60, 26, WARM, 0.32], ['mx_track', 740, 156, 82, 40]], lamps.map(([x, y]) => ['mx_light', x, y + 2, 24, 13, GOLD, 0.6])),
+      under: b.under0.concat([['mx_light', 104, 196, 92, 50, WARM, 0.62], ['mx_light', 316, 142, 66, 34, GOLD, 0.5], ['mx_light', 230, 372, 96, 38, WARM, 0.56], ['mx_light', 582, 392, 100, 44, WARM, 0.62], ['mx_light', 740, 168, 74, 32, WARM, 0.5], ['mx_light', 888, 420, 96, 46, WARM, 0.62], ['mx_light', 96, 330, 80, 30, WARM, 0.36], ['mx_light', 84, 462, 88, 36, WARM, 0.4], ['mx_light', 606, 508, 74, 30, WARM, 0.4], ['mx_light', 908, 120, 70, 30, WARM, 0.36], ['mx_light', 590, 122, 60, 26, WARM, 0.32], ['mx_light', 892, 332, 56, 22, WARM, 0.44], ['mx_track', 740, 156, 82, 40]], lamps.map(([x, y]) => ['mx_light', x, y + 2, 24, 13, GOLD, 0.6])),
       props: [
         ['mx_shad', 104, 178], ['mx_truck', 26, 214], ['m1x_park', 316, 136], ['m1x_lane', 236, 356], ['m1x_toys', 580, 384], ['mx_shad', 886, 406, 1], ['mx_tree', 956, 412, 0.5], ['m1x_elevator', 590, 112], ['m1x_hut', 440, 486],
         ['mx_house', 42, 304, 0], ['mx_house', 92, 318, 2], ['mx_house', 142, 302, 1], ['mx_house', 30, 408, 4], ['mx_house', 84, 424, 3], ['mx_house', 134, 414, 0], ['mx_house', 44, 482, 1], ['mx_chapel', 104, 502], ['mx_house', 160, 486, 2], ['mx_house', 590, 486, 0], ['mx_house', 632, 508, 1], ['mx_house', 674, 492, 4], ['mx_cocoa', 414, 462, 'COCOA'], ['mx_house', 196, 60, 3], ['mx_house', 760, 344, 3], ['mx_house', 654, 46, 3], ['mx_house', 880, 122, 0], ['mx_house', 926, 134, 2], ['mx_house', 548, 214, 3], ['mx_house', 600, 236, 4],
         ['mx_string', 56, 292, 80, 286, 4, 0], ['mx_string', 104, 288, 130, 288, 5, 0], ['mx_string', 150, 226, 214, 226, 10, 24], ['mx_string', 604, 474, 618, 490, 2, 0], ['mx_string', 646, 492, 660, 484, 3, 0], ['mx_string', 58, 462, 92, 468, 4, 0], ['mx_fort', 224, 252, 4], ['mx_fort', 290, 256, 3],
-        ['mx_snowman', 212, 184], ['mx_snowman', 566, 470, '#4a64c0', -1], ['mx_gifts', 666, 384], ['mx_gifts', 822, 456], ['mx_gift', 958, 470, 18, 16, '#d2434e', '#ffd24a'], ['mx_hill', 812, 534, 190, 56], ['mx_sign', 584, 540, 'SKATING', '#4f6a9a'],
+        ['mx_pine', 578, 184], ['mx_bigpine', 562, 180], ['mx_smallpine', 590, 176], ['mx_pine', 640, 184], ['mx_house', 872, 316, 1], ['mx_house', 916, 330, 4], ['mx_string', 886, 302, 904, 312, 3, 0], ['mx_snowman', 212, 184], ['mx_snowman', 566, 470, '#4a64c0', -1], ['mx_gifts', 666, 384], ['mx_gifts', 822, 456], ['mx_gift', 958, 470, 18, 16, '#d2434e', '#ffd24a'], ['mx_hill', 812, 534, 190, 56], ['mx_sign', 584, 540, 'SKATING', '#4f6a9a'],
         ...lamps.map(([x, y]) => ['mx_lamp', x, y]),
         ['label', 104, 82, 'HOME'], ['label', 316, 172, 'STARLIGHT PARK'], ['label', 220, 266, 'CHIMNEY LANE'], ['label', 582, 292, 'THE TOY WORKSHOP'], ['label', 740, 66, 'NORTH POLE EXPRESS']],
       scatter: [], extra: [['mx_pine', 230, 'x_deep'], ['mx_pine', 40, 'x_dusk'], ['mx_pine', 34, 'x_hill'], ['mx_smallpine', 9, 'x_top'], ['mx_drift', 26, 'x_dusk'], ['mx_drift', 18, 'x_hill']],
       cast: w.cast.map((c) => (c[0] === 'king' ? ['king', 262, 402, 1] : c[0] === 'annie' ? ['annie', 632, 426, -1] : c)),
-      anim: [['mx_train', 740, 156, 82, 40, 15000, 170, '#a8564e'], ['m1x_belt', 580, 384], ['mx_skaters', 494, 500, 46, 18, 5], ['m1x_fisher', 452, 494], ['mx_fight', 268, 250, 26], ['mx_sled', 812, 534, 190, 56, 2], ['mx_horse', [[24, 350], [150, 352], [24, 350]], 26000, 0], ['mx_deer', 640, 150, -1, 0], ['mx_deer', 662, 158, 1, 1], ['mx_deer', 936, 262, -1, 2], ['mx_aurora', 380, -6, 330, 0.6], ['mx_santa', -90, 330, 1100, 60, 60, 15000, 34000, 9000]].concat(all('x1', w))
-    });
+      anim: [['mx_train', 740, 156, 82, 40, 15000, 170, '#a8564e'], ['m1x_belt', 580, 384], ['mx_skaters', 494, 500, 46, 18, 5], ['m1x_fisher', 452, 494], ['mx_fight', 268, 250, 26], ['mx_sled', 812, 534, 190, 56, 2], ['mx_horse', [[24, 350], [150, 352], [24, 350]], 26000, 0], ['mx_deer', 606, 194, -1, 0], ['mx_deer', 626, 200, 1, 1], ['mx_deer', 936, 262, -1, 2], ['mx_aurora', 380, -6, 330, 0.6], ['mx_santa', -90, 330, 1100, 60, 60, 15000, 34000, 9000]].concat(all('x1', w))
+    }), w);
   });
 })();
