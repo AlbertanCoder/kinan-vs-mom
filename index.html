@@ -38773,7 +38773,7 @@ ARENA_KINDS['xmas-snowman'] = {
      4 'plates'   Chenoa: KICK her plates back. She never drops one, so the tower on her tray grows until it wobbles
      5 'rodeo'    Bronco: land on his back and HOLD ON, leaning against his bucking, until the tune is over
      6 'bones'    Robo-Rex: he is a big puppy. THROW him a bone and he fetches it; while he gnaws, hop on his back and plug the wire in
-     7 'garden'   Drizzle: it only wants company. LEAD the cloud over a dry flower bed, then its sun lamp lights
+     7 'garden'   Drizzle: it only wants company and follows him. LEAD its rain to the dry flowers; it stops crying to look at them, and the sun lamp goes on
    They hang on the same hooks as the Christmas finales (K.xf, "THE THREE FINALES"): the gates, the flag, the voices, the friend moment and what comes after
    are the arena's own. The rules of the house: every attack is shown first (never under 0.6 s), a touch that is no attack never hurts, a round that is won
    clears the arena and nothing hurts for a moment, a lost try begins again from the start, and after a few of them everything is quietly slower (cfEase).
@@ -39131,9 +39131,9 @@ Object.assign(ARENA_KINDS.foreman, {
   next: ['🦺 <b>SAFETY FIRST!</b> ', '🦺 <b>SAFETY SECOND!</b> '],
   smarter: ['Now pipes roll. <b>JUMP</b> them, even on STOP!', 'He <b>FAKES,</b> and his megaphone blows you back!'],
   phases: [
-    { walk: 0, windup: 54, rest: 58, tired: 82, pattern: ['stop', 'rain'], n: 2, speed: 1 },
-    { walk: 0, windup: 50, rest: 48, tired: 78, pattern: ['stop', 'rain', 'roll'], n: 2, speed: 1.1, feint: true },
-    { walk: 0, windup: 46, rest: 40, tired: 74, pattern: ['stop', 'rain', 'roll', 'blow'], n: 4, speed: 1.3, feint: true }
+    { walk: 0, windup: 54, rest: 68, tired: 82, pattern: ['stop', 'rain'], n: 2, speed: 1 },
+    { walk: 0, windup: 50, rest: 58, tired: 78, pattern: ['stop', 'rain', 'roll'], n: 2, speed: 1.1, feint: true },
+    { walk: 0, windup: 46, rest: 48, tired: 74, pattern: ['stop', 'rain', 'roll', 'blow'], n: 4, speed: 1.3, feint: true }
   ]
 });
 /* ---------- World 4: CHENOA, THE DINNER RUSH. Her plates are HOT in the air (dodge them); on the floor they spin on their rim and cool: KICK them back. A good waitress never
@@ -39144,6 +39144,8 @@ XF.plates = {
   tick(A, b, ph, X) {
     if (X.phase !== b.phase && b.state !== 'hurt') { X.phase = b.phase; X.n = 0; X.pl = []; }
     cfMoves(A, ph); if (b.state === 'hurt') { X.pl = []; return; }
+    /* where she lands the steam gathers for a third of a second before it rolls off: he who had just stepped out of the ring was hit at once */
+    for (const s of A.shots) if (s.roll && s.kind === (A.K.puff || 'puff')) { if (s.hold == null) { s.hold = 22; s.go = s.vx * 0.9; s.vx = 0; } if (s.hold > 0 && --s.hold === 0) s.vx = s.go; }
     A.shots = A.shots.filter((s) => { if (s.kind !== 'plate' || s.friendly) return true; X.pl.push({ x: s.x + s.w / 2, y: s.y + s.h, vx: s.vx, vy: s.vy, g: s.g, tx: s.tx, st: 'fly', t: 0 }); return false; });
     cfTouch(A, 'NOT ON MY SHIFT!'); if (X.wob > 0) X.wob--;
     const life = Math.round(this.LIE[b.phase - 1] * (tough().soft ? 1.4 : 1) * (A.helped ? 1.4 : 1)), lo = xfLo(A) + 9, hi = xfHi(A) - 9;
@@ -39200,11 +39202,11 @@ XF.plates = {
   },
   bot(A) {
     const X = A.xf, b = A.boss, pc = xfPc(); if (b.state === 'hurt') return { dir: 0 }; let dir = 0, jump = false, kick = false;
-    const s = X.pl.filter((q) => q.st === 'spin' && Math.abs(q.y - (P.y + P.h)) < 60).sort((a, c) => Math.abs(a.x - pc) - Math.abs(c.x - pc))[0], fly = X.pl.filter((q) => q.st === 'fly'), hot = (x) => fly.some((q) => { const e = (x - q.tx) * sign(q.vx || 1); return e < 27 && e > -58; }), ring = A.ring && Math.abs(A.ring.x - pc) < 62 ? A.ring : null;
+    const s = X.pl.filter((q) => q.st === 'spin' && Math.abs(q.y - (P.y + P.h)) < 60).sort((a, c) => Math.abs(a.x - pc) - Math.abs(c.x - pc))[0], fly = X.pl.filter((q) => q.st === 'fly'), hot = (x) => fly.some((q) => { const e = (x - q.tx) * sign(q.vx || 1); return e < 27 && e > -58; }), held = A.shots.find((s) => s.hold > 0 && Math.abs(s.x + 5 - pc) < 56), ring = A.ring && Math.abs(A.ring.x - pc) < 62 ? A.ring : held ? { x: b.x + b.w / 2 } : null;
     if (s) { const d = s.x - pc; if (Math.abs(d) < 20 && Math.abs(s.y - (P.y + P.h)) < 8) { kick = P.face === (sign(d) || P.face); dir = kick ? 0 : sign(d); } else dir = sign(d); if (s.y < P.y + P.h - 20 && Math.abs(d) < 30) jump = true; }
     else { const want = b.x + b.w / 2 + (pc < b.x + b.w / 2 ? -110 : 110), to = clamp(want, xfLo(A) + 30, xfHi(A) - 30); if (Math.abs(to - pc) > 10) dir = sign(to - pc); }
     if (hot(pc)) { let best = pc, d = 1e9; for (let x = xfLo(A) + 8; x <= xfHi(A) - 8; x += 4) if (!hot(x) && Math.abs(x - pc) < d) { d = Math.abs(x - pc); best = x; } dir = Math.abs(best - pc) > 2 ? sign(best - pc) : 0; kick = false; const n = fly.find((q) => Math.abs(q.x - pc) < 30 && q.y > P.y - 4); if (n) kick = P.face === sign(n.x - pc); }
-    if (ring) { const bx = ring.x; dir = pc < bx ? -1 : 1; if (pc < xfLo(A) + 16) dir = 1; if (pc > xfHi(A) - 16) dir = -1; kick = false; }
+    if (ring) { const bx = ring.x; dir = pc < bx ? bx - xfLo(A) > 46 ? -1 : 1 : xfHi(A) - bx > 46 ? 1 : -1; kick = false; }
     if (cfComing(A, 10) || cfRun(A)) jump = true; if (cfRun(A)) dir = -b.dir;
     return { dir: dir, jump: jump, kick: kick };
   },
@@ -39216,9 +39218,9 @@ Object.assign(ARENA_KINDS.chenoa, {
   next: ['🍽️ <b>TOO MANY PLATES!</b> ', '🍽️ <b>SHE STACKS THEM AGAIN!</b> '],
   smarter: ['Up on a platform the shockwaves pass <b>UNDER</b> you!', 'It is the dinner RUSH! <b>Jump over her!</b>'],
   phases: [
-    { walk: 0.65, windup: 58, rest: 66, tired: 46, pattern: ['toss', 'slam'], n: 2, speed: 1.15 },
-    { walk: 0.9, windup: 48, rest: 56, tired: 44, pattern: ['slam', 'toss', 'roll'], n: 2, speed: 1.17, feint: true, platforms: true },
-    { walk: 1.1, windup: 40, rest: 46, tired: 42, pattern: ['toss', 'slam', 'roll', 'charge', 'slam'], n: 3, speed: 1.2, feint: true, predict: true }
+    { walk: 0.65, windup: 58, rest: 66, tired: 46, pattern: ['toss', 'slam'], n: 2, speed: 1 },
+    { walk: 0.9, windup: 48, rest: 56, tired: 44, pattern: ['slam', 'toss', 'roll'], n: 2, speed: 1.05, feint: true, platforms: true },
+    { walk: 1.1, windup: 40, rest: 46, tired: 42, pattern: ['toss', 'slam', 'roll', 'charge', 'toss'], n: 3, speed: 1.1, feint: true, predict: true }
   ]
 });
 /* ---------- World 5: BRONCO. He is not mean, he is scared of the fireworks, and music calms him down. Land on his back, whenever you can, and HOLD ON till the song is over:
@@ -39419,9 +39421,84 @@ Object.assign(ARENA_KINDS['robo-rex'], {
   /* the same lines, Shad's "hop on its back and plug that wire in" before Kinan's "so he's not mean": it is what he needs to know, and it came after half a minute */
   lines: Object.assign({}, ARENA_KINDS['robo-rex'].lines, { intro: ['t_rex_01', 't_w6_kinan_02', 't_w6_shad_01', 't_w6_shad_02', 't_w6_kinan_05'] }),
   phases: [
-    { walk: 0.7, windup: 52, rest: 42, tired: 39, pattern: ['wave', 'sweep', 'wave'], n: 1, speed: 1.25 },
-    { walk: 0.95, windup: 42, rest: 34, tired: 37, pattern: ['blow', 'wave', 'rain', 'toss', 'sweep', 'wave', 'rain'], n: 4, throwN: 2, speed: 1.45, feint: true, platforms: true },
-    { walk: 1.15, windup: 36, rest: 26, tired: 34, pattern: ['wave', 'charge2', 'rain', 'sweep', 'blow', 'toss', 'wave', 'rain'], n: 5, throwN: 2, speed: 1.6, feint: true, predict: true }
+    { walk: 0.7, windup: 52, rest: 42, tired: 39, pattern: ['wave', 'sweep', 'wave'], n: 1, speed: 1.12 },
+    { walk: 0.95, windup: 42, rest: 34, tired: 37, pattern: ['blow', 'wave', 'rain', 'toss', 'sweep', 'wave', 'rain'], n: 3, throwN: 2, speed: 1.25, feint: true, platforms: true },
+    { walk: 1.15, windup: 36, rest: 26, tired: 34, pattern: ['wave', 'charge2', 'rain', 'sweep', 'blow', 'toss', 'wave', 'rain'], n: 4, throwN: 2, speed: 1.35, feint: true, predict: true }
+  ]
+});
+/* ---------- World 7: DRIZZLE. "Why does everybody always run away from me?" It only wants company, so it floats after Kinan wherever he goes, and it rains wherever it is. LEAD it over the
+   dry flower beds and stay there: its rain is just what they need. When all the flowers of a round stand up it stops crying to look at them, and the sun lamp can be switched on ---------- */
+XF.garden = {
+  /* the middles of the beds, in columns of the arena: one, then two, then two at the far ends of the pier */
+  BEDS: [[7.2], [14.7, 22], [1.7, 10.2]], WATER: [330, 270, 290], GO: [1.45, 1.55, 1.7], REACH: 36,
+  fresh(A) { return { phase: 0, beds: this.BEDS.flatMap((l, r) => l.map((c) => ({ x: Math.round((A.c0 + c) * T), r: r + 1, w: 0, up: 0 }))), wet: 0, rest: false, side: 0 }; },
+  open: (X, b) => X.beds.filter((q) => q.r === b.phase && q.w < 1),
+  tick(A, b, ph, X) {
+    if (X.phase !== b.phase && b.state !== 'hurt') { X.phase = b.phase; X.rest = false; for (const q of X.beds) if (q.r === b.phase) dust(q.x, A.floorY, 8, 'rgba(200,150,100,.8)'); }
+    if (X.wet > 0) X.wet--; for (const q of X.beds) q.up = Math.min(q.w, q.up + 0.02);
+    if (X.rest && b.state === 'tired') {   /* it looks at the flowers; the lamp waits for him, however long he takes */
+      xfClock(b); b.vx = 0; b.y += clamp(A.floorY - b.h - A.K.lowHover - b.y, -2.5, 3); this.soft(A, b); arenaLampTouch(A);
+      if (b.state !== 'tired') { X.rest = false; if (A.state === 'fight') { A.calm = Math.max(A.calm, tough().more ? 90 : 130); A.calmN = 0; } } return;
+    }
+    const x0 = b.x, was = b.state; cfMoves(A, ph); if (b.state === 'hurt') return; if (b.state === 'intro') { this.soft(A, b); return; }
+    /* it wants to be where he is: quickly between its showers, slowly while one gathers, and it stands still while it pours */
+    const pc = xfPc(), puff = b.cur === 'blow' && (b.state === 'windup' || b.state === 'blow'); if (!puff) X.side = 0; else if (!X.side) X.side = pc < (xfLo(A) + xfHi(A)) / 2 ? 1 : -1;   /* (for a gust it takes a run-up to the roomier side: right over him, wind and puddle came out of nowhere) */
+    const go = puff ? 1.6 : { pace: 1, recover: 1, windup: 0.5, feint: 0.5 }[was] || 0, dx = pc + X.side * 100 - (x0 + b.w / 2), v = this.GO[b.phase - 1] * go; b.vx = Math.abs(dx) > 5 && !P.dead ? sign(dx) * Math.min(v, Math.abs(dx) / 8) : 0; b.x = clamp(x0 + b.vx, xfLo(A) - 14, xfHi(A) - b.w + 14);
+    this.soft(A, b); arenaLampTouch(A);
+    const q = this.open(X, b).find((c) => Math.abs(c.x - b.x - b.w / 2) < this.REACH); if (!q) { if (!this.open(X, b).length) this.calm(A, b, X); return; }
+    const k0 = Math.floor(q.w * 6); q.w += (tough().soft ? 1.35 : tough().more ? 0.9 : 1) * cfEase(A) / this.WATER[b.phase - 1]; X.wet = 6; const k = Math.floor(Math.min(1, q.w) * 6);
+    if (k > k0) { AudioSys.tone(523 * Math.pow(1.122, k), 0.16, { type: 'triangle', vol: 0.12 }); part(q.x - 20 + k * 6, A.floorY - 14, { vx: 0, vy: -0.7, g: 0, life: 30, size: 2, color: '#fff3b0', glow: true }); }
+    if (q.w < 1) return; q.w = 1; SFX.gift(); sparks(q.x, A.floorY - 14, 14, ['#ff6fae', '#f6c445', '#9b7ae3', '#7be3a3']); arenaLog(A, 'bloom', { x: q.x });
+    if (this.open(X, b).length) { pop(cfX(A, q.x), A.floorY - 40, 'IN BLOOM! NOW THE NEXT ONE', 70, '#7be3a3'); return; }
+    this.calm(A, b, X);
+  },
+  calm(A, b, X) {   /* every bed of the round is in bloom: it rests */
+    X.rest = true; b.state = 'tired'; b.t = 9999; b.cur = null; b.feintAt = 0; A.marks = []; A.ring = null; A.shots = A.shots.filter((s) => s.friendly); pop(cfX(A, b.x + b.w / 2), A.floorY - 94, 'IT STOPS CRYING...', 80, '#9fe0ff'); arenaLog(A, 'tired');
+  },
+  soft(A, b) {   /* a cloud: nobody is pushed or hurt by it, and landing on it is a soft bounce */
+    if (P.dead || !(P.vy > 0) || !overlap(P, b) || (P.prevBottom || 0) > b.y + 8) return; P.vy = -4.6; P.y = b.y - P.h; P.cuttable = false; if (b.hintT <= 0) { b.hintT = 100; pop(cfX(A, b.x + b.w / 2), b.y - 14, 'SQUISH! CLOUDS ARE SOFT', 60, '#9fe0ff'); SFX.click(); }
+  },
+  back(A, cx) {
+    const X = A.xf, b = A.boss, cols = ['#ff6fae', '#f6c445', '#9b7ae3', '#ff8a5c'];
+    for (const q of X.beds) {
+      if (q.r > (X.phase || 1)) continue; const x = Math.round(q.x - cx), y = A.floorY, now = A.state === 'fight' && q.r === b.phase && q.w < 1; if (x < -40 || x > W + 40) continue; const R = cfR(x, y, 1);
+      if (now) glowDisc(x, y - 8, 30, 'rgba(255,240,170,.5)', 0.35 + Math.abs(Math.sin(frame / 14)) * 0.35);
+      R('#1b1220', -23, -8, 47, 8); R('#a8643a', -22, -7, 45, 7); R('#c98350', -22, -7, 45, 1); for (const e of [-12, 0, 12]) R('#7f4526', e, -6, 1, 6); R(q.w > 0.05 ? '#4a3222' : '#b89468', -20, -9, 41, 2);
+      for (let k = 0; k < 7; k++) {   /* seven flowers: brown and hanging, then one after another green, tall and open */
+        const g = clamp(q.up * 7 - k, 0, 1), fx = -18 + k * 6, h = Math.round(5 + g * (9 + (k * 5) % 4)), sway = g > 0.9 ? Math.round(Math.sin(frame / 18 + k)) : 0;
+        if (g < 0.15) { R('#1b1220', fx - 1, -15, 6, 6); R('#8a7448', fx, -14, 1, 6); R('#8a7448', fx + 1, -14, 2, 1); R('#c9a86a', fx + 2, -13, 2, 3); continue; }
+        R('#1b1220', fx - 1, -8 - h, 3, h); R('#4fc060', fx, -8 - h, 1, h); if (h > 9) R('#4fc060', fx + 1, -12, 2, 1); if (g > 0.6) { const c = cols[(k + q.r) % 4]; R('#1b1220', fx - 3 + sway, -12 - h, 7, 6); R(c, fx - 2 + sway, -11 - h, 5, 4); R('#fff3b0', fx + sway, -10 - h, 1, 2); }
+      }
+    }
+    /* its rain falls all the way down now, and splashes on what it waters */
+    if (A.state === 'fight' && b.state !== 'hurt' && b.state !== 'tired' && b.state !== 'wait') { const x = Math.round(b.x + b.w / 2 - cx), top = Math.round(b.y + b.h); ctx.fillStyle = X.wet > 0 ? 'rgba(150,215,255,.9)' : 'rgba(130,200,255,.5)'; for (let k = 0; k < (X.wet > 0 ? 16 : 8); k++) { const d = (frame * 3 + k * 23) % (A.floorY - top); ctx.fillRect(x - 25 + (k * 17) % 51, top + d, 1, X.wet > 0 ? 6 : 4); } if (X.wet > 0) for (let k = 0; k < 4; k++) ctx.fillRect(x - 22 + ((k * 13 + frame * 2) % 45), A.floorY - 11 - (frame + k) % 3, 2, 1); }
+  },
+  front() {},
+  tells(A, cx) {
+    const X = A.xf, b = A.boss; if (A.state !== 'fight' || P.dead || b.state === 'hurt' || b.state === 'intro') return; if (b.state === 'tired') { const l = A.lamps[b.max - b.hp]; if (l) xfArrow(l.x - cx, A.floorY - 34, 'SUN LAMP'); return; }   /* (over the arena's own arrow, on a plate: the white sails swallowed the word) */
+    const pc = xfPc(), l = this.open(X, b).sort((p, q) => Math.abs(p.x - pc) - Math.abs(q.x - pc)), q = l[0]; if (!q) return;
+    const d = Math.abs(q.x - b.x - b.w / 2), here = Math.abs(q.x - pc) < 40; if (d < this.REACH) { if (!here) xfArrow(q.x - cx, A.floorY - 26, 'COME BACK', '#9fe0ff'); return; }
+    xfArrow(q.x - cx, A.floorY - 26, here ? 'WAIT FOR IT...' : 'DRY FLOWERS', here ? '#9fe0ff' : null);
+  },
+  bot(A) {
+    const X = A.xf, b = A.boss, pc = xfPc(), lo = xfLo(A), hi = xfHi(A); if (b.state === 'hurt' || b.state === 'intro') return { dir: 0 };
+    let to = pc, jump = false; if (b.state === 'tired') { const l = A.lamps[b.max - b.hp]; if (l) to = l.x; } else { const q = this.open(X, b).sort((p, c) => Math.abs(p.x - pc) - Math.abs(c.x - pc))[0]; if (q) to = q.x; }
+    /* the dry places, the nearest to where he wants to stand */
+    const bad = A.marks.map((m) => ({ x: m.x, r: m.lane ? m.lane + 10 : m.bolt ? 24 : 25 })).concat(A.shots.filter((s) => !s.roll && !s.friendly && s.tx != null).map((s) => ({ x: s.tx, r: 25 }))), ok = (x) => !bad.some((m) => Math.abs(m.x - x) < m.r);
+    if (bad.length && (!ok(pc) || !ok(to) || bad.some((m) => (m.x - pc) * (m.x - to) < 0))) { let best = pc, d = 1e9; for (let x = lo + 8; x <= hi - 8; x += 4) if (ok(x)) { const e = Math.abs(x - pc) * (ok(pc) ? 1 : 3) + Math.abs(x - to) * 0.3 + bad.filter((m) => (m.x - pc) * (m.x - x) < 0).length * 60; if (e < d) { d = e; best = x; } } to = best; }
+    if (cfComing(A, 10)) jump = true; return { dir: Math.abs(to - pc) > 4 ? sign(to - pc) : 0, jump: jump };
+  },
+  info: (X) => ({ beds: X.beds.map((q) => ({ x: q.x, r: q.r, w: Math.round(q.w * 100) / 100 })), wet: X.wet > 0, rest: X.rest })
+};
+Object.assign(ARENA_KINDS.drizzle, {
+  xf: 'garden', soon: 'FIRST THE DRY FLOWERS!',
+  hint: 'Drizzle follows you. Lead its rain to the <b>DRY FLOWERS!</b>',
+  next: ['🌈 <b>ONE LAMP ON!</b> ', '🌈 <b>TWO LAMPS ON!</b> '],
+  smarter: ['Big <b>GUSTS</b> push you now. Grab the umbrella!', '<b>LIGHTNING!</b> Step off the spots that flash!'],
+  phases: [
+    { walk: 0.6, windup: 50, rest: 40, tired: 38, pattern: ['lanes', 'rain', 'lanes'], n: 3, lanes: 2, speed: 1.2 },
+    { walk: 0.8, windup: 40, rest: 34, tired: 36, pattern: ['blow', 'lanes', 'rain', 'blow', 'lanes', 'rain', 'lanes'], n: 4, lanes: 3, speed: 1.4, feint: true, umbrella: true },
+    { walk: 1.0, windup: 36, rest: 28, tired: 32, pattern: ['bolt', 'lanes', 'blow', 'bolt', 'rain', 'lanes', 'bolt', 'blow'], n: 4, lanes: 3, bolts: 3, speed: 1.6, feint: true, predict: true }
   ]
 });
 /* THE CASTLES OF WORLDS 1 TO 7: end */

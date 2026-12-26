@@ -270,7 +270,7 @@ test.describe('World 6 · the bosses load, and they are a step up from World 5',
      Bronco's count on purpose: every hit the bot takes from Bronco is a row of firework shadows clamped onto one spot
      against the right gate where it stands (or a hit while he turns his charge there) — a World 5 trap the World 6
      bosses don't have (rowFit). (2026-12-25: the new castle fights are read so well by the bot that it is hardly ever hit;
-     how hard Robo-Rex is is measured with a DREAMER: the same bot, whose hands rest 0.4 s in every 1.5 s, as a child's do.) "Harder than Bronco" is the numbers test above (shorter tells, rests and naps,
+     how hard Robo-Rex is is measured with a DREAMER: the same bot, whose hands rest 0.4 s in every 1.6 s, as a child's do.) "Harder than Bronco" is the numbers test above (shorter tells, rests and naps,
      longer patterns). The entries only step forward from the flag: 6-fort's flag stands one tile past a 5-wide gap,
      so qa7's "16 px further back" entry would start Kinan over the pit */
   test('bot hits over eight entries: never a lost fight against the magpie flock or Robo-Rex, and Robo-Rex still lands hits', async ({ page }) => {
@@ -297,14 +297,14 @@ test.describe('World 6 · the bosses load, and they are a step up from World 5',
       }, { id, ENTRIES });
     }
     const dream = await page.evaluate((ENTRIES) => {
-      const k = (window as unknown as Win).__k11 as Dev & { storyStop: () => void }; let hits = 0, deaths = 0, open = true;
+      const k = (window as unknown as Win).__k11 as Dev & { storyStop: () => void }; let hits = 0, deaths = 0, open = true, e = 0;
       for (const [dx, wait] of ENTRIES) {
         k.playLevel('6-castle'); k.clearFoes(); k.storyStop(); let a = k.arenaInfo()!; k.place(a.cp.x - 6 + dx, a.floorY - 18); k.step(20 + wait); a = k.arenaInfo()!; let last = a.hp, f = 0;
-        for (; f < 20000 && a.state !== 'open'; f++) { if (f % 90 >= 66 && a.state === 'fight') { k.step(1, { left: false, right: false, jump: false }); a = k.arenaInfo()!; } else a = k.arenaBot(1); if (a.hp < last) hits++; last = a.hp; }
-        deaths += a.deaths; open = open && a.state === 'open';
+        for (; f < 20000 && a.state !== 'open'; f++) { if ((f + e * 11) % 97 >= 73 && a.state === 'fight') { k.step(1, { left: false, right: false, jump: false }); a = k.arenaInfo()!; } else a = k.arenaBot(1); if (a.hp < last) hits++; last = a.hp; }
+        deaths += a.deaths; open = open && a.state === 'open'; e++;
       }
       return { hits, deaths, open };
-    }, ENTRIES.slice(0, 4));
+    }, ENTRIES);
     const total = (id: string): number => res[id].hits.reduce((s, n) => s + n, 0);
     console.log('W6 dreamer at Robo-Rex: ' + JSON.stringify(dream));
     console.log('W6 boss order (bot hits over 8 entries): ' + Object.entries(res).map(([id, r]) => `${id} ${total(id)} [${r.hits.join(' ')}]`).join(' · '));

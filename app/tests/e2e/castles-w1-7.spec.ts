@@ -38,7 +38,8 @@ const CASTLES: { id: string; own: string; sec: [number, number] }[] = [
   { id: '3-castle', own: 'signs', sec: [36, 80] },
   { id: '4-castle', own: 'plates', sec: [38, 90] },
   { id: '5-castle', own: 'rodeo', sec: [36, 90] },
-  { id: '6-castle', own: 'bones', sec: [38, 90] }
+  { id: '6-castle', own: 'bones', sec: [38, 90] },
+  { id: '7-castle', own: 'garden', sec: [38, 90] }
 ];
 
 for (const c of CASTLES) {
@@ -157,4 +158,17 @@ test('6-castle: a thrown bone makes him forget everything and fetch it; only whi
     a = w.until((q: Any) => q.boss.phase === 3 && q.boss.state === 'pace'); out.last = a.boss.phase; k.step(4, {}); still(); b.x = mid - 160; w.quiet(2000); k.place(mid + 110, A.floorY - 18); bone(mid + 60); for (let i = 0; i < 600 && k.arenaInfo().xf.baby !== 'go'; i++) k.step(1, {}); out.baby = k.arenaInfo().xf.baby; const hp = k.arenaInfo().hp; for (let i = 0; i < 300 && !X.got; i++) { const d = X.baby ? X.baby.f.x - k.arenaInfo().px : 0; w.key({ left: d < 0, right: d > 0 }); } out.back = { got: X.got, lost: hp - k.arenaInfo().hp }; return out; });
   const say = JSON.stringify(r); expect(r.head, say).toEqual({ n: 0, phase: 1, hearts: 3 }); expect(r.got, say).toBe(true); expect(r.fetch, say).toBe('fetch'); expect(r.gnaw, say).toBe('gnaw'); expect(r.one, say).toBe(1);
   expect(r.late, say).toEqual({ n: 1, bone: null, hearts: 3 }); expect(r.next, say).toBe(true); expect(r.last, say).toBe(3); expect(r.baby, say).toBe('go'); expect(r.back, say).toEqual({ got: true, lost: 0 });
+});
+
+test('7-castle: Drizzle comes after Kinan wherever he goes; its rain makes the dry flowers stand up, only then it rests and the sun lamp can be switched on', async ({ page }) => {
+  test.setTimeout(60_000); await open(page);
+  const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, out: Any = {}; w.begin('7-castle'); const A = k.petWorld().L.arena, X = A.xf, b = A.boss, bed = X.beds[0], lamp = A.lamps[0], mid = () => b.x + b.w / 2, stand = (x: number, n: number) => { k.place(x - 5, A.floorY - 18); w.quiet(n + 50); k.step(n, {}); };
+    /* the lamp says no before the flowers stand; far from the bed nothing grows */
+    A.shots.length = 0; A.marks = []; b.state = 'pace'; stand(lamp.x, 5); out.early = { lit: lamp.lit, phase: b.phase }; stand((A.gateR - 3) * 16, 240); out.far = { near: Math.abs(mid() - (A.gateR - 3) * 16) < 40, w: bed.w };
+    /* he goes to the bed, the cloud comes along, and it rains on the flowers */
+    const x0 = mid(); stand(bed.x, 60); out.comes = mid() < x0 - 20; stand(bed.x, 330); out.wet = bed.w > 0.3; const half = bed.w; stand((A.gateR - 3) * 16, 200); const kept = bed.w; out.kept = kept >= half && kept < 1;
+    stand(bed.x, 5); for (let i = 0; i < 1500 && b.state !== 'tired'; i++) { if (b.state !== 'pace') { b.state = 'pace'; b.t = 200; A.marks = []; } k.step(1, {}); } out.rest = { st: b.state, w: bed.w, hearts: k.arenaInfo().hp }; k.step(600, {}); out.waits = b.state;   /* the lamp waits as long as he likes */
+    for (let i = 0; i < 300 && !lamp.lit; i++) { const d = lamp.x - k.arenaInfo().px - 5; w.key({ left: d < 0, right: d > 0 }); } out.lit = { lit: lamp.lit, phase: b.phase, beds: X.beds.map((q: Any) => q.w) }; return out; });
+  const say = JSON.stringify(r); expect(r.early, say).toEqual({ lit: false, phase: 1 }); expect(r.far, say).toEqual({ near: true, w: 0 }); expect(r.comes, say).toBe(true); expect(r.wet, say).toBe(true); expect(r.kept, say).toBe(true);
+  expect(r.rest, say).toEqual({ st: 'tired', w: 1, hearts: 3 }); expect(r.waits, say).toBe('tired'); expect(r.lit, say).toEqual({ lit: true, phase: 2, beds: [1, 0, 0, 0, 0] });
 });
