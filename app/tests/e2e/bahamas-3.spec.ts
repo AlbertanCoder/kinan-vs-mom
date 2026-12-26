@@ -7,7 +7,7 @@ test.setTimeout(240_000);
 
 for (const look of [1, 0]) test(`12-3 from start to finish (look ${look})`, async ({ page }) => {
   const errors = await openSea(page, '12-3', look), r = await playRoute(page, 'bahamas-3.route.js');
-  clean(r, errors); expect(r.ret).toMatchObject({ tanks: [4, 4], gates: [true, true, true], boat: 'moor', lost: 0 }); expect((r.ret as { met: number }).met).toBeGreaterThanOrEqual(8); expect(r.secs, 'seconds, the robot').toBeLessThan(300);
+  clean(r, errors); expect(r.ret).toMatchObject({ tanks: [4, 4], gates: [true, true, true], boat: 'moor', lost: 0 }); expect((r.ret as { met: number }).met, 'he has said good morning to all nine').toBe(9); expect(r.secs, 'seconds, the robot').toBeLessThan(300);
 });
 
 test('12-3: every secret can be reached: Desmond’s lunch place, what Pancake smells, the basket', async ({ page }) => {
