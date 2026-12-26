@@ -59,6 +59,13 @@ describe('the new look of Worlds 1 to 15 (looks/)', () => {
     expect((list as RegExpExecArray)[1].match(/[a-z]+\d*/g)).toEqual(FILES);
   });
 
+  it('every map of the new look (looks/maps/) is fetched by the game, kept offline, and only paints', () => {
+    const files = readdirSync(join(ROOT, 'looks', 'maps')).map((f) => f.replace(/\.js$/, '')).sort(), names = (t: string | undefined) => (t ?? '').match(/[\dx][\d.]*/g)?.sort();
+    expect(names(/const MAP_LOOKS = \[([^\]]+)\]/.exec(readFileSync(join(ROOT, 'index.html'), 'utf8'))?.[1])).toEqual(files);
+    expect(names(/\.concat\(\[([^\]]+)\]\.map\(\(n\) => 'maps\/' \+ n\)\)/.exec(readFileSync(join(ROOT, 'sw.js'), 'utf8'))?.[1])).toEqual(files);
+    for (const f of files) expect(readFileSync(join(ROOT, 'looks', 'maps', `${f}.js`), 'utf8'), f).not.toMatch(/localStorage|sessionStorage|indexedDB|fetch\(|XMLHttp|WebSocket|sendBeacon|https?:\/\/|eval\(|new Function|import\(|importScripts|Math\.random|innerHTML|KinanLevels/);
+  });
+
   for (const w of NUMS) it(`World ${w}: the pictures fit and can be painted, also with LITE effects and on a tall phone`, () => {
     const bad: string[] = [];
     for (const d of levelsCtx.list.filter((q) => q.world === w)) {

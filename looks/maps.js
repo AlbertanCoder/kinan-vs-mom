@@ -61,13 +61,15 @@
     dirt: ['#a8714a', '#c78f5e', '#865738', '#5a3a2e'], mud: ['#76513f', '#93684e', '#5c3e34', '#3f2b2a'], gravel: ['#8f8ba0', '#aeaabb', '#726e86', '#4d4a63'], paved: ['#8b84a8', '#a9a2c2', '#6e678c', '#4a4468'],
     badlands: ['#bf6a48', '#e0905c', '#95503c', '#62342f'], candy: ['#d98ab4', '#f6b4d2', '#b56a98', '#7a3e6a'], metal: ['#7c86a6', '#a0abc6', '#5f6888', '#3d4463'],
     pink: ['#a84d86', '#cf6da0', '#81386e', '#582654'], purple: ['#6f5ab4', '#917cd4', '#523f8e', '#392b68'], orange: ['#c36d42', '#e58d52', '#994e36', '#6a332e'], blossom: ['#c97aa2', '#eba3c2', '#a45c88', '#6e3a62'], meadow: ['#5d9a4e', '#84bd5e', '#457c48', '#2b5540'],
-    teal: ['#2f8a8a', '#48aca6', '#226c72', '#184a58'], brick: ['#a8574a', '#c97560', '#86433e', '#59302f'], night: ['#4b4a8c', '#6563ac', '#38376e', '#26254f']
+    teal: ['#2f8a8a', '#48aca6', '#226c72', '#184a58'], brick: ['#a8574a', '#c97560', '#86433e', '#59302f'], night: ['#4b4a8c', '#6563ac', '#38376e', '#26254f'],
+    /* the winter evening of the Christmas worlds */
+    x_snow: ['#6f80d0', '#95a8ee', '#5768b2', '#3c4890'], x_town: ['#7f86d6', '#a9b0f4', '#636ab6', '#424892'], x_ice: ['#5a9fe0', '#8ccaf8', '#427fc0', '#2f5c98'], x_rock: ['#5f66a8', '#8088cc', '#4a4f8a', '#33376a']
   };
   const FLAT = { paved: 1, candy: 1, metal: 1, baseplate: 1, glitch: 1 };
   const SEA = {   /* six sheets of paper, from the beach to the deep */
     blue: ['#4f9cc0', '#357aa8', '#295c92', '#20447a', '#1a3264', '#161f52'], dusk: ['#7fa8cc', '#5880b6', '#45629f', '#374886', '#2c346c', '#232253'], teal: ['#6fd0c4', '#3fa9b0', '#2b8098', '#22607f', '#1c4566', '#17304f'],
     royal: ['#74a8dc', '#4f82c4', '#3c63a8', '#304a8c', '#28366f', '#202556'], lego: ['#4a86ea', '#356ed8', '#2a5bc4', '#214aa8', '#1b3b8c', '#162e70'], muskeg: ['#5a94a4', '#3f7488', '#325c74', '#294a62', '#223a52', '#1c2c44'],
-    chasm: ['#8a4a30', '#6b3626', '#52291f', '#3e1f1b', '#2e1717', '#201014'], space: ['#5a3f9c', '#43307f', '#322565', '#251b4e', '#1a133a', '#120d2a'], ice: ['#9fd0ec', '#74aedb', '#5488c2', '#4068a6', '#314d88', '#263870']
+    chasm: ['#8a4a30', '#6b3626', '#52291f', '#3e1f1b', '#2e1717', '#201014'], space: ['#5a3f9c', '#43307f', '#322565', '#251b4e', '#1a133a', '#120d2a'], night: ['#6fa4e6', '#4a7ecc', '#3963ae', '#2c4b90', '#223872', '#1a2858'], ice: ['#9fd0ec', '#74aedb', '#5488c2', '#4068a6', '#314d88', '#263870']
   };
   SEA.dark = SEA.blue; SEA.void = SEA.space;
   const MOOD = {   /* world: [sea, what day-coloured landmarks are multiplied with, lamps] */
@@ -75,6 +77,7 @@
     6: ['teal', [1, 0.88, 0.86], '255,176,96'], 6.5: ['blue', [0.94, 0.87, 0.94], '255,190,110'], 7: ['teal', [0.82, 0.88, 1], '255,206,140'], 8: ['royal', [0.86, 0.84, 1], '255,200,120'], 9: ['blue', [0.98, 0.86, 0.9], '255,190,104'],
     9.5: ['royal', [0.88, 0.86, 1], '255,196,110'], 10: ['ice', [0.86, 0.88, 1], '255,206,140'], 11: ['space', [0.95, 0.9, 1], '150,230,255'], 13: ['dusk', [0.94, 0.86, 0.98], '255,170,130'], 14: ['teal', [1, 0.88, 0.9], '255,186,90'], 15: ['royal', [0.9, 0.88, 1], '255,212,130']
   };
+  for (const n of [1, 2, 3, 4]) MOOD['x' + n] = ['night', [0.74, 0.76, 1], '255,184,100'];
   const mood = (w) => (w.mood ? [w.mood.sea || 'blue', w.mood.mul || [0.9, 0.86, 1], w.mood.lamp || '255,196,110'] : MOOD[w.key || w.n] || MOOD[1]);
 
   /* ================= THE OLD LANDMARKS, drawn in broad daylight, stand in this evening too: every colour they use goes through tone() ================= */
@@ -118,13 +121,15 @@
   function ground(w, D) {
     const [sea, mul] = mood(w); MUL = mul; TONE = {}; for (const k in OWN) delete OWN[k]; tinting = false; WN = w.key || w.n; w.smokes = []; w.sea = sea;
     const W = w.WW, H = w.WH, N = W * H, M = w.M, m = new Uint8Array(N), P32 = new Uint32Array(D.buffer); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) m[y * W + x] = M(x, y) ? 1 : 0;
-    const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? (w.coast ? 0 : 1) : m[y * W + x]), out = far(m, W, H, 1), ins = far(m, W, H, 0), so = soft(out, W, H), space = sea === 'space';
+    const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? (w.coast ? 0 : m[clamp(y, 0, H - 1) * W + clamp(x, 0, W - 1)]) : m[y * W + x]), out = far(m, W, H, 1), ins = far(m, W, H, 0), so = soft(out, W, H), space = sea === 'space';
     /* which paper lies where: the first zone in a world's list is the top sheet. No ruler-straight borders between fields and woods */
     const names = [w.ground], idx = { [w.ground]: 0 }; for (const z of (w.zones || []).slice().reverse()) if (idx[z.k] === undefined) { idx[z.k] = names.length; names.push(z.k); }
     const Z0 = new Uint8Array(N), Z = new Uint8Array(N); for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (m[i]) { const z = w.zone(x, y); if (idx[z] === undefined) { idx[z] = names.length; names.push(z); } Z0[i] = idx[z]; }
     const C = names.map(crayons), free = names.map((z) => !!LAND[z] && z !== 'paved'), JX = hills(W, H, (X, Y) => (nz(X, Y + 300, 19) - 0.5) * 26), JY = hills(W, H, (X, Y) => (nz(X + 700, Y, 19) - 0.5) * 26);
     for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { if (!m[i]) continue; let z = Z0[i]; if (free[z]) { const j = clamp(Math.round(y + JY(x, y)), 0, H - 1) * W + clamp(Math.round(x + JX(x, y)), 0, W - 1); if (m[j] && free[Z0[j]]) z = Z0[j]; } Z[i] = z; }
     const HN = hills(W, H, (X, Y) => nz(X, Y * 1.3, 104) * 0.86 + nz(X + 400, Y + 90, 38) * 0.14), lv = (x, y) => { const n = HN(x, y); return n < 0.3 ? 0 : n < 0.52 ? 1 : n < 0.72 ? 2 : 3; }, LV = new Uint8Array(N); for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (m[i] && !C[Z[i]].flat) LV[i] = lv(x, y);
+    /* how high the bank over this water is: a pond or a canal gets a low one, or there would be no water left to see */
+    const CH = new Uint8Array(N); for (let x = 0; x < W; x++) for (let y = 0; y < H;) { if (m[y * W + x]) { y++; continue; } let e = y; while (e < H && !m[e * W + x]) e++; const c = y === 0 || e === H ? CL : Math.min(CL, Math.max(2, Math.round((e - y) * 0.32))); for (let q = y; q < e; q++) CH[q * W + x] = c; y = e; }
     const oo = pack(O), S = SEA[sea], sTop = S.map(pack), sSh = S.map((c) => pack(dim(c, 0.38))), sEd = S.map((c) => pack(mix(c, space ? '#e0b8ff' : '#bfe6ff', 0.34))), sWv = S.map((c) => pack(mix(c, space ? '#c09cf0' : '#86b8ea', 0.2))), sLt = S.map((c) => pack(mix(c, '#ffffff', 0.06))), sDk = S.map((c) => pack(dim(c, 0.2)));
     const B = new Uint8Array(N); for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (!m[i]) { const d = so(x, y) + Math.sin(x / 19 + y / 27) * 3 + Math.sin(x / 7 - y / 11) * 1.4 - 3; B[i] = d < 8 ? 0 : d < 17 ? 1 : d < 31 ? 2 : d < 50 ? 3 : d < 76 ? 4 : 5; }
     const cl = names.map((z, i) => { const q = C[i].q, L = [oo]; for (let k = 1; k <= CL; k++) L.push(pack(k <= 1 ? O : k <= 5 ? (k === 2 ? mix(q[2], '#ffffff', 0.12) : q[2]) : k === 6 ? O : k <= 10 ? (k === 7 ? mix(q[3], '#ffffff', 0.1) : q[3]) : k === 11 ? O : mix(q[3], '#0b0f34', 0.55))); return L; }), clSp = names.map((z, i) => pack(mix(C[i].q[2], C[i].q[0], 0.5)));
@@ -150,8 +155,8 @@
         if (names[z] === 'paved') { const r = Math.floor(y / 8), a = x + (r & 1) * 6; if (a % 12 === 0 || y % 8 === 0) { P32[i] = L[6]; continue; } }
         let t = u < 1.5 ? 1 : 0; if (n2 > 0.92) t = 1; if (n2 < 0.08) t = 2; if (u > 3.4 && n2 < 0.3) t = 6; P32[i] = L[t]; continue;
       }
-      let d = 0; for (let k = 1; k <= CL; k++) if (at(x, y - k)) { d = k; break; }
-      if (d) { const z = y >= d ? Z[i - d * W] : 0; P32[i] = d > 1 && d < 6 && n > 0.8 ? clSp[z] : cl[z][d]; continue; }
+      let d = 0; for (let k = 1; k <= CH[i]; k++) if (at(x, y - k)) { d = k; break; }
+      if (d) { const z = y >= d ? Z[i - d * W] : 0, q = CH[i] === CL ? d : Math.min(CL, Math.max(1, Math.round(d * CL / CH[i]))); P32[i] = q > 1 && q < 6 && n > 0.8 ? clSp[z] : cl[z][q]; continue; }
       const b = B[i], a1 = y > 1 ? B[i - W * 2] : b, a2 = x > 1 ? B[i - 2] : b;
       if ((a1 < b && !m[i - W * 2]) || (a2 < b && !m[i - 2])) P32[i] = sSh[b]; else if ((y < H - 1 && !m[i + W] && B[i + W] > b) || (x < W - 1 && !m[i + 1] && B[i + 1] > b)) P32[i] = sEd[b];
       else if (space) { const s = hash(x >> 1, y >> 1); P32[i] = s > 0.9985 ? 0xffffffff : n > 0.9975 ? 0xffff8c9a : n > 0.93 ? sLt[b] : sTop[b]; }
@@ -159,7 +164,7 @@
     }
     /* the surf: three pictures of a broken white line round every beach */
     if (!space) {
-      const q = [0, 1, 2].map(() => canvas(W, H)), J = q.map((e) => e.createImageData(W, H)), J32 = J.map((e) => new Uint32Array(e.data.buffer)), solid = (x, y) => { for (let k = 0; k <= CL; k++) if (at(x, y - k)) return true; return false; }, c1 = (190 << 24 | 255 << 16 | 240 << 8 | 214) >>> 0, c2 = (110 << 24 | 255 << 16 | 240 << 8 | 214) >>> 0;
+      const q = [0, 1, 2].map(() => canvas(W, H)), J = q.map((e) => e.createImageData(W, H)), J32 = J.map((e) => new Uint32Array(e.data.buffer)), solid = (x, y) => { for (let k = 0, h = CH[y * W + x]; k <= h; k++) if (at(x, y - k)) return true; return false; }, c1 = (190 << 24 | 255 << 16 | 240 << 8 | 214) >>> 0, c2 = (110 << 24 | 255 << 16 | 240 << 8 | 214) >>> 0;
       const Q = new Uint8Array(N); for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) Q[i] = m[i] ? 1 : out[i] < 60 && solid(x, y) ? 1 : 0;
       for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) { const i = y * W + x; if (Q[i] || out[i] > 60) continue; const r = Q[i - W] || Q[i - 1] || Q[i + 1] || Q[i + W] ? 1 : Q[i - 2 * W] || Q[i - 2] || Q[i + 2] || Q[i + 2 * W] ? 2 : Q[i - 3 * W] || Q[i - 3] || Q[i + 3] || Q[i + 3 * W] ? 3 : 0; if (!r || r === 2) continue; const s = x * 0.8 + y * 1.3 + Math.sin(x / 9) * 3; for (let k = 0; k < 3; k++) { const u = (s + k * 6 + 18) % 18; if (r === 1 ? u < 11 : u > 8 && u < 13) J32[k][i] = r === 1 ? c1 : c2; } }
       q.forEach((e, k) => e.putImageData(J[k], 0, 0)); surf = q.map((e) => e.canvas);
@@ -172,9 +177,9 @@
     for (let i = 0; i < n; i++) {
       const x = Math.round(hash(i, 301) * W), y = Math.round(hash(i, 302) * H), j = y * W + x; if (x < 4 || y < 4 || x > W - 5 || y > H - 5 || !m[j] || ins[j] < 27) continue; const z = names[Z[j]], q = LAND[z]; if (!q || FLAT[z] || keep.some(([a, b, r]) => (a - x) * (a - x) + (b - y) * (b - y) < Math.min(r, 20) * Math.min(r, 20) * 0.5)) continue;
       const c = [lit(q[1], 0.25), q[2]], k = hash(i, 303);
-      if (k < 0.55) { if (z === 'snow' || z === 'sand' || z === 'badlands' || z === 'rock') { px(c[1], x - 3, y, 7, 1); px(c[0], x - 2, y - 1, 5, 1); } else { px(c[1], x - 2, y, 5, 1); px(c[0], x - 2, y - 2, 1, 2); px(c[0], x, y - 3, 1, 3); px(c[0], x + 2, y - 2, 1, 2); } }
-      else if (k < 0.72) { px(c[1], x - 2, y, 5, 2); px(z === 'snow' ? '#eef4ff' : '#a8a4c0', x - 1, y - 1, 3, 2); px('#d8d4ec', x, y - 1, 1, 1); }
-      else if (z !== 'snow' && z !== 'badlands') { px(c[1], x - 1, y + 1, 3, 1); px(['#ffd24a', '#ff9ab8', '#a8d8ff', '#fff4e0'][i & 3], x - 1, y - 1, 3, 1); px(['#ffd24a', '#ff9ab8', '#a8d8ff', '#fff4e0'][i & 3], x, y - 2, 1, 3); px('#fff6c4', x, y - 1, 1, 1); }
+      if (k < 0.55) { if (/^x_|^(snow|sand|badlands|rock)$/.test(z)) { px(c[1], x - 3, y, 7, 1); px(c[0], x - 2, y - 1, 5, 1); } else { px(c[1], x - 2, y, 5, 1); px(c[0], x - 2, y - 2, 1, 2); px(c[0], x, y - 3, 1, 3); px(c[0], x + 2, y - 2, 1, 2); } }
+      else if (k < 0.72) { px(c[1], x - 2, y, 5, 2); px(/^x_|snow/.test(z) ? '#eef4ff' : '#a8a4c0', x - 1, y - 1, 3, 2); px('#d8d4ec', x, y - 1, 1, 1); }
+      else if (!/^x_|^(snow|badlands)$/.test(z)) { px(c[1], x - 1, y + 1, 3, 1); px(['#ffd24a', '#ff9ab8', '#a8d8ff', '#fff4e0'][i & 3], x - 1, y - 1, 3, 1); px(['#ffd24a', '#ff9ab8', '#a8d8ff', '#fff4e0'][i & 3], x, y - 2, 1, 3); px('#fff6c4', x, y - 1, 1, 1); }
     }
   }
 
@@ -277,11 +282,23 @@
     const dark = canvas(W, H); dark.drawImage(sheet.canvas, 0, 0); dark.globalCompositeOperation = 'source-in'; dark.fillStyle = '#08082a'; dark.fillRect(0, 0, W, H);
     G.save(); G.globalAlpha = 0.075; for (let k = 2; k <= 9; k++) G.drawImage(dark.canvas, -k, Math.round(k * 0.45)); G.globalAlpha = 0.6; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) G.drawImage(dark.canvas, a, b); G.restore();
     G.drawImage(sheet.canvas, 0, 0); G.save(); G.globalCompositeOperation = 'lighter'; G.globalAlpha = 0.8; G.drawImage(L.canvas, 0, 0); G.restore();
+    if (window.KV_MAPCHECK) check(w, D, W, H);
     /* bulbs that stand behind something stay dark */
     const hid = ([a, b]) => { const i = (b * W + a) * 4 + 3; return a < 0 || b < 0 || a >= W || b >= H || D[i] > 0; }; for (const q of bulbs || []) q.pts = q.hide ? q.pts : q.pts.map((p) => (hid(p) ? null : p));
     w.kv = { surf, bulbs, W, H }; surf = bulbs = null; sheet = null; w.paper = null; traffic(w);
   }
   function over(w, c, name) { const old = !NEW.has(name) && !/^m\d*_/.test(name), W = c.width, H = c.height, G = c.getContext('2d'), I = G.getImageData(0, 0, W, H), D = I.data; const t = {}; if (old) for (let i = 0; i < D.length; i += 4) { if (D[i + 3] < 200) continue; const k = D[i] << 16 | D[i + 1] << 8 | D[i + 2], q = t[k] || (t[k] = rgb(tone('#' + k.toString(16).padStart(6, '0')))); D[i] = q[0]; D[i + 1] = q[1]; D[i + 2] = q[2]; } windows(D, W, H, () => {}); G.putImageData(I, 0, 0); }
+
+  /* tools/map-check.cjs: what stands on the trail, on a stop, on a road, on a railway or in the water, and which names run off the map */
+  function check(w, D, W, H) {
+    const out = [], over = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < W && y < H && D[(y * W + x) * 4 + 3] > 0; }, box = (x, y) => (w.bridgeBoxes || []).some(([a, b, c, d]) => x >= a - 2 && x <= c + 2 && y >= b - 2 && y <= d + 2);
+    const all = (w.props || []).concat(w.overProps || []), who = (x, y) => all.filter((p) => typeof p[1] === 'number' && Math.abs(p[1] + (NEW.has(p[0]) ? 0 : 12) - x) < 60 && p[2] > y - 6 && p[2] - y < 90).sort((a, b) => Math.hypot(a[1] - x, a[2] - y) - Math.hypot(b[1] - x, b[2] - y)).slice(0, 2).map((p) => p[0] === 'label' ? 'label ' + p[3] : p[0] + ' ' + p[1] + ',' + p[2]).join(' | ');
+    const run = (kind, r, least) => { let q = []; const end = () => { if (q.length >= least) { const m = q[q.length >> 1]; out.push([kind + ' hidden', Math.round(m[0]), Math.round(m[1]), q.length + ' px', who(m[0], m[1])]); } q = []; }; walk(r, 1, (x, y) => { if (over(x, y) && !box(x, y)) q.push([x, y]); else end(); }); end(); };
+    w.E.forEach((e) => { if (![e.a, e.b].some((k) => typeof k === 'number' && w.stops[k].hide)) run('trail', e.geo, 7); }); (w.roads || []).forEach((r) => run('road', r, 9)); (w.rails || []).forEach((r) => run('railway', r, 12));
+    w.stops.forEach((s, i) => { let n = 0; for (let y = -4; y <= 4; y++) for (let x = -5; x <= 5; x++) if (over(s.at[0] + x, s.at[1] + y)) n++; if (n > 25 && !s.hide) out.push(['stop hidden', s.at[0], s.at[1], 'stop ' + (i + 1), who(s.at[0], s.at[1])]); if (!w.M(s.at[0], s.at[1]) && !box(s.at[0], s.at[1])) out.push(['stop in the water', s.at[0], s.at[1], 'stop ' + (i + 1), '']); });
+    for (const p of all) { if (typeof p[1] !== 'number') continue; const n = p[0], X = p[1], Y = p[2]; if (n === 'label' || n === 'm_label') { const h = K.textW(String(p[3]), 8) / 2 + 7; if (X - h < 0 || X + h > W || Y + 6 < 0 || Y + 22 > H) out.push(['name cut off', X, Y, String(p[3]), '']); continue; } if (/boat|sail|ship|ferry|bridge|span|pond|lake|pier|dock|whale|wave|buoy|water|fall|swim|quay|port|canal|torii|crane/i.test(n)) continue; const c = NEW.has(n) ? 0 : 10; if (!w.M(X + c, Y - 2) && !box(X + c, Y - 2) && w.sea !== 'space') out.push(['in the water', X, Y, n, '']); }
+    (window.KV_MAPCHECK[w.key || w.n] = out);
+  }
 
   /* ================= WHAT MOVES ================= */
   const CARS = ['#e8564a', '#ffd24a', '#5cb0f0', '#f4f0ff', '#62c88a', '#f08ac0'];
@@ -365,7 +382,7 @@
     const D = c.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H); for (let i = 0; i < m.length; i++) m[i] = D[i * 4 + 3] > 127 ? 1 : 0; return (x, y) => x >= 0 && y >= 0 && x < W && y < H && m[y * W + x] === 1;
   }
   function dress(w, key) {
-    w.key = key; if (w.was) return; const f = DEFS[key], d = Object.assign({ night: undefined, lights: undefined }, typeof f === 'function' ? f(w, K, KIT) : f), was = (w.was = { $: {} });
+    w.key = key; if (w.was) return; const f = DEFS[key], d = Object.assign({ night: undefined, lights: undefined }, /^x/.test(key) ? { shine: (w.glow || []).map(([x, y, r, c]) => [x, y, r * 1.2, 0.5, c]) } : {}, typeof f === 'function' ? f(w, K, KIT) : f), was = (w.was = { $: {} });
     for (const k in d) { if (k === 'stops') continue; was.$[k] = [k in w, w[k]]; w[k] = d[k]; }
     if (d.stops) { was.stops = w.stops.map((s) => [s.at, s.via, s.way]); d.stops.forEach((q, i) => { if (!q || !w.stops[i]) return; w.stops[i].at = q[0]; w.stops[i].via = q[1] || undefined; }); }
     w.J = w.J ? Object.assign({}, w.J) : undefined;
@@ -377,7 +394,9 @@
   function few(all, w) { w.seenAt = ++stampN; const on = all.filter((q) => q.base && q.lk).sort((a, b) => b.seenAt - a.seenAt); for (const q of on.slice(3)) { q.base = null; q.kv = null; q.overs = null; } }
   /* the wood where two worlds meet (map/engine.js, seamWood) */
   const wood = (snow) => { const one = (p) => p.c, low = canvas(19, 25); low.imageSmoothingEnabled = false; low.drawImage(leaf('green', 0).c, 0, 0, 26, 34, 0, 0, 19, 25); return { tall: snow ? [one(fir(0, 1)), one(fir(1, 1))] : [one(leaf('dark', 0)), one(leaf('green', 1)), one(fir(0, 0)), one(leaf('dark', 2)), one(fir(1, 0))], low: [snow ? one(fir(1, 1)) : low.canvas] }; };
-  const KIT = { O, px, hash, nz, rgb, mix, lit, dim, row, seg, line, cut, oval, card, word, win, tower, mount, brush, palm, home, leaf, fir, kept, put, coast, LAND, SEA, cloud, puff, pond, rail, compass, span, bulb: BULB, along: MOVE.along, pathOf, spot, wave, g, tint, prop(name, f) { K.P[name] = f; NEW.add(name); }, move(name, f) { K.A[name] = f; NEWA.add(name); } }, NEWA = new Set();
+  /* a changed copy of a world's own list: [name, x, y] takes that one out, [name, x, y, [x2, y2]] moves it, [name, x, y, {any: 'thing', put: [...]}] puts another in its place */
+  const edit = (list, changes, more) => { const out = (list || []).map((p) => p.slice()); for (const [n, x, y, to] of changes || []) { const i = out.findIndex((p) => p[0] === n && p[1] === x && p[2] === y); if (i < 0) { console.warn('[map] edit: no ' + n + ' at ' + x + ',' + y); continue; } if (!to) out.splice(i, 1); else if (Array.isArray(to)) { out[i][1] = to[0]; out[i][2] = to[1]; } else out.splice(i, 1, ...(to.put || [])); } return out.concat(more || []); };
+  const KIT = { edit, O, px, hash, nz, rgb, mix, lit, dim, row, seg, line, cut, oval, card, word, win, tower, mount, brush, palm, home, leaf, fir, kept, put, coast, LAND, SEA, cloud, puff, pond, rail, compass, span, bulb: BULB, along: MOVE.along, pathOf, spot, wave, g, tint, prop(name, f) { K.P[name] = f; NEW.add(name); }, move(name, f) { K.A[name] = f; NEWA.add(name); } }, NEWA = new Set();
   /* the engine tells which mover comes next: the old ones are toned, the new ones are not */
   const mover = (name) => { tinting = name !== null && !NEWA.has(name) && !/^m\d*_/.test(name); };
   window.KV_MAPS = { props, ground, roads, trail, more, open, close, over, air, off, few, wood, live, sky, label, dress, def, tint, tinted, mover, KIT, defs: DEFS };
