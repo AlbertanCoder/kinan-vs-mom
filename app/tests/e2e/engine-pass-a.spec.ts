@@ -391,7 +391,7 @@ test.describe('pass A · pets: one simple power each, automatic', () => {
 type Life = { hp: number; maxHp: number; falls: number; deaths: number; x: number; y: number; paused: boolean; dialog: boolean; offer: boolean; got: number; cp: boolean; toast: string };
 const LIFE = `(() => { const k = window.__k11, i = k.levelInfo(), s = k.state();
   return { hp: i.hp, maxHp: s.max, falls: i.falls, deaths: i.deaths, x: s.px, y: s.py, paused: s.paused, dialog: i.dialog, offer: i.helperOffer, got: i.got, cp: i.checkpointHit, toast: i.toast }; })()`;
-/* 1-5's gap 5 (cols 125-129, after the checkpoint at col 96): dropped over it, then the respawn settles */
+/* 1-5's last old gap (cols 126-128, after the checkpoint at col 96): dropped over it, then the respawn settles */
 const GAP5_FALL = `(() => { const k = window.__k11; k.place(127 * 16, 150); k.step(90); return null; })()`;
 /* the same fall, quick (20 frames: he is under the screen by frame ~17), so Dad's one heal can't arrive in between */
 const GAP5_QUICK = `(() => { const k = window.__k11; k.place(127 * 16, 150); k.step(20); return null; })()`;
@@ -452,12 +452,12 @@ test.describe('pass A · no lives, no game over, and Glitchy shows the way', () 
     const after = await page.evaluate(({ life }) => {
       const k = (window as unknown as { __k11: Dev }).__k11;
       const moved = k.step(30, { right: true });
-      const bridge = [125, 126, 127, 128, 129].map((c) => k.tile(c, 12));
+      const bridge = [126, 127, 128].map((c) => k.tile(c, 12));
       return { state: (0, eval)(life), moved: moved[moved.length - 1].x - moved[0].x, bridge };
     }, { life: LIFE });
     expect((after.state as Life).offer).toBe(false);
     expect(after.moved).toBeGreaterThan(10);            /* play goes on */
-    expect(after.bridge).toEqual([0, 0, 0, 0, 0]);      /* no helper platform */
+    expect(after.bridge).toEqual([0, 0, 0]);      /* no helper platform */
     expect(errors).toEqual([]);
   });
 
@@ -475,13 +475,13 @@ test.describe('pass A · no lives, no game over, and Glitchy shows the way', () 
     await expect(page.locator('#glitchyAsk')).toBeHidden();
     const r = await page.evaluate(({ life }) => {
       const k = (window as unknown as { __k11: Dev }).__k11;
-      const bridge = [125, 126, 127, 128, 129].map((c) => k.tile(c, 12));
+      const bridge = [126, 127, 128].map((c) => k.tile(c, 12));
       const guide = k.levelInfo().helper;
       const falls0 = (0, eval)(life).falls;
-      for (let i = 0; i < 20 && !k.levelInfo().cleared; i++) k.auto(60);
+      for (let i = 0; i < 40 && !k.levelInfo().cleared; i++) k.auto(60);
       return { bridge, guide, falls0, end: (0, eval)(life), cleared: k.levelInfo().cleared };
     }, { life: LIFE });
-    expect(r.bridge).toEqual([1, 1, 1, 1, 1]);          /* the safe platform over the deadly gap */
+    expect(r.bridge).toEqual([1, 1, 1]);          /* the safe platform over the deadly gap */
     expect(r.guide).not.toBeNull();                     /* Glitchy is flying the way */
     expect((r.end as Life).falls).toBe(r.falls0);       /* crossed without falling */
     expect(r.cleared).toBe(true);

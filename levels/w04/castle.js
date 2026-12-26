@@ -15,27 +15,25 @@
      the pass (a 5-pit after a 10-tile runway, a 4-pit, a heart in a
      brick shelf, the checkpoint right before the gate) · the ARENA: the
      kitchen floor, 24 tiles, framed on one screen.
-   The fight (index.html ARENA_KINDS.chenoa, 3 phases, one per stomp):
-     1 (dumb)     "Order up!": two plates thrown at where Kinan IS, then
-                  the GROUND POUND: she jumps onto a red ring (marked a
-                  second ahead) and shockwaves run out both ways (jump
-                  them); then she stops to catch her breath — STOMP!
-     2 (smarter)  FAKES (the real one starts with a STOMP); SHAD BUILDS
-                  TWO PLATFORMS ("Hang on, bud! I'm building you a
-                  platform!"): the shockwaves pass under them and her
-                  landing can't reach Kinan up there; new: a serving cart
-                  rolls along the floor (jump it)
-     3 (smartest) aims where Kinan is GOING: three plates, the ground
-                  pound, a cart, then the RUSH: she runs the length of the
-                  kitchen (jump her) and ends dizzy — stomp!
-   Harder than the Safety Foreman: shorter tells (0.93 / 0.77 / 0.63 s,
-   never under 0.6 s), shorter breaks, faster shockwaves each phase.
+   The fight (index.html "THE CASTLES OF WORLDS 1 TO 7", XF.plates, 2026-12-25;
+   before that three stomps): KICK THE PLATES BACK (the bible's own idea).
+   In the air they are hot: dodge. On the floor they spin on their rim and
+   cool: a kick, and she catches them, for she never drops one, till the
+   tower on her tray is too high.
+     1  two plates at where Kinan IS, then the GROUND POUND: she jumps
+        onto a red ring (marked a second ahead) and shockwaves run out
+        both ways (jump them)
+     2  FAKES (the real one starts with a STOMP); SHAD BUILDS TWO
+        PLATFORMS ("Hang on, bud! I'm building you a platform!"): the
+        shockwaves pass under them; a serving cart rolls along the floor
+     3  aims where Kinan is GOING, and the RUSH: she runs the length of
+        the kitchen (jump her)
+   Harder than the Safety Foreman: shorter tells (never under 0.6 s),
+   shorter breaks, faster shockwaves each round.
    Befriended: "Okay, fine. You survived a dinner rush. That's huge." ·
    "Come here, little bro." · "Somebody has to keep you out of trouble.
    Grab a tray and keep up." — a proud hug, and she joins the team.
    Beating her opens World 4's exit on the map: the bus to Calgary.
-   Not built: bouncing a plate back at her (the plates bounce on the
-   floor, but Kinan can't hit them back yet).
    Gaps (thirds of the platforming before the gate, cols 0-80): act 1 3
      · act 2 4 (a plank over it), 4 · act 3 5, 4. Castle slot: exempt
      from secrets.

@@ -20,23 +20,21 @@
    Story bubbles (talk): Shad on the radio works out the scrambled
      wires, Kinan's lines, Robo-Rex's growls from the far hall. Subtitles
      only: no recordings.
-   The fight (index.html ARENA_KINDS['robo-rex'], 3 phases, one wire per
-   phase): FIX HIM, DON'T FIGHT HIM. Every phase ends with a rest window
-   where he cools down and a loose wire stands up glowing on his back:
-   land on his back (or drop onto it from Shad's platforms) to plug it in.
-     1 (dumb)     STOMP: a shockwave runs out both ways along the floor
-                  (jump it), his TAIL sweeps low round him (a red band on
-                  the floor shows its reach: stay outside), another stomp
-     2 (smarter)  FAKES a stomp (the real one starts with a STOMP); new:
-                  his ROAR pushes Kinan back while a loose gear rolls,
-                  four replica bones shake off the exhibits onto shadows;
-                  Shad builds two platforms (the shockwaves pass under)
-     3 (smartest) aims where Kinan is GOING; five bones, two stomps, the
-                  tail, the roar, then he CHARGES across the hall and
-                  crashes into the far gate: dizzy, the last wire
-   Tells 52 / 42 / 36 frames (Bronco 54 / 44 / 38), never under 0.6 s;
-   shorter rests and the longest patterns of any boss yet. Glitchy still
-   offers his help after 5 lost fights.
+   The fight (index.html "THE CASTLES OF WORLDS 1 TO 7", XF.bones, 2026-12-25;
+   before that a stomp on his back whenever he had to cool down): FIX HIM,
+   DON'T FIGHT HIM. He is a big puppy. His stomping shakes replica bones off
+   the exhibits: pick one up, THROW it (a kick), and he forgets everything and
+   fetches it; while he gnaws, hop on his back and push the loose wire into
+   its plug. Three pushes to a wire, four for the last.
+     1  STOMP: a shockwave runs out both ways along the floor (jump it), his
+        TAIL sweeps low round him (a red band on the floor shows its reach)
+     2  Shad builds two platforms and the good bones land up there; he FAKES
+        a stomp, his ROAR pushes Kinan back while a loose gear rolls, and
+        small bones rain onto shadows
+     3  a BABY DINO hops in and wants every bone too (touch it and it gives
+        it back; it never hurts); he CHARGES across the hall and back
+   Tells 52 / 42 / 36 frames, never under 0.6 s. Glitchy still offers his help
+   after 5 lost fights.
    Fixed: Robo-Rex's eyes go from red to green and he purrs · Shad: "All
    three wires! You didn't fight it, Kinan. You fixed it." · Kinan:
    "Robo-Rex is my friend now! Can I ride him?" Once the gates are down

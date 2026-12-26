@@ -638,9 +638,19 @@ const CSS = `.ko{position:absolute;inset:0;overflow:hidden;background:#05060f;co
 @keyframes ko-in{from{opacity:0;transform:translateY(14px)}}
 @media (prefers-reduced-motion:reduce){.ko-title{animation:none}}`;
 
+/* IS THE PHONE QUICK ENOUGH? (2026-12-25: a slow one went over to the drawn scene in the middle of a sentence.) Whether the film can be shown at all is decided behind the
+   curtain and, for a phone that only slows down once it runs, in its first second (fail). After that nothing but lighter(): less to draw, a step at a time, down to a coarse
+   picture, and the film goes on. tick(dt) says whether something has changed; low: it is as light as it gets and still under 6 pictures a second. */
+const pacer = (lighter, fail) => { let all = 0, t = 0, n = 0, bad = 0, low = false; return {
+  tick(dt) {
+    if (!(dt > 0 && dt < 1.2)) return false; all += dt; t += dt; n++; const first = all < 1.6; if (t < (first ? 0.45 : 1.5)) return false;
+    const f = n / t; t = n = 0; if (first) { if (f < 3 || (f < 6 && low)) { fail('too slow'); return false; } low = f < 6; let c = false; if (f < 26) do { if (!lighter(5)) break; c = true; } while (low); return c; }
+    if (f >= 26) { bad = 0; low = false; return false; } if (++bad <= (f < 16 ? 0 : 1)) return false; bad = 0; const c = lighter(f < 14 ? 7 : 5); low = f < 6 && !c; return c;
+  }, get low() { return low; } }; };
+/*pacer*/
 function play(o, over, box) {
   const D = document, mk = (t, c, p = box) => { const e = D.createElement(t); if (c) e.className = c; p.appendChild(e); return e; }, own = o.skip !== false, born = performance.now();
-  let RR = null, S = null, raf = 0, last = 0, ended = false, sayT = 0, titT = 0, flT = -9, weak = (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 3, dpr = Math.min(window.devicePixelRatio || 1, weak ? 1.25 : 2), pace = { t: 0, n: 0, bad: 0 }, W = 0, H = 0;
+  let RR = null, S = null, raf = 0, last = 0, ended = false, sayT = 0, titT = 0, flT = -9, weak = (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 3, dpr = Math.min(window.devicePixelRatio || 1, weak ? 1.25 : 2), pace = pacer((e) => lighter(e), (e) => { if (!o.anyway) fail(e); }), W = 0, H = 0;
   const gl = mk('canvas', 'ko-gl'), vig = mk('div', 'ko-vig'), flash = mk('div', 'ko-flash'), title = mk('div', 'ko-title'), say = mk('p', 'ko-say'), dark = mk('div', 'ko-dark'), skip = own ? mk('button', 'ko-skip') : null; if (skip) { skip.type = 'button'; skip.textContent = o.skipLabel || 'SKIP ▶▶'; } say.setAttribute('aria-live', 'polite'); vig.setAttribute('aria-hidden', 'true'); say.hidden = title.hidden = true;
   const ui = {
     say(id, who, text, secs) { if (o.onLine) try { o.onLine(id); } catch (e) { /* theirs */ } if (o.subs === false) return; say.textContent = ''; const b = D.createElement('b'); b.textContent = who + ':'; say.append(b, text); say.hidden = false; sayT = S.t + secs; title.hidden = true; },
@@ -660,12 +670,12 @@ function play(o, over, box) {
   /* on its own: a tap anywhere, any key or the button is enough, as in the game's other scenes. The tap that started it never skips it */
   if (own) { window.addEventListener('keydown', key, true); skip.addEventListener('click', (e) => { e.stopPropagation(); finish('skipped'); }); for (const n of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click', 'contextmenu']) box.addEventListener(n, (e) => { e.stopPropagation(); if ((n === 'touchmove' || n === 'contextmenu') && e.cancelable) e.preventDefault(); if (n === 'click' && e.target !== skip && performance.now() - born > 450) finish('skipped'); }, { passive: false }); }
   /* a phone that can't keep up gets less to draw, a step at a time: a smaller picture first, then the shadows drawn less often, then no dust */
-  let step = 0; const lighter = () => { if (!S || step > 5) return false; step++; if (dpr > 1.3) { dpr = Math.max(1, dpr - 0.5); size(); return true; } if (step < 3) step = 3; if (step === 3) S.light1 = 3; else if (step === 4) { S.light1 = 10; S.dust.visible = false; dpr = Math.min(dpr, 0.8); size(); } else { dpr = 0.62; size(); } return true; };
+  let step = 0; const lighter = (end = 5) => { if (!S || step >= end) return false; step++; if (dpr > 1.3) { dpr = Math.max(1, dpr - 0.5); size(); return true; } if (step < 3) step = 3; if (step === 3) S.light1 = 3; else if (step === 4) { S.light1 = 10; S.dust.visible = false; dpr = Math.min(dpr, 0.8); size(); } else { if (step > 5) S.light1 = 1e9; /* (the shadows stay as they are) */ dpr = [0.62, 0.5, 0.4][step - 5]; size(); } return true; };
   const show = () => { if (S.light1) { RR.shadowMap.autoUpdate = false; if (fr++ % S.light1 === 0) RR.shadowMap.needsUpdate = true; } S.draw(); }, words = () => { const f = calm ? 0 : 0.8 * Math.max(0, 1 - (S.t - flT) / 0.42) ** 1.6; if (f !== flO) { flO = f; flash.style.opacity = f; } if (!say.hidden && S.t > sayT) say.hidden = true; if (!title.hidden && S.t > titT) title.classList.add('off'); };
   let fr = 0, flO = 0; const loop = (t) => {
     if (ended) return; raf = requestAnimationFrame(loop); const dt = last ? (t - last) / 1000 : 0.016; last = t; if (D.hidden) return;
-    try { for (let left = Math.min(dt, 0.4); left > 0.0005; left -= 0.05) { S.step(Math.min(left, 0.05)); if (ended) return; } /* a slow phone keeps up with the voices */ words(); show(); } catch (e) { return fail(e); }
-    if (dt < 1.2) { pace.t += dt; pace.n++; if (pace.t >= 1.5) { const f = pace.n / pace.t; pace.t = pace.n = 0; if (f < 26) { if (++pace.bad > (f < 16 ? 0 : 1)) { pace.bad = 0; if (!lighter() && f < 6 && !o.anyway) fail('too slow'); } } else pace.bad = 0; } }
+    try { for (let left = Math.min(dt, 1.2); left > 0.0005; left -= 0.05) { S.step(Math.min(left, 0.05)); if (ended) return; } /* a slow phone keeps up with the voices */ words(); show(); } catch (e) { return fail(e); }
+    if (!ended) pace.tick(dt);
   };
   (async () => {
     Object.assign(SND.vol, { voice: 1, music: 1, sfx: 1 }, o.vol || {}); size(); SND.wake(o.audio, o.sound !== false);

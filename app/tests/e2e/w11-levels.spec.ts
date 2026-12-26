@@ -61,6 +61,7 @@ function watchErrors(page: Page): string[] {
 
 /* the sample save (no pets along: Ginger's higher jump is not what the levels were built for) */
 async function boot(page: Page): Promise<void> {
+  await page.addInitScript({ path: 'tests/e2e/late-trials.robot.js' });
   await page.addInitScript(({ key, raw }) => {
     if (sessionStorage.getItem('kv-seeded')) return;
     const data = JSON.parse(raw);
@@ -85,7 +86,7 @@ const ROUTE = `(id) => {
   for (; n < 500 && !k.levelInfo().cleared; n++) {
     const x0 = k.probe().x, f0 = k.levelInfo().falls || 0;
     if (k.arenaInfo() && k.arenaInfo().beltWait) k.cutSkip();   /* 11-castle: Sabumnim's black belt comes first (a tap skips it) */
-    k.auto(30, { run: true });
+    window.__autoKnow(30);   /* (late-trials.robot.js: the plain dev bot, and before the level's one real test, 2026-12-25, somebody who knows it) */
     far = Math.max(far, Math.floor(k.probe().x / 16));
     if ((k.levelInfo().falls || 0) > f0) fellNear.push(Math.floor(x0 / 16));
   }

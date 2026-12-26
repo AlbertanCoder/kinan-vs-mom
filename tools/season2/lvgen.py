@@ -2,6 +2,7 @@
 # Season 2 level generator (Worlds 12-15). Builds level files from beats. Ground is solid rows 12-13 over a floor at
 # row 14 (heights 224), so every gap is a hazard trench (the portal's glitch, lava, flood water...) and not a pit.
 import json, os, random
+import places
 
 GROUND = 12  # surface row (Kinan stands in row 11)
 
@@ -283,7 +284,9 @@ class Act:
     def pack(self, H, sol, own):
         if own is True and hasattr(self.L, 'xn'): self.flags(H); self.tunes(H)
         a = {'id': self.id, 'name': self.name, 'cols': self.c, 'heights': H if own else '@H%d' % self.c}
+        lid, act_no = self.L.id, self.L.acts.index(self)   # its own danger, pool and light (places.py)
         if self.extra.get('dark'): a['dark'] = self.extra['dark']
+        if self.extra.get('dark') and lid in places.LIGHTS: a['light'] = places.LIGHTS[lid]
         a['s2checkpoints'] = self.cps
         talk = [q for q in self.talk if not any(w in q[2] for w in getattr(self.L, 'quiet', ()))]   # (only the Christmas levels leave lines out)
         if talk: a['talk'] = talk
@@ -293,7 +296,8 @@ class Act:
         for k in ('ladders', 'vines', 'water', 'ropes', 'bars', 'rings', 'updrafts', 'skate', 'hazards'):
             v = getattr(self, 'l_' + k if k in ('ropes', 'bars', 'rings', 'skate') else k)
             if v: a[k] = v
-        if self.hazards: a['hazard'] = self.extra.get('hazard') or self.L.hazard
+        if self.water and lid in places.POOLS: a['pool'] = places.of(places.POOLS, lid, act_no)
+        if self.hazards: a['hazard'] = self.extra.get('hazard') or places.of(places.PITS, lid, act_no) or self.L.hazard
         if self.golden: a['goldenCandle'] = self.golden
         if self.secrets: a['secrets'] = self.secrets
         a['candles'] = self.candles; a['foes'] = self.foes

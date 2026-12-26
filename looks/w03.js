@@ -139,22 +139,22 @@ window.KV_LOOKS.w03 = function (K) {
         P.R(OUT, 80, 0, 64, 48); P.R(c, 81, 4, 62, 40); P.R(L, 81, 4, 1, 40); P.R('#d8f0e8', 80, 0, 64, 4); P.R('#ffffff', 80, 0, 64, 1); P.R(D, 80, 4, 64, 1); glass(P, 86, 9, 22, 14); glass(P, 114, 9, 26, 14); P.R(D, 111, 8, 1, 34); P.R('#f4ead8', 84, 28, 58, 4); P.R(D, 81, 38, 62, 6); P.R('#ffe9a8', 138, 28, 7, 8); P.R(OUT, 140, 38, 9, 6); P.R('#c8d4e0', 141, 39, 8, 4); for (const [x, y, k] of [[12, 28, 5], [56, 33, 6], [94, 34, 6], [126, 36, 5], [32, 25, 4]]) { P.R('#b8643c', x, y, k + 3, 2); P.R('#d88a50', x + 1, y - 1, k, 1); }
         P.R('#5a5a78', 4, 41, 138, 5); for (const x of [28, 112]) { P.disc(OUT, x, 41, 9); P.disc('#6a6a88', x, 41, 7); P.disc('#a8b0c8', x, 41, 3); }
       } },
-      { at: [112, 11, 112, 11], paint: postAt.paint }, { at: [128, 11, 128, 11], paint: postAt.paint },
-      { at: [113, 7, 128, 11], deco: true, m: [0, 0, 0, 0], paint(P, w, h) {   /* the frame that carries the bales, and the calf's pen */
+      { at: [165, 11, 165, 11], paint: postAt.paint }, { at: [181, 11, 181, 11], paint: postAt.paint },
+      { at: [166, 7, 181, 11], deco: true, m: [0, 0, 0, 0], paint(P, w, h) {   /* the frame that carries the bales, and the calf's pen */
         const post = (x, y) => { P.R(OUT, x - 1, y, 8, h - y); P.R('#8a5e48', x, y, 6, h - y); P.R('#b88460', x, y, 2, h - y); }; P.R('rgba(70,44,30,.34)', 16, 48, 72, 32); P.R('rgba(70,44,30,.34)', 96, 16, 80, 64); P.R('rgba(70,44,30,.34)', 176, 48, 48, 32); for (const [x, y] of [[20, 46], [84, 46], [100, 14], [168, 14], [212, 46]]) post(x, y); for (const y of [54, 66]) { P.R(OUT, 0, y, w, 5); P.R('#a87450', 0, y + 1, w, 3); P.R('#d8a070', 0, y + 1, w, 1); }
       } },
-      { at: [114, 9, 118, 9], m: [0, 0, 0, 0], paint: bales(3) }, { at: [119, 7, 123, 7], paint: bales(3) }, { at: [124, 9, 126, 9], paint: bales(2) },
-      { at: [126, 4, 130, 7], deco: true, paint(P, w, h) { for (const x of [18, 58]) { P.R(OUT, x - 1, 8, 6, h - 8); P.R('#8a5e48', x, 8, 4, h - 8); P.R('#b88460', x, 8, 1, h - 8); } P.poly('#c88c30', [24, h, 30, 14, 52, 14, 58, h]); P.poly('#e8b03c', [28, h, 34, 14, 48, 14, 52, h]); for (let q = 0; q < 20; q++) P.R('#ffd868', 30 + (q * 7) % 22, 16 + (q * 11) % 44, 4, 1); } },
-      { at: [165, 3, 177, 11], deco: true, m: [0, 0, 12, 0], paint(P, w, h) {   /* inside the barn */
+      { at: [167, 9, 171, 9], m: [0, 0, 0, 0], paint: bales(3) }, { at: [172, 7, 176, 7], paint: bales(3) }, { at: [177, 9, 179, 9], paint: bales(2) },
+      { at: [179, 4, 183, 7], deco: true, paint(P, w, h) { for (const x of [18, 58]) { P.R(OUT, x - 1, 8, 6, h - 8); P.R('#8a5e48', x, 8, 4, h - 8); P.R('#b88460', x, 8, 1, h - 8); } P.poly('#c88c30', [24, h, 30, 14, 52, 14, 58, h]); P.poly('#e8b03c', [28, h, 34, 14, 48, 14, 52, h]); for (let q = 0; q < 20; q++) P.R('#ffd868', 30 + (q * 7) % 22, 16 + (q * 11) % 44, 4, 1); } },
+      { at: [218, 3, 230, 11], deco: true, m: [0, 0, 12, 0], paint(P, w, h) {   /* inside the barn */
         P.R(OUT, 0, 0, w, h); P.R('#5e2c30', 1, 1, w - 2, h - 1); for (let x = 1; x < w; x += 9) { P.R('#4a2028', x, 1, 1, h); P.R('#74383a', x + 1, 1, 1, h); } for (let k = 0; k < 6; k++) { P.g.save(); P.g.globalAlpha = 0.16; P.poly('#ffe08a', [20 + k * 32, 16, 23 + k * 32, 16, 56 + k * 32, h, 48 + k * 32, h]); P.g.restore(); P.R('#ffd98a', 20 + k * 32, 20, 2, 44); } for (const x of [60, 132, 196]) { P.R('#3a1a24', x, 16, 8, h); P.R('#8a4a3c', x, 16, 2, h); } P.R('#3a1a24', 1, 104, w, 5); P.R('#8a4a3c', 1, 104, w, 1); P.R('#3a1a24', 1, 122, w, 4); P.disc('#8a4a3c', 100, 44, 10); P.disc('#5e2c30', 100, 44, 7); P.R('#c88c30', 150, 66, 40, 14); for (let q = 0; q < 14; q++) P.R('#e8b03c', 150 + (q * 11) % 38, 67 + (q * 5) % 12, 4, 1); P.R('#ffe9a8', 30, 28, 7, 9); P.glow('#ffc46a', 34, 34, 44, 0.5);
       } },
-      { at: [165, 3, 177, 3], m: [6, 0, 14, 8], paint(P, w, h) { P.R(OUT, -6, 0, w + 20, 17); P.R('#5a5a7a', -5, 0, w + 18, 15); P.R('#d8d8ec', -6, 0, w + 20, 1); P.R('#9a9abc', -5, 1, w + 18, 2); for (let x = -5; x < w + 12; x += 8) { P.R('#44445f', x, 3, 1, 12); P.R('#7676a0', x + 1, 3, 1, 12); } P.R('#c84a3c', -2, 16, w + 12, 6); P.R('#f0785c', -2, 16, w + 12, 1); P.R(OUT, -2, 22, w + 12, 1); } },
-      { at: [165, 4, 165, 8], paint(P, w, h) { P.R(OUT, 0, 0, 16, h); P.R('#c84a3c', 1, 7, 14, h - 8); P.R('#f0785c', 1, 7, 2, h - 8); P.R('#fff4e0', 6, 7, 4, h - 8); P.R('#fff4e0', 1, h - 5, 14, 4); P.R(OUT, 0, h - 1, 16, 1); } },
-      { at: [167, 10, 168, 11], paint: (P, w, h) => bale(P, 0, 0, w, h) }, { at: [175, 11, 175, 11], paint: postAt.paint },
-      { at: [195, 4, 197, 4], m: [2, 0, 2, 128], paint(P, w, h) {   /* the yard light */
+      { at: [218, 3, 230, 3], m: [6, 0, 14, 8], paint(P, w, h) { P.R(OUT, -6, 0, w + 20, 17); P.R('#5a5a7a', -5, 0, w + 18, 15); P.R('#d8d8ec', -6, 0, w + 20, 1); P.R('#9a9abc', -5, 1, w + 18, 2); for (let x = -5; x < w + 12; x += 8) { P.R('#44445f', x, 3, 1, 12); P.R('#7676a0', x + 1, 3, 1, 12); } P.R('#c84a3c', -2, 16, w + 12, 6); P.R('#f0785c', -2, 16, w + 12, 1); P.R(OUT, -2, 22, w + 12, 1); } },
+      { at: [218, 4, 218, 8], paint(P, w, h) { P.R(OUT, 0, 0, 16, h); P.R('#c84a3c', 1, 7, 14, h - 8); P.R('#f0785c', 1, 7, 2, h - 8); P.R('#fff4e0', 6, 7, 4, h - 8); P.R('#fff4e0', 1, h - 5, 14, 4); P.R(OUT, 0, h - 1, 16, 1); } },
+      { at: [220, 10, 221, 11], paint: (P, w, h) => bale(P, 0, 0, w, h) }, { at: [228, 11, 228, 11], paint: postAt.paint },
+      { at: [276, 4, 278, 4], m: [2, 0, 2, 128], paint(P, w, h) {   /* the yard light */
         P.R('rgba(60,50,80,.9)', 21, 14, 6, 114); P.R('rgba(168,160,190,.9)', 21, 14, 2, 114); P.R(OUT, 0, 0, w, 14); P.R('#8a98b8', 1, 1, w - 2, 9); P.R('#ffffff', 0, 0, w, 1); P.R('#c8d4e8', 1, 1, w - 2, 2); P.R('#5a6484', 1, 8, w - 2, 2); P.fadeV(5, 11, w - 10, 4, ['#ffe9a8', '#fff8dc'], 2); P.R(OUT, 4, 15, w - 8, 1); P.glow('#ffe08a', w / 2, 14, 30, 0.6);
       } }
-    ]
+    ].concat(K.place('3-1'))
   };
 
   /* ======================= 3-2 WELCOME TO THE NORTH: the long road at dawn, all its trucks standing nose to tail ======================= */
@@ -213,17 +213,17 @@ window.KV_LOOKS.w03 = function (K) {
     layers: [{ p: 0.05, w: 880, y: -270, h: 420, paint: roadClouds }, { p: 0.13, w: 760, y: 90, h: 102, paint: roadFar }, { p: 0.34, w: 1100, y: 10, h: 182, paint: roadMain, live(P, x, t, W) { const X = x + 143; if (X > -20 && X < W + 20) for (let q = 0; q < 4; q++) { const f = (t / 110 + q / 4) % 1; P.g.globalAlpha = (1 - f) * 0.5; P.R('#ffe8d8', X + Math.sin(f * 7 + q) * 3, 82 - f * 30, 3 + f * 5, 3); } P.g.globalAlpha = 1; } }],
     tile: roadTile, caps: ['#6a6290', '#ffd8a0', '#443c64', 6], under: { w: 500, paint: roadUnder },
     dress: [
-      { at: [7, 9, 11, 11], m: [0, 0, 6, 0], paint: pickup('#3f9ad0') }, { at: [48, 9, 52, 11], m: [0, 0, 6, 0], paint: pickup('#e8604a') }, { at: [128, 9, 132, 11], m: [0, 0, 6, 0], paint: pickup('#4ab088') }, { at: [153, 9, 157, 11], m: [0, 0, 6, 0], paint: pickup('#a86ad0') }, { at: [193, 9, 197, 11], m: [0, 0, 6, 0], paint: pickup('#f0b03c') },
+      { at: [7, 9, 11, 11], m: [0, 0, 6, 0], paint: pickup('#3f9ad0') }, { at: [48, 9, 52, 11], m: [0, 0, 6, 0], paint: pickup('#e8604a') }, { at: [181, 9, 185, 11], m: [0, 0, 6, 0], paint: pickup('#4ab088') }, { at: [206, 9, 210, 11], m: [0, 0, 6, 0], paint: pickup('#a86ad0') }, { at: [274, 9, 278, 11], m: [0, 0, 6, 0], paint: pickup('#f0b03c') },
       boom(20, 23, 5, 32), boom(121, 126, 5, 32), boom(162, 165, 5, 32),
-      { at: [15, 8, 22, 11], m: [0, 0, 6, 0], paint: vacTruck('#e8604a') }, { at: [81, 8, 88, 11], m: [0, 0, 6, 0], paint: vacTruck('#3f8ad8', 'GULP') }, { at: [116, 8, 123, 11], m: [0, 0, 6, 0], paint: vacTruck('#f08a3c') }, { at: [161, 8, 168, 11], m: [0, 0, 6, 0], paint: vacTruck('#4ab088', 'WATER') },
-      { at: [28, 8, 38, 11], m: [0, 0, 6, 0], paint: pipeTruck('#4ab088', ['#e8a0b0', '#8ad0f0', '#f0d07a']) }, { at: [93, 8, 103, 11], m: [0, 0, 6, 0], paint: pipeTruck('#a86ad0', ['#f0d07a', '#e8a0b0', '#8ad0f0']) }, { at: [174, 8, 184, 11], m: [0, 0, 6, 0], paint: pipeTruck('#e8604a', ['#8ad0f0', '#f0d07a', '#a8e0a0']) },
-      { at: [55, 7, 67, 11], m: [0, 0, 6, 0], paint: semi('#d8486a', 128, 'SNACKS') }, { at: [135, 7, 147, 11], m: [0, 0, 6, 0], paint: semi('#3f8ad8', 0, 'PILLOWS') },
-      { at: [78, 10, 79, 11], paint: barrier }, { at: [113, 10, 114, 11], paint: barrier },
-      { at: [158, 2, 160, 2], m: [4, 0, 4, 150], paint(P, w, h) { P.R('rgba(46,28,70,.9)', 21, 14, 7, 130); P.R('rgba(168,140,190,.9)', 22, 14, 2, 130); P.R(OUT, -3, 0, w + 6, 17); P.R('#2f8a78', -2, 1, w + 4, 14); P.R('#ffffff', -3, 0, w + 6, 1); P.R('#a8f0d0', -2, 1, w + 4, 1); P.R('#1c5a58', -2, 13, w + 4, 2); P.big('SLOW', 13, 5, '#ffffff'); } },
-      { at: [199, 7, 208, 7], m: [3, 0, 3, 64], paint(P, w, h) {   /* the big board that says he has arrived */
+      { at: [15, 8, 22, 11], m: [0, 0, 6, 0], paint: vacTruck('#e8604a') }, { at: [134, 8, 141, 11], m: [0, 0, 6, 0], paint: vacTruck('#3f8ad8', 'GULP') }, { at: [169, 8, 176, 11], m: [0, 0, 6, 0], paint: vacTruck('#f08a3c') }, { at: [214, 8, 221, 11], m: [0, 0, 6, 0], paint: vacTruck('#4ab088', 'WATER') },
+      { at: [28, 8, 38, 11], m: [0, 0, 6, 0], paint: pipeTruck('#4ab088', ['#e8a0b0', '#8ad0f0', '#f0d07a']) }, { at: [146, 8, 156, 11], m: [0, 0, 6, 0], paint: pipeTruck('#a86ad0', ['#f0d07a', '#e8a0b0', '#8ad0f0']) }, { at: [227, 8, 237, 11], m: [0, 0, 6, 0], paint: pipeTruck('#e8604a', ['#8ad0f0', '#f0d07a', '#a8e0a0']) },
+      { at: [55, 7, 67, 11], m: [0, 0, 6, 0], paint: semi('#d8486a', 128, 'SNACKS') }, { at: [188, 7, 200, 11], m: [0, 0, 6, 0], paint: semi('#3f8ad8', 0, 'PILLOWS') },
+      { at: [131, 10, 132, 11], paint: barrier }, { at: [166, 10, 167, 11], paint: barrier },
+      { at: [211, 2, 213, 2], m: [4, 0, 4, 150], paint(P, w, h) { P.R('rgba(46,28,70,.9)', 21, 14, 7, 130); P.R('rgba(168,140,190,.9)', 22, 14, 2, 130); P.R(OUT, -3, 0, w + 6, 17); P.R('#2f8a78', -2, 1, w + 4, 14); P.R('#ffffff', -3, 0, w + 6, 1); P.R('#a8f0d0', -2, 1, w + 4, 1); P.R('#1c5a58', -2, 13, w + 4, 2); P.big('SLOW', 13, 5, '#ffffff'); } },
+      { at: [280, 7, 289, 7], m: [3, 0, 3, 64], paint(P, w, h) {   /* the big board that says he has arrived */
         for (const x of [14, w - 20]) { P.R(OUT, x - 1, 44, 9, 36); P.R('#a8704c', x, 44, 7, 36); P.R('#e8b080', x, 44, 2, 36); } P.R(OUT, -3, 0, w + 6, 48); P.R('#c88a54', -2, 0, w + 4, 7); P.R('#fff0c8', -3, 0, w + 6, 1); P.R('#f0b880', -2, 1, w + 4, 2); P.R('#8a5236', -2, 6, w + 4, 1); P.fadeV(0, 8, w, 37, ['#ff9a7a', '#ffc87a', '#ffeaa8'], 5); P.poly('#6a3c78', [0, 45, 0, 34, 26, 24, 50, 36, 84, 26, 120, 36, w, 28, w, 45]); for (let q = 0; q < 9; q++) S.pine(P, 8 + q * 18, 45, 14 + (q * 7) % 9, '#3f6a5a', { out: '#243c40' }); P.big('WELCOME', w / 2 - 25, 13, '#5a2c5c', 1, true); P.R('#8a5236', -2, 45, w + 4, 2);
       } }
-    ]
+    ].concat(K.place('3-2'))
   };
 
   /* ======================= 3-3 CAMP BREAKFAST: five in the morning, and somebody is already frying ======================= */
@@ -422,14 +422,14 @@ window.KV_LOOKS.w03 = function (K) {
     tile: pumpTile, caps: ['#5ab03c', '#e0ff8a', '#2f6a34', 6], under: { w: 500, paint: pumpUnder },
     dress: [
       ...[[12, '#8ad04a', 0], [30, '#f08ab0', 1], [67, '#5ab8d8', 2], [85, '#ffb03c', 0], [94, '#8ad04a', 1.2], [103, '#f08ab0', 2.4], [112, '#5ab8d8', 3.6]].flatMap(([q, c, a]) => [Object.assign({ at: [q, 11, q + 2, 11] }, skid(c)), jackDeco(q, mix(c, '#d8ecec', 0.28), a)]),
-      { at: [33, 6, 36, 11], paint: tank('#f4ecd8', 'face') }, { at: [70, 3, 72, 11], paint: tank('#e8f0ec', 'flower') }, { at: [88, 6, 90, 11], paint: tank('#8ad0d8', 'sun') }, { at: [97, 6, 99, 11], paint: tank('#f4ecd8', 'bow') }, { at: [106, 6, 108, 11], paint: tank('#f0a8a0', 'face') }, { at: [115, 5, 117, 11], paint: tank('#a8d880', 'YES') },
-      { at: [37, 9, 37, 11], paint: crate }, { at: [73, 6, 73, 11], paint: crate }, { at: [74, 9, 74, 11], paint: crate }, { at: [118, 8, 118, 11], paint: crate }, { at: [119, 10, 119, 11], paint: crate },
-      { at: [198, 8, 211, 11], deco: true, paint(P, w, h) { for (const [x, y] of [[4, 0], [52, 0], [84, -32], [132, -32], [164, -80], [212, -80]]) { P.R(OUT, x - 1, y, 9, h - y); P.R('#8a9aa8', x, y, 7, h - y); P.R('#d8e4e8', x, y, 2, h - y); } for (const [a, b, y] of [[4, 59, 38], [84, 139, 10], [84, 139, 44], [164, 219, -30], [164, 219, 8], [164, 219, 44]]) { P.R(OUT, a, y, b - a, 5); P.R('#8a9aa8', a, y + 1, b - a, 3); P.ln('#a8b8c4', a + 3, y, b - 3, y - 26); } }, m: [0, 84, 0, 0] },
-      { at: [198, 8, 201, 9], paint: tank('#8ad0d8') }, { at: [203, 5, 206, 6], paint: tank('#ffd86a') }, { at: [208, 2, 211, 3], paint: tank('#f08a80') },
+      { at: [33, 6, 36, 11], paint: tank('#f4ecd8', 'face') }, { at: [70, 3, 72, 11], paint: tank('#e8f0ec', 'flower') }, { at: [141, 6, 143, 11], paint: tank('#8ad0d8', 'sun') }, { at: [150, 6, 152, 11], paint: tank('#f4ecd8', 'bow') }, { at: [159, 6, 161, 11], paint: tank('#f0a8a0', 'face') }, { at: [168, 5, 170, 11], paint: tank('#a8d880', 'YES') },
+      { at: [37, 9, 37, 11], paint: crate }, { at: [73, 6, 73, 11], paint: crate }, { at: [74, 9, 74, 11], paint: crate }, { at: [171, 8, 171, 11], paint: crate }, { at: [172, 10, 172, 11], paint: crate },
+      { at: [279, 8, 292, 11], deco: true, paint(P, w, h) { for (const [x, y] of [[4, 0], [52, 0], [84, -32], [132, -32], [164, -80], [212, -80]]) { P.R(OUT, x - 1, y, 9, h - y); P.R('#8a9aa8', x, y, 7, h - y); P.R('#d8e4e8', x, y, 2, h - y); } for (const [a, b, y] of [[4, 59, 38], [84, 139, 10], [84, 139, 44], [164, 219, -30], [164, 219, 8], [164, 219, 44]]) { P.R(OUT, a, y, b - a, 5); P.R('#8a9aa8', a, y + 1, b - a, 3); P.ln('#a8b8c4', a + 3, y, b - 3, y - 26); } }, m: [0, 84, 0, 0] },
+      { at: [279, 8, 282, 9], paint: tank('#8ad0d8') }, { at: [284, 5, 287, 6], paint: tank('#ffd86a') }, { at: [289, 2, 292, 3], paint: tank('#f08a80') },
       { at: [63, 3, 65, 3], m: [4, 0, 4, 112], paint(P, w, h) { P.R('rgba(70,90,110,.95)', 20, 12, 8, 100); P.R('rgba(216,228,232,.95)', 21, 12, 2, 100); for (let y = 24; y < 108; y += 12) P.ln('#c8d4dc', 21, y, 27, y + 10); P.R(OUT, -2, 0, w + 4, 13); P.R('#ffd84a', -1, 0, w + 2, 11); P.R('#ffffff', -2, 0, w + 4, 1); P.R('#fff6a8', -1, 1, w + 2, 2); P.R('#c89424', -1, 8, w + 2, 3); for (const x of [4, 20, 36]) { P.R(OUT, x, 12, 9, 6); P.R('#ffffff', x + 1, 13, 7, 4); } } },
-      { at: [125, 9, 131, 10], m: [4, 0, 4, 16], paint(P, w, h) {   /* the road over the culvert */
+      { at: [178, 9, 184, 10], m: [4, 0, 4, 16], paint(P, w, h) {   /* the road over the culvert */
         P.R(OUT, -3, 0, w + 6, h); P.R('#a8a098', -2, 0, w + 4, 11); P.R('#fff6e0', -3, 0, w + 6, 1); P.R('#d0c8b8', -2, 1, w + 4, 3); P.R(OUT, -2, 11, w + 4, 1); P.R('#8a9aa8', -2, 12, w + 4, h - 13); for (let x = 0; x < w; x += 6) { P.R('#c8d4dc', x, 12, 3, h - 13); P.R('#5a6a80', x + 4, 12, 1, h - 13); } P.R(OUT, -4, 10, 8, 38); P.R('#c8d4dc', -3, 11, 6, 37); P.R(OUT, w - 4, 10, 8, 38); P.R('#c8d4dc', w - 3, 11, 6, 37); } }
-    ]
+    ].concat(K.place('3-5'))
   };
 
   /* ======================= 3-6 THE HYDRO VAC YARD: a clear afternoon, every hose thirsty ======================= */

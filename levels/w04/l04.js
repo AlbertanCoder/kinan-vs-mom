@@ -21,8 +21,10 @@
      kiddie pool 3, THE LIFEGUARD CHAIR, THE WAVE POOL BOWL, a pool 3) ·
      twist 90-179 (springs over pools 4/4, the checkpoint, THE BIG SLIDE
      TOWER, THE BIG SLIDE, the tube slide, pools 4/4/4) · test 180-269
-     (THE GIANT TIPPING BUCKET, a pool 5, boards over pools 4/4, the
+     (THE GIANT TIPPING BUCKET, a pool 5, THE FOUNTAINS, the
      splash-down pool party).
+   The one real test (2026-12-25): THE FOUNTAINS (c217-239), jets that
+     come up one after the other and sink again.
    Signature set-piece: THE BIG SLIDE TOWER (S5): its stairs are closed,
      so one diving board throws you to the top, and the longest slide in
      the game takes you back down (16 tiles of slope).
@@ -74,8 +76,8 @@ KinanLevels.register({
     192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,192,
     /* S8 189-215 act 3: THE GIANT TIPPING BUCKET (c193-196, skill secret) and its diving board · a pool c209-213 (5) */
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,
-    /* S9 216-242 the last diving boards over pools c221-224 and c233-236 (4 wide) */
-    192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,
+    /* S9 216-242 the test (2026-12-25): THE FOUNTAINS, a pool c219-238 with four jets in it */
+    192,192,192,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,192,192,192,192,
     /* S10 243-269 reward: the splash-down pool party (a BOWL with a float) and the exit */
     192,192,192,192,200,208,208,208,208,208,208,208,208,208,200,192,192,192,192,192,192,192,192,192,192,192,192
   ],
@@ -90,16 +92,16 @@ KinanLevels.register({
   ],
   tiles: {
     gift: [[16, 2, 'candle'], [42, 8, 'candle'], [75, 8, 'popper'], [99, 8, 'candle'], [108, 8, 'heart'], [152, 8, 'gold'],
-           [173, 8, 'candle'], [186, 8, 'heart'], [204, 8, 'candle'], [229, 8, 'candle'], [255, 9, 'cake']],
-    brick: [[73, 8], [74, 8], [76, 8], [145, 8], [146, 8], [184, 8], [185, 8], [187, 8], [203, 8], [205, 8]],
-    spring: [[7, 12], [46, 12], [60, 14], [91, 12], [102, 12], [112, 12], [166, 12], [176, 12], [198, 12], [220, 12], [232, 12], [252, 13]],   /* diving boards (and two pool floats) */
+           [173, 8, 'candle'], [186, 8, 'heart'], [204, 8, 'candle'], [242, 8, 'heart'], [255, 9, 'cake']],
+    brick: [[73, 8], [74, 8], [76, 8], [145, 8], [146, 8], [184, 8], [185, 8], [187, 8], [203, 8], [205, 8], [241, 8], [243, 8]],
+    spring: [[7, 12], [46, 12], [60, 14], [91, 12], [102, 12], [112, 12], [166, 12], [176, 12], [198, 12], [252, 13]],   /* diving boards (and two pool floats) */
     shelf: [[56, 6], [57, 6], [58, 6]]    /* the splash bucket over the wave pool */
   },
   /* wet-floor signs hop after you, beach balls bounce, pool toys leap, cleaning carts zoom, mall walkers march */
   foes: [[17, 5, 'ball'], [34, 11, 'wetsign'], [66, 13, 'flyingfish'], [88, 11, 'wetsign'], [98, 11, 'ball'],
          [123, 3, 'ball'], [146, 11, 'wetsign'], [151, 11, 'cart'], [186, 11, 'wetsign'], [190, 11, 'wetsign'],
-         [203, 11, 'flyingfish'], [207, 11, 'cart'], [218, 11, 'wetsign'], [228, 11, 'mallwalker'], [226, 11, 'ball'],
-         [240, 11, 'cart'], [262, 11, 'ball']],
+         [203, 11, 'flyingfish'], [207, 11, 'cart'], [244, 11, 'cart'], [259, 11, 'mallwalker'],
+         [262, 11, 'ball']],
   candles: [[2, 11], [3, 11], [7, 8], [7, 5], [8, 2], [9, 4], [11, 4], [13, 4], [14, 5], [15, 5], [18, 5], [19, 5], [21, 6], [23, 7],
             [25, 8], [27, 9], [29, 10], [32, 11], [33, 11], [37, 9], [38, 8], [39, 9], [41, 11], [43, 11], [46, 8], [46, 5], [46, 2], [47, 2],
             [48, 2], [49, 3], [50, 5], [51, 7], [56, 5], [58, 5], [60, 11], [60, 8], [61, 5], [62, 13], [63, 13], [64, 13], [65, 13], [69, 12],
@@ -108,9 +110,14 @@ KinanLevels.register({
             [116, 1], [118, 1], [120, 1], [122, 1], [124, 1], [126, 2], [128, 3], [130, 4], [132, 5], [134, 6], [136, 7], [138, 8], [140, 9], [142, 10],
             [144, 11], [149, 11], [150, 11], [151, 11], [153, 11], [155, 11], [157, 10], [158, 9], [159, 8], [160, 8], [161, 9], [165, 11], [166, 8], [167, 5],
             [168, 3], [169, 3], [170, 4], [171, 6], [174, 11], [176, 8], [177, 5], [178, 3], [179, 3], [180, 4], [181, 6], [194, 5], [195, 5], [197, 3],
-            [198, 8], [198, 5], [200, 11], [201, 11], [208, 10], [209, 9], [210, 8], [211, 8], [212, 8], [213, 9], [214, 10], [217, 11], [220, 8], [221, 5],
-            [222, 3], [223, 3], [224, 4], [225, 6], [226, 8], [232, 8], [233, 5], [234, 3], [235, 3], [236, 4], [237, 6], [238, 8], [246, 11], [249, 12],
+            [198, 8], [198, 5], [200, 11], [201, 11], [208, 10], [209, 9], [210, 8], [211, 8], [212, 8], [213, 9], [214, 10], [217, 11], [219, 8], [221, 6],
+            [222, 5], [224, 6], [226, 5], [228, 6], [230, 5], [232, 6], [234, 5], [236, 6], [238, 8], [246, 11], [249, 12],
             [250, 12], [252, 9], [252, 6], [251, 4], [252, 3], [253, 3], [254, 4], [257, 11], [260, 11], [261, 11], [263, 11], [264, 11]],
+  flags: [[215, 11]],
+  /* THE FOUNTAINS (2026-12-25, "too easy"): the jets come up one after the other, hold him for a moment and sink. Bubbles show where the next one comes:
+     who runs is too early, he waits on each one until the next is up */
+  trial: { art: 'jets', at: [217, 239], hole: [219, 238], say: '⛲ The fountains take turns. <b>Bubbles</b> show which one comes next!',
+    pads: [220.5, 224.5, 228.5, 232.5].map((c, i) => ({ w: 3, per: 220, ph: 220 - i * 42, k: [[0, c, 14.5, 0], [30, c, 14.5], [58, c, 9.5], [128, c, 9.5], [152, c, 14.5], [153, c, 14.5, 0]] })) },
   secrets: [
     { kind: 'visible', col: 57, row: 5, prize: 'heart+candles' },                  /* the splash bucket over the wave pool: bounce on the float, steer LEFT */
     { kind: 'hidden', col: 152, row: 8, prize: 'GOLDEN CANDLE', glint240: true },   /* the glinting spot under the tube slide */

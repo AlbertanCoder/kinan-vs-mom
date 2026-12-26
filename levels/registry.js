@@ -40,6 +40,8 @@
   /* the six family pets (index.html PET_DEFS): cat1 Ginger, dog1 Chikastino, cat2 Vader, dog2 Hunter, cat3 Duchess, cat4 Tuxedo */
   var PET_IDS = ['cat1', 'dog1', 'cat2', 'dog2', 'cat3', 'cat4'];
   var GAP_CAP = [3, 4, 5];   /* Playbook §2: widest pit in act 1 / 2 / 3 (thirds of the level) */
+  var TRIAL_GAP = 16;        /* 2026-12-25: a level's one real test (`trial`), where a ride, a rope or a bridge carries him over */
+  var CARRIERS = ['rides', 'boats', 'rollers', 'lifts', 'neons', 'hands', 'pulleys', 'circuit', 'studs', 'glass', 'vents', 'zips', 'ropes', 'bars', 'rings', 'updrafts'];
   var FLAT_MAX = 8;          /* Contract §2.3: no flat run over 8 tiles without a toy or a foe */
 
   var levels = {}, order = [], problems = [];
@@ -148,13 +150,23 @@
       (a.cast || []).forEach(function (c) {   /* the Christmas levels: who stands where (index.html "THE CHRISTMAS CAST") */
         if (!inside(c) || typeof c[2] !== 'string' || !c[2] || (c[3] != null && typeof c[3] !== 'object')) out.push(tag + 'cast ' + JSON.stringify(c) + " must be [col, row, 'who', { options }?] inside the area");
       });
+      if (a.trial && a.trial.at) trialProblems(a, tag, inside).forEach(function (m) { out.push(m); });   /* 2026-12-25: the one real test of a level in Worlds 4 to 7 */
       (a.flags || []).forEach(function (f) { if (!inside(f)) out.push(tag + 'flags ' + JSON.stringify(f) + ' must be [col, row] inside the area'); });   /* 2026-12-25: more checkpoints */
+      /* 2026-12-25 (a reader: Worlds 1 to 11 ask for nothing, World 12 for everything at once): the level's one real test, `trial: { from, to }`,
+         with a flag at most 14 columns before it, so that a miss never costs more than a few steps */
+      if (a.trial != null && !a.trial.at) {
+        var tr = a.trial, near = (a.flags || []).concat(a.checkpoint ? [[a.checkpoint.col, a.checkpoint.row]] : []).some(function (f) { return f[0] <= tr.from + 2 && f[0] >= tr.from - 14; });
+        if (!isInt(tr.from) || !isInt(tr.to) || tr.to <= tr.from || !inside([tr.from, 12]) || !inside([tr.to, 12])) out.push(tag + 'trial must be { from, to }: the first and the last column of the level\'s test');
+        else if (!near) out.push(tag + 'trial at col ' + tr.from + ' needs a checkpoint flag at most 14 columns before it');
+      }
+      if (a.play != null && !(Array.isArray(a.play) && a.play.every(function (q) { return Array.isArray(q) || q && Array.isArray(q.at) && q.at.length && q.at.every(function (r) { return Array.isArray(r) && r.length === 4 && r.every(isInt) && r[0] <= r[2] && r[1] <= r[3] && inside([r[0], r[1]]) && inside([r[2], r[3]]); }) && (q.how == null || ['in', 'fall', 'land'].indexOf(q.how) >= 0) && typeof q.tone === 'string'; }))) out.push(tag + "play must be [{ at: [[col0, row0, col1, row1], ...], say, tone, how: 'in' | 'fall' | 'land', end }] inside the area");   /* 2026-12-25: things to touch */
+      (Array.isArray(a.play) ? a.play : []).filter(Array.isArray).forEach(function (q) { if ( typeof q[0] !== 'string' || !inside([q[1], q[2]]) || (q[3] != null && typeof q[3] !== 'object')) out.push(tag + 'play ' + JSON.stringify(q) + " must be ['kind', col, row, { options }?] inside the area"); });   /* 2026-12-25: a toy (index.html, TOY) */
       if (a.hot != null && !(isInt(a.hot.from) && isInt(a.hot.to) && a.hot.to > a.hot.from && inside([a.hot.from, 12]) && inside([a.hot.to, 12]))) out.push(tag + 'hot must be { from, to, word, end }: a pretend-lava rug on the floor, inside the level');
       if (a.notes != null && !(isInt(a.notes.col) && typeof a.notes.tune === 'string' && /^[cdefgabCDEFG]+$/.test(a.notes.tune) && inside([a.notes.col, 12]) && inside([a.notes.col + 2 * a.notes.tune.length - 1, 12]))) out.push(tag + "notes must be { col, tune: 'ggagCb' } (letters c d e f g a b C D E F G, two columns each) inside the area");
       (a.talk || []).forEach(function (t) {   /* World 6: a story line as Kinan passes a column (LEVEL-AUTHORING §4.4) */
         if (!Array.isArray(t) || !isInt(t[0]) || t[0] < 0 || t[0] >= a.cols || typeof t[1] !== 'string' || !t[1] || typeof t[2] !== 'string' || !t[2] || t[2].length > 140 || (t[3] != null && !(typeof t[3] === 'number' && t[3] > 0 && t[3] <= 8)) ||
-            (t[4] != null && ['wheeze', 'laugh', 'walkoff', 'hold', 'now'].indexOf(t[4]) < 0)) {   /* t[4]: Dad's wheeze-laugh, Mom laughs, Mom walks off (2026-10-29); 'hold': Kinan stands still for the line (2026-11-04); 'now': said at once, over older talk, and he keeps running (2026-12-24) */
-          out.push(tag + 'talk ' + JSON.stringify(t) + " must be [col, 'WHO', 'what they say' (up to 140 letters), seconds?, 'wheeze'|'laugh'|'walkoff'|'hold'|'now'?] inside the area");
+            (t[4] != null && ['wheeze', 'laugh', 'walkoff', 'hold', 'now', 'call'].indexOf(t[4]) < 0)) {   /* t[4]: Dad's wheeze-laugh, Mom laughs, Mom walks off (2026-10-29); 'hold': Kinan stands still for the line (2026-11-04); 'now': said at once, over older talk, and he keeps running (2026-12-24); 'call': said before the black belt's video call, never after it (2026-12-25) */
+          out.push(tag + 'talk ' + JSON.stringify(t) + " must be [col, 'WHO', 'what they say' (up to 140 letters), seconds?, 'wheeze'|'laugh'|'walkoff'|'hold'|'now'|'call'?] inside the area");
         }
       });
       if (a.goal) goals++;
@@ -197,10 +209,33 @@
 
   /* ---- LINT: the design rules (docs/LEVEL-AUTHORING.md §5). A level with a
      lint warning still plays (so you can test it), but the gate refuses it. */
+  /* the test of a level (index.html, THE ONE REAL TEST OF EVERY LEVEL): its columns, and every foothold on the grid */
+  function trialProblems(a, tag, inside) {
+    var D = a.trial, out = [], num = function (n) { return typeof n === 'number' && isFinite(n); };
+    if (typeof D.art !== 'string' || !Array.isArray(D.at) || !inside([D.at[0], 0]) || !inside([D.at[1], 0]) || D.at[0] >= D.at[1]) return [tag + 'trial needs { art, at: [first column, last column] }'];
+    (D.pads || []).concat(D.things || []).forEach(function (d, i) {
+      if (!(d.stops ? d.stops.length === 6 && d.stops.every(num) : d.k ? d.k.length && d.k.every(function (q) { return q.slice(0, 3).every(num); }) && num(d.per) : d.swing ? d.swing.every(num) && num(d.per) : num(d.c) && num(d.r))) out.push(tag + 'trial: foothold or thing ' + (i + 1) + ' needs a place (c, r), a way (k, per) or a swing');
+    });
+    (D.pads || []).forEach(function (d, i) { if (!num(d.w)) out.push(tag + 'trial: foothold ' + (i + 1) + ' needs its width w'); });
+    return out;
+  }
+  /* the widest part of a hole that no foothold ever covers: [first column, last column] */
+  function openPart(p, base, pads) {
+    var at = p[0], best = [p[0], p[0] - 1], spans = pads.map(function (d) {
+      var lo, hi; if (d.swing) { var s = d.swing, r = Math.sin(s[3] * 0.01745) * s[2]; lo = s[0] + 0.5 - r - d.w / 2; hi = s[0] + 0.5 + r + d.w / 2; }
+      else if (d.stops) { lo = d.stops[0]; hi = lo + d.stops[2] * d.stops[3] + d.w; }
+      else if (d.k) { lo = Math.min.apply(null, d.k.map(function (q) { return q[1]; })); hi = Math.max.apply(null, d.k.map(function (q) { return q[1]; })) + d.w; } else { lo = d.c; hi = d.c + d.w; }
+      return [base + lo, base + hi];
+    }).sort(function (x, y) { return x[0] - y[0]; });
+    spans.concat([[p[1] + 1, p[1] + 2]]).forEach(function (q) { var wide = Math.ceil(q[0]) - at; if (wide > best[1] - best[0] + 1) best = [at, at + wide - 1]; at = Math.max(at, Math.floor(q[1])); });
+    return best;
+  }
+
   function lint(def) {
     var out = [];
     if (problemsOf(def).length) return ['fix the problems first'];
-    var list = areasOf(def), base = 0, cols = 0, pits = [], flats = [], actCols = 0;
+    var list = areasOf(def), base = 0, cols = 0, pits = [], flats = [], trials = [], actCols = 0;
+    var outOf = function (c) { return c; };
     var toys = {}, breaks = {};   /* by world column: a toy or foe stands here / the flat is broken here */
     list.forEach(function (a) { cols += a.cols; });
     actCols = cols;
@@ -222,11 +257,14 @@
       (a.puzzles || []).forEach(function (p) { for (var c = p.col; c < p.col + 28; c++) toy([c, 0]); });   /* a puzzle room */
       (a.toys4 || []).forEach(function (q) { for (var c = q[1]; c < q[1] + q[3].w; c++) toy([c, 0]); });   /* a toy of Christmas World 4 */
       (a.nye || []).forEach(function (q) { for (var c = q[1]; c < q[1] + Math.max(1, (q[3] || {}).w | 0); c++) toy([c, 0]); });   /* a toy of the New Year's Eve levels */
+      if (a.trial && a.trial.at) for (var tc = a.trial.at[0]; tc <= a.trial.at[1]; tc++) toy([tc, 0]);   /* the test of a level: from its first column to its last */
       (a.toys2 || []).forEach(function (t) { for (var c = t[1], e = (t[3] || {}).end || c; c <= e; c++) toy([c, 0]); });   /* a toy of Christmas World 2 (a truck to drive, a cookie tower to eat): from its first column to its last */
       (a.solid || []).forEach(function (r) { for (var c = r[0]; c <= r[2]; c++) breaks[base + c] = 1; });   /* a wall or step is a height change */
       if (def.hot) for (var hc = def.hot.from; hc <= def.hot.to; hc++) toy([hc, 0]);   /* THE FLOOR IS LAVA (1-2) */
+      (def.play || []).forEach(function (q) { if (Array.isArray(q)) { toy([q[1], 0]); return; } q.at.forEach(function (r) { for (var pc = r[0]; pc <= r[2]; pc++) toy([pc, r[1]]); }); });   /* a toy of the longer levels (1-5 to 2-3), or things to touch (2-5 to 3-5) */
       if (def.notes) for (var nc = def.notes.col; nc < def.notes.col + 2 * def.notes.tune.length; nc++) toy([nc, 0]);   /* a music mat to run over (1-1) */
       if (a.deck) for (var c = a.deck[0]; c <= a.deck[1]; c++) breaks[base + c] = 1;
+      if (a.trial && !a.trial.at) trials.push({ from: base + a.trial.from, to: base + a.trial.to, carry: CARRIERS.some(function (k) { return a[k] && (!Array.isArray(a[k]) || a[k].length); }) });
       var H = a.heights, x = 0;
       while (x < H.length) {
         var x0 = x;
@@ -236,8 +274,14 @@
       }
       base += a.cols;
     });
+    list.reduce(function (b, a) {   /* the test of a level (Worlds 4 to 7): a wide hole with footholds that move in it. What counts is the widest stretch that nothing ever comes to */
+      if (a.trial && a.trial.at) { var t0 = b + a.trial.at[0], tn = a.trial.at[1] - a.trial.at[0] + 1; actCols -= tn; outOf = function (c) { return c > t0 ? Math.max(t0, c - tn) : c; }; }   /* (its columns do not count when the level is cut into thirds) */
+      if (a.trial && a.trial.at) pits = pits.map(function (p) { return p[0] >= b + a.trial.at[0] && p[1] <= b + a.trial.at[1] ? openPart(p, b, a.trial.pads || []) : p; });
+      return b + a.cols;
+    }, 0);
     pits.forEach(function (p) {
-      var wide = p[1] - p[0] + 1, act = Math.min(2, Math.floor(p[0] / (actCols / 3))), cap = GAP_CAP[act];
+      var wide = p[1] - p[0] + 1, act = Math.min(2, Math.floor(outOf(p[0]) / (actCols / 3))), cap = GAP_CAP[act];
+      trials.forEach(function (t) { if (p[0] >= t.from && p[1] <= t.to && t.carry) cap = TRIAL_GAP; });   /* the level's one real test: something carries him over */
       if (wide > cap) out.push('pit at cols ' + p[0] + '-' + p[1] + ' is ' + wide + ' wide; act ' + (act + 1) + ' allows ' + cap + ' (Playbook §2)');
     });
     flats.forEach(function (f) {

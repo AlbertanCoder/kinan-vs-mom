@@ -24,7 +24,7 @@
    Acts (thirds): 0-89 teach (the doors, the brick staircase 2, the
      brick ceiling 2) · 90-179 twist (MILO'S BUILD SPOT 4, THE DISPLAY
      CASE 4, the checkpoint, the brick ceiling 3, the brick bin 4) ·
-     180-269 test (5, THE TOP SHELF, 5 under THE BRICK SPACESHIP, the
+     180-269 test (5, THE SWITCH BRIDGE, THE BRICK SPACESHIP, the
      back door).
    Signature set-piece: MILO'S BUILD SPOT (S4).
    Secrets: visible = THE DISPLAY CASE (S5): a heart sits in a glass
@@ -32,13 +32,13 @@
      floor and jump up into it (heart + candles, 124,7) · hidden = THE
      BRICK SPACESHIP (S9): a giant brick spaceship hangs from the
      ceiling; one of its bricks glints (GOLDEN CANDLE, 234,6; two
-     candles under it point up) · skill = THE TOP SHELF (S8): a brick
+     candles under it point up) · skill = THE TOP SHELF (S6): a brick
      lid sits over the spring: bonk it off, then bounce and steer onto
-     the top shelf (hat, 207,1).
+     the top shelf (hat, 160,2).
    Board (taekwondo, a bonus spot): the bricks-for-sale cubby by the back
      door (S10): hop onto its ledge from the right and KICK the board:
      2 candles inside. Never on the main path.
-   Gaps: act 1 2/2 · act 2 4/4/3/4 · act 3 5/5. Every gap has a candle
+   Gaps: act 1 2/2 · act 2 4/4/3/4 · act 3 5 and the test. Every gap has a candle
      arc; nothing waits at a lip; no brick hangs over a take-off; the
      spring has 15+ tiles of floor after it. The checkpoint is at c150.
    Raccoons (World 8, snatch): a raccoon grabs a candle and runs.
@@ -48,6 +48,13 @@
      brick CN Tower, a brick moose) · Milo's face in a little video-call
      window beside his bubble · a toy-brick skin (studs) for the red
      wall and the bridge.
+   THE TEST (2026-12-25): THE SWITCH BRIDGE (S8-S9, 210-228): Milo's build
+     blocks once more, over a 16-wide gap: blue, red, blue, and only one
+     colour is there at a time. A build block hangs over the end of each
+     piece: jump, bump it on the way, and the next piece is there while
+     he is still in the air (and the one he came from is gone). A build
+     block at the near side turns it round if it stands the wrong way.
+     A flag right before it (c202).
    ============================================================ */
 KinanLevels.register({
   id: '8-5', world: 8, slot: 5, kind: 'level',
@@ -59,9 +66,11 @@ KinanLevels.register({
      apart and the blue bricks snap into a bridge over the 4-wide gap (c101-104) */
   circuit: {
     build: true,
-    switches: [[97, 8]],
-    red: [[98, 5], [98, 6], [98, 7], [98, 8], [98, 9], [98, 10], [98, 11]],
-    blue: [[101, 12], [102, 12], [103, 12], [104, 12]]
+    switches: [[97, 8], [210, 6], [215, 6], [220, 6]],   /* the last three: THE SWITCH BRIDGE (S8-S9) */
+    red: [[98, 5], [98, 6], [98, 7], [98, 8], [98, 9], [98, 10], [98, 11],
+      [218, 11], [219, 11], [220, 11]],
+    blue: [[101, 12], [102, 12], [103, 12], [104, 12],
+      [213, 11], [214, 11], [215, 11], [223, 11], [224, 11], [225, 11]]
   },
   heights: [
     /* S1 0-26 the store doors: a row of bricks with candles on top */
@@ -74,14 +83,14 @@ KinanLevels.register({
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,192,192,192,
     /* S5 108-134 a 4-wide gap c113-116, THE DISPLAY CASE (c122-126) */
     192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
-    /* S6 135-161 a 3-wide gap c141-143, the checkpoint, a brick ceiling (c147-151 row 9) */
+    /* S6 135-161 a 3-wide gap c141-143, the checkpoint, a brick ceiling (c147-151 row 9), THE TOP SHELF (spring c158 under a brick lid, shelf c159-161 row 3) */
     192,192,192,192,192,192,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
     /* S7 162-188 the brick bin: up a heap (c166-167), a 4-wide gap c176-179 */
     192,192,192,192,184,176,176,176,176,176,176,176,176,176,null,null,null,null,176,176,176,176,176,176,176,176,176,
-    /* S8 189-215 a 5-wide gap c194-198, THE TOP SHELF (spring c205 under a brick lid, shelf c206-208 row 2) */
-    176,176,176,176,176,null,null,null,null,null,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,
+    /* S8 189-215 a 5-wide gap c194-198 */
+    176,176,176,176,176,null,null,null,null,null,176,176,176,176,176,176,176,176,176,176,176,176,176,null,null,null,null,
     /* S9 216-242 a 5-wide gap c224-228, THE BRICK SPACESHIP (c232-237) */
-    176,176,176,176,176,176,176,176,null,null,null,null,null,176,176,176,176,176,176,176,176,176,176,176,176,176,176,
+    null,null,null,null,null,null,null,null,null,null,null,null,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,
     /* S10 243-269 reward: down the heap (c247-248), the cubby (board), the gift row, the back door */
     176,176,176,176,184,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
@@ -104,14 +113,14 @@ KinanLevels.register({
       [63, 8], [64, 8], [65, 8], [66, 8],   /* S3 the brick ceiling over the gap (none over the take-off) */
       [123, 8], [124, 8], [125, 8],   /* S5 THE DISPLAY CASE's floor */
       [147, 9], [148, 9], [149, 9], [150, 9], [151, 9],   /* S6 a brick ceiling with candles on top */
-      [205, 5],   /* S8 the brick lid over the spring */
+      [158, 6],   /* S6 the brick lid over the spring */
       [262, 8], [264, 8]   /* S10 */
     ],
     spring: [
-      [205, 10]   /* S8 THE TOP SHELF's spring (skill secret) */
+      [158, 11]   /* S6 THE TOP SHELF's spring (skill secret) */
     ],
     shelf: [
-      [206, 2], [207, 2], [208, 2]   /* S8 THE TOP SHELF (skill secret) */
+      [159, 3], [160, 3], [161, 3]   /* S6 THE TOP SHELF (skill secret) */
     ],
     board: [[255, 8]]   /* BONUS: hop onto the cubby ledge from the right and KICK the board: 2 candles inside */
   },
@@ -122,10 +131,11 @@ KinanLevels.register({
     [74, 11, 'robot'],   /* S3 */
     [88, 11, 'lego'],   /* S4 */
     [119, 11, 'robot'], [130, 11, 'raccoon'],   /* S5 */
-    [137, 11, 'lego'], [158, 11, 'robot'],   /* S6 */
+    [137, 11, 'lego'], [165, 11, 'robot'],   /* S6 */
     [170, 10, 'lego'], [184, 10, 'raccoon'],   /* S7 */
-    [196, 6, 'plane'], [201, 10, 'robot'], [212, 10, 'lego'],   /* S8 */
-    [219, 10, 'raccoon'], [226, 6, 'plane'], [240, 10, 'robot']   /* S9 */
+    [196, 6, 'plane'], [201, 10, 'robot'],   /* S8 */
+    [240, 10, 'robot'],   /* S9 */
+    [230, 9, 'raccoon']   /* S9 */
   ],
   candles: [
     [3, 10], [6, 7], [7, 7], [8, 7], [9, 7], [12, 10], [15, 11], [17, 11], [19, 11], [22, 11], [24, 11], [26, 11],
@@ -133,20 +143,23 @@ KinanLevels.register({
     [55, 11], [57, 11], [59, 11], [61, 11], [62, 10], [63, 9], [64, 9], [65, 10], [66, 11], [63, 7], [64, 7], [65, 7], [66, 7], [68, 11], [70, 10], [76, 11], [78, 11], [80, 11],
     [83, 11], [85, 11], [87, 11], [89, 11], [91, 11], [93, 11], [95, 11], [97, 10], [99, 11], [101, 11], [102, 11], [103, 11], [104, 11], [106, 11],
     [108, 11], [110, 10], [112, 10], [113, 9], [114, 8], [115, 8], [116, 9], [117, 10], [121, 11], [124, 10], [128, 11], [132, 11], [134, 11],
-    [136, 11], [139, 11], [140, 10], [141, 9], [142, 9], [143, 10], [145, 11], [147, 8], [148, 8], [149, 8], [150, 8], [151, 8], [147, 11], [149, 11], [151, 11], [154, 11], [156, 11], [160, 11],
+    [136, 11], [139, 11], [140, 10], [141, 9], [142, 9], [143, 10], [145, 11], [147, 8], [148, 8], [149, 8], [150, 8], [151, 8], [147, 11], [149, 11], [151, 11], [154, 11], [158, 9], [158, 7], [160, 5],
     [163, 11], [165, 11], [166, 10], [167, 10], [169, 10], [172, 10], [174, 10], [175, 9], [176, 8], [177, 7], [178, 7], [179, 8], [180, 9], [182, 10], [186, 10], [188, 10],
-    [190, 10], [192, 10], [193, 9], [194, 8], [195, 7], [197, 7], [198, 8], [199, 9], [203, 10], [205, 8], [205, 6], [207, 4], [210, 10], [214, 10],
-    [216, 10], [218, 10], [221, 10], [223, 9], [224, 8], [225, 7], [227, 7], [228, 8], [229, 9], [231, 10], [234, 8], [234, 7], [236, 10], [238, 10], [242, 10],
+    [190, 10], [192, 10], [193, 9], [194, 8], [195, 7], [197, 7], [198, 8], [199, 9], [203, 10], [205, 10], [207, 10], 
+    [231, 10], [234, 8], [234, 7], [236, 10], [238, 10], [242, 10],
     [243, 10], [245, 10], [247, 10], [248, 10], [250, 11], [254, 11], [256, 11], [260, 10], [262, 10], [264, 10], [266, 11],
-    [253, 8], [254, 8]   /* inside the cubby, behind the board */
+    [253, 8], [254, 8],   /* inside the cubby, behind the board */
+    [210, 8], [212, 8], [214, 9], [217, 8], [219, 9], [222, 8], [224, 9], [227, 8], [229, 9]   /* S8-S9 THE SWITCH BRIDGE */
   ],
   secrets: [
     { kind: 'visible', col: 124, row: 7, prize: 'heart+candles' },   /* THE DISPLAY CASE: bonk a brick out of its floor, jump up into it */
     { kind: 'hidden', col: 234, row: 6, prize: 'GOLDEN CANDLE', glint240: true },   /* THE BRICK SPACESHIP: the glinting brick */
-    { kind: 'skill', col: 207, row: 1, prize: 'hat' }   /* THE TOP SHELF: bonk the brick lid off the spring, then bounce */
+    { kind: 'skill', col: 160, row: 2, prize: 'hat' }   /* THE TOP SHELF: bonk the brick lid off the spring, then bounce */
   ],
   goldenCandle: { col: 234, row: 6 },
   checkpoint: { col: 150, row: 11 },
+  flags: [[202, 10]],   /* a flag right before the test */
+  trial: { from: 210, to: 228 },
   spawn: { col: 2, row: 11 },
   goal: { col: 267, row: 11 },   /* the back door, toward the aquarium */
   talk: [
@@ -157,7 +170,7 @@ KinanLevels.register({
     [30, "GRANDPA", "Grandpa on the video call! Toy bricks, eh? Your dad left one on the stairs once. My foot still remembers.", 4.6],
     [30, "DAD", "Dad, I was eight! And I said sorry!", 2.6],
     [30, "GRANDPA", "You said, 'Don't worry, Dad, it's just a stepping stone.' Still the best joke you ever told.", 4.4],
-    [199, 'SHAD', 'Bonk the brick off the top of that spring first, then bounce. Top shelf, buddy!', 3.8],
+    [154, 'SHAD', 'Bonk the brick off the top of that spring first, then bounce. Top shelf, buddy!', 3.8],
     [244, 'DAD', 'The raccoon ran out the back door, toward the aquarium! Something smells fishy.', 3]
   ]
 });
