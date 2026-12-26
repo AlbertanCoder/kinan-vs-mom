@@ -75,3 +75,17 @@ test.describe('a phone held sideways', () => {
     await page.waitForFunction((x) => Math.abs((window as Any).__nye.P().x - x) > 12, x0, { timeout: 8_000 });
   });
 });
+
+for (const tough of ['easy', 'medium', 'hard']) test(`the pop-up book on ${tough}: a second hop on the page does not put the fresh lava out`, async ({ page }) => {
+  await page.goto(`http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1&xmas=1`);
+  await page.waitForFunction(() => !!(window as any).__k11 && !!(window as any).__nye && (window as any).KinanLevels?.ready);
+  const r = await page.evaluate((t) => {
+    const w = window as any, k = w.__k11, none = { left: false, right: false, jump: false }; w.__nye.tough(t); k.playLevel('ny-5'); k.storyStop(); k.clearFoes(); k.step(3, none);
+    const G = k.petWorld(), book = G.L.tw.t4.find((q: any) => q.k === 'book' && q.bal), P = G.P; k.teleport(book.tab.x + 10); k.step(2, none);
+    P.x = book.tab.x + book.tab.w / 2 - P.w / 2; P.y = book.tab.y - P.h - 2; P.vx = 0; k.step(20, none); book.said.balloon = 1;
+    const hop = () => { k.step(1, { ...none, jump: true, tapJump: true }); k.step(5, { ...none, jump: true }); for (let i = 0; i < 90; i++) { k.step(1, none); if (P.onGround && i > 8) break; } k.step(18, none); };
+    hop(); const called = book.lw > 0 || book.lv > 0; for (let i = 0; i < 200 && !book.lv; i++) k.step(1, none);
+    const up = book.lv, seen: number[] = []; for (let i = 0; i < 3; i++) { hop(); seen.push(book.lv); } return { called, up, seen, onPage: P.rideM === book.tab };
+  }, tough);
+  expect(r.called).toBe(true); expect(r.up).toBeGreaterThan(400); expect(r.onPage).toBe(true); expect(r.seen[0], JSON.stringify(r)).toBeGreaterThan(0); expect(r.seen[0]).toBeLessThan(r.up);
+});
