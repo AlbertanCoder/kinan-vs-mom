@@ -1,12 +1,14 @@
 /* Menu › Jump to a level: the little picture on each world's card is a piece of that world's own map (map/engine.js), drawn by the game.
    Run again when a map changes: serve the repository on a port, then
-     NODE_PATH=$(npm root -g) node tools/menu-pics/shoot.cjs http://127.0.0.1:PORT OUT_FOLDER
-     python3 tools/menu-pics/pack.py OUT_FOLDER index.html      (cuts the pieces and puts them in index.html as WORLD_PICS) */
+     NODE_PATH=$(npm root -g) node tools/menu-pics/shoot.cjs http://127.0.0.1:PORT OUT_FOLDER 0     (the original look)
+     python3 tools/menu-pics/pack.py OUT_FOLDER index.html               (cuts the pieces and puts them in index.html as WORLD_PICS)
+     NODE_PATH=$(npm root -g) node tools/menu-pics/shoot.cjs http://127.0.0.1:PORT OUT_FOLDER_2 1   (the new look, looks/maps/)
+     python3 tools/menu-pics/pack.py OUT_FOLDER_2 looks/world-pics.jpg   (the same pieces for the new look, half as big again) */
 const { chromium } = require('playwright'), fs = require('fs');
 (async () => {
-  const [, , url, out] = process.argv; fs.mkdirSync(out, { recursive: true });
+  const [, , url, out, look = '0'] = process.argv; fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1180, height: 746 }, serviceWorkers: 'block' })).newPage();
-  const boot = async () => { await p.goto(url + '/index.html?devtools=1'); await p.waitForFunction(() => window.__k11 && KinanLevels.ready); };
+  const boot = async () => { await p.goto(url + '/index.html?devtools=1&look=' + look); await p.waitForFunction(() => window.__k11 && KinanLevels.ready); };
   const keep = (n, d) => fs.writeFileSync(out + '/' + n + '.png', Buffer.from(d.split(',')[1], 'base64'));
   await boot(); await p.evaluate(() => __k11.worldMap()); await p.waitForSelector('#owPlay'); await p.waitForTimeout(800);
   for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]) keep('w' + String(n).padStart(2, '0'), await p.evaluate((n) => { const w = KINAN.W.find((q) => q.n === n && !q.bonus); window.__maps([n]); return w.base.toDataURL(); }, n));   /* the ground and the places, no names or stops */

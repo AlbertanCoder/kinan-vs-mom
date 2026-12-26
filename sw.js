@@ -41,7 +41,7 @@ const BELT_FILES = ['w01', 'w02', 'w03', 'w04', 'w05', 'w06', 'w07', 'w08', 'w09
 const FILM_VOICES = ['b6620a12', 'f03191e1', 'dfabbe0a', '35832340', '12fb3115', 'e72e0ae5', 'ff12b290', '5b048189', 'd838a3c7', '1ed19cd5', 'b326151c', 'cf45291a', '5eed63c9', '2fbf4e9b', '8c8523da', '7d6804e4', '4c153fa0', 'd86493ae', 'ece9056e', '7c08902b', '7015c2e7', 'c45b18fa', 'a72e3c15', '6dca39e9']
   .map((h) => './audio/talk/' + h + '.mp3');
 /* the new look of Worlds 1 to 15 (looks/, Settings): in the offline copy too, so the switch also works without internet */
-const LOOK_FILES = ['scenery', 'kit', 'maps', 'w01', 'w02', 'w03', 'w04', 'w05', 'w06', 'w07', 'w08', 'w09', 'w10', 'w11', 'w12', 'w13', 'w14', 'w15'].concat(['1', '2', '3', '4', 'fort', '5', '6', 'secret', '7', '8', 'castle'].map((k) => 'w12/' + k), ['1', '2', '3', '4', '5', '6', '6.5', '7', '8', '9', '9.5', '10', '11', '12', '13', '14', '15', 'x1', 'x2', 'x3', 'x4'].map((n) => 'maps/' + n)).map((f) => './looks/' + f + '.js').concat(['./looks/places-new.jpg', './looks/places-old.jpg']);
+const LOOK_FILES = ['scenery', 'kit', 'maps', 'w01', 'w02', 'w03', 'w04', 'w05', 'w06', 'w07', 'w08', 'w09', 'w10', 'w11', 'w12', 'w13', 'w14', 'w15'].concat(['1', '2', '3', '4', 'fort', '5', '6', 'secret', '7', '8', 'castle'].map((k) => 'w12/' + k), ['1', '2', '3', '4', '5', '6', '6.5', '7', '8', '9', '9.5', '10', '11', '12', '13', '14', '15', 'x1', 'x2', 'x3', 'x4'].map((n) => 'maps/' + n)).map((f) => './looks/' + f + '.js').concat(['./looks/places-new.jpg', './looks/places-old.jpg', './looks/world-pics.jpg']);
 const ASSETS = [
   './',
   './index.html',
