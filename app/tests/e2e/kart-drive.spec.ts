@@ -141,6 +141,9 @@ test('two tracks start somewhere else on their loop, and a room with an older ga
   const r = await page.evaluate(() => { const K = (window as Any).__kd.K, at = (o: Any) => { K.start({ players: [{ who: 'kinan' }], mirror: false, ...o }); K.put(0, 0, 0); const k = K.state().karts[0]; return [k.x, k.y]; }; return [0, 1, 2, 3, 4, 5].map((track) => [at({ track }), at({ track, was: true })]); });
   const bottom = r.filter(([p], t) => p[0] < 500 && p[1] > (t > 3 ? 1700 : 1100)).length; expect(bottom, 'tracks that begin at the bottom left').toBe(4);
   expect(r[2]).toEqual([[900, 300], [300, 1240]]); expect(r[4]).toEqual([[700, 220], [300, 1800]]); for (const t of [0, 1, 3, 5]) expect(r[t][0]).toEqual(r[t][1]);
+  /* the bricks of Bricktown did not move with the line: counted from the new one, the first stood right behind a double bend and got four of five drivers in the first lap */
+  const bricks = await page.evaluate(() => { const D = (window as Any).__kd, K = D.K; return [false, true].map((was) => { K.start({ track: 2, players: [{ who: 'kinan' }], mirror: false, was }); D.X.step(3, {}); return K.state().movers.map((m: Any) => m.slice(0, 3)); }); });
+  expect(bricks[0]).toHaveLength(3); bricks[0].forEach((m: Any, i: number) => { expect(Math.abs(m[1] - bricks[1][i][1])).toBeLessThan(12); expect(Math.abs(m[2] - bricks[1][i][2])).toBeLessThan(12); });
 });
 
 test('the item tip stays as long on a 120 Hz screen, and a rival who is close and out of the picture is shown at its edge', async ({ page }) => {
