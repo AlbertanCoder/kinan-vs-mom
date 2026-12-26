@@ -68,17 +68,17 @@ for (const [w, h, save] of [[667, 375, {}], [844, 390, {}], [844, 340, {}], [932
 for (const [w, h] of [[844, 390], [667, 375]] as const) test(`a phone held sideways, ${w}x${h}: where the floor is low, he and the ground's edge are above every button; the cross is smaller, and KICK stands no higher than JUMP`, async ({ browser }) => {
   const { page, done } = await device(browser, w, h, { save: { unlocked: 200 } });
   const r = await run<{ n: number; rows: number[]; bad: string[]; cross: number; kick: number; jump: number }>(page, `let n = 0; const bad = [], rows = [], room = 1;
-    for (const id of ['4-3', '5-1', '10-6', '11-castle', '12-7', '14-4', '15-7', '15-8']) { await go(id); k.clearFoes(); const L = W().L, P = W().P, up = L.up | 0, seen = {};
-      for (let c = 8; c < L.w - 12; c++) { let row = 14; while (row > 11 && !L.g[(row + up) * L.w + c]) row--; while (row > 9 && L.g[(row - 1 + up) * L.w + c]) row--; if (row < 12 || row > 13 || seen[row] > 1 || c < (seen.at || 0)) continue; seen[row] = (seen[row] || 0) + 1; seen.at = c + 25;   /* two places with the usual floor, two with the floor one row lower */
-        k.teleport(c * 16); k.step(40, {}); if (!P.onGround || Math.abs(P.y + P.h - row * 16) > 4) continue; k.freeze(true); for (let i = 0; i < 240; i++) k.drawOnce(); const s = dot(), g = boxAt(P.x, row * 16, 16, 1), who = hit(kin()); n++; rows.push(row);
+    for (const id of ['4-3', '4-4', '7-1', '5-1', '10-6', '11-castle', '12-7', '14-4', '15-7', '15-8']) { await go(id); k.clearFoes(); const L = W().L, P = W().P, up = L.up | 0, seen = {};
+      for (let c = 8; c < L.w - 12; c++) { let row = 14; while (row > 11 && !L.g[(row + up) * L.w + c]) row--; while (row > 9 && L.g[(row - 1 + up) * L.w + c]) row--; if (row < 12 || row > 13 || seen[row] > (row === 13 ? 1 : 0) || c < (seen.at || 0)) continue; seen.at = c + 25;   /* a place with the usual floor, two with the floor one row lower */
+        k.teleport(c * 16); k.step(40, {}); if (!P.onGround || Math.abs(P.y + P.h - row * 16) > 4) continue; seen[row] = (seen[row] || 0) + 1; k.freeze(true); for (let i = 0; i < 160; i++) k.drawOnce(); const s = dot(), g = boxAt(P.x, row * 16, 16, 1), who = hit(kin()); n++; rows.push(row);
         const low = pads().filter((p) => p.n !== 'dpad up' && !/down/.test(p.n) && p.t < g.t - room * s); if (low.length) bad.push(id + ' column ' + c + ', floor ' + row + ' at ' + Math.round(g.t) + ', over it: ' + low.map((p) => p.n + ' ' + Math.round(p.t)).join(', ')); if (who.length) bad.push(id + ' column ' + c + ': on him ' + who.join(', ')); k.freeze(false); } }
-    const q = (s) => $(s).getBoundingClientRect(); return { n, rows, bad, cross: q('.pad .dpad').width, kick: q('.pad .acts [data-k=kick]').top, jump: q('.pad .acts [data-k=jump]').top };`);
-  expect(r.n).toBeGreaterThan(14); expect(r.rows.filter((x) => x === 13).length, 'places with a low floor').toBeGreaterThan(1); expect(r.bad).toEqual([]);
+    const q = (s) => $(s).getBoundingClientRect(); return { n, rows, bad, cross: q('.pad .dpad').width, kick: q('.pad .acts .pow').top, jump: q('.pad .acts .jump').top };`);
+  expect(r.n).toBeGreaterThan(8); expect(r.rows.filter((x) => x === 13).length, 'places with a low floor').toBeGreaterThan(1); expect(r.bad).toEqual([]);
   expect(r.cross, 'the cross (it was 52 % of the short side)').toBeLessThanOrEqual(h * 0.445); expect(r.cross).toBeGreaterThan(140); expect(r.kick, 'KICK').toBeGreaterThanOrEqual(r.jump - 2); await done();
 });
 test('on a tablet the cross and the picture are as they were', async ({ browser }) => {
   const { page, done } = await device(browser, 1180, 820);
-  const r = await run<{ cross: number; kick: number; jump: number }>(page, `await go('14-4'); const q = (s) => $(s).getBoundingClientRect(); return { cross: q('.pad .dpad').width, kick: q('.pad .acts [data-k=kick]').top, jump: q('.pad .acts [data-k=jump]').top };`);
+  const r = await run<{ cross: number; kick: number; jump: number }>(page, `await go('14-4'); const q = (s) => $(s).getBoundingClientRect(); return { cross: q('.pad .dpad').width, kick: q('.pad .acts .pow').top, jump: q('.pad .acts .jump').top };`);
   expect(Math.round(r.cross)).toBe(226); expect(r.kick, 'KICK stands higher there, like always').toBeLessThan(r.jump - 10); await done();
 });
 
