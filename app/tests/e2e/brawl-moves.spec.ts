@@ -14,10 +14,12 @@ async function boot(page: Page, params = ''): Promise<string[]> {
 test('every attack winds up, hits and comes back, and ends in the ordinary picture', async ({ page }) => {
   const errors = await boot(page);
   const seen = await page.evaluate(() => { const k = (window as any).__k11, out: any = {}; k.freeze(true);
-    k.smash.start({ arena: 5, players: [{ who: 'kinan' }, { who: 'mom', cpu: true }] }); k.smash.tweak(1, { cpu: false }); k.step(260, { left: false, right: false, up: false, down: false, jump: false });
-    for (const id of ['jab', 'jab2', 'jab3', 'dash', 'utilt', 'dtilt', 'fsmash', 'usmash']) { k.smash.tweak(0, { move: { id, t: 0, hit: [], p: 1, again: false }, onGround: true }); const s: string[] = []; for (let i = 0; i < 40; i++) { const q = k.smash.pose(0); if (q && s[s.length - 1] !== q) s.push(q); k.step(1, {}); } out[id] = s.join(' ') + ' / ' + (k.smash.pose(0) || 'ordinary'); }
+    for (const who of ['kinan', 'shad', 'chenoa', 'mom', 'dad']) { k.smash.start({ arena: 5, players: [{ who }, { who: who === 'mom' ? 'dad' : 'mom', cpu: true }] }); k.smash.tweak(1, { cpu: false }); k.step(260, { left: false, right: false, up: false, down: false, jump: false });
+    for (const id of ['jab', 'jab2', 'jab3', 'dash', 'utilt', 'dtilt', 'fsmash', 'usmash']) { k.smash.tweak(0, { move: { id, t: 0, hit: [], p: 1, again: false }, onGround: true }); const s: string[] = []; for (let i = 0; i < 70; i++) { const q = k.smash.pose(0); if (q && s[s.length - 1] !== q) s.push(q); k.step(1, {}); } out[who + ' ' + id] = s.join(' ') + ' / ' + (k.smash.pose(0) || 'ordinary'); } }
     return out; });
-  for (const id of Object.keys(seen)) expect(seen[id], id).toBe(id + '_a ' + id + '_b ' + id + '_c / ordinary');
+  /* (2026-12-25: every fighter has attacks of his own: Kinan slides where the others dash) */
+  expect(Object.keys(seen).length).toBe(40); for (const id of Object.keys(seen)) expect(seen[id], id).toMatch(/^(\w+)_a \1_b( \1_\w)* \1_c \/ ordinary$|^(\w+)_a \3_b \3_c \/ ordinary$/);
+  expect(seen['kinan dash']).toContain('slide_a'); expect(new Set(['kinan', 'shad', 'chenoa', 'mom', 'dad'].map((w) => ['jab', 'jab2', 'jab3', 'dash', 'utilt', 'dtilt', 'fsmash', 'usmash'].map((m) => seen[w + ' ' + m]).join())).size, 'no two fighters hit alike').toBe(5);
   expect(errors).toEqual([]);
 });
 
@@ -33,6 +35,6 @@ test('the specials hold what they are named after', async ({ page }) => {
     for (const who of ['kinan', 'shad', 'chenoa', 'mom', 'dad']) for (const dir of ['side', 'up', 'down']) {
       k.smash.start({ arena: 5, players: [{ who }, { who: who === 'mom' ? 'dad' : 'mom', cpu: true }] }); k.smash.tweak(1, { cpu: false }); k.step(260, { left: false, right: false, up: false, down: false, jump: false });
       const f = k.smash.state().fighters[0]; k.smash.tweak(1, { x: f.x + 120 }); const s: string[] = []; k.step(1, { up: dir === 'up', down: dir === 'down', tapFire: true }); for (let i = 0; i < 24; i++) { const q = k.smash.pose(0); if (q && s[s.length - 1] !== q) s.push(q); k.step(1, {}); } k.step(1, { up: false, down: false }); out[who + ' ' + dir] = s[0] + (s[1] && /serve|lob|swing|stomp/.test(s[1]) ? ' ' + s[1] : ''); } return out; });
-  expect(got).toEqual({ 'kinan side': 'popper', 'kinan up': 'lift', 'kinan down': 'put', 'shad side': 'swing_a swing_b', 'shad up': 'rocket', 'shad down': 'rocket', 'chenoa side': 'serve_a serve_b', 'chenoa up': 'trays', 'chenoa down': 'wipe', 'mom side': 'lob_a lob_b', 'mom up': 'vault', 'mom down': 'put', 'dad side': 'vac', 'dad up': 'jet', 'dad down': 'stomp_a stomp_b' });
+  expect(got).toEqual({ 'kinan side': 'popper', 'kinan up': 'lift', 'kinan down': 'put', 'shad side': 'swing_a swing_b', 'shad up': 'rocket', 'shad down': 'rocket', 'chenoa side': 'serve_a serve_b', 'chenoa up': 'trays', 'chenoa down': 'back_a', 'mom side': 'lob_a lob_b', 'mom up': 'vault', 'mom down': 'hug_a', 'dad side': 'vac', 'dad up': 'jet', 'dad down': 'stomp_a stomp_b' });
   expect(errors).toEqual([]);
 });
