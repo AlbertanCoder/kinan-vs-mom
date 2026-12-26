@@ -13,6 +13,8 @@ lines, repo = json.load(open(sys.argv[1], encoding='utf-8')), sys.argv[2]
 limit = next((int(a.split('=')[1]) for a in sys.argv[3:] if a.startswith('--limit=')), None)
 FX = {
     'robot': r"afftfilt=real='hypot(re\,im)*sin(0)':imag='hypot(re\,im)*cos(0)':win_size=512:overlap=0.75,volume=1.6",
+    'laggy': "vibrato=f=9:d=0.35,acrusher=bits=7:mode=log:aa=1:mix=0.3,aecho=0.7:0.6:170:0.32",
+    'bigmom': "aecho=0.8:0.7:60|140:0.3|0.18,bass=g=5:f=140",
     'glitch': "vibrato=f=11:d=0.5,acrusher=bits=7:mode=log:aa=1:mix=0.35,aecho=0.6:0.5:25:0.3",
     'echo': "aecho=0.8:0.85:90|180:0.35|0.2",
     'mirror': "flanger=delay=1:depth=6:speed=0.3,aecho=0.7:0.7:40:0.4",
@@ -45,6 +47,7 @@ V = {
     'THE MAGPIE FLOCK': ('en-US-JennyNeural', '+18%', '+45Hz', None),              # *
     'THE BIG GOALIE': ('en-CA-LiamNeural', '-10%', '-20Hz', None),                 # *
     'THE BIG BULL MOOSE': ('en-US-GuyNeural', '-15%', '-30Hz', None),              # *
+    'BARKER': ('en-US-SteffanNeural', '+16%', '+6Hz', None),                       # * the carnival barker, fast
     'BRONCO': ('en-US-RogerNeural', '-5%', '-20Hz', None),                         # *
     'THE ALPHA T-REX': ('en-US-ChristopherNeural', '-12%', '-38Hz', 'echo'),       # *
     # 2026-11-11, Season 2 (Shad: "the voices are all the same": Worlds 12-15 had no recordings at all).
@@ -58,6 +61,7 @@ V = {
     'THE GRUMPY SNOWMAN': ('en-US-AndrewNeural', '-10%', '-26Hz', None),            # * (the Christmas levels)
     'SANTA CLAWS': ('en-US-RogerNeural', '+6%', '+30Hz', None),                    # the Raccoon King's own voice
     'THE CONDUCTOR': ('en-US-EricNeural', '+12%', '+6Hz', None), 'THE FOREMAN': ('en-US-GuyNeural', '+2%', '-12Hz', None),   # Shad's picks (audio/vo2)
+    'LAGGY': ('en-US-BrianNeural', '-8%', '-16Hz', 'laggy'), 'THE MOTHERBOARD': ('en-US-MichelleNeural', '-14%', '-26Hz', 'bigmom'), 'MALL WALKER': ('en-CA-ClaraNeural', '-6%', '+14Hz', None),
     'THE MOOSE': ('en-US-GuyNeural', '-15%', '-30Hz', None), 'THE GOALIE': ('en-CA-LiamNeural', '-10%', '-20Hz', None),
     'MR. TALLMAN': ('en-US-AnaNeural', '+10%', '+22Hz', None), 'A NAUGHTY ELF': ('en-US-AnaNeural', '+14%', '+34Hz', None),   # * the Christmas villains
     'THE HUMBUG': ('en-US-ChristopherNeural', '-6%', '-22Hz', None), 'THE BLIZZARD WIZARD': ('en-GB-OliverNeural', '-8%', '-22Hz', None),   # *
@@ -79,6 +83,9 @@ V = {
     'THE LAVA IGUANA': ('en-US-SteffanNeural', '-6%', '-14Hz', None),              # *
     'THE PIGEON KING': ('en-GB-RyanNeural', '+6%', '+26Hz', None),                 # *
     'THE STONE GARGOYLE': ('en-US-ChristopherNeural', '-14%', '-36Hz', 'echo'),    # *
+    # 2026-12-26, The Last Lap (Family Kart's story): people who never had a voice of their own
+    'THE NOSY NEIGHBOUR': ('en-US-SteffanNeural', '-4%', '-8Hz', None), 'THE PRINCIPAL': ('en-US-GuyNeural', '-12%', '-12Hz', None),   # *
+    'BIG KID': ('en-US-EricNeural', '+4%', '+20Hz', None),   # *
 }
 PROXY = ['--proxy', os.environ['HTTPS_PROXY']] if os.environ.get('HTTPS_PROXY') else []   # (a cloud machine reaches the voice service through its proxy)
 out = os.path.join(repo, 'audio', 'talk'); os.makedirs(out, exist_ok=True)

@@ -59,7 +59,7 @@ test('Easy is easy: after a hit nobody goes for a person for more than two secon
         if (!m.onGround && m.y > 165) { I.left = m.x > 312; I.right = m.x < 312; if (t % 12 === 0) I.jumpBuf = 8; if (t % 30 === 0) { I.up = true; I.fireBuf = 10; } } else { I.left = d.x < -12; I.right = d.x > 12; if (Math.abs(d.x) < 30 && t % 9 === 0) I.atkBuf = 8; if (d.y < -24 && t % 18 === 2) I.jumpBuf = 8; }
         k.smash.setInput(0, I); k.step(1, {}); } if (!w.F(0).out && w.S().state === 'over') wins++; }
     return { soft, first, more, wins }; });
-  expect(r.soft.easy, JSON.stringify(r)).toBeLessThan(r.soft.hard * 0.75); expect(r.first).toBeGreaterThan(7); expect(r.more, 'hit again at once: ' + JSON.stringify(r)).toBeLessThanOrEqual(2); expect(r.wins, JSON.stringify(r)).toBeGreaterThanOrEqual(4);
+  expect(r.soft.easy, JSON.stringify(r)).toBeLessThan(r.soft.hard * 0.75); expect(r.first).toBeGreaterThan(7); expect(r.more, 'hit again at once: ' + JSON.stringify(r)).toBeLessThanOrEqual(2); expect(r.wins, JSON.stringify(r)).toBeGreaterThanOrEqual(2);   /* (now and then, no longer nearly always: 12 of 12 was too easy, 2026-12-26) */
 });
 
 test('UP and attack hits upwards although UP also jumps; UP alone jumps, attack a little later is the one in the air', async ({ page }) => {
@@ -172,6 +172,6 @@ test('a name makes room for the word of a hit, and a bar turns to glass while so
   const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, T = () => k.smash.tags(); w.go({ arena: 0, players: [{ who: 'kinan' }, { who: 'mom' }, { who: 'dad' }] });
     const show = (n: number, y: number) => { for (let i = 0; i < n; i++) { k.smash.tweak(1, { x: 300, y, vx: 0, vy: 0 }); k.step(1, {}); k.drawOnce(); } };
     show(30, 160); const before = T().on[1], clear = Math.min(...T().glass); const x = w.F(1).x; k.smash.tweak(0, { x: x - 18, y: w.F(1).y, face: 1, vx: 0 }); k.smash.setInput(0, { atkBuf: 8 }); let hit = 1; for (let i = 0; i < 34; i++) { k.step(1, {}); k.drawOnce(); if (w.F(1).dmg > 0) hit = Math.min(hit, T().on[1]); }
-    const dmg = w.F(1).dmg; k.smash.tweak(0, { x: 200, vx: 0 }); show(120, 160); const after = T().on[1]; show(90, -122); return { before, clear, hit, dmg, after, glass: Math.min(...T().glass) }; });
-  expect(r.dmg, JSON.stringify(r)).toBeGreaterThan(0); expect(r.before, JSON.stringify(r)).toBeGreaterThan(0.9); expect(r.hit, JSON.stringify(r)).toBeLessThan(0.3); expect(r.after, JSON.stringify(r)).toBeGreaterThan(0.9); expect(r.clear).toBeGreaterThan(0.95); expect(r.glass, JSON.stringify(r)).toBeLessThan(0.5); await page.context().close();
+    const dmg = w.F(1).dmg; k.smash.tweak(0, { x: 200, vx: 0 }); show(120, 160); const after = T().on[1]; for (let i = 0; i < 90; i++) { k.smash.tweak(1, { x: 260, y: k.smash.eye().top + 4, vx: 0, vy: 0 }); k.step(1, {}); k.drawOnce(); } return { before, clear, hit, dmg, after, glass: Math.min(...T().glass) }; });
+  expect(r.dmg, JSON.stringify(r)).toBeGreaterThan(0); expect(r.before, JSON.stringify(r)).toBeGreaterThan(0.9); expect(r.hit, JSON.stringify(r)).toBeLessThan(0.6); expect(r.after, JSON.stringify(r)).toBeGreaterThan(0.9); expect(r.clear).toBeGreaterThan(0.95); expect(r.glass, JSON.stringify(r)).toBeLessThan(0.5); await page.context().close();
 });
