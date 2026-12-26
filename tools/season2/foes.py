@@ -1,13 +1,9 @@
-# Season 2 foes (Worlds 12-15): 12-wide pixel sprites facing right, normalised here; writes s2foes.js and s2foetable.txt
+# Season 2 foes (Worlds 13-15): 12-wide pixel sprites facing right, normalised here; writes s2foes.js and s2foetable.txt
 # (pasted into index.html: S2_FOE_ART after the FOE table, the FOE entries into it)
 import json
 K='#1b1220'
 F = {
- # ---- India ----
- 'macaque': ({'b':'#8a6a4a','f':'#f0b8a0','e':K,'r':'#c2414f'}, ['....kkkk....','...kbbbbk...','.kkbffffbkk.','kbkfekkefkbk','.kbffffffbk.','..kbfrrfbk..','..kbbbbbbk..','.kbbbffbbbk.','.kbbffffbbk.','kbbkbbbbkbbk','.kk.kbbk.kk.','....kk.kk...'], 'hopper', {'spd':0.7,'seek':True}),
- 'paperkite': ({'r':'#e8364b','y':'#f6c445','g':'#44c55a','t':'#f4f1e8','e':K}, ['.....kk.....','....kyyk....','...kyyyyk...','..kryeeyrk..','.krrryyrrrk.','krrrrrrrrrrk','.kgggrrgggk.','..kggggggk..','...kggggk...','....kggk....','.....kk.....','.....t.t....'], 'flyer', {}),
- 'rickshaw': ({'g':'#2f8a3c','y':'#f6c445','w':'#cfe8ff','t':'#4a4f57','e':K}, ['..kkkkkkkk..','.kyyyyyyyyk.','kyyyyyyyyyyk','kywwwkywwwgk','kywwwkywwwgk','kggggggggggk','kggggggggggk','kgggyyggggyk','.kkkkkkkkkk.','.ktk....ktk.','..k......k..','............'], 'walker', {'spd':1.5}),
- 'peacock': ({'b':'#2a6ad8','g':'#2f9a6a','y':'#f6c445','t':'#7a5a3a','e':K}, ['.......kk...','......kbbk..','..kg..kbebk.','.kgygk.kbkyk','kgygygkkbk..','kgygygybbk..','kgygygbbbk..','.kgygbbbbk..','..kggbbbk...','....kttk....','....kt.tk...','...kk..kk...'], 'walker', {'spd':0.6}),
+ # ---- World 14 and others ----
  'mudcrab': ({'r':'#c2643a','o':'#e8964a','e':K,'w':'#ffffff'}, ['............','..kw....wk..','..ke....ek..','.kk.kkkk.kk.','krk.krrk.krk','.kkkrrrrkkk.','..krrooorrk.','..krrrrrrrk.','...kkkkkkk..','..k.k..k.k..','.k..k..k..k.','............'], 'walker', {'spd':0.7}),
  # ---- Japan ----
  'kitsune': ({'o':'#e8823a','w':'#f4f1e8','e':K,'r':'#e8364b'}, ['.........k.k','........kokok','........koook','kk......kowek','kok....kooook','koook.kooookk','.kooookooook.','..kooooooook.','..kowwwwwook.','...kok..kok..','...kk....kk..','............'], 'walker', {'spd':1.0}),

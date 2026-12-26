@@ -21,6 +21,7 @@ a.say(10, 'KINAN', 'A man just gave me a free sticker! Arigato!')
 a.say(11, 'ANNIE', 'Kinan! The WHOLE thing! Arigato GOZAIMASU. That is the polite way. Say it all!', 3.4)
 a.run(12, hidden=True); a.tower('ladder', visible='heart'); a.ropes(10); a.run(10); a.gap(3); a.run(10); a.ropes(11); a.run(10)
 a = L.act('THE NIGHT MARKET')
+a.say(6, 'KINAN', 'So many market stalls! I can crawl right under them.')
 a.run(12, foes=2); a.tunnel(8); a.gap(3); a.run(10); a.pool(9, golden=True); a.ropes(10); a.run(12)
 L.write(OUT + 'l01.js', HD)
 

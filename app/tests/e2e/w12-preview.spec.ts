@@ -6,8 +6,8 @@ import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
    12-4 THE WEIR RAPIDS, 12-5 THE BROADWAY BRIDGE ARCHES, FORT DOWNTOWN SKYLINE (12-fort) and 12-6 KINSMEN PARK RIDES.
    Every other World 12 stop (12-1, 12-2, 12-3, 12-7, the secret, 12-8, the Bessborough castle) says "coming soon".
    The Bessborough festival, the finale and the memory gallery stay hidden; developer mode (?devtools=1) reaches everything.
-   2026-11-12 (Season 2 joins the main game): World 12 on the trail is the 2D India and OW_RELEASED is 15; the sneak peek is THE
-   3D BONUS, opened from a bonus stop past the 11-castle, and its clears go in the save's own bonus3d (never levelsBeaten: India's
+   2026-11-12 (Season 2 joins the main game): World 12 on the trail was a 2D world and OW_RELEASED is 15; the sneak peek is THE
+   3D BONUS, opened from a bonus stop past the 11-castle, and its clears go in the save's own bonus3d (never levelsBeaten: the old World 12's
    stops have the same ids). Most of this runs the way the live site runs: no ?devtools=1 (so no __k11 hooks), only the public
    window.KINAN map API (warp('bonus', k) for a 3D stop). (season2-main-game.spec.ts: the bonus stop, the old save's move.) */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html`;
@@ -48,7 +48,7 @@ test.describe('World 12 sneak peek · the files', () => {
     expect(previewList('3d/js/main.js'), 'W12_PREVIEW in 3d/js/main.js').toEqual(PREVIEW);
     expect(readFileSync(`${ROOT}index.html`, 'utf8')).toContain('const OW_RELEASED = 15;');
     const sw = readFileSync(`${ROOT}sw.js`, 'utf8');
-    expect(sw, 'the cache name was bumped (v55 the sneak peek, v56 the 2026-11-03 audit)').toMatch(/const CACHE = 'kinan-vs-mom-v(5[5-9]|[6-9]\d)';/);
+    expect(sw, 'the cache name was bumped (v55 the sneak peek, v56 the 2026-11-03 audit)').toMatch(/const CACHE = 'kinan-vs-mom-v(5[5-9]|[6-9]\d|\d{3})';/);
     for (const f of ['3d/level-12-1.html', '3d/js/main.js', '3d/js/side.js', '3d/js/props-city.js', '3d/js/props-festival.js', '3d/assets/models.js', ...PREVIEW.map((id) => `3d/levels/${id}.js`)]) expect(sw, `${f} is cached`).toContain(`./${f}`);
   });
 });
@@ -96,12 +96,12 @@ test.describe('World 12 sneak peek · the live 3D page', () => {
 });
 
 test.describe('World 12 sneak peek · the game', () => {
-  test('the title counts 15 worlds (Season 2) and the Memory gallery button stays hidden', async ({ page }) => {
+  test('the title counts 14 worlds (Season 2; the 2D World 12 is away) and the Memory gallery button stays hidden', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto(BASE);
     await page.waitForFunction(() => !!(window as unknown as Win).KinanLevels?.ready);
     expect(await page.evaluate(() => (window as unknown as Win).__k11), 'the live page has no developer hooks').toBeUndefined();
-    await expect(page.locator('#saveNote')).toContainText('15 worlds');
+    await expect(page.locator('#saveNote')).toContainText('14 worlds');
     await page.locator('#titleMenuBtn').click();
     await expect(page.locator('#menu')).toBeVisible();
     await expect(page.locator('#galleryBtn')).toBeHidden();
@@ -158,7 +158,7 @@ test.describe('World 12 sneak peek · the game', () => {
     const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) || '{}'), CURRENT);
     expect(saved.bonus3d.beaten['12-6'], "the clear, in the 3D bonus's own progress").toBe(1);
     expect(saved.bonus3d.beaten['12-4'], 'nothing else was beaten').toBeUndefined();
-    expect(saved.levelsBeaten['12-6'], "India's 12-6 is not touched").toBeUndefined();
+    expect(saved.levelsBeaten['12-6'], "the old World 12's 12-6 is not touched").toBeUndefined();
     expect([saved.wallet, saved.totalCandles], 'the 7 candles join the 5 in the wallet').toEqual([12, 12]);
     await expect(page.locator('#clear.on #btn-map')).toBeVisible({ timeout: 15_000 });
     await page.locator('#btn-map').click();
@@ -176,13 +176,13 @@ test.describe('World 12 sneak peek · the game', () => {
 });
 
 test.describe('World 12 sneak peek · the World 11 ending', () => {
-  test('TO BE CONTINUED is followed by the Season 2 card (World 12: India), which appears once the words have typed out; the sneak-peek card is gone', async ({ page }) => {
+  test('TO BE CONTINUED is followed by the Season 2 card (World 13: Japan), which appears once the words have typed out; the sneak-peek card is gone', async ({ page }) => {
     test.setTimeout(150_000);
     const errors = watchErrors(page);
     await page.goto(DEV_URL);
     await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
     const info = await page.evaluate(() => (window as unknown as Win).__k11!.ending());
-    expect(info.card).toBe('SEASON 2: AROUND THE WORLD · World 12: India · then Japan, Mexico and France');
+    expect(info.card).toBe('SEASON 2: AROUND THE WORLD · World 13: Japan · then Mexico and France');
     /* the card's pixels: bright text where the card goes (under TO BE CONTINUED), dark before it appears */
     const bright = () => page.evaluate(() => { const d = (document.getElementById('cutCv') as HTMLCanvasElement).getContext('2d')!.getImageData(100, 148, 232, 48).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 150 || d[i + 1] > 150) n++; return n; });
     await page.evaluate(() => { const k = (window as unknown as Win).__k11!; k.cutSpeed(12); k.endingPlay(); });

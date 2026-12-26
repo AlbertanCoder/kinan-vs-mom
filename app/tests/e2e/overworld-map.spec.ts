@@ -232,11 +232,11 @@ test.describe('the overworld map between levels', () => {
     /* 2026-11-12 (Season 2 in the main game): the build releases Worlds 1-15 and every stop on the trail has its level file, every
        castle included (checked here). The stops with no file yet are on the 3D Saskatoon bonus map (its four sneak-peek levels are
        built, the other seven are "coming soon": w12-preview.spec.ts), so this runs there. (2026-11-12: this test failed before the
-       merge, because the Season 2 level files on the live build made its search find India's ids: app/audit/season2-ready M1.) */
+       merge, because the Season 2 level files on the live build made its search find the 2D World 12's ids: app/audit/season2-ready M1.) */
     await openMap(page);
     const plan = await page.evaluate(() => {
       const k = (window as unknown as Win).__k11, trail: string[] = [], noCastleFile: number[] = [];
-      for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]) {
+      for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15]) {
         const s = k.mapWarp(n, 0)!;
         s.stops.forEach((q, i) => { if (!q.built && q.kind !== 'bonus') trail.push(`${n}:${i}`); });
         if (!s.stops[10].built) noCastleFile.push(n);

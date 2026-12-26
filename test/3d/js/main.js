@@ -2,7 +2,7 @@
 // URL options: ?q=low|high (quality), ?debug=1 (fps readout), ?autostart=1 (skip the title card),
 // ?level=12-N (load another level file), ?kinan=procedural (ignore kinan.glb, use the built-in Kinan),
 // ?id=12-N|12-castle (the 3D map stop this level belongs to: a clear is saved under it in the game's save, in the 3D bonus's own
-// progress, bonus3d, never in levelsBeaten: since 2026-11-12 World 12 on the main trail is the 2D India, whose stops have the same ids).
+// progress, bonus3d, never in levelsBeaten: since 2026-11-12 World 12 on the main trail is a 2D world, whose stops have the same ids).
 // ?devtools=1 (localhost only): opens any World 12 level; the live site opens only the four sneak-peek levels (see W12_PREVIEW below).
 import { Game } from './game.js';
 
@@ -12,7 +12,7 @@ const SAVE_KEY = 'kinan-remaster-v1', BACKUP_KEY = SAVE_KEY + '-backup';
 const validRecord = (p) => !!p && typeof p === 'object' && !Array.isArray(p) && Number.isFinite(Number(p.unlocked)) && Array.isArray(p.beaten);
 function readRecord(key) { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return validRecord(v) ? v : null; } catch (e) { return null; } }
 function writeRecord(key, v) { try { const raw = JSON.stringify(v); localStorage.setItem(key, raw); return localStorage.getItem(key) === raw; } catch (e) { return false; } }
-// THE 3D BONUS'S OWN PROGRESS (2026-11-12, Season 2 joins the main game): World 12 on the trail is now the 2D India, and its
+// THE 3D BONUS'S OWN PROGRESS (2026-11-12, Season 2 joins the main game): World 12 on the trail is now a 2D world, and its
 // stops 12-4, 12-5, 12-fort and 12-6 have the same ids as these 3D levels. So a 3D clear goes in the save's bonus3d
 // ({ beaten: { '12-4': 1 }, unlocked: ['12-secret'] }), never in levelsBeaten / unlockedLevels (index.html reads it for the
 // 3D bonus map, and moves an older save's 3D clears there once).

@@ -295,11 +295,11 @@ test.describe('C1 · Glitchy escapes after a castle', () => {
      stood past the 10-castle for World 11 (no road between them: World 10 glitches into World 11).
      2026-10-30 (v54): World 11 (Inside the Console) is released too (OW_RELEASED 11), so the same checks now stand past
      the 11-castle for World 12 (3D Saskatoon: the 2D-to-3D change lies between them).
-     2026-11-12 (SEASON 2 IN THE MAIN GAME, Shad's answer 34): OW_RELEASED is 15 and World 12 is India, so past the 11-castle there
-     is no sign at all: the 3D World 12 is the bonus stop past the castle, then World 11's airport flies the family to India. The
+     2026-11-12 (SEASON 2 IN THE MAIN GAME, Shad's answer 34): OW_RELEASED is 15 and Season 2 follows, so past the 11-castle there
+     is no sign at all: the 3D World 12 is the bonus stop past the castle, then World 11's airport flies the family to Japan. The
      sign itself still works for a world not released (a developer's owRelease(11): "WORLD 12 COMING SOON!" with Glitchy waving),
      and is gone once it is, as this test always checked */
-  test('past the World 11 castle the way on is open (Season 2): no sign, the 3D bonus stop, then the plane to India; with World 11 the last world released, its "coming soon" sign stands there with Glitchy waving', async ({ page }) => {
+  test('past the World 11 castle the way on is open (Season 2): no sign, the 3D bonus stop, then the plane to Japan; with World 11 the last world released, its "coming soon" sign stands there with Glitchy waving', async ({ page }) => {
     test.setTimeout(120_000);
     const errors = watchErrors(page);
     await boot(page);
@@ -379,7 +379,7 @@ test.describe('C1 · Glitchy escapes after a castle', () => {
     await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
     await page.locator('#startBtn').click({ force: true });
     expect(await settle(page)).toMatchObject({ world: 11, at: 10 });
-    /* with the 11-castle beaten the road leads on out of World 11: the 3D bonus stop, then the plane lands on India's first stop */
+    /* with the 11-castle beaten the road leads on out of World 11: the 3D bonus stop, then the plane lands on Japan's first stop */
     await page.evaluate(() => (window as unknown as { __k11: { storyStop: () => boolean } }).__k11.storyStop());
     await page.evaluate((key) => { const d = JSON.parse(localStorage.getItem(key)!); d.levelsBeaten['11-castle'] = 1; d.wmap = { w: 11, at: 10 }; localStorage.setItem(key, JSON.stringify(d)); }, CURRENT);
     await page.reload();
@@ -389,13 +389,13 @@ test.describe('C1 · Glitchy escapes after a castle', () => {
     await page.locator('#owNext').click();
     expect(await settle(page)).toMatchObject({ world: 11, at: 11 });
     await page.locator('#owNext').click();
-    await expect.poll(async () => (await mapState(page) as unknown as { banner: string | null }).banner).toBe('✈ FLYING TO INDIA!');
-    expect(await settle(page)).toMatchObject({ world: 12, at: 0 });
-    expect((await progress(page)).wmap).toEqual({ w: 12, at: 0 });
+    await expect.poll(async () => (await mapState(page) as unknown as { banner: string | null }).banner).toBe('✈ FLYING TO JAPAN!');
+    expect(await settle(page)).toMatchObject({ world: 13, at: 0 });
+    expect((await progress(page)).wmap).toEqual({ w: 13, at: 0 });
     expect(errors).toEqual([]);
   });
 
-  test('the escape runs into worlds not built yet, over the road trips and the glitch into World 11; never after World 11 (since Season 2 joined the game, the new end of World 11 and the plane to India)', async ({ page }) => {
+  test('the escape runs into worlds not built yet, over the road trips and the glitch into World 11; never after World 11 (since Season 2 joined the game, the new end of World 11 and the plane to Japan)', async ({ page }) => {
     test.setTimeout(120_000);
     const errors = watchErrors(page);
     await seed(page, { introSeen: true, wmap: { w: 1, at: 0 } });
