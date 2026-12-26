@@ -31,7 +31,9 @@ test('the computer never stops: against somebody who only stands there an attack
       if (high) { for (let c = 7; c < 33; c++) { k.smash.tweak(0, { x: c * 16 + 3, y: 60, vx: 0, vy: 1, onGround: false, held: true, dmg: 0 }); for (let j = 0; j < 70 && !w.F(0).onGround; j++) k.step(1, {}); const f = w.F(0); if (f.onGround && f.y < 159 && (!spot || f.y < spot[1])) spot = [f.x, f.y]; } k.smash.tweak(1, { x: 250, y: 150 }); }
       let gap = 0, max = 0; for (let i = 0; i < 60 * (arena > 10 ? 25 : 40); i++) { k.smash.tweak(0, { stocks: 3 }); k.smash.tweak(1, { stocks: 3 }); if (spot && w.F(0).onGround && w.F(0).stun === 0 && Math.abs(w.F(0).x - spot[0]) > 20) k.smash.tweak(0, { x: spot[0], y: spot[1], vx: 0, vy: 0 });
         k.step(1, {}); const s = w.S(); if (s.state !== 'fight') break; const f = s.fighters[0], o = s.fighters[1], dx = Math.abs(o.x - f.x), dy = Math.abs(o.y - f.y);
-        if (f.ko > 0 || o.ko > 0 || f.stun > 0 || o.move && dx < 46 && dy < 34 || o.charge > 0 && dx < 46 && dy < 30 || o.act && o.act !== 'rise' && dx < (o.act === 'vac' ? 140 : 62) && dy < 50 || s.shots.length && dx < 220) gap = 0; else max = Math.max(max, ++gap); }
+        if (f.ko > 0 || o.ko > 0 || f.stun > 0 || o.move && dx < 46 && dy < 34 || o.charge > 0 && dx < 46 && dy < 30 || o.act && o.act !== 'rise' && dx < (o.act === 'vac' ? 140 : 62) && dy < 50 || s.shots.length && dx < 220) gap = 0;
+        else if (s.sink && s.sink.wait <= 0 && f.y + 26 > s.sink.y - 32) continue;   /* (he stands still while his own shelf goes under: nobody jumps down to him there, the water does it. 45 fights measured: every wait over 7 seconds was this one) */
+        else max = Math.max(max, ++gap); }
       out.push([level, high ? 'shelf' : 'ground', arena, who, Math.round(max / 6) / 10]); }
     return out; });
   expect(r.length).toBe(23); expect(r.filter((q: Any) => q[4] > 10), 'seconds without an attack that could reach him').toEqual([]);

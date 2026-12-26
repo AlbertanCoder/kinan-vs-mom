@@ -198,7 +198,7 @@
   /* ---- CAUGHT: he floats, a ray comes up under him and takes him back ---------------------------------------------------------------------------- */
   var CATCH = [['RAY? ...HELLO?', 'The ray says nothing. She has done this before'], ['HELLO AGAIN!', 'Back to the bar. It comes a little slower now'], ['TAXI!', 'The rays are very patient']];
   function caught(o, K) {
-    var P = K.P, q = K.q, A = leg(o), d = abs(P.x - A.bar[0] * T), n = o.caught++; o.sank++; o.st = 'back'; o.ride = null; o.on = null; o.c = { t: 0, n: round(clamp(d / 9.5, 84, 150)), x: P.x, y: P.y, x1: A.bar[0] * T + 3, y1: A.bar[1] * T - P.h, F: o.F, L: o.L }; o.mercy = max(0.55, o.mercy * 0.88); q.dash = 0; P.slam = null;
+    var P = K.P, q = K.q, A = leg(o), d = abs(P.x - A.bar[0] * T), n = o.caught++; o.sank++; o.st = 'back'; o.ride = null; o.on = null; o.c = { t: 0, n: round(clamp(d / 9.5, 84, 150)), x: P.x, y: P.y, x1: A.bar[0] * T + 3, y1: A.bar[1] * T - P.h, F: o.F, L: o.L }; o.mercy = max(0.55, o.mercy * 0.88); q.dash = 0; P.slam = null; K.sting();
     K.snd.ride(); K.splash(P.x, 5, true); K.pop(P.x - 26, P.y - 24, CATCH[n % 3][0], 70, '#eafffb'); K.toast(CATCH[n % 3][1], 2400);
   }
   function restL(o) { return o.act === HOUSE && o.rm.out ? OUT[2] : TY; }
@@ -546,6 +546,7 @@
       if (z > a) { g.beginPath(); g.moveTo(K.X(a), y1 + 2); for (x = a; x < z; x = x < z - 8 ? (floor(x / 8) + 1) * 8 : z) g.lineTo(K.X(x), max(b.y0, groundY(x) + 1)); g.lineTo(K.X(z), max(b.y0, groundY(z - 0.5) + 1)); g.lineTo(K.X(z), y1 + 2); g.closePath(); g.fill();
         /* light from the ripples above, playing over the top of the sand */
         g.fillStyle = 'rgba(255,255,255,.72)'; for (x = floor(a / 13) * 13; x < z; x += 13) { var n = hash(x / 13, 7), yy = groundY(x + 5), w = 6 + n % 5 + round(sin(o.t / 19 + n) * 2); if (x < a || yy < b.y0 + 4 || groundY(x) !== groundY(x + 12) && n % 2) continue; g.fillRect(K.X(x), round(yy) + 3 + n % 3, w, 2); if (n % 3) g.fillRect(K.X(x) + 4, round(groundY(x + 9)) + 7 + n % 4, max(2, w - 4), 1); } }
+      g.fillStyle = q;   /* (2026-12-26: it was still the white of the ripples: a straight edge stood in the sand at both ends of every pool) */
       [[b.x0, -1], [b.x1, 1]].forEach(function (e) { if (e[0] < cx - 110 || e[0] > cx + W + 110 || e[0] <= 0) return; for (var i = 0; i < 12; i++) { var X = e[0] + e[1] * (i * 8 + 4), y = max(b.y0 + 2, groundY(X) + 2 + i * i * 0.3); if (y >= y1) continue; g.globalAlpha = 1 - (i + 0.5) / 12; g.fillRect(K.X(e[0] + e[1] * i * 8) - (e[1] < 0 ? 8 : 0), y, 8, y1 - y); } g.globalAlpha = 1; });
     });
   }

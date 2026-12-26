@@ -1,17 +1,18 @@
 /* WORLD 12, THE BAHAMAS (docs/BAHAMAS.md, docs/BAHAMAS-KIT.md). 12-1 GOOD MORNING, NASSAU: the harbour in the morning. He learns the sea: float, the long dive,
    the dolphin kick. Zoe has dropped three things, each a dive deeper; the mail boat is in the way (it is always in the way); Sabumnim teaches the long dive;
-   under the old boathouse; three bells open the sea gate; and at the end a turtle swims beside him all the way to the beach. Mom only wants to sit down.
+   under the old boathouse; three bells open the sea gate; a turtle swims beside him all the way to the beach; and there the crab gives the chair back:
+   Mom sits down, and he and his five little ones carry her along the beach beside Kinan. Mom only wanted to sit down.
    One file holds the whole level: the data, its toys (chair, finds, bells, turtle) and what it paints for both looks (the scene, `things`). */
 (function () {
   var SEA = typeof self === 'undefined' ? null : self.KV_SEA;   /* (the checks in Node read only the data) */
   /* the ground, column by column: [how many columns, first row, last row]: a flat run, or a slope from the first row to the last (one block a column, or half) */
   var ground = [], run = function (n, a, b) { for (var i = 0; i < n; i++) ground.push(Math.round((a + (b == null ? 0 : (b - a) * i / (n - 1))) * 2) * 8); };
   run(51, 3); run(4, 3.5, 5); run(15, 5); run(6, 4, -1); run(8, -1); run(9, 0, 8); run(67, 8); run(6, 9, 14); run(48, 14); run(3, 13, 11); run(32, 11); run(3, 12, 14); run(4, 14); run(3, 13, 11); run(19, 11); run(41, 12);
-  run(2, 11, 10); run(31, 10); run(22, 9.5, -1); run(19, -1);
+  run(2, 11, 10); run(31, 10); run(22, 9.5, -1); run(37, -1);
 
   KinanLevels.register({
     id: '12-1', world: 12, slot: 1, name: 'GOOD MORNING, NASSAU', theme: 300, up: 12, treat: 'duff', heartEvery: 50, maxHearts: 4, cols: ground.length, heights: ground,
-    spawn: { col: 3, row: -3 }, goal: { col: 387, row: -2 }, s2checkpoints: [[3, -2], [162, -2], [270, -2]],
+    spawn: { col: 3, row: -3 }, goal: { col: 405, row: -2 }, s2checkpoints: [[3, -2], [162, -2], [270, -2]],
     solid: [
       [0, -2, 47, 14], [16, -3, 29, -3], [34, -3, 34, -3], [48, -1, 49, 14], [50, 0, 50, 14],                       /* the quay, the market terrace, steps into the water */
       [100, -4, 119, 2], [112, -8, 118, -5],                                                                          /* the mail boat and her wheelhouse */
@@ -30,7 +31,7 @@
       [180, 2], [182, 5], [184, 8], [187, 11], [196, 11], [199, 9], [202, 11], [209, 12], [213, 12],
       [217, 9], [219, 9], [222, 9], [225, 7], [228, 4], [231, 4], [234, 6], [237, 3], [239, 3], [243, 9], [245, 9], [248, 9], [258, 8], [261, 5], [263, 2],
       [281, 2], [283, 3], [289, 6], [291, 9], [302, 10], [305, 7],
-      [326, 5], [328, 4], [330, 4], [332, 5], [334, 6], [336, 7], [338, 7], [340, 6], [342, 5], [344, 4], [346, 4], [348, 5], [350, 5], [377, -3], [379, -3], [381, -3]
+      [326, 5], [328, 4], [330, 4], [332, 5], [334, 6], [336, 7], [338, 7], [340, 6], [342, 5], [344, 4], [346, 4], [348, 5], [350, 5], [377, -3], [379, -3], [381, -3], [388, -3], [390, -4], [392, -3], [396, -3], [398, -4], [400, -3]
     ],
     goldenCandle: { col: 137, row: 7 },
     secrets: [{ kind: 'visible', col: 31, row: -10, prize: 'heart+candles' }, { kind: 'hidden', col: 137, row: 7, prize: 'GOLDEN CANDLE' }, { kind: 'skill', col: 106, row: -5, prize: 'heart+candles' }],
@@ -51,14 +52,13 @@
       [176, 'ZOE', 'The way on is under the old boathouse. My lantern is in there. It is the one that shines.', null, 'now'],
       [270, 'KINAN', 'Let me guess. You swam.', null, 'now'],
       [272, 'ZOE', 'I took the path. There is a path. Now the sea gate: kick the three bells down there. They like it.'],
-      [323, 'KINAN', '...Good morning, turtle.'],
-      [381, 'MOM', 'Number one on my list: sit down. Number two: share the chair.']
+      [323, 'KINAN', '...Good morning, turtle.']   /* (what Mom says at the end: CARRY) */
     ],
     sea: {
-      water: [[48, 0, 392, 14]], air: [[136, 6, 139, 6], [234, 2, 241, 3]],
+      water: [[48, 0, 372, 14]], air: [[136, 6, 139, 6], [234, 2, 241, 3]],
       hide: [[100, -8, 119, 2], [207, -8, 262, 1], [160, -2, 178, -2], [313, -8, 318, 11]],
-      folk: [[21, -4, 'market', { wave: true }], [27, -4, 'fisher'], [44, -3, 'zoe', { wave: true }], [81, -2, 'zoe', { wave: true }], [177, -3, 'zoe', { wave: true }], [275, -3, 'zoe', { wave: true }], [384, -2, 'zoe', { wave: true }]],
-      crab: [[13, -3, 26], [36, -3, 30], [82, -2, 20], [380, -2, 24]],
+      folk: [[21, -4, 'market', { wave: true }], [27, -4, 'fisher'], [44, -3, 'zoe', { wave: true }], [81, -2, 'zoe', { wave: true }], [177, -3, 'zoe', { wave: true }], [275, -3, 'zoe', { wave: true }], [377, -2, 'zoe', { wave: true }]],
+      crab: [[82, -2, 20]],
       decks: [[124, -1, 4, 'planks', true], [131, -1, 4, 'planks', true], [138, -1, 4, 'planks', true], [145, -1, 5, 'planks', true], [153, -1, 4, 'planks', true]],
       bubbles: [[190, 13, 230, 120], [201, 13, 260], [253, 13, 240], [288, 11, 250], [306, 11, 250]],
       jelly: [[128, 5, 22], [152, 5, 26, 60], [296, 9, 12, 30], [289, 7, 26]],
@@ -68,7 +68,7 @@
       fish: [[57, 2, 'silver', 8], [66, 3, 'yellow', 5], [98, 6, 'blue', 7], [116, 6, 'yellow', 6], [126, 3, 'silver', 9], [147, 2, 'striped', 6], [170, 4, 'blue', 9], [186, 5, 'silver', 12, 60], [198, 9, 'orange', 6], [216, 8, 'striped', 5], [240, 6, 'silver', 5], [260, 7, 'yellow', 7], [284, 6, 'blue', 7], [308, 9, 'parrot', 3], [331, 7, 'yellow', 8], [340, 3, 'silver', 12, 60], [347, 8, 'parrot', 4], [355, 5, 'blue', 8]],
       things: THINGS(),
       toys: [
-        ['nassau-chair', { at: [7, 11], from: 10, to: 46, end: 381 }],
+        ['nassau-chair', { at: [7, 11], at2: [383, 409], from: 10, to: 46, end: 383, stop: 401 }],
         ['nassau-finds', { at: [52, 254], list: /* ZOE says */ [['goggles', 62, 4, 'They fit! Now look at everything. That is my street, just wetter.'], ['lunch', 192, 13, 'You found it! Guava duff. Half of it is yours. AFTER the swimming.'], ['lantern', 254, 13, 'My lantern! It still shines. My grandmother makes things properly.']], tell: 379 }],
         ['nassau-bells', { at: [283, 318], bells: [[285, 3], [297, 9], [309, 3]], gate: [315, 316, -2, 11] }],
         ['nassau-turtle', { at: [324, 352], start: [325, 6], until: 353 }]
@@ -182,23 +182,44 @@
   });
 
   /* ---- MOM'S CHAIR. A crab sits in it. When Kinan comes he gets up, takes the chair along, runs down the quay and jumps into the sea. At the end he is
-     already on the beach ---- */
+     already on the beach: he hops down, Mom sits, and his five little ones come out of the sand and carry the two of them, chair and Mom, along beside Kinan ---- */
   function chair(P, x, y, up) { if (up) { P.poly('#8a5c34', [x - 12, y - 4, x + 10, y - 4, x + 10, y - 2, x - 12, y - 2]); P.R('#ffffff', x - 11, y - 7, 20, 3); for (var i = 0; i < 5; i++) P.R('#ff7a6a', x - 11 + i * 4, y - 7, 2, 3); P.ln('#8a5c34', x + 8, y - 5, x + 15, y - 14, 2); P.ln('#ff7a6a', x + 9, y - 7, x + 14, y - 14, 1); return; } P.ln('#8a5c34', x - 10, y - 1, x + 5, y - 8, 2); P.ln('#8a5c34', x + 9, y - 1, x - 5, y - 8, 2); for (i = 0; i < 9; i++) { P.R(i % 3 === 1 ? '#ff7a6a' : '#fff8ea', x - 9 + i * 1.6, y - 9 + i * 0.1, 2, 3); P.R(i % 3 === 1 ? '#ff7a6a' : '#fff8ea', x + 5 + i * 0.9, y - 9 - i * 1.5, 3, 2); } P.R('#8a5c34', x - 10, y - 7, 17, 1); P.ln('#8a5c34', x + 6, y - 7, x + 15, y - 23, 1); }
+  function CARRY(o, K, p) {
+    p.t++; var i, T0 = 60; if (p.t === 4) K.tone(700, 0.08, { type: 'square', vol: 0.05, slide: 1100 }); if (p.t === 36) { K.tone(196, 0.12, { type: 'triangle', vol: 0.08, slide: 150 }); K.part(p.x - 6, -16, { vx: -0.7, vy: -0.4, g: 0.05, life: 18, size: 1, color: '#f0dcb0' }); }
+    if (p.t >= 38 && p.t < 58 && p.t % 4 === 0) { i = p.t / 4 - 9; K.tone(520 + i * 70, 0.07, { type: 'square', vol: 0.045 }); for (var j = 0; j < 6; j++) K.part(p.x - 20 + i * 10, -16, { vx: (j - 2.5) * 0.5, vy: -1.2 - j % 3 * 0.4, g: 0.12, life: 20, size: 1 + j % 2, color: j % 2 ? '#f0dcb0' : '#d8b878' }); }
+    if (p.t === T0) { [523, 659, 784].forEach(function (f, n) { K.tone(f, 0.12, { type: 'square', vol: 0.05, at: n * 0.07 }); }); K.pop(p.x - 14, -62, 'HUP!', 40, '#ffe08a'); K.haptic(12); K.say('KINAN', 'Mom? You are moving.', 1.8, true); K.say('MOM', 'I am sitting, Kinan. That is all I know.', 2.4, true); }
+    if (p.t < T0 + 8) return;
+    p.v += (K.clamp((Math.min(o.stop, K.cx() + 38) - p.x) * 0.06, 0, 3.6) - p.v) * 0.14; p.x += p.v; p.up += ((p.x > o.stop - 3 ? 0 : 1) - p.up) * 0.2; p.step += p.v;   /* they go when he goes, a little ahead of him */
+    if (p.v > 0.5 && p.t % 6 === 0) K.part(p.x - 22, -16, { vx: -0.5, vy: -0.5, g: 0.08, life: 14, size: 1, color: '#f0dcb0' });
+    if (p.v > 0.5 && p.t % 14 === 0) K.tone([392, 523, 440, 587, 494, 659][(p.n = (p.n || 0) + 1) % 6], 0.09, { type: 'triangle', vol: 0.05 });   /* a little march */
+    if (!p.end && p.x > o.stop - 3) { p.end = 1; K.candles(5, p.x, -50); K.pop(p.x - 14, -62, 'AAAH.', 80, '#fff4d8'); [784, 659, 523].forEach(function (f, n) { K.tone(f, 0.16, { type: 'triangle', vol: 0.06, at: n * 0.1 }); }); } if (p.end) p.end++;
+  }
+  function CARRIED(o, K, p) {
+    var P = K.pen, g = K.ctx, t = p.t, f = Math.min(1, t / 26), w = K.clamp((t - 10) / 26, 0, 1), x = p.x, go = p.v > 0.3, y = -16 - Math.round(p.up * 8) - (go && Math.floor(K.t / 5) % 2 ? 1 : 0), i, X; if (!K.seen(x - 60, 160)) return;
+    /* the little ones: two behind the chair, three in front of it */
+    var little = function (k) { if (t < 38 + k * 4) return; var u = Math.min(1, (t - 38 - k * 4) / 8), hop = p.end ? Math.abs(Math.sin(p.end / 11 + k)) * 7 : 0; K.crab(x - 22 + k * 11, -16 + Math.round((1 - u) * 8) - hop, go, k % 2 ? '#f08a4a' : '#e8583c', 0.62); };
+    g.save(); g.beginPath(); g.rect(K.X(x) - 60, -140, 180, 124 + 1); g.clip(); [1, 3].forEach(little);
+    if (w >= 1) { X = K.X(x + 1); P.ln('#8a5c34', X + 6, y - 7, X + 14, y - 24, 2); g.save(); g.beginPath(); g.rect(X - 24, y - 70, 48, 62); g.clip(); K.person('mom', x + 2, y - 4, { f: 1 }); g.restore(); chair(P, X, y); P.R('#2b2f45', X - 14, y - 11, 13, 4); P.R('#3a4060', X - 14, y - 11, 13, 1); P.R('#2b2f45', X - 15, y - 9, 3, 7); P.R('#f4f1e8', X - 17, y - 3, 5, 3); }
+    else { chair(P, K.X(x), -16); K.person('mom', x - 32 + w * 30, -16 - Math.abs(Math.sin(w * 9.4)) * 3, { f: 1 }); }
+    [0, 2, 4].forEach(little); g.restore();
+    /* the big one goes in front, and shows the way */
+    i = f < 1 ? -Math.sin(f * 3.14) * 26 - (1 - f) * 7 : p.end ? -Math.abs(Math.sin(p.end / 13)) * 9 : t > 34 && t < 62 ? -Math.abs(Math.sin(t / 6)) * 3 : 0; K.crab(x - 1 + f * 41, -16 + Math.round(i), go || f < 1);
+  }
   SEA.toy('nassau-chair', {
-    build: function (d, base, K) { return { x: (base + d.from) * K.T, y: -32, st: 'sit', t: 0, v: 0, vy: 0, edge: (base + d.to) * K.T, end: (base + d.end) * K.T, at: d }; },
+    build: function (d, base, K) { return { x: (base + d.from) * K.T, y: -32, st: 'sit', t: 0, v: 0, vy: 0, edge: (base + d.to) * K.T, end: (base + d.end) * K.T, stop: (base + d.stop) * K.T, p: null, at: d }; },
     tick: function (o, K) {
       o.t++; if (o.st === 'sit' && K.cx() > o.x - 46 && o.t > 60) { o.st = 'up'; o.t = 0; K.pop(o.x - 6, o.y - 30, '!', 30, '#ff7a6a'); K.tone(700, 0.08, { type: 'square', vol: 0.05, slide: 1100 }); }
       if (o.st === 'up' && o.t > 26) { o.st = 'run'; o.t = 0; }
       if (o.st === 'run') { var far = o.x - K.cx(); o.v += ((far < 120 ? 3.1 : far > 260 ? 0.6 : 2.1) - o.v) * 0.08; o.x += o.v; o.y = o.x > 256 && o.x < 480 ? -48 : -32; if (o.t % 5 === 0) K.part(o.x - 8, o.y, { vx: -0.6, vy: -0.5, g: 0.08, life: 14, size: 1, color: '#f0dcb0' }); if (o.x > o.edge) { o.st = 'jump'; o.vy = -4.2; o.t = 0; K.tone(320, 0.2, { type: 'triangle', vol: 0.08, slide: 700 }); } }
       if (o.st === 'jump') { o.x += 2.2; o.vy += 0.24; o.y += o.vy; if (o.y > 6) { o.st = 'gone'; K.splash(o.x, 5, true); K.snd.splash(); } }
+      if (!o.p && K.cx() > o.end - 130 && !K.swim()) { o.p = { t: 0, x: o.end, v: 0, up: 0, step: 0 }; K.say('MOM', 'Number one on my list: sit down. Number two: share the chair.', 3); } if (o.p) CARRY(o, K, o.p);
     },
     mid: function (o, K) {
-      var P = K.pen, hop; K.person('mom', o.st === 'sit' || o.st === 'up' ? 9 * 16 + 40 - 84 + 60 : 9 * 16 + 16, -32, { wave: false }); K.person('mom', o.end - 32, -16, {});
-      if (K.seen(o.end)) { chair(P, K.X(o.end), -16); K.crab(o.end - 1, -23, false); }
+      var P = K.pen, hop; K.person('mom', o.st === 'sit' || o.st === 'up' ? 9 * 16 + 40 - 84 + 60 : 9 * 16 + 16, -32, { wave: false }); if (o.p) CARRIED(o, K, o.p); else { K.person('mom', o.end - 32, -16, {}); if (K.seen(o.end)) { chair(P, K.X(o.end), -16); K.crab(o.end - 1, -23, false); } }
       if (o.st === 'gone' || !K.seen(o.x)) return; hop = o.st === 'up' ? -Math.abs(Math.sin(o.t / 26 * 3.14)) * 8 : 0;
       if (o.st === 'sit') { chair(P, K.X(o.x), o.y); K.crab(o.x - 1, o.y - 7, false); } else { K.crab(o.x, o.y + hop, o.st !== 'up'); chair(P, K.X(o.x), o.y - 9 + hop + (Math.floor(K.t / 4) % 2), true); }
     },
-    again: function () {}, state: function (o) { return { st: o.st, x: Math.round(o.x / 16) }; }
+    again: function () {}, state: function (o) { return { st: o.st, x: Math.round(o.x / 16), carry: o.p ? { t: o.p.t, x: Math.round(o.p.x / 16), end: !!o.p.end } : null }; }
   });
 
   /* ---- ZOE'S THREE THINGS: goggles (one block deep: easy), the lunch box (the bottom of the harbour), the lantern (in the pit under the boathouse) ---- */

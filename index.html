@@ -535,11 +535,11 @@ html.sideways .storysub{font-size:11px;padding:2px 8px}
 /* every story line can be skipped (Shad, 2026-10-29): a tap on the subtitle, Enter in a level, Esc on the map */
 #storyLine:not([hidden]),#storyLineMap:not([hidden]){pointer-events:auto;cursor:pointer}
 #storyLine:not([hidden])::after,#storyLineMap:not([hidden])::after{content:'\2060⏭';margin-left:8px;font-size:.78em;opacity:.7}
-#storyLine:not([hidden])[data-next]::after{content:attr(data-next)}
+#storyLine:not([hidden])[data-next]::after{content:'\2060' attr(data-next)}   /* (the joiner in front: the sign never goes to a row of its own) */
 #storyLine.still:not([hidden])::after{display:inline-block;margin-left:10px;padding:1px 7px;border-radius:5px;background:var(--gold);color:#1b1220;font-weight:700;opacity:1;animation:nextline 1s steps(2) infinite}
 @keyframes nextline{50%{background:#fff3b0}}
 #bossLine.skippable:not([hidden]){pointer-events:auto;cursor:pointer}   /* World 10: a boss ending's beat (Grandmas, Mom) */
-#bossLine.skippable:not([hidden])::after{content:attr(data-next);margin-left:8px;font-size:.78em;opacity:.7}
+#bossLine.skippable:not([hidden])::after{content:'\2060' attr(data-next);margin-left:8px;font-size:.78em;opacity:.7}
 .pip.w10meter{max-width:140px;flex:4}   /* World 10: the Grandmas' one shared STEAM meter */
 .pip.w10meter i{background:linear-gradient(#cfeeff,#7fb8e0)}
 /* Dad's wheeze-laugh and Mom's reactions: the speaker's face beside the line. wheeze: doubled over, shaking, tears;
@@ -1114,6 +1114,7 @@ html .modebtn #saveNote{white-space:normal;overflow:visible;text-overflow:clip}
 .cut.onmap canvas{display:none}
 .cutsub{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(92vw,760px);margin:0;padding:6px 12px;background:rgba(11,13,32,.92);border:2px solid var(--edge);border-radius:6px;font-family:var(--body);font-size:clamp(13px,2.4vw,19px);line-height:1.3;text-align:center;pointer-events:none}
 .cutsub b{color:var(--gold)}
+@media (min-aspect-ratio:1/1){#cut:has(.cutsub:not([hidden])) .ke-tap{visibility:hidden}}   /* (a wide subtitle covered half of TAP FOR THE NEXT PART: it waits until the words are gone) */
 .cut.film>canvas{display:none}.cutwait{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,7vmin,48px);opacity:0;animation:cutwait .6s 1s ease-out forwards;pointer-events:none}@keyframes cutwait{to{opacity:.85}}   /* the opening as a 3D film (block "THE OPENING AS A FILM"): the drawn bedroom waits behind it */
 /* Settings "Subtitles: OFF" (fixes run 2): the spoken lines' subtitles stay out of sight (levels, boss fights, cutscenes,
    belt scenes, the map); their timing is untouched, so every scene still moves on when the line would have ended */
@@ -6939,7 +6940,7 @@ function endingPaint() {
   if (fade < 1) { c.fillStyle = 'rgba(5,6,15,' + (1 - Math.max(0, fade)).toFixed(3) + ')'; c.fillRect(0, 0, 432, 240); }
   if (E.beats[E.beat].hold && t < E.beats[E.beat].hold) return;
   if (name === 's2photo' || (name === 's2feast' && t > S2_PHOTO_AT)) return;   /* nothing beside the photograph */
-  c.font = "700 7px 'Pixelify Sans', monospace"; c.fillStyle = 'rgba(244,241,232,.55)'; c.textAlign = 'right'; c.fillText('TAP FOR THE NEXT PART', 426, 236); c.textAlign = 'left';
+  if (cutSub.hidden) c.font = "700 7px 'Pixelify Sans', monospace", c.fillStyle = 'rgba(244,241,232,.55)', c.textAlign = 'right', c.fillText('TAP FOR THE NEXT PART', 426, 236); c.textAlign = 'left';
 }
 
 /* ---- the bedroom, drawn at the game's 432 x 240 ---- */

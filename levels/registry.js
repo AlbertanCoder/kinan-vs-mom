@@ -268,7 +268,7 @@
       if (a.sea) {   /* World 12: the floor of the sea is not a flat to walk along; who lives there, what floats and a toy (its `at`: first and last column) count as toys */
         a.sea.water.forEach(function (r) { for (var c = r[0]; c <= r[2]; c++) breaks[base + c] = 1; });
         ['bubbles', 'jelly', 'puffer', 'crab', 'decks'].forEach(function (k) { (a.sea[k] || []).forEach(toy); }); (a.sea.air || []).concat(a.sea.currents || []).forEach(function (r) { for (var c = r[0]; c <= r[2]; c++) toy([c, 0]); });
-        (a.sea.toys || []).forEach(function (t) { var at = t[1] && t[1].at; if (at) for (var c = at[0]; c <= (at[1] == null ? at[0] : at[1]); c++) toy([c, 0]); });
+        (a.sea.toys || []).forEach(function (t) { [t[1] && t[1].at, t[1] && t[1].at2].forEach(function (at) { if (at) for (var c = at[0]; c <= (at[1] == null ? at[0] : at[1]); c++) toy([c, 0]); }); });   /* (at2: a toy that comes back later in the level, as the crab with the chair in 12-1) */
       }
       if (a.trial && !a.trial.at) trials.push({ from: base + a.trial.from, to: base + a.trial.to, carry: CARRIERS.some(function (k) { return a[k] && (!Array.isArray(a[k]) || a[k].length); }) });
       var H = a.heights, x = 0;

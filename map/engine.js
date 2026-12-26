@@ -723,11 +723,12 @@ function fit(){if(!scr||!root)return;const w0=cur(),de=document.documentElement,
   const r=bw/bh,up=fill?r<1.2:bh>bw*.8&&!(w0&&(is3D(w0)||kindOf(w0.stops[at]||w0.stops[0])==='bonus'));let nw=432,nh=240;
   if(fill){if(up){nw=r<.62?300:360;nh=Math.min(720,Math.round(nw/r));}else if(r>1.8)nw=Math.min(680,2*Math.round(120*r));else nh=Math.round(432/r);}
   else if(up){nw=300;nh=Math.min(400,Math.floor(300*bh/bw));}
-  const same=nw===VW&&nh===VH;OB=[0,0,0,0];SF=[0,0];
+  const same=nw===VW&&nh===VH;OB=[0,0,0,0];SF=[0,0];padBoxes=[];
   if(fill){const q=e=>e&&e.getBoundingClientRect(),S=q(box),k=nw/(S.width||1),H=q(document.querySelector('.hud')),btn=e=>q([...root.querySelectorAll(e+' button')].find(b=>!b.hidden)),l=btn('.km-l'),R=btn('.km-r'),R2=q(root.querySelector('.km-play')),c=root.querySelector('.km-cap'),C=c.classList.contains('on')&&q(c);
     const beside=l.top<S.top+S.height*.6,sb=parseFloat(getComputedStyle(root).paddingBottom)||0;
     if(H&&H.width){OB[1]=Math.max(0,(H.bottom-S.top)*k);SF=[Math.max(0,(H.left-S.left)*k-6),Math.max(0,(S.right-H.right)*k-6)];}
     if(beside){OB[0]=(l.right-S.left)*k;OB[2]=(S.right-Math.min(R.left,R2.left))*k;if(R.top<S.top+OB[1]/k+26/k)SF[1]=Math.max(SF[1],OB[2]-4);if(l.top<S.top+OB[1]/k+26/k)SF[0]=Math.max(SF[0],OB[0]-4);OB[3]=Math.max(0,sb*(S.width/bw)*k-6);}else OB[3]=(S.bottom-Math.min(l.top,C&&C.height?C.top:l.top))*k;
+    padBoxes=[...root.querySelectorAll('button')].map(b=>!b.hidden&&q(b)).concat(H).filter(b=>b&&b.width).map(b=>[(b.left-S.left)*k,(b.top-S.top)*k,b.width*k,b.height*k]);
     scr.style.setProperty('--kmb',Math.round((OB[3]+30)*bw/nw)+'px');scr.style.setProperty('--kmw',Math.round(bw-2*Math.max(OB[0],OB[2])*bw/nw)+'px');}
   if(!same){VW=nw;VH=nh;cv.width=VW*SC;cv.height=VH*SC;scr.style.aspectRatio=fill?'auto':VW+'/'+VH;}
   if(!same&&w0&&w0.base)snapCam();
@@ -824,7 +825,7 @@ function drawWorldText(w){for(const [s0,X,Y,c,sz,b,m] of (w.texts||[])){G.save()
   for(const l of (w.labels||[])){let a=1;
     if(m)for(const b of hudBoxes){const lw=bfWidth(l[2],8)+8,X=l[0]-lw/2+m.e/m.a,Y=l[1]+8+m.f/m.d;a=Math.min(a,Math.max(b[0]-X-lw,X-b[0]-b[2],b[1]-Y-12,Y-b[1]-b[3])/6);}
     if(a<=0)continue;if(a<1)G.globalAlpha=a;(w.lk?w.lk.label:P.label)(...l);G.globalAlpha=1;}}
-let hudBoxes=[],hudNext=[];   /* where hud() and plaque() drew their boxes last frame */
+let hudBoxes=[],hudNext=[],padBoxes=[];   /* where hud() and plaque() drew their boxes last frame; and where the page's own buttons and top line lie over the picture (a place's name steps aside for them too) */
 function plaque(name){if(bfWidth(name,10)+34>VW)name=name.split('  -  ')[0];const sz=bfWidth(name,10)+34>VW?8:10,w=bfWidth(name,sz)+28,X=Math.round((VW-w)/2),Y=VH-28-Math.round(OB[3]);
   hudNext.push([X-2,Y-2,w+4,24]);G=x;px('#1b1220',X-2,Y-2,w+4,24);px('#c9922f',X-1,Y-1,w+2,22);px('#ffe58a',X-1,Y-1,w+2,1);px('#141632',X+1,Y+1,w-2,18);bfDraw(x,name,X+14,Y+(sz===8?8:7),'#f6c445',sz);}
 function crossLabel(o,d){return o.travel?o.hud:(d>0?'ON TO ':'BACK TO ')+wName(o)+'  '+o.hud;}
@@ -837,9 +838,10 @@ function hudIn(){G=x;const hw=(cross&&cross.d>cross.len/2)?W[cross.other]:cur();
   if(!b){goal();return;}
   const bs=b.label,bw=bfWidth(bs,8)+32,row1=cx0-4-bw>6+w+4,bx0=row1?cx0-4-bw:VW-6-bw,by=row1?6:26;
   hudNext.push([bx0,by,bw,18]);px('rgba(17,19,43,.86)',bx0,by,bw,18);px('#3a3f86',bx0,by,bw,1);px('#3a3f86',bx0,by+17,bw,1);
-  const ix=bx0+6,iy=by+4,R=b.tip||b.color;px('#1b1220',ix-1,iy+1,18,5);px(b.color,ix,iy+2,8,3);px(R,ix+8,iy+2,8,3);
+  const ix=bx0+6,iy=by+4,R=b.tip||b.color,dk=parseInt((b.color||'#ffffff').slice(1,3),16)<80&&parseInt(b.color.slice(3,5),16)<80&&parseInt(b.color.slice(5,7),16)<90,OL=dk?'#b9bfe6':'#1b1220';   /* (a black belt on the dark board: with a light edge) */
+  px(OL,ix-1,iy+1,18,5);px(b.color,ix,iy+2,8,3);px(R,ix+8,iy+2,8,3);
   for(let k=0;k<b.stripes;k++)px('#ffffff',ix+11+k*2,iy+2,1,3);
-  px('#1b1220',ix+5,iy,6,7);px(b.dark,ix+6,iy+1,4,5);px('#1b1220',ix+4,iy+6,4,5);px('#1b1220',ix+8,iy+6,4,5);px(b.color,ix+5,iy+6,2,4);px(R,ix+9,iy+6,2,4);
+  px(OL,ix+5,iy,6,7);px(b.dark,ix+6,iy+1,4,5);px(OL,ix+4,iy+6,4,5);px(OL,ix+8,iy+6,4,5);px(b.color,ix+5,iy+6,2,4);px(R,ix+9,iy+6,2,4);
   txt(bs,ix+24,by+5,'#eef0ff',8,0);gy=row1?26:46;goal();}
 function glitchLevel(){const w=cur();const n=Math.max(1,lastStop(w));let v=at;if(walk)v=walk.from+(walk.to-walk.from)*Math.min(1,walk.d/Math.max(1,walk.len));return Math.max(0,Math.min(1,v/n));}
 /* lvl 0..1: World 11 starts with light scanlines and ends torn, flickering and colour-split */
@@ -864,7 +866,7 @@ let last=0;
 function frame(t){raf=0;if(!mounted)return;if(!cv.isConnected){unmount();return;}
   try{draw(t);words();}catch(e){console.error('[map]',e);unmount();throw e;}
   if(mounted){try{prep(t);}catch(e){console.warn('[map]',e);}raf=requestAnimationFrame(frame);}}
-function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();ensure(w);if(cross)ensure(W[cross.other]);hudBoxes=hudNext;hudNext=[];
+function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();ensure(w);if(cross)ensure(W[cross.other]);hudBoxes=hudNext.concat(padBoxes);hudNext=[];
   if(window.KINAN3D&&KINAN3D.active&&is3D(w))return;   /* the 3D map draws itself */
   x.setTransform(SC,0,0,SC,0,0);x.imageSmoothingEnabled=false;
   if(fly){drawFly(t,dt0);return;}   /* a cutscene: Glitchy runs and the camera follows him */
