@@ -36,7 +36,8 @@ test('the computer never stops: against somebody who only stands there an attack
         else max = Math.max(max, ++gap); }
       out.push([level, high ? 'shelf' : 'ground', arena, who, Math.round(max / 6) / 10]); }
     return out; });
-  expect(r.length).toBe(23); expect(r.filter((q: Any) => q[4] > 10), 'seconds without an attack that could reach him').toEqual([]);
+  /* (chance decides: of 500 fights measured one had a wait of 10.6 seconds, all the others were under 7) */
+  const long = r.filter((q: Any) => q[4] > 8); expect(r.length).toBe(23); expect(long.length, 'fights with more than 8 seconds without an attack that could reach him: ' + JSON.stringify(long)).toBeLessThan(2); expect(Math.max(...r.map((q: Any) => q[4])), JSON.stringify(long)).toBeLessThan(14);
 });
 
 test('a line of the story that ends when a brawl has begun goes on to the next one (it asked the stage for a boss\'s words)', async ({ page }) => {
@@ -109,8 +110,9 @@ test('held upright the nearest rival is in the picture, and with one rival a bar
   expect(r.seen, JSON.stringify(r)).toBeGreaterThan(40); expect(r.out / r.seen, JSON.stringify(r)).toBeLessThan(0.1); expect(r.z, 'closer than before').toBeGreaterThan(1.7); expect(r.wide, 'one bar').toBeLessThanOrEqual(150); await page.context().close();
 });
 
-test('paper: your own fighter stands in front of everybody, and the floor keeps its colour while the camera moves', async ({ page }) => {
-  await page.setViewportSize({ width: 844, height: 390 }); await open(page, '', true); await page.evaluate(() => (window as Any).__k11.smash.menu());
+test('paper: your own fighter stands in front of everybody, and the floor keeps its colour while the camera moves', async ({ browser }) => {
+  /* (always the screen without buttons: with them the camera stands higher, and the rows below were the doors of the houses) */
+  const page = await (await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: false, isMobile: false, serviceWorkers: 'block' })).newPage(); await open(page, '', true); await page.evaluate(() => (window as Any).__k11.smash.menu());
   test.skip(!(await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))), 'no 3D in this browser'); await page.waitForFunction(() => !!(window as Any).__k11.kart.paper(), undefined, { timeout: 90_000 });
   await page.evaluate(() => { const w = window as Any; w.go({ arena: 5, players: ['kinan', 'mom', 'dad', 'shad', 'chenoa'].map((who, i) => ({ who, cpu: i > 0 })) }); w.__k11.step(30, {}); w.__k11.drawOnce(); }); await page.waitForTimeout(900);
   const front = await page.evaluate(() => { const k = (window as Any).__k11; k.drawOnce(); return k.smash.tags().front; }); expect(front.length).toBe(5); for (const z of front.slice(1)) expect(front[0]).toBeGreaterThan(z);
