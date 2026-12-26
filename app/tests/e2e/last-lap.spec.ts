@@ -158,7 +158,7 @@ for (const n of [7, 8, 9, 10]) test(`race ${n} can be driven from start to finis
 test('after race 10 Grandpa gets in, without 3D too, and only once', async ({ page }) => {
   await garage(page, { ...CH2, seen: { ...CH2.seen, three: 1 }, race: { ...WON6, 7: WON, 8: WON, 9: WON, 10: WON }, next: 'after10' }); await expect(page.locator('.lapbub')).toBeVisible(); const said: string[] = [];
   for (let k = 0; k < 24; k++) { const b = page.locator('#lapSay:not([hidden]) .lapbub'); if (!(await b.count())) break; said.push(await b.innerText()); await b.click({ timeout: 4000 }).catch(() => {}); } expect(said.join(' ')).toContain('Hold my sandwich');
-  await expect(page.locator('.lapmap')).toContainText('ONE lap'); await page.locator('.lapmap .btn').click(); expect(await page.evaluate(() => [(window as any).M.S().next, (window as any).M.S().seen.lap3])).toEqual(['', 1]);
+  await expect(page.locator('.lapmap')).toContainText('THE LAST LAP'); await page.locator('.lapmap .btn').click(); expect(await page.evaluate(() => [(window as any).M.S().next, (window as any).M.S().seen.lap3])).toEqual(['', 1]);
 });
 
 test('seven cars: on a phone four at a time, and the new ones can be bought and driven', async ({ page }) => {
