@@ -277,7 +277,7 @@ test('Mirror: a switch among the choices, remembered; the little maps turn round
   await open(page);
   await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click();
   const b = page.locator('[data-mirror]'); await expect(b).toHaveCount(1); await expect(b).toHaveText(/Mirror OFF/);
-  await expect(page.locator('.pgn')).toHaveText(/2$/);   /* two pages, as before */
+  await expect(page.locator('.pgn')).toHaveText(/3$/);   /* three pages, with the twelve places of the rally */
   await b.click(); await expect(b).toHaveText(/Mirror ON/); await expect(page.locator('.pgnew.kmirrored')).toHaveCount(1);
   await page.locator('#kGo').click(); await expect(page.locator('#stage')).toBeVisible(); await expect(page.locator('#stageLbl')).toHaveText(/MIRROR/);
   await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); await expect(b).toHaveText(/Mirror ON/);
