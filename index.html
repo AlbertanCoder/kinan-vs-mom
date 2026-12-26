@@ -47440,7 +47440,7 @@ function startKart(opts) {
   Music.play(tr.tune || 'race'); Music.rate = tr.tempo || 1;
 }
 function endKart() {
-  if (kart) lastKart = kart; Music.rate = 1;
+  if (kart) lastKart = kart; Music.rate = 1; { const b = $('#pad [data-k="jump"]'); if (b) b.classList.remove('goon'); }
   kart = null; if (paperFx) paperFx.stop();
   el.stage.classList.remove('kartmode');
   el.cnt.hidden = false; el.scoreEl.hidden = false;
@@ -47500,6 +47500,24 @@ function kartGoSay(K, me) {
 }
 /* the menu closes in the middle of a race: a short countdown before it goes on */
 function kartAgain() { const K = kart; if (K && !K.online && K.state === 'race' && K.raceT > 30 && !kartMe().done && !(K.endT > 0)) { K.again = 120; if (kart.msg && kart.msg.t < 0) kart.msg = null; } }
+/* DRIFTING, SAID WHILE HE DRIVES (2026-12-26: only the help page told of it): before a big bend "Hold HOP and turn!", with the button or key of this device, and "Let go!" when
+   the sparks are there. Three times at most (kartDrift in the save), and never to somebody who gets his sparks without being told */
+const kartHopName = () => (kart.padT > 0 ? 'RB' : touchFirst() ? 'HOP' : 'SPACE');
+function kartLesson(K, me) {
+  const L = K.lesson || (K.lesson = { on: 0, t: 0, rest: 0, say: '' }), n = progress.kartDrift || 0; if (!L.on && n >= 3) return;
+  K.padT = padIn.left || padIn.right || padIn.gas ? 300 : Math.max(0, (K.padT || 0) - 1); let say = '';
+  if (!me || me.done || me.auto || paused || K.state !== 'race' || me.spinT > 0) L.on = 0;
+  else if (L.on) {
+    L.t++; const st = kartStage(me); if (L.on === 1 && st) { L.on = 2; L.t = 0; }
+    if (L.on === 2 ? !me.drift : L.t > 200 || (L.t > 90 && !me.drift && Math.abs(kAng(kartPointAt(K.path, me.s + 160, 0).a - me.ta)) < 0.35)) L.on = 0; else say = L.on === 2 ? 'Let go!' : 'Hold ' + kartHopName() + ' and turn!';
+  } else if (L.rest > 0) L.rest--;
+  else if (kartStage(me)) { progress.kartDrift = 3; save(); }
+  else if (K.raceT > 90 && me.v > 2.2 && me.z <= 0 && !me.drift && !K.goSay && !K.msg) {
+    const at = (d) => kartPointAt(K.path, me.s + d, 0).a, b1 = kAng(at(250) - at(110)), b2 = kAng(at(390) - at(250)), D = Math.sign(b1);   /* (one that goes on the same way: in a left-right there is no time for sparks) */
+    if (b1 * D > 0.28 && b2 * D > 0.28 && (b1 + b2) * D > 0.72 && kAng(at(110) - me.ta) * D > -0.2) { L.on = 1; L.t = 0; L.rest = 600; progress.kartDrift = n + 1; save(); say = 'Hold ' + kartHopName() + ' and turn!'; }
+  }
+  if (say !== L.say) { L.say = say; const b = $('#pad [data-k="jump"]'); if (b) b.classList.toggle('goon', L.on === 1 && !!say); }
+}
 function kartUpdate() {
   const K = kart;
   frame++;
@@ -47527,7 +47545,7 @@ function kartUpdate() {
     mi.steer = !on || mi.left || mi.right ? null : (kWheel.id != null ? kWheel.v : (progress.kartTilt && kTilt.v != null ? kTilt.v : null));   /* the buttons beat the tilt */
     me.paused = paused;
   }
-  kartGoSay(K, me);
+  kartGoSay(K, me); kartLesson(K, me);
   for (const k of K.karts) {
     if (k.remote) { kartRemoteStep(k); continue; }   /* another player's kart in an online race: it moves by their messages */
     if (k.cpu || k.auto || (window.__kartAuto && k === me)) kartAI(k);
@@ -48223,7 +48241,7 @@ function kartTaken() {
     const r = cv.getBoundingClientRect(), q = r.width / W || 1; kPadBox = { at: now, L: el.pad.hidden ? [] : $$('button', el.pad).map((b) => b.getBoundingClientRect()).filter((b) => b.width > 0).map((b) => [(b.left - r.left) / q - 3, (b.top - r.top) / q - 3, (b.right - r.left) / q + 3, (b.bottom - r.top) / q + 3]) };
   }
   if (K.itemNote && K.itemNote.t > 0 && K.itemNote.box) out.push(K.itemNote.box); if (K.state !== 'countdown') out.push([W / 2 - 21 * KZ, PT, W / 2 + 21 * KZ, PT + 42 * KZ]);
-  if (K.msg) out.push([W / 2 - 120, PY + 90, W / 2 + 120, PY + 128]); return out.concat(kPadBox.L);
+  if (K.msg) out.push([W / 2 - 120, PY + 90, W / 2 + 120, PY + 128]); if (K.goSay || K.lesson && K.lesson.say) out.push([W / 2 - 122, PY + (K.goSay || K.msg ? 129 : 104), W / 2 + 122, PY + (K.goSay || K.msg ? 159 : 134)]); return out.concat(kPadBox.L);
 }
 function kartWords(at, tags) {
   const K = kart, me = kartMe(); if (!K.floats.length) return; const taken = kartTaken().concat(tags), S = KZ > 1 ? 16 : 12, x0 = Math.max(4, PL), x1 = W - Math.max(4, PR), y0 = PT + 3, y1 = H - 5; K.words = [];
@@ -48319,7 +48337,7 @@ function drawKartHud() {
     ctx.fillStyle = 'rgba(10,11,24,.82)'; ctx.fillRect(W / 2 - 112, 84, 224, 22);
     kText('Waiting for ' + (host ? host.name : 'the host') + '\'s game…', W / 2, 99, 11, '#f6c445', 'center');
   }
-  if (K.goSay) { ctx.font = 'bold 20px "Pixelify Sans",monospace'; const w = Math.ceil(ctx.measureText(K.goSay).width) + 18; ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(W / 2 - w / 2, 131, w, 26); kText(K.goSay, W / 2, 151, 20, Math.floor(K.t / 16) % 2 ? '#5be37a' : '#fff3b0', 'center'); }
+  const tell = K.goSay || (K.lesson && K.lesson.say); if (tell) { ctx.font = 'bold 20px "Pixelify Sans",monospace'; const w = Math.ceil(ctx.measureText(tell).width) + 18, y = K.goSay || K.msg ? 131 : 106; ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(W / 2 - w / 2, y, w, 26); kText(tell, W / 2, y + 20, 20, Math.floor(K.t / 16) % 2 ? '#5be37a' : '#fff3b0', 'center'); }
   if (K.msg) kText(K.msg.text, W / 2, 120, K.msg.text.length > 8 ? 26 : 34, K.msg.col, 'center');
   else if (me.wrongT > 60 && Math.floor(K.t / 20) % 2) kText('WRONG WAY ↩', W / 2, 120, 22, '#ff6b6b', 'center');
   ctx.restore();
@@ -50969,7 +50987,8 @@ window.__k11 = window.__k11DevOnly() ? {
   kart: {
     start: (o) => playKart(o),
     cpuRace: (who, track, mirror) => playKart(Object.assign(kartCpuRace(who, track), mirror == null ? null : { mirror: mirror })),
-    sound: () => ({ rate: Music.rate, tune: Music.name }), near: () => (kart && kart.near) || [], note: () => (kart && kart.itemNote ? kart.itemNote.t : 0),
+    words: () => (kart && kart.words || []).map((q) => [q.text, q.me, ...q.box.map(Math.round)]), tags: () => { const X = paperFor(kart); return ((X ? X.kartTags() : kart.tagAt) || []).map((q) => q.slice(0, 5).map(Math.round)); }, spin: (i) => kartSpin(kart.karts[i], null), view: () => [cv.width, cv.height],
+    ease: () => KART_EASE, soft: () => (kart ? Math.max(...kart.karts.map((k) => k.soft || 0)) : 0), lesson: () => (kart && kart.lesson ? kart.lesson.say : ''), taught: (n) => { if (n != null) progress.kartDrift = n; return progress.kartDrift || 0; }, sound: () => ({ rate: Music.rate, tune: Music.name }), near: () => (kart && kart.near) || [], note: () => (kart && kart.itemNote ? kart.itemNote.t : 0),
     mirror: (on) => (on == null ? kartMirrorOn() : kartMirrorSet(on)), drivers: () => KART_DRIVERS, spec: () => KART_LEVELS,
     state: () => (kart ? { t: kart.t, state: kart.state, laps: kart.laps, count: kart.count, raceT: kart.raceT, track: kart.ti, me: kart.me, online: kart.online, mirror: kart.mirror, len: Math.round(kart.path.len), lapT: kart.lapT.slice(), cup: kart.cup ? kartCup : null, alone: kart.alone,
       karts: kart.karts.map((k) => ({ slot: k.slot, who: k.who, name: k.name, x: Math.round(k.x), y: Math.round(k.y), a: Math.round(k.a * 100) / 100, v: Math.round(k.v * 100) / 100, z: Math.round(k.z * 10) / 10,
