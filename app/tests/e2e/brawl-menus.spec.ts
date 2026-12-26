@@ -147,16 +147,17 @@ test('in an online room Mom is the first computer too, and what the room sends k
   await page.evaluate(() => (window as Any).__k11.smash.leave());
 });
 
-test('Button size in Settings counts in a fight: LARGE is bigger, SMALL smaller, nothing overlaps, and NORMAL is big enough for a thumb', async ({ page }) => {
-  await open(page, {}); const size: Record<string, number[]> = {};
+test('Button size in Settings counts in a fight: LARGE is bigger, SMALL smaller, nothing overlaps, and NORMAL is big enough for a thumb', async ({ browser }) => {
+  const c = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), page = await c.newPage(); await open(page, {}, '&touch=1'); const size: Record<string, number[]> = {};
   for (const [w, h] of [[844, 390], [568, 320], [320, 568], [1180, 820]]) for (const z of ['small', 'normal', 'large']) {
     await page.setViewportSize({ width: w, height: h }); await page.evaluate((q) => { const s = JSON.parse(localStorage.getItem('kinan-remaster-v1') || '{}'); s.padSize = q; for (const k of ['kinan-remaster-v1', 'kinan-remaster-v1-backup']) localStorage.setItem(k, JSON.stringify(s)); }, z); await page.reload(); await page.waitForFunction(() => (window as Any).__k11 && (window as Any).KinanLevels?.ready);
-    await inFight(page, { players: [{ who: 'kinan' }, { who: 'mom', cpu: true }] }); await page.evaluate(() => { document.querySelector('#pad')!.removeAttribute('hidden'); }); await page.waitForTimeout(200);
+    await inFight(page, { players: [{ who: 'kinan' }, { who: 'mom', cpu: true }] }); await page.waitForTimeout(200);
     const r = await page.evaluate(() => { const B = [...document.querySelectorAll('#pad .dpad button, #pad .acts button')].map((e) => ({ k: (e as HTMLElement).dataset.k || '', r: e.getBoundingClientRect() })).filter((q) => q.r.width > 0), bad: string[] = [];
       B.forEach((a, i) => { if (a.r.left < 1 || a.r.right > innerWidth - 1 || a.r.bottom > innerHeight - 1 || a.r.top < innerHeight * 0.35) bad.push('edge ' + a.k); B.slice(i + 1).forEach((c) => { if (a.r.left < c.r.right - 1 && a.r.right > c.r.left + 1 && a.r.top < c.r.bottom - 1 && a.r.bottom > c.r.top + 1) bad.push(a.k + '/' + c.k); }); });
       const side = (q: string) => Math.min(...[...document.querySelectorAll(q)].map((e) => e.getBoundingClientRect()).filter((e) => e.width).map((e) => Math.min(e.width, e.height))); return { bad, n: B.length, acts: side('#pad .acts button'), all: side('#pad .dpad button, #pad .acts button') }; });
     expect(r.bad, `${w}x${h} ${z}`).toEqual([]); expect(r.n, `${w}x${h} ${z}`).toBe(8); expect(r.all, `${w}x${h} ${z}: every button`).toBeGreaterThan(43); (size[`${w}x${h}`] ||= []).push(r.acts); }
   for (const [k, [a, b, c]] of Object.entries(size)) { expect(b, k).toBeGreaterThanOrEqual(56); expect(a, k).toBeLessThan(b * 0.9); expect(c, k).toBeGreaterThan(k === '320x568' ? b - 1 : b * 1.15); }
+  await c.close();
 });
 
 /* ---- the second round of the outside check (2026-12-26) ---- */
@@ -211,5 +212,5 @@ test('where the fight is paper 3D the small pictures of the stages are too, and 
     const one = await page.evaluate(() => [...document.querySelectorAll('.arenarow canvas[data-pick]')].slice(0, 15).map((e) => { const q = e as HTMLCanvasElement, d = q.getContext('2d')!.getImageData(0, 0, q.width, q.height).data, s = new Set<number>(); for (let i = 0; i < d.length; i += 4) s.add(d[i] >> 2 << 12 | d[i + 1] >> 2 << 6 | d[i + 2] >> 2); return s.size; }));
     await inFight(page, { arena: 11 }); await page.evaluate(() => { const k = (window as Any).__k11; k.smash.tweak(1, { out: true, stocks: 0, outAt: 1 }); k.step(3, {}); }); await expect(page.locator('#smStage')).toBeVisible({ timeout: 40000 }); const w = await page.locator('#smStage').evaluate((e) => (e as HTMLCanvasElement).width); await c.close(); return { one, w }; };
   const with3 = await look(true), without = await look(false); expect(with3.one.length).toBe(15); expect(with3.w).toBe(960); expect(without.w).toBe(480); expect(Math.min(...without.one), 'painted: never empty').toBeGreaterThan(5);
-  expect(with3.one.filter((n, i) => n > without.one[i] * 3).length, `${with3.one} | ${without.one}`).toBe(15);
+  expect(Math.min(...with3.one), `colours: ${with3.one} | ${without.one}`).toBeGreaterThan(Math.max(...without.one) * 1.3);
 });
