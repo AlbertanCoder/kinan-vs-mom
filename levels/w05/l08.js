@@ -143,7 +143,7 @@ KinanLevels.register({
     [237, 5], [238, 7], [238, 11], [240, 11], [242, 11], [244, 11], [245, 11], [246, 11], [248, 8], [249, 8], [250, 8], [252, 5], [253, 5], [254, 5],
     [250, 2], [255, 11], [256, 11], [259, 4], [261, 4], [264, 4], [265, 4], [268, 4], [270, 4], [272, 4], [275, 11], [277, 7], [279, 7], [281, 7], [284, 11], [286, 11], [288, 11], [290, 11], [292, 11], [288, 8], [289, 7], [290, 8]
   ],
-  flags: [[254, 11]],
+  flags: [[188, 11], [254, 11]],
   /* THE TWO LIFTS (2026-12-25, "too easy"): chairs go up, along and down again, and below they come back with skiers on them. Up on the first lift, change on top, off at the end */
   trial: { art: 'lifts', at: [255, 276], hole: [257, 274], say: '🚠 Get on where a chair goes <b>up</b>. Change on top: below, the seats are taken!',
     pads: [{ w: 2, per: 288, n: 3, k: [[0, 257.4, 10.6], [64, 257.4, 6.6], [144, 262.4, 6.6], [208, 262.4, 10.6], [288, 257.4, 10.6]] },

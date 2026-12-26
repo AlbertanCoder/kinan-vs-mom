@@ -47,6 +47,7 @@
 KinanLevels.register({
   id: '6-4', world: 6, slot: 4, kind: 'level',
   name: 'THE FOSSIL DIG',
+  flags: [[192, 8]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26) */
   theme: 17,   /* the Big Dig: an orange sky over a dig site, brown earth, sandy tops */
   cols: 297,
   heights: [

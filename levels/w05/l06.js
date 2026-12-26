@@ -52,6 +52,7 @@
 KinanLevels.register({
   id: '5-6', world: 5, slot: 7, kind: 'level',
   name: 'THE ZOO\'S DINOSAUR PARK',
+  flags: [[205, 11]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26) */
   theme: 37,              /* the Dinosaur Zoo: a green park under a blue sky, big leaves, warm dirt */
   cols: 297,
   heights: [

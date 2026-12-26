@@ -44,6 +44,7 @@
 KinanLevels.register({
   id: '7-3', world: 7, slot: 3, kind: 'level',
   name: 'STANLEY PARK FOREST',
+  flags: [[197, 11]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26) */
   theme: 43,   /* Stanley Park Forest: giant cedars in the mist, ferns, light coming through, rain */
   cols: 297,
   /* BANANA-SLUG TRACTION (wired 2026-10-28): every slug leaves a shiny slime trail (slippery for about 6 s); slime
