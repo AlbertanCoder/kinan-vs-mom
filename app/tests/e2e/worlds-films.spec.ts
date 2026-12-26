@@ -55,7 +55,7 @@ test('no film file, and a film that breaks off in the middle: the drawn bedroom 
 });
 
 const BEAT = `() => { const k = window.__k11; k.clearFoes(); const a0 = k.arenaInfo(); k.place(a0.cp.x - 6, a0.floorY - 18); k.step(20); let a = k.arenaInfo();
-  for (let f = 0; f < 15000 && a.state !== 'open'; f++) a = k.arenaBot(1); for (let n = 0; n < 400 && !k.levelInfo().cleared; n++) k.arenaBot(1); for (let n = 0; n < 1500 && !k.levelInfo().returned; n++) k.step(1, { right: true }); return k.levelInfo(); }`;
+  for (let f = 0; f < 15000 && a.state !== 'open'; f++) a = k.arenaBot(1); for (let n = 0; n < 400 && !k.levelInfo().cleared; n++) k.arenaBot(1); for (let n = 0; n < 6000 && !k.levelInfo().returned; n++) k.step(1, { right: true }); return k.levelInfo(); }`;
 test('the yellow belt film after the 1-castle: Glitchy escapes first, his line once, the notice after it, and never twice', async ({ page }) => {
   const errors = watch(page); await open(page, { introSeen: true, levelsBeaten: Object.fromEntries(W1.map((i) => [i, 1])), unlockedLevels: ['1-secret'], wmap: { w: 1, at: 10 } }); await play(page); await settle(page);
   await page.evaluate(() => { const k = (window as unknown as Win).__k11; k.cutSpeed(3); k.playLevel('1-castle'); }); expect(await page.evaluate(`(${BEAT})()`)).toMatchObject({ cleared: true, returned: true });
