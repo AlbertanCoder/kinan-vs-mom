@@ -13,11 +13,12 @@
   const flatAt = (L, W, H, x, y) => { let worst = 0; for (const q of [x - 4, x + 4]) { if (q < 0 || q >= W) continue; let f = 30; for (let d = 0; d < 26 && f === 30; d++) for (const v of [y - d, y + d]) if (v > 0 && v < H && L[(v - 1) * W + q] > L[v * W + q]) { f = d; break; } worst = Math.max(worst, f); } return worst < 7 ? 1 : worst > 16 ? 0 : (16 - worst) / 9; };
   /* land on several heights: level(x, y) is a whole number; under every edge that looks to the south stands a wall of striped rock */
   function relief(W, H, level, high, lowest) {
-    let L = null, D = null; const make = () => {
-      L = new Uint8Array(W * H); D = new Uint8Array(W * H); for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) L[i] = level(x, y);
-      for (let x = 0; x < W; x++) for (let y = 1; y < H; y++) { const a = L[(y - 1) * W + x], b = L[y * W + x]; if (a <= b || (lowest !== undefined && a <= lowest)) continue; const n = Math.round(high(x, y, a - b) * flatAt(L, W, H, x, y)); for (let k = 0; k < n && y + k < H; k++) { const j = (y + k) * W + x; if (L[j] >= a) break; D[j] = k + 1; } }
-    };
-    return { at: (x, y) => { if (!L) make(); return x < 0 || y < 0 || x >= W || y >= H ? 0 : D[y * W + x] ? 100 : L[y * W + x]; }, deep: (x, y) => { if (!L) make(); return x < 0 || y < 0 || x >= W || y >= H ? 0 : D[y * W + x]; } };
+    let L = null, D = null; const steps = function* () {   /* a few rows at a time */
+      const A = new Uint8Array(W * H), B = new Uint8Array(W * H); for (let y = 0, i = 0; y < H; y++) { if (!(y & 7)) yield; for (let x = 0; x < W; x++, i++) A[i] = level(x, y); }
+      for (let x = 0; x < W; x++) { if (!(x & 15)) yield; for (let y = 1; y < H; y++) { const a = A[(y - 1) * W + x], b = A[y * W + x]; if (a <= b || (lowest !== undefined && a <= lowest)) continue; const n = Math.round(high(x, y, a - b) * flatAt(A, W, H, x, y)); for (let k = 0; k < n && y + k < H; k++) { const j = (y + k) * W + x; if (A[j] >= a) break; B[j] = k + 1; } } }
+      L = A; D = B;
+    }, make = () => { for (const _ of steps()); };
+    return { early: function* () { if (!L) yield* steps(); }, at: (x, y) => { if (!L) make(); return x < 0 || y < 0 || x >= W || y >= H ? 0 : D[y * W + x] ? 100 : L[y * W + x]; }, deep: (x, y) => { if (!L) make(); return x < 0 || y < 0 || x >= W || y >= H ? 0 : D[y * W + x]; } };
   }
   const wallC = (d, x, y) => { const p = x * 0.36 + nz(x, 3, 27) * 8 + d * 0.05, s = Math.sin(p), q = Math.cos(p); return layer(d - 1 + s * 1.6 + nz(x, 40, 47) * 5, q * 0.8 + 0.08); };
   /* a hill of striped rock. k 0: flat top, 1: haystack, 2: three humps, 3: two peaks, 4: long and low */
@@ -135,7 +136,7 @@
       ['m6_shop', 540, 552, '#c87a4a'], ['m6_shop', 570, 552, '#4f8aa8', 22], ['m6_shop', 596, 552, '#8a6ab8', 28], ['m6_shop', 628, 552, '#5f9a72', 24], ['m6_shop', 656, 550, '#c2566a', 26],
       ...[[640, 462], [672, 474], [498, 526], [500, 604], [540, 602], [580, 604], [690, 522], [650, 516], [610, 520], [700, 596], [744, 594], [570, 520]].map(([a, b], i) => ['home', a, b, ['#e8364b', '#2a5bd7', '#44c55a', '#8a5426'][i & 3]])
     ]),
-    scatter: [{ k: 'm6_hoodoo', n: 22, zone: 'm6_bad' }, { k: 'm6_hoodoo', n: 8, zone: 'm6_low' }, { k: 'm6_cottontree', n: 46, zone: 'meadow' }, { k: 'm6_cottontree', n: 26, zone: 'grass' }, { k: 'rockpile', n: 14, zone: 'm6_bad' }, { k: 'm6_pear', n: 26, zone: 'm6_bad' }, { k: 'm6_sage', n: 46, zone: 'm6_bad' }, { k: 'm6_hay', n: 16, zone: 'm6_prairie' }, { k: 'bush', n: 10, zone: 'm6_prairie' }],
+    early: LV.early, scatter: [{ k: 'm6_hoodoo', n: 22, zone: 'm6_bad' }, { k: 'm6_hoodoo', n: 8, zone: 'm6_low' }, { k: 'm6_cottontree', n: 46, zone: 'meadow' }, { k: 'm6_cottontree', n: 26, zone: 'grass' }, { k: 'rockpile', n: 14, zone: 'm6_bad' }, { k: 'm6_pear', n: 26, zone: 'm6_bad' }, { k: 'm6_sage', n: 46, zone: 'm6_bad' }, { k: 'm6_hay', n: 16, zone: 'm6_prairie' }, { k: 'bush', n: 10, zone: 'm6_prairie' }],
     extra: [['m_flowers', 14, 'meadow'], ['bush', 12, 'meadow'], ['m6_sage', 14, 'm6_low'], ['m6_pear', 8, 'm6_low']],
     shine: [[130, 330, 130, 0.42, '255,150,70'], [186, 330, 70, 0.3, '255,190,110'], [248, 536, 26, 0.5, '255,140,70']], clouds: 2,
     anim: (M.KIT.near || ((l) => l))([['m6_ferry', 296, 244, 332, 264], ['canflag', 498, 446], ['m6_canoe', [[404, 262], [470, 278], [560, 298], [606, 312]], 26000, 0, '#d2434e'], ['m6_canoe', [[770, 380], [850, 408], [930, 432]], 24000, 1, '#e8a03a'], ['m6_fountain', 590, 458], ['m6_robo', 250, 128],

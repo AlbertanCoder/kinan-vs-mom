@@ -3,7 +3,7 @@
    the east, where World 6 begins. The same stops in the same order. KIT.rocky and KIT.knoll (mountains, foothills) serve 6.5.js as well. */
 (function () {
   'use strict';
-  const M = window.KV_MAPS; if (!M) return; const { O, px, hash, nz, mix, lit, dim, row, seg, line, cut, oval, card, word, win, kept, put, prop, move, edit, along, fir, leaf, rail, g } = M.KIT, K = window.KINAN, TAU = Math.PI * 2;
+  const M = window.KV_MAPS; if (!M) return; const { O, px, hash, nz, mix, lit, dim, row, seg, line, cut, oval, card, word, win, kept, put, prop, move, edit, along, fir, leaf, g } = M.KIT, K = window.KINAN, TAU = Math.PI * 2;
   /* ================= THE ROCKIES: a ridge, spurs, snow in the gullies, a skirt of firs. seed: another mountain. o: {snow 0..1, fir 0..1, far, pk: where the top is, -0.5..0.5} ================= */
   const TINT = { rock: ['#c9bccb', '#a294b0', '#7d7096', '#574d78', '#3f3862'], far: ['#b9c4e6', '#a3b0da', '#8795c6', '#7280b4', '#6470a6'] };
   const P32 = {}, p32 = (c) => P32[c] || (P32[c] = (() => { const v = M.KIT.rgb(c); return (255 << 24 | v[2] << 16 | v[1] << 8 | v[0]) >>> 0; })());
@@ -94,7 +94,7 @@
   let ZK = 'grass'; const EK = { 4: 'm6_prairie', 2: 'm6_bad', 100: 'm5_wall' }, NK = ['grass', 'm5_green', 'boreal', 'meadow', 'forest'], CELL = new Uint8Array(306 * 181), wild = (q, X, Y) => { if (((X - 158) / 112) ** 2 + ((Y - 478) / 92) ** 2 < 1 + j(X, Y, 30, 0.3) && Y > 384) return 1; if (X < 108 + j(X, Y, 40, 50)) return 2; if (X < 158 + j(X, Y, 50, 60) || (X > 772 && X < 960 && Y > 130 && Y < 284)) return 3; if (q.rd(X, Y) < 22) return 4; return nz(X + 60, Y + 900, 88) > 0.64 ? 3 : 0; };
   const zone = (q, X, Y) => { if (X >= E0) { const e = EK[land().at(X - E0, Y)]; if (e) return e; } if ((X >= 330 && X < 738 && Y >= 222 && Y < 332) || (X >= 478 && X < 746 && Y >= 418 && Y < 598)) return 'paved'; const i = (Y >> 2) * 306 + (X >> 2); if (!CELL[i]) CELL[i] = wild(q, (X & ~3) + 2, (Y & ~3) + 2) + 1; return NK[CELL[i] - 1]; };
   const MUL = [0.98, 0.86, 0.9]; K.GROUND.m5_wall = (x, y) => M.KIT.bad.raw(M.KIT.bad.wallC(x < E0 ? 1 : land().deep(x - E0, y), x, y), MUL);
-  prop('m5_rail', () => rail(TRACK));
+  prop('m5_rail', () => M.KIT.rails(TRACK));
   const homes = [[166, 66, 0], [214, 40, 2], [262, 70, 3], [318, 44, 0], [360, 82, 1], [436, 42, 1], [476, 78, 2], [536, 46, 3], [610, 46, 1], [660, 44, 0], [736, 40, 2], [776, 82, 3], [804, 44, 0], [890, 44, 1], [930, 82, 2], [962, 46, 3], [1040, 60, 1], [1080, 88, 0], [1106, 50, 2],
     [336, 452, 3], [376, 452, 0], [416, 454, 1], [336, 498, 2], [376, 500, 3], [420, 498, 0], [340, 552, 1], [384, 550, 2], [424, 552, 3], [254, 470, 0], [270, 520, 1], [250, 566, 2], [286, 560, 3], [912, 320, 0], [946, 300, 3], [820, 470, 1], [838, 520, 2], [820, 566, 0], [898, 520, 3], [946, 540, 1], [906, 580, 2], [956, 586, 0],
     [1020, 312, 0], [1062, 322, 1], [1106, 312, 2], [1022, 460, 3], [1024, 520, 2], [1040, 570, 0], [1024, 702, 2], [1052, 706, 1], [160, 646, 0], [182, 704, 2], [226, 646, 1], [318, 704, 3], [348, 650, 0], [400, 694, 1], [520, 650, 2], [560, 696, 0], [610, 652, 1], [660, 698, 3], [702, 650, 2], [830, 652, 3], [862, 698, 1], [906, 644, 0], [962, 642, 2], [200, 252, 1], [244, 284, 0], [280, 246, 2], [206, 312, 3], [288, 316, 1], [1030, 236, 3], [1076, 262, 2]].map(([a, b, c]) => ['home', a, b, ['#e8364b', '#2a5bd7', '#44c55a', '#8a5426'][c]]);
@@ -141,7 +141,7 @@
       ['m5_school', 440, 80], ['m5_barn', 1186, 470], ['m5_barn', 1188, 562, '#5f7ab0'], ['w06t_elevator', 1099, 594, 'CALGARY'],
       ...homes
     ]),
-    scatter: [{ k: 'pine', n: 60, zone: 'boreal' }, { k: 'm5_tree', n: 76, zone: 'forest' }, { k: 'm5_tree', n: 92, zone: 'grass' }, { k: 'm5_tree', n: 40, zone: 'meadow' }, { k: 'm6_hay', n: 12, zone: 'm6_prairie' }, { k: 'm6_sage', n: 8, zone: 'm6_bad' }, { k: 'm6_hoodoo', n: 4, zone: 'm6_bad' }],
+    early: () => land().early(), scatter: [{ k: 'pine', n: 60, zone: 'boreal' }, { k: 'm5_tree', n: 76, zone: 'forest' }, { k: 'm5_tree', n: 92, zone: 'grass' }, { k: 'm5_tree', n: 40, zone: 'meadow' }, { k: 'm6_hay', n: 12, zone: 'm6_prairie' }, { k: 'm6_sage', n: 8, zone: 'm6_bad' }, { k: 'm6_hoodoo', n: 4, zone: 'm6_bad' }],
     extra: [['m_flowers', 22, 'meadow'], ['bush', 24, 'grass'], ['m_flowers', 12, 'grass']],
     shine: [[516, 446, 46, 0.4, '255,170,220'], [566, 542, 70, 0.22, '255,200,120'], [690, 506, 46, 0.25, '255,210,140'], [928, 440, 44, 0.24, '255,200,120']],
     anim: M.KIT.near(edit(w.anim, [['w05_torch', 590, 164, [590, 159]], ['w05_parade', 900, 1160], ['w05_tubes', 958, 988], ['ferris', 508, 444], ['lights', 578, 430], ['smoke', 906, 184, { put: [['smoke', 928, 160, 1]] }]], [

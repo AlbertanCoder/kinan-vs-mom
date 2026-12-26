@@ -2,7 +2,7 @@
    farm, over Lake Ontario with Toronto on the far shore, into the Niagara River between fruit trees and vines. The same way, the same size; the edges fit Worlds 9 and 10. */
 (function () {
   'use strict';
-  const A = window.KV_MAPS; if (!A) return; const { O, px, hash, lit, dim, row, seg, line, cut, oval, card, win, kept, put, rail, along, pond, span, prop, move, g } = A.KIT, K = window.KINAN;
+  const A = window.KV_MAPS; if (!A) return; const { O, px, hash, lit, dim, row, seg, line, cut, oval, card, win, kept, put, along, pond, span, prop, move, g } = A.KIT, K = window.KINAN;
   const GOLD = '#ffd24a', LIME = '#d8ccb4', SLATE = '#4f5488', DOTS = ['#ff5a5a', '#ff9a3a', '#ffd84a', '#5ad87a', '#4ac0ff', '#8a8aff', '#ff7ad0'];
 
   /* ---------- ground of my own: rows of vines, rows of young corn ---------- */
@@ -90,7 +90,7 @@
 
   /* ---------- the map ---------- */
   const RAIL = [[1620, 98], [1500, 98], [1400, 104], [1300, 122], [1200, 150], [1100, 180], [1000, 200], [900, 206], [760, 204], [600, 210], [460, 214], [380, 206], [300, 194], [200, 190], [-20, 190]];
-  prop('m95_track', () => rail(RAIL)); prop('m95_span', (X, Y, X2, Y2) => span(X, Y, X2, Y2, '#4fae86'));
+  prop('m95_track', () => A.KIT.rails(RAIL)); prop('m95_span', (X, Y, X2, Y2) => span(X, Y, X2, Y2, '#4fae86'));
   const TARN = [[636, 90, 34, 14], [1420, 470, 48, 18], [232, 118, 34, 13], [1258, 640, 36, 14]], MAST = [[884, 440, 46], [930, 456, 52], [978, 436, 44], [1028, 460, 50], [836, 468, 44]], near = (L) => {
     const x0 = Math.min(...L.map((q) => q[0] - q[2] * 1.1)), x1 = Math.max(...L.map((q) => q[0] + q[2] * 1.1)), y0 = Math.min(...L.map((q) => q[1] - q[3] * 1.1)), y1 = Math.max(...L.map((q) => q[1] + q[3] * 1.1));
     return (x, y) => { if (x < x0 || x > x1 || y < y0 || y > y1) return false; for (const q of L) { const u = (x - q[0]) / q[2], v = (y - q[1]) / q[3], e = u * u + v * v; if (e < 0.78 || (e < 1.22 && e < 1 + 0.12 * Math.sin(x / 13 + q[1]) + 0.1 * Math.sin(y / 9 + q[0]))) return true; } return false; };

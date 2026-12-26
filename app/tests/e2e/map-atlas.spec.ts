@@ -38,3 +38,31 @@ test('one map that cannot be painted shows the original; its neighbours keep the
   });
   expect(r).toEqual([['7', true], ['8', false], ['10', true]]);
 });
+
+/* the first seven worlds beaten, he stands in the seventh, new look on */
+async function atSeven(page: import('@playwright/test').Page) {
+  await page.addInitScript(() => {
+    const lb: Record<string, number> = {}; for (let w = 1; w <= 7; w++) for (const q of ['1', '2', '3', '4', 'fort', '5', '6', 'secret', '7', '8', 'castle']) lb[`${w}-${q}`] = 1;
+    const s = JSON.stringify({ unlocked: 165, beaten: [], levelsBeaten: lb, wmap: { w: 7, at: 1 }, introSeen: true, portraitOk: true, toughSet: true, tough: 'medium', xopen: true, bonus3dMoved: true, beltSeen: 12, endingSeen: true, bah12: true, s2JapanSeen: true, s2FinalSeen: true, bTour: 1, muted: true });
+    for (const k of ['kinan-remaster-v1', 'kinan-remaster-v1-backup']) localStorage.setItem(k, s);
+  });
+  await page.goto(BASE.replace('look=0', 'look=1')); await page.waitForFunction(() => { const w = window as any; return w.__k11 && w.KinanLevels && w.KinanLevels.ready; });
+  await page.evaluate(() => document.getElementById('startBtn')!.click()); await page.waitForFunction(() => { const K = (window as any).KINAN; return !!K && K.state().mounted; }, undefined, { timeout: 60_000 });
+}
+test('a map painted a little at a time is the same map as one painted at once, and the page stays awake meanwhile', async ({ page }) => {
+  await atSeven(page);
+  const r = await page.evaluate(async () => {
+    const w = window as any, K = w.KINAN, out: any[] = [], sum = (c: HTMLCanvasElement) => { const d = new Uint32Array(c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data.buffer); let h = 0; for (let i = 0; i < d.length; i++) h = Math.imul(h ^ d[i], 16777619); return h >>> 0; };
+    const print = (q: any) => [sum(q.base), ...q.overs.map((o: any) => sum(o.c)), JSON.stringify([q.wins, q.cars, q.smokes])].join(' ');
+    for (const n of [4, 6, 11]) {
+      const q = K.W.find((v: any) => v.n === n && !v.bonus); K.unmount(); q.base = null; let ticks = 0; const iv = setInterval(() => ticks++, 0); await K.ready('main', n); clearInterval(iv); const slowly = print(q);
+      q.base = null; K.mount(document.querySelector('#owHost'), { world: 1, at: 0 }); K.warp(n, 0); out.push([n, print(q) === slowly, ticks > 5]);
+    }
+    return out;
+  });
+  expect(r).toEqual([[4, true, true], [6, true, true], [11, true, true]]);
+});
+test('the worlds on both sides get painted while he stands in this one', async ({ page }) => {
+  await atSeven(page);
+  await page.waitForFunction(() => (window as any).KINAN.W.filter((q: any) => q.base && q.lk).map((q: any) => q.n).sort((a: number, b: number) => a - b).join() === '6.5,7,8', undefined, { timeout: 90_000 });
+});

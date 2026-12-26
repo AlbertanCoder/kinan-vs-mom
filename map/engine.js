@@ -273,19 +273,42 @@ let LOOK=null;
 const lookOf=w=>LOOK&&!w.bonus&&w.plain!==LOOK?LOOK:null;   /* (plain: this one map could not be painted, the others go on) */
 /* the paper turn in the new look (as in the levels, index.html PAPER_TURN): [the way he looks now, how wide he is] */
 let turnF=0,turnAt=0;const mapTurn=t=>{if(!turnF)turnF=face;if(face!==turnF){turnF=face;turnAt=t;}const u=(t-turnAt)/235;if(!turnAt||u>=1||u<0)return[face,1];const c=Math.cos(u*Math.PI);return c>0?[-face,Math.max(.12,c)]:[face,Math.max(.12,-c)];};
-function build(w){const k=lookOf(w);if(!k)return build0(w,null);
-  const keep=Object.assign({},P);Object.assign(P,k.props);
-  try{k.dress(w,(XM.includes(w)?'x':'')+w.n);build0(w,k);w.lk=k;}catch(e){console.warn('look map',w.n,e);w.plain=k;k.off(w);Object.assign(P,keep);k.tint(null);LBL=TXT=null;G=x;build0(w,null);}finally{Object.assign(P,keep);}
-  if(LOOK)k.few(MAIN.concat(XM),w);}
-function build0(w,lk){
+/* A MAP IS PAINTED IN SMALL STEPS (2026-12-26): a whole one takes a slow phone seconds, and the game stood still. build0 stops at every row or thing it has painted, and
+   step() goes on for so many milliseconds: behind "Loading the map" (KINAN.ready), and for the next world while he stands in this one (prep). Whoever needs the map
+   at once has the rest painted at once (ensure). While it paints, a job has the brushes to itself (G, LBL, TXT, the look's own) and then gives them back */
+const JOBS=new Map();
+function step(w,ms){
+  if(w.base)return true;let j=JOBS.get(w);if(!j){const k=lookOf(w),n=near();for(const q of JOBS.keys())if(!n.includes(q))JOBS.delete(q);/* begun, and no longer near */JOBS.set(w,j={k,it:build0(w,k),G:x,LBL:null,TXT:null,lk:null,n:0});}
+  const k=j.k,keep={},G0=G,L0=LBL,T0=TXT,s0=k?k.swap(j.lk):null,t0=performance.now();let done=false,bad=null;
+  G=j.G;LBL=j.LBL;TXT=j.TXT;if(k)for(const q in k.props){keep[q]=P[q];P[q]=k.props[q];}
+  try{if(k&&!j.n)k.dress(w,(XM.includes(w)?'x':'')+w.n);do{done=j.it.next().done;j.n++;}while(!done&&performance.now()-t0<ms);}catch(e){bad=e;}
+  j.G=G;j.LBL=LBL;j.TXT=TXT;G=G0;LBL=L0;TXT=T0;if(k){Object.assign(P,keep);j.lk=k.swap(s0);}
+  if(bad){JOBS.delete(w);if(!k)throw bad;console.warn('look map',w.n,bad);w.plain=k;k.off(w);w.base=null;return step(w,ms);}
+  if(done){JOBS.delete(w);if(k){w.lk=k;k.few(MAIN.concat(XM),w,[w,...near()]);}}
+  return done;}
+function build(w){step(w,Infinity);}
+/* the maps that must stay in memory: this one, the ones beside it, and those a film is about to show */
+const inOrder=S=>S.sort((a,b)=>(a.bonus?1:0)-(b.bonus?1:0)||a.n-b.n);   /* the 3D bonus after every trail world */
+let wanted=[];const near=()=>{const c=mounted?W[wi]:null;return c?[c,cross&&W[cross.other],...(fly?fly.legs.flatMap(l=>[W[l.wi],l.other&&W[l.other.wi]]):[]),W[wi+1],W[wi-1]].filter(Boolean):wanted;};
+/* the next world gets ready while he stands or walks in this one: as many milliseconds a frame as the device has to spare (more while the picture runs as smoothly as without it, less at once when it does not) */
+let prepAt=0,prepT=0,prepMs=2,calm=18,did=false;function prep(t){const dt=t-prepT,was=did;prepT=t;did=false;if(!was&&dt<100)calm=calm*0.92+dt*0.08;if(fly||cross||banner||document.hidden)return;const w=cur();if(!mounted||is3D(w))return;if(!prepAt)prepAt=t+700;if(t<prepAt)return;
+  for(const o of [w.travel||worldDone(w)||at===lastStop(w)?W[wi+1]:null,W[wi-1]])if(o&&!o.bonus&&!is3D(o)&&!o.base){if(was&&calm>20)return;   /* (a slow device: every second frame) */
+    prepMs=was&&dt>Math.max(20,calm*1.25)?Math.max(-0.6,prepMs*0.5-0.4):Math.min(walk?3:7,prepMs+0.25);if(prepMs>0){did=true;step(o,prepMs);}return;}}
+/* ready('main' or 'xmas', world, true: with the worlds that the escape film runs through): painted a little at a time, the page stays awake. A promise */
+function ready(set,n,film){const S=set==='xmas'?XM:MAIN,L=[];inOrder(S);let i=S.findIndex(q=>q.n===(n||1)&&!q.bonus);if(i<0)i=0;L.push(S[i]);if(film)for(let g=0;g<3;g++){const B=S[++i];if(!B||B.bonus||is3D(B))break;L.push(B);if(!B.travel)break;}
+  wanted=L;return new Promise((ok,no)=>{const on=()=>{try{const t0=performance.now();for(const q of L)while(!q.base){const left=document.hidden?Infinity:26-(performance.now()-t0);if(left<=0){setTimeout(on,0);return;}step(q,left);}ok();}catch(e){no(e);}};on();});}
+function*build0(w,lk){
+  if(w.early){yield*w.early();yield;}   /* what a world works out once, before anybody asks it for its land */
   const [WW,WH]=w.size;w.WW=WW;w.WH=WH;
   w.rd=(X,Y)=>{let b=1e9;for(const r of (w.rivers||[]))b=Math.min(b,polyDist(r.pts,X,Y)-r.w);return b;};
+  /* where a river can be at all: the boxes round its pieces (everywhere else nobody asks how far it is) */
+  const wet=new Uint8Array(WW*WH);for(const r of (w.rivers||[]))for(let i=1;i<r.pts.length;i++){const[a,b]=r.pts[i-1],[c,d]=r.pts[i],q=r.w+3,x0=Math.max(0,Math.floor(Math.min(a,c)-q)),x1=Math.min(WW-1,Math.ceil(Math.max(a,c)+q)),y1=Math.min(WH-1,Math.ceil(Math.max(b,d)+q));for(let Y=Math.max(0,Math.floor(Math.min(b,d)-q));Y<=y1&&x0<=x1;Y++)wet.fill(1,Y*WW+x0,Y*WW+x1+1);}
   const land=(X,Y)=>{
     if(w.coast){if(!w.coast(X,Y))return false;}else if(w.mode==='islands'){let v=0;for(const[a,b,r]of w.blobs){const d=((X-a)**2+((Y-b)*1.25)**2)/(r*r);if(d<1)v+=(1-d)**2;}if(v<=0.32)return false;}
-    for(const r of (w.rivers||[]))if(polyDist(r.pts,X,Y)+Math.sin(X/23+Y/31)*2<=r.w)return false;
+    if(wet[Y*WW+X])for(const r of (w.rivers||[]))if(polyDist(r.pts,X,Y)+Math.sin(X/23+Y/31)*2<=r.w)return false;
     for(const[a,b,rx,ry]of (w.lakes||[]))if(((X-a)/rx)**2+((Y-b)/ry)**2<1)return false;
     return true;};
-  const mask=new Uint8Array(WW*WH);for(let Y=0;Y<WH;Y++)for(let X=0;X<WW;X++)mask[Y*WW+X]=land(X,Y)?1:0;
+  const mask=new Uint8Array(WW*WH);for(let Y=0;Y<WH;Y++){for(let X=0;X<WW;X++)mask[Y*WW+X]=land(X,Y)?1:0;if(Y&1)yield;}
   const edgeLand=w.mode!=='islands'&&!w.coast;
   w.M=(X,Y)=>{X=Math.round(X);Y=Math.round(Y);if(X<0||X>=WW||Y<0||Y>=WH)return edgeLand;return mask[Y*WW+X]===1;};
   const M=w.M;
@@ -312,7 +335,7 @@ function build0(w,lk){
   const img=g.createImageData(WW,WH),D=img.data;const cache={};const hex=h=>cache[h]||(cache[h]=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
   const wat=WATER[w.water],cl=CLIFFS[w.cliff];
   const CLIFF=w.low||12;   /* how high the bank over the water is (low: flat islands) */
-  if(lk)lk.ground(w,D,CLIFF);else for(let Y=0;Y<WH;Y++)for(let X=0;X<WW;X++){let c;
+  yield;if(lk)yield*lk.ground(w,D,CLIFF);else for(let Y=0;Y<WH;Y++){if(Y&1)yield;for(let X=0;X<WW;X++){let c;
     if(M(X,Y)){const z=w.zone(X,Y);c=GROUND[z](X,Y);
       if(!M(X,Y-2)||!M(X-2,Y)||!M(X+2,Y))c=RIM[z];
       if(!M(X-1,Y)||!M(X+1,Y)||!M(X,Y-1)||!M(X,Y+1))c=LINE[z];}
@@ -320,28 +343,28 @@ function build0(w,lk){
       if(d){const i=w.low?Math.min(4,Math.floor((d-1)*5/CLIFF)):d<=2?0:d<=4?1:d<=7?2:d<=10?3:4;c=cl[i];if(w.cliff==='brick'){c=cl[Math.floor(d/3)%4];if(X%8===0)c='#1b1220';}if(d===5&&((X>>1)&1)&&w.cliff==='dirt')c='#b8894e';}
       else{c=w.deep&&w.deep(X,Y)?wat.b:wat.a;if(M(X,Y-CLIFF-1)||M(X,Y-CLIFF-2))c=wat.edge;if(M(X,Y+1)||M(X,Y+2)||M(X,Y+3))c=wat.foam;
         if((w.water==='space'||w.water==='void')&&hash(X,Y)>.996)c=w.water==='void'?'#3a1a70':'#ffffff';}}
-    const v=hex(c),o=(Y*WW+X)*4;D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255;}
-  g.putImageData(img,0,0);
+    const v=hex(c),o=(Y*WW+X)*4;D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255;}}
+  g.putImageData(img,0,0);yield;
   /* roads */
-  if(lk)lk.roads(w,g,dense);else for(const r of (w.roads||[])){const pts=dense(r,1);for(const[X,Y]of pts)if(M(X,Y))px('#4a4e58',X-5,Y-5,11,11);for(const[X,Y]of pts)if(M(X,Y))px('#7a7e88',X-4,Y-4,9,9);pts.forEach(([X,Y],i)=>{if(M(X,Y)&&i%12<6)px('#f6e7a6',X,Y,1,1);});}
+  if(lk)yield*lk.roads(w,g,dense);else for(const r of (w.roads||[])){const pts=dense(r,1);for(const[X,Y]of pts)if(M(X,Y))px('#4a4e58',X-5,Y-5,11,11);for(const[X,Y]of pts)if(M(X,Y))px('#7a7e88',X-4,Y-4,9,9);pts.forEach(([X,Y],i)=>{if(M(X,Y)&&i%12<6)px('#f6e7a6',X,Y,1,1);});}
   w.bridgeBoxes=[];for(const[bx,by,kind,dir]of (w.bridges||[]))drawBridge(w,bx,by,kind,dir);
-  drawPath(w,g,lk);G=g;
+  yield*drawPath(w,g,lk);G=g;yield;
   /* scatter, kept clear of the path, the stops and the landmarks */
   const keep=[];w.E.forEach(e=>e.geo.forEach((q,i)=>{if(i%2===0)keep.push([q[0],q[1],15]);}));w.stops.forEach(s=>keep.push([s.at[0],s.at[1],30]));
   (w.props||[]).forEach(p=>keep.push([p[1]+(p[0]==='home'?10:20),p[2]-12,p[0]==='home'?20:46]));(w.roads||[]).forEach(r=>dense(r,6).forEach(([a,b])=>keep.push([a,b,11])));
   if(w.exit)keep.push([w.exit[0],w.exit[1],34]);
   const items=[];
-  (w.scatter||[]).forEach((s,si)=>{let placed=0;for(let i=0;i<s.n*12&&placed<s.n;i++){const X=Math.round(hash(i,si*31+w.n*7)*WW),Y=Math.round(hash(i+999,si*17+w.n*13)*WH);
-    if(!M(X,Y)||!M(X,Y-6)||!M(X-6,Y)||!M(X+6,Y)||!M(X,Y+4))continue;if(w.zone(X,Y)!==s.zone)continue;if(keep.some(([a,b,r])=>(a-X)**2+(b-Y)**2<r*r))continue;if(items.some(([,a,b])=>(a-X)**2+(b-Y)**2<70))continue;items.push([s.k,X,Y]);placed++;}});
-  if(lk)lk.more(w,items,keep);
+  for(const[si,s]of(w.scatter||[]).entries()){let placed=0;for(let i=0;i<s.n*12&&placed<s.n;i++){if(!(i&31))yield;const X=Math.round(hash(i,si*31+w.n*7)*WW),Y=Math.round(hash(i+999,si*17+w.n*13)*WH);
+    if(!M(X,Y)||!M(X,Y-6)||!M(X-6,Y)||!M(X+6,Y)||!M(X,Y+4))continue;if(w.zone(X,Y)!==s.zone)continue;if(keep.some(([a,b,r])=>(a-X)**2+(b-Y)**2<r*r))continue;if(items.some(([,a,b])=>(a-X)**2+(b-Y)**2<70))continue;items.push([s.k,X,Y]);placed++;}}yield;
+  if(lk)yield*lk.more(w,items,keep);
   const all=[...items,...(w.props||[]),...(w.overProps||[])].sort((a,b)=>a[2]-b[2]);
   LBL=[];TXT=[];
   if(lk)G=lk.open(w);
-  for(const p of all){if(!P[p[0]])throw new Error('World '+w.n+': unknown prop '+p[0]);if(lk)lk.tint(p[0]);P[p[0]](...p.slice(1));}
-  if(lk){lk.tint(null);lk.close(w,g);G=g;}
+  for(const p of all){if(!P[p[0]])throw new Error('World '+w.n+': unknown prop '+p[0]);if(lk)lk.tint(p[0]);const r=P[p[0]](...p.slice(1));if(r&&r.next)yield*r;yield;}   /* (a thing that takes long comes in steps itself) */
+  if(lk){lk.tint(null);yield*lk.close(w,g);G=g;}
   w.labels=LBL;LBL=null;w.texts=TXT;TXT=null;
   /* tall landmarks Kinan can walk behind: each gets its own layer, drawn over him when he is above its base line */
-  w.overs=(w.overProps||[]).map(p=>{const c=document.createElement('canvas');c.width=WW;c.height=WH;const G0=G;G=c.getContext('2d');LBL=[];TXT=[];P[p[0]](...p.slice(1));LBL=null;TXT=null;G=G0;if(lk)lk.over(w,c,p[0]);return overBox(w,c,p[2]);});
+  const overs=[];for(const p of w.overProps||[]){yield;overs.push((()=>{const c=document.createElement('canvas');c.width=WW;c.height=WH;const G0=G;G=c.getContext('2d');LBL=[];TXT=[];P[p[0]](...p.slice(1));LBL=null;TXT=null;G=G0;return c;})());const c=overs.pop();yield;if(lk){yield*lk.over(w,c,p[0]);yield;}overs.push(overBox(w,c,p[2]));}w.overs=overs;
   G=x;w.base=base;}
 function onBridge(w,X,Y){return (w.bridgeBoxes||[]).some(([a,b,c,d])=>X>=a&&X<=c&&Y>=b&&Y<=d);}
 /* a stop with hide: true (the Christmas maps' surprise) and its trail are not drawn at all until the game opens it; then the
@@ -349,12 +372,12 @@ function onBridge(w,X,Y){return (w.bridgeBoxes||[]).some(([a,b,c,d])=>X>=a&&X<=c
 const veiled=(w,e)=>[e.a,e.b].some(k=>typeof k==='number'&&w.stops[k].hide);
 function unveil(w,t){if(!w.stops.some(s=>s.hide&&s.state!=='locked'))return;for(const a of (w.day||[]))A[a[0]](t,...a.slice(1));
   for(const e of w.E)if(veiled(w,e))for(const[c,wd]of [['#8a6420',9],['#f4dca8',7],['#fff1c8',2]]){G.strokeStyle=c;G.lineWidth=wd;G.lineJoin=G.lineCap='round';G.beginPath();e.geo.forEach(([a,b],i)=>i?G.lineTo(a,b):G.moveTo(a,b));G.stroke();}}
-function drawPath(w,g,lk){G=g;g.lineJoin='round';g.lineCap='round';
+function*drawPath(w,g,lk){G=g;g.lineJoin='round';g.lineCap='round';
   const stroke=(pts,c,wd,dash)=>{if(pts.length<2)return;g.strokeStyle=c;g.lineWidth=wd;g.setLineDash(dash||[]);g.beginPath();pts.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.stroke();g.setLineDash([]);};
   /* Shad: one solid trail per world. tan = the warm yellow trail of the real cities */
   const PS={tan:['#7a5420','#f0cf6a','#fff0b0'],gravel:['#4a3a2a','#b8ac94','#d8cfba'],sand:['#8a6420','#f4dca8','#fff1c8'],brick:['#1b1220','#f6c445','#ffe58a'],metal:['#2b2f45','#c9d0dc','#ffffff'],snow:['#6b7090','#eef2fa','#ffffff'],candy:['#7d1f33','#ffffff','#e8364b']};
   const onRoad=(X,Y)=>(w.roads||[]).some(r=>polyDist(r,X,Y)<9);
-  w.E.forEach(e=>{if(e.road||veiled(w,e))return; /* on a road, the road IS the path */
+  for(const e of w.E){if(e.road||veiled(w,e))continue;yield;G=g; /* on a road, the road IS the path */
     const style=e.style||w.path||'tan';const floating=style==='neon'||style==='glass'||style==='rainbow';
     const runs=[];let run=[];for(const q of e.geo){const show=floating||!(onRoad(q[0],q[1])||onBridge(w,q[0],q[1])||!w.M(q[0],q[1]));if(show)run.push(q);else{if(run.length>1)runs.push(run);run=[];}}if(run.length>1)runs.push(run);
     if(w.buoys&&!lk){let q=[];const line=()=>{stroke(q,'rgba(20,70,100,.35)',2);q.forEach((p,i)=>{if(i%5===2){px('#1b1220',p[0]-2,p[1]-2,5,5);px(i%2?'#e8364b':'#ffffff',p[0]-1,p[1]-1,3,3);}});q=[];};for(const p of e.geo)if(!w.M(p[0],p[1]))q.push(p);else if(q.length)line();if(q.length)line();}   /* over the sea: a line of floats */
@@ -363,7 +386,7 @@ function drawPath(w,g,lk){G=g;g.lineJoin='round';g.lineCap='round';
       else if(style==='neon'){stroke(r,'#3a1070',9);stroke(r,'#ff3df0',6,[22,5]);stroke(r,'#00ffd0',3,[14,9,4,6]);}
       else if(style==='glass'){stroke(r,'rgba(120,220,255,.28)',14);stroke(r,'rgba(190,240,255,.55)',8);stroke(r,'rgba(255,255,255,.9)',2);stroke(r,'rgba(255,255,255,.7)',1,[2,7]);}
       else if(lk)lk.trail(stroke,r,style);
-      else{const c=PS[style]||PS.tan;stroke(r,c[0],9);stroke(r,c[1],7);if(style==='candy'){g.lineCap='butt';stroke(r,c[2],7,[6,6]);g.lineCap='round';}else stroke(r,c[2],2);}}});
+      else{const c=PS[style]||PS.tan;stroke(r,c[0],9);stroke(r,c[1],7);if(style==='candy'){g.lineCap='butt';stroke(r,c[2],7,[6,6]);g.lineCap='round';}else stroke(r,c[2],2);}}}
   G=x;}
 function drawBridge(w,bx,by,kind,dir){const M=w.M;let t,b;
   if(dir==='h'){let Y=by;let l=-1,r=-1;for(let X=0;X<w.WW;X++){if(!M(X,Y)&&l<0)l=X-2;if(l>=0&&!M(X,Y))r=X+2;}t=l;b=r;}
@@ -715,7 +738,7 @@ let said='';
 /* the board in the picture has the stop's name already: the line under it says only what kind of place it is (2026-12-25: the name stood there twice). It stays for whoever has the page read aloud */
 function words(){const c=root&&root.querySelector('.km-cap');if(!c||!opts.words)return;const w=cur(),s=w.stops[walk?walk.to:at];const q=cross?[crossLabel(W[cross.other],cross.dir),'']:fly?['','']:opts.words(s,w)||['',''];
   const same=!walk&&!cross&&!banner&&!fly,k=q.join('|')+same;if(k===said)return;said=k;c.classList.toggle('same',same&&!!q[1]);c.textContent='';const b=document.createElement('b'),i=document.createElement('span');b.textContent=q[0];i.textContent=q[1]||'';c.appendChild(b);c.appendChild(i);c.classList.toggle('on',!!q[0]);}
-function mount(host,o){unmount();opts=o||{};W=opts.set==='xmas'?XM:MAIN;said='';wi=0;at=0;W.sort((a,b)=>(a.bonus?1:0)-(b.bonus?1:0)||a.n-b.n);css();   /* the 3D bonus after every trail world */
+function mount(host,o){unmount();opts=o||{};W=opts.set==='xmas'?XM:MAIN;said='';wi=0;at=0;inOrder(W);css();
   root=document.createElement('div');root.className='km-root';
   root.innerHTML='<div class="km-side km-l"><button type="button" class="km-btn" id="owPrev" aria-label="Walk back to the last stop">◀</button><button type="button" class="km-btn" id="owNext" aria-label="Walk on to the next stop">▶</button></div>'+
     '<div class="km-stage"><div class="km-screen"></div></div>'+
@@ -840,7 +863,7 @@ let last=0;
 /* one animation frame; the loop stops by itself once the map leaves the page */
 function frame(t){raf=0;if(!mounted)return;if(!cv.isConnected){unmount();return;}
   try{draw(t);words();}catch(e){console.error('[map]',e);unmount();throw e;}
-  if(mounted)raf=requestAnimationFrame(frame);}
+  if(mounted){try{prep(t);}catch(e){console.warn('[map]',e);}raf=requestAnimationFrame(frame);}}
 function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();ensure(w);if(cross)ensure(W[cross.other]);hudBoxes=hudNext;hudNext=[];
   if(window.KINAN3D&&KINAN3D.active&&is3D(w))return;   /* the 3D map draws itself */
   x.setTransform(SC,0,0,SC,0,0);x.imageSmoothingEnabled=false;
@@ -899,7 +922,7 @@ function overlays(dt){
     if(banner.t>D){const th=banner.then;banner=null;if(th)th();}}}
 window.__maps=(only)=>W.filter(w=>!only||only.includes(w.n)).map(w=>{ensure(w);hudBoxes=[];const c=document.createElement('canvas');c.width=w.WW;c.height=w.WH;const g=c.getContext('2d');g.drawImage(w.base,0,0);G=g;for(const a of (w.anim||[]))A[a[0]](1000,...a.slice(1));w.stops.forEach(s=>node(s,1000));drawWorldText(w);G=x;return c.toDataURL();});
 const api={
-  mount,unmount,go,play,refresh:()=>{if(mounted)refresh();},
+  mount,unmount,ready,go,play,refresh:()=>{if(mounted)refresh();},
   /* what the map shows right now (the game's tests read this) */
   state:()=>{const w=cur(),k3=window.KINAN3D,k3on=!!(k3&&k3.active),ks=k3on&&k3.state?k3.state():null;
     return {mounted,busy,world:w?w.n:null,bonus:!!(w&&w.bonus),at:k3on&&ks?ks.at:at,walking:!!walk||!!(ks&&ks.walking),crossing:!!cross,three:k3on,threeReady:!!(ks&&ks.ready),
@@ -919,7 +942,7 @@ const api={
   full:()=>{const c0=[VW,VH,camX,camY];const r=W.map(w=>{ensure(w);hudBoxes=[];const c=document.createElement('canvas');c.width=w.WW;c.height=w.WH;const q=c.getContext('2d');q.drawImage(w.base,0,0);if(w.lk)w.lk.tinted(q);G=q;VW=w.WW;VH=w.WH;camX=camY=0;
     movers(w,1000,0,0);dusk(w,0,0,1000);w.stops.forEach(s=>node(s,1000));castOf(w,1000);drawWorldText(w);return c.toDataURL();});[VW,VH,camX,camY]=c0;G=x;return r;},
   /* the new look (looks/maps.js) on, or null: the original. Every map is painted again when it is next seen */
-  look:(k)=>{k=k||null;if(k===LOOK)return;const old=LOOK;LOOK=k;if(k&&LOW)k.tinted(LOW);for(const w of MAIN.concat(XM)){if(w.lk||old)(w.lk||old).off(w);w.lk=null;w.base=null;}if(mounted&&!is3D(cur())){ensure(cur());if(!walk&&!cross)snapCam();}},
+  look:(k)=>{k=k||null;if(k===LOOK)return;const old=LOOK;LOOK=k;JOBS.clear();if(k&&LOW)k.tinted(LOW);for(const w of MAIN.concat(XM)){if(w.lk||old)(w.lk||old).off(w);w.lk=null;w.base=null;}if(mounted&&!is3D(cur())){ensure(cur());if(!walk&&!cross)snapCam();}},
   looked:()=>!!LOOK,
   speed:(v)=>{speed=Math.max(0.25,Math.min(12,Number(v)||1));return speed;},
   /* cutscenes (see CUTSCENES above): fly('intro'|'escape', {onEvent, onDone}) -> started?; flySkip() ends one now */
