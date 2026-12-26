@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
       credits, then the gallery with the 11 gifts, ages 1 to 11; the clear is saved under 12-castle.
    3. the map side: the castle stop opens 12-castle, the two stops are renamed, the gallery button stays hidden until all of 3D
       Saskatoon is opened in the tab (__k11.bonus3dFull: since 2026-11-12 the 3D World 12 is the bonus off the trail, World 12 is
-      India), and it opens the same 11 gifts. The clear is saved in the 3D bonus's own progress (bonus3d).
+      Season 2), and it opens the same 11 gifts. The clear is saved in the 3D bonus's own progress (bonus3d).
    Screenshots for Shad: app/w12-finale-shots/<project>/ */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || '4174'}/`;
 /* 2026-10-30 (the World 12 sneak peek): the live site's 3D page says "coming soon" for 12-castle; ?devtools=1 (localhost) opens it, as the dev map link does (w12-preview.spec.ts) */
@@ -179,7 +179,7 @@ test.describe('World 12 finale', () => {
     await page.keyboard.up('KeyD');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kinan-remaster-v1') || '{}'));
     expect(saved.bonus3d.beaten['12-castle'], "the clear is saved (in the 3D bonus's own progress)").toBe(1);
-    expect((saved.levelsBeaten || {})['12-castle'], "not India's castle").toBeUndefined();
+    expect((saved.levelsBeaten || {})['12-castle'], "not the trail's castle").toBeUndefined();
 
     await expect(page.locator('#finale')).toBeVisible();
     await page.waitForFunction(() => (window as unknown as Win).GAME!.finale!.state().part === 'party', null, { timeout: 30_000 });

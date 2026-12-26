@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 /* EVERY LEVEL, EVERY PLACE (2026-12-26): he is put down every 14 columns, runs, hops, and the picture is drawn, in the new look and in the original one. Two levels had stopped with an error at one
-   place only (8-2: two moving things with the same name; the 12-castle: a wall that did not get its windows), and no other test came by there. */
+   place only (8-2: two moving things with the same name; a castle: a wall that did not get its windows), and no other test came by there. */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;

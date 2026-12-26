@@ -57,7 +57,7 @@ test('his own choice stays, on this device, whatever Auto would say', async ({ p
 
 test('Low, Medium and High: three different pictures, exactly the same game', async ({ page }) => {
   await open(page);
-  for (const id of ['1-2', '9-2', '12-6', 'xmas-1']) {
+  for (const id of ['1-2', '9-2', '13-6', 'xmas-1']) {
     const run = (m: string) => page.evaluate(async ([lv, how]) => {
       const k = (window as unknown as Win).__k11; await k.fx.set(how); Math.random = () => 0.37; let T = 1e6; Date.now = () => 1.7e12 + T; performance.now = () => T;
       k.freeze(false); k.freeze(true); k.fx.frame(5040); k.playLevel(lv); k.fx.frame(5040); k.storyStop();

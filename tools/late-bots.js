@@ -27,22 +27,6 @@ window.X = (() => {
 // policies: what a good player does, from what can be seen on the screen
 const clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
 window.BOTS = {
-  frog(o) { let jh = 0; o = o || {}; return (c) => {
-    const { P, B, F } = c, k = {}, fl = F.floor, cx = c.cx, D = F.dir, st = F.st; const jump = () => { if (P.onGround) jh = 14; };
-    const bank = cx < (F.w0 + F.w1) / 2 ? 0 : 1, safe = (s) => (s ? F.w1 + 14 : F.w0 - 16);
-    const go = (x, tol) => { if (cx < x - (tol || 4)) k.right = 1; else if (cx > x + (tol || 4)) k.left = 1; };
-    const over = () => { /* hop from pad to pad when walking on the water row */ if (P.onGround && P.y + P.h < fl + 8) { const d = k.right ? 1 : k.left ? -1 : 0; if (d) { const ahead = cx + d * 12; const onPad = F.pads.some((m) => ahead > m.x + 2 && ahead < m.x + m.w - 2) || ahead < F.w0 || ahead > F.w1; if (!onPad) jump(); } } };
-    if (st === 'stuck') {
-      const top = fl - (F.band ? 8 : 18), onT = P.onGround && Math.abs(c.feet - top) < 4; const d = F.x - cx;
-      if (Math.abs(d) > 40) { go(F.x); if (P.onGround && !onT) jump(); } else { go(F.x, 5); if (P.onGround) jump(); }
-    } else if ((st === 'aim' && F.t < 22 || st === 'lick') && !F.band) { if (P.onGround) k.down = 1; else { const m = safe(bank); if (cx > F.w0 && cx < F.w1) { const pd = F.pads.slice().sort((a, b) => Math.abs(a.x + 19 - cx) - Math.abs(b.x + 19 - cx))[0]; go(pd.x + 19); } else go(m); } }
-    else if (st === 'aim' && F.band) { go(safe(bank)); if (F.t <= 1) jump(); over(); }
-    else if (st === 'lick' && F.band) { if (P.onGround) jump(); }
-    else {
-      const far = st === 'crouch' || st === 'air' ? 1 - F.to : F.side ? 0 : 1; go(safe(far), 6); over();
-      const w = F.waves.find((v) => Math.abs(v.x - cx) < 34 && Math.sign(cx - v.x) === Math.sign(v.v)); if (w) jump();
-    }
-    if (jh > 0) { k.jump = 1; jh--; } return k; }; },
   samurai() { let jh = 0; return (c) => {
     const { P, F } = c, k = {}, cx = c.cx, st = F.st, mid = (F.lo + F.hi) / 2; const go = (x, tol) => { if (cx < x - tol) k.right = 1; else if (cx > x + tol) k.left = 1; else return true; return false; };
     if (P.s2bar) { if (st !== 'gather' && st !== 'storm') k.down = 1; return k; }
@@ -68,12 +52,6 @@ window.BOTS = {
     }
     const bad = []; if (st === 'aim' || st === 'dive') bad.push([F.mx, 58]); for (const d of F.drops) bad.push([d.x, 22]);
     const ok = (x) => bad.every(([b, w]) => Math.abs(x - b) > w); if (!ok(cx)) { let best = null; for (let x = F.lo + 14; x < F.hi - 14; x += 6) if (ok(x) && (best == null || Math.abs(x - cx) < Math.abs(best - cx))) best = x; if (best != null) go(best, 3); }
-    return k; }; },
-  monkey() { return (c) => {
-    const { P, F } = c, k = {}, cx = c.cx, st = F.st; const go = (x, tol) => { if (cx < x - tol) k.right = 1; else if (cx > x + tol) k.left = 1; else return true; return false; };
-    if (st === 'aim' && F.t < 14 || st === 'swing') { k.down = 1; return k; }
-    if (st === 'pick' && !F.fly.length) { const x = F.bs[F.on].x; if (P.onGround) { if (Math.abs(cx - x) < 24) go(x + (cx < x ? -36 : 36), 2); else if (go(x + (cx < x ? -36 : 36), 6)) k.jump = 1; } else { go(x, 3); k.jump = P.vy < 0 ? 1 : 0; } return k; }
-    const ok = (x) => F.fly.every((m) => Math.abs(x - m.x1) > 24); if (!ok(cx)) { let best = null; for (let x = F.lo + 14; x < F.hi - 14; x += 6) if (ok(x) && (best == null || Math.abs(x - cx) < Math.abs(best - cx))) best = x; if (best != null) go(best, 3); }
     return k; }; },
   snowmonkey(timid) { return (c) => {
     const { P, F } = c, k = {}, cx = c.cx, st = F.st; const go = (x, tol) => { if (cx < x - tol) k.right = 1; else if (cx > x + tol) k.left = 1; else return true; return false; }, side = (x) => (x < F.mid ? 0 : 1);

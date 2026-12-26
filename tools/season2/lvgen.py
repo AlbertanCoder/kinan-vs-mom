@@ -1,5 +1,5 @@
-# Season 2 level generator (docs/WORLDS-12-15-PLAN.md): python3 tools/season2/w12.py rewrites levels/w12/*.js, and so on.
-# Season 2 level generator (Worlds 12-15). Builds level files from beats. Ground is solid rows 12-13 over a floor at
+# Season 2 level generator (docs/WORLDS-12-15-PLAN.md): python3 tools/season2/w13.py rewrites levels/w13/*.js, and so on.
+# Season 2 level generator (Worlds 13-15). Builds level files from beats. Ground is solid rows 12-13 over a floor at
 # row 14 (heights 224), so every gap is a hazard trench (the portal's glitch, lava, flood water...) and not a pit.
 import json, os, random
 import places
@@ -83,7 +83,7 @@ class Act:
         self.c += n
     @beat
     def gap(self, w=3, soft=False):
-        # soft (2026-12-25, a reviewer: World 12 was a wall): a first goo gap to practise on; a miss puts him back on the bank, no heart
+        # soft (2026-12-25, a reviewer: the late worlds began like a wall): a first goo gap to practise on; a miss puts him back on the bank, no heart
         w = min(5, w + (self.L.tier >= 0.45) + (self.L.tier >= 0.8))   # wider later on (he clears 6)
         x = self.c; self.hazards.append([x, 13, x + w - 1, 14] + (['soft'] if soft else [])); self.arc(x, w, 8); self.c += w
     @beat

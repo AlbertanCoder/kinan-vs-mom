@@ -3,7 +3,7 @@ import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
 /* The overworld map's seams and the 3D map (docs/OVERWORLD-MAP.md): walking off a world's edge crosses
    into the next one (road trips 6.5 and 9.5 included), World 10 glitches into World 11, the bonus stop past
    the 11-castle plays the 2D->3D transition into 3D Saskatoon (since 2026-11-12, Season 2 in the main game,
-   the 3D World 12 is a bonus off the trail: World 12 is India), and a 3D stop opens its 3D level, which saves
+   the 3D World 12 is a bonus off the trail: the 2D World 12 is away), and a 3D stop opens its 3D level, which saves
    its clear in the bonus's own progress (bonus3d) and comes back to the 3D map. The equipped pets follow
    Kinan in 3D. */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html`;
@@ -47,7 +47,7 @@ async function standOn(page: Page, at: { w: number; at: number; b?: number }, ex
   expect(await page.evaluate(() => (window as unknown as { __k11: { bonus3dFull: (on: boolean) => boolean } }).__k11.bonus3dFull(true))).toBe(true);
   await page.evaluate(({ key, at, extra }) => {
     const ids = (window as unknown as Win).KinanLevels.list();
-    localStorage.setItem(key, JSON.stringify(Object.assign({ unlocked: 1, beaten: [], bonus3dMoved: true, levelsBeaten: Object.fromEntries(ids.map((id) => [id, 1])), wmap: at }, extra)));   /* bonus3dMoved: a save of this version (India's 12-* clears stay India's) */
+    localStorage.setItem(key, JSON.stringify(Object.assign({ unlocked: 1, beaten: [], bonus3dMoved: true, levelsBeaten: Object.fromEntries(ids.map((id) => [id, 1])), wmap: at }, extra)));   /* bonus3dMoved: a save of this version (the old World 12's 12-* clears stay the old World 12's) */
   }, { key: CURRENT, at, extra });
   await page.reload();
   await ready(page);
@@ -131,7 +131,7 @@ test.describe('the map seams: one journey across the worlds', () => {
     await page.evaluate(() => { const g = (window as unknown as Win).GAME!; if (g.mode === 'title' && g.start) g.start(); g.levelClear({ def: { yaw: 0 } }); });
     const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) || '{}'), CURRENT);
     expect(saved.bonus3d.beaten['12-1'], "in the 3D bonus's own progress").toBe(1);
-    expect(saved.levelsBeaten['12-1'], "India's 12-1 is untouched (the save had it beaten already: still 1, not removed)").toBe(1);
+    expect(saved.levelsBeaten['12-1'], "the old 12-1 is untouched (the save had it beaten already: still 1, not removed)").toBe(1);
     await expect(page.locator('#clear.on #btn-map')).toBeVisible({ timeout: 10_000 });
     await page.locator('#btn-map').click();
     await page.waitForURL(/\/index\.html\?devtools=1$/, { timeout: 30_000 });   /* back to the page it came from */

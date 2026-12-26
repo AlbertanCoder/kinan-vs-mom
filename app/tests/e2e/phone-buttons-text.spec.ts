@@ -39,7 +39,7 @@ test('a phone held sideways: Kinan stands clear of every button at the start and
   for (const [w, h] of PHONES) {
     const { page, done } = await device(browser, w, h);
     const r = await run<{ n: number; bad: string[] }>(page, `let n = 0; const bad = [];
-      for (const id of ['1-1', '1-2', '4-3', '7-2', '9-4', '11-1', '12-1', '13-2', '14-1', '15-1', 'xmas-1', 'xmas-12']) { await go(id); const L = W().L, P = W().P;
+      for (const id of ['1-1', '1-2', '4-3', '7-2', '9-4', '11-1', '13-1', '13-2', '14-1', '15-1', 'xmas-1', 'xmas-12']) { await go(id); const L = W().L, P = W().P;
         const see = (at) => { const o = kin(), who = hit(o); n++; if (who.length) bad.push(id + ' ' + at + ': ' + who.join(', ')); if (o.l < 0 || o.r > innerWidth) bad.push(id + ' ' + at + ': off the screen'); };
         see('start'); const c = L.w - 2, up = L.up | 0; let row = 14; while (row > -up && L.g[(row + up) * L.w + c]) row--; k.teleport(L.w * 16 - 26); P.x = L.w * 16 - 26; P.y = row * 16 + 16 - P.h; P.vy = 0; await sleep(900); see('finish'); }
       return { n, bad };`);
@@ -68,7 +68,7 @@ for (const [w, h, save] of [[667, 375, {}], [844, 390, {}], [844, 340, {}], [932
 for (const [w, h] of [[844, 390], [667, 375]] as const) test(`a phone held sideways, ${w}x${h}: where the floor is low, he and the ground's edge are above every button; the cross is smaller, and KICK stands no higher than JUMP`, async ({ browser }) => {
   const { page, done } = await device(browser, w, h, { save: { unlocked: 200 } });
   const r = await run<{ n: number; rows: number[]; bad: string[]; cross: number; kick: number; jump: number }>(page, `let n = 0; const bad = [], rows = [], room = 1;
-    for (const id of ['4-3', '4-4', '7-1', '5-1', '10-6', '11-castle', '12-7', '14-4', '15-7', '15-8']) { await go(id); k.clearFoes(); const L = W().L, P = W().P, up = L.up | 0, seen = {};
+    for (const id of ['4-3', '4-4', '7-1', '5-1', '10-6', '11-castle', '13-7', '14-4', '15-7', '15-8']) { await go(id); k.clearFoes(); const L = W().L, P = W().P, up = L.up | 0, seen = {};
       for (let c = 8; c < L.w - 12; c++) { let row = 14; while (row > 11 && !L.g[(row + up) * L.w + c]) row--; while (row > 9 && L.g[(row - 1 + up) * L.w + c]) row--; if (row < 12 || row > 13 || seen[row] > (row === 13 ? 1 : 0) || c < (seen.at || 0)) continue; seen.at = c + 25;   /* a place with the usual floor, two with the floor one row lower */
         k.teleport(c * 16); k.step(40, {}); if (!P.onGround || Math.abs(P.y + P.h - row * 16) > 4) continue; seen[row] = (seen[row] || 0) + 1; k.freeze(true); for (let i = 0; i < 160; i++) k.drawOnce(); const s = dot(), g = boxAt(P.x, row * 16, 16, 1), who = hit(kin()); n++; rows.push(row);
         const low = pads().filter((p) => p.n !== 'dpad up' && !/down/.test(p.n) && p.t < g.t - room * s); if (low.length) bad.push(id + ' column ' + c + ', floor ' + row + ' at ' + Math.round(g.t) + ', over it: ' + low.map((p) => p.n + ' ' + Math.round(p.t)).join(', ')); if (who.length) bad.push(id + ' column ' + c + ': on him ' + who.join(', ')); k.freeze(false); } }
@@ -86,7 +86,7 @@ test('only the picture moves: the game\'s own camera, the level and the way he r
   const seen: string[] = [];
   for (const save of [{}, { padSize: 'small' }, { padSize: 'large', padLight: true }]) {
     const { page, done } = await device(browser, 844, 390, { save });
-    seen.push(await run<string>(page, `const out = []; for (const id of ['1-2', '12-1', 'xmas-1']) { let z = 12345; Math.random = () => (z = (z * 1103515245 + 12345) % 2147483648) / 2147483648; k.playLevel(id); k.storyStop(); k.godMode(true); for (let i = 0; i < 300; i++) { k.storyStop(); k.step(1, { right: i > 20, jump: i % 90 > 70, tapJump: i % 90 === 71 }); if (i % 30 === 0) out.push([id, W().P.x.toFixed(2), W().P.y.toFixed(2), W().camX.toFixed(2), W().L.w].join(' ')); } } return out.join('\\n');`));
+    seen.push(await run<string>(page, `const out = []; for (const id of ['1-2', '13-1', 'xmas-1']) { let z = 12345; Math.random = () => (z = (z * 1103515245 + 12345) % 2147483648) / 2147483648; k.playLevel(id); k.storyStop(); k.godMode(true); for (let i = 0; i < 300; i++) { k.storyStop(); k.step(1, { right: i > 20, jump: i % 90 > 70, tapJump: i % 90 === 71 }); if (i % 30 === 0) out.push([id, W().P.x.toFixed(2), W().P.y.toFixed(2), W().camX.toFixed(2), W().L.w].join(' ')); } } return out.join('\\n');`));
     await done();
   }
   expect(seen[0].length).toBeGreaterThan(300); expect(seen[1]).toBe(seen[0]); expect(seen[2]).toBe(seen[0]);
@@ -118,7 +118,7 @@ test('Settings > Picture: the size and the lighter look of the buttons are kept,
   await size.click(); await expect(size).toHaveText(/LARGE/); const large = await wide(); expect(large.jump).toBeGreaterThan(now.jump * 1.1); expect(large.left).toBeGreaterThan(now.left * 1.1);
   await settings(); await size.click(); await expect(size).toHaveText(/SMALL/); await light.click(); await expect(light).toHaveText(/ON/);
   const small = await wide(); expect(small.jump).toBeLessThan(now.jump * 0.9); expect(small.op).toBeLessThan(0.7); expect(small.min).toBeGreaterThanOrEqual(44);
-  for (const lv of ['12-1', '15-fort', 'xmas-1']) expect(await run<number>(page, `await go('${lv}'); return Math.min(...pads().map((p) => Math.min(p.r - p.l, p.b - p.t)));`), lv).toBeGreaterThanOrEqual(44);
+  for (const lv of ['13-1', '15-fort', 'xmas-1']) expect(await run<number>(page, `await go('${lv}'); return Math.min(...pads().map((p) => Math.min(p.r - p.l, p.b - p.t)));`), lv).toBeGreaterThanOrEqual(44);
   await page.reload(); await page.waitForFunction(() => !!(window as Win).__k11 && !!(window as Win).KinanLevels?.ready);
   const again = await wide(); expect(again.jump).toBeCloseTo(small.jump, 0); expect(again.op).toBeCloseTo(small.op, 1); await done();
   for (const save of [{}, { padSize: 'huge', padLight: 'yes' }, { padSize: 7 }]) {
@@ -147,7 +147,7 @@ test('what they say in a level is 15 px or more on a phone, whole in its box, an
   for (const [w, h] of [...PHONES, [390, 844], [360, 640]] as const) {
     const { page, done } = await device(browser, w, h);
     const bad = await run<string[]>(page, `const bad = [], LONG = Object.values(KINAN_STORY.lines).map((d) => '<b>' + d[0] + ':</b> ' + d[1].replace(/</g, '&lt;')).sort((a, b) => b.length - a.length).slice(0, 10); if (LONG.length < 10) bad.push('no lines');   /* the ten longest */
-      for (const id of ['1-2', '8-2', '12-1', 'xmas-1', 'xmas-3']) { await go(id); if (id === 'xmas-3') { const R = W().L.s2.pz[0]; k.teleport(R.x0 + 200); k.storyStop(); k.step(120, {}); k.storyStop(); await sleep(400); }
+      for (const id of ['1-2', '8-2', '13-1', 'xmas-1', 'xmas-3']) { await go(id); if (id === 'xmas-3') { const R = W().L.s2.pz[0]; k.teleport(R.x0 + 200); k.storyStop(); k.step(120, {}); k.storyStop(); await sleep(400); }
         const b = $('#storyLine'), bar = $('.hud').getBoundingClientRect();
         for (const t of LONG) { if (k.talkBox) k.talkBox(t); else { b.innerHTML = t; b.hidden = false; } await sleep(id === 'xmas-3' ? 500 : 30); const q = b.getBoundingClientRect(), o = kin(), here = id + ' "' + b.textContent.slice(0, 24) + '": ', fs = parseFloat(getComputedStyle(b).fontSize);
           if (fs < 15) bad.push(here + fs + ' px'); if (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1) bad.push(here + 'out of its box'); if (q.left < 0 || q.right > innerWidth || q.bottom > innerHeight) bad.push(here + 'off the screen');

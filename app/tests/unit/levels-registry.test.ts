@@ -188,11 +188,11 @@ describe('the lint holds the design rules (docs/LEVEL-AUTHORING.md §5)', () => 
       expect(t!.to - t!.from, `${id}: and short enough to try again`).toBeLessThanOrEqual(40);
     }
   });
-  it('World 12 begins gently (2026-12-25): the first goo gaps of 12-1 and 12-2 are soft (a miss costs no heart), the later ones are not', () => {
-    const s = sandbox(); s.run('w12/l01.js'); s.run('w12/l02.js');
+  it('Japan begins gently (2026-12-26, it comes right after World 11): the first gaps of 13-1 and the first of 13-2 are soft (a miss costs no heart), the later ones are not', () => {
+    const s = sandbox(); s.run('w13/l01.js'); s.run('w13/l02.js');
     const goo = (id: string) => (s.K.get(id) as unknown as { areas: { hazards: (number | string)[][] }[] }).areas.flatMap((a) => a.hazards.map((z) => z[4] === 'soft'));
-    expect(goo('12-1')).toEqual([true, true, true, false, false, false]);
-    expect(goo('12-2')).toEqual([true, false, false, false]);
+    expect(goo('13-1').slice(0, 3)).toEqual([true, true, false]); expect(goo('13-1').slice(2)).not.toContain(true);
+    expect(goo('13-2')[0]).toBe(true); expect(goo('13-2').slice(1)).not.toContain(true);
   });
   it('every screen has a toy', () => {
     const d = base();

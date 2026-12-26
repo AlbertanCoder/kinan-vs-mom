@@ -161,12 +161,12 @@ for (const [width, height] of [[844, 390], [667, 375], [568, 320], [390, 844]] a
   });
 }
 
-test('Worlds 12 to 15: the counter shows the treat he collects there; World 1 keeps the candle', async ({ page }) => {
+test('Worlds 13 to 15: the counter shows the treat he collects there; World 1 keeps the candle', async ({ page }) => {
   const errors = await boot(page, saveOf(15, 10)), seen = new Set<string>();
-  for (const [id, word] of [['12-1', 'ladoos'], ['13-1', 'pieces of sushi'], ['14-1', 'churros'], ['15-1', 'croissants']]) {
+  for (const [id, word] of [['13-1', 'pieces of sushi'], ['14-1', 'churros'], ['15-1', 'croissants']]) {
     await page.evaluate((l) => (window as any).__k11.playLevel(l), id); await expect(page.locator('#cnt')).toHaveAttribute('title', new RegExp('of \\d+ ' + word)); await expect(page.locator('#cnt .candle-ico')).toHaveCount(0);
     seen.add((await page.locator('#cnt img.treat-ico').getAttribute('src'))!);
   }
-  expect(seen.size).toBe(4);
+  expect(seen.size).toBe(3);
   await page.evaluate(() => (window as any).__k11.playLevel('1-1')); await expect(page.locator('#cnt')).toHaveAttribute('title', /candles/); await expect(page.locator('#cnt .candle-ico')).toHaveCount(1); expect(errors).toEqual([]);
 });

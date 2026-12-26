@@ -51,7 +51,7 @@ test('every world plays a tune of its own, and the caption line names it', async
     expect(a.caption).toBe('(♪ ' + a.tune + ')'); songs.push(a.song!); names.push(a.tune!);
   }
   expect(new Set(songs).size).toBe(15); expect(new Set(names).size).toBe(15); expect(names).not.toContain('stage theme'); expect(names[0]).toBe('Saskatoon morning');
-  for (const [id, song] of [['3-8', 'w03'], ['3-fort', 'w03f'], ['3-secret', 'w03s'], ['3-castle', 'w03'], ['12-5', 'w12'], ['15-secret', 'w15s']]) expect((await play(page, id!)).song, id).toBe(song);
+  for (const [id, song] of [['3-8', 'w03'], ['3-fort', 'w03f'], ['3-secret', 'w03s'], ['3-castle', 'w03'], ['13-5', 'w13'], ['15-secret', 'w15s']]) expect((await play(page, id!)).song, id).toBe(song);
   expect(errors).toEqual([]);
 });
 
@@ -97,14 +97,14 @@ test('the Christmas levels play what they always played', async ({ page }) => {
 });
 
 test('music off is silent, and the tune is back when it is turned on again', async ({ page }) => {
-  const errors = await open(page); await play(page, '12-1'); await page.evaluate(() => (window as unknown as Win).__k11.clearFoes());
+  const errors = await open(page); await play(page, '13-1'); await page.evaluate(() => (window as unknown as Win).__k11.clearFoes());
   const set = (v: string) => page.evaluate((x) => { const e = document.querySelector('#volMusic') as HTMLInputElement; e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })); }, v);
   await expect.poll(() => loud(page), { timeout: 15_000 }).toBeGreaterThan(0.001);
   const quiet = (what: string) => expect.poll(() => loud(page), { timeout: 20_000, message: what }).toBeLessThan(1e-5);   /* (the last echo dies away: under what an ear hears after a second, to nothing in five) */
   await set('0'); await page.waitForTimeout(1600); expect(await loud(page), 'the music slider at 0').toBeLessThan(1e-3); await quiet('and then nothing at all');
   const made = await page.evaluate(() => (window as unknown as Win).__osc); await page.waitForTimeout(1500);
   expect(await page.evaluate(() => (window as unknown as Win).__osc) - made, 'and it makes no notes nobody hears').toBeLessThan(6);
-  await set('100'); await expect.poll(() => loud(page), { timeout: 15_000 }).toBeGreaterThan(0.001); expect((await info(page)).song).toBe('w12');
+  await set('100'); await expect.poll(() => loud(page), { timeout: 15_000 }).toBeGreaterThan(0.001); expect((await info(page)).song).toBe('w13');
   await page.evaluate(() => (document.querySelector('#snd') as HTMLElement).click()); expect((await info(page)).on).toBe(false);
   await quiet('the sound switch off');
   await page.evaluate(() => (document.querySelector('#snd') as HTMLElement).click()); await expect.poll(() => loud(page), { timeout: 15_000 }).toBeGreaterThan(0.001);

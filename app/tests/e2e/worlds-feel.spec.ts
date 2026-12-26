@@ -17,9 +17,9 @@ async function device(browser: Browser, w: number, h: number, touch = true, save
 }
 const go = async (page: Page, id: string) => { await page.evaluate((q) => { const k = (window as Any).__k11; k.playLevel(q); k.godMode(true); k.step(2, {}); }, id); await page.waitForTimeout(400); await page.evaluate(() => (window as Any).__k11.storyStop()); };
 
-test('Worlds 12 to 15: at the top of a ladder he lets go of ▲ and presses the way he wants to go, and he is up there', async ({ browser }) => {
+test('Worlds 13 to 15: at the top of a ladder he lets go of ▲ and presses the way he wants to go, and he is up there', async ({ browser }) => {
   const { page, done } = await device(browser, 844, 390);
-  for (const [id, x] of [['14-2', 1328], ['12-2', 2992], ['15-3', 2608], ['15-6', 944]] as const) {
+  for (const [id, x] of [['14-2', 1328], ['15-3', 2608], ['15-6', 944]] as const) {
     await go(page, id);
     const r = await page.evaluate((at) => {
       const k = (window as Any).__k11, L = k.petWorld().L, P = k.petWorld().P, C = L.s2.climbs.find((c: Any) => c.x === at), Z = { up: false, jump: false, left: false, right: false, down: false }; let tries = 0; const fell: string[] = [];
@@ -35,10 +35,10 @@ test('Worlds 12 to 15: at the top of a ladder he lets go of ▲ and presses the 
   await done();
 });
 
-test('the thumb that runs in World 11 runs in World 12, at the very same place', async ({ browser }) => {
+test('the thumb that runs in World 11 runs in World 13, at the very same place', async ({ browser }) => {
   for (const [w, h, x, y] of [[844, 390, 161, 333], [667, 375, 150, 325], [390, 844, 160, 790]] as const) {
     const { page, done } = await device(browser, w, h), cdp = await page.context().newCDPSession(page);
-    for (const id of ['11-1', '12-1', '15-1']) {
+    for (const id of ['11-1', '13-1', '15-1']) {
       await go(page, id); const at = () => page.evaluate(() => (window as Any).__k11.petWorld().P.x as number), x0 = await at();
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] }); await page.waitForTimeout(900);
       const held = await page.evaluate(() => document.querySelector('#pad [data-k="right"]')!.classList.contains('held')); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -51,15 +51,15 @@ test('the thumb that runs in World 11 runs in World 12, at the very same place',
 test('how a ladder is climbed stands in the message box, long enough to read, three times; a place\'s name does not wipe it away', async ({ browser }) => {
   const { page, done } = await device(browser, 844, 390);
   for (let n = 0; n < 4; n++) {
-    await go(page, '12-2');
+    await go(page, '14-2');
     const r = await page.evaluate(async () => {
-      const k = (window as Any).__k11, C = k.petWorld().L.s2.climbs.find((c: Any) => c.x === 2992), t = document.querySelector('#toast') as HTMLElement; k.clearFoes(); k.place(C.x + 2, C.bot - 18); k.step(8, { right: false, up: false });
+      const k = (window as Any).__k11, C = k.petWorld().L.s2.climbs.find((c: Any) => c.x === 1328), t = document.querySelector('#toast') as HTMLElement; k.clearFoes(); k.place(C.x + 2, C.bot - 18); k.step(8, { right: false, up: false });
       const first = t.hidden ? '' : t.textContent, px = parseFloat(getComputedStyle(t).fontSize); await new Promise((q) => setTimeout(q, 2200)); return { first, px, later: t.hidden ? '' : t.textContent };
     }); await page.waitForTimeout(1600);
     if (n < 3) { expect(r.first).toContain('LADDER! Hold ▲ to climb'); expect(r.later, 'still there after two seconds').toBe(r.first); expect(r.px).toBeGreaterThanOrEqual(14); } else expect(r.first).not.toContain('LADDER!');
   }
   await done();
-  const pc = await device(browser, 1366, 768, false); await go(pc.page, '12-3'); expect(await pc.page.locator('#keys').textContent()).toContain('↑↓ climb'); await go(pc.page, '1-1'); expect(await pc.page.locator('#keys').textContent()).not.toContain('climb'); await pc.done();
+  const pc = await device(browser, 1366, 768, false); await go(pc.page, '14-2'); expect(await pc.page.locator('#keys').textContent()).toContain('↑↓ climb'); await go(pc.page, '1-1'); expect(await pc.page.locator('#keys').textContent()).not.toContain('climb'); await pc.done();
 });
 
 test('a boss\'s hint on a sideways phone: one short line, his health stays in sight, and the words leave the fight free', async ({ browser }) => {

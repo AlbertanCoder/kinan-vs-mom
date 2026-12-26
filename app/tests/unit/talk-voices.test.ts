@@ -78,7 +78,7 @@ describe('the level talk bubbles speak (Dad and Grandpa)', () => {
    read by the device's own voice. Now every Season 2 line has its recording in the cast's voices (tools/rec-all-lines.py):
    the levels' talk lines and the lines said in the moment (a boss, the rescue at a castle, a chase), all found by
    speaker + words (audio/talk/<hash>.mp3, listed in audio/talk/clips-all.js). */
-describe('Season 2 (Worlds 12-15): every line has its recording', () => {
+describe('Season 2 (Worlds 13-15): every line has its recording', () => {
   const c: Record<string, unknown> = {}; c.self = c; createContext(c);
   runInContext(readFileSync(join(ROOT, 'audio', 'talk', 'clips.js'), 'utf8'), c);
   runInContext(readFileSync(join(ROOT, 'audio', 'talk', 'clips-all.js'), 'utf8'), c);
@@ -112,8 +112,8 @@ describe('Season 2 (Worlds 12-15): every line has its recording', () => {
   for (const k of Object.keys(RISE)) { const say = RISE[k].say as [string, string]; lines.push({ id: k, who: say[0], text: say[1] }); }
   for (const tbl of ['S2_END_LINES', 'S2_FINAL_LINES']) { const t = table(tbl) as unknown as Record<string, [string, string, number]>; for (const id of Object.keys(t)) lines.push({ id: id, who: t[id][0], text: t[id][1] }); }
 
-  it('every talk line, boss line and cutscene line of Worlds 12-15 has its clip, and the file is there', () => {
-    expect(lines.length).toBeGreaterThan(220);
+  it('every talk line, boss line and cutscene line of Worlds 13-15 has its clip, and the file is there', () => {
+    expect(lines.length).toBeGreaterThan(165);
     const missing = lines.filter((l) => !CLIPS[talkHash(l.who, l.text)] || !existsSync(join(ROOT, 'audio', 'talk', talkHash(l.who, l.text) + '.mp3')));
     expect(missing.map((l) => `${l.id} ${l.who}: ${l.text.slice(0, 50)}`)).toEqual([]);
   });

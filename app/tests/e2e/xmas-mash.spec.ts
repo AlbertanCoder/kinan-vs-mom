@@ -40,7 +40,7 @@ test('HARD: levels 13 to 22 have a few more monsters, MEDIUM and the original ga
   await page.goto(URL); await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
   const more = (t: string, id: string) => page.evaluate(async ([t, id]) => { const k = (window as unknown as Win).__k11; k.tough(t); k.playLevel(id); await new Promise((s) => setTimeout(s, 200)); return k.foes().length - k.petWorld().L.foes.length; }, [t, id]);
   for (const id of ['xmas-15', 'xmas-17', 'xmas-19', 'xmas-21']) { expect(await more('hard', id), id).toBeGreaterThan(2); expect(await more('medium', id), id).toBe(0); expect(await more('easy', id), id).toBeLessThan(0); }
-  for (const id of ['xmas-7', 'xmas-12', '12-2', '6-3']) expect(await more('hard', id), id).toBe(0);
+  for (const id of ['xmas-7', 'xmas-12', '13-2', '6-3']) expect(await more('hard', id), id).toBe(0);
 });
 
 /* ROBO-REX IS OVERTIRED (xmas-22): he runs at the light in his eyes; only the pillows in between put him to bed */

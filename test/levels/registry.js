@@ -13,7 +13,7 @@
   'use strict';
   var ROWS = 15, T = 16, SCREEN = 27;
   var MIN_COLS = SCREEN, MAX_COLS = 1200;
-  var ID_RE = /^([1-9]|1[0-5])-([1-8]|fort|secret|castle)$/;   /* worlds 1-15 (Season 2: 12 India, 13 Japan, 14 Mexico, 15 France) */
+  var ID_RE = /^([1-9]|1[0-5])-([1-8]|fort|secret|castle)$/;   /* worlds 1-15 (Season 2: 13 Japan, 14 Mexico, 15 France; 12 is away until its new country is ready) */
   /* Season 2 (2026-11-10): test levels that are never on the map (levels/lab/, not in the manifest; ?lab=<name> plays one) */
   var LAB_RE = /^lab-[a-z0-9-]{1,30}$/;
   /* THE CHRISTMAS LEVELS (2026-12): levels/xmas/, played from their own screen (index.html xmasScreen), never on the world map */
