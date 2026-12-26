@@ -18874,7 +18874,7 @@ function ocBack(O) {   /* the painted wall from under the summit to the floor, t
   const ox = Math.round(camX), x = O.x0 - ox, w = O.x1 - O.x0; if (x + w < -60 || x > W + 60) return;
   for (const [i, K] of O.ks.entries()) {   /* (a climb of two halves has two walls: from the middle floor down, and from there up to the roof over the top) */
     const id = i ? O.q.back2 : O.q.back, a = i ? O.sum - 10 * T : O.mid == null ? O.sum : O.mid, b = i ? O.mid : O.foot, y0 = Math.max(a, Math.floor(camY - VT) - 4), y1 = Math.min(b, Math.ceil(camY + H) + 4); if (y1 <= y0) continue;
-    ctx.drawImage(picKeep('oc' + id, w, b - a, () => K.paint[id](i ? { sum: a, q: { art: O.q.art2 } } : { sum: a, q: O.q }, w, b - a)), 0, y0 - a, w, y1 - y0, x, y0, w, y1 - y0);
+    ctx.drawImage(picKeep('oc' + id, w, b - a, () => K.paint[id](Object.assign({}, O, { sum: a }, i ? { q: { art: O.q.art2 } } : null), w, b - a)), 0, y0 - a, w, y1 - y0, x, y0, w, y1 - y0);
     if (K.view) { ctx.save(); ctx.beginPath(); ctx.rect(x, y0, w, y1 - y0); ctx.clip(); K.view(O, ox); ctx.restore(); ctx.lineWidth = 1; }
   }
   for (const K of O.ks) { ctx.save(); if (K.back) K.back(O, ox); ctx.restore(); ctx.lineWidth = 1; } ocFlag(O, ox);
