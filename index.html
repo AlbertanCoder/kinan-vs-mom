@@ -43830,7 +43830,7 @@ const SMASH_CHARS = {
   kinan: { name: 'Kinan', w: 10, h: 16, sprite: 'k', color: '#ff6b7a', spd: 1.2, jump: 1.08, power: 0.86, weight: 1.12, reach: 0.9, quick: -1,
     special: 'Party Popper', pow: 'POP', sp: { side: 'Party Popper', up: 'Balloon Lift', down: 'Brick Trap' }, superName: 'Birthday Blast',
     moves: {
-      jab2: { start: 3, active: 3, end: 10, fx: 2, y: 4, w: 16, h: 8, dmg: 3, kx: 1.0, ky: -0.5, txt: 'JAB', next: 'jab3' }, jab3: { start: 5, active: 4, end: 20, fx: 0, y: 2, w: 15, h: 11, dmg: 5, kx: 3.6, ky: -3.0, txt: 'POW!' },   /* (as everybody's, but he stands there longer after it: his punch alone won every fight) */
+      jab3: { start: 5, active: 4, end: 17, fx: 0, y: 2, w: 15, h: 11, dmg: 6, kx: 3.6, ky: -3.0, txt: 'POW!' },   /* (as everybody's, but he stands there longer after it: his punch alone won every fight) */
       dash: { start: 3, active: 12, end: 10, fx: -2, y: 8, w: 15, h: 8, dmg: 8, kx: 1.6, ky: -4.2, push: 3.7, pose: 'slide', sw: 'line', txt: 'SLIDE', say: 'He slides in low and they fly up.' },
       dair: { start: 5, active: 16, end: 6, y: 11, w: 15, h: 10, dmg: 7, kx: 1.4, ky: -2.4, bounce: true, pose: 'pogo', txt: 'POGO', say: 'He bounces off their heads, again and again.' }
     } },
@@ -44620,14 +44620,14 @@ function updateSuperFx() {
     if (e.kind === 'kinan') {
       if (e.t % 15 === 1 && owner && !owner.out && owner.ko === 0) {
         const n = (e.t - 1) / 15, d = n === 1 ? -e.dir : e.dir; if (n) SFX.pew();
-        for (let k = -2; k <= 2; k++) S.shots.push({ kind: 'bigpop', owner: e.owner, grp: e.hit, seek: 0.16, x: owner.x + owner.w / 2 - 6, y: owner.y, w: 12, h: 12, vx: d * (5.2 - Math.abs(k) * 0.4), vy: k * 0.95, g: 0, life: 90, dmg: 20, kx: 6.0, ky: -5.6, unb: true });
+        for (let k = -2; k <= 2; k++) S.shots.push({ kind: 'bigpop', owner: e.owner, grp: e.hit, seek: 0.16, x: owner.x + owner.w / 2 - 6, y: owner.y, w: 12, h: 12, vx: d * (5.2 - Math.abs(k) * 0.4), vy: k * 0.95, g: 0, life: 90, dmg: 14, kx: 4.2, ky: -4.7, unb: true });
       }
     }
     else if (e.kind === 'chenoa' && e.t % 6 === 0 && e.t < 104) {   /* every other plate falls right over a rival (where they're heading), the rest anywhere; one plate each, and it sends him to the nearer side */
       const foes = S.fighters.filter((o) => rivals(owner, o) && !o.out && o.ko === 0 && o.x > -999 && e.hit.indexOf(o.slot) < 0), n = e.t / 6;
       const aim = n % 2 && foes.length ? foes[(n >> 1) % foes.length] : null;
       const px = aim ? aim.x + aim.w / 2 - 4 + aim.vx * 14 + rand(-6, 6) : AX() + 20 + Math.random() * (W - 40);
-      S.shots.push({ kind: 'plate', owner: e.owner, grp: e.hit, x: px, y: (S.cam ? S.cam.top : 0) - 10, w: 10, h: 10, vx: px < AX() + W / 2 ? -0.01 : 0.01, vy: 3, g: 0.14, life: 160, dmg: 14, kx: 4.2, ky: -5.4, unb: true });
+      S.shots.push({ kind: 'plate', owner: e.owner, grp: e.hit, x: px, y: (S.cam ? S.cam.top : 0) - 10, w: 10, h: 10, vx: px < AX() + W / 2 ? -0.01 : 0.01, vy: 3, g: 0.14, life: 160, dmg: 10, kx: 3.2, ky: -4.4, unb: true });
     }
     else if (e.kind === 'shad') {   /* swings down from one side, low along the floor (or the shelf Shad stands on), and up the other */
       const back = e.t > 80, p = back ? (e.t - 80) / 60 : e.t / 80; if (e.t === 81) e.dir = -e.dir;
@@ -44635,17 +44635,17 @@ function updateSuperFx() {
       e.x = (e.dir > 0 ? AX() - 20 : AX() + W + 20) + e.dir * p * (W + 40);
       const gy = groundYAt(Math.floor(clamp(e.x, AX(), AX() + W - 1) / T), 0, e.low - 30, true);
       e.y = Math.min(gy, e.low + 48) - 14 - 90 * Math.max(0, 1 - Math.sin(p * Math.PI) * 2.4);
-      hit({ x: e.x - 16, y: e.y - 16, w: 32, h: 32 }, 19, e.dir * 5.6, -5.7, 'WRECKING BALL!');
+      hit({ x: e.x - 16, y: e.y - 16, w: 32, h: 32 }, 15, e.dir * 4.4, -4.9, 'WRECKING BALL!');
     } else if (e.kind === 'mom') {
       e.x += e.dir * 2.6;
       const floorY = groundYAt(Math.floor(e.x / T), 0, owner ? owner.y - 30 : 0, true);
       e.y = floorY;
       for (const o of S.fighters) if (rivals(owner, o) && !o.out && o.ko === 0 && e.hit.indexOf(o.slot) < 0 && Math.abs(o.x + o.w / 2 - e.x) < 46 && Math.abs(o.y + o.h - e.y) < 50) o.vx += clamp(e.x - (o.x + o.w / 2), -1, 1) * 0.5;
-      hit({ x: e.x - 12, y: e.y - 48, w: 24, h: 48 }, 19, (o) => (o.x + o.w / 2 >= e.x ? 1 : -1) * 2.3, -7.6, 'SPRING CLEANING!');
+      hit({ x: e.x - 12, y: e.y - 48, w: 24, h: 48 }, 15, (o) => (o.x + o.w / 2 >= e.x ? 1 : -1) * 1.9, -6.3, 'SPRING CLEANING!');
     } else if (e.kind === 'dad') {
       e.x += e.dir * ((W + 80) / e.life);
       e.y = (owner && owner.y < GROUND * T ? groundYAt(Math.floor(clamp(e.x, AX(), AX() + W - 1) / T), 0, owner.y - 8, true) : GROUND * T);
-      hit({ x: e.x - 24, y: e.y - 28, w: 52, h: 32 }, 24, e.dir * 7.2, -5.6, 'VAC TRUCK!');
+      hit({ x: e.x - 24, y: e.y - 28, w: 52, h: 32 }, 21, e.dir * 6.2, -5.1, 'VAC TRUCK!');
     }
   }
   S.fx = S.fx.filter((e) => e.t < e.life);
@@ -45088,9 +45088,9 @@ function cpuThink(f) {
     if (tray) A.rest = 0;
     else if (missed && !(A.guardT > 0) && Math.random() < lv.punish) { A.tgt = missed.slot; A.until = S.t + 60; A.dir = Math.sign(missed.x - f.x); A.plan = Math.abs(missed.x - f.x) < 26 * c.reach + 6 ? 'jab' : ''; A.jabs = 3; A.jabT = 0; }
     else if (!ease && !(A.guardT > 0) && !(A.rest > 0) && (keen || Math.random() > lv.miss)) {
-      const close = adx < 26 * c.reach + 6 && Math.abs(dy) < 18, own = { dad: lv.punish > 0.9 ? 10 : 2.4, shad: lv.punish > 0.9 ? 4 : 1.5 }[f.who] || 0;   /* (the slow and heavy ones win with what is their own: Dad's stomp close by, Shad's plank) */
+      const close = adx < 26 * c.reach + 6 && Math.abs(dy) < 18, own = { dad: lv.punish > 0.9 ? 11 : 1.8, shad: lv.punish > 0.9 ? 2.6 : 1.5 }[f.who] || 0;   /* (the slow and heavy ones win with what is their own: Dad's stomp close by, Shad's plank) */
       if (f.meter >= 100 && (adx < 140 || f.who === 'chenoa' || f.who === 'shad')) A.plan = 'super';
-      else if (f.onGround && adx < 26 * c.reach + 14 && dy < 8 && dy > -52 && (t.stun > 14 && t.onGround || !t.onGround && t.vy > 0.4 && dy < -8) && !S.shots.length && Math.random() < lv.smash * 0.8) { A.plan = 'smash'; f.face = Math.sign(dx) || f.face; A.hold = t.stun > 40 ? ri(16, 30) : ri(3, 9); A.keep = S.t + A.hold + 10; }   /* dizzy, or about to land right here: the big one (2026-12-26: they never charged one) */
+      else if (f.onGround && adx < 26 * c.reach + 14 && dy < 8 && dy > -52 && (t.stun > 14 && t.onGround || !t.onGround && t.vy > 0 && dy < -4) && Math.random() < lv.smash * (f.who === 'shad' ? 0.5 : 1.5)) { A.plan = 'smash'; f.face = Math.sign(dx) || f.face; A.hold = t.stun > 40 ? ri(16, 30) : ri(3, 9); A.keep = S.t + A.hold + 10; }   /* dizzy, or about to land right here: the big one (2026-12-26: they never charged one) */
       else if (adx < 20 && dy < -12 && dy > -50 && Math.random() < lv.aggro * 1.1) A.plan = 'up';   /* right under somebody */
       else if (!f.onGround && adx < 30 * c.reach && Math.abs(dy) < 18 && Math.random() < lv.aggro) A.plan = Math.random() < (f.who === 'chenoa' ? 0.5 : 0.3) ? 'nair' : 'fair';
       else if (close && (lv.punish < 0.9 || t.stun > 6 || t.move || t.charge > 20) && t.dmg > 80 && f.onGround && Math.random() < lv.smash) A.plan = 'smash';   /* (Hard winds up only when the other one cannot answer) */
@@ -45100,7 +45100,7 @@ function cpuThink(f) {
       else if (f.onGround && t.onGround && Math.abs(dy) < 14 && (Math.sign(dx) === f.face || f.who === 'mom') && adx < (c.moves.dtilt ? 32 : 20 * c.reach) && Math.random() < lv.aggro * (c.moves.dtilt ? 0.35 : 0.12)) A.plan = 'low';
       else if (own && f.onGround && adx < 46 && Math.abs(dy) < 14 && t.onGround && f.cds[f.who === 'dad' ? 'down' : 'side'] === 0 && Math.random() < lv.special * own) A.plan = f.who === 'dad' ? 'down' : 'side';
       else if (close && (keen || Math.random() < lv.aggro)) { A.plan = dy < -14 ? 'up' : 'jab'; A.jabs = 1 + (Math.random() < lv.combo ? 1 : 0) + (Math.random() < lv.combo ? 1 : 0); A.jabT = 0; }
-      else if (!f.onGround && adx < 18 && dy > 10 && Math.random() < lv.aggro * (f.who === 'kinan' ? 0.4 : 0.16)) A.plan = 'dair';   /* (Kinan's pogo is his own; of all the others' attacks it was a third) */
+      else if (!f.onGround && adx < 18 && dy > 10 && Math.random() < lv.aggro * (f.who === 'kinan' ? 0.55 : 0.16)) A.plan = 'dair';   /* (Kinan's pogo is his own; of all the others' attacks it was a third) */
       else if (f.onGround && adx > 34 && adx < 74 && Math.abs(dy) < 20 && Math.sign(dx) === f.face && Math.random() < lv.hop) { inp.jumpBuf = 8; A.kick = 12; }
       else if (adx < 160 && Math.abs(dy) < 30 && f.cds.side === 0 && !(f.who === 'dad' && t.guard) && Math.random() < lv.special * (f.who === 'dad' && lv.punish > 0.9 ? 9 : 4)) A.plan = 'side';   /* (a shield holds against the hose) */
       else if (adx < 60 && f.cds.down === 0 && f.who !== 'chenoa' && f.who !== 'mom' && Math.random() < lv.special * 2) A.plan = 'down';
