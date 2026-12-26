@@ -49,7 +49,7 @@ function watchErrors(page: Page): string[] {
   return errors;
 }
 
-async function boot(page: Page): Promise<void> {
+async function boot(page: Page, more = ''): Promise<void> {
   await page.addInitScript(({ key, raw }) => {
     if (sessionStorage.getItem('kv-seeded')) return;
     const data = JSON.parse(raw);
@@ -58,7 +58,7 @@ async function boot(page: Page): Promise<void> {
     localStorage.setItem(key, JSON.stringify(data));
     sessionStorage.setItem('kv-seeded', '1');
   }, { key: CURRENT, raw: fixture('kinan-remaster-v1.sample.json') });
-  await page.goto(DEV_URL);
+  await page.goto(DEV_URL + more);
   await page.waitForFunction(() => {
     const w = window as unknown as Win;
     return typeof w.__k11 === 'object' && !!w.KinanLevels && w.KinanLevels.ready;
@@ -225,7 +225,7 @@ test.describe('World 11 · the guardians, the Core Guardian and Glitchy\'s Last 
   test('pictures for review: each guardian winding up and resting, the black belt with the team, every part of the ending (saved with the test output)', async ({ page }) => {
     test.setTimeout(240_000);
     const errors = watchErrors(page);
-    await boot(page);
+    await boot(page, '&cuts=0');   /* the drawn scenes: with the films (the new look) the drawn canvas is not in view, once the film has come */
     const shot = async (loc: string, name: string): Promise<void> => { await page.waitForTimeout(160); await page.locator(loc).screenshot({ path: test.info().outputPath(name + '.png') }); };
     const freeze = (on: boolean) => page.evaluate((v) => (window as unknown as { __k11: { freeze: (b: boolean) => boolean } }).__k11.freeze(v), on);
     /* the black belt first (it plays once): the team round Kinan, Sabumnim on the screen */
