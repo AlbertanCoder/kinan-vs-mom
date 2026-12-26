@@ -134,7 +134,7 @@ html.canfs .mhint::after{content:' · F full screen'}html:not(.canfs) .keys .kfs
 .pad button{min-height:78px;padding:0;font-size:26px;font-weight:700;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
 .pad button.jump{background:var(--gold);color:var(--night);font-size:21px}
 .pad button.pow{background:var(--pink);color:var(--night);font-size:18px}
-.pad .smashonly{display:none}.pad.smashpad .smashonly{display:block}
+.pad.twopads{visibility:hidden}.pad .smashonly{display:none}.pad.smashpad .smashonly{display:block}
 
 /* FAMILY BRAWL, THE BUTTONS OVER THE FIGHT (2026-12-25). Practice: four small ones, between the thumbs or under the fighters' bars. Nobody of this device left in the fight: the pad makes
    room for one line and two big buttons at the bottom (fightBar) */
@@ -158,12 +158,16 @@ html.fill .stage.watching .toast{top:calc(var(--partytop,20%) + 6px)!important;b
 .mvlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .mvlist li{display:flex;align-items:center;gap:10px;margin:0;padding:7px 10px;background:rgba(27,18,32,.3);border-radius:8px;min-width:0}.mvlist li.sup{background:rgba(255,111,174,.2)}
 .mvlist b{display:block;color:var(--gold);font-size:15px}.mvlist span{font-size:13.5px;line-height:1.25}.mvlist i{font-style:normal;opacity:.85}
-.mvkey{display:flex;gap:3px;flex:none;min-width:78px;justify-content:center}.mvkey kbd{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;box-sizing:border-box;border-radius:9px;background:#1b1e46;border:2px solid rgba(255,255,255,.8);color:#fff;font:800 14px/1 inherit}.mvkey kbd.p{background:var(--pink);color:var(--night)}
+.mvkey{display:flex;gap:3px;flex:none;min-width:78px;justify-content:center}.mvkey kbd{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;box-sizing:border-box;border-radius:9px;background:#1b1e46;border:2px solid rgba(255,255,255,.8);color:#fff;font:800 14px/1 var(--read)}.mvkey kbd.p{background:var(--pink);color:var(--night)}
 @media (max-width:560px){.mvlist{grid-template-columns:1fr}}
 @media (min-width:760px) and (min-height:600px){#movesBody{gap:14px}.mvpic{font-size:16px;min-height:84px}.mvlist{gap:10px}.mvlist li{padding:12px 14px;gap:14px}.mvlist b{font-size:19px}.mvlist span{font-size:16.5px}.mvkey{min-width:96px}.mvkey kbd{min-width:40px;height:40px;font-size:17px}}
+/* the specials or the attacks: the two buttons on top say which */
+.mvkey kbd.a{background:#ff8a3d;color:#2a1408}.mvlist li.own{box-shadow:inset 3px 0 0 var(--gold)}.held .mvkey kbd{box-shadow:0 0 0 3px rgba(255,138,61,.45)}.menu .mvlist span{font-family:var(--read)}.mvstars.pstats{display:grid;grid-template-columns:repeat(4,auto auto);justify-content:center;gap:0 8px;margin:0;font:600 14px/1.2 var(--read)}.mvstars i{font-style:normal;text-align:right}.mvstars span{letter-spacing:.04em;color:var(--gold)}
+.mvtabs{display:flex;gap:6px;margin-right:52px}.mvtabs .btn{margin:0;min-height:44px;padding:3px 12px 6px;font-size:15px}.menu .mvtabs .btn:not(.on){--c:#232757;color:#cfd2ee}.menu .mvtabs .btn.on{--c:var(--gold);color:#241a05}[data-mt="sp"] [data-ml="at"],[data-mt="at"] [data-ml="sp"]{display:none}
 #movesTry{align-self:center;flex:none}#movesTry[hidden]{display:none}
 @media (max-height:500px){#movesBody{gap:7px;justify-content:center}.mvpic{min-height:50px;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:4px 2px}.mvpic img{max-height:42px;width:auto}.mvlist li{padding:5px 9px;min-height:52px}.mvlist span{font-size:13px;line-height:1.2}#movesTry{min-height:42px;padding:4px 20px}}
-.btn.smmoves{margin-left:auto}
+@media (max-width:560px){#menuMoves .mhead{grid-template-columns:auto minmax(0,1fr)}#menuMoves .mtitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.mvtabs{justify-self:stretch;min-width:0}.mvtabs .btn{flex:1 1 0;min-width:0;padding:3px 4px 6px}.mvstars.pstats{grid-template-columns:repeat(2,auto auto)}.mvlist{gap:5px}.mvlist li{padding:5px 8px}}
+@media (max-width:350px) and (max-height:600px){#menuHint{display:none}#movesBody{gap:6px}.mvpic{min-height:52px;padding:2px 1px 3px;font-size:12px}.mvpic img{width:auto;height:32px}.mvtabs{gap:3px;margin-right:46px}.mvtabs .btn{font-size:12px;letter-spacing:0;padding:3px 0 6px}#menuMoves .mhead{gap:5px}.mvstars.pstats{font-size:12.5px}.mvkey{min-width:68px;gap:2px}.mvkey kbd{height:28px;min-width:28px;padding:0 4px;font-size:12.5px}.mvlist{gap:4px}.mvlist li{padding:3px 6px;gap:7px}.mvlist b{font-size:14px;line-height:1.1}.mvlist span{font-size:12.5px;line-height:1.15}#movesTry{display:none}}   /* (Practice has a big button of its own on the front page) */
 
 /* THE SEASON 2 D-PAD (Shad 2026-11-14, Worlds 12-15 on phones and tablets): one joined cross. ◀ ▶ are the long arms
    (running is most of the game), ▲ ▼ the short ones and they glow when they do something (a rope, a ladder, the air);
@@ -446,6 +450,7 @@ html.sideways .pad.smashpad .dpad [data-k="up"],html.sideways .pad.smashpad .dpa
 html.sideways .pad.smashpad .acts{display:grid;grid-template-columns:auto auto;gap:6px;align-items:end;justify-items:end}
 html.sideways .pad.smashpad .acts button{width:clamp(48px,8vmin,72px);height:clamp(48px,8vmin,72px);font-size:19px}
 html.sideways .pad.smashpad .acts button.jump{width:clamp(56px,9vmin,84px);height:clamp(56px,9vmin,84px);font-size:13px}
+@media (min-width:900px) and (min-height:600px){html.sideways .pad.smashpad .acts{gap:9px}html.sideways .pad.smashpad .acts button{width:clamp(72px,11vmin,96px);height:clamp(72px,11vmin,96px);font-size:26px}html.sideways .pad.smashpad .acts button.pow{font-size:17px}html.sideways .pad.smashpad .acts button.jump{width:clamp(80px,12.5vmin,110px);height:clamp(80px,12.5vmin,110px);font-size:16px}html.sideways .pad.smashpad .dpad [data-k="up"],html.sideways .pad.smashpad .dpad [data-k="down"]{width:clamp(56px,8vmin,72px);height:clamp(56px,8vmin,72px)}}   /* (2026-12-25: on a tablet they were 66 of 1180 dots: a thumb missed them) */
 html.sideways .pad.smashpad .acts button.pow{font-size:12px}
 html.sideways.kartpad .pad .acts{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto;gap:6px;align-items:end;justify-items:end}
 html.sideways.kartpad .pad .acts button{width:clamp(46px,7.4vmin,66px);height:clamp(46px,7.4vmin,66px);font-size:12px}
@@ -1254,7 +1259,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 #lobby{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}#lobby>*{margin:0}.roomtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 26px;align-items:start}.roomtop>div>:first-child{margin-top:0}#lobbyList{grid-template-columns:minmax(0,1fr);gap:0;margin:4px 0 8px}.roomtop .opt>b:first-child{min-width:0}.roomtop .opt{gap:4px 8px}.roomtop .why{margin:8px 0 0}
 /* how a race or a fight ended (partyOver): who won on the left, everybody on the right */
 .overwrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px 26px;align-items:center;width:min(1040px,100%);margin:0 auto}.overwrap>*{grid-column:1;margin:0;text-align:center}.overwrap>h1.title{margin:0}.overwrap>h1.title .t1{font-size:clamp(38px,4.7vw,60px);line-height:1.1}.scrc:has(>.overwrap){min-height:100%;align-content:center}
-.overpic{display:grid;place-items:center;min-height:0}.overpic img{image-rendering:pixelated;width:min(250px,80%);height:auto;max-height:230px;object-fit:contain}.overwrap>.wrapnote{font:600 16px/1.3 var(--read)}.overwrap>.wrapnote b{display:block;font:400 25px/1.2 var(--display);color:var(--gold)}.overwrap>.wrapnote small{display:block;font-size:13.5px;color:#c9c6e6}
+.overpic{display:grid;place-items:center;min-height:0}.overpic canvas{image-rendering:pixelated;width:min(440px,100%);height:auto;border:3px solid var(--ink);box-shadow:0 0 0 3px var(--signb)}.overpic img{image-rendering:pixelated;width:min(250px,80%);height:auto;max-height:230px;object-fit:contain}.overwrap>.wrapnote{font:600 16px/1.3 var(--read)}.overwrap>.wrapnote b{display:block;font:400 25px/1.2 var(--display);color:var(--gold)}.overwrap>.wrapnote small{display:block;font-size:13.5px;color:#c9c6e6}
 .screen .overlist{grid-column:2;grid-row:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-self:center;text-align:left}.overlist li{display:grid;grid-template-columns:44px minmax(88px,auto) minmax(0,1fr) auto;align-items:center;gap:0 12px;margin:0;min-height:58px;padding:6px 16px 8px 10px;background:var(--sign);border:3px solid var(--ink)}
 .overlist i{font:400 20px/1 var(--display);text-align:center}.overlist li>b{font:400 21px/1.1 var(--display);letter-spacing:.03em}.overlist span{font:600 14.5px/1.2 var(--read);color:#dcdaf0}.overlist em{font:700 17px/1.1 var(--read);font-variant-numeric:tabular-nums}.overlist li.me{background:#2f3f86;box-shadow:inset 0 0 0 2px var(--gold)}
 /* the Family Cup: its numbers on the tracks, the line over the standing, the podium */
@@ -1267,8 +1272,9 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 /* his lap times under the picture; the fastest is gold */
 .laps{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.laps span{display:grid;gap:2px;padding:5px 11px 6px;background:var(--sign);border:2px solid var(--ink);font:600 13px/1.1 var(--read);color:#c9c6e6}.laps span b{font:700 17px/1.1 var(--read);font-variant-numeric:tabular-nums;color:#fff}.laps .fast,.laps .fast b,.laps p b{color:var(--gold)}.laps .fast{border-color:var(--gold)}.laps p{flex:1 0 100%;margin:0;font:600 14.5px/1.25 var(--read);color:#dcdaf0}
 @media (max-height:500px){.wherebtn .uipic{width:30px;height:30px}}
-@media (max-width:700px){.podium{--pz:3;--sz:3;grid-column:1;grid-row:auto;gap:4px}.podium b{font-size:15px}.podium small{font-size:12px}.podwrap .overpic .uipic{width:90px}.overwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.screen .overlist{grid-column:1;grid-row:auto}.overpic img{max-height:130px}}
-@media (max-height:500px) and (min-width:560px){.overwrap{grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px 18px}.screen .overlist{grid-column:2;grid-row:1/-1;gap:5px}.overwrap>h1.title .t1{font-size:32px;line-height:1.05}.overpic img{height:clamp(50px,100svh - 284px,104px);width:auto;max-width:100%}.overwrap>.wrapnote{font-size:13px;line-height:1.2}.overwrap>.wrapnote b{font-size:19px}.overwrap>.wrapnote small{font-size:12px}
+@media (max-width:700px){.podium{--pz:3;--sz:3;grid-column:1;grid-row:auto;gap:4px}.podium b{font-size:15px}.podium small{font-size:12px}.podwrap .overpic .uipic{width:90px}.overwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.screen .overlist{grid-column:1;grid-row:auto}.overpic img{max-height:130px}.overpic canvas{width:auto;max-width:100%;height:clamp(76px,100svh - 560px,150px)}}
+@media (max-width:360px) and (max-height:600px){.overwrap:has(#smStage){gap:4px}.overwrap:has(#smStage)>.eyebrow,.overwrap:has(#smStage)>.wrapnote small{display:none}.overwrap:has(#smStage)>h1.title .t1{font-size:28px}.overwrap:has(#smStage)>.wrapnote b{display:inline;font-size:17px}.overwrap:has(#smStage)>.overlist{gap:3px}.overwrap:has(#smStage)>.overlist li{min-height:30px;padding:1px 8px 3px 4px;grid-template-columns:32px minmax(66px,auto) minmax(0,1fr) auto;gap:0 6px}.overwrap:has(#smStage)>.overlist li>b{font-size:16px}.overwrap:has(#smStage)>.overlist span{font-size:12px}}
+@media (max-height:500px) and (min-width:560px){.overwrap{grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px 18px}.screen .overlist{grid-column:2;grid-row:1/-1;gap:5px}.overwrap>h1.title .t1{font-size:32px;line-height:1.05}.overpic img,.overpic canvas{height:clamp(50px,100svh - 284px,104px);width:auto;max-width:100%}.overwrap>.wrapnote{font-size:13px;line-height:1.2}.overwrap>.wrapnote b{font-size:19px}.overwrap>.wrapnote small{font-size:12px}
 .podium{--pz:3;--sz:2.2;grid-column:2;grid-row:1/-1;align-self:end}.podium i,.podium :is(.p4,.p5) i{font-size:20px;border-width:2px;gap:0}.podium b{font-size:15px}.podium small{font-size:12px}.podwrap .overpic .uipic{width:auto;height:clamp(50px,100svh - 290px,104px)}.overlist li.lhead{font-size:15px;padding:0}.overlist li.lhead~li{min-height:36px}.cups .uipic{width:26px;height:26px}.cups{font-size:16px}
 .laps{gap:5px}.laps span{padding:2px 8px 3px;font-size:12px}.laps span b{font-size:14.5px}.laps p{font-size:13px}.overwrap:has(.laps) .overpic img{height:clamp(44px,100svh - 306px,92px)}.overwrap:has(.laps)>.wrapnote b{display:inline;font-size:18px}.overwrap:has(.laps)>.eyebrow{font-size:14px;line-height:1.1}
 .overlist li{min-height:40px;padding:3px 12px 5px 6px;grid-template-columns:36px minmax(70px,auto) minmax(0,1fr) auto;gap:0 9px}.overlist li>b{font-size:17px}.overlist span{font-size:13px}.overlist em{font-size:15px}.overlist i{font-size:17px}}
@@ -1281,6 +1287,18 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .picbtn canvas{display:block;width:100%;height:100%;min-height:0;image-rendering:auto;border-bottom:3px solid var(--ink)}.picbtn .pn{padding:4px 8px 3px;font:700 14px/1.15 var(--body);overflow-wrap:anywhere}.picbtn:disabled canvas{filter:grayscale(1) brightness(.45)}.picbtn.on::after{content:'';position:absolute;inset:0;border:3px solid var(--gold);pointer-events:none}
 .pbest{position:absolute;top:4px;right:4px;padding:2px 6px;background:rgba(15,17,40,.82);color:#fff;font:700 12px/1.2 var(--body)}.pmake{justify-items:center;text-align:center}.pmake i{align-self:center;font:400 46px/1 var(--display);color:var(--gold)}.pmake .pn{font-size:15px}
 .kopts{display:grid;grid-template-columns:auto auto;justify-content:start;gap:9px 56px}.kopts .opt{flex-wrap:nowrap}.kopts .opt>b:first-child{min-width:0;display:grid;gap:2px}.kopts small{font:600 12.5px/1.1 var(--read);color:#c9c6e6;letter-spacing:0}
+/* WHO FIGHTS WHOM (2026-12-25): the line of places over the five cards. --pz: how big a dot of a picture is */
+.brawlpick .lineup{display:flex;align-items:stretch;gap:12px}.places{--pz:2.5;display:flex;align-items:stretch;gap:7px;min-width:0;padding-bottom:9px}
+.screen .btn.place{--c:#2b2f66;position:relative;display:grid;justify-items:center;align-content:end;gap:1px;width:94px;min-width:0;min-height:88px;margin:0;padding:6px 2px 8px;font:400 16px/1.05 var(--display);letter-spacing:.02em;text-transform:none}
+.place .fig{width:calc(var(--w)*var(--pz)*1px);height:calc(var(--h)*var(--pz)*1px);image-rendering:pixelated}.place small{font:800 11.5px/1 var(--read);letter-spacing:.04em;color:#c9c6e6;text-transform:uppercase}.place b{font-weight:400}.place.me small{color:var(--gold)}
+.screen .btn.place.on{--c:#2f69b8;border-image-source:var(--pxl)}.place.on::after{content:'';position:absolute;left:50%;bottom:-13px;width:0;height:0;margin-left:-10px;border:10px solid transparent;border-top-color:var(--gold);border-bottom:0}   /* (the five cards under it are for this place) */
+.screen .btn.place.add{--c:#20244f;align-content:center;width:52px;font-size:34px;color:var(--gold)}.vs{align-self:center;font:400 24px/1 var(--display);color:var(--pink);text-shadow:0 2px 0 var(--ink)}
+.side{display:flex;gap:6px;margin:0 0 -5px;padding:5px;border:3px solid var(--sd);background:rgba(0,0,0,.2)}.side.s1{--sd:#ff5d5d}.side.s2{--sd:#5d9bff}
+.place.fresh{animation:fresh .34s backwards}.place.fresh+.fresh{animation-delay:.06s}.place.fresh+.fresh+.fresh{animation-delay:.12s}.place.fresh+.fresh+.fresh+.fresh{animation-delay:.18s}@keyframes fresh{0%{transform:translateY(-14px) rotate(-4deg);opacity:0}60%{transform:translateY(3px)}}@media (prefers-reduced-motion:reduce){.place.fresh{animation:none}}
+.linebtns{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex:1;padding-bottom:9px}.linebtns .btn{margin:0;min-height:48px;padding:4px 14px 7px;font-size:15.5px;line-height:1.15}.linebtns .btn[hidden]{display:none}.sumbtn{display:flex;align-items:center;gap:8px;text-align:left}.sumbtn .uipic{flex:none;width:26px;height:26px;image-rendering:pixelated}
+.pickrow{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px}.pickside{display:flex;flex-direction:column;gap:9px;min-width:0}.pickside .btn{margin:0;min-height:48px;padding:5px 8px 8px;font-size:15px;line-height:1.15;flex:1 1 0;max-height:74px}.pickside .smout.none{visibility:hidden}.pickinfo{display:none}
+.smrules.look{animation:look .4s 3}.smrules.nocpu .opt:has([data-level]){display:none}
+.plock{white-space:nowrap;overflow:hidden;position:absolute;left:0;right:0;top:0;padding:4px 5px;background:rgba(15,17,40,.72);color:#fff;font:700 11.5px/1.15 var(--body);text-align:center}
 .pickbtn .kstat{display:grid;grid-template-columns:auto auto;justify-content:center;gap:0 7px;text-align:left}.pstats i{font-style:normal}.kstat span{letter-spacing:.02em}
 .bempty{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;background:var(--sign)}.bempty .uipic{image-rendering:pixelated}
 .wallet{font-family:var(--display);color:var(--text)}.scrright .wallet{padding:8px 12px;background:var(--sign);border:3px solid var(--signb);box-shadow:0 0 0 3px var(--ink);white-space:nowrap}
@@ -1407,6 +1425,16 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 @media (max-height:500px) and (max-width:800px){.screen.pages>.scrhead:has(.wherebtn){padding-right:150px}.scrhead:has(.wherebtn)~.scrfoot .pgw{display:none}.scrhead:has(.wherebtn)~.scrfoot .pgn{min-width:2.4em}.pgpart,.pgnew{gap:7px}.scrhead:has(.wherebtn) h1.title .t2{display:block;font-size:15.5px;line-height:1;padding:3px 8px 4px;max-width:104px}.scrhead:has(.wherebtn) .mback{min-width:0}}
 @media (max-height:500px) and (max-width:640px){.screen:has(.overwrap) .scrfoot .btn{font-size:14px;padding-left:10px;padding-right:10px}.wherebtn canvas{display:none}.scrhead:has(.wherebtn) h1.title .t2{font-size:14px;padding:3px 5px 4px;max-width:86px}.screen .wherebtn{padding:3px 6px 5px;font-size:12px}.wherebtn span{max-width:84px}}
 @media (max-width:640px) and (orientation:portrait){.scrhead:has(.wherebtn){grid-template-columns:auto minmax(0,1fr)}.scrhead:has(.wherebtn) .scrright{grid-column:1/-1;justify-self:stretch}.scrright .wherebtn{flex:1}.wherebtn span{max-width:none}.scrright .wherebtn~.hgo{min-width:104px}.pgpart .opt>b:first-child{min-width:0}.pgpart .opt>span{display:none}.pgpart{gap:8px}:is(.screen) .arenarow.pics .picbtn{height:clamp(84px,calc((100svh - 372px)/var(--ur,4) - 9px),126px)}}
+/* who fights whom, on small screens: where the rules are on a page of their own the button with the gear says them. Held upright: five small pictures, and the words of the one he
+   has chosen under them */
+@media (min-width:641px) and (min-height:501px){.sumbtn{display:none}}@media (min-width:1000px) and (min-height:501px){.smrules{grid-template-columns:auto auto;justify-content:start;gap:10px 60px}.smrules .opt>b:first-child{min-width:146px}.smrules .opt>span{display:none}}
+@media (max-height:500px){.places{--pz:2;gap:5px;padding-bottom:7px}.screen .btn.place{width:76px;min-height:67px;padding:6px 2px 6px;font-size:14px}.place small{font-size:10px}.screen .btn.place.add{width:50px;font-size:28px}.vs{font-size:20px}.linebtns{gap:7px;padding-bottom:7px}.linebtns .btn{min-height:50px;padding:3px 11px 6px;font-size:14px}.pickrow{grid-template-columns:minmax(0,1fr) 108px;gap:7px}.pickside{gap:7px}.pickside .btn{font-size:14px;min-height:46px}:is(.screen) .brawlpick .pickbtn img{width:auto;height:clamp(30px,34svh - 88px,62px)}#lobby .pickbtn[data-tag="net"] img{width:auto;height:38px}#lobby .pickbtn[data-tag="net"]>small:not(.pstats){display:none}.side{padding:3px;margin-bottom:-4px;gap:4px}}
+@media (max-width:640px) and (orientation:portrait){.brawlpick .lineup{flex-direction:column;gap:7px}.places{--pz:2;gap:5px;justify-content:center}.screen .btn.place{flex:1 1 0;width:auto;max-width:92px;min-height:76px;padding-top:7px;font-size:14px}.screen .btn.place.add{flex:.85 1 0;min-width:40px}.place small{font-size:10px;letter-spacing:0}.vs{font-size:18px}.linebtns{padding:0;gap:7px}.linebtns .btn{flex:1 1 0;min-height:46px;padding:4px 9px 7px;font-size:14px}.sumbtn{flex:1.35 1 0!important}
+.pickrow{grid-template-columns:minmax(0,1fr);gap:8px}.screen .brawlpick .pickgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.screen .brawlpick .pickbtn{padding:6px 1px 8px}.screen .brawlpick .pickbtn b{font-size:14.5px;letter-spacing:0}.brawlpick .pickbtn small{display:none}.brawlpick .pickbtn img{width:36px}.pickside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.pickside .btn{min-height:44px;font-size:14px}.pickside .pickinfo{grid-column:1/-1;display:grid;justify-items:center;gap:3px;padding:7px 8px 8px;background:var(--sign);border:3px solid var(--ink)}
+.screen .pickinfo small{font:600 13.5px/1.25 var(--read);color:#e4e2f4}.pickinfo b{color:var(--gold)}.screen .pickinfo .kstat{display:grid;grid-template-columns:repeat(4,auto);gap:1px 9px;font-size:12.5px;justify-content:center;text-align:left}.kstat i{font-style:normal}.side{padding:3px;gap:3px;flex:var(--k) 1 0;min-width:0}.places.full{gap:4px}.places.full .vs{font-size:16px}.screen .places.full .btn.place:not(.add){font-size:11.5px;letter-spacing:0}}
+@media (max-width:350px) and (orientation:portrait){.places,.side{gap:3px}.vs{font-size:14px}.screen .btn.place,.screen .brawlpick .pickbtn b{font-size:12.5px}.place small{font-size:9.5px}.places.full{gap:3px}.places.full .side{gap:2px;padding:1px;border-width:2px}.places.full .side~.vs{display:none}.screen .places.full .btn.place:not(.add){font-size:10.5px}.places.full small{font-size:8.5px}.screen .pickinfo .kstat{font-size:11.5px;gap:1px 6px}.linebtns .btn{font-size:13px}.sumbtn .uipic{display:none}}
+@media (max-width:350px) and (max-height:600px) and (orientation:portrait){.brawlpick .lineup,.pickrow{gap:5px}.brawlpick.brawlpick{gap:5px}.places{--pz:1.5;padding-bottom:3px}.screen .btn.place{min-height:60px;padding:4px 1px 5px}.linebtns .btn,.pickside .btn{min-height:44px;padding:2px 6px 5px}.screen .brawlpick .pickbtn{padding:4px 1px 6px;gap:1px}.brawlpick .pickbtn img{width:auto;height:33px}.screen .pickside .pickinfo{display:none}}   /* (there his stars are on the page of his moves) */
+@media (max-height:380px){.screen .btn.place{min-height:62px}.brawlpick .pickbtn>small:not(.pstats){display:none}}@media (max-height:340px){.brawlpick .pickbtn>.pstats:not(.kstat){display:none}.linebtns .btn{font-size:12.5px;padding:2px 7px 5px}.sumbtn .uipic{display:none}}
 @media (max-height:380px){.gcast{--z:2;--ph:48px}.gcast small{font-size:11.5px}.ghome .mitem.big{min-height:76px;padding:4px 6px 7px}.bnew .btn{padding:4px 12px 6px}}
 @media (max-height:340px){.pickbtn:not(.kartpick) small:not(.pstats){display:none}.gcast small,.bempty .uipic{display:none}.bempty{padding:3px 10px}}
 @media (hover:none){.mhint{display:none}}
@@ -1648,7 +1676,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
     <!-- JUMP TO A LEVEL (2026-11-10, Shad): pick a world, then a level; Kinan lands on that stop of the map -->
     <!-- FAMILY BRAWL: what each fighter can do (2026-12-25), from the pick page and from a fight's pause -->
     <div class="mpage" id="menuMoves" hidden>
-      <div class="mhead"><button class="btn mback" id="movesBack" type="button">◀ Back</button><h2 class="mtitle">Moves</h2></div>
+      <div class="mhead"><button class="btn mback" id="movesBack" type="button">◀ Back</button><h2 class="mtitle">Moves</h2><div class="mvtabs" id="mvTabs" role="tablist"><button class="btn" type="button" role="tab" data-mt="sp">Specials</button><button class="btn" type="button" role="tab" data-mt="at">Attacks</button></div></div>
       <div id="movesBody"></div>
       <button class="btn go" id="movesTry" type="button">Try them in Practice</button>
     </div>
@@ -10448,6 +10476,10 @@ function brawlClean(q) {
   if (Number.isInteger(q.arena) && q.arena >= 0 && q.arena < 40 || typeof q.arena === 'string' && /^a[a-z0-9]{1,24}$/.test(q.arena)) o.arena = q.arena;
   if (['easy', 'medium', 'hard'].indexOf(q.level) >= 0) o.level = q.level;
   if (typeof q.teams === 'boolean') o.teams = q.teams;
+  /* (2026-12-25) rivals: the computers, one after the other; mates: 1 for each of them that is on his side when there are teams; two: the same for two players on one device, teams 0 none, 1 against each other, 2 together */
+  const line = (v, k) => { if (Array.isArray(v.rivals)) k.rivals = v.rivals.filter((w, i, a) => BRAWL_WHO.indexOf(w) >= 0 && a.indexOf(w) === i).slice(0, 4); if (Array.isArray(v.mates)) k.mates = v.mates.slice(0, 4).map((m) => (m ? 1 : 0)); return k; };
+  line(q, o); if (o.rivals && !o.rivals.length) delete o.rivals;
+  if (q.two && typeof q.two === 'object') { o.two = line(q.two, {}); if ([0, 1, 2].indexOf(q.two.teams) >= 0) o.two.teams = q.two.teams; if (o.two.rivals) o.two.rivals = o.two.rivals.slice(0, 3); }
   return o;
 }
 const DEFAULT_PROGRESS = { unlocked: 1, beaten: [], stars: {}, bestScore: {}, totalCandles: 0, pets: { ids: [], names: {}, equippedCat: null, equippedDog: null }, friendAssist: null, friendsUnlocked: [], hat: 'none', won: false, sound: true, lite: false,
@@ -10972,26 +11004,32 @@ function bindPad() {
 }
 
 let padPrev = {}, padIn = { left: false, right: false, jump: false, down: false, gas: false, fire: false };
+const padList = () => { try { return Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter((g) => g && g.connected !== false); } catch (e) { return []; } };
+/* Family Brawl, like the real thing: A attack, B special, X or Y jump, the shoulders shield, the stick aims. Two players: the first gamepad is player 1's, the second player 2's (2026-12-25, the review:
+   the game read the first one only); the keyboard goes on working beside them */
+let padPrev2 = {};
+function brawlPads(pads) {
+  const two = smash.local2, hide = two && pads.length > 1; if (el.pad.classList.contains('twopads') !== hide) el.pad.classList.toggle('twopads', hide);   /* (nobody needs the buttons on the glass) */
+  for (let i = 0; i < (two ? 2 : 1); i++) {
+    const gp = pads[i], inp = i ? input2 : input, was = i ? padPrev2 : padPrev; if (!gp && !i) continue; const btn = (n) => !!(gp && gp.buttons[n] && gp.buttons[n].pressed), ax = gp && gp.axes[0] || 0, ay = gp && gp.axes[1] || 0;
+    const st = { left: ax < -0.35 || btn(14), right: ax > 0.35 || btn(15), up: ay < -0.5 || btn(12), down: ay > 0.5 || btn(13), jump: btn(2) || btn(3), atk: btn(0), fire: btn(1), shield: btn(4) || btn(5) || btn(6) || btn(7), start: btn(9) };
+    for (const k of ['left', 'right', 'up', 'down', 'jump', 'atk', 'shield']) { if (st[k] && !was[k]) inp[k] = true; else if (!st[k] && was[k]) inp[k] = false; }
+    if (st.jump && !was.jump) inp.jumpBuf = 10;
+    if (st.atk && !was.atk) inp.atkBuf = 12;
+    if (st.fire && !was.fire) inp.fireBuf = 12;
+    if (i) padPrev2 = st; else padPrev = st;
+    if (st.start && !was.start) togglePause();
+  }
+}
 function pollGamepad() {
   if (!navigator.getGamepads) return;
   const pads = navigator.getGamepads();
   padIn.left = padIn.right = padIn.jump = padIn.down = padIn.gas = false; padIn.fire = false;
+  if (smash) { brawlPads(padList()); return; }
   for (let i = 0; i < pads.length; i++) {
     const gp = pads[i]; if (!gp) continue;
     const ax = gp.axes[0] || 0;
     const btn = (n) => !!(gp.buttons[n] && gp.buttons[n].pressed);
-    if (smash) {   /* Family Brawl, like the real thing: A attack, B special, X or Y jump, the shoulders shield, the stick aims */
-      const ay = gp.axes[1] || 0;
-      const st = { left: ax < -0.35 || btn(14), right: ax > 0.35 || btn(15), up: ay < -0.5 || btn(12), down: ay > 0.5 || btn(13),
-        jump: btn(2) || btn(3), atk: btn(0), fire: btn(1), shield: btn(4) || btn(5) || btn(6) || btn(7), start: btn(9) };
-      for (const k of ['left', 'right', 'up', 'down', 'jump', 'atk', 'shield']) { if (st[k] && !padPrev[k]) input[k] = true; else if (!st[k] && padPrev[k]) input[k] = false; }
-      if (st.jump && !padPrev.jump) input.jumpBuf = 10;
-      if (st.atk && !padPrev.atk) input.atkBuf = 12;
-      if (st.fire && !padPrev.fire) input.fireBuf = 12;
-      if (st.start && !padPrev.start) togglePause();
-      padPrev = st;
-      break;
-    }
     if (advance) {   /* a story box is open: any face button or Start moves it on (holding one doesn't skip the next box) */
       const any = btn(0) || btn(1) || btn(2) || btn(3) || btn(9);
       if (any && !padPrev.adv) advanceDialog();
@@ -11717,7 +11755,7 @@ function uiDress(g) {
   uiIco('#petsBtnP', (UI_URL['p' + eq[0]] = UI_URL['p' + eq[0]] || PET_SPRITES[eq[0] || 'cat1'].toDataURL()));
   const wm = progress.wmap, cm = progress.wallet || 0;
   $('#resumeBtn').dataset.sub = g ? 'Keep playing' : menuFrom === 'map' ? 'Back to the map' : 'Close the menu';
-  $('#mapBtnP').dataset.sub = g && !(L && L.authored && !L.mine) ? '' : 'World ' + (wm ? wm.w : 1);
+  $('#mapBtnP').dataset.sub = g && smash ? 'Somebody else, another stage' : g && !(L && L.authored && !L.mine) ? '' : 'World ' + (wm ? wm.w : 1);
   $('#petsBtnP').dataset.sub = eq.length ? eq.map((id) => petName(id)).join(' + ') : 'Pick a cat and a dog';
   { const n = nextBuy(); $('#shopBtn').dataset.sub = caneShop(cm + (cm === 1 ? ' candle' : ' candles') + ' to spend'); $('#roomBtn').classList.toggle('can', !!n && n.room && !n.left); }
   const n = $$('#menuMore .mitem').filter((b) => !b.hidden).length;
@@ -11796,22 +11834,22 @@ window.addEventListener('keydown', uiArrow);   /* (with ☰ Menu open the menu's
    pollGamepad sees Start first, and pauses) */
 let uiPad = {}, uiPadOn = false, uiPadFree = 0;
 function uiPadPoll() {
-  let gp = null; try { gp = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean)[0]; } catch (e) { /* none */ }
-  if (!gp) { uiPadOn = false; return; }
+  const pads = padList(); if (!pads.length) { uiPadOn = false; return; }
   requestAnimationFrame(uiPadPoll);
-  const btn = (n) => !!(gp.buttons[n] && gp.buttons[n].pressed), ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+  const btn = (n) => pads.some((g) => g.buttons[n] && g.buttons[n].pressed), far = (n) => pads.reduce((a, g) => (Math.abs(g.axes[n] || 0) > Math.abs(a) ? g.axes[n] : a), 0), ax = far(0), ay = far(1);   /* (either of two players can press) */
   const st = { l: ax < -0.5 || btn(14), r: ax > 0.5 || btn(15), u: ay < -0.5 || btn(12), d: ay > 0.5 || btn(13), a: btn(0), b: btn(1), s: btn(9) }, was = uiPad; uiPad = st;
   if (xfilm) { if (st.b && !was.b || st.s && !was.s) xfilm.stop(); return; }
   const hit = (k) => st[k] && !was[k], map = owOn && menuEl.hidden && !Cut.on && $('#sheet').hidden;
   if (map) { if (hit('l')) window.KINAN.go(-1); else if (hit('r')) window.KINAN.go(1); else if (hit('a')) window.KINAN.play(); else if (hit('s') || hit('b')) menuButton(); return; }
   if (!uiRoot()) { uiPadFree = performance.now(); return; }
-  padPrev = Object.assign({}, padPrev, { start: st.s, jump: st.a, fire: st.b, adv: st.a || st.b || st.s });   /* the press that leaves the menu is not a press in the level too */
+  padPrev = Object.assign({}, padPrev, { start: st.s, jump: st.a, fire: st.b, atk: st.a, adv: st.a || st.b || st.s }); padPrev2 = Object.assign({}, padPrev2, { start: st.s, fire: st.b, atk: st.a });   /* the press that leaves the menu is not a press in the level too */
   if (hit('l')) uiNav(-1, 0); else if (hit('r')) uiNav(1, 0); else if (hit('u')) uiNav(0, -1); else if (hit('d')) uiNav(0, 1);
   else if (hit('a')) { const f = document.activeElement; if (f && uiRoot().contains(f) && f.click) f.click(); else uiNav(0, 1); }
   else if (hit('b')) { const root = uiRoot(), b = $$('.mback,#sheetX', root).filter((q) => q.getBoundingClientRect().width > 1)[0]; if (b) b.click(); else if (root === menuEl) menuClose(); }
   else if (hit('s')) { if (!inGame()) menuButton(); else if (performance.now() - uiPadFree > 250) menuClose(); }   /* (not the same press that has just paused the level) */
 }
 window.addEventListener('gamepadconnected', () => { if (!uiPadOn) { uiPadOn = true; requestAnimationFrame(uiPadPoll); } });
+for (const w of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(w, () => { if (!smash && !el.screen.hidden && $('#smCpu') && !!$('#smLocal') !== twoCan()) smashMenu(); });   /* the second gamepad: now the brawl's front page has "Two players" */
 let menuPage = 'main', menuFrom = 'title';
 const inGame = () => !!(running && !el.stage.hidden && !builder);   /* a level, a race or a fight on screen */
 const menuIsOpen = () => !menuEl.hidden;
@@ -11848,11 +11886,20 @@ function menuRoomFit() {
 }
 window.addEventListener('resize', () => menuRoomFit());
 /* what this menu offers here: Restart while a game runs, Back on the road in a race (first, and far from Restart, which is last there), the World map entry's words */
+/* in a fight the four big ones are Resume, Rematch, Moves and Leave (2026-12-25, the review: Pets and the Shop were big in the middle of a fight, Rematch and Moves small under them); anywhere else everything
+   goes back to its place */
+function menuFight(on) {
+  const big = $('#menuMain .mbig'), more = $('#menuMore'), R = $('#restartBtn'), M = $('#movesBtn'), way = $('#mapBtnP');
+  menuEl.classList.toggle('fighting', on); $('#petsBtnP').hidden = $('#shopBtn').hidden = on;
+  if (on) { big.insertBefore(R, way); big.insertBefore(M, way); R.dataset.sub = 'From the start'; M.dataset.sub = 'What every button does'; }
+  else if (R.parentNode !== more) { more.insertBefore(R, more.firstChild); more.insertBefore(M, $('#s2QuitBtn').nextSibling); }
+  for (const b of [R, M]) b.classList.toggle('big', on);
+}
 function menuRefresh() {
   const g = inGame();
   $('#restartBtn').hidden = !g || !!((smash && smash.online && smash.online.role === 'client') || (kart && kart.online && kart.online.role === 'client'));   /* a joined online player can't restart for the room */
-  $('#resetKartBtn').hidden = !(g && kart); $('#movesBtn').hidden = !(g && smash); menuEl.classList.toggle('racing', !!(g && kart)); ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
-  $('#padBtnP').hidden = !(g && !kart && !smash && touchFirst()); $('#introBtn').hidden = !$('#padBtnP').hidden;   /* in a level, on a phone or a tablet: how big his buttons are (the intro is on the title's menu and the map's) */
+  $('#resetKartBtn').hidden = !(g && kart); $('#movesBtn').hidden = !(g && smash); menuEl.classList.toggle('racing', !!(g && kart)); menuFight(!!(g && smash)); ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
+  $('#padBtnP').hidden = !(g && !kart && !smash && touchFirst()); $('#introBtn').hidden = !$('#padBtnP').hidden || !!(g && smash);   /* in a level, on a phone or a tablet: how big his buttons are (the intro is on the title's menu and the map's) */
   const mb = $('#mapBtnP'); mb.textContent = g ? mb.textContent.replace(/^[^A-Za-z]+/, '') : 'World map';   /* (its picture is on the button: uiDress) */
   $('#jumpBtnP').hidden = !jumpAllowed(); $('#bookBtn').hidden = !(jumpXmas() || xmasDone() || xjN()) || !xmasOpen();
   $('#xmasMenuBtn').dataset.sub = xmasOpen() ? 'Four snowy mysteries' : 'Still wrapped. No peeking!';
@@ -29181,7 +29228,7 @@ function showScreen(html) {
    pages: ◀ ▶ in its foot, a swipe, the mouse wheel or Page Up / Page Down move a whole page, and whatever belongs to
    the next page is covered, so a page never shows half of something. Lists and grids split between their rows. ---- */
 const PAGE_SPLIT = '.shopgrid,.credits,.mapgrid,.hatrow,.petedit,.petgrid,.howto,.bigstats,.modes,.cast,.pickgrid,.buildgrid, .fmgrid,.smhow,.arenarow,.kartrow,.btnrow,.btncol,.brow';
-const PAGE_WRAP = '#lobby,.titlewrap,.pgpart,.pgnew';   /* a wrapper that a screen is drawn inside: page breaks go between its own children */
+const PAGE_WRAP = '#lobby,.titlewrap,.pgpart,.pgnew,.pickrow,.pickside';   /* a wrapper that a screen is drawn inside: page breaks go between its own children */
 function pinActions(root) {   /* the screen's last row of buttons stays at the bottom of the window, on every page */
   const c = root.querySelector('.scrc'), foot = root.querySelector('.scrfoot');
   if (!c || !foot) return;
@@ -29220,7 +29267,7 @@ function pagerFor(view) {
    heading alone; no PLAY to be seen, no letter from Shad): a little too tall, everything on them gets a little smaller until it fits */
 const PAGE_ONE = '.titlewrap,.xpwrap,.ghome,.bempty,.overwrap,.askscr', PAGE_LEAF = 'button,a,p,li,h1,h2,h3,form,canvas,img,svg,label,.xpwrap,.petcard,.shopcard';
 function pagerFit(P) {
-  const c = P.content, v = P.view, ok = () => v.scrollHeight <= v.clientHeight + 1; if (c.style.zoom) c.style.zoom = ''; c.classList.remove('tight');
+  const c = P.content, v = P.view, ok = () => v.scrollHeight <= v.clientHeight + 1 && c.getBoundingClientRect().height <= v.clientHeight + 0.6; if (c.style.zoom) c.style.zoom = ''; c.classList.remove('tight');
   if (v.clientHeight < 60 || !(c.matches(PAGE_ONE) || c.querySelector(PAGE_ONE))) return false;
   P.curtain.style.height = '0px'; if (ok()) return false;
   c.classList.add('tight'); if (ok()) return true;   /* the space between things first, then the things */
@@ -29255,7 +29302,7 @@ function pagerLayout(P) {
     while (starts.length < 60) {
       const s = starts[starts.length - 1];
       if (s + H >= total - 1) break;
-      const br = news.map((e) => ({ t: e.getBoundingClientRect().top - base, e: e })).find((q) => q.t > s + 4 && q.t <= s + H); if (br) { starts.push(Math.floor(br.t)); P.heads.push([starts.length - 1, br.e]); continue; }   /* where to race or fight: always a page of its own, with a name of its own */
+      const br = news.map((e) => ({ t: e.getBoundingClientRect().top - base, e: e })).find((q) => q.t > s + 4 && q.t <= s + H && !(q.e.matches('.keep') && q.e.getBoundingClientRect().bottom - base <= s + H + 1)); if (br) { starts.push(Math.floor(br.t)); P.heads.push([starts.length - 1, br.e]); continue; }   /* where to race or fight: always a page of its own, with a name of its own (.keep: only when it does not fit on this one) */
       let next = -1, ni = -1;
       cands.forEach((q, j) => { if (q.t > s + 4 && q.t <= s + H) { next = q.t; ni = j; } });
       if (ni >= 0 && ni + 1 < cands.length && cands.every((q, j) => j > ni || q.e._cut || foot(q) <= s + H - 3)) { ni++; next = cands[ni].t; }   /* the last thing fits whole and the next one begins just under the window: nothing has to go over */
@@ -29319,6 +29366,8 @@ function screenPage(k) {
   if (k != null) { P.k = k; pagerLayout(P); }
   return P.k;
 }
+/* another name for the page he is on, until the next one has its own */
+function headSay(t) { const v = el.screen.querySelector('.scrv'), P = v && v._pager; if (P) { P.name0 = t; pagerSync(P); } }
 /* go to the page something is on; everything on one page already: it lights up once */
 function pageTo(e, quiet) {
   const v = el.screen.querySelector('.scrv'), P = v && v._pager; if (!P || !e) return;
@@ -43727,7 +43776,9 @@ const SMASH_CHARS = {
 };
 const SMASH_ORDER = ['kinan', 'shad', 'chenoa', 'mom', 'dad'];
 const SMASH_STOCKS = 3, SMASH_MAX = 5, ARENA_PAD = 6;   /* ARENA_PAD: tiles of open air past each screen edge (the blast zones) */
-const SMASH_SPOTS = [13, 7, 19, 10, 16];                 /* starting tiles across the main floor, by player slot */
+const SMASH_SPOTS = [7, 10, 13, 16, 19];                 /* starting tiles across the main floor, from left to right */
+/* who stands on which of the five, by how many there are (2026-12-25, the review: player 1 has the bar on the left and began on the right): in the order of the bars, the same way apart on both sides */
+const SMASH_STAND = { 1: [2], 2: [1, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4] };
 const SINK_DROPS = { flood: ['#bfe2ff', '#5fb4ff', '#fff'], frosting: ['#ff9ccc', '#fff0f7', '#fff'], mud: ['#8a5c33', '#c49565', '#5d3f26'] };
 const SMASH_BAR = 32, SMASH_ROOF = 2, SMASH_SAVE = 4;   /* above this line a jump runs out of breath; how fast somebody falls below the stage */
 const SMASH_RUN = 2.45;                                  /* top running speed before each fighter's own speed (the story's is 3) */
@@ -43827,7 +43878,7 @@ let partyFrom = '';   /* he came from the Builder to try this one: leaving goes 
 function partyPlay(id) {
   AudioSys.init();
   if (id[0] === 't') { if (progress.kartTilt) tiltAllowed(); playKart(kartCpuRace(kartPicks.who, id)); }
-  else playSmash({ players: [{ who: smashPicks.p1, look: lookFor(smashPicks.p1) }].concat(SMASH_ORDER.filter((w) => w !== smashPicks.p1).slice(0, 2).map((w) => ({ who: w, cpu: true }))), arena: id, items: progress.smashItems !== false, level: 'easy', speed: smashSpeedPick() });
+  else playSmash({ players: [{ who: smashPicks.p1, look: lookFor(smashPicks.p1) }].concat(newRivals(2, [smashPicks.p1]).map((w) => ({ who: w, cpu: true }))), arena: id, items: progress.smashItems !== false, level: 'easy', speed: smashSpeedPick() });
   partyFrom = id;
 }
 function partyBuild(id) { partyFrom = ''; builderThen(() => BE.party.edit(id)); }
@@ -43969,8 +44020,8 @@ function sinkSpawnX(home, y0) {
   return home;
 }
 function placeFighter(f, fromTop) {
-  const S = smash, sink = L.sink, tx = ARENA_PAD + (L.spots || SMASH_SPOTS)[f.slot % SMASH_SPOTS.length];
-  f.x = tx * T + 3;
+  const S = smash, sink = L.sink, spots = (L.spots || SMASH_SPOTS).slice().sort((a, b) => a - b), at = SMASH_STAND[S ? S.fighters.length : 5] || SMASH_STAND[5], tx = ARENA_PAD + spots[at[f.slot % at.length]];
+  f.x = tx * T + 3; if (!fromTop) f.face = at[f.slot % at.length] > 2 ? -1 : 1;   /* (looking at the others) */
   if (sink && fromTop && S && S.cam) { f.y = S.cam.top + 12; f.x = sinkSpawnX(tx, f.y) * T + 3; }   /* a sinking stage: back in from the top of the view, over a platform above the danger */
   else if (sink) f.y = groundYAt(tx, f.h, (GROUND - 1) * T);   /* a sinking stage: start on the floor */
   else f.y = fromTop ? (GROUND - 10) * T : groundYAt(tx, f.h);
@@ -44021,7 +44072,7 @@ function startSmash(opts) {
   $('#restartBtn').textContent = 'Rematch';
   $('#restartBtn').hidden = !!(smash.online && smash.online.role === 'client');
   $('#mapBtnP').textContent = 'Leave the fight';
-  keysSay(smash.local2 ? 'P1: ← → move · ↑ jump · . attack · / special · Right Shift shield   P2: A D move · W jump · F attack · G special · H shield'
+  keysSay(smash.local2 && padList().length > 1 ? 'P1 and P2: stick move · A attack · B special · X or Y jump · RB shield' : smash.local2 ? 'P1: ← → move · ↑ jump · . attack · / special · Right Shift shield   P2: A D move · W jump · F attack · G special · H shield'
     : '← → move · SPACE jump · Z attack (hold = smash) · X special (with ↑ or ↓) · C shield · Esc menu');
   updateSmashPow(true); fightBar();
   Music.play('boss');
@@ -45631,7 +45682,7 @@ function endSmash() {
   if (smash) lastSmash = smash;
   if (smash && paperFx) paperFx.stop();
   smash = null; fightBar();
-  el.stage.classList.remove('smashmode'); el.pad.classList.remove('smashpad', 'faintl', 'faintr'); padView.fl = padView.fr = 0; padView.L = null; s2RopePad(false);
+  el.stage.classList.remove('smashmode'); el.pad.classList.remove('smashpad', 'faintl', 'faintr', 'twopads'); padView.fl = padView.fr = 0; padView.L = null; s2RopePad(false);
   el.cnt.hidden = false; el.scoreEl.hidden = false;
   $('#restartBtn').textContent = 'Restart stage'; $('#restartBtn').hidden = false;
   $('#mapBtnP').textContent = 'Stage map';
@@ -45641,11 +45692,15 @@ function endSmash() {
 }
 const SMASH_DESC = { kinan: 'Quick and light', shad: 'Strong all-rounder', chenoa: 'Longest reach', mom: 'Balanced and tricky', dad: 'Slow, biggest hits' };
 const starRow = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+/* what each fighter is really good at, 1 to 5 stars (2026-12-25, the review: the stars were typed in, and reach and weight stood in a tooltip no thumb ever sees): straight from
+   SMASH_CHARS, the numbers they fight with. weight there is how far a hit throws them: less is heavier */
+const BRAWL_GOOD = (() => { const L = SMASH_ORDER.map((w) => SMASH_CHARS[w]), out = {}; for (const w of SMASH_ORDER) out[w] = [['speed', 'spd', 1], ['power', 'power', 1], ['weight', 'weight', -1], ['reach', 'reach', 1]].map(([n, k, d]) => { const v = L.map((c) => c[k] * d), lo = Math.min(...v), hi = Math.max(...v); return [n, hi > lo ? 1 + Math.round((SMASH_CHARS[w][k] * d - lo) / (hi - lo) * 4) : 3]; }); return out; })();
+const pickStars = (who) => '<small class="pstats kstat">' + BRAWL_GOOD[who].map((q) => '<i>' + q[0] + '</i><span>' + starRow(q[1]) + '</span>').join('') + '</small>';
+const pickSuper = (who) => '<small class="pstats"><i>⭐ </i><b>' + escAttr(SMASH_CHARS[who].superName) + '</b></small>';
+const standPic = (who) => fighterImage({ who: who, vx: 0, onGround: true, anim: 0, look: lookFor(who) });
 function pickCard(who, sel, attr) {
-  const c = SMASH_CHARS[who];
-  return '<button type="button" class="pickbtn' + (sel === who ? ' on' : '') + '" ' + attr + ' data-who="' + who + '" title="Speed ' + c.stars[0] + ' · power ' + c.stars[1] + ' · weight ' + c.stars[2] + ' · reach ' + c.stars[3] + '">' +
-    imgOf(fighterImage({ who: who, vx: 0, onGround: true, anim: 0, look: lookFor(who) }), 3) +
-    '<b>' + c.name + '</b><small>' + SMASH_DESC[who] + '</small><small class="pstats">⭐ <b>' + escAttr(c.superName) + '</b><br>speed ' + starRow(c.stars[0]) + '<br>power ' + starRow(c.stars[1]) + '</small></button>';
+  return '<button type="button" class="pickbtn' + (sel === who ? ' on' : '') + '" ' + attr + ' data-who="' + who + '">' + imgOf(standPic(who), 3) +
+    '<b>' + SMASH_CHARS[who].name + '</b><small>' + SMASH_DESC[who] + '</small>' + pickSuper(who) + pickStars(who) + '</button>';
 }
 /* THE MOVES (2026-12-25, the review: nobody ever showed him what ▲ ✨ does). One card for each fighter: the three specials and the Super, how to press them on this
    device, and what they do */
@@ -45657,20 +45712,33 @@ const MOVES_SAY = {
   mom: ['A heavy basket flies in a high bow.', 'The highest leap of all, back to the stage.', 'Socks on the floor. Whoever steps on them is stuck.', 'A tornado sweeps the floor and pulls everybody in.'],
   dad: ['Sucks a rival in and spits him out. A shield stops it.', 'A jet of water lifts you up, back to the stage.', 'The ground shakes on both sides.', 'The big truck drives right across the stage.']
 };
+/* the attacks everybody has (2026-12-25, the review: this page showed the specials alone, and nothing said that ▲ with 👊 hits upwards). [button, held?, whose names, what it does]:
+   the names come from the table he fights with */
+const ATK_ROWS = [
+  ['', 0, ['jab', 'jab3'], 'Tap, tap, tap: a quick combo.'], ['', 1, ['fsmash'], 'Hold, then let go: the longer, the harder.'],
+  ['▲', 0, ['utilt'], 'Over your head. Hold it for a big one.'], ['▼', 0, ['dtilt'], 'Low, at their feet.'],
+  ['run', 0, ['dash'], 'While you run.'], ['air', 0, ['nair', 'fair', 'uair', 'dair'], 'In the air: alone, ◀ ▶, ▲ or ▼.']];
+/* a fighter's own version of an attack (SMASH_CHARS[who].moves, with a name and a line of its own) comes before everybody's */
+const atkOf = (who, id) => (SMASH_CHARS[who].moves || {})[id] || MOVES[id], atkName = (who, id) => { const t = atkOf(who, id).txt; return t.charAt(0) + t.slice(1).toLowerCase(); };
+let movesTab = 'sp';   /* a small screen shows one of the two lists */
 function movesDraw() {
-  const w = movesWho, c = SMASH_CHARS[w], S = inGame() ? smash : null, keys = !touchFirst(), two = keys && S && S.local2, sp = two ? '/' : 'X', k = (...a) => '<span class="mvkey">' + a.map((q) => '<kbd' + (q === '✨' || q === 'SUPER' ? ' class="p"' : '') + '>' + q + '</kbd>').join('') + '</span>';
-  const how = keys ? [k(sp), k('↑', sp), k('↓', sp), k(sp)] : [k('✨'), k('▲', '✨'), k('▼', '✨'), k('SUPER')], names = [c.sp.side, c.sp.up, c.sp.down, c.superName];
+  const w = movesWho, c = SMASH_CHARS[w], S = inGame() ? smash : null, keys = !touchFirst(), two = keys && S && S.local2, sp = two ? '/' : 'X', at = keys ? two ? '.' : 'Z' : '👊', k = (...a) => '<span class="mvkey">' + a.map((q) => '<kbd' + (q === '✨' || q === 'SUPER' ? ' class="p"' : q === at ? ' class="a"' : '') + '>' + q + '</kbd>').join('') + '</span>';
+  const how = keys ? [k(sp), k('↑', sp), k('↓', sp), k(sp)] : [k('✨'), k('▲', '✨'), k('▼', '✨'), k('SUPER')], names = [c.sp.side, c.sp.up, c.sp.down, c.superName], arrows = (t) => (keys ? t.replace('◀ ▶', '← →').replace('▲', '↑').replace('▼', '↓') : t), word = { run: '◀ ▶', air: 'air' };
   $('#movesTry').hidden = !!(S && (S.online || S.practice || partyFrom));
-  $('#movesBody').innerHTML = '<div class="mvwho" role="tablist" aria-label="Fighter">' + SMASH_ORDER.map((q) => '<button type="button" role="tab" class="mvpic' + (q === w ? ' on' : '') + '" aria-selected="' + (q === w) + '" data-mv="' + q + '">' + imgOf(fighterImage({ who: q, vx: 0, onGround: true, anim: 0, look: lookFor(q) }), 2) + '<b>' + SMASH_CHARS[q].name + '</b></button>').join('') + '</div>' +
-    '<ul class="mvlist">' + names.map((n, i) => '<li' + (i === 3 ? ' class="sup"' : '') + '>' + how[i] + '<div><b>' + (i === 3 ? '⭐ ' : '') + escAttr(n) + '</b><span>' + MOVES_SAY[w][i] + (i === 3 ? ' <i>When your meter is full.</i>' : '') + '</span></div></li>').join('') + '</ul>';
+  $('#movesBody').innerHTML = '<div class="mvwho" role="tablist" aria-label="Fighter">' + SMASH_ORDER.map((q) => '<button type="button" role="tab" class="mvpic' + (q === w ? ' on' : '') + '" aria-selected="' + (q === w) + '" data-mv="' + q + '">' + imgOf(fighterImage({ who: q, vx: 0, onGround: true, anim: 0, look: lookFor(q) }), 2) + '<b>' + SMASH_CHARS[q].name + '</b></button>').join('') + '</div>' + pickStars(w).replace('kstat', 'kstat mvstars') +
+    '<ul class="mvlist" data-ml="sp" aria-label="Specials">' + names.map((n, i) => '<li' + (i === 3 ? ' class="sup"' : '') + '>' + how[i] + '<div><b>' + (i === 3 ? '⭐ ' : '') + escAttr(n) + '</b><span>' + MOVES_SAY[w][i] + (i === 3 ? ' <i>When your meter is full.</i>' : '') + '</span></div></li>').join('') + '</ul>' +
+    '<ul class="mvlist" data-ml="at" aria-label="Attacks">' + ATK_ROWS.map(([b, held, ids, say]) => { const own = ids.map((id) => atkOf(w, id)).filter((m) => m.say); return '<li class="' + (held ? 'held' : '') + (own.length ? ' own' : '') + '">' + k(...(b ? [arrows(word[b] || b)] : []), at) + '<div><b>' + [...new Set(ids.map((id) => atkName(w, id)))].map(escAttr).join(' · ') + '</b><span>' + (own.length && ids.length < 3 ? escAttr(own[0].say) : arrows(say)) + '</span></div></li>'; }).join('') + '</ul>';
+  movesTabs();
   $$('[data-mv]', $('#movesBody')).forEach((b) => b.addEventListener('click', () => { SFX.click(); movesWho = b.dataset.mv; movesDraw(); const n = $('[data-mv="' + movesWho + '"]'); if (n && keyboardSeen) n.focus({ preventScroll: true }); }));
 }
+function movesTabs() { $('#movesBody').dataset.mt = movesTab; $$('#mvTabs [data-mt]').forEach((b) => { const on = b.dataset.mt === movesTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }); }
+$('#mvTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-mt]'); if (b) { SFX.click(); movesTab = b.dataset.mt; movesTabs(); } });
 /* PRACTICE: one rival who stands still (or walks, or fights back), nobody loses a heart, and he leaves when he likes */
 const PRAC = [['stand', 'Rival: stands'], ['walk', 'Rival: walks'], ['fight', 'Rival: fights']];
 function practiceStart(who) {
   if (menuIsOpen()) { if (inGame()) setPaused(false); else menuShow(false); }
   const a = smash ? smash.arena : smashPicks.arena;
-  playSmash({ players: [{ who: who, look: lookFor(who) }, { who: who === 'shad' ? 'mom' : 'shad', cpu: true }], arena: arenaUnlocked(a) && !(typeof a === 'number' && ARENAS[a].sink) ? a : 0, items: false, level: gameLevel(), speed: smashSpeedPick(), practice: 'stand' });
+  playSmash({ players: [{ who: who, look: lookFor(who) }, { who: newRivals(1, [who])[0], cpu: true }], arena: arenaUnlocked(a) && !(typeof a === 'number' && ARENAS[a].sink) ? a : 0, items: false, level: gameLevel(), speed: smashSpeedPick(), practice: 'stand' });
 }
 function practiceMove(f) {
   const S = smash, inp = f.input; if (S.practice === 'fight') { cpuThink(f); return; }
@@ -45710,7 +45778,8 @@ const BRAWL_HOW = [
   ['shield', '🛡 <b>Shield</b>: hold to block; with ◀ or ▶ you roll away. Jumping on heads still bonks!'],
   ['star', '🧗 <b>Missed the edge?</b> You grab it and pull yourself up, once each time you fall. On a shelf hold towards it. Hold <b>▼</b> in the air to drop fast.'],
   ['gift', '<b>Birthday items</b> fall from the sky: 🍰 Sugar Rush, 🎉 3 big popper shots, ❤ heals, ⛑️ blocks a hit, 🎈 floaty jumps, ⭐ a full Super, 🍭 harder hits.'],
-  ['globe', '<b>Online:</b> one player makes a room and gets a 4-letter code; everyone else types it in. Any phone, tablet or computer.']];
+  ['globe', '<b>Online:</b> one player makes a room and gets a 4-letter code; everyone else types it in. <b>Two players</b> here: on one keyboard, or with two gamepads.']];
+const twoCan = () => keyboardLikely() || padList().length > 1;   /* two people on this device: a keyboard, or a gamepad for each */
 function smashMenu() {
   partyFrom = ''; paperWarm();
   if (kart) endKart();
@@ -45719,7 +45788,7 @@ function smashMenu() {
   el.stageLbl.textContent = 'FAMILY BRAWL';
   gameHome('smBack', 'Family Brawl', '', SMASH_ORDER.map((w) => [gamePic(fighterImage({ who: w, vx: 0, onGround: true, anim: 0, look: lookFor(w) }), 1), SMASH_CHARS[w].name, SMASH_DESC[w]]),
     '<b>Knock everyone else off the stage.</b> 3 hearts each; last one standing wins.', [['smCpu', 'c-go', 'robot', 'Fight the computer', 'Up to ' + (SMASH_MAX - 1) + ' at once']]
-      .concat(keyboardLikely() ? [['smLocal', 'c-map', 'glove', 'Two players', 'On one keyboard']] : [], [['smPrac', 'c-red', 'spark', 'Practice', 'Try every move']], [['smOnline', 'c-pets', 'globe', 'Play online', 'Up to 5 players'], ['smHow', 'c-shop', 'how', 'How to play', 'Moves and items']]));
+      .concat(twoCan() ? [['smLocal', 'c-map', 'glove', 'Two players', padList().length > 1 ? 'Two gamepads' : 'On one keyboard']] : [], [['smPrac', 'c-red', 'spark', 'Practice', 'Try every move']], [['smOnline', 'c-pets', 'globe', 'Play online', 'Up to 5 players'], ['smHow', 'c-shop', 'how', 'How to play', 'Moves and items']]));
   $('#smHow').addEventListener('click', () => { SFX.click(); gameHow('smHowBack', 'Family Brawl', BRAWL_HOW, smashMenu); });
   $('#smOnline').addEventListener('click', () => { AudioSys.init(); SFX.click(); smashOnlineScreen(); });
   $('#smPrac').addEventListener('click', () => { SFX.click(); picksLoad(); practiceStart(smashPicks.p1); });
@@ -45729,14 +45798,42 @@ function smashMenu() {
 }
 /* what the pick page starts with: his last choices (progress.brawl), and the game's own difficulty for the computers until he chose there (2026-12-25, the review:
    EASY on the title screen started two Medium computers) */
-let smashPicks = { p1: 'kinan', p2: 'shad', cpuN: 2, arena: -1, level: 'medium', teams: false };
+let smashPicks = { p1: 'kinan', p2: 'mom', rivals: ['mom', 'shad'], mates: [], arena: -1, level: 'medium', teams: false, two: { rivals: [], mates: [], teams: 0 } };
 const gameLevel = () => (CPU_LEVEL[progress.tough] ? progress.tough : 'medium');
-const picksLoad = () => Object.assign(smashPicks, { p1: 'kinan', p2: 'shad', cpuN: 2, arena: -1, level: gameLevel(), teams: false }, progress.brawl);
+function picksLoad() {
+  const b = progress.brawl || {}, S = Object.assign(smashPicks, { p1: 'kinan', p2: 'mom', arena: -1, level: gameLevel(), teams: false }, b), two = b.two || {};
+  S.rivals = (b.rivals || newRivals(b.cpuN || 2, [S.p1])).slice(); S.mates = (b.mates || []).slice(); S.two = { rivals: (two.rivals || []).slice(), mates: (two.mates || []).slice(), teams: two.teams || 0 };   /* (cpuN: a save from before he could say who) */
+}
 function picksKeep(k, v) { smashPicks[k] = v; progress.brawl = brawlClean(Object.assign({}, progress.brawl, { [k]: v })); save(); }
+/* WHO IS IN IT (2026-12-25, the review: in a game called Kinan vs. Mom one computer was always Shad, two were Shad and Chenoa). A line of places over the five cards: he taps
+   a place, and then who is in it. Mom is the first rival until he says something else. The places: player 1 (and 2), then the computers (rivals; with teams mates[i] says who is on
+   player 1's side). Computers are all different: somebody who has a place already changes places. Two people may both be Kinan */
+const RIVALS = ['mom', 'kinan', 'shad', 'chenoa', 'dad'];
+const newRivals = (n, not) => RIVALS.filter((w) => not.indexOf(w) < 0).slice(0, n);
+const lineOf = (two) => (two ? smashPicks.two : smashPicks), peopleOf = (two) => (two ? [smashPicks.p1, smashPicks.p2] : [smashPicks.p1]);
+const mateOf = (q, i, two) => (!q.teams ? 0 : q.mates[i] != null ? q.mates[i] : two ? (q.teams === 1 ? (i + 1) % 2 : 0) : i % 2);
+function lineKeep(two) {
+  const q = lineOf(two), n = q.rivals.length, need = two ? q.teams === 2 : true;   /* (against each other two people need nobody else) */
+  if (q.teams) q.mates = q.rivals.map((w, i) => mateOf(q, i, two));
+  if (need && !n) { q.rivals = newRivals(1, peopleOf(two)); q.mates = [0]; } else if (need && q.teams && q.mates.indexOf(0) < 0) q.mates[0] = 0;
+  if (two) { picksKeep('two', q); return; } picksKeep('rivals', q.rivals); if (q.teams) picksKeep('mates', q.mates);
+}
+/* who comes into place at: 0 player 1, then player 2 when there are two, then the computers */
+function linePut(two, at, who) {
+  const q = lineOf(two), m = two ? 2 : 1, was = at < m ? peopleOf(two)[at] : q.rivals[at - m], j = q.rivals.indexOf(who); if (was === who) return;
+  if (at < m) picksKeep(at ? 'p2' : 'p1', who); else q.rivals[at - m] = who;
+  if (j >= 0) q.rivals[j] = q.rivals.indexOf(was) < 0 ? was : newRivals(9, q.rivals.concat(peopleOf(two)))[0] || was;
+  if (at >= m || j >= 0) lineKeep(two);
+}
+/* the fighters of the line for playSmash; the computers of one side stand together, so do their bars */
+function linePlayers(two) {
+  const q = lineOf(two), one = (w, team, cpu) => ({ who: w, look: cpu ? null : lookFor(w), cpu: !!cpu, team: q.teams ? team : 0 });
+  return peopleOf(two).map((w, i) => one(w, i && q.teams === 1 ? 2 : 1)).concat(q.rivals.map((w, i) => one(w, mateOf(q, i, two) ? 1 : 2, 1)).sort((a, b) => a.team - b.team));
+}
 function arenaRowHTML(sel, own) {
   return '<div class="pgnew" data-title="Pick a stage"><p class="tiny opt phead"><b>Stage</b> <span>' + (ARENAS.every((a, i) => arenaUnlocked(i)) ? '' : 'Beat stages in the story to open more · ') + '🌊 = a sinking stage</span></p>' + partyRowHTML('a', sel, ARENAS.map((a, i) => {
     const open = arenaUnlocked(i), need = a.unlock != null ? a.unlock : i;
-    return [i, open ? (a.sink ? '🌊 ' : '') + a.name : '🔒 Beat ' + (need > 10 ? 'World 2 stage ' + (need - 10) : 'stage ' + (need + 1)), open, { cls: a.sink ? ' sinkbtn' : '', title: a.about }];
+    return [i, (a.sink ? '🌊 ' : '') + a.name, open, { cls: a.sink ? ' sinkbtn' : '', title: a.about, tag: open ? '' : '<small class="plock">🔒 ' + (need > 10 ? 'World 2, stage ' + (need - 10) : 'Beat stage ' + (need + 1)) + '</small>' }];   /* (2026-12-25: its name too, so he knows what he plays for) */
   }), own) + '</div>';
 }
 function bindArenaRow(root, onPick) {
@@ -45751,50 +45848,67 @@ function bindArenaRow(root, onPick) {
 function levelRowHTML(cur) {
   return '<p class="tiny opt"><b>How smart?</b> ' + ['easy', 'medium', 'hard'].map((l) => '<button class="btn small' + (cur === l ? ' go' : ' ghost') + '" type="button" data-level="' + l + '">' + l.charAt(0).toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>';
 }
-function teamsRowHTML(on) {
-  return '<p class="tiny opt"><b>Teams</b> <button class="btn small' + (!on ? ' go' : ' ghost') + '" type="button" data-teams="0">Everyone for themselves</button> <button class="btn small' + (on ? ' go' : ' ghost') + '" type="button" data-teams="1">🔴 Red vs 🔵 Blue</button></p>';
+function teamsRowHTML(on, two) {   /* two: two people on this device can also fight together (2) */
+  return '<p class="tiny opt"><b>Teams</b> ' + [[0, 'Everyone for themselves']].concat(two ? [[2, '🤝 Together']] : [], [[1, '🔴 Red vs 🔵 Blue']]).map((q) => '<button class="btn small' + (Number(on) === q[0] ? ' go' : ' ghost') + '" type="button" data-teams="' + q[0] + '">' + q[1] + '</button>').join(' ') + '</p>';
 }
 function bindLevelTeams(root, onLevel, onTeams) {
   $$('[data-level]', root).forEach((b) => b.addEventListener('click', () => { SFX.click(); onLevel(b.dataset.level); $$('[data-level]', root).forEach((o) => { o.classList.toggle('go', o === b); o.classList.toggle('ghost', o !== b); }); }));
-  $$('[data-teams]', root).forEach((b) => b.addEventListener('click', () => { SFX.click(); onTeams(b.dataset.teams === '1'); $$('[data-teams]', root).forEach((o) => { o.classList.toggle('go', o === b); o.classList.toggle('ghost', o !== b); }); }));
+  $$('[data-teams]', root).forEach((b) => b.addEventListener('click', () => { SFX.click(); onTeams(b.dataset.teams === '1', Number(b.dataset.teams)); $$('[data-teams]', root).forEach((o) => { o.classList.toggle('go', o === b); o.classList.toggle('ghost', o !== b); }); }));
 }
+let lineAt = 0;   /* the place the five cards are for now */
 function smashPickScreen(mode) {
+  const two = mode === 'local', m = two ? 2 : 1; lineAt = 0;
   Music.play('title'); picksLoad();
   if (!arenaUnlocked(smashPicks.arena)) smashPicks.arena = newestArena();
-  const movesBtn = '<button class="btn small smmoves" type="button" id="smMoves">Moves</button>', movesName = () => { $('#smMoves').textContent = SMASH_CHARS[smashPicks.p1].name + "’s moves"; };
-  const cards = (sel, tag) => '<div class="pickgrid">' + SMASH_ORDER.map((w) => pickCard(w, sel, 'data-tag="' + tag + '"')).join('') + '</div>';
   showScreen(
-    scrHead('smBack', mode === 'local' ? 'Pick your fighters' : 'Pick a fighter', whereBtn('smWhere', 'a', smashPicks.arena) + '<button class="btn go hgo" id="smGo" type="button">FIGHT!</button>') + '<div class="pgpart">' +
-    (mode === 'local' ? '<p class="tiny opt"><b>Player 1</b> <span>arrows · . attack · / special · Right Shift shield</span> ' + movesBtn + '</p>' : '') + cards(smashPicks.p1, 'p1') +
-    (mode === 'local' ? '<p class="tiny opt"><b>Player 2</b> <span>A D W S · F attack · G special · H shield</span></p>' + cards(smashPicks.p2, 'p2')
-      : '<p class="tiny opt"><b>Computer players</b> <button class="btn ghost small" type="button" id="cpuLess" aria-label="Fewer">−</button> <b class="optn" id="cpuN">' + smashPicks.cpuN + '</b> <button class="btn ghost small" type="button" id="cpuMore" aria-label="More">+</button> ' + movesBtn + '</p>' +
-        levelRowHTML(smashPicks.level) + teamsRowHTML(smashPicks.teams)) +
-    itemsRowHTML() + speedRowHTML() + '</div>' +
+    scrHead('smBack', two ? 'Player 1' : 'Pick a fighter', whereBtn('smWhere', 'a', smashPicks.arena) + '<button class="btn go hgo" id="smGo" type="button">FIGHT!</button>') +
+    '<div class="pgpart brawlpick"><div class="lineup"><div class="places" id="smPlaces"></div><div class="linebtns"><button class="btn" id="smSurprise" type="button" title="Other rivals, whoever comes up">🎲 Surprise me</button><button class="btn sumbtn" id="smSum" type="button" title="The rules of this fight"></button></div></div>' +
+    '<div class="pickrow"><div class="pickgrid">' + SMASH_ORDER.map((w) => pickCard(w, '', '')).join('') + '</div><div class="pickside"><div class="pickinfo" id="smInfo"></div><button class="btn smmoves" type="button" id="smMoves">Moves</button><button class="btn smout" type="button" id="smOut">✕ Take out</button></div></div></div>' +
+    '<div class="pgnew keep smrules" id="smRules" data-title="The rules">' + levelRowHTML(smashPicks.level) + teamsRowHTML(lineOf(two).teams, two) + itemsRowHTML() + speedRowHTML() + '</div>' +
     arenaRowHTML(smashPicks.arena, true)
   );
-  $$('.pickbtn', el.screen).forEach((b) => b.addEventListener('click', () => {
-    SFX.click(); picksKeep(b.dataset.tag, b.dataset.who); movesName();
-    $$('.pickbtn[data-tag="' + b.dataset.tag + '"]', el.screen).forEach((o) => o.classList.toggle('on', o === b));
-  }));
+  const whoAt = () => (lineAt < m ? peopleOf(two)[lineAt] : lineOf(two).rivals[lineAt - m]);
+  const sum = () => { const q = lineOf(two); $('#smSum').innerHTML = uiImg('gear') + '<span>' + [q.rivals.length ? smashPicks.level.charAt(0).toUpperCase() + smashPicks.level.slice(1) : 'Rules', q.teams ? (q.teams === 2 ? 'Together' : 'Teams') : '', progress.smashItems === false ? 'No items' : 'Items', { relaxed: 'Relaxed', fast: 'Fast' }[smashSpeedPick()]].filter(Boolean).join(' · ') + '</span>'; };
+  /* the line itself, whose card shines, his words, and what can be done with this place */
+  const draw = (fresh) => {
+    const q = lineOf(two), t = q.teams, n = m + q.rivals.length, box = $('#smPlaces'), held = box.contains(document.activeElement), cpus = q.rivals.map((w, i) => i + m), mate = (at) => !!mateOf(q, at - m, two);
+    lineAt = clamp(lineAt, 0, n - 1);
+    const tile = (at) => { const w = at < m ? peopleOf(two)[at] : q.rivals[at - m], tag = at < m ? (two ? 'P' + (at + 1) : 'You') : t && (mate(at) || t === 1 && two) ? 'Helper' : 'Rival'; return '<button type="button" class="btn place' + (at < m ? ' me' : '') + (at === lineAt ? ' on' : '') + (fresh && at >= m ? ' fresh' : '') + '" data-place="' + at + '" aria-pressed="' + (at === lineAt) + '"><small>' + tag + '</small>' + gamePic(standPic(w), 1) + '<b>' + SMASH_CHARS[w].name + '</b></button>'; };
+    const add = (mine) => (n < SMASH_MAX ? '<button type="button" class="btn place add" data-add="' + mine + '" aria-label="One more ' + (mine ? 'helper' : t === 1 && two ? 'helper' : 'rival') + '">+</button>' : ''), vs = '<span class="vs" aria-hidden="true">VS</span>', side = (k, L) => '<span class="side s' + k + '" style="--k:' + (L.length + (n < SMASH_MAX ? 0.85 : 0)) + '" role="group" aria-label="' + TEAM_NAMES[k] + ' team">' + L.map(tile).join('') + add(k === 1 ? 1 : 0) + '</span>';
+    box.innerHTML = t ? side(1, [0].concat(two && t === 2 ? [1] : [], cpus.filter(mate))) + vs + side(2, (two && t === 1 ? [1] : []).concat(cpus.filter((c) => !mate(c)))) : tile(0) + vs + (two ? tile(1) : '') + cpus.map(tile).join('') + add(0);
+    box.classList.toggle('full', n > 3);
+    $$('[data-place]', box).forEach((b) => b.addEventListener('click', () => { SFX.click(); lineAt = Number(b.dataset.place); draw(); }));
+    $$('[data-add]', box).forEach((b) => b.addEventListener('click', () => {   /* somebody who is not in it yet, and his place is the one the cards are for */
+      SFX.click(); const mine = Number(b.dataset.add); if (t) q.mates = q.rivals.map((w, i) => mateOf(q, i, two)).concat(mine); q.rivals.push(newRivals(1, q.rivals.concat(peopleOf(two)))[0] || newRivals(1, q.rivals)[0]); lineAt = n; lineKeep(two); draw();
+    }));
+    const w = whoAt(), cpu = lineAt >= m, last = cpu && (!two || t === 2) && cpus.filter((c) => !t || !mate(c)).length < 2 && !(t && mate(lineAt));   /* (somebody has to be left to fight) */
+    if (held) { const b = $('[data-place="' + lineAt + '"]', box); if (b) b.focus({ preventScroll: true }); }
+    $$('.pickgrid .pickbtn', el.screen).forEach((o) => { o.classList.toggle('on', o.dataset.who === w); o.setAttribute('aria-pressed', String(o.dataset.who === w)); });
+    $('#smInfo').innerHTML = '<small><b>' + SMASH_CHARS[w].name + '</b> ' + SMASH_DESC[w] + '</small>' + pickSuper(w) + pickStars(w); $('#smMoves').textContent = SMASH_CHARS[w].name + '’s moves';
+    const out = $('#smOut'); out.classList.toggle('none', !cpu); out.disabled = !cpu || last; $('#smSurprise').hidden = !cpus.length; $('#smRules').classList.toggle('nocpu', !cpus.length);
+    headSay(cpu ? (t && (mate(lineAt) || t === 1 && two) ? 'Pick a helper' : 'Pick a rival') : two ? 'Player ' + (lineAt + 1) : 'Pick a fighter'); sum();
+  };
+  $$('.pickgrid .pickbtn', el.screen).forEach((b) => b.addEventListener('click', () => { SFX.click(); linePut(two, lineAt, b.dataset.who); draw(); }));
+  $('#smOut').addEventListener('click', () => { SFX.click(); const q = lineOf(two), i = lineAt - m; if (q.teams) q.mates = q.rivals.map((w, k) => mateOf(q, k, two)); q.rivals.splice(i, 1); q.mates.splice(i, 1); lineKeep(two); draw(); });
+  $('#smSurprise').addEventListener('click', () => {   /* as many as before, all of them new if there are enough others; the same ones at least in other places */
+    SFX.click(); const q = lineOf(two), had = q.rivals.join(), mix = (L) => L.map((w) => [Math.random(), w]).sort((a, b) => a[0] - b[0]).map((z) => z[1]), can = newRivals(9, peopleOf(two)), n = q.rivals.length;
+    for (let k = 0; k < 20; k++) { q.rivals = mix(can).slice(0, n); if (q.rivals.join() !== had && (can.length === n || q.rivals.some((w) => had.indexOf(w) < 0))) break; }
+    lineKeep(two); draw(true);
+  });
   bindArenaRow(el.screen, (i) => { picksKeep('arena', i); whereSet('smWhere', 'a', i); }); bindPartyRow('a'); partyFrom = '';
-  $('#smWhere').addEventListener('click', () => pageTo($('.arenarow', el.screen)));
-  bindItemsRow(el.screen); bindSpeedRow(el.screen);
-  bindLevelTeams(el.screen, (l) => picksKeep('level', l), (t) => picksKeep('teams', t));
-  $('#smMoves').addEventListener('click', () => { SFX.click(); movesWho = smashPicks.p1; menuShow(true, 'moves'); }); movesName();
-  const less = $('#cpuLess'), more = $('#cpuMore');
-  if (less) less.addEventListener('click', () => { picksKeep('cpuN', Math.max(1, smashPicks.cpuN - 1)); $('#cpuN').textContent = smashPicks.cpuN; SFX.click(); });
-  if (more) more.addEventListener('click', () => { picksKeep('cpuN', Math.min(SMASH_MAX - 1, smashPicks.cpuN + 1)); $('#cpuN').textContent = smashPicks.cpuN; SFX.click(); });
+  $('#smWhere').addEventListener('click', () => pageTo($('.arenarow', el.screen))); $('#smSum').addEventListener('click', () => pageTo($('#smRules')));
+  bindItemsRow(el.screen); bindSpeedRow(el.screen); $$('#itemsBtn,[data-speed]', el.screen).forEach((b) => b.addEventListener('click', sum));
+  bindLevelTeams(el.screen, (l) => { picksKeep('level', l); sum(); }, (t, k) => {
+    const q = lineOf(two); if (two) { q.teams = k; q.mates = []; } else { picksKeep('teams', t); if (t && q.rivals.length < 2) { q.rivals = q.rivals.concat(newRivals(1, q.rivals.concat(peopleOf(two)))); q.mates = [0, 1]; } }   /* (alone against one there is no team: a helper comes along) */
+    lineKeep(two); draw();
+  });
+  $('#smMoves').addEventListener('click', () => { SFX.click(); movesWho = whoAt(); menuShow(true, 'moves'); });
   $('#smBack').addEventListener('click', () => { SFX.click(); smashMenu(); });
   $('#smGo').addEventListener('click', () => {
     AudioSys.init(); SFX.click(); progress.smashLast = { arena: smashPicks.arena }; save();
-    if (mode === 'local') playSmash({ players: [{ who: smashPicks.p1, look: lookFor(smashPicks.p1) }, { who: smashPicks.p2, look: lookFor(smashPicks.p2) }], local2: true, arena: smashPicks.arena, items: progress.smashItems !== false, speed: smashSpeedPick() });
-    else {
-      const players = [{ who: smashPicks.p1, look: lookFor(smashPicks.p1) }];
-      const pool = SMASH_ORDER.filter((w) => w !== smashPicks.p1);
-      for (let k = 0; k < smashPicks.cpuN; k++) players.push({ who: pool[k % pool.length], cpu: true });
-      playSmash({ players: players, arena: smashPicks.arena, items: progress.smashItems !== false, level: smashPicks.level, teams: smashPicks.teams, speed: smashSpeedPick() });
-    }
+    playSmash({ players: linePlayers(two), local2: two, arena: smashPicks.arena, items: progress.smashItems !== false, level: smashPicks.level, teams: !!lineOf(two).teams, speed: smashSpeedPick() });
   });
+  draw();
 }
 function playSmash(opts) {
   AudioSys.init();
@@ -45815,17 +45929,34 @@ function smashRematch() {
   if (S.online) return;
   playSmash(smashAgainOpts(S));
 }
+/* THE END OF A FIGHT (2026-12-25, the review: a stiff winner over a list): on the stage where it was, whoever won jumps for joy in the middle and the others clap; with a draw everybody claps */
+Object.assign(POSES, { clap_a: [0, 0, [2, -10], [-1, -10], [3, 0], [-3, 0]], clap_b: [0, 1, [8, -12], [-7, -12], [3, 0], [-3, 0]] });
+function overStage(S) {
+  const c = $('#smStage'); if (!c) return; const x = c.getContext('2d'), W = c.width, H = c.height, bg = document.createElement('canvas'), won = (f) => (S.winTeam ? f.team === S.winTeam : f.slot === S.winner), us = S.fighters.filter(won), them = S.fighters.filter((f) => !won(f)), half = Math.floor(them.length / 2);
+  bg.width = W; bg.height = H; stagePic(bg, S.arena); const row = them.slice(half).concat(us, them.slice(0, half)), z = (f) => (!won(f) ? 4 : us.length > 1 ? 5 : 6), wide = row.map((f) => z(f) * 20), all = wide.reduce((a, b) => a + b, 0), k = Math.min(1, (W - 16) / all);
+  const pics = row.map((f) => { const im = fighterImage({ who: f.who, look: f.look, vx: 0, vy: 0, anim: 0, onGround: true }); return (won(f) ? ['cheer_a', 'cheer_b'] : ['clap_a', 'clap_b']).map((q) => outlined(poseImage(f.who, im, q))); });
+  const floor = H - 1.35 * T * Math.max(W / 432, H / 236) + 3; let n = 0;
+  const step = () => {
+    x.imageSmoothingEnabled = false; x.drawImage(bg, 0, 0); x.fillStyle = 'rgba(15,17,40,.28)'; x.fillRect(0, 0, W, H);
+    for (const top of [false, true]) { let at = (W - all * k) / 2; row.forEach((f, i) => {   /* (the winner in front of the others) */
+      const m = at + wide[i] * k / 2; at += wide[i] * k; if (won(f) !== top) return; const q = Math.floor(n / (top ? 2 : 1) + i) % 2, im = pics[i][q], s = Math.max(2, Math.floor(z(f) * k)), up = top && !q ? 10 : 0;
+      x.fillStyle = 'rgba(10,8,24,.4)'; x.fillRect(m - 9 * s, floor - 2, 18 * s, 5); x.drawImage(im, Math.round(m - im.width * s / 2), Math.round(floor - (im.height - 1 - POSE_B) * s - up), im.width * s, im.height * s);
+    }); }
+    n++; if (c.isConnected && !reduced) setTimeout(step, 190);
+  };
+  step();
+}
 function smashResults() {
   const S = smash;
   if (!S) return;
   const win = S.winner >= 0 ? S.fighters[S.winner] : null;
   /* hearts left first; of those who are out, whoever lasted longer comes higher */
   const order = S.fighters.slice().sort((a, b) => (b.stocks - a.stocks) || (a.out && b.out ? (b.outAt || 0) - (a.outAt || 0) : a.dmg - b.dmg));
-  const rows = (mine) => order.map((f, i) => [S.winTeam || !win ? '' : ['🥇', '🥈', '🥉', '4th', '5th'][i], escAttr(f.name), f.team ? TEAM_COLORS[f.team] : SMASH_CHARS[f.who].color,
+  const rows = (mine) => order.map((f, i) => [S.winTeam || !win ? '' : ['🥇', '🥈', '🥉', '4th', '5th'][i], escAttr((S.local2 && !f.cpu ? 'P' + (f.slot + 1) + ' ' : '') + f.name), f.team ? TEAM_COLORS[f.team] : SMASH_CHARS[f.who].color,
     (f.team ? TEAM_NAMES[f.team] + ' · ' : '') + f.kos + ' KO' + (f.kos === 1 ? '' : 's') + ' · fell ' + f.falls + 'x', f.out ? 'out' : f.stocks + ' ❤', f === mine]);
   const online = S.online;
   /* candles for the fight, like a Kart race: 5 for playing, 3 per knockout and a bonus for your place (this device's own player) */
-  const mine = S.fighters.find((f) => (online ? f.slot === online.me : !f.cpu));
+  const mine = S.local2 ? order.find((f) => !f.cpu) : S.fighters.find((f) => (online ? f.slot === online.me : !f.cpu));   /* two players here have one purse: the better of the two */
   const place = mine ? (S.winTeam ? (mine.team === S.winTeam ? 0 : 1) : order.indexOf(mine)) : -1, kos = mine ? mine.kos || 0 : 0, bonus = [15, 10, 6, 3, 1][place] || 0;
   const earned = mine ? 5 + 3 * kos + bonus : 0;
   if (earned) { progress.wallet = (progress.wallet || 0) + earned; save(); }
@@ -45834,7 +45965,7 @@ function smashResults() {
   Music.play('title');
   const head = S.winTeam ? TEAM_NAMES[S.winTeam] + ' team wins!' : (win ? escAttr(win.name) + ' wins!' : 'Draw!');
   showScreen(
-    partyOver('Family Brawl · fight over', head, win ? imgOf(fighterImage(Object.assign({}, win, { vx: 0, onGround: true, anim: 0 })), 6) : '', rows(mine),
+    partyOver('Family Brawl · fight over', head, '<canvas id="smStage" width="480" height="224" aria-hidden="true"></canvas>', rows(mine),
       mine ? '<p class="wrapnote" id="smEarned"><b><i class="candle-ico"></i>+' + earned + ' candles</b> for the Party Shop<small>5 for playing' + (kos ? ' + ' + 3 * kos + ' for ' + kos + ' knockout' + (kos === 1 ? '' : 's') : '') +
         ' + ' + bonus + ' for ' + (place === 0 ? 'winning' : ['', '2nd', '3rd', '4th', '5th'][place] + ' place') + '</small></p>' : '') +
     '<div class="btnrow">' +
@@ -45842,6 +45973,7 @@ function smashResults() {
     (online ? '<button class="btn" id="smLobby" type="button">Back to the room</button>' : '<button class="btn" id="smPick" type="button">Change fighters</button>') + (own ? '<button class="btn" id="smBuild" type="button">🔨 Change the stage</button>' : '') +
     '<button class="btn ghost" id="smLeave" type="button">Leave</button></div>'
   );
+  overStage(S);
   if (S.winTeam ? mine && mine.team === S.winTeam : win && (online ? online.me === win.slot : !win.cpu)) confetti();   /* (only when he won, or his team did) */
   const again = $('#smAgain'); if (again) again.addEventListener('click', () => { SFX.click(); if (online) netStartFight(); else playSmash(smashAgainOpts(lastSmash)); });
   const lob = $('#smLobby'); if (lob) lob.addEventListener('click', () => { SFX.click(); smashLobbyScreen(); });
@@ -46012,7 +46144,7 @@ function netStartFight() {
   if (NET.role !== 'host' || !NET.send) return;
   const peers = netPeerList().filter((id) => NET.peers[id].who);
   const players = [{ who: NET.myWho, peer: NET.selfId, look: lookFor(NET.myWho) }].concat(peers.map((id) => ({ who: NET.peers[id].who, peer: id, look: NET.peers[id].look || null }))).slice(0, SMASH_MAX);
-  const pool = SMASH_ORDER.filter((w) => !players.some((p) => p.who === w)).concat(SMASH_ORDER);
+  const pool = newRivals(9, players.map((p) => p.who)).concat(SMASH_ORDER);
   for (let k = 0; k < (NET.cpuN || 0) && players.length < SMASH_MAX; k++) players.push({ who: pool[k % pool.length], cpu: true, name: SMASH_CHARS[pool[k % pool.length]].name + ' 🤖' });
   if (players.length < 2) { toast('Need at least 2 players in the room (people or computers).', 1800); return; }
   if (!arenaUnlocked(NET.arena)) NET.arena = newestArena();
@@ -50654,6 +50786,8 @@ window.__k11 = window.__k11DevOnly() ? {
     tweak: (slot, o) => { const f = smash && smash.fighters[slot]; if (f) Object.assign(f, o); return !!f; },
     set: (o) => { if (smash) Object.assign(smash, o); return !!smash; },
     setInput: (slot, o) => { const f = smash && smash.fighters[slot]; if (!f) return false; Object.assign(f.input, o); return true; },
+    faces: () => (smash ? smash.fighters.map((f) => f.face) : []),
+    names: (who) => Object.fromEntries(Object.keys(MOVES).map((id) => [id, atkOf(who, id).txt])),   /* what his attacks are called in the fight */
     cpu: (slot, on) => { const f = smash && smash.fighters[slot]; if (f) f.cpu = !!on; return !!f; },
     autopilot: (on) => { window.__smashAuto = !!on; if (!on) Object.assign(input, { left: false, right: false, up: false, down: false, jump: false, atk: false, shield: false }); },   /* off: let go of the buttons it was holding */
     net: () => ({ status: NET.status, mode: NET.mode, code: NET.code, role: NET.role, peers: Object.keys(NET.peers).map((id) => Object.assign({ id: id }, NET.peers[id])), selfId: NET.selfId, error: NET.error, ping: NET.ping, lib: !!NET.lib,
