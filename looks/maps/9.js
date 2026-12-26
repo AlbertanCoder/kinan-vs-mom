@@ -24,8 +24,8 @@
   /* ---------- Mount Royal: four thick sheets of paper, green at the foot, orange on top ---------- */
   const blob = (X, Y, a, b, s, k) => { const p = []; for (let i = 0; i < 64; i++) { const u = i / 64 * Math.PI * 2, r = 1 + Math.sin(u * 3 + s) * 0.05 + Math.sin(u * 5 + s * 2) * 0.034 + Math.sin(u * 11 + s) * 0.012; p.push([X + Math.cos(u) * a * r, Y + Math.sin(u) * b * r + (k || 0)]); } return p; };
   const sheet = (X, Y, a, b, s, q, deep) => { G2((G) => { G.globalAlpha = 0.09; for (let k = 1; k < 6; k++) cut('#08082a', blob(X - k * 2, Y + deep + k * 0.7, a, b, s), 0); }); for (let k = deep; k > 0; k--) cut(k === deep ? O : k > deep - 2 ? dim(q[2], 0.42) : dim(q[2], 0.2), blob(X, Y, a, b, s, k), 0); cut(crayon(q), blob(X, Y, a, b, s)); line(lit(q[1], 0.3), blob(X, Y + 1, a - 1, b - 1, s).slice(34, 63), 1); };
-  prop('m9_hill', () => {
-    sheet(338, 208, 142, 92, 1.2, ['#3a7a52', '#4f9460', '#2c6448'], 7); sheet(342, 194, 110, 66, 2.6, ['#7a8a42', '#97a44e', '#5f7038'], 6); sheet(348, 178, 80, 45, 4.1, ['#b88a3a', '#d4a64a', '#956c32'], 6); sheet(346, 158, 50, 25, 0.4, ['#c4703a', '#de8c4a', '#a0562f'], 5);
+  prop('m9_hill', function* () {
+    sheet(338, 208, 142, 92, 1.2, ['#3a7a52', '#4f9460', '#2c6448'], 7); yield; sheet(342, 194, 110, 66, 2.6, ['#7a8a42', '#97a44e', '#5f7038'], 6); yield; sheet(348, 178, 80, 45, 4.1, ['#b88a3a', '#d4a64a', '#956c32'], 6); yield; sheet(346, 158, 50, 25, 0.4, ['#c4703a', '#de8c4a', '#a0562f'], 5);
     /* the winding path up, and the terrace of the lookout */
     line(O, [[262, 268], [300, 250], [286, 226], [318, 212], [306, 196], [330, 184]], 5); line('#d8b886', [[262, 268], [300, 250], [286, 226], [318, 212], [306, 196], [330, 184]], 3);
     pond(250, 224, 23, 10, 'teal');

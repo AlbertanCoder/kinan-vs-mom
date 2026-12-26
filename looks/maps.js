@@ -96,17 +96,18 @@
   const NEW = new Set(), tint = (name) => { tinting = name !== null && !NEW.has(name) && !/^m\d*_/.test(name); };
 
   /* ================= SEA AND LAND ================= */
-  function far(m, W, H, to) {   /* how many pixels (x 3) to the nearest place where the mask is "to" */
+  /* everything with a star stops now and then (yield), so that a map can be painted a few milliseconds at a time: map/engine.js, step() */
+  function* far(m, W, H, to) {   /* how many pixels (x 3) to the nearest place where the mask is "to" */
     const d = new Uint16Array(W * H), big = 900; for (let i = 0; i < d.length; i++) d[i] = m[i] === to ? 0 : big;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; let v = d[i]; if (!v) continue; if (x) v = Math.min(v, d[i - 1] + 3); if (y) { v = Math.min(v, d[i - W] + 3); if (x) v = Math.min(v, d[i - W - 1] + 4); if (x < W - 1) v = Math.min(v, d[i - W + 1] + 4); } d[i] = v; }
-    for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const i = y * W + x; let v = d[i]; if (!v) continue; if (x < W - 1) v = Math.min(v, d[i + 1] + 3); if (y < H - 1) { v = Math.min(v, d[i + W] + 3); if (x) v = Math.min(v, d[i + W - 1] + 4); if (x < W - 1) v = Math.min(v, d[i + W + 1] + 4); } d[i] = v; }
+    for (let y = 0; y < H; y++) { if (!(y & 3)) yield; for (let x = 0; x < W; x++) { const i = y * W + x; let v = d[i]; if (!v) continue; if (x) v = Math.min(v, d[i - 1] + 3); if (y) { v = Math.min(v, d[i - W] + 3); if (x) v = Math.min(v, d[i - W - 1] + 4); if (x < W - 1) v = Math.min(v, d[i - W + 1] + 4); } d[i] = v; } }
+    for (let y = H - 1; y >= 0; y--) { if (!(y & 3)) yield; for (let x = W - 1; x >= 0; x--) { const i = y * W + x; let v = d[i]; if (!v) continue; if (x < W - 1) v = Math.min(v, d[i + 1] + 3); if (y < H - 1) { v = Math.min(v, d[i + W] + 3); if (x) v = Math.min(v, d[i + W - 1] + 4); if (x < W - 1) v = Math.min(v, d[i + W + 1] + 4); } d[i] = v; } }
     return d;
   }
-  function soft(out, W, H) {   /* the distance to the beach, rounded off: worked out on a quarter of the dots, drawn out again */
+  function* soft(out, W, H) {   /* the distance to the beach, rounded off: worked out on a quarter of the dots, drawn out again */
     const w = W >> 1, h = H >> 1, a = new Float32Array(w * h), t = new Float32Array(w * h), R = 6; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) a[y * w + x] = out[y * 2 * W + x * 2] / 3;
     for (let k = 0; k < 2; k++) {
-      for (let y = 0; y < h; y++) { let q = 0, n = 0; for (let x = -R; x < w; x++) { if (x + R < w) { q += a[y * w + x + R]; n++; } if (x - R - 1 >= 0) { q -= a[y * w + x - R - 1]; n--; } if (x >= 0) t[y * w + x] = q / n; } }
-      const q = new Float64Array(w); let n = 0; for (let y = -R; y < h; y++) { if (y + R < h) { n++; for (let x = 0, o = (y + R) * w; x < w; x++) q[x] += t[o + x]; } if (y - R - 1 >= 0) { n--; for (let x = 0, o = (y - R - 1) * w; x < w; x++) q[x] -= t[o + x]; } if (y >= 0) for (let x = 0, o = y * w; x < w; x++) a[o + x] = q[x] / n; }
+      yield; for (let y = 0; y < h; y++) { let q = 0, n = 0; for (let x = -R; x < w; x++) { if (x + R < w) { q += a[y * w + x + R]; n++; } if (x - R - 1 >= 0) { q -= a[y * w + x - R - 1]; n--; } if (x >= 0) t[y * w + x] = q / n; } }
+      yield; const q = new Float64Array(w); let n = 0; for (let y = -R; y < h; y++) { if (y + R < h) { n++; for (let x = 0, o = (y + R) * w; x < w; x++) q[x] += t[o + x]; } if (y - R - 1 >= 0) { n--; for (let x = 0, o = (y - R - 1) * w; x < w; x++) q[x] -= t[o + x]; } if (y >= 0) for (let x = 0, o = y * w; x < w; x++) a[o + x] = q[x] / n; }
     }
     return (x, y) => a[Math.min(h - 1, y >> 1) * w + Math.min(w - 1, x >> 1)];
   }
@@ -117,25 +118,27 @@
     const f = GROUND[z]; let s = [0, 0, 0], n = 0; for (let i = 0; i < 60; i++) { let v; try { v = rgb(tone(f(Math.floor(hash(i, 1) * 900), Math.floor(hash(i, 2) * 500)))); } catch (e) { continue; } s = s.map((a, k) => a + v[k]); n++; } const m = hex(s.map((a) => a / (n || 1))), p = [m, lit(m, 0.2), dim(m, 0.22), dim(m, 0.5)];
     return { q: p, own: f, flat: true, L: [[p[0], p[1], p[2], lit(p[1], 0.34), dim(p[2], 0.16), mix(p[3], O, 0.45), m].map(pack)] };
   }
-  const OWN = {}, own3 = (c) => OWN[c] || (OWN[c] = [pack(tone(c)), pack(lit(tone(c), 0.1)), pack(dim(tone(c), 0.1)), pack(dim(tone(c), 0.34))]);
+  let OWN = {}; const own3 = (c) => OWN[c] || (OWN[c] = [pack(tone(c)), pack(lit(tone(c), 0.1)), pack(dim(tone(c), 0.1)), pack(dim(tone(c), 0.34))]);
   let surf = null, bulbs = null, WN = 0;
-  function ground(w, D) {
-    const [sea, mul] = mood(w); MUL = mul; TONE = {}; for (const k in OWN) delete OWN[k]; tinting = false; WN = w.key || w.n; w.smokes = []; w.sea = sea;
-    const W = w.WW, H = w.WH, N = W * H, M = w.M, m = new Uint8Array(N), P32 = new Uint32Array(D.buffer); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) m[y * W + x] = M(x, y) ? 1 : 0;
-    const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? (w.coast ? 0 : m[clamp(y, 0, H - 1) * W + clamp(x, 0, W - 1)]) : m[y * W + x]), out = far(m, W, H, 1), ins = far(m, W, H, 0), so = soft(out, W, H), space = sea === 'space';
+  /* the brushes of one painting job: engine.js puts a job's own in (and gets the others back) before it goes on with it, and takes them out again after */
+  function swap(s) { const old = [MUL, TONE, tinting, OWN, surf, bulbs, WN, SMOKE, GROUNDS, sheet]; [MUL, TONE, tinting, OWN, surf, bulbs, WN, SMOKE, GROUNDS, sheet] = s || [MUL, {}, false, {}, null, null, 0, [], 'grass', null]; return old; }
+  function* ground(w, D) {
+    const [sea, mul] = mood(w); MUL = mul; TONE = {}; OWN = {}; w.tones = [MUL, TONE]; tinting = false; WN = w.key || w.n; w.smokes = []; w.sea = sea;
+    const W = w.WW, H = w.WH, N = W * H, M = w.M, m = new Uint8Array(N), P32 = new Uint32Array(D.buffer); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) m[y * W + x] = M(x, y) ? 1 : 0; yield;
+    const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? (w.coast ? 0 : m[clamp(y, 0, H - 1) * W + clamp(x, 0, W - 1)]) : m[y * W + x]), out = yield* far(m, W, H, 1), ins = yield* far(m, W, H, 0), so = yield* soft(out, W, H), space = sea === 'space';
     /* which paper lies where: the first zone in a world's list is the top sheet. No ruler-straight borders between fields and woods */
     const names = [w.ground], idx = { [w.ground]: 0 }; for (const z of (w.zones || []).slice().reverse()) if (idx[z.k] === undefined) { idx[z.k] = names.length; names.push(z.k); }
-    const Z0 = new Uint8Array(N), Z = new Uint8Array(N); for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (m[i]) { const z = w.zone(x, y); if (idx[z] === undefined) { idx[z] = names.length; names.push(z); } Z0[i] = idx[z]; }
-    const C = names.map(crayons), free = names.map((z) => !!LAND[z] && z !== 'paved'), JX = hills(W, H, (X, Y) => (nz(X, Y + 300, 19) - 0.5) * 26), JY = hills(W, H, (X, Y) => (nz(X + 700, Y, 19) - 0.5) * 26);
-    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { if (!m[i]) continue; let z = Z0[i]; if (free[z]) { const j = clamp(Math.round(y + JY(x, y)), 0, H - 1) * W + clamp(Math.round(x + JX(x, y)), 0, W - 1); if (m[j] && free[Z0[j]]) z = Z0[j]; } Z[i] = z; }
-    const HN = hills(W, H, (X, Y) => nz(X, Y * 1.3, 104) * 0.86 + nz(X + 400, Y + 90, 38) * 0.14), lv = (x, y) => { const n = HN(x, y); return n < 0.3 ? 0 : n < 0.52 ? 1 : n < 0.72 ? 2 : 3; }, LV = new Uint8Array(N); for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (m[i] && !C[Z[i]].flat) LV[i] = lv(x, y);
+    const Z0 = new Uint8Array(N), Z = new Uint8Array(N); for (let y = 0, i = 0; y < H; y++) { if (!(y & 1)) yield; for (let x = 0; x < W; x++, i++) if (m[i]) { const z = w.zone(x, y); if (idx[z] === undefined) { idx[z] = names.length; names.push(z); } Z0[i] = idx[z]; } }
+    const C = names.map(crayons), free = names.map((z) => !!LAND[z] && z !== 'paved'), JX = hills(W, H, (X, Y) => (nz(X, Y + 300, 19) - 0.5) * 26); yield; const JY = hills(W, H, (X, Y) => (nz(X + 700, Y, 19) - 0.5) * 26);
+    for (let y = 0, i = 0; y < H; y++) { if (!(y & 1)) yield; for (let x = 0; x < W; x++, i++) { if (!m[i]) continue; let z = Z0[i]; if (free[z]) { const j = clamp(Math.round(y + JY(x, y)), 0, H - 1) * W + clamp(Math.round(x + JX(x, y)), 0, W - 1); if (m[j] && free[Z0[j]]) z = Z0[j]; } Z[i] = z; } }
+    yield; const HN = hills(W, H, (X, Y) => nz(X, Y * 1.3, 104) * 0.86 + nz(X + 400, Y + 90, 38) * 0.14), lv = (x, y) => { const n = HN(x, y); return n < 0.3 ? 0 : n < 0.52 ? 1 : n < 0.72 ? 2 : 3; }, LV = new Uint8Array(N); for (let y = 0, i = 0; y < H; y++) { if (!(y & 1)) yield; for (let x = 0; x < W; x++, i++) if (m[i] && !C[Z[i]].flat) LV[i] = lv(x, y); } yield;
     /* how high the bank over this water is: a pond or a canal gets a low one, or there would be no water left to see */
-    const CH = new Uint8Array(N); for (let x = 0; x < W; x++) for (let y = 0; y < H;) { if (m[y * W + x]) { y++; continue; } let e = y; while (e < H && !m[e * W + x]) e++; const c = y === 0 || e === H || (w.low && e - y > 40) ? w.low || CL : Math.min(w.low || CL, Math.max(2, Math.round((e - y) * 0.32))); for (let q = y; q < e; q++) CH[q * W + x] = c; y = e; }
+    const CH = new Uint8Array(N); for (let x = 0; x < W; x++) for (let y = 0; y < H;) { if (m[y * W + x]) { y++; continue; } let e = y; while (e < H && !m[e * W + x]) e++; const c = y === 0 || e === H || (w.low && e - y > 40) ? w.low || CL : Math.min(w.low || CL, Math.max(2, Math.round((e - y) * 0.32))); for (let q = y; q < e; q++) CH[q * W + x] = c; y = e; } yield;
     const oo = pack(O), S = SEA[sea], sTop = S.map(pack), sSh = S.map((c) => pack(dim(c, 0.38))), sEd = S.map((c) => pack(mix(c, space ? '#e0b8ff' : '#bfe6ff', 0.34))), sWv = S.map((c) => pack(mix(c, space ? '#c09cf0' : '#86b8ea', 0.2))), sLt = S.map((c) => pack(mix(c, '#ffffff', 0.06))), sDk = S.map((c) => pack(dim(c, 0.2)));
-    const B = new Uint8Array(N); for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (!m[i]) { const d = so(x, y) + Math.sin(x / 19 + y / 27) * 3 + Math.sin(x / 7 - y / 11) * 1.4 - 3; B[i] = w.deep ? (d < 8 ? 0 : !w.deep(x, y) ? (d < 34 ? 1 : 2) : d < 34 ? 3 : d < 70 ? 4 : 5) : d < 8 ? 0 : d < 17 ? 1 : d < 31 ? 2 : d < 50 ? 3 : d < 76 ? 4 : 5; }
+    const B = new Uint8Array(N); for (let y = 0, i = 0; y < H; y++) { if (!(y & 1)) yield; for (let x = 0; x < W; x++, i++) if (!m[i]) { const d = so(x, y) + Math.sin(x / 19 + y / 27) * 3 + Math.sin(x / 7 - y / 11) * 1.4 - 3; B[i] = w.deep ? (d < 8 ? 0 : !w.deep(x, y) ? (d < 34 ? 1 : 2) : d < 34 ? 3 : d < 70 ? 4 : 5) : d < 8 ? 0 : d < 17 ? 1 : d < 31 ? 2 : d < 50 ? 3 : d < 76 ? 4 : 5; } }
     const cl = names.map((z, i) => { const q = C[i].q, L = [oo]; for (let k = 1; k <= CL; k++) L.push(pack(k <= 1 ? O : k <= 5 ? (k === 2 ? mix(q[2], '#ffffff', 0.12) : q[2]) : k === 6 ? O : k <= 10 ? (k === 7 ? mix(q[3], '#ffffff', 0.1) : q[3]) : k === 11 ? O : mix(q[3], '#0b0f34', 0.55))); return L; }), clSp = names.map((z, i) => pack(mix(C[i].q[2], C[i].q[0], 0.5)));
     const SX = new Float32Array(W), SY = new Float32Array(H); for (let x = 0; x < W; x++) SX[x] = Math.sin(x / 23) * 4; for (let y = 0; y < H; y++) SY[y] = Math.sin(y / 17) * 3;
-    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
+    for (let y = 0, i = 0; y < H; y++) { yield; for (let x = 0; x < W; x++, i++) {
       const n = hash(x, y), n2 = hash(x >> 1, y);
       if (m[i]) {
         const z = Z[i], c = C[z], e = ins[i] / 3, l = LV[i], L = c.L[c.L.length > 1 ? l : 0];
@@ -162,13 +165,13 @@
       if ((a1 < b && !m[i - W * 2]) || (a2 < b && !m[i - 2])) P32[i] = sSh[b]; else if ((y < H - 1 && !m[i + W] && B[i + W] > b) || (x < W - 1 && !m[i + 1] && B[i + 1] > b)) P32[i] = sEd[b];
       else if (space) { const s = hash(x >> 1, y >> 1); P32[i] = s > 0.9985 ? 0xffffffff : n > 0.9975 ? 0xffff8c9a : n > 0.93 ? sLt[b] : sTop[b]; }
       else { const u = (y + Math.sin(x / 29 + b) * 4 + Math.sin(x / 9) * 1.3 + 600) % 11; P32[i] = u < 1.2 && n2 > 0.36 ? sWv[b] : n > 0.93 ? sLt[b] : n < 0.06 ? sDk[b] : sTop[b]; }
-    }
+    } }
     /* the surf: three pictures of a broken white line round every beach */
     if (!space) {
-      const q = [0, 1, 2].map(() => canvas(W, H)), J = q.map((e) => e.createImageData(W, H)), J32 = J.map((e) => new Uint32Array(e.data.buffer)), solid = (x, y) => { for (let k = 0, h = CH[y * W + x]; k <= h; k++) if (at(x, y - k)) return true; return false; }, c1 = (190 << 24 | 255 << 16 | 240 << 8 | 214) >>> 0, c2 = (110 << 24 | 255 << 16 | 240 << 8 | 214) >>> 0;
-      const Q = new Uint8Array(N); for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) Q[i] = m[i] ? 1 : out[i] < 60 && solid(x, y) ? 1 : 0;
-      for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) { const i = y * W + x; if (Q[i] || out[i] > 60) continue; const r = Q[i - W] || Q[i - 1] || Q[i + 1] || Q[i + W] ? 1 : Q[i - 2 * W] || Q[i - 2] || Q[i + 2] || Q[i + 2 * W] ? 2 : Q[i - 3 * W] || Q[i - 3] || Q[i + 3] || Q[i + 3 * W] ? 3 : 0; if (!r || r === 2) continue; const s = x * 0.8 + y * 1.3 + Math.sin(x / 9) * 3; for (let k = 0; k < 3; k++) { const u = (s + k * 6 + 18) % 18; if (r === 1 ? u < 11 : u > 8 && u < 13) J32[k][i] = r === 1 ? c1 : c2; } }
-      q.forEach((e, k) => e.putImageData(J[k], 0, 0)); surf = q.map((e) => e.canvas);
+      yield; const q = [0, 1, 2].map(() => canvas(W, H)), J = q.map((e) => e.createImageData(W, H)), J32 = J.map((e) => new Uint32Array(e.data.buffer)), solid = (x, y) => { for (let k = 0, h = CH[y * W + x]; k <= h; k++) if (at(x, y - k)) return true; return false; }, c1 = (190 << 24 | 255 << 16 | 240 << 8 | 214) >>> 0, c2 = (110 << 24 | 255 << 16 | 240 << 8 | 214) >>> 0;
+      const Q = new Uint8Array(N); for (let y = 0, i = 0; y < H; y++) { if (!(y & 1)) yield; for (let x = 0; x < W; x++, i++) Q[i] = m[i] ? 1 : out[i] < 60 && solid(x, y) ? 1 : 0; }
+      for (let y = 3; y < H - 3; y++) { if (!(y & 1)) yield; for (let x = 3; x < W - 3; x++) { const i = y * W + x; if (Q[i] || out[i] > 60) continue; const r = Q[i - W] || Q[i - 1] || Q[i + 1] || Q[i + W] ? 1 : Q[i - 2 * W] || Q[i - 2] || Q[i + 2] || Q[i + 2 * W] ? 2 : Q[i - 3 * W] || Q[i - 3] || Q[i + 3] || Q[i + 3 * W] ? 3 : 0; if (!r || r === 2) continue; const s = x * 0.8 + y * 1.3 + Math.sin(x / 9) * 3; for (let k = 0; k < 3; k++) { const u = (s + k * 6 + 18) % 18; if (r === 1 ? u < 11 : u > 8 && u < 13) J32[k][i] = r === 1 ? c1 : c2; } } }
+      for (let k = 0; k < 3; k++) { yield; q[k].putImageData(J[k], 0, 0); } surf = q.map((e) => e.canvas);
     } else surf = null;
     w.paper = { m, ins, Z, names, W, H };
   }
@@ -185,11 +188,11 @@
   }
 
   /* ================= ROADS AND THE TRAIL ================= */
-  const brush = (pts, c, r, M) => { let lx = 1e9, ly = 0; for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [d, e] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(d - a, e - b))); for (let k = 0; k <= n; k++) { const X = Math.round(a + (d - a) * k / n), Y = Math.round(b + (e - b) * k / n); if (X === lx && Y === ly) continue; lx = X; ly = Y; if (M && !M(X, Y)) continue; for (let v = -r; v <= r; v++) { const h = Math.floor(Math.sqrt(r * r + r - v * v)); px(c, X - h, Y + v, h * 2 + 1, 1); } } } };
-  function roads(w, G, dense) {
+  const brush = (pts, c, r, M) => { const G = g(), hw = []; for (let v = -r; v <= r; v++) hw.push(Math.floor(Math.sqrt(r * r + r - v * v))); G.fillStyle = c; let lx = 1e9, ly = 0; for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [d, e] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(d - a, e - b))); for (let k = 0; k <= n; k++) { const X = Math.round(a + (d - a) * k / n), Y = Math.round(b + (e - b) * k / n); if (X === lx && Y === ly) continue; lx = X; ly = Y; if (M && !M(X, Y)) continue; for (let v = -r; v <= r; v++) { const h = hw[v + r]; G.fillRect(X - h, Y + v, h * 2 + 1, 1); } } } };
+  function* roads(w, G, dense) {
     litter(w, []);   /* first of all: whatever is painted next lies over it (no tuft of grass in a river, a pond or on a road) */
-    for (const p of (w.under || [])) { tint(p[0]); K.P[p[0]](...p.slice(1)); } tint(null); const M = w.M; const R = (w.roads || []);
-    for (const [c, r, dy] of [['rgba(8,8,36,.05)', 7, 3], [O, 6, 0], ['#a29fc4', 5, 0], ['#4b4b74', 4, 0]]) for (const q of R) brush(c[0] === 'r' ? q.map(([a, b]) => [a - 1, b + dy]) : q, c, r, M);
+    for (const p of (w.under || [])) { yield; tint(p[0]); const r = K.P[p[0]](...p.slice(1)); if (r && r.next) yield* r; } tint(null); yield; const M = w.M; const R = (w.roads || []);
+    for (const [c, r, dy] of [['rgba(8,8,36,.05)', 7, 3], [O, 6, 0], ['#a29fc4', 5, 0], ['#4b4b74', 4, 0]]) for (const q of R) { yield; brush(c[0] === 'r' ? q.map(([a, b]) => [a - 1, b + dy]) : q, c, r, M); }
     for (const q of R) dense(q, 1).forEach(([X, Y], i) => { if (!M(X, Y)) return; if (i % 13 < 6) px('#ffdf94', X, Y, 1, 1); if (hash(i, 31) > 0.94) px('#5e5e8a', X - 3 + Math.floor(hash(i, 5) * 6), Y - 3 + Math.floor(hash(i, 6) * 6), 2, 1); });
   }
   const TRAIL = { tan: ['#a8763e', '#f0c878', '#ffe9b8'], gravel: ['#7c7088', '#cfc6d2', '#f2ecf0'], sand: ['#a8763e', '#f4d69c', '#fff0cc'], snow: ['#7a8cc4', '#e4ecff', '#ffffff'], brick: ['#b8862a', '#f6c445', '#ffe58a'], metal: ['#5c6488', '#c4cce0', '#f0f4ff'], candy: ['#b04a6a', '#ffd6de', '#ffffff'] };
@@ -241,11 +244,12 @@
     const marks = (w.props || []).concat(w.overProps || []).filter((p) => typeof p[1] === 'number' && !TALL.test(p[0]) && !/flower|litter|bush/.test(p[0])).map((p) => p[0] === 'label' ? [p[1], p[2], String(p[3]).length * 3 + 8] : NEW.has(p[0]) ? [p[1], p[2], 18] : [p[1] + 14, p[2], 18]);
     return (k, X, Y) => { const h = k === 'home', x0 = h ? X - 6 : X - 10, x1 = h ? X + 26 : X + 10; return ways.every(([a, b, r]) => a < x0 - r || a > x1 + r || b < Y - 24 - r || b > Y + r) && marks.every(([a, b, r]) => a + r < x0 || a - r > x1 || b < Y - 26 || b > Y + 4); };
   }
-  function more(w, items, keep) {
-    const ok = clear(w); for (let i = items.length - 1; i >= 0; i--) if (TALL.test(items[i][0]) && !ok(...items[i])) items.splice(i, 1);
-    SMOKE = w.smokes; GROUNDS = w.ground; wires(w); const list = w.extra || [['kv_flowers', 14], ['bush', 10]], R = Object.keys(ROOFS);
-    list.forEach(([k, n, only], si) => {
+  function* more(w, items, keep) {
+    const ok = clear(w); for (let i = items.length - 1; i >= 0; i--) { if (!(i & 15)) yield; if (TALL.test(items[i][0]) && !ok(...items[i])) items.splice(i, 1); }
+    SMOKE = w.smokes; GROUNDS = w.ground; wires(w); yield; const list = w.extra || [['kv_flowers', 14], ['bush', 10]], R = Object.keys(ROOFS);
+    for (const [si, [k, n, only]] of list.entries()) {
       let done = 0; for (let i = 0; i < n * 14 && done < n; i++) {
+        if (!(i & 15)) yield;
         const X = Math.round(hash(i, si * 41 + w.n * 11 + 5) * (w.WW - 40)) + 20, Y = Math.round(hash(i + 555, si * 23 + w.n * 3) * (w.WH - 50)) + 34, z = w.zone(X, Y), wide = k === 'home' ? 25 : 8;
         if (only ? z !== only : !NAT[z] || z === 'snow' || (k !== 'home' && z === 'paved') || ((z === 'sand' || z === 'badlands') && k !== 'rockpile')) continue; if (!w.M(X, Y) || !w.M(X - 8, Y) || !w.M(X + wide, Y) || !w.M(X, Y - 22) || !w.M(X, Y + 5)) continue;
         if (keep.some(([a, b, r]) => (a - X) * (a - X) + (b - Y) * (b - Y) < (r + 4) * (r + 4) || (k === 'home' && (a - X - 20) * (a - X - 20) + (b - Y) * (b - Y) < r * r))) continue;
@@ -253,16 +257,17 @@
         if (TALL.test(k) && !ok(k, X, Y)) continue;
         items.push(k === 'home' ? [k, X, Y, R[(X + Y) & 3]] : [k, X, Y]); done++;
       }
-    });
+    }
   }
 
   /* ================= THE CUT-OUTS wait on their own sheet, so that their windows can be lit and their shadows laid ================= */
   let sheet = null;
   function canvas(W, H, read) { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d', read ? { willReadFrequently: true } : undefined); }
   function open(w) { sheet = tinted(canvas(w.WW, w.WH, true)); sheet.imageSmoothingEnabled = false; return sheet; }
-  function windows(D, W, H, each) {   /* small patches of glass: two in three are lit */
+  function* windows(D, W, H, each) {   /* small patches of glass: two in three are lit */
     const seen = new Uint8Array(W * H), at = (i) => (D[i * 4 + 3] > 200 && GLASS.has(D[i * 4] << 16 | D[i * 4 + 1] << 8 | D[i * 4 + 2]));
     for (let i0 = 0; i0 < W * H; i0++) {
+      if (!(i0 & 16383)) yield;
       if (seen[i0] || !D[i0 * 4 + 3] || !at(i0)) continue; const q = [i0], mine = []; seen[i0] = 1; let x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0;
       while (q.length) { const i = q.pop(), x = i % W, y = (i - x) / W; mine.push(i); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; for (const j of [x ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < W * H && !seen[j] && at(j)) { seen[j] = 1; q.push(j); } }
       if (mine.length > 130 || mine.length < 2 || x1 - x0 > 30 || y1 - y0 > 14) { for (const i of mine) { D[i * 4] *= 0.62; D[i * 4 + 1] *= 0.7; D[i * 4 + 2] *= 0.92; } continue; }
@@ -270,28 +275,28 @@
     }
   }
   const DISC = {}, disc = (c) => { if (DISC[c]) return DISC[c]; const q = canvas(64, 64), r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(' + c + ',1)'); r.addColorStop(0.3, 'rgba(' + c + ',.42)'); r.addColorStop(0.65, 'rgba(' + c + ',.12)'); r.addColorStop(1, 'rgba(' + c + ',0)'); q.fillStyle = r; q.fillRect(0, 0, 64, 64); return (DISC[c] = q.canvas); };
-  function close(w, G) {
+  function* close(w, G) {
     tinting = false; const W = w.WW, H = w.WH, lamp = mood(w)[2], L = canvas(W, H), glow = (c, X, Y, r, a) => { L.globalAlpha = a; L.drawImage(disc(c), X - r, Y - r, r * 2, r * 2); }; L.globalCompositeOperation = 'lighter';
     const I = sheet.getImageData(0, 0, W, H), D = I.data, free = (X, Y) => { for (let y = Y - 19; y <= Y + 2; y += 2) for (let x = X - 4; x <= X + 4; x += 2) if (x < 0 || y < 0 || x >= W || y >= H || D[(y * W + x) * 4 + 3]) return false; return true; }, lamps = [];
     const onRoad = (X, Y) => (w.roads || []).some((r) => K.polyDist(r, X, Y) < 7), stops = w.stops.map((s) => s.at);
     for (const r of (w.nolamps ? [] : w.roads || [])) { let d = 0, side = 1, last = 30; for (let i = 1; i < r.length; i++) { const [a, b] = r[i - 1], [c, e] = r[i], len = Math.hypot(c - a, e - b) || 1; for (let q = 0; q < len; q += 4) { d += 4; if (d - last < 58) continue; const X = Math.round(a + (c - a) * q / len - (e - b) / len * 9 * side), Y = Math.round(b + (e - b) * q / len + (c - a) / len * 9 * side); if (!w.M(X, Y) || !w.M(X, Y + 4) || onRoad(X, Y) || !free(X, Y) || lamps.some((p) => Math.hypot(p[0] - X, p[1] - Y) < 44) || w.E.some((k) => k.geo.some((p, n) => n % 3 === 0 && Math.abs(p[0] - X) < 9 && p[1] > Y - 22 && p[1] < Y + 9)) || stops.some((p) => Math.hypot(p[0] - X, p[1] - Y) < 20)) continue; lamps.push([X, Y]); last = d; side = -side; } } }
-    const blink = []; windows(D, W, H, (x, y, a, b, mine, C) => { if (a * b === mine.length && a < 9 && b < 9 && hash(x, y + 7) > 0.55) blink.push([x, y, a, b]); glow(lamp, x + a / 2, y + b / 2, 5 + Math.sqrt(a * b) * 1.4, 0.16); });
-    sheet.putImageData(I, 0, 0); w.wins = blink;
+    yield; const blink = []; yield* windows(D, W, H, (x, y, a, b, mine, C) => { if (a * b === mine.length && a < 9 && b < 9 && hash(x, y + 7) > 0.55) blink.push([x, y, a, b]); glow(lamp, x + a / 2, y + b / 2, 5 + Math.sqrt(a * b) * 1.4, 0.16); });
+    sheet.putImageData(I, 0, 0); w.wins = blink; yield;
     { const p = (c, a, b, u, v) => { sheet.fillStyle = c; sheet.fillRect(a, b, u, v); }; for (const [X, Y] of lamps) { p(O, X - 1, Y - 14, 3, 15); p('#6a72a4', X, Y - 13, 1, 13); p(O, X - 2, Y - 18, 5, 5); p('#fff0b8', X - 1, Y - 17, 3, 3); glow(lamp, X + 0.5, Y - 15, 20, 0.5); glow(lamp, X + 0.5, Y + 1, 24, 0.24); } }
     for (const s of w.stops) { if (s.hide) continue; const b = /CASTLE|FORT/.test(s.name); glow(lamp, s.at[0], s.at[1] - 6, b ? 84 : 56, b ? 0.3 : 0.2); }
     for (const [X, Y, r, a, c] of (w.shine || [])) glow(c || lamp, X, Y, r, a || 0.3);
     /* the moon is up on the right: every cut-out throws a shadow to the left, and has a dark edge all round */
-    const dark = canvas(W, H); dark.drawImage(sheet.canvas, 0, 0); dark.globalCompositeOperation = 'source-in'; dark.fillStyle = '#08082a'; dark.fillRect(0, 0, W, H);
-    G.save(); G.globalAlpha = 0.075; for (let k = 2; k <= 9; k++) G.drawImage(dark.canvas, -k, Math.round(k * 0.45)); G.globalAlpha = 0.6; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) G.drawImage(dark.canvas, a, b); G.restore();
-    G.drawImage(sheet.canvas, 0, 0); G.save(); G.globalCompositeOperation = 'lighter'; G.globalAlpha = 0.8; G.drawImage(L.canvas, 0, 0); G.restore();
+    yield; const dark = canvas(W, H); dark.drawImage(sheet.canvas, 0, 0); dark.globalCompositeOperation = 'source-in'; dark.fillStyle = '#08082a'; dark.fillRect(0, 0, W, H);
+    G.save(); G.globalAlpha = 0.075; for (let k = 2; k <= 9; k++) G.drawImage(dark.canvas, -k, Math.round(k * 0.45)); G.restore(); yield; G.save(); G.globalAlpha = 0.6; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) G.drawImage(dark.canvas, a, b); G.restore();
+    G.drawImage(sheet.canvas, 0, 0); G.save(); G.globalCompositeOperation = 'lighter'; G.globalAlpha = 0.8; G.drawImage(L.canvas, 0, 0); G.restore(); yield;
     if (window.KV_MAPCHECK) check(w, D, W, H);
     /* bulbs that stand behind something stay dark */
     const hid = ([a, b]) => { const i = (b * W + a) * 4 + 3; return a < 0 || b < 0 || a >= W || b >= H || D[i] > 0; }; for (const q of bulbs || []) q.pts = q.hide ? q.pts : q.pts.map((p) => (hid(p) ? null : p));
     /* the surf runs under whatever stands there: bridges, piers, boats */
-    for (const c of surf || []) { const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-out'; g.drawImage(sheet.canvas, 0, 0); g.globalCompositeOperation = 'source-over'; for (const [a, b, c1, d] of w.bridgeBoxes || []) g.clearRect(a, b, c1 - a + 1, d - b + 1); }
+    for (const c of surf || []) { yield; const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-out'; g.drawImage(sheet.canvas, 0, 0); g.globalCompositeOperation = 'source-over'; for (const [a, b, c1, d] of w.bridgeBoxes || []) g.clearRect(a, b, c1 - a + 1, d - b + 1); }
     w.kv = { surf, bulbs, W, H }; surf = bulbs = null; sheet = null; w.paper = null; traffic(w);
   }
-  function over(w, c, name) { const old = !NEW.has(name) && !/^m\d*_/.test(name), W = c.width, H = c.height, G = c.getContext('2d'), I = G.getImageData(0, 0, W, H), D = I.data; const t = {}; if (old) for (let i = 0; i < D.length; i += 4) { if (D[i + 3] < 200) continue; const k = D[i] << 16 | D[i + 1] << 8 | D[i + 2], q = t[k] || (t[k] = rgb(tone('#' + k.toString(16).padStart(6, '0')))); D[i] = q[0]; D[i + 1] = q[1]; D[i + 2] = q[2]; } windows(D, W, H, () => {}); G.putImageData(I, 0, 0); }
+  function* over(w, c, name) { const old = !NEW.has(name) && !/^m\d*_/.test(name), W = c.width, H = c.height, G = c.getContext('2d'), I = G.getImageData(0, 0, W, H), D = I.data; const t = {}; if (old) for (let i = 0; i < D.length; i += 4) { if (D[i + 3] < 200) continue; const k = D[i] << 16 | D[i + 1] << 8 | D[i + 2], q = t[k] || (t[k] = rgb(tone('#' + k.toString(16).padStart(6, '0')))); D[i] = q[0]; D[i + 1] = q[1]; D[i + 2] = q[2]; } yield* windows(D, W, H, () => {}); G.putImageData(I, 0, 0); }
 
   /* tools/map-check.cjs: what stands on the trail, on a stop, on a road, on a railway or in the water, and which names run off the map */
   function check(w, D, W, H) {
@@ -320,7 +325,7 @@
   const cloud = (v) => kept('cloud' + v, 60, 34, 30, 24, () => { const L = [[[-14, -4, 9, 7], [0, -9, 12, 10], [14, -4, 9, 7]], [[-10, -3, 8, 6], [3, -7, 10, 8], [15, -2, 6, 5]]][v]; for (const [a, b, c, d] of L) oval('#b8c4ec', a, b, c, d); px(O, -22, 1, 44, 3); for (const [a, b, c, d] of L) oval('#b8c4ec', a, b, c, d, 0); px('#b8c4ec', -20, -3, 40, 5); for (const [a, b, c, d] of L) oval('#e6ecff', a + 1, b - 1.5, c - 2, d - 2, 0); px('#8c9cd0', -19, 1, 38, 1); });
   /* called by the engine after the ground and before the stops and Kinan; the canvas is moved so that map pixels are map pixels */
   function live(G, w, t, cx, cy, VW, VH, busy) {
-    const k = w.kv; if (!k) return; const vis = (X, Y, r) => X > cx - r && X < cx + VW + r && Y > cy - r && Y < cy + VH + r; tinting = false;
+    const k = w.kv; if (!k) return; if (w.tones) [MUL, TONE] = w.tones; const vis = (X, Y, r) => X > cx - r && X < cx + VW + r && Y > cy - r && Y < cy + VH + r; tinting = false;
     if (k.surf) { const f = [0, 1, 2, 1][Math.floor(t / 420) & 3], a = Math.max(0, cx), b = Math.max(0, cy), c = Math.min(k.W, cx + VW) - a, d = Math.min(k.H, cy + VH) - b; if (c > 0 && d > 0) G.drawImage(k.surf[f], a, b, c, d, a, b, c, d); }
     for (const [i, q] of (k.bulbs || []).entries()) { const on = [q.e.a, q.e.b].every((s) => typeof s !== 'number' || w.stops[s].state !== 'locked'); if (!on || q.hide) continue; q.pts.forEach((p, n) => { if (p && vis(p[0], p[1], 5)) put(bulbPic(n % 5, ((t / 140 - n) % 16 + 16) % 16 < 3 ? 1 : 0), p[0], p[1]); }); }
     for (const [x, y, a, b] of w.wins || []) if (vis(x, y, 9)) { const u = (t / 9000 + hash(x, y) * 7) % 1; if (u < 0.22) px('#1c2250', x, y, a, b); }
@@ -348,7 +353,7 @@
   /* ---- a pond cut out of the paper (no deep bank: small lakes looked dry): layers of blue, a reed or two ---- */
   function pond(X, Y, a, b, sea) { const S = SEA[sea || 'blue'], wob = (x, y) => Math.sin(x / 5 + y / 3) * 0.05, d = (x, y) => Math.sqrt(((x - X) / a) ** 2 + ((y - Y) / b) ** 2) + wob(x, y); for (let y = Math.floor(Y - b - 5); y <= Y + b + 5; y++) for (let x = Math.floor(X - a - 5); x <= X + a + 5; x++) { const e = d(x, y), up = d(x, y - 5), out = 1 + 1.6 / Math.min(a, b); if (e < 1) px(up >= 1 ? (d(x, y - 1) >= 1 ? O : d(x, y - 3) >= 1 ? '#6c5a4a' : '#4a3c40') : e > 0.86 ? S[0] : e > 0.6 ? S[1] : e > 0.32 ? S[2] : S[3], x, y, 1, 1); else if (e < out) px(O, x, y, 1, 1); else if (e < out + 1.6 / Math.min(a, b)) px('#d8e8c0', x, y, 1, 1); } for (let i = 0; i < a * b / 60; i++) { const x = X - a * 0.7 + hash(i, X) * a * 1.4, y = Y - b * 0.3 + hash(i, Y) * b; if (d(x, y) < 0.8 && d(x + 5, y) < 0.8) px(mix(S[1], '#dff4ff', 0.4), x, y, 5, 1); } }
   /* ---- a railway: gravel, sleepers, two rails ---- */
-  const rail = (pts) => { brush(pts, 'rgba(8,8,36,.07)', 6); brush(pts, O, 5); brush(pts, '#8b84a8', 4); const o = path(pts); for (let d = 2; d < o.L; d += 5) { const [x, y, a, b] = spot(o, d), n = Math.hypot(a, b) || 1; seg('#5a3f3a', x - b / n * 4, y + a / n * 4, x + b / n * 4, y - a / n * 4, 2); } for (const q of [-2, 2]) { const l = []; for (let d = 0; d <= o.L; d += 4) { const [x, y, a, b] = spot(o, d), n = Math.hypot(a, b) || 1; l.push([x - b / n * q, y + a / n * q]); } line('#2a2b52', l.map(([a, b]) => [a, b + 1]), 1); line('#d8dcf4', l, 1); } };
+  const rails = function* (pts) { brush(pts, 'rgba(8,8,36,.07)', 6); yield; brush(pts, O, 5); yield; brush(pts, '#8b84a8', 4); yield; const o = path(pts); for (let d = 2, k = 0; d < o.L; d += 5) { if (!(++k & 63)) yield; const [x, y, a, b] = spot(o, d), n = Math.hypot(a, b) || 1; seg('#5a3f3a', x - b / n * 4, y + a / n * 4, x + b / n * 4, y - a / n * 4, 2); } for (const q of [-2, 2]) { yield; const l = []; for (let d = 0; d <= o.L; d += 4) { const [x, y, a, b] = spot(o, d), n = Math.hypot(a, b) || 1; l.push([x - b / n * q, y + a / n * q]); } line('#2a2b52', l.map(([a, b]) => [a, b + 1]), 1); line('#d8dcf4', l, 1); } }, rail = (pts) => { for (const _ of rails(pts)); };   /* rails: the same in steps, for a long one (map/engine.js, step) */
   const path = (r) => { let L = 0; const s = [0]; for (let i = 1; i < r.length; i++) { L += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]); s.push(L); } return { r, s, L }; }, PATHS = new Map(), pathOf = (r) => { let o = PATHS.get(r); if (!o) PATHS.set(r, (o = path(r))); return o; };
   /* the movers every map may use: anim: [['m_boat', ...]] */
   const wave = (t, i) => Math.round(Math.sin(t / 520 + i * 1.9)), MOVE = {
@@ -395,13 +400,13 @@
     w.kv = null; w.cars = w.wins = w.smokes = null; if (!w.was) return; const q = w.was; w.was = null; for (const k in q.$) if (q.$[k][0]) w[k] = q.$[k][1]; else delete w[k]; if (q.stops) q.stops.forEach((s, i) => { w.stops[i].at = s[0]; if (s[1]) w.stops[i].via = s[1]; else delete w.stops[i].via; });
   }
   let stampN = 0;   /* a painted map is a big picture: only the last three stay in memory */
-  function few(all, w) { w.seenAt = ++stampN; const on = all.filter((q) => q.base && q.lk).sort((a, b) => b.seenAt - a.seenAt); for (const q of on.slice(3)) { q.base = null; q.kv = null; q.overs = null; } }
+  function few(all, w, stay) { w.seenAt = ++stampN; const s = new Set(stay || []), on = all.filter((q) => q.base && q.lk).sort((a, b) => s.has(b) - s.has(a) || b.seenAt - a.seenAt); for (const q of on.slice(Math.max(3, s.size))) { q.base = null; q.kv = null; q.overs = null; } }
   /* the wood where two worlds meet (map/engine.js, seamWood) */
   const wood = (snow) => { const one = (p) => p.c, low = canvas(19, 25); low.imageSmoothingEnabled = false; low.drawImage(leaf('green', 0).c, 0, 0, 26, 34, 0, 0, 19, 25); return { tall: snow ? [one(fir(0, 1)), one(fir(1, 1))] : [one(leaf('dark', 0)), one(leaf('green', 1)), one(fir(0, 0)), one(leaf('dark', 2)), one(fir(1, 0))], low: [snow ? one(fir(1, 1)) : low.canvas] }; };
   /* a changed copy of a world's own list: [name, x, y] takes that one out, [name, x, y, [x2, y2]] moves it, [name, x, y, {any: 'thing', put: [...]}] puts another in its place */
   const edit = (list, changes, more) => { const out = (list || []).map((p) => p.slice()); for (const [n, x, y, to] of changes || []) { const i = out.findIndex((p) => p[0] === n && p[1] === x && p[2] === y); if (i < 0) { console.warn('[map] edit: no ' + n + ' at ' + x + ',' + y); continue; } if (!to) out.splice(i, 1); else if (Array.isArray(to)) { out[i][1] = to[0]; out[i][2] = to[1]; } else out.splice(i, 1, ...(to.put || [])); } return out.concat(more || []); };
-  const KIT = { edit, O, px, hash, nz, rgb, mix, lit, dim, row, seg, line, cut, oval, card, word, win, tower, mount, brush, palm, home, leaf, fir, kept, put, coast, LAND, SEA, cloud, puff, pond, rail, compass, span, bulb: BULB, along: MOVE.along, pathOf, spot, wave, g, tint, prop(name, f) { K.P[name] = f; NEW.add(name); }, move(name, f) { K.A[name] = f; NEWA.add(name); } }, NEWA = new Set();
+  const KIT = { edit, O, px, hash, nz, rgb, mix, lit, dim, row, seg, line, cut, oval, card, word, win, tower, mount, brush, palm, home, leaf, fir, kept, put, coast, LAND, SEA, cloud, puff, pond, rail, rails, compass, span, bulb: BULB, along: MOVE.along, pathOf, spot, wave, g, tint, prop(name, f) { K.P[name] = f; NEW.add(name); }, move(name, f) { K.A[name] = f; NEWA.add(name); } }, NEWA = new Set();
   /* the engine tells which mover comes next: the old ones are toned, the new ones are not */
   const mover = (name) => { tinting = name !== null && !NEWA.has(name) && !/^m\d*_/.test(name); };
-  window.KV_MAPS = { props, ground, roads, trail, more, open, close, over, air, off, few, wood, live, sky, label, dress, def, tint, tinted, mover, KIT, defs: DEFS };
+  window.KV_MAPS = { swap, props, ground, roads, trail, more, open, close, over, air, off, few, wood, live, sky, label, dress, def, tint, tinted, mover, KIT, defs: DEFS };
 })();

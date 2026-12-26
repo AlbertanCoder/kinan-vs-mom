@@ -31,8 +31,8 @@
     ...[[404, 158, 168, 122, 5], [520, 176, 176, 132, 9], [752, 176, 196, 140, 7], [836, 172, 170, 120, 2], [928, 176, 196, 146, 11], [1030, 174, 180, 126, 4], [1124, 176, 180, 142, 8]].map(([x, y, w, h, s]) => [x, y, w, h, RB, 0.52, 0.16, s]), [598, 178, 136, 148, RB, 0.54, 0.18, 13], [664, 178, 136, 140, RB, 0.55, 0.18, 17],
     [700, 268, 250, 132, RM, 0.76, 0.56, 6], [1064, 268, 250, 140, RM, 0.76, 0.56, 12], [880, 268, 260, 152, RM, 0.74, 0.56, 15], [600, 268, 180, 104, RM, 0.84, 0.66, 19], [786, 268, 180, 100, RM, 0.9, 0.72, 22], [972, 268, 180, 104, RM, 0.88, 0.7, 25], [450, 268, 290, 176, RM, 0.7, 0.5, 10]];
   const bare = (X, Y) => PEAKS.some(([x, y, w, h]) => Y < y - 3 && Y > y - h * 0.8 && Math.abs(X - x) < (1 - (y - Y) / h) ** 1.25 * w / 2 - 5) || (Math.abs(X - 305) < 5 + 13 * Math.exp(-(((Y - 214) / 34) ** 2)) && Y > 140 && Y < 266);
-  prop('m7_range', () => {
-    for (const [x, y, w, h, c, a, b, s] of PEAKS) peak(x, y, w, h, c, a, b, s);
+  prop('m7_range', function* () {   /* one peak at a time (map/engine.js, step) */
+    for (const [x, y, w, h, c, a, b, s] of PEAKS) { peak(x, y, w, h, c, a, b, s); yield; }
     for (const r of RUNS) { line('#7f92d0', r.map(([a, b]) => [a - 1, b + 1]), 9); line('#dfe9ff', r, 8); line('#ffffff', r.map(([a, b]) => [a + 2, b]), 3); }
     /* the canyon: two walls of rock and the wild green river far below */
     const E = [], F = [], cx = (y) => 305 + Math.sin(y / 16) * 3; for (let i = 0; i <= 30; i++) { const y = 128 + i * 4.8, q = (7 + 15 * Math.exp(-(((y - 214) / 34) ** 2)) + (hash(i, 4) - 0.5) * 4) * Math.min(1, 0.3 + i / 6); E.push([cx(y) - q, y]); F.push([cx(y) + q, y]); }

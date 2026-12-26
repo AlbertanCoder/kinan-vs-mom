@@ -3,7 +3,7 @@
    order; the map keeps its size and its edges (Worlds 7 and 9). */
 (function () {
   'use strict';
-  const A = window.KV_MAPS; if (!A) return; const { O, px, hash, mix, lit, dim, row, seg, line, cut, oval, card, win, tower, brush, kept, put, pond, rail, along, prop, move, g } = A.KIT;
+  const A = window.KV_MAPS; if (!A) return; const { O, px, hash, mix, lit, dim, row, seg, line, cut, oval, card, win, tower, brush, kept, put, pond, along, prop, move, g } = A.KIT;
   const GOLD = '#ffd24a', STONE = '#dccaa8', SLATE = '#4f5488', CREAM = '#f2e8d4';
 
   /* ---------- small helpers ---------- */
@@ -129,7 +129,7 @@
 
   /* ---------- the map ---------- */
   const SUB = [[336, 50], [820, 50], [840, 56], [852, 74], [852, 282]], EAST = [[470, 200], [700, 200], [1000, 200], [1212, 200]], VAL = [[1112, -20], [1084, 116], [1102, 256], [1066, 384], [1018, 470], [1006, 515]];
-  prop('m8_rails', () => { rail(SUB); rail(EAST); });
+  prop('m8_rails', function* () { yield* A.KIT.rails(SUB); yield* A.KIT.rails(EAST); });
   const hill = (X, Y) => ((X - 452) / 126) ** 2 + ((Y - 140) / 47) ** 2 < 1;
   A.def(8, (w, _k, _kit, Z = w.zones) => ({
     entryPath: Object.assign({}, w.entryPath, { road: 1, style: 'rail' }), exitPath: Object.assign({}, w.exitPath, { road: 1, style: 'rail' }), rails: [SUB, EAST], J: Object.assign({}, w.J, { ST: [476, 196], GATE: [150, 172] }),
