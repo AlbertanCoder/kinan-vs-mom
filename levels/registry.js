@@ -364,19 +364,26 @@
       (doc.head || doc.documentElement).appendChild(s);
     })();
   }
+  /* World 12 stands on the sea (sea/*.js, in the page before this file): its level files make their bells, doors and boats out of it while they are
+     read, so they are asked for when the sea is there. (2026-12-26: on a second visit everything came out of the browser's store at once, the level
+     files ran first, and the things of World 12 were not there.) */
+  var SEA = ['../sea/core.js', '../sea/scenes.js', '../sea/folk.js'];
+  function seaIn() { return !!(root.KV_SEA && root.KV_SEA.art && root.KV_SEA.folk); }
+  function seaFirst(cb) { var i = 0; (function next() { if (seaIn() || i === SEA.length) { cb(seaIn()); return; } script(SEA[i++], true, next); })(); }
   function loadAll(list, fresh, cb) {
-    var left = list.length;
+    var left = list.length, wet = seaIn() ? [] : list.filter(function (f) { return /^w12\//.test(f); });
     if (!left) { cb(); return; }
-    list.forEach(function (f) {
-      script(f, fresh, function (ok) {
-        if (!ok) { problems.push(f + ': failed to load'); say(f + ': failed to load'); }
-        if (--left === 0) {
-          var at = {}; (root.KINAN_LEVEL_FILES || []).forEach(function (q, i) { at[q] = i; });
-          order.sort(function (a, b) { return at[fileFor(a)] - at[fileFor(b)]; });   /* a file that came on its second try keeps its place */
-          cb();
-        }
-      });
-    });
+    if (wet.length) seaFirst(function (ok) { ask(ok ? wet : [], fresh); if (!ok) wet.forEach(function (f) { came(f, false); }); });
+    ask(list.filter(function (f) { return wet.indexOf(f) < 0; }), fresh);
+    function came(f, ok) {
+      if (!ok) { problems.push(f + ': failed to load'); say(f + ': failed to load'); }
+      if (--left === 0) {
+        var at = {}; (root.KINAN_LEVEL_FILES || []).forEach(function (q, i) { at[q] = i; });
+        order.sort(function (a, b) { return at[fileFor(a)] - at[fileFor(b)]; });   /* a file that came on its second try keeps its place */
+        cb();
+      }
+    }
+    function ask(files, fresh) { files.forEach(function (f) { script(f, fresh, function (ok) { came(f, ok); }); }); }
   }
   var mending = null;
   /* a level the page expects is not here: the list fetched fresh, then every file still missing; cb(everything arrived) */
