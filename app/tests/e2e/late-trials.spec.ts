@@ -55,16 +55,16 @@ for (const w of [8, 9, 10, 11]) {
   });
 }
 
-test('World 12 begins gently: at the first goo of 12-1 and 12-2 a miss puts him back on the bank, no heart lost; the later goo costs one as before', async ({ page }) => {
+test('Japan begins gently: at the first gaps of 13-1 and the first of 13-2 a miss puts him back on the bank, no heart lost; the later ones cost one as before', async ({ page }) => {
   test.setTimeout(120_000);
   const errors = await open(page);
   const r = await page.evaluate(`(() => {
     const K = window.__k11, W = () => K.petWorld(), out = {};
     const miss = (id, i) => { K.playLevel(id); K.freeze(false); K.clearFoes(); K.storyStop(); const Z = W().L.s2.hazards[i]; K.place(Z.x0 - 40, 176); K.step(20, {}); const h = W().P.hp;
       let least = h, back = false; for (let f = 0; f < 150; f++) { K.step(1, { right: f < 40 }); least = Math.min(least, W().P.hp); } back = W().P.x < Z.x0 && W().P.onGround; return { soft: !!Z.soft, lost: h - least, back }; };
-    out.a = miss('12-1', 0); out.b = miss('12-1', 1); out.c = miss('12-1', 2); out.d = miss('12-2', 0); out.e = miss('12-1', 3); return out;
+    out.a = miss('13-1', 0); out.b = miss('13-1', 1); out.d = miss('13-2', 0); out.e = miss('13-1', 3); return out;
   })()`) as Record<string, { soft: boolean; lost: number; back: boolean }>;
-  for (const k of ['a', 'b', 'c', 'd']) expect(r[k], k).toEqual({ soft: true, lost: 0, back: true });
+  for (const k of ['a', 'b', 'd']) expect(r[k], k).toEqual({ soft: true, lost: 0, back: true });
   expect(r.e.soft).toBe(false); expect(r.e.lost, 'the later goo costs a heart').toBe(1);
   expect(errors).toEqual([]);
 });

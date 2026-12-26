@@ -128,14 +128,14 @@ test('"someone\'s calling" is said before the black belt\'s call, and not once h
   expect(await run()).not.toContain("someone's calling");
 });
 
-test('the boss bar of Worlds 12 to 15 says who it is', async ({ page }) => {
+test('the boss bar of Worlds 13 to 15 says who it is', async ({ page }) => {
   test.setTimeout(120_000);
   await boot(page);
   const names = await page.evaluate(async () => {
     const w = window as unknown as Win, out: [string, string][] = [];
-    for (let i = 12; i <= 15; i++) for (const s of ['fort', 'castle']) { const id = `${i}-${s}`; if (!w.KinanLevels.get(id)) continue; await w.__k11.playLevel(id); for (const n of w.__k11.s2BossNames()) out.push([id, n]); }
+    for (let i = 13; i <= 15; i++) for (const s of ['fort', 'castle']) { const id = `${i}-${s}`; if (!w.KinanLevels.get(id)) continue; await w.__k11.playLevel(id); for (const n of w.__k11.s2BossNames()) out.push([id, n]); }
     return out;
   });
-  expect(names.length, JSON.stringify(names)).toBeGreaterThanOrEqual(8);
+  expect(names.length, JSON.stringify(names)).toBeGreaterThanOrEqual(6);
   for (const [id, name] of names) { expect(name, id).not.toBe('BOSS'); expect(String(name).length, id).toBeGreaterThan(3); }
 });

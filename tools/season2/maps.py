@@ -1,4 +1,4 @@
-# Generates map/worlds/w12i.js, w13.js, w14.js, w15.js (Season 2 test maps, 2D).
+# Generates map/worlds/w13.js, w14.js, w15.js (Season 2 test maps, 2D).
 import json, os
 import os
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'map', 'worlds') + '/'
@@ -19,37 +19,6 @@ def make(fname, n, hud, name, where, marks, extra_props_js, world):
         n, hud, COMMON_PROPS, extra_props_js, n, js(hud), js(name), js(where), js(marks), js(world['ground']), js(world['water']),
         js(world['rivers']), js(world['lakes']), ','.join(world['zones']), js(world['roads']), stops, '    bridges:%s,\n' % js(world['bridges']) if world.get('bridges') else '', props, js(world['scatter']), js(world['anim']))
     open(OUT+fname,'w').write(body)
-
-# ---------------- WORLD 12: INDIA ----------------
-india_props = r"""
-  K.P.w12_wheat=function(X,Y,w,h){for(let yy=0;yy<h;yy+=4)for(let xx=0;xx<w;xx+=3)px((xx+yy)%7?'#e8c450':'#c9a43a',X+xx,Y+yy,2,3);};
-  K.P.w12_tractor=function(X,Y){shadow(X+10,Y+1,12,3);box('#e8364b',X,Y-10,16,7);box('#e8364b',X+10,Y-16,7,6);px('#7ec8ff',X+11,Y-15,5,3);box('#1b1220',X-1,Y-6,8,8);box('#1b1220',X+13,Y-4,5,5);};
-  K.P.w12_goldtemple=function(X,Y){box('#7ec8ff',X-30,Y-6,60,10);px('#cfeeff',X-30,Y-6,60,2);box('#e8c450',X-14,Y-24,28,18);dome('#f6c445',X,Y-24,10);px('#1b1220',X,Y-40,1,6);px('#f6c445',X-1,Y-42,3,3);for(let k=0;k<3;k++)px('#c9a43a',X-10+k*9,Y-18,4,10);};
-  K.P.w12_bazaar=function(X,Y){[['#e8364b',0],['#f6c445',22],['#44c55a',44],['#ff6fae',66]].forEach(([c,o])=>{box('#c9a27a',X+o,Y-14,20,14);px('#1b1220',X+o-1,Y-19,22,5);for(let k=0;k<5;k++)px(k%2?c:'#ffffff',X+o+k*4,Y-18,4,3);});};
-  K.P.w12_pinkwall=function(X,Y,w){box('#e8889a',X,Y-26,w,26);for(let k=0;k<w-6;k+=10){px('#c9607a',X+k+3,Y-22,6,9);px('#ffd1dc',X+k+3,Y-22,6,2);}for(let k=0;k<w;k+=8)px('#1b1220',X+k,Y-30,5,4);};
-  K.P.w12_fort=function(X,Y){box('#e8b46a',X,Y-30,70,30);box('#d8a05a',X+10,Y-44,20,14);box('#d8a05a',X+40,Y-44,20,14);dome('#f4e2b0',X+20,Y-44,6);dome('#f4e2b0',X+50,Y-44,6);for(let k=0;k<6;k++)px('#8a5a2a',X+6+k*11,Y-22,5,8);};
-  K.P.w12_stepwell=function(X,Y){const g=G();for(let k=0;k<6;k++){const w=60-k*9;box(k%2?'#c9a27a':'#b8894e',X-w/2,Y-30+k*5,w,5);}px('#2a5bd7',X-6,Y-4,12,4);};
-  K.P.w12_houseboat=function(X,Y){box('#8a5426',X,Y-6,34,6);box('#d8b878',X+4,Y-14,26,8);const g=G();g.fillStyle='#1b1220';g.beginPath();g.moveTo(X+3,Y-14);g.lineTo(X+17,Y-22);g.lineTo(X+31,Y-14);g.fill();g.fillStyle='#c9a24a';g.beginPath();g.moveTo(X+5,Y-14);g.lineTo(X+17,Y-21);g.lineTo(X+29,Y-14);g.fill();};
-  K.P.w12_taj=function(X,Y){box('#f4f1e8',X-24,Y-20,48,20);dome('#ffffff',X,Y-20,14);px('#f6c445',X,Y-38,1,5);[[-30,0],[30,0]].forEach(([o])=>{box('#f4f1e8',X+o-2,Y-38,5,38);dome('#ffffff',X+o+0.5,Y-38,3);});px('#cfd8e8',X-6,Y-14,12,14);box('#7ec8ff',X-20,Y+2,40,6);};
-  K.P.w12_gateway=function(X,Y){box('#e8c89a',X-26,Y-34,52,34);px('#1b1220',X-8,Y-26,16,26);px('#5a3a1e',X-7,Y-25,14,25);dome('#e8c89a',X-18,Y-34,5);dome('#e8c89a',X+18,Y-34,5);dome('#f4e2b0',X,Y-34,8);};
-  K.P.w12_tiger=function(X,Y){box('#ff8a3d',X,Y-6,14,6);px('#1b1220',X+3,Y-6,1,6);px('#1b1220',X+7,Y-6,1,6);box('#ff8a3d',X+12,Y-9,6,6);px('#1b1220',X+15,Y-8,1,1);px('#ff8a3d',X-3,Y-7,3,1);};
-"""
-india = dict(ground='grass', water='blue',
-  rivers=[{'pts':[[-20,300],[140,320],[300,300],[460,330],[620,310],[760,350],[1020,330]],'w':16}],
-  lakes=[[700,420,70,30],[176,110,24,10]],
-  zones=["{k:'wheat',f:(X,Y)=>X<240&&Y<240}","{k:'sand',f:(X,Y)=>X>400&&X<600&&Y<220}","{k:'paved',r:[250,0,140,230]}","{k:'paved',r:[820,300,180,240]}","{k:'forest',f:(X,Y)=>X>560&&X<800&&Y>380}"],
-  roads=[[[0,200],[160,190],[300,160],[420,150],[560,170],[700,200],[860,230],[1000,240]],[[860,230],[880,320],[900,420],[920,540]]],
-  stops=[[[90,170],"12-1  ANNIE'S VILLAGE",'open'],[[190,120],'12-2  AMRITSAR STREETS','lock'],[[300,160],'12-3  THE OLD DELHI BAZAAR','lock'],
-         [[420,140],'12-4  THE PINK CITY','lock'],[[520,90],'FORT  AMBER FORT','fort'],[[560,200],'12-5  THE STEPWELL','lock'],
-         [[660,390],'12-6  KERALA BACKWATERS','lock'],[[760,450],'12-7  THE TIGER RESERVE','lock'],[[700,250],'SECRET  THE TAJ AT MOONLIGHT','secret'],
-         [[870,380],'12-8  MUMBAI MONSOON','lock'],[[900,470],'CASTLE  THE GATEWAY  -  THE MONSOON FROG','boss']],
-  props=[['w12_wheat',20,110,180,110],['w12_tractor',120,214],['home',60,130,'#e8364b'],['home',30,150,'#f6c445'],['w12_goldtemple',210,96],['label',210,60,'AMRITSAR'],
-         ['w12_bazaar',270,140],['w12_bazaar',300,190],['w12_pinkwall',380,120,80],['w12_fort',490,74],['w12_stepwell',560,190],['w12_houseboat',650,420],['w12_houseboat',720,430],
-         ['w12_tiger',780,436],['w12_taj',700,236],['w12_gateway',900,456],['tower',820,330,16,60,'#c9ccd2'],['tower',842,340,18,80,'#9aa8ba','#f6e7a6'],['tower',940,320,20,70,'#8aa0b8'],
-         ['s2airport',880,520,'JAPAN'],['label',150,250,'PUNJAB'],['label',300,240,'DELHI'],['label',430,70,'JAIPUR'],['label',690,470,'KERALA'],['label',880,280,'MUMBAI']],
-  scatter=[{'k':'tree','n':40,'zone':'grass'},{'k':'fern','n':40,'zone':'forest'},{'k':'tree','n':30,'zone':'forest'}],
-  anim=[['balloon',96,150,'#f6c445'],['balloon',300,130,'#ff6fae'],['lights',300,180],['boat',740,420],['balloon',560,170,'#e8364b']])
-make('w12i.js',12,'INDIA','Kinan in India','The portal dropped Glitchy in India, where Annie grew up. She shows the family her home: the wheat fields of Punjab, Amritsar, the old Delhi bazaar, the Pink City of Jaipur and Amber Fort, a stepwell, the Kerala backwaters, the tiger reserve, the Taj Mahal by moonlight, and Mumbai in the monsoon.','Wheat fields, a tractor, the Golden Temple (a backdrop), bazaar stalls, pink walls, Amber Fort, a stepwell, houseboats, a tiger, the Taj Mahal, the Gateway of India, the airport.', india_props, india)
 
 # ---------------- WORLD 13: JAPAN ----------------
 japan_props = r"""

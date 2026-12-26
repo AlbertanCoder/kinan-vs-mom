@@ -43,11 +43,11 @@ test('after a win PLAY says NEXT and starts the next level; a step on the map ma
   expect(errors).toEqual([]);
 });
 
-test('Worlds 12 to 15: a talk never holds him longer than 5 seconds', async ({ page }) => {
+test('Worlds 13 to 15: a talk never holds him longer than 5 seconds', async ({ page }) => {
   test.setTimeout(200_000); const errors = await open(page, { beaten: all });
   const r = await page.evaluate(() => {
     const k = (window as any).__k11, out: Record<string, number> = {};
-    for (const [id, col] of [['12-1', 52], ['12-5', 2], ['13-1', 61], ['13-3', 2], ['14-1', 63], ['14-4', 2], ['15-1', 64], ['15-2', 2]] as [string, number][]) {
+    for (const [id, col] of [['13-1', 61], ['13-3', 2], ['14-1', 63], ['14-4', 2], ['15-1', 64], ['15-2', 2]] as [string, number][]) {
       k.playLevel(id); k.freeze(false); k.step(30, { left: false, right: false }); const fy = k.petWorld().P.y; if (col > 4) k.place(col * 16, fy); let still = 0, worst = 0, last = k.petWorld().P.x;
       for (let i = 0; i < 700; i++) { k.step(1, { right: true }); const x = k.petWorld().P.x; still = x > last + 0.01 ? 0 : still + 1; worst = Math.max(worst, still); last = x; if (k.petWorld().P.dead) break; } out[id] = worst; k.step(1, { right: false });
     } return out;

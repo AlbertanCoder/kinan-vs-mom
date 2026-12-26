@@ -34,7 +34,7 @@ const strip = (page: Page, id: string, who: string, look: number) => page.evalua
 
 test('the new look: Kinan, pets, monsters and bosses go round like paper', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message)); await start(page, 1);
-  for (const [id, who] of [['1-1', 'P'], ['1-1', 'cat'], ['1-1', 'dog'], ['6-1', 'raccoon'], ['12-1', 'macaque'], ['3-fort', 'boss'], ['11-2', 'boss'], ['14-1', 'P']]) {
+  for (const [id, who] of [['1-1', 'P'], ['1-1', 'cat'], ['1-1', 'dog'], ['6-1', 'raccoon'], ['13-1', 'kitsune'], ['3-fort', 'boss'], ['11-2', 'boss'], ['14-1', 'P']]) {
     const r = await strip(page, id, who, 1), narrow = r.out.filter((q) => q < 0.3).length, during = r.out.filter((q) => q < 1).length;
     expect.soft(narrow, id + ' ' + who + ': to the edge of the paper ' + r.out.map((q) => q.toFixed(2)).join(' ')).toBeGreaterThan(0);
     expect.soft(during, id + ' ' + who + ': a short turn').toBeLessThan(20); expect.soft(r.out[23], id + ' ' + who + ': and wide again').toBe(1); expect.soft(r.size).toBe(true);

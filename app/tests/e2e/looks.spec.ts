@@ -39,7 +39,7 @@ test('it is only paint: the same steps lead to the same place, with the same blo
     }, id);
     await c.close(); return r;
   };
-  for (const id of ['1-1', '2-3', '4-2', '6-1', '8-4', '10-3', '12-2', '14-1', '15-3']) { const old = await run(id, false), neu = await run(id, true); expect(old.on).toBeNull(); expect(neu.on).toBe(id); expect(neu.out, id).toEqual(old.out); }
+  for (const id of ['1-1', '2-3', '4-2', '6-1', '8-4', '10-3', '13-2', '14-1', '15-3']) { const old = await run(id, false), neu = await run(id, true); expect(old.on).toBeNull(); expect(neu.on).toBe(id); expect(neu.out, id).toEqual(old.out); }
 });
 
 test('the world maps change with the look, and the original maps come back without one pixel changed', async ({ page }) => {

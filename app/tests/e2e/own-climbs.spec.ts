@@ -13,7 +13,7 @@ type K11 = { playLevel(id: string): void; freeze(on: boolean): void; step(n: num
 type Robot = { t: number; lifts: number; log: string[]; bends?: number; flown?: number };
 type Win = Window & { __k11: K11; KinanLevels?: { ready: boolean }; __climber: () => Robot; __climbs: Record<string, (r: Robot, castle: boolean) => boolean> };
 const CLIMBS: [string, string, string][] = [
-  ['12-8', 'wheels', 'friend'], ['12-castle', 'wheels', 'crab'], ['13-castle', 'drums', 'crab'], ['14-8', 'geysers', 'friend'],
+  ['13-castle', 'drums', 'crab'], ['14-8', 'geysers', 'friend'],
   ['14-castle', 'geysers', 'crab'], ['15-8', 'lifts', 'friend'], ['15-castle', 'lifts', 'crab']
 ];
 const HIGH = ['14-8', '15-8'];   /* (2026-12-25: these two are twice as high, in two halves) */
@@ -59,7 +59,7 @@ test('a fall in every climb ends in the bubble, on the last ledge he reached, in
   }
 });
 
-test('nothing rises any more in the seven, and 15-6 keeps its own climb', async ({ page }) => {
+test('nothing rises any more in the five, and 15-6 keeps its own climb', async ({ page }) => {
   for (const id of [...CLIMBS.map((c) => c[0]), '15-6']) {
     await open(page, id, 1);
     const own = await page.evaluate(() => { const { L } = (window as unknown as Win).__k11.petWorld(); return { own: !!L.tw?.own, boss: !!L.s2.bosses[0].own }; });

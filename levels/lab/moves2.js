@@ -1,13 +1,13 @@
 /* SEASON 2 WORLD MOVES TEST (2026-11-10): every new move of Worlds 12-15 in one test level, ?lab=moves2.
    Never on the map; it saves nothing. Area 1: crawl, ropes, monkey bars, grappling hook, dash kick, glide, skateboard.
-   Area 2: the flashlight in the dark, the monkey's basket fight. Area 3: the avalanche. Area 4: the monsoon flood + frog. */
+   Area 2: the flashlight in the dark, the basket fight. Area 3: the avalanche. Area 4: the flood. */
 (function () {
   var flat = function (n) { var h = []; for (var i = 0; i < n; i++) h.push(192); return h; };
   var pit = function (h, a, b) { for (var c = a; c <= b; c++) h[c] = null; return h; };
   var h1 = flat(200); pit(h1, 30, 40); pit(h1, 50, 60); pit(h1, 70, 80); pit(h1, 90, 96); pit(h1, 116, 134);
   var h2 = flat(120), h3 = flat(140), h4 = flat(60);
   KinanLevels.register({
-    id: 'lab-moves2', world: 0, name: 'WORLD MOVES TEST', theme: 5, up: 45, moves: true, crawl: true, dash: true, glide: true, treat: 'ladoo',
+    id: 'lab-moves2', world: 0, name: 'WORLD MOVES TEST', theme: 5, up: 45, moves: true, crawl: true, dash: true, glide: true, treat: "sushi",
     spawn: { col: 2, row: 11 },
     areas: [
       { id: 'moves', name: 'THE NEW MOVES', cols: 200, heights: h1,

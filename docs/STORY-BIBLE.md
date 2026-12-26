@@ -31,8 +31,8 @@ go and everyone lands **home in Saskatoon** (2D). That evening: **Kinan's birthd
 hotel by the river) — the family, the friends made on the way, the pets, cake, the memory gifts. Season 1 ends happily.
 **Then Shad's last present:** "One more, bud. And this time... wait till I say so." A small **glowing globe**. Kinan
 doesn't touch it — but **Glitchy** does (the same "don't open it yet!" joke as World 1). The globe flashes, a **portal**
-opens, and Glitchy is pulled inside. His voice comes from far away. **Annie** goes pale: those sounds, the smells, the
-music — "That's... home. That's India." The family looks at each other. **Shad:** "Pack your bags. We're going to get him."
+opens, and Glitchy is pulled inside. His voice comes from far away. **Annie** knows those sounds and
+that music from all her anime: "That's JAPAN!" The family looks at each other. **Shad:** "Pack your bags. We're going to get him."
 TO BE CONTINUED. (The 3D Saskatoon levels come off the map.)
 
 ## SEASON 2 — AROUND THE WORLD (Worlds 12-15, to build; levels: docs/WORLDS-12-15-PLAN.md)
@@ -41,9 +41,8 @@ up and down). **The whole family flies after Glitchy** (a plane route on the map
 country Glitchy is stuck somewhere famous; at each castle Kinan frees him, the portal yanks him away again, a clue says
 where. Each country, Sabumnim teaches one new move over a **video call**, and Glitchy learns **a few new words** (a word
 from that country's language each time — funny and sweet).
-- **World 12 — INDIA, Annie's home.** Annie grew up here; she shows everyone around (her old streets, her family's
-  village in Punjab, the food), proud and happy. Move: crawl. Chase: the Mumbai monsoon flood. Castle: the Monsoon Frog.
-  Glitchy's word: "Namaste!" The portal pulls him east.
+- **World 12 — taken out (2026-12-26).** World 11 flies straight on to Japan. A new country comes here later: a real place,
+  shown at its best the way Saskatoon is, with no stereotypes in its pictures, its people or its music.
 - **World 13 — JAPAN, Annie's dream.** Annie is beside herself — the happiest she is all game: polite Japanese words she
   learned, sushi (the candles are sushi here), anime, the history (the Shinkansen of 1964, Osaka Castle of 1583, kitsune,
   hanami, onsen), and she wears a rented kimono at the Thousand Gates. Move: ropes and monkey bars. Chase: the Mount Fuji

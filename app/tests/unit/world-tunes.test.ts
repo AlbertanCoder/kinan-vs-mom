@@ -48,7 +48,7 @@ createContext(box);
 const G = runInContext('const progress = { vol: { music: 100 } }, musicPref = () => progress.vol.music / 100;\n' + cut('const AudioSys = {', '/* per-channel volumes') + cut('const MIDI =', '\n') + '\n'
   + cut('const Music = {', '/* ============================================================\n   PIXEL ART') + ';({ Music, AudioSys, WORLD_TUNES, TUNE_SOUNDS, DRUMS, progress })', box) as Game;
 
-const WORLDS = Array.from({ length: 15 }, (_, i) => 'w' + String(i + 1).padStart(2, '0'));
+const WORLDS = Array.from({ length: 15 }, (_, i) => 'w' + String(i + 1).padStart(2, '0')).filter((w) => w !== 'w12');   /* (World 12 was taken out on 2026-12-26) */
 const ALL = WORLDS.flatMap((w) => [w, w + 'f', w + 's']);
 const song = (n: string): Song => { const s = G.Music.song(n); if (!s) throw new Error('no tune ' + n); return s; };
 const notes = (s: Song): { at: number; m: number; len: number }[] => s.lead.flatMap((l, at) => (l ? [{ at, m: l[0], len: l[1] }] : []));
@@ -56,13 +56,13 @@ const notes = (s: Song): { at: number; m: number; len: number }[] => s.lead.flat
 const strong = (s: Song, b: number): boolean => (s.bar === 6 ? (s.t.beat === 2 ? b === 0 : b % 3 === 0) : b % (s.bar / 2) === 0);
 
 describe('the tunes of the worlds', () => {
-  it('fifteen worlds, fifteen tunes: names, keys and speeds of their own', () => {
+  it('fourteen worlds, fourteen tunes: names, keys and speeds of their own', () => {
     expect(Object.keys(G.WORLD_TUNES).sort()).toEqual(WORLDS);
     const T = WORLDS.map((w) => G.WORLD_TUNES[w]!);
-    expect(new Set(T.map((t) => t.title)).size).toBe(15);
-    expect(new Set(T.map((t) => t.key)).size).toBe(15);
-    expect(new Set(T.map((t) => [t.bpm, t.bar, t.swing || 0].join())).size).toBe(15);
-    expect(new Set(T.map((t) => t.drums.join())).size).toBe(15);
+    expect(new Set(T.map((t) => t.title)).size).toBe(WORLDS.length);
+    expect(new Set(T.map((t) => t.key)).size).toBe(WORLDS.length);
+    expect(new Set(T.map((t) => [t.bpm, t.bar, t.swing || 0].join())).size).toBe(WORLDS.length);
+    expect(new Set(T.map((t) => t.drums.join())).size).toBe(WORLDS.length);
     expect(new Set(T.map((t) => t.bass)).size).toBeGreaterThanOrEqual(12);
     for (const w of WORLDS) { const n = G.Music.title(w); expect(n).toMatch(/^[A-Z][A-Za-z' -]{4,30}$/); expect(G.Music.title(w + 'f')).toBe(n + ', the brave way'); expect(G.Music.title(w + 's')).toBe(n + ', very quiet'); }
   });
@@ -109,7 +109,7 @@ describe('the tunes of the worlds', () => {
     /* the same rhythm and the same direction, note after note; and the same steps up and down in half tones */
     const shape = (n: string) => { const s = song(n), q = notes(s); return q.slice(1).map((x, i) => ((x.at - q[i]!.at) / s.t.beat).toFixed(2) + Math.sign(x.m - q[i]!.m)); };
     const steps = (n: string) => { const q = notes(song(n)); return q.slice(1).map((x, i) => String(x.m - q[i]!.m)); };
-    for (let i = 0; i < 15; i++) for (let j = i + 1; j < 15; j++) {
+    for (let i = 0; i < WORLDS.length; i++) for (let j = i + 1; j < WORLDS.length; j++) {
       const a = WORLDS[i]!, b = WORLDS[j]!;
       expect(run(shape(a), shape(b)), a + ' and ' + b + ': shape').toBeLessThan(15); expect(run(steps(a), steps(b)), a + ' and ' + b + ': steps').toBeLessThan(10);
     }
@@ -128,7 +128,7 @@ describe('the tunes of the worlds', () => {
       own++; expect(d.song, id + ' names no song of its own').toBeUndefined();
       expect(G.Music.of(id), id).toBe('w' + String(d.world).padStart(2, '0') + (/fort$/.test(id) ? 'f' : /secret$/.test(id) ? 's' : ''));
     }
-    expect(own).toBe(165); expect(xmas).toBe(29); expect(nye).toBe(8);
+    expect(own).toBe(154); expect(xmas).toBe(29); expect(nye).toBe(8);
     for (const id of ['lab-playground', 'mine', '16-1', '']) expect(G.Music.of(id)).toBeNull();
   });
 

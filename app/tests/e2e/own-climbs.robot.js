@@ -52,38 +52,7 @@ window.__climber = () => {
   R.key = key; R.go = go; R.O = O; R.B = B; R.W = W;
   return R;
 };
-/* World 12 */
-window.__climbs = {
-  wheels: (R, castle) => {
-    const O = R.O(), T = 16, X = (k) => O.x0 + k * T;
-    const ride = (V, side, near) => {   /* hop into a bucket that has just begun to climb on `side` */
-      return R.jumpTo(() => { const c = V.pads.filter((m) => m.s < -1.3 || m.s > 2.7).map((m) => ({ m, s: m.s > 0 ? m.s - 6.283 : m.s })).filter((q) => q.s > -3.5 && q.s < -2.0).sort((a, b) => b.s - a.s)[0]; return c ? R.pad(c.m) : null; }, 1500, near);
-    };
-    const until = (f, n) => { R.free(); for (let i = 0; i < n && !f(); i++) R.frame(); return f(); };
-    const off = (k) => R.jumpTo(R.tier(k), 200);
-    const at = () => O.top;
-    for (let tries = 0; tries < 24 && !R.summit(); tries++) {
-      const P = R.W().P; R.settle();
-      if (!castle) {
-        if (at() < 0) { if (ride(O.wheels[0], 1, () => X(13))) { until(() => P.rideM && P.rideM.s > -0.95, 500); off(0); } }
-        else if (at() === 0) { if (ride(O.wheels[1], -1, () => X(16.6))) { until(() => P.rideM && P.rideM.s > -0.95, 500); off(1); } }
-        else if (at() === 1) { if (R.jumpTo(() => { const m = O.chains[0].pads.filter((q) => Math.abs(q.x + 12 - O.chains[0].x) < 3 && q.y < -9 * T && q.y > -13 * T).sort((a, b) => b.y - a.y)[0]; return m ? R.pad(m) : null; }, 1500, () => X(4.9 + Math.sin(R.t / 50) * 0.7))) { until(() => P.y + P.h < -14.6 * T, 600); off(2); } }
-        else if (ride(O.wheels[2], -1, () => X(12))) { until(() => P.rideM && P.rideM.s > -1.0, 500); R.up(9, 16); }
-      } else {
-        if (at() < 0) { const v = O.levers[0]; if (v.d !== v.want) { R.walk(v.x - 14, 600); R.kick(v.x, 1); R.wait(80); } if (ride(O.wheels[0], 1, () => X(12))) { until(() => P.rideM && P.rideM.s > -0.95, 500); off(0); } }
-        else if (at() === 0) {
-          if (ride(O.wheels[1], -1, () => X(17))) { const C = O.wheels[2]; until(() => P.rideM && P.rideM.s > -1.2, 500);
-            if (R.jumpTo(() => { const m = C.pads.filter((q) => q.s < -1.3 && q.s > -2.6).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0]; return m ? R.pad(m) : null; }, 130)) { until(() => P.rideM && P.rideM.s > -1.0, 400); off(1); } else R.wait(60); }
-        } else if (at() === 1) {
-          const v = O.levers[1], V = O.wheels[3];
-          if (v.d !== v.want) { if (R.jumpTo(() => { const c = V.pads.filter((m) => m.s < -2.0 || m.s > 2.7)[0]; return c ? R.pad(c) : null; }, 1500, () => X(17))) { until(() => P.rideM && P.y < v.y + 4, 400); R.kick(v.x, 1); R.log.push('lever ' + v.d + ' riding ' + !!P.rideM); R.wait(100); } }
-          if (v.d === v.want) { const go2 = P.rideM ? true : ride(V, -1, () => X(17)); if (go2) { until(() => !P.rideM || P.rideM.s > -0.95 && P.rideM.s < 0, 700); R.note('off2 s' + (P.rideM ? P.rideM.s.toFixed(2) : 'none')); off(2); R.note('now'); } }
-        } else { R.walk(X(2), 200); if (P.y > -19 * T) R.jumpTo(() => ({ x: X(2), y: -20 * T, dx: 0, dy: 0, w: 40, on: () => P.onGround && P.y + P.h < -19.9 * T }), 200); R.up(1, 8); }
-      }
-    }
-    R.free(); return R.summit();
-  }
-};
+window.__climbs = {};
 /* World 13 */
 window.__climbs.drums = (R) => {
   const O = R.O(), T = 16, X = (k) => O.x0 + k * T, P = R.W().P, air = (n) => { for (let i = 0; i < n; i++) R.frame(); };

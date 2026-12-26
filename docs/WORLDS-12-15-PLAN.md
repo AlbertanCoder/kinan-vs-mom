@@ -6,13 +6,13 @@
 The original 22-world storyline (Worlds 1-11 across Canada, then a different country every world) lives in Shad's own
 files and was not found in the repo or his Google Drive. Until it turns up, this plan follows what Shad remembers and
 answered (docs/SEASON-2-PLAN.md): after World 11 every world is its own country, Glitchy is pulled across the world and
-Kinan follows; India (Annie's home) and Japan were in the original; Shad picked Mexico and France. If the original is
+Kinan follows; Japan was in the original; Shad picked Mexico and France. If the original is
 found, it wins and this plan is changed to match.
 
 ## The story
 The full story, World 1 to World 22, is **docs/STORY-BIBLE.md** (the end of World 11 now: home in 2D, the birthday
 party at the Bessborough, Shad's glowing globe, Glitchy pulled into its portal; the whole family flies after him; Annie
-grew up in India and dreams of Japan; Mexico is Shad's world; Mom and Dad's "city of love" gag in Paris; Chenoa in the art
+dreams of Japan; Mexico is Shad's world; Mom and Dad's "city of love" gag in Paris; Chenoa in the art
 museum; Glitchy learns a word in every country; Sabumnim on video calls). This page is the levels.
 
 ## The rules every new world follows
@@ -23,24 +23,8 @@ museum; Glitchy learns a word in every country; Sabumnim on video calls). This p
   in the backdrops. Respectful: places of worship are backdrops only (never somewhere enemies or fights happen).
 - The Builder gets each move and piece as Kinan learns it.
 
-## World 12 — INDIA (with Annie)
-Move: **CRAWL** (duck into tight tunnels: alleys, vents, under market stalls). Tool: **flashlight** (the stepwell, caves).
-Candles become **ladoos**. Backdrops: Diwali lights, kites over the rooftops. Chase: **the monsoon flood**.
-1. 12-1 ANNIE'S VILLAGE (Punjab): wheat fields, a tractor ride, Annie's family; Sabumnim teaches the crawl.
-2. 12-2 AMRITSAR STREETS: crowded lanes, crawl under stalls, the Golden Temple shining far behind (backdrop only).
-3. 12-3 THE OLD DELHI BAZAAR: rooftops and wires, ladders between buildings, kites, a crawl through spice-sack tunnels.
-4. 12-4 THE PINK CITY (Jaipur): tall pink walls, wall-jump chimneys, palace windows.
-5. FORT: AMBER FORT — the **Market Monkey Boss**, a big cheeky monkey that steals Kinan's ladoos (tall arena, ropes of
-   flags).
-6. 12-5 THE STEPWELL: a deep step-well going **down** 4 screens, the flashlight, secret crawl spaces.
-7. 12-6 KERALA BACKWATERS: houseboats, swimming, water foes.
-8. 12-7 THE TIGER RESERVE (Sundarbans): mangrove vines, a gentle tiger chase (it just wants to play).
-9. SECRET: THE TAJ AT MOONLIGHT (bonus: candles in the garden pools, the Taj Mahal backdrop).
-10. 12-8 MUMBAI MONSOON: up the **water wheels** (2026-12-25; it was a flood): ride a bucket, step off before it tips. The
-   castle has the same idea with levers that turn a wheel round. (Every climb: `tools/season2/climbs4.py` and index.html,
-   "THE WORLD CLIMBS".)
-11. CASTLE: THE GATEWAY — the **Monsoon Frog**, a giant frog in a flooding arena (rising water, lily pads); free Glitchy;
-    the portal yanks him to Japan.
+## World 12 — taken out (2026-12-26)
+World 11 flies straight on to World 13. A new country comes here later (docs/STORY-BIBLE.md).
 
 ## World 13 — JAPAN (Annie's dream trip)
 **Annie absolutely loves Japan** (Shad, 2026-11-10) and has always wanted to see Tokyo: here she is beside herself, the

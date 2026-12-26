@@ -1,5 +1,8 @@
 # SEASON 2 PLAN — a game that goes up and down (agreed with Shad, 2026-11-10)
 
+> **2026-12-26:** the old World 12 is taken out of the game. World 11 flies straight on to World 13 (Japan), and a new country comes in its place later.
+> What this log says about World 12 below is history.
+
 Shad: "the game right now feels very flat and boring ... we want to bring more life to it, more adventure, more fun,
 more variety." Kinan should go up and down, not only left to right: climb ladders, drop down pipes and chutes, find
 secret rooms, wall-jump up shafts, grab ledges, climb, swim, with the camera following him high up and deep down.

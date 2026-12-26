@@ -125,7 +125,7 @@ test('a fall into a crack puts him back with room for a run-up, never at the ver
   const r = await page.evaluate(async () => {
     type P = Record<string, number | boolean>;
     const q = (window as unknown as W).__k11, out: string[] = [];
-    for (const id of ['xmas-9', 'xmas-14', '12-2']) {
+    for (const id of ['xmas-9', 'xmas-14', '13-2']) {
       q.tough('medium'); q.playLevel(id); await new Promise((s) => setTimeout(s, 300)); q.storyStop();
       const { P, L } = q.petWorld() as unknown as { P: P; L: { w: number; g: number[]; up: number; s2: { hazards: { x0: number; x1: number }[] } } };
       const solid = (c: number, r: number) => { const v = L.g[(r + (L.up | 0)) * L.w + c]; return v === 1 || v === 2; };

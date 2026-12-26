@@ -121,7 +121,7 @@ window.KV_FX = function (G) {
     x.globalAlpha = 1;
   }
   /* trees move in the wind: the layer leans a little, its foot stays where it is */
-  const SWAY = { firs: 1, trees: 1, palms: 1.6, bamboo: 1.4, blossom: 1.2, jungle: 1, mangroves: 0.8, lanterns: 0.8, papel: 1.2, bulbs: 0.5, kites: 1.4 };
+  const SWAY = { firs: 1, trees: 1, palms: 1.6, bamboo: 1.4, blossom: 1.2, jungle: 1, lanterns: 0.8, papel: 1.2, bulbs: 0.5, kites: 1.4 };
   function sway(name) {
     const s = SWAY[name]; if (!s) return false;
     const f = G.frame, k = (Math.sin(f / 46) * 0.012 + Math.sin(f / 17 + 1) * 0.005 + 0.004) * s, hang = name === 'lanterns' || name === 'papel' || name === 'bulbs', y = hang ? 14 : 176;

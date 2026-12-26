@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 
-/* 2026-12-25: THE BOSSES OF WORLDS 12 TO 15. Until then the four castles were one fight with four sprites and the four forts another; now each has an idea of its own
+/* 2026-12-25: THE BOSSES OF THE LATE WORLDS. Until then the castles were one fight with other sprites and the forts another; now each has an idea of its own
    (index.html, "THE BOSSES OF WORLDS 12 TO 15"). For every fight: the way to it can be climbed, a player who does what the screen shows makes a friend of him with nothing but
    the buttons, somebody who does nothing loses a try but is never stuck, and afterwards the way on is open. The players are in tools/late-bots.js; the game is stepped by
    hand there, so nothing here waits for a clock. */
@@ -10,7 +10,7 @@ const BOTS = fileURLToPath(new globalThis.URL('../../../tools/late-bots.js', imp
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Win = Window & { __k11: any; KinanLevels: any; X: any; BOTS: any; __climber: any; __climbs: any };
 const FIGHTS: [id: string, who: string, need: number][] = [
-  ['12-fort', 'monkey', 4], ['13-fort', 'snowmonkey', 4], ['14-fort', 'axolotl', 4], ['15-fort', 'pigeon', 4], ['12-castle', 'frog', 4], ['13-castle', 'samurai', 4], ['14-castle', 'iguana', 4], ['15-castle', 'gargoyle', 4],
+  ['13-fort', 'snowmonkey', 4], ['14-fort', 'axolotl', 4], ['15-fort', 'pigeon', 4], ['13-castle', 'samurai', 4], ['14-castle', 'iguana', 4], ['15-castle', 'gargoyle', 4],
 ];
 test.setTimeout(150_000);
 async function open(page: Page) {

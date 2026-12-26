@@ -96,7 +96,7 @@ test.describe('Taekwondo · the kick', () => {
     expect(errors).toEqual([]);
   });
 
-  test('every World 1-7 board is a bonus spot: 2-3 per world, each kicked open from beside it with candles behind it', async ({ page }) => {
+  test('every World 1-7 board is a bonus spot: 2-4 per world, each kicked open from beside it with candles behind it', async ({ page }) => {
     test.setTimeout(120_000);
     const errors = watchErrors(page);
     await boot(page);
@@ -108,14 +108,16 @@ test.describe('Taekwondo · the kick', () => {
         k.playLevel(id); k.godMode(); k.clearFoes();
         const list = k.kickInfo().boards;
         perWorld[K.get(id).world] = (perWorld[K.get(id).world] || 0) + list.length;
+        const cand = ((K.get(id) as unknown as { candles?: number[][] }).candles || []);
         return { id, boards: list.map(([bx, by]) => {
-          /* stand just right of the board (on the floor or on its ledge), face it, kick, then step in for what it guarded */
-          k.place((bx + 1) * T + 2, by * T); k.step(4, { left: false, right: false });
-          k.step(1, { left: true }); k.step(3, { left: false });
+          /* its candles lie on one side of it: stand on the other side (on the floor or on its ledge), face it, kick, then step in for what it guarded */
+          const near = (d: number) => cand.filter(([c, r]) => (c - bx) * d > 0 && (c - bx) * d <= 5 && Math.abs(r - by) <= 1).length, way = near(1) > near(-1) ? 'right' : 'left', back = way === 'right' ? -1 : 1;
+          k.place((bx + back) * T + 2, by * T); k.step(4, { left: false, right: false });
+          k.step(1, { [way]: true }); k.step(3, { [way]: false });
           const g0 = k.kickInfo().got;
           k.step(1, { tapFire: true }); k.step(14);
           const open = !k.kickInfo().boards.some(([x, y]) => x === bx && y === by);
-          k.step(40, { left: true }); k.step(1, { left: false });
+          k.step(40, { [way]: true }); k.step(1, { [way]: false });
           return { at: [bx, by], open, got: k.kickInfo().got - g0 };
         }) };
       });
@@ -127,7 +129,7 @@ test.describe('Taekwondo · the kick', () => {
     }
     for (let n = 1; n <= 7; n++) {
       expect(r.perWorld[n] || 0, `World ${n}: boards`).toBeGreaterThanOrEqual(2);
-      expect(r.perWorld[n] || 0, `World ${n}: boards`).toBeLessThanOrEqual(3);
+      expect(r.perWorld[n] || 0, `World ${n}: boards`).toBeLessThanOrEqual(4);   /* (the longer levels of 2026-12-25 brought one more) */
     }
     expect(errors).toEqual([]);
   });

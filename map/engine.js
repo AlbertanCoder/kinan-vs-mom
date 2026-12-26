@@ -10,8 +10,8 @@
      walks Kinan only where they allow, crosses a world seam only when the world is done, and calls
      opts.onPlay(worldN, stopIndex, stop) for a built, open stop ("Coming soon" for the rest).
    - The 3D map (map/worlds/w12_3d.js, window.KINAN3D) is loaded on demand through opts.need3D(). Since 2026-11-12
-     (Season 2 in the main game) it is THE 3D BONUS: the game marks that world bonus (World 12 on the trail is the 2D
-     India), it is sorted after every trail world and never walked into from the trail; a stop of kind 'bonus' (the game
+     (Season 2 in the main game) it is THE 3D BONUS: the game marks that world bonus (World 12 on the trail was a 2D
+     world), it is sorted after every trail world and never walked into from the trail; a stop of kind 'bonus' (the game
      adds one past the 11-castle) plays the 2D->3D transition into it on PLAY, and BACK comes out on that stop.
    ============================================================ */
 (function(){
@@ -450,7 +450,7 @@ function k3opts(w12,stop){return {at:stop||0,
     if(s.built===false)return {banner:'COMING SOON!',sub:w12.peek?'This one is not in the sneak peek. Much more is coming!':'This level is still being built. Walk on past it!',ok:false};
     return {banner:"LET'S GO!  "+s.name.split('  -  ')[0],ok:true,go:()=>{if(opts.onPlay)opts.onPlay(12,k,s);}};},
   stops:()=>w12.stops.map(s=>({kind:s.kind,state:s.state,built:s.built!==false}))};}
-/* the 3D Saskatoon map (World 12's 3D file; the 2D India World 12 is marked flat) */
+/* the 3D Saskatoon map (World 12's 3D file; a 2D World 12 is marked flat) */
 const is3D=(w)=>!!w&&w.n===12&&!w.flat;
 /* THE 3D BONUS (2026-11-12): the world the game marks bonus, the stop of kind 'bonus' it hangs off, and the way in (the 2D->3D
    transition from that stop, the same one World 11 used to walk into) */
@@ -524,7 +524,7 @@ function go(dir){if(!mounted||busy)return;stay();if(window.KINAN3D&&KINAN3D.acti
     if(w.end&&!W[wi+1]){hint(w.end);return;}
     const g=gateAhead();if(g&&!g.peek){banner={t:0,txt:'WORLD '+g.n+' COMING SOON!',sub:g.n===12?'Saskatoon in 3D! Its levels are on the way.':'Glitchy is waiting there. Its levels are on the way!',ok:false,soon:true,dur:2600};return;}   /* World 12: Glitchy is on the team by then */
     if(canCross(1)){startCross(1);return;}
-    /* Season 2 (docs/STORY-BIBLE.md): a world the game marks fly ('INDIA', 'JAPAN' ...) ends at its airport: the plane takes the family to the next country */
+    /* Season 2 (docs/STORY-BIBLE.md): a world the game marks fly ('JAPAN', 'MEXICO' ...) ends at its airport: the plane takes the family to the next country */
     if(w.fly&&W[wi+1]){banner={t:0,txt:'✈ FLYING TO '+w.fly+'!',sub:'The portal pulled Glitchy there. Hang on, Glitchy!',ok:true,dur:2600,then:()=>goWorld(wi+1,0)};return;}
     if(w.n===10){banner={t:0,txt:'WAIT... DID THE WORLD JUST GLITCH?',ok:true,glitch:true,then:()=>goWorld(wi+1,0)};return;}
     if(w.n===11){const j=idxOf(12);if(j<0)return;busy=true;
@@ -586,7 +586,7 @@ function flyLegs(kind,hi,at){const w=W[hi];ensure(w);const legs=[];
     return legs;}
   /* escape: off the edge, over the seam (and through a road trip), into the next real world */
   let i=hi;
-  if(W[hi].fly)return null;   /* a world that flies on (Season 2: World 11's airport to India and on) has no escape: its story is the plane */
+  if(W[hi].fly)return null;   /* a world that flies on (Season 2: World 11's airport to Japan and on) has no escape: its story is the plane */
   for(let g=0;g<3;g++){const B=W[i+1];if(!B||is3D(B)||B.bonus)return null;ensure(B);
     if(canCross(1,i)){legs.push(crossLeg(i));i++;
       if(B.travel){const tr=flyStops(B,0,B.stops.length-1);legs.push(legOf(i,tr.pts,tr.marks,{road:true}));continue;}break;}

@@ -1,5 +1,4 @@
-"""THE WORLD CLIMBS (2026-12-25): Worlds 12 to 15 each climb their own way (index.html, "THE WORLD CLIMBS", holds the machines):
-  12  wheels()   ride a water wheel's bucket and step off before it tips      12-8, and the castle with levers that turn a wheel round
+"""THE WORLD CLIMBS (2026-12-25): Worlds 13 to 15 each climb their own way (index.html, "THE WORLD CLIMBS", holds the machines):
   13  drums()    bounce on taiko drums in time, light lanterns that rise      the castle (13-8 is the avalanche)
   14  geysers()  stone heads show the order, their geysers lift the stones    14-8, and the castle where the order changes every round
   15  lifts()    press one cabin down and the other goes up                   15-8, and the castle with the gargoyle as the counterweight
@@ -33,31 +32,6 @@ def room(a, look, summit, own, tiers, candles, shelves=(), done=None, after=None
     if after: b['after'] = after
     b['own'] = dict({k: v for k, v in own.items() if k != 'heart'}, tiers=[list(t) for t in tiers])
     a.boss = b; a.cps = [[2, GROUND]]; a.goal = {'col': R0 - 1, 'row': S - 1}; a.summit = S; a.c = x + W + 4
-
-# ---- WORLD 12: THE WATER WHEELS ----
-def wheels(a, done):
-    room(a, 'flood', None, {'k': 'wheels', 'back': 'mumbai',
-        'wheels': [{'c': [10.5, 4.875], 'r': 84, 'dir': -1, 'per': 800, 'wet': [12, 12]},          # it climbs on the right
-                   {'c': [14.5, -6.125], 'r': 84, 'dir': 1, 'per': 780, 'a': 0.4, 'wet': [1, 1]},    # this one on the left
-                   {'c': [15.5, -19.375], 'r': 44, 'n': 5, 'dir': 1, 'per': 620, 'tr': 20, 'wet': [-11, -11]}],   # a small quick one, to the roof
-        'chains': [{'c': 2.75, 'r0': -9, 'r1': -16.4, 'side': -1, 'w': 14, 'gap': 66, 'spd': 0.75}],   # a chain of pots up the wall
-        'fun': [2.5, -13, 'monkey', -15, 7.6, -10, -17.6],
-        'wins': [[24.5, 10.2, 0], [3.5, 0.6, 1], [25, -4.4, 2], [9.4, -10.6, 0], [24.4, -13.6, 1], [7, -17.6, 2]],
-        'lamps': [[20.6, 3], [12.6, -14.6], [21, -21.4], [11, -21.4]], 'wash': [[19, -8.4, 5], [21.4, -18.4, 6]]},
-        tiers=[(1, 16, 27, 21), (-10, 4, 8, 6), (-15, 4, 12, 7)],
-        candles=[(7, 11), (9, 10), (11, 10), (15, 8), (16, 5), (15, 2), (19, 0), (21, 0), (23, 0), (13, -2), (9, -5), (8, -8), (5, -11), (7, -11), (2, -13), (2, -15), (6, -16), (8, -16), (10, -16), (12, -19), (12, -22)], done=done)
-
-def wheels2(a, after):
-    room(a, 'flood', 'frog', {'k': 'wheels', 'back': 'gate',
-        'wheels': [{'c': [10, 5.625], 'r': 72, 'dir': 1, 'per': 700, 'wet': [12, 12]},              # it turns the wrong way till he kicks the lever
-                   {'c': [15, -3.625], 'r': 60, 'n': 5, 'dir': 1, 'per': 640, 'wet': [2, 2]},       # two wheels, tooth in tooth: from bucket to bucket
-                   {'c': [8.875, -10.125], 'r': 60, 'n': 5, 'dir': -1, 'per': 640, 'a': 1.25, 'wet': [12, 12]},
-                   {'c': [14.125, -15.625], 'r': 48, 'n': 5, 'dir': -1, 'per': 600, 'src': 1, 'wet': [-12, -13]}],   # its lever hangs where only a rider comes by
-        'levers': [{'c': 19.5, 'r': 10.9, 'w': [0]}, {'c': 18.6, 'r': -16, 'w': [3], 'post': 3.5}],
-        'fun': [5, -15, 'frogs', -17, 8],
-        'wins': [[24, 9.4], [3.2, -4], [24.4, -4.6], [3.4, -13], [23.6, -14.4]], 'lamps': [[19.4, 3.4], [6.6, -3], [20.2, -9.6], [26.6, -19], [9.6, -19]], 'wash': [[21, -19.6, 0], [23.4, -19.6, 1], [16.4, 6.4, 2], [2.4, 1.6, 0]]},
-        tiers=[(2, 16, 27, 22), (-12, 16, 27, 22), (-17, 0, 9, 5)], shelves=[(-20, 0, 3)],
-        candles=[(6, 11), (8, 10), (15, 7), (15, 4), (18, 1), (20, 1), (23, 1), (12, -2), (11, -5), (13, -9), (12, -12), (18, -13), (21, -13), (24, -13), (18, -15), (9, -17), (6, -18), (3, -18), (1, -21), (2, -21), (1, -23)], after=after, hall={'open': (0, 2), 'water': (4, 19), 'lb': {'pads': 4}})
 
 # ---- WORLD 13: THE TAIKO DRUMS AND THE PAPER LANTERNS ----
 def drums(a, after):

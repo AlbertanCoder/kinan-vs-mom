@@ -1,14 +1,14 @@
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
 
 /* SEASON 2 IN THE MAIN GAME (Shad, 2026-11-12, launch answers 34 and 38; docs/SEASON-2-PLAN.md "Into the main game"):
-   - a new player: after the 11-castle the new end of World 11 plays, then the way on flies the family to India (World 12),
-     whose first stop is open; no ?season2=1, no SEASON 2 TEST badge, the title counts 15 worlds;
+   - a new player: after the 11-castle the new end of World 11 plays, then the way on flies the family to Japan (World 13; the 2D World 12 is away since 2026-12-26),
+     whose first stop is open; no ?season2=1, no SEASON 2 TEST badge, the title counts 14 worlds;
    - a player who beat World 11 before Season 2 joined the game: the next time the map opens the new World 11 ending plays,
-     then the trip to India is open;
-   - the 3D World 12 sneak peek's clears (saved under 12-4, 12-5, 12-fort, 12-6, the same ids as India's stops) move to
-     the 3D bonus's own progress: India's stops are not beaten by them (M1, app/audit/season2-ready/FINDINGS.md);
+     then the trip to Japan is open;
+   - the 3D World 12 sneak peek's clears (saved under 12-4, 12-5, 12-fort, 12-6, the same ids as the old 2D World 12's stops) move to
+     the 3D bonus's own progress: the trail's stops are not beaten by them (M1, app/audit/season2-ready/FINDINGS.md);
    - ?world=13 opens Japan's map with its first level ready, on a fresh save and on a save that has played (nothing lost);
-     ?world=12, 14 and 15 the same;
+     ?world=14 and 15 the same, and an old ?world=12 link opens Japan;
    - the 3D bonus stop past the 11-castle still opens 3D Saskatoon (its four levels, the sneak-peek sign). */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html`;
 const DEV_URL = `${BASE}?devtools=1`;
@@ -68,16 +68,16 @@ const SECRETS_W11 = `${W11_IDS}.filter((id) => /-secret$/.test(id))`;
 const ESCAPES = '{ 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1 }';
 
 test.describe('Season 2 in the main game', () => {
-  test('a fresh save: no test badge, the title counts 15 worlds, and no ?season2=1 is needed (an old ?season2=1 link opens the normal game)', async ({ page }) => {
+  test('a fresh save: no test badge, the title counts 14 worlds, and no ?season2=1 is needed (an old ?season2=1 link opens the normal game)', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto(BASE);
     await page.waitForFunction(() => !!(window as unknown as Win).KinanLevels?.ready);
-    await expect(page.locator('#saveNote')).toContainText('15 worlds');
+    await expect(page.locator('#saveNote')).toContainText('14 worlds');
     await expect(page.locator('#s2badge')).toHaveCount(0);
     /* an old shared test link: the normal game, its own save (no test save is written) */
     await page.goto(`${BASE}?season2=1`);
     await page.waitForFunction(() => !!(window as unknown as Win).KinanLevels?.ready);
-    await expect(page.locator('#saveNote')).toContainText('15 worlds');
+    await expect(page.locator('#saveNote')).toContainText('14 worlds');
     await expect(page.locator('#s2badge')).toHaveCount(0);
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => localStorage.getItem('kinan-season2-test-v1')), 'no test save').toBeNull();
@@ -85,7 +85,7 @@ test.describe('Season 2 in the main game', () => {
     expect(errors).toEqual([]);
   });
 
-  test('a new player reaches World 12 after World 11: the new end of World 11 plays, then the bonus stop and the flight to India, whose first stop is open', async ({ page }) => {
+  test('a new player reaches World 13 after World 11: the new end of World 11 plays, then the bonus stop and the flight to Japan, whose first stop is open', async ({ page }) => {
     test.setTimeout(180_000);
     const errors = watchErrors(page);
     await seed(page, `({ introSeen: true, beltSeen: 11, blackBelt: true, escapes: ${ESCAPES}, levelsBeaten: ${BEATEN_W11(['11-castle'])}, unlockedLevels: ${SECRETS_W11}, wmap: { w: 11, at: 10 } })`);
@@ -99,36 +99,36 @@ test.describe('Season 2 in the main game', () => {
     /* the 11-castle is won (as its LEVEL CLEAR does): the new end of World 11 plays over the map */
     await k11(page, "(k) => k.worldMap(k.beatLevel('11-castle'))");
     const end = await skipEnding(page);
-    expect(end.beats).toEqual(['friend', 'name', 's2home', 's2party', 's2globe', 's2india', 'tbc', 'credits']);
+    expect(end.beats).toEqual(['friend', 'name', 's2home', 's2party', 's2globe', 's2japan', 'tbc', 'credits']);
     expect(end.card, 'the Season 2 card under TO BE CONTINUED').toBe(true);
     const s1 = await settle(page);
     expect(s1).toMatchObject({ world: 11, at: 10, gate: null });
     expect(s1.stops[10].state).toBe('beaten');
     expect(s1.stops[11]).toMatchObject({ kind: 'bonus', built: true, state: 'open' });
-    /* on: the bonus stop (off the trail, never in the way), then the airport: the plane to India */
+    /* on: the bonus stop (off the trail, never in the way), then the airport: the plane to Japan */
     await k11(page, '(k) => k.mapGo(1)');
     expect(await settle(page)).toMatchObject({ world: 11, at: 11 });
     await k11(page, '(k) => k.mapGo(1)');
-    await expect.poll(async () => (await mapState(page)).banner).toBe('✈ FLYING TO INDIA!');
+    await expect.poll(async () => (await mapState(page)).banner).toBe('✈ FLYING TO JAPAN!');
     const s2 = await settle(page);
-    expect(s2).toMatchObject({ world: 12, bonus: false, three: false, at: 0 });
-    expect(s2.stops.map((q) => q.id)).toEqual(['12-1', '12-2', '12-3', '12-4', '12-fort', '12-5', '12-6', '12-7', '12-secret', '12-8', '12-castle']);
-    expect(s2.stops[0]).toMatchObject({ id: '12-1', built: true, state: 'open' });
+    expect(s2).toMatchObject({ world: 13, bonus: false, three: false, at: 0 });
+    expect(s2.stops.map((q) => q.id)).toEqual(['13-1', '13-2', '13-3', '13-4', '13-fort', '13-5', '13-6', '13-7', '13-secret', '13-8', '13-castle']);
+    expect(s2.stops[0]).toMatchObject({ id: '13-1', built: true, state: 'open' });
     expect(s2.stops.slice(1).filter((q) => q.kind !== 'secret').map((q) => q.state)).toEqual(Array(9).fill('locked'));
-    expect((await progress(page)).wmap).toEqual({ w: 12, at: 0 });
-    /* ◀ from India's first stop goes back to the 11-castle, not the bonus stop */
+    expect((await progress(page)).wmap).toEqual({ w: 13, at: 0 });
+    /* ◀ from Japan's first stop goes back to the 11-castle, not the bonus stop */
     await k11(page, '(k) => k.mapGo(-1)');
     expect(await settle(page)).toMatchObject({ world: 11, at: 10 });
-    /* India's first level opens */
-    await k11(page, "(k) => k.mapWarp(12, 0)");
+    /* Japan's first level opens */
+    await k11(page, "(k) => k.mapWarp(13, 0)");
     await settle(page);
     await page.locator('#owPlay').click();
-    await expect.poll(() => page.evaluate(() => (window as unknown as { __k11: { levelInfo: () => { id: string | null } } }).__k11.levelInfo().id)).toBe('12-1');
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __k11: { levelInfo: () => { id: string | null } } }).__k11.levelInfo().id)).toBe('13-1');
     await expect(page.locator('#s2QuitBtn'), 'no test feedback in a story level').toBeHidden();
     expect(errors).toEqual([]);
   });
 
-  test('a save from before Season 2 that beat World 11 and the 3D sneak peek: India stays unbeaten, the new ending plays once when the map opens, then the trip to India', async ({ page }) => {
+  test('a save from before Season 2 that beat World 11 and the 3D sneak peek: the trail stays unbeaten, the new ending plays once when the map opens, then the trip to Japan', async ({ page }) => {
     test.setTimeout(180_000);
     const errors = watchErrors(page);
     /* the live game's save: Worlds 1-11 beaten, the old ending seen, the four 3D sneak-peek levels cleared (the 3D page wrote them
@@ -147,31 +147,58 @@ test.describe('Season 2 in the main game', () => {
     expect(raw.bonus3d.beaten['12-4']).toBe(1);
     await page.locator('#startBtn').click({ force: true });
     const end = await skipEnding(page);
-    expect(end.beats).toEqual(['friend', 'name', 's2home', 's2party', 's2globe', 's2india', 'tbc', 'credits']);
+    expect(end.beats).toEqual(['friend', 'name', 's2home', 's2party', 's2globe', 's2japan', 'tbc', 'credits']);
     const s1 = await settle(page);
     expect(s1).toMatchObject({ world: 11, at: 11 });
     expect(s1.stops[11]).toMatchObject({ kind: 'bonus', state: 'open' });
     expect((await progress(page)).s2EndingDue).toBe(false);
     await k11(page, '(k) => k.mapGo(1)');
-    await expect.poll(async () => (await mapState(page)).banner).toBe('✈ FLYING TO INDIA!');
+    await expect.poll(async () => (await mapState(page)).banner).toBe('✈ FLYING TO JAPAN!');
     const s2 = await settle(page);
-    expect(s2).toMatchObject({ world: 12, bonus: false, at: 0 });
-    const india = Object.fromEntries(s2.stops.map((q) => [q.id, q.state]));
-    expect(india, 'the sneak peek did not beat India').toMatchObject({ '12-1': 'open', '12-4': 'locked', '12-5': 'locked', '12-fort': 'locked', '12-6': 'locked', '12-secret': 'locked' });
+    expect(s2).toMatchObject({ world: 13, bonus: false, at: 0 });
+    const japan = Object.fromEntries(s2.stops.map((q) => [q.id, q.state]));
+    expect(japan, 'the sneak peek beat nothing on the trail').toMatchObject({ '13-1': 'open', '13-4': 'locked', '13-5': 'locked', '13-fort': 'locked', '13-6': 'locked', '13-secret': 'locked' });
     /* once: a reload does not play the ending again */
     await page.reload();
     await ready(page);
     await page.locator('#startBtn').click({ force: true });
-    expect(await settle(page)).toMatchObject({ world: 12, at: 0 });
+    expect(await settle(page)).toMatchObject({ world: 13, at: 0 });
     expect((await k11<CutS>(page, '(k) => k.cut()')).on).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  /* 2026-12-26: World 12 was taken out. A save that stood in it, or was half way through it, or had finished it, goes on in Japan and loses nothing */
+  test('a save that stood in World 12 goes on in Japan with its candles, golden candles and levels; one further along stays where it is', async ({ page }) => {
+    test.setTimeout(180_000);
+    const errors = watchErrors(page), base = `introSeen: true, beltSeen: 11, blackBelt: true, endingSeen: true, glitchyTeam: true, worldsName: true, bonus3dMoved: true, escapes: ${ESCAPES}, unlockedLevels: ${SECRETS_W11}, wallet: 55, totalCandles: 80`;
+    const W12 = "Object.fromEntries(['12-1', '12-2', '12-3', '12-4', '12-fort', '12-5', '12-6', '12-7', '12-8', '12-castle'].map((q) => [q, 1]))";
+    for (const [what, beaten, wmap, want] of [
+      ['at its first stop', '{}', '{ w: 12, at: 0 }', { world: 13, at: 0 }], ['half way through', "{ '12-1': 1, '12-2': 1, '12-3': 1 }", '{ w: 12, at: 3 }', { world: 13, at: 0 }],
+      ['all of it beaten, still there', W12, '{ w: 12, at: 10 }', { world: 13, at: 0 }], ['on to Japan already', `Object.assign({ '13-1': 1 }, ${W12})`, '{ w: 13, at: 1 }', { world: 13, at: 1 }],
+      ['on World 11, World 12 open', '{}', '{ w: 11, at: 10 }', { world: 11, at: 10 }]] as const) {
+      await page.goto('about:blank');
+      await seed(page, `({ ${base}, goldenCandles: { '1-1': 1, '12-1': 1 }, levelsBeaten: Object.assign(${BEATEN_W11()}, ${beaten}), wmap: ${wmap} })`);
+      const n0 = Object.keys((await progress(page)).levelsBeaten).length;
+      await page.locator('#startBtn').click({ force: true });
+      const s = await settle(page);
+      expect(s, what).toMatchObject(want);
+      expect(s.stops[want.world === 13 ? 0 : 11].state, what).not.toBe('locked');
+      const p = await progress(page);
+      expect(p, what).toMatchObject({ wallet: 55, wmap: { w: want.world, at: want.at } });
+      expect(Object.keys(p.levelsBeaten).length, what + ': every level it beat still counts').toBe(n0);
+    }
+    /* and the trail knows no World 12: the jump list goes from 11 to 13 */
+    expect(await page.evaluate(() => (window as unknown as Win).KinanLevels.list().filter((id) => /^12-/.test(id)))).toEqual([]);
+    await page.evaluate(() => (document.querySelector('#owJump') as HTMLElement).click());
+    await expect.poll(() => page.locator('#jumpBody .jworld b').allTextContents()).toEqual(['World 1', 'World 2', 'World 3', 'World 4', 'World 5', 'World 6', 'World 7', 'World 8', 'World 9', 'World 10', 'World 11', 'World 13']);
     expect(errors).toEqual([]);
   });
 
   test('?world=13 opens Japan with its first level ready: on a fresh save, on a save that has played (nothing lost), and on one further along', async ({ page }) => {
     test.setTimeout(180_000);
     const errors = watchErrors(page);
-    const open = async (n: number): Promise<MapS> => {
-      await page.goto(`${BASE}?devtools=1&world=${n}`);
+    const open = async (n: number, link = n): Promise<MapS> => {
+      await page.goto(`${BASE}?devtools=1&world=${link}`);
       await ready(page);
       await page.waitForFunction((w) => { const s = (window as unknown as Win).__k11.mapState(); return s.mounted && s.world === w; }, n, { timeout: 30_000 });
       return settle(page);
@@ -182,14 +209,14 @@ test.describe('Season 2 in the main game', () => {
     expect(s0.stops[0]).toMatchObject({ id: '13-1', built: true, state: 'open' });
     expect(new URL(page.url()).searchParams.get('world'), 'the link is used once').toBeNull();
     const p0 = await progress(page);
-    for (const id of ['1-1', '11-castle', '12-1', '12-castle']) expect(p0.levelsBeaten[id], id).toBe(1);
+    for (const id of ['1-1', '11-castle']) expect(p0.levelsBeaten[id], id).toBe(1);
     expect(p0.levelsBeaten['13-1']).toBeUndefined();
     expect((await k11<CutS>(page, '(k) => k.cut()')).on, 'no cutscene').toBe(false);
-    /* the same for India, Mexico and France */
-    for (const n of [12, 14, 15]) {
+    /* the same for Mexico and France; an old link to World 12 opens Japan */
+    for (const [link, n] of [[12, 13], [14, 14], [15, 15]]) {
       await page.evaluate(() => localStorage.clear());
-      const s = await open(n);
-      expect(s, `?world=${n}`).toMatchObject({ world: n, at: 0 });
+      const s = await open(n, link);
+      expect(s, `?world=${link}`).toMatchObject({ world: n, at: 0 });
       expect(s.stops[0], `?world=${n}`).toMatchObject({ id: `${n}-1`, state: 'open' });
     }
     /* a save that has played (World 3, candles, pets): it keeps all of it and Japan opens */

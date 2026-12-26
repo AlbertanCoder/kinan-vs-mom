@@ -26,7 +26,7 @@ test('a dark level is dark up to the top of an upright phone', async ({ page }) 
     return out;
   });
   console.log(JSON.stringify(seen));
-  expect(seen.length).toBeGreaterThan(1); expect(seen.map((s) => s.id)).toEqual(expect.arrayContaining(['12-5', '14-5']));
+  expect(seen.length).toBeGreaterThan(1); expect(seen.map((s) => s.id)).toEqual(expect.arrayContaining(['13-5', '14-5']));
   for (const s of seen) { expect(s.brightest, s.id + ': the top of the screen is dark').toBeLessThan(48); expect(s.step, s.id + ': no hard line').toBeLessThan(20); }
   expect(errors).toEqual([]);
 });

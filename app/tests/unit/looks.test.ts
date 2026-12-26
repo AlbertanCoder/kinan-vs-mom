@@ -30,7 +30,8 @@ const levelsCtx = ((): { list: Def[]; reg: { get: (id: string) => unknown } } =>
   for (const f of ctx.KINAN_LEVEL_FILES as string[]) runInContext(readFileSync(join(ROOT, 'levels', f), 'utf8'), ctx, { filename: f });
   return { list: defs.filter((d) => /^\d+-/.test(d.id)), reg: { get: (id) => defs.find((d) => d.id === id) } };
 })();
-const FILES = ['scenery', 'kit', 'maps', ...Array.from({ length: 15 }, (_, i) => `w${String(i + 1).padStart(2, '0')}`)];
+const NUMS = Array.from({ length: 15 }, (_, i) => i + 1).filter((n) => n !== 12);   /* (World 12 was taken out on 2026-12-26) */
+const FILES = ['scenery', 'kit', 'maps', ...NUMS.map((n) => `w${String(n).padStart(2, '0')}`)];
 const src = (f: string): string => readFileSync(join(ROOT, 'looks', `${f}.js`), 'utf8');
 
 /* the level the pictures are drawn into: ground from row 12, one shelf, one spring */
@@ -43,8 +44,8 @@ for (const f of FILES) if (existsSync(join(ROOT, 'looks', `${f}.js`))) runInCont
 const kit = (win.KV_LOOK as (b: unknown) => { K: unknown; of: (id: string, l: unknown) => (Built & { def: Look }) | null })(bridge);
 
 describe('the new look of Worlds 1 to 15 (looks/)', () => {
-  it('every level of the 15 worlds has its own', () => {
-    expect(levelsCtx.list.length).toBe(165);
+  it('every level of the worlds has its own', () => {
+    expect(levelsCtx.list.length).toBe(154);
     expect(levelsCtx.list.filter((d) => { L.levelId = d.id; return !kit.of(d.id, L); }).map((d) => d.id)).toEqual([]);
   });
 
@@ -58,7 +59,7 @@ describe('the new look of Worlds 1 to 15 (looks/)', () => {
     expect((list as RegExpExecArray)[1].match(/[a-z]+\d*/g)).toEqual(FILES);
   });
 
-  for (let w = 1; w <= 15; w++) it(`World ${w}: the pictures fit and can be painted, also with LITE effects and on a tall phone`, () => {
+  for (const w of NUMS) it(`World ${w}: the pictures fit and can be painted, also with LITE effects and on a tall phone`, () => {
     const bad: string[] = [];
     for (const d of levelsCtx.list.filter((q) => q.world === w)) {
       L.levelId = d.id; const S = kit.of(d.id, L); if (!S) { bad.push(`${d.id} has no look`); continue; } const def = S.def;

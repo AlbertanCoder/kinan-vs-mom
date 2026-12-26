@@ -1,7 +1,7 @@
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
 
 /* THE FINALE AFTER WORLD 15 (2026-12-25: a reviewer found it smaller than World 11's ending: two short scenes, then TO BE CONTINUED again and credits that
-   ended with World 11). Now: one big table in Paris with every friend of four countries, the way home, home, a photograph that stays with the name on it, credits
+   ended with World 11). Now: one big table in Paris with every friend of three countries, the way home, home, a photograph that stays with the name on it, credits
    with everybody of Worlds 1 to 15 in them, good night. These run the drawn version (?cuts=0): the browser that tests has no 3D. */
 const DEV_URL = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1&cuts=0`;
 type Credit = [string, string?];
@@ -32,7 +32,6 @@ async function boot(page: Page, extra: Record<string, unknown> = {}): Promise<st
 
 /* everybody he made friends with, world by world */
 const FRIENDS: Record<string, string[]> = {
-  INDIA: ['the Market Monkey', 'the Monsoon Frog', 'the Tiger Cub', 'the Ladoo Lady'],
   JAPAN: ['the Snow Monkey', 'the Samurai Armour', 'the Kitsune', 'the Sushi Robot'],
   MEXICO: ['the Giant Axolotl', 'the Lava Iguana', 'the Road Runner', 'the Boat Band'],
   FRANCE: ['the Pigeon King', 'the Stone Gargoyle', 'the Mountain Goat', 'the Bookseller']
