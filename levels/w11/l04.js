@@ -50,6 +50,11 @@
      glowing red, ferns and cycads, a long-necked dinosaur and
      pterosaurs far off.
    ENGINE REQUESTS: THE ALPHA T-REX herself (the second run).
+   THE TEST (2026-12-25): THE THREE PUFFS (194-208): three vents in a lava
+     pit of 14, and behind them the five-tile cliff. The clouds puff one
+     after the other: hop over while they rest, wait when the next one is
+     up, and let the last one lift him onto the cliff. A flag right before
+     it (c190). (The 5 gap moved to 183-187 for it.)
    ============================================================ */
 (function () {
   var N = 270, H = [], S = [], OP = [], SK = [], cd = [], fo = [], VE = [];
@@ -75,7 +80,7 @@
     for (var k = 3; k < rise * 16 / 16; k += 2) cd.push([c + 1, 11 - k]);
   }
 
-  pit(40, 42); pit(135, 138); pit(192, 196);
+  pit(40, 42); pit(135, 138); pit(183, 187); pit(194, 207);
 
   /* ---- ACT 1 ---- */
   TL.gift.push([6, 8, 'candle']); TL.brick.push([5, 8], [7, 8]);
@@ -123,16 +128,15 @@
   TL.gift.push([166, 8, 'cake']); TL.brick.push([165, 8], [167, 8]);
   run(164, 180, 2);
   /* ---- ACT 3 ---- */
-  fo.push([178, 11, 'slug'], [184, 6, 'mosquito'], [187, 11, 'egg']);
+  fo.push([178, 11, 'slug'], [178, 5, 'mosquito']);
   TL.gift.push([176, 8, 'candle']); TL.brick.push([175, 8], [177, 8]);
-  TL.gift.push([186, 8, 'heart']);
-  arc(191, 197, 5, 11); run(182, 189, 2);
-  fo.push([200, 11, 'puddlefrog'], [203, 11, 'mud']);
-  run(198, 203, 2);
-  vent(205, 5, 450, 300);                                                /* THE LAST VENT: a five-tile cliff */
+  TL.gift.push([190, 8, 'heart']);
+  arc(182, 188, 5, 11); run(180, 181, 1); run(189, 192, 2);
+  /* THE THREE PUFFS (the level's one real test): vents right in the lava, the last one lifts him onto a five-tile cliff */
+  VE.push([195, 3, 5, 440, 0], [200, 3, 5, 440, 340], [205, 3, 5, 440, 240]); cd.push([196, 9], [196, 7], [201, 9], [201, 7], [206, 9], [206, 7]);
   box(208, 7, 214, 11, 'lavarock'); box(215, 9, 215, 11, 'lavarock'); box(216, 11, 216, 11, 'lavarock');
   cd.push([208, 6], [209, 6], [210, 6], [211, 6], [212, 6], [213, 6], [214, 6], [215, 8], [216, 10]);
-  TL.gift.push([202, 8, 'candle']);
+  TL.gift.push([211, 3, 'candle']);                                      /* the prize up on the cliff */
   fo.push([219, 11, 'slug'], [229, 11, 'egg'], [226, 6, 'mosquito']);
   run(218, 236, 2);
   TL.gift.push([232, 8, 'cake']); TL.brick.push([231, 8], [233, 8]);
@@ -158,6 +162,8 @@
     ],
     goldenCandle: { col: 125, row: 9 },
     checkpoint: { col: 178, row: 11 },
+    flags: [[190, 11]],   /* a flag right before the test */
+    trial: { from: 192, to: 208 },
     /* THE ALPHA T-REX (index.html ARENA_KINDS 'alpha-rex', 3 phases): gates c241 and c267, her flag at c238. Never a
        stomp: the baby hops onto its nest by the gate; Kinan carries it across between her echo stomps and boulders,
        and each time she stops to sniff, sets it down on the next glowing rock. The third rock is at her feet */

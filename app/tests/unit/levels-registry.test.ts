@@ -177,6 +177,23 @@ describe('the lint holds the design rules (docs/LEVEL-AUTHORING.md §5)', () => 
     expect(sandbox().K.validate(wide({ trial, ...ride })).join()).toMatch(/needs a checkpoint flag/);
     expect(sandbox().K.validate(wide({ flags, trial: { from: 20, to: 12 }, ...ride })).join()).toMatch(/trial must be/);
   });
+  it('the real tests of Worlds 8 to 11 (2026-12-25): every numbered level of 8 and 9 has one, and 10-5, 10-7, 11-4 and 11-7; each lies in the second half, 9 to 40 columns long', () => {
+    const s = sandbox(), want = [8, 9].flatMap((w) => [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `${w}-${n}`)).concat(['10-5', '10-7', '11-4', '11-7']);
+    for (const f of manifestFiles().filter((f) => /^w(08|09|10|11)\/l\d/.test(f))) s.run(f);
+    for (const id of want) {
+      const d = s.K.get(id) as (Def & { trial?: { from: number; to: number } }) | null, t = d && d.trial;
+      expect(t, `${id} has a test`).toBeTruthy();
+      expect(t!.from, `${id}: in its second half`).toBeGreaterThan(d!.heights.length / 2);
+      expect(t!.to - t!.from, `${id}: long enough to be one`).toBeGreaterThanOrEqual(9);
+      expect(t!.to - t!.from, `${id}: and short enough to try again`).toBeLessThanOrEqual(40);
+    }
+  });
+  it('World 12 begins gently (2026-12-25): the first goo gaps of 12-1 and 12-2 are soft (a miss costs no heart), the later ones are not', () => {
+    const s = sandbox(); s.run('w12/l01.js'); s.run('w12/l02.js');
+    const goo = (id: string) => (s.K.get(id) as unknown as { areas: { hazards: (number | string)[][] }[] }).areas.flatMap((a) => a.hazards.map((z) => z[4] === 'soft'));
+    expect(goo('12-1')).toEqual([true, true, true, false, false, false]);
+    expect(goo('12-2')).toEqual([true, false, false, false]);
+  });
   it('every screen has a toy', () => {
     const d = base();
     d.tiles = {}; d.pipes = []; d.foes = [[40, 11, 'sock']];

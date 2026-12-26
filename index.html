@@ -1452,7 +1452,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 .roomscr .scrv{flex:1 1 0;min-height:0}.roomscr .scrc{display:flex;flex-direction:column;height:100%;gap:8px;padding:0}.roomscr .scrfoot{display:none}
 .roombox{position:relative;flex:1 1 0;min-height:0;overflow:hidden;border:3px solid var(--ink)}.roombox canvas{position:absolute;left:0;top:0;image-rendering:pixelated}.roomspots{position:absolute;inset:0}
 .rspot{position:absolute;padding:0;margin:0;background:none;border:0;cursor:pointer;touch-action:manipulation;color:#fff}
-.rspot::before{content:'';position:absolute;inset:-5px}.rspot i{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);white-space:nowrap;font:700 12px/1 var(--read);font-style:normal;padding:2px 4px;background:rgba(17,14,40,.82);color:#e9e6ff;border-radius:2px;pointer-events:none}.rspot i:empty{display:none}.rspot[data-id=scope] i{bottom:auto;top:24%}.rspot.can i{background:var(--gold);color:#241a05}
+.rspot.on{z-index:3}.rspot::before{content:'';position:absolute;inset:-5px}.rspot i{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);white-space:nowrap;font:700 12px/1 var(--read);font-style:normal;padding:2px 4px;background:rgba(17,14,40,.82);color:#e9e6ff;border-radius:2px;pointer-events:none}.rspot i:empty{display:none}.rspot[data-id=scope] i{bottom:auto;top:24%}.rspot.can i{background:var(--gold);color:#241a05}
 .roombar{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;min-height:64px;padding:6px 10px;background:#11132b;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--panel2)}
 .roombar canvas{width:52px;height:52px;image-rendering:pixelated}.rbw b{display:block;font:400 19px/1.1 var(--display);color:var(--gold);letter-spacing:.03em}.rbw span{display:block;font:700 15px/1.25 var(--read)}.rbw span b{display:inline;font:inherit;color:inherit}
 .rbgo{display:flex;align-items:center;gap:12px}.rbneed{position:relative;padding-bottom:7px;font:700 16px/1.1 var(--read);white-space:nowrap;color:var(--gold)}.rbneed .candle-ico{margin-left:7px}.rbneed u{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gold) var(--f),#2b2f63 var(--f))}
@@ -8109,12 +8109,12 @@ function arenaWayTick(A) {   /* (the banner of a new round is read first) */
   if (!A.wayNext || toastUp()) return;
   const w = A.wayNext; A.wayNext = null; toastHold = 0; toast(w, wayMs(w), true);
 }
-/* is the opening still being said? (20 s at most, counted in frames: a test steps them faster than the clock) */
+/* is the opening still being said? (25 s of talking at most, counted in frames: a test steps them faster than the clock) */
 function arenaOpening(A) {
   if (!A.opening) return false;
-  A.openF++;
+  A.openF++; if (!toastUp() && !A.storyWait) A.openT = (A.openT || 0) + 1;
   if ((P.kicks || 0) !== A.openK) { A.openK = P.kicks || 0; arenaOpenNext(A); }
-  if (A.openF > 1200 || !toastUp() && !A.line && !A.lineQ.length) { A.opening = false; if (el.bossLine) el.bossLine.classList.remove('skippable'); return false; }
+  if (A.openT > 1500 || !toastUp() && !A.line && !A.lineQ.length) { A.opening = false; if (el.bossLine) el.bossLine.classList.remove('skippable'); return false; }
   return true;
 }
 function arenaOpenNext(A) {
@@ -8219,7 +8219,7 @@ function arenaStart(A) {
   A.music = Music.name; Music.play('boss'); SFX.boss();
   Story.q = Story.q.filter((x) => !/^talk_/.test(x.id));   /* World 6: a level's story bubbles not said yet stay on the way in */
   A.lineQ = []; const orig = arenaOrig(A); if (A.tries === 1 || !orig) for (const id of (A.tries === 1 ? A.K.lines.intro : A.K.lines.retry)) arenaSay(A, id);
-  toastHold = 0; A.wayNext = null; A.opening = orig && A.tries === 1; A.openF = 0; A.openK = P.kicks || 0;
+  toastHold = 0; A.wayNext = null; A.opening = orig && A.tries === 1; A.openF = A.openT = 0; A.openK = P.kicks || 0;
   const again = orig && A.tries > 1, way = (!A.K.xf && A.K.ways && A.K.ways[A.hitBy]) || ARENA_WAY[A.hitBy] || A.K.hint;
   const first = again ? (A.kept ? arenaKeep(A)(b.max - b.hp, b.hp) + ' ' : '') + (A.K.tips ? '' : way) : '<b>' + A.K.name + '!</b> ' + (A.kept ? arenaKeep(A)(b.max - b.hp, b.hp) + ' ' : '') + (A.kept && isXmas(L.levelId) && A.K.smarter && A.K.smarter[b.phase - 2] || A.K.hint) + (A.helped ? '<br>✨ Glitchy is bugging ' + (A.K.she === 'SHE' ? 'her' : A.K.she === 'THEY' ? 'them' : 'him') + ' for you.' : ''); if (again) A.told[A.hitBy] = 1;
   if (first) toast(first, orig ? wayMs(first) : readMs(first), true);
@@ -10756,7 +10756,7 @@ function actionUp2(k) { releaseInto(input2, k); }
 function pressInto(inp, k) {
   if (k === 'left') inp.left = true;
   else if (k === 'right') inp.right = true;
-  else if (k === 'jump' || k === 'upjump') { if (!inp.jump) { inp.jumpBuf = smash ? 10 : 8; inp.upJ = k === 'upjump'; } inp.jump = true; if (k === 'upjump') { inp.up = true; inp.upT = 18; } }
+  else if (k === 'jump' || k === 'upjump') { if (!inp.jump) inp.upJ = k === 'upjump'; if (!inp.jump) inp.jumpBuf = smash ? 10 : 8; inp.jump = true; if (k === 'upjump') { inp.up = true; inp.upT = 18; } }
   else if (k === 'up') { inp.up = true; inp.upT = 18; }   /* ↑ remembers itself for 18 frames, so ↑-then-SPECIAL lands as the up special (round-2 P12) */
   else if (k === 'down') { inp.down = true; inp.downT = 18; }
   else if (k === 'fire') { inp.fireBuf = smash ? 12 : 10; inp.fireHeld = true; }   /* held = RUN (§1.1) */
@@ -12865,7 +12865,8 @@ let glitchyOffer = null;   /* the spot Glitchy is asking about while the yes/no 
 function noteDeathSpot(x) {
   if (!L || !L.authored || !Number.isFinite(x)) return null;
   L.deathSpots = L.deathSpots || [];
-  let sp = L.deathSpots.find((q) => Math.abs(q.x - x) < HELP_SPOT);
+  const tr = L.tw && L.tw.trial, inT = (v) => !!tr && v > tr.x0 - 4 * T && v < tr.x1 + 4 * T;   /* the one real test of a level counts as ONE place, however wide it is (2026-12-25: 14 falls in it and Glitchy never asked) */
+  let sp = L.deathSpots.find((q) => Math.abs(q.x - x) < HELP_SPOT || inT(q.x) && inT(x));
   if (!sp) { sp = { x: x, n: 0 }; L.deathSpots.push(sp); }
   sp.n++; sp.x = x;
   if (isXmas(L.levelId) && (sp.n === 3 || sp.n === 4) && P.max < 5) { P.max++; P.hp = Math.min(P.max, P.hp + 1); updHud(); }   /* the Christmas levels: three tries lost in one spot and he quietly has a heart more */
@@ -16114,7 +16115,7 @@ function s2HazardTick() {
       while (ty > -(L.up | 0) && solid(bc, ty)) ty--;
       while (ty < ROWS && !solid(bc, ty + 1)) ty++;
       P.x = bx; P.y = (ty + 1) * T - P.h; P.vx = 0; P.vy = 0; P.s2fling = null; P.s2ropeLast = null;
-      sparks(P.x + P.w / 2, Z.y0 + 4, 8, ['#fff', '#7be3a3']); pop(P.x - 10, P.y - 16, 'TRY AGAIN!', 50, '#7be3a3');
+      sparks(P.x + P.w / 2, Z.y0 + 4, 8, ['#fff', '#7be3a3']); pop(P.x - 10, P.y - 16, S.ropes.some((R) => R.ax > Z.x0 && R.ax < Z.x1) ? 'TRY AGAIN!' : 'JUMP OVER IT!', 50, '#7be3a3');   /* (2026-12-25: the first goo gaps of World 12 have no rope over them) */
       return;
     }
     if (!s2PitSplash(Z)) sparks(P.x + P.w / 2, Z.y0 + 4, 10, (S2_RISES[Z.look] || S2_RISES.glitch).bits.concat('#fff')); P.y = H + 11; P.s2trench = true; return;   /* the pit rule: a heart, back to safe ground */
@@ -30306,6 +30307,16 @@ const TRIAL_LOOK = {
     R('#1b1220', (w >> 1) - 7, -46, 14, 8); const up = (m.dy || 0) < 0, on = Math.abs(m.dy || 0) > 0.05; for (let q = 0; q < 4; q++) R(on ? (up ? '#7be3a3' : '#ff8a6a') : '#ffe07a', (w >> 1) - 1 - (up ? q : 3 - q), -44 + q, 2 + (up ? q : 3 - q) * 2, 1);
     R('#1b1220', -1, -1, w + 2, 9); R('#5a6a88', 0, 0, w, 7); R('#c9d2e4', 0, 0, w, 1); R('#2f3a54', 0, 6, w, 1); for (let q = 3; q < w - 2; q += 6) R('#f0c040', q, 3, 3, 1);
   },
+  flutter: (m, R, w) => {   /* 10-5: a big butterfly, wide awake: bright, its wings going: it carries him */
+    const h = w >> 1, f = Math.floor(L.tw.t / 6) % 2, c = [['#ff8a3d', '#ffe08a'], ['#4aa8f0', '#d8f4ff'], ['#ff5fa2', '#ffd8ec']][Math.floor(m.x / 64) % 3];
+    R('#fff6b0', -2, 0, w + 4, 2); R('#ffffff', 2, 0, w - 4, 1); for (const d of [-1, 1]) for (let q = 0; q < 14; q++) { const x = d < 0 ? h - 3 - q : h + 2 + q, y = 2 - (f ? q >> 2 : -(q >> 2)), t = q < 11 ? 9 : 6; R('#1b1220', x, y - 1, 1, t + 2); R(q > 9 ? '#1b1220' : c[0], x, y, 1, t); if (q > 2 && q < 7) R(c[1], x, y + 3, 1, 3); if (q === 11) R('#ffffff', x, y + 2, 1, 2); }
+    R('#1b1220', h - 3, 0, 6, 13); R('#5a3a2a', h - 2, 1, 4, 11); R('#ffffff', h - 2, 3, 1, 2); R('#ffffff', h + 1, 3, 1, 2); R('#1b1220', h - 4, -4, 1, 4); R('#1b1220', h + 3, -4, 1, 4);
+  },
+  drowsy: (m, R, w) => {   /* 10-5: a tired one: grey, wings hanging, eyes shut, z z z: it sinks as soon as he stands on it */
+    const h = w >> 1; R('#a8a4b8', 2, 0, w - 4, 1); for (const d of [-1, 1]) for (let q = 0; q < 11; q++) { const x = d < 0 ? h - 3 - q : h + 2 + q, y = 1 + (q * 5 >> 3); R('#1b1220', x, y - 1, 1, 13 - (q >> 1)); R(q > 8 ? '#55506a' : '#8a86a0', x, y, 1, 11 - (q >> 1)); if (q > 2 && q < 6) R('#b8b4c8', x, y + 4, 1, 2); }
+    R('#1b1220', h - 3, 0, 6, 13); R('#6a6070', h - 2, 1, 4, 11); R('#1b1220', h - 2, 4, 1, 1); R('#1b1220', h + 1, 4, 1, 1);
+    for (let k = 0; k < 2; k++) { const u = ((L.tw.t + k * 45) % 90) / 90, a = h + 7 + u * 8, b = -5 - u * 13; R('#ffffff', a, b, 4, 1); R('#ffffff', a + 2, b + 1, 1, 1); R('#ffffff', a + 1, b + 2, 1, 1); R('#ffffff', a, b + 3, 4, 1); }
+  },
   scale: (m, R, w) => {   /* 8-7: a pan of the market's fruit scale: brass, a heap of fruit hangs in the net under it */
     const F = m.sign > 0 ? ['#ffb02e', '#ff8a3c'] : ['#e8364b', '#7ac05a']; for (let q = 0; q < 7; q++) { const a = 6 + q * (w - 14) / 6, b = 7 + (q % 2) * 3 + (q > 1 && q < 5 ? 3 : 0); R('#1b1220', a - 1, b - 1, 7, 7); R(F[q % 2], a, b, 5, 5); R('rgba(255,255,255,.6)', a + 1, b + 1, 1, 1); }
     R('#1b1220', -1, -1, w + 2, 7); R('#d9a53a', 0, 0, w, 5); R('#fff0b8', 0, 0, w, 1); R('#8a5a14', 0, 4, w, 1); for (const q of [0, w - 2]) R('#8a5a14', q, 1, 2, 3);
@@ -34430,7 +34441,7 @@ function twistsOf11(def, a, base, tw, w, set) {
   }
   if (a.wand) c.wand = { c: base + a.wand[0], r: a.wand[1], got: false };
   for (const v of a.vents || []) {
-    const m = { kind: 'vent', x0: (base + v[0]) * T, y0: a.heights[v[0]], w: (v[1] || 3) * T, h: 6, rise: (v[2] || 5) * T, per: Math.max(440, v[3] || 450), ph: v[4] || 0, warn: false, up: 0 };
+    const m = { kind: 'vent', x0: (base + v[0]) * T, y0: a.heights[v[0]] == null ? 12 * T : a.heights[v[0]], pit: a.heights[v[0]] == null, w: (v[1] || 3) * T, h: 6, rise: (v[2] || 5) * T, per: Math.max(440, v[3] || 450), ph: v[4] || 0, warn: false, up: 0 };
     tw.movers.push(m); c.vents.push(m);
   }
   if (a.baby) c.baby = { x: (base + a.baby[0]) * T + 8, y: (a.baby[1] + 1) * T, got: false, face: 1 };
@@ -34763,7 +34774,7 @@ function drawTwists11(cx, k0, k1) {   /* in the level, before the foes and Kinan
   }
   for (const m of c.vents) {   /* a volcano vent: a glowing shaft, steam while it warms up, a puffy cloud lift */
     const x = m.x - cx; if (x + m.w < -10 || x > W + 10) continue;
-    const bot = m.y0 + 2 * T;
+    const bot = m.y0 + 2 * T; if (m.pit) { F(x - 6, m.y0 + 4, m.w + 12, H - m.y0, '#2e2420'); F(x - 4, m.y0 + 4, 3, H - m.y0, '#6a4a3a'); F(x + m.w + 1, m.y0 + 4, 3, H - m.y0, '#4a3228'); }   /* a vent right in the lava (11-4): a stone chimney standing in it */
     F(x - 2, m.y0, 2, 2 * T, '#2e2420'); F(x + m.w, m.y0, 2, 2 * T, '#2e2420'); F(x, m.y0 + T, m.w, T, '#3a1a10');
     glowDisc(x + m.w / 2, bot - 4, m.w * 0.55, 'rgba(255,122,42,.7)', m.warn || m.up > 0 ? 0.9 : 0.5);
     F(x + 2, bot - 3, m.w - 4, 3, m.warn || m.up > 0 ? '#ffb040' : '#ff7a2a');
@@ -41943,12 +41954,10 @@ Object.assign(ARENA_KINDS['robo-rex'], {
   hint: 'Grab a <b>BONE</b> and throw it. Then hop on his back!',
   next: ['🦴 <b>ONE WIRE FIXED!</b> ', '🦴 <b>TWO WIRES FIXED!</b> '],
   smarter: ['The bones are <b>UP</b> on the platforms now!', 'A baby dino wants the bone. Be <b>QUICK!</b>'],
-  /* the same lines, Shad's "hop on its back and plug that wire in" before Kinan's "so he's not mean": it is what he needs to know, and it came after half a minute */
-  lines: Object.assign({}, ARENA_KINDS['robo-rex'].lines, { intro: ['t_rex_01', 't_w6_kinan_02', 't_w6_shad_01', 't_w6_shad_02', 't_w6_kinan_05'] }),
   phases: [
-    { walk: 0.7, windup: 52, rest: 42, tired: 39, pattern: ['wave', 'sweep', 'wave'], n: 1, speed: 1.12 },
-    { walk: 0.95, windup: 42, rest: 34, tired: 37, pattern: ['blow', 'wave', 'rain', 'toss', 'sweep', 'wave', 'rain'], n: 3, throwN: 2, speed: 1.25, feint: true, platforms: true },
-    { walk: 1.15, windup: 36, rest: 26, tired: 34, pattern: ['wave', 'charge2', 'rain', 'sweep', 'blow', 'toss', 'wave', 'rain'], n: 4, throwN: 2, speed: 1.35, feint: true, predict: true }
+    { walk: 0.7, windup: 52, rest: 42, tired: 39, pattern: ['sweep', 'wave', 'sweep'], n: 1, speed: 1 },
+    { walk: 0.95, windup: 42, rest: 34, tired: 37, pattern: ['blow', 'wave', 'rain', 'toss', 'sweep', 'wave', 'rain'], n: 3, throwN: 2, speed: 1.15, feint: true, platforms: true },
+    { walk: 1.15, windup: 36, rest: 26, tired: 34, pattern: ['wave', 'charge2', 'rain', 'sweep', 'blow', 'toss', 'wave', 'rain'], n: 3, throwN: 2, speed: 1.22, feint: true, predict: true }
   ]
 });
 /* ---------- World 7: DRIZZLE. "Why does everybody always run away from me?" It only wants company, so it floats after Kinan wherever he goes, and it rains wherever it is. LEAD it over the
@@ -42435,7 +42444,7 @@ function roomScreen(back, cane) {   /* cane: opened from the shop of a Christmas
     const q = ROOM_BY[V.sel], own = roomHas(q.id), open = roomOpen(q), have = progress.wallet || 0, can = open && !own && have >= q.price, nw = next(), Q = V.talk && V.talk[0];
     if (O && !O.rows) spots.forEach((e) => { e.hidden = ROOM_BY[e.dataset.id].b !== V.room; }); else spots.forEach((e) => { e.hidden = false; });
     $('#walletN').textContent = have; $('#roomN').textContent = roomN() + ' of ' + ROOM.length; refreshMenuCounters(cane);
-    spots.forEach((e) => { const p = ROOM_BY[e.dataset.id], o = roomHas(p.id), b = roomOpen(p), c = b && !o && have >= p.price; e.className = 'rspot' + (o ? ' own' : b ? ' sale' : ' shut') + (c ? ' can' : '') + (p.id === V.sel ? ' on' : ''); e.firstChild.textContent = o ? '' : c && V.tap === p.id ? 'Tap again!' : b ? p.price : p.w === nw ? 'World ' + p.w : '';
+    spots.forEach((e) => { const p = ROOM_BY[e.dataset.id], o = roomHas(p.id), b = roomOpen(p), c = b && !o && have >= p.price; e.className = 'rspot' + (o ? ' own' : b ? ' sale' : ' shut') + (c ? ' can' : '') + (p.id === V.sel ? ' on' : ''); e.firstChild.textContent = o ? '' : c && V.tap === p.id ? 'Tap again!' : b ? p.price : p.w === nw ? (box.clientWidth / (el.screen.querySelector('.oneroom') ? 1 : 2) < 300 ? '🔒' : 'World ') + p.w : '';   /* (on the smallest phones the word lay over the price beside it) */
       e.setAttribute('aria-label', o ? p.name + ', yours' : b ? p.name + ', ' + p.price + W0(' candles') : 'Beat World ' + p.w); });
     const pic = $('#rbPic'), x = pic.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 44, 44); x.imageSmoothingEnabled = false; bar.classList.toggle('says', !!Q);
     if (Q) { const im = new Image(); im.onload = () => { if (V.talk && V.talk[0] === Q) x.drawImage(im, 0, 0, 44, 44); }; im.src = portraitFor(Q[0], 'h'); }
@@ -43824,7 +43833,7 @@ const SMASH_CHARS = {
       dash: { start: 3, active: 12, end: 10, fx: -2, y: 8, w: 15, h: 8, dmg: 8, kx: 1.6, ky: -4.2, push: 3.7, pose: 'slide', sw: 'line', txt: 'SLIDE', say: 'He slides in low and they fly up.' },
       dair: { start: 5, active: 16, end: 6, y: 11, w: 15, h: 10, dmg: 7, kx: 1.4, ky: -2.4, bounce: true, pose: 'pogo', txt: 'POGO', say: 'He bounces off their heads, again and again.' }
     } },
-  shad: { name: 'Shad', w: 10, h: 16, sprite: 's', color: '#ff8a3d', spd: 0.97, jump: 1.0, power: 1.09, weight: 0.97, reach: 1.0, quick: 0,
+  shad: { name: 'Shad', w: 10, h: 16, sprite: 's', color: '#ff8a3d', spd: 0.97, jump: 1.0, power: 1.07, weight: 0.98, reach: 1.0, quick: 0,
     special: 'Plank Swing', pow: 'SWING', sp: { side: 'Plank Swing', up: 'Hammer Rocket', down: 'Construction Slam' }, superName: 'Wrecking Ball',
     moves: {
       fsmash: { start: 11, active: 6, end: 22, fx: -1, y: 1, w: 36, h: 13, dmg: 13, kx: 5.4, ky: -3.9, pose: 'ladder', txt: 'LADDER', say: 'Slow, but his ladder reaches twice as far.' },
@@ -43833,7 +43842,7 @@ const SMASH_CHARS = {
   chenoa: { name: 'Chenoa', w: 12, h: 21, sprite: 'c', color: '#5be37a', spd: 0.97, jump: 1.04, power: 1.02, weight: 1.02, reach: 1.4, quick: 1,
     special: 'Order Up! (plates)', pow: 'PLATES', sp: { side: 'Order Up!', up: 'Tray Spin', down: 'Send It Back' }, superName: 'Dinner Rush',
     moves: {
-      nair: { start: 4, active: 18, end: 8, y: -2, w: 24, h: 20, dmg: 3, kx: 0.4, ky: -1.6, twice: 9, dmg2: 7, kx2: 2.8, ky2: -2.8, pose: 'piro', txt: 'PIROUETTE', say: 'She turns twice and hits twice.' },
+      nair: { start: 4, active: 18, end: 8, y: -2, w: 24, h: 20, dmg: 3, kx: 0.4, ky: -1.6, twice: 6, dmg2: 6, kx2: 2.8, ky2: -2.8, pose: 'piro', txt: 'PIROUETTE', say: 'She turns twice and hits twice.' },
       fair: { start: 6, active: 7, end: 11, fx: null, cx: 0, y: 2, w: 36, h: 10, dmg: 9, kx: 3.2, ky: -2.4, pose: 'jete', sw: 'all', txt: 'BIG LEAP', say: 'A kick in front and behind at once.' }
     } },
   mom: { name: 'Mom', w: 10, h: 16, sprite: 'm', color: '#f39ac0', spd: 1.06, jump: 1.02, power: 1.03, weight: 0.98, reach: 1.0, quick: 0,
@@ -44340,7 +44349,7 @@ function updateFighter(f) {
     f.squash = 6;
     if (Math.abs(f.vy) > 2) dust(f.x + 5, f.y + f.h, 4);
     if (f.act && f.act.kind === 'slam') slamLand(f);
-    if (f.move && moveOf(f, f.move.id).air) f.move = null;   /* landing ends an air attack */
+    if (f.move && moveOf(f, f.move.id).air && !(moveOf(f, f.move.id).twice && f.move.hit.length)) f.move = null;   /* landing ends an air attack (not a pirouette that has hit: she turns to the end) */
   }
   if (f.onGround && f.landTile === 6) {   /* kitchen trampolines */
     f.vy = -10.4; f.onGround = false; f.airJumps = 1;
@@ -44414,11 +44423,12 @@ function updateMove(f) {
   if (mv.t >= a0 && mv.t < a1) {
     const box = moveBox(f, two && m.w2 ? Object.assign({}, m, { w: m.w2 }) : m);
     for (const o of smash.fighters) {
-      if (!rivals(f, o) || o.out || o.ko > 0 || mv.hit.indexOf(o.slot) >= 0 || !overlap(box, o)) continue;
+      if (!rivals(f, o) || o.out || o.ko > 0 || mv.hit.indexOf(o.slot) >= 0 || !overlap(box, o) || two && o.inv > 0 && o.inv < 5) continue;   /* (the second hit waits for the short safe moment after the first) */
       mv.hit.push(o.slot);
       const pw = c.power * (f.lolly > 0 ? 1.3 : 1) * mv.p, dmg = Math.max(1, Math.round((two ? m.dmg2 : m.dmg) * pw)), dir = m.cx != null && !(m.twice && !two) ? (o.x + o.w / 2 >= f.x + f.w / 2 ? 1 : -1) : f.face;
       smashHit(o, f, dmg, dir * (two ? m.kx2 : m.kx) * (0.85 + 0.15 * pw), (two ? m.ky2 : m.ky) * (0.85 + 0.15 * pw), m.txt);
       if (f.move !== mv) return;   /* (it was sent back to him) */
+      if (m.twice && !two && !f.onGround && o.stun > 0) { o.vx = f.vx; o.vy = f.vy; }   /* in the air the first one takes him along, or the second never found him */
       if (m.bounce && !f.onGround) { f.vy = inp.jump || inp.up ? -8 : -6.6; f.airJumps = 1; f.stretch = 6; mv.t = 0; mv.hit = []; SFX.spring(); }
     }
   }
@@ -44624,17 +44634,17 @@ function updateSuperFx() {
       e.x = (e.dir > 0 ? AX() - 20 : AX() + W + 20) + e.dir * p * (W + 40);
       const gy = groundYAt(Math.floor(clamp(e.x, AX(), AX() + W - 1) / T), 0, e.low - 30, true);
       e.y = Math.min(gy, e.low + 48) - 14 - 90 * Math.max(0, 1 - Math.sin(p * Math.PI) * 2.4);
-      hit({ x: e.x - 16, y: e.y - 16, w: 32, h: 32 }, 22, e.dir * 6.2, -6.0, 'WRECKING BALL!');
+      hit({ x: e.x - 16, y: e.y - 16, w: 32, h: 32 }, 19, e.dir * 5.6, -5.7, 'WRECKING BALL!');
     } else if (e.kind === 'mom') {
       e.x += e.dir * 2.6;
       const floorY = groundYAt(Math.floor(e.x / T), 0, owner ? owner.y - 30 : 0, true);
       e.y = floorY;
       for (const o of S.fighters) if (rivals(owner, o) && !o.out && o.ko === 0 && e.hit.indexOf(o.slot) < 0 && Math.abs(o.x + o.w / 2 - e.x) < 46 && Math.abs(o.y + o.h - e.y) < 50) o.vx += clamp(e.x - (o.x + o.w / 2), -1, 1) * 0.5;
-      hit({ x: e.x - 12, y: e.y - 48, w: 24, h: 48 }, 18, (o) => (o.x + o.w / 2 >= e.x ? 1 : -1) * 2.2, -7.35, 'SPRING CLEANING!');
+      hit({ x: e.x - 12, y: e.y - 48, w: 24, h: 48 }, 19, (o) => (o.x + o.w / 2 >= e.x ? 1 : -1) * 2.3, -7.6, 'SPRING CLEANING!');
     } else if (e.kind === 'dad') {
       e.x += e.dir * ((W + 80) / e.life);
       e.y = (owner && owner.y < GROUND * T ? groundYAt(Math.floor(clamp(e.x, AX(), AX() + W - 1) / T), 0, owner.y - 8, true) : GROUND * T);
-      hit({ x: e.x - 24, y: e.y - 28, w: 48, h: 28 }, 24, e.dir * 7.0, -5.4, 'VAC TRUCK!');
+      hit({ x: e.x - 24, y: e.y - 28, w: 52, h: 32 }, 24, e.dir * 7.2, -5.6, 'VAC TRUCK!');
     }
   }
   S.fx = S.fx.filter((e) => e.t < e.life);
@@ -44778,7 +44788,7 @@ function smashStomps() {
     for (const b of fs) {
       if (!rivals(a, b) || b.inv > 0 || a.stun > 0 || !overlap(a, b)) continue;
       const stomp = a.vy > 0.4 && (a.y + a.h) - b.y < 12 && a.prevBottom <= b.y + 8;
-      if (!stomp || a.hitBy === b.slot && frame - a.lastHit < 45) continue;   /* (whoever he has just hit up into the air and who falls back onto him has not jumped on his head: after Kinan's slide that hurt Kinan) */
+      if (!stomp || a.hitBy === b.slot && frame - a.lastHit < 45 || a.cpu && !b.cpu && smash.t < (b.easeT || 0)) continue;   /* (whoever he has just hit up into the air and who falls back onto him has not jumped on his head: after Kinan's slide that hurt Kinan; and on Easy a computer bounced on a child's head every half second) */
       smashHit(b, a, 8, (b.x + b.w / 2 >= a.x + a.w / 2 ? 1 : -1) * 2.2, 1.0, 'BONK');
       a.vy = a.input.jump ? -7.8 : -6.0; a.squash = 4; a.y = b.y - a.h + 1; a.airJumps = 1;
       SFX.stomp();
@@ -45045,7 +45055,7 @@ function cpuThink(f) {
     if (tray) A.rest = 0;
     else if (missed && !(A.guardT > 0) && Math.random() < lv.punish) { A.tgt = missed.slot; A.until = S.t + 60; A.dir = Math.sign(missed.x - f.x); A.plan = Math.abs(missed.x - f.x) < 26 * c.reach + 6 ? 'jab' : ''; A.jabs = 3; A.jabT = 0; }
     else if (!ease && !(A.guardT > 0) && !(A.rest > 0) && (keen || Math.random() > lv.miss)) {
-      const close = adx < 26 * c.reach + 6 && Math.abs(dy) < 18, own = { dad: lv.punish > 0.9 ? 10 : 2.4, shad: lv.punish > 0.9 ? 3 : 2 }[f.who] || 0;   /* (the slow and heavy ones win with what is their own: Dad's stomp close by, Shad's plank) */
+      const close = adx < 26 * c.reach + 6 && Math.abs(dy) < 18, own = { dad: lv.punish > 0.9 ? 10 : 2.4, shad: lv.punish > 0.9 ? 4 : 1.5 }[f.who] || 0;   /* (the slow and heavy ones win with what is their own: Dad's stomp close by, Shad's plank) */
       if (f.meter >= 100 && (adx < 140 || f.who === 'chenoa' || f.who === 'shad')) A.plan = 'super';
       else if (close && (lv.punish < 0.9 || t.stun > 6 || t.move || t.charge > 20) && t.dmg > 80 && f.onGround && Math.random() < lv.smash) A.plan = 'smash';   /* (Hard winds up only when the other one cannot answer) */
       else if (f.who === 'mom' && f.onGround && adx < 24 && Math.abs(dy) < 14 && f.cds.down === 0 && Math.sign(dx) === f.face && Math.random() < lv.special * (t.guard ? 12 : 4)) A.plan = 'down';   /* (a hug gets behind a shield) */
@@ -45707,7 +45717,7 @@ function drawSinkDanger() {
 }
 function drawSmashBar() {
   /* along the TOP: the see-through buttons sit over the bottom corners on phones and tablets */
-  const S = smash, n = S.fighters.length, x0 = Math.max(0, PL - 6), room = W - x0 - Math.max(0, PR - 6), cw = Math.min(Math.floor(room / n), PB > 30 ? 150 : 118), xl = x0 + Math.floor((room - cw * n) / 2), y0 = PT;   /* (under the top bar, clear of the notch. 2026-12-25: no wider than what is written in them, in the middle: two or three went from edge to edge, mostly empty, over the picture) */
+  const S = smash, n = S.fighters.length, x0 = Math.max(0, PL - 6), room = W - x0 - Math.max(0, PR - 6), cw = Math.min(Math.floor(room / n), PB > 30 ? 150 : 118), xl = x0 + Math.floor((room - cw * n) / 2), y0 = PT; S.barWide = cw;   /* (under the top bar, clear of the notch. 2026-12-25: no wider than what is written in them, in the middle: two or three went from edge to edge, mostly empty, over the picture) */
   if (!inPaper) {
   ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(xl, y0, cw * n, PB);
   ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(xl, y0 + PB, cw * n, 1);
@@ -51062,7 +51072,7 @@ window.__k11 = window.__k11DevOnly() ? {
       sink: L && L.sink ? { kind: L.sink.kind, y: Math.round(L.sink.y), wait: L.sink.wait, cleared: L.sink.cleared } : null, cam: { left: Math.round(smash.cam.left), top: Math.round(smash.cam.top), z: Math.round(smash.cam.z * 100) / 100 },
       drops: smash.drops.map((d) => ({ kind: d.kind, x: Math.round(d.x), y: Math.round(d.y), landed: !!d.landed, life: d.life })) } : null),
     eye: () => (smash && smash.eye ? { left: smash.eye.left, top: smash.eye.top, z: smash.eye.z } : null),   /* where the paper picture looks from, when it isn't the camera of the rules */
-    count: () => (smash ? smashCountBox() : null), tags: () => (smash ? { you: smash.youAt || null, bars: PT + PB, on: smash.fighters.map((f) => (f.tagOn == null ? 1 : f.tagOn)), arrows: smash.arrows || [], front: smash.front } : null),   /* what the last picture showed: where YOU stood, whose names, the arrows; front (paper look): how near each of them stood */
+    count: () => (smash ? smashCountBox() : null), tags: () => (smash ? { you: smash.youAt || null, bars: PT + PB, wide: smash.barWide, on: smash.fighters.map((f) => (f.tagOn == null ? 1 : f.tagOn)), arrows: smash.arrows || [], front: smash.front } : null),   /* what the last picture showed: where YOU stood, whose names, the arrows; front (paper look): how near each of them stood */
     more: () => (smash ? { watch: !!smash.watch, practice: smash.practice, safe: smash.fighters.map(smashSafe), guard: smash.fighters.map((f) => f.guard), move: smash.fighters.map((f) => (f.move ? f.move.id : '')) } : null),
     drop: (kind, x) => !!(smash && spawnDrop(kind, x)),
     tweak: (slot, o) => { const f = smash && smash.fighters[slot]; if (f) Object.assign(f, o); return !!f; },
