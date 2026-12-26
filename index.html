@@ -47670,7 +47670,7 @@ function kartStep(k) {
   if (k.z > 0) turn *= k.air || k.slamT ? 0.7 : 0.45;   /* a hop only leans him into the bend: it used to turn him 28 degrees before the drift had even begun */
   if (k.spinT > 0) turn = 0;
   if (ice) turn *= 0.6;
-  if (steer && !k.cpu) k.steerT = K.t;
+  if (Math.abs(steer) > 0.1 && !k.cpu) k.steerT = K.t;   /* (it fades out and never is quite 0) */
   let help = 0; if (k.assist && !k.spinT && k.v > 0.5 && k.z <= 0) { help = kartHelp(k, steer, turn); turn += help; }
   k.helpA = (k.helpA || 0) * 0.85 + 0.15 * Math.min(1, Math.abs(help) / KART_HELP[kartLvl()].max);
   k.a = kAng(k.a + turn * (k.v < 0 ? -1 : 1));
