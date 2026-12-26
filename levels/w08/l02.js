@@ -128,7 +128,7 @@ KinanLevels.register({
     [66, 9, 'raccoon'],   /* S3 */
     [83, 9, 'raccoon'],   /* S4 */
     [102, 9, 'raccoon'],   /* S4 (act 2) */
-    [114, 5, 'seagull'], [121, 9, 'raccoon'],   /* S5 */
+    [119, 5, 'seagull'], [121, 9, 'raccoon'],   /* S5 */
     [145, 9, 'cone'], [158, 9, 'raccoon'],   /* S6 */
     [174, 9, 'raccoon'], [178, 9, 'rollerblader'],   /* S7 */
     [199, 9, 'raccoon'], [212, 9, 'cone'],   /* S8 */
