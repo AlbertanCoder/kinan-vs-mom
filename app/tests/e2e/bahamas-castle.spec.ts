@@ -10,6 +10,10 @@ for (const look of [1, 0]) test(`12-castle from start to finish (look ${look})`,
   clean(r, errors); const hole = r.sea.toys['hole-world'] as unknown as Hole; expect(hole.arms, 'five arms are free').toBe(5); expect(hole.oct, 'she brought him home').toBe('home'); expect(hole.five, 'a high five from every free arm').toBe(5); expect(r.secs, 'seconds, the robot').toBeLessThan(200);
 });
 
+for (const tough of ['easy', 'hard']) test(`12-castle on ${tough}`, async ({ page }) => {
+  const errors = await openSea(page, '12-castle', 1, tough), r = await playRoute(page, 'bahamas-castle.route.js'); clean(r, errors); expect((r.sea.toys['hole-world'] as unknown as Hole).arms).toBe(5); expect(r.secs).toBeLessThan(200);
+});
+
 test('12-castle: every secret can be reached: behind the fans, over the second sleeper, up the chimney', async ({ page }) => {
   const errors = await openSea(page, '12-castle', 1); await page.addScriptTag({ path: 'tests/e2e/bahamas-castle.route.js' });
   const r = await playRoute(page, 'bahamas-castle.secrets.js');
