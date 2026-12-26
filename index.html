@@ -8109,12 +8109,12 @@ function arenaWayTick(A) {   /* (the banner of a new round is read first) */
   if (!A.wayNext || toastUp()) return;
   const w = A.wayNext; A.wayNext = null; toastHold = 0; toast(w, wayMs(w), true);
 }
-/* is the opening still being said? (20 s at most, counted in frames: a test steps them faster than the clock) */
+/* is the opening still being said? (25 s of talking at most, counted in frames: a test steps them faster than the clock) */
 function arenaOpening(A) {
   if (!A.opening) return false;
-  A.openF++; if (!toastUp()) A.openT = (A.openT || 0) + 1;
+  A.openF++; if (!toastUp() && !A.storyWait) A.openT = (A.openT || 0) + 1;
   if ((P.kicks || 0) !== A.openK) { A.openK = P.kicks || 0; arenaOpenNext(A); }
-  if (A.openT > 1200 || !toastUp() && !A.line && !A.lineQ.length) { A.opening = false; if (el.bossLine) el.bossLine.classList.remove('skippable'); return false; }
+  if (A.openT > 1500 || !toastUp() && !A.line && !A.lineQ.length) { A.opening = false; if (el.bossLine) el.bossLine.classList.remove('skippable'); return false; }
   return true;
 }
 function arenaOpenNext(A) {
@@ -41954,12 +41954,10 @@ Object.assign(ARENA_KINDS['robo-rex'], {
   hint: 'Grab a <b>BONE</b> and throw it. Then hop on his back!',
   next: ['🦴 <b>ONE WIRE FIXED!</b> ', '🦴 <b>TWO WIRES FIXED!</b> '],
   smarter: ['The bones are <b>UP</b> on the platforms now!', 'A baby dino wants the bone. Be <b>QUICK!</b>'],
-  /* the same lines, Shad's "hop on its back and plug that wire in" before Kinan's "so he's not mean": it is what he needs to know, and it came after half a minute */
-  lines: Object.assign({}, ARENA_KINDS['robo-rex'].lines, { intro: ['t_rex_01', 't_w6_kinan_02', 't_w6_shad_01', 't_w6_shad_02', 't_w6_kinan_05'] }),
   phases: [
-    { walk: 0.7, windup: 52, rest: 42, tired: 39, pattern: ['wave', 'sweep', 'wave'], n: 1, speed: 1.12 },
-    { walk: 0.95, windup: 42, rest: 34, tired: 37, pattern: ['blow', 'wave', 'rain', 'toss', 'sweep', 'wave', 'rain'], n: 3, throwN: 2, speed: 1.25, feint: true, platforms: true },
-    { walk: 1.15, windup: 36, rest: 26, tired: 34, pattern: ['wave', 'charge2', 'rain', 'sweep', 'blow', 'toss', 'wave', 'rain'], n: 4, throwN: 2, speed: 1.35, feint: true, predict: true }
+    { walk: 0.7, windup: 52, rest: 42, tired: 39, pattern: ['sweep', 'wave', 'sweep'], n: 1, speed: 1 },
+    { walk: 0.95, windup: 42, rest: 34, tired: 37, pattern: ['blow', 'wave', 'rain', 'toss', 'sweep', 'wave', 'rain'], n: 3, throwN: 2, speed: 1.15, feint: true, platforms: true },
+    { walk: 1.15, windup: 36, rest: 26, tired: 34, pattern: ['wave', 'charge2', 'rain', 'sweep', 'blow', 'toss', 'wave', 'rain'], n: 3, throwN: 2, speed: 1.22, feint: true, predict: true }
   ]
 });
 /* ---------- World 7: DRIZZLE. "Why does everybody always run away from me?" It only wants company, so it floats after Kinan wherever he goes, and it rains wherever it is. LEAD it over the
