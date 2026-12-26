@@ -25,9 +25,9 @@
       [4, 'MOM', 'Good morning. My chair slid off the boat. It is down there now. It sank very calmly.'],
       [7, 'KINAN', 'Good morning, Zoe! What is down there?'],
       [9, 'ZOE', 'Good morning. Half a ship. The good half. She is empty and clean, and she never lies still.'],
-      [12, 'ZOE', 'The swell rolls her over, a quarter turn at a time. Then the floor is a wall, and the wall is the ceiling.'],
-      [14, 'KINAN', 'And where is the air?'],
-      [16, 'ZOE', 'On top. Always on top. You can turn a ship round. You cannot turn air round.'],
+      [13, 'ZOE', 'The swell rolls her over, a quarter turn at a time. Then the floor is a wall, and the wall is the ceiling.'],
+      [15, 'KINAN', 'And where is the air?'],
+      [17, 'ZOE', 'On top. Always on top. You can turn a ship round. You cannot turn air round.'],
       [26, 'ZOE', 'A bell rings before she rolls. Then let go of everything. She takes you with her.']
     ],
     sea: {
@@ -100,7 +100,7 @@
     cam: function (o, K) {
       var y = K.cy(), m; if (o.geyser > 12 && y < (R0 + 10) * T && !K.P.onGround && (Math.abs(K.cx() - GX) < GW + 10 || o.off > 0)) return y - K.H * 0.46 + K.clamp(K.P.vy, -7, 3) * 8;   /* up on the bubbles: he sees where he goes */
       if (o.turn) return o.turn.who ? y + (y - (o.py || y)) * 8 - K.H * 0.5 - 6 : null; if (!o.inside) return null; if (o.room < 0) return y - K.H * 0.5 - 4;
-      m = toWorld(o, mid(o.room)[0], mid(o.room)[1])[1]; return m - K.H * 0.5 - 6 + K.clamp(y - m, -60, 60) * 0.22;
+      m = toWorld(o, mid(o.room)[0], mid(o.room)[1])[1]; return m - K.H * 0.5 - 6 + K.clamp(y - m, -60, 60) * 0.22 - (o.done > 10 ? 52 : 0);   /* (the big hatch opens: look up) */
     },
     back: function (o, K) { VISTA(o, K); if (K.seen(CX - H - 60, 2 * H + 120)) INSIDE(o, K); },
     mid: function (o, K) { UNDER(o, K); FOSSILS(o, K); GARDEN(o, K); if (K.seen(CX - H - 60, 2 * H + 120)) WALLS(o, K); if (o.geyser > 0) GEYSER(o, K); BOAT(o, K); CHAIR(o, K); },
@@ -113,6 +113,7 @@
       return { k: o.k, corner: o.corner, turning: !!o.turn, warn: o.warn, room: o.room >= 0 ? LET[o.room] : '', inside: o.inside, need: o.room >= 0 ? need(o, LET[o.room]) : 0, rolls: o.rolls, freed: o.freed, done: o.done, hatch: o.open.hatch !== false, sky: o.open.sky !== false, geyser: o.geyser, at: at, air: LET.split('').map(function (l, i) { return airOf(i, o.k, o.open); }).join('') };
     }
   });
+  var AFTER = ['BL', 'BR', 'TR', 'TL'];   /* the lowest corner when she has turned right into quarter 0, 1, 2, 3 */
   var PIN = [STEP - 14, -STEP - 46], BOLT = [-STEP - 62, 8];
 
   /* the air in her rooms counts (and is seen) only from inside */
@@ -120,9 +121,9 @@
 
   /* ---- WHAT HAPPENS ------------------------------------------------------------------------------------------------------------------------------------------- */
   function roll(o, K, dir, half) {
-    if (o.turn) return false; var by = half && o.k + dir * 2 >= 1 && o.k + dir * 2 <= 3 ? 2 : 1, to = o.k + dir * by; if (!o.freed && (to < 1 || to > 3)) { CLONK(o, K, dir); return false; }
-    var P = K.P, a = o.k % 4, b = (to + 4) % 4, last = (to - dir + 4) % 4, who = o.inside, p = toShip(o, K.cx(), K.cy()), r = roomAt(o, K.cx(), K.cy(), true), m = r >= 0 ? mid(r) : [0, 0], lo = Math.min(last, b), hiq = Math.max(last, b);
-    o.turn = { t: 0, n: by === 2 ? 186 : TURN, by: by, s0: by === 2 ? 0.56 : 0.36, s1: by === 2 ? 0.82 : 0.72, dir: dir, from: o.k, to: to, was: o.corner, corner: lo === 0 && hiq === 3 ? 'BL' : ['BR', 'TR', 'TL'][lo], who: who, x0: p[0], y0: p[1], x1: m[0] + K.clamp(p[0] - m[0], -20, 20), y1: m[1] + K.clamp(p[1] - m[1], -20, 20), airs: LET.split('').map(function (l, i) { return [airOf(i, a, o.open), airOf(i, b, o.open)]; }) };
+    if (o.turn) return false; var by = o.freed ? 8 - o.k : half && o.k + dir * 2 >= 1 && o.k + dir * 2 <= 3 ? 2 : 1, to = o.k + dir * by; if (!o.freed && (to < 1 || to > 3)) { CLONK(o, K, dir); return false; }
+    var P = K.P, a = o.k % 4, b = (to + 8) % 4, last = (to - dir + 8) % 4, who = o.inside, p = toShip(o, K.cx(), K.cy()), r = roomAt(o, K.cx(), K.cy(), true), m = r >= 0 ? mid(r) : [0, 0], lo = Math.min(last, b), hiq = Math.max(last, b);
+    o.turn = { t: 0, u: 0, n: by > 2 ? 420 : by === 2 ? 186 : TURN, by: by, s0: by > 1 ? 0.56 : 0.36, s1: by > 1 ? 0.82 : 0.72, dir: dir, from: o.k, to: to, was: o.corner, corner: lo === 0 && hiq === 3 ? 'BL' : ['BR', 'TR', 'TL'][lo], who: who, x0: p[0], y0: p[1], x1: m[0] + K.clamp(p[0] - m[0], -20, 20), y1: m[1] + K.clamp(p[1] - m[1], -20, 20), airs: LET.split('').map(function (l, i) { return [airOf(i, a, o.open), airOf(i, b, o.open)]; }) };
     o.rolls++; o.warn = 0; o.wait = 0; o.idle = 0; K.S.pockets = K.S.pockets.filter(function (q) { return o.pk.indexOf(q) < 0; }); o.pk = []; if (K.q.ride) K.q.ride = null;
     K.tone(74, 1.6, { type: 'sawtooth', vol: 0.05, slide: 42 }); K.tone(111, 1.5, { type: 'sawtooth', vol: 0.03, slide: 58, at: 0.15 }); K.noise(1.7, { filter: 'lowpass', freq: 380, vol: 0.12 }); K.haptic(24); if (who) K.snd.ride(); return true;
   }
@@ -141,7 +142,7 @@
     if (l === 'd') { K.say('ZOE', 'The galley. That hatch is the best window on the ship. It looks somewhere else every time.', 3); }
     if (l === 'a') { K.say('ZOE', 'Uh-oh, two bells. That is the big swell: half round at once, to and fro. Go when the door is free!', 3.2); }
     if (l === 'b') { K.say('KINAN', 'That trunk goes to and fro like Dad in front of the fridge.', 2.6); }
-    if (l === 'c') { K.say('KINAN', 'The bridge! And a big red pin.', 2); K.say('ZOE', 'It holds the anchor chain. Without it she can turn all the way. She has wanted that for years. Kick it.', 3.6); }
+    if (l === 'c') { K.say('KINAN', 'The bridge! And a big red pin.', 2); K.say('ZOE', 'It holds the anchor chain. Without it she can turn all the way round. Kick it.', 3); }
   }
   function TICK(o, K, toy) {
     var P = K.P, cx = K.cx(), cy = K.cy(), L = lev(K), i, p; o.t++;
@@ -149,6 +150,7 @@
     if (o.turn && !o.turn.who) { p = toShip(o, cx, cy); if (Math.abs(p[0]) < H - 12 && Math.abs(p[1]) < H - 12 && cut(Math.floor((p[0] + H) / T), Math.floor((p[1] + H) / T)) > 4) { i = mid(roomAt(o, cx, cy, true)); o.turn.who = o.inside = true; o.turn.w0 = o.turn.t; o.turn.x0 = p[0]; o.turn.y0 = p[1]; o.turn.x1 = i[0]; o.turn.y1 = i[1]; } }
     if (o.turn) {
       var t = o.turn, f = Math.min(1, ++t.t / (t.n * 0.8)), e = f * f * (3 - 2 * f), g = K.clamp((t.t / t.n - 0.8) / 0.2, 0, 1); o.ang = (t.from + t.dir * (e * t.by + (g > 0 ? Math.sin(g * 6.283) * 0.022 * (1 - g) : 0))) * Q; o.shake = Math.max(o.shake, 2);
+      if (t.by > 2) SOMERSAULT(o, K, t, e * t.by);
       if (t.t === Math.round(t.n * (t.s0 - 0.02)) && t.corner !== t.was) SLIDE(o, K); if (t.t === Math.round(t.n * t.s1)) { if (t.corner !== t.was) THUD(o, K); K.noise(0.3, { filter: 'lowpass', freq: 240, vol: 0.18 }); K.tone(52, 0.4, { type: 'sine', vol: 0.12, slide: 38 }); K.haptic(30); o.shake = 14; o.swingV += t.dir * 0.05; }
       if (t.t % 3 === 0) { p = toWorld(o, (K.hash(o.t, 3) % 480) - 240, (K.hash(o.t, 7) % 480) - 240); if (K.seen(p[0], 10)) K.bubble(p[0], p[1], K.hash(o.t, 2) % 4 ? 1 : 2, 0, -0.8); }
       if (t.t >= t.n) { o.k = t.to; o.corner = t.corner; o.turn = null; if (o.k > 3 && o.freed) { o.k = 0; } toy.settle(o, K); SAFE(o, K); K.air(); K.q.last = { x: P.x, y: P.y }; after(o, K, t); }
@@ -192,11 +194,15 @@
     if (o.rolls === 2 && o.room === 5) K.say('KINAN', 'Even the piano plays when it falls. It plays badly.', 2.4);
     if (o.k === 0 && o.freed) { o.done = 1; }
   }
+  /* the pin is out: once right round and a quarter more, for the joy of it. Everything loose goes round with her, thud, thud, thud */
+  function SOMERSAULT(o, K, t, u) {
+    var i = Math.floor(u + 0.15), was = Math.floor(t.u + 0.15); t.u = Math.min(u, t.by - 0.001); if (i !== was && i < t.by) { THUD(o, K); o.shake = 9; K.haptic(14); if (i === 2) { K.pop(K.cx() - 22, K.cy() - 26, 'WHEEEE!', 90, '#ffffff'); K.snd.ride(); } if (i === 3) K.say('ZOE', 'She has wanted to do that for forty years!', 2.6); }
+  }
   function SLIDE(o, K) { if (o.room === 4 || o.room === 5) for (var i = 0; i < 16; i++) K.tone(262 * Math.pow(2, i * 2 / 12), 0.09, { type: 'triangle', vol: 0.055, at: i * 0.035 }); else for (i = 0; i < 8; i++) K.tone(200 + (i * 83) % 120, 0.05, { type: 'square', vol: 0.028, at: i * 0.07 }); }
   function THUD(o, K) { if (o.room === 4 || o.room === 5) [131, 139, 185, 196, 277].forEach(function (f) { K.tone(f, 0.9, { type: 'triangle', vol: 0.05 }); }); else K.tone(90, 0.2, { type: 'square', vol: 0.09, slide: 50 }); }
   /* she lies straight. The big hatch opens, and the whole blue sky falls in */
   function OPEN(o, K, toy) {
-    var d = ++o.done, i; if (d === 20) K.say('ZOE', 'She lies straight. For the first time since my grandmother was eleven!', 3); if (d === 70) { K.tone(130, 0.5, { type: 'square', vol: 0.06, slide: 90 }); K.noise(0.6, { filter: 'lowpass', freq: 600, vol: 0.12 }); } if (d > 70 && d <= 130) o.hatchA = (d - 70) / 60;
+    var d = ++o.done, i; if (d === 20) K.say('ZOE', 'And now she lies straight. For the first time since my grandmother was eleven!', 3); if (d === 70) { K.tone(130, 0.5, { type: 'square', vol: 0.06, slide: 90 }); K.noise(0.6, { filter: 'lowpass', freq: 600, vol: 0.12 }); } if (d > 70 && d <= 130) o.hatchA = (d - 70) / 60;
     if (d === 131) { o.open.sky = true; toy.settle(o, K); [262, 330, 392, 523, 659, 784].forEach(function (f, j) { K.tone(f, 1.2, { type: 'sine', vol: 0.07, at: j * 0.07 }); }); K.haptic(30); } if (d === 150) K.say('KINAN', 'Good morning... sky.', 2.2);
     if (d > 131 && d < 340 && d % 2 === 0) { i = K.hash(d, 5); K.bubble((C0 + 23) * T + i % 112, (R0 + 9) * T - (i >> 7) % 120, 1 + i % 2, 0, -1.2); }
     if (d === 210) { o.geyser = 1; K.noise(1.4, { filter: 'bandpass', freq: 900, vol: 0.14 }); K.toast('Up! Into the bubbles!', 2200); }
@@ -248,7 +254,7 @@
   function pipe(B, x, y, w, c) { B.R(INK, x, y - 1, w, 8); B.R(c, x, y, w, 6); B.R(B.lit(c, 0.35), x, y + 1, w, 1); B.R(B.lit(c, -0.25), x, y + 5, w, 1); for (var i = 14; i < w; i += 34) { B.R(INK, x + i - 1, y - 2, 6, 10); B.R(B.lit(c, 0.15), x + i, y - 1, 4, 8); } }
   function hazard(B, x, y, w) { B.R('#ffd24a', x, y, w, 5); for (var i = 0; i < w; i += 8) B.poly(INK, [x + i, y + 5, x + i + 3, y, x + i + 7, y, x + i + 4, y + 5]); }
   /* the yellow arrows of the way out: painted on the walls, so they turn with her */
-  var WAY = [['h', 58, 56, 0], ['i', -56, -52, -1], ['f', -54, -56, 2], ['e', -52, -38, 2], ['d', 8, -60, -1], ['a', 52, -56, 0], ['b', 52, -56, 0], ['c', 4, 40, 0]];
+  var WAY = [['h', 58, 56, 0], ['i', -56, -52, -1], ['f', -54, -56, 2], ['e', -52, -38, 2], ['d', 8, -60, -1], ['a', 52, -56, 0], ['b', 52, -56, 0], ['c', -14, -12, -1]];
   function arrow(P, x, y, dir) { var a = dir * Q, c = Math.cos(a), s = Math.sin(a), p = function (l) { var r = []; for (var i = 0; i < l.length; i += 2) r.push(x + l[i] * c - l[i + 1] * s, y + l[i] * s + l[i + 1] * c); return r; }; P.poly(INK, p([-13, -5, 1, -5, 1, -11, 14, 0, 1, 11, 1, 5, -13, 5])); P.poly('#ffd24a', p([-11, -3, 3, -3, 3, -7, 11, 0, 3, 7, 3, 3, -11, 3])); }
   function innerPic(K) { var k = 'inner' + (K.paper ? 'p' : 'o'), had = big[k], im = bake(K, 'inner', N * T, N * T, function (P) { LET.split('').forEach(function (l, i) { var x = (i % 3) * 11 * T + T, y = Math.floor(i / 3) * 11 * T + T; ROOMS[l](at(P, x, y)); /* shade in the corners of every room */ for (var q = 0; q < 5; q++) { P.R(P.fade('#120a24', 0.1), x, y, 160, 14 - q * 3); P.R(P.fade('#120a24', 0.12), x, y + 146 + q * 3, 160, 14 - q * 3); P.R(P.fade('#120a24', 0.1), x, y, 14 - q * 3, 160); P.R(P.fade('#120a24', 0.1), x + 146 + q * 3, y, 14 - q * 3, 160); } }); WAY.forEach(function (q) { var m = mid(IX(q[0])); arrow(P, m[0] + H + q[1], m[1] + H + q[2], q[3]); }); }); if (!had) for (var u = 0; u < N; u++) for (var v = 0; v < N; v++) if (cut(u, v) < 3) im.getContext('2d').clearRect(u * T, v * T, T, T); return im; }
   /* her steel: outside walls rust red with a white line, the walls between the rooms grey-green, a bright frame round every door */
@@ -277,11 +283,16 @@
     /* light through the round windows and the bridge's glass */
     if (!K.lite) { g.save(); g.globalCompositeOperation = 'lighter'; [['f', 38, -18, '#8fe4ee', 60], ['b', -46, -22, '#8fe4ee', 46], ['b', 46, -22, '#8fe4ee', 46], ['c', -8, -20, '#d8fbff', 90]].forEach(function (q) { var m = mid(IX(q[0])), w = toWorld(o, m[0] + q[1], m[1] + q[2]); if (K.seen(w[0] - 60, 120)) P.glow(q[3], w[0] - K.camX, w[1], q[4], 0.3 + Math.sin(o.t / 50 + m[0]) * 0.05); }); g.restore(); }
   }
+  /* where a heavy thing is while she turns: it lets go late, then it slides fast. In the somersault it slides once for every quarter */
+  function lies(o, K, n) {
+    var t = o.turn, a = spot(n, o.corner), b, f, i; if (!t) return a; if (t.by > 2) { i = Math.floor(t.u); if (i) a = spot(n, AFTER[(t.from + i) % 4]); b = spot(n, AFTER[(t.from + i + 1) % 4]); f = K.clamp((t.u - i - 0.4) / 0.45, 0, 1); } else { b = spot(n, t.corner); f = K.clamp((t.t / t.n - t.s0) / (t.s1 - t.s0), 0, 1); }
+    f *= f; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  }
   function WALLS(o, K) {
     var P = K.pen, g = K.ctx, i, n; if (o.face < 0.98) {
       LAMPS(o, K); GROUPER(o, K);
       /* the heavy things: they slide along the wall to the new lowest corner */
-      for (n in LOOSE) { var m = mid(IX(LOOSE[n])), a = spot(n, o.corner), x = a[0], y = a[1]; if (o.turn) { var b = spot(n, o.turn.corner), f = K.clamp((o.turn.t / o.turn.n - o.turn.s0) / (o.turn.s1 - o.turn.s0), 0, 1); f = f * f; x += (b[0] - a[0]) * f; y += (b[1] - a[1]) * f; } turned(o, K, bake(K, 'thing-' + n, 48, 48, THING[n]), m[0] + x, m[1] + y); }
+      for (n in LOOSE) { var m = mid(IX(LOOSE[n])), q = lies(o, K, n); turned(o, K, bake(K, 'thing-' + n, 48, 48, THING[n]), m[0] + q[0], m[1] + q[1]); }
       WHEELS(o, K); PINS(o, K);
       o.candles.forEach(function (q) { if (q.got) return; var w = toWorld(o, q.x, q.y); if (!K.seen(w[0] - 8, 16)) return; var x = K.X(w[0]), y = Math.round(w[1] + Math.sin(o.t / 24 + q.x) * 1.5), fl = Math.floor(o.t / 9 + q.x) % 3; if (!K.lite) P.glow('#ffd27a', x, y - 5, 12, 0.35); P.R(INK, x - 3, y - 3, 7, 10); P.R('#fff4e2', x - 2, y - 2, 5, 8); P.R('#ff7a9a', x - 2, y, 5, 2); P.R('#ff7a9a', x - 2, y + 4, 5, 1); P.R('#ffb84a', x - 1, y - 7, 3, 4); P.R('#fff6c8', x, y - 6 - (fl === 1 ? 1 : 0), 1, 3); });
     }
