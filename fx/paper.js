@@ -91,14 +91,14 @@ function paper(o = {}, batch = false) {
 const col0 = new T.Color(), colKept = {};
 const rgb = (c) => colKept[c] || (colKept[c] = (col0.set(c), [col0.r, col0.g, col0.b]));
 class Batch {
-  constructor() { this.p = []; this.n = []; this.c = []; this.e = []; this.q = []; this.i = []; this.m = new T.Matrix4(); this.st = []; this.px = 4; this.am = 0.09; this.v = V(0, 0, 0); this.s = 1; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.e = []; this.q = []; this.i = []; this.m = new T.Matrix4(); this.st = []; this.px = 4; this.am = 0.09; this.v = V(0, 0, 0); this.s = 1; this.tn = []; }
   at(x, y, z, ry = 0, s = 1, rx = 0, rz = 0) { this.st.push([this.m.clone(), this.s]); this.m.multiply(new T.Matrix4().compose(V(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), V(s, s, s))); this.s *= s; return this; }
   up() { const q = this.st.pop(); this.m = q[0]; this.s = q[1]; return this; }
   grain(px, am) { this.px = px; this.am = am; return this; }
   quad(a, b, c, d, col, ao) {   /* counter-clockwise seen from outside */
     const i = this.p.length / 3, k = rgb(col), s = this.s, u = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * s, w = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) * s, P = [a, b, c, d].map((q) => this.v.set(q[0], q[1], q[2]).applyMatrix4(this.m).toArray());
     const x1 = P[1][0] - P[0][0], y1 = P[1][1] - P[0][1], z1 = P[1][2] - P[0][2], x2 = P[2][0] - P[0][0], y2 = P[2][1] - P[0][1], z2 = P[2][2] - P[0][2]; let nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2; let l = Math.hypot(nx, ny, nz); if (l < 1e-5) { const x3 = P[3][0] - P[0][0], y3 = P[3][1] - P[0][1], z3 = P[3][2] - P[0][2]; nx = y2 * z3 - z2 * y3; ny = z2 * x3 - x2 * z3; nz = x2 * y3 - y2 * x3; l = Math.hypot(nx, ny, nz); if (l < 1e-5) { ny = l = 1; nx = nz = 0; } } nx /= l; ny /= l; nz /= l;
-    const ee = [[0, 0], [u, 0], [u, w], [0, w]];
+    const ee = [[0, 0], [u, 0], [u, w], [0, w]]; if (this.thin) this.tn.push(i);
     for (let j = 0; j < 4; j++) { const f = ao ? ao[j] : 1; this.p.push(P[j][0], P[j][1], P[j][2]); this.n.push(nx, ny, nz); this.c.push(k[0] * f, k[1] * f, k[2] * f); this.e.push(...(this.flat ? [50, 50, 9e3, 9e3] : [ee[j][0], ee[j][1], u, w])); this.q.push(this.px * s, this.am); }
     if (ao && ao[0] + ao[2] < ao[1] + ao[3]) this.i.push(i + 1, i + 2, i + 3, i + 1, i + 3, i); else this.i.push(i, i + 1, i + 2, i, i + 2, i + 3); return this;
   }
@@ -139,8 +139,8 @@ class Batch {
   geo(rim) {
     const g = new T.BufferGeometry(); if (rim) g.setAttribute('sm', new T.Float32BufferAttribute(this.smooth(), 3)); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); g.setAttribute('e', new T.Float32BufferAttribute(this.e, 4)); g.setAttribute('q', new T.Float32BufferAttribute(this.q, 2)); g.setIndex(this.i); return g;
   }
-  /* which way every corner points, so the rim stays closed round corners */
-  smooth() { const M = new Map(), P = this.p, N = this.n, n = P.length / 3, K = new Array(n), out = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const k = K[i] = Math.round(P[i * 3] * 8) + ',' + Math.round(P[i * 3 + 1] * 8) + ',' + Math.round(P[i * 3 + 2] * 8); let v = M.get(k); if (!v) M.set(k, v = [0, 0, 0, {}]); const q = Math.round(N[i * 3] * 9) + '|' + Math.round(N[i * 3 + 1] * 9) + '|' + Math.round(N[i * 3 + 2] * 9); if (v[3][q]) continue; v[3][q] = 1; v[0] += N[i * 3]; v[1] += N[i * 3 + 1]; v[2] += N[i * 3 + 2]; } for (let i = 0; i < n; i++) { const v = M.get(K[i]), l = Math.hypot(v[0], v[1], v[2]) || 1, s = Math.min(1.7, 1 / Math.max(0.5, l / 1.7)) || 1; out[i * 3] = v[0] / l * s; out[i * 3 + 1] = v[1] / l * s; out[i * 3 + 2] = v[2] / l * s; } return out; }
+  /* which way every corner points, so the rim stays closed round corners; what was added while `thin` was on (small bits on a big piece) has no rim of its own */
+  smooth() { const M = new Map(), P = this.p, N = this.n, n = P.length / 3, K = new Array(n), out = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const k = K[i] = Math.round(P[i * 3] * 8) + ',' + Math.round(P[i * 3 + 1] * 8) + ',' + Math.round(P[i * 3 + 2] * 8); let v = M.get(k); if (!v) M.set(k, v = [0, 0, 0, {}]); const q = Math.round(N[i * 3] * 9) + '|' + Math.round(N[i * 3 + 1] * 9) + '|' + Math.round(N[i * 3 + 2] * 9); if (v[3][q]) continue; v[3][q] = 1; v[0] += N[i * 3]; v[1] += N[i * 3 + 1]; v[2] += N[i * 3 + 2]; } for (let i = 0; i < n; i++) { const v = M.get(K[i]), l = Math.hypot(v[0], v[1], v[2]) || 1, s = Math.min(1.7, 1 / Math.max(0.5, l / 1.7)) || 1; out[i * 3] = v[0] / l * s; out[i * 3 + 1] = v[1] / l * s; out[i * 3 + 2] = v[2] / l * s; } for (const i of this.tn) out.fill(0, i * 3, i * 3 + 12); return out; }
   mesh(o = {}) { const m = new T.Mesh(this.geo(o.rim), o.mat || paper(Object.assign({ vertexColors: true }, o.m), true)); m.castShadow = o.cast !== false; m.receiveShadow = o.get !== false; if (o.rim) m.add(rimOf(m.geometry, o.rim)); return m; }
 }
 /* THE RIM: everything looks cut out with scissors: a cream line round it, as wide near as far */
@@ -350,10 +350,10 @@ function kartOpen(K) {
   if (tr._ice.length) { const g = new T.MeshPhongMaterial({ color: '#cfeaff', transparent: true, opacity: 0.55, shininess: 120, specular: '#ffffff', depthWrite: false }); for (const z of tr._ice) { const p = [], ix = [], N = []; let k = 0; for (let d = 0; d <= z.len; d += 14, k++) for (const s of [-1, 1]) { const q = G.kartPointAt(path, z.s + d, s * tr.width * (0.4 + 0.06 * Math.sin(d / 23 + s))); p.push(q.x, ROAD + 0.35, q.y); N.push(0, 1, 0); if (d + 14 <= z.len && s < 0) ix.push(k * 2, k * 2 + 1, k * 2 + 2, k * 2 + 1, k * 2 + 3, k * 2 + 2); } const m = new T.BufferGeometry(); m.setAttribute('position', new T.Float32BufferAttribute(p, 3)); m.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); m.setIndex(ix); sc.add(new T.Mesh(m, g)); } }
   /* the start: a gate of card with a banner and bunting */
   { const o = G.kartPointAt(path, 0, 0), w = tr.width / 2 + 16, GT = new T.Group(), gb = new Batch(); GT.position.set(o.x, 0, o.y); GT.rotation.y = -o.a; sc.add(GT); X.gateG = GT; for (const d of [-1, 1]) { gb.box(0, 0, d * w, 9, 6, 9, '#2b2440'); for (let k = 0; k < 9; k++) gb.box(0, 6 + k * 12, d * w, 5.4, 12, 5.4, k % 2 ? '#e8364b' : CREAM); gb.ball(0, 118, d * w, 4.6, '#f6c445', 8); } const gm = gb.mesh({ mat: X.mat }); GT.add(gm); X.solid.push(gm);   /* (its banner is higher than the camera, too) */
-    const c = canvas(180, 34, (g) => { g.fillStyle = '#e8364b'; g.fillRect(0, 0, 180, 34); for (let k = 0; k < 45; k++) for (const y of [0, 1, 6, 7]) { g.fillStyle = (k + y) % 2 ? '#1b1220' : '#fff'; g.fillRect(k * 4, y < 3 ? y * 4 : 34 - (8 - y) * 4, 4, 4); } g.font = 'bold 17px "Pixelify Sans",monospace'; g.textAlign = 'center'; g.fillStyle = '#1b1220'; g.fillText('FAMILY KART', 91, 24); g.fillStyle = '#ffe9a8'; g.fillText('FAMILY KART', 90, 23); });
+    const c = canvas(180, 34, (g) => { g.fillStyle = '#e8364b'; g.fillRect(0, 0, 180, 34); for (let k = 0; k < 45; k++) for (const y of [0, 1, 6, 7]) { g.fillStyle = (k + y) % 2 ? '#1b1220' : '#fff'; g.fillRect(k * 4, y < 3 ? y * 4 : 34 - (8 - y) * 4, 4, 4); } g.font = 'bold 17px "Pixelify Sans",monospace'; g.textAlign = 'center'; g.fillStyle = '#1b1220'; g.fillText(tr.banner || 'FAMILY KART', 91, 24, 160); g.fillStyle = '#ffe9a8'; g.fillText(tr.banner || 'FAMILY KART', 90, 23, 160); });
     const m = new T.Mesh(new T.BoxGeometry(2.4, 24, w * 2), [0, 1, 2, 3, 4, 5].map((k) => (k < 2 ? paper({ map: texOf(c) }) : paper({ color: CREAM })))); m.position.set(0, 102, 0); m.castShadow = true; GT.add(m); X.gate = m; }
   W0.build({ X, sc, st, B, size, tr, K, path, r, near: (x, y) => { let d = 9e9; for (let i = 0; i < n; i += 3) { const q = Math.hypot(P[i].x - x, P[i].y - y); if (q < d) d = q; } return d; } });
-  K.deco.forEach((d) => { const s = (d.big || 1.05) * (d.mine ? worlds.small[d.kind] || 1 : 1); B.at(d.x, 0, d.y, r() * TAU, s); (worlds.deco[d.kind] || worlds.deco.block)(B, r); B.up(); });
+  K.deco.forEach((d) => { if (d.gone) return; const s = (d.big || 1.05) * (d.mine ? worlds.small[d.kind] || 1 : 1); B.at(d.x, 0, d.y, r() * TAU, s); (worlds.deco[d.kind] || worlds.deco.block)(B, r); B.up(); });
   rides.roadside(B, tr, path, (x, y) => { let d = 9e9; for (let i = 0; i < n; i += 2) { const q = Math.hypot(P[i].x - x, P[i].y - y); if (q < d) d = q; } return d; }, X.hy, eyeOver(K.karts[K.me]), K.signs);
   const all = B.mesh({ mat: X.mat }); all.frustumCulled = false; sc.add(all); X.solid.push(all); X.tall = tallMap(all.geometry, P, tr.width / 2 + G.KART_OFF + 120);
   /* gifts, candles, things on the road */
@@ -446,9 +446,28 @@ function seeRide(X, K, me, k60) {
 /* where a place of the race is on the game's picture; null: behind the camera */
 function kartProj(x, y, h) { const cam = kt.st.cam; pv.set(x, h + ROAD + kt.hy(x, y), y).applyMatrix4(cam.matrixWorldInverse); const d = -pv.z; if (d < 6) return null; pv.applyMatrix4(cam.projectionMatrix); return { x: (pv.x + 1) / 2 * W, y: (1 - pv.y) / 2 * H, d }; }
 
+/* ---------- the same canvas in a room of its own (the garage of The Last Lap): it moves into `host`, and back again at the end.
+   st: a stage(); draw(dt, clock): before every picture; o: like render()'s. Gives back { st, end } ---------- */
+let vw = null;
+function view(host, st, draw, o = {}) {
+  if (dead || !host) return null; stop(); const X = vw = { st, host }; let raf = 0, last = 0, key = '', wait = 0;
+  gl.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none'; host.appendChild(gl); setHills([]); S = st;
+  const go = (t) => {
+    if (vw !== X) return; if (dead || !host.isConnected) { X.end(); return; } raf = requestAnimationFrame(go); if (document.hidden) return;
+    const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; const ms = t - last; last = t; if (last) pace(ms); dt = clamp(ms / 1000, 0.001, 0.05); if (G.still) dt = 1 / 60; clock += dt; uni.time.value = clock;
+    const most = G.lv > 1 ? 1.9e6 : 0.95e6, k = Math.min(Math.min(window.devicePixelRatio || 1, G.lv > 1 ? 2.5 : 2), Math.sqrt(most / (w * h))) * res, a = Math.max(2, Math.round(w * k)), b = Math.max(2, Math.round(h * k));
+    if (key !== a + 'x' + b) { key = a + 'x' + b; pw = a; ph = b; R.setPixelRatio(1); R.setSize(a, b, false); if (post) post.size(); }
+    R.info.autoReset = false; R.info.reset(); st.cam.aspect = w / h; draw(dt, clock, w, h); st.cam.updateProjectionMatrix(); st.cam.updateMatrixWorld(); for (const f of st.ticks) f(clock, dt, st.cam); render(o);
+  };
+  X.end = () => { if (vw !== X) return; vw = null; cancelAnimationFrame(raf); st.bin(); S = null; css = ''; pw = ph = 0; gl.style.cssText = 'position:absolute;pointer-events:none;inset:auto;z-index:-1;display:none'; cv.insertAdjacentElement('afterend', gl); };
+  X.shot = () => { render(o); return gl.toDataURL('image/png'); }; raf = requestAnimationFrame(go); return X;
+}
+/* more worlds, rides and things on the road, from a file of their own (fx/paper-lap.js) */
+const add = (f) => f(kit, worlds, rides, { stage, hour, ride, view, SEAT, WHO, tag, rimOf, driver, HOURS, forget: (who) => { delete rideGeo[who]; } });
+
 /* ---------- from the game ---------- */
-function begin() { if (dead || !place()) return false; const t = performance.now(); pace(t - lastT); dt = clamp((t - lastT) / 1000, 0.001, 0.05); if (G.still) dt = 1 / 60; lastT = t; clock += dt; R.info.autoReset = false; R.info.reset(); uni.time.value = clock; showing(true); return true; }
-function stop() { setHills([]); showing(false); if (kt) { kt.st.bin(); kt = null; } if (br) { brawls.close(); br = null; } S = null; bits.length = 0; }
+function begin() { if (vw) vw.end(); if (dead || !place()) return false; const t = performance.now(); pace(t - lastT); dt = clamp((t - lastT) / 1000, 0.001, 0.05); if (G.still) dt = 1 / 60; lastT = t; clock += dt; R.info.autoReset = false; R.info.reset(); uni.time.value = clock; showing(true); return true; }
+function stop() { if (vw) return; setHills([]); showing(false); if (kt) { kt.st.bin(); kt = null; } if (br) { brawls.close(); br = null; } S = null; bits.length = 0; }
 let br = null, why = '', openMs = 0;
 /* if anything ever goes wrong in here, the look of before takes over: never a black picture */
 const safe = (f) => (a) => { if (dead) return false; try { return f(a); } catch (e) { why = String(e && e.stack || e); console.warn('paper look off: ' + why); dead = true; stop(); return false; } };
@@ -458,7 +477,7 @@ return {
   /* a fight, L its stage, th the stage's colours, (sx, sy) how far the picture shakes */
   brawl: safe(([S1, L, th, sx, sy]) => { if (!begin()) return false; if (!br || br.id !== S1.fighters || br.L !== L || br.lv !== G.lv) { stop(); showing(true); br = { id: S1.fighters, L, lv: G.lv }; S = brawls.open(S1, L, th, { stage, hour }).st; } brawls.draw(S1, L, sx, sy, { W, H, dt, clock, bitsStep, render }); return true; }),
   kartProj, kartSeen: (k) => { if (!kt) return true; const i = kt.K.karts.indexOf(k), q = kartProj(k.x, k.y, 24), o = kt.rides[i]; return !!q && q.x > 4 && q.x < W - 4 && q.y < H - 16 && !(o && o.fade < 0.6); },   /* is that ride to be seen right now? */
-  kartTags: () => (kt && kt.tagAt) || [], stop, pace,
+  kartTags: () => (kt && kt.tagAt) || [], stop, pace, view, add,
   /* an empty sharp picture to draw the scores on, in the game's own measures */
   hud() { const k = clamp(Math.ceil(pw / W), 2, 4); if (hc.width !== W * k || hc.height !== H * k) { hc.width = W * k; hc.height = H * k; } hx.setTransform(1, 0, 0, 1, 0, 0); hx.globalAlpha = 1; hx.globalCompositeOperation = 'source-over'; hx.clearRect(0, 0, hc.width, hc.height); hx.setTransform(k, 0, 0, k, 0, 0); hx.imageSmoothingEnabled = false; hx.textBaseline = 'alphabetic'; return hx; },
   info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles, w: pw, h: ph, res, why, open: openMs })

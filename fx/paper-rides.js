@@ -108,5 +108,5 @@ function roadside(B, tr, path, near, hy, over, signs) {
     for (const k of [-13, 0, 13]) { const e = q.way, F = (u, v) => [-1.5, 24 + v, k + u * e], Q = (a, b, c, d) => (e > 0 ? B.quad(a, b, c, d, CREAM) : B.quad(b, a, d, c, CREAM)); Q(F(0.4, 0), F(6, 0), F(0.6, 8.6), F(-5, 8.6)); Q(F(-5, -8.6), F(0.6, -8.6), F(6, 0), F(0.4, 0)); } B.up();
   }
 }
-return { MAKE, SPEC, plate, roadTex, roadside, tile: 192 };
+return { TINY, TINYOF, MAKE, SPEC, plate, roadTex, roadside, tile: 192 };
 };

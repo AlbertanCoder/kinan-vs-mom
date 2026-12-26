@@ -1162,7 +1162,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 :is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx,.pickbtn,.arenabtn):not(:disabled):active,.toughb:active{transform:translateY(2px);box-shadow:inset 0 3px 0 rgba(0,0,0,.2)}
 :is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx,.pickbtn,.arenabtn,input,textarea,a):focus-visible,.toughb:focus-visible,#menuBtn:focus-visible,#owHost .km-btn:focus-visible{outline:4px solid #fff3b0;outline-offset:2px}
 :is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn).go{--c:var(--gold);color:#241a05;box-shadow:inset 0 3px 0 #ffe58a,inset 0 -5px 0 #c98f1e}
-:is(.menu,.sheet,.screen) :is(.btn,.mitem).c-red{--c:#b3303e}.mitem.c-map{--c:#2f7d45}.mitem.c-pets{--c:#2f69b8}.mitem.c-shop{--c:#a83a78}
+:is(.menu,.sheet,.screen) :is(.btn,.mitem).c-red{--c:#b3303e}:is(.menu,.sheet,.screen) :is(.btn,.mitem).c-story{--c:#a2562a}.mitem.c-map{--c:#2f7d45}.mitem.c-pets{--c:#2f69b8}.mitem.c-shop{--c:#a83a78}
 :is(.menu,.sheet,.screen) .btn.ghost,.titlebtn.quiet{--c:#232757}
 :is(.menu,.screen) .mback{--c:var(--wood);min-height:48px;min-width:96px;padding:4px 14px 6px;font-size:17px;white-space:nowrap}
 .menu .btn,.menu .mitem{font-family:var(--body)}.btn.pi{display:inline-flex;align-items:center;gap:8px}.btn.pi::before{width:27px;height:27px}
@@ -1244,6 +1244,29 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .screen .lede,.howto li,.credits,.petcard span,.petcard em,.hatbtn,.shopcard small,.friendbtn small,.screen .tiny,.modebtn small{font-family:var(--read)}
 .screen .eyebrow{font:400 18px/1.1 var(--display);letter-spacing:.05em;text-transform:none;color:var(--gold)}
 .scrc.fillscr{min-height:100%;align-content:center}
+/* THE LAST LAP (2026-12-26): Robin's garage. The car on one side, the panel on the other; upright, one above the other. It always fills the window exactly: nothing scrolls */
+.lapcoin{display:inline-block;width:.82em;height:.82em;margin-right:.28em;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fff3c4 0 22%,#f6c445 24% 62%,#c98a1a 64%);border:2px solid #1b1220;vertical-align:-.06em;flex:none}
+.lappurse{display:inline-flex;align-items:center;padding:4px 12px;border-radius:99px;background:#11132b;border:3px solid var(--edge);font-weight:700;font-size:18px;color:#ffe9a8;white-space:nowrap}
+.lapg{position:relative;display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:12px;min-height:0;text-align:left}.lapg.tall{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.82fr) minmax(0,1fr)}
+.lapv{position:relative;min-width:0;min-height:0;border:3px solid #1b1220;border-radius:12px;overflow:hidden;background:#3a2218;box-shadow:0 5px 0 var(--shadow)}.laphost,.laphost canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.lapflat{object-fit:cover;image-rendering:pixelated}
+.lapp{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}.laptabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;flex:none}
+.laptab{min-height:46px;padding:3px 2px 5px;border:3px solid #1b1220;border-radius:10px;background:#4a3326;color:#f4e6d2;font:700 14px/1.05 inherit;font-family:inherit;cursor:pointer;display:grid;justify-items:center;gap:1px}.laptab i{font-style:normal;font-size:16px}.laptab.on{background:#f6c445;color:#241a05}
+.lapbody{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:7px;padding:10px 12px;border:3px solid #1b1220;border-radius:12px;background:#f7ecd6;color:#2b1d14;overflow:hidden}
+.lapbody p{margin:0}.lapch{font-size:14px;color:#6b4a2f;line-height:1.2}.lapch b{color:#a5281f;margin-right:4px}
+.lapnums{display:flex;gap:7px;align-items:center;flex:none}.lapnum{position:relative;width:46px;height:44px;flex:none;border:3px solid #1b1220;border-radius:9px;background:#fff8e8;color:#2b1d14;font:700 19px/1 inherit;font-family:inherit;cursor:pointer}.lapnum.on{background:#a5281f;color:#fff}.lapnum:disabled{opacity:.5;cursor:default;font-size:15px}.lapnum i{position:absolute;right:-7px;top:-9px;font-style:normal;font-size:17px}.lapmore{font-size:12px;color:#8a6a4a;line-height:1.15}
+.laprace{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}.laprace small{font-size:12.5px;color:#8a6a4a}.laprace h2{margin:0;font-size:25px;line-height:1;color:#2b1d14}.laprace p{font-size:15px;line-height:1.2}.lapbest{color:#2f7d45;font-weight:700}
+.lapriv{display:flex;gap:9px;align-items:flex-end;margin-top:auto}.lapriv>span{font-size:12px;color:#8a6a4a;align-self:center}.lapriv figure{margin:0;display:grid;justify-items:center;gap:1px}.lapriv img{width:54px;height:42px;image-rendering:pixelated;object-fit:contain;background:#ead7b4;border:2px solid #1b1220;border-radius:8px}.lapriv figcaption{font-size:11.5px;font-weight:700}
+.lapgo.btn{flex:none;width:100%;min-height:50px;font-size:21px;margin:0}
+.lapbars{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;flex:none;font-size:12.5px;font-weight:700}.lapbars span{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:5px}.lapbars i{position:relative;height:10px;border:2px solid #1b1220;border-radius:6px;background:#e0cba4;overflow:hidden}.lapbars b{position:absolute;left:0;top:0;bottom:0;background:#d8432f}.lapbars u{position:absolute;top:0;bottom:0;background:#3fae57}
+.lapparts,.lapcars{flex:1 1 0;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:6px}.lappart,.lapcar{display:flex;align-items:center;gap:8px;min-height:0;padding:3px 7px 3px 10px;border:2px solid #cfb489;border-radius:9px;background:#fff8e8;overflow:hidden}.lappart>div,.lapcar>div{flex:1 1 0;min-width:0;display:grid;line-height:1.12}.lappart small{font-size:12px;color:#8a6a4a}.lappart small span{color:#d8432f;letter-spacing:1px}.lappart b,.lapcar b{font-size:15.5px}.lappart em,.lapcar em{font-style:normal;font-size:12.5px;color:#6b4a2f}
+.lapbody .lapbuy,.lapcar .btn{margin:0;min-height:40px;padding:3px 10px;font-size:15.5px;min-width:76px;color:#f4e6d2;background:#5a4030;border-color:#1b1220;white-space:nowrap}.lapbody .lapbuy.go,.lapcar .btn.go{background:#f6c445;color:#241a05}.lapfull{font-size:22px;color:#2f7d45;padding:0 16px}
+.lapcar.on{border-color:#a5281f;background:#ffeecb}.lapcar img{width:74px;height:46px;object-fit:contain;image-rendering:pixelated;flex:none}.lapsmall{font-size:12px;color:#8a6a4a}
+.lapdabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr)}.lapdabs.str{grid-template-columns:repeat(4,minmax(0,1fr));flex:0 0 44px}.lapdab{min-height:40px;border:3px solid #1b1220;border-radius:11px;background:var(--c);color:#fff;font:700 18px/1 inherit;font-family:inherit;cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:inset 0 6px 0 rgba(255,255,255,.22)}.lapdab small{display:inline-flex;align-items:center;font-size:13px;background:#1b1220;color:#ffe9a8;border-radius:7px;padding:2px 5px}.lapdab.on{outline:4px solid #f6c445;outline-offset:0}.lapdab:disabled{opacity:.45}
+.laplock{margin:auto;text-align:center;display:grid;gap:6px}.laplock b{font-size:19px}
+.lapsay{position:absolute;left:8px;right:8px;bottom:8px;z-index:3}.lapbub{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:7px 11px 8px 8px;text-align:left;border:3px solid #1b1220;border-radius:13px;background:#fffaf0;color:#2b1d14;font:600 17px/1.2 inherit;font-family:inherit;cursor:pointer;box-shadow:0 4px 0 rgba(27,18,32,.5)}.lapbub img{width:58px;height:47px;image-rendering:pixelated;background:#ead7b4;border:2px solid #1b1220;border-radius:9px;flex:none}.lapbub span{flex:1 1 0;min-width:0}.lapbub b{display:block;font-size:13px;color:#a5281f}.lapbub em{font-style:normal;color:#a5281f;font-size:15px}
+.lapmap{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(27,18,32,.72);border-radius:12px;color:#2b1d14}.lapmap>div{width:min(430px,94%);max-height:98%;padding:12px 18px 14px;text-align:center;background:#f0dfb0;border:4px solid #7a4e2c;border-radius:6px;box-shadow:0 8px 0 rgba(0,0,0,.35);transform:rotate(-1.2deg)}.lapmap h2{margin:2px 0;font-size:27px}.lapmap svg{width:100%;max-height:34vh}.lapmap p{margin:4px 0 8px;font-weight:700}
+.lappay{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center}.lappay .lapsum{display:inline-flex;align-items:center;font-size:27px;color:#ffe9a8}.lappay div{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;color:var(--dim)}.lappay div b{color:#fff}
+@media (max-height:500px){.lapg{gap:8px}.laptab{min-height:36px;font-size:12.5px;grid-auto-flow:column;align-items:center;gap:4px;align-content:center;justify-content:center}.laptab i{font-size:13px}.lapp{gap:5px}.lapbody{padding:6px 9px;gap:4px}.lapnum{height:36px;width:42px;font-size:17px}.laprace h2{font-size:20px}.laprace p{font-size:13.5px}.lapriv img{width:42px;height:32px}.lapgo.btn{min-height:42px;font-size:18px;padding:3px}.lappart b,.lapcar b{font-size:14px}.lappart em,.lapcar em{font-size:11.5px}.lapbody .lapbuy,.lapcar .btn{min-height:34px;font-size:14px;padding:1px 8px}.lapdab{min-height:30px}.lapdabs.str{flex-basis:34px}.lapbub{font-size:15px;padding:4px 8px 5px 6px}.lapbub img{width:46px;height:37px}.lapcar img{width:56px;height:36px}.lappurse{font-size:15px;padding:2px 9px}.lapmap svg{max-height:26vh}.lapmap h2{font-size:21px}}
 /* the party games' front pages: the family on a stage, one line, the big buttons; Builder's rows */
 .gcast{--z:6;--ph:150px;list-style:none;margin:0;padding:16px 10px 12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:linear-gradient(rgba(255,214,120,.1),transparent 70%),var(--sign);border:3px solid var(--ink);text-align:center;justify-items:center}
 .gcast li{display:grid;justify-items:center;align-content:start;gap:2px;min-width:0;width:100%}
@@ -10553,6 +10576,7 @@ function loadProgress() {
   out.owned = Array.isArray(p.owned) ? p.owned.filter((id) => typeof id === 'string') : [];
   out.costumes = p.costumes && typeof p.costumes === 'object' ? Object.assign({}, p.costumes) : {};
   out.gold = p.gold && typeof p.gold === 'object' ? Object.assign({}, p.gold) : {};
+  if (out.lap && (typeof out.lap !== 'object' || Array.isArray(out.lap))) delete out.lap;   /* The Last Lap: kart/lap.js looks after what is in it */
   out.smashItems = p.smashItems !== false;
   out.buzz = p.buzz !== false; out.kartTilt = p.kartTilt === true;
   out.portraitOk = p.portraitOk === true;   /* 2026-10-31: "Keep playing upright" was chosen on this device */
@@ -10683,6 +10707,7 @@ function mergeWins(o) {
   p.bonus3d = { beaten: Object.assign({}, o.bonus3d.beaten, p.bonus3d.beaten), unlocked: Array.from(new Set(p.bonus3d.unlocked.concat(o.bonus3d.unlocked))) };
   p.builds = (p.builds || []).concat(o.builds.filter((b) => !(p.builds || []).some((q) => (q.id || q.name) === (b.id || b.name)))).slice(0, 50);
   for (const id in o.kartTime || {}) { const a = (p.kartTime = p.kartTime || {})[id], b = o.kartTime[id]; if (!a) p.kartTime[id] = b; else if (a.len === b.len) for (const k of ['t', 'lap']) if (b[k] > 0 && !(a[k] > 0 && a[k] <= b[k])) a[k] = b[k]; }
+  if (o.lap) p.lap = !p.lap || (o.lap.score || 0) > (p.lap.score || 0) ? o.lap : p.lap;   /* the story that got further, whole: coins and parts belong together */
   if (o.kartCups) { p.kartCups = Object.assign({}, p.kartCups); for (const k in o.kartCups) p.kartCups[k] = Math.max(p.kartCups[k] || 0, o.kartCups[k] || 0); }
   if (o.myWorlds) p.myWorlds = (p.myWorlds || []).concat(o.myWorlds.filter((w) => !(p.myWorlds || []).some((q) => q.id === w.id))).slice(0, 10);
   for (const k of ['myArenas', 'myTracks']) if (o[k]) p[k] = (p[k] || []).concat(o[k].filter((w) => !(p[k] || []).some((q) => q.id === w.id))).slice(0, 12);
@@ -11593,7 +11618,7 @@ $('#mapBtnP').addEventListener('click', () => {
   setPaused(false); running = false; Music.stop();
   if (partyFrom && (smash || kart)) { if (smash) endSmash(); else endKart(); partyBuild(partyFrom); return; }   /* trying his own stage or track: back to building it */
   if (smash) { const online = smash.online; endSmash(); if (online) netLeave(); smashMenu(); return; }
-  if (kart) { const online = kart.online; endKart(); if (online) netLeave(); kartMenu(); return; }
+  if (kart) { const online = kart.online, lap = kart.lap; endKart(); if (online) netLeave(); if (lap && lapMod) lapMod.garage(); else kartMenu(); return; }
   if (L && L.opts && L.opts.world && BE) { BE.worlds.map(L.opts.world); return; }   /* a level of his own world: back to its map */
   if (L && (L.custom || L.mine)) { builderMenu(); return; }
   if (L && L.authored && isXmas(L.levelId)) { xmasScreen(); return; }
@@ -11666,6 +11691,7 @@ const menuEl = $('#menu');
    game's own sprites, never emoji (those look different on every phone). UI_ART: 16 x 16, [colour, x, y, w, h], outlined by uiPic.
    A switch's lit candle means ON. The family stands on top of the board (menuArt), with toques in the Christmas season. ---- */
 const UI_ART = {
+  story: [['#8f9aa8', 2, 1, 4, 5], ['#c9d2dd', 3, 1, 2, 2], ['#1b1220', 3, 0, 2, 2], ['#8f9aa8', 4, 5, 3, 3], ['#aeb8c6', 6, 7, 3, 3], ['#8f9aa8', 8, 9, 3, 3], ['#c9d2dd', 10, 11, 5, 4], ['#8f9aa8', 10, 14, 5, 1], ['#f6c445', 10, 2, 4, 4], ['#fff3c4', 11, 3, 2, 2]],   /* a wrench and a headlight */
   map: [['#f0dfb0', 1, 3, 14, 10], ['#d8bf80', 5, 3, 1, 10], ['#d8bf80', 10, 3, 1, 10], ['#6cc644', 2, 4, 3, 3], ['#4a8fe0', 7, 9, 3, 3], ['#c2323e', 2, 10, 2, 1], ['#c2323e', 5, 8, 2, 1], ['#c2323e', 8, 6, 1, 1], ['#e8364b', 11, 4, 1, 1], ['#e8364b', 13, 4, 1, 1], ['#e8364b', 12, 5, 1, 1], ['#e8364b', 11, 6, 1, 1], ['#e8364b', 13, 6, 1, 1]],
   jump: [['#8a5a34', 7, 1, 2, 14], ['#f6c445', 3, 3, 10, 4], ['#f6c445', 13, 4, 1, 2], ['#6fc8ff', 3, 8, 10, 4], ['#6fc8ff', 2, 9, 1, 2], ['#fff3b0', 3, 3, 10, 1], ['#cfeeff', 3, 8, 10, 1], ['#7a4a12', 5, 5, 6, 1], ['#1f5f96', 5, 10, 6, 1]],
   bag: [['#ff6fae', 2, 6, 12, 9], ['#ffb3d3', 2, 6, 12, 1], ['#c9447f', 2, 13, 12, 2], ['#f4f1e8', 5, 2, 6, 1], ['#f4f1e8', 5, 3, 1, 3], ['#f4f1e8', 10, 3, 1, 3], ['#f6c445', 7, 8, 2, 5], ['#f6c445', 5, 9, 6, 2]],
@@ -23991,6 +24017,7 @@ const CHENOA_BACK = ['....kkkkkkk.....', '.kkkHHHHHHHk....', 'kHHkHHhHHHhHk...',
 let chenoaBack = null;
 /* who drives, from the front, wearing what he wears now (a hat only on his own Kinan) */
 function driverPic(who, mine) {
+  { const p = KART_DRIVERS[who] && KART_DRIVERS[who].pic; if (p) return p(mine); }
   const hat = who === 'kinan' && mine ? progress.hat || '' : '', img = fighterImage({ who: who, vx: 0, vy: 0, anim: 0, onGround: true, look: who === 'kinan' && mine ? progress.outfit || '' : '' });
   let id = paperIds.get(img); if (!id) paperIds.set(img, id = ++paperIdN); const bk = who === 'chenoa' ? chenoaBack || (chenoaBack = bake(CHENOA_BACK.concat(CHENOA.slice(17), CROCS.stand))) : xBackOf(img);
   const one = (key, im, h) => paperPic(key, im.width, im.height, () => { ctx.drawImage(outlined(im), -1, -1); if (h) drawKinanHat(0, 0, h); });
@@ -24017,7 +24044,7 @@ const paperClear = () => { mainCtx.save(); mainCtx.setTransform(1, 0, 0, 1, 0, 0
 /* a race or a fight that has started in one look goes on in it: never a change in the middle (only when he picks Low himself, or it can't go on) */
 const paperFor = (o) => { if (o.look == null && o.state !== 'countdown') o.look = !!paperNow(); const X = o.look === false ? null : paperNow(); if (!X && paperFx) paperFx.stop(); return X; };
 const partyOld = () => !!(kart ? kart.track.old : smash && L && L.old);   /* one of his own that he wants in the original look */
-const paperNow = () => (paperFx && paperCap() > 0 && !paperFx.dead && !partyOld() ? paperFx : null);
+const paperNow = () => (paperFx && paperCap() > 0 && !paperFx.dead && !partyOld() && !(kart && kart.lap && !lapPaper) ? paperFx : null);
 const mainCtx = ctx;
 /* LOW: the background is painted once and stands still (a train level's city keeps rushing by: that is the level) */
 let stillBg = null;
@@ -39863,7 +39890,7 @@ const xmasPrizeWords = (world) => XGIFTS[world].words.replace(/candles/g, 'candy
 /* THE FILMS (2026-12-24): about a minute of 3D each, in a file of its own (film/) that is fetched when it is wanted and starts nothing
    by itself. `then(how)` is called once: 'done', 'skipped' (its Skip button, Escape, B or Start on a gamepad) or 'failed' (no file,
    no 3D, too slow): then the special goes on the way it did before there were films. */
-const XFILMS = { intro: { file: 'film/opening.js', name: 'KvmOpening', alone: true }, belt: { file: 'film/belt.js', name: 'KvmBelt', alone: true }, end2: { file: 'film/ending.js', name: 'KvmEnding', alone: true }, opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
+const XFILMS = { lap: { file: 'film/last-lap-opening.js', name: 'LastLapOpening', label: 'THE LAST LAP', sign: '🔧', wait: 'The barn door is opening' }, intro: { file: 'film/opening.js', name: 'KvmOpening', alone: true }, belt: { file: 'film/belt.js', name: 'KvmBelt', alone: true }, end2: { file: 'film/ending.js', name: 'KvmEnding', alone: true }, opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
 let xfilm = null;
 /* a file that waits for nobody and that nobody waits for: the map loads while the opening plays, and a film that hangs may not hold it up */
 function xfilmAlone(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + '?v=' + window.KV_BUILD; s.async = true; s.onload = () => ok(); s.onerror = () => { s.remove(); no(new Error('could not load ' + src)); }; document.body.appendChild(s); }); }
@@ -39875,8 +39902,8 @@ function xfilmGet(k) {
 function xfilmWarm(k) { if (XFILMS[k]) xfilmGet(k).then((m) => m.prepare && m.prepare({ three: XFILM3 })).catch(() => { /* the film says so itself when it is wanted */ }); }
 /* what is on the screen until the film draws its first picture (2026-12-24: on slow internet that was up to 22 seconds of nothing, with no way on):
    a line that says so and Skip, from the first moment. Touches and keys stay in here. Gives back what takes it away */
-function xfilmWait(skip) {
-  const D = document, box = D.createElement('div'); let t = 0; box.className = 'xfwait'; box.innerHTML = '<p aria-live="polite">🎄<span> The show is about to start<i>.</i><i>.</i><i>.</i></span></p><button type="button">Skip</button>';
+function xfilmWait(skip, F = {}) {
+  const D = document, box = D.createElement('div'); let t = 0; box.className = 'xfwait'; box.innerHTML = '<p aria-live="polite">' + (F.sign || '🎄') + '<span> ' + (F.wait || 'The show is about to start') + '<i>.</i><i>.</i><i>.</i></span></p><button type="button">Skip</button>';
   const go = () => skip(), key = (e) => { if (e.key === 'Tab' || (e.target === box.lastChild && (e.key === 'Enter' || e.key === ' ') && !e.repeat)) return; e.stopPropagation(); e.preventDefault(); if (e.key === 'Escape') go(); };
   for (const n of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click', 'contextmenu']) box.addEventListener(n, (e) => { e.stopPropagation(); if (n === 'click' && e.target === box.lastChild) go(); });
   window.addEventListener('keydown', key, true); D.body.appendChild(box);
@@ -39887,9 +39914,9 @@ function xfilmPlay(k, then) {
   /* a phone that ran out of memory in the middle of a film (the page came back by itself) does not go round and round: once without it */
   let died = false; try { died = localStorage.getItem('kv-film') === k; localStorage.removeItem('kv-film'); } catch (e) { /* no store */ }
   if (!XFILMS[k] || died || xfilm) { if (!xfilm) then('failed'); return; }
-  let told = false; const me = xfilm = { k, stop: () => end('skipped') }, wait = xfilmWait(() => me.stop());
+  let told = false; const me = xfilm = { k, stop: () => end('skipped') }, wait = xfilmWait(() => me.stop(), XFILMS[k]);
   const end = (how) => { if (told) return; told = true; clearTimeout(slow); wait(); if (xfilm === me) xfilm = null; try { localStorage.removeItem('kv-film'); } catch (e) { /* no store */ } then(how); };
-  owLeave(); Story.stop(); Music.stop(); showScreen('<p class="eyebrow">🎄</p>'); curScreen = 'xmasfilm'; el.stageLbl.textContent = gameLabel() + ' · CHRISTMAS';
+  owLeave(); Story.stop(); Music.stop(); showScreen('<p class="eyebrow">' + (XFILMS[k].sign || '🎄') + '</p>'); curScreen = 'xmasfilm'; el.stageLbl.textContent = gameLabel() + ' · ' + (XFILMS[k].label || 'CHRISTMAS');
   AudioSys.init();
   const slow = setTimeout(() => end('failed'), 6000);   /* the film's own file has not come at all */
   xfilmGet(k).then((m) => {
@@ -42131,6 +42158,7 @@ function startOver() {
   clearBank(true);
   const gold = {}; for (const id in progress.goldenCandles || {}) if (isXmas(id)) gold[id] = progress.goldenCandles[id];
   const keep = { builds: progress.builds || [], myWorlds: progress.myWorlds || [], myArenas: progress.myArenas || [], myTracks: progress.myTracks || [], bTour: progress.bTour,   /* his own levels are his */
+    lap: progress.lap,   /* so is the car he built in The Last Lap */
     xmas: progress.xmas || {}, xmap: progress.xmap, jokes: progress.jokes, goldenCandles: gold, xmasOpen: progress.xmasOpen,   /* and Christmas is a game of its own: its levels, jokes, puzzle pieces, golden canes and presents stay */
     subtitles: progress.subtitles !== false, voices: progress.voices !== false, padSize: progress.padSize, padLight: progress.padLight, padUp: progress.padUp };   /* fixes run 2: this device's Subtitles / Voices choice stays (and its buttons) */
   Story.stop();
@@ -43414,6 +43442,7 @@ const arenaOf = (i) => (typeof i === 'string' ? mineArena(i) : ARENAS[i]);
 let mineTr = null;   /* the last track of his that was used: its pictures are kept for the next race */
 function trackOf(i) {
   if (typeof i !== 'string') return KART_TRACKS[i];
+  if (i.slice(0, 4) === 'lap:') return lapMod ? lapMod.track(i) : null;   /* The Last Lap (kart/lap.js) */
   const t = partyId('t', i) && partyList('t').filter((o) => o.id === i)[0]; if (!t) return null;
   const key = JSON.stringify([t.name, t.theme, t.w, t.size, t.pts, t.ramp, t.boost, t.ice, t.mov, t.sky, t.air, t.d, t.wl, t.rc, t.laps, t.own, t.up, t.old]); if (mineTr && mineTr.key === key) return mineTr;
   const home = KART_TRACKS.filter((q) => q.theme === t.theme)[0];
@@ -46561,7 +46590,8 @@ function kartSky(tr) {
     }
     for (let k = 0; k < 40; k++) { const tx = rnd() * w, tr2 = 10 + rnd() * 12; rect('#6b4423', tx - 2, h - 18, 4, 12); x.fillStyle = pick(['#3f9a4a', '#4cb15a', '#358a40']); x.beginPath(); x.arc(tx, h - 20 - tr2 * 0.6, tr2, 0, 6.284); x.fill(); }
     rect('#7cc35a', 0, h - 8, w, 8);
-  } else {   /* cake: an evening sky, party lights, and the cake volcano */
+  } else if (th.skyPic) th.skyPic(x, w, h, rnd, rect, grad);
+  else {   /* cake: an evening sky, party lights, and the cake volcano */
     grad('#24163f', '#7a3a78');
     for (let k = 0; k < 120; k++) { x.fillStyle = 'rgba(255,255,255,' + (0.4 + rnd() * 0.6) + ')'; x.fillRect(rnd() * w, rnd() * (h - 30), 1 + (rnd() < 0.2), 1 + (rnd() < 0.2)); }
     for (let k = 0; k < 2; k++) {
@@ -46922,7 +46952,7 @@ function kartRoll(place) {
 function makeKart(who, slot, opts) {
   const rs = kartRideSprites(who);
   return Object.assign({
-    who: who, slot: slot, name: KART_DRIVERS[who].name, x: 0, y: 0, a: 0, v: 0, z: 0, vz: 0,
+    who: who, sp: KART_DRIVERS[who].sp || who, d: KART_DRIVERS[who].own ? KART_DRIVERS[who] : null, slot: slot, name: KART_DRIVERS[who].name, x: 0, y: 0, a: 0, v: 0, z: 0, vz: 0,
     drift: 0, driftT: 0, slide: 0, boostT: 0, spinT: 0, spinA: 0, starT: 0, bumpT: 0,
     idx: -1, s: 0, lat: 0, ta: 0, prog: 0, lap: 1, done: false, finishT: 0, place: slot + 1,
     candles: 0, got: 0, item: null, roulette: 0, cpu: false, auto: false, skill: 1, rb: 1, lane: 0, itemT: 0, wrongT: 0,
@@ -46946,7 +46976,7 @@ function startKart(opts) {
   if (advance) { advance = null; el.dialog.hidden = true; el.portrait.style.visibility = 'hidden'; Music.duck(false); }
   if (smash) endSmash();
   /* mirror: told by whoever starts it (the cup, the room maker, a test), or else his switch; never by itself in an online room */
-  const ti = trackOf(opts.track) ? opts.track : 0, home = trackOf(ti), mir = opts.mirror == null ? !opts.online && kartMirrorOn() : !!opts.mirror, tr = kartVariant(home, mir, !!opts.was);
+  const ti = trackOf(opts.track) ? opts.track : 0, home = trackOf(ti), mir = opts.mirror == null ? !opts.online && !home.lap && kartMirrorOn() : !!opts.mirror, tr = kartVariant(home, mir, !!opts.was);
   if (mineTr && mineTr !== home) mineTr = null;
   KART_TRACKS.concat(mineTr || []).forEach((b) => { for (const t of [b, b._mir, b._was, b._was && b._was._mir]) if (t && t !== tr) { t._tex = null; t._sky = null; t._deco = null; } });   /* keep only one track's pictures in memory */
   const path = kartPath(tr);
@@ -46967,6 +46997,7 @@ function startKart(opts) {
     online: opts.online || null, players: players, cup: !!(opts.cup && kartCup), alone: !!opts.alone, best: opts.alone ? kartBestOf(ti) : null
   };
   if (!kart.cup) kartCup = null;
+  if (tr.lap) { kart.lap = tr.lap; kart.step = tr.step; }
   kart.me = opts.online ? opts.online.me : 0;
   kart.karts[kart.me].assist = progress.kartAssist !== false;
   /* the grid: whoever is listed first starts at the back, the computer drivers in front */
@@ -46976,19 +47007,20 @@ function startKart(opts) {
   /* things that move: across the road and back, a snowplow driving along it, frosting geysers by the road */
   kart.movers = [];
   (tr.movers || []).forEach((m, j) => { for (let n = 0; n < m[1]; n++) {
-    const s1 = ((0.17 + j * 0.13 + n * (0.83 / m[1])) % 0.92) + 0.04, sv = path.len * (tr.moveAt ? tr.moveAt(s1) : s1), def = KMOVER[m[0]];
-    kart.movers.push({ kind: m[0], s0: sv, s: sv, lat: 0, ph: n * 1.9 + j * 0.7, x: 0, y: 0, z: 0, a: 0, side: n % 2 ? 1 : -1, img: kartDecoSprite(def.img), erupt: 0, hz: null });
+    const s1 = m[2] ? m[2][n % m[2].length] : ((0.17 + j * 0.13 + n * (0.83 / m[1])) % 0.92) + 0.04, sv = path.len * (tr.moveAt ? tr.moveAt(s1) : s1), def = KMOVER[m[0]];
+    kart.movers.push({ kind: m[0], s0: sv, s: sv, lat: 0, ph: n * 1.9 + j * 0.7, x: 0, y: 0, z: 0, a: 0, side: n % 2 ? 1 : -1, img: kartDecoSprite(def.img), n: n, erupt: 0, hz: null });
   } });
   if (!kart.alone) (tr.boxAt || [0.24, 0.62]).forEach((f) => [-0.33, -0.11, 0.11, 0.33].forEach((l) => { const q = kartPointAt(path, path.len * f, l * tr.width); kart.boxes.push({ x: q.x, y: q.y, t: 0 }); }));
   [0.12, 0.33, 0.52, 0.88].forEach((f, j) => { for (let c = 0; c < 5; c++) { const q = kartPointAt(path, path.len * f + c * 24, Math.sin(c * 0.9 + j) * tr.width * 0.24 * kartFlip(tr)); kart.cands.push({ x: q.x, y: q.y, t: 0 }); } });
+  if (tr.open) tr.open(kart);
   kartCamera(true);
-  el.stageLbl.textContent = (kart.cup ? 'CUP ' + (kartCup.at + 1) + '/' + kartCup.tracks.length + ' · ' : kart.alone ? 'BEST TIME · ' : mir ? '' : 'FAMILY KART · ') + tr.name.toUpperCase() + (mir ? ' · MIRROR' : '') + (kart.online ? ' · ROOM ' + NET.code : '');
+  el.stageLbl.textContent = (kart.cup ? 'CUP ' + (kartCup.at + 1) + '/' + kartCup.tracks.length + ' · ' : kart.lap ? 'THE LAST LAP · ' : kart.alone ? 'BEST TIME · ' : mir ? '' : 'FAMILY KART · ') + tr.name.toUpperCase() + (mir ? ' · MIRROR' : '') + (kart.online ? ' · ROOM ' + NET.code : '');
   el.hearts.innerHTML = ''; el.cnt.hidden = true; el.scoreEl.hidden = true; el.petStat.hidden = true;
   el.comboEl.hidden = true; el.bossHud.hidden = true; el.stage.classList.remove('bosstalk');
   el.stage.classList.remove('bossmode', 'smashmode'); el.stage.classList.add('kartmode');
   $('#restartBtn').textContent = 'Restart the race';
   $('#restartBtn').hidden = !!(kart.online && kart.online.role === 'client');
-  $('#mapBtnP').textContent = kart.cup ? 'Leave the cup' : 'Leave the race';
+  $('#mapBtnP').textContent = kart.cup ? 'Leave the cup' : kart.lap ? 'Back to the garage' : 'Leave the race';
   keysSay('↑ gas · ↓ brake · ← → steer · SPACE hop (hold + turn = drift) · X item · C special · Esc menu');
   kTilt.base = null; kTilt.v = null; if (progress.kartTilt) listenTilt();   /* tilt: how you hold it at the start is straight ahead */
   $('#pad .jump').textContent = 'HOP';
@@ -47078,6 +47110,7 @@ function kartLesson(K, me) {
   if (say !== L.say) { L.say = say; const b = $('#pad [data-k="jump"]'); if (b) b.classList.toggle('goon', L.on === 1 && !!say); }
 }
 function kartUpdate() {
+  if (kart.step) kart.step(kart);   /* a story race: its words, and what lies on its road to be pushed about (kart/lap.js) */
   const K = kart;
   frame++;
   pollGamepad();
@@ -47089,7 +47122,7 @@ function kartUpdate() {
   K.t++;
   if (K.state === 'countdown') {
     K.count--;
-    if (K.count === 180 || K.count === 120 || K.count === 60) AudioSys.tone(440, 0.16, { type: 'square', vol: 0.12 });
+    if (K.track.light && K.track.light(K)) { /* a start signal of its own: the school bell */ } else if (K.count === 180 || K.count === 120 || K.count === 60) AudioSys.tone(440, 0.16, { type: 'square', vol: 0.12 });
     if (K.count <= 0) { K.state = 'race'; AudioSys.tone(880, 0.4, { type: 'square', vol: 0.14 }); K.msg = { text: 'GO!', t: 50, col: '#5be37a' }; }
   } else K.raceT++;
   const me = kartMe();
@@ -47137,7 +47170,7 @@ function kartUpdate() {
   }
 }
 function kartStep(k) {
-  const K = kart, d = KART_DRIVERS[k.who], inp = k.input, tr = K.track, path = K.path;
+  const K = kart, d = k.d || KART_DRIVERS[k.who], inp = k.input, tr = K.track, path = K.path;
   const racing = K.state !== 'countdown';
   /* steering: the wheel gives any amount; buttons and keys ease in rather than snapping to full lock */
   const want = inp.steer != null ? inp.steer : (inp.left ? -1 : 0) + (inp.right ? 1 : 0);
@@ -47306,7 +47339,7 @@ function kartEase(K, me) {
 function kartDodge(k, want, q) {
   const K = kart, path = K.path, half = K.track.width / 2 - k.r * 0.7, see = 50 + k.v * 48, L = [];
   for (const m of K.movers || []) {
-    const def = KMOVER[m.kind]; if (def.geyser) continue; const ds = kWrap(m.s - k.s, path.len); if (ds < -(def.along ? k.r + def.r + 8 : 10) || ds > see) continue;
+    const def = KMOVER[m.kind]; if (def.geyser || def.soft) continue; const ds = kWrap(m.s - k.s, path.len); if (ds < -(def.along ? k.r + def.r + 8 : 10) || ds > see) continue;
     const n = Math.max(0, ds - k.r - def.r) / Math.max(0.6, k.v - (def.along || 0)); L.push([ds, kartMoverLat(m, K.raceT + n), k.r + def.r + 7]);   /* where it will be when he gets there */
   }
   for (const o of K.karts) if (o !== k && (o.v < k.v - 0.35 || o.spinT > 0)) { const ds = kWrap(o.s - k.s, path.len); if (ds > 4 && ds < 130) L.push([ds, o.lat, k.r + o.r + 3]); }
@@ -47339,7 +47372,7 @@ function kartAI(k) {
     k.aimT++; inp.jump = true;
     if (!k.drift) { inp.steer = k.aim; if (k.aimT > 40) k.aim = 0; }
     else {
-      const need = 2 * k.v * Math.sin(diff) / look * k.aim, n0 = kartDriftTurn(KART_DRIVERS[k.who], 0), up = kartDriftTurn(KART_DRIVERS[k.who], 1) - n0, dn = n0 - kartDriftTurn(KART_DRIVERS[k.who], -1);
+      const need = 2 * k.v * Math.sin(diff) / look * k.aim, n0 = kartDriftTurn(k.d || KART_DRIVERS[k.who], 0), up = kartDriftTurn(k.d || KART_DRIVERS[k.who], 1) - n0, dn = n0 - kartDriftTurn(k.d || KART_DRIVERS[k.who], -1);
       const s1 = clamp(need > n0 ? (need - n0) / up : (need - n0) / dn, -1, 1); inp.steer = s1 * k.aim;
       if (k.driftT > q.spark + 2 || road(0, 140) * k.aim < 0.1 || (need < 0 && k.lat * k.aim > half - 12) || Math.abs(k.lat) > half + 6) { k.aim = 0; inp.jump = false; }
     }
@@ -47352,7 +47385,7 @@ function kartAI(k) {
   /* the special when it does something (somebody close enough to hit, a straight for the turbo), or after a few seconds anyway */
   if (k.meter >= 100 && !k.done && K.state === 'race') {
     k.specW = (k.specW || 0) + 1; const d = K.karts.filter((o) => o !== k && !o.done && !o.spinT).map((o) => kWrap(o.s - k.s, path.len)), to = (a, b) => d.some((x) => x > a && x < b);
-    const good = k.who === 'kinan' ? Math.abs(road(0, 240)) < 0.5 && !k.boostT : k.who === 'shad' ? to(-70, 110) : k.who === 'chenoa' ? to(40, 300) : k.who === 'mom' ? to(40, 500) || k.place === 1 : to(20, 230);
+    const good = k.sp === 'kinan' ? Math.abs(road(0, 240)) < 0.5 && !k.boostT : k.sp === 'shad' ? to(-70, 110) : k.sp === 'chenoa' ? to(40, 300) : k.sp === 'mom' ? to(40, 500) || k.place === 1 : to(20, 230);
     if ((good && k.specW > 30 && (K.t + k.slot * 17) % 20 === 0) || k.specW > 420) { inp.specBuf = 2; k.specW = 0; }
   }
   /* items */
@@ -47390,6 +47423,7 @@ function kartUseItem(k) {
   }
 }
 /* each family member's own special, like in Family Brawl; candles fill the meter */
+const KSHOT = {};   /* what else can be thrown: { name: { like: 'plate' or 'laundry', text, pic } } (kart/lap.js) */
 const KART_SPECIALS = {
   kinan: { name: 'Party Popper Turbo', short: 'TURBO', icon: '🎉', does: 'a turbo; nothing hurts him' }, shad: { name: 'Construction Slam', short: 'SLAM', icon: '🔨', does: 'jumps, and all close by spin' }, chenoa: { name: 'Order Up!', icon: '🍽️', does: 'three plates; a hit is a tip' },
   mom: { name: 'Laundry Lob', icon: '🧺', does: 'laundry chases the one ahead' }, dad: { name: 'Hydro Vac', icon: '💨', does: 'pulls back whoever is ahead' }
@@ -47399,41 +47433,42 @@ const KART_SPECIALS = {
 const KART_SPEC = { turbo: 54, slam: 78, wide: 120, serve: 75, tip: 90, fresh: 80, clean: 80, vac: 110 };
 /* a plate or the laundry landed: its driver gets a little boost for it */
 function kartTip(s) {
-  const k = kart.karts[s.owner]; if (!k || k.remote || k.done || (s.kind !== 'plate' && s.kind !== 'laundry')) return;
-  k.boostT = Math.max(k.boostT, s.kind === 'plate' ? KART_SPEC.tip : KART_SPEC.clean); kartBoostFx(k); kart.floats.push({ k: k, x: k.x, y: k.y, z: 26, text: s.kind === 'plate' ? 'TIP!' : 'ALL CLEAN!', t: 45, col: KART_DRIVERS[k.who].color });
+  const k = kart.karts[s.owner]; if (!k || k.remote || k.done || (s.kind !== 'plate' && s.kind !== 'laundry' && !KSHOT[s.kind])) return;
+  k.boostT = Math.max(k.boostT, s.kind === 'plate' ? KART_SPEC.tip : KART_SPEC.clean); kartBoostFx(k); kart.floats.push({ k: k, x: k.x, y: k.y, z: 26, text: KSHOT[s.kind] ? KSHOT[s.kind].text : s.kind === 'plate' ? 'TIP!' : 'ALL CLEAN!', t: 45, col: KART_DRIVERS[k.who].color });
 }
 function kartSpecial(k) {
   const K = kart, mine = k === kartMe(), fx = Math.cos(k.a), fy = Math.sin(k.a);
   K.floats.push({ k: k, x: k.x, y: k.y, z: 34, text: KART_SPECIALS[k.who].name.toUpperCase().replace(/!$/, '') + '!', t: 70, col: KART_DRIVERS[k.who].color });
   /* each is worth about the same (2026-12-25: his own turbo saved 9 seconds a race, Mom's and Chenoa's half a second), and each gives its driver something as well */
-  if (k.who === 'kinan') { k.boostT = Math.max(k.boostT, KART_SPEC.turbo); k.starT = Math.max(k.starT, KART_SPEC.turbo + 20); kartBoostFx(k); if (mine) SFX.power(); }
-  else if (k.who === 'shad') { k.vz = 3.6; k.z = 0.01; k.slamT = 1; if (mine) SFX.jump(); }
-  else if (k.who === 'chenoa' || k.who === 'mom') {
+  if (k.sp === 'kinan') { k.boostT = Math.max(k.boostT, KART_SPEC.turbo); k.starT = Math.max(k.starT, KART_SPEC.turbo + 20); kartBoostFx(k); if (mine) SFX.power(); }
+  else if (k.sp === 'shad') { k.vz = 3.6; k.z = 0.01; k.slamT = 1; if (mine) SFX.jump(); }
+  else if (k.sp === 'chenoa' || k.sp === 'mom') {
     /* Chenoa's plates fly to whoever is in front of the bus, one each; Mom's laundry goes after the one ahead of her, or back at the one behind when she leads */
     const near = K.karts.filter((o) => o !== k && !o.done).map((o) => [kWrap(o.s - k.s, K.path.len), o]), front = near.filter((o) => o[0] > 0 && o[0] < 420).sort((p2, q) => p2[0] - q[0]).map((o) => o[1]);
-    const first = near.filter((o) => o[1].place < k.place).sort((p2, q) => q[1].place - p2[1].place)[0], last = near.filter((o) => o[0] < 0).sort((p2, q) => q[0] - p2[0])[0], back = k.who === 'mom' && !first && !!last;
-    const list = k.who === 'chenoa' ? [-0.16, 0, 0.16] : [back ? Math.PI : 0];
-    k.boostT = Math.max(k.boostT, k.who === 'mom' ? KART_SPEC.fresh : KART_SPEC.serve); kartBoostFx(k);
+    const first = near.filter((o) => o[1].place < k.place).sort((p2, q) => q[1].place - p2[1].place)[0], last = near.filter((o) => o[0] < 0).sort((p2, q) => q[0] - p2[0])[0], back = k.sp === 'mom' && !first && !!last;
+    const list = k.sp === 'chenoa' ? [-0.16, 0, 0.16] : [back ? Math.PI : 0];
+    k.boostT = Math.max(k.boostT, k.sp === 'mom' ? KART_SPEC.fresh : KART_SPEC.serve); kartBoostFx(k);
     list.forEach((off, i) => {
-      const tgt = k.who === 'mom' ? (first || last || [])[1] : front.length ? front[i % front.length] : null, g = back ? -1 : 1;
-      const sh = { kind: k.who === 'chenoa' ? 'plate' : 'laundry', x: k.x + g * fx * (k.len / 2 + 8), y: k.y + g * fy * (k.len / 2 + 8), a: kAng(k.a + off), v: Math.max(6.2, k.v + 3), life: k.who === 'chenoa' ? 170 : 400,
+      const tgt = k.sp === 'mom' ? (first || last || [])[1] : front.length ? front[i % front.length] : null, g = back ? -1 : 1;
+      const sh = { kind: KART_SPECIALS[k.who].shot || (k.sp === 'chenoa' ? 'plate' : 'laundry'), x: k.x + g * fx * (k.len / 2 + 8), y: k.y + g * fy * (k.len / 2 + 8), a: kAng(k.a + off), v: Math.max(6.2, k.v + 3), life: k.sp === 'chenoa' ? 170 : 400,
         owner: k.slot, idx: -1, s: 0, lat: 0, ta: 0, bounces: 0, age: 0, target: tgt ? tgt.slot : -1, id: K.me * 100000 + (kShotId++) };
       K.shots.push(sh);
       if (K.online) kartNetEvent('item', { s: k.slot, it: sh.kind, x: Math.round(sh.x), y: Math.round(sh.y), a: Math.round(sh.a * 1000) / 1000, v: Math.round(sh.v * 100) / 100, tg: sh.target, id: sh.id });
     });
     if (mine) SFX.pew();
-  } else if (k.who === 'dad') { k.vacT = KART_SPEC.vac; if (mine) AudioSys.noise(1.6, { filter: 'lowpass', freq: 500, vol: 0.14 }); if (K.online) kartNetEvent('vac', { s: k.slot }); }
+  } else if (k.sp === 'dad') { k.vacT = KART_SPEC.vac; if (mine) AudioSys.noise(1.6, { filter: 'lowpass', freq: 500, vol: 0.14 }); if (K.online) kartNetEvent('vac', { s: k.slot }); }
 }
 /* how far to the side of the road a mover is at that moment of the race (the computer drivers look ahead with it) */
-function kartMoverLat(m, t) { const def = KMOVER[m.kind], w = kart.track.width; return kartFlip(kart.track) * (def.along ? Math.sin(t * 0.012 + m.ph) * w * 0.18 : def.geyser ? m.side * (w / 2 + 22) : Math.sin(t * def.sp + m.ph) * (w / 2 - def.r - 4)); }
+function kartMoverLat(m, t) { const def = KMOVER[m.kind], w = kart.track.width; return kartFlip(kart.track) * (def.lat ? def.lat(m, t, w) : def.along ? Math.sin(t * 0.012 + m.ph) * w * 0.18 : def.geyser ? m.side * (w / 2 + 22) : Math.sin(t * def.sp + m.ph) * (w / 2 - def.r - 4)); }
 function kartMoversStep() {
   const K = kart, path = K.path, tr = K.track, t = K.raceT;
   for (const m of K.movers || []) {
     const def = KMOVER[m.kind];
+    if (def.step) { def.step(m, K); continue; }   /* goes its own way: something to be pushed about (kart/lap.js) */
     if (def.along) m.s = (m.s0 + t * def.along) % path.len;
     m.lat = kartMoverLat(m, t);
     const q = kartPointAt(path, m.s, m.lat); m.x = q.x; m.y = q.y; m.a = q.a;
-    m.z = def.bounce ? Math.abs(Math.sin(t * 0.08 + m.ph)) * def.bounce : 0;
+    m.z = def.high ? def.high(m, t) : def.bounce ? Math.abs(Math.sin(t * 0.08 + m.ph)) * def.bounce : 0;
     if (def.geyser) {   /* every few seconds it erupts and a sticky splat lands on the road */
       if (K.state === 'race' && (t + Math.round(m.ph * 60)) % 330 === 0) {
         m.erupt++;
@@ -47451,7 +47486,8 @@ function kartMoversStep() {
         const room = tr.width / 2 + 8 - k.r, up = m.lat + k.r + def.r < room, dn = m.lat - k.r - def.r > -room, sd = up && dn ? (k.lat < m.lat ? -1 : 1) : up ? 1 : -1, w = kartPointAt(path, m.s, 0).a;
         k.x -= Math.sin(w) * sd * 1.8; k.y += Math.cos(w) * sd * 1.8;
         if (K.t - k.bumpT > 20) { k.bumpT = K.t; if (k === kartMe()) SFX.thud(); }
-      } else if (!k.spinT) kartSpin(k, null);
+      } else if (def.hit) def.hit(k, m, K);
+      else if (!k.spinT) kartSpin(k, null);
     }
   }
 }
@@ -47511,7 +47547,7 @@ function kartCollide() {
     if (dd >= md || dd < 0.01 || Math.abs(a.z - b.z) > 8) continue;
     if (a.starT > 0 && b.starT <= 0) { kartSpin(b, a); continue; }
     if (b.starT > 0 && a.starT <= 0) { kartSpin(a, b); continue; }
-    const wa = KART_DRIVERS[a.who].weight, wb = KART_DRIVERS[b.who].weight, push = md - dd, nx = dx / dd, ny = dy / dd;
+    const wa = (a.d || KART_DRIVERS[a.who]).weight, wb = (b.d || KART_DRIVERS[b.who]).weight, push = md - dd, nx = dx / dd, ny = dy / dd;
     if (!a.remote) { a.x -= nx * push * wb / (wa + wb); a.y -= ny * push * wb / (wa + wb); a.v *= 1 - 0.06 * wb / (wa + wb); }
     if (!b.remote) { b.x += nx * push * wa / (wa + wb); b.y += ny * push * wa / (wa + wb); b.v *= 1 - 0.06 * wa / (wa + wb); }
     /* a real knock: how fast they came together, shared out by weight, so a bus shoves a go-kart and not the other way round */
@@ -47567,14 +47603,15 @@ function kartShotsStep() {
   const K = kart, path = K.path, tr = K.track;
   for (const s of K.shots) {
     s.age++; s.life--;
-    if (s.kind === 'popper' || s.kind === 'laundry' || (s.kind === 'plate' && s.target >= 0)) {
+    const as = KSHOT[s.kind] ? KSHOT[s.kind].like : s.kind;
+    if (as === 'popper' || as === 'laundry' || (as === 'plate' && s.target >= 0)) {
       /* it follows the road until it is close, then goes for them (it flew straight at them and into the wall of the next bend) */
       const t = s.target >= 0 ? K.karts[s.target] : null, on = t && !t.done; if (s.idx < 0) kartLocate(path, s);
-      const ds = on ? kWrap(t.s - s.s, path.len) : 999, dir = on && ds < 0 && s.kind === 'laundry' ? -1 : 1; let want = s.a;
+      const ds = on ? kWrap(t.s - s.s, path.len) : 999, dir = on && ds < 0 && as === 'laundry' ? -1 : 1; let want = s.a;
       if (on && Math.abs(ds) < 170) { const n = Math.min(24, Math.hypot(t.x - s.x, t.y - s.y) / s.v); want = Math.atan2(t.y + Math.sin(t.a) * t.v * n - s.y, t.x + Math.cos(t.a) * t.v * n - s.x); }
-      else if (s.kind !== 'plate' || on) { const q = kartPointAt(path, s.s + 60 * dir, clamp(s.lat, -tr.width * 0.3, tr.width * 0.3)); want = Math.atan2(q.y - s.y, q.x - s.x); }
-      const turn = s.kind === 'plate' ? 0.045 : 0.1; if (s.age > 5) s.a = kAng(s.a + clamp(kAng(want - s.a), -turn, turn));
-      if (K.t % 2 === 0 && s.kind !== 'plate') K.parts.push({ x: s.x, y: s.y, z: 6, vx: 0, vy: 0, vz: 0.3, life: 18, col: pick(['#ff6fae', '#f6c445', '#ffffff']), sz: 2 });
+      else if (as !== 'plate' || on) { const q = kartPointAt(path, s.s + 60 * dir, clamp(s.lat, -tr.width * 0.3, tr.width * 0.3)); want = Math.atan2(q.y - s.y, q.x - s.x); }
+      const turn = as === 'plate' ? 0.045 : 0.1; if (s.age > 5) s.a = kAng(s.a + clamp(kAng(want - s.a), -turn, turn));
+      if (K.t % 2 === 0 && as !== 'plate') K.parts.push({ x: s.x, y: s.y, z: 6, vx: 0, vy: 0, vz: 0.3, life: 18, col: pick(['#ff6fae', '#f6c445', '#ffffff']), sz: 2 });
     }
     s.x += Math.cos(s.a) * s.v; s.y += Math.sin(s.a) * s.v;
     kartLocate(path, s);
@@ -47697,6 +47734,7 @@ function kartGiftSprite() {
 }
 /* a plate or a laundry basket on its way (r: half as wide as it is) */
 function kartShotPic(kind, x, y, r, turn) {
+  if (KSHOT[kind]) { ctx.save(); ctx.translate(x, y); ctx.rotate(turn); ctx.scale(r / 10, r / 10); KSHOT[kind].pic(ctx); ctx.restore(); return; }
   if (kind === 'plate') { for (const [c, d] of [['#c9c9cf', r * 0.2], ['#f4f1e8', 0]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y + d, r * 1.3, r * 0.55, turn, 0, 6.284); ctx.fill(); } return; }
   for (const [c, l, t, w, h] of [['#c99a5a', -1, -0.6, 2, 1.3], ['#ff6fae', -0.7, -1, 0.6, 0.5], ['#6fc8ff', 0.1, -1.1, 0.6, 0.5]]) { ctx.fillStyle = c; ctx.fillRect(Math.round(x + l * r), Math.round(y + t * r), Math.round(w * r), Math.round(h * r)); }
 }
@@ -47725,7 +47763,7 @@ function drawKartScene() {
       const img = o.img, sc = p.s / KDECO_PX, gp = kProj(o.x, o.y, 0); veil(p, img.width * sc, img.height * sc);
       if (gp && o.kind !== 'geyser') { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(gp.x, gp.y, img.width * sc * 0.4, img.width * sc * 0.12, 0, 0, 6.284); ctx.fill(); }
       ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y));
-      if (KMOVER[o.kind].roll) ctx.rotate(kart.raceT * 0.15 * o.side);
+      if ((KMOVER[o.kind] || o).roll) ctx.rotate(o.turn != null ? o.turn : kart.raceT * 0.15 * o.side);
       ctx.drawImage(img, Math.round(-img.width * sc / 2), Math.round(-img.height * sc), Math.max(1, Math.round(img.width * sc)), Math.max(1, Math.round(img.height * sc)));
       ctx.restore();
     } else if (it.t === 'box') {
@@ -47745,7 +47783,7 @@ function drawKartScene() {
       ctx.fillStyle = '#ffd0e2'; ctx.beginPath(); ctx.ellipse(p.x - 2 * p.s, p.y - 0.8 * p.s, 4 * p.s, 1.4 * p.s, 0, 0, 6.284); ctx.fill();
     } else if (it.t === 'shot') {
       const r = Math.max(2.5, 5 * KART_SHOT_BIG * p.s), sh = kProj(o.x, o.y, 0); if (sh) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(sh.x, sh.y, r * 0.9, r * 0.3, 0, 0, 6.284); ctx.fill(); }
-      if (o.kind === 'plate' || o.kind === 'laundry') kartShotPic(o.kind, p.x, p.y, r, (K.t + o.id) / 3);
+      if (o.kind === 'plate' || o.kind === 'laundry' || KSHOT[o.kind]) kartShotPic(o.kind, p.x, p.y, r, (K.t + o.id) / 3);
       else if (o.kind === 'balloon') {
         ctx.fillStyle = '#4f97e0'; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * 1.15, 0, 0, 6.284); ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(Math.round(p.x - r * 0.4), Math.round(p.y - r * 0.6), Math.max(1, Math.round(r * 0.3)), Math.max(1, Math.round(r * 0.4)));
@@ -48027,7 +48065,8 @@ function kartMenu() {
   kartCup = null;
   gameHome('kBack', 'Family Kart', cupShelf(), KART_ORDER.map((w) => [gamePic(kartCard(w), 0), KART_DRIVERS[w].name, KART_DRIVERS[w].ride]),
     '<b>Five drivers. Five very different rides.</b> Three laps, gift boxes full of birthday items, and candles for the Party Shop.',
-    [['kRace', 'c-go', 'flag', 'Race the computer', 'You against the family'], ['kOnline', 'c-pets', 'globe', 'Race online', 'Up to 5 players'], ['kHow', 'c-shop', 'how', 'How to play', 'Driving and items']]);
+    [['kRace', 'c-go', 'flag', 'Race the computer', 'You against the family'], ['kOnline', 'c-pets', 'globe', 'Race online', 'Up to 5 players'], ['kLap', 'c-story', 'story', 'The Last Lap', 'The story: fix the old car'], ['kHow', 'c-shop', 'how', 'How to play', 'Driving and items']]);
+  $('#kLap').addEventListener('click', () => { AudioSys.init(); SFX.click(); lapThen((M) => M.enter()); });
   $('#kHow').addEventListener('click', () => { SFX.click(); gameHow('kHowBack', 'Family Kart', KART_HOW(), kartMenu); });
   $('#kRace').addEventListener('click', () => { AudioSys.init(); SFX.click(); kartPickScreen(); });
   $('#kOnline').addEventListener('click', () => { AudioSys.init(); SFX.click(); kartOnlineScreen(); });
@@ -48167,6 +48206,7 @@ function cupPodium() {
 function kartResults(given) {
   const K = kart;
   if (!K) return;
+  if (K.lap && lapMod) { lapMod.done(K, kartFinalRows()); return; }
   const rows = (given || kartFinalRows()).map((r) => ({ k: K.karts[r[0]], t: r[1], done: !!r[2] })).filter((r) => r.k);
   const me = kartMe(), place = rows.findIndex((r) => r.k === me) + 1;
   const was1 = typeof K.ti === 'number' && trackUnlocked(K.ti + 1);   /* (is the next track open already?) */
@@ -48297,7 +48337,7 @@ function kartRemoteStep(k) {
     k.a = kAng(k.a + kAng(k.net.a - k.a) * 0.3);
   }
   if (k.starT > 0) k.starT--;
-  if (k.boostT > 0) k.boostT--;
+  if (k.boostT > 0) k.boostT -= d.burn || 1;
   kartLocate(kart.path, k);
 }
 let kShotId = 1;
@@ -48860,6 +48900,24 @@ function builderNeed() {
   return builderP;
 }
 let builderTok = 0;
+/* THE LAST LAP (2026-12-26): the story of Family Kart, in files of its own: kart/lap.js (what happens in it) and fx/paper-lap.js (how it looks in 3D). Fetched when it is opened */
+let lapMod = null, lapP = null, lapPaper = null;
+function lapBridge() {
+  return { $, $$, el, AudioSys, SFX, Music, VO, lineClip, lineSecs, showScreen, scrHead, imgOf, uiImg, uiPic, confetti, toast, save, playKart, startKart, endKart, kartMenu, KART_DRIVERS, KART_THEMES, KART_SPECIALS, KSHOT, KDECO, KMOVER, KART_MODELS, KRIDES,
+    kartRideSprites, kartPath, kartPointAt, kartLocate, kWrap, kartSpin, kartBoostFx, kartMe, kTime, touchFirst, bake, bakeMap, SP, legs, LEGS, recolor, xBackOf, outlined, paperPic, escAttr, kSeed, reduced, KART_LEVELS, kartLevelNow, END_FRIENDS, arenaSprites, H, kartDecoSprite, xfilmPlay, xfilmWarm, clamp, buzz, kartFinalRows, refreshMenuCounters, titleScreen, GRANDPA, whoOfVoice, partyOver, driverPicOf: driverPic, paperCtx: () => ctx, kinanNow: () => kinanSprites(progress.outfit).kStand, gpNeed: () => { endFace('GRANDPA'); }, glitchyPic: () => endFace('Glitchy')[0],
+    get paper() { return lapPaper && paperNow() ? { fx: paperFx, lap: lapPaper } : null; }, get paperSoon() { return !!paperP && !lapPaper && !paperNo && paperCap() > 0; }, paperWarm: lapPaperWarm,
+    get progress() { return progress; }, get kart() { return kart; }, get paused() { return paused; }, pause: (v) => { paused = v; } };
+}
+function lapPaperWarm() {
+  paperWarm(); if (!paperP || lapPaper || !lapMod) return Promise.resolve(!!lapPaper);
+  return paperP.then(() => (window.KV_PAPER_LAP ? null : owScripts(['fx/paper-lap.js']))).then(() => { if (!lapPaper && paperFx) paperFx.add((K, W, R, P) => { lapPaper = window.KV_PAPER_LAP(K, W, R, P); }); if (lapPaper) lapMod.dressed(); return !!lapPaper; }).catch(() => false);
+}
+function lapThen(f) {
+  if (lapMod) { f(lapMod); return; }
+  const slow = setTimeout(() => toast('🔧 Opening the garage…', 4000), 350);
+  if (!lapP) lapP = (window.KV_LAP ? Promise.resolve() : owScripts(['kart/lap.js'])).then(() => { lapMod = window.KV_LAP(lapBridge()); lapPaperWarm(); return lapMod; }).catch((e) => { lapP = null; throw e; });
+  lapP.then((m) => { clearTimeout(slow); f(m); }, () => { clearTimeout(slow); toast('The garage door is stuck. Check the internet and try again.', 3000); });
+}
 function builderThen(f) {   /* do it now, or as soon as the file is in; if it can't come, say so with a way out */
   if (BE) { f(); return; }
   const tok = ++builderTok, slow = setTimeout(() => { if (tok === builderTok) toast('🔨 Getting the Builder ready…', 4000); }, 350);
@@ -50603,6 +50661,7 @@ window.__k11 = window.__k11DevOnly() ? {
     tracks: () => KART_TRACKS.map((t, i) => ({ i: i, name: t.name, unlocked: trackUnlocked(i), len: Math.round(kartPath(t).len) })),
     goSay: () => (kart ? kart.goSay || '' : null),   /* "Hold GAS!" on the screen */
     menu: () => kartMenu(),
+    lap: () => new Promise((r) => lapThen(r)),   /* the story of Family Kart (kart/lap.js), once it is in */
     join: (code, role) => kartLobbyScreen(code, role),
     startRace: () => kartNetStart(),
     pick: (who) => { NET.myWho = who; if (NET.send) NET.send.pick({ who: who, look: null }); refreshLobby(); },
