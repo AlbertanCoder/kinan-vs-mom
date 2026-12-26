@@ -226,7 +226,16 @@
 
   /* ---- more to see where a map is bare; never on a path, a stop, a road or a landmark ---- */
   const NAT = { grass: 1, forest: 1, boreal: 1, fern: 1, wheat: 1, sand: 1, snow: 1, rock: 1, badlands: 1, dirt: 1, mud: 1, gravel: 1, paved: 1, meadow: 1, blossom: 1, pink: 1, purple: 1, orange: 1, teal: 1 };
+  /* nothing tall may stand on or in front of the trail, a stop, a road, a railway, a landmark or a name */
+  const TALL = /tree|pine|palm|maple|hoodoo|cactus|cycad|sakura|spruce|bale|fern|cherry|choc|home/;
+  const walk = (r, st, f) => { for (let i = 1; i < r.length; i++) { const [a, b] = r[i - 1], [c, d] = r[i], n = Math.max(1, Math.ceil(Math.hypot(c - a, d - b) / st)); for (let k = 0; k <= n; k++) f(a + (c - a) * k / n, b + (d - b) * k / n); } };
+  function clear(w) {
+    const ways = [], put = (rr) => (a, b) => ways.push([a, b, rr]); w.E.forEach((e) => walk(e.geo, 4, put(5))); (w.roads || []).forEach((r) => walk(r, 5, put(7))); (w.rails || []).forEach((r) => walk(r, 5, put(5))); w.stops.forEach((s) => ways.push([s.at[0], s.at[1], 9]));
+    const marks = (w.props || []).concat(w.overProps || []).filter((p) => typeof p[1] === 'number' && !TALL.test(p[0]) && !/flower|litter|bush/.test(p[0])).map((p) => p[0] === 'label' ? [p[1], p[2], String(p[3]).length * 3 + 8] : NEW.has(p[0]) ? [p[1], p[2], 18] : [p[1] + 14, p[2], 18]);
+    return (k, X, Y) => { const h = k === 'home', x0 = h ? X - 6 : X - 10, x1 = h ? X + 26 : X + 10; return ways.every(([a, b, r]) => a < x0 - r || a > x1 + r || b < Y - 24 - r || b > Y + r) && marks.every(([a, b, r]) => a + r < x0 || a - r > x1 || b < Y - 26 || b > Y + 4); };
+  }
   function more(w, items, keep) {
+    const ok = clear(w); for (let i = items.length - 1; i >= 0; i--) if (TALL.test(items[i][0]) && !ok(...items[i])) items.splice(i, 1);
     SMOKE = w.smokes; GROUNDS = w.ground; wires(w); litter(w, keep); const list = w.extra || [['kv_flowers', 14], ['bush', 10]], R = Object.keys(ROOFS);
     list.forEach(([k, n, only], si) => {
       let done = 0; for (let i = 0; i < n * 14 && done < n; i++) {
@@ -234,6 +243,7 @@
         if (only ? z !== only : !NAT[z] || z === 'snow' || (k !== 'home' && z === 'paved') || ((z === 'sand' || z === 'badlands') && k !== 'rockpile')) continue; if (!w.M(X, Y) || !w.M(X - 8, Y) || !w.M(X + wide, Y) || !w.M(X, Y - 22) || !w.M(X, Y + 5)) continue;
         if (keep.some(([a, b, r]) => (a - X) * (a - X) + (b - Y) * (b - Y) < (r + 4) * (r + 4) || (k === 'home' && (a - X - 20) * (a - X - 20) + (b - Y) * (b - Y) < r * r))) continue;
         if (items.some(([, a, b]) => (a - X) * (a - X) + (b - Y) * (b - Y) * 1.6 < (k === 'home' ? 1300 : 170))) continue;
+        if (TALL.test(k) && !ok(k, X, Y)) continue;
         items.push(k === 'home' ? [k, X, Y, R[(X + Y) & 3]] : [k, X, Y]); done++;
       }
     });
