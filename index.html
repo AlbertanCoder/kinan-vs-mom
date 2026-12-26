@@ -23917,10 +23917,11 @@ function lookWarm(world, mine) {   /* fetched while he reads the map */
 }
 /* the world maps in the new look (looks/maps.js, hooked into map/engine.js): on, or off again, before or while a map is open */
 let lookMapP = null;
+const MAP_LOOKS = ['13'];   /* the worlds dressed by a file of their own: looks/maps/<this>.js (the same list in sw.js) */
 function lookMaps() {
   const K = window.KINAN; if (!K || !K.look) return Promise.resolve();
   if (!lookOn()) { K.look(null); return Promise.resolve(); }
-  if (!lookMapP) lookMapP = owScripts(['looks/maps.js']).catch(() => { lookMapP = null; });
+  if (!lookMapP) lookMapP = owScripts(['looks/maps.js'].concat(MAP_LOOKS.map((n) => 'looks/maps/' + n + '.js'))).catch(() => { lookMapP = null; });
   return lookMapP.then(() => { K.look(lookOn() ? window.KV_MAPS : null); }).catch((e) => { console.warn('look map', e); K.look(null); });
 }
 /* A LEVEL OF HIS OWN in the new look (the Builder's 🎨 Look: b.look.style 'new'): the same paintings, without the things that stand at one spot of the
