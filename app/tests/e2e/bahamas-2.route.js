@@ -12,10 +12,15 @@ window.seaRoute = (R) => {
   R.swim(247, 9); R.swim(250, 4); R.air(250); R.swim(251, 4); R.swim(256, 9.4); R.swim(260, 7.5); R.swim(260.5, 3.4); R.swim(264, 3.4); R.until(() => toy('grotto').doors[2], 200); R.wait(40);   /* three night flowers */
   R.swim(272, 3); R.swim(276, 1.4); R.swim(283, 1); R.until(() => fish() >= 30, 1500); R.air(283);
   R.swim(285, 0); R.kick(1, 0); R.swim(292, 0); R.swim(299, 0); R.swim(300, 2.4); R.wait(50); R.until(() => R.S().cd === 0, 100); R.swim(301, -0.6); R.kick(1, 0); R.swim(313, 0);   /* an arrow against the tide */
-  R.swim(320, 4.4); R.swim(326, 4.6); R.swim(331, 3.4); R.swim(337, 5); R.swim(342, 4); R.swim(348, 5); R.swim(353, 3); R.swim(358, 5); R.swim(364, 3); R.air(367);        /* the long garden */
-  R.swim(371, 4); if (toy('tooth')[0] !== 'gone') { R.kick(1, 0); } R.wait(60); R.swim(377, 4);
-  R.swim(383, 5.4); R.swim(386.5, 3.6); R.swim(391, 5); R.swim(395, 3); R.kick(1, 0); R.swim(401, 5); R.swim(407, 3.4); R.swim(412, 4); R.swim(416, 5.4); R.swim(422, 3); R.air(427); R.swim(432, 3);
+  const garden = () => toy('paint'), late = () => garden().rings.filter((e) => !e).length, wild = () => { if (toy('tooth').some((e) => e === 'count' || e === 'dash')) R.kick(R.P().vx < 0 ? -1 : 1, 0); };
+  R.swim(320, 4); R.swim(326.4, 3.1); R.swim(331, 3.4); R.swim(337, 5); R.swim(342, 4); R.swim(346.5, 4.6); R.swim(349.5, 3.4); R.swim(353, 2.8); R.swim(358, 5); R.swim(364, 3); R.air(367);        /* the long garden sleeps: pink from the first coral, and on with it from one to the next */
+  R.swim(371, 4); wild(); R.swim(369.5, 3); R.swim(371.5, 1); R.swim(374, 0); R.swim(374, -4);
+  R.swim(384, -4.6); R.swim(390.5, -4.2); R.swim(403, -4.6); R.swim(412, -4.6); R.swim(420, -4.4); R.swim(429, -1.6); R.until(() => late() === 2, 300); R.wait(90);              /* gold, in the sun: one petal wheel opens */
+  const back = () => { R.air(427); R.swim(427.5, 4); R.swim(428, 10.6); R.swim(424, 10.6); R.swim(420, 11.4); R.swim(414, 9.8); R.swim(407, 10); R.swim(403, 11); R.swim(398, 11.5); R.swim(392, 11); R.swim(389, 11.5); R.swim(383, 9.6); R.swim(376, 8.6); R.air(374); wild(); };
+  back(); R.swim(384, -5.4); R.swim(391, -5.4); R.swim(403, -5); R.swim(420, -4.4); R.swim(429, -1.6); R.until(() => late() === 1, 300); R.wait(60);                              /* blue, from the deep stream, and high over the gold one */
+  back(); R.swim(373, 3.6); R.swim(382.5, 5.3); R.swim(385.5, 3.6); R.swim(390, 4.6); wild(); R.swim(395.5, 3.2); R.swim(401.5, 5); R.swim(407, 3.6); R.swim(412, 3.4); R.swim(417, 5); R.swim(422, 3.4); R.swim(429, 3); R.until(() => late() === 0, 300);   /* pink, out of the fast one: good morning, Grandmother */
+  R.wait(230); R.swim(439, 3); R.swim(443, 3);
   R.hold({ right: 1 }, 340); R.wait(60); R.swim(494, 1); R.wait(120); R.air(503); R.hold({ right: 1 }, 200);                                               /* the silver ball; Harold sits */
   R.walk(520); R.wait(500); R.walk(532);
-  return { best: toy('school').best, harold: toy('harold').st, doors: toy('grotto').doors, ball: toy('ball').st, flinches: toy('coral').flinches, tooth: toy('tooth') };
+  return { best: toy('school').best, harold: toy('harold').st, doors: toy('grotto').doors, ball: toy('ball').st, flinches: toy('coral').flinches, tooth: toy('tooth'), garden: garden() };
 };

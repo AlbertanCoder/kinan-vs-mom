@@ -175,11 +175,86 @@
   /* clouds: long flat ones, lit from below */
   function clouds(st, paper) { var C = [['#6a4a92', '#d86a92', '#ffb0a0'], ['#b080b8', '#ff9aa0', '#ffe0b8'], ['#ffffff', '#ffe4d0', '#fffaf0']][st]; return cache('cl' + st + paper, 900, 170, function (P) { P.w = 900; var r = P.rnd(5), i, k; for (i = 0; i < 13; i++) { var x = r(900), y = 20 + r(130), w = (40 + r(90)) * (0.5 + y / 150), n = 3 + Math.floor(r(4)); for (k = 0; k < n; k++) { var ww = w * (1 - Math.abs(k - n * 0.6) / n) * (0.7 + r(0.5)), xx = x + r(-w * 0.2, w * 0.2) - ww / 2, c = k === n - 1 ? C[2] : k === n - 2 ? C[1] : P.mix(C[0], C[1], k / n), al = paper ? 0.75 : 0.9; [xx, xx - 900, xx + 900].forEach(function (q) { P.R(P.fade(c, al), q, y + k * 2, ww, 2); if (paper) P.R(P.fade(c, 0.3), q - 6, y + k * 2, ww + 12, 2); }); } } }); }
   function mist() { return cache('mist', 700, 22, function (P, w) { var g = P.g, r = P.rnd(12); for (var i = 0; i < 9; i++) { var x = 60 + r(w - 120), rx = 40 + r(50), q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, 'rgba(255,236,232,.75)'); q.addColorStop(1, 'rgba(255,236,232,0)'); g.save(); g.translate(x, 11); g.scale(rx, 9); g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.restore(); } }); }
-  /* the far shore and its picture in the water: mangroves, white salt hills, a thread of pink that is more flamingos than anybody can count */
-  function shore(st) { var C = [['#5a3a78', '#7a4a86', '#e8a0b0', '#b86a92'], ['#9a6a98', '#b87aa0', '#ffd8d0', '#d89ab0'], ['#7aa890', '#94bc9c', '#ffffff', '#d8e4ea']][st]; return cache('sh' + st, 720, 40, function (P) {
-    var hills = function (up, a) { var r = P.rnd(21), i; [[90, 34, 11], [128, 26, 8], [430, 40, 13], [474, 30, 9], [610, 24, 7]].forEach(function (q) { var y = 26, u = up ? -1 : 0.6; P.poly(P.fade(C[3], a), [q[0] - q[1], y, q[0] - 3, y + u * q[2], q[0] + 3, y + u * q[2], q[0] + q[1], y]); P.poly(P.fade(C[2], a), [q[0] - 2, y, q[0], y + u * q[2], q[0] + 3, y + u * q[2], q[0] + q[1], y]); });
-      for (i = 0; i < 74; i++) { var x = i * 10 + r(6), gap = Math.sin(i / 74 * 6.283 * 3) + Math.sin(i / 74 * 6.283 * 7) * 0.5; if (gap < -0.35) continue; var h = 3 + (gap + 0.4) * 3 + r(2.5); P.oval(P.fade(C[i % 2], a), x, up ? 26 - h * 0.5 : 26 + h * 0.3, 6 + r(4), up ? h * 0.62 : h * 0.36); if (up) P.R(P.fade(P.lit(C[1], 0.3), 0.7), x, 26 - h, 4, 1); } };
-    hills(false, 0.45); hills(true, 1); var r2 = P.rnd(9); for (var i = 0; i < 520; i++) { var x = r2(720), d = Math.floor(r2(6)); P.R(['#ff8aa0', '#ff6f8c', '#ffb0b8'][i % 3], x, 26 + d * 0.8, 1, d > 2 ? 2 : 1); if (d > 3) P.R('#ff8aa0', x + 1, 27 + d * 0.8, 1, 1); } }); }
+  /* ---- THREE LAKES, three places. A: the mangrove lagoon, close and dark, the bird hide on its long legs. B: the salt pans, white edges and white cones of salt, a chequered floor.
+     C: nothing at all but water and light, as far as anybody can see. How much of each is in the picture depends only on where he is (he crosses over behind the land). ---- */
+  function zone(K) { var c = (K.camX + K.W / 2) / T, a = 1 - clamp((c - 103) / 18, 0, 1), z = clamp((c - 221) / 22, 0, 1); return [a, 1 - a - z, z]; }
+  /* the lake lies flat: what is y dots down moves this fast; X: a place in the world, seen that far away */
+  function far(y, hy, line) { return 0.09 + 0.91 * (y - hy) / (line - hy); }
+  function upside(P, w, base, h, a, c) { var g = P.g; g.save(); g.beginPath(); g.rect(0, base, w, h); g.clip(); g.globalAlpha = a; g.translate(0, base * 2); g.scale(1, -1); c(); g.restore(); g.globalAlpha = 1; }
+  function shoreOf(k, st) { return cache('sh' + k + st, 720, 92, function (P, w) {
+    var B = 62, i, x, r, one = SEA.canvas(w, B, [mangroves, saltHills, nothing][k].bind(null, st)); upside(P, w, B, 30, 0.5, function () { P.g.scale(1, 0.62); P.g.translate(0, B * 0.613); P.g.drawImage(one, 0, 0); }); P.g.drawImage(one, 0, 0);
+    r = P.rnd(9 + k); for (i = 0; i < [90, 150, 760][k]; i++) { x = k === 2 ? r(720) : [120, 330, 610][i % 3] + (r(1) + r(1) - 1) * 46; var d = Math.floor(r(6)); P.R(['#ff8aa0', '#ff6f8c', '#ffb0b8'][i % 3], mod(x, 720), B + d * 0.8, 1, d > 2 ? 2 : 1); if (d > 3) P.R('#ff8aa0', mod(x, 720) + 1, B + 1 + d * 0.8, 1, 1); }
+    if (k < 2) for (i = 0; i < 70; i++) P.R(k ? 'rgba(255,250,246,.5)' : 'rgba(255,196,190,.32)', r(720), B + 1 + r(18), 6 + r(22), 1);
+  }); }
+  function mangroves(st, P) {
+    var C = [['#7a5494', '#43356a', '#2e2450', '#d0708e'], ['#a884b0', '#5c4c80', '#43386a', '#ffb4a4'], ['#94bca4', '#4f8a76', '#3a6a60', '#e4f0b0']][st], r = P.rnd(33), i, x, h, B = 62;
+    for (i = 0; i < 80; i++) { x = i * 9 + r(5); h = 12 + Math.sin(i / 80 * 6.283 * 4) * 4 + r(3); P.oval(C[0], x, B - h * 0.55, 8, h * 0.6); }
+    for (i = 0; i < 90; i++) { x = i * 8 + r(4); var gap = Math.sin(i / 90 * 6.283 * 2 + 1.1) + Math.sin(i / 90 * 6.283 * 5) * 0.6; if (gap < -0.95) continue; h = 15 + (gap + 1) * 6 + r(5); P.R(C[2], x, B - 7, 1, 7); P.R(C[2], x + 3, B - 6, 1, 6); P.ln(C[2], x - 3, B, x + 2, B - 7, 1); P.oval(C[2], x, B - h * 0.55 + 1, 7 + r(3), h * 0.42); P.oval(C[1], x, B - h * 0.62, 6 + r(3), h * 0.38); P.R(C[3], x + 1, B - h * 0.98, 3, 1); P.R(C[3], x + 4, B - h * 0.9, 2, 1); P.R(P.lit(C[1], 0.18), x - 3, B - h * 0.8, 4, 1); }
+    /* the hide, a light in its slit; and herons who have the best seats */
+    [452].forEach(function (q) { x = q; [0, 7, 15, 22].forEach(function (d) { P.R('#3a2030', x + d, B - 22, 2, 22); }); P.ln('#3a2030', x, B - 4, x + 22, B - 18, 1); P.ln('#5a3a44', x + 24, B - 21, x + 34, B, 1); P.ln('#5a3a44', x + 27, B - 21, x + 37, B, 1); for (i = 0; i < 5; i++) P.R('#5a3a44', x + 25 + i * 2, B - 18 + i * 4, 4, 1); P.R('#3a2030', x - 3, B - 38, 30, 17); P.R(st > 1 ? '#a8705a' : '#7a4a52', x - 2, B - 37, 28, 15); for (i = 0; i < 6; i++) P.R('#5a3444', x + i * 5, B - 37, 1, 15); P.R('#ffd98a', x + 2, B - 33, 20, 4); P.R('#fff4c8', x + 6, B - 33, 7, 3); P.poly('#3a2030', [x - 7, B - 37, x + 12, B - 47, x + 31, B - 37]); P.poly(C[3], [x + 12, B - 46, x + 14, B - 46, x + 30, B - 38, x + 27, B - 38]); });
+    [[96, 25], [104, 27], [214, 27], [330, 24], [610, 26]].forEach(function (q) { P.R('#fff4f0', q[0], B - q[1] - 3, 2, 4); P.R('#fff4f0', q[0] + 1, B - q[1] - 6, 1, 3); P.R('#fff4f0', q[0] + 2, B - q[1] - 6, 2, 1); });
+  }
+  function saltHills(st, P) {
+    var C = [['#f6bcc6', '#9a74ac', '#ffe6e2', '#c790b4'], ['#ffeae2', '#c896bc', '#ffffff', '#ecc0cc'], ['#ffffff', '#c4d2e8', '#ffffff', '#e8eef6']][st], B = 62, i, k;
+    [[20, 44, 15], [92, 78, 33], [176, 60, 22], [268, 96, 42], [360, 60, 20], [452, 88, 36], [530, 50, 17], [616, 90, 39], [694, 46, 16]].forEach(function (q, n) {
+      var x = q[0], w = q[1] / 2, h = q[2], t = 3 + n % 3 * 2; P.poly(C[1], [x - w, B, x - t, B - h, x + t, B - h, x + w, B]); P.poly(C[0], [x - t + 2, B - h, x + t, B - h, x + w, B, x + w * 0.1, B, x + 1, B - h * 0.45]); P.poly(C[3], [x - w * 0.42, B, x - t + 1, B - h, x - t + 3, B - h, x + w * 0.1, B]); P.R(C[2], x - t, B - h, t * 2, 1);
+      for (k = 1; k < h / 9; k++) { var y = B - h + k * 9, e = t + (w - t) * (k * 9) / h; P.R(P.fade(C[1], 0.45), x + 2, y, e - 4, 1); } });
+    P.R(C[1], 0, B - 2, 720, 2); P.R(C[2], 0, B - 3, 720, 1); for (i = 0; i < 40; i++) P.R('#6a4468', i * 18 + 4, B - 6, 1, 5);
+    /* the belt that carries the salt up, a shed with a round door */
+    [[196, 1], [560, -1]].forEach(function (q) { var x = q[0], f = q[1]; P.ln('#5a3450', x, B - 3, x + f * 40, B - 36, 2); P.ln('#ffe6e2', x, B - 5, x + f * 40, B - 38, 1); P.R('#5a3450', x + f * 26, B - 25, 1, 23); P.R('#5a3450', x + f * 38, B - 35, 1, 33); P.R('#5a3450', x - f * 14 - 8, B - 13, 18, 12); P.R('#d8707a', x - f * 14 - 7, B - 12, 16, 10); P.poly('#fff0ea', [x - f * 14 - 10, B - 12, x - f * 14 + 1, B - 19, x - f * 14 + 12, B - 12]); P.R('#5a3450', x - f * 14 - 2, B - 9, 5, 7); });
+  }
+  function nothing(st, P) {
+    var C = [['#a060a0', '#e8a0b0'], ['#c884ac', '#ffd8cc'], ['#8ab4a0', '#fffaf0']][st], B = 62, A = SEA.art, i;
+    [[60, 90, 3], [300, 46, 2], [470, 120, 3], [676, 40, 2]].forEach(function (q) { for (i = 0; i < q[1]; i += 2) { var u = i / q[1] * 2 - 1; P.R(C[0], q[0] + i, B - q[2] * Math.sqrt(1 - u * u) - 1, 2, q[2] + 1); } P.R(C[1], q[0] + 4, B - 1, q[1] - 8, 1); }); [[84, 11], [92, 8], [520, 12], [530, 9], [537, 7]].forEach(function (q) { A.palm(P, q[0], B - 2, q[1], q[1] % 2 ? 2 : -2); }); if (st < 2) { P.g.globalCompositeOperation = 'source-atop'; P.R(P.fade(st ? '#a06a9c' : '#6a3f80', 0.72), 0, 0, 720, B - 3); P.g.globalCompositeOperation = 'source-over'; } P.R('rgba(255,250,236,.8)', 0, B - 1, 720, 1);
+  }
+  /* A: an island of mangroves on its many legs, in the middle of the water (n: which; s: how near) */
+  function islet(n, s) { return cache('isl' + n + s, Math.ceil(150 * s), Math.ceil(104 * s), function (P, w) {
+    var B = Math.round(74 * s), one = SEA.canvas(w, B, function (P) {
+      var r = P.rnd(n * 9 + 4), i, X = 75 * s, W = [58, 42, 50][n] * s, H = [54, 44, 62][n] * s, c = '#3f4470', lw = s > 0.6 ? 2 : 1; for (i = 0; i < 15; i++) { var x = X + (i / 14 * 2 - 1) * W * 0.86, top = B - H * 0.42, u = (x - X) * 0.6 + X; P.ln('#2a1c3c', u, top, x - 2 * s, B - 9 * s, lw); P.ln('#2a1c3c', x - 2 * s, B - 9 * s, x + (x > X ? 3 : -3) * s, B, lw); if (i % 3 === 0) P.ln('#8a5474', u + 1, top, x - 1, B - 9 * s, 1); }
+      for (i = 0; i < 34; i++) { var a = r(-1, 1), y = B - H * 0.42 - r(H * 0.5) * (1 - a * a * 0.8), q = (6 + r(6)) * s; P.oval(P.lit(c, -0.34), X + a * W, y + 2 * s, q + 1, q * 0.72); } for (i = 0; i < 34; i++) { a = r(-1, 1); y = B - H * 0.48 - r(H * 0.5) * (1 - a * a * 0.8); q = (5 + r(5)) * s; P.oval(P.mix(c, '#5f7a7c', r(0.7)), X + a * W * 0.96, y, q, q * 0.62); }
+      for (i = 0; i < 46; i++) { a = r(-0.9, 0.95); y = B - H * 0.52 - (0.3 + r(0.7)) * H * 0.5 * (1 - a * a * 0.8); P.R(i % 4 ? '#8a7a98' : '#ff9a9a', X + a * W, y, (3 + r(3)) * s, 1); } });
+    upside(P, w, B, Math.ceil(30 * s), 0.42, function () { P.g.drawImage(one, 0, 0); }); P.g.drawImage(one, 0, 0); for (var i = 0; i < 9; i++) P.R('rgba(255,214,206,.45)', (18 + i * 13) * s, B + (i % 3) * 3 * s, 9 * s, 1);
+  }); }
+  /* A, near: what the mangroves send up to breathe, and one very young one */
+  function sprouts(n, s) { return cache('spr' + n + s, Math.ceil(84 * s), Math.ceil(58 * s), function (P, w) {
+    var B = Math.round(36 * s), one = SEA.canvas(w, B, function (P) { var r = P.rnd(n * 5 + 2), i; for (i = 0; i < 9; i++) { var x = ([8, 13, 21, 26, 33, 47, 53, 66, 74][i] + r(3)) * s, h = (4 + r(4) + (i % 3 === 1 ? 6 : 0)) * s, W = Math.max(2, 2.4 * s); P.poly('#4a2c5c', [x - W, B, x - 1, B - h, x + 1, B - h, x + W, B]); P.R('#8a5c84', x, B - h + 1, 1, h - 1); P.R('#ffb8b4', x, B - h, 1, 2); } if (n < 2) { x = (30 + n * 22) * s; P.ln('#3a2450', x, B, x + 2 * s, B - 24 * s, 2); [[-1, 24], [1, 26], [-1, 30], [1, 32]].forEach(function (q) { P.oval('#2c3a50', x + 2 * s + q[0] * 6 * s, B - q[1] * s, 6 * s, 2.8 * s); P.oval('#4f7078', x + 2 * s + q[0] * 6 * s, B - (q[1] + 1) * s, 5 * s, 1.8 * s); P.R('#ffb0a8', x + 2 * s + q[0] * 6 * s, B - (q[1] + 2) * s, 3 * s, 1); }); } });
+    upside(P, w, B, Math.ceil(20 * s), 0.35, function () { P.g.drawImage(one, 0, 0); }); P.g.drawImage(one, 0, 0);
+  }); }
+  /* B: a cone of salt that somebody raked together */
+  function cone(s) { return cache('cone' + s, Math.ceil(46 * s), Math.ceil(42 * s), function (P) { var X = 23 * s, B = 28 * s, w = 20 * s, h = 25 * s; P.poly('rgba(120,70,130,.35)', [X - w, B, X + w, B, X + 2, B + 13 * s]); P.poly('#b88ab8', [X - w, B, X - 1, B - h, X + 1, B - h, X + w, B]); P.poly('#fff2ee', [X - 1, B - h, X + 1, B - h, X + w, B, X - w * 0.2, B, X + 2 * s, B - h * 0.5]); P.R('#ffffff', X - 1, B - h, 3, 1); P.R('#f0c8d0', X + 2 * s, B - h * 0.3, w * 0.5, 1); P.R('#ffffff', X - w - 1, B - 1, w * 2 + 2, 2); }); }
+  /* the edge between two pans, lying across the picture: a low wall of white crust */
+  function edge(s) { return cache('edge' + s, 480, 16, function (P, w) { var r = P.rnd(7), x; for (x = 0; x < w; x += 2) { var h = Math.round((1.5 + Math.sin(x / 11) * 0.5 + r(1.1)) * s); P.R('rgba(110,60,120,.30)', x, 8, 2, 2 + 2.6 * s); P.R('#dcb0cc', x, 8 - h * 0.4, 2, 1 + 1.4 * s); P.R(s > 1 ? '#fbe6e8' : '#fff4f0', x, 8 - h, 2, Math.max(1, h)); P.R('#ffffff', x, 8 - h, 2, 1); } for (x = 0; x < 12; x++) { var q = r(w - 14); P.oval('#fff8f4', q + 5, 8 - 1.4 * s, 3.4 * s, 1.7 * s); P.R('#e8c4d8', q + 3, 8, 4 * s, 1); } }); }
+  var BAYS = ['rgba(255,132,160,.30)', 'rgba(255,246,244,.34)', 'rgba(140,222,226,.26)', 'rgba(255,190,176,.26)', 'rgba(255,246,244,.16)', 'rgba(214,120,190,.26)'];
+  function pans(K, g, L, hy, line, al, cones) {   /* L: the heights of the edges, from far to near */
+    var W = K.W, cam = K.camX, P = K.pen, i, j, x, mid = W / 2, SP = 330; g.save(); g.globalAlpha = al;
+    for (i = 0; i < L.length - 1; i++) { var y0 = L[i], y1 = L[i + 1], p0 = far(y0, hy, line), p1 = far(y1, hy, line), sh = i * 127, at = function (j, p) { return mid + (j * SP + sh - cam - mid) * p; }, a = Math.floor((cam + mid - mid / p0 - sh) / SP) - 1, b = Math.ceil((cam + mid + mid / p0 - sh) / SP) + 1;
+      for (j = a; j < b; j++) { var A0 = at(j, p0), A1 = at(j, p1), B0 = at(j + 1, p0), B1 = at(j + 1, p1); if (Math.max(B0, B1) < 0 || Math.min(A0, A1) > W) continue; g.fillStyle = BAYS[K.hash(j, i) % 6]; g.beginPath(); g.moveTo(A0, y0); g.lineTo(B0, y0); g.lineTo(B1, y1); g.lineTo(A1, y1); g.fill(); }
+      for (j = a; j <= b; j++) { A0 = at(j, p0); A1 = at(j, p1); if (Math.max(A0, A1) < -20 || Math.min(A0, A1) > W + 20) continue; for (var y = Math.round(y0); y < y1; y += 2) { var f = (y - y0) / (y1 - y0), w = Math.max(1, 5 * (p0 + (p1 - p0) * f)); x = Math.round(A0 + (A1 - A0) * f); P.R('rgba(110,60,120,.26)', x - w / 2 - 1, y, w + 3, 2); P.R('#fff6f2', x - w / 2, y, w, 2); } } }
+    for (i = 0; i < L.length; i++) { var s = [0.5, 0.5, 1, 1, 1, 2, 2, 3, 3][Math.min(8, Math.round(far(L[i], hy, line) * 5))], c = edge(s), p = far(L[i], hy, line); for (x = Math.round(-mod((cam + mid) * p - mid + i * 90, 480)); x < W; x += 480) g.drawImage(c, x, Math.round(L[i]) - 8);
+      if (cones && cones[i]) { c = cone(cones[i]); var gapX = 118, n0 = Math.floor((cam + mid - mid / p) / gapX) - 1, n1 = Math.ceil((cam + mid + mid / p) / gapX) + 1; for (j = n0; j <= n1; j++) if (K.hash(j, i + 3) % 7 < 3) g.drawImage(c, Math.round(mid + (j * gapX - cam - mid) * p - c.width / 2), Math.round(L[i] - 27 * cones[i])); } }
+    g.restore();
+  }
+  /* what lies in the lake further out than he is */
+  function outThere(K, g, hy, line, Z) {
+    var W = K.W, P = K.pen, cam = K.camX, mid = W / 2, k = (line - hy) / 85, i, j, x, y, p, c;
+    if (Z[0] > 0.01) { g.globalAlpha = Z[0]; c = cache('dusk', 8, 40, function (P) { for (var q = 0; q < 40; q += 2) P.R('rgba(44,28,92,' + (0.42 * (1 - q / 40)).toFixed(3) + ')', 0, q, 8, 2); }); g.drawImage(c, 0, hy, W, 40);
+      [[15, 0.42, 470, 0], [30, 0.62, 640, 260]].forEach(function (q, n) { y = hy + q[0] * k; p = far(y, hy, line); for (j = Math.floor((cam + mid - mid / p - q[3]) / q[2]) - 1; j <= Math.ceil((cam + mid + mid / p - q[3]) / q[2]) + 1; j++) { c = islet(mod(j + n, 3), q[1]); x = mid + (j * q[2] + q[3] + K.hash(j, n) % 120 - cam - mid) * p; if (x > -90 && x < W + 90) g.drawImage(c, Math.round(x - c.width / 2), Math.round(y - 74 * q[1])); } }); g.globalAlpha = 1; }
+    if (Z[1] > 0.01) { g.globalAlpha = Z[1] * 0.16; P.R('#fff2f2', 0, hy, W, line + 2 - hy); g.globalAlpha = 1; pans(K, g, [hy + 5 * k, hy + 14 * k, hy + 28 * k, hy + 47 * k, hy + 66 * k], hy, line, Z[1], [0, 0.5, 0.72, 0, 0]); }
+    if (Z[2] > 0.01) { for (i = 0; i < 7; i++) { y = hy + (9 + i * i * 1.9) * k; if (y > line) break; p = far(y, hy, line); g.globalAlpha = Z[2] * 0.5; c = ripple(i < 3 ? 0 : 1); for (x = Math.round(-mod((cam + mid) * p + i * 170, 640)); x < W; x += 640) g.drawImage(c, x, Math.round(y)); } g.globalAlpha = 1; }
+  }
+  /* C: long, long ripples of light, one behind the other to the end of the world */
+  function ripple(n) { return cache('rip' + n, 640, 8, function (P, w) { for (var x = 0; x < w; x += 4) { var y = 3 + Math.sin(x / w * 6.283 * 2) * 1.6 + Math.sin(x / w * 6.283 * 5) * 0.8, a = 0.34 + 0.3 * Math.sin(x / w * 6.283 * 3); if (a > 0.12) { P.R('rgba(255,250,236,' + a.toFixed(2) + ')', x, y, 4, 1 + n); P.R('rgba(150,70,130,' + (a * 0.5).toFixed(2) + ')', x, y + 1 + n, 4, 1); } } }); }
+  /* and nearer than he is, down to the picture's foot (a tall picture shows a lot of it) */
+  function inFront(K, g, end, Z) {
+    var W = K.W, P = K.pen, cam = K.camX, mid = W / 2, hy = FLOOR - 85, line = FLOOR, i, j, x, y, p, c;
+    if (Z[0] > 0.01) { g.globalAlpha = Z[0]; [[50, 0.8, 190], [104, 1.1, 126], [172, 1.5, 104], [262, 2, 90], [372, 2.6, 80]].forEach(function (q, n) { y = FLOOR + q[0]; if (y - 40 > end) return; p = far(y, hy, line); for (j = Math.floor((cam + mid - mid / p) / q[2]) - 1; j <= Math.ceil((cam + mid + mid / p) / q[2]) + 1; j++) { c = sprouts(mod(j * 2 + n, 3), q[1]); x = mid + (j * q[2] + K.hash(j, n + 7) % 50 - cam - mid) * p; if (x > -120 && x < W + 120) g.drawImage(c, Math.round(x - c.width / 2), Math.round(y - 36 * q[1])); } }); g.globalAlpha = 1; }
+    if (Z[1] > 0.01) { g.globalAlpha = Z[1] * 0.16; P.R('#fff2f2', 0, FLOOR, W, end - FLOOR); g.globalAlpha = 1; var L = [FLOOR + 34, FLOOR + 80, FLOOR + 146, FLOOR + 236, FLOOR + 356, FLOOR + 500]; while (L.length > 2 && L[L.length - 2] > end) L.pop(); if (L[0] < end) pans(K, g, L, hy, line, Z[1], null); }
+    if (Z[2] > 0.01) { for (i = 0; i < 9; i++) { y = FLOOR + 14 + i * 13 + i * i * 3.4; if (y > end) break; p = far(y, hy, line); g.globalAlpha = Z[2] * 0.42; c = ripple(1); for (x = Math.round(-mod((cam + mid) * p + i * 210, 640)); x < W; x += 640) g.drawImage(c, x, Math.round(y), 640, 8 + i); } g.globalAlpha = 1;
+      for (i = 0; i < 6; i++) { y = FLOOR + 30 + i * 37; if (y > end) break; p = far(y, hy, line); x = mod(i * 197 + 60 - (cam + mid) * p + K.t * 0.05, W + 120) - 60; feather(P, x, y + Math.sin(K.t / 40 + i) * 1.5, 1 + i * 0.16, i); } }
+  }
+  function feather(P, x, y, s, n) { var f = n % 2 ? 1 : -1; P.R('rgba(90,40,100,.25)', x - 8 * s, y + 3 * s, 17 * s, 1); P.poly('#ff8aa0', [x - 9 * s * f, y, x - 2 * s * f, y - 4 * s, x + 7 * s * f, y - 5 * s, x + 9 * s * f, y - 2 * s, x + 2 * s * f, y + 2 * s]); P.poly('#ffc4cc', [x - 7 * s * f, y, x - 1 * s * f, y - 3 * s, x + 6 * s * f, y - 4 * s, x + 1 * s * f, y - 1 * s]); P.ln('#fff0ee', x - 12 * s * f, y + 1, x + 6 * s * f, y - 3 * s, 1); }
+  /* over the lagoon it is still night: a thin moon, some stars, and all of it once more in the water */
+  function stars(K, g, al, t, hy) { var P = K.pen, i, W = K.W, tall = K.H > 400 ? 160 : 0, n = 26 + Math.round(tall / 4), my = hy - 36 - Math.round(tall * 0.62); g.globalAlpha = al; for (i = 0; i < n; i++) { var h = K.hash(i, 6), x = h * 13 % W, y = hy - 20 - (h % 97) * (0.8 + tall / 110), on = (t + h) % 170 < 150; P.R(on ? '#fff4e4' : '#d8a8d0', x, y, 1, 1); if (i % 5 === 0 && on) { P.R('rgba(255,244,228,.5)', x - 1, y, 3, 1); P.R('rgba(255,244,228,.5)', x, y - 1, 1, 3); } } var mx = Math.round(W * (tall ? 0.4 : 0.16)); P.glow('#ffe8d8', mx, my, 26, 0.35); g.drawImage(cache('moon', 18, 18, function (P) { P.disc('#fff6e6', 9, 9, 8); P.g.globalCompositeOperation = 'destination-out'; P.disc('#000000', 5, 7, 8); }), mx - 9, my - 9); g.globalAlpha = 1; }
   /* stripes of light on the mirror: a strip of short lines, longer and thicker near him */
   function glints(k, near) { return cache('gl' + k + near, 480, near ? 40 : 14, function (P, w, h) { var r = P.rnd(k * 31 + near), n = near ? 34 : 40, i; for (i = 0; i < n; i++) { var q = near ? 1 + k * 0.5 : 0.3 + k * 0.16, x = r(w), l = (8 + r(26)) * q, y = r(h); P.R(r() < 0.6 ? 'rgba(255,244,236,' + (near ? 0.2 : 0.34) + ')' : 'rgba(70,30,90,.16)', x, y, l, near && r() < 0.4 ? 2 : 1); if (x + l > w) P.R('rgba(255,244,236,.2)', x - w, y, l, 1); } }); }
   /* the floor of the lake near him, through a hand of clear water: salt crust, tiny pink shrimps, shells, the prints of big flat feet */
@@ -202,6 +277,17 @@
     state: function (o) { return { n: o.n, x: Math.round(o.c) }; }
   });
 
+  /* everything that is still to come is painted ahead, one piece for each picture: so no lake begins with a hitch */
+  function ahead(o, K) {
+    var J = o.jobs, as = K.paper ? 1 : 0, f = function (n) { J.push(n); }; if (!J || o.jobsAs !== as) {
+      J = o.jobs = []; o.jobsAs = as; [0, 1, 2].forEach(function (n) { f(function () { islet(n, 0.42); islet(n, 0.62); }); });
+      [[1, 0], [1, 1], [2, 1], [2, 2]].forEach(function (q) { f(function () { shoreOf(q[0], q[1]); }); }); [0.5, 1, 2, 3].forEach(function (n) { f(function () { edge(n); }); }); f(function () { cone(0.5); cone(0.72); ripple(0); ripple(1); });
+      f(function () { sheet('lk1' + K.paper, K.W, 260, LAKES[1], as ? 60 : 22); }); f(function () { sheet('lk2' + K.paper, K.W, 260, LAKES[2], as ? 60 : 22); }); f(function () { sheet('sky2' + K.paper, K.W, 380, SKIES[2], as ? 60 : 22); }); f(function () { clouds(2, K.paper); });
+      for (var i = 0; i < 24; i++) f(bankAndFoam.bind(null, i));
+      ['stand', 'bob', 'stepB', 'stepA', 'flagR', 'flagL', 'bow', 'salute', 'one', 'stare'].forEach(function (p) { [[0, 1], [0, 2], [1, 1], [0, 3], [1, 3], [2, 3], [3, 3], [1, 2], [2, 1], [2, 2]].forEach(function (q) { f(function () { rowPic(q[0], p, q[1]); }); }); [1, 0.9, NEAR].forEach(function (z) { f(function () { for (var h = 0; h < 4; h++) birdPic(z, p, h); }); }); });
+    }
+    if (J.length) J.shift()();
+  }
   SEA.toy('inagua-lake', {
     /* here the dance is the tune: the tune of the world is silent (the data names no song; the sea says it when the level is opened) */
     build: function (d, base, K) { if (K.S.def) K.S.def.song = 'flamingo march'; return { lakes: d.lakes.map(function (q) { return [q[0] * T, (q[1] + 1) * T]; }), day: 0 }; },
@@ -209,7 +295,7 @@
     /* in a lake the picture stands still at one height, so the horizon stays where it is */
     cam: function (o, K) { var P = K.P, x = K.cx(), f = P.y + P.h; if (x > 93 * T && x < 123 * T && f > 26) return -88; if (o.lakes.some(function (q) { return x > q[0] - 40 && x < q[1] + 40; })) return FLOOR - FL + (now && now.lift ? now.lift : 0); return null; },
     back: function (o, K) {
-      var g = K.ctx, W = K.W, H = K.H, P = K.pen, cy = K.camY, line = FLOOR - cy, t = K.t, day = o.day, paper = K.paper, hz = Math.round(HZ + (line - FL) * 0.55), cam = K.camX, tn = paper ? 60 : 22, i, x, w; LOOK = paper ? 1 : 0;
+      var g = K.ctx, W = K.W, H = K.H, P = K.pen, cy = K.camY, line = FLOOR - cy, t = K.t, day = o.day, paper = K.paper, hz = Math.round(HZ + (line - FL) * 0.55), cam = K.camX, tn = paper ? 60 : 22, i, x, w; LOOK = paper ? 1 : 0; if (K.t > 20) ahead(o, K);
       g.save(); g.translate(0, cy);   /* (from here on: dots of the picture) */
       g.beginPath(); g.rect(0, -300, W, 300 + Math.max(0, line + 1)); g.clip();
       blend(g, day, function (n) { g.drawImage(sheet('sky' + n + paper, W, 380, SKIES[n], tn), 0, hz - 380); });
@@ -220,7 +306,8 @@
       var hh = Math.max(1, line + 2 - hz); blend(g, day, function (n) { g.drawImage(sheet('lk' + n + paper, W, 260, LAKES[n], tn), 0, 0, W, hh, 0, hz, W, hh); });
       if (paper && !K.lite) { g.save(); g.beginPath(); g.rect(0, hz, W, hh); g.clip(); g.translate(0, hz * 2 + 6); g.scale(1, -0.85); blend(g, day, function (n) { g.globalAlpha *= 0.42; var c = clouds(n, paper); for (x = -mod(cam * 0.05 + t * 0.02, 900); x < W; x += 900) g.drawImage(c, Math.round(x), hz * 1.176 - 170); }); g.restore(); }
       if (up > 0) { P.glow('#ffe8a8', sx, hz + 4, 90, 0.3 * up, 26); }
-      blend(g, day, function (n) { var c = shore(n); for (x = -mod(cam * 0.09, 720); x < W; x += 720) g.drawImage(c, Math.round(x), hz - 26); });
+      var Z = zone(K); if (Z[0] > 0 && day < 0.7) stars(K, g, Z[0] * (1 - day / 0.7), t, hz);
+      Z.forEach(function (a, k) { if (a > 0.01) blend(g, day, function (n) { g.globalAlpha *= a; var c = shoreOf(k, n); for (x = -mod(cam * 0.09, 720); x < W; x += 720) g.drawImage(c, Math.round(x), hz - 62); }); }); outThere(K, g, hz, line, Z);
       for (i = 0; i < 5; i++) { var p = 0.1 + i * 0.17, y = Math.round(hz + 4 + p * (FL - HZ) + Math.sin(t / 50 + i) * 0.8), c = glints(i, 0), off = Math.round(-mod(cam * p + Math.sin(t / 40 + i * 2) * 3, 480)); for (x = off; x < W; x += 480) g.drawImage(c, x, y); }
       if (paper) for (i = 0; i < 3; i++) { var mi = mist(); g.globalAlpha = (0.5 - i * 0.1) * (1 - up * 0.6); for (x = Math.round(-mod(cam * (0.12 + i * 0.12) + t * (0.05 + i * 0.03) + i * 260, 700)); x < W; x += 700) g.drawImage(mi, x, hz - 7 + i * 9); } g.globalAlpha = 1;
       /* the light's own road on the water */
@@ -232,9 +319,9 @@
     mid: function (o, K) {
       var g = K.ctx, W = K.W, P = K.pen, t = K.t, cam = K.camX, top = FLOOR, end = K.camY + K.H + 4, day = o.day, paper = K.paper, i, x, low = 1e9, tn = paper ? 60 : 22, stp = K.lite ? 8 : 4;
       if (end < top) return; g.save(); g.beginPath(); g.moveTo(-8, end); for (x = -8; x <= W + 8; x += stp) { var e = EDGE(x + cam); low = Math.min(low, e); g.lineTo(x, e); g.lineTo(x + stp, e); } g.lineTo(W + 8, end); g.closePath(); if (low >= end) { g.restore(); return; } g.clip();
-      blend(g, day, function (n) { g.drawImage(sheet('lk' + n + paper, W, 260, LAKES[n], tn), 0, FL - HZ, W, 260 - FL + HZ, 0, top, W, 260 - FL + HZ); }); if (end > top + 175) P.R(K.mix(LAKES[1][4][1], LAKES[2][4][1], day), 0, top + 175, W, end - top - 175);
+      blend(g, day, function (n) { g.drawImage(sheet('lk' + n + paper, W, 260, LAKES[n], tn), 0, FL - HZ, W, 260 - FL + HZ, 0, top, W, 260 - FL + HZ); }); if (end > top + 175) P.R(day < 0.5 ? K.mix(LAKES[0][4][1], LAKES[1][4][1], day * 2) : K.mix(LAKES[1][4][1], LAKES[2][4][1], day * 2 - 1), 0, top + 175, W, end - top - 175);
       for (i = 0; i < 5; i++) { var p = 1.1 + i * 0.3, y = top + 8 + i * i * 7 + i * 13, off = Math.round(-mod(cam * p + (i * 90), 560)), c = bottom(i); g.globalAlpha = 0.4 + i * 0.13; for (x = off; x < W; x += 560) g.drawImage(c, x, y); g.globalAlpha = 1; c = glints(i + 1, 1); off = Math.round(-mod(cam * p + Math.sin(t / 44 + i) * 5, 480)); for (x = off; x < W; x += 480) g.drawImage(c, x, Math.round(y - 4 + Math.sin(t / 38 + i * 1.7) * 1.4)); }
-      if (end > top + 230) for (i = 0; i < 6; i++) { y = top + 226 + i * 44; if (y > end) break; c = bottom(4); g.globalAlpha = 0.7; for (x = Math.round(-mod(cam * (2.3 + i * 0.2) + i * 200, 560)); x < W; x += 560) g.drawImage(c, x, y); } g.globalAlpha = 1; g.restore();
+      if (end > top + 230) for (i = 0; i < 6; i++) { y = top + 226 + i * 44; if (y > end) break; c = bottom(4); g.globalAlpha = 0.7; for (x = Math.round(-mod(cam * (2.3 + i * 0.2) + i * 200, 560)); x < W; x += 560) g.drawImage(c, x, y); } g.globalAlpha = 1; inFront(K, g, end, zone(K)); g.restore();
       for (i = Math.floor(cam / 256); i <= (cam + W) / 256; i++) { c = bank(i); if (!c) continue; x = i * 256 - cam; g.drawImage(c, x, top); g.globalAlpha = 0.65 + Math.sin(t / 46 + i) * 0.25; g.drawImage(foam(i), x + Math.round(Math.sin(t / 46) * 1.6), top + Math.round(Math.sin(t / 61) * 1.2)); g.globalAlpha = 1; }
     }
   });
@@ -244,6 +331,7 @@
   function strata(P, x, wx, y0, y1) { for (var ty = Math.floor(y0 / 16); ty * 16 < y1; ty++) { var q = ty * 16 + Math.round(7 + Math.sin((wx - wx % 4) / 30 + ty * 1.9) * 5); if (q > y0 && q < y1 - 3) { P.R(P.lit(EARTH(P, ty * 16 + 7), 0.16), x, q, 2, 1); P.R(P.lit(EARTH(P, ty * 16 + 7), -0.09), x, q + 1, 2, 2); } } }
   function tall(i) { var m = 0, x; for (x = 0; x <= 256; x += 8) { var e = EDGE(i * 256 + x); if (e < 600) m = Math.max(m, e); } return m <= 16 ? 0 : Math.min(460, Math.ceil(m) + 40); }
   function bank(i) { var h = tall(i); if (!h) return null; return cache('bank' + i, 256, h, function (P) { var x, y; P.g.translate(0, -FLOOR); for (x = 0; x < 256; x += 2) { var wx = i * 256 + x, e = Math.round(EDGE(wx)), e2 = Math.round(EDGE(wx + 2)), dn = Math.max(e, e2), hid = wx < 86 * T || wx > 130 * T; if (e <= 16 && e2 <= 16) continue; if (hid && !(wx < 35 * T) && (wx < 87 * T || wx > 143 * T)) { for (y = FLOOR; y < Math.min(e, 460); y += 4) P.R(EARTH(P, y), x, y, 2, Math.min(4, e - y)); strata(P, x, wx, FLOOR, e); } var st = Math.min(e, e2), len = Math.max(3, dn - st); P.R('#c98a98', x, st - 4, 2, len + 2); P.R('#fff0ea', x, st - 6, 2, 1); P.R('rgba(250,205,190,.34)', x, dn, 2, 7); P.R('rgba(250,205,190,.18)', x, dn + 7, 2, 9); P.R('rgba(60,24,80,.22)', x, dn, 2, 2); } }); }
+  function bankAndFoam(i) { if (bank(i)) foam(i); }
   function foam(i) { return cache('foam' + i, 256, tall(i) || 1, function (P) { P.g.translate(0, -FLOOR); for (var x = 0; x < 256; x += 2) { var e = Math.round(EDGE(i * 256 + x)), e2 = Math.round(EDGE(i * 256 + x + 2)); if (e <= 17) continue; P.R('rgba(255,250,246,.9)', x, Math.min(e, e2), 2, Math.max(1, Math.abs(e2 - e))); if ((x >> 3) % 3 === 0) P.R('rgba(255,250,246,.5)', x, e + 4, 2, 1); } }); }
   /* the ground of Inagua at a depth of y dots: rosy sand, further down violet */
   function EARTH(P, y) { var st = [[0, '#f4c6ba'], [40, '#e2a29e'], [110, '#b87790'], [240, '#7a5080'], [500, '#4a3468']], i = 0; while (i < st.length - 2 && y > st[i + 1][0]) i++; return P.mix(st[i][1], st[i + 1][1], clamp(Math.floor((y - st[i][0]) / (st[i + 1][0] - st[i][0]) * 8) / 8, 0, 1)); }
@@ -265,7 +353,7 @@
 
   SEA.toy('inagua-dance', {
     build: function (d, base, K) {
-      var o = { start: d.start, di: 0, D: null, flock: 1, show: 1, shown: 1, day: 0, sun: 0, rise: 0, lift: 0, row: [0, 0, 0, 0], rn: [1, 1, 1, 1], ra: [null, null, null, null], nr: 0, stare: 0, km: null, px: 0, was: {}, looks: 0, pops: 0, tries: 0, idle: 0, sock: d.sock * T, mop: false, chair: [d.chair[0] * T + 8, d.chair[1] * T + 8], wake: 0, home: d.home * T, q: [], amb: 0, stat: { good: 0, wrong: 0, again: 0 }, lakes: [[35, 86], [143, 204], [252, 337]] };
+      var o = { start: d.start, di: 0, D: null, flock: 1, show: 1, shown: 1, day: 0, sun: 0, rise: 0, lift: 0, row: [0, 0, 0, 0], rn: [1, 1, 1, 1], ra: [null, null, null, null], nr: 0, stare: 0, km: null, px: 0, was: {}, looks: 0, pops: 0, tries: 0, idle: 0, sock: d.sock * T, mop: false, chair: [d.chair[0] * T + 8, d.chair[1] * T + 8], wake: 0, home: d.home * T, q: [], amb: 0, stat: { good: 0, wrong: 0, again: 0, own: 0 }, own: false, late: 0, rings: [], lakes: [[35, 86], [143, 204], [252, 337]] };
       o.birds = SEATS.map(function (s, i) { return { i: i, dx: s[0], seat: s[1], up: s[2], hue: s[3], x: 0, tx: 0, y: 0, a: null, f: 1, here: i === 0, fly: null, ph: K.hash(i, 5) % 600 }; });
       o.birds[0].x = o.birds[0].tx = d.start[0] * T + 70; o.ck = { x: d.chick * T + 8, y: 0, s: 'wait', t: 0, f: 1, h: [], a: null }; o.rows = function (K, g, hy, line) { drawRows(o, K, g, hy, line); };
       now = o; return o;
@@ -286,7 +374,7 @@
       if (!o.D && o.press === 'D' && o.di > 0 && !o.rise && P.onGround) o.q.push([14, 'all', 'D']);
       if (!o.D && o.di < DANCE.length && P.onGround && K.cx() >= (o.di < 3 ? o.start[o.di] * T : 0) && inLake(o, K.cx())) begin(o, K); if (o.D) dance(o, K); else idle(o, K);
       o.q = o.q.filter(function (e) { if (--e[0] > 0) return true; doIt(o, e[1], e[2]); return false; });
-      birds(o, K); chick(o, K); light(o, K); if (o.rise > 0) rising(o, K);
+      o.rings = o.rings.filter(function (e) { return ++e.t < 62; }); birds(o, K); chick(o, K); light(o, K); if (o.rise > 0) rising(o, K);
       P.s2bow = o.km && o.km.m === 'D' && P.onGround ? 8 : 0; if (o.D && o.km && o.km.m === 'J') P.y -= Math.round(Math.sin(Math.min(1, o.km.t / 22) * Math.PI) * 9);
     },
     back: function (o, K) { },
@@ -296,7 +384,7 @@
       if (K.seen(o.chair[1])) { seat(P, K.X(o.chair[1]), -16); }
       if (!o.mop && K.seen(o.sock)) puppet(K, K.X(o.sock), 0, 'lean', t);
       if (K.seen(o.home, 60)) { bird(K, birdPic(1, t % 400 < 60 ? 'flagR' : 'stand', 1), o.home - 36, 0, 1, false); bird(K, birdPic(1, t % 530 < 90 ? 'preen' : 'one', 2), o.home + 46, 0, -1, false); [[-24, 1], [-9, -1], [6, 1], [17, -1], [33, 1], [58, -1]].forEach(function (q, i) { var h = K.hash(i, 3), s = (t + h) % 260, g = K.ctx; g.save(); g.translate(K.X(o.home + q[0]), i % 3 === 1 ? -1 : 0); if (q[1] < 0) g.scale(-1, 1); g.drawImage(chickPic(s < 30 ? 1 + (s >> 3) % 2 : s < 60 ? 5 : s < 80 ? 4 : 0), -13, -26); g.restore(); }); }
-      o.birds.slice().sort(function (a, b) { return b.up - a.up; }).forEach(function (b) { drawBird(o, K, b); }); if (o.ck.s !== 'gone') drawChick(o, K);
+      ringsOut(o, K); o.birds.slice().sort(function (a, b) { return b.up - a.up; }).forEach(function (b) { drawBird(o, K, b); }); if (o.ck.s !== 'gone') drawChick(o, K);
       if (o.D && !o.rise) ringOn(o, K);
       if (K.seen(96 * T, 200)) for (i = 0; i < 26; i++) { var f = (i / 26 + t / 900) % 1, x = (109 - f * 13) * T, y = 118 - f * 16 + Math.sin(f * 14 + i) * 9 + Math.sin(t / 24 + i * 3) * 2; P.R(i % 3 ? '#ff7a86' : '#ffb0a8', K.X(x), y, 3, 1); P.R('#ffd0c4', K.X(x) - 1, y - 1, 1, 1); }   /* shrimps: they know the way into the cave */
     },
@@ -307,8 +395,8 @@
       if (inLake(o, K.cx()) && P.onGround) { var c = K.pen, m = Math.abs(P.vx) > 0.3 ? (t >> 2) % 3 : (t >> 4) % 3; c.R('rgba(255,240,236,.75)', X - 9 - m, FLOOR - 2, 6, 1); c.R('rgba(255,240,236,.75)', X + 4 + m, FLOOR - 2, 6, 1); c.R('rgba(120,60,120,.35)', X - 5, FLOOR - 1, 10, 2); if (m === 1 && Math.abs(P.vx) > 0.3 && t % 14 < 1) { K.sparks(K.cx(), FLOOR - 2, 2, '#ffe4e0'); K.noise(0.05, { filter: 'bandpass', freq: 900 + K.hash(t, 1) % 500, vol: 0.03 }); } }
     },
     over: function (o, K) { var g = K.ctx; g.save(); g.translate(0, K.camY); board(o, K); g.restore(); },
-    again: function (o, K) { o.D = null; o.q = []; o.stare = 0; o.km = null; if (o.di === 3 && !o.rise) o.di = 2; },
-    state: function (o) { var D = o.D, w = D ? wanted(o) : null; return { di: o.di, on: D ? D.d.k : null, ph: D ? D.ph : null, want: w ? w[0] : null, inn: w ? w[1] : null, win: D ? D.win : 0, flock: o.flock, day: +o.day.toFixed(2), rise: o.rise, mop: o.mop, chick: o.ck.s, tries: o.tries, good: o.stat.good, wrong: o.stat.wrong, again: o.stat.again, i: D ? D.i : null, n: D ? D.n || 0 : 0 }; }
+    again: function (o, K) { o.D = null; o.rings = []; o.q = []; o.stare = 0; o.km = null; if (o.di === 3 && !o.rise) o.di = 2; },
+    state: function (o) { var D = o.D, w = D ? wanted(o) : null; return { di: o.di, on: D ? D.d.k : null, ph: D ? D.ph : null, want: w ? w[0] : null, inn: w ? w[1] : null, win: D ? D.win : 0, flock: o.flock, day: +o.day.toFixed(2), rise: o.rise, mop: o.mop, chick: o.ck.s, tries: o.tries, good: o.stat.good, wrong: o.stat.wrong, again: o.stat.again, own: o.own, ownSteps: o.stat.own, seq: D && (D.ph === 'ans' || D.hold) ? D.d.list[D.i] : null, hold: D ? D.hold || 0 : 0, i: D ? D.i : null, n: D ? D.n || 0 : 0 }; }
   });
   function inLake(o, x) { return o.lakes.some(function (q) { return x > q[0] * T + 6 && x < (q[1] + 1) * T - 6; }); }
 
@@ -324,13 +412,13 @@
   function line(o) { var w = o.D && o.D.d.k === 'wave'; o.birds.forEach(function (b) { b.tx = o.px + 5 + (w ? b.seat * 36 : b.dx); }); }
   function phase(D, ph) { D.ph = ph; D.p0 = D.f; }
   function doIt(o, who, m) { if (who === 'all' || who === 'near') o.birds.forEach(function (b) { if (b.here) b.a = { m: m, t: -(who === 'all' ? b.i % 3 * 2 : 0) }; }); if (who === 'all' || who === 'rows') o.ra = [0, 1, 2, 3].map(function (k) { return { m: m, t: -k * 4 }; }); if (typeof who === 'number') o.ra[who] = { m: m, t: 0 }; if (who && who.i != null) who.a = { m: m, t: 0 }; }
-  function wanted(o) { var D = o.D, best = null; if (D.ph === 'hush') return ['J', 0]; D.slots.forEach(function (s) { if (!s.done && s.f >= D.f - D.win && (!best || s.f < best[2])) best = [s.m, s.f - D.f, s.f]; }); if (!best && D.ph === 'lead') { var r = D.bf - D.f % D.bf; best = ['RUDJ'[Math.round((D.f + r) / D.bf) % 4], r % D.bf]; } return best; }
+  function wanted(o) { var D = o.D, best = null; if (D.ph === 'hush') return ['J', 0]; if (o.own && D.hold) { D.slots.forEach(function (s) { if (!s.done && (!best || s.f < best[2])) best = [s.m, 0, s.f]; }); if (best) return best; } D.slots.forEach(function (s) { if (!s.done && s.f >= D.f - D.win && (!best || s.f < best[2])) best = [s.m, s.f - D.f, s.f]; }); if (!best && D.ph === 'lead') { var r = D.bf - D.f % D.bf; best = ['RUDJ'[Math.round((D.f + r) / D.bf) % 4], r % D.bf]; } return best; }
 
   function dance(o, K) {
-    var D = o.D, d = D.d, bf = D.bf; D.f++; var at = D.f - D.p0, on = at % bf === 0, n = Math.floor(at / bf), S = d.list[D.i] || '', L = S.length, m; tune(o, K);
+    var D = o.D, d = D.d, bf = D.bf; if (o.own && waits(o, K)) return; D.f++; var at = D.f - D.p0, on = at % bf === 0, n = Math.floor(at / bf), S = d.list[D.i] || '', L = S.length, m; tune(o, K);
     if (on && !o.stare) o.pulse = 0; o.pulse = (o.pulse || 0) + 1;
     if (D.ph === 'in') { if (on && n < 4) { K.tone(hz(n === 3 ? 72 : 65), 0.09, { wave: 'bell', vol: 0.07 }); } if (n >= 4) { D.p0 = D.f; call(o); at = 0; on = true; n = 0; } }
-    if (D.ph === 'stare' && n >= D.wait) { line(o); call(o); at = 0; on = true; n = 0; }
+    if ((D.ph === 'stare' || D.ph === 'turn') && n >= D.wait) { line(o); call(o); at = 0; on = true; n = 0; }
     if (D.ph === 'march') { if (on && n < 4) { doIt(o, 'all', 'R'); o.km = { m: 'R', t: 0 }; o.px += STEP; o.birds.forEach(function (b) { b.tx += STEP; }); } if (n >= 4) { D.i++; o.tries = 0; if (D.i >= d.list.length) return finish(o, K); line(o); call(o); at = 0; on = true; n = 0; S = d.list[D.i]; L = S.length; } }
     /* COPY: she does it (call), then everybody (ans) */
     if (D.ph === 'call' && (d.k === 'copy' || d.k === 'sun')) {
@@ -338,12 +426,12 @@
       if (n >= L) { phase(D, 'ans'); at = 0; on = true; n = 0; }
     }
     if (D.ph === 'ans') {
-      if (on && n < L && !(o.stare > 0)) { m = S[n]; o.birds.forEach(function (b) { if (b.here && b.i > 0) { doIt(o, b, m); if (m === 'R') b.tx += STEP; } }); doIt(o, 'rows', m); if (d.k === 'sun') doIt(o, o.birds[0], m); }
+      if (on && n < L && !(o.stare > 0)) { m = S[n]; o.birds.forEach(function (b) { if (b.here && (b.i > 0 || o.own)) { doIt(o, b, m); if (m === 'R') b.tx += STEP; } }); doIt(o, 'rows', m); if (d.k === 'sun') doIt(o, o.birds[0], m); if (o.own) ripplesOut(o, K); }
       if (n >= L) verdict(o, K, L);
     }
     /* THE WAVE: a move hops from bird to bird, one beat each, to him and on */
     if (D.ph === 'wave') {
-      if (on) o.birds.forEach(function (b) { if (!b.here) return; D.slots.forEach(function (s) { var c = b.seat > 0 ? Math.floor(b.seat) : Math.ceil(b.seat - 0.5); if (s.n - c === n && (c > 0 || s.done === 1)) { doIt(o, b, s.m); if (s.m === 'R') b.tx += STEP; if (c === -4 || c === -3) o.q.push([bf, 'rows', s.m]); } }); });
+      if (on) o.birds.forEach(function (b) { if (!b.here) return; D.slots.forEach(function (s) { var c = b.seat > 0 ? Math.floor(b.seat) : Math.ceil(b.seat - 0.5); if (s.n - c === n && (c > 0 || s.done > 0)) { doIt(o, b, s.m); if (s.m === 'R') b.tx += STEP; if (c === -4 || c === -3) o.q.push([bf, 'rows', s.m]); } }); });
       if (on) D.slots.forEach(function (s) { var c = s.n - n; if (c > 0 && c <= 5) K.tone(hz(NOTE[s.m] - 7 + (5 - c)), 0.08, { wave: 'pluck', vol: 0.035 }); });
       if (n >= L + 6) verdict(o, K, D.slots.length);
     }
@@ -352,6 +440,30 @@
     /* what he presses, and what he did not press */
     if (o.held && !o.press) D.slots.forEach(function (s) { if (!s.done && s.m === 'R' && s.f === D.f) o.press = 'R'; });
     if (o.press) { D.hit = 1; judge(o, K, o.press); } o.press = null; D.slots.forEach(function (s) { if (!s.done && D.f > s.f + D.win) { s.done = -1; wrong(o, K, 0); } });
+  }
+  /* ---- HIS OWN TIME. Somebody who tries and tries and is never on the beat has a beat too, only another one. So Number Nine stops counting, all the heads turn to him, and from now on the
+     clock (and the drum) stands still before each of his steps until he has done it. What he does goes out over the lake in rings, and every bird does it as the ring comes by. ---- */
+  function hisTime(o, K) {
+    var D = o.D; o.own = true; o.stare = 0; o.birds.forEach(function (b) { b.a = null; }); o.birds[0].tx = o.px + 41; K.say('WARDEN GRACE', 'Wait. Look at Number Nine. She has stopped counting. She is waiting for YOU.', 4);
+    [65, 69, 72, 77].forEach(function (n, i) { K.tone(hz(n), 1.1, { wave: 'bell', vol: 0.05, at: i * 0.14 }); }); o.rings.push({ x: o.px + 5, t: 0 }); if (D.ph !== 'lead') { phase(D, 'turn'); D.wait = 6; }
+  }
+  /* true: the clock stands still */
+  function waits(o, K) {
+    var D = o.D, s = null; if (D.ph !== 'ans' && D.ph !== 'wave' && D.ph !== 'call') return false; D.slots.forEach(function (q) { if (!q.done && (!s || q.f < s.f)) s = q; }); if (!s) return false;
+    var due = D.f >= s.f - 1, m = o.press; if (!due && !(m && s.f - D.f <= D.bf && D.ph !== 'call')) return false;
+    if (!m && o.held && s.m === 'R' && D.hold > 12) m = 'R';
+    if (due && D.ph === 'call') { phase(D, 'ans'); D.p0 = s.f; } D.hold = (D.hold || 0) + 1; o.press = null;
+    if (m && m !== 'K') { D.hit = 1; o.nap = 0; o.km = { m: m, t: 0 }; if (m === s.m) s.done = 1; else { s.miss = (s.miss || 0) + 1; o.stare = 26; honk(K, 0.05, 55); if (s.miss > 2) s.done = 2; } } else if (m) o.km = { m: 'K', t: 0 };
+    if (D.hold > [330, 240, 150, 60][Math.min(3, o.nap || 0)]) { s.done = 2; o.nap = (o.nap || 0) + 1; }   /* (he only looks: Number Nine does it, and on they go; the longer he only looks, the sooner) */
+    if (!s.done) return due; o.stare = 0;
+    if (s.done === 1) { D.good++; o.stat.good++; o.stat.own++; if (m === 'R') o.px += STEP; note(K, m, 'flute', 0.13); drum(o, K); K.haptic(8); K.sparks(K.cx(), -14, 8, '#fff0b8'); o.rings.push({ x: K.cx(), t: 0 }); }
+    D.hold = 0; D.f = s.f - 1; return false;
+  }
+  /* the drum is his now: it sounds when he steps */
+  function drum(o, K) { var c = CHORD[(o.stat.own >> 2) % 4]; K.tone(120, 0.11, { type: 'sine', slide: 48, vol: 0.15 }); K.tone(hz(c[0] - 12), 0.4, { wave: 'bass', vol: 0.1 }); c.forEach(function (n, i) { K.tone(hz(n + 12), 0.5, { wave: 'pluck', vol: 0.045, at: 0.05 + i * 0.06 }); }); }
+  function ripplesOut(o, K, near) { var x = K.cx(); o.birds.forEach(function (b) { if (b.a) b.a.t = -Math.min(16, Math.abs(b.x - x) / 9 | 0); }); if (!near) o.ra.forEach(function (a, k) { if (a) a.t = -(8 + k * 7); }); if (o.ck.s === 'follow' && o.km && o.km.m !== 'R') o.ck.a = { m: o.km.m, t: 0 }; }
+  function praise(o, K, full) {
+    if (!full) return; K.candles(o.praised ? 1 : 5); K.pop(K.cx() - 24, -22, 'YOUR BEAT!', 60, '#ffe27a'); o.flash = 30; doIt(o, 'all', 'J'); if (!o.praised) { o.praised = true; K.say('WARDEN GRACE', 'For twenty years I have asked them to wait for me. They never did. You must have something.', 4); }
   }
   /* the next phrase begins: what he must do, and when */
   function call(o) {
@@ -363,6 +475,7 @@
   function judge(o, K, m) {
     var D = o.D, s = null; if (D.ph === 'hush') { o.km = { m: m, t: 0 }; if (m === 'J') riseUp(o, K); else honk(K, 0.03, 60); return; }
     if (D.ph === 'lead') { if (D.n < 12) leads(o, K, m); return; } if (o.stare > 0 && D.d.k !== 'wave') return; if (m === 'K') { o.km = { m: 'K', t: 0 }; return; }
+    if (o.own) { o.km = { m: m, t: 0 }; note(K, m, 'pluck', 0.04); return; }
     D.slots.forEach(function (q) { var e = Math.abs(q.f - D.f); if (!q.done && e <= D.win && (!s || e < Math.abs(s.f - D.f))) s = q; });
     if (!s) { if (m !== 'R') o.km = { m: m, t: 0 }; note(K, m, 'pluck', 0.03); return; }   /* (between the beats he may do what he likes) */
     o.km = { m: m, t: 0 }; if (m === s.m) { s.done = 1; D.good++; o.stat.good++; if (m === 'R') o.px += STEP; note(K, m, 'flute', 0.13); K.haptic(8); K.sparks(K.cx(), -14, 6, '#fff0b8'); o.day2 = 1; } else { s.done = -1; wrong(o, K, 1); }
@@ -372,9 +485,10 @@
     if (o.looks < LOOKS.length && D.bad === 1 && o.stat.again + o.looks >= o.looks) K.say('WARDEN GRACE', LOOKS[o.looks++], 2.6);
   }
   function verdict(o, K, L) {
-    var D = o.D, d = D.d, soft = K.tough.soft, need = d.k === 'copy' ? (soft ? 2 : K.tough.more ? 4 : 3) : Math.ceil(L * (soft ? 0.4 : K.tough.more ? 0.75 : d.need)); D.slots = []; o.tries += D.hit ? 1 : 2; D.hit = 0;
-    if (D.good >= need || o.tries >= 3) {
-      var full = D.good === L; if (full) { K.candles(1); K.pop(K.cx() - 16, -22, 'PERFECT!', 50, '#ffe27a'); o.flash = 30; } o.flock = Math.max(o.flock, d.count[D.i]); if (d.k === 'copy') o.show = Math.min(12, d.count[D.i]); o.birds.forEach(function (b) { if (b.i < o.show && !b.here) comeIn(o, b, K); });
+    var D = o.D, d = D.d, soft = K.tough.soft, need = d.k === 'copy' ? (soft ? 2 : K.tough.more ? 4 : 3) : Math.ceil(L * (soft ? 0.4 : K.tough.more ? 0.75 : d.need)); D.slots = []; o.tries += D.hit ? 1 : 2; D.hit0 = D.hit; D.hit = 0;
+    if (!o.own && D.good < need && D.hit0 && o.tries >= (soft ? 1 : K.tough.more ? 3 : 2)) { o.stat.again++; o.px = D.px0; o.tries = 0; return hisTime(o, K); }   /* he tries, and the beat is not his: so they take his */
+    if (D.good >= need || o.tries >= 3 || o.own) {
+      var full = D.good === L; if (o.own) praise(o, K, full); else if (full) { K.candles(1); K.pop(K.cx() - 16, -22, 'PERFECT!', 50, '#ffe27a'); o.flash = 30; } o.flock = Math.max(o.flock, d.count[D.i]); if (d.k === 'copy') o.show = Math.min(12, d.count[D.i]); o.birds.forEach(function (b) { if (b.i < o.show && !b.here) comeIn(o, b, K); });
       cheer(K); o.day = Math.max(o.day, d.day[0] + (d.day[1] - d.day[0]) * (D.i + 1) / d.list.length);
       if (d.k === 'sun') { D.i++; o.tries = 0; if (D.i >= d.list.length) { phase(D, 'hush'); o.birds.forEach(function (b) { b.a = null; }); return; } line(o); if (D.i === d.list.length - 1) { phase(D, 'stare'); D.wait = 2; return; } call(o); return; }
       o.px = d.k === 'copy' ? D.px0 + STEP * (d.list[D.i].match(/R/g) || []).length : o.px; line(o); phase(D, 'march'); if (d.k === 'copy' && D.i === 2) K.say('WARDEN GRACE', 'Next: the wings, with JUMP. It means: look at my wings. They are simple birds.', 3.2); return;
@@ -382,9 +496,10 @@
     o.stat.again++; o.px = D.px0; phase(D, 'stare'); D.wait = 2 + (D.f / D.bf | 0) % 2;
   }
   function leads(o, K, m) {
-    var D = o.D, r = Math.round(D.f / D.bf) * D.bf, off = D.f - r; D.idle = 0; o.km = { m: m, t: 0 }; if (Math.abs(off) > D.win) { note(K, m, 'pluck', 0.03); o.tilt = 20; return; }
+    var D = o.D, r = Math.round(D.f / D.bf) * D.bf, off = D.f - r; D.idle = 0; o.km = { m: m, t: 0 }; if (!o.own && Math.abs(off) > D.win) { note(K, m, 'pluck', 0.03); if (++o.late >= (K.tough.soft ? 2 : 3)) hisTime(o, K); else return; }
     D.same = m === D.last ? (D.same || 1) + 1 : 1; D.last = m; note(K, m, 'flute', 0.13); K.haptic(8); K.sparks(K.cx(), -14, 6, '#fff0b8'); if (m === 'R') { o.px += STEP; o.birds.forEach(function (b) { b.tx += STEP; }); }
-    var w = D.bf - off; o.q.push([w, 'near', m], [w * 1 + D.bf, 0, m], [w + D.bf * 1.5 | 0, 1, m], [w + D.bf * 2, 2, m], [w + D.bf * 2.5 | 0, 3, m]);
+    if (o.own) { o.stat.own++; o.rings.push({ x: K.cx(), t: 0 }); drum(o, K); doIt(o, 'near', m); o.q.push([10, 0, m], [18, 1, m], [26, 2, m], [34, 3, m]); ripplesOut(o, K, true); }
+    var w = D.bf - off; if (!o.own) o.q.push([w, 'near', m], [w * 1 + D.bf, 0, m], [w + D.bf * 1.5 | 0, 1, m], [w + D.bf * 2, 2, m], [w + D.bf * 2.5 | 0, 3, m]);
     if (D.same > 3) { if (D.same === 4) K.say('WARDEN GRACE', 'They know that one now. Show them another one.', 2.2); if (D.same % 2) return; }
     if (m === 'K' && !D.leg) { D.leg = true; K.say('WARDEN GRACE', 'That one they knew already.', 2.4); }
     D.n++; o.stat.good++; o.flock = Math.round(60 + 340 * Math.min(1, D.n / 12)); o.day = Math.max(o.day, 0.42 + 0.16 * Math.min(1, D.n / 12)); if (D.n % 4 === 0) cheer(K);
@@ -392,7 +507,7 @@
   function finish(o, K) {
     var k = o.D.d.k; o.D = null; o.di++; o.tries = 0; if (k === 'copy') { K.candles(5); K.say('WARDEN GRACE', 'Twelve! They have decided that you are a very young one. That is good. They are patient with those.', 4); } if (k === 'wave') { K.candles(5); K.say('WARDEN GRACE', 'Sixty! My own record is four. And one of them was a heron.', 3.4); } if (k === 'lead') { K.candles(5); K.say('WARDEN GRACE', 'Four hundred. I have worked here for twenty years. I am not jealous.', 3.4); }
   }
-  function riseUp(o, K) { o.D = null; o.di = DANCE.length; o.rise = 1; o.flash = 40; K.candles(10); K.haptic(30); doIt(o, 'all', 'J'); [53, 60, 65, 69, 72, 77].forEach(function (n, i) { K.tone(hz(n), 2.4, { wave: 'organ', vol: 0.05, at: i * 0.12, env: [0.2, 1.2, 0.4, 0.9] }); K.tone(hz(n + 12), 0.5, { wave: 'bell', vol: 0.05, at: i * 0.12 }); }); K.noise(3, { filter: 'bandpass', freq: 700, vol: 0.07 }); }
+  function riseUp(o, K) { if (o.own) K.say('WARDEN GRACE', 'Did you see that? Four hundred birds, and every one of them waited for you.', 3.6); o.D = null; o.di = DANCE.length; o.rise = 1; o.flash = 40; K.candles(10); K.haptic(30); doIt(o, 'all', 'J'); [53, 60, 65, 69, 72, 77].forEach(function (n, i) { K.tone(hz(n), 2.4, { wave: 'organ', vol: 0.05, at: i * 0.12, env: [0.2, 1.2, 0.4, 0.9] }); K.tone(hz(n + 12), 0.5, { wave: 'bell', vol: 0.05, at: i * 0.12 }); }); K.noise(3, { filter: 'bandpass', freq: 700, vol: 0.07 }); }
 
   /* ---- the sound: the dance is the tune ---- */
   function note(K, m, wave, vol) { var n = NOTE[m]; K.tone(hz(n), 0.22, { wave: wave, vol: vol, env: [0.006, 0.14, 0.3, 0.08] }); if (m === 'J') { K.tone(hz(n + 8), 0.26, { wave: wave, vol: vol, at: 0.09, env: [0.006, 0.16, 0.3, 0.1] }); } if (m === 'U') K.tone(hz(n + 4), 0.12, { wave: wave, vol: vol * 0.7, at: 0.1 }); if (m === 'D') K.tone(hz(n - 5), 0.16, { wave: wave, vol: vol * 0.7, at: 0.08 }); }
@@ -422,8 +537,10 @@
     var F = o.show2 = (o.show2 || 1) + clamp(o.flock - (o.show2 || 1), 0, 3), W = [[13, 60, 200], [30, 130, 300], [110, 220, 360], [180, 300, 390]]; for (var k = 0; k < 4; k++) { var n = F >= W[k][2] ? 3 : F >= W[k][1] ? 2 : F >= W[k][0] ? 1 : 0; if (n > 0) { if (n > o.rn[k] || !o.row[k]) { o.rn[k] = n; if (!o.row[k]) o.row[k] = 0.01; } o.row[k] = Math.min(1, o.row[k] + 0.012); } if (o.ra[k] && ++o.ra[k].t > DUR[o.ra[k].m]) o.ra[k] = null; } o.walk = (o.walk || 0) + (moving ? Math.abs(K.P.vx) : 0);
     o.nr = clamp(o.nr + (o.D && o.show2 > 9 || o.rise ? 0.012 : -0.02), 0, 1); if (o.flash > 0) o.flash--; o.shown += clamp((o.flock - o.shown) * 0.05, -4, 4); if (Math.abs(o.flock - o.shown) < 0.6) o.shown = o.flock;
   }
+  function hisX(o) { return o.px + 5; }
   function poseOf(o, b, t) {
     if (b.fly && b.fly.t > -1) return 'fly' + [0, 1, 2, 1][(t + b.ph >> 2) % 4]; if (o.stare > 0 && !(o.D && o.D.d.k === 'wave' && b.seat > 0)) return 'stare'; if (o.D && o.D.ph === 'hush') return 'flagR';
+    if (o.own && o.D && (o.D.hold > 24 || o.D.ph === 'turn') && !(b.a && b.a.t >= 0) && Math.abs(b.v || 0) < 0.5) return b.x < hisX(o) ? 'flagR' : 'flagL';
     var a = b.a; if (a && a.t >= 0) return a.m === 'R' ? (a.t < 7 ? 'stepB' : 'stepA') : a.m === 'U' ? ((a.t >> 3) % 2 ? 'flagR' : 'flagL') : a.m === 'D' ? 'bow' : a.m === 'J' ? 'salute' : 'one';
     if (Math.abs(b.v || 0) > 0.5) return Math.floor(b.x / 9) % 2 ? 'stepA' : 'stepB'; if (o.D) return o.D.f % o.D.bf < 9 ? 'bob' : 'stand'; var q = (t + b.ph) % 600; return q < 110 ? 'preen' : q < 230 ? 'one' : q < 260 ? 'bow' : q < 300 ? 'flagL' : 'stand';
   }
@@ -472,7 +589,7 @@
     if (c.s === 'wait') { if (Math.abs(cx - c.x) < 26) { c.s = 'follow'; c.h = []; honk(K, 0.05, 79); K.pop(c.x, -30, '!', 40, '#ffffff'); } return; }
     if (c.s === 'chair') { var tx = o.chair[1] + 1; c.t++; if (Math.abs(tx - c.x) > 2) { c.x += clamp(tx - c.x, -1.9, 1.9); c.m = 1; } else c.m = 0; c.y = Math.abs(tx - c.x) < 22 ? -24 : -16; return; }
     if (cx > (o.chair[1] - 30) && c.s === 'follow' && o.rise > 0) { c.s = 'chair'; c.t = 0; c.f = 1; return; }
-    if (o.D) { var gx = o.px + 5 - 19, late = o.D.d.k === 'sun' && o.D.i >= 4 ? 0 : 11; c.y = FLOOR; c.h = []; c.m = Math.abs(gx - c.x) > 1.5; if (c.m) c.x += clamp(gx - c.x, -2.6, 2.6); c.f = 1; if (o.km && o.km.t === late && o.km.m !== 'R') c.a = { m: o.km.m, t: 0 }; return; }
+    if (o.D) { var gx = o.px + 5 - 19, late = o.own || o.D.d.k === 'sun' && o.D.i >= 4 ? 0 : 11; c.y = FLOOR; c.h = []; c.m = Math.abs(gx - c.x) > 1.5; if (c.m) c.x += clamp(gx - c.x, -2.6, 2.6); c.f = 1; if (o.km && o.km.t === late && o.km.m !== 'R') c.a = { m: o.km.m, t: 0 }; return; }
     if (c.s === 'look') { if (--c.t <= 0) { c.s = 'follow'; honk(K, 0.05, 81); } return; } if (c.s === 'follow' && !c.seen && c.x > o.home - 6) { c.seen = true; c.s = 'look'; c.t = 90; c.h = []; c.f = 1; return; }
     var l = c.h[c.h.length - 1]; if (!l || Math.abs(l[0] - cx) + Math.abs(l[1] - fy) > 0.6) c.h.push([cx, fy, P.face]); c.m = 0; var far = Math.abs(c.x - cx) > 20 || Math.abs(c.y - fy) > 22; if (c.h.length && far) for (var i = 0; i < (c.h.length > 20 ? 2 : 1); i++) { var q = c.h.shift(); if (!q) break; var dx = clamp(q[0] - c.x, -3.4, 3.4); c.f = Math.abs(dx) > 0.2 ? Math.sign(dx) : c.f; c.m = 1; c.x += dx; c.y = Math.abs(q[0] - c.x) < 4 ? q[1] : c.y + clamp(q[1] - c.y, -3, 3); }
   }
@@ -492,7 +609,16 @@
   function word(K, s, mx, y, c, edge) { var w = s.length * 7 + 3, im = cache('w' + s + c + (edge || ''), w, 11, function (P) { var put = function (col, dx, dy) { for (var i = 0; i < s.length; i++) { var f = ABC[s[i]]; if (!f) continue; for (var q = 0; q < 7; q++) { var b = parseInt(f[q], 32); for (var k = 0; k < 5; k++) if (b & (16 >> k)) P.R(col, 1 + dx + i * 7 + k, 1 + dy + q, 2, 1); } } }; if (edge !== 'no') [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 2], [0, 2]].forEach(function (d) { put('#160f2c', d[0], d[1]); }); put(c, 0, 0); }); K.ctx.drawImage(im, Math.round(mx - w / 2), Math.round(y)); }
 
   /* ---- what tells him the beat: a ring on the water, and the board with the shrimp ---- */
-  function ringOn(o, K) { var D = o.D, P = K.pen, X = K.X(K.cx()), a = (D.f % D.bf) / D.bf, r = 9 + (1 - a) * 22; if (D.ph === 'in' || D.ph === 'stare') return; var g = K.ctx; g.save(); g.globalAlpha = 0.25 + a * 0.6; g.strokeStyle = '#fff4c8'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(X, FLOOR - 1, r, r * 0.3, 0, 0, 6.2832); g.stroke(); g.restore(); void P; }
+  function ringOn(o, K) {
+    var D = o.D, X = K.X(K.cx()), a = (D.f % D.bf) / D.bf, r = 9 + (1 - a) * 22, g = K.ctx; if (D.ph === 'in' || D.ph === 'stare') return; g.save(); g.globalAlpha = 0.25 + a * 0.6; g.strokeStyle = '#fff4c8'; g.lineWidth = 1.5;
+    if (o.own && (D.hold || D.ph === 'turn')) { r = 17 + Math.sin(K.t / 9) * 3; g.globalAlpha = 0.9; g.strokeStyle = '#ffe27a'; g.lineWidth = 2; }   /* (it waits, and breathes) */
+    g.beginPath(); g.ellipse(X, FLOOR - 1, r, r * 0.3, 0, 0, 6.2832); g.stroke(); g.restore();
+  }
+  /* his step goes out over the lake */
+  function ringsOut(o, K) {
+    var g = K.ctx, q = o.lakes.filter(function (q) { return K.cx() > q[0] * T && K.cx() < (q[1] + 1) * T; })[0]; if (!q || !o.rings.length) return; g.save(); g.beginPath(); g.rect(K.X((q[0] + 2) * T), FLOOR - 84, (q[1] - q[0] - 3) * T, 400); g.clip();
+    o.rings.forEach(function (e) { for (var k = 0; k < 3; k++) { var t = e.t - k * 7, r = 12 + t * 7.5; if (t < 0) continue; g.globalAlpha = Math.max(0, 1 - e.t / 62) * (0.85 - k * 0.25); g.strokeStyle = ['#fff8d8', '#ffd88a', '#ff9ab0'][k]; g.lineWidth = 2.4 - k * 0.6; g.beginPath(); g.ellipse(K.X(e.x), FLOOR - 1 + t * 0.2, r, r * 0.21, 0, 0, 6.2832); g.stroke(); } }); g.restore();
+  }
   function icon(K, P, m, x, y, st) {   /* st: 1 right, -1 not, 0 waiting */
     var w = m === 'J' || m === 'K' ? 36 : 20, X = Math.round(x - w / 2), Y = Math.round(y - 9), c = m === 'J' ? '#ffd052' : m === 'K' ? '#ff7ab4' : '#2a3470', ink = m === 'J' || m === 'K' ? '#1b1220' : '#fff6e0'; if (st < 0) { c = '#8a7a94'; ink = '#4a3a58'; } P.round(st > 0 ? '#fff6c0' : '#160f2c', X - 2, Y - 2, w + 4, 22); P.round(c, X, Y, w, 18); P.R('rgba(255,255,255,.28)', X + 1, Y, w - 2, 2); x = Math.round(x); y = Math.round(y);
     if (m === 'J') word(K, 'JUMP', x + 1, y - 4, ink, 'no'); else if (m === 'K') word(K, 'KICK', x + 1, y - 4, ink, 'no'); else if (m === 'R') P.poly(ink, [x - 4, y - 6, x + 6, y, x - 4, y + 6]); else if (m === 'U') P.poly(ink, [x - 6, y + 4, x, y - 6, x + 6, y + 4]); else P.poly(ink, [x - 6, y - 4, x + 6, y - 4, x, y + 6]);
@@ -511,14 +637,14 @@
       var sw = 38, x0 = mx - sw * 2, mine = D.ph === 'ans', c = mine ? '#ffd052' : '#ff8aa4', all = d.k === 'sun' && L === 2, slot; if (W < 330) x0 = 8;
       P.round('#160f2c', x0 - 5, y - 15, sw * 4 + 10, 30); P.round(D.ph === 'hush' ? '#ffd052' : c, x0 - 4, y - 14, sw * 4 + 8, 28); P.round('#33245a', x0 - 2, y - 12, sw * 4 + 4, 24);
       for (i = 0; i < 4; i++) { x = x0 + sw * i + sw / 2; P.oval('rgba(255,255,255,.12)', x, y, 9, 9); if (D.ph === 'call') { if (all ? i < 2 && i <= n : i <= n && i < L) icon(K, P, S[i], x, y + (i === n && a < 0.2 ? 1 : 0), 0); } else if (mine) { if (all && i < 2) icon(K, P, S[i], x, y, 0); slot = D.slots[all ? i - 2 : i]; if (slot && (!all || i > 1)) { K.ctx.globalAlpha = slot.done ? 1 : all ? 0.5 : 0.95; icon(K, P, slot.m, x, y, slot.done); K.ctx.globalAlpha = 1; } } }
-      i = D.ph === 'call' ? n : mine ? n + (all ? 2 : 0) : n % 4; var j = i + 1; if (D.ph === 'call' && !all && i === L - 1 || mine && i === 3) j = 0; if (D.ph !== 'hush') shrimp(P, x0 + sw / 2 + (i + (j - i) * a) * sw, y - 14 - hop * (j ? 1 : 2), a > 0.1); if (D.ph !== 'hush') { var w = D.ph === 'call' ? 'WATCH HER' : mine ? 'NOW YOU' : D.ph === 'march' ? 'EVERYBODY' : D.ph === 'in' ? ['ONE', 'TWO', 'THREE', 'FOUR'][Math.min(3, n)] : '...'; mx = W < 330 ? x0 + sw * 2 : mx; lab(w, mine ? '#ffe27a' : '#ffffff', y + 18); }
+      i = D.ph === 'call' ? n : mine ? n + (all ? 2 : 0) : n % 4; var j = i + 1; if (D.ph === 'call' && !all && i === L - 1 || mine && i === 3) j = 0; if (D.ph !== 'hush') shrimp(P, x0 + sw / 2 + (i + (j - i) * a) * sw, y - 14 - hop * (j ? 1 : 2), a > 0.1); if (D.ph !== 'hush') { var w = D.ph === 'call' ? 'WATCH HER' : mine ? D.hold ? 'THEY WAIT FOR YOU' : o.own ? 'YOUR BEAT' : 'NOW YOU' : D.ph === 'turn' ? 'YOUR BEAT' : D.ph === 'march' ? 'EVERYBODY' : D.ph === 'in' ? ['ONE', 'TWO', 'THREE', 'FOUR'][Math.min(3, n)] : '...'; mx = W < 330 ? x0 + sw * 2 : mx; lab(w, mine || D.ph === 'turn' ? '#ffe27a' : '#ffffff', y + 18); }
     }
     if (d.k === 'wave') {
       if (D.ph === 'wave' || D.ph === 'stare') { x = K.X(o.px + 5); i = FL - 52; var z2 = a < 0.15 ? 1 : 0, c2 = o.km && o.km.t < 12 ? '#fff6c0' : '#ffd052'; [[-13, -12, 8, 2], [-13, -12, 2, 8], [5, -12, 8, 2], [11, -12, 2, 8], [-13, 10, 8, 2], [-13, 4, 2, 8], [5, 10, 8, 2], [11, 4, 2, 8]].forEach(function (q) { P.R('#160f2c', x + q[0] * (1 + z2 * 0.12) - 1, i + q[1] * (1 + z2 * 0.12) - 1, q[2] + 2, q[3] + 2); }); [[-13, -12, 8, 2], [-13, -12, 2, 8], [5, -12, 8, 2], [11, -12, 2, 8], [-13, 10, 8, 2], [-13, 4, 2, 8], [5, 10, 8, 2], [11, 4, 2, 8]].forEach(function (q) { P.R(c2, x + q[0] * (1 + z2 * 0.12), i + q[1] * (1 + z2 * 0.12), q[2], q[3]); }); }
-      if (D.ph === 'wave') D.slots.forEach(function (q) { var c = q.n - (at / bf); if (c > 5.2 || c < -0.9 || q.done && c < 0) return; var f = Math.floor(c), u = c - f, hx = K.X(o.px + 5) + (c > 0 ? c : 0) * 36, hy = FL - 52 - Math.sin(u * Math.PI) * 12; if (q.done === 1) return; icon(K, P, q.m, hx, hy, q.done); });
-      lab(D.ph === 'wave' ? 'PASS IT ON' : D.ph === 'march' ? 'EVERYBODY' : D.ph === 'in' ? 'THE WAVE' : '...', '#ffffff', y - 5); shrimp(P, mx + (n % 2 ? 60 - a * 120 : -60 + a * 120), y - 8 - hop, a > 0.1);
+      if (D.ph === 'wave') D.slots.forEach(function (q) { var c = q.n - (at / bf); if (c > 5.2 || c < -0.9 || q.done && c < 0) return; var f = Math.floor(c), u = c - f, hx = K.X(o.px + 5) + (c > 0 ? c : 0) * 36, hy = FL - 52 - Math.sin(u * Math.PI) * 12; if (q.done > 0) return; icon(K, P, q.m, hx, hy, q.done); });
+      lab(D.ph === 'wave' ? D.hold ? 'THEY WAIT FOR YOU' : 'PASS IT ON' : D.ph === 'turn' ? 'YOUR BEAT' : D.ph === 'march' ? 'EVERYBODY' : D.ph === 'in' ? 'THE WAVE' : '...', D.hold || D.ph === 'turn' ? '#ffe27a' : '#ffffff', y - 5); shrimp(P, mx + (n % 2 ? 60 - a * 120 : -60 + a * 120), y - 8 - hop, a > 0.1);
     }
-    if (d.k === 'lead') { lab('YOU LEAD', '#ffe27a', y - 8); for (i = 0; i < 12; i++) { x = mx - 66 + i * 12; P.R('#160f2c', x - 1, y + 7, 9, 9); P.R(i < D.n ? '#ff8aa4' : '#5a4a7a', x, y + 8, 7, 7); if (i < D.n) P.R('#ffd0d8', x + 1, y + 9, 3, 2); } shrimp(P, mx + (n % 2 ? 60 - a * 120 : -60 + a * 120), y - 12 - hop, a > 0.1); if (D.idle > 3 && D.ph === 'lead') icon(K, P, 'RUDJ'[n % 4], K.X(K.cx()), FL - 56 - hop * 0.6, 0); }
+    if (d.k === 'lead') { lab(o.own ? 'YOUR BEAT' : 'YOU LEAD', '#ffe27a', y - 8); for (i = 0; i < 12; i++) { x = mx - 66 + i * 12; P.R('#160f2c', x - 1, y + 7, 9, 9); P.R(i < D.n ? '#ff8aa4' : '#5a4a7a', x, y + 8, 7, 7); if (i < D.n) P.R('#ffd0d8', x + 1, y + 9, 3, 2); } shrimp(P, mx + (n % 2 ? 60 - a * 120 : -60 + a * 120), y - 12 - hop, a > 0.1); if (D.idle > 3 && D.ph === 'lead') icon(K, P, 'RUDJ'[n % 4], K.X(K.cx()), FL - 56 - hop * 0.6, 0); }
     if (D.ph === 'hush') { var z = Math.sin(t / 8) * 3; icon(K, P, 'J', K.X(K.cx()), FL - 60 + z, 1); lab('NOW', '#ffe27a', y + 18); }
   }
 

@@ -36,10 +36,10 @@ window.fortTop = (R, K, H) => {
   const F = H.F, roll = (dir, n) => { for (let i = 0; i < 14 && F().round === n && F().crab !== 'try'; i++) { R.until(() => F().crab === 'look' || F().crab === 'try', 1500); if (F().crab === 'try') break; const x = F().item[2]; if ((H.X() - x) * dir > -8) H.leap(x - dir * 30, -768, { hold: 24 }); H.stand(x - dir * 25, dir); H.kick(1); R.wait(30); } R.until(() => F().round === n + 1 || F().won, 900); };
   const over = (dir) => { H.stand(560 - dir * 52); H.leap(560, -784, { hold: 12 }); H.leap(560 + dir * 78, -768, { hold: 14, any: true }); };   /* over the lamp's foot */
   /* the bucket */
-  R.wait(60); H.wind(400, -1); H.stand(470); H.climb(43, 44); H.leap(424, -864); H.stand(420, -1); H.kick(1); H.stand(470); roll(1, 0);
+  R.wait(60); H.wind(400, -1); H.stand(470); H.climb(43, 44); H.leap(424, -864); H.stand(420, -1); H.kick(1); R.until(() => F().item[1] === 'floor'); H.stand(474, -1); H.kick(1); roll(1, 0);
   /* the ship's bell: two kicks, and it rolls away */
-  R.until(() => F().crab === 'home', 300); over(1); H.wind(720, 1); H.stand(650); H.climb(45, 46); R.hold({ left: 1 }, 2); while (F().item[1] === 'hang') { H.when(46); if (H.feet() > -830) H.climb(45, 46); R.hold({ left: 1 }, 2); H.kick(1); } R.until(() => K.probe().onGround, 90); roll(-1, 1);
+  R.until(() => F().crab === 'home', 300); over(1); H.wind(720, 1); H.stand(650); H.climb(45, 46); R.hold({ left: 1 }, 2); while (F().item[1] === 'hang') { H.when(46); if (H.feet() > -830) H.climb(45, 46); R.hold({ left: 1 }, 2); H.kick(1); } R.until(() => K.probe().onGround && H.feet() > -775 && F().item[1] === 'floor', 260); H.stand(686, -1); H.kick(1); roll(-1, 1);
   /* the conch: over the top, with the light */
-  R.until(() => F().crab === 'home', 300); H.wind(720, 1); over(-1); H.climb(43, 44); H.leap(424, -864); for (let n = 47; n < 51; n++) H.climb(n, n); H.leap(700, -912); H.stand(690, 1); H.kick(1); H.stand(640); roll(-1, 2);
+  R.until(() => F().crab === 'home', 300); H.wind(720, 1); over(-1); H.climb(43, 44); H.leap(424, -864); for (let n = 47; n < 51; n++) H.climb(n, n); H.leap(700, -912); H.stand(690, 1); H.kick(1); H.stand(640); R.until(() => F().item[1] === 'floor', 200); H.stand(686, -1); H.kick(1); roll(-1, 2);
   R.until(() => F().open, 900); R.walk(50, { hop: [44] }); R.walk(57);
 };

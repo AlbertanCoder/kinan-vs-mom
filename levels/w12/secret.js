@@ -1,5 +1,5 @@
 /* WORLD 12, THE BAHAMAS. 12-secret THE LOBSTER PARADE (Bimini, at night, under the moon). Every autumn the spiny lobsters walk over the sand in single file.
-   He goes in front, with Ms. Ruth's biggest soup pot on his head: it has a window, it is full of air, and it is heavy, so he WALKS down here and his jumps are long and slow.
+   He goes in front, with Captain Ruth's biggest soup pot on his head: it has a window, it is full of air, and it is heavy, so he WALKS down here and his jumps are long and slow.
    THE LINE goes exactly where he went, step for step and hop for hop. One button more: KICK knocks on the pot. BONG means HOLD TIGHT (nobody can be pulled out of the
    line then), and it means COME HERE (so a broken line is always mended). The three turns of it:
      1  the triggerfish: it waits for whoever does not hold tight;   2  the front must meet the end (a ring round a stone), and later it must not (a knot);
@@ -40,14 +40,14 @@
       [3, 'KINAN', 'Good morning, Dr. Nia!'],
       [4, 'DR. NIA', 'It is midnight, Kinan. But good morning. Tonight the lobsters walk, one behind the other. Nobody knows who starts.'],
       [8, 'MOM', 'I put my chair by the water. Now there is only water.'],
-      [10, 'MS. RUTH', 'You have to walk down there, so you need my biggest pot. It has a window. It had soup in it until ten.'],
+      [10, 'CAPTAIN RUTH', 'You have to walk down there, so you need my biggest pot. It has a window. It had soup in it until ten.'],
       [12, 'DAD', 'If they will not share the road, they are just being SHELLfish.'],
       [30, 'KINAN', 'It is very quiet in here. It smells of soup.'],
       [97, 'KINAN', 'Somebody is following us. Somebody with a very small mouth.'],
       [160, 'KINAN', 'She is asleep. Shh. Nobody touches the pot. Nobody HOPS.'],
       [240, 'KINAN', 'Up there are five more! But if I cross my own line, we get a knot.'],
       [306, 'KINAN', 'Oh. We are not the only ones.'],
-      [363, 'MS. RUTH', 'My pot! And how was the soup?'],
+      [363, 'CAPTAIN RUTH', 'My pot! And how was the soup?'],
       [366, 'KINAN', 'The soup was good. The walk was better.']
     ],
     sea: {
@@ -308,7 +308,7 @@
       if (f.st === 'watch') { go(x - 50 + Math.sin(o.t / 70 + k * 3) * 90 + k * 60, y - 86 + Math.sin(o.t / 31 + k) * 10 - k * 14, 0.05); f.f = f.vx < 0 ? -1 : 1; if (--f.n <= 0) { let best = null, bw = -1; o.line.forEach((l, i) => { const X = l.x - K.camX; if (i < 1 || l.st !== 'in' || l.hop || inGrass(l.x) || X < 70 || X > K.W - 70) return; const gap = o.line[i - 1].st === 'in' ? o.line[i - 1].s - l.s : 40, w = Math.min(60, gap) + hash(i, o.t) % 30 + (o.cuts < 1 && k === 0 ? i : 0); if (w > bw) { bw = w; best = l; } }); if (!best || o.duck > 20 || o.fish.some((q) => q.st === 'aim')) f.n = 24; else { f.st = 'aim'; f.tg = best; f.n = f.n0 = easy(K) ? 100 : hard(K) ? 48 : 68; K.tone(740, 0.12, { type: 'square', vol: 0.035 }); K.tone(988, 0.14, { type: 'square', vol: 0.035, at: 0.1 }); if (o.cuts + o.held === 0) { K.toast('It wants to pull one out! ' + K.key('KICK', 'X') + ' <b>= BONG = HOLD TIGHT!</b>', 2600); } } } }
       else if (f.st === 'aim') { const g = f.tg; if (g.st !== 'in') { f.st = 'watch'; f.n = 60; return; } go(g.x + 34 * (f.x < g.x ? -1 : 1), g.y - 46, 0.16); f.f = f.x < g.x ? 1 : -1; if (--f.n <= 0) { f.st = 'dart'; f.n = 0; f.x0 = f.x; f.y0 = f.y; K.noise(0.14, { filter: 'lowpass', freq: 1400, vol: 0.08 }); } }
       else if (f.st === 'dart') { const g = f.tg, a = ease(Math.min(1, ++f.n / 11)); f.x = lerp(f.x0, g.x, a); f.y = lerp(f.y0, g.y - 9, a); if (f.n >= 11) { f.vx = -f.f * 3; f.vy = -2.2; const i = o.line.indexOf(g); if (i < 0 || g.st !== 'in') { f.st = 'watch'; f.n = 90; } else if (o.duck > 0) { f.st = 'bump'; f.n = 46; o.held++; o.hz[Math.max(0, zi)]++; const just = o.duck > o.duck0 - 26; K.snd.bonk(); K.sparks(g.x, g.y - 8, just ? 18 : 10, '#fff2c0'); K.pop(g.x - 18, g.y - 26, just ? 'JUST IN TIME!' : ['HOLDING!', 'NOPE!', 'NOT TODAY!'][o.held % 3], 56, just ? '#ffd23f' : '#fff2c0'); K.candles(just ? 3 : 1, g.x, g.y - 12); if (o.hz[Math.max(0, zi)] >= (ZONES[zi] || ZONES[0])[3]) { o.gaveup[Math.max(0, zi)] = 1; K.say('TRIGGERFISH', zi > 0 ? 'Forty of them and one pot. I am going to bed.' : 'Fine. FINE. I was only looking.', 2.6); } else if (o.held === 1) K.say('KINAN', 'Good! Everybody holds everybody!', 2); }
-          else { f.st = 'bump'; f.n = 70; const m = cut(K, i); o.cuts++; K.tone(520, 0.12, { type: 'square', vol: 0.06, slide: 180 }); K.pop(g.x - 8, g.y - 22, 'POP!', 50, '#ffb0a0'); K.sparks(g.x, g.y - 6, 8, '#ffc090'); if (o.cuts === 1) { K.say('KINAN', m > 1 ? 'The line is open! ' + m + ' of them are standing there and look at me.' : 'One is lost! It is standing there and looks at me.', 2.8); K.toast(K.key('KICK', 'X') + ' <b>= BONG = COME HERE!</b> They come back.', 3600); } } } }
+          else { f.st = 'bump'; f.n = 70; const m = cut(K, i); o.cuts++; K.tone(520, 0.12, { type: 'square', vol: 0.06, slide: 180 }); K.pop(g.x - 8, g.y - 22, 'POP!', 50, '#ffb0a0'); K.sparks(g.x, g.y - 6, 8, '#ffc090'); if (o.cuts === 1) { K.say('KINAN', m > 1 ? 'The line is open! Some of them are just standing there, looking at me.' : 'One is lost! It is just standing there, looking at me.', 2.8); K.toast(K.key('KICK', 'X') + ' <b>= BONG = COME HERE!</b> They come back.', 3600); } } } }
       else if (f.st === 'bump') { f.vx *= 0.94; f.vy *= 0.94; f.x += f.vx; f.y += f.vy; f.spin = f.n; if (--f.n <= 0) { f.st = 'watch'; f.n = 150 + hash(o.t, k) % 70; } }
     });
   }
@@ -419,7 +419,7 @@
     if (R.st === 'asleep') for (const [xx, op, dir] of [[RAYL, R.wl, 1], [RAYR, R.wr, 1]]) if (op > 0.75 && Math.abs(xx - K.cx()) < 170) { const X = xx - K.camX, a = 0.4 + 0.3 * Math.sin(o.t / 9); for (let i = 0; i < 3; i++) P.poly('rgba(160,240,255,' + a + ')', [X - 10 + i * 8, 9 * T - 1, X - 5 + i * 8 * dir, 9 * T + 4, X - 10 + i * 8, 9 * T + 9]); }
   }
 
-  /* Ms. Ruth's biggest pot: upside down on his head, a window in it, his face behind the glass */
+  /* Captain Ruth's biggest pot: upside down on his head, a window in it, his face behind the glass */
   function potPic(P, x, y, f, face) {
     P.oval('#1a1638', x, y - 8, 11, 9); P.R('#1a1638', x - 11, y - 8, 22, 11); P.oval('#c86a3a', x, y - 8, 10, 8); P.R('#c86a3a', x - 10, y - 8, 20, 9); P.R('#f0a060', x - 8, y - 13, 6, 2); P.R('#ffd8a0', x - 7, y - 14, 4, 1); P.R('#f0a060', x - 10, y - 8, 2, 8); P.R('#8a3c34', x + 7, y - 9, 3, 10); P.R('#1a1638', x - 12, y + 1, 24, 3); P.R('#e8b070', x - 11, y + 1, 22, 1); P.R('#a85a3a', x - 11, y + 2, 22, 1);
     P.R('#1a1638', x - 15, y - 6, 4, 6); P.R('#e8b070', x - 14, y - 5, 2, 4); P.R('#1a1638', x + 11, y - 6, 4, 6); P.R('#a85a3a', x + 12, y - 5, 2, 4); const wx = x - 5 + f * 3; P.R('#1a1638', wx - 1, y - 9, 13, 9); P.R('#ffe6b0', wx, y - 8, 11, 7); if (face) { P.R('#c98a5c', wx, y - 7, 11, 6); P.R('#4a2a1e', wx, y - 8, 11, 2); const ex = wx + (f > 0 ? 4 : 1); P.R('#ffffff', ex, y - 5, 2, 2); P.R('#ffffff', ex + 4, y - 5, 2, 2); P.R('#1b1026', ex + (f > 0 ? 1 : 0), y - 5, 1, 2); P.R('#1b1026', ex + 4 + (f > 0 ? 1 : 0), y - 5, 1, 2); P.R('#8a4a3a', ex + 2, y - 2, 2, 1); } else P.R('#8ac0e8', wx, y - 8, 11, 7); P.R('rgba(255,255,255,.75)', wx + 1, y - 8, 3, 1); P.R('rgba(255,255,255,.5)', wx + 1, y - 7, 1, 2);

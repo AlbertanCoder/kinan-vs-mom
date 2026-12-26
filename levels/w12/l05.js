@@ -210,8 +210,8 @@
     var pan = panorama(paper), px = Math.round(W / 2 - mod(yaw, PAN)); for (x = px - PAN; x < W; x += PAN) if (x + PAN > 0) g.drawImage(pan, x, hz0 - 148);
     /* the sea: bright over the bank, darker where it is deep; sand and grass on the ground shine through */
     g.drawImage(sheet('wat' + paper, W, 560, WATER, tn), 0, hz0);
-    for (k = Math.floor((o.dist - 60) / 74); k < (o.dist + (lite ? 500 : 900)) / 74; k++) {
-      var h1 = K.hash(k, 3) % 1000 / 1000, h2 = K.hash(k, 7) % 1000 / 1000, d = k * 74 + h1 * 40, rX = 90 + h2 * 150, rd = 26 + h1 * 40, sand = k % 3 !== 1, Xc = (h2 - 0.5) * 900 * (0.6 + h1), y0 = ZY(Math.max(0.3, ZD(d + rd))), y1 = Math.min(bot, ZY(Math.max(0.3, ZD(d - rd)))); if (ZD(d + rd) < 0.32) continue;
+    for (k = Math.floor((o.dist - 130) / 74); k < (o.dist + (lite ? 500 : 900)) / 74; k++) {
+      var h1 = K.hash(k, 3) % 1000 / 1000, h2 = K.hash(k, 7) % 1000 / 1000, d = k * 74 + h1 * 40, rX = 90 + h2 * 150, rd = 26 + h1 * 40, sand = k % 3 !== 1, Xc = (h2 - 0.5) * 900 * (0.6 + h1), y0 = ZY(Math.max(0.12, ZD(d + rd))), y1 = Math.min(bot, ZY(Math.max(0.12, ZD(d - rd)))); if (y0 > bot) continue;
       for (y = Math.round(y0); y < y1; y += 2) { z = HC / (y + 1 - hz0); var f = ((z - 1) * DZ + o.dist - d) / rd, hw = Math.sqrt(Math.max(0, 1 - f * f)) * rX / z * (0.9 + 0.1 * Math.sin(k + y / 3)); if (hw > 2) { x = SX(Xc, z, d); P.R(sand ? 'rgba(176,255,226,.17)' : 'rgba(6,66,96,.15)', x - hw, y, hw * 2, 2); P.R(sand ? 'rgba(214,255,232,.15)' : 'rgba(6,66,96,.13)', x - hw * 0.6, y, hw * 1.2, 2); } }
     }
     /* the waves: rows of short lines that come nearer and grow */
@@ -235,7 +235,7 @@
   }
   /* a patch of wind on the water, from the far end to the near one */
   function gust(o, K, P, q, n, V) {
-    var F = q[2], calm = F < 0.2, a = q[0], b = q[0] + q[1], step = V.lite ? 3 : 2, y0 = Math.round(V.ZY(Math.max(0.3, V.ZD(b)))), y1 = Math.min(V.bot, V.ZY(Math.max(0.3, V.ZD(a)))), y, z, big = F > 1.2, half = big || calm ? 900 : 210 + (n * 37) % 60, X0 = big || calm ? 0 : ((n * 53) % 90 - 45);
+    var F = q[2], calm = F < 0.2, a = q[0], b = q[0] + q[1], step = V.lite ? 3 : 2, y0 = Math.round(V.ZY(Math.max(0.3, V.ZD(b)))), y1 = Math.min(V.bot, V.ZY(Math.max(0.12, V.ZD(a)))), y, z, big = F > 1.2, half = big || calm ? 900 : 210 + (n * 37) % 60, X0 = big || calm ? 0 : ((n * 53) % 90 - 45);
     for (y = y0; y < y1; y += step) { z = V.HC / (y + 1 - V.hz); var d = (z - 1) * DZ + o.dist, e = Math.min(d - a, b - d); if (e <= 0) continue; var w = half * Math.sqrt(soft(e / 60)) * (0.92 + 0.08 * Math.sin(d / 9 + n)) / z, x = V.SX(X0, z, a); if (x + w < 0 || x - w > V.W) continue; P.R(calm ? 'rgba(206,248,240,.30)' : 'rgba(8,46,104,' + (big ? 0.42 : 0.2 + F * 0.16) + ')', x - w, y, w * 2, step); if (!calm) P.R('rgba(8,40,96,.16)', x - w * 0.72, y, w * 1.44, step); }
     var tex = calm ? 26 : V.lite ? 13 : 7, k; for (k = Math.ceil(Math.max(a, o.dist - 50) / tex); k * tex < Math.min(b, o.dist + (V.lite ? 420 : 760)); k++) {
       z = V.ZD(k * tex); if (z < 0.36) continue; y = V.ZY(z); if (y > V.bot) continue; var m = calm ? 2 : z > 3 ? 4 : 7, j; e = Math.min(k * tex - a, b - k * tex); w = half * Math.sqrt(soft(e / 60)); if (big || calm) w = Math.min(w, V.W * 0.6 * z);
@@ -501,7 +501,8 @@
      One boat always waits within a shout, so the last leg is never sailed alone; keep: how far ahead of him each one lies in the calm; lo..hi: how far the last leg lets them go */
   function keep(o, easy, hard) {
     o.kept = true; var share = easy ? 0.2 : hard ? 0.8 : 0.6, best = null; o.r.forEach(function (r, i) { var g = r.d - o.dist; r.was = g; r.keep = clamp(g * share, -150, hard ? 230 : 170) + [6, -2, 10, 0][i]; if (!best || Math.abs(r.keep) < Math.abs(best.keep)) best = r; });
-    best.keep = clamp(best.keep, -70, 46); o.r.forEach(function (r, i) { r.lo = Math.min(-34 - i * 9, r.keep); r.lo2 = r === best ? -26 : r.i === 1 ? -44 : r.lo; r.hi = Math.max(70 - i * 12, r.keep + 14); });
+    best.keep = clamp(best.keep, -70, o.r.every(function (r) { return r.was < 0; }) ? -46 : 46);   /* (who leads into the calm leads out of it, by a boat's length at least) */
+    o.r.forEach(function (r, i) { r.lo = Math.min(-34 - i * 9, r.keep); r.lo2 = r === best ? -26 : r.i === 1 ? -44 : r.lo; r.hi = Math.max(70 - i * 12, r.keep + 14); });
   }
   function others(o, K, easy, hard) {
     var lane = [96, -104, 176, -184], w = clamp(K.W / 480, 0.9, 1.15), gone = o.st === 'go' || o.st === 'fin', way = clamp((o.dist - CALM[1] - 60) / (FIN - CALM[1] - 60), 0, 1);
