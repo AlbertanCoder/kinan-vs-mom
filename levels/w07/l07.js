@@ -14,8 +14,8 @@
      holes in its floor 3/3; the ramp down and the checkpoint); act 2
      twists it (a pad right after a gap, up and over the lightning coil;
      THE DOME: a pad over a wall, a gap, a pad over a taller wall; the
-     planetarium 4/4); act 3 tests it (the body works 5/5, a pad to the
-     top of the dome and a long landing runway, the exit corridor 5/4/5).
+     planetarium 4/4); act 3 tests it (the body works 5 and THE LIGHT
+     BRIDGE, the one real test, 2026-12-25, a pad to the top of the dome and a long landing runway, the exit corridor 5/4/5).
    Acts (thirds): 0-107 teach (the entrance hall, the magnet lab 3, the
      mezzanine 3/3, the ramp, the checkpoint) · 108-215 twist (THE
      LIGHTNING COIL 4/4, the circuit gallery 4/4, THE DOME 4, THE
@@ -81,10 +81,10 @@ KinanLevels.register({
     192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,192,192,192,
     /* S8 189-215 THE PLANETARIUM: a landing runway after the pad, 4-wide gaps c197-200 and c207-210, the low star ceiling (c202-204) */
     192,192,192,192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,null,null,null,null,192,192,192,192,192,
-    /* S9 216-242 the body works: 5-wide gaps c220-224 and c231-235 */
-    192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,
+    /* S9 216-242 the body works: a 5-wide gap c220-224, the red door, then THE LIGHT BRIDGE over a hole c231-245 (2026-12-25), the test */
+    192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,null,null,null,null,null,null,null,null,null,null,null,null,
     /* S10 243-269 THE TOP OF THE DOME: a pad (c249) up the last exhibit (c250-254), then a long landing runway (a running jump off the exhibit or off the hat ledge lands on it with room to spare) */
-    192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
+    null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
     /* S11 270-296 the exit corridor: 5-wide gaps c273-277 and c292-296, a 4-wide gap c283-286 */
     192,192,192,null,null,null,null,null,192,192,192,192,192,null,null,null,null,192,192,192,192,192,null,null,null,null,null,
     /* S12 297-323 reward: the gift shop row, the doors out to the train */
@@ -110,8 +110,8 @@ KinanLevels.register({
       [163, 8], [180, 8],   /* S7 */
       [191, 8], [211, 8],   /* S8 */
       [203, 7, 'gold'],   /* S8 THE PLANETARIUM: the glinting star (hidden) */
-      [227, 8], [239, 8],   /* S9 */
-      [245, 8],   /* S10 */
+      [227, 8],   /* S9 */
+      [260, 8, 'heart'],   /* S10 behind the test and the last exhibit */
       [268, 8], [289, 8],   /* S10, S11 */
       [303, 8, 'heart'], [305, 8], [307, 8, 'cake']   /* S12 the gift row */
     ],
@@ -145,8 +145,8 @@ KinanLevels.register({
     [149, 11, 'robot'], [155, 6, 'umbrellabat'],   /* S6 */
     [177, 6, 'umbrellabat'], [188, 11, 'robot'],   /* S7 */
     [203, 11, 'puddlefrog'], [209, 6, 'umbrellabat'],   /* S8 */
-    [222, 6, 'umbrellabat'], [229, 11, 'robot'], [233, 6, 'crow'],   /* S9 (the robot waits past the red door) */
-    [246, 11, 'robot'], [260, 11, 'puddlefrog'], [266, 6, 'umbrellabat'],   /* S10 */
+    [222, 6, 'umbrellabat'],    /* S9 (behind the red door is the button of THE LIGHT BRIDGE, nobody waits there) */
+    [262, 11, 'puddlefrog'], [266, 6, 'umbrellabat'],   /* S10 */
     [275, 6, 'crow'], [280, 11, 'robot'], [285, 6, 'umbrellabat'], [294, 6, 'crow'],   /* S11 */
     [312, 11, 'robot']   /* S12 */
   ],
@@ -166,7 +166,7 @@ KinanLevels.register({
     [182, 9], [182, 7], [182, 5], [183, 3], [184, 3], [185, 3], [186, 7], [187, 7], [188, 11], [189, 11], [190, 11], [192, 11], [193, 11], [194, 11], [195, 11],
     [196, 10], [197, 9], [198, 8], [199, 8], [200, 9], [201, 10], [202, 11], [203, 10], [203, 9], [204, 11], [205, 11], [206, 10], [207, 9], [208, 8],
     [209, 8], [210, 9], [211, 10], [212, 11], [213, 11], [214, 11], [215, 11], [216, 11], [217, 11], [218, 11], [219, 10], [220, 9], [221, 8], [222, 7], [223, 8],
-    [224, 9], [225, 10], [226, 11], [228, 11], [229, 11], [230, 10], [231, 9], [232, 8], [233, 7], [234, 8], [235, 9], [236, 10], [237, 11], [238, 11],
+    [224, 9], [225, 10], [226, 11], [228, 11], [229, 11], [232, 11], [234, 11], [236, 11], [238, 11],
     [240, 11], [241, 11], [242, 11], [243, 11], [244, 11], [246, 11], [247, 11], [248, 11], [249, 9], [249, 7], [249, 5], [250, 3], [251, 3], [252, 3],
     [253, 3], [254, 3], [255, 1], [256, 0], [257, 0], [255, 7], [256, 7], [257, 11], [259, 11], [261, 11], [262, 11], [263, 11], [264, 11],
     [265, 11], [266, 11], [267, 11], [269, 11], [270, 11], [271, 11], [272, 10], [273, 9], [274, 8], [275, 7], [276, 8], [277, 9], [278, 10], [279, 11],
@@ -174,6 +174,11 @@ KinanLevels.register({
     [296, 9], [297, 11], [298, 11], [299, 11], [300, 11], [303, 7], [305, 7], [307, 7], [310, 11], [314, 11], [316, 11], [318, 11],
     [316, 7], [317, 7], [318, 7]   /* S12 on the magnet lift's shelf */
   ],
+  flags: [[228, 11]],
+  /* THE LIGHT BRIDGE (2026-12-25, "too easy"): the button switches it on. It builds itself piece by piece and goes out behind him piece by piece: he walks with the light, not before it, and hops over the spark that comes back */
+  trial: { art: 'light', at: [228, 247], hole: [231, 245], say: '⚡ Step on the button: a bridge of light! <b>Wait for each piece</b>, and hop the spark.',
+    pads: [0, 1, 2, 3].map((i) => ({ w: 3.6, per: 470, trig: 'group', grp: 'power', late: i * 58, k: [[0, 231.1 + i * 3.75, 12, 0], [26, 231.1 + i * 3.75, 12], [176, 231.1 + i * 3.75, 12], [177, 231.1 + i * 3.75, 12, 0]] })),
+    things: [{ w: 0.9, h: 0.9, per: 470, trig: 'group', grp: 'power', k: [[0, 245, 11.1, 0], [170, 245, 11.1, 0], [171, 245, 11.1], [290, 231, 11.1], [291, 231, 11.1, 0]] }] },
   secrets: [
     { kind: 'visible', col: 136, row: 2, prize: 'heart+candles' },   /* THE PLASMA BALL: from the coil top, jump out to the ledge */
     { kind: 'hidden', col: 203, row: 7, prize: 'GOLDEN CANDLE', glint240: true },   /* THE PLANETARIUM: the glinting star in the low ceiling */

@@ -28740,6 +28740,22 @@ TR_ART.planks = {
     trBox(s ? '#d89858' : '#b87850', x, y, w, 8, s ? '#ffe0b0' : '#e8b888', '#6a3e34'); for (let k = 8; k < w - 3; k += 10) trR('#6a3e34', x + k, y + 1, 1, 7); for (const a of [2, w - 4]) trR(TR_OUT, x + a, y + 3, 2, 2); if (s) { trR('#ff8a6a', x + w / 2 - 6, y + 3, 12, 2); } else { trR(TR_OUT, x + w / 2 - 1, y + 4, 4, 1); trR(TR_OUT, x + w / 2 + 2, y + 5, 3, 1); }
   }
 };
+/* 7-7 THE LIGHT BRIDGE: a button in the floor starts it, four pieces of light, one after the other; a spark runs back over them */
+TR_ART.light = {
+  BX: 229.3, moves: [[0, 6], [0, 20], [2, 5], [2, 10], [2, 18], [1, 6], [1, 14], [2, 9, 99], [2, 16, 99], [2, 30, 99], [0, 16, 0], [0, 30, 0]],
+  tick(q) { const g = q.grp.power || (q.grp.power = { u: -1 }), b = (this.BX + q.base) * T; if (g.u < 0 && P.onGround && !P.rideM && P.x + P.w > b && P.x < b + 20) { g.u = 0; g.f = q.f; if (!q.sim) SFX.power(); } if (!q.sim && g.u >= 0) for (const m of q.pads) { const k = g.u - (m.tr.late || 0); if (k >= 26 && k - q.dt < 26) AudioSys.tone(420 + q.pads.indexOf(m) * 110, 0.12, { type: 'triangle', vol: 0.05 }); } },
+  ghost: true,
+  mid(q, cx) {
+    const x0 = trX(q, 231) - cx, x1 = trX(q, 246) - cx, g = q.grp.power, on = g && g.u >= 0, b = trX(q, this.BX) - cx, d = on ? 1 : 0;
+    for (const [x, s] of [[x0 - 8, 1], [x1, -1]]) { trBox('#3f58c0', x, 178, 8, 40, '#8aa8ff', '#1c2464'); for (let k = 0; k < 4; k++) trR(on && (frame >> 2) % 4 === k ? '#ffffff' : '#60e8ff', x + (s > 0 ? 5 : 1), 184 + k * 8, 2, 5); glowDisc(x + 4, 194, 14, 'rgba(96,232,255,.6)', on ? 0.8 : 0.35); }
+    trBox('#2a3060', b - 2, 190, 24, 4, '#8a98d8', '#14183c'); trBox(on ? '#50e088' : '#ff5a5a', b + 1, 187 + d * 2, 18, 4 - d * 2, on ? '#c8ffd8' : '#ffc0b0'); if (!on) { const Y = 168 + Math.round(Math.sin(frame / 8) * 2); trR(TR_OUT, b + 6, Y - 1, 8, 12); trR('#ffe060', b + 8, Y, 4, 6); trR('#ffe060', b + 7, Y + 6, 6, 1); trR('#ffe060', b + 8, Y + 7, 4, 1); trR('#ffe060', b + 9, Y + 8, 2, 1); }
+  },
+  pad(m, x, y, q) {
+    const w = m.w, c = x + w / 2, u = m.u; if (m.off) { ctx.globalAlpha = 0.25; for (let k = 0; k < w - 2; k += 8) trR('#8aa8ff', x + k, y, 4, 1); if (u > 4 && u < 26) { ctx.globalAlpha = 0.7; const f = u / 26 * w / 2; trR('#c8f8ff', c - f, y, f * 2, 2); } ctx.globalAlpha = 1; return; }
+    const low = u > 140 && Math.floor(u / 5) % 2; ctx.globalAlpha = low ? 0.4 : 1; trR(TR_OUT, x - 1, y - 1, w + 2, 8); trR('#38b8f0', x, y, w, 6); trR('#e8ffff', x, y, w, 2); trR('#1c70c8', x, y + 5, w, 1); for (let k = (frame >> 1) % 10; k < w - 3; k += 10) trR('#a8f4ff', x + k, y + 3, 4, 1); ctx.globalAlpha = low ? 0.15 : 0.3; trR('#60e8ff', x + 2, y + 7, w - 4, 6); ctx.globalAlpha = 1; glowDisc(c, y + 3, w * 0.55, 'rgba(96,232,255,.5)', low ? 0.25 : 0.55);
+  },
+  thing(m, x, y) { const c = x + m.w / 2, Y = y + 8; glowDisc(c, Y, 18, 'rgba(255,240,120,.9)', 0.9); trDisc('#ffb03c', c, Y, 6); trDisc('#fff6b0', c, Y, 4); trDisc('#ffffff', c, Y, 2); for (let k = 0; k < 5; k++) { const a = frame * 0.5 + k * 1.257, r = 7 + (frame + k * 3) % 4; trLine('#fff6b0', c + Math.cos(a) * 4, Y + Math.sin(a) * 4, c + Math.cos(a + 0.3) * r, Y + Math.sin(a + 0.3) * r, 1); } }
+};
 /* ===== TOYS OF CHRISTMAS WORLD 4 =====
    (2026-12-23, an outside check: "the ideas are far better than the running and jumping between them") One toy to a level,
    used three times: easy, then with something at stake, then with a thought in it. Level data: toys4: [[kind, col, row, {...}]]:
