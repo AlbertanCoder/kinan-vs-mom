@@ -25764,15 +25764,23 @@ function drawVaderScout() {
   for (const r of targets) ctx.strokeRect(r.x, r.y, r.w, r.h);
   ctx.restore();
 }
+/* a checkpoint's flag: its pole stands on the floor under it (it used to hang in the air, two blocks up). The floor is looked up once per flag and level */
+function cpFloor(tx, ty) {
+  const G = L.cpY || (L.cpY = {}), key = tx + ',' + ty; if (G[key] !== undefined) return G[key];
+  const x = tx * T + 4; let y = (ty + 1) * T;
+  for (let r = ty - 1; r < Math.min(ROWS, ty + 5); r++) { const t = tileAt(tx, r); if (isSlope(t)) { y = Math.round(slopeSurfaceY(tx, r, x)); break; } if (solid(tx, r) || t === 7) { y = r * T; break; } }
+  return (G[key] = y);
+}
 function cpFlag(tx, ty, on) {
-  const sx = tx * T - Math.round(camX) + 3;
-  const sy = (ty - 1) * T - 15;
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(sx + 1, sy, 2, 17);
-  ctx.fillStyle = '#c9c9cf'; ctx.fillRect(sx, sy, 1, 17);
-  const wv = Math.round(Math.sin(frame / 8) * 1.5);
-  ctx.fillStyle = on ? '#44c55a' : '#e8364b';
-  ctx.beginPath(); ctx.moveTo(sx + 1, sy + 1); ctx.lineTo(sx + 12 + wv, sy + 3); ctx.lineTo(sx + 1, sy + 8); ctx.fill();
-  if (on) { ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(sx + 3, sy + 3, 2, 2); }
+  const sx = tx * T - Math.round(camX) + 3, y = cpFloor(tx, ty), sy = y - 38;
+  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(sx - 3, y - 1, 9, 1);
+  ctx.fillStyle = '#1b1026'; ctx.fillRect(sx - 1, sy, 4, y - sy); ctx.fillRect(sx - 3, y - 3, 8, 3); ctx.fillRect(sx - 1, sy - 3, 4, 3);
+  ctx.fillStyle = '#d9d9e2'; ctx.fillRect(sx, sy, 1, y - sy); ctx.fillStyle = '#9a9aa8'; ctx.fillRect(sx + 1, sy, 1, y - sy); ctx.fillRect(sx - 2, y - 2, 6, 1);
+  ctx.fillStyle = '#f6c445'; ctx.fillRect(sx, sy - 2, 2, 2);
+  const w = (k) => Math.round(Math.sin(frame / 8 - k / 3) * Math.min(1.5, k / 5));
+  for (const [d, c] of [[1, '#1b1026'], [0, on ? '#44c55a' : '#e8364b']]) { ctx.fillStyle = c; for (let k = 0; k < 13 + d; k++) { const h = 9 - Math.abs(k > 9 ? k - 9 : 0) * 2; if (h > 0 || d) ctx.fillRect(sx + 2 + k, sy + 1 + w(k) - d + (9 - Math.max(1, h) >> 1), 1, Math.max(1, h) + d * 2); } }
+  ctx.fillStyle = 'rgba(255,255,255,.4)'; for (let k = 0; k < 9; k++) ctx.fillRect(sx + 2 + k, sy + 1 + w(k), 1, 1);
+  if (on) { ctx.fillStyle = '#fff'; for (const [k, j] of [[3, 4], [4, 5], [5, 6], [6, 5], [7, 4], [8, 3]]) ctx.fillRect(sx + 2 + k, sy + j - 1 + w(k), 1, 1); }   /* a tick on the green one */
 }
 function drawProps(th) {
   for (const pc of pieces) if (!hasGold(L.i, pc.j)) drawPiece(Math.round(pc.x - camX), pc.y, frame + pc.j * 30);
