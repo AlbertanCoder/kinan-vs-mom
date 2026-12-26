@@ -20,7 +20,7 @@
      high in the cedars 3/3/2, the rim trail dip) · 99-197 twist (the checkpoint,
      THE BIG BRIDGE 4/4/3 and THE MISSING PLANKS, the far platform, the
      twin bridge 4/4) · 198-296 test (down to the canyon wall 5, ALONG
-     THE CANYON WALL 3/3/3, the last bridge 5, THE TALLEST FIR, the totems).
+     THE CANYON WALL 3/3/3, THE LAST PLANKS (the one real test), THE TALLEST FIR, the totems).
    Signature set-piece: THE BIG BRIDGE (S5-S6): one long sag, two
      screens wide, with planks missing on the way down, at the very
      bottom and on the climb back up.
@@ -56,10 +56,10 @@ KinanLevels.register({
      other (rope handrails swing with it; never off an edge), and the planks that came loose hang in the holes on
      their ropes, bobbing and swinging in a slow, steady rhythm (2.5 s): solid, they carry Kinan, a stepping stone
      for a kid who times it. Teach: the first bridge only sways · twist: THE BIG BRIDGE's first and last holes and the
-     twin bridge's holes each have a bobbing plank (THE MISSING PLANKS hole stays open: the ledge secret) · test: one
-     plank in the last bridge's 5-wide hole. */
+     twin bridge's holes each have a bobbing plank (THE MISSING PLANKS hole stays open: the ledge secret) · test: the
+     last bridge has come apart (THE LAST PLANKS, 2026-12-25, see `trial`). */
   sway: [[27, 48], [108, 142], [162, 188], [243, 259]],
-  planks: [[115, 9, 2, 5, 150, 0, 3], [140, 9, 2, 5, 150, 75, 3], [171, 10, 2, 5, 150, 0, 3], [178, 10, 2, 5, 150, 75, 3], [249, 10, 2, 6, 150, 40, 4]],
+  planks: [[115, 9, 2, 5, 150, 0, 3], [140, 9, 2, 5, 150, 75, 3], [171, 10, 2, 5, 150, 0, 3], [178, 10, 2, 5, 150, 75, 3]],
   heights: [
     /* S1 0-26 the park entrance: up the trail (c8-11), a 2-wide gap c14-15, up to the canyon rim (c18-21) */
     192,192,192,192,192,192,192,192,184,176,168,160,160,160,null,null,160,160,152,144,136,128,128,128,128,128,128,
@@ -78,9 +78,9 @@ KinanLevels.register({
     /* S8 189-215 down toward the cliff (c193-196), a 5-wide gap c200-204 */
     128,128,128,128,136,144,152,160,160,160,160,null,null,null,null,null,160,160,160,160,160,160,160,160,160,160,160,
     /* S9 216-242 ALONG THE CANYON WALL under THE GRANITE OVERHANG (c218-238): 3-wide gaps c220-222, c227-229, c234-236 */
-    160,160,160,160,null,null,null,160,160,160,160,null,null,null,160,160,160,160,null,null,null,160,160,160,160,160,160,
-    /* S10 243-269 the last bridge: a 5-wide hole c247-251, up (c256-259) · THE TALLEST FIR and its springboard */
-    160,160,160,160,null,null,null,null,null,160,160,160,160,152,144,136,128,128,128,128,128,128,128,128,128,128,128,
+    160,160,160,160,null,null,null,160,160,160,160,null,null,null,160,160,160,160,null,null,null,160,160,160,160,160,null,
+    /* S10 243-269 the last bridge: THE LAST PLANKS over a hole c242-258 (2026-12-25), the test · THE TALLEST FIR and its springboard */
+    null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,128,128,128,128,128,128,128,128,128,128,128,
     /* S11 270-296 reward: the totem poles, the gift row, the gondola road */
     128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128
   ],
@@ -99,7 +99,7 @@ KinanLevels.register({
       [186, 4],   /* S7 */
       [208, 6],   /* S8 */
       [224, 4, 'gold'],   /* S9 THE GRANITE OVERHANG: the glinting stone (hidden) */
-      [244, 6],   /* S10 */
+      [271, 4],   /* S10 behind the test */
       [276, 4, 'heart'], [278, 4], [280, 4, 'cake']   /* S11 the gift row */
     ],
     brick: [
@@ -127,8 +127,8 @@ KinanLevels.register({
     [148, 7, 'squirrel'], [155, 7, 'raccoon'],   /* S6 */
     [175, 9, 'puddlefrog'], [178, 5, 'crow'],   /* S7 */
     [202, 5, 'umbrellabat'], [210, 9, 'squirrel'],   /* S8 */
-    [221, 7, 'umbrellabat'], [232, 9, 'raccoon'], [239, 9, 'squirrel'],   /* S9 */
-    [249, 5, 'umbrellabat'], [254, 9, 'raccoon'], [268, 7, 'raccoon'],   /* S10 */
+    [221, 7, 'umbrellabat'], [232, 9, 'raccoon'],   /* S9 */
+    [273, 7, 'raccoon'],   /* S10 (nobody waits where he comes off the bridge) */
     [284, 7, 'raccoon']   /* S11 */
   ],
   candles: [
@@ -147,10 +147,15 @@ KinanLevels.register({
     [194, 8], [195, 8], [196, 9], [197, 9], [198, 9], [199, 8], [200, 7], [201, 6], [202, 6], [203, 6], [204, 7], [205, 8], [206, 9], [211, 9],
     [212, 9], [214, 9], [215, 9], [216, 9], [217, 9], [218, 9], [219, 8], [220, 7], [221, 7], [222, 7], [223, 8], [224, 7], [224, 6], [225, 9],
     [226, 8], [227, 7], [228, 7], [229, 7], [230, 8], [231, 9], [233, 8], [234, 7], [235, 7], [236, 7], [237, 8], [238, 9], [240, 9], [241, 9],
-    [242, 9], [243, 9], [245, 9], [246, 8], [247, 7], [248, 6], [250, 6], [251, 7], [252, 8], [253, 9], [255, 9], [256, 8], [257, 8], [258, 7],
+    [243, 8], [245, 8], [247, 8], [251, 6], [254, 6], [257, 5],
     [259, 7], [260, 7], [261, 7], [262, 7], [263, 7], [264, 5], [264, 3], [265, 1], [266, 1], [269, 7], [270, 7], [271, 7], [272, 7], [273, 7],
     [276, 3], [278, 3], [280, 3], [282, 7], [286, 7], [288, 7], [290, 7]
   ],
+  flags: [[237, 9]],
+  /* THE LAST PLANKS (2026-12-25, "too easy"): each plank falls a moment after he steps on it, so he cannot wait there; and the big one swings on long ropes.
+     Look from the bank, and go so that it comes when the last plank falls */
+  trial: { art: 'planks', at: [238, 260], hole: [242, 258], say: '🪵 These planks fall! <b>Watch the swinging one first</b>, then run.',
+    pads: [242.1, 244.3, 246.5].map((c) => ({ w: 2, per: 260, trig: 'step', k: [[0, c, 10], [26, c, 10], [58, c, 16], [59, c, 16, 0], [236, c, 10, 0], [237, c, 10]] })).concat([{ w: 3, per: 236, ph: 80, swing: [253.8, -4, 14, 14] }]) },
   secrets: [
     { kind: 'visible', col: 126, row: 13, prize: 'heart+candles' },   /* THE MISSING PLANKS: drop through the hole onto the ledge, jump back up */
     { kind: 'hidden', col: 224, row: 4, prize: 'GOLDEN CANDLE', glint240: true },   /* THE GRANITE OVERHANG: the glinting stone over the canyon wall ledges */
