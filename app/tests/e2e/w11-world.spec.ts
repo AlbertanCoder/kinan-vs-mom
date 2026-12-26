@@ -513,7 +513,7 @@ test.describe('World 11 · on the map, and the ending', () => {
       'Bronco', 'Robo-Rex', 'Drizzle', 'the Raccoon King', 'Brick-Rex', 'the Alpha T-Rex']) expect(info.credits, who).toContain(who);
     expect(info.credits.join(' ')).toContain("Made for Kinan's 11th birthday by Big Bro Shad");
     /* the card's words: where the story goes next */
-    expect(info.card).toBe('SEASON 2: AROUND THE WORLD · World 13: Japan · then Mexico and France');
+    expect(info.card).toBe('SEASON 2: AROUND THE WORLD · World 12: The Bahamas · then Japan, Mexico and France');
     /* after it: the name, Glitchy on the team, and no sign past the castle (Season 2 is released) */
     expect(info).toMatchObject({ name: 'Kinan vs. Worlds', label: 'KINAN vs. WORLDS', worldsName: true, glitchyTeam: true, endingSeen: true, menuBtn: true });
     expect(info.title.startsWith('Kinan vs. Worlds')).toBe(true);

@@ -176,13 +176,13 @@ test.describe('World 12 sneak peek · the game', () => {
 });
 
 test.describe('World 12 sneak peek · the World 11 ending', () => {
-  test('TO BE CONTINUED is followed by the Season 2 card (World 13: Japan), which appears once the words have typed out; the sneak-peek card is gone', async ({ page }) => {
+  test('TO BE CONTINUED is followed by the Season 2 card (World 12: The Bahamas), which appears once the words have typed out; the sneak-peek card is gone', async ({ page }) => {
     test.setTimeout(150_000);
     const errors = watchErrors(page);
     await page.goto(DEV_URL + '&cuts=0');   /* the drawn ending (the original look); the film of the new look says the same card, S2_END_CARD */
     await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
     const info = await page.evaluate(() => (window as unknown as Win).__k11!.ending());
-    expect(info.card).toBe('SEASON 2: AROUND THE WORLD · World 13: Japan · then Mexico and France');
+    expect(info.card).toBe('SEASON 2: AROUND THE WORLD · World 12: The Bahamas · then Japan, Mexico and France');
     /* the card's pixels: bright text where the card goes (under TO BE CONTINUED), dark before it appears */
     const bright = () => page.evaluate(() => { const d = (document.getElementById('cutCv') as HTMLCanvasElement).getContext('2d')!.getImageData(100, 148, 232, 48).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 150 || d[i + 1] > 150) n++; return n; });
     await page.evaluate(() => { const k = (window as unknown as Win).__k11!; k.cutSpeed(12); k.endingPlay(); });
