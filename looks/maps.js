@@ -286,6 +286,8 @@
     if (window.KV_MAPCHECK) check(w, D, W, H);
     /* bulbs that stand behind something stay dark */
     const hid = ([a, b]) => { const i = (b * W + a) * 4 + 3; return a < 0 || b < 0 || a >= W || b >= H || D[i] > 0; }; for (const q of bulbs || []) q.pts = q.hide ? q.pts : q.pts.map((p) => (hid(p) ? null : p));
+    /* the surf runs under whatever stands there: bridges, piers, boats */
+    for (const c of surf || []) { const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-out'; g.drawImage(sheet.canvas, 0, 0); g.globalCompositeOperation = 'source-over'; for (const [a, b, c1, d] of w.bridgeBoxes || []) g.clearRect(a, b, c1 - a + 1, d - b + 1); }
     w.kv = { surf, bulbs, W, H }; surf = bulbs = null; sheet = null; w.paper = null; traffic(w);
   }
   function over(w, c, name) { const old = !NEW.has(name) && !/^m\d*_/.test(name), W = c.width, H = c.height, G = c.getContext('2d'), I = G.getImageData(0, 0, W, H), D = I.data; const t = {}; if (old) for (let i = 0; i < D.length; i += 4) { if (D[i + 3] < 200) continue; const k = D[i] << 16 | D[i + 1] << 8 | D[i + 2], q = t[k] || (t[k] = rgb(tone('#' + k.toString(16).padStart(6, '0')))); D[i] = q[0]; D[i + 1] = q[1]; D[i + 2] = q[2]; } windows(D, W, H, () => {}); G.putImageData(I, 0, 0); }
