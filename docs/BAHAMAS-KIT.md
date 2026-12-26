@@ -116,6 +116,11 @@ One unit test stays red until the voices are recorded (`xmas-voices`: it lists e
 - A picture with letters-like light spots, hard bands or a dark strip under the level is a bug. Look at it at phone size (`phone` and `small`), in both looks, and `upright`.
 - A picture is cut off at its box: give `m` room for leaves and masts. `A.isle` is half under the line y: paint water over it, or use the plain scene's own islands.
 - Decks and things over the water need `float` or a post: nothing hangs in the air.
+- A platform you draw yourself needs both `look: 'none'` and `own: true`, or the plain planks lie under your picture.
+- Sand that goes down under a platform: he walks in under it, for he is "on the ground" all the way. `walkOn: true` on the pad catches him (12-3's pig bridge; try it running, tapping, creeping and stopping, from both sides). Two platforms side by side that bob: whoever steps from the low one to the high one falls through. One steady pad for all of it.
+- `K.push` counts only in a toy's `pre()`: in `tick()` he has moved already.
+- A painted wall higher than two screens is painted a strip at a time (`SEA.part`), and what comes next while there is time (`SEA.thingAhead`): painted all at once it stops the game for a moment on a slow phone.
+- The three files in `sea/` stand before `levels/registry.js` in index.html: a level file asks for `KV_SEA` while it is read. On a second visit the browser has every file at once.
 - `sea-shot` puts him in place; toys that count his way (chair, turtle) start late then. Use `sea-run` with pictures for those.
 
 ## Care (from docs/BAHAMAS.md, binding)
