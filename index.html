@@ -44787,7 +44787,7 @@ function smashSpot(x, y, r) { if (!reduced) part(x, y, { g: 0, life: 9, max: 9, 
 /* a hit lands: damage (the more you have, the further you fly; heavy fighters fly less), unless the hard hat or a
    shield takes it. The meter fills for both: more for hitting than for being hit. */
 function smashHit(o, by, dmg, kx, ky, txt, opt) {
-  if (by && o.cpu && smash) cpuLearn(o, by, txt, dmg);
+  if (by && o.cpu && smash) cpuLearn(o, by, txt, dmg, !!(opt && opt.unblockable) && txt !== 'BIG HUG!');
   if (o.inv > 0 || o.ko > 0 || o.out) return;
   if (by && !rivals(by, o)) return;   /* no hurting your own team */
   if (sentBack(o, by, dmg, opt)) return;
@@ -44810,10 +44810,10 @@ function smashHit(o, by, dmg, kx, ky, txt, opt) {
     return;
   }
   if (by && by.cpu && !o.cpu) {   /* a computer hits a person: softer, and then nobody goes for him for a moment (CPU_LEVEL) */
-    const lv = CPU_LEVEL[smash.level] || CPU_LEVEL.medium; dmg = Math.max(1, Math.round(dmg * lv.soft)); kx *= 0.4 + lv.soft * 0.6; ky *= 0.4 + lv.soft * 0.6; if (lv.ease) { o.easeT = smash.t + lv.ease; if (by.ai) by.ai.until = 0; }
+    const lv = cpuLv(o); dmg = Math.max(1, Math.round(dmg * lv.soft)); kx *= 0.4 + lv.soft * 0.6; ky *= 0.4 + lv.soft * 0.6; if (lv.ease) { o.easeT = smash.t + lv.ease; if (by.ai) by.ai.until = 0; }
   }
   if (by && o.cpu && dmg > 5 && o.ai && o.ai.mem && o.ai.mem.n > 1) {   /* the same thing again: he braces himself, and it does less each time (Medium at most a good third, Hard half, Easy never). Something else in between and it is as strong as ever */
-    const lv = CPU_LEVEL[smash.level] || CPU_LEVEL.medium, b = lv.learn < 0.3 ? 1 : 1 - lv.learn * (dmg > 11 ? 0.8 : 0.5) * knownWell(o.ai.mem.n); dmg = Math.max(1, Math.round(dmg * b)); kx *= b; ky *= b;
+    const lv = by.cpu ? CPU_LEVEL[smash.level] || CPU_LEVEL.medium : cpuLv(by), b = lv.learn < 0.3 ? 1 : 1 - lv.learn * (dmg > 11 ? 0.8 : 0.5) * knownWell(o.ai.mem.n); dmg = Math.max(1, Math.round(dmg * b)); kx *= b; ky *= b;
   }
   o.dmg = Math.min(999, o.dmg + dmg);
   if (o.move && dmg < 9 && moveOf(o, o.move.id).tough && o.move.t < 22 && !(opt && opt.unblockable)) {   /* Dad's belly bump: a small hit counts, but he comes on */
@@ -45023,6 +45023,22 @@ const CPU_LEVEL = {
   medium: { ease: 34, soft: 0.84, shy: 40, lose: 0, think: 12, dry: 210, aggro: 0.57, block: 0.45, combo: 0.45, smash: 0.42, special: 0.06, recover: 0.9, miss: 0.13, react: 20, wait: 0.2, punish: 0.35, edge: 0.3, hop: 0.05, roll: 0.15, wary: 0.12, learn: 0.7 },
   hard: { ease: 0, soft: 1, shy: 40, lose: 0, think: 7, dry: 150, aggro: 0.8, block: 0.85, combo: 0.85, smash: 0.8, special: 0.09, recover: 1, miss: 0.1, react: 14, wait: 0, punish: 0.95, edge: 0.85, hop: 0.12, roll: 0.5, wary: 0.6, learn: 0.95 }
 };
+/* MEDIUM IS KIND TO WHOEVER MIXES (2026-12-26): a child who tries this and that won 6 fights of 72 on Medium and 62 on Easy, and any kinder Medium was won by whoever pressed one button for ever.
+   So Medium has three faces (oneTrick): this one for a person who tries this and that; the plain one for somebody who only ever uses the attack button; and Hard's for one and the same hit again and again */
+const CPU_KIND = Object.assign({}, CPU_LEVEL.medium, { ease: 90, soft: 0.68, aggro: 0.42, miss: 0.25, smash: 0.25, combo: 0.3, think: 16, react: 24 });
+const cpuLv = (h) => {
+  const S = smash; if (S.level && S.level !== 'medium') return CPU_LEVEL[S.level] || CPU_LEVEL.medium;
+  const ppl = h ? [h] : S.fighters.filter((q) => !q.cpu && !q.out); return ppl.length ? [CPU_KIND, CPU_LEVEL.medium, CPU_LEVEL.hard][Math.min(...ppl.map((q) => q.trick | 0))] : CPU_LEVEL.medium;
+};
+function oneTrick(by, id) {
+  const S = smash, D = by.did || (by.did = []), again = by.didId === id && S.t - by.didT <= 26 && S.t >= by.didT; by.didId = id; by.didT = S.t; if (again) return;   /* (a combo counts once) */
+  D.push(id); if (D.length > 9) D.shift();
+  const n = (l) => { const q = D.slice(-l); return q.length < l ? 0 : Math.max(...q.map((a) => q.filter((b) => b === a).length)); }, was = by.trick | 0;
+  /* 2: five times the same, five of six, or only two different ones in nine; good again as soon as half of them are something else. 1: six hits with the attack button (or his feet) and nothing else */
+  by.trick = n(5) > 4 || n(6) > (was > 1 ? 3 : 4) || D.length > 8 && new Set(D).size < 3 ? 2 : D.length > 5 && D.slice(-6).every((q) => /^(jab|dash|nair|fair|fsmash|BONK)$/.test(q)) ? 1 : 0;
+  /* and he is told, once in a fight: that is how one learns that the others are learning */
+  if (by.trick && !by.trickSaid && (!S.level || S.level === 'medium') && by.input === input) { by.trickSaid = true; toast('💡 <b>They see that coming by now!</b> Mix it up: ' + (el.pad.hidden ? '<b>X</b>, or hold <b>↑</b> or <b>↓</b> with it.' : '<b>✨</b>, or hold <b>▲</b> or <b>▼</b> with it.'), 3400); }
+}
 /* THE WAY TO HIM (2026-12-25, the review: over a person who stood still the computer paced to and fro on the shelf and never came down, 25 seconds and more in 9 of 44 fights on Hard).
    Everything one can stand on is a plate: its row, its first and last column, and where one gets from there: off one of its ends, or with a jump. The computer looks for the shortest
    way from his plate to his rival's, takes its first step and keeps to it until he has landed somewhere else */
@@ -45070,8 +45086,9 @@ function cpuWay(f, t, A) {
 }
 /* WHAT HIT HIM (2026-12-26, the second review: whoever only pressed the punch, again and again, won 23 of 24 on Medium): he remembers the last five attacks that hit him (a combo counts once) and how often the last one was among them */
 const knownWell = (n) => [0, 0, 0.45, 0.75, 1, 1][Math.min(5, n)];   /* (whoever mixes his attacks a little hardly notices it: a child who punches a lot but not only that wins as often as before) */
-function cpuLearn(f, by, txt, dmg) {
+function cpuLearn(f, by, txt, dmg, sup) {
   const A = f.ai || (f.ai = { tgt: -1, until: 0, dir: 0, hold: 0, next: 0, plan: '' }), M = A.mem || (A.mem = { k: '', n: 0, t: -999, who: -1, l: [] }), id = by.move && moveOf(by, by.move.id).txt === txt ? by.move.id.replace(/^jab.$/, 'jab') : txt || '', t = smash.t;
+  if (!by.cpu && !sup) oneTrick(by, id);   /* (a Super comes to everybody by itself: it is no trick of his) */
   const k = by.slot + id; if (t < M.t || t - M.t > 900) M.l = []; if (dmg < 5 && M.l.length && M.l[M.l.length - 1] !== k && (M.odd = (M.odd | 0) + 1) < 3) return; M.odd = 0;   /* (a single tap on the way to the big one is not a new attack) */
   if (M.k !== id || M.who !== by.slot || t - M.t > 26) { M.l.push(k); if (M.l.length > 5) M.l.shift(); }
   M.k = id; M.who = by.slot; M.t = t; M.n = M.l.filter((q) => q === k).length;
@@ -45095,7 +45112,7 @@ function cpuKnows(f, A, lv) {
 }
 function cpuThink(f) {
   if (f.out || f.ko > 0 || f.away) return;
-  const inp = f.input, S = smash, lv = CPU_LEVEL[S.level] || CPU_LEVEL.medium, c = SMASH_CHARS[f.who];
+  const inp = f.input, S = smash, lv = cpuLv(), c = SMASH_CHARS[f.who];
   const A = f.ai || (f.ai = { tgt: -1, until: 0, dir: 0, hold: 0, next: 0, plan: '' });
   inp.jump = false; inp.up = false; inp.down = false;
   const rivalsLeft = S.fighters.filter((o) => rivals(f, o) && !o.out && o.ko === 0 && o.x > -999);
@@ -45931,6 +45948,8 @@ function smashEye(cam) {
   } else { z = cam.z; left = cam.left; top = cam.top; }   /* knocked out: he watches the whole stage until he is back */
   const k = cut ? 1 : 1 - Math.exp(-dt / 190);
   S.eye = E && k < 1 ? { left: E.left + (left - E.left) * k, top: E.top + (top - E.top) * k, z: tall ? z : E.z + (z - E.z) * k } : { left: left, top: top, z: z }; S.eye.now = now; S.eye.t = S.t;
+  /* and however fast he jumps or falls, he is in it: under the bars and above the lower edge (2026-12-26: a leap up the brick tower was quicker than the picture) */
+  if (!gone) { const V = S.eye; V.top = Math.min(Math.max(V.top, me.y + me.h + 4 - at(0.97) * z / V.z), me.y - 6 + (PY - PT - PB) / V.z); }
   return S.eye;
 }
 function drawSmashNow() {
@@ -51183,7 +51202,7 @@ window.__k11 = window.__k11DevOnly() ? {
     arenas: () => ARENAS.map((a, i) => ({ i: i, name: a.name, layout: a.layout, unlocked: arenaUnlocked(i) })),
     state: () => (smash ? { t: smash.t, state: smash.state, winner: smash.winner, online: smash.online, local2: smash.local2, arena: smash.arena,
       fighters: smash.fighters.map((f) => ({ slot: f.slot, who: f.who, name: f.name, x: Math.round(f.x), y: Math.round(f.y), vx: Math.round(f.vx * 100) / 100, vy: Math.round(f.vy * 100) / 100,
-        dmg: f.dmg, stocks: f.stocks, out: f.out, ko: f.ko, cool: f.cool, act: f.act ? f.act.kind : null, team: f.team, meter: Math.round(f.meter), guard: f.guard, gHP: Math.round(f.gHP), move: f.move ? f.move.id : null, charge: f.charge, cds: Object.assign({}, f.cds), lolly: f.lolly, slip: f.slip, roll: f.roll, upUsed: f.upUsed, cpu: f.cpu, peer: f.peer, onGround: f.onGround, stun: f.stun, kos: f.kos, falls: f.falls, away: f.away ? 1 : 0, mine: f.input === input, look: f.look, rush: f.rush, shield: f.shield, float: f.float, ammo: f.ammo })),
+        dmg: f.dmg, stocks: f.stocks, out: f.out, ko: f.ko, cool: f.cool, act: f.act ? f.act.kind : null, team: f.team, meter: Math.round(f.meter), guard: f.guard, gHP: Math.round(f.gHP), move: f.move ? f.move.id : null, charge: f.charge, cds: Object.assign({}, f.cds), lolly: f.lolly, slip: f.slip, roll: f.roll, upUsed: f.upUsed, cpu: f.cpu, peer: f.peer, onGround: f.onGround, stun: f.stun, kos: f.kos, falls: f.falls, away: f.away ? 1 : 0, mine: f.input === input, look: f.look, rush: f.rush, shield: f.shield, float: f.float, ammo: f.ammo, trick: f.trick | 0, did: (f.did || []).slice() })),
       shots: smash.shots.map((s) => s.kind), itemsOn: smash.itemsOn, traps: smash.traps.map((t) => t.kind), fx: smash.fx.map((e) => e.kind), teams: smash.teams, level: smash.level, winTeam: smash.winTeam,
       sink: L && L.sink ? { kind: L.sink.kind, y: Math.round(L.sink.y), wait: L.sink.wait, cleared: L.sink.cleared } : null, cam: { left: Math.round(smash.cam.left), top: Math.round(smash.cam.top), z: Math.round(smash.cam.z * 100) / 100 },
       drops: smash.drops.map((d) => ({ kind: d.kind, x: Math.round(d.x), y: Math.round(d.y), landed: !!d.landed, life: d.life })) } : null),

@@ -445,9 +445,9 @@ test.describe('B1 · boss voices and the 22 World 1-2 level files', () => {
     test.setTimeout(300_000);
     const errors = watchErrors(page);
     await boot(page);
-    /* (not 1-7: since it was made longer, this runner always lands on the first gliding canvas and jumps off it into the next hole; longer-levels.spec plays it with one who looks) */
+    /* (not 1-7 and 2-5: since they were made longer, this runner, who never lets go of the arrow, jumps off a gliding canvas and off a springboard into the next hole; longer-levels.spec and longer-levels-b.spec play them with one who looks) */
     const ids = ['1-1', '1-2', '1-3', '1-4', '1-5', '1-fort', '1-6', '1-secret', '1-8', '1-castle',
-      '2-1', '2-2', '2-3', '2-4', '2-5', '2-fort', '2-6', '2-7', '2-secret', '2-8', '2-castle'];
+      '2-1', '2-2', '2-3', '2-4', '2-fort', '2-6', '2-7', '2-secret', '2-8', '2-castle'];
     const out = await page.evaluate((list) => {
       const k = (window as unknown as Win).__k11;
       return list.map((id) => {

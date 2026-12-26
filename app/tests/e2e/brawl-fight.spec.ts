@@ -86,7 +86,7 @@ test('you always see yourself and who is who: YOU stands clear of the bars, no n
         if (t.you && t.you.top < t.bars - 0.6) under++; shown += t.on.slice(1).filter((a: number) => a > 0.5).length; if (t.you) near++;
         for (const [x, y] of t.arrows) { arrows++; if (s.fighters.some((f: Any, n: number) => n > 0 && !f.out && f.ko === 0 && Math.abs((f.x + 5 - s.cam.x) * s.cam.z - x) < 5 && Math.abs((f.y + 8 - s.cam.top) * s.cam.z - y) < 5)) over++; } }
       return { seen, over, under, shown, arrows, near }; });
-    expect(r.seen, JSON.stringify(r)).toBeGreaterThan(80); expect(r.near, 'pictures with YOU in them (the rest: knocked out just then; on a tablet it was exactly 50)').toBeGreaterThan(35); expect(r.under, 'YOU under the bars').toBe(0); expect(r.over, 'arrows on fighters').toBeLessThanOrEqual(1); expect(r.shown).toBeGreaterThan(20); await page.context().close(); }
+    expect(r.seen, JSON.stringify(r)).toBeGreaterThan(80); expect(r.near, 'of 120 pictures, YOU is in them (the rest: knocked out just then; it was 20 to 60, on the brick tower a leap was quicker than the picture)').toBeGreaterThan(95); expect(r.under, 'YOU under the bars').toBe(0); expect(r.over, 'arrows on fighters').toBeLessThanOrEqual(1); expect(r.shown).toBeGreaterThan(20); await page.context().close(); }
 });
 
 test('held upright the nearest rival is in the picture, and with one rival a bar is not as wide as the screen', async ({ browser }) => {
@@ -127,6 +127,26 @@ test('one attack again and again does not win every fight on Medium: a computer 
   expect(r.kinan, JSON.stringify(r)).toBeLessThan(12); expect(r.kinan + r.shad + r.mom, 'of 48 (before: 43)').toBeLessThan(39);
 });
 
+test('Medium is the step between Easy and Hard: whoever tries this and that wins now and then; six times the same punch and he is told, and something else makes it good again', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => { const w = window as Any, k = w.__k11; let a = 5; Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const N = { left: false, right: false, up: false, down: false, jump: false, atk: false, shield: false };
+    /* the review's child: looks up three times in a second, runs at the nearest, punches, shields, tries the special, holds the button, jumps */
+    let wins = 0; for (let g = 0; g < 24; g++) { w.go({ arena: [0, 1, 3, 5, 9, 10][g % 6], level: 'medium', players: [{ who: 'kinan' }, { who: 'mom', cpu: true }, { who: 'shad', cpu: true }] }); let d: Any = null, q = 0, up = false;
+      for (let t = 0; t < 60 * 240; t++) { const s = w.S(), m = s.fighters[0]; if (s.state !== 'fight' || m.out) break; const n = s.fighters.slice(1).filter((f: Any) => !f.out && f.ko === 0).sort((x: Any, y: Any) => Math.hypot(x.x - m.x, x.y - m.y) - Math.hypot(y.x - m.x, y.y - m.y))[0], I: Any = { ...N };
+        if (n && !m.onGround && m.y > 165) { I.left = m.x > 312; I.right = m.x < 312; if (t % 12 === 0) I.jumpBuf = 8; if (t % 30 === 0) { I.up = true; I.upT = 16; I.fireBuf = 10; } }
+        else if (n) { if (!d || t % 18 === 0) { d = { x: n.x - m.x, y: n.y - m.y }; q = Math.random(); up = d.y < -24 && Math.random() < 0.6; }
+          if (Math.abs(d.x) < 26 && Math.abs(d.y) < 20) { if (q < 0.55) { if (t % 9 === 0) I.atkBuf = 8; I.left = d.x < 0 && m.face > 0; I.right = d.x > 0 && m.face < 0; } else if (q < 0.68) I.shield = true; else if (q < 0.8) { if (t % 18 === 3) I.fireBuf = 8; } else { I.atk = true; if (t % 18 === 1) I.atkBuf = 8; } }
+          else { I.left = d.x < -10; I.right = d.x > 10; if (q > 0.9 && t % 18 === 5) I.fireBuf = 8; } if (up && t % 18 === 2) I.jumpBuf = 8; }
+        k.smash.setInput(0, I); k.step(1, {}); }
+      if (!w.F(0).out && w.S().state !== 'fight') wins++; }
+    /* the same punch: the other one is put in front of him each time */
+    w.go({ arena: 5, level: 'medium', players: [{ who: 'kinan' }, { who: 'mom', cpu: true }] }); const x = w.F(0).x, says: string[] = [], seen: number[] = [], el = document.getElementById('toast')!;
+    const hit = (how: string): void => { const was = w.F(0).did.length; for (let n = 0; n < 6; n++) { k.smash.tweak(0, { x, vx: 0, face: 1, stun: 0, inv: 0, dmg: 0 }); k.smash.tweak(1, { x: x + 14, y: w.F(0).y, vx: 0, vy: 0, dmg: 0, stun: 20, inv: 0, guard: false }); k.smash.setInput(0, how === 'special' ? { ...N, fireBuf: 8 } : { ...N, up: how === 'up', down: how === 'down', atkBuf: 6 }); for (let i = 0; i < 40; i++) { k.step(1, {}); k.smash.setInput(0, { ...N }); } if (w.F(0).did.length > was) break; } if (!el.hidden) says.push(el.textContent || ''); seen.push(w.F(0).trick); };
+    for (let i = 0; i < 6; i++) hit(''); const six = seen.slice(), said = says.filter((q) => /see that coming/.test(q)).length; for (const how of ['up', 'special', 'down']) hit(how); return { wins, six, said, after: w.F(0).trick, did: w.F(0).did }; });
+  console.log(JSON.stringify(r)); expect(r.wins, 'of 24; on Easy 20, before 2').toBeGreaterThanOrEqual(4); expect(r.wins).toBeLessThan(18);
+  expect(r.six.slice(0, 4), 'a few of the same are fine').toEqual([0, 0, 0, 0]); expect(r.six[5], JSON.stringify(r)).toBe(2); expect(r.said).toBeGreaterThan(0); expect(r.after, JSON.stringify(r)).toBe(0);
+});
 test('computers use what they have: a big one now and then, upwards at somebody above, the kick down only sometimes; and the floor stays in the picture', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, n: Any = { all: 0, dair: 0, up: 0, big: 0, t: 0, floor: 0, quiet: 0 };
