@@ -48,7 +48,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 
 /* HUD */
 .hud{display:flex;align-items:center;gap:10px;padding:7px 10px;font-size:15px;flex-wrap:wrap}
-.app:has(.screen:not([hidden]) :is(#smBack,#smHowBack,.smlobby)) .hud :is(.hearts,.stat){display:none!important}   /* the menus of Family Brawl: the story's hearts and candles say nothing there and took a row on a phone held upright (2026-12-26); the results show the candles */
+.app:has(.screen:not([hidden]) :is(#smBack,#smHowBack,.smlobby)) .hud :is(.hearts,.stat){display:none!important}.app:has(.screen:not([hidden]) :is(#smBack,#smHowBack,.smlobby)) .hud{flex-wrap:nowrap}.app:has(.screen:not([hidden]) :is(#smBack,#smHowBack,.smlobby)) .hud .hud-l{flex:1 1 0}.app:has(.screen:not([hidden]) :is(#smBack,#smHowBack,.smlobby)) .hud .hud-r{flex:0 0 auto;margin-left:auto}   /* the menus of Family Brawl: the story's hearts and candles say nothing there and took a row on a phone held upright (2026-12-26); the results show the candles */
 .hud-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .hud-r{display:flex;align-items:center;gap:8px;margin-left:auto}
 .lvl{color:var(--gold);font-weight:700;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
@@ -653,6 +653,7 @@ html .app{height:100%;min-height:0}
 .pager .btn:disabled{opacity:.35;cursor:default}
 .pager .pgn{font-size:13px;color:var(--dim);min-width:4.2em;text-align:center;font-variant-numeric:tabular-nums}
 .scrcurtain{position:absolute;left:0;right:0;top:0;height:0;background:var(--panel);pointer-events:none;z-index:3}
+.screen.pages>.scrv{clip-path:inset(0 0 1px 0)}   /* the window is not a whole number of dots high on many phones: its last row was half covered, and a thin line of the next page's cards showed there (2026-12-26) */
 @media (max-width:560px){.scrc{gap:11px}}
 @media (orientation:landscape) and (max-height:500px){html .scrc{gap:8px}html .scrfoot{padding-top:6px}html .titlecast,html .titletip,html .screen .eyebrow.titleeye{display:none}
   html .screen .logo{display:none}
@@ -29361,7 +29362,7 @@ function pagerSync(P) {   /* the page number and the cover follow the content (a
   if (P.view.parentNode) { const h = P.heads && P.heads.filter((q) => q[0] <= k).pop(), t = (h || P.name0 != null) && P.view.parentNode.querySelector(':scope > .scrhead h1.title .t2'); if (t) { if (P.name0 == null) P.name0 = t.textContent; const w = h ? h[1].dataset.title : P.name0; if (t.textContent !== w) t.textContent = w; } }
   const end = k + 1 < n ? P.starts[k + 1] : -1;
   P.curtain.style.top = Math.max(0, end) + 'px';
-  P.curtain.style.height = (end < 0 ? 0 : Math.max(0, st + P.H - end + 2)) + 'px';   /* (+ 2: the window is not a whole number of dots high on many phones; a line of the next page's cards showed) */
+  P.curtain.style.height = (end < 0 ? 0 : Math.max(0, st + P.H - end)) + 'px';
   if (P.bar) {
     P.bar.querySelector('.pgn').innerHTML = '<span class="pgw">Page </span>' + (k + 1) + ' / ' + n;
     P.bar.querySelector('[data-pg="-1"]').disabled = k === 0;
