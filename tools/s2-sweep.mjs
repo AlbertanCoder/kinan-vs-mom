@@ -52,11 +52,11 @@ const STUCK_FRAMES = 420;     /* 7 s of game time with no progress = a stuck spo
 const GIVE_UP_FRAMES = 2700;  /* 45 s with no progress: the robot gives the level up */
 const BATCH = 600;            /* game frames per page call (10 s of game time) */
 
-/* the 44 Season 2 levels: levels/w12..w15 (l01..l08, fort, secret, castle) */
+/* the Season 2 levels: levels/w12..w15, those that are there (World 12 is away since 2026-12-26) (l01..l08, fort, secret, castle) */
 function levelIds() {
   const ids = [];
   for (const w of [12, 13, 14, 15]) {
-    const dir = join(ROOT, 'levels', 'w' + w);
+    const dir = join(ROOT, 'levels', 'w' + w); if (!existsSync(dir)) continue;
     for (const f of readdirSync(dir).sort()) {
       const m = /^l0?(\d+)\.js$/.exec(f);
       if (m) ids.push(w + '-' + Number(m[1]));
