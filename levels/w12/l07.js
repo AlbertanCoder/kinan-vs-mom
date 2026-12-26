@@ -252,10 +252,10 @@
   }
 
   /* ---- WHEN HE DOES NOT KNOW WHAT TO DO: Dr. Nia says it, and an arrow shows it ---------------------------------------------------------- */
-  function where(o, K) {
-    var c = K.cx() / T, y = K.P.y + K.P.h, s = o.side, dn = K.key('▼', '↓'); if (o.turn || o.run) return null;
+  function where(o, K) /* DR. NIA says */ {
+    var c = K.cx() / T, y = K.P.y + K.P.h, s = o.side; if (o.turn || o.run) return null;
     if (c < 26) return null;
-    if (c < 44 && !s) return c < 34 ? ['Stand still in the doorway, or press ' + dn + '. The page turns by itself.', 29, 0] : null;
+    if (c < 44 && !s) return c < 34 ? ['Stand still in the doorway, or press DOWN. The page turns by itself.', 29, 0] : null;
     if (c < 45 && s) return c < 38 ? ['Same spot, other side! There is no cliff here. Swim or jump across.', 40, 0] : ['The next doorway takes you back.', 40, 0];
     if (c > 45 && (c < 72 || c < 78 && y > 100)) {
       if (o.at.a) return s ? ['Kick the cork! The water runs through the rock to the other side.', 66, 9.5] : ['All the water is on the other side. There is a doorway at the bottom of the pool.', 61, 11];
