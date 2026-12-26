@@ -161,7 +161,7 @@ test('the score card, the item\'s words and the words over his ride: inside thei
       await page.setViewportSize({ width, height }); await run(page, (k, a: Any) => { k.kart.start({ track: 3, players: [{ who: a.who }].concat(a.all.filter((w: string) => w !== a.who).map((w: string) => ({ who: w, cpu: true }))) }); k.step(420, {}); }, { who, all: WHO }); await page.waitForTimeout(200); await hold(page);
       const at = `${look} ${width}x${height} ${who}`, S = await run(page, async (k) => {
         const w = window as Any, s = k.kart.state().len * 0.24, out: Any[] = []; k.kart.put(0, s, 12, { v: 4.4 }); [1, 2, 3, 4].forEach((i) => k.kart.put(i, s + 70 + i * 40, i % 2 ? -10 : 14, { v: 4.4 })); k.kart.tweak(0, { roulette: 1, item: null }); k.kart.frameMs(8); k.kart.tweak(0, { tow: 120 });
-        for (let i = 0; i < 40; i++) { k.kart.tweak(0, { meter: 100 }); w.__words = []; w.__cards = []; w.__tags = null; w.__rec = i % 4 === 3; k.kart.frameMs(1); if (w.__rec) out.push({ words: w.__words, cards: w.__cards, tags: w.__tags && k.kart.tags().map((g: Any) => { const v = document.querySelector('#stage canvas')!.getBoundingClientRect(), q = k.kart.view(); return { l: v.left + g[0] / q[0] * v.width, t: v.top + g[1] / q[1] * v.height, r: v.left + g[2] / q[0] * v.width, b: v.top + g[3] / q[1] * v.height }; }) }); w.__rec = false; if (i % 8 === 0) await new Promise((r) => setTimeout(r, 0)); }
+        for (let i = 0; i < 40; i++) { k.kart.tweak(0, { meter: 100 }); w.__words = []; w.__cards = []; w.__tags = null; w.__rec = i % 4 === 3; k.kart.frameMs(1); if (w.__rec) out.push({ words: w.__words, cards: w.__cards, tags: w.__tags }); w.__rec = false; if (i % 8 === 0) await new Promise((r) => setTimeout(r, 0)); }
         window.requestAnimationFrame = w.__raf; return out;
       });
       const q = S[1], lap = q.words.filter((z: Any) => /^LAP/.test(z.say)).pop(), sp = q.words.filter((z: Any) => /^★/.test(z.say)).pop(), note = q.words.filter((z: Any) => z.px >= 9 && /boost|slip|ahead|behind|stops|candles$/.test(z.say)).pop(); expect(lap && sp && note, at + ': all is written ' + JSON.stringify(q.words.map((z: Any) => z.say))).toBeTruthy();
@@ -312,20 +312,32 @@ test('the cup with two on the same points: the podium says who was better in the
 });
 
 test('in both looks: names never lie on each other, the words over the rides stand clear of them (in the paper look on labels), and a shot that chases you shows at the lower edge', async ({ page }) => {
-  await page.addInitScript(() => { const w = window as Any, P = CanvasRenderingContext2D.prototype as Any, F = P.fillText; w.__ink = {}; P.fillText = function (t: string, ...r: Any[]) { if (this.canvas.isConnected) w.__ink[t] = String(this.fillStyle); return F.call(this, t, ...r); }; });
+  await page.addInitScript(() => { const w = window as Any, P = CanvasRenderingContext2D.prototype as Any, F = P.fillText; w.__ink = {}; P.fillText = function (t: string, ...r: Any[]) { if (this.canvas.isConnected) w.__ink[t] = String(this.fillStyle); return F.call(this, t, ...r); };   /* and the labels of the 3D picture alone, drawn by the real thing (the hills are put in by the graphics card: a place worked out from the scene is wrong on a slope) */
+    let real: Any = null, last: Any = null, rt: Any; Object.defineProperty(window, 'KV_PAPER', { configurable: true, set: (f) => { real = f; }, get: () => real && ((T: Any, G: Any) => {
+      class R2 extends T.WebGLRenderer { constructor(o: Any) { super(o); const r = (this as Any).render.bind(this); (this as Any).render = (sc: Any, cam: Any) => { if (sc.fog) last = [sc, cam, this, r, T]; r(sc, cam); }; } }
+      G.still = true; return real(Object.assign({}, T, { WebGLRenderer: R2 }), G); }) });
+    w.__labels = (V: number[], boxes: number[][]) => {   /* how much of each box is label, and how much label lies outside all of them */
+      const [sc, cam, R, r, T] = last, z = R.getDrawingBufferSize(new T.Vector2()), bg = sc.background, col = new T.Color(), was: Any[] = []; if (!rt || rt.width !== z.x || rt.height !== z.y) rt = new T.WebGLRenderTarget(z.x, z.y); const buf = new Uint8Array(z.x * z.y * 4);
+      sc.children.forEach((o: Any) => { if (o.visible && !(o.isSprite && o.userData.r)) { was.push(o); o.visible = false; } }); R.getClearColor(col); const al = R.getClearAlpha(); sc.background = null; R.setClearColor(0, 0); R.shadowMap.autoUpdate = false; R.setRenderTarget(rt); R.clear(); r(sc, cam); R.readRenderTargetPixels(rt, 0, 0, z.x, z.y, buf);
+      R.setRenderTarget(null); R.setClearColor(col, al); R.shadowMap.autoUpdate = true; sc.background = bg; was.forEach((o) => { o.visible = true; });
+      const px = boxes.map((b) => [Math.max(0, b[0] / V[0] * z.x), Math.max(0, b[1] / V[1] * z.y), Math.min(z.x, b[2] / V[0] * z.x), Math.min(z.y, b[3] / V[1] * z.y)]), n = px.map(() => 0); let all = 0, out = 0;
+      for (let y = 0; y < z.y; y++) for (let x = 0; x < z.x; x++) if (buf[((z.y - 1 - y) * z.x + x) * 4 + 3] > 120) { all++; const i = px.findIndex((b) => x >= b[0] - 2 && x <= b[2] + 2 && y >= b[1] - 2 && y <= b[3] + 2); if (i < 0) out++; else n[i]++; }
+      return { full: px.map((b, i) => Math.round(n[i] / Math.max(1, (b[2] - b[0]) * (b[3] - b[1])) * 100)), out: all ? Math.round(out / all * 100) : 0 };
+    };
+  });
   await open(page); const ALLWHO = (who: string) => [{ who }].concat(WHO.filter((w) => w !== who).map((w) => ({ who: w, cpu: true })) as Any[]);
   for (const look of ['low', 'medium']) {
     if (look === 'medium') { await page.evaluate(() => { localStorage.setItem('kinan-paper-test', '1'); localStorage.setItem('kinan-fx', '{"pick":"medium"}'); }); await page.reload(); await page.waitForFunction(() => { const w = window as Any; return !!w.__k11 && w.KinanLevels?.ready; }); if (!(await paper(page))) break; }
     for (const [width, height] of [[844, 390], [390, 844]]) {
       await page.setViewportSize({ width, height }); await run(page, (k, who: Any) => { k.kart.start({ track: 4, players: who }); k.step(300, {}); }, ALLWHO('mom')); await page.waitForTimeout(200); await hold(page); const at = `${look} ${width}x${height}`;
       const r = await run(page, async (k) => {
-        const K = k.kart, out: Any = { two: [], word: [], names: 0, words: 0, cream: [], shot: {} }, over = (a: Any, b: Any) => a[0] < b[2] - 1 && a[2] > b[0] + 1 && a[1] < b[3] - 1 && a[3] > b[1] + 1, len = K.state().len;
+        const K = k.kart, out: Any = { two: [], word: [], names: 0, words: 0, off: [], full: [], shot: {} }, over = (a: Any, b: Any) => a[0] < b[2] - 1 && a[2] > b[0] + 1 && a[1] < b[3] - 1 && a[3] > b[1] + 1, len = K.state().len;
         /* the steepest way up and down, and a bend: a whole crowd in front of him */
         let up = 300, dn = 300; for (let s = 300; s < len - 500; s += 20) { if (K.hill(s).up > K.hill(up).up) up = s; if (K.hill(s).up < K.hill(dn).up) dn = s; }
         for (const s of [up - 150, dn - 120, len * 0.24]) { K.put(0, s, 5, { v: 3 }); [[70, 12], [95, -6], [150, -24], [170, 8]].forEach((q, i) => K.put(i + 1, s + q[0], q[1], { v: 3 })); K.meter(0, 100);
           for (let f = 0; f < 34; f++) { if (f === 4) { K.tweak(0, { tow: 120 }); K.spin(1); } if (f === 8) for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { code: 'KeyC', key: 'c', bubbles: true })); K.frameMs(1); const T = K.tags(), Q = K.words().map((q: Any) => q.slice(2)); out.names += T.length; out.words += Q.length;
             T.forEach((a: Any, i: number) => T.slice(i + 1).forEach((b: Any) => { if (over(a, b)) out.two.push([s, f]); })); Q.forEach((a: Any) => T.forEach((b: Any) => { if (over(a, b)) out.word.push([s, f]); }));
-            if (K.paper() && f % 11 === 10) { const P = [...document.querySelectorAll('canvas.papercv')].filter((c: Any) => c.width > 100)[0] as Any, c = document.createElement('canvas'), V = K.view(); c.width = V[0] * 2; c.height = V[1] * 2; const g = c.getContext('2d')!; K.frameMs(1); g.drawImage(P, 0, 0, c.width, c.height); for (const b of K.tags()) { if (b[0] < 2 || b[2] > V[0] - 2 || b[2] - b[0] < 16) continue; const D = g.getImageData(b[0] * 2 + 6, b[1] * 2 + 4, Math.max(1, (b[2] - b[0]) * 2 - 12), Math.max(1, (b[3] - b[1]) * 2 - 10)).data; let n = 0; for (let i = 0; i < D.length; i += 4) if ((Math.abs(D[i] - 233) < 22 && Math.abs(D[i + 1] - 224) < 22 && Math.abs(D[i + 2] - 208) < 24) || (D[i] < 100 && D[i + 1] < 90 && D[i + 2] < 100)) n++; out.cream.push(Math.round(n / D.length * 400)); } }
+            if (K.paper() && f > 8 && f % 6 === 0 && T.length) { const q = (window as Any).__labels(K.view(), T); out.full.push(...q.full); out.off.push(q.out); }
             if (f % 8 === 0) await new Promise((q) => setTimeout(q, 0)); } }
         out.ink = (window as Any).__ink['LAUNDRY LOB!'];
         /* what is after him, and what is not */
@@ -333,7 +345,7 @@ test('in both looks: names never lie on each other, the words over the rides sta
         window.requestAnimationFrame = (window as Any).__raf; return out;
       });
       expect(r.names, at).toBeGreaterThan(60); expect(r.words, at).toBeGreaterThan(20); expect(r.two.slice(0, 5), at + ': two names on each other').toEqual([]); expect(r.word.slice(0, 5), at + ': a word on a name').toEqual([]);
-      expect(r.ink, at).toBe(look === 'low' ? '#f39ac0' : '#2b1a24'); if (look === 'medium') { expect(r.cream.length).toBeGreaterThan(3); expect(r.cream.sort((a: number, b: number) => a - b)[r.cream.length >> 1], `${at}: where the game thinks a name is, there is its label (a tree may stand before one of them): ${r.cream}`).toBeGreaterThan(50); }
+      expect(r.ink, at).toBe(look === 'low' ? '#f39ac0' : '#2b1a24'); if (look === 'medium') { const say = `${at}: label in each box ${r.full}, label outside ${r.off} (%)`; expect(r.full.length, say).toBeGreaterThan(8); expect(Math.min(...r.full), say).toBeGreaterThan(50); expect(Math.max(...r.off), say).toBeLessThan(10); }
       expect(r.shot['after me'], at).toBeGreaterThan(12); expect(r.shot, at).toMatchObject({ 'flies straight on': 0, 'after somebody else': 0 });
     }
   }
