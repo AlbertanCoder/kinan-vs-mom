@@ -57,7 +57,8 @@ test('two tabs at once: the levels finished in one are never lost by a save in t
   await page.waitForTimeout(500); expect(Object.keys((await saved(two)).levelsBeaten).sort(), 'and it stays so in both').toEqual(['1-1', '1-2', '1-3', '1-4']);
   /* a home-made level in each tab: both are called My level 1, and both are kept */
   for (const q of [page, two]) await q.evaluate(() => (window as unknown as { __k11: { builder: { make: (s: string) => number } } }).__k11.builder.make('short'));
-  expect(((await saved(page)) as unknown as { builds: { name: string }[] }).builds.map((b) => b.name)).toEqual(['My level 1', 'My level 1']);
+  await expect.poll(async () => ((await saved(page)) as unknown as { builds: { name: string }[] }).builds.map((b) => b.name), { timeout: 4000 }).toEqual(['My level 1', 'My level 1']);   /* (a moment later too, as above) */
+  await page.waitForTimeout(500); expect(((await saved(two)) as unknown as { builds: unknown[] }).builds.length, 'and they stay').toBe(2);
   /* and a new game on purpose is still a new game */
   await two.evaluate(() => (document.querySelector('#menuBtn') as HTMLElement).click()); await press(two, '#titleBtnP'); await press(two, '#newBtn'); await press(two, '#startOverYes');
   expect((await saved(two)).levelsBeaten).toEqual({}); await page.waitForTimeout(500); expect((await saved(two)).levelsBeaten, 'the other tab does not bring the old game back').toEqual({});
