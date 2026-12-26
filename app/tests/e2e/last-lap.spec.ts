@@ -61,6 +61,30 @@ test('race 3 waits for the bell: GAS held down all along starts a little later',
   const early = await run(true), good = await run(false); expect(early[0]).toContain('bell'); expect(good[1]).toBeGreaterThan(early[1] as number);
 });
 
+/* what a person cannot read: text cut by its box, lying under something else, or shortened with dots (three times an eye missed one of these) */
+const unreadable = () => {
+  const B = document.querySelector('#lapBody')!, out: string[] = [], items: { e: Element, r: DOMRect, t: string }[] = [], hits = (a: DOMRect, b: DOMRect, m = 2) => a.left < b.right - m && b.left < a.right - m && a.top < b.bottom - m && b.top < a.bottom - m;
+  const W = document.createTreeWalker(B, NodeFilter.SHOW_TEXT); let n: Node | null; while ((n = W.nextNode())) { if (!n.textContent!.trim()) continue; const e = n.parentElement!; if (e.matches('.lapnum i')) continue; const g = document.createRange(); g.selectNodeContents(n); const fs = parseFloat(getComputedStyle(e).fontSize); /* the letters themselves: engines give the line round them different heights */ for (const q of Array.from(g.getClientRects())) if (q.width > 1) items.push({ e, r: new DOMRect(q.left, (q.top + q.bottom) / 2 - fs * 0.45, q.width, fs * 0.9), t: n.textContent!.trim() }); }
+  for (const q of Array.from(B.querySelectorAll('img'))) { const r = q.getBoundingClientRect(); if (r.width > 1) items.push({ e: q, r, t: 'picture' }); }
+  for (const { e, r, t } of items) { for (let p: Element | null = e; p; p = p.parentElement) { const c = getComputedStyle(p), b = p.getBoundingClientRect(); if (p === B || c.overflow !== 'visible') if (r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 2 || r.bottom > b.bottom + 2) { out.push('cut: ' + t); break; } if (p === B) break; }
+    for (const b of Array.from(B.querySelectorAll('button'))) if (!b.contains(e) && b.getBoundingClientRect().width && hits(r, b.getBoundingClientRect())) out.push('under a button: ' + t); }
+  for (let a = 0; a < items.length; a++) for (let b = a + 1; b < items.length; b++) if (items[a].t !== items[b].t && hits(items[a].r, items[b].r, 3)) out.push('on each other: ' + items[a].t + ' / ' + items[b].t);
+  for (const q of Array.from(B.querySelectorAll('button'))) { const r = q.getBoundingClientRect(), w = B.getBoundingClientRect(); if (r.width && (r.bottom > w.bottom || r.right > w.right)) out.push('button cut: ' + q.textContent); }
+  return Array.from(new Set(out));
+};
+test('every page of the garage can be read: every size, at the start and at the end', async ({ page }) => {
+  await garage(page, { seen: SEEN }); const bad: string[] = [], won = { place: 1, t: 4021, ok: 1 };
+  const saves: Record<string, any> = { start: { coins: 0, race: {}, parts: { engine: 0, tires: 0, boost: 0, body: 0 }, cars: [], paint: '', own: [], free: 0 }, painting: { coins: 175, race: { 1: won }, free: 1 }, second: { coins: 999, race: { 1: won, 2: won }, free: 0, paint: 'red', own: ['red'], parts: { engine: 1, tires: 1, boost: 1, body: 1 } }, late: { coins: 999, race: { 1: won, 2: won, 3: won }, free: 0, parts: { engine: 2, tires: 2, boost: 2, body: 2 }, cars: ['lapmower'] }, all: { coins: 9999, parts: { engine: 3, tires: 3, boost: 3, body: 3 }, cars: ['lapmower', 'lapzam'] } };
+  for (const [w, h] of [[375, 667], [390, 844], [667, 375], [844, 390], [768, 1024], [1024, 768], [1280, 720]]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(250);
+    for (const k of Object.keys(saves)) { await page.evaluate((s) => { const M = (window as any).M; Object.assign(M.S(), JSON.parse(JSON.stringify(s))); M.garage(); }, saves[k]); await page.waitForTimeout(60);
+      const look = async (what: string) => { await page.evaluate(() => { const f = document.querySelector('#lapFilm') as HTMLElement; if (f) f.hidden = false; }); for (const b of await page.evaluate(unreadable)) bad.push(`${w}x${h} ${k} ${what}: ${b}`); };
+      await page.locator('[data-lap="race"]').evaluate((q: HTMLElement) => q.click());
+      for (const r of [1, 2, 3]) { const b = page.locator(`[data-n="${r}"]`); if (await b.isEnabled()) { await b.evaluate((q: HTMLElement) => q.click()); await look('race ' + r); } }
+      for (const t of ['parts', 'paint', 'cars']) { await page.locator(`[data-lap="${t}"]`).evaluate((q: HTMLElement) => q.click()); await look(t);
+        const n = await page.locator('#lapBody [data-buy]:not([disabled]), #lapBody [data-c]:not(.on), #lapBody [data-car]:not([disabled])').count(); for (let q = 0; q < n && q < 9; q++) { await page.evaluate((i) => { const M = (window as any).M; const el = document.querySelectorAll('#lapBody [data-buy]:not([disabled]), #lapBody [data-c]:not(.on), #lapBody [data-car]:not([disabled])')[i] as HTMLElement; if (el && el.textContent !== 'Drive it' && el.textContent !== '?' && !(el.dataset.c && M.S().own.indexOf(el.dataset.c) >= 0)) el.click(); }, q); await look(t + ' trying ' + q); } } } }
+  expect(Array.from(new Set(bad))).toEqual([]);
+});
+
 test('every part makes the car better, and never worse at something else', async ({ page }) => {
   await garage(page, { seen: SEEN }); const r = await page.evaluate(() => { const M = (window as any).M, z = { engine: 0, tires: 0, boost: 0, body: 0 }, a = M.statsOf(z); return ['engine', 'tires', 'boost', 'body'].map((k) => [1, 2, 3].map((n) => { const b = M.statsOf({ ...z, [k]: n }); return b.top >= a.top && b.accel >= a.accel && b.grip >= a.grip && b.weight >= a.weight && b.burn <= a.burn && JSON.stringify(a) !== JSON.stringify(b); })); });
   expect(r.flat().every(Boolean)).toBe(true);
@@ -73,5 +97,5 @@ test('leaving a race from the pause menu goes back to the garage', async ({ page
 
 for (const [w, h] of [[667, 375], [375, 667], [844, 390], [390, 844], [1024, 768], [1280, 720]]) test(`nothing runs off the garage at ${w}x${h}`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h }); await garage(page, { seen: SEEN, coins: 999, race: { 1: { place: 1, t: 4000, ok: 1 }, 2: { place: 1, t: 4000, ok: 1 } } });
-  for (const t of ['race', 'parts', 'paint', 'cars']) { await page.locator(`[data-lap="${t}"]`).click(); const bad = await page.evaluate(() => { const B = document.querySelector('#lapBody')!.getBoundingClientRect(), out: string[] = []; if (B.right > innerWidth + 1 || B.bottom > innerHeight + 1) out.push('panel ' + JSON.stringify(B)); document.querySelectorAll('#lapBody button, .laptab').forEach((b) => { const r = b.getBoundingClientRect(); if (r.width < 28 || r.height < 24 || r.right > innerWidth || r.bottom > B.bottom + 1) out.push((b.textContent || '') + JSON.stringify([r.width, r.height, r.right, r.bottom])); }); return out; }); expect(bad, t).toEqual([]); }
+  for (const t of ['race', 'parts', 'paint', 'cars']) { await page.locator(`[data-lap="${t}"]`).click(); const bad = await page.evaluate(() => { const B = document.querySelector('#lapBody')!.getBoundingClientRect(), out: string[] = []; if (B.right > innerWidth + 1 || B.bottom > innerHeight + 1) out.push('panel ' + JSON.stringify(B)); document.querySelectorAll('#lapBody button, .laptab').forEach((b) => { const r = b.getBoundingClientRect(); if ((b as HTMLElement).hidden) return; if (r.width < 28 || r.height < 24 || r.right > innerWidth || r.bottom > B.bottom + 1) out.push((b.textContent || '') + JSON.stringify([r.width, r.height, r.right, r.bottom])); }); return out; }); expect(bad, t).toEqual([]); }
 });
