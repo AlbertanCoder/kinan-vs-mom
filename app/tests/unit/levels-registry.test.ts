@@ -265,3 +265,9 @@ describe('things to touch (play)', () => {
     expect(n).toBeGreaterThan(10);
   });
 });
+
+/* 2026-12-26: 2-1's bus on a hook and 8-2's harbour crane were both called 'crane': the first one's picture was drawn for the second, and 8-2 stopped with an error */
+it('a moving thing with a picture of its own (RIDE_OWN) never has the name of one that everybody may use (RIDE_LOOK)', () => {
+  const html = readFileSync(join(ROOT, 'index.html'), 'utf8'), own = [...html.matchAll(/^RIDE_OWN\.(\w+) = /gm)].map((m) => m[1]), i = html.indexOf('const RIDE_LOOK = {'), all = [...html.slice(i, html.indexOf('};', i)).matchAll(/(\w+): \[/g)].map((m) => m[1]);
+  expect(own.length).toBeGreaterThan(6); expect(all).toContain('crane'); expect(own.filter((n) => all.includes(n))).toEqual([]); expect(new Set(own).size).toBe(own.length);
+});

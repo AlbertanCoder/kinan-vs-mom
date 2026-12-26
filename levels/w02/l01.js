@@ -97,9 +97,9 @@ KinanLevels.register({
     ['drift', 243, 6, 2, 1, 260, 0, 'girder']
   ],
   rollers: [
-    [233, 239, 10, 3, 0.55, 'crane'],
-    [241, 247, 10, 3, 0.6, 'crane'],
-    [250, 256, 10, 3, 0.65, 'crane']
+    [233, 239, 10, 3, 0.55, 'bushook'],
+    [241, 247, 10, 3, 0.6, 'bushook'],
+    [250, 256, 10, 3, 0.65, 'bushook']
   ],
   tiles: {
     gift: [[13, 6, 'popper'], [58, 10, 'gold'], [61, 4, 'candle'], [93, 5, 'candle'], [138, 5, 'heart'],

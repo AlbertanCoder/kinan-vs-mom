@@ -13690,7 +13690,7 @@ TOY.wash = {
 /* a soap bubble: it carries him for a moment, then it pops (and another one comes) */
 RIDE_OWN.soap = (B, m, x, y) => { const c = x + m.w / 2, k = m.n ? Math.sin(m.n * 0.9) : 0; B.g.save(); B.g.globalAlpha = 0.35; B.oval('#a8e8ff', c, y + 13, 25 + k, 14); B.g.globalAlpha = 1; B.R('#ffffff', c - 15, y, 30, 1); for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; B.R(['#ffffff', '#ffc0e8', '#a8f0ff', '#fff0a0'][i % 4], c + Math.cos(a) * (25 + k) - 1, y + 13 + Math.sin(a) * 13.5 - 1, 2, 2); } B.oval('#ffffff', c - 13, y + 7, 5, 2.5); B.R('#ffffff', c + 12, y + 18, 4, 2); B.g.restore(); };
 /* a small bus on the hook of the crane */
-RIDE_OWN.crane = (B, m, x, y) => { const c = x + m.w / 2, j = Math.round((m.x0 / T - 233) / 8), i = [1, 0, 3][j]; inkBox(B, '#5a6484', c - 9, 11, 18, 7); for (const q of [c - 6, c + 6]) { B.disc(INK, q, 10, 3); B.disc('#c8cede', q, 10, 2); } B.R(INK, c - 1, 18, 2, y - 50); B.R('#ffd35c', c - 4, y - 34, 8, 6); B.ln(INK, c, y - 28, x + 5, y, 1); B.ln(INK, c, y - 28, x + m.w - 6, y, 1); miniBus(B, x, y, m.w, 30, BUS_C[i], j + 5); };
+RIDE_OWN.bushook = (B, m, x, y) => { const c = x + m.w / 2, j = Math.round((m.x0 / T - 233) / 8), i = [1, 0, 3][j]; inkBox(B, '#5a6484', c - 9, 11, 18, 7); for (const q of [c - 6, c + 6]) { B.disc(INK, q, 10, 3); B.disc('#c8cede', q, 10, 2); } B.R(INK, c - 1, 18, 2, y - 50); B.R('#ffd35c', c - 4, y - 34, 8, 6); B.ln(INK, c, y - 28, x + 5, y, 1); B.ln(INK, c, y - 28, x + m.w - 6, y, 1); miniBus(B, x, y, m.w, 30, BUS_C[i], j + 5); };
 
 /* ---- 2-2 HALLWAY RUSH goes on: lockers full of surprises, the janitor's den, the sock slide, the slamming doors ---- */
 const LOCK_C = ['#f4b83c', '#e8665a', '#4a9ac0', '#5ab088', '#9a70c0', '#f08a4a'];
