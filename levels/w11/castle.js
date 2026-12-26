@@ -94,7 +94,7 @@ KinanLevels.register({
     [53, 'ANNIE', "His panic is pulling in every boss you ever met: every move, one at a time. You know them all, Kinan.", 4.8],
     [63, 'KINAN', "Up the CPU stacks. Hang on, Glitchy. I'm almost there.", 3.2],
     [72, 'MOM', "Big jump between the stacks, sweetie. Take a running start. I'm watching.", 3.8],
-    [89, 'SHAD', "Bud, before you go in... someone's calling. He wants to see you first.", 3.8]
+    [89, 'SHAD', "Bud, before you go in... someone's calling. He wants to see you first.", 3.8, 'call']
   ],
   arena: { col: 96, cols: 24, boss: 'glitchy-last', checkpoint: { col: 88, row: 11 } },   /* 3 phases (the default); the black belt scene first */
   spawn: { col: 2, row: 11 },

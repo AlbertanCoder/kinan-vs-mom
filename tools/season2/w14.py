@@ -128,7 +128,7 @@ a.run(12); a.dashgap(6); a.run(10); a.shelves(); a.pool(10); a.run(10); a.spring
 L.write(OUT + 'secret.js', HD)
 
 # ---- 14-8 THE VOLCANO (up the geyser stairs) ----
-L = lv('14-8', 10, 'THE VOLCANO', 349, hazard='lava', up=40)
+L = lv('14-8', 10, 'THE VOLCANO', 349, hazard='lava', up=70)
 a = L.act('THE ASH SLOPES')
 a.say(2, 'SHAD', 'Okay, bud. We climb the volcano, we grab Glitchy, we leave. Nice and quick.')
 a.run(12); a.dashgap(6); a.run(10, hidden=True); a.shelves(visible='heart'); a.boards(); a.run(12)

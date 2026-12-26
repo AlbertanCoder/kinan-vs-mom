@@ -679,7 +679,7 @@ window.KV_LOOKS.w11 = function (K) {
       layers: [{ p: 0.27, w: 1056, y: -400, h: 592, paint: wall, over: '#0e1338' }, { p: 0.5, w: 960, y: -30, h: 222, paint: near }],
       tile, caps: [GO, '#fff6d0', GD, 5], under: { w: 576, paint: under }, air: ['dust', '#ffe9b0', '#c8d4ff'], skins: (k) => mine.has(k) || String(k).startsWith('stamp') ? true : false, spring: [GO, '#fff6e0', '#4a86e8'], pit: null,
       dress: [{ at: [2, 0, 14, 11], m: [2, 0, 2, 0], deco: true, paint: door }, { at: [15, 0, 19, 11], m: [0, 0, 0, 0], deco: true, paint: wheel }, { at: [5, 11, 5, 11], m: [0, 0, 0, 0], deco: true, paint: () => {} }, ...pics, { at: [154, 2, 162, 7], m: [6, 6, 6, 6], deco: true, paint: broken }, { at: [254, 1, 296, 9], m: [8, 8, 8, 8], deco: true, paint: hall },
-        { at: [10, 10, 14, 11], paint: cabinet }, { at: [262, 10, 263, 11], paint: stack }, { at: [286, 10, 287, 11], paint: stack }, { at: [78, 10, 82, 11], paint: bin }, { at: [95, 11, 95, 11], paint: snow }, { at: [100, 11, 100, 11], paint: snow }, { at: [141, 7, 146, 11], paint: rock }, { at: [158, 8, 158, 8], paint: wrong }, { at: [176, 11, 176, 11], paint: logEnd }, { at: [181, 11, 181, 11], paint: logEnd }] };
+        { at: [10, 10, 14, 11], paint: cabinet }, { at: [262, 10, 263, 11], paint: stack }, { at: [78, 10, 82, 11], paint: bin }, { at: [95, 11, 95, 11], paint: snow }, { at: [100, 11, 100, 11], paint: snow }, { at: [141, 7, 146, 11], paint: rock }, { at: [158, 8, 158, 8], paint: wrong }, { at: [176, 11, 176, 11], paint: logEnd }, { at: [181, 11, 181, 11], paint: logEnd }] };
     void title; SHARE.PIC = PIC;
   }
 

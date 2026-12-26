@@ -103,6 +103,8 @@ const FIGHT = `(src, id) => {
     }
   }
   for (let n = 0; n < 3000 && !k.levelInfo().cleared; n++) k.arenaBot(1);
+  /* 2026-12-25: the gate opens at once after the win and the talk goes on, at the goal too: let it be said to the end */
+  for (let n = 0; n < 15000; n++) { const q = k.arenaInfo(); if (!q || !(q.line || q.lineQ.length || (q.w10 && q.w10.end && !q.w10.end.ready))) break; k.step(1, { left: false, right: false, jump: false }); }
   return { a: k.arenaInfo(), frames, tellFrames, bangs, steamLow, hudPips, hudSeen, fightHp, phasesSeen, movesSeen, cleared: k.levelInfo().cleared };
 }`;
 
@@ -430,8 +432,9 @@ const BEAT_HERE = `() => {
   let a = k.arenaInfo();
   for (let f = 0; f < 40000 && a.state !== 'open'; f++) a = k.arenaBot(1);
   for (let m = 0; m < 3000 && !k.levelInfo().cleared; m++) k.arenaBot(1);
-  for (let m = 0; m < 1500 && !k.levelInfo().returned; m++) k.step(1, { right: true });
-  return { level: k.levelInfo(), deaths: a.deaths, state: a.state, joined: a.w10.joined };
+  const state = a.state;   /* 2026-12-25: the gate is open at once; Mom joins, the cake and THE TURN go on, at the goal too */
+  for (let m = 0; m < 15000 && !k.levelInfo().returned; m++) { k.step(1, { right: true }); a = k.arenaInfo() || a; }
+  return { level: k.levelInfo(), deaths: a.deaths, state, joined: a.w10.joined };
 }`;
 const SECRETS = (n: number): string => JSON.stringify(Array.from({ length: n }, (_, i) => `${i + 1}-secret`));
 const ESCAPES = (n: number): string => JSON.stringify(Object.fromEntries(Array.from({ length: n }, (_, i) => [i + 1, 1])));

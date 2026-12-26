@@ -126,6 +126,7 @@ function watchErrors(page: Page): string[] {
 
 /* the sample save (no pets along: Ginger's higher jump is not what the levels were built for) */
 async function boot(page: Page): Promise<void> {
+  await page.addInitScript({ path: 'tests/e2e/late-trials.robot.js' });
   await page.addInitScript(({ key, raw }) => {
     if (sessionStorage.getItem('kv-seeded')) return;
     const data = JSON.parse(raw);
@@ -149,7 +150,7 @@ const ROUTE = `(id) => {
   const fellNear = [];
   for (; n < 900 && !k.levelInfo().cleared; n++) {   /* 2026-11-03: the castle's party now holds THE JOKE-OFF (three beats) */
     const x0 = k.probe().x, f0 = k.levelInfo().falls || 0;
-    k.auto(30, { run: true });
+    window.__autoKnow(30);   /* (late-trials.robot.js: the plain dev bot, and before the level's one real test, 2026-12-25, somebody who knows it) */
     far = Math.max(far, Math.floor(k.probe().x / 16));
     if ((k.levelInfo().falls || 0) > f0) fellNear.push(Math.floor(x0 / 16));
   }
@@ -675,11 +676,14 @@ test.describe('World 10 · the twists', () => {
         for (const g of [].concat(def.tiles.gift, def.tiles.brick)) if (g[0] >= pad - 1 && g[0] <= pad + 13) bad.push(['block', g[0], g[1]]);
         for (const f of def.foes) if (flyers.includes(f[2]) && f[0] >= pad - 1 && f[0] <= pad + 13) bad.push(['flyer', f[0], f[1]]);
       }
+      /* THE TIRED BUTTERFLIES: he is set down on each of the four; is he still up there 40 frames later? */
+      const big = k.petWorld().L.tw.movers.filter((m) => m.ride === 'crumb').map((m) => { k.place(m.x + m.w / 2 - 5, m.y - 16); k.step(40, still); return [m.look, k.petWorld().P.rideM === m]; }); k.petWorld().L.falls = 0;
       const leafSkins = info.skins.filter((s) => s[0] === 'leaf').length, springs = [24, 25, 100, 101, 156, 157, 203, 204].map((c) => k.tile(c, 12));
-      return { rollers: info.rollers.length, looks: [...new Set(info.rollers.map((m) => m.look))], xSpan: xs.map(span), ySpan: ys.map(span), high: info.rollers[8].y, on, rode, moved, jumpRise, leaves, bad, leafSkins, springs, falls: k.levelInfo().falls || 0 };
-    })()`) as { rollers: number; looks: string[]; xSpan: number[]; ySpan: number[]; high: number; on: boolean; rode: boolean; moved: number; jumpRise: number; leaves: { pad: number; walk: { rise: number; col: number; floor: boolean; toPit: number }; run: { rise: number; col: number; floor: boolean; toPit: number } }[]; bad: unknown[]; leafSkins: number; springs: number[]; falls: number };
+      return { big, rollers: info.rollers.length, looks: [...new Set(info.rollers.map((m) => m.look))], xSpan: xs.map(span), ySpan: ys.map(span), high: info.rollers[7].y, on, rode, moved, jumpRise, leaves, bad, leafSkins, springs, falls: k.levelInfo().falls || 0 };
+    })()`) as { big: [string, boolean][]; rollers: number; looks: string[]; xSpan: number[]; ySpan: number[]; high: number; on: boolean; rode: boolean; moved: number; jumpRise: number; leaves: { pad: number; walk: { rise: number; col: number; floor: boolean; toPit: number }; run: { rise: number; col: number; floor: boolean; toPit: number } }[]; bad: unknown[]; leafSkins: number; springs: number[]; falls: number };
     console.log('10-5 leaves and swarms: ' + JSON.stringify(r));
-    expect(r.rollers, 'nine swarms: one over each of the eight ponds and one high').toBe(9);
+    expect(r.rollers, 'eight swarms: one over each of the first seven ponds and one high (the last pond has THE TIRED BUTTERFLIES)').toBe(8);
+    expect(r.big, 'the big butterflies of the test: awake, tired, awake, tired; the awake ones carry him, the tired ones sink at once').toEqual([['flutter', true], ['drowsy', false], ['flutter', true], ['drowsy', false]]);
     expect(r.looks).toEqual(['butterflies']);
     for (const s of r.xSpan) expect(s, 'each swarm drifts').toBeGreaterThanOrEqual(15);
     for (const s of r.ySpan) expect(s, 'and flies level').toBe(0);
@@ -840,9 +844,9 @@ test.describe('World 10 · the twists', () => {
       const seen = pits.map(() => ({ left: false, right: false, top: false, hi: 999 }));
       for (let f = 0; f < 1100; f++) {
         k.step(1, still);
-        pits.forEach(([pl, pr], i) => { const p = hs()[i].pads[0], r = p.x + p.w;
+        pits.forEach(([pl, pr], i) => { const p = hs()[i].pads[0], r = p.x + p.w, z = i === 6 ? hs()[10].pads[0] : p;   /* (pit 7 is the test of 2026-12-25: two clocks, the second one reaches the far lip) */
           if (Math.abs(p.y - 192) <= 6 && r >= pl + 8 && p.x <= pl + 6) seen[i].left = true;
-          if (Math.abs(p.y - 192) <= 6 && p.x <= pr - 8 && r >= pr + 8) seen[i].right = true;
+          if (Math.abs(z.y - 192) <= 6 && z.x <= pr - 8 && z.x + z.w >= pr + 8) seen[i].right = true;
           if (p.x >= pl && r <= pr && p.y < 192) { seen[i].top = true; seen[i].hi = Math.min(seen[i].hi, Math.round(p.y)); } });
       }
       /* ride the first clock (H1, the 3 pit): board at the left lip, ride over, step off at the right lip */
@@ -870,7 +874,7 @@ test.describe('World 10 · the twists', () => {
       return { hands: info.hands.length, looks: info.hands.map((h) => h.look), pits: pits.length, seen, ride1, ride5, mBoard, low: Math.round(low), high: Math.round(high), ledge, sl, hubRow: Math.round(hub.cy / 16 * 10) / 10, hour: hs()[9].pads[0].r / 16, falls: k.levelInfo().falls || 0 };
     })()`) as { hands: number; looks: string[]; pits: number; seen: { left: boolean; right: boolean; top: boolean; hi: number }[]; ride1: { boarded: boolean; carried: number; x: number; pr: number; y: number; onGround: boolean }; ride5: { boarded: boolean; carried: number; x: number; pr: number; y: number; onGround: boolean }; mBoard: boolean; low: number; high: number; ledge: { x: number; y: number; onGround: boolean }; sl: number[]; hubRow: number; hour: number; falls: number };
     console.log('10-7 clock hands: ' + JSON.stringify(r));
-    expect(r.hands, 'ten hands: eight little clocks in the pits, and the great clock\'s two').toBe(10);
+    expect(r.hands, 'eleven hands: eight little clocks in the pits, the great clock\'s two, and the second clock of the test (HAND TO HAND)').toBe(11);
     expect(r.looks.slice(0, 9).every((l) => l === 'minute') && r.looks[9] === 'hour').toBe(true);
     expect(r.pits, 'eight pits, eight clocks').toBe(8);
     r.seen.forEach((s, i) => { expect(s.left, `clock ${i + 1}: flush with the left lip`).toBe(true); expect(s.right, `clock ${i + 1}: flush with the right lip`).toBe(true); expect(s.top, `clock ${i + 1}: over the top of its pit`).toBe(true); });

@@ -13,13 +13,15 @@
      with a 3-wide gap on top, the hoodoo floor and a ledge, the bench
      wall); act 2 twists it (THE STRIPED WALL, 6 high, with a 4-wide gap
      on top; THE CANYON CRACK; the narrows; the high trail 4/4); act 3
-     tests it (the canyon floor 5/5/4, THE HORSESHOE: the 6-high climb
+     tests it (the canyon floor, THE ROCK SCALES, THE HORSESHOE: the 6-high climb
      out to the rim and two 5-wide gaps on top, the rim trail 5/4).
    Acts (thirds): 0-107 teach (the lookout 3, the first wall 3, the
      hoodoo floor 3, the bench 3, the checkpoint) · 108-215 twist (THE
      STRIPED WALL 4, THE CANYON CRACK 4, the narrows 4, the high trail
-     4/4) · 216-323 test (the canyon floor 5/5/4, THE HORSESHOE 5/5, the
+     4/4) · 216-323 test (the canyon floor, THE ROCK SCALES, THE HORSESHOE 5/5, the
      rim trail 5/4, the rim parking lot).
+   The one real test (2026-12-25): THE ROCK SCALES (c221-245), two pairs
+     of balanced rocks over the river and a bank four high.
    Signature set-piece: THE HORSESHOE (S10): the last wall, six tiles of
      striped rock straight up, and two 5-wide gaps along the rim.
    Secrets: visible = THE EAGLE'S NEST (S5): a nest sticks out of the
@@ -66,10 +68,10 @@ KinanLevels.register({
     160,160,176,192,192,192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,
     /* S8 189-215 the high trail: up (c192-195), 4-wide gaps c199-202 and c206-209 */
     192,192,192,176,160,144,128,128,128,128,null,null,null,null,128,128,128,null,null,null,null,128,128,128,128,128,128,
-    /* S9 216-242 down to the canyon floor (c217-222): 5-wide gaps c223-227 and c231-235, a 4-wide gap c239-242 between hoodoos */
-    128,144,160,176,192,192,192,null,null,null,null,null,192,192,192,null,null,null,null,null,192,192,192,null,null,null,null,
-    /* S10 243-269 THE HORSESHOE: six high (c246-251), the rim (c252-255) and THE RIM SPIRE, 5-wide gaps c256-260 and c264-268 */
-    192,192,192,176,160,144,128,112,96,96,96,96,96,null,null,null,null,null,96,96,96,null,null,null,null,null,96,
+    /* S9 216-242 down to the canyon floor (c217-222) · THE ROCK SCALES over the river c223-242 (2026-12-25), the test */
+    128,144,160,176,192,192,192,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+    /* S10 243-269 the bank behind THE ROCK SCALES, four high (c243-249) · THE HORSESHOE: up (c250-251), the rim (c252-255) and THE RIM SPIRE, 5-wide gaps c256-260 and c264-268 */
+    128,128,128,128,128,128,128,112,96,96,96,96,96,null,null,null,null,null,96,96,96,null,null,null,null,null,96,
     /* S11 270-296 the rim trail: a 5-wide gap c274-278, down (c283-286), a 4-wide gap c290-293 */
     96,96,96,96,null,null,null,null,null,96,96,96,96,112,128,144,160,160,160,160,null,null,null,null,160,160,160,
     /* S12 297-323 reward: the rim parking lot, the gift row, Dad's truck */
@@ -91,7 +93,7 @@ KinanLevels.register({
       [167, 8],   /* S7 */
       [196, 4],   /* S8 */
       [220, 8],   /* S9 */
-      [245, 8],   /* S10 */
+      [246, 4, 'heart'],   /* S10 up on the bank, behind the test */
       [302, 8, 'heart'], [304, 8], [306, 8, 'cake']   /* S12 */
     ],
     brick: [
@@ -118,8 +120,8 @@ KinanLevels.register({
     [149, 4, 'magpie'],   /* S6 */
     [168, 11, 'babydino'], [175, 5, 'crow'], [184, 11, 'raccoon'],   /* S7 */
     [190, 11, 'babydino'], [201, 4, 'magpie'], [208, 3, 'crow'],   /* S8 */
-    [224, 5, 'magpie'], [232, 5, 'crow'], [240, 5, 'magpie'],   /* S9 */
-    [244, 11, 'squirrel'], [259, 6, 'magpie'], [267, 6, 'magpie'],   /* S10 */
+    [213, 3, 'magpie'],   /* S9 (over THE ROCK SCALES nobody flies at him) */
+    [259, 6, 'magpie'], [267, 6, 'magpie'],   /* S10 */
     [281, 5, 'magpie'], [292, 6, 'crow'],   /* S11 */
     [305, 11, 'gopher']   /* S12 */
   ],
@@ -136,14 +138,18 @@ KinanLevels.register({
     [160, 9], [161, 9], [162, 9], [163, 9], [164, 9], [165, 10], [166, 11], [167, 11], [168, 11], [169, 11], [171, 11], [172, 9], [173, 8], [174, 8],
     [175, 8], [176, 9], [177, 11], [178, 11], [180, 11], [182, 11], [184, 11], [186, 11], [188, 11], [190, 10], [191, 9], [192, 8], [193, 7], [194, 7],
     [195, 7], [196, 7], [197, 7], [198, 7], [199, 5], [200, 4], [201, 4], [202, 4], [203, 5], [204, 7], [205, 7], [206, 5], [207, 4], [208, 4],
-    [209, 4], [210, 5], [211, 7], [212, 7], [213, 7], [214, 7], [215, 7], [217, 7], [218, 8], [219, 9], [220, 10], [221, 11], [222, 11], [223, 9],
-    [224, 8], [225, 8], [226, 8], [227, 9], [228, 11], [229, 11], [230, 11], [231, 9], [232, 8], [233, 8], [234, 8], [235, 9], [236, 11], [237, 11],
-    [238, 11], [239, 9], [240, 8], [241, 8], [242, 9], [243, 11], [246, 10], [247, 9], [248, 8], [249, 7], [250, 6], [251, 5], [252, 5], [253, 5],
+    [209, 4], [210, 5], [211, 7], [212, 7], [213, 7], [214, 7], [215, 7], [217, 7], [218, 8], [219, 9], [220, 10], [221, 11], [222, 11],
+    [225, 9], [226, 9], [230, 8], [231, 8], [235, 9], [236, 9], [239, 6], [240, 5], [241, 5], [244, 7], [245, 7], [246, 7], [247, 7], [248, 7], [250, 6], [251, 5], [252, 5], [253, 5],
     [254, 5], [255, 5], [256, 4], [257, 3], [258, 3], [259, 3], [260, 4], [261, 5], [262, 5], [263, 5], [264, 4], [265, 3], [266, 3], [267, 3],
     [268, 4], [269, 5], [270, 5], [271, 5], [272, 5], [273, 5], [274, 4], [275, 3], [276, 3], [277, 3], [278, 4], [279, 5], [280, 5], [281, 5],
     [282, 5], [283, 5], [284, 6], [285, 7], [286, 8], [287, 9], [288, 9], [289, 9], [290, 7], [291, 6], [292, 6], [293, 6], [294, 7], [295, 9],
     [297, 9], [298, 9], [299, 9], [304, 11], [306, 11], [308, 11], [310, 11], [312, 11], [314, 11], [316, 11], [318, 11], [320, 11]
   ],
+  flags: [[220, 11]],
+  /* THE ROCK SCALES (2026-12-25, "too easy"): two pairs of balanced rocks. Where he stands sinks, the partner comes up. The far bank is four high: stand on the third rock
+     until the fourth is high enough, but not so long that he cannot reach it any more */
+  trial: { art: 'scales', at: [221, 245], hole: [223, 242], say: '⚖️ Where you stand, it sinks, and <b>the other rock comes up</b>. The wall is high!',
+    pads: [{ c: 223.1, r: 12.3, w: 4 }, { c: 228.4, r: 12.3, w: 4 }, { c: 233.7, r: 12.3, w: 4 }, { c: 239, r: 12.3, w: 3.8 }] },
   secrets: [
     { kind: 'visible', col: 108, row: 4, prize: 'heart+candles' },   /* THE EAGLE'S NEST: from the wall, a full jump back out to it */
     { kind: 'hidden', col: 145, row: 9, prize: 'GOLDEN CANDLE + the secret exit', glint240: true, exit: '6-secret' },   /* THE CANYON CRACK: drop in, bump the glinting rock, walk through the door */

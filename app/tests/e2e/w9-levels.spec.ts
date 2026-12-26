@@ -53,7 +53,7 @@ const HIGH: { id: string; what: string; from: number; to: number; top: number; p
   { id: '9-3', what: 'the parked train (last car)', from: 44, to: 51, top: 10, pits: [52, 91] },
   { id: '9-3', what: 'the mezzanine', from: 108, to: 115, top: 8, pits: [116, 141] },
   { id: '9-3', what: 'the high ledge over the concourse', from: 160, to: 162, top: 4, pits: [181] },
-  { id: '9-3', what: 'the second train (car D)', from: 209, to: 218, top: 10, pits: [219] },
+  { id: '9-3', what: 'the second train (car C, onto car D before the test)', from: 198, to: 205, top: 10, pits: [216] },
   { id: '9-4', what: 'the summit rock', from: 63, to: 65, top: 5, pits: [85] },
   { id: '9-4', what: 'the wooden-stairs plateau', from: 93, to: 98, top: 7, pits: [99, 141] },
   { id: '9-4', what: 'the big rock stairs', from: 159, to: 161, top: 5, pits: [162, 179] },
@@ -115,6 +115,7 @@ function watchErrors(page: Page): string[] {
 
 /* the sample save (no pets along: Ginger's higher jump is not what the levels were built for) */
 async function boot(page: Page): Promise<void> {
+  await page.addInitScript({ path: 'tests/e2e/late-trials.robot.js' });
   await page.addInitScript(({ key, raw }) => {
     if (sessionStorage.getItem('kv-seeded')) return;
     const data = JSON.parse(raw);
@@ -138,7 +139,7 @@ const ROUTE = `(id) => {
   const fellNear = [];
   for (; n < 500 && !k.levelInfo().cleared; n++) {
     const x0 = k.probe().x, f0 = k.levelInfo().falls || 0;
-    k.auto(30, { run: true });
+    window.__autoKnow(30);   /* (late-trials.robot.js: the plain dev bot, and before the level's one real test, 2026-12-25, somebody who knows it) */
     far = Math.max(far, Math.floor(k.probe().x / 16));
     if ((k.levelInfo().falls || 0) > f0) fellNear.push(Math.floor(x0 / 16));
   }
@@ -428,7 +429,7 @@ test.describe('World 9 · the twists', () => {
         end: { x: Math.round(end.x), y: Math.round(end.y), onGround: end.onGround }, rides: after.zipRides, zippingAtEnd: after.zipping, held, letGo: letGo.zipping, grabs: letGo.grabs, falls: k.levelInfo().falls || 0 };
     })()`) as { zips: number; caught: number; v1: number; v2: number; down: number; midZipping: boolean; end: { x: number; y: number; onGround: boolean }; rides: number; zippingAtEnd: boolean; held: boolean; letGo: boolean; grabs: number; falls: number };
     console.log('9-2 zip lines: ' + JSON.stringify(r));
-    expect(r.zips, 'eight zip lines over the harbour').toBe(8);
+    expect(r.zips, "seven zip lines over the harbour (the ship's ropes, the test, stand where the eighth was)").toBe(7);
     expect(r.caught, 'his hands catch the cable on the way up').toBeGreaterThanOrEqual(0);
     expect(r.midZipping, 'still on the cable 40 frames later').toBe(true);
     expect(r.v2, 'faster and faster (px a frame)').toBeGreaterThan(r.v1);
@@ -490,7 +491,7 @@ test.describe('World 9 · the twists', () => {
       k.playLevel('9-4'); k.godMode(); k.clearFoes();
       const def = window.KinanLevels.get('9-4'), H = def.heights;
       let top = 999;
-      for (let n = 0; n < 400 && !k.levelInfo().cleared; n++) { k.auto(10, { run: true }); const p = k.probe(); if (p.onGround) top = Math.min(top, p.y); }
+      for (let n = 0; n < 400 && !k.levelInfo().cleared; n++) { window.__autoKnow(10); const p = k.probe(); if (p.onGround) top = Math.min(top, p.y); }
       const climbed = { from: H[def.spawn.col], to: H[def.goal.col], highestFeet: top + 16, cleared: k.levelInfo().cleared };
       /* the gust on the windy ridge: stand still in the middle of c205-210, then right at its left lip (the c200-204 pit) */
       const gust = (x) => {
@@ -507,7 +508,7 @@ test.describe('World 9 · the twists', () => {
     expect(r.climbed.from - r.climbed.to, 'the lookout is eight tiles above the foot of the mountain').toBe(128);
     expect(r.climbed.cleared).toBe(true);
     expect(r.climbed.highestFeet, 'the bot climbed to the lookout').toBeLessThanOrEqual(80);
-    expect(r.wind, 'windy columns near the top').toBeGreaterThan(60);
+    expect(r.wind, 'windy columns near the top (they end where THE WARM WIND, the test, begins)').toBeGreaterThan(40);
     expect(r.mid.warnAt, 'the gust is warned first').toBeGreaterThanOrEqual(0);
     expect(r.mid.gustAt - r.mid.warnAt, 'a full second of warning').toBeGreaterThanOrEqual(55);
     expect(r.mid.pushed, 'the gust pushed him back').toBeLessThan(-4);
@@ -626,7 +627,7 @@ test.describe('World 9 · the twists', () => {
       return { lowGrav: info.lowGrav, plain, light, moon, memory, prop, old: old.length, rocks, falls: k.levelInfo().falls || 0 };
     })()`) as { lowGrav: number; plain: { rise: number; air: number; low: boolean }; light: { rise: number; air: number; low: boolean }; moon: { rise: number; air: number; low: boolean }; memory: number[]; prop: number[][]; old: number; rocks: number[]; falls: number };
     console.log('9-6 low gravity: ' + JSON.stringify(r));
-    expect(r.lowGrav, 'three light-gravity zones').toBe(111);
+    expect(r.lowGrav, 'four light-gravity zones (the last one at THE PLANETS, the test)').toBe(129);
     expect(r.plain.low).toBe(false);
     expect(r.plain.rise, 'the normal full jump (about 4.3 tiles)').toBeLessThanOrEqual(72);
     expect(r.light.low && r.moon.low, 'in the training room and on the moon walk').toBe(true);
@@ -702,7 +703,7 @@ test.describe('World 9 · the twists', () => {
     expect(r.end.x + 10, 'onto the far lip (c53)').toBeGreaterThan(53 * 16);
     expect(r.under.x, 'he walked under the hanging whiteboard').toBeGreaterThan(114 * 16);
     expect([r.under.minY, r.under.maxY], 'on the floor the whole way').toEqual([176, 176]);
-    expect(r.hanging, 'hanging whiteboards').toBeGreaterThanOrEqual(5);
+    expect(r.hanging, 'hanging whiteboards (the lift shaft, the test, is where the fifth hung)').toBeGreaterThanOrEqual(4);
     expect(r.standing, 'standing whiteboards').toBeGreaterThanOrEqual(5);
     expect(r.falls).toBe(0);
     expect(errors).toEqual([]);
@@ -741,7 +742,7 @@ test.describe('World 9 · the twists', () => {
       return { fws: info.fws.length, open, shut, warnFirst, reopened, pushed: k.twistInfo().fwPush - push0, inWall, x: Math.round(p.x), opens, deleters: drones.length, chased: Math.round(dx1 - dx0), annie, falls: k.levelInfo().falls || 0 };
     })()`) as { fws: number; open: number; shut: number; warnFirst: boolean; reopened: boolean; pushed: number; inWall: boolean; x: number; opens: number[]; deleters: number; chased: number; annie: string[]; falls: number };
     console.log('9-8 firewalls and deletion drones: ' + JSON.stringify(r));
-    expect(r.fws, 'thirteen firewalls').toBe(13);
+    expect(r.fws, 'twelve firewalls (the last two stand over the goo of the test)').toBe(12);
     expect(r.open, 'F1 is open part of the time').toBeGreaterThan(100);
     expect(r.shut, 'and shut part of the time').toBeGreaterThan(100);
     expect(r.warnFirst, 'it flickers a warning before it shuts').toBe(true);

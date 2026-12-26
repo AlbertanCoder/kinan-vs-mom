@@ -116,7 +116,7 @@ test.describe('M4b levels as files — every registered level builds and plays',
     await boot(page, `${DEV_URL}&level=1-5`);
     await page.waitForFunction(() => (window as unknown as Win).__k11.levelInfo().id === '1-5');
     const info = await page.evaluate(() => (window as unknown as Win).__k11.levelInfo());
-    expect(info).toMatchObject({ id: '1-5', name: 'THE FRONT YARD', world: 1, slot: 5, cols: 162, newWorld: true, screen: false });
+    expect(info).toMatchObject({ id: '1-5', name: 'THE FRONT YARD', world: 1, slot: 5, cols: 316, newWorld: true, screen: false });
     await expect(page.locator('#stage')).toBeVisible();
     await expect(page.locator('.lvl')).toContainText('1-5');
     expect(errors).toEqual([]);
@@ -131,7 +131,7 @@ test.describe('M4b levels as files — every registered level builds and plays',
       w.__dlg = 0;
       const mo = new MutationObserver(() => { if (!(document.querySelector('#dialog') as HTMLElement).hidden) w.__dlg!++; });
       mo.observe(document.querySelector('#dialog')!, { attributes: true, attributeFilter: ['hidden'] });
-      k.place(150 * 16, 160);
+      k.place(304 * 16, 160);
       k.step(40);
       let f = 0;
       while (!k.levelInfo().cleared && f < 400) { k.step(1, { right: true, fire: true }); f++; }

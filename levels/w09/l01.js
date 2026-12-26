@@ -42,6 +42,12 @@
      dormers, iron street lamps, a BIENVENUE banner.
    ENGINE REQUESTS: a cobblestone ground skin (the street wears the
      theme's stone colours today).
+   THE TEST (2026-12-25): THE BALCONY RAIL (S9, 229-244): the first
+     monkey bars of the game (World 12 has many): a balcony's iron rail
+     over the street to try it, then one over a 14-wide yard. It ends in
+     the middle; a washing basket glides to and fro on its line: hang
+     there till it comes, drop in, hop out on the far side. A flag right
+     before it (c222).
    ============================================================ */
 KinanLevels.register({
   id: '9-1', world: 9, slot: 1, kind: 'level',
@@ -53,7 +59,7 @@ KinanLevels.register({
   rollers: [
     [14, 36, 10, 3, 0.4, 'carriage'],   /* S1-S2 the first carriage */
     [108, 133, 10, 3, 0.5, 'carriage'],   /* S5 under the gift blocks hung over the street */
-    [236, 262, 10, 3, 0.5, 'carriage']   /* S9-S10 by the café */
+    [250, 262, 10, 3, 0.5, 'carriage']   /* S10 by the café */
   ],
   skins: [
     ['balcony', 8, 9, 10, 9], ['balcony', 71, 9, 73, 9], ['balcony', 115, 9, 117, 9], ['balcony', 119, 6, 121, 6],
@@ -76,10 +82,10 @@ KinanLevels.register({
     160,160,160,160,160,null,null,null,null,160,160,160,160,160,160,168,176,184,192,192,192,192,192,192,192,192,192,
     /* S8 189-215 a 5-wide gap c195-199, THE SECOND FACADE (house c208-213, balconies c205-207) */
     192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
-    /* S9 216-242 down the facade's steps, a 5-wide gap c230-234 */
-    192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,
+    /* S9 216-242 down the facade's steps, THE BALCONY RAIL (test) over a 14-wide gap c230-243 */
+    192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,null,null,null,null,null,null,null,null,
     /* S10 243-269 reward: THE BELL TOWER (spring c248, ledge c249-251 row 3), the café (board), the gift row, the goal */
-    192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
+    null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
   solid: [
     [74, 6, 79, 11],   /* S3 THE FIRST FACADE: a stone house six tiles tall (its balcony is in front, c71-73) */
@@ -100,13 +106,14 @@ KinanLevels.register({
       [146, 8],   /* S6 */
       [174, 6],   /* S7 on the square */
       [202, 8],   /* S8 */
-      [224, 8],   /* S9 */
-      [262, 8, 'heart'], [264, 8, 'cake']   /* S10 the gift row */
-    ],
+        /* S9 */
+      [262, 8, 'heart'], [264, 8, 'cake'],   /* S10 the gift row */
+    [246, 8]   /* S10 behind the test */
+  ],
     brick: [
       [4, 8], [6, 8],   /* S1 */
       [125, 6], [127, 6],   /* S5 */
-      [223, 8], [225, 8],   /* S9 */
+        /* S9 */
       [263, 8]   /* S10 */
     ],
     spring: [
@@ -132,8 +139,9 @@ KinanLevels.register({
     [137, 7, 'seagull'], [147, 11, 'cone'],   /* S6 */
     [168, 6, 'crow'], [174, 9, 'cone'],   /* S7 */
     [191, 11, 'cone'], [197, 7, 'seagull'], [203, 11, 'busker'],   /* S8 */
-    [222, 11, 'rollerblader'], [232, 7, 'crow'], [238, 11, 'cone'],   /* S9 */
-    [246, 11, 'cone']   /* S10 */
+      /* S9 */
+       /* S10 */
+    [216, 4, 'crow']   /* S9 */
   ],
   candles: [
     [4, 11], [6, 11], [8, 8], [9, 8], [10, 8], [12, 11], [14, 11], [16, 11], [18, 9], [20, 9], [22, 9], [24, 11], [26, 11],
@@ -144,9 +152,9 @@ KinanLevels.register({
     [136, 11], [138, 11], [140, 10], [141, 9], [142, 8], [143, 8], [144, 9], [145, 10], [148, 11], [150, 10], [152, 10], [154, 9], [156, 9], [158, 9], [160, 9],
     [162, 9], [164, 9], [166, 8], [167, 7], [168, 7], [169, 7], [170, 8], [171, 8], [176, 9], [178, 10], [180, 11], [182, 11], [185, 11], [187, 11],
     [190, 11], [192, 11], [194, 10], [195, 9], [196, 8], [197, 8], [198, 8], [199, 9], [200, 10], [204, 11], [205, 8], [206, 8], [207, 8], [206, 6], [207, 6], [209, 4], [211, 4], [213, 4],
-    [214, 6], [216, 8], [218, 10], [221, 11], [227, 11], [229, 10], [230, 9], [231, 8], [232, 8], [233, 8], [234, 9], [235, 10], [237, 11], [239, 11], [241, 11],
-    [244, 11], [248, 9], [248, 7], [249, 5], [262, 10], [264, 10], [266, 11],
-    [255, 8], [256, 8]   /* inside the café window box, behind the board */
+    [248, 9], [248, 7], [249, 5], [262, 10], [264, 10], [266, 11],
+    [255, 8], [256, 8],   /* inside the café window box, behind the board */
+    [217, 7], [219, 7], [221, 7], [227, 11], [229, 10], [230, 7], [232, 7], [234, 7], [237, 9], [240, 9], [243, 9], [245, 11]   /* S9 THE BALCONY RAIL */
   ],
   secrets: [
     { kind: 'visible', col: 120, row: 5, prize: 'heart+candles' },   /* THE FLOWER BALCONY: up the low balcony, then onto it */
@@ -155,6 +163,12 @@ KinanLevels.register({
   ],
   goldenCandle: { col: 90, row: 6 },
   checkpoint: { col: 183, row: 11 },
+  flags: [[222, 11]],   /* a flag right before the test */
+  trial: { from: 229, to: 244 },
+  /* THE BALCONY RAIL: two iron rails to hang from, hand over hand (the first over solid ground, to try it), then a washing basket that
+     glides on its line below the end of the second: look down, wait till it is there, drop into it */
+  bars: [[217, 221, 8], [229, 234, 8]],
+  rides: [['drift', 237, 11, 3, 3, 300, 0, 'basket']],
   spawn: { col: 2, row: 11 },
   goal: { col: 267, row: 11 },   /* the end of the street: on to the Old Port */
   talk: [

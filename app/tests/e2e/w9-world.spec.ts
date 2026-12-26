@@ -87,6 +87,8 @@ const FIGHT = `(src, id) => {
     if (phasesSeen.indexOf(b.phase) < 0) phasesSeen.push(b.phase);
   }
   for (let n = 0; n < 2500 && !k.levelInfo().cleared; n++) k.arenaBot(1);
+  /* 2026-12-25: the gate opens at once after the win and the talk goes on, at the goal too: let it be said to the end */
+  for (let n = 0; n < 15000; n++) { const q = k.arenaInfo(); if (!q || !(q.line || q.lineQ.length || (q.w10 && q.w10.end && !q.w10.end.ready))) break; k.step(1, { left: false, right: false, jump: false }); }
   return { a: k.arenaInfo(), frames, windup, bang, lockOut, padsOut, phasesSeen, cleared: k.levelInfo().cleared };
 }`;
 
@@ -261,7 +263,7 @@ const BEAT_HERE = `() => {
   let a = k.arenaInfo();
   for (let f = 0; f < 30000 && a.state !== 'open'; f++) a = k.arenaBot(1);
   for (let m = 0; m < 2500 && !k.levelInfo().cleared; m++) k.arenaBot(1);
-  for (let m = 0; m < 1500 && !k.levelInfo().returned; m++) k.step(1, { right: true });
+  for (let m = 0; m < 6000 && !k.levelInfo().returned; m++) k.step(1, { right: true });   /* (2026-12-25: the last words are said at the goal) */
   return { level: k.levelInfo(), deaths: a.deaths, state: a.state, annieHits: a.annieHits };
 }`;
 const SECRETS = (n: number): string => JSON.stringify(Array.from({ length: n }, (_, i) => `${i + 1}-secret`));

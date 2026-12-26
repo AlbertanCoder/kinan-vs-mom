@@ -76,10 +76,10 @@ test.describe('Slice 1 M4 — the authored Wild Yard (level 1-5) + the zero-scre
     expect(info.id).toBe('1-5');
     expect(info.area).toBe('1-5');
     expect(info.newWorld).toBe(true);          /* the new engine runs the yard */
-    expect(info.cols).toBe(162);               /* the Wild Yard alone: the 1-2 house stub is gone (levels return to the map) */
+    expect(info.cols).toBe(316);               /* the Wild Yard alone (2026-12-25: 154 columns longer: the driveway to washing day) */
     expect(info.candles).toBeGreaterThanOrEqual(28);   /* 29 authored; the one inside the golden-candle block is dropped */
-    expect(info.foes).toBe(10);                /* the yard bugs (walker rhythm, ER-10) */
-    expect(info.gifts).toBe(3);                /* popper + heart + the golden-candle block */
+    expect(info.foes).toBe(19);                /* the yard bugs (walker rhythm, ER-10): ten old ones, nine in the new part */
+    expect(info.gifts).toBe(5);                /* popper + heart + the golden-candle block, the burrow's, the tree house's */
     expect(errors).toEqual([]);
   });
 
@@ -111,7 +111,7 @@ test.describe('Slice 1 M4 — the authored Wild Yard (level 1-5) + the zero-scre
     const lips = await page.evaluate(() => {
       const k = (window as unknown as Win).__k11;
       k.playLevel('1-5'); k.godMode(); k.clearFoes();
-      /* the first column after gap3 (c52), gap4 (c90) and gap5 (c130): drop
+      /* the first column after gap3 (c52), the one at c86 (c90) and the one at c126 (c130): drop
          from y=165 (under Secret-1's semisolid ledge at c90, row 9; open air
          above the 192 ground at all three) and read the feet */
       return [52, 90, 130].map((col) => {
@@ -143,7 +143,7 @@ test.describe('Slice 1 M4 — the authored Wild Yard (level 1-5) + the zero-scre
     expect(r.falls).toBe(0);               /* never fell in a pit (stricter than the old pause check: one fall fails) */
     expect(r.paused).toBe(false);
     expect(r.cleared).toBe(true);          /* walked through the arch */
-    expect(r.px).toBeGreaterThan(159 * T);
+    expect(r.px).toBeGreaterThan(313 * T);
     expect(errors).toEqual([]);
   });
 
@@ -175,7 +175,7 @@ test.describe('Slice 1 M4 — the authored Wild Yard (level 1-5) + the zero-scre
         if (d && !(d as HTMLElement).hidden) w.__dlg!++;
       });
       mo.observe(document.querySelector('#dialog')!, { attributes: true, attributeFilter: ['hidden'] });
-      k.place(150 * 16, 30);
+      k.place(304 * 16, 30);
       k.step(60);                                   /* settle before the arch */
       const s = k.step(100, { right: true, fire: true });   /* walk through it */
       mo.disconnect();

@@ -14,10 +14,12 @@ async function boot(page: Page, params = ''): Promise<string[]> {
 test('every attack winds up, hits and comes back, and ends in the ordinary picture', async ({ page }) => {
   const errors = await boot(page);
   const seen = await page.evaluate(() => { const k = (window as any).__k11, out: any = {}; k.freeze(true);
-    k.smash.start({ arena: 5, players: [{ who: 'kinan' }, { who: 'mom', cpu: true }] }); k.smash.tweak(1, { cpu: false }); k.step(260, { left: false, right: false, up: false, down: false, jump: false });
-    for (const id of ['jab', 'jab2', 'jab3', 'dash', 'utilt', 'dtilt', 'fsmash', 'usmash']) { k.smash.tweak(0, { move: { id, t: 0, hit: [], p: 1, again: false }, onGround: true }); const s: string[] = []; for (let i = 0; i < 40; i++) { const q = k.smash.pose(0); if (q && s[s.length - 1] !== q) s.push(q); k.step(1, {}); } out[id] = s.join(' ') + ' / ' + (k.smash.pose(0) || 'ordinary'); }
+    for (const who of ['kinan', 'shad', 'chenoa', 'mom', 'dad']) { k.smash.start({ arena: 5, players: [{ who }, { who: who === 'mom' ? 'dad' : 'mom', cpu: true }] }); k.smash.tweak(1, { cpu: false }); k.step(260, { left: false, right: false, up: false, down: false, jump: false });
+    for (const id of ['jab', 'jab2', 'jab3', 'dash', 'utilt', 'dtilt', 'fsmash', 'usmash']) { k.smash.tweak(0, { move: { id, t: 0, hit: [], p: 1, again: false }, onGround: true }); const s: string[] = []; for (let i = 0; i < 70; i++) { const q = k.smash.pose(0); if (q && s[s.length - 1] !== q) s.push(q); k.step(1, {}); } out[who + ' ' + id] = s.join(' ') + ' / ' + (k.smash.pose(0) || 'ordinary'); } }
     return out; });
-  for (const id of Object.keys(seen)) { const p = id === 'dash' ? 'slide' : id; expect(seen[id], id).toBe(p + '_a ' + p + '_b ' + p + '_c / ordinary'); }   /* (Kinan's hit out of a run is a slide of his own) */
+  /* (2026-12-25: every fighter has attacks of his own: Kinan slides where the others dash) */
+  expect(Object.keys(seen).length).toBe(40); for (const id of Object.keys(seen)) expect(seen[id], id).toMatch(/^(\w+)_a \1_b( \1_\w)* \1_c \/ ordinary$|^(\w+)_a \3_b \3_c \/ ordinary$/);
+  expect(seen['kinan dash']).toContain('slide_a'); expect(new Set(['kinan', 'shad', 'chenoa', 'mom', 'dad'].map((w) => ['jab', 'jab2', 'jab3', 'dash', 'utilt', 'dtilt', 'fsmash', 'usmash'].map((m) => seen[w + ' ' + m]).join())).size, 'no two fighters hit alike').toBe(5);
   expect(errors).toEqual([]);
 });
 

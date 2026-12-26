@@ -20,7 +20,7 @@ async function open(page: Page, more = '', save: Any = {}) {
 }
 const phone = async (browser: Browser, save: Any = {}) => { const c = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), page = await c.newPage(); await open(page, '&touch=1', save); return page; };   /* sideways in his hands, thumbs on the glass */
 const goPick = async (page: Page) => { for (const id of ['#titleMenuBtn', '#partyBtn', '#smashBtn', '#smCpu']) await page.locator(id).click(); await expect(page.locator('#smGo')).toBeVisible(); };
-const level = (page: Page) => page.evaluate(() => [document.querySelector('[data-level].go')?.getAttribute('data-level'), document.querySelector('#cpuN')?.textContent, document.querySelector('.pickbtn.on')?.getAttribute('data-who')].join(' '));
+const level = (page: Page) => page.evaluate(() => [document.querySelector('[data-level].go')?.getAttribute('data-level'), document.querySelectorAll('.place[data-place]').length - 1, document.querySelector('.pickbtn.on')?.getAttribute('data-who')].join(' '));
 test.afterEach(() => { expect(errors).toEqual([]); });
 
 test('on the river, the cake volcano and the mud pit nobody loses a heart by walking off, or by holding back too late', async ({ page }) => {
@@ -46,6 +46,7 @@ test('every Super is worth about one knockout against three rivals who are hurt'
   await open(page);
   const r = await page.evaluate(() => { const w = window as Any, k = w.__k11, W = ['kinan', 'shad', 'chenoa', 'mom', 'dad'], out: Any = {};
     for (const who of W) { let ko = 0; const n = 22; for (let i = 0; i < n; i++) { w.__seed(i * 31 + 5); w.fight({ arena: i % 11, level: 'hard', teams: true, players: [{ who, team: 1 }, ...W.filter((q) => q !== who).slice(0, 3).map((q) => ({ who: q, cpu: true, team: 2 }))] });
+      const at = [w.f(0), w.f(1)]; [1, 0].forEach((s, j) => k.smash.tweak(s, { x: at[j].x, y: at[j].y }));   /* among them, not at the end of the row (since 2026-12-25 player 1 starts on the left) */
       for (const s of [1, 2, 3]) k.smash.tweak(s, { dmg: 80 }); k.step(30 + i * 7, {}); const me = w.f(0), near = k.smash.state().fighters.slice(1).filter((f: Any) => f.ko === 0).sort((a: Any, b: Any) => Math.abs(a.x - me.x) - Math.abs(b.x - me.x))[0];
       k.smash.tweak(0, { meter: 100, inv: 400, dmg: 0, face: near && near.x < me.x ? -1 : 1 }); const s0 = k.smash.state().fighters.map((f: Any) => f.stocks); k.smash.setInput(0, { fireBuf: 10 }); k.step(240, {}); k.smash.state().fighters.forEach((f: Any, j: number) => { if (j) ko += s0[j] - f.stocks; }); }
       out[who] = ko / n; } return out; });
@@ -66,9 +67,9 @@ test('a computer on Hard needs a moment to see a punch, expects the next one, an
 
 test('Easy on the title screen is Easy in the brawl and in the race; what he picks there is remembered', async ({ page }) => {
   await open(page, '', { tough: 'easy' }); await goPick(page); expect(await level(page)).toBe('easy 2 kinan');
-  await page.locator('[data-who="shad"]').click(); await page.locator('#cpuLess').click(); await page.reload(); await ready(page); await goPick(page); expect(await level(page)).toBe('easy 1 shad');
+  await page.locator('.pickbtn[data-who="shad"]').click(); await page.locator('[data-place="2"]').click(); await page.locator('#smOut').click(); await page.reload(); await ready(page); await goPick(page); expect(await level(page)).toBe('easy 1 shad');
   await page.evaluate(() => (document.querySelector('[data-level="hard"]') as HTMLElement).click()); await page.reload(); await ready(page); await goPick(page); expect(await level(page)).toBe('hard 1 shad');
-  const s = await page.evaluate(() => JSON.parse(localStorage.getItem('kinan-remaster-v1') || '{}')); expect(s.brawl).toEqual({ p1: 'shad', cpuN: 1, level: 'hard' }); expect(s.tough).toBe('easy');
+  const s = await page.evaluate(() => JSON.parse(localStorage.getItem('kinan-remaster-v1') || '{}')); expect(s.brawl).toEqual({ p1: 'shad', rivals: ['mom'], level: 'hard' }); expect(s.tough).toBe('easy');
   await page.evaluate(() => (window as Any).__k11.kart.menu()); await page.locator('#kRace').click(); await expect(page.locator('.kartlvl.on')).toHaveAttribute('data-lvl', 'easy');
 });
 
@@ -102,8 +103,8 @@ test('five fighters: never more than two soft flashes in a second, and none with
 
 test('Moves shows every fighter with the buttons of this device; Practice: a rival who stands, no heart is lost', async ({ browser }) => {
   const page = await phone(browser); await goPick(page); await expect(page.locator('#smMoves')).toBeVisible(); await page.locator('#smMoves').click(); await expect(page.locator('#menuMoves')).toBeVisible();
-  for (const [who, name] of [['kinan', 'Balloon Lift'], ['dad', 'Vac Truck'], ['chenoa', 'Send It Back']]) { await page.locator(`[data-mv="${who}"]`).click(); await expect(page.locator('#movesBody')).toContainText(name); await expect(page.locator('.mvlist li')).toHaveCount(4); }
-  await expect(page.locator('.mvlist')).toContainText('▲'); expect(await page.evaluate(() => { const b = document.querySelector('#menuMoves') as HTMLElement; return b.scrollHeight - b.clientHeight; }), 'one page, nothing to scroll').toBeLessThanOrEqual(1);
+  for (const [who, name] of [['kinan', 'Balloon Lift'], ['dad', 'Vac Truck'], ['chenoa', 'Send It Back']]) { await page.locator(`[data-mv="${who}"]`).click(); await expect(page.locator('#movesBody')).toContainText(name); await expect(page.locator('.mvlist[data-ml="sp"] li:visible')).toHaveCount(4); }
+  await expect(page.locator('.mvlist[data-ml="sp"]')).toContainText('▲'); expect(await page.evaluate(() => { const b = document.querySelector('#menuMoves') as HTMLElement; return b.scrollHeight - b.clientHeight; }), 'one page, nothing to scroll').toBeLessThanOrEqual(1);
   await page.locator('#movesTry').click(); await expect(page.locator('#fbLeave')).toBeVisible();
   const r = await page.evaluate(() => { const w = window as Any, k = w.__k11; k.step(260, {}); const x = w.f(1).x; k.step(120, {}); const still = Math.abs(w.f(1).x - x); for (const i of [0, 1]) { k.smash.tweak(i, { x: -900 }); k.step(3, {}); } const s = k.smash.state(); return { who: s.fighters[0].who, still, stocks: s.fighters.map((f: Any) => f.stocks), falls: s.fighters.map((f: Any) => f.falls), state: s.state }; });
   expect(r).toEqual({ who: 'chenoa', still: 0, stocks: [3, 3], falls: [1, 1], state: 'fight' });

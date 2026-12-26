@@ -2,6 +2,7 @@
 # Season 2 level generator (Worlds 12-15). Builds level files from beats. Ground is solid rows 12-13 over a floor at
 # row 14 (heights 224), so every gap is a hazard trench (the portal's glitch, lava, flood water...) and not a pit.
 import json, os, random
+import places
 
 GROUND = 12  # surface row (Kinan stands in row 11)
 
@@ -81,9 +82,10 @@ class Act:
             self.secrets.append({'kind': 'hidden', 'col': hc, 'row': 8, 'prize': 'heart+candles', 'glint240': True})
         self.c += n
     @beat
-    def gap(self, w=3):
+    def gap(self, w=3, soft=False):
+        # soft (2026-12-25, a reviewer: World 12 was a wall): a first goo gap to practise on; a miss puts him back on the bank, no heart
         w = min(5, w + (self.L.tier >= 0.45) + (self.L.tier >= 0.8))   # wider later on (he clears 6)
-        x = self.c; self.hazards.append([x, 13, x + w - 1, 14]); self.arc(x, w, 8); self.c += w
+        x = self.c; self.hazards.append([x, 13, x + w - 1, 14] + (['soft'] if soft else [])); self.arc(x, w, 8); self.c += w
     @beat
     def stairs(self):
         x = self.c; self.g(x, x + 10)
@@ -283,7 +285,9 @@ class Act:
     def pack(self, H, sol, own):
         if own is True and hasattr(self.L, 'xn'): self.flags(H); self.tunes(H)
         a = {'id': self.id, 'name': self.name, 'cols': self.c, 'heights': H if own else '@H%d' % self.c}
+        lid, act_no = self.L.id, self.L.acts.index(self)   # its own danger, pool and light (places.py)
         if self.extra.get('dark'): a['dark'] = self.extra['dark']
+        if self.extra.get('dark') and lid in places.LIGHTS: a['light'] = places.LIGHTS[lid]
         a['s2checkpoints'] = self.cps
         talk = [q for q in self.talk if not any(w in q[2] for w in getattr(self.L, 'quiet', ()))]   # (only the Christmas levels leave lines out)
         if talk: a['talk'] = talk
@@ -293,7 +297,8 @@ class Act:
         for k in ('ladders', 'vines', 'water', 'ropes', 'bars', 'rings', 'updrafts', 'skate', 'hazards'):
             v = getattr(self, 'l_' + k if k in ('ropes', 'bars', 'rings', 'skate') else k)
             if v: a[k] = v
-        if self.hazards: a['hazard'] = self.extra.get('hazard') or self.L.hazard
+        if self.water and lid in places.POOLS: a['pool'] = places.of(places.POOLS, lid, act_no)
+        if self.hazards: a['hazard'] = self.extra.get('hazard') or places.of(places.PITS, lid, act_no) or self.L.hazard
         if self.golden: a['goldenCandle'] = self.golden
         if self.secrets: a['secrets'] = self.secrets
         a['candles'] = self.candles; a['foes'] = self.foes

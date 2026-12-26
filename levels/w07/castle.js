@@ -21,26 +21,25 @@
      screen.
    Story bubbles (talk): Big Bro (Shad) on the radio, Kinan, Mom, Dad,
      Chenoa and Drizzle's sad lines. Subtitles only: no recordings.
-   The fight (index.html ARENA_KINDS.drizzle, 3 phases, one sun lamp per
-   phase): Drizzle floats over the harbour crying; nobody gets hurt and
-   Kinan never stomps it (a soft cloud: it only bounces him). Every phase
-   ends with a rest window: Drizzle closes its eyes and sniffles, and the
-   next SUN LAMP on the pier glows with a gold arrow: walk into it to
-   switch it on. Three lamps (arena columns 4, 19, 12), one per phase.
-     1 (dumb)     RAIN LANES: drips mark each lane for the whole wind-up,
-                  then it pours (stand between the lanes); big raindrops
-                  on shadows
-     2 (smarter)  FAKES a downpour (the real one starts with a STOMP);
-                  new: UMBRELLA GUSTS push Kinan back while a puddle wave
-                  rolls (an umbrella floats down: it keeps him steady and
-                  he floats if he holds JUMP); flowers grow where the rain
-                  lands now that a lamp shines
-     3 (smartest) aims where Kinan is GOING; new: WARNED LIGHTNING, three
-                  flashing targets on the floor for the whole wind-up
-                  (0.6 s or more), then the bolts strike one by one
-   Tells 50 / 40 / 36 frames (Robo-Rex 52 / 42 / 36; 36 is the 0.6 s
-   floor), shorter rests than Robo-Rex. Glitchy still offers his help
-   after 5 lost fights.
+   The fight (index.html "THE CASTLES OF WORLDS 1 TO 7", XF.garden, 2026-12-25;
+   before that a lamp whenever Drizzle had to rest): "Why does everybody always
+   run away from me?" Drizzle only wants company: it floats after Kinan
+   wherever he goes and rains wherever it is; nobody gets hurt and nobody
+   stomps it (a soft cloud: it only bounces him). LEAD it over the dry flower
+   beds on the pier (one, then two, then two at the far ends) and stay close:
+   when they stand in bloom it stops crying to look at them, and the next SUN
+   LAMP glows with a gold arrow: walk into it to switch it on. Three lamps
+   (arena columns 4, 19, 12), one per round.
+     1  RAIN LANES: drips mark each lane for the whole wind-up, then it pours
+        (stand between the lanes); big raindrops on shadows
+     2  FAKES a downpour (the real one starts with a STOMP); UMBRELLA GUSTS
+        push Kinan back while a puddle wave rolls (an umbrella floats down: it
+        keeps him steady and he floats if he holds JUMP)
+     3  aims where Kinan is GOING; WARNED LIGHTNING, three flashing targets on
+        the floor for the whole wind-up (0.6 s or more), then the bolts strike
+        one by one
+   Tells 50 / 40 / 36 frames (36 is the 0.6 s floor), shorter rests than
+   Robo-Rex. Glitchy still offers his help after 5 lost fights.
    The third lamp is the rainbow: Drizzle stops crying ("I made a
    RAINBOW?"), Kinan stays to talk, the clouds roll away and the sun comes
    out over the harbour; the gates fall and the goal is a few steps on.

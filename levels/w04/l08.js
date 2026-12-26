@@ -18,8 +18,8 @@
      3-wide hole, the Princess Theatre's marquee) · 90-179 twist (THE
      PRINCESS THEATRE, THE ROOFTOP PATIOS, the checkpoint, the Fringe
      stage, a 4-wide construction hole, THE OLD STREETCAR and a 4-wide
-     hole) · 180-269 test (a 5-wide ravine off the top of the hill, a
-     trampoline at the lip of a 5-wide hole, THE NEON TOWER, the High
+     hole) · 180-269 test (a 5-wide ravine off the top of the hill, THE
+     LAST STREETCAR (the one real test, 2026-12-25), THE NEON TOWER, the High
      Level Bridge).
    Signature set-piece: THE PRINCESS THEATRE + THE ROOFTOP PATIOS (S4-S5):
      the acrobats' trampoline throws Kinan over the theatre's nine-tile
@@ -68,9 +68,9 @@ KinanLevels.register({
     /* S7 162-188 the tram stop (c163-164) · THE OLD STREETCAR (c166-174) · the trolley wire · a 4-wide hole c177-180 */
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,192,
     /* S8 189-215 up the hill (c192-194, 1:1) · a 5-wide ravine c200-204 jumped off the top · the slope down to the river */
-    192,192,192,176,160,144,144,144,144,144,144,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,
+    192,192,192,176,160,144,144,144,144,144,144,null,null,null,null,null,192,192,192,192,null,null,null,null,null,null,null,
     /* S9 216-242 a trampoline at the lip (c217) of a 5-wide hole c218-222 · THE NEON TOWER (skill, c232-236) */
-    192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
+    null,null,null,null,null,null,null,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
     /* S10 243-269 reward: up onto THE HIGH LEVEL BRIDGE's top deck (c248-262) · the bridge to downtown */
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
@@ -87,11 +87,10 @@ KinanLevels.register({
     [246, 10, 246, 11], [247, 8, 247, 11] /* S10 the stairs up to the High Level Bridge */
   ],
   tiles: {
-    gift: [[6, 8, 'popper'], [43, 8], [67, 3, 'heart'], [88, 8, 'gold'], [115, 1], [137, 8], [168, 3], [252, 4], [254, 4, 'heart'], [256, 4]],
+    gift: [[6, 8, 'popper'], [43, 8], [67, 3, 'heart'], [88, 8, 'gold'], [115, 1], [137, 8], [168, 3], [252, 4], [254, 4, 'heart'], [256, 4], [230, 8, 'heart']],
     brick: [[5, 8], [7, 8], [42, 8], [44, 8], [136, 8], [138, 8], [253, 4], [255, 4]],
     spring: [[31, 11], [32, 11],          /* the acrobats' trampoline */
-             [90, 11], [91, 11],          /* the trampoline at the theatre */
-             [217, 12]],                  /* act 3: a trampoline at the lip of the hole */
+             [90, 11], [91, 11]],         /* the trampoline at the theatre */
     shelf: [[11, 8], [12, 8], [13, 8], [14, 8],             /* S1 a shop awning */
             [86, 8], [87, 8], [89, 8],    /* S4 THE PRINCESS MARQUEE (its middle block is the hidden one) */
             [176, 8], [177, 8],           /* S7 THE TROLLEY WIRE block (visible secret) */
@@ -107,8 +106,8 @@ KinanLevels.register({
          [114, 3, 'drummer'], [122, 1, 'magpie'], [128, 11, 'raccoon'],
          [151, 9, 'busker'], [157, 11, 'drummer'], [155, 4, 'magpie'],
          [170, 6, 'drummer'],
-         [209, 11, 'biker'], [213, 4, 'magpie'],
-         [235, 3, 'magpie'], [240, 11, 'raccoon'],
+         [251, 11, 'biker'], [202, 3, 'magpie'],
+         [235, 3, 'magpie'], [244, 11, 'raccoon'],
          [258, 11, 'drummer']],
   candles: [[3, 11], [4, 11], [5, 7], [7, 7], [9, 11], [11, 7], [12, 7], [13, 7], [14, 7], [17, 11], [18, 11], [24, 11], [25, 11],
             [29, 10], [30, 9], [31, 7], [32, 5], [33, 3], [34, 2], [35, 2], [36, 3], [37, 3], [38, 3], [39, 7], [42, 7], [44, 7],
@@ -124,10 +123,15 @@ KinanLevels.register({
             [176, 10], [177, 9], [178, 8], [179, 8], [180, 9], [181, 10], [184, 11], [185, 11],
             [192, 10], [193, 9], [195, 8], [196, 8], [197, 8], [198, 8],
             [199, 7], [200, 6], [201, 5], [202, 5], [203, 6], [204, 7], [205, 9], [206, 10],
-            [217, 10], [218, 7], [219, 4], [220, 3], [221, 3], [222, 4], [223, 7], [224, 10],
+            [210, 8], [211, 8], [214, 6], [215, 6], [218, 8], [219, 8], [222, 6], [223, 6], [226, 8],
             [232, 8], [233, 8], [236, 5], [237, 5], [233, 2], [228, 11], [229, 11],
             [246, 9], [247, 7], [249, 7], [250, 7], [251, 7], [257, 7], [258, 7], [259, 7], [260, 7], [261, 7], [252, 3], [254, 3], [256, 3],
             [264, 11], [265, 11]],
+  flags: [[206, 11]],
+  /* THE LAST STREETCAR (2026-12-25, "too easy"): it starts when he stands on its roof. Jump over the low signs that come, stay down under the high one */
+  trial: { art: 'streetcar', at: [207, 229], hole: [209, 227], say: '🚋 All aboard, on the roof! <b>Jump</b> the low signs, <b>stay down</b> under the high one.',
+    pads: [{ w: 5, per: 560, trig: 'step', k: [[0, 209.1, 10.4], [24, 209.1, 10.4], [254, 222.9, 10.4], [330, 222.9, 10.4], [560, 209.1, 10.4]] }],
+    things: [{ c: 215.7, r: 9.3, w: 0.8, h: 1.05, fx: 'bump' }, { c: 219, r: 2, w: 1.6, h: 6.7, fx: 'bump' }, { c: 223.9, r: 9.3, w: 0.8, h: 1.05, fx: 'bump' }] },
   secrets: [
     { kind: 'visible', col: 177, row: 7, prize: 'heart+candles' },                /* THE TROLLEY WIRE: walk off the streetcar roof */
     { kind: 'hidden', col: 88, row: 8, prize: 'GOLDEN CANDLE', glint240: true },  /* THE PRINCESS MARQUEE */

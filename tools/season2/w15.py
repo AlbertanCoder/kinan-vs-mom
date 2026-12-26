@@ -130,7 +130,7 @@ a.run(16); a.shelves(); a.glide(14); a.run(10); a.rings(10); a.run(10); a.spring
 L.write(OUT + 'secret.js', HD)
 
 # ---- 15-8 THE EIFFEL TOWER (the gargoyle) ----
-L = lv('15-8', 10, 'THE EIFFEL TOWER', 369, up=40)
+L = lv('15-8', 10, 'THE EIFFEL TOWER', 369, up=70)
 a = L.act('THE TOWER GARDENS')
 a.say(2, 'MOM', 'The Eiffel Tower, all lit up. ...Robin, this is the most romantic night of my life.')
 a.say(8, 'KINAN', 'Come ON, you guys! STOP! ...okay, fine. It IS really pretty.')

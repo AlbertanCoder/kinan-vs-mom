@@ -287,11 +287,14 @@ function build0(w,lk){
   const M=w.M;
   w.zone=(X,Y)=>{for(const z of (w.zones||[])){if(z.f&&z.f(X,Y,w))return z.k;if(z.e&&((X-z.e[0])/z.e[2])**2+((Y-z.e[1])/z.e[3])**2<1)return z.k;if(z.r&&X>=z.r[0]&&X<z.r[0]+z.r[2]&&Y>=z.r[1]&&Y<z.r[1]+z.r[3])return z.k;}return w.ground;};
   /* the route: smooth curves through each stop's waypoints (sharp zigzags in the Glitch) */
+  /* the maps of Worlds 12 to 15 had ruler-straight trails: a longer one without waypoints winds a little, on dry ground only (2026-12-25) */
+  const wind=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<56)return [];const s=(a[0]*7+b[1]*3)%2?1:-1,h=Math.min(17,L*0.12),out=[];
+    for(const[f,k]of [[0.28,1],[0.52,0.1],[0.76,-0.8]]){const q=[Math.round(a[0]+dx*f-dy/L*h*k*s),Math.round(a[1]+dy*f+dx/L*h*k*s)];out.push(M(q[0],q[1])&&M(q[0],q[1]-8)&&M(q[0],q[1]+8)?q:[Math.round(a[0]+dx*f),Math.round(a[1]+dy*f)]);}return out;};
   /* the trail network: every piece of trail is drawn once; side branches hang off it */
   const ptOf=k=>typeof k==='number'?w.stops[k].at:w.J[k];
   /* entryPath / exitPath join this world to its neighbours at the map edge */
   w.J=w.J||{};const xtra=[];if(w.exitPath){w.J.__OUT=w.exitPath.to;xtra.push([lastStop(w),'__OUT',w.exitPath.via||[],w.exitPath]);}if(w.entryPath){w.J.__IN=w.entryPath.from;xtra.push(['__IN',0,w.entryPath.via||[],w.entryPath]);}
-  w.E=(w.edges||w.stops.slice(1).map((st,i)=>[i,i+1,st.via||[],st.road?{road:1}:0])).concat(xtra).map(([a,b,via,o])=>{const raw=[ptOf(a),...(via||[]),ptOf(b)];const geo=(w.sharp||(o&&o.road))?dense(raw,3):dense(chaikin(raw,4),3);return {a,b,geo,len:segLen(geo),road:!!(o&&o.road),style:(o&&o.style)||null};});
+  w.E=(w.edges||w.stops.slice(1).map((st,i)=>[i,i+1,st.via||[],st.road?{road:1}:0])).concat(xtra).map(([a,b,via,o])=>{const raw=[ptOf(a),...(via&&via.length?via:w.flat?wind(ptOf(a),ptOf(b)):via||[]),ptOf(b)];const geo=(w.sharp||(o&&o.road))?dense(raw,3):dense(chaikin(raw,4),3);return {a,b,geo,len:segLen(geo),road:!!(o&&o.road),style:(o&&o.style)||null};});
   const key=k=>(typeof k==='number'?'s':'j')+k;
   const route=(from,to)=>{const dist={},prev={},done={},nodes=new Set();w.E.forEach(e=>{nodes.add(key(e.a));nodes.add(key(e.b));});dist[key(from)]=0;
     for(;;){let u=null,ud=1e18;for(const n of nodes)if(!done[n]&&dist[n]!==undefined&&dist[n]<ud){ud=dist[n];u=n;}if(u===null||u===key(to))break;done[u]=1;
@@ -483,6 +486,24 @@ function drawGate(w,t,wave){if(w.travel||w!==cur())return;
   txt(s1,X-bfWidth(s1,7)/2,Y-47,'#1b1220',7,1);txt(s2,X-bfWidth(s2,7)/2,Y-40,g.peek?'#1f6e3a':'#7d1f33',7,1);
   if(!wave)return;const gx=X+30,gy=Y-2+Math.round(Math.sin(t/260)*2);glitchySpr(gx,gy,t,1);
   const up=Math.floor(t/220)%2;G.save();G.translate(gx,gy);G.scale(1.3,1.3);px('#7a2fd0',-11,up?-14:-11,3,up?6:3);px('#1b1220',-11,up?-15:-12,3,1);G.restore();}
+/* WHERE TWO WORLDS MEET their rivers and meadows end at a straight line: a strip of wood stands on it, open where the way goes through (2026-12-25).
+   Drawn after the evening light of both, so that light does not cut it in two. q: the canvas, ox, oy: where the map's corner is on it; off: where the other world stands beside this one; pts: the way over */
+const woodPic={},woods={};
+function woodOf(night,snow){const lk=LOOK&&LOOK.wood,k=(lk?'n':'o')+(night||'')+(snow?'s':'');if(woodPic[k])return woodPic[k];
+  const own=(f,W,H,X,Y)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const G0=G;G=c.getContext('2d');f(X,Y);G=G0;return c;};
+  const T=lk?LOOK.wood(snow):{tall:[own(snow?P.snowpine||P.tree:P.tree,24,28,11,24)],low:[own(P.bush||P.tree,24,28,11,24)]};
+  const dim=c=>{if(!night)return c;const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const g=d.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='multiply';g.fillStyle=night;g.fillRect(0,0,d.width,d.height);g.globalCompositeOperation='destination-in';g.drawImage(c,0,0);return d;};
+  return woodPic[k]={tall:T.tall.map(dim),low:T.low.map(dim)};}
+function seamWood(q,ox,oy,w,o,off,pts){const key=w.n+'>'+o.n+'@'+off;let L=woods[key];
+  if(!L){L=woods[key]=[];const up=off[0]===w.WW||off[0]===-o.WW,at=up?(off[0]>0?w.WW:0):(off[1]>0?w.WH:0),a=up?Math.max(0,off[1]):Math.max(0,off[0]),b=up?Math.min(w.WH,off[1]+o.WH):Math.min(w.WW,off[0]+o.WW);
+    let gap=-1e9,best=1e9;for(const p of pts){const d=Math.abs((up?p[0]:p[1])-at);if(d<best){best=d;gap=up?p[1]:p[0];}}
+    const land=(X,Y)=>(X>=0&&Y>=0&&X<w.WW&&Y<w.WH&&w.M(X,Y))||(X>=off[0]&&Y>=off[1]&&X<off[0]+o.WW&&Y<off[1]+o.WH&&o.M(X-off[0],Y-off[1]));
+    for(let v=a-6,i=0;v<b+10;v+=7,i++){const d=Math.abs(v-gap);if(d<22)continue;const low=d<52;
+      for(let j=0;j<(low?1:3);j++){const side=low?hash(i,9)*4-2:(j-1)*11+hash(i,j+5)*8-4,X=Math.round(up?at+side:v+hash(i,j)*5),Y=Math.round(up?v+hash(i,j)*5:at+side);
+        if(land(Math.round(up?at-6:X),Math.round(up?Y:at-6))||land(Math.round(up?at+6:X),Math.round(up?Y:at+6)))L.push([X,Y,low,hash(i*3+j,41)]);}}
+    L.sort((p,q2)=>p[1]-q2[1]);}
+  const T=woodOf(w.night||o.night||'',w.ground==='snow'&&o.ground==='snow');
+  for(const[X,Y,low,h]of L){const S=low?T.low:T.tall,c=S[Math.floor(h*S.length)],a=X-(c.width>>1)+ox,b=Y-c.height+3+oy;if(a>VW||b>VH||a<-c.width||b<-c.height)continue;q.drawImage(c,a,b);}}
 function edgeSide(w,p){return p[0]<=1?'left':p[0]>=w.WW-1?'right':p[1]<=1?'top':'bottom';}
 /* walk off this world's edge into the next one (or back); A = the world that exits, B = the one entered */
 function startCross(dir){const w=cur(),j=wi+dir,o=W[j];ensure(o);
@@ -615,9 +636,9 @@ function drawFly(t,dt){const f=fly;dt=Math.min(100,dt)*speed;f.t+=dt;
   if(w.lk&&w.night){   /* the new look: ground, movement and evening light at the map's own size, blown up once (as in draw) */
     const D=lowPic();D.fillStyle=WATER[w.water].a;D.fillRect(0,0,VW,VH);D.drawImage(w.base,-cx,-cy);if(O)D.drawImage(O.base,L.other.off[0]-cx,L.other.off[1]-cy);
     D.save();D.translate(-cx,-cy);G=D;for(const a of (w.anim||[]))A[a[0]](t,...a.slice(1));dusk(w,0,0,t);
-    if(O){D.save();D.translate(L.other.off[0],L.other.off[1]);for(const a of (O.anim||[]))A[a[0]](t,...a.slice(1));dusk(O,L.other.off[0],L.other.off[1],t);D.restore();}
+    if(O){D.save();D.translate(L.other.off[0],L.other.off[1]);for(const a of (O.anim||[]))A[a[0]](t,...a.slice(1));dusk(O,L.other.off[0],L.other.off[1],t);D.restore();D.save();D.setTransform(1,0,0,1,0,0);seamWood(D,-cx,-cy,w,O,L.other.off,L.pts);D.restore();}
     D.restore();x.drawImage(D.canvas,0,0);}
-  else{x.fillStyle=WATER[w.water].a;x.fillRect(0,0,VW,VH);x.drawImage(w.base,-cx,-cy);if(O)x.drawImage(O.base,L.other.off[0]-cx,L.other.off[1]-cy);}
+  else{x.fillStyle=WATER[w.water].a;x.fillRect(0,0,VW,VH);x.drawImage(w.base,-cx,-cy);if(O){x.drawImage(O.base,L.other.off[0]-cx,L.other.off[1]-cy);seamWood(x,-cx,-cy,w,O,L.other.off,L.pts);}}
   x.save();x.translate(-cx,-cy);G=x;
   if(!w.lk||!w.night)for(const a of (w.anim||[]))A[a[0]](t,...a.slice(1));if(!O)edges(w,cx,cy);w.stops.forEach(s=>node(s,t));drawWorldText(w);if(L.wi===f.home.wi)drawGate(w,t,false);
   if(O){x.save();x.translate(L.other.off[0],L.other.off[1]);if(!w.lk||!w.night)for(const a of (O.anim||[]))A[a[0]](t,...a.slice(1));O.stops.forEach(s=>node(s,t));drawWorldText(O);x.restore();}
@@ -649,7 +670,7 @@ function css(){if(document.getElementById('km-style'))return;const s=document.cr
   '.km-canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;outline:none;transition:transform 1.2s ease;transform-origin:50% 70%}'+
   '.km-canvas.three{transform:rotateX(40deg) scale(.9)}.km-screen:has(.three){overflow:hidden}'+
   '.km-cap{grid-area:cap;margin:0;min-width:0;display:grid;align-content:center;gap:2px;text-align:center;line-height:1.2;visibility:hidden}.km-cap.on{visibility:visible}'+
-  '.km-cap b{font-family:"Pixelify Sans",ui-monospace,monospace;font-size:22px;color:#f6c445;overflow-wrap:anywhere}.km-cap span{font-size:16px;color:#eef0ff}'+
+  '.km-cap.same b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.km-cap b{font-family:"Pixelify Sans",ui-monospace,monospace;font-size:22px;color:#f6c445;overflow-wrap:anywhere}.km-cap span{font-size:16px;color:#eef0ff}'+
   '.km-side{display:flex;gap:12px;align-items:center}.km-l{grid-area:l}.km-r{grid-area:r;justify-content:flex-end}'+
   '.km-btn{font-family:"Pixelify Sans",ui-monospace,monospace;font-weight:700;font-size:24px;min-width:72px;height:60px;border-radius:12px;border:3px solid #0b0c22;background:#282d63;color:#f4f1e8;box-shadow:0 4px 0 #0b0c22;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}'+
   '.km-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0c22}.km-btn:focus-visible{outline:3px solid #f6c445;outline-offset:2px}'+
@@ -679,8 +700,9 @@ function fit(){if(!scr||!root)return;const w0=cur(),de=document.documentElement,
   scr.style.aspectRatio=VW+'/'+VH;let w=bw,h=w*VH/VW;if(h>bh){h=bh;w=h*VW/VH;}scr.style.width=Math.floor(w)+'px';scr.style.height=Math.floor(h)+'px';}
 /* the words between the buttons: which stop this is and what is there (opts.words(stop, world) -> [title, line]) */
 let said='';
+/* the board in the picture has the stop's name already: the line under it says only what kind of place it is (2026-12-25: the name stood there twice). It stays for whoever has the page read aloud */
 function words(){const c=root&&root.querySelector('.km-cap');if(!c||!opts.words)return;const w=cur(),s=w.stops[walk?walk.to:at];const q=cross?[crossLabel(W[cross.other],cross.dir),'']:fly?['','']:opts.words(s,w)||['',''];
-  const k=q.join('|');if(k===said)return;said=k;c.textContent='';const b=document.createElement('b'),i=document.createElement('span');b.textContent=q[0];i.textContent=q[1]||'';c.appendChild(b);c.appendChild(i);c.classList.toggle('on',!!q[0]);}
+  const same=!walk&&!cross&&!banner&&!fly,k=q.join('|')+same;if(k===said)return;said=k;c.classList.toggle('same',same&&!!q[1]);c.textContent='';const b=document.createElement('b'),i=document.createElement('span');b.textContent=q[0];i.textContent=q[1]||'';c.appendChild(b);c.appendChild(i);c.classList.toggle('on',!!q[0]);}
 function mount(host,o){unmount();opts=o||{};W=opts.set==='xmas'?XM:MAIN;said='';wi=0;at=0;W.sort((a,b)=>(a.bonus?1:0)-(b.bonus?1:0)||a.n-b.n);css();   /* the 3D bonus after every trail world */
   root=document.createElement('div');root.className='km-root';
   root.innerHTML='<div class="km-side km-l"><button type="button" class="km-btn" id="owPrev" aria-label="Walk back to the last stop">◀</button><button type="button" class="km-btn" id="owNext" aria-label="Walk on to the next stop">▶</button></div>'+
@@ -767,13 +789,15 @@ function hud(){if(!FILL)return hudIn();const v=VW,n=hudNext.length;x.save();x.tr
 function hudIn(){G=x;const hw=(cross&&cross.d>cross.len/2)?W[cross.other]:cur();const s=hw.travel?hw.hud:wName(hw)+(VW<432?'':'   '+hw.hud);const w=bfWidth(s,9)+14;hudNext.push([6,6,w,18]);px('rgba(17,19,43,.86)',6,6,w,18);px('#3a3f86',6,6,w,1);px('#3a3f86',6,23,w,1);txt(s,12,11,'#f6c445',9,1);
   const cs=(opts.cane?'CANDY CANES  ':'CANDLES  ')+(opts.candles?opts.candles():0),cw=Math.max(82,bfWidth(cs,8)+16),cx0=VW-6-cw;hudNext.push([cx0,6,cw,18]);px('rgba(17,19,43,.86)',cx0,6,cw,18);px('#3a3f86',cx0,6,cw,1);px('#3a3f86',cx0,23,cw,1);txt(cs,cx0+8,11,'#eef0ff',8,0);
   /* taekwondo (2026-10-28): Kinan's belt, a small belt icon + "BLUE BELT  2 STRIPES", left of the candles (under them when the world name is long) */
-  const b=opts.belt?opts.belt():null;if(!b)return;
+  const b=opts.belt?opts.belt():null;let gy=26;const goal=()=>{   /* what he saves for (2026-12-25): the thing, how many candles more, a gold line that fills */
+    const g=opts.goal?opts.goal():null;if(!g)return;const gw=bfWidth(g.label,8)+16,gx=VW-6-gw;hudNext.push([gx,gy,gw,18]);px('rgba(17,19,43,.86)',gx,gy,gw,18);px('#3a3f86',gx,gy,gw,1);px('#3a3f86',gx,gy+16,gw,2);px('#f6c445',gx,gy+16,Math.round(gw*g.f),2);txt(g.label,gx+8,gy+5,g.f>=1?'#f6c445':'#eef0ff',8,0);};
+  if(!b){goal();return;}
   const bs=b.label,bw=bfWidth(bs,8)+32,row1=cx0-4-bw>6+w+4,bx0=row1?cx0-4-bw:VW-6-bw,by=row1?6:26;
   hudNext.push([bx0,by,bw,18]);px('rgba(17,19,43,.86)',bx0,by,bw,18);px('#3a3f86',bx0,by,bw,1);px('#3a3f86',bx0,by+17,bw,1);
   const ix=bx0+6,iy=by+4,R=b.tip||b.color;px('#1b1220',ix-1,iy+1,18,5);px(b.color,ix,iy+2,8,3);px(R,ix+8,iy+2,8,3);
   for(let k=0;k<b.stripes;k++)px('#ffffff',ix+11+k*2,iy+2,1,3);
   px('#1b1220',ix+5,iy,6,7);px(b.dark,ix+6,iy+1,4,5);px('#1b1220',ix+4,iy+6,4,5);px('#1b1220',ix+8,iy+6,4,5);px(b.color,ix+5,iy+6,2,4);px(R,ix+9,iy+6,2,4);
-  txt(bs,ix+24,by+5,'#eef0ff',8,0);}
+  txt(bs,ix+24,by+5,'#eef0ff',8,0);gy=row1?26:46;goal();}
 function glitchLevel(){const w=cur();const n=Math.max(1,lastStop(w));let v=at;if(walk)v=walk.from+(walk.to-walk.from)*Math.min(1,walk.d/Math.max(1,walk.len));return Math.max(0,Math.min(1,v/n));}
 /* lvl 0..1: World 11 starts with light scanlines and ends torn, flickering and colour-split */
 function glitchFx(t,strong,lvl){lvl=lvl||0;const a=0.08+0.1*lvl;for(let y=0;y<VH;y+=3){x.fillStyle='rgba(0,0,0,'+a+')';x.fillRect(0,y,VW,1);}
@@ -815,12 +839,12 @@ function draw(t){const dt0=t-(last||t),dt=Math.min(50,dt0);last=t;let w=cur();en
      the Christmas maps were the slowest screens in the game. Stops, people and words still go on the sharp 3x picture */
   const ev=!!w.night&&(!w.travel||!!w.lk),D=ev?lowPic():x;
   D.fillStyle=WATER[w.water].a;D.fillRect(0,0,VW,VH);D.drawImage(w.base,-cx,-cy);
-  if(cross){const o=W[cross.other];D.drawImage(o.base,cross.off[0]-cx,cross.off[1]-cy);}
+  if(cross){const o=W[cross.other];D.drawImage(o.base,cross.off[0]-cx,cross.off[1]-cy);if(!ev)seamWood(D,-cx,-cy,w,o,cross.off,cross.pts);}
   x.save();x.translate(-cx,-cy);D.save();if(ev)D.translate(-cx,-cy);G=D;
   const wat=WATER[w.water];for(let i=0;i<150;i++){const X=Math.round((hash(i,1)*w.WW+t*0.012*(i%3+1))%w.WW),Y=Math.round(hash(i,2)*w.WH);if(!w.M(X,Y)&&!w.M(X,Y-CLIFF)&&!w.M(X,Y-5)&&!onBridge(w,X,Y)&&Math.sin(t/300+i)>0)px(wat.sh,X,Y,w.water==='space'||w.water==='void'?1:3,1);}
   for(const a of (w.anim||[]))A[a[0]](t,...a.slice(1));
   dusk(w,0,0,t);unveil(w,t);
-  if(ev){if(cross){const o=W[cross.other];D.save();D.translate(cross.off[0],cross.off[1]);for(const a of (o.anim||[]))A[a[0]](t,...a.slice(1));dusk(o,cross.off[0],cross.off[1],t);D.restore();}
+  if(ev){if(cross){const o=W[cross.other];D.save();D.translate(cross.off[0],cross.off[1]);for(const a of (o.anim||[]))A[a[0]](t,...a.slice(1));dusk(o,cross.off[0],cross.off[1],t);D.restore();D.save();D.setTransform(1,0,0,1,0,0);seamWood(D,-cx,-cy,w,o,cross.off,cross.pts);D.restore();}
     if(w.fx==='snow'&&!w.weather){D.fillStyle='rgba(230,240,255,.08)';D.fillRect(cx,cy,VW,VH);}}
   D.restore();G=x;if(ev)x.drawImage(D.canvas,cx,cy);if(!cross)edges(w,cx,cy);
   w.stops.forEach(s=>node(s,t));drawCelebrate(w,t,dt);castOf(w,t);drawWorldText(w);drawGate(w,t,!walk&&!cross);

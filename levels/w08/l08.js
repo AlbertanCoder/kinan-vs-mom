@@ -37,6 +37,10 @@
    ENGINE REQUESTS: rooftop skins (tar, vents, brick parapets) · a
      water-tower skin for the tank · a lit billboard skin · the Raccoon
      King's silhouette on the castle tower.
+   THE TEST (2026-12-25): THE WINDOW WASHERS (S10, 262-275): the street is
+     11 wide here, and two window washers' cradles go up and down in it,
+     one up while the other goes down. Hop on one, change over when they
+     pass, hop off on the last roof. A flag right before it (c255).
    ============================================================ */
 KinanLevels.register({
   id: '8-8', world: 8, slot: 10, kind: 'level',
@@ -63,10 +67,10 @@ KinanLevels.register({
     144,144,144,144,144,144,144,144,144,144,144,null,null,null,null,null,144,144,144,144,144,144,144,144,144,144,null,
     /* S9 216-242 ... up a tile (128), a 4-wide gap c233-236 up to the highest roof again (112) */
     null,null,null,null,128,128,128,128,128,128,128,128,128,128,128,128,128,null,null,null,null,112,112,112,112,112,112,
-    /* S10 243-269 a 4-wide gap c249-252 down (128), a 5-wide gap c267-271 down */
-    112,112,112,112,112,112,null,null,null,null,128,128,128,128,128,128,128,128,128,128,128,128,128,128,null,null,null,
+    /* S10 243-269 a 4-wide gap c249-252 down (128), THE WINDOW WASHERS (test) over an 11-wide gap c264-274, down */
+    112,112,112,112,112,112,null,null,null,null,128,128,128,128,128,128,128,128,128,128,128,null,null,null,null,null,null,
     /* S11 270-296 the last roof (144): the gift row, Casa Loma on its hill ahead */
-    null,null,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144
+    null,null,null,null,null,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144,144
   ],
   solid: [
     [21, 4, 24, 6]   /* S1 THE WATER TOWER's tank on stilts (walk under it; the hidden gift is one of its planks) */
@@ -110,8 +114,9 @@ KinanLevels.register({
     [164, 7, 'raccoon'], [174, 4, 'crow'], [187, 8, 'raccoon'],   /* S7 */
     [195, 8, 'raccoon'], [202, 4, 'seagull'], [208, 8, 'raccoon'], [211, 8, 'raccoon'],   /* S8 THE GANG */
     [224, 7, 'raccoon'], [228, 7, 'raccoon'], [235, 3, 'crow'], [240, 6, 'raccoon'],   /* S9 */
-    [244, 6, 'raccoon'], [250, 3, 'seagull'], [258, 7, 'raccoon'], [262, 7, 'raccoon'],   /* S10 */
-    [278, 8, 'raccoon'], [284, 8, 'raccoon']   /* S11 */
+    [244, 6, 'raccoon'], [250, 3, 'seagull'], [258, 7, 'raccoon'],   /* S10 */
+    [278, 8, 'raccoon'], [284, 8, 'raccoon'],   /* S11 */
+    [269, 2, 'crow']   /* S10 */
   ],
   candles: [
     [3, 9], [5, 8], [8, 8], [10, 9], [12, 9], [13, 8], [14, 7], [15, 6], [16, 7], [17, 8], [19, 9], [22, 8], [22, 7], [25, 9],
@@ -123,8 +128,9 @@ KinanLevels.register({
     [163, 7], [166, 7], [168, 7], [170, 7], [171, 6], [172, 5], [173, 5], [174, 5], [175, 6], [176, 7], [178, 8], [180, 8], [182, 6], [182, 4], [184, 3], [188, 8],
     [190, 8], [192, 8], [194, 8], [197, 8], [199, 7], [200, 6], [201, 5], [202, 4], [203, 4], [204, 5], [205, 6], [206, 7], [208, 7], [210, 8], [212, 8], [214, 7],
     [215, 6], [216, 5], [217, 4], [218, 4], [219, 5], [220, 6], [222, 7], [226, 6], [229, 7], [231, 7], [232, 6], [233, 5], [234, 4], [235, 4], [236, 5], [237, 5], [239, 6], [241, 6],
-    [243, 6], [245, 6], [247, 6], [248, 5], [249, 4], [250, 4], [251, 4], [252, 5], [253, 6], [255, 7], [258, 6], [260, 7], [264, 7], [266, 6], [267, 5], [268, 4], [269, 4],
-    [270, 4], [271, 5], [272, 6], [273, 7], [275, 8], [277, 8], [280, 8], [282, 7], [284, 7], [286, 7], [288, 8], [290, 8]
+    [243, 6], [245, 6], [247, 6], [248, 5], [249, 4], [250, 4], [251, 4], [252, 5], [253, 6], [255, 7], [258, 6], [260, 7], 
+    [277, 8], [280, 8], [282, 7], [284, 7], [286, 7], [288, 8], [290, 8],
+    [263, 6], [266, 5], [266, 7], [269, 6], [272, 5], [272, 7], [275, 7]   /* S10 THE WINDOW WASHERS */
   ],
   secrets: [
     { kind: 'visible', col: 82, row: 4, prize: 'heart+candles' },   /* THE BILLBOARD: from the roof's edge, jump UP onto it over the gap */
@@ -133,6 +139,10 @@ KinanLevels.register({
   ],
   goldenCandle: { col: 22, row: 6 },
   checkpoint: { col: 192, row: 8 },
+  flags: [[255, 7]],   /* a flag right before the test */
+  trial: { from: 262, to: 275 },
+  /* THE WINDOW WASHERS: two cradles between the houses, one goes up while the other goes down: change over when they pass each other */
+  rides: [['lift', 265, 3, 13, 3, 300, 0, 'cradle'], ['lift', 271, 3, 13, 3, 300, 0.5, 'cradle']],
   spawn: { col: 2, row: 9 },
   goal: { col: 292, row: 8 },   /* the edge of downtown: Casa Loma ahead */
   talk: [

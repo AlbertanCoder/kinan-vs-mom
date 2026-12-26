@@ -44,6 +44,11 @@
      towers and the stadium's dome, the tower's own concrete and the
      main pod's windows right behind.
    ENGINE REQUESTS: a harness rail along the outside ledge (looks only).
+   THE TEST (2026-12-25): THE GUSTS (S8-S9, 204-228): three 5-wide gaps with
+     narrow ledges between them, where the wind really bites: jump in a
+     gust and it blows him short. WIND COMING! means: stand still, let
+     it blow over, then go (three gaps fit into one calm, if he is
+     quick). A flag right before it (c199).
    ============================================================ */
 KinanLevels.register({
   id: '8-4', world: 8, slot: 4, kind: 'level',
@@ -71,9 +76,9 @@ KinanLevels.register({
     /* S7 162-188 up the last stairs (c162-163) onto THE OUTSIDE LEDGE (wind from c164) */
     80,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,
     /* S8 189-215 the outside ledge: a 4-wide gap c194-197, a 5-wide gap c206-210 */
-    64,64,64,64,64,null,null,null,null,64,64,64,64,64,64,64,64,null,null,null,null,null,64,64,64,64,64,
+    64,64,64,64,64,null,null,null,null,64,64,64,64,64,64,64,64,null,null,null,null,null,64,64,64,64,null,
     /* S9 216-242 a 5-wide gap c223-227, the last of the outside ledge, the elevator down (c239-246) */
-    64,64,64,64,64,64,64,null,null,null,null,null,64,64,64,64,64,64,64,64,64,64,64,80,96,112,128,
+    null,null,null,null,64,64,64,null,null,null,null,null,64,64,64,64,64,64,64,64,64,64,64,80,96,112,128,
     /* S10 243-269 the bottom of the elevator, THE ROUNDHOUSE ROOF (spring c256, shelf c257-258 row 3), the gift row */
     144,160,176,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
@@ -118,9 +123,10 @@ KinanLevels.register({
     [111, 5, 'mallwalker'], [121, 3, 'camera'],   /* S5 */
     [137, 5, 'raccoon'], [151, 5, 'robot'],   /* S6 */
     [172, 3, 'mallwalker'], [182, 1, 'seagull'],   /* S7 */
-    [196, 1, 'seagull'], [201, 3, 'raccoon'], [213, 3, 'raccoon'],   /* S8 */
-    [219, 3, 'mallwalker'], [225, 1, 'crow'], [236, 3, 'raccoon'],   /* S9 */
-    [252, 11, 'raccoon']   /* S10 */
+    [196, 1, 'seagull'],   /* S8 */
+    [236, 3, 'raccoon'],   /* S9 */
+    [252, 11, 'raccoon'],   /* S10 */
+    [231, 3, 'mallwalker']   /* S8-S9 */
   ],
   candles: [
     [2, 10], [7, 11], [9, 11], [11, 11], [13, 9], [15, 10], [18, 10], [20, 10], [21, 9], [22, 8], [23, 8], [24, 9], [26, 10],
@@ -130,9 +136,10 @@ KinanLevels.register({
     [108, 5], [110, 4], [112, 5], [113, 4], [114, 3], [115, 2], [116, 2], [117, 3], [118, 4], [120, 5], [123, 5], [125, 4], [126, 2], [128, 2], [129, 4], [131, 5], [133, 5],
     [135, 5], [139, 4], [140, 3], [141, 2], [142, 2], [143, 3], [144, 4], [146, 5], [148, 4], [151, 4], [153, 5], [155, 5], [158, 5], [160, 5],
     [162, 4], [164, 3], [166, 3], [168, 3], [170, 2], [174, 3], [176, 3], [178, 3], [180, 3], [184, 3], [186, 3], [188, 3],
-    [190, 3], [192, 3], [193, 2], [194, 1], [195, 1], [196, 1], [197, 2], [199, 3], [203, 3], [205, 2], [206, 1], [207, 1], [208, 1], [209, 1], [210, 2], [211, 3], [214, 3],
-    [216, 3], [218, 3], [221, 3], [222, 2], [223, 1], [224, 1], [225, 1], [226, 1], [227, 2], [228, 3], [230, 3], [233, 2], [236, 3], [238, 3], [239, 3], [240, 4], [241, 5], [242, 6],
-    [243, 7], [244, 8], [245, 9], [246, 10], [248, 11], [250, 11], [252, 11], [254, 11], [256, 9], [256, 7], [260, 10], [262, 10], [264, 10], [266, 10], [267, 11]
+    [190, 3], [192, 3], [193, 2], [194, 1], [195, 1], [196, 1], [197, 2], [199, 3], [203, 3], [205, 2], [206, 1], [207, 1], [208, 1], [209, 1], [210, 2], 
+    [224, 1], [225, 1], [226, 1], [227, 2], [228, 3], [230, 3], [233, 2], [236, 3], [238, 3], [239, 3], [240, 4], [241, 5], [242, 6],
+    [243, 7], [244, 8], [245, 9], [246, 10], [248, 11], [250, 11], [252, 11], [254, 11], [256, 9], [256, 7], [260, 10], [262, 10], [264, 10], [266, 10], [267, 11],
+    [211, 2], [213, 2], [215, 1], [217, 0], [219, 1], [221, 3]   /* S8-S9 between the gaps of THE GUSTS */
   ],
   secrets: [
     { kind: 'visible', col: 127, row: 2, prize: 'heart+candles' },   /* THE WINDOW LEDGE: from the glass floor, jump UP onto it over the gap */
@@ -141,6 +148,9 @@ KinanLevels.register({
   ],
   goldenCandle: { col: 85, row: 3 },
   checkpoint: { col: 156, row: 5 },
+  flags: [[199, 3]],   /* a flag right before the test */
+  trial: { from: 204, to: 228 },
+  gale: true,   /* in the test a gust in the middle of a jump really blows him short */
   spawn: { col: 2, row: 11 },
   goal: { col: 268, row: 11 },   /* out the tower's doors, toward the toy store */
   talk: [

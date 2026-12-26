@@ -37,6 +37,10 @@
      zone the backdrop turns to ice cliffs, the cold pool and falling
      snow.
    ENGINE REQUESTS: none.
+   THE TEST (2026-12-25): THE WAVE (S9, 221-237): three ice floes in a
+     14-wide water; a wave lifts them one after the other. Go when the
+     first comes up and run with the wave: a floe that is late goes
+     under with him. A flag right before it (c218).
    ============================================================ */
 KinanLevels.register({
   id: '9-5', world: 9, slot: 5, kind: 'level',
@@ -63,8 +67,8 @@ KinanLevels.register({
     192,192,192,192,null,null,null,null,192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,192,192,192,
     /* S8 189-215 THE ICEBERG (c197-200, c201-204), THE SNOWY LEDGE (c202-204 row 3), a 3 gap c205-207 */
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,192,192,192,192,192,192,192,192,
-    /* S9 216-242 a 5 gap c223-227, up the slope to the colony */
-    192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,184,176,176,176,176,176,
+    /* S9 216-242 THE WAVE (test) over a 14-wide water c223-236, up to the colony */
+    192,192,192,192,192,192,192,null,null,null,null,null,null,null,null,null,null,null,null,null,null,176,176,176,176,176,176,
     /* S10 243-269 the penguin colony, the goal */
     176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176,176
   ],
@@ -83,9 +87,10 @@ KinanLevels.register({
       [154, 8],   /* S6 */
       [183, 8],   /* S7 */
       [192, 8],   /* S8 */
-      [230, 8],   /* S9 */
-      [258, 7, 'heart'], [260, 7, 'cake']   /* S10 the gift row */
-    ],
+        /* S9 */
+      [258, 7, 'heart'], [260, 7, 'cake'],   /* S10 the gift row */
+    [241, 7]   /* S9 behind the test */
+  ],
     brick: [
       [4, 8], [6, 8],   /* S1 */
       [153, 8], [155, 8],   /* S6 */
@@ -106,8 +111,10 @@ KinanLevels.register({
     [144, 11, 'penguin'], [156, 11, 'penguin'],   /* S6 the first penguins */
     [168, 6, 'seagull'], [172, 11, 'penguin'], [182, 11, 'penguin'],   /* S7 */
     [192, 11, 'penguin'], [199, 8, 'penguin'], [207, 5, 'seagull'],   /* S8 */
-    [219, 11, 'penguin'], [225, 6, 'seagull'], [231, 11, 'penguin'],   /* S9 */
-    [250, 10, 'penguin'], [256, 10, 'penguin'], [262, 10, 'penguin']   /* S10 the colony */
+      /* S9 */
+    [250, 10, 'penguin'], [256, 10, 'penguin'], [262, 10, 'penguin'],   /* S10 the colony */
+    [245, 10, 'penguin'],   /* S10 */
+    [212, 11, 'penguin']   /* S8 */
   ],
   candles: [
     [3, 11], [7, 11], [9, 11], [11, 11], [13, 11], [15, 11], [17, 11], [22, 11], [24, 11], [26, 11],
@@ -118,8 +125,9 @@ KinanLevels.register({
     [136, 11], [138, 11], [140, 11], [142, 11], [144, 11], [146, 11], [147, 10], [148, 9], [149, 8], [150, 8], [151, 9], [152, 10], [156, 11], [158, 11], [160, 11],
     [162, 11], [164, 11], [165, 10], [166, 9], [167, 8], [168, 8], [169, 9], [171, 11], [173, 11], [174, 10], [175, 9], [176, 8], [177, 8], [178, 9], [179, 10], [181, 11], [184, 11], [186, 11], [188, 11],
     [190, 11], [194, 11], [196, 11], [197, 8], [200, 8], [201, 6], [202, 6], [203, 6], [204, 6], [202, 2], [204, 2], [205, 5], [206, 5], [207, 6], [208, 8], [210, 10], [212, 11], [214, 11],
-    [216, 11], [218, 11], [220, 11], [222, 10], [223, 9], [224, 8], [225, 8], [226, 8], [227, 9], [228, 10], [232, 11], [234, 11], [236, 11], [237, 10], [239, 10], [241, 10],
-    [244, 10], [246, 10], [248, 10], [252, 10], [254, 10], [258, 9], [260, 9], [263, 10], [265, 10]
+    [216, 11], [218, 11], [241, 10],
+    [244, 10], [246, 10], [248, 10], [252, 10], [254, 10], [258, 9], [260, 9], [263, 10], [265, 10],
+    [219, 11], [221, 10], [225, 8], [227, 8], [229, 8], [231, 8], [233, 8], [235, 8], [238, 9], [240, 10]   /* S9 THE WAVE */
   ],
   secrets: [
     { kind: 'visible', col: 107, row: 5, prize: 'heart+candles' },   /* THE PUFFIN ROCK: one full jump up from the plateau */
@@ -128,6 +136,10 @@ KinanLevels.register({
   ],
   goldenCandle: { col: 83, row: 9 },
   checkpoint: { col: 137, row: 11 },
+  flags: [[218, 11]],   /* a flag right before the test */
+  trial: { from: 221, to: 237 },
+  /* THE WAVE: three floes, and a wave runs under them from the left to the right: each comes up as the one before it goes under */
+  rides: [['lift', 225, 12, 16, 2, 250, 0, 'floe'], ['lift', 229, 12, 16, 2, 250, 0.8, 'floe'], ['lift', 233, 12, 16, 2, 250, 0.6, 'floe']],
   spawn: { col: 2, row: 11 },
   goal: { col: 266, row: 10 },   /* the colony's far door: out to the Olympic Stadium */
   talk: [

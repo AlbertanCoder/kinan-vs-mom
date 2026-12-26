@@ -23,11 +23,13 @@
      DOWNTOWN STATION (81-161) down the escalator, the tracks (4), the
        checkpoint, THE CLIMB OUT (two floors), the stairs, the tracks
        (4), up the escalator ·
-     THE RIVER BRIDGE (162-242) the river (4), the repair scaffold and
+     THE RIVER BRIDGE (162-278) the river (4), the repair scaffold and
        the barricade, the river (5), the overhead-wire masts, the river
        (4), the far bank and the university stop.
      (Column numbers in these notes are counted from the start of the
      level; each area's own columns start at 0.)
+   The one real test (2026-12-25): THE TRAIN BRIDGE (c215-250), the train
+     comes the other way; two footbridges to get up on.
    Signature set-piece: THE CLIMB OUT (S5): break up through the roof of
      the lower passage, walk the middle floor, break up again, out on
      top of the station.
@@ -65,6 +67,7 @@ KinanLevels.register({
   name: "CHENOA'S BUS RIDE",
   theme: 22,                /* Chenoa's Bus Ride look: blue sky, grey city, blue transit bricks */
   spawn: { col: 2, row: 11 },
+  flags: [[213, 11]],       /* before THE TRAIN BRIDGE (columns of the whole level) */
   areas: [
     {
       id: 'bus-stop', name: 'THE BUS STOP', cols: 81,
@@ -124,39 +127,45 @@ KinanLevels.register({
       checkpoint: { col: 23, row: 12 }
     },
     {
-      id: 'river-bridge', name: 'THE RIVER BRIDGE', cols: 81,
-      /* S7-S9: the river c167-170 (4), the repair scaffold and the barricade, the river c187-191 (5), the masts, the river c207-210 (4), the far bank */
+      id: 'river-bridge', name: 'THE RIVER BRIDGE', cols: 117,
+      /* S7-S9: the river c167-170 (4), the repair scaffold and the barricade, the river c187-191 (5), the masts, the river c207-210 (4), THE TRAIN BRIDGE c215-250, the far bank */
       heights: [
         192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,
         null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,192,192,192,192,192,
+        /* the test, c215-250 (2026-12-25): THE TRAIN BRIDGE, a deck with rails and two footbridges over them */
+        192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
         192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
       ],
       solid: [
           [14, 4, 15, 8], [14, 9, 17, 9], [20, 9, 20, 11], [21, 7, 24, 11]
       ],
       tiles: {
-        gift: [[29, 8, "candle"], [56, 8, "heart"], [66, 8, "cake"]],
-        brick: [[18, 9], [19, 9], [52, 8], [53, 8], [55, 8], [57, 8]],
-        spring: [[61, 11]],
+        gift: [[29, 8, "candle"], [92, 8, "heart"], [102, 8, "cake"]],
+        brick: [[18, 9], [19, 9], [88, 8], [89, 8], [91, 8], [93, 8]],
+        spring: [[97, 11]],
         shelf: [[22, 4], [23, 4], [24, 4], [31, 9], [34, 6], [37, 3], [38, 3], [39, 3],
-               [40, 3], [41, 3]]
+               [40, 3], [41, 3], [64, 9], [65, 9], [66, 9], [74, 9], [75, 9], [76, 9]]   /* (the last six: where the train cannot get him) */
       },
       foes: [
-          [10, 11, 'cone'], [27, 2, 'magpie'], [32, 11, 'hopcone'], [39, 11, 'pothole'], [46, 6, 'magpie'], [51, 11, 'biker'],
-          [74, 6, 'magpie']
+          [10, 11, 'cone'], [27, 2, 'magpie'], [32, 11, 'hopcone'], [39, 11, 'pothole'], [46, 6, 'magpie'], [89, 11, 'biker'],
+          [110, 6, 'magpie']
       ],
       candles: [
           [1, 11], [2, 11], [4, 10], [5, 9], [6, 8], [7, 8], [8, 9], [9, 10], [15, 11], [16, 11], [17, 11], [18, 11],
           [19, 11], [21, 6], [22, 6], [23, 6], [24, 6], [22, 3], [24, 3], [25, 7], [26, 6], [27, 6], [28, 7], [29, 7],
           [30, 9], [30, 11], [31, 8], [34, 5], [36, 4], [37, 2], [41, 2], [43, 10], [44, 9], [45, 8], [46, 8], [47, 8],
-          [48, 9], [49, 10], [54, 11], [58, 11], [61, 8], [61, 5], [60, 3], [61, 2], [62, 2], [63, 3], [68, 11], [69, 11],
-          [71, 11], [72, 11], [73, 11], [75, 11]
+          [48, 9], [49, 10], [60, 11], [64, 8], [66, 8], [70, 11], [74, 8], [76, 8], [80, 11], [90, 11], [94, 11], [97, 8], [97, 5], [96, 3], [97, 2], [98, 2], [99, 3], [104, 11], [105, 11],
+          [107, 11], [108, 11], [109, 11], [111, 11]
       ],
       secrets: [
         {kind:  'visible',  col:  23,  row:  3,  prize:  'heart+candles'},
         {kind:  'skill',  col:  39,  row:  2,  prize:  'hat'}
       ],
-      goal: { col: 77, row: 11 }
+      /* THE TRAIN BRIDGE (2026-12-25, "too easy"): the train comes the other way. The lamps blink and the bell rings before it: up on a footbridge,
+         let it pass under him, then on to the next one. If it gets him it takes him back to the platform */
+      trial: { art: 'lrt', at: [53, 88], hole: [56, 84], say: '🚆 Red lamps: <b>a train is coming!</b> Get up on a footbridge and let it pass.',
+        things: [{ w: 10, h: 2.6, fx: 'back', in: 3, per: 230, warn: [[0, 75]], k: [[0, 86, 9.35, 0], [74, 86, 9.35, 0], [75, 85, 9.35], [200, 46, 9.35], [201, 46, 9.35, 0]] }] },
+      goal: { col: 113, row: 11 }
     }
 
   ]

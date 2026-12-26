@@ -96,7 +96,7 @@ test.describe('QA fix: the texts match the game', () => {
     await page.locator('#howBtn').click();
     let t = '';   /* (2026-12-23: five short pages) */
     for (const tab of ['moves', 'treasure', 'family', 'games', 'story']) { await page.locator('[data-how="' + tab + '"]').click(); t += ' ' + ((await page.locator('#screen').textContent()) || '').replace(/\s+/g, ' '); }
-    for (const want of ['The story and the moves', 'Kinan runs by himself', 'SHIFT or X to walk', 'golden candle', 'No game over', 'checkpoint flag',
+    for (const want of ['The story and the moves', 'to run. Kinan speeds up by himself', ...(await page.evaluate(() => matchMedia('(hover:hover) and (pointer:fine)').matches) ? ['SHIFT or X to walk'] : []), 'golden candle', 'No game over', 'checkpoint flag',
       '4 cats and 2 dogs', 'crate', 'work all by themselves', 'smarter', 'castle boss', 'world map', 'saves itself after every level']) {
       expect(t, want).toContain(want);
     }
