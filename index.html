@@ -18762,7 +18762,7 @@ function ocTick(B) {
     [523, 659, 784].forEach((f, i) => AudioSys.tone(f * Math.pow(2, k / 6), 0.14, { type: 'triangle', vol: 0.06, at: i * 0.06 }));
   }
   const to = B.state === 'rise' ? top && { x: top.sx, y: top.y - P.h } : { x: O.x0 + T + 3, y: O.sum - P.h };   /* (in the fight and after it: the summit) */
-  if (!r && to && feet > to.y + P.h + 4.5 * T) { O.lift = { t: 0, x0: P.x, y0: P.y, x1: to.x, y1: to.y }; P.vx = P.vy = 0; SFX.power(); pop(P.x, P.y - 18, 'UP YOU GO!', 60, '#9fe0ff'); }
+  if (!r && to && feet > to.y + P.h + 4.5 * T) { O.fell = { top: O.top, n: (O.fell && O.fell.top === O.top ? O.fell.n : 0) + 1 }; O.lift = { t: 0, x0: P.x, y0: P.y, x1: to.x, y1: to.y }; P.vx = P.vy = 0; SFX.power(); pop(P.x, P.y - 18, 'UP YOU GO!', 60, '#9fe0ff'); }
 }
 const ocSpot = () => { const O = ocOf(), q = O.tiers[O.top]; O.lift = null; return q ? { x: q.sx, y: q.y - P.h, tree: true, hop: true } : null; };
 /* the picture during a climb: his feet low in it, so he sees what comes next above him; it holds still for a hop (not in the fight) */
@@ -18824,17 +18824,19 @@ const OC_DON = [0, -7.7, -9.5, -11.4];
 OC_LOOKS.drums = {
   make(O, q, pad) {
     O.drums = q.drums.map((d, i) => { const y = d.r * T - d.h, x = O.x0 + d.c * T, m = pad(d.w, { drum: true, i: i, look: d.look || 'big', bh: d.h, base: d.r * T, lv: 0, hit: 99, nx: x - d.w / 2, ny: y, path: (p) => { p.x = x - d.w / 2; p.y = y; p.off = false; } }); return m; });
-    O.lamps = q.lamps.map((d, i) => { const y0 = d.r * T, y1 = y0 - d.up * T, x = O.x0 + d.c * T, m = pad(42, { lamp: true, i: i, y0q: y0, y1q: y1, st: 'moor', t: 0, lit: 0, nx: x - 21, ny: y0, path: (p, t) => { p.x = x - 21; p.y = y0 + (y1 - y0) * t / 1000; p.off = false; } }); return m; });
+    O.hw = tough().soft ? 28 : 24;   /* (2026-12-26, a check with clumsy fingers: he had to stand ten dots from the edge to reach the second lantern, and it waited two seconds. Now a kick reaches further, they wait longer and are wider: on Easy most, and wider again after every second fall from the same ledge) */
+    O.lamps = q.lamps.map((d, i) => { const y0 = d.r * T, y1 = y0 - d.up * T, x = O.x0 + d.c * T, m = pad(O.hw * 2, { lamp: true, hw: O.hw, i: i, y0q: y0, y1q: y1, st: 'moor', t: 0, lit: 0, nx: x - O.hw, ny: y0, path: (p, t) => { p.x = x - p.hw; p.y = y0 + (y1 - y0) * t / 1000; p.off = false; } }); return m; });
     O.press = -99; O.jb = 0; O.cranes = null;
   },
   pre(O, first) {
     if (first) return;
     if (input.jumpBuf > O.jb) O.press = O.t; O.jb = input.jumpBuf;
     for (const m of O.lamps) {
+      const wide = Math.min(30, O.hw + 3 * ((O.fell && O.fell.top === O.top ? O.fell.n : 0) >> 1)); if (wide !== m.hw && P.rideM !== m) { m.nx += m.hw - wide; m.hw = wide; m.w = wide * 2; }
       m.t++; m.lit += clamp((m.st === 'moor' || m.st === 'down' ? 0 : 1) - m.lit, -0.03, 0.08); const sway = Math.sin((O.t + m.i * 70) / 38) * (m.st === 'moor' ? 0.6 : 0);
-      if (m.st === 'wait') { if (P.rideM === m) m.on = (m.on || 0) + 1; if (m.t > 120 || m.on > 16) { m.st = 'up'; m.t = 0; m.on = 0; } }   /* it waits for him a moment */
+      if (m.st === 'wait') { if (P.rideM === m) m.on = (m.on || 0) + 1; if (m.t > 300 || m.on > 16) { m.st = 'up'; m.t = 0; m.on = 0; } }   /* it waits for him a moment */
       else if (m.st === 'up') { m.sp = Math.min(1.05, (m.sp || 0) + 0.03); m.ny -= m.sp; if (m.ny <= m.y1q) { m.ny = m.y1q; m.st = 'stay'; m.t = 0; m.sp = 0; } }
-      else if (m.st === 'stay') { m.warn = m.t > 170; if (m.t > 240) { m.st = 'down'; m.t = 0; m.warn = false; if (ocNear(m.ny)) AudioSys.noise(0.25, { filter: 'lowpass', freq: 900, vol: 0.05 }); } }
+      else if (m.st === 'stay') { m.warn = m.t > (tough().soft ? 410 : 290); if (m.t > (tough().soft ? 480 : 360)) { m.st = 'down'; m.t = 0; m.warn = false; if (ocNear(m.ny)) AudioSys.noise(0.25, { filter: 'lowpass', freq: 900, vol: 0.05 }); } }
       else if (m.st === 'down') { m.ny = Math.min(m.y0q, m.ny + 0.75); if (m.ny >= m.y0q) { m.st = 'moor'; m.t = 0; } }
       m.sway = sway;
     }
@@ -18855,9 +18857,9 @@ OC_LOOKS.drums = {
     }
     if (P.onGround && P.rideM !== O.last) { if (O.last) O.last.lv = 0; O.last = null; }
     for (const m of O.lamps) {
-      const c = { x: m.x + 21, y: m.y + 8, kLock: m.kLock }, hit = (m.st === 'moor' || m.st === 'down') && ocKicked(c, 50, 46); m.kLock = c.kLock;
-      if (hit) { m.st = m.y < m.y0q - 2 ? 'up' : 'wait'; m.t = 0; m.sp = 0; O.lit = (O.lit || 0) + 1; s2Sound('kick'); AudioSys.noise(0.3, { filter: 'bandpass', freq: 1800, vol: 0.05 }); AudioSys.tone(440, 0.4, { type: 'triangle', vol: 0.06, slide: 880, at: 0.05 }); sparks(m.x + 21, m.y + 14, 10, ['#ffd24a', '#ff8a3a', '#ffffff']); }
-      if (m.lit > 0.6 && O.t % 24 === m.i * 9 && !progress.lite) part(m.x + 21 + rand(-8, 8), m.y + 34, { vx: rand(-0.2, 0.2), vy: 0.4, life: 24, size: 1, color: '#ffd24a', glow: true });
+      const c = { x: m.x + m.hw, y: m.y + 8, kLock: m.kLock }, hit = (m.st === 'moor' || m.st === 'down') && ocKicked(c, 78, 54); m.kLock = c.kLock;
+      if (hit) { m.st = m.y < m.y0q - 2 ? 'up' : 'wait'; m.t = 0; m.sp = 0; O.lit = (O.lit || 0) + 1; s2Sound('kick'); AudioSys.noise(0.3, { filter: 'bandpass', freq: 1800, vol: 0.05 }); AudioSys.tone(440, 0.4, { type: 'triangle', vol: 0.06, slide: 880, at: 0.05 }); sparks(m.x + m.hw, m.y + 14, 10, ['#ffd24a', '#ff8a3a', '#ffffff']); }
+      if (m.lit > 0.6 && O.t % 24 === m.i * 9 && !progress.lite) part(m.x + m.hw + rand(-8, 8), m.y + 34, { vx: rand(-0.2, 0.2), vy: 0.4, life: 24, size: 1, color: '#ffd24a', glow: true });
     }
     const pp = O.q.paper; if (pp && !O.cranes && P.y < O.sum + 10 && P.y + P.h > O.sum - 20 && P.x + 10 > O.x0 + pp[0] * T && P.x < O.x0 + (pp[1] + 1) * T) {   /* through the paper ceiling: its pieces fold into cranes */
       O.cranes = []; O.rip = P.x + 5; for (let i = 0; i < 9; i++) O.cranes.push({ x: P.x + 5 + (i - 4) * 9, y: O.sum + 6 - (i % 3) * 5, vx: (i - 4) * 0.42 + 0.2, vy: -0.7 - (i % 4) * 0.25, t: -i * 3, p: i * 1.7 });
@@ -18865,7 +18867,7 @@ OC_LOOKS.drums = {
     }
     if (O.cranes) for (const c of O.cranes) { c.t++; if (c.t < 0) continue; c.x += c.vx + Math.sin(c.t / 24 + c.p) * 0.3; c.y += c.vy * (c.t < 60 ? 1 : 0.6); }
   },
-  throws: (O) => O.drums.flatMap((m) => [-2, 2].map((d) => [Math.floor((m.nx + m.w / 2) / T) + d, Math.floor(m.ny / T) - 1, 9])).concat(O.lamps.map((m) => [Math.floor((m.nx + 21) / T), Math.floor(m.y1q / T) - 1, 4])),
+  throws: (O) => O.drums.flatMap((m) => [-2, 2].map((d) => [Math.floor((m.nx + m.w / 2) / T) + d, Math.floor(m.ny / T) - 1, 9])).concat(O.lamps.map((m) => [Math.floor((m.nx + m.hw) / T), Math.floor(m.y1q / T) - 1, 4])),
   /* ---- its drawing ---- */
   body(m) {   /* a barrel drum standing on its end: lacquer, two rows of studs, a rope */
     const w = m.w, h = m.bh, big = m.look !== 'post'; return picKeep('ocdrum' + w + 'x' + h, w + 20, h + 14, () => {
@@ -18885,18 +18887,18 @@ OC_LOOKS.drums = {
       }
     }
     for (const m of O.lamps) {   /* the mooring line, and the place it goes up to */
-      const x = Math.round(m.x + 21 - ox); if (x < -40 || x > W + 40) continue; ocL('#1b1220', 3, [x, m.y + 36, x + (m.sway || 0) * 3, m.y0q + 60]); ocL('#d8b080', 1, [x, m.y + 36, x + (m.sway || 0) * 3, m.y0q + 60]); ocR('#1b1220', x - 9, m.y0q + 58, 18, 9); ocR('#6a7090', x - 8, m.y0q + 59, 16, 7); ocR('#a8b0cc', x - 8, m.y0q + 59, 16, 1);
+      const x = Math.round(m.x + m.hw - ox); if (x < -40 || x > W + 40) continue; ocL('#1b1220', 3, [x, m.y + 36, x + (m.sway || 0) * 3, m.y0q + 60]); ocL('#d8b080', 1, [x, m.y + 36, x + (m.sway || 0) * 3, m.y0q + 60]); ocR('#1b1220', x - 9, m.y0q + 58, 18, 9); ocR('#6a7090', x - 8, m.y0q + 59, 16, 7); ocR('#a8b0cc', x - 8, m.y0q + 59, 16, 1);
       if (m.lit > 0.05) glowDisc(x, m.y + 18, 46, 'rgba(255,190,90,.5)', m.lit * (m.warn && frame % 12 < 5 ? 0.35 : 0.8));
     }
   },
-  lamp(x, y, lit, i) {   /* a round paper lantern with a wooden lid he can stand on */
-    const k = Math.round(lit * 6), c = this.lampPic(k, i); ctx.drawImage(c, Math.round(x) - 24, Math.round(y) - 2);
+  lamp(x, y, lit, i, hw) {   /* a round paper lantern with a wooden lid he can stand on */
+    const k = Math.round(lit * 6), c = this.lampPic(k, i, hw || 21); ctx.drawImage(c, Math.round(x) - 3 - (hw || 21), Math.round(y) - 2);
   },
-  lampPic: (k, i) => picKeep('oclamp' + k + '_' + i, 48, 46, () => {
-    ctx.translate(24, 2); const o = '#1b1220', u = k / 6, a = ocMix('#8a86a8', '#ffe28a', u), b = ocMix('#a6a2c0', '#fffbe0', u), d = ocMix('#5c5880', '#f08a3c', u), g = ocMix('#6a4a5c', '#c83a34', u);
-    ocE(o, 0, 20, 21, 17); ocE(d, 0, 20, 20, 16); ocE(a, 0, 20, 17, 15); ocE(b, -2, 19, 10, 12); for (let q = -2; q < 3; q++) { const w = Math.sqrt(1 - Math.pow(q * 5.4 / 16.5, 2)) * 20; ocR(ocMix(d, '#1b1220', 0.12), -w, 20 + q * 5.4, w * 2, 1); }
+  lampPic: (k, i, hw) => picKeep('oclamp' + k + '_' + i + '_' + hw, 6 + hw * 2, 46, () => {
+    ctx.translate(3 + hw, 2); const e = hw - 21; const o = '#1b1220', u = k / 6, a = ocMix('#8a86a8', '#ffe28a', u), b = ocMix('#a6a2c0', '#fffbe0', u), d = ocMix('#5c5880', '#f08a3c', u), g = ocMix('#6a4a5c', '#c83a34', u);
+    ocE(o, 0, 20, 21 + e, 17); ocE(d, 0, 20, 20 + e, 16); ocE(a, 0, 20, 17 + e, 15); ocE(b, -2, 19, 10 + e / 2, 12); for (let q = -2; q < 3; q++) { const w = Math.sqrt(1 - Math.pow(q * 5.4 / 16.5, 2)) * (20 + e); ocR(ocMix(d, '#1b1220', 0.12), -w, 20 + q * 5.4, w * 2, 1); }
     ocE(g, 0, 20, 7); ocE(b, 0, 20, 5); if (i % 2) { for (let q = 0; q < 5; q++) { const t = q * OC_TAU / 5; ocE(g, Math.sin(t) * 2.6, 20 - Math.cos(t) * 2.6, 1.8); } } else { ocP(g, [-4, 21, 0, 16, 4, 21, 1, 20, 1, 24, -1, 24, -1, 20]); }
-    ocR(o, -22, 0, 44, 7); ocR('#7a3a2c', -21, 1, 42, 5); ocR('#c87a4a', -21, 1, 42, 1); ocR('#4a2020', -21, 5, 42, 1); for (const q of [-17, -1.5, 14]) ocR('#e0b050', q, 2, 3, 3); ocR(o, -10, 34, 20, 6); ocR('#7a3a2c', -9, 35, 18, 4); for (const q of [-4, 0, 4]) ocR(ocMix('#8a4a5a', '#e8484a', u), q - 1, 39, 2, 4);
+    ocR(o, -hw - 1, 0, hw * 2 + 2, 7); ocR('#7a3a2c', -hw, 1, hw * 2, 5); ocR('#c87a4a', -hw, 1, hw * 2, 1); ocR('#4a2020', -hw, 5, hw * 2, 1); for (const q of [-hw + 4, -1.5, hw - 7]) ocR('#e0b050', q, 2, 3, 3); ocR(o, -10, 34, 20, 6); ocR('#7a3a2c', -9, 35, 18, 4); for (const q of [-4, 0, 4]) ocR(ocMix('#8a4a5a', '#e8484a', u), q - 1, 39, 2, 4);
   }),
   front(O, ox) {
     for (const m of O.drums) {
@@ -18906,7 +18908,7 @@ OC_LOOKS.drums = {
       ocE('#1b1220', x + m.w / 2, y + 2, m.w / 2 + 2, 6); ocE('#c8a878', x + m.w / 2, y + 2, m.w / 2 + 1, 5); ocE(m.hit < 8 ? '#ffffff' : '#fff2d8', x + m.w / 2, y + 2 + sq * 0.7, m.w / 2 - 2, 3.8); ocE('#e0c8a0', x + m.w / 2, y + 2.4 + sq, m.w / 5, 1.6);
       const n = O.last === m ? m.lv : 0; for (let k = 0; k < 3; k++) { const X = x + m.w / 2 + (k - 1) * 9, Y = y + m.bh - 11; ocE('#1b1220', X, Y, 3.4); ocE(k < n ? ['#ffe28a', '#ffb84a', '#ff7a3a'][k] : '#5a2430', X, Y, 2.4); if (k < n) glowDisc(X, Y, 9, 'rgba(255,190,90,.7)', 0.8); }   /* how high the next one goes */
     }
-    for (const m of O.lamps) { const x = m.x + 21 - ox; if (x > -40 && x < W + 40) this.lamp(x + (m.warn ? Math.sin(frame * 0.9) : 0), m.y, m.warn && frame % 12 < 5 ? m.lit * 0.5 : m.lit, m.i); }
+    for (const m of O.lamps) { const x = m.x + m.hw - ox; if (x > -40 && x < W + 40) this.lamp(x + (m.warn ? Math.sin(frame * 0.9) : 0), m.y, m.warn && frame % 12 < 5 ? m.lit * 0.5 : m.lit, m.i, m.hw); }
   },
   crane(x, y, t, d) {   /* an origami crane */
     const f = Math.sin(t / 5) * 7; ocP('#1b1220', [x - 12 * d, y - 6, x - 3 * d, y + 3, x + 5 * d, y + 3, x + 13 * d, y - 7, x + 6 * d, y - 1, x, y - 2 - f - 6, x - 3 * d, y - 1]); ocP('#ffffff', [x - 10 * d, y - 5, x - 3 * d, y + 2, x + 4 * d, y + 2, x + 6 * d, y]); ocP('#ffe0ea', [x - 3 * d, y, x + 5 * d, y, x + 1 * d, y - 1 - f - 5]); ocP('#ff9ab8', [x + 5 * d, y + 1, x + 12 * d, y - 6, x + 7 * d, y - 1]);
@@ -18917,7 +18919,7 @@ OC_LOOKS.drums = {
       ctx.strokeStyle = '#1b1220'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(m.x + m.w / 2 - ox, m.y + 1, m.w / 2 + 2 + u * 34, 6 + u * 14, 0, 0, OC_TAU); ctx.stroke(); ctx.strokeStyle = now ? '#ff7a3a' : '#ffe28a'; ctx.lineWidth = 2; ctx.stroke();
     }
     if (O.top < 0 && !O.drums[0].done) { const m = O.drums[0]; if (m.hit > 200) ocArrow(m.x + m.w / 2 - ox, m.y - 24, 'd'); }
-    if ((O.lit || 0) < 2 && O.top >= 0) for (const m of O.lamps) if (m.st === 'moor' && (m.i === 0 ? O.top === 0 : P.y < m.y0q + 8 && P.y > m.y0q - 60)) { toy2Hint(m.x + 21 - ox, m.y - 4 - (P.rideM === m ? 24 : 0), 'kick', P.x < m.x + 21 ? 1 : -1); break; }
+    if ((O.lit || 0) < 2 && O.top >= 0) for (const m of O.lamps) if (m.st === 'moor' && (m.i === 0 ? O.top === 0 : P.y < m.y0q + 8 && P.y > m.y0q - 60)) { toy2Hint(m.x + m.hw - ox, m.y - 4 - (P.rideM === m ? 24 : 0), 'kick', P.x < m.x + m.hw ? 1 : -1); break; }
     if (O.cranes) for (const c of O.cranes) if (c.t >= 0 && c.y > camY - VT - 30) this.crane(Math.round(c.x - ox), Math.round(c.y), c.t + c.p * 9, c.vx < 0 ? -1 : 1);
   },
   paint: {
@@ -25437,7 +25439,7 @@ function drawPlayer() {
   const w = 16, h = 18;
   const sx = Math.round(P.x + P.w / 2 - w / 2 - camX) + s2dx;
   const sy = Math.round(P.y + P.h - h) + s2dy;
-  window.__k11Draw = { sx: sx, sy: sy, camX: camX };
+  window.__k11Draw = { sx: sx, sy: sy, camX: camX, edge: kinanEdgeOn() };
   if (P.onGround) {
     ctx.fillStyle = 'rgba(0,0,0,.22)';
     ctx.beginPath(); ctx.ellipse(sx + 8, sy + 18, 7, 2.4, 0, 0, 6.284); ctx.fill();
@@ -25474,7 +25476,7 @@ function drawPlayer() {
   if (tk) { const k = paperOn() ? tk.k : Math.round(tk.k * 16) / 16; window.__k11Draw.turn = k; ctx.translate(8 - 8 * k, 0); ctx.scale(k, 1); }
   if ((s2face || (tk ? tk.face : P.face)) < 0) { ctx.translate(16, 0); ctx.scale(-1, 1); }
   if (xcrawl) {
-    ctx.drawImage(outlined(img), -8, 1); const b = beltOf(beltRank()); window.__k11Draw.belt = b.color; window.__k11Draw.crawl = 1; window.__k11Draw.kick = null;
+    if (kinanEdgeOn()) ctx.drawImage(cutOut(img), -9, 0); else ctx.drawImage(outlined(img), -8, 1); const b = beltOf(beltRank()); window.__k11Draw.belt = b.color; window.__k11Draw.crawl = 1; window.__k11Draw.kick = null;
     ctx.fillStyle = b.color; ctx.fillRect(0, 7, 2, 4); ctx.fillStyle = b.dark; ctx.fillRect(0, 10, 2, 1);
     ctx.translate(3, 7); ctx.scale(1, 0.6); drawKinanHat(0, 0, progress.hat); if (P.toque) xToque(8, 1, 0.8, 1); if (P.hat) { ctx.fillStyle = '#f6c445'; ctx.fillRect(2, -4, 12, 3); ctx.fillRect(0, -2, 16, 2); }
     ctx.restore(); ctx.globalAlpha = 1; xPowerBar(sx, sy); return;
@@ -25483,7 +25485,8 @@ function drawPlayer() {
   if (paperOn() && !s2lie && !s2face && !P.dead && (img === KS.kStand || img === KS.kWalk || img === KS.kJump || img === KS.kFall)) { img = kinanLife(KS, img, walking); kp = img.kp; }
   else if (flatOn()) { if (img === KS.kStand && walking && P.skid <= 3) img = xStep(KS.kWalk, img, Math.floor(P.anim) + 1); img = xLive(img); }
   window.__k11Draw.pose = kp ? kp.k : '';
-  ctx.drawImage(outlined(img), -1 - (kp ? kp.x : 0), -1 - (kp ? kp.y : 0));   /* a dark outline so he stands out from busy rooms */
+  if (kinanEdgeOn()) ctx.drawImage(cutOut(img), -2 - (kp ? kp.x : 0), -2 - (kp ? kp.y : 0));
+  else ctx.drawImage(outlined(img), -1 - (kp ? kp.x : 0), -1 - (kp ? kp.y : 0));   /* a dark outline so he stands out from busy rooms */
   if (kp) ctx.translate(0, kp.by);
   drawBeltOn(ctx, beltRank());   /* taekwondo: his belt, tied at the waist (the colour he has earned) */
   if (kp) ctx.translate(kp.hx, kp.hy - kp.by);   /* the hats ride on his head */
@@ -28272,7 +28275,7 @@ function padMeasure() {   /* where the buttons are, in the picture's own dots */
   const A = !shown ? [] : X ? [{ left: X.left, right: X.right, top: X.top + X.height * .32, bottom: X.top + X.height * .68 }, { left: X.left + X.width * .32, right: X.left + X.width * .68, top: X.top, bottom: X.bottom }] : rects(D ? '.fpad' : '.dpad button');
   const B = shown ? rects('.acts button:not(.slamb)') : [], box = (r) => ({ x: (r.left - q.left) * s, y: (r.top - q.top) * s - VT, w: (r.right - r.left) * s, h: (r.bottom - r.top) * s });
   { const hud = $('.hud'), bb = $('.bossbar'), e = bb && !bb.hidden && bb.offsetWidth ? bb : hud, r = e.getBoundingClientRect(); V.bar = s > 0 ? (r.bottom - q.top) * s + 3 : 30; }
-  V.key = 'x'; V.on = shown && side; V.left = V.on ? A.map(box) : []; V.right = V.on ? B.map(box) : [];
+  V.key = 'x'; V.on = shown && side; V.phone = V.on && Math.min(innerWidth, innerHeight) < 520; V.left = V.on ? A.map(box) : []; V.right = V.on ? B.map(box) : [];
   padLow();
   const lx = Math.max(0, ...(X && side ? A.slice(1) : A).map((r) => r.right - q.left)), rx = Math.max(0, ...B.map((r) => q.right - r.left)), top = Math.min(q.bottom, ...A.concat(B).map((r) => r.top));
   st.style.setProperty('--lx', Math.round(lx + 8) + 'px'); st.style.setProperty('--rx', Math.round(rx + 8) + 'px'); if (up) st.style.setProperty('--deck', Math.round(q.bottom - top) + 'px');
@@ -28289,9 +28292,11 @@ function padCam(c) {
   const go = (a, b, f) => (fresh || Math.abs(b - a) < 0.004 ? b : a + (b - a) * (1 - Math.pow(1 - f, ms / 16.7))), room = pzNow(), h = VW / 2; V.l = go(V.l, V.l0, 0.1); V.r = go(V.r, V.r0, 0.1); const el0 = V.l + 11, er0 = V.r - 11;
   V.k = V.on ? go(V.k, padFight() ? 0 : 1, 0.06) : go(V.k, 0, 0.2);
   V.ml = go(V.ml, room ? Math.min(h - 46, el0 + 26) : h - 46, 0.1); V.mr = go(V.mr, room ? Math.max(h + 46, er0 - 26) : h + 46, 0.1);
+  V.sh = go(V.sh || 0, V.phone && !room && !(V.lb > 0) ? Math.round(VW * 0.06) : 0, 0.05);   /* (2026-12-26, the Inspector: "pits at the far right sit close to KICK": he stands a little further left, so he sees a pit sooner. Always the same much: the picture never sways; on a tablet he stands in the middle, like always) */
   const x = P.x + P.w / 2 - c, a = Math.min(el0, V.ml - 5), b = Math.max(er0, V.mr + 5); let to = x;
   if (V.l > 0 && x < V.ml) to = a + Math.max(0, x - 6) * (V.ml - a) / (V.ml - 6);
   else if (V.r < VW && x > V.mr) to = b - Math.max(0, VW - 6 - x) * (b - V.mr) / (VW - 6 - V.mr);
+  if (V.sh > 0.01) to -= V.sh * clamp((x - 6) / (V.ml - 6), 0, 1) * clamp((VW - 6 - x) / (VW - 6 - V.mr), 0, 1);
   return Math.round(c - (to - x) * V.k);
 }
 /* what lies under them all the same shows through; and so do the words at the top when he jumps up behind them */
@@ -44750,6 +44755,17 @@ function outlined(img) {
   x.drawImage(img, 1, 1);
   outlineCache.set(img, c);
   return c;
+}
+/* KINAN'S PAPER EDGE (2026-12-26, the Inspector: "Kinan is small in busy scenes"): in the new look a thin light edge runs around his dark outline, as if he were cut
+   out of paper, so the eye finds him at once in front of a full wall. Only him; made once per picture and kept. Christmas and the original look have none */
+const paperEdgeCache = new WeakMap(), kinanEdgeOn = () => paperOn() && !(L && isXmas(L.levelId));
+function cutOut(img) {   /* one dot bigger than outlined(img) on every side */
+  let c = paperEdgeCache.get(img); if (c) return c;
+  const o = outlined(img), sil = document.createElement('canvas'), s = sil.getContext('2d'); sil.width = o.width; sil.height = o.height;
+  s.drawImage(o, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#fff6dc'; s.fillRect(0, 0, sil.width, sil.height);
+  c = document.createElement('canvas'); c.width = o.width + 2; c.height = o.height + 2; const x = c.getContext('2d');
+  for (const d of [[0, 1], [2, 1], [1, 0], [1, 2]]) x.drawImage(sil, d[0], d[1]);
+  x.drawImage(o, 1, 1); paperEdgeCache.set(img, c); return c;
 }
 /* the item pictures, shared with the story's gift-block items */
 function drawPickup(kind, sx, sy, bob) {

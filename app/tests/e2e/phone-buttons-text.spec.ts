@@ -178,3 +178,26 @@ test('the present\'s page with no internet, never opened before, says so; it is 
   const sw = readFileSync(`${ROOT}sw.js`, 'utf8');
   expect(sw).toMatch(/startsWith\(home \+ 'present\/'\) \? NEEDS_NET\(\)/); expect(sw).toContain('This page needs the internet.');
 });
+
+/* 2026-12-26, the Inspector: "pits at the far right sit close to KICK": on a phone held sideways he stands a little further left, so more of the way ahead is clear of the
+   buttons; the picture never sways, and on a tablet and a computer it is as it was */
+test('a phone held sideways: he stands a little left of the middle, always the same much; on a tablet and a computer he stands where he did', async ({ browser }) => {
+  const look = `const out = []; for (const id of ['1-2', '7-2', '13-2']) { await go(id); k.clearFoes(); k.teleport(W().L.w * 7); await sleep(500); const at = []; for (let i = 0; i < 6; i++) { k.step(20, { right: i % 2 === 0, left: i % 2 === 1 }); k.freeze(true); for (let j = 0; j < 160; j++) k.drawOnce(); const v = k.padView(); at.push(((v.on ? v.cam : v.plain) - v.plain) / cv.width); k.freeze(false); }
+    const kick = $('.pad .acts .pow').getBoundingClientRect(); out.push({ id, min: Math.min(...at), max: Math.max(...at), ahead: (kick.left - kin().r) / (16 * dot()) }); } return out;`;
+  type R = { id: string; min: number; max: number; ahead: number }[];
+  for (const [w, h] of PHONES) { const { page, done } = await device(browser, w, h, { save: { unlocked: 200 } }); for (const q of await run<R>(page, look)) { expect(q.min, `${w}x${h} ${q.id}`).toBeGreaterThan(0.05); expect(q.max, `${w}x${h} ${q.id}`).toBeLessThan(0.07); expect(q.ahead, `${w}x${h} ${q.id}: blocks between him and KICK`).toBeGreaterThan(7); } await done(); }
+  for (const [w, h, desk] of [[1180, 820, false], [1366, 768, true]] as const) { const { page, done } = await device(browser, w, h, { desk, save: { unlocked: 200 } }); for (const q of await run<R>(page, look)) expect(Math.max(Math.abs(q.min), Math.abs(q.max)), `${w}x${h} ${q.id}`).toBeLessThan(0.002); await done(); }
+});
+
+/* ... and "Kinan is small in busy scenes": in the new look he is cut out of light paper, one dot wide; Christmas and the original look have him as he was */
+test('the light paper edge around Kinan is there in the new look of the worlds, and nowhere else', async ({ browser }) => {
+  const { page, done } = await device(browser, 1366, 768, { desk: true, save: { unlocked: 200 } });
+  for (const [look, id, edge] of [[1, '1-2', true], [1, '7-2', true], [1, '13-2', true], [1, 'xmas-1', false], [0, '1-2', false], [0, '13-2', false]] as const) {
+    await page.goto(`${GAME}&look=${look}`); await page.waitForFunction(() => !!(window as Win).__k11 && !!(window as Win).KinanLevels?.ready);
+    const r = await run<{ edge: boolean; light: number }>(page, `await go('${id}'); await sleep(700); k.freeze(true); k.drawOnce(); const D = window.__k11Draw, b = kin(), q = cv.getBoundingClientRect(), s = dot(), x = Math.round((b.l - q.left) / s) - 6, y = Math.round((b.t - q.top) / s) - 8;
+      const c = cv.getContext('2d').getImageData(x, y, 24, 34).data; let light = 0; for (let i = 0; i < c.length; i += 4) if (c[i] > 225 && c[i + 1] > 210 && c[i + 2] > 170) light++;   /* (the light of the place is laid over it) */
+       k.freeze(false); return { edge: !!D.edge, light };`);
+    expect(r.edge, `${id}, look ${look}`).toBe(edge); if (edge) expect(r.light, `${id}: light dots around him`).toBeGreaterThan(20);
+  }
+  await done();
+});

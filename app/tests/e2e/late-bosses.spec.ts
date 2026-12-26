@@ -42,3 +42,18 @@ for (const [id, who, need] of FIGHTS) test(`${id}: ${who} becomes a friend, and 
   expect(r.won).toEqual({ state: 'friend', hits: need }); expect(r.hp).toBe(true); expect(r.open, 'the gate').toBe(true);
   expect(errors).toEqual([]);
 });
+
+/* 2026-12-26, the Inspector could not prove the fort bosses of Worlds 13 and 15: a player who sees everything a third of a second late (20 frames) wins at the first try, however hard it is set */
+for (const [id, who] of [['13-fort', 'snowmonkey'], ['15-fort', 'pigeon']]) test(`${id}: a player who sees everything a third of a second late wins too, on easy, medium and hard`, async ({ page }) => {
+  const errors = await open(page);
+  for (const tough of ['easy', 'medium', 'hard']) {
+    const r = await page.evaluate(([id, who, tough]) => {
+      const { X, BOTS } = window as unknown as Win; X.level(id, tough); X.lost = 0; X.fort(); const seen: any[] = [], play = BOTS[who](true);
+      const shot = (F: any) => { const o: any = {}; for (const k in F) if (typeof F[k] !== 'function') { try { o[k] = JSON.parse(JSON.stringify(F[k])); } catch { o[k] = F[k]; } } return o; };
+      const w = X.run((c: any) => { seen.push(shot(c.F)); return play({ ...c, F: seen.length > 20 ? seen.shift() : seen[0] }); }, 60 * 150);
+      return { state: w.state, dead: w.dead, sec: w.sec };
+    }, [id, who, tough] as const);
+    expect(r.state, `${tough}: ${JSON.stringify(r)}`).toBe('friend'); expect(r.dead, tough).toBe(0); expect(r.sec).toBeLessThan(120);
+  }
+  expect(errors).toEqual([]);
+});
