@@ -18,7 +18,7 @@
   run(2, 0.5, 0); run(6, 0); run(2, -0.5, -1); run(22, -1);                                                    /* 338 the last shore */
 
   KinanLevels.register({
-    id: '12-4', world: 12, slot: 4, name: 'THE FLAMINGO MARCH', theme: 303, up: 12, treat: 'duff', heartEvery: 50, maxHearts: 4, cols: ground.length, heights: ground, song: 'flamingo march',
+    id: '12-4', world: 12, slot: 4, name: 'THE FLAMINGO MARCH', theme: 303, up: 12, treat: 'duff', heartEvery: 50, maxHearts: 4, cols: ground.length, heights: ground,
     spawn: { col: 2, row: -1 }, goal: { col: 361, row: -2 }, s2checkpoints: [[2, -1], [139, -1], [249, -1]],
     solid: [[102, 0, 102, 4], [102, 7, 102, 14], [123, 0, 123, 14]],                                            /* the creek's walls; the gap in the left one is the way into the cave */
     open: [[94, 5, 101, 6]],
@@ -65,6 +65,7 @@
       fish: [[108, 3, 'silver', 9], [114, 5, 'yellow', 5], [118, 7, 'blue', 5]], grass: [[103, 107, 7, 14], [111, 116, 8, 16], [118, 122, 7, 14]], bubbles: [[110, 8, 260, 60]], 
       things: THINGS(),
       toys: [
+        ['inagua-pipers', { at: [3, 11] }], ['inagua-pipers', { at: [24, 32] }], ['inagua-pipers', { at: [351, 361] }],
         ['inagua-lake', { at: [35, 337], lakes: [[35, 86], [143, 204], [252, 337]] }],
         ['inagua-dance', { at: [36, 336], start: [41, 156, 263], chair: [7, 354], sock: 27, chick: 210, home: 244 }]
       ]
@@ -184,8 +185,26 @@
   /* the floor of the lake near him, through a hand of clear water: salt crust, tiny pink shrimps, shells, the prints of big flat feet */
   function bottom(k) { return cache('bo' + k, 560, 56, function (P, w, h) { var r = P.rnd(k * 17 + 3), i, x, y, s = 1 + k * 0.28; for (i = 0; i < 26; i++) { x = r(w); y = r(h); var l = (12 + r(22)) * s; P.R('rgba(255,236,228,.13)', x, y, l, 2 + k); P.R('rgba(60,30,80,.10)', x + 3, y + 2 + k, l * 0.8, 1); } for (i = 0; i < 9; i++) { x = i * w / 9 + r(20); y = 8 + r(h - 16); var a = i % 2 ? 4 : -4; P.R('rgba(70,36,86,.28)', x, y + a, 2 * s, 5 * s); P.R('rgba(70,36,86,.28)', x + 3 * s, y + a - 2, 2 * s, 7 * s); P.R('rgba(70,36,86,.28)', x + 6 * s, y + a, 2 * s, 5 * s); P.R('rgba(70,36,86,.28)', x + 1 * s, y + a + 4 * s, 6 * s, 2 * s); } for (i = 0; i < 16; i++) { x = r(w); y = r(h); P.R('#ff9aa0', x, y, 3, 1); P.R('#ffc8c0', x + 1, y - 1, 1, 1); } for (i = 0; i < 5; i++) { x = r(w); y = 4 + r(h - 8); P.oval('#e8c8cc', x, y, 3 * s, 2 * s); P.oval('#fff0ea', x, y - 1, 2 * s, 1); } }); }
 
+  /* ---- FIVE SMALL SHORE BIRDS. They run where he runs, stop when he stops, hop when he hops: the whole level in one square metre, before anybody has said a word ---- */
+  var PIPER = ['........kkk....', '.......kbbbk...', 'kk..kkkkbbkwkkk', 'kbkkbbbbbbwwk..', '.kbbdbbdbbwwk..', '..kbbbbbwwwwk..', '...kwwwwwwwk...', '....kkkkkkk....'], LEGS = [['.....k..k......', '.....k..k......', '.....kk.kk.....'], ['....k....k.....', '...k......k....', '...kk.....kk...'], ['......kk.......', '......kk.......', '......kkk......']];
+  function piper(leg, f) { return cache('pip' + leg + f, 15, 11, function (P) { PIPER.concat(LEGS[leg]).forEach(function (row, y) { for (var x = 0; x < 15; x++) { var c = { k: '#2a1f3a', b: '#d8b494', d: '#98705c', w: '#fff6ee' }[row[x]]; if (c) P.R(c, f > 0 ? x : 14 - x, y, 1, 1); } }); }); }
+  SEA.toy('inagua-pipers', {
+    build: function (d, base) { var o = { x0: (base + d.at[0]) * T + 10, x1: (base + d.at[1] + 1) * T - 10, b: [], air: false, n: 0, bow: 0 }, i; o.y = 0; o.c = o.x0 + 38; for (i = 0; i < 5; i++) o.b.push({ x: o.c + (i - 2) * 13, f: -1, h: 0, v: 0, w: -1 }); return o; },
+    tick: function (o, K) {
+      if (!K.seen(o.x0, o.x1 - o.x0)) return; var P = K.P, x = K.cx(), side = x < o.c ? 1 : -1, d = Math.abs(x - o.c), i, up = !P.onGround && P.vy < -1; if (!o.g) { o.g = 1; o.y = (K.S.def.heights[Math.round(o.x0 / T)] || 0); }
+      var go = 0; if (d < 66 && Math.abs(P.vx) > 0.2 && P.vx * side > 0) go = side * Math.min(2.6, Math.abs(P.vx) + 0.6); else if (d < 34) go = side * 1.4;
+      if (go && (o.c + go < o.x0 + 26 || o.c + go > o.x1 - 26)) { go = 0; if (d < 30) { o.c = side > 0 ? Math.max(o.x0 + 26, o.c - 78) : Math.min(o.x1 - 26, o.c + 78); o.b.forEach(function (b, n) { b.w = 2 + n * 3; b.big = true; }); K.tone(1900, 0.06, { type: 'sine', vol: 0.03 }); K.tone(2300, 0.06, { type: 'sine', vol: 0.03, at: 0.08 }); } } o.c += go;
+      if (up && !o.air && d < 130) { o.b.forEach(function (b, n) { if (b.h === 0) { b.w = 5 + n * 4; b.big = false; } }); if (++o.n < 3) K.candles(1, o.c, o.y - 16); [0, 1, 2, 3, 4].forEach(function (n) { K.tone(1500 + n * 140, 0.05, { type: 'sine', vol: 0.03, at: 0.09 + n * 0.066 }); }); } o.air = !P.onGround;
+      o.bow = K.q.hy > 0 && P.onGround && d < 130 ? Math.min(1, o.bow + 0.12) : Math.max(0, o.bow - 0.12);
+      for (i = 0; i < 5; i++) { var b = o.b[i], tx = o.c + (i - 2) * 13, v = clamp(tx - b.x, -3, 3); if (Math.abs(v) < 0.6) { b.x = tx; b.run = 0; b.f = x > b.x ? 1 : -1; } else { b.x += v * (b.h > 0 ? 1 : 0.9); b.run = (b.run || 0) + 1; b.f = v > 0 ? 1 : -1; } if (b.w >= 0 && --b.w < 0) { b.v = b.big ? 3.7 : 2.7; b.h = 0.1; } if (b.h > 0) { b.h += b.v; b.v -= 0.24; if (b.h <= 0) { b.h = 0; b.v = 0; } } }
+    },
+    mid: function (o, K) { if (!K.seen(o.x0, o.x1 - o.x0)) return; var g = K.ctx, P = K.pen, t = K.t; o.b.forEach(function (b, n) { var X = K.X(b.x), leg = b.h > 0 ? 2 : b.run ? 1 - (t + n >> 2) % 2 : 0, y = Math.round(o.y - b.h - 11 + o.bow * 2 + (!b.run && (t + n * 41) % 160 < 14 ? 2 : 0)); P.R('rgba(20,16,50,.25)', X - 5, o.y - 1, 11, 2); g.drawImage(piper(leg, b.f), X - 7, y); }); },
+    state: function (o) { return { n: o.n, x: Math.round(o.c) }; }
+  });
+
   SEA.toy('inagua-lake', {
-    build: function (d) { return { lakes: d.lakes.map(function (q) { return [q[0] * T, (q[1] + 1) * T]; }), day: 0 }; },
+    /* here the dance is the tune: the tune of the world is silent (the data names no song; the sea says it when the level is opened) */
+    build: function (d, base, K) { if (K.S.def) K.S.def.song = 'flamingo march'; return { lakes: d.lakes.map(function (q) { return [q[0] * T, (q[1] + 1) * T]; }), day: 0 }; },
     tick: function (o, K) { var want = now ? now.day : 0; o.day += clamp(want - o.day, -0.004, 0.004); },
     /* in a lake the picture stands still at one height, so the horizon stays where it is */
     cam: function (o, K) { var P = K.P, x = K.cx(), f = P.y + P.h; if (x > 93 * T && x < 123 * T && f > 26) return -88; if (o.lakes.some(function (q) { return x > q[0] - 40 && x < q[1] + 40; })) return FLOOR - FL + (now && now.lift ? now.lift : 0); return null; },
