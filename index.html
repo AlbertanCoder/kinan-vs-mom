@@ -44707,8 +44707,11 @@ function smashCamera(snap) {
        picture; when they are too far apart for that it goes further away, and whoever plays on this screen is always in it */
     let x0 = AX() + W / 2 - 60, x1 = AX() + W / 2 + 60, y0 = GROUND * T - 60, y1 = GROUND * T;
     if (fs.length) { x0 = Infinity; x1 = -Infinity; y0 = Infinity; y1 = -Infinity; fs.forEach((f) => { x0 = Math.min(x0, f.x); x1 = Math.max(x1, f.x + f.w); y0 = Math.min(y0, f.y); y1 = Math.max(y1, f.y + f.h); }); }
+    /* (2026-12-26: the floor was out of the picture a quarter of the time.) It stays in it as long as nobody is too far above it for that, and whoever plays here and is in the air sees where he will land */
+    if (y0 > GROUND * T - 176) y1 = Math.max(y1, GROUND * T + 6);
+    own.forEach((f) => { if (!f.onGround) { const land = groundYAt(Math.floor((f.x + f.w / 2) / T), 0, f.y + f.h - 4, true); if (land <= GROUND * T) y1 = Math.max(y1, land + 6); } });
     y1 = Math.min(y1, GROUND * T + 40);   /* (who falls below the stage doesn't pull the picture down) */
-    z = clamp(Math.min(Math.max(1, W / (x1 - x0 + (inPaper ? 120 : 170))), (H - bar) / (y1 - y0 + (inPaper ? 78 : 96))), 0.84, inPaper ? 2 : 1.45);   /* (the paper look is sharp enough to go closer) */
+    z = clamp(Math.min(Math.max(1, W / (x1 - x0 + (inPaper ? 120 : 170))), (H - bar) / (y1 - y0 + (inPaper ? 78 : 96))), 0.8, inPaper ? 2 : 1.45);   /* (the paper look is sharp enough to go closer) */
     const vw = W / z, vh = H / z;
     left = vw >= W ? AX() + W / 2 - vw / 2 : clamp((x0 + x1) / 2 - vw / 2, AX(), AX() + W - vw);
     top = Math.max(Math.min((y0 + y1) / 2 + 18 - vh / 2, y0 - 24 - bar / z), y1 + 10 - vh);
@@ -44716,7 +44719,7 @@ function smashCamera(snap) {
     top = clamp(top, -170, H - vh);
   }
   if (snap) { C.left = left; C.top = top; C.z = z; return; }
-  C.z += (z - C.z) * 0.06; C.left += (left - C.left) * 0.12; C.top += (top - C.top) * 0.12;
+  C.z += (z - C.z) * (!L.sink && z < C.z ? 0.11 : 0.06); C.left += (left - C.left) * 0.12; C.top += (top - C.top) * 0.12;
   if (!L.sink) {
     C.left = C.z <= 1 ? AX() + W / 2 - W / C.z / 2 : clamp(C.left, AX(), AX() + W - W / C.z);
     own.forEach((f) => { C.top = Math.min(C.top, f.y - 8 - bar / C.z); }); C.top = clamp(C.top, -190, H - H / C.z);   /* a quick jump: the picture is there in time */
@@ -45347,7 +45350,7 @@ function smashTagLift(S) {
     const you = !!youLabel(f);
     if (f.tagDmg !== f.dmg) { if (f.dmg > (f.tagDmg || 0)) f.tagHit = S.t; f.tagDmg = f.dmg; }
     return { f: f, you: you, hit: !you && f.tagHit != null && S.t - f.tagHit < 80 && S.t >= f.tagHit, x: f.x + f.w / 2, y: f.y + f.h - fighterImage(f).height - 4 - (f.shield > 0 ? 5 : 0),
-      w: (you ? YOU_TAG.w : ctx.measureText(f.name + ' ' + f.dmg + '%').width + 4) * u, top: (you ? YOU_TAG.top : 9) * u, bot: (you ? YOU_TAG.bot : 1) * u, lift: 0, dx: 0, on: 1 };
+      w: (you ? YOU_TAG.w : ctx.measureText(f.name + ' ' + f.dmg + '%').width * (inPaper ? 1.2 : 1) + 4) * u, top: (you ? YOU_TAG.top : 9) * u, bot: (you ? YOU_TAG.bot : 1) * u, lift: 0, dx: 0, on: 1 };
   });
   /* yours first, then whoever was just hit, then the lowest: they stay put. (2026-12-25: with four or five in one spot the names piled up into a tower.) The others are only written
      where there is room for them, or when they are hit, and then they stand beside each other, or one higher */
@@ -45356,6 +45359,7 @@ function smashTagLift(S) {
   tags.forEach((a, i) => {
     if (a.you && i === 0) return;
     const say = tags.slice(0, i).filter((b) => b.on).concat(own), over = (m) => say.find((b) => b.f !== a.f && Math.abs(a.x + a.dx - b.x - b.dx) < (a.w + b.w) / 2 + m && a.y - a.lift - a.top < b.y - b.lift + b.bot + m && b.y - b.lift - b.top < a.y - a.lift + a.bot + m);
+    if (!a.you && pops.some((p) => p.t > 0 && Math.abs(p.x + 5 - a.x) < a.w / 2 + 16 / S.cam.z && p.y - 14 < a.y + 2 && p.y + 4 > a.y - a.top)) { a.on = 0; a.word = 1; return; }   /* a word of a hit stands there now: his name and number come when it is gone (2026-12-26: they lay on each other) */
     if (!a.you && !a.hit && tags.length > 2 && S.state !== 'countdown' && over((a.f.tagOn == null ? 1 : a.f.tagOn) > 0.5 ? 0 : 7)) { a.on = 0; return; }
     for (let n = 0; n < 8; n++) {
       const b = over(0); if (!b) break;
@@ -45363,8 +45367,9 @@ function smashTagLift(S) {
       if (n < 2 && gap < 14 * u) a.dx += d * (gap + 1); else a.lift += 9 * u;
       if (a.lift > 19 * u && !a.you && tags.length > 2) { a.on = 0; break; }   /* (further up nobody knows whose name it is) */
     }
+    if (!a.you && a.on && over(0)) a.on = 0;   /* no room at all: rather no name than two on one spot */
   });
-  for (const a of tags) { const f = a.f, to = (k, v, q) => { f[k] = f[k] == null ? v : f[k] + (v - f[k]) * q; }; to('tagLift', a.lift, 0.35); to('tagDx', a.dx, 0.35); to('tagOn', a.on, 0.2); }
+  for (const a of tags) { const f = a.f, to = (k, v, q) => { f[k] = f[k] == null ? v : f[k] + (v - f[k]) * q; }; to('tagLift', a.lift, 0.35); to('tagDx', a.dx, 0.35); to('tagOn', a.on, a.on ? 0.2 : 0.45); }
 }
 function drawFighterItems(f, sx, sy, w, h) {
   if (f.float > 0 && !(f.float < 90 && Math.floor(frame / 5) % 2)) {
@@ -45636,7 +45641,7 @@ function drawFighter(f) {
     ctx.strokeStyle = 'rgba(255,255,255,.65)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(sx + w / 2, sy + h / 2, r + 2, -2.4, -0.6); ctx.stroke();
   }
-  if (f.stun > 0) { ctx.font = '8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💫', sx + w / 2, sy - 12); }
+  if (f.stun > 0) { ctx.font = '8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💫', sx + w / 2 - f.face * 12, sy + 6); }   /* (beside his head: over it is his name) */
   ctx.font = 'bold 8px "Pixelify Sans",monospace'; ctx.textAlign = 'center';
   drawFighterItems(f, sx, sy, w, h);
 }
@@ -45768,19 +45773,19 @@ function drawSinkDanger() {
 function drawSmashBar() {
   /* along the TOP: the see-through buttons sit over the bottom corners on phones and tablets */
   const S = smash, n = S.fighters.length, x0 = Math.max(0, PL - 6), room = W - x0 - Math.max(0, PR - 6), cw = Math.min(Math.floor(room / n), PB > 30 ? 150 : 118), xl = x0 + Math.floor((room - cw * n) / 2), y0 = PT; S.barWide = cw;   /* (under the top bar, clear of the notch. 2026-12-25: no wider than what is written in them, in the middle: two or three went from edge to edge, mostly empty, over the picture) */
-  if (!inPaper) {
-  ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(xl, y0, cw * n, PB);
-  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(xl, y0 + PB, cw * n, 1);
-  }
   const mine = myFighter();
   S.fighters.forEach((f, k) => {
     const x = xl + k * cw, c = SMASH_CHARS[f.who];
+    /* somebody is behind it (high up on a small phone): it turns to glass, so that he and his name can be seen (2026-12-26) */
+    const C = S.cam, behind = S.fighters.some((o) => !o.out && !(o.ko > 0) && o.x > -999 && (o.x + o.w / 2 - C.left) * C.z > x - 12 && (o.x + o.w / 2 - C.left) * C.z < x + cw + 12 && (o.y - 20 - C.top) * C.z < y0 + PB && (o.y + o.h - C.top) * C.z > 0);
+    f.glass = f.glass == null ? 1 : f.glass + ((behind ? 0.3 : 1) - f.glass) * 0.2; ctx.globalAlpha = f.glass;
+    if (!inPaper) { ctx.fillStyle = 'rgba(10,11,24,.78)'; ctx.fillRect(x, y0, cw, PB); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(x, y0 + PB, cw, 1); }
     if (inPaper) { hudCard(x + 2, y0 + 2, cw - 5, PB - 2); if (f === mine) { ctx.fillStyle = '#ffd84a'; ctx.fillRect(x + 2, y0 + 2, cw - 5, 3); } }
     else if (f === mine) { ctx.fillStyle = 'rgba(246,196,69,.10)'; ctx.fillRect(x, y0 + 1, cw, PB - 1); }
     if (f.team) { ctx.fillStyle = TEAM_COLORS[f.team]; ctx.fillRect(x + 1, y0 + 1, cw - 2, 2); }
     const img = fighterImage(Object.assign({}, f, { vx: 0, onGround: true, anim: 0 }));
     const big = PB > 30, ph = big ? 32 : 22, tx = x + (big ? 32 : 24), sc = ph / img.height;
-    ctx.globalAlpha = f.out ? 0.35 : 1;
+    ctx.globalAlpha = f.out ? 0.35 : f.glass;
     ctx.drawImage(img, x + (big ? 4 : 3), y0 + (big ? 9 : 4), Math.round(img.width * sc), ph);
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.font = 'bold ' + (big ? 12 : 8) + 'px "Pixelify Sans",monospace'; ctx.fillStyle = inPaper ? '#2b1a24' : f.team ? TEAM_COLORS[f.team] : c.color;
