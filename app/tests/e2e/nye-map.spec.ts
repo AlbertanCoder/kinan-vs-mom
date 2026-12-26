@@ -33,3 +33,17 @@ test('held upright the sheet lies on the floor: no piece of the map is shown twi
   const errs = await boot(page); await page.setViewportSize({ width: 390, height: 844 }); await map(page, 2);
   expect(await page.evaluate(() => typeof (window as any).KINAN.NY[0].floor)).toBe('function'); expect(errs).toEqual([]);
 });
+
+test('everything that stands on the map stands on dry land: no tree, house or tower in the water', async ({ page }) => {
+  const errs = await boot(page); await map(page, 3);
+  const r = await page.evaluate(() => {
+    const w = (window as any).KINAN.NY[0], wet: string[] = []; let n = 0;
+    for (const q of w.props) {
+      const f = w.feet[q[0]]; if (!f) { if (!/^n_(sheet|word|sea|moon|title|sign|label|compass)/.test(q[0])) wet.push(q[0] + ' has no feet in the list'); continue; }
+      n++; const s = /tree|pine|palm|pyramid/.test(q[0]) ? q[3] || 1 : 1;
+      for (let i = 0; i <= 6; i++) for (const y of [-1, f[2]]) { const x = (f[0] + (f[1] - f[0]) * i / 6) * s; if (!w.dry(q[1] + x, q[2] + y)) { wet.push(`${q[0]} ${q[1]},${q[2]} at ${Math.round(x)},${y}`); break; } }
+    }
+    return { wet, n };
+  });
+  expect(r.wet).toEqual([]); expect(r.n).toBeGreaterThan(45); expect(errs).toEqual([]);
+});
