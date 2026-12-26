@@ -1782,6 +1782,7 @@ self.KINAN_TALK_CLIPS = self.KINAN_TALK_CLIPS || {};
   "d36a4f5f": 1.06,
   "d37812ed": 0.7,
   "d3790090": 4.97,
+  "d38a4b92": 3.72,
   "d39a0526": 1.22,
   "d46521de": 5.98,
   "d4698cda": 5.66,

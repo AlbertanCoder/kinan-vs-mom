@@ -4,13 +4,15 @@ import { test, expect, type Page } from '@playwright/test';
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`, KEY = 'kinan-remaster-v1';
 test.setTimeout(150000);
 async function garage(page: Page, save: Record<string, unknown> = {}) {
-  await page.addInitScript(([k]) => { /* the races are run fast forward here, and a minute of sound in one second chokes WebKit */ (window as any).AudioContext = (window as any).webkitAudioContext = undefined; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ unlocked: 30, introSeen: true, portraitOk: true })); }, [KEY]);
+  await page.addInitScript(([k]) => { /* the races are run fast forward here, and a minute of sound in one second chokes WebKit */ (window as any).AudioContext = (window as any).webkitAudioContext = undefined; /* and its Linux build can lock up for good inside its own mp3 player when clips are started that fast (0% busy, every thread waiting) */ HTMLMediaElement.prototype.play = () => Promise.resolve(); HTMLMediaElement.prototype.load = () => {}; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ unlocked: 30, introSeen: true, portraitOk: true })); }, [KEY]);
   await page.goto(BASE); await page.waitForFunction(() => (window as any).__k11?.kart?.lap);
   await page.evaluate(async (sv) => { const M = await (window as any).__k11.kart.lap(); (window as any).M = M; const s = M.S(); Object.assign(s, sv); s.seen = Object.assign({}, s.seen, (sv as any).seen || {}); M.enter(); }, save);
   await expect(page.locator('#lapBody')).toBeVisible();
 }
 const hush = async (page: Page) => { for (let k = 0; k < 16; k++) { const b = page.locator('#lapSay:not([hidden]) .lapbub'); if (!(await b.count())) return; await b.click({ timeout: 4000 }).catch(() => {}); } };
-const drive = (page: Page) => page.evaluate(async () => { const K = (window as any).__k11.kart; (window as any).__kartAuto = true; for (const j of [1, 2, 3]) K.tweak(j, { skill: 0.3, top: 0.5 }); let g = 0; while (g++ < 140 && K.state()) { K.frameMs(120); await new Promise((r) => setTimeout(r)); } });
+const drive = (page: Page) => page.evaluate(async () => { const K = (window as any).__k11.kart; (window as any).__kartAuto = true; for (const j of [1, 2, 3]) K.tweak(j, { skill: 0.3, top: 0.5 }); /* fast forward: only the driving, not a minute of pictures (they took WebKit over two minutes) */
+  const C = CanvasRenderingContext2D.prototype as any, kept: any = {}; for (const k of ['drawImage', 'fill', 'stroke', 'fillRect', 'fillText', 'strokeText']) { kept[k] = C[k]; C[k] = () => {}; }
+  try { let g = 0; while (g++ < 140 && K.state()) { K.frameMs(120); await new Promise((r) => setTimeout(r)); } } finally { Object.assign(C, kept); } });
 const SEEN = { film: 1, hello: 1, r1: 1, r2: 1, r3: 1 };
 
 test('without 3D the garage tells the opening itself, and the first race, the free paint and the first part work', async ({ page }) => {
