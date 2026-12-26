@@ -153,13 +153,13 @@ mov('lappencil', { r: 9, h: 9, img: 'lappencil', sp: 0.02, roll: true });
    ============================================================ */
 const theme = (k, o) => hide(KART_THEMES, k, o);
 const cloudsOn = (x, w, r, c) => { for (let k = 0; k < 9; k++) { const a = r() * w, y = -30 + r() * 60; x.fillStyle = c; x.beginPath(); x.ellipse(a, y, 30, 7, 0, 0, 7); x.ellipse(a + 18, y - 5, 17, 7, 0, 0, 7); x.fill(); } };
-theme('lapfarm', { ground: ['#c9a94e', '#bd9c42', '#d8ba60', '#8fae4a'], gkind: 'sand', shoulder: null, road: ['#a9805a', '#9d7550', '#b58c66'], curb: ['#f4f1e8', '#c2414f'], lane: '#d9bb92', groove: '#8a6644', wall: ['#f4f1e8', '#d9cdb4'], deco: ['lapbale', 'lapsun', 'lapcrate', 'lapcrow'], sky: 'lapfarm',
+theme('lapfarm', { ground: ['#cfae52', '#c39f44', '#dcc068', '#b9b04c'], gkind: 'sand', shoulder: null, road: ['#a9805a', '#9d7550', '#b58c66'], curb: ['#f4f1e8', '#c2414f'], lane: '#d9bb92', groove: '#8a6644', wall: ['#f4f1e8', '#d9cdb4'], deco: ['lapbale', 'lapsun', 'lapcrate', 'lapcrow'], sky: 'lapfarm',
   skyPic(x, w, h, r, rect, grad) { grad('#f2a65a', '#ffe9b8'); BALL(x, '#fff3c8', 420, h - 46, 16); cloudsOn(x, w, r, 'rgba(255,240,220,.8)'); for (let k = 0; k < 14; k++) rect(k % 2 ? '#d9b64e' : '#c9a23e', k * w / 14, h - 14 + k % 3, w / 14 + 1, 16);
     for (const a of [160, 900, 1420]) { rect('#b5342c', a, h - 44, 54, 34); x.fillStyle = '#7a2420'; x.beginPath(); x.moveTo(a - 4, h - 44); x.lineTo(a + 14, h - 62); x.lineTo(a + 40, h - 62); x.lineTo(a + 58, h - 44); x.fill(); rect('#f4f1e8', a + 18, h - 30, 18, 20); rect('#c9ced6', a + 66, h - 62, 16, 52); BALL(x, '#dfe5ec', a + 74, h - 62, 8); }
     for (const a of [560, 1180]) { rect('#e8dcc4', a, h - 74, 26, 64); rect('#e8dcc4', a + 26, h - 46, 34, 36); rect('#8a5a3a', a - 2, h - 78, 30, 6); } for (let k = 0; k < 24; k++) rect('#5a3f2a', k * 70, h - 30, 2, 20); } });
 theme('lapstreet', { ground: ['#6fb84f', '#64ab46', '#7cc45c', '#c9c4bb'], gkind: 'grass', shoulder: null, road: ['#5f6470', '#585d69', '#686d79'], curb: ['#e8e4da', '#c9c4bb'], lane: '#f6c445', groove: null, wall: ['#ffffff', '#e8e4da'], deco: ['lapbox', 'lapbush', 'tree', 'lapbush'], sky: 'lapstreet',
   skyPic(x, w, h, r, rect, grad) { grad('#4fa8f0', '#d8f0ff'); cloudsOn(x, w, r, 'rgba(255,255,255,.9)'); for (let k = 0; k < 18; k++) { const a = k * w / 18 + 6, hh = 26 + r() * 10, c = ['#c2414f', '#3f6fae', '#d9a441', '#5a8f6a', '#e8e0cc'][k % 5]; rect(c, a, h - hh, 62, hh); x.fillStyle = '#5a3b4a'; x.beginPath(); x.moveTo(a - 5, h - hh); x.lineTo(a + 31, h - hh - 20); x.lineTo(a + 67, h - hh); x.fill(); rect('#ffe9b0', a + 8, h - hh + 8, 13, 10); rect('#ffe9b0', a + 42, h - hh + 8, 13, 10); rect('#6b3f26', a + 26, h - 18, 11, 18); } for (let k = 0; k < 30; k++) BALL(x, ['#3f9a4a', '#4cb15a'][k % 2], r() * w, h - 10, 8 + r() * 6); } });
-theme('lapschool', { ground: ['#77bd58', '#6cb04e', '#84c965', '#d8c08a'], gkind: 'sand', shoulder: null, road: ['#7a5a8a', '#70517f', '#866595'], curb: ['#ffffff', '#f6c445'], lane: '#ffffff', groove: null, wall: ['#f6c445', '#e8364b', '#3f8fe8', '#5be37a'], deco: ['lapapple', 'lapbook', 'tree', 'ball'], sky: 'lapschool',
+theme('lapschool', { ground: ['#77bd58', '#6cb04e', '#84c965', '#d8c08a'], gkind: 'sand', shoulder: null, road: ['#c4694e', '#b85e44', '#cf775c'], curb: ['#ffffff', '#3f8fe8'], lane: '#ffffff', groove: null, wall: ['#f6c445', '#e8364b', '#3f8fe8', '#5be37a'], deco: ['lapapple', 'lapbook', 'tree', 'ball'], sky: 'lapschool',
   skyPic(x, w, h, r, rect, grad) { grad('#7fc4f0', '#fff0d0'); cloudsOn(x, w, r, 'rgba(255,255,255,.9)'); for (const a of [140, 1000]) { rect('#b5523b', a, h - 60, 280, 52); rect('#8f3f2d', a - 6, h - 66, 292, 8); rect('#b5523b', a + 110, h - 84, 60, 24); BALL(x, '#f4f1e8', a + 140, h - 72, 9); rect('#1b1220', a + 139, h - 78, 2, 7); for (let y = h - 52; y < h - 18; y += 15) for (let q = a + 12; q < a + 270; q += 24) rect('#9fd3f5', q, y, 13, 9); rect('#f6c445', a + 320, h - 30, 90, 22); rect('#26232d', a + 326, h - 26, 70, 8); } for (let k = 0; k < 30; k++) BALL(x, ['#3f9a4a', '#4cb15a', '#e08a2e'][k % 3], r() * w, h - 12, 9 + r() * 7); } });
 
 /* ============================================================
@@ -208,7 +208,6 @@ const TR = {};
 function track(id) { const n = +String(id).slice(4), q = R[n]; if (!q) return null; return TR[n] || (TR[n] = Object.assign({ stage: 5, lap: { n }, step: raceStep, laps: 3 }, q, q.set)); }
 /* the first bell: the hand of the clock ticks, and then it rings for the whole street */
 function bellLight(K) {
-  if (K.count === 229) { K.itemNote = { text: 'Wait for the BELL…', t: 200 }; }
   if (K.count === 180 || K.count === 120) { tone(1300, 0.04, { type: 'square', vol: 0.1 }); setTimeout(() => tone(900, 0.04, { type: 'square', vol: 0.08 }), 260); }
   if (K.count === 60) tone(1500, 0.05, { type: 'square', vol: 0.12 }); if (K.count === 2) for (let k = 0; k < 14; k++) setTimeout(() => { if (G.kart) { tone(k % 2 ? 1568 : 1318, 0.07, { type: 'square', vol: 0.09 }); } }, k * 65);
   return true;
@@ -285,10 +284,10 @@ function stage() {
     const F = G.kartRideSprites(S().car).frames, f = F[Math.floor(a) % F.length], k = Math.min(130 / f.width, 88 / f.height); x.imageSmoothingEnabled = false; x.drawImage(f, 108 - f.width * k / 2, 132 - f.height * k, f.width * k, f.height * k); const d = SP.dStand; if (d) x.drawImage(d, 186, 98, d.width * 1.6, d.height * 1.6);
   }; let t0 = 0; const run = (t) => { if (open !== me || !c.isConnected) return; if (t - t0 > 140) { t0 = t; if (!G.reduced) a += 1; draw(); } me.raf = requestAnimationFrame(run); }; draw(); me.raf = requestAnimationFrame(run); me.flat = draw;
 }
-const cut = (im) => G.outlined(im);
+const cut = (im) => im;
 function garagePics() { G.gpNeed(); return { dad: cut(SP.dStand), kinan: cut(G.kinanNow()), grandpa: cut(SP.gpSit || SP.gpStand), glitchy: G.glitchyPic ? G.glitchyPic() : null }; }
 function showCar(more) { const c = dress(more); if (!open) return; if (open.view) open.view.set(S().car); else if (open.flat) open.flat(); return c; }
-function dressed() { if (!lapOn()) return; dress(); stage(); }
+function dressed() { if (G.paper) { const q = garagePics(); G.paper.lap.pics = { grandpa: q.grandpa, grandpa2: q.grandpa, grandma: cut(SP.goStand) }; } if (!lapOn()) return; dress(); stage(); }
 const lapOn = () => !!(open && $('#lapHost'));
 
 /* somebody says something: a bubble over the car, one after the other; a tap goes on */
