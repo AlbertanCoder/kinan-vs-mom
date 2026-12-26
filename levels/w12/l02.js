@@ -31,26 +31,26 @@
   ];
 
   var TALKS = [
-    [4, 'NIA', 'Good morning! I am Dr. Nia. I look after this reef. It is one of the longest in the world.'],
+    [4, 'DR. NIA', 'Good morning! I am Dr. Nia. I look after this reef. It is one of the longest in the world.'],
     [6, 'KINAN', 'Good morning! It looks like a garden.'],
-    [8, 'NIA', 'It is one. But every flower in it is an animal. So we look, and we do not touch.'],
+    [8, 'DR. NIA', 'It is one. But every flower in it is an animal. So we look, and we do not touch.'],
     [10, 'ZOE', 'He looks with his feet. I have seen it.'],
     [25, 'MOM', 'My chair, in the sea, in the sun. Number one on the list: SIT DOWN.'],
     [33, 'MOM', '...It sank. That was a very good eleven seconds.'],
     [35, 'KINAN', 'I will bring it back, Mom!'],
-    [53, 'NIA', 'See the little silver one, all alone? Go slowly. Let it look at you first.'],
+    [53, 'DR. NIA', 'See the little silver one, all alone? Go slowly. Let it look at you first.'],
     [68, 'ZOE', 'Easy rule: grey is rock. If it has a colour, it is somebody.'],
-    [92, 'NIA', 'Now the current takes you. Sunny on top, quick in the middle, deep down below. You choose.'],
-    [171, 'NIA', 'That is Harold. He only moves for somebody bigger than he is. So far, nobody is.'],
+    [92, 'DR. NIA', 'Now the current takes you. Sunny on top, quick in the middle, deep down below. You choose.'],
+    [171, 'DR. NIA', 'That is Harold. He only moves for somebody bigger than he is. So far, nobody is.'],
     [174, 'KINAN', 'Good morning, Harold.'],
-    [198, 'NIA', 'The night flowers in there only open for light. Lucky you: silver fish are little mirrors.'],
+    [198, 'DR. NIA', 'The night flowers in there only open for light. Lucky you: silver fish are little mirrors.'],
     [273, 'ZOE', 'This current goes the wrong way. Nobody can swim up it. Nobody alone, I mean.'],
-    [312, 'NIA', 'The long garden. Mind the one with the teeth. He counts fish too. For lunch.'],
+    [312, 'DR. NIA', 'The long garden. Mind the one with the teeth. He counts fish too. For lunch.'],
     [497, 'KINAN', 'Zoe. Harold is in my mom\'s chair.'],
     [500, 'ZOE', 'Then tell him to move.'],
     [502, 'KINAN', 'I would need twenty fish again.'],
     [519, 'MOM', 'No chair. But look at this sand! So soft. So white. I will just lie down right here.'],
-    [522, 'NIA', 'Parrotfish bite the old coral, and what comes out at the other end is this beach.'],
+    [522, 'DR. NIA', 'Parrotfish bite the old coral, and what comes out at the other end is this beach.'],
     [524, 'MOM', '...What other end?'],
     [525, 'ZOE', 'THE other end.'],
     [527, 'MOM', 'I am standing up now.']
@@ -323,7 +323,7 @@
   });
   function flinch(o, K, c) {
     o.n++; o.cool = 75; o.ring = { x: c.x, y: c.cy, r: 4 }; c.id = 0; K.tone(620, 0.2, { type: 'sine', vol: 0.08, slide: 210 }); K.tone(930, 0.16, { type: 'triangle', vol: 0.04, slide: 300, at: 0.03 }); K.noise(0.3, { filter: 'lowpass', freq: 800, vol: 0.05 }); K.haptic(14); K.pop(c.x - 9, c.cy - c.h * 0.5 - 8, ['EEP!', 'OH!', 'SHY!', 'HUP!'][o.n % 4], 40, '#ffd9ec'); for (var i = 0; i < 6; i++) K.bubble(c.x + (i - 2.5) * 5, c.cy, 1, (i - 2.5) * 0.3, -0.4);
-    var s = find(K, 'andros-school'); if (s) scatter(s, K, c); if (o.n === 1) soon(K, 120, 3, function (K) { K.say('NIA', 'Careful! It shut all its doors. Give it a moment. A garden forgives quickly.', 3.2); }); else if (o.n === 4) soon(K, 60, 1, function (K) { K.say('ZOE', 'That one is telling its neighbours about you.', 2.6); }); else if (o.n === 9) soon(K, 60, 1, function (K) { K.say('NIA', 'I am writing down: one boy, very friendly, bad brakes.', 2.8); });
+    var s = find(K, 'andros-school'); if (s) scatter(s, K, c); if (o.n === 1) soon(K, 120, 3, function (K) { K.say('DR. NIA', 'Careful! It shut all its doors. Give it a moment. A garden forgives quickly.', 3.2); }); else if (o.n === 4) soon(K, 60, 1, function (K) { K.say('ZOE', 'That one is telling its neighbours about you.', 2.6); }); else if (o.n === 9) soon(K, 60, 1, function (K) { K.say('DR. NIA', 'I am writing down: one boy, very friendly, bad brakes.', 2.8); });
   }
 
   /* ---- THE SCHOOL ------------------------------------------------------------------------------------------------------------------------------------
@@ -412,7 +412,7 @@
   function join(o, K, f) { f.st = 1; var k = Math.min(SCALE.length - 1, (o.fish.filter(function (e) { return e.st === 1; }).length - 1) % SCALE.length); K.tone(SCALE[k], 0.12, { type: 'sine', vol: 0.05 }); K.tone(SCALE[k] * 2, 0.08, { type: 'sine', vol: 0.02, at: 0.03 }); K.lite || K.sparks(f.x, f.y, 2, ['#ffffff', '#bff8ff']); }
   function count(o, K, n) {
     var hit = function (k) { return n >= k && K.once('n' + k); };
-    if (hit(1)) soon(K, 200, 2, function (K) { K.say('NIA', 'One! Everything starts with one.', 2.4); }); else if (hit(5)) soon(K, 150, 1, function (K) { K.say('ZOE', 'Five. Now you are a club.', 2.2); }); else if (hit(30)) soon(K, 150, 1, function (K) { K.say('NIA', 'Thirty! I need a new pencil.', 2.2); }); else if (hit(60)) soon(K, 200, 2, function (K) { K.say('NIA', 'Sixty! I have counted fish for nineteen years. Not one ever followed ME.', 3); }); else if (hit(100)) soon(K, 420, 3, function (K) { K.say('NIA', 'ONE HUNDRED! Every single one! I will have to sit down. Do not tell your mom.', 3.4); });
+    if (hit(1)) soon(K, 200, 2, function (K) { K.say('DR. NIA', 'One! Everything starts with one.', 2.4); }); else if (hit(5)) soon(K, 150, 1, function (K) { K.say('ZOE', 'Five. Now you are a club.', 2.2); }); else if (hit(30)) soon(K, 150, 1, function (K) { K.say('DR. NIA', 'Thirty! I need a new pencil.', 2.2); }); else if (hit(60)) soon(K, 200, 2, function (K) { K.say('DR. NIA', 'Sixty! I have counted fish for nineteen years. Not one ever followed ME.', 3); }); else if (hit(100)) soon(K, 420, 3, function (K) { K.say('DR. NIA', 'ONE HUNDRED! Every single one! I will have to sit down. Do not tell your mom.', 3.4); });
   }
 
   /* ---- THE LITTLE BOAT: Zoe rows, Dr. Nia looks down through its glass bottom and counts. It goes along on top, a little behind him; he may climb in ----- */
@@ -466,8 +466,8 @@
     build: function (d, base, K) { var c = base + d.hole[0], e = base + d.eel[0]; gate(K, c + 1, d.hole[1], d.hole[2], true); gate(K, c + 2, d.hole[1], d.hole[2], true); gate(K, e, d.eel[1], d.eel[2], true); return { c: c, r0: d.hole[1], r1: d.hole[2], x: c * 16 + 32, y: (d.hole[1] + d.hole[2] + 1) * 8 - 2, st: 'sit', t: 0, f: -1, big: d.big, tried: 0, eel: { c: e, x: e * 16 + 8, y: (d.eel[1] + d.eel[2] + 1) * 8, r0: d.eel[1], r1: d.eel[2], out: 1, st: 0, t: 0 } }; },
     tick: function (o, K) {
       o.t++; var s = find(K, 'andros-school'), show = s && s.shape === 'fish' && s.big > 0.55, dx = Math.abs(K.cx() - o.x), dy = Math.abs(K.cy() - o.y), E = o.eel;
-      if (o.st === 'sit') { if (dx < 200 && show && !o.seen) { o.seen = true; if (s.n >= o.big) { o.st = 'see'; o.t = 0; K.pop(o.x - 24, o.y - 44, '!', 40, '#ffd23f'); K.tone(196, 0.3, { type: 'sine', vol: 0.12, slide: 520 }); K.haptic(20); } else { o.tried++; K.pop(o.x - 40, o.y - 46, o.tried % 2 ? 'HM. CUTE.' : 'TALLER, PLEASE.', 70, '#ffe0c8'); if (o.tried === 1) soon(K, 150, 3, function (K) { K.say('NIA', 'Nearly! He is still bigger. You need a few more fish.', 2.4); }); } } if (!show) o.seen = false; if (dx < 70 && dy < 40 && o.t % 170 === 20) { K.pop(o.x - 42, o.y - 42, ['HMPH.', 'NO.', 'I LIVE HERE.', 'MM-MM.'][(o.t / 170 | 0) % 4], 60, '#ffe0c8'); K.tone(98, 0.22, { type: 'sawtooth', vol: 0.05, slide: 74 }); }
-        if (!o.told && s && s.n >= o.big && dx < 230) { o.told = true; soon(K, 400, 3, function (K) { K.say('NIA', 'That is enough fish! Now KICK, right in front of him, and see what they do.', 3); }); } }
+      if (o.st === 'sit') { if (dx < 200 && show && !o.seen) { o.seen = true; if (s.n >= o.big) { o.st = 'see'; o.t = 0; K.pop(o.x - 24, o.y - 44, '!', 40, '#ffd23f'); K.tone(196, 0.3, { type: 'sine', vol: 0.12, slide: 520 }); K.haptic(20); } else { o.tried++; K.pop(o.x - 40, o.y - 46, o.tried % 2 ? 'HM. CUTE.' : 'TALLER, PLEASE.', 70, '#ffe0c8'); if (o.tried === 1) soon(K, 150, 3, function (K) { K.say('DR. NIA', 'Nearly! He is still bigger. You need a few more fish.', 2.4); }); } } if (!show) o.seen = false; if (dx < 70 && dy < 40 && o.t % 170 === 20) { K.pop(o.x - 42, o.y - 42, ['HMPH.', 'NO.', 'I LIVE HERE.', 'MM-MM.'][(o.t / 170 | 0) % 4], 60, '#ffe0c8'); K.tone(98, 0.22, { type: 'sawtooth', vol: 0.05, slide: 74 }); }
+        if (!o.told && s && s.n >= o.big && dx < 230) { o.told = true; soon(K, 400, 3, function (K) { K.say('DR. NIA', 'That is enough fish! Now KICK, right in front of him, and see what they do.', 3); }); } }
       if (o.st === 'see') { if (o.t === 40) { K.pop(o.x - 30, o.y - 46, 'OH. PARDON ME, SIR.', 100, '#ffe0c8'); } if (o.t > 70) { o.st = 'go'; o.t = 0; gate(K, o.c + 1, o.r0, o.r1, false); gate(K, o.c + 2, o.r0, o.r1, false); [330, 392, 494, 659].forEach(function (f, i) { K.tone(f, 0.18, { type: 'square', vol: 0.045, at: i * 0.09 }); }); K.candles(5, o.x, o.y - 20); if (K.once('sir')) soon(K, 260, 2, function (K) { K.say('ZOE', 'He said sir. To a few little fish and a boy in shorts.', 2.8); }); } }
       if (o.st === 'go') { o.f += (1 - o.f) * 0.1; o.x += Math.min(3.4, o.t * 0.05); o.y += Math.sin(o.t / 20) * 0.3; if (o.t % 6 === 0) K.bubble(o.x - 40, o.y + 8, 1, -0.6, 0); if (o.t > 190) o.st = 'gone'; }
       E.t++; if (!E.st && show && Math.abs(K.cx() - E.x) < 120 && Math.abs(K.cy() - E.y) < 62) { E.st = 1; gate(K, E.c, E.r0, E.r1, false); K.pop(E.x - 24, E.y - 24, 'EEK!', 40, '#d8ffb8'); K.tone(880, 0.16, { type: 'triangle', vol: 0.07, slide: 1400 }); } E.out += ((E.st ? 0 : 0.8 + Math.sin(E.t / 50) * 0.2) - E.out) * (E.st ? 0.2 : 0.1);
@@ -489,7 +489,7 @@
       if (inside && K.q.in) o.beams.forEach(function (b) { if (cx < b.x0 - 6 || cx > b.x1 + 6 || cy > b.y || cy < -70 || !s.n) return; if (s.shine < 60) { [784, 988, 1175, 1568].forEach(function (f, i) { K.tone(f, 0.3, { type: 'sine', vol: 0.045, at: i * 0.05 }); }); K.haptic(12); if (K.once('mirror')) soon(K, 80, 3, function (K) { K.say('KINAN', 'They shine! Quick, before it fades!', 2); }); } s.shine = K.tough.soft ? 460 : K.tough.more ? 230 : 320; });
       o.doors.forEach(function (q) {
         q.t++; if (q.on) { q.open = Math.min(1, q.open + 0.022); return; } var dx = Math.abs(cx - q.x), dy = Math.abs(cy - q.y); if (dx > 92 || dy > 80) return;
-        if (s.shine > 0) { q.on = true; q.t = 0; for (var r = q.r0; r <= q.r1; r++) K.set(q.c, r, 0); [523, 659, 784, 1047, 1319].forEach(function (f, i) { K.tone(f, 0.5, { type: 'sine', vol: 0.05, at: i * 0.09 }); }); K.sparks(q.x, q.y, 16, ['#fff6c8', '#ff9ae0', '#9af0ff']); K.candles(2, q.x, q.y - 10); s.shine = Math.max(s.shine, 90); if (q.i === 0) soon(K, 260, 2, function (K) { K.say('NIA', 'It opened! Nineteen years, and I have never been awake at the right time.', 3); }); if (q.i === 2) soon(K, 240, 2, function (K) { K.say('KINAN', 'Good morning, flower. Sorry. Good night. I do not know.', 2.8); }); }
+        if (s.shine > 0) { q.on = true; q.t = 0; for (var r = q.r0; r <= q.r1; r++) K.set(q.c, r, 0); [523, 659, 784, 1047, 1319].forEach(function (f, i) { K.tone(f, 0.5, { type: 'sine', vol: 0.05, at: i * 0.09 }); }); K.sparks(q.x, q.y, 16, ['#fff6c8', '#ff9ae0', '#9af0ff']); K.candles(2, q.x, q.y - 10); s.shine = Math.max(s.shine, 90); if (q.i === 0) soon(K, 260, 2, function (K) { K.say('DR. NIA', 'It opened! Nineteen years, and I have never been awake at the right time.', 3); }); if (q.i === 2) soon(K, 240, 2, function (K) { K.say('KINAN', 'Good morning, flower. Sorry. Good night. I do not know.', 2.8); }); }
         else if (dx < 60) { if (q.t % 120 === 30) K.pop(q.x - 14, q.y - 30, 'z z z', 60, '#c9b8ff'); if (++o.stuck === 200) hint(K, 'It sleeps in the dark. Take your fish through the <b>sunbeam</b>, then come back!', 3600); }
       });
       o.dim += ((inside ? 1 : 0) - o.dim) * 0.03;
@@ -553,7 +553,7 @@
         if (b.st === 'off') { b.vx += (b.f * 6.4 - b.vx) * 0.08; b.x += b.vx; b.y += Math.sin(b.t / 6) * 0.6; if (b.t % 4 === 0) K.bubble(b.x - b.f * 40, b.y, 1, -b.f * 0.6, 0); if (b.t > 220) b.st = 'gone'; return; }
         if (b.st === 'swim') { if (b.x < b.x0) b.f = 1; if (b.x > b.x1) b.f = -1; b.vx += (b.f * 0.9 - b.vx) * 0.05; b.x += b.vx; b.y += (b.hy + Math.sin(b.t / 40) * 8 - b.y) * 0.04; if (d < 176 && s.n >= 3 && b.t > 60 && K.q.in && !K.P.dead) { b.st = 'count'; b.t = 0; b.f = cx > b.x ? 1 : -1; } }
         else if (b.st === 'count') { b.f = cx > b.x ? 1 : -1; b.vx *= 0.9; b.x += b.vx; if (b.t % 24 === 1 && b.t < 90) { var k = b.t / 24 | 0; K.pop(b.x + b.f * 30 - 14, b.y - 20, ['ONE...', 'TWO...', 'THREE...', 'LUNCH!'][k], 26, k === 3 ? '#ff8a7a' : '#ffffff'); K.tone([180, 200, 226, 300][k], 0.12, { type: 'square', vol: 0.06 }); } if (b.t === 30 && !b.told) { b.told = true; hint(K, K.key('He only likes <b>small</b> fish. <b>KICK!</b>', 'He only likes <b>small</b> fish. <b>X!</b>'), 2400); } if (b.t > (K.tough.soft ? 150 : K.tough.more ? 88 : 104)) { b.st = 'dash'; b.t = 0; var l = Math.max(1, d); b.vx = (cx - b.x) / l * 5.2; b.vy = (cy - b.y) / l * 4.2; K.noise(0.3, { filter: 'bandpass', freq: 700, vol: 0.09 }); } if (d > 300) { b.st = 'swim'; b.t = 0; } }
-        else if (b.st === 'dash') { b.x += b.vx; b.y = K.clamp(b.y + b.vy, -70, 216); if (b.t % 3 === 0) K.bubble(b.x - b.f * 44, b.y, 1, 0, 0); if (d < 44 && !b.bit) { b.bit = 1; var n = s.n; scatter(s, K, { x: b.x, y: b.y, cy: b.y }); K.haptic(24); K.tone(150, 0.2, { type: 'square', vol: 0.07, slide: 80 }); K.pop(b.x - 12, b.y - 24, 'SNAP!', 40, '#ff8a7a'); if (n > 3 && K.once('snap')) soon(K, 110, 1, function (K) { K.say('NIA', 'He missed. He always misses. But now you have to find them again.', 2.8); }); K.q.vx += b.vx * 0.35; } if (b.t > 80) { b.st = 'home'; b.t = 0; b.bit = 0; } }
+        else if (b.st === 'dash') { b.x += b.vx; b.y = K.clamp(b.y + b.vy, -70, 216); if (b.t % 3 === 0) K.bubble(b.x - b.f * 44, b.y, 1, 0, 0); if (d < 44 && !b.bit) { b.bit = 1; var n = s.n; scatter(s, K, { x: b.x, y: b.y, cy: b.y }); K.haptic(24); K.tone(150, 0.2, { type: 'square', vol: 0.07, slide: 80 }); K.pop(b.x - 12, b.y - 24, 'SNAP!', 40, '#ff8a7a'); if (n > 3 && K.once('snap')) soon(K, 110, 1, function (K) { K.say('DR. NIA', 'He missed. He always misses. But now you have to find them again.', 2.8); }); K.q.vx += b.vx * 0.35; } if (b.t > 80) { b.st = 'home'; b.t = 0; b.bit = 0; } }
         else if (b.st === 'home') { b.vx += (K.clamp(((b.x0 + b.x1) / 2 - b.x) * 0.02, -2, 2) - b.vx) * 0.06; b.x += b.vx; b.f = b.vx > 0 ? 1 : -1; b.y += (b.hy - b.y) * 0.03; if (b.t > 300) { b.st = 'swim'; b.t = 0; } }
       });
     },
@@ -598,7 +598,7 @@
   var RINGS = [null, { a: 17, b: 56, tip: 92, len: 34, n: 9 }, { a: 22, b: 74, tip: 68, len: 44, n: 11 }, { a: 27, b: 92, tip: 42, len: 54, n: 13 }];   /* her petals: pink inside, then gold, then blue */
   function wake(o, K, c, ink, quiet) {
     c.old = coralNow(K, c, 1); c.asleep = false; c.c = ink; c.wk = 0; c.left = 0; if (quiet) return; o.woke++; o.chain = Math.min(o.chain + 1, 24); var f = [262, 330, 392, 440, 523, 659, 784, 880, 1047, 1319][o.chain % 10]; K.tone(f, 0.5, { type: 'sine', vol: 0.05 }); K.tone(f * 2, 0.3, { type: 'triangle', vol: 0.014, at: 0.04 }); K.sparks(c.x, c.cy, 7, [ink, '#ffffff', '#fff6c8']); K.haptic(6); if (o.woke % 6 === 0) K.candles(2, c.x, c.cy - c.h * 0.5 - 6);
-    if (K.once('wake')) soon(K, 700, 3, function (K) { K.say('NIA', 'This garden sleeps late. But your mirrors bring it colour! Close is good. Touching is not.', 3); });
+    if (K.once('wake')) soon(K, 700, 3, function (K) { K.say('DR. NIA', 'This garden sleeps late. But your mirrors bring it colour! Close is good. Touching is not.', 3); });
   }
   function near(c, x, y, m) { var u = (x - c.x) / (c.rx + m), v = (y - c.cy) / (c.ry + m); return u * u + v * v < 1; }
   SEA.toy('andros-paint', {
@@ -622,7 +622,7 @@
       }
       /* the grandmother */
       var dx = o.gx - cx, dy = cy - o.gy;
-      var by = here && dx < 250; if (by && !o.met) { o.met = 1; soon(K, 500, 4, function (K) { if (o.st === 'sleep') K.say('NIA', 'That is the grandmother of the garden. She only gets up for pink, gold and blue.', 3.2); }); }
+      var by = here && dx < 250; if (by && !o.met) { o.met = 1; soon(K, 500, 4, function (K) { if (o.st === 'sleep') K.say('DR. NIA', 'That is the grandmother of the garden. She only gets up for pink, gold and blue.', 3.2); }); }
       if (by && s.hue && !o.rings[s.hue - 1].on && dx < 200 && dy > -152 && dy < 124) { ring(o, K, s); return; }
       if (by && dx < 210) { if (++o.stay === 150 || o.stay % 900 === 0) { var w = o.rings.filter(function (e) { return !e.on; }).pop(); if (w) hint(K, 'She still wants ' + WHERE[w.h], 3400); } } else if (dx > 500) o.stay = Math.min(o.stay, 100);
     },
@@ -646,7 +646,7 @@
   }
   function up(o, K, s, cr) {   /* she gets up, and everybody else with her */
     var t = ++o.ut, k = 0, i, c, f; if (t === 1) { o.back.dx = 1.7; o.mouth.dx = 0; o.mouth.dy = -1.1; o.lift.dx = 1.1; o.lift.dy = 0; } if (t === 34) K.tone(98, 2.6, { type: 'sine', vol: 0.12, slide: 196 }); if (t > 20 && t < 130 && t % 7 === 0) K.bubble(o.gx - 40 - t % 50, o.gy + (t * 13) % 60 - 30, t % 3 ? 2 : 3, -0.8, -0.3);
-    if (t === 168) o.cells.forEach(function (q) { K.set(q[0], q[1], 0); }); if (t === 64) { K.noise(1.2, { filter: 'lowpass', freq: 900, vol: 0.09 }); K.haptic(50); for (i = 0; i < 6; i++) [262, 330, 392, 523, 659, 784].forEach(function (h, n) { if (n <= i) K.tone(h, 0.7, { type: n % 2 ? 'sine' : 'triangle', vol: 0.03, at: i * 0.16 + n * 0.02 }); }); s.fish.forEach(function (e) { if (e.st === 0 && e.hx > o.x0 - 300) { if (Math.abs(e.x - K.cx()) > 420) { e.x = K.camX - 14 - (e.i % 9) * 12; e.y = 20 + (e.i * 37) % 150; } e.st = 3; e.left = 6 + k++ * 2; } }); soon(K, 400, 5, function (K) { K.say('NIA', 'Nineteen years, and I have never seen her awake. Good morning, Grandmother!', 3); }); }
+    if (t === 168) o.cells.forEach(function (q) { K.set(q[0], q[1], 0); }); if (t === 64) { K.noise(1.2, { filter: 'lowpass', freq: 900, vol: 0.09 }); K.haptic(50); for (i = 0; i < 6; i++) [262, 330, 392, 523, 659, 784].forEach(function (h, n) { if (n <= i) K.tone(h, 0.7, { type: n % 2 ? 'sine' : 'triangle', vol: 0.03, at: i * 0.16 + n * 0.02 }); }); s.fish.forEach(function (e) { if (e.st === 0 && e.hx > o.x0 - 300) { if (Math.abs(e.x - K.cx()) > 420) { e.x = K.camX - 14 - (e.i % 9) * 12; e.y = 20 + (e.i * 37) % 150; } e.st = 3; e.left = 6 + k++ * 2; } }); soon(K, 400, 5, function (K) { K.say('DR. NIA', 'Nineteen years, and I have never seen her awake. Good morning, Grandmother!', 3); }); }
     if (t === 90) soon(K, 420, 2, function (K) { K.say('KINAN', 'She gets up like my mom.', 2); }); if (t > 64 && o.r < 1500) { o.r += 6.5; for (i = 0; i < cr.list.length; i++) { c = cr.list[i]; if (c.asleep && Math.hypot(c.x - o.gx, c.cy - o.gy) < o.r) { wake(o, K, c, c.own, true); if (Math.abs(c.x - K.cx()) < 300) { f = [523, 587, 659, 784, 880][c.i % 5]; K.tone(f, 0.6, { type: 'sine', vol: 0.035 }); K.sparks(c.x, c.cy, 5, [c.own, '#ffffff']); } } } }
   }
   function band(K, x, y, r, cols, a) { var g = K.ctx; g.save(); g.lineWidth = 5; cols.forEach(function (c, i) { var R = r - i * 6; if (R < 4) return; g.globalAlpha = Math.max(0, a) * (0.6 - i * 0.06); g.strokeStyle = c; g.beginPath(); g.arc(K.X(x), y, R, 0, 6.3); g.stroke(); }); g.restore(); }
@@ -679,7 +679,7 @@
     tick: function (o, K) {
       var s = find(K, 'andros-school'), q = K.q; if (!s) return; o.t++; if (o.st === 'wait') { if (K.cx() > o.x0 && q.in && !K.P.dead) { o.st = 'close'; o.t = 0; o.n = s.n; o.mix = s.mix; s.mode = 'ball'; s.shape = null; s.st = 0; s.shine = 0; o.r = 210; o.x = K.cx(); o.y = K.cy(); soon(K, 200, 2, function (K) { K.say('KINAN', 'Whoa. Everybody, all at once.', 2.2); }); [262, 330, 392, 494, 587, 784, 988].forEach(function (f, i) { K.tone(f, 1.6, { type: 'sine', vol: 0.04, at: i * 0.16 }); }); } return; }
       if (o.st === 'close') { o.x += (K.cx() - o.x) * 0.3; o.y += (K.cy() - o.y) * 0.3; o.r += (62 - o.r) * 0.045; q.breath = 1; q.vx = K.clamp(q.vx, -0.8, 1); q.vy = K.clamp(q.vy, -1, 1); if (o.t % 50 === 0 && o.t < 290) K.noise(0.6, { filter: 'bandpass', freq: 2600, vol: 0.03 }); if (o.t > 330) { o.st = 'open'; o.t = 0; s.mode = null; var g = s.fish[0]; s.fish.forEach(function (f) { if (!f.gold) f.st = 4; }); g.st = 1; g.x = o.x + 10; g.y = o.y; s.n = 1; s.tag = 0; K.snd.breach && K.snd.breach(); [784, 988, 1175, 1568].forEach(function (f, i) { K.tone(f, 0.8, { type: 'sine', vol: 0.05, at: i * 0.1 }); }); K.candles(Math.max(5, Math.round(o.n / 4)), o.x, o.y - 40); } }
-      if (o.st === 'open') { if (o.t === 110) soon(K, 300, 2, function (K) { K.say('NIA', 'A whole sea full of fish. And one boy. I wrote it down.', 3); }); if (o.t === 330) soon(K, 300, 2, function (K) { K.say('ZOE', 'One of them stayed.', 2.4); }); if (o.t > 900) o.st = 'done'; }
+      if (o.st === 'open') { if (o.t === 110) soon(K, 300, 2, function (K) { K.say('DR. NIA', 'A whole sea full of fish. And one boy. I wrote it down.', 3); }); if (o.t === 330) soon(K, 300, 2, function (K) { K.say('ZOE', 'One of them stayed.', 2.4); }); if (o.t > 900) o.st = 'done'; }
     },
     ball: function (o, K, front) {
       var g = K.ctx, N = K.lite ? 90 : 190, x0 = K.X(o.x), a = o.st === 'open' ? Math.min(1, o.t / 170) : 0, spin = o.t / 36, W = o.st === 'open' ? 1 : Math.min(1, o.t / 50); if (a >= 1) return;
