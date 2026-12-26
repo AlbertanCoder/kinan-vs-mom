@@ -1,7 +1,9 @@
 /* WORLD 12, THE BAHAMAS (docs/BAHAMAS.md, docs/BAHAMAS-KIT.md). 12-3 THE SWIMMING PIGS: Exuma at bright noon. Ask Desmond first; then KICK throws a carrot, and a pig goes
    where the carrot goes. That is the whole game, and every pig turns it into something else:
      1  a pig beside a wall is a step;   2  a pig in the tide cut is a ferry (mind the posts, she does not);   3  a wet pig that climbs out shakes itself, and the rain tank
-     fills: up goes the bathtub;   4  a piglet fits through every gate;   5  three pigs side by side are a bridge;   then all of it at once.
+     fills: up goes the bathtub;   4  a piglet fits through every gate;   5  three pigs side by side are a bridge;   then all of it at once:
+     a gull with very good manners borrows the whole bag, and now the CARROTS fly and the pigs run after them, with him on top; and the second rain tank has a hole in it.
+     It needs a bigger pig.
    At the end nine pigs and a rope pull Dad's boat off the sand. Mom said it would move when pigs fly. Mom's chair: Mango was there first, and the hat suits him. */
 (function () {
   var SEA = typeof self === 'undefined' ? null : self.KV_SEA;   /* (the checks in Node read only the data) */
@@ -18,58 +20,60 @@
     [318, 0, 328, 6], [329, 2, 331, 6], [332, 5, 334, 6]                                       /* the second cliff */
   ], TANK = [[145, 3, 145, 6], [310, 3, 310, 6]], DECK = [[87, 4, 89, 4]];
 
+  var TALKS = [
+    [4, 'DAD', 'I found us a boat! I parked it on the sand. Then the sea went home.'],
+    [6, 'MOM', 'That boat will move when pigs fly.'],
+    [14, 'KINAN', 'Can I ride the pigs?'],
+    [15, 'DESMOND', 'Good MORNING.'],
+    [16, 'KINAN', 'Good morning, sir. May I please ride the pigs?'],
+    [17, 'DESMOND', 'Now THAT was a question. Here, carrots. A pig goes where the carrot goes.'],
+    [23, 'DAD', 'Kinan! What do you call a pig who does karate?'],
+    [25, 'KINAN', 'Dad. NOT in front of the pigs.'],
+    [31, 'DESMOND', 'The stairs fell off last week. A pig is better than stairs. Stairs never say good morning.'],
+    [54, 'DESMOND', 'That is the tide cut. Nobody swims through it. Dumpling does not swim through it either. She just goes.'],
+    [57, 'KINAN', 'Good morning, Dumpling. You are... a very big pig.'],
+    [58, 'DESMOND', 'She knows.'],
+    [122, 'KINAN', 'Mr. Desmond? How did YOU get here?'],
+    [123, 'DESMOND', 'I took the bridge.'],
+    [124, 'KINAN', 'There is a BRIDGE?'],
+    [125, 'DESMOND', 'You did not ask.'],
+    [129, 'DESMOND', 'Salt and Pepper do everything together. When they come out of the water, stand well back.'],
+    [178, 'MOM', 'There is a pig in my chair. In my hat.'],
+    [180, 'DESMOND', 'That is Mango. He was here first. And the hat suits him.'],
+    [182, 'MOM', 'It does. That is the worst part.'],
+    [196, 'DESMOND', 'This is Button. No gate on this island can stop her. We tried. She thinks it is a game.'],
+    [215, 'DESMOND', 'Button does not swim yet. She walks. On anything. On anybody.'],
+    [217, 'KINAN', 'That one looks like a Harold.'],
+    [219, 'DESMOND', 'That IS Harold.'],
+    [228, 'KINAN', 'We walked over a bridge made of pigs.'],
+    [230, 'DESMOND', 'Yes. And nobody asked Harold.'],
+    [242, 'DESMOND', 'Now all of it at once. Mind the gulls. They have very good manners, and they steal.'],
+    [307, 'KINAN', 'ANOTHER bathtub?'],
+    [308, 'DESMOND', 'The first one was lonely.'],
+    [319, 'KINAN', 'Button? How did you get up here?'],
+    [320, 'DESMOND', 'Nobody knows how the pigs got here. The pigs know. They are not telling.'],
+    [336, 'DAD', 'There you are! I already moved it. In my head.'],
+    [338, 'DESMOND', 'Nine pigs, one rope. One carrot, one pull.'],
+    [432, 'MOM', 'The boat moved. The pigs flew. May I sit down now?'],
+    [434, 'DESMOND', 'Of course. Button, get out of the chair, please.'],
+    [436, 'MOM', 'She is so small. And so asleep. ...I will stand.']
+  ];
+
   KinanLevels.register({
     id: '12-3', world: 12, slot: 3, name: 'THE SWIMMING PIGS', theme: 302, up: 14, treat: 'duff', heartEvery: 50, maxHearts: 4, cols: ground.length, heights: ground,
-    spawn: { col: 3, row: 6 }, goal: { col: 441, row: 6 }, s2checkpoints: [[3, 7], [127, 7], [242, 7]],
+    spawn: { col: 3, row: 6 }, goal: { col: 441, row: 6 }, s2checkpoints: [[3, 7], [127, 7], [242, 7], [272, 5]],
     solid: ROCK.concat(TANK), tiles: {}, foes: [],
     candles: [
       [20, 5], [21, 4], [22, 5], [39, 2], [41, 2], [45, 3], [49, 5], [57, 4], [59, 4],
       [73, 5], [76, 3], [80, 2], [84, 3], [94, 4], [96, 3], [98, 2], [101, 3], [105, 5], [109, 3], [112, 2], [115, 3], [125, 5], [127, 5],
       [134, 6], [142, 4], [147, 2], [149, 1], [151, 2], [155, -3], [157, -4], [159, -3], [164, 0], [168, 2],
       [195, 4], [197, 3], [199, 4], [209, 4], [211, 3], [213, 4], [219, 5], [221, 4], [223, 4], [225, 5], [236, 4], [238, 4],
-      [254, 5], [258, 2], [263, 3], [265, 2], [267, 3], [269, 5], [273, 2], [278, 5], [282, 2], [286, 3], [288, 2], [290, 3], [295, 5], [298, 4], [307, 4], [312, 2], [314, 1], [316, 2], [320, -3], [326, -3], [330, 0], [333, 3],
+      [254, 5], [258, 2], [263, 3], [265, 2], [267, 3], [269, 5], [273, 2], [278, 5], [282, 2], [286, 3], [288, 2], [290, 3], [295, 5], [298, 4], [307, 4], [314, 0], [314, -2], [314, -4], [314, -6], [314, -8], [317, -10], [319, -7], [320, -3], [326, -3], [330, 0], [333, 3],
       [356, 6], [359, 6], [362, 6], [367, 4], [369, 3], [371, 4], [377, 6], [380, 6], [383, 6], [389, 5], [391, 5], [393, 3], [395, 1], [397, 0], [399, -1], [401, -1], [403, -1], [405, -1], [407, 0], [409, 2], [411, 4], [417, 6], [420, 6], [434, 4], [436, 4]
     ],
     goldenCandle: { col: 165, row: 6 },
     secrets: [{ kind: 'visible', col: 88, row: 3, prize: 'heart+candles' }, { kind: 'hidden', col: 165, row: 6, prize: 'GOLDEN CANDLE' }, { kind: 'skill', col: 240, row: 4, prize: 'heart+candles' }],
-    talk: [
-      [4, 'DAD', 'I found us a boat! I parked it on the sand. Then the sea went home.'],
-      [6, 'MOM', 'That boat will move when pigs fly.'],
-      [14, 'KINAN', 'Can I ride the pigs?'],
-      [15, 'DESMOND', 'Good MORNING.'],
-      [16, 'KINAN', 'Good morning, sir. May I please ride the pigs?'],
-      [17, 'DESMOND', 'Now THAT was a question. Here, carrots. A pig goes where the carrot goes.'],
-      [23, 'DAD', 'Kinan! What do you call a pig who does karate?'],
-      [25, 'KINAN', 'Dad. NOT in front of the pigs.'],
-      [31, 'DESMOND', 'The stairs fell off last week. A pig is better than stairs. Stairs never say good morning.'],
-      [54, 'DESMOND', 'That is the tide cut. Nobody swims through it. Dumpling does not swim through it either. She just goes.'],
-      [57, 'KINAN', 'Good morning, Dumpling. You are... a very big pig.'],
-      [58, 'DESMOND', 'She knows.'],
-      [122, 'KINAN', 'Mr. Desmond? How did YOU get here?'],
-      [123, 'DESMOND', 'I took the bridge.'],
-      [124, 'KINAN', 'There is a BRIDGE?'],
-      [125, 'DESMOND', 'You did not ask.'],
-      [129, 'DESMOND', 'Salt and Pepper do everything together. When they come out of the water, stand well back.'],
-      [178, 'MOM', 'There is a pig in my chair. In my hat.'],
-      [180, 'DESMOND', 'That is Mango. He was here first. And the hat suits him.'],
-      [182, 'MOM', 'It does. That is the worst part.'],
-      [196, 'DESMOND', 'This is Button. No gate on this island can stop her. We tried. She thinks it is a game.'],
-      [215, 'DESMOND', 'Button does not swim yet. She walks. On anything. On anybody.'],
-      [217, 'KINAN', 'That one looks like a Harold.'],
-      [219, 'DESMOND', 'That IS Harold.'],
-      [228, 'KINAN', 'We walked over a bridge made of pigs.'],
-      [230, 'DESMOND', 'Yes. And nobody asked Harold.'],
-      [244, 'DESMOND', 'Now all of it at once. Mind the gulls. They have very good manners, and they steal.'],
-      [307, 'KINAN', 'ANOTHER bathtub?'],
-      [308, 'DESMOND', 'The first one was lonely.'],
-      [319, 'KINAN', 'Button? How did you get up here?'],
-      [320, 'DESMOND', 'Nobody knows how the pigs got here. The pigs know. They are not telling.'],
-      [336, 'DAD', 'There you are! I already moved it. In my head.'],
-      [338, 'DESMOND', 'Nine pigs, one rope. One carrot, one pull.'],
-      [432, 'MOM', 'The boat moved. The pigs flew. May I sit down now?'],
-      [434, 'DESMOND', 'Of course. Button, get out of the chair, please.'],
-      [436, 'MOM', 'She is so small. And so asleep. ...I will stand.']
-    ],
+    talk: TALKS,
     sea: {
       breath: 1.3,
       water: [[23, 8, 39, 13], [63, 8, 121, 13], [129, 8, 140, 13], [146, 6, 152, 6], [217, 8, 226, 13], [247, 8, 305, 13], [311, 6, 317, 6], [346, 8, 429, 13]],
@@ -80,13 +84,15 @@
       folk: [],
       things: THINGS(),
       toys: [
+        ['exuma-talk', { at: [2, 446], must: [4, 14, 54, 129, 196, 242, 307, 319, 336, 432] }],   /* (these conversations are always held; the others only if they would not come too late) */
         ['exuma-pigs', { at: [12, 320], bag: 16, list: [
           ['BISCUIT', 'tan', 1, 29, 24.5, 36], ['DUMPLING', 'pink', 1.22, 61.4, 60, 124.6], ['SALT', 'white', 1, 131, 129, 144, 'pair'], ['PEPPER', 'black', 1, 134, 129, 144, 'pair'],
           ['PANCAKE', 'brown', 1, 175.4, 171.6, 177.6], ['BUTTON', 'spot', 0.58, 199, 194, 214.6], ['COCONUT', 'brown', 1, 219.4, 217.6, 225.6, 'bridge'], ['BISCUIT', 'tan', 1, 222, 217.6, 225.6, 'bridge'], ['HAROLD', 'grey', 1, 224.6, 217.6, 225.6, 'bridge'],
-          ['DUMPLING', 'pink', 1.22, 248, 245, 270.4], ['PANCAKE', 'brown', 1.1, 279, 276.4, 308.4], ['SALT', 'white', 1, 304, 302.6, 309, 'pair'], ['PEPPER', 'black', 1, 305.5, 302.6, 309, 'pair'], ['BUTTON', 'spot', 0.58, 320, 318.6, 328]],
-          slots: [219.1, 221.65, 224.2], posts: [[80], [92, 1], [103], [111, 1], [258], [264, 1], [282], [287, 1], [293]] }],
+          ['DUMPLING', 'pink', 1.22, 248, 245, 270.4], ['PANCAKE', 'brown', 1.1, 279, 276.4, 307.4], ['BUTTON', 'spot', 0.58, 320, 318.6, 328]],
+          slots: [219.1, 221.65, 224.2], posts: [[80], [92, 1], [98, 0, 2], [103, 0, 1], [111, 1], [258], [264, 1], [282], [287, 1], [293, 0, 1], [299, 0, 2]] }],   /* (2: only on Hard; 1: not on Easy) */
+        ['exuma-thief', { at: [240, 316], sit: [245.6, 98], lamp: [273.6, 21], beach: 307.4, beam: [310.6, 38], legs: [[[270.2], [262.9, 252.6, 270.2], [262.9, 252.6, 268.9, 260.1, 270.2]], [[304], [291.9, 278.2, 304], [291.9, 283.6, 297.9, 289.1, 304]]] }],   /* (where he flies: Easy, Medium, Hard; a pig turns 1.4 before each, always in the middle between two posts) */
         ['exuma-gates', { at: [203, 216], list: [[206, 1, 6, 207.4, 214, 216], [232, 1, 6, 233.4, 239, 246], [322, -6, -1, 323.4, 328, 334]] }],
-        ['exuma-tank', { at: [143, 153], list: [[146, 152, 100, 52], [311, 317, 100, 52]], step: 12 }],
+        ['exuma-tank', { at: [143, 153], list: [[146, 152, 100, 52], [311, 317, 100, 52, 318.8]], step: 12 }],
         ['exuma-dig', { at: [168, 172], col: 170, r0: 5, r1: 6 }],
         ['exuma-chair', { at: [181, 186], col: 184, end: 437 }],
         ['exuma-basket', { at: [238, 243], col: 240, row: 4 }],
@@ -106,6 +112,8 @@
     var brolly = function (P, x, y, c) { P.R('#8a6a4a', x, y - 44, 2, 44); P.poly('#5a2a2a', [x - 25, y - 38, x + 1, y - 54, x + 27, y - 38]); for (var i = 0; i < 5; i++) P.poly(i % 2 ? '#fff8ea' : c, [x - 24 + i * 10, y - 39, x + 1, y - 53, x - 14 + i * 10, y - 39]); };
     var boatUp = function (P, x, y, c) { P.poly('#23344a', [x - 30, y, x - 24, y - 12, x + 22, y - 13, x + 32, y]); P.poly(c, [x - 27, y - 1, x - 22, y - 11, x + 21, y - 12, x + 29, y - 1]); P.R(P.lit(c, 0.35), x - 21, y - 11, 42, 2); P.R('#fff8ea', x - 26, y - 4, 54, 2); };
     var list = [
+      /* the original look only: from high up (the bathtub in the sky) one sees over the foot of the far picture, and there was bare earth under it. The sea goes on */
+      { at: [0, 0], w: 448 * 16, h: 224, in: 'back', live: function (P, t, K) { if (K.camY > -30 || K.L.th && K.L.th.lk) return; var y = 176 + Math.round(-K.camY * 0.4) + K.camY, x = K.camX - 8, w = K.W + 16, end = 133; for (var i = 0; i < 12; i++) { var h = Math.min(14, end - y - i * 14); if (h > 0) P.R(P.mix('#34aabb', '#1c7f9c', Math.min(1, i / 8)), x, y + i * 14, w, h); } for (i = 0; i < 12; i++) { var q = (((i * 71 + Math.sin(t / 90 + i) * 5 - K.camX * 0.55) % w) + w) % w; if (y + 5 + (i * 29) % 96 < end) P.R(i % 3 ? 'rgba(190,240,240,.28)' : 'rgba(14,90,120,.3)', x + q, y + 5 + (i * 29) % 96, 14 + (i * 7) % 16, 1); } } },
       /* the first beach: Desmond's house, his carrots, the sign everybody ought to read */
       { at: [0, 7], w: 400, h: 1, m: [20, 110, 40, 4], in: 'back', paint: function (P) { var y = 111; A.palm(P, 26, y + 2, 84, -16); A.palm(P, 80, y + 2, 62, 14); A.house(P, 196, y, 74, 40, { wall: '#ffd35c', roof: '#ff8a7a', door: '#2f8a9a', shut: '#2f8a9a', trim: '#ffffff', porch: true }); sign(P, 300, y, ['GOOD MORNING', 'ASK FIRST'], 56); carrots(P, 366, y - 1, 6); A.palm(P, 184, y + 2, 78, -14); A.palm(P, 372, y + 2, 70, 18); bush(P, 168, y, 13); bush(P, 120, y, 11); brolly(P, 104, y, '#ff7a6a'); } },
       /* the stairs that fell off */
@@ -135,7 +143,7 @@
     ];
     /* THE BRIDGE. It has always been there. (Far behind the tide cut: Desmond walks over it while he fights his way across) */
     list.push({ at: [62, 4], w: 960, h: 60, m: [0, 30, 0, 10], in: 'back', paint: function (P, w) { var x, C = '#c9a98a', D = '#a08a80', L = '#ecd4b4'; for (x = 6; x < w; x += 46) { P.R(D, x, 34, 4, 60); P.R(D, x + 7, 36, 2, 58); P.R(L, x, 34, 1, 60); } P.R(D, 0, 36, w, 3); P.R(C, 0, 32, w, 4); P.R(L, 0, 32, w, 1); for (x = 2; x < w; x += 23) P.R(C, x, 22, 2, 10); P.R(C, 0, 22, w, 1); P.R(L, 0, 21, w, 1); for (x = 0; x < w; x += 5) P.R(P.fade(D, 0.5), x, 33, 1, 3); } });
-    list.forEach(function (o) { var p = o.paint, m = o.m || [0, 0, 0, 0]; o.paint = function (P, w, h, paper) { P.g.translate(-m[0], -m[1]); p(P, w + m[0] + m[2], h + m[1] + m[3], paper); }; });
+    list.forEach(function (o) { var p = o.paint, m = o.m || [0, 0, 0, 0]; if (!p) return; o.m = [m[0] + 36, m[1], m[2] + 36, m[3]]; o.paint = function (P, w, h, paper) { P.g.translate(-m[0], -m[1]); p(P, w + m[0] + m[2], h + m[1] + m[3], paper); }; });   /* (36 more on both sides: a palm's leaves reach over the edge of its picture) */
     return list;
   }
 
@@ -217,6 +225,25 @@
   var find = function (K, name) { for (var i = 0; i < K.S.toys.length; i++) if (K.S.toys[i].name === name) return K.S.toys[i].o; return null; };
   function gate(K, c, r0, r1, on) { for (var r = r0; r <= r1; r++) K.set(c, r, on ? 1 : 0); }   /* (a closed way: its cells are in `hide`, the toy paints what stands there) */
 
+  /* WHO SPEAKS WHEN. What is said about a moment is said while it is the moment, or not at all. The game keeps every line and says them all, however late: so small talk that would
+     have to wait longer than three seconds is left out here (a whole conversation, never half of one), and what the toys have to say waits its turn for so many frames, the more important first */
+  var TALK = { t: 0, free: 0, i: 0, q: [] };
+  function lasts(text, secs) { return Math.round(Math.max(secs || 0, Math.min(6, Math.max(2.4, text.length / 15))) * 60) + 20; }
+  function soon(wait, weight, f) { TALK.q.push({ f: f, till: TALK.t + wait, w: weight }); }
+  SEA.toy('exuma-talk', {
+    build: function (d, base) { var at = null, id = -1; TALK = { t: 0, free: 0, i: 0, q: [], base: base, off: {}, seen: {}, n: 0, must: d.must, of: TALKS.map(function (q) { if (at == null || q[0] - at > 3) id = q[0]; at = q[0]; return id; }) }; return {}; },
+    pre: function (o, K) {
+      TALK.t++; var c = K.P.x / 16 - TALK.base, L = K.L.talk || []; if (TALK.i < TALKS.length && TALKS[TALK.i][0] <= c + 1) {
+        var n = TALKS[TALK.i], g = TALK.of[TALK.i]; if (!TALK.seen[g]) { TALK.seen[g] = 1; if (TALK.free - TALK.t > 200 && TALK.must.indexOf(g) < 0) { TALK.off[g] = 1; TALK.n++; } } if (TALK.off[g]) L.forEach(function (t) { if (Math.abs(t.x / 16 - TALK.base - n[0]) < 0.6) t.done = true; }); else TALK.free = Math.max(TALK.free, TALK.t) + lasts(n[2], 0); TALK.i++;
+      }
+    },
+    tick: function (o, K) {
+      if (!TALK.q.length || TALK.t < TALK.free) return; var best = null; TALK.q = TALK.q.filter(function (q) { return q.till >= TALK.t; }); TALK.q.forEach(function (q) { if (!best || q.w > best.w) best = q; }); if (!best) return; TALK.q.splice(TALK.q.indexOf(best), 1);
+      best.f({ say: function (who, text, secs) { TALK.free = TALK.t + lasts(text, secs); K.say(who, text, secs); } });
+    },
+    state: function () { return { wait: TALK.q.length, free: Math.max(0, TALK.free - TALK.t), left: TALK.n }; }
+  });
+
   /* ---- THE PIGS, THE CARROTS, THE GULLS ----------------------------------------------------------------------------------------------------------------
      A pig walks or swims to a carrot in her own part of the island, eats it, and sits there for a while, pleased. Then she comes after him: he might have another one.
      So a pig he needs is never far away. In deep water her back is just above the sea, and the current means nothing to her */
@@ -240,13 +267,13 @@
   }
   SEA.toy('exuma-pigs', {
     build: function (d, base, K) {
-      var T = 16, o = { t: 0, bag: false, at: (base + d.bag) * T, car: [], cd: 0, throws: 0, still: 0, met: {}, n: 0, pass: {}, shook: [], ate: [], bridge: 0, across: false, hint: 0, slots: d.slots.map(function (x) { return (base + x) * T; }), pigs: [], posts: [], gulls: [], des: { x: (base + 17.1) * T, y: 112, f: -1, v: 0 } };
+      var T = 16, o = { t: 0, bag: false, at: (base + d.bag) * T, car: [], cd: 0, throws: 0, still: 0, met: {}, n: 0, pass: {}, shook: [], ate: [], bridge: 0, across: false, hint: 0, bonk: 0, hits: 0, slots: d.slots.map(function (x) { return (base + x) * T; }), pigs: [], posts: [], gulls: [], des: { x: (base + 17.1) * T, y: 112, f: -1, v: 0 } };
       o.pigs = d.list.map(function (q, i) { var k = q[2], p = { i: i, name: q[0], coat: q[1], k: k, x: (base + q[3]) * T, y: 112, x0: (base + q[4]) * T, x1: (base + q[5]) * T, gang: q[6] || '', f: i % 2 ? 1 : -1, vx: 0, t: i * 37, c: null, nap: 0, stay: 0, shake: 0, wet: 0, deep: false, slot: 0, home: false, mate: null, greet: 0 }; p.y = floorAt(o, p.x, k < 0.7 && q[3] > 300 ? -4 : 60, null); p.m = K.pad(30 * k, { look: 'none', own: true, x: p.x - 15 * k, y: p.y - 21 * k, f: function (m) { m.x = p.x - 15 * k; m.y = p.y - 21 * k; } }); return p; });
       o.lunch = K.pad(52, { look: 'none', own: true, x: (base + 86.9) * T, y: 64, f: function (m) { m.x = (base + 86.9) * T; m.y = 64; } }); o.pigs.forEach(function (p, i) { if (p.gang === 'pair') { var b = o.pigs[i + 1]; if (b && b.gang === 'pair' && !p.mate) { p.mate = b; b.mate = p; } } });
-      d.posts.forEach(function (q) { var x = (base + q[0]) * T + 8; o.posts.push({ x: x, y: 104, hit: 0 }); if (q[1]) o.gulls.push({ hx: x, hy: 101, x: x, y: 101, st: 'sit', t: 0, f: -1, c: null, n: 0 }); }); return o;
+      d.posts.forEach(function (q) { var x = (base + q[0]) * T + 8; o.posts.push({ x: x, y: 104, hit: 0, only: q[2] || 0 }); if (q[1]) o.gulls.push({ hx: x, hy: 101, x: x, y: 101, st: 'sit', t: 0, f: -1, c: null, n: 0 }); }); return o;
     },
     pre: function (o, K) {
-      var P = K.P; o.t++; o.shook.length = 0; o.ate.length = 0; if (o.cd > 0) o.cd--; if (!o.bag && K.cx() > o.at) { o.bag = true; o.t = 1; K.tone(660, 0.1, { type: 'square', vol: 0.05 }); K.tone(880, 0.2, { type: 'square', vol: 0.05, at: 0.1 }); K.pop(K.cx() - 14, K.cy() - 30, '+CARROTS', 70, '#ffb45a'); }
+      var P = K.P; o.t++; o.shook.length = 0; o.ate.length = 0; if (o.cd > 0) o.cd--; if (!o.got && K.cx() > o.at) { o.bag = o.got = true; o.t = 1; K.tone(660, 0.1, { type: 'square', vol: 0.05 }); K.tone(880, 0.2, { type: 'square', vol: 0.05, at: 0.1 }); K.pop(K.cx() - 14, K.cy() - 30, '+CARROTS', 70, '#ffb45a'); }
       if (o.bag && !K.swim() && K.input.fireBuf > 0 && !P.dead) { K.input.fireBuf = 0; if (o.cd <= 0) toss(o, K); }
       o.car.forEach(function (c) { if (c.gone) return; var e = flies(o, K, c); if (e === 'splash') { K.splash(c.x, 0.8); K.tone(520, 0.06, { type: 'sine', vol: 0.05, slide: 300 }); } if (c.t > 1300 || Math.abs(c.x - K.cx()) > 640) c.gone = true; }); o.car = o.car.filter(function (c) { return !c.gone; });
       o.pigs.forEach(function (p) { pigStep(o, K, p); }); lift(o, K); bridge(o, K); desmond(o, K);
@@ -255,57 +282,65 @@
       var P = K.P, cx = K.cx(); o.still = P.onGround && Math.abs(P.vx) < 0.2 ? o.still + 1 : 0;
       if (o.bag && !o.throws && o.t % 420 === 60) K.toast(K.key('<b>KICK</b> throws a carrot', '<b>X</b> throws a carrot'), 3000);
       /* the mooring posts: a pig swims round them; he has to jump */
-      o.posts.forEach(function (q) { if (q.hit > 0) q.hit--; if (Math.abs(q.x - cx) > 40 || P.dead || q.hit || K.q.in) return; var yb = q.y + (K.tough.soft ? 6 : 0); if (P.x < q.x + 6 && P.x + P.w > q.x - 6 && P.y + P.h > yb && P.y < yb + 9) { q.hit = 30; P.vx = -2.4; P.vy = -2.6; P.onGround = false; P.rideM = null; K.tone(150, 0.16, { type: 'square', vol: 0.08, slide: 90 }); K.haptic(18); K.pop(q.x - 12, q.y - 16, 'BONK', 40, '#ffe08a'); if (K.once('bonk')) K.say('KINAN', 'The pigs go round the posts. I do not.', 2.4); } });
+      o.posts.forEach(function (q) { if (q.hit > 0) q.hit--; if (Math.abs(q.x - cx) > 40 || !there(K, q) || P.dead || q.hit || K.q.in) return; var yb = q.y + (K.tough.soft ? 6 : 0); if (P.x < q.x + 6 && P.x + P.w > q.x - 6 && P.y + P.h > yb && P.y < yb + 9) { q.hit = 30; o.hits++; if (K.tough.more && cx > 246 * 16 && ++o.bonk > 1) K.hurt({ x: q.x - 5, y: yb, w: 10, h: 10 }); var g = cx > 246 * 16 && find(K, 'exuma-thief'); if (g && !K.tough.more && ++g.bumps % 3 === 0) g.mercy++; if (K.tough.more || g && !K.tough.soft && g.mercy < 2) o.jump = null;   /* (three bumps in the chase: fewer turns; six: the pigs hold on to him, as on Easy) */
+        P.vx = cx < q.x ? -2.4 : 2.4; P.vy = -2.6; P.onGround = false; P.rideM = null; K.tone(150, 0.16, { type: 'square', vol: 0.08, slide: 90 }); K.haptic(18); K.pop(q.x - 12, q.y - 16, 'BONK', 40, '#ffe08a'); if (cx > 246 * 16 && o.hits > 1 && K.once('hop')) K.toast('<b>JUMP</b> over the posts, there and back!', 2600); if (K.once('bonk')) soon(200, 1, function (K) { K.say('KINAN', 'The pigs go round the posts. I do not.', 2.4); }); } });
       o.gulls.forEach(function (b) { gull(o, K, b); });
       if (cx > 64 * 16 && cx < 116 * 16) { if (K.q.in && K.once('swept')) K.toast(K.key('Too strong! Stand on <b>Dumpling</b> and throw the carrot ahead of her', 'Too strong! Stand on <b>Dumpling</b> and throw the carrot ahead of her'), 4200); }
     },
     back: function (o, K) {   /* far behind the tide cut: a small man on a long bridge, in no hurry at all */
       var cx = K.cx(), x0 = 62 * 16, x1 = 122 * 16; if (cx > 58 * 16 && cx < 124 * 16) { var x = K.X(K.clamp(x0 + (cx - 60 * 16) * 1.14, x0, x1 - 8)), P = K.pen, s = Math.floor(K.t / 9) % 2; P.R('#5a3a2a', x - 1, 58, 3, 4); P.R('#e8c070', x - 3, 56, 7, 2); P.R('#e8c070', x - 1, 54, 3, 2); P.R('#e87a4a', x - 2, 61, 5, 5); P.R('#33485a', x - 2 + s, 66 - 1, 2, 3); P.R('#33485a', x + 1 - s, 66 - 1, 2, 3); if (K.t % 320 < 70) { P.R('#5a3a2a', x + 3, 57 - (Math.floor(K.t / 8) % 2) * 2, 2, 4); } }
       if (K.seen(88.5 * 16, 60)) { var L = K.pen, lx = K.X(o.lunch.x), i; [5, 43].forEach(function (u) { L.R('#5a3a24', lx + u - 1, 66, 6, 134); L.R('#a87a4a', lx + u, 66, 4, 134); L.R('#c99a62', lx + u, 66, 1, 134); for (i = 0; i < 6; i++) L.R('#6a9a8a', lx + u, 137 + i * 11, 4, 3); }); L.ln('#8a5c34', lx + 8, 116, lx + 45, 72, 2); L.R('#5a3a24', lx - 2, 63, 56, 8); for (i = 0; i < 7; i++) { L.R(['#d8ab72', '#c99a62', '#e4bc84'][i % 3], lx - 1 + i * 8, 64, 7, 5); L.R('#f4d8a8', lx - 1 + i * 8, 64, 7, 1); } L.R('#4a3420', lx + 4, 71, 45, 9); L.R('#fff4dc', lx + 5, 72, 43, 7); L.text('MY LUNCH', lx + 11, 73, '#1f5f8a', 1); L.R('#5a3a24', lx + 1, 48, 2, 16); L.R('#5a3a24', lx - 2, 46, 8, 3); }
-      o.posts.forEach(function (q) { if (!K.seen(q.x, 12)) return; var P = K.pen, x = K.X(q.x), yb = q.y + (K.tough.soft ? 6 : 0), h = 200 - yb, s = q.hit ? Math.sin(q.hit) * 2 : 0; P.R('#5a3a24', x - 4 + s, yb, 8, h); P.R('#a87a4a', x - 3 + s, yb, 6, h); P.R('#c99a62', x - 3 + s, yb, 2, h); for (var i = 0; i < 6; i++) P.R('#6a9a8a', x - 3, 136 + i * 11, 6, 3); P.R('#5a2430', x - 7 + s, yb - 1, 14, 8); P.R('#ff5a5a', x - 6 + s, yb, 12, 6); P.R('#ffffff', x - 6 + s, yb + 2, 12, 2); P.R('#ffa0a0', x - 6 + s, yb, 12, 1); });
+      o.posts.forEach(function (q) { if (!K.seen(q.x, 12) || !there(K, q)) return; var P = K.pen, x = K.X(q.x), yb = q.y + (K.tough.soft ? 6 : 0), h = 200 - yb, s = q.hit ? Math.sin(q.hit) * 2 : 0; P.R('#5a3a24', x - 4 + s, yb, 8, h); P.R('#a87a4a', x - 3 + s, yb, 6, h); P.R('#c99a62', x - 3 + s, yb, 2, h); for (var i = 0; i < 6; i++) P.R('#6a9a8a', x - 3, 136 + i * 11, 6, 3); P.R('#5a2430', x - 7 + s, yb - 1, 14, 8); P.R('#ff5a5a', x - 6 + s, yb, 12, 6); P.R('#ffffff', x - 6 + s, yb + 2, 12, 2); P.R('#ffa0a0', x - 6 + s, yb, 12, 1); });
     },
     mid: function (o, K) {
       var P = K.pen; K.person('desmond', o.des.x, o.des.y, { f: o.des.f, wave: Math.abs(K.cx() - o.des.x) < 120 && K.t % 280 < 60 }); if (o.des.deep) { drawPig(K, o.des.x, o.des.y + 21, o.des.f, 'grey', 'swim', Math.floor(K.t / 7) % 4, 1); K.person('desmond', o.des.x, o.des.y, { f: o.des.f }); } if (o.des.wet > 0) { var ux = K.X(o.des.x), uy = o.des.y; P.R('#8a6a4a', ux + 6, uy - 34, 1, 22); P.poly('#23344a', [ux - 13, uy - 30, ux + 6, uy - 43, ux + 25, uy - 30]); P.poly('#ffd24a', [ux - 11, uy - 31, ux + 6, uy - 42, ux + 23, uy - 31]); P.poly('#ff7a6a', [ux + 1, uy - 31, ux + 6, uy - 42, ux + 11, uy - 31]); }
-      o.pigs.forEach(function (p) { if (!K.seen(p.x, 40) || p.off) return; var pose = p.nap > 0 ? 'eat' : p.deep ? 'swim' : Math.abs(p.vx) > 0.25 ? 'walk' : 'stand', fr = pose === 'eat' ? Math.floor(p.t / 6) % 2 : pose === 'swim' ? Math.floor(p.t / (Math.abs(p.vx) > 0.4 ? 5 : 11)) % 4 : pose === 'walk' ? Math.floor(p.t / 5) % 4 : p.t % 170 < 8 ? 1 : 0; if (p.shake > 0 && p.shake < 40) drawPig(K, p.x + Math.sin(p.t * 1.9) * 1.6, p.y, p.f, p.coat, 'walk', p.t % 4, p.k, 0, Math.sin(p.t * 1.9) * 0.34); else drawPig(K, p.x, p.y, p.f, p.coat, pose, fr, p.k);
-        if (p.deep && Math.abs(p.vx) > 0.5 && p.t % 7 === 0) K.dent(p.x + p.f * 20 * p.k, 0.5, 7); });
+      o.pigs.forEach(function (p) { if (!K.seen(p.x, 40) || p.off) return; if (p.show) { drawPig(K, p.x, p.y, p.f, p.coat, p.show, Math.floor(p.t / 4) % 4, p.k, p.tilt || 0); return; } var pose = p.nap > 0 ? 'eat' : p.deep ? 'swim' : Math.abs(p.vx) > 0.25 ? 'walk' : 'stand', fr = pose === 'eat' ? Math.floor(p.t / 6) % 2 : pose === 'swim' ? Math.floor(p.t / (Math.abs(p.vx) > 0.4 ? 5 : 11)) % 4 : pose === 'walk' ? Math.floor(p.t / 5) % 4 : p.t % 170 < 8 ? 1 : 0; if (p.shake > 0 && p.shake < 40) drawPig(K, p.x + Math.sin(p.t * 1.9) * 1.6, p.y, p.f, p.coat, 'walk', p.t % 4, p.k, 0, Math.sin(p.t * 1.9) * 0.34); else drawPig(K, p.x, p.y, p.f, p.coat, pose, fr, p.k);
+        if (p.deep && Math.abs(p.vx) > 0.5 && p.t % 7 === 0) K.dent(p.x + p.f * 20 * p.k, 0.5, 7); if (p.lure != null && p.deep && Math.abs(p.vx) > 1.7) bow(K, p); });
       o.car.forEach(function (c) { if (K.seen(c.x)) carrot(P, K.X(c.x), Math.round(c.y), c.a); });
       o.gulls.forEach(function (b) { if (K.seen(b.x, 30)) drawGull(K, b); });
     },
     front: function (o, K) {   /* where the next one will fall */
       if (!o.bag || K.q.in || K.P.dead || !(o.still > 16 || (o.throws < 5 && K.P.onGround))) return; var near = o.pigs.some(function (p) { return !p.off && Math.abs(p.x - K.cx()) < 230; }) || K.cx() > 330 * 16 && K.cx() < 352 * 16; if (!near) return; var c = toss(o, K, true), P = K.pen; for (var i = 0; i < 70 && c.st === 'fly' && !c.gone; i++) { flies(o, K, c); if (i % 6 === 3) P.R('rgba(255,255,255,.75)', K.X(c.x) - 1, c.y - 1, 2, 2); } P.R('rgba(255,150,60,.9)', K.X(c.x) - 4, c.y + 1, 9, 1); P.R('rgba(255,150,60,.9)', K.X(c.x) - 2, c.y + 2, 5, 1);
     },
-    again: function (o) { o.car.length = 0; o.pigs.forEach(function (p) { p.c = null; }); },
-    state: function (o) { return { bag: o.bag, throws: o.throws, met: o.n, bridge: o.bridge, across: o.across, car: o.car.length, cars: o.car.map(function (c) { return [+(c.x / 16).toFixed(1), Math.round(c.y), c.st, c.pig ? c.pig.name : '', c.t]; }), pigs: o.pigs.map(function (p) { return [p.name, +(p.x / 16).toFixed(1), Math.round(p.y), p.deep ? 1 : 0, p.slot ? 1 : 0]; }), gulls: o.gulls.map(function (b) { return b.n; }) }; }
+    again: function (o) { o.car.length = 0; o.bonk = 0; o.pigs.forEach(function (p) { p.c = null; }); },
+    state: function (o, K) { return { posts: o.posts.filter(function (q) { return there(K, q); }).map(function (q) { return Math.floor(q.x / 16); }), hits: o.hits, bag: o.bag, throws: o.throws, met: o.n, bridge: o.bridge, across: o.across, car: o.car.length, cars: o.car.map(function (c) { return [+(c.x / 16).toFixed(1), Math.round(c.y), c.st, c.pig ? c.pig.name : '', c.t]; }), pigs: o.pigs.map(function (p) { return [p.name, +(p.x / 16).toFixed(1), Math.round(p.y), p.deep ? 1 : 0, p.slot ? 1 : 0]; }), gulls: o.gulls.map(function (b) { return b.n; }) }; }
   });
-  function wants(o, p, c) { return !c.gone && c.t > 6 && !c.no[p.i] && !p.off && !p.slot && p.shake <= 0 && c.x > p.x0 - 10 - 14 * p.k && c.x < p.x1 + 10 + 14 * p.k && (c.st === 'fly' || Math.abs(c.y - p.y) < 70); }
+  function there(K, q) { return q.only === 2 ? !!K.tough.more : q.only === 1 ? !K.tough.soft : true; }
+  function wants(o, p, c) { return !c.gone && c.t > 6 && !c.no[p.i] && !p.off && !p.show && !p.slot && p.shake <= 0 && c.x > p.x0 - 10 - 14 * p.k && c.x < p.x1 + 10 + 14 * p.k && (c.st === 'fly' || Math.abs(c.y - p.y) < 70); }
   function hello(o, K, name, x, y) { if (o.met[name]) return; o.met[name] = 1; o.n++; K.pop(x - name.length * 3, y, name, 80, '#ffe3ea'); if (o.n === 9) { K.pop(K.cx() - 40, K.cy() - 58, 'ALL NINE PIGS!', 100, '#ffe08a'); K.candles(5, K.cx(), K.cy() - 40); [523, 659, 784, 1047, 1319].forEach(function (f, i) { K.tone(f, 0.16, { type: 'square', vol: 0.05, at: i * 0.08 }); }); } }
+  function bow(K, p) {   /* a pig in a hurry has a wave in front of her, like a ship */
+    var P = K.pen, x = K.X(p.x + p.f * 23 * p.k), y = Math.round(K.surf(p.x) || p.y), f = p.f, a = p.t % 6 < 3 ? 1 : 0; P.R('#ffffff', x - (f > 0 ? 3 : 4), y - 5 - a, 7, 3); P.R('#ffffff', x - (f > 0 ? 9 : 1), y - 3, 10, 3); P.R('#d6fbff', x - (f > 0 ? 17 : -4), y - 1, 13, 2); P.R('#ffffff', x - (f > 0 ? 58 : -44), y - 1 - a, 14, 2); P.R('#d6fbff', x - (f > 0 ? 74 : -58), y, 16, 1);
+    if (p.t % (K.lite ? 6 : 2) === 0) K.part(p.x + f * 22 * p.k, y - 3, { vx: -f * (0.6 + K.hash(p.t, 3) % 100 / 80), vy: -1.6 - K.hash(p.t, 5) % 100 / 70, g: 0.15, life: 26, size: 1 + p.t % 2, color: p.t % 4 ? '#ffffff' : '#9df0f6' });
+  }
   function pigStep(o, K, p) {
-    p.t++; if (p.join && p.x > p.x1 - 5) { p.off = o.team = true; return; } if (p.off || Math.abs(p.x - K.cx()) > 900) return; var cx = K.cx(), sf = K.surf(p.x), fl = floorAt(o, p.x, p.y, p), k = p.k, ride = K.on(p.m), tx = null, fast = 1, i, c = p.c; p.deep = sf != null && fl > sf + 9 * k && p.y > sf - 24; if (c && c.gone) c = p.c = null;
+    p.t++; if (p.show) return; if (p.join && p.x > p.x1 - 5) { p.off = o.team = true; return; } if (p.off || Math.abs(p.x - K.cx()) > 900) return; var cx = K.cx(), sf = K.surf(p.x), fl = floorAt(o, p.x, p.y, p), k = p.k, ride = K.on(p.m), tx = null, fast = 1, i, c = p.c; p.deep = sf != null && fl > sf + 9 * k && p.y > sf - 24; if (c && c.gone) c = p.c = null;
     if (!p.greet && K.P.onGround && Math.abs(cx - p.x) < 74 && Math.abs(K.cy() - p.y) < 90) { p.greet = 1; hello(o, K, p.name, p.x, p.y - 34 * k - 6); oink(K, k, true); }
     if (!c && p.shake <= 0 && p.nap <= 0) for (i = 0; i < o.car.length; i++) { var q = o.car[i]; if (q.pig && q.pig !== p || !wants(o, p, q)) continue; var best = null, bd = 1e9; o.pigs.forEach(function (b) { if (b.c || b.nap > 0 || !wants(o, b, q)) return; var e = Math.abs(b.x - q.x) - (K.on(b.m) ? 5000 : 0); if (e < bd) { bd = e; best = b; } }); if (best === p) { c = p.c = q; q.pig = p; p.tired = 0; if (p.gang === 'bridge') { var used = o.pigs.map(function (b) { return b.slot; }), s = o.slots.filter(function (x) { return used.indexOf(x) < 0; }); s.sort(function (a, b) { return Math.abs(a - p.x) - Math.abs(b - p.x); }); p.slot = s[0] || 0; p.home = false; } break; } }
     if (p.slot) { tx = p.slot; if (Math.abs(p.x - p.slot) < 3 && !p.home) { p.home = true; if (c) { c.gone = true; p.nap = 40; } oink(K, k); K.pop(p.x - 10, p.y - 40, ['NOM', 'OINK', 'HMM'][p.i % 3], 40, '#ffe3ea'); } }
     else if (c) tx = K.clamp(c.x - (c.x > p.x ? 1 : -1) * 15 * k, p.x0, p.x1);
     else if (p.mate && p.mate.c) tx = K.clamp(p.mate.c.x - (p.mate.c.x > p.x ? 48 : -48), p.x0, p.x1);
     else if (p.stay > 0) { if (!ride) p.stay -= K.q.in && Math.abs(cx - p.x) > 70 ? 12 : 1; }
-    else if (!ride && cx > p.x0 - 230 && cx < p.x1 + 230) { var away = Math.abs(cx - p.x), wetHe = K.q.in && p.deep; if (away > (wetHe ? 20 : 78 + (p.i * 17) % 22)) tx = K.clamp(cx - (cx > p.x ? 1 : -1) * (wetHe ? 8 : 42 + (p.i * 17) % 30), p.x0, p.x1); fast = away > 200 ? 1 : 0.66; }
+    else if (!ride && cx > p.x0 - 230 && cx < p.x1 + 230) { var away = Math.abs(cx - p.x), wetHe = K.q.in; if (away > (wetHe ? 20 : 78 + (p.i * 17) % 22)) tx = K.clamp(cx - (cx > p.x ? 1 : -1) * (wetHe ? 8 : 42 + (p.i * 17) % 30), p.x0, p.x1); fast = away > 200 ? 1 : 0.66; }
+    if (p.lure != null) { tx = K.clamp(p.lure, p.x0, p.x1); fast = p.rush; p.nap = p.shake = 0; }   /* (the carrots are in the air, and she wants them) */
     if (p.nap > 0) { p.nap--; tx = null; } if (p.shake > 0) { p.shake--; tx = null; if (p.shake === 28) { o.shook.push(p); spray(K, p, ride); } if (p.shake < 40 && p.shake > 6 && p.shake % 3 === 0) for (i = 0; i < (K.lite ? 1 : 3); i++) { var a = -3.14 * K.hash(p.t, i) % 100 / 100, u = (K.hash(p.t + 3, i) % 100) / 100 * 3.14; K.part(p.x + Math.cos(u) * 12, p.y - 14 * k, { vx: Math.cos(u) * 3.2, vy: -Math.sin(u) * 3.4, g: 0.16, life: 34, size: i ? 1 : 2, color: i % 2 ? '#dffcff' : '#7fe0f0' }); void a; } }
     var dx = tx == null ? 0 : tx - p.x, v = Math.abs(dx) < 1.5 ? 0 : (dx > 0 ? 1 : -1) * Math.min(Math.abs(dx) * 0.14 + 0.25, (p.deep ? 2.35 : 1.95) * fast * (k < 0.7 ? 1.1 : 1)); p.vx += (v - p.vx) * (v ? 0.13 : 0.24); if (Math.abs(p.vx) < 0.04) p.vx = 0; p.x = K.clamp(p.x + p.vx, Math.min(p.x0, p.x), Math.max(p.x1, p.x)); if (Math.abs(p.vx) > 0.3) p.f = p.vx > 0 ? 1 : -1; else if (c && !p.slot) p.f = c.x > p.x ? 1 : -1; else if (p.home) p.f = 1;
     if (c && !p.slot) { if ((c.st !== 'fly' || c.t > 20 && c.vy > 1) && Math.abs(c.x - (p.x + p.f * 14 * k)) < 11 && Math.abs(c.y - (p.y - 9 * k)) < 30) { c.gone = true; p.c = null; p.nap = 34; p.stay = K.tough.soft ? 900 : 600; o.ate.push({ p: p, x: c.x }); oink(K, k); K.pop(p.x + p.f * 12 - 8, p.y - 34 * k, ['NOM', 'CHOMP', 'YUM', 'MUNCH'][(o.throws + p.i) % 4], 36, '#ffd0a0'); for (i = 0; i < 5; i++) K.part(c.x, c.y - 4, { vx: (i - 2) * 0.5, vy: -1.2, g: 0.12, life: 18, size: 1, color: '#ff9a3a' }); } else if (Math.abs(dx) < 3 && c.st !== 'fly' && ++p.tired > 50) { c.no[p.i] = 1; c.pig = null; p.c = null; c.t = Math.max(c.t, 900); } }
     var yT = sf == null ? fl : Math.min(fl, sf + 13 * k + Math.sin(p.t / 26 + p.i) * 0.8 + (ride ? 1.5 : 0)); if (sf != null && p.y < sf - 24) yT = fl; p.y += K.clamp((yT - p.y) * 0.3, -4, 5); if (p.deep) p.wet = Math.min(40, p.wet + 1); else if (p.wet > 24 && (sf == null || p.y < sf - 7) && Math.abs(p.vx) < 0.35 && p.nap <= 0 && !p.slot) { p.shake = 46; p.wet = 0; K.noise(0.45, { filter: 'bandpass', freq: 1300, vol: 0.09 }); }
   }
-  function spray(K, p, ride) { K.tone(300, 0.3, { type: 'triangle', vol: 0.05, slide: 520 }); K.haptic(10); var d = Math.abs(K.cx() - p.x); if (d < 54 && Math.abs(K.cy() - p.y) < 60) { K.pop(K.cx() - 14, K.cy() - 26, ride ? 'W-W-WHOA' : 'HEY!', 44, '#dffcff'); if (K.once('shower')) K.say('KINAN', 'I did not order a shower.', 2.2); } }
+  function spray(K, p, ride) { K.tone(300, 0.3, { type: 'triangle', vol: 0.05, slide: 520 }); K.haptic(10); var d = Math.abs(K.cx() - p.x); if (d < 54 && Math.abs(K.cy() - p.y) < 60) { K.pop(K.cx() - 14, K.cy() - 26, ride ? 'W-W-WHOA' : 'HEY!', 44, '#dffcff'); if (K.once('shower')) soon(200, 1, function (K) { K.say('KINAN', 'I did not order a shower.', 2.2); }); } }
   /* three pigs in the channel: Button walks over them */
   function bridge(o, K) {
     var B = o.pigs.filter(function (p) { return p.gang === 'bridge'; }), n = B.filter(function (p) { return p.slot && p.home; }).length, b = o.pigs.filter(function (p) { return p.k < 0.7; })[0], cx = K.cx(); if (!b) return;
     if (n > o.bridge) { K.tone([523, 659, 784][n - 1], 0.2, { type: 'square', vol: 0.05 }); if (n === 3) { b.x1 = 238.6 * 16; b.stay = 0; K.pop(221 * 16, 84, 'A BRIDGE!', 70, '#ffe08a'); } } if (n !== o.bridge && !o.across) o.bridge = n;
+    if (K.tough.more && !o.across && n < 3) B.forEach(function (p) { if (p.slot && p.home && (p.bored = (p.bored || 0) + 1) > 840) { p.bored = 0; p.slot = 0; p.home = false; p.stay = 200; K.pop(p.x - 14, p.y - 40, 'BORED.', 60, '#ffe3ea'); } });   /* (on Hard nobody is a bridge for ever) */
     if (!o.across && n === 3 && b.x < 226.4 * 16 && b.x > 205 * 16 && !b.c && cx > 212 * 16) { b.stay = 0; if (cx > 222 * 16 && b.x < cx - 30) b.vx = Math.max(b.vx, 1.1); }
     if (!o.across && b.x > 226.6 * 16) { o.across = true; b.x0 = 226.8 * 16; oink(K, 0.5, true); K.candles(3, b.x, b.y - 20); } if (o.across && B[0].slot && cx > 227.5 * 16 && b.x > 227 * 16) B.forEach(function (p) { p.slot = 0; p.home = false; p.stay = 300; });
     if (!o.across && cx > 212 * 16 && cx < 232 * 16) { if (++o.hint === 420) K.toast('Button does not swim yet. <b>Three carrots</b> into the water: three pigs side by side!', 4200); if (b.x > 213.5 * 16 && o.t % 260 === 0) K.pop(b.x - 10, b.y - 26, ['EEE?', 'TOO WET', 'EEE!'][(o.t / 260 | 0) % 3], 60, '#ffe3ea'); }
   }
   /* Desmond walks along. Over deep water he stands on a pig, like a man who waits for a bus */
-  var STAND = [[0, 17.1], [19, 40.6], [44, 54.4], [70, 124.4], [160, 180.6], [188, 197.2], [208, 215.6], [226, 227.1], [238, 244.6], [270, 304.6], [312, 320.6], [328, 338.7], [380, 435]];
+  var STAND = [[0, 17.1], [19, 40.6], [44, 54.4], [70, 124.4], [160, 180.6], [188, 197.2], [208, 215.6], [226, 227.1], [238, 244.6], [270, 304.6], [328, 338.7], [380, 435]];
   function desmond(o, K) {
-    var d = o.des, cx = K.cx(), tx = STAND[0][1]; STAND.forEach(function (q) { if (cx > q[0] * 16) tx = q[1]; }); tx *= 16; var far = tx - d.x; if (Math.abs(d.x - cx) > 310 && Math.abs(far) > 40) { d.x = Math.abs(tx - cx) > 310 ? tx : cx + (tx > cx ? 1 : -1) * 305; d.y = 0; far = tx - d.x; } var v = Math.abs(far) < 2 ? 0 : (far > 0 ? 1 : -1) * Math.min(2.1, Math.abs(far) * 0.1 + 0.2); d.v += (v - d.v) * 0.15; d.x += d.v; d.f = Math.abs(d.v) > 0.3 ? (d.v > 0 ? 1 : -1) : cx < d.x ? -1 : 1;
+    var d = o.des, cx = K.cx(), tx = STAND[0][1]; STAND.forEach(function (q) { if (cx > q[0] * 16) tx = q[1]; }); if (cx > 317.6 * 16 && cx < 328 * 16 || cx > 311 * 16 && cx <= 317.6 * 16 && K.P.y < -60) { tx = 326.3; if (d.x < 318 * 16) { d.x = tx * 16; d.y = 0; d.v = 0; K.pop(d.x - 40, -44, 'I TOOK THE STAIRS.', 120, '#ffffff'); } } tx *= 16; var far = tx - d.x; if (Math.abs(d.x - cx) > 310 && Math.abs(far) > 40) { d.x = Math.abs(tx - cx) > 310 ? tx : cx + (tx > cx ? 1 : -1) * 305; d.y = 0; far = tx - d.x; } var v = Math.abs(far) < 2 ? 0 : (far > 0 ? 1 : -1) * Math.min(2.1, Math.abs(far) * 0.1 + 0.2); d.v += (v - d.v) * 0.15; d.x += d.v; d.f = Math.abs(d.v) > 0.3 ? (d.v > 0 ? 1 : -1) : cx < d.x ? -1 : 1;
     var fl = floorAt(o, d.x, d.y - 60, null), sf = K.surf(d.x); d.deep = sf != null && fl > sf + 6; var y = d.deep ? sf - 8 : fl; d.y += K.clamp((y - d.y) * 0.3, -6, 6); if (Math.abs(y - d.y) > 90) d.y = y; d.wet = o.pigs.some(function (p) { return p.shake > 0 && Math.abs(p.x - d.x) < 110; }) ? 40 : Math.max(0, (d.wet || 0) - 1);
   }
   /* a gull: very polite, and a thief */
@@ -319,12 +354,56 @@
   function drawGull(K, b) { var P = K.pen, x = K.X(b.x), y = Math.round(b.y), f = b.f, fly = b.st !== 'sit', w = fly ? Math.sin(b.t / 3) * 7 : 0; if (!fly) { P.R('#ff9a3a', x - 2, y - 2, 1, 3); P.R('#ff9a3a', x + 1, y - 2, 1, 3); } P.oval('#33485a', x, y - 7, 8, 5); P.oval('#ffffff', x, y - 7, 7, 4); P.oval('#33485a', x + f * 6, y - 12, 5, 4); P.oval('#ffffff', x + f * 6, y - 12, 4, 3); P.R('#1b1220', x + f * 7, y - 13, 1, 2); P.poly('#ff9a3a', [x + f * 9, y - 13, x + f * 14, y - 11, x + f * 9, y - 10]); if (fly) { P.poly('#33485a', [x - 5, y - 9, x - f * 4, y - 12 - w * 1.6, x - f * 14, y - 14 - w * 2, x + 5, y - 7]); P.poly('#c4d4de', [x - 4, y - 9, x - f * 4, y - 11 - w * 1.5, x - f * 12, y - 13 - w * 1.8, x + 4, y - 7]); } else { P.poly('#9ab0c0', [x + f * 2, y - 9, x - f * 11, y - 6, x - f * 2, y - 4]); P.R('#33485a', x - f * 10 - 1, y - 7, 3, 2); } if (b.st === 'loot') carrot(P, x + f * 14, y - 9, 0.4); }
 
   /* ---- BUTTON'S GATES: bars as wide as a piglet, and behind them a plank with a bowl painted on it. When she stands there the gate goes up --------------------- */
+  /* ---- THE CHASE. The gull with the hat asks for nothing and says thank you for everything: he borrows the bag. A pig goes where the carrot goes, so off they go, there and
+     back and there again, and he stands on top and jumps over the posts in both directions. Whoever falls in is fetched, and the gull waits: one does not run away from a guest ---- */
+  SEA.toy('exuma-thief', {
+    build: function (d, base) {
+      var T = 16, o = { st: 'sit', t: 0, sx: (base + d.sit[0]) * T, sy: d.sit[1], lx: (base + d.lamp[0]) * T, ly: d.lamp[1], ex: (base + d.beach) * T, bx: (base + d.beam[0]) * T, by: d.beam[1], legs: d.legs.map(function (l) { return l.map(function (w) { return w.map(function (c) { return (base + c) * T; }); }); }), leg: 0, k: 0, f: -1, idle: 0, near: 0, mercy: 0, bumps: 0, bag: false, n: 0, on: 0, a: (base + 243.5) * T, z: (base + 300.6) * T, pier: (base + 272) * T, two: (base + 302.6) * T }; o.x = o.sx; o.y = o.sy; return o;
+    },
+    pre: function (o, K) {
+      o.t++; var s = find(K, 'exuma-pigs'), P = K.P, cx = K.cx(); if (!s) return; var D = s.pigs.filter(function (p) { return p.name === 'DUMPLING'; })[1], C = s.pigs.filter(function (p) { return p.name === 'PANCAKE'; })[1], on = K.on(D.m) ? D : K.on(C.m) ? C : s.jump === D || s.jump === C ? s.jump : null, lv = K.tough.soft ? 0 : K.tough.more ? 2 : 1, rush = [0.95, 1.14, 1.4][lv], go = function (x, y, v) { var dx = x - o.x, dy = y - o.y; if (Math.abs(dx) > 2) o.f = dx > 0 ? 1 : -1; o.x += K.clamp(dx * 0.12, -v, v); o.y += K.clamp(dy * 0.12, -3.4, 3.4); return Math.abs(dx) + Math.abs(dy) < 5; };
+      D.lure = C.lure = null; D.rush = C.rush = rush; if (P.dead) return;
+      if (o.st === 'sit') {
+        var home = go(o.sx, o.sy, 4); o.on = home ? 0 : 1; if (home) o.f = cx < o.x ? -1 : 1; if (home && Math.abs(cx - o.x) < 70 && K.once('sir')) K.pop(o.x - 40, o.y - 26, 'GOOD MORNING, SIR.', 90, '#ffffff');
+        if (s.bag && cx < o.pier - 60 && (on === D || cx > o.sx + 78)) { o.st = 'snatch'; o.t = 0; }
+      } else if (o.st === 'snatch') {
+        o.on = 1; o.f = cx > o.x ? 1 : -1; o.x += (cx - o.x) * 0.17; o.y += (P.y + 2 - o.y) * 0.17; if (cx < o.a) o.st = 'sit'; else if (Math.abs(cx - o.x) < 9 && Math.abs(P.y - o.y) < 14 || o.t > 70) {
+          s.bag = false; o.bag = true; o.st = 'lead'; o.t = 0; o.leg = 0; o.k = 0; o.idle = 0; o.n++; s.bonk = 0; K.pop(o.x - 30, o.y - 34, 'MUCH OBLIGED!', 90, '#ffffff'); K.tone(980, 0.12, { type: 'triangle', vol: 0.06, slide: 1300 }); K.tone(1200, 0.16, { type: 'triangle', vol: 0.06, slide: 800, at: 0.13 }); oink(K, 1.2, true); K.haptic(18);
+          if (K.once('robbed')) { soon(420, 5, function (K) { K.say('KINAN', 'Hey! Those carrots are for the pigs!', 2.2); }); soon(620, 4, function (K) { K.say('DESMOND', 'A pig goes where the carrot goes. Hold on tight!', 2.6); }); }
+        }
+      } else if (o.st === 'lead') {
+        o.on = 1; var way = o.legs[o.leg][Math.max(0, lv - o.mercy)], wx = way[Math.min(o.k, way.length - 1)]; if (cx < o.a) { s.bag = true; o.bag = false; o.st = 'sit'; K.pop(o.x - 40, o.y - 26, 'ONLY BORROWED.', 80, '#ffffff'); return; }   /* (whoever goes back for the basket needs his carrots) */
+        if (o.leg && D.x < o.pier + 54) { D.x1 = o.two + 90; if (on !== D) { D.lure = o.pier + 120; D.rush = 1.2; } }   /* Dumpling swims round the old pier: she is not going to miss this */
+        if (on) {
+          var dir = wx > on.x ? 1 : -1, to = dir > 0 ? Math.min(wx, on.x + 104) : Math.max(wx, on.x - 104); go(to, 74 + Math.sin(o.t / 9) * 7, 6.2); on.lure = o.leg || on !== D ? o.x + dir * 12 : Math.min(o.x + dir * 12, D.x1); if (o.leg && on === D && D.x < o.pier) on.lure = o.pier - 26; var b = on === C ? D : C; if (o.leg && b.x > o.pier + 40) { b.lure = on.x - dir * 50; b.rush = rush + 0.12; }
+          if (Math.abs(on.x - wx) < 40 && o.k < way.length - 1) { o.k++; o.f = -o.f; o.t = Math.max(1, Math.min(o.t, 120)); K.pop(o.x - 44, o.y - 30, ['BEG YOUR PARDON.', 'OH, THIS WAY.', 'SILLY ME.', 'OR... THAT WAY.'][(o.k + o.leg) % 4], 64, '#ffffff'); K.tone(1100, 0.1, { type: 'triangle', vol: 0.05, slide: 1500 }); }
+          if (!o.leg && o.k >= way.length - 1 && D.x > o.pier - 92) { o.st = 'lamp'; o.t = 0; o.near = 0; }
+        } else { go(K.clamp(wx, cx - 84, cx + 84), 58 + Math.sin(o.t / 14) * 8, 3.4); if (++o.idle % 420 === 240) K.pop(o.x - 46, o.y - 28, ['TAKE YOUR TIME, SIR.', 'AFTER YOU.', 'WE ARE IN NO HURRY.'][(o.idle / 420 | 0) % 3], 90, '#ffffff'); }
+        if (Math.abs(cx - o.x) < 17 && Math.abs(K.cy() - o.y) < 22 && o.t > 200) { o.y -= 16; o.t = 1; K.pop(o.x - 24, o.y - 30, 'NEARLY, SIR!', 60, '#ffffff'); } if (cx > o.z) { o.st = 'land'; o.t = 0; }
+        if (!o.leg && cx > o.pier) next(o, K);
+      } else if (o.st === 'lamp') {   /* he sits on the lamp of the old pier; one climbs up, and he is very sorry */
+        var up = go(o.lx, o.ly, 4.5); o.on = up ? 0 : 1; if (up) o.f = -1; if (on === D) { D.lure = o.pier - 26; D.rush = 1; } if (cx < o.a) { o.st = 'lead'; return; } if (cx > o.pier - 4 && P.y < 80 && P.onGround && ++o.near > 26 || cx > o.pier + 52) next(o, K);
+      } else if (o.st === 'land') {
+        D.x0 = o.two; D.x1 = o.two + 90; [D, C].forEach(function (p, i) { if (o.t < 240 && p.x < o.ex - 34 - i * 26) { p.lure = o.ex - 20 - i * 26; p.rush = 1.2; } }); o.on = go(o.ex, 112, 4) ? 0 : 1; if (!o.on) o.f = -1; var wet = s.shook.some(function (p) { return Math.abs(p.x - o.x) < 130; }), hi = o.t > 230 && Math.abs(cx - o.x) < 90; if (!o.on && (wet || hi || o.t > 420) || cx > o.ex + 30) {
+          o.st = 'off'; o.t = 0; o.bag = false; s.bag = true; K.pop(o.x - 60, o.y - 34, wet ? 'OH. OH DEAR. YOURS?' : 'DID YOU DROP THESE, SIR?', 110, '#ffffff'); K.pop(cx - 14, K.cy() - 34, '+CARROTS', 70, '#ffb45a'); K.tone(660, 0.1, { type: 'square', vol: 0.05 }); K.tone(880, 0.2, { type: 'square', vol: 0.05, at: 0.1 }); K.candles(3, cx, K.cy() - 20); if (K.once('manners')) soon(300, 3, function (K) { K.say('DESMOND', 'You see? Very good manners.', 2); });
+        }
+      } else if (o.t > 50) { o.on = go(o.bx, o.by, 3) ? 0 : 1; if (!o.on) o.f = 1; }
+    },
+    mid: function (o, K) {
+      if (!K.seen(o.x, 40)) return; var P = K.pen, x = K.X(o.x), y = Math.round(o.y), f = o.f; if (o.bag) { var w = o.on ? Math.round(Math.sin(o.t / 7) * 3 - f * 2) : f * 14, h = o.on ? 9 : -4; if (o.on) { P.ln('#e8d8b0', x, y - 2, x + w - 4, y + h - 5, 1); P.ln('#e8d8b0', x, y - 2, x + w + 4, y + h - 5, 1); } for (var i = -1; i < 2; i++) { P.ln('#ff8a2a', x + w + i * 4, y + h - 2, x + w + i * 5, y + h - 7, 3); P.ln('#3f9a4a', x + w + i * 5, y + h - 8, x + w + i * 7, y + h - 12, 1); P.R('#6fd05a', x + w + i * 6, y + h - 12, 1, 3); } P.oval('#5a3a20', x + w, y + h, 9, 6); P.oval('#d8a45a', x + w, y + h, 8, 5); P.oval('#ecc68a', x + w - 2, y + h - 1.5, 4, 2); P.R('#a87838', x + w - 7, y + h - 4, 14, 1); }
+      drawGull(K, { x: o.x, y: o.y, f: f, t: o.t, st: o.on ? 'fly' : 'sit' }); P.R('#1b1220', x + f * 6 - 5, y - 18, 10, 2); P.R('#1b1220', x + f * 6 - 3, y - 24, 6, 6); P.R('#e8506a', x + f * 6 - 3, y - 20, 6, 1); P.R('#e8506a', x + f * 3 - 2, y - 8, 2, 3); P.R('#e8506a', x + f * 3 + 1, y - 8, 2, 3); P.R('#8a2a40', x + f * 3, y - 7, 1, 1);   /* (a hat and a bow tie) */
+    },
+    again: function (o) { o.near = o.idle = 0; if (o.bag && (o.st === 'lead' || o.st === 'lamp')) { o.st = 'lead'; o.k = 0; o.mercy++; } },   /* (each time he has to begin again, there are fewer turns: nobody stays here for ever) */
+    state: function (o) { return { st: o.st, leg: o.leg, k: o.k, bag: o.bag, n: o.n, x: +(o.x / 16).toFixed(1) }; }
+  });
+  function next(o, K) { o.st = 'lead'; o.leg = 1; o.k = 0; o.t = 0; o.idle = 0; find(K, 'exuma-pigs').bonk = 0; K.pop(o.x - 40, o.y - 28, 'OH! AFTER YOU, SIR.', 80, '#ffffff'); K.tone(1100, 0.12, { type: 'triangle', vol: 0.05, slide: 800 }); }
+
   SEA.toy('exuma-gates', {
     build: function (d, base, K) { return { list: d.list.map(function (q, i) { gate(K, base + q[0], q[1], q[2], true); return { i: i, c: base + q[0], r0: q[1], r1: q[2], x: (base + q[0]) * 16 + 8, p0: (base + q[3]) * 16, p1: (base + q[4]) * 16, reach: (base + q[5]) * 16, y: (q[2] + 1) * 16, join: (base + 346.6) * 16, open: 0, on: false, t: 0 }; }) }; },
     tick: function (o, K) {
       var s = find(K, 'exuma-pigs'); if (!s) return; o.list.forEach(function (q) {
         if (!q.on) s.pass[q.c] = 1; if (q.on) { if (q.open < 1) { q.open = Math.min(1, q.open + 0.028); if (K.t % 8 === 0) K.noise(0.06, { filter: 'lowpass', freq: 500, vol: 0.05 }); } return; } q.t++;
-        s.pigs.forEach(function (p) { if (p.k > 0.7 || q.on || Math.abs(p.y - q.y) > 24) return; if (p.x1 < q.p1 && Math.abs(q.x - p.x) < 200 && (q.i !== 1 || s.across)) p.x1 = q.p1; if (p.x > q.p0 && p.x < q.p1 && p.nap > 0) { q.on = true; gate(K, q.c, q.r0, q.r1, false); s.car.forEach(function (c) { c.no = {}; }); p.x1 = q.i === 0 ? 214.6 * 16 : q.reach; [392, 523, 659, 784].forEach(function (f, i) { K.tone(f, 0.14, { type: 'square', vol: 0.05, at: i * 0.08 }); }); K.candles(3, p.x, p.y - 20); K.pop(q.x - 14, q.y - 60, ['CLICK!', 'CLICK! AGAIN!', 'BUTTON!'][q.i], 60, '#ffe08a'); if (q.i === 2) { p.x0 = p.x1 = q.join; p.stay = 0; p.join = true; } if (q.i === 0) K.say('DESMOND', 'Eleven years I have been closing that gate.', 2.6); } });
+        s.pigs.forEach(function (p) { if (p.k > 0.7 || q.on || Math.abs(p.y - q.y) > 24) return; if (p.x1 < q.p1 && Math.abs(q.x - p.x) < 200 && (q.i !== 1 || s.across)) p.x1 = q.p1; if (p.x > q.p0 && p.x < q.p1 && p.nap > 0) { q.on = true; gate(K, q.c, q.r0, q.r1, false); s.car.forEach(function (c) { c.no = {}; }); p.x1 = q.i === 0 ? 214.6 * 16 : q.reach; [392, 523, 659, 784].forEach(function (f, i) { K.tone(f, 0.14, { type: 'square', vol: 0.05, at: i * 0.08 }); }); K.candles(3, p.x, p.y - 20); K.pop(q.x - 14, q.y - 60, ['CLICK!', 'CLICK! AGAIN!', 'BUTTON!'][q.i], 60, '#ffe08a'); if (q.i === 2) { p.x0 = p.x1 = q.join; p.stay = 0; p.join = true; } if (q.i === 0) soon(300, 2, function (K) { K.say('DESMOND', 'Eleven years I have been closing that gate.', 2.6); }); } });
         if (Math.abs(K.cx() - q.x) < 60 && Math.abs(K.cy() - q.y) < 60 && q.t > 500 && K.once('gate' + q.i)) K.toast(K.key('A carrot fits through the bars. So does <b>Button</b>', 'A carrot fits through the bars. So does <b>Button</b>'), 3400);
       });
     },
@@ -340,28 +419,70 @@
 
   /* ---- THE RAIN TANK. Every pig that shakes herself beside it fills it a hand higher, and the bathtub in it goes up ------------------------------------------ */
   SEA.toy('exuma-tank', {
-    build: function (d, base, K) { return { step: d.step, list: d.list.map(function (q) { var T = 16, x0 = (base + q[0]) * T, x1 = (base + q[1] + 1) * T, b = null; K.bodies().forEach(function (e) { if (Math.abs(e.x0 - x0) < 2) b = e; }); var o = { x0: x0, x1: x1, y0: q[2], y1: q[3], y: q[2], have: 0, all: Math.round((q[2] - q[3]) / d.step), b: b, tx: (x0 + x1) / 2, t: 0, ev: [] }; if (b) b.y0 = o.y; o.m = K.pad(40, { look: 'none', own: true, x: o.tx - 20, y: o.y - 8, f: function (m) { m.x = o.tx - 20; m.y = o.y - 8; } }); return o; }) }; },
-    pre: function (o, K) { o.list.forEach(function (q) { q.t++; var to = q.y0 - Math.min(q.have, q.all) * o.step; q.y += K.clamp(to - q.y, -0.42, 0.42); if (q.b) q.b.y0 = q.y; q.tx = (q.x0 + q.x1) / 2 + Math.sin(q.t / 80) * 9; }); },
+    build: function (d, base, K) { return { step: d.step, list: d.list.map(function (q) { var T = 16, x0 = (base + q[0]) * T, x1 = (base + q[1] + 1) * T, b = null; K.bodies().forEach(function (e) { if (Math.abs(e.x0 - x0) < 2) b = e; }); var o = { x0: x0, x1: x1, y0: q[2], y1: q[3], y: q[2], have: 0, all: q[4] ? 2 : Math.round((q[2] - q[3]) / d.step), hole: q[4] ? 1 : 0, land: (base + (q[4] || 0)) * T, marks: Math.round((q[2] - q[3]) / d.step), drip: 0, big: null, inn: false, rides: 0, wait: 0, b: b, tx: (x0 + x1) / 2, t: 0, ev: [] }; if (b) b.y0 = o.y; o.mx = o.tx; o.my = o.y - 8; o.m = K.pad(40, { look: 'none', own: true, x: o.mx - 20, y: o.my, f: function (m) { m.x = o.mx - 20; m.y = o.my; } }); return o; }) }; },
+    pre: function (o, K) { o.list.forEach(function (q) { q.t++; var to = q.y0 - Math.min(q.have, q.all) * o.step; q.y += K.clamp(to - q.y, -0.42, 0.42); if (q.b) q.b.y0 = q.y; q.tx = (q.x0 + q.x1) / 2 + Math.sin(q.t / 80) * 9; q.mx = q.tx; q.my = q.y - 8;
+      if ((q.hole || K.tough.more && q.have < q.all) && q.have > 0 && ++q.drip > (q.hole ? 300 : 620)) { q.drip = 0; q.have--; K.tone(330, 0.3, { type: 'sine', vol: 0.06, slide: 220 }); }   /* (the second one has a hole; on Hard the first one has a small one too) */
+      if (q.hole) bath(K, q, find(K, 'exuma-pigs')); }); },
     tick: function (o, K) {
       var s = find(K, 'exuma-pigs'); if (!s) return; o.list.forEach(function (q) {
         s.shook.forEach(function (p) { if (p.x > q.x0 || p.x < q.x0 - 150) return; q.ev.push({ t: 0, x: p.x + 8, y: p.y - 16 }); });
-        q.ev.forEach(function (e) { e.t++; if (e.t === 34 && q.have < q.all) { q.have++; K.tone([262, 330, 392, 523][q.have - 1] || 523, 0.3, { type: 'sine', vol: 0.09 }); K.splash((q.x0 + q.x1) / 2, 2); if (q.have === q.all) { K.pop((q.x0 + q.x1) / 2 - 12, q.y - 60, 'FULL!', 70, '#8ff2e2'); K.candles(2, (q.x0 + q.x1) / 2, q.y - 40); if (K.once('full')) K.say('KINAN', 'I am going up. In a bathtub. Because of pigs.', 2.8); } } }); q.ev = q.ev.filter(function (e) { return e.t < 60; });
+        q.ev.forEach(function (e) { e.t++; if (e.t === 34 && q.have < q.all) { q.have++; q.drip = 0; K.tone([262, 330, 392, 523][q.have - 1] || 523, 0.3, { type: 'sine', vol: 0.09 }); K.splash((q.x0 + q.x1) / 2, 2); if (q.have === q.all && !q.hole) { K.pop((q.x0 + q.x1) / 2 - 12, q.y - 60, 'FULL!', 70, '#8ff2e2'); K.candles(2, (q.x0 + q.x1) / 2, q.y - 40); if (K.once('full')) soon(240, 3, function (K) { K.say('KINAN', 'I am going up. In a bathtub. Because of pigs.', 2.8); }); } } }); q.ev = q.ev.filter(function (e) { return e.t < 60; });
+        if (q.hole) tub(K, q, s); else if (K.tough.more && q.have > 0 && q.have < q.all && K.once('leaks')) K.toast('It <b>leaks</b>! More pigs, quickly!', 2600);
         if (Math.abs(K.cx() - q.x0) < 130 && q.have < q.all && K.once('tank' + (q.x0 > 4000 ? 2 : 1))) K.toast(q.x0 > 4000 ? 'You know this one. Pigs in, pigs out!' : 'Carrot <b>into the pool</b>, carrot <b>onto the bank</b>: wet pigs shake!', 4000);
       });
     },
     back: function (o, K) { o.list.forEach(function (q) { if (!K.seen((q.x0 + q.x1) / 2, 100)) return; K.ctx.drawImage(K.pic('raintank', 112, 68, function (P) { for (var r = 0; r < 9; r++) for (var i = -1; i < 7; i++) { var x = i * 17 + (r % 2) * 8, k = (i * 5 + r * 3 + 9) % 4; P.R('#a9c6c8', x, r * 8, 17, 8); P.R(['#e4f0ea', '#dbe9e6', '#eef6ee', '#d3e4e2'][k], x, r * 8, 16, 7); P.R('#f8fdf8', x, r * 8, 16, 1); } P.R('#ffffff', 0, 0, 112, 3); P.R('#a9c6c8', 0, 3, 112, 1); for (var n = 0; n < 5; n++) for (i = 0; i < 112; i += 12) P.R('#6aa8e0', i, 4 + n * 12, 7, 1); var g = P.g.createLinearGradient(0, 0, 0, 68); g.addColorStop(0, 'rgba(40,90,120,0)'); g.addColorStop(1, 'rgba(40,90,120,.3)'); P.g.fillStyle = g; P.g.fillRect(0, 0, 112, 68); }), K.X(q.x0), 48); }); },
     mid: function (o, K) {
       var P = K.pen; o.list.forEach(function (q) {
-        if (!K.seen((q.x0 + q.x1) / 2, 100)) return; var x = K.X(q.tx), y = Math.round(q.y) - 8, i; P.poly('#33485a', [x - 21, y - 1, x + 21, y - 1, x + 16, y + 14, x - 16, y + 14]); P.poly('#ffffff', [x - 20, y, x + 20, y, x + 15, y + 13, x - 15, y + 13]); P.poly('#d4e6ee', [x + 6, y, x + 20, y, x + 15, y + 13, x + 5, y + 13]); P.R('#33485a', x - 23, y - 3, 46, 4); P.R('#ffffff', x - 22, y - 3, 44, 2); P.R('#e8b040', x - 14, y + 13, 5, 4); P.R('#e8b040', x + 9, y + 13, 5, 4); P.R('#e8b040', x + 17, y - 12, 2, 9); P.R('#e8b040', x + 12, y - 12, 7, 2);
+        if (!K.seen((q.x0 + q.x1) / 2, 100)) return; spout(K, q); var x = K.X(q.mx), y = Math.round(q.my), i; P.poly('#33485a', [x - 21, y - 1, x + 21, y - 1, x + 16, y + 14, x - 16, y + 14]); P.poly('#ffffff', [x - 20, y, x + 20, y, x + 15, y + 13, x - 15, y + 13]); P.poly('#d4e6ee', [x + 6, y, x + 20, y, x + 15, y + 13, x + 5, y + 13]); P.R('#33485a', x - 23, y - 3, 46, 4); P.R('#ffffff', x - 22, y - 3, 44, 2); P.R('#e8b040', x - 14, y + 13, 5, 4); P.R('#e8b040', x + 9, y + 13, 5, 4); P.R('#e8b040', x + 17, y - 12, 2, 9); P.R('#e8b040', x + 12, y - 12, 7, 2);
         P.oval('#5a3a10', x - 13, y - 5, 6, 4); P.oval('#ffd83a', x - 13, y - 5, 5, 3); P.oval('#ffd83a', x - 9, y - 10, 3, 3); P.R('#ff8a2a', x - 6, y - 10, 3, 2); P.R('#1b1220', x - 9, y - 11, 1, 1);
         /* the tank: old white stone with a blue line for every hand of water */
         var a = K.X(q.x0) - 16; for (i = 0; i < 4; i++) for (var r = 0; r < 2; r++) { var by = 48 + i * 16 + r * 8; P.R('#8fa8b0', a, by, 16, 8); P.R(['#fff8ec', '#f2e8da', '#fffdf4'][(i + r) % 3], a + (r ? 0 : 1), by + 1, r ? 7 : 14, 6); if (r) P.R('#f6ecdc', a + 8, by + 1, 7, 6); } P.R('#ffffff', a - 2, 46, 20, 4); P.R('#8fa8b0', a - 2, 50, 20, 1);
-        for (i = 0; i <= q.all; i++) { var ly = q.y0 - i * o.step; P.R(i <= q.have ? '#3f8ad8' : '#c8b8a0', K.X(q.x1) - 9, ly, 9, 2); if (i === q.all) { P.poly('#ff6a5a', [K.X(q.x1) - 18, ly - 4, K.X(q.x1) - 10, ly + 1, K.X(q.x1) - 18, ly + 6]); } }
+        if (q.have > 0 && (q.hole || K.tough.more && q.have < q.all)) jet(K, a - 1, q.hole ? 84 : 94, q.hole ? 2 : 1);
+        for (i = 0; i <= q.marks; i++) { var ly = q.y0 - i * o.step; P.R(i <= q.have ? '#3f8ad8' : '#c8b8a0', K.X(q.x1) - 9, ly, 9, 2); if (i === q.marks) { P.poly('#ff6a5a', [K.X(q.x1) - 18, ly - 4, K.X(q.x1) - 10, ly + 1, K.X(q.x1) - 18, ly + 6]); } }
       });
     },
     front: function (o, K) { var P = K.pen; o.list.forEach(function (q) { q.ev.forEach(function (e) { for (var i = 0; i < 16; i++) { var u = (e.t - i * 0.7) / 36; if (u < 0 || u > 1) continue; var tx = q.x0 + 10 + (K.hash(i, 7) % 100) / 100 * (q.x1 - q.x0 - 20), x = e.x + (tx - e.x) * u, y = e.y + (q.y - e.y) * u - (78 + i * 2.4) * 4 * u * (1 - u); P.R(i % 3 ? '#8fe8f4' : '#ffffff', K.X(x), y, i % 3 ? 3 : 2, 3); } }); }); },
-    state: function (o) { return { have: o.list.map(function (q) { return q.have; }), y: o.list.map(function (q) { return Math.round(q.y); }) }; }
+    state: function (o) { return { full: o.list[0].have >= o.list[0].all, have: o.list.map(function (q) { return q.have; }), y: o.list.map(function (q) { return Math.round(q.y); }), rides: o.list[1].rides, big: o.list[1].big ? o.list[1].big.ph : null, my: Math.round(o.list[1].my) }; }
   });
+
+  /* ---- A BIGGER PIG. The second tank has a hole in it: shaken water runs out again. But a carrot in the tank is a carrot, and Dumpling has seen it.
+     She takes a run, and the water has to go somewhere, and the bathtub is on top of it ---------------------------------------------------------------------- */
+  function bath(K, q, s) {
+    if (!s) return; var G = q.big, p = s.pigs.filter(function (e) { return e.name === 'DUMPLING'; })[1], mid = (q.x0 + q.x1) / 2, c;
+    if (q.inn && p.show) { p.x += (q.x0 + 27 - p.x) * 0.1; if (!G || G.ph !== 'hop') { p.y = q.y + 15 + Math.sin(q.t / 22) * 1.4; p.show = 'swim'; p.tilt = -0.12; p.f = 1; } }
+    if (!G) {
+      if (K.P.dead) return; c = s.car.filter(function (e) { return !e.gone && e.st === 'float' && e.x > q.x0 && e.x < q.x1; })[0]; if (!c) return; q.big = { ph: q.inn ? 'hop' : 'look', t: 0, h: 0, lean: 0, on: false, x: 0 }; if (q.inn) return;
+      if (p.x < q.x0 - 330) p.x = q.x0 - 330; p.show = 'stand'; p.lure = p.c = null; p.f = 1; p.tilt = 0; p.m.gone = true; p.nap = p.shake = 0; K.pop(p.x - 6, p.y - 48, '...!', 50, '#ffe3ea'); oink(K, 1.2, true); return;
+    }
+    var t = ++G.t, set = function (ph) { G.ph = ph; G.t = 0; }, fl = Math.min(112, sand(p.x));
+    if (G.ph === 'look') { p.y += K.clamp(fl - p.y, -3, 3); if (t > 34) set('back'); }
+    else if (G.ph === 'back') { p.show = 'walk'; p.f = 1; if (p.x > q.x0 - 150) p.x -= 1.5; p.y = fl; if (p.x <= q.x0 - 150 || t > 90) { set('run'); G.v = 0.4; K.pop(K.cx() - 22, K.cy() - 34, 'DUMPLING?', 50, '#ffffff'); } }
+    else if (G.ph === 'run') {
+      G.v = Math.min(4.4, G.v + 0.1); p.x += G.v; p.y = fl - (t % 14 < 5 ? 3 : 0); p.f = 1; if (t % 14 === 5) { K.noise(0.12, { filter: 'lowpass', freq: 180, vol: 0.16 }); K.haptic(10); for (var i = 0; i < 3; i++) K.part(p.x - 16, 110, { vx: -0.8 - i * 0.5, vy: -1 - i * 0.3, g: 0.1, life: 22, size: 2, color: '#fff4d6' }); }
+      if (p.x >= q.x0 - 66) { set('leap'); G.x = p.x; K.pop(K.cx() - 34, K.cy() - 34, 'NO NO NO NO!', 60, '#ffffff'); K.tone(220, 0.7, { type: 'triangle', vol: 0.07, slide: 520 }); }
+    } else if (G.ph === 'leap') { var u = Math.min(1, t / 46); p.show = 'fly'; p.x = G.x + (q.x0 + 30 - G.x) * u; p.y = 112 + (q.y + 10 - 112) * u - 4 * 112 * u * (1 - u); p.tilt = -0.5 + u * 1.2; if (u >= 1) boom(K, q, p, s); }
+    else if (G.ph === 'hop') { u = Math.min(1, t / 40); p.show = 'fly'; p.tilt = -0.4 + u; p.y = q.y + 15 - 4 * 54 * u * (1 - u); if (u >= 1) boom(K, q, p, s); }
+    else if (G.ph === 'up') { u = Math.min(1, t / 54); G.h = 232 * (1 - Math.pow(1 - u, 3)) + (u >= 1 ? Math.sin(t / 7) * 3 : 0); if (K.on(q.m) || G.on && !K.q.in && K.cy() < q.my + 30 && Math.abs(K.cx() - q.mx) < 60) G.on = true; else if (t > 20) G.on = false; if (t === 58 && G.on) { [523, 659, 784, 1047, 1319].forEach(function (f, i) { K.tone(f, 0.5, { type: 'sine', vol: 0.05, at: i * 0.09 }); }); if (K.once('view')) soon(260, 4, function (K) { K.say('KINAN', 'I can see Dad from here! The boat has not moved.', 2.6); }); } if (t > (G.on ? 190 : 70)) set(G.on ? 'lean' : 'down'); }
+    else if (G.ph === 'lean') { u = Math.min(1, t / 88); G.lean = u * u * (3 - 2 * u); if (u >= 1) set('set'); }
+    else if (G.ph === 'set') { if (K.on(q.m)) G.t = Math.min(t, 1); if (G.t > 34) { if (G.on) q.rides++; set('down'); G.h0 = G.h; G.l0 = 1; } }
+    else if (G.ph === 'down') { if (t === 1) { G.h0 = G.h; G.l0 = G.lean; } u = Math.min(1, t / 58); G.h = G.h0 * (1 - u * u); G.lean = G.l0 * (1 - u) * (1 - u); if (u >= 1) { K.splash(mid, 5, true); K.snd.splash(); q.big = null; if (!G.on && K.cx() < q.land - 20) K.toast('First into the <b>bathtub</b>, then the carrot!', 3000); return; } }
+    if (G.h > 0 || G.lean) { var L = G.lean, y0 = q.y - 8 - G.h; q.mx = mid + (q.tx - mid) * Math.max(0, 1 - G.h / 80) + L * (q.land - mid); q.my = y0 + (-18 - y0) * L * L; if (G.ph !== 'set' && K.t % (K.lite ? 5 : 1) === 0) { var h = K.hash(K.t, 11); K.part(q.mx + h % 50 - 25, q.my + 20, { vx: (h % 9 - 4) * 0.35, vy: 0.4 - h % 3 * 0.5, g: 0.14, life: 46, size: 1 + h % 2, color: h % 3 ? '#dffcff' : '#7fe0f0' }); } }
+  }
+  function boom(K, q, p, s) {
+    var mid = (q.x0 + q.x1) / 2, G = q.big; G.ph = 'up'; G.t = 0; G.h = 0; G.lean = 0; G.on = K.on(q.m); q.inn = true; p.show = 'swim'; p.tilt = 0; s.car.forEach(function (c) { if (c.x > q.x0 - 4 && c.x < q.x1 + 4 && !c.gone) c.gone = true; }); K.splash(q.x0 + 20, 9, true); K.splash(mid, 9, true); K.splash(q.x1 - 16, 8, true); K.snd.splash(); K.haptic(60); K.noise(1.5, { filter: 'bandpass', freq: 620, vol: 0.14 }); K.tone(82, 0.5, { type: 'sine', vol: 0.16, slide: 46 }); K.tone(150, 0.9, { type: 'triangle', vol: 0.07, slide: 760, at: 0.05 }); K.pop(p.x - 26, q.y - 40, 'SPLOOOSH!', 80, '#8ff2e2'); oink(K, 1.2, true);
+    for (var i = 0; i < (K.lite ? 14 : 46); i++) { var h = K.hash(i, 23), a = (h % 100) / 100 * 3.14; K.part(q.x0 + 10 + (h >> 4) % 90, q.y - 4, { vx: Math.cos(a) * (2 + i % 4), vy: -Math.sin(a) * (3.5 + i % 5), g: 0.17, life: 56, size: 1 + i % 3, color: i % 3 ? '#dffcff' : '#6fd8ec' }); } var g = find(K, 'exuma-thief'); if (g && !g.on && g.st === 'off') K.pop(g.x - 70, g.y - 26, 'GOOD HEAVENS.', 100, '#ffffff');
+  }
+  function tub(K, q, s) {   /* nobody falls out of a bathtub on top of a fountain, unless he jumps; and what Desmond says about it */
+    var P = K.P, G = q.big, cx = K.cx(); if (G && G.on && (G.ph === 'up' || G.ph === 'lean') && Math.abs(cx - q.mx) < 26 && P.vy > -1.2 && P.y + P.h > q.my - 14 && P.y + P.h < q.my + 26 && !K.input.jumpBuf && !P.dead) { P.y = q.my - P.h; P.vy = 0; P.onGround = true; P.rideM = q.m; }
+    if (q.rides || G || Math.abs(cx - q.x0) > 150 || s && !s.bag) return; q.wait++; if ((q.have > 0 && q.drip > 90 || q.wait > 300) && K.once('hole')) { soon(560, 5, function (K) { if (!q.big && !q.rides) K.say('DESMOND', 'That one has a hole in it. You will need a bigger pig.', 2.8); }); q.wait = 301; } if (q.wait === 640 || q.wait > 640 && q.wait % 900 === 0) K.toast(K.on(q.m) ? K.key('A bigger pig? <b>KICK</b>: a carrot!', 'A bigger pig? <b>X</b>: a carrot!') : 'Into the <b>bathtub</b>! And then: a carrot', 3600);
+  }
+  function jet(K, x, y, n) { var P = K.pen; P.R('#4a3420', x - 1, y - 2, 4, 5); for (var i = 0; i < 26; i++) { var u = i / 26, X = x - u * 26 * (n > 1 ? 1.3 : 0.7), Y = y + u * u * (112 - y), w = (i + (K.t >> 1)) % 5; P.R(w ? '#7fdcee' : '#ffffff', X, Y, n > 1 ? 3 : 2, n + 1); } P.R('#ffffff', x - 26 * (n > 1 ? 1.3 : 0.7) - 4 + K.t % 4, 110, 8, 2); }
+  function spout(K, q) {   /* the water that had to go somewhere */
+    var G = q.big; if (!G || G.h < 5) return; var P = K.pen, mid = (q.x0 + q.x1) / 2, y0 = q.y + 3, x1 = q.mx, y1 = q.my + 17, cy = y0 - G.h * 1.12, st = K.lite ? 8 : 4, n = Math.max(3, Math.ceil((Math.abs(y1 - y0) + Math.abs(x1 - mid)) / st)), i, at = function (u) { var a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u; return [K.X(a * mid + b * mid + c * x1), Math.round(a * y0 + b * cy + c * y1), 19 - 7 * Math.sin(u * 2.4) + Math.sin(K.t * 0.45 + u * 26) * 2]; }, L = []; for (i = 0; i <= n; i++) L.push(at(i / n)); L.forEach(function (e, j) { var z = L[Math.min(n, j + 1)]; e.push(Math.min(e[1], z[1]) - 1, Math.abs(z[1] - e[1]) + Math.min(9, Math.abs(z[0] - e[0])) + 3); });
+    L.forEach(function (q2) { P.R('#4fc0dc', q2[0] - q2[2], q2[3], q2[2] * 2, q2[4]); }); L.forEach(function (q2, j) { P.R('#8fe6f2', q2[0] - q2[2] * 0.66 + Math.sin(K.t * 0.3 + j * 0.5) * 2, q2[3], q2[2] * 1.3, q2[4]); }); L.forEach(function (q2, j) { P.R('#dffcff', q2[0] - q2[2] * 0.3 + Math.sin(K.t * 0.4 + j * 0.4) * 3, q2[3], q2[2] * 0.5, q2[4]); if ((j + (K.t >> 1)) % 6 === 0) { P.R('#ffffff', q2[0] - q2[2] - 2, q2[1], 4, 5); P.R('#ffffff', q2[0] + q2[2] - 2, q2[1] + 3, 4, 5); } });
+    for (i = 0; i < 7; i++) { var a = i * 0.9 + K.t / 6; P.oval('#ffffff', K.X(x1) - 24 + i * 8, y1 + 2 + Math.sin(a) * 3, 8, 6); P.oval('#dffcff', K.X(mid) - 30 + i * 10, y0 + Math.sin(a + 1) * 2, 9, 5); }
+  }
 
   /* ---- THE HOLLOW UNDER THE STEPS: there is only sand in front of it. Pancake thinks there is more ---- */
   SEA.toy('exuma-dig', {
@@ -369,7 +490,7 @@
     tick: function (o, K) {
       var s = find(K, 'exuma-pigs'); o.t++; if (!s || o.done) return; var p = s.pigs.filter(function (q) { return q.name === 'PANCAKE'; })[0]; if (!o.dig) { s.ate.forEach(function (e) { if (e.p === p && Math.abs(e.x - o.x) < 46) { o.dig = 1; } }); if (Math.abs(K.cx() - o.x) < 200 && o.t % 240 === 0) K.pop(p.x + (p.x > o.x ? -20 : 8), p.y - 36, 'SNIFF SNIFF', 60, '#ffe3ea'); return; }
       o.dig++; p.nap = 0; p.stay = 200; p.vx = 0; p.x += (o.x + 26 - p.x) * 0.1; p.f = -1; if (o.dig % 4 === 0) { for (var i = 0; i < 4; i++) K.part(o.x + 10, o.y - 6, { vx: 1.2 + i * 0.7, vy: -2.6 - i * 0.3, g: 0.2, life: 30, size: 2, color: i % 2 ? '#fff4d6' : '#e8cc98' }); } if (o.dig % 10 === 0) K.noise(0.08, { filter: 'lowpass', freq: 700, vol: 0.07 });
-      if (o.dig > 90) { o.done = true; gate(K, o.c, o.r0, o.r1, false); [523, 659, 784, 1047].forEach(function (f, i) { K.tone(f, 0.2, { type: 'square', vol: 0.05, at: i * 0.08 }); }); K.pop(o.x - 6, o.y - 44, '!', 50, '#ffd23f'); K.say('DESMOND', 'She has been telling us about that place for years. We thought it was gas.', 3); }
+      if (o.dig > 90) { o.done = true; gate(K, o.c, o.r0, o.r1, false); [523, 659, 784, 1047].forEach(function (f, i) { K.tone(f, 0.2, { type: 'square', vol: 0.05, at: i * 0.08 }); }); K.pop(o.x - 6, o.y - 44, '!', 50, '#ffd23f'); soon(400, 3, function (K) { K.say('DESMOND', 'She has been telling us about that place for years. We thought it was gas.', 3); }); }
     },
     back: function (o, K) { if (!K.seen(o.x - 50, 90)) return; var P = K.pen, a = K.X(164 * 16) - 2, w = 7 * 16 + 4; P.R('#8a6a4c', a, 80 - 2, w, 34); for (var i = 0; i < 9; i++) P.oval(i % 2 ? '#9c7a58' : '#765a40', a + 8 + (i * 37) % (w - 14), 84 + (i * 17) % 24, 8, 5); P.glow('#ffd98a', a + 24, 100, 44, 0.5); },
     front: function (o, K) { if (o.done || !K.seen(o.x, 60)) return; var P = K.pen, x = K.X(o.x), g = K.ctx, im = K.pic('sandpile', 60, 46, function (P2) { for (var i = 0; i < 40; i++) { var f = i / 40, w = 12 + Math.sqrt(f) * 17; P2.R('#d8b888', 30 - w * 0.8, 6 + i, w * 1.8, 1); P2.R('#fbeccb', 30 - w * 0.8 + 1, 6 + i, w * 1.6, 1); if (i % 6 === 2) P2.R('#e4c898', 30 - w * 0.4 + (i * 7) % 14, 6 + i, 9, 1); } P2.oval('#ff9a8a', 40, 38, 3, 2); P2.oval('#fff8ea', 22, 32, 2, 1); }), k = o.dig ? 1 - o.dig / 100 : 1; g.drawImage(im, x - 30, Math.round(o.y - 46 * k), 60, Math.ceil(46 * k)); void P; },
@@ -380,7 +501,7 @@
   function chair(P, x, y, k) { var l = function (c, u, v, s, t, w) { P.ln(c, x + u * k, y + v * k, x + s * k, y + t * k, Math.round(w * k)); }, i; l('#6a4424', -10, -1, 6, -9, 2); l('#6a4424', 9, -1, -6, -9, 2); l('#8a5c34', -10, -8, 8, -8, 2); for (i = 0; i < 6; i++) l(i % 2 ? '#ff7a6a' : '#fff8ea', -9 + i * 3, -10, -7 + i * 3, -10, 3); l('#8a5c34', 7, -8, 15, -25, 2); for (i = 0; i < 6; i++) l(i % 2 ? '#fff8ea' : '#ff7a6a', 7 + i * 1.3, -11 - i * 2.4, 9 + i * 1.3, -11.8 - i * 2.4, 3); }
   SEA.toy('exuma-chair', {
     build: function (d, base) { return { x: (base + d.col) * 16, end: (base + d.end) * 16, t: 0, up: 0 }; },
-    tick: function (o, K) { o.t++; if (Math.abs(K.cx() - o.x) < 60 && o.t % 300 === 0) oink(K, 1.4); var s = find(K, 'exuma-pigs'); if (s && Math.abs(K.cx() - o.x) < 60) hello(s, K, 'MANGO', o.x, 50); if (s && !o.fed) s.car.forEach(function (c) { if (!c.gone && c.st !== 'fly' && Math.abs(c.x - o.x) < 26) { c.gone = true; o.up = 60; o.fed = true; oink(K, 1); K.pop(o.x - 8, o.y || 60, 'MMF', 50, '#ffe3ea'); K.say('DESMOND', 'He did not even wake up. That is a gift.', 2.6); } }); if (o.up > 0) o.up--; },
+    tick: function (o, K) { o.t++; if (Math.abs(K.cx() - o.x) < 60 && o.t % 300 === 0) oink(K, 1.4); var s = find(K, 'exuma-pigs'); if (s && Math.abs(K.cx() - o.x) < 60) hello(s, K, 'MANGO', o.x, 50); if (s && !o.fed) s.car.forEach(function (c) { if (!c.gone && c.st !== 'fly' && Math.abs(c.x - o.x) < 26) { c.gone = true; o.up = 60; o.fed = true; oink(K, 1); K.pop(o.x - 8, o.y || 60, 'MMF', 50, '#ffe3ea'); soon(300, 2, function (K) { K.say('DESMOND', 'He did not even wake up. That is a gift.', 2.6); }); } }); if (o.up > 0) o.up--; },
     mid: function (o, K) {
       var P = K.pen, b = Math.sin(o.t / 34) * 0.8; if (K.seen(o.x, 50)) { var x = K.X(o.x); P.oval('rgba(120,80,40,.25)', x + 3, 112, 26, 2); chair(P, x, 112, 2.1); drawPig(K, o.x - 1, 107 + b * 0.5, 1, 'tan', o.up ? 'eat' : 'sleep', o.up ? Math.floor(o.t / 6) % 2 : 0, 1.05, -0.5); hat(P, x + 20, 71 + b, 1); if (o.t % 90 < 60) P.text('z', x + 34 + o.t % 90 / 9, 66 - o.t % 90 / 5, '#ffffff', 1 + (o.t % 90 > 40 ? 1 : 0)); K.person('mom', o.x - 38, 112, { f: 1 }); }
       var bt = K.seen(o.end, 50) && find(K, 'exuma-boat'); if (bt) { x = K.X(o.end); P.oval('rgba(120,80,40,.25)', x + 3, 112, 24, 2); chair(P, x, 112, 1.7); if (!bt.nap) return; drawPig(K, o.end + 1, 103 + b * 0.5, 1, 'spot', 'sleep', 0, 0.62, -0.45); if (o.t % 100 < 70) P.text('z', x + 22 + o.t % 100 / 10, 74 - o.t % 100 / 6, '#ffffff', 1); }
@@ -403,27 +524,28 @@
   var TEAM = [['DUMPLING', 'pink', 1.16, 430.8], ['HAROLD', 'grey', 1, 428.7], ['BISCUIT', 'tan', 1, 444.4], ['COCONUT', 'brown', 1, 426.8], ['PANCAKE', 'brown', 1, 446.4], ['SALT', 'white', 1, 424.7], ['PEPPER', 'black', 1, 422.7], ['MANGO', 'tan', 1, 441.2], ['BUTTON', 'spot', 0.62, 437]];   /* (and where each of them goes at the end) */
   SEA.toy('exuma-boat', {
     build: function (d, base, K) {
-      var T = 16, o = { x: (base + d.col) * T, v: 0, n: 0, heave: 0, st: 'stuck', t: 0, xa: (base + d.ramp[0]) * T, xr: (base + d.ramp[1]) * T, xl: (base + d.land) * T, stop: (base + d.stop) * T, y: 112, a: 0, on: false, next: 0, hint: 0, walk: 0, leave: 0, end: (base + 431) * T, team: TEAM.map(function (q, i) { return { name: q[0], coat: q[1], k: q[2], nap: 0, y: 130, a: 0, i: i, spot: (base + q[3]) * T, X: 0 }; }) }; o.sf = 132; o.m = K.pad(66, { look: 'none', own: true, x: o.x - 40, y: o.y - 13, f: function (m) { m.x = o.x - 40; m.y = o.y - 13; } }); return o;
+      var T = 16, o = { x: (base + d.col) * T, v: 0, n: 0, heave: 0, st: 'stuck', t: 0, xa: (base + d.ramp[0]) * T, xr: (base + d.ramp[1]) * T, xl: (base + d.land) * T, stop: (base + d.stop) * T, y: 112, a: 0, on: false, next: 0, hint: 0, rest: 0, slip: 0, walk: 0, leave: 0, end: (base + 431) * T, team: TEAM.map(function (q, i) { return { name: q[0], coat: q[1], k: q[2], nap: 0, y: 130, a: 0, i: i, spot: (base + q[3]) * T, X: 0 }; }) }; o.sf = 132; o.m = K.pad(66, { look: 'none', own: true, x: o.x - 40, y: o.y - 13, f: function (m) { m.x = o.x - 40; m.y = o.y - 13; } }); return o;
     },
     path: function (o, x, low, k) {   /* the way through the sea, over the sandbank and through the air: [y of the feet or the keel, tilt, is it flying] */
       if (x > o.xr && x < o.xl) { var f = (x - o.xr) / (o.xl - o.xr); return [112 + (132 + low - 112) * f - 120 * 4 * f * (1 - f), Math.max(-0.6, Math.min(0.6, Math.atan2(20 - 480 * (1 - 2 * f), o.xl - o.xr) * 0.8)), true]; } var s = 132 + low + Math.sin(k + x / 40) * 0.8; return [Math.min(s, sand(x)), x > o.xa && x <= o.xr ? -0.5 : 0, false];
     },
     pre: function (o, K) {
       o.t++; var cx = K.cx(); if (Math.abs(cx - o.x) > 900 && o.st === 'stuck') return; o.on = K.on(o.m); if (o.heave > 0) { o.heave--; if (o.heave < 26 && o.heave > 5) o.x += 0.95; } var P = PATH(o, K);
-      if (o.st === 'float') { o.v = 0; if (o.on && ++o.walk > 34) { o.st = 'go'; o.t = 0; o.walk = 0; K.say('DAD', 'On, Biscuit! On, Dumpling! On... the other ones!', 2.6); oink(K, 1, true); } }
+      if (o.slip > 0) { o.slip--; o.x -= 0.76; } if (K.tough.more && o.st === 'stuck' && o.n > 0 && !o.heave && ++o.rest > 400) { o.rest = 0; o.n--; o.slip = 25; K.pop(o.x + 40, 78, 'AND... BACK.', 60, '#ffffff'); K.noise(0.4, { filter: 'lowpass', freq: 300, vol: 0.08 }); }   /* (on Hard the sea wants the boat to stay: keep the carrots coming) */
+      if (o.st === 'float') { o.v = 0; if (o.on && ++o.walk > 34) { o.st = 'go'; o.t = 0; o.walk = 0; soon(300, 3, function (K) { K.say('DAD', 'On, Biscuit! On, Dumpling! On... the other ones!', 2.6); }); oink(K, 1, true); } }
       if (o.on) o.hold = true; else if (K.q.in || K.P.onGround || K.P.dead) o.hold = false; else if (o.hold && o.st === 'go' && Math.abs(cx - o.x) < 70 && !K.input.left) K.P.x += Math.max(0, o.v - Math.max(0, K.P.vx));   /* (a jump on a moving boat comes down on the boat) */
-      if (o.st === 'go') { var air = o.x > o.xr && o.x < o.xl, far = !o.hold && Math.abs(cx - o.x) > 70 && !air, left = o.stop - o.x, to = far && o.x < o.xa ? (cx < o.x - 60 && o.x > 349 * 16 ? -2.4 : 0) : left < 150 ? Math.max(0.3, left * 0.02) : air ? 2.1 : 2.7; if (to < 0 && o.t % 60 === 0) { K.pop(o.x - 20, o.y - 50, 'BEEP. BEEP.', 50, '#ffffff'); K.tone(880, 0.16, { type: 'square', vol: 0.04 }); } o.v += (to - o.v) * (air ? 0.02 : 0.03); o.x += o.v; if (!air && Math.floor(o.t) % 5 === 0) K.dent(o.x + 30, 1, 10); if (left < 3) { o.st = 'moor'; o.t = 0; } if (air && !o.air) { o.air = true; K.noise(1.6, { filter: 'bandpass', freq: 700, vol: 0.07 }); [392, 523, 659, 784, 1047, 1319].forEach(function (f, i) { K.tone(f, 0.5, { type: 'sine', vol: 0.05, at: i * 0.11 }); }); } if (!air && o.air && !o.down) { o.down = true; K.splash(o.x, 7, true); K.splash(o.x + 40, 5, true); K.snd.splash(); K.haptic(40); K.candles(9, o.x, o.y - 50); } if (o.down && K.once('flew')) K.say('KINAN', 'Mom. The pigs FLEW.', 1.8); if (o.down && o.x > o.xl + 120 && K.once('flew2')) K.say('MOM', 'I know. I was there.', 2); }
+      if (o.st === 'go') { var air = o.x > o.xr && o.x < o.xl, far = !o.hold && Math.abs(cx - o.x) > 70 && !air, left = o.stop - o.x, to = far && o.x < o.xa ? (cx < o.x - 60 && o.x > 349 * 16 ? -2.4 : 0) : left < 150 ? Math.max(0.3, left * 0.02) : air ? 2.1 : 2.7; if (to < 0 && o.t % 60 === 0) { K.pop(o.x - 20, o.y - 50, 'BEEP. BEEP.', 50, '#ffffff'); K.tone(880, 0.16, { type: 'square', vol: 0.04 }); } o.v += (to - o.v) * (air ? 0.02 : 0.03); o.x += o.v; if (!air && Math.floor(o.t) % 5 === 0) K.dent(o.x + 30, 1, 10); if (left < 3) { o.st = 'moor'; o.t = 0; } if (air && !o.air) { o.air = true; K.noise(1.6, { filter: 'bandpass', freq: 700, vol: 0.07 }); [392, 523, 659, 784, 1047, 1319].forEach(function (f, i) { K.tone(f, 0.5, { type: 'sine', vol: 0.05, at: i * 0.11 }); }); } if (!air && o.air && !o.down) { o.down = true; K.splash(o.x, 7, true); K.splash(o.x + 40, 5, true); K.snd.splash(); K.haptic(40); K.candles(9, o.x, o.y - 50); } if (o.down && K.once('flew')) soon(400, 6, function (K) { K.say('KINAN', 'Mom. The pigs FLEW.', 1.8); }); if (o.down && o.x > o.xl + 120 && K.once('flew2')) soon(560, 6, function (K) { K.say('MOM', 'I know. I was there.', 2); }); }
       var q = P(o.x, 7); o.y = q[0]; o.a += (q[1] - o.a) * 0.14;
     },
     tick: function (o, K) {
       var s = find(K, 'exuma-pigs'), P = K.P, fy = P.y + P.h; if (!o.on && !K.q.in && !P.dead && P.vy >= 0 && Math.abs(K.cx() - o.x) < 32 && o.fy <= o.m.y + 1 && fy >= o.m.y && fy < o.m.y + 14) { P.y = o.m.y - P.h; P.vy = 0; P.onGround = true; P.rideM = o.m; } o.fy = P.y + P.h;   /* (on the slope of the beach the ground was sometimes quicker than the boat) */
       if (o.on && (o.st === 'go') && P.vy > -1.2 && !K.input.jumpBuf) { P.y = o.m.y - P.h; P.vy = 0; P.onGround = true; P.rideM = o.m; }   /* (nobody falls off a flying boat) */
       if (o.st === 'moor') { o.team.forEach(function (p) { if (!p.X) p.X = BEHIND(o, p.i); var d = p.spot - p.X; p.v = o.t < 30 || Math.abs(d) < 3 ? 0 : (d > 0 ? 1 : -1) * Math.min(p.i === 8 ? 2.6 : 1.7, 0.4 + Math.abs(d) * 0.05); p.X += p.v; if (p.i === 8 && !o.nap && o.t > 40 && Math.abs(d) < 5) { o.nap = true; oink(K, 0.6); } }); if (K.cx() > 424 * 16) o.leave = Math.min(1, o.leave + 0.007); if (o.t === 200) K.noise(0.8, { filter: 'bandpass', freq: 1300, vol: 0.12 }); if (o.t === 224) K.pop(429 * 16, 50, 'NINE SHOWERS!', 80, '#dffcff'); if (o.t > 200 && o.t < 250 && o.t % 2 === 0) for (var j = 0; j < (K.lite ? 2 : 6); j++) { var u = (K.hash(o.t, j) % 100) / 100 * 3.14; K.part((425 + j * 1.5) * 16, 100, { vx: Math.cos(u) * 3.4, vy: -Math.sin(u) * 4.4, g: 0.16, life: 40, size: 1 + j % 2, color: j % 2 ? '#dffcff' : '#7fe0f0' }); } }
-      if (o.st !== 'stuck' || !s) { if (o.st === 'float' && o.t % 300 === 40 && !o.on) K.toast('All aboard! <b>Jump into the boat</b>', 2600); return; } o.team.forEach(function (p) { if (p.nap > 0) p.nap--; });
+      if (o.st !== 'stuck' || !s) { if (o.st === 'float' && o.t % 300 === 160 && !o.on) K.toast('All aboard! <b>Jump into the boat</b>', 2600); return; } o.team.forEach(function (p) { if (p.nap > 0) p.nap--; });
       s.car.forEach(function (c) { if (c.gone || c.dad || c.t < 12 || Math.abs(c.x - o.x) > 40 || c.y < o.y - 30 || o.on && c.st === 'fly') return; c.dad = true; c.st = 'fly'; c.t = 1; c.y = o.y - 34; c.x = o.x - 24; c.vx = 4.6; c.vy = -3.6; K.tone(480, 0.1, { type: 'triangle', vol: 0.06, slide: 800 }); K.pop(o.x - 44, o.y - 56, K.once('fordad') ? 'FOR ME? ...OH.' : 'PASS IT ON!', 70, '#ffe08a'); });   /* (what lands in the boat, Dad throws on) */
-      if (o.heave > 0) return; s.car.forEach(function (c) { if (c.gone || o.heave || c.t < 7 || c.x < o.x + 34) return; var b = o.team[o.next % 9]; o.next++; c.gone = true; b.nap = 26; o.heave = 40; o.n++; K.haptic(22); oink(K, b.k, true); K.pop(o.x + 70, 84, ['HEAVE!', 'AND... HEAVE!', 'HEAVE, HAROLD!', 'HEAVE!', 'ALL TOGETHER!'][o.n - 1] || 'HEAVE!', 44, '#ffe08a'); K.noise(0.5, { filter: 'lowpass', freq: 380, vol: 0.1 }); K.splash(o.x + 100, 1.6); [196, 220, 262, 294, 392].slice(0, o.n).forEach(function (f, i) { K.tone(f, 0.2, { type: 'triangle', vol: 0.06, at: i * 0.06 }); });
-        if (o.n === 1) K.say('DAD', 'It moved! That was mostly me.', 2.2); if (o.n >= 5) { o.st = 'float'; o.t = 0; K.splash(o.x + 20, 5, true); K.candles(5, o.x, 70); K.pop(o.x - 26, o.y - 60, 'SHE FLOATS!', 100, '#8ff2e2'); } });
-      if (Math.abs(K.cx() - o.x) < 130 && ++o.hint % 500 === 200) K.toast('Throw the carrots <b>to the pigs</b>: one carrot, one pull', 3000);
+      if (o.heave > 0) return; s.car.forEach(function (c) { if (c.gone || o.heave || c.t < 7 || c.x < o.x + 34) return; var b = o.team[o.next % 9]; o.next++; c.gone = true; b.nap = 26; o.heave = 40; o.rest = 0; o.n++; K.haptic(22); oink(K, b.k, true); K.pop(o.x + 70, 84, ['HEAVE!', 'AND... HEAVE!', 'HEAVE, HAROLD!', 'HEAVE!', 'ALL TOGETHER!'][o.n - 1] || 'HEAVE!', 44, '#ffe08a'); K.noise(0.5, { filter: 'lowpass', freq: 380, vol: 0.1 }); K.splash(o.x + 100, 1.6); [196, 220, 262, 294, 392].slice(0, o.n).forEach(function (f, i) { K.tone(f, 0.2, { type: 'triangle', vol: 0.06, at: i * 0.06 }); });
+        if (o.n === 1 && K.once('moved')) soon(260, 3, function (K) { K.say('DAD', 'It moved! That was mostly me.', 2.2); }); if (o.n >= (K.tough.soft ? 3 : 5)) { o.st = 'float'; o.t = 0; K.splash(o.x + 20, 5, true); K.candles(5, o.x, 70); K.pop(o.x - 26, o.y - 60, 'SHE FLOATS!', 100, '#8ff2e2'); } });
+      if (!o.n && Math.abs(K.cx() - o.x) < 130 && ++o.hint % 500 === 200) K.toast('Throw the carrots <b>to the pigs</b>: one carrot, one pull', 3000);
     },
     back: function (o, K) {
       if (o.st !== 'go') return; var g = K.ctx, rb = (o.x + 60 - o.xr) / (o.xl - o.xr); if (rb > 0 && rb < 1.5) { var mid = K.X((o.xr + o.xl) / 2), al = Math.sin(Math.min(1, rb / 1.5) * 3.14); g.save(); g.lineWidth = 5; ['#ff7a8a', '#ffb45a', '#ffe56a', '#7ae08a', '#6ac0ff', '#b89aff'].forEach(function (c, n) { g.globalAlpha = al * 0.5; g.strokeStyle = c; g.beginPath(); g.ellipse(mid, 136, 196 - n * 5, 172 - n * 5, 0, Math.PI, Math.PI * (1 + Math.min(1, rb * 1.4))); g.stroke(); }); g.restore(); }   /* (all that spray, and the sun behind them) */
