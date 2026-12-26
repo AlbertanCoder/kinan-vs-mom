@@ -531,7 +531,7 @@ function go(dir){if(!mounted||busy)return;stay();if(window.KINAN3D&&KINAN3D.acti
   if(ni>=w.stops.length){
     if(!worldDone(w)){hint(w.shut||'BEAT THE CASTLE TO OPEN THE WAY ON');return;}
     if(w.end&&!W[wi+1]){hint(w.end);return;}
-    const g=gateAhead();if(g&&!g.peek){banner={t:0,txt:'WORLD '+g.n+' COMING SOON!',sub:g.n===12?'Saskatoon in 3D! Its levels are on the way.':'Glitchy is waiting there. Its levels are on the way!',ok:false,soon:true,dur:2600};return;}   /* World 12: Glitchy is on the team by then */
+    const g=gateAhead();if(g&&!g.peek){banner={t:0,txt:'WORLD '+g.n+' COMING SOON!',sub:'Glitchy is waiting there. Its levels are on the way!',ok:false,soon:true,dur:2600};return;}
     if(canCross(1)){startCross(1);return;}
     /* Season 2 (docs/STORY-BIBLE.md): a world the game marks fly ('JAPAN', 'MEXICO' ...) ends at its airport: the plane takes the family to the next country */
     if(w.fly&&W[wi+1]){banner={t:0,txt:'✈ FLYING TO '+w.fly+'!',sub:'The portal pulled Glitchy there. Hang on, Glitchy!',ok:true,dur:2600,then:()=>goWorld(wi+1,0)};return;}

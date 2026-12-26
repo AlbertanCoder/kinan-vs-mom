@@ -307,7 +307,7 @@ test.describe('C1 · Glitchy escapes after a castle', () => {
     /* every World 1-11 level beaten, the escape and the ending already seen (a save of this build), standing on the 11-castle */
     await page.evaluate((key) => {
       const ids = (window as unknown as Win).KinanLevels.list().filter((id) => Number(id.split('-')[0]) <= 11);
-      localStorage.setItem(key, JSON.stringify({ unlocked: 1, beaten: [], introSeen: true, endingSeen: true, bonus3dMoved: true, escapes: { 10: 1 }, levelsBeaten: Object.fromEntries(ids.map((id) => [id, 1])), unlockedLevels: ['10-secret', '11-secret'], wmap: { w: 11, at: 10 } }));
+      localStorage.setItem(key, JSON.stringify({ unlocked: 1, beaten: [], introSeen: true, endingSeen: true, bonus3dMoved: true, bah12: true, escapes: { 10: 1 }, levelsBeaten: Object.fromEntries(ids.map((id) => [id, 1])), unlockedLevels: ['10-secret', '11-secret'], wmap: { w: 11, at: 10 } }));
     }, CURRENT);
     await page.reload();
     await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);

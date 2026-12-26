@@ -7,7 +7,7 @@ const URL_ = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtoo
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const castles = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${i + 1}-castle`, 1]));
 const saveOf = (worlds: number, wallet: number, more: object = {}) => ({ unlocked: 1, beaten: [], introSeen: true, portraitOk: true, wallet, totalCandles: wallet, owned: [], levelsBeaten: { '1-1': 1, ...castles(worlds) }, beltSeen: Math.min(12, worlds),
-  escapes: Object.fromEntries(Array.from({ length: Math.min(10, worlds) }, (_, i) => [i + 1, 1])), endingSeen: worlds > 10, s2FinalSeen: worlds > 14, wmap: { w: 1, at: 0 }, pets: { ids: ['cat1', 'dog1'], names: {}, equippedCat: 'cat1', equippedDog: 'dog1' }, bonus3dMoved: true, ...more });
+  escapes: Object.fromEntries(Array.from({ length: Math.min(10, worlds) }, (_, i) => [i + 1, 1])), endingSeen: worlds > 10, s2FinalSeen: worlds > 14, wmap: { w: 1, at: 0 }, pets: { ids: ['cat1', 'dog1'], names: {}, equippedCat: 'cat1', equippedDog: 'dog1' }, bonus3dMoved: true, bah12: true, ...more });
 async function boot(page: Page, save: object, size = { width: 844, height: 390 }): Promise<string[]> {
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize(size);

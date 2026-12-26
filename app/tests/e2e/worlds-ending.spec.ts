@@ -22,7 +22,7 @@ async function boot(page: Page, extra: Record<string, unknown> = {}): Promise<st
     const beaten: Record<string, number> = {}, escapes: Record<string, number> = {};
     for (let w = 1; w <= 15; w++) { for (const s of ['1', '2', '3', '4', '5', '6', '7', '8', 'fort', 'castle']) beaten[`${w}-${s}`] = 1; if (w <= 10) escapes[w] = 1; }
     delete beaten['15-castle'];
-    localStorage.setItem('kinan-remaster-v1', JSON.stringify(Object.assign({ introSeen: true, bonus3dMoved: true, levelsBeaten: beaten, escapes, beltSeen: 11, blackBelt: true, endingSeen: true, worldsName: true, glitchyTeam: true, wmap: { w: 15, at: 0 } }, x)));
+    localStorage.setItem('kinan-remaster-v1', JSON.stringify(Object.assign({ introSeen: true, bonus3dMoved: true, bah12: true, levelsBeaten: beaten, escapes, beltSeen: 11, blackBelt: true, endingSeen: true, worldsName: true, glitchyTeam: true, wmap: { w: 15, at: 0 } }, x)));
     sessionStorage.setItem('kv-seeded', '1');
   }, extra);
   await page.goto(DEV_URL);
@@ -32,13 +32,14 @@ async function boot(page: Page, extra: Record<string, unknown> = {}): Promise<st
 
 /* everybody he made friends with, world by world */
 const FRIENDS: Record<string, string[]> = {
+  'THE BAHAMAS': ['Zoe', 'Captain Ruth', 'Desmond', 'Mr. Sam', 'Warden Grace', 'Dr. Nia', 'the Old Octopus'],
   JAPAN: ['the Snow Monkey', 'the Samurai Armour', 'the Kitsune', 'the Sushi Robot'],
   MEXICO: ['the Giant Axolotl', 'the Lava Iguana', 'the Road Runner', 'the Boat Band'],
   FRANCE: ['the Pigeon King', 'the Stone Gargoyle', 'the Mountain Goat', 'the Bookseller']
 };
 
 test.describe('the finale after World 15', () => {
-  test('the party, the way home, the photograph, and only then the credits: 60 to 90 seconds; "Worlds 16-22" is one small line at the very end, not the reward', async ({ page }) => {
+  test('the party, the way home, the photograph, and only then the credits: 60 to 90 seconds; "Worlds 16-20" is one small line at the very end, not the reward', async ({ page }) => {
     const errors = await boot(page);
     const e = await page.evaluate(() => (window as unknown as Win).__k11.ending());
     const names = e.finalBeats.map((b) => b[0]);

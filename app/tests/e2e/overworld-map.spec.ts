@@ -250,7 +250,7 @@ test.describe('the overworld map between levels', () => {
     await page.addInitScript(({ key, ids }) => {
       if (sessionStorage.getItem('ow-soon-seeded')) return;
       sessionStorage.setItem('ow-soon-seeded', '1');
-      localStorage.setItem(key, JSON.stringify({ unlocked: 1, beaten: [], introSeen: true, beltSeen: 11, blackBelt: true, endingSeen: true, bonus3dMoved: true,
+      localStorage.setItem(key, JSON.stringify({ unlocked: 1, beaten: [], introSeen: true, beltSeen: 11, blackBelt: true, endingSeen: true, bonus3dMoved: true, bah12: true,
         escapes: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1 }, levelsBeaten: Object.fromEntries(ids.map((id) => [id, 1])), wmap: { w: 11, at: 11, b: 0 } }));
     }, { key: CURRENT, ids: plan.ids });
     await page.reload();

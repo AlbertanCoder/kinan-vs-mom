@@ -96,12 +96,12 @@ test.describe('World 12 sneak peek · the live 3D page', () => {
 });
 
 test.describe('World 12 sneak peek · the game', () => {
-  test('the title counts 14 worlds (Season 2; the 2D World 12 is away) and the Memory gallery button stays hidden', async ({ page }) => {
+  test('the title counts 15 worlds (Season 2 and the Bahamas) and the Memory gallery button stays hidden', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto(BASE);
     await page.waitForFunction(() => !!(window as unknown as Win).KinanLevels?.ready);
     expect(await page.evaluate(() => (window as unknown as Win).__k11), 'the live page has no developer hooks').toBeUndefined();
-    await expect(page.locator('#saveNote')).toContainText('14 worlds');
+    await expect(page.locator('#saveNote')).toContainText('15 worlds');
     await page.locator('#titleMenuBtn').click();
     await expect(page.locator('#menu')).toBeVisible();
     await expect(page.locator('#galleryBtn')).toBeHidden();
@@ -118,7 +118,7 @@ test.describe('World 12 sneak peek · the game', () => {
     await page.evaluate((key) => {
       const ids = (window as unknown as Win).KinanLevels.list().filter((id) => Number(id.split('-')[0]) <= 11);
       localStorage.setItem(key, JSON.stringify({ unlocked: 1, beaten: [], introSeen: true, beltSeen: 12, endingSeen: true, glitchyTeam: true, worldsName: true, wallet: 5, totalCandles: 5,
-        escapes: { 10: 1 }, unlockedLevels: ['10-secret', '11-secret'], levelsBeaten: Object.fromEntries(ids.map((id) => [id, 1])), bonus3dMoved: true, wmap: { w: 11, at: 11, b: 0 } }));
+        escapes: { 10: 1 }, unlockedLevels: ['10-secret', '11-secret'], levelsBeaten: Object.fromEntries(ids.map((id) => [id, 1])), bonus3dMoved: true, bah12: true, wmap: { w: 11, at: 11, b: 0 } }));
     }, CURRENT);
     await page.reload();
     await page.waitForFunction(() => !!(window as unknown as Win).KinanLevels?.ready);

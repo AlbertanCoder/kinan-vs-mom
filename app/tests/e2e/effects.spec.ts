@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
    is too old for the game is told so instead of getting a game that ignores his fingers. */
 const URL0 = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html`, BASE = URL0 + '?devtools=1';
 const KEY = 'kinan-remaster-v1';
-const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 0, totalCandles: 0, beltSeen: 0, bonus3dMoved: true, pets: { ids: [] } };
+const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 0, totalCandles: 0, beltSeen: 0, bonus3dMoved: true, bah12: true, pets: { ids: [] } };
 type Fx = { state: () => { pick: string; lv: string; cap: number; up: boolean; hi: { on: boolean } | null }; judge: (l: number[][], idle: number) => string; idle: (ms: number) => void; feed: (dt: number, work: number, n: number) => void; between: () => void; set: (p: string) => Promise<unknown>; frame: (n: number) => number };
 type Win = Window & { __k11: { fx: Fx; freeze: (b: boolean) => void; step: (n: number, h: object) => void; playLevel: (id: string) => void; storyStop: () => void; where: () => { x: number; y: number }; foes: () => { x: number; y: number }[] }; KinanLevels: { ready: boolean } };
 let errors: string[] = [];
