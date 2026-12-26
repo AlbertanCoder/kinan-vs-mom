@@ -103,6 +103,8 @@ const FIGHT = `(src, id) => {
     wState = b.state;
   }
   for (let n = 0; n < 2500 && !k.levelInfo().cleared; n++) k.arenaBot(1);
+  /* 2026-12-25: the gate opens at once after the win and the talk goes on, at the goal too: let it be said to the end */
+  for (let n = 0; n < 15000; n++) { const q = k.arenaInfo(); if (!q || !(q.line || q.lineQ.length || (q.w10 && q.w10.end && !q.w10.end.ready))) break; k.step(1, { left: false, right: false, jump: false }); }
   return { a: k.arenaInfo(), frames, windup, bang, belt, rests, phasesSeen, froms, tells, cleared: k.levelInfo().cleared };
 }`;
 
@@ -167,6 +169,7 @@ test.describe('World 11 · the guardians, the Core Guardian and Glitchy\'s Last 
         k.godMode();
         let a = k.arenaInfo()!;
         for (let n = 0; n < 3000 && a.state !== 'fight'; n++) { if (a.beltWait) k.cutSkip(); a = k.arenaBot(1); }
+        for (let n = 0; n < 2400 && k.arenaInfo()!.boss.state === 'intro'; n++) k.step(1, { left: false, right: false, jump: false });   /* (2026-12-25: he waits till the opening words are over, and a KICK there is 'next') */
         const hitsNow = (): number => k.arenaInfo()!.log.filter((e) => e.ev === 'hit').length;
         let kicks = 0;
         const kickOnce = (): void => {
@@ -295,6 +298,7 @@ test.describe("World 11 · Glitchy's Last Stand", () => {
         k.step(1);
       }
       k.step(40);
+      for (let n = 0; n < 500 && !k.arenaInfo().subtitle; n++) k.step(1);   /* (2026-12-25: the tip comes when 'Back to the checkpoint' has been read, one box at a time) */
       return k.arenaInfo();
     }`;
     await page.evaluate((src) => { (0, eval)(src)('11-castle'); }, TO_ARENA);
@@ -409,7 +413,7 @@ const BEAT_HERE = `() => {
   let a = k.arenaInfo();
   for (let f = 0; f < 40000 && a.state !== 'open'; f++) { if (a.beltWait) k.cutSkip(); a = k.arenaBot(1); }
   for (let m = 0; m < 2500 && !k.levelInfo().cleared; m++) k.arenaBot(1);
-  for (let m = 0; m < 1500 && !k.levelInfo().returned; m++) k.step(1, { right: true });
+  for (let m = 0; m < 6000 && !k.levelInfo().returned; m++) k.step(1, { right: true });   /* (2026-12-25: the last words are said at the goal) */
   return { level: k.levelInfo(), state: a.state, join: a.log.some((e) => e.ev === 'join'), hug: a.log.filter((e) => e.ev === 'hit').pop() };
 }`;
 
@@ -464,7 +468,7 @@ test.describe('World 11 · on the map, and the ending', () => {
     expect(s0.stops[10]).toMatchObject({ id: '11-castle', kind: 'boss', built: true, state: 'open' });
     await page.evaluate(() => (window as unknown as { __k11: MapDev }).__k11.cutSpeed(12));
     await page.locator('#owPlay').click();
-    await expect.poll(() => page.evaluate(() => (window as unknown as Win).__k11.levelInfo().id)).toBe('11-castle');
+    await expect.poll(() => page.evaluate(() => (window as unknown as Win).__k11.levelInfo().id), { timeout: 20_000 }).toBe('11-castle');   /* (loading only: a busy machine needs more than 5 s) */
     expect((await dev(page).ending()).name, 'not before the castle is won').toBe('Kinan vs. Mom');
     const r = await page.evaluate(`(${BEAT_HERE})()`) as { level: { cleared: boolean; returned: boolean }; state: string; join: boolean; hug: LogEv };
     expect(r.state).toBe('open');

@@ -124,7 +124,8 @@ test('turned while it is on, left for the menu, and a level after it: every pict
     await page.evaluate((g) => { const k = (window as unknown as Win).__k11; if (g === 'smash') k.smash.menu(); else k.kart.menu(); }, game);
     await expect(page.locator('#stage')).toBeHidden(); expect(await page.evaluate(() => document.documentElement.classList.contains('fill'))).toBe(false);
     const cv = await page.evaluate(async () => { const k = (window as unknown as Win).__k11; await k.playLevel('1-1'); await new Promise((q) => setTimeout(q, 400)); const c = document.querySelector('#cv') as HTMLCanvasElement; return [c.width, c.height, k.fit().x, k.fit().y]; });
-    expect(cv, 'a level after it is laid out as a level').toEqual([520, 240, 0, 0]);
+    expect(cv.slice(2), 'a level after it is laid out as a level').toEqual([0, 0]);
+    expect(cv[1], 'as high as a level is, or a little more where the buttons lie on the picture').toBeGreaterThanOrEqual(240); expect(cv[1]).toBeLessThanOrEqual(276); expect(Math.abs(cv[0] - cv[1] * 932 / 430)).toBeLessThanOrEqual(2);
   }
 });
 

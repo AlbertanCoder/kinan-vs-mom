@@ -179,6 +179,8 @@ const FIGHT = `(src, id) => {
     if (b.state === 'tired' || b.state === 'dizzy') { tc.open++; if (a.tell === 'STOMP') tc.stomp++; }
   }
   for (let n = 0; n < 300 && !k.levelInfo().cleared; n++) k.arenaBot(1);
+  /* 2026-12-25: the gate opens at once after the win and the talk goes on, at the goal too: let it be said to the end */
+  for (let n = 0; n < 15000; n++) { const q = k.arenaInfo(); if (!q || !(q.line || q.lineQ.length || (q.w10 && q.w10.end && !q.w10.end.ready))) break; k.step(1, { left: false, right: false, jump: false }); }
   return { a: k.arenaInfo(), frames, hitsTaken, tellChecks: tc, cleared: k.levelInfo().cleared, builtAt2 };
 }`;
 
@@ -237,11 +239,12 @@ test.describe('B2 · every World 3-5 boss is beaten by a fair scripted run, and 
       for (let p = 2; p <= lv.phases; p++) expect(mean(tells.get(p)!), `phase ${p} tells shorter than phase ${p - 1}`).toBeLessThan(mean(tells.get(p - 1)!));
       /* smarter, behaviour: each phase brings an attack the phase before it did not have */
       const atkSet = (p: number) => new Set(evs('attack').filter((e) => e.phase === p).map((e) => e.atk));
-      for (let p = 2; p <= lv.phases; p++) expect([...atkSet(p)].some((x) => !atkSet(p - 1).has(x)), `phase ${p} has a new attack`).toBe(true);
+      /* (2026-12-25: a castle's rounds differ in what has to be done, castles-w1-7.spec.ts; its third may bring no new attack) */
+      for (let p = 2; p <= (lv.id.endsWith('-castle') ? 2 : lv.phases); p++) expect([...atkSet(p)].some((x) => !atkSet(p - 1).has(x)), `phase ${p} has a new attack`).toBe(true);
       /* phase 2 feints (and the real attack starts with a STOMP); phase 1 never does */
       expect(evs('feint').filter((e) => e.phase === 1)).toEqual([]);
       expect(evs('feint').filter((e) => e.phase >= 2).length).toBeGreaterThan(0);
-      for (const f of evs('feint')) expect(log[log.indexOf(f) + 1].ev).toBe('stomp');
+      for (const f of evs('feint')) expect(log.slice(log.indexOf(f) + 1).find((e) => ['stomp', 'windup', 'attack', 'mount', 'hit'].includes(e.ev))?.ev).toMatch(lv.kind === 'bronco' ? /^(stomp|mount)$/ : /^stomp$/);   /* (a castle's own happenings may lie between; Kinan may land on Bronco's back in the middle of a fake) */
       /* the befriend moment: the boss's kind words were played */
       expect(a.voiceLog.length).toBeGreaterThan(1);
       const kinds = await page.evaluate(() => (window as unknown as Win).__k11.arenaKinds());
@@ -249,15 +252,9 @@ test.describe('B2 · every World 3-5 boss is beaten by a fair scripted run, and 
       for (const id of K.lines.defeat) expect(a.voiceLog, `${lv.kind} said ${id}`).toContain(id);
       /* the boss's own new move, by kind */
       if (lv.kind === 'bronco') {
-        /* real strategy: every pat window came after Kinan grabbed the music in that pattern */
-        let got = false;
-        for (const e of log) {
-          if (e.ev === 'music') got = true;
-          if (e.ev === 'tired' || e.ev === 'dizzy') { expect(got, 'Bronco settles only after the music').toBe(true); got = false; }
-          if (e.ev === 'hit' || e.ev === 'start') got = false;
-        }
-        expect(evs('windup').some((e) => e.atk === 'charge2' && e.turn && e.phase >= 2), 'phase 2: the charge turns at the gate with a fresh "!"').toBe(true);
-        expect(evs('note').some((e) => e.phase === 1 && !e.high) && evs('note').some((e) => e.phase >= 2 && e.high), 'the music floats higher from phase 2').toBe(true);
+        /* (2026-12-25) he is calmed by the ride: every round ends on his back, after a fright that has to be dodged first */
+        for (const h of hits) { const before = log.slice(0, log.indexOf(h)); expect(before.some((e) => e.ev === 'mount' && e.phase === h.phase), 'the song is over on his back').toBe(true); expect(before.find((e) => (e.ev === 'attack' || e.ev === 'mount') && e.phase === h.phase)!.ev, 'a round begins with a fright').toBe('attack'); }
+        expect(evs('bale').every((e) => e.phase === 3) && evs('bale').length > 0, 'the hay bales come in the last round').toBe(true);
         expect(a.pat).toBe('PAT');
       }
       if (lv.kind === 'chenoa') {
@@ -267,15 +264,16 @@ test.describe('B2 · every World 3-5 boss is beaten by a fair scripted run, and 
       }
       if (lv.kind === 'conductor') expect(evs('attack').some((e) => e.atk === 'wave' && e.phase === 2), 'phase 2: the whistle shockwave').toBe(true);
       if (lv.kind === 'foreman') {
-        expect(evs('attack').some((e) => e.atk === 'blow' && e.phase === 2), 'phase 2: the megaphone').toBe(true);
-        expect(evs('attack').some((e) => e.atk === 'toss' && e.phase === 3), 'phase 3: the hard hats').toBe(true);
+        expect(evs('attack').some((e) => e.atk === 'stop' && e.phase === 1), 'red light, green light from the start (2026-12-25)').toBe(true);
+        expect(evs('attack').some((e) => e.atk === 'roll' && e.phase === 2), 'phase 2: the pipes').toBe(true);
+        expect(evs('attack').some((e) => e.atk === 'blow' && e.phase === 3), 'phase 3: the megaphone').toBe(true);
       }
       if (lv.kind === 'moose') expect(a.pat, 'calm him: a pat, not a stomp').toBe('PAT');
       expect(errors).toEqual([]);
     });
   }
 
-  test('Bronco stays spooked without the music: no pat window until Kinan grabs it, then he settles', async ({ page }) => {
+  test('Bronco stays spooked without his song: nobody on his back, and he never settles down by himself (the ride itself: castles-w1-7.spec.ts)', async ({ page }) => {
     test.setTimeout(120_000);
     const errors = watchErrors(page);
     await boot(page);
@@ -285,32 +283,11 @@ test.describe('B2 · every World 3-5 boss is beaten by a fair scripted run, and 
       let a = k.arenaInfo()!;
       for (let n = 0; n < 400 && a.state === 'wait'; n++) a = k.arenaBot(1);
       k.godMode();
-      /* keep Kinan away from the music for two whole patterns: on the far side from it, and before it floats in,
-         on Bronco's side (it always floats in on the side away from him) */
-      const lo = (a.gateL + 1) * 16 + 4, hi = a.gateR * 16 - 20, mid = (lo + hi) / 2;
-      let notes = 0;
-      for (let n = 0; n < 1600; n++) {
-        a = k.arenaInfo()!;
-        if (a.note) notes++;
-        const x = a.note ? (a.note.x < mid ? hi : lo) : (a.boss.x + a.boss.w / 2 < mid ? lo : hi);
-        if (Math.abs(a.px - x) > 4) k.place(x, a.floorY - 18);
-        k.step(1, { left: false, right: false, jump: false });
-      }
-      const spooked = a.log.filter((e) => e.ev === 'spooked').length, tired = a.log.filter((e) => e.ev === 'tired' || e.ev === 'dizzy').length;
-      /* now grab it: stand on the music */
-      a = k.arenaInfo()!;
-      for (let n = 0; n < 300 && a.note; n++) { k.place(a.note.x - 5, a.note.y - 6); k.step(1, {}); a = k.arenaInfo()!; }
-      const gotIt = a.noteGot;
-      let settled = false;
-      for (let n = 0; n < 900 && !settled; n++) { k.place(a.gateL * 16 + 40, a.floorY - 18); k.step(1, {}); a = k.arenaInfo()!; settled = a.boss.state === 'tired'; }
-      return { notes, spooked, tired, gotIt, settled, tell: a.tell };
+      for (let n = 0, all = 0; n < 1600 && all < 5000; all++) { a = k.arenaInfo()!; if (a.boss.state !== 'intro') n++; /* (he begins when the opening words are over) */ k.place((a.gateL + 1) * 16 + 4, a.floorY - 18); k.step(1, { left: false, right: false, jump: false }); }
+      return { attacks: a.log.filter((e) => e.ev === 'attack').length, mounts: a.log.filter((e) => e.ev === 'mount').length, phase: a.boss.phase, hp: a.boss.hp, state: a.state };
     }, TO_ARENA);
-    expect(r.notes).toBeGreaterThan(0);
-    expect(r.spooked).toBeGreaterThanOrEqual(1);
-    expect(r.tired).toBe(0);
-    expect(r.gotIt).toBe(true);
-    expect(r.settled).toBe(true);
-    expect(r.tell).toBe('STOMP');
+    expect(r.attacks).toBeGreaterThan(5);
+    expect(r).toMatchObject({ mounts: 0, phase: 1, hp: 3, state: 'fight' });
     expect(errors).toEqual([]);
   });
 
@@ -354,13 +331,15 @@ const LOSE = `(id) => {
   const k = window.__k11;
   let a = k.arenaInfo(), n = 0;
   for (; n < 400 && a.state === 'wait'; n++) a = k.arenaBot(1);
-  for (n = 0; n < 400 && !(a.boss.state === 'pace' || a.boss.state === 'windup'); n++) a = k.arenaBot(1);
+  for (n = 0; n < 2400 && !(a.boss.state === 'pace' || a.boss.state === 'windup'); n++) a = k.arenaBot(1);
   const d0 = a.deaths;
   k.arenaSetHp(1);
   for (n = 0; n < 900 && k.arenaInfo().deaths === d0; n++) {
     const b = k.arenaInfo();
     const toward = b.boss.x + b.boss.w / 2 > b.px + 5;
-    k.step(1, { right: toward, left: !toward });
+    /* (2026-12-25: a touch costs nothing in a castle, and who stands still is safe in some: there something of his is dropped on Kinan) */
+    if (/castle/.test(id)) { if (n % 30 === 0 && b.state === 'fight') { const w = k.petWorld(); w.L.arena.calm = 0; w.P.inv = 0; w.L.arena.shots.push({ kind: 'cone', x: w.P.x - 2, y: w.P.y, w: 14, h: 14, vx: 0, vy: 0, g: 0, tx: null }); } k.step(1, {}); }
+    else k.step(1, { right: toward, left: !toward });
   }
   k.step(1, { right: false, left: false });
   return k.arenaInfo();

@@ -95,14 +95,14 @@ describe('level files (M4b)', () => {
     const s = sandbox();
     s.run('w01/l05.js');
     const d = s.K.get('1-5')!;
-    expect(d).toMatchObject({ world: 1, slot: 5, name: 'THE FRONT YARD', cols: 162, theme: 5 });
-    expect(d.heights).toHaveLength(162);
+    expect(d).toMatchObject({ world: 1, slot: 5, name: 'THE FRONT YARD', cols: 316, theme: 5 });
+    expect(d.heights).toHaveLength(316);
     expect(d.secrets!.map((x) => x.kind)).toEqual(['visible', 'hidden', 'skill']);
     expect(d.goldenCandle).toEqual({ col: 38, row: 9 });
     expect(d.checkpoint).toEqual({ col: 96, row: 11 });
-    expect(d.goal).toEqual({ col: 160, row: 11 });
-    expect(d.foes).toHaveLength(10);
-    expect(d.candles).toHaveLength(29);
+    expect(d.goal).toEqual({ col: 314, row: 11 });
+    expect(d.foes).toHaveLength(19);
+    expect(d.candles).toHaveLength(101);
   });
 });
 
@@ -166,6 +166,16 @@ describe('the lint holds the design rules (docs/LEVEL-AUTHORING.md §5)', () => 
   it('gaps per act: 3 / 4 / 5 tiles', () => {
     const d = base(); d.heights.splice(14, 4, null, null, null, null);
     expect(lint(d).join()).toMatch(/act 1 allows 3/);
+  });
+  it('a level\'s one real test (2026-12-25): a wider pit is allowed inside `trial` only, only with something that carries him over, and only right behind a flag', () => {
+    const wide = (more: object): Def => { const d = base(); for (let c = 14; c < 24; c++) d.heights[c] = null; return { ...d, ...more } as Def; };
+    const ride = { rides: [['drift', 18, 12, 3, 3, 240, 0, 'wood']] }, trial = { from: 12, to: 25 }, flags = [[8, 11]];
+    expect(lint(wide({})).join()).toMatch(/pit at cols 14-23 is 10 wide/);
+    expect(lint(wide({ flags, trial })).join(), 'nothing carries him').toMatch(/pit at cols 14-23 is 10 wide/);
+    expect(lint(wide({ flags, ...ride })).join(), 'a ride, but no test').toMatch(/pit at cols 14-23 is 10 wide/);
+    expect(lint(wide({ flags, trial, ...ride })).join()).not.toMatch(/wide/);
+    expect(sandbox().K.validate(wide({ trial, ...ride })).join()).toMatch(/needs a checkpoint flag/);
+    expect(sandbox().K.validate(wide({ flags, trial: { from: 20, to: 12 }, ...ride })).join()).toMatch(/trial must be/);
   });
   it('every screen has a toy', () => {
     const d = base();
@@ -234,4 +244,30 @@ describe('the Christmas levels (levels/xmas/)', () => {
       for (const a of d.areas!) for (const foe of a.foes || []) expect(html, `${id}: ${foe[2]}`).toMatch(new RegExp(`^  ${foe[2]}: ?\\{ ?beh:`, 'm'));
     }
   });
+});
+
+/* `play` (2026-12-25): things to touch in the longer levels of Worlds 2 and 3 */
+describe('things to touch (play)', () => {
+  const base = () => { const { ctx, K, run } = sandbox(); run('w02/l06.js'); void ctx; return { K, def: JSON.parse(JSON.stringify(K.get('2-6'))) as Def }; };
+  it('a good list passes, a box outside the level, a wrong word for `how` or no sound is a problem', () => {
+    const { K, def } = base(), at = [[60, 7, 61, 9]]; expect(K.validate({ ...def, play: [{ at, tone: 'ding', say: 'A' }] })).toEqual([]);
+    for (const bad of [{ at }, { at: [], tone: 'ding' }, { at: [[60, 7, 61]], tone: 'ding' }, { at: [[61, 7, 60, 9]], tone: 'ding' }, { at: [[60, 7, 9999, 9]], tone: 'ding' }, { at, tone: 'ding', how: 'fly' }]) expect(K.validate({ ...def, play: [bad] }).join(' '), JSON.stringify(bad)).toContain('play');
+    expect(K.validate({ ...def, play: 'ding' }).join(' ')).toContain('play');
+  });
+  it('a toy, [kind, col, row], stands beside the boxes; outside the level it is a problem', () => {
+    const { K, def } = base(); expect(K.validate({ ...def, play: [['hopscotch', 60, 11]] })).toEqual([]);
+    for (const bad of [['hopscotch', 9999, 11], [60, 11, 11], ['hopscotch', 60, 11, 3]]) expect(K.validate({ ...def, play: [bad] }).join(' '), JSON.stringify(bad)).toContain('play');
+  });
+  it('every sound a level asks for is one the game has (or notes), and there is a word for each box', () => {
+    const { K, run } = sandbox(), html = readFileSync(join(ROOT, 'index.html'), 'utf8'), names = [...html.slice(html.indexOf('const PLAY_SOUND = {'), html.indexOf('function playSet(')).matchAll(/^ {2}(\w+): \(\) =>/gm)].map((m) => m[1]); expect(names.length).toBeGreaterThan(10);
+    let n = 0; for (const f of filesOnDisk().filter((q) => /^w0[23]/.test(q))) run(f);
+    for (const id of K.list()) for (const q of ((K.get(id) as Def).play || []) as { at: Cell[]; tone: string; say?: string | string[] }[]) { if (Array.isArray(q)) continue; /* a toy: ['kind', col, row], checked above */ n++; expect(names.includes(q.tone) || /^[a-gA-G]+$/.test(q.tone), `${id}: ${q.tone}`).toBe(true); if (Array.isArray(q.say)) expect(q.say.length, id).toBe(q.at.length); }
+    expect(n).toBeGreaterThan(10);
+  });
+});
+
+/* 2026-12-26: 2-1's bus on a hook and 8-2's harbour crane were both called 'crane': the first one's picture was drawn for the second, and 8-2 stopped with an error */
+it('a moving thing with a picture of its own (RIDE_OWN) never has the name of one that everybody may use (RIDE_LOOK)', () => {
+  const html = readFileSync(join(ROOT, 'index.html'), 'utf8'), own = [...html.matchAll(/^RIDE_OWN\.(\w+) = /gm)].map((m) => m[1]), i = html.indexOf('const RIDE_LOOK = {'), all = [...html.slice(i, html.indexOf('};', i)).matchAll(/(\w+): \[/g)].map((m) => m[1]);
+  expect(own.length).toBeGreaterThan(6); expect(all).toContain('crane'); expect(own.filter((n) => all.includes(n))).toEqual([]); expect(new Set(own).size).toBe(own.length);
 });

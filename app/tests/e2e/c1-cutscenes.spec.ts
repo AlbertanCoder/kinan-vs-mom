@@ -67,7 +67,7 @@ const BEAT_CASTLE = `() => {
   let a = k.arenaInfo();
   for (let f = 0; f < 15000 && a.state !== 'open'; f++) a = k.arenaBot(1);
   for (let n = 0; n < 400 && !k.levelInfo().cleared; n++) k.arenaBot(1);
-  for (let n = 0; n < 1500 && !k.levelInfo().returned; n++) k.step(1, { right: true });
+  for (let n = 0; n < 6000 && !k.levelInfo().returned; n++) k.step(1, { right: true });
   return k.levelInfo();
 }`;
 

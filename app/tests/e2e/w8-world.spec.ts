@@ -126,6 +126,8 @@ const FIGHT = `(src, id) => {
     if (a.capHeld) tc.held++;
   }
   for (let n = 0; n < 1500 && !k.levelInfo().cleared; n++) k.arenaBot(1);
+  /* 2026-12-25: the gate opens at once after the win and the talk goes on, at the goal too: let it be said to the end */
+  for (let n = 0; n < 15000; n++) { const q = k.arenaInfo(); if (!q || !(q.line || q.lineQ.length || (q.w10 && q.w10.end && !q.w10.end.ready))) break; k.step(1, { left: false, right: false, jump: false }); }
   return { a: k.arenaInfo(), frames, hitsTaken, tc, cleared: k.levelInfo().cleared, capsAtHit, flatOpen, inkPhases, inkMax };
 }`;
 
@@ -134,7 +136,7 @@ const LOSE = `(id) => {
   const k = window.__k11;
   let a = k.arenaInfo(), n = 0;
   for (; n < 400 && a.state === 'wait'; n++) a = k.arenaBot(1);
-  for (n = 0; n < 400 && !(a.boss.state === 'pace' || a.boss.state === 'windup'); n++) a = k.arenaBot(1);
+  for (n = 0; n < 2400 && !(a.boss.state === 'pace' || a.boss.state === 'windup'); n++) a = k.arenaBot(1);
   const d0 = a.deaths;
   k.arenaSetHp(1);
   for (n = 0; n < 3000 && k.arenaInfo().deaths === d0; n++) {
@@ -432,6 +434,7 @@ test.describe('World 8 · the kick never hurts either boss', () => {
         k.godMode();
         let a = k.arenaInfo()!;
         for (let n = 0; n < 3000 && a.state !== 'fight'; n++) a = k.arenaBot(1);
+        for (let n = 0; n < 2400 && k.arenaInfo()!.boss.state === 'intro'; n++) k.step(1, { left: false, right: false, jump: false });   /* (2026-12-25: he waits till the opening words are over, and a KICK there is 'next') */
         const hp0 = a.boss.hp;
         const hitsNow = (): number => k.arenaInfo()!.log.filter((e) => e.ev === 'hit').length;
         const states = new Set<string>();
@@ -527,7 +530,7 @@ const BEAT_HERE = `() => {
   let a = k.arenaInfo();
   for (let f = 0; f < 20000 && a.state !== 'open'; f++) a = k.arenaBot(1);
   for (let m = 0; m < 1500 && !k.levelInfo().cleared; m++) k.arenaBot(1);
-  for (let m = 0; m < 1500 && !k.levelInfo().returned; m++) k.step(1, { right: true });
+  for (let m = 0; m < 6000 && !k.levelInfo().returned; m++) k.step(1, { right: true });   /* (2026-12-25: the last words are said at the goal) */
   return { level: k.levelInfo(), deaths: a.deaths, state: a.state };
 }`;
 

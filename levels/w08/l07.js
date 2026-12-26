@@ -27,7 +27,7 @@
      climb the three bike racks; the old shop sign over the top one
      glints (GOLDEN CANDLE, 124,5; only reachable from the top rack;
      two candles point up) · skill = THE ROOFTOP PATIO (S8): bounce off
-     an awning and steer onto the patio rail (hat, 214,2).
+     an awning and steer onto the patio rail (hat, 185,2).
    Board (taekwondo, a bonus spot): the bakery cubby on a ledge (S10):
      hop onto the ledge from the right and KICK the board: 2 candles
      inside. Never on the main path.
@@ -42,6 +42,12 @@
    ENGINE REQUESTS: striped-awning skins over the springs (they are
      trampolines today) · bike-rack skins for the rack blocks · a
      garden-car skin (an old car covered in plants).
+   THE TEST (2026-12-25): THE FRUIT SCALE (S9, 219-236): the market's big
+     scale hangs over a 13-wide gap, and the crates behind it are too
+     high to jump. The pan he stands on sinks, the other one rises: wait
+     on the near pan till the far one is high (not too high!), hop over
+     and jump on the crates before it sinks. A flag right before it
+     (c215), a heart up on the crates.
    ============================================================ */
 KinanLevels.register({
   id: '8-7', world: 8, slot: 9, kind: 'level',
@@ -62,12 +68,12 @@ KinanLevels.register({
     192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
     /* S6 135-161 the checkpoint, THE TALLER SHOP (awning c146, shop c147-153, seven tiles tall) */
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
-    /* S7 162-188 a 4-wide gap c169-172, a fruit stand (c178-180) */
+    /* S7 162-188 a 4-wide gap c169-172, a fruit stand (c178-180), THE ROOFTOP PATIO (awning c183, rail c184-186 row 3) */
     192,192,192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
-    /* S8 189-215 a 5-wide gap c202-206, THE ROOFTOP PATIO (awning c212, rail c213-215 row 3) */
+    /* S8 189-215 a 5-wide gap c202-206 */
     192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,
-    /* S9 216-242 a 5-wide gap c229-233, THE TALLEST SHOP (awning c237, shop c238-242) */
-    192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,
+    /* S9 216-242 THE FRUIT SCALE (test) over a 13-wide gap c221-233, the crates (c234-236), THE TALLEST SHOP (awning c237, shop c238-242) */
+    192,192,192,192,192,null,null,null,null,null,null,null,null,null,null,null,null,null,192,192,192,192,192,192,192,192,192,
     /* S10 243-269 reward: the bakery cubby (board), the gift row, the way downtown */
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
@@ -83,7 +89,8 @@ KinanLevels.register({
     [147, 5, 153, 11],   /* S6 THE TALLER SHOP (seven tiles) */
     [178, 10, 180, 11],   /* S7 a fruit stand */
     [238, 5, 242, 11],   /* S9 THE TALLEST SHOP */
-    [252, 9, 258, 9], [252, 7, 255, 7], [252, 8, 252, 8]   /* S10 the bakery cubby on a ledge (walk under it); its board door faces right */
+    [252, 9, 258, 9], [252, 7, 255, 7], [252, 8, 252, 8],   /* S10 the bakery cubby on a ledge (walk under it); its board door faces right */
+    [234, 7, 236, 11]   /* S9 THE FRUIT CRATES: five tiles high, behind THE FRUIT SCALE */
   ],
   tiles: {
     gift: [
@@ -96,9 +103,10 @@ KinanLevels.register({
       [141, 8],   /* S6 */
       [165, 8],   /* S7 */
       [195, 8],   /* S8 */
-      [221, 8],   /* S9 */
-      [261, 8, 'heart'], [263, 8], [265, 8, 'cake']   /* S10 the gift row */
-    ],
+        /* S9 */
+      [261, 8, 'heart'], [263, 8], [265, 8, 'cake'],   /* S10 the gift row */
+    [235, 3, 'heart']   /* S9 the prize up on the crates */
+  ],
     brick: [
       [3, 8], [5, 8],   /* S1 */
       [262, 8], [264, 8]   /* S10 */
@@ -107,12 +115,12 @@ KinanLevels.register({
       [14, 11],   /* S1 the first springy awning */
       [92, 11],   /* S4 the awning of THE TALL SHOP */
       [146, 11],   /* S6 the awning of THE TALLER SHOP */
-      [212, 11],   /* S8 THE ROOFTOP PATIO's awning (skill secret) */
+      [183, 11],   /* S7 THE ROOFTOP PATIO's awning (skill secret) */
       [237, 11]   /* S9 the awning of THE TALLEST SHOP */
     ],
     shelf: [
       [60, 5], [61, 5], [62, 5],   /* S3 THE GARDEN CAR'S TRELLIS (visible secret) */
-      [213, 3], [214, 3], [215, 3]   /* S8 THE ROOFTOP PATIO's rail (skill secret) */
+      [184, 3], [185, 3], [186, 3]   /* S7 THE ROOFTOP PATIO's rail (skill secret) */
     ],
     board: [[255, 8]]   /* BONUS: hop onto the cubby ledge from the right and KICK the board: 2 candles inside */
   },
@@ -124,10 +132,11 @@ KinanLevels.register({
     [86, 11, 'biker'], [104, 11, 'raccoon'],   /* S4 */
     [118, 11, 'cart'], [131, 7, 'crow'],   /* S5 */
     [138, 11, 'squirrel'], [157, 11, 'raccoon'],   /* S6 */
-    [171, 7, 'crow'], [175, 11, 'busker'], [184, 11, 'biker'],   /* S7 */
+    [171, 7, 'crow'], [175, 11, 'busker'], [188, 11, 'biker'],   /* S7 */
     [192, 11, 'squirrel'], [204, 7, 'seagull'], [209, 11, 'raccoon'],   /* S8 */
-    [219, 11, 'cart'], [231, 7, 'crow'], [235, 11, 'raccoon'],   /* S9 */
-    [247, 11, 'raccoon']   /* S10 */
+      /* S9 */
+    [247, 11, 'raccoon'],   /* S10 */
+    [217, 11, 'cart'], [227, 4, 'crow']   /* S9 */
   ],
   candles: [
     [2, 10], [6, 10], [8, 9], [9, 9], [10, 9], [12, 11], [14, 9], [15, 8], [16, 8], [17, 8], [18, 8], [20, 10], [22, 10], [24, 11], [26, 11],
@@ -136,19 +145,24 @@ KinanLevels.register({
     [81, 11], [83, 11], [85, 11], [88, 10], [90, 11], [91, 10], [92, 9], [92, 7], [93, 5], [95, 5], [97, 5], [99, 5], [101, 9], [103, 11], [105, 11], [107, 11],
     [108, 11], [110, 10], [112, 10], [113, 9], [114, 8], [115, 8], [116, 9], [117, 10], [119, 11], [120, 10], [121, 11], [122, 9], [123, 11], [124, 8], [124, 7], [128, 11], [130, 11], [132, 11], [134, 11],
     [136, 11], [139, 11], [141, 10], [143, 11], [145, 10], [146, 9], [146, 7], [147, 4], [149, 4], [151, 4], [153, 4], [155, 9], [157, 11], [159, 11], [161, 11],
-    [163, 11], [165, 10], [167, 11], [168, 10], [169, 9], [170, 8], [171, 8], [172, 9], [173, 10], [175, 11], [177, 11], [178, 9], [179, 9], [180, 9], [182, 11], [184, 11], [186, 11], [188, 11],
-    [190, 11], [192, 11], [195, 10], [198, 11], [200, 11], [201, 10], [202, 9], [203, 8], [204, 7], [205, 8], [206, 9], [207, 10], [209, 11], [212, 9], [212, 7], [214, 5],
-    [217, 11], [219, 11], [221, 10], [223, 11], [225, 11], [227, 11], [228, 10], [229, 9], [230, 8], [231, 7], [232, 8], [233, 9], [234, 10], [235, 11], [237, 9], [237, 7], [238, 4], [240, 4], [242, 4],
+    [163, 11], [165, 10], [167, 11], [168, 10], [169, 9], [170, 8], [171, 8], [172, 9], [173, 10], [175, 11], [177, 11], [178, 9], [179, 9], [180, 9], [183, 9], [183, 7], [185, 5], [188, 11],
+    [190, 11], [192, 11], [195, 10], [198, 11], [200, 11], [201, 10], [202, 9], [203, 8], [204, 7], [205, 8], [206, 9], [207, 10], [209, 11], [211, 10], [213, 10], [215, 11],
+    [217, 11], [237, 9], [237, 7], [238, 4], [240, 4], [242, 4],
     [244, 11], [246, 11], [248, 11], [250, 11], [254, 11], [256, 11], [260, 10], [262, 10], [264, 10], [266, 11],
-    [253, 8], [254, 8]   /* inside the cubby, behind the board */
+    [253, 8], [254, 8],   /* inside the cubby, behind the board */
+    [219, 10], [221, 8], [223, 8], [226, 6], [229, 7], [231, 5], [234, 5], [236, 5]   /* S9 THE FRUIT SCALE: up on the crates */
   ],
   secrets: [
     { kind: 'visible', col: 61, row: 4, prize: 'heart+candles' },   /* THE GARDEN CAR'S TRELLIS: onto the car, then jump UP to the trellis */
     { kind: 'hidden', col: 124, row: 5, prize: 'GOLDEN CANDLE', glint240: true },   /* THE VINTAGE SIGN: up the bike racks, the glinting letter */
-    { kind: 'skill', col: 214, row: 2, prize: 'hat' }   /* THE ROOFTOP PATIO: bounce off the awning, steer onto the rail */
+    { kind: 'skill', col: 185, row: 2, prize: 'hat' }   /* THE ROOFTOP PATIO: bounce off the awning, steer onto the rail */
   ],
   goldenCandle: { col: 124, row: 5 },
   checkpoint: { col: 140, row: 11 },
+  flags: [[215, 11]],   /* a flag right before the test */
+  trial: { from: 219, to: 236 },
+  /* THE FRUIT SCALE: the pan he stands on sinks and the other one rises. Let it lift the far pan, hop over, and up on the crates at once */
+  pulleys: [[222, 10, 228, 12, 3, 4, 'scale']],
   spawn: { col: 2, row: 11 },
   goal: { col: 267, row: 11 },   /* the way downtown, to the rooftops */
   talk: [

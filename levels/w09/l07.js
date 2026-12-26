@@ -42,6 +42,10 @@
      and big factory windows, hanging lamps, plants, bean bags.
    ENGINE REQUESTS: a desk skin for the desk shelves; a coffee-machine
      prop on the counter.
+   THE TEST (2026-12-25): THE THREE LIFTS (S9, 223-239): the boardroom
+     is one floor up, over an open lift shaft with three lifts. Each goes
+     a bit higher than the last, each a little later: which one now, and
+     when? A flag before it (c215).
    ============================================================ */
 KinanLevels.register({
   id: '9-7', world: 9, slot: 9, kind: 'level',
@@ -60,7 +64,7 @@ KinanLevels.register({
   skins: [
     ['whiteboard', 112, 3, 113, 9], ['whiteboard', 118, 10, 119, 11], ['whiteboard', 125, 3, 126, 9], ['whiteboard', 131, 10, 132, 11],
     ['whiteboard', 140, 3, 141, 9], ['whiteboard', 153, 10, 154, 11], ['whiteboard', 207, 3, 208, 9], ['whiteboard', 211, 10, 212, 11],
-    ['whiteboard', 235, 3, 236, 9], ['whiteboard', 246, 10, 247, 11],
+    ['whiteboard', 246, 10, 247, 11],
     ['booth', 92, 10, 97, 11], ['booth', 93, 5, 96, 6]   /* the break-room counter and its cabinets */
   ],
   heights: [
@@ -80,8 +84,8 @@ KinanLevels.register({
     192,192,192,192,192,192,null,null,null,192,192,192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,
     /* S8 189-215 a 5 gap c198-202, the giant whiteboards: under (c207-208), over (c211-212) */
     192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,
-    /* S9 216-242 a 5 gap c225-229, under (c235-236) */
-    192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,
+    /* S9 216-242 THE THREE LIFTS (test) in a 14-wide shaft c225-238, up to the mezzanine (row 6, c239-243) and down again */
+    192,192,192,192,192,192,192,192,192,null,null,null,null,null,null,null,null,null,null,null,null,null,null,192,192,192,192,
     /* S10 243-269 THE BOARDROOM: over (c246-247), THE BOARDROOM SHELVES (c250-251 row 6, c254-256 row 2), the goal */
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
@@ -91,8 +95,9 @@ KinanLevels.register({
     [112, 3, 113, 9], [118, 10, 119, 11], [125, 3, 126, 9], [131, 10, 132, 11],   /* S5 THE WHITEBOARD MAZE */
     [140, 3, 141, 9], [153, 10, 154, 11],   /* S6 */
     [207, 3, 208, 9], [211, 10, 212, 11],   /* S8 the giant whiteboards */
-    [235, 3, 236, 9],   /* S9 */
-    [246, 10, 247, 11]   /* S10 the boardroom's standing whiteboard */
+      /* S9 */
+    [246, 10, 247, 11],   /* S10 the boardroom's standing whiteboard */
+    [239, 6, 243, 11]   /* S9 the mezzanine behind THE THREE LIFTS */
   ],
   tiles: {
     gift: [
@@ -106,8 +111,9 @@ KinanLevels.register({
       [175, 4],   /* S7 over the scooter race: only a rider reaches it */
       [193, 8],   /* S8 */
       [220, 8],   /* S9 */
-      [258, 8, 'heart'], [260, 8, 'cake']   /* S10 the gift row */
-    ],
+      [258, 8, 'heart'], [260, 8, 'cake'],   /* S10 the gift row */
+    [241, 2]   /* S9 up on the mezzanine, behind the test */
+  ],
     brick: [
       [5, 8], [7, 8],   /* S1 */
       [66, 5], [68, 5],   /* S3 */
@@ -131,9 +137,11 @@ KinanLevels.register({
     [114, 4, 'plane'], [121, 11, 'robot'], [129, 11, 'roomba'],   /* S5 */
     [139, 11, 'robot'], [157, 11, 'cart'], [159, 5, 'scanner'],   /* S6 */
     [165, 11, 'roomba'], [174, 11, 'robot'], [185, 11, 'roomba'],   /* S7 */
-    [192, 11, 'robot'], [205, 6, 'scanner'], [214, 11, 'roomba'],   /* S8 */
-    [219, 11, 'cart'], [233, 11, 'robot'], [240, 5, 'scanner'],   /* S9 */
-    [252, 11, 'roomba'], [262, 11, 'robot']   /* S10 */
+    [192, 11, 'robot'], [205, 6, 'scanner'],   /* S8 */
+      /* S9 */
+    [252, 11, 'roomba'], [262, 11, 'robot'],   /* S10 */
+    [230, 3, 'scanner'],   /* S9 */
+    [205, 11, 'roomba']   /* S8 (none by the flag: he stands there and looks) */
   ],
   candles: [
     [3, 11], [5, 11], [7, 11], [9, 11], [11, 11], [12, 10], [13, 9], [14, 9], [15, 9], [16, 10], [18, 9], [20, 9], [22, 9], [24, 9], [26, 11],
@@ -147,8 +155,9 @@ KinanLevels.register({
     [162, 11], [164, 11], [166, 11], [167, 10], [168, 9], [170, 9], [171, 10], [173, 11], [176, 11], [177, 10], [178, 9], [181, 9], [182, 10], [184, 11], [187, 11],
     [165, 8], [167, 8], [169, 8], [171, 8], [173, 8], [177, 8], [179, 8], [181, 8], [183, 8], [185, 8],
     [189, 11], [191, 11], [195, 11], [197, 10], [198, 9], [199, 8], [200, 7], [201, 8], [202, 9], [203, 10], [205, 11], [207, 11], [208, 11], [210, 10], [211, 9], [212, 9], [213, 10], [215, 11],
-    [217, 11], [222, 11], [223, 11], [224, 10], [225, 9], [226, 8], [227, 7], [228, 8], [229, 9], [230, 10], [232, 11], [234, 11], [235, 11], [236, 11], [238, 11], [242, 11],
-    [244, 11], [246, 9], [247, 9], [249, 11], [250, 5], [251, 5], [254, 1], [256, 1], [258, 11], [260, 11], [264, 11], [266, 10]
+    [217, 11], 
+    [246, 9], [247, 9], [249, 11], [250, 5], [251, 5], [254, 1], [256, 1], [258, 11], [260, 11], [264, 11], [266, 10],
+    [222, 11], [224, 10], [227, 9], [227, 7], [231, 7], [231, 5], [235, 5], [235, 3], [239, 5], [241, 5], [243, 5], [245, 8]   /* S9 THE THREE LIFTS */
   ],
   secrets: [
     { kind: 'visible', col: 33, row: 5, prize: 'heart+candles' },   /* THE BOOKSHELF: one full jump up from the desks */
@@ -157,6 +166,10 @@ KinanLevels.register({
   ],
   goldenCandle: { col: 95, row: 6 },
   checkpoint: { col: 137, row: 11 },
+  flags: [[215, 11]],   /* a flag before the test */
+  trial: { from: 223, to: 239 },
+  /* THE THREE LIFTS: each goes a little higher than the one before, each a little later: change over where they meet */
+  rides: [['lift', 226, 9, 13, 3, 340, 0, 'elevator'], ['lift', 230, 6, 12, 3, 340, 0.7, 'elevator'], ['lift', 234, 4, 10, 3, 340, 0.4, 'elevator']],
   spawn: { col: 2, row: 11 },
   goal: { col: 266, row: 11 },   /* the boardroom door: out to the conference centre next door */
   talk: [

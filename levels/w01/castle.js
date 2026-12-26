@@ -13,15 +13,15 @@
      heart in a brick shelf, the checkpoint flag right before the gate)
      · the ARENA: Mom's room inspection, 24 tiles of open floor framed
      on one screen.
-   The fight (index.html ARENA_KINDS.mom, 3 phases, one per stomp):
-     1 (dumb)     tosses one sock at where Kinan IS, twice, then sits
-                  down to fold laundry — STOMP!
-     2 (smarter)  two socks; FAKES a throw (the real one starts with a
-                  big STOMP); rolls a laundry pile along the floor (jump
-                  it); two walking socks come in
-     3 (smartest) aims where Kinan is GOING; adds the bedtime slam: she
-                  jumps onto a red ring (marked a second ahead), pillow
-                  puffs roll out both ways
+   The fight (index.html "THE CASTLES OF WORLDS 1 TO 7", XF.socks, 2026-12-25;
+   before that three stomps): MATCH THE SOCKS. What she throws is dodged
+   in the air and picked up from the floor; two of a kind are a pair and
+   go up on the washing line. She herself is never jumped on.
+     1  she tosses two socks of a kind at where Kinan IS
+     2  the twin is hidden in a laundry pile that rolls along the floor:
+        land on it and it is folded; she FAKES a throw (the real one
+        starts with a big STOMP)
+     3  two pairs at once, and she aims where Kinan is GOING
    Every attack has a 0.6 s+ wind-up with a flashing "!". Then the hug:
    "Look at this room. Spotless." · "Come here, birthday boy. I'm proud
    of you." · "Okay. Go get him. But you stay safe, you hear me?" — the

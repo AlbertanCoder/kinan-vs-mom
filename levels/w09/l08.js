@@ -44,6 +44,10 @@
    Look: the Conference Floor (theme 118, World 9's own look): the dark
      hall, big screens, booths, coloured stage lights.
    ENGINE REQUESTS: none.
+   THE TEST (2026-12-25): THE LAST CORRIDOR (S9, 215-227): the first
+     Glitchy goo of the game, two short trenches in the stage floor (the
+     first is soft: no heart lost), each with a firewall over it: wait
+     till it is out, then jump. A flag right before it (c213).
    ============================================================ */
 KinanLevels.register({
   id: '9-8', world: 9, slot: 10, kind: 'level',
@@ -58,7 +62,7 @@ KinanLevels.register({
     [114, 1, 9, 240, 120, 0], [118, 1, 9, 240, 120, 220], [122, 1, 9, 240, 120, 200], [126, 1, 9, 240, 120, 180],   /* F4-F7 THE FIREWALL CORRIDOR: a wave, 20 frames apart */
     [166, 3, 11, 200, 140, 0],   /* F8 before the 4 gap c176-179 (9 tiles of run-up) */
     [195, 1, 9, 240, 120, 0], [199, 1, 9, 240, 120, 225],   /* F9-F10 the keynote stage */
-    [219, 1, 9, 200, 100, 0], [222, 1, 9, 200, 100, 185], [225, 1, 9, 200, 100, 170]   /* F11-F13 the last corridor: quicker */
+    [217, 1, 9, 220, 110, 0], [225, 1, 9, 220, 110, 110]   /* F11-F12 the last corridor: one over each goo trench */
   ],
   skins: [
     ['booth', 45, 10, 47, 11],   /* a demo booth to hop over */
@@ -82,7 +86,7 @@ KinanLevels.register({
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,192,192,
     /* S8 189-215 up onto THE KEYNOTE STAGE: two firewalls (c195, c199), a 5 gap c206-210 */
     192,192,176,160,160,160,160,160,160,160,160,160,160,160,160,160,160,null,null,null,null,null,160,160,160,160,160,
-    /* S9 216-242 THE LAST CORRIDOR (c219, c222, c225), a 5 gap c233-237 */
+    /* S9 216-242 THE LAST CORRIDOR (test: goo c216-218 and c223-226, firewalls c217, c225), a 5 gap c233-237 */
     160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,null,null,null,null,null,160,160,160,160,160,
     /* S10 243-269 the back door: the speaker stack (c250-251), THE LIGHTING RIG (c253-255 row 4), the goal */
     160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160
@@ -125,9 +129,10 @@ KinanLevels.register({
     [133, 9, 'robot'],   /* S5 */
     [140, 11, 'mallwalker'], [145, 5, 'deleter'], [157, 11, 'roomba'], [160, 5, 'scanner'],   /* S6 */
     [163, 11, 'robot'], [171, 5, 'deleter'], [184, 11, 'mallwalker'],   /* S7 */
-    [193, 9, 'robot'], [203, 4, 'deleter'], [213, 9, 'robot'],   /* S8 */
-    [217, 9, 'roomba'], [228, 4, 'deleter'], [240, 9, 'robot'],   /* S9 */
-    [247, 9, 'mallwalker'], [256, 5, 'scanner'], [262, 9, 'robot']   /* S10 */
+    [193, 9, 'robot'], [203, 4, 'deleter'],   /* S8 */
+    [240, 9, 'robot'],   /* S9 */
+    [247, 9, 'mallwalker'], [256, 5, 'scanner'], [262, 9, 'robot'],   /* S10 */
+    [230, 5, 'deleter']   /* S9 */
   ],
   candles: [
     [3, 11], [5, 11], [7, 11], [9, 11], [11, 10], [12, 9], [13, 8], [14, 9], [15, 10], [17, 11], [19, 11], [21, 11], [23, 11], [25, 11],
@@ -137,9 +142,10 @@ KinanLevels.register({
     [108, 8], [109, 9], [111, 9], [112, 9], [116, 9], [120, 9], [124, 9], [128, 9], [129, 7], [131, 7], [133, 9],
     [135, 9], [136, 9], [137, 10], [138, 11], [140, 11], [142, 11], [144, 11], [146, 11], [147, 10], [148, 9], [149, 8], [150, 7], [151, 8], [152, 9], [153, 10], [155, 11], [157, 11], [159, 11], [161, 11],
     [162, 11], [164, 11], [168, 11], [170, 11], [172, 11], [174, 11], [175, 10], [176, 9], [177, 8], [178, 7], [179, 8], [180, 9], [181, 10], [183, 11], [185, 11], [187, 11],
-    [189, 11], [190, 11], [191, 10], [192, 9], [194, 9], [197, 9], [201, 9], [203, 9], [205, 8], [206, 7], [207, 6], [208, 5], [209, 6], [210, 7], [211, 8], [213, 9], [215, 9],
-    [216, 9], [218, 9], [220, 9], [221, 9], [223, 9], [224, 9], [227, 9], [229, 9], [231, 9], [232, 8], [233, 7], [234, 6], [235, 5], [236, 6], [237, 7], [238, 8], [240, 9], [242, 9],
-    [244, 9], [246, 9], [248, 9], [250, 7], [251, 7], [253, 3], [255, 3], [257, 9], [262, 9], [264, 9]
+    [189, 11], [190, 11], [191, 10], [192, 9], [194, 9], [197, 9], [201, 9], [203, 9], [205, 8], [206, 7], [207, 6], [208, 5], [209, 6], [210, 7], [211, 8], 
+    [231, 9], [232, 8], [233, 7], [234, 6], [235, 5], [236, 6], [237, 7], [238, 8], [240, 9], [242, 9],
+    [244, 9], [246, 9], [248, 9], [250, 7], [251, 7], [253, 3], [255, 3], [257, 9], [262, 9], [264, 9],
+    [212, 9], [214, 9], [216, 7], [217, 7], [218, 7], [221, 9], [223, 7], [224, 6], [226, 6], [227, 7], [229, 9]   /* S9 THE LAST CORRIDOR */
   ],
   secrets: [
     { kind: 'visible', col: 89, row: 5, prize: 'heart+candles' },   /* THE JUMBOTRON LEDGE: one full jump up from the stage */
@@ -148,6 +154,12 @@ KinanLevels.register({
   ],
   goldenCandle: { col: 130, row: 4 },
   checkpoint: { col: 110, row: 9 },
+  flags: [[213, 9]],   /* a flag right before the test */
+  trial: { from: 215, to: 227 },
+  /* the first goo of the game (World 12 is full of it): two short trenches in the stage; the first is soft (TRY AGAIN!, no heart) */
+  hazard: 'glitch',
+  hazards: [[216, 11, 218, 11, 'soft'], [223, 11, 226, 11]],
+  open: [[216, 10, 218, 11], [223, 10, 226, 11]],
   spawn: { col: 2, row: 11 },
   goal: { col: 266, row: 9 },   /* the back door of the conference hall */
   talk: [

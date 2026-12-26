@@ -14,22 +14,22 @@
      that is safe to fall on; act 2 parks the convoy over the
      construction trench (miss a roof and it is a pit); act 3 asks for
      running jumps from cab to truck across 5-wide trenches.
-   Acts (72 cols each): teach 0-71 (a pickup, the first hydro-vac and
+   Acts (72 cols each): teach 0-124 (a pickup, the first hydro-vac and
      its boom, the pipe truck, a 3-wide ditch, THE BIG SEMI) · twist
      72-143 (the barrier step, a 4-wide trench between a hydro-vac and a
      pipe truck, the checkpoint, THE BOOM over the trench, the tall
-     semi) · test 144-215 (5-wide trenches with ravens over the roofs,
+     semi) · test 197-296 (5-wide trenches with ravens over the roofs,
      the water truck's boom and the highway sign, a 3-wide drop, then
      the welcome sign).
    Signature set-piece: THE BOOM (S5): a hydro-vac's boom arm reaches
      out over the trench; walk out on it.
    Secrets: visible = the end of the boom, out over the trench (heart +
-     candles, 126,4) · hidden = the big semi's trailer floats on its
+     candles, 179,4) · hidden = the big semi's trailer floats on its
      landing gear: walk into the pocket under it and bump the glinting
      belly by the legs (GOLDEN CANDLE, 62,9) · skill = the overhead
      highway sign is solid and too high to reach from any roof: climb
      the water truck's boom (S7), turn round and jump up-LEFT onto the
-     sign; a fall lands on the road (hat, 159,1).
+     sign; a fall lands on the road (hat, 212,1).
    Look: borrows the Highway at Dawn look (theme 11): a purple-orange
      sunrise, grain elevators, power lines and a fence. The trucks are
      toy bricks (toyBricks keeps them whole); the chassis is road-dark.
@@ -37,9 +37,9 @@
      hundred kilometres of trucks and one coffee shop." · c18 (first
      hydro-vac) "That's what I drive, bud. It digs with water and
      sucks up the mud. Like your little brother with spaghetti." ·
-     c110 checkpoint, the flag person: "Slow! ...I mean, SLOW DOWN." ·
-     c126 (on the boom) Robin: "Don't look down. Okay, look a little."
-     · c205 the welcome sign: "WELCOME TO FORT McMURRAY." Robin's joke
+     c163 checkpoint, the flag person: "Slow! ...I mean, SLOW DOWN." ·
+     c179 (on the boom) Robin: "Don't look down. Okay, look a little."
+     · c286 the welcome sign: "WELCOME TO FORT McMURRAY." Robin's joke
      (World 3 joke book): "Why did the truck driver bring a pencil?
      To draw the curtains in his sleeper cab."
    ENGINE REQUESTS: truck skins for the brick bodies (hydro-vac tank
@@ -48,36 +48,65 @@
      on a beat · a raven skin ('crow' stands in) · an overhead highway sign skin · trucks that creep
      forward when the flag turns to SLOW (moving platforms) · a welcome
      sign prop for the goal.
-   Truck list (generated): S1 pickup c7-11 (box top row 10, cab top row 9) · S1 hydro-vac c15-22 (tank top row 8, cab top row 9) · S2 pipe truck c28-38 (bed top row 10, cab top row 8) · S2 pickup c48-52 (box top row 10, cab top row 9) · S3 semi c55-67 (trailer top row 7, cab top row 9) · S4 hydro-vac c81-88 (tank top row 8, cab top row 9) · S4 pipe truck c93-103 (bed top row 10, cab top row 8) · S5 hydro-vac c116-123 (tank top row 8, cab top row 9) · S5 pickup c128-132 (box top row 10, cab top row 9) · S6 semi c135-147 (trailer top row 7, cab top row 9) · S6 pickup c153-157 (box top row 10, cab top row 9) · S7 hydro-vac c161-168 (tank top row 8, cab top row 9) · S7 pipe truck c174-184 (bed top row 10, cab top row 8) · S8 pickup c193-197 (box top row 10, cab top row 9).
+   Truck list (generated): S1 pickup c7-11 (box top row 10, cab top row 9) · S1 hydro-vac c15-22 (tank top row 8, cab top row 9) · S2 pipe truck c28-38 (bed top row 10, cab top row 8) · S2 pickup c48-52 (box top row 10, cab top row 9) · S3 semi c55-67 (trailer top row 7, cab top row 9) · S4 hydro-vac c134-141 (tank top row 8, cab top row 9) · S4 pipe truck c146-156 (bed top row 10, cab top row 8) · S5 hydro-vac c169-176 (tank top row 8, cab top row 9) · S5 pickup c181-185 (box top row 10, cab top row 9) · S6 semi c188-200 (trailer top row 7, cab top row 9) · S6 pickup c206-210 (box top row 10, cab top row 9) · S7 hydro-vac c214-221 (tank top row 8, cab top row 9) · S7 pipe truck c227-237 (bed top row 10, cab top row 8) · S8 pickup c274-278 (box top row 10, cab top row 9).
+   LONGER (2026-12-25): the level went from 216 to 297 columns. THE TRUCK
+     WASH (c70-c122): three cars on a carrier that honk when he climbs over
+     them; from its upper deck a way over the roof of the truck wash, or
+     through it, past three big brushes and the rinse; then a stack of tires
+     that throws him up to a shelf. THE MUD (c242-c269, flag c243): the road
+     is gone; three muddy holes with one dry block between them, and two
+     trucks creeping to and fro whose roofs are the way over (and up to the
+     sign with a cake). Pictures of both looks: LONG_ROOMS (index.html).
    ============================================================ */
 KinanLevels.register({
   id: '3-2', world: 3, slot: 2, kind: 'level',
   name: 'WELCOME TO FORT MCMURRAY',
   theme: 11,                /* the Highway at Dawn look: sunrise, grain elevators, power lines */
   toyBricks: true,          /* the trucks are toy bricks: they never break */
-  cols: 216,
+  cols: 297,
   heights: [
-    /* S1 0-26 the shoulder · S2 27-53 the ditch c43-45 · S3 54-80 the big semi · S4 81-107 trench c89-92 ·
-       S5 108-134 trench c124-127 · S6 135-161 trench c148-152 · S7 162-188 trench c169-173, c185-187 · S8 189-215 */
+    /* S1 0-26 the shoulder · S2 27-53 the ditch c43-45 · S3 54-133 the big semi · S4 134-160 trench c142-145 ·
+       S5 161-187 trench c177-180 · S6 188-214 trench c201-205 · S7 215-241 trench c222-226, c238-240 · S8 270-296 */
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,192,192,192,192,192,192,192,192,
-    192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
+    192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
+    /* ---- 70-122: THE TRUCK WASH (2026-12-25) ---- */
+    /* 70-90 THE CAR CARRIER: two decks and a cab */
+    192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
+    /* 91-111 THE WASH: through the brushes, or over the roof */
+    192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
+    /* 112-122 the stack of tires and the shelf over it */
+    192,192,192,192,192,192,192,192,192,192,192,
+    192,192,192,192,192,192,192,192,192,192,192,
     192,192,192,192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,
     192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,
     192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,null,null,null,192,
+
+    /* ---- 242-269: THE MUD (2026-12-25) ---- */
+    /* 242-269 three holes full of mud, one dry block between them, two trucks */
+    192,192,192,192,192,192,192,null,null,null,null,null,192,null,null,null,null,null,192,null,null,null,null,null,192,192,192,192,
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
   solid: [
       [7, 11, 11, 11], [15, 11, 22, 11], [28, 11, 38, 11], [48, 11, 52, 11], [65, 11, 67, 11], [63, 10, 63, 11],
-      [78, 10, 79, 11], [81, 11, 88, 11], [93, 11, 103, 11], [113, 10, 114, 11], [116, 11, 123, 11], [128, 11, 132, 11],
-      [145, 11, 147, 11], [135, 10, 135, 11], [153, 11, 157, 11], [161, 11, 168, 11], [158, 2, 160, 2], [174, 11, 184, 11],
-      [193, 11, 197, 11]
-  ],
+      [131, 10, 132, 11], [134, 11, 141, 11], [146, 11, 156, 11], [166, 10, 167, 11], [169, 11, 176, 11], [181, 11, 185, 11],
+      [198, 11, 200, 11], [188, 10, 188, 11], [206, 11, 210, 11], [214, 11, 221, 11], [211, 2, 213, 2], [227, 11, 237, 11],
+      [274, 11, 278, 11],
+      /* THE CAR CARRIER */ [73, 11, 74, 11], [76, 10, 86, 10], [87, 9, 89, 11],
+      /* THE WASH */ [93, 5, 110, 5]
+    ],
   tiles: {
+    spring: [
+      /* the stack of tires and the shelf over it */ [115, 12]
+    ],
     gift: [
-      [4, 8, 'candle'], [12, 6, 'popper'], [36, 6, 'candle'], [62, 9, 'gold'], [74, 8, 'candle'], [97, 5, 'heart'],
-      [113, 7, 'candle'], [131, 6, 'candle'], [154, 6, 'heart'], [178, 5, 'candle'], [194, 8, 'cake'], [203, 4, 'candle']
+      [4, 8, 'candle'], [12, 6, 'popper'], [36, 6, 'candle'], [62, 9, 'gold'], [127, 8, 'candle'], [150, 5, 'heart'],
+      [166, 7, 'candle'], [184, 6, 'candle'], [207, 6, 'heart'], [231, 5, 'candle'], [275, 8, 'cake'], [284, 4, 'candle'],
+      /* THE CAR CARRIER */ [81, 4, 'candle'],
+      /* THE WASH */ [108, 2, 'heart'],
+      /* the stack of tires and the shelf over it */ [118, 2, 'candle'],
+      /* three holes full of mud, one dry block between them, two trucks */ [257, 3, 'cake']
     ],
     brick: [
       [7, 10], [8, 10], [9, 10], [10, 9], [11, 9], [10, 10], [11, 10], [15, 8], [16, 8], [17, 8], [18, 8], [19, 8], [20, 8], [15, 9],
@@ -86,24 +115,27 @@ KinanLevels.register({
       [37, 10], [38, 10], [48, 10], [49, 10], [50, 10], [51, 9], [52, 9], [51, 10], [52, 10], [55, 7], [56, 7], [57, 7], [58, 7], [59, 7],
       [60, 7], [61, 7], [62, 7], [63, 7], [64, 7], [55, 8], [56, 8], [57, 8], [58, 8], [59, 8], [60, 8], [61, 8], [62, 8], [63, 8],
       [64, 8], [55, 9], [56, 9], [57, 9], [58, 9], [59, 9], [60, 9], [61, 9], [63, 9], [64, 9], [65, 9], [66, 9], [67, 9], [65, 10],
-      [66, 10], [67, 10], [81, 8], [82, 8], [83, 8], [84, 8], [85, 8], [86, 8], [81, 9], [82, 9], [83, 9], [84, 9], [85, 9], [86, 9],
-      [81, 10], [82, 10], [83, 10], [84, 10], [85, 10], [86, 10], [87, 9], [88, 9], [87, 10], [88, 10], [93, 10], [94, 10], [95, 10], [96, 10],
-      [97, 10], [98, 10], [99, 10], [100, 10], [101, 10], [102, 8], [103, 8], [102, 9], [103, 9], [102, 10], [103, 10], [116, 8], [117, 8], [118, 8],
-      [119, 8], [120, 8], [121, 8], [116, 9], [117, 9], [118, 9], [119, 9], [120, 9], [121, 9], [116, 10], [117, 10], [118, 10], [119, 10], [120, 10],
-      [121, 10], [122, 9], [123, 9], [122, 10], [123, 10], [128, 10], [129, 10], [130, 10], [131, 9], [132, 9], [131, 10], [132, 10], [135, 7], [136, 7],
-      [137, 7], [138, 7], [139, 7], [140, 7], [141, 7], [142, 7], [143, 7], [144, 7], [135, 8], [136, 8], [137, 8], [138, 8], [139, 8], [140, 8],
-      [141, 8], [142, 8], [143, 8], [144, 8], [135, 9], [136, 9], [137, 9], [138, 9], [139, 9], [140, 9], [141, 9], [142, 9], [143, 9], [144, 9],
-      [145, 9], [146, 9], [147, 9], [145, 10], [146, 10], [147, 10], [153, 10], [154, 10], [155, 10], [156, 9], [157, 9], [156, 10], [157, 10], [161, 8],
-      [162, 8], [163, 8], [164, 8], [165, 8], [166, 8], [161, 9], [162, 9], [163, 9], [164, 9], [165, 9], [166, 9], [161, 10], [162, 10], [163, 10],
-      [164, 10], [165, 10], [166, 10], [167, 9], [168, 9], [167, 10], [168, 10], [174, 10], [175, 10], [176, 10], [177, 10], [178, 10], [179, 10], [180, 10],
-      [181, 10], [182, 10], [183, 8], [184, 8], [183, 9], [184, 9], [183, 10], [184, 10], [193, 10], [194, 10], [195, 10], [196, 9], [197, 9], [196, 10],
-      [197, 10]
+      [66, 10], [67, 10], [134, 8], [135, 8], [136, 8], [137, 8], [138, 8], [139, 8], [134, 9], [135, 9], [136, 9], [137, 9], [138, 9], [139, 9],
+      [134, 10], [135, 10], [136, 10], [137, 10], [138, 10], [139, 10], [140, 9], [141, 9], [140, 10], [141, 10], [146, 10], [147, 10], [148, 10], [149, 10],
+      [150, 10], [151, 10], [152, 10], [153, 10], [154, 10], [155, 8], [156, 8], [155, 9], [156, 9], [155, 10], [156, 10], [169, 8], [170, 8], [171, 8],
+      [172, 8], [173, 8], [174, 8], [169, 9], [170, 9], [171, 9], [172, 9], [173, 9], [174, 9], [169, 10], [170, 10], [171, 10], [172, 10], [173, 10],
+      [174, 10], [175, 9], [176, 9], [175, 10], [176, 10], [181, 10], [182, 10], [183, 10], [184, 9], [185, 9], [184, 10], [185, 10], [188, 7], [189, 7],
+      [190, 7], [191, 7], [192, 7], [193, 7], [194, 7], [195, 7], [196, 7], [197, 7], [188, 8], [189, 8], [190, 8], [191, 8], [192, 8], [193, 8],
+      [194, 8], [195, 8], [196, 8], [197, 8], [188, 9], [189, 9], [190, 9], [191, 9], [192, 9], [193, 9], [194, 9], [195, 9], [196, 9], [197, 9],
+      [198, 9], [199, 9], [200, 9], [198, 10], [199, 10], [200, 10], [206, 10], [207, 10], [208, 10], [209, 9], [210, 9], [209, 10], [210, 10], [214, 8],
+      [215, 8], [216, 8], [217, 8], [218, 8], [219, 8], [214, 9], [215, 9], [216, 9], [217, 9], [218, 9], [219, 9], [214, 10], [215, 10], [216, 10],
+      [217, 10], [218, 10], [219, 10], [220, 9], [221, 9], [220, 10], [221, 10], [227, 10], [228, 10], [229, 10], [230, 10], [231, 10], [232, 10], [233, 10],
+      [234, 10], [235, 10], [236, 8], [237, 8], [236, 9], [237, 9], [236, 10], [237, 10], [274, 10], [275, 10], [276, 10], [277, 9], [278, 9], [277, 10],
+      [278, 10]
     ],
     shelf: [
-      [20, 5], [21, 5], [22, 5], [23, 5], [29, 8], [30, 8], [31, 8], [32, 8], [33, 8], [34, 8], [35, 8], [36, 8], [94, 8], [95, 8],
-      [96, 8], [97, 8], [98, 8], [99, 8], [100, 8], [101, 8], [121, 5], [122, 5], [123, 5], [124, 5], [125, 5], [126, 5], [162, 5], [163, 5],
-      [164, 5], [165, 5], [175, 8], [176, 8], [177, 8], [178, 8], [179, 8], [180, 8], [181, 8], [182, 8], [199, 7], [200, 7], [201, 7], [202, 7],
-      [203, 7], [204, 7], [205, 7], [206, 7], [207, 7], [208, 7]
+      [20, 5], [21, 5], [22, 5], [23, 5], [29, 8], [30, 8], [31, 8], [32, 8], [33, 8], [34, 8], [35, 8], [36, 8], [147, 8], [148, 8],
+      [149, 8], [150, 8], [151, 8], [152, 8], [153, 8], [154, 8], [174, 5], [175, 5], [176, 5], [177, 5], [178, 5], [179, 5], [215, 5], [216, 5],
+      [217, 5], [218, 5], [228, 8], [229, 8], [230, 8], [231, 8], [232, 8], [233, 8], [234, 8], [235, 8], [280, 7], [281, 7], [282, 7], [283, 7],
+      [284, 7], [285, 7], [286, 7], [287, 7], [288, 7], [289, 7],
+      /* THE CAR CARRIER */ [78, 7], [79, 7], [80, 7], [81, 7], [82, 7], [83, 7], [84, 7], [85, 7],
+      /* the stack of tires and the shelf over it */ [117, 5], [118, 5], [119, 5],
+      /* three holes full of mud, one dry block between them, two trucks */ [255, 6], [256, 6], [257, 6], [258, 6], [259, 6]
     ]
   },
   /* cones walk the roofs, the flag person's cones (hopcone) hop after you, gophers live on the shoulder, ravens patrol */
@@ -112,26 +144,41 @@ KinanLevels.register({
     [30, "KINAN", "...for information. Dad. Breathe. Grandpa would give that a two.", 3.2]
   ],
   foes: [
-      [25, 11, 'cone'], [40, 11, 'gopher'], [60, 6, 'cone'], [82, 4, 'crow'], [97, 9, 'cone'], [118, 7, 'cone'],
-      [133, 11, 'hopcone'], [139, 4, 'crow'], [143, 6, 'cone'], [158, 11, 'gopher'], [177, 4, 'crow'], [178, 9, 'cone'],
-      [210, 11, 'cone']
-  ],
+      [25, 11, 'cone'], [40, 11, 'gopher'], [60, 6, 'cone'], [135, 4, 'crow'], [150, 9, 'cone'], [171, 7, 'cone'],
+      [186, 11, 'hopcone'], [192, 4, 'crow'], [196, 6, 'cone'], [211, 11, 'gopher'], [230, 4, 'crow'], [231, 9, 'cone'],
+      [291, 11, 'cone'],
+      /* THE CAR CARRIER */ [83, 9, 'cone'],
+      /* THE WASH */ [100, 11, 'hopcone'], [103, 4, 'cone']
+    ],
   candles: [
       [2, 11], [3, 11], [9, 9], [12, 8], [16, 7], [18, 7], [20, 4], [22, 4], [30, 7], [32, 7], [34, 7], [43, 9], [44, 8], [45, 9],
-      [50, 9], [52, 8], [57, 6], [59, 6], [61, 6], [63, 6], [57, 11], [58, 11], [59, 11], [60, 11], [61, 11], [70, 11], [72, 11], [82, 7],
-      [84, 7], [86, 7], [89, 7], [90, 6], [91, 6], [92, 7], [95, 7], [97, 7], [99, 7], [105, 11], [106, 11], [107, 11], [117, 7], [119, 7],
-      [122, 4], [126, 4], [124, 7], [125, 8], [126, 8], [127, 7], [137, 6], [139, 6], [141, 6], [143, 6], [148, 7], [149, 7], [150, 7], [151, 7],
-      [152, 8], [162, 7], [164, 7], [166, 7], [163, 4], [165, 4], [158, 1], [160, 1], [169, 7], [170, 6], [171, 5], [172, 5], [173, 6], [176, 7],
-      [178, 7], [180, 7], [182, 7], [185, 7], [186, 6], [187, 7], [189, 11], [190, 11], [191, 11], [194, 9], [196, 8], [197, 8], [200, 6], [202, 6],
-      [204, 6], [206, 6], [208, 6], [211, 11], [212, 11]
+      [50, 9], [52, 8], [57, 6], [59, 6], [61, 6], [63, 6], [57, 11], [58, 11], [59, 11], [60, 11], [61, 11], [123, 11], [125, 11], [135, 7],
+      [137, 7], [139, 7], [142, 7], [143, 6], [144, 6], [145, 7], [148, 7], [150, 7], [152, 7], [158, 11], [159, 11], [160, 11], [170, 7], [172, 7],
+      [175, 4], [179, 4], [177, 7], [178, 8], [179, 8], [180, 7], [190, 6], [192, 6], [194, 6], [196, 6], [201, 7], [202, 7], [203, 7], [204, 7],
+      [205, 8], [215, 7], [217, 7], [219, 7], [216, 4], [218, 4], [211, 1], [213, 1], [222, 7], [223, 6], [224, 5], [225, 5], [226, 6], [229, 7],
+      [231, 7], [233, 7], [235, 7], [238, 7], [239, 6], [240, 7], [270, 11], [271, 11], [272, 11], [275, 9], [277, 8], [278, 8], [281, 6], [283, 6],
+      [285, 6], [287, 6], [289, 6], [292, 11], [293, 11],
+      /* THE CAR CARRIER */ [77, 11], [79, 11], [81, 11], [83, 11], [85, 11], [79, 6], [84, 6], [88, 8],
+      /* THE WASH */ [94, 11], [98, 11], [102, 11], [106, 11], [96, 4], [100, 4], [104, 4], [108, 4],
+      /* the stack of tires and the shelf over it */ [115, 8], [117, 4], [119, 4], [121, 11],
+      /* three holes full of mud, one dry block between them, two trucks */ [245, 11], [246, 11], [251, 8], [252, 7], [255, 5], [256, 5], [258, 5], [259, 5], [257, 8], [263, 7], [264, 8], [268, 11]
+    ],
+  flags: [
+      /* three holes full of mud, one dry block between them, two trucks */ [243, 11]
   ],
+  /* 2026-12-25: the rinse of the truck wash (it only slows him), and the trucks that creep through the mud */
+  curtains: [[108, 109, 6, 11, 260, 90, 0, -1]],
+  rollers: [[249, 258, 10, 4, 0.55, 'truck'], [256, 265, 10, 4, 0.7, 'truck']],
+  /* the cars that honk, the brushes that turn */
+  play: [{ at: [[77, 8, 78, 9], [82, 8, 83, 9], [79, 5, 81, 6], [83, 5, 85, 6]], say: ['BEEP!', 'HONK!', 'TOOT!', 'HOOONK!'], tone: 'honk', end: 'THE WHOLE ROAD HONKS BACK!' },
+         { at: [[95, 8, 96, 11], [99, 8, 100, 11], [103, 8, 104, 11]], say: ['SCRUB!', 'TICKLES!', 'BUBBLES!'], tone: 'swish', end: 'SQUEAKY CLEAN!' }],
   secrets: [
-    { kind: 'visible', col: 126, row: 4, prize: 'heart+candles' },                 /* the end of the boom, out over the trench */
+    { kind: 'visible', col: 179, row: 4, prize: 'heart+candles' },                 /* the end of the boom, out over the trench */
     { kind: 'hidden', col: 62, row: 9, prize: 'GOLDEN CANDLE', glint240: true },   /* the trailer's glinting belly, by the landing gear */
-    { kind: 'skill', col: 159, row: 1, prize: 'hat' }                              /* from the water truck's boom, jump back up-left onto the highway sign */
+    { kind: 'skill', col: 212, row: 1, prize: 'hat' }                              /* from the water truck's boom, jump back up-left onto the highway sign */
   ],
   goldenCandle: { col: 62, row: 9 },
-  checkpoint: { col: 110, row: 11 },
+  checkpoint: { col: 163, row: 11 },
   spawn: { col: 2, row: 11 },
-  goal: { col: 212, row: 11 }             /* the welcome sign */
+  goal: { col: 293, row: 11 }             /* the welcome sign */
 });

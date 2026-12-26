@@ -59,19 +59,29 @@ test('how a ladder is climbed stands in the message box, long enough to read, th
     if (n < 3) { expect(r.first).toContain('LADDER! Hold ▲ to climb'); expect(r.later, 'still there after two seconds').toBe(r.first); expect(r.px).toBeGreaterThanOrEqual(14); } else expect(r.first).not.toContain('LADDER!');
   }
   await done();
-  const pc = await device(browser, 1366, 768, false); await go(pc.page, '12-3'); expect(await pc.page.locator('#keys').textContent()).toContain('↑ ↓ climb'); await go(pc.page, '1-1'); expect(await pc.page.locator('#keys').textContent()).not.toContain('climb'); await pc.done();
+  const pc = await device(browser, 1366, 768, false); await go(pc.page, '12-3'); expect(await pc.page.locator('#keys').textContent()).toContain('↑↓ climb'); await go(pc.page, '1-1'); expect(await pc.page.locator('#keys').textContent()).not.toContain('climb'); await pc.done();
 });
 
-test('a boss\'s long hint on a sideways phone: the words leave the fight free', async ({ browser }) => {
+test('a boss\'s hint on a sideways phone: one short line, his health stays in sight, and the words leave the fight free', async ({ browser }) => {
+  /* 2026-12-25: the hints are short now, so only his NAME steps aside while one is read; the hint of a boss who flies stands at the bottom, between the buttons */
   const { page, done } = await device(browser, 844, 390);
-  for (const id of ['7-castle', '8-castle', '9-castle', '10-castle', '11-fort']) {
+  for (const id of ['8-castle', '9-castle', '10-castle', '11-fort']) {   /* (7-castle left the list on 2026-12-25: its hint is short now) */
     await go(page, id);
     const r = await page.evaluate(async () => {
       const k = (window as Any).__k11, A = k.petWorld().L.arena; k.clearFoes(); k.place((A.gateL - 1) * 16, A.floorY - 20); for (let i = 0; i < 160 && A.state !== 'fight'; i++) k.step(1, { right: true }); k.step(20, { right: false }); await new Promise((q) => setTimeout(q, 500));
-      const t = document.querySelector('#toast')!.getBoundingClientRect(), hud = document.querySelector('.hud')!.getBoundingClientRect(), bar = getComputedStyle(document.querySelector('.bossbar')!).visibility;
-      return { state: A.state, words: (document.querySelector('#toast') as HTMLElement).textContent!.length, low: t.bottom / innerHeight, under: t.top - hud.bottom, bar };
+      const el = (q: string) => document.querySelector(q) as HTMLElement, box = (q: string) => { const b = el(q).getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom }; };
+      const seen = (q: string) => { const e = el(q), c = getComputedStyle(e), b = e.getBoundingClientRect(); return !e.hidden && c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > 0.5 && b.width > 1 && b.height > 1; };
+      const cv = box('#cv'), V = k.padView(), z = V.dot, cam = V.cam == null ? V.plain : V.cam, on = (o: Any) => ({ left: cv.left + (o.x - cam) * z, right: cv.left + (o.x + o.w - cam) * z, top: cv.top + (o.y + V.y) * z, bottom: cv.top + (o.y + o.h + V.y) * z });   /* (where he stands on the screen) */
+      return { state: A.state, text: el('#toast').textContent!.trim(), lines: Math.round((el('#toast').clientHeight - parseFloat(getComputedStyle(el('#toast')).paddingTop) * 2) / parseFloat(getComputedStyle(el('#toast')).lineHeight)), up: seen('#toast'), hint: box('#toast'), hud: box('.hud'), pips: seen('#bossPips'), bar: box('#bossPips'), name: seen('#bossName'), flies: !!A.K.hover, boss: on(A.boss), kinan: on(k.petWorld().P), buttons: [...document.querySelectorAll('#pad .dpad button, #pad .acts button')].filter((e) => (e as HTMLElement).offsetWidth > 0).map((e) => { const b = e.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom }; }), H: innerHeight };
     });
-    expect(r.state, id).toBe('fight'); expect(r.words, id).toBeGreaterThan(110); expect(r.bar, `${id}: his name bar waits`).toBe('hidden'); expect(r.under, `${id}: not under the top bar`).toBeGreaterThanOrEqual(-1); expect(r.low, `${id}: how far down the words reach`).toBeLessThan(0.34);
+    const over = (a: Any, b: Any) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+    expect(r.state, id).toBe('fight'); expect(r.up, `${id}: the hint is up`).toBe(true); expect(r.lines, `${id}: his name and a few words: ${r.text}`).toBeLessThanOrEqual(r.flies ? 2 : 1);
+    expect(r.pips, `${id}: his health can be seen`).toBe(true); expect(over(r.hint, r.bar), `${id}: and is not under the words`).toBe(false); expect(r.name, `${id}: his name steps aside`).toBe(false);
+    expect(r.hint.top - r.hud.bottom, `${id}: not under the top bar`).toBeGreaterThanOrEqual(-1);
+    if (r.flies) { expect(r.buttons.length, id).toBeGreaterThanOrEqual(4); expect(r.hint.top / r.H, `${id}: he flies high, so the words stand at the bottom`).toBeGreaterThan(0.7); expect(r.hint.bottom, `${id}: inside the picture`).toBeLessThanOrEqual(r.H); for (const b of r.buttons) expect(over(r.hint, b), `${id}: clear of the buttons`).toBe(false); }
+    else expect(r.hint.bottom / r.H, `${id}: how far down the words reach`).toBeLessThan(0.34);
+    /* (the Core Guardian is a wall from the floor to the top bar: his upper edge is always behind it, his middle and the gap below never) */
+    const tall = r.boss.bottom - r.boss.top > r.H / 2; expect(over(r.hint, tall ? { ...r.boss, top: r.boss.top + (r.boss.bottom - r.boss.top) / 4 } : r.boss), `${id}: the boss is not behind the words`).toBe(false); expect(over(r.hint, r.kinan), `${id}: Kinan is not behind the words`).toBe(false);
   }
   await done();
 });

@@ -19,8 +19,8 @@
      balcony over a 3-wide lagoon, the food court BROW, a 3-wide
      lagoon) · 72-143 twist (CENTRE ICE, the checkpoint, THE PENALTY
      BOX, a 4-wide lagoon, the escalator up) · 144-215 test (the
-     second-floor MESA, skaters at the lips of two 5-wide lagoons, a
-     4-wide lagoon with no help, the glass elevator, the mall doors).
+     second-floor MESA, skaters at the lips of two 5-wide lagoons, THE ZAMBONIS (the one real test, 2026-12-25), a 4-wide
+     lagoon with no help, the glass elevator, the mall doors).
    Signature set-piece: CENTRE ICE (S4-S5): three skater pairs, each in
      front of a pane of rink glass. Running, one fling lands you right
      on the next pair (boing, boing, boing) while the Zambonis putter
@@ -39,7 +39,7 @@
      tops!" · c86 "The scoreboard says KINAN 1, GLITCHY 0." · c121
      checkpoint, Chenoa: "Why did the hockey player bring string? To
      tie the game." · c126 "Somebody left something in the penalty
-     box..." · c210 Chenoa: "Fine. You can skate. ONE lap."
+     box..." · c244 Chenoa: "Fine. You can skate. ONE lap."
    ENGINE REQUESTS: ice for authored levels (`ice: true` on a level or
      area; the legacy rink's F.ACC_ICE is already in the engine; today
      authored levels force ice off). The rink is built so it can be
@@ -52,7 +52,7 @@ KinanLevels.register({
   id: '4-5', world: 4, slot: 5, kind: 'level',
   name: 'THE MALL ICE RINK',
   theme: 24,                /* the Mall Ice Rink: the rink, the glass, the balconies */
-  cols: 216,
+  cols: 250,
   heights: [
     /* S1 0-26 the mall hallway · two skaters (c12-13) in front of THE SKATE SHOP (c14-17) · the first balcony */
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
@@ -67,8 +67,12 @@ KinanLevels.register({
     /* S6 135-161 the escalator up (c138-140) to the second-floor MESA (c141-148), down · a skater at the lip of a 5-wide lagoon c156-160 */
     192,192,192,176,160,144,144,144,144,144,144,144,144,144,160,176,192,192,192,192,192,null,null,null,null,null,192,
     /* S7 162-188 room to land · a skater at the lip (c171) of a 5-wide lagoon c172-176 · room to land */
-    192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,
-    /* S8 189-215 a 4-wide lagoon c193-196 with no help · reward: THE GLASS ELEVATOR (skill), gifts, the mall doors */
+    192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,192,
+    /* THE ZAMBONIS c181-214 (2026-12-25), the test: the ice with a pane at its end, the lagoon c198-209 */
+    192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,
+    null,null,null,null,null,null,null,null,null,null,null,null,192,192,192,192,192,
+    192,192,192,192,192,192,192,192,
+    /* S8 223-249 a 4-wide lagoon c227-230 with no help · reward: THE GLASS ELEVATOR (skill), gifts, the mall doors */
     192,192,192,192,null,null,null,null,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
   solid: [
@@ -76,11 +80,11 @@ KinanLevels.register({
     [32, 7, 33, 11],                      /* S2 a pillar holding up the balcony */
     [82, 11, 82, 11],                     /* S4 the rink boards: hop onto the ice */
     [90, 6, 90, 11], [101, 6, 101, 11], [112, 6, 112, 11],   /* the three panes of rink glass (6 tall) */
-    [124, 8, 128, 8]                      /* S5 THE PENALTY BOX roof (walk in under it) */
+    [124, 8, 128, 8], [196, 7, 197, 11], [210, 8, 210, 11]   /* S5 THE PENALTY BOX roof (walk in under it) · the glass panes of the test */
   ],
   tiles: {
-    gift: [[6, 8, 'popper'], [49, 8], [61, 7, 'heart'], [126, 8, 'gold'], [144, 5, 'cake'], [211, 8, 'heart']],
-    brick: [[5, 8], [7, 8], [48, 8], [50, 8], [60, 7], [62, 7], [143, 5], [145, 5], [210, 8], [212, 8]],
+    gift: [[6, 8, 'popper'], [49, 8], [61, 7, 'heart'], [126, 8, 'gold'], [144, 5, 'cake'], [218, 8, 'heart'], [245, 8, 'heart']],
+    brick: [[5, 8], [7, 8], [48, 8], [50, 8], [60, 7], [62, 7], [143, 5], [145, 5], [217, 8], [219, 8], [244, 8], [246, 8]],
     spring: [[12, 11], [13, 11],          /* the spinning skaters (they fling: BOING) */
              [30, 11], [31, 11],
              [88, 11], [89, 11], [99, 11], [100, 11], [110, 11], [111, 11],
@@ -89,7 +93,7 @@ KinanLevels.register({
             [34, 7], [35, 7], [36, 7], [37, 7], [38, 7], [39, 7], [40, 7], [41, 7], [42, 7], [43, 7], [44, 7], [45, 7], [46, 7],   /* S2 the balcony over the lagoon */
             [67, 9], [68, 9],             /* S3 a food court table */
             [85, 4], [86, 4], [87, 4],    /* S4 THE SCOREBOARD (visible secret) */
-            [200, 9], [201, 9], [204, 6], [205, 6], [208, 3], [209, 3]]   /* S8 THE GLASS ELEVATOR (skill) */
+            [234, 9], [235, 9], [238, 6], [239, 6], [242, 3], [243, 3]]   /* S8 THE GLASS ELEVATOR (skill) */
   },
   /* shoppers stroll, rollerbladers and carts roll, the Zambonis putter around the rink, magpies flew in the doors.
      Nothing waits at a lagoon lip, and nothing flies through a spin-up. */
@@ -103,8 +107,8 @@ KinanLevels.register({
          [94, 11, 'zamboni'], [105, 11, 'rollerblader'],
          [116, 11, 'zamboni'],
          [145, 8, 'mallwalker'], [141, 4, 'magpie'],
-         [186, 11, 'cart'],
-         [203, 11, 'zamboni'], [207, 4, 'magpie']],
+         [220, 11, 'cart'],
+         [237, 11, 'zamboni'], [241, 4, 'magpie']],
   candles: [[3, 11], [4, 11], [5, 7], [7, 7], [10, 11], [11, 11],
             [12, 7], [13, 5], [14, 3], [15, 2], [16, 2], [17, 3], [19, 6], [20, 6], [21, 6], [22, 6], [23, 6], [25, 10], [26, 11],
             [28, 11], [29, 11], [30, 7], [31, 5], [32, 3], [33, 2], [34, 2], [35, 3],
@@ -121,16 +125,23 @@ KinanLevels.register({
             [138, 10], [139, 9], [140, 8], [142, 8], [147, 8], [148, 8], [149, 8], [150, 9],
             [152, 11], [153, 11], [154, 11], [155, 9], [156, 6], [157, 4], [158, 3], [159, 3], [160, 4], [161, 6], [162, 8], [163, 10],
             [168, 11], [169, 11], [171, 9], [172, 6], [173, 4], [174, 3], [175, 3], [176, 4], [177, 6], [178, 8], [179, 10],
-            [182, 11], [183, 11],
-            [192, 10], [193, 9], [194, 8], [195, 8], [196, 9], [197, 10],
-            [200, 8], [201, 8], [204, 5], [205, 5], [208, 2], [214, 11]],
+            [216, 11], [217, 11],
+            [226, 10], [227, 9], [228, 8], [229, 8], [230, 9], [231, 10],
+            [234, 8], [235, 8], [238, 5], [239, 5], [242, 2], [248, 11]],
+  flags: [[178, 11]],
+  /* THE ZAMBONIS (2026-12-25, "too easy"): the pane is too tall to jump, but not from the roof of the Zamboni, when it is close to it. Behind it
+     the lagoon, and there one goes to and fro in a swim ring: wait on the pane until it lies under you. In front they push you back */
+  trial: { art: 'zamboni', at: [181, 214], hole: [184, 209], say: 'The glass is too tall! Hop on the <b>Zamboni</b> and let it take you there.',
+    pads: [{ w: 4, per: 300, e: 1, k: [[0, 184.5, 9.7], [20, 184.5, 9.7], [130, 191.5, 9.7], [170, 191.5, 9.7], [280, 184.5, 9.7]] },
+      { w: 4, per: 260, e: 1, ph: 60, k: [[0, 198.2, 10.7], [30, 198.2, 10.7], [130, 205.5, 10.7], [160, 205.5, 10.7], [260, 198.2, 10.7]] }],
+    things: [{ w: 3.6, h: 1.5, fx: 'bump', in: 3, per: 300, e: 1, k: [[0, 184.7, 10.5], [20, 184.7, 10.5], [130, 191.7, 10.5], [170, 191.7, 10.5], [280, 184.7, 10.5]] }] },
   secrets: [
     { kind: 'visible', col: 86, row: 3, prize: 'heart+candles' },                  /* THE SCOREBOARD: steer back onto it */
     { kind: 'hidden', col: 126, row: 8, prize: 'GOLDEN CANDLE', glint240: true }, /* THE PENALTY BOX roof */
-    { kind: 'skill', col: 209, row: 2, prize: 'hat' }                              /* THE GLASS ELEVATOR */
+    { kind: 'skill', col: 243, row: 2, prize: 'hat' }                              /* THE GLASS ELEVATOR */
   ],
   goldenCandle: { col: 126, row: 8 },
   checkpoint: { col: 121, row: 11 },
   spawn: { col: 2, row: 11 },
-  goal: { col: 213, row: 11 }             /* the doors to the indoor rollercoaster */
+  goal: { col: 247, row: 11 }             /* the doors to the indoor rollercoaster */
 });

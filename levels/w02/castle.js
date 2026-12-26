@@ -11,20 +11,18 @@
      3-pit, a heart in a brick ledge, the checkpoint right before the
      gate) · the ARENA: the bell-tower classroom, 24 tiles of floor with
      two desks to stand on, framed on one screen.
-   The fight (index.html ARENA_KINDS.principal, 3 phases, one per stomp):
-     1 (dumb)     rings his bell: three bells fall on shadows marked on
-                  the floor (and on the desks), then he lobs one; then he
-                  stops to check his watch — STOMP!
-     2 (smarter)  FAKES the bell (the real one starts with a STOMP); new
-                  attack: he RUNS in the halls, a dash to the far wall
-                  (jump him) that leaves him DIZZY — stomp; two bouncing
-                  balls come in
-     3 (smartest) four bells aimed where Kinan is GOING, a lob, then the
-                  dash: the bell-schedule combo
-   Harder than Mom: shorter tells (still 0.6 s+), shorter rests and naps,
-   more bells. The desks are the safe high ground (a dash passes under).
-   Not built: the bible's hall-pass switches (a switch-and-gate engine
-   piece does not exist yet) — the desks and bell waves carry the fight.
+   The fight (index.html "THE CASTLES OF WORLDS 1 TO 7", XF.bigbell, 2026-12-25;
+   before that three stomps): RING THE BELL ON TIME. A school bell hangs
+   over each desk, the clock of the tower stands between them; jump into
+   the bell that shines while the hand is on the gold. Too early or too
+   late costs nothing, the hand comes round again.
+     1  a wide gold piece, a slow hand; hand bells fall on shadows on the
+        floor and on the desks, then he lobs one
+     2  he FAKES the bell and he RUNS in the halls, a dash to the far
+        wall (jump him, or stand on a desk)
+     3  the clock runs BACKWARDS, turning round after every bell; he aims
+        where Kinan is GOING
+   Harder than Mom: shorter tells (still 0.6 s+), shorter rests.
    Gaps (thirds of the platforming before the gate, cols 0-80): act 1 3
      · act 2 4 (two planks over it) · act 3 3. Exempt from secrets.
    ============================================================ */

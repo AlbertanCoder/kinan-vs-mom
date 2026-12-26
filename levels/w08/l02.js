@@ -45,6 +45,10 @@
      each side) the open sky, the skyline and the Don Valley far below.
    ENGINE REQUESTS: tile skins for the tunnel roofs and the viaduct's
      road deck.
+   THE TEST (2026-12-25): THE CRANE (S10, 244-261): one car is missing, and a
+     crane swings a girder over the 15-wide gap: wait for it at the edge,
+     hop on when it stands still for a moment, ride it over, hop off.
+     A flag right before it (c238), a heart behind it.
    ============================================================ */
 KinanLevels.register({
   id: '8-2', world: 8, slot: 2, kind: 'level',
@@ -75,8 +79,8 @@ KinanLevels.register({
     160,160,160,160,null,null,null,160,160,160,160,160,160,160,160,160,160,null,null,null,160,160,160,160,160,160,160,
     /* S9 216-242 out into the open: a 5-wide coupling c220-224, the long car, THE SIGNAL GANTRY (spring c227) */
     160,160,160,160,null,null,null,null,null,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,
-    /* S10 243-269 a 5-wide coupling c246-250, a 4-wide c257-260, the last car */
-    160,160,160,null,null,null,null,null,160,160,160,160,160,160,null,null,null,null,160,160,160,160,160,160,160,160,160,
+    /* S10 243-269 THE CRANE (test): a car is missing, a 15-wide gap c246-260; then the last car */
+    160,160,160,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,160,160,160,160,160,160,160,160,160,
     /* S11 270-290 reward: down the stairs to the platform under the square, the gift row */
     176,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
@@ -97,9 +101,10 @@ KinanLevels.register({
       [176, 6],   /* S7 */
       [201, 6],   /* S8 */
       [234, 6],   /* S9 */
-      [263, 6],   /* S10 */
-      [276, 8, 'heart'], [278, 8], [280, 8, 'cake']   /* S11 the gift row */
-    ],
+        /* S10 */
+      [276, 8, 'heart'], [278, 8], [280, 8, 'cake'],   /* S11 the gift row */
+    [264, 6, 'heart'], [266, 6]   /* S10 the prize behind THE CRANE */
+  ],
     brick: [
       [3, 8], [5, 8],   /* S1 */
       [40, 6], [42, 6],   /* S2 */
@@ -128,8 +133,9 @@ KinanLevels.register({
     [174, 9, 'raccoon'], [178, 9, 'rollerblader'],   /* S7 */
     [199, 9, 'raccoon'], [212, 9, 'cone'],   /* S8 */
     [222, 5, 'seagull'], [236, 9, 'raccoon'], [240, 9, 'rollerblader'],   /* S9 */
-    [248, 5, 'seagull'], [253, 9, 'raccoon'], [265, 9, 'cone'],   /* S10 */
-    [283, 11, 'mallwalker']   /* S11 */
+    [265, 9, 'cone'],   /* S10 */
+    [283, 11, 'mallwalker'],   /* S11 */
+    [242, 4, 'seagull'], [262, 5, 'crow']   /* S10 */
   ],
   candles: [
     [3, 10], [7, 10], [9, 10], [11, 10], [12, 10], [13, 9], [15, 9], [17, 9], [19, 9], [21, 8], [22, 7], [23, 7], [24, 8], [26, 9],
@@ -141,8 +147,9 @@ KinanLevels.register({
     [162, 9], [164, 9], [166, 9], [167, 8], [168, 7], [169, 7], [170, 7], [171, 8], [173, 9], [176, 8], [178, 9], [180, 9], [181, 8], [182, 7], [183, 7], [184, 7], [185, 8], [187, 9],
     [189, 9], [191, 9], [192, 8], [193, 7], [194, 7], [195, 7], [196, 8], [198, 9], [201, 8], [203, 9], [205, 8], [206, 7], [207, 7], [208, 7], [209, 8], [211, 9], [213, 9], [215, 9],
     [216, 9], [218, 9], [219, 8], [220, 7], [221, 6], [222, 5], [223, 6], [224, 7], [225, 8], [227, 7], [227, 5], [228, 3], [232, 9], [234, 8], [236, 9], [238, 9], [240, 9], [242, 9],
-    [244, 9], [245, 8], [246, 7], [247, 6], [248, 5], [249, 6], [250, 7], [251, 8], [253, 9], [255, 9], [256, 8], [257, 7], [258, 6], [259, 7], [260, 8], [262, 9], [263, 8], [266, 9], [268, 9],
-    [270, 9], [272, 11], [274, 11], [276, 10], [278, 10], [280, 10], [282, 11], [284, 11]
+    [244, 9], [263, 8], [266, 9], [268, 9],
+    [270, 9], [272, 11], [274, 11], [276, 10], [278, 10], [280, 10], [282, 11], [284, 11],
+    [245, 8], [248, 7], [250, 8], [253, 8], [256, 8], [258, 7], [261, 8]   /* S10 THE CRANE: the way the girder swings */
   ],
   secrets: [
     { kind: 'visible', col: 125, row: 6, prize: 'heart+candles' },   /* THE VIADUCT LAMP: from the car roof, jump UP onto the lamp ledge over the coupling */
@@ -151,6 +158,10 @@ KinanLevels.register({
   ],
   goldenCandle: { col: 67, row: 5 },
   checkpoint: { col: 198, row: 9 },
+  flags: [[238, 9]],   /* a flag right before the test */
+  trial: { from: 244, to: 261 },
+  /* THE CRANE: a girder on a long chain swings over the gap where a car is missing. Hop on as it comes, ride, hop off on the far side */
+  rides: [['swing', 253, -4, 14, 3, 22, 320, 0, 'crane']],
   spawn: { col: 2, row: 11 },
   goal: { col: 286, row: 11 },   /* the stairs up to Nathan Phillips Square */
   talk: [

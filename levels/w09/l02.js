@@ -40,6 +40,11 @@
      with the long green truss bridge across it, the white clock tower
      at the end of its pier, harbour cranes, the quay railing.
    ENGINE REQUESTS: none (the zip line is in: `zips`).
+   THE TEST (2026-12-25): THE SHIP'S ROPES (S9, 230-243): the first
+     swing ropes of the game (World 12 is full of them). One hangs over
+     the quay, to try it; the next over an 11-wide basin: jump on, press
+     along with the swing, let go at its far end. A flag right before
+     them (c220).
    ============================================================ */
 KinanLevels.register({
   id: '9-2', world: 9, slot: 2, kind: 'level',
@@ -56,7 +61,6 @@ KinanLevels.register({
     [138, 8, 156, 10],   /* Z6 S6 over two 4-wide basins */
     [173, 7, 192, 9],   /* Z7 S7 from the ferry quay, over a 4 and a 5 */
     [195, 8, 216, 10],   /* Z8 S8 over two 5-wide basins */
-    [222, 8, 243, 10]   /* Z9 S9 over two 5-wide basins */
   ],
   heights: [
     /* S1 0-26 the quay, Z1 over a 3-wide gap c20-22 */
@@ -75,8 +79,8 @@ KinanLevels.register({
     192,192,192,192,192,176,160,160,160,160,160,160,160,160,160,null,null,null,null,192,192,192,null,null,null,null,null,
     /* S8 189-215 Z8: a 5 gap c199-203, a pier c204-206, a 5 gap c207-211 */
     192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,null,null,null,null,null,192,192,192,192,
-    /* S9 216-242 Z9: a 5 gap c227-231, a pier c232-234, a 5 gap c235-239 */
-    192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,192,192,192,null,null,null,null,null,192,192,192,
+    /* S9 216-242 THE SHIP'S ROPES (test): one over the quay to try, one over a 11-wide basin c232-242 */
+    192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,null,null,null,null,null,null,null,null,null,null,null,
     /* S10 243-269 reward: THE CLOCK TOWER LEDGE (spring c249, ledge c250-252 row 3), the gift row, the goal */
     192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192,192
   ],
@@ -122,7 +126,8 @@ KinanLevels.register({
     [137, 6, 'goose'], [157, 11, 'mallwalker'],   /* S6 */
     [163, 11, 'cone'], [172, 9, 'cone'],   /* S7 */
     [193, 11, 'rollerblader'], [201, 6, 'seagull'], [209, 6, 'goose'],   /* S8 */
-    [220, 11, 'mallwalker'], [229, 6, 'seagull'], [237, 6, 'goose'],   /* S9 */
+      /* S9 */
+       /* S10 */
     [246, 11, 'cone']   /* S10 */
   ],
   candles: [
@@ -134,8 +139,9 @@ KinanLevels.register({
     [136, 11], [139, 11], [142, 9], [145, 9], [146, 11], [148, 9], [151, 10], [153, 11], [155, 11], [159, 11], [161, 11],
     [165, 11], [167, 10], [169, 9], [171, 9], [174, 9], [177, 8], [180, 8], [182, 11], [183, 8], [186, 8],
     [189, 9], [191, 11], [195, 11], [197, 11], [199, 9], [202, 9], [205, 9], [208, 9], [211, 10], [213, 11], [215, 11],
-    [216, 11], [221, 11], [223, 11], [225, 11], [227, 9], [230, 9], [233, 9], [236, 10], [239, 10], [241, 11],
-    [244, 11], [249, 9], [249, 7], [250, 5], [255, 11], [258, 10], [260, 10], [263, 11], [266, 11]
+    [216, 11], 
+    [249, 9], [249, 7], [250, 5], [255, 11], [258, 10], [260, 10], [263, 11], [266, 11],
+    [222, 11], [224, 9], [226, 9], [229, 11], [231, 10], [233, 8], [237, 9], [240, 8], [242, 9], [245, 11]   /* S9 THE SHIP'S ROPES */
   ],
   secrets: [
     { kind: 'visible', col: 122, row: 2, prize: 'heart+candles' },   /* THE CONTAINERS: climb the stack, jump up to the shelf */
@@ -144,6 +150,9 @@ KinanLevels.register({
   ],
   goldenCandle: { col: 114, row: 6 },
   checkpoint: { col: 164, row: 11 },
+  flags: [[220, 11]],   /* a flag right before the test */
+  trial: { from: 230, to: 243 },
+  ropes: [[225, 2, 7], [237, 2, 7]],   /* THE SHIP'S ROPES: the first hangs over the quay: try it; the second over the basin */
   spawn: { col: 2, row: 11 },
   goal: { col: 267, row: 11 },   /* the end of the quays: down into the Metro */
   talk: [

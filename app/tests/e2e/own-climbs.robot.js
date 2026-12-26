@@ -126,22 +126,55 @@ window.__climbs.geysers = (R) => {
       R.mid(m); for (let i = 0; i < 420 && P.rideM === m && m.st !== 'stay'; i++) R.frame(); if (P.rideM !== m && !R.summit() && !m.big) { ok = false; R.note('lost ' + S.i + '.' + a); }
     }
     R.note('top ' + S.i + ' ' + way[way.length-1].st + way[way.length-1].t); if (!ok) continue; if (R.summit()) break;
-    if (last) { if (way[way.length - 1].big) { for (let i = 0; i < 160 && !R.summit(); i++) R.frame(); } else R.up(3, 17); } else R.jumpTo(R.tier(S.i), 110);
+    if (last) { if (O.mid != null) { for (let i = 0; i < 200 && !(P.onGround && !P.rideM); i++) R.frame(); } else if (way[way.length - 1].big) { for (let i = 0; i < 160 && !R.summit(); i++) R.frame(); } else R.up(3, 17); } else R.jumpTo(R.tier(S.i), 110);
   }
+  if (O.q.k2 && O.top >= O.flag.n) return window.__climbs[O.q.k2](R);
   R.free(); return R.summit();
 };
 /* World 15: press one cabin (or let the gargoyle do it), run, hop on the other, ride, jump */
 window.__climbs.lifts = (R) => {
   const O = R.O(), T = 16, P = R.W().P, n = O.pairs.length;
   for (let tries = 0; tries < 30 && !R.summit(); tries++) {
-    R.settle(); if (R.summit()) break; const i = O.top + 1, V = O.pairs[i], a = V.a, b = V.b; if (!V) break;
+    R.settle(); if (R.summit()) break; const i = O.top + 1, V = O.pairs[i]; if (!V) break; const a = V.a, b = V.b;
     for (let k = 0; k < 900 && (V.st !== 'rest' || O.g.st === 'warn' || O.g.st === 'glide' || O.g.st === 'fly' && V.heavy); k++) { const g = O.g; if (g.st === 'glide' && P.onGround && Math.abs(g.x - P.x - 5) < 42 && (P.x + 5 - g.x) * g.dir > 0) R.key('Space', true); else if (P.vy > -2) R.key('Space', false); R.frame(); } R.key('Space', false);
     if (!R.jumpTo(() => R.pad(a), 300)) { R.note('no a' + i); continue; }
     if (V.heavy) { for (let k = 0; k < 200 && O.g.st !== 'warn'; k++) R.frame(); for (let k = 0; k < 24; k++) R.frame(); }
     const side = Math.sign(b.cx - a.cx);
     if (!R.jumpTo(() => (V.st === 'back' ? null : R.pad(b)), 330, () => b.cx - side * 34)) { R.note('no b' + i); continue; }
     R.mid(b); for (let k = 0; k < 500 && P.rideM === b && V.st !== 'hold'; k++) R.frame(); if (P.rideM !== b) { R.note('lost b' + i); continue; }
-    if (i === n - 1) { const c = (b.cx - O.x0) / T; R.up(c - 2, c + 2); } else R.jumpTo(R.tier(i), 130);
+    if (i === n - 1 && !O.q.k2) { const c = (b.cx - O.x0) / T; R.up(c - 2, c + 2); } else R.jumpTo(R.tier(i), 130);
+  }
+  if (O.q.k2 && O.top >= O.flag.n) return window.__climbs[O.q.k2](R);
+  R.free(); return R.summit();
+};
+/* World 14, the second half: hop on the round stone, run on the spot (the other way after every bend), wait under a snake that blows, off at the top */
+window.__climbs.stones = (R) => {
+  const O = R.O(), P = R.W().P; R.bends = 0;
+  for (let tries = 0; tries < 30 && !R.summit(); tries++) {
+    R.settle(); if (R.summit()) break; const V = O.discs.find((q) => q.n === O.top); if (!V) break;
+    for (let i = 0; i < 400 && V.u > 0; i++) R.frame();
+    if (!R.jumpTo(() => R.pad(V.m), 400)) { R.note('no stone ' + V.i); continue; }
+    let seg = 0; for (let i = 0; i < 2400 && P.rideM === V.m; i++) {
+      const top = V.u >= V.b[V.seg + 1], d = top && V.seg < V.run.length - 1 ? V.run[V.seg + 1] : V.run[V.seg], j = V.jets.find((q) => q.y < P.y + 12 && q.y > P.y - 26); if (V.seg !== seg) { seg = V.seg; R.bends++; }
+      if (j && (j.p > 70 || j.p < 4) && !(j.y > P.y + 14)) R.go(0); else R.go(d * 99); R.frame();
+    }
+    if (V.big) { R.key('Space', false); for (let i = 0; i < 160 && !R.summit(); i++) { R.go(0); R.frame(); } } else for (let i = 0; i < 60 && !P.onGround; i++) R.frame(); R.free();
+  }
+  R.free(); return R.summit();
+};
+/* World 15, the second half: into the wind, hold JUMP, out at its side */
+window.__climbs.winds = (R) => {
+  const O = R.O(), T = 16, P = R.W().P, W = O.winds; R.flown = 0;
+  /* he hops at V and holds JUMP; steers for x(); lets go when drop() */
+  const fly = (V, x, drop, max) => { for (let i = 0; i < 300 && Math.abs(P.x + 5 - x()) > 14; i++) { R.go(x() - P.x - 5, 4); R.frame(); if (!P.onGround) break; } R.key('Space', true); for (let i = 0; i < max && !O.lift; i++) { R.go(x() - P.x - 5 - P.vx * 3, 4); R.frame(); if (O.fly) R.flown++; if (drop()) break; if (i > 40 && P.onGround) { R.key('Space', false); R.frame(); R.frame(); R.key('Space', true); } } };
+  for (let tries = 0; tries < 30 && !R.summit(); tries++) {
+    R.settle(); if (R.summit()) break; const n = O.top, V = W.find((q) => q.n === n); if (!V) break; const led = O.tiers[n + 1];
+    if (n < O.tiers.length - 1) { fly(V, () => V.x, () => P.y + P.h < led.y - 16, 700); const at = R.tier(n + 1); for (let i = 0; i < 150 && !O.lift && !at().on(); i++) { R.go(at().x - P.x - 5 - P.vx * 3, 4); if (P.x + 5 > led.x0 + 6 && P.x + 5 < led.x1 - 6) R.key('Space', false); R.frame(); } }
+    else {
+      const V2 = W[W.length - 1]; for (let i = 0; i < 700 && !(V.k > 0.5 && (O.t + V.beat[2]) % V.beat[1] < 30); i++) { R.go(V.x - P.x - 5 - P.vx * 5, 5); R.frame(); }
+      fly(V, () => V.x, () => P.y + P.h < V.y0 + 12 && V2.k > 0.5, 500); for (let i = 0; i < 500 && !O.lift && !R.summit(); i++) { R.go(V2.x - P.x - 5 - P.vx * 3, 4); if (P.y + P.h < O.sum - 8) R.key('Space', false); R.frame(); if (P.onGround && P.y + P.h > O.sum + 8) break; }
+    }
+    R.free();
   }
   R.free(); return R.summit();
 };
