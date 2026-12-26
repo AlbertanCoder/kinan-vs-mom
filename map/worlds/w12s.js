@@ -172,7 +172,7 @@
       ['bah_reef', 262, 330, 1], ['bah_reef', 276, 366, 2], ['bah_reef', 268, 420, 3], ['bah_reef', 288, 456, 4], ['bah_reef', 278, 492, 5], ['bah_reef', 330, 470, 6], ['bah_reef', 226, 176, 7], ['bah_reef', 300, 164, 8], ['bah_reef', 730, 230, 9], ['bah_reef', 556, 520, 10], ['bah_reef', 920, 540, 11], ['bah_reef', 44, 330, 12],
       ['bah_dock', 396, 300, 34], ['bah_dock', 444, 306, 30], ['bah_boat', 414, 336, '#ff8a5c'], ['bah_boat', 460, 330, '#4fbfb0'], ['bah_sloop', 376, 336, '#2a7ad7', 1],
       ['bah_house', 364, 292, 0], ['bah_house', 384, 284, 1, 1], ['bah_house', 412, 278, 2, 1], ['bah_house', 438, 284, 3, 1], ['bah_house', 462, 292, 4], ['bah_house', 425, 288, 5], ['bah_house', 398, 292, 4], ['bah_market', 436, 304], ['label', 418, 240, 'NASSAU'],
-      ['label', 186, 446, 'ANDROS'], ['bah_house', 222, 344, 1], ['bah_house', 236, 356, 2],
+      ['label', 186, 446, 'ANDROS'], ['bah_house', 210, 340, 1], ['bah_house', 212, 364, 2],
       ['bah_pig', 504, 446, 1], ['bah_pig', 552, 436, -1], ['bah_pig', 520, 428, 1], ['bah_pigsign', 496, 426], ['label', 560, 400, 'EXUMA'],
       ['bah_house', 660, 536, 3], ['bah_house', 680, 542, 0], ['bah_house', 704, 556, 2], ['bah_dock', 690, 566, 22], ['bah_boat', 706, 590, '#e8364b'],
       ['bah_salt', 936, 664], ['bah_house', 912, 676, 5], ['bah_house', 1078, 652, 1], ['label', 1010, 610, 'INAGUA'],
