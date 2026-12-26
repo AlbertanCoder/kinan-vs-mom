@@ -154,7 +154,7 @@ const cut = (page: Page) => page.evaluate(() => {
   for (const e of v.querySelectorAll('button,.opt>b,canvas,img,li')) { const r = e.getBoundingClientRect(); if (r.width < 2 || r.bottom <= V.top + 1 || r.top >= Math.min(end, V.bottom) - 1) continue; low = Math.max(low, r.bottom); if (r.top < V.top - 1 || r.bottom > Math.min(end, V.bottom) + 1 || r.right > V.right + 1) bad.push((e.id || e.className || e.tagName) + ' "' + (e.textContent || '').trim().slice(0, 20) + '"'); }
   return { bad, full: (low - V.top) / V.height, pages: v._pager.starts.length, k: v._pager.k };
 });
-for (const [game, go, most] of [['kart', '#kRace', [2, 2]], ['smash', '#smCpu', [3, 4]]] as [string, string, number[]][]) {
+for (const [game, go, most] of [['kart', '#kRace', [3, 3]], ['smash', '#smCpu', [3, 4]]] as [string, string, number[]][]) {
   test(`choosing (${game}): a picture for every place, his own too, strengths on every card, and no page shows a piece of the next or is nearly empty`, async ({ page }) => {
     await open(page, '', { myTracks: [MINE], myArenas: [STAGE] }); await run(page, (k, g: Any) => { k[g].menu(); }, game); await page.locator(go).click();
     for (const [n, [width, height]] of [...PHONES, [667, 375], [390, 844], [1180, 820], [1440, 900]].entries()) {

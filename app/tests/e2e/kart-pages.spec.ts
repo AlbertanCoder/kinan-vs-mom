@@ -261,7 +261,7 @@ test('a save from before loads as it was: nothing new is written into it until h
 });
 
 test('the start tells a new driver what to hold; the menu closes with 3, 2, 1; the candles at the top count at once; Auto GAS drives', async ({ page }) => {
-  await open(page, '', { unlocked: 1, beaten: [], wallet: 12 }); const st = () => run(page, (k) => k.kart.state());
+  await open(page, '', { unlocked: 1, beaten: [], wallet: 12, kartGas: false }); const st = () => run(page, (k) => k.kart.state());
   await page.evaluate(() => { (window as Any).__kartGas = false; }); await run(page, (k) => { k.freeze(false); k.kart.cpuRace('kinan', 0); k.step(120, {}); }); expect(await run(page, (k) => k.kart.goSay())).toMatch(/^Hold (GAS|↑)/); await expect(page.locator('#pad .gasb')).toHaveClass(/goon/);
   await run(page, (k) => { k.step(260, {}); }); expect((await st()).state).toBe('race'); expect(await run(page, (k) => k.kart.goSay()), 'he still stands there').toMatch(/^Hold/);
   await page.evaluate(() => { (window as Any).__kartGas = true; }); await run(page, (k) => { k.step(60, {}); }); expect(await run(page, (k) => k.kart.goSay())).toBe(''); await expect(page.locator('#pad .gasb')).not.toHaveClass(/goon/);

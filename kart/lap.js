@@ -188,7 +188,7 @@ const clipOf = (id) => { const d = LINES[id]; return d ? G.lineClip([d[0], d[1]]
 const NAME = { DAD: 'Dad', KINAN: 'Kinan', MOM: 'Mom', SHAD: 'Shad', CHENOA: 'Chenoa', GRANDPA: 'Grandpa', GLITCHY: 'Glitchy', [N1]: 'Nosy Neighbour', [N2]: 'The Principal', [N3]: 'Big Kid', [N4]: 'Aiden' };
 /* said while they drive: one at a time, never two close together, and each only once a race */
 function say(K, id, must) {
-  const d = LINES[id]; if (!d || !K || K.state === 'over') return false; const T = K.told || (K.told = {}); if (T[id] || !must && K.t - (K.saidAt || -999) < 260) return false;
+  const d = LINES[id]; if (!d || !K || K.state === 'over' || K.lap && K.lap.free) return false; const T = K.told || (K.told = {}); if (T[id] || !must && K.t - (K.saidAt || -999) < 260) return false;
   T[id] = 1; K.saidAt = K.t; const s = G.lineSecs([d[0], d[1], d[2]]); K.itemNote = { id, text: NAME[d[0]] + ': ' + d[1], t: Math.round(s * 60) + 20 }; K.line = must ? K.itemNote : null; VO.playFile(clipOf(id), { html: '<b>' + d[0] + ':</b> ' + escAttr(d[1]), who: G.whoOfVoice(d[0]) }); return true;
 }
 const warm = (ids) => VO.warm(ids.map(clipOf));
