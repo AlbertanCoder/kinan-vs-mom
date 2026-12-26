@@ -2788,6 +2788,20 @@ const WORLD_TUNES = {
     fort: { vol: 0.253, mix: [1, 1.08, 0.61, 1.76, 1.68], bpm: 148, lead: 'pulse', lead2: 'square', order: 'd e a+ b+ d+ e+ a+ c+', bass: '1 1 8 1 1 8 1 1 1 1 8 1 5 5 8 5', fill: ['k.k.k.k.TTTTtttt'] },
     secret: { vol: 0.348, mix: [1, 2.42, 0.72, 1.51, 5.56], bpm: 96, lead: 'bell', arp: 'rain', low: 'round', order: 'd- e a c', bass: '1 - - - - - . . 5 - - - . . 8 .', drums: ['h.......h.......'], fill: ['h...h...h...h...'], echo: 0.4 }
   },
+  w12: {   /* the Bahamas: a morning by the sea; a squeezebox, a guitar, a goatskin drum and somebody scraping a saw. The first line is the one the films of World 12 play too */
+    title: 'Good morning Nassau', key: 'C', sig: '', bpm: 122, beat: 2, bar: 8, vol: 0.338, mix: [1, 1.09, 0.95, 2.64, 1.21], echo: 0.18, echoSteps: 3,
+    lead: 'harp', lead2: 'pluck', harm: 'reed2', arp: 'strum', low: 'upright', bassLow: 40,
+    parts: {
+      a: ['C | F | C | G', "G c2 d e2 c2 | f e d2 c2 A2 | G c2 d e g3 | d6 z2"],
+      b: ['F | C | G7 | C', "a g f2 e d c2 | g e c2 d e c2 | B c2 d f e d2 | c6 z2"],
+      c: ['Am | F | C | G', "A c2 e a2 e2 | f2 a c'2 a f2 | g e2 c g2 e2 | d2 B d g4"],
+      d: ['F | C | Dm7 | G7', "c' a2 f c'2 a2 | g3 e c2 e2 | f2 a f d2 f2 | g3 f d2 B2"],
+      e: ['C | C7 | F | G', "e2 g e c'2 g2 | _b2 a g e2 g2 | a c'2 a f2 a2 | b2 c' b g4"]
+    },
+    order: 'a b a+ b+ c d= c+ e a+ b+', bass: '1 . . 5 . . 8 .', comp: '. 2 . x . 2 . y', drums: ['k...k...', 't..T..T.', 'r.rrr.rr'], fill: ['t.TTt.TT'],
+    fort: { vol: 0.306, mix: [1, 1.09, 1.01, 2.52, 1.44], minor: 1, bpm: 134, lead: 'pulse', lead2: 'harp', harm: 'softp', arp: 'chip', low: 'bass', order: 'c d a+ b+ e c+ a+ b+', bass: '1 . 1 5 . 5 8 .', drums: ['K.t.K.tT', '....s...', 'rrrrrrrr'], fill: ['KtTtsTtT'] },
+    secret: { vol: 0.464, mix: [1, 0.74, 0.76, 3.2, 4.04], bpm: 88, lead: 'bell', order: 'a- c d b', bass: '1 - - 5 - - . .', comp: '. 0 . 2 . 3 . 2', drums: ['....r...'], fill: ['..r...r.'], echo: 0.42 }
+  },
   w13: {   /* Japan: five notes (the black keys of a piano), a plucked string and a garden full of lanterns */
     title: 'Lantern garden', key: 'Db', sig: '_b_e_a_d_g', bpm: 104, beat: 2, bar: 8, vol: 0.353, mix: [1, 2.6, 0.79, 2.09, 1.38], echo: 0.28, echoSteps: 3,
     lead: 'pluck', lead2: 'flute', harm: 'pizz', second: 'octave', arp: 'rain', low: 'round', bassLow: 39, arpLow: 56,

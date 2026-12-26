@@ -62,13 +62,13 @@ describe('the new look of Worlds 1 to 15 (looks/)', () => {
     const list = /const LOOK_FILES = \[([^\]]+)\]/.exec(readFileSync(join(ROOT, 'sw.js'), 'utf8')); expect(list).toBeTruthy();
     expect((list as RegExpExecArray)[1].match(/[a-z]+\d*/g)).toEqual(FILES);
     const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8'); for (const f of SEA_LOOKS) expect(sw.replace(/\s/g, '')).toContain(`'${f.slice(4)}'`);
-    expect(sw).toContain("'./looks/w12/' + k + '.js'"); for (const f of ['core', 'scenes', 'folk']) expect(sw).toContain(`'./sea/${f}.js'`);
+    expect(sw).toContain("map((k) => 'w12/' + k)"); expect(sw).toContain("map((f) => './looks/' + f + '.js')"); for (const f of ['core', 'scenes', 'folk']) expect(sw).toContain(`'./sea/${f}.js'`);
   });
 
   it('every map of the new look (looks/maps/) is fetched by the game, kept offline, and only paints', () => {
     const files = readdirSync(join(ROOT, 'looks', 'maps')).map((f) => f.replace(/\.js$/, '')).sort(), names = (t: string | undefined) => (t ?? '').match(/[\dx][\d.]*/g)?.sort();
     expect(names(/const MAP_LOOKS = \[([^\]]+)\]/.exec(readFileSync(join(ROOT, 'index.html'), 'utf8'))?.[1])).toEqual(files);
-    expect(names(/\.concat\(\[([^\]]+)\]\.map\(\(n\) => 'maps\/' \+ n\)\)/.exec(readFileSync(join(ROOT, 'sw.js'), 'utf8'))?.[1])).toEqual(files);
+    expect(names(/\[([^\]]+)\]\.map\(\(n\) => 'maps\/' \+ n\)/.exec(readFileSync(join(ROOT, 'sw.js'), 'utf8'))?.[1])).toEqual(files);
     for (const f of files) expect(readFileSync(join(ROOT, 'looks', 'maps', `${f}.js`), 'utf8'), f).not.toMatch(/localStorage|sessionStorage|indexedDB|fetch\(|XMLHttp|WebSocket|sendBeacon|https?:\/\/|eval\(|new Function|import\(|importScripts|Math\.random|innerHTML|KinanLevels/);
   });
 

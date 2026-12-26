@@ -48,7 +48,7 @@ createContext(box);
 const G = runInContext('const progress = { vol: { music: 100 } }, musicPref = () => progress.vol.music / 100;\n' + cut('const AudioSys = {', '/* per-channel volumes') + cut('const MIDI =', '\n') + '\n'
   + cut('const Music = {', '/* ============================================================\n   PIXEL ART') + ';({ Music, AudioSys, WORLD_TUNES, TUNE_SOUNDS, DRUMS, progress })', box) as Game;
 
-const WORLDS = Array.from({ length: 15 }, (_, i) => 'w' + String(i + 1).padStart(2, '0')).filter((w) => w !== 'w12');   /* (World 12 was taken out on 2026-12-26) */
+const WORLDS = Array.from({ length: 15 }, (_, i) => 'w' + String(i + 1).padStart(2, '0'));
 const ALL = WORLDS.flatMap((w) => [w, w + 'f', w + 's']);
 const song = (n: string): Song => { const s = G.Music.song(n); if (!s) throw new Error('no tune ' + n); return s; };
 const notes = (s: Song): { at: number; m: number; len: number }[] => s.lead.flatMap((l, at) => (l ? [{ at, m: l[0], len: l[1] }] : []));
@@ -56,7 +56,7 @@ const notes = (s: Song): { at: number; m: number; len: number }[] => s.lead.flat
 const strong = (s: Song, b: number): boolean => (s.bar === 6 ? (s.t.beat === 2 ? b === 0 : b % 3 === 0) : b % (s.bar / 2) === 0);
 
 describe('the tunes of the worlds', () => {
-  it('fourteen worlds, fourteen tunes: names, keys and speeds of their own', () => {
+  it('fifteen worlds, fifteen tunes: names, keys and speeds of their own', () => {
     expect(Object.keys(G.WORLD_TUNES).sort()).toEqual(WORLDS);
     const T = WORLDS.map((w) => G.WORLD_TUNES[w]!);
     expect(new Set(T.map((t) => t.title)).size).toBe(WORLDS.length);
@@ -121,11 +121,10 @@ describe('the tunes of the worlds', () => {
     run('registry.js'); run('manifest.js'); for (const f of ctx.KINAN_LEVEL_FILES as string[]) run(f);
     const K = ctx.KinanLevels as { list: () => string[]; get: (id: string) => { id: string; world: number; song?: string } };
     let own = 0, xmas = 0;
-    const w12 = 'w12' in G.Music.tracks;   /* the Bahamas: its tune is still to be written; as soon as it is there, its levels must play it */
     for (const id of K.list()) {
       const d = K.get(id);
       if (/^xmas-/.test(id)) { xmas++; expect(G.Music.of(id)).toBeNull(); expect(['jingle', 'deck', 'july'], id).toContain(d.song); continue; }
-      if (d.world === 12) { expect(d.song, id).toBeUndefined(); if (!w12) { expect(G.Music.of(id)).toBeNull(); continue; } } else own++;
+      if (d.world !== 12) own++;   /* (the Bahamas are still being built: their eleven are counted when they are all there) */
       expect(d.song, id + ' names no song of its own').toBeUndefined();
       expect(G.Music.of(id), id).toBe('w' + String(d.world).padStart(2, '0') + (/fort$/.test(id) ? 'f' : /secret$/.test(id) ? 's' : ''));
     }
