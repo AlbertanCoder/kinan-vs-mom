@@ -21,10 +21,10 @@ opens again: Japan.
 | Name | Who | Where |
 |---|---|---|
 | ZOE | eleven, like Kinan; the best diver on her island; his friend all through the world, dry sense of humour | 12-1, 12-2, 12-6, 12-castle |
-| CAPTAIN RUTH | Zoe's grandmother; builds wooden sloops by hand and races them; has not lost since 1998 | 12-4, 12-8 |
+| CAPTAIN RUTH | Zoe's grandmother; builds wooden sloops by hand and races them; has not lost since 1998 | 12-5, 12-8 |
 | DESMOND | looks after the pigs; you ask him first | 12-3 |
 | MR. SAM | keeper of the lighthouse; winds it by hand every two hours, all night | 12-fort |
-| WARDEN GRACE | looks after the flamingos | 12-5 |
+| WARDEN GRACE | looks after the flamingos | 12-4 |
 | DR. NIA | reef and blue-hole scientist, with a notebook that survives anything | 12-2, 12-secret, 12-7, 12-castle |
 
 ### Care (binding)
@@ -81,19 +81,19 @@ Wow: the school closes round him like a silver ball and opens on the blue edge o
 ferry, three pigs side by side are a bridge, a pig that climbs out shakes itself and the spray fills a bucket or a boat, a piglet fits through a
 hole. Puzzles with pigs, none of them hard to press, all of them funny. Mom's chair: there is a pig in it, asleep, in her hat. Wow: all the pigs at
 once pull the stuck boat off the sandbar.
-**12-4 THE SLOOP RACE** (George Town, wind). Captain Ruth's wooden sloop, five boats, one race. Start at anchor with the sail down: haul the anchor hand
-over hand, pull up the sail, and she goes. The boat leans in the gusts: Kinan runs out on the long board (the pry) and his weight brings her up
-again; flat boat = fast boat. Duck the boom at every turn (▼). Read the dark patches of wind on the water. Three legs, rivals with faces, places 1 to 5.
-Nobody can lose the level: a boat that tips over is pulled up again and goes on. Gold for first place. Wow: the last leg, all five side by side.
+**12-4 THE FLAMINGO MARCH** (Inagua, sunrise, pink on pink). Flamingos really dance: they march, flag their heads, salute with their wings. Kinan walks in
+the middle of the flock and **copies the leader on the beat** (▶ step, ▲ head flag, ▼ bow, JUMP wing salute). Get it right and more birds join: 12, 60,
+400, the whole lake. Wrong is only funny (they all stare). Between the dances a quiet wade with Warden Grace. The tune of the level IS the dance.
+Wow: the sun comes up and all the birds rise.
 **12-fort THE CANDY-STRIPE LIGHT** (Hope Town, dusk to night). A red and white lighthouse, climbed inside. The lamp is turned by a clockwork that must be
 **wound by hand** (KICK the crank round), then the beam sweeps through the tower: where the light falls, the way up is there (steps, hands of glass),
 and when the clock runs down it goes dark and still, and he must find the next crank. Boss at the top: a giant hermit crab has moved into the
 lamp glass and the whole sea is dark. He is not bad, his shell is too small. Three rounds: he only comes out while it is dark; roll him a new home
 in time (too small: a bucket; too big: the ship's bell; just right: the great pink conch). Wow: the light goes out over the sea and four boats blink back.
-**12-5 THE FLAMINGO MARCH** (Inagua, sunrise, pink on pink). Flamingos really dance: they march, flag their heads, salute with their wings. Kinan walks in
-the middle of the flock and **copies the leader on the beat** (▶ step, ▲ head flag, ▼ bow, JUMP wing salute). Get it right and more birds join: 12, 60,
-400, the whole lake. Wrong is only funny (they all stare). Between the dances a quiet wade with Warden Grace. The tune of the level IS the dance.
-Wow: the sun comes up and forty thousand birds rise.
+**12-5 THE SLOOP RACE** (Man-O-War Cay in the Abacos, where wooden boats have been built by hand since the 1880s; afternoon, wind). Captain Ruth's wooden sloop, five boats, one race. Start at anchor with the sail down: haul the anchor hand
+over hand, pull up the sail, and she goes. The boat leans in the gusts: Kinan runs out on the long board (the pry) and his weight brings her up
+again; flat boat = fast boat. Duck the boom at every turn (▼). Read the dark patches of wind on the water. Three legs, rivals with faces, places 1 to 5.
+Nobody can lose the level: a boat that tips over is pulled up again and goes on. Gold for first place. Wow: the last leg, all five side by side.
 **12-6 THE TURNING WRECK** (an old freighter on the reef; empty, clean, long asleep). Square rooms. The swell rolls the whole ship a quarter turn: floor
 becomes wall, a door becomes a shaft, and **the air always goes to the top**. A bell and a groan come before each roll; later he turns her himself by
 moving the anchor chain (dolphin kick). The way out is only there in the right order. Everything loose slides: crates, a tea trolley, a very calm grouper.
@@ -116,7 +116,7 @@ At 202: a very old, very big octopus, tangled in Glitchy's wires, frightened. Sh
 On the beach Mom sits down. One second. The globe opens: "...neon? ...trains?" Annie screams with joy: JAPAN.
 
 ## The rest of the world
-- **Map** (`map/worlds/w12s.js`): the islands in the paper look of the New Year's map, a sloop sails the trail. Ids 12-1 ... 12-castle like every world.
+- **Map** (`map/worlds/w12s.js`): the real islands a little closer together, one round trip: Nassau, Andros, Exuma, down to Inagua, up the Atlantic side to Hope Town and Man-O-War Cay, the wreck, Bimini, Eleuthera, the sandbars, Long Island. Over the water Kinan sails a sloop. Ids 12-1 ... 12-castle like every world.
 - **Music**: a tune of its own (`w12`): warm, open, a little rolling like a boat; guitar-like plucks, soft marimba, hand claps, no steel drum. The race and
   the tide race have faster variations, the blue hole a slow deep one that loses an instrument every 40 metres and gets them all back on the way up.
 - **Joins**: World 11's end flies here (globe film), World 12's castle opens Japan; 13-1 keeps its gentle start. The finale's guests, credits and goodbyes get
@@ -124,7 +124,7 @@ On the beach Mom sits down. One second. The globe opens: "...neon? ...trains?" A
   taken out are cleared once, the candles stay.
 
 ## Facts (open the page before a line states one)
-Dean's Blue Hole 202 m: en.wikipedia.org/wiki/Dean%27s_Blue_Hole · Sloops: woodenboat.com/online-exclusives/bahamian-sloops-part-i · Flamingos:
+Dean's Blue Hole 202 m: en.wikipedia.org/wiki/Dean%27s_Blue_Hole · Sloops: woodenboat.com/online-exclusives/bahamian-sloops-part-i, Man-O-War Cay: en.wikipedia.org/wiki/Man-O-War_Cay_Boat_Building · Flamingos:
 bnt.bs/explore/inagua/inagua-national-park, audubon.org/magazine/spring-2018/the-bahamas-are-filled-flamingos-once-again · Lighthouse:
 en.wikipedia.org/wiki/Elbow_Reef_Lighthouse · Reef: bnt.bs/explore/andros/northsouthmarinepark ("one of the longest") · Pigs: bahamas.com/swimming-pigs (nobody
 knows how they got there) · Lobsters: pubmed.ncbi.nlm.nih.gov/5783720 · Glass Window: bahamas.com/natural-wonders/glass-window-bridge
