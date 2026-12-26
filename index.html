@@ -238,7 +238,8 @@ html.kartpad .pad .acts .spec{grid-column:1;grid-row:1}html.kartpad .pad .acts .
 html.kartpad .pad .acts .brakeb{grid-column:2;grid-row:2}html.kartpad .pad .acts .gasb{grid-column:3;grid-row:2}
 html.kartpad .pad .acts button{min-height:56px}
 .pad button.gasb{background:#5be37a;color:var(--night);font-size:20px}.pad button.goon{animation:goon .7s ease-in-out infinite alternate}@keyframes goon{from{box-shadow:0 0 0 0 rgba(91,227,122,.9)}to{box-shadow:0 0 0 12px rgba(91,227,122,.25);filter:brightness(1.25)}}.pad button.brakeb{background:#e8364b;color:#fff;font-size:15px}
-.pad.smashpad .dpad{grid-template-columns:1fr 1fr .7fr;grid-template-rows:1fr 1fr}
+.pad.smashpad .dpad{grid-template-columns:1fr 1fr .7fr;grid-template-rows:1fr 1fr}@media (max-width:480px){.pad.smashpad .dpad{grid-template-columns:1fr 1fr 1fr}}
+html.padsmall .pad.smashpad{--bk:.84}html.padlarge .pad.smashpad{--bk:1.22}   /* Settings, Button size: in a fight too (2026-12-26); the sizes below are for NORMAL */
 .pad.smashpad .dpad [data-k="left"]{grid-column:1;grid-row:1/3}.pad.smashpad .dpad [data-k="right"]{grid-column:2;grid-row:1/3}
 .pad.smashpad .dpad [data-k="up"]{grid-column:3;grid-row:1;min-height:36px;font-size:18px}.pad.smashpad .dpad [data-k="down"]{grid-column:3;grid-row:2;min-height:36px;font-size:18px}
 .pad.smashpad .acts{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
@@ -446,12 +447,15 @@ html:not(.sideways) .pad.dpad2 .fzone{top:auto;height:44vh}html:not(.sideways) .
 html.uprightplay .pad.ropepad .dpad{grid-template-rows:38px 38px;align-content:end}html.uprightplay .pad.ropepad .dpad [data-k="up"],html.uprightplay .pad.ropepad .dpad [data-k="down"]{min-height:38px;height:38px;font-size:18px}   /* (on a rope: ▲ over ▼, together as tall as ◀ ▶) */
 html.sideways .pad button.pow:not(:disabled){opacity:.85}
 html.sideways .pad.smashpad .dpad,html.sideways .pad.ropepad .dpad{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto;gap:6px;align-items:center}
-html.sideways .pad.smashpad .dpad [data-k="up"],html.sideways .pad.smashpad .dpad [data-k="down"],html.sideways .pad.ropepad .dpad [data-k="up"],html.sideways .pad.ropepad .dpad [data-k="down"]{width:clamp(44px,6.4vmin,58px);height:clamp(44px,6.4vmin,58px);font-size:16px}
+html.sideways .pad.ropepad .dpad [data-k="up"],html.sideways .pad.ropepad .dpad [data-k="down"]{width:clamp(44px,6.4vmin,58px);height:clamp(44px,6.4vmin,58px);font-size:16px}
+html.sideways .pad.smashpad{--bd:clamp(62px,16.4vmin,86px);--bu:clamp(48px,12.4vmin,58px);--ba:clamp(56px,14.7vmin,72px);--bj:clamp(62px,16.4vmin,84px)}   /* ◀ ▶, ▲ ▼, the fist and its neighbours, JUMP (2026-12-26: they were 48 of 844 dots, a thumb missed them) */
+html.sideways .pad.smashpad .dpad button{width:calc(var(--bd)*var(--bk,1));height:calc(var(--bd)*var(--bk,1))}
+html.sideways .pad.smashpad .dpad [data-k="up"],html.sideways .pad.smashpad .dpad [data-k="down"]{width:max(44px,calc(var(--bu)*var(--bk,1)));height:max(44px,calc(var(--bu)*var(--bk,1)));min-height:0;font-size:16px}
 html.sideways .pad.smashpad .acts{display:grid;grid-template-columns:auto auto;gap:6px;align-items:end;justify-items:end}
-html.sideways .pad.smashpad .acts button{width:clamp(48px,8vmin,72px);height:clamp(48px,8vmin,72px);font-size:19px}
-html.sideways .pad.smashpad .acts button.jump{width:clamp(56px,9vmin,84px);height:clamp(56px,9vmin,84px);font-size:13px}
-@media (min-width:900px) and (min-height:600px){html.sideways .pad.smashpad .acts{gap:9px}html.sideways .pad.smashpad .acts button{width:clamp(72px,11vmin,96px);height:clamp(72px,11vmin,96px);font-size:26px}html.sideways .pad.smashpad .acts button.pow{font-size:17px}html.sideways .pad.smashpad .acts button.jump{width:clamp(80px,12.5vmin,110px);height:clamp(80px,12.5vmin,110px);font-size:16px}html.sideways .pad.smashpad .dpad [data-k="up"],html.sideways .pad.smashpad .dpad [data-k="down"]{width:clamp(56px,8vmin,72px);height:clamp(56px,8vmin,72px)}}   /* (2026-12-25: on a tablet they were 66 of 1180 dots: a thumb missed them) */
-html.sideways .pad.smashpad .acts button.pow{font-size:12px}
+html.sideways .pad.smashpad .acts button{width:calc(var(--ba)*var(--bk,1));height:calc(var(--ba)*var(--bk,1));min-height:0;font-size:21px}
+html.sideways .pad.smashpad .acts button.jump{width:calc(var(--bj)*var(--bk,1));height:calc(var(--bj)*var(--bk,1));font-size:14px}
+@media (min-width:900px) and (min-height:600px){html.sideways .pad.smashpad{--bd:clamp(76px,11vmin,96px);--bu:clamp(56px,8vmin,72px);--ba:clamp(72px,11vmin,96px);--bj:clamp(80px,12.5vmin,110px)}html.sideways .pad.smashpad .acts{gap:9px}html.sideways .pad.smashpad .acts button{font-size:26px}html.sideways .pad.smashpad .acts button.jump{font-size:16px}}   /* (2026-12-25: on a tablet they were 66 of 1180 dots: a thumb missed them) */
+html.sideways .pad.smashpad .acts button.pow{font-size:clamp(14px,3.9vmin,20px)}
 html.sideways.kartpad .pad .acts{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto;gap:6px;align-items:end;justify-items:end}
 html.sideways.kartpad .pad .acts button{width:clamp(46px,7.4vmin,66px);height:clamp(46px,7.4vmin,66px);font-size:12px}
 html.sideways.kartpad .pad .acts button.jump,html.sideways.kartpad .pad .acts button.brakeb{width:clamp(54px,8.6vmin,76px);height:clamp(54px,8.6vmin,76px);font-size:12px}
@@ -841,10 +845,10 @@ html.fill.sideways .pad.smashpad,html.fill.sideways.kartpad .pad{left:calc(var(-
 /* a laptop or a tablet with a mouse or a trackpad, once a finger has brought the buttons: at the bottom, left and right */
 html.fill:not(.sideways):not(.uprightplay) .pad.smashpad:not([hidden]),html.fill:not(.sideways):not(.uprightplay).kartpad .pad:not([hidden]){position:fixed;top:auto;left:calc(var(--padL) + 4px);right:calc(var(--padR) + 4px);bottom:max(9px,env(safe-area-inset-bottom,0px));padding:0;margin:0;z-index:6;display:flex;align-items:stretch;justify-content:space-between;gap:24px;width:auto;max-width:none;height:auto!important;min-height:0!important;background:none;border:0;box-shadow:none}
 html.fill:not(.sideways):not(.uprightplay) .pad.smashpad :is(.dpad,.acts),html.fill:not(.sideways):not(.uprightplay).kartpad .pad :is(.dpad,.acts){display:grid;align-items:stretch;flex:0 1 440px}
-html.fill:not(.sideways):not(.uprightplay) .pad.smashpad button,html.fill:not(.sideways):not(.uprightplay).kartpad .pad button{height:auto!important;min-height:52px!important;min-width:0;font-size:18px}
+html.fill:not(.sideways):not(.uprightplay) .pad.smashpad button,html.fill:not(.sideways):not(.uprightplay).kartpad .pad button{height:auto!important;min-height:calc(52px*var(--bk,1))!important;min-width:0;font-size:18px}
 /* held upright: the fight's and the race's buttons in two rows, as they were made (in one row their words were cut off) */
 html.fill.uprightplay .pad.smashpad :is(.dpad,.acts),html.fill.uprightplay.kartpad .pad .acts{display:grid;align-items:stretch}html.fill.uprightplay.kartpad .pad .dpad{align-items:stretch}html.fill.uprightplay.kartpad .pad .acts button{font-size:clamp(14px,3.8vw,20px)}
-html.fill.uprightplay .pad.smashpad button,html.fill.uprightplay.kartpad .pad button{height:auto!important;min-height:72px!important;min-width:0}
+html.fill.uprightplay .pad.smashpad button,html.fill.uprightplay.kartpad .pad button{height:auto!important;min-height:calc(72px*var(--bk,1))!important;min-width:0}
 html.fill .stage canvas#cv{object-fit:contain}
 html:is(.fill,.mapfill.menus) .app .hud{position:fixed!important;top:calc(var(--padT) + 4px)!important;left:var(--padL)!important;right:var(--padR)!important;width:auto!important;transform:none!important;margin:0;box-sizing:border-box;z-index:7;background:rgba(14,16,44,.62);border-color:rgba(255,255,255,.35)}
 /* Family Brawl on a phone held sideways: no bar with a name on it, only MENU; the fighters' bars move up beside it and the arena gets the room (2026-12-25) */
@@ -1645,10 +1649,10 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
           <button class="mitem" id="fullBtn" type="button">⛶ Fullscreen</button>
           <button class="mitem mtoggle" id="fxBtn" type="button">Effects: Auto</button>
           <button class="mitem mtoggle" id="buzzBtn" type="button" hidden>Vibration: ON</button>
-          <button class="mitem" id="padSizeBtn" type="button" title="The buttons in the levels, with the phone or tablet held sideways" hidden>Button size: NORMAL</button>
+          <button class="mitem" id="padSizeBtn" type="button" title="The buttons in the levels, with the phone or tablet held sideways, and in Family Brawl" hidden>Button size: NORMAL</button>
           <button class="mitem" id="padUpBtn" type="button" title="How high the buttons of the levels are, with the phone held sideways" hidden>Button place: LOW</button>
           <button class="mitem mtoggle" id="padLightBtn" type="button" title="See more of the game through the buttons, with the phone or tablet held sideways" hidden>Lighter buttons: OFF</button>
-          <p class="tiny" id="padHint" hidden>Buttons: the ones in the levels, when you hold it sideways.</p>
+          <p class="tiny" id="padHint" hidden>Buttons: the ones in the levels, when you hold it sideways. Their size counts in Family Brawl too.</p>
         </section>
         <section class="mcol setgrp" data-grp="save" aria-label="Save and app">
           <h3 class="setsign">Save and app</h3>
@@ -28883,12 +28887,13 @@ function padDown(cy) {
 const picFills = () => !el.stage.hidden && !builder;
 /* FAMILY BRAWL AND THE RACE fill the screen too (2026-12-24): the whole old 432 x 240 picture stays in the part of the screen under the top bar (its top left
    corner is at PX, PY), and more of the arena or of the road is drawn all around it. PT: the rows under the top bar; PL, PR: the columns beside the notch */
-let PX = 0, PY = 0, PT = 0, PL = 0, PR = 0, PB = 30, KZ = 1, fitFor = '', padFor = false;   /* PB: how high the fighters' bars are; KZ: how big the race's cards are */
+let PX = 0, PY = 0, PT = 0, PL = 0, PR = 0, PB = 30, KZ = 1, PDECK = 1, fitFor = '', padFor = false;   /* PB: how high the fighters' bars are; KZ: how big the race's cards are */
 const partyNow = () => (kart ? 'kart' : smash ? 'smash' : '');
 function fitParty() {
   const st = el.stage, a = st.clientWidth, b = st.clientHeight, hud = $('.hud'), beside = !!smash && document.documentElement.classList.contains('sideways'), top = beside ? hud.offsetTop : hud.offsetTop + hud.offsetHeight + 2;   /* beside: the fighters' bars stand beside MENU, not under it */
   if (!(a > 0 && b > top + 40)) return [GW, GH];
   const de = document.documentElement.classList, up = de.contains('uprightplay'), solid = !el.pad.hidden && !de.contains('sideways') ? el.pad.offsetHeight : 0;   /* solid: buttons one can't see through; the old picture stays above them */
+  PDECK = solid ? 1 - (solid + 12) / b : 1;   /* where solid buttons begin, as a part of the screen: with LARGE ones the floor has to be higher */
   let s = Math.min(a / GW, (b - top - (solid ? solid + 16 : 0)) / GH), over = 9999;
   if (smash && !el.pad.hidden && !solid) {   /* a phone sideways: the arena's floor (row 176) stands above the buttons, at the size the fighters always had */
     over = Math.min(b, ...[...el.pad.querySelectorAll('button')].map((q) => q.getBoundingClientRect()).filter((q) => q.width).map((q) => q.top));
@@ -45808,7 +45813,7 @@ function smashEye(cam) {
   let z = Math.max(cam.z, tall ? 1.45 : paperFor(S) ? 1.08 : 1.28), lo = 0, hi = 0;
   /* held upright (2026-12-25: they were small, with a wall over them, and a rival was often outside): as close as everybody still fits in, slowly, and the floor low, just over the buttons */
   if (tall && !gone) { const X = S.fighters.filter((f) => !(f.out || f.ko > 0 || f.x < -999) && (!L.sink || Math.abs(f.y - me.y) < 200)).map((f) => clamp(f.x + f.w / 2, AX() - 20, AX() + W + 20)); lo = Math.min(...X); hi = Math.max(...X); z = clamp(W / (hi - lo + 76), 1.36, L.sink ? 1.75 : 2.05); if (E && !cut) z = E.z + (z - E.z) * (1 - Math.exp(-dt / 700)); }
-  const at = (q) => (q * VH - PY) / z;
+  const at = (q) => (Math.min(q, PDECK) * VH - PY) / z;
   let left = cam.left + W / cam.z / 2 - W / z / 2, top = L.sink ? cam.top + H / cam.z - H / z : GROUND * T - at(tall ? 0.71 : 0.8);
   if (!gone) {
     const mx = me.x + me.w / 2, feet = me.y + me.h; let near = null, d = 1e9;

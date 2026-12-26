@@ -146,3 +146,15 @@ test('in an online room Mom is the first computer too, and what the room sends k
   expect(await fighters(page)).toEqual(['kinan human 0', 'mom cpu 0', 'shad cpu 0']); const sent = await page.evaluate(() => (window as Any).__sent.find((q: Any) => q[0] === 'start')?.[1]); expect(sent.players.map((p: Any) => [p.who, !!p.cpu])).toEqual([['kinan', false], ['mom', true], ['shad', true]]);
   await page.evaluate(() => (window as Any).__k11.smash.leave());
 });
+
+test('Button size in Settings counts in a fight: LARGE is bigger, SMALL smaller, nothing overlaps, and NORMAL is big enough for a thumb', async ({ page }) => {
+  await open(page, {}); const size: Record<string, number[]> = {};
+  for (const [w, h] of [[844, 390], [568, 320], [320, 568], [1180, 820]]) for (const z of ['small', 'normal', 'large']) {
+    await page.setViewportSize({ width: w, height: h }); await page.evaluate((q) => { const s = JSON.parse(localStorage.getItem('kinan-remaster-v1') || '{}'); s.padSize = q; for (const k of ['kinan-remaster-v1', 'kinan-remaster-v1-backup']) localStorage.setItem(k, JSON.stringify(s)); }, z); await page.reload(); await page.waitForFunction(() => (window as Any).__k11 && (window as Any).KinanLevels?.ready);
+    await inFight(page, { players: [{ who: 'kinan' }, { who: 'mom', cpu: true }] }); await page.evaluate(() => { document.querySelector('#pad')!.removeAttribute('hidden'); }); await page.waitForTimeout(200);
+    const r = await page.evaluate(() => { const B = [...document.querySelectorAll('#pad .dpad button, #pad .acts button')].map((e) => ({ k: (e as HTMLElement).dataset.k || '', r: e.getBoundingClientRect() })).filter((q) => q.r.width > 0), bad: string[] = [];
+      B.forEach((a, i) => { if (a.r.left < 1 || a.r.right > innerWidth - 1 || a.r.bottom > innerHeight - 1 || a.r.top < innerHeight * 0.35) bad.push('edge ' + a.k); B.slice(i + 1).forEach((c) => { if (a.r.left < c.r.right - 1 && a.r.right > c.r.left + 1 && a.r.top < c.r.bottom - 1 && a.r.bottom > c.r.top + 1) bad.push(a.k + '/' + c.k); }); });
+      const side = (q: string) => Math.min(...[...document.querySelectorAll(q)].map((e) => e.getBoundingClientRect()).filter((e) => e.width).map((e) => Math.min(e.width, e.height))); return { bad, n: B.length, acts: side('#pad .acts button'), all: side('#pad .dpad button, #pad .acts button') }; });
+    expect(r.bad, `${w}x${h} ${z}`).toEqual([]); expect(r.n, `${w}x${h} ${z}`).toBe(8); expect(r.all, `${w}x${h} ${z}: every button`).toBeGreaterThan(43); (size[`${w}x${h}`] ||= []).push(r.acts); }
+  for (const [k, [a, b, c]] of Object.entries(size)) { expect(b, k).toBeGreaterThanOrEqual(56); expect(a, k).toBeLessThan(b * 0.9); expect(c, k).toBeGreaterThan(k === '320x568' ? b - 1 : b * 1.15); }
+});
