@@ -222,5 +222,5 @@ function devilRider() {
   const who = new T.Group(), head = new T.Group(); who.add(W.single((b) => { b.grain(1, 0.06).box(0, 0, 0, 9, 10, 12, '#7a4a34').box(4.6, 1, 0, 0.6, 8, 2, '#d9b36a').box(5, 4, 6, 9, 3, 3, '#7a4a34').box(5, 4, -6, 9, 3, 3, '#7a4a34').box(0.4, 9.4, 0, 8, 2.6, 9, '#d8283c'); }, { rim: 1 })); head.add(W.single((b) => { b.grain(1.4, 0.06).ball(0, 7, 0, 7.6, ['#d8b27a', '#c9a066', '#e2c08c'], 14, 1).box(5.4, 5, 0, 4.4, 5.6, 11.4, '#17141d').box(7.7, 8, 2.4, 0.4, 1.6, 4, '#9fd8ff').box(-1, 14, 0, 9, 1.2, 2.6, '#c2414f'); }, { rim: 1 })); head.position.y = 11; who.add(head); who.position.set(-3, 9.4, 0); who.scale.setScalar(0.82); const scarf = [0, 1, 2, 3, 4].map((k) => { const m = W.single((b) => { b.thin = 1; b.grain(0, 0).box(-3, 0, 0, 6.6, 0.9, 5 - k * 0.5, k % 2 ? '#d8283c' : '#ef4358'); }, { rim: 0 }); who.add(m); return m; });
   return { g: who, head, step(t) { let x = -4, y = 11; scarf.forEach((m, k) => { const a = Math.sin(t * 15 - k * 1.1) * 0.5; m.position.set(x, y, 2); m.rotation.z = a; x -= Math.cos(a) * 6; y -= Math.sin(a) * 6; }); } };
 }
-LP.devilRider = devilRider; LP.S2 = S2; LP.mother = mother;
+LP.devilRider = devilRider; LP.S2 = S2; LP.mother = mother; LP.x2 = { mother, board, text, shine };   /* chapter 3 borrows these */
 };

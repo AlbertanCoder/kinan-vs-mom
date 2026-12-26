@@ -47,6 +47,7 @@ V = {
     'THE MAGPIE FLOCK': ('en-US-JennyNeural', '+18%', '+45Hz', None),              # *
     'THE BIG GOALIE': ('en-CA-LiamNeural', '-10%', '-20Hz', None),                 # *
     'THE BIG BULL MOOSE': ('en-US-GuyNeural', '-15%', '-30Hz', None),              # *
+    'BARKER': ('en-US-SteffanNeural', '+16%', '+6Hz', None),                       # * the carnival barker, fast
     'BRONCO': ('en-US-RogerNeural', '-5%', '-20Hz', None),                         # *
     'THE ALPHA T-REX': ('en-US-ChristopherNeural', '-12%', '-38Hz', 'echo'),       # *
     # 2026-11-11, Season 2 (Shad: "the voices are all the same": Worlds 12-15 had no recordings at all).

@@ -93,3 +93,8 @@ Code: `kart/lap.js` (story, garage, races, coins), `fx/paper-lap.js` (its 3D wor
 
 ## Built (chapter 2, build 110)
 Code: `kart/lap2.js` (races 4 to 6, rivals, road surprises, two cars, lines), `fx/paper-lap2.js` (the three places in 3D), `film/last-lap-dust.js` ("The Dust Devil", after race 6). The garage shows one chapter at a time, with arrows. Without 3D the film's story is told in the garage.
+
+## Built (chapter 3, build 112)
+Code: `kart/lap3.js` (races 7 to 10, rivals, road surprises, two cars, lines), `fx/paper-lap3.js` (the four places in 3D), `film/last-lap-grandpa.js` ("Grandpa Gets In", after race 10). On phones the Cars page shows four cars at a time. A line of the story stays on the screen when a present is picked up, and a first tap on RACE! starts the talk of that race even when somebody is still chatting.
+
+Known: `kart-look.spec.ts` "nothing between the camera and your own ride" fails now and then on the Builder test track `tmine`. It did so before the story too.
