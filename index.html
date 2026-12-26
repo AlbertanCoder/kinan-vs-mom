@@ -46632,7 +46632,7 @@ const KART_TRACKS = [
     pts: [[380, 1180], [760, 1250], [1140, 1190], [1330, 990], [1340, 720], [1250, 480], [1050, 330], [780, 300], [520, 360], [330, 520], [300, 740], [370, 900], [300, 1050]] },
   { name: 'Kitchen Counter Circuit', tune: 'w02', pace: 0.975, cuts: [[0.721, -1]], hills: 0.7, stage: 2, theme: 'kitchen', width: 116, ramps: 1, movers: [['orange', 3]],
     pts: [[300, 1250], [700, 1300], [1080, 1260], [1290, 1100], [1300, 900], [1130, 780], [880, 760], [720, 620], [700, 420], [560, 280], [340, 260], [220, 420], [220, 700], [240, 980]] },
-  { name: 'Bricktown Loop', tune: 'w11', tempo: 1.08, pace: 0.975, from: 8, set: { boxAt: [0.27, 0.815], boostAt: [0.035, 0.505], rampAt: [0.43, 0.945] }, cuts: [[0.271, -1]], hills: 0.8, stage: 3, theme: 'lego', width: 112, ramps: 2, movers: [['brick', 3]],
+  { name: 'Bricktown Loop', tune: 'w11', tempo: 1.08, pace: 0.975, from: 8, set: { boxAt: [0.27, 0.815], boostAt: [0.035, 0.505], rampAt: [0.43, 0.945], moveAt: true }, cuts: [[0.271, -1]], hills: 0.8, stage: 3, theme: 'lego', width: 112, ramps: 2, movers: [['brick', 3]],
     pts: [[300, 1240], [800, 1260], [1230, 1240], [1250, 975], [980, 975], [960, 660], [1260, 640], [1260, 360], [900, 300], [560, 320], [560, 620], [300, 640], [280, 900]] },
   { name: 'Saskatoon Snow Run', tune: 'w01', tempo: 1.12, pace: 1.035, cuts: [[0.259, -1]], hills: 1.15, stage: 5, theme: 'snow', width: 110, ramps: 2, ice: [[0.29, 0.06], [0.69, 0.05]], movers: [['plow', 1]],
     pts: [[240, 1300], [700, 1330], [1150, 1300], [1330, 1150], [1300, 950], [1060, 905], [760, 965], [560, 845], [560, 640], [850, 590], [1150, 620], [1340, 520], [1300, 300], [1000, 220], [650, 260], [380, 220], [220, 420], [250, 700], [290, 960], [240, 1150]] },
@@ -46647,10 +46647,11 @@ function trackUnlocked(i) { if (typeof i === 'string') return !!trackOf(i); cons
 /* THE START LINE of two tracks is somewhere else on their loop (2026-12-25: all six began at the bottom left, to the right). from: at which of the points; set: where
    its gift boxes, arrows and ramps are then. first: how it was before, for an online room with a phone that still has the old game (kartVariant) */
 function kartFrom(t) {
-  const n = t.from, old = { pts: t.pts, cuts: t.cuts, ice: t.ice, boxAt: null, boostAt: null, rampAt: null }, path = kartPath(Object.assign({}, t)); let at = 0; const C = t.pts, m = C.length;
+  const n = t.from, old = { pts: t.pts, cuts: t.cuts, ice: t.ice, boxAt: null, boostAt: null, rampAt: null, moveAt: null }, path = kartPath(Object.assign({}, t)); let at = 0; const C = t.pts, m = C.length;
   for (let i = 0; i < n; i++) at += Math.max(4, Math.ceil(Math.hypot(C[(i + 1) % m][0] - C[i][0], C[(i + 1) % m][1] - C[i][1]) / 7));   /* (as many pieces as kartPath cuts that bit into) */
   const off = path.cum[at] / path.len, f = (q) => (((q - off) % 1) + 1) % 1;
   Object.assign(t, { first: old, pts: C.slice(n).concat(C.slice(0, n)), cuts: (t.cuts || []).map((q) => [f(q[0]), q[1]]), ice: (t.ice || []).map((q) => [f(q[0]), q[1]]) }, t.set);
+  if (t.moveAt) t.moveAt = f;   /* what moves across the road stays where it was on the ground: counted from the new start the first brick came right behind a double bend and got four drivers of five in the first lap */
 }
 KART_TRACKS.forEach((t) => { if (t.from) kartFrom(t); });
 /* THE MIRRORED TRACK: the same road the other way round, as in a mirror (2026-12-25). It is a track of its own, made out of the first one: the road, the walls, the things
@@ -47384,7 +47385,7 @@ function startKart(opts) {
   /* things that move: across the road and back, a snowplow driving along it, frosting geysers by the road */
   kart.movers = [];
   (tr.movers || []).forEach((m, j) => { for (let n = 0; n < m[1]; n++) {
-    const sv = path.len * (((0.17 + j * 0.13 + n * (0.83 / m[1])) % 0.92) + 0.04), def = KMOVER[m[0]];
+    const s1 = ((0.17 + j * 0.13 + n * (0.83 / m[1])) % 0.92) + 0.04, sv = path.len * (tr.moveAt ? tr.moveAt(s1) : s1), def = KMOVER[m[0]];
     kart.movers.push({ kind: m[0], s0: sv, s: sv, lat: 0, ph: n * 1.9 + j * 0.7, x: 0, y: 0, z: 0, a: 0, side: n % 2 ? 1 : -1, img: kartDecoSprite(def.img), erupt: 0, hz: null });
   } });
   if (!kart.alone) (tr.boxAt || [0.24, 0.62]).forEach((f) => [-0.33, -0.11, 0.11, 0.33].forEach((l) => { const q = kartPointAt(path, path.len * f, l * tr.width); kart.boxes.push({ x: q.x, y: q.y, t: 0 }); }));
