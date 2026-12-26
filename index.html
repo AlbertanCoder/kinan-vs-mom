@@ -50564,7 +50564,7 @@ window.__k11 = window.__k11DevOnly() ? {
   pieces: () => pieces.map((pc) => ({ x: pc.x, y: pc.y, j: pc.j, got: hasGold(L.i, pc.j), cool: pieceCool[pc.j] })),
   builder: {
     menu: () => builderMenu(), lab: () => BE.boss, makers: () => BE.makers, rules: () => BE.rules, worlds: () => BE.worlds, party: () => BE.party, films: () => BE.films, keep: () => BE.keep, build: () => (builder ? builder.b : null), startLesson: (id) => BE.lessonStart(id),
-    lessons: () => Object.keys(BE.LESSONS), lesson: () => BE.lessonSteps().map((q) => ({ mark: q.mark || null, drag: q.drag || null, paint: !!q.paint, say: q.say })),
+    makersShut: (as) => BE.makersShut(as), lessons: () => Object.keys(BE.LESSONS), lesson: () => BE.lessonSteps().map((q) => ({ mark: q.mark || null, drag: q.drag || null, paint: !!q.paint, say: q.say })),
     ride: () => (L && P ? { rope: !!P.s2rope, th: P.s2rope ? P.s2rope.th : 0, om: P.s2rope ? P.s2rope.om || 0 : 0, bar: !!P.s2bar, ride: !!P.rideM, mv: L.tw && L.tw.movers[0] ? { x: L.tw.movers[0].x, dir: L.tw.movers[0].dir } : null, hp: P.hp } : null),
     make: (size) => { const b = BE.newBuild(size || 'short'); saveBuild(b); BE.editBuild(b); return progress.builds.length - 1; },
     copy: (i) => { const b = BE.copyStage(i); saveBuild(b); BE.editBuild(b); return progress.builds.length - 1; },

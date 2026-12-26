@@ -7,12 +7,12 @@
 window.KV_BUILDER = function (G) {
 'use strict';
 const {
-  lookSet, MINE_LOOKS, MORE_PLACES, mineCells, mineTheme, mineThings, mineHills, XMAS_LEVELS, MINE_CODES,
+  lookSet, MINE_LOOKS, MORE_PLACES, mineCells, mineTheme, mineThings, mineHills, MINE_CODES,
   $, $$, AudioSys, bIdx, bNorm, bPanelClose, bRows, BSONGS, BTIMES, build, buildLevel, bUp, clamp, creatorActive, customTheme, cv, draw,
   drawAtmosphere, drawBackdrop, drawDaylight, drawFoe, drawS2Back, drawS2Bosses, drawS2Front, drawSky, drawSlabTile, drawTiles,
   drawVignette, el, endKart, endSmash, escAttr, feel, fitPicture, FOE, GIFT_KINDS, gridPack, gridUnpack, GROUND, H, input, isSlope, isXmas, levelTag,
   levelTheme, LV, makeFoe, Music, playCustom, pop, ROWS, run, s2Build, save, saveBuild, scrHead, SFX, showGame, showScreen, solid, SP,
-  stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen, FX, fxSet, mineSig, applyAutoRun, screenPage, talkEnd
+  stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasOpen, FX, fxSet, mineSig, applyAutoRun, screenPage, talkEnd
 } = G;
 const BTOOLS = [
   { id: 'ground', icon: '🟫', name: 'Ground', tile: 1, what: 'ground', help: 'The ground you walk on. Tap to put one down, or drag your finger to paint lots at once.' },
@@ -904,8 +904,8 @@ function drawBuilder() {
 /* ============================================================
    + MORE (2026-12-24, step 1 of the big editor): the pieces of the story's worlds, for levels on the new engine (e: 2).
    Each piece says how a finger makes it: paint (like bricks), hill (drag along it), box (drag a box), tap (one tap), pair (two taps,
-   and the two are joined). A piece opens when he has met it in the story (book, below); all of them open once the Christmas special
-   is finished. Every piece has a lesson of about 30 seconds in a little level of its own (LESSONS).
+   and the two are joined). A piece opens when he has met it in the story (book, below); all of them open once the four Christmas
+   cases are solved. Every piece has a lesson of about 30 seconds in a little level of its own (LESSONS).
    ============================================================ */
 const XTOOLS = [
   { id: 'hill', name: 'Hill', how: 'hill', group: 'Ground', help: 'Put your finger where the hill starts and drag along the way it should go: up or down. The ground under it fills in by itself. Pick a gentle or a steep hill in the row under the tools.' },
@@ -965,8 +965,8 @@ function areaKeys(d, a) {
   return k;
 }
 let book = null;
-function bookMake() {
-  const K = window.KinanLevels, pr = G.progress, first = {}, met = new Set(), all = !!window.KV_TRY || creatorActive() || xmasDone() >= XMAS_LEVELS.length;
+function bookMake(as) {   /* (as: a test's own progress) */
+  const K = window.KinanLevels, pr = as || G.progress, first = {}, met = new Set(), cases = [6, 12, 18, 24].filter((n) => (pr.xmas || {})['xmas-' + n]).length, all = !!window.KV_TRY || creatorActive() || cases === 4;   /* (the four cases, as the lock says: the bonus climbs are extra) */
   const defs = K ? K.list().map((q) => (typeof q === 'string' ? K.get(q) : q)).filter((d) => d && !(K.isLab && K.isLab(d.id))).sort((a, b) => levelOrder(a) - levelOrder(b)) : [];
   const xonly = {};
   for (const d of defs) {
@@ -976,12 +976,16 @@ function bookMake() {
   }
   for (const i of themesOpen()) { met.add('look:' + i); for (const f of LV[i].foes || []) met.add('foe:' + f); }   /* what the Builder has always had */
   for (let i = 0; i < LV.length; i++) for (const f of LV[i].foes || []) if (!first['foe:' + f]) first['foe:' + f] = 'stage ' + i;
-  for (const k of ['boss', 'foemaker', 'powmaker', 'paint', 'allrules']) xonly[k] = true;   /* the makers open once all of Christmas is solved */
-  book = { first: first, met: met, all: all, xonly: xonly };
+  const won = Object.keys(pr.levelsBeaten || {}).filter((id) => /^\d+-castle$/.test(id)).length + cases;   /* castles beaten and Christmas cases solved */
+  book = { first: first, met: met, all: all, xonly: xonly, won: won };
 }
-function xOpen(key) { const t = XTOOLS.filter((q) => q.id === key)[0]; if (book.all || t && t.open) return true; return !book.xonly[key] && book.met.has(key); }
+/* THE MAKERS OPEN ONE AFTER THE OTHER (2026-12-26, the Inspector: "the makers are all locked behind the four Christmas cases"): the enemy maker is open from the
+   start; every castle he beats and every Christmas case he solves opens the next one. All of Christmas solved still opens everything */
+const MAKER_AT = { foemaker: 0, powmaker: 1, paint: 2, boss: 3, allrules: 4 };
+function xOpen(key) { const t = XTOOLS.filter((q) => q.id === key)[0]; if (book.all || t && t.open) return true; if (key in MAKER_AT) return book.won >= MAKER_AT[key]; return !book.xonly[key] && book.met.has(key); }
 function xHint(key) {
   const id = book.first[key];
+  if (key in MAKER_AT) { const n = MAKER_AT[key] - book.won; return 'Beat ' + n + (book.won ? ' more' : '') + ' castle' + (n > 1 ? 's' : '') + (xmasOpen() ? ' or Christmas case' + (n > 1 ? 's' : '') : '') + ' to open this.'; }
   if (book.xonly[key]) return xmasOpen() ? 'Solve all four Christmas cases to open this.' : 'This one is still wrapped. 🎁';
   if (!id) return 'Keep playing the story to open this.';
   if (/^stage /.test(id)) return 'Keep playing the story to open this.';
@@ -1293,7 +1297,7 @@ function xMorePanel(tab) {
   let body = '';
   if (xTab === 'pieces') {
     body = (powerOn() ? '<h4>Basics</h4><div class="xgrid">' + BTOOLS.map((t) => '<button type="button" class="xcard' + (B.tool === t.id ? ' on' : '') + '" data-basic="' + t.id + '"><span class="mkico">' + t.icon + '</span><b>' + t.name + '</b></button>').join('') + '</div>' : '') + XGROUPS.filter((g) => g !== 'Makers' || !powerOn()).map((g) => '<h4>' + g + '</h4><div class="xgrid">' + XTOOLS.filter((t) => t.group === g).map((t) => {
-      const ok = xOpen(t.id), wrapped = !ok && book.xonly[t.id] && !xmasOpen();
+      const ok = xOpen(t.id), wrapped = !ok && book.xonly[t.id] && !(t.id in MAKER_AT) && !xmasOpen();
       return '<button type="button" class="xcard' + (ok ? '' : ' locked') + (B.tool === t.id ? ' on' : '') + '" data-piece="' + t.id + '"' + (ok ? '' : '') + '>' + (wrapped ? '<span class="xgift">🎁</span>' : xIconTag(t.id)) + '<b>' + (wrapped ? '???' : t.name) + '</b>' + (ok ? '' : xLock) + '</button>';
     }).join('') + '</div>').join('');
   } else if (xTab === 'foes') {
@@ -1616,5 +1620,5 @@ function lessonWon(b) {
   document.head.appendChild(s);
 })();
 
-return { picSize, shut, boss: BO, makers: MK, rules: RL, worlds: WD, party: PT, films: FM, keep: KP, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, builderToolbar, bClampCam, newBuild, copyStage };
+return { picSize, shut, boss: BO, makers: MK, rules: RL, worlds: WD, party: PT, films: FM, keep: KP, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, makersShut: (as) => { bookMake(as); const l = Object.keys(MAKER_AT).filter((k) => !xOpen(k)); bookMake(); return l; }, builderToolbar, bClampCam, newBuild, copyStage };
 };
