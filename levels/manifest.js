@@ -126,6 +126,7 @@ self.KINAN_LEVEL_FILES = [
   'w12/fort.js',
   'w12/l01.js',
   'w12/l02.js',
+  'w12/l03.js',
   'w12/l04.js',
   'w13/castle.js',
   'w13/fort.js',
