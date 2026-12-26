@@ -1,4 +1,4 @@
-# The Last Lap: story mode for Family Kart (plan; chapter 1 is built, chapters 2 to 4 are not)
+# The Last Lap: story mode for Family Kart (plan; chapters 1 and 2 are built, 3 and 4 are not)
 
 ## The standard
 Shad, December 25: push to the maximum in the building, the story and the graphics, "just like you did for the other ones". For this that means:
@@ -90,3 +90,6 @@ One version of the game, so its characters are in like everyone else (Shad, Dece
 
 ## Built (chapter 1, build 109)
 Code: `kart/lap.js` (story, garage, races, coins), `fx/paper-lap.js` (its 3D world), `film/last-lap-opening.js` (the opening), tests `app/tests/e2e/last-lap.spec.ts`. Without 3D the garage is drawn flat and tells the opening in speech bubbles.
+
+## Built (chapter 2, build 110)
+Code: `kart/lap2.js` (races 4 to 6, rivals, road surprises, two cars, lines), `fx/paper-lap2.js` (the three places in 3D), `film/last-lap-dust.js` ("The Dust Devil", after race 6). The garage shows one chapter at a time, with arrows. Without 3D the film's story is told in the garage.
