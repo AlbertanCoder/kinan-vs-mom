@@ -19,7 +19,7 @@ const line = (page: Page) => page.evaluate(() => [...document.querySelectorAll('
 const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('kinan-remaster-v1') || '{}').brawl);
 const fighters = (page: Page) => page.evaluate(() => (window as Any).__k11.smash.state().fighters.map((f: Any) => [f.who, f.cpu ? 'cpu' : 'human', f.team].join(' ')));
 /* everything in the list that is not whole in the window, or smaller than a thumb */
-const bad = (page: Page, sel: string) => page.evaluate((q) => { const v = document.querySelector('.scrv')!.getBoundingClientRect(); return [...document.querySelectorAll(q)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < 0 || r.right > innerWidth || r.top < v.top - 1 || r.bottom > v.bottom + 1 || r.width < Math.min(39.5, innerWidth * 0.117) || r.height < 39.5); }).map((e) => (e.id || e.textContent) + ' ' + JSON.stringify(e.getBoundingClientRect())); }, sel);
+const bad = (page: Page, sel: string) => page.evaluate((q) => { const v = document.querySelector('.scrv')!.getBoundingClientRect(); return [...document.querySelectorAll(q)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < 0 || r.right > innerWidth || r.top < v.top - 1 || r.bottom > v.bottom + 1 || r.width < 39.9 || r.height < 39.5); }).map((e) => (e.id || e.textContent) + ' ' + JSON.stringify(e.getBoundingClientRect())); }, sel);
 test.afterEach(() => { expect(errors).toEqual([]); });
 
 test('he chooses whom he fights: Mom first, a tap on a place and then on somebody, one more, one less; it is remembered', async ({ page }) => {
@@ -129,7 +129,7 @@ test('the end of a fight: the winner on the stage, everybody moves; the candles 
     await page.evaluate(() => { const k = (window as Any).__k11; for (const i of [1, 2, 3, 4]) k.smash.tweak(i, { out: true, stocks: 0, outAt: i }); k.step(3, {}); }); await expect(page.locator('#smStage')).toBeVisible({ timeout: 20000 });
     const shot = () => page.locator('#smStage').evaluate((c) => (c as HTMLCanvasElement).toDataURL()), one = await shot(); await expect.poll(shot, { message: at + ': they move' }).not.toBe(one);
     expect(await page.evaluate(() => { const v = document.querySelector('.scrv') as Any, r = document.querySelector('#smStage')!.getBoundingClientRect(); return [v._pager.starts.length, r.width > 120, r.left >= 0 && r.right <= innerWidth]; }), at).toEqual([1, true, true]); }
-  const purse = await page.evaluate(() => JSON.parse(localStorage.getItem('kinan-remaster-v1') || '{}').wallet); expect(purse).toBeGreaterThan(220); await expect(count).toContainText(String(purse)); await page.locator('#smLeave').click(); await expect(page.locator('#smCpu')).toBeVisible(); await expect(count).toContainText(String(purse));
+  const purse = await page.evaluate(() => JSON.parse(localStorage.getItem('kinan-remaster-v1') || '{}').wallet); expect(purse).toBeGreaterThan(220); await expect(count).toContainText(String(purse)); await expect(count).toBeVisible(); await page.locator('#smLeave').click(); await expect(page.locator('#smCpu')).toBeVisible(); await expect(count).toContainText(String(purse)); await page.evaluate(() => (window as Any).__k11.kart.menu()); await expect(count).toBeVisible(); await expect(count).toContainText(String(purse));
 });
 
 test('on a tablet held sideways the buttons of the fight are big enough for a thumb', async ({ browser }) => {
@@ -157,4 +157,49 @@ test('Button size in Settings counts in a fight: LARGE is bigger, SMALL smaller,
       const side = (q: string) => Math.min(...[...document.querySelectorAll(q)].map((e) => e.getBoundingClientRect()).filter((e) => e.width).map((e) => Math.min(e.width, e.height))); return { bad, n: B.length, acts: side('#pad .acts button'), all: side('#pad .dpad button, #pad .acts button') }; });
     expect(r.bad, `${w}x${h} ${z}`).toEqual([]); expect(r.n, `${w}x${h} ${z}`).toBe(8); expect(r.all, `${w}x${h} ${z}: every button`).toBeGreaterThan(43); (size[`${w}x${h}`] ||= []).push(r.acts); }
   for (const [k, [a, b, c]] of Object.entries(size)) { expect(b, k).toBeGreaterThanOrEqual(56); expect(a, k).toBeLessThan(b * 0.9); expect(c, k).toBeGreaterThan(k === '320x568' ? b - 1 : b * 1.15); }
+});
+
+/* ---- the second round of the outside check (2026-12-26) ---- */
+test('a new player has four stages, one of them sinks, and begins in the bedroom; the others say how they open; an old save keeps what it had', async ({ page }) => {
+  await open(page, { unlocked: 1, beaten: [], wallet: 0, totalCandles: 0 }); await pick(page); await expect(page.locator('#smWhere')).toContainText('Bedroom');
+  const st = () => page.evaluate(() => [...document.querySelectorAll('.arenabtn[data-arena]')].filter((b) => !(b as HTMLButtonElement).disabled && /^\d+$/.test((b as HTMLElement).dataset.arena!)).map((b) => [Number((b as HTMLElement).dataset.arena), b.classList.contains('sinkbtn')]));
+  expect(await st()).toEqual([[0, false], [1, false], [2, false], [11, true]]); await expect(page.locator('.arenabtn[data-arena="3"] .plock')).toContainText('Beat stage 4');
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('kinan-remaster-v1')!); s.unlocked = 30; s.beaten = [0, 1, 2, 3, 4, 5]; for (const k of ['kinan-remaster-v1', 'kinan-remaster-v1-backup']) localStorage.setItem(k, JSON.stringify(s)); }); await page.reload(); await ready(page); await pick(page);
+  expect((await st()).map((q) => q[0])).toEqual([0, 1, 2, 3, 4, 5, 11, 12]);
+});
+
+test('two players: the bars say P1 and P2, alone they do not', async ({ page }) => {
+  await open(page); const words = (o: Any) => page.evaluate((q) => { const k = (window as Any).__k11, p = CanvasRenderingContext2D.prototype as Any, was = p.fillText, out: string[] = []; k.smash.menu(); k.smash.start({ arena: 0, players: [{ who: 'kinan' }, { who: 'chenoa' }, { who: 'mom', cpu: true }], ...q }); k.step(200, {});
+    return new Promise<string[]>((r) => { p.fillText = function (t: string, ...a: Any[]) { out.push(String(t)); return was.call(this, t, ...a); }; setTimeout(() => { p.fillText = was; r([...new Set(out)]); }, 500); }); }, o);
+  const two = await words({ local2: true }); expect(two).toContain('P1 KINAN'); expect(two).toContain('P2 CHENOA'); expect(two).toContain('MOM');
+  const one = await words({ players: [{ who: 'kinan' }, { who: 'mom', cpu: true }] }); expect(one.filter((w) => /^P\d /.test(w))).toEqual([]); expect(one).toContain('MOM');
+});
+
+test('on tablets and laptops the pages are full, the stars stay inside their cards, and the buttons at the end stand in the middle', async ({ page }) => {
+  await open(page, { brawl: { rivals: ['mom', 'shad'] } });
+  for (const [width, height] of [[768, 1024], [820, 1180], [1180, 820], [1366, 768], [844, 390]]) { const at = `${width}x${height}`; await page.setViewportSize({ width, height }); await pick(page); await page.waitForTimeout(250);
+    const m = await page.evaluate(() => { const v = document.querySelector('.scrv')!, V = v.getBoundingClientRect(), out: string[] = []; let low = 0; for (const c of document.querySelectorAll('.brawlpick .pickbtn')) { const r = c.getBoundingClientRect(); for (const e of c.querySelectorAll('.kstat i,.kstat span')) { const q = e.getBoundingClientRect(); if (q.width && (q.left < r.left + 1 || q.right > r.right - 1)) out.push(c.textContent!.slice(0, 8) + ' ' + Math.round(Math.max(r.left - q.left, q.right - r.right))); } }
+      const end = (v as Any)._pager.starts[1] ?? 1e9; for (const e of v.querySelectorAll('button')) { const q = e.getBoundingClientRect(); if (q.width && q.top - V.top < end - 1) low = Math.max(low, q.bottom); } return { out, full: (low - V.top) / V.height }; });
+    expect(m.out, at).toEqual([]); expect(m.full, at).toBeGreaterThan(0.75); expect(m.full, at).toBeLessThanOrEqual(1.01); if (width > 844) expect(await bad(page, '[data-level],[data-teams],[data-speed],#itemsBtn'), `${at}: the rules are on page 1`).toEqual([]);
+    if (width === 844) continue; await inFight(page, { players: ['kinan', 'mom', 'shad', 'chenoa', 'dad'].map((who, i) => ({ who, cpu: i > 0 })) }); await page.evaluate(() => { const k = (window as Any).__k11; for (const i of [1, 2, 3, 4]) k.smash.tweak(i, { out: true, stocks: 0, outAt: i }); k.step(3, {}); }); await expect(page.locator('#smStage')).toBeVisible({ timeout: 20000 }); await page.waitForTimeout(250);
+    const o = await page.evaluate(() => { const B = ['#smAgain', '#smPick', '#smLeave'].map((q) => document.querySelector(q)!.getBoundingClientRect()), l = Math.min(...B.map((r) => r.left)), r = Math.max(...B.map((q) => q.right)); return { mid: Math.abs((l + r) / 2 - innerWidth / 2), h: Math.min(...B.map((q) => q.height)), list: document.querySelector('.overlist')!.getBoundingClientRect().width, pages: (document.querySelector('.scrv') as Any)._pager.starts.length }; });
+    expect(o.mid, at).toBeLessThan(12); expect(o.h, at).toBeGreaterThanOrEqual(56); expect(o.list, at).toBeGreaterThan(width * 0.4); expect(o.pages, at).toBe(1); }
+});
+
+test('the story\'s hearts and candles are not over the menus of the Brawl, on a phone held upright its top is one row; on the title they are back', async ({ page }) => {
+  await open(page); await page.setViewportSize({ width: 390, height: 844 }); const hud = () => page.evaluate(() => ({ seen: [...document.querySelectorAll('.hud .hearts,.hud .stat')].filter((e) => (e as HTMLElement).getBoundingClientRect().width > 0).length, h: document.querySelector('.hud')!.getBoundingClientRect().height, menu: document.querySelector('#menuBtn')!.getBoundingClientRect() }));
+  await page.evaluate(() => (window as Any).__k11.smash.menu()); for (const go of ['', '#smHow', '#smCpu']) { if (go) await page.locator(go).click(); await page.waitForTimeout(120); const q = await hud(); expect(q.seen, go).toBe(0); expect(q.h, go).toBeLessThan(66); expect(q.menu.right, go).toBeGreaterThan(330); if (go) await page.locator('.scrhead .mback').click(); }
+  await page.evaluate(() => (window as Any).__k11.kart.menu()); expect((await hud()).seen).toBeGreaterThan(0);
+});
+
+test('no thin line of the next page shows over the page buttons of a phone', async ({ browser }) => {
+  const c = await browser.newContext({ viewport: { width: 320, height: 568 }, deviceScaleFactor: 1.5, serviceWorkers: 'block' }), page = await c.newPage(); await open(page); await pick(page); await page.waitForTimeout(400);
+  const box = await page.evaluate(() => { const v = document.querySelector('.scrv')!, V = v.getBoundingClientRect(), k = v.querySelector('.scrcurtain')!.getBoundingClientRect(); return { x: V.left + 2, y: k.top + 2, width: V.width - 4, height: V.bottom + 1.5 - k.top - 2 }; }); expect(box.height).toBeGreaterThan(3);
+  const png = (await page.screenshot({ clip: box })).toString('base64'); const red = await page.evaluate(async (b) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const q = document.createElement('canvas'); q.width = i.width; q.height = i.height; const x = q.getContext('2d')!; x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, q.width, q.height).data; let a = 255, z = 0; for (let k = 0; k < d.length; k += 4) { a = Math.min(a, d[k]); z = Math.max(z, d[k]); } return z - a; }, png);
+  expect(red, 'gold or white on the dark blue').toBeLessThan(25); await c.close();
+});
+
+test('How to play says how one drops through a shelf', async ({ page }) => {
+  await open(page); await page.evaluate(() => (window as Any).__k11.smash.menu()); await page.locator('#smHow').click(); await expect(page.locator('.howto')).toContainText('▼ twice on a shelf');
+  for (const [width, height] of [[320, 568], [844, 390], [390, 844]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(200); expect(await page.evaluate(() => { const v = document.querySelector('.scrv') as Any; return [...v.querySelectorAll('.howto li')].every((e: Any) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height <= v.clientHeight + 1); }), `${width}x${height}`).toBe(true); }
 });
