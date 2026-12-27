@@ -14,7 +14,7 @@ test.setTimeout(150_000);
 let errors: string[] = [];
 const ready = (page: Page) => page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
 async function open(page: Page, save: unknown = SAVE, backup: unknown = save) {
-  page.on('pageerror', (e) => { if (!/due to access control checks/.test(e.message)) errors.push(e.message); });   /* (Safari's engine calls a download that a reload cut short an error) */
+  page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(([k, a, b]) => { if (!localStorage.getItem('seeded')) { localStorage.setItem('seeded', '1'); localStorage.setItem(k, a); localStorage.setItem(k + '-backup', b); } }, [KEY, JSON.stringify(save), JSON.stringify(backup)]);
   await page.goto(BASE); await ready(page);
 }
@@ -59,16 +59,20 @@ test('two tabs at once: the levels finished in one are never lost by a save in t
   for (const q of [page, two]) await q.evaluate(() => (window as unknown as { __k11: { builder: { make: (s: string) => number } } }).__k11.builder.make('short'));
   const names = async () => ((await saved(page)) as unknown as { builds: { name: string }[] }).builds.map((b) => b.name);
   await expect.poll(names, { timeout: 4000 }).toEqual(['My level 1', 'My level 1']);
-  await page.waitForTimeout(500); expect((await names()).length, 'and they stay').toBe(2);
   /* the same moment, made certain: the other tab writes a save that never saw this tab's newest level */
   await two.evaluate((k) => { (window as unknown as { __old: string }).__old = localStorage.getItem(k)!; }, KEY);
   await page.evaluate(() => (window as unknown as { __k11: { builder: { make: (s: string) => number } } }).__k11.builder.make('short'));
   expect((await names()).length).toBe(3);
   await two.evaluate((k) => localStorage.setItem(k, (window as unknown as { __old: string }).__old), KEY);
   await expect.poll(async () => (await names()).length, { timeout: 4000 }).toBe(3);
-  /* a full list in each, all different: the tabs do not go on answering each other */
-  for (const q of [page, two]) await q.evaluate((t) => { const w = window as unknown as { __n: number; __k11: { progress(): { builds: { id?: string; name: string }[] } } }, b = w.__k11.progress().builds; w.__n = 0; window.addEventListener('storage', () => { w.__n++; });
-    while (b.length < 50) b.push({ ...JSON.parse(JSON.stringify(b[0])), id: t + b.length, name: t + b.length }); }, q === page ? 'a' : 'b');
+  /* a full list in each, all different: the tabs do not go on answering each other (each tab opens with a list of its own: progress() only hands out a copy) */
+  type Made = { id?: string; name: string }; const now = (await saved(page)) as unknown as { builds: Made[] }, mine = (q: Page) => q.evaluate(() => ((window as unknown as Win).__k11.progress() as unknown as { builds: Made[] }).builds.map((b) => b.id));
+  for (const q of [page, two]) {
+    const list = JSON.stringify({ ...now, builds: Array.from({ length: 50 }, (_, i) => ({ ...now.builds[0], id: (q === page ? 'a' : 'b') + i, name: (q === page ? 'a' : 'b') + i })) });
+    await q.goto(BASE.replace(/index\.html.*/, 'robots.txt')); await q.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, list]); await q.goto(BASE); await ready(q);
+    await q.evaluate(() => { const w = window as unknown as { __n: number }; w.__n = 0; window.addEventListener('storage', () => { w.__n++; }); });
+  }
+  const [a, b] = [await mine(page), await mine(two)]; expect([a.length, b.length, a.filter((id) => b.includes(id)).length], 'two full lists, nothing the same').toEqual([50, 50, 0]);
   await Promise.all([page, two].map((q) => q.evaluate(() => (window as unknown as Win).__k11.beatLevel('1-5')))); await page.waitForTimeout(1500);
   for (const q of [page, two]) expect(await q.evaluate(() => (window as unknown as { __n: number }).__n)).toBeLessThan(12);
   /* and a new game on purpose is still a new game */
