@@ -22942,7 +22942,7 @@ function updateFoes() {
     if (f.dizzy > 0) { foeDizzyTick(f); continue; }   /* taekwondo: kicked — knocked back, then dizzy (stompable, harmless) */
     /* (Shad, 2026-12-24: the snowballs froze when the dog barked, and "they didn't ever unstuck"; 2026-12-26: in every world, not only at
        Christmas): a stunned foe keeps its walk for afterwards, and falls to the floor if it was in the air */
-    if (f.stun > 0 || f.distract > 0) { if (f.vx) f.goVx = f.vx; else if (!f.goVx && !f.perchVx && f.def.beh === 'walker' && f.baseVx) f.goVx = Math.abs(f.baseVx) * (f.face < 0 ? -1 : 1); if (f.def.beh !== 'flyer') { f.vy = Math.min(6.5, (f.vy || 0) + 0.3); f.vx = 0; moveY(f); } }
+    if (f.stun > 0 || f.distract > 0) { if (f.vx) f.goVx = f.vx; else if (!f.goVx && !f.perchVx && f.def.beh === 'walker' && f.baseVx) f.goVx = Math.abs(f.baseVx) * (f.face < 0 ? -1 : 1); if (f.def.beh !== 'flyer') { f.vy = Math.min(6.5, (f.vy || 0) + 0.3); f.vx = 0; moveY(f); if (f.y > H + 30) { f.alive = false; f.dead = 20; continue; } } }   /* (over a gap it is gone at once, 2026-12-27) */
     if (f.stun > 0) { f.stun--; f.vx = 0; f.charge = 0; continue; }
     if (f.distract > 0) { f.distract--; f.vx = 0; continue; }
     if (f.goVx) { if (!f.vx) f.vx = f.goVx; f.goVx = 0; }
