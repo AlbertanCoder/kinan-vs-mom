@@ -58,9 +58,11 @@ test('every place in the picture list has a painting', async ({ page }) => {
   const ids = [...mine.matchAll(/'([^']+)'/g)].map((m) => m[1]).concat([...more.matchAll(/'p([^']+)':/g)].map((m) => m[1])); expect(ids.length).toBeGreaterThan(180); expect(new Set(pics).size).toBe(pics.length);
   const bad = await page.evaluate(async (list) => {
     const add = (f: string) => new Promise<void>((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = () => ok(); s.onerror = no; document.head.appendChild(s); });
-    await add('looks/scenery.js'); await add('looks/kit.js'); for (let w = 1; w <= 15; w++) await add('looks/w' + String(w).padStart(2, '0') + '.js');
-    const W = window as unknown as { KV_LOOK: (b: object) => { K: object }; KV_LOOKS: Record<string, (k: object) => Record<string, unknown>> }, K = W.KV_LOOK({ solid: () => false, tileAt: () => 0, isSlope: () => false }).K, all: Record<string, unknown> = {}; for (const w in W.KV_LOOKS) Object.assign(all, W.KV_LOOKS[w](K)); return list.filter((q) => !all[q]);
-  }, ids); expect(bad).toEqual([]);
+    const out: string[] = []; await add('looks/scenery.js'); await add('looks/kit.js'); for (let w = 1; w <= 15; w++) await add('looks/w' + String(w).padStart(2, '0') + '.js').catch(() => out.push(w + '-'));
+    const W = window as unknown as { KV_LOOK: (b: object) => { K: object }; KV_LOOKS: Record<string, (k: object) => Record<string, unknown>> }, K = W.KV_LOOK({ solid: () => false, tileAt: () => 0, isSlope: () => false }).K, all: Record<string, unknown> = {}; for (const w in W.KV_LOOKS) Object.assign(all, W.KV_LOOKS[w](K)); return { out, bad: list.filter((q) => !all[q] && !out.some((w) => q.startsWith(w))) };
+  }, ids); expect(bad.bad).toEqual([]);
+  /* World 12 is not in the game for now: none of its places is offered (300 to 310 have no level theme). Every other world is here */
+  expect(bad.out.filter((w) => w !== '12-')).toEqual([]); if (bad.out.length) { await open(page); expect(await page.evaluate(() => { const k = (window as unknown as { __k11: { builder: { make: (s: string) => void } } }).__k11; k.builder.make('short'); (document.querySelector('#bLook') as HTMLElement).click(); [...document.querySelectorAll<HTMLElement>('button')].find((b) => /Place/.test(b.textContent || '') && b.offsetParent)!.click(); const h = [...document.querySelectorAll('h4')].map((q) => q.textContent); return [h.includes('World 1'), h.includes('World 12')]; })).toEqual([true, false]); }
   for (const m of mine.matchAll(/(\d+):/g)) expect(pics).toContain(m[1]);
 });
 
