@@ -25,7 +25,7 @@ test.afterEach(() => { expect(errors).toEqual([]); });
 const run = <R, A>(page: Page, f: (k: Any, a: A) => R | Promise<R>, a?: A): Promise<R> => page.evaluate(([src, arg]) => new Function('k', 'a', `return (${src})(k, a)`)((window as Any).__k11, arg), [f.toString(), a] as [string, A]) as Promise<R>;
 /* look: '' = the look of Low (a test browser's own), 'medium' = the paper world */
 async function open(page: Page, look = '', more: Any = {}) {
-  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('pageerror', (e) => { /* (a notice, not a fault: a size changed while sizes were being told, and it is told in the next picture) */ if (e.message !== 'ResizeObserver loop completed with undelivered notifications.') errors.push(e.message); });
   await page.addInitScript(([save, fx]) => {
     if (localStorage.getItem('seeded')) return; localStorage.setItem('seeded', '1'); localStorage.setItem('kinan-remaster-v1', save); localStorage.setItem('kinan-fx', JSON.stringify({ pick: fx || 'low' })); if (fx) localStorage.setItem('kinan-paper-test', '1');
   }, [JSON.stringify({ unlocked: 30, beaten: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, bTour: 1, myTracks: [MINE], myArenas: [STAGE], ...more }), look]);
@@ -165,7 +165,7 @@ for (const [game, go, most] of [['kart', '#kRace', [3, 3]], ['smash', '#smCpu', 
     /* the strengths are the numbers they really drive (or fight) with, and every picture is a picture of its own */
     const p = await page.evaluate(() => ({ stars: [...document.querySelectorAll('.pickbtn')].map((b) => ((b.textContent || '').match(/[★☆]{5}/g) || []).map((s) => s.split('★').length - 1)),
       pics: [...document.querySelectorAll('.arenabtn[data-track] canvas,.arenabtn[data-arena] canvas')].map((c) => { const q = c as HTMLCanvasElement, d = q.getContext('2d')!.getImageData(0, 0, q.width, q.height).data, s = new Set<number>(); for (let i = 0; i < d.length; i += 4 * 7) s.add((d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | d[i + 2] >> 4); return { n: s.size, u: q.toDataURL() }; }) }));
-    expect(p.stars.length).toBe(5); expect(p.stars.every((s) => s.length >= 2)).toBe(true); expect(p.pics.length).toBe(game === 'kart' ? 19 : 16); expect(p.pics.every((q) => q.n > 8)).toBe(true); expect(new Set(p.pics.map((q) => q.u)).size).toBe(p.pics.length);
+    expect(p.stars.length).toBe(5); expect(p.stars.every((s) => s.length >= 2)).toBe(true); expect(p.pics.length).toBe(game === 'kart' ? 19 : 16); expect(Math.min(...p.pics.map((q) => q.n)), 'colours in the plainest picture (an empty one has 1; Firefox makes them small with fewer in between)').toBeGreaterThan(4); expect(new Set(p.pics.map((q) => q.u)).size).toBe(p.pics.length);
     if (game === 'kart') { const by = Object.fromEntries(WHO.map((w, i) => [w, i])), order = await page.evaluate(() => [...document.querySelectorAll('.pickbtn')].map((b) => (b as HTMLElement).dataset.who!)); expect(order.length).toBe(Object.keys(by).length); const S = (w: string) => p.stars[order.indexOf(w)]; expect([S('dad')[0], S('kinan')[1], S('kinan')[2], S('dad')[3], S('kinan')[0], S('dad')[1], S('dad')[2]]).toEqual([5, 5, 5, 5, 1, 1, 1]); }
   });
 }
