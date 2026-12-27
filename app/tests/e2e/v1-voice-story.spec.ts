@@ -448,7 +448,7 @@ test.describe('V1 · the classic stages speak with audio/vo2', () => {
     await spy(page);
     await seed(page, (d) => { d.won = false; d.wonWorlds = []; d.unlocked = 2; d.beaten = [0]; d.mapWorld = 0; d.mapSeen = {}; d.mapSel = {}; });   /* won = false: with the reward codes gone, a won World 1 opens World 2 (C2) */
     await page.goto(PROD_URL);
-    await page.locator('#menuBtn').click(); await page.locator('#partyBtn').click(); await page.locator('#classicBtn').click();   /* 2026-10-28: Classic stages are in THE MENU's More games */
+    await page.locator('#menuBtn').click(); await page.locator('#partyBtn').click(); await page.locator('#classicBtn').click();   /* 2026-10-28: Classic stages are in THE MENU's All games */
     await page.locator('.lvchip[data-stop="0"]').click();
     await page.locator('#wmPlay').click();
     await expect(page.locator('#dialog')).toBeVisible({ timeout: 5000 });

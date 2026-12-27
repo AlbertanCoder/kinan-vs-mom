@@ -5,7 +5,7 @@ import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
 /* C2 — one clean menu, no codes (2026-10-28, Shad; index.html block "THE MENU").
    One ☰ MENU button in the top corner on every screen opens one panel: Resume · World map · Pets · Shop ·
    Settings (sound / music / voice, Auto-run, Install the app, credits) ·
-   How to play · Watch the intro · More games · Title screen. In a level it is the pause. The old scattered
+   How to play · Watch the intro · All games · Title screen. In a level it is the pause. The old scattered
    buttons are gone (the header's pause / sound / audio / install buttons, the map's bottom row, the title's tool
    row); the touch controls stay. The reward codes are gone: everything unlocks by playing.
    The donation link ("Support future worlds") was taken out on 2026-12-26: the last test here checks that it stays out. */
@@ -68,9 +68,10 @@ test.describe('C2 · one menu button, nothing scattered', () => {
     };
     const gone = ['#pauseBtn', '#vol', '#installBtn', '#installBtn2', '#audioBox', '#volX', '#mobileFoot', '#owTitle', '#owPets', '#owShop', '#owHow', '#codeBtn', '#petsBtnT'];
     const noneOf = async (where: string) => { for (const id of gone) await expect(page.locator(id), `${where}: ${id}`).toHaveCount(0); };
-    /* the title: PLAY / CONTINUE, Start over and Menu, nothing else */
-    await expect(page.locator('#startBtn')).toContainText('CONTINUE');
-    await expect(page.locator('#screen button:not(#xmasBtn):not(.toughb)')).toHaveCount(3);   /* (the Christmas button is there only in the season) */
+    /* the title: the four games (2026-12-27, Shad), Start over and Menu, nothing else */
+    await expect(page.locator('#startBtn')).toContainText('Continue');
+    await expect(page.locator('#screen .gtile')).toHaveCount(4);
+    await expect(page.locator('#screen button:not(#xmasBtn):not(.toughb)')).toHaveCount(6);   /* (the Christmas button is there only in the season) */
     await expect(page.locator('#newBtn')).toBeVisible();
     await expect(page.locator('#titleMenuBtn')).toBeVisible();
     await expect(page.locator('#snd')).toBeHidden();   /* the sound switch lives in Settings now */
@@ -91,11 +92,11 @@ test.describe('C2 · one menu button, nothing scattered', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the title is simple: a new save shows PLAY and Menu (no Start over yet); the menu opens from the title too', async ({ page }) => {
+  test('the title is simple: a new save shows the four games and Menu (no Start over yet); the menu opens from the title too', async ({ page }) => {
     const errors = watchErrors(page);
     await boot(page);
-    await expect(page.locator('#startBtn')).toContainText('PLAY');
-    await expect(page.locator('#screen button:not(#xmasBtn):not(.toughb)')).toHaveCount(2);
+    await expect(page.locator('#startBtn')).toContainText('Kinan vs. Mom');
+    await expect(page.locator('#screen button:not(#xmasBtn):not(.toughb)')).toHaveCount(5);
     await expect(page.locator('#newBtn')).toHaveCount(0);
     await page.locator('#titleMenuBtn').click();
     await expect(page.locator('#menu')).toBeVisible();
@@ -109,7 +110,7 @@ test.describe('C2 · one menu button, nothing scattered', () => {
 });
 
 test.describe('C2 · every menu entry works', () => {
-  test('from the map: Resume, World map, Pets, Shop, Settings, How to play, Watch the intro, More games and Title screen each do their job and come back to the map', async ({ page }) => {
+  test('from the map: Resume, World map, Pets, Shop, Settings, How to play, Watch the intro, All games and Title screen each do their job and come back to the map', async ({ page }) => {
     test.setTimeout(120_000);
     const errors = watchErrors(page);
     await seed(page, SAVED);
@@ -166,7 +167,7 @@ test.describe('C2 · every menu entry works', () => {
     await expect(page.locator('#cut')).toBeHidden();
     await mapUp(page);
     expect(await mapState(page)).toMatchObject({ world: 1, at: 1 });
-    /* More games: Family Brawl, Family Kart and Builder live here now */
+    /* All games: Family Brawl, Family Kart and World Builder live here too */
     await openMenu(page); await page.locator('#partyBtn').click();
     await expect(page.locator('#menuParty')).toBeVisible();
     for (const id of ['#smashBtn', '#kartBtn', '#buildBtn']) await expect(page.locator(id), id).toBeVisible();

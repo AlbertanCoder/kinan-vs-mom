@@ -1381,6 +1381,39 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .scened .titlego:not(.two){width:min(480px,100%)!important;margin-left:auto;margin-right:auto}
 .scened .modebtn{padding:12px 18px 14px}
 :is(.screen) .titlego .xmasbtn{--c:#b3202e;color:#fff;box-shadow:inset 0 3px 0 #e8626e,inset 0 -5px 0 #7e1420}
+.gpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;grid-column:1/-1;width:100%;grid-auto-rows:1fr}
+.gtile{--c:var(--blk);display:grid;grid-template-rows:auto 1fr;min-width:0;padding:0;margin:0;overflow:hidden;font:inherit;color:#fff;text-align:center;cursor:pointer;background:var(--c);border:4px solid var(--ink);border-image:var(--px) 1 / 4px;border-radius:0;background-clip:padding-box;box-shadow:inset 0 -6px 0 rgba(0,0,0,.26);touch-action:manipulation;transition:transform .12s}
+.gtile .gtpic{display:block;width:100%;height:var(--gh,140px);image-rendering:pixelated;border-bottom:4px solid var(--ink)}
+.gtile .gtx{display:grid;gap:3px;align-content:center;padding:8px 8px 13px;min-width:0}
+.gtile b{font:400 25px/1 var(--display);letter-spacing:.02em;white-space:nowrap}.gtile small{font:700 14.5px/1.25 var(--read);color:rgba(255,255,255,.95)}
+.gtile.g-mom{--c:var(--gold)}.gtile.g-mom,.gtile.g-mom small{color:#241a05}.gtile.g-kart{--c:#2f69b8}.gtile.g-brawl{--c:#a83a78}.gtile.g-build{--c:#2f7d45}
+.gtile:hover{transform:translateY(-3px);filter:brightness(1.07)}.gtile:active{transform:translateY(2px);filter:none}.gtile:focus-visible{outline:4px solid #fff3b0;outline-offset:2px}
+.titleask{margin:0;font:400 24px/1.1 var(--display);letter-spacing:.03em;color:#fff;text-shadow:0 2px 0 var(--ink),0 2px 8px rgba(6,10,40,.9)}
+.titlewrap{width:min(1180px,100%)}.scened .titleside .titlego{width:100%!important;gap:12px}
+/* under them one row: Christmas in the season, how tough, the menu. A narrow window has them under each other */
+.scened .titlego.two{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) auto}.scened .titlego:not(.two){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.titlego .xmasbtn{grid-area:2/1!important;min-height:64px!important}.titlego .toughrow{grid-area:2/2!important;width:100%!important;align-self:center}.titlego:not(.two) .toughrow{grid-column:1!important}
+.scened .titlego .titlerow{grid-area:2/3;width:auto;margin:0;align-items:stretch}.titlego:not(.two) .titlerow{grid-column:2!important}.titlego .titlerow .titlebtn{min-height:0!important;padding:4px 18px 8px;flex:1 1 auto!important}
+.gtile small{text-wrap:balance}
+@media (min-width:740px) and (max-width:899px){.scened .titlego.two{grid-template-columns:minmax(0,1fr) minmax(0,1.24fr) auto}.titlego .toughrow{gap:5px}.titlego .toughb{font-size:13.5px!important;letter-spacing:.02em;gap:4px;padding:4px 2px}.titlego .toughb .uipic{width:24px;height:24px}.titlego .titlerow{gap:6px}.titlego .titlerow .titlebtn{padding:4px 9px 7px!important;font-size:14.5px!important}.scened .titlego .xmasbtn{padding:6px 10px 9px}}
+@media (orientation:portrait) and (min-width:740px) and (max-width:1100px){.scened .titlego.two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.scened .titlego.two .titlerow{grid-column:2}.scened .titlego.two .toughrow{grid-area:3/1/4/-1!important;width:min(520px,100%)!important}html .screen .titlescr .logo{display:none}.titlego .titlerow .titlebtn{font-size:18px!important}.titlego .toughb{font-size:16px!important}}
+@media (max-width:739px){.scened .titlego.two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.titlego .xmasbtn{min-height:48px!important}.scened .titlego.two .titlerow{grid-column:2}.scened .titlego.two .toughrow{grid-area:3/1/4/-1!important;width:min(480px,100%)!important}.scened .titlego:not(.two){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.titlego:not(.two) .titlerow{gap:6px}.titlego:not(.two) .titlerow .titlebtn{padding:4px 6px 7px;font-size:14px!important}}
+.titlego .toughb{min-height:44px!important}@media (max-width:380px){.titlego .toughb .uipic{width:18px;height:18px}.titlego .toughb{font-size:12px;gap:2px}}
+@media (prefers-reduced-motion:reduce){.gtile{transition:none}}
+@media (min-width:900px) and (min-height:560px){.gpick{--gh:clamp(110px,21vh,210px)}.scened h1.title .t1{font-size:clamp(54px,11vh,104px)!important}}
+@media (orientation:portrait){.gpick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (orientation:portrait) and (min-width:641px){.gpick{--gh:clamp(120px,14vh,190px)}}
+@media (orientation:portrait) and (max-width:640px){
+.gpick{gap:9px;--gh:clamp(62px,10vh,112px)}.gtile{border-width:3px;border-image-width:3px}.gtile .gtx{padding:6px 5px 10px}.gtile b{font-size:clamp(14.5px,4.6vw,22px);white-space:nowrap}.gtile small{font-size:13px;line-height:1.2}
+.scened .titleside .titlego{grid-template-columns:minmax(0,1fr)!important;gap:9px}.titlego .xmasbtn,.scened .titlego .toughrow,.scened .titlego .titlerow{grid-area:auto/1/auto/1!important;width:100%!important}.titlego .xmasbtn{min-height:60px!important}.titlego .titlerow .titlebtn{min-height:48px!important}
+html .screen .titlescr .titletip{display:none}
+.scened h1.title .t1{font-size:min(10.4vw,46px);white-space:nowrap}.scened .titlescr{padding:clamp(8px,2vh,22px) 12px 0}.titleask{font-size:19px}.titlewrap{gap:8px}.titleside{gap:8px}}
+@media (orientation:landscape) and (max-height:500px){
+.gpick{gap:8px;--gh:clamp(52px,20vh,84px)}.gtile{border-width:3px;border-image-width:3px}.gtile .gtx{padding:4px 5px 8px;gap:1px}.gtile b{font-size:18px}.gtile small{font-size:12.5px;line-height:1.15}
+.titleask{display:none}.scened .titleside .titlego{gap:8px}.titlewrap{width:100%;gap:4px}.titlego .xmasbtn{min-height:52px!important}.titlego .toughsay{display:none}.titlego .toughb{min-height:48px}.titlego .titlerow .titlebtn{padding:4px 12px 7px;font-size:15px!important}}
+@media (orientation:landscape) and (max-width:739px){.gtile b{font-size:clamp(13.5px,2.4vw,17px)!important;letter-spacing:0}}
+@media (orientation:landscape) and (max-height:365px){.gtile .gtx{padding:3px 3px 7px}.gtile small{display:none}.gtile #saveNote{display:none}.titlego .modebtn small{display:none!important}}
+@media (max-width:360px){.gtile small{display:none}.titleask{display:none}}@media (max-width:360px) and (max-height:600px){.titlego .toughsay{display:none}.gpick{--gh:58px!important}.scened .titleside .titlego{gap:7px}.titlego .xmasbtn{min-height:52px!important}}
 .titlego .modebtn .mico{display:grid;place-items:center;width:58px}.titlego .modebtn .uipic{width:54px;height:54px}
 .titlego .modebtn small{font-weight:700}.titlego .xmasbtn small{white-space:normal;overflow:visible;text-overflow:clip}
 .titlego.two .titlerow,.titlego .titlerow{width:min(480px,100%);margin:0 auto}
@@ -1638,7 +1671,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
   </div>
 </div>
 <!-- THE MENU (2026-10-28, Shad): one ☰ MENU button in the top corner opens this one panel on every screen. In a
-     level, a race or a fight it pauses the game (it IS the pause). Settings and More games are pages of it. -->
+     level, a race or a fight it pauses the game (it IS the pause). Settings and All games are pages of it. -->
 <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="menuTitle">
  <div class="menuwrap">
   <canvas class="menuart" id="menuArt" aria-hidden="true"></canvas>
@@ -1663,7 +1696,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
         <button class="mitem c-xmas" id="bookBtn" type="button" hidden>Christmas book</button>
         <button class="mitem" id="settingsBtn" type="button">Settings</button>
         <button class="mitem" id="padBtnP" type="button" title="How big and how high the buttons on the screen are" hidden>Buttons</button>
-        <button class="mitem" id="partyBtn" type="button">More games</button>
+        <button class="mitem" id="partyBtn" type="button">All games</button>
         <button class="mitem" id="howBtn" type="button">How to play</button>
         <button class="mitem" id="introBtn" type="button">Watch the intro</button>
         <button class="mitem" id="endingBtn" type="button" hidden>Watch the ending</button>
@@ -1761,12 +1794,12 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
       <div class="btnrow"><button class="btn go" id="s2QuitNo" type="button">◀ No, keep playing</button></div>
     </div>
     <div class="mpage" id="menuParty" hidden>
-      <div class="mhead"><button class="btn mback" id="partyBack" type="button">◀ Back</button><h2 class="mtitle">More games</h2></div>
+      <div class="mhead"><button class="btn mback" id="partyBack" type="button">◀ Back</button><h2 class="mtitle">All games</h2></div>
       <div class="mgrid mbig mparty">
         <button class="mitem big c-red" id="xmasMenuBtn" type="button" data-sub="Four snowy mysteries">Christmas levels</button>
         <button class="mitem big c-shop" id="smashBtn" type="button" data-sub="Bonk the family off the stage">Family Brawl</button>
         <button class="mitem big c-map" id="kartBtn" type="button" data-sub="Race the family's real rides">Family Kart</button>
-        <button class="mitem big c-pets" id="buildBtn" type="button" data-sub="Make your own levels">Builder</button>
+        <button class="mitem big c-pets" id="buildBtn" type="button" data-sub="Make your own levels">World Builder</button>
         <button class="mitem wide" id="classicBtn" type="button" hidden title="The first version of the game, from October 2026. Its story is the old one, apart from the main adventure.">The Original Birthday Game (2026)</button>
       </div>
     </div>
@@ -1785,22 +1818,22 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
      file; registry.js holds the data contract and loads them (window.KinanLevels). -->
 <!-- KV_BUILD: this build's number, the same as sw.js CACHE (app/tests/unit/levels-registry.test.ts checks). Every script is
      asked for with ?v=KV_BUILD, so an old copy kept by the browser is never mixed with a new page. Bump both together. -->
-<script>window.KV_BUILD='121';
+<script>window.KV_BUILD='122';
 /* a script of the page that did not arrive is asked for again, three times */
 window.kvAgain=function(s,n){n=n||1;if(n>3)return;setTimeout(function(){var t=document.createElement('script');t.src=s.src.replace(/&r=.*$/,'')+'&r='+n;t.onerror=function(){window.kvAgain(t,n+1);};document.head.appendChild(t);},400*n);};</script>
 <!-- World 12, the Bahamas: the sea (docs/BAHAMAS-KIT.md). BEFORE levels/registry.js: the level files of World 12 build on it while they are read (one of the
      three that does not arrive is asked for again there, and World 12 waits for it) -->
-<script src="sea/core.js?v=121"></script>
-<script src="sea/scenes.js?v=121"></script>
-<script src="sea/folk.js?v=121"></script>
-<script src="levels/manifest.js?v=121" onerror="kvAgain(this)"></script>
-<script src="levels/registry.js?v=121" onerror="kvAgain(this)"></script>
+<script src="sea/core.js?v=122"></script>
+<script src="sea/scenes.js?v=122"></script>
+<script src="sea/folk.js?v=122"></script>
+<script src="levels/manifest.js?v=122" onerror="kvAgain(this)"></script>
+<script src="levels/registry.js?v=122" onerror="kvAgain(this)"></script>
 <!-- V1: the Worlds 1-5 story lines (GENERATED by tools/story-lines.mjs; block "STORY LINES" plays them) -->
-<script src="audio/lines/lines.js?v=121" onerror="kvAgain(this)"></script>
-<script src="audio/dad-lines.js?v=121" onerror="kvAgain(this)"></script>
-<script src="audio/story-fixes.js?v=121" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips.js?v=121" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips-all.js?v=121" onerror="kvAgain(this)"></script>
+<script src="audio/lines/lines.js?v=122" onerror="kvAgain(this)"></script>
+<script src="audio/dad-lines.js?v=122" onerror="kvAgain(this)"></script>
+<script src="audio/story-fixes.js?v=122" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips.js?v=122" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips-all.js?v=122" onerror="kvAgain(this)"></script>
 <script>
 /* ============================================================
    M1 QUARANTINE — legacy 3D experiment (reference only)
@@ -4855,7 +4888,7 @@ function levelReturn() {
 
 /* ============================================================
    THE CHRISTMAS LEVELS (2026-12-22: a gift for Kinan's Christmas visit). Worlds of six levels, levels/xmas/ (made by
-   tools/season2/xmas.py), on their own screen: the title's 🎄 button (in the season), Menu › More games (always),
+   tools/season2/xmas.py), on their own screen: the title's 🎄 button (in the season), Menu › All games (always),
    or the link ?xmas=1. All open from the start and off the world map: they never touch the main story's progress.
    progress.xmas { 'xmas-1': 1, ... }: the ones he has finished; gift: he has opened his present (the Christmas toque).
    Four whodunnits (the Missing Presents, the Lost Sleigh, the Frozen Festival, the Stolen Midnight), six levels each. The cast, the clues, the Christmas boss fights and the
@@ -11843,7 +11876,7 @@ window.addEventListener('resize', () => { if (document.documentElement.classList
 /* ============================================================
    THE MENU (2026-10-28, Shad: one Menu button, a clean panel, no codes).
    ☰ MENU in the top corner (every screen) opens #menu: Resume · World map · Pets · Shop · Settings ·
-   How to play · Watch the intro · More games · Title screen (+ Restart / Reset kart while a game runs).
+   How to play · Watch the intro · All games · Title screen (+ Restart / Reset kart while a game runs).
    In a level, a race or a fight it IS the pause (setPaused shows it); on the title, the map and the other
    screens it opens over them and Resume closes it. Settings: the sound switch, music / effects / voice
    volumes, captions, the device voice, Auto-run, effects, vibration, fullscreen, Install the app
@@ -12229,7 +12262,7 @@ $('#movesBtn').addEventListener('click', () => { SFX.click(); const f = myFighte
 $('#movesBack').addEventListener('click', () => { SFX.click(); if (inGame()) menuGo('main'); else menuShow(false); });
 $('#movesTry').addEventListener('click', () => { SFX.click(); practiceStart(movesWho); });
 $('#jumpBack').addEventListener('click', () => { SFX.click(); if (jumpWorld) { jumpWorld = 0; jumpDraw(); } else menuGo('main'); });
-/* More games: Family Brawl, Family Kart, Builder, and the classic stages for a save that has some */
+/* All games: Family Brawl, Family Kart, World Builder, and the classic stages for a save that has some */
 function partyRefresh() {
   const rs = progress.resume && LV[progress.resume.i] ? progress.resume : null;
   const cont = !!rs || progress.beaten.length > 0 || progress.unlocked > 1;
@@ -42210,11 +42243,11 @@ function roomSignHTML() {
 function titlePlaySub() {
   const wm = progress.wmap, n = Object.keys(progress.levelsBeaten || {}).length;
   if (GUEST && !progress.introSeen) return 'World 9 · Montreal';   /* Annie's link: her save starts there */
-  if (wm || n > 0) return 'Continue on the world map · World ' + (wm ? wm.w : 1) + ' · ' + n + (n === 1 ? ' level' : ' levels') + ' cleared';
+  if (wm || n > 0) return 'Continue · World ' + (wm ? wm.w : 1) + ' · ' + n + (n === 1 ? ' level' : ' levels') + ' cleared';
   const worlds = owReleased;
   return worlds + (worlds === 1 ? ' world' : ' worlds') + ' · 1 birthday · 4 cats · 2 dogs';
 }
-function refreshTitlePlaySub() { const s = curScreen === 'title' && $('#saveNote'); if (s) s.textContent = titlePlaySub(); }
+function refreshTitlePlaySub() { const s = curScreen === 'title' && $('#saveNote'); if (s) s.textContent = titlePlaySub().replace(/ · /g, '\u00a0· '); }   /* (a line breaks after a dot, never before it) */
 /* THE GAME'S NAME (World 11, 2026-10-29): "Kinan vs. Mom" until the 11-castle is won, then "Kinan vs. Worlds" for good
    (progress.worldsName, saved): the title, the top bar, the page title, the home-screen name, the install note */
 function gameName() { return progress && progress.worldsName ? 'Kinan vs. Worlds' : 'Kinan vs. Mom'; }
@@ -42225,10 +42258,21 @@ function applyGameName() {
   if (m) m.setAttribute('content', gameName().replace('vs.', 'vs'));
   const t1 = document.querySelector('#screen h1.title .t1');
   if (t1 && /^Kinan vs\. (Mom|Worlds)$/.test(t1.textContent)) t1.textContent = gameName();
+  const tn = curScreen === 'title' && document.querySelector('#startBtn b'); if (tn) tn.textContent = gameName();
   if (el.stageLbl && /^KINAN vs\. (MOM|WORLDS)/.test(el.stageLbl.textContent)) el.stageLbl.textContent = el.stageLbl.textContent.replace(/^KINAN vs\. (MOM|WORLDS)/, gameLabel());
   const eb = document.getElementById('endingBtn');
   if (eb) eb.hidden = !progress.endingSeen;   /* the menu replays the ending once it has been seen */
   const fb = document.getElementById('finaleBtn'); if (fb) fb.hidden = !progress.s2FinalSeen;
+}
+/* the four games of the opening screen: [button, its picture, its name, its line, what a tap does] */
+function titleGames(playSub) {
+  const made = (progress.builds || []).length;
+  return [
+    ['startBtn', 'mom', gameName(), playSub, playEntry],
+    ['titleKart', 'kart', 'Family Kart', "Race the family's real rides", kartMenu],
+    ['titleBrawl', 'brawl', 'Family Brawl', 'Bonk the family off the stage', smashMenu],
+    ['titleBuild', 'build', 'World Builder', 'Make your own levels' + (made ? ' · ' + made + ' so far' : ''), builderMenu]
+  ];
 }
 function titleScreen() {
   if (smash) endSmash();
@@ -42241,12 +42285,12 @@ function titleScreen() {
   refreshMenuCounters();   /* the header shows the REAL wallet and star count (round-2 P8) */
   renderPetStat();
   curScreen = '';
-  const cont = !!(progress.resume && LV[progress.resume.i]) || progress.beaten.length > 0 || progress.unlocked > 1;   /* the classic stages: in THE MENU's More games */
+  const cont = !!(progress.resume && LV[progress.resume.i]) || progress.beaten.length > 0 || progress.unlocked > 1;   /* the classic stages: in THE MENU's All games */
   /* PLAY: the overworld map (Producer ruling 2026-10-27) */
   const wm = progress.wmap, mapGo = GUEST ? !!progress.introSeen : !!wm || Object.keys(progress.levelsBeaten || {}).length > 0;   /* Annie's link: START until her World 9 opening */
   const playSub = titlePlaySub();
   /* the front door (Shad, 2026-10-28: simple and obvious): PLAY / CONTINUE, Start over, and the Menu. Everything else
-     (Pets, the Shop, Settings, How to play, the intro, more games) is in THE MENU */
+     (Pets, the Shop, Settings, How to play, the intro, all games) is in THE MENU. 2026-12-27: the party games stand beside PLAY too (Shad, playing the live game) */
   /* Shad, 2026-10-29 (phone screenshots, upright and sideways): the same things both ways (sideways had lost Kinan's
      picture and the golden-candle line), the PLAY line never cut short, and the screen filled: centred upright;
      sideways the title row on top and the buttons stretched wide below (Shad's suggestion) */
@@ -42257,8 +42301,11 @@ function titleScreen() {
     '<p class="eyebrow titleeye">' + (xs ? 'A Christmas present from Shad' : 'A birthday game from Shad · Saskatoon, Saskatchewan') + '</p>' +
     '<h1 class="title"><span class="t1">' + gameName() + '</span><span class="t2">Birthday Remaster</span></h1>' +
     '</div><div class="titleside">' +
+    '<p class="titleask" id="titleAsk">What do you want to play?</p>' +
     '<div class="titlego' + (xs ? ' two' : '') + '">' +
-    '<button class="modebtn go btnbeat" id="startBtn" type="button"><span class="mico">' + uiImg('cake') + '</span><span class="mt"><b>PLAY · ' + (mapGo ? 'CONTINUE' : 'START') + '</b><small id="saveNote">' + escAttr(playSub) + '</small></span></button>' +
+    /* THE FOUR GAMES, side by side and all the same size (2026-12-27, Shad: "it deserves its own title"; they were two taps deep in the menu) */
+    '<div class="gpick" role="group" aria-labelledby="titleAsk">' + titleGames(playSub).map(([id, pic, name, sub]) =>
+      '<button class="gtile g-' + pic + '" id="' + id + '" type="button"><canvas class="gtpic" data-game="' + pic + '" aria-hidden="true"></canvas><span class="gtx"><b>' + name + '</b><small' + (id === 'startBtn' ? ' id="saveNote"' : '') + '>' + escAttr(sub.replace(/ · /g, '\u00a0· ')) + '</small></span></button>').join('') + '</div>' +
     (xs ? '<button class="modebtn xmasbtn" id="xmasBtn" type="button"><span class="mico">' + uiImg(xmasOpen() ? 'tree' : 'gift') + '</span><span class="mt"><b>CHRISTMAS SPECIAL</b><small>' + (!xmasOpen() ? 'Still wrapped. No peeking!' : xmasDone() ? xmasDone() + ' of ' + xmasShown().length + ' levels solved' : '4 mysteries · ' + XMAS_LEVELS.filter(([id]) => !isXBonus(id)).length + ' new levels + ' + Object.keys(XMAS_BONI).filter((id) => !XMAS_BONI[id].secret).length + ' big climbs') + '</small></span></button>' : '') +
     '<div class="toughrow" id="toughTitle" role="radiogroup" aria-label="How tough?"></div>' +
     '<div class="titlerow">' +
@@ -42271,7 +42318,7 @@ function titleScreen() {
   titleScene(xs); toughPaint();
   { const sc = el.screen.querySelector('.scrc'); if (sc) sc.classList.add('titlescr'); }
   curScreen = 'title'; nextChip();
-  $('#startBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); playEntry(); });
+  for (const [id, , , , go] of titleGames('')) $('#' + id).addEventListener('click', () => { AudioSys.init(); SFX.click(); go(); });
   { const xb = $('#xmasBtn'); if (xb) xb.addEventListener('click', () => { AudioSys.init(); SFX.click(); xmasScreen(); }); }
   $('#titleMenuBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); menuShow(true); });
   const nb = $('#newBtn');
@@ -42334,12 +42381,90 @@ function titleScene(xmas) {
   };
   const tick = (t) => {
     if (tok !== titleTok || !cv.isConnected) return;
-    if (t - last > (menuEl.hidden ? 32 : 120) && !el.screen.hidden) { last = t; paint(t); }
+    if (t - last > (menuEl.hidden ? 32 : 120) && !el.screen.hidden) { last = t; paint(t); gamePics(t, still); }
     if (!still) requestAnimationFrame(tick); else setTimeout(() => tick(performance.now()), 600);
   };
   tick(performance.now());
   if (introDue() && newCuts()) setTimeout(() => { if (tok === titleTok && cv.isConnected) xfilmWarm('intro'); }, 1500);   /* (the opening film is fetched while the title is up) */
 }
+/* THE PICTURES ON THE FOUR GAMES (2026-12-27): a small moving scene each, painted with the game's own figures: Mom after Kinan, the family's rides, the two
+   of them in a fight, and a level that is being built block by block */
+let gamePicsAt = 0;
+function gamePics(t, still) {
+  if (t - gamePicsAt < 45 && gamePicsAt <= t) return; gamePicsAt = t;
+  for (const c of $$('.gtpic', el.screen)) {
+    const w = c.clientWidth, h = c.clientHeight; if (!w || !h) continue;
+    const d = Math.min(2, window.devicePixelRatio || 1), W1 = Math.round(w * d), H1 = Math.round(h * d); if (c.width !== W1 || c.height !== H1) { c.width = W1; c.height = H1; }
+    const k = Math.max(1, Math.round(H1 / 44)), g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingEnabled = false;
+    GAME_PICS[c.dataset.game](g, W1 / k, H1 / k, still ? 5200 : t, k);
+  }
+}
+const GAME_PICS = (() => {
+  const box = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }, wrap = (v, n) => ((v % n) + n) % n;
+  const sky = (g, W1, H1, cs) => cs.forEach((c, i) => box(g, c, 0, H1 * i / cs.length, Math.ceil(W1), Math.ceil(H1 / cs.length) + 1));
+  /* a figure in a pose, its feet at x, y; face -1: looking left */
+  const man = (g, who, img, pose, x, y, face, turn) => { const im = pose ? poseImage(who, img, pose) : img, fx = im.kp ? im.kp.x + 8 : im.width / 2, fy = im.kp ? im.kp.y + im.kp.h : im.height; g.save(); g.translate(Math.round(x), Math.round(y)); if (turn) { g.translate(0, -9); g.rotate(turn); g.translate(0, 9); } if (face < 0) g.scale(-1, 1); g.drawImage(im, -fx, -fy); g.restore(); };
+  const me = () => kinanSprites(progress.outfit).kStand, cloud = (g, x, y) => { box(g, '#f4f8ff', x, y, 13, 4); box(g, '#f4f8ff', x + 3, y - 3, 7, 3); box(g, '#d8e8f8', x, y + 3, 13, 1); };
+  const hill = (g, W1, H1, c, base, a, q, off) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, H1); for (let x = 0; x <= W1 + 3; x += 3) g.lineTo(x, Math.round(base + Math.sin((x + off) / q) * a)); g.lineTo(W1 + 3, H1); g.fill(); };
+  /* the blocks of a level: 8 dots wide */
+  const GRASS = (g, x, y) => { box(g, '#1b1220', x, y, 8, 8); box(g, '#a8703c', x, y + 2, 8, 6); box(g, '#5fae4a', x, y, 8, 3); box(g, '#8fd06a', x, y, 8, 1); box(g, '#8a5628', x + 2, y + 5, 2, 1); box(g, '#8a5628', x + 5, y + 6, 2, 1); };
+  const BRICK = (g, x, y) => { box(g, '#7a2f24', x, y, 8, 8); box(g, '#d0674a', x, y, 5, 3); box(g, '#d0674a', x + 6, y, 2, 3); box(g, '#d0674a', x, y + 4, 2, 3); box(g, '#d0674a', x + 3, y + 4, 5, 3); };
+  const GIFT = (g, x, y) => { box(g, '#8a5a10', x, y, 8, 8); box(g, '#f6c445', x + 1, y + 1, 6, 6); box(g, '#e8364b', x + 3, y + 1, 2, 6); box(g, '#e8364b', x + 1, y + 3, 6, 2); };
+  const SPRING = (g, x, y, up) => { box(g, '#1b1220', x, y + 6, 8, 2); box(g, '#c9c9cf', x + 2, y + 4 - (up ? 3 : 0), 4, 2 + (up ? 3 : 0)); box(g, '#e8364b', x, y + 2 - (up ? 4 : 0), 8, 2); };
+  const POW = (g, x, y, n) => { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.3; for (let q = 3; q < n; q += 1) box(g, i % 2 ? '#ffffff' : '#ffe45c', x + Math.cos(a) * q - 0.5, y + Math.sin(a) * q - 0.5, 2, 2); } box(g, '#ffffff', x - 2, y - 2, 4, 4); };
+  return {
+    mom(g, W1, H1, t) {
+      const f = H1 - 9, sc = t * 0.042, run = Math.floor(t / 70) % 8, gapAt = W1 + 34; sky(g, W1, H1, ['#4aa3e8', '#5fb4f0', '#7cc7f6', '#a3dcf8', '#c8ecfa']);
+      box(g, '#fff3b0', W1 - 17, 5, 8, 8); box(g, '#ffe45c', W1 - 16, 6, 6, 6);
+      for (let i = 0; i < 3; i++) cloud(g, wrap(i * 47 - t * 0.006, W1 + 20) - 15, 7 + (i % 2) * 6);
+      hill(g, W1, H1, '#7cc48a', f - 9, 5, 15, sc * 0.2); hill(g, W1, H1, '#4d9e5c', f - 3, 4, 11, sc * 0.45);
+      for (let x = -wrap(sc, 8); x < W1; x += 8) GRASS(g, x, f); box(g, '#6f4520', 0, f + 8, Math.ceil(W1), 4);
+      /* a gift comes along every little while; each of them jumps over it in turn */
+      const o = W1 + 8 - wrap(sc, gapAt), hop = (x) => { const e = (o + 4 - x) / 19; return Math.abs(e) < 1 ? clamp(H1 - 30, 10, 17) * (1 - e * e) : 0; };
+      for (let i = 0; i < 4; i++) { const x = wrap(i * 13 + 20 - sc, gapAt * 1) - 6; if (Math.abs(x - o) > 18) g.drawImage(SP.candle, Math.round(x), f - 14 + Math.round(Math.sin(t / 260 + i))); }
+      GIFT(g, Math.round(o), f - 8);
+      const kx = Math.min(W1 - 22, W1 * 0.62), mx = Math.max(15, W1 * 0.25), kh = hop(kx), mh = hop(mx);
+      man(g, 'mom', SP.mStand, mh > 2 ? 'leap' : 'run' + run, mx, f - mh, 1); man(g, 'kinan', me(), kh > 2 ? 'leap' : 'run' + (run + 3) % 8, kx, f - kh, 1);
+    },
+    kart(g, W1, H1, t, k) {
+      const f = Math.round(H1 * 0.5), sc = t * 0.075; sky(g, W1, f, ['#35206e', '#40287f', '#4b2f90']);
+      for (let i = 0; i < 14; i++) box(g, i % 3 ? '#7a5cc8' : '#f6c445', wrap(i * 23 - sc * 0.12, W1 + 6) - 3, 3 + (i * 7) % Math.max(4, f - 14), 2, 2);
+      for (let i = 0; i < Math.ceil(W1 / 13) + 2; i++) { const x = wrap(i * 13 - sc * 0.4, (Math.ceil(W1 / 13) + 2) * 13) - 13, h = 6 + (i * 5) % 9, c = ['#e8364b', '#44c55a', '#f6c445', '#3f8fe0', '#ff8a3d'][i % 5]; box(g, '#1b1220', x, f - h - 1, 12, h + 1); box(g, c, x + 1, f - h, 10, h); box(g, 'rgba(255,255,255,.35)', x + 1, f - h, 10, 1); box(g, c, x + 2, f - h - 2, 3, 2); box(g, c, x + 7, f - h - 2, 3, 2); }
+      box(g, '#e08a2c', 0, f, Math.ceil(W1), H1 - f); box(g, '#f0a544', 0, f + 3, Math.ceil(W1), 2);
+      for (let x = -wrap(sc, 16); x < W1; x += 16) { box(g, '#f4f1e8', x, f, 8, 3); box(g, '#e8364b', x + 8, f, 8, 3); }
+      const m = Math.round((f + H1) / 2) + 1; for (let x = -wrap(sc * 1.2, 20); x < W1; x += 20) box(g, '#fff3b0', x, m, 9, 1);
+      for (let x = -wrap(sc * 1.5, 20); x < W1; x += 20) { box(g, '#f4f1e8', x, H1 - 3, 10, 3); box(g, '#e8364b', x + 10, H1 - 3, 10, 3); }
+      const ride = (who, x, y, z) => { const R1 = kartRideSprites(who), im = R1.frames[6], r = Math.max(1, Math.round(4 * k * z)) / (4 * k), w = im.width * r, h = im.height * r, b = Math.floor(t / 110 + x) % 2; g.fillStyle = 'rgba(27,18,32,.35)'; g.fillRect(x - w * 0.36, y - 1, w * 0.72, 2); g.drawImage(im, x - w / 2, y - R1.ay * r - b * 0.6, w, h); return w; };
+      const sway = Math.sin(t / 900) * W1 * 0.05; ride('dad', W1 * 0.22 - sway, m - 3, 0.25);
+      const kx = W1 * 0.62 + sway, w = ride('kinan', kx, H1 - 7, 0.42); for (let i = 0; i < 3; i++) { const q = wrap(t / 60 + i * 3, 9); box(g, i % 2 ? '#fff3b0' : '#ff8a3d', kx - w * 0.42 - q * 1.4, H1 - 11 - (i % 2) * 2, 3, 2); }
+    },
+    brawl(g, W1, H1, t) {
+      const f = H1 - 10, c = W1 / 2; sky(g, W1, H1, ['#ff9a5c', '#ffb06a', '#ffc67e', '#ffdc9a']);
+      for (let i = 0; i < Math.ceil(W1 / 15) + 1; i++) { const x = i * 15 - 4, h = 15 + (i * 11) % 17, q = ['#c94f7c', '#4f86c9', '#59a868', '#c98a3f'][i % 4]; box(g, q, x, H1 - h - 6, 14, h + 6); for (let a = 0; a < 3; a++) for (let b = 0; b < h / 5; b++) box(g, 'rgba(255,243,176,.55)', x + 2 + a * 4, H1 - h - 3 + b * 5, 2, 2); }
+      const sw = Math.min(W1 - 14, 76), x0 = Math.round(c - sw / 2); box(g, '#1b1220', x0 - 1, f - 1, sw + 2, 8); box(g, '#5fae4a', x0, f, sw, 3); box(g, '#8fd06a', x0, f, sw, 1); box(g, '#8a5628', x0, f + 3, sw, 3); box(g, 'rgba(27,18,32,.4)', x0 + 6, f + 7, sw - 12, 2);
+      /* they take turns: a run-up, a bonk, the other one flies up and lands again */
+      const turn = Math.floor(t / 1500) % 2, q = t % 1500, hit = q > 420 && q < 980, e = clamp((q - 420) / 560, 0, 1), up = hit ? Math.sin(e * Math.PI) : 0, step = q < 420 ? q / 420 : q > 1100 ? 1 - (q - 1100) / 400 : 1;
+      const K = me(), side = turn ? 1 : -1, ax = c + side * (17 - 8 * step), bx = c - side * (11 + 15 * (hit ? e : q >= 980 ? 1 - Math.min(1, (q - 980) / 520) : 0)), who = turn ? ['mom', SP.mStand, 'kinan', K] : ['kinan', K, 'mom', SP.mStand];
+      const pose = q < 300 ? 'run' + Math.floor(q / 60) % 8 : q < 420 ? (turn ? 'broom_a' : 'jab3_a') : q < 760 ? (turn ? 'broom_b' : 'jab3_b') : 'guard';
+      man(g, who[2], who[3], hit ? 'hurt' : 'guard', bx, f - up * 13, side, hit ? -side * up * 0.5 : 0); man(g, who[0], who[1], pose, ax, f, -side);
+      if (q > 420 && q < 640) POW(g, c - side * 6, f - 12, 6 + (q - 420) / 55);
+    },
+    build(g, W1, H1, t) {
+      const f = Math.floor((H1 - 3) / 8) * 8 - 5, n = Math.floor(W1 / 8), x0 = Math.round((W1 - n * 8) / 2), q = t % 7600; box(g, '#1d3f7a', 0, 0, Math.ceil(W1), Math.ceil(H1));
+      for (let x = x0; x <= W1; x += 8) box(g, 'rgba(143,190,255,.28)', x, 0, 1, Math.ceil(H1)); for (let y = f % 8; y < H1; y += 8) box(g, 'rgba(143,190,255,.28)', 0, y, Math.ceil(W1), 1);
+      const m = Math.floor(n / 2), list = []; for (let i = 0; i < n; i++) list.push([GRASS, i, 0]);
+      list.push([BRICK, m - 2, 1], [BRICK, m - 1, 1], [BRICK, m - 1, 2], [GIFT, m + 1, 4], [SPRING, m + 2, 1], ['candle', m - 1, 3], ['candle', m + 1, 1], ['flag', n - 2, 1]);
+      const per = 2600 / list.length, on = q > 7000 ? list.length * (1 - (q - 7000) / 600) : Math.min(list.length, q / per); let last = null;
+      list.forEach(([b, i, r], j) => { if (j >= on) return; const x = x0 + i * 8, y = f - r * 8, fresh = q < 7000 && on - j < 1.6 && on < list.length; last = [x, y]; if (b === 'candle') g.drawImage(SP.candle, x + 1, y - 1); else if (b === 'flag') g.drawImage(SP.flag, x, y + 8 - SP.flag.height); else b(g, x, y); if (fresh) box(g, 'rgba(255,255,255,.55)', x, y, 8, 8); });
+      if (q < 2700 && last) { const [x, y] = [last[0] + 5, last[1] + 5]; [1, 2, 3, 4, 5, 6, 7, 4].forEach((n, i) => box(g, '#1b1220', x - 1, y - 1 + i, n + 2, 3)); box(g, '#1b1220', x + 2, y + 5, 5, 6); [1, 2, 3, 4, 5, 6, 3].forEach((n, i) => box(g, '#ffffff', x, y + i, n, 1)); box(g, '#ffffff', x + 3, y + 7, 2, 2); }
+      else if (q < 7000) {   /* and he tries it at once */
+        const p = (q - 2700) / 4300, x = -8 + p * (x0 + (n - 1) * 8 + 4), i = (x - x0) / 8, high = i > m - 2.4 && i < m - 1.2 ? 8 : i >= m - 1.2 && i < m + 0.3 ? 16 : 0, jump = i >= m + 0.3 && i < m + 3.4 ? Math.sin((i - m - 0.3) / 3.1 * Math.PI) * 15 + 6 * (1 - (i - m - 0.3) / 3.1) : 0;
+        man(g, 'kinan', me(), jump > 3 ? 'leap' : 'run' + Math.floor(t / 70) % 8, x, f - high - jump, 1);
+      }
+    }
+  };
+})();
+
 /* PLAY: a new save (never on the map, nothing beaten, the opening not seen yet) watches the opening cutscene first,
    which lands on World 1, stop 1 (block "CUTSCENES"); everyone else goes straight to the map at the saved spot */
 function introDue() { return !progress.introSeen && !progress.wmap && !Object.keys(progress.levelsBeaten || {}).length; }
@@ -42432,8 +42557,8 @@ function howToScreen(back, tab) {   /* back: where Back goes (the title by defau
     games: () => '<ul class="howto">' +
       li(uiImg('glove'), '<b>Family Brawl:</b> knock everybody else off the stage. 👊 (Z) hits, ✨ (X) is a special move, 🛡 (C) blocks.') +
       li(uiImg('kart'), '<b>Family Kart:</b> race the family. Hold <b>HOP</b> in a corner to drift, and let go when it sparks: boost! <b>ITEM</b> uses what a gift box gave you.') +
-      li(uiImg('brick'), '<b>Builder:</b> make your own levels, up to 3 screens tall, and play them. It keeps 50.') +
-      li(uiImg('menu'), 'They are all in <b>Menu</b>, under <b>More games</b>. Beat more levels to open more stages and tracks.') + '</ul>' +
+      li(uiImg('brick'), '<b>World Builder:</b> make your own levels, up to 3 screens tall, and play them. It keeps 50.') +
+      li(uiImg('menu'), 'They all wait on the <b>title screen</b>, and in <b>Menu</b> under <b>All games</b>. Beat more levels to open more stages and tracks.') + '</ul>' +
       '<p class="tiny">Phone or tablet: turn it sideways, the big buttons are in the corners. Keyboard: ← → move · SPACE jump · X kick · Esc or P opens the menu. A gamepad works too (B runs).</p>',
     story: () => "<p class='lede'>It's Kinan's <b>11th birthday</b> in <b>Saskatoon</b>. In his bedroom sits a present from big bro <b>Shad</b>, and the card says: &quot;Don't open this until I get there!&quot;</p>" +
       "<p class='lede'>Kinan peeks. A scared little glitch named <b>Glitchy</b> bursts out of the box and out of the window, and everything he touches goes wild: walking socks, toy-brick monsters, candles everywhere.</p>" +

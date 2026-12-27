@@ -29,7 +29,7 @@ async function backToTitle(page: Page): Promise<void> {
 }
 
 test.describe('legacy game regression (real game, no downgrade)', () => {
-  /* 2026-10-28 (Shad): the title is PLAY / Start over / Menu; every mode and tool moved into THE MENU (More games has
+  /* 2026-10-28 (Shad): the title is PLAY / Start over / Menu; every mode and tool moved into THE MENU (All games has
      Family Brawl, Family Kart and Builder); the reward code button is gone (everything unlocks by playing) */
   test('the title and its menu keep every mode and tool (no reward code)', async ({ page }) => {
     const errors = watchErrors(page);
@@ -40,7 +40,7 @@ test.describe('legacy game regression (real game, no downgrade)', () => {
     await page.locator('#menuBtn').click();
     for (const id of ['#howBtn', '#shopBtn', '#petsBtnP', '#settingsBtn', '#introBtn']) await expect(page.locator(id), `${id} must be in the menu`).toBeVisible();
     await page.locator('#partyBtn').click();
-    for (const id of ['#smashBtn', '#kartBtn', '#buildBtn']) await expect(page.locator(id), `${id} must be in the menu's More games`).toBeVisible();
+    for (const id of ['#smashBtn', '#kartBtn', '#buildBtn']) await expect(page.locator(id), `${id} must be in the menu's All games`).toBeVisible();
     await expect(page.locator('#codeBtn')).toHaveCount(0);
     expect(errors).toEqual([]);
   });

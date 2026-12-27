@@ -97,7 +97,7 @@ test.describe('Natural audio — channel controls, captions, clips-first voice',
       localStorage.setItem(key, JSON.stringify(data));
     }, { key: CURRENT, raw: fixture('kinan-remaster-v1.sample.json') });
     await page.goto(PROD_URL);
-    /* 2026-10-28: the classic stages are in THE MENU's More games (c2-menu.spec.ts) */
+    /* 2026-10-28: the classic stages are in THE MENU's All games (c2-menu.spec.ts) */
     await page.locator('#menuBtn').click();
     await page.locator('#partyBtn').click();
     await expect(page.locator('#classicBtn')).toBeVisible();
