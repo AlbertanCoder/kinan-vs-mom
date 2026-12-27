@@ -12218,7 +12218,7 @@ function jumpDraw() {
       '<div class="mgrid jgrid jworlds' + (list.length > 8 ? ' many' : '') + '">' + list.map((o) => {
         const beat = o.all.filter((q) => q.s.state === 'beaten').length;
         return '<button class="mitem jworld' + (o.w.n === here.w ? ' here' : '') + (beat === o.all.length ? ' beat' : '') + '" type="button" data-w="' + o.w.n + '"><i class="jview" aria-hidden="true">' + worldPic(o.w.n, jumpXmas()) + '</i>' +
-          '<b>' + (jumpXmas() ? 'Christmas ' : 'World ') + o.w.n + '</b><span>' + escAttr(jumpWorldName(o.w)) + '</span><small>' + (o.w.n === here.w ? '📍 ' : '') + (beat === o.all.length ? '✓ all ' + beat : beat + ' of ' + o.all.length) + '<em> beaten</em></small></button>';
+          '<b>' + (jumpXmas() ? 'Christmas ' : 'World ') + o.w.n + '</b><span>' + escAttr(jumpWorldName(o.w)) + '</span><small>' + (o.w.n === here.w ? (list.length > 8 ? '📍 ' : '📍 here<em> ·</em> ') : '') + (beat === o.all.length ? '✓ all ' + beat : beat + ' of ' + o.all.length) + '<em> beaten</em></small></button>';
       }).join('') + '</div>';
   } else {
     $('#jumpTitle').textContent = (jumpXmas() ? 'Christmas ' : 'World ') + pick.w.n + ' · ' + jumpWorldName(pick.w);
