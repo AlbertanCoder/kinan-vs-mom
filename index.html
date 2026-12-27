@@ -1420,7 +1420,7 @@ html .screen .titlescr .titletip{display:none}
 @media (orientation:landscape) and (max-height:365px){.gtile .gtx{padding:3px 3px 7px}.gtile small{display:none}.gtile #saveNote{display:none}.titlego .modebtn small{display:none!important}}
 @media (max-width:360px){.gtile small{display:none}.titleask{display:none}}@media (max-width:360px) and (max-height:600px){.titlego .toughsay{display:none}.gpick{--gh:58px!important}.scened .titleside .titlego{gap:7px}.titlego .xmasbtn{min-height:52px!important}}
 .titlego .modebtn .mico{display:grid;place-items:center;width:58px}.titlego .modebtn .uipic{width:54px;height:54px}
-.titlego .modebtn small{font-weight:700}.titlego .xmasbtn small{white-space:normal;overflow:visible;text-overflow:clip}
+.titlego .modebtn small{font-weight:700}@media (max-width:640px),(max-width:899px) and (max-height:500px){.xmasbtn .wide{display:none}}.titlego .xmasbtn small{white-space:normal;overflow:visible;text-overflow:clip}
 .titlego.two .titlerow,.titlego .titlerow{width:min(480px,100%);margin:0 auto}
 .titlerow #titleMenuBtn{flex:1.7 1 0;min-height:54px;font-size:20px;letter-spacing:.04em}.titlerow .titlebtn.quiet{flex:1 1 0;min-height:54px;font-size:16px}
 .scened .titletip{border-radius:0;border:3px solid var(--ink);border-image:var(--px) 1 / 3px;background:rgba(20,22,50,.92);background-clip:padding-box;font:700 14px/1.3 var(--read);padding:5px 14px}
@@ -42330,7 +42330,7 @@ function titleScreen() {
     /* THE FOUR GAMES, side by side and all the same size (2026-12-27, Shad: "it deserves its own title"; they were two taps deep in the menu) */
     '<div class="gpick" role="group" aria-labelledby="titleAsk">' + titleGames(playSub).map(([id, pic, name, sub]) =>
       '<button class="gtile g-' + pic + '" id="' + id + '" type="button"><canvas class="gtpic" data-game="' + pic + '" aria-hidden="true"></canvas><span class="gtx"><b>' + name + '</b><small' + (id === 'startBtn' ? ' id="saveNote"' : '') + '>' + escAttr(sub.replace(/ · /g, '\u00a0· ')) + '</small></span></button>').join('') + '</div>' +
-    (xs ? '<button class="modebtn xmasbtn" id="xmasBtn" type="button"><span class="mico">' + uiImg(xmasOpen() ? 'tree' : 'gift') + '</span><span class="mt"><b>CHRISTMAS SPECIAL</b><small>' + (!xmasOpen() ? 'Still wrapped. No peeking!' : xmasDone() ? xmasDone() + ' of ' + xmasShown().length + ' levels solved' : '4 mysteries · ' + XMAS_LEVELS.filter(([id]) => !isXBonus(id)).length + ' new levels + ' + Object.keys(XMAS_BONI).filter((id) => !XMAS_BONI[id].secret).length + ' big climbs') + '</small></span></button>' : '') +
+    (xs ? '<button class="modebtn xmasbtn" id="xmasBtn" type="button"><span class="mico">' + uiImg(xmasOpen() ? 'tree' : 'gift') + '</span><span class="mt"><b>CHRISTMAS SPECIAL</b><small>' + (!xmasOpen() ? 'Still wrapped. No peeking!' : xmasDone() ? xmasDone() + ' of ' + xmasShown().length + ' levels solved' : '<span class="wide">4 mysteries · </span>' + XMAS_LEVELS.filter(([id]) => !isXBonus(id)).length + ' new levels + ' + Object.keys(XMAS_BONI).filter((id) => !XMAS_BONI[id].secret).length + ' big climbs') + '</small></span></button>' : '') +
     '<div class="toughrow" id="toughTitle" role="radiogroup" aria-label="How tough?"></div>' +
     '<div class="titlerow">' +
     '<button class="btn titlebtn" id="titleMenuBtn" type="button" aria-haspopup="dialog" aria-controls="menu">☰ Menu</button>' +
@@ -42357,7 +42357,7 @@ function titleScene(xmas) {
   const cv = document.createElement('canvas'); cv.className = 'titlecv'; cv.id = 'titleCv'; cv.setAttribute('aria-hidden', 'true');
   el.screen.insertBefore(cv, el.screen.firstChild); el.screen.classList.add('scened');
   const g = cv.getContext('2d'), tok = ++titleTok, still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let VW = 0, VH = 0, last = -99, low = -1, lowAt = 0, treeK = 1, treeAt = -1;
+  let VW = 0, VH = 0, last = -99, low = -1, lowAt = 0, treeK = 1, homeK = 1, treeAt = -1;
   const hash = (n) => { const v = Math.sin(n * 127.1) * 43758.5; return v - Math.floor(v); };
   const paint = (t) => {
     const bw = el.screen.clientWidth, bh = el.screen.clientHeight; if (!bw || !bh) return;
@@ -42365,7 +42365,7 @@ function titleScene(xmas) {
     if (nw !== VW || nh !== VH) { VW = nw; VH = nh; cv.width = VW * d; cv.height = VH * d; low = -1; }
     if (low < 0 || t - lowAt > 700) { lowAt = t; const top = cv.getBoundingClientRect().top; low = Math.max(0, ...[...el.screen.querySelectorAll('button')].map((b) => b.getBoundingClientRect()).filter((r) => r.width).map((r) => r.bottom - top)); }   /* (how far down the buttons reach) */
     g.setTransform(d, 0, 0, d, 0, 0); g.imageSmoothingEnabled = false;
-    const crowd = low < (VH - 22) * s,   /* the family steps out of the picture where the buttons would stand on their faces (a small phone held sideways) */
+    const crowd = low < (VH - 28) * s,   /* the family steps out of the picture where the buttons would stand on their faces (a small phone held sideways) */
       fy = VH - 15, cx = Math.round(VW / 2), R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
     ['#0b1038', '#101848', '#17215a', '#20306e', '#2c4284', '#3d5798'].forEach((c, k) => R(c, 0, VH * k / 6, VW, VH / 6 + 1));
     for (let k = 0; k < 70; k++) if ((Math.floor(t / 500) + k * 7) % 9) R(k % 4 ? '#8fa2dc' : '#ffffff', hash(k) * VW, hash(k + 90) * VH * 0.62, 1, 1);
@@ -42384,17 +42384,21 @@ function titleScene(xmas) {
     /* home */
     const side = VW > 380 && VH < 235, hx = side ? 14 : Math.round(cx - Math.min(VW * 0.46, 168)), tx = side ? VW - 44 : Math.round(cx + Math.min(VW * 0.40, 142));   /* side: a phone sideways, the house and the tree stand left and right of the buttons, not behind them */
     if (lowAt !== treeAt) {   /* the star stays in sight: a tree that would reach behind a button or the candles' line is a little smaller (2026-12-25) */
-      treeAt = lowAt; const cr = cv.getBoundingClientRect(), roof = Math.max(0, ...[...el.screen.querySelectorAll('button,#goldTip')].map((b) => b.getBoundingClientRect()).filter((r) => r.width && r.left - cr.left < (tx + 13) * s && r.right - cr.left > (tx - 13) * s).map((r) => (r.bottom - cr.top) / s));
-      treeK = clamp((fy - roof - 5) / 121, 0.55, side ? 0.84 : 1);
+      treeAt = lowAt; const cr = cv.getBoundingClientRect(), roof = (x, w) => Math.max(0, ...[...el.screen.querySelectorAll('button,#goldTip')].map((b) => b.getBoundingClientRect()).filter((r) => r.width && r.left - cr.left < (x + w) * s && r.right - cr.left > (x - w) * s).map((r) => (r.bottom - cr.top) / s));
+      treeK = clamp((fy - roof(tx, 13) - 5) / 121, 0.38, side ? 0.84 : 1);
+      homeK = clamp((fy - roof(hx + 36, 30) - 3) / 77, 0.6, 1);   /* (and the house: no roof between two rows of buttons) */
     }
+    const atHome = () => { g.save(); if (homeK < 1) { g.translate(hx + 36, fy); g.scale(homeK, homeK); g.translate(-hx - 36, -fy); } }; atHome();
     R('#1b1220', hx - 1, fy - 45, 74, 46); R('#c98a5a', hx, fy - 44, 72, 44); R('#b4764a', hx, fy - 4, 72, 4);
     g.fillStyle = '#1b1220'; g.beginPath(); g.moveTo(hx - 8, fy - 43); g.lineTo(hx + 36, fy - 76); g.lineTo(hx + 80, fy - 43); g.fill(); g.fillStyle = xmas ? '#f4f8ff' : '#a8323e'; g.beginPath(); g.moveTo(hx - 5, fy - 44); g.lineTo(hx + 36, fy - 74); g.lineTo(hx + 77, fy - 44); g.fill(); if (xmas) { g.fillStyle = '#a8323e'; g.beginPath(); g.moveTo(hx + 6, fy - 44); g.lineTo(hx + 36, fy - 66); g.lineTo(hx + 66, fy - 44); g.fill(); }
     [[8, -34], [48, -34], [48, -18]].forEach(([a, b]) => { R('#1b1220', hx + a - 1, fy + b - 1, 17, 13); R('#ffd98a', hx + a, fy + b, 15, 11); R('#8a5a34', hx + a + 7, fy + b, 1, 11); }); R('#1b1220', hx + 23, fy - 23, 15, 23); R('#7a3024', hx + 24, fy - 22, 13, 22); R('#f6c445', hx + 34, fy - 12, 2, 2);
     if (roomDone()) { if (VW > VH) roomPennant(R, hx + 35, fy - 73, t); else roomPennant(R, hx + 3, fy - 36, t); }   /* KINAN'S ROOM is complete: his golden pennant on the house (upright, the golden-candle line stands on the top of the roof) */
+    if (xmas) for (let q = 0; q < 17; q++) R(['#e8364b', '#f6c445', '#44c55a', '#6fc8ff'][(q + Math.floor(t / 360)) % 4], hx - 4 + q * 5, fy - 42 + (q % 2), 3, 3);
+    g.restore();
     const keep = ctx, f0 = frame; ctx = g; frame = Math.floor(t / 16.7);
     try {
-      glowDisc(hx + 56, fy - 24, 34, 'rgba(255,205,120,.45)', 0.5);
-      if (xmas) { for (let q = 0; q < 17; q++) R(['#e8364b', '#f6c445', '#44c55a', '#6fc8ff'][(q + Math.floor(t / 360)) % 4], hx - 4 + q * 5, fy - 42 + (q % 2), 3, 3); g.save(); g.translate(tx, fy + 1); g.scale(treeK, treeK); xcastDraw({ who: 'tree', o: {} }, 0, 0); g.restore(); }
+      glowDisc(hx + 36 + 20 * homeK, fy - 24 * homeK, 34 * homeK, 'rgba(255,205,120,.45)', 0.5);
+      if (xmas) { g.save(); g.translate(tx, fy + 1); g.scale(treeK, treeK); xcastDraw({ who: 'tree', o: {} }, 0, 0); g.restore(); }
       const fam = [['grandpa', -92], ['grandma', -74], ['dad', -52], ['mom', -31], ['cat2', -14], ['dog1', 24], ['shad', 42], ['annie', 62], ['chenoa', 82]], sp = Math.min(1, VW / 215);
       if (crowd) fam.forEach(([w, x], k) => xcastDraw({ who: w, o: { hat: xmas ? undefined : false }, face: x < 0 ? 1 : -1, seed: k * 3, hop: Math.floor(t / 17 + k * 97) % 380 < 26 ? 26 - Math.floor(t / 17 + k * 97) % 380 : 0 }, Math.round(cx + x * sp), fy + 5));
       const im = kinanSprites(progress.outfit).kStand, kb = Math.floor(t / 440) % 2; if (crowd) { g.save(); g.translate(cx + 5, fy + 9); g.scale(1.35, 1.35); g.drawImage(im, -im.width / 2, -im.height + kb); if (xmas) xToque(1, -im.height + 1 + kb, 0.9, -1); g.restore(); }
