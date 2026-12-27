@@ -77,6 +77,7 @@
       hide: [[0, -70, COLS + 60, 14]], goggles: true, breath: 1.35,
       folk: [[6, RW(0, -2), 'dad'], [11, RW(0, -2), 'mom'], [14, RW(0, -2), 'annie'], [17, RW(0, -2), 'nia', { wave: true }], [C(3, 57), RW(3, -2), 'zoe', { wave: true }], [C(3, 65), RW(3, -2), 'mom'], [C(3, 75), RW(3, -2), 'dad'], [C(3, 68), RW(3, -2), 'nia', { wave: true }], [C(3, 78), RW(3, -2), 'annie']],
       fish: [[44, RW(0, 12), 'yellow', 6, 20], [30, RW(0, 36), 'silver', 14, 60], [50, RW(0, 40), 'blue', 9, 50], [24, RW(0, 25), 'striped', 5, 20], [C(3, 34), RW(3, 30), 'silver', 14, 40], [C(3, 44), RW(3, 18), 'yellow', 8, 24], [C(3, 32), RW(3, 9), 'blue', 7, 20]],
+      puffer: [[42, RW(0, 19), 26], [33, RW(0, 29), 40], [47, RW(0, 41), 44], [26, RW(0, 49), 36], [C(1, 44), RW(1, 80), 34], [C(1, 40), RW(1, 98), 26]],
       bubbles: [[45, RW(0, 57), 300, 60], [27, RW(0, 57), 340, 200]],
       toys: [['hole-world', { at: [0, COLS - 1] }]]
     }
@@ -254,12 +255,12 @@
   const MOM = /* MOM says */ { chair: 'I put it down for ONE second. Why is my chair leaving?', back: 'My chair! It looks more rested than I do.' };
   const DAD = /* DAD says */ { five: 'A high FIVE! And she still has three arms left for the dishes.' };
   const KINAN = /* KINAN says */ {
-    wide: 'It goes wide! It is like a whole church full of water.', chair: 'Mom\'s chair! Got you! ...No. I have not got you.', chair2: 'You again. Where are you GOING?', first: 'Good morning! ...It opened its eyes. It is coming along!',
-    sofa: 'Somebody is asleep. All over the way. Like Dad on the sofa.', alone: 'Seventy-one. Seventy-two. Zoe? ...Only krrr. All right. Only me and Dr. Nia\'s little lamp.', two: 'Good morning, number two. This is number one. You both glow. You will get on.',
-    three: 'Good morning, number three. I am running out of names. Hello, Three.', four: 'Good morning, Four. Do you know the way? ...You are a jelly. Fair enough.', five: 'Good morning, Five! I am a parade now.', hundred: 'Nearly a hundred metres. Good morning, everybody!',
+    chair: 'Mom\'s chair! Got you! ...No. I have not got you.', first: 'Good morning! ...It opened its eyes. It is coming along!',
+    sofa: 'Somebody is asleep. All over the way. Like Dad on the sofa.', alone: 'Seventy-one. Seventy-two. Zoe? ...Only krrr. All right. Only me and Dr. Nia\'s little lamp.', 
+    three: 'Good morning, number three. I am running out of names. Hello, Three.', five: 'Good morning, Five! I am a parade now.', hundred: 'Nearly a hundred metres. Good morning, everybody!',
     dark: 'It is SO dark. ...Oh! The water lights up when I move!', you: 'Glitchy? Is that you?', wave: 'An arm! It is THE arm! And it waves at me.', copies: 'Look! It does what I do!', arm: 'Good morning, arm!', rest: 'That was ONE arm. How big is the REST?',
     breathes: 'The water goes in. And out. And in. Something is breathing. Something BIG.', scared: 'She is scared. Nobody pulls. One arm at a time.', round: 'Round, and round, and round. The arm is free. The sea is still turning.', dance: 'Up there you copied me. Now I copy you!',
-    danced: 'You don\'t shout it. You dance it.', deep: 'Well done, all of you! That one was too deep for me.', last: 'Together! That was the last one.', up: 'She looks up. I think she wants to see a real morning.', raft: 'Zoe! Move the raft!'
+    danced: 'You don\'t shout it. You dance it.', deep: 'Well done, all of you! That one was too deep for me.', last: 'Together! That was the last one.', up: 'She looks up. I think she wants to see a real morning.'
   };
   const GLITCHY = /* GLITCHY says */ {
     hello: 'Good... morning?', who: 'I think so. It is very dark. I cannot see who I am.', much: 'She is not angry. She is only very... MUCH.', holds: 'She has been holding her... everything... for days. I only wanted to hang up some lights!',
@@ -274,14 +275,16 @@
     if (!D.now.length) { D.q = D.q.filter((i) => H.t <= i.by && (!i.ok || i.ok())); const i = D.q.shift(); if (!i) return; D.now = i.l.slice(); }
     const l = D.now.shift(); if (l[0] === '#') { K.toast(l[1], l[2]); D.free = H.t + Math.round(l[2] * 0.06) + 12; } else { K.say(l[0], l[1], 2.4, l[2]); D.free = H.t + Math.round(clamp(l[1].length / 15, 2.4, 6) * 60) + 26; }
   }
+  /* prickly fish in the neck and in the great hall: a dolphin kick sends them rolling. The sign for it comes before the first one (it used to be the bars at 77 metres) */
+  function kickSign(K) { if (H.s === 0 && !H.oct.ride && H.depth > 5 && H.depth < 24 && K.once('hole-kick')) K.toast('<b>' + K.key('KICK', 'X') + '</b> under water: the dolphin kick. It sends a prickly fish rolling!', 3800); }
   /* by how deep he is: [metres, up to where it still makes sense, the lines, chat, not to be lost] */
   const TOLD = [
-    [2.5, 26, [['ZOE', ZOE.breathe]]], [12, 78, [['DR. NIA', NIA.arm]], 0, 1], [31, 40, [['KINAN', KINAN.wide]], 1], [43, 56, [['ZOE', ZOE.cave]]], [60.5, 80, [['ZOE', ZOE.line]]], [70, 88, [['KINAN', KINAN.alone]]], [96, 101, [['KINAN', KINAN.hundred]], 1],
+    [2.5, 26, [['ZOE', ZOE.breathe]]], [12, 78, [['DR. NIA', NIA.arm]], 0, 1], [43, 56, [['ZOE', ZOE.cave]]], [60.5, 80, [['ZOE', ZOE.line]]], [70, 88, [['KINAN', KINAN.alone]]], [96, 101, [['KINAN', KINAN.hundred]], 1],
     [147, 156, [['KINAN', KINAN.rest], ['GLITCHY', GLITCHY.much]]], [152.5, 172, [['KINAN', KINAN.breathes]]], [164, 183, [['GLITCHY', GLITCHY.holds]]]
   ];
   function told(K) {
     if (H.oct.ride || H.s === 3) return; const D = H.talk; if (!D.beach2 && H.x > 9 * T && H.depth < 1) { D.beach2 = true; tell(K, [['ANNIE', ANNIE.scan]], { by: 1500, ok: () => H.depth < 1 }); }
-    for (; H.told < TOLD.length && H.depth >= TOLD[H.told][0]; H.told++) { const t = TOLD[H.told]; if (H.depth > t[1]) continue; tell(K, t[2], { by: t[4] ? 1500 : 700, chat: t[3], keep: t[4], ok: () => H.depth <= t[1] }); if (t[0] === 96) H.eyes = 460; }
+    kickSign(K); for (; H.told < TOLD.length && H.depth >= TOLD[H.told][0]; H.told++) { const t = TOLD[H.told]; if (H.depth > t[1]) continue; tell(K, t[2], { by: t[4] ? 1500 : 700, chat: t[3], keep: t[4], ok: () => H.depth <= t[1] }); if (t[0] === 96) H.eyes = 460; }
     const ten = Math.floor((H.depth + 0.5) / 10) * 10; if (ten > H.ten && ten <= 60) { H.ten = ten; H.count = 90; H.countText = { 10: 'TEN', 20: 'TWENTY', 30: 'THIRTY', 40: 'FORTY', 50: 'FIFTY', 60: 'SIXTY' }[ten] || ''; K.tone(1180, 0.06, { type: 'square', vol: 0.02 }); K.tone(note(9 - ten / 10, 262), 0.4, { type: 'sine', vol: 0.05, at: 0.05 }); }
     if (H.count > 0) H.count--; if (H.eyes > 0) H.eyes--;
   }
@@ -344,7 +347,7 @@
   function send(j, k, dx, dy, n) { j.st = 'sent'; j.dx = dx; j.dy = dy; j.n = n; j.hold = 0; j.i = k; j.way = [[j.x, j.y]]; const s = (k - (H.found - 1) / 2) * 5; j.x = H.x - dy * s; j.y = H.y + dx * s; }
   const SCALE = [0, 2, 4, 7, 9]; const note = (n, base) => (base || 220) * Math.pow(2, (Math.floor(n / 5) * 12 + SCALE[mod(n, 5)]) / 12);
   const chime = (K, n) => { for (let i = 0; i < 4; i++) K.tone(note(n + i * 2, 330), 0.5, { type: 'sine', vol: 0.06, at: i * 0.09 }); };
-  function talkTo(K, n) { if (n === 1) { tell(K, [['KINAN', KINAN.first]], { first: true, by: 200 }); hint(K, '<b>A GLOW JELLY!</b> It follows you. Bring light to whoever is asleep.', 3600, { by: 500 }); } else tell(K, [['KINAN', [KINAN.two, KINAN.three, KINAN.four, KINAN.five][n - 2]]], { chat: true, by: 60 }); }
+  function talkTo(K, n) { if (n === 1) { tell(K, [['KINAN', KINAN.first]], { first: true, by: 200 }); hint(K, '<b>A GLOW JELLY!</b> It follows you. Bring light to whoever is asleep.', 3600, { by: 500 }); hint(K, '<b>' + K.key('KICK', 'X') + '</b>, and it swims ahead of you, wherever you hold.', 3600, { by: 1100, ok: () => H.depth < 78 }); } else if (n === 3 || n === 5) tell(K, [['KINAN', n === 3 ? KINAN.three : KINAN.five]], { chat: true, by: 60 }); }
 
   function starsTick(K) {
     const e = easy(K), A2 = H.arm; for (const s of H.stars) {
@@ -492,7 +495,7 @@
   const patience = (K) => (H.oct.st === 'bound' ? by3(K, 70, 150, 420) : H.night.st === 'copy' && inHall() ? by3(K, 90, 260, 700) : by3(K, 180, 420, 1100));   /* so many frames without getting nearer, then the arrows come */
   /* words, as the second help: only if the pictures did not do it */
   function hints(K) {
-    const n = doorOf('D1'), d = Math.hypot(19 * T - H.x, 79 * T - H.y); if (!n.open && H.found && d < 110) { if (++H.hint === by3(K, 150, 330, 700)) { hint(K, 'The jellies fit through the bars. <b>' + K.key('◀ + KICK', '◀ + X') + '</b> sends them ahead.', 3800); H.hint = -500; } }
+    const n = doorOf('D1'), d = Math.hypot(19 * T - H.x, 79 * T - H.y); if (!n.open && H.found && d < 130) { if (++H.hint === by3(K, 60, 120, 300)) { hint(K, 'The jellies fit through the bars. <b>' + K.key('◀ + KICK', '◀ + X') + '</b> sends them ahead.', 3800); H.hint = -500; } }
     if (H.s === 2 && H.depth > 153 && H.depth < 163 && K.once('hole-breath')) hint(K, '<b>IN:</b> go down with the water. <b>OUT:</b> hide in a hole in the wall.', 4600, { by: 500, ok: () => H.depth < 172 });
   }
 
@@ -656,7 +659,7 @@
       if (H.off > 0) { H.off = Math.max(0, H.off + dy); H.oy = -58 * T - H.off; H.bodies[3].y0 = H.oy + 4; for (const b of K.S.bubs) b.y -= dy; } at2(hx, hy);
       const ten = Math.floor(hy / T / 5); if (ten < R.next) { R.next = ten; R.seen++; K.tone(note(R.seen, 131), 0.9, { type: 'triangle', vol: 0.07 }); if (R.seen % 2) K.tone(note(R.seen + 2, 131), 0.9, { type: 'sine', vol: 0.05, at: 0.08 }); }
       for (const c of H.motes) if (!c.got && Math.abs(c.x - hx) < 20 && Math.abs(c.y - hy) < 20) { c.got = true; R.got++; K.candles(1, c.x + H.ox, c.y + H.oy); K.tone(note(R.seen + 5, 262), 0.35, { type: 'sine', vol: 0.06 }); }
-      if (m < 138 && K.once('hole-up1')) tell(K, [['GLITCHY', GLITCHY.ride]], { first: true, by: 100 }); if (m < 84 && K.once('hole-up2')) tell(K, [['ZOE', ZOE.fast]], { first: true, by: 60 }); if (m < 44 && K.once('hole-up3')) tell(K, [['KINAN', KINAN.raft]], { by: 90 });
+      if (m < 138 && K.once('hole-up1')) tell(K, [['GLITCHY', GLITCHY.ride]], { first: true, by: 100 }); if (m < 84 && K.once('hole-up2')) tell(K, [['ZOE', ZOE.fast]], { first: true, by: 60 });
       if (hy < 14) { R.st = 'arc'; R.t = 0; R.x0 = hx; R.y0 = hy; H.off = 0; H.oy = -58 * T; K.splash(o.x + H.ox, 9, true); K.splash(o.x + H.ox + 30, 7, true); K.snd.breach(); for (let i = 0; i < 9; i++) K.tone(note(i * 2, 262), 1.1, { type: i % 2 ? 'sine' : 'triangle', vol: 0.07, at: i * 0.06 }); K.haptic(40); H.flash = 1; for (let i = 0; i < 46; i++) K.part(o.x + H.ox + (hash(i, 5) % 120) - 60, -58 * T, { vx: ((hash(i, 6) % 100) - 50) / 18, vy: -3 - (hash(i, 7) % 100) / 18, g: 0.13, life: 70, size: 2, color: i % 3 ? '#fff0c0' : '#ffffff' }); } return true;
     }
     if (R.st === 'arc') { if (R.t === 6) tell(K, [['GLITCHY', GLITCHY.home], ['ZOE', ZOE.morning]], { first: true, keep: true, by: 150 }); const n = 118, f = R.t / n, e = f < 0.5 ? f * (1.32 - 0.64 * f) : 1 - (1 - f) * (1.32 - 0.64 * (1 - f)); P.s2swim = false; q.in = null; hx = lerp(R.x0, LAND, e); hy = lerp(R.y0, -16 - P.h / 2, e) - 108 * 4 * e * (1 - e); at2(hx, hy); P.face = 1; o.x += (HOME - o.x) * 0.05; o.y += (-38 - o.y) * 0.07; o.puff += (0.6 - o.puff) * 0.1; if (R.t >= n) { o.st = 'home'; o.ride = null; H.br.hold = true; K.S.camT = null; P.vy = 0.5; q.lean = 0; K.SFX.land && K.SFX.land(); } return true; }
@@ -724,7 +727,7 @@
   /* MOM'S CHAIR: she puts it down for one second. It goes all the way */
   const RESTS = [[9.4 * T, -16], [29 * T, 8 * T], [59.6 * T, 35 * T], [31 * T, 87 * T]];
   function chairTick(K) {
-    const c = H.chair; if (c.i >= 4) return; const r = RESTS[c.i]; if (c.st === 'rest') { c.x = r[0]; c.y = r[1]; if (c.i === 0 ? H.x > 7.5 * T : Math.hypot(H.x - c.x, H.y - c.y) < 78) { c.st = 'go'; c.n = 0; K.tone(330, 0.3, { type: 'sine', vol: 0.05, slide: 200 }); if (c.i === 0) tell(K, [['MOM', MOM.chair]], { by: 900, ok: () => H.depth < 8 }); else if (c.i === 1) tell(K, [['KINAN', KINAN.chair]], { chat: true, by: 60 }); else if (c.i === 3) tell(K, [['KINAN', KINAN.chair2]], { chat: true, by: 60 }); } return; }
+    const c = H.chair; if (c.i >= 4) return; const r = RESTS[c.i]; if (c.st === 'rest') { c.x = r[0]; c.y = r[1]; if (c.i === 0 ? H.x > 7.5 * T : Math.hypot(H.x - c.x, H.y - c.y) < 78) { c.st = 'go'; c.n = 0; K.tone(330, 0.3, { type: 'sine', vol: 0.05, slide: 200 }); if (c.i === 0) tell(K, [['MOM', MOM.chair]], { by: 900, ok: () => H.depth < 8 }); else if (c.i === 1) tell(K, [['KINAN', KINAN.chair]], { chat: true, by: 60 }); } return; }
     c.n++; if (c.i === 0) { c.x += Math.min(2.2, c.n * 0.03); const g = beach(0, c.x); if (c.x < 26.4 * T) { c.y = g; c.a = Math.sin(c.n / 4) * 1.5; } else c.y += 1.1; if (c.y > 6 * T) next(); } else { c.y += Math.min(2.3, c.n * 0.03); c.x += (c.i === 1 ? 0.55 : c.i === 2 ? -0.9 : -0.8) * Math.min(1, c.n / 40); if (c.n > 210) next(); }
     function next() { c.i++; c.st = 'rest'; c.n = 0; }
   }

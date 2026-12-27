@@ -50,7 +50,6 @@
       [163, 'SABUMNIM', 'Then go down like a stone, and come up like a bubble. If you are in a hurry: KICK.', null, 'hold'],
       [174, 'ZOE', 'My lunch box is down there. It is very deep. It is also a very good lunch.'],
       [176, 'ZOE', 'The way on is under the old boathouse. My lantern is in there. It is the one that shines.', null, 'now'],
-      [270, 'KINAN', 'Let me guess. You swam.', null, 'now'],
       [272, 'ZOE', 'I took the path. There is a path. Now the sea gate: kick the three bells down there. They like it.'],
       [323, 'KINAN', '...Good morning, turtle.']   /* (what Mom says at the end: CARRY) */
     ],

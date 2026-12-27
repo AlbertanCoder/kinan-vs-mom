@@ -31,11 +31,17 @@ for (const [tough, less] of [['easy', 0], ['medium', 2], ['hard', 3]] as [string
   expect(r[0] - r[1]).toBe(less); expect(r[2]).toBeGreaterThanOrEqual(r[0]); expect(errors).toEqual([]);
 });
 
-for (const [tough, cost] of [['medium', 0], ['hard', 1]] as [string, number][]) test(`what goes wrong costs a heart on Hard only: the boat tips over (${tough})`, async ({ page }) => {
+/* 2026-12-27, the Inspector: "little danger". Hard always costs a heart; on Medium the first time in a level is free, the next one costs one */
+for (const [tough, first, second] of [['medium', 0, 1], ['hard', 1, 2]] as [string, number, number][]) test(`what goes wrong costs a heart, on Medium from the second time on: the boat tips over (${tough})`, async ({ page }) => {
   const errors = await openSea(page, '12-5', 0, tough);
-  const r = await page.evaluate(() => { const k = (window as unknown as Win).__k11, T = () => Object.values(k.sea().toys).find((t) => 'tips' in t) as { tips: number } | undefined, hp = () => k.petWorld().P.hp; k.freeze(false); const h0 = hp(); let n = 0;
-    while (n++ < 6000 && hp() === h0 && !((T()?.tips || 0) > 0)) k.step(1, { right: true }); k.step(30, { right: false }); return { lost: h0 - hp(), tips: T()?.tips, n }; });
-  expect(r.tips, `he does nothing against the wind (${r.n})`).toBeGreaterThan(0); expect(r.lost).toBe(cost); expect(errors).toEqual([]);
+  const r = await page.evaluate(() => { const k = (window as unknown as Win).__k11, T = () => Object.values(k.sea().toys).find((t) => 'tips' in t) as { tips: number } | undefined, hp = () => k.petWorld().P.hp; k.freeze(false); const h0 = hp(), lost: number[] = [], n0 = { n: 0 };
+    for (const want of [1, 2]) { while (n0.n++ < 14000 && (T()?.tips || 0) < want) k.step(1, { right: true }); k.step(30, { right: false }); lost.push(h0 - hp()); } return { lost, tips: T()?.tips, n: n0.n }; });
+  expect(r.tips, `he does nothing against the wind (${r.n})`).toBeGreaterThanOrEqual(2); expect(r.lost).toEqual([first, second]); expect(errors).toEqual([]);
+});
+
+test('12-castle: the sign for the dolphin kick comes in the neck, before the first prickly fish, and a kick sends that one rolling', async ({ page }) => {
+  const errors = await openSea(page, '12-castle', 1); await page.evaluate(() => { const k = (window as unknown as Win).__k11; k.freeze(false); k.seaPut(38, -50); k.step(40, {}); });
+  await expect(page.locator('#toast')).toContainText('dolphin kick'); expect(errors).toEqual([]);
 });
 
 test('12-6: the sign points down to the hole, after a while an arrow shows it, and inside only his own room is bright', async ({ page }) => {
