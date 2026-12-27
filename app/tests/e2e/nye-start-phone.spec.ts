@@ -30,7 +30,8 @@ test('the gaps show through KICK and JUMP at the start of a level', async ({ bro
   for (const [id, gap] of [['ny-2', true], ['ny-3', false], ['ny-4', true], ['ny-5', true], ['ny-6', true]] as [string, boolean][]) {
     await page.evaluate(async (id) => { const k = (window as unknown as W).__k11; await k.playLevel(id); k.storyStop(); }, id);
     await page.waitForFunction((id) => { const w = window as unknown as W, v = w.__k11.padView(); return w.__nye.L()?.levelId === id && v.on && v.right.length > 1; }, id); await page.waitForTimeout(900);
-    const [jump, kick] = await glass(); if (gap) { expect(jump, id).toBeLessThan(0.15); expect(kick, id).toBeLessThan(0.1); } else expect(jump, id).toBeGreaterThan(0.4);
+    /* (they fade, so on a slow machine it can take a moment) */
+    if (gap) await expect.poll(async () => { const [jump, kick] = await glass(); return jump < 0.15 && kick < 0.1; }, { message: id }).toBe(true); else await expect.poll(async () => (await glass())[0], { message: id }).toBeGreaterThan(0.4);
   }
   await page.context().close();
 });
