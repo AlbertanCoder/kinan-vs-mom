@@ -45689,7 +45689,7 @@ function drawSmashBar() {
     const x = xl + k * cw, c = SMASH_CHARS[f.who];
     /* somebody is behind it (high up on a small phone): it turns to glass, so that he and his name can be seen (2026-12-26) */
     const C = S.cam, behind = S.fighters.some((o) => !o.out && !(o.ko > 0) && o.x > -999 && (o.x + o.w / 2 - C.left) * C.z > x - 12 && (o.x + o.w / 2 - C.left) * C.z < x + cw + 12 && (o.y - (inPaper ? 32 : 20) - C.top) * C.z < y0 + PB && (o.y + o.h - C.top) * C.z > 0);
-    f.glass = f.glass == null ? 1 : f.glass + ((behind ? 0.5 : 1) - f.glass) * 0.2; ctx.globalAlpha = f.glass;
+    f.glass = f.glass == null ? 1 : f.glass + ((behind ? 0.42 : 1) - f.glass) * 0.2; ctx.globalAlpha = f.glass;
     if (!inPaper) { ctx.fillStyle = 'rgba(8,9,22,.86)'; ctx.fillRect(x + 1, y0 + 1, cw - 3, PB - 1); ctx.fillStyle = f.team ? TEAM_COLORS[f.team] : c.color; ctx.fillRect(x + 1, y0 + 1, cw - 3, 2); }   /* a card each, a little apart, his colour along its top (2026-12-27: one long grey bar over the sky) */
     if (inPaper) { hudCard(x + 2, y0 + 2, cw - 5, PB - 2); if (f === mine) { ctx.fillStyle = '#ffd84a'; ctx.fillRect(x + 2, y0 + 2, cw - 5, 3); } }
     else if (f === mine) { ctx.strokeStyle = '#f6c445'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y0 + 0.5, cw - 2, PB); }
