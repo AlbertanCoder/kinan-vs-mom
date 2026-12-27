@@ -207,3 +207,21 @@ for (const how of ['first', 'last', 'nobody taps']) test(`the Last Lap ends toge
 test('who the Dust Devil is stays a secret until the last race', async ({ page }) => {
   await garage(page, CH3); const text = await page.evaluate(() => { const M = (window as any).M; return JSON.stringify([6, 7, 8, 9, 10, 11].map((n) => M.RACES[n]).map((r: any) => r && [r.name, r.what, r.place])); }); expect(text).not.toContain('Grandma'); await hush(page); expect(await page.locator('#lapBody').innerText()).not.toContain('Grandma');
 });
+
+/* what the Inspector found on 2026-12-27 */
+test('race 12: Grandpa sits beside him, and once it is done she has her name and Kinan is first, whoever was ahead', async ({ page }) => {
+  await garage(page, { ...CH3, seen: { ...CH3.seen, four: 1, lap4: 1, map: 1 }, race: { ...WON10, 11: WON, 12: WON } }); await hush(page);
+  const pal = await page.evaluate(() => { const g = (window as any).__k11; g.freeze(true); (window as any).M.go(12); g.step(420, {}); const K = g.kart.raw(), me = K.karts[K.me], p = K.movers.find((m: any) => m.kind === 'lapfig' && m.f && m.f.on); const r = [p && p.id, p && Math.hypot(p.x - me.x, p.y - me.y) < 12, K.karts.map((k: any) => k.name).join()]; g.freeze(false); return r; });
+  expect(pal.slice(0, 2)).toEqual(['gpaBack', true]); expect(pal[2]).toContain('Grandma'); expect(pal[2]).not.toContain('???');
+  const saw = await run(page, 12, 'last'); expect(saw['quit over']).toBe(1); await expect(page.locator('.overwrap')).toContainText('You won!'); await expect(page.locator('.overwrap')).toContainText('Grandma'); await expect(page.locator('.overwrap')).not.toContainText('???');
+});
+test('the name of a race is never under the faces', async ({ page }) => {
+  await garage(page, { ...CH3, seen: { ...CH3.seen, four: 1 }, race: { ...WON10, 11: WON } }); await hush(page);
+  for (const [w, h] of [[844, 390], [667, 375], [568, 320], [375, 667], [320, 568]]) { await page.setViewportSize({ width: w, height: h }); for (const n of [11, 12]) { await page.locator('[data-lap="race"]').click(); await page.locator(`[data-n="${n}"]`).click();
+    expect(await page.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.laprace h2')!); const a = r.getBoundingClientRect(); return [...document.querySelectorAll('.lapriv img')].filter((i) => { const b = i.getBoundingClientRect(); return b.left < a.right - 1 && b.right > a.left + 1 && b.top < a.bottom - 3 && b.bottom > a.top + 3; }).length; }), `${w}x${h} race ${n}`).toBe(0); } }
+});
+test('on Easy the rivals of the story wait for somebody who steers', async ({ page }) => {
+  await garage(page, { ...CH3, race: { ...WON10 }, seen: { ...CH3.seen, four: 1 } }); await hush(page);
+  const soft = await page.evaluate(() => { const g = (window as any).__k11; g.freeze(true); (window as any).M.go(9); const K = g.kart.raw(); for (let k = 0; k < 90; k++) g.step(10, { left: k % 2 === 0, right: k % 2 === 1 }); const s = [g.kart.soft(), K.karts[K.me].place]; g.freeze(false); return s; });
+  expect(soft[0]).toBeGreaterThan(0.1);
+});

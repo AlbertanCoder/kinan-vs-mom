@@ -238,14 +238,17 @@ function raceStep(K) {
     K.breadT = 0; const s1 = me.s + 230 + Math.max(0, me.v) * 52, q = G.kartPointAt(K.path, s1, clamp(me.lat + rnd(-34, 34), -40, 40)); m.away = 0; m.home = { x: q.x, y: q.y }; m.vx = m.vy = m.vz = 0; m.fly = { x0: mom.x, y0: mom.y, x1: q.x, y1: q.y, t: 0, d: 58, by: mom }; tone(520, 0.25, { type: 'triangle', vol: 0.12 }); say(K, K.throwN++ % 2 ? 'throw2' : 'throw1'); K.throwN = K.throwN || 1;
   }
 }
+/* who the Dust Devil is: nobody says it before the last race is done */
+const known = () => { const s = S(); if (DR.lapdust) DR.lapdust.name = isDone(12) || s.seen.lap4 ? 'Grandma' : '???'; };
 const PAY = [100, 70, 50, 40, 30], FIRST = 60;
 function go(n) {
-  const q = R[n], s = S(), lv = G.KART_LEVELS[G.kartLevelNow()], ease = { easy: 0.93, normal: 1, hard: 1.045 }[G.kartLevelNow()] || 1; s.seen.hello = 1; trying = null; dress(); shut(); warm(q.shout.concat(['bonk']));
+  known(); const q = R[n], s = S(), lv = G.KART_LEVELS[G.kartLevelNow()], ease = { easy: 0.9, normal: 1, hard: 1.045 }[G.kartLevelNow()] || 1; s.seen.hello = 1; trying = null; dress(); shut(); warm(q.shout.concat(['bonk']));
   G.playKart({ players: [{ who: s.car }].concat(q.rivals.map(([who, k]) => ({ who, cpu: true, skill: k * ease }))), track: 'lap:' + n, mirror: false }); void lv;
 }
 /* home: the coins, and what it opened */
 function done(K, rows0) {
-  const n = K.lap.n, s = S(), me = K.karts[K.me], rows = rows0.map((r) => ({ k: K.karts[r[0]], t: r[1], done: !!r[2] })), place = rows.findIndex((r) => r.k === me) + 1, was = isDone(n), shutBefore = n < RACES && !isOpen(n + 1);
+  const n = K.lap.n, s = S(), me = K.karts[K.me], rows = rows0.map((r) => ({ k: K.karts[r[0]], t: r[1], done: !!r[2] })); if (n === 12 && me.done) { rows.sort((a, b) => (b.k === me) - (a.k === me)); rows.forEach((r, i) => { r.t = Math.max(r.t, me.finishT + i * 20); }); }   /* (they push him over the line: nobody is before him) */
+  const place = n === 12 && me.done ? 1 : rows.findIndex((r) => r.k === me) + 1, was = isDone(n), shutBefore = n < RACES && !isOpen(n + 1);
   s.tries[n] = (s.tries[n] || 0) + 1; const o = s.race[n] || (s.race[n] = { place, t: me.finishT }), beat = place < rows.length || s.tries[n] >= 2 || n === 12 && me.done; if (place < o.place) o.place = place; if (me.done && (!o.t || me.finishT < o.t)) o.t = me.finishT; if (beat) o.ok = 1;
   const ch = CH.find((c) => c.races.indexOf(n) >= 0) || CH[0], pay = (PAY[place - 1] || 30) + (ch.n - 1) * 20, whole = beat && !was && n === lastOf(ch) ? 200 : 0, first = beat && !was ? FIRST : 0, picked = Math.floor(me.got / 2), bonk = (K.bonks || 0) * 5, sum = pay + first + whole + picked + bonk; s.coins += sum;
   G.progress.wallet = (G.progress.wallet || 0) + me.got; const opened = shutBefore && isOpen(n + 1); if (beat && !was) s.next = 'after' + n; else if (!beat && !s.next) s.next = 'again'; keep(); G.endKart(); G.refreshMenuCounters(); Music.play('title');
@@ -346,11 +349,19 @@ const rideFace = (who) => { const p = DR[who].pic ? DR[who].pic(false) : G.drive
 function body() {
   const s = S(), b = $('#lapBody'); if (!b) return; $$('[data-lap]', el.screen).forEach((q) => { q.classList.toggle('on', q.dataset.lap === tab); q.setAttribute('aria-selected', q.dataset.lap === tab); }); const purse = $('#lapPurse b'); if (purse) purse.textContent = s.coins; ({ race: raceTab, parts: partsTab, paint: paintTab, cars: carsTab })[tab](b, s);
 }
+/* on a small screen the faces stand beside the name of the race: the name keeps clear of them, however many they are and however long it is */
+function tight(b) {
+  const h = $('.laprace h2', b), v = $('.lapriv', b); if (!h || !v || getComputedStyle(v).position !== 'absolute') return; const w = $('.laprace', b).clientWidth, im = $$('img', v);
+  if (im.length > 3) for (const i of im) { i.style.width = Math.min(30, w * 0.105) + 'px'; i.style.height = 'auto'; }
+  h.style.whiteSpace = 'nowrap'; h.style.paddingRight = v.offsetWidth + 6 + 'px'; for (let f = parseFloat(getComputedStyle(h).fontSize); f > 12 && over(h, v); f--) h.style.fontSize = f - 1 + 'px';
+}
+const over = (h, v) => { const r = document.createRange(); r.selectNodeContents(h); return r.getBoundingClientRect().right > v.getBoundingClientRect().left - 3; };
 let picked = 0;
 function raceTab(b, s) {
-  const n = picked && isOpen(picked) ? picked : nextRace(), q = R[n], o = s.race[n], ch = CH.find((c) => c.races.indexOf(n) >= 0), more = CH[ch.n], film = ch.n === 1 ? G.paper : G.paper && s.seen[ch.film], arrow = (c, sign, word) => (CH.length < 2 || !chapterDone() ? '' : '<button type="button" class="lapto" ' + (c && isOpen(c.races[0]) ? 'data-ch="' + c.n + '"' : 'disabled') + ' aria-label="' + word + '">' + sign + '</button>');
+  const n = picked && isOpen(picked) ? picked : nextRace(), q = R[n], o = s.race[n], ch = CH.find((c) => c.races.indexOf(n) >= 0), more = CH[ch.n], film = (G.paper || G.paperSoon) && (ch.n === 1 || s.seen[ch.film]), arrow = (c, sign, word) => (CH.length < 2 || !chapterDone() ? '' : '<button type="button" class="lapto" ' + (c && isOpen(c.races[0]) ? 'data-ch="' + c.n + '"' : 'disabled') + ' aria-label="' + word + '">' + sign + '</button>');
   b.innerHTML = '<p class="lapch"><b>Chapter ' + ch.n + '</b> ' + ch.name + '</p><div class="lapnums">' + arrow(CH[ch.n - 2], '◀', 'The chapter before') + ch.races.map((k) => '<button type="button" class="lapnum' + (k === n ? ' on' : '') + '" data-n="' + k + '"' + (isOpen(k) ? '' : ' disabled') + ' aria-label="Race ' + k + ': ' + (isOpen(k) ? R[k].name : 'locked') + '">' + (isOpen(k) ? k : '🔒') + (isDone(k) ? '<i>' + (['', '🥇', '🥈', '🥉'][placeOf(k)] || '✓') + '</i>' : '') + '</button>').join('') + '<span class="lapmore">' + (isDone(lastOf(ch)) ? (more ? 'Next: ' + more.name : ch.n > 3 ? 'The end. Race any of them again!' : 'Chapter ' + (ch.n + 1) + ' is being built…') : ch.n > 3 ? 'Almost home…' : ch.n > 2 ? 'One lap left…' : ch.n > 1 ? 'Something is coming…' : 'Then: the Dust Rally…') + '</span><button type="button" class="lapnum" id="lapFilm" aria-label="Watch the film again"' + (film ? '' : ' hidden') + '>🎬</button>' + (chapterDone() ? '<button type="button" class="lapnum" id="lapMap" aria-label="The old rally map">🗺️</button>' : '') + arrow(more, '▶', 'The next chapter') + '</div>' +
     '<div class="laprace"><small><span>Race ' + n + ' · </span>' + q.place + '</small><h2>' + q.name + '</h2><p>' + q.what + '</p><div class="lapriv"><span>Against</span>' + q.rivals.map(([w]) => '<figure><img alt="" src="' + rideFace(w) + '"><figcaption>' + (w === 'lapdust' && s.seen.lap4 ? 'Grandma' : DR[w].name).replace('The ', '').replace('Nosy ', '') + '</figcaption></figure>').join('') + '</div>' + (o && o.t ? '<p class="lapbest">Your best: ' + G.kTime(o.t) + '</p>' : '') + '</div><button type="button" class="btn go lapgo" id="lapGo">🏁 RACE!</button>';
+  tight(b);
   $$('[data-n]', b).forEach((q) => q.addEventListener('click', () => { SFX.click(); picked = +q.dataset.n; body(); }));
   $$('[data-ch]', b).forEach((q) => q.addEventListener('click', () => { SFX.click(); const L = CH[q.dataset.ch - 1].races.filter(isOpen); picked = L.find((k) => !isDone(k)) || L[L.length - 1]; body(); }));
   if ($('#lapMap')) $('#lapMap').addEventListener('click', () => { SFX.click(); if (!(open && open.talking)) ending(); });
