@@ -114,9 +114,9 @@ test('Moves shows every fighter with the buttons of this device; Practice: a riv
 
 test('the buttons turn faint when he is behind them, and on a sinking stage the simple look comes closer', async ({ browser }) => {
   const page = await phone(browser, { lite: true });
-  const at = (x: number, y: number) => page.evaluate(([x, y]) => { const w = window as Any, k = w.__k11; for (let i = 0; i < 24; i++) { k.smash.tweak(0, { x, y, vx: 0, vy: 0 }); k.kart.frameMs(1); } return (document.querySelector('#pad') as HTMLElement).className; }, [x, y]);
+  const at = (x: number, y: number) => page.evaluate(([x, y]) => { const w = window as Any, k = w.__k11; for (let i = 0; i < 24; i++) { k.smash.tweak(0, { x, y, vx: 0, vy: 0 }); k.smash.tweak(1, { x: x + 12, y, vx: 0, vy: 0 }); k.kart.frameMs(1); } return (document.querySelector('#pad') as HTMLElement).className; }, [x, y]);
   await page.evaluate(() => (window as Any).fight({ arena: 0, players: [{ who: 'kinan' }, { who: 'shad' }] }));
-  expect(await at(150, 215)).toContain('faintl'); expect(await at(312, 120)).not.toContain('faint');
+  expect(await at(70, 215)).toContain('faintl'); expect(await at(312, 120)).not.toContain('faint');
   const z = await page.evaluate(() => { const w = window as Any, k = w.__k11; w.fight({ arena: 12, players: [{ who: 'kinan' }, { who: 'shad' }] }); for (let i = 0; i < 40; i++) { k.step(1, {}); k.kart.frameMs(1); } return k.smash.eye()?.z || 0; });
   expect(z).toBeGreaterThan(1.2);
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.pad button.atk') as Element).backgroundColor)).not.toBe('rgb(255, 138, 61)'); await page.context().close();

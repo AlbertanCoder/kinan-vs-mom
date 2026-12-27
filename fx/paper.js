@@ -91,14 +91,14 @@ function paper(o = {}, batch = false) {
 const col0 = new T.Color(), colKept = {};
 const rgb = (c) => colKept[c] || (colKept[c] = (col0.set(c), [col0.r, col0.g, col0.b]));
 class Batch {
-  constructor() { this.p = []; this.n = []; this.c = []; this.e = []; this.q = []; this.i = []; this.m = new T.Matrix4(); this.st = []; this.px = 4; this.am = 0.09; this.v = V(0, 0, 0); this.s = 1; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.e = []; this.q = []; this.i = []; this.m = new T.Matrix4(); this.st = []; this.px = 4; this.am = 0.09; this.v = V(0, 0, 0); this.s = 1; this.tn = []; }
   at(x, y, z, ry = 0, s = 1, rx = 0, rz = 0) { this.st.push([this.m.clone(), this.s]); this.m.multiply(new T.Matrix4().compose(V(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), V(s, s, s))); this.s *= s; return this; }
   up() { const q = this.st.pop(); this.m = q[0]; this.s = q[1]; return this; }
   grain(px, am) { this.px = px; this.am = am; return this; }
   quad(a, b, c, d, col, ao) {   /* counter-clockwise seen from outside */
     const i = this.p.length / 3, k = rgb(col), s = this.s, u = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * s, w = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) * s, P = [a, b, c, d].map((q) => this.v.set(q[0], q[1], q[2]).applyMatrix4(this.m).toArray());
     const x1 = P[1][0] - P[0][0], y1 = P[1][1] - P[0][1], z1 = P[1][2] - P[0][2], x2 = P[2][0] - P[0][0], y2 = P[2][1] - P[0][1], z2 = P[2][2] - P[0][2]; let nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2; let l = Math.hypot(nx, ny, nz); if (l < 1e-5) { const x3 = P[3][0] - P[0][0], y3 = P[3][1] - P[0][1], z3 = P[3][2] - P[0][2]; nx = y2 * z3 - z2 * y3; ny = z2 * x3 - x2 * z3; nz = x2 * y3 - y2 * x3; l = Math.hypot(nx, ny, nz); if (l < 1e-5) { ny = l = 1; nx = nz = 0; } } nx /= l; ny /= l; nz /= l;
-    const ee = [[0, 0], [u, 0], [u, w], [0, w]];
+    const ee = [[0, 0], [u, 0], [u, w], [0, w]]; if (this.thin) this.tn.push(i);
     for (let j = 0; j < 4; j++) { const f = ao ? ao[j] : 1; this.p.push(P[j][0], P[j][1], P[j][2]); this.n.push(nx, ny, nz); this.c.push(k[0] * f, k[1] * f, k[2] * f); this.e.push(...(this.flat ? [50, 50, 9e3, 9e3] : [ee[j][0], ee[j][1], u, w])); this.q.push(this.px * s, this.am); }
     if (ao && ao[0] + ao[2] < ao[1] + ao[3]) this.i.push(i + 1, i + 2, i + 3, i + 1, i + 3, i); else this.i.push(i, i + 1, i + 2, i, i + 2, i + 3); return this;
   }
@@ -139,8 +139,8 @@ class Batch {
   geo(rim) {
     const g = new T.BufferGeometry(); if (rim) g.setAttribute('sm', new T.Float32BufferAttribute(this.smooth(), 3)); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); g.setAttribute('e', new T.Float32BufferAttribute(this.e, 4)); g.setAttribute('q', new T.Float32BufferAttribute(this.q, 2)); g.setIndex(this.i); return g;
   }
-  /* which way every corner points, so the rim stays closed round corners */
-  smooth() { const M = new Map(), P = this.p, N = this.n, n = P.length / 3, K = new Array(n), out = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const k = K[i] = Math.round(P[i * 3] * 8) + ',' + Math.round(P[i * 3 + 1] * 8) + ',' + Math.round(P[i * 3 + 2] * 8); let v = M.get(k); if (!v) M.set(k, v = [0, 0, 0, {}]); const q = Math.round(N[i * 3] * 9) + '|' + Math.round(N[i * 3 + 1] * 9) + '|' + Math.round(N[i * 3 + 2] * 9); if (v[3][q]) continue; v[3][q] = 1; v[0] += N[i * 3]; v[1] += N[i * 3 + 1]; v[2] += N[i * 3 + 2]; } for (let i = 0; i < n; i++) { const v = M.get(K[i]), l = Math.hypot(v[0], v[1], v[2]) || 1, s = Math.min(1.7, 1 / Math.max(0.5, l / 1.7)) || 1; out[i * 3] = v[0] / l * s; out[i * 3 + 1] = v[1] / l * s; out[i * 3 + 2] = v[2] / l * s; } return out; }
+  /* which way every corner points, so the rim stays closed round corners; what was added while `thin` was on (small bits on a big piece) has no rim of its own */
+  smooth() { const M = new Map(), P = this.p, N = this.n, n = P.length / 3, K = new Array(n), out = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const k = K[i] = Math.round(P[i * 3] * 8) + ',' + Math.round(P[i * 3 + 1] * 8) + ',' + Math.round(P[i * 3 + 2] * 8); let v = M.get(k); if (!v) M.set(k, v = [0, 0, 0, {}]); const q = Math.round(N[i * 3] * 9) + '|' + Math.round(N[i * 3 + 1] * 9) + '|' + Math.round(N[i * 3 + 2] * 9); if (v[3][q]) continue; v[3][q] = 1; v[0] += N[i * 3]; v[1] += N[i * 3 + 1]; v[2] += N[i * 3 + 2]; } for (let i = 0; i < n; i++) { const v = M.get(K[i]), l = Math.hypot(v[0], v[1], v[2]) || 1, s = Math.min(1.7, 1 / Math.max(0.5, l / 1.7)) || 1; out[i * 3] = v[0] / l * s; out[i * 3 + 1] = v[1] / l * s; out[i * 3 + 2] = v[2] / l * s; } for (const i of this.tn) out.fill(0, i * 3, i * 3 + 12); return out; }
   mesh(o = {}) { const m = new T.Mesh(this.geo(o.rim), o.mat || paper(Object.assign({ vertexColors: true }, o.m), true)); m.castShadow = o.cast !== false; m.receiveShadow = o.get !== false; if (o.rim) m.add(rimOf(m.geometry, o.rim)); return m; }
 }
 /* THE RIM: everything looks cut out with scissors: a cream line round it, as wide near as far */
@@ -322,6 +322,12 @@ function tallMap(geo, P, reach) {
 const ROAD = 1.6;
 const RIB = [[-1, 0], [-1, 1], [-0.5, 1], [0, 1], [0.5, 1], [1, 1], [1, 0]];   /* the road, cut across */
 /* the ground: one big sheet, cut fine where the hills are */
+/* a wet floor (the mall): blue, with a white shore round it and long shines, so that it cannot be taken for a dry one */
+function wetGlints(tr, path, sc) {
+  const p = [], ix = [], P = (s, l) => { const q = G.kartPointAt(path, s, l); return [q.x, ROAD + 0.5, q.y]; }, strip = (a, b, f) => { let n = 0; const k0 = p.length / 3; for (let s = a; s <= b; s += 7, n++) { const [l0, l1] = f(s); p.push(...P(s, l0), ...P(s, l1)); if (n) { const k = k0 + n * 2; ix.push(k - 2, k - 1, k, k - 1, k + 1, k); } } };
+  for (const z of tr._ice) { const edge = (s, d) => d * tr.width * (0.4 + 0.06 * Math.sin((s - z.s) / 23 + d)), r = seed(Math.round(z.s)); for (const d of [-1, 1]) strip(z.s, z.s + z.len, (s) => [edge(s, d) - d * 2.6, edge(s, d) + d * 0.4]); for (const e of [0, 1]) strip(z.s + e * z.len - 1.6, z.s + e * z.len + 6, (s) => [edge(z.s + e * z.len, -1), edge(z.s + e * z.len, 1)]); for (let k = 0; k < z.len / 16; k++) { const s0 = z.s + r() * (z.len - 40) + 6, l = (r() - 0.5) * tr.width * 0.66, L = 18 + r() * 24, w = 1.4 + r() * 2; strip(s0, s0 + L, (s) => { const u = Math.sin(clamp((s - s0) / L, 0, 1) * PI) * w; return [l - u, l + u]; }); } }
+  const m = new T.BufferGeometry(); m.setAttribute('position', new T.Float32BufferAttribute(p, 3)); m.setIndex(ix); const o = new T.Mesh(m, lit('#d8f3ff', { p: 1.05, m: { side: T.DoubleSide, transparent: true, opacity: 0.8, depthWrite: false } })); o.renderOrder = 1; sc.add(o);
+}
 function earthGeo(s, size, hh) {
   if (!hh) return new T.PlaneGeometry(s, s);
   const m = size / 2, e = size / 2 + 340, N = G.lv > 1 ? 110 : 64, C = []; if (s / 2 > e) C.push(-s / 2, -e - 900); for (let i = 0; i <= N; i++) { const v = -e + 2 * e * i / N; if (Math.abs(v) <= s / 2) C.push(v); } if (s / 2 > e) C.push(e + 900, s / 2); else { C.unshift(-s / 2); C.push(s / 2); }
@@ -347,13 +353,13 @@ function kartOpen(K) {
   /* ramps to climb, arrows that light up */
   X.ramps = tr._ramps.map((q) => { const o = G.kartPointAt(path, q.s, 0), w = tr.width / 2 - 1; B.at(o.x, ROAD, o.y, -o.a); const N = Math.max(4, Math.round(tr.width / 14)); for (let k = 0; k < N; k++) { const a = -w + 2 * w * k / N, b = -w + 2 * w * (k + 1) / N, c = k % 2 ? '#f6c445' : '#2b2440'; B.quad([-16, 0, b], [14, 7, b], [14, 7, a], [-16, 0, a], c); B.quad([14, 0, b], [14, 0, a], [14, 7, a], [14, 7, b], CREAM); } for (const d of [-1, 1]) B.tri([-16, 0, d * w], [14, d > 0 ? 0 : 7, d * w], [14, d > 0 ? 7 : 0, d * w], CREAM); B.up(); return q.s; });
   X.arrows = tr._boosts.map((q) => { const o = G.kartPointAt(path, q.s, q.lat), b = new Batch(); b.grain(0, 0); for (let k = 0; k < 3; k++) { const x = -15 + k * 11; b.quad([x, 0.6, 17], [x + 6, 0.6, 17], [x + 16, 0.6, 0], [x + 10, 0.6, 0], '#ffffff'); b.quad([x + 10, 0.6, 0], [x + 16, 0.6, 0], [x + 6, 0.6, -17], [x, 0.6, -17], '#ffffff'); } const m = new T.Mesh(b.geo(), lit('#ffb02e', { p: 2 })); m.position.set(o.x, ROAD + 0.2, o.y); m.rotation.y = -o.a; sc.add(m); const g = glow('#ffb02e', 74, 0.35); g.position.set(o.x, 10, o.y); sc.add(g); return m; });
-  if (tr._ice.length) { const g = new T.MeshPhongMaterial({ color: '#cfeaff', transparent: true, opacity: 0.55, shininess: 120, specular: '#ffffff', depthWrite: false }); for (const z of tr._ice) { const p = [], ix = [], N = []; let k = 0; for (let d = 0; d <= z.len; d += 14, k++) for (const s of [-1, 1]) { const q = G.kartPointAt(path, z.s + d, s * tr.width * (0.4 + 0.06 * Math.sin(d / 23 + s))); p.push(q.x, ROAD + 0.35, q.y); N.push(0, 1, 0); if (d + 14 <= z.len && s < 0) ix.push(k * 2, k * 2 + 1, k * 2 + 2, k * 2 + 1, k * 2 + 3, k * 2 + 2); } const m = new T.BufferGeometry(); m.setAttribute('position', new T.Float32BufferAttribute(p, 3)); m.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); m.setIndex(ix); sc.add(new T.Mesh(m, g)); } }
+  if (tr._ice.length) { const wet = W0.wet, g = new T.MeshPhongMaterial(wet ? { color: '#2f86d8', transparent: true, opacity: 0.82, shininess: 160, specular: '#ffffff', depthWrite: false } : { color: '#cfeaff', transparent: true, opacity: 0.55, shininess: 120, specular: '#ffffff', depthWrite: false }); if (wet) wetGlints(tr, path, sc); for (const z of tr._ice) { const p = [], ix = [], N = []; let k = 0; for (let d = 0; d <= z.len; d += 14, k++) for (const s of [-1, 1]) { const q = G.kartPointAt(path, z.s + d, s * tr.width * (0.4 + 0.06 * Math.sin(d / 23 + s))); p.push(q.x, ROAD + 0.35, q.y); N.push(0, 1, 0); if (d + 14 <= z.len && s < 0) ix.push(k * 2, k * 2 + 1, k * 2 + 2, k * 2 + 1, k * 2 + 3, k * 2 + 2); } const m = new T.BufferGeometry(); m.setAttribute('position', new T.Float32BufferAttribute(p, 3)); m.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); m.setIndex(ix); sc.add(new T.Mesh(m, g)); } }
   /* the start: a gate of card with a banner and bunting */
   { const o = G.kartPointAt(path, 0, 0), w = tr.width / 2 + 16, GT = new T.Group(), gb = new Batch(); GT.position.set(o.x, 0, o.y); GT.rotation.y = -o.a; sc.add(GT); X.gateG = GT; for (const d of [-1, 1]) { gb.box(0, 0, d * w, 9, 6, 9, '#2b2440'); for (let k = 0; k < 9; k++) gb.box(0, 6 + k * 12, d * w, 5.4, 12, 5.4, k % 2 ? '#e8364b' : CREAM); gb.ball(0, 118, d * w, 4.6, '#f6c445', 8); } const gm = gb.mesh({ mat: X.mat }); GT.add(gm); X.solid.push(gm);   /* (its banner is higher than the camera, too) */
-    const c = canvas(180, 34, (g) => { g.fillStyle = '#e8364b'; g.fillRect(0, 0, 180, 34); for (let k = 0; k < 45; k++) for (const y of [0, 1, 6, 7]) { g.fillStyle = (k + y) % 2 ? '#1b1220' : '#fff'; g.fillRect(k * 4, y < 3 ? y * 4 : 34 - (8 - y) * 4, 4, 4); } g.font = 'bold 17px "Pixelify Sans",monospace'; g.textAlign = 'center'; g.fillStyle = '#1b1220'; g.fillText('FAMILY KART', 91, 24); g.fillStyle = '#ffe9a8'; g.fillText('FAMILY KART', 90, 23); });
+    const c = canvas(180, 34, (g) => { g.fillStyle = '#e8364b'; g.fillRect(0, 0, 180, 34); for (let k = 0; k < 45; k++) for (const y of [0, 1, 6, 7]) { g.fillStyle = (k + y) % 2 ? '#1b1220' : '#fff'; g.fillRect(k * 4, y < 3 ? y * 4 : 34 - (8 - y) * 4, 4, 4); } g.font = 'bold 17px "Pixelify Sans",monospace'; g.textAlign = 'center'; g.fillStyle = '#1b1220'; g.fillText(tr.banner || 'FAMILY KART', 91, 24, 160); g.fillStyle = '#ffe9a8'; g.fillText(tr.banner || 'FAMILY KART', 90, 23, 160); });
     const m = new T.Mesh(new T.BoxGeometry(2.4, 24, w * 2), [0, 1, 2, 3, 4, 5].map((k) => (k < 2 ? paper({ map: texOf(c) }) : paper({ color: CREAM })))); m.position.set(0, 102, 0); m.castShadow = true; GT.add(m); X.gate = m; }
   W0.build({ X, sc, st, B, size, tr, K, path, r, near: (x, y) => { let d = 9e9; for (let i = 0; i < n; i += 3) { const q = Math.hypot(P[i].x - x, P[i].y - y); if (q < d) d = q; } return d; } });
-  K.deco.forEach((d) => { const s = (d.big || 1.05) * (d.mine ? worlds.small[d.kind] || 1 : 1); B.at(d.x, 0, d.y, r() * TAU, s); (worlds.deco[d.kind] || worlds.deco.block)(B, r); B.up(); });
+  K.deco.forEach((d) => { if (d.gone) return; const s = (d.big || 1.05) * (d.mine ? worlds.small[d.kind] || 1 : 1); B.at(d.x, 0, d.y, r() * TAU, s); (worlds.deco[d.kind] || worlds.deco.block)(B, r); B.up(); });
   rides.roadside(B, tr, path, (x, y) => { let d = 9e9; for (let i = 0; i < n; i += 2) { const q = Math.hypot(P[i].x - x, P[i].y - y); if (q < d) d = q; } return d; }, X.hy, eyeOver(K.karts[K.me]), K.signs);
   const all = B.mesh({ mat: X.mat }); all.frustumCulled = false; sc.add(all); X.solid.push(all); X.tall = tallMap(all.geometry, P, tr.width / 2 + G.KART_OFF + 120);
   /* gifts, candles, things on the road */
@@ -421,7 +427,7 @@ function kartDraw(K) {
   const f = 210 * (up ? 1.25 : 1), pit = 0.17; let px = c.x, pz = c.y, py = c.h * 1.12 + 5 + C.y, a = c.a, pt = pit;
   { const z = up ? 0.5 : 0.3; px -= Math.cos(a) * me.camD * z; pz -= Math.sin(a) * me.camD * z; py *= up ? EYE.up : EYE.wide; }   /* further back and higher: room to see the road */
   if (!C.side) { const cost = (sd) => { let w = 0; for (let k = 2; k < 12; k++) { const q = a + k / 12 * 2.35 * sd, d = 165, x = me.x + Math.cos(a) * 30 * k / 12 - Math.cos(q) * d, y = me.y + Math.sin(a) * 30 * k / 12 - Math.sin(q) * d; for (const o of K.deco) { const e = Math.hypot(o.x - x, o.y - y); if (e < 55) w += (55 - e) * (o.big || 1); } let near = 9e9; for (let i = 0; i < path.P.length; i += 3) near = Math.min(near, Math.hypot(path.P[i].x - x, path.P[i].y - y)); if (near > tr.width / 2 + 48) w += 30; } return w; }; C.side = cost(1) <= cost(-1) ? 1 : -1; }
-  const show = K.state === 'countdown' ? ss((K.count - 70) / 150) : 0; if (show > 0) { const q = a + show * 2.35 * C.side, d = lerp(me.camD * 1.3, 165, Math.sin(show * PI) * 0.6 + show * 0.4); const mx = me.x + Math.cos(a) * 30 * show, my = me.y + Math.sin(a) * 30 * show; px = mx - Math.cos(q) * d; pz = my - Math.sin(q) * d; py = lerp(py, 46, show); a = q; pt = lerp(pit, 0.17, show); }
+  const show = K.state === 'countdown' ? ss((K.count - 70) / 150) : 0; if (show > 0) { const q = a + show * 2.35 * C.side, d = lerp(me.camD * 1.3, K.lap ? 225 : 165, Math.sin(show * PI) * 0.6 + show * 0.4); const mx = me.x + Math.cos(a) * 30 * show, my = me.y + Math.sin(a) * 30 * show; px = mx - Math.cos(q) * d; pz = my - Math.sin(q) * d; py = lerp(py, K.lap ? 74 : 46, show); a = q; pt = lerp(pit, K.lap ? 0.25 : 0.17, show); }
   if (me.done && K.state !== 'countdown') { C.end = Math.min(1, (C.end || 0) + 0.006 * k60); const q = a + ss(C.end) * 2.6, d = lerp(me.camD, me.camD * 1.35, C.end); px = me.x - Math.cos(q) * d; pz = me.y - Math.sin(q) * d; a = q; }
   { const h0 = X.hy(px, pz), h1 = X.hy(px + Math.cos(a) * 170, pz + Math.sin(a) * 170), hm = X.hy(me.x, me.y), want = Math.max(h0, h0 * 0.35 + hm * 0.65); C.hy = C.hy == null || show > 0 ? want : lerp(C.hy, want, 0.2 * k60); C.tp = C.tp == null ? 0 : lerp(C.tp, clamp((h1 - want) / 170 * 0.6, -0.16, 0.12), 0.1 * k60); py += Math.max(C.hy, h0 - 4); pt -= C.tp;   /* over the hills: with the ride, looking up the slope or down it */
     /* going down a steep one your ride is far below the camera and stood on the lower edge of a phone's picture, half under the buttons (2026-12-25): it looks down just so much more that the wheels never sink below 83 % of the picture */
@@ -446,9 +452,28 @@ function seeRide(X, K, me, k60) {
 /* where a place of the race is on the game's picture; null: behind the camera */
 function kartProj(x, y, h) { const cam = kt.st.cam; pv.set(x, h + ROAD + kt.hy(x, y), y).applyMatrix4(cam.matrixWorldInverse); const d = -pv.z; if (d < 6) return null; pv.applyMatrix4(cam.projectionMatrix); return { x: (pv.x + 1) / 2 * W, y: (1 - pv.y) / 2 * H, d }; }
 
+/* ---------- the same canvas in a room of its own (the garage of The Last Lap): it moves into `host`, and back again at the end.
+   st: a stage(); draw(dt, clock): before every picture; o: like render()'s. Gives back { st, end } ---------- */
+let vw = null;
+function view(host, st, draw, o = {}) {
+  if (dead || !host) return null; stop(); const X = vw = { st, host }; let raf = 0, last = 0, key = '', wait = 0;
+  gl.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none'; host.appendChild(gl); setHills([]); S = st;
+  const go = (t) => {
+    if (vw !== X) return; if (dead || !host.isConnected) { X.end(); return; } raf = requestAnimationFrame(go); if (document.hidden) return;
+    const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; const ms = t - last; last = t; if (last) pace(ms); dt = clamp(ms / 1000, 0.001, 0.05); if (G.still) dt = 1 / 60; clock += dt; uni.time.value = clock;
+    const most = G.lv > 1 ? 1.9e6 : 0.95e6, k = Math.min(Math.min(window.devicePixelRatio || 1, G.lv > 1 ? 2.5 : 2), Math.sqrt(most / (w * h))) * res, a = Math.max(2, Math.round(w * k)), b = Math.max(2, Math.round(h * k));
+    if (key !== a + 'x' + b) { key = a + 'x' + b; pw = a; ph = b; R.setPixelRatio(1); R.setSize(a, b, false); if (post) post.size(); }
+    R.info.autoReset = false; R.info.reset(); st.cam.aspect = w / h; draw(dt, clock, w, h); st.cam.updateProjectionMatrix(); st.cam.updateMatrixWorld(); for (const f of st.ticks) f(clock, dt, st.cam); render(o);
+  };
+  X.end = () => { if (vw !== X) return; vw = null; cancelAnimationFrame(raf); st.bin(); S = null; css = ''; pw = ph = 0; gl.style.cssText = 'position:absolute;pointer-events:none;inset:auto;z-index:-1;display:none'; cv.insertAdjacentElement('afterend', gl); };
+  X.shot = () => { render(o); return gl.toDataURL('image/png'); }; raf = requestAnimationFrame(go); return X;
+}
+/* more worlds, rides and things on the road, from a file of their own (fx/paper-lap.js) */
+const add = (f) => f(kit, worlds, rides, { stage, hour, ride, view, SEAT, WHO, tag, rimOf, driver, HOURS, forget: (who) => { delete rideGeo[who]; } });
+
 /* ---------- from the game ---------- */
-function begin() { if (dead || !place()) return false; const t = performance.now(); pace(t - lastT); dt = clamp((t - lastT) / 1000, 0.001, 0.05); if (G.still) dt = 1 / 60; lastT = t; clock += dt; R.info.autoReset = false; R.info.reset(); uni.time.value = clock; showing(true); return true; }
-function stop() { setHills([]); showing(false); if (kt) { kt.st.bin(); kt = null; } if (br) { brawls.close(); br = null; } S = null; bits.length = 0; }
+function begin() { if (vw) vw.end(); if (dead || !place()) return false; const t = performance.now(); pace(t - lastT); dt = clamp((t - lastT) / 1000, 0.001, 0.05); if (G.still) dt = 1 / 60; lastT = t; clock += dt; R.info.autoReset = false; R.info.reset(); uni.time.value = clock; showing(true); return true; }
+function stop() { if (vw) return; setHills([]); showing(false); if (kt) { kt.st.bin(); kt = null; } if (br) { brawls.close(); br = null; } S = null; bits.length = 0; }
 let br = null, why = '', openMs = 0;
 /* if anything ever goes wrong in here, the look of before takes over: never a black picture */
 const safe = (f) => (a) => { if (dead) return false; try { return f(a); } catch (e) { why = String(e && e.stack || e); console.warn('paper look off: ' + why); dead = true; stop(); return false; } };
@@ -458,7 +483,7 @@ return {
   /* a fight, L its stage, th the stage's colours, (sx, sy) how far the picture shakes */
   brawl: safe(([S1, L, th, sx, sy]) => { if (!begin()) return false; if (!br || br.id !== S1.fighters || br.L !== L || br.lv !== G.lv) { stop(); showing(true); br = { id: S1.fighters, L, lv: G.lv }; S = brawls.open(S1, L, th, { stage, hour }).st; } brawls.draw(S1, L, sx, sy, { W, H, dt, clock, bitsStep, render }); return true; }),
   kartProj, kartSeen: (k) => { if (!kt) return true; const i = kt.K.karts.indexOf(k), q = kartProj(k.x, k.y, 24), o = kt.rides[i]; return !!q && q.x > 4 && q.x < W - 4 && q.y < H - 16 && !(o && o.fade < 0.6); },   /* is that ride to be seen right now? */
-  kartTags: () => (kt && kt.tagAt) || [], stop, pace,
+  kartTags: () => (kt && kt.tagAt) || [], stop, pace, view, add,
   /* an empty sharp picture to draw the scores on, in the game's own measures */
   hud() { const k = clamp(Math.ceil(pw / W), 2, 4); if (hc.width !== W * k || hc.height !== H * k) { hc.width = W * k; hc.height = H * k; } hx.setTransform(1, 0, 0, 1, 0, 0); hx.globalAlpha = 1; hx.globalCompositeOperation = 'source-over'; hx.clearRect(0, 0, hc.width, hc.height); hx.setTransform(k, 0, 0, k, 0, 0); hx.imageSmoothingEnabled = false; hx.textBaseline = 'alphabetic'; return hx; },
   info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles, w: pw, h: ph, res, why, open: openMs })

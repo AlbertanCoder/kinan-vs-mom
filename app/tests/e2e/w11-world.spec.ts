@@ -456,7 +456,7 @@ test.describe('World 11 · on the map, and the ending', () => {
     expect(errors).toEqual([]);
   });
 
-  test("the 11-castle: the final hug ends the fight, Glitchy joins the team, the new end of World 11 plays (the name card, home, the party, Shad's globe, Japan, TO BE CONTINUED with the Season 2 card, the credits), the name becomes Kinan vs. Worlds for good, and Kinan walks on from the castle past the 3D bonus stop and flies to Season 2", async ({ page }) => {
+  test("the 11-castle: the final hug ends the fight, Glitchy joins the team, the new end of World 11 plays (the name card, home, the party, Shad's globe, the Bahamas, TO BE CONTINUED with the Season 2 card, the credits), the name becomes Kinan vs. Worlds for good, and Kinan walks on from the castle past the 3D bonus stop and flies to Season 2", async ({ page }) => {
     test.setTimeout(400_000);
     const errors = watchErrors(page);
     await seedSave(page, { beltSeen: 11, blackBelt: true, wmap: { w: 11, at: 10 } }, (id: string) => /^11-/.test(id) && id !== '11-castle', 15);   /* the build's release (Season 2) */
@@ -491,12 +491,12 @@ test.describe('World 11 · on the map, and the ending', () => {
       if (b && beats[beats.length - 1] !== b) beats.push(b);
       await page.waitForTimeout(60);
     }
-    expect(beats).toEqual(['friend', 'name', 's2home', 's2party', 's2globe', 's2japan', 'tbc', 'credits']);
+    expect(beats).toEqual(['friend', 'name', 's2home', 's2party', 's2globe', 's2sea', 'tbc', 'credits']);
     /* the Season 2 card was painted under TO BE CONTINUED (it stays true once shown; the card's pixels are checked in w12-preview.spec.ts) */
     expect(last!.ending!.card, 'the Season 2 card was shown in the ending').toBe(true);
     const said = last!.ending!.lines;
     for (const id of ['end_glitchy_01', 'end_kinan_01', 'end_mom_01', 'end_shad_01', 's2e_kinan_01', 's2e_mom_01', 's2e_dad_01', 's2e_chenoa_01', 's2e_glitchy_01', 's2e_shad_01',
-      's2e_kinan_02', 's2e_glitchy_02', 's2e_kinan_03', 's2e_annie_01', 's2e_shad_02']) expect(said, id).toContain(id);
+      's2e_kinan_02', 's2e_glitchy_02', 's2e_kinan_03', 's2b_annie_01', 's2b_mom_01', 's2b_dad_01', 's2b_mom_02']) expect(said, id).toContain(id);
     const info = await dev(page).ending();
     const text = Object.fromEntries(info.lines.map(([id, who, t]) => [id, `${who}: ${t}`]));
     /* 2026-11-03 audit: the ending's words fixed (home, Annie's line, Glitchy's first words stay World 11's, the birthday week).
@@ -513,7 +513,7 @@ test.describe('World 11 · on the map, and the ending', () => {
       'Bronco', 'Robo-Rex', 'Drizzle', 'the Raccoon King', 'Brick-Rex', 'the Alpha T-Rex']) expect(info.credits, who).toContain(who);
     expect(info.credits.join(' ')).toContain("Made for Kinan's 11th birthday by Big Bro Shad");
     /* the card's words: where the story goes next */
-    expect(info.card).toBe('SEASON 2: AROUND THE WORLD · World 13: Japan · then Mexico and France');
+    expect(info.card).toBe('SEASON 2: AROUND THE WORLD · World 12: The Bahamas · then Japan, Mexico and France');
     /* after it: the name, Glitchy on the team, and no sign past the castle (Season 2 is released) */
     expect(info).toMatchObject({ name: 'Kinan vs. Worlds', label: 'KINAN vs. WORLDS', worldsName: true, glitchyTeam: true, endingSeen: true, menuBtn: true });
     expect(info.title.startsWith('Kinan vs. Worlds')).toBe(true);
@@ -521,14 +521,14 @@ test.describe('World 11 · on the map, and the ending', () => {
     expect(s1).toMatchObject({ world: 11, at: 10, notice: 'THE WAY ON TO THE NEXT WORLD IS OPEN!', gate: null, gatePeek: false });
     expect(s1.stops[10].state).toBe('beaten');
     expect(s1.stops[11]).toMatchObject({ kind: 'bonus', state: 'open' });
-    /* Kinan walks on from the 11-castle: the 3D bonus stop, then the plane to Japan (World 13) */
+    /* Kinan walks on from the 11-castle: the 3D bonus stop, then the plane to the Bahamas (World 12) */
     await page.locator('#owNext').click();
     expect(await settle(page)).toMatchObject({ world: 11, at: 11 });
     await page.locator('#owNext').click();
-    await expect.poll(async () => (await dev(page).map()).banner, { timeout: 10_000 }).toBe('✈ FLYING TO JAPAN!');
+    await expect.poll(async () => (await dev(page).map()).banner, { timeout: 10_000 }).toBe('✈ FLYING TO THE BAHAMAS!');
     const s2 = await settle(page);
-    expect(s2).toMatchObject({ world: 13, at: 0, three: false });
-    expect(s2.stops[0]).toMatchObject({ id: '13-1', state: 'open' });
+    expect(s2).toMatchObject({ world: 12, at: 0, three: false });
+    expect(s2.stops[0]).toMatchObject({ id: '12-1', state: 'open' });
     /* it stays after a reload: the title says Kinan vs. Worlds */
     await page.reload();
     await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
@@ -550,7 +550,7 @@ test.describe('World 11 · on the map, and the ending', () => {
       await page.waitForTimeout(80);
     }
     expect((await dev(page).cut()).on, 'skipped to the end').toBe(false);
-    expect(order).toEqual(['friend', 'name', 's2home', 's2party', 's2globe', 's2japan', 'tbc', 'credits']);
+    expect(order).toEqual(['friend', 'name', 's2home', 's2party', 's2globe', 's2sea', 'tbc', 'credits']);
     expect(errors).toEqual([]);
   });
 });

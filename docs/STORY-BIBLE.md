@@ -41,8 +41,14 @@ up and down). **The whole family flies after Glitchy** (a plane route on the map
 country Glitchy is stuck somewhere famous; at each castle Kinan frees him, the portal yanks him away again, a clue says
 where. Each country, Sabumnim teaches one new move over a **video call**, and Glitchy learns **a few new words** (a word
 from that country's language each time — funny and sweet).
-- **World 12 — taken out (2026-12-26).** World 11 flies straight on to Japan. A new country comes here later: a real place,
-  shown at its best the way Saskatoon is, with no stereotypes in its pictures, its people or its music.
+- **World 12 — THE BAHAMAS (new, 2026-12-26; docs/BAHAMAS.md, docs/BAHAMAS-KIT.md).** World 11 flies here, and the family has ONE plan: Mom
+  wants to sit down. Every level somebody or something is in her chair (a crab, Harold the grouper, a pig in her hat, a sleeping flamingo, a giant
+  hermit crab in the lighthouse lamp...), and Kinan, a kid from Saskatoon who swims like a dog (paddling), learns the sea from the people who live there:
+  Zoe (his age, knows everything, admits it), Dr. Nia (counts fish), Desmond (keeper of the pigs), Warden Grace (flamingos), Mr. Sam (keeper of the
+  candy-stripe light) and Captain Ruth (the sloop). Rules: say good morning first, ask before you ride, never touch the coral. Nobody is beaten
+  up: he helps, asks, copies, leads. The finale: 202 metres down the Blue Hole a giant octopus is tied up in lost party lights; he unties five
+  arms, she wakes, says GOOD MORNING and carries them all up to the sunset. Then on to Japan. (The first World 12 was taken out the same day; the
+  3D Saskatoon bonus keeps its own ids 12-x.)
 - **World 13 — JAPAN, Annie's dream.** Annie is beside herself — the happiest she is all game: polite Japanese words she
   learned, sushi (the candles are sushi here), anime, the history (the Shinkansen of 1964, Osaka Castle of 1583, kitsune,
   hanami, onsen), and she wears a rented kimono at the Thousand Gates. Move: ropes and monkey bars. Chase: the Mount Fuji
@@ -61,7 +67,7 @@ from that country's language each time — funny and sweet).
 **The Season 2 ending:** home again; the globe sits quiet on the shelf... then one by one, new countries **glow** on it. A
 hint the trip isn't over (no villain — just more adventure). TO BE CONTINUED in World 16.
 
-## SEASON 3 — THE GLOBE GLOWS AGAIN (Worlds 16-22, outline only: decide with Shad before building)
+## SEASON 3 — THE GLOBE GLOWS AGAIN (Worlds 16-20, outline only: decide with Shad before building)
 The globe wakes again; each glowing country is a new world, with the same rules (a country per world, a new move or tool,
 a chase, local legend bosses, the family). Countries and the season's ending to be chosen with Shad (his original plan may
 name them). Kinan turns into a black belt along the way (the belts continue).

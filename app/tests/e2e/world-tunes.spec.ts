@@ -45,12 +45,12 @@ const loud = (page: Page): Promise<number> => page.evaluate(() => { const an = (
 
 test('every world plays a tune of its own, and the caption line names it', async ({ page }) => {
   const errors = await open(page); const songs: string[] = [], names: string[] = [];
-  for (let w = 1; w <= 15; w++) if (w !== 12) {   /* (there is no World 12: World 11 flies on to World 13) */
+  for (let w = 1; w <= 15; w++) {
     const a = await play(page, w + '-1'), n = 'w' + String(w).padStart(2, '0');
     expect(a.id).toBe(w + '-1'); expect(a.song).toBe(n); expect(a.step, 'from its beginning').toBeLessThan(3);
     expect(a.caption).toBe('(♪ ' + a.tune + ')'); songs.push(a.song!); names.push(a.tune!);
   }
-  expect(new Set(songs).size).toBe(14); expect(new Set(names).size).toBe(14); expect(names).not.toContain('stage theme'); expect(names[0]).toBe('Saskatoon morning');
+  expect(new Set(songs).size).toBe(15); expect(new Set(names).size).toBe(15); expect(names).not.toContain('stage theme'); expect(names[0]).toBe('Saskatoon morning');
   for (const [id, song] of [['3-8', 'w03'], ['3-fort', 'w03f'], ['3-secret', 'w03s'], ['3-castle', 'w03'], ['13-5', 'w13'], ['15-secret', 'w15s']]) expect((await play(page, id!)).song, id).toBe(song);
   expect(errors).toEqual([]);
 });

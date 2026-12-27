@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
    a Node vm with a stub of the engine's helpers (they only register data and drawing functions). */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const WORLD_FILES = ['w01', 'w02', 'w03', 'w04', 'w05', 'w06', 'w06t', 'w07', 'w08', 'w09', 'w09t', 'w10', 'w11', 'w12', 'w13', 'w14', 'w15'];   /* w13-w15: Season 2's 2D maps (the ?season2=1 test) */
+const WORLD_FILES = ['w01', 'w02', 'w03', 'w04', 'w05', 'w06', 'w06t', 'w07', 'w08', 'w09', 'w09t', 'w10', 'w11', 'w12', 'w12s', 'w13', 'w14', 'w15'];   /* w12: the 3D bonus of Saskatoon; w12s: the Bahamas; w13-w15: Season 2 */
 
 type Stop = { at: [number, number]; name: string; st: string };
 type World = { n: number; travel?: boolean; flat?: boolean; stops: Stop[]; entryPath?: unknown; exitPath?: unknown; edges?: [unknown, unknown, ...unknown[]][] };
@@ -47,8 +47,8 @@ const worlds = loadWorlds();
 const levels = loadLevels();
 
 describe('the overworld map data (map/worlds)', () => {
-  it('has Worlds 1-12 plus the two road trips (6.5 and 9.5), and Season 2 (Worlds 13-15; the 2D World 12 is away, 2026-12-26)', () => {
-    expect(worlds.map((w) => w.n)).toEqual([1, 2, 3, 4, 5, 6, 6.5, 7, 8, 9, 9.5, 10, 11, 12, 13, 14, 15]);
+  it('has Worlds 1-11 plus the two road trips (6.5 and 9.5), the 3D bonus (its own World 12) and Season 2 (Worlds 12-15)', () => {
+    expect(worlds.map((w) => w.n)).toEqual([1, 2, 3, 4, 5, 6, 6.5, 7, 8, 9, 9.5, 10, 11, 12, 12, 13, 14, 15]);
     expect(worlds.filter((w) => w.travel).map((w) => w.n)).toEqual([6.5, 9.5]);
   });
 
@@ -67,7 +67,7 @@ describe('the overworld map data (map/worlds)', () => {
     expect(levels.length).toBeGreaterThan(0);
     for (const d of levels) {
       if (/^(xmas|ny)-/.test(d.id)) continue;   /* the Christmas and New Year's Eve levels have their own screens, not a map stop */
-      /* (World 12 has one map now, the 3D sneak peek: no level file may name it) */
+      /* (two maps are called World 12: the flat one is the Bahamas, the other the 3D bonus, whose stops have no level files) */
       const w = worlds.find((v) => v.n === d.world && !v.travel && (d.world !== 12 || v.flat));
       expect(w, d.id).toBeTruthy();
       const s = w!.stops[d.slot - 1];
@@ -119,13 +119,12 @@ describe('the offline cache (sw.js) carries the map, World 12 and the fonts', ()
   });
 });
 
-/* 2026-12-26: World 12 (the 2D one) was taken out. World 11 flies on to World 13, and nothing in the game still names it */
-describe('World 12 is away', () => {
-  it('has no level file, no map file, and World 11 flies to Japan', () => {
-    expect(loadLevels().filter((d) => d.world === 12)).toEqual([]);
+/* 2026-12-26: the first World 12 (the 2D one) was taken out; the new one is the Bahamas (docs/BAHAMAS.md). Its levels are the ones with a sea, and nothing in the game still names the old one */
+describe('World 12 is the Bahamas', () => {
+  it('every level of it has a sea, no other level has one, and nothing names the first World 12', () => {
+    for (const d of loadLevels() as (ReturnType<typeof loadLevels>[number] & { sea?: unknown; areas?: { sea?: unknown }[] })[]) expect(!!(d.sea || d.areas?.some((a) => a.sea)), d.id).toBe(d.world === 12);
     const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
-    expect(html).toContain("const S2_FLY = { 11: 'JAPAN', 13: 'MEXICO', 14: 'FRANCE' };");
     expect(html).not.toMatch(/w12i\.js/);
-    for (const f of ['index.html', 'sw.js', 'map/engine.js', 'levels/registry.js', 'levels/manifest.js']) expect(readFileSync(join(ROOT, f), 'utf8'), f).not.toMatch(/\bindia\b|punjab|levels\/w12|'w12\//i);
+    for (const f of ['index.html', 'sw.js', 'map/engine.js', 'levels/registry.js', 'levels/manifest.js']) expect(readFileSync(join(ROOT, f), 'utf8'), f).not.toMatch(/\bindia\b|punjab/i);
   });
 });

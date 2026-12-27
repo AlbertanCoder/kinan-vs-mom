@@ -1,6 +1,6 @@
 # SEASON 2 PLAN — a game that goes up and down (agreed with Shad, 2026-11-10)
 
-> **2026-12-26:** the old World 12 is taken out of the game. World 11 flies straight on to World 13 (Japan), and a new country comes in its place later.
+> **2026-12-26:** the old World 12 is taken out of the game. The new World 12 is **the Bahamas** (docs/BAHAMAS.md), then Japan, Mexico and France as before.
 > What this log says about World 12 below is history.
 
 Shad: "the game right now feels very flat and boring ... we want to bring more life to it, more adventure, more fun,
@@ -179,7 +179,7 @@ The mine stays **dark** (the lit arena was wrong).
   **?season2=1** (its own save; the live game and Kinan's save are untouched). It starts with the new end of World 11
   (home in 2D, the party at the Bessborough, Shad's globe, Glitchy pulled into the portal, Annie: "That's India"), then
   World 12 India, 13 Japan, 14 Mexico, 15 France on 2D maps; each world's airport flies the family to the next, and after
-  15-castle the Season 2 finale plays (home for good; new countries glow on the globe: Worlds 16-22). 44 levels, made by
+  15-castle the Season 2 finale plays (home for good; new countries glow on the globe: Worlds 16-20). 44 levels, made by
   `tools/season2/` (lvgen.py + w12.py ... w15.py; `python3 tools/season2/w12.py` rewrites levels/w12). Every level passes
   the registry lint, and a play-through robot with real inputs beats all 44 (human-style boss bots for the forts and
   castles). Ground is solid rows over a floor, so a gap is a **hazard trench** (the portal's purple glitch, lava, flood or

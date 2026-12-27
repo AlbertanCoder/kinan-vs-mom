@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /* The big editor, step 3 (2026-12-25): the Power view, his own enemies, power-ups and drawings, the World panel (builder/makers.js). */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
 const KEY = 'kinan-remaster-v1';
-const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, beltSeen: 0, bTour: 1, bonus3dMoved: true, bLearn: { point: 1 } };
+const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, beltSeen: 0, bTour: 1, bonus3dMoved: true, bah12: true, bLearn: { point: 1 } };
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
 let errors: string[] = [];

@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
    before, and the Builder with no internet. */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
 const KEY = 'kinan-remaster-v1';
-const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, beltSeen: 0, bTour: 1, bonus3dMoved: true };
+const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, beltSeen: 0, bTour: 1, bonus3dMoved: true, bah12: true };
 /* a level saved by the Builder of before, kept word for word */
 const OLD = { name: 'My level 1', theme: 0, w: 60, h: 15, g: '~0ic.16o', candles: [[8, 9], [9, 9]], foes: [[20, 10, 'sock'], [30, 10, 'lego']], gifts: {}, start: [2, 10], goal: [56, 10], folder: 'work', look: { bg: 0, ground: 0, song: 'stage', time: 'own' }, id: 'bold1', checkpoint: [25, 10] };
 type Piece = [string, number, number, number, number, number?, number?];

@@ -28,11 +28,15 @@ async function spy(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const w = window as unknown as Win & { __seen: WeakSet<object> };
     w.__srcLog = []; w.__els = 0; w.__seen = new WeakSet();
+    /* (2026-12-26: the lines of a scene are fetched ahead and played from memory, so a slow internet cuts nobody off: a blob has the name of the file it came from here) */
+    const from = new WeakMap<Blob, string>(), kept: Record<string, string> = {}, blob = Response.prototype.blob, make = URL.createObjectURL.bind(URL);
+    Response.prototype.blob = async function (this: Response) { const b = await blob.call(this); from.set(b, this.url); return b; };
+    URL.createObjectURL = (b: Blob | MediaSource) => { const u = make(b); if (b instanceof Blob && from.has(b)) kept[u] = from.get(b)!; return u; };
     const d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
     if (d && d.set && d.get) {
       const get = d.get, set = d.set;
       Object.defineProperty(HTMLMediaElement.prototype, 'src', { configurable: true, enumerable: d.enumerable, get() { return get.call(this); },
-        set(v: string) { if (!w.__seen.has(this)) { w.__seen.add(this); w.__els++; } w.__srcLog.push(String(v)); set.call(this, v); } });
+        set(v: string) { if (!w.__seen.has(this)) { w.__seen.add(this); w.__els++; } w.__srcLog.push(kept[String(v)] || String(v)); set.call(this, v); } });
     }
     HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
   });

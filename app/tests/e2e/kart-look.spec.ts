@@ -154,7 +154,7 @@ const cut = (page: Page) => page.evaluate(() => {
   for (const e of v.querySelectorAll('button,.opt>b,canvas,img,li')) { const r = e.getBoundingClientRect(); if (r.width < 2 || r.bottom <= V.top + 1 || r.top >= Math.min(end, V.bottom) - 1) continue; low = Math.max(low, r.bottom); if (r.top < V.top - 1 || r.bottom > Math.min(end, V.bottom) + 1 || r.right > V.right + 1) bad.push((e.id || e.className || e.tagName) + ' "' + (e.textContent || '').trim().slice(0, 20) + '"'); }
   return { bad, full: (low - V.top) / V.height, pages: v._pager.starts.length, k: v._pager.k };
 });
-for (const [game, go, most] of [['kart', '#kRace', [2, 2]], ['smash', '#smCpu', [3, 4]]] as [string, string, number[]][]) {
+for (const [game, go, most] of [['kart', '#kRace', [3, 3]], ['smash', '#smCpu', [3, 4]]] as [string, string, number[]][]) {
   test(`choosing (${game}): a picture for every place, his own too, strengths on every card, and no page shows a piece of the next or is nearly empty`, async ({ page }) => {
     await open(page, '', { myTracks: [MINE], myArenas: [STAGE] }); await run(page, (k, g: Any) => { k[g].menu(); }, game); await page.locator(go).click();
     for (const [n, [width, height]] of [...PHONES, [667, 375], [390, 844], [1180, 820], [1440, 900]].entries()) {
@@ -165,7 +165,7 @@ for (const [game, go, most] of [['kart', '#kRace', [2, 2]], ['smash', '#smCpu', 
     /* the strengths are the numbers they really drive (or fight) with, and every picture is a picture of its own */
     const p = await page.evaluate(() => ({ stars: [...document.querySelectorAll('.pickbtn')].map((b) => ((b.textContent || '').match(/[★☆]{5}/g) || []).map((s) => s.split('★').length - 1)),
       pics: [...document.querySelectorAll('.arenabtn[data-track] canvas,.arenabtn[data-arena] canvas')].map((c) => { const q = c as HTMLCanvasElement, d = q.getContext('2d')!.getImageData(0, 0, q.width, q.height).data, s = new Set<number>(); for (let i = 0; i < d.length; i += 4 * 7) s.add((d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | d[i + 2] >> 4); return { n: s.size, u: q.toDataURL() }; }) }));
-    expect(p.stars.length).toBe(5); expect(p.stars.every((s) => s.length >= 2)).toBe(true); expect(p.pics.length).toBe(game === 'kart' ? 7 : 16); expect(p.pics.every((q) => q.n > 8)).toBe(true); expect(new Set(p.pics.map((q) => q.u)).size).toBe(p.pics.length);
+    expect(p.stars.length).toBe(5); expect(p.stars.every((s) => s.length >= 2)).toBe(true); expect(p.pics.length).toBe(game === 'kart' ? 17 : 16); expect(p.pics.every((q) => q.n > 8)).toBe(true); expect(new Set(p.pics.map((q) => q.u)).size).toBe(p.pics.length);
     if (game === 'kart') { const by = Object.fromEntries(WHO.map((w, i) => [w, i])), order = await page.evaluate(() => [...document.querySelectorAll('.pickbtn')].map((b) => (b as HTMLElement).dataset.who!)); expect(order.length).toBe(Object.keys(by).length); const S = (w: string) => p.stars[order.indexOf(w)]; expect([S('dad')[0], S('kinan')[1], S('kinan')[2], S('dad')[3], S('kinan')[0], S('dad')[1], S('dad')[2]]).toEqual([5, 5, 5, 5, 1, 1, 1]); }
   });
 }

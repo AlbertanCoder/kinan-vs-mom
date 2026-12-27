@@ -13,7 +13,7 @@
   'use strict';
   var ROWS = 15, T = 16, SCREEN = 27;
   var MIN_COLS = SCREEN, MAX_COLS = 1200;
-  var ID_RE = /^([1-9]|1[0-5])-([1-8]|fort|secret|castle)$/;   /* worlds 1-15 (Season 2: 13 Japan, 14 Mexico, 15 France; 12 is away until its new country is ready) */
+  var ID_RE = /^([1-9]|1[0-5])-([1-8]|fort|secret|castle)$/;   /* worlds 1-15 (Season 2: 12 the Bahamas, 13 Japan, 14 Mexico, 15 France) */
   /* Season 2 (2026-11-10): test levels that are never on the map (levels/lab/, not in the manifest; ?lab=<name> plays one) */
   var LAB_RE = /^lab-[a-z0-9-]{1,30}$/;
   /* THE CHRISTMAS LEVELS (2026-12): levels/xmas/, played from their own screen (index.html xmasScreen), never on the world map */
@@ -130,6 +130,7 @@
       (a.warps || []).forEach(function (wp) {
         if (!wp || ['pipe', 'chute', 'door'].indexOf(wp.kind) < 0 || !inside([wp.col, wp.row]) || !wp.to || !inside([wp.to.col, wp.to.row])) out.push(tag + 'warp ' + JSON.stringify(wp) + ' needs kind (pipe|chute|door), col, row and to: { col, row } inside the area');
       });
+      if (a.sea != null) seaProblems(a.sea, inside, a.cols).forEach(function (m) { out.push(tag + 'sea.' + m); });
       if (a.deck != null && !(Array.isArray(a.deck) && a.deck.length === 2 && a.deck.every(isInt) && a.deck[0] <= a.deck[1])) out.push(tag + 'deck must be [firstCol, lastCol]');
       if (a.fakeWall != null && !(Array.isArray(a.fakeWall) && a.fakeWall.length === 2 && a.fakeWall.every(isInt))) out.push(tag + 'fakeWall must be [firstCol, lastCol]');
       (a.secrets || []).forEach(function (s) {
@@ -179,6 +180,15 @@
     if (arenas > 1) out.push('only one boss arena per level (found ' + arenas + ')');
     if (pets > 1) out.push('only one pet crate per level (found ' + pets + ')');
     if (arenaEnd >= 0 && goalAt >= 0 && goalAt <= arenaEnd) out.push("the goal must stand past the arena's right gate (the boss door)");
+    return out;
+  }
+  /* WORLD 12 (docs/BAHAMAS-KIT.md): `sea` on a level or an area: { water: [[c0, r0, c1, r1, 'tide'?]], air, bubbles, currents, tide, decks, fish, grass, jelly, puffer, crab, things, toys: [['name', {}]] } */
+  function seaProblems(S, inside, cols) {
+    var out = [], rect = function (r) { return Array.isArray(r) && r.length >= 4 && isInt(r[0]) && isInt(r[1]) && isInt(r[2]) && isInt(r[3]) && r[0] <= r[2] && r[1] <= r[3] && inside([r[0], r[1]]) && inside([r[2], r[3]]); };
+    if (typeof S !== 'object' || !S || !Array.isArray(S.water) || !S.water.length) return ['water must list at least one [c0, r0, c1, r1]'];
+    ['water', 'air', 'currents'].forEach(function (k) { (S[k] || []).forEach(function (r) { if (!rect(r)) out.push(k + ' ' + JSON.stringify(r) + ' must be [c0, r0, c1, r1' + (k === 'currents' ? ', dx, dy' : '') + '] inside the area'); else if (k === 'currents' && typeof r[4] !== 'number') out.push('currents ' + JSON.stringify(r) + ' needs its speed: [c0, r0, c1, r1, dx, dy]'); }); });
+    ['bubbles', 'fish', 'jelly', 'puffer', 'crab', 'decks'].forEach(function (k) { (S[k] || []).forEach(function (c) { if (!inside(c)) out.push(k + ' ' + JSON.stringify(c) + ' must start with [col, row] inside the area'); }); });
+    (S.toys || []).forEach(function (t) { if (!Array.isArray(t) || typeof t[0] !== 'string' || (t[1] != null && typeof t[1] !== 'object')) out.push("toys " + JSON.stringify(t) + " must be ['name', { ... }]"); else if (t[1] && t[1].at && !(isInt(t[1].at[0]) && t[1].at[0] >= 0 && t[1].at[0] < cols)) out.push('toys ' + t[0] + ': at must start inside the area'); });
     return out;
   }
   /* B1: a boss arena is flat open ground between two gate columns (col - 1 and col + cols), wide enough to
@@ -264,6 +274,11 @@
       (def.play || []).forEach(function (q) { if (Array.isArray(q)) { toy([q[1], 0]); return; } q.at.forEach(function (r) { for (var pc = r[0]; pc <= r[2]; pc++) toy([pc, r[1]]); }); });   /* a toy of the longer levels (1-5 to 2-3), or things to touch (2-5 to 3-5) */
       if (def.notes) for (var nc = def.notes.col; nc < def.notes.col + 2 * def.notes.tune.length; nc++) toy([nc, 0]);   /* a music mat to run over (1-1) */
       if (a.deck) for (var c = a.deck[0]; c <= a.deck[1]; c++) breaks[base + c] = 1;
+      if (a.sea) {   /* World 12: the floor of the sea is not a flat to walk along; who lives there, what floats and a toy (its `at`: first and last column) count as toys */
+        a.sea.water.forEach(function (r) { for (var c = r[0]; c <= r[2]; c++) breaks[base + c] = 1; });
+        ['bubbles', 'jelly', 'puffer', 'crab', 'decks'].forEach(function (k) { (a.sea[k] || []).forEach(toy); }); (a.sea.air || []).concat(a.sea.currents || []).forEach(function (r) { for (var c = r[0]; c <= r[2]; c++) toy([c, 0]); });
+        (a.sea.toys || []).forEach(function (t) { [t[1] && t[1].at, t[1] && t[1].at2].forEach(function (at) { if (at) for (var c = at[0]; c <= (at[1] == null ? at[0] : at[1]); c++) toy([c, 0]); }); });   /* (at2: a toy that comes back later in the level, as the crab with the chair in 12-1) */
+      }
       if (a.trial && !a.trial.at) trials.push({ from: base + a.trial.from, to: base + a.trial.to, carry: CARRIERS.some(function (k) { return a[k] && (!Array.isArray(a[k]) || a[k].length); }) });
       var H = a.heights, x = 0;
       while (x < H.length) {
@@ -359,19 +374,26 @@
       (doc.head || doc.documentElement).appendChild(s);
     })();
   }
+  /* World 12 stands on the sea (sea/*.js, in the page before this file): its level files make their bells, doors and boats out of it while they are
+     read, so they are asked for when the sea is there. (2026-12-26: on a second visit everything came out of the browser's store at once, the level
+     files ran first, and the things of World 12 were not there.) */
+  var SEA = ['../sea/core.js', '../sea/scenes.js', '../sea/folk.js'];
+  function seaIn() { return !!(root.KV_SEA && root.KV_SEA.art && root.KV_SEA.folk); }
+  function seaFirst(cb) { var i = 0; (function next() { if (seaIn() || i === SEA.length) { cb(seaIn()); return; } script(SEA[i++], true, next); })(); }
   function loadAll(list, fresh, cb) {
-    var left = list.length;
+    var left = list.length, wet = seaIn() ? [] : list.filter(function (f) { return /^w12\//.test(f); });
     if (!left) { cb(); return; }
-    list.forEach(function (f) {
-      script(f, fresh, function (ok) {
-        if (!ok) { problems.push(f + ': failed to load'); say(f + ': failed to load'); }
-        if (--left === 0) {
-          var at = {}; (root.KINAN_LEVEL_FILES || []).forEach(function (q, i) { at[q] = i; });
-          order.sort(function (a, b) { return at[fileFor(a)] - at[fileFor(b)]; });   /* a file that came on its second try keeps its place */
-          cb();
-        }
-      });
-    });
+    if (wet.length) seaFirst(function (ok) { ask(ok ? wet : [], fresh); if (!ok) wet.forEach(function (f) { came(f, false); }); });
+    ask(list.filter(function (f) { return wet.indexOf(f) < 0; }), fresh);
+    function came(f, ok) {
+      if (!ok) { problems.push(f + ': failed to load'); say(f + ': failed to load'); }
+      if (--left === 0) {
+        var at = {}; (root.KINAN_LEVEL_FILES || []).forEach(function (q, i) { at[q] = i; });
+        order.sort(function (a, b) { return at[fileFor(a)] - at[fileFor(b)]; });   /* a file that came on its second try keeps its place */
+        cb();
+      }
+    }
+    function ask(files, fresh) { files.forEach(function (f) { script(f, fresh, function (ok) { came(f, ok); }); }); }
   }
   var mending = null;
   /* a level the page expects is not here: the list fetched fresh, then every file still missing; cb(everything arrived) */

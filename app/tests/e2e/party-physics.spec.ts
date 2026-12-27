@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /* How Family Kart and Family Brawl move (2026-12-25): hills, tyres, knocks, the wind shadow, the quick start; being hurled, pulling up on an edge,
    dropping fast. Everything is measured inside the page, one step of the game at a time, so a slow computer gives the same answer. */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
-const SAVE = JSON.stringify({ unlocked: 12, beaten: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20 });
+const SAVE = JSON.stringify({ unlocked: 12, beaten: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, kartGas: false });   /* kartGas false: Auto GAS is off (on a tablet it is on from the start), so "nobody on the gas" is just that */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
 let errors: string[] = [];

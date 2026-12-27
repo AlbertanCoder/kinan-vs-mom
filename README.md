@@ -1,8 +1,8 @@
 <img src="docs/showcase/logo.png" alt="Kinan vs. Mom, Birthday Remaster" width="420">
 
-**A free platformer I made for my little brother Kinan's 11th birthday.** Eight worlds across Canada, 88 levels and
-16 bosses you calm down and make friends with. It plays in the browser on phones, tablets and computers, with nothing
-to download and no account.
+**A free platformer I made for my little brother Kinan's 11th birthday.** Fifteen worlds, 165 levels and 30 bosses
+you calm down and make friends with: eleven worlds across Canada, then the Bahamas, Japan, Mexico and France. It plays
+in the browser on phones, tablets and computers, with nothing to download and no account.
 
 ### [▶ Play it free](https://albertancoder.github.io/kinan-vs-mom/)
 
@@ -12,7 +12,7 @@ to download and no account.
 
 Kinan wakes up to a present from his big brother with a gift card that says *"Don't open this until I get there!"*
 He takes one little peek. Out bursts **Glitchy**, a purple troublemaker with one eye, who zips past Mom
-(*"Kinan, NO!"*) and out the window. Kinan chases Glitchy across Canada, one world at a time. At the end of every
+(*"Kinan, NO!"*) and out the window. Kinan chases Glitchy across Canada and around the world, one world at a time. At the end of every
 world Glitchy escapes into the next one.
 
 ![The opening: Glitchy bursts out of the present in Kinan's bedroom](docs/showcase/opening.jpg)
@@ -20,7 +20,7 @@ world Glitchy escapes into the next one.
 Kinan walks a map from stop to stop. Every world has 8 levels, a fort, a secret level and a castle, and everything
 unlocks by playing.
 
-## Eight worlds
+## Fifteen worlds
 
 | | |
 |---|---|
@@ -32,12 +32,20 @@ unlocks by playing.
 | **World 5: the Calgary Stampede** | **World 6: Drumheller** |
 | ![World 7](docs/showcase/w7.jpg) | ![World 8](docs/showcase/w8.jpg) |
 | **World 7: Vancouver** | **World 8: Toronto** |
+| ![World 9](docs/showcase/w9.jpg) | ![World 10](docs/showcase/w10.jpg) |
+| **World 9: Montreal** | **World 10: Niagara Falls** |
+| ![World 11](docs/showcase/w11.jpg) | ![World 12](docs/showcase/w12.jpg) |
+| **World 11: the Glitch** | **World 12: the Bahamas** |
+| ![World 13](docs/showcase/w13.jpg) | ![World 14](docs/showcase/w14.jpg) |
+| **World 13: Japan** | **World 14: Mexico** |
+| ![World 15](docs/showcase/w15.jpg) | |
+| **World 15: France** | |
 
-More worlds are coming.
+The pictures show the new look. Settings has the original pixel look too, for every world. More worlds are coming.
 
 ## Bosses you make friends with
 
-Each world has a fort mini-boss and a castle boss: 16 in all, including Robo-Rex, the Giant Banana Slug, Drizzle the
+Each world has a fort mini-boss and a castle boss: 30 in all, including Robo-Rex, the Giant Banana Slug, Drizzle the
 Thunderstorm, the Big Octopus and the Raccoon King. Nobody gets beaten up. Each boss gets a little smarter after every
 hit, then calms down and becomes a friend. Every attack is shown before it lands, and there's no game over: lose your
 last heart and you start again from the last checkpoint. Get stuck in one spot five times and Glitchy offers to help.

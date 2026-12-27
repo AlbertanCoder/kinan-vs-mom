@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /* The big editor, step 2 (2026-12-24): his own bosses (builder/boss.js), the robot that tries them, the weight meter, both lessons. */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
 const KEY = 'kinan-remaster-v1';
-const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, beltSeen: 0, bTour: 1, bonus3dMoved: true };
+const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, beltSeen: 0, bTour: 1, bonus3dMoved: true, bah12: true };
 type Boss = { name: string; look: string; size: number; atk: string[]; item: string; hearts: number; rest: number; beat: string; say: string[]; bot: { w: number; s: string } | null };
 type Phase = { windup: number; rest: number; tired: number; speed: number; n: number; throwN: number; pattern: string[] };
 type Build = { name: string; w: number; h: number; g: string; goal: number[]; foes: unknown[][]; won?: string; x: { t: (string | number)[][]; boss?: Boss; [k: string]: unknown } };

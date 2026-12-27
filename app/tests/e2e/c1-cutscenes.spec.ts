@@ -300,14 +300,14 @@ test.describe('C1 · Glitchy escapes after a castle', () => {
      is no sign at all: the 3D World 12 is the bonus stop past the castle, then World 11's airport flies the family to Japan. The
      sign itself still works for a world not released (a developer's owRelease(11): "WORLD 13 COMING SOON!" with Glitchy waving),
      and is gone once it is, as this test always checked */
-  test('past the World 11 castle the way on is open (Season 2): no sign, the 3D bonus stop, then the plane to Japan; with World 11 the last world released, its "coming soon" sign stands there with Glitchy waving', async ({ page }) => {
+  test('past the World 11 castle the way on is open (Season 2): no sign, the 3D bonus stop, then the plane to the Bahamas; with World 11 the last world released, its "coming soon" sign stands there with Glitchy waving', async ({ page }) => {
     test.setTimeout(120_000);
     const errors = watchErrors(page);
     await boot(page);
     /* every World 1-11 level beaten, the escape and the ending already seen (a save of this build), standing on the 11-castle */
     await page.evaluate((key) => {
       const ids = (window as unknown as Win).KinanLevels.list().filter((id) => Number(id.split('-')[0]) <= 11);
-      localStorage.setItem(key, JSON.stringify({ unlocked: 1, beaten: [], introSeen: true, endingSeen: true, bonus3dMoved: true, escapes: { 10: 1 }, levelsBeaten: Object.fromEntries(ids.map((id) => [id, 1])), unlockedLevels: ['10-secret', '11-secret'], wmap: { w: 11, at: 10 } }));
+      localStorage.setItem(key, JSON.stringify({ unlocked: 1, beaten: [], introSeen: true, endingSeen: true, bonus3dMoved: true, bah12: true, escapes: { 10: 1 }, levelsBeaten: Object.fromEntries(ids.map((id) => [id, 1])), unlockedLevels: ['10-secret', '11-secret'], wmap: { w: 11, at: 10 } }));
     }, CURRENT);
     await page.reload();
     await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
@@ -355,7 +355,7 @@ test.describe('C1 · Glitchy escapes after a castle', () => {
       else if (w.__realRaf) { w.requestAnimationFrame = w.__realRaf; delete w.__realRaf; }
     }, on);
     await page.evaluate(() => (window as unknown as { __k11: { owRelease: (n: number) => number } }).__k11.owRelease(11));
-    expect((await mapState(page) as unknown as { gate: number | null; gatePeek: boolean })).toMatchObject({ gate: 13, gatePeek: false });   /* the "coming soon" sign on the road out */
+    expect((await mapState(page) as unknown as { gate: number | null; gatePeek: boolean })).toMatchObject({ gate: 12, gatePeek: false });   /* the "coming soon" sign on the road out */
     await hold(true);
     await page.waitForTimeout(300);
     const withSign = await colours();
@@ -390,9 +390,9 @@ test.describe('C1 · Glitchy escapes after a castle', () => {
     await page.locator('#owNext').click();
     expect(await settle(page)).toMatchObject({ world: 11, at: 11 });
     await page.locator('#owNext').click();
-    await expect.poll(async () => (await mapState(page) as unknown as { banner: string | null }).banner).toBe('✈ FLYING TO JAPAN!');
-    expect(await settle(page)).toMatchObject({ world: 13, at: 0 });
-    expect((await progress(page)).wmap).toEqual({ w: 13, at: 0 });
+    await expect.poll(async () => (await mapState(page) as unknown as { banner: string | null }).banner).toBe('✈ FLYING TO THE BAHAMAS!');
+    expect(await settle(page)).toMatchObject({ world: 12, at: 0 });
+    expect((await progress(page)).wmap).toEqual({ w: 12, at: 0 });
     expect(errors).toEqual([]);
   });
 

@@ -8,7 +8,7 @@ type Save = { levelsBeaten: Record<string, number>; xmas: Record<string, number>
 type Dev = { teleport: (x: number) => void; playLevel: (id: string) => void; storyStop: () => void; step: (n: number, h: Hold) => void; petWorld: () => World; progress: () => Save; beatLevel: (id: string) => void; worldMap: () => void; state: () => { paused: boolean; running: boolean } };
 type Win = Window & { __k11: Dev; KinanLevels: { ready: boolean } };
 const KEY = 'kinan-remaster-v1';
-const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, pets: { ids: ['cat1'] }, xmas: { 'xmas-1': 1 }, beltSeen: 0, bonus3dMoved: true, wmap: { w: 1, at: 1 } };
+const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, pets: { ids: ['cat1'] }, xmas: { 'xmas-1': 1 }, beltSeen: 0, bonus3dMoved: true, bah12: true, wmap: { w: 1, at: 1 } };
 
 test.setTimeout(150_000);
 let errors: string[] = [];
@@ -59,6 +59,7 @@ test('two tabs at once: the levels finished in one are never lost by a save in t
   for (const q of [page, two]) await q.evaluate(() => (window as unknown as { __k11: { builder: { make: (s: string) => number } } }).__k11.builder.make('short'));
   const names = async () => ((await saved(page)) as unknown as { builds: { name: string }[] }).builds.map((b) => b.name);
   await expect.poll(names, { timeout: 4000 }).toEqual(['My level 1', 'My level 1']);
+  await page.waitForTimeout(500); expect((await names()).length, 'and they stay').toBe(2);
   /* the same moment, made certain: the other tab writes a save that never saw this tab's newest level */
   await two.evaluate((k) => { (window as unknown as { __old: string }).__old = localStorage.getItem(k)!; }, KEY);
   await page.evaluate(() => (window as unknown as { __k11: { builder: { make: (s: string) => number } } }).__k11.builder.make('short'));

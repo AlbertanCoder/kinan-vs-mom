@@ -60,7 +60,7 @@ test('both flags of each longer level: he starts again there after a fall, and l
     type Kept = { id: string; x: number; y: number; c: number[]; got: number; when: number };
     const k = (window as unknown as Win).__k11 as Win['__k11'] & { wflag: () => Kept | null; xflagBack: (id: string) => boolean }, N = { left: false, right: false, down: false, jump: false }, bad: string[] = []; let n = 0;
     for (const id of ids) for (const i of [0, 1]) {
-      k.playLevel(id); k.storyStop(); k.clearFoes(); k.freeze(false); k.step(5, N); const w = k.petWorld(), flag = [w.L.checkpoint, ...w.L.fun!.flags][i] as { x: number; tx: number; ty: number }, say = (s: string): void => { bad.push(`${id} flag ${i}: ${s}`); }; n++;
+      k.playLevel(id); k.storyStop(); k.clearFoes(); k.freeze(false); k.step(5, N); const w = k.petWorld(), flag = [w.L.checkpoint, w.L.fun!.flags[w.L.fun!.flags.length - 1]][i] as { x: number; tx: number; ty: number }   /* (the first one and the last one: 1-8 has three, and a fall after the last goes back to the last) */, say = (s: string): void => { bad.push(`${id} flag ${i}: ${s}`); }; n++;
       k.place(flag.x + 3, (flag.ty - 1) * 16); k.step(4, N); if (!k.levelInfo().checkpointHit) say('not taken');
       const pit = (window as unknown as Win).KinanLevels.get(id).heights.findIndex((h, c) => h === null && c > flag.tx), hp = w.P.hp; k.place(pit * 16 + 12, 180); k.step(120, N);
       if (w.P.dead || w.P.hp !== hp - 1 || Math.abs(w.P.x - flag.x) > 24) say(`after a fall he is at ${Math.round(w.P.x / 16)}, not at ${flag.tx}`);
