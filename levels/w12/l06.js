@@ -127,7 +127,7 @@
   function KNOCK(o, K, toy) {
     var p = toWorld(o, 88, -232), i; if (o.open.bc !== false) return; o.knock++; o.shake = 22; K.haptic(40); [98, 147, 233].forEach(function (f, j) { K.tone(f, 1.1, { type: 'triangle', vol: 0.09, at: j * 0.02 }); }); K.noise(0.5, { filter: 'lowpass', freq: 700, vol: 0.2 }); for (i = 0; i < 16; i++) K.part(p[0] + (i % 7 - 3) * 6, p[1], { vx: (i % 5 - 2) * 0.7, vy: -0.6 - (i % 4) * 0.5, g: 0.05, life: 40, size: 2, color: i % 2 ? '#c8703a' : '#8a4a2a' });
     if (o.knock < 2) { K.pop(p[0] - 14, p[1] - 40, 'BOOM!', 60, '#ffb06a'); SAY(o, 'b', 3.2, 4, function () { K.say('ZOE', 'Somebody is at the door! Once more!', 2.2); }); return; }
-    o.open.bc = true; o.crash = 1; K.pop(p[0] - 18, p[1] - 40, 'CRASH!', 70, '#ffe08a'); K.candles(5, p[0], p[1] - 50); SAY(o, 'b', 2.8, 4, function () { K.say('KINAN', 'I think it is open.', 2); });
+    o.open.bc = true; o.crash = 1; K.pop(p[0] - 18, p[1] - 40, 'CRASH!', 70, '#ffe08a'); K.candles(5, p[0], p[1] - 50);
   }
   /* never in a wall: if one of her blocks is where he is when she lies still, he is put into the middle of the room, or (outside) beside her */
   function SAFE(o, K) {
@@ -144,7 +144,6 @@
   }
   /* on the way down: from which column on, how long, the words. The bell comes first: that one he has to know */
   var BEACH = [
-    [33, 5.6, function (K) { K.say('KINAN', 'The lights are on!', 1.8); K.say('ZOE', 'I changed the batteries. I like to read down there.', 2.6); }, -15],
     [24, 6.2, function (K) { K.now('ZOE', 'A bell rings before she rolls. Then let go of everything. She takes you with her.'); }],
     [6, 10.4, function (K) { K.say('KINAN', 'Good morning, Zoe! What is down there?'); K.say('ZOE', 'Good morning. Half a ship. The good half. She is empty and clean, and she never lies still.'); }],
     [12, 7.8, function (K) { K.say('ZOE', 'The swell rolls her over, a quarter turn at a time. Then the floor is a wall, and the wall is the ceiling.'); }],
@@ -152,7 +151,7 @@
   ];
   function enter(o, K, l) {
     if (l === 'h') { o.words = []; o.mute = 0; SAY(o, 'h', 5.3, 4, function () { K.now('ZOE', 'That crate is on the door. Wait. A bell rings, and she rolls over. She takes you with her.', 3.4); }); }
-    if (l === 'i') { SAY(o, 'i', 6.4, 5, function () { K.say('KINAN', 'Everything in here is upside down.', 2); K.say('ZOE', 'No. YOU are the right way up. It happens.', 2.4); }); SAY(o, '', 6.8, 14, function () { K.say('ZOE', 'I drew you a plan. The red dot is you. The star is the bridge: that is where we want to go.', 3); }); }
+    if (l === 'i') { SAY(o, '', 6.8, 14, function () { K.say('ZOE', 'I drew you a plan. The red dot is you. The star is the bridge: that is where we want to go.', 3); }); }
     if (l === 'f') SAY(o, 'f', 8.2, 9, function () { K.say('KINAN', 'There is a piano on the other side. It is on the door.', 2.2); K.say('ZOE', 'It is a piano. It goes where it likes. Downstairs.', 2.6); });
     if (l === 'e') { SAY(o, 'e', 9, 9, function () { K.say('KINAN', 'Good morning, grouper.', 1.8); K.say('GROUPER', '...', 1.6); K.say('ZOE', 'He has not moved since I was six. The ship goes round him.', 2.6); }); SAY(o, 'e', 3, 14, function () { K.say('MOM', 'Is that fish sitting in my CHAIR?', 2.2); }); }
     if (l === 'd') SAY(o, 'd', 6.4, 8, function () { K.say('ZOE', 'The galley. That hatch is the best window on the ship. It looks somewhere else every time.', 3); });
@@ -194,9 +193,9 @@
     if (l === 'd' && need2(o) && o.t - o.been.d > 460 && !o.turn && K.once('wreck-trolley')) SAY(o, 'd', 5, 4, function () { K.say('ZOE', 'The trolley is parked on your door. Same trick, other way round.', 2.8); });
     if (l === 'e' && !o.turn && !o.kicks && o.t - o.been.e === 60) K.toast(K.key('<b>KICK</b> the wheel: ◀ or ▶', '◀ or ▶ + <b>X</b>: kick the wheel'), 3600);
     /* the hatch in the galley: bolted from inside */
-    p = toWorld(o, BOLT[0], BOLT[1]); o.bolt.x = p[0]; o.bolt.y = p[1]; if (o.open.hatch === false && l === 'd' && !o.turn && (K.kicked(o.bolt, 56, 56) || o.k === 1 && P.vy < -0.6 && Math.abs(p[0] - cx) < 26 && cy - p[1] < 32 && cy > p[1])) { o.open.hatch = true; toy.settle(o, K); K.snd.bonk(); K.noise(0.3, { filter: 'bandpass', freq: 900, vol: 0.12 }); K.pop(p[0] - 12, p[1] - 20, 'PLOP!', 50, '#eafffb'); for (i = 0; i < 14; i++) K.bubble(p[0] + (i % 5 - 2) * 4, p[1] + (i % 7 - 3) * 5, 1 + i % 2, 0, -0.5); if (o.k === 1) SAY(o, 'd', 4.4, 3, function () { K.say('ZOE', 'There goes the kitchen air. Never mind. It grows back.', 2.4); }); }
-    if (o.open.hatch !== false && l === 'd' && !o.turn && o.k === 3 && K.once('wreck-under')) SAY(o, 'd', 4.8, 5, function () { K.say('KINAN', 'Now it looks under the ship. Nobody ever looks under the ship.', 2.6); });
-    if (o.open.hatch !== false && l === 'd' && !o.turn && o.k === 2 && K.once('wreck-side')) SAY(o, 'd', 3, 3, function () { K.say('ZOE', 'See? A moment ago that was the sky.', 2.2); });
+    p = toWorld(o, BOLT[0], BOLT[1]); o.bolt.x = p[0]; o.bolt.y = p[1]; if (o.open.hatch === false && l === 'd' && !o.turn && (K.kicked(o.bolt, 56, 56) || o.k === 1 && P.vy < -0.6 && Math.abs(p[0] - cx) < 26 && cy - p[1] < 32 && cy > p[1])) { o.open.hatch = true; toy.settle(o, K); K.snd.bonk(); K.noise(0.3, { filter: 'bandpass', freq: 900, vol: 0.12 }); K.pop(p[0] - 12, p[1] - 20, 'PLOP!', 50, '#eafffb'); for (i = 0; i < 14; i++) K.bubble(p[0] + (i % 5 - 2) * 4, p[1] + (i % 7 - 3) * 5, 1 + i % 2, 0, -0.5); }
+   
+   
     /* the pin */
     p = toWorld(o, PIN[0], PIN[1]); o.pin.x = p[0]; o.pin.y = p[1]; if (l === 'c' && !o.freed && !o.turn && K.kicked(o.pin, 54, 54)) { o.freed = 1; o.warn = 0; o.words = []; o.mute = Math.min(o.mute, 30); K.sparks(p[0], p[1], 16, ['#ff7a6a', '#ffe08a', '#ffffff']); for (i = 0; i < 16; i++) K.tone(900 - i * 34, 0.05, { type: 'square', vol: 0.045, at: i * 0.055 }); K.pop(p[0] - 16, p[1] - 22, 'CLING!', 50, '#ffe08a'); SAY(o, '', 4.2, 1, function () { K.say('ZOE', 'Hold on to something! No. Do not hold on to anything.', 2.6); }); }
     if (o.freed && !o.done && !o.turn) SWING(o, K); HELMS(o, K, l);
@@ -209,8 +208,8 @@
   function after(o, K, t) {
     if (!o.inside && !t.who) return; for (var i = 0; i < 12; i++) K.bubble(K.cx() + (i % 6 - 3) * 6, K.cy() + (i % 5 - 2) * 6, 1, 0, -0.6);
     if (o.rolls === 1) { o.words = []; SAY(o, 'h', 3.2, 3, function () { K.say('KINAN', 'The floor was over THERE a moment ago.', 2.2); }); SAY(o, 'h', 5.8, 8, function () { K.say('ZOE', 'Now it is a wall. And the air is on top again. Always on top! Swim on, the crate is off the door.', 3.4); }); }
-    if (o.rolls === 2 && o.room === 5) SAY(o, 'f', 4, 4, function () { K.say('KINAN', 'Even the piano plays when it falls. It plays badly.', 2.4); });
-    if (o.room === 1 && o.k === 3 && K.once('wreck-dad')) SAY(o, 'b', 4.4, 5, function () { K.say('KINAN', 'That trunk goes to and fro like Dad in front of the fridge.', 2.6); });
+   
+   
     if (t.top) { o.done = 1; o.sw = null; }
   }
   /* ---- THE SWING. The pin is out and she is loose. The swell takes her a quarter over and rings before she comes back; who has kicked the great wheel the way she

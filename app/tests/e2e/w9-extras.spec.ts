@@ -67,7 +67,7 @@ test.describe('D · the title counts the released worlds', () => {
     await ready(page);
     expect(RELEASED).toBe(15);   /* 2026-11-12: Season 2 (Worlds 12-15) is released (it was 11; 2026-10-30, v54: 11, it was 10) */
     await expect(page.locator('#saveNote')).toHaveText(`${RELEASED} worlds · 1 birthday · 4 cats · 2 dogs`);
-    await expect(page.locator('#startBtn b')).toHaveText('PLAY · START');
+    await expect(page.locator('#startBtn b')).toHaveText('Kinan vs. Mom');
     await expect(page.locator('h1.title .t2')).toHaveText('Birthday Remaster');
     await expect(page.locator('.titleeye')).toHaveText(/^(A birthday game from Shad · Saskatoon, Saskatchewan|A Christmas present from Shad)$/);
     /* a release (a later build's OW_RELEASED, here a test's owRelease) changes it without a reload */
@@ -85,13 +85,13 @@ test.describe('D · the title counts the released worlds', () => {
     expect(errors).toEqual([]);
   });
 
-  test('a save already on the map still reads "Continue on the world map" (unchanged)', async ({ page }) => {
+  test('a save already on the map reads "Continue" and where he is', async ({ page }) => {
     const errors = watchErrors(page);
     await seedStore(page, { [MAIN]: KINAN_SAVE });
     await page.goto(DEV_URL);
     await ready(page);
-    await expect(page.locator('#saveNote')).toHaveText('Continue on the world map · World 1 · 2 levels cleared');
-    await expect(page.locator('#startBtn b')).toHaveText('PLAY · CONTINUE');
+    await expect(page.locator('#saveNote')).toHaveText('Continue · World 1 · 2 levels cleared');
+    await expect(page.locator('#startBtn b')).toHaveText('Kinan vs. Mom');
     expect(errors).toEqual([]);
   });
 });
@@ -110,7 +110,7 @@ test.describe('A · Annie\'s link', () => {
     await page.goto(ANNIE_URL);
     await ready(page);
     /* her title: a new game that starts in World 9 */
-    await expect(page.locator('#startBtn b')).toHaveText('PLAY · START');
+    await expect(page.locator('#startBtn b')).toHaveText('Kinan vs. Mom');
     await expect(page.locator('#saveNote')).toHaveText('World 9 · Montreal');
     expect(await page.locator('#screen').innerText()).not.toMatch(/annie/i);   /* a surprise: the screen never names her */
     await page.evaluate(() => (window as unknown as Win).__k11.cutSpeed(6));
@@ -143,7 +143,7 @@ test.describe('A · Annie\'s link', () => {
     /* the opening is once: the link again goes straight to the map, still on World 9's first stop */
     await page.reload();
     await ready(page);
-    await expect(page.locator('#startBtn b')).toHaveText('PLAY · CONTINUE');
+    await expect(page.locator('#startBtn b')).toHaveText('Kinan vs. Mom');
     await page.locator('#startBtn').click({ force: true });
     expect(await settle(page)).toMatchObject({ world: 9, at: 0 });
     expect(await page.evaluate(() => (window as unknown as Win).__k11.cut().lines.length)).toBe(0);
@@ -151,7 +151,7 @@ test.describe('A · Annie\'s link', () => {
     await page.goto(DEV_URL);
     await ready(page);
     expect(await progress(page)).toMatchObject({ wmap: { w: 1, at: 2 }, levelsBeaten: { '1-1': 1, '1-2': 1 } });
-    await expect(page.locator('#saveNote')).toHaveText('Continue on the world map · World 1 · 2 levels cleared');
+    await expect(page.locator('#saveNote')).toHaveText('Continue · World 1 · 2 levels cleared');
     expect(await raw(page, MAIN)).toBe(mainBefore);
     expect(errors).toEqual([]);
   });
@@ -315,7 +315,7 @@ test.describe('C · Move my save', () => {
     expect(await after()).toEqual(saveA);   /* the round trip is exact: every field of the save */
     expect(JSON.parse((await raw(pageB, `${MAIN}-before-move`))!)).toEqual(saveB);   /* this device's old save, kept */
     expect(JSON.parse((await raw(pageB, `${MAIN}-backup`))!)).toEqual(JSON.parse(rawB!));   /* and the usual backup is the old one */
-    await expect(pageB.locator('#saveNote')).toHaveText('Continue on the world map · World 3 · 23 levels cleared');
+    await expect(pageB.locator('#saveNote')).toHaveText('Continue · World 3 · 23 levels cleared');
     /* it stays after a reload */
     await pageB.reload();
     await ready(pageB);

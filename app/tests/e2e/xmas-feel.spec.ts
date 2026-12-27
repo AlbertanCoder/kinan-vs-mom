@@ -144,6 +144,15 @@ test('Robin\'s hose lets go: whoever got away goes on walking or flying, nobody 
 
 /* Shad, 2026-12-24: "There's a trampoline, with a wooden platform on top. No matter how hard Keenan tries, he can't jump to get to it.
    ... You can't have something he can't reach." The arch at the end of every part was only a picture. */
+/* 2026-12-27, a bot run: the dog's bark stuns whoever is near; a bunny that hopped over a gap just then fell out of the level and was kept until it came to */
+test('stunned in the air over a gap: it falls and is gone, not kept under the level', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => { const k = (window as unknown as Win).__k11; k.playLevel('1-6'); k.godMode(true); k.storyStop(); type Foe = { x: number; y: number; h: number; vy: number; alive: boolean; stun?: number };
+    const w = k.petWorld() as unknown as { P: { x: number }; foes: Foe[]; ROWS: number; T: number; tileAt: (c: number, r: number) => number }, gap = [...Array(200).keys()].find((c) => c > 8 && [-1, 0, 1].every((d) => [...Array(w.ROWS).keys()].every((q) => !w.tileAt(c + d, q))))!;
+    const f = w.foes.find((q) => q.alive)!; w.P.x = (gap - 6) * w.T; Object.assign(f, { x: gap * w.T, y: 60, vy: 0, stun: 400 }); let low = 0; for (let i = 0; i < 200 && f.alive; i++) { k.step(1, {}); low = Math.max(low, f.y); } return { gap, alive: f.alive, stun: f.stun, low: low - w.ROWS * w.T }; });
+  expect(r.gap).toBeGreaterThan(8); expect(r.alive, JSON.stringify(r)).toBe(false); expect(r.stun).toBeGreaterThan(100); expect(r.low).toBeLessThan(45);
+});
+
 test('every arch is a platform he can jump on, and the golden present on it opens', async ({ page }) => {
   test.setTimeout(120_000); await open(page);
   const r = await page.evaluate(() => {

@@ -46,16 +46,12 @@
       [28, 'DR. NIA', 'This doorway goes through the rock. Stand in it. It is like turning a page: same spot, other side.', null, 'now'],
       [48, 'MOM', 'A dry pool! Nobody can splash me in here. Please do not touch anything.'],
       [57, 'KINAN', 'I can see the other side in that window. All the water is over THERE.'],
-      [59, 'DR. NIA', 'I put the glass in. The real Glass Window has none. People kept asking.'],
       [74, 'KINAN', 'A heart, up on the arch! Four blocks too high. On THIS side.'],
       [84, 'MOM', 'A boat cannot flood, Kinan. A boat is made for sitting.'],
       [117, 'DR. NIA', 'That gate hangs on a rope, and the rope goes through the rock. I love this rock.', null, 'now'],
       [141, 'KINAN', 'Good morning, gate. It is shut. The barrel over there has to go UP.', null, 'now'],
       [147, 'MOM', 'I found a room with no doors! Nobody can get in!'],
-      [149, 'KINAN', 'Then how did YOU get in?'],
-      [150, 'MOM', 'I am a mom. I find the quiet room.'],
       [167, 'MOM', 'Fine. That WAS a nice view.'],
-      [169, 'KINAN', 'The last window. I can see both sides in it.'],
       [201, 'MOM', 'I put it exactly in the middle. The water cannot decide which way to take it.'],
       [206, 'DR. NIA', 'Four o\'clock. One mother, sitting. Oh. No. Never mind.']
     ],
@@ -230,7 +226,7 @@
       if (o.at[c.id] !== o.side) { K.tone(140, 0.09, { type: 'triangle', vol: 0.14, slide: 110 }); K.pop(c.x - 10, c.y - 24, 'TOK', 34, '#ffd9a0'); K.toast(o.side ? 'It does not move. <b>All the water</b> on the calm side is holding it' : 'It does not move. <b>The whole Atlantic</b> is pushing on the other end', 2600); return; }
       o.at[c.id] = 1 - o.side; o.flow[c.id] = 1; K.tone(260, 0.16, { type: 'sine', vol: 0.22, slide: 900 }); K.noise(0.5, { filter: 'bandpass', freq: 800, vol: 0.12 }); K.pop(c.x - 12, c.y - 26, 'PLOP!', 44, '#ffe9b0'); for (var i = 0; i < 16; i++) K.bubble(c.x + sin(i) * 9, c.y + sin(i * 2.3) * 9, i % 3 ? 1 : 2, sin(i * 1.7) * 1.6, -0.6);
       peek(o, c.id === 'a' ? (o.side ? 58 * T : 60 * T) : 131 * T, c.id === 'a' ? 100 : 76, 190);
-      if (c.id === 'a' && o.side && K.once('rise')) { K.say('MOM', 'Kinan? I am going up. Why am I going up?', 2.8); K.say('DR. NIA', 'Ten past nine. One mother, rising.', 2.6); }
+      if (c.id === 'a' && o.side && K.once('rise')) { K.say('MOM', 'Kinan? I am going up. Why am I going up?', 2.8); }
     });
     WHEEL.forEach(function (w, i) {
       w = o['wh' + i] || (o['wh' + i] = { x: w.x, y: w.y }); if (!o.side || abs(K.cx() - w.x) > 60 || !K.kicked(w, 34, 36)) return; o.open[i] = !o.open[i]; o.first = o.open[i] ? i + 1 : 0; K.snd.bell(i ? 330 : 294); K.pop(w.x - 14, w.y - 26, o.open[i] ? 'CREAK!' : 'CLUNK', 44, '#ffe9b0'); K.candles(o.said['w' + i] ? 0 : 3, w.x, w.y - 8); o.said['w' + i] = 1;
@@ -240,7 +236,7 @@
   function peek(o, x, y, n) { o.peek = { x: x, y: y, t: 0, n: n }; }
 
   /* ---- MOM AND HER CHAIR ------------------------------------------------------------------------------------------------------------------- */
-  function momWave(o, K) { var n = o.waves; if (o.mom.st !== 'room' || o.said['m' + n]) return; o.said['m' + n] = 1; if (n === 1) K.say('MOM', 'What was that?', 1.8); if (n === 2) K.say('MOM', 'What was THAT?', 1.8); if (n === 3) K.say('MOM', 'Kinan! This room has no ROOF!', 2.2); }
+  function momWave(o, K) { var n = o.waves; if (o.mom.st !== 'room' || o.said['m' + n]) return; o.said['m' + n] = 1; if (n === 1) K.say('MOM', 'What was that?', 1.8); if (n === 3) K.say('MOM', 'Kinan! This room has no ROOF!', 2.2); }
   function mom(o, K) {
     var m = o.mom, x = K.cx(), y = K.P.y; m.t = (m.t || 0) + 1;
     if (m.st === 'start') { if (!o.chair && x > 12.3 * T && !o.side) { o.chair = 1; K.noise(0.8, { filter: 'bandpass', freq: 1300, vol: 0.2 }); K.tone(200, 0.5, { type: 'sine', vol: 0.12, slide: 900 }); K.say('MOM', 'MY CHAIR!', 1.6); for (var i = 0; i < 26; i++) K.part(7 * T + 8, -2, { vx: (hash(i, 3) % 100 - 50) / 40, vy: -3 - hash(i, 5) % 40 / 10, g: 0.13, life: 50, size: 2, color: i % 3 ? '#ffffff' : '#bff0ee' }); } if (o.chair) o.chair++; if (x > 32 * T) m.st = 'pool'; }

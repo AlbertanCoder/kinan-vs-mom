@@ -57,20 +57,14 @@
       [6, 'CAPTAIN RUTH', 'It is four in the afternoon. My boat is at the other end. You have until the tide comes.', null, 'hold'],
       [7, 'KINAN', 'When does it come?'],
       [8, 'CAPTAIN RUTH', 'You are standing in it.'],
-      [20, 'MOM', 'No people. No pigs. No doors. One chair.'],
       [at.bar1 + 3, 'MOM', 'Did my chair come past here?'],
       [at.bar1 + 4, 'KINAN', 'It is right behind me. It is winning.'],
       [at.foot + 1, 'KINAN', 'A pond on a hill? And a gate that says SLAM.'],
       [at.bar2 + 4, 'DAD', 'I asked the sea how it was. It just waved.'],
-      [at.bar2 + 6, 'DAD', 'Now I am swimming to the other side. I have been swimming for ten minutes.'],
-      [at.bar2 + 7, 'KINAN', 'Dad. You are still HERE.'],
       [at.bar2 + 13, 'KINAN', 'On top the leaves go left. Down there the fish go right. The fish know something.'],
-      [at.lip + 3, 'KINAN', 'So: the top pushes me back, and the bottom takes me along.', null, 'now'],
       [at.yard + 2, 'KINAN', 'Captain Ruth has a boat house. It has no stairs and no ladder.'],
       [at.house + 7, 'KINAN', 'LIFT. TWO TIMES A DAY. That is not a lot of lift.'],
-      [at.top + 5, 'KINAN', 'I can see the whole sea from up here. ...It can see me too.'],
       [at.bar4 + 4, 'DR. NIA', 'The eagle rays are going out to deep water. I asked them to go slowly. They did not write it down.'],
-      [at.bar4 + 5, 'KINAN', 'Good afternoon, rays! Are you going my way?'],
       [at.last + 2, 'KINAN', 'No more rays. No more sand. Now it is only you and me, wave.'],
       [at.end + 4, 'MOM', 'My chair! You came BACK!']
     ],
@@ -79,6 +73,7 @@
       folk: [[9, -2, 'ruth', { wave: true }], [at.bar2 + 6, -3, 'dad'], [at.bar4 + 6, -3, 'nia', { wave: true }]],
       grass: [[at.taste + 3, at.taste + 9, 11, 12], [CAVE[0] - 3, CAVE[0] + 1, 13, 34], [at.deep + 1, at.deep + 4, 13, 12], [at.deep + 47, at.deep + 54, 13, 12], [at.deep + 66, at.deep + 72, 13, 16], [at.open + 6, at.open + 16, 14, 18], [at.open + 30, at.open + 44, 14, 16], [at.open + 62, at.open + 72, 14, 20]].concat(r(9, at.surf + 6, 14, 20).map(function (q) { return [q[0], q[0] + 8, 14, 18]; })),
       fish: [[at.taste + 6, 9, 'yellow', 7, 60], [at.deep + 2, 9, 'silver', 9, 40], [at.deep + 15, 11, 'yellow', 7, 40], [at.deep + 23, 6, 'blue', 6, 30], [at.deep + 37, 7, 'striped', 6, 40], [at.deep + 51, 9, 'silver', 9, 40], [at.deep + 60, 6, 'yellow', 7, 40], [at.deep + 80, 9, 'blue', 8, 40], [at.open + 10, 10, 'blue', 8, 60], [at.open + 36, 9, 'yellow', 8, 60], [at.open + 58, 11, 'silver', 10, 60], [at.open + 74, 9, 'striped', 7, 60], [at.surf + 20, 10, 'silver', 10, 60], [at.surf + 70, 9, 'blue', 9, 60], [at.surf + 130, 10, 'yellow', 9, 60]],
+      puffer: [[at.taste + 9, 7, 18], [at.deep + 13, 7, 22], [at.deep + 61, 5, 20]], crab: [[at.dry + 3, 2, 14]],
       bubbles: [[at.deep + 13, 12, 170, 100], [at.deep + 31, 12, 170, 40], [at.deep + 49, 12, 190, 90], [at.deep + 68, 12, 170, 60], [at.deep + 81, 12, 190, 130]],
       hide: LOG.concat(ROOF, POSTS, BOAT, DOCK, [[GATE.c0, GATE.r0, GATE.c1, GATE.r1], [at.hw, 1, at.hw + 1, 3]]),
       get things() { return SEA ? THINGS() : []; },
@@ -198,7 +193,7 @@
   /* ---- CAUGHT: he floats, a ray comes up under him and takes him back ---------------------------------------------------------------------------- */
   var CATCH = [['RAY? ...HELLO?', 'The ray says nothing. She has done this before'], ['HELLO AGAIN!', 'Back to the bar. It comes a little slower now'], ['TAXI!', 'The rays are very patient']];
   function caught(o, K) {
-    var P = K.P, q = K.q, A = leg(o), d = abs(P.x - A.bar[0] * T), n = o.caught++; o.sank++; o.st = 'back'; o.ride = null; o.on = null; o.c = { t: 0, n: round(clamp(d / 9.5, 84, 150)), x: P.x, y: P.y, x1: A.bar[0] * T + 3, y1: A.bar[1] * T - P.h, F: o.F, L: o.L }; o.mercy = max(0.55, o.mercy * 0.88); q.dash = 0; P.slam = null; K.sting();
+    var P = K.P, q = K.q, A = leg(o), d = abs(P.x - A.bar[0] * T), n = o.caught++; o.sank++; o.st = 'back'; o.ride = null; o.on = null; o.c = { t: 0, n: round(clamp(d / 9.5, 84, 150)), x: P.x, y: P.y, x1: A.bar[0] * T + 3, y1: A.bar[1] * T - P.h, F: o.F, L: o.L }; o.mercy = max(0.55, o.mercy * 0.88); q.dash = 0; P.slam = null; K.sting(true);
     K.snd.ride(); K.splash(P.x, 5, true); K.pop(P.x - 26, P.y - 24, CATCH[n % 3][0], 70, '#eafffb'); K.toast(CATCH[n % 3][1], 2400);
   }
   function restL(o) { return o.act === HOUSE && o.rm.out ? OUT[2] : TY; }
@@ -280,7 +275,6 @@
       if (!b.t0 && (on || b.t > 700)) { b.t0 = b.t; if (on) { K.say('KINAN', 'Captain Ruth! I have brought the tide! And your boat house is full of water!', 3); K.say('CAPTAIN RUTH', 'It is a BOAT house. It likes that.', 2.4); } }
       o.v = b.t0 ? 2.6 : 1.4; o.F = min(o.F, max(DECK.x - 70, 0) + (b.t0 ? max(0, b.t - b.t0 - 40) * 2.6 : 0)); if (o.F > DECK.x - 24) { b.st = 2; b.t = 0; K.snd.breach(); rumble(K, 1.2); K.haptic(30); }
     }
-    if (b.st === 2 && b.v > 1.6 && !o.said.how) { o.said.how = 1; K.say('KINAN', 'How did you get here before me?', 2.2); K.say('CAPTAIN RUTH', 'I left on time.', 2.4); }
     if (b.st >= 2) { b.tilt += (0 - b.tilt) * 0.05; var y = o.L - 17 + sin(o.t / 21) * 2; b.y += (y - b.y) * 0.08; if (b.st === 2 && b.t > 60) { b.v += ((on || cx > b.x + DECK.w + 70 || b.v > 0.2 && b.x > DECK.x + 30 ? 3.4 : 0) - b.v) * 0.02; if (b.x >= SAIL - 90) b.v *= 0.955; b.x += b.v;
       if (K.q.in && cx > b.x - 2 && cx < b.x + DECK.w + 2 && P.y + P.h > b.y - 2 && P.y + P.h < b.y + 24 && !P.dead) { P.y = b.y - P.h - 1; P.vy = K.q.vy = 0; K.q.in = null; P.s2swim = false; }   /* who is in the way when she rises is on board */
       if (b.x >= SAIL || b.x > SAIL - 60 && b.v < 0.06) { b.st = 3; } } }
@@ -327,7 +321,7 @@
     if (R.n === 1 && R.L < 40 && K.once('now')) { K.pop(SHAFT - 20, R.by - 40, 'IT FLOATS!', 60, '#ffe08a'); K.snd.bell(330); }
     /* the hatch */
     if (R.n === 3 && !R.hatch && R.L < -204) { R.hatch = R.t; hatch(o, K); K.snd.breach(); K.snd.bonk(); K.haptic(30); K.pop(SHAFT - 18, -270, 'KRACK!', 60, '#ffe9b0'); for (i = 0; i < 26; i++) K.part(SHAFT + (i % 9 - 4) * 5, -244, { vx: (i % 9 - 4) * 0.5, vy: -2 - i % 4, g: 0.16, life: 50, size: 2 + i % 2, color: i % 3 ? '#c99a62' : '#fff0c0' }); }
-    if (R.hatch && P.onGround && feet < ROOFY + 3 && feet > ROOFY - 40) { R.out = 1; R.shut = 1; R.ot = 0; K.say('KINAN', 'I have just flooded a house.', 2.2); return; }
+    if (R.hatch && P.onGround && feet < ROOFY + 3 && feet > ROOFY - 40) { R.out = 1; R.shut = 1; R.ot = 0; return; }
     /* he kicks it open: or, if nobody does, the sea knocks until it opens by itself */
     if (!w || !full) { R.idle = 0; return; } R.idle++;
     if (R.idle % 170 === 60) { K.tone(170, 0.07, { type: 'square', vol: 0.06 }); K.tone(170, 0.07, { type: 'square', vol: 0.06, at: 0.16 }); K.pop(w.x + 8, w.y - 26, 'KNOCK KNOCK', 60, '#ffd1c8'); }
@@ -335,7 +329,7 @@
     if (K.kicked(w, 52, w.h + 20) || R.idle > { easy: 1080, medium: 1500, hard: 1980 }[level()] * (R.n ? 0.85 : 1)) {
       R.n++; R.t = 0; R.idle = 0; K.snd.kick(); K.noise(1.4, { filter: 'lowpass', freq: 1100, vol: 0.22 }); K.haptic(26); K.pop(w.x + 10, w.y - 30, ['WHOOOSH!', 'WHOOOOSH!', 'WHOOOOOSH!'][R.n - 1], 60, '#eafffb'); K.sparks(w.x + 14, w.y, 12, ['#ffffff', '#9ff0ea']);
       if (R.n === 1) K.say('KINAN', 'The TIDE is the lift! Come in, sea! Come in!', 2.8);
-      if (R.n === 3) { K.say('KINAN', 'Good afternoon, crab. My mom would like her chair back.', 2.6); }
+      if (R.n === 3) { }
     }
   }
   function hatch(o, K) { for (var i = HATCH[0]; i <= HATCH[1]; i++) K.set(i, -16, 0); }

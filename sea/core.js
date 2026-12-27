@@ -305,12 +305,18 @@
     if (q.breath <= 0) rideStart(S, q, P);
   }
   const boxed = (x, y, w, h) => { for (let r = Math.floor((y + 1) / T); r <= Math.floor((y + h - 2) / T); r++) for (let c = Math.floor((x + 1) / T); c <= Math.floor((x + w - 2) / T); c++) if (B.solid(c, r)) return true; return false; };
+  /* what goes wrong (out of breath, the boat tips over): Easy never costs a heart, Hard always does. On Medium the first time in a level is free and says so,
+     the next ones cost one, but never the last one (2026-12-27, the Inspector: "little danger") */
+  function slip(S) {
+    const h = B.tough(); if (h.soft || B.L.noHurt) return; S.slips = (S.slips || 0) + 1; if (h.more) return B.sting();
+    if (S.slips === 1) B.toast('This one was free. The next one costs a <b>heart</b>.', 3000); else if (B.P.hp > 1) B.sting();
+  }
   /* NOBODY DROWNS: a big bubble takes him back to the last air he had */
   function rideStart(S, q, P) {
     const to = q.last || { x: P.x, y: q.surf - 9 }, n = clamp(Math.round(Math.hypot(to.x - P.x, to.y - P.y) / 4.6), 46, 190);
     q.ride = { x0: P.x, y0: P.y, x1: to.x, y1: to.y, t: 0, n: n }; q.dash = 0; q.rides++; SND.ride(); P.vx = P.vy = 0;
     if (!S.said.ride) { S.said.ride = true; B.pop(P.x - 26, P.y - 22, 'A BUBBLE TO THE RESCUE!', 90, '#bff8ec'); }
-    if (B.tough().more && !B.L.noHurt) B.sting();
+    slip(S);
   }
   function rideStep(S, q, P) {
     const R = q.ride, f = Math.min(1, ++R.t / R.n), e = f * f * (3 - 2 * f); P.x = R.x0 + (R.x1 - R.x0) * e + Math.sin(R.t / 9) * 3 * (1 - f); P.y = R.y0 + (R.y1 - R.y0) * e; P.vx = P.vy = q.vx = q.vy = q.ox = q.oy = q.cx = q.cy = 0; P.s2swim = true; P.onGround = false; P.inv = Math.max(P.inv, 14); P.kickCd = 2; P.coyote = 0;
@@ -465,7 +471,10 @@
     const g = B.ctx, W = B.W; list.forEach((q, n) => { const w = q.w, off = -Math.round(mod(B.camX * q.p + (q.drift || 0) * S.t, w)), y = Math.round((q.y || 0) + yBase * (q.py == null ? 1 : q.py)), h = q.h; if (q.paint) { const key = id + n, c = S.pics[key] || (S.pics[key] = canvas(w, h, (P) => q.paint(P, w, h), -(q.y || 0), true)); for (let x = off; x < W; x += w) g.drawImage(c, x, y); } if (q.live) for (let x = off; x < W; x += w) q.live(pen(), x, S.t, y, B.lite); });
   }
   /* the original look: the place behind everything (index.html calls it as a backdrop: the sky is there already) */
-  function backdrop() { const S = cur(); if (!S) return; const sc = SCENES[S.theme]; skin(); if (sc && sc.layers) strips(S, sc.layers, 'b' + S.theme + '_', 0); }
+  /* a level of the Builder in one of these places: the painting without the sea itself (nothing in it to swim in, only a clock and a box for its pictures) */
+  let dryS = null;
+  const noSea = (theme) => { if (!dryS || theme && dryS.theme !== theme) dryS = { theme: theme || 0, pics: {}, bodies: [], air: [], bubs: [], folk: [], toys: [], q: {}, t: 0 }; dryS.t = B.frame; dryS.paper = !!(B.L && B.L.th && B.L.th.lk); return dryS; };
+  function backdrop(theme) { const S = cur() || (SCENES[theme] ? noSea(theme) : null); if (!S) return; const sc = SCENES[S.theme]; if (cur()) skin(); if (sc && sc.layers) strips(S, sc.layers, 'b' + S.theme + '_', 0); }
   function tile(t, tx, ty, x, y) {
     const S = cur(), sc = S && SCENES[S.theme]; if (S && hidden(tx, ty)) return true; if (!sc || !sc.tile) return false; const f = (a, b) => B.solid(a, b) || B.isSlope(B.tileAt(a, b)), i = { u: !f(tx, ty - 1), d: ty < 14 && !f(tx, ty + 1), l: !f(tx - 1, ty), r: !f(tx + 1, ty), h: hash(tx, ty) % 97, wet: wetTile(S, tx, ty), damp: dampOf(S, tx, ty), slope: B.isSlope(t) ? (px) => B.slopeH(tx, ty, t, px) : null }; if (t === 7) { i.l = B.tileAt(tx - 1, ty) !== 7; i.r = B.tileAt(tx + 1, ty) !== 7; }
     const g = B.ctx; g.save(); g.translate(x, y); try { return sc.tile(brush(g, 1e9), t, tx, ty, i) !== false; } finally { g.restore(); }
@@ -656,7 +665,7 @@
   let kitS = null;
   const K = {
     T: T, TAU: TAU, FEEL: FEEL, snd: SND, clamp: clamp, mod: mod, ease: ease, hash: hash, rnd: rnd, mix: mix, lit: lit, fade: fade, pic: pic, crab: (x, y, walk, c, s) => crabPic(pen(), Math.round(x - B.camX), Math.round(y), K.t, walk, c || '#e8583c', s), fishPic: fishPic, flip: flip, bubble: bubble, person: person,
-    get S() { return kitS || cur(); }, get q() { return K.S.q; }, get P() { return B.P; }, get L() { return B.L; }, get ctx() { return B.ctx; }, get t() { return K.S.t; }, get frame() { return B.frame; }, get camX() { return Math.round(B.camX); }, get camY() { return Math.round(B.camY); }, get W() { return B.W; }, get H() { return B.H; }, get lite() { return B.lite; }, get paper() { return !!(B.L && B.L.th && B.L.th.lk); }, get input() { return B.input; }, get SFX() { return B.SFX; }, get tough() { return B.tough(); }, get touch() { return B.touchFirst(); }, get pen() { return pen(); },
+    get S() { return kitS || cur() || noSea(); }, get q() { return K.S.q; }, get P() { return B.P; }, get L() { return B.L; }, get ctx() { return B.ctx; }, get t() { return K.S.t; }, get frame() { return B.frame; }, get camX() { return Math.round(B.camX); }, get camY() { return Math.round(B.camY); }, get W() { return B.W; }, get H() { return B.H; }, get lite() { return B.lite; }, get paper() { return !!(B.L && B.L.th && B.L.th.lk); }, get input() { return B.input; }, get SFX() { return B.SFX; }, get tough() { return B.tough(); }, get touch() { return B.touchFirst(); }, get pen() { return pen(); },
     cx: () => B.P.x + B.P.w / 2, cy: () => B.P.y + B.P.h / 2, X: (x) => Math.round(x - B.camX),
     seen: (x, w) => { const X = x - B.camX; return X + (w || 0) > -40 && X < B.W + 40; },
     wet: (x, y) => at(x, y), under: () => !!(K.S.q.in && K.S.q.d > 11), swim: () => !!K.S.q.in, surf: (x) => { const b = bodyAtX(K.S, x); return b ? b.y0 : null; },
@@ -676,7 +685,7 @@
     current(c0, r0, c1, r1, dx, dy) { const s = { x0: c0 * T, y0: r0 * T, x1: (c1 + 1) * T, y1: (r1 + 1) * T, dx: dx, dy: dy || 0, on: true, fish: true }; K.S.streams.push(s); return s; },
     air: () => air(), bigBubble(x, y) { K.S.air.push({ x: x, y: y, x0: x, t: 0, r: 2 }); }, drawBubble: (x, y, r) => bigBubble(pen(), x, y, r, K.S.t), splash(x, v, big) { const b = bodyAtX(K.S, x); if (b) splash(b, x, b.y0, v || 4, big); }, dent(x, f, r) { const b = bodyAtX(K.S, x); if (b) dent(b, x, f, r); },
     tile: (c, r) => (kitS ? kitS.get(c, r) : B.tileAt(c, r)), solid: (c, r) => { const t = K.tile(c, r); return t >= 1 && t <= 6; }, set: (c, r, t) => (kitS ? kitS.set(c, r, t) : B.setTile(c, r, t)), wall(c, r0, r1, on) { for (let r = r0; r <= r1; r++) K.set(c, r, on ? 5 : 0); },
-    hurt: (from) => B.hurt(from), sting() { if (B.tough().more && !B.L.noHurt) B.sting(); },   /* (only on Hard: what went wrong costs a heart) */
+    hurt: (from) => B.hurt(from), sting(more) { if (!more || B.tough().more) slip(K.S); },   /* what went wrong: see slip. more: only on Hard (the tide of 12-8: it has brought him back already) */
     candles(n, x, y) { B.addCandle(n); B.SFX.candle(); B.pop(x == null ? B.P.x : x, (y == null ? B.P.y : y) - 12, '+' + n, 40, null, true); }, prize: (kind, x, y) => B.prize(kind, x, y),
     say: (who, text, secs2, last) => B.say(who, text, secs2, last), now: (who, text, secs2) => B.now(who, text, secs2), signs: () => B.signs(), toast: (h, ms) => B.toast(h, ms), pop: (x, y, s, n, c) => B.pop(x, y, s, n || 50, c || '#eafffb'), sparks: (x, y, n, c) => B.sparks(x, y, n || 8, c), part: (x, y, o) => B.part(x, y, o), tone: (f, d, o) => B.AudioSys.tone(f, d, o), noise: (d, o) => B.AudioSys.noise(d, o), haptic: (n) => B.haptic(n),
     school(x, y, kind, n, run) { const s = school(x, y, kind, n, run || 40); K.S.schools.push(s); return s; }, bodies: () => K.S.bodies, once(key) { const s = K.S.said; if (s[key]) return false; s[key] = true; return true; }, key: (phone, board) => (B.touchFirst() ? phone : board)

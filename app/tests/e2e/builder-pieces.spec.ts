@@ -133,8 +133,10 @@ test('the locks: closed until he has met it in the story, with a hint; nothing o
   await expect(page.locator('.btool[data-tool]')).toHaveCount(13);
   await press(page, '#bMore');
   await expect(page.locator('[data-piece=board]'), 'kick boards are in 1-1').not.toHaveClass(/locked/);
-  await expect(page.locator('[data-piece=ladder]')).toHaveClass(/locked/);
-  await press(page, '[data-piece=ladder]'); await expect(page.locator('#xSay')).toContainText(/Finish level \d+-\d+ to open this/);
+  /* 2026-12-27, the Inspector: "many pieces are locked, water only after 13-1". What every level needs is open from the start, the rest opens with the levels he finishes */
+  for (const id of ['hill', 'crate', 'ladder', 'water', 'mover', 'door', 'flag', 'ice']) await expect(page.locator(`[data-piece=${id}]`), id).not.toHaveClass(/locked/);
+  for (const id of ['belt', 'rope', 'lava', 'skate', 'iceblock']) await expect(page.locator(`[data-piece=${id}]`), id).toHaveClass(/locked/);
+  await press(page, '[data-piece=belt]'); await expect(page.locator('#xSay')).toContainText('Finish 2 more levels of the story to open this');
   expect((await state(page)).tool).not.toBe('ladder');
   await press(page, '[data-tab=foes]'); await expect(page.locator('[data-pick=sock]')).toHaveCount(1); await expect(page.locator('[data-shut="foe:kitsune"]')).toHaveCount(1);
 });

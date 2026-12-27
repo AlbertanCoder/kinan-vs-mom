@@ -44,7 +44,8 @@ Salt water carries you. That is the difference to the ponds of Worlds 13 to 15 (
   a second. It crosses a current, pops a big bubble, rings a bell, pushes a loose thing. It never breaks coral.
 - **Breath.** Seven bubbles in a ring near his head, only while he is under. Easy 36 s, Medium 24 s, Hard 17 s. One breath fills them all: the
   surface, a pocket of air under a roof (its surface glitters), a big slow bubble from the sand. The last two bubbles blink, with a soft heartbeat.
-  **Empty: nobody drowns.** A big bubble picks him up and carries him to the last air he had; no heart lost (Hard: one).
+  **Empty: nobody drowns.** A big bubble picks him up and carries him to the last air he had. What went wrong costs nothing on Easy and a heart on Hard; on Medium the first time in a level is free
+  (and says so), the next ones cost a heart, but never the last one (`slip` in sea/core.js).
 - **Currents** (`sea.currents`): a stream carries him; streaks, little fish and leaning sea grass show it before he is in it.
 - **The tide** (`sea.tide`): the water itself goes up and down, slowly and always announced (a line of foam climbs, gulls call).
 - Out of the water he runs, jumps, slams and kicks exactly as in Worlds 1 to 15. Dripping for a second, that is all.

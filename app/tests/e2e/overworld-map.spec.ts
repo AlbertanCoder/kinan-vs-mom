@@ -71,7 +71,7 @@ test.describe('the overworld map between levels', () => {
   test('a new save: title PLAY -> (the opening cutscene, skipped) -> the map at World 1 stop 1 -> 1-1 -> LEVEL CLEAR -> back on the map with 1-2 open', async ({ page }) => {
     const errors = watchErrors(page);
     await boot(page);
-    await expect(page.locator('#startBtn')).toContainText('PLAY');
+    await expect(page.locator('#startBtn')).toContainText('1 birthday');
     const s0 = await openMap(page, { intro: true });   /* a new save: the opening plays first */
     expect(s0).toMatchObject({ world: 1, at: 0 });
     expect(s0.stops[0]).toMatchObject({ id: '1-1', state: 'open', built: true });
@@ -106,7 +106,7 @@ test.describe('the overworld map between levels', () => {
     /* a reload comes back to the same spot */
     await page.reload();
     await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
-    await expect(page.locator('#startBtn')).toContainText('CONTINUE');
+    await expect(page.locator('#startBtn')).toContainText('Continue');
     expect(await openMap(page)).toMatchObject({ world: 1, at: 1 });
     expect(errors).toEqual([]);
   });

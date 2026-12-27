@@ -78,7 +78,7 @@ test.describe('C1 · the opening cutscene', () => {
     await boot(page);
     /* 2x: every bedroom beat lasts long enough to be seen by polling, even on a slow browser frame (the shortest is 0.9 s) */
     await page.evaluate(() => (window as unknown as Win).__k11.cutSpeed(2));
-    await expect(page.locator('#startBtn')).toContainText('PLAY');
+    await expect(page.locator('#startBtn')).toContainText('1 birthday');
     await page.locator('#startBtn').click({ force: true });   /* PLAY pulses (the "beat" animation) */
     await expect(page.locator('#cut')).toBeVisible();
     await expect(page.locator('#cutCv')).toBeVisible();
@@ -170,7 +170,7 @@ test.describe('C1 · the opening cutscene', () => {
     /* a second launch: PLAY goes straight to the map, no cutscene */
     await page.reload();
     await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
-    await expect(page.locator('#startBtn')).toContainText('CONTINUE');
+    await expect(page.locator('#startBtn')).toContainText('Continue');
     await page.locator('#startBtn').click({ force: true });
     await page.waitForFunction(() => { const s = (window as unknown as Win).__k11.mapState(); return s.mounted && !s.busy; });
     expect((await cut(page)).on).toBe(false);

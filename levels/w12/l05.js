@@ -33,9 +33,7 @@
       [18, 'KINAN', 'Is this one finished?'],
       [19, 'CAPTAIN RUTH', 'Not yet. For eleven years they asked me that about my racing boat. So now it is her name: NOT YET.'],
       [24, 'CAPTAIN RUTH', 'Walk out on that plank until it is level. I am looking for somebody.', null, 'now'],
-      [37, 'CAPTAIN RUTH', 'My first boat was called FINISHED. She is down there. I have learned something about names.'],
       [48, 'CAPTAIN RUTH', 'Five boats, one race. You are sitting on mine.'],
-      [145, 'MOM', 'I was ballast. I was GOOD at it. I did not move once.'],
       [148, 'DAD', 'I asked her to be on my team. She said she would sit on it.'],
       [156, 'CAPTAIN RUTH', 'You want to sail it again? Kick the bell. The sea has time.'],
       [162, 'KINAN', 'Captain Ruth, when will the new boat be finished?'],
@@ -336,18 +334,14 @@
   var LINES = [   /* [where, who, what, 1: how to do it: at once, over any joke]: a line is said for about a second every fifteen letters, and they are set so that each has its time */
     [24, 'CAPTAIN RUTH', 'The wind pushes, she leans. Run out on the board and hold her flat!', 1], [232, 'CAPTAIN RUTH', 'Dark water is wind. Be out there BEFORE it is here.', 1],
     [530, 'CAPTAIN RUTH', 'I have not lost a race since 1998.'], [560, 'KINAN', 'What happened in 1998?'], [590, 'CAPTAIN RUTH', 'I sneezed.'],
-    [930, 'KINAN', 'How am I doing?'], [950, 'CAPTAIN RUTH', function (o) { return o.tea > 0.6 ? 'My tea is still in the cup. That is the only prize I give.' : 'My tea is in my shoe. We will practise.'; }],
     [1246, 'CAPTAIN RUTH', 'Now we turn. The boom comes over, and it does not look. When I call: DOWN!', 1],
-    [1640, 'KINAN', 'Why is there a snail on the sail?'], [1670, 'CAPTAIN RUTH', 'He has never lost a race. He has also never been in one.'],
-    [2235, 'CAPTAIN RUTH', 'No wind here. Come in, or meet the fish!', 1], [2400, 'KINAN', 'The mail boat is in the way!'], [2430, 'CAPTAIN RUTH', 'It is always in the way. We turn before it.'],
+    [2235, 'CAPTAIN RUTH', 'No wind here. Come in, or meet the fish!', 1],
     [2850, 'KINAN', 'There is a pelican on our board!'], [2880, 'CAPTAIN RUTH', 'He had a big lunch. Stand further in. He thinks he is crew.'],
     [3300, 'DAD', 'Sorry, Kinan! We are only borrowing your wind!'], [3330, 'MOM', 'Do not say anything, Kinan. This chair is EXCELLENT ballast.'],
-    [3670, 'KINAN', 'You never look where we are going.'], [3700, 'CAPTAIN RUTH', 'The island has not moved since 1998. I look at my ballast.'],
-    [4100, 'ANNIE', 'We are winning! It says so on the boat!'], [4560, 'DESMOND', 'Good afternoon! The pig wanted to come. He asked very nicely.'],
+    [4100, 'ANNIE', 'We are winning! It says so on the boat!'],
     [5290, 'CAPTAIN RUTH', 'The wind has gone to sleep. Everybody waits. Quietly.'], [5385, 'DAD', 'What do you call a boat with a hole in the bottom? A SINK!'],
-    [5470, 'KINAN', '...Everybody heard that, Dad.'], [5510, 'CAPTAIN RUTH', 'The wind heard it too. It is coming to complain. LOOK.'],
-    [6000, 'ZOE', 'Good afternoon, Grandma! See you at the finish! I will be the one in front!'],
-    [6440, 'CAPTAIN RUTH', 'That is a LOT of wind. Move over.'], [6540, 'KINAN', 'Who is steering?!'], [6580, 'CAPTAIN RUTH', 'The cat. He has a calm face.'], [7120, 'CAPTAIN RUTH', 'Hold on, ballast! This is the good part!']
+    [5510, 'CAPTAIN RUTH', 'The wind heard it too. It is coming to complain. LOOK.'],
+    [6440, 'CAPTAIN RUTH', 'That is a LOT of wind. Move over.'], [6540, 'KINAN', 'Who is steering?!'], [6580, 'CAPTAIN RUTH', 'The cat. He has a calm face.']
   ];
   var PLACE = [null,
     ['1ST', /* CAPTAIN RUTH says */ 'First! The last time I lost was 1998. It still is. ...You may touch the snail.', 'ZOE', 'I was THIS close, Grandma! Good race, Kinan!'],
@@ -414,9 +408,9 @@
   function race(o, K) {
     var P = K.P, k = K.tough, easy = !!k.soft, hard = !!k.more, t = K.t, wl = WLW, i; o.bob = Math.sin(o.dist / 23 + 1) * (1 + o.v * 0.9) + Math.sin(t / 31) * 0.8; if (o.heave > 0) o.heave--; if (o.grace > 0) o.grace--; if (o.big && --o.big.t <= 0) o.big = null;
     if (o.st === 'anchor' || o.st === 'hoist') {
-      var auto = o.held > 8 && o.held % (easy ? 14 : 20) === 0, go = o.press && o.heave < 6 || auto; o.lazy = o.press || auto ? 0 : (o.lazy || 0) + 1; if (o.lazy > 330 && o.lazy % 24 === 0) { go = true; if (told(o, 'lazy')) K.say('CAPTAIN RUTH', 'You watch, I pull. Next year we change places.', 2.6); } if (o.wipe && o.wipe < 60) go = false;
+      var auto = o.held > 8 && o.held % (easy ? 14 : 20) === 0, go = o.press && o.heave < 6 || auto; o.lazy = o.press || auto ? 0 : (o.lazy || 0) + 1; if (o.lazy > 330 && o.lazy % 24 === 0) { go = true; } if (o.wipe && o.wipe < 60) go = false;
       if (go) { o.pull++; o.heave = 13; P.anim = (P.anim || 0) + 0.5; K.haptic(6); K.noise(0.08, { filter: 'bandpass', freq: 500 + (o.pull % 2) * 180, vol: 0.1 }); K.tone(hz(43 + o.pull % 12), 0.09, { wave: 'pluck', vol: 0.09 }); if (o.st === 'anchor') { o.rope -= easy ? 0.13 : 0.1; o.dist += 0.9; } else { o.up = Math.min(1, o.up + (easy ? 0.12 : 0.09)); K.noise(0.12, { filter: 'highpass', freq: 2200, vol: 0.05 }); } }
-      if (o.st === 'anchor' && o.rope <= 0.001) { o.rope = 0; o.st = 'crab'; o.ct = 0; K.say('CAPTAIN RUTH', 'Herbert holds on to my anchor every year. Good afternoon, Herbert!', 3.4); spray(o, -20, -44, 10, 1); }
+      if (o.st === 'anchor' && o.rope <= 0.001) { o.rope = 0; o.st = 'crab'; o.ct = 0; spray(o, -20, -44, 10, 1); }
       if (o.st === 'hoist' && o.up >= 1) { o.st = 'go'; big(o, 'GO!', '#ffe27a', 60); K.snd.bell(660); K.noise(0.5, { filter: 'lowpass', freq: 500, vol: 0.22 }); K.tone(90, 0.3, { type: 'sine', slide: 50, vol: 0.2 }); K.haptic(20); o.om = 0.55; }
     }
     if (o.st === 'crab' && ++o.ct > 150) { o.st = 'hoist'; K.now('CAPTAIN RUTH', 'Now the sail! Pull!', 2); }
@@ -584,7 +578,7 @@
     },
     tick: function (o, K) {
       var P = K.P, on = K.on(o.pad), top = o.pad.y - P.y - P.h; if (!on && P.onGround && Math.abs(K.cx() - o.x) < 53 && top < 0 && top > -8) P.y = o.pad.y - P.h; var p = clamp((K.cx() - o.x) / 54, -1, 1), want = o.sack === 2 ? -0.36 : on ? clamp((p - 0.5) * 0.55, -0.36, 0.36) : -0.34; o.v += (want - o.a) * 0.03 - o.v * 0.24; o.a += o.v;
-      if (on && Math.abs(o.a) < 0.1 && p > 0.2 && !o.sack) { if (++o.lev === 46 && !o.ok) { o.ok = true; K.candles(5); K.snd.bell(784); K.say('CAPTAIN RUTH', 'There! Level. You are my new ballast.', 2.6); K.say('KINAN', 'Is that a job?', 1.6); K.say('CAPTAIN RUTH', 'It is the best seat on the boat. It is also the wettest.', 2.8); K.say('CAPTAIN RUTH', 'And do not kick the red rope. My cousin did. He came down on Tuesday.', 3.4); } } else if (!on) o.lev = 0;
+      if (on && Math.abs(o.a) < 0.1 && p > 0.2 && !o.sack) { if (++o.lev === 46 && !o.ok) { o.ok = true; K.candles(5); K.snd.bell(784); K.say('CAPTAIN RUTH', 'There! Level. You are my new ballast.', 2.6); K.say('CAPTAIN RUTH', 'And do not kick the red rope. My cousin did. He came down on Tuesday.', 3.4); } } else if (!on) o.lev = 0;
       if (o.sack === 0 && K.kicked(o.rope, 26, 40)) { o.sack = 1; o.sv = 0; K.snd.boing(); K.haptic(8); }
       if (o.sack === 1) { o.sv += 0.5; o.sackY += o.sv; if (o.sackY >= -44) { o.sack = 2; o.sackY = -40; o.a = Math.min(o.a, 0.1); o.v = -0.2; K.snd.bonk(); K.haptic(20); K.noise(0.2, { filter: 'lowpass', freq: 300, vol: 0.2 }); K.sparks(o.x - 50, -20, 8, '#f0dcb0'); if (on && p > 0) { P.vy = -11; P.onGround = false; o.fly = 60; K.pop(K.cx() - 14, P.y - 14, 'WHEEE!', 50, '#ffe27a'); K.tone(260, 0.5, { type: 'sine', vol: 0.13, slide: 1100 }); if (!o.told) { o.told = 1; K.say('CAPTAIN RUTH', 'Good morning, Tuesday.', 2.2); } } } }
       if (o.sack === 2) { o.sy++; if (o.sy < 170) o.sackY = -36 - 50 * Math.sin(o.a) - 16; if (o.sy > 170) { o.sackY -= 0.9; if (o.sackY <= -112) { o.sackY = -112; o.sack = 0; o.sy = 0; } } if (o.sy > 170 && o.sy < 174) o.a = Math.max(o.a, -0.34); }

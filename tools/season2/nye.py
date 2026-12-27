@@ -32,6 +32,19 @@ def act_ny(self, name):
 Level.act = act_ny
 def floor(a, n, **k): x = a.c; a.run(n, foes=0, cand=False, **k); return x
 def pit(a, w): x = a.c; a.hazards.append([x, 13, x + w - 1, 14]); a.arc(x, w, 8); a.c += w
+def pit_back(a, d):   # the gap just made lies d columns nearer than the land was made for: a phone's KICK does not lie on it at the start (2026-12-27, the Inspector). Everything else of the level stays where it was
+    z = a.hazards[-1]; x, w = z[0], z[2] - z[0] + 1; pack = a.pack
+    def packed(H, sol, *k):
+        assert all(H[c] == H[x + w] for c in range(x - d, x)) and all(H[c] is None for c in range(x, x + w)), 'level ground on both sides'
+        H = list(H); g = H[x + w]
+        for c in range(x, x + w): H[c] = g
+        for c in range(x, x + w): H[c - d] = None
+        for r in a.route:   # (only now: the land reads it)
+            if r[0] == 'gap' and r[1] == x: r[1] -= d; r[-1] -= d
+        return pack(H, [[x - d, 14, x + w - 1 - d, 14] if s == [x, 14, x + w - 1, 14] else s for s in sol], *k)
+    a.pack = packed; z[0] -= d; z[2] -= d
+    for q in a.candles:
+        if x <= q[0] < x + w: q[0] -= d
 def trail(a, c0, n, r=11): a.cand([[c0 + k, r] for k in range(n)])
 def cookie(a, k=5): x = floor(a, 11); a.tile('gift', x + k, 8, 'cake'); return x
 def doing(n): return not ONLY or n in ONLY
@@ -42,7 +55,7 @@ if doing(1):
     a = L.act('THE HARBOUR')
     a.say(2, 'TINY MOM', "Where is the KANGAROO?")
     a.say(3, 'KINAN', "No kangaroos. ...Okay. ONE kangaroo.")
-    floor(a, 22); trail(a, 15, 4); a.gap(); a.run(14, foes=1); cookie(a)
+    floor(a, 22); trail(a, 11, 4); a.gap(); pit_back(a, 7); a.run(14, foes=1); cookie(a)
     a.say(a.c - 8, 'TINY MOM', 'COOKIE! Now watch. This is my mad face.', fx='now')
     a.run(12, foes=2); N.city(a, 'ferry')
     a.say(a.c - 2, 'LAGGY', "That spoon flies! Stand at the back to go up. At the front to go down.", fx='now')

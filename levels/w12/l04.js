@@ -42,18 +42,13 @@
       [25, 'WARDEN GRACE', 'They march before the sun comes up. All of them, the same step, at the same time. Nobody has ever heard them count.'],
       [88, 'KINAN', 'They are following me.'],
       [90, 'WARDEN GRACE', 'That is the trouble with flamingos. If one goes, they all go. Jump, and look at the lake.'],
-      [106, 'WARDEN GRACE', 'There are eighty flamingos here for every person, so we are very polite.'],
-      [125, 'KINAN', 'How did you get over here with dry boots?'],
-      [127, 'WARDEN GRACE', 'There is a bridge. You looked so happy in the water, I did not want to say anything.'],
       [139, 'WARDEN GRACE', 'Now the wave. One bird tells the next one. When it comes to you, pass it on.', null, 'now'],
-      [207, 'KINAN', 'Good morning. Are you lost?'],
       [209, 'WARDEN GRACE', 'She got out of the kindergarten. They copy the biggest bird they can see. That is you now. Walk nicely.'],
       [217, 'WARDEN GRACE', 'These hills are salt. The sun makes it out of the sea. Please do not lick the hills.'],
       [219, 'WARDEN GRACE', '...Everybody licks the hills.'],
       [239, 'WARDEN GRACE', 'Here is the kindergarten: all the little ones together, and two grown-ups who were too slow to say no.', null, 'now'],
       [242, 'KINAN', 'There you go. Here are your friends.'],
       [244, 'WARDEN GRACE', 'She says no.'],
-      [340, 'KINAN', '...Good morning.'],
       [347, 'DAD', 'Do you know why they stand on one leg? If they lifted both, they would fall over!'],
       [349, 'WARDEN GRACE', 'That one is in our leaflet.'],
       [352, 'MOM', 'She woke up when the sun did. Look at that! An empty chair. For me!'],
@@ -62,7 +57,7 @@
     sea: {
       water: [[103, 1, 122, 14], [94, 5, 102, 6]], hide: [[35, 1, 86, 14], [143, 1, 204, 14], [252, 1, 337, 14]],
       folk: [[9, -1, 'mom'], [29, -1, 'grace', { wave: true }], [127, -1, 'grace', { wave: true }], [213, -1, 'grace'], [240, -1, 'grace'], [349, -2, 'dad'], [351, -2, 'grace', { wave: true }], [357, -2, 'mom']],
-      fish: [[108, 3, 'silver', 9], [114, 5, 'yellow', 5], [118, 7, 'blue', 5]], grass: [[103, 107, 7, 14], [111, 116, 8, 16], [118, 122, 7, 14]], bubbles: [[110, 8, 260, 60]], 
+      fish: [[108, 3, 'silver', 9], [114, 5, 'yellow', 5], [118, 7, 'blue', 5]], grass: [[103, 107, 7, 14], [111, 116, 8, 16], [118, 122, 7, 14]], bubbles: [[110, 8, 260, 60]], puffer: [[110, 4, 22], [116, 6, 20]], crab: [[133, -2, 18]],
       things: THINGS(),
       toys: [
         ['inagua-pipers', { at: [3, 11] }], ['inagua-pipers', { at: [24, 32] }], ['inagua-pipers', { at: [351, 361] }],
@@ -463,7 +458,7 @@
   function drum(o, K) { var c = CHORD[(o.stat.own >> 2) % 4]; K.tone(120, 0.11, { type: 'sine', slide: 48, vol: 0.15 }); K.tone(hz(c[0] - 12), 0.4, { wave: 'bass', vol: 0.1 }); c.forEach(function (n, i) { K.tone(hz(n + 12), 0.5, { wave: 'pluck', vol: 0.045, at: 0.05 + i * 0.06 }); }); }
   function ripplesOut(o, K, near) { var x = K.cx(); o.birds.forEach(function (b) { if (b.a) b.a.t = -Math.min(16, Math.abs(b.x - x) / 9 | 0); }); if (!near) o.ra.forEach(function (a, k) { if (a) a.t = -(8 + k * 7); }); if (o.ck.s === 'follow' && o.km && o.km.m !== 'R') o.ck.a = { m: o.km.m, t: 0 }; }
   function praise(o, K, full) {
-    if (!full) return; K.candles(o.praised ? 1 : 5); K.pop(K.cx() - 24, -22, 'YOUR BEAT!', 60, '#ffe27a'); o.flash = 30; doIt(o, 'all', 'J'); if (!o.praised) { o.praised = true; K.say('WARDEN GRACE', 'For twenty years I have asked them to wait for me. They never did. You must have something.', 4); }
+    if (!full) return; K.candles(o.praised ? 1 : 5); K.pop(K.cx() - 24, -22, 'YOUR BEAT!', 60, '#ffe27a'); o.flash = 30; doIt(o, 'all', 'J'); if (!o.praised) { o.praised = true; }
   }
   /* the first wave is a small one: a single move hops along to him, and there it waits until he has passed it on. So he knows what a wave is before it counts */
   function said(D) { return D.teach ? 'U' : D.d.list[D.i] || ''; }
@@ -509,11 +504,11 @@
     if (o.own) { o.stat.own++; o.rings.push({ x: K.cx(), t: 0 }); drum(o, K); doIt(o, 'near', m); o.q.push([10, 0, m], [18, 1, m], [26, 2, m], [34, 3, m]); ripplesOut(o, K, true); }
     var w = D.bf - off; if (!o.own) o.q.push([w, 'near', m], [w * 1 + D.bf, 0, m], [w + D.bf * 1.5 | 0, 1, m], [w + D.bf * 2, 2, m], [w + D.bf * 2.5 | 0, 3, m]);
     if (D.same > 3) { if (D.same === 4) K.say('WARDEN GRACE', 'They know that one now. Show them another one.', 2.2); if (D.same % 2) return; }
-    if (m === 'K' && !D.leg) { D.leg = true; K.say('WARDEN GRACE', 'That one they knew already.', 2.4); }
+    if (m === 'K' && !D.leg) { D.leg = true; }
     D.n++; o.stat.good++; o.flock = Math.round(60 + 340 * Math.min(1, D.n / 12)); o.day = Math.max(o.day, 0.42 + 0.16 * Math.min(1, D.n / 12)); if (D.n % 4 === 0) cheer(K);
   }
   function finish(o, K) {
-    var k = o.D.d.k; o.D = null; o.di++; o.tries = 0; if (k === 'copy') { K.candles(5); K.say('WARDEN GRACE', 'Twelve! They have decided that you are a very young one. That is good. They are patient with those.', 4); } if (k === 'wave') { K.candles(5); K.say('WARDEN GRACE', 'Sixty! My own record is four. And one of them was a heron.', 3.4); } if (k === 'lead') { K.candles(5); K.say('WARDEN GRACE', 'Four hundred. I have worked here for twenty years. I am not jealous.', 3.4); }
+    var k = o.D.d.k; o.D = null; o.di++; o.tries = 0; if (k === 'copy') { K.candles(5); K.say('WARDEN GRACE', 'Twelve! They have decided that you are a very young one. That is good. They are patient with those.', 4); } if (k === 'wave') { K.candles(5); } if (k === 'lead') { K.candles(5); K.say('WARDEN GRACE', 'Four hundred. I have worked here for twenty years. I am not jealous.', 3.4); }
   }
   function riseUp(o, K) { if (o.own) K.say('WARDEN GRACE', 'Did you see that? Four hundred birds, and every one of them waited for you.', 3.6); o.D = null; o.di = DANCE.length; o.rise = 1; o.flash = 40; K.candles(10); K.haptic(30); doIt(o, 'all', 'J'); [53, 60, 65, 69, 72, 77].forEach(function (n, i) { K.tone(hz(n), 2.4, { wave: 'organ', vol: 0.05, at: i * 0.12, env: [0.2, 1.2, 0.4, 0.9] }); K.tone(hz(n + 12), 0.5, { wave: 'bell', vol: 0.05, at: i * 0.12 }); }); K.noise(3, { filter: 'bandpass', freq: 700, vol: 0.07 }); }
 
