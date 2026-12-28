@@ -45,7 +45,7 @@ const LOOK_FILES = ['scenery', 'kit', 'maps', 'w01', 'w02', 'w03', 'w04', 'w05',
 /* the New Year's Eve special: its painted places and rooms */
 const NYE_FILES = ['paint', 'rooms', 'look1', 'look2', 'look3', 'look4', 'look5', 'look6', 'look7', 'look8'].map((f) => './nye/' + f + '.js');
 /* the cover pictures and the signs of the opening screen (made with tools/keyart, 2026-12-28) */
-const HOME_FILES = ['mom', 'xmas', 'kart', 'brawl', 'build', 'classic', 'nye', 'shut'].flatMap((g) => ['wide', 'desk', 'tall', 'face', 'logo', 'back'].map((k) => g + '-' + k)).concat(['shop-back', 'room-back', 'pets-back']).map((f) => './home/' + f + '.webp');
+const HOME_FILES = ['mom', 'xmas', 'kart', 'brawl', 'build', 'classic', 'nye', 'shut'].flatMap((g) => ['wide', 'desk', 'tall', 'face', 'logo', 'back'].map((k) => g + '-' + k)).concat(['shop-back', 'room-back', 'pets-back', 'shop-in-wide', 'shop-in-tall', 'pets-in-wide', 'pets-in-tall', 'set-in-wide', 'set-in-tall']).map((f) => './home/' + f + '.webp');
 /* Worlds 16 to 18: their map, the space engines and their levels (index.html block "WORLDS 16 TO 18") */
 const SPACE_FILES = ['map', 'moon-a', 'moon-b', 'moon-c', 'moon-d', 'moon-f', 'moon-g', 'moon-h', 'moon-z'].map((f) => './space/' + f + '.js')
   .concat([16, 17, 18].flatMap((w) => ['1', '2', '3', '4', 'fort', '5', '6', '7', '8', 'castle', 'secret'].concat(w > 16 ? ['turn'] : []).map((k) => './levels/lab/w' + w + '-' + k + '.js')));

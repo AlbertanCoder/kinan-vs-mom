@@ -86,7 +86,7 @@ test.describe('companion collection and loadout', () => {
     await openDev(page);
     await page.evaluate(() => (window as unknown as { __k11: Dev }).__k11.grantPets());
     await page.locator('#navPets').click();
-    await expect(page.locator('#screen h1.title')).toHaveText('Pets');
+    await expect(page.locator('#screen h1.title')).toHaveText(/^Pets\b/);   /* (its one sentence stands beside the name since 2026-12-28) */
     await expect(page.locator('[data-equip="cat1"]')).toContainText('Ginger');      /* the save said Garfield: renamed (Shad's ruling) */
     await expect(page.locator('[data-equip="dog1"]')).toContainText('Chikastino');
     await page.locator('[data-equip="cat2"]').click();

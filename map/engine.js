@@ -850,14 +850,15 @@ let HT=0,HR=0,HS=0;   /* the page's own top line, in dots of the map: where it b
 function hud(){if(!FILL)return hudIn();const v=VW,n=hudNext.length,top=opts.bare?OB[1]:HT;x.save();x.translate(SF[0],top);VW=v-SF[0]-SF[1];try{hudIn();}finally{VW=v;x.restore();}for(let i=n;i<hudNext.length;i++){hudNext[i][0]+=SF[0];hudNext[i][1]+=top;}}
 let goalBox=null;   /* where the sign of what he saves for is drawn: a tap on it opens the shop (2026-12-28) */
 function hudIn(){G=x;goalBox=null;const hw=(cross&&cross.d>cross.len/2)?W[cross.other]:cur(),top=FILL&&!opts.bare,room=VW-10-(top?HR:0),a=hw.travel?nice(hw.hud):nice(wName(hw)),b=hw.travel?'':nice(hw.hud);let y=16;
-  if(top){const q=x.createLinearGradient(0,-HT,0,58);q.addColorStop(0,'rgba(18,10,36,.72)');q.addColorStop(.55,'rgba(18,10,36,.42)');q.addColorStop(1,'rgba(18,10,36,0)');x.fillStyle=q;x.fillRect(-SF[0],-HT,VW+SF[0]+SF[1],58+HT);}   /* a shade behind the words */
   const wa=ktW(a,15),wb=b?ktW(b,15):0;
-  if(b&&wa+wb+8<=room){kt(a,8,y,'#ffc53d',15,'',1.1);kt(b,8+wa+7,y,'#fff1cf',15,'',1.1);hudNext.push([6,2,wa+wb+12,20]);}
-  else{const sa=Math.min(15,15*room/Math.max(1,wa)),sb=b?Math.min(12,12*room/Math.max(1,ktW(b,12))):0;kt(a,8,y,'#ffc53d',sa,'',1.1);if(b){y+=13;kt(b,8,y,'#fff1cf',sb,'',1);}hudNext.push([6,2,Math.max(ktW(a,sa),b?ktW(b,sb):0)+6,y+4]);}
+  /* one plate under the place and the belt (2026-12-28, a blind reviewer: "White Belt is hard to read, the words crowd together over busy art") */
+  const B=!opts.bare&&opts.belt?opts.belt():null,row=b&&wa+wb+8<=room,sa=row?15:Math.min(15,15*room/Math.max(1,wa)),sb=row||!b?15:Math.min(12,12*room/Math.max(1,ktW(b,12)));
+  {const w=Math.round(Math.max(row?wa+7+wb:Math.max(ktW(a,sa),b?ktW(b,sb):0),B?22+ktW(nice(B.label),9.5):0))+14,h=(b&&!row?35:22)+(B?14:0);x.globalAlpha=.9;kitBox(2,1.5,w,h,'#1c1450','#4a3fb8','#120d3a');x.globalAlpha=1;hudNext.push([0,0,w+4,h+4]);}
+  if(row){kt(a,8,y,'#ffc53d',15,'',1.1);kt(b,8+wa+7,y,'#fff1cf',15,'',1.1);hudNext.push([6,2,wa+wb+12,20]);}
+  else{kt(a,8,y,'#ffc53d',sa,'',1.1);if(b){y+=13;kt(b,8,y,'#fff1cf',sb,'',1);}hudNext.push([6,2,Math.max(ktW(a,sa),b?ktW(b,sb):0)+6,y+4]);}
   if(opts.bare)return;   /* (the bar above says it already, and the drawn title is here) */
   /* taekwondo (2026-10-28): Kinan's belt, a small belt icon and its name, under the title */
-  const B=opts.belt?opts.belt():null;
-  if(B){const ix=8,iy=y+7,R=B.tip||B.color,dk=parseInt((B.color||'#ffffff').slice(1,3),16)<80&&parseInt(B.color.slice(3,5),16)<80&&parseInt(B.color.slice(5,7),16)<90,OL=dk?'#b9bfe6':'#120a24';   /* (a black belt: with a light edge) */
+  if(B){const ix=8,iy=y+6,R=B.tip||B.color,dk=parseInt((B.color||'#ffffff').slice(1,3),16)<80&&parseInt(B.color.slice(3,5),16)<80&&parseInt(B.color.slice(5,7),16)<90,OL=dk?'#b9bfe6':'#120a24';   /* (a black belt: with a light edge) */
     px(OL,ix-1,iy+1,18,5);px(B.color,ix,iy+2,8,3);px(R,ix+8,iy+2,8,3);for(let k=0;k<B.stripes;k++)px('#ffffff',ix+11+k*2,iy+2,1,3);
     px(OL,ix+5,iy,6,7);px(B.dark,ix+6,iy+1,4,5);px(OL,ix+4,iy+6,4,5);px(OL,ix+8,iy+6,4,5);px(B.color,ix+5,iy+6,2,4);px(R,ix+9,iy+6,2,4);
     const w=kt(nice(B.label),ix+22,iy+8,'#fff1cf',9.5,'',.9);hudNext.push([6,iy-2,w+28,14]);}

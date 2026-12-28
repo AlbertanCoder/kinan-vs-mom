@@ -2189,7 +2189,7 @@ html:not(.navon) .menu #roomBtn{--c:#9a4c1a}html:not(.navon) .menu .mbig .mitem.
 @media (orientation:portrait) and (min-width:641px){:root:root .screen .sheets .brawlpick .pickbtn{height:clamp(300px,34vh,480px)}:root:root .screen .sheets .brawlpick .pickbtn.on img{height:12vh!important}:root:root .screen .sheets .brawlpick .kstat,:root:root .screen .sheets .brawlpick .pickbtn>small:not(.pstats),:root:root .screen .sheets .brawlpick .pstats:not(.kstat),:root:root .screen .sheets .brawlpick .pstats:not(.kstat) b{font-size:15px}:root:root .screen .sheets .brawlpick .pickbtn>b{font-size:23px}
 :root:root .screen .sheets .opt:not(.phead) :is(.arenabtn,.btn){font-size:18px;padding-inline:14px}:root:root .screen .sheets .opt.phead>b:first-child{display:none}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:740px){:root:root .screen .sheets .opt:not(.phead){min-height:0;padding-block:3px 6px;gap:2px 9px}:root:root .screen .sheets .opt:not(.phead)>b:first-child{font-size:16px}:root:root .screen .sheets .opt:not(.phead) :is(.arenabtn,.btn){min-height:40px;font-size:14px;padding:2px 4px 6px;min-width:0;margin:0}:root:root .screen .sheets .opt:not(.phead) .btn:not(#itemsBtn) .uipic,:root:root .screen .sheets .opt:not(.phead) .arenabtn .uipic{display:none}:root:root .screen .sheets .opt:not(.phead){column-gap:6px}:root:root .screen .sheets .opt>b>small{display:none!important}
-:root:root .screen .sheets .brawlpick{gap:7px}:root:root .screen .sheets .lineup .btn:not(.place){min-height:42px}:root:root .screen .sheets .brawlpick .pickbtn{height:62px}:root:root .screen .sheets .brawlpick .pickinfo{padding-block:5px}:root:root .screen .sheets .pickside .btn{min-height:42px}}
+:root:root .screen .sheets .brawlpick{gap:7px}:root:root .screen .sheets .lineup .btn:not(.place){min-height:42px}:root:root .screen .sheets .brawlpick .pickbtn{height:64px}:root:root .screen .sheets .brawlpick .pickinfo{padding-block:5px}:root:root .screen .sheets .pickside .btn{min-height:42px}}
 @media (orientation:landscape) and (max-height:380px){:root:root .screen .sheets .opt:not(.phead){min-height:0;padding-block:4px 7px}:root:root .screen .sheets .opt:not(.phead) :is(.arenabtn,.btn){min-height:40px;padding-block:2px 6px}}
 @media (orientation:portrait) and (max-width:379px){:root:root .screen.named .ptabs .btn.ptab{font-size:16px;padding:0 8px 3px}:root:root .screen.named .pgstep{gap:5px;margin-right:0}:root:root .screen.named .pgstep .btn{min-width:37px;width:37px}}
 :root:root .pgstep .btn:is(:disabled,[aria-disabled=true]){filter:brightness(.62) saturate(.6)}
@@ -2344,7 +2344,124 @@ html.sideways:root:root .stage.buildmode .btools:not(.teach) .brow:first-child,h
 @media (orientation:landscape) and (max-width:600px){:root:root .screen .fmgrid .btn.btn{padding:0 8px 3px;min-width:0;font-size:14px}:root:root .screen .fmgrid .btn.btn :is(.ep,.uipic,img,canvas){display:none}}
 @media (orientation:portrait) and (max-width:640px){:root:root .screen .bktabs.bfolders{gap:3px 2px}:root:root .screen .bktabs.bfolders .bktab.bktab{padding:0 3px 3px;min-height:42px;flex:0 1 auto}:root:root .screen .bktabs.bfolders .bktab.bktab b{font-size:min(15.5px,3.5vw);white-space:nowrap}}
 @media (orientation:portrait) and (max-width:640px){:root:root .screen.screen:has(.bfolders) .scrhead.scrhead h1.title.title,:root:root .screen.screen:has(.bfolders) .scrhead.scrhead h1.title.title .t2{font-size:min(20px,4.75vw)!important}:root:root .screen:has(.bfolders) .scrhead .kkbtn{flex:none}}
+/* one world's levels: its picture beside them (above, upright); names like names, not shouted */
+:root:root .menu .jban{display:block;flex:none;width:100%;overflow:hidden;box-shadow:0 0 0 var(--p) var(--ol),inset 0 0 0 var(--p) rgba(255,255,255,.12),0 calc(var(--p)*3) 0 rgba(10,4,24,.35);margin:var(--p) 0 calc(var(--p)*5)}
+:root:root .menu .jban .jpic{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block}
+:root:root .menu .jlevels .mitem.mitem span{font-size:clamp(14px,1.9vh + 7px,18px);line-height:1.12}:root:root .menu .jlevels .mitem.mitem b{font-size:clamp(18px,2.2vh + 9px,26px);line-height:1}
+@media (orientation:portrait){:root:root .menu .jban{height:min(24vh,46vw)}}
+@media (orientation:landscape){:root:root .menu #jumpBody:has(.jban){display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:0 calc(var(--p)*8);align-items:start}:root:root .menu .jban{height:auto;aspect-ratio:4/3;max-height:62vh}:root:root .menu #jumpBody .jlevels.few{grid-template-columns:repeat(auto-fit,minmax(clamp(150px,17vw,300px),1fr))!important}}
+/* the card that asks to turn the phone: the same drawn button as everywhere */
+:root:root .portraitgate .rotatego.rotatego{border-radius:0;font:700 19px/1 var(--display);box-shadow:var(--keyup);color:#fff;background:var(--card)}:root:root .portraitgate .rotatego.rotatego.go{background:var(--gof);color:var(--ink2)}:root:root .portraitgate .rotatego.rotatego:active{box-shadow:var(--keydn)}
+@media (orientation:portrait) and (max-width:640px) and (min-height:760px){:root:root .screen .sheets .brawlpick:has(.side) .pickgrid .pickbtn{height:clamp(84px,calc((100svh - 648px)/2),130px)!important}:root:root .screen .sheets .brawlpick:has(.side) .pickgrid .pickbtn img{height:clamp(50px,calc((100svh - 730px)/2),84px)!important}}
+:root:root .pager .pgn{padding:0 8px}
+:root:root .menu #jumpBody .jlevels.jlevels{margin:0;flex:none;max-height:none;align-content:start}:root:root .menu #jumpBody:has(.jlevels){justify-content:flex-start;align-content:start}
+@media (max-height:500px),(orientation:portrait) and (max-width:640px){:root:root .menu .jban:has(+.jlevels:not(.few)){display:none}}
+@media (orientation:landscape) and (min-height:501px){:root:root .menu #jumpBody:has(.jban) .jlevels:not(.few){grid-template-columns:repeat(3,minmax(0,1fr))!important}:root:root .menu #jumpBody .jlevels .mitem.mitem{min-height:clamp(84px,14vh,150px)}}
+@media (orientation:landscape) and (max-height:500px){:root:root .menu #jumpBody:has(.jlevels:not(.few)){display:block}:root:root .menu #jumpBody .jlevels:not(.few){gap:calc(var(--p)*3) calc(var(--p)*4)!important}:root:root .menu #jumpBody .jlevels:not(.few) .mitem.mitem{min-height:min(21vh,84px);padding-top:2px;padding-bottom:5px}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:700px){:root:root .menu #jumpBody .jlevels:not(.few){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}:root:root .menu #jumpBody .jlevels:not(.few) .mitem.mitem{padding:3px 3px 6px}:root:root .menu #jumpBody .jlevels:not(.few) .mitem.mitem span{font-size:13px}:root:root .menu #jumpBody .jlevels:not(.few) .mitem.mitem b{font-size:17px}}
+@media (orientation:portrait) and (min-width:641px){:root:root .menu #jumpBody .jlevels{grid-template-columns:repeat(3,minmax(0,1fr))!important}:root:root .menu #jumpBody .jlevels .mitem.mitem{min-height:104px}}
+/* a full-size monitor: everything behind the front page a quarter bigger (the page itself stays unzoomed: the page turner measures it) */
+@media (min-width:1600px) and (min-height:840px){:root:root.navon .screen:not(:has(.sheets)):not(.owmode)>.scrhead>*,:root:root.navon .screen:not(:has(.sheets)):not(.owmode)>.scrfoot>*,:root:root.navon .screen:not(:has(.sheets)):not(.owmode) .scrc>:not(.xpwrap):not(:has(canvas)):not(canvas),:root:root.navon .menu .mpage>*{zoom:var(--bz)}:root:root:root.navon.navon .menu.menu .menubox>.mpage.mpage{width:100%!important;max-width:none!important;flex:0 1 1640px!important}:root:root .hpop,:root:root:not(.navon) .menu .menuwrap{zoom:var(--bz)}
+:root:root .screen:has(.sheets) .ptabs .btn.ptab{font-size:21px;min-height:52px;padding-inline:20px}:root:root .screen:has(.sheets) .scrhead h1.title .t2{font-size:34px}:root:root .screen .sheets .pickbtn>b{font-size:27px!important}:root:root .screen .sheets .pickbtn>small,:root:root .screen .sheets .kstat{font-size:17px!important}}
+@media (min-width:1600px) and (min-height:840px){:root:root.navon .screen:has(.sheets)>:is(.scrhead,.scrfoot)>*{zoom:var(--bz)}:root:root.navon .screen:has(.sheets) .sheets .pickbtn.pickbtn>:is(small,.pstats){font-size:17px!important}:root:root.navon .menu #jumpBody{width:100%;max-width:1340px}:root:root.navon .menu #jumpBody:has(.jban){grid-template-columns:420px minmax(0,1fr)}:root:root.navon .menu #jumpBody .jlevels.jlevels{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (orientation:landscape) and (min-height:501px){:root:root.navon .menu .jworlds.few.jworlds{margin:0;justify-content:start;grid-template-columns:repeat(auto-fit,minmax(0,min(330px,30vw)))!important}}
+:root:root.navon .menu #jumpBody .jlevels.jlevels{width:100%;max-width:none}
+@media (min-width:1600px) and (min-height:840px){:root{--bz:1}}@media (min-width:1600px) and (min-height:920px){:root{--bz:1.1}}@media (min-width:1600px) and (min-height:1040px){:root{--bz:1.25}}@media (min-width:2200px) and (min-height:1240px){:root{--bz:1.6}}
+/* how to play, the levels, are you sure: the cover of that game itself, on the side where nothing stands */
+:root:root{--inw:url(home/mom-desk.webp);--int:url(home/mom-tall.webp)}:root:root[data-game=xmas]{--inw:url(home/xmas-desk.webp);--int:url(home/xmas-tall.webp)}:root:root[data-game=kart]{--inw:url(home/kart-desk.webp);--int:url(home/kart-tall.webp)}:root:root[data-game=brawl]{--inw:url(home/brawl-desk.webp);--int:url(home/brawl-tall.webp)}:root:root[data-game=nye]{--inw:url(home/nye-desk.webp);--int:url(home/nye-tall.webp)}:root:root[data-game=build]{--inw:url(home/build-desk.webp);--int:url(home/build-tall.webp)}
+/* ---- the fifth step: the shop, the pets and the settings stand in real places (home/*-in-*.webp, tools/keyart: shopin, petsin, setin): calm and dark under the words, the place itself where nothing stands ---- */
+:root:root[data-tab=navShop]{--inw:url(home/shop-in-wide.webp);--int:url(home/shop-in-tall.webp)}:root:root[data-tab=navPets]{--inw:url(home/pets-in-wide.webp);--int:url(home/pets-in-tall.webp)}:root:root[data-tab=navSet]{--inw:url(home/set-in-wide.webp);--int:url(home/set-in-tall.webp)}
+@supports (color:color-mix(in srgb,red 50%,blue)){
+:root:root:is([data-tab=navShop],[data-tab=navPets],[data-tab=navSet]).navon.navon :is(.menubox,.screen:not(.homescr)){background:linear-gradient(90deg,color-mix(in srgb,var(--page) 93%,transparent) 0,color-mix(in srgb,var(--page) 88%,transparent) 48%,color-mix(in srgb,var(--page) 12%,transparent) 100%),linear-gradient(180deg,color-mix(in srgb,var(--page) 80%,transparent) 0,transparent 34%),var(--inw) 100% 100%/cover no-repeat,var(--page)!important}
+@media (orientation:portrait){:root:root:is([data-tab=navShop],[data-tab=navPets],[data-tab=navSet]).navon.navon :is(.menubox,.screen:not(.homescr)){background:linear-gradient(180deg,color-mix(in srgb,var(--page) 94%,transparent) 0,color-mix(in srgb,var(--page) 84%,transparent) 52%,color-mix(in srgb,var(--page) 6%,transparent) 92%),var(--int) 50% 100%/cover no-repeat,var(--page)!important}}
+}
+:root:root[data-tab=navPets].navon .screen .petcard.petcard.locked{--f:#3a1b3d;background:#3a1b3d}
+:root:root[data-tab=navSet].navon .menu #menuSettings :is(.toughrow,.lookrow,.mitem.mtoggle,.volrow,.setrow){background-color:rgba(14,8,44,.62)}
+@media (orientation:landscape){:root:root[data-tab=navSet].navon .menu #menuSettings .setgrid{width:min(63vw,1120px);max-width:min(63vw,1120px)}}
+@supports (color:color-mix(in srgb,red 50%,blue)){
+:root:root[data-tab=navGames].navon.navon:not([data-game=classic]) :is(.menubox,.screen:not(.homescr)){background:linear-gradient(90deg,color-mix(in srgb,var(--page) 93%,transparent) 0,color-mix(in srgb,var(--page) 86%,transparent) 50%,color-mix(in srgb,var(--page) 34%,transparent) 100%),linear-gradient(180deg,color-mix(in srgb,var(--page) 70%,transparent) 0,transparent 40%),var(--inw) 100% 100%/cover no-repeat,var(--page)!important}
+@media (orientation:portrait){:root:root[data-tab=navGames].navon.navon:not([data-game=classic]) :is(.menubox,.screen:not(.homescr)){background:linear-gradient(180deg,color-mix(in srgb,var(--page) 93%,transparent) 0,color-mix(in srgb,var(--page) 84%,transparent) 55%,color-mix(in srgb,var(--page) 40%,transparent) 100%),var(--int) 50% 100%/cover no-repeat,var(--page)!important}}
+}
+:root:root[data-tab=navSet].navon .menu #menuSettings .setgrid .mitem{background-color:rgba(14,8,44,.62)}
+/* ---- the sixth blind review (8.1): the volume is filled up to its handle ---- */
+:root:root .menu input[type=range]{--v:1}:root:root .menu input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#35c06d,#35c06d) 0 0/calc(13px + (100% - 26px)*var(--v)) 100% no-repeat,var(--deck)}:root:root .menu input[type=range]::-moz-range-track{background:linear-gradient(90deg,#35c06d,#35c06d) 0 0/calc(13px + (100% - 26px)*var(--v)) 100% no-repeat,var(--deck)}
+/* ---- the Builder's front page (the sixth blind review: "the weakest screen": tabs of 14 px, a name box of 27, cards that filled a sixth of the page) ---- */
+:root:root .screen .bktabs.bfolders{display:flex;flex-wrap:wrap;gap:4px clamp(4px,.9vw,14px);margin:0}:root:root .screen .bktabs.bfolders .bktab.bktab{min-height:48px;padding:2px clamp(10px,1.2vw,20px) 6px}:root:root .screen .bktabs.bfolders .bktab.bktab b{font-size:clamp(17px,1.42vw,24px);white-space:nowrap}
+:root:root .bcount{display:inline-block;min-width:22px;margin-left:3px;padding:0 5px 2px;background:rgba(12,6,34,.42);color:var(--gof);font-style:normal;text-align:center;font-size:.86em}:root:root .bktab.on .bcount{background:var(--ink2);color:var(--cream)}
+:root:root .screen .buildgrid.buildgrid.buildgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr));gap:clamp(8px,1.1vw,18px);padding:0;margin:0;list-style:none}
+:root:root .screen .buildgrid.buildgrid>.bcard.bcard,:root:root .screen .buildgrid>.bcopyc{display:grid;grid-template-columns:clamp(112px,30%,220px) minmax(0,1fr);align-content:center;align-items:center;gap:6px 14px;padding:clamp(8px,1vw,16px);border:0;background:rgba(12,6,34,.52);box-shadow:none}
+:root:root .screen .buildgrid>.bcard.last.last{box-shadow:inset 0 0 0 3px var(--gof)}:root:root .screen .buildgrid .bcard canvas{grid-row:1/3;border-radius:0;box-shadow:var(--edge4)}
+:root:root .screen .bcard .bname.bname{height:44px;padding:2px 12px 4px;border:0;border-radius:0;background:rgba(6,3,20,.62);box-shadow:inset 0 3px 0 rgba(0,0,0,.4);color:#fff;font:600 clamp(18px,1.5vw,22px)/1.2 var(--display)}:root:root .screen .bcard>.tiny{margin:0;font-size:clamp(14px,1.1vw,17px);color:#e9e4ff}
+:root:root .screen .bcard .bcardbtns.bcardbtns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}:root:root .screen .bcard .bcardbtns .btn.btn{min-height:46px;margin:0;padding:4px 14px 8px;font-size:clamp(16px,1.25vw,19px)}
+:root:root .screen .buildgrid>.bcopyc{display:flex;flex-wrap:wrap;gap:8px 10px;align-content:center}:root:root .screen .bcopyc>b{flex:1 1 100%;font:700 clamp(17px,1.4vw,22px)/1.2 var(--display);color:#fff}:root:root .screen .bcopyc select{flex:1 1 200px;min-width:0;min-height:46px;padding:4px 12px;border:0;border-radius:0;background:rgba(6,3,20,.62);color:#fff;font:600 17px/1.2 var(--read)}:root:root .screen .bcopyc .btn.btn{min-height:46px;margin:0;font-size:clamp(16px,1.25vw,19px);white-space:nowrap}
+:root:root .screen .bnewt{align-items:center;gap:8px}:root:root .screen .bnewt>b{font-size:clamp(17px,1.4vw,22px)}:root:root .screen .bnewt .btn.btn{font-size:clamp(16px,1.3vw,20px);min-height:48px;padding-inline:clamp(10px,1.3vw,22px)}
+:root:root .screen .bnew.bcopy>b{font-size:clamp(17px,1.4vw,22px)}:root:root .screen .bnew.bcopy :is(select,.btn.btn){min-height:46px;font-size:clamp(16px,1.25vw,19px)}
+@media (orientation:landscape) and (max-height:500px){:root:root .screen .bktabs.bfolders{flex-wrap:nowrap;gap:3px}:root:root .screen .bktabs.bfolders .bktab.bktab{min-height:42px;padding:0 clamp(4px,1vw,12px) 4px}:root:root .screen .bktabs.bfolders .bktab.bktab b{font-size:clamp(15px,2.13vw,19px)}:root:root .screen .bcount{min-width:18px;padding:0 3px 1px;margin-left:1px}
+:root:root .screen .buildgrid.buildgrid.buildgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}:root:root .screen .buildgrid.buildgrid>.bcard.bcard,:root:root .screen .buildgrid>.bcopyc{padding:7px;gap:3px 8px}:root:root .screen .buildgrid.buildgrid>.bcard.bcard{grid-template-columns:96px minmax(0,1fr)}
+:root:root .screen .bcard .bname.bname{height:40px;font-size:17px;padding-inline:9px}:root:root .screen .bcard>.tiny{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:root:root .screen .bcard .bcardbtns.bcardbtns{flex-wrap:nowrap;gap:3px}:root:root .screen .bcard .bcardbtns .btn.btn{flex:1 1 auto;min-height:42px;padding:2px 2px 6px;font-size:clamp(13px,1.84vw,16px)}
+:root:root .screen .bcopyc>b{font-size:17px}:root:root .screen .bcopyc select{min-height:42px;flex:1 1 100%}:root:root .screen .bcopyc .btn.btn{flex:1 1 0;min-height:42px;padding:2px 6px 6px;font-size:16px}:root:root .screen .bnewt .btn.btn{min-height:42px;font-size:16px}:root:root .screen .bnew:not(.bnewt) [data-new][data-new]{min-height:72px;gap:5px;padding:6px 12px 9px}:root:root .screen .bempty.bempty{padding-block:3px;margin:0}:root:root .screen .bnew.bcopy :is(select,.btn.btn){min-height:42px}}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen .bktabs.bfolders{gap:3px 2px}:root:root .screen .bktabs.bfolders .bktab.bktab{min-height:42px;padding:0 clamp(3px,1.5vw,10px) 4px;flex:0 1 auto}:root:root .screen .bktabs.bfolders .bktab.bktab b{font-size:clamp(13.5px,4.1vw,18px)}:root:root .screen .bcount{min-width:16px;padding:0 3px 1px;margin-left:0}:root:root .screen .bnewt[class] .btn.btn{padding-inline:3px;font-size:clamp(13px,3.75vw,16.5px)}
+:root:root .screen .buildgrid.buildgrid>.bcard.bcard{grid-template-columns:88px minmax(0,1fr);gap:4px 9px;padding:8px}:root:root .screen .bcard .bname.bname{height:42px;font-size:17px;padding-inline:9px}:root:root .screen .bcard>.tiny{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:root:root .screen .bcard .bcardbtns.bcardbtns{flex-wrap:nowrap;gap:3px}:root:root .screen .bcard .bcardbtns .btn.btn{flex:1 1 auto;min-height:44px;padding:2px 0 6px;font-size:clamp(12.5px,3.65vw,15.5px)}
+:root:root .screen .buildgrid>.bcopyc{padding:8px;gap:6px}:root:root .screen .bcopyc select{flex:1 1 100%;min-height:44px}:root:root .screen .bcopyc .btn.btn{flex:1 1 0;min-height:44px;padding-inline:6px}}
+@media (orientation:landscape) and (max-width:760px){:root:root .screen .bcard .bcardbtns .btn :is(img,svg,canvas,.uiimg,.ep){display:none}:root:root .screen .kkbtn.kkbtn span{display:inline!important;font-size:0}:root:root .screen .kkbtn.kkbtn span::after{content:'Keep';font-size:16px}}
+@supports (color:color-mix(in srgb,red 50%,blue)){@media (orientation:portrait){:root:root[data-tab=navGames][data-game=build].navon.navon .screen:not(.homescr):not(:has(.sheets)){background:linear-gradient(180deg,color-mix(in srgb,var(--page) 93%,transparent) 0,color-mix(in srgb,var(--page) 86%,transparent) 60%,var(--page) 82%),var(--int) 50% 100%/cover no-repeat,var(--page)!important}}}
+/* the map's own top line: his candles, what he saves for and MENU are three plates of one kind */
+html.mapfill:not(.mapbare):not(.mapowncount) .hud.hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) #cnt.stat,html.mapfill .hud.hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) .stat.nextup.nextup:not([hidden]){background:rgba(28,20,80,.92);box-shadow:0 0 0 3px #120a24,inset 0 2px 0 #4a3fb8,inset 0 -4px 0 #120d3a}
+html.mapfill .hud.hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) .hud-r{gap:clamp(10px,1.2vw,16px)}
+@media (orientation:portrait) and (max-width:640px) and (max-height:700px){:root:root .screen .sheets .pickside .btn.btn,:root:root .screen .sheets .lineup .btn.btn:not(.place){min-height:50px}}
+@media (orientation:portrait) and (max-width:640px) and (min-height:760px) and (max-height:810px){:root:root .screen .sheets .brawlpick:has(.side) .pickgrid .pickbtn{height:73px!important}:root:root .screen .sheets .brawlpick:has(.side) .pickgrid .pickbtn img{height:42px!important}}
+@supports (color:color-mix(in srgb,red 50%,blue)){@media (orientation:landscape){:root:root[data-tab=navGames].navon.navon .screen:not(.homescr):has(.sheets){background:linear-gradient(90deg,color-mix(in srgb,var(--page) 93%,transparent) 0,color-mix(in srgb,var(--page) 86%,transparent) 50%,color-mix(in srgb,var(--page) 62%,transparent) 100%),var(--inw) 100% 100%/cover no-repeat,var(--page)!important}}}
+/* the shop on a phone held sideways: the cards reach the right edge, so Kinan in his tall hat (a hand and a shoe looked out from behind the last one) steps back into the dark */
+@supports (color:color-mix(in srgb,red 50%,blue)){@media (orientation:landscape) and (max-height:500px){:root:root[data-tab=navShop].navon.navon .screen:not(.homescr){background:linear-gradient(90deg,color-mix(in srgb,var(--page) 93%,transparent) 0,color-mix(in srgb,var(--page) 90%,transparent) 48%,color-mix(in srgb,var(--page) 82%,transparent) 100%),var(--inw) 100% 100%/cover no-repeat,var(--page)!important}}}
+:root:root[data-tab=navSet].navon .menu #menuSettings .setgrid .arow{background-color:rgba(14,8,44,.62)}:root:root[data-tab=navSet].navon .menu #menuSettings #creditsLine{padding:10px 14px 12px;background:rgba(14,8,44,.62);box-sizing:border-box;font-size:max(1em,15px)}
+/* the Builder's film shelf and "Keep my things" in the same hand: dark panes, square corners, sentences in the reading letters */
+:root:root .screen .kkbox.kkbox{border:0;border-radius:0;padding:clamp(12px,1.5vw,24px);background:rgba(12,6,34,.52);text-align:left}:root:root .screen .kkbox :is(h2,h3){margin:0 0 8px;font:700 clamp(20px,1.9vw,28px)/1.15 var(--display)}:root:root .screen .kkbox p{font:500 clamp(15.5px,1.25vw,20px)/1.4 var(--read);color:#f4f0ff}:root:root .screen .kkbox p.tiny{font-size:clamp(14.5px,1.1vw,17px);color:#ddd6f6}:root:root .screen .kkbox .btnrow{justify-content:flex-start;gap:8px;margin:12px 0 0}:root:root .screen .kkbox .btn.btn{min-height:48px;margin:0;font-size:clamp(16px,1.3vw,20px)}
+:root:root .screen .fmcard.fmcard{border:0;border-radius:0;background:rgba(12,6,34,.52)}:root:root .screen .fmcard>b{font:700 clamp(17px,1.35vw,21px)/1.2 var(--display);color:#fff}:root:root .screen .fmcard small{font:500 clamp(14px,1.1vw,17px)/1.35 var(--read);color:#e4ddfb}:root:root .screen .fmtabs .tiny{color:#e4ddfb;font:600 14px/1.2 var(--read);margin:0 0 0 auto}:root:root .screen .fmtabs .btn.go{background:var(--cream);color:var(--ink2);text-shadow:none}
+@media (min-width:900px) and (min-height:560px){:root:root .screen .fmtabs{gap:5px;margin:2px 0 12px}:root:root .screen .fmtabs .btn.btn{min-height:46px;margin:0;font-size:clamp(16px,1.2vw,19px);padding-inline:clamp(10px,1.1vw,18px)}:root:root .screen .fmgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1vw,16px)}:root:root .screen .fmcard.fmcard{padding:clamp(12px,1.2vw,20px);gap:8px}:root:root .screen .fmbtns .btn.btn{min-height:46px;margin:0;font-size:clamp(16px,1.2vw,19px)}}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen .fmtabs .tiny{flex:1 1 100%;text-align:right}}
+@media (max-height:500px) and (min-width:560px){:root:root .screen .fmcard small{font-size:13px;line-height:1.2}:root:root .screen .fmcard>b{font-size:16px}}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen .fmcard small{font-size:13.5px;line-height:1.25}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:700px){:root:root .screen .fmtabs .tiny{display:none}}
+/* "Move my save": one dark pane, the square picture at the left, everything about it beside it (under it on a phone held upright); on a phone held sideways its Back and its name are there again */
+:root:root.navon.navtab .menu #menuMove .mhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;min-height:0;padding-right:0}:root:root.navon.navtab .menu #menuMove .mhead>.mtitle{grid-column:2;grid-row:1;justify-self:start;margin:0}:root:root .menu #menuMove{justify-content:flex-start;gap:12px}
+:root:root .menu #menuMove>:is(#moveOut,#moveIn):not([hidden]){margin:0;padding:clamp(12px,1.5vw,24px);max-width:min(900px,100%);width:100%;box-sizing:border-box;background:rgba(12,6,34,.56);align-self:flex-start}
+:root:root .menu #menuMove #moveOut:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:12px clamp(14px,1.8vw,28px);align-items:start}:root:root .menu #menuMove .movebox{display:contents}:root:root .menu #menuMove .moveqr{grid-column:1;grid-row:1/4;margin:0;width:clamp(190px,17vw,300px);height:auto;aspect-ratio:1}
+:root:root .menu #menuMove .movetip{margin:0;max-width:none;text-align:left;font:500 clamp(15px,1.25vw,20px)/1.4 var(--read);color:#f4f0ff}:root:root .menu #menuMove .movecode{margin:0;width:100%;max-width:none;box-sizing:border-box;border:0;border-radius:0;background:rgba(6,3,20,.7);box-shadow:var(--edge4);padding:10px 12px}:root:root .menu #menuMove .btnrow{justify-content:flex-start;margin:0;gap:8px}:root:root .menu #menuMove .btnrow .btn.btn{min-height:46px;margin:0}
+:root:root .menu #menuMove #moveIn:not([hidden]){display:grid;gap:12px}:root:root .menu #menuMove .movemsg{margin:0;text-align:left}
+@media (max-height:500px) and (orientation:landscape){:root:root .menu #menuMove{gap:6px}:root:root .menu #menuMove>:is(#moveOut,#moveIn):not([hidden]){padding:10px 12px;max-width:640px}:root:root .menu #menuMove #moveOut:not([hidden]){gap:8px 14px}:root:root .menu #menuMove .movecode{padding:6px 9px;height:74px}:root:root .menu #menuMove .moveqr{width:clamp(150px,52vh,204px)}:root:root .menu #menuMove .btnrow{flex-wrap:nowrap}:root:root .menu #menuMove .btnrow .btn.btn{padding-inline:10px;font-size:15.5px;min-height:44px;white-space:nowrap}}
+@media (orientation:portrait) and (max-width:640px){:root:root .menu #menuMove #moveOut:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-rows:none}:root:root .menu #menuMove .moveqr{grid-row:auto;justify-self:center;width:min(210px,56vw)}:root:root .menu #menuMove .btnrow{flex-direction:column;align-items:stretch}}
+:root:root .menu #menuMove .movemsg:not(:empty){font:600 clamp(15px,1.2vw,19px)/1.35 var(--read)}:root:root .menu #menuMove .movemsg.bad{color:#ffb9a8}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px){:root:root .menu #menuMove #moveOut:not([hidden]){gap:8px;padding:10px 12px}:root:root .menu #menuMove .moveqr{width:min(150px,42vw)}:root:root .menu #menuMove .movetip{font-size:14px;line-height:1.3}:root:root .menu #menuMove #moveCode{height:62px;min-height:0;padding:6px 9px;font-size:11px}:root:root .menu #menuMove .btnrow{gap:5px}:root:root .menu #menuMove .btnrow .btn.btn{min-height:44px}}
+/* on or off is a switch everywhere: the rules of Kart and Brawl show the same one as Settings (a choice between things stays a row of keys) */
+:root:root .screen.screen .opt :is(#itemsBtn,#kAssist,#kGas,#kTilt,[data-mirror]).btn,:root:root .screen.screen .opt :is(#itemsBtn,#kAssist,#kGas,#kTilt,[data-mirror]){display:inline-flex;align-items:center;gap:9px;background:none!important;box-shadow:none!important;color:#fff!important;text-shadow:none;padding:4px 2px 4px 10px!important;transform:none!important}
+:root:root .screen.screen .opt :is(#itemsBtn,#kAssist,#kGas,#kTilt,[data-mirror])::after{content:'';flex:none;position:static;inset:auto;width:52px;height:28px;margin:0 var(--p);border:0;border-radius:0;opacity:1;transform:none;box-shadow:var(--edge4);background:linear-gradient(#fff,#fff) 4px 4px/20px 20px no-repeat,#4b4774}
+:root:root .screen.screen .opt :is(#itemsBtn.go,#kAssist.on,#kGas.on,#kTilt.on,[data-mirror].on)::after{background:linear-gradient(#fff,#fff) 28px 4px/20px 20px no-repeat,#35c06d}
+:root:root .screen.screen .opt :is(#itemsBtn,#kAssist,#kGas,#kTilt,[data-mirror]):is(:hover,:focus-visible){background:rgba(255,255,255,.1)!important}:root:root .screen.screen .opt :is(#itemsBtn,#kAssist,#kGas,#kTilt,[data-mirror]):focus-visible{outline:3px solid var(--gof);outline-offset:0}
+@media (orientation:landscape) and (max-width:760px){:root:root .screen.screen .opt :is(#kAssist,#kGas,#kTilt){gap:5px;padding-left:4px!important}:root:root .screen.screen .opt :is(#kAssist,#kGas,#kTilt) :is(img,svg,canvas,.uiimg,.ep){display:none}:root:root .screen.screen .opt :is(#kAssist,#kGas,#kTilt)::after{width:44px;margin:0 2px}:root:root .screen.screen .opt :is(#kAssist.on,#kGas.on,#kTilt.on)::after{background-position:20px 4px,0 0}}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen.screen .opt :is(#kAssist,#kGas,#kTilt){flex:1 1 100%;min-height:41px;margin:0;padding:2px 2px 2px 0!important;justify-content:flex-start}:root:root .screen.screen .opt :is(#itemsBtn,#kAssist,#kGas,#kTilt,[data-mirror])::after{margin-left:auto}
+:root:root .screen.screen .opt:has(>:is(#itemsBtn,[data-mirror])){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}:root:root .screen.screen .opt:has(>:is(#itemsBtn,[data-mirror]))>b{flex:0 1 auto;width:auto}:root:root .screen.screen .opt>:is(#itemsBtn,[data-mirror]){flex:0 0 auto;min-height:42px;margin:0}:root:root .screen.screen .opt:has(>#itemsBtn)>span{flex:1 1 100%}}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen.screen .opt:has(>:is(#itemsBtn,[data-mirror]))>b{min-width:0!important}}
+@media (orientation:landscape) and (max-width:760px){:root:root .screen.screen .opt:has(>#kAssist){flex-wrap:nowrap}:root:root .screen.screen .opt:has(>#kAssist)>b{flex:1 1 40px;min-width:0}:root:root .screen.screen .opt :is(#kAssist,#kGas,#kTilt){white-space:nowrap;margin-inline:2px}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:700px){:root:root .screen.screen .opt :is(#kAssist,#kGas,#kTilt){min-height:38px}:root:root .screen.screen .opt>:is(#itemsBtn,[data-mirror]){min-height:40px}:root:root .screen.screen #kRules .opt{padding-block:0 6px}}
+/* the prize hats on a phone held upright: the sentence on one line, on the smallest phones the five shelves in two rows, so every hat is on one page */
+@media (orientation:portrait) and (max-width:640px){:root:root .screen .shoptabs~section .eyebrow.eyebrow,:root:root .screen .shoptabs~.eyebrow.eyebrow{font:600 min(16px,4.2vw)/1.3 var(--read)!important;letter-spacing:0;white-space:nowrap;margin-block:2px 8px}}
+@media (orientation:portrait) and (max-width:350px){:root:root .screen.screen .shoptabs.shoptabs{gap:0 2px}:root:root .screen.screen .shoptabs.shoptabs button{padding-inline:8px;font-size:15.5px}}
+/* the Builder on a phone held sideways: "Keep" with its number, so the arrows of a long list have their own room */
+@media (orientation:landscape) and (max-height:500px){:root:root .screen .kkbtn.kkbtn span{display:inline!important;font-size:0}:root:root .screen .kkbtn.kkbtn span::after{content:'Keep';font-size:16px}}
+@media (orientation:landscape) and (max-height:500px){:root:root .screen .kkbtn.kkbtn{margin-right:14px}}
 /* ==== HOME CSS END ==== */
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
 </style>
 </head>
 <body>
@@ -2492,8 +2609,8 @@ html.sideways:root:root .stage.buildmode .btools:not(.teach) .brow:first-child,h
         <button class="mitem" id="partyBtn" type="button">All games</button>
         <button class="mitem" id="howBtn" type="button">How to play</button>
         <button class="mitem" id="introBtn" type="button">Watch the intro</button>
-        <button class="mitem" id="endingBtn" type="button" hidden>Watch the ending</button>
-        <button class="mitem" id="finaleBtn" type="button" hidden>Watch the finale</button>
+        <button class="mitem" id="endingBtn" type="button" hidden>Ending of World 11</button>
+        <button class="mitem" id="finaleBtn" type="button" hidden>Ending of World 15</button>
         <button class="mitem" id="galleryBtn" type="button" hidden>Memory gallery</button>
         <button class="mitem" id="titleBtnP" type="button">All games</button>
       </div>
@@ -12583,7 +12700,8 @@ function saveAudioPrefs() {
   applyAudioPrefs();
   save();
 }
-['volMusic', 'volSfx', 'volVo'].forEach((id) => $('#' + id).addEventListener('input', saveAudioPrefs));
+const volFill = () => ['volMusic', 'volSfx', 'volVo'].forEach((id) => { const q = $('#' + id); q.style.setProperty('--v', q.value / 100); });
+['volMusic', 'volSfx', 'volVo'].forEach((id) => $('#' + id).addEventListener('input', () => { saveAudioPrefs(); volFill(); }));
 $('#volNarr').addEventListener('change', saveAudioPrefs);
 $('#volCaps').addEventListener('change', saveAudioPrefs);
 /* fixes run 2 (Shad: "the ability to turn on and off the subtitles... or the voices"): two switches on the Settings page,
@@ -12932,12 +13050,13 @@ function uiNav(dx, dy) {
   if (!at) to = all.find((b) => b.classList.contains('go')) || all.find((b) => b.classList.contains('here')) || all[0];
   else if (root === el.screen && homeStep(at, dx, dy)) to = homeStep(at, dx, dy);
   else {
-    const a = at.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let best = 1e9;
+    /* up and down: a row of choices is one thing, as wide as its row, and he comes in on the one that is chosen (blind review, 2026-12-28: ▼ jumped over "How tough?", whose buttons stand far to the right) */
+    const row = (b) => dy && b.closest('.toughrow,.lookrow,.settabs,.shoptabs,.ptabs'), box = (b) => (row(b) || b).getBoundingClientRect(), a = box(at), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let best = 1e9;
     for (const b of all) {
-      if (b === at) continue; const r = b.getBoundingClientRect();
+      if (b === at || row(b) && row(b) === row(at)) continue; const r = box(b);
       const far = dx ? (dx > 0 ? r.left - a.right : a.left - r.right) : (dy > 0 ? r.top - a.bottom : a.top - r.bottom); if (far < -8) continue;
       const side = dx ? Math.max(0, r.top - ay, ay - r.bottom) + Math.abs(r.top + r.height / 2 - ay) * 0.05 : Math.max(0, r.left - ax, ax - r.right) + Math.abs(r.left + r.width / 2 - ax) * 0.05;
-      const m = Math.max(0, far) + side * 3; if (m < best) { best = m; to = b; }
+      const m = Math.max(0, far) + side * 3 + (row(b) && !b.matches('.on') ? 0.5 : 0); if (m < best) { best = m; to = b; }
     }
   }
   if (to && dy && to.closest('.navin') && at && !at.closest('.navin')) to = $('#navBar button.on') || to;   /* up into the bar: the page he is on, not whichever is nearest */
@@ -12948,7 +13067,6 @@ function uiArrow(e) {
   const dx = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, dy = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
   if ((!dx && !dy) || e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target, tag = (t && t.tagName) || ''; if (tag === 'TEXTAREA' || (tag === 'INPUT' && (t.type === 'text' || (t.type === 'range' && dx)))) return;
-  if (dx && t.closest && t.closest('.toughrow')) return;   /* its own ◀ ▶ (toughPaint) */
   if (uiNav(dx, dy)) e.preventDefault();
 }
 window.addEventListener('keydown', (e) => {   /* Enter with nothing lit is the yellow button: PLAY, RACE!, FIGHT!; Enter held down is one press, not many (it bought on its own) */
@@ -13044,7 +13162,7 @@ function settingsRefresh() {
   const v = progress.vol || { music: 100, sfx: 100, vo: 100 };
   $('#volMusic').value = v.music == null ? 100 : v.music;
   $('#volSfx').value = v.sfx == null ? 100 : v.sfx;
-  $('#volVo').value = v.vo == null ? 100 : v.vo;
+  $('#volVo').value = v.vo == null ? 100 : v.vo; volFill();
   $('#volNarr').checked = progress.deviceVoice === true;
   $('#volCaps').checked = progress.captions !== false;
   applySubsVoices();
@@ -13086,13 +13204,15 @@ function jumpWorlds() {
     return { w, all, stops: all.filter((o) => o.s.state !== 'locked') };
   }).filter((o) => o.stops.length);
 }
-function jumpCode(o) { return jumpNye() ? levelTag(o.s.id) : jumpXmas() ? (isXBonus(o.s.id) ? (o.s.hide ? 'Secret' : 'Bonus') : 'Level ' + ((Number(o.s.id.slice(5)) - 1) % 6 + 1)) : o.k === 'boss' ? 'CASTLE' : o.k === 'fort' ? 'FORT' : o.k === 'secret' ? 'SECRET' : String(o.s.id || ''); }
+function jumpCode(o) { return jumpNye() ? levelTag(o.s.id) : jumpXmas() ? (isXBonus(o.s.id) ? (o.s.hide ? 'Secret' : 'Bonus') : 'Level ' + ((Number(o.s.id.slice(5)) - 1) % 6 + 1)) : o.k === 'boss' ? 'Castle' : o.k === 'fort' ? 'Fort' : o.k === 'secret' ? 'Secret' : String(o.s.id || ''); }
 const jumpCodeX = (o) => (isXBonus(o.s.id) ? (o.s.hide ? 'the secret level' : 'the bonus level') : 'level ' + ((Number(o.s.id.slice(5)) - 1) % 6 + 1));
 function jumpName(o) {
   const n = String(o.s.name || '').split('  -  ')[0].replace(/^(\d+-\d+|FORT|CASTLE|SECRET)\s+/, '').trim();
-  return o.k === 'level' && o.s.id === '1-1' && /^kinan vs/i.test(n) ? 'HOME' : n;   /* 1-1's stop is named after the game */
+  return o.k === 'level' && o.s.id === '1-1' && /^kinan vs/i.test(n) ? 'Home' : niceName(n);   /* 1-1's stop is named after the game */
 }
-function jumpWorldName(w) { return String(w.hud || '').replace(/^WORLD \d+\s*-\s*/, ''); }
+function jumpWorldName(w) { return niceName(String(w.hud || '').replace(/^WORLD \d+\s*-\s*/, '')); }
+/* the map's names are written in capitals; the menus say them like names (as the map's own signs do) */
+const niceName = (s) => { let first = true; return String(s).toLowerCase().replace(/[^\s\-/(]+/g, (w) => { const f = first; first = /^\d+$/.test(w); return /^(tv|bc|3d|ufo|cn|usa|dj|bbq|ii|iii|iv|nyc)$/.test(w) ? w.toUpperCase() : !f && /^(of|the|is|in|and|on|to|for|a|at|by|vs\.|from|with)$/.test(w) ? w : w.replace(/[a-z\u00e0-\u00ff]/, (c) => c.toUpperCase()); }); };
 function jumpRefresh() {
   const box = $('#jumpBody');
   if (!window.KINAN || !window.KINAN.W || !(window.KinanLevels && window.KinanLevels.ready)) box.innerHTML = '<p class="tiny jtip">Loading the map…</p>';
@@ -13115,7 +13235,7 @@ function jumpDraw() {
       }).join('') + '</div>';
   } else {
     $('#jumpTitle').textContent = jumpNye() ? "Past Mom's Bedtime" : (jumpXmas() ? 'Christmas ' : 'World ') + pick.w.n + ' · ' + jumpWorldName(pick.w);
-    box.innerHTML = '<div class="mgrid jgrid jlevels' + (pick.stops.length < 9 ? ' few' : '') + '">' + pick.stops.map((o) => {
+    box.innerHTML = (!jumpNye() ? '<i class="jview jban" aria-hidden="true">' + worldPic(pick.w.n, jumpXmas()) + '</i>' : '') + '<div class="mgrid jgrid jlevels' + (pick.stops.length < 9 ? ' few' : '') + '">' + pick.stops.map((o) => {
       const beat = o.s.state === 'beaten', isHere = here.w === pick.w.n && here.at === o.i;
       return '<button class="mitem jlevel k-' + o.k + ' ' + (beat ? 'beat' : 'open') + (isHere ? ' here' : '') + '" type="button" data-w="' + pick.w.n + '" data-at="' + o.i + '">' +
         '<b>' + escAttr(jumpCode(o)) + '</b><span>' + escAttr(jumpName(o)) + '</span><small>' + (beat ? '✓ beaten' : '★ next up') + (isHere ? ' · 📍 here' : '') + '</small></button>';
@@ -13451,7 +13571,6 @@ window.addEventListener('keydown', (e) => {
     if (back) { back.click(); if (menuPage === 'main' && !menuEl.hidden && from) $(from).focus({ preventScroll: true }); } else { SFX.click(); menuClose(); } return;
   }
   if (e.target && e.target.tagName === 'INPUT') return;   /* a volume slider's own arrows */
-  if (e.target && e.target.closest && e.target.closest('.toughrow') && (k === 'ArrowLeft' || k === 'ArrowRight')) return;   /* How tough?: its own ◀ ▶ */
   uiArrow(e);
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Enter', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyX', 'KeyZ', 'KeyJ', 'KeyC', 'KeyV', 'KeyE', 'ShiftLeft', 'ShiftRight'].indexOf(k) >= 0) e.stopImmediatePropagation();
 }, true);
@@ -45570,13 +45689,16 @@ function hatPic(id, open) {
   if (!open) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#0d1030'; x.fillRect(0, 0, 24, 34); }
   return imgOf(c, 3);
 }
-let shopConfirm = null, shopMsg = '';
+let shopConfirm = null, shopMsg = '', shopConfirmT = 0;
+/* "Tap again: buy" is a question, not a trap (blind review, 2026-12-28: it still stood there after he had left and come back): four seconds, then the price is back */
+const shopAsk = (id) => { shopConfirm = id; clearTimeout(shopConfirmT); shopConfirmT = setTimeout(() => { if (shopConfirm !== id) return; shopConfirm = null; const c = $('.shopcard[data-item="' + id + '"] small', el.screen); if (c) c.innerHTML = SHOP_BY_ID[id].price + ' <i class="candle-ico"></i>'; }, 4000); };
+const shopWord = () => (touchFirst() ? 'Tap' : 'Press') + ' again: buy for ';
 function shopScreen(from) {
   Music.play('title');
   const cats = [['outfit', "Kinan's outfits"], ['hat', 'Hats'], ['trail', 'Sparkle trails (when he runs and jumps)'], ['costume', 'Family Brawl costumes']];
   const card = (it) => {
     const own = ownsItem(it.id), on = own && isEquipped(it);
-    const label = on ? 'Wearing ✓' : (own ? 'Tap to wear' : (shopConfirm === it.id ? 'Tap again: buy for ' + it.price + ' <i class="candle-ico"></i>' : it.price + ' <i class="candle-ico"></i>'));
+    const label = on ? 'Wearing ✓' : (own ? 'Wear it' : (shopConfirm === it.id ? shopWord() + it.price + ' <i class="candle-ico"></i>' : it.price + ' <i class="candle-ico"></i>'));
     return '<button type="button" class="shopcard' + (on ? ' on' : '') + (own ? ' own' : '') + '" data-item="' + it.id + '">' + shopPreview(it) + '<b>' + it.name + '</b><small>' + label + '</small></button>';
   };
   showScreen(caneShop(
@@ -45600,7 +45722,7 @@ function shopTap(id, from) {
   const pg = screenPage();
   if (ownsItem(id)) { equip(it, !isEquipped(it)); shopConfirm = null; save(); SFX.save(); }
   else if ((progress.wallet || 0) < it.price) { shopConfirm = null; SFX.click(); shopMsg = 'Need <b>' + (it.price - (progress.wallet || 0)) + '</b> more candles for “' + it.name + '”.'; }
-  else if (shopConfirm !== id) { shopConfirm = id; SFX.click(); }
+  else if (shopConfirm !== id) { shopAsk(id); SFX.click(); }
   else { progress.wallet -= it.price; progress.owned.push(id); shopConfirm = null; equip(it, true); const kept = save(true); SFX.power(); shopMsg = '🛍️ <b>' + it.name + '</b> is yours!' + (kept ? '' : ' This device is out of room, so it will be gone next time.'); }
   const msg = shopMsg; shopMsg = '';   /* (said once: it also pushed the whole page down) */
   if (from === 'backpack') backpackScreen('backpack'); else shopScreen(from);
@@ -46004,7 +46126,7 @@ function homeGames() {
       play: ['xmasGo', xmasDone() ? 'Continue' : 'Play', go(xmasScreen)], more: [...(xmasOpen() ? [['homeBook', 'Christmas book', 'book', go(() => menuShow(true, 'book'))]] : []), tough, ['xmHow', 'How to play', 'how', page('#howBtn')]] },
     { id: 'kart', card: 'titleKart', name: 'Family Kart', word: 'Kart', line: "Race the family's real rides", right: cupShelf(),
       play: ['kRace', 'Race', go(kartPickScreen)], more: [['kOnline', 'Race online', 'globe', go(kartOnlineScreen)], ...(lapStory() ? [['kLap', 'The Last Lap', 'story', go(() => lapThen((M) => M.enter()))]] : []), ['kHow', 'How to play', 'how', go(() => gameHow('kHowBack', 'Family Kart', KART_HOW(), kartMenu))]] },
-    { id: 'brawl', card: 'titleBrawl', name: 'Family Brawl', word: 'Brawl', line: 'Bonk the family off the stage',
+    { id: 'brawl', card: 'titleBrawl', name: 'Family Brawl', word: 'Brawl', line: 'Bonk the family off the stage' + (two ? ' · 1 or 2 players' : ''),
       play: ['smCpu', 'Fight', go(() => smashPickScreen('cpu'))], more: [...(two ? [['smLocal', '2 players', 'glove', go(() => smashPickScreen('local'))]] : []), ['smOnline', 'Fight online', 'globe', go(smashOnlineScreen)], ['smPrac', 'Practice', 'spark', go(() => { picksLoad(); practiceStart(smashPicks.p1); })], ['smHow', 'How to play', 'how', go(() => gameHow('smHowBack', 'Family Brawl', BRAWL_HOW, smashMenu))]] },
     { id: 'build', card: 'titleBuild', name: 'World Builder', word: 'Builder', line: 'Make your own levels' + (made ? ' · ' + made + ' so far' : ''), play: ['buildGo', 'Build', go(builderMenu)], more: [] }
   ];
@@ -46024,7 +46146,7 @@ function homeLogo(name) {
   const line = (a) => '<span>' + a.map((w) => (w === 'vs.' || w === 'The' ? '<i>' + w + '</i>' : escAttr(w))).join(' ') + '</span>'; return W.length < 2 ? line(W) : line(W.slice(0, cut)) + ' ' + line(W.slice(cut));
 }
 /* the name as a sign of blocks (home/<game>-logo.webp, built by tools/keyart); a friend's own name, or a picture that will not load: the drawn letters */
-const homePic = (G) => (G.shut ? 'shut' : G.id), homeInfo = (G) => { const art = G.id !== 'mom' || G.name === 'Kinan vs. Mom', line = '<p class="hline"' + (G.id === 'mom' ? ' id="saveNote"' : '') + '>' + escAttr(G.line.replace(/ · /g, '\u00a0· ')) + (G.right || '') + '</p>'; return '<div class="hname"><h1 class="htitle' + (G.id === 'mom' && roomDone() ? ' gold' : '') + (G.name.length > 14 ? ' long' : '') + (art ? ' art' : '') + '">' + (art ? '<img src="home/' + homePic(G) + '-logo.webp" alt="" draggable="false">' : '') + homeLogo(G.name) + '</h1>' +
+const homePic = (G) => (G.shut ? 'shut' : G.id), homeInfo = (G) => { const art = G.id !== 'mom' || G.name === 'Kinan vs. Mom', line = '<div class="hlines"><p class="hline"' + (G.id === 'mom' ? ' id="saveNote"' : '') + '>' + escAttr(G.line.replace(/ · /g, '\u00a0· ')) + (G.right || '') + '</p>' + (G.gift ? '<p class="hline hgift">' + G.gift + '</p>' : '') + '</div>'; return '<div class="hname"><h1 class="htitle' + (G.id === 'mom' && roomDone() ? ' gold' : '') + (G.name.length > 14 ? ' long' : '') + (art ? ' art' : '') + '">' + (art ? '<img src="home/' + homePic(G) + '-logo.webp" alt="" draggable="false">' : '') + homeLogo(G.name) + '</h1>' +
   '</div><div class="hdo"><div class="hacts"><button class="hplay go" id="' + G.play[0] + '" type="button">' + (G.play[3] ? uiImg(G.play[3]) : '<svg viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h2v1h2v1h1v2h-1v1h-2v1h-2v1h-2z"/></svg>') + '<span>' + G.play[1] + '</span></button>' +
   (G.more.length ? homeBtn('homeMore', 'More', '') : '') + '</div>' + line + '</div>'; };
 function homeScreen(want) {
@@ -46125,7 +46247,7 @@ function navPaint() {
   if (bar.hidden !== (!on || away)) bar.hidden = !on || away; if (root.classList.contains('navon') !== on) { root.classList.toggle('navon', on); if (!on) { $('#petStat').before($('#nextUp')); delete root.dataset.tab; } } if (away) { const t = { shop: 'navShop', room: 'navRoom', pets: 'navPets' }[curScreen]; if (t && root.dataset.tab !== t) root.dataset.tab = t; } if (!on || away) return;   /* (the sign of what he saves for stands beside the candles: here in the bar, on the map in the corner) */
   if (!bar.firstChild) {
     bar.innerHTML = '<div class="navin">' + NAV.map(([id, words, pic]) => '<button type="button" id="' + id + '">' + uiImg(pic) + '<span>' + words + '</span></button>').join('') + '</div><span class="navcan" id="navCan" title="Candles for the Shop"></span>';
-    NAV.forEach(([id, , , f]) => $('#' + id).addEventListener('click', () => { AudioSys.init(); SFX.click(); netLeave(); if (id !== 'navSet') menuShow(false); f(); navPaint(); }));
+    NAV.forEach(([id, , , f]) => $('#' + id).addEventListener('click', () => { AudioSys.init(); SFX.click(); netLeave(); el.toast.hidden = true; if (id !== 'navSet') menuShow(false); f(); navPaint(); }));
   }
   const set = !menuEl.hidden && ['settings', 'move'].includes(menuPage), at = set ? 'navSet' : curScreen === 'room' ? 'navRoom' : curScreen === 'shop' ? 'navShop' : curScreen === 'pets' ? 'navPets' : 'navGames';
   for (const b of bar.querySelectorAll('button')) { const q = b.id === at; if (b.classList.contains('on') !== q) { b.classList.toggle('on', q); if (q) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } }
@@ -46208,7 +46330,7 @@ function howToScreen(back, tab) {   /* back: where Back goes (the title by defau
       li(uiImg('shoe'), '<b>Hold ' + (touchFirst() ? '▶' : '→') + ' to run.</b> Kinan speeds up by himself: big gaps (4 and 5 tiles wide) need a run-up. ' + (touchFirst() ? '' : '<span class="keysonly">Hold SHIFT or X to walk. With Auto-run off, hold SHIFT to run. </span>') + '<button class="mitem mtoggle autorun" id="howAutoRun" type="button">Auto-run: ON</button>') +
       li(uiImg('spring'), '<b>Tap jump</b> for a hop. <b>Hold</b> it for a big jump.') +
       li(uiImg('star'), '<b>Jump on monsters</b> to bonk them. Bonk another one before you land: combo!') +
-      li(uiImg('belt'), '<b>KICK</b> (X) breaks wooden boards and makes small monsters dizzy. Never kick a boss: calm them down.') +
+      li(uiImg('belt'), '<b>KICK</b>' + (touchFirst() ? '' : ' (X)') + ' breaks wooden boards and makes small monsters dizzy. Never kick a boss: calm them down.') +
       li(uiImg('gift'), 'Hit <b>gift blocks</b> from below: candles, powers and hearts are inside.') +
       li(uiImg('flag'), '<b>No game over, ever.</b> Out of hearts? You are back at the last checkpoint flag. Stuck? <b>Glitchy</b> shows you the way.') + '</ul>',
     treasure: () => '<ul class="howto">' +
@@ -46297,7 +46419,7 @@ function bindPetLoadout(root, refresh) {
 /* THE BACKPACK — the one simple place for pets, hats and the Party Shop */
 let backpackFrom = 'title', shopCat = 'outfit';   /* shopCat: the shelf of the shop that is open */
 function backpackScreen(from) {
-  if (from !== 'backpack') backpackFrom = from;   /* a purchase redraws it as 'backpack': Done still goes back where it came from */
+  if (from !== 'backpack') { backpackFrom = from; shopConfirm = null; }   /* a purchase redraws it as 'backpack': Done still goes back where it came from */
   Music.play('title');
   const stars = hatCount();
   const hats = HATS.filter((h) => (!h.shop || ownsItem('hat:' + h.id)) && (!h.gift || (progress.xmas || {})[h.gift])).map((h) => {
@@ -46308,13 +46430,13 @@ function backpackScreen(from) {
   }).join('');
   const card = (it) => {
     const own = ownsItem(it.id), on = own && isEquipped(it);
-    const label = on ? 'Wearing ✓' : (own ? 'Tap to wear' : (shopConfirm === it.id ? 'Tap again: buy for ' + it.price + ' <i class="candle-ico"></i>' : it.price + ' <i class="candle-ico"></i>'));
+    const label = on ? 'Wearing ✓' : (own ? 'Wear it' : (shopConfirm === it.id ? shopWord() + it.price + ' <i class="candle-ico"></i>' : it.price + ' <i class="candle-ico"></i>'));
     const f = own ? 0 : Math.min(1, (progress.wallet || 0) / it.price);   /* a price in gold: he can pay it. Else a thin line that fills up */
     return '<button type="button" class="shopcard' + (on ? ' on' : '') + (own ? ' own' : f >= 1 ? ' can' : ' save') + '" data-item="' + it.id + '"' + (own || f >= 1 ? '' : ' style="--f:' + Math.round(f * 100) + '%"') + '>' + shopPreview(it) + '<b>' + it.name + '</b><small>' + label + '</small></button>';
   };
-  const cats = [['outfit', 'Outfits'], ['hat', 'Hats'], ['mine', progress.friendsUnlocked.length ? 'My hats, friends' : 'My hats'], ['trail', 'Sparkles'], ['costume', 'For the Brawl']]; if (!cats.some((c) => c[0] === shopCat)) shopCat = 'outfit';
+  const cats = [['outfit', 'Outfits'], ['hat', 'Hats'], ['mine', progress.friendsUnlocked.length ? 'Prize hats, friends' : 'Prize hats'], ['trail', 'Sparkles'], ['costume', 'For the Brawl']]; if (!cats.some((c) => c[0] === shopCat)) shopCat = 'outfit';
   const part = (id, html) => id === shopCat ? html : '<section class="shoppart" data-cat="' + id + '" hidden>' + html + '</section>';   /* (2026-12-28: one shelf at a time, with big pictures, like the tabs of How to play; it was two or three pages of small cards) */
-  const cards = (c) => { const l = SHOP.filter((it) => it.cat === c[0]); return part(c[0], '<div class="shopgrid" data-n="' + (l.length + (c[0] === 'outfit' ? 1 : 0)) + '">' + (c[0] === 'outfit' ? '<button type="button" class="shopcard own' + (!progress.outfit || progress.outfit === 'classic' ? ' on' : '') + '" data-plain="1">' + imgOf(kinanSprites('').kStand, 3) + '<b>Birthday red</b><small>' + (!progress.outfit || progress.outfit === 'classic' ? 'Wearing ✓' : 'Tap to wear') + '</small></button>' : '') + l.map(card).join('') + '</div>' ); };   /* shop:first */
+  const cards = (c) => { const l = SHOP.filter((it) => it.cat === c[0]); return part(c[0], '<div class="shopgrid" data-n="' + (l.length + (c[0] === 'outfit' ? 1 : 0)) + '">' + (c[0] === 'outfit' ? '<button type="button" class="shopcard own' + (!progress.outfit || progress.outfit === 'classic' ? ' on' : '') + '" data-plain="1">' + imgOf(kinanSprites('').kStand, 3) + '<b>Birthday red</b><small>' + (!progress.outfit || progress.outfit === 'classic' ? 'Wearing ✓' : 'Wear it') + '</small></button>' : '') + l.map(card).join('') + '</div>' ); };   /* shop:first */
   const sx = shopX(), showCanes = sx ? caneWords : (h) => h;
   showScreen(showCanes(   /* the things to buy come first; what he has already (the hat locker, a friend to bring) after them */
     scrHead('petsBack', 'Party Shop' + earnHintHTML(sx), (navAway ? '<button class="btn roomgo" id="roomSign" type="button">' + uiImg('bed') + '<span>Room</span></button>' : '') + '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>') +
@@ -46346,7 +46468,7 @@ function petCardsHTML() {
       '<img alt="" src="' + PET_SPRITES[d.id].toDataURL() + '">' +
       '<b>' + escAttr(own ? petName(d.id) : d.label) + '</b>' +
       '<span>' + escAttr(d.perk) + '</span>' +
-      '<em>' + (on ? '✓ With you' : (own ? 'Tap to take along' : '🔒 ' + petWhere(d.id))) + '</em></button>';
+      '<em>' + (on ? '✓ With you' : (own ? 'Take along' : '🔒 ' + petWhere(d.id))) + '</em></button>';
   }).join('');
 }
 function petsScreen(back) {
@@ -47272,12 +47394,11 @@ const LOOKS = [['Original', 'look-old', 'Worlds 1 to 15 the way they always were
 function lookLabel() {
   const box = $('#lookSet'); if (!box) return;
   if (!box.firstChild) {
-    box.innerHTML = '<span class="toughq">World look</span>' + LOOKS.map((q, i) => '<button type="button" class="toughb t-medium" role="radio" data-look="' + i + '" title="' + escAttr(q[2]) + '"><i aria-hidden="true">' + uiImg(q[1]) + '</i>' + q[0] + '</button>').join('') + '<small class="toughsay" aria-live="polite"></small>';
+    box.innerHTML = '<span class="toughq">World look</span>' + LOOKS.map((q, i) => '<button type="button" class="toughb t-medium" aria-checked="false" role="radio" data-look="' + i + '" title="' + escAttr(q[2]) + '"><i aria-hidden="true">' + uiImg(q[1]) + '</i>' + q[0] + '</button>').join('') + '<small class="toughsay" aria-live="polite"></small>';
     box.addEventListener('click', (e) => { const b = e.target.closest('[data-look]'); if (b) { SFX.click(); lookPick(Number(b.dataset.look)); } });
-    box.addEventListener('keydown', (e) => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault(); e.stopPropagation(); lookPick(e.key === 'ArrowRight' ? 1 : 0); const b = box.querySelector('[aria-checked="true"]'); if (b) b.focus(); });
   }
   const now = lookOn() ? 1 : 0;
-  for (const b of box.querySelectorAll('[data-look]')) { const on = Number(b.dataset.look) === now; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle('on', on); }
+  for (const b of box.querySelectorAll('[data-look]')) { const on = Number(b.dataset.look) === now; b.setAttribute('aria-checked', String(on)); b.classList.toggle('on', on); }
   box.querySelector('.toughsay').textContent = LOOKS[now][2];
 }
 function lookPick(n) { store.set(LOOK_KEY, n ? 1 : 0); lookLabel(); lookSet(); lookWarm(L && L.levelId ? Number(String(L.levelId).split('-')[0]) : (progress.wmap && progress.wmap.w) || 1); lookMaps(); if (L && P && !el.stage.hidden) draw(); }
@@ -47311,9 +47432,8 @@ function toughPaint() {
     if (!box.firstChild) {
       box.innerHTML = '<span class="toughq">How tough?</span>' + TOUGH_IDS.map((k) => '<button type="button" class="toughb t-' + k + '" role="radio" data-tough="' + k + '" title="' + escAttr(TOUGH[k].say) + '"><i aria-hidden="true">' + uiImg('tough-' + k) + '</i>' + TOUGH[k].name[0] + TOUGH[k].name.slice(1).toLowerCase() + '</button>').join('') + '<small class="toughsay" aria-live="polite"></small>';
       box.addEventListener('click', (e) => { const b = e.target.closest('[data-tough]'); if (b) { AudioSys.init(); SFX.click(); setTough(b.dataset.tough); } });
-      box.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); e.stopPropagation(); setTough(TOUGH_IDS[clamp(TOUGH_IDS.indexOf(progress.tough) + d, 0, 2)]); const b = box.querySelector('[aria-checked="true"]'); if (b) b.focus(); });
     }
-    for (const b of box.querySelectorAll('[data-tough]')) { const on = b.dataset.tough === (TOUGH[progress.tough] ? progress.tough : 'medium'); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle('on', on); }
+    for (const b of box.querySelectorAll('[data-tough]')) { const on = b.dataset.tough === (TOUGH[progress.tough] ? progress.tough : 'medium'); b.setAttribute('aria-checked', String(on)); b.classList.toggle('on', on); }
     box.querySelector('.toughsay').textContent = tough().say;
   }
 }
@@ -49556,7 +49676,7 @@ function endSmash() {
   smash = null; fightBar();
   el.stage.classList.remove('smashmode'); el.pad.classList.remove('smashpad', 'faintl', 'faintr', 'pitl', 'pitr', 'twopads'); padView.fl = padView.fr = 0; padView.L = null; s2RopePad(false);
   el.cnt.hidden = false; el.scoreEl.hidden = false;
-  $('#restartBtn').textContent = 'Restart stage'; $('#restartBtn').hidden = false;
+  $('#restartBtn').textContent = 'Restart level'; $('#restartBtn').hidden = false;
   $('#mapBtnP').textContent = 'Stage map';
   applyAutoRun();
   el.pow.textContent = 'POW'; el.pow.disabled = true; el.pow.classList.remove('super'); el.pow.title = '';
@@ -49710,7 +49830,7 @@ function bindArenaRow(root, onPick) {
 }
 /* how smart the computer players are, and teams (shared by the computer screen and the host's room) */
 function levelRowHTML(cur) {
-  return '<p class="tiny opt"><b>How smart?</b> ' + ['easy', 'medium', 'hard'].map((l) => '<button class="btn small' + (cur === l ? ' go' : ' ghost') + '" type="button" data-level="' + l + '">' + l.charAt(0).toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>';
+  return '<p class="tiny opt"><b>How tough?</b> ' + ['easy', 'medium', 'hard'].map((l) => '<button class="btn small' + (cur === l ? ' go' : ' ghost') + '" type="button" data-level="' + l + '">' + l.charAt(0).toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>';
 }
 function teamsRowHTML(on, two) {   /* two: two people on this device can also fight together (2) */
   return '<p class="tiny opt"><b>Teams</b> ' + [[0, 'Everyone for themselves']].concat(two ? [[2, '🤝 Together']] : [], [[1, '🔴 Red vs 🔵 Blue']]).map((q) => '<button class="btn small' + (Number(on) === q[0] ? ' go' : ' ghost') + '" type="button" data-teams="' + q[0] + '">' + q[1] + '</button>').join(' ') + '</p>';
@@ -51094,7 +51214,7 @@ function endKart() {
   kart = null; if (paperFx) paperFx.stop();
   el.stage.classList.remove('kartmode');
   el.cnt.hidden = false; el.scoreEl.hidden = false;
-  $('#restartBtn').textContent = 'Restart stage'; $('#restartBtn').hidden = false;
+  $('#restartBtn').textContent = 'Restart level'; $('#restartBtn').hidden = false;
   $('#mapBtnP').textContent = 'Stage map';
   applyAutoRun();
   $('#pad .jump').textContent = 'JUMP';
@@ -51164,7 +51284,7 @@ function kartBell(K, x, y) {   /* the school's clock instead of the candles: the
   hand(-Math.PI / 2 - 0.01 * (1 - u), 11, 4, '#1b1220'); hand(-0.105 * (1 - u), 17, 3, '#1b1220'); hand((Math.floor(u * 12) / 12 - 1) * 6.2832, 19, 1.6, '#e8364b'); ctx.fillStyle = '#e8364b'; ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, 7); ctx.fill(); ctx.restore();
 }
 /* where "Hold GAS!" and "Hold HOP and turn!" stand (2026-12-26: they lay over the road ahead): before the start low down, clear of the rides; in a bend up in the sky */
-const kartTellY = (K) => (K.state === 'countdown' ? 208 : K.goSay ? 131 : K.itemNote && K.itemNote.t > 0 || K.msg ? 66 : 40);
+const kartTellY = (K) => (K.state === 'countdown' ? (touchFirst() ? 208 : 196) : K.goSay ? 131 : K.itemNote && K.itemNote.t > 0 || K.msg ? 66 : 40);
 function kartLesson(K, me) {
   const L = K.lesson || (K.lesson = { on: 0, t: 0, rest: 0, say: '' }), n = progress.kartDrift || 0; if (!L.on && n >= 3) return;
   K.padT = padIn.left || padIn.right || padIn.gas ? 300 : Math.max(0, (K.padT || 0) - 1); let say = '';
@@ -52149,7 +52269,7 @@ function kartPickScreen(atTracks) {
     scrHead('kBack', 'Pick a ride', (cup ? '<button type="button" class="btn wherebtn" id="kWhere" title="The tracks of the cup">' + uiImg('cup1') + '<span>Family Cup<small>' + T.length + ' races</small></span></button>' : whereStep('kWhere', 't', kartPicks.track)) + '<button class="btn go hgo" id="kGo" type="button">RACE!</button>') +
     '<div class="pgpart" data-tab="Ride"><div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, kartPicks.who, 'data-tag="kart"')).join('') + '</div></div><div class="pgnew keep" id="kRules" data-title="The rules" data-tab="Rules"><div class="kopts">' +
     '<p class="tiny opt"><b>Race</b> <button type="button" class="arenabtn' + (mode === 'one' ? ' on' : '') + '" data-kmode="one">One race</button> <button type="button" class="arenabtn' + (cup ? ' on' : '') + '" data-kmode="cup">🏆 Family Cup</button> <button type="button" class="arenabtn' + (mode === 'alone' ? ' on' : '') + '" data-kmode="alone" title="Alone on the track: beat your own best time">⏱ Best time</button></p>' +
-    '<p class="tiny opt"><b>Computer drivers<small>how fast they are</small></b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + (kartLevelNow() === l ? ' on' : '') + '" data-lvl="' + l + '">' + (l === 'normal' ? 'Medium' : l[0].toUpperCase() + l.slice(1)) + '</button>').join(' ') + '</p>' +
+    '<p class="tiny opt"><b>How tough?<small>the other drivers</small></b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + (kartLevelNow() === l ? ' on' : '') + '" data-lvl="' + l + '">' + (l === 'normal' ? 'Medium' : l[0].toUpperCase() + l.slice(1)) + '</button>').join(' ') + '</p>' +
     '<p class="tiny opt"><b>Help</b> <button type="button" class="arenabtn" id="kAssist" title="Helps you stay on the road">' + kAssistSay() + '</button> <button type="button" class="arenabtn" id="kGas" title="The ride drives by itself, you only steer">' + kGasSay() + '</button>' + (tiltPossible() ? ' <button type="button" class="arenabtn" id="kTilt" title="Steer by turning your phone like a wheel">' + kTiltSay() + '</button>' : '') + '</p>' +
     (cup ? '' : '<p class="tiny opt"><b>Road</b> <button type="button" class="arenabtn' + (kartMirrorOn() ? ' on' : '') + '" data-mirror title="The same road the other way round, as in a mirror">' + kMirrorSay() + '</button></p>') + '</div></div>' +
     trackRowHTML(cup ? -1 : kartPicks.track, true, cup && T)
@@ -53003,7 +53123,7 @@ function builderThen(f) {   /* do it now, or as soon as the file is in; if it ca
     $('#mendBack').addEventListener('click', () => { SFX.click(); titleScreen(); });
   });
 }
-function builderMenu() { builderThen(() => BE.builderMenu()); }
+function builderMenu() { homeAt = 'build'; store.set(HOME_AT, homeAt); builderThen(() => BE.builderMenu()); }   /* (its own green, whichever way he came: from the Brawl it was pink, with the Brawl's people) */
 function editBuild(b, view) { builderThen(() => BE.editBuild(b, view)); }
 if (window.__k11DevOnly && window.__k11DevOnly()) window.addEventListener('load', () => { builderNeed().catch(() => {}); });   /* developer mode: here from the start, for the __k11.builder hooks */
 /* ============================================================

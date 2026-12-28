@@ -97,7 +97,7 @@ function copyableStages() { return themesOpen().filter((i) => i < G.progress.unl
 /* a free name: "My level 3", or a story stage's place ("Kinan's Bedroom", then "Kinan's Bedroom 2") */
 function bFreeName(base, numbered) {
   const names = (G.progress.builds || []).map((b) => b.name);
-  let n = numbered ? names.length + 1 : 1, name = numbered ? base + ' ' + n : base.slice(0, 24);
+  let n = numbered ? names.length + 1 : 1, name = numbered ? base + ' ' + n : (base.length > 24 ? base.replace(/^The /, '') : base).slice(0, 24);   /* (not "The Highway into Edmonto") */
   while (names.indexOf(name) >= 0) name = base.slice(0, 21) + ' ' + (++n);
   return name;
 }
@@ -176,10 +176,13 @@ function builderMenu() {
   /* "New level" stands above his levels: under them it was on the second page as soon as there was one. The level he worked on last comes first (b.at),
      then the newest. When his list is full the row stays, and says why it can't make one (2026-12-25: it was just gone) */
   const wait = bFolder === 'work' ? held.map((b, k) => '<div class="bnew bnewt bheld"><b>🎓 ' + escAttr(b.name.replace('Practice level: ', '')) + ' practice is waiting</b><button class="btn go" type="button" data-hkeep="' + k + '">Keep it</button><button class="btn" type="button" data-hthrow="' + k + '">Throw it away</button></div>').join('') : '';
+  /* "Or copy a stage" is the last card of the list, beside his levels (2026-12-28: on a phone held sideways it was alone on a second page, and half of the first one was empty) */
+  const copy = (tag, cls) => '<' + tag + ' class="' + cls + '"><b>Or copy a stage</b><select id="bCopyPick" aria-label="Story stage to copy">' + copyableStages().map((i) => '<option value="' + i + '">' + escAttr(stageName(i) + ' · ' + LV[i].place) + '</option>').join('') +
+    '</select><button class="btn" type="button" id="bCopyGo">Copy it</button><button class="btn ghost" type="button" id="bTourGo">Show me how</button></' + tag + '>';
   const make = wait + (full ? '<div class="bnew bnewt bfull"><b>New level</b><span>' + FULL + '</span></div>' : '<div class="bnew' + (list.length ? ' bnewt' : '') + '"><b>New level</b>' + BSIZE_NAMES.map((s, i) => '<button class="btn' + (s[0] === 'medium' ? ' go' : '') + '" type="button" data-new="' + s[0] + '"><i class="blen" style="--n:' + [1, 2, 3, 5][i] + '" aria-hidden="true"></i><span>+ ' + s[1] + '</span></button>').join('') + '</div>');
   showScreen(
     scrHead('bBack', 'World Builder <small' + (list.length || !/work|done/.test(bFolder) ? ' class="bsub"' : '') + '>Build it. Play it. Make it harder.</small>', KP.button()) +
-    '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + ' (' + (f[0] === 'worlds' ? WD.worlds().length : f[0] === 'party' ? PT.count() : f[0] === 'learn' ? FM.count() : all.filter((b) => (b.folder || 'work') === f[0]).length) + ')</b></button>').join('') + '</div>' +
+    '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + ((n) => n ? ' <i class="bcount">' + n + '</i>' : '')(f[0] === 'worlds' ? WD.worlds().length : f[0] === 'party' ? PT.count() : f[0] === 'learn' ? FM.count() : all.filter((b) => (b.folder || 'work') === f[0]).length) + '</b></button>').join('') + '</div>' +
     (bFolder === 'worlds' ? WD.listHtml() : bFolder === 'party' ? PT.listHtml() : bFolder === 'learn' ? (bookMake(), FM.listHtml()) : (list.length ? make + '<ul class="buildgrid">' + list.map((b) => {
       const k = all.indexOf(b);
       return '<li class="bcard"><canvas width="180" height="60" data-thumb="' + k + '" aria-hidden="true"></canvas>' +
@@ -187,11 +190,10 @@ function builderMenu() {
         '<span class="tiny">' + escAttr(LV[b.theme].place) + ' · ' + bSizeName(b) + (isNew(b) ? ' · ✨ new pieces' : '') + bBadges(b) + '</span>' +
         '<span class="bcardbtns"><button class="btn small go" type="button" data-play="' + k + '">▶ Play</button> <button class="btn small" type="button" data-edit="' + k + '">🔨 Build</button> <button class="btn small" type="button" data-share="' + k + '">📤 Share</button> ' +
         (isNew(b) || full ? '' : '<button class="btn small" type="button" data-renew="' + k + '">✨ <span class="wd">Copy with new pieces</span><span class="nw">New copy</span></button> ') + '<button class="btn small" type="button" data-move="' + k + '">' + (bFolder === 'done' ? '↩ <span class="wd">Move to Working on it</span><span class="nw">Work on it</span>' : '✅ <span class="wd">Move to Finished</span><span class="nw">Finished</span>') + '</button> <button class="btn small ghost" type="button" data-del="' + k + '">Delete</button></span></li>';
-    }).join('') + '</ul>'
+    }).join('') + (full ? '' : copy('li', 'bcopyc')) + '</ul>'
       : '<p class="lede mid bempty">' + uiImg('brick') + (bFolder === 'done' ? 'No finished levels yet. When a level is ready, press ✅ Move to Finished on it.' : (all.length ? 'Nothing in here right now.' : 'No levels yet. Make your first one!')) + '</p>') +
     (list.length ? '' : make) + (full ? (practice ? '<div class="btnrow"><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>' : '')
-      : '<div class="bnew bcopy"><b>Or copy a stage</b><select id="bCopyPick" aria-label="Story stage to copy">' + copyableStages().map((i) => '<option value="' + i + '">' + escAttr(stageName(i) + ' · ' + LV[i].place) + '</option>').join('') +
-        '</select><button class="btn" type="button" id="bCopyGo">Copy it</button><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>'))
+      : list.length ? '' : copy('div', 'bnew bcopy')))
   );
   const kk = $('#kkGo'); if (kk) kk.addEventListener('click', () => { SFX.click(); KP.open(); });
   if (bFolder === 'worlds') WD.listBind(el.screen, builderMenu); if (bFolder === 'party') PT.listBind(el.screen, builderMenu); if (bFolder === 'learn') FM.listBind(el.screen);
