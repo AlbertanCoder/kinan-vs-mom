@@ -1723,7 +1723,7 @@ html .scrhead h1.title{text-align:left}html :is(.mhead,.scrhead)>:is(.mtitle,h1.
 html .scrhead h1.title .t2 small,html .mtitle small{font-size:16px;color:#aeb4e2;margin-left:6px}
 html .scrright .wallet{padding:8px 14px;border:0;border-radius:999px;background:rgba(9,11,32,.5);box-shadow:none;font:700 17px/1 var(--read)}
 html.menus .screen:not(.owmode) :is(.eyebrow:not(.xpeye),.opt>b:first-child){font:700 17px/1.15 var(--read);letter-spacing:0;color:#aeb4e2}
-html.menus .screen .bnew>b{font:700 17px/1.15 var(--read);letter-spacing:0;color:#aeb4e2}html .screen .picbtn .pn{font-family:var(--read)}html .screen .picbtn canvas{border-bottom:0}html .screen .bnew .btn.go,html .screen .opt .btn.go{background:#fff;color:#14173a;box-shadow:none}
+html.menus .screen .bnew>b{font:700 17px/1.15 var(--read);letter-spacing:0;color:#aeb4e2}html .screen .picbtn .pn{font-family:var(--read)}html .screen .picbtn canvas{border-bottom:0}html .screen .opt .btn.go{background:#fff;color:#14173a;box-shadow:none}
 html .menu .setsign{font:700 17px/1.2 var(--read);color:#aeb4e2;border:0;letter-spacing:0}
 html .menu .sheetx{border-radius:999px;--c:rgba(255,255,255,.1)}
 html .howto li{border:0;border-radius:16px;background:rgba(255,255,255,.07)}
@@ -1794,6 +1794,12 @@ html .screen:has(.overwrap)>.scrfoot>.btnrow,html .screen:has(.podwrap)>.scrfoot
 @media (min-width:701px) and (min-height:900px) and (orientation:portrait){html .overwrap:has(#kLaps){zoom:1.3;grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:16px}html .screen .overwrap:has(#kLaps) .overlist{grid-column:1;grid-row:auto}}
 /* what he saves for: shorter words on a phone held sideways */
 .nextup u{text-decoration:none}@media (orientation:landscape) and (max-height:500px){.navbar .nextup .yc{display:none}}
+/* the World Builder: a new level is one press on its card, and the card shows how long it gets (a white "Medium" looked like a switch that was already on) */
+html .screen .bnewt .blen{display:none}html .screen .bnew:not(.bnewt):has([data-new]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}html.menus .screen .bnew:not(.bnewt):has([data-new])>b{grid-column:1/-1;font-size:20px;color:#fff}
+html .screen .bnew:not(.bnewt) [data-new]{display:grid;justify-items:start;align-content:center;gap:clamp(8px,2.4vh,18px);min-height:clamp(74px,23vh,200px);padding:10px clamp(12px,1.8vw,26px) 14px;border-radius:20px;font-size:clamp(16px,2.6vh,22px);text-align:left;white-space:nowrap}
+.blen{position:relative;display:block;width:calc(var(--n) * 17%);height:clamp(16px,4.4vh,34px);margin-top:clamp(12px,4vh,34px);background:linear-gradient(#64c04d 0 26%,#3f8f38 26% 34%,#8d5b36 34%);box-shadow:0 0 0 3px #12131f}.blen::before,.blen::after{content:'';position:absolute;bottom:100%;background:#12131f}.blen::before{right:3px;width:4px;height:clamp(14px,4vh,32px)}.blen::after{right:7px;width:12px;height:9px;margin-bottom:clamp(5px,2vh,20px);background:#e8364b;box-shadow:0 0 0 2px #12131f}
+@media (orientation:portrait) and (max-width:640px){html .screen .bnew:not(.bnewt):has([data-new]){grid-template-columns:repeat(2,minmax(0,1fr))}html .screen .bnew:not(.bnewt) [data-new]{min-height:clamp(74px,14vh,130px)}}
+@media (min-width:900px) and (min-height:560px){html .screen .buildgrid:not(:has(>:nth-child(5))){grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}html .screen .buildgrid:not(:has(>:nth-child(5)))>.bcard{padding:14px;gap:8px;border-radius:18px}}
 /* ==== HOME CSS END ==== */
 </style>
 </head>
