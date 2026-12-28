@@ -2754,7 +2754,7 @@ html.sideways:root:root .stage.buildmode .btools:not(.teach) .brow:first-child:n
 /* THE BLIND REVIEW OF 2026-12-28, 13:30 */
 /* the fight pages: words and rivals stand on solid boards, not on the picture */
 :root:root .screen.screen .sheets .opt.phead{width:fit-content;max-width:100%;box-sizing:border-box;margin:0 var(--p) 8px;padding:9px 14px 11px;background:#2a0f3f;color:#fff;box-shadow:var(--edge4)}
-:root:root .screen.screen .brawlpick .btn.place:not(.me){background:#3b1547}
+:root:root .screen.screen .brawlpick .btn.place:not(.me):not(.on){background:#3b1547}
 :root:root .screen.screen .brawlpick .btn.place.add{background:#5b2470}
 :root:root .screen.screen .brawlpick .vs{color:#ffd23f;text-shadow:2px 2px 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink),2px 0 0 var(--ink),0 3px 0 var(--ink)}
 :root:root .screen.screen .brawlpick .pickinfo{background:#2a0f3f;color:#fff;box-shadow:var(--edge4);padding:10px 14px 12px}
@@ -2899,7 +2899,24 @@ html.sideways:root:root .stage.buildmode .btools:not(.teach) .brow:first-child:n
 @media (max-width:340px){:root:root:root .screen.screen .sheets .pickgrid:has(.kartpick){grid-template-columns:repeat(3,minmax(0,1fr))!important}:root:root:root .screen.screen .sheets .pickgrid .kartpick .kstat{font-size:10.5px}}
 @media (orientation:landscape) and (max-height:350px){:root:root:root .screen.screen .sheets .arenarow .arenabtn.arenabtn *{font-size:11px!important;line-height:1!important;letter-spacing:-.02em}:root:root:root .screen.screen .sheets .arenarow .arenabtn.arenabtn{align-content:end;padding-bottom:4px;hyphens:none;overflow-wrap:normal}}
 @media (orientation:landscape) and (max-height:350px){:root:root:root .screen.screen .sheets .arenarow .arenabtn.arenabtn,:root:root:root .screen.screen .sheets .arenarow .arenabtn.arenabtn>span{padding-inline:3px!important}}
+/* a locked track or stage answers a tap: the row says what opens it */
+:root:root .screen .arenarow .arenabtn:disabled{pointer-events:none}
 /* ==== HOME CSS END ==== */
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
 .hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
 @media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
@@ -14277,8 +14294,8 @@ $('#petsBtnP').addEventListener('click', () => {
 });
 $('#shopBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); backpackScreen(back); });
 $('#roomBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); backpackFrom = back; roomScreen(back); });   /* (backpackFrom: the shop's own way back, and how a Christmas level's shop knows its words) */
-let howInSet = false; $('#setHowBtn').addEventListener('click', () => { howInSet = true; $('#howBtn').click(); howInSet = false; });   /* help has a place in Settings too: that is where people look */
-$('#howBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back0 = menuBackTo(), back = !howInSet ? back0 : () => { back0(); (menuEl.hidden ? $('#navSet') : $('#settingsBtn')).click(); }; if (menuFrom === 'game') autoSave(); if (kart || smash) { Music.play('title'); gameHow('howBack', kart ? 'Family Kart' : 'Family Brawl', kart ? KART_HOW() : BRAWL_HOW, back); } else howToScreen(back); });   /* in a race the race's own help, in a fight the fight's */
+var howSet = false; let howInSet = false; $('#setHowBtn').addEventListener('click', () => { howInSet = true; $('#howBtn').click(); howInSet = false; });   /* help has a place in Settings too: that is where people look */
+$('#howBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); howSet = howInSet; const back0 = menuBackTo(), back = !howInSet ? back0 : () => { back0(); (menuEl.hidden ? $('#navSet') : $('#settingsBtn')).click(); }; if (menuFrom === 'game') autoSave(); if (kart || smash) { Music.play('title'); gameHow('howBack', kart ? 'Family Kart' : 'Family Brawl', kart ? KART_HOW() : BRAWL_HOW, back); } else howToScreen(back); });   /* in a race the race's own help, in a fight the fight's */
 $('#introBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); cutIntro({ replay: true, back: back }); });
 /* World 11: the ending again (it shows once the ending has been seen) */
 for (const [id, fin] of [['#endingBtn', false], ['#finaleBtn', true]]) $(id).addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); if (!cutEnding({ replay: true, s2final: fin, back: back }) && back) back(); });   /* World 11's, and the finale after World 15 (2026-12-25: that one could be seen only once) */
@@ -46987,9 +47004,10 @@ function navPaint() {
     bar.innerHTML = '<div class="navin">' + NAV.map(([id, words, pic]) => '<button type="button" id="' + id + '">' + uiImg(pic) + '<span>' + words + '</span></button>').join('') + '</div><span class="navcan" id="navCan" title="Candles for the Shop"></span>';
     NAV.forEach(([id, , , f]) => $('#' + id).addEventListener('click', () => { AudioSys.init(); SFX.click(); netLeave(); el.toast.hidden = true; if (id !== 'navSet') menuShow(false); f(); navPaint(); }));
   }
-  const set = !menuEl.hidden && ['settings', 'move'].includes(menuPage), at = set ? 'navSet' : curScreen === 'room' ? 'navRoom' : curScreen === 'shop' ? 'navShop' : curScreen === 'pets' ? 'navPets' : 'navGames';
+  const set = !menuEl.hidden && ['settings', 'move'].includes(menuPage), help = howSet && !!el.screen.querySelector('.scrhead~* .howto,.howtabs:not(.shoptabs)'), at = help ? 'navSet' : set ? 'navSet' : curScreen === 'room' ? 'navRoom' : curScreen === 'shop' ? 'navShop' : curScreen === 'pets' ? 'navPets' : 'navGames';
   for (const b of bar.querySelectorAll('button')) { const q = b.id === at; if (b.classList.contains('on') !== q) { b.classList.toggle('on', q); if (q) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } }
-  root.classList.toggle('navtab', at !== 'navGames'); if (root.dataset.tab !== at) root.dataset.tab = at; if (root.dataset.game !== homeAt) root.dataset.game = homeAt;   /* (every page of the bar has a colour of its own) */
+  root.classList.toggle('navtab', at !== 'navGames' && !help);   /* (help keeps its Back button) */
+  if (root.dataset.tab !== at) root.dataset.tab = at; if (root.dataset.game !== homeAt) root.dataset.game = homeAt;   /* (every page of the bar has a colour of its own) */
   const n = String(progress.wallet || 0), c = $('#navCan'); if (c.dataset.n !== n) { c.dataset.n = n; c.innerHTML = '<i class="candle-ico"></i><b>' + n + '</b>'; }
   if (c.previousElementSibling !== $('#nextUp')) c.before($('#nextUp')); nextChip();
   const N = progress.wallet > 0 && nextBuy(); $('#navShop').classList.toggle('can', !!N && !N.left && !N.room); $('#navRoom').classList.toggle('can', !!N && !N.left && !!N.room);   /* a gold dot: he can buy something there */
@@ -50502,11 +50520,11 @@ function smashSkip() {
   if (S.winner >= 0) SFX.win(); smashResults();
 }
 const BRAWL_HOW = [
-  ['glove', '👊 <b>Attack</b> any time. Tap for quick hits, tap again for a combo, hold for a big charged hit. With ▲ or ▼ it hits up or low.'],
-  ['spark', '✨ <b>Special</b>: three moves. On its own or with ◀ ▶, with ▲ (it lifts you back to the stage) and with ▼. Each needs a short wait.'],
+  ['glove', '<b>Attack</b> any time. Tap for quick hits, tap again for a combo, hold for a big charged hit. With ▲ or ▼ it hits up or low.'],
+  ['spark', '<b>Special</b>: three moves. On its own or with ◀ ▶, with ▲ (it lifts you back to the stage) and with ▼. Each needs a short wait.'],
   ['star', 'Hitting fills your <b>Super</b> meter. When it shines, ✨ does your Super move.'],
-  ['shield', '🛡 <b>Shield</b>: hold to block; with ◀ or ▶ you roll away. Jumping on heads still bonks!'],
-  ['star', '🧗 <b>Missed the edge?</b> You grab it and pull yourself up, once each time you fall. On a shelf hold towards it. Hold <b>▼</b> in the air to drop fast. <b>▼ twice</b> on a shelf: you drop through it.'],
+  ['shield', '<b>Shield</b>: hold to block; with ◀ or ▶ you roll away. Jumping on heads still bonks!'],
+  ['star', '<b>Missed the edge?</b> You grab it and pull yourself up, once each time you fall. On a shelf hold towards it. Hold <b>▼</b> in the air to drop fast. <b>▼ twice</b> on a shelf: you drop through it.'],
   ['gift', '<b>Birthday items</b> fall from the sky: 🍰 Sugar Rush, 🎉 3 big popper shots, ❤ heals, ⛑️ blocks a hit, 🎈 floaty jumps, ⭐ a full Super, 🍭 harder hits.'],
   ['globe', '<b>Online:</b> one player makes a room and gets a 4-letter code; everyone else types it in. <b>Two players</b> here: on one keyboard, or with two gamepads.']];
 const twoCan = () => keyboardLikely() || padList().length > 1;   /* two people on this device: a keyboard, or a gamepad for each */
@@ -50559,7 +50577,7 @@ function arenaRowHTML(sel, own) {
   }), own) + '</div>';
 }
 function bindArenaRow(root, onPick) {
-  paintPicks(root);
+  paintPicks(root); lockedSay(root, (id) => 'opens after ' + arenaNeed(+id) + ' levels of Kinan vs. Mom.');
   $$('.arenabtn', root).forEach((b) => b.addEventListener('click', () => {
     if (b.disabled) return;
     SFX.click(); onPick(partyKey(b.dataset.arena));
@@ -52965,8 +52983,17 @@ function trackRowHTML(sel, own, cup) {   /* cup: the numbers of the cup's tracks
     const open = trackUnlocked(i); return [i, t.name, open, cup && cup.indexOf(i) >= 0 ? { tag: '<b class="cupno">' + (cup.indexOf(i) + 1) + '</b>' + (kartBestTag(i) || { tag: '' }).tag, cls: ' incup' } : open ? kartBestTag(i) : LOCK];
   }).concat(own && !cup ? rallyList().map((n) => { const id = RALLY + n, open = rallyOpen(n); return [id, lapMod.RACES[n].name, open, open ? kartBestTag(id) : LOCK]; }) : []), own) + '</div>';
 }
+/* a locked track or stage: a switched-off button hears nothing, so its row listens and says what opens it */
+function lockedSay(root, say) {
+  const r = $('.arenarow', root); if (!r) return;
+  r.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    const b = $$('.arenabtn', r).find((q) => { const c = q.getBoundingClientRect(); return q.disabled && e.clientX >= c.left && e.clientX <= c.right && e.clientY >= c.top && e.clientY <= c.bottom; });
+    if (b) { SFX.click(); toast('🔒 <b>' + $('.pn', b).textContent.replace(/^\W+/, '') + '</b> ' + say(b.dataset.track || b.dataset.arena), 2800); }
+  });
+}
 function bindTrackRow(root, onPick) {
-  paintPicks(root);
+  paintPicks(root); lockedSay(root, (id) => { const t = KART_TRACKS[+id - 1]; return t ? 'opens when you finish ' + t.name + '.' : 'is not open yet.'; });
   $$('[data-mirror]', root).forEach((b) => b.addEventListener('click', () => { SFX.click(); kartMirrorSet(!kartMirrorOn()); b.textContent = kMirrorSay(); b.classList.toggle('on', kartMirrorOn()); $('.arenarow', root).closest('.pgnew').classList.toggle('kmirrored', kartMirrorOn()); }));   /* (and the little maps turn round with it) */
   $$('.arenabtn[data-track]', root).forEach((b) => b.addEventListener('click', () => {
     if (b.disabled) return;

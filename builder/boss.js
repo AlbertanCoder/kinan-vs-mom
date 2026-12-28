@@ -553,7 +553,7 @@ function weigh(b) {
 }
 const WEIGHTS = ['Light', 'Medium', 'Heavy'];
 function weightPanel() {
-  const b = nowB(), w = weigh(b), n = b.x ? b.x.t.filter((t) => t[0] !== 'boss').length : 0, p = X.panel('<h3>⚖️ ' + WEIGHTS[w.lv] + '</h3><p>' + ['Runs well on every phone, even a really old one.', 'Still fine on an old phone. There is room for more.', 'This one is huge! Newer phones and laptops are fine. An old phone may ask to play it on Low.'][w.lv] + '</p><p class="tiny">In this level: ' + w.kinds.foes + (w.kinds.foes === 1 ? ' enemy' : ' enemies') + ', ' + n + (n === 1 ? ' piece' : ' pieces') + (w.kinds.boss ? ' and a boss' : '') + '. Things close together weigh the most.</p><button type="button" class="bopt go" id="wOk">Got it</button>');
+  const b = nowB(), w = weigh(b), n = b.x ? b.x.t.filter((t) => t[0] !== 'boss').length : 0, p = X.panel('<h3>⚖️ ' + WEIGHTS[w.lv] + '</h3><p>' + ['Runs well on every phone, even a really old one.', 'Still fine on an old phone. There is room for more.', 'This one is huge! Newer phones and laptops are fine. An old phone may ask to play it on Low.'][w.lv] + '</p><p class="tiny">In this level: ' + w.kinds.foes + (w.kinds.foes === 1 ? ' enemy' : ' enemies') + ', ' + b.candles.length + (b.candles.length === 1 ? ' candle' : ' candles') + ', ' + n + (n === 1 ? ' special piece' : ' special pieces') + (w.kinds.boss ? ' and a boss' : '') + '. Ground and bricks weigh nothing. Things close together weigh the most.</p><button type="button" class="bopt go" id="wOk">Got it</button>');
   $('#wOk', p).addEventListener('click', () => { SFX.click(); bPanelClose(); });
 }
 

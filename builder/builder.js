@@ -304,7 +304,7 @@ function editBuild(b, view) {
     undo: keep ? keep.undo : [], redo: keep ? keep.redo : [], sel: null, clip: keep ? keep.clip : null, hover: null, tour: null };
   bSession = G.builder; if (!b.temp) bOwn = G.builder;
   if (isNew(b)) bookMake();
-  if (!G.progress.bTour) G.builder.tour = { step: 0, n: 0 };
+  if (!G.progress.bTour) G.builder.tour = { step: 0, n: 0, c0: b.candles.length, f0: b.foes.length };
   if (powerOn()) { if (!keep) G.builder.tool = 'point'; } else if (G.builder.tool === 'point') G.builder.tool = 'ground';
   if (keep && keep.giftIn) G.builder.giftIn = keep.giftIn;
   bSyncL();
@@ -744,13 +744,14 @@ function bHelp(k) {
 /* ---- 🎓 the guided first build (answer 23): five little steps, skippable, shown once ---- */
 const BTOUR = [
   { say: 'Let\'s build! Tap <b>🧱 Bricks</b> at the top.', hl: '[data-tool="brick"]', done: (B) => B.tool === 'brick' },
-  { say: '<b>Drag your finger</b> across the sky to paint a row of bricks.', base: () => bCount(2), done: (B, s) => bCount(2) >= s.n + 3 },
-  { say: 'Tap the <b>candle</b> button, then tap above your bricks.', hl: '[data-tool="candle"]', base: (B) => B.b.candles.length, done: (B, s) => B.b.candles.length > s.n },
-  { say: 'Tap <b>👾 Enemy</b>, then tap the ground to put one on it.', hl: '[data-tool="foe"]', base: (B) => B.b.foes.length, done: (B, s) => B.b.foes.length > s.n },
+  { say: '<b>Drag</b> across the sky to paint a row of bricks. Tapping works too.', base: () => bTiles(), done: (B, s) => bTiles() >= s.n + 2 || B.b.candles.length > s.c0 || B.b.foes.length > s.f0 },
+  { say: 'Tap the <b>candle</b> button, then tap above your bricks.', hl: '[data-tool="candle"]', done: (B, s) => B.b.candles.length > s.c0 },
+  { say: 'Tap <b>👾 Enemy</b>, then tap the ground to put one on it.', hl: '[data-tool="foe"]', done: (B, s) => B.b.foes.length > s.f0 },
   { say: 'Important! Tap <b>🚩 Finish flag</b>, then tap where the level ends — touching it is how you win!', hl: '[data-tool="goal"]', base: (B) => (B.b.goal ? B.b.goal[0] : -1), done: (B, s) => !!B.b.goal && B.b.goal[0] !== s.n },
   { say: 'Oops? <b>↩</b> takes it back. Now press <b>▶ Play</b> to try your level!', hl: '#bPlay', done: () => false }
 ];
 function bCount(v) { let n = 0; for (const x of G.builder.g) if (x === v) n++; return n; }
+function bTiles() { let n = 0; for (const x of G.builder.g) if (x) n++; return n; }
 function bTourCheck() {
   const B = G.builder;
   if (!B || !B.tour || !tourSteps(B)[B.tour.step].done(B, B.tour)) return;
@@ -758,6 +759,7 @@ function bTourCheck() {
   const nx = tourSteps(B)[B.tour.step];
   B.tour.n = nx.base ? nx.base(B) : 0;
   if (B.tour.lesson && B.tour.step === tourSteps(B).length - 1) pracMark();
+  if (!B.tour.lesson && nx.done(B, B.tour)) { bTourCheck(); return; }   /* (he did this one already) */
   SFX.gift(); builderToolbar(); MK.tourPaint();   /* an open card too: it said "Tap him" when the line below was one step on already */
 }
 function bTourEnd(done) {
