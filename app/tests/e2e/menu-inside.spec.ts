@@ -149,7 +149,7 @@ test('somebody new in the shop: every thing of a shelf on one page, no empty sec
 test('MENU while he builds a level: Resume and My levels, which leads to his levels, with this one among them', async ({ browser }) => {
   for (const [w, h] of [[844, 390], [390, 844], [1366, 768]]) { const { c, page } = await phone(browser, w, h); await page.evaluate(() => { (window as any).__k11.builder.make('short'); }); await expect(page.locator('#btools')).toBeVisible(); await page.keyboard.press('Escape');
     expect(await big(page)).toEqual(['resumeBtn', 'mapBtnP', 'settingsBtn', 'titleBtnP']); await expect(page.locator('#mapBtnP')).toHaveText('My levels'); await page.locator('#resumeBtn').click(); await expect(page.locator('#btools')).toBeVisible(); await page.keyboard.press('Escape'); await page.locator('#mapBtnP').click();
-    await expect(page.locator('.bcard')).toHaveCount(1); await expect(page.locator('#menu')).toBeHidden(); await expect(page.locator('#btools')).toBeHidden(); await page.locator('#navGames').click(); await expect(page.locator('.homescr')).toBeVisible();
+    await expect(page.locator('.bcard:not(.bcnew)')).toHaveCount(1); await expect(page.locator('#menu')).toBeHidden(); await expect(page.locator('#btools')).toBeHidden(); await page.locator('#navGames').click(); await expect(page.locator('.homescr')).toBeVisible();
     /* and afterwards the map's menu and a level's are their usual selves */
     await level(page); await page.locator('#menuBtn').click(); expect(await big(page)).toEqual(['resumeBtn', 'restartBtn', 'mapBtnP', 'shopBtn', 'settingsBtn', 'moreBtn', 'titleBtnP']); await expect(page.locator('#mapBtnP')).toHaveText('World map'); await c.close(); }
 });

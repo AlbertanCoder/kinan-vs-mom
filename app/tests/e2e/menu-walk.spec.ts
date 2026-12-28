@@ -145,7 +145,7 @@ test('arrow keys walk the menu, Enter opens, Escape goes back, and the focus can
   /* on a slider ◀ ▶ change it; ▲ ▼ move on */
   await page.locator('.settab[data-tab="sound"]').click(); await page.locator('#volMusic').focus(); const v0 = await page.locator('#volMusic').inputValue();
   await page.keyboard.press('ArrowLeft'); expect(await page.locator('#volMusic').inputValue()).not.toBe(v0); expect(await at()).toBe('volMusic');
-  await page.keyboard.press('ArrowDown'); expect(await at()).toBe('volVo');   /* (two columns: under Music stand the voices) */
+  await page.keyboard.press('ArrowDown'); expect(await at()).toBe('volSfx'); await page.keyboard.press('ArrowDown'); expect(await at()).toBe('volVo');   /* (three bars, one under the other) */
   await page.keyboard.press('Escape'); await page.waitForTimeout(100);
   await expect(page.locator('#menuSettings')).toBeHidden();
 });

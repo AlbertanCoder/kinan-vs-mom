@@ -30,9 +30,9 @@ test('arrow keys walk over the difficulty and never change it; Enter does', asyn
     const before = (await save(page)).tough; for (const k of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft']) await page.keyboard.press(k); expect(await at(page)).toBe('easy'); expect((await save(page)).tough).toBe(before);
     await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); expect(await at(page)).toBe('hard'); await page.keyboard.press('Enter'); expect((await save(page)).tough).toBe('hard');
     await page.keyboard.press('ArrowLeft'); await page.keyboard.press('Enter'); expect((await save(page)).tough).toBe('medium');
-    /* up and down: the row is on the way, whatever stands above it, and so are the tabs */
+    /* up and down: the row is on the way, whatever stands above it. The pages: above it in a level, down the left on the front page's Settings, where he comes in on the one he is on */
     await page.keyboard.press('ArrowDown'); expect(['easy', 'medium', 'hard']).not.toContain(await at(page)); await page.keyboard.press('ArrowUp'); expect(await at(page)).toBe('medium');
-    let tab = ''; for (let i = 0; i < 4 && !tab; i++) { await page.keyboard.press('ArrowUp'); tab = await page.evaluate(() => (document.activeElement as HTMLElement).closest('.settabs') ? 'tab' : ''); } expect(tab).toBe('tab');
+    let tab = ''; for (let i = 0; i < 4 && !tab; i++) { await page.keyboard.press(inLevel ? 'ArrowUp' : 'ArrowLeft'); tab = await page.evaluate(() => (document.activeElement as HTMLElement).closest('.settabs') ? 'tab' : ''); } expect(tab).toBe('tab'); expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.tab)).toBe('game');
   }
 });
 
