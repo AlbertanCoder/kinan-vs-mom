@@ -333,10 +333,10 @@ function bSyncL() {
 function bMeasureFree() {
   const bt = $('#btools'), ch = cv.offsetHeight || 1, H = cv.height, u = H / ch, y0 = cv.offsetTop, base = bt.offsetTop;
   let top = 0, bot = H;
-  $$('.brow', bt).forEach((r) => {
+  $$('.brow,.phtop,.phopt,.phbot', bt).forEach((r) => {
     const a = (base + r.offsetTop - y0) * u, z = (base + r.offsetTop + r.offsetHeight - y0) * u;
     if (a >= H || z <= 0) return;   /* (held upright the buttons stand above and under the picture) */
-    if (r.classList.contains('bbot')) bot = Math.min(bot, a); else top = Math.max(top, z);
+    if (r.matches('.bbot,.phbot')) bot = Math.min(bot, a); else top = Math.max(top, z);
   });
   bFree = { top: clamp(Math.round(top), 0, H * 0.45), bot: clamp(Math.round(bot), H * 0.55, H) };
 }
@@ -453,6 +453,25 @@ function bRedo() { const B = G.builder; if (!B || !B.redo.length) return; B.undo
 /* ---- the toolbar: tools along the top, what the tool can do under them, and the big buttons along the bottom.
    On a small screen the bottom buttons show only their pictures (.bl words hidden, .bs short words shown). ---- */
 const BSHORT = { gift: 'Gift', spring: 'Bouncer', goal: 'Finish', copy: 'Copy' };   /* the word under a tool's picture, where there is room for it */
+/* ---- ON A PHONE (2026-12-28; five reviews in a row named this screen: 28 small buttons, words of 11 px). What he uses all the time stands on the screen, with its word;
+   all the rest is one tap away: more pieces under "Pieces", everything about the level under "Menu". Nothing here is smaller than 44 px, no word smaller than 14 px ---- */
+const bPhone = () => Math.min(innerWidth, innerHeight) < 500;
+const PHTOOLS = ['ground', 'brick', 'gift', 'candle', 'foe', 'goal', 'erase'];
+const phBtn = (id, icon, word, more) => '<button type="button" class="phb' + (more && more.cls ? ' ' + more.cls : '') + '" id="' + id + '"' + (more && more.off ? ' disabled' : '') + (more && more.at ? ' ' + more.at : '') + '><span class="phi">' + icon + '</span><b>' + word + '</b></button>';
+function phoneBar(B, tool, piece, power, opts, bubble) {
+  const own = piece || PHTOOLS.indexOf(tool.id) < 0, w = BO.weigh(B.b).lv, sw = (on) => 'aria-pressed="' + !!on + '"';   /* own: he holds a piece from the shelf: it shows on the Pieces button */
+  const tools = power ? '<div class="phtop pw">' + powerRow(B) + '</div>' : '<div class="phtop">' + PHTOOLS.map((id) => { const t = toolOf(id); return '<button type="button" class="phb pht' + (B.tool === id ? ' on' : '') + '" data-tool="' + id + '" aria-label="' + t.name + '"><span class="phi">' + t.icon + '</span><b>' + (BSHORT[id] || t.name) + '</b></button>'; }).join('') +
+    '<button type="button" class="phb pht phmore' + (own ? ' on' : '') + '" id="bMore" aria-label="Pieces' + (own ? ': ' + escAttr(tool.name) : '') + '"><span class="phi">' + (own ? (piece ? xIconTag(tool.id) : tool.icon) : '+') + '</span><b>' + (own ? BSHORT[tool.id] || tool.name : 'Pieces') + '</b></button></div>';
+  return tools + (/<button|<select/.test(opts) ? '<div class="phopt">' + opts + '</div>' : '') + (bubble ? '<div class="phtalk">' + bubble.replace(/^<div class="[^"]*">|<\/div>$/g, '') + '</div>' : '') +
+    '<span class="phar"><button type="button" class="phb" id="bLeft" aria-label="Look left">◀</button></span><span class="phar r"><button type="button" class="phb bv" id="bUp" aria-label="Look up">▲</button><button type="button" class="phb" id="bRight" aria-label="Look right">▶</button><button type="button" class="phb bv" id="bDown" aria-label="Look down">▼</button></span>' +
+    '<div class="phbot"><button type="button" class="phb phm" id="bLevelGo" aria-expanded="' + !!B.lvOpen + '" aria-haspopup="dialog"><b>☰ Menu</b></button><i class="phgap"></i>' + phBtn('bUndo', '↩', 'Undo', { off: !B.undo.length }) + '<button type="button" class="phb phgo" id="bPlay"><b>▶ Play</b></button></div>' +
+    '<div class="phsheet"' + (B.lvOpen ? '' : ' hidden') + '><div class="phbox" role="dialog" aria-label="Building menu"><b class="pht1">' + escAttr(B.b.name || 'My level') + '</b><button type="button" class="phb phgo" id="bKeep"><b>Keep building</b></button><div class="phgrid">' +
+      phBtn('bHere', '▶', 'Play here', { at: 'aria-label="Play from here"' }) + phBtn('bLook', '🎨', 'Look') + phBtn('bSize', '📏', 'Size') +
+      phBtn('bZoom', '🔍', 'Zoom out') + phBtn('bZoomIn', '🔍', 'Zoom in', { off: !(B.map || bStepAt()) }) + phBtn('bRedo', '↪', 'Redo', { off: !B.redo.length }) +
+      phBtn('bSafe', '🛡', 'No hurting', { cls: 'phsw' + (G.progress.bSafe ? ' on' : ''), at: sw(G.progress.bSafe) }) + phBtn('bMode', '⚡', 'Power tools', { cls: 'phsw' + (power ? ' on' : ''), at: sw(power) }) + phBtn('bWeigh', '⚖️', 'Weight: ' + BO.WEIGHTS[w]) +
+      phBtn('bHelpBtn', '❓', 'Help') + phBtn('bBarMenu', '🎮', 'Game menu') + phBtn('bDone', '💾', 'Save and leave') + '</div></div></div>';
+}
+let phWas = null;
 function builderToolbar() {
   const B = G.builder, bt = $('#btools');
   if (!B) return;
@@ -465,10 +484,11 @@ function builderToolbar() {
   else if (B.tool === 'gift') opts = '<span class="bhint">tap a gift block again to change what is inside: <i class="candle-ico"></i>' + (isNew(B.b) ? xGifts().slice(1).map((k) => GIFT_ICON[k]).join(' ') : '🎉 🍰 ❤') + '</span>';
   else if (B.tool === 'fill') opts = '<span class="bhint bfw">fill with:</span>' + BBLOCKS.map((id) => { const t = BTOOLS.filter((x) => x.id === id)[0]; return '<button type="button" class="bopt' + (B.block === id ? ' on' : '') + '" data-block="' + id + '" aria-label="' + t.name + '">' + t.icon + '</button>'; }).join('');
   else if (B.tool === 'copy') opts = B.clip ? '<span class="bhint">📋 tap where it goes</span><button type="button" class="bopt" id="bClipNew">✂️<span class="bl"> Copy something else</span></button>' : '<span class="bhint">drag a box around what you want to copy</span>';
-  const lesson = !!(B.tour && B.tour.lesson), bubble = B.tour ? '<div class="brow btalk' + (lesson ? ' blow' : '') + '"><span class="btour" id="bTourMsg">🎓 ' + tourSteps(B)[B.tour.step].say + '</span><button type="button" class="bopt" id="bTourSkip">Skip</button></div>' : '';
+  const lesson = !!(B.tour && B.tour.lesson), ph = phWas = bPhone() && !lesson; bt.classList.toggle('ph', ph); el.stage.classList.toggle('phbuild', ph); const bubble = B.tour ? '<div class="brow btalk' + (lesson ? ' blow' : '') + '"><span class="btour" id="bTourMsg">🎓 ' + tourSteps(B)[B.tour.step].say + '</span><button type="button" class="bopt" id="bTourSkip">Skip</button></div>' : '';
   if (lesson) {   /* a lesson: only its one piece, what to do, undo and play (nothing in the way of his finger) */
     bt.innerHTML = '<div class="brow">' + (power ? powerRow(B) : '<span class="bhint">' + (piece ? xIconTag(tool.id) : tool.icon) + ' ' + tool.name + '</span>') + '</div>' + bubble + '<div class="brow bbot"><button type="button" class="bopt" id="bUndo" aria-label="Undo"' + (B.undo.length ? '' : ' disabled') + '>↩</button><span class="bgap"></span><button type="button" class="bopt go" id="bPlay" aria-label="Play">▶ Play</button></div>';
-  } else bt.innerHTML =
+  } else if (ph) bt.innerHTML = phoneBar(B, tool, piece, power, opts, bubble);
+  else bt.innerHTML =
     '<div class="brow">' + (power ? powerRow(B) + '</div>' : BTOOLS.map((t) => '<button type="button" class="btool' + (B.tool === t.id ? ' on' : '') + '" data-tool="' + t.id + '" data-s="' + (BSHORT[t.id] || t.name) + '" title="' + t.name + '" aria-label="' + t.name + '">' + t.icon + '</button>').join('') +
       '<button type="button" class="btool bmorebtn' + (piece ? ' on' : '') + '" id="bMore" title="More pieces" aria-label="More pieces">+<span> More</span></button></div>') +
     '<div class="brow bopts">' + (tool.id === 'point' ? '' : '<span class="bhint' + (piece ? '' : ' bnamed') + '">' + (piece ? xIconTag(tool.id) : tool.icon) + '<span class="bl"> ' + tool.name + '</span></span>') + '<button type="button" class="bopt" id="bHelpBtn" aria-label="How does this tool work?">❓</button><button type="button" class="bopt bmenu" id="bBarMenu" aria-label="Menu">☰</button>' + opts +
@@ -484,19 +504,24 @@ function builderToolbar() {
     ('<div class="blevel" role="dialog" aria-label="This level"' + (B.lvOpen ? '' : ' hidden') + '><b class="blvt">This level</b><button type="button" class="bopt" id="bLook" aria-label="Look">🎨<span> Look</span></button><button type="button" class="bopt" id="bSize" aria-label="Size">📏<span> Size</span></button>' +
       '<button type="button" class="bopt bsafe' + (G.progress.bSafe ? ' on' : '') + '" id="bSafe" aria-pressed="' + !!G.progress.bSafe + '" aria-label="Can\'t get hurt">🛡<span> Can\'t get hurt</span></button><span class="blvm"></span></div>');
   if (B.b.temp && B.b.lesson) bt.insertAdjacentHTML('beforeend', '<span class="btag">🎓 Practice level</span>');   /* all the time: what he builds here is not in his list (2026-12-25) */
-  if (!lesson) { const w = BO.weigh(B.b).lv, q = document.createElement('button'); q.type = 'button'; q.className = 'bweigh w' + w; q.innerHTML = '⚖️<span class="bwl"> ' + BO.WEIGHTS[w] + '</span>'; q.setAttribute('aria-label', 'Weight: ' + BO.WEIGHTS[w]); q.addEventListener('click', () => { SFX.click(); B.lvOpen = false; builderToolbar(); BO.weightPanel(); }); const m = bt.querySelector('.blvm'); if (m) m.appendChild(q); }
-  $$('.btool[data-tool]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.lvOpen = false; B.tool = x.dataset.tool; B.sel = null; B.pair = null; builderToolbar(); bTourCheck(); }));
-  if (!lesson) { const q = document.createElement('button'); q.type = 'button'; q.className = 'bmode'; q.id = 'bMode'; q.setAttribute('aria-label', power ? 'Power view. Tap for Easy' : 'Easy view. Tap for Power'); q.innerHTML = '<i class="' + (power ? '' : 'on') + '">Easy</i><i class="' + (power ? 'on' : '') + '">⚡ Power</i>'; q.addEventListener('click', () => { SFX.click(); powerSet(!powerOn()); }); const m = bt.querySelector('.blvm'); if (m) m.prepend(q); }
+  if (!lesson && !ph) { const w = BO.weigh(B.b).lv, q = document.createElement('button'); q.type = 'button'; q.className = 'bweigh w' + w; q.innerHTML = '⚖️<span class="bwl"> ' + BO.WEIGHTS[w] + '</span>'; q.setAttribute('aria-label', 'Weight: ' + BO.WEIGHTS[w]); q.addEventListener('click', () => { SFX.click(); B.lvOpen = false; builderToolbar(); BO.weightPanel(); }); const m = bt.querySelector('.blvm'); if (m) m.appendChild(q); }
+  $$('[data-tool]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.lvOpen = false; B.tool = x.dataset.tool; B.sel = null; B.pair = null; builderToolbar(); bTourCheck(); }));
+  if (!lesson && !ph) { const q = document.createElement('button'); q.type = 'button'; q.className = 'bmode'; q.id = 'bMode'; q.setAttribute('aria-label', power ? 'Power view. Tap for Easy' : 'Easy view. Tap for Power'); q.innerHTML = '<i class="' + (power ? '' : 'on') + '">Easy</i><i class="' + (power ? 'on' : '') + '">⚡ Power</i>'; q.addEventListener('click', () => { SFX.click(); powerSet(!powerOn()); }); const m = bt.querySelector('.blvm'); if (m) m.prepend(q); }
   xIconsIn(bt); xOptsBind(bt);
   $$('[data-foe]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.foe = x.dataset.foe; builderToolbar(); }));
   $$('[data-block]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.block = x.dataset.block; builderToolbar(); }));
   const on = (id, f) => { const n = $('#' + id, bt); if (n) n.addEventListener('click', f); };
-  on('bLevelGo', () => { SFX.click(); B.lvOpen = !B.lvOpen; builderToolbar(); });
+  if (ph) {   /* in the phone's menu: a press does its thing on the building screen, so the menu goes first */
+    $$('.phgrid button', bt).forEach((x) => x.addEventListener('click', () => { if (!/^(bSafe|bLook|bSize)$/.test(x.id)) { B.lvOpen = false; $('.phsheet', bt).hidden = true; } }));
+    on('bKeep', () => { SFX.click(); B.lvOpen = false; builderToolbar(); }); on('bMode', () => { SFX.click(); powerSet(!powerOn()); }); on('bWeigh', () => { SFX.click(); builderToolbar(); BO.weightPanel(); });
+    $('.phsheet', bt).addEventListener('click', (e) => { if (e.target.classList.contains('phsheet')) { SFX.click(); B.lvOpen = false; builderToolbar(); } });
+  }
+  on('bLevelGo', () => { SFX.click(); B.lvOpen = !B.lvOpen; builderToolbar(); if (ph) { const k = $('#bKeep'); if (B.lvOpen && k) k.focus({ preventScroll: true }); } });
   const scroll = (dx, dy) => { if (B.map) return; const k = B.zoom * B.near; B.cam += dx * T * 8 / k; B.camY += dy * T * 4 / k; bClampCam(); };
   on('bClipNew', () => { SFX.click(); B.clip = null; builderToolbar(); });
   on('pwPoint', () => { SFX.click(); B.tool = 'point'; B.sel = null; B.pair = null; bPanelClose(); builderToolbar(); }); on('pwBuild', () => { SFX.click(); if (!lesson) xMorePanel('pieces'); }); on('pwMake', () => { SFX.click(); if (!lesson) MK.makersPanel(); }); on('pwWorld', () => { SFX.click(); B.pick = null; MK.worldPanel(); bTourCheck(); }); on('pwRules', () => { SFX.click(); B.pick = null; RL.panel(); });
   on('bMore', () => { SFX.click(); xMorePanel(); });
-  { const m = $('#bBarMenu'), see = () => { m.hidden = $('#menuBtn').getBoundingClientRect().width > 1; }; if (m) { see(); requestAnimationFrame(see); } }
+  if (!ph) { const m = $('#bBarMenu'), see = () => { m.hidden = $('#menuBtn').getBoundingClientRect().width > 1; }; if (m) { see(); requestAnimationFrame(see); } }
   on('bBarMenu', () => $('#menuBtn').click());   /* the bar with ☰ MENU is hidden where the building screen fills a phone or a tablet */
   on('bHelpBtn', () => { SFX.click(); if (piece) xHelp(tool); else bHelp(BTOOLS.indexOf(tool)); });
   on('bLeft', () => scroll(-1, 0)); on('bRight', () => scroll(1, 0)); on('bUp', () => scroll(0, -1)); on('bDown', () => scroll(0, 1));
@@ -769,6 +794,7 @@ function bTourEnd(done) {
 }
 /* Esc: the open card or shelf is closed the way its own button does it; false: nothing was open */
 function shut() {
+  const B = G.builder; if (B && B.lvOpen) { B.lvOpen = false; builderToolbar(); return true; }
   const p = $('#bPanel'); if (!p || p.hidden) return false; const q = $('#mkOk,#cdOk,#rlOk,#rlBack,#plBack,#wOk,#bhOk,#blOk,#bzOk,#xClose,#xOk,#pwNo', p); if (q) q.click(); else { MK.stop(); RL.close(); bPanelClose(); builderToolbar(); } return true;
 }
 /* a mouse (2026-12-25: the wheel did nothing, and the right button put down a brick): the wheel goes along the level, with SHIFT up and down; with CTRL, or two
@@ -787,7 +813,7 @@ function bWheel(e) {
   if (e.shiftKey) B.camY += d * k; else B.cam += d * k; bClampCam();
 }
 function bindBuilder() {
-  window.addEventListener('resize', () => requestAnimationFrame(bFit));
+  window.addEventListener('resize', () => requestAnimationFrame(() => { const B = G.builder; if (B && !(B.tour && B.tour.lesson) && phWas !== null && phWas !== bPhone()) builderToolbar(); else bFit(); }));   /* (a window dragged small gets the phone's buttons) */
   cv.addEventListener('pointerdown', (e) => {
     const B = G.builder;
     if (!B) return;
@@ -857,9 +883,15 @@ function bindBuilder() {
     editBuild(G.L.src, { cam: G.camX, camY: G.camY });
   });
 }
+/* on a phone an arrow stands only where there is more to see */
+function phArrows() {
+  const B = G.builder, z = B.zoom, l = $('#bLeft'); if (!l || !l.closest('.ph')) return;
+  const lo = -bUp(B.b) * T - bFree.top / z, hi = ROWS * T - bFree.bot / z, set = (id, see) => { const n = $('#' + id); if (n && n.hidden === see) n.hidden = !see; };
+  set('bLeft', !B.map && B.cam > 1); set('bRight', !B.map && B.cam < B.b.w * T - cv.width / z - 1); set('bUp', !B.map && lo < hi && B.camY > lo + 1); set('bDown', !B.map && lo < hi && B.camY < hi - 1);
+}
 function updateBuilder() {
   const B = G.builder, sp = 6 / (B.zoom * B.near);
-  G.frame++;
+  G.frame++; phArrows();
   if (B.map) return;
   if (input.left || G.padIn.left) B.cam -= sp;
   if (input.right || G.padIn.right) B.cam += sp;
@@ -1345,10 +1377,11 @@ const xLock = '<i class="xlock" aria-hidden="true"></i>';
 function xMorePanel(tab) {
   const B = G.builder, b = B.b;
   if (!isNew(b)) {   /* a level from before: it stays on the first engine */
-    const p = bPanel('<h3>New pieces</h3><p>Ladders, water, hills, ice and more work in new levels. This level was made before them, so it stays just the way it is.</p><p>Want them here? Make a copy: your old level is kept too.</p>' +
+    const p = bPanel((bPhone() ? '<h3>Pieces</h3><div class="xgrid">' + BTOOLS.filter((t) => PHTOOLS.indexOf(t.id) < 0).map((t) => '<button type="button" class="xcard' + (B.tool === t.id ? ' on' : '') + '" data-basic="' + t.id + '"><span class="mkico">' + t.icon + '</span><b>' + t.name + '</b></button>').join('') + '</div>' : '') + '<h3>New pieces</h3><p>Ladders, water, hills, ice and more work in new levels. This level was made before them, so it stays just the way it is.</p><p>Want them here? Make a copy: your old level is kept too.</p>' +
       '<div class="btnrow"><button class="bopt go" type="button" id="xRenew">✨ Make a copy</button><button class="bopt" type="button" id="xNo">Not now</button></div>');
     $('#xRenew', p).addEventListener('click', () => { SFX.click(); builderCommit(); saveBuild(b); renewBuild(b); });
     $('#xNo', p).addEventListener('click', () => { SFX.click(); bPanelClose(); });
+    $$('[data-basic]', p).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.tool = x.dataset.basic; B.sel = null; B.pair = null; bPanelClose(); builderToolbar(); }));
     return;
   }
   if (!book) bookMake();
@@ -1356,7 +1389,7 @@ function xMorePanel(tab) {
   const tabs = [['pieces', 'Pieces'], ['foes', 'Enemies'], ['moves', 'Kinan\'s moves']];
   let body = '';
   if (xTab === 'pieces') {
-    body = (powerOn() ? '<h4>Basics</h4><div class="xgrid">' + BTOOLS.map((t) => '<button type="button" class="xcard' + (B.tool === t.id ? ' on' : '') + '" data-basic="' + t.id + '"><span class="mkico">' + t.icon + '</span><b>' + t.name + '</b></button>').join('') + '</div>' : '') + XGROUPS.filter((g) => g !== 'Makers' || !powerOn()).map((g) => '<h4>' + g + '</h4><div class="xgrid">' + XTOOLS.filter((t) => t.group === g).map((t) => {
+    body = (powerOn() || bPhone() ? '<h4>Basics</h4><div class="xgrid">' + BTOOLS.filter((t) => powerOn() || PHTOOLS.indexOf(t.id) < 0).map((t) => '<button type="button" class="xcard' + (B.tool === t.id ? ' on' : '') + '" data-basic="' + t.id + '"><span class="mkico">' + t.icon + '</span><b>' + t.name + '</b></button>').join('') + '</div>' : '') + XGROUPS.filter((g) => g !== 'Makers' || !powerOn()).map((g) => '<h4>' + g + '</h4><div class="xgrid">' + XTOOLS.filter((t) => t.group === g).map((t) => {
       const ok = xOpen(t.id), wrapped = !ok && book.xonly[t.id] && !(t.id in MAKER_AT) && !xmasOpen();
       return '<button type="button" class="xcard' + (ok ? '' : ' locked') + (B.tool === t.id ? ' on' : '') + '" data-piece="' + t.id + '"' + (ok ? '' : '') + '>' + (wrapped ? '<span class="xgift">🎁</span>' : xIconTag(t.id)) + '<b>' + (wrapped ? '???' : t.name) + '</b>' + (ok ? '' : xLock) + '</button>';
     }).join('') + '</div>').join('');

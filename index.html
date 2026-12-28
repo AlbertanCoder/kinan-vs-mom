@@ -2901,7 +2901,73 @@ html.sideways:root:root .stage.buildmode .btools:not(.teach) .brow:first-child:n
 @media (orientation:landscape) and (max-height:350px){:root:root:root .screen.screen .sheets .arenarow .arenabtn.arenabtn,:root:root:root .screen.screen .sheets .arenarow .arenabtn.arenabtn>span{padding-inline:3px!important}}
 /* a locked track or stage answers a tap: the row says what opens it */
 :root:root .screen .arenarow .arenabtn:disabled{pointer-events:none}
+/* THE BUILDING SCREEN ON A PHONE: its own buttons (.phb), nothing under them. Two heights (44, 52), three sizes of words (20, 16, 14) */
+.stage.buildmode .btools.ph.ph{padding:0;gap:0}
+.btools.ph .phb{appearance:none;box-sizing:border-box;position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-width:52px;min-height:52px;margin:0;padding:2px 12px 6px;border:0;border-radius:0;background:#2a2170;color:#fff;font:600 16px/1.05 var(--display);letter-spacing:0;white-space:nowrap;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:0 -2px 0 #120a24,0 2px 0 #120a24,-2px 0 0 #120a24,2px 0 0 #120a24,inset 0 2px 0 rgba(255,255,255,.18),inset 0 -4px 0 rgba(8,4,26,.42)}
+.btools.ph .phb b{font:inherit;color:inherit}.btools.ph .phb:active{transform:translateY(2px)}
+.btools.ph .phb:disabled{color:#9d95cf;background:#1c1648;cursor:default}.btools.ph .phb:disabled .phi{opacity:.45}
+.btools.ph .phb:focus-visible{outline:4px solid #ffd23f;outline-offset:3px;z-index:3}
+.btools.ph .phb.on:not(.phsw){background:var(--cream);color:var(--ink2);box-shadow:0 0 0 3px var(--gof),inset 0 -4px 0 #dcb981;z-index:2}
+.btools.ph .phb.phgo{background:var(--gof);color:#3a1c06;font-size:20px;box-shadow:0 -2px 0 #120a24,0 2px 0 #120a24,-2px 0 0 #120a24,2px 0 0 #120a24,inset 0 2px 0 #ffe79a,inset 0 -4px 0 #c98a1a}
+.btools.ph .phi{display:grid;place-items:center;flex:none;width:26px;height:26px;font-size:22px;line-height:1}.btools.ph .phi :is(.ep,img,canvas){width:26px!important;height:26px!important;margin:0!important;position:static}
+/* the tools: a picture with its word under it, sharing the width */
+.btools.ph .phtop{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:5px max(6px,env(safe-area-inset-right)) 7px max(6px,env(safe-area-inset-left));background:#120a24;pointer-events:auto;box-shadow:0 3px 0 #5b4fd6;z-index:7;position:relative}
+.btools.ph .pht{flex-direction:column;gap:2px;min-width:0;padding:3px 1px 6px;box-shadow:inset 0 3px 0 rgba(0,0,0,.35),inset 0 -3px 0 rgba(255,255,255,.07);overflow:visible}
+.btools.ph .pht b{max-width:100%;overflow:hidden;text-overflow:ellipsis}.btools.ph .phmore:not(.on){background:#4a3fc4}.btools.ph .phmore:not(.on) .phi{font:700 26px/1 var(--display)}
+.btools.ph .phtop.pw{grid-template-columns:repeat(5,minmax(0,1fr))}.btools.ph .phtop.pw .pwtab.pwtab{min-height:44px;margin:0;padding:2px 2px 5px;font:600 16px/1 var(--display);pointer-events:auto}
+/* what a piece can be: only when there is something to choose */
+.btools.ph .phopt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));pointer-events:none;position:relative;z-index:6}
+.btools.ph .phopt>*{pointer-events:auto}.btools.ph .phopt :is(.bopt,select,.xfoe).bopt,.btools.ph .phopt select{min-height:44px;min-width:44px;margin:0;font:600 16px/1 var(--display)}.btools.ph .phopt .bhint{display:none}
+.btools.ph .phtalk{display:flex;gap:8px;align-items:stretch;padding:9px max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));pointer-events:none;position:relative;z-index:6}
+.btools.ph .phtalk .btour.btour{pointer-events:auto;max-width:none;padding:9px 12px 11px;font:600 16px/1.25 var(--read)}.btools.ph .phtalk .bopt.bopt{pointer-events:auto;min-height:44px;margin:0;padding:0 14px 3px;font:600 16px/1 var(--display)}
+/* looking left and right: at the edges of the picture */
+.btools.ph .phar{position:absolute;left:max(8px,env(safe-area-inset-left));top:calc(50% + 6px);transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:5}.btools.ph .phar.r{left:auto;right:max(8px,env(safe-area-inset-right))}
+.btools.ph .phar .phb{min-width:44px;min-height:44px;padding:0 0 3px;background:rgba(42,33,112,.86);font-size:16px}.btools.ph .phar .phb[hidden]{display:none}
+.btools.ph .phbot{display:flex;gap:9px;align-items:center;margin-top:auto;padding:0 max(9px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));pointer-events:none;position:relative;z-index:6}
+.btools.ph .phgap{flex:1 1 0}.btools.ph .phbot .phgo{min-width:128px}.btools.ph .phbot .phi{width:20px;height:20px;font-size:20px}
+/* the menu: the same window as the game's own menu */
+.btools.ph .phsheet{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:8px;background:rgba(9,5,28,.72);pointer-events:auto}.btools.ph .phsheet[hidden]{display:none}
+.btools.ph .phbox{box-sizing:border-box;width:min(760px,100%);max-height:100%;overflow:auto;display:grid;grid-template-columns:1fr auto;gap:9px 12px;align-items:center;padding:12px 16px 16px;background:#2d2391;box-shadow:inset 0 0 0 3px #fff,0 0 0 4px #120a24}
+.btools.ph .pht1{font:700 20px/1.1 var(--display);color:#ffd23f;text-shadow:0 2px 0 #120a24;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btools.ph .phgrid{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.btools.ph .phgrid .phb{justify-content:flex-start;background:#4a3fc4;padding-inline:13px 8px;gap:10px;min-width:0}.btools.ph .phgrid .phb b{overflow:hidden;text-overflow:ellipsis}.btools.ph .phgrid .phb:disabled{background:#33298c}
+.btools.ph .phsw::after{content:'';flex:none;margin-left:auto;width:42px;height:24px;box-shadow:0 0 0 3px #120a24;background:linear-gradient(#fff,#fff) 3px 3px/18px 18px no-repeat,#5a5680}.btools.ph .phsw.on::after{background:linear-gradient(#fff,#fff) 21px 3px/18px 18px no-repeat,#35c06d}
+@media (orientation:landscape) and (max-width:740px){.btools.ph .pht{font-size:14px}.btools.ph .phtop.pw .pwtab.pwtab{font-size:14px}.btools.ph .phgrid .phb{font-size:14px;gap:7px;padding-inline:9px 6px}}
+@media (orientation:landscape) and (max-height:350px){.btools.ph .phbox{gap:7px;padding:8px 10px 11px}.btools.ph .phgrid{gap:7px}.btools.ph .phgrid .phb{min-height:44px}.btools.ph .phi{width:22px;height:22px}}
+/* held upright: the tools above the picture in two rows, Menu, Undo and Play under it; nothing on the picture but the two arrows */
+@media (orientation:portrait){
+html .app:has(.stage.phbuild:not([hidden])) .hud{display:none}
+.stage.buildmode .btools.ph .phtop{grid-template-columns:repeat(4,minmax(0,1fr))}.stage.buildmode .btools.ph .phtop.pw{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stage.buildmode .btools.ph .phbot{order:2;margin-top:0;padding-top:6px}.btools.ph .phbot .phgo{flex:1 1 0}.btools.ph .phgap{display:none}
+.stage.buildmode .btools.ph .phtalk{padding-top:2px}
+.btools.ph .phbox{grid-template-columns:1fr;gap:11px}.btools.ph .phgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (orientation:portrait) and (max-width:380px){.btools.ph .pht{font-size:14px}.btools.ph .phgrid .phb{font-size:14px;gap:7px;padding-inline:9px 6px}}
+/* one thing at a time: with a card open the buttons behind it are gone, so nothing is half covered */
+.stage.phbuild:has(>.bpanel:not([hidden])) .btools.ph>:not(.phsheet){visibility:hidden}
+.btools.ph #bDone .ep.ep{display:inline-block!important}.btools.ph #bDone{white-space:nowrap}
+.stage.phbuild .bpanel.bpanel{font-size:16px}.stage.phbuild .bpanel.bpanel h3{font-size:20px}.stage.phbuild .bpanel.bpanel h4{font-size:16px}
+.stage.phbuild .bpanel.bpanel :is(.bopt,select,input):not(.pxc){min-height:44px;font-size:16px}
+.stage.phbuild .bpanel.bpanel :is(.xcard,.plcard b,.plbig b,.xrow b){font-size:14px;line-height:1.15}.stage.phbuild .bpanel.bpanel :is(p,small,.tiny,.plbig small,.xrow small){font-size:14px;line-height:1.3}
+.stage.phbuild .bpanel.xmore .xgrid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
+@media (orientation:landscape){.stage.phbuild .bpanel.lookp.lookp{top:6px;bottom:6px;max-height:none;width:min(340px,52vw)}}
+@media (orientation:portrait){.btools.ph .phgrid .phsw{grid-column:1/-1}.btools.ph .phgrid{gap:8px}}
+@media (orientation:portrait){.stage.phbuild .bpanel.xmore .xhead{align-items:flex-start}.stage.phbuild .bpanel.xmore .xhead .bopt.bopt{font-size:14px;padding-inline:8px}.stage.phbuild .bpanel.xmore .xtabs{flex-wrap:nowrap}}
 /* ==== HOME CSS END ==== */
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
 .hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
 @media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
