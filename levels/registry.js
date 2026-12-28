@@ -20,7 +20,7 @@
   var XMAS_RE = /^xmas-([1-9]|1[0-9]|2[0-9])$/;   /* six to a Christmas world; 25 to 28 are the bonus climbs, 29 the secret one */
   /* THE NEW YEAR'S EVE LEVELS (2026-12): levels/nye/, played from their own screen (index.html nyeScreen); 7 is the bonus climb, 8 the secret one */
   var NYE_RE = /^ny-[1-8]$/;
-  var MAX_UP = 70;   /* Season 2: a tall level has up to 45 extra rows above the usual 15 (four screens tall); the big Christmas climbs up to 70 */
+  var MAX_UP = 190;   /* Season 2: a tall level has up to 45 extra rows above the usual 15 (four screens tall); the big Christmas climbs up to 70, the speaker tower of World 18 up to 190 */
   var TOY_KEYS = ['gift', 'brick', 'spring', 'shelf', 'board', 'crack', 'crate'];   /* board: a wooden taekwondo board, only a KICK breaks it (2026-10-28) · crack, crate: only a BUTT SLAM breaks them (2026-10-29) */
   /* what a gift block can pop (index.html hitGift/giveItem); 'gold' marks the
      golden-candle block — its reward is not wired yet (ER-6), it pops nothing */

@@ -565,6 +565,7 @@ function go(dir){if(!mounted||busy)return;stay();if(window.KINAN3D&&KINAN3D.acti
       need3D().then(()=>{busy=false;if(!mounted||cur()!==w)return;const w12=W[j];ensure(w12);
         KINAN3D.transitionFrom2D(cv,w12,Object.assign(k3opts(w12,0),{done:()=>{wi=j;at=0;if(opts.onMove)opts.onMove(12,0);}}));})
         .catch(e=>{busy=false;console.warn('[map] the 3D world could not load',e);hint('THE 3D WORLD COULD NOT LOAD');});return;}
+    if(opts.beyond&&opts.beyond())return;   /* past the last castle (index.html: Worlds 16 to 18) */
     return;}
   if(ni<0){if(canCross(-1)){startCross(-1);return;}if(wi>0)goWorld(wi-1,'last');return;}
   const s=w.stops[ni];
